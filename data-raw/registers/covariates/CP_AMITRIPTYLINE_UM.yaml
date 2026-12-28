@@ -1,0 +1,43 @@
+names:
+- CP_AMITRIPTYLINE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous TOTAL (not unbound) plasma concentration of amitriptyline
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used as the exposure driver of cardiac-electrophysiology PD models
+  for amitriptyline -- founding use is the sigmoid Emax relationship between amitriptyline
+  exposure and the R-R interval length -- where the source analysis fixed its PK from
+  a separate physiologically based model that the PD publication does not restate.
+  Units: equivalent to uM; amitriptyline MW = 277.4 g/mol, so 1 umol/L = 277.4 ng/mL.'
+source_aliases:
+- alias: C
+  note: '`C` (Tylutki 2018 Eq. 4 glossary, "AT total plasma concentration [uM]").'
+  from: bullet
+example_models: Tylutki_2018_amitriptyline_RR.R
+notes: 'Reference: enters a sigmoid Emax term `e0 + (rmax - e0) * C^hill / (ec50^hill
+  + C^hill)`. Set to 0 for the drug-free reference, at which the term collapses to
+  the baseline `e0`. Reference values observed: the Tylutki 2018 Figure 2 fitting
+  dataset spans roughly 0.1-17.8 umol/L (28-4900 ng/mL); therapeutic trough concentrations
+  of 50-300 ng/mL are 0.18-1.08 umol/L, and concentrations above about 2 umol/L come
+  almost entirely from acute-overdose case reports. Specific scope; amitriptyline-specific.
+  The drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_RIF_UM`,
+  `CP_CARBAMAZEPINE_UM`, `CP_PHENOBARBITAL_UM`, `CP_OXY_NGML`), as `CP_MGL`''s own
+  Notes prescribe for a new drug. **The column carries TOTAL plasma drug and must
+  not be fed a free cardiac-tissue concentration**: Tylutki 2018 Eq. 5 converts between
+  them as `Cfree,cardiac = Ctotal,plasma * Kp_ht * fu_ht` with `Kp_ht = 11.77` and
+  `fu_ht = 0.0012` for amitriptyline (and `Kp_ht = 35.63`, `fu_ht = 0.001` for its
+  active metabolite nortriptyline), a factor of about 1/71, and the same paper uses
+  the free cardiac concentration for its QT endpoint while using total plasma for
+  the R-R endpoint. A concentration reported in ng/mL must be divided by 277.4 before
+  being supplied here. The natural input source is the full-PBPK amitriptyline model
+  of Tylutki 2018 J Pharm Sci 107:1167-1177 (`doi:10.1016/j.xphs.2017.11.012`), which
+  the founding paper imports unchanged and does not restate; no amitriptyline popPK
+  model is in the nlmixr2lib registry, so users must supply their own trajectory.
+  A future extraction driving a nortriptyline PD endpoint should register the sibling
+  `CP_NORTRIPTYLINE_UM` (nortriptyline MW = 263.384 g/mol) rather than overloading
+  this column, since the two analytes circulate together after amitriptyline dosing
+  and are not interchangeable.'
+gloss: canonical for instantaneous total amitriptyline plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

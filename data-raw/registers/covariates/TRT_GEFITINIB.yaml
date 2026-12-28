@@ -1,0 +1,24 @@
+names:
+- TRT_GEFITINIB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator of whether a subject or animal received gefitinib in
+  a model fitted jointly to gefitinib and a comparator regimen: 1 = gefitinib, 0 =
+  comparator (erlotinib in Eigenmann 2017; carboplatin plus paclitaxel chemotherapy
+  in Nagase 2020). A per-subject property of the treatment.'
+reference_category: '0 (comparator regimen: erlotinib in Eigenmann 2017; carboplatin/paclitaxel
+  chemotherapy in Nagase 2020).'
+source_aliases:
+- alias: TRT01P
+  note: '`TRT01P` / `GEFI` -- Nagase 2020 Supporting Information R script (`datap$GEFI
+    = ifelse(datap$TRT01P == ''Gefitinib'', 1, 0)`).'
+  from: bullet
+example_models:
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+- Nagase_2020_gefitinib_nsclc_tgi.R
+notes: 'Specific scope. Member of the `TRT_<INN>` family: the drug is the study treatment
+  under investigation, and the indicator selects between two drugs pooled in one model,
+  as `TRT_TOBRAMYCIN` does for gentamicin and tobramycin.'
+gloss: canonical for gefitinib treatment-arm indicator
+section: Formulation / assay / study

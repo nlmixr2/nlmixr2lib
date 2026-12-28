@@ -17,6 +17,8 @@ vanWijk_2019_paracetamol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lk25")
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "pmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "paracetamol", units = "pmol", specimen = "plasma", verified = FALSE)

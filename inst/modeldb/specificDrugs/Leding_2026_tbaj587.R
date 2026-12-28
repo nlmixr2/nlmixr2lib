@@ -203,7 +203,7 @@ Leding_2026_tbaj587 <- function() {
     lmtt <- log(0.837)
     label("Mean absorption transit time in the fasted state (h)")  # Table 1 'MTT fasted (h)' = 0.837, RSE 4.5%, CI 0.763-0.912; Code S1 $THETA(9)
 
-    lnn <- log(2.36)
+    lntr <- log(2.36)
     label("Number of absorption transit compartments; non-integer (unitless)")  # Table 1 'NN' = 2.36, RSE 8%, CI 2.14-2.64; Code S1 $THETA(10)
 
     e_fed_highfat_fdepot <- 0.688
@@ -347,7 +347,7 @@ Leding_2026_tbaj587 <- function() {
     q2     <- exp(lq2)
     vp2    <- exp(lvp2 + etalvp2)
     mtt    <- exp(lmtt + etalmtt) * fedfac_mtt
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
 
     fm_m3  <- exp(lfm_m3) * dosefac_fm_m3 * fedfac_fm_m3
     cl_m3  <- exp(lcl_m3 + etalcl_m3)
@@ -376,10 +376,10 @@ Leding_2026_tbaj587 <- function() {
     #    see the vignette Assumptions and deviations section, which
     #    measures the factor. The two 0.00001 offsets are Code S1's own
     #    guards against log(0) at the dosing instant.
-    ktr   <- (nn + 1) / mtt
-    lnfac <- log(2.5066) + (nn + 0.5) * log(nn) - nn
+    ktr   <- (ntr + 1) / mtt
+    lnfac <- log(2.5066) + (ntr + 0.5) * log(ntr) - ntr
     trin  <- exp(log(fdepot * podo(depot) + 0.00001) + log(ktr) +
-                   nn * log(ktr * tad(depot) + 0.00001) -
+                   ntr * log(ktr * tad(depot) + 0.00001) -
                    ktr * tad(depot) - lnfac)
 
     # 5. ODE system, one line per Code S1 $DES equation.

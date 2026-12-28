@@ -1,0 +1,36 @@
+names:
+- STUDY_RADIO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from RADIO, the phase II open-label sequential healthy-volunteer
+  pharmacokinetic study of dolutegravir 50 mg and 100 mg once daily with and without
+  rifampicin 600 mg once daily conducted at the St Stephen's Centre, London; 0 = record
+  from NCT01231542, the phase I two-arm fixed-sequence healthy-volunteer study conducted
+  in Baltimore that is the other study pooled into the same analysis. Per-record (study-fixed)
+  binary indicator.
+reference_category: 0 (NCT01231542).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` (2 = RADIO, 1 = NCT01231542) -- the Kawuma 2022 supplementary NONMEM
+    control-stream column; used in `Kawuma_2022_dolutegravir.R`.'
+  from: bullet
+example_models:
+- Kawuma_2023_dolutegravir.R
+- Kawuma_2022_dolutegravir.R
+notes: 'In the founding model the indicator carries a purely **bioanalytical** contrast:
+  RADIO quantified dolutegravir by UHPLC-UV validated over 0.050-10 mg/L and NCT01231542
+  by LC-MS/MS validated over 0.020-20 mg/L, and the additive residual error was constrained
+  to be at least 20% of each study''s LLOQ (Kawuma 2022 Methods and ''Analytical assay''),
+  so the two estimates differ mainly through their 0.2 x LLOQ floors. The two studies
+  are also perfectly confounded with the fed / fasted prandial contrast that drives
+  the absorption lag time in the same model, but that effect is carried by the general
+  [[FED]] indicator rather than by this one, because the authors themselves index
+  the lag time by prandial state when simulating and attribute it mechanistically
+  to food. Keep the two separate: a downstream user simulating a fed dose analysed
+  on the LC-MS/MS assay is a coherent combination that a single study indicator could
+  not express. Sibling of the other `STUDY_<id>` members; scoped specific because
+  the reference category is this analysis''s own two-study set.'
+gloss: canonical for the RADIO dolutegravir-rifampicin healthy-volunteer study cohort
+  indicator
+section: Formulation / assay / study

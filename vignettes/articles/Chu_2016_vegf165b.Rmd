@@ -215,23 +215,23 @@ compartments. Total VEGF165 secretion stays fixed.
 ```{r fig3-sim}
 grid <- seq(0, 1, by = 0.1)
 scan <- dplyr::bind_rows(
-  data.frame(varied = "normal", V165bSecretionRatio_Normal = grid,
-             V165bSecretionRatio_Blood = 0.1, V165bSecretionRatio_Disease = 0.1),
-  data.frame(varied = "blood", V165bSecretionRatio_Normal = 0.1,
-             V165bSecretionRatio_Blood = grid, V165bSecretionRatio_Disease = 0.1),
-  data.frame(varied = "disease", V165bSecretionRatio_Normal = 0.1,
-             V165bSecretionRatio_Blood = 0.1, V165bSecretionRatio_Disease = grid)
+  data.frame(varied = "normal", v165b_secretion_ratio_normal = grid,
+             v165b_secretion_ratio_blood = 0.1, v165b_secretion_ratio_disease = 0.1),
+  data.frame(varied = "blood", v165b_secretion_ratio_normal = 0.1,
+             v165b_secretion_ratio_blood = grid, v165b_secretion_ratio_disease = 0.1),
+  data.frame(varied = "disease", v165b_secretion_ratio_normal = 0.1,
+             v165b_secretion_ratio_blood = 0.1, v165b_secretion_ratio_disease = grid)
 )
 scan$id <- seq_len(nrow(scan))
-ratio <- scan$V165bSecretionRatio_Normal
-ratio[scan$varied == "blood"] <- scan$V165bSecretionRatio_Blood[scan$varied == "blood"]
-ratio[scan$varied == "disease"] <- scan$V165bSecretionRatio_Disease[scan$varied == "disease"]
+ratio <- scan$v165b_secretion_ratio_normal
+ratio[scan$varied == "blood"] <- scan$v165b_secretion_ratio_blood[scan$varied == "blood"]
+ratio[scan$varied == "disease"] <- scan$v165b_secretion_ratio_disease[scan$varied == "disease"]
 scan$ratio <- ratio
 
 scan_sim <- as.data.frame(rxode2::rxSolve(
   mod, rxode2::et(20000),
-  params = scan[, c("id", "V165bSecretionRatio_Normal", "V165bSecretionRatio_Blood",
-                    "V165bSecretionRatio_Disease")],
+  params = scan[, c("id", "v165b_secretion_ratio_normal", "v165b_secretion_ratio_blood",
+                    "v165b_secretion_ratio_disease")],
   atol = 1e-30, rtol = 1e-10, maxsteps = 1e6
 ))
 # One parameter set per row with a shared event table: rxode2 labels the rows sim.id.
@@ -380,7 +380,7 @@ do not depend on the blood-side difference seen in Table 1.
     matches Table 1 worse.
   - alpha-2-macroglobulin synthesis is `6.2776e-14 mol/cm3/s`
     (3.78e10 molecules/cm3/s). Table 5 prints 3.5e10.
-  - Receptor internalization and insertion rates (`k_int`, `k_int_L`, `sR`,
+  - Receptor internalization and insertion rates (`k_int`, `k_int_l`, `sR`,
     `sR_L` = 2.8e-4 1/s), lymph flow and the normal-tissue and blood geometry
     are not printed in the paper. They are taken from the export.
 * **Redundant receptor reactions are kept.** Besides the mass-action binding,

@@ -1,0 +1,27 @@
+names:
+- STUDY_NCT00687193
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the 12-week phase 2 tofacitinib monotherapy dose-ranging
+  study in Japanese patients with rheumatoid arthritis (ClinicalTrials.gov NCT00687193);
+  0 = patient from the mostly Western phase 2B study NCT00550446. Time-fixed per patient.
+reference_category: 0 (the Western study NCT00550446).
+source_aliases:
+- alias: study
+  note: '`study` -- Suzuki 2020 Methods ''Inclusion of Covariates'' (x = 1 for the
+    effect of the Japanese study compared with the Western study).'
+  from: bullet
+example_models:
+- Suzuki_2020_tofacitinib_acr20.R
+- Suzuki_2020_tofacitinib_acr50.R
+- Suzuki_2020_tofacitinib_acr70.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier because the paper refers to the studies only by NCT number. Every patient
+  in NCT00687193 was Japanese and none in NCT00550446 was, so the indicator doubles
+  as the paper's Japanese/Western designation; Suzuki 2020 notes that study and population
+  differences are confounded. Keep it distinct from `RACE_JAPANESE`, which is a per-patient
+  race attribute that can vary within a study.
+gloss: canonical for the Japanese phase 2 tofacitinib dose-ranging study (NCT00687193)
+  indicator
+section: Formulation / assay / study

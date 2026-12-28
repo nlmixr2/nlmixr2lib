@@ -59,7 +59,7 @@ Information (SI) NONMEM model file and the matching Table 2 row.
 | `lkm` (Km) | log(0.5056) mg/L | SI `$THETA(7)`; Table 2 |
 | `lvc_tepa` (Vm) | fixed log(1) L | SI `$PK` `VM = 1`; Table 2 '1-Fixed' |
 | `e_ffm_cl`, `e_ffm_vc` | fixed 0.75, 1 | SI `$PK` `wtcl`, `wtv`; Results 'Final Population PK Model' |
-| `lhill_cl`, `ltm50_cl` | log(1.056), log(0.370 y) | SI `$THETA(10-11)`; Table 2 |
+| `lhill_cl`, `ltmat50` | log(1.056), log(0.370 y) | SI `$THETA(10-11)`; Table 2 |
 | `lhill_vc`, `ltm50_vc` | log(2.712), log(0.3067 y) | SI `$THETA(12-13)`; Table 2 |
 | `etalcl` | 0.08612 | SI `$OMEGA` '1 CL' |
 | `etalvmax` | 0.1755 | SI `$OMEGA` '2 VMAX' |

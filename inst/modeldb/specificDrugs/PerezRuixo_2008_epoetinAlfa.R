@@ -216,7 +216,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # =================================================================
     lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0; % reticulocytes (%)")        # Table II Model D, Original dataset
     ltr   <- log(62.2);   label("Mean lifespan of circulating reticulocytes TR (h)")              # Table II Model D, Original dataset
-    ltp   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
+    lt_precursor_lifespan   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
     lsc50 <- log(7.61);   label("EPO concentration for 50% of max progenitor production SC50 (IU/L)")  # Table II Model D, Original dataset
     lec50 <- log(56.3);   label("EPO concentration for 50% of max signal EC50 (IU/L)")            # Table II Model D, Original dataset
     ltau  <- log(4.89);   label("Signal transduction transit time tau (h)")                       # Table II Model D, Original dataset
@@ -233,7 +233,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # =================================================================
     etalret0 ~ log(1 + 0.198^2)  # Table II Model D, IIV(RET0) = 19.8%
     etaltr   ~ log(1 + 0.362^2)  # Table II Model D, IIV(TR)   = 36.2%
-    etaltp   ~ log(1 + 0.274^2)  # Table II Model D, IIV(Tp)   = 27.4%
+    etalt_precursor_lifespan   ~ log(1 + 0.274^2)  # Table II Model D, IIV(Tp)   = 27.4%
     etalsc50 ~ log(1 + 1.07^2)  # Table II Model D, IIV(SC50) = 107%
 
     # =================================================================
@@ -278,7 +278,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
 
     ret0 <- exp(lret0 + etalret0)
     tr   <- exp(ltr   + etaltr)
-    tp   <- exp(ltp   + etaltp)
+    t_precursor_lifespan   <- exp(lt_precursor_lifespan   + etalt_precursor_lifespan)
     sc50 <- exp(lsc50 + etalsc50)
     ec50 <- exp(lec50)
     tau  <- exp(ltau)
@@ -312,7 +312,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     sig0 <- bsl / (ec50 + bsl)
 
     # Per-compartment first-order transfer rates.
-    k_p      <- np / tp           # precursor age transfer (h^-1)
+    k_p      <- np / t_precursor_lifespan           # precursor age transfer (h^-1)
     k_r      <- nr / tr           # baseline reticulocyte age transfer (h^-1)
     rate_sig <- 1 / tau           # signal transit rate (h^-1)
 
@@ -444,16 +444,16 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     transit4(0) <- sig0
     transit5(0) <- sig0
 
-    precursor1(0)  <- (tp / np) * (ret0 / tr)
-    precursor2(0)  <- (tp / np) * (ret0 / tr)
-    precursor3(0)  <- (tp / np) * (ret0 / tr)
-    precursor4(0)  <- (tp / np) * (ret0 / tr)
-    precursor5(0)  <- (tp / np) * (ret0 / tr)
-    precursor6(0)  <- (tp / np) * (ret0 / tr)
-    precursor7(0)  <- (tp / np) * (ret0 / tr)
-    precursor8(0)  <- (tp / np) * (ret0 / tr)
-    precursor9(0)  <- (tp / np) * (ret0 / tr)
-    precursor10(0) <- (tp / np) * (ret0 / tr)
+    precursor1(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor2(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor3(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor4(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor5(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor6(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor7(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor8(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor9(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor10(0) <- (t_precursor_lifespan / np) * (ret0 / tr)
 
     retic1(0)  <- ret0 / nr
     retic2(0)  <- ret0 / nr
