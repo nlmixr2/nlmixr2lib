@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eigenmann 2021 cibisatamab and CEACAM5-TCB tumour uptake PBPK ([doi:10.3390/pharmaceutics13122105](https://doi.org/10.3390/pharmaceutics13122105)) -- humanised NSG mice bearing MKN45 gastric tumours.
+- Add Weinelt 2021 meropenem ([doi:10.3390/pharmaceutics13122128](https://doi.org/10.3390/pharmaceutics13122128)) -- critically ill adults in intensive care.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

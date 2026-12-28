@@ -9832,6 +9832,8 @@ navbar:
         href: articles/Wang_2021_meropenem.html
       - text: "Meropenem (Weber 2025)"
         href: articles/Weber_2025_meropenem.html
+      - text: "Meropenem (Weinelt 2021)"
+        href: articles/Weinelt_2021_meropenem.html
       - text: "Meropenem (Wittau 2015)"
         href: articles/Wittau_2015_meropenem.html
       - text: "Meropenem (Wu 2022)"
@@ -22444,6 +22446,7 @@ articles:
   - articles/Wei_2024_gamithromycin
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
+  - articles/Weinelt_2021_meropenem
   - articles/Weiss_2023_niclosamide_sheep
   - articles/Welf_2026_odronextamab
   - articles/Wen_2016_enrofloxacin_Pmultocida
