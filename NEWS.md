@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hanan et al. (2019) sertraline population PK model (`Hanan_2019_sertraline`, [Front Pediatr 2019;7:16](https://doi.org/10.3389/fped.2019.00016)) -- HIV-infected (ritonavir-boosted PI or efavirenz) and HIV-uninfected children, adolescents, and young adults in IMPAACT P1080.
+- Add Bang 2019 propofol and mitral annular systolic velocity decline ([doi:10.3346/jkms.2019.34.e132](https://doi.org/10.3346/jkms.2019.34.e132)) -- adults undergoing mitral valve surgery under propofol-remifentanil anaesthesia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

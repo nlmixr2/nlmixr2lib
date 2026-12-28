@@ -1,0 +1,21 @@
+names:
+- prob_sm_decr10
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. The probability that the peak systolic lateral
+  mitral annular velocity (Sm, transesophageal tissue Doppler; a marker of left ventricular
+  long-axis systolic function) falls by at least 10% from its value at a reference
+  anaesthetic concentration, as a sigmoid Emax function of the propofol effect-site
+  concentration `CEFFECT`.
+source_aliases:
+- alias: Prob
+  note: '`Probability of 10% decrease of baseline Sm`, `Prob` (Bang 2019 Methods and
+    Figure 3A).'
+  from: header
+example_models: Bang_2019_propofol_sm10.R
+notes: The reference is the patient's own Sm at the first propofol concentration step
+  (Ce1, titrated to BIS 40-60), not an anaesthetic-free baseline, so the probability
+  is meaningful only for concentrations above that reference. It is not a measured
+  Sm value. Distinct from `prob_sm_decr20` (the >= 20% threshold, fitted as a separate
+  model).
+gloss: probability of a >= 10% decline in peak systolic mitral annular velocity
+section: Paper-specific PD-endpoint output states

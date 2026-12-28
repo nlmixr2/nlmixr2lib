@@ -1,5 +1,4 @@
-names:
-- CEFFECT
+names: CEFFECT
 type: continuous
 scope: general
 scope_qualifier: the abstract concept "effect-site PD driver" applies to any drug
@@ -54,6 +53,8 @@ example_models:
 - Jia_2026_aprocitentan_pd.R
 - Chon_2024_remimazolam_moaas.R
 - Chon_2024_remimazolam_emergence.R
+- Bang_2019_propofol_sm10.R
+- Bang_2019_propofol_sm20.R
 notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax
   expression such as `P(ROC) = C50^lambda / (C50^lambda + C^lambda)`. Set to 0 for
   the drug-free reference (e.g., before infusion start or after full washout). Reference
