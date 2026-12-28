@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cowles 2022 anti-PD-1 monoclonal antibodies (29F.1A12 monovalent lineage) minimal two-compartment PBPK / tumor PD-1 target-engagement model ([doi:10.1080/19420862.2022.2088454](https://doi.org/10.1080/19420862.2022.2088454)) -- preclinical C57BL/6NTac mice bearing subcutaneous MC38 adenocarcinoma.
+- Add Schilling 2022 selatogrel subcutaneous PK and platelet aggregation inhibition (IPA) indirect-response PD model ([doi:10.1111/cts.13298](https://doi.org/10.1111/cts.13298)) -- healthy adults and adults with mild (Child-Pugh A) or moderate (Child-Pugh B) hepatic impairment.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

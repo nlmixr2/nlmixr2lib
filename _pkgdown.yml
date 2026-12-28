@@ -14536,6 +14536,8 @@ navbar:
         href: articles/Henrich_2021_selatogrel.html
       - text: "Selatogrel (Hsin 2023)"
         href: articles/Hsin_2023_selatogrel.html
+      - text: "Selatogrel (Schilling 2022)"
+        href: articles/Schilling_2022_selatogrel.html
       - text: "Selenite (Jayachandran 2021)"
         href: articles/Jayachandran_2021_selenite.html
       - text: "Selexipag (Krause 2017)"
@@ -21923,6 +21925,7 @@ articles:
   - articles/Schalkwijk_2018_efavirenz
   - articles/Schertz_2018_fumonisin
   - articles/Scheuher_2023_ADC_platform_qsp
+  - articles/Schilling_2022_selatogrel
   - articles/Schindler_2016_sunitinib
   - articles/Schindler_2017_axitinib
   - articles/Schindler_2017_imatinib

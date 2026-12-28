@@ -1,0 +1,650 @@
+---
+title: "Selatogrel (Schilling 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selatogrel (Schilling 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Schilling_2022_selatogrel")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Clin Transl Sci 2022;15(8):1906-1915](https://doi.org/10.1111/cts.13298)
+* Full text (PMC): [PMC9372424](https://pmc.ncbi.nlm.nih.gov/articles/PMC9372424/)
+
+# Population
+
+Schilling et al. (2022) conducted a prospective, open-label, single-center,
+single-dose phase I study (NCT04406896; Study 108 in the supplementary Monolix
+project) in Germany evaluating the pharmacokinetics (PK) and pharmacodynamics
+(PD) of a single 16 mg subcutaneous (s.c.) injection of selatogrel in the right
+thigh under fasted conditions. Twenty-four White adults (17 male, 7 female;
+29.2% female overall) were enrolled across three groups of 8 subjects each:
+
+* **Healthy matched controls** (n = 8 enrolled, 7 evaluable for PK/PD): age
+  mean (SD) 60.0 (4.6) years, weight 82.4 (8.9) kg, BMI 27.6 (1.7) kg/m^2,
+  25.0% female, albumin 40.5 (3.1) g/L, prothrombin time 9.4 (0.4) s, total
+  bilirubin 0.5 (0.2) mg/dL (Table 1). One healthy male subject had no
+  measurable selatogrel plasma concentrations and no PD response and was
+  excluded from the PK and PD analyses.
+* **Mild hepatic impairment** (Child-Pugh Class A due to liver cirrhosis,
+  n = 8: 6 score 5, 2 score 6): age 64.5 (7.5) years, weight 89.0 (17.4) kg,
+  BMI 28.6 (4.0) kg/m^2, 37.5% female, albumin 42.9 (3.2) g/L, prothrombin
+  time 9.4 (0.7) s, total bilirubin 0.7 (0.2) mg/dL (Table 1).
+* **Moderate hepatic impairment** (Child-Pugh Class B due to liver cirrhosis,
+  n = 8: 5 score 7, 1 score 8, 2 score 9): age 55.4 (10.2) years, weight
+  84.5 (15.9) kg, BMI 27.7 (4.9) kg/m^2, 25.0% female, albumin 38.0 (3.9) g/L,
+  prothrombin time 10.4 (0.6) s, total bilirubin 1.6 (1.3) mg/dL (Table 1).
+
+A total of 368 plasma selatogrel concentrations (LC-MS/MS, LLOQ 1.0 ng/mL,
+sampled predose through 48 h) and 222 ex-vivo inhibition of platelet
+aggregation (IPA, %) observations (VerifyNow P2Y12 assay in PPACK-anticoagulated
+whole blood, expressed as percentage reduction in P2Y12 reaction units [PRU]
+from the mean of day -1 and day 1 predose baseline, sampled through 48 h)
+informed the population PK/PD model fitted with SAEM in Monolix 2020R1.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Schilling_2022_selatogrel"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Schilling_2022_selatogrel.R`. The table
+below collects every structural equation and parameter in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt PK with 1 transit cmt (`ka` shared) | Supplement 1 Figure S1 & Monolix PK code (`transfer(1->2, kt=ka)`, `transfer(2->3, kt=ka)`) |
+| `d/dt(pru)`, `pru(0) = 1`, `IPA = 100 * (1 - pru)` | Indirect response inhibiting `kin` (`Imax = 1`) | Supplement 1 Figure S1 & Monolix EQUATION block (`R_0 = 1`, `ddt_R`, `yPD`) |
+| `Cc = central / vc * 1000` | mg/L -> ng/mL (`AMTug` in Monolix) | Supplement 1 Mlxtran (`AMTug = {use=amount}`), main text Methods (16 mg s.c.) |
+| `WT` centering (`83.3429 kg`) | `log(WT / 83.3429)` | Supplement 1 Mlxtran `[COVARIATE]` (`Table S1` footnote prints `83.34 kg`) |
+| `lcl` | `log(13.90)` L/h | Supplement 1 Table S1 (`CL = 13.90 L/h`, RSE 9.42%) |
+| `lvc` | `log(20.64)` L | Supplement 1 Table S1 (`Vc = 20.64`, RSE 0.03%; table prints `(L/h)` unit typo) |
+| `lq` | `log(1.57)` L/h | Supplement 1 Table S1 (`Q = 1.57`, RSE 11.40%; table prints `(L)` unit typo) |
+| `lvp` | `log(9.72)` L | Supplement 1 Table S1 (`Vp = 9.72`, RSE 9.90%) |
+| `lka` | `log(5.24)` 1/h | Supplement 1 Table S1 (`Ka = 5.24 1/h`, RSE 11.00%) |
+| `e_wt_cl` | `0.70` | Supplement 1 Table S1 (`beta_CL_WT = 0.70`, RSE 46.70%, p = 0.032) |
+| `e_wt_vc` | `1.00` | Supplement 1 Table S1 (`beta_Vc_WT = 1.00`, RSE 0.11%, p < 0.001) |
+| `e_hepimp_mild_cl` | `log(1 - 0.32)` | Supplement 1 Table S1 (`CL mild_HI = -32%`, RSE 34.40%, p = 0.004) |
+| `e_hepimp_mod_cl` | `log(1 - 0.66)` | Supplement 1 Table S1 (`CL moderate_HI = -66%`, RSE 12.30%, p < 0.001) |
+| `e_hepimp_mild_vc` | `log(1 - 0.18)` | Supplement 1 Table S1 (`Vc mild_HI = -18%`, RSE 0.23%, p < 0.001) |
+| `e_hepimp_mod_vc` | `log(1 - 0.50)` | Supplement 1 Table S1 (`Vc moderate_HI = -50%`, RSE 0.064%, p < 0.001) |
+| `lkin` | `fixed(log(130.54))` 1/h | Supplement 1 Table S1 (`Kin = 130.54`, RSE Fixed; table prints `(h)` unit typo) |
+| `lkout` | `log(131.36)` 1/h | Supplement 1 Table S1 (`Kout = 131.36`, RSE 0.49%) |
+| `lic50` | `log(6.62)` ng/mL | Supplement 1 Table S1 & main text p. 1913 (`IC50 = 6.62 ng/mL`, RSE 46.30%) |
+| `hill` | `1.24` | Supplement 1 Table S1 (`gamma = 1.24`, RSE 10.70%) |
+| `e_hepimp_mild_ic50` | `log(1 - 0.49)` | Supplement 1 Table S1 (`IC50 mild_HI = -49%`, RSE 96.20%; p. 1913 gives 3.38 ng/mL) |
+| `e_hepimp_mod_ic50` | `log(1 - 0.97)` | Supplement 1 Table S1 (`IC50 moderate_HI = -97%`, RSE 32.40%; p. 1913 gives 0.20 ng/mL) |
+| `e_hepimp_mild_hill` | `log(1 - 0.32)` | Supplement 1 Table S1 (`gamma mild_HI = -32%`, RSE 39.80%, p = 0.012) |
+| `e_hepimp_mod_hill` | `log(1 - 0.58)` | Supplement 1 Table S1 (`gamma moderate_HI = -58%`, RSE 22.70%, p < 0.001) |
+| `etalcl`, `etalvc`, `corr(Vc, CL)` | `0.24^2`, `0.00079^2`, `corr = 0.99` | Supplement 1 Table S1 (`SD 0.24`, `0.00079`, `corr = 1.00` nudged to `0.99`) |
+| `etalq`, `etalvp`, `etalka` | `0.45^2`, `0.43^2`, `0.48^2` | Supplement 1 Table S1 (`SD 0.45`, `0.43`, `0.48`) |
+| `etalkin`, `etalkout`, `etalic50`, `etahill` | `0.0026^2`, `0.0027^2`, `1.12^2`, `0.23^2` | Supplement 1 Table S1 (`SD 0.0026`, `0.0027`, `1.12`, `0.23`) |
+| `propSd` | `0.18` | Supplement 1 Table S1 (`b1 = 0.18`, RSE 5.22%) |
+| `addSd_IPA`, `propSd_IPA` | `6.45` (%), `0.043` | Supplement 1 Table S1 (`a2 = 6.45`, RSE 13.38%; `b2 = 0.043`, RSE 48.0%) |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. We construct a
+virtual cohort of 150 subjects per hepatic-impairment stratum (450 subjects
+total; the paper simulated 100 subjects per stratum in Simulx) receiving a
+single 16 mg s.c. dose of selatogrel, with baseline body weights drawn from the
+group-specific normal distributions in Schilling et al. (2022) Table 1
+(truncated below at 45 kg).
+
+```{r cohort}
+set.seed(202208)
+
+n_per_arm <- 150L
+pk_sample_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12, 24, 36, 48)
+pd_sample_times <- c(0, 0.5, 1, 1.5, 2, 4, 8, 12, 24, 36, 48)
+sim_pk_grid <- seq(0, 24, by = 0.25)
+sim_pd_grid <- seq(0, 216, by = 0.5)
+obs_times <- sort(unique(c(pk_sample_times, pd_sample_times, sim_pk_grid, sim_pd_grid)))
+
+make_cohort <- function(n, wt_mean, wt_sd, mild, mod_hi, treatment, id_offset = 0L) {
+  wts <- pmax(rnorm(n, mean = wt_mean, sd = wt_sd), 45)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    HEPIMP_MILD = mild,
+    HEPIMP_MOD = mod_hi,
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 16,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, wt_mean = 82.4, wt_sd = 8.9,  mild = 0L, mod_hi = 0L,
+              treatment = "Healthy",     id_offset = 0L),
+  make_cohort(n_per_arm, wt_mean = 89.0, wt_sd = 17.4, mild = 1L, mod_hi = 0L,
+              treatment = "Mild HI",     id_offset = n_per_arm),
+  make_cohort(n_per_arm, wt_mean = 84.5, wt_sd = 15.9, mild = 0L, mod_hi = 1L,
+              treatment = "Moderate HI", id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first run a deterministic (typical-value) simulation at the reference weight
+(83.3429 kg) to verify the model's exact structural identities (`IC50` values
+reported in main text p. 1913, drug-free `pru(0) = 1`, and two-compartment
+terminal half-life), followed by the stochastic population simulation across
+the 450-subject virtual cohort.
+
+```{r simulate}
+mod <- readModelDb("Schilling_2022_selatogrel")
+
+# 1. Deterministic typical-subject verification at reference weight 83.3429 kg
+typ_subj <- tibble::tibble(
+  id = 1:3,
+  WT = 83.3429,
+  HEPIMP_MILD = c(0L, 1L, 0L),
+  HEPIMP_MOD = c(0L, 0L, 1L),
+  treatment = c("Healthy", "Mild HI", "Moderate HI")
+)
+typ_doses <- typ_subj |>
+  dplyr::mutate(time = 0, amt = 16, evid = 1L, cmt = "depot", dvid = NA_integer_)
+typ_obs <- tidyr::crossing(typ_subj, time = c(0, 0.5, 1, 12, 24, 48)) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+typ_events <- dplyr::bind_rows(typ_doses, typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = typ_events,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |> as.data.frame()
+
+typ_ic50 <- sim_typ |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(treatment, cl, vc, ic50, hill_i, pru)
+
+# Verify typical IC50 reproduces main text p. 1913 (6.62, 3.38, 0.20 ng/mL)
+stopifnot(
+  abs(typ_ic50$ic50[typ_ic50$treatment == "Healthy"]     - 6.62) < 0.01,
+  abs(typ_ic50$ic50[typ_ic50$treatment == "Mild HI"]     - 3.38) < 0.01,
+  abs(typ_ic50$ic50[typ_ic50$treatment == "Moderate HI"] - 0.20) < 0.01,
+  all(abs(typ_ic50$pru - 1) < 1e-8)
+)
+
+# 2. Stochastic virtual-cohort simulation (n = 150 per arm)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$IPA),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim <- sim |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("Healthy", "Mild HI", "Moderate HI")),
+    Cc = pmax(Cc, 0)
+  )
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Schilling et al. (2022): simulated arithmetic mean (+/- SD) selatogrel plasma concentration-time profiles following a single 16 mg s.c. dose on linear (0-24 h) and semilogarithmic (0-48 h) scales."}
+fig1_df <- sim |>
+  dplyr::filter(time %in% pk_sample_times) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc = sd(Cc),
+    .groups = "drop"
+  )
+
+p1_lin <- fig1_df |>
+  dplyr::filter(time <= 24) |>
+  ggplot(aes(x = time, y = mean_cc, color = treatment, shape = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  geom_errorbar(aes(ymin = pmax(mean_cc - sd_cc, 0), ymax = mean_cc + sd_cc),
+                width = 0.4, alpha = 0.6) +
+  labs(
+    x = "Time (h)",
+    y = "Selatogrel plasma concentration (ng/mL)",
+    color = NULL,
+    shape = NULL,
+    title = "Figure 1 (linear scale) -- Mean (+/- SD) selatogrel PK"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p1_lin
+
+p1_log <- fig1_df |>
+  dplyr::filter(time >= 0.25, mean_cc >= 0.1) |>
+  ggplot(aes(x = time, y = mean_cc, color = treatment, shape = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Selatogrel plasma concentration (ng/mL, log scale)",
+    color = NULL,
+    shape = NULL,
+    title = "Figure 1 (semilogarithmic inset) -- Mean selatogrel PK over 48 h"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p1_log
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Schilling et al. (2022): simulated mean (+/- SD) inhibition of platelet aggregation (IPA, %) over 48 h following a single 16 mg s.c. dose of selatogrel."}
+fig2_df <- sim |>
+  dplyr::filter(time %in% pd_sample_times, time >= 0.5) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_ipa = mean(IPA),
+    sd_ipa = sd(IPA),
+    .groups = "drop"
+  )
+
+ggplot(fig2_df, aes(x = time, y = mean_ipa, color = treatment, shape = treatment)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_errorbar(aes(ymin = pmax(mean_ipa - sd_ipa, -10),
+                    ymax = pmin(mean_ipa + sd_ipa, 105)),
+                width = 0.8, alpha = 0.6) +
+  scale_x_continuous(breaks = seq(0, 48, by = 6)) +
+  coord_cartesian(ylim = c(-10, 105)) +
+  labs(
+    x = "Time (h)",
+    y = "IPA (%)",
+    color = NULL,
+    shape = NULL,
+    title = "Figure 2 -- Mean (+/- SD) IPA over 48 h by hepatic impairment group"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3a and 3b of Schilling et al. (2022): simulated median (bold line) and 90% prediction interval (shaded ribbon) for selatogrel plasma concentration (0-12 h) and IPA (%) (0-216 h)."}
+fig3a_df <- sim |>
+  dplyr::filter(time %in% sim_pk_grid, time <= 12) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3a_df, aes(x = time, y = q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.22, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 12, by = 3)) +
+  labs(
+    x = "Time (h)",
+    y = "Selatogrel (ng/mL)",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 3a -- Simulated selatogrel concentration (median and 90% PI)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+fig3b_df <- sim |>
+  dplyr::filter(time %in% sim_pd_grid) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(IPA, 0.05),
+    q50 = quantile(IPA, 0.50),
+    q95 = quantile(IPA, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3b_df, aes(x = time, y = q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.22, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 216, by = 24)) +
+  scale_y_continuous(breaks = seq(0, 100, by = 10)) +
+  labs(
+    x = "Time (h)",
+    y = "IPA (%)",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 3b -- Simulated IPA (%) over 216 h (median and 90% PI)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Noncompartmental PK parameters are computed with `PKNCA` on the paper's 0-48 h
+clinical sampling grid (`0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10,
+12, 24, 36, 48 h`) and compared against the published geometric means (or
+median for `Tmax`) in Schilling et al. (2022) Table 2. Because the continuous
+simulated concentrations remain positive at 48 h without assay censoring, no
+LLOQ truncation is applied for the primary NCA so that PKNCA estimates the full
+two-compartment terminal phase (`t1/2`); applying the assay LLOQ (1.0 ng/mL)
+truncates healthy and mild-HI profiles around 24-36 h and slightly shortens
+estimated `t1/2`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(time %in% pk_sample_times) |>
+  dplyr::mutate(treatment = as.character(treatment)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for extravascular AUC0-t / AUC0-inf
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 48,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA (Table 2)
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,    ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "Healthy",      428,   0.50,  1047,     1060,        4.92,
+  "Mild HI",      556,   0.75,  1549,     1562,        5.63,
+  "Moderate HI",  889,   0.75,  3290,     3305,        5.80
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Schilling et al. 2022 Table 2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Robust PK exposure assertions across hepatic-impairment strata
+auc_by_arm <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(gmean = exp(mean(log(PPORRES), na.rm = TRUE)), .groups = "drop")
+
+auc_h <- auc_by_arm$gmean[auc_by_arm$treatment == "Healthy"]
+auc_m <- auc_by_arm$gmean[auc_by_arm$treatment == "Mild HI"]
+auc_b <- auc_by_arm$gmean[auc_by_arm$treatment == "Moderate HI"]
+# Paper Table 2: 1060 (healthy), 1562 (mild HI), 3305 (moderate HI) ng*h/mL.
+# Typical model predicts ~1150, 1670, 3500 ng*h/mL (~6-9% above the small n=7/8 NCA).
+stopifnot(
+  abs(auc_h / 1060 - 1) < 0.25,
+  abs(auc_m / 1562 - 1) < 0.25,
+  abs(auc_b / 3305 - 1) < 0.25,
+  auc_h < auc_m,
+  auc_m < auc_b
+)
+```
+
+All simulated `AUClast`, `AUC0-inf`, and `t1/2` values agree with Schilling et
+al. (2022) Table 2 within ~10% across all three groups. Two expected, minor
+differences appear:
+
+* **`Tmax` in healthy controls (0.75 h simulated vs. 0.50 h observed)**: the
+  discrete clinical sampling schedule steps by 0.25 h (`0.50` -> `0.75 h`), and
+  the two-stage absorption model (`Ka = 5.24 1/h` through `depot` and
+  `transit1`) peaks near 0.65 h, landing on the 0.75 h grid point (still inside
+  the published healthy `Tmax` range of 0.25-1.02 h).
+* **`Cmax` (+8% to +20% above Table 2 geometric means)**: this mirrors the
+  authors' own Simulx predictions in Figure 3a (where simulated median peaks
+  sit near ~510, ~560-600, and ~1020 ng/mL compared to the small n = 7-8
+  observed NCA geometric means of 428, 556, and 889 ng/mL).
+
+## Comparison against published PD and model-simulated return times (Tables 3 and 4)
+
+We also compare the simulated PD summary metrics against Table 3 (observed
+arithmetic mean IPA at 0.5, 12, 24, and 48 h, `IPAmax`, and `AUEC0-48h`) and
+Table 4 (model-estimated median and 90% prediction interval of time to return
+to 50%, 30%, and 10% IPA).
+
+```{r pd-compare}
+# Table 3 comparison: observed arithmetic mean IPA (%) and AUEC0-48h
+sim_pd48 <- sim |>
+  dplyr::filter(time %in% pd_sample_times) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    ipa05 = IPA[time == 0.5],
+    ipa12 = IPA[time == 12],
+    ipa24 = IPA[time == 24],
+    ipa48 = IPA[time == 48],
+    ipamax = max(IPA),
+    auec48 = sum(diff(time) * (head(IPA, -1) + tail(IPA, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_ipa05 = round(mean(ipa05), 1),
+    sim_ipa12 = round(mean(ipa12), 1),
+    sim_ipa24 = round(mean(ipa24), 1),
+    sim_ipa48 = round(mean(ipa48), 1),
+    sim_ipamax = round(mean(ipamax), 1),
+    sim_auec48 = round(mean(auec48), 0),
+    .groups = "drop"
+  )
+
+pub_pd <- tibble::tribble(
+  ~treatment,    ~pub_ipa05, ~pub_ipa12, ~pub_ipa24, ~pub_ipa48, ~pub_ipamax, ~pub_auec48,
+  "Healthy",      98.7,       37.5,       13.0,       -0.17,      98.8,        1333,
+  "Mild HI",      97.8,       60.5,       42.9,       12.5,       98.6,        2063,
+  "Moderate HI",  94.7,       92.5,       69.9,       42.4,       98.5,        3434
+)
+
+pd_tbl <- dplyr::left_join(pub_pd, sim_pd48, by = "treatment") |>
+  dplyr::transmute(
+    Group = treatment,
+    `IPA 0.5h Pub / Sim (%)` = sprintf("%.1f / %.1f", pub_ipa05, sim_ipa05),
+    `IPA 12h Pub / Sim (%)`  = sprintf("%.1f / %.1f", pub_ipa12, sim_ipa12),
+    `IPA 24h Pub / Sim (%)`  = sprintf("%.1f / %.1f", pub_ipa24, sim_ipa24),
+    `IPA 48h Pub / Sim (%)`  = sprintf("%.1f / %.1f", pub_ipa48, sim_ipa48),
+    `AUEC0-48h Pub / Sim (%*h)` = sprintf("%.0f / %.0f", pub_auec48, sim_auec48)
+  )
+
+knitr::kable(
+  pd_tbl,
+  caption = "Simulated vs. observed PD endpoints (Schilling et al. 2022 Table 3, arithmetic means)."
+)
+
+# Table 4 comparison: time (h) to return to 50%, 30%, and 10% IPA
+ret_times <- sim |>
+  dplyr::filter(time %in% sim_pd_grid, time >= 1) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    t50 = {idx <- which(IPA <= 50); if (length(idx)) time[idx[1]] else NA_real_},
+    t30 = {idx <- which(IPA <= 30); if (length(idx)) time[idx[1]] else NA_real_},
+    t10 = {idx <- which(IPA <= 10); if (length(idx)) time[idx[1]] else NA_real_},
+    .groups = "drop"
+  )
+
+fmt_pi <- function(x) {
+  sprintf("%.1f (%.1f-%.1f)",
+          median(x, na.rm = TRUE),
+          quantile(x, 0.05, na.rm = TRUE),
+          quantile(x, 0.95, na.rm = TRUE))
+}
+
+sim_t4 <- ret_times |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_t50 = fmt_pi(t50),
+    sim_t30 = fmt_pi(t30),
+    sim_t10 = fmt_pi(t10),
+    med_t10 = median(t10, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pub_t4 <- tibble::tribble(
+  ~treatment,    ~pub_t50,           ~pub_t30,           ~pub_t10,
+  "Healthy",     "10.0 (4.5-27.0)",  "14.5 (6.0-35.0)",  "22.0 (8.5-52.5)",
+  "Mild HI",     "18.0 (7.0-39.5)",  "25.5 (10.5-56.5)", "38.5 (19.0-84.5)",
+  "Moderate HI", "58.0 (31.0-119.5)","72.5 (39.5-153.5)","97.0 (52.0-208.0)"
+)
+
+t4_tbl <- dplyr::left_join(pub_t4, sim_t4, by = "treatment") |>
+  dplyr::select(treatment, pub_t50, sim_t50, pub_t30, sim_t30, pub_t10, sim_t10) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "50% IPA Pub (h)" = pub_t50,
+    "50% IPA Sim (h)" = sim_t50,
+    "30% IPA Pub (h)" = pub_t30,
+    "30% IPA Sim (h)" = sim_t30,
+    "10% IPA Pub (h)" = pub_t10,
+    "10% IPA Sim (h)" = sim_t10
+  )
+
+knitr::kable(
+  t4_tbl,
+  caption = "Simulated vs. published model-estimated return times to 50%, 30%, and 10% IPA (Schilling et al. 2022 Table 4; median and 90% PI)."
+)
+
+# Robust PD duration assertions (Table 4 medians: 22.0, 38.5, 97.0 h for 10% IPA)
+t10_h <- sim_t4$med_t10[sim_t4$treatment == "Healthy"]
+t10_m <- sim_t4$med_t10[sim_t4$treatment == "Mild HI"]
+t10_b <- sim_t4$med_t10[sim_t4$treatment == "Moderate HI"]
+stopifnot(
+  abs(t10_h / 22.0 - 1) < 0.30,
+  abs(t10_m / 38.5 - 1) < 0.30,
+  abs(t10_b / 97.0 - 1) < 0.30,
+  t10_h < t10_m,
+  t10_m < t10_b
+)
+```
+
+The simulated median and 90% prediction intervals for time to return to 50%,
+30%, and 10% IPA closely reproduce Schilling et al. (2022) Table 4 across all
+three groups. Consistent with the authors' own model evaluation (Results,
+p. 1911), the model slightly overpredicts mean %IPA in moderate hepatic
+impairment at 24-48 h relative to the 8 observed subjects.
+
+# Assumptions and deviations
+
+* **Dosing units and concentration scaling**: The clinical study administered a
+  single 16 mg s.c. dose, whereas the authors' Monolix setup (`Mlxtran.file`,
+  Supplement 1) encoded amounts in micrograms (`AMTug = {use=amount}`) so that
+  `ug / L = ng / mL`. To match the library convention of clinical dosing units
+  (`units$dosing = "mg"`), `Cc` and the concentration driving the PD ODE apply
+  a `* 1000` factor (`mg/L * 1000 = ng/mL`).
+* **Typographical unit errors in Supplement 1 Table S1**: Table S1 prints
+  `Vc (L/h)`, `Q (L)`, and `Kin (h)`. Based on the structural equations and
+  dimensional analysis (`d(pru)/dt = kin * (1 - I(Cc)) - kout * pru` with
+  dimensionless normalized `pru`), these are implemented with their true
+  physical units `L`, `L/h`, and `1/h`, respectively.
+* **Singular `corr_Vc_CL = 1.00` nudged to `0.99`**: Table S1 reports a
+  correlation of `1.00` (RSE 0.53%) between `etalcl` and `etalvc`, which makes
+  the 2x2 OMEGA block rank-1 and non-positive-definite for Cholesky
+  decomposition. Following standard numerical practice, the off-diagonal
+  covariance is scaled by `0.99` (`0.99 * 0.24 * 0.00079`) while preserving
+  both published variances (`0.24^2` and `0.00079^2`) exactly.
+* **Supplement 1 Table S1 vs. `Mlxtran.file` parameter block**: The PK
+  parameters in the `<PARAMETER>` section of `Mlxtran.file` are marked
+  `method=FIXED` and match Table S1 upon rounding (`Cl_pop = 13.90324` vs.
+  `13.90`, `Vc_pop = 20.6424` vs. `20.64`, etc.). By contrast, the PD
+  parameters in `<PARAMETER>` (`IC50_pop = 7.0227`, `gamma_pop = 1.2628`,
+  `kin_pop = 130.325` unfixed, `corr1_kout_kin = -0.999`, `a2 = 1.198`,
+  `b2 = 0.0376` under `logitNormal`) represent a preliminary/initial setup
+  rather than the final published estimates. The packaged model uses the final
+  estimates reported in Table S1 (confirmed by the main-text `IC50` values of
+  6.62, 3.38, and 0.20 ng/mL and the Table 4 simulation benchmarks), retains
+  the exact centering weight `83.3429 kg` from `Mlxtran.file` (`83.34 kg` in
+  Table S1 footnote), omits the unreported `corr1_kout_kin` (not present in
+  Table S1, and `omega_kin` / `omega_kout` are ~0.26%), and encodes the Table
+  S1 PD residual error (`a2 = 6.45`, `b2 = 0.043`) as linear-scale `combined1`
+  error on `%IPA` (`IPA ~ add(addSd_IPA) + prop(propSd_IPA) + combined1()`),
+  because an additive SD of 6.45 on the logit scale would be incompatible with
+  the observed residual spread in Figure S2 and Table 3.
+* **Virtual cohort body weight**: The paper does not specify the exact weight
+  distribution used for its 100-subject Simulx simulations; this vignette draws
+  from normal distributions matching the Table 1 group means and SDs (floored
+  at 45 kg).
+* **Errata check**: No published erratum or correction notice was identified in
+  the EuropePMC JATS full-text XML record for `PMC9372424` (`doi:10.1111/cts.13298`).
