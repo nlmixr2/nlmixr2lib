@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2022 tilmicosin PK/PD index ([doi:10.3389/fvets.2022.952599](https://doi.org/10.3389/fvets.2022.952599)) -- chickens infected with *Mycoplasma gallisepticum*, lung AUC/MIC sigmoid Emax.
+- Add Isberner 2022 dabrafenib and trametinib VAMS-to-serum conversion models (`Isberner_2022_dabrafenib`, `Isberner_2022_trametinib`; Cancers 2022;14:4566) -- adults with BRAF V600-mutant melanoma who self-sampled capillary blood at home. The Balakirouchenane 2020 serum PK models (the base dabrafenib / hydroxy-dabrafenib model and the final trametinib model) gain a haematocrit-dependent whole-blood output `Cblood`: dilution only for dabrafenib, and an estimated blood-cell to plasma partition coefficient (Kbp 4.62, log-normal IIV) for trametinib. Requires the `HCT` covariate (percent).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

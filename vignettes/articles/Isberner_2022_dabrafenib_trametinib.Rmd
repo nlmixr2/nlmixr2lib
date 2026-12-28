@@ -1,0 +1,525 @@
+---
+title: "Dabrafenib and trametinib in serum and capillary blood (Isberner 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabrafenib and trametinib in serum and capillary blood (Isberner 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+```{r models}
+mod_dab <- rxode2::rxode(readModelDb("Isberner_2022_dabrafenib"))
+mod_tra <- rxode2::rxode(readModelDb("Isberner_2022_trametinib"))
+```
+
+* Citation: `r mod_tra$reference`
+* Article: <https://doi.org/10.3390/cancers14194566>
+
+Isberner and colleagues monitored dabrafenib, hydroxy-dabrafenib and
+trametinib in serum and in capillary blood that patients collected themselves
+at home with a volumetric absorptive micro-sampling (VAMS) device. To read the
+capillary-blood concentrations on the serum scale they extended the population
+PK models of Balakirouchenane 2020 (shipped as `Balakirouchenane_2020_dabrafenib`
+and `Balakirouchenane_2020_trametinib`) with a haematocrit-dependent
+conversion between serum and whole blood (Figure 1). The serum PK parameters
+were carried over from Balakirouchenane 2020; only the trametinib blood-cell to
+plasma partition coefficient Kbp and its variability were estimated. The two
+conversion models are shipped as two files that share this article:
+
+* `Isberner_2022_dabrafenib` -- `r mod_dab$description`
+* `Isberner_2022_trametinib` -- `r mod_tra$description`
+
+Both files expose the serum concentration as `Cc` and the whole-blood (VAMS)
+concentration as `Cblood`. The rest of the paper (exposure-toxicity logistic
+regressions, covariate tests on Bayesian estimates) is a statistical analysis
+of per-patient exposures with no structural model to encode.
+
+# Population
+
+Twenty-seven adults with advanced (AJCC stage III, 12) or metastatic (stage
+IV, 15) BRAF V600-mutant melanoma on dabrafenib plus trametinib were enrolled at
+the University Hospital Wuerzburg between July 2019 and May 2021 (Table 1).
+Median age was 66 (40-76) years, mean weight 81.2 (54.4-115) kg, 30% were women
+and all were Caucasian. They contributed 278 (hydroxy-)dabrafenib and 266
+trametinib serum samples; 18 of them also contributed 169 dabrafenib and 158
+trametinib VAMS samples, in the clinic and at home (Supplementary Tables S1 and
+S2). Most samples were taken at the standard doses of dabrafenib 150 mg twice
+daily and trametinib 2 mg once daily.
+
+```{r population}
+str(mod_tra$population[c("n_subjects", "age_range", "sex_female_pct", "dose_range")])
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Trametinib serum PK: 2-cmt, lag + first-order absorption, linear elimination | -- | Figure 1B; Balakirouchenane 2020 |
+| Trametinib `lka`, `ltlag`, `lcl`, `lvc`, `lq`, `lvp` | 0.913 1/h, 0.709 h, 5.83 L/h, 61.9 L, 64.9 L/h, 417 L | Figure 1B (= Balakirouchenane 2020 Table 3) |
+| Trametinib `etalcl`, `etalq` | 29.6, 80.2 %CV | Figure 1B (= Balakirouchenane 2020 Table 3) |
+| Trametinib `addSd` | 4.14 ng/mL | Balakirouchenane 2020 Table 3 |
+| Trametinib conversion `Cserum = Cblood / ((1 - Hct) + Hct * Kbp)` | -- | Figure 1B; Methods 2.8 |
+| `lkp_rbc` (Kbp) | 4.62 (RSE 8.19%) | Results 3.4; Figure 1B |
+| `etalkp_rbc` | omega 0.31 (variance 0.0961) | Results 3.4 |
+| Dabrafenib / OHD serum PK: 2-cmt parent with lag + first-order absorption, complete conversion to a 2-cmt metabolite | -- | Figure 1A; Balakirouchenane 2020 |
+| Dabrafenib `lka` (fixed), `ltlag`, `lcl`, `lvc`, `lq`, `lvp` | 1.8 1/h, 0.5 h, 17.7 L/h, 39.5 L, 3.85 L/h, 19.6 L | Figure 1A (= Balakirouchenane 2020 Table 2, base model) |
+| Dabrafenib `etalcl`, `etalvc`, `etaiov_cl_*` | 21.9, 43.0, 17.2 %CV | Figure 1A (= Balakirouchenane 2020 Table 2, base model) |
+| Hydroxy-dabrafenib `lcl_ohdab`, `lvc_ohdab`, `lq_ohdab`, `lvp_ohdab` | 22.8 L/h, 5.23 L, 7.39 L/h, 25.7 L | Balakirouchenane 2020 Table 2, base model |
+| `etalcl_ohdab`, `etalvc_ohdab` | 26.8, 84.0 %CV | Balakirouchenane 2020 Table 2, base model |
+| `propSd`, `propSd_ohdab` | 49.2%, 53.1% | Balakirouchenane 2020 Table 2, base model |
+| Dabrafenib conversion `Cserum = Cblood / (1 - Hct)` | -- | Figure 1A; Methods 2.8 |
+
+# Conversion identities
+
+The whole-blood output is an algebraic function of the serum concentration, so
+the ratio `Cblood / Cc` must equal `1 - Hct` for dabrafenib and
+`(1 - Hct) + Hct * Kbp` for trametinib at every time point. This is a check
+of the encoding, not of the data, and the bound is tight. A haematocrit of 42%
+is used throughout this article because the paper reports no haematocrit
+values.
+
+```{r identity}
+hct <- 42
+tt <- c(seq(0, 4, by = 0.05), seq(4.25, 24, by = 0.25))
+
+ev_tra_typ <- rxode2::et(amt = 2, ii = 24, addl = 89, cmt = "depot") |>
+  rxode2::et(89 * 24 + tt) |>
+  as.data.frame() |>
+  dplyr::mutate(HCT = hct)
+typ_tra <- as.data.frame(rxode2::rxSolve(mod_tra, ev_tra_typ, omega = NA, sigma = NA)) |>
+  dplyr::mutate(tad = time - 89 * 24)
+
+# Two declared endpoints (Cc, Cc_ohdab), neither an ODE state: key the
+# observation rows by dvid.
+ev_dab_typ <- rxode2::et(amt = 150, ii = 12, addl = 59, cmt = "depot") |>
+  rxode2::et(59 * 12 + tt[tt <= 12]) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    HCT = hct, OCC = 1L,
+    dvid = ifelse(evid == 0, 1L, NA_integer_),
+    cmt = ifelse(evid == 0, NA_character_, cmt)
+  )
+typ_dab <- as.data.frame(rxode2::rxSolve(mod_dab, ev_dab_typ, omega = NA, sigma = NA)) |>
+  dplyr::mutate(tad = time - 59 * 12)
+
+stopifnot(
+  !anyNA(typ_tra$Cblood), !anyNA(typ_dab$Cblood),
+  max(abs(typ_dab$Cblood / typ_dab$Cc - (1 - hct / 100))) < 1e-10,
+  max(abs(typ_tra$Cblood / typ_tra$Cc - ((1 - hct / 100) + hct / 100 * 4.62))) < 1e-10
+)
+```
+
+At a haematocrit of 42% the typical trametinib blood concentration is
+`r round((1 - hct / 100) + hct / 100 * 4.62, 2)` times the serum concentration,
+in line with the paper's observation that VAMS concentrations were
+"substantially higher" than plasma concentrations, while dabrafenib blood
+concentrations are 58% of serum.
+
+```{r plot-typical, fig.cap = "Typical-value steady-state profiles in serum (Cc) and whole blood (Cblood, VAMS) at a haematocrit of 42%: dabrafenib 150 mg twice daily (left) and trametinib 2 mg once daily (right)."}
+dplyr::bind_rows(
+  typ_dab |> dplyr::transmute(drug = "Dabrafenib 150 mg q12h", tad, Serum = Cc, `Whole blood (VAMS)` = Cblood),
+  typ_tra |> dplyr::transmute(drug = "Trametinib 2 mg q24h", tad, Serum = Cc, `Whole blood (VAMS)` = Cblood)
+) |>
+  tidyr::pivot_longer(c(Serum, `Whole blood (VAMS)`), names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(tad, conc, colour = matrix)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free") +
+  labs(x = "Time after dose (h)", y = "Concentration (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Known-answer check against Table 3 (trametinib)
+
+Table 3 lists, for each patient with at-home samples, the individual CL/F,
+Q/F and Kbp estimated from the VAMS data, and the steady-state AUC over a
+24-h interval simulated for 2 mg once daily. Solving the model with each
+patient's printed CL/F and Q/F (as individual random effects) reproduces the
+printed AUCs. Table 3 prints the AUC unit as ng.h/L; the values are ng.h/mL,
+since 2 mg / 6.07 L/h = 329 ng.h/mL against the printed 326.
+
+```{r table3}
+t3 <- tibble::tribble(
+  ~patient, ~dose, ~q, ~cl, ~kbp, ~auc_pub,
+  "DT002", 2, 97.65, 6.07, 4.84, 326,
+  "DT010", 2, 125.55, 6.63, 4.98, 299,
+  "DT014", 2, 129.17, 8.36, 5.36, 239,
+  "DT018", 1, 185.04, 3.52, 3.89, 527,
+  "DT019", 1.5, 77.82, 3.79, 3.91, 496,
+  "DT026", 2, 106.5, 6.25, 4.38, 317,
+  "DT027", 2, 65.04, 6.95, 4.41, 286
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+ss_tra <- 89 * 24
+ev_t3 <- rxode2::et(amt = 2, ii = 24, addl = 89, cmt = "depot") |>
+  rxode2::et(ss_tra + tt) |>
+  rxode2::et(id = t3$id) |>
+  as.data.frame() |>
+  dplyr::left_join(t3 |> dplyr::select(id, q, cl, kbp), by = "id") |>
+  dplyr::mutate(
+    HCT = hct,
+    etalcl = log(cl / 5.83),
+    etalq = log(q / 64.9),
+    etalkp_rbc = log(kbp / 4.62)
+  ) |>
+  dplyr::select(-q, -cl, -kbp)
+sim_t3 <- as.data.frame(rxode2::rxSolve(mod_tra, ev_t3, omega = NA, sigma = NA))
+stopifnot(!anyNA(sim_t3$Cc))
+
+chk_t3 <- sim_t3 |>
+  dplyr::filter(time >= ss_tra) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(auc_sim = trap(time, Cc), .groups = "drop") |>
+  dplyr::left_join(t3, by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (auc_sim - auc_pub) / auc_pub)
+
+chk_t3 |>
+  dplyr::select(patient, dose, cl, q, auc_pub, auc_sim, pct_diff) |>
+  dplyr::rename(
+    "Patient" = patient, "Dose taken (mg/24 h)" = dose, "CL/F (L/h)" = cl,
+    "Q/F (L/h)" = q, "Table 3 AUCtau, 2 mg (ng.h/mL)" = auc_pub,
+    "Model AUCtau, 2 mg (ng.h/mL)" = auc_sim, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state trametinib AUCtau at 2 mg q24h from the Table 3 individual parameters.")
+
+std <- chk_t3 |> dplyr::filter(dose == 2)
+# Deterministic solves of printed parameters: the residual is the rounding of
+# CL/F to three figures. A wrong unit scale or a mis-transcribed typical value
+# misses by orders of magnitude or tens of percent.
+stopifnot(
+  max(abs(std$pct_diff)) < 2,
+  abs(median(chk_t3$pct_diff)) < 2
+)
+```
+
+The five patients on the standard 2 mg dose agree to within 1.1%. The two
+patients taking reduced doses (DT018 at 1 mg, DT019 at 1.5 mg) come out 7.8%
+and 6.4% above the printed values. For a linear model the steady-state AUC is
+exactly Dose / CL (2 mg / 3.52 L/h = 568 ng.h/mL for DT018), so the printed
+values for these two patients are below the steady-state AUC implied by their
+own printed clearance. The paper does not describe how the 2 mg AUC was
+simulated for patients on a reduced dose; a simulation that switched from the
+reduced dose to 2 mg and stopped before the slow peripheral compartment had
+filled would give this direction of difference.
+
+# Known-answer check against Table 2 (dabrafenib)
+
+Table 2 lists, per patient and at-home sampling occasion, the individual
+V/F and CL/F (which varies between occasions through the IOV) and the
+steady-state AUC over a 12-h interval simulated for 150 mg twice daily. As for
+trametinib, the printed unit ng.h/L is ng.h/mL.
+
+```{r table2}
+t2 <- tibble::tribble(
+  ~patient, ~occasion, ~v, ~cl, ~auc_pub,
+  "DT002", 1, 30.8, 13.5, 11125,
+  "DT002", 2, 30.8, 17.2, 8815,
+  "DT002", 3, 30.8, 21.1, 7195,
+  "DT005", 1, 24.7, 20.7, 7345,
+  "DT010", 1, 14.3, 18.5, 8254,
+  "DT010", 2, 14.3, 33.3, 4530,
+  "DT010", 3, 14.3, 12.1, 12544,
+  "DT014", 1, 30.2, 30.1, 5005,
+  "DT018", 1, 82.5, 24.7, 6081,
+  "DT018", 2, 82.5, 14.9, 10223,
+  "DT018", 3, 82.5, 37.5, 4046,
+  "DT018", 4, 82.5, 32.3, 4686,
+  "DT019", 1, 39.5, 33.1, 4563,
+  "DT019", 2, 39.5, 15.8, 9501,
+  "DT019", 3, 39.5, 9.8, 15347,
+  "DT019", 4, 39.5, 24.2, 6288,
+  "DT026", 1, 40.3, 33.3, 4530,
+  "DT026", 2, 40.3, 41.1, 3674,
+  "DT026", 3, 40.3, 38.7, 3903,
+  "DT027", 1, 71.5, 28.6, 5287,
+  "DT027", 2, 71.5, 23.2, 6457,
+  "DT027", 3, 71.5, 36.5, 4164
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ss_dab <- 59 * 12
+ev_t2 <- rxode2::et(amt = 150, ii = 12, addl = 59, cmt = "depot") |>
+  rxode2::et(ss_dab + tt[tt <= 12]) |>
+  rxode2::et(id = t2$id) |>
+  as.data.frame() |>
+  dplyr::left_join(t2 |> dplyr::select(id, v, cl), by = "id") |>
+  dplyr::mutate(
+    HCT = hct, OCC = 1L,
+    # the occasion-specific CL/F already contains the IOV, so it is supplied
+    # through the IIV term and the IOV terms are zero
+    etalcl = log(cl / 17.7), etalvc = log(v / 39.5),
+    etalcl_ohdab = 0, etalvc_ohdab = 0,
+    etaiov_cl_1 = 0, etaiov_cl_2 = 0, etaiov_cl_3 = 0,
+    etaiov_cl_4 = 0, etaiov_cl_5 = 0, etaiov_cl_6 = 0,
+    dvid = ifelse(evid == 0, 1L, NA_integer_),
+    cmt = ifelse(evid == 0, NA_character_, cmt)
+  ) |>
+  dplyr::select(-v, -cl)
+sim_t2 <- as.data.frame(rxode2::rxSolve(mod_dab, ev_t2, omega = NA, sigma = NA))
+stopifnot(!anyNA(sim_t2$Cc))
+
+chk_t2 <- sim_t2 |>
+  dplyr::filter(time >= ss_dab) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(auc_sim = trap(time, Cc), .groups = "drop") |>
+  dplyr::left_join(t2, by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (auc_sim - auc_pub) / auc_pub)
+
+chk_t2 |>
+  dplyr::select(patient, occasion, v, cl, auc_pub, auc_sim, pct_diff) |>
+  dplyr::rename(
+    "Patient" = patient, "Occasion" = occasion, "V/F (L)" = v, "CL/F (L/h)" = cl,
+    "Table 2 AUCtau (ng.h/mL)" = auc_pub, "Model AUCtau (ng.h/mL)" = auc_sim,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state dabrafenib AUCtau at 150 mg q12h from the Table 2 individual parameters.")
+
+# Deterministic; the residual is rounding of CL/F to three figures.
+stopifnot(max(abs(chk_t2$pct_diff)) < 2.5)
+```
+
+All 22 occasions agree to within
+`r round(max(abs(chk_t2$pct_diff)), 1)`%.
+
+# Whole-blood check against the Figure 4B VPC (trametinib)
+
+The two tables above check the serum PK; they do not involve the conversion.
+Figure 4B is a prediction-corrected visual predictive check of the at-home
+trametinib VAMS concentrations, whose middle dashed line is the simulated
+median. Its value at each time bin (digitised by the maintainers to about
+1 ng/mL) is compared with the typical-value `Cblood` at the same time.
+
+```{r fig4b}
+fig4b <- tibble::tribble(
+  ~tad, ~median_pub,
+  0.1, 28.0,
+  2.4, 47.0,
+  4.7, 38.0,
+  8.1, 33.5,
+  11.3, 32.5,
+  14.8, 30.0,
+  20.1, 28.5
+)
+ev_4b <- rxode2::et(amt = 2, ii = 24, addl = 89, cmt = "depot") |>
+  rxode2::et(ss_tra + fig4b$tad) |>
+  as.data.frame() |>
+  dplyr::mutate(HCT = hct)
+chk_4b <- as.data.frame(rxode2::rxSolve(mod_tra, ev_4b, omega = NA, sigma = NA)) |>
+  dplyr::transmute(tad = time - ss_tra, Cc, Cblood) |>
+  dplyr::mutate(tad = round(tad, 1)) |>
+  dplyr::left_join(fig4b, by = "tad") |>
+  dplyr::mutate(pct_diff = 100 * (Cblood - median_pub) / median_pub)
+stopifnot(nrow(chk_4b) == nrow(fig4b), !anyNA(chk_4b$median_pub))
+
+knitr::kable(chk_4b, digits = 1, col.names = c(
+  "Time after dose (h)", "Typical serum Cc (ng/mL)", "Typical Cblood (ng/mL)",
+  "Figure 4B simulated median (ng/mL)", "% difference"
+), caption = "Typical trametinib whole-blood concentration vs the Figure 4B simulated median.")
+
+# Without the partition term (Kbp = 1) Cblood equals Cc, about 60% below the
+# figure; a Kbp misread by a factor of two misses by a third or more.
+stopifnot(
+  abs(median(chk_4b$pct_diff)) < 12,
+  max(abs(chk_4b$pct_diff)) < 20
+)
+```
+
+The typical blood concentration runs 6-15% above the figure's simulated
+median; the largest gap is in the 2.4-h bin, which spans the absorption peak.
+Part of the offset may be the assumed haematocrit: a haematocrit of 36% instead
+of 42% lowers every value by 8.6%, which would remove most of it, and the paper
+reports neither the haematocrit values nor how they entered the simulation. Without the Kbp term the model would sit near
+the serum curve, at about 40% of the figure's values.
+
+The dabrafenib VPC (Figure 4A) is drawn on a 0-3000 ng/mL axis on which the
+post-absorption medians cannot be read to better than about 100 ng/mL, so it
+is not used as a check.
+
+# Stochastic simulation and NCA
+
+Two hundred virtual patients per drug receive the standard dose to steady
+state, one occasion each, at a haematocrit of 42%. PKNCA computes the
+steady-state AUC, Cmax and Cmin in serum and whole blood.
+
+```{r sim}
+rxode2::rxSetSeed(20220920)
+n_sub <- 200
+
+ev_tra <- rxode2::et(amt = 2, ii = 24, addl = 89, cmt = "depot") |>
+  rxode2::et(ss_tra + tt) |>
+  rxode2::et(id = seq_len(n_sub)) |>
+  as.data.frame() |>
+  dplyr::mutate(HCT = hct, treatment = "Trametinib 2 mg q24h")
+sim_tra <- as.data.frame(rxode2::rxSolve(mod_tra, ev_tra, keep = "treatment"))
+
+ev_dab <- rxode2::et(amt = 150, ii = 12, addl = 59, cmt = "depot") |>
+  rxode2::et(ss_dab + tt[tt <= 12]) |>
+  rxode2::et(id = seq_len(n_sub)) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    HCT = hct, OCC = 1L, treatment = "Dabrafenib 150 mg q12h",
+    dvid = ifelse(evid == 0, 1L, NA_integer_),
+    cmt = ifelse(evid == 0, NA_character_, cmt)
+  )
+sim_dab <- as.data.frame(rxode2::rxSolve(mod_dab, ev_dab, keep = "treatment"))
+
+stopifnot(
+  !anyNA(sim_tra$Cc), !anyNA(sim_tra$Cblood),
+  !anyNA(sim_dab$Cc), !anyNA(sim_dab$Cblood)
+)
+```
+
+```{r nca}
+run_nca <- function(sim, ev, start, tau) {
+  conc <- sim |>
+    dplyr::filter(time >= start) |>
+    dplyr::select(id, time, treatment, Cc, Cblood) |>
+    tidyr::pivot_longer(c(Cc, Cblood), names_to = "matrix", values_to = "conc")
+  dose <- ev |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+  intervals <- data.frame(start = start, end = start + tau,
+                          auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | treatment + id / matrix),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+    intervals = intervals
+  ))
+  as.data.frame(res) |>
+    dplyr::select(treatment, id, matrix, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = c(matrix, PPTESTCD), values_from = PPORRES)
+}
+nca_tra <- run_nca(sim_tra, ev_tra, ss_tra, 24) |>
+  dplyr::left_join(sim_tra |> dplyr::distinct(id, cl, kp_rbc), by = "id")
+nca_dab <- run_nca(sim_dab, ev_dab, ss_dab, 12) |>
+  dplyr::left_join(sim_dab |> dplyr::distinct(id, cl), by = "id")
+stopifnot(nrow(nca_tra) == n_sub, nrow(nca_dab) == n_sub)
+
+dplyr::bind_rows(nca_dab, nca_tra) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    dplyr::across(c(Cc_auclast, Cc_cmax, Cc_cmin, Cblood_auclast, Cblood_cmax, Cblood_cmin),
+                  ~ median(.x)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-treatment, names_to = c("matrix", "parameter"), names_sep = "_") |>
+  tidyr::pivot_wider(names_from = matrix, values_from = value) |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA (AUC in ng.h/mL, concentrations in ng/mL).")
+```
+
+## Internal identities
+
+At steady state the serum AUC over a dosing interval equals Dose / CL for each
+subject, and the whole-blood AUC is the serum AUC times the same conversion
+factor as the concentrations. Both sides use each subject's own drawn
+parameters, so the bound is tight.
+
+```{r nca-identity}
+id_tra <- nca_tra |>
+  dplyr::mutate(
+    serum_pct = 100 * (Cc_auclast - 2 / cl * 1000) / (2 / cl * 1000),
+    blood_ratio_err = Cblood_auclast / Cc_auclast - ((1 - hct / 100) + hct / 100 * kp_rbc)
+  )
+id_dab <- nca_dab |>
+  dplyr::mutate(
+    serum_pct = 100 * (Cc_auclast - 150 / cl * 1000) / (150 / cl * 1000),
+    blood_ratio_err = Cblood_auclast / Cc_auclast - (1 - hct / 100)
+  )
+# The trametinib Dose / CL residual is the slow peripheral approach in
+# subjects with a low Q/F (IIV 80%), a per-subject physical effect, so it is
+# gated on the centre and a robust quantile.
+stopifnot(
+  abs(median(id_tra$serum_pct)) < 0.5,
+  quantile(abs(id_tra$serum_pct), 0.9) < 1,
+  max(abs(id_dab$serum_pct)) < 1,
+  max(abs(id_tra$blood_ratio_err)) < 1e-6,
+  max(abs(id_dab$blood_ratio_err)) < 1e-6
+)
+```
+
+## Comparison with the study cohort
+
+Results 3.3 reports, from Bayesian estimates with the Balakirouchenane 2020
+models, a median steady-state trametinib AUCtau of 331.4 ng.h/mL and trough of
+11.5 ng/mL in this cohort, and a median observed trough of 11.2 ng/mL (Results
+3.2). The simulated medians are
+`r round(median(nca_tra$Cc_auclast), 1)` ng.h/mL and
+`r round(median(nca_tra$Cc_cmin), 1)` ng/mL.
+
+```{r cohort-tra}
+stopifnot(
+  abs(100 * (median(nca_tra$Cc_auclast) - 331.4) / 331.4) < 10,
+  abs(100 * (median(nca_tra$Cc_cmin) - 11.5) / 11.5) < 15
+)
+```
+
+For dabrafenib the cohort was faster than the Balakirouchenane 2020 typical
+patient: the median Bayesian AUCtau was 5944 ng.h/mL and the median observed
+trough 45.0 ng/mL, against simulated medians of
+`r round(median(nca_dab$Cc_auclast))` ng.h/mL and
+`r round(median(nca_dab$Cc_cmin), 1)` ng/mL from the base-model typical
+CL/F of 17.7 L/h (150 mg / 17.7 L/h = 8475 ng.h/mL). The individual CL/F
+values in Table 2 (median 24.5 L/h) show the same thing. This is a feature
+of the cohort, not of the encoding, and is not used as a check.
+
+# Assumptions and deviations
+
+* **Serum PK parameters are inherited.** Figure 1 prints the serum PK
+  parameters, and they are identical to Balakirouchenane 2020: the trametinib
+  values to its final model (Table 3), the dabrafenib values to the *base*
+  dabrafenib / hydroxy-dabrafenib model (Table 2 'Base DAB/OHD Model' column:
+  CL/F 17.7 L/h, V2/F 39.5 L, Q/F 3.85 L/h, V4/F 19.6 L, Tlag 0.50 h, IIV
+  21.9% and 43.0%, IOV 17.2%), which has no age or sex effects, rather than
+  the final model shipped as `Balakirouchenane_2020_dabrafenib`. The
+  dabrafenib conversion model is encoded as Figure 1A prints it. The individual
+  CL/F estimates in Table 2 carry no age or sex adjustment either, which is
+  consistent with the base model.
+* **Hydroxy-dabrafenib and residual errors.** Figure 1A shows only the parent.
+  Because the base model is a joint parent-metabolite model and the parent
+  profile does not depend on the metabolite, the hydroxy-dabrafenib
+  parameters, IIV and the two proportional residual errors are taken from the
+  same base-model column of Balakirouchenane 2020 Table 2. The correlation of
+  87.3% between the two residual errors cannot be expressed in nlmixr2 and is
+  not encoded. The trametinib serum residual error (additive 4.14 ng/mL) is
+  from Balakirouchenane 2020 Table 3. Hydroxy-dabrafenib was not measured in
+  VAMS.
+* **No residual error on `Cblood`.** The VAMS concentrations were fit in
+  Monolix, but the paper does not report the residual-error model or values
+  for them. `Cblood` is therefore a derived output without a residual-error
+  model; simulated VAMS observations would need an assumed error.
+* **Kbp variability.** Results 3.4 reports 'an IIV of omega_Kbp of 0.31', the
+  Monolix log-normal standard deviation, so the variance is 0.0961. Figure 1B
+  ('IIV = 9.61%') and the Discussion ('CV 9.6%') print this variance times
+  100 as if it were a CV. The standard-deviation reading is the one consistent
+  with Table 3: the seven individual Kbp estimates span 3.89-5.36, a log-range
+  of 0.32, which a standard deviation of 0.096 could not produce after
+  shrinkage.
+* **Haematocrit.** The conversion formulas need the haematocrit, but the paper
+  does not state whether individual measured values or a fixed value were used
+  and reports no haematocrit data. `HCT` (percent) is a required covariate;
+  this article uses 42%.
+* **Variability scale for the inherited terms.** The CV% values for the
+  inherited IIV and IOV terms are converted with `omega^2 = log(1 + CV^2)`, as
+  in the Balakirouchenane 2020 files.
+* **Occasions.** Six IOV slots (`OCC` = 1-6) are provided for dabrafenib
+  CL/F, each repeating the estimated variance; the simulations here use a
+  single occasion. The trametinib model has no IOV.
+* **Table 2 and 3 AUC units** are printed as ng.h/L; they are ng.h/mL (see
+  the known-answer checks). The printed 2 mg AUCs for DT018 and DT019, the two
+  trametinib patients on reduced doses, are 6-8% below Dose / CL from their own
+  printed clearances; see the Table 3 check.
