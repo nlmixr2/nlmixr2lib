@@ -44,14 +44,14 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `d/dt(brain_deep)`               | n/a                    | Paper Model B (`brain 2` term in equation 2)                                      |
 | `lcl` (CL_u)                     | `log(0.0038)` L/min    | Paper Results p1787: CL_u = 3.8 mL/min (joint Model A fit)                        |
 | `lvc` (V_c)                      | `log(0.1206)` L        | Derived: V_c = CL_u * t_1/2,bl / ln(2) = 3.8 * 22 / 0.6931 = 120.6 mL              |
-| `lcluin` reference               | `log(0.00011)` L/min/g | Table 3: 0.11 uL/min/g-brain (without probenecid, RSE 25%)                        |
-| `e_conmed_probenecid_cluin`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
-| `lcluout`                        | `log(0.00115)` L/min/g | Table 3: CL_u,out = 1.15 uL/min/g-brain (common to both arms, RSE 34%)             |
-| `lqbr`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
+| `lcl_bbb_influx_density` reference               | `log(0.00011)` L/min/g | Table 3: 0.11 uL/min/g-brain (without probenecid, RSE 25%)                        |
+| `e_conmed_probenecid_cl_bbb_influx_density`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
+| `lcl_bbb_efflux_density`                        | `log(0.00115)` L/min/g | Table 3: CL_u,out = 1.15 uL/min/g-brain (common to both arms, RSE 34%)             |
+| `lq_brain`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
 | `lvubr1`                         | `log(0.000028)` L/g    | Paper Results p1787: V_u,br1 = 28 uL/g-brain                                       |
 | `lvubr2`                         | `log(0.000205)` L/g    | Paper Results p1787: V_u,br2 = 205 uL/g-brain (V_u,app - V_u,br1)                  |
-| `etalcluin`                      | `0.2401` (= 0.49^2)    | Table 3: IAV(CL_u,in) = 49% without probenecid (RSE 25%)                           |
-| `etalcluout`                     | `0.2500` (= 0.50^2)    | Table 3: IAV(CL_u,out) = 50% (RSE 65%)                                             |
+| `etalcl_bbb_influx_density`                      | `0.2401` (= 0.49^2)    | Table 3: IAV(CL_u,in) = 49% without probenecid (RSE 25%)                           |
+| `etalcl_bbb_efflux_density`                     | `0.2500` (= 0.50^2)    | Table 3: IAV(CL_u,out) = 50% (RSE 65%)                                             |
 | `propSd`                         | `0.14`                 | Table 3 residual variability = 0.14 (RSE 20%); paper eq 6 confirms sigma is SD    |
 
 # Virtual cohort
@@ -113,7 +113,7 @@ stopifnot(!anyDuplicated(unique(events_rat[, c("id", "time", "evid")])))
 mod <- readModelDb("Xie_2000_m3g_rat")
 
 # Stochastic VPC-style simulation with the paper's IIV on CL_u,in and CL_u,out
-# (etalcluin / etalcluout) plus the proportional residual error on brain ECF.
+# (etalcl_bbb_influx_density / etalcl_bbb_efflux_density) plus the proportional residual error on brain ECF.
 # n_per_arm = 7 matches the paper's cohort; for tighter percentile bands we
 # replicate the cohort 50-fold to get smoother bands without lengthening
 # wall-clock noticeably.

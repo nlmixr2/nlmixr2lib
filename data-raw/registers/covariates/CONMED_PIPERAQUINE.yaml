@@ -1,0 +1,30 @@
+names:
+- CONMED_PIPERAQUINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = piperaquine co-administered with the modelled drug, 0 = not. Time-fixed
+  per subject (the subject's treatment arm). Piperaquine is a long-acting antimalarial
+  given as the dihydroartemisinin-piperaquine fixed-dose combination; it competes
+  with CYP3A4 substrates, so the indicator carries a drug-drug-interaction effect
+  on the modelled drug's disposition. In a trial where piperaquine is only ever given
+  as that fixed-dose combination, the flag marks co-administration of the combination
+  tablet, with the modelled interaction attributed to the piperaquine component.
+reference_category: 0 (modelled drug given alone).
+source_aliases:
+- alias: PPQ
+  note: '`PPQ` -- Hoglund 2026 supplementary Pumas AI code (`PPQ_CL_IVM_cov`, `PPQ_MTT_cov`);
+    1 = ivermectin co-administered with dihydroartemisinin-piperaquine.'
+  from: bullet
+example_models: Hoglund_2026_ivermectin.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Named for the piperaquine
+  component because that is the molecule driving the CYP3A4 interaction; distinct
+  from `CONMED_DHA`, which is a time-varying parasite-clearance coverage window used
+  in a time-to-event malaria-reinfection model (dihydroartemisinin, the artemisinin
+  component), not a subject-level PK drug-drug-interaction flag. A model whose data
+  separate piperaquine from dihydroartemisinin, or that gives piperaquine outside
+  the fixed-dose combination, uses this flag for the piperaquine arm and a sibling
+  `CONMED_<INN>` for the other agent.
+gloss: canonical for concomitant piperaquine (dihydroartemisinin-piperaquine) co-medication
+  indicator
+section: Concomitant / prior medication

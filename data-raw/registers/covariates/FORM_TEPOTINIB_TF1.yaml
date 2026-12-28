@@ -1,0 +1,17 @@
+names:
+- FORM_TEPOTINIB_TF1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record given as tepotinib tablet formulation 1 made with micronised
+  drug substance, 0 = any other formulation (reference tablet TF2).
+reference_category: 0 (tablet formulation TF2).
+source_aliases:
+- alias: TF1
+  note: '`TF1` -- Xiong 2022 Tables 1-3.'
+  from: bullet
+example_models: Xiong_2022_tepotinib.R
+notes: Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_TF1FINE`,
+  the version of TF1 made with finely micronised drug substance. Development formulation.
+gloss: canonical for tepotinib tablet formulation 1 indicator
+section: Formulation / assay / study

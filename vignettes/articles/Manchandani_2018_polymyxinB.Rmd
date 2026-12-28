@@ -1,0 +1,661 @@
+---
+title: "Polymyxin B (Manchandani 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B (Manchandani 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Manchandani_2018_polymyxinB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Manchandani_2018_polymyxinB"))$description`
+* Article: [Clin Pharmacol Ther. 2018;104(3):534-538](https://doi.org/10.1002/cpt.981)
+
+# Population
+
+Manchandani et al. (2018) conducted a prospective, multicenter, observational
+population pharmacokinetic study at four hospitals across three countries:
+Siriraj Hospital (Bangkok, Thailand), Tan Tock Seng Hospital (Singapore),
+New York University Langone Medical Center (New York, NY, USA), and Baylor
+St. Luke's Medical Center (Houston, TX, USA). Thirty-five adult patients
+(age >= 18 years) receiving at least 48 h of intravenous polymyxin B (USP) for
+suspected or documented Gram-negative bacterial infections were enrolled
+(Table 1, p. 535). Patients receiving any form of renal replacement therapy or
+experiencing >50% fluctuation in serum creatinine from the first day of
+polymyxin B therapy were excluded (Methods, p. 537).
+
+Per Table 1 (p. 535) and Results (p. 534), the cohort included 23 males (65.7%)
+and 12 females (34.3%), with 4 Caucasians (11.4%). Mean +/- SD (range) baseline
+characteristics were: age 58.7 +/- 15.1 (25-89) years, actual body weight
+57.7 +/- 15.6 (36-112) kg, baseline creatinine clearance (Cockcroft-Gault or
+urine collection) 66.8 +/- 42.4 (15-175) mL/min (rounded as 67 +/- 42 mL/min in
+the Results narrative), total daily dose 119.0 +/- 36.3 (65-240) mg, and
+weight-normalized daily dose 2.1 +/- 0.4 (1.3-2.8) mg/kg. Polymyxin B was
+administered as intermittent intravenous infusions over 60-180 min every 12 h to
+24 h. Isolated pathogens were *Acinetobacter baumannii* (n = 14), *Pseudomonas
+aeruginosa* (n = 6), *Klebsiella* spp. (n = 3), *Escherichia coli* (n = 2),
+*Enterobacter* spp. (n = 1), and others (n = 9), from sputum (n = 10), blood
+(n = 7), urine (n = 4), abdomen (n = 2), and other sites (n = 12).
+
+Four serial steady-state plasma samples per patient (139 total observations)
+were collected over the fourth or greater dosing interval. Concentrations of
+polymyxin B1, B2, B3, and isoleucine B1 were measured individually by LC-MS/MS
+and summed to yield total polymyxin B concentrations. In 26 patients tracked for
+nephrotoxicity (RIFLE criteria; therapy duration 12.0 +/- 4.9 days), prevalence
+was 26.9% (7/26: two risk, five injury), with daily AUC 52.3 +/- 14.8 mg*h/L in
+patients with nephrotoxicity versus 45.1 +/- 17.3 mg*h/L without (P = 0.31).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Manchandani_2018_polymyxinB"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Manchandani_2018_polymyxinB.R`. The table
+below collects all structural equations and parameter values in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment IV model: `d/dt(central) = -(cl / vc) * central` | Linear 1-cmt | Results (p. 535) and Methods (p. 537): 1-cmt selected over 2-cmt by log-likelihood ratio test in ADAPT 5 (MLEM) |
+| Observation equation: `Cc = central / vc` | mg / L = ug/mL | Methods (p. 537); concentrations in ug/mL in Figures 1-2 and Tables 4-5 |
+| `lcl` | `log(2.5)` (CL = 2.5 L/h) | Table 2 (p. 535): Mean CL = 2.5 L/h (Median 2.6, SD 1.1, CV 43.8%, RSE 9.0%) |
+| `lvc` | `log(34.3)` (Vd = 34.3 L) | Table 2 (p. 535): Mean Vd = 34.3 L (Median 35.2, SD 16.4, CV 47.8%, RSE 11.3%) |
+| `etalcl` variance | `0.175633` | Tables 2-3 (pp. 535-536): log-normal conversion `log(1 + 1.2 / 2.5^2)` from Var(CL) = 1.2 (L/h)^2 (CV = 43.8%) |
+| `etalcl`, `etalvc` covariance | `0.139128` | Tables 2-3 (pp. 535-536): log-normal conversion `log(1 + 12.8 / (2.5 * 34.3))` from Cov(CL, Vd) = 12.8 (L/h)*L (linear r = 0.711, log-scale r = 0.731) |
+| `etalvc` variance | `0.206466` | Tables 2-3 (pp. 535-536): log-normal conversion `log(1 + 269.8 / 34.3^2)` from Var(Vd) = 269.8 L^2 (CV = 47.8%) |
+| `propSd` | `fixed(0)` | Not reported in Manchandani 2018 (Figure 1 plots relative error `(Pred - Obs)/Pred (%)` without stating a residual-error estimate); encoded as zero |
+| Covariates (CrCL, ABW, age, sex, ethnicity) | None retained | Results (p. 535) and Discussion (p. 537): CrCL statistically significant on CL (`r^2 < 0.3`) but deemed clinically insignificant; ABW, age, sex, and ethnicity not predictive |
+
+# Virtual cohort
+
+Original observed data are not publicly available. We construct two simulation
+sets matching the regimens in Figure 2 and Tables 4-5 of Manchandani 2018
+(all administered as 1-hour IV infusions over 0-120 h):
+
+1. **Typical-value profiles (`zeroRe()`)** across all five unique dosing
+   regimens in Tables 4 and 5: 100 mg/day given Q24h (100 mg Q24h), Q12h
+   (50 mg Q12h), and Q8h (33.33 mg Q8h), plus 150 mg/day Q12h (75 mg Q12h) and
+   200 mg/day Q12h (100 mg Q12h).
+2. **Stochastic virtual cohort** (`n = 200` subjects per regimen arm, five arms
+   = 1,000 subjects with disjoint subject IDs) sampling correlated log-normal
+   `(CL, Vd)` from the Table 3 covariance block.
+
+```{r cohort}
+mod <- readModelDb("Manchandani_2018_polymyxinB")
+mod_tv <- rxode2::zeroRe(mod)
+
+regimen_specs <- tibble::tribble(
+  ~treatment,         ~dose_mg, ~tau, ~panel,
+  "100 mg/day Q24h",  100,      24,   "Frequency (100 mg/day)",
+  "100 mg/day Q12h",  50,       12,   "Frequency (100 mg/day)",
+  "100 mg/day Q8h",   100 / 3,  8,    "Frequency (100 mg/day)",
+  "150 mg/day Q12h",  75,       12,   "Daily dose (Q12h)",
+  "200 mg/day Q12h",  100,      12,   "Daily dose (Q12h)"
+)
+
+make_regimen_events <- function(n, dose_mg, tau, treatment,
+                                dur = 1, horizon = 120,
+                                id_offset = 0L, omit_after = Inf) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, horizon - tau, by = tau)
+  dose_times <- dose_times[dose_times <= omit_after]
+
+  doses <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      rate = dose_mg / dur,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment
+    )
+
+  # Dense grid covering 0-120 h, including exact infusion ends and troughs
+  obs_times <- sort(unique(c(
+    seq(0, horizon, by = 0.5),
+    seq(96, horizon, by = 0.25),
+    dose_times,
+    dose_times + dur
+  )))
+  obs_times <- obs_times[obs_times <= horizon]
+
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Deterministic typical-value events (1 subject per regimen, disjoint IDs)
+tv_events <- purrr::pmap_dfr(
+  regimen_specs |> dplyr::mutate(arm = dplyr::row_number()),
+  function(treatment, dose_mg, tau, panel, arm) {
+    make_regimen_events(
+      n = 1L, dose_mg = dose_mg, tau = tau,
+      treatment = treatment, id_offset = arm - 1L
+    )
+  }
+) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(tv_events[, c("id", "time", "evid")])))
+
+# 2. Stochastic virtual cohort (n = 200 per arm, disjoint IDs)
+n_per_arm <- 200L
+set.seed(20180981)
+rxode2::rxSetSeed(20180981)
+
+pop_events <- purrr::pmap_dfr(
+  regimen_specs |> dplyr::mutate(arm = dplyr::row_number()),
+  function(treatment, dose_mg, tau, panel, arm) {
+    make_regimen_events(
+      n = n_per_arm, dose_mg = dose_mg, tau = tau,
+      treatment = treatment, id_offset = (arm - 1L) * n_per_arm
+    )
+  }
+) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(pop_events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Tight tolerances for the deterministic closed-form and Figure 2 checks
+sim_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = tv_events,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(is.finite(sim_tv$Cc)),
+  all(sim_tv$Cc >= -1e-6 * max(sim_tv$Cc))
+)
+
+# Stochastic population simulation across all five regimens
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = pop_events,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(is.finite(sim_pop$Cc)),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+## Typical-value closed-form verification
+
+For a one-compartment model with `CL = 2.5 L/h` and `Vd = 34.3 L` receiving a
+1-hour IV infusion every `tau` hours, the exact steady-state peak, trough, and
+24-hour AUC are known analytically (`kel = CL / Vd = 0.072886 /h`, typical
+half-life `log(2) / kel = 9.51 h`). Because `t = 96-120 h` is over 10 half-lives
+into dosing, the simulated typical-value profiles should match the analytical
+steady state to within 0.2%.
+
+```{r closed-form-check}
+cl_tv <- 2.5
+vc_tv <- 34.3
+kel_tv <- cl_tv / vc_tv
+
+closed_form <- regimen_specs |>
+  dplyr::mutate(
+    cmax_exact = (dose_mg / cl_tv) * (1 - exp(-kel_tv * 1)) / (1 - exp(-kel_tv * tau)),
+    cmin_exact = cmax_exact * exp(-kel_tv * (tau - 1)),
+    cavg_exact = dose_mg / (cl_tv * tau)
+  )
+
+tv_ss <- sim_tv |>
+  dplyr::filter(time >= 96, time <= 120) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_sim = max(Cc),
+    cmin_sim = min(Cc),
+    cavg_sim = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2) / 24,
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(closed_form, by = "treatment") |>
+  dplyr::mutate(
+    cmax_pct_err = 100 * (cmax_sim - cmax_exact) / cmax_exact,
+    cmin_pct_err = 100 * (cmin_sim - cmin_exact) / cmin_exact,
+    cavg_pct_err = 100 * (cavg_sim - cavg_exact) / cavg_exact
+  )
+
+tv_ss |>
+  dplyr::select(treatment, cmin_sim, cmin_exact, cmax_sim, cmax_exact, cavg_sim, cavg_exact) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Sim Cmin (ug/mL)" = cmin_sim,
+    "Exact Cmin (ug/mL)" = cmin_exact,
+    "Sim Cmax (ug/mL)" = cmax_sim,
+    "Exact Cmax (ug/mL)" = cmax_exact,
+    "Sim Cavg (ug/mL)" = cavg_sim,
+    "Exact Cavg (ug/mL)" = cavg_exact
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical-value steady-state check (96-120 h) against closed-form 1-compartment equations."
+  )
+
+stopifnot(
+  max(abs(tv_ss$cmax_pct_err)) < 0.2,
+  max(abs(tv_ss$cmin_pct_err)) < 0.2,
+  max(abs(tv_ss$cavg_pct_err)) < 0.2
+)
+```
+
+# Replicate published figures
+
+## Figure 2: Simulated concentration-time profiles across dosing frequencies and daily doses
+
+Figure 2 of Manchandani 2018 (p. 536) displays typical-value polymyxin B
+concentration-time profiles over 0-120 h for (top) a total daily dose of 100 mg
+administered Q24h, Q12h, and Q8h, and (bottom) total daily doses of 100, 150,
+and 200 mg administered Q12h.
+
+```{r figure-2, fig.width = 7, fig.height = 6}
+# Replicates Figure 2 (top and bottom) of Manchandani 2018
+fig2_top <- sim_tv |>
+  dplyr::filter(treatment %in% c("100 mg/day Q24h", "100 mg/day Q12h", "100 mg/day Q8h")) |>
+  dplyr::mutate(
+    panel = "A. Total daily dose 100 mg by dosing frequency",
+    curve = factor(
+      dplyr::case_when(
+        treatment == "100 mg/day Q24h" ~ "Q24h (100 mg)",
+        treatment == "100 mg/day Q12h" ~ "Q12h (50 mg)",
+        treatment == "100 mg/day Q8h"  ~ "Q8h (33.3 mg)"
+      ),
+      levels = c("Q24h (100 mg)", "Q12h (50 mg)", "Q8h (33.3 mg)")
+    )
+  )
+
+fig2_bot <- sim_tv |>
+  dplyr::filter(treatment %in% c("100 mg/day Q12h", "150 mg/day Q12h", "200 mg/day Q12h")) |>
+  dplyr::mutate(
+    panel = "B. Different daily doses administered Q12h",
+    curve = factor(
+      dplyr::case_when(
+        treatment == "200 mg/day Q12h" ~ "200 mg/day Q12h",
+        treatment == "150 mg/day Q12h" ~ "150 mg/day Q12h",
+        treatment == "100 mg/day Q12h" ~ "100 mg/day Q12h"
+      ),
+      levels = c("200 mg/day Q12h", "150 mg/day Q12h", "100 mg/day Q12h")
+    )
+  )
+
+fig2_df <- dplyr::bind_rows(fig2_top, fig2_bot)
+
+ggplot2::ggplot(fig2_df, ggplot2::aes(x = time, y = Cc, colour = curve, linetype = curve)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  ggplot2::scale_x_continuous(breaks = seq(0, 120, by = 20)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Simulated polymyxin B concentration (ug/mL)",
+    colour = "Regimen",
+    linetype = "Regimen",
+    title = "Figure 2 -- Typical-value polymyxin B concentration-time profiles",
+    caption = "Replicates Figure 2 of Manchandani 2018 (1-hour IV infusions, typical subject)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Population variability (5th-50th-95th percentiles)
+
+To illustrate the correlated log-normal between-subject variability from
+Tables 2 and 3 (`CV_CL = 43.8%`, `CV_Vd = 47.8%`, natural-scale covariance
+`12.8 (L/h)*L`), the plot below shows the median and 90% prediction interval
+across the virtual cohort (`n = 200` per arm) for the three Q12h daily-dose
+regimens of Table 5.
+
+```{r figure-vpc, fig.width = 8, fig.height = 4}
+vpc_df <- sim_pop |>
+  dplyr::filter(treatment %in% c("100 mg/day Q12h", "150 mg/day Q12h", "200 mg/day Q12h")) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("100 mg/day Q12h", "150 mg/day Q12h", "200 mg/day Q12h")
+    )
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  ggplot2::geom_line(colour = "steelblue4", linewidth = 0.7) +
+  ggplot2::facet_wrap(~treatment, nrow = 1) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Polymyxin B concentration (ug/mL)",
+    title = "Population simulation (5th-50th-95th percentiles, n = 200/arm)",
+    caption = "Correlated log-normal IIV from Manchandani 2018 Tables 2-3."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on the steady-state 24-hour window (`96-120 h`, an exact multiple
+of 8 h, 12 h, and 24 h) for both the typical-value simulation (which directly
+corresponds to the paper's deterministic Tables 4-5) and the stochastic virtual
+cohort (`n = 200` per arm). For elimination half-life (`half.life`), we evaluate
+the `100 mg/day Q24h` steady-state dosing interval (`96-120 h`, containing 23 h
+of mono-exponential decay after the 1-hour infusion).
+
+```{r pknca}
+# 1. PKNCA on typical-value simulation (96-120 h steady-state window)
+tv_nca_conc <- sim_tv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+tv_nca_conc <- dplyr::bind_rows(
+  tv_nca_conc,
+  tv_nca_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+tv_nca_dose <- tv_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tv_obj <- PKNCA::PKNCAconc(
+  tv_nca_conc,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_tv_obj <- PKNCA::PKNCAdose(
+  tv_nca_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 96,
+  end = 120,
+  cmin = TRUE,
+  cmax = TRUE,
+  cav = TRUE,
+  auclast = TRUE
+)
+
+nca_tv_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_tv_obj, dose_tv_obj, intervals = intervals_ss)
+)
+
+# 2. PKNCA on stochastic cohort (96-120 h steady-state window; plus half.life on Q24h)
+pop_nca_conc <- sim_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+pop_nca_conc <- dplyr::bind_rows(
+  pop_nca_conc,
+  pop_nca_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+pop_nca_dose <- pop_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pop_obj <- PKNCA::PKNCAconc(
+  pop_nca_conc,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_pop_obj <- PKNCA::PKNCAdose(
+  pop_nca_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_pop <- data.frame(
+  treatment = regimen_specs$treatment,
+  start = 96,
+  end = 120,
+  cmin = TRUE,
+  cmax = TRUE,
+  cav = TRUE,
+  auclast = TRUE,
+  half.life = regimen_specs$treatment == "100 mg/day Q24h"
+)
+
+nca_pop_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pop_obj, dose_pop_obj, intervals = intervals_pop)
+)
+
+summary(nca_pop_res)
+```
+
+## Comparison against published NCA
+
+Tables 4 and 5 of Manchandani 2018 (pp. 536-537) report steady-state trough
+(`Css trough`), peak (`Css max`), and average (`Css avg`) concentrations across
+five regimens, and Results (p. 535) reports a mean elimination half-life of
+`10.1 h`. Because Tables 4-5 were generated deterministically from the best-fit
+population mean parameters (matching Figure 2), we compare the typical-value
+PKNCA outputs side-by-side against Tables 4-5, and also verify the stochastic
+virtual cohort's mean elimination half-life and parameter moments against
+Tables 2-3.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,         ~cmin, ~cmax, ~cav,
+  "100 mg/day Q8h",   0.7,   2.1,   1.3,
+  "100 mg/day Q12h",  1.1,   2.4,   1.6,
+  "100 mg/day Q24h",  0.6,   3.4,   1.6,
+  "150 mg/day Q12h",  1.6,   3.6,   2.5,
+  "200 mg/day Q12h",  2.2,   4.8,   3.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tv_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmin = "ug/mL", cmax = "ug/mL", cav = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value steady-state NCA (96-120 h) vs. Manchandani 2018 Tables 4-5. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four complete regimens (`100 mg/day Q24h`, `100 mg/day Q12h`,
+`150 mg/day Q12h`, and `200 mg/day Q12h`) match Tables 4-5 within 6% across
+every metric (`Css trough`, `Css max`, and `Css avg`).
+
+The two starred rows (`100 mg/day Q8h` `Cmin` and `Cavg`) reflect an artifact
+visible directly in Figure 2 (top, p. 536) of Manchandani 2018: the published
+Q8h trace stops administering doses after `t = 104 h` (omitting the scheduled
+`t = 112 h` dose), so the concentration decays for 15 hours from `2.1 ug/mL` at
+`t = 105 h` down to `0.71 ug/mL` at `t = 120 h` instead of holding its true
+steady-state trough (`1.27 ug/mL`). We verify this explanation below without
+altering any model parameter.
+
+```{r q8h-artifact-check}
+ev_q8_omit <- make_regimen_events(
+  n = 1L, dose_mg = 100 / 3, tau = 8,
+  treatment = "100 mg/day Q8h (omitting t = 112 h)",
+  id_offset = 0L, omit_after = 104
+) |>
+  as.data.frame()
+
+sim_q8_omit <- rxode2::rxSolve(
+  mod_tv, events = ev_q8_omit,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+
+q8_tail <- sim_q8_omit |> dplyr::filter(time >= 104, time <= 120)
+q8_cmin_120 <- tail(q8_tail$Cc, 1)
+q8_cmax <- max(q8_tail$Cc)
+q8_cavg_104_120 <- sum(
+  diff(q8_tail$time) * (utils::head(q8_tail$Cc, -1) + utils::tail(q8_tail$Cc, -1)) / 2
+) / 16
+
+tibble::tibble(
+  Metric = c("Css trough (C at 120 h)", "Css max", "Css avg (104-120 h)"),
+  Published = c(0.7, 2.1, 1.3),
+  Simulated_omitted_112h = c(q8_cmin_120, q8_cmax, q8_cavg_104_120)
+) |>
+  dplyr::rename(
+    "Table 4 Q8h (ug/mL)" = Published,
+    "Simulated without t = 112 h dose (ug/mL)" = Simulated_omitted_112h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Verification that omitting the t = 112 h dose (as seen in Figure 2 top) reproduces Table 4's Q8h entries."
+  )
+
+stopifnot(
+  abs(q8_cmin_120 - 0.7) < 0.05,
+  abs(q8_cmax - 2.1) < 0.05,
+  abs(q8_cavg_104_120 - 1.3) < 0.05
+)
+```
+
+## Stochastic cohort elimination half-life and variability check
+
+Results (p. 535) reports a mean elimination half-life of `10.1 h`. Because
+`CL` and `Vd` are correlated bivariate log-normal variables
+(`omega_cl^2 = 0.1756`, `omega_vc^2 = 0.2065`, `omega_cl_vc = 0.1391`), the
+theoretical population mean half-life is
+`E[log(2) * Vd / CL] = (log(2) * 34.3 / 2.5) * exp(0.5 * (0.1756 + 0.2065 - 2 * 0.1391)) = 10.02 h`,
+matching the published `10.1 h` within 1%. We confirm that the PKNCA-derived
+half-life from the `100 mg/day Q24h` stochastic arm (`n = 200`) and the
+simulated `(CL, Vd)` correlation agree with Tables 2-3.
+
+```{r half-life-check}
+hl_pop <- as.data.frame(nca_pop_res$result) |>
+  dplyr::filter(treatment == "100 mg/day Q24h", PPTESTCD == "half.life")
+
+subj_params <- sim_pop |>
+  dplyr::filter(treatment == "100 mg/day Q24h") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), vc = dplyr::first(vc), .groups = "drop")
+
+pop_summary <- tibble::tibble(
+  Quantity = c(
+    "Mean elimination half-life (h)",
+    "Median CL (L/h)",
+    "Median Vd (L)",
+    "Log-scale Corr(log CL, log Vd)"
+  ),
+  Published = c(10.1, 2.5, 34.3, 0.731),
+  Simulated = c(
+    mean(hl_pop$PPORRES, na.rm = TRUE),
+    stats::median(subj_params$cl),
+    stats::median(subj_params$vc),
+    stats::cor(log(subj_params$cl), log(subj_params$vc))
+  )
+)
+
+pop_summary |>
+  dplyr::rename(
+    "Metric" = Quantity,
+    "Published / target" = Published,
+    "Simulated (n = 200)" = Simulated
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Stochastic virtual cohort checks (100 mg/day Q24h arm, n = 200)."
+  )
+
+# Cohort-level bounds sized to hold across RNG streams / thread counts
+# (exact theoretical E[t1/2] = 10.02 h, SE ~ 0.24 h at n = 200; r_log = 0.731, SE ~ 0.03)
+stopifnot(
+  abs(mean(hl_pop$PPORRES, na.rm = TRUE) - 10.1) < 1.5,
+  abs(stats::cor(log(subj_params$cl), log(subj_params$vc)) - 0.731) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+* **Log-normal parameter parameterization and covariance conversion.** Methods
+  (p. 537) states that ADAPT 5 (MLEM) fitted a one-compartment model with
+  log-normal parameter distributions, and Tables 2-3 (pp. 535-536) report the
+  natural-scale population means (`CL = 2.5 L/h`, `Vd = 34.3 L`), SDs
+  (`1.1 L/h`, `16.4 L`), CVs (`43.8%`, `47.8%`), and natural-scale covariance
+  matrix (`Var(CL) = 1.2`, `Cov(CL, Vd) = 12.8`, `Var(Vd) = 269.8`). The
+  log-scale IIV covariance matrix is computed via the bivariate log-normal
+  moment identity `omega_ij = log(1 + Cov_ij / (mean_i * mean_j))`, yielding
+  `omega_cl^2 = 0.175633`, `omega_cl_vc = 0.139128`, and
+  `omega_vc^2 = 0.206466`. The structural typical values are encoded directly
+  as `lcl <- log(2.5)` and `lvc <- log(34.3)` rather than shifted to arithmetic-
+  adjusted medians (`2.29 L/h`, `30.94 L`) because the authors' own typical-
+  value simulations in Figure 2 and Tables 4-5 use `CL = 2.5 L/h` and
+  `Vd = 34.3 L` directly (and shifting would inflate typical concentrations by
+  ~10% above Tables 4-5).
+* **Unreported residual error.** Manchandani 2018 does not report the
+  residual-error model equation or parameter estimate (Figure 1 plots relative
+  error `(Pred - Obs)/Pred (%)` against predicted concentrations without
+  stating a residual SD). Per library convention, `propSd` is encoded as
+  `fixed(0)` rather than invented; simulations from this model are therefore
+  residual-error-free.
+* **Infusion duration in simulated profiles.** Clinical infusions lasted
+  60-180 min (Methods, p. 537), and the caption to Figure 2 does not state the
+  infusion duration used for simulation. A 1-hour IV infusion reproduces
+  Figure 2 and all complete regimens in Tables 4-5 to within 0.1 ug/mL.
+* **Q8h regimen anomaly in Figure 2 and Table 4.** In Figure 2 (top, p. 536),
+  the Q8h curve administers its last dose at `t = 104 h` and omits the
+  scheduled `t = 112 h` dose, causing the terminal concentration at `t = 120 h`
+  to fall to `0.71 ug/mL` (reported as `Css trough = 0.7 ug/mL` in Table 4) and
+  lowering `Css avg` over `104-120 h` to `1.32 ug/mL` (`1.3 ug/mL` in Table 4).
+  The primary PKNCA table above evaluates complete steady-state Q8h dosing
+  (giving `Cmin = 1.27 ug/mL`, `Cmax = 2.12 ug/mL`, `Cavg = 1.67 ug/mL`), and a
+  dedicated verification chunk confirms the omitted-dose match without altering
+  any model parameter.
+* **Supporting Information.** The article notes that Additional Supporting
+  Information is available online and cites only Figure S1 (the 139 observed
+  concentration-time points) and Figure S2 (post-hoc linear regressions of CL
+  against CrCL and Vd against ABW, which were excluded from the final model).
+  The online supplement was not available separately; because the main text
+  establishes that it contains no final-model parameters, equations, or model
+  code, this omission does not affect the packaged model.
+* **Excluded covariates.** Creatinine clearance, actual body weight, age, sex,
+  and ethnicity were evaluated post-hoc and excluded from the final model; they
+  are documented in `covariatesDataExcluded` for provenance.
+* **Corrections check.** No errata or corrigenda were noted in the published
+  issue PDF (Volume 104, Number 3, September 2018; checked December 2026).

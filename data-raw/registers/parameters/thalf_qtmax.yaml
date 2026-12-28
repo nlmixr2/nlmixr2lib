@@ -1,0 +1,14 @@
+names:
+- thalf_qtmax
+type: paper-named-param
+role: Time (in the model's time unit, or a stated unit) needed to reach half of `qtmax`
+  in the first-order time-on-treatment term `qtmax * (1 - exp(-log(2) / thalf_qtmax
+  * t))`; the first-order rate is `log(2) / thalf_qtmax`. Pairs with `qtmax`.
+example_models: Tanneau_2022_bedaquiline_delamanid_QTcF.R
+notes: 'A half-life-parameterised rate, following the `thalfrec` / `thalf_age_cl`
+  grammar (`k = log(2) / thalf`). Use `lthalf_qtmax` if a future paper estimates it
+  on the log scale. Distinct from `thalfrec` (effect-compartment recovery) and from
+  a disposition half-life: this half-time governs the onset of an empirical time-on-treatment
+  effect.'
+gloss: canonical bare half-time of the approach to the maximal time-on-treatment effect
+section: Paper-named mechanistic parameters

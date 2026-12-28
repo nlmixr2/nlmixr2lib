@@ -1,0 +1,14 @@
+names:
+- lar50
+- linoc_thigh
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lar50: log-transformed active adaptive-resistance fraction producing half-maximal
+    Emax reduction.
+  linoc_thigh: log-transformed initial thigh bacterial count at infection.
+example_models:
+- Saporta_2024_afabicin_invitro.R
+- Saporta_2026_afabicin_invitro_mouse.R
+gloss: canonical parameters shared by the Saporta 2024 and Saporta 2026 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,362 @@
+---
+title: "Cephalexin in adult and aged dogs (Prados 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cephalexin in adult and aged dogs (Prados 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Prados_2014_cephalexin_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Prados_2014_cephalexin_dog"))$description`
+* Article (open access): <https://doi.org/10.1155/2014/789353>
+
+# Population
+
+Prados 2014 pooled 286 plasma cephalexin concentrations from 22
+pharmacokinetic studies in 14 healthy, non-castrated dogs (Table 1): nine
+Beagles and five mixed-breed dogs; nine adults (median 3 years, range 2-8,
+median 12 kg, range 8-26 kg) and five aged dogs (median 12 years, range
+10-13, median 14 kg, range 10-24 kg); seven females and seven males. Every
+dog received a single oral 25 mg/kg dose after an overnight fast, as a 5%
+aqueous solution (14 occasions) or a 500 mg tablet (8 occasions), with at
+least a week of wash-out between occasions. Plasma was sampled to 11.5 h and
+assayed microbiologically; 55 concentrations below the 0.78 ug/mL limit of
+quantification were treated as censored. The model was fitted in Monolix 4.2.
+
+The same information is available programmatically via
+`readModelDb("Prados_2014_cephalexin_dog")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One-compartment model, first-order absorption with lag time | -- | Results, paragraph 1; Discussion |
+| `ltlag` (Tlag, adult) | log(0.143 h) | Table 3, final model (footnote a prints 0.144) |
+| `lka` (ka) | log(1.39 1/h) | Table 3, final model |
+| `lvc` (Vd/F, adult mixed breed) | log(0.565 L/kg) | Table 3, final model: 565 mL/kg |
+| `lkel` (ke, printed "ke/F", adult female) | log(0.340 1/h) | Table 3, final model |
+| `e_age_ge10_tlag` | 1.42 | Table 3 footnote a: `Tlag = 0.144 x exp(1.42 x age)` |
+| `e_age_ge10_vc` | -0.25 | Table 3 footnote a: `Vd/F = 565 x exp(-0.25 x age) x exp(0.337 x breed)` |
+| `e_strain_beagle_vc` | 0.337 | Table 3 footnote a |
+| `e_male_kel` | 0.124 | Table 3 footnote a: `Ke = 0.34 x exp(0.124 x sex) x exp(-0.154 x age)` |
+| `e_age_ge10_kel` | -0.154 | Table 3 footnote a |
+| Covariate coding: age 1 = aged, breed 1 = Beagle, sex 1 = male | -- | Methods 2.3; Table 2 footnote |
+| `propSd` | 0.133 | Table 3, residual variability, proportional |
+| `addSd` | 0.100 ug/mL | Table 3, residual variability, additive (mg/L) |
+| Combined residual error | -- | Results paragraph 1 ("combination error model") |
+| Inter-individual and inter-occasion variability | not reported | Results paragraph 1 (included on all four parameters; magnitudes not printed) |
+
+# Typical values by covariate group
+
+Prados 2014 derives the group-specific typical values in its Results and
+Discussion. The packaged model reproduces each of them from its own `ini()`
+values: the chunk below evaluates the typical-value equations for every
+combination of age class, breed and sex and asserts the printed values.
+
+```{r typical-values}
+mod <- rxode2::rxode2(readModelDb("Prados_2014_cephalexin_dog"))
+th <- mod$theta
+
+groups <- tidyr::expand_grid(
+  AGE_GE10 = c(0L, 1L),
+  STRAIN_BEAGLE = c(0L, 1L),
+  SEXF = c(1L, 0L)
+) |>
+  mutate(
+    age_class = ifelse(AGE_GE10 == 1, "aged", "adult"),
+    breed = ifelse(STRAIN_BEAGLE == 1, "Beagle", "mixed breed"),
+    sex = ifelse(SEXF == 1, "female", "male"),
+    group = paste(age_class, breed, sex),
+    tlag_h = exp(th[["ltlag"]] + th[["e_age_ge10_tlag"]] * AGE_GE10),
+    vd_mlkg = 1000 * exp(th[["lvc"]] + th[["e_age_ge10_vc"]] * AGE_GE10 +
+      th[["e_strain_beagle_vc"]] * STRAIN_BEAGLE),
+    kel_h = exp(th[["lkel"]] + th[["e_male_kel"]] * (1 - SEXF) +
+      th[["e_age_ge10_kel"]] * AGE_GE10),
+    thalf_h = log(2) / kel_h
+  )
+
+groups |>
+  select(group, tlag_h, vd_mlkg, kel_h, thalf_h) |>
+  dplyr::rename(
+    "Group" = group,
+    "Tlag (h)" = tlag_h,
+    "Vd/F (mL/kg)" = vd_mlkg,
+    "ke (1/h)" = kel_h,
+    "t1/2 (h)" = thalf_h
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical values from the packaged model.")
+
+pick <- function(col, age, breed = c("mixed breed", "Beagle"), sex = c("female", "male")) {
+  unique(groups[[col]][groups$age_class == age & groups$breed %in% breed & groups$sex %in% sex])
+}
+
+stopifnot(
+  # Results: Tlag 0.59 h (aged) and 0.14 h (adult).
+  abs(pick("tlag_h", "aged") - 0.59) < 0.005,
+  abs(pick("tlag_h", "adult") - 0.14) < 0.005,
+  # Results: Vd/F 565 and 791 mL/kg (adult mixed breed, adult Beagle),
+  # 440 and 616 mL/kg (aged mixed breed, aged Beagle).
+  abs(pick("vd_mlkg", "adult", "mixed breed") - 565) < 1,
+  abs(pick("vd_mlkg", "adult", "Beagle") - 791) < 1,
+  abs(pick("vd_mlkg", "aged", "mixed breed") - 440) < 1,
+  abs(pick("vd_mlkg", "aged", "Beagle") - 616) < 1,
+  # Results: ke/F 0.291 1/h (aged female) and 0.330 1/h (aged male).
+  abs(pick("kel_h", "aged", sex = "female") - 0.291) < 0.0005,
+  abs(pick("kel_h", "aged", sex = "male") - 0.330) < 0.0005,
+  # Discussion: half-life from 1.8 h (adult male) to 2.38 h (aged female).
+  abs(pick("thalf_h", "adult", sex = "male") - 1.8) < 0.005,
+  abs(pick("thalf_h", "aged", sex = "female") - 2.38) < 0.005
+)
+```
+
+Every derived value printed in the paper is reproduced to its printed
+precision, which pins the reference category and sign of each of the five
+covariate effects.
+
+# Typical-value simulation
+
+A 12 kg dog (the adult median weight) receives the study dose of 25 mg/kg
+(300 mg) into the depot, once per covariate group. Concentrations are
+observed on a dense grid and on the study sampling times. The model has no
+random effects, so `rxSolve()` returns the typical-value prediction in `Cc`.
+
+```{r simulate}
+wt <- 12
+dose_mg <- 25 * wt
+obs_times <- sort(unique(c(
+  seq(0, 12, by = 0.05),
+  c(0.16, 0.33, 0.5, 0.75, 1, 1.5, 2, 2.5, 3.5, 5.5, 7.5, 9.5, 11.5)
+)))
+
+cov_tab <- groups |>
+  mutate(id = row_number(), WT = wt) |>
+  select(id, group, age_class, breed, sex, WT, AGE_GE10, STRAIN_BEAGLE, SEXF)
+
+events <- bind_rows(
+  cov_tab |> mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(cov_tab, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("group", "age_class", "breed", "sex"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r profile-plot, fig.width = 7, fig.height = 4.5}
+ggplot(sim, aes(time, Cc, colour = breed, linetype = sex)) +
+  geom_line() +
+  facet_wrap(~age_class) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Cephalexin plasma concentration (ug/mL)",
+    title = "Typical-value profiles after a single oral 25 mg/kg dose",
+    caption = paste(
+      "Compare with the 90% prediction interval of the median in Figure 3",
+      "of Prados 2014."
+    )
+  ) +
+  theme_bw()
+```
+
+Figure 3 of Prados 2014 is a visual predictive check of the full model,
+including the unreported inter-individual and inter-occasion variability, so
+it cannot be reproduced band for band. Its simulated median peaks at roughly
+21-26 ug/mL near 2 h and falls to about 10 ug/mL by 6 h. The typical-value
+profiles for the eight covariate groups bracket that median at both times,
+with the adult Beagles lowest and the aged mixed-breed dogs highest:
+
+```{r figure3-check}
+peak <- sim |>
+  group_by(group) |>
+  summarise(
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    c6 = Cc[which.min(abs(time - 6))]
+  )
+peak |>
+  dplyr::rename(
+    "Group" = group,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "C at 6 h (ug/mL)" = c6
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # The typical peaks of the eight groups lie on either side of the
+  # Figure 3 median peak (about 21-26 ug/mL) ...
+  min(peak$cmax) < 21, max(peak$cmax) > 26,
+  # ... as do their 6 h concentrations around the Figure 3 median of
+  # about 10 ug/mL ...
+  min(peak$c6) < 10, max(peak$c6) > 10,
+  # ... and all eight typical peaks occur between 1 and 3 h, where the
+  # Figure 3 median peaks.
+  all(peak$tmax > 1 & peak$tmax < 3)
+)
+```
+
+# Non-compartmental analysis
+
+PKNCA is run on the typical-value profiles, one subject per covariate group.
+Because each profile is generated from known parameters, the terminal
+half-life must equal `log(2) / ke` and `AUC0-inf` must equal
+`dose / (Vd/F x ke)` up to numerical error, which checks the encoding of the
+apparent volume per kilogram, the body-weight scaling and the elimination
+rate together.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_df <- cov_tab |>
+  transmute(id, time = 0, amt = dose_mg, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(groups |> select(group, vd_mlkg, kel_h, thalf_h), by = "group") |>
+  mutate(
+    auc_expected = dose_mg / (vd_mlkg / 1000 * wt * kel_h),
+    pct_thalf = 100 * (half.life / thalf_h - 1),
+    pct_auc = 100 * (aucinf.obs / auc_expected - 1)
+  )
+
+nca_wide |>
+  select(group, cmax, tmax, aucinf.obs, half.life, pct_thalf, pct_auc) |>
+  dplyr::rename(
+    "Group" = group,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "t1/2 vs log(2)/ke (%)" = pct_thalf,
+    "AUC vs dose/(V x ke) (%)" = pct_auc
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(nca_wide$pct_thalf) < 2),
+  all(abs(nca_wide$pct_auc) < 1)
+)
+```
+
+The paper reports no NCA table of its own. Its Discussion gives the range of
+half-lives implied by the final model, which the simulated terminal
+half-lives reproduce:
+
+```{r nca-comparison}
+reference <- data.frame(
+  group = c("adult mixed breed male", "aged mixed breed female"),
+  half.life = c(1.8, 2.38)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca,
+  reference,
+  by = "group",
+  params = "half.life",
+  units = c(half.life = "h")
+)
+knitr::kable(cmp)
+```
+
+# Assumptions and deviations
+
+* **No random effects.** Prados 2014 estimated exponential inter-individual
+  variability and inter-occasion variability (between the two
+  pharmacokinetic studies of each dog) on Tlag, ka, Vd/F and ke, but printed
+  neither their magnitudes nor any shrinkage; the only variability-related
+  numbers are the percentages of inter-individual variability explained by
+  the covariates (78% on Vd/F, 36% on ke, 24% on Tlag). The model is
+  therefore packaged as a typical-value model with the reported residual
+  error. Variances were not invented.
+* **Combined residual error form.** The paper reports a "combination error
+  model" with an additive (0.100 mg/L) and a proportional (0.133) term but
+  does not say which of the two Monolix combined forms was used. The model
+  takes Monolix's `combined1` form (standard deviation `a + b * f`), encoded
+  as `add(addSd) + prop(propSd) + combined1()`. The alternative
+  root-sum-of-squares form (`combined2`) gives a smaller residual standard
+  deviation; the chunk below quantifies the difference.
+* **The proportional term is a fraction.** Table 3 heads the row
+  "Proportional (%)" but prints 0.133, which is used as a fraction (13.3%).
+* **Tlag 0.143 versus 0.144.** Table 3 prints the final adult Tlag as 0.143 h
+  and its footnote restates the model with 0.144 h. The table value is used;
+  both give the aged-dog Tlag of 0.59 h printed in the Results.
+* **"ke/F".** The paper labels the elimination rate constant "ke/F". In a
+  one-compartment model parameterised with an apparent volume Vd/F, the
+  elimination rate constant is identifiable without bioavailability, so the
+  value is used as the elimination rate constant `kel`; the apparent
+  clearance is `kel x Vd/F`.
+* **Body weight.** Vd/F is reported per kilogram and every dog received
+  25 mg/kg, so the model multiplies the per-kilogram volume by `WT` and takes
+  doses in mg. Body weight was not a tested covariate.
+* **Aged-dog threshold.** The paper classifies dogs as adult or aged
+  without stating the age that separates them. Its aged dogs were 10-13
+  years old and its adults 2-8 years old, so the covariate is encoded as
+  `AGE_GE10` (age at least 10 years), which classifies every dog in the
+  analysis as the paper did. The paper gives no basis for classifying a dog
+  aged between 8 and 10 years.
+* **Formulation.** Solution and tablet were screened on all four parameters
+  and not retained; the model applies to both. Bioavailability is not
+  estimated (all parameters are apparent).
+* **Censoring.** The authors modelled the 55 concentrations below
+  0.78 ug/mL as censored; this does not affect the packaged model, but
+  simulated concentrations below that limit would not have been observed.
+
+```{r residual-forms}
+a <- th[["addSd"]]
+b <- th[["propSd"]]
+f <- c(0.78, a / b, 1, 5, 10, 30)
+sd_forms <- data.frame(
+  f = f,
+  combined1 = a + b * f,
+  combined2 = sqrt(a^2 + (b * f)^2)
+) |>
+  mutate(ratio = combined1 / combined2)
+sd_forms |>
+  dplyr::rename(
+    "Prediction (ug/mL)" = f,
+    "SD, combined1 (ug/mL)" = combined1,
+    "SD, combined2 (ug/mL)" = combined2,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  # The two forms differ most, by a factor of sqrt(2), where the additive
+  # and proportional terms are equal (prediction = addSd / propSd).
+  abs(max(sd_forms$ratio) - sqrt(2)) < 1e-9,
+  # Above 10 ug/mL, where most of the profile lies, they differ by < 8%.
+  all(sd_forms$ratio[sd_forms$f >= 10] < 1.08)
+)
+```
+
+The forms differ by up to a factor of `sqrt(2)` near 0.75 ug/mL, just
+below the limit of quantification, and by less than 8% above 10 ug/mL.

@@ -24,6 +24,12 @@ Padavia_2024_paracetamol <- function() {
   # defines the oxidative analyte as the molar sum of paracetamol-cysteine
   # and paracetamol-mercapturate, which is what the registered `cysmer`
   # suffix names.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),

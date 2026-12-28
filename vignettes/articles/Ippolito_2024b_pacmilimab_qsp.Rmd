@@ -224,7 +224,7 @@ grid84 <- seq(0, 84, by = 0.5)
 ev1 <- rxode2::add.sampling(
   rxode2::et(amt = dose10, time = 0, cmt = "q_V_C_aPDL1cc"), grid84
 )
-cons <- solv(ev1, inits = inits, params = c(k_cl_aPDL1 = 0, k_cln_aPDL1 = 0))
+cons <- solv(ev1, inits = inits, params = c(k_cl_apdl1 = 0, vmax_apdl1 = 0))
 free_amt <- rowSums(cons[, as.vector(outer(
   c("V_C", "V_P", "V_T", "V_LN"), FREE,
   function(a, b) paste0("q_", a, "_", b)
@@ -329,7 +329,7 @@ s3 <- solv(rxode2::add.sampling(q2w("q_V_C_aPDL1cc"), seq(0, 400, by = 0.5)),
   inits = inits
 )
 s3_nocln <- solv(rxode2::add.sampling(q2w("q_V_C_aPDL1cc"), seq(0, 400, by = 0.5)),
-  inits = inits, params = c(k_cln_aPDL1 = 0)
+  inits = inits, params = c(vmax_apdl1 = 0)
 )
 digitised <- data.frame(
   state = FREE,
@@ -379,12 +379,12 @@ stopifnot(
 
 The fully and partly masked states (cc, co, oo) reproduce Figure S3 as
 exported, to within 15%. The three states with a cleaved site (mc, mo, mm)
-reproduce it only once the saturable clearance `k_cln_aPDL1` is set to zero.
+reproduce it only once the saturable clearance `vmax_apdl1` is set to zero.
 The export applies that clearance (Vmax 5.6 nmol/day, Km 1.69 nmol/L) to each
 state separately, so at the low concentrations of the cleaved states it adds
 up to 3.3 L/day of clearance, ten times the linear clearance. The figure
 behaves as if that term were absent or saturated by total antibody. The model
-keeps the exported rate laws and values; set `k_cln_aPDL1 = 0` to reproduce
+keeps the exported rate laws and values; set `vmax_apdl1 = 0` to reproduce
 Figure S3. The choice does not affect tumour response, because the cleaved
 states contribute little of the active antibody either way (checked below).
 
@@ -468,21 +468,21 @@ stopifnot(
 The typical patient progresses in all three arms: with an objective response
 rate near 16%, most virtual patients do. The unmasked antibody removes over
 95% of PD-1:PD-L1 complexes in the T cell-cancer cell synapse, but PD-1
-signalling stays high because PD-1:PD-L2 (PD-L2 at 7% of PD-L1, `r_PDL2C1`)
+signalling stays high because PD-1:PD-L2 (PD-L2 at 7% of PD-L1, `r_pdl2c1`)
 is untouched by an anti-PD-L1 antibody. That leaves PD-L2 as the gate on
 response in this patient.
 
 ## Responsiveness: a lower PD-L2 patient
 
 To see the two arms separate, the same protocol is run for a patient with
-slower tumour growth (`k_C1_growth` 0.003 instead of 0.007 per day) and
-little PD-L2 (`r_PDL2C1` 0.001). Both parameters are among the
+slower tumour growth (`k_c1_growth` 0.003 instead of 0.007 per day) and
+little PD-L2 (`r_pdl2c1` 0.001). Both parameters are among the
 patient-specific drivers the paper's sensitivity analysis ranks highest
 (Figure 4a). This patient is illustrative, not one of the paper's virtual
 patients.
 
 ```{r responder}
-p_resp <- c(k_C1_growth = 0.003, r_PDL2C1 = 0.001)
+p_resp <- c(k_c1_growth = 0.003, r_pdl2c1 = 0.001)
 grow_r <- solv(rxode2::et(seq(0, 10000, by = 5)), params = p_resp)
 i_r <- which(grow_r$tumour_diameter >= 3.7)[1]
 inits_r <- unlist(grow_r[i_r, mod$state])
@@ -563,7 +563,7 @@ that panel is not replicated.
   simulations. The differences are listed below.
 * **Units the export does not state.** The platform's MATLAB code defines
   `cell` as `molecule` and `mU` as `mole/litre`. Without the first, every
-  per-cell rate is off by Avogadro's number (`k_IFNg_Thsec` = 80.3 "1/day" is
+  per-cell rate is off by Avogadro's number (`k_ifng_thsec` = 80.3 "1/day" is
   4e-13/3 nmol per cell per day expressed in molecules per cell per day). Both
   are applied, and a dimensional check then passes for all retained
   reactions and rules with no override.
