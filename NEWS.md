@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rowland 2017 diazinon 7-compartment zebrafish and 1-compartment teleost fish PBTK models ([doi:10.1186/s12918-017-0407-3](https://doi.org/10.1186/s12918-017-0407-3)) -- adult female teleost fish under constant aqueous exposure.
+- Add Ming 2017 alirocumab, statin, ezetimibe and fibrate whole-body cholesterol metabolism QSP model (52-ODE lipid and PK/PD module; [doi:10.1177/1177625017710941](https://doi.org/10.1177/1177625017710941)) -- virtual patients with non-familial hypercholesterolemia (VP0 baseline and VP1-VP4 phenotypes).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
