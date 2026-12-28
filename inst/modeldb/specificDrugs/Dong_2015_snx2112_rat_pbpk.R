@@ -136,7 +136,7 @@ Dong_2015_snx2112_rat_pbpk <- function() {
     # to the liver TISSUE concentration Cli, not to the liver outflow
     # concentration Cli / Kp,li.
     # ----------------------------------------------------------------
-    lclh <- log(0.0246)
+    lcl_hepatic <- log(0.0246)
     label("Log apparent hepatic clearance CLH acting on the liver tissue concentration (L/h)") # Table 4 row 'CLH' = 0.0246 L/h (%CV 7.6, footnote a)
 
     # ----------------------------------------------------------------
@@ -157,7 +157,7 @@ Dong_2015_snx2112_rat_pbpk <- function() {
     kp_liver <- exp(lkp_liver)
     kp_lung <- exp(lkp_lung)
     kp_other <- exp(lkp_other)
-    clh <- exp(lclh)
+    cl_hepatic <- exp(lcl_hepatic)
 
     # The single Table 1 liver flow enters Eq 7 as the hepatic-artery inflow
     # Qha and Eqs 7-8 as the liver outflow Qli.
@@ -192,7 +192,7 @@ Dong_2015_snx2112_rat_pbpk <- function() {
       q_intestine * c_intestine / kp_intestine +
       q_spleen * c_spleen / kp_spleen -
       q_liver * c_liver / kp_liver -
-      clh * c_liver
+      cl_hepatic * c_liver
     # Eq 8: Vlu dClu/dt = Qli Cli / Kp,li + Qht Cht / Kp,ht + Qrm Crm / Kp,rm
     #   + Qkd Ckd / Kp,kd - Qco Clu / Kp,lu
     d/dt(lung) <- q_liver * c_liver / kp_liver +

@@ -1,0 +1,14 @@
+names:
+- lf_lymph_node_flow
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lf_lymph_node_flow: log-transformed lymph-node-to-plasma flow proportionality factor.
+example_models:
+- Chang_2019_mAb_brain_human_pbpk.R
+- Fiandaca_2025_mRNABiTE_lcm.R
+- Liu_2023_mAb_mouse_pbpk.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical log-transformed lymph-node-to-plasma flow proportionality factor,
+  Chang 2019, Fiandaca 2025, Liu 2023, Shah 2012 models
+section: Parameters shared within one model lineage

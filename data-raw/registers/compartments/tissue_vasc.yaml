@@ -1,0 +1,10 @@
+names:
+- tissue_vasc
+role: Antibody amount in the lumped peripheral-tissue vascular space (volume `v_tissue_v`);
+  exchanges with plasma by tissue plasma flow `qt` and lymph, and receives FcRn-recycled
+  drug from `tissue_endo_b`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK peripheral-tissue vascular space
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

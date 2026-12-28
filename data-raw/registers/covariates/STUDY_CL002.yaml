@@ -1,0 +1,24 @@
+names:
+- STUDY_CL002
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study CL-002 (NCT05526911), the open-label phase
+  1 study of sorfequiline's CYP3A4 / P-gp interaction potential in healthy volunteers;
+  0 = subject from study CL-001 (NCT04493671), the SAD / MAD / relative-bioavailability
+  study. Subject-level (time-fixed).
+reference_category: 0 (study CL-001).
+source_aliases:
+- alias: PART
+  note: '`PART` -- Calderin 2026 control stream column; `PART.EQ.4` marks CL-002 (parts
+    1-3 are the SAD, MAD and RBA parts of CL-001), so `STUDY_CL002 = (PART == 4)`.'
+  from: bullet
+example_models: Calderin_2026_sorfequiline.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. The
+  source paper could not explain the difference by any measured covariate (race and
+  ethnicity distributions differed between the studies but did not account for it)
+  and did not apply the effect in its regimen simulations; set the indicator to 0
+  to reproduce them.
+gloss: canonical for the sorfequiline CL-002 (NCT05526911) phase 1 drug-drug-interaction
+  study indicator
+section: Formulation / assay / study

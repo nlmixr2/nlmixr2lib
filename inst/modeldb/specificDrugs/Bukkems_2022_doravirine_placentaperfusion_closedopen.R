@@ -97,11 +97,11 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     label("Volume of the open-side collecting reservoir (mL)") # Online Resource 17, same rows
     v_cot <- fixed(44.02)
     label("Volume of the reference 42 g cotyledon (mL)") # Online Resource 17: 'Standardized for placenta of 42g = 44.02 mL'
-    f_vmp <- fixed(0.1155)
+    fvol_placenta_maternal <- fixed(0.1155)
     label("Maternal part of the placenta as a fraction of cotyledon volume (fraction)") # Online Resource 17: 'VMP, mL 5.08, 11.55% of total placental volume'
-    f_vpb <- fixed(0.1105)
+    fvol_placenta_barrier <- fixed(0.1105)
     label("Placental barrier as a fraction of cotyledon volume (fraction)") # Online Resource 17: 'VPB, mL 4.86, 11.05% of total placental volume'
-    f_vfp <- fixed(0.0825)
+    fvol_placenta_fetal <- fixed(0.0825)
     label("Fetal part of the placenta as a fraction of cotyledon volume (fraction)") # Online Resource 17: 'VFP, mL 3.63, 8.25% of total placental volume'
     fu <- fixed(0.529)
     label("Ex vivo fraction unbound in the perfusion buffer, FU (fraction)") # Online Resource 17: 'FU 0.529, Measured'
@@ -112,14 +112,14 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     # Estimated intrinsic placental transfer clearances (Online Resource
     # 19), for the typical 42 g cotyledon.
     # ------------------------------------------------------------------
-    lcl_pdm <- log(11.0)
+    lcl_passive_diffusion_maternal <- log(11.0)
     label("Passive diffusion clearance over the maternal-facing barrier, CLpdm (mL/min)") # Online Resource 19: 'CLpdm, mL/min 11.0 (95%CI from SIR 5.6 - 22.7)'; Section 3.5
-    lcl_pdf <- log(4.3)
+    lcl_passive_diffusion_fetal <- log(4.3)
     label("Passive diffusion clearance over the fetal-facing barrier, CLpdf (mL/min)") # Online Resource 19: 'CLpdf, mL/min 4.3 (2.3 - 8.3)'; Section 3.5
 
     # Between-placenta variability fixed at 100% CV; variance = log(1 + 1^2).
-    etalcl_pdm ~ fixed(0.6931472) # Online Resource 19 'IIV CLpdm' held at 100% CV by the authors; variance = log(1 + 1^2), footnote b CV = sqrt(exp(variance) - 1)
-    etalcl_pdf ~ fixed(0.6931472) # Online Resource 19 'IIV CLpdf' held at 100% CV by the authors; variance = log(1 + 1^2), footnote b CV = sqrt(exp(variance) - 1)
+    etalcl_passive_diffusion_maternal ~ fixed(0.6931472) # Online Resource 19 'IIV CLpdm' held at 100% CV by the authors; variance = log(1 + 1^2), footnote b CV = sqrt(exp(variance) - 1)
+    etalcl_passive_diffusion_fetal ~ fixed(0.6931472) # Online Resource 19 'IIV CLpdf' held at 100% CV by the authors; variance = log(1 + 1^2), footnote b CV = sqrt(exp(variance) - 1)
 
     # ------------------------------------------------------------------
     # Residual error (Online Resource 19). Proportional SDs back-transformed
@@ -145,12 +145,12 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     # Cotyledon size: placental sub-volumes and transfer clearances are
     # proportional to the perfused cotyledon weight (42 g = 44.02 mL).
     size_cot <- WT_COTYLEDON / 42
-    v_mp <- f_vmp * v_cot * size_cot
-    v_pb <- f_vpb * v_cot * size_cot
-    v_fp <- f_vfp * v_cot * size_cot
+    v_mp <- fvol_placenta_maternal * v_cot * size_cot
+    v_pb <- fvol_placenta_barrier * v_cot * size_cot
+    v_fp <- fvol_placenta_fetal * v_cot * size_cot
 
-    cl_pdm <- exp(lcl_pdm + etalcl_pdm) * size_cot
-    cl_pdf <- exp(lcl_pdf + etalcl_pdf) * size_cot
+    cl_passive_diffusion_maternal <- exp(lcl_passive_diffusion_maternal + etalcl_passive_diffusion_maternal) * size_cot
+    cl_passive_diffusion_fetal <- exp(lcl_passive_diffusion_fetal + etalcl_passive_diffusion_fetal) * size_cot
 
     # Total concentrations (ug/mL).
     c_mr <- maternal_reservoir / v_mres
@@ -167,11 +167,11 @@ Bukkems_2022_doravirine_placentaperfusion_closedopen <- function() {
     # the states are amounts (ug).
     d/dt(maternal_reservoir) <- q_mat * (c_mp - c_mr)
     d/dt(maternal_placenta) <- q_mat * ((1 - open_mat) * c_mr - c_mp) +
-      cl_pdm * (c_pb * fu_pb - c_mp * fu)
-    d/dt(placental_barrier) <- cl_pdm * (c_mp * fu - c_pb * fu_pb) +
-      cl_pdf * (c_fp * fu - c_pb * fu_pb)
+      cl_passive_diffusion_maternal * (c_pb * fu_pb - c_mp * fu)
+    d/dt(placental_barrier) <- cl_passive_diffusion_maternal * (c_mp * fu - c_pb * fu_pb) +
+      cl_passive_diffusion_fetal * (c_fp * fu - c_pb * fu_pb)
     d/dt(fetal_placenta) <- q_fet * ((1 - open_fet) * c_fr - c_fp) +
-      cl_pdf * (c_pb * fu_pb - c_fp * fu)
+      cl_passive_diffusion_fetal * (c_pb * fu_pb - c_fp * fu)
     d/dt(fetal_reservoir) <- q_fet * (c_fp - c_fr)
 
     # Observed: total doravirine in the closed reservoir and in the open-side

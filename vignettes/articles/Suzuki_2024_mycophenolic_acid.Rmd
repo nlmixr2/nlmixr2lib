@@ -122,12 +122,12 @@ throughout.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CL_nonrenal/F) | 7.56 L/h | Table 2; Appendix S1 `POP_CLNR` |
+| `lcl_nonrenal` (CL_nonrenal/F) | 7.56 L/h | Table 2; Appendix S1 `POP_CLNR` |
 | `lcl_renal` (CL_renal/F) | 11.6 L/h | Table 2; Appendix S1 `POP_CLR` |
 | `lvc` (VC/F) | 104.0 L | Table 2; Appendix S1 `POP_V2` |
 | `lq` (Q/F) | 17.3 L/h | Table 2; Appendix S1 `POP_Q` |
 | `lvp` (VP/F) | 169.0 L | Table 2; Appendix S1 `POP_V3` |
-| `ltabs` (TABS) | 0.0453 h | Table 2; Appendix S1 `POP_TABS`; Eq. 8 `ka = 0.693/0.0453` |
+| `lthalf_abs` (TABS) | 0.0453 h | Table 2; Appendix S1 `POP_TABS`; Eq. 8 `ka = 0.693/0.0453` |
 | `ltlag` (ALAG1) | 0.283 h | Table 2; Appendix S1 `POP_ALAG1` |
 | `ld1` (D1) | 1.95 h | Table 2; Appendix S1 `POP_D1` |
 | `lfdepot` (F1) | 1, fixed | Table 2 "1 fixed"; Appendix S1 `1. FIX ; POP_F1` |
@@ -136,7 +136,7 @@ throughout.
 | `e_pod_fdepot` (K_PTD) | 0.956 | Table 2; Appendix S1 `KPTD`; Eq. 6 and Eq. 8 |
 | `etalcl` | 0.183 | Appendix S1 `$OMEGA ... PPV_CL`; Table 2 42.8 CV% |
 | `etalvc` | 0.337 | Appendix S1 `$OMEGA ... PPV_V2`; Table 2 58.1 CV% |
-| `etaltabs` | 0.534 | Appendix S1 `$OMEGA ... PPV_TABS`; Table 2 73.1 CV% |
+| `etalthalf_abs` | 0.534 | Appendix S1 `$OMEGA ... PPV_TABS`; Table 2 73.1 CV% |
 | `etaltlag` | 1.48 | Appendix S1 `$OMEGA ... PPV_ALAG1`; Table 2 121.7 CV% |
 | `etald1` | 0.825 | Appendix S1 `$OMEGA ... PPV_D1`; Table 2 90.8 CV% |
 | `etalfdepot` | 0.0324 | Appendix S1 `$OMEGA ... PPV_F1`; Table 2 18.0 CV% |
@@ -736,7 +736,7 @@ posttransplantation period".
   quantity changes. A user wishing to explore a non-unity `Ffat` would have to
   reintroduce the NFM equations and the height/sex covariates.
 * **Absorption is parameterised on the half-life, not on `ka`.** The model file
-  estimates `ltabs` and derives `ka = ln(2)/tabs`, matching Appendix S1
+  estimates `lthalf_abs` and derives `ka = ln(2)/tabs`, matching Appendix S1
   (`KA=LOG(2)/TABS`) and putting the between-subject variability where the paper
   put it. Equation 8 quotes `ka = 0.693/0.0453`; the model file uses `log(2)`
   rather than the rounded 0.693, following the control stream.

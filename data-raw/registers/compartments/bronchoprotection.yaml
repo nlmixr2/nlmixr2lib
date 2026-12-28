@@ -1,0 +1,18 @@
+names:
+- bronchoprotection
+role: Percent (0-100) inhibition of methacholine-induced bronchoconstriction, the
+  bronchoprotective effect of an inhaled or systemic bronchodilator, as an algebraic
+  PD output of an Emax model on the drug concentration at the airway site. Drug-suffixed
+  (`bronchoprotection_<drug>`) when the model carries several drugs.
+source_aliases:
+- alias: E
+  note: '`E`, ''effect'' -- Himstedt 2020 Equation 5 (Emax model on the unbound bronchial
+    salmeterol concentration), with the EC50 taken from the methacholine-challenge
+    study of Hendrickx et al.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Spelled out per the 2026-10-08
+  ruling on output names. Distinct from lung-function outputs (`fev1pp`, `fvcz`),
+  which are measured spirometry rather than the inhibition of a provoked response.
+gloss: canonical bronchoprotection PD output
+section: Paper-specific PD-endpoint output states

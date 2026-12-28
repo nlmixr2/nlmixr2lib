@@ -1,0 +1,23 @@
+names:
+- N_PRIOR_LINES_GE3
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the patient received three or more prior lines
+  (regimens) of anticancer therapy, 1 = >= 3 prior lines, 0 = 0-2 prior lines. Time-fixed
+  per subject.
+reference_category: 0 (fewer than three prior lines).
+source_aliases:
+- alias: NPRIOR
+  note: '`NPRIOR` -- Cerou 2026 Table S3 (''beta NPRIOR (3 or 4)'') and Table 2 (''Nprior
+    < 3 / >= 3''); the Data S2 column codes categories ''2'', ''3'' and ''4'', of
+    which ''3'' and ''4'' map to 1.'
+  from: bullet
+example_models: Cerou_2026_tusamitamab_pfs.R
+notes: Threshold sibling of the continuous count `N_PRIOR_LINES`, following the register's
+  `<count stem>_GE<k>` pattern (`MET_GE3` beside `MET`, `NTARGET_GE3` beside `NTARGET`).
+  Equivalent to `N_PRIOR_LINES >= 3`, so the analysed treatment is fourth line or
+  later; this is the same cut as `LINE_4L_PLUS`, which a source that labels the current
+  line rather than counting prior lines should use instead.
+gloss: canonical for three-or-more prior lines of therapy indicator
+section: Oncology
