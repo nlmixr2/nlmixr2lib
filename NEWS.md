@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2022 aditoprim/sulfamethoxazole ex vivo PK/PD against *Glaesserella parasuis* ([doi:10.3390/pharmaceutics14102058](https://doi.org/10.3390/pharmaceutics14102058)) -- pulmonary epithelial lining fluid from healthy and *G. parasuis*-infected pigs.
+- Add Nijstad 2022 dexamethasone-aprepitant interaction model ([doi:10.1007/s00520-022-07423-6](https://doi.org/10.1007/s00520-022-07423-6)) -- children receiving antiemetic therapy for chemotherapy-induced nausea and vomiting.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
