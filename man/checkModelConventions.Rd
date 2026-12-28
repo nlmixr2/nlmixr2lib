@@ -47,7 +47,9 @@ the model is dosed into (its `dosing` metadata, or else `depot` and/or
 `central`); that every ODE state can leave zero, through an input term in
 its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 statement is a bare expression (an operator-led continuation line that R
-parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
+parses as a statement of its own); that no residual SD labelled as being on
+the log scale is used in `prop()` rather than `lnorm()` (category
+`log_scale_residual`); that no covariate effect `e_<cov>_<param>`
 is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
 (category `offset_covariate_exponent`); and, in a source tree, that the article
 of a model with a below-subject `eta ~ variance | G` eta calls the internal
