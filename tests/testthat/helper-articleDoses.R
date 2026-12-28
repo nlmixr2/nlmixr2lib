@@ -780,7 +780,7 @@ articleDoseCmts <- function(rmd, models) {
   st <- character(0)
   for (i in seq_along(mb)[-1]) {
     x <- mb[[i]]
-    if (is.call(x) && length(x) == 3L && .probeIsDdt(x[[2]])) st <- c(st, as.character(x[[2]][[3]][[2]]))
+    if (is.call(x) && length(x) == 3L && .probeIsDdt(x[[2]])) st <- c(st, .ddtStateName(x[[2]]))
   }
   if (.hasCallTo(mb, "linCmt")) {
     st <- c(st, "depot", "central")

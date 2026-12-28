@@ -588,6 +588,12 @@ probeCommonForm <- function(lin, ode) {
     identical(target[[3]][[1]], as.name("dt"))
 }
 
+# Name of the state inside `d/dt(x)` or a gridded PDE state `d/dt(C[u])`.
+.ddtStateName <- function(target) {
+  inner <- target[[3]][[2]]
+  if (is.name(inner)) as.character(inner) else deparse1(inner)
+}
+
 # Split an expression into signed additive terms, the same decomposition
 # rxode2's `.collectAddTerms()` performs.
 .probeAddTerms <- function(e, sign = 1L, acc = list()) {
@@ -624,7 +630,7 @@ probeCommonForm <- function(lin, ode) {
       next
     }
     if (.probeIsDdt(st[[2]])) {
-      odes[[length(odes) + 1L]] <- list(cmt = as.character(st[[2]][[3]][[2]]), rhs = st[[3]])
+      odes[[length(odes) + 1L]] <- list(cmt = .ddtStateName(st[[2]]), rhs = st[[3]])
     } else if (is.name(st[[2]])) {
       assigns[[length(assigns) + 1L]] <- st[[3]]
     }
