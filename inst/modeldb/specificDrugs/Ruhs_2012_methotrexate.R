@@ -114,8 +114,7 @@ Ruhs_2012_methotrexate <- function() {
 
     # ---------------------------------------------------------------
     # Residual error (Ruhs 2012 Table 2).
-    #   MTX: exponential 0.235 (log-scale SD) -> nlmixr2 prop(propSd)
-    #        in the linear small-sigma limit (CV ~ 23.5% either way).
+    #   MTX: exponential 0.235 (log-scale SD) -> lnorm(expSd).
     #   HCY: combined additive 0.911 uM + exponential 0.165 ->
     #        nlmixr2 prop(propSd_HCY) + add(addSd_HCY) in the small-
     #        sigma limit (the simulation-pattern equivalent of the
@@ -124,7 +123,7 @@ Ruhs_2012_methotrexate <- function() {
     #        proportional; the difference is < 2% in implied %CV at
     #        the reported sigma values).
     # ---------------------------------------------------------------
-    propSd     <- 0.235; label("MTX proportional residual SD; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
+    expSd     <- 0.235; label("Residual SD on the log scale, MTX (unitless)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
     addSd_HCY  <- 0.911; label("HCY additive residual SD (uM)")                              # Ruhs 2012 Table 2 PD additive error = 0.911
     propSd_HCY <- 0.165; label("HCY proportional residual SD; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
   })
@@ -196,7 +195,7 @@ Ruhs_2012_methotrexate <- function() {
 
     HCY <- effect
 
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     HCY ~ prop(propSd_HCY) + add(addSd_HCY)
   })
 }

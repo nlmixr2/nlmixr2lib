@@ -60,7 +60,7 @@ collects them in one place for review.
 | `e_crcl_cl` | 0.914 | Table 4, theta3 (RSE 19.9%) |
 | CL/F = theta1 (WT/75)^theta2 (eGFR/102.5)^theta3 exp(eta) | n/a | Table 4 row header; Results section 3.4; abstract |
 | `etalcl` variance | 0.0323 | Table 4 IIV CL/F 18.0%; eta term printed as EXP(0.1797) in the CL/F equation (0.1797^2 = 0.0323) |
-| `propSd` | 0.3507 | Table 4, residual variability 35.07% (exponential model, Results section 3.3) |
+| `expSd` | 0.3507 | Table 4, residual variability 35.07% (exponential model, Results section 3.3) |
 | Reference WT = 75 kg, eGFR = 102.5 | n/a | Table 1 cohort medians, used as the equation's normalisers |
 
 # Deterministic checks against reported values
@@ -458,8 +458,8 @@ reproduced; see Assumptions.
   The between-subject variance is therefore omega^2 = 0.1797^2 = 0.0323.
 - **Residual error.** The paper describes an exponential residual model with
   35.07% variability (Results section 3.3, Table 4). It is encoded as
-  proportional error with `propSd = 0.3507`, the first-order equivalent of
-  NONMEM `Y = F * EXP(EPS)`.
+  log-normal (`lnorm`) with `expSd = 0.3507`, which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 - **Dose units.** Doses are metformin hydrochloride as labelled (Glucophage
   tablets). The paper does not state whether concentrations are reported as
   the base or the salt; CL/F and V/F are apparent parameters for the labelled

@@ -94,8 +94,8 @@ NMTRAN control stream
 | cov(`etalcl`, `etalvc`)      | 0.69 * sqrt(var_cl * var_vc) = 0.28942 | Random Effects Model paragraph |
 | `etalcl_ohi` variance        | log(1 + 0.734^2) = 0.43097         | Table II final model: CV 73.4% |
 | `etalfdepot` variance        | log(1 + 0.611^2) = 0.31723         | Table II final model: CV 61.1%; gated on `FORM_CAPSULE` |
-| `propSd`                     | 0.499 (sigma 49.9%)                | Table II final model |
-| `propSd_ohi`                 | 0.470 (sigma 47.0%)                | Table II final model |
+| `expSd`                     | 0.499 (sigma 49.9%)                | Table II final model |
+| `expSd_ohi`                 | 0.470 (sigma 47.0%)                | Table II final model |
 | `mw_ratio` (722.64 / 705.64) | 1.02410                            | .ctl lines 32 and 35 |
 | ODE: `d/dt(depot)`           | `-ka * depot`                      | .ctl `$MODEL` GUTT + K12 = KA |
 | ODE: `d/dt(central)`         | `ka * depot - kpm * central`       | .ctl K12 / K20 = 0 / K23 = CL2/V2 |
@@ -348,13 +348,10 @@ they do, investigate the source rather than tuning parameters.
 
 - **Residual error parameterisation.** Hennig 2006 Eq. 3 specifies an
   exponential residual-error model `Cik = Cpred,ik * exp(eps_ik)`, which the
-  paper also calls "proportional" in the Random Effects Model paragraph. The
-  packaged model uses nlmixr2's `prop(propSd)` form (linear-space
-  proportional, `Y = F * (1 + propSd * eps)`); for the reported residual
-  magnitudes (sigma 49.9% / 47.0%) the two specifications differ by less than
-  about 14% in linear-space CV, well below the 20% validation threshold. A
-  strict log-normal residual-error reproduction would use
-  `Cc ~ lnorm(lnSd)` with `lnSd = sqrt(log(1 + propSd^2))` (~0.471 / 0.443).
+  paper also calls "proportional" in the Random Effects Model paragraph. It is
+  encoded as log-normal (`lnorm`) with the reported sigma as the log-scale SD,
+  which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 - **Fraction metabolised `fm` fixed to 1.** Hennig 2006 Pharmacokinetic
   Analysis paragraph explicitly fixes `fm = 1` because no IV reference data
   exist to estimate it. As a consequence the apparent metabolite parameters

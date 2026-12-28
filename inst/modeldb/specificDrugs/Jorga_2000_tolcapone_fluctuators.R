@@ -141,11 +141,9 @@ Jorga_2000_tolcapone_fluctuators <- function() {
 
     # Residual error -- log-normal multiplicative (paper equation
     # DV = CP * exp(eps_mult) + eps_add with eps_add absent for the fluctuator
-    # model; Table 3 lists only the multiplicative variance). For
-    # |propSd| ~ 0.47 the log-normal multiplicative and linear-proportional
-    # forms differ but the linear-proportional encoding is the convention used
-    # across nlmixr2lib. omega^2(eps_mult) = 0.22 -> SD = sqrt(0.22) ~= 0.469.
-    propSd <- 0.469; label("Proportional residual error (fraction)")     # Table 3 (eps_mult variance = 0.22 -> SD = sqrt(0.22))
+    # model; Table 3 lists only the multiplicative variance).
+    # omega^2(eps_mult) = 0.22 -> SD = sqrt(0.22) ~= 0.469.
+    expSd <- 0.469; label("Residual SD on the log scale (unitless)")  # Table 3 (eps_mult variance = 0.22 -> SD = sqrt(0.22))
   })
 
   model({
@@ -181,6 +179,6 @@ Jorga_2000_tolcapone_fluctuators <- function() {
     f(depot) <- exp(lfdepot) * (1 + e_food_f * FED)
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -152,9 +152,9 @@ Arrieta_2021_isavuconazole <- function() {
 
     # Residual error. Table S2 reports 'Residual error sigma^2' = 40.86 under
     # the Variability (%) heading, with SE 0.00934 and 6% RSE: 0.00934 /
-    # 0.4086^2 = 5.6%, so 40.86 is the SD in percent. Figure S2 goodness-of-fit
-    # plots are on log concentration (log-transform-both-sides), i.e. an
-    # additive error on the log scale, encoded as proportional in linear space.
+    # 0.4086^2 = 5.6%, so 40.86 is the SD in percent. Neither the paper nor the
+    # supplement states an error model or a data transform (Figure S2 has log
+    # axes). Encoded as proportional.
     propSd <- 0.4086; label("Proportional residual error (fraction)") # Table S2: Residual error = 40.86%
   })
 

@@ -517,8 +517,9 @@ iv_peak |>
   the table. No covariances are reported, so the omega matrix is diagonal.
 - **Residual error.** The table's "sigma^2 = 40.86" sits under the
   Variability (%) heading. Its SE (0.00934) and RSE (6%) show that 40.86 is the
-  SD in percent. Figure S2 is on log-concentration axes, so the error model is
-  log-transform-both-sides additive, encoded as proportional in linear space
+  SD in percent. Neither the paper nor its supplement states the error model or
+  whether concentrations were log-transformed; Figure S2 has log axes, which
+  does not settle it. The model uses a proportional error
   (`propSd = 0.4086`).
 - **Dose units.** Doses are in mg of isavuconazole. 372 mg isavuconazonium
   sulfate = 200 mg isavuconazole (Results, 'ISAV exposure'), so 10 mg/kg of

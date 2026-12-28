@@ -88,7 +88,7 @@ Table S3 (final population PK model fit to pooled cohorts A + B + C, n = 21).
 | `cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl` | n/a | Main text "Pharmacokinetics population model" + Table S3 covariate row |
 | `d/dt(central) ... d/dt(peripheral1)` | n/a         | Main text Results "Cohort A": "A two-compartment structural PK model was superior to a one-compartment model" |
 | `Cc <- (central / vc) * 1000`     | n/a             | Unit-consistency rule: dose mg, Vc L -> mg/L; multiply by 1000 to express as ng/mL (paper's concentration unit) |
-| `Cc ~ prop(propSd)`               | n/a             | Methods "Pharmacokinetics population model" implies log-additive (proportional) error consistent with NONMEM FOCE-I; Table S3 single residual-variance term |
+| `Cc ~ prop(propSd)`               | n/a             | Table S3 single residual-variance term; error form and scale not stated (see Assumptions and deviations) |
 
 # Virtual cohort
 
@@ -452,11 +452,9 @@ tuning:
   participants observed".
 
 - **Residual error interpretation.** Supplementary Table S3 reports
-  "Residual Error 0.06 (SE 0.02)" without explicit specification of the
-  error form. Interpreted as the NONMEM `$SIGMA` variance of the
-  proportional (log-additive) error consistent with FOCE-I estimation
-  (Methods: "first-order conditional estimation with an interaction option
-  in NONMEM"). The nlmixr2 proportional SD entered is
+  "Residual Error 0.06 (SE 0.02)" and states neither the error form nor whether
+  concentrations were log-transformed. The value is read as the NONMEM `$SIGMA`
+  variance of a proportional error. The nlmixr2 proportional SD entered is
   `sqrt(0.06) ~ 0.245` (~24.5% CV). An alternative interpretation
   (variance of the residual SD itself, ~6% CV) is implausibly low for an
   ICU population assayed by LC-MS/MS and is not supported by the half-page

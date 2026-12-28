@@ -60,7 +60,7 @@ The same information is available programmatically via
 | `etalcl` | 26% CV -> log(1 + 0.26^2) | Table 1, footnote a |
 | `etalrbase` | 62% CV -> log(1 + 0.62^2) | Table 1, footnote a |
 | `etalka` | 42% CV -> log(1 + 0.42^2) | Table 1, footnote a |
-| `propSd` | 0.26 | Table 1 (proportional error 26%); supplement `$ERROR` `Y = IPRED*EXP(EPS(1))` |
+| `expSd` | 0.26 | Table 1 (proportional error 26%); supplement `$ERROR` `Y = IPRED*EXP(EPS(1))` |
 | Two-compartment ODEs, depot -> central | -- | Supplement `$DES` |
 | `Cc = rbase + central / vc` | -- | Methods IPRED equation; supplement `$ERROR` `IPRED = BASE + A(2)/S2` |
 | `f(depot)` = F; IV doses into central | -- | Supplement `$PK` (`F1 = TVF1`, compartment 1 = ABS) |
@@ -492,8 +492,9 @@ stopifnot(
   0.3844 and 0.1764 for CL, BASE and ka) changed the simulated percentages of
   Figures 2 and 4 by no more than Monte Carlo noise when both were run with
   1000 subjects per regimen, so the published simulations do not settle it.
-* **Residual error.** NONMEM `Y = IPRED*EXP(EPS(1))` with a 26% SD is
-  implemented as a 26% proportional error on the linear scale.
+* **Residual error.** NONMEM `Y = IPRED*EXP(EPS(1))` with a 26% SD is encoded
+  as log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **Initial conditions and lag.** The control stream initialises every
   compartment at 1e-9 IU and carries an absorption lag fixed at 0; both are
   numerically negligible and are omitted.

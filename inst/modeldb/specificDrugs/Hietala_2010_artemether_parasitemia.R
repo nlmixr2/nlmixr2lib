@@ -240,11 +240,9 @@ Hietala_2010_artemether_parasitemia <- function() {
     propSd_dihydroart <- 0.82                                                                                 ; label("Proportional residual SD for DHA plasma concentration (fraction)")       # Hietala 2010 Table 1: sigma_prop_DHA = 82%
     addSd_dihydroart  <- fixed(3)                                                                             ; label("Additive residual SD for DHA plasma concentration (nM)")          # Hietala 2010 Table 1: sigma_add_DHA = 3 nM (fixed)
 
-    # Parasitemia residual error. Table 3 reports sigma = 138% as a
-    # proportional residual on the log-transformed parasite-density
-    # observation (the visual predictive check in Fig. 7 plots log-
-    # transformed parasitemia). In nlmixr2's linear-concentration space the
-    # equivalent error model is proportional with propSd = 1.38.
+    # Parasitemia residual error. Table 3 reports 'sigma (%)' 138 as 'Residual
+    # error'. Fig. 7 plots log-transformed parasitemias; the paper does not state
+    # whether the error was estimated on that scale. Encoded as proportional.
     propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
   })
 

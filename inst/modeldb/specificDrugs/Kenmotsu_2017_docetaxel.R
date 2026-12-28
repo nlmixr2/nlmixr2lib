@@ -71,8 +71,8 @@ Kenmotsu_2017_docetaxel <- function() {
     etalvc ~ 0.00885 # Table 2, omega2 Vc = 0.00885 (SE 0.00923)
     etalvss ~ 0.0176 # Table 2, omega2 Vss = 0.0176 (SE 0.00987)
 
-    propSd <- 0.18974
-    label("Proportional (exponential) residual error (fraction)") # Table 2, sigma2 = 0.0360 -> sqrt(0.0360) = 0.18974; Equation 2 C = Cpred * exp(eps)
+    expSd <- 0.18974
+    label("Residual SD on the log scale (unitless)") # Table 2, sigma2 = 0.0360 -> sqrt(0.0360) = 0.18974; Equation 2 C = Cpred * exp(eps)
   })
 
   model({
@@ -96,6 +96,6 @@ Kenmotsu_2017_docetaxel <- function() {
 
     # mg / L = ug/mL
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

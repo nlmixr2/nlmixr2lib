@@ -72,7 +72,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | IL-6 `lthalf_cpb` (CPBH) | 9.08 h | Table 3 |
 | IL-6 `e_rachs1_cpbe` | 2.59 | Table 3; Results |
 | IL-6 `etalrbase`, `etalcpbe` | 100.5, 83.6 %CV | Table 3 |
-| IL-6 `propSd_il6` | 54.1% | Table 3 |
+| IL-6 `expSd_il6` | 54.1% | Table 3 |
 | IL-10 `lsmax` | 2.28 | Table 4 |
 | IL-10 `lsc50` | 58.2 ng/mL | Table 4 |
 | IL-10 `lrbase` | 1.52 pg/mL | Table 4 |
@@ -81,7 +81,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | IL-10 `lcpbe` | 45.7 | Table 4 |
 | IL-10 `e_page_cpbe` | 14.8 | Table 4; Results |
 | IL-10 `etalsmax`, `etalrbase`, `etalcpbe` | 110, 64.7, 88.1 %CV | Table 4 |
-| IL-10 `propSd_il10` | 53.8% | Table 4 |
+| IL-10 `expSd_il10` | 53.8% | Table 4 |
 | PK ODEs (depot -> central <-> peripheral1) | n/a | Methods; Data S3 (`ADVAN4 TRANS4`, `KA` = Kf) |
 | CL covariate model | n/a | Table 2 footnote; Data S3 `TVCL` |
 | IL-6 ODE (partial interaction) | n/a | Eqs. 3-5; Data S2 `$DES` |
@@ -587,9 +587,12 @@ stopifnot(all(abs(cl_kg$sim_median / cl_kg$published - 1) < 0.25))
   The library convention omega^2 = log(1 + CV^2) is used. For the large IL-6
   and IL-10 PD variabilities (83.6-110 %CV) the alternative reading
   omega^2 = CV^2 would give wider distributions.
-- **Residual error.** NONMEM `Y = EFF*EXP(ERR(1))` under FOCE-I is
-  linearised to a proportional error, and the paper reports it as
-  "Proportional error, %". It is encoded as `prop()` with SD = %/100.
+- **Residual error.** The IL-6 and IL-10 control streams write
+  `Y = EFF*EXP(ERR(1))`, which the paper reports as "Proportional error, %".
+  It is encoded as log-normal (`lnorm`) with SD = %/100, which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
+  The methylprednisolone concentration error `IPRED + IPRED*ERR(1)` is
+  proportional.
 - **PD driver units.** The streams use `A(2)/V2` (mg/L) inside `$DES`, while
   the paper reports IC50 and SC50 in ng/mL. The model uses the ng/mL `Cc`,
   and the typical-value check above shows this is the only reading that

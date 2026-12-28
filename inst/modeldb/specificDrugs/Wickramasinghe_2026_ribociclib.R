@@ -148,7 +148,9 @@ Wickramasinghe_2026_ribociclib <- function() {
     etalcl_leq803 ~ 0.03922 # Table 2 'IIV of CLm %' Final = 20 -> log(1 + 0.20^2)
 
     # Residual error: combined additive + proportional for both analytes
-    # (Methods 2.3); magnitudes not reported anywhere in the article.
+    # (Methods 2.3); magnitudes not reported anywhere in the article. The article
+    # says log-transformed concentrations were fitted but does not state the scale
+    # of the combined error terms.
     propSd <- fixed(0); label("Proportional residual error on ribociclib; not reported in source (fraction)") # Methods 2.3: combined error selected, no value reported
     addSd <- fixed(0); label("Additive residual error on ribociclib; not reported in source (umol/L)") # Methods 2.3: combined error selected, no value reported
     propSd_leq803 <- fixed(0); label("Proportional residual error on LEQ803; not reported in source (fraction)") # Methods 2.3: combined error selected, no value reported

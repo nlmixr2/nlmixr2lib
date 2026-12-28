@@ -119,10 +119,9 @@ Li_2020_metformin <- function() {
     etalcl ~ 0.0323
 
     # Residual error: exponential model (Results section 3.3), 35.07% in
-    # Table 4; encoded as proportional (first-order equivalent of NONMEM
-    # Y = F * EXP(EPS) under FOCE-I).
-    propSd <- 0.3507
-    label("Proportional residual error (fraction)") # Li 2020 Table 4, residual variability 35.07% (RSE 19.3%)
+    # Table 4; NONMEM Y = F * EXP(EPS).
+    expSd <- 0.3507
+    label("Residual SD on the log scale (unitless)") # Li 2020 Table 4, residual variability 35.07% (RSE 19.3%)
   })
   model({
     ka <- exp(lka)
@@ -137,6 +136,6 @@ Li_2020_metformin <- function() {
     alag(depot) <- tlag
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

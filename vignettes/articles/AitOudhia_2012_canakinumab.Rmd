@@ -98,7 +98,7 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | ACR latent and probability (Eq. 9-12) | -- | Methods, Eq. 9-12 page 8 |
 | Allometric scaling | (WT/70)^(3/4); (WT/70) | Methods, Data analysis paragraph page 9 |
 | Residual error (drug, IL-1beta) | a*Chat + b | Methods, Eq. 14 page 9 |
-| Residual error (CRP) | exponential, mapped to proportional | Methods, Eq. 15 page 9 |
+| Residual error (CRP) | exponential, `lnorm(expSd_crp)` | Methods, Eq. 15 page 9 |
 
 # Virtual cohort
 
@@ -387,6 +387,9 @@ expected range across mAb popPK fits.
   model building and constrained them to a common value (Methods, Results
   page 2). The model file encodes this constraint with `cl_dl <- cl` inside
   `model()`.
+* **CRP residual error.** The exponential error of Eq. 15 is encoded as
+  log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **IL-1beta additive residual error unit anomaly**: Table 1 reports the
   total-IL-1beta additive residual error as `b2 = 0.317 nmol/L`. Converting via
   the published IL-1beta molecular weight of 17 kDa gives 5389 pg/mL, which is

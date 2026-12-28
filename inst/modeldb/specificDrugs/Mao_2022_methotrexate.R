@@ -232,9 +232,9 @@ Mao_2022_methotrexate <- function() {
     etaiov_cl_17 ~ fixed(0.059220)
 
     # Residual error. Results 3.2.2: 'The exponential model provided the best
-    # result for the residual variability'; an exponential error on the
-    # untransformed scale is proportional to first order.
-    propSd <- 0.401; label("Proportional residual error (fraction)") # Table 3 Residual variability Proportional 40.1% (RSE 6.3%; bootstrap median 39.6, 95% CI 34.9-44.9)
+    # result for the residual variability'; Table 3 labels the value
+    # 'Proportional'.
+    expSd <- 0.401; label("Residual SD on the log scale (unitless)") # Table 3 Residual variability Proportional 40.1% (RSE 6.3%; bootstrap median 39.6, 95% CI 34.9-44.9)
   })
 
   model({
@@ -291,6 +291,6 @@ Mao_2022_methotrexate <- function() {
     # the vignette), so 454.44 is used here.
     Cc <- central / vc / 454.44 * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -144,11 +144,8 @@ Zhao_2009_ganciclovir <- function() {
     etalka ~ 0.10400625  # Yang 2023 Table 3 (Zhao 2009): BSV ka   = 32.25% -> 0.3225^2
 
     # Residual unexplained variability. Yang 2023 Table 3 reports 20.93%
-    # "exponential error"; an exponential residual on the natural scale is
-    # equivalent to an additive residual on the log scale, which nlmixr2 expresses
-    # as a proportional error in linear space (matching the encoding used for the
-    # other exponential-residual models in this repository).
-    propSd <- 0.2093; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
+    # "exponential error", a log-normal residual.
+    expSd <- 0.2093; label("Residual SD on the log scale (unitless)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
   })
 
   model({
@@ -179,6 +176,6 @@ Zhao_2009_ganciclovir <- function() {
 
     # Dose in mg, apparent volume in L -> concentration in mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -172,10 +172,10 @@ Hajjar_2018_miglustat <- function() {
 
     # =========================================================================
     # Residual error. Table 2 reports 'Variance of residual error = 0.0408
-    # (RSE 4.88%)'. AT2221 concentrations are in the 1-25 ug/mL range
-    # (Figure 2 visual predictive check axes), so the small variance is
-    # consistent with a proportional / log-additive residual rather than a
-    # linear-scale additive variance. propSd = sqrt(0.0408) = 0.202.
+    # (RSE 4.88%)' and states neither the error form nor whether concentrations
+    # were log-transformed. A variance this small is implausible as a linear-scale
+    # additive variance at the observed concentrations. Encoded as proportional
+    # with propSd = sqrt(0.0408) = 0.202.
     # =========================================================================
     propSd <- 0.2019901; label("Proportional residual error (fraction CV) on linear-scale concentration (fraction)")          # Hajjar 2018 Table 2: variance = 0.0408; SD = sqrt(0.0408)
   })

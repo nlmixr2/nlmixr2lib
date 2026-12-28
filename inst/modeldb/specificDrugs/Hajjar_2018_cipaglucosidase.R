@@ -221,10 +221,10 @@ Hajjar_2018_cipaglucosidase <- function() {
 
     # =========================================================================
     # Residual error. Table 2 reports 'Variance of residual error = 0.0317
-    # (RSE 5.12%)'. With concentrations in the 10s-100s of ug/mL, a variance
-    # this small is consistent with a proportional / log-additive residual
-    # rather than a linear-scale additive variance. Encoded as propSd =
-    # sqrt(0.0317) = 0.178 on the linear-scale concentration.
+    # (RSE 5.12%)' and states neither the error form nor whether concentrations
+    # were log-transformed. A variance this small is implausible as a linear-scale
+    # additive variance at the observed concentrations. Encoded as proportional
+    # with propSd = sqrt(0.0317) = 0.178.
     # =========================================================================
     propSd <- 0.1780449; label("Proportional residual error (fraction CV) on linear-scale concentration (fraction)")          # Hajjar 2018 Table 2: variance = 0.0317; SD = sqrt(0.0317)
   })

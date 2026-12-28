@@ -60,10 +60,9 @@ Admiraal_2023_iminobiotin <- function() {
     etalcl ~ 0.225                                                                    # Supplementary Table S3: IIV (CL) variance = 0.225 (SE 0.09)
     etalvc ~ 0.27                                                                     # Supplementary Table S3: IIV Vcentral variance = 0.27 (SE 0.10)
 
-    # Residual error. Admiraal 2023 Supplementary Table S3 reports a single
-    # residual variance term of 0.06 (SE 0.02), interpreted as the NONMEM
-    # $SIGMA variance of the proportional (log-scale additive) error. The
-    # nlmixr2 proportional SD is therefore sqrt(0.06) ~ 0.245 (~24.5% CV).
+    # Residual error. Supplementary Table S3 reports 'Residual Error' 0.06 (SE 0.02)
+    # and states neither the error form nor whether concentrations were
+    # log-transformed. Read as a variance of a proportional error: SD = sqrt(0.06).
     propSd <- sqrt(0.06); label("Proportional residual error (fraction)")             # Supplementary Table S3: Residual Error variance = 0.06 (SE 0.02)
   })
 

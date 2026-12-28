@@ -120,8 +120,7 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     # Residual error -- combined additive + proportional for total
     # canakinumab and total IL-1beta (Ait-Oudhia 2012 Eq. 14); the
-    # CRP residual is exponential (Eq. 15) and is implemented as
-    # proportional (the small-sigma equivalent in nlmixr2 linear space).
+    # CRP residual is exponential (Eq. 15), i.e. log-normal.
     #
     # NOTE on IL-1beta additive units: Table 1 reports b2 = 0.317 nmol/L
     # for the additive component on total IL-1beta. Converting via
@@ -138,7 +137,7 @@ AitOudhia_2012_canakinumab <- function() {
     addSd             <- 0.0326;    label("Additive residual error on total canakinumab (ug/mL)")            # Ait-Oudhia 2012 Table 1 b1 = 0.217 nmol/L -> 0.217 * 0.150 = 0.0326 ug/mL
     propSd_totalIL1b  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
     addSd_totalIL1b   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
-    propSd_crp        <- 0.111;     label("Proportional residual error on CRP; from exponential (fraction)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term)
+    expSd_crp         <- 0.111;     label("Residual SD on the log scale, CRP (unitless)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term, Eq. 15)
   })
 
   model({
@@ -293,6 +292,6 @@ AitOudhia_2012_canakinumab <- function() {
 
     Cc        ~ prop(propSd)            + add(addSd)
     totalIL1b ~ prop(propSd_totalIL1b) + add(addSd_totalIL1b)
-    crp       ~ prop(propSd_crp)
+    crp       ~ lnorm(expSd_crp)
   })
 }
