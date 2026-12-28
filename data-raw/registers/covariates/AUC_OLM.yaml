@@ -1,0 +1,33 @@
+names:
+- AUC_OLM
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject steady-state area under the olmesartan plasma concentration-time
+  curve over the 24 h dosing interval, AUCss, computed as Dose / (CL/F) from the individual
+  post hoc Bayesian clearance estimate of an olmesartan population PK model. Units:
+  document per-model via `covariateData[[AUC_OLM]]$units` if a different exposure
+  unit is reported.'
+source_aliases:
+- alias: AUCOM
+  note: '`AUCOM` / `AUC_OM` -- Song 2013 Results notation for the olmesartan steady-state
+    exposure entering the exposure-response models.'
+  from: bullet
+example_models:
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp.R
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp.R
+notes: 'Reference: enters via a saturable Emax form `emax_om * AUC_OLM / (AUC_OLM
+  + eauc50_om)` on the blood-pressure drug-effect term. Set `AUC_OLM = 0` to drop
+  olmesartan from the combination (the olmesartan mono-effect and every interaction
+  term containing it vanish). Reference values observed: EAUC50 = 1850 ng*h/mL (diastolic)
+  and 1590 ng*h/mL (systolic) in Song 2013 Table 3. Specific scope because the column
+  meaning is tied to olmesartan and to the q24h steady-state AUC convention. Member
+  of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`,
+  `AUC_PAZO`, `AUC_RTV`, `AUC_EMPA`, `AUC_IBRU`, `AUC_VERUB`,...). The upstream model
+  that generates this column is `modellib(''Song_2013_olmesartan'')`; because Song
+  2013 defines AUCss as Dose / (CL/F) exactly, the column can be computed in closed
+  form from that model''s clearance without integrating a profile. A future model
+  using a different olmesartan exposure metric (Cmax, Ctrough, a q12h-interval AUC)
+  should register a parallel canonical rather than overload `AUC_OLM`.'
+gloss: canonical for per-subject steady-state AUC of olmesartan
+section: Receptor-binding ligand selection and pharmacological-chain inputs

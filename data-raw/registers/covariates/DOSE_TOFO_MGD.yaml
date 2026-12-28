@@ -1,0 +1,14 @@
+names:
+- DOSE_TOFO_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily tofogliflozin dose, in mg/day. Set to 0 mg/day for placebo
+  arms and for arms given a different SGLT2 inhibitor.
+example_models: Sato_2024_sglt2_hba1c_mbma.R
+notes: 'Reference: divided by the drug''s UGE reference dose to form the dimensionless
+  normalized dose. Sibling of `DOSE_EMPA_MGD` in the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. Tofogliflozin is a CYP-metabolised SGLT2 inhibitor approved in Japan, with
+  the shortest elimination half-life of the six drugs in Sato 2024 Table 1 (5.29 h).'
+gloss: canonical for daily tofogliflozin dose
+section: Drug exposure metrics

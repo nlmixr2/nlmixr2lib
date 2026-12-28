@@ -259,7 +259,7 @@ killing-rate trajectory.
 # decay).
 in_vivo_params <- function(lambda_override = NULL) {
   p <- c(kdrug_pulse = log(2) / 0.9, tend_pulse = 1e6)
-  if (!is.null(lambda_override)) p["lambda"] <- lambda_override
+  if (!is.null(lambda_override)) p["k_stress_accumulation"] <- lambda_override
   p
 }
 

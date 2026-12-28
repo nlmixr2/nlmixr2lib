@@ -1,0 +1,37 @@
+names:
+- DIS_CANCER_PED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pediatric patient receiving cancer-directed therapy (any malignancy,
+  including hematologic cancers such as leukemia and lymphoma as well as solid tumors
+  / blastomas), 0 = pediatric patient admitted for a non-oncology indication (e.g.
+  infection, surgery, transplant). Time-fixed per subject. Distinct from `DIS_CANCER`,
+  which is restricted to advanced/metastatic solid tumors in adults; `DIS_CANCER_PED`
+  is the pediatric variant in the `DIS_CANCER*` family and explicitly covers leukemia-dominant
+  pediatric cohorts.
+reference_category: 0 (non-oncology pediatric patient; the complement group is paper-defined
+  -- in Llanos-Paez 2020 the complement is pediatric patients admitted for various
+  non-oncology indications, with appendicitis and kidney disease / urinary tract infection
+  the most common).
+source_aliases:
+- alias: ONCOLOGY
+  note: '`ONCOLOGY` -- Llanos-Paez 2020 NONMEM column with the same orientation (1
+    = oncology, 0 = nononcology); maps directly to `DIS_CANCER_PED`.'
+  from: bullet
+example_models:
+- LlanosPaez_2020_gentamicin.R
+- deAlwis_1998_ondansetron.R
+- Damle_2021_dalteparin.R
+- McCarthy_2026_vancomycin_colin.R
+notes: 'Use `DIS_CANCER_PED` rather than `DIS_CANCER` whenever the source paper''s
+  "oncology" cohort includes hematologic malignancies (leukemia / lymphoma) or pediatric
+  blastomas, because `DIS_CANCER` is canonically restricted to advanced/metastatic
+  solid tumors. Reference-category complement is paper-defined (Llanos-Paez 2020 complement
+  is the pooled pediatric non-oncology admissions cohort; de Alwis 1998 complement
+  is the paediatric general-anaesthesia sub-cohort plus all non-paediatric subjects).
+  Scope: specific because the complement is paper-defined. Covariate-effect parameters
+  drop the `DIS_` prefix per the existing `DIS_CANCER` -> `e_cancer_*` convention
+  (Yang 2024); use `e_cancer_ped_<param>`.'
+gloss: canonical for pediatric oncology cohort indicator
+section: Disease state (cross-population indicators)

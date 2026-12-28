@@ -39,7 +39,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `kact_R_T0` (kact_R * T0) | 0.4 | 1/min | Table 3, Model B |
 | `kact_F_T0` (kact_F * T0) | 0.41 (fixed = kact_R_T0) | 1/min | Table 3, Model B footnote * |
 | `kdiss` | 5.0e-2 | 1/min | Table 3, Model B |
-| `kon_A0` (kon * A0) | 1.0 (fixed from Model A) | 1/min | Table 3, Model B footnote ** |
+| `kon_a0` (kon * A0) | 1.0 (fixed from Model A) | 1/min | Table 3, Model B footnote ** |
 | `koff` | 6.8e-4 | 1/min | Table 3, Model B |
 | `kint_R_T` | 49 | 1/min | Table 3, Model B (lower bound only) |
 | `kint_F_T` | 1.26e-2 | 1/min | Table 3, Model B |
@@ -224,7 +224,7 @@ ggplot(sim_chase, aes(time, nobs_norm)) +
 
 # Assumptions and deviations
 
-- **Non-canonical compartment and parameter names.** The model's 16 mechanistic states (`nm_r`, `nmt_r`, ..., `nita_f`) and rate constants (`kact_R_T0`, `kdiss`, `kon_A0`, `koff`, `kint_R_T`, `kint_F_T`, `nf0`, `sc`) do not match the canonical PK compartments (`depot`, `central`, ...) or PK parameters (`lcl`, `lvc`, ...) listed in `R/conventions.R`. `checkModelConventions()` emits a warning per non-canonical name; these warnings are expected and documented here because the source paper is a mechanistic receptor-trafficking model, not a popPK model. The naming follows the paper's notation (Table 2): `n` for receptor, `m`/`i` for membrane/internal, optional `t`/`a` for trastuzumab/Affibody-bound, and `_r`/`_f` for ruffled/flat region.
+- **Non-canonical compartment and parameter names.** The model's 16 mechanistic states (`nm_r`, `nmt_r`, ..., `nita_f`) and rate constants (`kact_R_T0`, `kdiss`, `kon_a0`, `koff`, `kint_R_T`, `kint_F_T`, `nf0`, `sc`) do not match the canonical PK compartments (`depot`, `central`, ...) or PK parameters (`lcl`, `lvc`, ...) listed in `R/conventions.R`. `checkModelConventions()` emits a warning per non-canonical name; these warnings are expected and documented here because the source paper is a mechanistic receptor-trafficking model, not a popPK model. The naming follows the paper's notation (Table 2): `n` for receptor, `m`/`i` for membrane/internal, optional `t`/`a` for trastuzumab/Affibody-bound, and `_r`/`_f` for ruffled/flat region.
 - **Concentration units.** `units$concentration` is set to "fraction of initial total membrane HER2" (a unitless quantity), so `checkModelConventions()` emits a units warning because there is no "/" mass-per-volume slash. The model is intentionally dimensionless in receptor amounts: the paper normalizes NR(0) + NF(0) = 1 and uses an arbitrary fluorescence scale through `sc`.
 - **No IIV, no residual error.** Model B is reported with parameter point estimates plus 95% profile-likelihood intervals; the paper does not partition the observation variance into between-cell vs measurement components, so the model is encoded deterministically (no `eta*` and no `propSd` / `addSd`). This matches the convention for mechanistic / endogenous models (`igg_kim_2006`, `phenylalanine_charbonneau_2021`).
 - **No dosing events.** The trastuzumab and Affibody baths are modeled as time-gated boolean switches inside `model()` (`trast_on`, `affib_on`) controlled by four user-overridable time parameters (`drug_start_min`, `drug_stop_min`, `affib_start_min`, `affib_stop_min`). This avoids introducing experimental-control covariates that are not patient-level demographics. Users select alternative scenarios by overriding the four time parameters via `params = c(...)` in `rxSolve()`.

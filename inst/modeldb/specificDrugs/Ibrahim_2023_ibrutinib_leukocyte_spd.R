@@ -36,6 +36,14 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     "cll_subpop3",
     "cll_bld"
   )
+  paper_specific_parameters <- c(
+    "lkh",
+    "llambda_dec",
+    "lslp2",
+    "lslp3",
+    "pbtk_base"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no drug-dosing events; ibrutinib exposure enters as the time-varying covariate AUC_IBRU)",
@@ -172,7 +180,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Log turnover (elimination) rate constant of pBtk (1/day)")  # S4 run100 tkout = 0.2986911 -> 1.35; Table 1 kout,pBTK = 1.35 (95% CI 0.965-1.88)
     imax_pbtk   <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
-    liauc50_pbtk <- 3.5299932
+    lauc50_pbtk <- 3.5299932
     label("Log daily AUC(0-24) giving 50% of maximum pBtk-production inhibition (h*ng/mL)")  # S4 run100 tic50 = 3.5299932 -> 34.1; Table 1 IAUC50,pBTK = 34.1 (95% CI 16.5-70.7)
 
     # --- CLL cell baselines --------------------------------------------
@@ -190,7 +198,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, relapsed/refractory patients (10^9 cells)")  # S4 run100 tbldnrm_rr = 2.8503700 -> 17.3; Table 1 NRMbld,RR = 17.3 (95% CI 12.1-24.8)
     lnrmln         <- 0.7843116
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # S4 run100 tlnss = 0.7843116 -> 2.19; Table 1 NRMLN = 2.19 (95% CI 1.25-3.82)
-    vbld           <- fixed(5)
+    v_blood           <- fixed(5)
     label("Blood volume used to convert peripheral-blood CLL cell number to leukocyte concentration (L)")  # Table 1 'VBld (L) = 5 FIX'; S4 run100 divides by 5
 
     # --- CLL cell kinetics ---------------------------------------------
@@ -238,7 +246,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     etalkp            ~ 0.5444774   # S4 run100 eta.kp1;     Table 1 kp CV% = 85.1
     etalogit_frc1     ~ 1.286532    # S4 run100 eta.frc1;    Table 1 frc1 CV% = 162
     etalogit_frc2     ~ 1.41655     # S4 run100 eta.frc2;    Table 1 frc2 CV% = 177
-    etaliauc50_pbtk   ~ 2.281496    # S4 run100 eta.ic50;    Table 1 IAUC50,pBTK CV% = 297
+    etalauc50_pbtk   ~ 2.281496    # S4 run100 eta.ic50;    Table 1 IAUC50,pBTK CV% = 297
     etalkout_pbtk     ~ 2.190465    # S4 run100 eta.kout;    Table 1 kout,pBTK CV% = 282
     etallambda_dec    ~ 0.8146673   # S4 run100 eta.lmbd;    Table 1 lambda_dec CV% = 112
 
@@ -286,7 +294,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     slp3     <- exp(lslp3)
 
     kout_pbtk   <- exp(lkout_pbtk + etalkout_pbtk)
-    iauc50_pbtk <- exp(liauc50_pbtk + etaliauc50_pbtk)
+    iauc50_pbtk <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec  <- exp(llambda_dec + etallambda_dec)
 
     odds_frc1 <- exp(logit_frc1 + etalogit_frc1)
@@ -377,7 +385,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     #    divided by blood volume. SPD = the three tissue subpopulations
     #    plus the normal lymph-node size.
     # ------------------------------------------------------------------
-    leukocyte <- (cll_bld + nrmbld) / vbld
+    leukocyte <- (cll_bld + nrmbld) / v_blood
     tumorSpd  <- cll_subpop1 + cll_subpop2 + cll_subpop3 + nrmln
 
     # Total CLL burden on the cell-count scale: the three lymphoid-tissue
