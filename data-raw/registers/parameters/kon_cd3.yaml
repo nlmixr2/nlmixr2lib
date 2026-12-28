@@ -1,0 +1,10 @@
+names:
+- kon_cd3
+type: paper-named-param
+role: Drug-CD3 association rate constant.
+example_models:
+- Abrams_2022_sar442257_qsp.R
+- Betts_2019_pf_06671008_qsp.R
+- Gevertz_2025_teclistamab_qsp.R
+gloss: canonical drug-CD3 association rate constant
+section: Paper-named mechanistic parameters

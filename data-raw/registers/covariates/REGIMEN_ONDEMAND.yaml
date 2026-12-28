@@ -1,0 +1,25 @@
+names:
+- REGIMEN_ONDEMAND
+type: binary
+scope: general
+units: (binary)
+description: 'Treatment-strategy indicator: 1 = on-demand (episodic) dosing, in which
+  the drug is given to treat an event such as a bleed, 0 = scheduled prophylaxis at
+  a fixed interval.'
+reference_category: 0 (scheduled prophylaxis).
+example_models: Wong_2025_efanesoctocog_bleed_adult.R
+notes: 'May be TIME-VARYING within a subject: in trials where an on-demand arm switches
+  to prophylaxis partway through (XTEND-1 Arm B: 26 weeks on demand, then 26 weeks
+  of once-weekly prophylaxis), set the indicator per record to the strategy in force
+  at that time. Both levels receive active drug, so this is not a placebo or on/off
+  contrast: use `PLACEBO` or `ON_TREATMENT` for those. Use `ON_TREATMENT` only when
+  the structural model has no drug exposure and the active arm enters as a pooled
+  switch; here the drug exposure (doses given to treat events, or scheduled doses)
+  still drives the model, and `REGIMEN_ONDEMAND` captures the residual difference
+  between the two strategies, such as the different bleed phenotype of patients managed
+  on demand. Distinct from `TRT` (paper-specific cohort indexing). The `REGIMEN_<strategy>`
+  prefix is reserved for dosing-strategy contrasts of a single product; head-to-head
+  comparisons of two products use `DRUG_<INN>`.'
+gloss: canonical for on-demand (episodic) vs scheduled-prophylaxis treatment-strategy
+  indicator
+section: Formulation / assay / study

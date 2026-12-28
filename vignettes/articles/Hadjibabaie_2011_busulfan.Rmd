@@ -1,0 +1,424 @@
+---
+title: "Busulfan (Hadjibabaie 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Hadjibabaie 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hadjibabaie_2011_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hadjibabaie_2011_busulfan"))$description`
+* Article (open access): <https://pmc.ncbi.nlm.nih.gov/articles/PMC3232103/>
+
+Hadjibabaie et al. fitted a one-compartment model with first-order absorption
+to 180 plasma busulfan concentrations from 30 Iranian patients who received
+oral high-dose busulfan three times a day for four days before hematopoietic
+stem cell transplantation (MONOLIX 3.1). The absorption rate constant was fixed
+at 1.5 1/h. Disease type (malignant vs non-malignant) was retained on CL/F and
+body weight on V/F:
+
+* CL/F = 13.4 * [1 + 0.141 * Disease] L/h, with Disease = 1 for the
+  non-malignant group;
+* V/F = 42.6 * [1 + 0.010 * (Weight - 63.9)] L.
+
+No correction notice for the article was found in Europe PMC (checked
+2026-12-24). The article has no supplementary material.
+
+# Population
+
+Thirty patients (21 male, 9 female) aged 15-43 years (mean 26.2, SD 8.1) and
+weighing 22-80 kg (mean 63.9, SD 11.8) underwent HSCT at Shariati Hospital,
+Tehran, between December 2007 and July 2008 (Table 1). Indications were acute
+myelogenous leukemia (6), chronic myelogenous leukemia (4), acute lymphocytic
+leukemia (15) and non-malignant disorders (5). Busulfan was given orally three
+times a day for four days at 4 mg/kg/day for hematologic malignancies,
+3.5 mg/kg/day for thalassemia and 1 mg/kg/day for Fanconi anemia (daily dose
+14-296 mg, mean 233.8 mg), with cyclophosphamide and/or other agents. Every
+patient received oral phenytoin 5 mg/kg/day for seizure prophylaxis, so its
+effect on busulfan clearance could not be estimated. Samples were drawn at 1,
+3, 5, 24, 48, 72 and 75 h after the first dose and assayed by HPLC with
+fluorescence detection (LOQ 40 ng/mL).
+
+```{r population-metadata}
+str(readModelDb("Hadjibabaie_2011_busulfan")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Hadjibabaie_2011_busulfan.R`; the table collects
+them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment, first-order absorption and elimination | n/a | Methods 'Base population pharmacokinetic model'; Results 'Base population pharmacokinetic model' |
+| `lka` | `fixed(log(1.5))` 1/h | Results: 'absorption constant ka was fixed to 1.5 1/hr' |
+| `lcl` (CL/F, malignant reference) | `log(13.4)` L/h | Table 3 final model; Abstract and Results equation |
+| `lvc` (V/F at 63.9 kg) | `log(42.6)` L | Table 3 final model; Abstract and Results equation |
+| `e_nonmalig_cl` | 0.141 | Abstract and Results equation `CL=13.4[1+(0.141 x Disease)]`; Table 3 'CL thetaDIS' 0.14 |
+| `e_wt_vc` | 0.010 1/kg | Abstract and Results equation `Vd=42.6[1+0.010 x (Weight-63.9)]`; Table 3 'Vd thetaWT' 0.01 |
+| `etalcl` | 0.182^2 = 0.033124 | Table 3 final model 'omega CL (%)' 18.2 |
+| `etalvc` | 0.158^2 = 0.024964 | Table 3 final model 'omega Vd (%)' 15.8 |
+| `propSd` | 0.321 | Table 3 final model 'sigma2 (%)' 32.1 |
+| Disease direction | Disease = 1 - `DIS_HEME_MALIG` | Results: 'patients with malignant diseases have lower CL/F than others' |
+
+# Dosing schedule
+
+The text gives the daily administration times as 8 a.m., "16 p.m." and
+"21 p.m.". The individual fit in Figure 2 and the prediction band in Figure 4,
+however, both peak about 1.5 h after doses at 0, 6 and 12 h of each day from
+day 2 onwards (the maintainers read the peak times off both figures). The
+simulations below therefore dose at 0, 6 and 12 h on each of the four days
+(12 doses), the regimen the fitted model was run with.
+
+```{r dosing-helper}
+dose_times <- as.vector(outer(c(0, 6, 12), 24 * (0:3), "+"))
+dose_times
+obs_grid <- sort(unique(c(seq(0, 96, by = 0.25), 1, 3, 5, 24, 48, 72, 75)))
+```
+
+# Typical-value profile (Figure 4)
+
+A 63.9 kg patient with a hematologic malignancy receives 4 mg/kg/day,
+i.e. 85.2 mg per dose.
+
+```{r typical}
+mod <- readModelDb("Hadjibabaie_2011_busulfan")
+mod_typ <- rxode2::zeroRe(mod)
+
+dose_typ <- 4 * 63.9 / 3
+ev_typ <- rxode2::et(amt = dose_typ, cmt = "depot", time = dose_times) |>
+  rxode2::et(obs_grid, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, WT = 63.9, DIS_HEME_MALIG = 1)
+
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
+
+# Structural checks against the printed final-model equations; these use the
+# same parameters on both sides, so the bounds are tight.
+stopifnot(
+  abs(sim_typ$cl[1] - 13.4) < 1e-8,
+  abs(sim_typ$vc[1] - 42.6) < 1e-8
+)
+
+ggplot(sim_typ, aes(time, Cc * 1000)) +
+  geom_line() +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "Busulfan (ng/mL)",
+    title = "Typical-value profile, 85.2 mg three times daily",
+    caption = "Compare with Figure 4 of Hadjibabaie 2011 (predicted median)."
+  )
+```
+
+The table compares the typical profile with values the maintainers digitised
+from the predicted-median curve of Figure 4 (read from a low-resolution figure,
+roughly +/- 50 ng/mL).
+
+```{r typical-vs-fig4}
+at <- function(t) sim_typ$Cc[which.min(abs(sim_typ$time - t))] * 1000
+fig4 <- tibble::tribble(
+  ~point, ~time, ~figure4,
+  "Peak after the 12 h dose (13.1 h)", 13.1, 1000,
+  "Trough before the 24 h dose (23.9 h)", 23.9, 120,
+  "Peak after the 30 h dose (31.1 h)", 31.1, 980,
+  "Trough before the 36 h dose (35.6 h)", 35.6, 430
+)
+fig4$model <- vapply(fig4$time, at, numeric(1))
+fig4 |>
+  dplyr::mutate(model = round(model), ratio = round(model / figure4, 2)) |>
+  dplyr::select(-time) |>
+  dplyr::rename(
+    "Point on the curve" = point,
+    "Figure 4 median (ng/mL)" = figure4,
+    "Model typical value (ng/mL)" = model,
+    "Model / figure" = ratio
+  ) |>
+  knitr::kable()
+```
+
+The published estimates give a higher peak and a lower overnight trough than
+the Figure 4 median: their implied half-life is
+`r round(log(2) / (13.4 / 42.6), 2)` h, whereas the overnight decline of the
+Figure 4 median corresponds to roughly 3 h. The Figure 4 median comes from
+simulations over the study's own design (actual doses from 14 to 296 mg/day
+and actual dose times), so it is not a single typical patient. Even so, the
+gap is larger than that alone explains. The parameters are kept as printed in
+Table 3 and the final-model equations (see Assumptions and deviations).
+
+# Virtual cohort
+
+The cohort is 200 subjects: 167 with a hematologic malignancy dosed at
+4 mg/kg/day and 33 with a non-malignant disorder dosed at the thalassemia
+rate of 3.5 mg/kg/day. This keeps the study's 25:5 split. Weight is drawn
+from a normal distribution with the Table 1 mean and SD, truncated to
+35-80 kg.
+
+```{r cohort}
+set.seed(2011)
+n_subj <- 200
+n_nonmalig <- round(n_subj * 5 / 30)
+cohort <- tibble::tibble(
+  id = seq_len(n_subj),
+  DIS_HEME_MALIG = c(rep(0, n_nonmalig), rep(1, n_subj - n_nonmalig)),
+  WT = pmin(pmax(rnorm(n_subj, 63.9, 11.8), 35), 80)
+) |>
+  dplyr::mutate(
+    group = ifelse(DIS_HEME_MALIG == 1, "Malignant", "Non-malignant"),
+    dose_mg = ifelse(DIS_HEME_MALIG == 1, 4, 3.5) * WT / 3
+  )
+
+cohort |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    WT_mean = round(mean(WT), 1),
+    daily_dose_mean = round(mean(dose_mg * 3), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Disease group" = group,
+    "Mean weight (kg)" = WT_mean,
+    "Mean daily dose (mg)" = daily_dose_mean
+  ) |>
+  knitr::kable()
+
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  dplyr::mutate(evid = 1L, cmt = "depot", amt = dose_mg)
+obs <- cohort |>
+  tidyr::crossing(time = obs_grid) |>
+  dplyr::mutate(evid = 0L, cmt = "central", amt = 0)
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, evid, cmt, amt, WT, DIS_HEME_MALIG, group, dose_mg)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(2011)
+sim <- rxode2::rxSolve(mod, events,
+  keep = c("group", "dose_mg", "WT", "DIS_HEME_MALIG"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Prediction interval (Figure 4)
+
+Figure 4 shows a 90% prediction interval for observations. The band below
+includes the residual error (`sim`) and pools both disease groups.
+
+```{r vpc}
+sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = quantile(sim, 0.05) * 1000,
+    q50 = quantile(sim, 0.50) * 1000,
+    q95 = quantile(sim, 0.95) * 1000,
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = pmax(q05, 0), ymax = q95), fill = "grey80") +
+  geom_line(aes(y = q50), linetype = "dashed") +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "Busulfan (ng/mL)",
+    title = "Simulated 90% prediction interval and median",
+    caption = "Replicates Figure 4 of Hadjibabaie 2011."
+  )
+```
+
+## Trough concentrations (Table 4)
+
+Table 4 lists the mean (SD) trough concentration before the first dose of
+days 2, 3 and 4.
+
+```{r troughs}
+published_trough <- tibble::tibble(
+  time = c(24, 48, 72),
+  published = c("231 (260.02)", "169 (92.19)", "163 (163.21)")
+)
+sim |>
+  dplyr::filter(time %in% c(24, 48, 72)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    ipred = sprintf("%.0f (%.0f)", mean(Cc * 1000), sd(Cc * 1000)),
+    obs = sprintf("%.0f (%.0f)", mean(sim * 1000), sd(sim * 1000)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(published_trough, by = "time") |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Simulated, no residual error" = ipred,
+    "Simulated, with residual error" = obs,
+    "Table 4" = published
+  ) |>
+  knitr::kable(caption = "Trough busulfan, mean (SD), ng/mL.")
+```
+
+The simulated mean troughs are between a third and a half of the Table 4
+means. This is the same gap
+as in the Figure 4 comparison above: the published estimates imply a faster
+overnight decline than the data and the authors' own figures show.
+
+# PKNCA validation
+
+PKNCA computes the first-dose interval (0-6 h) and the full day-4 interval
+(72-96 h, three doses) for each disease group.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, group) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, group, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+
+intervals <- data.frame(
+  start = c(0, 72),
+  end = c(6, 96),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(group, start, end, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tbl |>
+  dplyr::rename(
+    "Disease group" = group,
+    "Interval start (h)" = start,
+    "Interval end (h)" = end,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "Median simulated NCA parameters by disease group.")
+```
+
+The day-4 Tmax is counted from 72 h. It falls after the third dose of the
+day (84 h), which comes on top of what remains of the two earlier doses.
+
+The paper reports no NCA values (its limited-sampling CL estimate is
+13.6 L/h, against 13.27 L/h from all samples). PKNCA is therefore checked
+against the model's own mass balance instead. By day 4 the profile repeats
+every 24 h, so the AUC over 72-96 h equals the daily dose divided by the
+individual CL/F.
+
+```{r pknca-massbalance}
+auc_day4 <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast", start == 72) |>
+  dplyr::select(id, auc = PPORRES)
+cl_ind <- sim |>
+  dplyr::distinct(id, cl, dose_mg)
+chk <- dplyr::inner_join(auc_day4, cl_ind, by = "id") |>
+  dplyr::mutate(expected = 3 * dose_mg / cl, pct_diff = 100 * (auc / expected - 1))
+summary(chk$pct_diff)
+stopifnot(
+  abs(median(chk$pct_diff)) < 2,
+  quantile(abs(chk$pct_diff), 0.9) < 5
+)
+```
+
+## Disease and weight effects
+
+```{r covariate-effects}
+typ_cl <- function(malig) 13.4 * (1 + 0.141 * (1 - malig))
+sim |>
+  dplyr::distinct(id, group, cl, vc, WT) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    median_cl = round(median(cl), 2),
+    median_vc = round(median(vc), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(typical_cl = round(ifelse(group == "Malignant", typ_cl(1), typ_cl(0)), 2)) |>
+  dplyr::rename(
+    "Disease group" = group,
+    "Median individual CL/F (L/h)" = median_cl,
+    "Median individual V/F (L)" = median_vc,
+    "Typical CL/F (L/h)" = typical_cl
+  ) |>
+  knitr::kable()
+```
+
+Patients with a non-malignant disorder have a 14.1% higher typical CL/F
+(15.29 vs 13.4 L/h). Each kilogram away from 63.9 kg changes V/F by 1.0%.
+
+# Assumptions and deviations
+
+- **Residual error model.** The Methods and Abstract call the residual error
+  additive (`Cij = Cmij + eps_ij`). Table 3 lists the final-model value as
+  "sigma2 (%) 32.1", and the Results text gives "12.1% as the coefficient of
+  variation". An additive SD has concentration units, not percent, and the
+  observed-vs-individual-prediction plot (Figure 5b) does not fit one. The
+  maintainers digitised it: the scatter about the identity line is roughly
+  100-250 ng/mL across the 200-1000 ng/mL range, and it widens with
+  concentration. An additive SD of 32.1 ng/mL (or a variance of 32.1) cannot
+  produce that. The model therefore reads the Table 3 value as a proportional
+  CV of 32.1% (`propSd = 0.321`). The "12.1%" in the text is taken as a typo,
+  since it matches no table entry.
+- **IIV values.** Three sets of IIV are printed: Table 3 final model 18.2% (CL)
+  and 15.8% (Vd); the Results text 32.5% and 20.0%, which are the Table 3
+  *base*-model values; and the Abstract 13.6% and 6.3%, which match no table.
+  The Table 3 final-model values are used. They are read as MONOLIX standard
+  deviations of the random effects (variance = omega^2). The Methods write the
+  IIV as `Pj = P'j (1 + eta_j)`. The model uses the equivalent log-normal form
+  `exp(eta)`, which MONOLIX reports in percent and which differs from the
+  linear form only at second order for omega below 0.2.
+- **Covariate coefficients.** The printed final-model equations give 0.141
+  (disease) and 0.010 (weight); Table 3 rounds them to 0.14 and 0.01. The
+  equation values are used.
+- **Disease coding.** The paper does not define `Disease`, but says malignant
+  disease lowers CL/F, so Disease = 1 is the non-malignant group. All
+  malignancies in the study were hematologic, so Disease = 1 -
+  `DIS_HEME_MALIG`. The Abstract's "for a patient weighing 60 kg" contradicts
+  its own weight centring at 63.9 kg; the centring in the equation is used.
+- **Absorption.** ka was fixed at 1.5 1/h; no IIV on ka was reported, so none
+  is included. F was not estimated: CL and V are apparent (CL/F, V/F).
+- **Dosing times.** The simulations dose at 0, 6 and 12 h each day, as read
+  from Figures 2 and 4, not at the clock times given in the text (see Dosing
+  schedule). The day-1 second dose in Figure 2 appears nearer 5 h.
+- **Figure 4 and Table 4 not reproduced.** The typical profile peaks about
+  1.6-fold above the Figure 4 median, and the simulated mean troughs are a third
+  to a half of the Table 4 means. The overnight decline in Figure 4 and in the Figure 2
+  patient fit implies an elimination half-life of about 3 h. The published
+  CL/F and V/F (13.4 L/h, 42.6 L) imply 2.2 h. The same CL and V values appear
+  in the Abstract, the Results, the equations and Table 3, so they were kept
+  as printed and were not adjusted to match the figures.
+- **Phenytoin.** Every patient received phenytoin, so the model describes
+  busulfan clearance under phenytoin co-medication.
+- **Number of samples.** The Abstract reports 180 samples, Table 1 lists 240.
+- **Virtual cohort.** The non-malignant group is dosed at the thalassemia
+  rate (3.5 mg/kg/day); the single 1 mg/kg/day Fanconi-anemia regimen is not
+  simulated. Weight is drawn from a truncated normal distribution, since only
+  the mean, SD and range are reported.

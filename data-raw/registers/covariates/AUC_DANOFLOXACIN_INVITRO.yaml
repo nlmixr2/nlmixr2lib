@@ -1,0 +1,30 @@
+names:
+- AUC_DANOFLOXACIN_INVITRO
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Danofloxacin area under the broth concentration-time curve over the
+  current 24 h dosing interval (AUC24h) of an in-vitro dynamic (peristaltic pump)
+  infection model, used as the numerator of an AUC24h/MIC-type index that drives an
+  antibacterial sigmoid Emax PK/PD-index model with no PK compartment. Supplied as
+  a piecewise-constant time-varying covariate (one value per 24 h interval). Units:
+  equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_DANOFLOXACIN_INVITRO]]$units`
+  if a different exposure unit is used.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- Wang 2024 Materials and methods, ''PK/PD integration and analysis''
+    (numerator of `AUC24h/MIC99`); Table 4 prints the index only.'
+  from: bullet
+example_models: Wang_2024_danofloxacin_aucmic.R
+notes: 'Reference: set to 0 for the untreated control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- danofloxacin-specific,
+  in-vitro apparatus medium, 24 h interval-AUC convention. The third danofloxacin
+  matrix after `AUC_DANOFLOXACIN_LUNG` (chicken lung tissue) and `AUC_DANOFLOXACIN_SERUM`
+  (rabbit serum), named in the same disambiguated `AUC_DANOFLOXACIN_<MATRIX>` form.
+  Closest analogues are `AUC_DOXYCYCLINE` and `AUC_AMPH` (per-24-h-interval exposures
+  in in-vitro dynamic models). Wang 2024 derived the value from its simulated first-order
+  concentrations, not from measured ones: the linear trapezoidal rule on its 0, 3,
+  6, 9, 12 and 24 h grid reproduces every Table 4 index value.'
+gloss: canonical for per-24-h-interval AUC of danofloxacin in an in-vitro dynamic
+  model
+section: Drug exposure metrics

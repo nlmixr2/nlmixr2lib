@@ -1,0 +1,27 @@
+names:
+- DOSE_SEMAGLUTIDE_INJ_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned subcutaneous (injectable) semaglutide dose in mg per once-weekly
+  injection; 0 when the arm/subject did not receive injectable semaglutide. Route-qualified
+  because injectable and oral semaglutide are separate drugs in a dose-response analysis:
+  they have different bioavailability, different mg dose ranges (0.05-2.4 mg injected
+  vs 1-40 mg oral) and, in the founding model, different estimated Emax values. Units:
+  per once-weekly injection.'
+example_models:
+- Guo_2025_glp1ReceptorAgonists_mbma.R
+- Goryanin_2026_semaglutide_aging_qsp.R
+notes: 'Reference: 0 means "this arm did not receive injectable semaglutide". Enters
+  an Emax-in-dose term with ED50 = 0.384 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family, with a route qualifier between the drug and unit tokens on
+  the precedent of `DOSE_BPN_SL_MG` and `DOSE_EFP_MAX_MG`. Deliberately NOT merged
+  with the older `DOSE_SEMAGLUTIDE_MG`, which is scoped to the per-subject *maintenance*
+  dose target (0.5 vs 1.0 mg) in an individual-level popPK analysis of the SUSTAIN
+  trials; that column is a subject-level maintenance target used to derive a binary
+  contrast, whereas this one is an arm-level assigned dose entering a continuous Emax-in-dose
+  term. A future extraction needing the arm-level injectable dose should reuse this
+  name; one needing the SUSTAIN maintenance-dose contrast should reuse `DOSE_SEMAGLUTIDE_MG`.
+  Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned injectable semaglutide dose
+section: Drug exposure metrics

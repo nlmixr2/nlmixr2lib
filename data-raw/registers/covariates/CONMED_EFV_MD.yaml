@@ -1,0 +1,44 @@
+names:
+- CONMED_EFV_MD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record was collected while the subject was at steady state on
+  chronic efavirenz (typically 600 mg once daily for at least ~2 weeks, long enough
+  for CYP3A / CYP2B6 induction to be established); 0 = the record was collected after
+  a **single** dose of efavirenz. Unlike the parent canonical `CONMED_EFV`, **both
+  levels are efavirenz-exposed** -- the contrast is induction-established vs induction-not-yet-established,
+  not efavirenz vs no efavirenz. Use this indicator for the sequential single-dose-then-chronic
+  DDI design in which a probe drug is administered twice, once alongside the first
+  efavirenz dose and once at efavirenz steady state, so that the perpetrator's own
+  autoinduction is held constant between arms and only the induction state differs.
+  Typically occasion-level (a subject contributes both levels), not subject-level.
+reference_category: 0 (single-dose efavirenz).
+source_aliases:
+- alias: EFV
+  note: '`EFV` -- used in `Collins_2025_midazolam.R` with **reversed polarity**: the
+    source dataset codes `EFV = 0` for the multiple-dose condition and `EFV = 1` for
+    the single-dose condition, so `CONMED_EFV_MD = 1 - EFV`. Collins 2025 Results
+    states this explicitly (''In the NONMEM control stream, EFV = 0 represents the
+    multiple-dose efavirenz condition, and EFV = 1 represents the single-dose condition...
+    The reference (baseline) state is thus the single-dose efavirenz condition''),
+    and the deposited control stream (Supporting Information File S5) confirms it
+    with `L0 = 0 / IF(EFV.EQ.0) L0 = 1;multiple dose efavirenz`.'
+  from: bullet
+example_models: Collins_2025_midazolam.R
+notes: 'Do **not** fold this into `CONMED_EFV`: a model that used `CONMED_EFV = 0`
+  for the single-dose arm would assert that arm was efavirenz-free, which is false
+  and would make the coefficient non-transferable to any study with a genuine no-efavirenz
+  reference. The distinction matters quantitatively -- Collins 2025 Discussion notes
+  that a single efavirenz dose may already raise midazolam clearance somewhat, so
+  a coefficient estimated against a single-dose reference **understates** the full
+  efavirenz effect relative to one estimated against a drug-free reference. Also distinct
+  from `MULTI_DOSE_PT`, which flags the multiple-dose phase of the **analyte** in
+  a patient study; here the analyte (the CYP3A probe) is given as a single dose on
+  both occasions and it is the **perpetrator** whose dosing history changes. Future
+  papers using the same sequential single-dose/steady-state perpetrator design with
+  a different inducer should register a parallel `CONMED_<INN>_MD` sibling rather
+  than overloading this entry.'
+gloss: canonical for multiple-dose (steady-state) efavirenz indicator, single-dose
+  efavirenz reference
+section: Concomitant / prior medication

@@ -1,0 +1,21 @@
+names:
+- rbase_slope
+type: paper-named-param
+role: Rate of change per unit time of an additive baseline (background) concentration
+  that is modelled as a straight line in time, `rbase + rbase_slope * (t - t_ref)`,
+  where `rbase` is the level at the reference time `t_ref`. Units are concentration
+  per time. Kept on the bare scale because the slope can take either sign; IIV is
+  additive (`etarbase_slope`). Covariate effects follow the `e_<cov>_rbase_slope`
+  grammar.
+source_aliases:
+- alias: a
+  note: '`a` -- Goudie 2015 ''accumulation rate'' of residual insulin (pmol/L/min),
+    with `b` (`rbase`) the level 5 h after the meal.'
+  from: bullet
+example_models: Goudie_2015_insulinAspart.R
+notes: Distinct from `slope_placebo` (a placebo-effect slope of an endpoint, which
+  pairs with a drug-effect slope) and from `cl_time_slope` (a fractional drift of
+  a clearance). The baseline it drifts is an additive concentration term, not an ODE
+  state, so `rbase` here is not an initial condition.
+gloss: canonical bare linear time slope of a baseline concentration
+section: Paper-named mechanistic parameters

@@ -52,7 +52,6 @@ DAgate_2020_bph_ipss_mbma <- function() {
       description = "Observed International Prostate Symptom Score at the baseline (randomisation) visit.",
       units = "(score)",
       type = "continuous",
-      reference_category = "16 points (centring value of the covariate effect on DISP)",
       notes = paste(
         "Used twice: as the initial condition ipss(0) = IPSS_BL",
         "(control stream A_0(1) = obsIPSS) and as a linear covariate on the",
@@ -60,7 +59,8 @@ DAgate_2020_bph_ipss_mbma <- function() {
         "Screening IPSS is a different quantity and was excluded from the",
         "analysis (Discussion 4.1). The control stream imputes a missing",
         "baseline (-99) as 16, the median.",
-        "Units: IPSS points (0-35)."
+        "Units: IPSS points (0-35).",
+        "Reference: 16 points (centring value of the covariate effect on DISP)."
       ),
       source_name = "IPSS0"
     ),
@@ -68,7 +68,6 @@ DAgate_2020_bph_ipss_mbma <- function() {
       description = "Duration of BPH symptoms at baseline (time since symptom onset).",
       units = "years",
       type = "continuous",
-      reference_category = "4 years (centring value; Table 1 median 4 y)",
       notes = paste(
         "Linear effect on the magnitude of the placebo effect,",
         "DELTA_placebo * (1 - 0.025 * (T_SYMPT_BPH - 4)). Distinct from the",
@@ -76,7 +75,8 @@ DAgate_2020_bph_ipss_mbma <- function() {
         "screened but not retained. Table 1 reports the duration in years",
         "(median 4, range 0-54.8) and the control stream centres it at 4.00,",
         "so the Supporting Information 'months' label for this column is",
-        "taken as a slip. A missing value (-99) sets the factor to 1."
+        "taken as a slip. A missing value (-99) sets the factor to 1.",
+        "Reference: 4 years (centring value; Table 1 median 4 y)."
       ),
       source_name = "BPHDUR"
     ),

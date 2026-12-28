@@ -1,0 +1,20 @@
+names:
+- lfdepot_exp_kdes
+type: log-transformed-pk
+role: Log-scale rate constant governing how fast a time-varying relative bioavailability
+  relaxes from its value at the first dose toward its steady-state asymptote, in the
+  `_exp_` family form `fdepot(t) = fdepot_exp_inf + fdepot_exp_component * exp(-fdepot_exp_kdes
+  * t)` (1 / time), with `t` the time since the first dose (`T_FIRSTDOSE`). `log(2)
+  / fdepot_exp_kdes` is the half-life of the transition.
+source_aliases:
+- alias: lambda
+  note: '`lambda` -- Tate 2018 Eq. 5 and Table 3 (''rate at which steady-state relative
+    bioavailability is attained'').'
+  from: bullet
+example_models: Tate_2018_abemaciclib.R
+notes: The bioavailability counterpart of `cl_exp_kdes` and `lkel_exp_kdes`; the `_exp_`
+  family transposed to `fdepot` by maintainers' ruling 2026-09-21. Bare form `fdepot_exp_kdes`.
+  Distinct from the `T_FIRSTDOSE`-driven `k_tfirstdose` of `Eechoute_2012_imatinib.R`,
+  which is shared between `ka` and `F` and is expressed per day.
+gloss: canonical log-transformed decay-rate constant of a time-varying relative bioavailability
+section: Log-transformed structural PK parameters

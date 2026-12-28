@@ -93,7 +93,7 @@ in `inst/modeldb/specificDrugs/Heuberger_2018_salbutamol.R`):
 | `fr_kid` (CO fraction to kidneys)  | `0.21`                  | Methods equation 1                                               |
 | `fr_bow` (plasma to Bowman's capsule) | `0.19`               | Methods equation 1                                               |
 | `fr_elim` (filtrate to urine)      | `0.008`                 | Methods equation 1 (1 - 0.992 reabsorbed)                        |
-| `cl_hep_r` (CL_renal / CL_hep)     | `5.35`                  | Supplement: 64.2 / 12 AUC ratio (Morgan IV)                      |
+| `ratio_cl_renal_hepatic` (CL_renal / CL_hep)     | `5.35`                  | Supplement: 64.2 / 12 AUC ratio (Morgan IV)                      |
 | `e_wt_cl` allometric exponent      | `0.75` FIX              | Supplement: `(WT/70)^0.75` on CL terms                           |
 | `e_wt_vc` allometric exponent      | `1.0`  FIX              | Supplement: `VC = THETA * WT` (linear with weight)               |
 | `e_wt_co` allometric exponent      | `0.79` FIX              | Methods: `CO = 0.166 * WT^0.79`                                  |
