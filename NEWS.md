@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xin 2022 aripiprazole and dehydroaripiprazole ([doi:10.3389/fphar.2022.1048498](https://doi.org/10.3389/fphar.2022.1048498)) -- Chinese pediatric patients with tic disorders.
+- Add Kristensen and Agerso 2022 basal insulin treat-to-target dose-response methodology simulation models (`Kristensen_2022_basalInsulin_linear`, `Kristensen_2022_basalInsulin_nonlinear`, `Kristensen_2022_basalInsulin_linear_progression`, and `Kristensen_2022_basalInsulin_nonlinear_progression`, [doi:10.1002/psp4.12863](https://doi.org/10.1002/psp4.12863)) -- four algebraic mixed-effects simulation variants (linear vs. hyperbolic Emax, with vs. without linear disease progression) calibrated to insulin degludec trial NN1250-3579 summary anchors for overcoming the titration paradox.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
