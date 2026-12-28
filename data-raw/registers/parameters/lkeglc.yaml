@@ -1,0 +1,13 @@
+names:
+- lkeglc
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkeglc: log-transformed glucose transfer rate constant from buffer compartment into
+    gut transit chain.
+example_models:
+- Bosch_2022_liraglutide_qsp.R
+- Bosch_2024_cotadutide_qsp.R
+gloss: canonical log-transformed glucose transfer rate constant from buffer compartment
+  into gut transit chain, Bosch 2022 and Bosch 2024 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,28 @@
+names:
+- ECOG_GE2
+type: binary
+scope: general
+units: (binary)
+description: 1 if baseline Eastern Cooperative Oncology Group (ECOG) performance status
+  is greater than or equal to 2, 0 if ECOG <= 1. Time-fixed per subject. Used in models
+  that retain separate effects for ECOG = 1 vs ECOG >= 2 by pairing this column with
+  `ECOG_GE1`.
+reference_category: 0 (ECOG performance status <= 1; in models that pair `ECOG_GE1`
+  and `ECOG_GE2`, both indicators = 0 corresponds to ECOG = 0 and (`ECOG_GE1` = 1,
+  `ECOG_GE2` = 0) corresponds to ECOG = 1).
+source_aliases:
+- alias: ECOG101
+  note: '`ECOG101` (categorical 0/1/2 score with thresholding `IF(ECOG101.GT.1.5)`)
+    -- used in `Ide_2020_elotuzumab.R`. Decompose: `ECOG_GE2 = as.integer(ECOG101
+    >= 2)`.'
+  from: bullet
+example_models:
+- Ide_2020_elotuzumab.R
+- Yang_2025_axatilimab_sae.R
+notes: Parallels `ECOG_GE1`. Use only when the source paper reports a separate effect
+  for ECOG >= 2 in addition to ECOG_GE1; otherwise `ECOG_GE1` alone is sufficient.
+  The paired (`ECOG_GE1`, `ECOG_GE2`) decomposition reproduces a three-level (`ECOG
+  = 0`, `ECOG = 1`, `ECOG >= 2`) ordinal effect with two binaries.
+gloss: canonical for Eastern Cooperative Oncology Group performance-status indicator,
+  >= 2
+section: Oncology

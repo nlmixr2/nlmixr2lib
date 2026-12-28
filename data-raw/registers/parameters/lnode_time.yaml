@@ -1,0 +1,18 @@
+names:
+- lnode_time
+- node_time
+type: paper-named-param
+role: Log-transformed time after treatment start at which a bilinear slope changes.
+  The bare `node_time` is the same quantity carried on the natural scale, which a
+  source that reports the node with an additive between-subject effect, or with a
+  uniform prior in days, requires; papers write it kappa.
+example_models:
+- Koele_2024_TB_drugA.R
+- Koele_2025_btz043_bacterialload.R
+- McClean_2026_btz043_mbla.R
+notes: The bare form was added 2026-12-26 for the Burger 2015 models, which estimate
+  the node in days under a uniform prior and give it an additive eta; a log scale
+  cannot carry either.
+gloss: canonical log-transformed time after treatment start at which a bilinear slope
+  changes
+section: Paper-named mechanistic parameters

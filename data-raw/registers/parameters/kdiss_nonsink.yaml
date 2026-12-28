@@ -1,0 +1,20 @@
+names:
+- kdiss_nonsink
+type: paper-named-param
+role: Second-order rate coefficient `kd` of a solubility-limited (non-sink, Noyes-Whitney-type)
+  dissolution equation `dM/dt = -kd * M * (cs - (Dose - M) / Vdiss)`, where `M` is
+  the undissolved amount, `cs` the solubility (`csol`) and `Vdiss` the medium volume
+  (`vdiss`). Units are volume per amount per time (mL/mg/h). Log form `lkdiss_nonsink`;
+  formulation-suffixed log members `lkdiss_nonsink_<formulation>`.
+source_aliases:
+- alias: kd
+  note: '`kd` -- Coutinho 2025 Eq. 2 and Table V; the same units as the z-factor dissolution
+    model.'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: 'Ratified by the maintainers 2026-12-24. Deliberately NOT the bare `kdiss`
+  stem: `kdiss` / `lkdiss` appears in many shipped models as a FIRST-ORDER dissolution
+  rate constant in 1/h (and once as a dissociation constant), so a second-order coefficient
+  with different units takes the `_nonsink` qualifier.'
+gloss: canonical non-sink dissolution rate coefficient
+section: Paper-named mechanistic parameters

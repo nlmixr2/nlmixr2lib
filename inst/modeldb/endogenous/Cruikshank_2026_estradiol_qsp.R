@@ -196,7 +196,7 @@ Cruikshank_2026_estradiol_qsp <- function() {
     # --- Compartment volumes (relative) ---------------------------------
     vol_cytosol <- fixed(0.85); label("Relative cytosol volume; fraction of hepatocyte (fraction)") # SBML compartment Cytosol; Data S1: mitochondria are 15% of the cell
     vol_mitochondria <- fixed(0.15); label("Relative mitochondrial volume; fraction of hepatocyte (fraction)") # SBML compartment Mitochondria; Data S1 section 1
-    vol_blood <- fixed(0.85); label("Relative blood compartment volume (unitless)") # SBML compartment Blood
+    v_blood <- fixed(0.85); label("Relative blood compartment volume (unitless)") # SBML compartment Blood
 
     # --- Constant inputs and co-substrates (Data S1 Table B) ------------
     metin <- fixed(100); label("Methionine-cycle input to homocysteine (uM/h)") # SBML METIN; Table B METIN 100
@@ -445,8 +445,8 @@ Cruikshank_2026_estradiol_qsp <- function() {
 
     r_cm <- vol_cytosol / vol_mitochondria
     r_mc <- vol_mitochondria / vol_cytosol
-    r_cb <- vol_cytosol / vol_blood
-    r_bc <- vol_blood / vol_cytosol
+    r_cb <- vol_cytosol / v_blood
+    r_bc <- v_blood / vol_cytosol
 
     # Mass balances (Data S1 section 1 differential equations).
     d/dt(hcy) <- metin - v_cbs - k_hcy_removal * hcy

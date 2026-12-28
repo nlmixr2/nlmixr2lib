@@ -1,0 +1,19 @@
+names:
+- sensitive_cells
+role: Number (or size) of the treatment-sensitive subpopulation of tumor cells in
+  a model that splits a tumor-cell population into a sensitive and a resistant state,
+  with switching between them. Paired with `resistant_cells`.
+source_aliases:
+- alias: S
+  note: '`S` -- Zhou 2024 notation for the ADCC-sensitive LIM1215 subpopulation (single-cell
+    RNA clusters 2 and 4).'
+  from: bullet
+example_models: Zhou_2024_cetuximab_invitro.R
+notes: Follows the `*_cells` naming of the tumor-cell states (`cycling_cells`, `damaged_cells1`-`damaged_cells5`).
+  Distinct from the registered `S` / `R` entries, which are BACTERIAL susceptible
+  / resistant subpopulations, and from the Stein-model `shrink` state, which is a
+  closed-form exponential decay of a tumor-size fraction rather than a cell population
+  with switching. Units are model-specific (cells per well in vitro, mm^3 for a xenograft
+  pool) and are recorded in the model's `compartmentData`.
+gloss: canonical treatment-sensitive tumor-cell subpopulation
+section: Tumor growth inhibition (TGI) states

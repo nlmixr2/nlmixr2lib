@@ -1,0 +1,26 @@
+names:
+- DOSE_AVG_PCTRANK
+type: continuous
+scope: general
+units: (fraction)
+description: 'Percentile-rank, on a 0-1 scale, of the average amount of blinded study
+  treatment a subject received over the study, ranked across all subjects of both
+  the placebo and active arms. Time-fixed per subject. Used in exposure-response analyses
+  that follow the Goulooze et al. method to absorb the bias that event-driven treatment
+  discontinuation introduces: subjects who stop study treatment (placebo or active)
+  tend to be sicker, so a dose-received term defined identically in both arms separates
+  that confounding from the exposure effect.'
+source_aliases:
+- alias: AVDOSE5
+  note: '`AVDOSE5` -- Eissing 2027 FINEARTS-HF RTTE NONMEM control stream and Supplementary
+    Table S4.'
+  from: bullet
+example_models: Eissing_2027_finerenone_cvrtte.R
+notes: 'Reference: enters through a sigmoid function of the rank; 0 = lowest average
+  amount received, 1 = highest. Cannot be derived from one subject''s own records:
+  it is a rank over the whole analysed population, so it must be supplied as a data
+  column. Distinct from the `DOSE_<drug>_<units>` family, which holds a dose amount
+  in named units, and from model-predicted exposure columns such as an average AUC.'
+gloss: canonical for the cross-arm percentile-rank of the average study-drug amount
+  received
+section: Occasion / period (IOV)

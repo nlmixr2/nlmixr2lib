@@ -1,0 +1,13 @@
+names:
+- j_brain
+- j_kidney
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  j_brain: vascular-to-extravascular cell transmigration rate constant into brain.
+  j_kidney: vascular-to-extravascular cell transmigration rate constant into kidney.
+example_models:
+- Khot_2019_tcell_mouse.R
+- Singh_2020_idecabtageneVicleucel_mouse_pbpk.R
+gloss: canonical parameters shared by the Khot 2019 and Singh 2020 models
+section: Parameters shared within one model lineage

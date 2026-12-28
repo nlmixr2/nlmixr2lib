@@ -1,0 +1,355 @@
+---
+title: "Fluorouracil (Seymour 1994)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorouracil (Seymour 1994)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Seymour_1994_fluorouracil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Seymour_1994_fluorouracil"))$description`
+* Article (open access): <https://doi.org/10.1038/bjc.1994.383>
+
+Seymour et al. measured 5-fluorouracil (FUra) plasma concentrations during the
+bolus and the 22-h infusion phases of the de Gramont FUra/leucovorin (LV)
+regimen, in colorectal cancer patients randomised with or without interferon
+alpha-2a (IFN-alpha). Each profile was fitted separately in TopFit 2.0. Six
+compartmental models were compared by the Akaike information criterion, and
+model (c), one compartment with parallel first-order and Michaelis-Menten
+elimination, was applied to every profile. Km was fixed at 15 uM because it
+could not be identified per patient. The paper reports the arm means and
+standard deviations of the individual Vd, Vmax and k10 estimates (Table II) and
+concludes that IFN-alpha at 6 MU every 48 h does not change FUra
+pharmacokinetics.
+
+# Population
+
+Nineteen patients with advanced colorectal carcinoma (no prior FUra, ECOG 0-2)
+from the MRC CR04 trial were studied at St Bartholomew's Hospital, London: 10
+on FUra/LV and 9 on FUra/LV/IFN-alpha, one of whom was studied twice (20
+profiles). Medians (ranges) were 65 (23-71) and 54 (37-68) years of age and 1.8
+(1.2-2.1) and 1.7 (1.4-2.2) m^2 of body surface area; 7 of the 19 patients were
+women; 9 had hepatic and 5 renal dysfunction (Table I). One outlier in each
+arm, more than five standard deviations from the mean, was excluded, leaving 9
+profiles per arm. All patients received LV 200 mg/m^2 over 2 h, then FUra 400
+mg/m^2 as a 5-min bolus and 400 mg/m^2 over 22 h, on days 1 and 2 of a 14-day
+cycle; PK was sampled on day 1 of the second or a later cycle at 0, 5, 10, 15,
+20, 30 and 45 min and 1, 1.5, 2, 2.5, 3, 4, 8 and 22 h after the bolus started.
+
+The same information is available programmatically via
+`readModelDb("Seymour_1994_fluorouracil")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1 compartment, `dC/dt = -k10*C - Vmax*C/(Km + C) + k0` | -- | Figure 1 legend (model c); Methods Michaelis-Menten equation |
+| `lvc` (Vd per m^2) | log(10.39) L/m^2 | Table II, FUra/LV control mean (s.d. 1.89) |
+| `lvmax` (Vmax) | log(181.8) uM/h | Table II, control mean (s.d. 58.7) |
+| `lkm` (Km) | fixed(log(15)) uM | Results, 'Michaelis constant' |
+| `lkel` (k10) | log(4.352) 1/h | Table II, control mean (s.d. 0.575) |
+| `e_ifna_lvc` | log(10.00/10.39) | Table II, IFN-alpha mean / control mean |
+| `e_ifna_lvmax` | log(141.3/181.8) | Table II, IFN-alpha mean / control mean |
+| `e_ifna_lkel` | log(3.961/4.352) | Table II, IFN-alpha mean / control mean |
+| `etalvc` | 0.03255 | log(1 + (1.89/10.39)^2), Table II control arm |
+| `etalvmax` | 0.09917 | log(1 + (58.7/181.8)^2), Table II control arm |
+| `etalkel` | 0.01731 | log(1 + (0.575/4.352)^2), Table II control arm |
+| `propSd` | fixed(0) | not reported (weighted least squares, weight 1/[FUra]) |
+| BSA scaling of the volume | `vc = Vd * BSA` | Methods: 'parameters were calculated relative to body surface area'; Table II units l m-2 |
+| Molecular weight | 130.08 g/mol | FUra, C4H3FN2O2 (not printed in the paper; used to convert the mg dose to uM) |
+
+```{r model}
+mod <- readModelDb("Seymour_1994_fluorouracil")
+ui <- rxode2::rxode(mod)
+# The interferon-arm typical values equal the printed arm means.
+ifn_typical <- with(
+  as.list(ui$theta),
+  c(
+    vd = exp(lvc + e_ifna_lvc),
+    vmax = exp(lvmax + e_ifna_lvmax),
+    kel = exp(lkel + e_ifna_lkel)
+  )
+)
+ifn_typical
+stopifnot(
+  isTRUE(all.equal(unname(ifn_typical), c(10.00, 141.3, 3.961), tolerance = 1e-10))
+)
+```
+
+# Virtual cohort
+
+Two arms of 150 virtual patients each. Body surface area is drawn from a normal
+distribution with mean 1.75 m^2 and SD 0.2 m^2, truncated to the observed range
+1.2-2.2 m^2 (Table I). Each patient receives the day-1 regimen: FUra 400 mg/m^2
+as a 5-min infusion starting at time 0 and 400 mg/m^2 over 22 h starting at the
+same time. Leucovorin is not part of the model.
+
+```{r cohort}
+n_per_arm <- 150
+set.seed(1994)
+cohort <- data.frame(id = seq_len(2 * n_per_arm)) |>
+  mutate(
+    CONMED_IFNALPHA = rep(c(0L, 1L), each = n_per_arm),
+    arm = ifelse(CONMED_IFNALPHA == 1L, "FUra/LV/IFN-alpha", "FUra/LV"),
+    BSA = pmin(pmax(rnorm(n(), 1.75, 0.2), 1.2), 2.2)
+  )
+
+obs_times <- sort(unique(c(
+  0, 5 / 60, 10 / 60, 15 / 60, 20 / 60, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 8, 22,
+  seq(0, 22, by = 0.05)
+)))
+
+make_events <- function(cohort) {
+  doses <- bind_rows(
+    cohort |> mutate(time = 0, amt = 400 * BSA, rate = 400 * BSA / (5 / 60)),
+    cohort |> mutate(time = 0, amt = 400 * BSA, rate = 400 * BSA / 22)
+  ) |>
+    mutate(evid = 1L, cmt = "central")
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, cmt, BSA, CONMED_IFNALPHA, arm)
+}
+events <- make_events(cohort)
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(1994)
+sim <- rxode2::rxSolve(mod, events = events, keep = "arm", returnType = "data.frame")
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = make_events(data.frame(
+    id = 1:2, CONMED_IFNALPHA = c(0L, 1L),
+    arm = c("FUra/LV", "FUra/LV/IFN-alpha"), BSA = 1.8
+  )),
+  keep = "arm",
+  returnType = "data.frame"
+)
+```
+
+## Figure 2: plasma FUra profiles
+
+Figure 2 of the paper shows the geometric mean (and SD) at each sampling time.
+The open and filled points below were read from Figure 2 by the maintainers
+for the FUra/LV arm; they are approximate (the figure is a low-resolution scan
+with crowded early points) and are shown for orientation only.
+
+```{r figure2, fig.width = 7, fig.height = 4.5}
+fig2_digitised <- data.frame(
+  time = c(5 / 60, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 22),
+  Cc = c(300, 41, 14, 5.0, 1.9, 1.5, 1.5, 1.5, 1.3, 1.25)
+)
+
+geo <- sim |>
+  filter(time %in% c(5 / 60, 10 / 60, 15 / 60, 20 / 60, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 8, 22)) |>
+  group_by(arm, time) |>
+  summarise(gm = exp(mean(log(Cc))), gsd = exp(sd(log(Cc))), .groups = "drop")
+
+ggplot() +
+  geom_line(data = sim_typ |> filter(time > 0), aes(time, Cc, colour = arm), linetype = "dotted") +
+  geom_pointrange(
+    data = geo,
+    aes(time, gm, ymin = gm / gsd, ymax = gm * gsd, colour = arm),
+    position = position_dodge(width = 0.08), size = 0.3
+  ) +
+  geom_point(data = fig2_digitised, aes(time, Cc), shape = 4, size = 2.5) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3, 4, 8, 22)) +
+  labs(
+    x = "Time (h) from FUra bolus", y = "Plasma FUra (uM)", colour = NULL,
+    caption = "Points: simulated geometric mean times/divided by geometric SD; dotted: typical patient (BSA 1.8 m^2); crosses: Figure 2 FUra/LV arm (digitised)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 2 of Seymour 1994. The simulated end-of-bolus concentration
+(about 230 uM for the typical patient) is close to the figure, but the
+simulated decline between 0.5 and 1 h is steeper and the infusion-phase plateau
+(about 0.9 uM in the control arm) is roughly half the 1.5 uM in Figure 2; see
+Assumptions and deviations.
+
+## Partial-area check
+
+The paper states that the linear route accounts for more than 90% of total FUra
+elimination during the first hour after the bolus and that the non-linear route
+accounts for more than 55% of total clearance during the steady-state infusion
+(Results, after Table II). Both are computed below for the typical patient of
+each arm from the packaged parameters.
+
+```{r partial-area}
+part <- sim_typ |>
+  mutate(
+    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["e_ifna_lvmax"]] * CONMED_IFNALPHA),
+    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["e_ifna_lkel"]] * CONMED_IFNALPHA),
+    lin = kel_i * Cc,
+    nonlin = vmax_i * Cc / (15 + Cc)
+  ) |>
+  group_by(arm) |>
+  summarise(
+    linear_fraction_first_hour = sum(lin[time <= 1]) / sum((lin + nonlin)[time <= 1]),
+    nonlinear_fraction_steady_state = nonlin[time == 22] / (lin + nonlin)[time == 22],
+    .groups = "drop"
+  )
+knitr::kable(part, digits = 2)
+# The steady-state statement holds for both arms.
+stopifnot(all(part$nonlinear_fraction_steady_state > 0.55))
+```
+
+The steady-state statement is reproduced. The first-hour linear share is
+about 0.75 rather than above 0.9, which is the same discrepancy that makes the
+simulated 0.5-1 h decline too steep.
+
+## Steady-state balance
+
+During the infusion the model must settle where the infusion input equals
+elimination, `k0 = k10*C + Vmax*C/(Km + C)` with `k0` the infusion rate divided
+by the volume (both in uM). The typical-patient solution at 22 h is compared
+with the root of that balance; both use the same parameters, so the agreement
+is a check of the unit conversions in the model file.
+
+```{r ss-balance}
+ss_check <- sim_typ |>
+  filter(time == 22) |>
+  mutate(
+    vd = exp(ui$theta[["lvc"]] + ui$theta[["e_ifna_lvc"]] * CONMED_IFNALPHA),
+    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["e_ifna_lvmax"]] * CONMED_IFNALPHA),
+    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["e_ifna_lkel"]] * CONMED_IFNALPHA),
+    k0 = 400 / 22 / vd * 1000 / 130.08
+  )
+ss_check$css_closed_form <- mapply(
+  function(k0, kel, vmax) {
+    uniroot(function(c) k0 - kel * c - vmax * c / (15 + c), c(1e-6, 100), tol = 1e-12)$root
+  },
+  ss_check$k0, ss_check$kel_i, ss_check$vmax_i
+)
+knitr::kable(ss_check |> select(arm, Cc, css_closed_form), digits = 4)
+stopifnot(all(abs(ss_check$Cc / ss_check$css_closed_form - 1) < 1e-4))
+```
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+nca_dose <- events |>
+  filter(evid == 1, rate > 400) |>
+  select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = 22, auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "linear"))
+)
+
+sim_nca <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(arm, PPTESTCD, PPORRES)
+
+ref_tbl <- data.frame(
+  arm = c("FUra/LV", "FUra/LV/IFN-alpha"),
+  auclast = c(115.7, 125.2)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_tbl,
+  by = "arm",
+  units = c(auclast = "uM*h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated AUC0-22 (linear trapezoidal, as in the paper) against Seymour 1994 Table II (arm means).")
+```
+
+```{r pknca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+The simulated AUC0-22 is 35-42% below the Table II arm means,
+while the ratio between the arms (IFN-alpha / control) is reproduced in
+direction and approximate size. The paper's own numbers explain why: the
+arithmetic means of the individual Vd, Vmax and k10 estimates, recombined into
+one typical patient, describe faster elimination than the mean concentration
+profile shows. Under the printed units the infusion-phase balance gives a
+plateau near 0.9 uM, whereas Figure 2 shows about 1.5 uM.
+
+```{r arm-ratio}
+auc_ratio <- sim_nca |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+ratio_sim <- auc_ratio$med[auc_ratio$arm == "FUra/LV/IFN-alpha"] / auc_ratio$med[auc_ratio$arm == "FUra/LV"]
+ratio_paper <- 125.2 / 115.7
+c(simulated = ratio_sim, paper = ratio_paper)
+# Direction and approximate size of the arm difference (median-based, robust to tails).
+stopifnot(ratio_sim > 1, abs(ratio_sim / ratio_paper - 1) < 0.2)
+```
+
+# Assumptions and deviations
+
+* **Published mean parameters do not reproduce the published exposure.** The
+  model carries the Table II arm means exactly, as printed. A typical patient
+  built from them has an AUC0-22 35-42% below the Table II means, an
+  infusion plateau about half the Figure 2 plateau, and a first-hour linear
+  share of elimination near 75% instead of the stated >90%. The
+  steady-state non-linear share (>55%) and the end-of-bolus concentration are
+  reproduced. The paper does not report the individual estimates, the
+  geometric-mean fit (in which Km floated to 11.3 uM), or a population fit, so
+  the gap cannot be traced to a single value. The parameters were not adjusted
+  to close it. For reference, reading Vd as litres per patient rather than per
+  m^2 roughly doubles the plateau and the AUC, but it also pushes the
+  end-of-bolus concentration above the 385 uM linear range of the assay and
+  conflicts with the L/m^2 units printed in the abstract and Table II, so the
+  printed units are kept.
+* **Two-stage variability.** The paper fitted each profile separately and
+  reports the between-patient SD of the estimates. These are encoded as
+  log-normal IIV with variance log(1 + CV^2), using the control-arm CVs (18%,
+  32% and 13% for Vd, Vmax and k10). The IFN-alpha arm CVs (9%, 19% and 13%)
+  are not separately represented. The paper found each parameter normally
+  distributed by the Shapiro-Wilk test; the log-normal form keeps simulated
+  values positive. Two-stage SDs include estimation error, so they overstate
+  true between-patient variability somewhat. Correlations between parameters
+  were not reported and are set to zero.
+* **Interferon alpha.** The paper reports no statistically significant
+  difference between arms. The interferon effects are the log ratios of the
+  two printed arm means, so `CONMED_IFNALPHA = 1` reproduces the IFN-alpha arm
+  means; they are descriptive, not estimated covariate effects.
+* **Residual error** is not reported (weighted least squares with weight
+  1/[FUra]); `propSd` is fixed to 0.
+* **Body surface area.** Vd is per m^2 (Methods; Table II units); the volume is
+  `Vd * BSA`. Vmax is a concentration rate (uM/h, Table II) and k10 a rate
+  constant, so neither is scaled. The BSA formula is not stated.
+* **Printed equation.** The Figure 1 legend prints the model (c) equation with
+  `+ Vmax x C / (Km x C)`; the Methods equation `-dC/dt = Vmax*C/(Km + C)` and
+  the text define a Michaelis-Menten elimination term, which is what the model
+  implements (`- Vmax*C/(Km + C)`).
+* **Units.** The paper works in uM. The model takes the dose in mg and converts
+  with the FUra molecular weight 130.08 g/mol, which the paper does not print.
+* **Text vs. scanned table.** The abstract prints k10 in the IFN-alpha arm as
+  3.6 h^-1 in the scanned page and 3.96 in the indexed abstract; Table II gives
+  3.961, which is used. Table II gives the control Vd as 10.39 L/m^2 (abstract
+  10.4).
+* **Bolus administration** is modelled as a 5-min constant-rate infusion,
+  starting together with the 22-h infusion, as in the paper's regimen.
+  Leucovorin is not modelled.
+* **Virtual cohort.** BSA ~ N(1.75, 0.2) m^2 truncated to 1.2-2.2 m^2, from
+  the Table I medians and ranges; 150 virtual patients per arm.
+* **Errata.** Europe PMC lists no erratum or correction for this article
+  (PMID 7917928; checked 2026-12-24).

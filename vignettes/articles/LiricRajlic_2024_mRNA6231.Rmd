@@ -64,7 +64,7 @@ below collects them in one place for review.
 | Allometric scaling of ka, CLt, Vt, V, CLIL2, IL2kp | exponents -0.25, 0.65, 1, 1, 0.85, -0.25 | Table 2, equations 7-11 |
 | `lka` (ka) | 0.0749 1/h | Table 3 |
 | `lcl_transit` (CLt) | 12.865 mL/h | Table 3 |
-| `lvt` (Vt, fixed) | 1.0 mL | Table 3 |
+| `lv_transit` (Vt, fixed) | 1.0 mL | Table 3 |
 | `lvc` (V) | 171.56 mL | Table 3 |
 | `lksyn` (IL2kp) | 4570.3 | Table 3 |
 | `lkm_syn` (IL2k50) | 0.1312 ug/mL | Table 3 |
