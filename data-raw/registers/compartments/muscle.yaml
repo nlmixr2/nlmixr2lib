@@ -1,0 +1,6 @@
+names:
+- muscle
+role: Bare muscle tissue compartment.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare muscle compartment
+section: Paper-specific PD-endpoint output states

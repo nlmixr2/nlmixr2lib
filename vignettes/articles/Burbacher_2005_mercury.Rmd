@@ -1,0 +1,332 @@
+---
+title: "Blood mercury toxicokinetics: methylmercury vs thimerosal (Burbacher 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blood mercury toxicokinetics: methylmercury vs thimerosal (Burbacher 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r rxode2::rxode(readModelDb("Burbacher_2005_methylmercury"))$reference`
+* Article: [Environ Health Perspect. 2005;113(8):1015-1021](https://doi.org/10.1289/ehp.7712)
+
+This paper is a direct toxicokinetic comparison of total blood mercury (Hg)
+disposition in infant *Macaca fascicularis* after two routes and chemical forms
+of mercury exposure, dosed on a schedule mimicking the human infant immunization
+timetable (four weekly doses at birth and at 1, 2 and 3 weeks of age, each
+20 ug Hg/kg):
+
+* **`Burbacher_2005_methylmercury`** -- a one-compartment model with first-order
+  absorption for total blood Hg after **oral (gavage) methylmercury** (MeHg).
+* **`Burbacher_2005_thimerosal`** -- a two-compartment model with first-order
+  absorption for total blood Hg after **intramuscular thimerosal (ethylmercury)**
+  in vaccines.
+
+Both were fit with the compartmental module of SAAM II to the **group-mean**
+blood total-Hg concentration-time data (n = 17 infant macaques per group), so
+neither carries inter-individual variability. Parameters are apparent (folding
+in the unknown bioavailable fraction, V/F and Cl/F) and are expressed per kg
+body weight, so the simulations below use a per-kg dose amount of 20 and report
+concentrations in ng/mL (= ug/L; dose in ug divided by volume in L gives ug/L,
+which equals ng/mL with no scaling).
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Burbacher_2005_methylmercury")()$population`.
+
+# Population
+
+Forty-one infant *Macaca fascicularis* (cynomolgus monkeys) born at the
+Washington National Primate Research Center were studied: 17 in the oral MeHg
+group, 17 in the intramuscular thimerosal group, and 7 untreated controls (study
+design, Burbacher 2005 Table 1). Mean birth weight was 341 g (range 255-420 g),
+within the normal range for the species; mean weight gain over the first 23 days
+of life was 135 g, with no significant difference across groups (Figure 1,
+Table 2). Each dosed infant received 20 ug Hg/kg on days 0, 7, 14 and 21.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Burbacher_2005_methylmercury.R` and
+`inst/modeldb/specificDrugs/Burbacher_2005_thimerosal.R`. Collected here:
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| MeHg (1-cmt, oral) | `ka` | 2.07 /day | Table 3 |
+| MeHg | `V/F` (`vc`) | 1.67 L/kg | Table 3 |
+| MeHg | `K` (elimination) | 0.0276 /day | Table 3 |
+| MeHg | `Cl/F` (`cl` = K x V/F) | 46.1 mL/day/kg | Table 3 (derived) |
+| Thimerosal (2-cmt, IM) | `ka` | 3.24 /day | Table 4 |
+| Thimerosal | `Vc/F` (`vc`) | 1.68 L/kg | Table 4 |
+| Thimerosal | `k12` | 0.081 /day | Table 4 |
+| Thimerosal | `k21` | 0.177 /day | Table 4 |
+| Thimerosal | `k10` | 0.148 /day | Table 4 |
+| Thimerosal | `Cl/F` (`cl` = Vc/F x k10) | 248 mL/day/kg | Table 4 (derived) |
+| Thimerosal | `Q/F` (`q` = Vc/F x k12) | 0.136 L/day/kg | Table 4 (derived) |
+| Thimerosal | `Vp/F` (`vp` = Vss/F - Vc/F) | 0.77 L/kg | Table 4 |
+| Both | `propSd` | 0.1 (fixed weighting) | 'Data analysis' |
+
+The nlmixr2 canonical clearance parameterization (`cl`, `vc`, `q`, `vp`) is
+algebraically equivalent to the paper's micro-constant parameterization:
+`cl/vc` recovers the reported elimination rate constant, `q/vc` recovers `k12`,
+and `q/vp` recovers `k21` (verified in the structural check below).
+
+# Simulation -- replicating the published model fits
+
+The event tables use the paper's four-weekly-dose schedule. Because the models
+were fit to mean data and carry no random effects, these are deterministic
+typical-value solves.
+
+```{r simulate}
+mehg <- readModelDb("Burbacher_2005_methylmercury")
+thim <- readModelDb("Burbacher_2005_thimerosal")
+
+dose_days <- c(0, 7, 14, 21)
+
+solve_schedule <- function(mod, tmax = 49) {
+  ev <- rxode2::et(amt = 20, cmt = "depot", time = dose_days) |>
+    rxode2::et(seq(0, tmax, by = 0.1))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+
+sim_mehg <- solve_schedule(mehg)
+sim_thim <- solve_schedule(thim)
+```
+
+## Figure 2 -- oral MeHg
+
+Replicates the predicted-concentration line of Figure 2 of Burbacher 2005
+(predicted and observed mean blood total Hg during and after four weekly oral
+20 ug/kg MeHg doses). Original observed data points are not digitized here; the
+annotations mark the observed ranges the paper reports.
+
+```{r figure-2}
+ggplot(sim_mehg, aes(time, Cc)) +
+  geom_line(color = "steelblue") +
+  geom_vline(xintercept = dose_days, linetype = 3, alpha = 0.4) +
+  labs(
+    x = "Time (days)", y = "Total blood Hg (ng/mL)",
+    title = "Figure 2 - oral MeHg, 4 weekly doses of 20 ug/kg",
+    caption = "Replicates the model-predicted line of Figure 2 of Burbacher 2005."
+  )
+
+# Paper's reported observations (deterministic model, so tight checks are valid):
+#  day 2 (first peak)        8-18 ng/mL
+#  day 23 (2 d after 4th)    30-46 ng/mL
+#  day 49 (28 d washout)     16-21 ng/mL
+peak1 <- sim_mehg$Cc[which.min(abs(sim_mehg$time - 2))]
+peak4 <- sim_mehg$Cc[which.min(abs(sim_mehg$time - 23))]
+wash  <- sim_mehg$Cc[which.min(abs(sim_mehg$time - 49))]
+stopifnot(
+  peak1 >= 8  && peak1 <= 18,
+  peak4 >= 30 && peak4 <= 46,
+  wash  >= 16 && wash  <= 21
+)
+```
+
+## Figure 5 -- intramuscular thimerosal
+
+Replicates the predicted-concentration line of Figure 5 of Burbacher 2005
+(predicted and observed mean blood total Hg during and after four weekly IM
+20 ug/kg Hg thimerosal doses). The biphasic disposition gives much less
+accumulation than MeHg, and blood Hg falls by more than 50% between doses.
+
+```{r figure-5}
+ggplot(sim_thim, aes(time, Cc)) +
+  geom_line(color = "firebrick") +
+  geom_vline(xintercept = dose_days, linetype = 3, alpha = 0.4) +
+  labs(
+    x = "Time (days)", y = "Total blood Hg (ng/mL)",
+    title = "Figure 5 - IM thimerosal, 4 weekly doses of 20 ug/kg Hg",
+    caption = "Replicates the model-predicted line of Figure 5 of Burbacher 2005."
+  )
+
+# Paper reports day-2 blood Hg in the range 6-14 ng/mL for the thimerosal group.
+thim_day2 <- sim_thim$Cc[which.min(abs(sim_thim$time - 2))]
+stopifnot(thim_day2 >= 6 && thim_day2 <= 14)
+```
+
+# Structural check -- the thimerosal fit is a true biexponential
+
+`linCmt()` does not expose the peripheral compartment of a two-compartment
+solution as a named state, so it is worth confirming that the packaged model
+solves as a genuine two-compartment (biexponential) system rather than
+collapsing to one compartment. The closed-form alpha and beta half-lives from
+the paper's micro-constants are reproduced by fitting the terminal decline of
+the single-dose simulation, and the terminal (beta) half-life must match the
+paper's 8.62 days rather than the one-compartment value `ln2 / (cl/vc)` = 4.7
+days.
+
+```{r biexp-check}
+k10 <- 0.148; k12 <- 0.081; k21 <- 0.177
+s <- k10 + k12 + k21; p <- k10 * k21
+beta  <- (s - sqrt(s^2 - 4 * p)) / 2
+alpha <- s - beta
+thalf_alpha <- log(2) / alpha
+thalf_beta  <- log(2) / beta
+
+# Closed form must match Table 4's reported alpha/beta half-lives (2.13, 8.62).
+stopifnot(abs(thalf_alpha - 2.13) < 0.05)
+stopifnot(abs(thalf_beta  - 8.62) < 0.05)
+
+# A one-compartment collapse would decay at ln2/(cl/vc); confirm the true
+# terminal half-life is NOT that value.
+cl_th <- 1.68 * 0.148; vc_th <- 1.68
+thalf_onecmt <- log(2) / (cl_th / vc_th)
+stopifnot(abs(thalf_beta - thalf_onecmt) > 3)   # 8.62 vs 4.68 days
+
+# Fit the simulated terminal decline (well after the last dose, where the
+# alpha phase has washed out) and confirm it recovers the beta half-life.
+term <- sim_thim[sim_thim$time >= 35 & sim_thim$time <= 49, ]
+k_term <- -coef(lm(log(Cc) ~ time, term))[2]
+stopifnot(abs(log(2) / k_term - thalf_beta) < 0.5)
+```
+
+# PKNCA validation
+
+A single 20 ug/kg dose of each drug is simulated on a dense daily grid long
+enough to characterize the terminal phase. PKNCA then derives the terminal
+half-life and apparent clearance (`cl.obs = dose / AUCinf`), which must recover
+each model's structural clearance.
+
+```{r pknca}
+single_dose <- function(mod, tmax) {
+  ev <- rxode2::et(amt = 20, cmt = "depot", time = 0) |>
+    rxode2::et(seq(0, tmax, by = 1))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+
+# A single-subject rxSolve returns no `id` column, so assign one per drug
+# (distinct ids keep the two treatment groups separate in PKNCA).
+sd_mehg <- single_dose(mehg, 180) |> dplyr::mutate(id = 1L, treatment = "MeHg (oral)")
+sd_thim <- single_dose(thim, 120) |> dplyr::mutate(id = 2L, treatment = "Thimerosal (IM)")
+
+sim_nca <- dplyr::bind_rows(sd_mehg, sd_thim) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time=0 row per (id, treatment); extravascular pre-dose Cc = 0.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- dplyr::bind_rows(sd_mehg, sd_thim) |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 20)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, cl.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the published model parameters
+
+The paper reports model-based clearance (Cl/F) and half-lives rather than an NCA
+table, so the reference column transcribes those: apparent clearance (MeHg 46.1,
+thimerosal 248 mL/day/kg, i.e. 0.0461 and 0.2486 L/day/kg) and the terminal
+half-life. For MeHg the terminal half-life is taken as `ln2/K` = 25.1 days with
+the tabulated `K = 0.0276/day` (see Errata on the Table 3 discrepancy); for
+thimerosal it is the tabulated terminal (beta) half-life of 8.62 days. AUCinf is
+`dose / (Cl/F)`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,          ~aucinf.obs, ~half.life, ~cl.obs,
+  "MeHg (oral)",       20 / 0.0461, 25.1,       0.0461,
+  "Thimerosal (IM)",   20 / 0.2486, 8.62,       0.2486
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*day/mL", half.life = "day", cl.obs = "L/day/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (packaged model) vs. published model parameters. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Key toxicokinetic contrasts (narrative)
+
+The two models reproduce the paper's central conclusions:
+
+* **Faster clearance of thimerosal-derived Hg.** Apparent blood clearance is
+  248 mL/day/kg for IM thimerosal vs 46.1 mL/day/kg for oral MeHg -- a 5.4-fold
+  difference -- so Hg from thimerosal leaves the blood far faster.
+* **Much less blood accumulation for thimerosal.** With the short thimerosal
+  half-lives, blood Hg falls by more than half between weekly doses and barely
+  accumulates, whereas MeHg accumulates to a peak roughly three times the
+  first-dose peak by the fourth dose.
+* **Brain half-lives are described separately in the paper.** Brain washout
+  half-lives (total Hg 59.5 days for MeHg vs 24.2 days for thimerosal; organic
+  Hg 58.4 vs 14.2 days) and the higher inorganic-Hg fraction in the thimerosal
+  brains were estimated by separate monoexponential regression (WinNonlin) on
+  the sacrifice-group tissue data, not by the SAAM II blood model, so they are
+  not part of these two packaged compartmental models.
+
+# Assumptions and deviations
+
+- **Mean-data fits, no IIV.** Both SAAM II models were fit to the group-mean
+  blood total-Hg concentration-time data (n = 17 per group), so neither carries
+  inter-individual variability. They are encoded faithfully as typical-value
+  models with no etas.
+- **Residual error.** The paper does not report an estimated residual-error
+  magnitude; it states only that 'a fractional SD of 0.1 was used as the
+  weighting scheme' for the regression. This is encoded as a fixed 10%
+  proportional error (`propSd <- fixed(0.1)`); it reflects the weighting
+  assumption, not a fitted residual.
+- **Apparent, per-kg parameters.** Volumes and clearances are apparent (V/F,
+  Cl/F) and expressed per kg body weight. The simulations therefore use a per-kg
+  dose amount of 20 ug and treat the subject as 1 kg; concentrations are in
+  ng/mL (= ug/L). No bioavailability term is modelled because the unknown
+  absorbed fraction is already folded into the apparent parameters.
+- **MeHg Table 3 internal inconsistency (half-life).** Table 3 lists
+  V/F = 1.67 L/kg, K = 0.0276/day, Cl/F = 46.1 mL/day/kg and T1/2 = 21.5 days.
+  These are not mutually consistent: `ln2/K` with K = 0.0276 gives 25.1 days,
+  not 21.5, and `Cl/F = K x V/F = 0.0276 x 1.67 = 46.1 mL/day/kg` confirms the
+  rate constant and volume (the clearance matches K, not the 21.5-day half-life;
+  a 21.5-day half-life would require K = 0.0322/day and Cl/F = 53.8 mL/day/kg).
+  The model is therefore encoded from the two mutually consistent values, the
+  elimination rate constant K and the volume V/F, which reproduce the tabulated
+  clearance exactly; the implied elimination half-life is 25.1 days. The
+  separately reported washout-regression half-life for total blood Hg (Figure 3)
+  was 19.1 days.
+- **Thimerosal peak is extrapolated.** Blood sampling began on day 2, so the
+  model's predicted peak concentrations are extrapolations and the paper advises
+  viewing them with caution; this does not affect the disposition parameters.
+- **Figures 2 and 5.** Only the model-predicted lines are reproduced; the
+  observed mean data points were not digitized. The assertions check the
+  packaged model against the observed concentration ranges the paper reports in
+  text.
+- **Correction notice.** The published article carries a correction (to the
+  Abstract brain-to-blood SE values and a Data-analysis sentence); neither
+  affects any blood-model parameter used here. No further erratum was found as
+  of 2026-12-22.
+```

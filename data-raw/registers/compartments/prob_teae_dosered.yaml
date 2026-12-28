@@ -1,0 +1,16 @@
+names:
+- prob_teae_dosered
+role: 'Probability (0..1) that a patient experiences a treatment-emergent adverse
+  event that leads to a DOSE REDUCTION or study-drug WITHDRAWAL, excluding events
+  that led only to a dose interruption. The upper threshold of the action-graded ordinal
+  dose-modification endpoint: with grade 0 none, 1 interruption, 2 reduction or withdrawal,
+  this is `P(grade >= 2)` and `prob_teae_dosemod` is `P(grade >= 1)`.'
+example_models: Hayato_2018_lenvatinib_teae_dosemod.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Like
+  `prob_teae_dosemod` it is defined by the clinical action, not by severity grade;
+  record the window (here one week) and the action set per model. It is the event
+  that steps a simulated dose down a level, so a dose-history simulation reads this
+  output, while an interruption-only event (`prob_teae_dosemod` minus this) leaves
+  the dose level unchanged.
+gloss: canonical dose-reduction-or-withdrawal-driving-adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -110,7 +110,7 @@ Chiang_2024_ondansetron_female_rat <- function() {
 
     lv_brain <- fixed(log(1.8)); label("Brain volume Vbrain (mL)") # Table III Vbrain = 1.8 mL, fixed
     lv_spinal_cord <- fixed(log(0.6)); label("Spinal cord volume Vspinal (mL)") # Table III Vspinal = 0.6 mL, fixed
-    lvcsf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Table III VCSF = 0.25 mL, fixed
+    lv_csf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Table III VCSF = 0.25 mL, fixed
 
     # Tariquidar (OT) group: Table III estimates separate V1,TRQ, kel,TRQ and
     # kPgp,TRQ; each is encoded as the log-ratio to the ondansetron-alone
@@ -146,7 +146,7 @@ Chiang_2024_ondansetron_female_rat <- function() {
     k_cns_central_pgp <- exp(lk_cns_central_pgp + e_conmed_tariquidar_k_cns_central_pgp * CONMED_TARIQUIDAR) * (1 - STRAIN_ABCB1A_KO)
     v_brain <- exp(lv_brain)
     v_spinal_cord <- exp(lv_spinal_cord)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     # Chiang 2024 Eqs. 1-5 (A1 central, A2 peripheral1, A3 brain,
     # A4 spinal_cord, A5 csf). Pgp efflux returns drug to central.
@@ -164,7 +164,7 @@ Chiang_2024_ondansetron_female_rat <- function() {
     Cc <- central / vc
     Cbrain <- brain / v_brain
     Cspinal_cord <- spinal_cord / v_spinal_cord
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Cbrain ~ prop(propSd_Cbrain)

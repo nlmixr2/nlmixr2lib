@@ -1,0 +1,28 @@
+names:
+- AUC_PEFICITINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Individual steady-state area under the plasma concentration-time curve
+  of peficitinib over the 24 h once-daily dosing interval, the oral pan-Janus kinase
+  inhibitor, used as the exposure driver of peficitinib exposure-response models.
+  Parent drug only. 0 for placebo-treated subjects.
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- Toyoshima 2021 (PRP) Methods and Equations 3 and 9. No value
+    transformation.'
+  from: bullet
+example_models:
+- Toyoshima_2021_peficitinib_acr20.R
+- Toyoshima_2021_peficitinib_das28crp.R
+notes: 'Reference: enters sigmoid or hyperbolic Emax forms `AUC_PEFICITINIB^n / (EX50^n
+  + AUC_PEFICITINIB^n)`. Half-maximal values 693 ng*h/mL (ACR20 Markov model, Hill
+  2.05) and 3630 ng*h/mL (DAS28-CRP indirect response, Hill 1) in Toyoshima 2021 (PRP)
+  Tables 4 and 5. Specific scope; peficitinib-specific. Follows the `AUC_<DRUG>` sibling
+  family (`AUC_FENEBRUTINIB`, `AUC_RUXOLITINIB`, `AUC_ACALABRUTINIB`, ...). Toyoshima
+  2021 derived it from the individual post hoc parameters of the companion RA population
+  PK model `Toyoshima_2021_peficitinib`; users can regenerate it as `1000 * daily
+  dose (mg) / CL/F (L/h)`. Mean (SD) 251.9 (43.26), 507.4 (100.0), 1088 (264.6) and
+  1702 (410.7) ng*h/mL at 25, 50, 100 and 150 mg once daily.'
+gloss: canonical for steady-state daily AUC(0-24) of peficitinib
+section: Drug exposure metrics

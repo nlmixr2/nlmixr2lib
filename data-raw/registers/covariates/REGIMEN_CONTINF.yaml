@@ -1,0 +1,40 @@
+names:
+- REGIMEN_CONTINF
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record belongs to a continuous intravenous infusion regimen (a
+  constant-rate infusion maintained for hours to days), 0 = an intravenous bolus or
+  short injection of the same drug. Per-dose-record indicator for pooled analyses
+  that fit bolus and continuous-infusion data jointly and estimate a typical-value
+  shift in a disposition parameter between the two delivery modes.
+reference_category: 0 (intravenous bolus / short injection). As with the `ROUTE_*`
+  family, document the source's comparator mode in each model's `covariateData[[REGIMEN_CONTINF]]$notes`.
+source_aliases:
+- alias: FLG
+  note: '`FLG` -- the study-design flag in `Liu_2024_ciprofol.R`, coded in REVERSE
+    (1 = short-term bolus / infusion study, 0 = long-term maintenance-infusion study),
+    so `FLG = 1 - REGIMEN_CONTINF`.'
+  from: bullet
+- alias: CONTINUE
+  note: '`CONTINUE` -- Ravix 2025 File S1 control-stream column, 1 = concentration
+    drawn under continuous infusion, 0 = under intermittent infusion (median 1 h,
+    range 1 min to 4 h). Same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Yoo_2025_benzylpenicillin.R
+- Ravix_2025_piperacillin.R
+- Liu_2024_ciprofol.R
+- RoshanNS_2024_vancomycin.R
+notes: 'Administration MODE within one route, which is why it is neither a `ROUTE_*`
+  canonical (both modes are intravenous) nor a `FORM_*` canonical (the same solution
+  is given both ways), nor `OCC` (a fixed-effect typical-value shift, not an inter-occasion
+  random effect). It is settable for a simulated regimen that was never studied, which
+  a study-membership indicator such as `STUDY_<id>` is not. The `REGIMEN_` prefix
+  collects dosing-strategy indicators (how a dose is delivered over time); a short
+  infusion of fixed duration given in place of a bolus is still `REGIMEN_CONTINF =
+  0` unless the source models it with the continuous-infusion effect. Do not derive
+  the column from an inequality on infusion rate or duration: the source paper defines
+  the two groups by the trial phase, and an intermediate regimen was never studied.'
+gloss: canonical for continuous-IV-infusion-vs-bolus administration-mode indicator
+section: Formulation / assay / study

@@ -1,0 +1,13 @@
+names:
+- prob_nasopharyngitis
+role: Probability (0..1) that a patient reports nasopharyngitis (the common cold)
+  as a treatment-emergent adverse event at any time during a study, in a static landmark
+  exposure-safety logistic model. A per-subject binary outcome.
+example_models: Lalovic_2020_lemborexant_nasopharyngitis.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. An investigator-reported
+  adverse-event term with no severity threshold; a background infection common in
+  long trials rather than a pharmacological effect, so an exposure slope near zero
+  is the expected finding. Sibling of `prob_urti` and `prob_influenza` in the respiratory-infection
+  group -- the three are distinct MedDRA preferred terms, not nested.
+gloss: canonical nasopharyngitis adverse-event probability output
+section: Paper-specific PD-endpoint output states
