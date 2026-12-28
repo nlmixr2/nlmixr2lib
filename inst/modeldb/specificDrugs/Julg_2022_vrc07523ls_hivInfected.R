@@ -25,29 +25,29 @@ Julg_2022_vrc07523ls_hivInfected <- function() {
   # serum concentrations assayed by anti-idiotype BAMA in ug/mL) and IV dosing
   # in mg (20 mg/kg over ~60 min into central).
   compartmentData <- list(
-    central     = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "VRC07-523LS", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species         = "human",
-    n_subjects      = 4L,
-    n_studies       = 1L,
-    age_range       = "24-59 years (Group 3 overall, n = 5; Table 1)",
-    age_mean        = "38 years (Group 3 overall)",
+    species = "human",
+    n_subjects = 4L,
+    n_studies = 1L,
+    age_range = "24-59 years (Group 3 overall, n = 5; Table 1)",
+    age_mean = "38 years (Group 3 overall)",
     bmi_eligibility = ">18 and <35 kg/m^2 (Methods, Study participants)",
-    sex_female_pct  = 0,
-    race_ethnicity  = c(White = 60, Black = 40),
+    sex_female_pct = 0,
+    race_ethnicity = c(White = 60, Black = 40),
     ethnicity_hispanic_pct = 40,
-    cd4_baseline    = "Group 3A median 529 cells/uL (range 500-575, n = 4; Supplemental Table 4)",
+    cd4_baseline = "Group 3A median 529 cells/uL (range 500-575, n = 4; Supplemental Table 4)",
     hiv_rna_baseline = "Group 3 overall geometric mean 16,066 copies/mL (range 2,770-163,130; Table 1)",
-    disease_state   = "Viremic adults living with HIV-1 not on antiretroviral therapy (ART) for >6 months",
-    dose_range      = "Single 60-min IV infusion of 20 mg/kg VRC07-523LS sequentially with PGDM1400 and PGT121 (Group 3A, n = 4)",
-    regions         = "United States (BIDMC Boston, MA; OIC Orlando, FL; HART Houston, TX; NCT03205917)",
-    assay           = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.088 ug/mL (Group 3A)",
-    notes           = "Demographics reported pooled across Group 3 (n = 5, Table 1); VRC07-523LS was administered only to Group 3A (n = 4; one participant, 693-2290, was lost to follow-up on day 28 and excluded from virological analyses but contributed follow-up prior to discontinuation). PopPK parameter estimates from Supplemental Table 6 (Monolix 2019R1 SAEM). VRC07-523LS carries the FcRn-affinity-enhancing LS mutation, yielding a substantially longer elimination half-life (median 29.3 days) than PGDM1400 (11.0 days) and PGT121 (11.8 days) in HIV-infected participants."
+    disease_state = "Viremic adults living with HIV-1 not on antiretroviral therapy (ART) for >6 months",
+    dose_range = "Single 60-min IV infusion of 20 mg/kg VRC07-523LS sequentially with PGDM1400 and PGT121 (Group 3A, n = 4)",
+    regions = "United States (BIDMC Boston, MA; OIC Orlando, FL; HART Houston, TX; NCT03205917)",
+    assay = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.088 ug/mL (Group 3A)",
+    notes = "Demographics reported pooled across Group 3 (n = 5, Table 1); VRC07-523LS was administered only to Group 3A (n = 4; one participant, 693-2290, was lost to follow-up on day 28 and excluded from virological analyses but contributed follow-up prior to discontinuation). PopPK parameter estimates from Supplemental Table 6 (Monolix 2019R1 SAEM). VRC07-523LS carries the FcRn-affinity-enhancing LS mutation, yielding a substantially longer elimination half-life (median 29.3 days) than PGDM1400 (11.0 days) and PGT121 (11.8 days) in HIV-infected participants."
   )
 
   ini({

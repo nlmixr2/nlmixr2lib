@@ -25,33 +25,33 @@ Lescroart_2022_amiodarone_pig <- function() {
   # Amiodarone 300 mg IV bolus was administered into plasma and assayed in
   # separated porcine plasma by LC-MS/MS (Lescroart 2022 Sections 2.2.4, 2.3).
   compartmentData <- list(
-    central     = list(analyte = "amiodarone", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "amiodarone", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "amiodarone", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     ECMO_STATUS = list(
-      description        = "Veno-venous extracorporeal membrane oxygenation support indicator (1 = VV ECMO, 0 = control)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Veno-venous extracorporeal membrane oxygenation support indicator (1 = VV ECMO, 0 = control)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (control group, no ECMO)",
-      notes              = "The paper's 'ECMO' covariate (Table 3 rows beta_ECMO/Cl and beta_ECMO/Vc). Group-level, time-fixed: 5 pigs received VV ECMO (3.5-4.0 L/min pump flow, 770 mL 0.9% saline priming) and 4 pigs were controls during the 12 min CPR sampling period after a single 300 mg IV amiodarone bolus. Enters clearance and central volume as Monolix exponential effects exp(0.69 * ECMO_STATUS) and exp(1.10 * ECMO_STATUS).",
-      source_name        = "ECMO"
+      notes = "The paper's 'ECMO' covariate (Table 3 rows beta_ECMO/Cl and beta_ECMO/Vc). Group-level, time-fixed: 5 pigs received VV ECMO (3.5-4.0 L/min pump flow, 770 mL 0.9% saline priming) and 4 pigs were controls during the 12 min CPR sampling period after a single 300 mg IV amiodarone bolus. Enters clearance and central volume as Monolix exponential effects exp(0.69 * ECMO_STATUS) and exp(1.10 * ECMO_STATUS).",
+      source_name = "ECMO"
     )
   )
 
   population <- list(
-    species        = "pig (Landrace)",
-    n_subjects     = 9L,
-    n_studies      = 1L,
+    species = "pig (Landrace)",
+    n_subjects = 9L,
+    n_studies = 1L,
     n_observations = 108L,
-    weight_range   = "45-65 kg (inclusion specification, Section 2.2.2); Table 1 medians exceed 65 kg",
-    weight_median  = "65 (62-68) kg control; 67 (66-73) kg VV ECMO (median (IQR), Table 1)",
+    weight_range = "45-65 kg (inclusion specification, Section 2.2.2); Table 1 medians exceed 65 kg",
+    weight_median = "65 (62-68) kg control; 67 (66-73) kg VV ECMO (median (IQR), Table 1)",
     sex_female_pct = 0,
-    disease_state  = "Double-hit acute respiratory distress syndrome (ARDS; repeated warm saline lung lavages to PaO2/FiO2 < 250 mmHg plus 2 h injurious ventilation) followed by potassium-chloride-induced cardiac arrest and continuous mechanical CPR (LUCAS II, 110 compressions/min); 5 pigs on VV ECMO (3.5-4.0 L/min, Maquet Rotaflow + PLS-I oxygenator, 770 mL 0.9% saline priming) and 4 controls.",
-    dose_range     = "Single 300 mg IV bolus of amiodarone hydrochloride diluted in 10 mL of 5% glucose solution administered after cardiac arrest induction (Section 2.2.4).",
-    regions        = "France (Nancy University)",
-    notes          = "Prospective preclinical study approved by Nancy University Ethics Committee (APAFIS 26921). Ten adult male Landrace pigs were prepared; one control pig died before measurements, leaving 9 pigs (4 control, 5 VV ECMO). Twelve arterial blood samples per pig were drawn from the thoracic ascending aorta over 12 min (30, 60, 90, 120, 150, 180, 240, 300 s, and 6, 8, 10, 12 min); LLOQ 70 ug/L (0.07 mg/L) by LC-MS/MS (Section 2.3). Fitted in Monolix 2020.R1 (SAEM) on peak-to-valley plasma concentrations (Section 2.4.2). A companion in vitro closed-loop ECMO adsorption study (100 and 300 mg in 770 mL PBS) was analyzed by ANOVA only and is not modeled here."
+    disease_state = "Double-hit acute respiratory distress syndrome (ARDS; repeated warm saline lung lavages to PaO2/FiO2 < 250 mmHg plus 2 h injurious ventilation) followed by potassium-chloride-induced cardiac arrest and continuous mechanical CPR (LUCAS II, 110 compressions/min); 5 pigs on VV ECMO (3.5-4.0 L/min, Maquet Rotaflow + PLS-I oxygenator, 770 mL 0.9% saline priming) and 4 controls.",
+    dose_range = "Single 300 mg IV bolus of amiodarone hydrochloride diluted in 10 mL of 5% glucose solution administered after cardiac arrest induction (Section 2.2.4).",
+    regions = "France (Nancy University)",
+    notes = "Prospective preclinical study approved by Nancy University Ethics Committee (APAFIS 26921). Ten adult male Landrace pigs were prepared; one control pig died before measurements, leaving 9 pigs (4 control, 5 VV ECMO). Twelve arterial blood samples per pig were drawn from the thoracic ascending aorta over 12 min (30, 60, 90, 120, 150, 180, 240, 300 s, and 6, 8, 10, 12 min); LLOQ 70 ug/L (0.07 mg/L) by LC-MS/MS (Section 2.3). Fitted in Monolix 2020.R1 (SAEM) on peak-to-valley plasma concentrations (Section 2.4.2). A companion in vitro closed-loop ECMO adsorption study (100 and 300 mg in 770 mL PBS) was analyzed by ANOVA only and is not modeled here."
   )
 
   ini({

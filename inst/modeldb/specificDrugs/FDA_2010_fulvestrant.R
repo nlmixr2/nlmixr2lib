@@ -12,68 +12,68 @@ FDA_2010_fulvestrant <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "fulvestrant", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "fulvestrant", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "fulvestrant", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "fulvestrant", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "fulvestrant", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight; power-scaled relative to 61 kg on CL/F and Vc/F (Pharmacometrics Review Section 3.1.4, p. 9).",
-      source_name        = "WT"
+      notes = "Baseline body weight; power-scaled relative to 61 kg on CL/F and Vc/F (Pharmacometrics Review Section 3.1.4, p. 9).",
+      source_name = "WT"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
-      source_name        = "AGE"
+      notes = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
+      source_name = "AGE"
     ),
     BMI = list(
-      description        = "Body mass index",
-      units              = "kg/m^2",
-      type               = "continuous",
+      description = "Body mass index",
+      units = "kg/m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
-      source_name        = "BMI"
+      notes = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
+      source_name = "BMI"
     ),
     IBW = list(
-      description        = "Ideal body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Ideal body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
-      source_name        = "IBW"
+      notes = "Screened on CL/F and V1/F and not retained (Clinical Pharmacology Review Section 2.3.1, p. 9).",
+      source_name = "IBW"
     ),
     RACE_JAPANESE = list(
-      description        = "Japanese race indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Japanese race indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (Caucasian)",
-      notes              = "Screened between FINDER1 (Japanese) and FINDER2 (Caucasian) cohorts; no difference in CL/F or V1/F (Clinical Pharmacology Review Section 2.3.1, p. 9; Pharmacometrics Review Section 1.1.2).",
-      source_name        = "Race"
+      notes = "Screened between FINDER1 (Japanese) and FINDER2 (Caucasian) cohorts; no difference in CL/F or V1/F (Clinical Pharmacology Review Section 2.3.1, p. 9; Pharmacometrics Review Section 1.1.2).",
+      source_name = "Race"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 142L,
-    n_studies      = 2L,
-    weight_median  = "61 kg (reference weight in covariate model; Figure 7 spans approx. 40-115 kg)",
+    species = "human",
+    n_subjects = 142L,
+    n_studies = 2L,
+    weight_median = "61 kg (reference weight in covariate model; Figure 7 spans approx. 40-115 kg)",
     sex_female_pct = 100,
     race_ethnicity = c(Japanese = 49.3, Caucasian = 50.7),
-    disease_state  = "Postmenopausal women with estrogen receptor-positive (ER+) advanced breast cancer progressing or relapsing after previous endocrine therapy",
-    dose_range     = "250 mg IM monthly; 250 mg + AD (500 mg Day 0, 250 mg Days 14 and 28, monthly); 500 mg + AD (500 mg Days 0, 14, and 28, monthly)",
-    regions        = "Japan (FINDER1) and North America / Europe (FINDER2)",
-    notes          = "Sparse PK dataset of 142 patients (788 observations) pooled from Phase 2 studies FINDER1 (D6997C00004 / 9238IL/0066, n = 70 Japanese) and FINDER2 (D6997C00006 / 8238IL/0068, n = 72 Caucasian); Pharmacometrics Review Table 2 (p. 6; PDF p. 177). Baseline age and weight summary tables for the 142-patient PK subset are not printed in the FDA review. Model fitted by the FDA pharmacometrics reviewer (Model 7 in Pharmacometrics Review Table 6, p. 10; also printed in Clinical Pharmacology Review Table 3, p. 9)."
+    disease_state = "Postmenopausal women with estrogen receptor-positive (ER+) advanced breast cancer progressing or relapsing after previous endocrine therapy",
+    dose_range = "250 mg IM monthly; 250 mg + AD (500 mg Day 0, 250 mg Days 14 and 28, monthly); 500 mg + AD (500 mg Days 0, 14, and 28, monthly)",
+    regions = "Japan (FINDER1) and North America / Europe (FINDER2)",
+    notes = "Sparse PK dataset of 142 patients (788 observations) pooled from Phase 2 studies FINDER1 (D6997C00004 / 9238IL/0066, n = 70 Japanese) and FINDER2 (D6997C00006 / 8238IL/0068, n = 72 Caucasian); Pharmacometrics Review Table 2 (p. 6; PDF p. 177). Baseline age and weight summary tables for the 142-patient PK subset are not printed in the FDA review. Model fitted by the FDA pharmacometrics reviewer (Model 7 in Pharmacometrics Review Table 6, p. 10; also printed in Clinical Pharmacology Review Table 3, p. 9)."
   )
 
   ini({

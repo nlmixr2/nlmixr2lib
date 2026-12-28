@@ -27,11 +27,11 @@ vanGelder_2021_iohexol_goat_pig <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-varying across occasions; animals grew over the study",
         "(goats 48-84 kg, pigs 34-80 kg; Section 2.1). Enters via fixed",
         "allometric scaling referenced to 70 kg ((WT/70)^0.75 on CL, Q2, Q3;",
@@ -39,14 +39,14 @@ vanGelder_2021_iohexol_goat_pig <- function() {
         "standardized BSA reference in Section 2.4.2).",
         sep = " "
       ),
-      source_name        = "bodyweight"
+      source_name = "bodyweight"
     ),
     RENALIMP = list(
-      description        = "Impaired kidney function (chronic kidney disease) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Impaired kidney function (chronic kidney disease) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (healthy / normal kidney function before renal artery embolization)",
-      notes              = paste(
+      notes = paste(
         "Time-varying within animal across study occasions: 0 = healthy",
         "baseline before renal artery embolization, 1 = uremic / CKD after",
         "~80% unilateral plus complete contralateral renal artery",
@@ -56,27 +56,27 @@ vanGelder_2021_iohexol_goat_pig <- function() {
         "CLCKD pig = 1.67 L/h (RENALIMP = 1).",
         sep = " "
       ),
-      source_name        = "impaired kidney function"
+      source_name = "impaired kidney function"
     ),
     SPECIES_GOAT = list(
-      description        = "Domestic goat species indicator (vs pig reference)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Domestic goat species indicator (vs pig reference)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (pig, Topigs Norsvin)",
-      notes              = paste(
+      notes = paste(
         "Time-fixed per animal: 0 = pig (reference species in Table S1),",
         "1 = goat (Capra aegagrus hircus). Multiplies both CLhealthy and",
         "CLCKD by SPEC = 0.568 (Supplement Table S1 footnote).",
         sep = " "
       ),
-      source_name        = "SPEC (goat)"
+      source_name = "SPEC (goat)"
     ),
     OCC = list(
-      description        = "Study occasion index for inter-occasion variability on clearance",
-      units              = "(count)",
-      type               = "categorical",
+      description = "Study occasion index for inter-occasion variability on clearance",
+      units = "(count)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Integer occasion index (1-6) selecting one of six shared-variance",
         "IOV random-effect slots on log-CL (32.9% CV, Supplement Table S1).",
         "Decomposed into mutually exclusive indicators oc1-oc6 inside model()",
@@ -85,26 +85,26 @@ vanGelder_2021_iohexol_goat_pig <- function() {
         "outside 1-6 switch the IOV term off (typical-occasion clearance).",
         sep = " "
       ),
-      source_name        = "study occasion"
+      source_name = "study occasion"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "iohexol", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "iohexol", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "iohexol", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "iohexol", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "goat (Capra aegagrus hircus) + pig (Topigs Norsvin)",
-    n_subjects     = 8L,
-    n_studies      = 1L,
-    age_range      = "goats: 6-24 months; pigs: 3-8 months",
-    weight_range   = "goats: 48-84 kg; pigs: 34-80 kg",
-    disease_state  = "Healthy (pre-embolization) and chronic kidney disease / uremia (post renal artery embolization)",
-    dose_range     = "1500 mg single IV bolus (5 mL Omnipaque 300 mg/mL) per occasion",
-    regions        = "The Netherlands (UMC Utrecht, Utrecht University, UMC Groningen)",
-    notes          = paste(
+    species = "goat (Capra aegagrus hircus) + pig (Topigs Norsvin)",
+    n_subjects = 8L,
+    n_studies = 1L,
+    age_range = "goats: 6-24 months; pigs: 3-8 months",
+    weight_range = "goats: 48-84 kg; pigs: 34-80 kg",
+    disease_state = "Healthy (pre-embolization) and chronic kidney disease / uremia (post renal artery embolization)",
+    dose_range = "1500 mg single IV bolus (5 mL Omnipaque 300 mg/mL) per occasion",
+    regions = "The Netherlands (UMC Utrecht, Utrecht University, UMC Groningen)",
+    notes = paste(
       "Sections 2.1, 2.2, and 3.1.1: n = 3 white adult goats (13 measurements:",
       "2 healthy in n = 2 goats, 11 CKD in n = 3 goats; 2 measurements",
       "excluded due to suspected extravasation) and n = 5 female Topigs",

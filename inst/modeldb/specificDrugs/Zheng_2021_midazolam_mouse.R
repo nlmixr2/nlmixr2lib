@@ -27,81 +27,81 @@ Zheng_2021_midazolam_mouse <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Current body weight measured 20-23 h after LPS and prior to midazolam administration",
-      units              = "kg",
-      type               = "continuous",
+      description = "Current body weight measured 20-23 h after LPS and prior to midazolam administration",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed over the 3 h PK sampling window. Zheng 2021 Table 1 and",
         "Table 3 report current body weight (CW) in grams (range 5.1-33.7 g,",
         "reference 9.4 g). Canonical WT is in kg, so model() scales by",
         "(WT / 0.0094)^0.75 on CL/F and (WT / 0.0094)^1 on Vd/F."
       ),
-      source_name        = "CW"
+      source_name = "CW"
     ),
     PNA = list(
-      description        = "Postnatal age",
-      units              = "months",
-      type               = "continuous",
+      description = "Postnatal age",
+      units = "months",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-fixed over the 3 h PK sampling window. Zheng 2021 Eq. 2 and",
         "Table 3 express PNA in days (cohort range 9-42 days, median 18 days).",
         "Canonical PNA is in months, so model() converts to days via",
         "pna_d <- PNA * 30.4375 before evaluating F_PNA-CL and F_PNA-Vd."
       ),
-      source_name        = "PNA"
+      source_name = "PNA"
     ),
     DOSE_LIPOPOLYSACCHARIDE_MGKG = list(
-      description        = "Intraperitoneal lipopolysaccharide (LPS) inflammatory-challenge dose administered 20-23 h before midazolam",
-      units              = "mg/kg",
-      type               = "continuous",
+      description = "Intraperitoneal lipopolysaccharide (LPS) inflammatory-challenge dose administered 20-23 h before midazolam",
+      units = "mg/kg",
+      type = "continuous",
       reference_category = "0 mg/kg (saline control)",
-      notes              = paste(
+      notes = paste(
         "Studied levels are 0 (saline control), 2, and 5 mg/kg IP (Table 1 and",
         "Table 3). Enters CL/F categorically as F_LPS = 1 at 0 mg/kg,",
         "cov_lps2_cl (0.991) at 2 mg/kg, and cov_lps5_cl (0.859) at 5 mg/kg.",
         "Values other than 2 or 5 mg/kg default to the control multiplier of 1."
       ),
-      source_name        = "LPS"
+      source_name = "LPS"
     )
   )
 
   covariatesDataExcluded <- list(
     SAA1 = list(
-      description        = "Plasma serum amyloid A protein 1 concentration measured 20-23 h after LPS administration",
-      units              = "ug/mL",
-      type               = "continuous",
+      description = "Plasma serum amyloid A protein 1 concentration measured 20-23 h after LPS administration",
+      units = "ug/mL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in forward selection on CL/F (Table 2; delta OFV = 2.1,",
         "P > 0.05) and not retained in the final model. Table 1 medians",
         "(ranges): 0.96 (0.14-4.22) ug/mL control, 105.75 (26.62-268.33) ug/mL",
         "LPS 2 mg/kg, and 276.61 (74.82-851.75) ug/mL LPS 5 mg/kg."
       ),
-      source_name        = "SAA1"
+      source_name = "SAA1"
     )
   )
 
   compartmentData <- list(
-    depot   = list(analyte = "midazolam", units = "ug", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "midazolam", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "midazolam", units = "ug", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "mouse (Swiss)",
-    n_subjects     = 220L,
-    n_studies      = 1L,
-    n_samples      = 354L,
-    age_range      = "9-42 days PNA",
-    age_median     = "18 days PNA",
-    ga_range       = "19-21 days gestational age at birth",
-    weight_range   = "5.1-33.7 g current body weight (5.33-33.1 g pre-LPS)",
-    weight_median  = "10.4 g control, 9.3 g LPS 2 mg/kg, 9.2 g LPS 5 mg/kg (model reference 9.4 g)",
+    species = "mouse (Swiss)",
+    n_subjects = 220L,
+    n_studies = 1L,
+    n_samples = 354L,
+    age_range = "9-42 days PNA",
+    age_median = "18 days PNA",
+    ga_range = "19-21 days gestational age at birth",
+    weight_range = "5.1-33.7 g current body weight (5.33-33.1 g pre-LPS)",
+    weight_median = "10.4 g control, 9.3 g LPS 2 mg/kg, 9.2 g LPS 5 mg/kg (model reference 9.4 g)",
     sex_female_pct = NA_real_,
-    disease_state  = "LPS-induced systemic inflammation (2 or 5 mg/kg IP 20-23 h pre-dose) vs saline control",
-    dose_range     = "0.2 mg/kg midazolam SC single dose (50 uL for PNA <= 18 d; 100 uL for PNA > 18 d)",
-    notes          = paste(
+    disease_state = "LPS-induced systemic inflammation (2 or 5 mg/kg IP 20-23 h pre-dose) vs saline control",
+    dose_range = "0.2 mg/kg midazolam SC single dose (50 uL for PNA <= 18 d; 100 uL for PNA > 18 d)",
+    notes = paste(
       "Table 1 and Methods ('Inflammatory Mouse Model', 'Pharmacokinetic",
       "Study'): 220 Swiss mice (77 saline control, 77 LPS 2 mg/kg, 66 LPS",
       "5 mg/kg; 9-day-old mice were not available in the 5 mg/kg LPS group due",

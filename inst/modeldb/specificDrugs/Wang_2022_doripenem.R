@@ -13,17 +13,17 @@ Wang_2022_doripenem <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    central     = list(analyte = "doripenem", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "doripenem", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "doripenem", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Wang 2022 Table 1: mean 61.3 kg (SD 9.71 kg, n = 12).",
         "Table 4 reports theta_BW on Vp = 0.713 (bootstrap median 0.700,",
         "95% CI 0.246-0.987) without printing the explicit covariate",
@@ -31,98 +31,98 @@ Wang_2022_doripenem <- function() {
         "(WT / 61.3)^cov_wt_vp referenced to the Table 1 cohort mean weight",
         "(61.3 kg)."
       ),
-      source_name        = "BW"
+      source_name = "BW"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained. Table 1 mean 30.5 years (SD 7.17; eligibility 18-45 years)."
+      notes = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained. Table 1 mean 30.5 years (SD 7.17; eligibility 18-45 years)."
     ),
     SEXF = list(
-      description        = "Biological sex, 1 = female",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Biological sex, 1 = female",
+      units = "(binary)",
+      type = "binary",
       reference_category = "male",
-      notes              = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained. Table 1: 6 male, 6 female (50% female)."
+      notes = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained. Table 1: 6 male, 6 female (50% female)."
     ),
     CRCL = list(
-      description        = "Cockcroft-Gault creatinine clearance",
-      units              = "mL/min",
-      type               = "continuous",
+      description = "Cockcroft-Gault creatinine clearance",
+      units = "mL/min",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL in Wang 2022 Section 4.5 (source name Ccr); not retained because healthy subjects had a narrow range (Table 1 mean 120 mL/min, SD 17.3)."
+      notes = "Screened on CL in Wang 2022 Section 4.5 (source name Ccr); not retained because healthy subjects had a narrow range (Table 1 mean 120 mL/min, SD 17.3)."
     ),
     CREAT = list(
-      description        = "Serum creatinine",
-      units              = "umol/L",
-      type               = "continuous",
+      description = "Serum creatinine",
+      units = "umol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL in Wang 2022 Section 4.5 (source name SCR); not retained."
+      notes = "Screened on CL in Wang 2022 Section 4.5 (source name SCR); not retained."
     ),
     WBC = list(
-      description        = "White blood cell count",
-      units              = "10^9 cells/L",
-      type               = "continuous",
+      description = "White blood cell count",
+      units = "10^9 cells/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
+      notes = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
     ),
     TPRO = list(
-      description        = "Total serum protein",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Total serum protein",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
+      notes = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
     ),
     ALB = list(
-      description        = "Serum albumin",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Serum albumin",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
+      notes = "Screened on CL, Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
     ),
     ALT = list(
-      description        = "Alanine aminotransferase",
-      units              = "U/L",
-      type               = "continuous",
+      description = "Alanine aminotransferase",
+      units = "U/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL in Wang 2022 Section 4.5; not retained."
+      notes = "Screened on CL in Wang 2022 Section 4.5; not retained."
     ),
     TBILI = list(
-      description        = "Total bilirubin",
-      units              = "umol/L",
-      type               = "continuous",
+      description = "Total bilirubin",
+      units = "umol/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on CL in Wang 2022 Section 4.5 (source name TBIL); not retained."
+      notes = "Screened on CL in Wang 2022 Section 4.5 (source name TBIL); not retained."
     ),
     HGB = list(
-      description        = "Hemoglobin",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Hemoglobin",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened on Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
+      notes = "Screened on Vc, Vp, and Q in Wang 2022 Section 4.5; not retained."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 12L,
-    n_studies      = 1L,
-    age_range      = "18-45 years (eligibility); mean 30.5 years (SD 7.17)",
-    weight_range   = "mean 61.3 kg (SD 9.71)",
-    height_range   = "mean 164 cm (SD 9.59)",
-    bmi_range      = "mean 22.8 kg/m^2 (SD 2.08)",
+    species = "human",
+    n_subjects = 12L,
+    n_studies = 1L,
+    age_range = "18-45 years (eligibility); mean 30.5 years (SD 7.17)",
+    weight_range = "mean 61.3 kg (SD 9.71)",
+    height_range = "mean 164 cm (SD 9.59)",
+    bmi_range = "mean 22.8 kg/m^2 (SD 2.08)",
     sex_female_pct = 50,
     race_ethnicity = c(Chinese = 100),
-    disease_state  = "Healthy Chinese adult volunteers",
+    disease_state = "Healthy Chinese adult volunteers",
     renal_function = "Cockcroft-Gault Ccr mean 120 mL/min (SD 17.3)",
-    dose_range     = "Single IV infusions of 0.25 g, 0.5 g, and 1.0 g over 1 h (randomized 3-period crossover, 7-day washout) followed by 1.0 g over 4 h in the same 12 subjects",
-    regions        = "China (Phase I Clinical Trial Center, Huashan Hospital affiliated to Fudan University, Shanghai; CTR20180182)",
-    notes          = paste(
+    dose_range = "Single IV infusions of 0.25 g, 0.5 g, and 1.0 g over 1 h (randomized 3-period crossover, 7-day washout) followed by 1.0 g over 4 h in the same 12 subjects",
+    regions = "China (Phase I Clinical Trial Center, Huashan Hospital affiliated to Fudan University, Shanghai; CTR20180182)",
+    notes = paste(
       "Baseline demographics from Wang 2022 Table 1 (n = 12; 6 male, 6 female).",
       "Dense plasma sampling pre-dose and at 15, 30, 45, 60, 75, 90, 105, 120,",
       "180, 240, 360, 480, 600, and 720 min post-infusion start (Section 4.3).",

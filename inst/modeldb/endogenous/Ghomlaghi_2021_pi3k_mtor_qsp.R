@@ -79,8 +79,18 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    insr = list(analyte = "unphosphorylated insulin receptor (INSR)", units = "nM", specimen = "tissue", verified = TRUE),
-    pinsr = list(analyte = "phosphorylated insulin receptor (pINSR)", units = "nM", specimen = "tissue", verified = TRUE),
+    insr = list(
+      analyte = "unphosphorylated insulin receptor (INSR)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    pinsr = list(
+      analyte = "phosphorylated insulin receptor (pINSR)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     irs = list(analyte = "unphosphorylated IRS1/2", units = "nM", specimen = "tissue", verified = TRUE),
     pirs = list(analyte = "phosphorylated IRS1/2 (pIRS1/2)", units = "nM", specimen = "tissue", verified = TRUE),
     otud7b = list(analyte = "inactive OTUD7B deubiquitinase", units = "nM", specimen = "tissue", verified = TRUE),
@@ -90,13 +100,28 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
     raptor = list(analyte = "free Raptor subunit", units = "nM", specimen = "tissue", verified = TRUE),
     sin1 = list(analyte = "free SIN1 subunit", units = "nM", specimen = "tissue", verified = TRUE),
     mtorc2 = list(analyte = "inactive assembled mTORC2 complex", units = "nM", specimen = "tissue", verified = TRUE),
-    pmtorc2 = list(analyte = "active phosphorylated mTORC2 complex", units = "nM", specimen = "tissue", verified = TRUE),
+    pmtorc2 = list(
+      analyte = "active phosphorylated mTORC2 complex",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     mtorc1 = list(analyte = "inactive assembled mTORC1 complex", units = "nM", specimen = "tissue", verified = TRUE),
-    pmtorc1 = list(analyte = "active phosphorylated mTORC1 complex", units = "nM", specimen = "tissue", verified = TRUE),
+    pmtorc1 = list(
+      analyte = "active phosphorylated mTORC1 complex",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     akt = list(analyte = "unphosphorylated AKT", units = "nM", specimen = "tissue", verified = TRUE),
     pakt473 = list(analyte = "Ser473-monophosphorylated AKT", units = "nM", specimen = "tissue", verified = TRUE),
     pakt308 = list(analyte = "Thr308-monophosphorylated AKT", units = "nM", specimen = "tissue", verified = TRUE),
-    ppakt = list(analyte = "Thr308/Ser473-diphosphorylated AKT (ppAKT)", units = "nM", specimen = "tissue", verified = TRUE),
+    ppakt = list(
+      analyte = "Thr308/Ser473-diphosphorylated AKT (ppAKT)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     s6k1 = list(analyte = "unphosphorylated S6K1", units = "nM", specimen = "tissue", verified = TRUE),
     ps6k1 = list(analyte = "Thr389-phosphorylated S6K1 (pS6K1)", units = "nM", specimen = "tissue", verified = TRUE),
     tsc2 = list(analyte = "unphosphorylated active TSC2", units = "nM", specimen = "tissue", verified = TRUE),

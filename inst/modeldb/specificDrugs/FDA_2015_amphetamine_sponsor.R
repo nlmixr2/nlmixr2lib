@@ -37,14 +37,14 @@ FDA_2015_amphetamine_sponsor <- function() {
 
   compartmentData <- list(
     depot = list(
-      analyte  = "d-amphetamine",
-      units    = "ug",
+      analyte = "d-amphetamine",
+      units = "ug",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "d-amphetamine",
-      units    = "ug",
+      analyte = "d-amphetamine",
+      units = "ug",
       specimen = "plasma",
       verified = TRUE
     )
@@ -52,24 +52,24 @@ FDA_2015_amphetamine_sponsor <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power-law allometric scaling on CL/F and V/F normalized to 70 kg: CL/F = tvCL * (WT / 70)^cov_wt_cl and V/F = tvV * (WT / 70)^cov_wt_vc (Appendix 3.1 Section 3.2, PDF p. 34).",
-      source_name        = "wt"
+      notes = "Power-law allometric scaling on CL/F and V/F normalized to 70 kg: CL/F = tvCL * (WT / 70)^cov_wt_cl and V/F = tvV * (WT / 70)^cov_wt_vc (Appendix 3.1 Section 3.2, PDF p. 34).",
+      source_name = "wt"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 41L,
-    n_studies      = 2L,
+    species = "human",
+    n_subjects = 41L,
+    n_studies = 2L,
     n_observations = 1178L,
-    age_range      = "6-54 years (children 6-12 years, n = 12; adults 18-54 years, n = 29)",
-    age_median     = "adults 40 years (Study 2014-3401); children 10 years safety / 9 years PK (Study TRI102-PPK-200)",
-    weight_range   = "children 19.5-71.7 kg (43.0-158.0 lb, Study TRI102-PPK-200); adult weights not tabulated in review",
-    weight_median  = "children 30.2 kg safety / 28.6 kg d-amp PK / 29.9 kg l-amp PK; adult median not tabulated",
+    age_range = "6-54 years (children 6-12 years, n = 12; adults 18-54 years, n = 29)",
+    age_median = "adults 40 years (Study 2014-3401); children 10 years safety / 9 years PK (Study TRI102-PPK-200)",
+    weight_range = "children 19.5-71.7 kg (43.0-158.0 lb, Study TRI102-PPK-200); adult weights not tabulated in review",
+    weight_median = "children 30.2 kg safety / 28.6 kg d-amp PK / 29.9 kg l-amp PK; adult median not tabulated",
     sex_female_pct = 48.8,
     race_ethnicity = paste(
       "Study 2014-3401 (Treatment A fasted, N = 30 treated / 29 PK): White 9",
@@ -78,8 +78,8 @@ FDA_2015_amphetamine_sponsor <- function() {
       "3 (25.0%), Non-Hispanic/Latino 9 (75.0%).",
       sep = " "
     ),
-    disease_state  = "Healthy adults (Study 2014-3401, n = 29) and children aged 6-12 years with ADHD (Study TRI102-PPK-200, n = 12)",
-    dose_range     = paste(
+    disease_state = "Healthy adults (Study 2014-3401, n = 29) and children aged 6-12 years with ADHD (Study TRI102-PPK-200, n = 12)",
+    dose_range = paste(
       "Single fasted oral dose of amphetamine ER oral suspension (3.2:1",
       "d-:l-amphetamine ratio): 18.8 mg total amphetamine base (14,323.810 ug",
       "d-amphetamine + 4,476.190 ug l-amphetamine) in adults (Study 2014-3401)",
@@ -87,8 +87,8 @@ FDA_2015_amphetamine_sponsor <- function() {
       "ug l-amphetamine) in children (Study TRI102-PPK-200).",
       sep = " "
     ),
-    regions        = "United States (Study 2014-3401 conducted in St. Charles, MO)",
-    notes          = paste(
+    regions = "United States (Study 2014-3401 conducted in St. Charles, MO)",
+    notes = paste(
       "Pooled fasted single-dose data from Study 2014-3401 (29 adults, samples",
       "pre-dose and 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 24, 36, 48, 60 h)",
       "and Study TRI102-PPK-200 (12 children, samples pre-dose and 1, 3, 4, 6, 8,",

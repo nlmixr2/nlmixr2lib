@@ -21,16 +21,16 @@ GomezSegura_2022_carprofen_swine <- function() {
   )
   vignette <- "GomezSegura_2022_carprofen_swine"
   units <- list(
-    time          = "h",
-    dosing        = "mg",
+    time = "h",
+    dosing = "mg",
     concentration = "ug/mL"
   )
 
   # State amounts are in mg and volumes in L, so central / vc is in
   # mg/L == ug/mL (matching the assay and Table 4 / Figures 1-4).
   compartmentData <- list(
-    depot       = list(analyte = "carprofen", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "carprofen", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "carprofen", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "carprofen", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "carprofen", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
@@ -38,32 +38,32 @@ GomezSegura_2022_carprofen_swine <- function() {
 
   covariatesDataExcluded <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Evaluated as a power covariate (either estimated exponent or fixed",
         "allometric exponents 0.75 on CL/CLD and 1 on Vc/Vp standardized to",
         "70 kg; Section 2.6.3) but not retained in the final model because",
         "the small sample size (n = 4) did not support it (Section 3.4.2)."
       ),
-      source_name        = "bodyweight"
+      source_name = "bodyweight"
     )
   )
 
   population <- list(
-    species        = "swine (Yorkshire-Landrace)",
-    n_subjects     = 4L,
-    n_studies      = 1L,
-    weight_range   = "25-50 kg",
-    weight_mean    = "31.5 kg",
+    species = "swine (Yorkshire-Landrace)",
+    n_subjects = 4L,
+    n_studies = 1L,
+    weight_range = "25-50 kg",
+    weight_mean = "31.5 kg",
     sex_female_pct = 50,
-    disease_state  = "Healthy anesthetized swine (two-period IV/IM crossover study)",
-    dose_range     = "4 mg/kg single-dose IV and 4 mg/kg single-dose IM (Rimadyl 50 mg/mL) separated by a 7-day washout",
-    regions        = "Spain (Bellvitge animal facility, University of Barcelona)",
+    disease_state = "Healthy anesthetized swine (two-period IV/IM crossover study)",
+    dose_range = "4 mg/kg single-dose IV and 4 mg/kg single-dose IM (Rimadyl 50 mg/mL) separated by a 7-day washout",
+    regions = "Spain (Bellvitge animal facility, University of Barcelona)",
     n_observations = 73L,
-    notes          = paste(
+    notes = paste(
       "Two-period crossover design in 4 Yorkshire-Landrace swine (2 males,",
       "2 females; body weight 25-50 kg, mean 31.5 kg; one animal approximately",
       "50% heavier than the sample mean). Simultaneous NONMEM 7.4 (SAEM/IMP)",

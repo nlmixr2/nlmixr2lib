@@ -28,25 +28,25 @@ Hagemann_2022_leap2 <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "LEAP2",
-      units    = "nmol",
+      analyte = "LEAP2",
+      units = "nmol",
       specimen = "plasma",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 8L,
-    n_studies      = 1L,
-    age_range      = "18-25 years (inclusion criteria; full crossover cohort n = 20 median 23, IQR 20-25 years)",
-    weight_range   = "full crossover cohort n = 20 median 80.3 kg (IQR 74.9-88.2 kg); PK substudy n = 8 not tabulated separately",
+    species = "human",
+    n_subjects = 8L,
+    n_studies = 1L,
+    age_range = "18-25 years (inclusion criteria; full crossover cohort n = 20 median 23, IQR 20-25 years)",
+    weight_range = "full crossover cohort n = 20 median 80.3 kg (IQR 74.9-88.2 kg); PK substudy n = 8 not tabulated separately",
     sex_female_pct = 0,
     race_ethnicity = c(White = 100),
-    disease_state  = "healthy lean young men",
-    dose_range     = "IV LEAP2 infusion: 10 min loading at ~101 pmol/kg/min followed by 110 min maintenance at ~25 pmol/kg/min (120 min infusion + 150 min wash-out)",
-    regions        = "Denmark (Copenhagen University Hospital - Herlev and Gentofte)",
-    notes          = paste(
+    disease_state = "healthy lean young men",
+    dose_range = "IV LEAP2 infusion: 10 min loading at ~101 pmol/kg/min followed by 110 min maintenance at ~25 pmol/kg/min (120 min infusion + 150 min wash-out)",
+    regions = "Denmark (Copenhagen University Hospital - Herlev and Gentofte)",
+    notes = paste(
       "Eight healthy young Caucasian men recruited from the 20-subject",
       "randomized, double-blind, placebo-controlled crossover trial (Table 1;",
       "inclusion BMI 20-30 kg/m^2, full cohort median BMI 23.1 [IQR 22.3-25.0]",

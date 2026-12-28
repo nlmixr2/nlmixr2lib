@@ -107,7 +107,12 @@ Rump_2022_radioiodine_pbpk <- function() {
     salivary_stable = list(analyte = "iodide", units = "umol", specimen = "tissue", verified = TRUE),
     gastric_mucosa_stable = list(analyte = "iodide", units = "umol", specimen = "tissue", verified = TRUE),
     stomach_stable = list(analyte = "iodide", units = "umol", specimen = "administration site", verified = TRUE),
-    small_intestine_stable = list(analyte = "iodide", units = "umol", specimen = "administration site", verified = TRUE),
+    small_intestine_stable = list(
+      analyte = "iodide",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     upper_large_intestine_stable = list(analyte = "iodide", units = "umol", specimen = "faeces", verified = TRUE),
     lower_large_intestine_stable = list(analyte = "iodide", units = "umol", specimen = "faeces", verified = TRUE),
     other_iodide_stable = list(analyte = "iodide", units = "umol", specimen = "tissue", verified = TRUE),

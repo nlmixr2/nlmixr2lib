@@ -14,7 +14,12 @@ Jamois_2021_rituximab <- function() {
     depot = list(analyte = "rituximab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "rituximab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "rituximab", units = "mg", specimen = "serum", verified = TRUE),
-    target = list(analyte = "non-renewable CD20 target pool", units = "unitless", specimen = "not applicable", verified = TRUE)
+    target = list(
+      analyte = "non-renewable CD20 target pool",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list(

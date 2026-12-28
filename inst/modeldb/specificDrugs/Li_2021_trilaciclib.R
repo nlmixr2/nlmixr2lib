@@ -35,51 +35,51 @@ Li_2021_trilaciclib <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "trilaciclib", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "trilaciclib", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "trilaciclib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "trilaciclib", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "trilaciclib", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "trilaciclib", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Individual body weight across species (mouse, rat, beagle dog,",
         "human; Online Resource 4b plots CWRES vs body weight from <0.1 kg",
         "to ~70 kg). Scales CL and central volume as WT^cov_wt_cl and",
         "WT^cov_wt_vc with 1 kg reference weight (Online Resource 3 reports CL",
         "in L/(kg*h) and V in L/kg)."
       ),
-      source_name        = "Weight"
+      source_name = "Weight"
     )
   )
 
   population <- list(
-    species        = "mouse + rat + dog (beagle) + human",
-    n_subjects     = 191L,
-    n_studies      = 8L,
-    age_range      = "18-60 years (human Study G1T28-1-01 eligibility; preclinical animal ages not reported)",
-    weight_range   = ">=50 kg (human Study G1T28-1-01 eligibility; ~0.02-70 kg across all four species in Online Resource 4b)",
-    disease_state  = paste(
+    species = "mouse + rat + dog (beagle) + human",
+    n_subjects = 191L,
+    n_studies = 8L,
+    age_range = "18-60 years (human Study G1T28-1-01 eligibility; preclinical animal ages not reported)",
+    weight_range = ">=50 kg (human Study G1T28-1-01 eligibility; ~0.02-70 kg across all four species in Online Resource 4b)",
+    disease_state = paste(
       "Healthy preclinical animals (mouse, rat, beagle dog) and healthy human",
       "volunteers (Study G1T28-1-01); Online Resource 6 also reports clinical",
       "NCA for patients with extensive-stage small cell lung cancer in Phase",
       "Ib/IIa Studies G1T28-02 and G1T28-03.",
       sep = " "
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Mouse: 150 mg/kg single oral or 50-100 mg/kg IP infusion;",
       "Rat: 10, 50, or 150 mg/kg 30-min IV infusion daily x 7 days;",
       "Dog: 10, 25, or 62.5 mg/kg single 30-min IV infusion and 5, 15, or 45 mg/kg 30-min IV infusion daily x 7 days;",
       "Human (Study G1T28-1-01): 6, 12, 24, 48, 96, or 192 mg/m2 single 30-min IV infusion (n = 36 active).",
       sep = " "
     ),
-    regions        = "United States (G1 Therapeutics; single-center Phase I study G1T28-1-01)",
-    notes          = paste(
+    regions = "United States (G1 Therapeutics; single-center Phase I study G1T28-1-01)",
+    notes = paste(
       "Pooled four-species PK dataset: 1628 PK observations from 191",
       "individuals across 8 studies (Online Resources 1 and 2): 1 rat IV",
       "study, 4 dog IV studies, 1 mouse oral study, 1 mouse IP study, and",

@@ -25,18 +25,18 @@ Julg_2022_pgdm1400_hivUninfected <- function() {
   # serum concentrations assayed by anti-idiotype BAMA in ug/mL) and IV dosing
   # in mg (3, 10, or 30 mg/kg over ~60 min into central).
   compartmentData <- list(
-    central     = list(analyte = "PGDM1400", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "PGDM1400", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PGDM1400", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species        = "human",
-    n_subjects     = 18L,
-    n_studies      = 1L,
-    age_range      = "20-49 years (active HIV-uninfected cohort; Table 1)",
-    age_mean       = "27.1 years",
+    species = "human",
+    n_subjects = 18L,
+    n_studies = 1L,
+    age_range = "20-49 years (active HIV-uninfected cohort; Table 1)",
+    age_mean = "27.1 years",
     bmi_eligibility = ">18 and <35 kg/m^2 (Methods, Study participants)",
     sex_female_pct = 44.4,
     race_ethnicity = c(
@@ -47,11 +47,11 @@ Julg_2022_pgdm1400_hivUninfected <- function() {
       Unknown = 5.6
     ),
     ethnicity_hispanic_pct = 11.1,
-    disease_state  = "HIV-1-uninfected healthy adults at low risk for HIV infection",
-    dose_range     = "Single 60-min IV infusion of 3, 10, or 30 mg/kg PGDM1400 alone (Group 1, n = 9 active) or sequentially with PGT121 at matching doses (Group 2, n = 9 active)",
-    regions        = "United States (Beth Israel Deaconess Medical Center, Boston, MA; NCT03205917)",
-    assay          = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.240 ug/mL for PGDM1400 in HIV-uninfected participants",
-    notes          = "Baseline demographics from Julg 2022 Table 1 (active HIV-uninfected column, n = 18; 6 additional placebo recipients were excluded from PK modeling). PopPK parameter estimates from Supplemental Table 5 (Monolix 2019R1 SAEM). No covariates were included in the final popPK model; Group 1 vs Group 2 comparisons of empirical Bayes estimates are reported in Supplemental Table 8."
+    disease_state = "HIV-1-uninfected healthy adults at low risk for HIV infection",
+    dose_range = "Single 60-min IV infusion of 3, 10, or 30 mg/kg PGDM1400 alone (Group 1, n = 9 active) or sequentially with PGT121 at matching doses (Group 2, n = 9 active)",
+    regions = "United States (Beth Israel Deaconess Medical Center, Boston, MA; NCT03205917)",
+    assay = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.240 ug/mL for PGDM1400 in HIV-uninfected participants",
+    notes = "Baseline demographics from Julg 2022 Table 1 (active HIV-uninfected column, n = 18; 6 additional placebo recipients were excluded from PK modeling). PopPK parameter estimates from Supplemental Table 5 (Monolix 2019R1 SAEM). No covariates were included in the final popPK model; Group 1 vs Group 2 comparisons of empirical Bayes estimates are reported in Supplemental Table 8."
   )
 
   ini({

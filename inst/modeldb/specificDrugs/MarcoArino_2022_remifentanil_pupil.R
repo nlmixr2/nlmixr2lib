@@ -83,7 +83,12 @@ MarcoArino_2022_remifentanil_pupil <- function() {
 
   compartmentData <- list(
     effect = list(analyte = "remifentanil", units = "ng/mL", specimen = "not applicable", verified = TRUE),
-    nociceptor_activation = list(analyte = "activated nociceptors", units = "unitless", specimen = "not applicable", verified = TRUE),
+    nociceptor_activation = list(
+      analyte = "activated nociceptors",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     pupil_diameter = list(analyte = "pupil diameter", units = "mm", specimen = "not applicable", verified = TRUE)
   )
 

@@ -36,8 +36,8 @@ FDA_2021_avapritinib_mttr <- function() {
 
   compartmentData <- list(
     cumhaz = list(
-      analyte  = "morphologic response cumulative hazard",
-      units    = NA_character_,
+      analyte = "morphologic response cumulative hazard",
+      units = NA_character_,
       specimen = "not applicable",
       verified = TRUE
     )
@@ -45,37 +45,37 @@ FDA_2021_avapritinib_mttr <- function() {
 
   covariateData <- list(
     CAV = list(
-      description        = "Individual predicted daily average avapritinib plasma concentration (ng/mL)",
-      units              = "ng/mL",
-      type               = "continuous",
+      description = "Individual predicted daily average avapritinib plasma concentration (ng/mL)",
+      units = "ng/mL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Predicted from the companion FDA_2021_avapritinib population PK model (Section 4.2.2). Enters linearly on the log-hazard with slope 0.00311 per ng/mL (Table 15).",
-      source_name        = "Daily Caverage"
+      notes = "Predicted from the companion FDA_2021_avapritinib population PK model (Section 4.2.2). Enters linearly on the log-hazard with slope 0.00311 per ng/mL (Table 15).",
+      source_name = "Daily Caverage"
     ),
     TUMTP_MAST_CELL_LEUK = list(
-      description        = "Mast cell leukemia subtype indicator (1 = MCL, 0 = ASM, SM-AHN, or SSM)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Mast cell leukemia subtype indicator (1 = MCL, 0 = ASM, SM-AHN, or SSM)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Additive -1.27 shift on the log-hazard for patients with MCL compared to ASM, SM-AHN, or SSM (Table 15; n = 17/101 MCL in PPRE population).",
-      source_name        = "MCL"
+      notes = "Additive -1.27 shift on the log-hazard for patients with MCL compared to ASM, SM-AHN, or SSM (Table 15; n = 17/101 MCL in PPRE population).",
+      source_name = "MCL"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 101L,
-    n_studies      = 2L,
-    age_range      = "34-85 years",
-    age_median     = "67 years (mean 65.1, SD 10.6)",
-    weight_range   = "42.5-104.7 kg",
-    weight_median  = "73.8 kg (mean 74.7, SD 15.6)",
-    lbm_range      = "29.6-71.7 kg (median 53.1, mean 52.1, SD 11.6)",
+    species = "human",
+    n_subjects = 101L,
+    n_studies = 2L,
+    age_range = "34-85 years",
+    age_median = "67 years (mean 65.1, SD 10.6)",
+    weight_range = "42.5-104.7 kg",
+    weight_median = "73.8 kg (mean 74.7, SD 15.6)",
+    lbm_range = "29.6-71.7 kg (median 53.1, mean 52.1, SD 11.6)",
     sex_female_pct = 43.6,
     race_ethnicity = c(White = 93.1, Black = 1.0, Asian = 2.0, Other = 4.0),
-    disease_state  = "Systemic mastocytosis, Pure Pathologic Response-Evaluable (PPRE) population: SM-AHN (n = 72, 71.3%), MCL (n = 17, 16.8%), ASM (n = 10, 9.9%), SSM (n = 2, 2.0%)",
-    dose_range     = "30-400 mg QD (48.5% at 200 mg QD, 35.6% at 300 mg QD)",
-    notes          = "PPRE subpopulation of Studies BLU-285-2101 and BLU-285-2202 with RAC-adjudicated diagnosis of ASM, SM-AHN, MCL, or SSM. Baseline demographics from Table 12."
+    disease_state = "Systemic mastocytosis, Pure Pathologic Response-Evaluable (PPRE) population: SM-AHN (n = 72, 71.3%), MCL (n = 17, 16.8%), ASM (n = 10, 9.9%), SSM (n = 2, 2.0%)",
+    dose_range = "30-400 mg QD (48.5% at 200 mg QD, 35.6% at 300 mg QD)",
+    notes = "PPRE subpopulation of Studies BLU-285-2101 and BLU-285-2202 with RAC-adjudicated diagnosis of ASM, SM-AHN, MCL, or SSM. Baseline demographics from Table 12."
   )
 
   ini({

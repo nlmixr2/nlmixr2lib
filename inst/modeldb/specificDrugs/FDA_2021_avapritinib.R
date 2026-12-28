@@ -33,146 +33,212 @@ FDA_2021_avapritinib <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit1    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit2    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit3    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit4    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    transit5    = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit1 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit2 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit3 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit4 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    transit5 = list(analyte = "avapritinib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "avapritinib", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     LBM = list(
-      description        = "Lean body weight at baseline",
-      units              = "kg",
-      type               = "continuous",
+      description = "Lean body weight at baseline",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power-scaled on Vc/F as (LBM / 55.6)^0.37 with exponent fixed to 0.37 from the base model (Tables 5 and 6). Reference value 55.6 kg is the overall dataset median lean body weight (Table 3; Figures 9-13 reference patient).",
-      source_name        = "LBW"
+      notes = "Power-scaled on Vc/F as (LBM / 55.6)^0.37 with exponent fixed to 0.37 from the base model (Tables 5 and 6). Reference value 55.6 kg is the overall dataset median lean body weight (Table 3; Figures 9-13 reference patient).",
+      source_name = "LBW"
     ),
     FORM_CAPSULE = list(
-      description        = "Dosage formulation indicator (1 = capsule, 0 = tablet)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Dosage formulation indicator (1 = capsule, 0 = tablet)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Tablet (0) routes through 4 additional transit compartments (depot -> transit1..transit4 -> central) with typical KTR 3.31 1/h; capsule (1) routes through 5 additional transit compartments (depot -> transit1..transit5 -> central) with typical KTR 3.79 1/h (Section 4.1.2, Tables 5 and 6).",
-      source_name        = "FORM"
+      notes = "Tablet (0) routes through 4 additional transit compartments (depot -> transit1..transit4 -> central) with typical KTR 3.31 1/h; capsule (1) routes through 5 additional transit compartments (depot -> transit1..transit5 -> central) with typical KTR 3.79 1/h (Section 4.1.2, Tables 5 and 6).",
+      source_name = "FORM"
     ),
     TUMTP_SM = list(
-      description        = "Systemic mastocytosis disease status indicator (1 = SM, 0 = healthy volunteer or GIST)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Systemic mastocytosis disease status indicator (1 = SM, 0 = healthy volunteer or GIST)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Mutually exclusive with TUMTP_GIST; both = 0 selects healthy volunteers. Shifts baseline CL/F by 1.34-fold, activates the time-dependent Emax decrease on CL/F (IMAX = 0.381, IT50 = 211 h), shifts KTR by 1.23-fold, and sets relative bioavailability F to 0.656.",
-      source_name        = "DSSTAT (SM)"
+      notes = "Mutually exclusive with TUMTP_GIST; both = 0 selects healthy volunteers. Shifts baseline CL/F by 1.34-fold, activates the time-dependent Emax decrease on CL/F (IMAX = 0.381, IT50 = 211 h), shifts KTR by 1.23-fold, and sets relative bioavailability F to 0.656.",
+      source_name = "DSSTAT (SM)"
     ),
     TUMTP_GIST = list(
-      description        = "Gastrointestinal stromal tumor disease status indicator (1 = GIST, 0 = healthy volunteer or SM)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Gastrointestinal stromal tumor disease status indicator (1 = GIST, 0 = healthy volunteer or SM)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Mutually exclusive with TUMTP_SM; both = 0 selects healthy volunteers. Sets relative bioavailability F to 0.818.",
-      source_name        = "DSSTAT (GIST)"
+      notes = "Mutually exclusive with TUMTP_SM; both = 0 selects healthy volunteers. Sets relative bioavailability F to 0.818.",
+      source_name = "DSSTAT (GIST)"
     ),
     CONMED_PPI = list(
-      description        = "Concomitant proton pump inhibitor use for >= 5 consecutive days prior to PK sampling (1 = yes, 0 = no)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Concomitant proton pump inhibitor use for >= 5 consecutive days prior to PK sampling (1 = yes, 0 = no)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Multiplies relative bioavailability F by 0.769 (fixed from base model) and transit absorption rate constant KTR by 0.85 (Section 4.1.2, Tables 5 and 6).",
-      source_name        = "PPI"
+      notes = "Multiplies relative bioavailability F by 0.769 (fixed from base model) and transit absorption rate constant KTR by 0.85 (Section 4.1.2, Tables 5 and 6).",
+      source_name = "PPI"
     ),
     RACE_BLACK = list(
-      description        = "Black or African American race indicator (1 = Black/African American, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Black or African American race indicator (1 = Black/African American, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Multiplies CL/F by 1.25 (Tables 5 and 6). Paired with RACE_ASIAN so both = 0 selects White / Other reference.",
-      source_name        = "RACE (Black)"
+      notes = "Multiplies CL/F by 1.25 (Tables 5 and 6). Paired with RACE_ASIAN so both = 0 selects White / Other reference.",
+      source_name = "RACE (Black)"
     ),
     RACE_ASIAN = list(
-      description        = "Asian race indicator (1 = Asian, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Asian race indicator (1 = Asian, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Multiplies CL/F by 0.835 (Tables 5 and 6; 95% CI 0.492-1.178 includes 1.0, n = 25/487). Paired with RACE_BLACK so both = 0 selects White / Other reference.",
-      source_name        = "RACE (Asian)"
+      notes = "Multiplies CL/F by 0.835 (Tables 5 and 6; 95% CI 0.492-1.178 includes 1.0, n = 25/487). Paired with RACE_BLACK so both = 0 selects White / Other reference.",
+      source_name = "RACE (Asian)"
     ),
     SEXF = list(
-      description        = "Biological sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Biological sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Multiplies CL/F by 0.924 (Tables 5 and 6; 95% CI 0.8215-1.027 includes 1.0).",
-      source_name        = "SEX"
+      notes = "Multiplies CL/F by 0.924 (Tables 5 and 6; 95% CI 0.8215-1.027 includes 1.0).",
+      source_name = "SEX"
     ),
     OCC = list(
-      description        = "PK sampling occasion indicator (1 = Cycle 1 Day 1 post-dose, 2 = Cycle 1 Day 15 post-dose, 3 = any other time point)",
-      units              = "(count)",
-      type               = "categorical",
+      description = "PK sampling occasion indicator (1 = Cycle 1 Day 1 post-dose, 2 = Cycle 1 Day 15 post-dose, 3 = any other time point)",
+      units = "(count)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = "Selects one of three equal-variance between-occasion variability (BOV) terms on relative bioavailability F (omega^2 = 0.0629, CV 25.08%) and KTR (omega^2 = 0.0942, CV 30.69%) per Section 4.1.2 and Table 6.",
-      source_name        = "OCC"
+      notes = "Selects one of three equal-variance between-occasion variability (BOV) terms on relative bioavailability F (omega^2 = 0.0629, CV 25.08%) and KTR (omega^2 = 0.0942, CV 30.69%) per Section 4.1.2 and Table 6.",
+      source_name = "OCC"
     ),
     STUDY_BLU285_0105 = list(
-      description        = "Study BLU-285-0105 healthy-volunteer bioequivalence study indicator (1 = BLU-285-0105, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Study BLU-285-0105 healthy-volunteer bioequivalence study indicator (1 = BLU-285-0105, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Selects Study BLU-285-0105 proportional residual error SD 0.1841 (Table 6 Sigma(2) = 0.0339). When all three STUDY_* indicators are 0, Studies BLU-285-0101/BLU-285-0102 residual error SD 0.1709 applies.",
-      source_name        = "STUDY (BLU-285-0105)"
+      notes = "Selects Study BLU-285-0105 proportional residual error SD 0.1841 (Table 6 Sigma(2) = 0.0339). When all three STUDY_* indicators are 0, Studies BLU-285-0101/BLU-285-0102 residual error SD 0.1709 applies.",
+      source_name = "STUDY (BLU-285-0105)"
     ),
     STUDY_BLU285_2101_2202 = list(
-      description        = "Studies BLU-285-2101 / BLU-285-2202 systemic mastocytosis studies indicator (1 = BLU-285-2101 or BLU-285-2202, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Studies BLU-285-2101 / BLU-285-2202 systemic mastocytosis studies indicator (1 = BLU-285-2101 or BLU-285-2202, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Selects Studies BLU-285-2101/BLU-285-2202 proportional residual error SD 0.2309 (Table 6 Sigma(3) = 0.0533).",
-      source_name        = "STUDY (BLU-285-2101/BLU-285-2202)"
+      notes = "Selects Studies BLU-285-2101/BLU-285-2202 proportional residual error SD 0.2309 (Table 6 Sigma(3) = 0.0533).",
+      source_name = "STUDY (BLU-285-2101/BLU-285-2202)"
     ),
     STUDY_BLU285_1101 = list(
-      description        = "Study BLU-285-1101 GIST study indicator (1 = BLU-285-1101, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Study BLU-285-1101 GIST study indicator (1 = BLU-285-1101, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Selects Study BLU-285-1101 proportional residual error SD 0.2617 (Table 6 Sigma(4) = 0.0685).",
-      source_name        = "STUDY (BLU-285-1101)"
+      notes = "Selects Study BLU-285-1101 proportional residual error SD 0.2617 (Table 6 Sigma(4) = 0.0685).",
+      source_name = "STUDY (BLU-285-1101)"
     )
   )
 
   covariatesDataExcluded <- list(
-    AGE = list(description = "Age at baseline", units = "years", type = "continuous", notes = "Evaluated on CL/F and Vc/F in Table 4; not retained in final model.", source_name = "AGE"),
-    WT = list(description = "Total body weight at baseline", units = "kg", type = "continuous", notes = "Evaluated on CL/F and Vc/F in Table 4; LBM retained on Vc/F instead.", source_name = "WT"),
-    CRCL = list(description = "Creatinine clearance at baseline", units = "mL/min", type = "continuous", notes = "Evaluated on CL/F in Table 4; not retained in final model.", source_name = "CRCL"),
-    EGFR = list(description = "Estimated glomerular filtration rate at baseline", units = "mL/min/1.73m^2", type = "continuous", notes = "Evaluated on CL/F in Table 4; not retained in final model.", source_name = "EGFR"),
-    ALT = list(description = "Alanine aminotransferase at baseline", units = "U/L", type = "continuous", notes = "Evaluated on CL/F in Table 4; not retained in final model.", source_name = "ALT"),
-    AST = list(description = "Aspartate aminotransferase at baseline", units = "U/L", type = "continuous", notes = "Evaluated on CL/F in Table 4; not retained in final model.", source_name = "AST"),
-    TBIL = list(description = "Total bilirubin at baseline", units = "umol/L", type = "continuous", notes = "Evaluated on CL/F in Table 4 (source code BILI); not retained in final model.", source_name = "BILI"),
-    ALB = list(description = "Serum albumin at baseline", units = "g/L", type = "continuous", notes = "Evaluated on CL/F in Table 4; not retained in final model.", source_name = "ALB"),
-    CONMED_CYP3A_INH = list(description = "Concomitant CYP3A4 inhibitor use", units = "(binary)", type = "binary", notes = "Evaluated on CL/F and F in Table 4 (source code CYPINB); not retained in final model.", source_name = "CYPINB"),
-    CONMED_CYP3A_IND = list(description = "Concomitant CYP3A4 inducer use", units = "(binary)", type = "binary", notes = "Evaluated on CL/F and F in Table 4 (source code CYPIND); not retained in final model.", source_name = "CYPIND"),
-    CONMED_H2RA = list(description = "Concomitant H2 receptor antagonist use", units = "(binary)", type = "binary", notes = "Evaluated on CL/F, KTR, and F in Table 4 (source code H2RA); not retained in final model.", source_name = "H2RA")
+    AGE = list(
+      description = "Age at baseline",
+      units = "years",
+      type = "continuous",
+      notes = "Evaluated on CL/F and Vc/F in Table 4; not retained in final model.",
+      source_name = "AGE"
+    ),
+    WT = list(
+      description = "Total body weight at baseline",
+      units = "kg",
+      type = "continuous",
+      notes = "Evaluated on CL/F and Vc/F in Table 4; LBM retained on Vc/F instead.",
+      source_name = "WT"
+    ),
+    CRCL = list(
+      description = "Creatinine clearance at baseline",
+      units = "mL/min",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4; not retained in final model.",
+      source_name = "CRCL"
+    ),
+    EGFR = list(
+      description = "Estimated glomerular filtration rate at baseline",
+      units = "mL/min/1.73m^2",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4; not retained in final model.",
+      source_name = "EGFR"
+    ),
+    ALT = list(
+      description = "Alanine aminotransferase at baseline",
+      units = "U/L",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4; not retained in final model.",
+      source_name = "ALT"
+    ),
+    AST = list(
+      description = "Aspartate aminotransferase at baseline",
+      units = "U/L",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4; not retained in final model.",
+      source_name = "AST"
+    ),
+    TBIL = list(
+      description = "Total bilirubin at baseline",
+      units = "umol/L",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4 (source code BILI); not retained in final model.",
+      source_name = "BILI"
+    ),
+    ALB = list(
+      description = "Serum albumin at baseline",
+      units = "g/L",
+      type = "continuous",
+      notes = "Evaluated on CL/F in Table 4; not retained in final model.",
+      source_name = "ALB"
+    ),
+    CONMED_CYP3A_INH = list(
+      description = "Concomitant CYP3A4 inhibitor use",
+      units = "(binary)",
+      type = "binary",
+      notes = "Evaluated on CL/F and F in Table 4 (source code CYPINB); not retained in final model.",
+      source_name = "CYPINB"
+    ),
+    CONMED_CYP3A_IND = list(
+      description = "Concomitant CYP3A4 inducer use",
+      units = "(binary)",
+      type = "binary",
+      notes = "Evaluated on CL/F and F in Table 4 (source code CYPIND); not retained in final model.",
+      source_name = "CYPIND"
+    ),
+    CONMED_H2RA = list(
+      description = "Concomitant H2 receptor antagonist use",
+      units = "(binary)",
+      type = "binary",
+      notes = "Evaluated on CL/F, KTR, and F in Table 4 (source code H2RA); not retained in final model.",
+      source_name = "H2RA"
+    )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 487L,
-    n_studies      = 6L,
+    species = "human",
+    n_subjects = 487L,
+    n_studies = 6L,
     n_observations = 8314L,
-    age_range      = "18-90 years",
-    age_median     = "57 years (mean 55.9, SD 14.7)",
-    weight_range   = "39.5-156.3 kg",
-    weight_median  = "75.9 kg (mean 77.1, SD 18.0)",
-    lbm_range      = "28-85.5 kg (median 55.6, mean 54.1, SD 11.9)",
+    age_range = "18-90 years",
+    age_median = "57 years (mean 55.9, SD 14.7)",
+    weight_range = "39.5-156.3 kg",
+    weight_median = "75.9 kg (mean 77.1, SD 18.0)",
+    lbm_range = "28-85.5 kg (median 55.6, mean 54.1, SD 11.9)",
     sex_female_pct = 33.7,
     race_ethnicity = c(White = 78.2, Black = 5.3, Asian = 5.1, Other = 11.3),
-    disease_state  = "Healthy volunteers (n = 122), gastrointestinal stromal tumor (GIST, n = 221), and systemic mastocytosis (SM, n = 144: 87 SM-AHN, 23 MCL, 17 ASM, 14 ISM, 2 SSM, 1 Not SM)",
-    dose_range     = "200-400 mg single dose (HV); 30-600 mg QD (GIST); 30-400 mg QD (SM)",
-    co_medication  = "PPI use >= 5 days prior to >= 1 PK sample: 27.9% overall (0% HV, 34.8% GIST, 41.0% SM)",
-    formulation    = "35.3% with tablet PK data, 65.3% with capsule PK data (Table 3)",
-    notes          = "Pooled NONMEM dataset across Studies BLU-285-0101 (n = 30), BLU-285-0102 (n = 30, fasted only), BLU-285-0105 (n = 62), BLU-285-1101 (n = 221), BLU-285-2101 (n = 86), and BLU-285-2202 (n = 58). Baseline demographics from Table 2 and Table 3."
+    disease_state = "Healthy volunteers (n = 122), gastrointestinal stromal tumor (GIST, n = 221), and systemic mastocytosis (SM, n = 144: 87 SM-AHN, 23 MCL, 17 ASM, 14 ISM, 2 SSM, 1 Not SM)",
+    dose_range = "200-400 mg single dose (HV); 30-600 mg QD (GIST); 30-400 mg QD (SM)",
+    co_medication = "PPI use >= 5 days prior to >= 1 PK sample: 27.9% overall (0% HV, 34.8% GIST, 41.0% SM)",
+    formulation = "35.3% with tablet PK data, 65.3% with capsule PK data (Table 3)",
+    notes = "Pooled NONMEM dataset across Studies BLU-285-0101 (n = 30), BLU-285-0102 (n = 30, fasted only), BLU-285-0105 (n = 62), BLU-285-1101 (n = 221), BLU-285-2101 (n = 86), and BLU-285-2202 (n = 58). Baseline demographics from Table 2 and Table 3."
   )
 
   ini({

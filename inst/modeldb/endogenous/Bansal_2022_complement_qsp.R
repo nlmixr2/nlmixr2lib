@@ -44,126 +44,671 @@ Bansal_2022_complement_qsp <- function() {
 
   # One entry per ODE state (286 states: 185 fluid plasma, 101 erythrocyte surface).
   compartmentData <- list(
-    surface_CD59 = list(analyte = "CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_CR1 = list(analyte = "CR1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C34b_star = list(analyte = "C34b* (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3b = list(analyte = "C3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBclose = list(analyte = "C3bBclose (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBb = list(analyte = "C3bBb (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3b_meta = list(analyte = "C3b(meta) (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bC3b = list(analyte = "C3bC3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBC3b = list(analyte = "C3bBC3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBbC3b = list(analyte = "C3bBbC3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bH = list(analyte = "C3bH (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3b = list(analyte = "iC3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bC3bH = list(analyte = "C3bC3bH (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3biC3b = list(analyte = "iC3biC3b (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_7 = list(analyte = "C5b-7 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_8 = list(analyte = "C5b-8 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_1 = list(analyte = "C5b-9_1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_2 = list(analyte = "C5b-9_2 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_3 = list(analyte = "C5b-9_3 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_4 = list(analyte = "C5b-9_4 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_5 = list(analyte = "C5b-9_5 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_6 = list(analyte = "C5b-9_6 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_7 = list(analyte = "C5b-9_7 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_8 = list(analyte = "C5b-9_8 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_9 = list(analyte = "C5b-9_9 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_10 = list(analyte = "C5b-9_10 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_11 = list(analyte = "C5b-9_11 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_12 = list(analyte = "C5b-9_12 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_13 = list(analyte = "C5b-9_13 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_14 = list(analyte = "C5b-9_14 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_15 = list(analyte = "C5b-9_15 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_16 = list(analyte = "C5b-9_16 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_1_bnd_CD59 = list(analyte = "C5b-9_1:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_2_bnd_CD59 = list(analyte = "C5b-9_2:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_3_bnd_CD59 = list(analyte = "C5b-9_3:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_4_bnd_CD59 = list(analyte = "C5b-9_4:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_5_bnd_CD59 = list(analyte = "C5b-9_5:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_6_bnd_CD59 = list(analyte = "C5b-9_6:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_7_bnd_CD59 = list(analyte = "C5b-9_7:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_8_bnd_CD59 = list(analyte = "C5b-9_8:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_9_bnd_CD59 = list(analyte = "C5b-9_9:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_10_bnd_CD59 = list(analyte = "C5b-9_10:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_11_bnd_CD59 = list(analyte = "C5b-9_11:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_12_bnd_CD59 = list(analyte = "C5b-9_12:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_13_bnd_CD59 = list(analyte = "C5b-9_13:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_14_bnd_CD59 = list(analyte = "C5b-9_14:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_15_bnd_CD59 = list(analyte = "C5b-9_15:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_16_bnd_CD59 = list(analyte = "C5b-9_16:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_8_bnd_CD59 = list(analyte = "C5b-8:CD59 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bP = list(analyte = "C3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBPclose = list(analyte = "C3bBPclose (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBbP = list(analyte = "C3bBbP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bC3bP = list(analyte = "C3bC3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBC3bP = list(analyte = "C3bBC3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBbC3bP = list(analyte = "C3bBbC3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBopen = list(analyte = "C3bBopen (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bBPopen = list(analyte = "C3bBPopen (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3bP = list(analyte = "iC3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_P_star = list(analyte = "P* (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bC3bPH = list(analyte = "C3bC3bPH (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3biC3bP = list(analyte = "iC3biC3bP (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bPH = list(analyte = "C3bPH (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3b_CR1 = list(analyte = "C3b_CR1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3bP_CR1 = list(analyte = "C3bP_CR1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3b_CR1 = list(analyte = "iC3b_CR1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_iC3bP_CR1 = list(analyte = "iC3bP_CR1 (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3dg = list(analyte = "C3dg (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C3dg_P = list(analyte = "C3dg_P (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_8_Cn = list(analyte = "C5b-8_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_8_Vn = list(analyte = "C5b-8_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_1_Cn = list(analyte = "C5b-9_1_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_1_Vn = list(analyte = "C5b-9_1_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_2_Cn = list(analyte = "C5b-9_2_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_2_Vn = list(analyte = "C5b-9_2_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_3_Cn = list(analyte = "C5b-9_3_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_3_Vn = list(analyte = "C5b-9_3_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_4_Cn = list(analyte = "C5b-9_4_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_4_Vn = list(analyte = "C5b-9_4_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_5_Cn = list(analyte = "C5b-9_5_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_5_Vn = list(analyte = "C5b-9_5_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_6_Cn = list(analyte = "C5b-9_6_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_6_Vn = list(analyte = "C5b-9_6_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_7_Cn = list(analyte = "C5b-9_7_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_7_Vn = list(analyte = "C5b-9_7_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_8_Cn = list(analyte = "C5b-9_8_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_8_Vn = list(analyte = "C5b-9_8_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_9_Cn = list(analyte = "C5b-9_9_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_9_Vn = list(analyte = "C5b-9_9_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_10_Cn = list(analyte = "C5b-9_10_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_10_Vn = list(analyte = "C5b-9_10_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_11_Cn = list(analyte = "C5b-9_11_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_11_Vn = list(analyte = "C5b-9_11_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_12_Cn = list(analyte = "C5b-9_12_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_12_Vn = list(analyte = "C5b-9_12_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_13_Cn = list(analyte = "C5b-9_13_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_13_Vn = list(analyte = "C5b-9_13_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_14_Cn = list(analyte = "C5b-9_14_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_14_Vn = list(analyte = "C5b-9_14_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_15_Cn = list(analyte = "C5b-9_15_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_15_Vn = list(analyte = "C5b-9_15_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_16_Cn = list(analyte = "C5b-9_16_Cn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
-    surface_C5b_9_16_Vn = list(analyte = "C5b-9_16_Vn (erythrocyte surface-bound)", units = "umol/L", specimen = "blood cell", verified = TRUE),
+    surface_CD59 = list(
+      analyte = "CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_CR1 = list(
+      analyte = "CR1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C34b_star = list(
+      analyte = "C34b* (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3b = list(
+      analyte = "C3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBclose = list(
+      analyte = "C3bBclose (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBb = list(
+      analyte = "C3bBb (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3b_meta = list(
+      analyte = "C3b(meta) (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bC3b = list(
+      analyte = "C3bC3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBC3b = list(
+      analyte = "C3bBC3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBbC3b = list(
+      analyte = "C3bBbC3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bH = list(
+      analyte = "C3bH (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3b = list(
+      analyte = "iC3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bC3bH = list(
+      analyte = "C3bC3bH (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3biC3b = list(
+      analyte = "iC3biC3b (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_7 = list(
+      analyte = "C5b-7 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_8 = list(
+      analyte = "C5b-8 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_1 = list(
+      analyte = "C5b-9_1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_2 = list(
+      analyte = "C5b-9_2 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_3 = list(
+      analyte = "C5b-9_3 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_4 = list(
+      analyte = "C5b-9_4 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_5 = list(
+      analyte = "C5b-9_5 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_6 = list(
+      analyte = "C5b-9_6 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_7 = list(
+      analyte = "C5b-9_7 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_8 = list(
+      analyte = "C5b-9_8 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_9 = list(
+      analyte = "C5b-9_9 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_10 = list(
+      analyte = "C5b-9_10 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_11 = list(
+      analyte = "C5b-9_11 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_12 = list(
+      analyte = "C5b-9_12 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_13 = list(
+      analyte = "C5b-9_13 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_14 = list(
+      analyte = "C5b-9_14 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_15 = list(
+      analyte = "C5b-9_15 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_16 = list(
+      analyte = "C5b-9_16 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_1_bnd_CD59 = list(
+      analyte = "C5b-9_1:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_2_bnd_CD59 = list(
+      analyte = "C5b-9_2:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_3_bnd_CD59 = list(
+      analyte = "C5b-9_3:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_4_bnd_CD59 = list(
+      analyte = "C5b-9_4:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_5_bnd_CD59 = list(
+      analyte = "C5b-9_5:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_6_bnd_CD59 = list(
+      analyte = "C5b-9_6:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_7_bnd_CD59 = list(
+      analyte = "C5b-9_7:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_8_bnd_CD59 = list(
+      analyte = "C5b-9_8:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_9_bnd_CD59 = list(
+      analyte = "C5b-9_9:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_10_bnd_CD59 = list(
+      analyte = "C5b-9_10:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_11_bnd_CD59 = list(
+      analyte = "C5b-9_11:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_12_bnd_CD59 = list(
+      analyte = "C5b-9_12:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_13_bnd_CD59 = list(
+      analyte = "C5b-9_13:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_14_bnd_CD59 = list(
+      analyte = "C5b-9_14:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_15_bnd_CD59 = list(
+      analyte = "C5b-9_15:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_16_bnd_CD59 = list(
+      analyte = "C5b-9_16:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_8_bnd_CD59 = list(
+      analyte = "C5b-8:CD59 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bP = list(
+      analyte = "C3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBPclose = list(
+      analyte = "C3bBPclose (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBbP = list(
+      analyte = "C3bBbP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bC3bP = list(
+      analyte = "C3bC3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBC3bP = list(
+      analyte = "C3bBC3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBbC3bP = list(
+      analyte = "C3bBbC3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBopen = list(
+      analyte = "C3bBopen (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bBPopen = list(
+      analyte = "C3bBPopen (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3bP = list(
+      analyte = "iC3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_P_star = list(
+      analyte = "P* (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bC3bPH = list(
+      analyte = "C3bC3bPH (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3biC3bP = list(
+      analyte = "iC3biC3bP (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bPH = list(
+      analyte = "C3bPH (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3b_CR1 = list(
+      analyte = "C3b_CR1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3bP_CR1 = list(
+      analyte = "C3bP_CR1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3b_CR1 = list(
+      analyte = "iC3b_CR1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_iC3bP_CR1 = list(
+      analyte = "iC3bP_CR1 (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3dg = list(
+      analyte = "C3dg (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C3dg_P = list(
+      analyte = "C3dg_P (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_8_Cn = list(
+      analyte = "C5b-8_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_8_Vn = list(
+      analyte = "C5b-8_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_1_Cn = list(
+      analyte = "C5b-9_1_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_1_Vn = list(
+      analyte = "C5b-9_1_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_2_Cn = list(
+      analyte = "C5b-9_2_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_2_Vn = list(
+      analyte = "C5b-9_2_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_3_Cn = list(
+      analyte = "C5b-9_3_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_3_Vn = list(
+      analyte = "C5b-9_3_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_4_Cn = list(
+      analyte = "C5b-9_4_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_4_Vn = list(
+      analyte = "C5b-9_4_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_5_Cn = list(
+      analyte = "C5b-9_5_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_5_Vn = list(
+      analyte = "C5b-9_5_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_6_Cn = list(
+      analyte = "C5b-9_6_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_6_Vn = list(
+      analyte = "C5b-9_6_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_7_Cn = list(
+      analyte = "C5b-9_7_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_7_Vn = list(
+      analyte = "C5b-9_7_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_8_Cn = list(
+      analyte = "C5b-9_8_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_8_Vn = list(
+      analyte = "C5b-9_8_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_9_Cn = list(
+      analyte = "C5b-9_9_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_9_Vn = list(
+      analyte = "C5b-9_9_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_10_Cn = list(
+      analyte = "C5b-9_10_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_10_Vn = list(
+      analyte = "C5b-9_10_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_11_Cn = list(
+      analyte = "C5b-9_11_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_11_Vn = list(
+      analyte = "C5b-9_11_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_12_Cn = list(
+      analyte = "C5b-9_12_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_12_Vn = list(
+      analyte = "C5b-9_12_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_13_Cn = list(
+      analyte = "C5b-9_13_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_13_Vn = list(
+      analyte = "C5b-9_13_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_14_Cn = list(
+      analyte = "C5b-9_14_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_14_Vn = list(
+      analyte = "C5b-9_14_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_15_Cn = list(
+      analyte = "C5b-9_15_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_15_Vn = list(
+      analyte = "C5b-9_15_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_16_Cn = list(
+      analyte = "C5b-9_16_Cn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    surface_C5b_9_16_Vn = list(
+      analyte = "C5b-9_16_Vn (erythrocyte surface-bound)",
+      units = "umol/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     fluid_C3 = list(analyte = "C3 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3H2O = list(analyte = "C3(H2O) (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3H2O = list(
+      analyte = "C3(H2O) (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_FB = list(analyte = "FB (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3H2OB = list(analyte = "C3(H2O)B (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3H2OB = list(
+      analyte = "C3(H2O)B (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_FD = list(analyte = "FD (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3H2OBb = list(analyte = "C3(H2O)Bb (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3H2OBb = list(
+      analyte = "C3(H2O)Bb (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_Ba = list(analyte = "Ba (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_Bb = list(analyte = "Bb (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3b_meta = list(analyte = "C3b(meta) (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3b_meta = list(
+      analyte = "C3b(meta) (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3a = list(analyte = "C3a (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C3b = list(analyte = "C3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBclose = list(analyte = "C3bBclose (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3bBclose = list(
+      analyte = "C3bBclose (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3bBb = list(analyte = "C3bBb (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_FH = list(analyte = "FH (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3H2OH = list(analyte = "C3(H2O)H (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3H2OH = list(
+      analyte = "C3(H2O)H (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3bH = list(analyte = "C3bH (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_FI = list(analyte = "FI (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_iC3H2O = list(analyte = "iC3(H2O) (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_iC3H2O = list(
+      analyte = "iC3(H2O) (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_iC3b = list(analyte = "iC3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C5 = list(analyte = "C5 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C5b = list(analyte = "C5b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
@@ -171,165 +716,895 @@ Bansal_2022_complement_qsp <- function() {
     fluid_C6 = list(analyte = "C6 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C5b6 = list(analyte = "C5b6 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C7 = list(analyte = "C7 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_7_meta = list(analyte = "C5b-7(meta) (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C5b_7_meta = list(
+      analyte = "C5b-7(meta) (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C5b_7 = list(analyte = "C5b-7 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C8 = list(analyte = "C8 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C5b_8 = list(analyte = "C5b-8 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_Cn = list(analyte = "Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_Vn = list(analyte = "Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C9 = list(analyte = "C9 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1 = list(analyte = "C5b-9_1 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2 = list(analyte = "C5b-9_2 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3 = list(analyte = "C5b-9_3 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4 = list(analyte = "C5b-9_4 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5 = list(analyte = "C5b-9_5 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6 = list(analyte = "C5b-9_6 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7 = list(analyte = "C5b-9_7 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8 = list(analyte = "C5b-9_8 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9 = list(analyte = "C5b-9_9 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10 = list(analyte = "C5b-9_10 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11 = list(analyte = "C5b-9_11 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12 = list(analyte = "C5b-9_12 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bC3b = list(analyte = "C3bC3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBC3b = list(analyte = "C3bBC3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBbC3b = list(analyte = "C3bBbC3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C5b_9_1 = list(
+      analyte = "C5b-9_1 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2 = list(
+      analyte = "C5b-9_2 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3 = list(
+      analyte = "C5b-9_3 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4 = list(
+      analyte = "C5b-9_4 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5 = list(
+      analyte = "C5b-9_5 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6 = list(
+      analyte = "C5b-9_6 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7 = list(
+      analyte = "C5b-9_7 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8 = list(
+      analyte = "C5b-9_8 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9 = list(
+      analyte = "C5b-9_9 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10 = list(
+      analyte = "C5b-9_10 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11 = list(
+      analyte = "C5b-9_11 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12 = list(
+      analyte = "C5b-9_12 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bC3b = list(
+      analyte = "C3bC3b (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBC3b = list(
+      analyte = "C3bBC3b (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBbC3b = list(
+      analyte = "C3bBbC3b (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_FPn = list(analyte = "FPn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_iC3biC3b = list(analyte = "iC3biC3b (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBopen = list(analyte = "C3bBopen (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_iC3biC3b = list(
+      analyte = "iC3biC3b (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBopen = list(
+      analyte = "C3bBopen (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3bP = list(analyte = "C3bP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBPclose = list(analyte = "C3bBPclose (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBPopen = list(analyte = "C3bBPopen (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBbP = list(analyte = "C3bBbP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bC3bP = list(analyte = "C3bC3bP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBC3bP = list(analyte = "C3bBC3bP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bBbC3bP = list(analyte = "C3bBbC3bP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3bBPclose = list(
+      analyte = "C3bBPclose (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBPopen = list(
+      analyte = "C3bBPopen (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBbP = list(
+      analyte = "C3bBbP (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bC3bP = list(
+      analyte = "C3bC3bP (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBC3bP = list(
+      analyte = "C3bBC3bP (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bBbC3bP = list(
+      analyte = "C3bBbC3bP (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3bPH = list(analyte = "C3bPH (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_iC3bP = list(analyte = "iC3bP (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_CR1 = list(analyte = "CR1 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3b_CR1 = list(analyte = "C3b_CR1 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3H2O_CR1 = list(analyte = "C3(H2O)_CR1 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3bP_CR1 = list(analyte = "C3bP_CR1 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
+    fluid_C3b_CR1 = list(
+      analyte = "C3b_CR1 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3H2O_CR1 = list(
+      analyte = "C3(H2O)_CR1 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C3bP_CR1 = list(
+      analyte = "C3bP_CR1 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     fluid_C3c = list(analyte = "C3c (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
     fluid_C3dg = list(analyte = "C3dg (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C3dg_P = list(analyte = "C3dg_P (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_7_bnd_Cn = list(analyte = "C5b-7:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_7_bnd_Vn = list(analyte = "C5b-7:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Cn = list(analyte = "C5b-8:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Vn = list(analyte = "C5b-8:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Cn = list(analyte = "C5b-9_1:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Vn = list(analyte = "C5b-9_1:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Cn = list(analyte = "C5b-9_2:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Vn = list(analyte = "C5b-9_2:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Cn = list(analyte = "C5b-9_3:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Vn = list(analyte = "C5b-9_3:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Cn = list(analyte = "C5b-9_4:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Vn = list(analyte = "C5b-9_4:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Cn = list(analyte = "C5b-9_5:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Vn = list(analyte = "C5b-9_5:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Cn = list(analyte = "C5b-9_6:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Vn = list(analyte = "C5b-9_6:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Cn = list(analyte = "C5b-9_7:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Vn = list(analyte = "C5b-9_7:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Cn = list(analyte = "C5b-9_8:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Vn = list(analyte = "C5b-9_8:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Cn = list(analyte = "C5b-9_9:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Vn = list(analyte = "C5b-9_9:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Cn = list(analyte = "C5b-9_10:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Vn = list(analyte = "C5b-9_10:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Cn = list(analyte = "C5b-9_11:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Vn = list(analyte = "C5b-9_11:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Cn = list(analyte = "C5b-9_12:Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Vn = list(analyte = "C5b-9_12:Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Cn_Cn = list(analyte = "C5b-8:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Cn_Vn = list(analyte = "C5b-8:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Vn_Cn = list(analyte = "C5b-8:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_bnd_Vn_Vn = list(analyte = "C5b-8:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_Cn = list(analyte = "C5b-8_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_8_Vn = list(analyte = "C5b-8_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_Cn = list(analyte = "C5b-9_1_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_Vn = list(analyte = "C5b-9_1_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_Cn = list(analyte = "C5b-9_2_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_Vn = list(analyte = "C5b-9_2_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_Cn = list(analyte = "C5b-9_3_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_Vn = list(analyte = "C5b-9_3_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_Cn = list(analyte = "C5b-9_4_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_Vn = list(analyte = "C5b-9_4_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_Cn = list(analyte = "C5b-9_5_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_Vn = list(analyte = "C5b-9_5_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_Cn = list(analyte = "C5b-9_6_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_Vn = list(analyte = "C5b-9_6_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_Cn = list(analyte = "C5b-9_7_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_Vn = list(analyte = "C5b-9_7_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_Cn = list(analyte = "C5b-9_8_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_Vn = list(analyte = "C5b-9_8_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_Cn = list(analyte = "C5b-9_9_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_Vn = list(analyte = "C5b-9_9_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_Cn = list(analyte = "C5b-9_10_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_Vn = list(analyte = "C5b-9_10_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_Cn = list(analyte = "C5b-9_11_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_Vn = list(analyte = "C5b-9_11_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_Cn = list(analyte = "C5b-9_12_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_Vn = list(analyte = "C5b-9_12_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Cn_Cn = list(analyte = "C5b-9_1:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Cn_Vn = list(analyte = "C5b-9_1:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Vn_Cn = list(analyte = "C5b-9_1:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_1_bnd_Vn_Vn = list(analyte = "C5b-9_1:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Cn_Cn = list(analyte = "C5b-9_2:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Cn_Vn = list(analyte = "C5b-9_2:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Vn_Cn = list(analyte = "C5b-9_2:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_2_bnd_Vn_Vn = list(analyte = "C5b-9_2:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Cn_Cn = list(analyte = "C5b-9_3:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Cn_Vn = list(analyte = "C5b-9_3:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Vn_Cn = list(analyte = "C5b-9_3:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_3_bnd_Vn_Vn = list(analyte = "C5b-9_3:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Cn_Cn = list(analyte = "C5b-9_4:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Cn_Vn = list(analyte = "C5b-9_4:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Vn_Cn = list(analyte = "C5b-9_4:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_4_bnd_Vn_Vn = list(analyte = "C5b-9_4:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Cn_Cn = list(analyte = "C5b-9_5:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Cn_Vn = list(analyte = "C5b-9_5:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Vn_Cn = list(analyte = "C5b-9_5:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_5_bnd_Vn_Vn = list(analyte = "C5b-9_5:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Cn_Cn = list(analyte = "C5b-9_6:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Cn_Vn = list(analyte = "C5b-9_6:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Vn_Cn = list(analyte = "C5b-9_6:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_6_bnd_Vn_Vn = list(analyte = "C5b-9_6:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Cn_Cn = list(analyte = "C5b-9_7:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Cn_Vn = list(analyte = "C5b-9_7:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Vn_Cn = list(analyte = "C5b-9_7:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_7_bnd_Vn_Vn = list(analyte = "C5b-9_7:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Cn_Cn = list(analyte = "C5b-9_8:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Cn_Vn = list(analyte = "C5b-9_8:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Vn_Cn = list(analyte = "C5b-9_8:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_8_bnd_Vn_Vn = list(analyte = "C5b-9_8:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Cn_Cn = list(analyte = "C5b-9_9:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Cn_Vn = list(analyte = "C5b-9_9:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Vn_Cn = list(analyte = "C5b-9_9:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_9_bnd_Vn_Vn = list(analyte = "C5b-9_9:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Cn_Cn = list(analyte = "C5b-9_10:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Cn_Vn = list(analyte = "C5b-9_10:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Vn_Cn = list(analyte = "C5b-9_10:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_10_bnd_Vn_Vn = list(analyte = "C5b-9_10:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Cn_Cn = list(analyte = "C5b-9_11:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Cn_Vn = list(analyte = "C5b-9_11:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Vn_Cn = list(analyte = "C5b-9_11:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_11_bnd_Vn_Vn = list(analyte = "C5b-9_11:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Cn_Cn = list(analyte = "C5b-9_12:Cn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Cn_Vn = list(analyte = "C5b-9_12:Cn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Vn_Cn = list(analyte = "C5b-9_12:Vn_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_12_bnd_Vn_Vn = list(analyte = "C5b-9_12:Vn_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_16 = list(analyte = "C5b-9_16 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_15 = list(analyte = "C5b-9_15 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_14 = list(analyte = "C5b-9_14 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_13 = list(analyte = "C5b-9_13 (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_16_Vn = list(analyte = "C5b-9_16_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_16_Cn = list(analyte = "C5b-9_16_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_15_Vn = list(analyte = "C5b-9_15_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_15_Cn = list(analyte = "C5b-9_15_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_14_Vn = list(analyte = "C5b-9_14_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_14_Cn = list(analyte = "C5b-9_14_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_13_Vn = list(analyte = "C5b-9_13_Vn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE),
-    fluid_C5b_9_13_Cn = list(analyte = "C5b-9_13_Cn (plasma fluid-phase)", units = "umol/L", specimen = "plasma", verified = TRUE)
+    fluid_C3dg_P = list(
+      analyte = "C3dg_P (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_7_bnd_Cn = list(
+      analyte = "C5b-7:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_7_bnd_Vn = list(
+      analyte = "C5b-7:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Cn = list(
+      analyte = "C5b-8:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Vn = list(
+      analyte = "C5b-8:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Cn = list(
+      analyte = "C5b-9_1:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Vn = list(
+      analyte = "C5b-9_1:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Cn = list(
+      analyte = "C5b-9_2:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Vn = list(
+      analyte = "C5b-9_2:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Cn = list(
+      analyte = "C5b-9_3:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Vn = list(
+      analyte = "C5b-9_3:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Cn = list(
+      analyte = "C5b-9_4:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Vn = list(
+      analyte = "C5b-9_4:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Cn = list(
+      analyte = "C5b-9_5:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Vn = list(
+      analyte = "C5b-9_5:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Cn = list(
+      analyte = "C5b-9_6:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Vn = list(
+      analyte = "C5b-9_6:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Cn = list(
+      analyte = "C5b-9_7:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Vn = list(
+      analyte = "C5b-9_7:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Cn = list(
+      analyte = "C5b-9_8:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Vn = list(
+      analyte = "C5b-9_8:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Cn = list(
+      analyte = "C5b-9_9:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Vn = list(
+      analyte = "C5b-9_9:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Cn = list(
+      analyte = "C5b-9_10:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Vn = list(
+      analyte = "C5b-9_10:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Cn = list(
+      analyte = "C5b-9_11:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Vn = list(
+      analyte = "C5b-9_11:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Cn = list(
+      analyte = "C5b-9_12:Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Vn = list(
+      analyte = "C5b-9_12:Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Cn_Cn = list(
+      analyte = "C5b-8:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Cn_Vn = list(
+      analyte = "C5b-8:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Vn_Cn = list(
+      analyte = "C5b-8:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_bnd_Vn_Vn = list(
+      analyte = "C5b-8:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_Cn = list(
+      analyte = "C5b-8_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_8_Vn = list(
+      analyte = "C5b-8_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_Cn = list(
+      analyte = "C5b-9_1_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_Vn = list(
+      analyte = "C5b-9_1_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_Cn = list(
+      analyte = "C5b-9_2_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_Vn = list(
+      analyte = "C5b-9_2_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_Cn = list(
+      analyte = "C5b-9_3_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_Vn = list(
+      analyte = "C5b-9_3_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_Cn = list(
+      analyte = "C5b-9_4_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_Vn = list(
+      analyte = "C5b-9_4_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_Cn = list(
+      analyte = "C5b-9_5_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_Vn = list(
+      analyte = "C5b-9_5_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_Cn = list(
+      analyte = "C5b-9_6_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_Vn = list(
+      analyte = "C5b-9_6_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_Cn = list(
+      analyte = "C5b-9_7_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_Vn = list(
+      analyte = "C5b-9_7_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_Cn = list(
+      analyte = "C5b-9_8_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_Vn = list(
+      analyte = "C5b-9_8_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_Cn = list(
+      analyte = "C5b-9_9_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_Vn = list(
+      analyte = "C5b-9_9_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_Cn = list(
+      analyte = "C5b-9_10_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_Vn = list(
+      analyte = "C5b-9_10_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_Cn = list(
+      analyte = "C5b-9_11_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_Vn = list(
+      analyte = "C5b-9_11_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_Cn = list(
+      analyte = "C5b-9_12_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_Vn = list(
+      analyte = "C5b-9_12_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Cn_Cn = list(
+      analyte = "C5b-9_1:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Cn_Vn = list(
+      analyte = "C5b-9_1:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Vn_Cn = list(
+      analyte = "C5b-9_1:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_1_bnd_Vn_Vn = list(
+      analyte = "C5b-9_1:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Cn_Cn = list(
+      analyte = "C5b-9_2:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Cn_Vn = list(
+      analyte = "C5b-9_2:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Vn_Cn = list(
+      analyte = "C5b-9_2:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_2_bnd_Vn_Vn = list(
+      analyte = "C5b-9_2:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Cn_Cn = list(
+      analyte = "C5b-9_3:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Cn_Vn = list(
+      analyte = "C5b-9_3:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Vn_Cn = list(
+      analyte = "C5b-9_3:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_3_bnd_Vn_Vn = list(
+      analyte = "C5b-9_3:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Cn_Cn = list(
+      analyte = "C5b-9_4:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Cn_Vn = list(
+      analyte = "C5b-9_4:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Vn_Cn = list(
+      analyte = "C5b-9_4:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_4_bnd_Vn_Vn = list(
+      analyte = "C5b-9_4:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Cn_Cn = list(
+      analyte = "C5b-9_5:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Cn_Vn = list(
+      analyte = "C5b-9_5:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Vn_Cn = list(
+      analyte = "C5b-9_5:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_5_bnd_Vn_Vn = list(
+      analyte = "C5b-9_5:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Cn_Cn = list(
+      analyte = "C5b-9_6:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Cn_Vn = list(
+      analyte = "C5b-9_6:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Vn_Cn = list(
+      analyte = "C5b-9_6:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_6_bnd_Vn_Vn = list(
+      analyte = "C5b-9_6:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Cn_Cn = list(
+      analyte = "C5b-9_7:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Cn_Vn = list(
+      analyte = "C5b-9_7:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Vn_Cn = list(
+      analyte = "C5b-9_7:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_7_bnd_Vn_Vn = list(
+      analyte = "C5b-9_7:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Cn_Cn = list(
+      analyte = "C5b-9_8:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Cn_Vn = list(
+      analyte = "C5b-9_8:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Vn_Cn = list(
+      analyte = "C5b-9_8:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_8_bnd_Vn_Vn = list(
+      analyte = "C5b-9_8:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Cn_Cn = list(
+      analyte = "C5b-9_9:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Cn_Vn = list(
+      analyte = "C5b-9_9:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Vn_Cn = list(
+      analyte = "C5b-9_9:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_9_bnd_Vn_Vn = list(
+      analyte = "C5b-9_9:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Cn_Cn = list(
+      analyte = "C5b-9_10:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Cn_Vn = list(
+      analyte = "C5b-9_10:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Vn_Cn = list(
+      analyte = "C5b-9_10:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_10_bnd_Vn_Vn = list(
+      analyte = "C5b-9_10:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Cn_Cn = list(
+      analyte = "C5b-9_11:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Cn_Vn = list(
+      analyte = "C5b-9_11:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Vn_Cn = list(
+      analyte = "C5b-9_11:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_11_bnd_Vn_Vn = list(
+      analyte = "C5b-9_11:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Cn_Cn = list(
+      analyte = "C5b-9_12:Cn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Cn_Vn = list(
+      analyte = "C5b-9_12:Cn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Vn_Cn = list(
+      analyte = "C5b-9_12:Vn_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_12_bnd_Vn_Vn = list(
+      analyte = "C5b-9_12:Vn_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_16 = list(
+      analyte = "C5b-9_16 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_15 = list(
+      analyte = "C5b-9_15 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_14 = list(
+      analyte = "C5b-9_14 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_13 = list(
+      analyte = "C5b-9_13 (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_16_Vn = list(
+      analyte = "C5b-9_16_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_16_Cn = list(
+      analyte = "C5b-9_16_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_15_Vn = list(
+      analyte = "C5b-9_15_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_15_Cn = list(
+      analyte = "C5b-9_15_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_14_Vn = list(
+      analyte = "C5b-9_14_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_14_Cn = list(
+      analyte = "C5b-9_14_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_13_Vn = list(
+      analyte = "C5b-9_13_Vn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    fluid_C5b_9_13_Cn = list(
+      analyte = "C5b-9_13_Cn (plasma fluid-phase)",
+      units = "umol/L",
+      specimen = "plasma",
+      verified = TRUE
+    )
   )
 
   population <- list(

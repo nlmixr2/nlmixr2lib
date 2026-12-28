@@ -17,7 +17,7 @@ Pypendop_2021_butorphanol_cat <- function() {
 
   dosing <- c("central")
   compartmentData <- list(
-    central     = list(analyte = "butorphanol", units = "ug/kg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "butorphanol", units = "ug/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "butorphanol", units = "ug/kg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "butorphanol", units = "ug/kg", specimen = "plasma", verified = TRUE)
   )
@@ -25,16 +25,16 @@ Pypendop_2021_butorphanol_cat <- function() {
   covariateData <- list()
 
   population <- list(
-    species        = "cat (domestic shorthair; Felis catus)",
-    n_subjects     = 6L,
-    n_studies      = 1L,
-    age_range      = "1-2 years",
-    weight_range   = "not reported (all PK parameters scaled per kg body weight)",
+    species = "cat (domestic shorthair; Felis catus)",
+    n_subjects = 6L,
+    n_studies = 1L,
+    age_range = "1-2 years",
+    weight_range = "not reported (all PK parameters scaled per kg body weight)",
     sex_female_pct = 0,
-    disease_state  = "Healthy young male neutered purpose-bred research cats anesthetized with isoflurane",
-    dose_range     = "1 mg/kg (1000 ug/kg) butorphanol tartrate IV over 5 min (200 ug/kg/min)",
-    regions        = "USA (University of California, Davis)",
-    notes          = paste(
+    disease_state = "Healthy young male neutered purpose-bred research cats anesthetized with isoflurane",
+    dose_range = "1 mg/kg (1000 ug/kg) butorphanol tartrate IV over 5 min (200 ug/kg/min)",
+    regions = "USA (University of California, Davis)",
+    notes = paste(
       "Methods 'METHODS' and 'RESULTS': six 1- to 2-year-old male neutered domestic shorthair,",
       "purpose-bred research cats anesthetized with isoflurane (MAC 1.93 +/- 0.11%; end-tidal",
       "isoflurane during blood sampling 1.66 +/- 0.27%; body temperature 39.1 +/- 0.3 degC).",

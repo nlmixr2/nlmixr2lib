@@ -106,58 +106,248 @@ Ming_2017_alirocumab_qsp <- function() {
   dosing <- c("MAb_sc", "Statin_gi", "Ezet_gi", "Fibrate_gi")
 
   compartmentData <- list(
-    LDLR_ic_H = list(analyte = "hepatic intracellular LDL receptor", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDLR_cs_H = list(analyte = "hepatic cell-surface free LDL receptor", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDL_LDLR_cs_H = list(analyte = "hepatic cell-surface LDL-LDLR complex", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDL_LDLR_en_H = list(analyte = "hepatic endosomal LDL-LDLR complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    LDLR_en_H = list(analyte = "hepatic endosomal free LDL receptor", units = "nmol", specimen = "endosome", verified = TRUE),
-    PC9_LDLR_cs_H = list(analyte = "hepatic cell-surface PCSK9-LDLR complex", units = "nmol", specimen = "tissue", verified = TRUE),
-    PC9_LDLR_en_H = list(analyte = "hepatic endosomal PCSK9-LDLR complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    LDL_en_H = list(analyte = "hepatic endosomal free LDL particles", units = "nmol", specimen = "endosome", verified = TRUE),
+    LDLR_ic_H = list(
+      analyte = "hepatic intracellular LDL receptor",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDLR_cs_H = list(
+      analyte = "hepatic cell-surface free LDL receptor",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDL_LDLR_cs_H = list(
+      analyte = "hepatic cell-surface LDL-LDLR complex",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDL_LDLR_en_H = list(
+      analyte = "hepatic endosomal LDL-LDLR complex",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    LDLR_en_H = list(
+      analyte = "hepatic endosomal free LDL receptor",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    PC9_LDLR_cs_H = list(
+      analyte = "hepatic cell-surface PCSK9-LDLR complex",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PC9_LDLR_en_H = list(
+      analyte = "hepatic endosomal PCSK9-LDLR complex",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    LDL_en_H = list(
+      analyte = "hepatic endosomal free LDL particles",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
     PCSK9_en_H = list(analyte = "hepatic endosomal free PCSK9", units = "nmol", specimen = "endosome", verified = TRUE),
     PCSK9_ic_H = list(analyte = "hepatic intracellular PCSK9", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDLR_ic_P = list(analyte = "peripheral intracellular LDL receptor", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDLR_cs_P = list(analyte = "peripheral cell-surface free LDL receptor", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDL_LDLR_cs_P = list(analyte = "peripheral cell-surface LDL-LDLR complex", units = "nmol", specimen = "tissue", verified = TRUE),
-    LDL_LDLR_en_P = list(analyte = "peripheral endosomal LDL-LDLR complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    LDLR_en_P = list(analyte = "peripheral endosomal free LDL receptor", units = "nmol", specimen = "endosome", verified = TRUE),
-    PC9_LDLR_cs_P = list(analyte = "peripheral cell-surface PCSK9-LDLR complex", units = "nmol", specimen = "tissue", verified = TRUE),
-    PC9_LDLR_en_P = list(analyte = "peripheral endosomal PCSK9-LDLR complex", units = "nmol", specimen = "endosome", verified = TRUE),
-    LDL_en_P = list(analyte = "peripheral endosomal free LDL particles", units = "nmol", specimen = "endosome", verified = TRUE),
-    PCSK9_en_P = list(analyte = "peripheral endosomal free PCSK9", units = "nmol", specimen = "endosome", verified = TRUE),
-    SREBP_ic_H = list(analyte = "hepatic intracellular inactive SREBP-2", units = "nmol", specimen = "tissue", verified = TRUE),
+    LDLR_ic_P = list(
+      analyte = "peripheral intracellular LDL receptor",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDLR_cs_P = list(
+      analyte = "peripheral cell-surface free LDL receptor",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDL_LDLR_cs_P = list(
+      analyte = "peripheral cell-surface LDL-LDLR complex",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    LDL_LDLR_en_P = list(
+      analyte = "peripheral endosomal LDL-LDLR complex",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    LDLR_en_P = list(
+      analyte = "peripheral endosomal free LDL receptor",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    PC9_LDLR_cs_P = list(
+      analyte = "peripheral cell-surface PCSK9-LDLR complex",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    PC9_LDLR_en_P = list(
+      analyte = "peripheral endosomal PCSK9-LDLR complex",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    LDL_en_P = list(
+      analyte = "peripheral endosomal free LDL particles",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    PCSK9_en_P = list(
+      analyte = "peripheral endosomal free PCSK9",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    SREBP_ic_H = list(
+      analyte = "hepatic intracellular inactive SREBP-2",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     SREBP_nu_H = list(analyte = "hepatic nuclear active SREBP-2", units = "nmol", specimen = "tissue", verified = TRUE),
-    SREBP_ic_P = list(analyte = "peripheral intracellular inactive SREBP-2", units = "nmol", specimen = "tissue", verified = TRUE),
-    SREBP_nu_P = list(analyte = "peripheral nuclear active SREBP-2", units = "nmol", specimen = "tissue", verified = TRUE),
-    Chol_ic_H = list(analyte = "hepatic intracellular cholesterol", units = "nmol", specimen = "tissue", verified = TRUE),
-    Chol_ic_P = list(analyte = "peripheral intracellular cholesterol", units = "nmol", specimen = "tissue", verified = TRUE),
-    Food_gi = list(analyte = "dietary cholesterol in GI tract", units = "nmol", specimen = "administration site", verified = TRUE),
-    Chol_gi = list(analyte = "biliary and enterohepatic cholesterol in GI tract", units = "nmol", specimen = "administration site", verified = TRUE),
-    Chyl_gi = list(analyte = "chylomicron cholesterol in GI enterocytes", units = "nmol", specimen = "tissue", verified = TRUE),
+    SREBP_ic_P = list(
+      analyte = "peripheral intracellular inactive SREBP-2",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    SREBP_nu_P = list(
+      analyte = "peripheral nuclear active SREBP-2",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    Chol_ic_H = list(
+      analyte = "hepatic intracellular cholesterol",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    Chol_ic_P = list(
+      analyte = "peripheral intracellular cholesterol",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    Food_gi = list(
+      analyte = "dietary cholesterol in GI tract",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    Chol_gi = list(
+      analyte = "biliary and enterohepatic cholesterol in GI tract",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    Chyl_gi = list(
+      analyte = "chylomicron cholesterol in GI enterocytes",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     Chyl_ly = list(analyte = "chylomicron cholesterol in lymph", units = "nmol", specimen = "lymph", verified = TRUE),
     VLDL_pl = list(analyte = "plasma VLDL particles", units = "nmol", specimen = "plasma", verified = TRUE),
     LDL_pl = list(analyte = "plasma LDL particles", units = "nmol", specimen = "plasma", verified = TRUE),
     HDL_pl = list(analyte = "plasma HDL particles", units = "nmol", specimen = "plasma", verified = TRUE),
-    ApoA1_ic_H = list(analyte = "hepatic intracellular apolipoprotein A1", units = "nmol", specimen = "tissue", verified = TRUE),
+    ApoA1_ic_H = list(
+      analyte = "hepatic intracellular apolipoprotein A1",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     ApoA1_pl = list(analyte = "plasma apolipoprotein A1", units = "nmol", specimen = "plasma", verified = TRUE),
-    ApoB_ic_H = list(analyte = "hepatic intracellular apolipoprotein B-100", units = "nmol", specimen = "tissue", verified = TRUE),
+    ApoB_ic_H = list(
+      analyte = "hepatic intracellular apolipoprotein B-100",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     ApoB_pl = list(analyte = "plasma apolipoprotein B-100", units = "nmol", specimen = "plasma", verified = TRUE),
     PCSK9_pl = list(analyte = "plasma free PCSK9", units = "nmol", specimen = "plasma", verified = TRUE),
-    MAb_sc = list(analyte = "alirocumab in subcutaneous depot", units = "nmol", specimen = "administration site", verified = TRUE),
+    MAb_sc = list(
+      analyte = "alirocumab in subcutaneous depot",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     MAb_pl = list(analyte = "free alirocumab in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    MAb_PCSK9_pl = list(analyte = "alirocumab-PCSK9 1:1 complex in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    MAb_PC9_2_pl = list(analyte = "alirocumab-PCSK9 1:2 complex in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    Statin_gi = list(analyte = "atorvastatin in GI depot", units = "nmol", specimen = "administration site", verified = TRUE),
+    MAb_PCSK9_pl = list(
+      analyte = "alirocumab-PCSK9 1:1 complex in plasma",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    MAb_PC9_2_pl = list(
+      analyte = "alirocumab-PCSK9 1:2 complex in plasma",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    Statin_gi = list(
+      analyte = "atorvastatin in GI depot",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     Statin_pl = list(analyte = "atorvastatin parent in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    StatinM_pl = list(analyte = "atorvastatin active metabolite in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    Statin_pc = list(analyte = "atorvastatin in peripheral compartment", units = "nmol", specimen = "tissue", verified = TRUE),
-    Ezet_gi = list(analyte = "ezetimibe in GI depot", units = "nmol", specimen = "administration site", verified = TRUE),
+    StatinM_pl = list(
+      analyte = "atorvastatin active metabolite in plasma",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    Statin_pc = list(
+      analyte = "atorvastatin in peripheral compartment",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    Ezet_gi = list(
+      analyte = "ezetimibe in GI depot",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     Ezet_pl = list(analyte = "ezetimibe parent in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    Ezet_gluc_pl = list(analyte = "ezetimibe-glucuronide in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    Ezet_ehc = list(analyte = "ezetimibe in enterohepatic circulation", units = "nmol", specimen = "bile", verified = TRUE),
-    Fibrate_gi = list(analyte = "fibrate in GI depot", units = "nmol", specimen = "administration site", verified = TRUE),
+    Ezet_gluc_pl = list(
+      analyte = "ezetimibe-glucuronide in plasma",
+      units = "nmol",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    Ezet_ehc = list(
+      analyte = "ezetimibe in enterohepatic circulation",
+      units = "nmol",
+      specimen = "bile",
+      verified = TRUE
+    ),
+    Fibrate_gi = list(
+      analyte = "fibrate in GI depot",
+      units = "nmol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     Fibrate_pl = list(analyte = "fibrate in plasma", units = "nmol", specimen = "plasma", verified = TRUE),
-    Fibrate_pc = list(analyte = "fibrate in peripheral compartment", units = "nmol", specimen = "tissue", verified = TRUE)
+    Fibrate_pc = list(
+      analyte = "fibrate in peripheral compartment",
+      units = "nmol",
+      specimen = "tissue",
+      verified = TRUE
+    )
   )
 
   population <- list(

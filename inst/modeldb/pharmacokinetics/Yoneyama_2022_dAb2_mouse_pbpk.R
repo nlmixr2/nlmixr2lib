@@ -25,8 +25,18 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
   dosing <- "central"
 
   compartmentData <- list(
-    central = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "plasma", verified = TRUE),
-    bonemarrow = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
+    central = list(
+      analyte = "domain antibody dAb2 (25.6 kDa)",
+      units = "nmol/kg",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    bonemarrow = list(
+      analyte = "domain antibody dAb2 (25.6 kDa)",
+      units = "nmol/kg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     spleen = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     other = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     lymph = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "lymph", verified = TRUE)

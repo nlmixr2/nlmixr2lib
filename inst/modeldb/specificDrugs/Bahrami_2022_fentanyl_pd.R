@@ -54,10 +54,16 @@ Bahrami_2022_fentanyl_pd <- function() {
   dosing <- character(0)
 
   paper_specific_parameters <- c(
-    "lke0_ventilation", "le0_ventilation", "lemax_ventilation",
-    "lec50_ventilation", "hill_ventilation",
-    "lke0_vas", "le0_vas", "lemax_vas",
-    "lec50_vas", "hill_vas"
+    "lke0_ventilation",
+    "le0_ventilation",
+    "lemax_ventilation",
+    "lec50_ventilation",
+    "hill_ventilation",
+    "lke0_vas",
+    "le0_vas",
+    "lemax_vas",
+    "lec50_vas",
+    "hill_vas"
   )
 
   compartmentData <- list(

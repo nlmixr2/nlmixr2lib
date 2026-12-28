@@ -19,14 +19,14 @@ FDA_2014_gadobutrol_reviewer <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "gadobutrol",
-      units    = "umol",
+      analyte = "gadobutrol",
+      units = "umol",
       specimen = "plasma",
       verified = TRUE
     ),
     peripheral1 = list(
-      analyte  = "gadobutrol",
-      units    = "umol",
+      analyte = "gadobutrol",
+      units = "umol",
       specimen = "plasma",
       verified = TRUE
     )
@@ -34,43 +34,43 @@ FDA_2014_gadobutrol_reviewer <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight; scales CL via WT^0.75 (fixed) and Vc via WT^0.742 (estimated SV) without a reference-weight divisor (Table 5, p. 35).",
-      source_name        = "WGHT"
+      notes = "Baseline body weight; scales CL via WT^0.75 (fixed) and Vc via WT^0.742 (estimated SV) without a reference-weight divisor (Table 5, p. 35).",
+      source_name = "WGHT"
     ),
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Used as a binary threshold at 2 months (AGE < 2/12 years vs AGE >= 2/12 years) to assign separate weight-normalized typical clearance values for infants aged 0 to <2 months and children/adolescents aged >=2 months to 17 years (Table 5, p. 35).",
-      source_name        = "AGE"
+      notes = "Used as a binary threshold at 2 months (AGE < 2/12 years vs AGE >= 2/12 years) to assign separate weight-normalized typical clearance values for infants aged 0 to <2 months and children/adolescents aged >=2 months to 17 years (Table 5, p. 35).",
+      source_name = "AGE"
     ),
     CRCL = list(
-      description        = "Baseline BSA-normalized estimated glomerular filtration rate (eGFR)",
-      units              = "mL/min/1.73 m^2",
-      type               = "continuous",
+      description = "Baseline BSA-normalized estimated glomerular filtration rate (eGFR)",
+      units = "mL/min/1.73 m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline eGFR obtained prior to gadobutrol injection; enters CL as a linear fractional deviation relative to the median of 130 mL/min/1.73 m^2: 1 + 0.421 * (CRCL - 130) / 130 (Table 5, p. 35).",
-      source_name        = "eGFR"
+      notes = "Baseline eGFR obtained prior to gadobutrol injection; enters CL as a linear fractional deviation relative to the median of 130 mL/min/1.73 m^2: 1 + 0.421 * (CRCL - 130) / 130 (Table 5, p. 35).",
+      source_name = "eGFR"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 173L,
-    n_studies      = 2L,
-    age_range      = "0.2 months-17 years",
-    age_median     = "Group medians: 0.9 months (0-<2 mo), 10.2 months (2-23 mo), 4 years (2-6 yr), 9 years (7-11 yr), 15 years (12-17 yr)",
-    weight_range   = "2.80 kg to adolescent range (Study 91741: 2.80-14.2 kg; Study 310788 range not printed)",
-    weight_median  = "Group medians: 4.4 kg (0-<2 mo), 8.2 kg (2-23 mo), 16 kg (2-6 yr), 31.1 kg (7-11 yr), 55.1 kg (12-17 yr)",
+    species = "human",
+    n_subjects = 173L,
+    n_studies = 2L,
+    age_range = "0.2 months-17 years",
+    age_median = "Group medians: 0.9 months (0-<2 mo), 10.2 months (2-23 mo), 4 years (2-6 yr), 9 years (7-11 yr), 15 years (12-17 yr)",
+    weight_range = "2.80 kg to adolescent range (Study 91741: 2.80-14.2 kg; Study 310788 range not printed)",
+    weight_median = "Group medians: 4.4 kg (0-<2 mo), 8.2 kg (2-23 mo), 16 kg (2-6 yr), 31.1 kg (7-11 yr), 55.1 kg (12-17 yr)",
     renal_function = "Reference baseline eGFR 130 mL/min/1.73 m^2; Study 91741 medians 69.0 (range 33.4-121) for 0-<2 mo and 127 (range 54.2-282) for 2-23 mo",
-    disease_state  = "Pediatric patients aged 0 to 17 years (term neonates through adolescents) undergoing contrast-enhanced MRI",
-    dose_range     = "0.1 mmol/kg (100 umol/kg) single IV bolus",
-    notes          = "Pooled pediatric dataset analyzed by the FDA pharmacometrics reviewer (Run84): Study 91741 (N=43 aged 0-<2 years: 9 aged 0-<2 mo, 34 aged 2-23 mo) and Study 310788 / A43735 (N=130 aged 2-17 years: 45 aged 2-6 yr, 39 aged 7-11 yr, 46 aged 12-17 yr); sex and race/ethnicity not reported in the FDA review (Section 4.2.1, p. 31; Table 7, p. 42; Table 8, p. 43)."
+    disease_state = "Pediatric patients aged 0 to 17 years (term neonates through adolescents) undergoing contrast-enhanced MRI",
+    dose_range = "0.1 mmol/kg (100 umol/kg) single IV bolus",
+    notes = "Pooled pediatric dataset analyzed by the FDA pharmacometrics reviewer (Run84): Study 91741 (N=43 aged 0-<2 years: 9 aged 0-<2 mo, 34 aged 2-23 mo) and Study 310788 / A43735 (N=130 aged 2-17 years: 45 aged 2-6 yr, 39 aged 7-11 yr, 46 aged 12-17 yr); sex and race/ethnicity not reported in the FDA review (Section 4.2.1, p. 31; Table 7, p. 42; Table 8, p. 43)."
   )
 
   ini({

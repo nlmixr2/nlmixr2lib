@@ -62,33 +62,93 @@ Aulin_2022_levofloxacin_pbpk <- function() {
     lung_ru_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_ru_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_ru_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_ru_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_ru_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
+    lung_ru_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_ru_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
     lung_rm_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_rm_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_rm_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_rm_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_rm_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
+    lung_rm_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_rm_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
     lung_rl_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_rl_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_rl_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_rl_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_rl_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
+    lung_rl_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_rl_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
     lung_lu_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_lu_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_lu_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_lu_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_lu_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
+    lung_lu_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_lu_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
     lung_lm_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_lm_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_lm_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_lm_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_lm_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
+    lung_lm_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_lm_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
     lung_ll_blood = list(analyte = "levofloxacin", units = "mg", specimen = "whole blood", verified = TRUE),
     lung_ll_interstitium = list(analyte = "levofloxacin", units = "mg", specimen = "tissue", verified = TRUE),
     lung_ll_elf = list(analyte = "levofloxacin", units = "mg", specimen = "epithelial lining fluid", verified = TRUE),
-    lung_ll_am_cytosol = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE),
-    lung_ll_am_lysosome = list(analyte = "levofloxacin", units = "mg", specimen = "bronchoalveolar lavage", verified = TRUE)
+    lung_ll_am_cytosol = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    ),
+    lung_ll_am_lysosome = list(
+      analyte = "levofloxacin",
+      units = "mg",
+      specimen = "bronchoalveolar lavage",
+      verified = TRUE
+    )
   )
 
   population <- list(

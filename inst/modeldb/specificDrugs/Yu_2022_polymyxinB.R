@@ -32,123 +32,123 @@ Yu_2022_polymyxinB <- function() {
   # polymyxin B2 by LC-MS/MS in mg/L; Results ('Population PK and PK/PD
   # analysis') and Figure 2A specify a two-compartment IV disposition model.
   compartmentData <- list(
-    central     = list(analyte = "polymyxinB", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "polymyxinB", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "polymyxinB", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     DIS_HEALTHY = list(
-      description        = "Healthy-participant indicator (1 = healthy Chinese subject from Liu et al. 2021, 0 = Chinese patient with CRKP bloodstream infection from Yu et al. 2022).",
-      units              = "(binary)",
-      type               = "categorical",
+      description = "Healthy-participant indicator (1 = healthy Chinese subject from Liu et al. 2021, 0 = Chinese patient with CRKP bloodstream infection from Yu et al. 2022).",
+      units = "(binary)",
+      type = "categorical",
       reference_category = "0 (CRKP bloodstream infection patient)",
-      notes              = "Yu 2022 Methods ('PK analyses and population pharmacokinetic modeling') and Figure 2 caption define source covariate DIS = 1 for BSI patients and DIS = 2 for healthy subjects, entering central volume as V1,ind = 38.6 * 0.371^DIS (Figure 2A, Table 5). Mapped without direction inversion via DIS_HEALTHY = DIS - 1 (0 = BSI patient, 1 = healthy subject); model() reconstructs dis_code <- 1 + DIS_HEALTHY so Table 5 values V1 = 38.6 L and theta_DIS = 0.371 apply verbatim (giving typical V1 = 14.32 L for BSI patients and 5.31 L for healthy subjects).",
-      source_name        = "DIS"
+      notes = "Yu 2022 Methods ('PK analyses and population pharmacokinetic modeling') and Figure 2 caption define source covariate DIS = 1 for BSI patients and DIS = 2 for healthy subjects, entering central volume as V1,ind = 38.6 * 0.371^DIS (Figure 2A, Table 5). Mapped without direction inversion via DIS_HEALTHY = DIS - 1 (0 = BSI patient, 1 = healthy subject); model() reconstructs dis_code <- 1 + DIS_HEALTHY so Table 5 values V1 = 38.6 L and theta_DIS = 0.371 apply verbatim (giving typical V1 = 14.32 L for BSI patients and 5.31 L for healthy subjects).",
+      source_name = "DIS"
     ),
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Applied as a power covariate on peripheral volume V2 centered at 33 years: V2,ind = 7.13 * (AGE / 33)^1.67 (Figure 2A and Table 5). BSI patient cohort median 68 (IQR 63-73) years (Table 2); pooled reference 33 years reflects inclusion of younger healthy adults from Liu et al. (2021).",
-      source_name        = "AGE"
+      notes = "Applied as a power covariate on peripheral volume V2 centered at 33 years: V2,ind = 7.13 * (AGE / 33)^1.67 (Figure 2A and Table 5). BSI patient cohort median 68 (IQR 63-73) years (Table 2); pooled reference 33 years reflects inclusion of younger healthy adults from Liu et al. (2021).",
+      source_name = "AGE"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
       description = "Female sex indicator (1 = female, 0 = male)",
-      units       = "(binary)",
-      type        = "categorical",
-      notes       = "Yu 2022 Methods: sex screened during stepwise covariate modeling (forward p < 0.05, backward p < 0.001) and not retained. BSI cohort (Table 2): 2 female (22%), 7 male (78%)."
+      units = "(binary)",
+      type = "categorical",
+      notes = "Yu 2022 Methods: sex screened during stepwise covariate modeling (forward p < 0.05, backward p < 0.001) and not retained. BSI cohort (Table 2): 2 female (22%), 7 male (78%)."
     ),
     WT = list(
       description = "Total body weight",
-      units       = "kg",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods and Discussion: body weight screened during stepwise covariate modeling and not retained (narrow BSI weight range, Table 2 median 60 kg, IQR 55-65 kg)."
+      units = "kg",
+      type = "continuous",
+      notes = "Yu 2022 Methods and Discussion: body weight screened during stepwise covariate modeling and not retained (narrow BSI weight range, Table 2 median 60 kg, IQR 55-65 kg)."
     ),
     HT = list(
       description = "Height",
-      units       = "cm",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: height screened during stepwise covariate modeling and not retained."
+      units = "cm",
+      type = "continuous",
+      notes = "Yu 2022 Methods: height screened during stepwise covariate modeling and not retained."
     ),
     BMI = list(
       description = "Body mass index",
-      units       = "kg/m^2",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: BMI screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 22.2 (IQR 17.6-24.4) kg/m^2."
+      units = "kg/m^2",
+      type = "continuous",
+      notes = "Yu 2022 Methods: BMI screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 22.2 (IQR 17.6-24.4) kg/m^2."
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units       = "mL/min",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods and Discussion: CLcr screened during stepwise covariate modeling and not retained (polymyxin B is predominantly non-renally cleared). BSI cohort (Table 2): median 89 (IQR 68-106) mL/min; inclusion criterion eGFR 60-120 mL/min."
+      units = "mL/min",
+      type = "continuous",
+      notes = "Yu 2022 Methods and Discussion: CLcr screened during stepwise covariate modeling and not retained (polymyxin B is predominantly non-renally cleared). BSI cohort (Table 2): median 89 (IQR 68-106) mL/min; inclusion criterion eGFR 60-120 mL/min."
     ),
     ALB = list(
       description = "Serum albumin concentration",
-      units       = "g/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: albumin screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 28.8 (IQR 26.9-30.3) g/L."
+      units = "g/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: albumin screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 28.8 (IQR 26.9-30.3) g/L."
     ),
     HGB = list(
       description = "Hemoglobin concentration",
-      units       = "g/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: hemoglobin screened during stepwise covariate modeling and not retained."
+      units = "g/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: hemoglobin screened during stepwise covariate modeling and not retained."
     ),
     TPRO = list(
       description = "Serum total protein concentration",
-      units       = "g/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: total protein screened during stepwise covariate modeling and not retained."
+      units = "g/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: total protein screened during stepwise covariate modeling and not retained."
     ),
     TBILI = list(
       description = "Total bilirubin concentration",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: total bilirubin screened during stepwise covariate modeling and not retained."
+      units = "umol/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: total bilirubin screened during stepwise covariate modeling and not retained."
     ),
     ALT = list(
       description = "Serum alanine aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: ALT screened during stepwise covariate modeling and not retained."
+      units = "U/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: ALT screened during stepwise covariate modeling and not retained."
     ),
     AST = list(
       description = "Serum aspartate aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: AST screened during stepwise covariate modeling and not retained."
+      units = "U/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: AST screened during stepwise covariate modeling and not retained."
     ),
     CREAT = list(
       description = "Serum creatinine concentration",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: serum creatinine screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 61 (IQR 52-73) umol/L."
+      units = "umol/L",
+      type = "continuous",
+      notes = "Yu 2022 Methods: serum creatinine screened during stepwise covariate modeling and not retained. BSI cohort (Table 2): median 61 (IQR 52-73) umol/L."
     ),
     SOFA = list(
       description = "Sequential Organ Failure Assessment score",
-      units       = "(score)",
-      type        = "continuous",
-      notes       = "Yu 2022 Methods: SOFA score screened during stepwise covariate modeling and not retained. BSI cohort (Table 2, Discussion): median 4 (IQR 2-5, range 1-10)."
+      units = "(score)",
+      type = "continuous",
+      notes = "Yu 2022 Methods: SOFA score screened during stepwise covariate modeling and not retained. BSI cohort (Table 2, Discussion): median 4 (IQR 2-5, range 1-10)."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 28L,
-    n_studies      = 2L,
-    age_median     = "68 years (IQR 63-73 years) in BSI patients (Table 2); pooled model age reference 33 years (Figure 2A)",
-    weight_median  = "60 kg (IQR 55-65 kg) in BSI patients (Table 2)",
+    species = "human",
+    n_subjects = 28L,
+    n_studies = 2L,
+    age_median = "68 years (IQR 63-73 years) in BSI patients (Table 2); pooled model age reference 33 years (Figure 2A)",
+    weight_median = "60 kg (IQR 55-65 kg) in BSI patients (Table 2)",
     sex_female_pct = 22.2,
     race_ethnicity = "Chinese (100%)",
-    disease_state  = "Pooled cohort of Chinese patients with carbapenem-resistant Klebsiella pneumoniae (CRKP) bloodstream infection (n = 9 enrolled, n = 8 with steady-state PK) and healthy Chinese subjects from Liu et al. (2021) (n = 20 enrolled, n = 19 PK-evaluable after 1 discontinuation during infusion).",
-    dose_range     = "BSI patients: 2.5 mg/kg IV loading dose (3-h infusion) followed by 1.25 mg/kg q12h maintenance (2-h infusion) for 7-14 days (Polymyxin B Sulphate for Injection, Lot A-1411137, containing 72.0% polymyxin B1/B1-Ile and 12.1% polymyxin B2). Healthy subjects (Liu et al. 2021): single IV dose of 0.75 mg/kg (1-h infusion, n = 10) or 1.5 mg/kg (1.5-h infusion, n = 10 enrolled, 9 completed).",
-    regions        = "China (prospective multi-center clinical trial led by Sir Run Run Shaw Hospital, Zhejiang University, Hangzhou, ChiCTR1900021137; pooled with Liu et al. 2021 healthy-subject trial).",
+    disease_state = "Pooled cohort of Chinese patients with carbapenem-resistant Klebsiella pneumoniae (CRKP) bloodstream infection (n = 9 enrolled, n = 8 with steady-state PK) and healthy Chinese subjects from Liu et al. (2021) (n = 20 enrolled, n = 19 PK-evaluable after 1 discontinuation during infusion).",
+    dose_range = "BSI patients: 2.5 mg/kg IV loading dose (3-h infusion) followed by 1.25 mg/kg q12h maintenance (2-h infusion) for 7-14 days (Polymyxin B Sulphate for Injection, Lot A-1411137, containing 72.0% polymyxin B1/B1-Ile and 12.1% polymyxin B2). Healthy subjects (Liu et al. 2021): single IV dose of 0.75 mg/kg (1-h infusion, n = 10) or 1.5 mg/kg (1.5-h infusion, n = 10 enrolled, 9 completed).",
+    regions = "China (prospective multi-center clinical trial led by Sir Run Run Shaw Hospital, Zhejiang University, Hangzhou, ChiCTR1900021137; pooled with Liu et al. 2021 healthy-subject trial).",
     renal_function = "BSI patients enrolled with eGFR 60-120 mL/min; baseline serum creatinine median 61 (IQR 52-73) umol/L, CrCL median 89 (IQR 68-106) mL/min (Table 2).",
-    notes          = "BSI demographics from Table 2 (n = 9: 7 male, 2 female; 6 intra-abdominal, 1 testicular, 1 urinary tract, 1 catheter-related original infection site; 1 patient withdrew after the loading dose). Yu 2022 does not tabulate the exact pooled N or healthy-subject demographics; Liu et al. (2021) PMID 33453286 reports 20 enrolled healthy Chinese subjects (5M/5F per dose group, 1 female discontinued during 1.5 mg/kg infusion), giving 28 PK-evaluable (29 enrolled) subjects in the pooled dataset. NONMEM 7.4 (FOCEI); validated by 1,000 bootstrap runs (Table 5), GOF (Figure 2, Figures S2-S3), and VPC (Figure 3). No errata or corrigenda identified on PubMed or CrossRef as of 2026-12-28."
+    notes = "BSI demographics from Table 2 (n = 9: 7 male, 2 female; 6 intra-abdominal, 1 testicular, 1 urinary tract, 1 catheter-related original infection site; 1 patient withdrew after the loading dose). Yu 2022 does not tabulate the exact pooled N or healthy-subject demographics; Liu et al. (2021) PMID 33453286 reports 20 enrolled healthy Chinese subjects (5M/5F per dose group, 1 female discontinued during 1.5 mg/kg infusion), giving 28 PK-evaluable (29 enrolled) subjects in the pooled dataset. NONMEM 7.4 (FOCEI); validated by 1,000 bootstrap runs (Table 5), GOF (Figure 2, Figures S2-S3), and VPC (Figure 3). No errata or corrigenda identified on PubMed or CrossRef as of 2026-12-28."
   )
 
   ini({

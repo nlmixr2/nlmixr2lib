@@ -21,17 +21,17 @@ Koch_2021_levothyroxine <- function() {
   units <- list(time = "day", dosing = "ug", concentration = "pmol/L")
 
   compartmentData <- list(
-    depot   = list(analyte = "levothyroxine", units = "nmol", specimen = "administration site", verified = TRUE),
-    central = list(analyte = "thyroxine",     units = "nmol", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "levothyroxine", units = "nmol", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "thyroxine", units = "nmol", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-varying body weight W(t) (474 measurements across 61 infants;",
         "daily values imputed by non-linear interpolation in the source study;",
         "median 3.3 kg at treatment start and 11.3 kg at last follow-up, Table 1).",
@@ -41,39 +41,39 @@ Koch_2021_levothyroxine <- function() {
         "by the maintainers as the geometric mean of the untreated baseline",
         "anchor (10.26 kg) and steady-state follow-up anchor (7.07 kg)."
       ),
-      source_name        = "W"
+      source_name = "W"
     )
   )
 
   covariatesDataExcluded <- list(
     PNA = list(
-      description        = "Postnatal age (chronological time since birth)",
-      units              = "months",
-      type               = "continuous",
+      description = "Postnatal age (chronological time since birth)",
+      units = "months",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened as PNA at treatment start (days; median 7, IQR 6-9, range",
         "3-231, Table 1). Showed a weak effect on k_endo driven exclusively by",
         "4 patients with PNA > 50 days; excluded from the final model (Results)."
       )
     ),
     SEXF = list(
-      description        = "Sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = paste(
+      notes = paste(
         "Screened as categorical sex (70% female, n = 61, Methods); showed no",
         "significant effect on any model parameter and was excluded from the",
         "final model (Results)."
       )
     ),
     GA = list(
-      description        = "Gestational age at birth",
-      units              = "weeks",
-      type               = "continuous",
+      description = "Gestational age at birth",
+      units = "weeks",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Summarized in Table 1 (median 40.5 weeks, IQR 38.0-41.3, range",
         "28.3-42.9; 13 values missing). Not tested as a covariate due to",
         "missingness and strong correlation with birth weight (Methods)."
@@ -82,27 +82,27 @@ Koch_2021_levothyroxine <- function() {
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 61L,
-    n_studies      = 1L,
-    age_range      = "PNA 3-231 days at start of LT4 treatment; last follow-up PNA 98-769 days (up to ~2 years)",
-    age_median     = "PNA 7 days (IQR 6-9) at treatment start; 602 days (IQR 362-708) at last follow-up",
-    ga_range       = "28.3-42.9 weeks (median 40.5, IQR 38.0-41.3; 13 missing)",
-    weight_range   = "0.95-8.07 kg at treatment start; 4.3-15 kg at last follow-up",
-    weight_median  = "3.3 kg (IQR 2.9-3.8) at treatment start; 11.3 kg (IQR 9.4-12.7) at last follow-up",
+    species = "human",
+    n_subjects = 61L,
+    n_studies = 1L,
+    age_range = "PNA 3-231 days at start of LT4 treatment; last follow-up PNA 98-769 days (up to ~2 years)",
+    age_median = "PNA 7 days (IQR 6-9) at treatment start; 602 days (IQR 362-708) at last follow-up",
+    ga_range = "28.3-42.9 weeks (median 40.5, IQR 38.0-41.3; 13 missing)",
+    weight_range = "0.95-8.07 kg at treatment start; 4.3-15 kg at last follow-up",
+    weight_median = "3.3 kg (IQR 2.9-3.8) at treatment start; 11.3 kg (IQR 9.4-12.7) at last follow-up",
     sex_female_pct = 70,
-    disease_state  = paste(
+    disease_state = paste(
       "Primary (thyroidal) congenital hypothyroidism (18 severe FT4 < 5 pmol/L,",
       "17 moderate 5-10 pmol/L, 21 mild >= 10 pmol/L, 5 missing baseline FT4)"
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Oral LT4 10-50 ug/day at treatment start (median 25, IQR 25-37.5;",
       "median 8.8 ug/kg/day); 15-75 ug/day at last follow-up (median 50,",
       "IQR 37.5-50; median 3.8 ug/kg/day)"
     ),
-    regions        = "Switzerland (4 pediatric centers: Basel, Bern, Zurich, St. Gallen; 1990-2018)",
+    regions = "Switzerland (4 pediatric centers: Basel, Bern, Zurich, St. Gallen; 1990-2018)",
     n_observations = "505 normalized FT4 measurements (mean 8 per patient, range 4-14), 510 TSH measurements, 474 body weight measurements",
-    notes          = paste(
+    notes = paste(
       "Table 1 summarizes demographics and laboratory values at treatment start",
       "and last follow-up; Table 3 summarizes normalized FT4 medians across time",
       "windows. Retrospective multi-center cohort (71 eligible, 61 with > 2 months",

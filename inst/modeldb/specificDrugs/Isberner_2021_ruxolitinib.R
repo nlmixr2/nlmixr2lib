@@ -6,93 +6,93 @@ Isberner_2021_ruxolitinib <- function() {
   dosing <- "depot"
 
   compartmentData <- list(
-    depot       = list(analyte = "ruxolitinib", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "ruxolitinib", units = "mg", specimen = "serum", verified = TRUE),
+    depot = list(analyte = "ruxolitinib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "ruxolitinib", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "ruxolitinib", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
     CONMED_CYP3A4_INH_STRONG = list(
-      description        = "Concomitant strong CYP3A4 or CYP2C9 inhibitor coadministration (1 = at least one strong CYP3A4 or CYP2C9 inhibitor, 0 = none)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Concomitant strong CYP3A4 or CYP2C9 inhibitor coadministration (1 = at least one strong CYP3A4 or CYP2C9 inhibitor, 0 = none)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (no strong CYP3A4 or CYP2C9 inhibitor)",
-      notes              = "Exponential effect on CL/F: exp(-0.16 * CONMED_CYP3A4_INH_STRONG), corresponding to a 15% reduction in CL/F (exp(-0.16) = 0.852; Isberner 2021 Results and Supplementary Table 3). All four agents classified as strong CYP3A4 or CYP2C9 inhibitors in this cohort (fluconazole, loperamide, posaconazole, voriconazole; Supplementary Table 4) are classified as strong CYP3A4 inhibitors. Time-varying per sample (three patients contributed samples both with and without strong CYP inhibitors).",
-      source_name        = "STRONG_INH"
+      notes = "Exponential effect on CL/F: exp(-0.16 * CONMED_CYP3A4_INH_STRONG), corresponding to a 15% reduction in CL/F (exp(-0.16) = 0.852; Isberner 2021 Results and Supplementary Table 3). All four agents classified as strong CYP3A4 or CYP2C9 inhibitors in this cohort (fluconazole, loperamide, posaconazole, voriconazole; Supplementary Table 4) are classified as strong CYP3A4 inhibitors. Time-varying per sample (three patients contributed samples both with and without strong CYP inhibitors).",
+      source_name = "STRONG_INH"
     )
   )
 
   covariatesDataExcluded <- list(
     CONMED_CYP3A4_INH_MOD = list(
       description = "Concomitant moderate CYP3A4 or CYP2C9 inhibitor coadministration",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened on CL/F during stepwise covariate modeling (Methods, 'Exploratory popPK analysis') and not retained (backward elimination p < 0.05)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened on CL/F during stepwise covariate modeling (Methods, 'Exploratory popPK analysis') and not retained (backward elimination p < 0.05)."
     ),
     CONMED_PPI = list(
       description = "Concomitant proton pump inhibitor use",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened on relative bioavailability F (72.4% of patients at inclusion; Table 1) and not retained."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened on relative bioavailability F (72.4% of patients at inclusion; Table 1) and not retained."
     ),
     AST = list(
       description = "Aspartate aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = "Screened on CL/F (baseline mean 40.3 U/L, range 11.7-99.0 U/L; Supplementary Table 2) and not retained."
+      units = "U/L",
+      type = "continuous",
+      notes = "Screened on CL/F (baseline mean 40.3 U/L, range 11.7-99.0 U/L; Supplementary Table 2) and not retained."
     ),
     WT = list(
       description = "Total body weight",
-      units       = "kg",
-      type        = "continuous",
-      notes       = "Screened on Vc/F (mean 74.1 kg, range 46-111 kg; Table 1) and not retained."
+      units = "kg",
+      type = "continuous",
+      notes = "Screened on Vc/F (mean 74.1 kg, range 46-111 kg; Table 1) and not retained."
     ),
     CRCL = list(
       description = "Estimated glomerular filtration rate (eGFR)",
-      units       = "mL/min/1.73m^2",
-      type        = "continuous",
-      notes       = "Screened on CL/F scaled to population mean 70.2 mL/min/1.73m^2 (Eq. 2; baseline range 30.5-119.0 mL/min/1.73m^2, Supplementary Table 2; 28.2% of samples with eGFR < 60 mL/min/1.73m^2) and not retained.",
+      units = "mL/min/1.73m^2",
+      type = "continuous",
+      notes = "Screened on CL/F scaled to population mean 70.2 mL/min/1.73m^2 (Eq. 2; baseline range 30.5-119.0 mL/min/1.73m^2, Supplementary Table 2; 28.2% of samples with eGFR < 60 mL/min/1.73m^2) and not retained.",
       source_name = "eGFR"
     ),
     SEXF = list(
       description = "Biological sex, 1 = female",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened on CL/F (41.4% female; Table 1) and not retained."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened on CL/F (41.4% female; Table 1) and not retained."
     ),
     SMOKE = list(
       description = "Smoking habit, 1 = current smoker",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened on CL/F (6.9% smokers, n = 2; Table 1) and not retained."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened on CL/F (6.9% smokers, n = 2; Table 1) and not retained."
     ),
     AGE = list(
       description = "Age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened in covariate analysis (median 53 years, range 22-78 years; Table 1 and Results) and not retained."
+      units = "years",
+      type = "continuous",
+      notes = "Screened in covariate analysis (median 53 years, range 22-78 years; Table 1 and Results) and not retained."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 29L,
-    n_studies      = 1L,
+    species = "human",
+    n_subjects = 29L,
+    n_studies = 1L,
     n_observations = 262L,
-    age_range      = "22-78 years",
-    age_median     = "53 years (IQR 18)",
-    weight_range   = "46-111 kg",
-    weight_mean    = "74.1 kg",
-    height_range   = "156-196 cm (mean 174 cm)",
-    bmi_range      = "16.8-43.4 kg/m^2 (median 23.8, IQR 6.3)",
+    age_range = "22-78 years",
+    age_median = "53 years (IQR 18)",
+    weight_range = "46-111 kg",
+    weight_mean = "74.1 kg",
+    height_range = "156-196 cm (mean 174 cm)",
+    bmi_range = "16.8-43.4 kg/m^2 (median 23.8, IQR 6.3)",
     sex_female_pct = 41.4,
     race_ethnicity = c(Caucasian = 100),
-    disease_state  = "Acute GvHD (n = 3, 10.3%) and chronic GvHD (n = 26, 89.7%) after allogeneic hematopoietic stem cell transplantation; no patient had ongoing gastrointestinal or liver GvHD > stage 1 at sample collection",
-    dose_range     = "5-40 mg/day orally (mean 17.8 mg/day; 66.8% of samples at 20 mg/day, predominantly 10 mg twice daily; 87.4% twice daily, 9.9% three times daily, 2.7% once daily)",
-    regions        = "Germany (University Hospital of Wurzburg, single-center)",
-    co_medication  = "At inclusion: >= 1 strong CYP3A4 or CYP2C9 inhibitor in 24/29 patients (82.8%: fluconazole, loperamide, posaconazole, voriconazole), moderate or strong CYP3A4/CYP2C9 inhibitor in 26/29 (89.7%), proton pump inhibitor in 21/29 (72.4%)",
+    disease_state = "Acute GvHD (n = 3, 10.3%) and chronic GvHD (n = 26, 89.7%) after allogeneic hematopoietic stem cell transplantation; no patient had ongoing gastrointestinal or liver GvHD > stage 1 at sample collection",
+    dose_range = "5-40 mg/day orally (mean 17.8 mg/day; 66.8% of samples at 20 mg/day, predominantly 10 mg twice daily; 87.4% twice daily, 9.9% three times daily, 2.7% once daily)",
+    regions = "Germany (University Hospital of Wurzburg, single-center)",
+    co_medication = "At inclusion: >= 1 strong CYP3A4 or CYP2C9 inhibitor in 24/29 patients (82.8%: fluconazole, loperamide, posaconazole, voriconazole), moderate or strong CYP3A4/CYP2C9 inhibitor in 26/29 (89.7%), proton pump inhibitor in 21/29 (72.4%)",
     renal_function = "Baseline eGFR mean 70.2 (SD 19.6), median 67.2, range 30.5-119.0 mL/min/1.73m^2; 28.2% of samples collected at eGFR < 60 mL/min/1.73m^2 (Supplementary Tables 1 and 2)",
-    notes          = "Prospective noninterventional single-center trial (February 2019 to February 2021); 30 patients enrolled, 1 excluded due to self-reported non-adherence. 262 steady-state serum concentrations (including 182 trough concentrations; 8 samples < LLOQ of 2 ng/mL included as censored in the popPK analysis). Median 8 samples/patient (IQR 12, range 1-23); median duration of ruxolitinib treatment at enrollment 76 days (range 3-1425 days). Demographics from Table 1, sample characteristics from Supplementary Table 1, and baseline laboratories from Supplementary Table 2."
+    notes = "Prospective noninterventional single-center trial (February 2019 to February 2021); 30 patients enrolled, 1 excluded due to self-reported non-adherence. 262 steady-state serum concentrations (including 182 trough concentrations; 8 samples < LLOQ of 2 ng/mL included as censored in the popPK analysis). Median 8 samples/patient (IQR 12, range 1-23); median duration of ruxolitinib treatment at enrollment 76 days (range 3-1425 days). Demographics from Table 1, sample characteristics from Supplementary Table 1, and baseline laboratories from Supplementary Table 2."
   )
 
   ini({

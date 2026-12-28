@@ -1,51 +1,51 @@
 FDA_2017_gadoterate_adult <- function() {
   description <- "Three-compartment population PK model for intravenous gadoterate meglumine (Dotarem) in healthy adults, fitted by the applicant (Guerbet LLC) to Study DGD-3-48 (total gadolinium serum concentrations by ICP-OES) and reported in the FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review (2017). Linear elimination from the central compartment, fixed allometric body-weight scaling (0.75 on CL/Q2/Q3, 1 on V1/V2/V3), additive linear Cockcroft-Gault creatinine clearance effect on CL, correlated IIV on CL and V1, IIV on V2, and combined proportional plus additive residual error."
-  reference   <- "U.S. Food and Drug Administration (FDA). Clinical Pharmacology Review (Pediatric / PREA): Dotarem (gadoterate meglumine injection), NDA 204781 SUPPL-1 (SDN 113), Reference ID 4135215, signed 2017-08-04, decision date 2017-08-25 (Applicant PopPK Report for DGD-3-48, Table 6). https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf"
-  vignette    <- "FDA_2017_gadoterate"
-  units       <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  reference <- "U.S. Food and Drug Administration (FDA). Clinical Pharmacology Review (Pediatric / PREA): Dotarem (gadoterate meglumine injection), NDA 204781 SUPPL-1 (SDN 113), Reference ID 4135215, signed 2017-08-04, decision date 2017-08-25 (Applicant PopPK Report for DGD-3-48, Table 6). https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf"
+  vignette <- "FDA_2017_gadoterate"
+  units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight; used for allometric scaling centered at 70 kg (exponents 0.75 on CL, Q2, Q3 and 1 on V1, V2, V3). Study DGD-3-48 median 65.8 kg (range 52-88 kg).",
-      source_name        = "Weight"
+      notes = "Baseline body weight; used for allometric scaling centered at 70 kg (exponents 0.75 on CL, Q2, Q3 and 1 on V1, V2, V3). Study DGD-3-48 median 65.8 kg (range 52-88 kg).",
+      source_name = "Weight"
     ),
     CRCL = list(
-      description        = "Creatinine clearance (Cockcroft-Gault)",
-      units              = "mL/min",
-      type               = "continuous",
+      description = "Creatinine clearance (Cockcroft-Gault)",
+      units = "mL/min",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline Cockcroft-Gault creatinine clearance (raw mL/min, not BSA-normalized), centered at 112 mL/min as an additive linear term on CL. Study DGD-3-48 median 112.4 mL/min (range 84-169 mL/min).",
-      source_name        = "CLCr"
+      notes = "Baseline Cockcroft-Gault creatinine clearance (raw mL/min, not BSA-normalized), centered at 112 mL/min as an additive linear term on CL. Study DGD-3-48 median 112.4 mL/min (range 84-169 mL/min).",
+      source_name = "CLCr"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "gadoterate", units = "umol", specimen = "serum", verified = TRUE),
+    central = list(analyte = "gadoterate", units = "umol", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "gadoterate", units = "umol", specimen = "serum", verified = TRUE),
     peripheral2 = list(analyte = "gadoterate", units = "umol", specimen = "serum", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 32L,
-    n_studies      = 1L,
-    n_samples      = 415L,
-    age_range      = "20.0-44.0 years",
-    age_median     = "27.00 years",
-    weight_range   = "52-88 kg",
-    weight_median  = "65.8 kg",
-    height_range   = "152-189 cm",
-    height_median  = "172.5 cm",
+    species = "human",
+    n_subjects = 32L,
+    n_studies = 1L,
+    n_samples = 415L,
+    age_range = "20.0-44.0 years",
+    age_median = "27.00 years",
+    weight_range = "52-88 kg",
+    weight_median = "65.8 kg",
+    height_range = "152-189 cm",
+    height_median = "172.5 cm",
     sex_female_pct = 50.0,
     renal_function = "Cockcroft-Gault CrCl median 112.4 mL/min (mean 112.4, SD 20.6, range 84-169 mL/min)",
-    disease_state  = "healthy adult volunteers",
-    dose_range     = "0.1 mmol/kg single IV bolus (Group A, n = 16) or 0.1 mmol/kg followed 20 min later by 0.2 mmol/kg IV bolus (Group B, n = 16)",
-    assay          = "total gadolinium in serum by ICP-OES",
-    notes          = "Baseline demographics from FDA NDA 204781 SUPPL-1 Clinical Pharmacology Review Table 4 (p. 10; Applicant PopPK Report for DGD-3-48, Table 3). Parameter estimates from Table 6 (p. 12; Run R204, OFV 2707.654)."
+    disease_state = "healthy adult volunteers",
+    dose_range = "0.1 mmol/kg single IV bolus (Group A, n = 16) or 0.1 mmol/kg followed 20 min later by 0.2 mmol/kg IV bolus (Group B, n = 16)",
+    assay = "total gadolinium in serum by ICP-OES",
+    notes = "Baseline demographics from FDA NDA 204781 SUPPL-1 Clinical Pharmacology Review Table 4 (p. 10; Applicant PopPK Report for DGD-3-48, Table 3). Parameter estimates from Table 6 (p. 12; Run R204, OFV 2707.654)."
   )
 
   ini({

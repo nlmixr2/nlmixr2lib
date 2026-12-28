@@ -25,29 +25,29 @@ Julg_2022_pgt121_hivInfected <- function() {
   # serum concentrations assayed by anti-idiotype BAMA in ug/mL) and IV dosing
   # in mg (20 or 30 mg/kg over ~60 min into central).
   compartmentData <- list(
-    central     = list(analyte = "PGT121", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "PGT121", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PGT121", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list()
 
   population <- list(
-    species         = "human",
-    n_subjects      = 5L,
-    n_studies       = 1L,
-    age_range       = "24-59 years (HIV-1-infected cohort; Table 1)",
-    age_mean        = "38 years",
+    species = "human",
+    n_subjects = 5L,
+    n_studies = 1L,
+    age_range = "24-59 years (HIV-1-infected cohort; Table 1)",
+    age_mean = "38 years",
     bmi_eligibility = ">18 and <35 kg/m^2 (Methods, Study participants)",
-    sex_female_pct  = 0,
-    race_ethnicity  = c(White = 60, Black = 40),
+    sex_female_pct = 0,
+    race_ethnicity = c(White = 60, Black = 40),
     ethnicity_hispanic_pct = 40,
-    cd4_baseline    = "Mean 505 cells/uL (range 392-575; relative 28.4%, range 21.8-36%)",
+    cd4_baseline = "Mean 505 cells/uL (range 392-575; relative 28.4%, range 21.8-36%)",
     hiv_rna_baseline = "Geometric mean 16,066 copies/mL (range 2,770-163,130; mean log10 4.2, range 3.44-5.21)",
-    disease_state   = "Viremic adults living with HIV-1 not on antiretroviral therapy (ART) for >6 months",
-    dose_range      = "Single 60-min IV infusion of 20 mg/kg PGT121 + PGDM1400 + VRC07-523LS (Group 3A, n = 4) or 30 mg/kg PGT121 + PGDM1400 (Group 3B, n = 1)",
-    regions         = "United States (BIDMC Boston, MA; OIC Orlando, FL; HART Houston, TX; NCT03205917)",
-    assay           = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.310 ug/mL (Group 3A) and 0.710 ug/mL (Group 3B)",
-    notes           = "Baseline demographics from Julg 2022 Table 1 (HIV-1-infected column, n = 5; one Group 3A participant, 693-2290, was lost to follow-up on day 28 and excluded from virological analyses but contributed follow-up prior to discontinuation). PopPK parameter estimates from Supplemental Table 6 (Monolix 2019R1 SAEM). No popPK parameter table was published for PGT121 in HIV-uninfected participants (Group 2, n = 9), although Supplemental Table 7 summarizes their individual half-lives (median elimination t1/2 20.2 days vs 11.8 days in HIV-infected participants)."
+    disease_state = "Viremic adults living with HIV-1 not on antiretroviral therapy (ART) for >6 months",
+    dose_range = "Single 60-min IV infusion of 20 mg/kg PGT121 + PGDM1400 + VRC07-523LS (Group 3A, n = 4) or 30 mg/kg PGT121 + PGDM1400 (Group 3B, n = 1)",
+    regions = "United States (BIDMC Boston, MA; OIC Orlando, FL; HART Houston, TX; NCT03205917)",
+    assay = "Anti-idiotype-specific Binding Antibody Multiplex Assay (BAMA) in serum; LLoQ = 0.310 ug/mL (Group 3A) and 0.710 ug/mL (Group 3B)",
+    notes = "Baseline demographics from Julg 2022 Table 1 (HIV-1-infected column, n = 5; one Group 3A participant, 693-2290, was lost to follow-up on day 28 and excluded from virological analyses but contributed follow-up prior to discontinuation). PopPK parameter estimates from Supplemental Table 6 (Monolix 2019R1 SAEM). No popPK parameter table was published for PGT121 in HIV-uninfected participants (Group 2, n = 9), although Supplemental Table 7 summarizes their individual half-lives (median elimination t1/2 20.2 days vs 11.8 days in HIV-infected participants)."
   )
 
   ini({

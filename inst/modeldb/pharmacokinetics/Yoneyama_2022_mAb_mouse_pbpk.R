@@ -26,11 +26,36 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
   dosing <- "central"
 
   compartmentData <- list(
-    central = list(analyte = "nonspecific monoclonal antibody (150 kDa)", units = "nmol/kg", specimen = "plasma", verified = TRUE),
-    bonemarrow = list(analyte = "nonspecific monoclonal antibody (150 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
-    spleen = list(analyte = "nonspecific monoclonal antibody (150 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
-    other = list(analyte = "nonspecific monoclonal antibody (150 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
-    lymph = list(analyte = "nonspecific monoclonal antibody (150 kDa)", units = "nmol/kg", specimen = "lymph", verified = TRUE)
+    central = list(
+      analyte = "nonspecific monoclonal antibody (150 kDa)",
+      units = "nmol/kg",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    bonemarrow = list(
+      analyte = "nonspecific monoclonal antibody (150 kDa)",
+      units = "nmol/kg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    spleen = list(
+      analyte = "nonspecific monoclonal antibody (150 kDa)",
+      units = "nmol/kg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    other = list(
+      analyte = "nonspecific monoclonal antibody (150 kDa)",
+      units = "nmol/kg",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    lymph = list(
+      analyte = "nonspecific monoclonal antibody (150 kDa)",
+      units = "nmol/kg",
+      specimen = "lymph",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()

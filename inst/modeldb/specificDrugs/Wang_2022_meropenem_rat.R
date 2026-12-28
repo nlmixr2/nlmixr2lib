@@ -24,22 +24,22 @@ Wang_2022_meropenem_rat <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    depot   = list(analyte = "meropenem", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "meropenem", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "meropenem", units = "mg", specimen = "whole blood", verified = TRUE)
   )
 
   population <- list(
-    species        = "rat (Sprague-Dawley)",
-    n_subjects     = 6L,
-    n_studies      = 1L,
-    weight_range   = "180-220 g",
+    species = "rat (Sprague-Dawley)",
+    n_subjects = 6L,
+    n_studies = 1L,
+    weight_range = "180-220 g",
     sex_female_pct = 50,
-    organism       = "Pseudomonas aeruginosa ATCC 9027 (meropenem MIC = 0.125 mg/L, CLSI agar dilution; QC strain ATCC 27853 MIC = 0.5 mg/L)",
-    disease_state  = "Neutropenic Sprague-Dawley rats (cyclophosphamide 100 mg/kg IP day 0 + 75 mg/kg IP day 4) with intra-abdominal sepsis induced on day 5 by IP injection of 1e7 CFU P. aeruginosa ATCC 9027",
-    dose_range     = "100 mg/kg single SC dose (20 mg for a 200 g rat) 2 h post-infection for PK estimation (n = 6); 50-75 mg/kg SC q2h-q6h for 12 h in PK/PD efficacy and verification cohorts (n = 12/group, 6 sampled per time point)",
-    regions        = "China (Central South University, Changsha; Hunan SJA Laboratory Animal Co., Ltd.)",
-    sampling       = "Tail-vein whole blood (10 uL) at 0.083, 0.167, 0.5, 1, 1.5, 2, and 4 h post-dose (PK study, UPLC-PDA calibration 0.3-150 ug/mL); 0.083, 0.5, 1.5 h after first dose and 0.167, 1, 2 h after last dose (PK/PD verification, Table S1)",
-    notes          = "Compartmental modeling fitted to measured tail-vein whole-blood concentrations in Phoenix WinNonlin 8.1 (Section 4.5); only mean values of Vd, Ka, and Ke are reported (Section 2.3), with no SD, IIV, or residual error. Rat plasma protein binding (PPB = 15%, ultrafiltration at 10 ug/mL, n = 3) and blood-to-plasma ratio (BPR = 0.65, incubated rat blood) were measured separately (Sections 4.4-4.5)."
+    organism = "Pseudomonas aeruginosa ATCC 9027 (meropenem MIC = 0.125 mg/L, CLSI agar dilution; QC strain ATCC 27853 MIC = 0.5 mg/L)",
+    disease_state = "Neutropenic Sprague-Dawley rats (cyclophosphamide 100 mg/kg IP day 0 + 75 mg/kg IP day 4) with intra-abdominal sepsis induced on day 5 by IP injection of 1e7 CFU P. aeruginosa ATCC 9027",
+    dose_range = "100 mg/kg single SC dose (20 mg for a 200 g rat) 2 h post-infection for PK estimation (n = 6); 50-75 mg/kg SC q2h-q6h for 12 h in PK/PD efficacy and verification cohorts (n = 12/group, 6 sampled per time point)",
+    regions = "China (Central South University, Changsha; Hunan SJA Laboratory Animal Co., Ltd.)",
+    sampling = "Tail-vein whole blood (10 uL) at 0.083, 0.167, 0.5, 1, 1.5, 2, and 4 h post-dose (PK study, UPLC-PDA calibration 0.3-150 ug/mL); 0.083, 0.5, 1.5 h after first dose and 0.167, 1, 2 h after last dose (PK/PD verification, Table S1)",
+    notes = "Compartmental modeling fitted to measured tail-vein whole-blood concentrations in Phoenix WinNonlin 8.1 (Section 4.5); only mean values of Vd, Ka, and Ke are reported (Section 2.3), with no SD, IIV, or residual error. Rat plasma protein binding (PPB = 15%, ultrafiltration at 10 ug/mL, n = 3) and blood-to-plasma ratio (BPR = 0.65, incubated rat blood) were measured separately (Sections 4.4-4.5)."
   )
 
   ini({

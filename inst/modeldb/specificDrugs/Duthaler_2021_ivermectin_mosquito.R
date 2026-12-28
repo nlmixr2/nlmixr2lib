@@ -22,11 +22,11 @@ Duthaler_2021_ivermectin_mosquito <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Mosquito body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Mosquito body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Mosquito body weight converted from mg to kg (1 mg = 1e-6 kg) to match the",
         "canonical kg unit of WT. Standardized to the paper's reference weight of",
         "3.4 mg (3.4e-6 kg) with fixed allometric exponents (1 on absorbed dose F1",
@@ -35,52 +35,52 @@ Duthaler_2021_ivermectin_mosquito <- function() {
         "mean immediately post-feeding to 2.1 mg mean at 72 h, Figure S3), supply",
         "each mosquito's measured weight at sampling or a time-varying weight trajectory."
       ),
-      source_name        = "Weight"
+      source_name = "Weight"
     ),
     CONMED_RTV = list(
-      description        = "Concomitant ritonavir co-administration indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Concomitant ritonavir co-administration indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (no ritonavir; ivermectin alone or with KCZ, RIF, or PBO)",
-      notes              = paste(
+      notes = paste(
         "1 = blood meal contained ritonavir (10 ug/mL) alongside ivermectin (0.1 ug/mL);",
         "0 = ivermectin without ritonavir. Adds 11.4 h to the elimination lag time Tlag.",
         "Ketoconazole (5 ug/mL), rifampicin (10 ug/mL), and piperonyl butoxide (10 ug/mL)",
         "had no effect on ivermectin PK and are not retained in the final model."
       ),
-      source_name        = "Ritonavir co-treatment"
+      source_name = "Ritonavir co-treatment"
     ),
     OCC = list(
-      description        = "Feeding batch occasion indicator (1 to 4)",
-      units              = "(count)",
-      type               = "categorical",
+      description = "Feeding batch occasion indicator (1 to 4)",
+      units = "(count)",
+      type = "categorical",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Integer 1-4 identifying the mosquito feeding batch across the four experimental",
         "occasions (Batch 1: IVM vs IVM+KCZ; Batch 2: IVM vs IVM+RIF; Batch 3: IVM vs",
         "IVM+RTV; Batch 4: IVM vs IVM+PBO). Decomposed inside model() into binary",
         "indicators oc1-oc4 selecting equal-variance IOV etas on absorbed dose (F1).",
         "Single-occasion simulations can set OCC = 1 throughout."
       ),
-      source_name        = "Batch"
+      source_name = "Batch"
     )
   )
 
   covariatesDataExcluded <- list(
     CONMED_KETOCONAZOLE = list(
       description = "Concomitant ketoconazole co-administration indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = paste(
+      units = "(binary)",
+      type = "binary",
+      notes = paste(
         "Tested at 5 ug/mL in blood meal (Batch 1); no statistically significant",
         "effect on ivermectin PK in Aedes aegypti (Results, Pharmacometric analysis)."
       )
     ),
     CONMED_RIFAMPICIN = list(
       description = "Concomitant rifampicin co-administration indicator",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = paste(
+      units = "(binary)",
+      type = "binary",
+      notes = paste(
         "Tested at 10 ug/mL in blood meal (Batch 2); no statistically significant",
         "effect on ivermectin PK in Aedes aegypti (Results, Pharmacometric analysis)."
       )
@@ -89,25 +89,25 @@ Duthaler_2021_ivermectin_mosquito <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "ivermectin",
-      units    = "ng",
+      analyte = "ivermectin",
+      units = "ng",
       specimen = "tissue",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "mosquito (Aedes aegypti, Rockefeller strain)",
-    n_subjects     = 1108L,
-    n_studies      = 1L,
-    age_range      = "6-7 days post-emergence",
-    weight_range   = "1.32-6.38 mg (post-feeding mean 4.5 mg, range 3.0-6.4 mg; 72 h mean 2.1 mg, range 1.3-2.9 mg)",
-    weight_median  = "3.4 mg (reference weight for allometric scaling; 3.07 mg overall in S1 Data)",
+    species = "mosquito (Aedes aegypti, Rockefeller strain)",
+    n_subjects = 1108L,
+    n_studies = 1L,
+    age_range = "6-7 days post-emergence",
+    weight_range = "1.32-6.38 mg (post-feeding mean 4.5 mg, range 3.0-6.4 mg; 72 h mean 2.1 mg, range 1.3-2.9 mg)",
+    weight_median = "3.4 mg (reference weight for allometric scaling; 3.07 mg overall in S1 Data)",
     sex_female_pct = 100,
-    disease_state  = "healthy laboratory-reared female mosquitoes (vector-control PK/DDI model)",
-    dose_range     = "0.1 ug/mL ivermectin in human blood meal (mean uptake 0.36 +/- 0.06 ng, ~3.6 uL blood; linearity tested 0.01-1 ug/mL)",
-    co_medication  = "ritonavir 10 ug/mL, ketoconazole 5 ug/mL, rifampicin 10 ug/mL, or piperonyl butoxide 10 ug/mL",
-    notes          = paste(
+    disease_state = "healthy laboratory-reared female mosquitoes (vector-control PK/DDI model)",
+    dose_range = "0.1 ug/mL ivermectin in human blood meal (mean uptake 0.36 +/- 0.06 ng, ~3.6 uL blood; linearity tested 0.01-1 ug/mL)",
+    co_medication = "ritonavir 10 ug/mL, ketoconazole 5 ug/mL, rifampicin 10 ug/mL, or piperonyl butoxide 10 ug/mL",
+    notes = paste(
       "Four feeding batches of starved female Aedes aegypti mosquitoes (Rockefeller strain,",
       "reared at 27 +/- 2 C, 70 +/- 10% humidity), membrane-fed human blood spiked with",
       "0.1 ug/mL ivermectin alone or with a CYP450 modulator. Destructive whole-body sampling",

@@ -172,10 +172,30 @@ Chen_2021_neutrophil_qsp <- function() {
     ),
     lung_v = list(analyte = "lung vascular neutrophils", units = "cells/L", specimen = "whole blood", verified = TRUE),
     lung_is = list(analyte = "lung interstitial neutrophils", units = "cells/L", specimen = "tissue", verified = TRUE),
-    liver_v = list(analyte = "liver vascular neutrophils", units = "cells/L", specimen = "whole blood", verified = TRUE),
-    liver_is = list(analyte = "liver interstitial neutrophils", units = "cells/L", specimen = "tissue", verified = TRUE),
-    spleen_v = list(analyte = "spleen vascular neutrophils", units = "cells/L", specimen = "whole blood", verified = TRUE),
-    spleen_is = list(analyte = "spleen interstitial neutrophils", units = "cells/L", specimen = "tissue", verified = TRUE),
+    liver_v = list(
+      analyte = "liver vascular neutrophils",
+      units = "cells/L",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    liver_is = list(
+      analyte = "liver interstitial neutrophils",
+      units = "cells/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    spleen_v = list(
+      analyte = "spleen vascular neutrophils",
+      units = "cells/L",
+      specimen = "whole blood",
+      verified = TRUE
+    ),
+    spleen_is = list(
+      analyte = "spleen interstitial neutrophils",
+      units = "cells/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     other_v = list(
       analyte = "other-organs vascular neutrophils",
       units = "cells/L",

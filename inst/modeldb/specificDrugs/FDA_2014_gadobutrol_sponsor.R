@@ -19,14 +19,14 @@ FDA_2014_gadobutrol_sponsor <- function() {
 
   compartmentData <- list(
     central = list(
-      analyte  = "gadobutrol",
-      units    = "umol",
+      analyte = "gadobutrol",
+      units = "umol",
       specimen = "plasma",
       verified = TRUE
     ),
     peripheral1 = list(
-      analyte  = "gadobutrol",
-      units    = "umol",
+      analyte = "gadobutrol",
+      units = "umol",
       specimen = "plasma",
       verified = TRUE
     )
@@ -34,46 +34,46 @@ FDA_2014_gadobutrol_sponsor <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight; allometric scaling WT^0.75 on CL and WT^1 on Vc without a reference-weight divisor (CL and Vc are parameterized per kg^0.75 and per kg, respectively).",
-      source_name        = "WGHT"
+      notes = "Baseline body weight; allometric scaling WT^0.75 on CL and WT^1 on Vc without a reference-weight divisor (CL and Vc are parameterized per kg^0.75 and per kg, respectively).",
+      source_name = "WGHT"
     ),
     AGE = list(
-      description        = "Subject age",
-      units              = "years",
-      type               = "continuous",
+      description = "Subject age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Used as a binary threshold at 2 months (AGE < 2/12 years vs AGE >= 2/12 years) to assign separate weight-normalized typical clearance values for infants aged 0 to <2 months (AGEG_1) and >=2 to 23 months (AGEG_2).",
-      source_name        = "AGEG"
+      notes = "Used as a binary threshold at 2 months (AGE < 2/12 years vs AGE >= 2/12 years) to assign separate weight-normalized typical clearance values for infants aged 0 to <2 months (AGEG_1) and >=2 to 23 months (AGEG_2).",
+      source_name = "AGEG"
     )
   )
 
   covariatesDataExcluded <- list(
     CRCL = list(
-      description        = "Baseline BSA-normalized estimated glomerular filtration rate (eGFR)",
-      units              = "mL/min/1.73 m^2",
-      type               = "continuous",
+      description = "Baseline BSA-normalized estimated glomerular filtration rate (eGFR)",
+      units = "mL/min/1.73 m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Present in the sponsor's previous 2-17 year model, but excluded during refinement of the 0 to <2 year model in favor of the categorical <2 months vs >=2 months age effect on CL (Section 3.2.3, p. 24); retained in the FDA reviewer's pooled 0-17 year model (FDA_2014_gadobutrol_reviewer).",
-      source_name        = "eGFR"
+      notes = "Present in the sponsor's previous 2-17 year model, but excluded during refinement of the 0 to <2 year model in favor of the categorical <2 months vs >=2 months age effect on CL (Section 3.2.3, p. 24); retained in the FDA reviewer's pooled 0-17 year model (FDA_2014_gadobutrol_reviewer).",
+      source_name = "eGFR"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 43L,
-    n_studies      = 1L,
-    age_range      = "0.2-23 months",
-    age_median     = "7 months",
-    weight_range   = "2.80-14.2 kg",
-    weight_median  = "7.2 kg",
+    species = "human",
+    n_subjects = 43L,
+    n_studies = 1L,
+    age_range = "0.2-23 months",
+    age_median = "7 months",
+    weight_range = "2.80-14.2 kg",
+    weight_median = "7.2 kg",
     renal_function = "Baseline eGFR median 69.0 mL/min/1.73 m^2 (range 33.4-121) for 0-<2 months; median 127 mL/min/1.73 m^2 (range 54.2-282) for 2-23 months",
-    disease_state  = "Pediatric patients aged 0 to <2 years (term newborn infants to 23-month-old toddlers) undergoing contrast-enhanced MRI",
-    dose_range     = "0.1 mmol/kg (100 umol/kg) single IV bolus",
-    notes          = "Study 91741 (per-protocol set: N=43 subjects, 127 Gd plasma concentrations; 9 subjects aged 0-<2 months with 25 samples and 34 subjects aged 2-23 months with 102 samples); sex and race/ethnicity not reported in the FDA review (Section 3.2.1, p. 21)."
+    disease_state = "Pediatric patients aged 0 to <2 years (term newborn infants to 23-month-old toddlers) undergoing contrast-enhanced MRI",
+    dose_range = "0.1 mmol/kg (100 umol/kg) single IV bolus",
+    notes = "Study 91741 (per-protocol set: N=43 subjects, 127 Gd plasma concentrations; 9 subjects aged 0-<2 months with 25 samples and 34 subjects aged 2-23 months with 102 samples); sex and race/ethnicity not reported in the FDA review (Section 3.2.1, p. 21)."
   )
 
   ini({

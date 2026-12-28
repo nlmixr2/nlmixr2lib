@@ -36,8 +36,8 @@ FDA_2021_avapritinib_teae <- function() {
 
   compartmentData <- list(
     cumhaz = list(
-      analyte  = "grade 3+ TEAE cumulative hazard",
-      units    = NA_character_,
+      analyte = "grade 3+ TEAE cumulative hazard",
+      units = NA_character_,
       specimen = "not applicable",
       verified = TRUE
     )
@@ -45,43 +45,43 @@ FDA_2021_avapritinib_teae <- function() {
 
   covariateData <- list(
     CAV = list(
-      description        = "Individual predicted average avapritinib plasma concentration from first dose to time t (AUCcumulative / t)",
-      units              = "ng/mL",
-      type               = "continuous",
+      description = "Individual predicted average avapritinib plasma concentration from first dose to time t (AUCcumulative / t)",
+      units = "ng/mL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Predicted from the companion FDA_2021_avapritinib population PK model (Section 4.2.1). Enters the Gompertz log-hazard via +CAV^0.16 (Table 9 'Exponent for Caverage (ng/mL)' = 0.16; verified against Figures 21 and 22).",
-      source_name        = "Caverage"
+      notes = "Predicted from the companion FDA_2021_avapritinib population PK model (Section 4.2.1). Enters the Gompertz log-hazard via +CAV^0.16 (Table 9 'Exponent for Caverage (ng/mL)' = 0.16; verified against Figures 21 and 22).",
+      source_name = "Caverage"
     ),
     TUMTP_SM_AHN = list(
-      description        = "Systemic mastocytosis with associated hematological neoplasm subtype indicator (1 = SM-AHN, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Systemic mastocytosis with associated hematological neoplasm subtype indicator (1 = SM-AHN, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Mutually exclusive with TUMTP_MAST_CELL_LEUK; both = 0 selects GIST or other SM subtypes (ASM, ISM, SSM). Shifts baseline log-hazard by +1.34 and Gompertz shape by -0.000269 1/h (Table 9).",
-      source_name        = "SM-AHN"
+      notes = "Mutually exclusive with TUMTP_MAST_CELL_LEUK; both = 0 selects GIST or other SM subtypes (ASM, ISM, SSM). Shifts baseline log-hazard by +1.34 and Gompertz shape by -0.000269 1/h (Table 9).",
+      source_name = "SM-AHN"
     ),
     TUMTP_MAST_CELL_LEUK = list(
-      description        = "Mast cell leukemia subtype indicator (1 = MCL, 0 = other)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Mast cell leukemia subtype indicator (1 = MCL, 0 = other)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = "Mutually exclusive with TUMTP_SM_AHN; both = 0 selects GIST or other SM subtypes (ASM, ISM, SSM). Shifts baseline log-hazard by +0.88 and Gompertz shape by -0.000162 1/h (Table 9; 95% CI for shape effect includes zero).",
-      source_name        = "MCL"
+      notes = "Mutually exclusive with TUMTP_SM_AHN; both = 0 selects GIST or other SM subtypes (ASM, ISM, SSM). Shifts baseline log-hazard by +0.88 and Gompertz shape by -0.000162 1/h (Table 9; 95% CI for shape effect includes zero).",
+      source_name = "MCL"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 527L,
-    n_studies      = 4L,
-    age_range      = "44.6% >= 65 years, 55.4% < 65 years (Table 7)",
-    weight_range   = "39.5-156.3 kg",
-    weight_median  = "73.8 kg (mean 75.9, CV 25.4%)",
+    species = "human",
+    n_subjects = 527L,
+    n_studies = 4L,
+    age_range = "44.6% >= 65 years, 55.4% < 65 years (Table 7)",
+    weight_range = "39.5-156.3 kg",
+    weight_median = "73.8 kg (mean 75.9, CV 25.4%)",
     sex_female_pct = 38.5,
     race_ethnicity = c(White = 74.8, `Non-White` = 17.3, Unknown = 8.0),
-    disease_state  = "GIST (n = 383) and systemic mastocytosis (n = 144: 87 SM-AHN, 23 MCL, 17 ASM, 14 ISM, 2 SSM, 1 Not SM)",
-    dose_range     = "30-600 mg QD (GIST); 30-400 mg QD (SM)",
-    notes          = "Exposure-safety dataset pooled across Studies BLU-285-1101 (n = 221, GIST), BLU-285-1303 (n = 162, GIST), BLU-285-2101 (n = 86, SM), and BLU-285-2202 (n = 58, SM). Baseline demographics from Table 7."
+    disease_state = "GIST (n = 383) and systemic mastocytosis (n = 144: 87 SM-AHN, 23 MCL, 17 ASM, 14 ISM, 2 SSM, 1 Not SM)",
+    dose_range = "30-600 mg QD (GIST); 30-400 mg QD (SM)",
+    notes = "Exposure-safety dataset pooled across Studies BLU-285-1101 (n = 221, GIST), BLU-285-1303 (n = 162, GIST), BLU-285-2101 (n = 86, SM), and BLU-285-2202 (n = 58, SM). Baseline demographics from Table 7."
   )
 
   ini({

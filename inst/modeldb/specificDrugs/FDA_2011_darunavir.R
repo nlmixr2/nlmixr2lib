@@ -21,54 +21,54 @@ FDA_2011_darunavir <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
-    depot       = list(analyte = "darunavir", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "darunavir", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "darunavir", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "darunavir", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "darunavir", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Baseline body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Baseline body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Power allometric scaling referenced to 70 kg on CL/F (exponent 0.524)",
         "and V2/F (exponent 0.867); Q/F and V3/F are not weight-scaled.",
         "Pharmacometrics Review Section 3, page 60."
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     AAG = list(
-      description        = "Serum alpha-1-acid glycoprotein concentration",
-      units              = "g/L",
-      type               = "continuous",
+      description = "Serum alpha-1-acid glycoprotein concentration",
+      units = "g/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Canonical AAG unit is g/L (1 g/L = 100 mg/dL). Table 5 (page 60)",
         "reports KAFF = 0.0304 dL/mg with AAG in mg/dL; converted to canonical",
         "L/g: cov_aag_cl = 0.0304 * 100 = 3.04 L/g. Linear-binding inverse-",
         "saturation effect on CL/F: CL/F is multiplied by",
         "1 / (1 + cov_aag_cl * AAG)."
       ),
-      source_name        = "AAG"
+      source_name = "AAG"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 95L,
-    n_studies      = 4L,
-    age_range      = "3 years to adult (TMC114-C228 pediatric cohort: 3.1-5.8 years, median 4.5 years)",
-    weight_range   = "10 kg to adult (TMC114-C228 pediatric cohort: 11.9-19.8 kg, median 14.9 kg)",
-    disease_state  = "HIV-1 infection (treatment-experienced)",
-    dose_range     = paste(
+    species = "human",
+    n_subjects = 95L,
+    n_studies = 4L,
+    age_range = "3 years to adult (TMC114-C228 pediatric cohort: 3.1-5.8 years, median 4.5 years)",
+    weight_range = "10 kg to adult (TMC114-C228 pediatric cohort: 11.9-19.8 kg, median 14.9 kg)",
+    disease_state = "HIV-1 infection (treatment-experienced)",
+    dose_range = paste(
       "20 mg/kg BID oral suspension (TMC114-C228, 3-<6 y),",
       "300-600 mg BID tablets (TMC114-C212, 6-<18 y), and",
       "600 mg BID tablets (TMC125-C206 and TMC125-C216, adults),",
       "coadministered with low-dose ritonavir"
     ),
-    notes          = paste(
+    notes = paste(
       "Pooled model-adjustment dataset (Pharmacometrics Review Table 4, page 59):",
       "555 plasma darunavir concentrations from 95 subjects across four trials:",
       "TMC114-C228 (ARIEL, ages 3-<6 y, N=24, Week 2, 5 samples/subject, 100 mg/mL oral suspension),",

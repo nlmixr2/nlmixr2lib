@@ -37,15 +37,50 @@ Yoneyama_2022_PF06863135_invitro <- function() {
 
   compartmentData <- list(
     central = list(analyte = "PF-06863135, free", units = "nM", specimen = "culture medium", verified = TRUE),
-    target_bcma_central = list(analyte = "membrane BCMA on L-363 cells, free", units = "nM", specimen = "culture medium", verified = TRUE),
-    target_cd3_central = list(analyte = "CD3 on human T cells, free", units = "nM", specimen = "culture medium", verified = TRUE),
+    target_bcma_central = list(
+      analyte = "membrane BCMA on L-363 cells, free",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    target_cd3_central = list(
+      analyte = "CD3 on human T cells, free",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
     target = list(analyte = "shed BCMA, free", units = "nM", specimen = "culture medium", verified = TRUE),
-    drug_bcma_central = list(analyte = "PF-06863135-BCMA dimer", units = "nM", specimen = "culture medium", verified = TRUE),
-    drug_cd3_central = list(analyte = "PF-06863135-CD3 dimer", units = "nM", specimen = "culture medium", verified = TRUE),
+    drug_bcma_central = list(
+      analyte = "PF-06863135-BCMA dimer",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    drug_cd3_central = list(
+      analyte = "PF-06863135-CD3 dimer",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
     complex = list(analyte = "PF-06863135-shed BCMA dimer", units = "nM", specimen = "culture medium", verified = TRUE),
-    trimer = list(analyte = "BCMA-PF-06863135-CD3 immune synapse trimer", units = "nM", specimen = "culture medium", verified = TRUE),
-    complex_cd3_sbcma = list(analyte = "shed BCMA-PF-06863135-CD3 inactive trimer", units = "nM", specimen = "culture medium", verified = TRUE),
-    target_bcma_control = list(analyte = "membrane BCMA on untreated control L-363 cells", units = "nM", specimen = "culture medium", verified = TRUE)
+    trimer = list(
+      analyte = "BCMA-PF-06863135-CD3 immune synapse trimer",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma = list(
+      analyte = "shed BCMA-PF-06863135-CD3 inactive trimer",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    target_bcma_control = list(
+      analyte = "membrane BCMA on untreated control L-363 cells",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()

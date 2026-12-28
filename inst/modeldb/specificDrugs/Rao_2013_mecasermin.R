@@ -25,18 +25,18 @@ Rao_2013_mecasermin <- function() {
   )
   vignette <- "Rao_2013_mecasermin"
   units <- list(
-    time          = "h",
-    dosing        = "ug",
+    time = "h",
+    dosing = "ug",
     concentration = "ug/L"
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "A priori allometric weight scaling referenced to 70 kg (Rao 2013",
         "Methods and Table 2): (WT/70)^0.75 on CL, (WT/70)^1 on VD, and",
         "(WT/70)^1 on Ksyn. Individual patient weights were not tabulated in",
@@ -44,14 +44,14 @@ Rao_2013_mecasermin <- function() {
         "aged 8-14 years with Crohn's disease.",
         sep = " "
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     SCORE_PEDIATRIC_CDAI = list(
-      description        = "Pediatric Crohn's Disease Activity Index (PCDAI; Hyams et al. 1991, range 0-100, higher = more active disease)",
-      units              = "(score)",
-      type               = "continuous",
+      description = "Pediatric Crohn's Disease Activity Index (PCDAI; Hyams et al. 1991, range 0-100, higher = more active disease)",
+      units = "(score)",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-varying / per-occasion disease activity score (re-measured at",
         "each admission; adding PCDAI to Ksyn eliminated inter-occasion",
         "variability without worsening log-likelihood; Rao 2013 Results).",
@@ -62,60 +62,60 @@ Rao_2013_mecasermin <- function() {
         "max(0, ...) is inactive across 0-65.9 and guards extreme PCDAI > 66.",
         sep = " "
       ),
-      source_name        = "PCDAI"
+      source_name = "PCDAI"
     )
   )
 
   covariatesDataExcluded <- list(
     CRP = list(
       description = "C-reactive protein",
-      units       = "mg/L",
-      type        = "continuous",
-      notes       = "Screened as a covariate in NONMEM (Methods; Peer Review Response 1) and not retained (not statistically significant)."
+      units = "mg/L",
+      type = "continuous",
+      notes = "Screened as a covariate in NONMEM (Methods; Peer Review Response 1) and not retained (not statistically significant)."
     ),
     ERYTHROCYTE_SEDIMENTATION_RATE = list(
       description = "Erythrocyte sedimentation rate (ESR)",
-      units       = "mm/h",
-      type        = "continuous",
-      notes       = "Screened as a covariate in NONMEM (Methods; Peer Review Response 1) and not retained (not statistically significant)."
+      units = "mm/h",
+      type = "continuous",
+      notes = "Screened as a covariate in NONMEM (Methods; Peer Review Response 1) and not retained (not statistically significant)."
     ),
     AGE = list(
       description = "Chronological age",
-      units       = "years",
-      type        = "continuous",
-      notes       = "Screened as a covariate in NONMEM (Methods) and not retained in the structural PK model; age enters only downstream when converting IGF-1 concentration to age-specific SDS in the dosing utility function."
+      units = "years",
+      type = "continuous",
+      notes = "Screened as a covariate in NONMEM (Methods) and not retained in the structural PK model; age enters only downstream when converting IGF-1 concentration to age-specific SDS in the dosing utility function."
     )
   )
 
   compartmentData <- list(
-    depot   = list(analyte = "mecasermin", units = "ug", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "mecasermin", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "mecasermin", units = "ug", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 8L,
-    n_studies      = 1L,
-    age_range      = "10.67-14.82 years",
-    age_median     = "12.97 years",
-    weight_range   = "not tabulated in Table 1 (pediatric Crohn's disease with growth failure, age 10.67-14.82 years)",
+    species = "human",
+    n_subjects = 8L,
+    n_studies = 1L,
+    age_range = "10.67-14.82 years",
+    age_median = "12.97 years",
+    weight_range = "not tabulated in Table 1 (pediatric Crohn's disease with growth failure, age 10.67-14.82 years)",
     sex_female_pct = 50,
     race_ethnicity = c(Asian = 62.5, White = 25.0, Black = 12.5),
-    disease_state  = paste(
+    disease_state = paste(
       "Active pediatric Crohn's disease (CRP > 10 mg/L or ESR > 25 mm/h) with",
       "severe growth failure (height velocity < -2 SDS; median -3.35 SDS at",
       "recruitment; Table 1). PCDAI at recruitment ranged 10-47.5 (median 13.75).",
       "No corticosteroids within 3 months; open epiphyses.",
       sep = " "
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "120 ug/kg SC rhIGF-1 (Increlex, Ipsen UK): single dose on Admission 1",
       "(24 h sampling) and 6 repeated doses on Admission 2 at 0, 12, 72, 84,",
       "96, and 108 h (120 h sampling) after >= 3 months washout.",
       sep = " "
     ),
-    regions        = "UK (Barts and The London Hospital for Children, London)",
-    notes          = paste(
+    regions = "UK (Barts and The London Hospital for Children, London)",
+    notes = paste(
       "Demographics from Rao 2013 Table 1 (n = 8: 4 M, 4 F; 5 South Asian",
       "British, 2 White British, 1 African British; Tanner stages P1-P3).",
       "Total plasma IGF-1 measured by competitive-binding RIA (Esoterix Inc;",

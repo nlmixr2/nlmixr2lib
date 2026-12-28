@@ -26,11 +26,11 @@ Xin_2022_aripiprazole <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Used for allometric power scaling on all four disposition parameters",
         "with reference weight 70 kg (Equations 9-12): exponent 1.0 (fixed) on",
         "Vd/F and Vd(m)/Fm, 0.64 (estimated) on CL/F, and 0.75 (fixed) on",
@@ -38,14 +38,14 @@ Xin_2022_aripiprazole <- function() {
         "17.90-100.00 kg (Xin 2022 Table 1).",
         sep = " "
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     CYP2D6_IM = list(
-      description        = "CYP2D6 intermediate-metabolizer phenotype indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "CYP2D6 intermediate-metabolizer phenotype indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (CYP2D6 normal metabolizer when both CYP2D6_IM = 0 and CYP2D6_UM = 0)",
-      notes              = paste(
+      notes = paste(
         "1 = CYP2D6 intermediate metabolizer (IM; 1 decreased-function allele",
         "+ 1 non-function allele or 2 decreased-function alleles, e.g. *10/*10,",
         "*10/*14, *10/*41; 35/84 = 41.67% of cohort, Xin 2022 Table 2), 0",
@@ -55,14 +55,14 @@ Xin_2022_aripiprazole <- function() {
         "cohort (0/84 = 0.00%), so no PM effect was estimated.",
         sep = " "
       ),
-      source_name        = "IM"
+      source_name = "IM"
     ),
     CYP2D6_UM = list(
-      description        = "CYP2D6 ultra-rapid-metabolizer phenotype indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "CYP2D6 ultra-rapid-metabolizer phenotype indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (CYP2D6 normal metabolizer when both CYP2D6_IM = 0 and CYP2D6_UM = 0)",
-      notes              = paste(
+      notes = paste(
         "1 = CYP2D6 ultra-rapid metabolizer (UM; 15/84 = 17.86% of cohort,",
         "Xin 2022 Table 2, comprising *1/*1 [n=1], *1/*2 [n=6], and *39/*39",
         "[n=8] under the Zhang et al., 2021 classification cited in Methods),",
@@ -72,16 +72,16 @@ Xin_2022_aripiprazole <- function() {
         "(NM; 34/84 = 40.48%, theta_NM = 0.00 fixed).",
         sep = " "
       ),
-      source_name        = "UM"
+      source_name = "UM"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Age",
-      units       = "years",
-      type        = "continuous",
-      notes       = paste(
+      units = "years",
+      type = "continuous",
+      notes = paste(
         "Evaluated in developmental models (maturation and age-dependent",
         "models, Supplementary Table S1) and not retained in favor of the",
         "simpler body-weight exponent model. Cohort mean 9.62 +/- 2.73 years,",
@@ -91,9 +91,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     SEXF = list(
       description = "Sex indicator (1 = female, 0 = male)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = paste(
+      units = "(binary)",
+      type = "binary",
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained. Cohort:",
         "20 female / 64 male (23.81% female; Table 1).",
         sep = " "
@@ -101,9 +101,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     HT = list(
       description = "Height",
-      units       = "cm",
-      type        = "continuous",
-      notes       = paste(
+      units = "cm",
+      type = "continuous",
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained. Cohort mean",
         "141.92 +/- 15.85 cm, median 142.00 (range 108.00-176.00) cm (Table 1).",
         sep = " "
@@ -111,9 +111,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     BSA = list(
       description = "Body surface area (Mosteller formula)",
-      units       = "m^2",
-      type        = "continuous",
-      notes       = paste(
+      units = "m^2",
+      type = "continuous",
+      notes = paste(
         "Screened in stepwise covariate modeling and not retained. Cohort mean",
         "1.24 +/- 0.32 m^2, median 1.21 (range 0.73-2.21) m^2 (Table 1).",
         sep = " "
@@ -121,9 +121,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     ALT = list(
       description = "Alanine aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "U/L",
+      type = "continuous",
+      notes = paste(
         "Tested on the simple exponent model (Supplementary Table S1; OFV",
         "2594.6 vs 2598.5, dOFV = -3.9) and did not survive backward",
         "elimination (dOFV >= 6.64 required). Cohort median 13.00 (range",
@@ -133,9 +133,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     AST = list(
       description = "Aspartate aminotransferase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "U/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 21.00 (range 12.00-33.00)",
         "U/L (Table 1).",
         sep = " "
@@ -143,9 +143,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     DBIL = list(
       description = "Direct bilirubin",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "umol/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 3.60 (range 1.90-8.40)",
         "umol/L (Table 1; printed unit 'mol/L' in Table 1 is a typographical",
         "omission of the micro prefix).",
@@ -154,9 +154,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     TBILI = list(
       description = "Total bilirubin",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "umol/L",
+      type = "continuous",
+      notes = paste(
         "Tested on the simple exponent model (Supplementary Table S1; OFV",
         "2598.1 vs 2598.5, dOFV = -0.4) and not retained. Cohort median 8.65",
         "(range 3.00-23.70) umol/L (Table 1).",
@@ -165,9 +165,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     GGT = list(
       description = "Gamma-glutamyltranspeptidase",
-      units       = "U/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "U/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 12.00 (range 7.00-40.00)",
         "U/L (Table 1).",
         sep = " "
@@ -175,9 +175,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     ALB = list(
       description = "Serum albumin",
-      units       = "g/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "g/L",
+      type = "continuous",
+      notes = paste(
         "Tested on the simple exponent model (Supplementary Table S1; OFV",
         "2599.6 vs 2598.5) and not retained. Cohort median 48.25 (range",
         "43.10-55.30) g/L (Table 1).",
@@ -186,9 +186,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     CREAT = list(
       description = "Serum creatinine",
-      units       = "umol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "umol/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 42.05 (range 28.00-91.70)",
         "umol/L (Table 1).",
         sep = " "
@@ -196,9 +196,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     BUN = list(
       description = "Blood urea nitrogen",
-      units       = "mmol/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "mmol/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 4.59 (range 2.20-7.60)",
         "mmol/L (Table 1).",
         sep = " "
@@ -206,9 +206,9 @@ Xin_2022_aripiprazole <- function() {
     ),
     CYSC = list(
       description = "Serum cystatin C",
-      units       = "mg/L",
-      type        = "continuous",
-      notes       = paste(
+      units = "mg/L",
+      type = "continuous",
+      notes = paste(
         "Screened and not retained. Cohort median 0.86 (range 0.62-1.25)",
         "mg/L (Table 1).",
         sep = " "
@@ -218,41 +218,41 @@ Xin_2022_aripiprazole <- function() {
 
   compartmentData <- list(
     depot = list(
-      analyte  = "aripiprazole",
-      units    = "mg",
+      analyte = "aripiprazole",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "aripiprazole",
-      units    = "mg",
+      analyte = "aripiprazole",
+      units = "mg",
       specimen = "serum",
       verified = TRUE
     ),
     central_dhari = list(
-      analyte  = "dehydroaripiprazole",
-      units    = "mg",
+      analyte = "dehydroaripiprazole",
+      units = "mg",
       specimen = "serum",
       verified = TRUE
     )
   )
 
   population <- list(
-    species             = "human",
-    n_subjects          = 84L,
-    n_studies           = 1L,
-    n_observations      = 143L,
-    age_range           = "4.83-17.33 years",
-    age_median          = "9.17 years",
-    weight_range        = "17.90-100.00 kg",
-    weight_median       = "36.00 kg",
-    sex_female_pct      = 23.81,
-    race_ethnicity      = c(Asian = 100),
-    disease_state       = "Pediatric tic disorders (DSM-5; including Tourette syndrome and chronic motor or vocal tic disorders)",
-    dose_range          = "1.25-5 mg once daily in week 1, titrated to target 2.5-20 mg/day (dose adjustment interval >= 1 week)",
-    regions             = "China (Department of Pediatric Neurology, Wuhan Children's Hospital, Huazhong University of Science and Technology)",
+    species = "human",
+    n_subjects = 84L,
+    n_studies = 1L,
+    n_observations = 143L,
+    age_range = "4.83-17.33 years",
+    age_median = "9.17 years",
+    weight_range = "17.90-100.00 kg",
+    weight_median = "36.00 kg",
+    sex_female_pct = 23.81,
+    race_ethnicity = c(Asian = 100),
+    disease_state = "Pediatric tic disorders (DSM-5; including Tourette syndrome and chronic motor or vocal tic disorders)",
+    dose_range = "1.25-5 mg once daily in week 1, titrated to target 2.5-20 mg/day (dose adjustment interval >= 1 week)",
+    regions = "China (Department of Pediatric Neurology, Wuhan Children's Hospital, Huazhong University of Science and Technology)",
     cyp2d6_distribution = "UM 15/84 (17.86%), NM 34/84 (40.48%), IM 35/84 (41.67%), PM 0/84 (0.00%) (Table 2)",
-    notes               = paste(
+    notes = paste(
       "Prospective single-centre pediatric study (January 2021 to July 2022;",
       "64 males, 20 females; Table 1). 143 serum concentration samples (1-5 per",
       "patient), mostly obtained after >= 14 days of continuous oral dosing,",

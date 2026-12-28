@@ -70,19 +70,56 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
   # The 8 oral PK states (depot_*, central_*) use canonical names with
   # registered drug suffixes (rif, inh, pza, emb).
   paper_specific_compartments <- c(
-    "ce_in_rif", "ce_gex_rif", "ce_gin_rif",
-    "ce_in_inh", "ce_gex_inh", "ce_gin_inh",
-    "ce_in_pza", "ce_gex_pza", "ce_gin_pza",
-    "ce_in_emb", "ce_gex_emb", "ce_gin_emb",
-    "ma_lung", "mr_lung", "mi_lung",
-    "ma_gran", "mr_gran", "mi_gran",
-    "il10", "il12_lung", "il4", "ifng",
-    "tp", "t1", "t2",
-    "il12_ln", "t_ln", "mdc", "idc", "tp_ln",
-    "b_ex_wt", "b_ex_rif", "b_ex_inh", "b_ex_pza", "b_ex_emb",
-    "b_in_wt", "b_in_rif", "b_in_inh", "b_in_pza", "b_in_emb",
-    "b_gex_wt", "b_gex_rif", "b_gex_inh", "b_gex_pza", "b_gex_emb",
-    "b_gin_wt", "b_gin_rif", "b_gin_inh", "b_gin_pza", "b_gin_emb"
+    "ce_in_rif",
+    "ce_gex_rif",
+    "ce_gin_rif",
+    "ce_in_inh",
+    "ce_gex_inh",
+    "ce_gin_inh",
+    "ce_in_pza",
+    "ce_gex_pza",
+    "ce_gin_pza",
+    "ce_in_emb",
+    "ce_gex_emb",
+    "ce_gin_emb",
+    "ma_lung",
+    "mr_lung",
+    "mi_lung",
+    "ma_gran",
+    "mr_gran",
+    "mi_gran",
+    "il10",
+    "il12_lung",
+    "il4",
+    "ifng",
+    "tp",
+    "t1",
+    "t2",
+    "il12_ln",
+    "t_ln",
+    "mdc",
+    "idc",
+    "tp_ln",
+    "b_ex_wt",
+    "b_ex_rif",
+    "b_ex_inh",
+    "b_ex_pza",
+    "b_ex_emb",
+    "b_in_wt",
+    "b_in_rif",
+    "b_in_inh",
+    "b_in_pza",
+    "b_in_emb",
+    "b_gex_wt",
+    "b_gex_rif",
+    "b_gex_inh",
+    "b_gex_pza",
+    "b_gex_emb",
+    "b_gin_wt",
+    "b_gin_rif",
+    "b_gin_inh",
+    "b_gin_pza",
+    "b_gin_emb"
   )
 
   compartmentData <- list(
@@ -96,25 +133,115 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     depot_emb = list(analyte = "ethambutol", units = "mg", specimen = "administration site", verified = TRUE),
     central_emb = list(analyte = "ethambutol", units = "mg", specimen = "plasma", verified = TRUE),
     # Effect compartment concentrations (mg/L)
-    ce_in_rif = list(analyte = "rifampicin (intracellular lung macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gex_rif = list(analyte = "rifampicin (extracellular granuloma)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gin_rif = list(analyte = "rifampicin (intracellular granuloma macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_in_inh = list(analyte = "isoniazid (intracellular lung macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gex_inh = list(analyte = "isoniazid (extracellular granuloma)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gin_inh = list(analyte = "isoniazid (intracellular granuloma macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_in_pza = list(analyte = "pyrazinamide (intracellular lung macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gex_pza = list(analyte = "pyrazinamide (extracellular granuloma)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gin_pza = list(analyte = "pyrazinamide (intracellular granuloma macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_in_emb = list(analyte = "ethambutol (intracellular lung macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gex_emb = list(analyte = "ethambutol (extracellular granuloma)", units = "mg/L", specimen = "tissue", verified = TRUE),
-    ce_gin_emb = list(analyte = "ethambutol (intracellular granuloma macrophage)", units = "mg/L", specimen = "tissue", verified = TRUE),
+    ce_in_rif = list(
+      analyte = "rifampicin (intracellular lung macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gex_rif = list(
+      analyte = "rifampicin (extracellular granuloma)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gin_rif = list(
+      analyte = "rifampicin (intracellular granuloma macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_in_inh = list(
+      analyte = "isoniazid (intracellular lung macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gex_inh = list(
+      analyte = "isoniazid (extracellular granuloma)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gin_inh = list(
+      analyte = "isoniazid (intracellular granuloma macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_in_pza = list(
+      analyte = "pyrazinamide (intracellular lung macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gex_pza = list(
+      analyte = "pyrazinamide (extracellular granuloma)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gin_pza = list(
+      analyte = "pyrazinamide (intracellular granuloma macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_in_emb = list(
+      analyte = "ethambutol (intracellular lung macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gex_emb = list(
+      analyte = "ethambutol (extracellular granuloma)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ce_gin_emb = list(
+      analyte = "ethambutol (intracellular granuloma macrophage)",
+      units = "mg/L",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     # Immune cells and cytokines (Supporting Text 1, Marino & Kirschner 2004)
-    ma_lung = list(analyte = "activated macrophages (extra-granuloma lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    mr_lung = list(analyte = "resting macrophages (extra-granuloma lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    mi_lung = list(analyte = "infected macrophages (extra-granuloma lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    ma_gran = list(analyte = "activated macrophages (granuloma)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    mr_gran = list(analyte = "resting macrophages (granuloma)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    mi_gran = list(analyte = "infected macrophages (granuloma)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    ma_lung = list(
+      analyte = "activated macrophages (extra-granuloma lung)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    mr_lung = list(
+      analyte = "resting macrophages (extra-granuloma lung)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    mi_lung = list(
+      analyte = "infected macrophages (extra-granuloma lung)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    ma_gran = list(
+      analyte = "activated macrophages (granuloma)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    mr_gran = list(
+      analyte = "resting macrophages (granuloma)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    mi_gran = list(
+      analyte = "infected macrophages (granuloma)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     il10 = list(analyte = "interleukin-10 (lung)", units = "pg/mL", specimen = "tissue", verified = TRUE),
     il12_lung = list(analyte = "interleukin-12 (lung)", units = "pg/mL", specimen = "tissue", verified = TRUE),
     il4 = list(analyte = "interleukin-4 (lung)", units = "pg/mL", specimen = "tissue", verified = TRUE),
@@ -122,35 +249,155 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     tp = list(analyte = "precursor Th0 T cells (lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     t1 = list(analyte = "Th1 T cells (lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
     t2 = list(analyte = "Th2 T cells (lung)", units = "cells/mL", specimen = "tissue", verified = TRUE),
-    il12_ln = list(analyte = "interleukin-12 (draining lymph node)", units = "pg/mL", specimen = "lymph", verified = TRUE),
-    t_ln = list(analyte = "naive T cells (draining lymph node)", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
-    mdc = list(analyte = "mature dendritic cells (lung/draining lymph node)", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
+    il12_ln = list(
+      analyte = "interleukin-12 (draining lymph node)",
+      units = "pg/mL",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    t_ln = list(
+      analyte = "naive T cells (draining lymph node)",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    mdc = list(
+      analyte = "mature dendritic cells (lung/draining lymph node)",
+      units = "cells/cm^3",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     idc = list(analyte = "immature dendritic cells (lung)", units = "cells/cm^3", specimen = "tissue", verified = TRUE),
-    tp_ln = list(analyte = "precursor Th0 T cells (draining lymph node)", units = "cells/cm^3", specimen = "lymph", verified = TRUE),
+    tp_ln = list(
+      analyte = "precursor Th0 T cells (draining lymph node)",
+      units = "cells/cm^3",
+      specimen = "lymph",
+      verified = TRUE
+    ),
     # Bacteria in Compartment I (extracellular lung, CFU/mL)
-    b_ex_wt = list(analyte = "wild-type M. tuberculosis (extracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_ex_rif = list(analyte = "rifampicin-resistant M. tuberculosis (extracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_ex_inh = list(analyte = "isoniazid-resistant M. tuberculosis (extracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_ex_pza = list(analyte = "pyrazinamide-resistant M. tuberculosis (extracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_ex_emb = list(analyte = "ethambutol-resistant M. tuberculosis (extracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
+    b_ex_wt = list(
+      analyte = "wild-type M. tuberculosis (extracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_ex_rif = list(
+      analyte = "rifampicin-resistant M. tuberculosis (extracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_ex_inh = list(
+      analyte = "isoniazid-resistant M. tuberculosis (extracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_ex_pza = list(
+      analyte = "pyrazinamide-resistant M. tuberculosis (extracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_ex_emb = list(
+      analyte = "ethambutol-resistant M. tuberculosis (extracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     # Bacteria in Compartment II (intracellular lung macrophages, CFU/mL)
-    b_in_wt = list(analyte = "wild-type M. tuberculosis (intracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_in_rif = list(analyte = "rifampicin-resistant M. tuberculosis (intracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_in_inh = list(analyte = "isoniazid-resistant M. tuberculosis (intracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_in_pza = list(analyte = "pyrazinamide-resistant M. tuberculosis (intracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_in_emb = list(analyte = "ethambutol-resistant M. tuberculosis (intracellular lung)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
+    b_in_wt = list(
+      analyte = "wild-type M. tuberculosis (intracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_in_rif = list(
+      analyte = "rifampicin-resistant M. tuberculosis (intracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_in_inh = list(
+      analyte = "isoniazid-resistant M. tuberculosis (intracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_in_pza = list(
+      analyte = "pyrazinamide-resistant M. tuberculosis (intracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_in_emb = list(
+      analyte = "ethambutol-resistant M. tuberculosis (intracellular lung)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     # Bacteria in Compartment III (extracellular granuloma, CFU/mL)
-    b_gex_wt = list(analyte = "wild-type M. tuberculosis (extracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gex_rif = list(analyte = "rifampicin-resistant M. tuberculosis (extracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gex_inh = list(analyte = "isoniazid-resistant M. tuberculosis (extracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gex_pza = list(analyte = "pyrazinamide-resistant M. tuberculosis (extracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gex_emb = list(analyte = "ethambutol-resistant M. tuberculosis (extracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
+    b_gex_wt = list(
+      analyte = "wild-type M. tuberculosis (extracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gex_rif = list(
+      analyte = "rifampicin-resistant M. tuberculosis (extracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gex_inh = list(
+      analyte = "isoniazid-resistant M. tuberculosis (extracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gex_pza = list(
+      analyte = "pyrazinamide-resistant M. tuberculosis (extracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gex_emb = list(
+      analyte = "ethambutol-resistant M. tuberculosis (extracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     # Bacteria in Compartment IV (intracellular granuloma macrophages, CFU/mL)
-    b_gin_wt = list(analyte = "wild-type M. tuberculosis (intracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gin_rif = list(analyte = "rifampicin-resistant M. tuberculosis (intracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gin_inh = list(analyte = "isoniazid-resistant M. tuberculosis (intracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gin_pza = list(analyte = "pyrazinamide-resistant M. tuberculosis (intracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE),
-    b_gin_emb = list(analyte = "ethambutol-resistant M. tuberculosis (intracellular granuloma)", units = "CFU/mL", specimen = "tissue", verified = TRUE)
+    b_gin_wt = list(
+      analyte = "wild-type M. tuberculosis (intracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gin_rif = list(
+      analyte = "rifampicin-resistant M. tuberculosis (intracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gin_inh = list(
+      analyte = "isoniazid-resistant M. tuberculosis (intracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gin_pza = list(
+      analyte = "pyrazinamide-resistant M. tuberculosis (intracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    b_gin_emb = list(
+      analyte = "ethambutol-resistant M. tuberculosis (intracellular granuloma)",
+      units = "CFU/mL",
+      specimen = "tissue",
+      verified = TRUE
+    )
   )
 
   population <- list(

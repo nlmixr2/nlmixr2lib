@@ -25,62 +25,62 @@ Ji_2022_gwn323 <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Centered at 70 kg in power models on CL (exponent 0.8) and VC (exponent 0.66 in Table S6, rounded to 0.7 in main text).",
-      source_name        = "Weight"
+      notes = "Centered at 70 kg in power models on CL (exponent 0.8) and VC (exponent 0.66 in Table S6, rounded to 0.7 in main text).",
+      source_name = "Weight"
     )
   )
 
   covariatesDataExcluded <- list(
     HT = list(
-      description        = "Height",
-      units              = "cm",
-      type               = "continuous",
+      description = "Height",
+      units = "cm",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
-      source_name        = "height"
+      notes = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
+      source_name = "height"
     ),
     BMI = list(
-      description        = "Body mass index",
-      units              = "kg/m^2",
-      type               = "continuous",
+      description = "Body mass index",
+      units = "kg/m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
-      source_name        = "body mass index"
+      notes = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
+      source_name = "body mass index"
     ),
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
-      source_name        = "age"
+      notes = "Screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
+      source_name = "age"
     ),
     SEXF = list(
-      description        = "Female sex indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 = male",
-      notes              = "Gender screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
-      source_name        = "gender"
+      notes = "Gender screened in stepwise covariate modeling (p = 0.05 forward, p = 0.01 backward) and not retained in the final model (Methods).",
+      source_name = "gender"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "GWN323", units = "mg", specimen = "serum", verified = TRUE),
+    central = list(analyte = "GWN323", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "GWN323", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = NA_integer_,
-    n_studies      = 1L,
-    disease_state  = "patients with advanced solid tumors (Phase I FIH study NCT02740270)",
-    dose_range     = "GWN323 10-1500 mg Q3W IV alone, or GWN323 10-750 mg Q3W IV + spartalizumab 100-300 mg Q3W IV",
-    notes          = paste(
+    species = "human",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    disease_state = "patients with advanced solid tumors (Phase I FIH study NCT02740270)",
+    dose_range = "GWN323 10-1500 mg Q3W IV alone, or GWN323 10-750 mg Q3W IV + spartalizumab 100-300 mg Q3W IV",
+    notes = paste(
       "Study NCT02740270 design and demographics were published previously",
       "(Piha-Paul et al. 2021, Ref. 22); Ji 2022 does not tabulate N subjects",
       "or baseline weight/age distributions. Race and spartalizumab",

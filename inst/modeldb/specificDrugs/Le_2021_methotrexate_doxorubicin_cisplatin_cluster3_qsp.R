@@ -59,23 +59,98 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster3_qsp <- function() {
   )
   covariateData <- list()
   compartmentData <- list(
-    mn_bar = list(analyte = "naive macrophages and monocytes (M_N / M_N_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    m_bar = list(analyte = "mature macrophages, M1 plus M2 (M / M_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
+    mn_bar = list(
+      analyte = "naive macrophages and monocytes (M_N / M_N_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    m_bar = list(
+      analyte = "mature macrophages, M1 plus M2 (M / M_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     tn_bar = list(analyte = "naive T cells (T_N / T_N_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
     th_bar = list(analyte = "helper T cells (T_h / T_h_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    tr_bar = list(analyte = "regulatory T cells (T_r / T_r_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    tc_bar = list(analyte = "cytotoxic cells, CD8+ T cells and NK cells (T_c / T_c_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    dn_bar = list(analyte = "naive dendritic cells (D_N / D_N_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    d_bar = list(analyte = "activated dendritic cells (D / D_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    cancer_bar = list(analyte = "osteosarcoma cancer cells (C / C_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    necrotic_bar = list(analyte = "necrotic tumor cells (N / N_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    ifng_bar = list(analyte = "interferon-gamma (I_gamma / I_gamma_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    mu1_bar = list(analyte = "cytokine group mu1: TGF-beta, IL-4, IL-10, IL-13 (mu1 / mu1_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    mu2_bar = list(analyte = "cytokine group mu2: IL-6 and IL-17 (mu2 / mu2_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    hmgb1_bar = list(analyte = "high mobility group box 1, HMGB1 (H / H_inf)", units = "unitless", specimen = "tumor", verified = TRUE),
-    mtx = list(analyte = "methotrexate amount in reference body volume", units = "mg", specimen = "tumor", verified = TRUE),
-    dox = list(analyte = "doxorubicin amount in reference body volume", units = "mg", specimen = "tumor", verified = TRUE),
-    cddp = list(analyte = "cisplatin amount in reference body volume", units = "mg", specimen = "tumor", verified = TRUE)
+    tr_bar = list(
+      analyte = "regulatory T cells (T_r / T_r_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tc_bar = list(
+      analyte = "cytotoxic cells, CD8+ T cells and NK cells (T_c / T_c_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    dn_bar = list(
+      analyte = "naive dendritic cells (D_N / D_N_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    d_bar = list(
+      analyte = "activated dendritic cells (D / D_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    cancer_bar = list(
+      analyte = "osteosarcoma cancer cells (C / C_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    necrotic_bar = list(
+      analyte = "necrotic tumor cells (N / N_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ifng_bar = list(
+      analyte = "interferon-gamma (I_gamma / I_gamma_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    mu1_bar = list(
+      analyte = "cytokine group mu1: TGF-beta, IL-4, IL-10, IL-13 (mu1 / mu1_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    mu2_bar = list(
+      analyte = "cytokine group mu2: IL-6 and IL-17 (mu2 / mu2_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    hmgb1_bar = list(
+      analyte = "high mobility group box 1, HMGB1 (H / H_inf)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    mtx = list(
+      analyte = "methotrexate amount in reference body volume",
+      units = "mg",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    dox = list(
+      analyte = "doxorubicin amount in reference body volume",
+      units = "mg",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    cddp = list(
+      analyte = "cisplatin amount in reference body volume",
+      units = "mg",
+      specimen = "tumor",
+      verified = TRUE
+    )
   )
   population <- list(
     species = "human",

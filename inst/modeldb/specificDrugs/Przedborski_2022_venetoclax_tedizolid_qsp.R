@@ -80,34 +80,79 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
   # verified = TRUE -- every state verified against S1 Text Section A (Eqs. A.1,
   # A.6, A.14-A.37) and Make_manuscript_plots.m / integratingfunction_combination_ABT_Ted_no_feedback.m.
   compartmentData <- list(
-    mcl1         = list(analyte = "free Mcl-1 protein", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2         = list(analyte = "free Bcl-2 protein", units = "nM", specimen = "tumor", verified = TRUE),
-    bim          = list(analyte = "free Bim protein", units = "nM", specimen = "tumor", verified = TRUE),
-    bax          = list(analyte = "free inactive Bax protein", units = "nM", specimen = "tumor", verified = TRUE),
-    bak          = list(analyte = "free inactive Bak protein", units = "nM", specimen = "tumor", verified = TRUE),
-    abax         = list(analyte = "activated Bax (Bax*) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    abak         = list(analyte = "activated Bak (Bak*) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    casp3        = list(analyte = "inactive Caspase-3 protein", units = "nM", specimen = "tumor", verified = TRUE),
-    acasp3       = list(analyte = "activated Caspase-3 (Casp-3*) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    mcl1_cleaved = list(analyte = "cleaved inactive Mcl-1 (Mcl-1-) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    mcl1_bim     = list(analyte = "Mcl-1:Bim protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2_bim     = list(analyte = "Bcl-2:Bim protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bim_bax      = list(analyte = "Bim:Bax activation complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bim_bak      = list(analyte = "Bim:Bak activation complex", units = "nM", specimen = "tumor", verified = TRUE),
-    mcl1_abax    = list(analyte = "Mcl-1:Bax* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    mcl1_abak    = list(analyte = "Mcl-1:Bak* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2_abax    = list(analyte = "Bcl-2:Bax* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2_abak    = list(analyte = "Bcl-2:Bak* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2_cleaved = list(analyte = "cleaved inactive Bcl-2 (Bcl-2-) protein", units = "nM", specimen = "tumor", verified = TRUE),
-    cmyc         = list(analyte = "c-Myc transcription factor (normalized to untreated steady state)", units = "unitless", specimen = "tumor", verified = TRUE),
-    chop         = list(analyte = "Chop ISR effector protein (normalized to untreated steady state)", units = "unitless", specimen = "tumor", verified = TRUE),
-    ven_ext      = list(analyte = "venetoclax (extracellular medium)", units = "nM", specimen = "culture medium", verified = TRUE),
-    ven_int      = list(analyte = "venetoclax (free intracellular)", units = "nM", specimen = "tumor", verified = TRUE),
-    bcl2_ven     = list(analyte = "Bcl-2:venetoclax protein-drug complex", units = "nM", specimen = "tumor", verified = TRUE),
-    ted_ext      = list(analyte = "tedizolid (extracellular medium)", units = "nM", specimen = "culture medium", verified = TRUE),
-    ted_int      = list(analyte = "tedizolid (intracellular)", units = "nM", specimen = "tumor", verified = TRUE),
-    live_cells   = list(analyte = "viable MOLM-13 R2 AML cells", units = "cells", specimen = "not applicable", verified = TRUE),
-    dead_cells   = list(analyte = "dead (apoptotic) MOLM-13 R2 AML cells", units = "cells", specimen = "not applicable", verified = TRUE)
+    mcl1 = list(analyte = "free Mcl-1 protein", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2 = list(analyte = "free Bcl-2 protein", units = "nM", specimen = "tumor", verified = TRUE),
+    bim = list(analyte = "free Bim protein", units = "nM", specimen = "tumor", verified = TRUE),
+    bax = list(analyte = "free inactive Bax protein", units = "nM", specimen = "tumor", verified = TRUE),
+    bak = list(analyte = "free inactive Bak protein", units = "nM", specimen = "tumor", verified = TRUE),
+    abax = list(analyte = "activated Bax (Bax*) protein", units = "nM", specimen = "tumor", verified = TRUE),
+    abak = list(analyte = "activated Bak (Bak*) protein", units = "nM", specimen = "tumor", verified = TRUE),
+    casp3 = list(analyte = "inactive Caspase-3 protein", units = "nM", specimen = "tumor", verified = TRUE),
+    acasp3 = list(analyte = "activated Caspase-3 (Casp-3*) protein", units = "nM", specimen = "tumor", verified = TRUE),
+    mcl1_cleaved = list(
+      analyte = "cleaved inactive Mcl-1 (Mcl-1-) protein",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    mcl1_bim = list(analyte = "Mcl-1:Bim protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2_bim = list(analyte = "Bcl-2:Bim protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bim_bax = list(analyte = "Bim:Bax activation complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bim_bak = list(analyte = "Bim:Bak activation complex", units = "nM", specimen = "tumor", verified = TRUE),
+    mcl1_abax = list(analyte = "Mcl-1:Bax* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    mcl1_abak = list(analyte = "Mcl-1:Bak* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2_abax = list(analyte = "Bcl-2:Bax* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2_abak = list(analyte = "Bcl-2:Bak* protein complex", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2_cleaved = list(
+      analyte = "cleaved inactive Bcl-2 (Bcl-2-) protein",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    cmyc = list(
+      analyte = "c-Myc transcription factor (normalized to untreated steady state)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    chop = list(
+      analyte = "Chop ISR effector protein (normalized to untreated steady state)",
+      units = "unitless",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ven_ext = list(
+      analyte = "venetoclax (extracellular medium)",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    ven_int = list(analyte = "venetoclax (free intracellular)", units = "nM", specimen = "tumor", verified = TRUE),
+    bcl2_ven = list(
+      analyte = "Bcl-2:venetoclax protein-drug complex",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    ted_ext = list(
+      analyte = "tedizolid (extracellular medium)",
+      units = "nM",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    ted_int = list(analyte = "tedizolid (intracellular)", units = "nM", specimen = "tumor", verified = TRUE),
+    live_cells = list(
+      analyte = "viable MOLM-13 R2 AML cells",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    dead_cells = list(
+      analyte = "dead (apoptotic) MOLM-13 R2 AML cells",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   # Deterministic in-vitro cell-line QSP model; no subject-level covariates.

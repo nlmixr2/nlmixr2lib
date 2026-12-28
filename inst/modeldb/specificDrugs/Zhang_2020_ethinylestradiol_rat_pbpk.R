@@ -80,20 +80,70 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
   )
 
   compartmentData <- list(
-    transit1 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit2 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit3 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit4 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit5 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit6 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
-    transit7 = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "administration site", verified = TRUE),
+    transit1 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit2 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit3 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit4 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit5 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit6 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
+    transit7 = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "administration site",
+      verified = TRUE
+    ),
     colon = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "faeces", verified = TRUE),
     a_feces = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "faeces", verified = TRUE),
     a_liver = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "tissue", verified = TRUE),
-    a_metabolized = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "not applicable", verified = TRUE),
+    a_metabolized = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     a_fat = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "tissue", verified = TRUE),
-    a_rapidly_perfused = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "tissue", verified = TRUE),
-    a_slowly_perfused = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "tissue", verified = TRUE),
+    a_rapidly_perfused = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    a_slowly_perfused = list(
+      analyte = "17alpha-ethinylestradiol",
+      units = "umol",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     a_blood = list(analyte = "17alpha-ethinylestradiol", units = "umol", specimen = "whole blood", verified = TRUE)
   )
 

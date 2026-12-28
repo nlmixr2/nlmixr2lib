@@ -31,33 +31,33 @@ Jacobse_2021_adalimumab <- function() {
 
   covariateData <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power relationship on CL centred around 23 years: (AGE / 23)^cov_age_cl (Table 3 footnote a).",
-      source_name        = "age"
+      notes = "Power relationship on CL centred around 23 years: (AGE / 23)^cov_age_cl (Table 3 footnote a).",
+      source_name = "age"
     ),
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Power relationship on CL centred around 70 kg: (WT / 70)^cov_wt_cl (Table 3 footnote b).",
-      source_name        = "weight"
+      notes = "Power relationship on CL centred around 70 kg: (WT / 70)^cov_wt_cl (Table 3 footnote b).",
+      source_name = "weight"
     ),
     ADA_TITER = list(
-      description        = "Time-varying serum anti-adalimumab antibody titre",
-      units              = "AU/mL",
-      type               = "continuous",
+      description = "Time-varying serum anti-adalimumab antibody titre",
+      units = "AU/mL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Time-varying anti-adalimumab antibody level measured by radioimmunoassay",
         "(LOD = 12 AU/mL; Methods). Zero-encoding convention: 0 AU/mL for",
         "ADA-negative / below-LOD records so (1 + cov_ada_titer_cl_i * ADA_TITER) = 1",
         "(Methods 'Population PK modelling', Figure 3A-C)."
       ),
-      source_name        = "TITRE"
+      source_name = "TITRE"
     )
   )
 
@@ -67,51 +67,51 @@ Jacobse_2021_adalimumab <- function() {
   covariatesDataExcluded <- list(
     BMI = list(
       description = "Body mass index",
-      units       = "kg/m^2",
-      type        = "continuous",
-      notes       = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
+      units = "kg/m^2",
+      type = "continuous",
+      notes = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
     ),
     SEXF = list(
       description = "Female sex indicator (1 = female, 0 = male)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened as gender in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened as gender in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
     ),
     CREAT = list(
       description = "Serum creatinine",
-      units       = "not stated",
-      type        = "continuous",
-      notes       = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
+      units = "not stated",
+      type = "continuous",
+      notes = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
     ),
     ALB = list(
       description = "Serum albumin",
-      units       = "not stated",
-      type        = "continuous",
-      notes       = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
+      units = "not stated",
+      type = "continuous",
+      notes = "Screened in covariate analysis (Methods 'Population PK modelling'); not retained in final model (Table 3)."
     )
   )
 
   compartmentData <- list(
-    depot   = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
-    depot2  = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
-    depot3  = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
+    depot = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
+    depot2 = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
+    depot3 = list(analyte = "adalimumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "adalimumab", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 19L,
-    n_studies      = 1L,
-    age_range      = "20-42 years (enrolled n = 24; i.d. 20-38 years, s.c. 20-42 years)",
-    age_median     = "23 years (i.d., n = 12) and 23.5 years (s.c., n = 12); overall mean 26.1 years",
-    weight_range   = "Not tabulated directly (BMI 19.3-29.3 kg/m^2, height 166.5-191.1 cm in Table 1)",
-    weight_median  = "70 kg (model centering reference in Table 3 footnote b)",
+    species = "human",
+    n_subjects = 19L,
+    n_studies = 1L,
+    age_range = "20-42 years (enrolled n = 24; i.d. 20-38 years, s.c. 20-42 years)",
+    age_median = "23 years (i.d., n = 12) and 23.5 years (s.c., n = 12); overall mean 26.1 years",
+    weight_range = "Not tabulated directly (BMI 19.3-29.3 kg/m^2, height 166.5-191.1 cm in Table 1)",
+    weight_median = "70 kg (model centering reference in Table 3 footnote b)",
     sex_female_pct = 50,
     race_ethnicity = c(Caucasian = 100),
-    disease_state  = "Healthy immunocompetent adults (Fitzpatrick skin type I-II)",
-    dose_range     = "40 mg (0.4 mL) single dose adalimumab, intradermal (MicronJet600 hollow microneedle) or subcutaneous (conventional needle)",
-    regions        = "Netherlands (Centre for Human Drug Research, Leiden)",
-    notes          = paste(
+    disease_state = "Healthy immunocompetent adults (Fitzpatrick skin type I-II)",
+    dose_range = "40 mg (0.4 mL) single dose adalimumab, intradermal (MicronJet600 hollow microneedle) or subcutaneous (conventional needle)",
+    regions = "Netherlands (Centre for Human Drug Research, Leiden)",
+    notes = paste(
       "Demographics from Table 1 (all n = 24 randomized subjects; NCT03607903).",
       "Per Figure 1 and Results 'PK of i.d. and s.c. adalimumab administration',",
       "subjects with any injection spillage (2 s.c. minor spills, 2 i.d. minor",

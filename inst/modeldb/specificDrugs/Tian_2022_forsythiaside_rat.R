@@ -17,41 +17,41 @@ Tian_2022_forsythiaside_rat <- function() {
 
   covariateData <- list(
     CONMED_AZITHROMYCIN = list(
-      description        = "Simultaneous intravenous azithromycin coadministration indicator (1 = 13 mg IV azithromycin coadministered, 0 = single administration of Forsythia suspensa extract alone)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Simultaneous intravenous azithromycin coadministration indicator (1 = 13 mg IV azithromycin coadministered, 0 = single administration of Forsythia suspensa extract alone)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (no concomitant azithromycin)",
-      notes              = "Per-animal, time-fixed treatment-arm indicator; applies an exponential factor exp(cov_conmed_azithromycin_cl * CONMED_AZITHROMYCIN) to apparent clearance CL/F (Equations 8-9, Table 2).",
-      source_name        = "co-administration"
+      notes = "Per-animal, time-fixed treatment-arm indicator; applies an exponential factor exp(cov_conmed_azithromycin_cl * CONMED_AZITHROMYCIN) to apparent clearance CL/F (Equations 8-9, Table 2).",
+      source_name = "co-administration"
     )
   )
 
   compartmentData <- list(
     depot = list(
-      analyte  = "forsythiaside",
-      units    = "mg",
+      analyte = "forsythiaside",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "forsythiaside",
-      units    = "mg",
+      analyte = "forsythiaside",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     )
   )
 
   population <- list(
-    species        = "rat (Sprague-Dawley)",
-    n_subjects     = 12L,
-    n_studies      = 1L,
-    weight_range   = "240-260 g",
+    species = "rat (Sprague-Dawley)",
+    n_subjects = 12L,
+    n_studies = 1L,
+    weight_range = "240-260 g",
     sex_female_pct = 0,
-    disease_state  = "healthy",
-    dose_range     = "3.4 mg forsythiaside single intragastric dose (Forsythia suspensa extract, 5.9% forsythiaside, in 5% glucose solution) alone (n = 6) or with 13 mg IV azithromycin (n = 6)",
-    regions        = "China (Beijing)",
-    co_medication  = "Azithromycin for injection 13 mg IV simultaneously with intragastric Forsythia suspensa extract (n = 6) vs single-administration control (n = 6)",
-    notes          = paste(
+    disease_state = "healthy",
+    dose_range = "3.4 mg forsythiaside single intragastric dose (Forsythia suspensa extract, 5.9% forsythiaside, in 5% glucose solution) alone (n = 6) or with 13 mg IV azithromycin (n = 6)",
+    regions = "China (Beijing)",
+    co_medication = "Azithromycin for injection 13 mg IV simultaneously with intragastric Forsythia suspensa extract (n = 6) vs single-administration control (n = 6)",
+    notes = paste(
       "Twelve fasted (12 h) male Sprague-Dawley rats (240-260 g; Vital River",
       "Laboratories, China) randomly assigned to single-administration (n = 6)",
       "or azithromycin coadministration (n = 6) groups (Section 1.1, p. 864).",

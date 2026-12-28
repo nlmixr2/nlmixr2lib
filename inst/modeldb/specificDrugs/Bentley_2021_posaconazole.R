@@ -13,14 +13,14 @@ Bentley_2021_posaconazole <- function() {
 
   compartmentData <- list(
     depot = list(
-      analyte  = "posaconazole",
-      units    = "mg",
+      analyte = "posaconazole",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "posaconazole",
-      units    = "mg",
+      analyte = "posaconazole",
+      units = "mg",
       specimen = "serum",
       verified = TRUE
     )
@@ -28,28 +28,28 @@ Bentley_2021_posaconazole <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Used for allometric size scaling normalized to 70 kg: (WT/70)^(-0.25) on Ka (per published NONMEM control stream), (WT/70)^0.75 on CL/F, and (WT/70)^1 on V/F.",
-      source_name        = "WT"
+      notes = "Used for allometric size scaling normalized to 70 kg: (WT/70)^(-0.25) on Ka (per published NONMEM control stream), (WT/70)^0.75 on CL/F, and (WT/70)^1 on V/F.",
+      source_name = "WT"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 37L,
-    n_studies      = 1L,
-    age_range      = "7-17 years",
-    age_median     = "14 years",
-    weight_range   = "25-82.8 kg",
-    weight_median  = "45.55 kg",
+    species = "human",
+    n_subjects = 37L,
+    n_studies = 1L,
+    age_range = "7-17 years",
+    age_median = "14 years",
+    weight_range = "25-82.8 kg",
+    weight_median = "45.55 kg",
     sex_female_pct = 64.9,
-    disease_state  = "Children and adolescents with cystic fibrosis receiving posaconazole gastroresistant tablets for CF-related fungal lung disease (ABPA 53%, Scedosporium 26%, Aspergillus 17%, Exophiala 4% of samples)",
-    dose_range     = "100-600 mg/day oral gastroresistant tablets (median 300 mg/day; 3.45-14.05 mg/kg/day)",
-    regions        = "United Kingdom (single tertiary paediatric CF centre, Royal Brompton Hospital, London)",
-    notes          = "Demographics per Bentley 2021 Table 1 (100 serum TDM concentrations from 37 children across 65 treatment courses; median 2 samples/patient, range 1-9; sampling 1-31 h post-dose; baseline FEV1 predicted median 76%, range 42-105%; baseline BMI median 18.55 kg/m^2, range 14.55-25.38 kg/m^2). Concomitant medications by sample: PPI or H2-receptor antagonist 76%, rifabutin 11%, lumacaftor/ivacaftor (Orkambi) 3%, clarithromycin 2%, rifampicin 2%; normal liver function tests in 40% of samples. None of these covariates reached significance in stepwise covariate modelling."
+    disease_state = "Children and adolescents with cystic fibrosis receiving posaconazole gastroresistant tablets for CF-related fungal lung disease (ABPA 53%, Scedosporium 26%, Aspergillus 17%, Exophiala 4% of samples)",
+    dose_range = "100-600 mg/day oral gastroresistant tablets (median 300 mg/day; 3.45-14.05 mg/kg/day)",
+    regions = "United Kingdom (single tertiary paediatric CF centre, Royal Brompton Hospital, London)",
+    notes = "Demographics per Bentley 2021 Table 1 (100 serum TDM concentrations from 37 children across 65 treatment courses; median 2 samples/patient, range 1-9; sampling 1-31 h post-dose; baseline FEV1 predicted median 76%, range 42-105%; baseline BMI median 18.55 kg/m^2, range 14.55-25.38 kg/m^2). Concomitant medications by sample: PPI or H2-receptor antagonist 76%, rifabutin 11%, lumacaftor/ivacaftor (Orkambi) 3%, clarithromycin 2%, rifampicin 2%; normal liver function tests in 40% of samples. None of these covariates reached significance in stepwise covariate modelling."
   )
 
   ini({

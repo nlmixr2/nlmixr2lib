@@ -20,30 +20,30 @@ Ji_2022_gwn323_il2_exvivo <- function() {
   )
   vignette <- "Ji_2022_gwn323"
   units <- list(
-    time          = "h",
-    dosing        = "none (static ex-vivo concentration-response model driven by CONC_GWN323_MGL)",
+    time = "h",
+    dosing = "none (static ex-vivo concentration-response model driven by CONC_GWN323_MGL)",
     concentration = "unitless (observation effect is the IL-2 stimulation ratio; driving covariate CONC_GWN323_MGL in mg/L)"
   )
   dosing <- character(0)
 
   covariateData <- list(
     CONC_GWN323_MGL = list(
-      description        = "Static ex-vivo GWN323 concentration spiked onto human PBMCs prior to SEB stimulation",
-      units              = "mg/L",
-      type               = "continuous",
+      description = "Static ex-vivo GWN323 concentration spiked onto human PBMCs prior to SEB stimulation",
+      units = "mg/L",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Assayed in duplicate across nine 1:3 serial dilutions starting at 50 ug/mL (50 mg/L) plus untreated control (0 mg/L) for 1 h before 1 ng/mL SEB addition and 4-day incubation at 37 C (Methods). 1 mg/L = 1 ug/mL.",
-      source_name        = "GWN323 concentration"
+      notes = "Assayed in duplicate across nine 1:3 serial dilutions starting at 50 ug/mL (50 mg/L) plus untreated control (0 mg/L) for 1 h before 1 ng/mL SEB addition and 4-day incubation at 37 C (Methods). 1 mg/L = 1 ug/mL.",
+      source_name = "GWN323 concentration"
     )
   )
 
   population <- list(
-    species        = "ex vivo (human PBMCs from healthy blood donors)",
-    n_subjects     = NA_integer_,
-    n_studies      = 1L,
-    disease_state  = "healthy blood donors (ex-vivo SEB-stimulated PBMC target-engagement assay)",
-    dose_range     = "Nine 1:3 serial dilutions of GWN323 starting at 50 ug/mL (50 mg/L), plus untreated SEB-alone control",
-    notes          = paste(
+    species = "ex vivo (human PBMCs from healthy blood donors)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    disease_state = "healthy blood donors (ex-vivo SEB-stimulated PBMC target-engagement assay)",
+    dose_range = "Nine 1:3 serial dilutions of GWN323 starting at 50 ug/mL (50 mg/L), plus untreated SEB-alone control",
+    notes = paste(
       "Human PBMCs from healthy donors were incubated in duplicate with GWN323",
       "for 1 h before 1 ng/mL SEB was added and cultured for 4 days at 37 C.",
       "Supernatants were diluted 1:5 and assayed by human IL-2 MSD VPLEX ELISA",

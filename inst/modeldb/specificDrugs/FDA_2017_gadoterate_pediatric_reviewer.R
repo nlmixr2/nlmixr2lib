@@ -1,50 +1,50 @@
 FDA_2017_gadoterate_pediatric_reviewer <- function() {
   description <- "Two-compartment population PK model for intravenous gadoterate meglumine (Dotarem) in pediatric patients aged birth (term neonates) to 23 months, fitted by the FDA pharmacometrics reviewer to Study DGD-44-063 (plasma gadoteric acid by LC-MS/MS) and reported in the FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review (2017). Modifies the applicant pediatric model by applying linear allometric body-weight scaling (WT/70)^1 to both central and peripheral volumes (V1 and Vss-V1), alongside (WT/70)^0.75 and Schwartz eGFR power scaling on CL, IIV on CL and V1, and proportional residual error. The reviewer estimated an off-diagonal covariance between CL and V1 (Section 4.1.3.5) but did not report its value in Table 1, so the packaged model uses diagonal IIVs."
-  reference   <- "U.S. Food and Drug Administration (FDA). Clinical Pharmacology Review (Pediatric / PREA): Dotarem (gadoterate meglumine injection), NDA 204781 SUPPL-1 (SDN 113), Reference ID 4135215, signed 2017-08-04, decision date 2017-08-25 (Reviewer independent analysis, Table 1 and Section 4.1.3). https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf"
-  vignette    <- "FDA_2017_gadoterate"
-  units       <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  reference <- "U.S. Food and Drug Administration (FDA). Clinical Pharmacology Review (Pediatric / PREA): Dotarem (gadoterate meglumine injection), NDA 204781 SUPPL-1 (SDN 113), Reference ID 4135215, signed 2017-08-04, decision date 2017-08-25 (Reviewer independent analysis, Table 1 and Section 4.1.3). https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf"
+  vignette <- "FDA_2017_gadoterate"
+  units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline body weight; centered at 70 kg with fixed allometric exponent 0.75 on CL and 1 on V1 and V2 (Vss - V1). Study DGD-44-063 median 8.0 kg (mean 8.1, SD 3.1, range 3-15 kg).",
-      source_name        = "BW"
+      notes = "Baseline body weight; centered at 70 kg with fixed allometric exponent 0.75 on CL and 1 on V1 and V2 (Vss - V1). Study DGD-44-063 median 8.0 kg (mean 8.1, SD 3.1, range 3-15 kg).",
+      source_name = "BW"
     ),
     CRCL = list(
-      description        = "Estimated glomerular filtration rate (Schwartz equation)",
-      units              = "mL/min/1.73 m^2",
-      type               = "continuous",
+      description = "Estimated glomerular filtration rate (Schwartz equation)",
+      units = "mL/min/1.73 m^2",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Baseline pediatric eGFR calculated using the Schwartz equation, centered at the Study DGD-44-063 cohort median of 138 mL/min/1.73 m^2 (mean 133.8, SD 46.5, range 52-281 mL/min/1.73 m^2; Table 5) as a power covariate on CL inherited from the applicant model (Table 7).",
-      source_name        = "eGFR"
+      notes = "Baseline pediatric eGFR calculated using the Schwartz equation, centered at the Study DGD-44-063 cohort median of 138 mL/min/1.73 m^2 (mean 133.8, SD 46.5, range 52-281 mL/min/1.73 m^2; Table 5) as a power covariate on CL inherited from the applicant model (Table 7).",
+      source_name = "eGFR"
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "gadoterate", units = "umol", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "gadoterate", units = "umol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "gadoterate", units = "umol", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 45L,
-    n_studies      = 1L,
-    n_samples      = 135L,
-    age_range      = "0.5-103.0 weeks (term neonates to 23 months)",
-    age_median     = "38.00 weeks",
-    weight_range   = "3-15 kg",
-    weight_median  = "8.0 kg",
-    height_range   = "47-87 cm",
-    height_median  = "71.0 cm",
+    species = "human",
+    n_subjects = 45L,
+    n_studies = 1L,
+    n_samples = 135L,
+    age_range = "0.5-103.0 weeks (term neonates to 23 months)",
+    age_median = "38.00 weeks",
+    weight_range = "3-15 kg",
+    weight_median = "8.0 kg",
+    height_range = "47-87 cm",
+    height_median = "71.0 cm",
     sex_female_pct = 51.1,
     renal_function = "Schwartz eGFR median 138.0 mL/min/1.73 m^2 (mean 133.8, SD 46.5, range 52-281 mL/min/1.73 m^2)",
-    disease_state  = "pediatric patients undergoing contrast-enhanced MRI (CNS or non-CNS)",
-    dose_range     = "0.1 mmol/kg single IV bolus",
-    assay          = "gadoteric acid in plasma by validated LC-MS/MS",
-    notes          = "Baseline demographics from FDA NDA 204781 SUPPL-1 Clinical Pharmacology Review Table 5 (p. 11; Study DGD-44-063, 3 sparse samples per subject). Parameter estimates from reviewer modified model in Table 1 (p. 5) and Section 4.1.3 (pp. 21-24; OFV 956)."
+    disease_state = "pediatric patients undergoing contrast-enhanced MRI (CNS or non-CNS)",
+    dose_range = "0.1 mmol/kg single IV bolus",
+    assay = "gadoteric acid in plasma by validated LC-MS/MS",
+    notes = "Baseline demographics from FDA NDA 204781 SUPPL-1 Clinical Pharmacology Review Table 5 (p. 11; Study DGD-44-063, 3 sparse samples per subject). Parameter estimates from reviewer modified model in Table 1 (p. 5) and Section 4.1.3 (pp. 21-24; OFV 956)."
   )
 
   ini({

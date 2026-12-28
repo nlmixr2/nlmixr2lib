@@ -21,25 +21,25 @@ Diezi_2023_ethosuximide <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Baseline body weight centered on the pooled study median of 67.2 kg",
         "(range 56-87 kg). Enters Vc/F linearly as",
         "1 + cov_wt_vc * (WT - 67.2) / 67.2 (Eq. 1 and Table 2 note).",
         "Estimated in healthy adults only; becomes non-positive below",
         "WT = 27.9 kg and should not be extrapolated to pediatric weights."
       ),
-      source_name        = "WT"
+      source_name = "WT"
     ),
     FORM_GRANULE = list(
-      description        = "Formulation indicator: 1 = ethosuximide LMP granules (formulation A or B), 0 = reference Zarontin syrup",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Formulation indicator: 1 = ethosuximide LMP granules (formulation A or B), 0 = reference Zarontin syrup",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = paste(
+      notes = paste(
         "Per-dose-period indicator. Comparator (0) is the marketed reference",
         "Zarontin oral syrup (50 mg/mL, Pfizer); 1 represents either lipid",
         "multiparticulate granule formulation (granules A or optimized",
@@ -47,27 +47,27 @@ Diezi_2023_ethosuximide <- function() {
         "ka_granulesA&B in the final model). Selects both the typical ka and",
         "its formulation-specific BSV."
       ),
-      source_name        = "formulation"
+      source_name = "formulation"
     )
   )
 
   covariatesDataExcluded <- list(
     AGE = list(
-      description        = "Age",
-      units              = "years",
-      type               = "continuous",
+      description = "Age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Screened in stepwise forward selection and backward elimination",
         "(Section 2.5); not retained in the final model (adult range 19-40 years)."
       )
     ),
     SEXF = list(
-      description        = "Sex indicator (1 = female, 0 = male)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Sex indicator (1 = female, 0 = male)",
+      units = "(binary)",
+      type = "binary",
       reference_category = 0,
-      notes              = paste(
+      notes = paste(
         "Screened as gender in stepwise forward selection and backward",
         "elimination (Section 2.5); not retained in the final model."
       )
@@ -75,25 +75,25 @@ Diezi_2023_ethosuximide <- function() {
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "ethosuximide", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "ethosuximide", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "ethosuximide", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "ethosuximide", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ethosuximide", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   dosing <- "depot"
 
   population <- list(
-    species        = "human",
-    n_subjects     = 12L,
-    n_studies      = 1L,
-    age_range      = "19-40 years (Panel A: 26 +/- 7, range 21-40; Panel B: 22 +/- 2, range 19-26)",
-    weight_range   = "56-87 kg (Panel A: 67 +/- 10, range 60-87; Panel B: 69 +/- 7, range 56-75)",
-    weight_median  = "67.2 kg",
+    species = "human",
+    n_subjects = 12L,
+    n_studies = 1L,
+    age_range = "19-40 years (Panel A: 26 +/- 7, range 21-40; Panel B: 22 +/- 2, range 19-26)",
+    weight_range = "56-87 kg (Panel A: 67 +/- 10, range 60-87; Panel B: 69 +/- 7, range 56-75)",
+    weight_median = "67.2 kg",
     sex_female_pct = 41.7,
-    disease_state  = "healthy adult volunteers",
-    dose_range     = "10 mg/kg single oral dose (granules A, granules B, or reference Zarontin syrup) in two 3-way crossover panels",
-    regions        = "Switzerland (single center, CHUV Lausanne; EudraCT 2013-004687-61)",
-    notes          = paste(
+    disease_state = "healthy adult volunteers",
+    dose_range = "10 mg/kg single oral dose (granules A, granules B, or reference Zarontin syrup) in two 3-way crossover panels",
+    regions = "Switzerland (single center, CHUV Lausanne; EudraCT 2013-004687-61)",
+    notes = paste(
       "Pooled healthy adult data from Panel A (n = 6, 4F/2M: granules A,",
       "placebo, Zarontin syrup) and Panel B (n = 6, 1F/5M: granules B,",
       "placebo, Zarontin syrup). Plasma samples collected pre-dose and at",

@@ -21,20 +21,20 @@ FDA_2015_aprepitant <- function() {
 
   compartmentData <- list(
     depot = list(
-      analyte  = "aprepitant",
-      units    = "mg",
+      analyte = "aprepitant",
+      units = "mg",
       specimen = "administration site",
       verified = TRUE
     ),
     central = list(
-      analyte  = "aprepitant",
-      units    = "mg",
+      analyte = "aprepitant",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     ),
     peripheral1 = list(
-      analyte  = "aprepitant",
-      units    = "mg",
+      analyte = "aprepitant",
+      units = "mg",
       specimen = "plasma",
       verified = TRUE
     )
@@ -42,68 +42,68 @@ FDA_2015_aprepitant <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Allometric scaling normalized to 70 kg: power 0.75 (fixed) on CL and Q, power 1 (fixed) on Vc and Vp (Appendix 2 Section 3.1.3 pp. 35-36, Table 4 p. 36).",
-      source_name        = "Weight"
+      notes = "Allometric scaling normalized to 70 kg: power 0.75 (fixed) on CL and Q, power 1 (fixed) on Vc and Vp (Appendix 2 Section 3.1.3 pp. 35-36, Table 4 p. 36).",
+      source_name = "Weight"
     ),
     AGE = list(
-      description        = "Postnatal age",
-      units              = "years",
-      type               = "continuous",
+      description = "Postnatal age",
+      units = "years",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Drives the fixed CYP3A4 ontogeny function on CL adapted from Johnson et al. (2006): F_age = 0.639 * AGE / (2.4 + AGE) + 0.42 (Appendix 2 Section 3.1.3 p. 35, Table 4 p. 36), which equals 1.0 at AGE = 23.59 years (review p. 36 reports 23.5 years). Validated across 0.5-19 years; the FDA reviewer cautions against extrapolating outside the studied age range (p. 43).",
-      source_name        = "Age"
+      notes = "Drives the fixed CYP3A4 ontogeny function on CL adapted from Johnson et al. (2006): F_age = 0.639 * AGE / (2.4 + AGE) + 0.42 (Appendix 2 Section 3.1.3 p. 35, Table 4 p. 36), which equals 1.0 at AGE = 23.59 years (review p. 36 reports 23.5 years). Validated across 0.5-19 years; the FDA reviewer cautions against extrapolating outside the studied age range (p. 43).",
+      source_name = "Age"
     ),
     DOSE = list(
-      description        = "Administered aprepitant dose per occasion",
-      units              = "mg",
-      type               = "continuous",
+      description = "Administered aprepitant dose per occasion",
+      units = "mg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Dose-dependent nonlinear effect on systemic clearance normalized to 80 mg: (DOSE / 80)^cov_dose_cl with cov_dose_cl = -0.394 (Appendix 2 Section 3.1.3 p. 36, Table 4 p. 36). Supply the active occasion's dose in mg (e.g., 125 on Day 1 and 80 on Days 2-3 for adolescents; 3*WT on Day 1 and 2*WT on Days 2-3 for children <12 years) carried forward across each dosing interval with locf.",
-      source_name        = "Dose"
+      notes = "Dose-dependent nonlinear effect on systemic clearance normalized to 80 mg: (DOSE / 80)^cov_dose_cl with cov_dose_cl = -0.394 (Appendix 2 Section 3.1.3 p. 36, Table 4 p. 36). Supply the active occasion's dose in mg (e.g., 125 on Day 1 and 80 on Days 2-3 for adolescents; 3*WT on Day 1 and 2*WT on Days 2-3 for children <12 years) carried forward across each dosing interval with locf.",
+      source_name = "Dose"
     ),
     FORM_CAPSULE = list(
-      description        = "Oral capsule formulation indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Oral capsule formulation indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (oral suspension; zero absorption lag time)",
-      notes              = "1 = oral capsule (lag time Tlag = 0.946 h on depot), 0 = oral suspension (Susp_Tlag = 0 h fixed on depot) or IV dosing directly into central (Appendix 2 Table 4 p. 36). Relative bioavailability F1 (0.990) and absorption rate Ka (0.447 1/h) are shared across oral capsules and oral suspension; IV doses enter central directly with bioavailability 1.",
-      source_name        = "Formulation"
+      notes = "1 = oral capsule (lag time Tlag = 0.946 h on depot), 0 = oral suspension (Susp_Tlag = 0 h fixed on depot) or IV dosing directly into central (Appendix 2 Table 4 p. 36). Relative bioavailability F1 (0.990) and absorption rate Ka (0.447 1/h) are shared across oral capsules and oral suspension; IV doses enter central directly with bioavailability 1.",
+      source_name = "Formulation"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
       description = "Sex (1 = female, 0 = male)",
-      units       = "(binary)",
-      type        = "binary",
-      notes       = "Screened in the pediatric PopPK analysis (49.0% female, 72/147; Table 3 p. 35) and not retained: no clinically relevant effect on aprepitant PK parameters (Appendix 2 p. 40; Section 2.3.1 p. 11)."
+      units = "(binary)",
+      type = "binary",
+      notes = "Screened in the pediatric PopPK analysis (49.0% female, 72/147; Table 3 p. 35) and not retained: no clinically relevant effect on aprepitant PK parameters (Appendix 2 p. 40; Section 2.3.1 p. 11)."
     ),
     BMI = list(
       description = "Body mass index",
-      units       = "kg/m^2",
-      type        = "continuous",
-      notes       = "Screened in the pediatric PopPK analysis and not retained: no clinically relevant association with aprepitant PK parameters (Appendix 2 p. 40; Section 2.3.1 p. 11)."
+      units = "kg/m^2",
+      type = "continuous",
+      notes = "Screened in the pediatric PopPK analysis and not retained: no clinically relevant association with aprepitant PK parameters (Appendix 2 p. 40; Section 2.3.1 p. 11)."
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 147L,
-    n_studies      = 3L,
+    species = "human",
+    n_subjects = 147L,
+    n_studies = 3L,
     n_observations = 1326L,
-    age_range      = "0.5-19 years",
-    age_median     = "7.9 years (mean 8.1 years, CV 69.0%)",
-    weight_range   = "7-104 kg",
-    weight_median  = "25 kg (mean 31.4 kg, CV 67.6%)",
+    age_range = "0.5-19 years",
+    age_median = "7.9 years (mean 8.1 years, CV 69.0%)",
+    weight_range = "7-104 kg",
+    weight_median = "25 kg (mean 31.4 kg, CV 67.6%)",
     sex_female_pct = 49.0,
     race_ethnicity = c(White = 76.2, Black = 5.4, Asian = 1.4, NativeAmerican = 1.4, MultiEthnic = 15.6),
-    disease_state  = "Pediatric patients with CINV (70.1%, n=103) or PONV (29.9%, n=44)",
-    dose_range     = "Adolescents (12-17 yrs): 125/80/80 mg oral capsule QD (P097), 115 mg IV Day 1 + 80 mg oral suspension Days 2-3 (P134), or 40 mg capsule single dose (P148); Children (0.5-12 yrs): oral suspension single dose (47 or 74 mg/m^2, 1.3 mg/kg) or 3/2/2 mg/kg QD (P134, P148)",
-    notes          = "Pooled from 3 pediatric clinical studies: P097 (CINV, N=18), P134 (CINV, N=85), and P148 (PONV, N=45). Section 3.1.2 text (p. 34) notes 148 completed subjects, whereas Tables 2 and 3 (p. 35) tabulate N=147 analyzed subjects (0.5-2 yrs n=30, 2-6 yrs n=35, 6-12 yrs n=32, 12-19 yrs n=50) contributing 1326 measurable plasma concentrations; formulation breakdown: 68.0% oral suspension, 19.7% IV solution, 12.2% oral capsules. Race was not retained as a covariate (76.2% White; p. 40)."
+    disease_state = "Pediatric patients with CINV (70.1%, n=103) or PONV (29.9%, n=44)",
+    dose_range = "Adolescents (12-17 yrs): 125/80/80 mg oral capsule QD (P097), 115 mg IV Day 1 + 80 mg oral suspension Days 2-3 (P134), or 40 mg capsule single dose (P148); Children (0.5-12 yrs): oral suspension single dose (47 or 74 mg/m^2, 1.3 mg/kg) or 3/2/2 mg/kg QD (P134, P148)",
+    notes = "Pooled from 3 pediatric clinical studies: P097 (CINV, N=18), P134 (CINV, N=85), and P148 (PONV, N=45). Section 3.1.2 text (p. 34) notes 148 completed subjects, whereas Tables 2 and 3 (p. 35) tabulate N=147 analyzed subjects (0.5-2 yrs n=30, 2-6 yrs n=35, 6-12 yrs n=32, 12-19 yrs n=50) contributing 1326 measurable plasma concentrations; formulation breakdown: 68.0% oral suspension, 19.7% IV solution, 12.2% oral capsules. Race was not retained as a covariate (76.2% White; p. 40)."
   )
 
   ini({

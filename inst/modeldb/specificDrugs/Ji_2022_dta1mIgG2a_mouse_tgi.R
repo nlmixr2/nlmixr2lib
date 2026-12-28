@@ -23,20 +23,20 @@ Ji_2022_dta1mIgG2a_mouse_tgi <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    central        = list(analyte = "DTA-1.mIgG2a", units = "ug", specimen = "serum", verified = TRUE),
-    cycling_cells  = list(analyte = "proliferating tumor cells x1", units = "mm^3", specimen = "tumor", verified = TRUE),
+    central = list(analyte = "DTA-1.mIgG2a", units = "ug", specimen = "serum", verified = TRUE),
+    cycling_cells = list(analyte = "proliferating tumor cells x1", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells1 = list(analyte = "damaged tumor cells x2", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells2 = list(analyte = "damaged tumor cells x3", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells3 = list(analyte = "damaged tumor cells x4", units = "mm^3", specimen = "tumor", verified = TRUE)
   )
 
   population <- list(
-    species        = "mouse (Colon26 syngeneic tumor model)",
-    n_subjects     = NA_integer_,
-    n_studies      = 1L,
-    disease_state  = "Colon26 syngeneic murine tumor model",
-    dose_range     = "Single IV dose of 0.3, 1, 3, 5, 10, or 15 mg/kg DTA-1.mIgG2a for PK (pooled mean per dose group, 6 mice/group); vehicle, 0.3, and 1 mg/kg for TGI",
-    notes          = paste(
+    species = "mouse (Colon26 syngeneic tumor model)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    disease_state = "Colon26 syngeneic murine tumor model",
+    dose_range = "Single IV dose of 0.3, 1, 3, 5, 10, or 15 mg/kg DTA-1.mIgG2a for PK (pooled mean per dose group, 6 mice/group); vehicle, 0.3, and 1 mg/kg for TGI",
+    notes = paste(
       "Blood samples from 6 mice per dose group were pooled at 1 h, 24 h,",
       "4 days, 7 days, and 14 days post-dose (LC-MS/MS LLOQ 0.1 ug/mL);",
       "concentrations after day 7 were excluded due to ADA formation.",

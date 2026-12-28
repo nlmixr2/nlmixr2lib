@@ -66,49 +66,204 @@ Yoneyama_2022_AMG420_qsp <- function() {
   compartmentData <- list(
     central = list(analyte = "AMG420, free (SBML BL.A1)", units = "nmol/kg", specimen = "plasma", verified = TRUE),
     target_cd3_central = list(analyte = "CD3, free (SBML BL.E1)", units = "nM", specimen = "plasma", verified = TRUE),
-    drug_cd3_central = list(analyte = "AMG420-CD3 dimer (SBML BL.EA1)", units = "nM", specimen = "plasma", verified = TRUE),
-    target_bcma_central = list(analyte = "membrane BCMA, free (SBML BL.T1)", units = "nM", specimen = "plasma", verified = TRUE),
-    drug_bcma_central = list(analyte = "AMG420-BCMA dimer (SBML BL.TA1)", units = "nM", specimen = "plasma", verified = TRUE),
-    trimer_central = list(analyte = "BCMA-AMG420-CD3 trimer (SBML BL.TAE1)", units = "nM", specimen = "plasma", verified = TRUE),
+    drug_cd3_central = list(
+      analyte = "AMG420-CD3 dimer (SBML BL.EA1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    target_bcma_central = list(
+      analyte = "membrane BCMA, free (SBML BL.T1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    drug_bcma_central = list(
+      analyte = "AMG420-BCMA dimer (SBML BL.TA1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    trimer_central = list(
+      analyte = "BCMA-AMG420-CD3 trimer (SBML BL.TAE1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     target = list(analyte = "shed BCMA, free (SBML BL.F1)", units = "nM", specimen = "plasma", verified = TRUE),
-    complex = list(analyte = "AMG420-shed BCMA dimer (SBML BL.FA1)", units = "nM", specimen = "plasma", verified = TRUE),
-    complex_cd3_sbcma = list(analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML BL.FAE1)", units = "nM", specimen = "plasma", verified = TRUE),
+    complex = list(
+      analyte = "AMG420-shed BCMA dimer (SBML BL.FA1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma = list(
+      analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML BL.FAE1)",
+      units = "nM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     bonemarrow = list(analyte = "AMG420, free (SBML BM.A1)", units = "nmol/kg", specimen = "tumor", verified = TRUE),
     target_cd3_bonemarrow = list(analyte = "CD3, free (SBML BM.E1)", units = "nM", specimen = "tumor", verified = TRUE),
-    drug_cd3_bonemarrow = list(analyte = "AMG420-CD3 dimer (SBML BM.EA1)", units = "nM", specimen = "tumor", verified = TRUE),
-    target_bcma_bonemarrow = list(analyte = "membrane BCMA, free (SBML BM.T1)", units = "nM", specimen = "tumor", verified = TRUE),
-    drug_bcma_bonemarrow = list(analyte = "AMG420-BCMA dimer (SBML BM.TA1)", units = "nM", specimen = "tumor", verified = TRUE),
-    trimer = list(analyte = "BCMA-AMG420-CD3 immune synapse trimer (SBML BM.TAE1)", units = "nM", specimen = "tumor", verified = TRUE),
-    target_bonemarrow = list(analyte = "shed BCMA, free (SBML BM.F1)", units = "nM", specimen = "tumor", verified = TRUE),
-    complex_bonemarrow = list(analyte = "AMG420-shed BCMA dimer (SBML BM.FA1)", units = "nM", specimen = "tumor", verified = TRUE),
-    complex_cd3_sbcma_bonemarrow = list(analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML BM.FAE1)", units = "nM", specimen = "tumor", verified = TRUE),
+    drug_cd3_bonemarrow = list(
+      analyte = "AMG420-CD3 dimer (SBML BM.EA1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    target_bcma_bonemarrow = list(
+      analyte = "membrane BCMA, free (SBML BM.T1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    drug_bcma_bonemarrow = list(
+      analyte = "AMG420-BCMA dimer (SBML BM.TA1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    trimer = list(
+      analyte = "BCMA-AMG420-CD3 immune synapse trimer (SBML BM.TAE1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    target_bonemarrow = list(
+      analyte = "shed BCMA, free (SBML BM.F1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    complex_bonemarrow = list(
+      analyte = "AMG420-shed BCMA dimer (SBML BM.FA1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma_bonemarrow = list(
+      analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML BM.FAE1)",
+      units = "nM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     spleen = list(analyte = "AMG420, free (SBML SP.A1)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     target_cd3_spleen = list(analyte = "CD3, free (SBML SP.E1)", units = "nM", specimen = "tissue", verified = TRUE),
-    drug_cd3_spleen = list(analyte = "AMG420-CD3 dimer (SBML SP.EA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    target_bcma_spleen = list(analyte = "membrane BCMA, free (SBML SP.T1)", units = "nM", specimen = "tissue", verified = TRUE),
-    drug_bcma_spleen = list(analyte = "AMG420-BCMA dimer (SBML SP.TA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    trimer_spleen = list(analyte = "BCMA-AMG420-CD3 trimer (SBML SP.TAE1)", units = "nM", specimen = "tissue", verified = TRUE),
+    drug_cd3_spleen = list(
+      analyte = "AMG420-CD3 dimer (SBML SP.EA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    target_bcma_spleen = list(
+      analyte = "membrane BCMA, free (SBML SP.T1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    drug_bcma_spleen = list(
+      analyte = "AMG420-BCMA dimer (SBML SP.TA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    trimer_spleen = list(
+      analyte = "BCMA-AMG420-CD3 trimer (SBML SP.TAE1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     target_spleen = list(analyte = "shed BCMA, free (SBML SP.F1)", units = "nM", specimen = "tissue", verified = TRUE),
-    complex_spleen = list(analyte = "AMG420-shed BCMA dimer (SBML SP.FA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    complex_cd3_sbcma_spleen = list(analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML SP.FAE1)", units = "nM", specimen = "tissue", verified = TRUE),
+    complex_spleen = list(
+      analyte = "AMG420-shed BCMA dimer (SBML SP.FA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma_spleen = list(
+      analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML SP.FAE1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     other = list(analyte = "AMG420, free (SBML Tis.A1)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
     target_cd3_other = list(analyte = "CD3, free (SBML Tis.E1)", units = "nM", specimen = "tissue", verified = TRUE),
-    drug_cd3_other = list(analyte = "AMG420-CD3 dimer (SBML Tis.EA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    target_bcma_other = list(analyte = "membrane BCMA, free (SBML Tis.T1)", units = "nM", specimen = "tissue", verified = TRUE),
-    drug_bcma_other = list(analyte = "AMG420-BCMA dimer (SBML Tis.TA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    trimer_other = list(analyte = "BCMA-AMG420-CD3 trimer (SBML Tis.TAE1)", units = "nM", specimen = "tissue", verified = TRUE),
+    drug_cd3_other = list(
+      analyte = "AMG420-CD3 dimer (SBML Tis.EA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    target_bcma_other = list(
+      analyte = "membrane BCMA, free (SBML Tis.T1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    drug_bcma_other = list(
+      analyte = "AMG420-BCMA dimer (SBML Tis.TA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    trimer_other = list(
+      analyte = "BCMA-AMG420-CD3 trimer (SBML Tis.TAE1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     target_other = list(analyte = "shed BCMA, free (SBML Tis.F1)", units = "nM", specimen = "tissue", verified = TRUE),
-    complex_other = list(analyte = "AMG420-shed BCMA dimer (SBML Tis.FA1)", units = "nM", specimen = "tissue", verified = TRUE),
-    complex_cd3_sbcma_other = list(analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML Tis.FAE1)", units = "nM", specimen = "tissue", verified = TRUE),
+    complex_other = list(
+      analyte = "AMG420-shed BCMA dimer (SBML Tis.FA1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma_other = list(
+      analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML Tis.FAE1)",
+      units = "nM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     lymph = list(analyte = "AMG420, free (SBML LN.A1)", units = "nmol/kg", specimen = "lymph", verified = TRUE),
     target_cd3_lymph = list(analyte = "CD3, free (SBML LN.E1)", units = "nM", specimen = "lymph", verified = TRUE),
-    drug_cd3_lymph = list(analyte = "AMG420-CD3 dimer (SBML LN.EA1)", units = "nM", specimen = "lymph", verified = TRUE),
-    target_bcma_lymph = list(analyte = "membrane BCMA, free (SBML LN.T1)", units = "nM", specimen = "lymph", verified = TRUE),
-    drug_bcma_lymph = list(analyte = "AMG420-BCMA dimer (SBML LN.TA1)", units = "nM", specimen = "lymph", verified = TRUE),
-    trimer_lymph = list(analyte = "BCMA-AMG420-CD3 trimer (SBML LN.TAE1)", units = "nM", specimen = "lymph", verified = TRUE),
+    drug_cd3_lymph = list(
+      analyte = "AMG420-CD3 dimer (SBML LN.EA1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    target_bcma_lymph = list(
+      analyte = "membrane BCMA, free (SBML LN.T1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    drug_bcma_lymph = list(
+      analyte = "AMG420-BCMA dimer (SBML LN.TA1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    trimer_lymph = list(
+      analyte = "BCMA-AMG420-CD3 trimer (SBML LN.TAE1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    ),
     target_lymph = list(analyte = "shed BCMA, free (SBML LN.F1)", units = "nM", specimen = "lymph", verified = TRUE),
-    complex_lymph = list(analyte = "AMG420-shed BCMA dimer (SBML LN.FA1)", units = "nM", specimen = "lymph", verified = TRUE),
-    complex_cd3_sbcma_lymph = list(analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML LN.FAE1)", units = "nM", specimen = "lymph", verified = TRUE)
+    complex_lymph = list(
+      analyte = "AMG420-shed BCMA dimer (SBML LN.FA1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    complex_cd3_sbcma_lymph = list(
+      analyte = "shed BCMA-AMG420-CD3 inactive trimer (SBML LN.FAE1)",
+      units = "nM",
+      specimen = "lymph",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()

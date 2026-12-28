@@ -25,21 +25,21 @@ Ji_2022_gwn323_human_tgi <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    central        = list(analyte = "GWN323", units = "mg", specimen = "serum", verified = TRUE),
-    cycling_cells  = list(analyte = "proliferating tumor cells x1", units = "mm^3", specimen = "tumor", verified = TRUE),
+    central = list(analyte = "GWN323", units = "mg", specimen = "serum", verified = TRUE),
+    cycling_cells = list(analyte = "proliferating tumor cells x1", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells1 = list(analyte = "damaged tumor cells x2", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells2 = list(analyte = "damaged tumor cells x3", units = "mm^3", specimen = "tumor", verified = TRUE),
     damaged_cells3 = list(analyte = "damaged tumor cells x4", units = "mm^3", specimen = "tumor", verified = TRUE)
   )
 
   population <- list(
-    species        = "human (70 kg adult allometric projection from Colon26 mouse)",
-    n_subjects     = NA_integer_,
-    n_studies      = 1L,
-    weight_median  = "70 kg",
-    disease_state  = "projected cancer patient population (pre-FIH translational dose projection)",
-    dose_range     = "3.5-900 mg Q3W IV (MABEL 3-10 mg Q3W; biologically active dose 350 mg Q3W)",
-    notes          = paste(
+    species = "human (70 kg adult allometric projection from Colon26 mouse)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    weight_median = "70 kg",
+    disease_state = "projected cancer patient population (pre-FIH translational dose projection)",
+    dose_range = "3.5-900 mg Q3W IV (MABEL 3-10 mg Q3W; biologically active dose 350 mg Q3W)",
+    notes = paste(
       "Deterministic pre-FIH forward projection scaled from the mouse",
       "DTA-1.mIgG2a model (Ji_2022_dta1mIgG2a_mouse_tgi). Allometry assumes",
       "25 g mouse to 70 kg human (weight ratio 2800): exponents 1.0 (V),",

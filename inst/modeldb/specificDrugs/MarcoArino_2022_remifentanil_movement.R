@@ -90,7 +90,12 @@ MarcoArino_2022_remifentanil_movement <- function() {
   )
 
   compartmentData <- list(
-    nociceptor_activation = list(analyte = "activated nociceptors", units = "unitless", specimen = "not applicable", verified = TRUE)
+    nociceptor_activation = list(
+      analyte = "activated nociceptors",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

@@ -7,24 +7,24 @@ Axelsen_2021_selexipag_alone <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    depot       = list(analyte = "selexipag",  units = "ug", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "ACT-333679", units = "ug", specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "ACT-333679", units = "ug", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "selexipag", units = "ug", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "ACT-333679", units = "ug", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "ACT-333679", units = "ug", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 21L,
-    n_studies      = 1L,
-    age_range      = "18-45 years (eligibility); mean 28.7 years (SD 6.8 years, N = 22 enrolled)",
-    bmi_range      = "18-28 kg/m^2 (eligibility); mean 24.5 kg/m^2 (SD 1.9 kg/m^2, N = 22 enrolled)",
+    species = "human",
+    n_subjects = 21L,
+    n_studies = 1L,
+    age_range = "18-45 years (eligibility); mean 28.7 years (SD 6.8 years, N = 22 enrolled)",
+    bmi_range = "18-28 kg/m^2 (eligibility); mean 24.5 kg/m^2 (SD 1.9 kg/m^2, N = 22 enrolled)",
     sex_female_pct = 0,
     race_ethnicity = c(Caucasian = 95.5, Asian = 4.5),
-    disease_state  = "healthy male volunteers",
-    dose_range     = "selexipag 200 ug twice daily orally for 3 days (Treatment A)",
-    regions        = "Belgium (Janssen Clinical Pharmacology Unit, Merksem; NCT03496506)",
+    disease_state = "healthy male volunteers",
+    dose_range = "selexipag 200 ug twice daily orally for 3 days (Treatment A)",
+    regions = "Belgium (Janssen Clinical Pharmacology Unit, Merksem; NCT03496506)",
     cyp2c8_genotype = "CYP2C8 *1/*1 (n = 13), *1/*3 (n = 6), *1/*4 (n = 2) among the 21 PK-evaluable subjects",
-    notes          = "22 healthy male subjects were enrolled; 1 discontinued on Day 2 before any 12-h PK profile (leaving n = 21 in Treatment A NCA/PK evaluation, while Methods notes modelling data from 22 subjects including trough records). Baseline demographics reported in Results ('Subjects', p. 122). No demographic covariates were included in the NONMEM model."
+    notes = "22 healthy male subjects were enrolled; 1 discontinued on Day 2 before any 12-h PK profile (leaving n = 21 in Treatment A NCA/PK evaluation, while Methods notes modelling data from 22 subjects including trough records). Baseline demographics reported in Results ('Subjects', p. 122). No demographic covariates were included in the NONMEM model."
   )
 
   ini({

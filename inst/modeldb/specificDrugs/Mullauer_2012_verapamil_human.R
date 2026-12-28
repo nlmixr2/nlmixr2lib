@@ -38,11 +38,11 @@ Mullauer_2012_verapamil_human <- function() {
   )
 
   compartmentData <- list(
-    central     = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "plasma", verified = TRUE),
-    brain_csf   = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "tissue", verified = TRUE),
-    brain_deep  = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "tissue", verified = TRUE)
+    brain_csf = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "tissue", verified = TRUE),
+    brain_deep = list(analyte = "(R)-[11C]verapamil", units = "kBq", specimen = "tissue", verified = TRUE)
   )
 
   covariateData <- list(
