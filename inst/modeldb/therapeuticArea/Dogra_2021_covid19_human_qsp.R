@@ -1,0 +1,438 @@
+Dogra_2021_covid19_human_qsp <- function() {
+  description <- paste(
+    "QSP. Whole-body semimechanistic infection-dynamics model of",
+    "SARS-CoV-2 (COVID-19): the full (human) model with innate and",
+    "adaptive immunity. 40 ODE states track healthy and infected",
+    "ACE2-expressing target cells and free virus in seven organs (upper",
+    "and lower respiratory tract, gastrointestinal tract, mononuclear-",
+    "phagocytic system = liver+spleen, heart, kidneys, brain) plus a",
+    "plasma virus compartment, interferon, naive antigen-presenting",
+    "cells per organ, and a common lymphatic adaptive arm (activated",
+    "APCs, naive and effector CD8+/CD4+ T cells, naive and activated B",
+    "cells, short- and long-lived plasma cells, and antibodies). Virus",
+    "spreads organ-to-organ through phenomenological vascular transport",
+    "rates; interferon and tissue macrophages suppress and clear virus;",
+    "hepatobiliary excretion removes virus from the MPS. Viral dynamics,",
+    "transport and macrophage parameters are fixed from the hamster",
+    "reduced-model fit (Dogra_2021_covid19_hamster_qsp); the innate and",
+    "adaptive immune parameters are estimated from clinical data of four",
+    "untreated mild COVID-19 patients. No drug, no IIV, no residual",
+    "error. Companion to the hamster reduced model.",
+    sep = " "
+  )
+  reference <- paste(
+    "Dogra P, Ruiz-Ramirez J, Sinha K, Butner JD, Pelaez MJ, Rawat M,",
+    "Yellepeddi VK, Pasqualini R, Arap W, Sostman HD, Cristini V, Wang",
+    "Z. Innate Immunity Plays a Key Role in Controlling Viral Load in",
+    "COVID-19: Mechanistic Insights from a Whole-Body Infection Dynamics",
+    "Model. ACS Pharmacol Transl Sci. 2021;4(1):248-265.",
+    "doi:10.1021/acsptsci.0c00183. Equations 1-40 (full model);",
+    "parameter values from Table 1 (human column, known a priori),",
+    "Table 2 (fixed from the hamster reduced-model fit) and Table 3",
+    "(estimated from clinical data).",
+    sep = " "
+  )
+  vignette <- "Dogra_2021_covid19_wholebody"
+
+  paper_specific_compartments <- c(
+    "yUH",
+    "yUI",
+    "vU",
+    "yLH",
+    "yLI",
+    "vL",
+    "yGH",
+    "yGI",
+    "vG",
+    "yMH",
+    "yMI",
+    "vM",
+    "yHH",
+    "yHI",
+    "vH",
+    "yKH",
+    "yKI",
+    "vK",
+    "yBH",
+    "yBI",
+    "vB",
+    "vP",
+    "IFN",
+    "APCU",
+    "APCL",
+    "APCG",
+    "APCM",
+    "APCH",
+    "APCK",
+    "APCB",
+    "APCa",
+    "CD8",
+    "CD8a",
+    "CD4",
+    "CD4a",
+    "BC",
+    "BCa",
+    "PS",
+    "PL",
+    "Ab"
+  )
+
+  units <- list(
+    time = "d",
+    dosing = paste(
+      "No drug and no dose event: infection is initialised by the URT",
+      "viral-load initial condition vU(0) = vU0 (virus/mL)."
+    ),
+    concentration = paste(
+      "virus: copies (virus)/mL; cells: cells/mL; interferon: pg/mL;",
+      "antibodies: arbitrary antibody units/mL. Viral loads are usually",
+      "reported as log10 copies/mL."
+    )
+  )
+
+  compartmentData <- list(
+    yUH = list(analyte = "healthy ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yUI = list(analyte = "infected ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vU = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yLH = list(analyte = "healthy ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yLI = list(analyte = "infected ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vL = list(analyte = "SARS-CoV-2 free virus (LRT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yGH = list(analyte = "healthy ACE2+ target cells (GI)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yGI = list(analyte = "infected ACE2+ target cells (GI)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vG = list(analyte = "SARS-CoV-2 free virus (GI)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yMH = list(analyte = "healthy ACE2+ target cells (MPS)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yMI = list(analyte = "infected ACE2+ target cells (MPS)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vM = list(analyte = "SARS-CoV-2 free virus (MPS)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yHH = list(
+      analyte = "healthy ACE2+ target cells (heart)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yHI = list(
+      analyte = "infected ACE2+ target cells (heart)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vH = list(analyte = "SARS-CoV-2 free virus (heart)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yKH = list(
+      analyte = "healthy ACE2+ target cells (kidneys)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yKI = list(
+      analyte = "infected ACE2+ target cells (kidneys)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vK = list(analyte = "SARS-CoV-2 free virus (kidneys)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yBH = list(
+      analyte = "healthy ACE2+ target cells (brain)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yBI = list(
+      analyte = "infected ACE2+ target cells (brain)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vB = list(analyte = "SARS-CoV-2 free virus (brain)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    vP = list(analyte = "SARS-CoV-2 free virus (plasma)", units = "virus/mL", specimen = "plasma", verified = TRUE),
+    IFN = list(analyte = "interferon", units = "pg/mL", specimen = "tissue", verified = TRUE),
+    APCU = list(
+      analyte = "naive antigen-presenting cells (URT)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCL = list(
+      analyte = "naive antigen-presenting cells (LRT)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCG = list(
+      analyte = "naive antigen-presenting cells (GI)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCM = list(
+      analyte = "naive antigen-presenting cells (MPS)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCH = list(
+      analyte = "naive antigen-presenting cells (heart)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCK = list(
+      analyte = "naive antigen-presenting cells (kidneys)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCB = list(
+      analyte = "naive antigen-presenting cells (brain)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    APCa = list(
+      analyte = "activated antigen-presenting cells",
+      units = "cells/mL",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    CD8 = list(analyte = "naive CD8+ T cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    CD8a = list(analyte = "effector CD8+ T cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    CD4 = list(analyte = "naive CD4+ T cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    CD4a = list(analyte = "activated CD4+ T cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    BC = list(analyte = "naive B cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    BCa = list(analyte = "activated B cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    PS = list(analyte = "short-lived plasma cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    PL = list(analyte = "long-lived plasma cells", units = "cells/mL", specimen = "lymph", verified = TRUE),
+    Ab = list(analyte = "total neutralizing antibodies", units = "antibody/mL", specimen = "plasma", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 4,
+    n_studies = 1,
+    disease_state = "mild, untreated COVID-19 (SARS-CoV-2 infection)",
+    dose_range = "no drug; nasal-route infection seeded by vU(0) ~ 1e6.9 virus/mL",
+    notes = paste(
+      "The full model's innate and adaptive immune parameters (Table 3)",
+      "were estimated by nonlinear regression against published clinical",
+      "data for n = 4 untreated patients with mild symptoms (ref 31 in",
+      "the paper). Viral-dynamics, intercompartment transport and",
+      "tissue-macrophage parameters (Table 2) were fixed from the",
+      "hamster reduced-model fit; organ target-cell counts and the",
+      "lymphocyte/APC steady states and death rates (Table 1, human",
+      "column) are literature constants. An incubation shift tau = 5.77 d",
+      "aligned model time to symptom onset during fitting; it is a",
+      "data-alignment offset, not an ODE parameter, so it is not encoded",
+      "here (t = 0 is time of infection). The model is deterministic:",
+      "no between-subject variability or residual error."
+    )
+  )
+
+  ini({
+    # Deterministic QSP model: every value is a published point estimate
+    # or a literature constant; there is no IIV and no residual error.
+    # fixed() marks a value held constant during the full-model fit
+    # (Table 1 human literature constants, and the Table 2 viral /
+    # transport / macrophage parameters carried in from the hamster
+    # reduced-model fit). Unfixed values were estimated from clinical
+    # data in the full model (Table 3). Source-table text is quoted with
+    # single quotes so rxode2 does not mis-promote the comment to a
+    # label.
+
+    # ---- Viral dynamics and transport (Table 2, fixed from reduced-model fit) ----
+    kInfect <- fixed(4.05); label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
+    Pv <- fixed(19.03); label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
+    D1 <- fixed(0.15); label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
+    lamLM <- fixed(1.31); label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
+    lamMM <- fixed(4.24); label("Viral elimination rate by macrophages in MPS (1/day)") # Table 2 'lambda_MMphi'
+    C1 <- fixed(0.73); label("URT to LRT viral transport rate (1/day)") # Table 2 'C1'
+    C2 <- fixed(0.0016); label("URT to GI viral transport rate (1/day)") # Table 2 'C2'
+    A1 <- fixed(0.33); label("Viral pulmonary absorption rate LRT to plasma (1/day)") # Table 2 'A1'
+    A2 <- fixed(1.24); label("Viral intestinal absorption rate GI to MPS (1/day)") # Table 2 'A2'
+    HA <- fixed(19.2); label("Hepatic artery-mediated viral transport rate (1/day)") # Table 2 'HA'
+    HV <- fixed(17.8); label("Hepatic vein-mediated viral transport rate (1/day)") # Table 2 'HV'
+    RA <- fixed(8.5); label("Renal artery-mediated viral transport rate (1/day)") # Table 2 'RA'
+    RV <- fixed(12.07); label("Renal vein-mediated viral transport rate (1/day)") # Table 2 'RV'
+    COA <- fixed(7.2); label("Coronary artery-mediated viral transport rate (1/day)") # Table 2 'COA'
+    COV <- fixed(9.3); label("Coronary vein-mediated viral transport rate (1/day)") # Table 2 'COV'
+    CAA <- fixed(0.97); label("Carotid artery-mediated viral transport rate (1/day)") # Table 2 'CAA'
+    JV <- fixed(2.32); label("Jugular vein-mediated viral transport rate (1/day)") # Table 2 'JV'
+
+    # ---- Innate immunity: interferon (Table 1 + Table 3) ----
+    GIFN <- fixed(1.37); label("Baseline IFN production rate (pg/mL/day)") # Table 1 human 'GIFN'
+    DIFN <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 human 'DIFN'
+    PIFN <- 5.37; label("IFN production rate from infected cells (pg/cell/day)") # Table 3 'PIFN'
+    epsIFN <- 4.57; label("IFN effectiveness in suppressing viral production (mL/pg)") # Table 3 'epsilon'
+
+    # ---- Hepatobiliary excretion and antibody clearance (Table 1 human) ----
+    Eexcr <- fixed(0.15); label("Hepatobiliary excretion rate from MPS (1/day)") # Table 1 human 'E'
+    ClAb <- fixed(0.04); label("Clearance rate of antibodies (1/day)") # Table 1 human 'ClAb'
+
+    # ---- Adaptive immunity death / re-equilibration rates (Table 1 human) ----
+    DCD4 <- fixed(0.0185); label("Death rate of activated CD4 cells (1/day)") # Table 1 human 'DCD4'
+    DPS <- fixed(0.5); label("Death rate of short-lived plasma cells (1/day)") # Table 1 human 'DPS'
+    DPL <- fixed(0.0083); label("Death rate of long-lived plasma cells (1/day)") # Table 1 human 'DPL'
+    lamCD8 <- fixed(0.0139); label("Death rate of activated CD8 cells (1/day)") # Table 1 human 'lambda_CD8'
+    DAPC <- fixed(0.2); label("Death rate for activated APCs (1/day)") # Table 1 human 'DAPC'
+    GAPC <- fixed(0.1); label("Re-equilibration rate of APCs (cell/mL/day)") # Table 1 human 'GAPC'
+    GCD8 <- fixed(0.0045); label("Re-equilibration rate of naive CD8 cells (cell/mL/day)") # Table 1 human 'GCD8'
+    GBC <- fixed(1.75); label("Re-equilibration rate of naive B cells (cell/mL/day)") # Table 1 human 'GBC'
+    GCD4 <- fixed(0.0027); label("Re-equilibration rate of naive CD4 cells (cell/mL/day)") # Table 1 human 'GCD4'
+
+    # ---- Adaptive immunity steady-state concentrations (Table 1 human; log10 values) ----
+    APCbar <- fixed(10^5.3); label("Generic steady-state concentration of APCs (cells/mL)") # Table 1 human 'APC'
+    APCLbar <- fixed(10^6); label("LRT steady-state concentration of APCs (cells/mL)") # Table 1 human 'APCL'
+    APCMbar <- fixed(10^7.65); label("MPS steady-state concentration of APCs (cells/mL)") # Table 1 human 'APCM'
+    CD8bar <- fixed(10^5); label("Naive CD8 steady-state concentration (cells/mL)") # Table 1 human 'CD8'
+    BCbar <- fixed(10^5); label("Naive B cell steady-state concentration (cells/mL)") # Table 1 human 'BC'
+    CD4bar <- fixed(10^5.8); label("Naive CD4 steady-state concentration (cells/mL)") # Table 1 human 'CD4'
+
+    # ---- Initial target-cell concentrations (Table 1 human; log10 values) ----
+    yU0 <- fixed(10^6.7); label("Initial target cells in URT (cells/mL)") # Table 1 human 'yU0'
+    yL0 <- fixed(10^6.7); label("Initial target cells in LRT (cells/mL)") # Table 1 human 'yL0'
+    yG0 <- fixed(10^6.9); label("Initial target cells in GI (cells/mL)") # Table 1 human 'yG0'
+    yM0 <- fixed(10^6.6); label("Initial target cells in MPS (cells/mL)") # Table 1 human 'yM0'
+    yH0 <- fixed(10^6.3); label("Initial target cells in heart (cells/mL)") # Table 1 human 'yH0'
+    yK0 <- fixed(10^6.9); label("Initial target cells in kidneys (cells/mL)") # Table 1 human 'yK0'
+    yB0 <- fixed(10^5.7); label("Initial target cells in brain (cells/mL)") # Table 1 human 'yB0'
+
+    # ---- Initial viral load (Table 3, estimated) ----
+    vU0 <- 10^6.9; label("Initial concentration of viral load in URT (virion/mL)") # Table 3 'vU0'
+
+    # ---- Adaptive immunity transition / production rates (Table 3, estimated) ----
+    TAPC <- 65.2; label("Transition rate of naive APCs into activated APCs (mL/virion/day)") # Table 3 'TAPC'
+    TT <- 0.0062; label("Transition rate of naive CD8/CD4 into effector/activated (mL/cell/day)") # Table 3 'TT-cells'
+    TBC <- 0.029; label("Transition rate of naive B cells into activated B cells (mL/cell/day)") # Table 3 'TBC'
+    TBCS <- 564.8; label("Transition rate of activated B into short-lived plasma cells (mL/cell/day)") # Table 3 'TBCS'
+    TBCL <- 0.36; label("Transition rate of activated B into long-lived plasma cells (mL/cell/day)") # Table 3 'TBCL'
+    GPS <- 0.59; label("Antibody production rate from short-lived plasma cells (molecule/cell/day)") # Table 3 'GPS'
+    GPL <- 1.34; label("Antibody production rate from long-lived plasma cells (molecule/cell/day)") # Table 3 'GPL'
+    lamAb <- 0.0014; label("Antibody loss rate due to viruses (mL/virion/day)") # Table 3 'lambda_Ab'
+    DAb <- 0.0085; label("Elimination rate of viruses due to antibodies (mL/molecule/day)") # Table 3 'DAb'
+    DCD8 <- 0.0037; label("Death rate of infected cells due to effector CD8 (mL/cell/day)") # Table 3 'DCD8'
+  })
+
+  model({
+    # Shared IFN suppression of viral production (eqs 3,6,10,13,16,19,22):
+    # virus production is Pv * infected cells / (1 + epsIFN * IFN).
+    supp <- 1 + epsIFN * IFN
+
+    # Total free virus across all organ compartments and plasma, used in
+    # the antibody-consumption term (eq 40).
+    totV <- vU + vL + vG + vM + vH + vK + vB + vP
+
+    # ---- Upper respiratory tract (URT), eqs 1-3 ----
+    d/dt(yUH) <- -kInfect * yUH * vU
+    d/dt(yUI) <- kInfect * yUH * vU - D1 * yUI - DCD8 * yUI * CD8a
+    d/dt(vU) <- Pv * yUI / supp - C1 * vU - C2 * vU - DAb * vU * Ab
+
+    # ---- Lower respiratory tract (LRT), eqs 4-6 ----
+    d/dt(yLH) <- -kInfect * yLH * vL
+    d/dt(yLI) <- kInfect * yLH * vL - D1 * yLI - DCD8 * yLI * CD8a
+    d/dt(vL) <- Pv * yLI / supp + C1 * vU - A1 * vL - DAb * vL * Ab - lamLM * vL
+
+    # ---- Interferon (innate immunity), eq 7 ----
+    d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
+
+    # ---- Gastrointestinal tract (GI), eqs 8-10 ----
+    d/dt(yGH) <- -kInfect * yGH * vG
+    d/dt(yGI) <- kInfect * yGH * vG - D1 * yGI - DCD8 * yGI * CD8a
+    d/dt(vG) <- Pv * yGI / supp + C2 * vU - A2 * vG - DAb * vG * Ab
+
+    # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
+    d/dt(yMH) <- -kInfect * yMH * vM
+    d/dt(yMI) <- kInfect * yMH * vM - D1 * yMI - DCD8 * yMI * CD8a
+    d/dt(vM) <- Pv * yMI / supp + A2 * vG + HA * vP - HV * vM - Eexcr * vM -
+      DAb * vM * Ab - lamMM * vM
+
+    # ---- Heart, eqs 14-16 ----
+    d/dt(yHH) <- -kInfect * yHH * vH
+    d/dt(yHI) <- kInfect * yHH * vH - D1 * yHI - DCD8 * yHI * CD8a
+    d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH - DAb * vH * Ab
+
+    # ---- Kidneys, eqs 17-19 ----
+    d/dt(yKH) <- -kInfect * yKH * vK
+    d/dt(yKI) <- kInfect * yKH * vK - D1 * yKI - DCD8 * yKI * CD8a
+    d/dt(vK) <- Pv * yKI / supp + RA * vP - RV * vK - DAb * vK * Ab
+
+    # ---- Brain, eqs 20-22 ----
+    d/dt(yBH) <- -kInfect * yBH * vB
+    d/dt(yBI) <- kInfect * yBH * vB - D1 * yBI - DCD8 * yBI * CD8a
+    d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB - DAb * vB * Ab
+
+    # ---- Plasma free virus, eq 23 ----
+    d/dt(vP) <- A1 * vL + HV * vM + RV * vK + COV * vH + JV * vB -
+      HA * vP - RA * vP - COA * vP - CAA * vP - DAb * vP * Ab
+
+    # ---- Naive antigen-presenting cells per organ, eqs 24-30 ----
+    # Re-equilibration term -GAPC*(APC-APCbar)/(1+|APC-APCbar|) holds each
+    # pool near its organ steady state; activation consumes APCs on contact
+    # with virus at rate TAPC. LRT and MPS use their own steady states.
+    d/dt(APCU) <- -GAPC * (APCU - APCbar) / (1 + abs(APCU - APCbar)) - TAPC * APCU * vU
+    d/dt(APCL) <- -GAPC * (APCL - APCLbar) / (1 + abs(APCL - APCLbar)) - TAPC * APCL * vL
+    d/dt(APCG) <- -GAPC * (APCG - APCbar) / (1 + abs(APCG - APCbar)) - TAPC * APCG * vG
+    d/dt(APCM) <- -GAPC * (APCM - APCMbar) / (1 + abs(APCM - APCMbar)) - TAPC * APCM * vM
+    d/dt(APCH) <- -GAPC * (APCH - APCbar) / (1 + abs(APCH - APCbar)) - TAPC * APCH * vH
+    d/dt(APCK) <- -GAPC * (APCK - APCbar) / (1 + abs(APCK - APCbar)) - TAPC * APCK * vK
+    d/dt(APCB) <- -GAPC * (APCB - APCbar) / (1 + abs(APCB - APCbar)) - TAPC * APCB * vB
+
+    # ---- Lymphatic activated APCs, eq 31 ----
+    d/dt(APCa) <- TAPC *
+      (APCU * vU + APCL * vL + APCG * vG + APCM * vM + APCH * vH + APCK * vK + APCB * vB) -
+      DAPC * APCa
+
+    # ---- CD8+ T cells, eqs 32-33 ----
+    d/dt(CD8) <- -GCD8 * (CD8 - CD8bar) / (1 + abs(CD8 - CD8bar)) - TT * APCa * CD8
+    d/dt(CD8a) <- TT * APCa * CD8 - lamCD8 * CD8a
+
+    # ---- B cells, eqs 34-35 ----
+    d/dt(BC) <- -GBC * (BC - BCbar) / (1 + abs(BC - BCbar)) - TBC * APCa * BC
+    d/dt(BCa) <- TBC * APCa * BC - (TBCS + TBCL) * CD4a * BCa
+
+    # ---- CD4+ T cells, eqs 36-37 ----
+    d/dt(CD4) <- -GCD4 * (CD4 - CD4bar) / (1 + abs(CD4 - CD4bar)) - TT * APCa * CD4
+    d/dt(CD4a) <- TT * APCa * CD4 - DCD4 * CD4a
+
+    # ---- Plasma cells, eqs 38-39 ----
+    d/dt(PS) <- TBCS * CD4a * BCa - DPS * PS
+    d/dt(PL) <- TBCL * CD4a * BCa - DPL * PL
+
+    # ---- Antibodies, eq 40 ----
+    d/dt(Ab) <- GPS * PS + GPL * PL - lamAb * Ab * totV - ClAb * Ab
+
+    # ---- Initial conditions (Table 1 target cells; Table 3 vU0; IFN at
+    # pre-infection baseline GIFN/DIFN; APC/lymphocyte pools at steady
+    # state). Infected cells, downstream virus, activated immune pools and
+    # antibodies all start at zero. ----
+    yUH(0) <- yU0
+    yLH(0) <- yL0
+    yGH(0) <- yG0
+    yMH(0) <- yM0
+    yHH(0) <- yH0
+    yKH(0) <- yK0
+    yBH(0) <- yB0
+    vU(0) <- vU0
+    IFN(0) <- GIFN / DIFN
+    APCU(0) <- APCbar
+    APCL(0) <- APCLbar
+    APCG(0) <- APCbar
+    APCM(0) <- APCMbar
+    APCH(0) <- APCbar
+    APCK(0) <- APCbar
+    APCB(0) <- APCbar
+    CD8(0) <- CD8bar
+    CD4(0) <- CD4bar
+    BC(0) <- BCbar
+
+    # ---- Reported outputs ----
+    viralURT <- vU
+    viralLRT <- vL
+    viralGI <- vG
+    viralMPS <- vM
+    viralHeart <- vH
+    viralKidney <- vK
+    viralBrain <- vB
+    viralPlasma <- vP
+    IFNconc <- IFN
+    CD8eff <- CD8a
+    CD4act <- CD4a
+    antibody <- Ab
+  })
+}

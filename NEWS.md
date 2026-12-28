@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liu 2020 vancomycin ([doi:10.1093/ofid/ofaa538](https://doi.org/10.1093/ofid/ofaa538)) -- adults with MRSA bacteraemia in the CAMERA2 trial.
+- Add Dogra 2021 whole-body SARS-CoV-2 infection-dynamics QSP model ([doi:10.1021/acsptsci.0c00183](https://doi.org/10.1021/acsptsci.0c00183)) -- reduced (hamster, innate immunity) and full (human, innate + adaptive immunity) deterministic models.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

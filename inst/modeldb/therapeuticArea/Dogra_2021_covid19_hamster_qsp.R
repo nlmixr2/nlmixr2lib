@@ -1,0 +1,273 @@
+Dogra_2021_covid19_hamster_qsp <- function() {
+  description <- paste(
+    "QSP (preclinical, hamster). Whole-body semimechanistic infection-",
+    "dynamics model of SARS-CoV-2: the reduced model with innate",
+    "immunity only (no adaptive arm). 23 ODE states track healthy and",
+    "infected ACE2-expressing target cells and free virus in seven",
+    "organs (upper and lower respiratory tract, gastrointestinal tract,",
+    "mononuclear-phagocytic system = liver+spleen, heart, kidneys,",
+    "brain) plus a plasma virus compartment and interferon. Virus",
+    "spreads organ-to-organ through phenomenological vascular transport",
+    "rates; interferon suppresses viral production and tissue",
+    "macrophages (LRT, MPS) clear virus; hepatobiliary excretion removes",
+    "virus from the MPS. Viral-dynamics, transport and innate-immunity",
+    "parameters were estimated by nonlinear regression against published",
+    "in vivo hamster data; these fitted values are then fixed and reused",
+    "in the human full model (Dogra_2021_covid19_human_qsp). No drug, no",
+    "IIV, no residual error.",
+    sep = " "
+  )
+  reference <- paste(
+    "Dogra P, Ruiz-Ramirez J, Sinha K, Butner JD, Pelaez MJ, Rawat M,",
+    "Yellepeddi VK, Pasqualini R, Arap W, Sostman HD, Cristini V, Wang",
+    "Z. Innate Immunity Plays a Key Role in Controlling Viral Load in",
+    "COVID-19: Mechanistic Insights from a Whole-Body Infection Dynamics",
+    "Model. ACS Pharmacol Transl Sci. 2021;4(1):248-265.",
+    "doi:10.1021/acsptsci.0c00183. Equations 1-23 (reduced model);",
+    "parameter values from Table 1 (hamster column, known a priori) and",
+    "Table 2 (estimated from in vivo hamster data).",
+    sep = " "
+  )
+  vignette <- "Dogra_2021_covid19_wholebody"
+
+  paper_specific_compartments <- c(
+    "yUH",
+    "yUI",
+    "vU",
+    "yLH",
+    "yLI",
+    "vL",
+    "yGH",
+    "yGI",
+    "vG",
+    "yMH",
+    "yMI",
+    "vM",
+    "yHH",
+    "yHI",
+    "vH",
+    "yKH",
+    "yKI",
+    "vK",
+    "yBH",
+    "yBI",
+    "vB",
+    "vP",
+    "IFN"
+  )
+
+  units <- list(
+    time = "d",
+    dosing = paste(
+      "No drug and no dose event: infection is initialised by the URT",
+      "viral-load initial condition vU(0) = vU0 (virus/mL)."
+    ),
+    concentration = paste(
+      "virus: copies (virus)/mL; cells: cells/mL; interferon: mRNA copies",
+      "per gamma-actin (relative units). Viral loads are usually reported",
+      "as log10 copies/mL."
+    )
+  )
+
+  compartmentData <- list(
+    yUH = list(analyte = "healthy ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yUI = list(analyte = "infected ACE2+ target cells (URT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vU = list(analyte = "SARS-CoV-2 free virus (URT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yLH = list(analyte = "healthy ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yLI = list(analyte = "infected ACE2+ target cells (LRT)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vL = list(analyte = "SARS-CoV-2 free virus (LRT)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yGH = list(analyte = "healthy ACE2+ target cells (GI)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yGI = list(analyte = "infected ACE2+ target cells (GI)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vG = list(analyte = "SARS-CoV-2 free virus (GI)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yMH = list(analyte = "healthy ACE2+ target cells (MPS)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    yMI = list(analyte = "infected ACE2+ target cells (MPS)", units = "cells/mL", specimen = "tissue", verified = TRUE),
+    vM = list(analyte = "SARS-CoV-2 free virus (MPS)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yHH = list(
+      analyte = "healthy ACE2+ target cells (heart)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yHI = list(
+      analyte = "infected ACE2+ target cells (heart)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vH = list(analyte = "SARS-CoV-2 free virus (heart)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yKH = list(
+      analyte = "healthy ACE2+ target cells (kidneys)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yKI = list(
+      analyte = "infected ACE2+ target cells (kidneys)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vK = list(analyte = "SARS-CoV-2 free virus (kidneys)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    yBH = list(
+      analyte = "healthy ACE2+ target cells (brain)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    yBI = list(
+      analyte = "infected ACE2+ target cells (brain)",
+      units = "cells/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    vB = list(analyte = "SARS-CoV-2 free virus (brain)", units = "virus/mL", specimen = "tissue", verified = TRUE),
+    vP = list(analyte = "SARS-CoV-2 free virus (plasma)", units = "virus/mL", specimen = "plasma", verified = TRUE),
+    IFN = list(analyte = "interferon", units = "mRNA/gamma-actin", specimen = "tissue", verified = TRUE)
+  )
+
+  population <- list(
+    species = "hamster",
+    n_subjects = 5,
+    n_studies = 1,
+    disease_state = "SARS-CoV-2 infection (hamster challenge model)",
+    dose_range = "no drug; nasal-route infection seeded by vU(0) ~ 1e5.7 virus/mL",
+    notes = paste(
+      "The reduced model's viral-dynamics, intercompartment transport",
+      "and innate-immunity parameters (Table 2) were estimated by",
+      "nonlinear least-squares regression against published in vivo",
+      "hamster data (ref 30 in the paper; mean +/- SD of n = 5 animals",
+      "per time point) for viral, interferon and target-cell kinetics,",
+      "over the first days post-infection before the adaptive response",
+      "triggers. Organ target-cell counts, the baseline IFN production",
+      "and degradation rates, the hepatobiliary excretion rate and the",
+      "initial URT viral load (Table 1, hamster column) are literature",
+      "or data-derived constants. The model is deterministic: no",
+      "between-subject variability or residual error."
+    )
+  )
+
+  ini({
+    # Deterministic QSP reduced model: innate immunity only (no adaptive
+    # arm, no antibodies, no CD8-mediated infected-cell killing). Every
+    # value is a published point estimate or a literature constant; there
+    # is no IIV and no residual error. fixed() marks the Table 1 hamster
+    # literature / data constants; the Table 2 viral, transport and
+    # innate parameters were estimated from in vivo hamster data and are
+    # left unfixed. Source-table text is quoted with single quotes so
+    # rxode2 does not mis-promote the comment to a label.
+
+    # ---- Viral dynamics and transport (Table 2, estimated) ----
+    kInfect <- 4.05; label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
+    Pv <- 19.03; label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
+    D1 <- 0.15; label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
+    lamLM <- 1.31; label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
+    lamMM <- 4.24; label("Viral elimination rate by macrophages in MPS (1/day)") # Table 2 'lambda_MMphi'
+    C1 <- 0.73; label("URT to LRT viral transport rate (1/day)") # Table 2 'C1'
+    C2 <- 0.0016; label("URT to GI viral transport rate (1/day)") # Table 2 'C2'
+    A1 <- 0.33; label("Viral pulmonary absorption rate LRT to plasma (1/day)") # Table 2 'A1'
+    A2 <- 1.24; label("Viral intestinal absorption rate GI to MPS (1/day)") # Table 2 'A2'
+    HA <- 19.2; label("Hepatic artery-mediated viral transport rate (1/day)") # Table 2 'HA'
+    HV <- 17.8; label("Hepatic vein-mediated viral transport rate (1/day)") # Table 2 'HV'
+    RA <- 8.5; label("Renal artery-mediated viral transport rate (1/day)") # Table 2 'RA'
+    RV <- 12.07; label("Renal vein-mediated viral transport rate (1/day)") # Table 2 'RV'
+    COA <- 7.2; label("Coronary artery-mediated viral transport rate (1/day)") # Table 2 'COA'
+    COV <- 9.3; label("Coronary vein-mediated viral transport rate (1/day)") # Table 2 'COV'
+    CAA <- 0.97; label("Carotid artery-mediated viral transport rate (1/day)") # Table 2 'CAA'
+    JV <- 2.32; label("Jugular vein-mediated viral transport rate (1/day)") # Table 2 'JV'
+
+    # ---- Innate immunity: interferon (Table 1 hamster + Table 2) ----
+    PIFN <- 3.67; label("IFN production rate from infected cells, mRNA.mL per gamma-actin per cell per day (not stated)") # Table 2 'PIFN'
+    epsIFN <- 2.59; label("IFN efficacy in suppressing viral production, gamma-actin per mRNA (not stated)") # Table 2 'epsilon'
+    GIFN <- fixed(38.8); label("Baseline IFN production rate, mRNA per gamma-actin per day (not stated)") # Table 1 hamster 'GIFN'
+    DIFN <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 hamster 'DIFN'
+
+    # ---- Hepatobiliary excretion (Table 1 hamster) ----
+    Eexcr <- fixed(2.68); label("Hepatobiliary excretion rate from MPS (1/day)") # Table 1 hamster 'E'
+
+    # ---- Initial target-cell concentrations (Table 1 hamster; log10 values) ----
+    yU0 <- fixed(10^6.9); label("Initial target cells in URT (cells/mL)") # Table 1 hamster 'yU0'
+    yL0 <- fixed(10^6.9); label("Initial target cells in LRT (cells/mL)") # Table 1 hamster 'yL0'
+    yG0 <- fixed(10^7.4); label("Initial target cells in GI (cells/mL)") # Table 1 hamster 'yG0'
+    yM0 <- fixed(10^6.8); label("Initial target cells in MPS (cells/mL)") # Table 1 hamster 'yM0'
+    yH0 <- fixed(10^6.5); label("Initial target cells in heart (cells/mL)") # Table 1 hamster 'yH0'
+    yK0 <- fixed(10^7.1); label("Initial target cells in kidneys (cells/mL)") # Table 1 hamster 'yK0'
+    yB0 <- fixed(10^5.9); label("Initial target cells in brain (cells/mL)") # Table 1 hamster 'yB0'
+
+    # ---- Initial viral load (Table 1 hamster; log10 value) ----
+    vU0 <- fixed(10^5.7); label("Initial concentration of viral load in URT (virion/mL)") # Table 1 hamster 'vU0'
+  })
+
+  model({
+    # Shared IFN suppression of viral production (eqs 3,6,10,13,16,19,22):
+    # virus production is Pv * infected cells / (1 + epsIFN * IFN). The
+    # reduced model has no antibody neutralization and no CD8-mediated
+    # infected-cell death (those terms appear only in the full model).
+    supp <- 1 + epsIFN * IFN
+
+    # ---- Upper respiratory tract (URT), eqs 1-3 ----
+    d/dt(yUH) <- -kInfect * yUH * vU
+    d/dt(yUI) <- kInfect * yUH * vU - D1 * yUI
+    d/dt(vU) <- Pv * yUI / supp - C1 * vU - C2 * vU
+
+    # ---- Lower respiratory tract (LRT), eqs 4-6 ----
+    d/dt(yLH) <- -kInfect * yLH * vL
+    d/dt(yLI) <- kInfect * yLH * vL - D1 * yLI
+    d/dt(vL) <- Pv * yLI / supp + C1 * vU - A1 * vL - lamLM * vL
+
+    # ---- Interferon (innate immunity), eq 7 ----
+    d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
+
+    # ---- Gastrointestinal tract (GI), eqs 8-10 ----
+    d/dt(yGH) <- -kInfect * yGH * vG
+    d/dt(yGI) <- kInfect * yGH * vG - D1 * yGI
+    d/dt(vG) <- Pv * yGI / supp + C2 * vU - A2 * vG
+
+    # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
+    d/dt(yMH) <- -kInfect * yMH * vM
+    d/dt(yMI) <- kInfect * yMH * vM - D1 * yMI
+    d/dt(vM) <- Pv * yMI / supp + A2 * vG + HA * vP - HV * vM - Eexcr * vM - lamMM * vM
+
+    # ---- Heart, eqs 14-16 ----
+    d/dt(yHH) <- -kInfect * yHH * vH
+    d/dt(yHI) <- kInfect * yHH * vH - D1 * yHI
+    d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH
+
+    # ---- Kidneys, eqs 17-19 ----
+    d/dt(yKH) <- -kInfect * yKH * vK
+    d/dt(yKI) <- kInfect * yKH * vK - D1 * yKI
+    d/dt(vK) <- Pv * yKI / supp + RA * vP - RV * vK
+
+    # ---- Brain, eqs 20-22 ----
+    d/dt(yBH) <- -kInfect * yBH * vB
+    d/dt(yBI) <- kInfect * yBH * vB - D1 * yBI
+    d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB
+
+    # ---- Plasma free virus, eq 23 ----
+    d/dt(vP) <- A1 * vL + HV * vM + RV * vK + COV * vH + JV * vB -
+      HA * vP - RA * vP - COA * vP - CAA * vP
+
+    # ---- Initial conditions (Table 1 hamster target cells and URT viral
+    # load; IFN at pre-infection baseline GIFN/DIFN). Infected cells and
+    # downstream virus start at zero. ----
+    yUH(0) <- yU0
+    yLH(0) <- yL0
+    yGH(0) <- yG0
+    yMH(0) <- yM0
+    yHH(0) <- yH0
+    yKH(0) <- yK0
+    yBH(0) <- yB0
+    vU(0) <- vU0
+    IFN(0) <- GIFN / DIFN
+
+    # ---- Reported outputs ----
+    viralURT <- vU
+    viralLRT <- vL
+    viralGI <- vG
+    viralMPS <- vM
+    viralHeart <- vH
+    viralKidney <- vK
+    viralBrain <- vB
+    viralPlasma <- vP
+    IFNconc <- IFN
+  })
+}
