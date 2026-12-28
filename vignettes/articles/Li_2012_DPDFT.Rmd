@@ -1,0 +1,302 @@
+---
+title: "DPDFT organotin antitumor complex, rat IV (Li 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DPDFT organotin antitumor complex, rat IV (Li 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2012_DPDFT_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2012_DPDFT_rat"))$description`
+* Article: <https://doi.org/10.1155/2012/210682> (open access)
+
+DPDFT is di-phenyl-di-(2,4-difluobenzohydroxamato)tin(IV), a metal-based
+diorganotin(IV) arylhydroxamate with antitumor activity. Li 2012 is primarily a
+bioanalytical-method paper (development of an RP-HPLC-UV assay for DPDFT in rat
+plasma); the pharmacokinetics are a preliminary application of that assay. The
+plasma concentration-time data after single intravenous bolus doses conformed to
+a two-compartment model, fitted with the 3p97 software package (Chinese
+Pharmacology Society) to the mean data at each dose level.
+
+# Population
+
+Adult Wistar rats (200-250 g, half male and half female) received a single
+intravenous bolus of DPDFT (purity 99.9%) into a lateral tail vein (injection
+duration < 1 min) at 7.5, 15 or 30 mg/kg, six rats per dose. Heparinised plasma
+was sampled at 0, 1, 3, 5, 10, 30, 60 and 120 min post-dose and DPDFT was
+quantified by RP-HPLC-UV at 228 nm (LOD 3.5 ng, LOQ 10 ng, calibration linear
+over 0.1-25 ug/mL). Pharmacokinetic parameters were reported as mean +/- SD, and
+the authors found no significant difference between male and female rats at any
+dose (Li 2012, Methods 2.5.3 and Table 4).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Li_2012_DPDFT_rat")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Li_2012_DPDFT_rat.R`. The packaged model
+encodes the 15 mg/kg (middle) dose, the level the paper features in its
+illustrative chromatograms (Figures 2c and 3c). The table below collects the
+sources in one place.
+
+| Equation / parameter | Value (15 mg/kg) | Source location |
+|----------------------|------------------|-----------------|
+| `lvc` (central volume) | 1.69 L/kg | Table 4: derived from the biexponential intercepts, vc = dose / (A + B) = 15 / (7.94 + 0.92) |
+| `lkel` (k10) | 0.24 /min | Table 4, 15 mg/kg: K10 |
+| `lk12` | 0.38 /min | Table 4, 15 mg/kg: K12 |
+| `lk21` | 0.11 /min | Table 4, 15 mg/kg: K21 |
+| `propSd` | 0 (fixed) | not reported; deterministic mean-data fit |
+| `d/dt(central)` | n/a | Two-compartment IV-bolus structure (Results 3.3, Table 4 micro-constants) |
+| `d/dt(peripheral1)` | n/a | " |
+| `Cc = central / vc` | n/a | plasma concentration (Figure 4, ug/mL) |
+
+## Why the central volume is derived, not read from the "Vd" row
+
+Table 4 prints a separate `Vd` row (2.13, 1.13, 0.62 L/kg at 7.5, 15, 30 mg/kg).
+This is **not** the central compartment volume and is not used here. For any
+two-compartment IV-bolus model the extrapolated initial concentration is
+`C(0) = A + B = dose / vc`, which fixes the central volume from the tabulated
+biexponential intercepts `A` and `B`. At 15 mg/kg this gives
+`vc = 15 / (7.94 + 0.92) = 1.69 L/kg`, which is larger than every reported `Vd`
+value and is the only volume that reproduces the micro-constants, the intercepts
+and the Figure 4 curve simultaneously (shown below). The printed `Vd` row is
+smaller than `vc`, which is physically impossible for any standard apparent
+volume (`Vss`, `Vbeta` are all >= `vc`), so the maintainers treat it as a
+mis-defined or mis-transcribed quantity and parameterise the model from the
+micro-constants plus the intercept-derived `vc`.
+
+# Per-dose parameters and the dose nonlinearity
+
+The authors fitted the two-compartment structure separately at each dose. The
+micro-constants are essentially dose-independent, but the intercept-derived
+central volume falls with dose and the exposure rises supra-proportionally -
+the paper's central PK finding (DPDFT has nonlinear PK over 7.5-30 mg/kg). The
+table reconstructs each per-dose parameter set from Table 4.
+
+```{r perdose}
+perdose <- tibble::tribble(
+  ~dose, ~A,    ~B,   ~k10,  ~k12,  ~k21,  ~AUC_tab, ~t12b_tab,
+  7.5,   2.21,  0.15, 0.32,  0.26,  0.08,  7.56,     17.68,
+  15,    7.94,  0.92, 0.24,  0.38,  0.11,  37.15,    19.38,
+  30,    22.36, 1.85, 0.30,  0.28,  0.09,  81.25,    16.81
+) |>
+  dplyr::mutate(
+    vc = dose / (A + B),                 # central volume from C(0) = A + B
+    C0 = A + B,                          # extrapolated initial concentration
+    dose_norm_AUC = AUC_tab / dose       # dose-normalised exposure
+  )
+
+perdose |>
+  dplyr::select(dose, C0, vc, k10, k12, k21, AUC_tab, dose_norm_AUC) |>
+  dplyr::rename(
+    "Dose (mg/kg)"           = dose,
+    "C(0)=A+B (ug/mL)"       = C0,
+    "vc (L/kg)"              = vc,
+    "k10 (/min)"             = k10,
+    "k12 (/min)"             = k12,
+    "k21 (/min)"             = k21,
+    "AUC Table 4 (ug*min/mL)" = AUC_tab,
+    "AUC/dose"               = dose_norm_AUC
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Per-dose parameters reconstructed from Li 2012 Table 4. The dose-normalised AUC roughly doubles from the low to the high dose - supra-proportional (nonlinear) exposure."
+  )
+```
+
+# Replicate Figure 4
+
+Figure 4 of Li 2012 shows the mean plasma concentration-time profiles at the
+three doses. Here each per-dose parameter set is solved through the packaged
+two-compartment model (overriding the structural parameters) and overlaid. The
+packaged model itself is the 15 mg/kg set.
+
+```{r figure-4, fig.width = 6, fig.height = 4}
+mod <- readModelDb("Li_2012_DPDFT_rat")
+
+obs_times <- c(0, 1, 3, 5, 10, 30, 60, 120)
+
+solve_dose <- function(row) {
+  ev <- rxode2::et(amt = row$dose, cmt = "central") |>
+    rxode2::et(obs_times)
+  p <- c(
+    lvc  = log(row$vc),
+    lkel = log(row$k10),
+    lk12 = log(row$k12),
+    lk21 = log(row$k21)
+  )
+  s <- rxode2::rxSolve(mod, ev, params = p, returnType = "data.frame")
+  s$dose <- row$dose
+  s
+}
+
+sim_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(perdose)), function(i) {
+  solve_dose(perdose[i, ])
+}))
+sim_fig4$dose_lab <- factor(paste0(sim_fig4$dose, " mg/kg"),
+                            levels = paste0(c(7.5, 15, 30), " mg/kg"))
+
+ggplot(sim_fig4[sim_fig4$time > 0, ], aes(time, Cc, colour = dose_lab)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Time (min)", y = "Plasma DPDFT (ug/mL)", colour = "Dose",
+    title = "Figure 4 - mean plasma concentration-time profiles",
+    caption = "Replicates Figure 4 of Li 2012 (each per-dose fit solved through the two-compartment model)."
+  )
+```
+
+At 15 mg/kg the packaged model gives `C(1 min)` ~ 4.9 ug/mL and `C(3 min)` ~ 1.9
+ug/mL, matching the observed Figure 4 points (~5 and ~1.8 ug/mL). The 7.5 and
+30 mg/kg curves match their respective Figure 4 points as well.
+
+# PKNCA validation
+
+NCA is run on each per-dose deterministic profile and the resulting
+`AUC(0-inf)` and terminal half-life are compared with the values Li 2012
+reported in Table 4. Because the model has no between-subject variability
+(classical mean-data fit), each dose is a single typical-value profile.
+
+```{r pknca}
+# One concentration row per (trt, time). Keep the observation column named Cc.
+# Use only the non-missing filter so the time-zero anchor row is retained. The
+# grouping column is named `trt` (not `dose`, which PKNCA reserves).
+sim_nca <- sim_fig4 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, trt = dose) |>
+  dplyr::select(id, time, Cc, trt)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | trt + id)
+
+dose_df <- sim_fig4 |>
+  dplyr::distinct(dose) |>
+  dplyr::mutate(id = 1L, time = 0, amt = dose, trt = dose) |>
+  dplyr::select(id, time, amt, trt)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | trt + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 4)
+
+```{r nca_compare}
+published <- perdose |>
+  dplyr::transmute(
+    trt = dose,
+    aucinf.obs = AUC_tab,
+    half.life = t12b_tab
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "trt",
+  units = c(aucinf.obs = "ug*min/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (two-compartment model) vs. Li 2012 Table 4. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r")
+)
+```
+
+The simulated `AUC(0-inf)` equals `dose / CL = dose / (k10 * vc)` for each
+per-dose fit and reproduces Table 4's AUC values; the terminal half-life
+recovers the reported `t1/2beta`. Any starred row is noted in the narrative
+rather than tuned away.
+
+```{r nca_gate}
+# Structural gate: the deterministic AUC must track Table 4 closely because it
+# is an exact function of the transcribed parameters (AUC = dose / (k10 * vc)).
+aucinf <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::arrange(trt)
+auc_ref <- perdose$AUC_tab[order(perdose$dose)]
+pct_diff <- 100 * (aucinf$PPORRES - auc_ref) / auc_ref
+stopifnot(all(abs(pct_diff) < 5))
+```
+
+# Nonlinearity: linear extrapolation of the packaged (15 mg/kg) model
+
+Because the packaged model is linear, solving it at 7.5 and 30 mg/kg scales the
+exposure in direct proportion to dose. Li 2012 observed supra-proportional
+exposure, which is why they reported a separate fit at each dose. The chunk
+contrasts the linear extrapolation of the 15 mg/kg model with the paper's
+per-dose AUC.
+
+```{r nonlinearity}
+lin <- dplyr::tibble(dose = c(7.5, 15, 30)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    AUC_linear_15mgkg = {
+      ev <- rxode2::et(amt = dose, cmt = "central") |> rxode2::et(obs_times)
+      s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+      # closed form: dose / CL, CL = kel * vc at the 15 mg/kg parameters
+      dose / (0.24 * 1.693)
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(dplyr::select(perdose, dose, AUC_tab), by = "dose") |>
+  dplyr::mutate(ratio_obs_to_linear = AUC_tab / AUC_linear_15mgkg)
+
+lin |>
+  dplyr::rename(
+    "Dose (mg/kg)"                  = dose,
+    "AUC linear (15 mg/kg model)"   = AUC_linear_15mgkg,
+    "AUC observed (Table 4)"        = AUC_tab,
+    "Observed / linear"             = ratio_obs_to_linear
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "A single linear two-compartment model cannot capture the dose nonlinearity: observed exposure is below linear at 7.5 mg/kg and above linear at 30 mg/kg."
+  )
+```
+
+# Assumptions and deviations
+
+- **Central volume derived from the biexponential intercepts.** The packaged
+  `vc` (1.69 L/kg at 15 mg/kg) is `dose / (A + B)`, not the `Vd` row of Table 4
+  (1.13 L/kg at 15 mg/kg). The printed `Vd` is smaller than the intercept-derived
+  central volume at every dose and does not reproduce the data; it is treated as
+  a mis-defined / mis-transcribed quantity. The derived `vc` reproduces Table 4's
+  `A`, `B`, `alpha`, `beta` and the Figure 4 curve exactly.
+- **One representative dose encoded.** DPDFT showed nonlinear PK over
+  7.5-30 mg/kg, so no single linear parameter set describes all doses. The
+  packaged model encodes the 15 mg/kg (middle) fit; the 7.5 and 30 mg/kg
+  parameter sets are given in the per-dose table above for users who need them.
+- **No IIV.** The 3p97 fit is to mean data and reports no between-subject random
+  effects, so the packaged model carries no etas and is a deterministic
+  typical-value description.
+- **No residual-error estimate.** The source reports no residual-error model, so
+  `propSd` is fixed at 0.
+- **Dose levels.** The abstract lists "5, 10, 15 mg/kg", but the Methods
+  (section 2.5.3), the Discussion, Figure 4 and Table 4 consistently use 7.5, 15
+  and 30 mg/kg; the latter are used here.
+- **Units.** Plasma concentrations are modelled in mg/L, which equals the
+  assay's ug/mL. The dose is per kilogram (mg/kg) and the volume is per kilogram
+  (L/kg), so `central / vc` lands directly in the assay units.
+- **Correction notice.** No erratum or correction to Li 2012 was found as of
+  2026-12-24.
+```

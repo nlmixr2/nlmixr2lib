@@ -1,0 +1,23 @@
+names:
+- CONC_NISIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Nisin concentration in the broth medium
+source_aliases:
+- alias: Cnis
+  note: '`Cnis` -- spelling in `Landersdorfer_2013_nisin_amikacin.R`, `Landersdorfer_2013_nisin_linezolid.R`.'
+  from: bullet
+example_models:
+- Landersdorfer_2013_nisin_amikacin.R
+- Landersdorfer_2013_nisin_linezolid.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  covariate supplied externally. Static time-kill: held at a constant assay concentration
+  after addition (4, 8, 32, or 128 mg/L for monotherapy; 8, 16, or 32 mg/L for simultaneous
+  combinations). Sequential combinations: held at 8 or 32 mg/L for 1.5 h pretreatment,
+  then set to 0 at ~1.75 h when bacteria were resuspended in nisin-free broth. In-vitro
+  experimental input -- not in inst/references/covariate-columns.md (the canonical
+  register is for human pop-PK covariates and does not apply to this in-vitro PD model).'
+gloss: canonical for static in-vitro nisin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

@@ -1,0 +1,26 @@
+names:
+- synovial
+role: 'Synovial fluid of a joint as a kinetically distinct, mass-balanced state: the
+  space an intra-articular dose is injected into and the matrix a joint aspirate samples.
+  Exchanges with plasma `central` through the influx / efflux permeation pair `ps_synovial_influx`
+  / `ps_synovial_efflux` (see `lclin_<tissue>` in `parameter-names.md`), has its own
+  volume `v_synovial`, and is observed as `Csynovial` with a `propSd_Csynovial` residual.'
+source_aliases:
+- alias: C2
+  note: '`C2` / `V2` -- Liu 2026 Methods Eqs. 1-3 and Figure 1 (''Synovial fluid (V2)'').'
+  from: bullet
+- alias: joint
+  note: '`joint` -- `Yu_2026_dexamethasone_horse_mpbpk.R` names the same space with
+    an unregistered paper-specific `joint` (and `joint_inflamed1..3`), already observed
+    there as `Csynovial` / `propSd_Csynovial`.'
+  from: bullet
+example_models: Liu_2026_vancomycin.R
+notes: Registered alongside the other bare fluid-matrix compartments (`csf`, `isf`,
+  `ecf`, `elf`, `saliva`, `milk`, `vitreous`). The single word `synovial` keeps the
+  pairing with the shipped `Csynovial` observation name; the two-word specimen label
+  `synovial fluid` lives separately in `specimenVocabulary` (`R/conventions.R`). Distinct
+  from a non-depleting Holford-Sheiner effect compartment used to drive a synovial-fluid
+  concentration, as in `Park_2001_ketoprofen.R`, which stays `effect`. Ratified 2026-12-23
+  with the Liu 2026 extraction.
+gloss: canonical synovial-fluid compartment
+section: Semi-physiological organ states

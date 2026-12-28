@@ -1,0 +1,20 @@
+names:
+- SNP_NAT2_RS1799930_A_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Individual-level count of *NAT2* rs1799930 variant alleles (c.590G>A,
+  R197Q), the defining SNP of the `NAT2*6` slow-acetylator allele family: 0 = 590G/G,
+  1 = G/A, 2 = A/A. Time-invariant (germline genotype). Where a study types only the
+  `*5`-, `*6`- and `*7`-defining SNPs, this count equals the number of `*6` alleles.
+  Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: M590
+  note: '`M590` / `*6 allele score` -- Chen 2022 Table 3 and Methods ''Covariates''
+    method 3. Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Chen_2022_isoniazid.R
+notes: 'Reference: (continuous). A count of 0 is the natural reference. See `SNP_NAT2_RS1801280_C_COUNT`
+  for the relationship to the NAT2 phenotype indicators.'
+gloss: canonical for NAT2*6 (590G>A, rs1799930) variant A-allele count
+section: Concomitant / prior medication

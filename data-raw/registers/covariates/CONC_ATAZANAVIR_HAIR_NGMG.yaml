@@ -1,0 +1,33 @@
+names:
+- CONC_ATAZANAVIR_HAIR_NGMG
+type: continuous
+scope: specific
+units: ng/mg
+description: 'Steady-state atazanavir concentration in a proximal scalp-hair segment
+  (about 1 cm, so roughly the preceding month of exposure), per milligram of hair,
+  supplied externally as an exogenous covariate that drives a landmark (static, no
+  time dimension) exposure-response model of virologic outcome. Atazanavir has no
+  PK compartment in the consuming model: the concentration is provided as data.'
+source_aliases:
+- alias: X1
+  note: '`X1` / `simulated atazanavir concentration in hair` -- Ngara 2021 Eqs. 1-2
+    and the x-axis of Figures 1-6 (''Atazanavir concentration (ng/mg)'').'
+  from: bullet
+example_models:
+- Ngara_2021_atazanavir_vf.R
+- Ngara_2021_atazanavir_vf_adherence.R
+- Ngara_2021_atazanavir_vf_bmi.R
+notes: 'Reference: enters the centred logistic `prob_<endpoint> = expit(logit_slope
+  * (CONC_ATAZANAVIR_HAIR_NGMG - tc50))`. Member of the `CONC_<DRUG>_<UNITS>` family
+  with the matrix carried in the name, following `CONC_TFV_PLASMA_NGML` / `CONC_TFV_FRT_NGG`,
+  because a hair concentration (mass per mass of keratin) cannot be compared with
+  or converted to a plasma concentration. **Record per model whether the value is
+  measured or model-simulated**: the founding models were fitted on hair levels SIMULATED
+  from the Ngara 2020 hair population PK model (`Ngara_2020_atazanavir.R`, output
+  `Chair`), not on the assayed values (LC-MS/MS, range 0.05-20 ng/mg), and simulated
+  and measured levels in that cohort differ. Distinct from `CONMED_ATAZANAVIR`, a
+  binary co-medication flag. A model driven by another antiretroviral''s hair level
+  should register a parallel `CONC_<DRUG>_HAIR_NGMG` rather than reuse this name.'
+gloss: canonical for steady-state atazanavir concentration in hair driving an HIV
+  virologic-outcome landmark model
+section: Drug exposure metrics

@@ -1,0 +1,6 @@
+names:
+- kpout
+type: paper-named-param
+role: Loss rate of a precursor pool in `indirect_prec_*` template family.
+gloss: canonical precursor-pool loss rate
+section: Paper-named mechanistic parameters

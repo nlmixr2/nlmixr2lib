@@ -1,0 +1,599 @@
+---
+title: "Baclofen (Simon 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Baclofen (Simon 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Simon_2018_baclofen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Simon_2018_baclofen"))$description`
+* Article: [Front Psychiatry 2018;9:385](https://doi.org/10.3389/fpsyt.2018.00385)
+* Full text (PMC): [PMC6115517](https://pmc.ncbi.nlm.nih.gov/articles/PMC6115517/)
+
+# Population
+
+Simon et al. (2018) conducted a prospective, Phase I, open-label, steady-state
+population pharmacokinetic study (EudraCT 2013-003412-46) across three French
+university hospital clinical investigation centers (Lille, Rennes, and Grenoble)
+evaluating high-dose oral racemic baclofen (Xylka 20 mg tablet formulation) in
+adults with DSM-5 alcohol use disorder (AUD). Sixty patients on stable oral
+baclofen for abstinence maintenance (57.9%) or drinking reduction (42.1%) were
+enrolled; three discontinued before receiving study drug, leaving 57 evaluable
+subjects who contributed 522 plasma baclofen concentrations (9-10 sparse-window
+samples per subject across two consecutive Day 1 intakes plus a Day 2 pre-dose
+trough, assayed by validated LC-MS/MS over 5.00-500 ng/mL with dilution above
+ULOQ).
+
+Subjects were aged 23.4-75.0 years (mean 46.76 +/- 11.73 years), 33.3% (19/57)
+were female, and 73.7% (42/57) were current smokers (Table 1 of Simon et al.
+2018). Patients with normal hepatic function or Child-Pugh A/B cirrhosis were
+eligible (three enrolled subjects had Child-Pugh A cirrhosis); Child-Pugh C
+cirrhosis and severe renal impairment (Cockcroft-Gault creatinine clearance
+< 30 mL/min) were excluded. Daily steady-state oral doses spanned 30-300 mg/day
+(mean 147.19 +/- 81.91 mg/day; 2-8 daily intakes, mean 3.46 +/- 1.13 intakes/day;
+10.0-125.0 mg/intake, mean 43.80 +/- 25.26 mg/intake) across four stratification
+groups: Group 1 (<60 mg/day, N = 10), Group 2 (60-120 mg/day, N = 15), Group 3
+(>120-180 mg/day, N = 16), and Group 4 (>180 mg/day, N = 16).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Simon_2018_baclofen")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Simon_2018_baclofen.R`. The table below
+collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(1.64)` (`1.64 1/h`, RSE 10%, 95% CI 1.34-2.00) | Table 2, Abstract |
+| `lcl` (`CL/F`) | `log(11.6)` (`11.6 L/h`, RSE 3%, 95% CI 10.8-12.3) | Table 2, Abstract |
+| `lvc` (`Vd/F`) | `log(72.8)` (`72.8 L`, RSE 5%, 95% CI 66.5-80.4) | Table 2, Abstract |
+| `etalcl` (`omega^2` on `CL/F`) | `0.0441` (`0.21^2`; `omega = 0.21`, RSE 14%, 95% CI 0.16-0.27) | Table 2, Results |
+| `etalvc` (`omega^2` on `Vd/F`) | `0.0484` (`0.22^2`; `omega = 0.22`, RSE 31%, 95% CI 0.11-0.36) | Table 2, Results |
+| `etalka` (`omega^2` on `Ka`) | `0.1936` (`0.44^2`; `omega = 0.44`, RSE 24%, 95% CI 0.19-0.65) | Table 2, Results |
+| `expSd` (`sigma` exponential) | `0.24` (RSE 5%, 95% CI 0.21-0.26) | Table 2, Results |
+| `ka <- exp(lka + etalka)` | Exponential BSV on `Ka` | Materials and methods, Results |
+| `cl <- exp(lcl + etalcl)` | Exponential BSV on `CL/F` | Materials and methods, Results |
+| `vc <- exp(lvc + etalvc)` | Exponential BSV on `Vd/F` | Materials and methods, Results |
+| `kel <- cl / vc` | First-order elimination rate (`ADVAN2 TRANS2`) | Results |
+| `d/dt(depot) <- -ka * depot` | First-order oral absorption (`ADVAN2 TRANS2`) | Results |
+| `d/dt(central) <- ka * depot - kel * central` | Linear 1-compartment disposition (`ADVAN2 TRANS2`) | Results |
+| `Cc <- central / vc` | Plasma concentration in `mg/L` (`mg / L`) | Figure 2, Table 2 |
+| `Cc ~ lnorm(expSd)` | Exponential residual unexplained variability | Results, Table 2 |
+
+# Virtual cohort
+
+Original individual observations are not publicly available. Because no
+covariates were retained in the final model, the virtual cohorts below mirror
+the four oral dose-range groups of Table 1 (`<60`, `60-120`, `>120-180`, and
+`>180` mg/day) using representative q8h regimens (15, 30, 50, and 80 mg every
+8 h, corresponding to 45, 90, 150, and 240 mg/day, close to the Table 1 group
+means of 37.0, 93.3, 163.1, and 250.6 mg/day and mean 3.46 intakes/day).
+Each group contains 150 virtual subjects (600 subjects total).
+
+```{r cohort}
+set.seed(20180823)
+
+group_spec <- tibble::tribble(
+  ~group_num, ~treatment,              ~dose_mg, ~daily_mg,
+  1L,         "Group 1 (<60 mg/d)",    15,       45,
+  2L,         "Group 2 (60-120 mg/d)", 30,       90,
+  3L,         "Group 3 (>120-180 mg/d)", 50,     150,
+  4L,         "Group 4 (>180 mg/d)",   80,       240
+)
+
+n_per_group <- 150L
+
+# Build steady-state + washout event table (3 days q8h run-in = 10 doses
+# at t = 0, 8, ..., 72 h, then sampling 0-22 h after the t = 72 h dose).
+make_ss_cohort <- function(n, dose_mg, group_num, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, 72, by = 8)
+  obs_rel <- sort(unique(c(
+    seq(0, 4, by = 0.25),
+    seq(4.5, 8, by = 0.5),
+    seq(9, 22, by = 1)
+  )))
+  obs_times <- 72 + obs_rel
+
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      group_num = group_num,
+      treatment = treatment,
+      dose_mg = dose_mg
+    )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      group_num = group_num,
+      treatment = treatment,
+      dose_mg = dose_mg
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- purrr::pmap_dfr(
+  group_spec,
+  function(group_num, treatment, dose_mg, daily_mg) {
+    make_ss_cohort(
+      n = n_per_group,
+      dose_mg = dose_mg,
+      group_num = group_num,
+      treatment = treatment,
+      id_offset = (group_num - 1L) * n_per_group
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+# Build single-dose event table (0-48 h) for single-dose PKNCA (half-life, AUC0-inf).
+make_sd_cohort <- function(n, dose_mg, group_num, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- sort(unique(c(
+    0,
+    seq(0.1, 3, by = 0.1),
+    seq(3.5, 12, by = 0.5),
+    seq(13, 48, by = 1)
+  )))
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    group_num = group_num,
+    treatment = treatment,
+    dose_mg = dose_mg
+  )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      group_num = group_num,
+      treatment = treatment,
+      dose_mg = dose_mg
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- purrr::pmap_dfr(
+  group_spec,
+  function(group_num, treatment, dose_mg, daily_mg) {
+    make_sd_cohort(
+      n = n_per_group,
+      dose_mg = dose_mg,
+      group_num = group_num,
+      treatment = treatment,
+      id_offset = (group_num - 1L) * n_per_group
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate both stochastic cohorts (including between-subject variability and
+exponential residual unexplained variability) and deterministic typical-value
+profiles (`rxode2::zeroRe()`).
+
+```{r simulate}
+mod <- readModelDb("Simon_2018_baclofen")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Stochastic steady-state + washout simulation (150 subjects per dose group)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("group_num", "treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+# Typical-value steady-state simulation for prediction-correction (pcVPC),
+# solved one group at a time to avoid multi-subject zero-omega warnings
+sim_ss_typ <- purrr::pmap_dfr(
+  group_spec,
+  function(group_num, treatment, dose_mg, daily_mg) {
+    ev1 <- events_ss |>
+      dplyr::filter(.data$group_num == .env$group_num) |>
+      dplyr::filter(id == min(id))
+    rxode2::rxSolve(
+      mod_typical,
+      events = ev1,
+      rtol = 1e-10,
+      atol = 1e-12
+    ) |>
+      as.data.frame() |>
+      dplyr::mutate(
+        group_num = group_num,
+        treatment = treatment,
+        dose_mg = dose_mg
+      )
+  }
+)
+
+# Stochastic single-dose simulation for PKNCA
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("group_num", "treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+# Deterministic single-dose check against closed-form PK identities
+ev_sd_50 <- events_sd |>
+  dplyr::filter(dose_mg == 50) |>
+  dplyr::filter(id == min(id))
+
+sim_sd_typ_50 <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_sd_50,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify non-negativity within integrator tolerance
+stopifnot(
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 2: Prediction-corrected Visual Predictive Check (pcVPC)
+
+Figure 2 of Simon et al. (2018) shows the prediction-corrected baclofen plasma
+concentration (`mg/L`) over 0-22 h after a steady-state intake across all four
+dose groups, with observed median peaking near 0.72 mg/L around 1.5 h, declining
+to ~0.30 mg/L at 5 h and ~0.10-0.15 mg/L over 12-20 h. Below we compute
+prediction-corrected concentrations (`pcCc = sim * PRED_median / PRED_group`)
+from the simulated steady-state cohort (where `sim` includes both BSV and the
+exponential residual error `expSd = 0.24`, and `PRED_median` is the population
+typical prediction across the four dose groups, whose mean intake of 43.75 mg
+matches Table 1's 43.80 mg).
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+pred_by_group <- sim_ss_typ |>
+  dplyr::filter(time >= 72) |>
+  dplyr::mutate(t_rel = time - 72) |>
+  dplyr::select(group_num, t_rel, pred_group = Cc)
+
+pred_bin_med <- pred_by_group |>
+  dplyr::group_by(t_rel) |>
+  dplyr::summarise(pred_med = mean(pred_group), .groups = "drop")
+
+pcvpc_df <- sim_ss |>
+  dplyr::filter(time >= 72) |>
+  dplyr::mutate(t_rel = time - 72) |>
+  dplyr::left_join(pred_by_group, by = c("group_num", "t_rel")) |>
+  dplyr::left_join(pred_bin_med, by = "t_rel") |>
+  dplyr::mutate(
+    # sim column carries residual error from Cc ~ lnorm(expSd)
+    pc_obs = sim * pred_med / pred_group
+  )
+
+pcvpc_sum <- pcvpc_df |>
+  dplyr::group_by(t_rel) |>
+  dplyr::summarise(
+    Q05 = quantile(pc_obs, 0.05, na.rm = TRUE),
+    Q50 = quantile(pc_obs, 0.50, na.rm = TRUE),
+    Q95 = quantile(pc_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(pcvpc_sum, aes(x = t_rel, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.9, color = "black") +
+  geom_line(aes(y = Q05), linetype = "dashed", color = "black") +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "black") +
+  coord_cartesian(xlim = c(0, 22), ylim = c(0, 1.5)) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Prediction-corrected baclofen concentration (mg/L)",
+    title = "Figure 2 -- Simulated pcVPC (5th, 50th, and 95th percentiles)",
+    caption = "Replicates Figure 2 of Simon et al. (2018) across the four steady-state dose groups."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Individual clearance across dose groups
+
+Figure 3 of Simon et al. (2018) plots individual apparent clearance (`CL/F`,
+L/h) across dose groups 1 to 4 to demonstrate dose-independent linear
+elimination up to 300 mg/day (medians near 11.6 L/h, interquartile ranges
+spanning roughly 10-13.5 L/h, whiskers spanning roughly 6-16.5 L/h).
+
+```{r figure-3, fig.width = 7, fig.height = 4.2}
+ind_cl <- sim_ss |>
+  dplyr::group_by(id, group_num, treatment) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |>
+  dplyr::mutate(group_label = factor(group_num, levels = 1:4))
+
+ggplot(ind_cl, aes(x = group_label, y = cl)) +
+  geom_boxplot(fill = "white", color = "black", width = 0.55) +
+  geom_hline(yintercept = 11.6, linetype = "dotted", color = "steelblue") +
+  coord_cartesian(ylim = c(4, 19)) +
+  labs(
+    x = "Dose group (1: <60, 2: 60-120, 3: >120-180, 4: >180 mg/d)",
+    y = "Clearance CL/F (L/h)",
+    title = "Figure 3 -- Individual baclofen clearance by dose group",
+    caption = "Replicates Figure 3 of Simon et al. (2018); dotted line shows typical CL/F = 11.6 L/h."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose NCA (Cmax, Tmax, AUC0-inf, half-life)
+
+We compute non-compartmental parameters using `PKNCA` on the single-dose
+individual noise-free predictions (`Cc`) across the four dose groups to verify
+the published terminal half-life of 4.4 h (Abstract) and linear dose
+proportionality (`AUC0-inf = Dose / (CL/F)`).
+
+```{r pknca-sd}
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee for extravascular AUC0-inf
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_data <- PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+nca_sd_res <- PKNCA::pk.nca(nca_sd_data)
+
+sd_summary <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+sd_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 3),
+    tmax = round(tmax, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose median NCA parameters by dose group (PKNCA)."
+  )
+```
+
+## Steady-state NCA over an 8-hour dosing interval
+
+We also compute steady-state NCA over the 8-hour dosing interval (`72-80 h`)
+after three full days of q8h dosing, matching the study's steady-state sampling
+design.
+
+```{r pknca-ss}
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc), time >= 72, time <= 80) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L, time == 72) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 72,
+  end = 80,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss_data <- PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+nca_ss_res <- PKNCA::pk.nca(nca_ss_data)
+
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cmax, cmin, auclast, cav)
+
+ss_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 3),
+    cmin = round(cmin, 3),
+    auclast = round(auclast, 2),
+    cav = round(cav, 3)
+  ) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-8,ss (mg*h/L)" = auclast,
+    "Cav,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state median NCA parameters over an 8 h dosing interval (PKNCA)."
+  )
+```
+
+## Comparison against published NCA
+
+Simon et al. (2018) did not tabulate per-group NCA summaries (Cmax or AUC),
+reporting instead the population model-derived elimination half-life of 4.4 h
+(Abstract) and exact linear exposure scaling (`AUC0-inf = Dose / (CL/F)` with
+typical `CL/F = 11.6 L/h`). Below we compare the simulated single-dose PKNCA
+half-life and `AUC0-inf` across all four dose groups against the published 4.4 h
+half-life and the model-implied typical `Dose / 11.6` reference values.
+
+```{r nca-compare}
+published <- group_spec |>
+  dplyr::transmute(
+    treatment = treatment,
+    half.life = 4.4,
+    aucinf.obs = dose_mg / 11.6
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published half-life (Abstract: 4.4 h) and model-implied typical AUC0-inf (Dose / 11.6 L/h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Quantitative verification assertions:
+# 1. Deterministic closed-form checks (exact ODE integration at rtol=1e-10).
+typ_hl <- log(2) * 72.8 / 11.6
+stopifnot(abs(typ_hl - 4.4) / 4.4 < 0.02)
+
+# Check typical peak timing against analytic Tmax = log(ka/kel)/(ka - kel)
+kel_typ <- 11.6 / 72.8
+tmax_analytic <- log(1.64 / kel_typ) / (1.64 - kel_typ)
+cmax_analytic <- (50 / 72.8) * exp(-kel_typ * tmax_analytic)
+stopifnot(
+  abs(max(sim_sd_typ_50$Cc) - cmax_analytic) / cmax_analytic < 0.01,
+  abs(sim_sd_typ_50$time[which.max(sim_sd_typ_50$Cc)] - tmax_analytic) <= 0.15
+)
+
+# 2. Cohort-level PKNCA checks (robust medians, generous headroom across thread counts).
+# With N = 150 per group (600 total; CV on t1/2 ~ 30%), the SE of each group
+# median is ~3.1% and the SE of the pooled median is ~1.5%, giving >6 SEs of
+# headroom at 20% per group and 10% pooled across thread counts.
+hl_all <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+hl_med <- sd_summary$half.life
+auc_ratio <- sd_summary$aucinf.obs /
+  (group_spec$dose_mg[match(sd_summary$treatment, group_spec$treatment)] / 11.6)
+stopifnot(
+  abs(median(hl_all, na.rm = TRUE) - 4.4) / 4.4 < 0.10,
+  all(abs(hl_med - 4.4) / 4.4 < 0.20),
+  all(abs(auc_ratio - 1) < 0.20)
+)
+```
+
+# Assumptions and deviations
+
+- **IIV parameter reporting (`omega` as standard deviation):** Table 2 reports
+  between-subject variability as `omega(CL/F) = 0.21` (bootstrap 95% CI
+  0.16-0.27), `omega(Vd/F) = 0.22` (0.11-0.36), and `omega(Ka) = 0.44`
+  (0.19-0.65), while the Abstract and Discussion restate these values and their
+  confidence intervals directly as percentages (21% [16-27], 22% [11-36], and
+  44% [19-65]). Because the bootstrap bounds map identically as `100 * omega`
+  rather than `sqrt(exp(omega^2) - 1)`, Table 2 reports the NONMEM log-scale
+  standard deviations `omega`, which are encoded in `ini()` as variances
+  `omega^2` (`0.0441`, `0.0484`, and `0.1936`).
+- **Residual unexplained variability:** The Results section and Table 2 specify
+  an exponential residual error model with `sigma = 0.24` (RSE 5%, bootstrap
+  95% CI 0.21-0.26; restated as 24% in the Abstract). This is encoded directly
+  as `Cc ~ lnorm(expSd)` with `expSd = 0.24`.
+- **Concentration units:** The assay calibration range is reported in `ng/mL`
+  (5.00-500 ng/mL with dilution above ULOQ), while Figure 2 displays
+  prediction-corrected concentrations in `mg/L`. With oral doses in `mg` and
+  `Vd/F` in `L`, `Cc = central / vc` natively yields `mg/L`, matching Figure 2
+  without scaling factors.
+- **Virtual dosing regimens for figure replication:** Patients in the study
+  followed individualized daily dosing schedules (2-8 intakes/day, 10-125
+  mg/intake). For the virtual cohorts, each dose-range group is represented by
+  a uniform q8h regimen (15, 30, 50, and 80 mg every 8 h) whose daily doses
+  (45, 90, 150, and 240 mg/day) and overall mean per-intake dose (43.75 mg)
+  closely match the Table 1 means (37.0, 93.3, 163.1, and 250.6 mg/day; overall
+  mean 43.80 mg/intake).
+- **Figure cross-references in the source article:** The Results prose refers
+  to goodness-of-fit and NPDE diagnostic plots as "Figure 3" and the Discussion
+  refers to them as "Figure 1", whereas the published Figures 1, 2, and 3
+  depict the PK sampling strategy, the pcVPC, and individual clearance by dose
+  group, respectively. Those diagnostic scatter plots are not included in the
+  published article and therefore cannot be replicated here.
+- **Correction check:** No erratum, corrigendum, or supplementary material was
+  present in the PMC JATS record (`PMC6115517`) as of 2026-12-25.

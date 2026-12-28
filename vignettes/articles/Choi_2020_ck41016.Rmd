@@ -1,0 +1,362 @@
+---
+title: "CK41016 eye-drop candidate in rats and rabbits (Choi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CK41016 eye-drop candidate in rats and rabbits (Choi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Choi_2020_ck41016_rat_iv_low"))$reference`
+* Article (open access): <https://doi.org/10.3390/molecules25030663>
+
+Choi 2020 developed and validated a UPLC-MS/MS assay for CK41016, a novel
+eye-drop candidate for dry age-related macular degeneration, and characterised
+its plasma pharmacokinetics and tissue distribution after intravenous (IV) and
+topical eye-drop administration in rats and rabbits. The plasma
+concentration-time profiles were described by a two-compartment model without
+lag time, fitted group by group in WinNonlin 8.1; the group mean and standard
+error of the estimates are reported in Table 2 (rats) and Table 3 (rabbits).
+The tissue-to-plasma partition coefficients (Figures 5 and 8) and the Caco-2
+efflux-transport assay (Table 4) are experimental readouts, not models, and are
+not packaged.
+
+## Packaged models
+
+CK41016 shows dose-nonlinear elimination in rats (clearance falling from 27.88
+to 11.88 mL/min/kg over the 350.80-905.50 ug/kg IV range), so the authors fitted
+each dose group separately. Each fitted group is packaged as its own
+typical-value model: seven in total, one per row-set of Tables 2 and 3.
+
+```{r models}
+model_spec <- tibble::tribble(
+  ~name, ~species, ~route, ~dose, ~tmax_window, ~label,
+  "Choi_2020_ck41016_rat_iv_low", "rat", "IV", 350.80, 720, "rat IV 350.80 ug/kg",
+  "Choi_2020_ck41016_rat_iv_mid", "rat", "IV", 694.00, 720, "rat IV 694.00 ug/kg",
+  "Choi_2020_ck41016_rat_iv_high", "rat", "IV", 905.50, 720, "rat IV 905.50 ug/kg",
+  "Choi_2020_ck41016_rabbit_iv", "rabbit", "IV", 66.00, 240, "rabbit IV 66.00 ug/kg",
+  "Choi_2020_ck41016_rat_eyedrop_low", "rat", "eye drop", 37.14, 360, "rat eye drop 37.14 ug/kg",
+  "Choi_2020_ck41016_rat_eyedrop_high", "rat", "eye drop", 75.21, 360, "rat eye drop 75.21 ug/kg",
+  "Choi_2020_ck41016_rabbit_eyedrop", "rabbit", "eye drop", 20.98, 240, "rabbit eye drop 20.98 ug/kg"
+)
+knitr::kable(model_spec[, c("label", "name")],
+  col.names = c("Group", "Model name"),
+  caption = "The seven packaged typical-value models."
+)
+```
+
+# Population
+
+Normal male Sprague-Dawley rats (8-12 weeks, 250-270 g) received CK41016 as an
+IV bolus via the tail vein at 350.80, 694.00 or 905.50 ug/kg (n = 3/group) or
+one 15 uL eye drop into both eyes equivalent to 37.14 or 75.21 ug/kg
+(n = 6/group). Male New Zealand White rabbits received 66.00 ug/kg IV via the
+ear vein or one 50 uL eye drop into each eye equivalent to 20.98 ug/kg
+(n = 5/group). Plasma CK41016 was assayed by UPLC-MS/MS (LLOQ 0.1 ng/mL) and
+fitted by compartmental analysis in WinNonlin 8.1.
+
+```{r population}
+str(readModelDb("Choi_2020_ck41016_rat_iv_low")()$population)
+str(readModelDb("Choi_2020_ck41016_rabbit_eyedrop")()$population)
+```
+
+# Source trace
+
+All disposition values are the group means of the individual WinNonlin
+two-compartment fits. For the eye-drop groups the clearances and volumes are
+apparent (divided by the absolute bioavailability F), and the dose is given into
+the depot with bioavailability 1 so the apparent parameters reproduce the
+observed plasma exposure directly. The absorption rate `ka` is not tabulated and
+is back-solved by the maintainers so that the two-compartment first-order-
+absorption model reproduces the reported Tmax.
+
+| Model | `lcl` | `lvc` | `lq` | `lvp` | `lka` | Source |
+|-------|-------|-------|------|-------|-------|--------|
+| rat IV 350.80 | 27.88 | 1.07 | 10.03 | 1.63 | - | Table 2, IV 350.80 column |
+| rat IV 694.00 | 19.28 | 0.65 | 6.71 | 1.48 | - | Table 2, IV 694.00 column |
+| rat IV 905.50 | 11.88 | 0.82 | 9.54 | 1.85 | - | Table 2, IV 905.50 column |
+| rabbit IV 66.00 | 43.90 | 2.35 | 51.70 | 5.74 | - | Table 3, IV 66.00 column |
+| rat eye drop 37.14 | 88.69 | 1.92 | 57.60 | 7.20 | 0.52823 | Table 2 eye-drop + Tmax back-solve |
+| rat eye drop 75.21 | 93.68 | 1.58 | 46.48 | 5.16 | 0.46840 | Table 2 eye-drop + Tmax back-solve |
+| rabbit eye drop 20.98 | 77.26 | 7.03 | 182.78 | 18.27 | 0.11132 | Table 3 eye-drop + Tmax back-solve |
+
+Clearances are in mL/min/kg, volumes in L/kg, `ka` in 1/min. `propSd` is
+`fixed(0)` for every model (the two-stage analysis reported no residual-error
+magnitude or between-animal variability). Two-compartment structure, IV bolus
+into central (IV models) or first-order absorption from an ocular depot
+(eye-drop models), no lag time: Results 2.3 and 2.4.
+
+# Typical-value profiles and secondary parameters
+
+The packaged models are deterministic, so their exposure metrics follow in
+closed form. For the IV models `AUC0-inf = Dose / CL` and `C0 = Dose / Vc`; for
+the eye-drop models `AUC0-inf = Dose / (CL/F)`. These identities reproduce the
+Table 2 and Table 3 values exactly, which confirms the parameters are encoded
+correctly.
+
+```{r secondary}
+get_theta <- function(name) {
+  ui <- rxode2::rxode(readModelDb(name))
+  setNames(ui$iniDf$est, ui$iniDf$name)
+}
+
+secondary_one <- function(row) {
+  th <- get_theta(row$name)
+  cl <- exp(th[["lcl"]]) / 1000 # L/min/kg
+  vc <- exp(th[["lvc"]])
+  q <- exp(th[["lq"]]) / 1000
+  vp <- exp(th[["lvp"]])
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  tibble::tibble(
+    label = row$label,
+    aucinf_model = row$dose / cl / 1000, # ug*min/mL
+    c0_model = if (row$route == "IV") row$dose / vc else NA_real_,
+    thalf_beta_model = log(2) / beta
+  )
+}
+
+secondary <- dplyr::bind_rows(lapply(seq_len(nrow(model_spec)), function(i) {
+  secondary_one(model_spec[i, ])
+}))
+
+# Published Table 2 / Table 3 values.
+published <- tibble::tribble(
+  ~label, ~aucinf_pub, ~c0_pub, ~thalf_pub, ~cmax_pub, ~tmax_pub,
+  "rat IV 350.80 ug/kg", 12.58, 330, 160.70, NA, NA,
+  "rat IV 694.00 ug/kg", 35.99, 1060, 213.18, NA, NA,
+  "rat IV 905.50 ug/kg", 76.25, 1090, 265.68, NA, NA,
+  "rabbit IV 66.00 ug/kg", 1.50, 28.14, 104.38, NA, NA,
+  "rat eye drop 37.14 ug/kg", 0.42, NA, 129.28, 10, 4.30,
+  "rat eye drop 75.21 ug/kg", 0.76, NA, 112.04, 20, 4.40,
+  "rabbit eye drop 20.98 ug/kg", 0.28, NA, 88.45, 2.52, 15.39
+)
+
+sec_cmp <- secondary |>
+  dplyr::left_join(published, by = "label") |>
+  dplyr::left_join(model_spec[, c("label", "route")], by = "label") |>
+  dplyr::mutate(
+    auc_pct = round(100 * (aucinf_model / aucinf_pub - 1), 1),
+    c0_pct = round(100 * (c0_model / c0_pub - 1), 1)
+  )
+
+sec_cmp |>
+  dplyr::transmute(
+    Group = label,
+    `AUC0-inf model (ug*min/mL)` = signif(aucinf_model, 4),
+    `AUC0-inf Table (ug*min/mL)` = aucinf_pub,
+    `AUC diff (%)` = auc_pct,
+    `C0 model (ng/mL)` = ifelse(is.na(c0_model), "-", as.character(signif(c0_model, 4))),
+    `C0 Table (ng/mL)` = ifelse(is.na(c0_pub), "-", as.character(c0_pub))
+  ) |>
+  knitr::kable(caption = "Closed-form exposure metrics vs. Tables 2 and 3.")
+
+# For the IV groups AUC0-inf = Dose / CL and C0 = Dose / Vc reproduce the Table
+# values to rounding (<2%). For the eye-drop groups the apparent CL/F is printed
+# to two decimals and is a mean of individual ratios, so Dose / (CL/F) matches
+# the separately-tabulated AUC0-inf only to within the table's own internal
+# consistency (<8%); the model AUC is exact by construction (confirmed below).
+stopifnot(
+  all(abs(sec_cmp$auc_pct[sec_cmp$route == "IV"]) < 2),
+  all(abs(sec_cmp$auc_pct[sec_cmp$route == "eye drop"]) < 8),
+  all(abs(sec_cmp$c0_pct[!is.na(sec_cmp$c0_pct)]) < 2)
+)
+```
+
+# Replicate Figures 3 and 6 (concentration-time profiles)
+
+The typical-value plasma profiles are solved on a fine grid out to each study's
+last sampling time. For the IV groups the published C0 (Table 2/3 Cmax) is
+overlaid at time 0; for the eye-drop groups the published Cmax is overlaid at
+the reported Tmax. These are the two-compartment and absorption profiles that
+Figures 3 (rat) and 6 (rabbit) display.
+
+```{r profiles, fig.width = 7, fig.height = 5}
+solve_profile <- function(row) {
+  mod <- rxode2::rxode(rxode2::zeroRe(readModelDb(row$name)))
+  cmt0 <- if (row$route == "IV") "central" else "depot"
+  grid <- sort(unique(c(
+    seq(0, min(60, row$tmax_window), length.out = 600),
+    seq(0, row$tmax_window, length.out = 600)
+  )))
+  ev <- rxode2::et(amt = row$dose, cmt = cmt0) |>
+    rxode2::et(grid, cmt = "central")
+  rxode2::rxSolve(mod, ev) |>
+    as.data.frame() |>
+    dplyr::transmute(time, Cc, label = row$label, route = row$route,
+      species = row$species)
+}
+
+profiles <- dplyr::bind_rows(lapply(seq_len(nrow(model_spec)), function(i) {
+  solve_profile(model_spec[i, ])
+}))
+
+obs_points <- published |>
+  dplyr::mutate(
+    time = dplyr::if_else(is.na(tmax_pub), 0, tmax_pub),
+    Cc = dplyr::coalesce(c0_pub, cmax_pub)
+  ) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(label, time, Cc)
+
+ggplot(profiles |> dplyr::filter(Cc > 1e-3), aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = obs_points, aes(time, Cc), colour = "black") +
+  facet_wrap(~label, scales = "free", ncol = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (min)", y = "CK41016 plasma concentration (ng/mL)",
+    title = "Typical-value profiles (line) vs. published Cmax/C0 (point)",
+    caption = "Replicates Figures 3 and 6 of Choi 2020; points are Table 2/3 Cmax (eye drop) or C0 (IV)."
+  )
+```
+
+# PKNCA validation
+
+NCA of each typical-value profile, with the IV and eye-drop groups analysed by
+their respective routes. The AUC0-inf and (for IV) C0 are reproduced exactly by
+construction; Tmax is reproduced for the eye-drop groups by the back-solved
+absorption rate.
+
+```{r pknca}
+run_nca <- function(spec_rows, route) {
+  conc <- profiles |>
+    dplyr::filter(label %in% spec_rows$label, !is.na(Cc)) |>
+    dplyr::transmute(id = as.integer(factor(label)), treatment = label, time, Cc)
+  dose_df <- spec_rows |>
+    dplyr::transmute(id = as.integer(factor(label)), treatment = label,
+      time = 0, amt = dose)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = route)
+  intervals <- data.frame(start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+iv_spec <- model_spec |> dplyr::filter(route == "IV")
+ed_spec <- model_spec |> dplyr::filter(route == "eye drop")
+nca_iv <- run_nca(iv_spec, "intravascular")
+nca_ed <- run_nca(ed_spec, "extravascular")
+
+pub_iv <- published |>
+  dplyr::filter(label %in% iv_spec$label) |>
+  dplyr::transmute(treatment = label, cmax = c0_pub, aucinf.obs = aucinf_pub * 1000,
+    half.life = thalf_pub)
+pub_ed <- published |>
+  dplyr::filter(label %in% ed_spec$label) |>
+  dplyr::transmute(treatment = label, cmax = cmax_pub, tmax = tmax_pub,
+    aucinf.obs = aucinf_pub * 1000, half.life = thalf_pub)
+
+cmp_iv <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_iv, reference = pub_iv, by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*min/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_iv,
+  caption = "IV groups: NCA of the typical-value profile vs. Table 2/3 (cmax = C0). * differs by >20%."
+)
+
+cmp_ed <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ed, reference = pub_ed, by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "min", aucinf.obs = "ng*min/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ed,
+  caption = "Eye-drop groups: NCA of the typical-value profile vs. Table 2/3. * differs by >20%."
+)
+
+# Deterministic implementation gates: the NCA of the solved profile must recover
+# each model's own closed-form AUC0-inf = Dose/CL (exact by construction;
+# extrapolation beyond the last sample leaves a few percent) and, for the
+# eye-drop groups, the back-solved Tmax.
+model_auc <- secondary |>
+  dplyr::transmute(treatment = label, aucinf_model_ngmin = aucinf_model * 1000)
+iv_tab <- as.data.frame(nca_iv) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(model_auc, by = "treatment")
+ed_tab <- as.data.frame(nca_ed) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(model_auc, by = "treatment")
+
+ed_tmax_pub <- published$tmax_pub[match(ed_tab$treatment, published$label)]
+stopifnot(
+  all(abs(iv_tab$aucinf.obs / iv_tab$aucinf_model_ngmin - 1) < 0.03),
+  all(abs(ed_tab$aucinf.obs / ed_tab$aucinf_model_ngmin - 1) < 0.03),
+  all(abs(ed_tab$tmax / ed_tmax_pub - 1) < 0.05)
+)
+```
+
+The AUC0-inf and (IV) C0 columns match the Tables to rounding. The starred rows
+are discussed below: the rabbit terminal half-lives and the eye-drop model Cmax
+values differ from the separately-tabulated NCA readouts because both sides are
+means of individual nonlinear transforms, and the compartmental peak differs
+from a sparse observed Cmax.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Tables 2 and 3 report the group
+  mean and SE of individual WinNonlin two-compartment fits, not population
+  typical values. No between-animal variances or residual-error magnitude were
+  reported, so each model is packaged as a fixed-parameter typical animal with
+  no random effects and `propSd` fixed at 0. The Table SEs describe the spread
+  of the per-animal estimates and are not encoded.
+- **One model per dose group.** CK41016 has dose-nonlinear elimination in rats,
+  so the authors fitted each dose/route group separately. Each fitted group is
+  packaged as its own typical-value model (three rat IV, two rat eye drop, one
+  rabbit IV, one rabbit eye drop). No single Michaelis-Menten model is imposed:
+  the authors fitted linear two-compartment models group by group, and that
+  structure is replicated.
+- **Apparent eye-drop parameters.** Table 2/3 footnotes state the eye-drop
+  clearances and volumes are apparent (CL/F, CLD/F, V/F, V2/F). The absolute
+  bioavailability was 31.53% and 28.18% (rat) and 58.72% (rabbit). The dose is
+  given into the depot with bioavailability 1 so that the apparent parameters
+  reproduce the observed plasma exposure (AUC0-inf = Dose / (CL/F) exactly); F
+  is folded into the apparent disposition and is not a separate parameter.
+- **Absorption rate back-solved.** The WinNonlin eye-drop fits estimated an
+  absorption rate that Tables 2/3 do not report. `ka` is back-solved by the
+  maintainers so the two-compartment first-order-absorption model reproduces the
+  reported Tmax (rat 4.30 and 4.40 min, rabbit 15.39 min) given the apparent
+  disposition. In every case the back-solved `ka` far exceeds the slow
+  disposition rate alpha, so there is no flip-flop ambiguity, and the resulting
+  Tmax matches to within 1%.
+- **Eye-drop model Cmax vs observed Cmax.** The model's peak concentration
+  (reached at the fitted Tmax) is not the same quantity as the sparsely sampled
+  observed mean Cmax in Tables 2/3: for the rat eye-drop groups the model peak
+  exceeds the observed sampled maximum (the true peak falls between the 2 and 5
+  min samples), and for the rabbit eye drop the diffuse apparent peripheral
+  volume lowers the peak below the observed value. The exposure (AUC0-inf) and
+  Tmax, which are robust, match.
+- **Rabbit terminal half-lives.** The rabbit disposition estimates are poorly
+  identified over the short sampling windows (240 min). The terminal half-life
+  implied by the packaged disposition means (183 min IV, ~281 min eye drop)
+  differs from the separately-tabulated mean t1/2 (104.38 and 88.45 min, SE
+  57.41 and 32.13), because both are means of individual nonlinear transforms.
+  The four disposition means are taken as the primary set, as in WinNonlin's
+  own primary parameterisation.
+- **Units.** Clearances are per kg in mL/min/kg and volumes per kg in L/kg as
+  published, so doses are entered in ug/kg; `central / vc` is then ug/L = ng/mL,
+  the unit of the UPLC-MS/MS assay. Table 2/3 display C0 and Cmax in ug/mL
+  (e.g. rat IV 350.80 C0 = 0.33 ug/mL = 330 ng/mL).
+- **Not packaged.** The UPLC-MS/MS method validation (Table 1, Figures 1-2), the
+  tissue-to-plasma partition coefficients (Figures 5 and 8) and the Caco-2
+  efflux-transport assay (Table 4) are experimental readouts, not pharmacometric
+  models.
+- **Errata.** No correction notice for this article was found in Europe PMC or
+  on the journal site (checked 2026-12-25).
