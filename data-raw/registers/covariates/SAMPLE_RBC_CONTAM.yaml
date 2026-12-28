@@ -1,0 +1,23 @@
+names:
+- SAMPLE_RBC_CONTAM
+type: binary
+scope: general
+units: (binary)
+description: 1 = the cell-fraction sample (e.g. a PBMC pellet) was visibly contaminated
+  with erythrocytes; 0 = no significant contamination. Per-observation (record-level)
+  sample-quality flag that switches an estimated dilution or bias factor on the predicted
+  cell-fraction concentration when the isolation protocol omitted an erythrocyte-lysis
+  step.
+reference_category: 0 (no significant erythrocyte contamination).
+example_models: Agergaard_2025_tacrolimus.R
+notes: 'Member of the per-observation `SAMPLE_<qualifier>` family (`SAMPLE_INTENSIVE`,
+  `SAMPLE_PREDOSE`, `SAMPLE_CAPILLARY`, `SAMPLE_WHOLEBLOOD` / `SAMPLE_DBS`). Unlike
+  `SAMPLE_INTENSIVE` and `SAMPLE_CAPILLARY`, which select a residual-error magnitude,
+  this flag moves the *predicted* value, so it must be supplied on every observation
+  record of the affected matrix and is ignored on records of other matrices. Distinct
+  from `HCT` / `RBC` (physiological quantities of the subject) and from haemolysis
+  flags: the defect is intact erythrocytes carried into the cell pellet, not lysed
+  haemoglobin in plasma. Within-subject variation is expected.'
+gloss: canonical for per-observation erythrocyte-contamination flag on a cell-fraction
+  sample
+section: Formulation / assay / study

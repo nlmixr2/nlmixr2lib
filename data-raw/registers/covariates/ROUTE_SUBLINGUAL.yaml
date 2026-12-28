@@ -1,0 +1,22 @@
+names:
+- ROUTE_SUBLINGUAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oromucosal dose was directed under the tongue (sublingual), 0
+  = into the buccal cavity. Per-dose-record indicator for oromucosal products whose
+  absorption rate depends on where in the mouth the dose is placed.
+reference_category: 0 (buccal administration, the standard use of the Nicorette QuickMist
+  mouth spray in Olsson Gisleskog 2021).
+source_aliases:
+- alias: TMT
+  note: '`TMT` (`TMT.EQ.9003`, control-stream flag `FLAG_KA`) -- Olsson Gisleskog
+    2021 ESM mouth-spray control stream.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_mouthspray.R
+notes: Follows the `ROUTE_*` policy of documenting the reference route explicitly.
+  Complementary to `ROUTE_VAGINAL` (vaginal vs buccal), which also takes buccal as
+  its reference but contrasts a different site. Only the absorption rate switches
+  in the founding model; the fraction swallowed and the bioavailabilities do not.
+gloss: canonical for sublingual-vs-buccal oromucosal administration indicator
+section: Formulation / assay / study

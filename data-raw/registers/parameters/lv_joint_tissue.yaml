@@ -1,0 +1,14 @@
+names:
+- lv_joint_tissue
+type: log-transformed-pk
+role: Volume of the `joint_tissue` compartment (volume). The bare form `v_joint_tissue`
+  is used inside `model()`.
+source_aliases:
+- alias: V3
+  note: '`V3` -- Liu 2026 Table II (''theta V3, L'' = 0.076).'
+  from: bullet
+example_models: Liu_2026_vancomycin.R
+notes: Member of the `lv_<compartment>` family. Ratified 2026-12-23 with the Liu 2026
+  extraction.
+gloss: canonical log-transformed intra-articular tissue volume
+section: Paper-named mechanistic parameters

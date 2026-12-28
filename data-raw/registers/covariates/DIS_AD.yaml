@@ -1,0 +1,41 @@
+names:
+- DIS_AD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant with Alzheimer's disease (clinical AD diagnosis), 0 =
+  non-AD subject (typically healthy volunteer pooled in the source analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-AD subject; the complement group is paper-defined -- for
+  Perez-Ruixo 2025 the reference is the pooled healthy-volunteer cohort; for Reeves
+  2016 it is the Group 1 healthy older-adult single-dose cohort).
+source_aliases:
+- alias: group
+  note: '`group` (Reeves 2016: Group 2 AD steady-state cohort vs Group 1 healthy older-adult
+    cohort); source NONMEM control streams typically use ad-hoc names (e.g., `AD`,
+    `STATUS`, `DISGRP`).'
+  from: header
+- alias: AD
+  note: '`group` (Reeves 2016: Group 2 AD steady-state cohort vs Group 1 healthy older-adult
+    cohort); source NONMEM control streams typically use ad-hoc names (e.g., `AD`,
+    `STATUS`, `DISGRP`).'
+  from: header
+- alias: STATUS
+  note: '`group` (Reeves 2016: Group 2 AD steady-state cohort vs Group 1 healthy older-adult
+    cohort); source NONMEM control streams typically use ad-hoc names (e.g., `AD`,
+    `STATUS`, `DISGRP`).'
+  from: header
+- alias: DISGRP
+  note: '`group` (Reeves 2016: Group 2 AD steady-state cohort vs Group 1 healthy older-adult
+    cohort); source NONMEM control streams typically use ad-hoc names (e.g., `AD`,
+    `STATUS`, `DISGRP`).'
+  from: header
+example_models:
+- PerezRuixo_2025_posdinemab.R
+- Reeves_2016_amisulpride.R
+notes: 'Used when a population PK/PD model pools healthy volunteers with Alzheimer''s
+  disease patients and the AD-vs-HV contrast is retained as a covariate on a target-related
+  parameter (e.g., baseline p-tau, baseline p217+tau) or group-specific residual error.
+  Scope: specific because the complement reference category is paper-defined.'
+gloss: canonical for Alzheimer's disease patient indicator
+section: Disease state (cross-population indicators)

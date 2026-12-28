@@ -1,0 +1,40 @@
+names:
+- STUDY_MOV_PHASE23
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the NHC observation record originates from one of the three trials
+  in participants with COVID-19 -- MK-4482-006 (phase IIa, n = 66), MK-4482-001 /
+  MOVe-IN (phase II hospitalized, n = 196) or MK-4482-002 / MOVe-OUT (phase II/III
+  non-hospitalized, n = 845) -- all of which used sparse outpatient or ward sampling
+  of 1-5 samples per participant taken around the ninth or tenth dose; 0 = the record
+  originates from the phase I trial MK-4482-004 (100 healthy adults, dense in-clinic
+  sampling of 7-26 samples per participant). Used to switch the proportional residual-error
+  magnitude per study phase.
+reference_category: 0 (phase I trial MK-4482-004 observation).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` (the trial identifier; the phase I trial is MK-4482-004) -- used
+    in `Bihorel_2023_molnupiravir.R`. Bihorel 2023 Results, "Base structural model
+    development using phase I (stage 1) and phase II data (stage 2)", lists "distinct
+    residual variability models being estimated for the phase I and II studies" among
+    the stage-2 refinements, and Table 2 carries the two magnitudes on rows labelled
+    "Phase I trials" and "Phase II/III trials".'
+  from: bullet
+example_models: Bihorel_2023_molnupiravir.R
+notes: 'A record-level study-design property, not a subject-level covariate: it selects
+  only a residual-error magnitude, so it affects the simulated observation and not
+  the typical-value or individual-prediction profile. Nearly collinear with hospitalization
+  and disease status in the Bihorel 2023 data set -- every phase II/III participant
+  has COVID-19 and every phase I participant is healthy -- but no disease covariate
+  survived the structural covariate search in that paper, so this indicator is the
+  only place the phase distinction enters the model. The roughly twofold higher residual
+  variability tracks the sampling scheme: 72.8% of the pooled population contributed
+  at most two samples, essentially all of them from the phase II/III trials. Follows
+  the paper-specific `STUDY_<drug>_<phase>` convention; the closest analogue is `STUDY_NMV_PHASE23`,
+  the same construct for the Chan 2023 nirmatrelvir COVID-19 antiviral pooled analysis,
+  which likewise splits phase I dense sampling from phase II/III sparse sampling.
+  `MOV` is the conventional abbreviation for molnupiravir, matching `NMV` for nirmatrelvir.'
+gloss: canonical for phase II / phase II-III trial cohort indicator in the Bihorel
+  2023 molnupiravir pooled analysis
+section: Formulation / assay / study

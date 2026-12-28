@@ -1,0 +1,19 @@
+names:
+- DILUTION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = drug diluted (Soehoel 2022 study D2213C00001), 0 = not diluted.
+reference_category: 0 (not diluted).
+source_aliases:
+- alias: dilution
+  note: '`dilution` (same orientation, no value transformation) -- the spelling used
+    in `Soehoel_2022_tralokinumab.R`''s source paper, recorded in that model''s `source_name`
+    field.'
+  from: bullet
+example_models: Soehoel_2022_tralokinumab.R
+notes: Renamed from the source's lower-case `dilution` on 2026-09-09, when the ALL-CAPS
+  convention became machine-enforced; the covariate-effect parameters keep the lower-cased
+  covariate token (`e_dilution_<param>`) as the whole `e_<cov>_<param>` family does.
+gloss: canonical for diluted-drug-product indicator
+section: Formulation / assay / study

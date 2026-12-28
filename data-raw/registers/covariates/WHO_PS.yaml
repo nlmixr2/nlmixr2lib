@@ -1,0 +1,46 @@
+names:
+- WHO_PS
+type: continuous
+type_qualifier: semantically ordinal but treated as continuous in the covariate model
+scope: general
+units: (score)
+description: 'World Health Organization (WHO) performance-status integer score, identical-by-construction
+  with the Eastern Cooperative Oncology Group (ECOG) PS per the Oken 1982 cross-walk
+  (Am J Clin Oncol 5:649-655). Scale: 0 = fully active / asymptomatic, 1 = ambulatory
+  and able to do light work, 2 = ambulatory and capable of all self-care but unable
+  to work, 3 = bedridden > 50% of waking hours, 4 = completely disabled / bedridden,
+  5 = dead. Used as a continuous-numeric covariate when the source paper enters the
+  integer score directly into a linear / exponential / power covariate model (e.g.
+  `CL ~ (1 - theta_PS * WHO_PS)` or `CL ~ exp(theta_PS * WHO_PS)`) rather than binarizing
+  into `ECOG_GE1` / `ECOG_GE2`. Time-fixed per subject in the typical baseline-PS
+  application; document time-varying use in per-model `notes`. Units: integer score;
+  document the empirical range and reference value in `covariateData[[WHO_PS]]$notes`.'
+source_aliases:
+- alias: PS
+  note: '`PS` -- WHO performance status integer; used in `Leger_2004_topotecan.R`
+    and historically in Mould 2002 and Gallo 2000 topotecan popPK papers (cited by
+    Leger 2004) using the same linear-ordinal form.'
+  from: bullet
+- alias: ECOG
+  note: '`ECOG` -- equivalent ECOG performance status integer.'
+  from: bullet
+- alias: PERF
+  note: '`PERF` -- common NONMEM column header for the ordinal performance-status
+    integer.'
+  from: bullet
+example_models: Leger_2004_topotecan.R
+notes: 'Reference: used with linear or power scaling. Reference value observed: `WHO_PS
+  = 0` (Leger 2004 reference patient implicit; the typical CL formula `(1 - 0.12 *
+  WHO_PS)` evaluates to 1 at `WHO_PS = 0`). Distinct from `ECOG_GE1` / `ECOG_GE2`
+  (binary indicators used when the source paper collapses the ordinal score). Use
+  `WHO_PS` when the paper retains the integer score in a linear / exponential / power
+  covariate form. If a future paper provides the ordinal integer column but binarizes
+  the effect downstream, derive `ECOG_GE1 = as.integer(WHO_PS >= 1)` and `ECOG_GE2
+  = as.integer(WHO_PS >= 2)`; do not duplicate the same patient-level integer under
+  two columns. WHO and ECOG PS are operationally identical and cross-walked one-to-one
+  per Oken 1982 (Am J Clin Oncol 5:649-655); the canonical name `WHO_PS` is chosen
+  because the founding example (Leger 2004) names it as WHO performance status. Scope
+  general because ordinal-linear PS is the dominant historical NONMEM covariate-model
+  form for oncology popPK papers and is likely to recur in future extractions.'
+gloss: canonical for ordinal-numeric performance-status integer (WHO / ECOG)
+section: Oncology

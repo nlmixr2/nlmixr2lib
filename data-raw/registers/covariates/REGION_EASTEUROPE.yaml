@@ -1,0 +1,30 @@
+names:
+- REGION_EASTEUROPE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled at a study site in the Eastern European region,
+  0 = enrolled elsewhere. Multi-country regional grouping (broader than a single-country
+  `REGION_<COUNTRY>` indicator, narrower than a Rest-of-World `REGION_ROW` bucket).
+  The exact country membership is protocol-specific and must be documented in per-model
+  `covariateData[[REGION_EASTEUROPE]]$notes`. **Distinct from `REGION_EUROPE`, not
+  a synonym of it:** multi-regional trials routinely define Eastern Europe and (western)
+  Europe as two separate levels of one region variable, and folding one into the other
+  silently merges two arms the source fitted apart.
+reference_category: 0 (any non-Eastern-European region).
+source_aliases:
+- alias: EE
+  note: '`EE` -- used in `Jin_2025_benralizumab_aaer.R` (Jin 2025 Resource 17 row
+    `beta_Base, EE`).'
+  from: bullet
+example_models:
+- Jin_2025_benralizumab_aaer.R
+- Chan_2020_fenebrutinib_acr.R
+notes: 'Scope `specific`, matching every other member of the `REGION_*` family. Same
+  sub-continental grain as `REGION_EASTASIA`, which is its closest structural sibling.
+  As with `REGION_EASTASIA`, keep this column distinct from the `RACE_*` family: it
+  records where a subject was enrolled, not self-reported race, and a source may find
+  one significant and the other not (Jin 2025 retains both `REGION_EASTEUROPE` on
+  the exacerbation baseline and `RACE_CHINESE` on the exacerbation Emax).'
+gloss: canonical for Eastern European region-of-enrollment study-site indicator
+section: Geographic / enrollment-country indicators

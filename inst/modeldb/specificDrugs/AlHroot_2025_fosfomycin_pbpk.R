@@ -69,7 +69,7 @@ AlHroot_2025_fosfomycin_pbpk <- function() {
     qc <- fixed(336); label("Cardiac output, QC (L/h)") # Table 1 QC = 336 L/hr
     v_plasma <- fixed(3); label("Plasma volume, Vp (L)") # Table 1 Vp = 3 L
     v_other <- fixed(66); label("Residual (all other organs) tissue volume, Vresidual (L)") # Table 1 Vresidual = 66 L
-    v_is_lung <- fixed(0.3); label("Lung interstitial fluid volume, VISF (L)") # Table 1 VISF = 0.3 L
+    v_lung_interstitial <- fixed(0.3); label("Lung interstitial fluid volume, VISF (L)") # Table 1 VISF = 0.3 L
     v_lung <- fixed(0.7); label("Lung tissue volume, VLung (L)") # Table 1 VLung = 0.7 L
     v_elf <- fixed(0.026); label("Epithelial lining fluid volume, VELF (L)") # Table 1 VELF = 0.026 L
     v_alveolar_macrophage <- fixed(0.0026); label("Alveolar macrophage volume, VAMs (L)") # Table 1 VAMs = 0.0026 L
@@ -114,7 +114,7 @@ AlHroot_2025_fosfomycin_pbpk <- function() {
     # Concentrations driving the exchange terms. Tissue terms are divided by
     # their partition coefficient, as in Equations 1-6.
     c_plasma <- plasma / v_plasma
-    c_is_lung <- is_lung / v_is_lung
+    c_is_lung <- is_lung / v_lung_interstitial
     c_lung_free <- lung / (v_lung * kp_lung)
     c_elf_free <- elf / (v_elf * kp_elf)
     c_other_free <- other / (v_other * kp_other)

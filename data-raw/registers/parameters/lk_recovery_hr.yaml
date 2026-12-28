@@ -1,0 +1,23 @@
+names:
+- lk_recovery_hr
+- k_recovery_hr
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which heart rate falls from its pre-treatment
+  level `rbase` toward the recovered level `rmin_hr` as the disease resolves on treatment:
+  `hr(t) = rmin_hr + (rbase - rmin_hr) * exp(-k_recovery_hr * t)`, with `t` the time
+  since the start of treatment. Log-transformed `ini()` primary is `lk_recovery_hr`.'
+source_aliases:
+- alias: Tprog
+  note: '`Tprog` -- Vongjarudech 2025 Eq. 2 and Table 2, printed as the half-life
+    of the recovery (7.74 weeks); `k_recovery_hr = log(2) / Tprog`. Supplement S3
+    `KPROG = LOG(2)/TPROG`.'
+  from: bullet
+example_models: Vongjarudech_2025_bedaquiline_hr.R
+notes: 'The heart-rate member of the `lk_recovery_<output>` family of `lk_recovery_te`
+  and `lk_recovery_egfr`. The source estimated a half-life with no random effect,
+  which the `lcl_exp_thalf` ruling allows to be carried as the rate; keep the printed
+  half-life visible in the `ini()` expression so the source value can be read off.
+  Not a drug effect: the decline is the tachycardia of active tuberculosis resolving,
+  and the same model applies to the placebo arm.'
+gloss: canonical rate constant for disease-driven recovery of heart rate
+section: Paper-named mechanistic parameters

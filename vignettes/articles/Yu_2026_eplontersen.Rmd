@@ -1,0 +1,466 @@
+---
+title: "Eplontersen (Yu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eplontersen (Yu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yu_2026_eplontersen"))$reference`
+* Description (PopPK/PD): `r rxode2::rxode(readModelDb("Yu_2026_eplontersen"))$description`
+* Description (C-QTc): `r rxode2::rxode(readModelDb("Yu_2026_eplontersen_ddQTcF"))$description`
+* Article: <https://doi.org/10.1002/jcph.70276>
+
+Yu 2026 summarises the clinical pharmacology of eplontersen, a
+GalNAc3-conjugated 2'-MOE antisense oligonucleotide that lowers
+transthyretin (TTR) production in hepatocytes and is approved at 45 mg
+subcutaneously once every 4 weeks (Q4W) for hereditary transthyretin
+amyloidosis with polyneuropathy (ATTRv-PN). It contributes two models to
+nlmixr2lib:
+
+* `Yu_2026_eplontersen` -- the integrated population PK and PK/PD model
+  (pooled phase 1 and phase 3 data), and
+* `Yu_2026_eplontersen_ddQTcF` -- the concentration-QTc model fitted to the
+  first-in-human study.
+
+The PopPK/PD model updates `Diep_2022_eplontersen`, the earlier
+healthy-volunteer model that Yu 2026 names as its structural starting point.
+
+**The paper prints only typical values.** Covariate coefficients,
+between-subject variability and residual error of both models are deferred to
+Ueckert et al. (PAGE 2026), which is not available. Both models are therefore
+typical-value models, and every check below is a deterministic typical-value
+check.
+
+# Population
+
+The PopPK and PopPK/PD models were fitted to pooled data from four studies
+(Methods and Table S1):
+
+* Study 1 (NCT03728634): first-in-human, randomized, placebo-controlled dose
+  escalation in 47 healthy adults in Canada -- 45, 60 or 90 mg Q4W for 4 doses
+  (10 active per cohort) or a single 120 mg dose (9 active); 8 placebo.
+* Study 2 (NCT04302064): single ascending dose (45, 60, 90 mg; 6 active per
+  cohort) in 24 healthy adults of Japanese descent.
+* Study 3: 3-period crossover bioequivalence study of three 45 mg
+  presentations (vial and syringe, prefilled syringe with safety device,
+  autoinjector) in 57 healthy adults.
+* Study 4 (NCT04136184, NEURO-TTRansform): open-label phase 3 study in adults
+  with ATTRv-PN, 45 mg Q4W for up to 85 weeks (144 in the eplontersen arm).
+
+PK samples at and after the onset of anti-drug antibodies were excluded from
+the PopPK analysis, and placebo participants were excluded from the PopPK/PD
+analysis. The demographics of the pooled analysis dataset are not printed. The
+concentration-QTc model used Study 1 only.
+
+```{r population}
+str(readModelDb("Yu_2026_eplontersen")()$population)
+```
+
+# Source trace
+
+All PopPK/PD values come from the Results section "Population PK, PKPD
+Analysis and Exposure-Response Analysis", which gives the estimates in prose
+(the paper has no parameter table).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure | 2-cmt, parallel first-order + 3-transit absorption, linear + Michaelis-Menten elimination | Results, PopPK paragraph |
+| `lka` (ka1, slow first-order) | 0.178 1/h | Results ('0.178 (3.0%) per hour') |
+| `lka_depot2` (ka2, fast transit) | 0.607 1/h | Results ('0.607 (5.15%) per hour') |
+| `lfdepot` (fraction by slow pathway) | 0.814, fixed | Results ('fixed from prior model') |
+| `lvc` (Vc/F) | 12.9 L | Results ('12.9 (5.8%) L') |
+| `lvp` (Vp/F) | 11,100 L, fixed | Results ('fixed from prior model') |
+| `lcl` (CL/F) | 6.94 L/h | Results ('6.94 (8.0%) L/h') |
+| `lq` (Q/F) | 14.8 L/h, fixed | Results (no RSE printed) |
+| `lvmax` (Vmax) | 0.366 mg/h | Results ('0.366 (10.3%) mg/h') |
+| `lkm` (Km) | 2.87 ng/mL | Results ('2.87 (11.7%) ng/mL') |
+| PD structure | indirect response, Imax inhibition of zero-order TTR production | Results, PopPK/PD paragraph |
+| `imax` | 0.957 | Results ('95.7% (0.8%)') |
+| `lec50` | 0.0455 ng/mL | Results ('0.0455 (9.5%) ng/mL') |
+| `lrbase` (baseline TTR) | 20.4 mg/dL | Results ('20.4 (2.0%) mg/dL') |
+| `lkout` | 0.00314 1/h | Results ('0.00314 (6.5%) per hour') |
+| `propSd`, `propSd_ttr` | fixed(0) | not reported |
+| ddQTcF equation | `0.66 + 0.0019 * C` | Figure 4 caption; Results 'QT/QTc Prolongation Potential' |
+| `e0` | 0.66 ms | Figure 4 caption |
+| `slope` | 0.0019 ms per ng/mL | Figure 4 caption; Results (90% CI -0.0028 to 0.0065) |
+| `addSd` (ddQTcF) | fixed(0) | not reported |
+
+# Simulation design
+
+Each SC dose is entered twice, once into `depot` (the slow first-order
+pathway) and once into `depot2` (the fast transit pathway); the model's
+`f(depot) <- fdepot` and `f(depot2) <- 1 - fdepot` split the dose 0.814 /
+0.186. Observations are made on the `central` state with `dvid = 1`; rxode2
+returns `Cc` (ng/mL) and `ttr` (mg/dL) on every observation row.
+
+```{r events}
+mod <- readModelDb("Yu_2026_eplontersen")
+mod_tv <- rxode2::zeroRe(mod)
+
+tau <- 28 * 24
+
+make_regimen <- function(id, dose, n_doses, obs_times, regimen) {
+  dose_times <- (seq_len(n_doses) - 1) * tau
+  doses <- tidyr::crossing(
+    time = dose_times,
+    cmt = c("depot", "depot2")
+  ) |>
+    mutate(amt = dose, evid = 1L, dvid = NA_integer_)
+  obs <- tibble(time = obs_times, cmt = "central", amt = 0, evid = 0L, dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(id = id, regimen = regimen) |>
+    arrange(time, desc(evid))
+}
+
+dense <- function(t0) t0 + c(seq(0, 12, by = 0.25), seq(13, 24, by = 1))
+```
+
+# Steady state at 45 mg Q4W against the printed population estimates
+
+Yu 2026 prints population estimates after 45 mg Q4W in patients with ATTRv-PN:
+AUC0-tau,ss 1.950 ug h/mL, Cmax,ss 0.218 ug/mL, Ctrough,ss 0.000200 ug/mL, and
+a TTR reduction at Ctrough,ss of 83.1%, reached by 17 weeks. A 70 kg typical
+subject is dosed for 26 doses (two years, about 30 terminal half-lives) and the
+last interval is analysed with PKNCA.
+
+```{r ss}
+n_ss <- 26
+t_last <- (n_ss - 1) * tau
+obs_ss <- sort(unique(c(
+  seq(0, t_last, by = 24),
+  (0:(n_ss - 1)) * tau,
+  t_last + c(seq(0, 12, by = 0.05), seq(12, tau, by = 2))
+)))
+ev_ss <- make_regimen(1L, 45, n_ss, obs_ss, "45 mg Q4W")
+# rxSolve drops the id column for a single-subject solve; restore it.
+sim_ss <- rxode2::rxSolve(mod_tv, events = ev_ss, keep = "regimen",
+                          returnType = "data.frame") |>
+  dplyr::mutate(id = 1L)
+
+conc_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc), time >= t_last) |>
+  dplyr::mutate(Cc_ugml = Cc / 1000) |>
+  dplyr::select(id, time, Cc_ugml, regimen) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE)
+dose_ss <- ev_ss |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::mutate(amt = 45) |>
+  dplyr::select(id, time, amt, regimen)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc_ugml ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | regimen + id),
+  intervals = data.frame(start = t_last, end = t_last + tau,
+                         cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE)
+))
+
+published_ss <- tibble::tribble(
+  ~regimen,    ~cmax, ~auclast, ~clast.obs,
+  "45 mg Q4W", 0.218, 1.950,    0.000200
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss, reference = published_ss, by = "regimen",
+  params = c("cmax", "auclast", "clast.obs"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ss, caption = paste(
+  "Typical-value steady state after 45 mg Q4W vs. the population estimates",
+  "printed in Yu 2026 Results. AUC is AUC0-tau,ss; Clast is the end-of-interval",
+  "(trough) concentration. * differs from reference by >20%."
+))
+```
+
+```{r ss-gate}
+res_ss <- as.data.frame(nca_ss$result)
+get_ss <- function(p) res_ss$PPORRES[res_ss$PPTESTCD == p]
+pd_ss <- sim_ss |> dplyr::filter(!is.na(Cc))
+red_trough <- 100 * (1 - pd_ss$ttr[pd_ss$time == t_last + tau][1] / 20.4)
+red_17wk <- 100 * (1 - pd_ss$ttr[pd_ss$time == 17 * 7 * 24][1] / 20.4)
+cat(sprintf(
+  "AUC0-tau,ss %.3f (1.950), Cmax,ss %.4f (0.218), Ctrough,ss %.6f (0.000200) ug/mL\nTTR reduction at Ctrough,ss %.1f%% (83.1%%); at week 17 %.1f%%\n",
+  get_ss("auclast"), get_ss("cmax"), get_ss("clast.obs"), red_trough, red_17wk
+))
+# Deterministic typical-value solve against the paper's own model-derived
+# population estimates. A mis-transcribed clearance, volume, Km or transit
+# count moves these by tens of percent (dosing straight into transit1 raises
+# Cmax,ss by 12%); the residual 2% is the rounding of the printed estimates.
+stopifnot(
+  abs(get_ss("auclast") / 1.950 - 1) < 0.05,
+  abs(get_ss("cmax") / 0.218 - 1) < 0.05,
+  abs(get_ss("clast.obs") / 0.000200 - 1) < 0.05,
+  abs(red_trough - 83.1) < 3
+)
+```
+
+The typical-value steady state reproduces the printed AUC0-tau,ss, Cmax,ss and
+Ctrough,ss within about 2%. The simulated TTR reduction at trough (about 82%)
+is about 1 percentage point below the printed 83.1%; Yu 2026 does not say
+whether its figure is a typical-value or a population-median prediction, and a
+population median over individuals with between-subject variability need not
+equal the typical-value prediction.
+
+# Single and multiple doses in healthy participants (Figure 1, Table 1)
+
+Figure 1 of Yu 2026 shows median Study 1 profiles over 0-24 h after the first
+dose (single- and multiple-dose cohorts) and after the last dose (Day 85) of
+the Q4W cohorts. The typical-value profiles for the same regimens follow.
+
+```{r fig1}
+regimens <- tibble::tribble(
+  ~id, ~dose, ~n_doses, ~regimen,
+  1L,  45,    4L,       "45 mg Q4W",
+  2L,  60,    4L,       "60 mg Q4W",
+  3L,  90,    4L,       "90 mg Q4W",
+  4L,  120,   1L,       "120 mg single"
+)
+obs_p1 <- sort(unique(c(dense(0), dense(3 * tau), seq(0, 176 * 24, by = 24))))
+ev_p1 <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_regimen(regimens$id[i], regimens$dose[i], regimens$n_doses[i],
+               obs_p1, regimens$regimen[i])
+}))
+stopifnot(!anyDuplicated(unique(ev_p1[, c("id", "time", "evid", "cmt")])))
+sim_p1 <- rxode2::rxSolve(mod_tv, events = ev_p1, keep = "regimen",
+                          returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc))
+
+sim_p1 |>
+  dplyr::filter(time <= 24 | (time >= 3 * tau & time <= 3 * tau + 24)) |>
+  dplyr::mutate(
+    panel = ifelse(time <= 24, "(a) first dose, 0-24 h", "(b) Day 85 dose, 0-24 h"),
+    tad = ifelse(time <= 24, time, time - 3 * tau)
+  ) |>
+  dplyr::filter(!(panel == "(b) Day 85 dose, 0-24 h" & regimen == "120 mg single")) |>
+  ggplot(aes(tad, Cc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  labs(x = "Time after dose (h)", y = "Eplontersen Cc (ng/mL)", colour = NULL,
+       caption = "Typical-value replication of Figure 1 of Yu 2026.")
+```
+
+PKNCA on the 45 mg Q4W typical-value profile is compared with the geometric
+means of Table 1: Study 1 (healthy participants, AUC0-24 after the first and
+the Day 85 dose) and Study 4 (patients with ATTRv-PN, AUC0-6 after the first
+dose and at Day 449, by which time the trough is at steady state).
+
+```{r nca-p1}
+p1_45 <- sim_p1 |>
+  dplyr::filter(regimen == "45 mg Q4W") |>
+  dplyr::mutate(Cc_ugml = Cc / 1000) |>
+  dplyr::select(id, time, Cc_ugml)
+conc_tab1 <- dplyr::bind_rows(
+  p1_45 |> dplyr::filter(time <= 24) |>
+    dplyr::mutate(treatment = "Study 1 Day 1"),
+  p1_45 |> dplyr::filter(time >= 3 * tau, time <= 3 * tau + 24) |>
+    dplyr::mutate(treatment = "Study 1 Day 85"),
+  p1_45 |> dplyr::filter(time <= 24) |>
+    dplyr::mutate(treatment = "Study 4 Day 1"),
+  conc_ss |> dplyr::filter(time <= t_last + 24) |>
+    dplyr::select(id, time, Cc_ugml) |>
+    dplyr::mutate(treatment = "Study 4 Day 449 (steady state)")
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+dose_tab1 <- tibble::tibble(
+  id = 1L, amt = 45,
+  treatment = c("Study 1 Day 1", "Study 1 Day 85", "Study 4 Day 1",
+                "Study 4 Day 449 (steady state)"),
+  time = c(0, 3 * tau, 0, t_last)
+)
+intervals_tab1 <- data.frame(
+  treatment = dose_tab1$treatment,
+  start = dose_tab1$time,
+  end = dose_tab1$time + c(24, 24, 6, 6),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_tab1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_tab1, Cc_ugml ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_tab1, amt ~ time | treatment + id),
+  intervals = intervals_tab1
+))
+published_tab1 <- tibble::tribble(
+  ~treatment,                       ~cmax, ~tmax, ~auclast,
+  "Study 1 Day 1",                  0.143, 2.01,  1.21,
+  "Study 1 Day 85",                 0.215, 3.00,  1.40,
+  "Study 4 Day 1",                  0.204, 2.17,  0.871,
+  "Study 4 Day 449 (steady state)", 0.201, 2.00,  0.829
+)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_tab1, reference = published_tab1, by = "treatment",
+    units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+    tolerance_pct = 20
+  ),
+  caption = paste(
+    "Typical value (70 kg) vs. geometric means (Tmax median) after 45 mg,",
+    "Yu 2026 Table 1. AUClast is AUC0-24 for Study 1 and AUC0-6 for Study 4.",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+Table 1 is descriptive NCA of small groups (10 participants in Study 1, 19-25
+in the Study 4 PK subgroup) with a wide spread (geometric CV 39-109% for
+Cmax), and it pools injection sites that the final model distinguishes with
+coefficients that are not printed: Study 1 Day 1 doses were in the arm and
+Day 85 doses in the abdomen, and Study 4 used the arm, the abdomen and the
+thigh (Table 1 footnotes). The comparison is shown for orientation and is not
+used as a gate; the gate is the steady-state check above, which compares the
+model with the paper's own model-derived estimates. The typical-value Cmax is
+within 11% of the Study 4 geometric means and of Study 1 Day 85, and its
+AUC0-24 after a single 45 mg dose is close to Study 2 (Cmax 0.307 ug/mL,
+AUC0-24 1.73 ug h/mL). It is above Study 1 Day 1, which used the arm, and its
+AUC0-6 is 27-35% above the Study 4 geometric means. The paper's population
+model gives AUC only over the whole dosing interval, and the packaged model
+reproduces that value, so the AUC0-6 comparison cannot separate a
+transcription error from the difference between a 70 kg typical patient and
+the Study 4 PK subgroup (whose weights are not reported; heavier patients have
+lower exposure). Its printed Cmax,ss of 0.218 ug/mL is itself 8% above the
+Day 449 geometric mean of 0.201 ug/mL. Table 1 also gives the Day 1 apparent
+clearance over 0-24 h as 37.3 L/h, well above the 6.94 L/h linear clearance:
+over the first day the drug leaves plasma mainly by distribution into the
+11,100 L peripheral volume.
+
+# Trough concentrations and TTR over time (Figures 2 and 3)
+
+```{r fig2-3}
+obs_long <- sort(unique(c(seq(0, 85 * 7 * 24, by = 24), (0:21) * tau)))
+ev_long <- make_regimen(1L, 45, 22L, obs_long, "45 mg Q4W")
+sim_long <- rxode2::rxSolve(mod_tv, events = ev_long, keep = "regimen",
+                            returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc))
+
+troughs <- sim_long |>
+  dplyr::filter(time %in% ((1:21) * tau)) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+ggplot(troughs, aes(time / 24, Cc)) +
+  geom_point() + geom_line() +
+  labs(x = "Day", y = "Trough eplontersen Cc (ng/mL)",
+       caption = "Typical-value replication of Figure 2 of Yu 2026 (ADA-negative).")
+
+# ADA-negative means of Figure 3a, digitised by the maintainers (read to
+# about +/-2 percentage points). Visit week w is study day 7 * (w - 1) + 1.
+fig3a <- tibble::tribble(
+  ~week, ~pct,
+  5,  -55, 9,  -68, 13, -72, 25, -80, 35, -84, 49, -82,
+  57, -82, 65, -82, 73, -82, 81, -82, 85, -84
+) |>
+  dplyr::mutate(time = (week - 1) * 7 * 24)
+
+ttr_long <- sim_long |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::mutate(pct = 100 * (ttr / 20.4 - 1))
+
+ggplot(ttr_long, aes(time / 24 / 7 + 1, pct)) +
+  geom_line() +
+  geom_point(data = fig3a, aes(week, pct), colour = "steelblue") +
+  labs(x = "Visit week", y = "Serum TTR, % change from baseline",
+       caption = paste("Line: typical value. Points: ADA-negative means",
+                       "digitised from Figure 3a of Yu 2026."))
+
+cmp3 <- fig3a |>
+  dplyr::left_join(ttr_long |> dplyr::select(time, sim = pct), by = "time")
+knitr::kable(cmp3 |> dplyr::select(week, observed = pct, simulated = sim),
+             digits = 1,
+             caption = "Serum TTR % change from baseline: Figure 3a vs. typical value.")
+# Plateau (week 25 onward): a wrong Imax, EC50 or baseline moves the
+# typical-value plateau by several percentage points.
+plateau <- dplyr::filter(cmp3, week >= 25)
+stopifnot(abs(mean(plateau$sim - plateau$pct)) < 4)
+```
+
+Ctrough accumulates over the first months and is at steady state by about
+Day 169, as Yu 2026 reports for ADA-negative patients. From week 25 the
+typical-value TTR reduction (about 82%) matches the observed means of
+Figure 3a. Before that the typical value falls faster than the observed means
+(about 64% against 55% at week 5, 80% against 72% at week 13): the observed
+points are means over patients whose turnover and potency vary, and a mean of
+individual curves approaches its plateau more slowly than the curve of the
+typical individual. The model's between-subject variability is not reported,
+so this cannot be checked further.
+
+# Concentration-QTc model (Figure 4)
+
+```{r fig4}
+mod_qt <- readModelDb("Yu_2026_eplontersen_ddQTcF")
+qt_grid <- tibble(id = 1L, time = seq_len(61) - 1,
+                  CP_EPLONTERSEN_NGML = seq(0, 600, by = 10),
+                  evid = 0L, amt = 0)
+sim_qt <- rxode2::rxSolve(rxode2::zeroRe(mod_qt), events = qt_grid,
+                          keep = "CP_EPLONTERSEN_NGML", returnType = "data.frame")
+ggplot(sim_qt, aes(CP_EPLONTERSEN_NGML, QTcF)) +
+  geom_line(colour = "red") +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  labs(x = "Eplontersen plasma concentration (ng/mL)",
+       y = "DeltaDeltaQTcF (ms)",
+       caption = "Typical-value replication of the Figure 4 regression line of Yu 2026.")
+
+pred_120 <- sim_qt$QTcF[sim_qt$CP_EPLONTERSEN_NGML == 500]
+pred_503 <- 0.66 + 0.0019 * 503
+cat(sprintf("Predicted DeltaDeltaQTcF at the 120 mg Cmax (503 ng/mL): %.2f ms (printed 1.59 ms)\n",
+            pred_503))
+# The printed prediction comes from the unrounded estimates; the rounded
+# intercept and slope reproduce it to the rounding of the slope (0.00005 ms
+# per ng/mL times 503 ng/mL = 0.025 ms).
+stopifnot(abs(pred_503 - 1.59) < 0.05,
+          abs(pred_120 - (0.66 + 0.0019 * 500)) < 1e-8)
+```
+
+# Assumptions and deviations
+
+- **Typical-value only.** Yu 2026 reports no covariate coefficients, no
+  between-subject variability and no residual error for either model; it
+  defers them to Ueckert et al. (PAGE 2026), which has not been obtained. The
+  models carry no etas and the residual-error magnitudes are `fixed(0)`. The
+  residual-error forms (proportional on `Cc` and `ttr`, additive on
+  DeltaDeltaQTcF) are placeholders, not the fitted forms.
+- **Covariates not encoded.** Body weight (reference 70 kg), race, eGFR,
+  injection site and drug-product presentation on PK, and body weight, sex,
+  race, disease status and the Val30Met variant on PD, are significant in the
+  final models but their coefficients are not printed. They are listed in each
+  model's `covariatesDataExcluded`. Yu 2026 gives only the weight effect's
+  consequences (at 92 kg AUC0-tau,ss -36%, Cmax,ss -46%, Ctrough,ss -26%; at
+  52 kg +47%, +88%, +22%, versus 70 kg). These cannot be inverted into
+  exponents without knowing which parameters carry weight.
+- **Q/F read as fixed.** Q/F = 14.8 L/h is printed without an RSE while every
+  estimated neighbour carries one, so the maintainers read it as fixed and
+  encoded `fixed(log(14.8))`. The authors tagged only the absorption fraction
+  and Vp/F as "fixed from prior model", so Q/F may instead be an estimate whose
+  RSE was omitted. The fixed status changes nothing in simulation.
+- **Vc/F.** The PopPK paragraph gives 12.9 L (RSE 5.8%); the ADME paragraph
+  quotes 12.2 L citing Ueckert et al. The PopPK estimate with an RSE is used.
+- **Transit chain length.** "3-transit compartment absorption" is encoded as
+  `depot2 -> transit1 -> transit2 -> transit3 -> central`, four first-order
+  transfers all at ka2. This reproduces the printed steady-state Cmax, AUC and
+  Ctrough within about 2%; dosing directly into `transit1` (three transfers)
+  raises Cmax,ss by about 12%.
+- **Fixed values from the prior model.** The slow-pathway fraction 0.814 and
+  Vp/F = 11,100 L are "fixed from prior model". They do not match
+  `Diep_2022_eplontersen` (one first-order absorption, Vp 2790 L), the
+  published healthy-volunteer model that Yu 2026 cites as its starting point,
+  so they presumably come from an unpublished intermediate model.
+- **Michaelis-Menten elimination.** The nonlinear clearance is encoded as an
+  amount rate `vmax * Cc / (km + Cc)` from `central`, with `Cc` and Km in
+  ng/mL and Vmax in mg/h. The paper gives the units but not the equation.
+- **Concentration-QTc model.** The fitted model was on DeltaQTcF with a
+  treatment effect, time-point effects, centered baseline QTcF, and random
+  intercept and slope; only the placebo-adjusted typical-value contrast
+  `0.66 + 0.0019 * C` is printed, and that is what is encoded. Neither the
+  intercept nor the slope is statistically significant at the 10% level.
+- **ADA.** PK samples at and after ADA onset were excluded from the fit, so the
+  model describes ADA-negative exposure; Yu 2026 reports higher troughs in
+  patients with treatment-emergent ADA.
+- No erratum or correction notice for Yu 2026 was found as of 2026-12-24.

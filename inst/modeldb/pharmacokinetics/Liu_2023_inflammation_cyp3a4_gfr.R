@@ -64,6 +64,8 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dn")
+
   compartmentData <- list(
     depot = list(
       analyte = "hypothetical drug",

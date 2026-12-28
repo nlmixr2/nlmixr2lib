@@ -1,0 +1,12 @@
+names:
+- 3tc
+role: Lamivudine (3TC) sibling-drug suffix, for a model that carries lamivudine plasma
+  PK alongside other antiretrovirals (`depot_3tc`, `central_3tc`, `lka_3tc`, `lkel_3tc`,
+  `lvc_3tc`, `Cc_3tc`).
+source_aliases:
+- alias: 3TC
+  note: '`3TC` (the standard antiretroviral abbreviation; also Epivir).'
+  from: header
+example_models: Tunc_2023_HIV_nrti_qsp.R
+gloss: canonical lamivudine sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

@@ -1,0 +1,30 @@
+names:
+- UPCR
+type: continuous
+scope: specific
+units: g/g
+description: 'Urine protein-to-creatinine ratio (uPCR): the total-protein concentration
+  of a spot urine sample divided by its creatinine concentration. It approximates
+  24-hour urinary protein excretion because creatinine excretion is roughly 1 g/day
+  in an adult, and it is the routine proteinuria measure in lupus-nephritis and other
+  glomerular-disease trials. The bare name is the CURRENT (time-varying) value, as
+  with `ALB` and `CRCL`; the baseline sibling is `UPCR_BL`. Document baseline-vs-time-varying
+  status per model via `covariateData[[UPCR]]$notes`. Units: grams of urine protein
+  per gram of urine creatinine. A source in mg/mg is numerically identical; one in
+  mg/mmol converts by dividing by 113.'
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- Simeoni 2024 Online Resource 7 (''proteinuria level (g/g)''). Dimelow
+    2024 ESM Section S5 prints the same covariate with the unit ''g/day''; the primary
+    source''s g/g is the measured uPCR.'
+  from: bullet
+example_models: Simeoni_2024_belimumab.R
+notes: 'Reference: continuous. Observed uses: an uncentred linear effect `(1 + theta
+  * UPCR)` on CL, and a modifier of the albumin power exponent on CL, both with zero
+  proteinuria as the reference (Simeoni 2024). Distinct from `UPRO_BL` (baseline 24-hour
+  urinary protein EXCRETION, g/day) and from `UACR` (urine ALBUMIN-to-creatinine ratio,
+  mg/g): a ratio is dimensionally different from a daily excretion rate, and total
+  protein includes non-albumin proteins, so none of the three may be substituted for
+  another without the paper''s own conversion.'
+gloss: canonical for urine protein-to-creatinine ratio
+section: Renal / hepatic function

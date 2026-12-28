@@ -1,0 +1,349 @@
+---
+title: "Circadian blood pressure (Chae 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Circadian blood pressure (Chae 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chae_2019_bloodPressure"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chae_2019_bloodPressure"))$description`
+* Article: <https://doi.org/10.12793/tcp.2019.27.1.24> (open access, PMC6989266)
+
+Chae, Kim and Park measured systolic (SBP) and diastolic (DBP) blood pressure
+hourly for 24 hours in healthy men who were taking no medication, and described
+the pre-drug circadian rhythm with two cosine harmonics (periods 24 h and 12 h)
+multiplying a 24-hour mean (the *mesor*):
+
+$$\mathrm{CIRC}(t) = A_{24}\cos\left(\tfrac{2\pi}{24}(t - \phi_{24})\right) +
+A_{12}\cos\left(\tfrac{2\pi}{12}(t - \phi_{12})\right), \qquad
+\mathrm{BP}(t) = \mathrm{Mesor}\,(1 + \mathrm{CIRC}(t)) + \varepsilon$$
+
+with clock time $t$ in hours after midnight (Equations 1 and 2). A NONMEM
+two-class mixture split the subjects into *dippers* (78.3%; morning rise and
+nocturnal dip) and *non-dippers* (21.7%; night-time elevation), which share the
+mesors but have their own amplitudes and phases. Body weight raises the SBP
+mesor (Equation 4). The model is intended as the baseline (placebo-free,
+drug-free) component of an antihypertensive exposure-response model.
+
+In the packaged model the mixture class is the covariate `MIX_NONDIPPER`
+(0 = dipper, 1 = non-dipper). For population simulation draw it per subject as
+`rbinom(n, 1, 0.217)`.
+
+# Population
+
+Twenty-three healthy Korean men (median age 24, range 22-45 years; weight
+mean 67.4, SD 8.2 kg; height 171.9, SD 6.6 cm) were recruited at Severance
+Hospital, Seoul, from 117 participants of an earlier telmisartan/rosuvastatin
+bioequivalence study, and took no medication for 7 days beforehand (Table 1).
+Screening blood pressure was 119.0 (SD 13.8) / 75.0 (SD 9.5) mmHg; subjects with
+SBP of 150 mmHg or more or 100 mmHg or less, or DBP of 100 mmHg or more or
+65 mmHg or less, were excluded. Blood pressure was measured every hour from
+8 AM on day 1 to 8 AM on day 2 (sitting while awake, lying while asleep;
+bedtime 11 PM), with a further reading at 8 AM on day 3.
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Chae_2019_bloodPressure"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+variance parameters appear only in the image of Table 2; the text version of
+the table drops them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Cosinor structure `CIRC(t)` | two harmonics, 24 h and 12 h | Equation 1 |
+| `BP(t) = Mesor * (1 + CIRC(t))` | multiplicative | Equation 2 |
+| Weight effect `exp(theta * (WT - 70))` on the SBP mesor | -- | Equation 4; Table 2 footnote |
+| IIV form `Param = tvParam * exp(eta)` | log-normal | Equation 3 |
+| `le0_sbp` | log(119) mmHg | Table 2, Mesor SBP |
+| `le0_dbp` | log(69.5) mmHg | Table 2, Mesor DBP |
+| `e_wt_e0_sbp` | 0.0067 1/kg | Table 2, theta |
+| `lamp24_sbp`, `lamp24_dbp` (dippers) | log(0.0294), log(0.0214) | Table 2, Amp24 (%) |
+| `phase24_sbp`, `phase24_dbp` (dippers) | 14.6, 14.3 h | Table 2, Phase24 |
+| `lamp12_sbp`, `lamp12_dbp` (dippers) | log(0.0298), log(0.0593) | Table 2, Amp12 (%) |
+| `phase12_sbp`, `phase12_dbp` (dippers) | 9.81, 9.18 h | Table 2, Phase12 |
+| `lamp24_sbp_nondip`, `lamp24_dbp_nondip` | log(0.0272), log(0.0731) | Table 2, Amp24 (%) non-dippers |
+| `phase24_sbp_nondip`, `phase24_dbp_nondip` | 24.7, 27.3 h | Table 2, Phase24 non-dippers |
+| `lamp12_sbp_nondip`, `lamp12_dbp_nondip` | log(0.0205), log(0.0148) | Table 2, Amp12 (%) non-dippers |
+| `phase12_sbp_nondip`, `phase12_dbp_nondip` | 12.8, 12.0 h | Table 2, Phase12 non-dippers |
+| Probability of the dipper class | 0.783 (so P(`MIX_NONDIPPER` = 1) = 0.217) | Table 2, 'Proportion of major subject group' |
+| `etale0_sbp`, `etale0_dbp` | CV 5.6%, 9.6%, correlation 0.47 | Table 2 image, omega2 Mesor |
+| `etalamp24_sbp`, `etalamp24_dbp` (dippers only) | CV 70.3%, 103.7% | Table 2 image, omega2 AMP24; non-dippers '0 FIX' |
+| `propSd_sbp`, `propSd_dbp` | sqrt(0.0026) = 0.051 | Table 2 image, sigma2 Pro (CV%) 0.26 |
+| `addSd_sbp`, `addSd_dbp` | sqrt(14.1) = 3.75 mmHg | Table 2 image, sigma2 Add (mmHg) 14.1 |
+
+# Typical circadian profiles (Figure 1)
+
+```{r typical}
+mod <- rxode2::rxode(readModelDb("Chae_2019_bloodPressure"))
+mod_typ <- rxode2::zeroRe(mod, "omega")
+
+# Typical-value solve over several covariate rows: rxode2 warns that a
+# multi-subject simulation has no omega, which is intended here.
+solve_typical <- function(events) {
+  withCallingHandlers(
+    as.data.frame(rxSolve(mod_typ, events, keep = c("MIX_NONDIPPER", "WT"))),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+grid <- seq(8, 32, by = 0.1)
+ev_typ <- expand.grid(time = grid, MIX_NONDIPPER = 0:1, WT = c(67.4, 70)) |>
+  mutate(id = as.integer(interaction(MIX_NONDIPPER, WT)), evid = 0) |>
+  arrange(id, time)
+sim_typ <- solve_typical(ev_typ) |>
+  mutate(group = ifelse(MIX_NONDIPPER == 1, "Non-dippers", "Dippers"))
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Chae 2019: typical SBP and DBP profiles of dippers (blue) and non-dippers (red) at the cohort mean weight of 67.4 kg. Clock time runs from 8 AM on day 1 (t = 8) to 8 AM on day 2 (t = 32)."}
+sim_typ |>
+  filter(WT == 67.4) |>
+  pivot_longer(c(sbp, dbp), names_to = "endpoint", values_to = "bp") |>
+  mutate(endpoint = factor(toupper(endpoint), c("SBP", "DBP"))) |>
+  ggplot(aes(time, bp, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_colour_manual(values = c(Dippers = "blue", `Non-dippers` = "red")) +
+  labs(x = "Clock time (h)", y = "Blood pressure (mmHg)", colour = NULL) +
+  theme_bw()
+```
+
+The extremes of the typical curves can be compared with values read off
+Figure 1 by the maintainers (read to about 0.5 mmHg and 0.5 h):
+
+```{r fig1-extremes}
+extremes <- sim_typ |>
+  filter(WT == 67.4) |>
+  pivot_longer(c(sbp, dbp), names_to = "endpoint", values_to = "bp") |>
+  group_by(group, endpoint) |>
+  summarise(
+    max_sim = max(bp), t_max_sim = time[which.max(bp)],
+    min_sim = min(bp), t_min_sim = time[which.min(bp)],
+    .groups = "drop"
+  )
+fig1_read <- tribble(
+  ~group, ~endpoint, ~max_fig, ~t_max_fig, ~min_fig, ~t_min_fig,
+  "Dippers", "sbp", 122.5, 10.5, 111.0, 28.0,
+  "Dippers", "dbp", 74.0, 9.5, 64.0, 27.0,
+  "Non-dippers", "sbp", 122.8, 25.0, 114.3, 8.0,
+  "Non-dippers", "dbp", 74.8, 26.0, 64.0, 16.0
+)
+cmp_fig1 <- left_join(extremes, fig1_read, by = c("group", "endpoint"))
+cmp_fig1 |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    Group = group, Endpoint = endpoint,
+    "Max, model (mmHg)" = max_sim, "Max, Fig 1" = max_fig,
+    "Time of max, model (h)" = t_max_sim, "Time of max, Fig 1" = t_max_fig,
+    "Min, model (mmHg)" = min_sim, "Min, Fig 1" = min_fig,
+    "Time of min, model (h)" = t_min_sim, "Time of min, Fig 1" = t_min_fig
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  nrow(cmp_fig1) == 4,
+  # The typical curve uses no random draw, so the only tolerance needed is
+  # the reading precision of the published figure.
+  all(abs(cmp_fig1$max_sim - cmp_fig1$max_fig) < 1),
+  all(abs(cmp_fig1$min_sim - cmp_fig1$min_fig) < 1.5),
+  all(abs(cmp_fig1$t_max_sim - cmp_fig1$t_max_fig) < 1),
+  all(abs(cmp_fig1$t_min_sim - cmp_fig1$t_min_fig) < 1)
+)
+```
+
+The SBP curves of Figure 1 match at the cohort mean weight of 67.4 kg; at the
+70 kg reference weight the whole SBP curve lies about 2 mmHg higher
+(`exp(0.0067 * 2.6) = 1.018`). The figure does not state the weight it used.
+
+# Mesor identity
+
+Each cosine integrates to zero over a whole period, and so does its sum over
+24 equally spaced hourly times, so the hourly 24-hour mean of the typical
+profile equals the mesor exactly. This pins the mesor, the weight effect and the
+multiplicative form of Equation 2 independently of the amplitudes and phases.
+
+```{r mesor-identity}
+ev_hr <- expand.grid(time = 8:31, MIX_NONDIPPER = 0:1, WT = c(55, 70, 85)) |>
+  mutate(id = as.integer(interaction(MIX_NONDIPPER, WT)), evid = 0) |>
+  arrange(id, time)
+mesor_chk <- solve_typical(ev_hr) |>
+  group_by(MIX_NONDIPPER, WT) |>
+  summarise(mean_sbp = mean(sbp), mean_dbp = mean(dbp), .groups = "drop") |>
+  mutate(
+    expected_sbp = 119 * exp(0.0067 * (WT - 70)),
+    expected_dbp = 69.5
+  )
+knitr::kable(mesor_chk, digits = 3)
+stopifnot(
+  nrow(mesor_chk) == 6,
+  all(abs(mesor_chk$mean_sbp - mesor_chk$expected_sbp) < 1e-8),
+  all(abs(mesor_chk$mean_dbp - mesor_chk$expected_dbp) < 1e-8)
+)
+```
+
+# Visual predictive check (Figure 6)
+
+Two hundred virtual subjects per class are simulated hourly from 8 AM on day 1
+to 8 AM on day 2, with body weight drawn from a normal distribution matching
+Table 1 (mean 67.4, SD 8.2 kg). Each subject contributes an SBP and a DBP
+observation at every hour (`dvid` 1 = SBP, 2 = DBP), so the simulation includes
+the residual error.
+
+```{r vpc-sim}
+set.seed(2019)
+rxode2::rxSetSeed(2019)
+n_per_class <- 200
+subjects <- tibble(
+  id = seq_len(2 * n_per_class),
+  MIX_NONDIPPER = rep(0:1, each = n_per_class),
+  WT = pmin(pmax(rnorm(2 * n_per_class, 67.4, 8.2), 50), 95)
+)
+ev_vpc <- subjects |>
+  tidyr::crossing(time = 8:32, dvid = 1:2) |>
+  mutate(evid = 0) |>
+  arrange(id, time, dvid)
+sim_vpc <- as.data.frame(rxSolve(mod, ev_vpc, keep = c("MIX_NONDIPPER", "WT"))) |>
+  mutate(
+    group = ifelse(MIX_NONDIPPER == 1, "Non-dippers (22%)", "Dippers (78%)"),
+    endpoint = factor(ifelse(CMT == 1, "SBP", "DBP"), c("SBP", "DBP"))
+  )
+vpc <- sim_vpc |>
+  group_by(group, endpoint, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig6, fig.height = 6, fig.cap = "Replicates the simulated percentiles of Figure 6 of Chae 2019: 5th, 50th and 95th percentiles of simulated SBP and DBP (with residual error) for dippers (top) and non-dippers (bottom)."}
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.8) +
+  geom_line(aes(y = p05), colour = "steelblue4", linetype = "dashed") +
+  geom_line(aes(y = p95), colour = "steelblue4", linetype = "dashed") +
+  facet_grid(group ~ endpoint) +
+  coord_cartesian(ylim = c(45, 150)) +
+  labs(x = "Clock time (h)", y = "Blood pressure (mmHg)") +
+  theme_bw()
+```
+
+The width of the simulated 90% prediction interval, averaged over the 25
+hourly times, can be compared with the band centres of the Figure 6 dipper
+panels read by the maintainers (SBP 5th/95th about 101/139 mmHg, DBP about
+59/88 mmHg, so widths of about 38 and 29 mmHg). The width is set by the mesor
+IIV, the weight distribution and the residual error together, so it is the
+check that pins the residual-error reading described under Assumptions.
+
+```{r vpc-width}
+width_chk <- vpc |>
+  filter(group == "Dippers (78%)") |>
+  group_by(endpoint) |>
+  summarise(
+    mean_p05 = mean(p05), mean_p50 = mean(p50), mean_p95 = mean(p95),
+    width_sim = mean(p95 - p05), .groups = "drop"
+  ) |>
+  mutate(width_fig6 = ifelse(endpoint == "SBP", 38, 29))
+knitr::kable(width_chk, digits = 1)
+stopifnot(
+  nrow(width_chk) == 2,
+  # Averages of per-hour percentiles over 200 subjects x 25 times; robust to
+  # which subjects land in the tails.
+  all(abs(width_chk$width_sim / width_chk$width_fig6 - 1) < 0.2),
+  # The simulated medians centre on the mesors (SBP lowered by the cohort's
+  # below-reference mean weight).
+  abs(width_chk$mean_p50[width_chk$endpoint == "SBP"] - 117) < 3,
+  abs(width_chk$mean_p50[width_chk$endpoint == "DBP"] - 69.5) < 3
+)
+```
+
+# Mixed population
+
+A population simulation draws the class per subject. Averaged over the mixture,
+the circadian swing is damped because the two classes peak at different times.
+
+```{r mixture, fig.cap = "Typical SBP and DBP at 67.4 kg for each class and the probability-weighted population mean (P(non-dipper) = 0.217)."}
+mix_mean <- sim_typ |>
+  filter(WT == 67.4) |>
+  select(time, MIX_NONDIPPER, sbp, dbp) |>
+  pivot_longer(c(sbp, dbp), names_to = "endpoint", values_to = "bp") |>
+  group_by(time, endpoint) |>
+  summarise(bp = sum(bp * ifelse(MIX_NONDIPPER == 1, 0.217, 0.783)), .groups = "drop") |>
+  mutate(group = "Population mean")
+sim_typ |>
+  filter(WT == 67.4) |>
+  pivot_longer(c(sbp, dbp), names_to = "endpoint", values_to = "bp") |>
+  select(time, endpoint, bp, group) |>
+  bind_rows(mix_mean) |>
+  mutate(endpoint = factor(toupper(endpoint), c("SBP", "DBP"))) |>
+  ggplot(aes(time, bp, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_colour_manual(values = c(Dippers = "blue", `Non-dippers` = "red", `Population mean` = "black")) +
+  labs(x = "Clock time (h)", y = "Blood pressure (mmHg)", colour = NULL) +
+  theme_bw()
+```
+
+# NCA
+
+There is no drug in this model, so a PKNCA analysis does not apply. The
+validation rests on the typical-profile comparison with Figure 1, the exact
+mesor identity and the prediction-interval width against Figure 6.
+
+# Assumptions and deviations
+
+* **IIV conversion.** Table 2 prints the between-subject variability as CV%
+  without stating the formula. The variances use the log-normal
+  `omega^2 = log(1 + CV^2)`; the two wide 24 h amplitude terms (70.3% and
+  103.7%) would be about 20% and 30% larger under the alternative
+  `omega^2 = (CV/100)^2`. Their effect on blood pressure is small because the
+  amplitudes are only 2-3% of the mesor.
+* **Residual error.** Table 2 prints 'sigma2 Pro (CV%) 0.26' and 'sigma2 Add
+  (mmHg) 14.1', and its footnote defines both as variances. They are read as a
+  proportional variance of 0.0026 printed in percent (SD 0.051) and an additive
+  variance of 14.1 mmHg^2 (SD 3.75 mmHg). A literal proportional CV of 0.26% is
+  negligible, and an additive SD of 14.1 mmHg would make the prediction
+  intervals much wider than Figure 6 shows; the variance reading reproduces the
+  Figure 6 band widths (check above) and the size of the largest residuals in
+  Figures 3 to 5.
+* **Shared residual error.** One proportional and one additive term were
+  estimated for SBP and DBP together. The packaged model carries a copy per
+  endpoint (`propSd_sbp` / `propSd_dbp`, `addSd_sbp` / `addSd_dbp`) with equal
+  values.
+* **Non-dipper amplitude IIV.** Table 2 fixes the 24 h amplitude IIV of the
+  non-dippers at 0, so the amplitude etas act on dippers only. The correlated
+  mesor IIV applies in both classes.
+* **Mixture class as a covariate.** The NONMEM mixture is represented by the
+  binary covariate `MIX_NONDIPPER`; the estimated class probability (0.783 for
+  dippers) is documented in the covariate notes rather than drawn inside the
+  model. The paper assigned 18 subjects to dippers and 5 to non-dippers
+  (Figures 4 and 5).
+* **Phases above 24 h.** The non-dipper 24 h phases (24.7 and 27.3 h) are kept
+  as printed; they are equivalent to 0.7 and 3.3 h after midnight.
+* **Figure 1 weight.** Figure 1 does not state the weight at which the typical
+  curves were drawn; they match at the cohort mean of 67.4 kg.
+* **Posture.** Awake readings were sitting and sleeping readings were lying;
+  the model has no posture term, so this is absorbed into the circadian
+  parameters, as in the paper.
+* **Virtual cohort weight.** Drawn from a normal distribution with the Table 1
+  mean and SD, truncated to 50-95 kg; the paper gives no weight range.

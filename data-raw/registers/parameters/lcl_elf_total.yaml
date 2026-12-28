@@ -1,0 +1,23 @@
+names:
+- lcl_elf_total
+type: log-transformed-pk
+role: 'First-order clearance of drug out of the lung epithelial-lining-fluid space
+  by ALL routes together (volume / time) -- transfer into the systemic circulation
+  plus every non-systemic loss (mucociliary transport, local catabolism, swallowing).
+  The total ELF loss micro-constant is `cl_elf_total / v_elf`. When the source also
+  reports the systemic share as a first-order transfer constant `k_elf_central`, that
+  share is part of the total, not added to it: `d/dt(elf) <- -cl_elf_total / v_elf
+  * elf` and `d/dt(central) <- k_elf_central * elf - ...`, and the non-systemic remainder
+  is derived in `model()` as `cl_elf <- cl_elf_total - k_elf_central * v_elf`. The
+  bare form `cl_elf_total` is used inside `model()`.'
+example_models: Deshpande_2025_tigecycline.R
+notes: 'Ratified by the maintainers 2026-11-20 (PMC12647067). Distinct from `lcl_elf`,
+  which is ONLY the non-systemic loss and is added to a separate systemic transfer;
+  reading a total ELF clearance as `lcl_elf` double-counts the systemic leg. Use this
+  name when the source''s ELF clearance must cover the systemic transfer for its own
+  derived outputs to hold: in the founding example the Table 5 mean lung AUC0-24 values
+  (1,520 / 4,559 / 6,079 mg*h/L at 10 / 30 / 40 mg) equal `Dose / cl_elf_total` inflated
+  by the log-normal mean factor within 0.3%, while the additive reading (`cl_elf /
+  v_elf + k_elf_central`) falls about 10% short.'
+gloss: canonical log-transformed TOTAL clearance out of the lung-ELF space
+section: Paper-named mechanistic parameters
