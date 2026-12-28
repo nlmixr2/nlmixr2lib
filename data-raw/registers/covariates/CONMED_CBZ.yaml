@@ -1,0 +1,42 @@
+names:
+- CONMED_CBZ
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking carbamazepine (CBZ) as a concomitant antiepileptic
+  drug at the PK observation, 0 = no concomitant carbamazepine. Carbamazepine is a
+  strong CYP3A4 / UGT / P-gp inducer that increases the apparent clearance of co-administered
+  drugs. Time-varying when carbamazepine starts / stops within the observation window;
+  time-fixed when the source paper analyses chronic-maintenance cohorts whose AED
+  therapy is stable across the analysis window.
+reference_category: 0 (no concomitant carbamazepine).
+source_aliases:
+- alias: CBZ
+  note: '`CBZ` -- used in `Schoemaker_2017_brivaracetam.R` (paper covariate `CBZ`
+    for carbamazepine coadministration), `Hashimoto_1994_zonisamide.R` (paper covariate
+    `CBZ` for carbamazepine coadministration on zonisamide Vmax) and `Lee_2024_topiramate.R`
+    (Lee 2024 Table S1 theta4, additive enzyme-induction term on topiramate CL/F).'
+  from: bullet
+example_models:
+- Schoemaker_2017_brivaracetam.R
+- Hashimoto_1994_zonisamide.R
+- Lee_2024_topiramate.R
+- Sunkaraneni_2018_eslicarbazepine.R
+notes: 'Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes;
+  used when a paper estimates a separate CBZ-induction effect distinct from the pooled
+  EIAED / AED class effect. Distinct from the broader [[CONMED_EIAED]] (any enzyme-inducing
+  AED) and [[CONMED_AED]] (any concomitant AED). When a paper distinguishes individual
+  AEDs separately (Schoemaker 2017: PB, CBZ, VPA each carry their own coefficient;
+  Lee 2024: PHT, CBZ, OXC, PB each carry their own coefficient), use the drug-specific
+  canonicals [[CONMED_PB]], `CONMED_CBZ`, [[CONMED_OXC]], [[CONMED_PHT]], [[CONMED_VPA]]
+  rather than collapsing into the class-level indicator. The functional form of the
+  induction effect is per-paper and not a property of this column: it is multiplicative
+  / fractional in Schoemaker 2017, a power form in Hashimoto 1994, and **additive
+  in absolute L/h** in Lee 2024 -- each model''s `model()` body is authoritative,
+  so do not assume a fractional coefficient when reading a `CONMED_CBZ` effect size
+  across models. Hashimoto 1994 (zonisamide) tested phenytoin and valproate coadministration
+  on zonisamide PK but found no significant effect (page 325, "data not shown") and
+  retained only CBZ in the final model, consistent with the AED-specific decomposition
+  rationale.'
+gloss: canonical for concomitant carbamazepine coadministration indicator
+section: Concomitant / prior medication

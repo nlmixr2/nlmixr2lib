@@ -21,7 +21,6 @@ Zou_2022_bedaquiline <- function() {
       description = "Serum gamma-glutamyl transferase activity",
       units = "U/L",
       type = "continuous",
-      reference_category = "n/a (power model centred on the dataset median 28.9 U/L)",
       notes = paste(
         "Laboratory value measured within 2 days of the PK sample (Methods, Study subjects).",
         "Cohort mean 36.4 U/L (SD 31.1), range 8-271.8 U/L (Table 1); the centring value",
@@ -29,7 +28,8 @@ Zou_2022_bedaquiline <- function() {
         "imputed with the median (Methods). Effect: CL/F scales by (GGT/28.9)^-0.476, a",
         "28% decrease per doubling of GGT. Combined with the additive rs319952 shift, typical",
         "CL/F becomes non-positive for GG subjects once GGT exceeds about 342 U/L, above",
-        "the observed maximum; do not simulate GG subjects beyond the observed GGT range."
+        "the observed maximum; do not simulate GG subjects beyond the observed GGT range.",
+        "Reference: n/a (power model centred on the dataset median 28.9 U/L)."
       ),
       source_name = "GGT"
     ),

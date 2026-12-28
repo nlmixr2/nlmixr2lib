@@ -1,0 +1,17 @@
+names:
+- fracture_count
+role: Number of active fractures plus pseudofractures on a skeletal survey, as a count-outcome
+  PD output. The state holds the Poisson mean `lambda` at each assessment (an algebraic
+  product of a baseline count, time effects and an exposure effect -- no ODE); the
+  observation model is `fracture_count ~ pois(lambda)`. It is a prevalent count at
+  each survey (fractures heal and new ones form), not a cumulative incidence.
+source_aliases:
+- alias: 'Y'
+  note: '`Y` (Mehta 2025 Equation 1, ''total fracture and pseudofracture counts'').'
+  from: header
+example_models: Mehta_2025_burosumab_fracture.R
+notes: Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`,
+  `hae_attacks`, `thrombocytopenia_count`, ...). Pooled fractures and pseudofractures
+  take this name; a model of fractures alone would also use it and say so in its description.
+gloss: canonical fracture plus pseudofracture count PD output
+section: Paper-specific PD-endpoint output states

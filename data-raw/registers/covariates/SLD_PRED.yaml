@@ -1,0 +1,24 @@
+names:
+- SLD_PRED
+type: continuous
+scope: general
+units: mm
+description: Model-predicted sum of longest diameters of a patient's target lesions
+  at the record's time. Time-varying; supplied from an upstream tumor-size model in
+  a sequential (two-stage) analysis whose survival or dropout model takes the predicted
+  tumor time course as a covariate.
+source_aliases:
+- alias: SLDt
+  note: '`SLDt` -- Krishnan 2021 Table S1 (''SLD time course (SLDt) (log-transformed)'').'
+  from: bullet
+example_models:
+- Krishnan_2021_docetaxel_os.R
+- Krishnan_2021_docetaxel.R
+notes: 'Reference: enters a log-hazard, in the founding model as `log(SLD_PRED)`.
+  Distinct from `TUM_SLD`, the observed baseline SLD (a time-fixed covariate or initial
+  condition). Models that integrate the tumor ODE themselves (for example `Schindler_2017_axitinib_os.R`)
+  need no such column. State in `covariateData[[SLD_PRED]]$notes` which tumor model
+  supplies the prediction and which lesions are summed (RECIST 1.0 up to 10, or RECIST
+  1.1 up to 5).'
+gloss: canonical for the model-predicted sum of longest diameters over time
+section: Oncology

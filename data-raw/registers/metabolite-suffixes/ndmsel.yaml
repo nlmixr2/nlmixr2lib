@@ -1,0 +1,11 @@
+names:
+- ndmsel
+role: N-desmethyl-selumetinib, active selumetinib metabolite (~3-5-fold more potent
+  for MEK1 inhibition than parent), formed by oxidative N-demethylation.
+source_aliases:
+- alias: ndsel
+  note: '`ndsel` -- prior canonical name (pre-2026-06-19 readability standardization).'
+  from: bullet
+example_models: Patel_2017_selumetinib.R
+gloss: canonical N-desmethyl-selumetinib suffix
+section: Metabolite / sibling-drug / payload suffixes

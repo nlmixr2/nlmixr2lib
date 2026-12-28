@@ -1,0 +1,15 @@
+names:
+- CHEST_XRAY_EXTENT_EXTENSIVE
+type: binary
+scope: specific
+units: (binary)
+description: Extensive disease on the baseline chest radiograph (1 = lesions involve
+  half or more of the lung area, 0 = otherwise) The highest level of the three-level
+  radiographic-extent scale described under `CHEST_XRAY_EXTENT_LIMITED`.
+reference_category: 0 (moderate extent, 25-49% of the lung, the most common level)
+  0 (moderate extent when `CHEST_XRAY_EXTENT_LIMITED` is also 0).
+example_models: Gewitz_2021_rifampicin_ttp.R
+notes: Table 2 'radiographic extent 3' (extensive), multiplies the maximum TTP by
+  0.666. Mutually exclusive with `CHEST_XRAY_EXTENT_LIMITED`.
+gloss: canonical for extensive radiographic extent of pulmonary tuberculosis
+section: Infectious disease

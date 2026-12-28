@@ -1,0 +1,33 @@
+names:
+- CYP2C19_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose CYP2C19 genotype / metabolizer phenotype
+  was not determined. 1 = genotype missing; 0 = genotype known (in which case the
+  phenotype indicators `CYP2C19_IM`, `CYP2C19_PM`, and any sibling phenotype columns
+  carry the measured phenotype). Companion to the phenotype-indicator family so that
+  popPK models estimating a **separate typical value for the missing-genotype subgroup**
+  -- rather than imputing those subjects into the extensive-metabolizer reference
+  -- can do so faithfully. Time-fixed per subject.
+reference_category: 0 (genotype known). When `CYP2C19_MISSING == 1` the paired phenotype
+  indicators (`CYP2C19_IM`, `CYP2C19_PM`) must be 0, so the phenotype-indicator products
+  evaluate to zero and only the missing-group multiplier applies.
+example_models:
+- Akil_2016_citalopram.R
+- Chang_2024_mavacamten.R
+notes: 'Member of the established `<COV>_MISSING` missing-indicator family (`ADA_MISSING`,
+  `AAG_MISSING`, `CYP2C9_MISSING`, `SNP_CYP2C19_RS3814637_MISSING`, `SNP_CYP3A4_RS2242480_MISSING`):
+  a flag that distinguishes "value unmeasured" from a measured value, so unmeasured
+  subjects are not silently treated as exchangeable with the reference group. **Phenotype-level**,
+  and therefore distinct from `SNP_CYP2C19_RS3814637_MISSING`, which flags a missing
+  genotype at one specific locus (rs3814637) rather than a missing metabolizer-phenotype
+  assignment derived from the full diplotype; a model that pools diplotypes into EM
+  / IM / PM classes needs this column, not the locus-specific one. Whether the missing-group
+  coefficient is interpretable is a per-paper question: it estimates the clearance
+  of a *mixture* of unmeasured phenotypes weighted by their prevalence in that cohort,
+  so it does not transfer across populations with different allele frequencies. Record
+  in each model''s `covariateData[[CYP2C19_MISSING]]$notes` what the source''s missing
+  fraction was.'
+gloss: canonical for CYP2C19 genotype-missing indicator
+section: Pharmacogenomic SNPs

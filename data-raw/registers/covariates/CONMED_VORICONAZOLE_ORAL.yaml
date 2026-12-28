@@ -1,0 +1,34 @@
+names:
+- CONMED_VORICONAZOLE_ORAL
+- CONMED_VORICONAZOLE_IV
+type: binary
+scope: general
+units: (binary)
+description: A mutually exclusive pair splitting concomitant voriconazole by the route
+  the *perpetrator* was given. `CONMED_VORICONAZOLE_ORAL` = 1 when the subject received
+  oral voriconazole; `CONMED_VORICONAZOLE_IV` = 1 when the subject received intravenous
+  voriconazole. Both are 0 when no voriconazole is given. A record with both set to
+  1 is not a valid state. The route qualifier refers to the co-administered voriconazole,
+  never to the route of the modelled (victim) drug, which keeps its own `ROUTE_*`
+  columns.
+reference_category: 0 for both (no concomitant voriconazole).
+source_aliases:
+- alias: FLAGMED
+  note: '`FLAGMED` = 4 (voriconazole oral) and `FLAGMED` = 5 (voriconazole i.v.) --
+    Nassar 2022 ESM NONMEM control stream perpetrator flag; `CONMED_VORICONAZOLE_ORAL
+    = (FLAGMED == 4)`, `CONMED_VORICONAZOLE_IV = (FLAGMED == 5)`.'
+  from: bullet
+example_models: Nassar_2022_midazolam.R
+notes: 'Registered as a pair rather than as a route qualifier on [[CONMED_VORICONAZOLE]]
+  because the source estimates a complete, separate set of effects per route; the
+  two arms'' trajectories diverge early and converge late, so pooling them into one
+  indicator would erase exactly the contrast the design was built to measure. Use
+  the unqualified [[CONMED_VORICONAZOLE]] when a paper reports a single voriconazole
+  effect irrespective of route. Shape precedent: the [[CONMED_RIFAMPICIN_SD]] / `_MD`
+  pair (mutually exclusive qualified indicators of one perpetrator) and [[CONMED_QPRL_ORAL]]
+  (a route-qualified concomitant indicator). Other perpetrators studied by route in
+  the same design should register a parallel `CONMED_<INN>_ORAL` / `CONMED_<INN>_IV`
+  pair.'
+gloss: canonical for concomitant voriconazole split by the perpetrator's administration
+  route, carried as separate indicators
+section: Concomitant / prior medication

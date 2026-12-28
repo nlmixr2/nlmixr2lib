@@ -1,0 +1,26 @@
+names:
+- SCORE_CARDIOVASCULAR_STATUS
+type: count
+scope: specific
+units: (score)
+description: 'Composite cardiovascular status score developed for a paediatric intensive
+  care midazolam PK study. Integer sum of four items, each scored 1-3: inotrope support
+  (none / 1 inotrope / more than 1 inotrope), base excess (three bands), volume support
+  (none / up to 10 mL/kg / more than 10 mL/kg) and urine output (more than 2 / 1-2
+  / less than 1 mL/kg/h). Range 4-12; 4 = no cardiovascular compromise, higher values
+  = worse cardiovascular function. Derived from routinely charted PICU data and therefore
+  time-varying (recomputed at least daily).'
+example_models: Neupane_2022_midazolam.R
+notes: 'Reference: entered as an exponential effect `exp(theta * (SCORE_CARDIOVASCULAR_STATUS
+  - 4))`; the reference 4 is the minimum of the scale, imputed for non-ICU subjects
+  whose score was not measured. A bespoke, unvalidated instrument (the source says
+  so); do not map a validated severity score onto it. Distinct from `CONMED_INOTROPE`
+  (a binary inotrope co-administration flag, here only one of four items), from the
+  organ-dysfunction and ICU severity scores `SOFA`, `APACHE_II`, `SAPS_II` and `ORG_FAIL_COUNT`,
+  and from the vasoactive-inotropic score (a weighted sum of drug infusion rates,
+  not registered). The base-excess bands in the source Table 1 are printed as ''<2'',
+  ''2 to -10'' and ''>-10'', which reads as inverted; reconstruct the item from the
+  original definition if one is published rather than from the printed bands.'
+gloss: canonical for the Neupane 2022 paediatric intensive care cardiovascular status
+  score
+section: Disease severity scores

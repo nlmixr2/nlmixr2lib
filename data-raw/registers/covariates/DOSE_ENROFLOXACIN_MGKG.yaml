@@ -1,0 +1,25 @@
+names:
+- DOSE_ENROFLOXACIN_MGKG
+type: continuous
+scope: specific
+units: mg/kg/24h
+description: The nominal daily enrofloxacin dose that the bird's treatment group received
+  through medicated drinking water, normalised to body weight. Per-subject (per-group)
+  covariate, constant over the medication period. Its value is irrelevant for birds
+  dosed by IV injection or oral gavage.
+source_aliases:
+- alias: dose
+  note: '`dose` -- Temmerman 2021 Eq. 6 (`Drink = tvDrink + (dose - mean(dose)) x
+    dVddose + etaDrink`, mean(dose) = 10.5 mg/kg/24h over the 2.5, 5, 10, 15 and 20
+    mg/kg/24h groups).'
+  from: bullet
+example_models: Temmerman_2021_enrofloxacin_chicken.R
+notes: 'Reference: none (continuous; centred on 10.5 mg/kg/24h in the founding model).
+  Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. In the founding
+  model it lowers the bird''s daily water uptake linearly (dVddose = -1.849 (mL/kg/24h)
+  per (mg/kg/24h)), which is how the paper captures the less-than-dose-proportional
+  exposure after drinking-water medication; it does not set the amount dosed, which
+  comes from the dose records.'
+gloss: canonical for the nominal enrofloxacin drinking-water dose level of the treatment
+  group, in mg/kg/24h
+section: Inflammation markers

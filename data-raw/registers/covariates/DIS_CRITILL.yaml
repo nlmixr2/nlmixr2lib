@@ -1,0 +1,70 @@
+names: DIS_CRITILL
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the subject is critically ill (equivalently, admitted
+  to an intensive care unit) at the time of the modelled treatment. 1 = critically
+  ill; 0 = not critically ill (ward inpatient or outpatient). Time-fixed per subject
+  in the papers registered so far. Used when a population PK analysis pools critically
+  ill and non-critically-ill subjects in one dataset and tests the contrast as a PK
+  covariate -- critical illness perturbs clearance and volume through capillary leak,
+  altered protein binding, augmented or impaired renal clearance, and organ support,
+  but is frequently reported as a bare yes/no cohort flag with no accompanying severity
+  score.
+reference_category: 0 (not critically ill).
+source_aliases:
+- alias: Health
+  note: '`Health` -- the categorical covariate name used in `VegasComitre_2021_amoxicillin_dog.R`
+    (Phoenix NLME; Vegas Comitre 2021 Table 4 footnote codes sick = 1, healthy = 0).'
+  from: bullet
+- alias: ICU
+  note: '`ICU` -- the control-stream flag in `Liu_2024_ciprofol.R`, coded in REVERSE
+    (1 = non-ICU study, 0 = ICU study), so `ICU = 1 - DIS_CRITILL`.'
+  from: bullet
+example_models:
+- Nguyen_2021_ganciclovir.R
+- BeraldiMagalhaes_2021_ethambutol.R
+- VegasComitre_2021_amoxicillin_dog.R
+- Zhao_2021_vancomycin.R
+- Zhang_2024_vancomycin.R
+- Liu_2024_ciprofol.R
+- Eleveld_2025_remimazolam_ecmo_icu.R
+- Neupane_2022_midazolam.R
+notes: 'Distinct from the continuous ICU severity scores `SAPS_II` and `APACHE_II`
+  (which quantify how severely ill a patient is, and presuppose ICU admission), from
+  `ORG_FAIL_COUNT` (integer count of failing organs), from `MECH_VENT` (a specific
+  organ support), and from the ICU-admission-etiology indicators `ICU_ADM_POLYTRAUMA`
+  / `ICU_ADM_POSTSURG` / `ICU_ADM_MEDICAL` (which classify *why* an already-admitted
+  patient is in the ICU and are undefined for a non-ICU subject). `DIS_CRITILL` is
+  the parent flag those etiology indicators presuppose: a dataset carrying any `ICU_ADM_*`
+  indicator has `DIS_CRITILL = 1` for those subjects. Do **not** derive `DIS_CRITILL`
+  from `ORG_FAIL_COUNT > 0` or from `DIS_SEPSIS` -- a critically ill patient may have
+  neither organ failure nor sepsis, and the founding paper reports the bare binary
+  with no organ-failure count or sepsis diagnosis behind it. This canonical is only
+  needed where a model contrasts critically ill against non-critically-ill subjects
+  **within one dataset**; a study whose entire cohort is critically ill (e.g. `Li_2021_ganciclovir.R`,
+  `Krens_2020_ganciclovir.R`, `Horvatits_2014_ganciclovir.R`) records critical illness
+  as a population property in `population$disease_state`, not as a covariate column.
+  Scope: general since `VegasComitre_2021_amoxicillin_dog.R`, the second paper to
+  pool critically ill with non-critically-ill subjects using the same bare-binary
+  semantics. The label is species-neutral: in that veterinary model the non-critically-ill
+  group is healthy laboratory dogs, not ward patients. Distinct from the continuous
+  ICU severity scores `SAPS_II` and `APACHE_II` (which quantify how severely ill a
+  patient is, and presuppose ICU admission), from `ORG_FAIL_COUNT` (integer count
+  of failing organs), from `MECH_VENT` (a specific organ support), and from the ICU-admission-etiology
+  indicators `ICU_ADM_POLYTRAUMA` / `ICU_ADM_POSTSURG` / `ICU_ADM_MEDICAL` (which
+  classify *why* an already-admitted patient is in the ICU and are undefined for a
+  non-ICU subject). `DIS_CRITILL` is the parent flag those etiology indicators presuppose:
+  a dataset carrying any `ICU_ADM_*` indicator has `DIS_CRITILL = 1` for those subjects.
+  Do **not** derive `DIS_CRITILL` from `ORG_FAIL_COUNT > 0` or from `DIS_SEPSIS` --
+  a critically ill patient may have neither organ failure nor sepsis, and the founding
+  paper reports the bare binary with no organ-failure count or sepsis diagnosis behind
+  it. This canonical is only needed where a model contrasts critically ill against
+  non-critically-ill subjects **within one dataset**; a study whose entire cohort
+  is critically ill (e.g. `Li_2021_ganciclovir.R`, `Krens_2020_ganciclovir.R`, `Horvatits_2014_ganciclovir.R`)
+  records critical illness as a population property in `population$disease_state`,
+  not as a covariate column. Scope: specific; promote to general if a second paper
+  pools critically ill with non-critically-ill subjects using the same bare-binary
+  semantics.'
+gloss: canonical for binary critical-illness / ICU-admission indicator
+section: Critical-illness severity

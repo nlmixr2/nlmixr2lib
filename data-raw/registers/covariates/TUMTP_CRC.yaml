@@ -1,0 +1,38 @@
+names:
+- TUMTP_CRC
+type: binary
+scope: general
+units: (binary)
+description: 1 = colorectal cancer (any site / histology, including metastatic CRC),
+  0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Zhang 2024 the
+  reference is a healthy participant, obtained when `TUMTP_CRC = 0` and every sister
+  `TUMTP_<GROUP>` indicator is also 0).
+source_aliases:
+- alias: TUM
+  note: '`TUM` (Zhang 2024 tucatinib; integer tumor-type code where `TUM == 1` is
+    HER2+ mCRC, `TUM == 0` is HER2+ mBC and `TUM < 0` is a healthy participant) --
+    decompose into `TUMTP_CRC = as.integer(TUM == 1)`.'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `BC`, `NSCLC`, `CRC`) --
+    decompose into `TUMTP_CRC = as.integer(TUMTP == "CRC")`.'
+  from: bullet
+example_models:
+- Zhang_2024_tucatinib.R
+- Yang_2026_encorafenib.R
+- FDA_2024_trastuzumabDeruxtecan_pk.R
+- FDA_2017_nivolumab_mcrc.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern, and is the sister indicator anticipated by the `TUMTP_BREAST` entry. Registers
+  the colorectal arm of an oncology-cohort tumor-type contrast. General scope because
+  "colorectal cancer" is a stable histology-agnostic disease label rather than a per-paper
+  pooled bucket; use `TUMTP_OTHER` instead when a paper collapses CRC into a heterogeneous
+  residual pool (as Sathe 2024 / Sathe 2025 do), and pool CRC into the reference when
+  a paper tests it and finds no effect (as Lu 2022 does). A given subject can have
+  at most one of the `TUMTP_<GROUP>` indicators set to 1; all-zero means the reference
+  group. Receptor status (e.g. HER2+) and RAS status are not encoded here -- record
+  them in `covariateData[[TUMTP_CRC]]$notes` when the source cohort is selected on
+  them.
+gloss: canonical for colorectal-cancer tumor-type indicator
+section: Oncology

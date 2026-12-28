@@ -1,0 +1,38 @@
+names:
+- AGE_GE60
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is aged 60 years or older at baseline, 0 = subject is younger
+  than 60 years. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator (>= 60 y vs < 60 y) rather than as
+  a continuous covariate on `AGE`.
+reference_category: 0 (< 60 years).
+source_aliases:
+- alias: OLD
+  note: '`OLD` -- derived from the continuous `AGE` column via `AGE_GE60 = as.integer(AGE
+    >= 60)`; used in `Jayanti_2026_pyrazinamide.R` (Jayanti 2026 Methods "geriatric
+    (>= 60 years) with DM" and the deposited NONMEM dataset S2 File, whose `OLD` column
+    spans ages 17-59 where it is 0 and 60-80 where it is 1).'
+  from: bullet
+example_models:
+- Jayanti_2026_pyrazinamide.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: 'Sibling to `AGE_GT60`, `AGE_GT65` and `AGE_GE70`, registered under the standing
+  instruction in the `AGE_GT60` and `AGE_GE70` entries to register a separate canonical
+  for each threshold and each inequality rather than reusing a neighbouring one. The
+  `GE` (greater or equal) rather than `GT` spelling is load-bearing and **distinguishes
+  this entry from `AGE_GT60`**: a subject aged exactly 60 belongs to the indicator
+  group here but to the reference group under `AGE_GT60`. Match the spelling to the
+  inequality the source actually uses, and be aware that a paper may print both forms
+  inconsistently -- Jayanti 2026 prints "Age > 60 years old" in its Table 1 row header
+  and its S3 / S4 Table footnotes but ">= 60 years" in Methods, Results and the Fig
+  3 caption, and only the deposited dataset resolves it. When a paper is ambiguous
+  and no dataset is available, prefer the form used in the Methods / Results text
+  that describes the covariate model over the form used in a demographics-table row
+  header. As with the sibling entries, the threshold is paper-chosen rather than physiological,
+  so an effect size estimated at this cut point is not transportable to another one.
+  The underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.'
+gloss: canonical for age >= 60 years indicator
+section: Demographics
