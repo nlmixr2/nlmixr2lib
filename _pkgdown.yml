@@ -8706,6 +8706,8 @@ navbar:
         href: articles/CarlssonPetri_2015_liraglutide.html
       - text: "Liraglutide (CarlssonPetri 2021)"
         href: articles/CarlssonPetri_2021_liraglutide.html
+      - text: "Liraglutide (FDA 2019)"
+        href: articles/FDA_2019_liraglutide.html
       - text: "Liraglutide (Overgaard 2016)"
         href: articles/Overgaard_2016_liraglutide.html
       - text: "Liraglutide (Watson 2010)"
@@ -18187,6 +18189,7 @@ articles:
   - articles/FDA_2018_fosaprepitant
   - articles/FDA_2018_sargramostim
   - articles/FDA_2019_lamotrigine
+  - articles/FDA_2019_liraglutide
   - articles/FDA_2019_teduglutide
   - articles/FDA_2020_ofatumumab
   - articles/FDA_2021_rilonacept

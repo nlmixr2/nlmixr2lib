@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2012 bendamustine and metabolite M3 population PK models (`FDA_2012_bendamustine` and `FDA_2012_bendamustine_m3`, [NDA 022249 SUPPL-12 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022249Orig1s012_bendamustine%20clinpharm_bpca.pdf)) -- pediatric patients aged 1-19 years with relapsed or refractory acute leukemia (ALL or AML).
+- Add FDA 2019 liraglutide (`FDA_2019_liraglutide`; FDA Pediatric Clinical Pharmacology Review, NDA 022341 SUPPL-31, approved 2019-06-17) -- sponsor-fitted one-compartment population PK model in pediatric (10 to <18 years) and adult patients with type 2 diabetes mellitus across four pooled clinical trials (NN2211-3659, NN2211-1800, NN2211-3534, NN2211-3673).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
