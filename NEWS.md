@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stephenson 2021 PGT121 ([doi:10.1038/s41591-021-01509-0](https://doi.org/10.1038/s41591-021-01509-0)) -- HIV-uninfected healthy adults.
+- Add Kuroda 2021 cephalothin and cefazolin three-compartment IV population PK models ([doi:10.1111/evj.13406](https://doi.org/10.1111/evj.13406)) -- healthy Thoroughbred horses.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

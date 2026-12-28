@@ -2808,6 +2808,8 @@ navbar:
         href: articles/vanHasselt_2014_cefazolin.html
       - text: "Cefazolin hfs (Srivastava 2021)"
         href: articles/Srivastava_2021_cefazolin.html
+      - text: "Cefazolin horse (Kuroda 2021)"
+        href: articles/Kuroda_2021_cephalothin_cefazolin_horse.html
       - text: "Cefazolin semiphysiological (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
       - text: "Cefazolin static (Srivastava 2021)"
@@ -3306,6 +3308,8 @@ navbar:
         href: articles/Padoin_1998_cephalexin_rat.html
       - text: "Cephalothin (Kuroda 2023)"
         href: articles/Kuroda_2023_cephalothin.html
+      - text: "Cephalothin horse (Kuroda 2021)"
+        href: articles/Kuroda_2021_cephalothin_cefazolin_horse.html
       - text: "Certepetide (Winning 2025)"
         href: articles/Winning_2025_certepetide.html
       - text: "Certolizumab (Wade 2015)"
@@ -20064,6 +20068,7 @@ articles:
   - articles/Kunisawa_2015_landiolol
   - articles/Kunz_2025_NG004
   - articles/Kurita_2022_remimazolam_swine
+  - articles/Kuroda_2021_cephalothin_cefazolin_horse
   - articles/Kuroda_2022_flunixin_horse
   - articles/Kuroda_2023_cephalothin
   - articles/Kuroda_2024_fosfomycin_horse
