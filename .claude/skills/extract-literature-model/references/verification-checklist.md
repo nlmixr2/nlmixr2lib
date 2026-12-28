@@ -32,7 +32,7 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
       with notes before the slot, `unitless` / `fraction` / `%` for dimensionless values and
       `not stated` when the source gives no unit; a log-scale parameter takes the
       back-transformed unit. `checkModelConventions()` errors otherwise (category
-      `parameter_units`; grammar in `inst/references/parameter-names.md` § "Parameter label
+      `parameter_units`; grammar in `references/parameter-names.md` § "Parameter label
       units"). For a value converted from the source table's unit, the label states the unit
       of the stored value, not the table's.
 - [ ] **No label repeats `fixed()`.** If the value is wrapped in `fixed(...)`, the label must
@@ -57,8 +57,8 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 
 ## C. Covariate effects
 
-- [ ] Every covariate used in `model()` is registered in `inst/references/covariate-columns.md` with a canonical name, or the PR adds a new entry.
-- [ ] No `## Change log` / `## Summary` section or per-extraction history line was added to `inst/references/covariate-columns.md`. Per-entry context (derivation rules, scope-promotion rationale, naming-decision sidecars) goes in the H3 entry's Description / Notes / Source aliases. Chronological history is read from `git log`.
+- [ ] Every covariate used in `model()` is registered in `data-raw/registers/covariates/` with a canonical name, or the PR adds a new entry.
+- [ ] No `## Change log` / `## Summary` section or per-extraction history line was added to `data-raw/registers/covariates/`. Per-entry context (derivation rules, scope-promotion rationale, naming-decision sidecars) goes in the H3 entry's Description / Notes / Source aliases. Chronological history is read from `git log`.
 - [ ] Source column names different from the canonical names are recorded in `covariateData[[name]]$source_name` and any value transformation (e.g., `SEXM → SEXF` inverts values and flips the effect sign) is documented in `notes`.
 - [ ] **`compartmentData` covers every `d/dt()` state** (issue #482). One entry per ODE
       state with `analyte`, `units`, `specimen`, `verified`. `specimen` must come from
@@ -181,7 +181,7 @@ Ask the user when:
 
 - Parameters look like initial estimates, not final values, and no final-estimate table is available.
 - The source paper uses a covariate encoding that conflicts with an existing registered name (e.g., inverted sex convention) and a value transformation is required.
-- A new covariate is needed that isn't in `inst/references/covariate-columns.md`.
+- A new covariate is needed that isn't in `data-raw/registers/covariates/`.
 - The source defines multiple non-hierarchical models and it's unclear which to implement.
 - The simulation disagrees with a published figure or NCA table by more than ~20%.
 - Units in the source are ambiguous (e.g., "CL = 38.8" without units stated in the immediate context).

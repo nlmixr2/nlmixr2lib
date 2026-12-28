@@ -1,0 +1,20 @@
+names:
+- ktol
+type: paper-named-param
+role: 'Rate constant of a tolerance (`moderator<n>`) pool. Two uses are recorded:
+  the single symmetric turnover rate shared by every stage of a moderator chain (`Rognas_2025_bitopertin.R`,
+  `Ahlstrom_2010_nicotinicAcid_rat.R`), and the build-up rate of a bounded tolerance
+  state driven by the response it attenuates, `d/dt(moderator1) = ktol * nausea *
+  (1 - moderator1)` (`Goryanin_2026_semaglutide_aging_qsp.R`).'
+source_aliases:
+- alias: k_T
+  note: '`k_T` / `k_tolerance` -- Goryanin 2026 Table 2 / SBML.'
+  from: bullet
+example_models:
+- Rognas_2025_bitopertin.R
+- Ahlstrom_2010_nicotinicAcid_rat.R
+- Goryanin_2026_semaglutide_aging_qsp.R
+notes: 'Units follow the driver: 1/time for a chain, 1/(time x driver units) when
+  the driver multiplies the rate. Read the model body.'
+gloss: canonical tolerance-development rate constant
+section: Paper-named mechanistic parameters

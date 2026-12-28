@@ -1,0 +1,30 @@
+names:
+- hill
+type: paper-named-param
+role: 'Hill / sigmoid-shape coefficient in sigmoidal Emax / Imax functions: `Cc^hill
+  / (ec50^hill + Cc^hill)`. The same canonical covers a sigmoid whose driver is an
+  AGE rather than a concentration, as in the Anderson-Holford postnatal-age maturation
+  form `cl_pna0 + cl_matspan * PNA^hill / (pna50^hill + PNA^hill)`; there is no separate
+  maturation-specific spelling. Log form `lhill`.'
+scale: '`ini()` carries the coefficient on the scale the source paper estimated it
+  on (maintainers'' ruling 2026-12-01). Bare `hill` is the default: natural-scale
+  estimation (`HILL = THETA(n)`, `THETA(n)*EXP(ETA(n))`, a MU-referenced `MU_n = LOG(THETA(n))`,
+  a Monolix `gamma_pop`), a fixed value, or a paper that does not say. A Hill coefficient
+  can be negative, so unstated means bare. Use `lhill` (with `hill <- exp(lhill +
+  etalhill)`) only where the paper estimated the logarithm (`HILL = EXP(THETA(n))`,
+  nlmixr2 `lhill`, a table row labelled log / ln). Exponential IIV on a bare coefficient
+  is `hill_i <- hill * exp(etahill)`. The same rule applies to every suffixed member
+  (`hill_<suffix>` / `lhill_<suffix>`). Examples of the bare form after the 2026-12-01
+  pilot: `Kleijn_2011_sugammadex_rocuronium.R`, `Kim_2025_evogliptin.R` (control stream
+  `HILL = THETA(3)`); of the log form: `Garcia_2025_garadacimab.R` (`HILL = EXP(THETA(5))`).'
+example_models:
+- Kata_2025_ganciclovir_maturation.R
+- Wu_2024_gfr_maturation.R
+notes: Codified 2026-05-28 per the naming audit. Distinct from `gamma` for Friberg
+  myelosuppression feedback / TGI power-law growth exponents, which retain `gamma`
+  as a mechanistic-role designator. The maturation example models were added 2026-09-11
+  with the Kata 2025 extraction by the maintainers' ruling, so that the postnatal-age
+  usage already shipped in `Wu_2024_gfr_maturation.R` stops being an informal precedent.
+  See [[pna50]], [[cl_pna0]] and [[cl_matspan]] for the rest of that family.
+gloss: canonical Hill / sigmoid-shape coefficient
+section: Paper-named mechanistic parameters

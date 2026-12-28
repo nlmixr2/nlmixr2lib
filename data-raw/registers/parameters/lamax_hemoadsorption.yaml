@@ -1,0 +1,36 @@
+names:
+- lamax_hemoadsorption
+type: log-transformed-pk
+role: 'Log-scale maximum drug amount an extracorporeal hemoadsorption cartridge can
+  adsorb (Amax, an amount in mg). Registered by the maintainers'' ruling 2026-09-05
+  (PMC10623319) as the `_hemoadsorption` sibling of `lclmax_hemoadsorption`, naming
+  the MODALITY rather than the generic process, so a future plasma-exchange or a second
+  hemoperfusion arm gets its own sibling instead of colliding on a bare `adsorption`.
+  Closely related to `lbmax` (**canonical log-transformed maximum binding capacity**):
+  a sorbent cartridge is a saturable binding site and `Amax` is a ceiling on bound
+  drug in the units of the state it saturates (`adsorbed`, mg). The modality-suffixed
+  name was preferred over a `lbmax_<site>` variant so that the capacity and the clearance
+  ceiling of one extracorporeal arm carry the same suffix and read as a pair.'
+source_aliases:
+- alias: Amax
+  note: '`Amax` -- Leber 2023 Eq. 2 and Supplementary Table 2 notation (`Amax CytoSorb
+    [mg]`).'
+  from: bullet
+- alias: A_max
+  note: '`A_max`, `Qmax` -- variant abbreviations used in the sorbent / adsorption-isotherm
+    literature.'
+  from: bullet
+example_models:
+- Leber_2023_tacrolimus_sheep.R
+- Leber_2023_ciclosporin_sheep.R
+- Leber_2023_mycophenolateMofetil_sheep.R
+- Leber_2023_everolimus_sheep.R
+- Leber_2023_methylprednisolone_sheep.R
+notes: Distinct from `lvmax`, which is a maximum RATE; `lamax_hemoadsorption` is a
+  maximum AMOUNT, and the two appear together in any saturable-adsorption model. The
+  paper's own `A_half` glossary entry (drug amount at half the maximum adsorption
+  capacity) belongs to the Emax-shaped alternative sub-model Leber 2023 did not retain,
+  and is therefore not registered; a future paper that selects that form would pair
+  `lamax_hemoadsorption` with a half-saturation amount on the `lkt_abs` pattern.
+gloss: canonical log-transformed extracorporeal-cartridge adsorption capacity
+section: Log-transformed structural PK parameters

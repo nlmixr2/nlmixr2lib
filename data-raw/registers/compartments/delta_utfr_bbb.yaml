@@ -1,0 +1,10 @@
+names:
+- delta_utfr_bbb
+role: Deviation of the luminal unbound TfR concentration on the BBB from its baseline
+  `utfr0_bbb`, so the luminal level is `utfr_bbb_lum = utfr0_bbb + c_delta_utfr_bbb`.
+  Driven by TfR synthesis/degradation, drug binding, and abluminal-TfR recycling.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK luminal unbound-TfR deviation, BBB
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

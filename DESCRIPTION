@@ -25,6 +25,7 @@ Imports:
     rxode2 (>= 5.1.8)
 License: GPL (>= 2)
 LazyData: true
+LazyDataCompression: xz
 VignetteBuilder: knitr
 URL: https://github.com/nlmixr2/nlmixr2lib,
     https://nlmixr2.github.io/nlmixr2lib/

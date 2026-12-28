@@ -1,0 +1,6 @@
+names:
+- total_target
+role: Total target species (free + drug-bound complex) used by quasi-steady-state
+  TMDD parameterisations.
+gloss: canonical total target compartment
+section: Standard drug-disposition compartments

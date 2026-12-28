@@ -1,0 +1,28 @@
+names:
+- TUM_BURDEN_HIGH
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject had HIGH tumour burden at baseline by the source's composite
+  disease-specific criteria, 0 = low or intermediate tumour burden. A categorical
+  counterpart to the continuous `TUM_*` burden measures, for analyses that stratify
+  burden by clinical thresholds rather than carry a measured quantity.
+reference_category: '0 (low or intermediate tumour burden, pooled -- Hibma 2026 Figure
+  6 caption: ''reference tumor burden (i.e., low/intermediate)'').'
+example_models: Hibma_2026_elranatamab_crs.R
+notes: 'The threshold definition is disease-specific and must be recorded in each
+  model''s `covariateData[[TUM_BURDEN_HIGH]]$notes`. Founding definition (Hibma 2026
+  Table 1 footnote, relapsed/refractory multiple myeloma): high = bone-marrow plasma-cell
+  infiltrate `>= 80%` OR serum M-spike `>= 5 g/dL` OR serum free light chain `>= 5000
+  mg/L`; low = infiltrate `< 50%` AND M-spike `< 3 g/dL` AND free light chain `< 3000
+  mg/L`; subjects meeting neither are intermediate. General scope because high baseline
+  tumour burden is a recurring cytokine-release / neurotoxicity covariate for T-cell-engaging
+  therapies across tumour types; a downstream user applying this column to another
+  cohort must check that the definition matches. The source''s three-level stratification
+  is collapsed to a binary with low and intermediate pooled, so no `TUM_BURDEN_LOW`
+  sibling is needed; a future paper fitting the levels separately should register
+  the decomposed set rather than overloading this name. Distinct from `TUMTP_MYELO`
+  (tumour TYPE) and `MM_NIGG` (myeloma immunoglobulin type), and from the continuous
+  burden measures `TUM_SLD`, `TUM_VOL`, `TUM_CELLS0` and `CTDNA`.'
+gloss: canonical for high baseline tumour-burden indicator
+section: Oncology

@@ -1,0 +1,20 @@
+names:
+- TAPPING_RATE_BL
+type: continuous
+scope: general
+units: taps/min
+description: The subject's observed pre-dose finger tapping rate, the number of alternate
+  taps on two keys a fixed distance apart in one minute with the most affected arm
+  (a surrogate of bradykinesia in Parkinson's disease). Time-fixed within a treatment
+  period; a crossover study may record one baseline per period.
+example_models: Mao_2013_levodopa_tapping.R
+notes: 'Reference: additive Emax baseline anchor, `tapping = TAPPING_RATE_BL + Emax
+  * Ce^gamma / (EC50^gamma + Ce^gamma)`. Reference values observed: about 50-200 taps/min
+  in the two representative subjects of Mao 2013 Figure 1 (keys 20 cm apart). General
+  scope: finger tapping is a standard objective motor test across Parkinson''s disease
+  and CNS pharmacology studies. A member of the `_BL` anchor class (`HR_BL`, `MAP_BL`,
+  `OFFTIME_BL`) -- a baseline that is data, not an estimated parameter. The tapping
+  protocol (key spacing, duration, arm) changes the scale, so a model''s covariateData
+  notes should state the protocol.'
+gloss: canonical for observed baseline finger tapping rate
+section: Disease severity scores

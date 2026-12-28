@@ -1,0 +1,26 @@
+names:
+- lgfr
+- gfr
+type: log-transformed-pk
+role: 'Glomerular filtration rate as a physiologic volumetric flow OUT of a kidney
+  compartment and INTO a renal ultrafiltrate / tubular compartment (volume / time).
+  It is deliberately NOT `cl_renal`: `lcl_renal` is an additive arm of the CENTRAL
+  clearance that lumps filtration, secretion and reabsorption into one net number
+  applied to plasma, whereas `gfr` is the filtration step alone, applied to the kidney
+  compartment concentration, with reabsorption represented explicitly as a separate
+  returning flux. The registered `lcl_tsnet` entry already presumes this parameter
+  exists ("the filtration arm is carried by the model''s glomerular-filtration parameter").
+  The bare form `gfr` is used inside `model()`.'
+source_aliases:
+- alias: GFR
+  note: '`GFR` -- Felmlee 2010 Table I ("Glomerular filtration rate") and eqs. (5),
+    (6).'
+  from: header
+example_models: Felmlee_2010_ghb_rat.R
+notes: Ratified by the maintainers 2026-09-02 (PMC2895455). Physiology tables report
+  GFR per unit body weight, so a source value is usually per-kg even when every other
+  flow in the same table is an absolute per-animal value -- check the units column
+  before wiring it in, and scale by `WT` inside `model()` rather than baking a body
+  weight into the `ini()` value.
+gloss: canonical glomerular filtration rate
+section: Paper-named mechanistic parameters
