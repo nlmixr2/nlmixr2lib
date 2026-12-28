@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bartelink 2017 translational tuberculosis mouse PK/PD: rifampicin, rifapentine and the bacterial-growth / adaptive-immune sub-model ([doi:10.1111/cts.12472](https://doi.org/10.1111/cts.12472)) -- BALB/c and nude mice infected with *Mycobacterium tuberculosis* H37Rv.
+- Add Swierczek 2017 pentoxifylline and lisofylline PK/PD with cAMP indirect response ([doi:10.1007/s00210-017-1406-z](https://doi.org/10.1007/s00210-017-1406-z)) -- endotoxemic male Wistar rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
