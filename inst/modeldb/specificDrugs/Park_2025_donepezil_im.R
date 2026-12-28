@@ -19,6 +19,8 @@ Park_2025_donepezil_im <- function() {
   dosing <- c("depot", "depot2", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "donepezil", units = "mg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "donepezil", units = "mg", specimen = "administration site", verified = TRUE),

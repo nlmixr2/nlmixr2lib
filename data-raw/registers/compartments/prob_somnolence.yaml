@@ -1,0 +1,23 @@
+names:
+- prob_somnolence
+role: Probability (0..1) that a patient reports somnolence (drowsiness / sedation)
+  as a treatment-emergent adverse event, in a static landmark exposure-safety logistic
+  model. A per-subject binary outcome.
+example_models:
+- Gidal_2018_eslicarbazepine_somnolence.R
+- Lalovic_2020_lemborexant_somnolence.R
+notes: A probability output in `[0, 1]`, not a concentration. Follows the `prob_<endpoint>`
+  shape and is registered on first sighting as a well-formed member of the explicitly
+  extensible adverse-event-term family, not as a new modelling concept. Sibling of
+  `prob_dizziness` and `prob_headache` in the central-nervous-system tolerability
+  group; a single paper commonly fits all three, and the founding model is one of
+  a set of three that do. The endpoint is an INVESTIGATOR-REPORTED adverse-event term
+  with no severity threshold, so it sits at a higher event rate than a CTCAE-graded
+  endpoint would and is subsumed by (not a competing risk against) a composite such
+  as `prob_teae_grade3`. Distinguish it from a measured sedation SCORE (a continuous
+  PD state); this is the probability of the term being reported. Because the source
+  likelihood is Bernoulli and estimates no residual error, the founding model exposes
+  a small placeholder additive residual so the nlmixr2 observation machinery accepts
+  the model.
+gloss: canonical somnolence adverse-event probability output
+section: Paper-specific PD-endpoint output states

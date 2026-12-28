@@ -76,30 +76,30 @@ table below collects them in one place for review.
 | `lcl`                    | log(515)    | Table 2, CL_u/F = 515 L/h |
 | `lvc`                    | log(4290)   | Table 2, V_u/F = 4290 L |
 | `lmtt_naproxcinod`       | log(1.77)   | Table 2, MTT_naproxcinod = 1.77 h |
-| `lnn_naproxcinod`        | log(3.58)   | Table 2, NN_naproxcinod = 3.58 |
+| `lntr_naproxcinod`        | log(3.58)   | Table 2, NN_naproxcinod = 3.58 |
 | `lmtt_naproxen`          | log(0.500)  | Table 2, MTT_naproxen = 0.500 h |
-| `lnn_naproxen`           | log(4.23)   | Table 2, NN_naproxen = 4.23 |
+| `lntr_naproxen`           | log(4.23)   | Table 2, NN_naproxen = 4.23 |
 | `lbmax`                  | log(643)    | Table 2, Bmax = 643 umol/L |
 | `lkm`                    | log(0.549)  | Table 2, Km = 0.549 umol/L |
 | `lfdepot_naproxcinod`    | log(0.597)  | Table 2, F_rel = 59.7% |
 | `etalcl`                 | log(1 + 0.25^2)   | Table 2, IIV CL_u/F = 25% |
 | `etalvc`                 | log(1 + 0.44^2)   | Table 2, IIV V_u/F = 44% |
 | `etalbmax`               | log(1 + 0.17^2)   | Table 2, IIV Bmax = 17% |
-| `etalmtt_naproxcinod`/`etalnn_naproxcinod` block | rho = -0.52 | Table 2, IIV MTT_NC / NN_NC = 58% / 58%; Corr(MTT_NC, NN_NC) = -52% |
+| `etalmtt_naproxcinod`/`etalntr_naproxcinod` block | rho = -0.52 | Table 2, IIV MTT_NC / NN_NC = 58% / 58%; Corr(MTT_NC, NN_NC) = -52% |
 | `etalmtt_naproxen`       | log(1 + 1.00^2)   | Table 2, IIV MTT_naproxen = 100% |
-| `etalnn_naproxen`        | log(1 + 0.64^2)   | Table 2, IIV NN_naproxen = 64% |
+| `etalntr_naproxen`        | log(1 + 0.64^2)   | Table 2, IIV NN_naproxen = 64% |
 | `addSd`                  | 6.19              | Table 2, sigma_T,add = 6.19 umol/L |
 | `propSd`                 | 0.0843            | Table 2, sigma_T,prop = 8.43% |
 | `propSd_Cc_unbound`      | 0.186             | Table 2, sigma_U,prop = 18.6% |
 | `lrbase`                 | log(52.7)         | Table 3, PI_baseline = 52.7 mm |
 | `pmax`                   | 0.202             | Table 3, P_max = 20.2% (fractional decrease) |
-| `lkpl`                   | log(0.237)        | Table 3, k_pl = 0.237 /h |
+| `lkplacebo`                   | log(0.237)        | Table 3, k_pl = 0.237 /h |
 | `lemax`                  | fixed(log(1))     | Methods + Table 3: Emax fixed at 1 |
 | `lec50`                  | log(0.135)        | Table 3, EC50 = 0.135 umol/L |
 | `lhill`                  | log(1.61)         | Table 3, gamma = 1.61 |
 | `etalrbase`              | log(1 + 0.32^2)   | Table 3, IIV PI_baseline = 32% |
 | `etapmax`                | (1.20 * 0.202)^2  | Table 3, IIV P_max = 120% (additive) |
-| `etalkpl`                | log(1 + 0.43^2)   | Table 3, IIV k_pl = 43% |
+| `etalkplacebo`                | log(1 + 0.43^2)   | Table 3, IIV k_pl = 43% |
 | `etalec50`               | log(1 + 1.20^2)   | Table 3, IIV EC50 = 120% |
 | `addSd_PI`               | 7.82              | Table 3, sigma_PI = 7.82 mm |
 | `llambda_haz`            | log(0.00999)      | Table 3, lambda = 0.00999 |

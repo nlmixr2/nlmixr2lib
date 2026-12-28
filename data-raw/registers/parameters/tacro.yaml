@@ -1,0 +1,10 @@
+names:
+- tacro
+type: bare-pk
+role: Bare counterpart of `ltacro`. Peak-time parameter for circadian-IDR templates.
+source_aliases:
+- alias: tz
+  note: '`tz` -- legacy.'
+  from: bullet
+gloss: canonical bare acrophase
+section: Bare structural PK parameters

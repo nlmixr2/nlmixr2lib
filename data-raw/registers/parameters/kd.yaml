@@ -1,0 +1,20 @@
+names:
+- kd
+type: paper-named-param
+role: Dissociation rate constant or paper-mechanistic "kd" parameter (paper-specific
+  meaning). Also covers the **equilibrium** dissociation constant of a drug for its
+  receptor, which has concentration units rather than 1/time; the log-transformed
+  `lkd` form carries the `ini()` typical value where the source reports an exponential
+  IIV. The two senses share the symbol in the literature, so the `label()` must state
+  the units.
+source_aliases:
+- alias: Kd
+  note: '`Kd` -- Snelder 2019 Equation 1 and Table 3, the leuprorelin GnRH-receptor
+    equilibrium dissociation constant in pg/mL.'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: Paper-mechanistic; verify the source paper's specific definition and units
+  before reuse. Distinct from `lkd_direct` / `lkd_delay`, which are exposure-scaled
+  linear drug-effect slopes and not dissociation constants at all.
+gloss: canonical mechanistic dissociation / dissociation-like rate
+section: Paper-named mechanistic parameters

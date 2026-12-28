@@ -28,7 +28,11 @@ Kim_2026_zolpidem_vas <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -194,7 +198,7 @@ Kim_2026_zolpidem_vas <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S4 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S4 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -298,7 +302,7 @@ Kim_2026_zolpidem_vas <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ec50 <- exp(lec50 + etalec50)
@@ -317,7 +321,7 @@ Kim_2026_zolpidem_vas <- function() {
 
     # --- 3. ODE system ------------------------------------------------------
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem").
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 4. Bioavailability -------------------------------------------------

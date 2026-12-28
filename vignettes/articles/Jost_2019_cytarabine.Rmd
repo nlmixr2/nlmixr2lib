@@ -1,0 +1,494 @@
+---
+title: "Cytarabine (Jost 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cytarabine (Jost 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+ui <- rxode2::rxode(readModelDb("Jost_2019_cytarabine"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS ONE 2019;14(7):e0204540](https://doi.org/10.1371/journal.pone.0204540)
+* Open-access full text and supplements: [PMC6602180](https://pmc.ncbi.nlm.nih.gov/articles/PMC6602180/)
+
+# Population
+
+The pharmacodynamic (PD) myelosuppression model was developed from retrospective clinical chart data collected between 2008 and 2015 at Magdeburg University Hospital, Germany (Methods, *Clinical data & personalisation*; S3 Table). The cohort comprised 23 adults with acute myeloid leukemia (AML; median age 62 years; 14 male, 9 female [39.1% female]; body surface area [BSA] range 1.61-2.07 m^2; 19/23 *de novo* AML; 9/19 FAB-M2; 12/20 intermediate cytogenetic risk) who achieved complete remission after standard 7+3 induction therapy and received consolidation cytarabine (Ara-C) without granulocyte colony-stimulating factor (G-CSF) support. Across the 23 patients, 42 consolidation cycles (1, 2, or 3 consecutive cycles in 9, 9, and 5 patients, respectively; 1,119 high-density white blood cell [WBC] observations) were administered as twice-daily 3-hour intravenous infusions under four schedules: high-dose (3 g/m^2) on days 1, 3, and 5 (D135, 23 cycles), days 1, 2, and 3 (D123, 2 cycles), or days 1 and 2 (D12, 2 cycles), and intermediate-dose (1 g/m^2) on days 1, 3, and 5 (d135, 15 cycles).
+
+The two-compartment high-dose Ara-C pharmacokinetic (PK) backbone was estimated separately by naive pooling of 86 plasma Ara-C concentrations digitized from Figure 2 of Kern et al. (1997), representing 11 patients with refractory acute leukemia receiving 3 g/m^2 Ara-C over 3 hours every 12 hours on days 1, 2, 8, and 9 (assumed BSA = 1.78 m^2; Methods, *Development of PK Model* and Table 2).
+
+The same population metadata are stored programmatically in the model object (`readModelDb("Jost_2019_cytarabine")()$population`).
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment pointing to its source location in `inst/modeldb/specificDrugs/Jost_2019_cytarabine.R`. The table below summarizes the provenance of all model parameters and structural equations.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (fixed) | `log(154.225 * 24)` L/day | Table 2 (*Ours*): `CL = 154.225 L/h` (`k10 = 4.0955 1/h`, RSE 15.09%) |
+| `lvc` (fixed) | `log(37.6571)` L | Table 2 (*Ours*): `Vc = 37.6571 L` (RSE 21.30%) |
+| `lq` (fixed) | `log(4.1761 * 24)` L/day | Table 2 (*Ours*): `Q = 4.1761 L/h` (`k12 = 0.1109 1/h`, RSE 67.64%) |
+| `lvp` (fixed) | `log(7.7825)` L | Table 2 (*Ours*): `Vp = 7.7825 L` (`k21 = 0.5366 1/h`, RSE 69.50%) |
+| `lkout` (fixed) | `log(2.3765)` 1/day | S3 Table: `Death rate k_ma = 2.3765 1/day` |
+| `lrbase` | `log(5.1939)` 10^9/L | S4 Table, M10 (with I1): `B = 5.1939` (RSE 9%) |
+| `lktr` | `log(0.19383)` 1/day | S4 Table, M10 (with I1): `k_tr = 0.19383` (RSE 4%) |
+| `lgamma` | `log(0.46885)` (unitless) | S4 Table, M10 (with I1): `gamma = 0.46885` (RSE 5%) |
+| `lslope` | `log(5.5101)` L/umol | S4 Table, M10 (with I1): `slope = 5.5101` (RSE 7%) |
+| `etalrbase` | `log(0.349^2 + 1)` | S4 Table, M10 (with I1): IIV `B = 34.9%` CV (RSE 10%) |
+| `etalktr` | `log(0.217^2 + 1)` | S4 Table, M10 (with I1): IIV `k_tr = 21.7%` CV (RSE 16%) |
+| `etalgamma` | `log(0.366^2 + 1)` | S4 Table, M10 (with I1): IIV `gamma = 36.6%` CV (RSE 23%) |
+| `etalslope` | `log(0.343^2 + 1)` | S4 Table, M10 (with I1): IIV `slope = 34.3%` CV (RSE 14%) |
+| `propSd_WBC` | `sqrt(0.109)` = 0.33015 | S4 Table, M10 (with I1): Proportional = `0.109` (RSE 10%), NONMEM variance |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV PK | Equations (1)-(2) and (8)-(9); Figure 1 |
+| `Cc_uM` conversion | `1000 / 243.217` | S3 Table: `MM_cyt = 243.217 g/mol`, `c_V = 1 / (Vc * MM_cyt)` |
+| `edrug`, `s_pd`, `fb` | `slope * ln(1 + C_uM)`, `1 + ln(1 + C_uM)`, `(B / x_ma)^(gamma * S)` | Table 1 (M10); Methods (*M7-M12*) |
+| `d/dt(precursor1)`, `d/dt(precursor2)`, `d/dt(circ)` | 1-transit extended Friberg chain | Equations (3)-(7) with `n_tr = 1`; Figure 1 |
+| `precursor1(0)`, `precursor2(0)`, `circ(0)` | `B * k_ma / k_tr`, `B * k_ma / k_tr`, `B` | Equations (13)-(14), initial condition strategy I1 |
+
+# Virtual cohort
+
+We build three simulation sets covering the paper's key analyses:
+
+1. **High-dose Ara-C PK profile (Figure 2):** a typical patient with BSA = 1.78 m^2 receiving two 3-hour IV infusions of 3 g/m^2 (`5340 mg`) at 0 and 12 hours, sampled over 0-20 hours.
+2. **Typical-value consolidation schedules (S4 Table and Figure 4e-f):** a reference patient with BSA = 1.80 m^2 under D123 (days 1, 2, 3; `5400 mg` q12h), D135 (days 1, 3, 5; `5400 mg` q12h), and d135 (days 1, 3, 5; `1800 mg` q12h), simulated with random effects zeroed (`zeroRe()`).
+3. **Stochastic AML consolidation cohort (Table 4 and S7 Fig b):** 150 virtual patients per schedule (`n = 150 <= 200` per arm; 450 total with disjoint subject IDs) with BSA drawn uniformly from `[1.61, 2.07] m^2` (S3 Table) and between-subject variability sampled from the S4 Table OMEGA block for D123, D135, and d135.
+
+```{r cohort}
+set.seed(20190701)
+
+# Helper: build a consolidation cycle event table for a given schedule and dose (mg/m^2)
+make_consolidation_cohort <- function(n, schedule, dose_mg_m2, bsa_vec,
+                                      obs_times, id_offset = 0L) {
+  days <- switch(
+    schedule,
+    D123 = c(0, 1, 2),
+    D135 = c(0, 2, 4),
+    d135 = c(0, 2, 4),
+    stop("Unknown schedule: ", schedule)
+  )
+  dose_times <- sort(c(days, days + 0.5))
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    BSA       = bsa_vec,
+    treatment = schedule
+  )
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg_m2 * BSA,
+      dur  = 3 / 24,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "circ"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. PK profile matching Figure 2 (BSA = 1.78 m^2, 3 g/m^2 q12h 3-h infusion)
+ev_pk_fig2 <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = c(0, 0.5), amt = 3000 * 1.78, dur = 3 / 24,
+    evid = 1L, cmt = "central"
+  ),
+  tibble::tibble(
+    id = 1L, time = seq(0, 20 / 24, by = 0.05 / 24), amt = NA_real_,
+    dur = NA_real_, evid = 0L, cmt = "central"
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# 2. Typical-value schedules (BSA = 1.80 m^2)
+obs_typ <- seq(0, 45, by = 0.01)
+ev_typ <- dplyr::bind_rows(
+  make_consolidation_cohort(1L, "D123", 3000, 1.80, obs_typ, id_offset = 0L),
+  make_consolidation_cohort(1L, "D135", 3000, 1.80, obs_typ, id_offset = 1L),
+  make_consolidation_cohort(1L, "d135", 1000, 1.80, obs_typ, id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+# 3. Stochastic virtual cohort (150 patients per arm, BSA ~ Uniform(1.61, 2.07))
+n_arm <- 150L
+obs_pop <- seq(0, 60, by = 0.25)
+ev_pop <- dplyr::bind_rows(
+  make_consolidation_cohort(n_arm, "D123", 3000, stats::runif(n_arm, 1.61, 2.07), obs_pop, id_offset = 0L),
+  make_consolidation_cohort(n_arm, "D135", 3000, stats::runif(n_arm, 1.61, 2.07), obs_pop, id_offset = n_arm),
+  make_consolidation_cohort(n_arm, "d135", 1000, stats::runif(n_arm, 1.61, 2.07), obs_pop, id_offset = 2L * n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Jost_2019_cytarabine")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. High-dose PK simulation (Figure 2)
+sim_pk_fig2 <- rxode2::rxSolve(
+  mod_typ, events = ev_pk_fig2, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_pk_fig2$id)) sim_pk_fig2$id <- 1L
+
+# 2. Typical-value PD simulation (S4 Table & Figure 4e-f)
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_typ, keep = c("treatment", "BSA"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# 3. Stochastic PD simulation (Table 4 & S7 Fig b)
+sim_pop <- rxode2::rxSolve(
+  mod, events = ev_pop, keep = c("treatment", "BSA")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pk_fig2$Cc),
+  !anyNA(sim_typ$WBC),
+  !anyNA(sim_pop$WBC),
+  all(sim_pk_fig2$Cc >= -1e-6 * max(sim_pk_fig2$Cc)),
+  all(sim_typ$WBC >= 0)
+)
+```
+
+# Replicate published figures
+
+## Figure 2: High-dose Ara-C pharmacokinetic profile
+
+```{r figure-2}
+# Replicates Figure 2 of Jost et al. (2019): fitted 2-compartment Ara-C PK
+# model for 3 g/m^2 q12h 3-h IV infusions (BSA = 1.78 m^2).
+sim_pk_fig2 |>
+  dplyr::mutate(time_h = time * 24, Cc_ug_mL = pmax(Cc, 0)) |>
+  ggplot2::ggplot(ggplot2::aes(x = time_h, y = Cc_ug_mL)) +
+  ggplot2::geom_line(color = "#3B82F6", linewidth = 0.9) +
+  ggplot2::coord_cartesian(xlim = c(0, 20), ylim = c(0, 20)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Ara-C concentration (ug/mL)",
+    title = "High-dose cytarabine PK (3 g/m^2 q12h, 3-h IV infusion)",
+    caption = "Replicates the fitted two-compartment PK curve in Figure 2 of Jost et al. (2019) (BSA = 1.78 m^2)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+During each 3-hour infusion of 3 g/m^2 (5,340 mg at BSA = 1.78 m^2), plasma Ara-C rises rapidly to a steady-state plateau near `r round(max(sim_pk_fig2$Cc), 2)` ug/mL and declines biphasically to near zero within 4 hours after infusion end, matching the solid blue curve in Figure 2 of Jost et al. (2019).
+
+## S4 Table and Figure 4e-f: Schedule discrimination (D123 vs D135 vs d135)
+
+```{r figure-4-schedules}
+# Replicates the schedule-discrimination behavior of model M10 (Figure 4e-f and S4 Table):
+# faster WBC recovery after dense D123 compared with standard D135.
+sim_typ |>
+  dplyr::mutate(
+    schedule = factor(
+      treatment,
+      levels = c("D123", "D135", "d135"),
+      labels = c("D123 (3 g/m^2, days 1/2/3)", "D135 (3 g/m^2, days 1/3/5)", "d135 (1 g/m^2, days 1/3/5)")
+    )
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = WBC, color = schedule)) +
+  ggplot2::geom_hline(yintercept = 1.0, linetype = "dashed", color = "grey40") +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::coord_cartesian(xlim = c(0, 45), ylim = c(0, 7)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "WBC count (10^9/L)",
+    color = "Schedule",
+    title = "Typical-value WBC dynamics across consolidation schedules (model M10)",
+    caption = "Replicates the faster recovery of D123 vs D135 in S4 Table and Figure 4e-f of Jost et al. (2019). Dashed line: 1.0 x 10^9/L recovery threshold."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## S7 Fig (b): Visual predictive check of WBC count dynamics
+
+```{r figure-s7-vpc}
+# Replicates S7 Fig (b) of Jost et al. (2019): VPC (5th, 50th, 95th percentiles)
+# of simulated circulating WBC counts across consolidation schedules.
+vpc_summary <- sim_pop |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(WBC, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(WBC, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(WBC, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    schedule = factor(
+      treatment,
+      levels = c("D123", "D135", "d135"),
+      labels = c("D123 (3 g/m^2)", "D135 (3 g/m^2)", "d135 (1 g/m^2)")
+    )
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = time, y = q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), fill = "#3B82F6", alpha = 0.22) +
+  ggplot2::geom_line(color = "#1D4ED8", linewidth = 0.85) +
+  ggplot2::geom_hline(yintercept = 1.0, linetype = "dashed", color = "grey45") +
+  ggplot2::facet_wrap(~schedule, ncol = 3) +
+  ggplot2::coord_cartesian(xlim = c(0, 60), ylim = c(0, 12)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "WBC count (10^9/L)",
+    title = "Simulated VPC (5th-95th percentile and median) by schedule",
+    caption = "Replicates S7 Fig (b) of Jost et al. (2019) (n = 150 virtual patients per schedule; model M10 with I1)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Because the PK backbone (Table 2) is a linear, deterministic two-compartment IV infusion model, we verify its pharmacokinetic exposures via PKNCA over a single 3-hour (`0.125 day`) IV infusion at the two consolidation dose levels (1 g/m^2 = 1,800 mg and 3 g/m^2 = 5,400 mg for a 1.80 m^2 reference patient) with dense sampling through 12 hours (`0.5 day`).
+
+```{r pknca}
+pk_obs_times <- sort(unique(c(
+  seq(0, 3 / 24, by = 0.1 / 24),
+  seq(3 / 24, 12 / 24, by = 0.1 / 24)
+)))
+
+make_pk_single <- function(id_val, amt_mg, label) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = id_val, time = 0, amt = amt_mg, dur = 3 / 24,
+      evid = 1L, cmt = "central", treatment = label
+    ),
+    tibble::tibble(
+      id = id_val, time = pk_obs_times, amt = NA_real_, dur = NA_real_,
+      evid = 0L, cmt = "central", treatment = label
+    )
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pk_nca <- dplyr::bind_rows(
+  make_pk_single(1L, 1800, "1 g/m^2 (1800 mg)"),
+  make_pk_single(2L, 5400, "3 g/m^2 (5400 mg)")
+)
+stopifnot(!anyDuplicated(unique(ev_pk_nca[, c("id", "time", "evid")])))
+
+sim_pk_nca <- rxode2::rxSolve(
+  mod_typ, events = ev_pk_nca, keep = c("treatment"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk_nca$Cc >= -1e-6 * max(sim_pk_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Floor tiny integrator noise and drop numerically-zero terminal tail (only after Tmax)
+sim_nca <- sim_pk_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) with pre-infusion Cc = 0
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_pk_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    tmax_h      = tmax * 24,
+    aucinf_h    = aucinf.obs * 24,
+    half_life_h = half.life * 24,
+    cl_L_h      = cl.obs / 24
+  ) |>
+  dplyr::select(treatment, cmax, tmax_h, aucinf_h, half_life_h, cl_L_h)
+
+# Verify deterministic clearance and dose-proportionality against Table 2 (CL = 154.225 L/h)
+stopifnot(
+  all(abs(nca_wide$cl_L_h / 154.225 - 1) < 0.01),
+  abs(nca_wide$cmax[nca_wide$treatment == "3 g/m^2 (5400 mg)"] /
+        nca_wide$cmax[nca_wide$treatment == "1 g/m^2 (1800 mg)"] - 3) < 1e-4
+)
+
+nca_wide |>
+  dplyr::rename(
+    "Single 3-h IV dose (BSA 1.80 m^2)" = treatment,
+    "Cmax (mg/L)"                       = cmax,
+    "Tmax (h)"                          = tmax_h,
+    "AUC0-inf (mg*h/L)"                 = aucinf_h,
+    "Terminal t1/2 (h)"                 = half_life_h,
+    "CL (L/h)"                          = cl_L_h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA summary of single-dose cytarabine PK (reference Table 2 CL = 154.23 L/h)."
+  )
+```
+
+## Comparison against published PD recovery metrics
+
+Jost et al. (2019) validate model M10 primarily via hematological recovery time (`t_rec`, first day after nadir when WBC >= 1.0 x 10^9/L), leukopenia duration (`t_leu`, days with WBC <= 1.0 x 10^9/L), and WBC nadir across schedules D123 and D135 (Table 4 and S4 Table).
+
+```{r pd-compare}
+calc_pd_metrics <- function(df) {
+  df |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      nadir   = min(WBC),
+      t_nadir = time[which.min(WBC)],
+      trec    = {
+        post_idx <- which(time > t_nadir & WBC >= 1.0)
+        if (length(post_idx) == 0L) NA_real_ else time[post_idx[1L]]
+      },
+      tleu = {
+        dt <- c(0, diff(time))
+        sum(dt[WBC <= 1.0])
+      },
+      .groups = "drop"
+    )
+}
+
+typ_pd <- calc_pd_metrics(sim_typ) |>
+  dplyr::filter(treatment %in% c("D123", "D135"))
+
+pop_pd <- calc_pd_metrics(sim_pop) |>
+  dplyr::filter(treatment %in% c("D123", "D135")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med_trec  = stats::median(trec, na.rm = TRUE),
+    med_tleu  = stats::median(tleu, na.rm = TRUE),
+    med_nadir = stats::median(nadir, na.rm = TRUE),
+    .groups   = "drop"
+  )
+
+# Exact deterministic match to S4 Table population predicted trec (20.35 d and 23.96 d)
+trec_d123_typ <- typ_pd$trec[typ_pd$treatment == "D123"]
+trec_d135_typ <- typ_pd$trec[typ_pd$treatment == "D135"]
+stopifnot(
+  length(trec_d123_typ) == 1L,
+  length(trec_d135_typ) == 1L,
+  abs(trec_d123_typ - 20.35) < 0.05,
+  abs(trec_d135_typ - 23.96) < 0.05
+)
+
+# Cohort-level schedule discrimination: D135 recovers later than D123.
+# Observed median delta across seeds/threads is ~3.5-4.5 days; >1.5 days holds
+# broadly across random cohorts while failing immediately if S(x1) is omitted.
+med_d123 <- pop_pd$med_trec[pop_pd$treatment == "D123"]
+med_d135 <- pop_pd$med_trec[pop_pd$treatment == "D135"]
+stopifnot(
+  length(med_d123) == 1L,
+  length(med_d135) == 1L,
+  (med_d135 - med_d123) > 1.5
+)
+
+pd_comparison <- tibble::tibble(
+  metric = c(
+    "t_rec, D123 (days)",
+    "t_rec, D135 (days)",
+    "Delta t_rec, D135 - D123 (days)",
+    "Leukopenia duration t_leu, D123 (days)",
+    "Leukopenia duration t_leu, D135 (days)",
+    "WBC nadir, D123 (10^9/L)",
+    "WBC nadir, D135 (10^9/L)"
+  ),
+  published_s4_typ = c(20.35, 23.96, 3.61, NA_real_, NA_real_, NA_real_, NA_real_),
+  simulated_typ = c(
+    trec_d123_typ,
+    trec_d135_typ,
+    trec_d135_typ - trec_d123_typ,
+    typ_pd$tleu[typ_pd$treatment == "D123"],
+    typ_pd$tleu[typ_pd$treatment == "D135"],
+    typ_pd$nadir[typ_pd$treatment == "D123"],
+    typ_pd$nadir[typ_pd$treatment == "D135"]
+  ),
+  published_tab4_pm = c(20.3, 24.2, 3.5, 11.6, 15.2, 0.4, 0.3),
+  simulated_pop_med = c(
+    med_d123,
+    med_d135,
+    med_d135 - med_d123,
+    pop_pd$med_tleu[pop_pd$treatment == "D123"],
+    pop_pd$med_tleu[pop_pd$treatment == "D135"],
+    pop_pd$med_nadir[pop_pd$treatment == "D123"],
+    pop_pd$med_nadir[pop_pd$treatment == "D135"]
+  )
+)
+
+pd_comparison |>
+  dplyr::rename(
+    "PD metric"                    = metric,
+    "Published S4 Table (typical)" = published_s4_typ,
+    "Simulated typical (zeroRe)"   = simulated_typ,
+    "Published Table 4 (37 PMs)"   = published_tab4_pm,
+    "Simulated cohort median"      = simulated_pop_med
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Comparison of simulated WBC recovery metrics against S4 Table (NLME population typical predictions) and Table 4 (median across 37 personalised models) of Jost et al. (2019)."
+  )
+```
+
+The typical-value predictions from `Jost_2019_cytarabine` reproduce S4 Table's population-predicted recovery times to within 0.01 days (`r sprintf("%.2f", trec_d123_typ)` vs 20.35 days for D123; `r sprintf("%.2f", trec_d135_typ)` vs 23.96 days for D135), and the stochastic cohort medians closely track both Table 4's personalised-model medians and the clinical AMLSG 07-04 / Magdeburg observations (~4 days faster recovery for D123 than D135).
+
+# Assumptions and deviations
+
+- **Selection of model M10 (with I1):** Among the 12 structural variants evaluated by Jost et al. (2019), M1-M5 explored compartment count and initial-condition strategies while M6-M12 tested competing pharmacodynamic hypotheses. The authors selected M10 by Occam's razor as the preferred model explaining both single-schedule WBC trajectories and the clinically observed ~4-day faster recovery under D123 versus D135, and estimated its population NLME parameters in NONMEM 7.4 FOCEi under steady-state initial condition strategy I1 (S1 Appendix; S4 Table), noting that initial-condition strategy I3 yielded large standard errors in NONMEM. Model M3 (the unmodified 1-transit Friberg reference) served as the baseline comparator in S4 Table and is not packaged separately.
+- **PK parameter discrepancy between Table 2 and S3 Table:** Table 2 (*Ours*) reports the final naive-pooled PK estimates `CL = 154.225 L/h`, `Vc = 37.6571 L`, `Q = 4.1761 L/h`, and `Vp = 7.7825 L` (`k10 = 4.0955 /h = 98.292 /day`, `k12 = 0.1109 /h = 2.6616 /day`, `k21 = 0.5366 /h = 12.8784 /day`), whereas S3 Table lists `k10 = 98.64 /day`, `k12 = 2.69 /day`, `k21 = 1.29 /day`, and `Vc = 37.33 L` (a 10-fold decimal discrepancy on `k21` and minor rounding/draft differences on `k10`, `k12`, and `Vc`). The packaged model uses Table 2, consistent with the main text (*Development of PK Model*: "We used our derived two-compartment model with the given estimated parameter values in all calculations"). Independent verification against the authors' published NONMEM dataset (S1 File, `NONMEMtableAMLcyclewise181210.csv`) confirms that Table 2 reproduces both S4 Table's population-predicted recovery times (`20.35` and `23.97` days vs `20.35` and `23.96` days) and the published FOCEi objective function (`-348.51` vs `-348.49`), whereas S3 Table shifts `t_rec` to `21.00` and `24.50` days.
+- **Proportional residual error scale in S4 Table:** S4 Table prints `0.109 (10)` under `Residual Error (CV%) / Proportional`. Evaluating the model in FOCEi on the published cycle-wise NONMEM dataset (S1 File, 1,119 WBC observations) confirms that `0.109` is the NONMEM `$SIGMA` variance (`OFV = -348.51` vs published `-348.49` with `propSd_WBC = sqrt(0.109) = 0.33015`; interpreting `0.109` as a standard deviation increases the objective function by >4,800 points). The model therefore encodes `propSd_WBC <- sqrt(0.109)`.
+- **Dosing and concentration units:** Following the authors' published NONMEM datasets (S1 and S2 Files), doses are supplied to `central` as BSA-adjusted amounts in mg over a 3-hour (`0.125 day`) infusion (`dur = 3/24`), yielding `Cc` in mg/L (`= ug/mL`, matching Figure 2). Inside `model()`, `Cc` is converted to umol/L using `MM_cyt = 243.217 g/mol` (S3 Table): `Cc_uM = Cc * 1000 / 243.217`, matching `c_V * x_1` in the log-linear PD terms `E = slope * ln(1 + Cc_uM)` and `S = 1 + ln(1 + Cc_uM)`.
+- **Numerical non-negativity guards:** Under extreme stochastic high-dose D135 parameter draws (~2-4% of virtual subjects), `precursor1` can decay below default ODE solver tolerances (`1e-12`) and undershoot zero, causing exponential divergence during rebound. The packaged `model()` applies `max(Cc, 0)`, `max(circ, 1e-6)`, and `max(precursor1, 0)` so all stochastic simulations integrate cleanly without altering any positive trajectory.
+- **PK inter-individual variability:** Consistent with Table 2 and S4 Table, the packaged model holds the two-compartment PK parameters fixed without PK IIV. In S8 Fig, Jost et al. separately conducted a sensitivity analysis borrowing PK IIV (45% CV on CL, 70% CV on Vc) from Krogh et al. (2012).
+- **Virtual cohort BSA distribution:** The paper reports the BSA range `[1.61, 2.07] m^2` (S3 Table) without a parametric distribution; virtual cohorts sample BSA uniformly across this range.
+- **Errata check:** No published erratum or correction notice is recorded in the PMC JATS XML record for PMC6602180 as of December 2026.

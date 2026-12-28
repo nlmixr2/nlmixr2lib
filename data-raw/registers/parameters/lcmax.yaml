@@ -1,0 +1,15 @@
+names:
+- lcmax
+- lfoldx
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lcmax: log-transformed maximum cellular-therapy transgene level after expansion.
+  lfoldx: log-transformed fold expansion of a cellular-therapy transgene from baseline
+    to peak.
+example_models:
+- Bian_2026_cd19cart_il6kd.R
+- Mu_2022_equecabtageneAutoleucel.R
+- Stein_2019_Tisagenlecleucel.R
+gloss: canonical parameters shared by the Bian 2026 and Mu 2022 and Stein 2019 models
+section: Parameters shared within one model lineage

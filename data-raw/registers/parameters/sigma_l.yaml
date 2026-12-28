@@ -1,0 +1,15 @@
+names:
+- sigma_l
+type: paper-named-param
+role: Reflection coefficient (0..1) of the lymphatic capillaries in an antibody distribution
+  model.
+source_aliases:
+- alias: sigma_L
+  note: '`sigma_L`.'
+  from: header
+example_models:
+- Ayyar_2022_ixekizumab_mpbpk.R
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+- Salgado_2022_MMOT0530A_ovarian_pbpk.R
+gloss: canonical lymphatic reflection coefficient
+section: Paper-named mechanistic parameters

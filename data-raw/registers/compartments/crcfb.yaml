@@ -1,0 +1,12 @@
+names:
+- crcfb
+role: 'Percentage change in serum creatinine from the patient''s own pre-treatment
+  value, `100 * (SCr(t) - SCr(0)) / SCr(0)`, used as a renal-function PD endpoint.
+  **Sign convention: NEGATIVE for improvement** (creatinine falling as kidney function
+  recovers). Algebraic output in the founding model (no ODE state).'
+example_models: Wattanakul_2026_paracetamol_creatinine.R
+notes: The `cfb` suffix follows the `ppsvcfb` / `tmccfb` / `das28cfb` precedent. This
+  is a PERCENT change; a model of the absolute creatinine concentration or of an absolute
+  (umol/L) change should register a sibling rather than overload this name.
+gloss: canonical percentage change from baseline in serum creatinine output
+section: Depression-severity clinical scores

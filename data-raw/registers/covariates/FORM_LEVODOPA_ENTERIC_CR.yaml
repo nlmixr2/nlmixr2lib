@@ -1,0 +1,24 @@
+names:
+- FORM_LEVODOPA_ENTERIC_CR
+type: binary
+scope: specific
+units: (binary)
+description: 'Levodopa enteric-coated controlled-release tablet indicator: 1 = the
+  enteric-coated controlled-release (ECCR) tablet of Flashner et al., 0 = Sinemet
+  CR'
+reference_category: 0 (Sinemet CR)
+source_aliases:
+- alias: ECCR
+  note: '`ECCR` -- Arav 2023 formulation label (Methods ''Release from CRF'', Eq.
+    16; Table 1 ''Enteric coated CR'').'
+  from: bullet
+example_models: Arav_2023_levodopa.R
+notes: Delays the start of tablet release to trel_eccr = 2 h after ingestion (Eq.
+  16; Table 1 'Release commence 2 h, 1 h after stomach emptying'). Both tablets release
+  first-order at krel = 0.23 /h. The ECCR has no burst (Table 1, B = 0 mg), so dose
+  it wholly into `tablet`; Sinemet CR puts B = 60 mg into `stomach`. Member of the
+  auto-approved `FORM_<drug>_<formulation>` family; the formulation token is spelled
+  out (`ENTERIC_CR`) rather than the source abbreviation `ECCR`.
+gloss: 'canonical for levodopa enteric-coated controlled-release tablet indicator:
+  1 = the enteric-coated'
+section: Formulation / assay / study

@@ -1,0 +1,31 @@
+names:
+- DIS_CHAGAS_CHRONIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic Chagas disease (*Trypanosoma cruzi* infection
+  in the chronic phase, including the chronic indeterminate form with no clinical
+  evidence of end-organ damage); 0 = not a chronic Chagas patient. Time-fixed per
+  subject. Used when a population PK analysis pools chronic Chagas patients with healthy
+  volunteers or other patient groups and estimates a patient-group contrast.
+reference_category: 0 (not a chronic Chagas patient; the complement is defined per-model
+  -- in Watson 2019 it pools phase 1 healthy volunteers with g-HAT patients, the latter
+  carrying their own `DIS_HAT_GAMBIENSE` indicator, so the structural reference subject
+  is the healthy volunteer).
+source_aliases:
+- alias: CHAGAS
+  note: '`CHAGAS` -- NONMEM `$INPUT` column in the Watson 2019 supplement section
+    2.1 control stream.'
+  from: bullet
+example_models: Watson_2019_fexinidazole.R
+notes: 'The `_CHRONIC` suffix is load-bearing: acute Chagas disease (high parasitaemia,
+  often paediatric or congenital) is a clinically distinct phase, and a model fitted
+  to one should not be applied to the other through a shared indicator. Spelled out
+  per the maintainers'' 2026-11-25 ruling on new covariate columns. Distinct from
+  `DIS_HAT_GAMBIENSE`; mutually exclusive with it in the founding model. Scope: specific,
+  because the reference complement is paper-defined; promote to general if a second
+  paper pools chronic Chagas patients against a non-Chagas reference with the same
+  semantics. Benznidazole Chagas models that are fitted to Chagas patients only (`Assmus_2025_benznidazole_qpcr.R`)
+  need no indicator, since every subject would carry 1.'
+gloss: canonical for chronic Chagas disease patient indicator
+section: Disease state (cross-population indicators)
