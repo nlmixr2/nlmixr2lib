@@ -140,7 +140,7 @@ example_models:
 - Zwart_2021_iohexol.R
 - Mohamed_2020_upadacitinib_pstat3.R
 - Mohamed_2020_upadacitinib_pstat5.R
-- FDA_2023_zanubrutinib.R
+- Poels_2021_dacomitinib_osimertinib.R
 notes: 'Used when a population PK model pools healthy participants with patients across
   heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.
   Scope: specific because the complement reference category is paper-defined (Nikanjam
