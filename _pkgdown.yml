@@ -16272,10 +16272,10 @@ navbar:
         href: articles/Su_2024_tigecycline.html
       - text: "Tigecycline (Yang 2021)"
         href: articles/Yang_2021_tigecycline.html
-      - text: "Tigecycline childpugh (Amann 2022)"
-        href: articles/Amann_2022_tigecycline.html
-      - text: "Tigecycline egfr bilirubin (Amann 2022)"
-        href: articles/Amann_2022_tigecycline.html
+      - text: "Tigecycline hfs atcc (Deshpande 2025)"
+        href: articles/Deshpande_2025_tigecycline.html
+      - text: "Tigecycline hfs clinical (Deshpande 2025)"
+        href: articles/Deshpande_2025_tigecycline.html
       - text: "Tigecycline invitro (Park 2026)"
         href: articles/Park_2026_tigecycline.html
       - text: "Tigecycline invitro media (Park 2026)"
@@ -16286,6 +16286,10 @@ navbar:
         href: articles/Park_2026_tigecycline_pbpk.html
       - text: "Tigecycline qsp (Park 2026b)"
         href: articles/Park_2026b_tigecycline_qsp.html
+      - text: "Tigecycline static extracellular (Deshpande 2025)"
+        href: articles/Deshpande_2025_tigecycline.html
+      - text: "Tigecycline static intracellular (Deshpande 2025)"
+        href: articles/Deshpande_2025_tigecycline.html
       - text: "Tildipirosin (Lei 2018)"
         href: articles/Lei_2018_tildipirosin.html
       - text: "Tildipirosin mouse (Zeng 2018)"
