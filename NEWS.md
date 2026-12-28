@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Walters 2021 frunevetmab ([doi:10.3389/fvets.2021.687448](https://doi.org/10.3389/fvets.2021.687448)) -- cats with osteoarthritis and degenerative joint disease.
+- Add van Gelder 2021 iohexol ([doi:10.3390/biology10060461](https://doi.org/10.3390/biology10060461)) -- healthy and chronic kidney disease goats and pigs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

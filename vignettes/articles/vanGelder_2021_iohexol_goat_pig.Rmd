@@ -1,0 +1,704 @@
+---
+title: "Iohexol in goats and pigs (van Gelder 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iohexol in goats and pigs (van Gelder 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("vanGelder_2021_iohexol_goat_pig")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Biology (Basel) 2021;10(6):461](https://doi.org/10.3390/biology10060461) ([PMC8224736](https://pmc.ncbi.nlm.nih.gov/articles/PMC8224736/))
+* Supplement: [Supplementary Figure S1 and Table S1](https://www.mdpi.com/article/10.3390/biology10060461/s1)
+
+# Population
+
+The study evaluated repeated single-bolus intravenous iohexol plasma clearance in
+two large-animal preclinical species (Sections 2.1, 2.2, and 3.1.1 of van Gelder
+et al. 2021):
+
+- **Goats** (*Capra aegagrus hircus*, white adult, n = 3): age 6-24 months,
+  body weight 48-84 kg. Thirteen clearance occasions were conducted: 2 in n = 2
+  healthy goats before renal artery embolization and 11 in n = 3 uremic goats
+  after induction of chronic kidney disease (CKD). Two goat occasions were
+  excluded because peak concentrations occurred at 20 and 180 min (suspected
+  extravasation), leaving 11 analyzed goat occasions.
+- **Pigs** (Topigs Norsvin, female, n = 5 enrolled; note Section 3.1.1 text
+  prints n = 4 while the Abstract, Sections 2.1, 2.2, and Figure 2 state n = 5):
+  age 3-8 months, body weight 34-80 kg. Twenty-three clearance occasions were
+  conducted: 10 in n = 4 healthy pigs before embolization and 13 in n = 5 uremic
+  pigs afterwards.
+
+Uremia / CKD was induced within the same animals by polyvinyl alcohol particle
+embolization targeting approximately 80% of one kidney and complete
+embolization of the contralateral kidney, with post-embolization measurements
+performed once plasma urea and creatinine stabilized. On each occasion, awake
+animals received a single intravenous bolus of 1500 mg iohexol (5 mL Omnipaque
+300 mg/mL) via an indwelling internal jugular catheter, followed by venous
+sampling pre-dose and at 5, 10, 20, 30, 60, 120, 180, 240, 300, 360, 480, and
+1440 min (0 to 24 h). Iohexol plasma concentrations were quantified by validated
+LC-MS/MS; 14 of 469 samples (3%) below LLOQ and 1 extreme outlier
+(11,317 mg/L) were excluded, leaving 34 analyzed occasions.
+
+The same population metadata are stored programmatically on the model object
+(`readModelDb("vanGelder_2021_iohexol_goat_pig")()$population`).
+
+# Source trace
+
+Every parameter and structural equation in
+`inst/modeldb/specificDrugs/vanGelder_2021_iohexol_goat_pig.R` carries an inline
+source-location comment; the table below summarizes the full provenance.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model: 3-compartment IV linear PK (`central`, `peripheral1`, `peripheral2`) | MVOF = 2811.5 (vs 1-cmt 3139.0, 2-cmt 2896.6) | Section 3.1.2 |
+| `lcl` (`CLhealthy pig`) | `log(2.92)` L/h (RSE 9.69%) | Supplement Table S1 |
+| `lvc` (`V1`) | `log(2.57)` L (RSE 6.07%) | Supplement Table S1 |
+| `lq` (`Q2`) | `log(0.136)` L/h (RSE 4.56%; printed `/h`, see Assumptions) | Supplement Table S1 & footnote |
+| `lvp` (`V2`) | `log(0.251)` L (RSE 13.5%) | Supplement Table S1 |
+| `lq2` (`Q3`) | `log(8.48)` L/h (RSE 9.84%; printed `/h`, see Assumptions) | Supplement Table S1 & footnote |
+| `lvp2` (`V3`) | `log(3.11)` L (RSE 8.09%) | Supplement Table S1 |
+| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | `fixed(0.75)` on `(WT / 70)` | Section 3.1.2 (fixed allometric power coefficients); Section 2.4.2 (70 kg reference) |
+| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | `fixed(1)` on `(WT / 70)` | Section 3.1.2; Section 2.4.2 |
+| `e_renalimp_cl` (`CLCKD pig / CLhealthy pig`) | `1.67 / 2.92` (`CLCKD pig = 1.67` L/h, RSE 10.5%) | Section 2.4.1 & Supplement Table S1 |
+| `e_species_goat_cl` (`SPEC (goat)`) | `0.568` (RSE 12.1%; multiplies `CLhealthy` and `CLCKD`) | Section 2.4.1 & Supplement Table S1 & footnote |
+| `etalvp` (`omega^2 IIV V2`) | `log(1 + 1.60^2) = 1.2698` (160% CV, shrinkage 22.1%) | Section 2.4.1 & Supplement Table S1 |
+| `etaiov_lcl_1`..`etaiov_lcl_6` (`omega^2 IOV CL`) | `log(1 + 0.329^2) = 0.1028` (32.9% CV, shrinkage 22-44%) | Section 2.4.1 & Supplement Table S1 |
+| `propSd` (`sigma^2 prop error`) | `sqrt(0.036) = 0.1897` (shrinkage 4.53%) | Supplement Table S1 & Figure S1B-D |
+| `addSd` (`sigma^2 add error`) | `fixed(sqrt(0.000001)) = fixed(0.001)` mg/L (shrinkage 5.67%) | Supplement Table S1 |
+| Simplified 1-compartment clearance (`CL1CMT`) | `Qinf / (C1 / b1)` from `lm(log(Cc) ~ time)` at 180, 240, 300 min | Section 2.4.2, Equation (1) |
+| Simplified method (`CLSM`) | `1.006348 * CL1CMT - 0.003437 * CL1CMT^2` (mL/min) | Section 3.1.3, Equation (6) |
+| Goat BSA & mGFR (`BSA_SAITO`, `GFR_SAITO`) | `WT^0.62 * 1147.7 / 10000`; `CL / BSA * 1.43` | Section 2.4.2, Equations (2)-(3) |
+| Pig BSA & mGFR (`BSA_Kelly`, `GFR_Kelly`) | `WT^0.656 * 734 / 10000`; `CL / BSA * 1.19` | Section 2.4.2, Equations (4)-(5) |
+
+# Virtual cohort
+
+Original animal-level concentration data are not publicly archived. To validate
+the packaged model across the study design, we construct:
+
+1. A **typical-value reference cohort** of four 70 kg animals (Healthy goat,
+   CKD goat, Healthy pig, CKD pig) for deterministic profile checks and exact
+   PKNCA mass-balance verification.
+2. A **virtual preclinical population** of 200 single-occasion profiles (50 per
+   stratum: Healthy goat, CKD goat, Healthy pig, CKD pig), with body weights
+   drawn from the published species weight ranges (goats 48-84 kg; pigs 34-80 kg,
+   with healthy younger pigs 34-55 kg and older post-embolization CKD pigs
+   50-80 kg to reflect juvenile growth across the 3-8 month study period).
+
+All dose and observation records use `cmt = "central"` (the ODE state name) and
+every stratum receives disjoint subject IDs.
+
+```{r cohort}
+# set.seed() fixes R's covariate sampling; rxode2's per-thread simulation RNG
+# varies with solver thread count, so downstream assertions avoid tight
+# single-seed stochastic bounds.
+set.seed(202106)
+
+sample_times_min <- c(0, 5, 10, 20, 30, 60, 120, 180, 240, 300, 360, 480, 1440)
+sample_times_h   <- sample_times_min / 60
+
+make_cohort <- function(n, treatment, species_goat, renalimp, wt_min, wt_max,
+                        id_offset = 0L, times_h = sample_times_h) {
+  subj <- tibble::tibble(
+    id           = id_offset + seq_len(n),
+    treatment    = treatment,
+    SPECIES_GOAT = species_goat,
+    RENALIMP     = renalimp,
+    WT           = if (n == 1L) (wt_min + wt_max) / 2 else stats::runif(n, wt_min, wt_max),
+    OCC          = 1L
+  )
+
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = 1500, evid = 1L, cmt = "central")
+
+  obs <- subj |>
+    tidyr::crossing(time = times_h) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Deterministic 70 kg reference animals (1 per stratum)
+dense_times_h <- sort(unique(c(sample_times_h, seq(0, 24, by = 0.25))))
+events_typical <- dplyr::bind_rows(
+  make_cohort(1L, "Goat - healthy", 1L, 0L, 70, 70, id_offset = 0L, times_h = dense_times_h),
+  make_cohort(1L, "Goat - CKD",     1L, 1L, 70, 70, id_offset = 1L, times_h = dense_times_h),
+  make_cohort(1L, "Pig - healthy",  0L, 0L, 70, 70, id_offset = 2L, times_h = dense_times_h),
+  make_cohort(1L, "Pig - CKD",      0L, 1L, 70, 70, id_offset = 3L, times_h = dense_times_h)
+)
+stopifnot(!anyDuplicated(unique(events_typical[, c("id", "time", "evid")])))
+
+# 2. Stochastic virtual cohort (50 per stratum, 200 total <= 200/arm cap)
+events_pop <- dplyr::bind_rows(
+  make_cohort(50L, "Goat - healthy", 1L, 0L, 48, 84, id_offset =   0L),
+  make_cohort(50L, "Goat - CKD",     1L, 1L, 48, 84, id_offset =  50L),
+  make_cohort(50L, "Pig - healthy",  0L, 0L, 34, 55, id_offset = 100L),
+  make_cohort(50L, "Pig - CKD",      0L, 1L, 50, 80, id_offset = 150L)
+)
+stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the typical-value model with `rxode2::zeroRe()` (high solver accuracy
+for mass-balance checks) and the full population model (including `IOV CL` and
+`IIV V2`, carrying subject covariates via `keep =`).
+
+```{r simulate}
+mod_typical <- mod |> rxode2::zeroRe()
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep   = c("treatment", "WT", "SPECIES_GOAT", "RENALIMP"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep   = c("treatment", "WT", "SPECIES_GOAT", "RENALIMP"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+# Verify finite, non-negative predictions (allowing tiny numeric undershoot)
+stopifnot(
+  all(is.finite(sim_typical$Cc)),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)),
+  all(is.finite(sim_pop$Cc)),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Concentration-time profiles and terminal regression
+
+Figure 1A of van Gelder et al. (2021) illustrates the three-exponential plasma
+iohexol decline in a single uremic goat over 0-480 min together with the
+log-linear regression across the three terminal samples at 180, 240, and
+300 min (`S180`, `S240`, `S300`), while Figures 1B and 1C display all goat and
+pig concentration-time profiles over 0-1440 min.
+
+```{r figure-1a}
+# Replicates Figure 1A of van Gelder 2021: typical 70 kg uremic goat (0-480 min)
+goat_ckd_typ <- sim_typical |>
+  dplyr::filter(treatment == "Goat - CKD", time <= 8) |>
+  dplyr::mutate(time_min = time * 60)
+
+goat_ckd_pts <- goat_ckd_typ |>
+  dplyr::filter(round(time_min) %in% c(5, 10, 20, 30, 60, 120, 180, 240, 300, 360, 480))
+
+fit_1a <- stats::lm(
+  log(Cc) ~ time_min,
+  data = dplyr::filter(goat_ckd_pts, round(time_min) %in% c(180, 240, 300))
+)
+line_1a <- tibble::tibble(
+  time_min = seq(0, 480, by = 5),
+  Cc_fit   = exp(stats::coef(fit_1a)[1] + stats::coef(fit_1a)[2] * time_min)
+)
+
+ggplot2::ggplot(goat_ckd_pts, ggplot2::aes(x = time_min, y = Cc)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::geom_line(
+    data = line_1a,
+    ggplot2::aes(x = time_min, y = Cc_fit),
+    linetype = "dashed",
+    color = "steelblue"
+  ) +
+  ggplot2::geom_vline(xintercept = c(180, 240, 300), linetype = "dotted", color = "grey40") +
+  ggplot2::scale_y_log10() +
+  ggplot2::coord_cartesian(ylim = c(10, 1000)) +
+  ggplot2::labs(
+    x       = "Time (min)",
+    y       = "[Iohexol] (mg/L)",
+    title   = "Figure 1A -- Typical 70 kg uremic goat plasma iohexol profile",
+    caption = "Replicates Figure 1A of van Gelder et al. (2021); dashed line = log-linear fit to S180, S240, S300."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-1bc}
+# Replicates Figures 1B and 1C of van Gelder 2021: population profiles in goats and pigs
+sim_plot_1bc <- sim_pop |>
+  dplyr::mutate(
+    time_min = time * 60,
+    species  = ifelse(SPECIES_GOAT == 1, "B: Goats (healthy + CKD)", "C: Pigs (healthy + CKD)"),
+    Cc_pos   = pmax(Cc, 0.5)
+  ) |>
+  dplyr::filter(time_min >= 5)
+
+ribbon_1bc <- sim_plot_1bc |>
+  dplyr::group_by(species, treatment, time_min) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc_pos, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(Cc_pos, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(Cc_pos, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(ribbon_1bc, ggplot2::aes(x = time_min, y = q50, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), alpha = 0.2, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_vline(xintercept = c(180, 240, 300), linetype = "dotted", color = "grey40") +
+  ggplot2::facet_wrap(~species) +
+  ggplot2::scale_y_log10() +
+  ggplot2::coord_cartesian(ylim = c(1, 1000)) +
+  ggplot2::labs(
+    x       = "Time (min)",
+    y       = "[Iohexol] (mg/L)",
+    color   = "Group",
+    fill    = "Group",
+    title   = "Figures 1B-C -- Simulated iohexol concentration-time profiles",
+    caption = "Replicates Figures 1B-C of van Gelder et al. (2021). Lines = medians; ribbons = 5th-95th percentiles."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Figure 2 -- Iohexol plasma clearance before and after CKD induction
+
+Figure 2 of van Gelder et al. (2021) compares individual iohexol plasma
+clearance (`mL/min`) in healthy versus CKD goats and pigs.
+
+```{r figure-2}
+# Replicates Figure 2 of van Gelder 2021: individual CL_NLME (mL/min) by species and CKD status
+ind_cl <- sim_pop |>
+  dplyr::group_by(id, treatment, SPECIES_GOAT, RENALIMP, WT) |>
+  dplyr::summarise(
+    CL_NLME_mLmin = dplyr::first(cl) * 1000 / 60,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    species = ifelse(SPECIES_GOAT == 1, "Goat", "Pig"),
+    status  = ifelse(RENALIMP == 1, "CKD", "Healthy")
+  )
+
+cl_medians <- ind_cl |>
+  dplyr::group_by(species, status, treatment) |>
+  dplyr::summarise(med_cl = stats::median(CL_NLME_mLmin), .groups = "drop")
+
+ggplot2::ggplot(ind_cl, ggplot2::aes(x = status, y = CL_NLME_mLmin, shape = treatment)) +
+  ggplot2::geom_jitter(width = 0.15, alpha = 0.65, size = 2) +
+  ggplot2::geom_crossbar(
+    data = cl_medians,
+    ggplot2::aes(y = med_cl, ymin = med_cl, ymax = med_cl),
+    width = 0.45,
+    linewidth = 0.7,
+    color = "firebrick"
+  ) +
+  ggplot2::facet_wrap(~species) +
+  ggplot2::scale_x_discrete(limits = c("Healthy", "CKD")) +
+  ggplot2::labs(
+    x       = NULL,
+    y       = "Iohexol plasma clearance (mL/min)",
+    shape   = "Group",
+    title   = "Figure 2 -- Simulated iohexol plasma clearance in healthy and CKD goats and pigs",
+    caption = "Replicates Figure 2 of van Gelder et al. (2021). Red horizontal bars indicate group medians."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Figures 3, 4, and 5 -- Simplified method (`CLSM`) and BSA-normalized `mGFR`
+
+Sections 2.4.2 and 3.1.3-3.1.5 derive `CL1CMT` from linear regression of
+`log(Cc)` at 180, 240, and 300 min (Equation 1), map it to `CLSM` via the
+quadratic correction (Equation 6), and normalize both `CLNLME` and `CLSM` to
+standardized 70 kg BSA (Equations 2-5: Saito 1.43 m^2 for goats; Kelly
+1.19 m^2 for pigs). Because the published Equations (1) and (6) were calibrated
+directly on the 3-compartment NLME model, applying them to noise-free model
+predictions from the packaged file provides a stringent structural check.
+
+```{r sm-and-mgfr}
+# Compute CL1CMT (Eq. 1), CLSM (Eq. 6), and mGFR (Eqs. 2-5) for every virtual animal
+sm_df <- sim_pop |>
+  dplyr::mutate(time_min = round(time * 60)) |>
+  dplyr::filter(time_min %in% c(180, 240, 300)) |>
+  dplyr::group_by(id, treatment, SPECIES_GOAT, RENALIMP, WT) |>
+  dplyr::summarise(
+    CL_NLME = dplyr::first(cl) * 1000 / 60,
+    slope   = -stats::coef(stats::lm(log(Cc) ~ time_min))[2],
+    C1      = exp(stats::coef(stats::lm(log(Cc) ~ time_min))[1]),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    # Equation (1): Qinf = 1500 mg, C1 in mg/L, b1 in 1/min -> L/min * 1000 = mL/min
+    CL_1CMT = 1500 / (C1 / slope) * 1000,
+    # Equation (6): simplified method clearance (mL/min)
+    CL_SM   = 1.006348 * CL_1CMT - 0.003437 * CL_1CMT^2,
+    # Equations (2) & (4): species-specific BSA (m^2)
+    BSA = ifelse(
+      SPECIES_GOAT == 1,
+      WT^0.62 * 1147.7 / 10000,
+      WT^0.656 * 734 / 10000
+    ),
+    BSA_ref = ifelse(SPECIES_GOAT == 1, 1.43, 1.19),
+    # Equations (3) & (5): mGFR normalized to 70 kg reference BSA (mL/min/BSA)
+    mGFR_NLME = CL_NLME / BSA * BSA_ref,
+    mGFR_SM   = CL_SM   / BSA * BSA_ref,
+    ratio_cl  = CL_NLME / CL_SM,
+    diff_cl   = CL_NLME - CL_SM,
+    mean_cl   = (CL_NLME + CL_SM) / 2,
+    diff_gfr  = mGFR_NLME - mGFR_SM,
+    mean_gfr  = (mGFR_NLME + mGFR_SM) / 2,
+    species   = ifelse(SPECIES_GOAT == 1, "Goat", "Pig")
+  )
+
+# Confirm the published Equation (6) reproduces packaged 3-compartment CL_NLME closely
+# Mean CL_NLME / CL_SM is ~1.00 (paper reports 1.00 +/- 0.07)
+stopifnot(
+  abs(mean(sm_df$ratio_cl) - 1) < 0.05,
+  abs(mean(sm_df$diff_cl)) < 2.0
+)
+```
+
+```{r figure-3}
+# Replicates Figure 3 of van Gelder 2021: CL_NLME vs CL_1CMT with Equation (6) curve
+eq6_curve <- tibble::tibble(
+  CL_1CMT = seq(5, 65, by = 0.5),
+  CL_SM   = 1.006348 * CL_1CMT - 0.003437 * CL_1CMT^2
+)
+
+ggplot2::ggplot(sm_df, ggplot2::aes(x = CL_1CMT, y = CL_NLME, shape = species)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, color = "black") +
+  ggplot2::geom_line(
+    data = eq6_curve,
+    ggplot2::aes(x = CL_1CMT, y = CL_SM),
+    inherit.aes = FALSE,
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  ggplot2::geom_point(alpha = 0.65, size = 2) +
+  ggplot2::coord_cartesian(xlim = c(0, 65), ylim = c(0, 65)) +
+  ggplot2::labs(
+    x       = "CL_1CMT (mL/min)",
+    y       = "CL_NLME (mL/min)",
+    shape   = "Species",
+    title   = "Figure 3 -- NLME clearance vs one-compartment terminal clearance",
+    caption = "Replicates Figure 3 of van Gelder et al. (2021). Solid = unity; dashed = Equation (6)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4}
+# Replicates Figure 4A-B of van Gelder 2021: CL_SM vs CL_NLME and Bland-Altman
+bias_cl <- mean(sm_df$diff_cl)
+sd_cl   <- stats::sd(sm_df$diff_cl)
+
+ggplot2::ggplot(sm_df, ggplot2::aes(x = CL_NLME, y = CL_SM, shape = species)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0) +
+  ggplot2::geom_point(alpha = 0.65, size = 2) +
+  ggplot2::coord_cartesian(xlim = c(0, 60), ylim = c(0, 60)) +
+  ggplot2::labs(
+    x       = "CL_NLME (mL/min)",
+    y       = "CL_SM (mL/min)",
+    shape   = "Species",
+    title   = sprintf("Figure 4A -- CL_SM vs CL_NLME (mean ratio = %.3f, bias = %.2f +/- %.2f mL/min)",
+                      mean(sm_df$ratio_cl), bias_cl, sd_cl),
+    caption = "Replicates Figure 4A of van Gelder et al. (2021). Solid line = line of unity."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-5}
+# Replicates Figure 5A of van Gelder 2021: mGFR_SM vs mGFR_NLME
+bias_gfr <- mean(sm_df$diff_gfr)
+sd_gfr   <- stats::sd(sm_df$diff_gfr)
+
+ggplot2::ggplot(sm_df, ggplot2::aes(x = mGFR_NLME, y = mGFR_SM, shape = species)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0) +
+  ggplot2::geom_point(alpha = 0.65, size = 2) +
+  ggplot2::labs(
+    x       = "mGFR based on CL_NLME (mL/min/BSA)",
+    y       = "mGFR based on CL_SM (mL/min/BSA)",
+    shape   = "Species",
+    title   = sprintf("Figure 5A -- mGFR_SM vs mGFR_NLME (bias = %.2f +/- %.2f mL/min/BSA)",
+                      bias_gfr, sd_gfr),
+    caption = "Replicates Figure 5A of van Gelder et al. (2021). Standardized BSA = 1.43 m^2 (goat), 1.19 m^2 (pig)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the deterministic 70 kg reference cohort (to verify exact
+mass balance `Dose / AUC0-inf == CL`) and the 200-animal virtual population
+(stratified by `treatment`). All concentration records keep `time = 0` (the IV
+bolus peak `1500 / V1` produced at `time = 0` right after the `evid = 1` bolus)
+and pass only `!is.na(Cc)` into `PKNCAconc()`, with tiny numeric tail noise
+floored cleanly.
+
+```{r pknca}
+# 1. Deterministic 70 kg reference NCA (dense grid, exact mass-balance check)
+sim_typ_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ <- events_typical |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_nca <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_nca)
+)
+
+# Verify typical-value PKNCA cl.obs matches the analytical model CL at 70 kg
+typ_cl_model <- tibble::tibble(
+  treatment = c("Goat - healthy", "Goat - CKD", "Pig - healthy", "Pig - CKD"),
+  cl_model  = c(2.92 * 0.568, 1.67 * 0.568, 2.92, 1.67)
+)
+
+typ_nca_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(typ_cl_model, by = "treatment") |>
+  dplyr::mutate(
+    cl_pct_diff = 100 * (cl.obs - cl_model) / cl_model
+  )
+
+# Numerical ODE + 0.25 h grid trapezoid reproduces analytical CL within 1%
+stopifnot(
+  nrow(typ_nca_wide) == 4L,
+  all(abs(typ_nca_wide$cl_pct_diff) < 1.0)
+)
+
+typ_nca_wide |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life, cl.obs, cl_model, cl_pct_diff) |>
+  dplyr::rename(
+    "Group (70 kg)"       = treatment,
+    "Cmax (mg/L)"         = cmax,
+    "AUClast (mg*h/L)"    = auclast,
+    "AUC0-inf (mg*h/L)"   = aucinf.obs,
+    "Half-life (h)"       = half.life,
+    "PKNCA CL (L/h)"      = cl.obs,
+    "Model CL (L/h)"      = cl_model,
+    "CL diff (%)"         = cl_pct_diff
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Typical-value (70 kg) PKNCA validation across all four species x renal-status strata (1500 mg IV bolus)."
+  )
+```
+
+```{r pknca-pop}
+# 2. Virtual population PKNCA summary across the 4 strata (published sampling schedule)
+sim_pop_nca <- sim_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_pop <- events_pop |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pop_obj <- PKNCA::PKNCAconc(
+  sim_pop_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_pop_obj <- PKNCA::PKNCAdose(
+  dose_pop,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_pop <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pop_obj, dose_pop_obj, intervals = intervals_nca)
+)
+
+pop_summary <- as.data.frame(nca_pop$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary)
+
+pop_summary |>
+  dplyr::select(treatment, cmax, aucinf.obs, half.life, cl.obs) |>
+  dplyr::rename(
+    "Group"                      = treatment,
+    "Cmax, med (5-95%) (mg/L)"   = cmax,
+    "AUC0-inf (mg*h/L)"          = aucinf.obs,
+    "Half-life (h)"              = half.life,
+    "PKNCA CL (L/h)"             = cl.obs
+  ) |>
+  knitr::kable(
+    caption = "Population PKNCA summaries (n = 50 per stratum, 1500 mg IV bolus, published sampling schedule)."
+  )
+```
+
+## Comparison against published metrics
+
+van Gelder et al. (2021) do not tabulate non-compartmental Cmax, AUC, or
+half-life; instead, they report the individual clearance ranges (`CLNLME`,
+`CL1CMT`, `CLSM`), BSA-normalized `mGFR` ranges, and agreement statistics
+between `CLNLME` and `CLSM` (Sections 3.1.3-3.1.5 and Table 1). The table below
+compares those published metrics against the virtual population simulated from
+the packaged model.
+
+```{r published-comparison}
+cmp_metrics <- tibble::tibble(
+  metric = c(
+    "CL_NLME range (mL/min)",
+    "CL_1CMT range (mL/min)",
+    "CL_SM range (mL/min)",
+    "CL_NLME / CL_SM ratio (mean +/- SD)",
+    "CL_NLME - CL_SM bias (mL/min, mean +/- SD)",
+    "mGFR_NLME range (mL/min/BSA)",
+    "mGFR_SM range (mL/min/BSA)",
+    "mGFR_NLME - mGFR_SM bias (mL/min/BSA, mean +/- SD)"
+  ),
+  published = c(
+    "7.35-46.83",
+    "7.82-57.28",
+    "7.67-46.37",
+    "1.00 +/- 0.07",
+    "0.03 +/- 1.64",
+    "16.6-46.3",
+    "15.2-50.7",
+    "-0.25 +/- 2.24"
+  ),
+  simulated = c(
+    sprintf("%.2f-%.2f", min(sm_df$CL_NLME), max(sm_df$CL_NLME)),
+    sprintf("%.2f-%.2f", min(sm_df$CL_1CMT), max(sm_df$CL_1CMT)),
+    sprintf("%.2f-%.2f", min(sm_df$CL_SM), max(sm_df$CL_SM)),
+    sprintf("%.2f +/- %.2f", mean(sm_df$ratio_cl), stats::sd(sm_df$ratio_cl)),
+    sprintf("%.2f +/- %.2f", mean(sm_df$diff_cl), stats::sd(sm_df$diff_cl)),
+    sprintf("%.1f-%.1f", min(sm_df$mGFR_NLME), max(sm_df$mGFR_NLME)),
+    sprintf("%.1f-%.1f", min(sm_df$mGFR_SM), max(sm_df$mGFR_SM)),
+    sprintf("%.2f +/- %.2f", mean(sm_df$diff_gfr), stats::sd(sm_df$diff_gfr))
+  )
+)
+
+cmp_metrics |>
+  dplyr::rename(
+    "Metric"                 = metric,
+    "Published (van Gelder)" = published,
+    "Simulated (n = 200)"    = simulated
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated clearance and mGFR metrics against van Gelder et al. (2021) Sections 3.1.3-3.1.5."
+  )
+```
+
+Notice that the simulated `CL_NLME / CL_SM` ratio and bias are nearly exact
+(`mean ratio ~= 1.00`, `bias ~= 0 mL/min`) with smaller SD than in the paper
+because here `CL_1CMT` is calculated on noise-free model predictions without
+assay residual error.
+
+# Assumptions and deviations
+
+- **Units of `Q2` and `Q3` in Supplement Table S1.** Table S1 prints `Q2 (/h) = 0.136`
+  and `Q3 (/h) = 8.48`, whereas its own footnote defines `Qy` as
+  "intercompartmental clearance of compartment y". Treating `Q2` and `Q3` as
+  intercompartmental clearances in `L/h` (standard NONMEM ADVAN11 TRANS4
+  parameterization) reproduces the plasma concentration-time profiles of Figure 1
+  and makes the authors' published Equation (6) recover true 3-compartment
+  clearance to within 1% (`mean CL_NLME / CL_SM ~= 1.00`). They are therefore
+  encoded in `L/h`.
+- **Allometric reference weight and fixed power exponents.** Section 3.1.2
+  states that body weight was incorporated via allometric scaling with fixed
+  power coefficients without printing the reference weight or exponents. Standard
+  allometric scaling referenced to `70 kg` (`(WT / 70)^0.75` on `CL`, `Q2`,
+  `Q3`; `(WT / 70)^1` on `V1`, `V2`, `V3`) is used, matching the paper's 70 kg
+  standardized BSA reference in Section 2.4.2 and reproducing the clearance
+  distributions of Figure 2 and the concentration profiles of Figure 1.
+- **Parameterization of impaired kidney function (`RENALIMP`).** Section 2.4.1
+  describes impaired kidney function as a discrete multiplicative covariate on
+  clearance, and Table S1 reports separate typical clearances for healthy
+  (`2.92 L/h`, RSE 9.69%) and CKD (`1.67 L/h`, RSE 10.5%) pigs. The model encodes
+  `lcl = log(2.92)` with `e_renalimp_cl = 1.67 / 2.92` (`e_renalimp_cl^RENALIMP`),
+  which reproduces both Table S1 estimates identically (`2.92 L/h` at
+  `RENALIMP = 0`, `1.67 L/h` at `RENALIMP = 1`).
+- **Residual unexplained variability (`propSd` and `addSd`).** Supplement Table S1
+  lists `sigma^2 prop error = 0.036` (shrinkage 4.53%) and
+  `sigma^2 add error = 0.000001*` (fixed, shrinkage 5.67%) under a column
+  labelled `CV (%)`. Comparing observed vs individual predictions and CWRESI
+  residuals in Supplement Figure S1B-D confirms that both numbers are NONMEM
+  `$SIGMA` variances; they are therefore encoded as `propSd = sqrt(0.036)`
+  (`0.1897`, ~19.0% CV) and `addSd = fixed(sqrt(0.000001))` (`0.001 mg/L`).
+- **Inter-occasion variability (`OCC`) and log-normal `IIV V2`.** Both random
+  effects are converted from Table S1 %CV via `omega^2 = log(1 + CV^2)`:
+  `IIV V2` (160% CV) gives `1.2698`, and `IOV CL` (32.9% CV) gives `0.1028`.
+  `IOV CL` is expanded into six occasion-indicator slots (`OCC = 1..6`, shared
+  variance `fixed()` on occasions 2-6) to cover repeated measurements per animal
+  (up to ~5-6 occasions per animal across 13 goat and 23 pig measurements) while
+  remaining compatible with single-occasion (`OCC = 1`) simulations.
+- **Pig count discrepancy in the source text.** The Abstract, Sections 2.1 and
+  2.2, and Figure 2 report `n = 5` pigs (4 measured healthy, 5 measured after
+  CKD induction), whereas Section 3.1.1 prints `n = 4 pigs` for the 23 pig
+  measurements. `population$n_subjects` records the 8 enrolled animals (3 goats
+  + 5 pigs) and notes this textual discrepancy.
+- **Dose basis.** Section 2.2 states a bolus of "1500 mg iohexol (5 mL,
+  Omnipaque 300 mg/mL)". Omnipaque 300 contains 300 mg iodine/mL (647 mg
+  iohexol/mL), so 5 mL delivers 1500 mg iodine (3235 mg iohexol). Because the
+  authors fitted their model on the 1500 mg dose basis against concentrations in
+  mg/L (Figure 1), doses to this model must be entered on that same 1500 mg
+  basis.
+- **Errata check.** No correction notice or erratum appears in the PMC JATS XML
+  record (version 1, published 2021-05-23); external web verification was not
+  available in the build environment.

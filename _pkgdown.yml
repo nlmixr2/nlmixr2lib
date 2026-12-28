@@ -7996,6 +7996,8 @@ navbar:
         href: articles/Chen_2025_iohexol_creatinine.html
       - text: "Iohexol dog (Baklouti 2021)"
         href: articles/Baklouti_2021_iohexol_dog.html
+      - text: "Iohexol goat pig (vanGelder 2021)"
+        href: articles/vanGelder_2021_iohexol_goat_pig.html
       - text: "Iohexol nocov (Taubert 2021)"
         href: articles/Taubert_2021_iohexol.html
       - text: "Iohexol nocystatinc (Taubert 2021)"
@@ -22842,6 +22844,7 @@ articles:
   - articles/vanEsdonk_2018_pregabalin_pain_models
   - articles/vanEsdonk_2020_bim23b065_gh_prl
   - articles/vanEsdonk_2020_growthHormone
+  - articles/vanGelder_2021_iohexol_goat_pig
   - articles/vanGroen_2019_midazolam
   - articles/vanGroen_2021_midazolam
   - articles/vanHasselt_2013_eribulin
