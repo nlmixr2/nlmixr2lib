@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Franco 2021 chikungunya virus mechanism-based PD model of favipiravir, interferon alpha and ribavirin inhibition ([doi:10.3390/microorganisms9020307](https://doi.org/10.3390/microorganisms9020307)) -- in vitro, three human cell lines (HT-1080, SK-N-MC, HFF-1).
+- Add Ronaghinia 2021 tylosin PK/PD against *Staphylococcus delphini* ([doi:10.1186/s13567-021-00906-0](https://doi.org/10.1186/s13567-021-00906-0)) -- healthy farmed mink (*Neovison vison*) and in vitro time-kill.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

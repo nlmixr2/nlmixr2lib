@@ -16032,14 +16032,16 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
-      - text: "Tylosin pk healthy (Huang 2018)"
-        href: articles/Huang_2018_tylosin.html
-      - text: "Tylosin pk infected (Huang 2018)"
-        href: articles/Huang_2018_tylosin.html
-      - text: "Tylosin pkpd healthy (Huang 2018)"
-        href: articles/Huang_2018_tylosin.html
-      - text: "Tylosin pkpd infected (Huang 2018)"
-        href: articles/Huang_2018_tylosin.html
+      - text: "Tylosin Sdelphini timekill (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin faucmic (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin ftmic (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin mink (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin mink pkpd (Ronaghinia 2021)"
+        href: articles/Ronaghinia_2021_tylosin.html
       - text: "Tylvalosin turkey (Elbadawy 2019)"
         href: articles/Elbadawy_2019_tylvalosin_turkey.html
       - text: "Tyrosol ast rat (Jia 2024)"
@@ -21084,6 +21086,7 @@ articles:
   - articles/Romano_2021_sarscov2_paediatric_repurposing
   - articles/Romano_2023_nadroparin
   - articles/Romanski_2024_ritlecitinib
+  - articles/Ronaghinia_2021_tylosin
   - articles/Rong_2010_telaprevir
   - articles/RorickKehn_2014_aticaprant
   - articles/Rosario_2008_maraviroc

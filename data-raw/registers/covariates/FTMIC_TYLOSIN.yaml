@@ -1,0 +1,17 @@
+names:
+- FTMIC_TYLOSIN
+type: continuous
+scope: specific
+units: percent
+description: Percentage of a 24 h interval during which the free (unbound) serum tylosin
+  concentration exceeds the MIC of the challenge organism (fT > MIC), supplied to
+  an antibacterial inhibitory sigmoid Imax PK/PD-index model. Member of the `FTMIC_<DRUG>`
+  family; see the `FTMIC_CEFQ` entry for why this index is carried whole rather than
+  split into an exposure and a `mic` parameter. On the PERCENT scale (0-100).
+example_models: Ronaghinia_2021_tylosin_ftmic.R
+notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
+  and the prediction reduces to `E0`. Specific scope -- tylosin-specific, tied to
+  a 24 h interval. The drug token is spelled out, as for `AUCU_TYLOSIN` and `CONC_TYLOSIN_MGL`;
+  the older `AUCMIC_TYLO` uses the short token.'
+gloss: canonical for the tylosin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics
