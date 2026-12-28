@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Toyn 2014 BMS-869780 ([doi:10.1155/2014/431858](https://doi.org/10.1155/2014/431858)) — preclinical gamma-secretase-modulator PK/PD of brain Abeta1-42 lowering in 3xTg mice and Sprague-Dawley rats (two models).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
