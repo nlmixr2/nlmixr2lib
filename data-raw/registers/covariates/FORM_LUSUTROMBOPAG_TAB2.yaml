@@ -1,0 +1,15 @@
+names:
+- FORM_LUSUTROMBOPAG_TAB2
+type: binary
+scope: specific
+units: (binary)
+description: Dose given as 2 mg tablet(s) in the fed state. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`,
+  whose reference applies.
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: Relative F1 0.857 (fixed from the relative bioavailability/food effect studies,
+  Methods). Used in studies 0806M0613 (2 mg) and 1112M0625 (4 mg). Member of the auto-approved
+  `FORM_<drug>_<formulation>` family.
+gloss: canonical for dose given as 2 mg tablet in the fed state
+section: Formulation / assay / study

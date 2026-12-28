@@ -1,0 +1,31 @@
+names:
+- CONMED_CYP3A4_IND_MOD
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered a moderate-strength CYP3A4 inducer (FDA /
+  EMA classification) at the observation, 0 = no concomitant moderate CYP3A4 inducer.
+  Strength-stratified companion to `CONMED_CYP3A4_IND` (pooled any-inducer indicator)
+  and to the sibling canonicals `CONMED_CYP3A4_IND_STRONG` / `CONMED_CYP3A4_IND_WEAK`
+  (reserved for future extractions using the same stratification convention). Use
+  this canonical when the source paper enters moderate-strength CYP3A4 inducers as
+  an isolated indicator rather than pooling them with strong or weak inducers.
+reference_category: 0 (no concomitant moderate CYP3A4 inducer; subjects on strong
+  or weak inducers, or on no inducer, all fall here when using this indicator alone).
+source_aliases:
+- alias: C3A4INDM
+  note: '`C3A4INDM` -- used in `Kemal_2026_nemtabrutinib.R` (Kemal 2026 NONMEM control
+    stream; time-varying regressor 1 = moderate CYP3A4 inducer at the observation,
+    0 otherwise. In the Kemal 2026 cohort no subjects received a strong inducer, so
+    the source dataset enters only the moderate-inducer stratum into the model).'
+  from: bullet
+example_models: Kemal_2026_nemtabrutinib.R
+notes: 'Companion to the pooled `CONMED_CYP3A4_IND` (any inducer, no strength stratification).
+  Per-model `covariateData[[CONMED_CYP3A4_IND_MOD]]$notes` should document which specific
+  inducers the source paper classified as moderate (typically per FDA guidance: efavirenz,
+  bosentan, etravirine, phenobarbital, modafinil, dabrafenib) and the fraction of
+  the cohort exposed. Sibling canonicals `CONMED_CYP3A4_IND_STRONG` and `CONMED_CYP3A4_IND_WEAK`
+  are reserved for parallel future extractions and are named in the `CONMED_CYP3A4_IND`
+  register entry.'
+gloss: canonical for concomitant moderate CYP3A4 inducer coadministration indicator
+section: Concomitant / prior medication

@@ -197,8 +197,8 @@ versus a non-breast-fed woman, both at the normal weight profile and 10
 ng/kg/day background exposure.
 
 ```{r panelA}
-s_bf <- solve_life(c(BF_INFANT_MO = 6))
-s_no <- solve_life(c(BF_INFANT_MO = 0))
+s_bf <- solve_life(c(bf_infant_mo = 6))
+s_no <- solve_life(c(bf_infant_mo = 0))
 
 panelA <- bind_rows(
   data.frame(age = s_bf$AGEyr, Cc = s_bf$Cc, scenario = "Breast-fed 6 months"),
@@ -242,9 +242,9 @@ loss of weight unloads POP from the shrinking adipose store and raises
 blood concentration.
 
 ```{r panelB}
-s_norm <- solve_life(c(BF_INFANT_MO = 6, WT_PEAK = 70, WT_FINAL = 70))
-s_over <- solve_life(c(BF_INFANT_MO = 6, WT_PEAK = 90, WT_FINAL = 90))
-s_loss <- solve_life(c(BF_INFANT_MO = 6, WT_PEAK = 90, WT_FINAL = 70))
+s_norm <- solve_life(c(bf_infant_mo = 6, wt_peak = 70, wt_final = 70))
+s_over <- solve_life(c(bf_infant_mo = 6, wt_peak = 90, wt_final = 90))
+s_loss <- solve_life(c(bf_infant_mo = 6, wt_peak = 90, wt_final = 70))
 
 panelB <- bind_rows(
   data.frame(age = s_norm$AGEyr, Cc = s_norm$Cc, scenario = "Normal (70 kg)"),
@@ -291,8 +291,8 @@ in lipid-rich milk. A pregnancy at 35 years followed by 6 vs 12 months of
 lactation (breast-fed 6 months in infancy).
 
 ```{r panelCD}
-s_l6  <- solve_life(c(BF_INFANT_MO = 6, AGE_PREG_YR = 35, LACT_MO = 6))
-s_l12 <- solve_life(c(BF_INFANT_MO = 6, AGE_PREG_YR = 35, LACT_MO = 12))
+s_l6  <- solve_life(c(bf_infant_mo = 6, age_preg_yr = 35, lact_mo = 6))
+s_l12 <- solve_life(c(bf_infant_mo = 6, age_preg_yr = 35, lact_mo = 12))
 
 panelCD <- bind_rows(
   data.frame(age = s_l6$AGEyr,  Cc = s_l6$Cc,  scenario = "6-month lactation"),
@@ -308,8 +308,8 @@ ggplot(panelCD, aes(age, Cc, colour = scenario)) +
 l6_55 <- cc_at(s_l6, 55)
 l12_55 <- cc_at(s_l12, 55)
 # Lactation effect during active nursing: pregnancy at 30, measured at 31 y.
-s_preg <- solve_life(c(AGE_PREG_YR = 30, LACT_MO = 0))
-s_lact <- solve_life(c(AGE_PREG_YR = 30, LACT_MO = 12))
+s_preg <- solve_life(c(age_preg_yr = 30, lact_mo = 0))
+s_lact <- solve_life(c(age_preg_yr = 30, lact_mo = 12))
 preg31 <- cc_at(s_preg, 31)
 lact31 <- cc_at(s_lact, 31)
 
@@ -379,9 +379,9 @@ above (well under the 200-per-arm cap).
 ```{r pknca}
 scenarios <- list(
   `PCB-153 background` = NULL,
-  `PCB-153 breast-fed` = c(BF_INFANT_MO = 6),
-  `PCB-153 weight-loss` = c(BF_INFANT_MO = 6, WT_PEAK = 90, WT_FINAL = 70),
-  `PCB-153 lactation` = c(BF_INFANT_MO = 6, AGE_PREG_YR = 35, LACT_MO = 12),
+  `PCB-153 breast-fed` = c(bf_infant_mo = 6),
+  `PCB-153 weight-loss` = c(bf_infant_mo = 6, wt_peak = 90, wt_final = 70),
+  `PCB-153 lactation` = c(bf_infant_mo = 6, age_preg_yr = 35, lact_mo = 12),
   `PCB-180 background` = compounds[["PCB-180"]],
   `HCB background` = compounds[["HCB"]]
 )

@@ -1,0 +1,33 @@
+names:
+- FORM_UNDILUTED_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received a manufactured ready-to-use oral suspension administered
+  undiluted (squirted directly into the mouth without pre-administration mixing with
+  another liquid); 0 = subject received any of the rapidly-absorbed comparator formulations
+  (e.g. tablet, granules for oral suspension after reconstitution, or the same ready-to-use
+  suspension after dilution with a defined volume of non-sparkling liquid). Per-dose-occasion
+  indicator because a single pediatric participant can switch preparation state across
+  study phases. Distinct from `FORM_SUSPENSION` (Svensson 2018 / Valle 2005 extemporaneously-compounded
+  suspension contrasted with a whole-swallowed solid) and from `FORM_GRANULE` (Ayyoub
+  2016 reconstitution-from-granules contrasted with a tablet) because here all subjects
+  receive the *same* manufactured suspension product and the contrast is whether the
+  suspension was diluted or not before swallowing.
+reference_category: '0 (rapidly-absorbed comparator pool: tablet, granules for oral
+  suspension after reconstitution, or diluted ready-to-use suspension; these share
+  the same `ka` in Willmann 2021).'
+example_models: Willmann_2021_rivaroxaban.R
+notes: Specific scope because the contrast pairs a specific *preparation step* (mix
+  the suspension with another liquid before swallowing vs swallow undiluted) against
+  itself for one specific drug product. The dilution step was introduced in EINSTEIN-Jr
+  for the ready-to-use suspension after the delayed oral absorption became obvious
+  when administered undiluted (Willmann 2021 Discussion p. 1201). Sits in the `FORM_*`
+  family alongside `FORM_SUSPENSION` (extemporaneous suspension), `FORM_GRANULE` (granules
+  for reconstitution), and the tablet/capsule/solution siblings, capturing a third
+  type of liquid-administration contrast (preparation state of the same manufactured
+  product). Future ready-to-use-suspension dilution-preparation extractions should
+  reuse this canonical with the per-paper comparator pool documented in `covariateData[[FORM_UNDILUTED_SUSP]]$notes`.
+  Promote to general scope when a second paper ratifies the same encoding.
+gloss: canonical for undiluted ready-to-use oral suspension preparation-state indicator
+section: Formulation / assay / study

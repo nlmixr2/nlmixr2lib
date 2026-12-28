@@ -1,0 +1,20 @@
+names:
+- sdz
+role: Sulfadiazine (short-acting sulfonamide) sibling-drug suffix, used when sulfadiazine
+  is co-modelled with trimethoprim in the licensed 1:5 TMP:sulfonamide veterinary
+  combinations and trimethoprim is the unsuffixed parent. Drives `depot_sdz` / `depot2_sdz`
+  / `central_sdz` / `peripheral1_sdz` compartments, the `lka_sdz` / `lka2_sdz` / `lfdepot_sdz`
+  / `lfdepot2_sdz` / `lcl_sdz` / `lvc_sdz` / `lq_sdz` / `lvp_sdz` PK parameters, the
+  `e_wt_cl_sdz` / `e_wt_vc_sdz` covariate effects, and the `expSd_sdz` residual on
+  the `Cc_sdz` plasma concentration.
+source_aliases:
+- alias: SDZ
+  note: '`SDZ` -- abbreviation used throughout `Boulanger_2025_trimethoprim_sulfonamides_pig.R`.'
+  from: bullet
+example_models: Boulanger_2025_trimethoprim_sulfonamides_pig.R
+notes: 'Distinct from the existing `pyra` / sulfadoxine antimalarial pairing: sulfadiazine
+  is a different sulfonamide and here the partner drug is trimethoprim, not pyrimethamine.
+  A sibling drug, not a metabolite -- the two analytes are dosed as a fixed-ratio
+  combination product and fitted simultaneously without interconversion.'
+gloss: canonical sulfadiazine sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

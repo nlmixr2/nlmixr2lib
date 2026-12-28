@@ -1,0 +1,27 @@
+names:
+- e0_cortisol
+- e0_cortisol_fourier_cos1
+- e0_cortisol_fourier_sin1
+- e0_cortisol_fourier_cos2
+- e0_cortisol_fourier_sin2
+- e0_cortisol_fourier_period
+type: paper-named-param
+role: Constant term (`e0_cortisol`), signed harmonic coefficients and period (h) of
+  a two-harmonic Fourier series `f(t) = e0_cortisol + cos1 * cos(2*pi*t/P) + sin1
+  * sin(2*pi*t/P) + cos2 * cos(4*pi*t/P) + sin2 * sin(4*pi*t/P)` describing the circadian
+  shape of endogenous cortisol, with `t` the clock time. Same construction as `e0_glucose_fourier_cos1`
+  and siblings, with the analyte token `cortisol`. In the founding model the series
+  is turned into a production rate by the Krzyzanski relation `r(t) = kout * f(t)
+  + df/dt`, using the turnover constant `kout`.
+source_aliases:
+- alias: A0
+  note: '`A0`, `A1`, `B1`, `A2`, `B2` -- Jaber 2021 supplementary control stream (''Fourier
+    coefficient'' block; `A` cosine, `B` sine); `KELA` is `kout`.'
+  from: bullet
+example_models: Jaber_2021_hydrocortisone.R
+notes: The constant term is carried by `e0_cortisol` (bare, fixed) rather than a log-scale
+  `le0` because the source fixes it as a plain constant. Ratified with the Jaber 2021
+  hydrocortisone extraction as the analyte member the `e0_glucose_fourier_cos1` entry
+  anticipates.
+gloss: canonical Fourier-series coefficients of a circadian cortisol baseline
+section: Paper-named mechanistic parameters

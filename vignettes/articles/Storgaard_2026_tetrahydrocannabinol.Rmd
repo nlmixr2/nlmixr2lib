@@ -37,7 +37,7 @@ The structure is (Results 3.2, Figure 3):
 * Total apparent THC clearance is **split into two arms**: an apparent
   formation clearance into the metabolite (`CLF/F` = 765 L/h, encoded as the
   canonical `lcl_met`) and an apparent clearance through other pathways
-  (`CLO/F` = 162 L/h, encoded as `lcl_nonmet`). Only the formation arm
+  (`CLO/F` = 162 L/h, encoded as `lcl_other`). Only the formation arm
   produces metabolite. Their sum is the `CL/F` of 927 L/h the paper reports.
 * Variability is placed as **inter-occasion** variability on `MTT` and `CLF`
   (the two doses are the two occasions) and **inter-individual** variability
@@ -82,7 +82,7 @@ in-file comment naming its source. They are collected here for review.
 |---|---|---|
 | `lmtt` (MTT) | 1.35 h | Table 2, row `MTT`; repeated in the Discussion |
 | `lcl_met` (CLF/F) | 765 L/h | Table 2, row `CLF/F` |
-| `lcl_nonmet` (CLO/F) | 162 L/h | Table 2, row `CLO/F` |
+| `lcl_other` (CLO/F) | 162 L/h | Table 2, row `CLO/F` |
 | `lvc` (V/F) | 1669 L | Table 2, row `V/F` |
 | `lcl_11oh` (CLMET/F) | 281 L/h | Table 2, row `CLMET/F` |
 | `lvc_11oh` (VMET/F) | 77.5 L | Table 2, row `VMET/F` |
@@ -92,7 +92,7 @@ in-file comment naming its source. They are collected here for review.
 | `etaiov_cl_met_*` | 40.2% CV | Table 2, row `IOVCLF`; variance via equation (3) |
 | `etalvc` | 43.0% CV | Table 2, row `IIVV`; variance via equation (3) |
 | `etalcl_11oh` | 62.5% CV | Table 2, row `IIVCLMET`; variance via equation (3) |
-| `etalcl_nonmet` | 152% CV | Table 2, row `IIVCLO`; variance via equation (3) |
+| `etalcl_other` | 152% CV | Table 2, row `IIVCLO`; variance via equation (3) |
 | `expSd` | sqrt(0.447) | Table 2, row `ERRTHC` (a NONMEM $SIGMA variance -- see Errata) |
 | `expSd_11oh` | sqrt(0.315) | Table 2, row `ERRTHC-OH` (likewise a variance) |
 | `ktr <- 3 / mtt` | n/a | Figure 3 annotation `MTT = 3/ktr`; equation (1) |

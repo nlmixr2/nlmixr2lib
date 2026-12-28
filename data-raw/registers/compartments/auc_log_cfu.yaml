@@ -1,0 +1,17 @@
+names:
+- auc_log_cfu
+role: Area under the log10 CFU/mL-versus-time curve over a stated window (the area
+  under the bacterial kill curve, AUBKC), units log10 CFU/mL*h. Used as the observation
+  of a PK/PD-index model whose endpoint is the AUBKC itself, a single value per experiment,
+  so the output is algebraic rather than an ODE state.
+source_aliases:
+- alias: AUBKC
+  note: '`AUBKC` -- Qi 2026 Methods (PK/PD index and targets) and Table 2, over 0-24
+    h.'
+  from: bullet
+example_models: Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R
+notes: 'The area under the `log_cfu` curve, not under the linear CFU curve, and not
+  baseline-subtracted: Qi 2026 drug-free controls sit near 200 log10 CFU/mL*h over
+  24 h, a mean of about 8.6 log10 CFU/mL. Document the integration window per model.'
+gloss: canonical area under the log CFU curve output
+section: Standard clinical PD-output biomarkers

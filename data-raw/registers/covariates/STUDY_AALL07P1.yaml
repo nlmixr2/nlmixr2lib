@@ -1,0 +1,32 @@
+names:
+- STUDY_AALL07P1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Children's Oncology Group study AALL07P1 (NCT00873093;
+  phase 2; bortezomib added to a 3-block reinduction regimen in relapsed acute lymphoblastic
+  leukemia; N = 51), 0 = subject enrolled in Children's Oncology Group study AAML1031
+  (NCT01371981; phase 3; bortezomib added to a 4-course chemotherapy backbone in de
+  novo acute myelogenous leukemia; N = 53). Used to switch the log-scale residual-error
+  magnitude between the two pooled trials.
+reference_category: 0 (study AAML1031, de novo AML).
+example_models: Hanley_2017_bortezomib.R
+notes: 'Subject-level and time-fixed. **Carries no structural effect.** Disease type
+  (ALL vs AML) *was* screened as a covariate on CL, V1 and Q3 and was not statistically
+  significant, and VPCs stratified by disease type showed no heterogeneity, so this
+  indicator selects only a residual-error magnitude and does not move the typical-value
+  or individual-prediction profile. The near-twofold difference in residual magnitude
+  tracks the sampling scheme rather than the disease: AALL07P1 sampled predose, 5-15
+  min, 30-60 min, 4-8 h and ~72 h postdose, whereas AAML1031 additionally sampled
+  18-30 h, and adding the per-study residual dropped the OFV by more than 52 points
+  (Hanley 2017 Results, "Final model development"). Same construct as `STUDY_MOV_PHASE23`,
+  `STUDY_NMV_PHASE23`, `STUDY_POSA_PHASE3` and `STUDY_ARI_PHASE3` -- a pooled-analysis
+  study indicator whose only role is a residual-error switch -- but named for the
+  trial acronym rather than a phase, because both contributing trials differ in disease
+  and phase simultaneously and "phase 2 vs phase 3" would not identify the cohort.
+  The screened-but-unretained disease, risk-group and treatment-plan-stratum covariates
+  of the same paper are carried in that model''s `covariatesDataExcluded` and have
+  no register entries.'
+gloss: canonical for the Children's Oncology Group AALL07P1 trial cohort indicator
+  in the Hanley 2017 pediatric bortezomib analysis
+section: Formulation / assay / study
