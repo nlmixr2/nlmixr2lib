@@ -1,0 +1,16 @@
+names:
+- CONMED_HARMALINE
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant harmaline coadministration indicator; 1 = 5-MeO-DMT given
+  to a harmaline-pretreated animal, 0 = 5-MeO-DMT given alone or after vehicle
+reference_category: 0 (no harmaline pretreatment)
+example_models: Jiang_2016_harmaline_meodmt_mouse.R
+notes: 'Selects the 5-MeO-DMT potency on thermogenesis: ec50_meodmt_nonddi when 0,
+  ec50_meodmt_ddi when 1 (Table 1 definitions, 1.88 vs 0.496 umol/L - the ~4-fold
+  potentiation that is the paper''s headline result). This is a pharmacodynamic interaction
+  term only; the pharmacokinetic arm of the harmaline interaction is carried mechanistically
+  by the two competitive inhibition constants and needs no covariate.'
+gloss: canonical for concomitant harmaline coadministration indicator
+section: Pregnancy / hormonal status

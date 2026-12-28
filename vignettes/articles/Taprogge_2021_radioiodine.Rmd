@@ -1,0 +1,480 @@
+---
+title: "Radioiodine (Taprogge 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radioiodine (Taprogge 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Taprogge_2021_radioiodine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Taprogge_2021_radioiodine"))$description`
+* Article: [J. Radiol. Prot. 41 (2021) 1034-1044](https://doi.org/10.1088/1361-6498/ac149a)
+
+# Population
+
+The model was fitted to activity retention data from 23 adult thyroid cancer
+patients (15 female, 8 male; 65.2% female) with median age 41 years (range
+18-70 years) originally reported by Flux et al. (2010) and summarised in
+Section 2.1 (pp. 1035-1036) of Taprogge et al. (2021). All patients had
+undergone near-total or complete thyroidectomy without distant metastases at
+presentation, had not received external beam radiotherapy or iodine-containing
+contrast or radioiodine tracers in the preceding three months, and were
+prepared by thyroid hormone withdrawal (either no thyroid hormone replacement
+between surgery and ablation or discontinuation for 14 days prior to therapy;
+no recombinant human TSH was used).
+
+Each patient received a nominal single oral activity of 3000 MBq of
+`131I-NaI`. Thyroid remnant retention was quantified from at least three
+neck/superior-mediastinum SPECT acquisitions (nominally 24, 48 and 72 h, with
+additional scans at 32 h in one patient and 96 h in two patients). Blood
+samples were drawn at 24, 48, 72 and 144 h for total blood iodide and
+extracted protein-bound iodine (PBI), converted to total blood activity using
+ICRP Publication 89 reference blood volumes (5300 mL for adult males and
+3900 mL for adult females). Whole-body retention was measured immediately
+after administration and at regular intervals until discharge. All
+measurements were decay-corrected back to the time of administration so the
+model represents biological retention without physical decay.
+
+The same metadata are available programmatically via
+`readModelDb("Taprogge_2021_radioiodine")()$population`.
+
+# Source trace
+
+The per-parameter provenance is also recorded as in-file comments in
+`inst/modeldb/specificDrugs/Taprogge_2021_radioiodine.R`. Table 1 (p. 1039)
+reports the five fitted population parameters (representing seven rate
+constants, since the three extrathyroidal organic-iodine turnover pathways
+share a single rate constant), and Figure 1 (p. 1037) prints all 30 fixed
+ICRP Publication 128 and ICRP Publication 100 rate constants in `1/day`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lk_b1_t1` (`kB1T1`: Blood 1 -> Thyroid 1) | `log(0.15)` 1/day (ICRP128 med: `7.27`) | Table 1, p. 1039; Figure 1, p. 1037 |
+| `lk_t1_t2` (`kT1T2`: Thyroid 1 -> Thyroid 2) | `log(181)` 1/day (ICRP128 med: `95`) | Table 1, p. 1039; Figure 1, p. 1037 |
+| `lk_t2_b2` (`kT2B2`: Thyroid 2 -> Blood 2) | `log(0.50)` 1/day (ICRP128 med: `0.0077`) | Table 1, p. 1039; Figure 1, p. 1037 |
+| `lk_b1_k3` (`kB1K3`: Blood 1 -> Kidney 3) | `log(6.87)` 1/day (ICRP128 med: `11.83`) | Table 1, p. 1039; Figure 1, p. 1037 |
+| `lk_org_b1` (`kK2B1`, `kL2B1`, `kO4B1`: Kidney 2 / Liver 2 / Other 4 -> Blood 1) | `log(0.29)` 1/day (ICRP128 med: `0.14`) | Table 1, p. 1039; Section 2.2, p. 1038; Figure 1, p. 1037 |
+| `lk_b1_sg` (Blood 1 -> Salivary Gl) | `fixed(log(5.2))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_sg_stc` (Salivary Gl -> St Content) | `fixed(log(50))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b1_stw` (Blood 1 -> St Wall) | `fixed(log(8.6))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_stw_stc` (St Wall -> St Content) | `fixed(log(50))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_stc_si` (St Content -> SI) | `fixed(log(20.57))` 1/day | Figure 1, p. 1037 (ICRP100) |
+| `lk_si_b1` (SI -> Blood 1) | `fixed(log(595))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_si_rc` (SI -> RC) | `fixed(log(6))` 1/day | Figure 1, p. 1037 (ICRP100) |
+| `lk_rc_lc` (RC -> LC) | `fixed(log(2))` 1/day | Figure 1, p. 1037 (ICRP100) |
+| `lk_lc_rs` (LC -> RS) | `fixed(log(2))` 1/day | Figure 1, p. 1037 (ICRP100) |
+| `lk_rs_faeces` (RS -> Faeces) | `fixed(log(2))` 1/day | Figure 1, p. 1037 (ICRP100) |
+| `lk_b1_l1` (Blood 1 -> Liver 1) | `fixed(log(15))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_l1_b1` (Liver 1 -> Blood 1) | `fixed(log(100))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b2_l2` (Blood 2 -> Liver 2) | `fixed(log(21))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_l2_b2` (Liver 2 -> Blood 2) | `fixed(log(21))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_l2_rc` (Liver 2 -> RC) | `fixed(log(0.08))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_t1_b1` (Thyroid 1 -> Blood 1) | `fixed(log(36))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b1_o1` (Blood 1 -> Other 1) | `fixed(log(600))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o1_b1` (Other 1 -> Blood 1) | `fixed(log(331))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o1_o2` (Other 1 -> Other 2) | `fixed(log(35))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o2_o1` (Other 2 -> Other 1) | `fixed(log(56))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b2_o3` (Blood 2 -> Other 3) | `fixed(log(15))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o3_b2` (Other 3 -> Blood 2) | `fixed(log(21))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o3_o4` (Other 3 -> Other 4) | `fixed(log(1.2))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_o4_o3` (Other 4 -> Other 3) | `fixed(log(0.62))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b1_k1` (Blood 1 -> Kidney 1) | `fixed(log(25))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_k1_b1` (Kidney 1 -> Blood 1) | `fixed(log(100))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_b2_k2` (Blood 2 -> Kidney 2) | `fixed(log(3.6))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_k2_b2` (Kidney 2 -> Blood 2) | `fixed(log(21))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_k3_bl` (Kidney 3 -> Bladder C) | `fixed(log(288))` 1/day | Figure 1, p. 1037 (ICRP128) |
+| `lk_bl_urine` (Bladder C -> Urine) | `fixed(log(12))` 1/day | Figure 1, p. 1037; Section 2.2, p. 1038 (constant voiding) |
+| `addSd_*`, `propSd_*` (`Awb`, `Athyroid`, `Ablood`, `Apbi`) | `fixed(0)` | Section 2.2, p. 1036 (combined error form stated; values not reported) |
+| 23-compartment linear ODE system | First-order mass-conserving transfers | Figure 1, p. 1037; Section 2.2, pp. 1036-1038 |
+| `Awb` (whole-body retention) | Sum of all 21 non-excreta compartments | Section 2.2, p. 1038 |
+| `Athyroid` (thyroid remnant retention) | `thyroid1 + thyroid2` | Section 2.2, p. 1038 |
+| `Ablood` (total blood retention) | `blood1 + blood2` (`Ablood_inorg = blood1` also exposed) | Figure 2c, p. 1039; Figure 3c, p. 1040 (see Assumptions and deviations) |
+| `Apbi` (protein-bound iodine retention) | `blood2` | Section 2.2, p. 1038; Figure 2d, p. 1039 |
+
+# Virtual cohort
+
+Because the published model includes no covariates and reports only population
+typical values (no inter-individual variability or residual-error magnitudes),
+the validation simulates deterministic typical-value trajectories after a
+single nominal 3000 MBq oral administration into `st_content` over 0 to 5 days
+(matching Figure 2 of Taprogge et al. 2021). Three scenarios are simulated on
+the same 23-compartment structure:
+
+1. **Present model** -- the fitted post-thyroidectomy rate constants from
+   Table 1 (`kB1T1 = 0.15`, `kT1T2 = 181`, `kT2B2 = 0.50`, `kB1K3 = 6.87`,
+   `k_org_b1 = 0.29` 1/day).
+2. **ICRP128 medium uptake** -- the healthy reference base model rate constants
+   from Table 1 (`kB1T1 = 7.27`, `kT1T2 = 95`, `kT2B2 = 0.0077`,
+   `kB1K3 = 11.83`, `k_org_b1 = 0.14` 1/day).
+3. **ICRP128 blocked thyroid** -- the ICRP128 base model with thyroid trapping
+   blocked (`kB1T1 = 1e-12` 1/day, effectively zero uptake).
+
+```{r cohort}
+obs_times <- sort(unique(c(seq(0, 0.5, by = 0.005), seq(0.5, 5, by = 0.02))))
+
+make_events <- function(id_val, dose_mbq = 3000) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = as.integer(id_val),
+      time = 0,
+      amt = dose_mbq,
+      evid = 1L,
+      cmt = "st_content",
+      dvid = NA_integer_
+    ),
+    tibble::tibble(
+      id = as.integer(id_val),
+      time = obs_times,
+      amt = 0,
+      evid = 0L,
+      cmt = "blood1",
+      dvid = 1L
+    )
+  )
+}
+```
+
+# Simulation
+
+```{r simulate}
+mod_present <- rxode2::rxode(readModelDb("Taprogge_2021_radioiodine"))
+
+mod_icrp_med <- mod_present |>
+  rxode2::ini(
+    lk_b1_t1 = log(7.27),
+    lk_t1_t2 = log(95),
+    lk_t2_b2 = log(0.0077),
+    lk_b1_k3 = log(11.83),
+    lk_org_b1 = log(0.14)
+  )
+
+mod_icrp_blocked <- mod_icrp_med |>
+  rxode2::ini(lk_b1_t1 = log(1e-12))
+
+solve_scenario <- function(ui, id_val, label) {
+  ev <- make_events(id_val = id_val)
+  out <- rxode2::rxSolve(
+    ui,
+    events = ev,
+    returnType = "data.frame",
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  )
+  if (is.null(out$id)) {
+    out$id <- as.integer(id_val)
+  }
+  out$scenario <- label
+  out
+}
+
+sim_present <- solve_scenario(mod_present, 1L, "Present model")
+sim_med <- solve_scenario(mod_icrp_med, 2L, "ICRP128 medium uptake")
+sim_blocked <- solve_scenario(mod_icrp_blocked, 3L, "ICRP128 blocked")
+
+sim_all <- dplyr::bind_rows(sim_present, sim_med, sim_blocked) |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c("Present model", "ICRP128 medium uptake", "ICRP128 blocked")
+    ),
+    total_mass = Awb + urine + faeces
+  )
+
+# Exact mass conservation check (3000 MBq across all 23 compartments)
+max_mass_err <- max(abs(sim_all$total_mass - 3000))
+stopifnot(max_mass_err < 1e-4)
+
+# Non-negativity check across all four endpoints
+stopifnot(
+  all(sim_all$Awb >= -1e-6),
+  all(sim_all$Athyroid >= -1e-6),
+  all(sim_all$Ablood >= -1e-6),
+  all(sim_all$Apbi >= -1e-6)
+)
+```
+
+Across all `r nrow(sim_all)` simulated time points and all three scenarios,
+total decay-corrected radioactivity (`Awb + urine + faeces`) is conserved at
+3000 MBq to within `r signif(max_mass_err, 2)` MBq.
+
+```{r summary-days}
+sim_all |>
+  dplyr::filter(time %in% c(0, 1, 2, 3, 4, 5), scenario != "ICRP128 blocked") |>
+  dplyr::select(scenario, time, Awb, Athyroid, Ablood, Ablood_inorg, Apbi, urine, faeces) |>
+  dplyr::mutate(dplyr::across(where(is.numeric) & !dplyr::all_of("time"), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Time (day)" = time,
+    "Whole-body (MBq)" = Awb,
+    "Thyroid (MBq)" = Athyroid,
+    "Blood total (MBq)" = Ablood,
+    "Blood 1 inorg (MBq)" = Ablood_inorg,
+    "PBI / Blood 2 (MBq)" = Apbi,
+    "Urine cum. (MBq)" = urine,
+    "Faeces cum. (MBq)" = faeces
+  ) |>
+  knitr::kable(
+    caption = "Simulated decay-corrected activity retention (MBq) after 3000 MBq oral 131I-NaI."
+  )
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 8, fig.height = 6.5}
+# Replicates Figure 2 of Taprogge 2021: decay-corrected biological activity
+# retention (MBq) over 0-5 days for Whole-body, Thyroid, Blood and PBI after
+# 3000 MBq oral 131I-NaI.
+fig2_long <- sim_all |>
+  dplyr::select(time, scenario, Awb, Athyroid, Ablood, Apbi) |>
+  tidyr::pivot_longer(
+    cols = c(Awb, Athyroid, Ablood, Apbi),
+    names_to = "endpoint",
+    values_to = "activity"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Awb", "Athyroid", "Ablood", "Apbi"),
+      labels = c("a) Whole-body", "b) Thyroid", "c) Blood", "d) PBI")
+    )
+  ) |>
+  dplyr::filter(activity >= 0.1)
+
+ggplot(fig2_long, aes(x = time, y = activity, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, ncol = 2) +
+  scale_y_log10(limits = c(0.1, 4000), breaks = c(0.1, 1, 10, 100, 1000)) +
+  scale_x_continuous(limits = c(0, 5), breaks = 0:5) +
+  scale_colour_manual(values = c(
+    "Present model" = "#D62728",
+    "ICRP128 medium uptake" = "#111111",
+    "ICRP128 blocked" = "#E6AB02"
+  )) +
+  scale_linetype_manual(values = c(
+    "Present model" = "solid",
+    "ICRP128 medium uptake" = "dashed",
+    "ICRP128 blocked" = "dashed"
+  )) +
+  labs(
+    x = "Time (days)",
+    y = "Decay-corrected activity retention (MBq)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 2 replication -- Biological retention after 3000 MBq 131I-NaI",
+    caption = "Replicates Figure 2 of Taprogge et al. (2021) for the present post-thyroidectomy model, ICRP128 medium uptake, and ICRP128 blocked thyroid."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+PKNCA is used to compute peak activity retention (`Cmax`), time to peak
+(`Tmax`), and cumulated decay-corrected activity over 0-5 days (`AUC0-5d`,
+equivalent to the 0-120 h biological time-integrated activity; dividing by the
+3000 MBq administered activity yields the 5-day biological residence time in
+days) across all four fitted endpoints for the present model and the ICRP128
+medium-uptake reference scenario.
+
+```{r pknca}
+sim_nca_base <- sim_all |>
+  dplyr::filter(scenario %in% c("Present model", "ICRP128 medium uptake")) |>
+  dplyr::mutate(
+    treatment = as.character(scenario),
+    Awb = pmax(Awb, 0),
+    Athyroid = pmax(Athyroid, 0),
+    Ablood = pmax(Ablood, 0),
+    Apbi = pmax(Apbi, 0)
+  )
+
+dose_df <- sim_nca_base |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 3000)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "MBq"
+)
+
+run_endpoint_nca <- function(df, col_name, endpoint_label) {
+  conc_df <- df |>
+    dplyr::mutate(Cc = .data[[col_name]]) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "MBq",
+    timeu = "day"
+  )
+
+  intervals <- data.frame(
+    start = 0,
+    end = 5,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  list(res = res, tbl = as.data.frame(res$result) |> dplyr::mutate(endpoint = endpoint_label))
+}
+
+nca_wb <- run_endpoint_nca(sim_nca_base, "Awb", "Whole-body")
+nca_thy <- run_endpoint_nca(sim_nca_base, "Athyroid", "Thyroid")
+nca_bld <- run_endpoint_nca(sim_nca_base, "Ablood", "Blood (total)")
+nca_pbi <- run_endpoint_nca(sim_nca_base, "Apbi", "PBI (Blood 2)")
+
+nca_summary <- dplyr::bind_rows(nca_wb$tbl, nca_thy$tbl, nca_bld$tbl, nca_pbi$tbl) |>
+  dplyr::select(endpoint, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    peak_pct = 100 * cmax / 3000,
+    tmax_h = tmax * 24,
+    res_time_d = auclast / 3000
+  ) |>
+  dplyr::select(endpoint, treatment, cmax, peak_pct, tmax, tmax_h, auclast, res_time_d) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+nca_summary |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Scenario" = treatment,
+    "Cmax (MBq)" = cmax,
+    "Peak (% of 3000 MBq)" = peak_pct,
+    "Tmax (day)" = tmax,
+    "Tmax (h)" = tmax_h,
+    "AUC0-5d (MBq*day)" = auclast,
+    "5-day residence time (day)" = res_time_d
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of decay-corrected biological retention over 0-5 days after 3000 MBq oral 131I-NaI."
+  )
+```
+
+## Comparison against published values
+
+Section 3.2 (p. 1040) reports quantitative thyroid retention targets for a
+3000 MBq administration:
+
+* **Present model**: thyroid activity retention peaks at **1.0%** of the
+  administered activity (`30.0 MBq`) at approximately **29 h** (`1.208 day`).
+* **ICRP128 medium uptake**: thyroid activity retention peaks at approximately
+  **30%** of the administered activity (`900 MBq`), with peak uptake across
+  the low/medium/high uptake scenarios occurring between **42 and 54 h**
+  (midpoint `48 h = 2.00 day`).
+
+```{r nca-compare}
+published_thy <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax,
+  "Present model",          30.0,  29 / 24,
+  "ICRP128 medium uptake", 900.0,  48 / 24
+)
+
+cmp_thy <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_thy$res,
+  reference = published_thy,
+  by = "treatment",
+  units = c(cmax = "MBq", tmax = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_thy,
+  caption = "Simulated vs. published thyroid retention metrics (Section 3.2, p. 1040). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Quantitative verification gates (deterministic typical-value predictions)
+thy_present_cmax <- nca_thy$tbl$PPORRES[
+  nca_thy$tbl$treatment == "Present model" & nca_thy$tbl$PPTESTCD == "cmax"
+]
+thy_present_tmax <- nca_thy$tbl$PPORRES[
+  nca_thy$tbl$treatment == "Present model" & nca_thy$tbl$PPTESTCD == "tmax"
+]
+thy_med_cmax <- nca_thy$tbl$PPORRES[
+  nca_thy$tbl$treatment == "ICRP128 medium uptake" & nca_thy$tbl$PPTESTCD == "cmax"
+]
+thy_med_tmax <- nca_thy$tbl$PPORRES[
+  nca_thy$tbl$treatment == "ICRP128 medium uptake" & nca_thy$tbl$PPTESTCD == "tmax"
+]
+
+stopifnot(
+  abs(thy_present_cmax / 30.0 - 1) < 0.06,
+  abs(thy_present_tmax * 24 - 29) < 1.0,
+  abs(thy_med_cmax / 900.0 - 1) < 0.02,
+  thy_med_tmax * 24 >= 42 && thy_med_tmax * 24 <= 54
+)
+```
+
+All four thyroid peak metrics agree closely with the published numbers: the
+present model peaks at `r round(thy_present_cmax, 2)` MBq
+(`r round(100 * thy_present_cmax / 3000, 2)`% of 3000 MBq vs. 1.0% reported)
+at `r round(thy_present_tmax * 24, 1)` h (vs. ~29 h reported), and the
+ICRP128 medium-uptake base model peaks at `r round(thy_med_cmax, 1)` MBq
+(`r round(100 * thy_med_cmax / 3000, 2)`% vs. ~30% reported) at
+`r round(thy_med_tmax * 24, 1)` h (within the reported 42-54 h window).
+
+# Assumptions and deviations
+
+- **Unreported inter-individual variability and residual error.** Section 2.2
+  (p. 1036) states that fitted rate constants were log-normally distributed in
+  Monolix 2019R2 and that a combined error model with log-normal residual error
+  distribution was used, and the Discussion (p. 1041) notes that inter-individual
+  random effects remain unexplained. Neither random-effect variances (`omega`)
+  nor residual-error SDs (`a`, `b`) are reported anywhere in the publication.
+  Accordingly, no `eta` parameters are invented and all residual-error SDs
+  (`addSd_*`, `propSd_*`) are encoded as `fixed(0)`, so simulations return
+  deterministic population typical-value trajectories.
+- **Blood observation mapping (Section 2.2 prose vs. Figure 2c / Figure 3c).**
+  Section 2.2 (p. 1038) writes that blood and PBI activity retention data were
+  assumed to correspond to `Blood 1` and `Blood 2`, respectively. However, the
+  published Blood curves in Figure 2c (p. 1039) clearly represent total blood
+  activity (`blood1 + blood2`): on day 5 the present-model curve sits near
+  9 MBq (`blood1 + blood2 = 8.92 MBq`, vs. `blood1 = 1.42 MBq`) and the ICRP128
+  medium-uptake curve dips to ~4.5 MBq on day 2 before rising to ~7.1 MBq on
+  day 5 (`blood1 + blood2 = 4.52 -> 7.07 MBq`, whereas `blood1` alone falls to
+  0.09-0.11 MBq). The same pattern is seen in Figure 3c (p. 1040). The packaged
+  model therefore defines the observed blood endpoint as
+  `Ablood <- blood1 + blood2` to match Figures 2c and 3c, while also exposing
+  `Ablood_inorg <- blood1` as a derived variable for users who want inorganic
+  iodide in blood alone. Because the ODE system is independent of observation
+  mappings and residual errors are `fixed(0)`, this choice does not alter any
+  compartment trajectory.
+- **Biological retention (decay-corrected activity).** Per Section 2.1 and
+  Figure 2, all observations and predictions are decay-corrected back to the
+  time of administration; physical decay of `131I` (half-life 8.02 days) is not
+  included in the ODEs. Users computing absorbed radiation doses must multiply
+  by `exp(-log(2) / 8.02 * time)`.
+- **Constant urinary excretion.** Following Section 2.2 (p. 1038) and Figure 1
+  (p. 1037), urinary bladder emptying is encoded as a constant first-order rate
+  of 12 1/day (Leggett 2010) rather than discrete periodic voiding.
+- **Blood-volume pre-processing.** The reference blood volumes cited in
+  Section 2.1 (5300 mL adult male, 3900 mL adult female; ICRP Publication 89)
+  were used by the authors to convert measured blood concentrations into total
+  blood activity (MBq) prior to fitting. The model states and outputs are in
+  total activity (MBq) and do not include a blood-volume parameter or sex
+  covariate.
+- **ICRP128 comparison scenarios.** Table 1 tabulates rate constants only for
+  the present model and the ICRP128 medium-uptake scenario. The Figure 2
+  replication adds the blocked-thyroid scenario (`k_b1_t1 = 1e-12 1/day`) but
+  omits the low- and high-uptake curves because their rate constants are not
+  printed in Taprogge et al. (2021).
+- **Supplements and errata.** No supplementary material is announced in the
+  article, and no erratum or corrigendum was identified as of 2026-12-19.

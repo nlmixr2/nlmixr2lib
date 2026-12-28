@@ -1,0 +1,26 @@
+names:
+- prob_acr70
+role: Probability (0..1) that a rheumatoid arthritis patient meets the American College
+  of Rheumatology 70% improvement criteria (ACR70) at a given visit, in a longitudinal
+  (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>`
+  outputs it varies with study day and, in Markov form, with the previous visit's
+  response.
+example_models:
+- Chan_2020_fenebrutinib_acr.R
+- Mohamed_2019_upadacitinib_tnfir.R
+- Mohamed_2019_upadacitinib_mtxir.R
+- Dumortier_2025_secukinumab_psa_w16_acr70.R
+- Dumortier_2025_secukinumab_psa_w52_acr70.R
+- Menon_2025_tofacitinib_acr.R
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+- Muensterman_2022_upadacitinib_acr70.R
+- Suzuki_2020_tofacitinib_acr70.R
+notes: 'A probability, not a measured score; carries a placeholder additive residual
+  because the source likelihood is Bernoulli (or, in the landmark ordered-categorical
+  form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR
+  criteria are also the standard joint endpoint in psoriatic arthritis, and the disease
+  is recorded in each model''s `population`. Distinct from the cumulative-probit ACR
+  outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.'
+gloss: canonical longitudinal ACR70 responder probability output
+section: Paper-specific PD-endpoint output states

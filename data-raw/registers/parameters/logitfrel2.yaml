@@ -1,0 +1,22 @@
+names:
+- logitfrel2
+type: log-transformed-pk
+role: Logit-scale share of the **non-first** portion of the dose that enters the second
+  of three parallel release processes, so the three dose fractions are `frel`, `(1
+  - frel) * frel2` and `(1 - frel) * (1 - frel2)`. Bare form inside `model()` is `frel2
+  <- expit(logitfrel2 + etalogitfrel2)`. This is the "three or more processes take
+  `logitfrel2` etc." extension anticipated by the `logitfrel` entry; it is a *nested*
+  (stick-breaking) share, not a share of the whole dose.
+source_aliases:
+- alias: Fr2
+  note: '`Fr2` -- Snelder 2019 Table S1.2 (`Fr2` = -1.62; the footnote gives `(1 -
+    expit(Fr1)) * expit(Fr2)` = 0.11 and `(1 - expit(Fr1)) * (1 - expit(Fr2))` = 0.58).'
+  from: bullet
+example_models: Snelder_2019_leuprorelin_4m.R
+notes: Registered 2026-09-02 alongside the Snelder 2019 leuprorelin extraction. A
+  fourth process would take `logitfrel3` on the same nesting convention, but at that
+  point a softmax / stick-breaking encoding should be considered, per the `logitfrel`
+  entry. Because the share is nested, `etalogitfrel2` can be very large without implying
+  an implausible dose split -- Snelder 2019 estimates `omega^2` = 4.24 on it.
+gloss: canonical logit-transformed second release-process fraction
+section: Bare structural PK parameters

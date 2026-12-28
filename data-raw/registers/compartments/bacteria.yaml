@@ -1,0 +1,6 @@
+names:
+- bacteria
+role: Generic bacterial pool. Bare alias of the registered `cfu` canonical.
+example_models: Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+gloss: canonical generic bacterial pool
+section: PD output and regulatory states

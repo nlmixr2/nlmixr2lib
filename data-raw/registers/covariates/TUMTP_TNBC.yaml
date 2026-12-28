@@ -1,0 +1,20 @@
+names:
+- TUMTP_TNBC
+type: binary
+scope: general
+units: (binary)
+description: 1 = triple-negative breast cancer (estrogen-receptor, progesterone-receptor
+  and HER2 negative), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Terranova 2021
+  the reference is the most common 'other tumor types' category, with non-TNBC breast
+  cancer pooled into it).
+example_models: Terranova_2021_berzosertib.R
+notes: 'Receptor-status-defined subset of breast cancer. Use `TUMTP_TNBC` when a paper
+  separates TNBC from other breast cancers; use `TUMTP_BREAST` when it pools all breast
+  cancer. The two are not meant to be set together in one model: a paper that keeps
+  both a TNBC and a non-TNBC breast group should pair `TUMTP_TNBC` with a separately
+  registered non-TNBC indicator rather than overloading `TUMTP_BREAST`. A given subject
+  can have at most one of the `TUMTP_<GROUP>` indicators set to 1; all-zero means
+  the reference group.'
+gloss: canonical for triple-negative breast cancer tumor-type indicator
+section: Oncology

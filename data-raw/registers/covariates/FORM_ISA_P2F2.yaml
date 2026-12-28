@@ -1,0 +1,27 @@
+names:
+- FORM_ISA_P2F2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = isatuximab P2F2 drug material (intended commercial / phase III material,
+  used in the EFC14335 / ICARIA-MM study), 0 = P1F1 drug material (early-phase material
+  used in TED10893 / TED14154 / TCD14079).
+reference_category: 0 (P1F1).
+source_aliases:
+- alias: FORM_P2F2
+  note: '`FORM_P2F2` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: Drug_mat
+  note: '`Drug_mat` -- used in `Fau_2020_isatuximab.R`. Values 0 / 1 with the same
+    orientation as the canonical (1 = P2F2 / commercial-bound material).'
+  from: bullet
+example_models:
+- Fau_2020_isatuximab.R
+- Thai_2023_isatuximab.R
+- Pitoy_2024_isatuximab.R
+notes: Phase III / commercial-bound formulation indicator for isatuximab; the FORM_*
+  family stays scope-specific per nlmixr2lib policy that drug-product-version indicators
+  are kept model-specific unless they generalize across multiple drugs. Set to 1 to
+  simulate the marketed material.
+gloss: canonical for isatuximab P2F2 drug-material indicator
+section: Formulation / assay / study

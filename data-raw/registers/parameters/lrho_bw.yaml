@@ -1,0 +1,23 @@
+names:
+- lrho_bw
+- rho_bw
+type: paper-named-param
+role: 'Time constant (time) of the Hall-type energy-balance equation that converts
+  a percent energy imbalance into a rate of percent body-weight change: `d/dt(bwcfb)
+  = (energyintakecfb - eps_ee * bwcfb) / rho_bw`. Inside `model()` the bare name is
+  `rho_bw`.'
+source_aliases:
+- alias: rho
+  note: '`rho` -- Zheng 2023 Methods Eq. 4 and Table 1 (''rho (day)'').'
+  from: bullet
+example_models:
+- Zheng_2023_compoundh_cyno.R
+- Zheng_2023_dulaglutide_cyno.R
+- Zheng_2023_compoundh_human.R
+notes: Ratified 2026-12-10 with the Zheng 2023 extraction (PMC10432867). The `_bw`
+  qualifier keeps it apart from paper-local uses of a bare `rho` in other models (a
+  sigmoidicity in `Weng_2015_PF05231023_dio_mouse_qsp.R`, a particle density in `Yu_2025_paliperidone_dog.R`).
+  Pairs with `eps_ee` and `kcomp_ei`.
+gloss: canonical log-transformed energy-balance time constant of percent body-weight
+  change
+section: Paper-named mechanistic parameters

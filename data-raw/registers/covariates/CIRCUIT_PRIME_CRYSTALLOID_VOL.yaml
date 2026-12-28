@@ -1,0 +1,17 @@
+names:
+- CIRCUIT_PRIME_CRYSTALLOID_VOL
+type: continuous
+scope: general
+units: L
+description: Volume of non-protein, cell-free crystalloid solution (e.g., Plasmalyte,
+  normal saline, or mannitol/other crystalloid additives) used to prime an extracorporeal
+  circuit before recirculation. Contributes directly to the circuit's non-cellular
+  fluid volume. Time-fixed per circuit run.
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: 'Reference: enters directly into the non-cellular fluid volume balance of the
+  circuit. Ratified by the maintainers 2026-12-19 (ending in `_VOL` to match [[CIRCUIT_PRIME_VOL]]
+  and [[CIRCUIT_CARDIOPLEGIA_VOL]]). Component-level sibling of [[CIRCUIT_PRIME_VOL]]
+  for models that resolve priming composition into crystalloid, whole blood, packed/washed
+  RBCs, and albumin fractions.'
+gloss: canonical for crystalloid priming volume of an extracorporeal circuit
+section: Surgical history / disease state

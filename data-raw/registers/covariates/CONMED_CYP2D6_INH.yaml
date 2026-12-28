@@ -1,0 +1,25 @@
+names:
+- CONMED_CYP2D6_INH
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject coadministered any medication classified by the source paper
+  as a CYP2D6 inhibitor during the study, 0 = no concomitant CYP2D6 inhibitor. The
+  CYP2D6 sibling of `CONMED_CYP3A4_INH`, and distinct in the same way from the `CYP2D6`
+  continuous-activity-score and the `CYP2D6_PM` / `CYP2D6_IM` / `CYP2D6_EM` / `CYP2D6_UM`
+  phenotype canonicals: those describe the subject''s intrinsic enzyme activity, whereas
+  this column records a concomitant-medication (drug-drug-interaction) exposure. Use
+  it when the source paper enters CYP2D6-inhibitor coadministration into the model
+  as a binary indicator, regardless of which inhibitor strengths it pools into the
+  `1` category.'
+reference_category: 0 (no CYP2D6 inhibitor coadministration).
+example_models: Riggs_2012_albinterferon.R
+notes: Per-model `covariateData[[CONMED_CYP2D6_INH]]$notes` must document which inhibitor
+  strengths and which specific drug examples the source pooled into the `= 1` category,
+  since inclusion criteria vary by study; when the paper does not say, record that
+  gap explicitly. Future models needing strength-stratified encoding should register
+  companion canonicals (`CONMED_CYP2D6_INH_STRONG`, `CONMED_CYP2D6_INH_MOD`) rather
+  than overloading this entry, mirroring the `CONMED_CYP3A4_INH_STRONG` / `CONMED_CYP3A4_INH_MOD`
+  pattern. A CYP2D6-inducer sibling would be `CONMED_CYP2D6_IND`, following `CONMED_CYP3A4_IND`.
+gloss: canonical for concomitant CYP2D6 inhibitor coadministration indicator
+section: Concomitant / prior medication

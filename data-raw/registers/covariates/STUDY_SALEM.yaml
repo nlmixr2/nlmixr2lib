@@ -1,0 +1,30 @@
+names:
+- STUDY_SALEM
+type: binary
+scope: specific
+units: (binary)
+description: '1 = mouse from Salem 2021 (Mol Cancer Ther 20(6):999-1008), which gave
+  a single 5 mg/kg intravenous dose of the venetoclax prodrug ABBV-167 and measured
+  the venetoclax that appeared from it; 0 = mouse from Eisenmann 2020 (J Chromatogr
+  B 1152:122176), which gave a single 10 mg/kg oral dose of venetoclax itself. Subject-level
+  (time-fixed). The indicator is load-bearing beyond a scale factor because the two
+  structural parameters change physical meaning across its levels: in the Eisenmann
+  cohort `ka` is a first-order oral absorption rate constant and `vc` is a volume
+  of distribution, whereas in the Salem cohort `ka` is the prodrug-to-venetoclax biotransformation
+  rate constant and `vc` additionally absorbs the unknown fraction biotransformed.'
+reference_category: 0 (Eisenmann 2020 oral venetoclax study).
+source_aliases:
+- alias: Study
+  note: '`Study` -- the column header of the Supplement''s "Mice PK modeling" parameter
+    table, whose levels are printed as "Eisenman et al." and "Salem".'
+  from: bullet
+example_models: Derippe_2024_venetoclax_mouse.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family. Must be paired with
+  `SEXF`: the Derippe 2024 supplement treats sex as a three-level covariate on volume
+  (female, male, and "unknown / second experiment"), where the third level is exactly
+  the Salem cohort. The model file multiplies the male volume factor by `(1 - STUDY_SALEM)`
+  so the sex term is inert for Salem rows regardless of what `SEXF` holds there; set
+  `SEXF = 0` for Salem records.'
+gloss: canonical for Derippe 2024 mouse venetoclax Salem 2021 ABBV-167 prodrug study
+  indicator
+section: Formulation / assay / study

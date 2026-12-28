@@ -1,0 +1,10 @@
+names:
+- bbb_endo_u
+role: Unbound antibody in the blood-brain-barrier (BBB) endothelial endosome (volume
+  `v_bbb_e`); taken up from `brain_vascular` and `brain_isf` (`clup_bbb`), then binds
+  FcRn or is degraded.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK blood-brain-barrier endosomal unbound drug
+section: Muliaditan 2025 TfR-mediated brain mPBPK states
