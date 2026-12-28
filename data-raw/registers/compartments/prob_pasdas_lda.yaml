@@ -1,0 +1,18 @@
+names:
+- prob_pasdas_lda
+role: Probability (0..1) that a patient with psoriatic arthritis reaches Psoriatic
+  Arthritis Disease Activity Score low disease activity, including remission (PASDAS
+  <= 3.2).
+example_models:
+- Dumortier_2025_secukinumab_psa_w16_pasdaslda.R
+- Dumortier_2025_secukinumab_psa_w52_pasdaslda.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. Dumortier 2025 Table S2 defines PASDAS
+  LDA as a score between 1.9 and 3.2, but its figure panels are titled 'PASDAS LDA
+  including remission', i.e. a score of 3.2 or less; a model fitted to the narrower
+  band (remission excluded) should use a distinct name.
+gloss: canonical PASDAS low-disease-activity probability output
+section: Paper-specific PD-endpoint output states

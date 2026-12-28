@@ -1,0 +1,28 @@
+names:
+- TX_LIVER
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for liver / hepatic-graft transplant recipients in a
+  pooled solid-organ-transplant cohort. 1 = liver transplant; 0 = non-liver solid-organ
+  transplant (kidney, heart, or lung). Time-fixed per subject (assigned at transplantation
+  date).
+reference_category: 0 (non-liver solid-organ graft -- typically kidney as the most
+  common non-liver comparator in pooled solid-organ-transplant analyses).
+example_models:
+- Nanga_2019_tacrolimus_metaanalysis.R
+- Perrottet_2009_ganciclovir.R
+notes: 'Specific scope because the reference complement (non-liver solid-organ graft)
+  is paper-defined -- in Nanga 2019 the complement is exclusively kidney-transplant
+  patients (Table 5: 201 liver, 80 kidney). Future pooled solid-organ-transplant popPK
+  models that distinguish liver from non-liver patients should reuse this canonical;
+  if a future model decomposes the non-liver class into separate kidney / heart /
+  lung indicators, register sibling canonicals (`TX_KIDNEY`, `TX_HEART`, `TX_LUNG`)
+  rather than overloading this entry. If instead a model contrasts transplant recipients
+  against NON-transplant patients, that is `TX_ANY`, not this entry -- `TX_LIVER`
+  = 0 does not distinguish a non-liver graft recipient from a subject who was never
+  transplanted. Distinct from `POSTTX_DAY1` (first-24-hour-post-transplant indicator,
+  time-varying) and from `POD` (continuous post-transplant day); all three can coexist
+  when a model parameterises both organ type and time-after-transplantation effects.'
+gloss: canonical for liver (hepatic) transplant indicator
+section: Surgical history / disease state

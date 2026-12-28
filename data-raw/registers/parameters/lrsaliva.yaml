@@ -1,0 +1,26 @@
+names:
+- lrsaliva
+- rsaliva
+type: paper-named-param
+role: Scale factor of a direct (instantaneous) power-function link from a serum concentration
+  to the salivary concentration, `Csaliva <- rsaliva * C^pow_saliva`. It equals the
+  salivary concentration at a serum concentration of 1 unit, so it carries the units
+  `(saliva concentration) / (serum concentration)^pow_saliva`, and the label must
+  say which. Inside `model()` the bare name is `rsaliva`. `lrsaliva` is used in `ini()`
+  because the factor is strictly positive and its IIV log-normal. The saliva member
+  of the `r<matrix>` destination-ratio family (`relf`, `rprostate`), spelled the same
+  way.
+source_aliases:
+- alias: beta
+  note: '`beta` -- Guan 2020 Equation 7 and Table 2.'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: The driver need not be the total plasma concentration of a dosed drug. In the
+  founding model it is the endogenous unbound concentration `Cfree_cortisol`, which
+  the source found a better predictor than total cortisol, so the label and the model
+  equation name the driver. Distinct from `fsaliva` / `lkp_saliva`, a unitless constant
+  saliva:plasma ratio for a proportional link; with `pow_saliva = 1` and matching
+  units the two coincide. Ratified by the maintainers on 2026-12-07 with the Guan
+  2020 extraction.
+gloss: canonical scale factor of a serum-to-saliva power link
+section: Paper-named mechanistic parameters

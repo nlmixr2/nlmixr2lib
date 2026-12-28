@@ -1,0 +1,24 @@
+names:
+- lstim_central
+- stim_central
+type: paper-named-param
+role: Scaling factor applied to the central-compartment drug AMOUNT in a stimulus
+  term, `stim_drug <- stim_central * central^pow_central`, which then feeds a bounded
+  effect (in the founding example `emax * tanh(stim)` added to the production of intragastric
+  pH). Units are `1 / amount^pow_central` (1/mg when `pow_central = 1`). Inside `model()`
+  the bare name is `stim_central`; `lstim_central` is used in `ini()` because the
+  value is strictly positive. The name is formed from the driver compartment (`stim_<driver>`),
+  so a stimulus read from another state takes that state's name (see `stim_food`).
+source_aliases:
+- alias: Sd
+  note: '`Sd`, `SDRUG` -- Jung 2026 Table 2 No. 15 (''S d (1/mg)'') and the Data S2
+    control stream (`SCP = SDRUG*(A(2)**SLOPE)`, summed with the food term into `SCON`).'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: 'Not a member of the `sstim_<driver>_<target>` family, which is the LINEAR
+  stimulus form `(1 + s * (driver - base))`; this is a scaling factor inside a power-and-saturation
+  chain. Not an `ec50`: the stimulus has no half-maximal concentration of its own,
+  the saturation coming from the outer `tanh`. Driven by the amount, not the concentration,
+  because the source control stream reads `A(2)` directly.'
+gloss: canonical scaling factor of a drug stimulus driven by the central amount
+section: Paper-named mechanistic parameters

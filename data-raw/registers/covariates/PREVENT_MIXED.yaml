@@ -1,0 +1,19 @@
+names:
+- PREVENT_MIXED
+type: binary
+scope: general
+units: (binary)
+description: 1 = the cohort enrolled both primary- and secondary-prevention participants,
+  **or** the source did not state the prevention category; 0 = otherwise. Third member
+  of the `PREVENT_*` indicator trio; see `PREVENT_PRIMARY`.
+reference_category: 0 (not a mixed / unstated cohort).
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: Sibling of `PREVENT_PRIMARY` and `PREVENT_SECONDARY`. **This level routinely
+  pools two different things** -- genuinely mixed cohorts and cohorts whose prevention
+  category was simply never reported. Volkova 2023 Section 2.2 states explicitly that
+  "when prevention type was not explicitly indicated in the published sources, a mixed
+  category was assigned to a study", so 18 of its 54 trials sit in this level. Record
+  per model whether the source distinguished the two, because a coefficient on this
+  level is partly a missing-data indicator and not purely a population descriptor.
+gloss: canonical for mixed-or-unstated-prevention cohort indicator
+section: Disease / treatment history

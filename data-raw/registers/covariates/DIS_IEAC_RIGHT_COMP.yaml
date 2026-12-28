@@ -1,0 +1,21 @@
+names:
+- DIS_IEAC_RIGHT_COMP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's adjudicated final diagnosis is COMPLICATED right-sided
+  infective endocarditis (tricuspid or pulmonic valve involvement with septic pulmonary
+  emboli, persistent bacteraemia, large vegetation or extracardiac complication);
+  0 = otherwise. Member of the adjudicated-diagnosis indicator set headed by `DIS_IEAC_LEFT`.
+reference_category: 0 (all-zero across the set).
+example_models: Xu_2017_daptomycin.R
+notes: 'Right-sided IE is the labelled indication for daptomycin in Staphylococcus
+  aureus bacteraemia, so it is a heavily represented stratum in that drug''s registrational
+  database and likely to recur. See `DIS_IEAC_LEFT` for the set-level reference-category
+  rule. Names ratified by the maintainers'' ruling 2026-09-21 (PMC5306496, with the
+  spellings the maintainers specified): the endocarditis levels carry the `DIS_IEAC_`
+  prefix after the paper''s adjudication-committee label, and the severity qualifiers
+  are `_COMP` / `_UNCOMP` rather than `_COMPLICATED` / `_UNCOMPLICATED`.'
+gloss: canonical for complicated right-sided infective endocarditis adjudicated-diagnosis
+  indicator
+section: Disease state (cross-population indicators)

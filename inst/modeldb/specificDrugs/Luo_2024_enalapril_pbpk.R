@@ -140,8 +140,8 @@ Luo_2024_enalapril_pbpk <- function() {
   ini({
     # ================= ENALAPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(0.784));        label("enalapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 784 mL/min [ref 28]
-    lcl_int_k            <- fixed(log(0.6246));       label("enalapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 624.6 mL/min [ref 31]
+    lclint_hepatic            <- fixed(log(0.784));        label("enalapril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 784 mL/min [ref 28]
+    lclint_renal            <- fixed(log(0.6246));       label("enalapril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 624.6 mL/min [ref 31]
     lvc                  <- fixed(log(40));           label("enalapril systemic apparent volume of distribution (L)")  # Table 2: Vsys 40 L [ref 29]
     lpeff                <- fixed(log(0.00016));      label("enalapril effective permeability Peff,A-B (cm/s)")  # Table 2: Peff,A-B 1.60e-4 cm/s [ref 30]
     kp_liver             <- fixed(1.66);              label("enalapril liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
@@ -152,7 +152,7 @@ Luo_2024_enalapril_pbpk <- function() {
 
     # ================= ENALAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, enalaprilat row.
-    lcl_int_k_enaat      <- fixed(log(0.1864));       label("enalaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 186.4 mL/min [ref 35]
+    lclint_renal_enaat      <- fixed(log(0.1864));       label("enalaprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 186.4 mL/min [ref 35]
     lvc_enaat            <- fixed(log(46.1));         label("enalaprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 46.1 L [ref 34]
     lk12_enaat           <- fixed(log(0.001));        label("enalaprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.001 1/min [ref 34]
     lk21_enaat           <- fixed(log(0.0009));       label("enalaprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0009 1/min [ref 34]
@@ -234,8 +234,8 @@ Luo_2024_enalapril_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
-    cl_int_k <- exp(lcl_int_k) * r_gfr
+    clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
+    clint_renal <- exp(lclint_renal) * r_gfr
 
     # Eq S3: ka,i = 2 * Peff / ri. Peff is cm/s and ri cm, so 60 converts 1/s -> 1/min.
     peff   <- exp(lpeff) * r_lr
@@ -246,7 +246,7 @@ Luo_2024_enalapril_pbpk <- function() {
     fu_p_i_enaat  <- 1 / (1 + (1 - fu_p_enaat) * r_alb / fu_p_enaat)
     fu_b_i_enaat  <- fu_p_i_enaat / bpr_enaat
     v_sys_enaat   <- exp(lvc_enaat) * (fu_p_i_enaat / fu_p_enaat)
-    cl_int_k_enaat <- exp(lcl_int_k_enaat) * r_gfr
+    clint_renal_enaat <- exp(lclint_renal_enaat) * r_gfr
     k12_enaat <- exp(lk12_enaat)
     k21_enaat <- exp(lk21_enaat)
 
@@ -282,7 +282,7 @@ Luo_2024_enalapril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -304,7 +304,7 @@ Luo_2024_enalapril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys
@@ -321,7 +321,7 @@ Luo_2024_enalapril_pbpk <- function() {
                       q_liver * eff_liver_enaat
 
     d/dt(kidney_enaat) <- q_kid * c_sys_enaat -
-                       (q_kid + fu_b_i_enaat * cl_int_k_enaat) * eff_kid_enaat
+                       (q_kid + fu_b_i_enaat * clint_renal_enaat) * eff_kid_enaat
 
     d/dt(central_enaat) <- q_liver * eff_liver_enaat + q_kid * eff_kid_enaat -
                         (q_ha + q_kid) * c_sys_enaat - q_gut * c_sys_enaat +

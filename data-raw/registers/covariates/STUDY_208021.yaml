@@ -1,0 +1,15 @@
+names:
+- STUDY_208021
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of GSK Study 208021 (NCT05140200; open-label single SC
+  depemokimab 100 mg or 300 mg in healthy Chinese adults), 0 = otherwise. Time-fixed
+  per subject.
+reference_category: 0 (in the founding model, the US healthy-volunteer Study 214099
+  within the healthy-volunteer participant population).
+example_models: Thorsted_2026_depemokimab.R
+notes: Member of the `STUDY_<id>` auto-approve family. Use together with `DIS_HEALTHY
+  = 1`.
+gloss: canonical for the depemokimab China healthy-volunteer Study 208021 indicator
+section: Formulation / assay / study

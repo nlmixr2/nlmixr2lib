@@ -1,0 +1,12 @@
+names:
+- cl_tmdd
+type: bare-pk
+role: Bare counterpart of `lcl_tmdd`. Target-mediated component of an additive clearance
+  decomposition.
+source_aliases:
+- alias: clnl
+  note: '`clnl` (Brossard 2025).'
+  from: header
+example_models: Brossard_2025_emapalumab.R
+gloss: canonical bare target-mediated clearance arm
+section: Bare structural PK parameters

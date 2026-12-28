@@ -1,0 +1,28 @@
+names:
+- qgut
+type: paper-named-param
+role: The "Qgut" term of Yang et al. 2007, a composite of villous blood flow and the
+  drug's effective intestinal permeability, in volume/time units. It is the flow against
+  which gut-wall intrinsic clearance competes in the well-stirred gut relation `egut
+  = fu_gut * clint_gut / (qgut + fu_gut * clint_gut)`, and it is the gut-wall analogue
+  of hepatic plasma flow (`fq`) in the well-stirred liver model. Usually fixed at
+  a predicted or published value rather than estimated.
+short_name_kept: '`q_gut` is the blood flow of the gut, a different quantity, so this
+  composite keeps the spelling of the source papers.'
+source_aliases:
+- alias: Qgut
+  note: '`Qgut`, `Q gut`, `Q_gut` -- the usual compound-table spellings.'
+  from: bullet
+example_models:
+- Ezuruike_2018_ethinylestradiol.R
+- vandenBerg_2021_uprifosbuvir_pbpk.R
+notes: 'Distinct from `fq` (hepatic plasma flow, the liver''s analogue) and from any
+  anatomical `q_<organ>` blood-flow parameter of a whole-body PBPK model: `qgut` is
+  NOT a blood flow, it is a flow-and-permeability composite that is always less than
+  or equal to villous blood flow. Pairs with `fu_gut` (the unbound fraction in the
+  enterocyte, commonly assumed to be 1) and with `clint_gut` / `egut`. A model that
+  prints only the gut availability `FG` and `qgut` can back-calculate `clint_gut`
+  as `qgut * (1 - FG) / FG` with `fu_gut = 1`; show that arithmetic in the source-trace
+  comment.'
+gloss: canonical composite enterocytic blood flow / permeability term
+section: Paper-named mechanistic parameters

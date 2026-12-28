@@ -1,0 +1,25 @@
+names:
+- CONMED_BOOSTED_PROTEASE_INHIBITOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving an HIV protease inhibitor boosted with ritonavir
+  or cobicistat (e.g. darunavir/r, darunavir/c, atazanavir/r, atazanavir/c, lopinavir/r);
+  0 = no boosted protease inhibitor. A pooled drug-drug-interaction class indicator
+  for victim drugs whose exposure is raised by the booster and the protease inhibitor
+  together (CYP3A4 and OATP1B1/BCRP inhibition).
+reference_category: 0 (no boosted protease inhibitor).
+source_aliases:
+- alias: bPI
+  note: '`bPI` -- common abbreviation in the antiretroviral literature.'
+  from: bullet
+example_models: Courlet_2021_rosuvastatin_boostedpi.R
+notes: Record the per-paper list of boosted protease inhibitors in `covariateData[[CONMED_BOOSTED_PROTEASE_INHIBITOR]]$notes`.
+  Cobicistat-boosted elvitegravir is boosted but not a protease inhibitor and is NOT
+  counted (Courlet 2021 Table 1 footnote b). Use the single-drug indicators (`CONMED_RTV`,
+  `CONMED_COBICISTAT`, `CONMED_ATAZANAVIR`, `CONMED_LPV`) when a source estimates
+  the agents separately, and `CONMED_CYP3A4_INH_STRONG` when a source pools every
+  strong CYP3A4-inhibiting ARV including cobicistat-boosted elvitegravir.
+gloss: canonical for concomitant pharmacokinetically boosted HIV protease inhibitor
+  indicator
+section: Concomitant / prior medication

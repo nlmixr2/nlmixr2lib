@@ -1,0 +1,28 @@
+names:
+- FORM_QUININE_NCP80
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal received quinine loaded in polysorbate-80-coated poly(epsilon-caprolactone)
+  lipid-core nanocapsules (NCP80; anionic surface), 0 = otherwise (free quinine solution,
+  or the Eudragit nanocapsule `FORM_QUININE_NCEUD`). Per-subject treatment-arm indicator.
+reference_category: 0. With `FORM_QUININE_NCEUD` it forms a three-level formulation
+  factor (free / NCP80 / NCEUD); the two indicators are mutually exclusive and both
+  0 means free quinine.
+source_aliases:
+- alias: NCP80
+  note: '`NCP80` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCP80`, `Emax_NCP80`)
+    and in Michels 2019 Table 4 (`beta_Q_CATNCP80`, `beta_V2_NCP80`).'
+  from: bullet
+example_models:
+- Maciel_2024_quinine_rat.R
+- Maciel_2024_quinine_mouse.R
+- Michels_2019_quinine_rat.R
+notes: Specific scope because the contrast is one nanoencapsulated product against
+  its own free-drug comparator. Models that use one shared effect for both coatings
+  (Maciel 2024 "NC" on CL and V1) form the sum of the two indicators inside `model()`
+  rather than reading a third column, so the data never carry a redundant `NC` flag.
+  A model of a different quinine nanocarrier registers its own `FORM_QUININE_<carrier>`
+  sibling.
+gloss: canonical for the polysorbate-80-coated quinine nanocapsule indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

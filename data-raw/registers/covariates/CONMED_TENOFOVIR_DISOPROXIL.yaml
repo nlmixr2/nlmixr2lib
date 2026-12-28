@@ -1,0 +1,34 @@
+names:
+- CONMED_TENOFOVIR_DISOPROXIL
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject is taking the fixed-dose combination emtricitabine +
+  tenofovir disoproxil fumarate (FTC/TDF) at this record; 0 = not taking it. Covers
+  both uses of the product: oral HIV-1 pre-exposure prophylaxis (PrEP) in HIV-uninfected
+  people, and the nucleos(t)ide backbone of an HIV treatment regimen. May be time-varying:
+  when a paper defines use per visit (adherence measured by dried-blood-spot tenofovir-diphosphate,
+  self-report, or both), carry each visit''s value forward to the next visit.'
+reference_category: 0 (not taking FTC/TDF at this record). In a PrEP population the
+  reference is no PrEP; in an HIV-treatment population it is another backbone, which
+  per-model `notes` must name.
+source_aliases:
+- alias: PrEP
+  note: '`PrEP` / `time-varying PrEP status` -- Huang 2023 Supplementary Table 6 row
+    ''PrEP effect on Ln(CL) (PrEP vs. non-PrEP)''.'
+  from: bullet
+example_models: Huang_2023_vrc01.R
+notes: 'The tenofovir disoproxil fumarate sibling of [[CONMED_TAF]], registered as
+  that entry''s notes ask rather than overloading `CONMED_TAF`: the two tenofovir
+  prodrugs give very different plasma tenofovir exposure. Named with the spelled-out
+  INN of the prodrug, following the ruling that new covariate columns use spelled-out
+  names; `TDF` is an alias. **The column flags the FTC/TDF combination product, not
+  isolated tenofovir disoproxil exposure**: emtricitabine and tenofovir disoproxil
+  fumarate are co-formulated and not separated in the trials that estimate these effects.
+  Distinct from the class-level [[CONMED_NUC]] (reference category index-drug monotherapy),
+  from the dose column `DOSE_TDF_MGKG` (a dose level, not a comedication flag), and
+  from the continuous tenofovir / tenofovir-diphosphate concentration covariates (`CONC_TFV_PLASMA_NGML`,
+  `CONC_TFVDP_FMOLMC`, ...).'
+gloss: canonical for concomitant emtricitabine/tenofovir disoproxil fumarate (FTC/TDF)
+  indicator, including oral HIV pre-exposure prophylaxis
+section: Concomitant / prior medication
