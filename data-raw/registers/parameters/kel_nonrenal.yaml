@@ -1,0 +1,14 @@
+names:
+- kel_nonrenal
+type: bare-pk
+role: Bare counterpart of `lkel_nonrenal`. Non-renal component of an additive renal
+  + non-renal elimination rate constant (1 / time); like `kel_renal`, also used for
+  the value derived as `cl_nonrenal / vc`.
+example_models:
+- Liu_2020_cefepime.R
+- Heitzmann_2022_daptomycin.R
+- Notario_2024_trimethoprim.R
+- Bulitta_2011_cefpirome.R
+- Borghardt_2016_olodaterol.R
+gloss: canonical bare non-renal elimination rate constant arm
+section: Bare structural PK parameters

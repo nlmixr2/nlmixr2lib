@@ -12,6 +12,8 @@ Bellanti_2015_deferoxamine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lslp")
+
   compartmentData <- list(
     central = list(analyte = "deferoxamine", units = "mg", specimen = "plasma", verified = FALSE)
   )

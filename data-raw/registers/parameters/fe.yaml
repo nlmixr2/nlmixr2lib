@@ -1,0 +1,29 @@
+names:
+- fe
+type: paper-named-param
+role: 'Fraction of systemically available drug excreted unchanged in the urine; unitless,
+  in [0, 1]. The renal share of total clearance, and therefore the natural coefficient
+  for splitting a total clearance into a renal and a non-renal (usually hepatic-metabolic)
+  arm: `CLi = CL * (fe * RENALFUNC_REL + (1 - fe) * HEPFUNC_REL)`. Normally held `fixed`,
+  because it is a mass-balance property of the compound (a urinary-recovery or radiolabel
+  ADME measurement, or -- where no human value exists -- an animal renal-clearance-to-total-clearance
+  ratio) rather than a quantity the model estimates.'
+source_aliases:
+- alias: NFE
+  note: '`NFE` / `nfe` -- "normal fraction excreted unchanged (in healthy volunteers)",
+    the Edsim++ / MwPharm `ORG` organ-function-object symbol. Same orientation and
+    scale, no transformation. The "normal / healthy volunteer" qualifier is a statement
+    about the *study population* the value was measured in, not a different quantity:
+    record it in the model''s `description` and in the parameter''s source-trace comment,
+    following the register''s convention of carrying population context in `covariateData`
+    / `description` rather than in the canonical name.'
+  from: bullet
+example_models: Visscher_2025_parathyroidHormone.R
+notes: 'Distinct from `fu` (fraction unbound in *plasma*, a protein-binding property)
+  and from `fm` (fraction metabolised through a named pathway): `fe` is a whole-body
+  excretion mass-balance fraction. Distinct also from the covariates `RENALFUNC_REL`
+  / `HEPFUNC_REL`, which are per-subject organ-function multipliers -- `fe` sets how
+  much of the clearance each of those multipliers governs, while the covariates set
+  how far that arm departs from normal. Pairs naturally with both.'
+gloss: canonical fraction of drug excreted unchanged in urine
+section: Paper-named mechanistic parameters

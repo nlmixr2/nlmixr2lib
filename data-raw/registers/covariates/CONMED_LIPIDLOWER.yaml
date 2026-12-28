@@ -1,0 +1,34 @@
+names:
+- CONMED_LIPIDLOWER
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient is receiving any antihyperlipidemic (lipid-lowering) medication,
+  pooled across drug classes; 0 = receiving none. The composite is deliberately class-agnostic
+  and is the broad LDL-focused umbrella that `CONMED_TGLOWER`''s notes anticipate:
+  use it when a source reports a single pooled "antihyperlipidemic" / "lipid-lowering
+  therapy" Yes/No row and fits exactly one coefficient for it.'
+reference_category: 0 (no antihyperlipidemic therapy).
+source_aliases:
+- alias: Antihyperlipidemic
+  note: '`Antihyperlipidemic` -- Elhefnawy 2023 Table 1 / Table 3 covariate row name.'
+  from: bullet
+example_models:
+- Elhefnawy_2023_recurrent_ischemic_stroke_nondm.R
+- Elhefnawy_2023_recurrent_ischemic_stroke_dm.R
+notes: 'Composite drug-class conmed indicator in the same family as `CONMED_ABX`,
+  `CONMED_DIURETIC`, `CONMED_AZOLE`, `CONMED_IMMUNOMOD` and `CONMED_TGLOWER`. Per-model
+  class composition is documented in `covariateData[[CONMED_LIPIDLOWER]]$notes`; registry
+  sources frequently do not enumerate the constituent agents at all, in which case
+  say so rather than assuming statins only. Distinct from `CONMED_STATIN` (any statin
+  specifically), `CONMED_STATIN_MONO` (statin with no other lipid-lowering comedication),
+  the `CONMED_STATIN_LI/MI/HI` intensity strata, `CONMED_EZE` and the `CONMED_<INN>`
+  binaries -- reach for one of those whenever the source actually identifies the molecule
+  or class, and reserve `CONMED_LIPIDLOWER` for the undifferentiated pooled row. Distinct
+  in intent from `CONMED_TGLOWER`, which names a triglyceride-lowering composite:
+  a source that separates the two intents should use both columns. Also distinct from
+  the disease-state flag `DIS_HYPERLIP`, which records the diagnosis rather than its
+  treatment; the two frequently appear together and are not redundant (Elhefnawy 2023
+  fits both in the same hazard, in opposite directions).'
+gloss: canonical for composite antihyperlipidemic / lipid-lowering therapy indicator
+section: Concomitant / prior medication

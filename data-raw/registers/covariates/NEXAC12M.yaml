@@ -1,0 +1,36 @@
+names:
+- NEXAC12M
+type: count
+scope: specific
+units: (count)
+description: 'Count of clinically significant disease exacerbations experienced in
+  the 12 months immediately preceding study entry, supplied as a per-subject baseline
+  covariate. Standard measure of pre-treatment disease instability in chronic airway
+  disease (asthma, COPD) and other relapsing-remitting conditions; enters exposure-response
+  models as a marker of how brittle the subject''s disease was before randomization.
+  Time-fixed per subject. Units: events in the prior 12 months.'
+source_aliases:
+- alias: PREEXAC
+  note: '`PREEXAC` ("number of prior exacerbations in the past year") -- used in `Zhang_2025_dupilumab_fev1.R`.'
+  from: bullet
+example_models:
+- Zhang_2025_dupilumab_fev1.R
+- Jin_2025_benralizumab_aaer.R
+notes: 'Reference: used with power scaling `(NEXAC12M / ref)^exponent`. Reference
+  values observed: 1.0 (Zhang 2025, median of the pooled Phase 2b + Phase 3 uncontrolled
+  moderate-to-severe asthma cohort; range 1-50). Distinct from [[HOSPRA]], which is
+  a *time-varying binary* indicator of being hospitalised for a pulmonary exacerbation
+  at the moment a spirometry value is recorded; NEXAC12M is a time-fixed baseline
+  *count* over a fixed 12-month look-back window. Also distinct from the decomposed-band
+  pattern used for baseline seizure counts (`NSP3M_LT2` / `NSP3M_7_50` / `NSP3M_GT50`):
+  those source papers binned the count into categories, whereas Zhang 2025 uses the
+  raw count continuously inside a power function, which cannot be expressed as band
+  indicators. The exacerbation definition is disease- and protocol-specific (Zhang
+  2025: severe asthma exacerbations per the DRI12544 / EFC13579 protocols); document
+  the source definition in `covariateData[[NEXAC12M]]$notes` per model. Register a
+  differently-windowed canonical (e.g. a 6-month or 24-month look-back) rather than
+  reusing this name if a future paper changes the window. Scope: specific until a
+  second model ratifies the semantics; promote to general at that point.'
+gloss: canonical for number of disease exacerbations in the 12 months before study
+  entry
+section: Disease severity scores

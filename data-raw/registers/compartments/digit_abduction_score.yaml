@@ -1,0 +1,23 @@
+names:
+- digit_abduction_score
+role: Rodent Digit Abduction Score (DAS), a 0-4 neuromuscular-weakness score measuring
+  reduction in hindlimb digit abduction and leg extension following intramuscular
+  botulinum neurotoxin administration (0 = normal, 4 = maximal reduction). Modelled
+  as a continuous indirect-response state in the founding models, where the virtual
+  drug-infusion rate stimulates score production (`Kin`) above a small positive baseline
+  (`Kin / Kout`).
+source_aliases:
+- alias: DAS
+  note: '`DAS`, `A(3)` -- Ryu 2024 Figure 1 and Equation 3.'
+  from: bullet
+example_models:
+- Ryu_2024_botulinumToxinA_mouse.R
+- Ryu_2024_botulinumToxinA_rat.R
+notes: Spelled out as `digit_abduction_score` rather than `das` to avoid conceptual
+  collision with the registered rheumatoid-arthritis Disease Activity Score states
+  (`das28` / `das28cfb`), following the spelled-out form for K-PD biomarker compartments.
+  Multi-endpoint models suffix DAS-specific IDR parameters with `_digit_abduction_score`
+  (`lemax_digit_abduction_score`, `ledk50_digit_abduction_score`, `lkin_digit_abduction_score`,
+  `lkout_digit_abduction_score`, `addSd_digit_abduction_score`).
+gloss: canonical rodent digit abduction score output compartment
+section: Neuromuscular blockade pharmacodynamic states

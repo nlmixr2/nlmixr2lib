@@ -1,0 +1,50 @@
+names:
+- TRT_T2DM_NAIVE
+- TRT_T2DM_NONNAIVE
+- TRT_T2DM_ADDON
+- TRT_T2DM_MIXED
+type: binary
+scope: general
+units: (binary)
+description: 'Four mutually exclusive binary indicators recording the antihyperglycemic
+  treatment history of a type-2-diabetes study arm. Exactly one is 1 on any record.
+  The levels are those defined in Yao 2023 Model development: `TRT_T2DM_NAIVE` = patients
+  naive to oral hypoglycemic agents; `TRT_T2DM_NONNAIVE` = patients who had taken
+  hypoglycemic agents but had undergone a washout period of more than 2 weeks; `TRT_T2DM_ADDON`
+  = patients receiving the study drug on top of ongoing antihyperglycemic combination
+  treatment; `TRT_T2DM_MIXED` = arms that pooled naive and non-naive patients or did
+  not report treatment history. The stratum selects the magnitude of the placebo response
+  on FPG and on HbA1c, which differ materially between them: FPG rises under placebo
+  in every stratum except add-on, where concomitant agents pull it down.'
+reference_category: none -- this is a set of four indicators with no reference level,
+  because the source estimates a separate placebo maximum in each stratum rather than
+  a reference plus three offsets. A model consuming them multiplies each stratum-specific
+  parameter by its indicator and sums.
+example_models:
+- Yao_2023_sglt2_endpoints_mbma.R
+- Sato_2024_sglt2_hba1c_mbma.R
+notes: 'General scope because the four-level naive / non-naive / add-on / mixed stratification
+  is the standard framing of prior antihyperglycemic therapy in T2DM efficacy trials,
+  not a Yao-2023-specific construct. The set is deliberately NOT decomposed into `PRIOR_*`
+  and `CONMED_*` indicators: naive, non-naive and add-on map onto (no prior therapy),
+  (prior therapy, washed out) and (concomitant therapy), but `TRT_T2DM_MIXED` is a
+  meta-analysis artefact with no patient-level referent -- it records that the published
+  arm does not resolve treatment history -- and so cannot be reconstructed from prior-
+  and concomitant-therapy flags. Because that level exists only at the arm level,
+  the whole set is arm-level in an MBMA even though the first three levels have individual-level
+  meaning. Distinct from `LINE_1L`, whose entry warns against overloading it for finer
+  resolution than 1L vs 2L+; distinct from `TRT_<INN>` (`TRT_EPHEDRINE`, `TRT_CAFEDRINE_THEODRENALINE`),
+  which name the drug a subject received rather than the therapeutic context it was
+  added to; and distinct from `CONMED_METFORMIN`, which names one specific background
+  agent rather than the presence of any. The `T2DM` token is part of the name because
+  "naive" and "add-on" mean materially different things in other therapeutic areas;
+  a future oncology or immunology paper needing an analogous stratum should register
+  its own disease-qualified family rather than reuse this one. Family, four-level
+  structure and the `T2DM` qualifier ratified by the maintainers (PMC10088079, 2026-09-05),
+  whose ruling recorded `TRT_` as an existing three-entry family and this set as a
+  family-conforming extension: "treatment-history strata are disease-specific (naive/add-on
+  mean different things in oncology or HIV), and dropping it would create a collision
+  the moment a second indication needs the same axis."'
+gloss: canonical for the four-level type-2-diabetes treatment-history stratum of a
+  trial arm
+section: Formulation / assay / study

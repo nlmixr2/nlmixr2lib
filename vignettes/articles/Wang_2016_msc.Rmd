@@ -1,0 +1,277 @@
+---
+title: "Mesenchymal stem cell biodistribution (Wang 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mesenchymal stem cell biodistribution (Wang 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article packages the physiologically based kinetic (PBK) model of
+Wang *et al.* (2016) for the in vivo biodistribution of intravenously
+administered mesenchymal stem cells (MSCs). The paper develops the model on
+mouse data and re-uses the same structure, with the same MSC-specific
+parameters, across rat and human. Two model files are provided:
+
+* `Wang_2016_msc_mouse` -- the mouse fit (the actual parameter estimation).
+* `Wang_2016_msc_human` -- the human interspecies-scaling projection, used in
+  the paper to contrast intravenous and intra-hepatic arterial delivery to the
+  liver in cirrhosis patients.
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2016_msc_mouse"))$reference`
+* Article: <https://doi.org/10.1038/srep22293>
+
+```{r descriptions}
+cat(rxode2::rxode(readModelDb("Wang_2016_msc_mouse"))$description)
+```
+
+# Population
+
+The model was fitted to GFP-labelled MSCs (isolated from ubiquitin-GFP
+transgenic C57BL/6 mice, expanded to roughly human-MSC size, ~20 um diameter)
+injected intravenously (5e5 cells in 150 uL, tail vein) into 20-week-old male
+BALB/c nude mice. Five mice were sacrificed at each of 5 min, 15 min, 1, 3, 10
+and 20 h; MSC counts in blood, lung, liver, spleen, kidney and heart were
+measured by flow cytometry (Experimental Procedures). The fit is naive-pooled
+and deterministic -- no between-subject variability and no residual-error model
+are reported (overall calibration coefficient R^2 = 0.966, Figure S3).
+
+Physiological parameters (body weight, cardiac output, organ blood flows and
+volumes, vascular blood fractions) are taken from the literature for mouse, rat
+and human (Supplementary Table S1). The MSC-specific parameters (partition
+coefficient and arrest / release / depletion rate constants) are held constant
+across species (Table 1).
+
+The structured metadata are available programmatically:
+
+```{r population}
+str(readModelDb("Wang_2016_msc_mouse")()$population)
+```
+
+# Model structure
+
+The whole body is divided into eight compartments: venous blood, arterial
+blood, and five organs (lung, liver, spleen, kidney, heart) plus a rest-of-body
+pool, connected by the systemic circulation (Figure 2B). Spleen drains into the
+liver (portal inflow); the lung receives the full cardiac output from the venous
+blood and returns to the arterial blood. Within each organ, MSCs occupy a
+vascular space whose venous-leaving concentration is the vascular concentration
+divided by an organ partition coefficient `P`, and they can be arrested into a
+first-order extravascular pool (`is_<organ>`) that is released back to the
+vascular space (`krelease`) or eliminated after depletion (`kdepletion`). Venous
+blood carries its own depletion rate as the major elimination route (Table 1,
+blood `Kdepletion` = 0.636 /h).
+
+# Source trace
+
+Per-parameter origin is recorded in-file beside each `ini()` entry. The table
+collects the key values.
+
+| Parameter / equation | Value (mouse) | Source |
+|----------------------|---------------|--------|
+| Lung partition `p_lung` | 742.733 | Table 1 |
+| Liver partition `p_liver` | 262.699 | Table 1 |
+| Spleen partition `p_spleen` | 1633.24 | Table 1 |
+| Kidney partition `p_kidney` | 305.351 | Table 1 |
+| Heart partition `p_heart` | 3.097 | Table 1 |
+| Rest-of-body partition `p_rest` | 6.765 | Table 1 |
+| Lung arrest `karrest_lung` | 5.434 /h | Table 1 |
+| Blood depletion `kdep_blood` | 0.636 /h | Table 1 |
+| Kidney depletion `kdep_kidney` | 0.151 /h | Table 1 |
+| Body weight / cardiac output | 0.02 kg / 16.5 L/h/kg^0.75 | Table S1 (mouse) |
+| Organ blood-flow / volume fractions | see Table S1 | Table S1 (mouse) |
+| Vascular, arrested, blood ODEs | n/a | Supplementary Information, Mass balance equations |
+
+The human file reproduces the same Table 1 MSC-specific parameters and replaces
+the physiology with the Table S1 human column.
+
+# Mouse model: replicate Figure 3
+
+The deterministic solve of the packaged mouse model reproduces the
+concentration-time profiles of Figure 3. Measured means are approximate
+maintainer digitisations of Figure 3 (log-scale panels) and are shown for
+orientation only.
+
+```{r simfun}
+# The models have six observation endpoints, so every observation row needs a
+# `dvid`; setting dvid = 1 on all of them returns all endpoint columns (same
+# idiom as the Echterhof 2026 phage PBPK vignette).
+simWang <- function(mod, dose, cmt, times) {
+  dosing <- data.frame(
+    id = 1L, time = 0, amt = dose, evid = 1L,
+    cmt = cmt, dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = 1L, time = times, amt = NA_real_, evid = 0L,
+    cmt = NA_character_, dvid = 1L
+  )
+  ev <- dplyr::bind_rows(dosing, obs)
+  as.data.frame(rxode2::rxSolve(mod, ev, atol = 1e-12, rtol = 1e-10, maxsteps = 1e6))
+}
+```
+
+```{r mouse-sim}
+mouse <- readModelDb("Wang_2016_msc_mouse") |> rxode2::zeroRe()
+dose_mouse <- 5e5 # cells, Figure 3 regimen
+tgrid <- c(0.001, 5 / 60, 15 / 60, 1, 3, 10, 20, 24)
+sim <- simWang(mouse, dose_mouse, "venous", tgrid)
+stopifnot(!anyNA(sim[, c("Cc", "Clung", "Cliver", "Cspleen", "Ckidney", "Cheart")]))
+
+sim_long <- sim |>
+  dplyr::select(time, Blood = Cc, Lung = Clung, Liver = Cliver,
+                Spleen = Cspleen, Kidney = Ckidney, Heart = Cheart) |>
+  tidyr::pivot_longer(-time, names_to = "organ", values_to = "conc")
+
+# Approximate measured means digitised from Figure 3 (cells/kg).
+measured <- tibble::tribble(
+  ~organ, ~time, ~conc,
+  "Blood", 5 / 60, 1.0e8, "Blood", 15 / 60, 2.0e6, "Blood", 1, 3.0e5,
+  "Blood", 3, 1.0e5, "Blood", 10, 7.0e4, "Blood", 20, 1.5e4,
+  "Lung", 5 / 60, 3.0e9, "Lung", 15 / 60, 2.8e9, "Lung", 3, 1.8e9,
+  "Lung", 10, 1.3e9, "Lung", 20, 7.0e8,
+  "Liver", 5 / 60, 7.0e7, "Liver", 1, 8.5e7, "Liver", 3, 8.0e7,
+  "Liver", 10, 8.0e7, "Liver", 20, 6.5e7,
+  "Spleen", 5 / 60, 4.5e7, "Spleen", 1, 1.1e8, "Spleen", 3, 1.6e8,
+  "Spleen", 10, 1.0e8, "Spleen", 20, 2.0e7,
+  "Kidney", 5 / 60, 3.0e7, "Kidney", 15 / 60, 1.8e8, "Kidney", 3, 2.0e7,
+  "Kidney", 10, 1.6e7, "Kidney", 20, 6.0e6,
+  "Heart", 5 / 60, 3.0e6, "Heart", 1, 1.5e6, "Heart", 10, 1.0e6,
+  "Heart", 20, 9.0e5
+)
+
+ggplot(sim_long, aes(time, conc)) +
+  geom_line() +
+  geom_point(data = measured, aes(time, conc), shape = 1) +
+  facet_wrap(~organ, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "MSCs (cells/kg)",
+       caption = "Line: packaged Wang_2016_msc_mouse. Points: approximate digitisation of Figure 3.")
+```
+
+The lines track the measured points across all six matrices within the
+visual-fit tolerance of the original (log-scale) figure.
+
+## Lung dominance and survival fraction
+
+Two quantitative claims from the paper are checked directly. The lung has the
+highest arrest rate constant (5.434 /h) and holds the majority of the dose soon
+after injection; and about 28% of the injected MSCs are predicted to survive at
+24 h.
+
+```{r mouse-checks}
+tot_line <- simWang(mouse, dose_mouse, "venous", seq(0, 24, by = 0.1))
+tot_line$total <- with(tot_line, venous + arterial +
+  vp_lung + is_lung + vp_liver + is_liver + vp_spleen + is_spleen +
+  vp_kidney + is_kidney + vp_heart + is_heart + vp_remainder + is_remainder)
+
+# Fraction of the dose still in the body at 24 h (survival).
+survival_24h <- tot_line$total[which.min(abs(tot_line$time - 24))] / dose_mouse
+cat(sprintf("Surviving fraction at 24 h: %.1f%% (paper: ~28%%)\n", 100 * survival_24h))
+
+# Lung fraction of the arrested-plus-vascular dose at 30 min.
+row30 <- tot_line[which.min(abs(tot_line$time - 0.5)), ]
+lung_frac_30min <- (row30$vp_lung + row30$is_lung) / row30$total
+cat(sprintf("Lung share of in-body MSCs at 30 min: %.0f%%\n", 100 * lung_frac_30min))
+
+stopifnot(
+  # Paper states ~28% survival at 24 h.
+  abs(survival_24h - 0.28) < 0.06,
+  # Lung is the dominant site of retention early.
+  lung_frac_30min > 0.5
+)
+```
+
+## Mass balance
+
+With every depletion rate set to zero, no MSC can leave the system, so the total
+cell count must stay exactly at the injected dose.
+
+```{r mass-balance}
+mouse_nodep <- mouse |>
+  rxode2::ini(
+    kdep_blood = 0, kdep_lung = 0, kdep_liver = 0, kdep_spleen = 0,
+    kdep_kidney = 0, kdep_heart = 0, kdep_rest = 0
+  )
+mb <- simWang(mouse_nodep, dose_mouse, "venous", seq(0, 24, by = 1))
+mb$total <- with(mb, venous + arterial +
+  vp_lung + is_lung + vp_liver + is_liver + vp_spleen + is_spleen +
+  vp_kidney + is_kidney + vp_heart + is_heart + vp_remainder + is_remainder)
+cat(sprintf("Max relative mass-balance error: %.2e\n",
+            max(abs(mb$total - dose_mouse)) / dose_mouse))
+stopifnot(max(abs(mb$total - dose_mouse)) / dose_mouse < 1e-6)
+```
+
+# Human model: intravenous vs intra-hepatic arterial (Figure 6A)
+
+The human projection contrasts two delivery routes of the same number of MSCs
+(8.5e8). Intra-hepatic arterial delivery places the dose directly into the liver
+vascular space, bypassing the initial lung entrapment; the paper reports it
+raises liver MSC levels at 24 h roughly four-fold over intravenous delivery
+(Figure 6A).
+
+```{r human-routes}
+human <- readModelDb("Wang_2016_msc_human") |> rxode2::zeroRe()
+dose_human <- 8.5e8
+tg <- c(0.001, seq(0.1, 24, by = 0.1))
+
+sim_iv <- simWang(human, dose_human, "venous", tg)
+sim_iha <- simWang(human, dose_human, "vp_liver", tg)
+
+liver_routes <- dplyr::bind_rows(
+  dplyr::transmute(sim_iv, time, route = "Intravenous", Cliver),
+  dplyr::transmute(sim_iha, time, route = "Intra-hepatic arterial", Cliver)
+)
+
+ggplot(liver_routes, aes(time, Cliver, colour = route)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Liver MSCs (cells/kg)", colour = NULL,
+       caption = "Replicates Figure 6A of Wang 2016 (human liver, two delivery routes).")
+
+ratio_24h <-
+  sim_iha$Cliver[which.min(abs(sim_iha$time - 24))] /
+  sim_iv$Cliver[which.min(abs(sim_iv$time - 24))]
+cat(sprintf("Intra-hepatic arterial / intravenous liver ratio at 24 h: %.1f-fold (paper: ~4-fold)\n", ratio_24h))
+stopifnot(ratio_24h > 2)
+```
+
+# Assumptions and deviations
+
+* **Arterial-blood inflow reading.** The supplement prints the arterial-blood
+  equation as `V_A dC_A/dt = Q_Lu (C_{V_Lu} - C_A)`, using the lung vascular
+  concentration. Read literally (with `P_Lu` = 742.733) this does not conserve
+  mass against the lung outflow term `Q_Lu * C_{V_Lu}/P_Lu` and the system
+  diverges. The only reading that both conserves mass and reproduces Figure 3 is
+  the lung *venous-leaving* concentration `C_{V_Lu}/P_Lu`; that as-run form is
+  implemented here.
+* **Arterial / venous blood-volume split.** Table S1 tabulates only the total
+  blood volume. The arterial / venous split is set to the standard PBPK 1/3
+  arterial : 2/3 venous; the organ profiles are insensitive to this choice (only
+  the very earliest venous concentration depends on it).
+* **Tissue density.** Concentrations are reported per kg of tissue; the ODE
+  states are cell amounts and volumes are in L, so a tissue density of 1 kg/L is
+  assumed, so cells/L is read as cells/kg (standard soft-tissue assumption).
+* **No IIV, no residual error.** The fit is naive-pooled and deterministic; the
+  paper reports no between-subject or residual-error model, so both are omitted
+  (residual SDs fixed to zero).
+* **Disease-specific and rat parameters not packaged separately.** The paper
+  also reports disease-specific liver (cirrhosis) and heart (myocardial
+  infarction) parameters (Table S2) and a rat evaluation (Table S1 rat column).
+  These are the same structure with swapped parameter values; they are noted
+  here rather than shipped as additional model files. The disease-specific liver
+  values are `P` = 376.074, `karrest` = 5.793, `krelease` = 0.094,
+  `kdepletion` = 0.098 (Table S2, cirrhosis).
+* **Human model is a projection, not a fit.** No human data were fitted; the
+  human file carries the mouse-fitted MSC-specific parameters with human
+  physiology (Table S1 human column).
