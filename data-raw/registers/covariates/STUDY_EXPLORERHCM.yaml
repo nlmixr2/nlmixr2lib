@@ -1,0 +1,18 @@
+names:
+- STUDY_EXPLORERHCM
+type: binary
+scope: specific
+units: (binary)
+description: '1 = record from EXPLORER-HCM (NCT03470545), the phase 3 randomized placebo-controlled
+  trial of mavacamten in symptomatic obstructive hypertrophic cardiomyopathy with
+  concentration- and echocardiography-guided titration; 0 = any other study in the
+  same pooled analysis. Record-level: a patient who continues into the EXPLORER-LTE
+  cohort of MAVA-LTE carries 0 on the extension records.'
+reference_category: 1 in the founding model, whose reference patient is an EXPLORER-HCM
+  patient; the paper's effect is on 'all studies except EXPLORER-HCM' and is applied
+  to `(1 - STUDY_EXPLORERHCM)`.
+example_models: Merali_2024_mavacamten_lvef.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Simulations of
+  the EXPLORER-HCM titration regimen set it to 1.
+gloss: canonical for the EXPLORER-HCM mavacamten phase 3 study indicator
+section: Formulation / assay / study

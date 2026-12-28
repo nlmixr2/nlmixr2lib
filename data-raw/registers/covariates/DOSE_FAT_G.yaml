@@ -1,0 +1,24 @@
+names:
+- DOSE_FAT_G
+type: continuous
+scope: specific
+units: g
+description: 'Amount of fat in the test meal or test drink given at the dose record,
+  in grams. Per-occasion covariate: a subject in a crossover meal-challenge study
+  receives a different meal on each occasion.'
+source_aliases:
+- alias: FAT
+  note: '`FAT` -- Guiastrennec 2018 supplementary NONMEM code (Figure S2) `$INPUT`
+    column ''Fat content of the test drink (g)''. Same units and orientation.'
+  from: bullet
+example_models: Guiastrennec_2018_bile_acids.R
+notes: 'Reference: enters the meal''s energy content (9 kcal/g) and its fat-equivalent
+  amount (potency 1 per g of fat) in `Guiastrennec_2018_bile_acids.R`. Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family with a macronutrient in
+  the drug slot: in a meal-challenge model the meal is the administered dose, and
+  its composition cannot be recovered from `amt`, which is in kcal. Sibling of `DOSE_CARB_G`
+  and `DOSE_PROT_G`; the energy of the meal is `4 * DOSE_CARB_G + 4 * DOSE_PROT_G
+  + 9 * DOSE_FAT_G` kcal. Distinct from the categorical meal indicators (`FED_HIGHFAT`,
+  `DRINK_FAT`), which name a meal type rather than carrying its amount.'
+gloss: canonical for grams of fat in an ingested test meal or drink
+section: Inflammation markers

@@ -108,15 +108,15 @@ Miller_2016_bacteremia_human <- function() {
     label("Liver volume (mL)") # Table 8, Liver V = 830
     v_device <- fixed(90)
     label("Separation-device volume (mL)") # Table 8, Device V = 90; S11 code V_E = 90
-    qperf_lung <- fixed(1.14)
+    q_lung_density <- fixed(1.14)
     label("Lung blood flow per gram (mL/min/g)") # Table 8, Lungs Q = 1.14
-    qperf_spleen <- fixed(1.97)
+    q_spleen_density <- fixed(1.97)
     label("Spleen blood flow per gram (mL/min/g)") # Table 8, Spleen Q = 1.97
-    qperf_liver <- fixed(0.97)
+    q_liver_density <- fixed(0.97)
     label("Liver blood flow per gram (mL/min/g)") # Table 8, Liver Q = 0.97
 
     # Extracorporeal separation device.
-    qbfr <- fixed(1000)
+    q_blood_circuit <- fixed(1000)
     label("Blood flow through the separation device; as run (mL/min)") # S11 code Q_E = 1000, multiplied by 60 like the organ flows; text: one-fifth of 5000 mL blood volume
     fsep <- fixed(0)
     label("Bacterial separation efficiency f(rf); 0 = device off, 1 = 100% (fraction)") # eqs 4-5, Fig 6 (100%); default 0 = antibiotic alone
@@ -140,10 +140,10 @@ Miller_2016_bacteremia_human <- function() {
 
     # Organ and device blood flows in mL/h; the source code multiplies each
     # Q/V term by 60 to convert the per-minute flows to the per-hour time base.
-    q_lung <- qperf_lung * v_lung * 60
-    q_spleen <- qperf_spleen * v_spleen * 60
-    q_liver <- qperf_liver * v_liver * 60
-    q_device <- qbfr * 60
+    q_lung <- q_lung_density * v_lung * 60
+    q_spleen <- q_spleen_density * v_spleen * 60
+    q_liver <- q_liver_density * v_liver * 60
+    q_device <- q_blood_circuit * 60
 
     # Equations 1-5. Exchange terms are flow over the DONOR or RECEIVING
     # organ volume, as printed and as coded; blood volume does not appear.

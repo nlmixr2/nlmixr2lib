@@ -1,0 +1,24 @@
+names:
+- DOSE_PAZOPANIB_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram pazopanib amount of the current oral administration, carried
+  as a covariate because relative bioavailability falls with the administered dose.
+  Set it to the dose record's `amt` (mg); per administration, so 400 mg twice daily
+  is 400, not 800.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the NONMEM `$INPUT` column of the Bins 2019 final-model control
+    stream (Electronic Supplementary Material), used in `$PK` as `TVB = (1-(DOSE-200)*VMAX/(KM+DOSE-200))`;
+    the same structure as Yu 2017 Eq. 3.'
+  from: bullet
+example_models: Bins_2019_pazopanib.R
+notes: 'Reference: 200 mg, where the dose-dependent relative bioavailability is 1.
+  Enters as `1 - Emax * (DOSE_PAZOPANIB_MG - 200) / (ED50 + DOSE_PAZOPANIB_MG - 200)`
+  with `Emax` fixed to 1 and `ED50` = 466 mg (Bins 2019 Table 4), so the factor is
+  0.70 at 400 mg and 0.44 at 800 mg. Member of the `DOSE_<drug>_<units>` family. Distinct
+  from `Tan_2025_pazopanib.R`, whose power-form bioavailability `(200 / DOSE)^0.42`
+  reads the dose from a model-local column rather than this register entry.'
+gloss: canonical for the pazopanib amount per administration in milligrams
+section: Drug exposure metrics

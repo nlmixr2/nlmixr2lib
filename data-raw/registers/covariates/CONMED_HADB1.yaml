@@ -1,0 +1,25 @@
+names:
+- CONMED_HADB1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject receives HangAmDan-B1 (HAD-B1) alongside the modeled drug;
+  0 = no HAD-B1 (monotherapy or vehicle control). HAD-B1 is a Korean blended herbal
+  extract of *Panax notoginseng* Radix, *Cordyceps militaris*, *Panax ginseng* C.
+  A. Mey and *Boswellia carteri* Birdwood (major constituents cordycepin, ginsenosides
+  R1 / Rg1 / Rb1 and alpha- / beta-boswellic acid), developed as an adjunct to EGFR
+  tyrosine-kinase inhibitors in non-small-cell lung cancer; it down-regulates MET
+  signalling, a mechanism of acquired EGFR-TKI resistance.
+reference_category: 0 (no HAD-B1).
+example_models: Yang_2025_afatinib_mouse.R
+notes: 'Member of the `CONMED_<agent>` family; like [[CONMED_WUZHI]] and [[CONMED_SDT]]
+  the token is the preparation name rather than an INN, because a multi-constituent
+  herbal extract has no single INN. Unlike those two (pharmacokinetic perpetrators),
+  HAD-B1''s founding effect is pharmacodynamic: afatinib exposure was unchanged with
+  HAD-B1 in mice, and HAD-B1 constituents were not detectable in serum, so the indicator
+  stands in for an unmeasured exposure. It was estimated at one HAD-B1 dose (400 mg/kg/day
+  orally in mice), so it carries no dose dimension; a paper that varies the HAD-B1
+  dose should register a `DOSE_HADB1_<units>` column instead.'
+gloss: canonical for concomitant HangAmDan-B1 (HAD-B1) herbal-mixture coadministration
+  indicator
+section: Concomitant / prior medication

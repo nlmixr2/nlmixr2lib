@@ -54,13 +54,13 @@ Venisse_2008_caspofungin <- function() {
     # Venisse 2008 Methods (PK-PD analysis paragraph): V = 0.4 liters fixed.
 
     # ----- Candida population dynamics (shared across all 6 experiments) -----
-    lkg <- log(0.864)
+    lkgrow <- log(0.864)
     label("Candida natural growth rate constant Kg (1/h)")
     # Venisse 2008 Table 2: Kg = 0.864 1/h, SE = 0.0321.
     lkd <- log(0.0414)
     label("Candida natural-death rate constant Kd (1/h)")
     # Venisse 2008 Table 2: Kd = 0.0414 1/h, SE = 0.0245.
-    lnmax <- log(1.48e6)
+    lpopmax <- log(1.48e6)
     label("Maximum Candida carrying capacity Nmax (CFU/mL)")
     # Venisse 2008 Table 2: Nmax = 1.48e6 CFU/mL, SE = 5.54e5.
     lke <- fixed(log(0.231))
@@ -79,7 +79,7 @@ Venisse_2008_caspofungin <- function() {
     # ----- Interindividual variability (between-experiment) -----
     # Paper Table 2 reports eta(Nmax) = 225% CV exponential model.
     # omega^2 = log(CV^2 + 1) = log(2.25^2 + 1) = log(6.0625) = 1.802.
-    etalnmax ~ 1.802
+    etalpopmax ~ 1.802
     # Paper Table 2 reports eta(Emax) = 65% CV exponential model.
     # omega^2 = log(0.65^2 + 1) = log(1.4225) = 0.352.
     etalemax ~ log(1 + 0.65^2)
@@ -102,9 +102,9 @@ Venisse_2008_caspofungin <- function() {
     # ----- Back-transform structural parameters -----
     cl   <- exp(lcl)
     vc   <- exp(lvc)
-    kg   <- exp(lkg)
+    kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
-    nmax <- exp(lnmax + etalnmax)
+    popmax <- exp(lpopmax + etalpopmax)
     ke   <- exp(lke)
     ec50 <- exp(lec50)
     emax <- exp(lemax + etalemax)
@@ -126,7 +126,7 @@ Venisse_2008_caspofungin <- function() {
     # natural death rate").
     d/dt(central) <- -kel * central
     d/dt(candida) <-
-      kg * (1 - candida / nmax) * candida -
+      kgrow * (1 - candida / popmax) * candida -
       e_casp * candida -
       kd * candida -
       ke * candida
