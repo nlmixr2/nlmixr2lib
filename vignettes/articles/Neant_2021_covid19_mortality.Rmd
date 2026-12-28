@@ -1,0 +1,351 @@
+---
+title: "SARS-CoV-2 viral kinetics and mortality (Neant 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral kinetics and mortality (Neant 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Neant_2021_covid19_mortality"))$reference`
+* Article: [Proc Natl Acad Sci U S A 2021;118(8):e2017962118](https://doi.org/10.1073/pnas.2017962118)
+  (open access, PMC7929555).
+
+Neant et al. jointly modelled nasopharyngeal SARS-CoV-2 viral load and mortality
+in 655 hospitalised patients of the French COVID cohort (admitted before 1 April
+2020, pre-variant and pre-vaccine). The viral-kinetic model is a target-cell
+limited model with an eclipse phase and an antigen-driven immune response (the
+paper's "Model F", selected over five alternative immune mechanisms by BIC and
+residual error, SI Appendix Table S4). Productively infected cells are cleared
+at a baseline rate `delta` plus a saturable antigen-driven term
+`phi * immune / (immune + theta)`; only the maximal immune clearance `phi`
+depends on age (`AGE_GE65`). A joint parametric survival sub-model couples the
+current log10 viral load to the mortality hazard.
+
+This single `.R` file packages the final joint model (Table 2, "Final model"
+column). The target-cell-limited comparator (Table 2, right column), the
+alternative immune mechanisms (models A-E and F1-F3, SI Appendix Tables S4-S6),
+and the hazard-timing sensitivity analyses (SI Appendix Table S8) are robustness
+checks and are not packaged.
+
+# Population
+
+The analysis set is 655 hospitalised adults from 18 French hospitals, enrolled
+5 February to 1 April 2020. 587 nasopharyngeal swabs were taken within two days
+of admission (median viral load 6.3 log10 copies/mL, IQR 4.1-8.4); 284 patients
+had at least two viral-load measurements (the longitudinal sub-cohort). 59% were
+male and 59% younger than 65 years (median age 60, IQR 48-72); the median delay
+from symptom onset to admission was 7 days (IQR 3-9). 78 patients (12%) died
+during follow-up, with a median time to death of 17 days after symptom onset
+(Table 1).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Neant_2021_covid19_mortality"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Neant_2021_covid19_mortality.R`. Random-
+effect SDs are on the log scale; the packaged variances are their squares.
+
+| Parameter | Value (RSE %) | Random-effect SD | Source |
+|-----------|---------------|------------------|--------|
+| `beta` infection rate (mL/virion/day) | 1.46e-5 (23.4) | 0.65 | Table 2, Final model |
+| `pT0` production x target density (virions/mL/day) | 1.48e11 (26.8) | 1.82 | Table 2, Final model |
+| `delta` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
+| `phi` immune clearance, < 65 / >= 65 y (1/day) | 0.92 (8.67) / 0.65 (23.3) | 0.20 (shared) | Table 2, Final model |
+| `theta` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
+| `Tinf` infection-to-symptom time (day) | 4.8 (3.2) | 0.12 | Table 2, Final model |
+| `sigma` additive error, log10 viral load | 1.49 (4.0) | - | Table 2, Final model |
+| OS HR, male gender | 2.55 (25.2) | - | Table 2, Final model |
+| OS HR, age >= 65 y | 2.58 (37.9) | - | Table 2, Final model |
+| OS HR, chronic pulmonary disease | 2.31 (36.8) | - | Table 2, Final model |
+| OS HR, per log10 viral load (`nu`) | 1.31 (17.0) | - | Table 2, Final model |
+
+| Equation / constant | Value | Source location |
+|---------------------|-------|-----------------|
+| `d/dt(target) = -beta*virus*target` | - | Equation 2 |
+| `d/dt(eclipse) = beta*virus*target - k*eclipse` | - | Equation 2 |
+| `d/dt(infected) = k*eclipse - delta*infected - phi*immune/(immune+theta)*infected` | - | Equation 1 (Model F) |
+| `d/dt(virus) = mu*p*infected - c*virus` | - | Equation 2 |
+| `d/dt(virus_ni) = (1-mu)*p*infected - c*virus_ni` | - | Equation 2 |
+| `d/dt(immune) = infected - df*immune` | - | Equation 3 |
+| `hazard = lambda * exp(sum gamma_j z_j + nu*log10 V)` | - | Methods, joint survival model |
+| `k`, `c`, `df`, `mu` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
+| `T0`, `infected(0)` | 1.33e5 cells/mL; 1/30 cells/mL | Methods, assumptions / initial conditions |
+
+# Typical trajectories and structural validation
+
+Model time is days since infection; `tsymptom = time - Tinf` maps it to days
+since symptom onset. The model has no dosing: the states start from the
+infection initial conditions and self-propagate. Observation rows carry
+`evid = 0` and `cmt = NA`; the algebraic outputs (`log10_viral_load`,
+`loss_rate`, `tsymptom`, `sur_os`, ...) are returned on every row.
+
+```{r typical}
+mod <- readModelDb("Neant_2021_covid19_mortality")
+
+obs_grid <- function(id, age) {
+  tibble::tibble(
+    time = seq(0, 35, by = 0.02), evid = 0L, cmt = NA_integer_,
+    id = id, AGE_GE65 = age, SEXF = 0L, DIS_PULM_CHRONIC = 0L
+  )
+}
+
+ev_typ <- dplyr::bind_rows(obs_grid(1L, 0L), obs_grid(2L, 1L))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ,
+                       returnType = "data.frame") |>
+  dplyr::mutate(age = ifelse(id == 1, "< 65 years", ">= 65 years"))
+
+typ_summary <- typ |>
+  dplyr::group_by(age) |>
+  dplyr::summarise(
+    peak_vl = max(log10_viral_load),
+    tsymptom_peak_vl = tsymptom[which.max(log10_viral_load)],
+    max_loss_rate = max(loss_rate),
+    min_infected_halflife_h = 24 * log(2) / max(loss_rate),
+    baseline_loss_rate = min(loss_rate),
+    .groups = "drop"
+  )
+knitr::kable(typ_summary, digits = 2)
+```
+
+The deterministic typical-value trajectory reproduces the paper's reported
+structural quantities almost exactly, so these are pinned with tight bounds
+(the two sides share the same drawn parameters, so the differences are numerical
+and a tight bound is appropriate).
+
+```{r typical-checks}
+young <- typ_summary[typ_summary$age == "< 65 years", ]
+old <- typ_summary[typ_summary$age == ">= 65 years", ]
+
+stopifnot(
+  # Peak viral load ~9.8 log10 copies/mL with no age difference (Results).
+  abs(young$peak_vl - 9.8) < 0.5, abs(old$peak_vl - 9.8) < 0.5,
+  abs(young$peak_vl - old$peak_vl) < 0.3,
+  # Peak ~1.1 days before symptom onset (Results).
+  young$tsymptom_peak_vl < 0, young$tsymptom_peak_vl > -3,
+  # Maximal loss rate delta + phi = 1.25 (< 65) and 0.98 (>= 65) /day (Results).
+  abs(young$max_loss_rate - 1.25) < 0.02, abs(old$max_loss_rate - 0.98) < 0.02,
+  # Infected-cell half-life falls to 13 h (< 65) and 17 h (>= 65) (Results).
+  abs(young$min_infected_halflife_h - 13) < 1.5,
+  abs(old$min_infected_halflife_h - 17) < 1.5,
+  # Baseline loss rate delta = 0.33 /day -> half-life ~50 h (Results).
+  abs(young$baseline_loss_rate - 0.33) < 0.02
+)
+```
+
+## Replicate Figure 3A/B: viral kinetics and infected-cell loss rate
+
+Figure 3A shows the median viral-load trajectory (slower decline after peak in
+older patients); Figure 3B shows the instantaneous loss rate of infected cells
+rising from `delta` to `delta + phi` around the peak and falling back as the
+antigen stimulus wanes.
+
+```{r fig3, fig.width = 7, fig.height = 3.2}
+typ |>
+  dplyr::filter(tsymptom >= -4, tsymptom <= 25) |>
+  dplyr::select(tsymptom, age,
+                `log10 viral load (copies/mL)` = log10_viral_load,
+                `Infected-cell loss rate (1/day)` = loss_rate) |>
+  tidyr::pivot_longer(c(`log10 viral load (copies/mL)`,
+                        `Infected-cell loss rate (1/day)`)) |>
+  ggplot(aes(tsymptom, value, colour = age)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time since symptom onset (days)", y = NULL, colour = "Age",
+       caption = paste("Typical-value trajectories (no random effects).",
+                       "Replicates Figure 3A (viral load) and 3B (loss rate)",
+                       "of Neant 2021."))
+```
+
+The slower post-peak decline in older patients (lower `phi`) delays viral
+clearance: the paper reports a median time to clearance of 13 days (< 65 y) vs
+16 days (>= 65 y) after symptom onset. Here the older typical trajectory stays
+above the younger one throughout the decline.
+
+```{r clearance-order}
+late <- typ |>
+  dplyr::filter(abs(tsymptom - 16) < 0.03) |>
+  dplyr::select(age, log10_viral_load)
+knitr::kable(late, digits = 2)
+stopifnot(
+  # Older patients clear more slowly, so their late viral load is higher.
+  late$log10_viral_load[late$age == ">= 65 years"] >
+    late$log10_viral_load[late$age == "< 65 years"]
+)
+```
+
+## Stochastic cohort
+
+A modest virtual cohort illustrates the between-subject spread. The random
+effects are drawn in base R and passed as parameters so the cohort is identical
+on every machine; the extreme between-subject variability on `pT0` (SD 1.82)
+makes the tails very wide, so only the centre and a robust quantile are checked.
+
+```{r cohort}
+set.seed(2021)
+n_pat <- 150L
+omega <- rxode2::rxode(mod)$omega
+eta <- matrix(rnorm(n_pat * nrow(omega)), n_pat) %*% chol(omega)
+colnames(eta) <- rownames(omega)
+age_ge65 <- rbinom(n_pat, 1, 0.41)
+
+ev_cohort <- tidyr::expand_grid(pat = seq_len(n_pat),
+                                time = seq(0, 30, by = 0.1)) |>
+  dplyr::mutate(id = pat, AGE_GE65 = age_ge65[pat], SEXF = 0L,
+                DIS_PULM_CHRONIC = 0L, evid = 0L, cmt = NA_integer_)
+params <- data.frame(id = seq_len(n_pat), eta, check.names = FALSE)
+
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_cohort,
+                       params = params, keep = "AGE_GE65",
+                       returnType = "data.frame")
+
+peak_by_subj <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(peak_vl = max(log10_viral_load), .groups = "drop")
+knitr::kable(
+  data.frame(
+    median_peak = median(peak_by_subj$peak_vl),
+    q10_peak = quantile(peak_by_subj$peak_vl, 0.1),
+    q90_peak = quantile(peak_by_subj$peak_vl, 0.9)
+  ), digits = 2, row.names = FALSE
+)
+stopifnot(
+  # The population peak centre sits near the typical ~9-10 log10 copies/mL.
+  abs(median(peak_by_subj$peak_vl) - 9.8) < 1.5
+)
+```
+
+# Mortality hazard sub-model (relative hazard)
+
+The joint model couples the current log10 viral load to the overall-survival
+hazard, `h(t) = lambda * exp(gamma_male * male + gamma_age * AGE_GE65 +
+gamma_cpd * DIS_PULM_CHRONIC + nu * log10 V(t))`. The headline result is that
+viral load is an independent predictor of death (hazard ratio 1.31 per log10
+copies/mL), on top of the risk factors male gender (2.55), age >= 65 y (2.58)
+and chronic pulmonary disease (2.31).
+
+**The baseline rate `lambda` was estimated but is not reported in the paper or
+its SI.** The packaged model therefore holds `lambda = 1/day`, so `cumhaz_os`
+and `sur_os` are a *relative* overall-survival hazard: the viral-load coupling
+and the risk-factor hazard ratios are reproduced, but the absolute survival
+level (Figure 4C mortality rates) is not. The relative hazard is still the
+quantity that carries the paper's associations.
+
+```{r hazard}
+risk_grid <- function(id, sexf, age, cpd, label) {
+  tibble::tibble(
+    time = seq(0, 35, by = 0.1), evid = 0L, cmt = NA_integer_,
+    id = id, SEXF = sexf, AGE_GE65 = age, DIS_PULM_CHRONIC = cpd, grp = label
+  )
+}
+ev_haz <- dplyr::bind_rows(
+  risk_grid(1L, 1L, 0L, 0L, "female, <65, no CPD"),
+  risk_grid(2L, 0L, 0L, 0L, "male, <65, no CPD"),
+  risk_grid(3L, 0L, 1L, 1L, "male, >=65, CPD")
+)
+haz <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_haz,
+                       keep = "grp", returnType = "data.frame")
+
+# The relative hazard factorises as (risk-factor multiplier) x 1.31^log10V.
+# AGE_GE65 also changes phi and hence the viral load, so the risk-factor
+# multiplier is isolated by dividing out the viral-load term; it is then
+# constant in time for each group and equals the product of the covariate HRs.
+haz <- haz |>
+  dplyr::mutate(cov_mult = rel_hazard_os / 1.31^log10_viral_load)
+
+cmp <- haz |>
+  dplyr::group_by(grp) |>
+  dplyr::summarise(cov_multiplier = mean(cov_mult), .groups = "drop")
+knitr::kable(cmp, digits = 3)
+
+mult <- function(g) mean(haz$cov_mult[haz$grp == g])
+ratio_male <- mult("male, <65, no CPD") / mult("female, <65, no CPD")
+ratio_allrisk <- mult("male, >=65, CPD") / mult("female, <65, no CPD")
+# Viral-load slope: 1.31 per log10 copies/mL at fixed covariates (reference grp).
+vl_grid <- haz[haz$grp == "female, <65, no CPD", ]
+slope_fit <- coef(lm(log(rel_hazard_os) ~ log10_viral_load, data = vl_grid))[2]
+knitr::kable(
+  data.frame(
+    quantity = c("HR male vs female", "HR male+>=65+CPD vs reference",
+                 "HR per log10 viral load"),
+    model = c(ratio_male, ratio_allrisk, exp(slope_fit)),
+    paper = c(2.55, 2.55 * 2.58 * 2.31, 1.31)
+  ), digits = 3, row.names = FALSE
+)
+stopifnot(
+  abs(ratio_male - 2.55) < 1e-6,
+  abs(ratio_allrisk - 2.55 * 2.58 * 2.31) < 1e-5,
+  abs(exp(slope_fit) - 1.31) < 1e-6
+)
+```
+
+```{r hazard-plot, fig.width = 7, fig.height = 3}
+haz |>
+  dplyr::mutate(tsymptom = time - mean(haz$Tinf)) |>
+  dplyr::filter(tsymptom >= -4, tsymptom <= 25) |>
+  ggplot(aes(tsymptom, sur_os, colour = grp)) +
+  geom_line() +
+  labs(x = "Time since symptom onset (days)",
+       y = "Relative survival exp(-cumhaz_os)", colour = "Risk group",
+       caption = paste("Relative overall-survival curves (lambda = 1/day;",
+                       "absolute level not reported). Higher viral load and",
+                       "risk factors steepen the decline, as in Figure 4C."))
+```
+
+# Why NCA is not used
+
+This is a mechanistic within-host viral-dynamics model, not a drug
+pharmacokinetic model: there is no administered dose, no clearance/volume, and
+the observed quantity is a log10 viral load, not a plasma concentration.
+Non-compartmental analysis does not apply. The model is validated instead
+against the paper's reported structural quantities (peak viral load and timing,
+infected-cell loss rate and half-life, age-dependent clearance ordering) and the
+encoded hazard ratios, as above.
+
+# Assumptions and deviations
+
+* **Final joint model only.** The target-cell-limited comparator (Table 2,
+  right column), the alternative immune mechanisms (models A-E, F1-F3) and the
+  hazard-timing sensitivity analyses (SI Tables S4-S8) are robustness checks and
+  are not packaged.
+* **Baseline hazard `lambda` not reported.** The paper reports hazard ratios
+  but not the exponential baseline rate `lambda` of the survival model (nor in
+  the SI). The packaged model holds `lambda = 1/day` and exposes `cumhaz_os` /
+  `sur_os` as a *relative* overall-survival hazard. Absolute survival / mortality
+  rates (Figure 4C, e.g. 19% at day 35 in older high-risk patients) are
+  therefore not reproducible. The relative hazard reproduces every reported
+  hazard ratio exactly (checks above).
+* **Hazard gating at admission not modelled.** The paper sets the instantaneous
+  hazard to 0 before hospital admission (median 7 days after symptom onset, and
+  patient-specific). Admission time is not a model parameter, so `cumhaz_os`
+  accumulates from the infection time. Gate the hazard externally (set the
+  relative hazard to 0 before a subject's admission time) to reproduce the
+  paper's survival analysis.
+* **Only the product `p*T0` is identifiable.** The paper fixes
+  `T0 = 1.33e5 cells/mL` and reports `pT0`; the model recovers
+  `p = pT0 / T0`. Changing `T0` with `pT0` fixed leaves the viral dynamics
+  unchanged.
+* **Fixed constants.** `k = 4 /day`, `c = 10 /day`, `df = 0.4 /day` and
+  `mu = 1e-4` were fixed for identifiability (Methods; the reference values of
+  `k` and `c` are read from the Fig. S7 sensitivity-analysis caption). The fit
+  was stable across `k` in 3-5 /day and `c` in 5-20 /day (SI Fig. S7).
+* **New covariate canonical `DIS_PULM_CHRONIC`.** The ISARIC comorbidity
+  "chronic pulmonary disease (not asthma)" is broader than COPD (`DIS_COPD`);
+  the maintainers registered `DIS_PULM_CHRONIC` for this general concept.
+* **Sex coding.** The register canonical is `SEXF` (1 = female); the paper's
+  hazard ratio is for male gender, so the model applies it to `(1 - SEXF)`.
+* **Residual error is additive on the log10 scale**, matching the paper's
+  `Yij = log10 V(tij) + eij` with constant-SD Gaussian `eij`.
