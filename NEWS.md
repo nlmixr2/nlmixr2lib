@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bartha 2022 nirmatrelvir with and without ritonavir boosting (Paxlovid) one-compartment oral PK and direct Hill viral-production inhibition model ([doi:10.3390/v14051103](https://doi.org/10.3390/v14051103)) -- adults, extracted from the standalone ODE PK/efficacy layer of a multiscale SARS-CoV-2 framework.
+- Add Lescroart 2022 amiodarone ([doi:10.3390/pharmaceutics14050974](https://doi.org/10.3390/pharmaceutics14050974)) -- adult male Landrace pigs with ARDS and cardiac arrest undergoing CPR with or without VV ECMO.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
