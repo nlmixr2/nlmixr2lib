@@ -1,0 +1,13 @@
+names:
+- mono
+- combo
+type_qualifier: regimen
+role: Subgroup of a parameter estimated separately on monotherapy and on combination
+  therapy; the combination partner is named by the selecting `COMBO_<drug>` covariate.
+source_aliases:
+- alias: monotherapy
+  note: '`monotherapy` / `combination therapy`.'
+  from: header
+example_models: Hwang_2022_tremelimumab.R
+gloss: regimen stratum levels
+section: Stratum-suffixed parameters

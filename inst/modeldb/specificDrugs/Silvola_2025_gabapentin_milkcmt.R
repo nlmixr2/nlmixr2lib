@@ -125,7 +125,7 @@ Silvola_2025_gabapentin_milkcmt <- function() {
     # Table 3 'CL/F (L/h)' = 15.5 (RSE 11%)
     lvc <- log(301); label("Apparent central volume of distribution, V2/F (L)")
     # Table 3 'V2/F (L)' = 301 (RSE 20%)
-    lvmilk <- fixed(log(0.03)); label("Breast-milk compartment volume, V3/F (L)")
+    lv_milk <- fixed(log(0.03)); label("Breast-milk compartment volume, V3/F (L)")
     # Table 3 'V3/F (L)' = 0.03, not estimated: 30 mL, the typical milk volume
     # of the first 2 days postpartum (Methods 2.6)
     lk_central_milk <- fixed(log(1)); label("Central-to-milk transfer rate constant, K23 (1/h)")
@@ -154,7 +154,7 @@ Silvola_2025_gabapentin_milkcmt <- function() {
     kel <- cl / vc
     karatio <- exp(lkaratio)
     ka <- karatio * kel
-    vmilk <- exp(lvmilk)
+    v_milk <- exp(lv_milk)
     k_central_milk <- exp(lk_central_milk)
     k_milk_central <- exp(lk_milk_central + etalk_milk_central)
 
@@ -169,7 +169,7 @@ Silvola_2025_gabapentin_milkcmt <- function() {
     # Concentrations in mg/L (dose mg, volumes L; the source reports ng/mL,
     # which is 1000 x mg/L: Data S2 S2 = V2/1000 and S3 = V3/1000).
     Cc <- central / vc
-    Cmilk <- milk / vmilk
+    Cmilk <- milk / v_milk
 
     Cc ~ prop(propSd)
     Cmilk ~ prop(propSd_Cmilk)

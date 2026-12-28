@@ -1,0 +1,38 @@
+names:
+- STUDY_MODAF
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer-valued (1-8) subject-level identifier of which study of the
+  Darwish 2012 armodafinil / modafinil pooled analysis a subject belongs to. Levels
+  1-6 are the pharmacokinetic studies of Darwish 2012 Table I: 1 = armodafinil single
+  dose in healthy volunteers (n = 30); 2 = armodafinil and modafinil single dose in
+  healthy volunteers (n = 89); 3 = modafinil single ascending dose in healthy volunteers
+  (n = 24); 4 = modafinil single 200 mg dose in healthy volunteers (n = 36); 5 = modafinil
+  multiple dose in healthy volunteers (n = 11); 6 = armodafinil and modafinil multiple
+  dose in patients with excessive sleepiness associated with shift work disorder (SWD;
+  n = 94). Levels 7 and 8 are the two pharmacodynamic (MSLT) efficacy trials, which
+  contributed no plasma concentrations: 7 = the armodafinil 150 mg/d SWD trial (Czeisler
+  2009 Mayo Clin Proc 84:958-972); 8 = the modafinil 200 mg/d SWD trial (Czeisler
+  2005 N Engl J Med 353:476-486). Time-fixed per subject. Units: integer 1-8.'
+reference_category: 6 for the pharmacokinetic sub-model (the SWD-patient study, whose
+  absorption rate constant is also the one used to predict concentrations for the
+  level-7 and level-8 efficacy-trial patients, who had no PK sampling); 7 for the
+  MSLT hazard sub-model (the armodafinil efficacy trial, against which the study effect
+  delta of the modafinil trial is estimated).
+example_models:
+- Darwish_2012_armodafinil.R
+- Darwish_2012_modafinil.R
+notes: Follows the single-integer `STUDY_VORI` precedent rather than the paired-binary
+  `STUDY1` / `STUDY5` precedent, because the Darwish 2012 analysis spans eight studies
+  and six of them carry a distinct typical-value coefficient; the model files derive
+  `(STUDY_MODAF == 1)` style indicators inline. Each drug's model file carries only
+  the levels in which that drug was actually administered -- armodafinil was dosed
+  in studies 1, 2, 6 and 7, modafinil in studies 2-6 and 8 -- so a level outside a
+  file's set simply selects no stratum-specific term. Levels 7 and 8 index the MSLT
+  efficacy trials and are the levels to use when simulating the pharmacodynamic sub-model;
+  setting `STUDY_MODAF = 7` for **both** drugs reproduces the paper's like-for-like
+  armodafinil-versus-modafinil comparison (Darwish 2012 Figure 8) under a common baseline
+  hazard, because the Study-8 effect delta then evaluates to zero.
+gloss: canonical for Darwish 2012 armodafinil / modafinil pooled-analysis study indicator
+section: Formulation / assay / study

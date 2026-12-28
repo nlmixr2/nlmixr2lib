@@ -1,0 +1,34 @@
+names:
+- TRT_PDE4_INHIBITOR
+- TRT_ANTITNF
+- TRT_ANTIIL17
+- TRT_ANTIIL17AF
+- TRT_ANTIIL23
+- TRT_ANTIIL12_23
+- TRT_TYK2_INHIBITOR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm drug-class indicators: `TRT_PDE4_INHIBITOR` = phosphodiesterase-4
+  inhibitor (apremilast); `TRT_ANTITNF` = anti-TNF agent (adalimumab, etanercept,
+  ...); `TRT_ANTIIL17` = anti-IL-17A antibody (secukinumab, ixekizumab); `TRT_ANTIIL17AF`
+  = dual anti-IL-17A/IL-17F antibody (bimekizumab); `TRT_ANTIIL23` = anti-IL-23 p19
+  antibody (guselkumab, risankizumab); `TRT_ANTIIL12_23` = anti-IL-12/23 p40 antibody
+  (ustekinumab); `TRT_TYK2_INHIBITOR` = tyrosine kinase 2 inhibitor (brepocitinib,
+  deucravacitinib). Mutually exclusive; all 0 on a placebo arm.'
+reference_category: 0; in the founding models placebo (every indicator 0) has its
+  own estimated slope, so no class is a reference level.
+source_aliases:
+- alias: PDE4inhibitor
+  note: '`PDE4inhibitor`, `antiTNF`, `antiIL17`, `antiIL17AF`, `antiIL23`, `antiIL1223`,
+    `TYK2inhibitor` -- Javidi 2026 Data S1 gnls code columns.'
+  from: bullet
+example_models:
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+notes: 'Specific scope. Class-level members of the `TRT_` family following `TRT_ANTIPD1`
+  and `TRT_H2RA` / `TRT_PCAB`: the source pools agents by class, so no `TRT_<INN>`
+  indicator applies. Class membership is the source''s; a JAK inhibitor such as tofacitinib
+  has no class here because the founding data had no tofacitinib ACR50 / ACR70 arm.'
+gloss: canonical for psoriatic-disease drug-class treatment-arm indicators
+section: Formulation / assay / study

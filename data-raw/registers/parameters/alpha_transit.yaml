@@ -1,0 +1,25 @@
+names:
+- alpha_transit
+- beta_hep
+- f_dif_duodenum
+- f_dif_ileum
+- f_dif_jejunum
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  alpha_transit: global scaling factor applied to intestinal transit rate constants.
+  beta_hep: fraction of hepatocyte disposition routed to elimination rather than sinusoidal
+    efflux.
+  f_dif_duodenum: duodenal fraction of small-intestinal passive diffusion clearance
+    or surface area.
+  f_dif_ileum: ileal fraction of small-intestinal passive diffusion clearance or surface
+    area.
+  f_dif_jejunum: jejunal fraction of small-intestinal passive diffusion clearance
+    or surface area.
+example_models:
+- Tsuchitani_2024_telmisartan_pbpk.R
+- Tsuchitani_2026_apixaban_pbpk.R
+- Yoshikado_2025_grazoprevir_pbpk.R
+gloss: canonical parameters shared by the Tsuchitani 2024 and Tsuchitani 2026 and
+  Yoshikado 2025 models
+section: Parameters shared within one model lineage

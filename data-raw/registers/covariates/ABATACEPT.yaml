@@ -1,0 +1,17 @@
+names:
+- ABATACEPT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received abatacept,
+  0 = the arm received placebo or a different active treatment. A property of the
+  trial arm in a model-based meta-analysis (MBMA), not of an individual patient. Drug
+  class: a T-cell costimulation modulator (CTLA-4-Ig).'
+reference_category: 0 (the arm received placebo or a different active treatment).
+example_models: Leil_2021_rheumatoidArthritis_das28_mbma.R
+notes: MBMA study-arm-level treatment indicator in the bare-INN per-drug arm-indicator
+  family (siblings `ETANERCEPT`, `NAPROXEN`, `TRAMADOL`, ...); see the `ETANERCEPT`
+  entry Notes for the naming rule. Mutually exclusive with the other Leil 2021 drug
+  indicators; all zero marks a background-therapy (placebo) arm.
+gloss: canonical for abatacept treatment-arm indicator
+section: Formulation / assay / study

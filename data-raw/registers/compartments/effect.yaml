@@ -1,0 +1,10 @@
+names:
+- effect
+role: Generic effect compartment (Sheiner 1979) used to introduce a hysteresis between
+  plasma concentration and PD response.
+notes: Numbered variants `effect1`, `effect2`,... are accepted via `compartmentRegex`
+  for multi-effect chains. When a model carries **two co-existing** effect-delay chains
+  of different speed, use the `effect_slow<n>` / `effect_fast<n>` families below instead
+  of trying to partition a single `effect<n>` numbering between them.
+gloss: canonical effect compartment
+section: Standard drug-disposition compartments
