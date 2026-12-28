@@ -1,0 +1,623 @@
+---
+title: "N-acetylcysteine chicken (Petkova 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{N-acetylcysteine chicken (Petkova 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Petkova_2021_acetylcysteine_chicken_monotherapy"))$reference`
+* Article: <https://doi.org/10.3390/vetsci8110244> (open access)
+* Supplement (Tables S1-S5, Figure S1): <https://www.mdpi.com/article/10.3390/vetsci8110244/s1>
+
+Petkova and Milanova gave N-acetylcysteine (NAC) to 40-day-old Ross broilers
+mixed in the feed at a targeted 100 mg/kg/24 h for five days. Half of the birds
+had been challenged with *Mycoplasma gallisepticum* at one day of age, and half
+of each health group also received doxycycline hyclate (20 mg/kg/24 h) in the
+drinking water. Feed intake was recorded every 12 h and converted to the dose
+each group actually received per 12 h. The authors fitted a one-compartment
+model with first-order absorption and first-order elimination, parameterised
+as `ka`, `V` and `k`, in Phoenix NLME 8.3 (FOCE-ELS), with exponential
+between-animal variability on all three parameters and a multiplicative
+residual error. Health status, doxycycline co-administration and body weight
+were tested and none was retained.
+
+The paper reports two separate fits of the same model, and both are packaged:
+
+| Model | Data | Birds |
+|-------|------|-------|
+| `Petkova_2021_acetylcysteine_chicken_monotherapy` | Groups treated solely with NAC (healthy and infected) | 16 |
+| `Petkova_2021_acetylcysteine_chicken_pooled` | All four groups | 32 |
+
+The authors preferred the NAC-only fit for its between-animal variability
+(shrinkage below 0.3) and cautioned that the pooled fit's variability terms are
+large and its shrinkage close to or above 0.3 (Results and Discussion). Because
+the dose is in mg/kg and `V` is in L/kg, compartment amounts are mg/kg and
+`Cc` is in ug/mL. `V` is an apparent volume (V/F): there is no intravenous
+reference.
+
+```{r models}
+mod_mono <- readModelDb("Petkova_2021_acetylcysteine_chicken_monotherapy")
+mod_pool <- readModelDb("Petkova_2021_acetylcysteine_chicken_pooled")
+models <- list(
+  "NAC-only fit (groups 1, 3)" = mod_mono,
+  "Pooled fit (groups 1-4)" = mod_pool
+)
+```
+
+# Population
+
+Thirty-two broilers contributed (Section 2.2): six healthy birds on NAC alone
+(group 1, received 41 mg/kg/12 h), six healthy birds on NAC + doxycycline
+(group 2, 47.5 mg/kg/12 h), ten infected birds on NAC alone (group 3,
+43.29 mg/kg/12 h) and ten infected birds on NAC + doxycycline (group 4,
+43.30 mg/kg/12 h). Every healthy bird was sampled at every time; six of the ten
+infected birds were sampled at each time. Plasma NAC was measured by LC-MS/MS
+(LOQ 0.30 ug/mL); censored values were not used in the fit. Body weights, sex
+and age at sampling beyond "40 days at the start of treatment" are not
+reported.
+
+The same information is available programmatically via
+`readModelDb("Petkova_2021_acetylcysteine_chicken_pooled")()$population`.
+
+# Source trace
+
+| Equation / parameter | NAC-only fit | Pooled fit | Source location |
+|----------------------|--------------|------------|-----------------|
+| `lka` (ka, 1/h) | log(0.26) | log(0.142) | Table 2, `tvka` |
+| `lvc` (V/F, L/kg) | log(6.65) | log(1.75) | Table 2, `tvV` |
+| `lkel` (k, 1/h) | log(0.51) | log(1.219) | Table 2, `tvk` |
+| `etalka` (variance) | 0.023 | 0.593 | Table 3, eta ka |
+| `etalkel` (variance) | 0.057 | 0.576 | Table 3, eta k |
+| `etalvc` (variance) | 0.371 | 1.14 | Table 3, eta V |
+| `propSd` | 0.47 | 0.349 | Table 2, `stdev0` (SD of the multiplicative residual error) |
+| `P_i = tvP x exp(eta_i)` for ka, V, k | | | Section 2.4, Equation 1 and "The other two parameters were calculated with the same algorithm" |
+| One compartment, first-order absorption and elimination | | | Section 2.4; Results ("A one-compartment model with first-order absorption and elimination was selected") |
+| `C = f x (1 + eps)` | | | Section 2.4, Equation 4 |
+| No covariates | | | Section 2.4 ("a one-compartmental model without covariates was chosen") |
+| Dose in mg/kg per 12 h into `depot` | | | Section 2.2 (received doses) and Section 3 ("performed with the data for the recalculated obtained doses") |
+
+# Observed data (Supplementary Tables S2-S5)
+
+The individual concentrations over the first dosing interval (0.5-9 h), which
+is the window shown in the paper's spaghetti plots, VPCs and goodness-of-fit
+plots (Figures 2-4), are transcribed below. A value printed as "<LOQ" is
+written here as `<LOQ` and treated as missing, as in the fit; a dash (bird not
+sampled at that time) is written as `.`.
+
+```{r observed}
+read_block <- function(txt, n_birds) {
+  df <- utils::read.table(
+    text = txt,
+    header = FALSE,
+    na.strings = ".",
+    colClasses = "character"
+  )
+  names(df) <- c("time", paste0("bird_", seq_len(n_birds)))
+  df |>
+    tidyr::pivot_longer(-time, names_to = "bird", values_to = "raw") |>
+    dplyr::filter(!is.na(raw)) |>
+    dplyr::mutate(
+      time = as.numeric(time),
+      bird = as.integer(sub("bird_", "", bird)),
+      blq = raw == "<LOQ",
+      conc = ifelse(blq, NA_real_, suppressWarnings(as.numeric(raw)))
+    ) |>
+    dplyr::select(bird, time, conc, blq)
+}
+
+# Table S2: healthy, NAC alone
+g1 <- read_block(
+  "0.5 <LOQ 0.63 0.41 0.70 0.71 0.37
+   1 0.19 0.19 2.21 3.38 3.56 3.09
+   2 2.74 2.13 1.66 4.26 3.32 1.65
+   3 0.44 1.78 1.54 3.19 3.75 2.56
+   4 0.91 1.53 3.64 1.78 3.06 2.16
+   6 1.10 0.82 0.88 1.44 2.75 1.85
+   9 0.57 0.75 0.72 0.83 1.75 1.08",
+  6
+)
+# Table S3: healthy, NAC + doxycycline
+g2 <- read_block(
+  "0.5 2.99 3.01 1.78 0.95 1.25 0.35
+   1 1.75 2.35 2.25 2.15 1.85 1.88
+   2 1.61 1.58 1.85 2.84 1.99 2.88
+   3 1.21 2.14 2.43 2.07 2.29 1.08
+   4 1.38 2.45 2.28 2.83 0.88 0.94
+   6 1.02 1.94 0.59 0.66 0.83 0.74
+   9 0.41 1.86 <LOQ 1.04 1.12 1.90",
+  6
+)
+# Table S4: infected, NAC alone
+g3 <- read_block(
+  "0.5 <LOQ . <LOQ . <LOQ . <LOQ <LOQ . 0.33
+   1 0.32 <LOQ . <LOQ . <LOQ . . <LOQ <LOQ
+   2 . 1.26 1.43 . 1.62 2.34 0.88 . 2.40 .
+   3 0.31 . 1.29 1.12 . . 1.12 1.58 . 1.84
+   4 . 1.25 . 1.20 2.04 . . 0.76 0.30 0.63
+   6 1.26 1.33 1.63 . 0.32 1.57 . . 1.49 .
+   9 <LOQ . . 0.36 . 0.60 0.46 0.31 . 0.62",
+  10
+)
+# Table S5: infected, NAC + doxycycline
+g4 <- read_block(
+  "0.5 2.44 . 2.00 . 3.84 . 1.73 0.63 . 2.30
+   1 1.76 4.54 . 7.34 . 1.59 . . 4.19 4.02
+   2 . 4.95 1.75 . 3.80 1.43 3.09 . 6.36 .
+   3 2.37 . 2.32 8.15 . . 2.71 1.68 . 7.05
+   4 . 1.54 . 6.85 1.63 . . 2.09 2.77 4.04
+   6 0.94 0.57 2.15 . 2.15 1.20 . . 3.15 .
+   9 1.07 . . 5.60 . 1.04 1.91 1.44 . 2.81",
+  10
+)
+
+group_levels <- c(
+  "1: healthy, NAC",
+  "2: healthy, NAC + doxycycline",
+  "3: infected, NAC",
+  "4: infected, NAC + doxycycline"
+)
+groups <- tibble::tibble(
+  group = factor(group_levels, levels = group_levels),
+  # Section 2.2: doses actually received (mg/kg per 12 h)
+  dose = c(41, 47.5, 43.29, 43.30),
+  nac_only = c(TRUE, FALSE, TRUE, FALSE)
+)
+
+observed <- dplyr::bind_rows(
+  dplyr::mutate(g1, group = groups$group[1], id = bird),
+  dplyr::mutate(g2, group = groups$group[2], id = 100L + bird),
+  dplyr::mutate(g3, group = groups$group[3], id = 200L + bird),
+  dplyr::mutate(g4, group = groups$group[4], id = 300L + bird)
+) |>
+  dplyr::left_join(groups, by = "group")
+
+observed |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    birds = dplyr::n_distinct(id),
+    samples = dplyr::n(),
+    below_loq = sum(blq)
+  ) |>
+  knitr::kable(caption = "Transcribed Supplementary Tables S2-S5, 0.5-9 h.")
+
+stopifnot(
+  dplyr::n_distinct(observed$id) == 32,
+  # six birds sampled per time point in every group
+  all(dplyr::count(observed, group, time)$n == 6)
+)
+```
+
+# Typical-value predictions against Figure 4 (PRED)
+
+Figures 4a and 4c plot the observed concentrations against the population
+predictions (PRED) of the NAC-only and the pooled fits. PRED is the
+typical-value profile evaluated at each observation, so its range over the
+fitted data depends only on the typical values and the group doses. Read by
+eye from the log axes, PRED spans about 0.55-1.6 ug/mL in Figure 4a and about
+0.85-2.4 ug/mL in Figure 4c. Below, each fit's typical values are evaluated at
+every non-censored observation of the birds it was fitted to, with that
+group's received dose given once at time 0 into `depot`.
+
+```{r pred-range}
+pred_at_obs <- function(mod, obs) {
+  ev <- dplyr::bind_rows(
+    obs |>
+      dplyr::distinct(id, dose) |>
+      dplyr::mutate(time = 0, amt = dose, evid = 1L, cmt = "depot"),
+    obs |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::select(id, time, amt, evid, cmt) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev))
+  s$Cc
+}
+
+fitted_obs <- list(
+  "NAC-only fit (groups 1, 3)" = dplyr::filter(observed, nac_only, !blq),
+  "Pooled fit (groups 1-4)" = dplyr::filter(observed, !blq)
+)
+pred_range <- tibble::tibble(
+  fit = names(models),
+  figure = c("Figure 4a", "Figure 4c"),
+  n_obs = vapply(fitted_obs, nrow, integer(1)),
+  pred_min = NA_real_,
+  pred_max = NA_real_,
+  figure_min = c(0.55, 0.85),
+  figure_max = c(1.6, 2.4)
+)
+for (i in seq_along(models)) {
+  p <- pred_at_obs(models[[i]], fitted_obs[[i]])
+  pred_range$pred_min[i] <- min(p)
+  pred_range$pred_max[i] <- max(p)
+}
+
+pred_range |>
+  dplyr::rename(
+    Fit = fit,
+    Figure = figure,
+    `Observations` = n_obs,
+    `Model PRED min` = pred_min,
+    `Model PRED max` = pred_max,
+    `Figure PRED min (by eye)` = figure_min,
+    `Figure PRED max (by eye)` = figure_max
+  ) |>
+  knitr::kable(digits = 2, caption = "PRED range over the fitted observations (ug/mL).")
+
+stopifnot(
+  # Deterministic: typical values only. A mis-transcribed ka, V or k, or a
+  # dose entered per 24 h instead of per 12 h, moves these by tens of percent.
+  abs(pred_range$pred_min / pred_range$figure_min - 1) < 0.2,
+  abs(pred_range$pred_max / pred_range$figure_max - 1) < 0.2
+)
+```
+
+The packaged typical values reproduce the PRED range of both figures. This
+also confirms how the dose entered the fit: as the received dose per 12 h
+given at time 0, with the 0.5-9 h samples of the first interval.
+
+# Typical-value profiles
+
+```{r typical-profiles, fig.width = 8, fig.height = 5.5}
+typical_profile <- function(mod, dose, times) {
+  ev <- rxode2::et(amt = dose, cmt = "depot") |>
+    rxode2::et(times, cmt = "central")
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev))
+  tibble::tibble(time = s$time, Cc = s$Cc)
+}
+
+profiles <- tidyr::expand_grid(groups, fit = names(models)) |>
+  dplyr::rowwise() |>
+  dplyr::reframe({
+    p <- typical_profile(models[[fit]], dose, seq(0, 10, by = 0.1))
+    tibble::tibble(group = group, fit = fit, time = p$time, Cc = p$Cc)
+  })
+
+ggplot() +
+  geom_point(
+    data = dplyr::filter(observed, !blq),
+    aes(time, conc),
+    colour = "grey40",
+    size = 1
+  ) +
+  geom_line(data = profiles, aes(time, Cc, colour = fit), linewidth = 0.7) +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "NAC plasma concentration (ug/mL)",
+    colour = NULL,
+    caption = "Points: individual observations, Supplementary Tables S2-S5."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Both fits are flip-flop: the absorption rate constant is smaller than the
+elimination rate constant (0.26 vs 0.51 1/h in the NAC-only fit, 0.142 vs
+1.219 1/h in the pooled fit), so the terminal decline reflects absorption from
+the feed. The healthy NAC-only group (group 1) and the infected NAC +
+doxycycline group (group 4) lie above the typical curves; the infected
+NAC-only group (group 3) lies close to the NAC-only typical curve.
+
+# Visual predictive check (Figures 2b and 3b)
+
+The simulation gives 100 virtual birds per group the group's received dose at
+time 0, with the full between-animal variability and residual error, and
+samples at the study times 0.5-9 h. The simulated 10th, 50th and 90th
+percentiles at each time are compared with the percentiles of the transcribed
+observations of the groups each fit was built on. Censored observations are
+excluded from the observed percentiles, as in the fit.
+
+```{r vpc, fig.width = 8, fig.height = 4.5}
+rxode2::rxSetSeed(20211020)
+n_per_group <- 100
+vpc_times <- c(0.5, 1, 2, 3, 4, 6, 9)
+
+simulate_fit <- function(mod, grp) {
+  ev <- dplyr::bind_rows(
+    tidyr::expand_grid(grp, k = seq_len(n_per_group)) |>
+      dplyr::mutate(
+        id = (as.integer(group) - 1L) * n_per_group + k,
+        time = 0,
+        amt = dose,
+        evid = 1L,
+        cmt = "depot"
+      ),
+    tidyr::expand_grid(grp, k = seq_len(n_per_group), time = vpc_times) |>
+      dplyr::mutate(
+        id = (as.integer(group) - 1L) * n_per_group + k,
+        amt = 0,
+        evid = 0L,
+        cmt = "central"
+      )
+  ) |>
+    dplyr::select(id, time, amt, evid, cmt) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+  as.data.frame(rxode2::rxSolve(mod, events = ev))
+}
+
+quantiles_by_time <- function(df, value) {
+  df |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      p10 = stats::quantile(.data[[value]], 0.1),
+      p50 = stats::quantile(.data[[value]], 0.5),
+      p90 = stats::quantile(.data[[value]], 0.9),
+      .groups = "drop"
+    )
+}
+
+vpc <- dplyr::bind_rows(lapply(names(models), function(fit) {
+  grp <- if (startsWith(fit, "NAC-only")) dplyr::filter(groups, nac_only) else groups
+  sim <- simulate_fit(models[[fit]], grp)
+  obs <- dplyr::filter(observed, group %in% grp$group, !blq)
+  dplyr::bind_rows(
+    dplyr::mutate(quantiles_by_time(sim, "sim"), source = "Simulated"),
+    dplyr::mutate(quantiles_by_time(obs, "conc"), source = "Observed")
+  ) |>
+    dplyr::mutate(fit = fit)
+}))
+
+vpc_long <- vpc |>
+  tidyr::pivot_longer(c(p10, p50, p90), names_to = "percentile", values_to = "conc")
+
+ggplot(vpc_long, aes(time, conc, colour = source, linetype = percentile)) +
+  geom_line() +
+  geom_point(size = 1) +
+  facet_wrap(~fit) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the first dose (h)",
+    y = "NAC plasma concentration (ug/mL)",
+    colour = NULL,
+    linetype = "Percentile",
+    caption = "Replicates Figures 2b and 3b of Petkova 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+vpc |>
+  dplyr::filter(time %in% c(1, 2, 4, 9)) |>
+  dplyr::arrange(fit, time, source) |>
+  dplyr::select(fit, time, source, p10, p50, p90) |>
+  dplyr::rename(
+    Fit = fit,
+    `Time (h)` = time,
+    Source = source,
+    `10th` = p10,
+    `50th` = p50,
+    `90th` = p90
+  ) |>
+  knitr::kable(digits = 2, caption = "Percentiles of NAC concentration (ug/mL).")
+```
+
+```{r vpc-check}
+pool_sim <- dplyr::filter(vpc, startsWith(fit, "Pooled"), source == "Simulated")
+pool_obs <- dplyr::filter(vpc, startsWith(fit, "Pooled"), source == "Observed")
+mono_sim <- dplyr::filter(vpc, startsWith(fit, "NAC-only"), source == "Simulated")
+mono_obs <- dplyr::filter(vpc, startsWith(fit, "NAC-only"), source == "Observed")
+stopifnot(
+  # The simulated median follows the observed median at the central
+  # percentile; tails are not asserted because the extremes of a random
+  # cohort are not reproducible across rxode2 builds.
+  abs(median(log(pool_sim$p50 / pool_obs$p50))) < log(1.6),
+  abs(median(log(mono_sim$p50 / mono_obs$p50))) < log(1.6),
+  # The pooled fit's very large variance on V gives a wide 90th percentile
+  # (about 10 ug/mL at 2 h in Figure 3b).
+  pool_sim$p90[pool_sim$time == 2] > 5
+)
+```
+
+Figure 3b (pooled fit) shows predicted percentiles of about 0.35, 2 and
+11 ug/mL at 2 h; the simulation gives
+`r paste(round(unlist(pool_sim[pool_sim$time == 2, c("p10", "p50", "p90")]), 2), collapse = ", ")`
+ug/mL. Figure 2b, captioned as the VPC of the NAC-only fit, is the same image
+as Figure 3b (see Errata); the NAC-only simulation above is therefore compared
+with the transcribed observations only.
+
+# Non-compartmental analysis against Table 1
+
+Table 1 reports geometric-mean NCA-type parameters for the six healthy birds
+of group 1 from an individual one-compartment fit (Phoenix, Section 2.4) after
+the first dose of 41 mg/kg. The packaged NAC-only population model is
+simulated for 200 virtual birds of group 1 given a single 41 mg/kg dose and
+sampled densely to 48 h, and PKNCA computes Cmax, Tmax, AUC0-inf and the
+terminal half-life. Geometric means are compared with Table 1.
+
+```{r pknca}
+rxode2::rxSetSeed(20211021)
+n_nca <- 200
+nca_times <- c(seq(0, 12, by = 0.25), seq(13, 48, by = 1))
+nca_events <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_nca), time = 0, amt = 41, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = seq_len(n_nca), time = nca_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+nca_sim <- as.data.frame(rxode2::rxSolve(mod_mono, events = nca_events)) |>
+  dplyr::mutate(id = as.integer(as.character(id)), group = "1: healthy, NAC") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+# rxSolve does not return the dose-time observation row when a dose shares the
+# time; add the pre-dose zero explicitly.
+nca_sim <- dplyr::bind_rows(
+  nca_sim,
+  tibble::tibble(id = seq_len(n_nca), time = 0, Cc = 0, group = "1: healthy, NAC")
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+nca_dose <- nca_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(group = "1: healthy, NAC") |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(
+  nca_sim,
+  Cc ~ time | group + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | group + id, doseu = "mg/kg")
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+geo_mean <- function(x) exp(mean(log(x[is.finite(x) & x > 0])))
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(PPORRES = geo_mean(PPORRES), .groups = "drop") |>
+  dplyr::mutate(start = 0, end = Inf)
+
+# Table 1, geometric means, healthy group 1 (n = 6)
+table1 <- tibble::tibble(
+  group = "1: healthy, NAC",
+  cmax = 2.26,
+  tmax = 2.47,
+  aucinf.obs = 19.24,
+  half.life = 3.30
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_summary,
+  reference = table1,
+  by = "group",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (NAC-only population model, geometric mean of 200 birds) vs",
+    "Table 1 (individual fits of the 6 healthy birds of group 1).",
+    attr(cmp, "footnote")
+  )
+)
+
+sim_vals <- stats::setNames(nca_summary$PPORRES, nca_summary$PPTESTCD)
+stopifnot(
+  # Closed-form typical AUC0-inf = dose / (V/F * k) = 41 / (6.65 * 0.51) =
+  # 12.1 h*ug/mL; the geometric-mean AUC over birds has the same centre
+  # because log(AUC) = log(dose) - eta_V - eta_k.
+  abs(log(sim_vals[["aucinf.obs"]] / (41 / (6.65 * 0.51)))) < log(1.15),
+  # Tmax near the typical ln(ka/k)/(ka - k) = 2.7 h.
+  abs(sim_vals[["tmax"]] - log(0.26 / 0.51) / (0.26 - 0.51)) < 0.75
+)
+```
+
+The simulated Tmax and terminal half-life agree with Table 1, but the
+simulated Cmax and AUC0-inf are about 30-35% lower (starred rows). This is not
+a transcription problem: Table 1 summarises the six healthy birds of group 1
+alone, whereas the population model was fitted to those birds together with the
+ten infected birds of group 3, whose concentrations are lower (see the
+typical-value profiles above). The terminal half-life of the population model
+reflects absorption (flip-flop, `ln 2 / ka` = 2.7 h), while Table 1 attributes
+its 3.30 h to elimination; the individual fits ordered the two rate constants
+the other way round (kab 0.67 1/h, kel 0.21 1/h).
+
+# Five-day course
+
+The birds ate the medicated feed for five days and plasma was sampled again at
+120-174 h. The packaged models were fitted to the first dosing interval only.
+The figure below shows the typical-value profile of group 1 with the received
+dose given as a bolus every 12 h for ten doses (0-108 h), against the
+group means printed in Supplementary Table S2. Because feed is eaten
+continuously, a 12-hourly bolus is an approximation of the real input.
+
+```{r multiple-dose, fig.width = 7, fig.height = 4}
+md_events <- rxode2::et(amt = 41, cmt = "depot", ii = 12, addl = 9) |>
+  rxode2::et(seq(0, 132, by = 0.25), cmt = "central")
+md <- dplyr::bind_rows(lapply(names(models), function(fit) {
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(models[[fit]]), events = md_events))
+  tibble::tibble(fit = fit, time = s$time, Cc = s$Cc)
+}))
+# Supplementary Table S2, 'Mean' column (healthy, NAC alone)
+s2_means <- tibble::tibble(
+  time = c(0.5, 1, 2, 3, 4, 6, 9, 12, 14, 24, 120, 122),
+  conc = c(0.50, 2.10, 2.63, 2.21, 2.18, 2.12, 0.95, 2.29, 1.87, 2.11, 1.59, 1.09)
+)
+
+ggplot() +
+  geom_line(data = md, aes(time, Cc, colour = fit)) +
+  geom_point(data = s2_means, aes(time, conc)) +
+  geom_hline(yintercept = 0.30, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time after the start of treatment (h)",
+    y = "NAC plasma concentration (ug/mL)",
+    colour = NULL,
+    caption = "Points: group 1 means, Supplementary Table S2. Dashed: LOQ."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Under the 12-hourly bolus reading the typical profiles show little
+accumulation, consistent with the authors' observation that concentrations
+were at a fluctuating steady state from 12 h. The observed means at 12-24 h
+and 120-122 h lie above the 12-hourly trough of both typical profiles, and all
+observations were below the LOQ from 124 h. When the last intake ended is not
+stated, so the post-treatment decline is not a reliable check of these models.
+
+# Assumptions and deviations
+
+* **Two fits, two files.** The paper reports the same structural model fitted
+  separately to the NAC-only groups and to all four groups (Tables 2 and 3).
+  Both are packaged; the authors considered the NAC-only fit the more reliable
+  description of between-animal variability.
+* **Pooled eta-ka variance.** Table 3 prints the pooled eta-ka variance as
+  0.593 with a BSV of 60.66 %CV. By Equation 2 (`CV = 100 x sqrt(exp(omega^2) - 1)`)
+  0.593 gives 90.0 %CV, and 60.66 %CV corresponds to a variance of 0.314. The
+  other five rows of Table 3 round-trip to within 0.2 %CV. The printed
+  variance (the estimated quantity, with its SE of 0.177) is used.
+* **Omega matrix.** Section 2.4 states that a full variance-covariance omega
+  matrix was applied, but only the variances are printed. The packaged models
+  have diagonal omega matrices.
+* **Residual error.** `stdev0` in Table 2 is the SD of the multiplicative
+  error `C = f x (1 + eps)` (Equation 4 and the Table 2 footnote); it is a
+  fraction, although Table 2 prints its unit as ug/mL.
+* **Dose records.** The dose is the group's received mean dose per 12 h, given
+  at time 0 into `depot`, with the population fit covering 0.5-9 h. Neither is
+  stated in the Methods; both are what the figures show (all plots end at 9 h)
+  and what reproduces the PRED range of Figure 4. Feed intake was recorded
+  per group, not per bird, so every bird in a group has the same dose.
+* **Figure 2b duplicates Figure 3b.** The VPC printed as Figure 2b (NAC-only
+  fit) is the same image as Figure 3b (pooled fit). Its predicted 90th
+  percentile (about 10 ug/mL) is reproduced only by the pooled fit's large
+  variance on V; the NAC-only fit gives about 3.5 ug/mL. The NAC-only VPC of
+  the paper is therefore not available for comparison.
+* **Supplementary means.** Two printed means in the supplement do not follow
+  from the individual values beside them: Table S2 at 6 h (2.12; the values
+  give 1.47) and Table S5 at 3 h (3.44; the values give 4.05). The vignette
+  uses the individual values except in the five-day figure, which plots the
+  printed Table S2 means.
+* **Covariates.** Health status, doxycycline co-administration and body weight
+  were screened and not retained; they are recorded in
+  `covariatesDataExcluded`. Body weights were not reported.
+* **Errata.** No erratum or correction was found for the article (checked
+  2026-12-26).
