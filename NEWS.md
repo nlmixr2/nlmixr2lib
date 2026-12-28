@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jacobsson 2022 zoliflodacin ([doi:10.3389/fphar.2022.874176](https://doi.org/10.3389/fphar.2022.874176)) -- in vitro hollow fiber infection model against Neisseria gonorrhoeae strain SE600/18 (GyrB S467N).
+- Add Bansal 2022 human alternative and terminal complement pathway QSP model (`Bansal_2022_complement_qsp`, [doi:10.3389/fphar.2022.855743](https://doi.org/10.3389/fphar.2022.855743)) -- 286-state, 562-reaction plasma and erythrocyte-surface complement dynamics model covering healthy baseline, regulator deficiencies (CD59/PNH, FH/aHUS, CR1/SLE, DAF), and target inhibition.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
