@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Roelofsen 2022 flucloxacillin murine PK and ten per-isolate %fT > MIC sigmoid Emax exposure-response models ([doi:10.3390/antibiotics11081049](https://doi.org/10.3390/antibiotics11081049)) -- neutropenic female CD-1 mice with *S. aureus*, *S. pyogenes* or *S. agalactiae* thigh infection (registers the covariate `FTMIC_FLUCLOX`).
+- Add Mitchell 2022 dabigatran aPTT, dTT and ECT coagulation-time exposure-response models ([doi:10.1055/s-0042-1744542](https://doi.org/10.1055/s-0042-1744542)) -- children with venous thromboembolism (registers the covariate `CP_DABIGATRAN_NGML`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
