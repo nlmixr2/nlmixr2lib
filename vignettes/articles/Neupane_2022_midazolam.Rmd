@@ -1,0 +1,524 @@
+---
+title: "Midazolam (Neupane 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam (Neupane 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model-meta, include = FALSE}
+mod_fun <- readModelDb("Neupane_2022_midazolam")
+mod_ui <- rxode2::rxode(mod_fun)
+```
+
+# Model and source
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: <https://doi.org/10.1002/prp2.1004>
+
+Neupane et al. pooled midazolam and 1'-hydroxymidazolam (1-OH-midazolam)
+plasma concentrations from two groups of children: critically ill, intubated
+and ventilated children on continuous midazolam infusions in a pediatric
+intensive care unit (PICU), and otherwise well children who received a single
+IV bolus at induction of anaesthesia for elective day-case surgery. The final
+NONMEM model (Supplement 2, Table S2) is a two-compartment model for midazolam
+with a one-compartment metabolite. Midazolam clearance falls exponentially with
+C-reactive protein (CRP) and with a cardiovascular status score developed for
+the study (CV score, Table 1), and scales with body weight to the power 0.75.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod_ui$population
+knitr::kable(
+  data.frame(
+    Field = c("Subjects", "Age", "Body weight", "Female (%)", "Race / ethnicity", "Disease state", "Dosing", "Region"),
+    Value = c(
+      pop$n_subjects, pop$age_range, pop$weight_range, pop$sex_female_pct,
+      pop$race_ethnicity, pop$disease_state, pop$dose_range, pop$regions
+    )
+  )
+)
+```
+
+Table 2 of the paper lists the baseline covariates. In the ICU cohort (n = 54)
+the median (range) CRP was 37.5 (5-306) mg/L and the median CV score 7; neither
+was measured in the surgical cohort (n = 35), where CRP was set to 3 mg/L and the
+CV score to 4, the scale minimum. Those imputed values are also the reference
+values of the clearance covariate model.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` (CLmid at 70 kg, CRP 3 mg/L, CV score 4) | 51.2 L/h | Table 3 |
+| `lvc` (Vc, shared by midazolam and 1-OH-midazolam) | 9.82 L | Table 3; Results "set equal to that of the midazolam central compartment" |
+| `lq` (Q) | 13.7 L/h | Table 3 |
+| `lvp` (Vp) | 9.89 L | Table 3 (unit printed as "V") |
+| `lcl_1ohm` (CLHmid) | 29.4 L/h | Table 3 |
+| `lkmet` (KMET) | 0.448 1/h | Table 3 |
+| `ld1` (bolus duration, fixed) | 0.0333 h | Table S2 `$THETA` TH3 `0.0333 FIX` |
+| `e_crp_cl` | -0.00569 per mg/L | Table 3 "theta CRP"; centring 3 mg/L from Table S2 `COVSC1` |
+| `e_score_cardiovascular_status_cl` | -0.147 per point | Table 3 "theta HD"; centring 4 from Table S2 `COVSC2` |
+| `e_wt_cl` (fixed) | 0.75, reference 70 kg | Table S2 `$PK`; Appendix S2 Results |
+| `etalcl` | 0.320 | Table 3 |
+| `etalvc`, `etalcl_1ohm`, covariance | 2.12, 2.81, 2.17 | Table 3 |
+| `expSd_Cc_hv` | sqrt(0.0444) | Table 3 sigma2(mid,surg) |
+| `expSd_Cc_patient` | sqrt(0.342) | Table 3 sigma2(mid,ICU) |
+| `expSd_1ohm` | sqrt(0.299) | Table 3 sigma2(Hmid) |
+| CL equation `exp(MU_1 + ETA(1)) * COVINF1 * COVINF2 * (WT/70)^0.75` | -- | Table S2 `$PK` |
+| `K10 = CL/V1 - KMET`, `K12 = KMET`, `K20 = CLHY/V1` | -- | Table S2 `$PK` |
+| `C1 = A(1)/V1`, `C2 = A(2)/V1`, log-scale additive error | -- | Table S2 `$ERROR` |
+
+Every Table 3 estimate was checked against its printed 95% confidence interval
+(estimate +/- 1.96 x RSE x estimate); all rows agree to rounding.
+
+# Typical-value check against the closed form
+
+At steady state a constant-rate infusion gives `rate / CL`, so a long typical-value
+infusion must reproduce `rate / CL` with CL from the covariate equation. This
+pins the clearance covariate model exactly (the solve and the closed form use
+the same parameters, so the only residual is the approach to steady state,
+driven to zero here by infusing well past the slowest subject's terminal
+half-life). The paper's own 72-hour final infusion is deliberately *not* used
+for this check: the smallest child with the worst covariates (CL below
+0.6 L/h) is still approaching steady state at 96 h, which is a property of the
+regimen, not of the parameters.
+
+```{r closed-form}
+mod_tv <- rxode2::zeroRe(mod_ui)
+scen <- expand.grid(wt = c(3.5, 10, 20, 60), crp = c(3, 100, 200), cv = c(4, 8, 12))
+# A long constant 240 ug/kg/h infusion so every scenario reaches steady state.
+cf_events <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  wt <- scen$wt[i]
+  ev <- rbind(
+    data.frame(time = 0, amt = 240 * wt * 1000, rate = 240 * wt, evid = 1L, cmt = "central", dvid = NA_integer_),
+    data.frame(time = 1000, amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+  data.frame(id = i, ev, WT = wt, CRP = scen$crp[i], SCORE_CARDIOVASCULAR_STATUS = scen$cv[i], DIS_CRITILL = 1)
+}))
+cf_sim <- rxode2::rxSolve(mod_tv, cf_events, returnType = "data.frame")
+cf <- cf_sim |>
+  dplyr::filter(time == 1000) |>
+  dplyr::select(id, Cc) |>
+  dplyr::left_join(dplyr::mutate(scen, id = dplyr::row_number()), by = "id") |>
+  dplyr::mutate(
+    cl = 51.2 * exp(-0.00569 * (crp - 3)) * exp(-0.147 * (cv - 4)) * (wt / 70)^0.75,
+    css = 240 * wt / cl,
+    pct_diff = 100 * (Cc - css) / css
+  )
+stopifnot(all(abs(cf$pct_diff) < 0.5))
+```
+
+The paper's simulation regimen and the per-scenario 96-hour concentrations used
+below:
+
+```{r regimen}
+# One subject's event records for the paper's simulation regimen. The bolus
+# uses rate = -2 so it is given over the model's fixed 2-minute duration.
+regimen_events <- function(wt) {
+  data.frame(
+    time = c(0, 0, 12, 24),
+    amt = c(20, 60 * 12, 120 * 12, 240 * 72) * wt,
+    rate = c(-2, 60, 120, 240) * wt,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_
+  )
+}
+obs_events <- function(times) {
+  data.frame(time = times, amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+}
+build_subject <- function(id, wt, crp, cv, critill, times) {
+  ev <- rbind(regimen_events(wt), obs_events(times))
+  ev <- ev[order(ev$time, -ev$evid), ]
+  data.frame(
+    id = id, ev, WT = wt, CRP = crp,
+    SCORE_CARDIOVASCULAR_STATUS = cv, DIS_CRITILL = critill
+  )
+}
+```
+
+```{r tv-regimen}
+tv_events <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  build_subject(i, scen$wt[i], scen$crp[i], scen$cv[i], 1, 96)
+}))
+tv_sim <- rxode2::rxSolve(mod_tv, tv_events, returnType = "data.frame")
+tv_96 <- tv_sim |>
+  dplyr::filter(time == 96) |>
+  dplyr::select(id, Cc) |>
+  dplyr::left_join(dplyr::mutate(scen, id = dplyr::row_number()), by = "id") |>
+  dplyr::mutate(
+    cl = 51.2 * exp(-0.00569 * (crp - 3)) * exp(-0.147 * (cv - 4)) * (wt / 70)^0.75,
+    css = 240 * wt / cl,
+    pct_diff = 100 * (Cc - css) / css
+  )
+# Under the paper's regimen the 96-hour concentration approaches rate/CL from
+# below -- never above it -- and all but the slowest-clearing (3.5 kg, highest
+# covariates) scenarios are within 2.5% of steady state.
+stopifnot(all(tv_96$pct_diff < 0.5), abs(median(tv_96$pct_diff)) < 1)
+```
+
+# Replication of Supplement Table S1
+
+Supplement 2 Table S1 gives the median and 90% prediction interval of the
+midazolam concentration at 96 h, simulated with between-subject and residual
+variability, for all 36 combinations of body weight (3.5, 10, 20, 60 kg), CRP
+(3, 100, 200 mg/L) and CV score (4, 8, 12). The same virtual subjects are used
+in every scenario: the random effects are drawn once in base R and passed as
+data columns, so the scenarios differ only by covariates.
+
+```{r tableS1-paper}
+table_s1 <- tibble::tribble(
+  ~wt, ~crp, ~cv, ~lo, ~med, ~hi,
+  3.5, 3, 4, 58.43, 156.1, 407.8,
+  3.5, 3, 8, 92.3, 260.2, 720.4,
+  3.5, 3, 12, 157.5, 452.6, 1168,
+  3.5, 100, 4, 95.5, 253.7, 655.6,
+  3.5, 100, 8, 172.7, 461.2, 1087,
+  3.5, 100, 12, 279.6, 739.7, 1761,
+  3.5, 200, 4, 159.4, 450.9, 1141,
+  3.5, 200, 8, 285.2, 726.2, 1786,
+  3.5, 200, 12, 450.6, 1191, 2652,
+  10, 3, 4, 74.0, 212.8, 530.4,
+  10, 3, 8, 131.2, 363.2, 932.0,
+  10, 3, 12, 245.1, 659.9, 1558,
+  10, 100, 4, 136.9, 359.9, 889.2,
+  10, 100, 8, 239.1, 639.7, 1574,
+  10, 100, 12, 413.0, 1071, 2731,
+  10, 200, 4, 205.7, 601.4, 1553,
+  10, 200, 8, 412.3, 1044, 2666,
+  10, 200, 12, 631.7, 1757, 4334,
+  20, 3, 4, 87.5, 239.1, 656.7,
+  20, 3, 8, 156.1, 448.2, 1139,
+  20, 3, 12, 275.0, 764.9, 1918,
+  20, 100, 4, 155.6, 405.7, 1105,
+  20, 100, 8, 277.0, 738.8, 2040,
+  20, 100, 12, 483.3, 1283, 3505,
+  20, 200, 4, 277.2, 749.6, 1923,
+  20, 200, 8, 490.9, 1258, 3278,
+  20, 200, 12, 841.7, 2235, 5408,
+  60, 3, 4, 112.5, 310.8, 820.6,
+  60, 3, 8, 213.8, 571.9, 1464,
+  60, 3, 12, 394.1, 1033, 2671,
+  60, 100, 4, 209.2, 553.0, 1561,
+  60, 100, 8, 375.3, 955.7, 2568,
+  60, 100, 12, 644.1, 1685, 4256,
+  60, 200, 4, 327.8, 927.4, 2592,
+  60, 200, 8, 651.2, 1710, 4563,
+  60, 200, 12, 1167, 3166, 8096
+)
+```
+
+```{r tableS1-sim}
+n_sub <- 200
+set.seed(20221004)
+omega_vc_1ohm <- matrix(c(2.12, 2.17, 2.17, 2.81), 2)
+eta_draw <- data.frame(
+  sub = seq_len(n_sub),
+  etalcl = rnorm(n_sub, 0, sqrt(0.320)),
+  MASS::mvrnorm(n_sub, c(0, 0), omega_vc_1ohm)
+)
+names(eta_draw)[3:4] <- c("etalvc", "etalcl_1ohm")
+# ICU residual variance; the simulations describe critically ill children.
+eps <- rnorm(n_sub, 0, sqrt(0.342))
+
+mc_events <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  ev <- do.call(rbind, lapply(seq_len(n_sub), function(j) {
+    build_subject((i - 1) * n_sub + j, scen$wt[i], scen$crp[i], scen$cv[i], 1, 96)
+  }))
+  ev$sub <- rep(seq_len(n_sub), each = nrow(ev) / n_sub)
+  ev$scenario <- i
+  ev
+}))
+mc_events <- dplyr::left_join(mc_events, eta_draw, by = "sub")
+
+mc_sim <- rxode2::rxSolve(
+  mod_ui, mc_events,
+  omega = NA, sigma = NA,
+  keep = c("scenario", "sub"),
+  returnType = "data.frame"
+)
+mc_96 <- mc_sim |>
+  dplyr::filter(time == 96) |>
+  dplyr::mutate(conc = Cc * exp(eps[sub])) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    sim_lo = quantile(conc, 0.05),
+    sim_med = median(conc),
+    sim_hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(dplyr::mutate(scen, scenario = dplyr::row_number()), by = "scenario") |>
+  dplyr::left_join(table_s1, by = c("wt", "crp", "cv")) |>
+  dplyr::mutate(pct_diff_med = 100 * (sim_med - med) / med)
+stopifnot(nrow(mc_96) == 36, !anyNA(mc_96$med), !anyNA(mc_96$sim_med))
+```
+
+```{r tableS1-table}
+mc_96 |>
+  dplyr::arrange(wt, crp, cv) |>
+  dplyr::transmute(
+    wt, crp, cv,
+    paper = sprintf("%.0f (%.0f-%.0f)", med, lo, hi),
+    sim = sprintf("%.0f (%.0f-%.0f)", sim_med, sim_lo, sim_hi),
+    pct = round(pct_diff_med, 1)
+  ) |>
+  dplyr::rename(
+    "Weight (kg)" = wt, "CRP (mg/L)" = crp, "CV score" = cv,
+    "Table S1 median (90% PI)" = paper, "Simulated median (90% PI)" = sim,
+    "Median difference (%)" = pct
+  ) |>
+  knitr::kable(caption = "Midazolam concentration (ng/mL) at 96 h. Replicates Supplement 2 Table S1 of Neupane 2022.")
+```
+
+```{r tableS1-assert}
+# Each median is from 200 virtual subjects, so it carries roughly 7% Monte
+# Carlo error on top of the paper's own 1000-subject error; assert on the
+# centre and a robust envelope, not on the worst scenario.
+stopifnot(
+  abs(median(mc_96$pct_diff_med)) < 10,
+  quantile(abs(mc_96$pct_diff_med), 0.9) < 20
+)
+```
+
+The simulated medians agree with Table S1 to within the Monte Carlo error of a
+200-subject cohort, across a 20-fold range of concentrations. The simulated 90%
+prediction intervals are of the same width as the paper's, which confirms the
+size of the clearance variance and of the ICU residual variance.
+
+# Replication of Figure 2
+
+Figure 2 shows the concentration-time course of the same regimen in a 10-kg
+child for each CRP and CV-score combination.
+
+```{r figure2, fig.width = 8, fig.height = 6}
+times_fig <- c(seq(0, 24, by = 1), seq(26, 96, by = 2))
+fig_scen <- expand.grid(crp = c(3, 100, 200), cv = c(4, 8, 12))
+fig_events <- do.call(rbind, lapply(seq_len(nrow(fig_scen)), function(i) {
+  ev <- do.call(rbind, lapply(seq_len(n_sub), function(j) {
+    build_subject((i - 1) * n_sub + j, 10, fig_scen$crp[i], fig_scen$cv[i], 1, times_fig)
+  }))
+  ev$sub <- rep(seq_len(n_sub), each = nrow(ev) / n_sub)
+  ev$crp_lab <- paste("CRP", fig_scen$crp[i], "mg/L")
+  ev$cv_lab <- paste("CV score", fig_scen$cv[i])
+  ev
+}))
+fig_events <- dplyr::left_join(fig_events, eta_draw, by = "sub")
+fig_sim <- rxode2::rxSolve(
+  mod_ui, fig_events,
+  omega = NA, sigma = NA,
+  keep = c("sub", "crp_lab", "cv_lab"),
+  returnType = "data.frame"
+)
+fig_sum <- fig_sim |>
+  dplyr::group_by(time, crp_lab, cv_lab) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(fig_sum, aes(time, med, colour = cv_lab, fill = cv_lab)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~crp_lab) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Midazolam (ng/mL)", colour = NULL, fill = NULL,
+    caption = "Replicates Figure 2 of Neupane 2022 (10-kg child; median and 90% interval, no residual error)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The paper's statement that a CRP above 200 mg/L combined with a CV score of 12
+raises steady-state concentrations 7- to 10-fold over the reference child is
+reproduced by the typical-value ratio:
+
+```{r fold-change}
+fold <- tv_96 |>
+  dplyr::filter(wt == 10, (crp == 3 & cv == 4) | (crp == 200 & cv == 12)) |>
+  dplyr::arrange(crp) |>
+  dplyr::pull(Cc)
+fold_change <- fold[2] / fold[1]
+fold_change
+stopifnot(fold_change > 7, fold_change < 11)
+```
+
+# Non-compartmental analysis
+
+The paper reports no NCA. The check below runs PKNCA on single-bolus
+typical-value (no between-subject variability) profiles across the observed
+weight range in two covariate settings, and confirms that `AUC0-inf x CL`
+returns the dose for each subject: a control-cohort child (CRP 3 mg/L, CV score
+4) and an ICU child at the cohort's median CRP (37.5 mg/L) and CV score (7). A
+single 200 ug/kg IV bolus (a representative loading dose) is used so the
+profiles stay well above the assay limit over a usable range; the identity
+`AUC0-inf x CL = dose` does not depend on the dose size. Typical-value profiles
+are used because the large IIV on the volume (CV 270%) would otherwise push
+whole individual profiles below the LLOQ, which is a real NCA outcome rather
+than a model property.
+
+```{r nca-sim}
+nca_dose <- 200 # ug/kg single IV bolus
+nca_cohort <- dplyr::bind_rows(
+  data.frame(treatment = "Control", WT = c(5.8, 10, 19.7, 40, 59.5),
+    CRP = 3, SCORE_CARDIOVASCULAR_STATUS = 4, DIS_CRITILL = 0),
+  data.frame(treatment = "ICU", WT = c(3.0, 9.1, 20, 40, 75.5),
+    CRP = 37.5, SCORE_CARDIOVASCULAR_STATUS = 7, DIS_CRITILL = 1)
+)
+nca_cohort$id <- seq_len(nrow(nca_cohort))
+n_nca <- nrow(nca_cohort)
+
+# Sampled out to 480 h so the slowest-clearing subjects (terminal half-life up
+# to ~60 h) are captured above the assay limit. The profile is LLOQ-censored
+# below (the raw solve underflows to ~0 in the far tail, which has no
+# analytical meaning).
+nca_times <- c(
+  0, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96,
+  120, 168, 216, 288, 360, 480
+)
+lloq <- 10 # ng/mL (Supplement 1)
+nca_events <- do.call(rbind, lapply(seq_len(nrow(nca_cohort)), function(i) {
+  s <- nca_cohort[i, ]
+  ev <- rbind(
+    data.frame(time = 0, amt = nca_dose * s$WT, rate = -2, evid = 1L, cmt = "central", dvid = NA_integer_),
+    obs_events(nca_times)
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  cbind(id = s$id, ev, s[, setdiff(names(s), "id")], row.names = NULL)
+}))
+nca_sim <- rxode2::rxSolve(
+  mod_tv, nca_events,
+  keep = c("treatment"),
+  returnType = "data.frame"
+)
+```
+
+```{r nca-run}
+# LLOQ-censor the profile (drop samples below the assay limit), as a real NCA
+# would, then add a defensive time-zero record so PKNCA's AUC interval starts at
+# a measured point.
+conc_df <- nca_sim |>
+  dplyr::filter(!is.na(Cc), Cc >= lloq) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_df <- conc_df |>
+  dplyr::bind_rows(
+    nca_cohort |> dplyr::transmute(id, time = 0, Cc = 0, treatment)
+  ) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+dose_df <- nca_cohort |>
+  dplyr::transmute(id, time = 0, dose = nca_dose * WT, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result)
+summary(nca_res)
+```
+
+```{r nca-massbalance}
+cl_ind <- nca_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop")
+mass_bal <- nca_tab |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(cl_ind, by = "id") |>
+  dplyr::left_join(dplyr::select(nca_cohort, id, WT), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES * cl - nca_dose * WT) / (nca_dose * WT))
+stopifnot(nrow(mass_bal) == n_nca, !anyNA(mass_bal$pct_diff))
+# AUC0-inf x CL = dose: the trapezoidal AUC and the log-linear extrapolation of
+# the LLOQ-censored tail introduce a few percent of numerical error per subject.
+stopifnot(abs(median(mass_bal$pct_diff)) < 3, quantile(abs(mass_bal$pct_diff), 0.9) < 8)
+mass_bal |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    `Median CL (L/h)` = signif(median(cl), 3),
+    `Median AUC0-inf (ng*h/mL)` = signif(median(PPORRES), 3),
+    `Median AUC x CL / dose - 1 (%)` = round(median(pct_diff), 2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(Group = treatment) |>
+  knitr::kable()
+```
+
+# 1-OH-midazolam
+
+The metabolite is formed at `KMET x A(1)` and leaves at `CLHmid / Vc`, with
+both cohorts sharing one residual variance. Its typical 96-h concentration in a
+10-kg reference child is shown below together with the metabolite-to-parent
+ratio.
+
+```{r metabolite}
+tv_sim |>
+  dplyr::filter(time == 96) |>
+  dplyr::left_join(dplyr::mutate(scen, id = dplyr::row_number()), by = "id") |>
+  dplyr::filter(wt == 10) |>
+  dplyr::transmute(
+    crp, cv,
+    Cc = signif(Cc, 3), Cc_1ohm = signif(Cc_1ohm, 3),
+    ratio = signif(Cc_1ohm / Cc, 3)
+  ) |>
+  dplyr::rename(
+    "CRP (mg/L)" = crp, "CV score" = cv, "Midazolam (ng/mL)" = Cc,
+    "1-OH-midazolam (ng/mL)" = Cc_1ohm, "Metabolite / parent" = ratio
+  ) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Metabolite formation is a share of the total clearance.** The control
+  stream sets `K10 = CL/V1 - KMET` and `K12 = KMET`, so the midazolam central
+  compartment always loses `CL/V1` in total, of which `KMET` is routed to
+  1-OH-midazolam. The model encodes this as written. When an individual's
+  `CL/V1` is below `KMET` (low clearance, for example with high CRP and CV
+  score, or a large Vc), the implied `K10` is negative: the parent profile is
+  unaffected, but more metabolite is formed than parent eliminated. This is a
+  property of the published model and is retained.
+* **No molecular-weight correction.** The source code moves midazolam mass into
+  the metabolite compartment and fits observed 1-OH-midazolam in ng/mL, so
+  `Cc_1ohm` is on that same scale.
+* **Bolus doses.** NONMEM gave bolus doses over a fixed 2-minute duration
+  (`D1 = 0.0333 h FIX`). The model keeps this as `dur(central)`; give bolus
+  records `rate = -2` to use it. Infusion records with an explicit rate are not
+  affected.
+* **Residual error.** The paper fitted log-transformed concentrations with an
+  additive error, so each variance is a log-scale variance and the model uses
+  `lnorm()` with the square root. The midazolam variance is selected by
+  `DIS_CRITILL`; the source flag `CHT` is 1 for the surgical cohort (its
+  `SIGMA(1,1)` is the surgical variance in Table 3), so `CHT = 1 - DIS_CRITILL`.
+  The surgical and ICU levels are named `hv` and `patient`, the otherwise well
+  children being the healthy reference group.
+* **Assay scaling dropped.** The control stream carries a Mitra (VAMS) assay
+  scaling factor `MSC` fixed to 0, which leaves predictions unchanged; it is not
+  part of the packaged model.
+* **Below-LLOQ handling** (M3 method) is part of estimation and is not encoded.
+* **CV score covariate.** The paper's CV score (the NONMEM `HD_FO` column) is
+  registered as `SCORE_CARDIOVASCULAR_STATUS`. Both CRP and the CV score were
+  measured repeatedly in the ICU and may be supplied as time-varying values.
+* **Table S1 replication** used the ICU residual variance, since the paper does
+  not say which of its cohort-specific variances its simulations used, and 200
+  virtual subjects per scenario instead of the paper's 1000.
+* **Errata noted in the source.** Table 3 prints the unit of Vp as "V" (read as
+  L). The abstract assigns 35 patients to the critically ill arm and 54 to the
+  control arm; Table 2 and the Results give the reverse, which is used here.
+  Table 2 gives the ICU CV-score range as 4-16 while the Results and the scale
+  definition give a maximum of 12. Supplement 1 gives the LLOQ as 10 ng/mL and
+  the VPC captions as 5 ng/mL; this does not affect the model. No erratum to the
+  article was found (checked 2026-12-27).

@@ -10460,6 +10460,8 @@ navbar:
         href: articles/McCann_2025_midazolam.html
       - text: "Midazolam (Nassar 2022)"
         href: articles/Nassar_2022_midazolam.html
+      - text: "Midazolam (Neupane 2022)"
+        href: articles/Neupane_2022_midazolam.html
       - text: "Midazolam (Smeets 2022)"
         href: articles/Smeets_2022_midazolam.html
       - text: "Midazolam (Swart 2004)"
@@ -21353,6 +21355,7 @@ articles:
   - articles/Netterberg_2018_breast_cancer_FN
   - articles/Netterberg_2019_atezolizumab
   - articles/Netterberg_2020_atezolizumab_os
+  - articles/Neupane_2022_midazolam
   - articles/Neve_2024_ziritaxestat
   - articles/Ng_2018_exendin939
   - articles/Ngaimisi_2013_efavirenz

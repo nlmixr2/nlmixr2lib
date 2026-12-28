@@ -210,6 +210,8 @@
 
 - Add Cheng 2022 pomalidomide and lenalidomide M-protein tumor growth inhibition and PFS ([doi:10.1002/jha2.494](https://doi.org/10.1002/jha2.494)) -- adults with relapsed/refractory multiple myeloma in three phase III studies (CC-4047-MM-003, CC-4047-MM-007, CC-5013-MM-009).
 
+- Add Neupane 2022 midazolam and 1-OH-midazolam ([doi:10.1002/prp2.1004](https://doi.org/10.1002/prp2.1004)) -- critically ill and elective-surgery children.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
