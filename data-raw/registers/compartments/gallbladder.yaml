@@ -6,6 +6,7 @@ role: Gallbladder / biliary recirculation compartment in enterohepatic-circulati
   producing the characteristic second-peak phenomenon.
 example_models:
 - Ide_2009_pravastatin.R
+- Veal_2021_isotretinoin.R
 - HernandezLozano_2019_erlotinib_3c_aif.R
 gloss: canonical gallbladder compartment
 section: Enterohepatic recirculation

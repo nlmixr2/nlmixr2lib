@@ -15,6 +15,7 @@ reference_category: 0 (before day 14; e.g., day 1 of treatment).
 example_models:
 - Archary_2019_abacavir.R
 - Archary_2019_lamivudine.R
+- Veal_2021_isotretinoin.R
 - Taneja_2019_glpg1690.R
 notes: Promoted to general scope because the cutoff and the within-subject-landmark
   shape recur independently of the Archary 2019 re-feeding window; the mechanism behind
