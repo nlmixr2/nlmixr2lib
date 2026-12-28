@@ -1,0 +1,30 @@
+names:
+- DIS_ACLF
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject has acute-on-chronic liver failure (ACLF) as defined by
+  the Chronic Liver Failure (CLIF) Consortium criteria: acute decompensation of chronic
+  liver disease (cirrhosis) with organ failure(s); 0 = subject without liver failure.
+  Time-fixed per subject.'
+reference_category: 0 (no liver failure; the complement group is defined per model
+  -- in Grensemann 2020 it is critically ill septic patients on CVVHD without cirrhosis,
+  the paper's 'NLF' group).
+source_aliases:
+- alias: ACLF
+  note: '`ACLF` / `NLF` -- Grensemann 2020 group labels (''patients with ACLF and
+    patients without ACLF ("no liver failure", NLF)'').'
+  from: bullet
+example_models: Grensemann_2020_meropenem.R
+notes: 'ACLF is a distinct syndrome, not a severity grade of hepatic impairment: it
+  names acute decompensation with extrahepatic organ failure on top of cirrhosis,
+  which the CLIF-SOFA / CLIF-C ACLF scores grade, and carries large fluid shifts (ascites
+  in 75% of the Grensemann 2020 cohort). Distinct from `DIS_CIRRHOSIS`, which records
+  the cirrhosis diagnosis and in the existing models covers compensated disease only,
+  and from the `HEPIMP*` family and `HEPFUNC_REL`, which grade hepatic impairment
+  on the NCI ODWG or Child-Pugh scales; neither scale was used to define this group,
+  and a critically ill comparator can have bilirubin above 3x ULN without liver failure.
+  Specific scope because the complement group is paper-defined; promote to general
+  if a second paper uses the same CLIF definition against a comparable reference.'
+gloss: canonical for acute-on-chronic liver failure indicator
+section: Disease state (cross-population indicators)

@@ -83,7 +83,7 @@ the same trace.
 | `kp_m`, age < 60 y (1/day) | 0.523 | 0.523 (from S-ELISA) | Table 2 |
 | `ke_m` (1/day) | 0 (fixed) | 0 (fixed) | Table 2 (0 /year) |
 | `n_mem` (cells) | 3.019 x 10^4 (fixed) | 3.019 x 10^4 (fixed) | Table 2; Goel 2021 |
-| `kp_spl` = kpS + kpL | 0.691 x 10^-5 | 0.691 x 10^-5 (from S-ELISA) | Table 2 |
+| `kdiff_plasma_cell` = kpS + kpL | 0.691 x 10^-5 | 0.691 x 10^-5 (from S-ELISA) | Table 2 |
 | `r_kp_s_l` = kpS/kpL | 2.5/0.011 (fixed) | 2.5/0.011 (fixed) | Table 2; Balelli 2020 |
 | `kp_s`, `kp_l` | derived | derived | Table 2 'Derived' rows: kpS = kpSpL/(1 + 0.011/2.5), kpL = kpSpL - kpS |
 | `ke_s` (1/day) | 0.578 (fixed) | 0.578 (fixed) | Table 2; Pasin 2019 |
@@ -102,7 +102,7 @@ the same trace.
 
 # Antigen dose scale
 
-The paper gives `kp_ag` in cells/vp/day and `kp_spl` in 1/day/vp, but never
+The paper gives `kp_ag` in cells/vp/day and `kdiff_plasma_cell` in 1/day/vp, but never
 states the number entered as the antigen dose. Entering the nominal
 5 x 10^10 vp literally makes every titer about 10^11. The maintainers therefore
 solved the typical-value model (reference subject: man aged < 60 years) for each
@@ -458,7 +458,7 @@ long-lived-plasma-cell antibody production.
 
 - **Antigen dose scale (not stated in the paper).** The vaccine dose enters the
   K-PD antigen compartment as `amt = 500`, i.e. the 5 x 10^10 vp dose in units
-  of 10^8 vp. The paper gives `kp_ag` and `kp_spl` per vp but never the amount
+  of 10^8 vp. The paper gives `kp_ag` and `kdiff_plasma_cell` per vp but never the amount
   entered; the literal 5 x 10^10 gives titers near 10^11. The maintainers
   compared each power-of-ten unit of the nominal dose and kept the only one that
   reproduces both the Figure 2 medians and the Table 3 / S1 / S2 persistence

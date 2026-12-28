@@ -1,0 +1,628 @@
+---
+title: "ADC payload bystander killing (Byun 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ADC payload bystander killing (Byun 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.2
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two mechanistic quantitative systems
+pharmacology (QSP) ordinary differential equation (ODE) models from Byun and
+Jung (2019) capturing the antibody-drug conjugate (ADC) bystander-killing
+effect in heterogeneous antigen-positive (Ag+) and antigen-negative (Ag-) tumor
+cell populations:
+
+1. `Byun_2019_adc_bystander_qsp` -- closed 3-compartment intracellular and
+   extracellular payload exchange (Eq. 2) coupled to independent logistic tumor
+   growth inhibition (TGI) ODEs for Ag+ (`tumor_pos`, $T_1$) and Ag-
+   (`tumor_neg`, $T_2$) subpopulations (Eq. 1; Figures 2--4).
+2. `Byun_2019_adc_bystander_delay_qsp` -- age-structured Erlang transit-chain
+   extension (Eq. 3; Additional file 1 Appendix) with $n = 3$ stages and stage
+   time constant $\theta = 0.1$ day capturing the initial 1--2 day tumor
+   inhibition delay after payload exposure (Figure 5).
+
+```{r meta-load, include = FALSE}
+ui_base <- rxode2::rxode(readModelDb("Byun_2019_adc_bystander_qsp"))
+ui_delay <- rxode2::rxode(readModelDb("Byun_2019_adc_bystander_delay_qsp"))
+```
+
+* Citation: `r ui_base$reference`
+* Immediate-TGI model (`Byun_2019_adc_bystander_qsp`): `r ui_base$description`
+* Age-structured delay model (`Byun_2019_adc_bystander_delay_qsp`): `r ui_delay$description`
+* Article: [BMC Cancer 2019;19:194](https://doi.org/10.1186/s12885-019-5336-7)
+* PMC full text: [PMC6399851](https://pmc.ncbi.nlm.nih.gov/articles/PMC6399851/)
+
+# Biological context and population
+
+Byun and Jung (2019) present a theoretical, deterministic in vitro mechanistic
+model rather than a subject-level clinical or preclinical dataset fit. An
+initial intracellular cytotoxic payload concentration ($C_0$, e.g., monomethyl
+auristatin E, MMAE, after lysosomal linker cleavage) is introduced into Ag+
+tumor cells at $t = 0$. Extracellular clearance is omitted to represent an in
+vitro closed system, so released payload diffuses out of Ag+ cells at rate
+$k_{out}$ into the extracellular medium and re-enters Ag+ and Ag- cells in
+proportion to their fractions $\beta \in (0, 1]$ and $1 - \beta$ at rate
+$k_{in}$. Setting $k_{out} = 0$ removes extracellular diffusion and serves as
+the non-bystander control (analogous to membrane-impermeable payloads such as
+MMAF).
+
+Parameter values were selected by the authors from published ADC and monoclonal
+antibody modeling literature (Shah et al. 2012, Khera et al. 2018, Vasalou et
+al. 2015) and simulation trials reported in the Methods and Results sections.
+No inter-individual variability or residual error model is defined.
+
+The same summary is stored programmatically in the `population` metadata of
+each model (`rxode2::rxode(readModelDb("Byun_2019_adc_bystander_qsp"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation in both model files traces to the
+Methods, Results, or Figures of Byun and Jung (2019).
+
+| Symbol (paper) | Model name | Value | Units | Source location |
+|---|---|---|---|---|
+| $k_{in}$ | `kin` | `1` (fixed) | `1/day` | Results: scaled to $k_{in} = 1\text{ day}^{-1}$ (literature Khera 2018 [16]: $8.46 \times 10^{-2}\text{ min}^{-1} = 121.824\text{ day}^{-1}$) |
+| $k_{out}$ | `kout` | `2` (fixed) | `1/day` | Results: $k = k_{out}/k_{in} = 2$ with $k_{in} = 1\text{ day}^{-1}$ (swept $k \in \{1, 2, 3\}$; $k_{out} = 0$ for no bystander killing, Figs. 4a, 5a) |
+| $\beta$ | `beta_agpos` | `0.5` (fixed) | `fraction` | Methods & Results: Ag+ cell fraction $\beta \in (0, 1]$; $0.5$ in Fig. 2a--b, swept $0.1$--$1.0$ in Figs. 2c, 3--5 |
+| $C_0$ | `c0` | `200` (fixed) | `nM` | Methods: $C_{int,p}(0) = 200\text{ nM}$, $C_{int,n}(0) = C_{ext,p}(0) = 0$ (swept $0, 10, 100, 200\text{ nM}$) |
+| $E_0$ | `e0` | `120` (fixed) | `nM` | Methods: $E_0 = 120\text{ nM}$ from Khera et al. 2018 [16] |
+| $E_{max}$ | `emax` | `0.6931` (fixed) | `unitless` | Methods: $E_{max} = 0.6931$ from Vasalou et al. 2015 [17] |
+| $IC_{50}$ | `ec50` | `300` (fixed) | `nM` | Methods: $IC_{50} = 300\text{ nM}$ from Shah et al. 2012 [12] |
+| $\gamma$ | `hill` | `1` (fixed) | `unitless` | Methods: Hill coefficient $\gamma = 1$ assumed |
+| $c$ | `c_growth` | `0.0046` (fixed) | `1/(nM*day)` | Results: $c = 4.6 \times 10^{-3}\text{ day}^{-1}$ (gives $c \cdot E_0 = 0.552\text{ day}^{-1}$) |
+| $\lambda$ | `kdeg` | `0.5` (fixed) | `1/day` | Methods: tumor degradation rate $\lambda = 0.5\text{ day}^{-1}$ |
+| $T_0$ | `lrbase` (`log(1000)`) | `1000` (fixed) | `mm^3` | Methods: $T_0 = 1000\text{ mm}^3$; $T_1(0) = \beta T_0$, $T_2(0) = (1 - \beta) T_0$ |
+| $T_{max}$ | `tumor_max` | `20000` (fixed) | `mm^3` | Results: logistic carrying capacity $T_{max} = 2 \times 10^4\text{ mm}^3$ |
+| $\theta$ | `theta_delay` | `0.1` (fixed) | `day` | Results (Eq. 3, delay model only): stage time constant $\theta = 0.1\text{ day}$ |
+| $n$ | 3 transit stages | `3` (structural) | `unitless` | Not printed in text; uniquely inferred from Figure 5 (see Assumptions and deviations) |
+| Payload ODEs | `d/dt(cint_p, cint_n, cext_p)` | n/a | `nM/day` | Methods Eq. (2) and Fig. 1 |
+| Emax inhibition | `e_pos`, `e_neg` | n/a | `nM` | Methods unnumbered Eq. before Eq. (1), applied independently to $C_{int,p}$ and $C_{int,n}$ |
+| Immediate TGI ODEs | `d/dt(tumor_pos, tumor_neg)` | n/a | `mm^3/day` | Methods Eq. (1) with logistic factor $F(T_i) = 1 - T_i / T_{max}$ |
+| Delayed TGI ODEs | `d/dt(fphi_pos1..3, tumor_pos, fphi_neg1..3, tumor_neg)` | n/a | `mm^3/day` | Results Eq. (3) and Additional file 1 Appendix; $F_\phi^1(0) = c E_0 T_{i,0}$, $F_\phi^m(0) = 0$ ($m > 1$) |
+
+# Mechanistic validation (steady state, mass balance, perturbation, and dimensions)
+
+Because this is a deterministic mechanistic QSP model without plasma PK
+sampling or published NCA metrics, validation follows the mechanistic pattern:
+payload mass conservation and analytical equilibrium, drug-free tumor steady
+state and perturbation recovery, flux balance, dimensional analysis, and
+replication of all four numerical result figures (Figures 2--5).
+
+## 1. Payload mass conservation and analytical steady state
+
+In Eq. (2), summing the three payload ODEs yields
+
+$$\frac{d}{dt}(C_{int,p} + C_{int,n} + C_{ext,p}) = (\beta + 1 - \beta - 1) k_{in} C_{ext,p} + (1 - 1) k_{out} C_{int,p} + (1 - 1) k_{out} C_{int,n} = 0$$
+
+so total payload concentration is strictly conserved at $C_0$ for all $t \ge 0$.
+Setting derivatives to zero yields the unique closed-form equilibrium for
+$k = k_{out} / k_{in} > 0$:
+
+$$C_{ext,p}^* = \frac{k}{1 + k} C_0, \qquad C_{int,p}^* = \frac{\beta}{1 + k} C_0, \qquad C_{int,n}^* = \frac{1 - \beta}{1 + k} C_0$$
+
+```{r payload-balance}
+mod_base <- readModelDb("Byun_2019_adc_bystander_qsp")
+mod_delay <- readModelDb("Byun_2019_adc_bystander_delay_qsp")
+
+ev_check <- rxode2::et(id = 1:3) |>
+  rxode2::et(seq(0, 20, by = 0.25)) |>
+  as.data.frame()
+ev_check$cmt <- "tumor_pos"
+
+params_ss <- data.frame(
+  id = 1:3,
+  beta_agpos = c(0.1, 0.5, 0.7),
+  kout = c(2, 2, 2),
+  kin = c(1, 1, 1),
+  c0 = c(200, 200, 200)
+)
+
+sim_bal <- rxode2::rxSolve(
+  mod_base,
+  events = ev_check,
+  params = params_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_bal$payload_sum <- sim_bal$cint_p + sim_bal$cint_n + sim_bal$cext_p
+max_mass_err <- max(abs(sim_bal$payload_sum - 200))
+
+ss_rows <- sim_bal |>
+  dplyr::filter(time == 20) |>
+  dplyr::left_join(params_ss, by = "id") |>
+  dplyr::mutate(
+    expected_cint_p = beta_agpos * c0 / (1 + kout / kin),
+    expected_cint_n = (1 - beta_agpos) * c0 / (1 + kout / kin),
+    expected_cext_p = (kout / kin) * c0 / (1 + kout / kin),
+    max_eq_err = pmax(
+      abs(cint_p - expected_cint_p),
+      abs(cint_n - expected_cint_n),
+      abs(cext_p - expected_cext_p)
+    )
+  )
+
+# Numeric LSODA tolerances are rtol = 1e-10, atol = 1e-12; observed error ~1e-11
+stopifnot(max_mass_err < 1e-7)
+stopifnot(max(ss_rows$max_eq_err) < 1e-7)
+
+ss_rows |>
+  dplyr::select(beta_agpos, cint_p, expected_cint_p, cint_n, expected_cint_n, cext_p, expected_cext_p) |>
+  dplyr::rename(
+    "beta (Ag+ fraction)" = beta_agpos,
+    "Sim Cint,p (nM)" = cint_p,
+    "Exact Cint,p* (nM)" = expected_cint_p,
+    "Sim Cint,n (nM)" = cint_n,
+    "Exact Cint,n* (nM)" = expected_cint_n,
+    "Sim Cext,p (nM)" = cext_p,
+    "Exact Cext,p* (nM)" = expected_cext_p
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Payload equilibrium at t = 20 days (C0 = 200 nM, kin = 1/day, kout = 2/day). Maximum mass-conservation error across all time points is < 1e-7 nM."
+  )
+```
+
+## 2. Drug-free tumor steady state and perturbation recovery
+
+When $C_0 = 0$ (no payload), $E = E_0 = 120\text{ nM}$ and each subpopulation
+obeys
+
+$$\frac{dT_i}{dt} = c E_0 \left(1 - \frac{T_i}{T_{max}}\right) T_i - \lambda T_i$$
+
+Because $c E_0 = 0.552\text{ day}^{-1} > \lambda = 0.5\text{ day}^{-1}$, the
+nontrivial equilibrium of each subpopulation is
+
+$$T^* = T_{max}\left(1 - \frac{\lambda}{c E_0}\right) = 20000 \left(1 - \frac{0.5}{0.552}\right) \approx 1884.058\text{ mm}^3$$
+
+At $T_i = T^*$, growth flux $c E_0 (1 - T^*/T_{max}) T^* = 0.5 \times 1884.058 = 942.029\text{ mm}^3/\text{day}$
+cancels degradation flux $\lambda T^* = 942.029\text{ mm}^3/\text{day}$ identically.
+Below we confirm both steady-state hold (initializing at $T^*$) and monotonic
+perturbation recovery from $0.5\,T^*$ and $2.0\,T^*$.
+
+```{r steady-state-perturbation}
+t_star <- 20000 * (1 - 0.5 / (4.6e-3 * 120))
+
+ev_pert <- rxode2::et(id = 1:3) |>
+  rxode2::et(seq(0, 300, by = 2)) |>
+  as.data.frame()
+ev_pert$cmt <- "tumor_pos"
+
+# Set beta_agpos = 1 so tumor_pos(0) = rbase and tumor_neg(0) = 0
+params_pert <- data.frame(
+  id = 1:3,
+  beta_agpos = c(1, 1, 1),
+  c0 = c(0, 0, 0),
+  lrbase = log(c(t_star, 0.5 * t_star, 2.0 * t_star))
+)
+
+sim_pert <- rxode2::rxSolve(
+  mod_base,
+  events = ev_pert,
+  params = params_pert,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    scenario = factor(
+      id,
+      levels = 1:3,
+      labels = c("Baseline hold (1.0 x T*)", "Low perturbation (0.5 x T*)", "High perturbation (2.0 x T*)")
+    )
+  )
+
+# Steady-state hold stays at T* to solver tolerance
+hold_err <- max(abs(sim_pert$tumor_pos[sim_pert$id == 1] - t_star))
+stopifnot(hold_err < 1e-6)
+
+# Perturbed trajectories converge monotonically to T*
+low_end <- sim_pert$tumor_pos[sim_pert$id == 2 & sim_pert$time == 300]
+high_end <- sim_pert$tumor_pos[sim_pert$id == 3 & sim_pert$time == 300]
+stopifnot(abs(low_end - t_star) / t_star < 1e-4)
+stopifnot(abs(high_end - t_star) / t_star < 1e-4)
+
+ggplot(sim_pert, aes(x = time, y = tumor_pos, colour = scenario)) +
+  geom_hline(yintercept = t_star, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (day)",
+    y = "Tumor volume (mm^3)",
+    colour = NULL,
+    title = "Drug-free steady-state hold and perturbation recovery (C0 = 0 nM)",
+    caption = sprintf("Dashed line: analytical carrying equilibrium T* = %.2f mm^3.", t_star)
+  ) +
+  theme_bw()
+```
+
+## 3. Dimensional analysis
+
+Checking every right-hand-side term across Eqs. (1)--(3):
+
+| State / expression | Formula | Term units | Resulting units | Notes |
+|---|---|---|---|---|
+| `d/dt(cint_p)` | `beta_agpos * kin * cext_p - kout * cint_p` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
+| `d/dt(cint_n)` | `(1 - beta_agpos) * kin * cext_p - kout * cint_n` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
+| `d/dt(cext_p)` | `-kin * cext_p + kout * cint_p + kout * cint_n` | `(1/day)*(nM)` | `nM/day` | Consistent |
+| `e_pos`, `e_neg` | `e0 * (1 - emax * C^hill / (ec50^hill + C^hill))` | `(nM) * (1 - (1)*(nM)/(nM))` | `nM` | Consistent |
+| `d/dt(tumor_pos)` (Eq. 1) | `c_growth * e_pos * (1 - tumor_pos/tumor_max) * tumor_pos - kdeg * tumor_pos` | `(1/(nM*day))*(nM)*(1)*(mm^3) - (1/day)*(mm^3)` | `mm^3/day` | Paper prints `c = 4.6e-3 per day`; dimensionally `1/(nM*day)` so `c*E0 = 0.552 /day` |
+| `d/dt(fphi_pos1)` (Eq. 3) | `c_growth * e_pos * F * tumor_pos - (1/theta_delay) * fphi_pos1` | `(mm^3/day) - (1/day)*(mm^3)` | `mm^3/day` | Consistent with `fphi_pos1..3` in `mm^3` |
+| `d/dt(tumor_pos)` (Eq. 3) | `(1/theta_delay) * fphi_pos3 - kdeg * tumor_pos` | `(1/day)*(mm^3) - (1/day)*(mm^3)` | `mm^3/day` | Consistent |
+| `fphi_pos1(0)` (Eq. 3 IC) | `c_growth * e0 * T1(0)` | `(1/day)*(mm^3)` | `mm^3/day` | **Paper discrepancy preserved verbatim**: equilibrium requires `theta_delay * c_growth * e0 * T1(0)` (`mm^3`); omitting `theta_delay = 0.1 day` creates the 10-fold initial transit pulse driving the ~1350 mm^3 1-day peak in Figure 5 |
+
+# Replicate published figures
+
+## Figure 2 -- Payload dynamics
+
+Replicates Figure 2 of Byun and Jung (2019): (a) intracellular payload in Ag+
+cells ($C_{int,p}$) for $\beta = 0.5, C_0 = 200\text{ nM}$ at $k = 1, 2, 3$;
+(b) total intracellular payload ($C_{int,p} + C_{int,n}$) for the same $k$
+values; (c) intracellular payload in Ag- cells ($C_{int,n}$) for $C_0 = 200\text{ nM}$,
+$k = 2$, and $\beta = 0.1, 0.2, \dots, 1.0$.
+
+```{r figure-2, fig.height = 4}
+ev_fig2_ab <- rxode2::et(id = 1:3) |>
+  rxode2::et(seq(0, 10, by = 0.1)) |>
+  as.data.frame()
+ev_fig2_ab$cmt <- "cint_p"
+
+params_2ab <- data.frame(
+  id = 1:3,
+  beta_agpos = 0.5,
+  kin = 1,
+  kout = c(1, 2, 3),
+  c0 = 200
+)
+
+sim_2ab <- rxode2::rxSolve(mod_base, events = ev_fig2_ab, params = params_2ab,
+                           rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_2ab |> dplyr::select(id, kout), by = "id") |>
+  dplyr::mutate(k_label = paste0("k = ", kout))
+
+ev_fig2_c <- rxode2::et(id = 1:10) |>
+  rxode2::et(seq(0, 10, by = 0.1)) |>
+  as.data.frame()
+ev_fig2_c$cmt <- "cint_n"
+
+betas <- seq(0.1, 1.0, by = 0.1)
+params_2c <- data.frame(
+  id = seq_along(betas),
+  beta_agpos = betas,
+  kin = 1,
+  kout = 2,
+  c0 = 200
+)
+
+sim_2c <- rxode2::rxSolve(mod_base, events = ev_fig2_c, params = params_2c,
+                          rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_2c |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::mutate(beta_label = sprintf("beta = %.1f", beta_agpos))
+
+# Check key paper values reported in Results for beta = 0.7 at day 2+
+b07_d10 <- sim_2c |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 10)
+stopifnot(abs(b07_d10$cint_n - 20) < 1e-4)
+stopifnot(abs(b07_d10$cint_p - 46.6667) < 1e-3)
+stopifnot(abs(b07_d10$cint_total - 66.6667) < 1e-3)
+
+df_fig2_long <- dplyr::bind_rows(
+  sim_2ab |>
+    dplyr::transmute(panel = "(a) Cint,p (beta = 0.5)", time, value = cint_p, group = k_label),
+  sim_2ab |>
+    dplyr::transmute(panel = "(b) Cint,p + Cint,n (beta = 0.5)", time, value = cint_total, group = k_label),
+  sim_2c |>
+    dplyr::transmute(panel = "(c) Cint,n (k = 2)", time, value = cint_n, group = beta_label)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "(a) Cint,p (beta = 0.5)",
+    "(b) Cint,p + Cint,n (beta = 0.5)",
+    "(c) Cint,n (k = 2)"
+  )))
+
+ggplot(df_fig2_long, aes(x = time, y = value, colour = group)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Payload concentration (nM)",
+    colour = "Setting",
+    title = "Figure 2 -- Payload dynamics across k and beta (C0 = 200 nM)",
+    caption = "Replicates Figure 2 of Byun and Jung (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3 -- Independent Ag+/Ag- tumor dynamics
+
+Replicates Figure 3 of Byun and Jung (2019): (a) Ag+ tumor volume $T_1(t)$;
+(b) normalized percentage change in Ag+ tumor volume $100 \cdot (T_1/T_{1,0} - 1)$;
+and (c) normalized percentage change in total tumor volume $100 \cdot ((T_1 + T_2)/T_0 - 1)$
+for $C_0 = 200\text{ nM}$, $k = 2$, and $\beta = 0.1, \dots, 1.0$.
+
+```{r figure-3, fig.height = 4.2}
+ev_60 <- rxode2::et(id = seq_along(betas)) |>
+  rxode2::et(seq(0, 60, by = 0.25)) |>
+  as.data.frame()
+ev_60$cmt <- "tumor_pos"
+
+params_byst <- data.frame(
+  id = seq_along(betas),
+  beta_agpos = betas,
+  kin = 1,
+  kout = 2,
+  c0 = 200
+)
+
+sim_byst <- rxode2::rxSolve(mod_base, events = ev_60, params = params_byst,
+                            rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_byst |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::mutate(
+    beta_label = factor(sprintf("%.1f", beta_agpos)),
+    t1_pct = 100 * (tumor_pos / (beta_agpos * 1000) - 1)
+  )
+
+# Verify symmetry property reported in Results: beta = a and beta = 1 - a give
+# nearly identical total tumor trajectories T1 + T2
+t60_b01 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 0.1) < 1e-9 & sim_byst$time == 60]
+t60_b09 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 0.9) < 1e-9 & sim_byst$time == 60]
+t60_b10 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 1.0) < 1e-9 & sim_byst$time == 60]
+stopifnot(abs(t60_b01 - t60_b09) / t60_b01 < 0.05)
+stopifnot(t60_b10 < 200 && t60_b10 > 170)
+
+df_fig3 <- dplyr::bind_rows(
+  sim_byst |> dplyr::transmute(panel = "(a) T1 (mm^3)", time, value = tumor_pos, beta_label),
+  sim_byst |> dplyr::transmute(panel = "(b) Normalized T1 (%)", time, value = t1_pct, beta_label),
+  sim_byst |> dplyr::transmute(panel = "(c) Normalized T1 + T2 (%)", time, value = tumor_total_pct, beta_label)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "(a) T1 (mm^3)",
+    "(b) Normalized T1 (%)",
+    "(c) Normalized T1 + T2 (%)"
+  )))
+
+ggplot(df_fig3, aes(x = time, y = value, colour = beta_label)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Tumor size / % change",
+    colour = "beta",
+    title = "Figure 3 -- Ag+ and total tumor growth dynamics (C0 = 200 nM, k = 2)",
+    caption = "Replicates Figure 3 of Byun and Jung (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 -- Bystander-killing comparison (immediate logistic TGI)
+
+Replicates Figure 4 of Byun and Jung (2019): (a) total tumor size without
+bystander killing ($T_3 + T_4$, $k_{out} = 0$); (b) total tumor size with
+bystander killing ($T_1 + T_2$, $k_{out} = 2$); and (c) relative bystander-killing
+benefit $(T_3 + T_4 - (T_1 + T_2)) / T_0$.
+
+```{r figure-4, fig.height = 4.2}
+params_nobyst <- data.frame(
+  id = seq_along(betas),
+  beta_agpos = betas,
+  kin = 1,
+  kout = 0,
+  c0 = 200
+)
+
+sim_nobyst <- rxode2::rxSolve(mod_base, events = ev_60, params = params_nobyst,
+                              rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_nobyst |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+
+df_fig4_cmp <- dplyr::inner_join(
+  sim_byst |> dplyr::select(time, beta_agpos, beta_label, t_with = tumor_total),
+  sim_nobyst |> dplyr::select(time, beta_agpos, t_without = tumor_total),
+  by = c("time", "beta_agpos")
+) |>
+  dplyr::mutate(rel_diff = (t_without - t_with) / 1000)
+
+# Verify paper claim for beta = 0.7: bystander benefit turns positive around day 30
+b07_d30 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 30)
+b07_d60 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 60)
+stopifnot(abs(b07_d30$rel_diff) < 0.10)
+stopifnot(b07_d60$rel_diff > 0.40)
+
+# At beta = 1.0 (100% Ag+), retaining payload inside cells (kout = 0) yields stronger TGI
+b10_d60 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 1.0) < 1e-9, time == 60)
+stopifnot(b10_d60$t_without < b10_d60$t_with)
+
+df_fig4_long <- dplyr::bind_rows(
+  df_fig4_cmp |> dplyr::transmute(panel = "(a) Without bystander T3 + T4", time, value = t_without, beta_label),
+  df_fig4_cmp |> dplyr::transmute(panel = "(b) With bystander T1 + T2", time, value = t_with, beta_label),
+  df_fig4_cmp |> dplyr::transmute(panel = "(c) (T3+T4 - (T1+T2)) / T0", time, value = rel_diff, beta_label)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "(a) Without bystander T3 + T4",
+    "(b) With bystander T1 + T2",
+    "(c) (T3+T4 - (T1+T2)) / T0"
+  )))
+
+ggplot(df_fig4_long, aes(x = time, y = value, colour = beta_label)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Tumor size (mm^3) / relative ratio",
+    colour = "beta",
+    title = "Figure 4 -- Bystander-killing effect in immediate logistic TGI model",
+    caption = "Replicates Figure 4 of Byun and Jung (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 -- Age-structured Erlang delay TGI model
+
+Replicates Figure 5 of Byun and Jung (2019) using
+`Byun_2019_adc_bystander_delay_qsp` ($\theta = 0.1\text{ day}$, $n = 3$ Erlang
+stages): (a) without bystander killing ($T_3 + T_4$, $k_{out} = 0$); (b) with
+bystander killing ($T_1 + T_2$, $k_{out} = 2$); and (c) relative bystander
+benefit $(T_3 + T_4 - (T_1 + T_2)) / T_0$.
+
+```{r figure-5, fig.height = 4.2}
+ev_60_fine <- rxode2::et(id = seq_along(betas)) |>
+  rxode2::et(c(seq(0, 2, by = 0.05), seq(2.5, 60, by = 0.5))) |>
+  as.data.frame()
+ev_60_fine$cmt <- "tumor_pos"
+
+sim_d_byst <- rxode2::rxSolve(mod_delay, events = ev_60_fine, params = params_byst,
+                              rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_byst |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+
+sim_d_nobyst <- rxode2::rxSolve(mod_delay, events = ev_60_fine, params = params_nobyst,
+                                rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(params_nobyst |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+
+df_fig5_cmp <- dplyr::inner_join(
+  sim_d_byst |> dplyr::select(time, beta_agpos, beta_label, t_with = tumor_total),
+  sim_d_nobyst |> dplyr::select(time, beta_agpos, t_without = tumor_total),
+  by = c("time", "beta_agpos")
+) |>
+  dplyr::mutate(rel_diff = (t_without - t_with) / 1000)
+
+# Verify key quantitative landmarks of Figure 5 (n = 3 Erlang stages):
+# 1. Initial growth delay peaks around 1300-1360 mm^3 in the first 1-2 days
+peak_b01 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$beta_agpos - 0.1) < 1e-9 & df_fig5_cmp$time <= 2])
+peak_b10 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$beta_agpos - 1.0) < 1e-9 & df_fig5_cmp$time <= 2])
+stopifnot(peak_b01 > 1320 && peak_b01 < 1380)
+stopifnot(peak_b10 > 1280 && peak_b10 < 1340)
+
+# 2. Day-60 total tumor volume landmarks in Fig. 5b:
+#    beta = 1.0 -> ~251 mm^3; beta = 0.7 (~1201) exceeds beta = 0.5 (~1185)
+d60_5 <- df_fig5_cmp |> dplyr::filter(time == 60)
+v_b10 <- d60_5$t_with[abs(d60_5$beta_agpos - 1.0) < 1e-9]
+v_b07 <- d60_5$t_with[abs(d60_5$beta_agpos - 0.7) < 1e-9]
+v_b05 <- d60_5$t_with[abs(d60_5$beta_agpos - 0.5) < 1e-9]
+stopifnot(v_b10 > 240 && v_b10 < 265)
+stopifnot(v_b07 > v_b05 && abs(v_b07 - 1201) < 5)
+
+df_fig5_long <- dplyr::bind_rows(
+  df_fig5_cmp |> dplyr::transmute(panel = "(a) Without bystander T3 + T4", time, value = t_without, beta_label),
+  df_fig5_cmp |> dplyr::transmute(panel = "(b) With bystander T1 + T2", time, value = t_with, beta_label),
+  df_fig5_cmp |> dplyr::transmute(panel = "(c) (T3+T4 - (T1+T2)) / T0", time, value = rel_diff, beta_label)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "(a) Without bystander T3 + T4",
+    "(b) With bystander T1 + T2",
+    "(c) (T3+T4 - (T1+T2)) / T0"
+  )))
+
+ggplot(df_fig5_long, aes(x = time, y = value, colour = beta_label)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Tumor size (mm^3) / relative ratio",
+    colour = "beta",
+    title = "Figure 5 -- Initial tumor growth delay in age-structured Erlang model (n = 3, theta = 0.1 day)",
+    caption = "Replicates Figure 5 of Byun and Jung (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Quantitative summary table
+
+```{r summary-table}
+tab_summary <- dplyr::inner_join(
+  df_fig4_cmp |>
+    dplyr::filter(time == 60, beta_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
+    dplyr::select(beta_agpos, imm_no_byst = t_without, imm_with_byst = t_with, imm_ratio = rel_diff),
+  df_fig5_cmp |>
+    dplyr::filter(time == 60, beta_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
+    dplyr::select(beta_agpos, del_no_byst = t_without, del_with_byst = t_with, del_ratio = rel_diff),
+  by = "beta_agpos"
+)
+
+tab_summary |>
+  dplyr::rename(
+    "beta (Ag+ fraction)" = beta_agpos,
+    "Immediate T3+T4 d60 (mm^3)" = imm_no_byst,
+    "Immediate T1+T2 d60 (mm^3)" = imm_with_byst,
+    "Immediate ratio d60" = imm_ratio,
+    "Delayed T3+T4 d60 (mm^3)" = del_no_byst,
+    "Delayed T1+T2 d60 (mm^3)" = del_with_byst,
+    "Delayed ratio d60" = del_ratio
+  ) |>
+  knitr::kable(
+    digits = c(1, 1, 1, 3, 1, 1, 3),
+    caption = "Day-60 total tumor volume and relative bystander-killing ratio across representative Ag+ fractions (C0 = 200 nM, k = 2)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Two model files for the two TGI formulations**: Byun and Jung (2019)
+  present both an immediate logistic TGI system (Eqs. 1--2, used for Figures
+  2--4) and an age-structured Erlang transit-chain extension (Eqs. 2--3, used
+  for Figure 5). Because the two ODE systems have distinct state dimensions
+  (5 vs. 11 states) and cannot be collapsed without numerical stiffness, both
+  are packaged as separate models (`Byun_2019_adc_bystander_qsp` and
+  `Byun_2019_adc_bystander_delay_qsp`) linked to this single vignette.
+- **Erlang shape parameter $n = 3$ inferred from Figure 5**: The paper prints
+  the Erlang stage time constant $\theta = 0.1\text{ day}$ and writes Eq. (3)
+  for general integer $n = 2, 3, \dots$, but does not state the specific integer
+  $n$ used to plot Figure 5. Numerical testing across $n \in \{1, 2, 3, 4, 5, 10\}$
+  shows that $n = 3$ uniquely reproduces all three panels of Figure 5 (peak
+  tumor size ~1350 mm^3 at day ~0.85, $\beta = 0.1$ nadir ~877 mm^3 and day-60
+  volume ~1028 mm^3, the $\beta = 0.7$ / $\beta = 0.5$ crossing near day 55 to
+  1201 vs. 1185 mm^3, $\beta = 1.0$ day-60 volume ~251 mm^3, and Figure 5c
+  extrema +0.851 and -0.475).
+- **Initial condition $F_\phi^1(0) = c E_0 T_0$ preserved verbatim**: As noted
+  in the dimensional analysis table, the printed initial condition
+  $F_\phi^1(0) = c E_0 T_{i,0}$ omits a factor of $\theta = 0.1\text{ day}$
+  relative to the steady-state transit-compartment value
+  $\theta c E_0 T_{i,0}$. Preserving the paper's exact expression reproduces the
+  sharp initial growth jump from 1000 to ~1350 mm^3 in Figure 5a--b.
+- **Independent carrying capacities $T_{max}$**: In Eq. (1), each subpopulation
+  uses its own logistic factor $1 - T_i / T_{max}$ rather than a shared
+  $1 - (T_1 + T_2) / T_{max}$. Independent $1 - T_i / T_{max}$ matches every
+  curve of Figures 3, 4, and 5 (for example, $T_1(60) = 728.8\text{ mm}^3$ and
+  $T_1(60) + T_2(60) = 962.7\text{ mm}^3$ at $\beta = 0.1$ in Figures 3a and
+  4b), whereas a shared $T_{max}$ substantially under-predicts tumor volume.
+- **Source arithmetic typo in $k_{out}/k_{in}$**: In Methods and Results, the
+  paper converts $k_{out} = 4.122 \times 10^{-2}\text{ min}^{-1}$ to
+  $5.9357 \times 10^4\text{ day}^{-1}$ (a factor-of-1000 typo for $59.357\text{ day}^{-1}$)
+  and writes $k = k_{out}/k_{in} \approx 2.0442$ (which is actually $k_{in}/k_{out}$),
+  before setting the simulation defaults to $k_{in} = 1\text{ day}^{-1}$ and
+  $k = k_{out}/k_{in} = 2$ (so $k_{out} = 2\text{ day}^{-1}$). The packaged
+  models encode the authors' actual simulation parameters ($k_{in} = 1$,
+  $k_{out} = 2\text{ day}^{-1}$) that generate Figures 2--5.
+- **Deterministic QSP model**: No inter-individual variability or residual
+  error is estimated or reported in Byun and Jung (2019), so no `eta` or error
+  terms are included. All parameters are wrapped in `fixed()` and scenario
+  sweeps (`beta_agpos`, `kout`, `c0`) are supplied via `rxSolve(..., params = ...)`.
+- **Errata check**: The PMC JATS XML (last updated 2026-02-24) carries no
+  linked correction or erratum notice as of 2026-12-25.

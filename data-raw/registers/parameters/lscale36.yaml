@@ -1,0 +1,15 @@
+names:
+- lscale36
+- lshape36
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lscale36: log-transformed scale parameter of progression-to-death transition hazard
+    in an oncology multi-state model.
+  lshape36: log-transformed shape parameter of progression-to-death transition hazard
+    in an oncology multi-state model.
+example_models:
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2026_sunitinib_multistate.R
+gloss: canonical parameters shared by the Liu 2023 and Liu 2026 models
+section: Parameters shared within one model lineage

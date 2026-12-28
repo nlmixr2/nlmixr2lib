@@ -1,0 +1,464 @@
+---
+title: "TB501 transwell barrier diffusion (Tarnoki-Zach 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TB501 transwell barrier diffusion (Tarnoki-Zach 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("TarnokiZach_2023_tb501_invitro"))$reference`
+* Description: `r rxode2::rxode(readModelDb("TarnokiZach_2023_tb501_invitro"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics15112646> (open access, PMC10675510)
+* Authors' code and data: <https://osf.io/sc3wq>
+
+Tarnoki-Zach 2023 measured the passage of TB501, a dUTPase-targeting
+antimycobacterial drug candidate, across a VERO E6 kidney-epithelial
+monolayer grown on a transwell insert. The basolateral medium was collected
+and replaced every 30 min for 6 h by an automated millifluidic system. The
+paper has two modelling layers:
+
+1. A **sampling-correction model** (Equations 3-17, Tables 1-2): a
+   discrete-time recurrence over sample index that accounts for drug adsorbed
+   to the plastic and left behind in droplets, and is inverted to estimate
+   the true amount `I_i` that crossed the barrier in each 30-min period
+   (Figure 4b).
+2. A **barrier diffusion model** (Equations 18-28, Table 3): drug partitions
+   into the apical cell membrane, diffuses across the cell layer, and crosses
+   the insert membrane into the basolateral medium; it was fitted to the
+   `I_i` currents (Figure 5h).
+
+The packaged model is layer 2. Layer 1 is a data-processing step on
+measured sample sequences, not a model of drug disposition, and is
+discussed under *Assumptions and deviations*.
+
+# Population
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("TarnokiZach_2023_tb501_invitro"))
+str(ui$population)
+```
+
+Three VERO E6 transwell cultures (Section 3.4) were dosed with 5 nmol TB501
+in the 500 uL apical medium (10 uM). The Table 3 parameters were fitted to
+the currents deconvolved from the **mean** of the three sample sequences, so
+the model describes one typical culture and carries no between-culture or
+residual variability.
+
+# Model structure
+
+With `ca` and `cb` the apical and basolateral medium concentrations and
+`c(h, t)` the concentration inside the cell layer (thickness `H`, area `A`):
+
+* apical membrane boundary, Langmuir equilibrium: `c(hA) = Kcell * ca`
+  (Equation 19);
+* inside the layer, Fick's second law: `dc/dt = D * d2c/dh2` (Equation 20);
+* basal boundary, the diffusive current reaching the basal membrane equals
+  the current across the insert membrane:
+  `J = -A D dc/dh |hB = P0 A (cB / Kcell - cb)` (Equation 21);
+* well-mixed media: `Vb dcb/dt = J` (Equation 22) and
+  `Va dca/dt = A D dc/dh |hA - A M` (Equation 23);
+* at every sampling time the basolateral amount `cb Vb` is stored as the
+  transwell current `J_i` and `cb` is set to zero (Equations 27-28).
+
+The authors solved the system with an explicit finite-difference scheme on
+20 nodes spaced `H / 20` (deposited notebook `math/cell-sim-4.ipynb`); the
+packaged model keeps that grid and integrates it with LSODA. Node 1 and
+node 20 are algebraic (`c_slab1`, `c_slab20`); nodes 2-19 are the ODE states
+`monolayer_slab2` ... `monolayer_slab19`. Each sampling event is a
+replace-with-zero record (`evid = 5`) on `basolateral`, placed 1e-6 min after
+the observation record so the observation reads the amount collected.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `Kcell` (`lkp_monolayer`) | 250 | Table 3; fitted |
+| `D` (`ldmonolayer`) | 1.8 um^2/min | Table 3; fitted (deposited fit 1.829) |
+| `P0` (`perminsert`) | 5.33 mm/h, fixed | Table 3; `k3 = 5.33` mm^3/min over 60 mm^2 in `cell-sim-4` |
+| `H` (`thmonolayer`) | 10 um, fixed | Table 3; Section 3.5 (fixed from histology) |
+| `M` (`lmetflux`) | 0.2442 nmol/h/cm^2 | `cell-sim-4` fitted `w = 4.884e-3` uM/min, converted with Equation 23; Table 3 prints 0.81 (see *Assumptions and deviations*) |
+| `A` (`sainsert`) | 0.6 cm^2 | Section 2.2, Section 3.3 |
+| `Va` (`v_apical`) | 0.5 mL | Equation 17; `cell-sim-4` `h_a = 500 / A` |
+| `Vb` (`v_basolateral`) | 1.7 mL | `cell-sim-4` `h_b = h_a * 1.7 / 0.5` |
+| Boundary at apical membrane | `Kcell * ca` | Equation 19 |
+| Diffusion in the layer | `dc/dt = D d2c/dh2` | Equation 20 |
+| Basal boundary node | quasi-steady flux balance | Equation 21; `cell-sim-4` `c[-1]` update |
+| Media balances | `Vb dcb/dt = J`, `Va dca/dt = ... - A M` | Equations 22-23; `cell-sim-4` `c_a`, `c_b` updates |
+| Sampling | store `cb Vb`, reset `cb = 0` | Equations 27-28 |
+| Grid | 20 nodes, spacing `H / 20` | `cell-sim-4` `Nx = 20`, `dx = L / Nx` |
+| Dose | 5 nmol (10 uM in 500 uL) | Section 3.4; `cell-sim-4` `c_a = 10` |
+
+# Simulation helpers
+
+```{r helpers}
+mod <- rxode2::rxode(readModelDb("TarnokiZach_2023_tb501_invitro"))
+
+sample_times <- seq(30, 360, by = 30)
+
+# One culture: 5 nmol into the apical medium at time 0, basolateral medium
+# collected (observation) and replaced (evid = 5, amount 0) every 30 min.
+make_events <- function(times = sample_times, dose = 5) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose, cmt = "apical", evid = 1L),
+    data.frame(id = 1L, time = times + 1e-6, amt = 0, cmt = "basolateral", evid = 5L),
+    data.frame(id = 1L, time = times, amt = NA_real_, cmt = "basolateral", evid = 0L)
+  ) |>
+    dplyr::arrange(time)
+}
+
+solve_samples <- function(params = NULL, ...) {
+  out <- rxode2::rxSolve(mod, make_events(), params = params, returnType = "data.frame", ...)
+  out$sample <- seq_len(nrow(out))
+  out
+}
+
+# Values the deposited notebook used for its own runs (Table 3 to full
+# precision; Table 3 rounds D to 1.8)
+asrun <- c(
+  lkp_monolayer = log(250), ldmonolayer = log(1.829), perminsert = 5.33,
+  thmonolayer = 10, lmetflux = log(4.884e-3 * 0.5 * 60 / 0.6)
+)
+```
+
+# Reproduction of the authors' simulation
+
+The deposited notebook writes its simulated sample sequences to plain-text
+files (`math/cell-sim-4/*.dat`). The tables below are those files, copied
+verbatim: `sim` is the run with the fitted parameters, and the `D`, `K`,
+`L` and `P` runs are Figure 5d-g, which vary one parameter at a time.
+
+```{r deposited}
+py_sens <- data.frame(
+  sample = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12),
+  D1 = c(0.00000000, 0.43390780, 0.53114131, 0.46189060, 0.39782183, 0.34165289, 0.29200110, 0.24863658, 0.21025727, 0.17645306, 0.14667937, 0.12052836, 0.09734427),
+  D2 = c(0.0000000, 0.3052515, 0.4426378, 0.3987093, 0.3529645, 0.3114715, 0.2740118, 0.2401992, 0.2096789, 0.1821301, 0.1572637, 0.1348185, 0.1145586),
+  D3 = c(0.0000000, 0.1287701, 0.2771414, 0.2765994, 0.2570989, 0.2366821, 0.2173038, 0.1991121, 0.1820564, 0.1660685, 0.1510817, 0.1370334, 0.1238647),
+  K1 = c(0.0000000, 0.3345321, 0.5092860, 0.4555065, 0.3959385, 0.3425261, 0.2951646, 0.2531963, 0.2160086, 0.1830569, 0.1538589, 0.1279868, 0.1050618),
+  K2 = c(0.0000000, 0.2536563, 0.3802839, 0.3485154, 0.3137935, 0.2817565, 0.2523654, 0.2254073, 0.2006810, 0.1780017, 0.1571999, 0.1381202, 0.1206201),
+  K3 = c(0.0000000, 0.1712071, 0.2480183, 0.2330034, 0.2169046, 0.2016189, 0.1871377, 0.1734194, 0.1604239, 0.1481129, 0.1364505, 0.1254024, 0.1149364),
+  L1 = c(0.00000000, 0.81481159, 0.70073740, 0.56774397, 0.45753724, 0.36635319, 0.29077341, 0.22823520, 0.17641842, 0.13349580, 0.09797393, 0.06854445, 0.04417285),
+  L2 = c(0.0000000, 0.2787599, 0.4217830, 0.3836298, 0.3416306, 0.3032264, 0.2683665, 0.2367339, 0.2080302, 0.1819842, 0.1583499, 0.1369039, 0.1174437),
+  L3 = c(0.000000000, 0.002747425, 0.041789337, 0.093549631, 0.123990110, 0.138081232, 0.142421611, 0.141367471, 0.137413933, 0.131958901, 0.125780442, 0.118932467, 0.112800610),
+  P1 = c(0.0000000, 0.3663009, 0.5070709, 0.4471982, 0.3886919, 0.3366378, 0.2904460, 0.2494594, 0.2130915, 0.1808219, 0.1521888, 0.1267823, 0.1042389),
+  P2 = c(0.0000000, 0.2787599, 0.4217830, 0.3836298, 0.3416306, 0.3032264, 0.2683665, 0.2367339, 0.2080302, 0.1819842, 0.1583499, 0.1369039, 0.1174437),
+  P3 = c(0.0000000, 0.1889186, 0.3111358, 0.2948926, 0.2705340, 0.2472237, 0.2254568, 0.2051659, 0.1862531, 0.1686250, 0.1521942, 0.1368796, 0.1226052),
+  sim = c(0.0000000, 0.2787599, 0.4217830, 0.3836298, 0.3416306, 0.3032264, 0.2683665, 0.2367339, 0.2080302, 0.1819842, 0.1583499, 0.1369039, 0.1174437)
+)
+
+py_profile <- data.frame(
+  node = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19),
+  t1 = c(2402.324297000, 1934.609674000, 1490.336022000, 1095.030278000, 765.362000100, 507.638696900, 318.795690200, 189.152758000, 105.816789700, 55.698332540, 27.527329340, 12.745993300, 5.516578156, 2.226261319, 0.835449065, 0.290678319, 0.093480210, 0.027808287, 0.008212101, 0.004887824),
+  t10 = c(2176.9604, 2051.7717, 1925.7384, 1799.8909, 1675.2391, 1552.7552, 1433.3572, 1317.8948, 1207.1363, 1101.7580, 1002.3355, 909.3378, 823.1224, 743.9343, 671.9046, 607.0532, 549.2908, 498.4238, 454.1590, 416.1098),
+  t60 = c(1782.1709, 1732.7499, 1682.6188, 1631.8096, 1580.3542, 1528.2851, 1475.6350, 1422.4370, 1368.7240, 1314.5293, 1259.8864, 1204.8286, 1149.3893, 1093.6019, 1037.4999, 981.1165, 924.4850, 867.6385, 810.6100, 753.4325)
+)
+
+fig5h_current <- data.frame(
+  sample = c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13),
+  I = c(0.2853604, 0.4259290, 0.3961279, 0.3141839, 0.2850418, 0.2875415, 0.2340396, 0.1985026, 0.1875434, 0.1739344, 0.1362056, 0.1119930, 0.1316990)
+)
+
+```
+
+```{r reproduce-sim}
+py_sim <- py_sens$sim[-1]
+sim_fit <- solve_samples(asrun)
+chk_fit <- data.frame(
+  sample = sim_fit$sample,
+  time_min = sim_fit$time,
+  authors_code = py_sim,
+  packaged = sim_fit$basolateral
+) |>
+  dplyr::mutate(pct_diff = 100 * (packaged / authors_code - 1))
+knitr::kable(chk_fit, digits = c(0, 0, 4, 4, 2))
+
+# The deposited code integrates with explicit Euler steps of 0.034 min and
+# stores a sample at the first step past each sampling time; the packaged
+# model uses LSODA. The difference is concentrated in the first sample,
+# which spans the steep initial transient.
+stopifnot(
+  abs(chk_fit$pct_diff[1]) < 2,
+  max(abs(chk_fit$pct_diff[-1])) < 0.5
+)
+```
+
+## Figure 5d-g: one-parameter sensitivity runs
+
+```{r sensitivity}
+runs <- list(
+  D1 = c(ldmonolayer = log(3)), D2 = c(ldmonolayer = log(2)), D3 = c(ldmonolayer = log(1)),
+  K1 = c(lkp_monolayer = log(500)), K2 = c(lkp_monolayer = log(200)), K3 = c(lkp_monolayer = log(100)),
+  L1 = c(thmonolayer = 3), L2 = c(thmonolayer = 10), L3 = c(thmonolayer = 30),
+  P1 = c(perminsert = 10.66), P2 = c(perminsert = 5.33), P3 = c(perminsert = 2.66)
+)
+run_labels <- c(
+  D1 = "D = 3 um^2/min", D2 = "D = 2 um^2/min", D3 = "D = 1 um^2/min",
+  K1 = "Kcell = 500", K2 = "Kcell = 200", K3 = "Kcell = 100",
+  L1 = "H = 3 um", L2 = "H = 10 um", L3 = "H = 30 um",
+  P1 = "P0 = 10.66 mm/h", P2 = "P0 = 5.33 mm/h", P3 = "P0 = 2.66 mm/h"
+)
+sens <- dplyr::bind_rows(lapply(names(runs), function(nm) {
+  p <- asrun
+  p[names(runs[[nm]])] <- runs[[nm]]
+  s <- solve_samples(p)
+  data.frame(
+    run = nm,
+    panel = substr(nm, 1, 1),
+    label = run_labels[[nm]],
+    sample = s$sample,
+    packaged = s$basolateral,
+    authors_code = py_sens[[nm]][-1]
+  )
+}))
+sens$pct_diff <- 100 * (sens$packaged / sens$authors_code - 1)
+
+sens |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(
+    first_sample_pct = pct_diff[sample == 1],
+    max_abs_pct_later = max(abs(pct_diff[sample > 1])),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    Run = label,
+    "Sample 1, % difference" = first_sample_pct,
+    "Samples 2-12, max abs % difference" = max_abs_pct_later
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  max(abs(sens$pct_diff[sens$sample == 1])) < 3,
+  max(abs(sens$pct_diff[sens$sample > 1])) < 1
+)
+```
+
+```{r sensitivity-plot, fig.height = 6}
+panel_names <- c(D = "(d) diffusivity", L = "(e) layer thickness", K = "(f) affinity", P = "(g) insert permeability")
+ggplot(sens, aes(sample, packaged, colour = label)) +
+  geom_line() +
+  geom_point(aes(y = authors_code), shape = 1) +
+  facet_wrap(~ panel_names[panel]) +
+  labs(
+    x = "Sample (30-min period)", y = "TB501 collected (nmol)", colour = NULL,
+    caption = "Replicates Figure 5d-g of Tarnoki-Zach 2023. Lines: packaged model; circles: deposited code."
+  ) +
+  theme_bw()
+```
+
+## Figure 5c: concentration profile across the cell layer
+
+The deposited notebook draws Figure 5c from a run with `D = 2 um^2/min` and
+no metabolism, sampled at 1, 10 and 60 min before any medium is collected.
+
+```{r profile}
+ev_prof <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 5, cmt = "apical", evid = 1L),
+  data.frame(id = 1L, time = c(1, 10, 60), amt = NA_real_, cmt = "apical", evid = 0L)
+)
+p_prof <- asrun
+p_prof[["ldmonolayer"]] <- log(2)
+p_prof[["lmetflux"]] <- -Inf
+s_prof <- rxode2::rxSolve(mod, ev_prof, params = p_prof, returnType = "data.frame")
+slab_cols <- paste0("monolayer_slab", 2:19)
+prof <- dplyr::bind_rows(lapply(seq_len(nrow(s_prof)), function(k) {
+  data.frame(
+    time = s_prof$time[k],
+    node = 1:20,
+    depth_um = (0:19) * 10 / 20,
+    packaged = c(s_prof$c_slab1[k], unlist(s_prof[k, slab_cols]), s_prof$c_slab20[k]),
+    authors_code = py_profile[[k + 1]]
+  )
+}))
+prof$diff_pct_of_boundary <- 100 * (prof$packaged - prof$authors_code) / max(prof$authors_code)
+
+ggplot(prof, aes(depth_um, packaged, colour = factor(time))) +
+  geom_line() +
+  geom_point(aes(y = authors_code), shape = 1) +
+  labs(
+    x = "Depth below the apical membrane (um)", y = "TB501 in the cell layer (uM)",
+    colour = "Time (min)",
+    caption = "Replicates Figure 5c of Tarnoki-Zach 2023. Lines: packaged model; circles: deposited code."
+  ) +
+  theme_bw()
+
+prof |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(max_abs_diff = max(abs(diff_pct_of_boundary)), .groups = "drop") |>
+  dplyr::rename("Time (min)" = time, "Max abs difference (% of apical boundary value)" = max_abs_diff) |>
+  knitr::kable(digits = 3)
+
+# The paper's statement that a linear profile forms within minutes: at
+# 60 min a straight line through the 20 nodes explains essentially all of
+# the variation.
+prof60 <- prof[prof$time == 60, ]
+r2_60 <- summary(stats::lm(packaged ~ depth_um, data = prof60))$r.squared
+r2_60
+stopifnot(
+  max(abs(prof$diff_pct_of_boundary)) < 1,
+  r2_60 > 0.99
+)
+```
+
+# Figure 5h: fit to the VERO E6 transwell currents
+
+Figure 5h compares the model with the transwell currents `I_i` deconvolved
+from the mean of the three VERO E6 sample sequences. Those currents are the
+`I` column of the deposited fit table `tests/vero-fit-1.csv`, copied
+verbatim above (`fig5h_current`). The deposited fit compares the first 12
+simulated samples with the first 12 currents.
+
+```{r fig5h}
+sim_tab3 <- solve_samples()
+fig5h <- data.frame(
+  sample = 1:12,
+  time_min = sample_times,
+  current = fig5h_current$I[1:12],
+  packaged = sim_tab3$basolateral
+)
+sse_tab3 <- sum((fig5h$packaged - fig5h$current)^2)
+
+# Table 3 prints M = 0.81 nmol/h/cm^2; Equation 23 with Va = 0.5 mL turns
+# that into a loss of 0.0162 uM/min, 3.3-fold the deposited fit.
+sim_m081 <- solve_samples(c(lmetflux = log(0.81)))
+fig5h$packaged_m081 <- sim_m081$basolateral
+sse_m081 <- sum((fig5h$packaged_m081 - fig5h$current)^2)
+c(sse_packaged = sse_tab3, sse_table3_m081 = sse_m081)
+
+fig5h |>
+  dplyr::rename(
+    Sample = sample, "Time (min)" = time_min, "Deconvolved current (nmol)" = current,
+    "Packaged model (nmol)" = packaged, "With M = 0.81 (nmol)" = packaged_m081
+  ) |>
+  knitr::kable(digits = 4)
+
+# The deposited fit reports an objective of 0.00206 nmol^2 at D = 1.829;
+# the Table 3 rounding of D to 1.8 gives a similar value. Reading M = 0.81
+# through Equation 23 misses the tail by up to 0.1 nmol per sample.
+stopifnot(
+  sse_tab3 < 0.005,
+  sse_m081 > 10 * sse_tab3
+)
+
+fig5h |>
+  tidyr::pivot_longer(c(packaged, packaged_m081), names_to = "model", values_to = "pred") |>
+  dplyr::mutate(model = dplyr::recode(model,
+    packaged = "Packaged model (as-run M)",
+    packaged_m081 = "M = 0.81 nmol/h/cm^2 via Equation 23"
+  )) |>
+  ggplot(aes(time_min, pred, colour = model)) +
+  geom_line() +
+  geom_point(aes(y = current), colour = "black") +
+  labs(
+    x = "Time (min)", y = "TB501 per 30-min sample (nmol)", colour = NULL,
+    caption = "Replicates Figure 5h of Tarnoki-Zach 2023. Points: deconvolved VERO E6 currents."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Mass balance and overall permeability
+
+PKNCA does not apply: the model has no plasma concentration-time profile, and
+its output is a sequence of collected amounts. The checks below replace it.
+
+Every nanomole of the 5 nmol dose is either in the apical medium, in the
+cell layer, in the basolateral medium, in an earlier collected sample, or
+metabolised at the constant rate `M A`.
+
+```{r mass-balance}
+sim_mb <- solve_samples(rtol = 1e-10, atol = 1e-12)
+metflux <- exp(mod$theta[["lmetflux"]])
+area <- mod$theta[["sainsert"]]
+mb <- sim_mb |>
+  dplyr::mutate(
+    collected_before = cumsum(basolateral) - basolateral,
+    metabolised = metflux * area / 60 * time,
+    total = apical + Nmonolayer + basolateral + collected_before + metabolised
+  )
+mb |>
+  dplyr::select(time, apical, Nmonolayer, basolateral, collected_before, metabolised, total) |>
+  dplyr::rename(
+    "Time (min)" = time, "Apical (nmol)" = apical, "Cell layer (nmol)" = Nmonolayer,
+    "Basolateral (nmol)" = basolateral, "Collected earlier (nmol)" = collected_before,
+    "Metabolised (nmol)" = metabolised, "Total (nmol)" = total
+  ) |>
+  knitr::kable(digits = 4)
+# Same-solve identity: only integrator error separates the two sides.
+stopifnot(max(abs(mb$total - 5)) < 1e-6)
+```
+
+Equation 26 combines the Table 3 parameters into the overall permeability of
+the cell layer plus insert, which the paper (Section 4.4) gives as
+"P approximately 2 mm/h".
+
+```{r permeability}
+th <- mod$theta
+d_mm2_h <- exp(th[["ldmonolayer"]]) * 1e-6 * 60
+h_mm <- th[["thmonolayer"]] * 1e-3
+kcell <- exp(th[["lkp_monolayer"]])
+p0 <- th[["perminsert"]]
+p_overall <- p0 * d_mm2_h * kcell / (h_mm * p0 + d_mm2_h * kcell)
+p_overall
+stopifnot(abs(p_overall - 1.79) < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Metabolic rate `M`.** Table 3 prints `M = 0.81 nmol/h cm^2`. The
+  deposited fit (`cell-sim-4`) estimates the metabolic loss as
+  `w = 4.884e-3 uM/min` subtracted from the apical concentration, which by
+  Equation 23 (`Va = 0.5 mL`, `A = 0.6 cm^2`) is `M = 0.2442 nmol/h/cm^2`.
+  The packaged model uses the as-run 0.2442: it reproduces the deposited
+  simulation and the Figure 5h fit, while 0.81 read through Equation 23
+  misses the Figure 5h currents (SSE more than ten times larger, above). The
+  printed 0.81 is close to `w * Vb / A` with `Vb = 1.7 mL` (0.83), which
+  suggests the conversion used the basolateral rather than the apical
+  volume. The Discussion's comparison of 0.81 with the 0.5 nmol/h cm^2
+  intercept of Figure 4d therefore refers to the printed value.
+* **Basolateral volume.** Equation 17 gives `Vb = 110 uL`, but that is the
+  basal sub-volume under the insert used by the sampling-correction model.
+  The barrier model's well-mixed basolateral compartment is 1.7 mL in the
+  deposited code (`h_b = h_a * 1.7 / 0.5`); the Methods load 1.8 mL into the
+  basolateral compartment. The packaged model uses 1.7 mL, as fitted.
+* **Diffusivity.** Table 3 rounds the fitted `D = 1.829 um^2/min` to 1.8;
+  the packaged model uses the printed 1.8, and the reproduction checks above
+  pass the deposited 1.829 explicitly.
+* **Grid.** The packaged model keeps the authors' 20-node grid with spacing
+  `H / 20`, so the outermost nodes are `0.95 H` apart rather than `H`. The
+  fitted `D` belongs to this discretisation; changing the node count would
+  change the meaning of `D` slightly, so it is not offered as an option.
+* **Metabolism is zero-order and unbounded.** The apical medium loses
+  `M A` per unit time whatever its concentration (Equation 23). Over the
+  6-h experiment this removes 0.88 nmol of 5 nmol; in a much longer
+  simulation the apical amount would eventually go negative, because the
+  source model has no saturation.
+* **Sampling-correction model not packaged.** Equations 3-17 (Tables 1-2)
+  describe adsorption to plastic and droplet carry-over during sample
+  collection as a recurrence over sample index, with jumps that depend on
+  the current state. It is a data-processing step used to estimate the
+  currents `I_i` from measured samples, rxode2's event system cannot express
+  its state-dependent jumps, and the barrier model was fitted to its output
+  rather than coupled to it (Discussion 4.4 leaves the joint fit to future
+  work). Its parameters are, for reference: without insert `kon = 0.034`,
+  `koff = 0.400`, `q = 0.110`; with insert `kon = 0.088`, `koff = 0.110`,
+  `q = 0.240` (Table 1); sub-compartment model `kon_b = 0.410`,
+  `koff_b = 0.037`, `q_b = 0.053`, `kon_l = 0.081`, `koff_l = 0.115`,
+  `q_l = 0.246` (Table 2).
+* **Sampling events.** Each collection is a replace-with-zero dose record on
+  `basolateral` 1e-6 min after the observation record, because rxode2
+  applies a replacement before an observation at the same time.
+* **No variability.** The fit was a least-squares fit to the mean currents
+  of three cultures; no between-culture or residual variance was estimated,
+  so the model carries none.

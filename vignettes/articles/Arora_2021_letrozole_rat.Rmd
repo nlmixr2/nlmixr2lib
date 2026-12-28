@@ -83,7 +83,7 @@ The same information is available programmatically via
 | `e_sexf_cl` | log(0.21) - log(0.77) | Table 1, CLpo 0.21 mL/min (females); footnote a (0.051 L/h/kg) |
 | `lvc` (per kg) | log(3.29) L/kg | Table 1, Vss 3.29 L/kg (Rodgers-Rowland, Kp scalar 1) |
 | `lps_bbb` | log(0.84 x 0.06) L/h | Table 1, PSB 0.84 mL/min; Eq 3 (Crone-Renkin); footnote b |
-| `lvbrain` | log(0.0018) L | Table 1 footnote b, 1800 mg brain weight |
+| `lv_brain` | log(0.0018) L | Table 1 footnote b, 1800 mg brain weight |
 | `fu_plasma` | 0.4 | Table 1, fraction unbound in plasma |
 | `fu_brain` | 0.58 | Table 1, fraction unbound in brain; Methods (0.58 +/- 0.19) |
 | `kel = CLpo x F / V` | -- | Reduction: systemic CL = F x CLpo, so AUC = Dose / CLpo |

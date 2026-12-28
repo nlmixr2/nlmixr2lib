@@ -132,7 +132,7 @@ Wright_2016_allopurinol <- function() {
     # individual log-scale deviation is F_v_oxy * etalcl (perfect
     # correlation between CL and V on the log scale, magnitude scaled
     # by F).
-    F_v_oxy <- fixed(0.0355); label("Fractional shared-eta scaler from etalcl onto V/F_oxy (unitless)") # Wright 2016 Table 3: F_omegaV_oxy = 0.0355 fixed (both base and final)
+    f_v_oxy <- fixed(0.0355); label("Fractional shared-eta scaler from etalcl onto V/F_oxy (unitless)") # Wright 2016 Table 3: F_omegaV_oxy = 0.0355 fixed (both base and final)
 
     # Ka IIV. Wright 2016 Table 3: omega_Ka = 58.9% (fixed in both
     # base and final). Encoded as omega^2 = 0.589^2 = 0.347.
@@ -208,7 +208,7 @@ Wright_2016_allopurinol <- function() {
           (CRCL / ref_crcl)^e_crcl_cl *
           (FFM / ref_ffm)^e_ffm_cl *
           e_conmed_diuretic_cl^CONMED_DIURETIC
-    vc <- exp(lvc + F_v_oxy * etalcl) *
+    vc <- exp(lvc + f_v_oxy * etalcl) *
           (WT / ref_wt)^e_wt_vc
     kel <- cl / vc
 

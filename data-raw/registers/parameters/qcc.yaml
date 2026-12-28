@@ -1,0 +1,16 @@
+names:
+- qcc
+type: bare-pk
+role: Cardiac output per unit of scaled body weight; `model()` multiplies it by the
+  body-weight term to give the cardiac output `qc`. Where the source prints an absolute
+  cardiac output for the reference subject under this symbol, the label says so.
+source_aliases:
+- alias: QCC
+  note: '`QCC`.'
+  from: header
+example_models:
+- Zurlinden_2016_paracetamol.R
+- Campbell_2023_manganese_human_pbpk.R
+- Iulini_2024_pfhxs_pbpk.R
+gloss: canonical allometric cardiac-output constant
+section: Bare structural PK parameters

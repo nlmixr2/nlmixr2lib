@@ -1,0 +1,29 @@
+names:
+- RRT_CAPD_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether a continuous ambulatory
+  peritoneal dialysis (CAPD) exchange is currently dwelling. 1 during an ambulatory
+  exchange; 0 during cycler-assisted exchanges, during dry periods, and in subjects
+  not on peritoneal dialysis. Ambulatory counterpart of `RRT_CCPD_ACTIVE`.
+reference_category: 0 (no ambulatory exchange dwelling). Models that compose a CAPD
+  clearance arm should gate it by `RRT_CAPD_ACTIVE = 1`.
+source_aliases:
+- alias: CAPD
+  note: '`CAPD` -- Patel 2015 prose, Figure 1 (`CL_OC,CCPD/CAPD`) and Table 2 (`CL_OCCAPD`).
+    Same orientation, no value transformation.'
+  from: bullet
+example_models: Patel_2015_oseltamivir.R
+notes: 'See the `RRT_CCPD_ACTIVE` Notes for the full family rationale, the extracorporeal-versus-peritoneal
+  distinction, and why the two exchange types are registered as a pair of binaries.
+  One caution specific to CAPD: the osmotic agent differs across exchanges in practice
+  (dextrose versus icodextrin), and this column does NOT resolve it. Patel 2015 measured
+  both and found them comparable for oseltamivir carboxylate (geometric mean CAPD
+  clearance 0.195 L/h with icodextrin versus 0.177 L/h with dextrose), so a single
+  CAPD gate was sufficient there; a drug whose peritoneal transport does depend on
+  the osmotic agent would need a separate column rather than an overload of this one.
+  Ratified by the maintainers 2026-09-02 (PMC4386947).'
+gloss: canonical for continuous-ambulatory-peritoneal-dialysis-active indicator (time-varying
+  per-exchange gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

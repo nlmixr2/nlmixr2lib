@@ -68,11 +68,11 @@ collects them in one place.
 |------------------------------------------------------|----------------|------------------------------------------------------------------------------|
 | `kg` (glycation rate)                                | 8.37e-6 dL/mg/d | Bosch 2025 Table 2 (IGRH block); supplement S2 NONMEM $THETA(1) FIX           |
 | `lsp` (precursor pool life span)                     | 8.2 days        | Bosch 2025 Table 2; supplement S2 $THETA(4) FIX                               |
-| `ls` (typical RBC life span at reference glucose)    | 91.7 days       | Bosch 2025 Table 2; supplement S2 $THETA(3) FIX                               |
+| `mtt_rbc` (typical RBC life span at reference glucose)    | 91.7 days       | Bosch 2025 Table 2; supplement S2 $THETA(3) FIX                               |
 | `gamma_ls` (RBC life span glucose-shape exponent)    | -0.381          | Bosch 2025 Table 2; supplement S2 $THETA(2) FIX                               |
 | Reference glucose for life-span scaling              | 149 mg/dL       | Bosch 2025 supplement S2: `AGLS = (AG/149)**GAMMA`                            |
 | `propSd_Hba1c` (proportional residual SD on HbA1c %) | 0.0311          | Bosch 2025 supplement S2 $THETA(5); Table 2 reports 0.0309 (rounded)         |
-| `etalls` (IIV on log-LS, omega^2)                    | 0.00471         | Bosch 2025 supplement S2 $OMEGA = 0.0047104; Section 3.1 text "6.9% CV"      |
+| `etalmtt_rbc` (IIV on log-LS, omega^2)                    | 0.00471         | Bosch 2025 supplement S2 $OMEGA = 0.0047104; Section 3.1 text "6.9% CV"      |
 | ODE: non-glycated transit chain (12 cohorts)         | n/a            | Bosch 2025 supplement S2 $DES DADT(2..13)                                    |
 | ODE: glycated transit chain (12 cohorts)             | n/a            | Bosch 2025 supplement S2 $DES DADT(14..25)                                    |
 | Steady-state initial conditions A_0(2..25)           | n/a            | Bosch 2025 supplement S2 $PK closed-form expressions                          |
@@ -91,8 +91,8 @@ For every ODE term, the units are:
 | `nc`        | unitless          | Number of transit compartments per chain (NC = 12 in the published IGRH).                                        |
 | `lsrbc`     | days              | Per-subject typical RBC life span (exp(lls + etals)).                                                            |
 | `agls`      | unitless          | Dynamic life-span multiplier `(cag/149)^gamma_ls`; equals 1 at the reference glucose.                            |
-| `ls`        | days              | Dynamic RBC life span `lsrbc * agls`.                                                                            |
-| `ktr`       | 1/day             | Dynamic transit rate constant `nc / ls`.                                                                         |
+| `mtt_rbc`        | days              | Dynamic RBC life span `lsrbc * agls`.                                                                            |
+| `ktr`       | 1/day             | Dynamic transit rate constant `nc / mtt_rbc`.                                                                         |
 | `prec`      | unitless          | Fraction of new RBCs surviving the precursor pool unglycated `exp(-kg * cag * lsp)`.                             |
 | `hba_n*`    | (rate / 1/day)    | Each unglycated cohort holds a fractional RBC count; with `kin = 1` they are unitless dimensionless steady-state |
 |             |                   | "production-per-cohort" quantities.                                                                              |
@@ -318,7 +318,7 @@ simplified glucose driver -- there is no IGRH-level tuning here.
   $OMEGA block and the paper Section 3.1 text ("6.9% CV (18.4% RSE)")
   are internally consistent at `omega^2 = 0.00471`. The model uses the
   supplement / text value 0.00471; the Table 2 entry is treated as a
-  typographical discrepancy (see the in-file comment on `etals`).
+  typographical discrepancy (see the in-file comment on `etamtt_rbc`).
 * **Cotadutide PK and 4GI module not modelled.** The packaged model is
   the IGRH HbA1c sub-model only. Users who want the full PK -> glucose
   -> HbA1c cascade should compose this model with the upstream

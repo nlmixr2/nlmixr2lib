@@ -1,0 +1,15 @@
+names:
+- CONMED_POTASSIUM_SUPP
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was taking an oral potassium supplement (e.g. potassium chloride)
+  as a co-medication at the record, 0 = no potassium supplement. Pooled indicator.
+  Relevant to mineralocorticoid-receptor-antagonist and RAAS programmes where serum
+  potassium drives dose titration.
+reference_category: 0 (no potassium supplement).
+example_models: Eissing_2027_finerenone_potassium.R
+notes: Member of the `CONMED_<X>` family. Distinct from the `POT` covariate (measured
+  serum potassium concentration) and the `serum_k` compartment.
+gloss: canonical for concomitant potassium-supplement use indicator
+section: Formulation / assay / study

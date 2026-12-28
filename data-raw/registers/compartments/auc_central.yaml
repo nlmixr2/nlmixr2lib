@@ -1,0 +1,24 @@
+names:
+- auc_central
+role: 'Integrator state `d/dt(auc_central) <- Cc` (or the model''s central concentration
+  in its own units) that carries the cumulative area under the central-compartment
+  concentration curve from time zero. It is a bookkeeping output, not a drug pool:
+  it has no volume and nothing flows out of it. Use it when a model reports or is
+  driven by cumulative exposure (an AUC-driven PD endpoint, or AUC read directly from
+  the solve in place of trapezoidal NCA).'
+example_models:
+- Beguin_2024_carboplatin_dog.R
+- Beguin_2024_carboplatin_thrombocytopenia_dog.R
+- Cantillon_2018_brilaroxazine.R
+- Assmus_2025_benznidazole_qpcr.R
+- Aoki_2024_intratarget_microdosing_pbpk.R
+- Jones_2019_mab_human_pbpk.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: Record the units in `compartmentData` as concentration x time (`ug*h/L`, `umol*h/L`),
+  never the dosing amount. An accumulator over a different concentration takes that
+  concentration's qualifier (`auc_plasma`, `auc_free`, `auc_int_tumor`); a windowed
+  AUC (`auc_0_24`, `auc_8_16`) is not cumulative from time zero and is not this state.
+  Several models listed above declare `auc_central` in `paper_specific_compartments`,
+  which predates this entry.
+gloss: canonical cumulative plasma-AUC accumulator
+section: Standard drug-disposition compartments

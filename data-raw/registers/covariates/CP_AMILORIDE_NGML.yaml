@@ -1,0 +1,35 @@
+names:
+- CP_AMILORIDE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of amiloride (a potassium-sparing
+  diuretic) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take diuretic exposure as an external input to an Emax inhibition of the stroke-volume
+  production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2014 Equations 6 and 7, "the drug concentration in plasma";
+    values in ng/mL because Table 5 reports EC50 in ng/mL).'
+  from: bullet
+example_models: Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: enters as the Hill term of an Emax inhibition expression `EFF =
+  -emax * CP_AMILORIDE_NGML / (ec50 + CP_AMILORIDE_NGML)` inside the SV production
+  term (Snelder 2014 Equations 6 and 7). Set to 0 outside the exposure window and
+  for every animal not receiving amiloride. Reference values observed: the fitted
+  EC50 in conscious spontaneously hypertensive rats is 245 ng/mL (Snelder 2014 Table
+  5) after a single 10 mg/kg p.o. dose. Specific scope; amiloride-specific. Follows
+  the established `CP_<drug>_<units>` precedent, whose `CP_MGL` entry explicitly directs
+  new drivers to register a drug-specific member rather than overload the generic
+  name. Snelder 2014 Table 2 took the amiloride concentration-time profile from the
+  two-compartment-with-liver-compartment model of Segre et al. 1998 (Wistar rats)
+  and publishes NO PK parameter values for it; no amiloride PK model exists in the
+  nlmixr2lib registry either, so downstream users must supply this column externally.
+  Snelder 2014 Table 3 Assumption 3 states that the PK was assumed not to differ between
+  rat strains. Amiloride carries the least precise EC50 in the paper (RSE 25.1%, 95%
+  CI 125-365 ng/mL), which is unsurprising given it was studied at a single dose level
+  in three animals.'
+gloss: canonical for instantaneous amiloride plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

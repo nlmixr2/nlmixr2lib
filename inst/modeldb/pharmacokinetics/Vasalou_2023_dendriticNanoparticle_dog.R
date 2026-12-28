@@ -13,6 +13,12 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "kds",
+    "pl",
+    "ps"
+  )
+
   compartmentData <- list(
     blood_np = list(
       analyte = "nanoparticle-conjugated API",
@@ -82,8 +88,8 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     lcl      <- fixed(log(1.5))      ; label("Released API clearance CL (L/h/kg)")                      # S3 CL_dog = 1.5 (NCA); Table 2 in-vivo blood CL = 1.5
     v_liver  <- fixed(0.048)         ; label("Liver volume VL (L/kg)")                                  # S3 VL_dog; Table 4 = 0.048 (physiological, Davies et al [5])
     v_spleen <- fixed(0.0036)        ; label("Spleen volume VS (L/kg)")                                 # S3 VS_dog; Table 4 = 0.0036
-    qbl_o    <- fixed(3.3)           ; label("Liver to blood flow rate QBL,o (L/h/kg)")                 # S3 QPLO_dog; Table 4 = 3.3 (physiological)
-    qbs      <- fixed(0.15)          ; label("Blood/spleen flow rate QBS (L/h/kg)")                     # S3 QPS_dog; Table 4 = 0.15
+    q_liver_blood    <- fixed(3.3)           ; label("Liver to blood flow rate QBL,o (L/h/kg)")                 # S3 QPLO_dog; Table 4 = 3.3 (physiological)
+    q_blood_spleen      <- fixed(0.15)          ; label("Blood/spleen flow rate QBS (L/h/kg)")                     # S3 QPS_dog; Table 4 = 0.15
     bmaxl    <- fixed(85.9)          ; label("Max binding capacity in liver BmaxL (ng/mL)")             # S3 parameters(33); Eq 24: 49.649 * 1.7301; Table 4 = 85
     # KDL and KDS are held at the mouse values: "the dissociation constants
     # in liver and spleen, KDL and KDS, were considered constant across
@@ -104,8 +110,8 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     nbl          <- fixed(1.07833e-4) ; label("Blood/liver extravasation rate NBL (L/h/kg)")            # S3 NPL_mouse*(QPLO_dog/QPLO_mouse) = 0.00029801*(3.3/9.12); Table 5 = 0.0001
     nbs          <- fixed(3.97823e-6) ; label("Blood/spleen extravasation rate NBS (L/h/kg)")           # S3 NPS_mouse*(QPS_dog/QPS_mouse) = 1.9732e-5*(0.15/0.744); Table 5 = 4e-6
     nbr          <- fixed(0)          ; label("Blood/rest distribution rate NBR (L/h/kg)")              # S3 parameters(19) = 0.0; Table 5 = 0 (footnote +)
-    knbl         <- fixed(1.557)      ; label("Liver/blood partition coefficient KNBL (unitless)")      # S3 parameters(30); Eq 24: 0.89999 * 1.7301; Table 5 = 1.6
-    knbs         <- fixed(1000)       ; label("Spleen/blood partition coefficient KNBS (unitless)")     # S3 parameters(32); Table 5 = 1000 (footnote ++)
+    pc_liver         <- fixed(1.557)      ; label("Liver/blood partition coefficient KNBL (unitless)")      # S3 parameters(30); Eq 24: 0.89999 * 1.7301; Table 5 = 1.6
+    pc_spleen         <- fixed(1000)       ; label("Spleen/blood partition coefficient KNBS (unitless)")     # S3 parameters(32); Table 5 = 1000 (footnote ++)
     # Release rate constants are held at the mouse values across all species:
     # "release rate constants across plasma, liver and spleen were assumed
     # identical across mouse, rat, dog and human" (Discussion).
@@ -134,7 +140,7 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     # ==================================================================
     # Blood-to-liver (arterial) flow. Table 4 defines QBL,i as QBL,o - QBS
     # because the spleen drains into the liver via the portal route.
-    qbl_i <- qbl_o - qbs
+    qbl_i <- q_liver_blood - q_blood_spleen
 
     # Rest volume for the conjugated API. Table 5: VNR = 1 - sum(Vtissues).
     # S3 File: parameters(25) = 1 - V1 - V3 - V5 = 1 - VNb - VL - VS.
@@ -156,13 +162,13 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     # The dose is administered into blood_np: only the conjugate is dosed.
     # krelR = krelb per Table 5 ("krelR = krel b").
     # ==================================================================
-    d/dt(blood_np) <- -nbl * (blood_np / vnb - liver_np / (v_liver * knbl)) -
-                       nbs * (blood_np / vnb - spleen_np / (v_spleen * knbs)) -
+    d/dt(blood_np) <- -nbl * (blood_np / vnb - liver_np / (v_liver * pc_liver)) -
+                       nbs * (blood_np / vnb - spleen_np / (v_spleen * pc_spleen)) -
                        nbr * (blood_np / vnb - other_np / vnr) -
                        krel_b * blood_np
-    d/dt(liver_np)  <-  nbl * (blood_np / vnb - liver_np / (v_liver * knbl)) -
+    d/dt(liver_np)  <-  nbl * (blood_np / vnb - liver_np / (v_liver * pc_liver)) -
                         krel_l * liver_np
-    d/dt(spleen_np) <-  nbs * (blood_np / vnb - spleen_np / (v_spleen * knbs)) -
+    d/dt(spleen_np) <-  nbs * (blood_np / vnb - spleen_np / (v_spleen * pc_spleen)) -
                         krel_s * spleen_np
     d/dt(other_np)  <-  nbr * (blood_np / vnb - other_np / vnr) -
                         krel_b * other_np
@@ -174,16 +180,16 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     # portal outflow QBS, and returns the whole QBL,o to blood.
     # ==================================================================
     d/dt(blood)  <- -qbl_i * (blood / vc) +
-                     qbl_o * (liver / (v_liver * kbl)) -
-                     qbs * (blood / vc) -
+                     q_liver_blood * (liver / (v_liver * kbl)) -
+                     q_blood_spleen * (blood / vc) -
                      q * (blood / vc - other / vp) +
                      krel_b * blood_np
     d/dt(liver)  <-  qbl_i * (blood / vc) -
-                     qbl_o * (liver / (v_liver * kbl)) -
+                     q_liver_blood * (liver / (v_liver * kbl)) -
                      cl * (liver / (v_liver * kbl)) +
-                     qbs * (spleen / (v_spleen * kbs)) +
+                     q_blood_spleen * (spleen / (v_spleen * kbs)) +
                      krel_l * liver_np
-    d/dt(spleen) <-  qbs * (blood / vc - spleen / (v_spleen * kbs)) +
+    d/dt(spleen) <-  q_blood_spleen * (blood / vc - spleen / (v_spleen * kbs)) +
                      krel_s * spleen_np
     d/dt(other)  <-  q * (blood / vc - other / vp) +
                      krel_b * other_np

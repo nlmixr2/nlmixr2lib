@@ -1,0 +1,27 @@
+names:
+- AUC_GCV
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Time-varying ganciclovir AUC over a q12h dosing interval (AUC_0-12),
+  used as the drug-exposure input to indirect-response viral-turnover PK/PD models
+  of cytomegalovirus (CMV) viral load decline under (val)ganciclovir treatment. The
+  Koloskoff 2025 source computes individual AUC_0-12 from an upstream popPK model
+  (Franck 2021) and feeds it to the PD model as a Monolix "varying input"; the PD
+  model itself does not integrate a PK ODE, so AUC_GCV is supplied to nlmixr2 as a
+  time-varying data column. Units: document per-model via `covariateData[[AUC_GCV]]$units`
+  if a different exposure unit is reported.'
+example_models: Koloskoff_2025_ganciclovir.R
+notes: 'Reference: set to 0 in pre-treatment / off-treatment records so the drug-stimulation
+  term `Emax * AUC_GCV / (EC50 + AUC_GCV)` vanishes and the viral load returns to
+  the `kin / kout` steady-state baseline. Specific scope -- the column meaning is
+  tied to ganciclovir as the drug and to a q12h interval-averaging convention. Sibling
+  drug-specific AUC canonicals (`AUC_CARBO`, `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`)
+  follow the same `AUC_<DRUG>` naming pattern; a future PK/PD model that uses a different
+  exposure metric for ganciclovir (e.g., trough concentration, instantaneous concentration)
+  should register a parallel canonical rather than overload `AUC_GCV`. Koloskoff 2025
+  Monte Carlo simulations are reported under AUC_0-24 (Tables 3 and 4) assuming AUC_0-24
+  = 2 x AUC_0-12 at steady state; nlmixr2 simulations should set AUC_GCV to the q12h-interval
+  value (i.e., AUC_0-24 / 2).'
+gloss: canonical for per-q12h-interval AUC of ganciclovir
+section: Drug exposure metrics

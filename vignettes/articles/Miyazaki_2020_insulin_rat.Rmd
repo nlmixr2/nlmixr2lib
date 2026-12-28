@@ -140,10 +140,18 @@ muffle_no_omega <- function(w) {
   }
 }
 solve_arms <- function(mod, ev) {
-  withCallingHandlers(
+  s <- withCallingHandlers(
     rxode2::rxSolve(mod, events = ev, keep = "regimen", returnType = "data.frame"),
     warning = muffle_no_omega
   )
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$glucose))
+  )
+  s
 }
 
 # Pulsatile regimens of the paper: 0.5 IU/kg split into n equal pulses at a
@@ -223,7 +231,7 @@ nothing and AUC0-60 is used.
 ```{r pknca}
 sample_times <- c(0, 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 60)
 nca_conc <- sim_pk |>
-  dplyr::filter(!is.na(Cc), time %in% sample_times) |>
+  dplyr::filter(time %in% sample_times) |>
   dplyr::mutate(
     # Time 0 is the pre-dose sample: insulin is at basal before the injection.
     conc_above = dplyr::if_else(time == 0, 0, Cc - 1.06)
@@ -426,9 +434,11 @@ ev_aue <- dplyr::bind_rows(
 )
 regimen_levels <- c("Single bolus", paste(c(2, 3, 4, 5, 10, 15, 20), "pulses"), "2-h infusion")
 sim_aue <- solve_arms(mod_irgt, ev_aue) |>
-  dplyr::filter(!is.na(glucose)) |>
   dplyr::mutate(drop = basal_glucose - glucose, treatment = regimen) |>
   dplyr::select(id, time, drop, phi, treatment)
+# Simulated columns used below are finite (Cc and glucose are checked in
+# solve_arms(); phi is used only here).
+stopifnot(all(is.finite(sim_aue$phi)))
 
 aue_conc <- PKNCA::PKNCAconc(sim_aue, drop ~ time | treatment + id)
 aue_int <- data.frame(start = 0, end = 300, auclast = TRUE)

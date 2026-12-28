@@ -1,0 +1,450 @@
+---
+title: "Rifapentine and desacetyl rifapentine in breast milk (Jayachandran 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifapentine and desacetyl rifapentine in breast milk (Jayachandran 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Jayachandran_2026_rifapentine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1002/cpt.70479> (open access; PMC13670884)
+* Plasma model source: Mathad JS et al. Clin Infect Dis 2022;74(9):1604-1613,
+  <https://doi.org/10.1093/cid/ciab665>
+
+Jayachandran 2026 extends the IMPAACT 2001 maternal plasma model for
+rifapentine (RPT) and its active metabolite 25-desacetyl rifapentine (desRPT)
+with a breast-milk matrix for each analyte. The plasma parameters were fixed at
+the IMPAACT 2001 values and only the breast-milk parameters were estimated.
+Breast milk is a *partitioned effect compartment* (Supplementary Equations 7
+and 8):
+
+$$\frac{\mathrm{d}C_{BM}}{\mathrm{d}t} = k_{P\text{-}BM}\left(R_{P\text{-}BM}\,C_P - C_{BM}\right)$$
+
+so `ppc` (the paper's `RP-BM`) is the breast-milk-to-plasma concentration
+ratio and `ke0` (the paper's `kP-BM`) is the rate at which the milk
+concentration approaches it.
+
+# Population
+
+IMPAACT 2001 (NCT02651259) enrolled 50 pregnant women with latent tuberculosis
+infection, living with or without HIV (those with HIV on an efavirenz-based
+antiretroviral regimen), in the second (>= 14 to < 28 weeks) or third (>= 28 to
+<= 34 weeks) trimester. They took 12 once-weekly directly observed doses of
+900 mg rifapentine plus 900 mg isoniazid and were followed to 24 weeks
+postpartum. Maternal plasma was sampled intensively after the first dose and
+sparsely after the last. Twenty-two women still taking rifapentine postpartum
+gave breast milk with paired plasma at 3 h post-dose in the first postpartum
+week, 6 h post-dose in the second, and 24 h after the last dose. The average
+maternal body weight was 61 kg (Discussion). The joint plasma and breast-milk
+model was fit to 1,346 RPT and 1,344 desRPT observations from 49 women
+(Results; one outlier removed). Table 1 of the paper lists the observed
+concentration ranges by matrix.
+
+Infant cord blood (5 infants) and infant plasma (8 infants) were also measured,
+but they were not part of the fitted model. The paper compares them with each
+mother's simulated plasma concentration as observed-to-predicted ratios
+(Table 3).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every `ini()` entry in `inst/modeldb/specificDrugs/Jayachandran_2026_rifapentine.R`
+carries an in-file comment naming its source. The supplementary NONMEM control
+stream covers the plasma model and the RPT breast-milk model; the desRPT
+breast-milk values come from Table 2 alone.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)` ... `d/dt(transit3)` | n/a | Supplementary Equations 1-4; control stream `COMP` 1-4 and `KTR=4/MTT` |
+| `d/dt(central)` | n/a | Supplementary Equation 5 |
+| `d/dt(central_desrpt)` | n/a | Supplementary Equation 6 (fm = 1, Supplementary Materials) |
+| `d/dt(milk)` | n/a | Supplementary Equation 7; control stream `DADT(7)` |
+| `d/dt(milk_desrpt)` | n/a | Supplementary Equation 8 |
+| `lcl_hiv_neg_antepartum` | `log(1.20)`, fixed | Table 2; `$THETA 1` |
+| `lcl_hiv_neg_postpartum` | `log(1.53)`, fixed | Table 2; `$THETA 11` |
+| `lcl_hiv_pos_antepartum` | `log(1.56)`, fixed | Table 2; `$THETA 6` |
+| `lcl_hiv_pos_postpartum` | `log(1.60)`, fixed | Table 2; `$THETA 12` |
+| `lvc` | `log(29.4)`, fixed | Table 2; `$THETA 2` |
+| `lmtt` | `log(2.80)`, fixed | Table 2; `$THETA 3` |
+| `lfdepot` | `log(1)`, fixed | Table 2; `$PK` `TVF1=1` |
+| `lcl_desrpt` | `log(2.75)`, fixed | Table 2; `$THETA 4` |
+| `lvc_desrpt` | `log(17.8)`, fixed | Table 2; `$THETA 5` |
+| `lke0` | `log(1.22)` | Table 2 `KP-BM` (RSE 12%) |
+| `lppc` | `log(0.0236)` | Table 2 `RP-BM` (RSE 6%) |
+| `lke0_desrpt` | `log(1.58)` | Table 2 `KP-BMmet` (RSE 4%) |
+| `lppc_desrpt` | `log(0.0411)` | Table 2 `RP-BMmet` (RSE 2%) |
+| `etalcl`, `etalvc`, `etalmtt`, `etalfdepot`, `etalcl_desrpt` | 0.00932, 0.0277, 0.212, 0.0631, 0.0526, fixed | `$OMEGA` 1-5; Table 2 IIV CV% |
+| `etalppc` | 0.0322 | `$OMEGA 8`; Table 2 `RP-BM` IIV 17.9% CV |
+| `etalke0_desrpt` | 1.510441 | Table 2 `KP-BMmet` IIV 122.9% CV, as `(CV / 100)^2` |
+| `addSd`, `propSd` | 0.326 ug/mL, 0.350, fixed | Table 2; `$THETA 7-8` |
+| `addSd_desrpt`, `propSd_desrpt` | 0.0677 ug/mL, 0.422, fixed | Table 2; `$THETA 9-10` |
+| `addSd_Cmilk` | 0.138 ug/mL | Table 2; `$THETA 15` (proportional part `$THETA 16` fixed to 0) |
+| `addSd_Cmilk_desrpt`, `propSd_Cmilk_desrpt` | 0.0049 ug/mL, 0.299 | Table 2 |
+
+# Equilibration half-lives
+
+The Discussion derives the plasma-to-milk equilibration half-life `log(2) / ke0`
+as 0.568 h for RPT and 0.439 h for desRPT.
+
+```{r equilibration}
+ini_df <- ui$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+eq_half <- data.frame(
+  analyte = c("RPT", "desRPT"),
+  model = log(2) / exp(c(th[["lke0"]], th[["lke0_desrpt"]])),
+  published = c(0.568, 0.439)
+)
+knitr::kable(
+  eq_half |>
+    dplyr::rename("Analyte" = analyte, "Model (h)" = model, "Jayachandran 2026 (h)" = published),
+  digits = 3
+)
+stopifnot(all(abs(eq_half$model - eq_half$published) < 0.001))
+```
+
+# Event tables
+
+Doses go into `depot`. The model has four algebraic outputs (`Cc`,
+`Cc_desrpt`, `Cmilk`, `Cmilk_desrpt`), so observation rows carry `dvid = 1L`
+with a blank `cmt`. Every output is returned on every solved row.
+
+```{r events}
+make_events <- function(ids, dose_times, obs_times, dose = 900) {
+  dplyr::bind_rows(
+    tidyr::expand_grid(id = ids, time = dose_times) |>
+      dplyr::mutate(amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tidyr::expand_grid(id = ids, time = obs_times) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+cells <- data.frame(
+  id = 1:4,
+  HIV_POS = c(0L, 0L, 1L, 1L),
+  PREG = c(1L, 0L, 1L, 0L),
+  cell = c("HIV-, antepartum", "HIV-, postpartum", "HIV+, antepartum", "HIV+, postpartum"),
+  cl = c(1.20, 1.53, 1.56, 1.60)
+)
+```
+
+# Typical-value single dose and closed-form exposure
+
+With `F = 1` and complete conversion of RPT to desRPT, a single 900 mg dose
+gives `AUC(0-inf) = 900 / CL` for RPT plasma and `900 / CLmet = 327.3 mg h/L`
+for desRPT plasma in every cell. Because each milk state is a first-order lag
+of `ppc` times plasma, its `AUC(0-inf)` is exactly `ppc` times the plasma
+`AUC(0-inf)`. PKNCA on a typical-value solve must reproduce those values.
+
+```{r typical-single}
+ev_sd <- make_events(cells$id, 0, seq(0, 504, by = 0.25)) |>
+  dplyr::left_join(cells[, c("id", "HIV_POS", "PREG")], by = "id")
+
+sim_sd <- rxode2::rxSolve(rxode2::zeroRe(ui), events = ev_sd, returnType = "data.frame")
+if (!"id" %in% names(sim_sd)) sim_sd$id <- 1L
+sim_sd <- dplyr::left_join(sim_sd, cells[, c("id", "cell")], by = "id")
+
+sim_long <- sim_sd |>
+  dplyr::select(id, cell, time, Cc, Cc_desrpt, Cmilk, Cmilk_desrpt) |>
+  tidyr::pivot_longer(c(Cc, Cc_desrpt, Cmilk, Cmilk_desrpt), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(output = factor(output,
+    levels = c("Cc", "Cc_desrpt", "Cmilk", "Cmilk_desrpt"),
+    labels = c("RPT plasma", "desRPT plasma", "RPT milk", "desRPT milk")
+  ))
+
+ggplot(dplyr::filter(sim_long, time <= 96), aes(time, conc, colour = cell)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Concentration (ug/mL)", colour = NULL,
+       title = "Typical-value profiles after a single 900 mg dose")
+```
+
+```{r pknca-single}
+conc_df <- sim_long |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::mutate(conc = pmax(conc, 0), output = as.character(output))
+dose_df <- tidyr::expand_grid(cells[, c("id", "cell")], output = unique(conc_df$output)) |>
+  dplyr::mutate(time = 0, amt = 900)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ time | cell + output + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | cell + output + id)
+o_data <- PKNCA::PKNCAdata(o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE))
+nca_sd <- PKNCA::pk.nca(o_data)
+
+auc_plasma <- 900 / cells$cl
+auc_des <- 900 / 2.75
+reference_auc <- dplyr::bind_rows(
+  data.frame(cell = cells$cell, output = "RPT plasma", aucinf.obs = auc_plasma),
+  data.frame(cell = cells$cell, output = "desRPT plasma", aucinf.obs = auc_des),
+  data.frame(cell = cells$cell, output = "RPT milk", aucinf.obs = 0.0236 * auc_plasma),
+  data.frame(cell = cells$cell, output = "desRPT milk", aucinf.obs = 0.0411 * auc_des)
+)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(nca_sd),
+  reference = reference_auc,
+  by = c("cell", "output"),
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 2
+)
+knitr::kable(cmp_auc, digits = 3,
+  caption = "PKNCA AUC(0-inf) against the closed-form values. * differs by >2%.")
+
+sim_auc <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::inner_join(reference_auc, by = c("cell", "output"))
+stopifnot(all(abs(sim_auc$PPORRES / sim_auc$aucinf.obs - 1) < 0.02))
+```
+
+The two-percent tolerance covers the trapezoidal error of the PKNCA integral on
+a 15-minute grid. A mis-transcribed clearance, volume or milk ratio moves these
+values by far more.
+
+# Replication of Supplementary Figure 2
+
+Supplementary Figure 2 shows the predicted RPT breast-milk concentration over
+900 mg once-weekly dosing. The curve below was digitised by the maintainers from
+the vector graphics of the figure, for the first dosing week. The figure does
+not state the covariate group; it matches the HIV-negative antepartum
+reference cell (the control stream's `THETA(1)`). The figure's curve sits
+slightly below the typical-value solve and close to the median of a
+simulated cohort, so it is most likely a cohort median. Accumulation between
+weekly doses is negligible (the trough before the next dose is below
+0.001 ug/mL), so one dose represents every week of the regimen.
+
+```{r supp-fig2-data}
+supp_fig2 <- data.frame(
+  time = c(0.0, 1.0, 1.99, 2.99, 3.99, 4.99, 5.98, 6.98, 7.98, 9.97, 11.96, 15.95, 19.94, 23.93, 30.24, 36.23, 42.21, 48.19, 60.15, 72.12, 96.05, 119.98, 143.91, 168.17),
+  Cmilk = c(0.0, 0.0067, 0.0827, 0.262, 0.4058, 0.4875, 0.5507, 0.5522, 0.5337, 0.5281, 0.4942, 0.4259, 0.3575, 0.2995, 0.2276, 0.1793, 0.1408, 0.1074, 0.0683, 0.0406, 0.0123, 0.0041, 0.001, 0.0005)
+)
+```
+
+```{r supp-fig2}
+grid <- sort(unique(c(seq(0, 168, by = 0.5), supp_fig2$time)))
+
+ev_ref <- make_events(1L, 0, grid) |>
+  dplyr::mutate(HIV_POS = 0L, PREG = 1L)
+typ_ref <- rxode2::rxSolve(rxode2::zeroRe(ui), events = ev_ref, returnType = "data.frame")
+
+n_coh <- 200L
+ev_coh <- make_events(seq_len(n_coh), 0, seq(0, 168, by = 0.5)) |>
+  dplyr::mutate(HIV_POS = 0L, PREG = 1L)
+rxode2::rxSetSeed(20261223)
+sim_coh <- rxode2::rxSolve(ui, events = ev_coh, returnType = "data.frame")
+med_coh <- sim_coh |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    median = stats::median(Cmilk),
+    p05 = stats::quantile(Cmilk, 0.05),
+    p95 = stats::quantile(Cmilk, 0.95),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(data = med_coh, aes(time, ymin = p05, ymax = p95), fill = "grey85") +
+  geom_line(data = med_coh, aes(time, median, linetype = "Cohort median (n = 200)")) +
+  geom_line(data = typ_ref, aes(time, Cmilk, linetype = "Typical value")) +
+  geom_point(data = supp_fig2, aes(time, Cmilk, shape = "Supplementary Figure 2"), colour = "purple") +
+  labs(x = "Time after a 900 mg dose (h)", y = "RPT in breast milk (ug/mL)",
+       linetype = NULL, shape = NULL,
+       caption = "Replicates Supplementary Figure 2 (top panel, first week) of Jayachandran 2026. Band: 5th-95th percentile.") +
+  coord_cartesian(xlim = c(0, 96))
+```
+
+```{r supp-fig2-check}
+chk <- supp_fig2 |>
+  dplyr::filter(Cmilk > 0.05) |>
+  dplyr::mutate(
+    typical = stats::approx(typ_ref$time, typ_ref$Cmilk, time)$y,
+    cohort = stats::approx(med_coh$time, med_coh$median, time)$y,
+    pct_typical = 100 * (typical - Cmilk) / Cmilk,
+    pct_cohort = 100 * (cohort - Cmilk) / Cmilk
+  )
+knitr::kable(
+  chk |>
+    dplyr::select(time, Cmilk, typical, cohort, pct_typical, pct_cohort) |>
+    dplyr::rename("Time (h)" = time, "Figure (ug/mL)" = Cmilk, "Typical value" = typical,
+                  "Cohort median" = cohort, "% diff typical" = pct_typical,
+                  "% diff cohort" = pct_cohort),
+  digits = c(1, 3, 3, 3, 1, 1)
+)
+stopifnot(
+  # Deterministic: a wrong clearance, volume, ratio or rate moves this by tens of percent.
+  abs(median(chk$pct_typical)) < 15,
+  # Cohort median: centre and a robust envelope, never the extremes.
+  abs(median(chk$pct_cohort)) < 15,
+  quantile(abs(chk$pct_cohort), 0.9) < 30
+)
+```
+
+The figure's peak and peak time are compared with PKNCA on the typical-value
+solve below.
+
+```{r supp-fig2-nca}
+fig_conc <- typ_ref |>
+  dplyr::filter(!is.na(Cmilk)) |>
+  dplyr::transmute(id = 1L, time, conc = Cmilk, treatment = "HIV-, antepartum")
+fig_dose <- data.frame(id = 1L, time = 0, amt = 900, treatment = "HIV-, antepartum")
+fig_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(fig_conc, conc ~ time | treatment + id),
+  PKNCA::PKNCAdose(fig_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 168, cmax = TRUE, tmax = TRUE)
+)
+fig_nca <- PKNCA::pk.nca(fig_data)
+
+fig_ref <- data.frame(
+  treatment = "HIV-, antepartum",
+  cmax = max(supp_fig2$Cmilk),
+  tmax = supp_fig2$time[which.max(supp_fig2$Cmilk)]
+)
+cmp_fig <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(fig_nca),
+  reference = fig_ref,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_fig, digits = 3,
+  caption = "Typical-value RPT milk Cmax and Tmax against Supplementary Figure 2. * differs by >20%.")
+```
+
+# Postpartum breast-milk sampling
+
+The breast-milk samples were taken 3 h after a dose in the first postpartum
+week, 6 h after a dose in the second, and 24 h after the last dose. The
+cohort below gets two postpartum doses one week apart, with half the women
+living with HIV (the paper does not give the proportion in the breast-milk
+subset). The output is individual predictions without residual error.
+
+```{r postpartum}
+n_pp <- 200L
+ev_pp <- make_events(seq_len(n_pp), c(0, 168), c(3, 168 + 6, 168 + 24)) |>
+  dplyr::mutate(HIV_POS = as.integer(id %% 2L == 0L), PREG = 0L)
+rxode2::rxSetSeed(20261224)
+sim_pp <- rxode2::rxSolve(ui, events = ev_pp, returnType = "data.frame") |>
+  dplyr::mutate(sample = factor(time, levels = c(3, 174, 192),
+    labels = c("Week 1, 3 h post-dose", "Week 2, 6 h post-dose", "24 h post-dose")))
+
+pp_summary <- sim_pp |>
+  tidyr::pivot_longer(c(Cmilk, Cmilk_desrpt), names_to = "analyte", values_to = "conc") |>
+  dplyr::group_by(analyte, sample) |>
+  dplyr::summarise(
+    p05 = stats::quantile(conc, 0.05),
+    median = stats::median(conc),
+    p95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(analyte = ifelse(analyte == "Cmilk", "RPT", "desRPT"))
+knitr::kable(
+  pp_summary |>
+    dplyr::rename("Analyte" = analyte, "Sample" = sample, "5th pct (ug/mL)" = p05,
+                  "Median (ug/mL)" = median, "95th pct (ug/mL)" = p95),
+  digits = 3
+)
+
+# Table 1: observed breast-milk ranges, RPT 0.011-1.18 and desRPT 0.007-0.573 ug/mL.
+obs_range <- data.frame(analyte = c("RPT", "desRPT"), lo = c(0.011, 0.007), hi = c(1.18, 0.573))
+pp_chk <- dplyr::inner_join(pp_summary, obs_range, by = "analyte")
+stopifnot(all(pp_chk$median > pp_chk$lo & pp_chk$median < pp_chk$hi))
+```
+
+Every simulated median lies inside the observed breast-milk range of Table 1.
+desRPT in milk rises between 6 and 24 h while RPT falls, as in Supplementary
+Figure S1, because the metabolite forms slowly from the parent.
+
+# Infant exposure through breast milk
+
+The Discussion bounds the relative infant dose (RID) using the largest observed
+RPT milk concentration (1.18 ug/mL), a milk intake of 200 mL/kg/day and a
+maternal dose of 900 mg / 61 kg, about 15 mg/kg/day. The model gives the
+corresponding typical-value figure from the average milk concentration over
+the 24 hours after a dose, the day of highest exposure.
+
+```{r rid}
+milk_day1 <- sim_sd |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(cell) |>
+  dplyr::summarise(
+    cavg_milk = sum(diff(time) * (head(Cmilk, -1) + tail(Cmilk, -1)) / 2) / 24,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    infant_dose = cavg_milk * 0.2,          # ug/mL = mg/L; 0.2 L/kg/day
+    rid_pct = 100 * infant_dose / (900 / 61)
+  )
+rid_published <- 100 * (1.18 * 0.2) / 15
+knitr::kable(
+  milk_day1 |>
+    dplyr::rename("Cell" = cell, "Average milk RPT, day 1 (ug/mL)" = cavg_milk,
+                  "Infant dose (mg/kg/day)" = infant_dose, "RID (%)" = rid_pct),
+  digits = 3
+)
+stopifnot(abs(rid_published - 1.57) < 0.01, all(milk_day1$rid_pct < rid_published))
+```
+
+The upper bound in the paper is `r round(rid_published, 2)`%. The typical
+mother's milk gives a lower figure, and both are far below the 10% reference
+point.
+
+The infant cord-blood and plasma concentrations of Table 3 are not outputs of
+this model. The paper reports them as ratios of observed infant concentration
+to the mother's simulated plasma concentration at the same time (median RPT
+0.280 in cord blood and 0.612 in infant plasma; desRPT 0.493 and 1.83).
+
+# Assumptions and deviations
+
+* **Plasma parameters.** Every plasma parameter is fixed, as in the paper,
+  at the IMPAACT 2001 plasma-model values printed in Table 2 and in the
+  supplementary control stream.
+* **Clearance by cell.** The control stream selects one of four clearances
+  from GROUP and PP. Here they are selected by `HIV_POS` and `PREG = 1 - PP`.
+  The trimester coded in GROUP has no effect on any parameter.
+* **IIV scale.** The control stream's `$OMEGA` variances reproduce Table 2's
+  CV% as `100 * sqrt(omega^2)`, not `sqrt(exp(omega^2) - 1)`. The `KP-BMmet`
+  variance, which is not in the stream, is therefore `1.229^2 = 1.510441`. The
+  plasma variances are the stream's literal values. The `CL/F` variance 0.00932
+  gives 9.65% rather than the 9.70% printed in Table 2.
+* **No IIV on metabolite volume or the RPT milk rate.** The stream fixes both
+  variances to 0, and Table 2 prints no IIV for them, so they are omitted.
+* **desRPT breast milk.** The supplementary control stream covers only the
+  parent milk model. The desRPT milk model follows Supplementary Equation 8
+  and Table 2, with the same `W = sqrt(add^2 + prop^2 * IPRED^2)` combined
+  error form as the parent stream. Equation 8 is driven by the plasma desRPT
+  concentration.
+* **RPT milk residual error.** The stream estimates an additive error and
+  fixes the proportional part to 0 (`$THETA 16`), so `Cmilk` has additive
+  error only.
+* **Absorption chain naming.** The stream's three `TRANS` compartments and its
+  `ABS` compartment are `depot`, `transit1`, `transit2` and `transit3` here.
+  Each empties at `ktr = 4 / MTT` into the next, the last into `central`, as in
+  the stream.
+* **Supplementary Figure 2.** The covariate group and whether the curve is a
+  typical value or a cohort median are not stated. The comparison uses the
+  HIV-negative antepartum cell, which matches the curve.
+* **Postpartum cohort.** The HIV proportion of the breast-milk subset is not
+  reported; the cohort is half HIV-positive.
