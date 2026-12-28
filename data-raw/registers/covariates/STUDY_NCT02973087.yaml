@@ -1,0 +1,25 @@
+names:
+- STUDY_NCT02973087
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the phase 3 study of recombinant von Willebrand factor
+  prophylaxis in severe von Willebrand disease (ClinicalTrials.gov NCT02973087); 0
+  = patient from another study of the pooled rVWF programme. Time-fixed per patient.
+reference_category: 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the
+  phase 3 on-demand study NCT01410227).
+source_aliases:
+- alias: study
+  note: '`study`, `prophylaxis study` -- Leebeek 2024 Supplementary Table S5 (''x
+    1.50 if prophylaxis study (NCT02973087)'') and Table S6 (''if study NCT02973087
+    (prophylaxis)'').'
+  from: bullet
+example_models:
+- Leebeek_2024_vonicogAlfa.R
+- Leebeek_2024_vonicogAlfa_bleed.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier. The study effect separates long-term prophylaxis from the short on-demand
+  and perioperative courses of the other studies; the paper's exposure-response simulations
+  set it to 1.
+gloss: canonical for the phase 3 rVWF prophylaxis study NCT02973087 indicator
+section: Formulation / assay / study

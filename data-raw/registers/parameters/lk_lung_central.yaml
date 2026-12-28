@@ -1,0 +1,19 @@
+names:
+- lk_lung_central
+type: log-transformed-pk
+role: First-order rate constant (1 / time) returning drug from the canonical `lung`
+  tissue compartment to `central`. The bare counterpart inside `model()` is `k_lung_central`.
+source_aliases:
+- alias: Klc
+  note: '`Klc` -- Liu 2020 Table 4 ("Rate constant from the lung to central compartment")
+    and Equations 1 and 4.'
+  from: bullet
+example_models: Liu_2020_hydroxychloroquine_monkey.R
+notes: A well-formed member of the registered `k_<from>_<to>` directional-transfer
+  family (`k_central_elf` / `k_elf_central`, `k_lnode_central`), whose own note directs
+  that the family be used whenever a transfer connects `central` to a named non-numbered
+  compartment; compartment-derived names need no separate ruling. In the founding
+  example the uptake leg is saturable (`vmax_lung` / `km_lung`), so there is no `k_central_lung`
+  partner; a model whose uptake is first-order pairs this with `k_central_lung`.
+gloss: canonical log-transformed lung-to-central transfer rate constant
+section: Bare structural PK parameters

@@ -1,0 +1,19 @@
+names:
+- DIS_THALASSEMIA_TD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = transfusion-dependent thalassaemia (TDT; beta-thalassaemia major
+  or other thalassaemia needing regular transfusions), 0 = healthy subject. Time-fixed
+  per subject.
+reference_category: 0 (healthy adult).
+source_aliases:
+- alias: TDT
+  note: '`TDT` / `Healthy` population columns -- Sakares 2025 Table 1 (PD parameters).'
+  from: bullet
+example_models: Sakares_2025_deferasirox.R
+notes: Distinct from `TRANSF_BURDEN_BL` and `TRANSF_IRON_MGKGD`, which carry how much
+  is transfused rather than the disease state. A model that separates non-transfusion-dependent
+  thalassaemia should register a sibling indicator rather than set this one to 0.
+gloss: canonical for transfusion-dependent thalassaemia indicator
+section: Disease state (cross-population indicators)

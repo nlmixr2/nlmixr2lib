@@ -1,0 +1,18 @@
+names:
+- prob_sae_related
+role: Probability (0..1) that a patient experiences a serious adverse event that the
+  investigator assessed as related to study treatment, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Passey_2023_tisotumabVedotin_sae_related_adc_auc.R
+- Passey_2023_tisotumabVedotin_sae_related_adc_cmax.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_auc.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_cmax.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_cavg.R
+notes: 'A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. The
+  causality-restricted subset of `prob_sae`: every treatment-related SAE is an SAE,
+  so the two are nested, not competing, endpoints, and in the founding paper the related
+  rate (54 of 272) is well under half the all-cause rate (117 of 272). Seriousness
+  is the regulatory criterion, not a CTCAE grade (see `prob_sae`).'
+gloss: canonical treatment-related serious-adverse-event probability output
+section: Paper-specific PD-endpoint output states

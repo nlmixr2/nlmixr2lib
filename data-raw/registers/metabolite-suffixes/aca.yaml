@@ -1,0 +1,23 @@
+names:
+- aca
+role: Acalabrutinib, a covalent Bruton tyrosine kinase inhibitor approved for B-cell
+  malignancies. Sibling-drug suffix in multi-inhibitor models; paired with `acp` for
+  its active metabolite ACP-5862. Drives `gut_aca` / `transit1_aca`.. `transit5_aca`
+  / `depot_aca` / `central_aca` / `peripheral1_aca` compartments, the `lcl_aca` /
+  `lvc_aca` / `lvp_aca` / `lmtt_aca` PK parameters, and the `Cc_aca` observation.
+source_aliases:
+- alias: ACA
+  note: '`ACA` (used by Demin 2025 in `ACA_pls`, `CL_aca`, `Kd_aca_btk`).'
+  from: header
+- alias: ACA_pls
+  note: '`ACA` (used by Demin 2025 in `ACA_pls`, `CL_aca`, `Kd_aca_btk`).'
+  from: header
+- alias: CL_aca
+  note: '`ACA` (used by Demin 2025 in `ACA_pls`, `CL_aca`, `Kd_aca_btk`).'
+  from: header
+- alias: Kd_aca_btk
+  note: '`ACA` (used by Demin 2025 in `ACA_pls`, `CL_aca`, `Kd_aca_btk`).'
+  from: header
+example_models: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+gloss: canonical acalabrutinib sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

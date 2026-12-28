@@ -1,0 +1,30 @@
+names:
+- FIB
+type: continuous
+scope: general
+units: umol/L
+description: 'Plasma fibrinogen concentration (Clauss assay or equivalent). Acute-phase
+  protein synthesised in the liver; values rise in inflammation, infection, trauma,
+  and pregnancy and fall in disseminated intravascular coagulation, severe hepatic
+  failure, and congenital afibrinogenaemia. Used as a per-subject (or time-varying)
+  covariate that proxies hepatic acute-phase response or inflammatory burden on the
+  clearance of drugs whose elimination correlates with these processes. Units: Taubert
+  2016 reports values in umol/L; the more common clinical units are g/L or mg/dL --
+  document per-model via `covariateData[[FIB]]$units`. Approximate conversion using
+  a molecular weight of 340 kDa: 1 umol/L ~ 0.34 g/L.'
+source_aliases:
+- alias: Fibrinogen
+  note: '`Fibrinogen` -- the spelled-out column header in Taubert 2016 Table 1 and
+    supplementary Table S3; same biological quantity, no value transformation.'
+  from: bullet
+example_models: Taubert_2016_linezolid.R
+notes: 'Reference: used with power scaling `(FIB / ref)^exponent`. Reference values
+  observed: 13.0 umol/L (Taubert 2016 patient-group-1 median; a critically-ill ICU
+  cohort with elevated baseline fibrinogen). Distinct from `FVIIIRECENT` and `VWF`
+  (specific coagulation-factor activities used in haemophilia / DDAVP-response models)
+  -- `FIB` is the routine plasma-fibrinogen concentration used as an acute-phase /
+  inflammatory marker in popPK analyses. Distinct from `CRP`, `IL6`, `LDH`, and other
+  acute-phase / cell-turnover biomarkers; `FIB` may correlate with these but is a
+  separate measurement.'
+gloss: canonical for plasma fibrinogen concentration
+section: Coagulation / hemostasis biomarkers

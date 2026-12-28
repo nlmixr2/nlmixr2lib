@@ -1,0 +1,21 @@
+names:
+- STUDY_MICP200
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase I single-ascending-dose inebilizumab
+  study MI-CP200 (NCT00946699; single IV doses of 0.1-10 mg/kg in adults with systemic
+  sclerosis), 0 = subject enrolled in either of the other two studies of the pooled
+  analysis (CD-IA-MEDI-551-1102 in relapsing MS, CD-IA-MEDI-551-1155 in NMOSD). Subject-level
+  (time-fixed).
+reference_category: 0 (studies 1102 and 1155; the most common realisation per Yan
+  2022 Eq. 4).
+example_models: Yan_2022_inebilizumab.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, spelled like its
+  `STUDY_MICP220` sibling. The indicator is a STUDY effect, and all MI-CP200 subjects
+  had systemic sclerosis, so study and disease are confounded (Yan 2022 Section 3.3).
+  Do not reinterpret it as a systemic-sclerosis disease indicator. The Discussion's
+  "2.1-fold higher" paraphrases the tabulated 210% fractional change. Eq. 4 (`P =
+  theta1 * (1 + theta2 * Factor)`) with theta2 = 2.10 gives a 3.1-fold ratio.
+gloss: canonical for inebilizumab phase I systemic-sclerosis study MI-CP200 indicator
+section: Formulation / assay / study

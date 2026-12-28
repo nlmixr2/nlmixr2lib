@@ -1,0 +1,16 @@
+names:
+- prob_neutropenia_grade2
+role: Probability (0..1) that a patient experiences neutropenia of CTCAE grade 2 or
+  worse, in a static landmark exposure-safety logistic model. The grade-2 sibling
+  of `prob_neutropenia_grade3`.
+example_models: Zhou_2020_paclitaxel_liposomal_neutropenia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Kept
+  apart from `prob_neutropenia_grade3` because the grade threshold is part of the
+  endpoint definition (see `prob_peripheral_neuropathy_grade3`): a grade >= 2 endpoint
+  sits at a much higher event rate -- most of the founding cohort had one (Figure
+  5) -- and carries a different exposure slope. The `_grade2` suffix means "grade
+  2 or worse", matching the source convention "grade > 1". Distinct from `prob_anc_decrease`
+  (laboratory-derived grade >= 3) and from the circulating-neutrophil ODE state of
+  Friberg-family myelosuppression models.'
+gloss: canonical moderate-or-worse neutropenia adverse-event probability output
+section: Paper-specific PD-endpoint output states

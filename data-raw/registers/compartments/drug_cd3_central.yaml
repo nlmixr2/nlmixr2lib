@@ -1,0 +1,16 @@
+names:
+- drug_cd3_central
+role: 'Drug-CD3 receptor dimer on circulating T cells (pM). The central-compartment
+  sibling of `drug_cd3_tumor`: T-cell engagers bind CD3 in blood as well as at the
+  site of action, and that binding is a real drug sink even though it is not pharmacologically
+  productive.'
+source_aliases:
+- alias: Ab_CD3_c
+  note: '`Ab_CD3_c` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 5). Betts 2019 explicitly excluded
+  the plasma CD3 dimer as negligible (<1% saturation) in mouse; Poels 2025 carries
+  it because at clinical BsAb concentrations circulating CD3 occupancy is substantial.
+gloss: canonical drug-CD3 dimer in the central compartment
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

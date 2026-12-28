@@ -1,0 +1,7 @@
+names:
+- svegfr3
+role: Soluble VEGFR-3 turnover compartment used alongside `svegfr2` in the Hansson
+  2013 sunitinib biomarker panel.
+example_models: Hansson_2013a_sunitinib.R
+gloss: canonical soluble VEGFR-3 plasma compartment
+section: Soluble-receptor biomarkers

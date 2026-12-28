@@ -1,0 +1,32 @@
+names:
+- CONMED_TICARCLAV
+- CONMED_TMPSMX
+- CONMED_PIPTAZO
+- CONMED_ACYCLOVIR
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject was receiving the named agent concomitantly at this
+  observation; 0 = not. Four members of the `CONMED_<INN>` family that share a single
+  register entry because they share a single role: each is a nephrotoxic comedication
+  screened as a potential brake on a renally-cleared drug''s clearance. Time-varying
+  when the agent starts or stops within the observation window.'
+reference_category: 0 (no concomitant exposure to the named agent).
+example_models: Downes_2022_tobramycin.R
+notes: '**These four are registered as screened-only names and carry no effect in
+  any current model.** Downes 2022 dichotomized each Y/N as a time-varying covariate
+  and offered it to a forward selection on tobramycin clearance requiring a >= 6.63
+  drop in OFV; only `CONMED_VANCOMYCIN` met the threshold, and the paper also tested
+  and rejected two class-level composites (none versus >= 1 nephrotoxin; 0-1 versus
+  >= 2). `CONMED_ACYCLOVIR` is a step weaker still: it is counted in the paper''s
+  Table 1 nephrotoxin tally but is absent from the Methods forward-selection list,
+  so it was never screened individually. They are registered so the composition of
+  a published nephrotoxin screen is auditable and so a future paper that *does* retain
+  one of them inherits a name rather than inventing one; a model that retains an effect
+  should move the entry into its `covariateData` and add its own worked example here.
+  `CONMED_NSAID` -- the fifth agent in the same Downes 2022 screen -- is registered
+  separately above and predates this entry. Prefer these INN-specific names over the
+  class-level `CONMED_ABX` when a paper resolves individual agents.'
+gloss: canonical for concomitant ticarcillin-clavulanate / trimethoprim-sulfamethoxazole
+  / piperacillin-tazobactam / acyclovir coadministration indicators
+section: Concomitant / prior medication
