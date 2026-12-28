@@ -1,0 +1,32 @@
+names:
+- cl_exp_famp
+type: paper-named-param
+role: 'Dimensionless *signed* fractional amplitude of an exponential change in a clearance
+  over a course of therapy: `cl(t) = cl * (1 + cl_exp_famp * (1 - exp(-cl_exp_kdes
+  * t)))`, so `cl(0) = cl`, `cl(inf) = cl * (1 + cl_exp_famp)`, and a negative value
+  means clearance falls over time. The decay rate is the registered `cl_exp_kdes`
+  (log scale `lcl_exp_kdes`).'
+source_aliases:
+- alias: TDPK
+  note: '`TDPK` -- Yang 2021 Table 3 ("time-dependent PK, maximum fraction reduction
+    of CLm/Fm"), printed as a positive fraction of reduction in `CLm/Fm = CLm0/Fm
+    * [1 - TDPK * (1 - exp(-KTDPK * T))]`; `cl_exp_famp = -TDPK`.'
+  from: bullet
+- alias: TAFOCLDELTA
+  note: '`TAFOCLDELTA` -- Wojciechowski 2022 Online Resource 2 (`COVTAFOCL = 1+TAFOCLDELTA*(1-EXP(-1*(LOG(2)/TAFOCLHL)*TAFO))`);
+    Table 2 ''Maximum change in CL with respect to time (TAFO)'' = -0.186, already
+    signed, with the rate given as a half-life `TAFOCLHL` = 21.6 h, so `lcl_exp_kdes
+    = log(log(2) / 21.6)`.'
+  from: bullet
+example_models:
+- Yang_2021_unecritinib.R
+- Wojciechowski_2022_abrocitinib.R
+notes: 'The clearance counterpart of [[kel_exp_famp]]; same sign convention (negative
+  = decline) and same reason for existing: the `cl_exp_` family otherwise parameterises
+  by an absolute decaying component (`cl_exp_inf` + `cl_exp_component`), and a source
+  that estimates a fraction of the baseline should keep that parameterisation so its
+  estimate and RSE map one-to-one onto an `ini()` value. Linear (never log-transformed)
+  because it is signed. In the founding model it acts on the metabolite clearance
+  `cl_crizotinib`; the bare name is kept because the model carries only one such amplitude.'
+gloss: canonical fractional amplitude of a time-varying clearance
+section: Paper-named mechanistic parameters

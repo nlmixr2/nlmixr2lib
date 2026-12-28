@@ -1,0 +1,14 @@
+names:
+- complex_bonemarrow
+role: 'Drug bound to soluble target in the bone marrow (pM). Site-suffixed member
+  of the registered `complex` family and the binding partner of `target_bonemarrow`.
+  Non-productive: it cannot recruit CD3 to form a trimer, so it is pure drug sink.'
+source_aliases:
+- alias: Ab_sBCMA_BM
+  note: '`Ab_sBCMA_BM` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eqs 16-17). The bare `complex` carries
+  the same species in the central compartment.
+gloss: canonical drug-soluble-target complex in bone marrow
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

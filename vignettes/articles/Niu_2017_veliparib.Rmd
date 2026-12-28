@@ -175,8 +175,8 @@ structural <- tibble::tibble(
     "Veliparib AUC(0-inf) after 400 mg (ng*h/mL)",
     "M8 AUC(0-inf) after 400 mg (ng*h/mL)"
   ),
-  Simulated = c(ref$vc[1], ref$cl_renal[1], ref$cl_nonren[1],
-                ref$cl_renal[1] + ref$cl_nonren[1],
+  Simulated = c(ref$vc[1], ref$cl_renal[1], ref$cl_nonrenal[1],
+                ref$cl_renal[1] + ref$cl_nonrenal[1],
                 trapz(ref$time, ref$Cc), trapz(ref$time, ref$Cc_m8)),
   `Closed form` = c(
     99.2,                        # Table 2 Vc/F, since (48/48)^1.21 = 1
@@ -260,7 +260,7 @@ renal <- lapply(c(1.00, 0.75, 0.50), function(f) {
   tibble::tibble(
     `CLCR (mL/min)` = crcl,
     `Change in CLCR (%)` = 100 * (f - 1),
-    `CL/F (L/h)` = s$cl_renal[1] + s$cl_nonren[1],
+    `CL/F (L/h)` = s$cl_renal[1] + s$cl_nonrenal[1],
     `CL/F closed form` = 17.3 * 0.7 * (crcl / 95)^0.903 + 17.3 * 0.3,
     `Exposure increase (%)` = 100 * (trapz(s$time, s$Cc) / auc_ref - 1)
   )
@@ -470,10 +470,10 @@ tightly.
 subj_par <- sim |>
   dplyr::group_by(id, treatment) |>
   dplyr::summarise(cl_renal = dplyr::first(cl_renal),
-                   cl_nonren = dplyr::first(cl_nonren),
+                   cl_nonrenal = dplyr::first(cl_nonrenal),
                    cl_m8 = dplyr::first(cl_m8),
                    .groups = "drop") |>
-  dplyr::mutate(cl_total = cl_renal + cl_nonren) |>
+  dplyr::mutate(cl_total = cl_renal + cl_nonrenal) |>
   dplyr::left_join(dose_df |> dplyr::select(id, amt), by = "id")
 
 auc_of <- function(res) {
@@ -489,7 +489,7 @@ ident <- subj_par |>
     # AUC(0-inf) = 1000 * Dose / CL_total
     pred_p = 1000 * amt / cl_total,
     # AUC_M8(0-inf) = 1000 * Dose * CLNR / (CL_total * CLmet)
-    pred_m = 1000 * amt * cl_nonren / (cl_total * cl_m8),
+    pred_m = 1000 * amt * cl_nonrenal / (cl_total * cl_m8),
     err_p = 100 * (auc_p - pred_p) / pred_p,
     err_m = 100 * (auc_m - pred_m) / pred_m
   )

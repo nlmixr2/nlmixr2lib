@@ -1,0 +1,39 @@
+names:
+- T_POST_HEMODIAL
+type: continuous
+scope: general
+units: hour
+description: Wall-clock time elapsed since the END of the subject's most recent intermittent-hemodialysis
+  (IHD) session. Resets to zero at the end of each session and increases through the
+  interdialytic interval, so it is naturally time-varying within subject. Undefined
+  for subjects never dialysed; set to 0 for them and pair the effect with `RRT_HEMODIAL_STATUS`
+  so the value is inert outside the dialysis-dependent stratum. Captures interdialytic
+  physiology that the on/off session gate cannot -- principally fluid accumulation
+  between sessions, which expands the central volume of distribution.
+example_models: VanWart_2025_telavancin.R
+notes: 'Reference: enters either as a threshold indicator (`T_POST_HEMODIAL > <cut>`)
+  or, if a future paper resolves it, as a continuous centred / power effect. `VanWart_2025_telavancin.R`
+  uses the threshold form at 48 h. The INTERDIALYTIC time axis of the intermittent-hemodialysis
+  covariate set: `RRT_HEMODIAL_STATUS` says whether the subject is dialysis-dependent
+  at all, `RRT_HEMODIAL_ACTIVE` says whether a session is running right now, `T_POST_HEMODIAL`
+  says how long it has been since the last one ended, and `T_HEMODIAL_INIT` says how
+  many months the subject has been on the therapy altogether (dialysis vintage, a
+  residual-renal-function surrogate). Do not substitute one for another: this entry
+  resets at every session and is measured in hours, while `T_HEMODIAL_INIT` never
+  resets and is measured in months. The `RRT_HEMODIAL_STATUS` entry anticipated exactly
+  this column ("a future paper that resolves drug clearance during versus between
+  dialysis sessions would use a time-varying form (`RRT_HEMODIAL_ACTIVE`) or a separate
+  per-session covariate"). Named in the `T_<event>` time-since-event family alongside
+  `T_POST_ECMO` (time after ECMO decannulation), `T_ECMO`, `T_CPB` and `T_NUT_SUPP`,
+  which is the same shape: time measured from the end of an extracorporeal therapy.
+  **Distinct from `FILT_AGE_HI`**, which also uses a 48-hour threshold but measures
+  the age of the DIALYSER MEMBRANE while a therapy is running (declining dialysis
+  efficiency from membrane fouling), not the time since a session ended (interdialytic
+  fluid accumulation) -- the two thresholds coincide numerically and mean opposite
+  things, so do not substitute one for the other. General scope because time since
+  the last dialysis session is a paper-independent quantity any IHD popPK model may
+  use. A future paper that retains the effect as a continuous function rather than
+  a threshold should reuse this column and record the functional form in per-model
+  `covariateData[[T_POST_HEMODIAL]]$notes`.'
+gloss: canonical for time since the end of the last intermittent-hemodialysis session
+section: Renal-replacement-therapy (RRT) family -- section-header policy

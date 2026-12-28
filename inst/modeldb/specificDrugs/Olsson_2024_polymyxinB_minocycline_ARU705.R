@@ -94,11 +94,11 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
 
   ini({
     # --- Bacteria-related parameters (Table 3; shared by both strains) -------
-    kgrowth <- 1.37; label("Rate constant of bacterial growth (1/h)") # Table 3: kgrowth = 1.37 h-1
+    kgrow <- 1.37; label("Rate constant of bacterial growth (1/h)") # Table 3: kgrowth = 1.37 h-1
     kdeath <- 0.179; label("Rate constant of natural bacterial death (1/h)") # Table 3: kdeath = 0.179 h-1
-    log10bmax <- 9.53; label("Maximum bacterial concentration in the system, Bmax (log10 CFU/mL)") # Table 3: Bmax = 10^9.53 CFU/mL
+    log10_cfumax <- 9.53; label("Maximum bacterial concentration in the system, Bmax (log10 CFU/mL)") # Table 3: Bmax = 10^9.53 CFU/mL
     ltlag <- log(0.304); label("Log lag time before bacteria transfer from S to R (h)") # Table 3: Tlag = 0.304 h
-    log10cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, PD predictions: 'inoculum sizes in the predictions were set to 6 log10 cfu/mL'
+    log10_cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, PD predictions: 'inoculum sizes in the predictions were set to 6 log10 cfu/mL'
 
     # ARU705 drug-effect parameters are the ARU613 values times the re-estimated
     # scaling factors below (Table 3 footnote b: 'the estimated Slope1 for ARU705
@@ -134,12 +134,12 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Eq 3: S -> R transfer grows with the total count and switches on after Tlag.
     btot <- bact_susceptible + bact_resting
     tlag <- exp(ltlag)
-    ksr <- btot / bmax * (kgrowth - kdeath) * (t >= tlag)
+    ksr <- btot / bmax * (kgrow - kdeath) * (t >= tlag)
 
     # Eqs 4-5: power-function kill rates. PMB raises the MIN kill rate through an
     # Emax function of the PMB concentration (Eq 5 reduces to Eq 4 when cpmb = 0).
@@ -162,7 +162,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     # predictions), which is what makes the eradicated combination arms stay at
     # the LOD instead of regrowing once the drugs wash out.
     alive <- btot > 0.01
-    d/dt(bact_susceptible) <- kgrowth * alive * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow * alive * bact_susceptible -
       (kdeath + kdrug_mino * inh_mino + kdrug_pmb * inh_pmb) * bact_susceptible -
       ksr * bact_susceptible
     d/dt(bact_resting) <- ksr * bact_susceptible - kdeath * bact_resting
@@ -177,7 +177,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     d/dt(cpmb) <- 0
     d/dt(cmino) <- 0
 
-    bact_susceptible(0) <- 10^log10cfu0
+    bact_susceptible(0) <- 10^log10_cfu0
     bact_resting(0) <- 0
     aroff_pmb(0) <- 1
     aron_pmb(0) <- 0

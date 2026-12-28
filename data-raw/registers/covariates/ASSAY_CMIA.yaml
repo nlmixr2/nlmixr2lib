@@ -1,0 +1,41 @@
+names:
+- ASSAY_CMIA
+type: binary
+scope: general
+units: (binary)
+description: '1 = the concentration was measured by a chemiluminescent microparticle
+  immunoassay (CMIA); 0 = measured by an enzyme-multiplied immunoassay technique (EMIT).
+  Per-observation indicator used to switch the residual-error magnitudes between the
+  two immunoassay platforms, which differ in precision, linear range and limit of
+  quantification. Both arms are immunoassays: this canonical contrasts two immunoassay
+  platforms with each other and has no chromatographic reference arm. The specific
+  instruments and their LOQs are paper-specific and MUST be documented in `covariateData[[ASSAY_CMIA]]$notes`.'
+reference_category: 0 (EMIT). EMIT is the older enzyme-based platform and the minority
+  method in the founding example; CMIA is the newer chemiluminescent platform and
+  is name-positive so that the column reads true for the assay it is named after.
+  The choice is presentational only -- both magnitudes are estimated and the indicator
+  enters as a linear switch, so predictions are unchanged if a downstream user prefers
+  the opposite polarity, provided the coefficients are swapped with it.
+source_aliases:
+- alias: Concentration_Method
+  note: '`Concentration_Method` -- the NONMEM `$INPUT` column in `Ding_2026_vancomycin.R`,
+    read into the `$ERROR` block as `TYPE` and branched with `IF (TYPE.EQ.0) THEN;
+    CMIA i1000 ... ELSE; EMIT Viva-E`. **The source coding is inverted relative to
+    this canonical** (0 = CMIA, 1 = EMIT): derive `ASSAY_CMIA = 1 - Concentration_Method`.'
+  from: bullet
+example_models: Ding_2026_vancomycin.R
+notes: Distinct from `IMMUNOASSAY` and `RIA_ASSAY`, which contrast an immunoassay
+  of some kind against an LC-MS/MS reference -- neither can express a dataset in which
+  *both* arms are immunoassays and no chromatographic method was used, which is the
+  situation this canonical exists for. Structurally the sibling of `ELISA` (ELISA
+  vs electrochemiluminescence), the other two-immunoassay-platform contrast in the
+  register; the two are kept separate rather than unified into a generic "assay platform
+  A vs B" column because the platform pair determines which residual magnitudes are
+  comparable across papers. A pooled dataset that mixes CMIA, EMIT *and* LC-MS/MS
+  needs more than one binary indicator, or an integer stratum column on the `STUDY_<id>`
+  pattern of `STUDY_TACRO_FRANCKE`. When a dataset uses a single assay throughout,
+  set the column to that assay's level for every row; the other platform's residual
+  parameters then become non-identifiable and should be dropped or fixed.
+gloss: canonical for chemiluminescent-microparticle-immunoassay vs EMIT bioanalytical
+  method indicator
+section: Formulation / assay / study

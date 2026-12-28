@@ -1,0 +1,20 @@
+names:
+- CONMED_MTX
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant methotrexate, 0 = not.
+reference_category: 0 (no concomitant methotrexate).
+source_aliases:
+- alias: MTX
+  note: '`MTX` -- used in `Rosario_2015_vedolizumab.R` and `Pan_2019_rituximab.R`.'
+  from: header
+example_models:
+- Rosario_2015_vedolizumab.R
+- Pan_2019_rituximab.R
+- Toyoshima_2021_peficitinib_das28crp.R
+- Passot_2016_infliximab.R
+notes: 'Immunomodulator used especially in CD maintenance. Generic concomitant-MTX
+  indicator that may also appear in non-IBD models; start as scope: general.'
+gloss: canonical for concomitant methotrexate
+section: Concomitant / prior medication

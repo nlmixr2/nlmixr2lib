@@ -1,0 +1,24 @@
+names:
+- AUC_ACALABRUTINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Individual steady-state area under the plasma concentration-time curve
+  of acalabrutinib over 24 h (two 100 mg BID dosing intervals, or one QD interval),
+  a covalent Bruton's tyrosine kinase inhibitor, used as the time-fixed exposure driver
+  of acalabrutinib exposure-response models.
+example_models:
+- Yao_2025_acalabrutinib_teae_grade2.R
+- Yao_2025_acalabrutinib_teae_grade3.R
+notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + e_auc_logit
+  * AUC_ACALABRUTINIB`). Specific scope; acalabrutinib-specific. Follows the `AUC_<DRUG>`
+  sibling family (`AUC_IBRU`, `AUC_FENEBRUTINIB`, `AUC_EMPA`, ...). Parent drug only:
+  the active metabolite ACP-5862 and the potency- and protein-binding-adjusted total
+  active moiety are separate exposure metrics in the same source and must not be supplied
+  under this name. Yao 2025 derived it from the post hoc estimates of the companion
+  population PK model `Yao_2025_acalabrutinib.R`; users can regenerate it as `1000
+  * daily dose (mg) * F1 / CL/F (L/h)`. At 100 mg BID the typical non-East Asian patient
+  value is about 1535 ng*h/mL and the Yao 2025 Figure 3 medians are about 1460 (White)
+  and 1860 (Chinese) ng*h/mL.'
+gloss: canonical for steady-state daily AUC(0-24) of acalabrutinib
+section: Drug exposure metrics

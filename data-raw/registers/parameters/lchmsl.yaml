@@ -1,0 +1,13 @@
+names:
+- lchmsl
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lchmsl: log-transformed slope relating chemotherapy KPD output to mitotic-cell loss
+    rate.
+example_models:
+- Lee_2023_tripegfilgrastim.R
+- Melhem_2018_g_csf.R
+gloss: canonical log-transformed slope relating chemotherapy KPD output to mitotic-cell
+  loss rate, Lee 2023 and Melhem 2018 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,453 @@
+---
+title: "Amikacin during CVVHDF (D'Arcy 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin during CVVHDF (D'Arcy 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("DArcy_2012_amikacin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("DArcy_2012_amikacin"))$description`
+* Article (open access): <https://doi.org/10.1186/2050-6511-13-14>
+
+D'Arcy et al. (2012) followed five critically ill adults with acute renal
+failure who received amikacin, as 30-minute IV infusions, while on
+continuous venovenous haemodiafiltration (CVVHDF). For each patient at least
+seven serum concentrations over one dosing interval were fitted to a
+one-compartment infusion model in WinNonlin 5.2 (Table 2). A two-compartment
+fit was possible for only three patients and gave similar parameters, and
+the authors concluded that the one-compartment model was adequate. Peak and
+trough concentrations from every monitored interval were also converted to
+individual parameters with the Sawchuk-Zaske equations (Table 4).
+
+There is no population (mixed-effects) model. The packaged model is the
+deterministic typical patient built from the means of the five individual
+one-compartment fits in Table 2.
+
+# Population
+
+Three men and two women, aged 57 to 70 years (mean 63.4 +/- 5.6), in an
+Irish ICU (Table 1). All had acute renal failure and were anuric when CVVHDF
+started; Jelliffe creatinine clearance on day 1 was 2 to 10 mL/min. Four had
+sepsis (Pseudomonas aeruginosa in two, Acinetobacter baumannii, Klebsiella
+pneumoniae), one received empiric cover; mean APACHE II was 26.6. CVVHDF used
+a 0.6 m^2 AN69HF filter at a blood flow of 200 mL/min, dialysate 1-2 L/h and
+ultrafiltration 2 L/h; the measured effluent flow was 3.5 +/- 0.6 L/h. Doses
+were set by routine ICU practice, from 300 to 1500 mg every 12 to 32 h. Body
+weight is not reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, IV infusion over 30 min, first-order elimination | Methods 'Multiple concentration data over a dosage interval - 1 compartment model'; 'Administration of amikacin' |
+| `lcl` | log(3.48) L/h | Table 2 'TBC (l h-1)', Mean |
+| `lvc` | log(30.05) L | Table 2 'Vd(l)', Mean |
+| `addSd` | fixed(0) | Individual fits only; no residual variance reported |
+| `kel = cl / vc` | 0.116 /h | Table 2 'k (h-1)', Mean 0.116 (consistency check) |
+| `Cc = central / vc` | mg/L | Serum concentration |
+| Individual fits used below | P1B, P2C, P3C, P4B, P5C | Table 2 rows |
+| Dosing histories used below | P2A-P2F, P5A-P5D | Table 4 'Dose', 'Dosage interval', Cpmax, Cpmin; Figures 2 and 3 |
+
+# Table 2 is internally consistent
+
+Each row of Table 2 should satisfy TBC = k x Vd and t1/2 = ln(2)/k, and the
+'Mean' row should be the mean of the five rows. All three hold to the
+rounding of the table, so the mean TBC and Vd used as typical values imply
+the mean k without any adjustment.
+
+```{r table2}
+tab2 <- data.frame(
+  profile = c("P1B", "P2C", "P3C", "P4B", "P5C"),
+  k = c(0.088, 0.094, 0.130, 0.141, 0.126),
+  t_half = c(7.91, 7.37, 5.33, 4.91, 5.49),
+  vd = c(28.47, 31.97, 32.48, 29.45, 27.88),
+  tbc = c(2.49, 3.01, 4.22, 4.15, 3.51)
+)
+tab2_check <- tab2 |>
+  mutate(
+    k_x_vd = k * vd,
+    ln2_over_k = log(2) / k
+  )
+tab2_check |>
+  dplyr::rename(
+    "Profile" = profile, "k (1/h)" = k, "t1/2 (h)" = t_half, "Vd (L)" = vd,
+    "TBC (L/h)" = tbc, "k x Vd (L/h)" = k_x_vd, "ln(2)/k (h)" = ln2_over_k
+  ) |>
+  knitr::kable(digits = 3, caption = "Table 2 rows and their identities.")
+
+stopifnot(
+  # TBC = k * Vd, with k printed to three decimals (0.0005 * 32.5 L ~ 0.016).
+  all(abs(tab2_check$k_x_vd - tab2_check$tbc) < 0.03),
+  all(abs(tab2_check$ln2_over_k / tab2_check$t_half - 1) < 0.01),
+  # Printed means: k 0.116, Vd 30.05, TBC 3.48.
+  abs(mean(tab2$k) - 0.116) < 0.0005,
+  abs(mean(tab2$vd) - 30.05) < 0.005,
+  abs(mean(tab2$tbc) - 3.48) < 0.005,
+  # The typical values reproduce the mean k.
+  abs(3.48 / 30.05 - 0.116) < 0.001
+)
+```
+
+# Individual fits against the observed peaks and troughs (Figure 1)
+
+The five fitted intervals are profiles P1B, P2C, P3C, P4B and P5C, and Table 4
+gives each one's dose, dosing interval, peak (30 min after the end of the
+infusion, 1 h after its start) and trough (at the end of the interval). The
+model, run with each patient's own Table 2 estimates at steady state on that
+regimen, gives the curves below. Steady state is an assumption: several
+intervals were preceded by different doses or intervals.
+
+```{r figure1}
+mod <- readModelDb("DArcy_2012_amikacin")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+
+tab4_fit <- data.frame(
+  profile = c("P1B", "P2C", "P3C", "P4B", "P5C"),
+  dose = c(900, 1500, 1500, 600, 1500),
+  tau = c(24, 24, 24, 12, 24),
+  cpmax = c(33.8, 48.5, 46.5, 23.4, 54.4),
+  cpmin = c(4, 5.4, 2.1, 5, 2.5)
+) |>
+  left_join(tab2, by = "profile")
+
+ev_ss <- function(i) {
+  d <- tab4_fit[i, ]
+  rbind(
+    data.frame(
+      id = i, time = 0, evid = 1, amt = d$dose, rate = d$dose / 0.5,
+      ss = 1, ii = d$tau, cmt = "central"
+    ),
+    data.frame(
+      id = i, time = sort(unique(c(seq(0, d$tau, by = 0.25), 1))), evid = 0,
+      amt = 0, rate = 0, ss = 0, ii = 0, cmt = "central"
+    )
+  ) |>
+    mutate(treatment = d$profile, lcl = log(d$tbc), lvc = log(d$vd))
+}
+ev_fit <- bind_rows(lapply(seq_len(nrow(tab4_fit)), ev_ss))
+sim_fit <- rxode2::rxSolve(
+  mod_typ,
+  ev_fit,
+  keep = "treatment",
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+pk_fit <- tab4_fit |>
+  rowwise() |>
+  mutate(
+    pred_peak = sim_fit$Cc[sim_fit$treatment == profile & sim_fit$time == 1],
+    pred_trough = sim_fit$Cc[sim_fit$treatment == profile & sim_fit$time == tau]
+  ) |>
+  ungroup() |>
+  mutate(
+    pct_peak = 100 * (pred_peak / cpmax - 1),
+    pct_trough = 100 * (pred_trough / cpmin - 1)
+  )
+pk_fit |>
+  select(profile, dose, tau, cpmax, pred_peak, pct_peak, cpmin, pred_trough, pct_trough) |>
+  dplyr::rename(
+    "Profile" = profile, "Dose (mg)" = dose, "Interval (h)" = tau,
+    "Observed peak (mg/L)" = cpmax, "Model peak (mg/L)" = pred_peak,
+    "Peak % diff" = pct_peak, "Observed trough (mg/L)" = cpmin,
+    "Model trough (mg/L)" = pred_trough, "Trough % diff" = pct_trough
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Individual Table 2 estimates at steady state vs. the Table 4 peak and",
+    "trough of the same profile."
+  ))
+
+stopifnot(
+  # The peaks are the large, well-determined signal: within 10% each.
+  all(abs(pk_fit$pct_peak) < 10),
+  # The troughs depend on the dosing history before the interval; the
+  # centre stays close.
+  abs(median(pk_fit$pct_trough)) < 20
+)
+```
+
+```{r figure1-plot, fig.cap = "Replicates Figure 1 of D'Arcy 2012: serum amikacin over the fitted dosing interval for each patient, from each patient's Table 2 one-compartment estimates at steady state (lines). Points are the Table 4 peak (1 h) and trough (end of interval) of the same profile."}
+obs_fit <- bind_rows(
+  pk_fit |> transmute(treatment = profile, time = 1, Cc = cpmax),
+  pk_fit |> transmute(treatment = profile, time = tau, Cc = cpmin)
+)
+ggplot(sim_fit, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  geom_point(data = obs_fit) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Amikacin (mg/L)",
+    colour = "Profile"
+  )
+```
+
+For all five patients the peaks agree within 6% and the troughs within 14%.
+The troughs are the less certain of the two, since steady state was assumed.
+
+# Dosing histories of patients 2 and 5 (Figures 2 and 3)
+
+Figures 2 and 3 plot every monitored peak and trough of patients 2 and 5 from
+the first infusion, and Table 4 lists the doses and intervals in order
+(P2A-P2F and P5A-P5D). Profile P2G, after CVVHDF was stopped, is outside the
+scope of the model and is left out. Each history is simulated from the first
+dose, with the patient's individual Table 2 estimates and with the typical
+values.
+
+```{r histories}
+tab4_hist <- data.frame(
+  profile = c(paste0("P2", LETTERS[1:6]), paste0("P5", LETTERS[1:4])),
+  dose = c(300, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500),
+  tau = c(19, 24, 24, 29, 32, 29, 24, 25, 28, 28),
+  cpmax = c(7.6, 50.2, 48.5, 49.4, 55.9, 53.8, 48.2, 52.4, 54.4, 55.8),
+  cpmin = c(1.8, 2.8, 5.4, 5, 6.1, 7, 2.1, 2.4, 2.5, 2.5)
+) |>
+  mutate(patient = substr(profile, 1, 2)) |>
+  group_by(patient) |>
+  mutate(tdose = cumsum(c(0, head(tau, -1)))) |>
+  ungroup()
+
+# Table 2 rows P2C and P5C, the fitted intervals of patients 2 and 5.
+indiv <- data.frame(
+  patient = c("P2", "P5"),
+  ind_lcl = log(c(3.01, 3.51)),
+  ind_lvc = log(c(31.97, 27.88))
+)
+
+ev_hist <- function(p, id, lcl, lvc, label) {
+  d <- tab4_hist[tab4_hist$patient == p, ]
+  obs_t <- sort(unique(c(seq(0, max(d$tdose + d$tau), by = 0.5), d$tdose + 1, d$tdose + d$tau)))
+  rbind(
+    data.frame(
+      id = id, time = d$tdose, evid = 1, amt = d$dose, rate = d$dose / 0.5,
+      cmt = "central"
+    ),
+    data.frame(id = id, time = obs_t, evid = 0, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    arrange(time, -evid) |>
+    mutate(patient = p, parameters = label, lcl = lcl, lvc = lvc)
+}
+ev_h <- bind_rows(
+  ev_hist("P2", 1, indiv$ind_lcl[1], indiv$ind_lvc[1], "Individual (Table 2)"),
+  ev_hist("P5", 2, indiv$ind_lcl[2], indiv$ind_lvc[2], "Individual (Table 2)"),
+  ev_hist("P2", 3, log(3.48), log(30.05), "Typical (packaged)"),
+  ev_hist("P5", 4, log(3.48), log(30.05), "Typical (packaged)")
+)
+sim_h <- rxode2::rxSolve(
+  mod_typ,
+  ev_h,
+  keep = c("patient", "parameters"),
+  returnType = "data.frame"
+)
+
+hist_cmp <- bind_rows(lapply(unique(ev_h$id), function(i) {
+  s <- sim_h[sim_h$id == i, ]
+  d <- tab4_hist[tab4_hist$patient == s$patient[1], ]
+  data.frame(
+    parameters = s$parameters[1],
+    profile = d$profile,
+    cpmax = d$cpmax,
+    pred_peak = s$Cc[match(d$tdose + 1, s$time)],
+    cpmin = d$cpmin,
+    pred_trough = s$Cc[match(d$tdose + d$tau, s$time)]
+  )
+})) |>
+  mutate(
+    pct_peak = 100 * (pred_peak / cpmax - 1),
+    pct_trough = 100 * (pred_trough / cpmin - 1)
+  )
+hist_cmp |>
+  dplyr::rename(
+    "Parameters" = parameters, "Profile" = profile,
+    "Observed peak (mg/L)" = cpmax, "Model peak (mg/L)" = pred_peak,
+    "Peak % diff" = pct_peak, "Observed trough (mg/L)" = cpmin,
+    "Model trough (mg/L)" = pred_trough, "Trough % diff" = pct_trough
+  ) |>
+  knitr::kable(digits = 1, caption = "Table 4 peaks and troughs vs. the simulated dosing history.")
+
+peak_summary <- hist_cmp |>
+  group_by(parameters) |>
+  summarise(median_abs_peak = median(abs(pct_peak)), max_abs_peak = max(abs(pct_peak)))
+knitr::kable(peak_summary, digits = 1)
+stopifnot(
+  # Deterministic solves of a fixed history; the peaks carry the dose and
+  # volume, so a mis-transcribed Vd or dose moves them by tens of percent.
+  all(peak_summary$median_abs_peak < 12),
+  all(peak_summary$max_abs_peak < 25)
+)
+```
+
+```{r histories-plot, fig.cap = "Replicates Figures 2 and 3 of D'Arcy 2012: serum amikacin over the monitored dosing history of patients 2 and 5 (lines: individual Table 2 estimates and typical values) with the observed peaks and troughs (points). Shaded bands: the target peak (50-60 mg/L) and trough (< 5 mg/L) ranges."}
+obs_h <- bind_rows(
+  tab4_hist |> transmute(patient, time = tdose + 1, Cc = cpmax),
+  tab4_hist |> transmute(patient, time = tdose + tau, Cc = cpmin)
+)
+ggplot(sim_h, aes(time, Cc)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 50, ymax = 60, alpha = 0.15) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0, ymax = 5, alpha = 0.15) +
+  geom_line(aes(linetype = parameters)) +
+  geom_point(data = obs_h) +
+  facet_wrap(~patient, ncol = 1) +
+  labs(
+    x = "Time after first infusion (h)", y = "Amikacin (mg/L)",
+    linetype = "Parameters"
+  )
+```
+
+The peaks are reproduced across both histories, with a median absolute
+difference of 8% (individual estimates) and 9% (typical values). The largest
+misses are the first 300 mg dose of patient 2 under the typical values (+20%)
+and patient 2's late peaks P2E and P2F (-13% to -16%). Patient 2's observed
+troughs rise from 2.8 to 7.0 mg/L over six days while the interval was
+lengthened from 24 to 32 h. The paper describes this as accumulation, and its
+own peak-trough estimates of k fall from 0.125 to 0.071 /h over the same
+profiles (Table 4). A model with constant clearance cannot follow that drift,
+so patient 2's late troughs are under-predicted by about half. Patient 5's
+last two troughs are 32% below the observed values with the individual
+estimates and 15% below with the typical values. The troughs are shown for
+completeness and are not used as a gate.
+
+# Typical patient and NCA
+
+PKNCA on the five steady-state individual profiles above recovers each
+patient's Table 2 half-life and gives troughs that can be set against the
+Table 4 Cpmin of the same profile. A single 1500 mg dose (the dose most often
+given in the study) of the packaged typical model then checks the encoding
+against AUC(0-inf) = Dose/CL.
+
+```{r pknca}
+conc_nca <- sim_fit |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_nca <- ev_fit |>
+  filter(evid == 1) |>
+  select(id, treatment, time, amt)
+intervals <- tab4_fit |>
+  transmute(
+    treatment = profile, start = 0, end = tau, cmax = TRUE, cmin = TRUE,
+    auclast = TRUE, half.life = TRUE
+  )
+o_conc <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+reference <- tab4_fit |>
+  transmute(treatment = profile, half.life = t_half, cmin = cpmin)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_df,
+  reference = reference,
+  by = "treatment",
+  params = c("half.life", "cmin"),
+  units = c(half.life = "h", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_cmp, caption = paste(
+  "Steady-state NCA of each patient's individual profile vs. Table 2",
+  "half-life and Table 4 trough. * differs by >20%."
+))
+
+hl_sim <- nca_df |>
+  filter(PPTESTCD == "half.life") |>
+  select(treatment, PPORRES) |>
+  left_join(reference, by = "treatment")
+stopifnot(all(abs(hl_sim$PPORRES / hl_sim$half.life - 1) < 0.02))
+
+# The packaged typical values against the AUC = Dose / CL identity.
+ev_typ <- rbind(
+  data.frame(id = 1, time = 0, evid = 1, amt = 1500, rate = 3000, cmt = "central"),
+  data.frame(id = 1, time = seq(0, 300, by = 0.05), evid = 0, amt = 0, rate = 0, cmt = "central")
+)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, rtol = 1e-10, atol = 1e-12,
+                           returnType = "data.frame")
+auc_inf <- sum(diff(sim_typ$time) * (head(sim_typ$Cc, -1) + tail(sim_typ$Cc, -1)) / 2)
+c(auc_inf = auc_inf, dose_over_cl = 1500 / 3.48)
+stopifnot(abs(auc_inf / (1500 / 3.48) - 1) < 1e-3)
+```
+
+The half-lives match by construction (one compartment, no distribution
+phase), and no row differs by more than 20%.
+
+# Clearance by CVVHDF
+
+Table 5 measures amikacin clearance through the filter from effluent
+recovery in four profiles: 2.86 +/- 0.41 L/h, a mean fraction of 0.90 of total
+body clearance. Against the packaged typical clearance of 3.48 L/h the filter
+accounts for 82%. When CVVHDF was stopped in patient 2 (profile P2G), the
+peak-trough clearance fell to 0.668 L/h, close to the 0.62 L/h left after
+subtracting the filter clearance from the typical clearance. The model holds
+total clearance on CVVHDF only; it has no switch for stopping the filter.
+
+```{r cvvhdf}
+cl_typ <- 3.48
+cl_filter <- 2.86
+c(
+  filter_fraction = cl_filter / cl_typ,
+  residual_l_h = cl_typ - cl_filter,
+  p2g_off_cvvhdf_l_h = 0.668
+)
+stopifnot(cl_filter < cl_typ)
+```
+
+# Two estimation methods
+
+The abstract reports the Sawchuk-Zaske peak-trough estimates (Table 4,
+overall mean excluding P2G): TBC 3.39 L/h, Vd 31.4 L, k 0.109 /h, t1/2 6.74 h.
+The packaged model uses the means of the compartmental fits (Table 2), which
+the paper treats as its pharmacokinetic model. The two sets agree within 5%.
+
+```{r two-methods}
+methods_cmp <- data.frame(
+  parameter = c("TBC (L/h)", "Vd (L)"),
+  table2_fit = c(3.48, 30.05),
+  table4_peak_trough = c(3.39, 31.4)
+) |>
+  mutate(pct_diff = 100 * (table2_fit / table4_peak_trough - 1))
+methods_cmp |>
+  dplyr::rename(
+    "Parameter" = parameter, "Table 2 (1-cmt fits)" = table2_fit,
+    "Table 4 (Sawchuk-Zaske)" = table4_peak_trough, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(methods_cmp$pct_diff) < 5))
+```
+
+# Assumptions and deviations
+
+* **Means of individual fits.** Typical values are the means of five
+  separately fitted individual one-compartment estimates (a two-stage
+  analysis), not population estimates. Table 2 also prints medians (TBC
+  3.51 L/h, Vd 29.45 L); the means were chosen because the paper reports and
+  discusses means throughout and they are mutually consistent (mean TBC =
+  mean k x mean Vd).
+* **One compartment.** The authors fitted a two-compartment model to three
+  of the five patients (Table 3) but could not fit it for the other two and
+  judged the one-compartment model adequate; Table 3 does not report the
+  intercompartmental parameters, and the two-compartment fit is not packaged.
+* **No variability.** No between-subject or residual variance was estimated;
+  `addSd` is fixed to 0 and the model is deterministic. Table 2 gives a
+  between-patient SD of the individual estimates (k 0.024 /h, Vd 2.07 L, TBC
+  0.74 L/h), which is a descriptive spread of five fits, not a population
+  variance.
+* **CVVHDF only.** Clearance is total clearance during CVVHDF at the settings
+  in Population. The paper fitted no covariate model; neither CVVHDF
+  intensity nor residual renal function enters the model, and the model does
+  not apply after CVVHDF stops.
+* **No body-weight scaling.** Body weight is not reported, so volume and
+  clearance are absolute.
+* **Dosing histories.** The dose times of patients 2 and 5 are the
+  cumulative sums of the Table 4 dosing intervals from the first infusion,
+  which match the time axes of Figures 2 and 3. The peak sample time is 1 h
+  after the start of each 30-minute infusion (Methods).

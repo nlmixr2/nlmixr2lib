@@ -1,0 +1,5 @@
+names:
+- ADAS_cog
+role: ADAS-cog cognitive PD endpoint.
+gloss: canonical Alzheimer Disease Assessment Scale - cognitive subscale
+section: Paper-specific PD-endpoint output states

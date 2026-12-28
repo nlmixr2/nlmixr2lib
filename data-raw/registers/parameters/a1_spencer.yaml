@@ -1,0 +1,60 @@
+names:
+- a1_spencer
+- a2_spencer
+- aco2_drive
+- alpha1_sp
+- alpha2_sp
+- alpha_co2
+- alpha_o2
+- b_max
+- bco2_drive
+- beta1_sp
+- beta2_sp
+- bp_log
+- c1_spencer
+- c1o2_drive
+- c2_spencer
+- c2o2_drive
+- c_b_hco3
+- c_t_hco3
+- ca_decay_rate
+- ca_pao2_threshold
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  a1_spencer: Spencer exponent for oxygen dissociation in a physiological respiratory
+    model.
+  a2_spencer: Spencer exponent for carbon dioxide dissociation in a physiological
+    respiratory model.
+  aco2_drive: carbon dioxide chemoreflex sigmoid asymptote in a physiological respiratory
+    model.
+  alpha1_sp: Spencer cross-term for carbon dioxide effect on oxygen binding in a respiratory
+    model.
+  alpha2_sp: Spencer cross-term for oxygen effect on carbon dioxide binding in a respiratory
+    model.
+  alpha_co2: plasma carbon dioxide solubility coefficient in a Spencer blood-gas respiratory
+    model.
+  alpha_o2: plasma oxygen solubility coefficient in a Spencer blood-gas respiratory
+    model.
+  b_max: dead-space-corrected alveolar fraction maximum in a physiological respiratory
+    model.
+  bco2_drive: carbon dioxide chemoreflex sigmoid amplitude in a physiological respiratory
+    model.
+  beta1_sp: Spencer blood-gas cross-term for CO2 effect on O2 binding.
+  beta2_sp: Spencer blood-gas cross-term for O2 effect on CO2 binding.
+  bp_log: peripheral chemoreflex drive CO2 reference pressure.
+  c1_spencer: Spencer blood-gas O2 dissociation asymptote.
+  c1o2_drive: exponential prefactor of hypoxic O2 drive in respiratory-control model.
+  c2_spencer: Spencer blood-gas CO2 dissociation asymptote.
+  c2o2_drive: exponential length scale of hypoxic O2 drive in respiratory-control
+    model.
+  c_b_hco3: brain bicarbonate buffer concentration in Spencer blood-gas model.
+  c_t_hco3: tissue bicarbonate buffer concentration in Spencer blood-gas model.
+  ca_decay_rate: cardiovascular-collapse decay rate after cardiac-arrest trigger.
+  ca_pao2_threshold: arterial O2 partial-pressure threshold triggering cardiac arrest.
+example_models:
+- Chakravartula_2024_fentanyl_pediatric.R
+- Mann_2022_respiratory_physiology.R
+gloss: canonical parameters shared by the Chakravartula 2024 and Mann 2022 models,
+  part 1 of 3
+section: Parameters shared within one model lineage

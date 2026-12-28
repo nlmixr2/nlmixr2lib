@@ -1,0 +1,19 @@
+names:
+- DOSE_SEMAGLUTIDE_PO_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned oral semaglutide dose in mg per once-daily tablet; 0 when the
+  arm/subject did not receive oral semaglutide. Route-qualified for the same reason
+  as `DOSE_SEMAGLUTIDE_INJ_MG`: the oral tablet''s mg dose range is more than an order
+  of magnitude above the injectable''s, so a shared unqualified column would make
+  the two formulations'' dose-response terms incomparable. Units: per once-daily tablet.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive oral semaglutide". In `Guo_2025_glp1ReceptorAgonists_mbma.R`
+  the model consumes it as `(DOSE_SEMAGLUTIDE_PO_MG > 0)`, so any non-zero value selects
+  the flat oral-semaglutide Emax of -5.36 kg. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family with a route qualifier. See `DOSE_SEMAGLUTIDE_INJ_MG` for why the injectable
+  and oral formulations carry separate canonicals and why neither overloads `DOSE_SEMAGLUTIDE_MG`.
+  Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned oral semaglutide dose
+section: Drug exposure metrics

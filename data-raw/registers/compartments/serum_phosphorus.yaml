@@ -1,0 +1,22 @@
+names:
+- serum_phosphorus
+role: Absolute serum inorganic phosphate concentration, reported clinically as elemental
+  phosphorus (mg/dL in US-convention papers), used as a PD output. The output-name
+  sibling of the `PHOS` covariate column in `covariate-columns.md`, and the serum-electrolyte
+  sibling of `ca`. A change-from-baseline phosphorus endpoint is a different quantity
+  and takes the `d_<name>` form (`d_serum_phosphorus`), not this name. Spelled out
+  rather than the short `phos` per the 2026-10-08 maintainer ruling.
+source_aliases:
+- alias: E
+  note: '`E` / `EObs` -- the Phoenix NLME effect variable in Lee 2022 Supplemental
+    Information 3 (`E = E0 + Emax * C^Gam / (EC50^Gam + C^Gam)`).'
+  from: bullet
+- alias: phos
+  note: '`phos`, `PHOS`, `PO4`, `Pi`, `serum phosphorus` -- common clinical-laboratory
+    and figure-axis names.'
+  from: bullet
+example_models:
+- Lee_2022_burosumab.R
+- Mehta_2025_burosumab.R
+gloss: canonical serum phosphorus PD output
+section: Lab values and endogenous biomarker compartments

@@ -1,0 +1,29 @@
+names:
+- 11oh
+role: 11-hydroxy-delta-9-tetrahydrocannabinol (11-OH-THC, commonly written THC-OH),
+  the principal pharmacologically active metabolite of delta-9-tetrahydrocannabinol,
+  formed by CYP2C9-dependent hydroxylation at the 11 position and itself further oxidised
+  to the terminal carboxy metabolite. MW 330.46 g/mol.
+source_aliases:
+- alias: THCOH
+  note: '`THC-OH`, `THCOH`, `11-OH-THC` (Wolowich 2025; also `THC-OH` in Storgaard
+    2026) -- translate to `11oh`.'
+  from: header
+- alias: 11oh
+  note: '`THC-OH`, `THCOH`, `11-OH-THC` (Wolowich 2025; also `THC-OH` in Storgaard
+    2026) -- translate to `11oh`.'
+  from: header
+example_models:
+- Wolowich_2025_thc.R
+- Wolowich_2025_thc_11oh.R
+- Wolowich_2025_thc_gedm.R
+- Storgaard_2026_tetrahydrocannabinol.R
+- Li_2025_tetrahydrocannabinol.R
+notes: Suffix starts with a digit; the convention check matches on `endsWith(name,
+  "_<metab>")` rather than treating the metabolite name as an R identifier, following
+  the `3oh` / `5oh` / `7oh` / `8oh` / `9oh` precedent. Disambiguation is by model
+  context, as for the other five. A future extraction needing the terminal carboxy
+  metabolite (THC-COOH) should register a separate token for it; `11oh` covers only
+  the active hydroxy metabolite. The terminal carboxy metabolite is `thccooh`.
+gloss: canonical 11-hydroxy-delta-9-tetrahydrocannabinol suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,6 @@
+names:
+- xanthine
+role: Serum xanthine amount (mg) in xanthine-oxidase / uric-acid turnover models.
+example_models: HillMcManus_2017_febuxostat_lesinurad.R
+gloss: canonical serum xanthine
+section: Purine metabolism (Hill-McManus 2017)
