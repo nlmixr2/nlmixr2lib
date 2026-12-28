@@ -28,9 +28,17 @@
 # final job assembles the site from their combined docs/ output.
 #
 # The slice is INTERLEAVED (articles[seq(shard, n, by = nshards)]), not
-# contiguous. Article cost varies widely, but interleaving over ~1500 articles
-# distributes the expensive ones evenly across shards without needing a cost
-# table -- there is nothing to keep up to date and nothing to go stale.
+# contiguous. Article cost varies widely, but interleaving over thousands of
+# articles distributes the expensive ones evenly across shards without needing
+# a cost table -- there is nothing to keep up to date and nothing to go stale.
+#
+# Measured, and it holds: over the 5,209 articles of run 52104914721 the six
+# slices came to 22,185-24,573 runner-seconds of work each, equal within +-5%,
+# once each shard's wall time is divided by that shard's own runner speed. The
+# 104-187 min spread those shards showed is the runners, not the split -- see
+# the PKGDOWN_SHARDS comment in .github/workflows/pkgdown.yaml. Do not replace
+# this with a cost-table or longest-processing-time split: there is no
+# imbalance here left for one to remove.
 
 env <- Sys.getenv("PKGDOWN_WORKERS", "")
 ncores <- if (nzchar(env)) as.integer(env) else parallel::detectCores()

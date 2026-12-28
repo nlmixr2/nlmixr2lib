@@ -212,6 +212,11 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lstm1",
+    "lstm2"
+  )
+
   compartmentData <- list(
     depot_kpd = list(analyte = "chemotherapy", units = "normalized dose", specimen = "not applicable", verified = TRUE),
     depot = list(analyte = "filgrastim", units = "normalized dose", specimen = "administration site", verified = TRUE),

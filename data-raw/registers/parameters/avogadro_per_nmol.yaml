@@ -1,0 +1,10 @@
+names:
+- avogadro_per_nmol
+type: paper-named-param
+role: Avogadro constant per nanomole.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+gloss: canonical Avogadro constant per nanomole
+section: Paper-named mechanistic parameters

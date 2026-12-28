@@ -320,7 +320,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     lq    <- log(1128) ; label("Apparent intercompartmental clearance Q/F (L/h)")           # Table 2 final Q/F = 1128 L/h (%SEM 10.9; previous 709)
     lvp   <- log(6673) ; label("Apparent peripheral volume of distribution V3/F (L)")       # Table 2 final V3/F = 6673 L (%SEM 8.30; previous 8660). V2/F + V3/F = 7286 L, the Vss quoted in Results 3.1, and 7286/9096 = 0.80, matching the stated 20% reduction
     lka   <- log(0.719); label("First-order absorption rate constant ka (1/h)")             # Table 2 final ka = 0.719 1/h (%SEM 14.1; previous 0.451)
-    lalag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
+    ltlag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
 
     # D1, the duration of the zero-order input into the gut compartment, is
     # tabulated as two absolute values rather than as a covariate ratio, so
@@ -389,7 +389,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     etalvc     ~ 1.0222912  ; label("BSV on V2/F")   # Table 2 final V2/F BSV = 133.4 %CV (%SEM 10.41; previous 154.6); shrinkage 39%
     etalq      ~ 0.2644544  ; label("BSV on Q/F")    # Table 2 final Q/F BSV = 55.02 %CV (%SEM 14.45; previous 64.9); shrinkage 65%
     etalvp     ~ 0.0741337  ; label("BSV on V3/F")   # Table 2 final V3/F BSV = 27.74 %CV (%SEM 14.07; previous 56.0); shrinkage 66%
-    etalalag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
+    etaltlag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
     etalfdepot ~ 0.3582763  ; label("BSV on F1")     # Table 2 final F1 BSV = 65.64 %CV (%SEM 5.37; previous 67.5); shrinkage 97%
 
     # -----------------------------------------------------------------------
@@ -421,7 +421,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     q   <- exp(lq + etalq)
     vp  <- exp(lvp + etalvp)
     ka  <- exp(lka)
-    tlag <- exp(lalag + etalalag)
+    tlag <- exp(ltlag + etaltlag)
 
     # Zero-order input duration: 2.45 h fasting or modified fasting, 3.29 h
     # fed. FED is binary, so mixing the two absolute durations linearly

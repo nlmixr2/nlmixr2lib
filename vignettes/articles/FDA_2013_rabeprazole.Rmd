@@ -1,0 +1,528 @@
+---
+title: "Rabeprazole (FDA 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rabeprazole (FDA 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2013_rabeprazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2013_rabeprazole"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/20973_clinpharm_review.pdf>
+
+The model was fitted by the **sponsor** (Eisai Inc.; population PK report
+"Rabeprazole: A Population PK Model in Neonates, Infants and Adults"). The FDA
+reviewers of the pediatric NDA 204736 (AcipHex Sprinkle delayed-release
+granules) reproduced its structure (Figure 4), its weight-and-age equations
+and its parameter table (Table 4) in the Pharmacometric Review appended to the
+Clinical Pharmacology Review (signed March 6, 2013), and judged that it
+"could adequately describe the PK of rabeprazole for different age groups at a
+range of doses and in a range of formulations". The FDA reviewer did not
+re-estimate it.
+
+The review date gives the model its year. NDA 020973, the adult AcipHex
+tablet, was first approved on August 19, 1999, long before this analysis.
+
+The same review prints an earlier sponsor model for subjects older than one
+year (Section 3.1, Table 3). It is not packaged: its body-weight effects are
+normalised to an unreported population median weight, and its absorption is
+printed only as formulation-specific "Ktr" rate constants and lag times,
+without the zero-order duration of the sequential input that the review says
+the base structure had, or a number of transit compartments. The reviewer's own
+exposure-response analysis (a logistic regression of week-12 healing on
+steady-state AUC, p = 0.84) prints no coefficients, so it cannot be run either.
+
+The library's other rabeprazole model, `Jeong_2023_rabeprazole`, is a
+different analysis (45 healthy Korean adults given a 10 mg tablet, with a
+three-step first-order absorption chain), and shares none of these estimates.
+
+# Population
+
+The sponsor pooled pediatric and adult studies: 597 subjects aged 6 days
+(0.02 years) to 55.7 years, weighing 1.15 to 100 kg, 324 male (54.3%) and 273
+female (45.7%), 79.1% White and 11.9% Black (Pharmacometric Review Section
+3.2). Table 2 of the Pharmacometric Review splits them into 69 neonates and
+preterm infants with a corrected age below 44 weeks (study RABGRD1005, dosed
+by nasogastric or orogastric tube), 261 infants aged 1 to 11 months, 119
+children aged 1 to 11 years, 26 adolescents and 122 adults. The pediatric
+patients had a presumptive or endoscopically proven diagnosis of GERD; the
+adults were healthy volunteers in relative-bioavailability and food-effect
+studies. Formulations were the 10 mg and 20 mg AcipHex tablet, the Phase 1
+and Phase 3 granule formulations, the to-be-marketed granules, and an
+intravenous formulation (Table 3 footnote).
+
+```{r population}
+str(readModelDb("FDA_2013_rabeprazole")()$population)
+```
+
+# Source trace
+
+All values come from the Pharmacometric Review (Appendix 4.1 of the Clinical
+Pharmacology Review), page 8 of 13 (PDF page 37), unless stated.
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: lag, zero-order input of duration D1 into a depot, first-order KA to central, 2 compartments, IV into central | -- | Section 3, Figure 4 (p. 5) |
+| `CL = theta * (WT/70)^e * AGE^g / (AGE50^g + AGE^g)`, same form for Vc | -- | Equations above Table 4 (p. 8) |
+| `lcl` | 15.5 L/h | Table 4, theta10 |
+| `e_wt_cl` | 0.353 | Table 4, theta15 |
+| `ltm50_cl` | 0.283 years (fixed) | Table 4, theta12 |
+| `lhill_cl` | 1.62 | Table 4, theta11 |
+| `lvc` | 15.3 L | Table 4, theta7 |
+| `e_wt_vc` | 0.370 | Table 4, theta16 |
+| `ltm50_vc` | 0.310 years | Table 4, theta14 |
+| `lhill_vc` | 1.01 | Table 4, theta13 |
+| `lq` | 3.09 L/h | Table 4, theta8 |
+| `lvp` | 28.9 L | Table 4, theta9 |
+| `lfdepot` (Phase 1 and Phase 3 granules) | 42.2% | Table 4, theta1 |
+| `lfdepot_tablet_tbm` (tablet and to-be-marketed granules) | 56.0% | Table 4, theta19 |
+| `ltlag_tablet` | 2.00 h | Table 4, theta2 |
+| `ltlag` (Phase 1 and Phase 3 granules) | 0.467 h | Table 4, theta3 |
+| `ltlag_tbm` | 0.633 h | Table 4, theta4 |
+| `e_route_ngt_tlag` | 1.31 | Table 4, theta18 |
+| `ld1` | 1.36 h | Table 4, theta5 (unit printed as h-1) |
+| `e_form_tablet_d1` | 0.576 | Table 4, theta21 |
+| `lka` | 1.72 1/h | Table 4, theta6 |
+| `e_fed_ka` | 0.344 (fixed) | Table 4, theta17 |
+| `e_form_tablet_ka` | 1.38 | Table 4, theta20 |
+| BSV (% CV) CL, Vc, Q, Vp, F, lag, D1, KA | 41.2, 14.2, 39.2, 103, 45.9, 48.8, 42.5, 39.1 | Table 4, BSV column |
+| BOV (% CV) F, lag, D1, KA | 109, 37.9, 52.3, 36.5 | Table 4, BOV column |
+| `propSd_Cc_oral` | 32.4% CV | Table 4, sigma1 |
+| `propSd_Cc_iv` | 17.9% CV | Table 4, sigma2 |
+| Population | n = 597, 0.02-55.7 years, 1.15-100 kg | Section 3.2 (p. 7); Table 2 (p. 4) |
+
+# Typical clearance and volume by age group
+
+Table 2 of the Pharmacometric Review summarises the sponsor's individual
+(empirical Bayes) estimates of CL, Vc and the half-life `log(2) * Vc / CL` by
+age group. The review does not give the groups' median age or weight, so the
+typical values below are computed at representative ages and at the CDC/WHO
+median weight for those ages.
+
+```{r typical-by-age}
+mod <- readModelDb("FDA_2013_rabeprazole")
+mod_typ <- rxode2::zeroRe(mod)
+p <- rxode2::rxode(mod)$theta
+
+typical_cl_vc <- function(AGE, WT) {
+  fcl <- AGE^exp(p[["lhill_cl"]]) / (exp(p[["ltm50_cl"]])^exp(p[["lhill_cl"]]) + AGE^exp(p[["lhill_cl"]]))
+  fvc <- AGE^exp(p[["lhill_vc"]]) / (exp(p[["ltm50_vc"]])^exp(p[["lhill_vc"]]) + AGE^exp(p[["lhill_vc"]]))
+  data.frame(
+    CL = exp(p[["lcl"]]) * (WT / 70)^p[["e_wt_cl"]] * fcl,
+    Vc = exp(p[["lvc"]]) * (WT / 70)^p[["e_wt_vc"]] * fvc
+  )
+}
+
+groups <- data.frame(
+  group = c("1-11 months", "1-11 years", "Adolescents", "Adults"),
+  AGE = c(0.5, 6, 14, 30),
+  WT = c(7.5, 21, 50, 70),
+  CL_table2 = c(4.46, 10.4, 16.6, 15.1),
+  Vc_table2 = c(3.73, 9.32, 13.6, 14.9),
+  thalf_table2 = c(0.581, 0.617, 0.563, 0.693)
+)
+typ <- cbind(groups, typical_cl_vc(groups$AGE, groups$WT)) |>
+  dplyr::mutate(thalf = log(2) * Vc / CL)
+
+typ |>
+  dplyr::transmute(
+    group, AGE, WT,
+    CL_model = signif(CL, 3), CL_table2,
+    Vc_model = signif(Vc, 3), Vc_table2,
+    thalf_model = signif(thalf, 3), thalf_table2
+  ) |>
+  dplyr::rename(
+    "Age group" = group, "Age (y)" = AGE, "Weight (kg)" = WT,
+    "CL model (L/h)" = CL_model, "CL Table 2 median (L/h)" = CL_table2,
+    "Vc model (L)" = Vc_model, "Vc Table 2 median (L)" = Vc_table2,
+    "t1/2 model (h)" = thalf_model, "t1/2 Table 2 median (h)" = thalf_table2
+  ) |>
+  knitr::kable(caption = "Typical CL, Vc and log(2) Vc/CL at representative age and weight against the medians of the individual estimates in Pharmacometric Review Table 2.")
+
+# A mis-transcribed exponent, TM50 or Hill coefficient moves at least one
+# group by far more than 25%; the representative covariates do not match the
+# groups' (unreported) medians exactly, so the bound is not tighter.
+stopifnot(
+  all(abs(typ$CL / typ$CL_table2 - 1) < 0.25),
+  all(abs(typ$Vc / typ$Vc_table2 - 1) < 0.25)
+)
+```
+
+The neonatal clearance depends steeply on age through the Hill coefficient of
+1.62 and the fixed TM50 of 0.283 years. Table 2 gives a median neonatal CL of
+1.05 L/h (range 0.0543-3.44 L/h) and a median Vc of 1.27 L. The review does
+not report the neonates' ages, and does not say whether their age is
+postnatal or corrected, so the table below is descriptive only.
+
+```{r neonates}
+neo <- data.frame(postnatal_weeks = c(1, 2, 4, 8, 12), WT = 3)
+neo$AGE <- neo$postnatal_weeks * 7 / 365.25
+cbind(neo, signif(typical_cl_vc(neo$AGE, neo$WT), 3)) |>
+  dplyr::rename("Postnatal age (weeks)" = postnatal_weeks, "Weight (kg)" = WT, "Age (y)" = AGE, "CL (L/h)" = CL, "Vc (L)" = Vc) |>
+  knitr::kable(digits = 3, caption = "Typical CL and Vc of a 3 kg neonate by postnatal age.")
+```
+
+# Food effect on the to-be-marketed granules
+
+In the adult bioequivalence study of the to-be-marketed granules (Clinical
+Pharmacology Review Table 18), a meal delayed the median tmax from 2.5 to 4.5
+hours and lowered the Cmax to 45.03% of fasting (geometric mean ratio) and
+AUC0-inf to 72.73%. The model has no food effect on bioavailability; it slows
+absorption (KA times 0.344) in the fed state. The typical-value profiles
+below show the direction of that effect.
+
+```{r food-effect}
+ev_food <- data.frame(
+  id = rep(1:2, each = 1 + 241),
+  time = rep(c(0, seq(0, 12, by = 0.05)), 2),
+  evid = rep(c(1, rep(0, 241)), 2),
+  amt = rep(c(10, rep(0, 241)), 2),
+  rate = rep(c(-2, rep(0, 241)), 2),
+  cmt = rep(c("depot", rep("central", 241)), 2),
+  FED = rep(c(0, 1), each = 242),
+  WT = 70, AGE = 30, FORM_TABLET = 0, FORM_RABEPRAZOLE_TBM = 1,
+  ROUTE_NGT = 0, ROUTE_ORAL = 1, OCC = 1
+)
+# rxSolve() needs a second occasion somewhere in the table to resolve the
+# OCC-nested etas, even after zeroRe(); one evid = 2 record supplies it.
+ev_food <- dplyr::bind_rows(
+  ev_food,
+  ev_food[2, ] |> dplyr::mutate(time = 12.5, evid = 2, OCC = 2)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_food <- rxode2::rxSolve(mod_typ, ev_food, addlKeepsCov = FALSE, covsInterpolation = "locf") |>
+  as.data.frame() |>
+  dplyr::filter(time <= 12) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+
+food_sum <- sim_food |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)], .groups = "drop") |>
+  dplyr::mutate(state = c("Fasted", "Fed"))
+knitr::kable(food_sum |> dplyr::select(state, Cmax, Tmax),
+  digits = 2,
+  caption = "Typical 70 kg adult, 10 mg to-be-marketed granules."
+)
+cmax_ratio <- food_sum$Cmax[2] / food_sum$Cmax[1]
+cmax_ratio
+
+# Under the alternative reading (1 + 0.344)^FED the fed Cmax would rise
+# above the fasted Cmax; the observed ratio is 0.45.
+stopifnot(cmax_ratio < 0.8, food_sum$Tmax[2] > food_sum$Tmax[1])
+
+ggplot(sim_food |> dplyr::mutate(state = ifelse(FED == 1, "Fed", "Fasted")), aes(time, Cc, colour = state)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Rabeprazole (ng/mL)", colour = NULL)
+```
+
+# Adults: to-be-marketed granules, 10 mg fasted
+
+Clinical Pharmacology Review Table 18 reports the to-be-marketed granules
+(10 mg, sprinkled on applesauce, fasting) in 78 healthy adults: Cmax 157 +/-
+64.0 ng/mL, median tmax 2.50 h, AUClast 353 +/- 169 and AUC0-inf 378 +/- 173
+ng.h/mL, half-life 1.33 +/- 0.645 h (arithmetic means). The demographics of
+that study are not printed in the review; the virtual adults are 18 to 55
+years old and weigh 55 to 95 kg.
+
+```{r adult-sim}
+rxode2::rxSetSeed(20130306)
+n_ad <- 200
+ad_cov <- data.frame(
+  id = seq_len(n_ad),
+  AGE = round(runif(n_ad, 18, 55), 1),
+  WT = round(runif(n_ad, 55, 95), 1)
+)
+obs_t <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 10, 12, 16, 24)
+ev_ad <- dplyr::bind_rows(
+  ad_cov |> dplyr::mutate(time = 0, evid = 1, amt = 10, rate = -2, cmt = "depot"),
+  tidyr::crossing(ad_cov, time = obs_t) |> dplyr::mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+) |>
+  dplyr::mutate(
+    FORM_TABLET = 0, FORM_RABEPRAZOLE_TBM = 1, ROUTE_NGT = 0, FED = 0,
+    ROUTE_ORAL = 1, OCC = 1
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+# A second occasion for one subject (evid = 2, after the last sample) lets
+# rxSolve() draw the OCC-nested etas.
+ev_ad <- dplyr::bind_rows(
+  ev_ad,
+  ev_ad |> dplyr::filter(id == 1, evid == 0, time == 24) |> dplyr::mutate(time = 24.5, evid = 2, OCC = 2)
+)
+sim_ad <- rxode2::rxSolve(mod, ev_ad, addlKeepsCov = FALSE, covsInterpolation = "locf") |>
+  as.data.frame() |>
+  dplyr::filter(time %in% obs_t) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+
+conc_ad <- sim_ad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "TBM 10 mg fasted") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_ad <- ev_ad |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "TBM 10 mg fasted") |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ad <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ad, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ad, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+ref_ad <- data.frame(
+  treatment = "TBM 10 mg fasted",
+  cmax = 157, tmax = 2.5, auclast = 353, aucinf.obs = 378
+)
+cmp_ad <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ad,
+  reference = ref_ad,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast", "aucinf.obs"),
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL"),
+  label_first_column = "NCA parameter"
+)
+knitr::kable(cmp_ad, caption = "Adults, 10 mg to-be-marketed granules, fasted: median of 200 simulated subjects (Simulated) against the arithmetic means of Clinical Pharmacology Review Table 18 (Reference).")
+```
+
+The AUC and tmax agree with the study. The simulated median Cmax is about 30%
+below the reported mean, partly because the median of a right-skewed
+distribution sits below its mean. The reported half-life (1.33 h) is not
+compared: the model's terminal phase (Vp 28.9 L, Q 3.09 L/h, terminal
+half-life about 7 h) runs at concentrations below those the study
+measured, so a 24-hour simulated profile fits a much longer half-life than
+the measured one. Table 2's "half-life" is `log(2) * Vc / CL`, the
+quantity checked above.
+
+```{r adult-gate}
+ad_med <- as.data.frame(nca_ad$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+ad_med
+# The centre of a skewed distribution against an arithmetic mean: a wrong
+# bioavailability, clearance or unit moves the median by far more than 35%.
+stopifnot(
+  abs(ad_med$med[ad_med$PPTESTCD == "aucinf.obs"] / 378 - 1) < 0.35,
+  abs(ad_med$med[ad_med$PPTESTCD == "cmax"] / 157 - 1) < 0.35
+)
+```
+
+# Children 1 to 11 years: Phase 1 granules, 5 daily doses
+
+Clinical Pharmacology Review Table 14 (study RABGRD1002) reports single-dose
+(Day 1) and day-5 NCA of the Phase 1 granule formulation at target doses of
+0.14, 0.5 and 1.0 mg/kg once daily. The virtual children are 1 to 11 years
+old with an approximate median weight-for-age and 12% log-normal spread;
+the prandial state in the study is not reported, so the dose records carry
+`FED = 1` ("not fasted or unknown"). Every dose starts a new occasion.
+
+```{r peds-sim}
+rxode2::rxSetSeed(20130307)
+n_per <- 150
+target <- c("0.14 mg/kg" = 0.14, "0.5 mg/kg" = 0.5, "1.0 mg/kg" = 1.0)
+ped_cov <- data.frame(
+  id = seq_len(n_per * length(target)),
+  treatment = factor(rep(names(target), each = n_per), levels = names(target)),
+  AGE = round(runif(n_per * length(target), 1, 11.9), 2)
+) |>
+  dplyr::mutate(
+    WT = round((8 + 2.5 * AGE) * exp(rnorm(dplyr::n(), 0, 0.12)), 1),
+    amt = round(target[as.character(treatment)] * WT, 1)
+  )
+
+dose_times <- 24 * (0:4)
+obs_day <- c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 24)
+obs_times <- sort(unique(c(obs_day, 96 + obs_day)))
+ev_ped <- dplyr::bind_rows(
+  tidyr::crossing(ped_cov, time = dose_times) |> dplyr::mutate(evid = 1, rate = -2, cmt = "depot"),
+  tidyr::crossing(ped_cov, time = obs_times) |> dplyr::mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+) |>
+  dplyr::mutate(
+    # Each record carries the occasion of the dose that opened its interval;
+    # a record at a dose time belongs to that dose (doses sort first).
+    OCC = pmin(floor(time / 24) + 1, 5),
+    FORM_TABLET = 0, FORM_RABEPRAZOLE_TBM = 0, ROUTE_NGT = 0, FED = 1, ROUTE_ORAL = 1
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_ped <- rxode2::rxSolve(mod, ev_ped, addlKeepsCov = FALSE, covsInterpolation = "locf", keep = "treatment") |>
+  as.data.frame()
+
+nlmixr2lib:::assertDrawsPerLevel(sim_ped, eta = "etaiov_lfdepot", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_ped, eta = "etaiov_ltlag", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_ped, eta = "etaiov_ld1", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_ped, eta = "etaiov_lka", by = "OCC")
+```
+
+```{r peds-vpc, fig.height = 4}
+sim_ped |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time after the first dose (h)", y = "Rabeprazole (ng/mL)", caption = "Median and 5th-95th percentiles, Day 1.")
+```
+
+```{r peds-nca}
+conc_ped <- sim_ped |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_ped <- ev_ped |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ped <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ped, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ped, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = c(0, 96), end = c(24, 120),
+    cmax = TRUE, tmax = TRUE, auclast = TRUE
+  )
+))
+
+res_ped <- as.data.frame(nca_ped$result)
+day1 <- res_ped |>
+  dplyr::filter(start == 0) |>
+  dplyr::select(-start, -end)
+day5 <- res_ped |>
+  dplyr::filter(start == 96) |>
+  dplyr::select(-start, -end)
+
+ref_day1 <- data.frame(
+  treatment = names(target),
+  cmax = c(59.2, 184, 204), tmax = c(2, 2, 2), auclast = c(169, 309, 694)
+)
+ref_day5 <- data.frame(
+  treatment = names(target),
+  cmax = c(50.7, 200, 439), tmax = c(2, 1.53, 2), auclast = c(142, 419, 869)
+)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = day1, reference = ref_day1, by = "treatment",
+    params = c("cmax", "tmax", "auclast"),
+    units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+    label_first_column = "NCA parameter"
+  ),
+  caption = "Children 1-11 years, Day 1: median of the virtual cohort (Simulated) against the means (tmax: medians) of Clinical Pharmacology Review Table 14 (Reference)."
+)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = day5, reference = ref_day5, by = "treatment",
+    params = c("cmax", "tmax", "auclast"),
+    units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+    label_first_column = "NCA parameter"
+  ),
+  caption = "Children 1-11 years, Day 5 (96-120 h): median of the virtual cohort (Simulated) against the means (tmax: medians) of Clinical Pharmacology Review Table 14 (Reference)."
+)
+```
+
+Exposure (AUC) agrees with Table 14 within the scatter expected from groups
+of 3 to 9 children, and best on Day 5. The simulated Cmax is about half the
+reported mean and the simulated tmax is 0.5 to 1 h later. The dose records
+carry `FED = 1`, the sponsor's coding for an unknown prandial state, which
+slows KA to 0.344 of its fasted value; the typical fasted Cmax is about 1.6
+times the fed one (food-effect section above), which would account for most
+of the gap if these children were dosed fasted. The review does not report
+their prandial state, so the sponsor's coding is kept.
+
+```{r peds-gate}
+ped_auc <- dplyr::bind_rows(
+  day1 |> dplyr::mutate(day = 1),
+  day5 |> dplyr::mutate(day = 5)
+) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(day, treatment) |>
+  dplyr::summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(
+    dplyr::bind_rows(
+      ref_day1 |> dplyr::mutate(day = 1),
+      ref_day5 |> dplyr::mutate(day = 5)
+    ) |> dplyr::select(day, treatment, ref = auclast),
+    by = c("day", "treatment")
+  ) |>
+  dplyr::mutate(ratio = sim / ref)
+ped_auc
+# Table 14 rests on 3 to 9 children per cell; the gate checks the centre
+# of the dose-normalised exposure across all six cells, not each cell.
+stopifnot(nrow(ped_auc) == 6L, abs(median(ped_auc$ratio) - 1) < 0.4)
+```
+
+# Assumptions and deviations
+
+* **Categorical effects are multipliers.** The review's general equation for
+  categorical covariates is `TVP = Ppop * (1 + theta)^cov`. Applied to the
+  Table 4 effects, it would make the fixed "Effect of FED status" (0.344)
+  raise KA by 34%, so the fed state would give a higher, earlier peak. The
+  review's own food-effect data show the opposite (fed Cmax 45% of fasting,
+  tmax 2.5 to 4.5 h), as did the food effect in the earlier sponsor model
+  (-46.1% on Ktr, Table 3). The maintainers therefore apply the Table 4
+  nasogastric, tablet and FED effects as `theta^cov` multipliers (KA x 0.344
+  fed; lag x 1.31 by nasogastric tube; D1 x 0.576 and KA x 1.38 for the
+  tablet). The food-effect section above shows that this reading reproduces
+  the direction of the observed effect.
+* **Formulation-specific parameters share one random effect.** Table 4 prints
+  the BSV and BOV of bioavailability on the Phase 1 / Phase 3 granule row and
+  those of the lag time on the tablet row only. The maintainers apply one
+  eta per parameter across all formulations, as a single NONMEM `ETA` on `F1`
+  or `ALAG1` would.
+* **Variability is log-normal, %CV converted as `log(1 + CV^2)`.** The review
+  does not state the transformation or the %CV definition. With 45.9% BSV and
+  109% BOV on a typical bioavailability of 0.42-0.56, about one simulated
+  dose in five has a bioavailability above 1, and the simulated exposure in
+  adults varies more than in the adult crossover studies (Table 18 AUC CV
+  about 46%). The sponsor may have used a logit transform for
+  bioavailability; the review does not say so, and no logit-scale variance
+  is printed, so none is used here.
+
+```{r f-tail}
+omega_f <- log(1 + 0.459^2) + 0.783034
+data.frame(
+  formulation = c("Phase 1 / Phase 3 granules", "Tablet and to-be-marketed granules"),
+  typical_F = c(0.422, 0.560)
+) |>
+  dplyr::mutate(P_F_above_1 = signif(pnorm(log(1 / typical_F) / sqrt(omega_f), lower.tail = FALSE), 2)) |>
+  knitr::kable(caption = "Share of individual doses with bioavailability above 1 (BSV plus BOV).")
+```
+
+* **Occasion.** The review does not define an occasion for the BOV. The
+  vignette starts a new occasion at each dose.
+* **Age.** `AGE` is in years; the review does not say whether neonatal age is
+  postnatal or corrected for gestation. At `AGE = 0` CL and Vc are 0.
+* **`FED`.** The sponsor's indicator is "not fasted or unknown status"; set it
+  to 1 when the prandial state is unknown.
+* **Nasogastric tube.** Neonates in RABGRD1005 were dosed by nasogastric or
+  orogastric tube; the effect is labelled "nasogastric administration" in
+  Table 4, and `ROUTE_NGT = 1` is the maintainers' coding for both.
+* **D1 unit.** Table 4 prints the unit of D1 as h-1; D1 is a duration and is
+  used in hours.
+* **Residual error.** Table 4 gives the oral and IV residual errors as %CV;
+  they are used as proportional SDs (0.324 and 0.179).
+* **Virtual cohorts.** Weight in children follows `8 + 2.5 * AGE` kg with 12%
+  log-normal spread, close to the CDC median weight-for-age between 1 and 11
+  years; the review gives no weight distribution. Adults are 18 to 55 years
+  and 55 to 95 kg.
+* **Comparisons.** Table 14 and Table 18 give arithmetic means (tmax:
+  medians) from small groups; the simulated column is the cohort median, so
+  differences of 20-40% are expected where the distribution is skewed.

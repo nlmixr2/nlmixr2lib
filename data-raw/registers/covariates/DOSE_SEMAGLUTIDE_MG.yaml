@@ -1,0 +1,34 @@
+names:
+- DOSE_SEMAGLUTIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Per-subject maintenance dose of semaglutide, in mg per once-weekly SC
+  injection (the target maintenance dose reached after the dose-escalation phase).
+  Constant per subject in the phase III SUSTAIN maintenance analysis. Values used
+  in the founding example (Carlsson Petri 2018): 0.5 or 1.0 mg once weekly. A binary
+  indicator such as `DOSE_LOW_MAINT = as.integer(DOSE_SEMAGLUTIDE_MG < 0.75)` can
+  be derived inline in `model` when the source paper tests a binary low-vs-high maintenance-dose
+  contrast. Units: per once-weekly injection.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` (per-subject maintenance dose column) -- used in `CarlssonPetri_2018_semaglutide.R`
+    (Carlsson Petri 2018 Methods ''For semaglutide, there are two maintenance doses
+    (0.5 and 1.0 mg), which were included as covariates to assess the dose dependency
+    of semaglutide exposure'').'
+  from: bullet
+example_models: CarlssonPetri_2018_semaglutide.R
+notes: 'Reference: used with a binary indicator derived from the continuous value
+  (e.g., `theta^DOSE_LOW_MAINT` in Carlsson Petri 2018 with 1.0 mg as the reference).
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. Distinct from the rxode2/nlmixr2
+  event column `amt` (which carries the administered dose at dose events; `DOSE_SEMAGLUTIDE_MG`
+  is a per-subject fixed covariate carrying the assigned MAINTENANCE dose target,
+  not the per-record actual dose which varies during the dose-escalation phase). Future
+  once-weekly-semaglutide extractions with the same 0.5-vs-1.0 mg contrast (or an
+  extension to 2.0 mg / oral 3-14 mg tablets) can reuse this canonical; other GLP-1
+  receptor agonists dosed in mg (dulaglutide, tirzepatide) should register sibling
+  canonicals (e.g. `DOSE_DULAGLUTIDE_MG`, `DOSE_TIRZEPATIDE_MG`) rather than overload
+  this name because the numeric coefficient value is drug-specific. Founded alongside
+  the CarlssonPetri_2018_semaglutide extraction.'
+gloss: canonical for per-subject maintenance semaglutide dose
+section: Drug exposure metrics

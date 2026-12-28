@@ -1,0 +1,21 @@
+names:
+- TUM_EGFR_DEL19
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = tumour carries an EGFR exon 19 deletion (a sensitising
+  kinase-domain mutation); 0 = not Del19. Time-fixed per subject. One of a set of
+  mutually exclusive EGFR-subtype one-hot indicators (`TUM_EGFR_DEL19`, `TUM_EGFR_L858R`,
+  `TUM_EGFR_EX20_SENS`, `TUM_EGFR_EX20_RES`); all four 0 means EGFR wild type. Decomposes
+  the integer `mutEGFR` descriptor of the ISELA model into binary indicators because
+  each subtype carries its own gefitinib inhibition constant (Ki) and ATP Michaelis
+  constant.
+reference_category: all four `TUM_EGFR_*` = 0 (EGFR wild type).
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: 'Opens the `TUM_EGFR_<SUBTYPE>` one-hot sub-family of the `TUM_EGFR_MUT` indicator:
+  use `TUM_EGFR_MUT` when a source only records mutant-vs-wild-type, and the subtype
+  indicators when the model''s effect depends on which EGFR mutation (as the ISELA
+  Ki/Km selection does). The two are consistent: `TUM_EGFR_MUT = max(TUM_EGFR_DEL19,
+  TUM_EGFR_L858R, TUM_EGFR_EX20_SENS, TUM_EGFR_EX20_RES)`.'
+gloss: canonical for tumour EGFR exon 19 deletion indicator
+section: Oncology

@@ -1,0 +1,33 @@
+names:
+- k_central_brain
+type: bare-pk
+role: First-order transfer rate constant (1 / time) from `central` (blood / plasma)
+  into the bare `brain` compartment of a compartmental (non-PBPK) brain-distribution
+  model, depleting `central`. The log-transformed `lk_central_brain` form is used
+  in `ini`. Use it alone when the model has no return leg -- every loss from brain
+  (efflux to blood, lymphatic drainage, metabolism) is lumped into `keff_brain` --
+  and pair it with a `k_brain_central` return when the source fits one.
+source_aliases:
+- alias: k23
+  note: '`k23` -- Kaikousidis 2023 Figures 2 and 4 and Tables 2-4 (states 1 = depot,
+    2 = blood, 3 = brain).'
+  from: bullet
+- alias: k13
+  note: '`k13` -- Chiang 2024 Eqs. 1 and 3 and Table III (states A1 = central, A3
+    = brain).'
+  from: bullet
+example_models:
+- Kaikousidis_2023_donepezil_oral_meandata_mouse.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Member of the `k_<from>_<to>` directional-transfer family (`k_central_elf`,
+  `k_central_csf`, `k_central_milk`), whose note directs the family be used whenever
+  a transfer connects `central` to a named non-numbered compartment; the source subscript
+  `23` indexes that paper's own state numbering. With no return leg the structure
+  is the parent-metabolite one, so only the ratio `k_central_brain / v_brain` is identifiable
+  from brain concentrations unless the blood volume is fixed (Kaikousidis 2023 fixes
+  it). Pairs with `lv_brain` and `keff_brain`. Distinct from the PBPK brain parameters
+  (`kp_brain`, perfusion-limited exchange), which describe a tissue at partition equilibrium
+  with its blood flow rather than an estimated transfer rate.
+gloss: canonical bare central-to-brain rate constant
+section: Bare structural PK parameters

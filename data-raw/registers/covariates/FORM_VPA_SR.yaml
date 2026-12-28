@@ -1,0 +1,43 @@
+names:
+- FORM_VPA_SR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the valproic acid dose was given as a sustained-release tablet; 0
+  = the per-paper reference oral formulation (oral syrup in `Zhang_2023_*`). Per-dose-record
+  indicator. Selects the sustained-release absorption rate constant in models that
+  FIX a formulation-specific `Ka` set rather than estimating absorption.
+reference_category: 0 (oral syrup). Pairs with `FORM_TABLET` to encode the three-level
+  syrup / conventional-tablet / sustained-release-tablet stratification the valproate
+  literature uses, with syrup as the reference level (both indicators 0) -- the same
+  derived-reference pattern as `FORM_TABLET` + `FORM_CAPSULE` in `Kleideiter_2017_cebranopadol.R`.
+source_aliases:
+- alias: HS
+  note: '`HS` -- Jiang 2007 uses an inverted indicator (`HS = 1` for SR tablet) inside
+    an additive `Ka` expression, `Ka = 0.251 + 2.24 * (1 - HS)`; tabulated in Zhang
+    2023 Table 1. A model extracting Jiang 2007 directly should populate `FORM_VPA_SR`
+    and negate in the model body rather than registering an inverted sibling.'
+  from: bullet
+example_models:
+- Zhang_2023_valproic_acid_base.R
+- Zhang_2023_valproic_acid_exponent.R
+- Zhang_2023_valproic_acid_onebindingsite.R
+- Zhang_2023_valproic_acid_langmuir.R
+- Zhang_2023_valproic_acid_ddemax.R
+- Zhang_2023_valproic_acid_nonsaturable.R
+- Zhang_2024_valproic_acid.R
+- Wang_2024_valproic_acid.R
+- TeixeiradaSilva_2022_valproic_acid.R
+notes: Specific scope because the fixed `Ka` triple (2.64 / 1.57 / 0.46 1/h) is a
+  valproate-specific literature convention propagated across several paediatric valproate
+  popPK papers (Ding 2015, Gu 2021 and thence Zhang 2023; Teixeira-da-Silva 2022 shares
+  the 2.64 1/h solution value but fixes the tablet pair at 0.78 / 0.38 1/h instead).
+  Distinct from `FORM_QUIN_SR` (quinidine bisulphate slow-release, where the contrast
+  additionally carries a salt-vs-base stoichiometric conversion) and from the modified-release
+  `FORM_FLV_BID_XR` / `FORM_LOV_BID_XR` pair (fluvastatin / lovastatin extended-release,
+  where the indicator also encodes a dosing-frequency change). Trough-only therapeutic-drug-monitoring
+  datasets identify absorption poorly, which is exactly why the source papers fix
+  rather than estimate these constants -- do not re-estimate `lka` from a trough-only
+  cohort.
+gloss: canonical for sustained-release valproic acid tablet formulation indicator
+section: Envenomation / venom source

@@ -1,0 +1,5 @@
+names:
+- retina
+role: Bare retina compartment used in ocular PBPK extractions.
+gloss: canonical bare retina compartment
+section: Paper-specific PD-endpoint output states

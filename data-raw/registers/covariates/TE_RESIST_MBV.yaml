@@ -1,0 +1,36 @@
+names:
+- TE_RESIST_MBV
+type: binary
+scope: specific
+units: (binary)
+description: '1 = a treatment-emergent cytomegalovirus mutation conferring resistance
+  to maribavir was detected in the subject during the treatment course, 0 = no such
+  mutation detected. Maribavir resistance arises principally through mutations in
+  the viral UL97 kinase (the drug''s target) and, less commonly, UL27. The indicator
+  is treatment-EMERGENT: every subject in the founding cohort was maribavir-susceptible
+  at baseline, so the column records an on-treatment event rather than a baseline
+  characteristic.'
+reference_category: 0 (no treatment-emergent maribavir-resistance mutation).
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+notes: '**The unqualified name carries the ANY-TIME definition** -- a mutation detected
+  during maribavir treatment or after it (in follow-up). Song 2024 (SOLSTICE) separates
+  the two windows: of 60 of 231 patients with a treatment-emergent maribavir-resistance
+  mutation, 47 were detected during treatment and 13 after it (Table 4). The during-treatment
+  subset has its own nested canonical, `TE_RESIST_MBV_ONTX`; `TE_RESIST_MBV_ONTX =
+  1` implies `TE_RESIST_MBV = 1`. Sun 2025 (AURORA) does not state which window its
+  23 positives used; its printed row label is word-for-word Song 2024 Table S1.3''s
+  any-time label. Because the mutation emerges DURING treatment, this covariate is
+  a partial consequence of the treatment course rather than a pre-treatment stratifier,
+  so a model using it is a descriptive association rather than a prognostic one usable
+  at baseline. Sun 2025 Table S2 records 23 of 238 subjects (9.7%) positive, and `CMV
+  resistant at baseline: No 238 (100)` confirms the baseline-susceptible starting
+  point. The name carries the drug suffix `_MBV` because resistance is drug-specific:
+  a CMV isolate resistant to maribavir is frequently still susceptible to ganciclovir
+  or foscarnet and vice versa, so a generic `TE_RESIST_CMV` would conflate distinct
+  phenotypes. A future paper reporting ganciclovir or letermovir resistance should
+  register `TE_RESIST_GCV` / `TE_RESIST_LMV` as siblings. Scope: specific.'
+gloss: canonical for treatment-emergent maribavir-resistant CMV mutation indicator
+section: Infectious disease

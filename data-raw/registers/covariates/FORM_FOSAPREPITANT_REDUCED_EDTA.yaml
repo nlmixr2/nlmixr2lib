@@ -1,0 +1,19 @@
+names:
+- FORM_FOSAPREPITANT_REDUCED_EDTA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the reduced-EDTA IV fosaprepitant formulation (5.4
+  mg edetate disodium per 150 mg vial, approved for adults under NDA 022023 S-014
+  and used in pediatric Study P029), 0 = the original high-EDTA formulation (18.8
+  mg edetate disodium per 150 mg vial, Study P134) or oral aprepitant only.
+reference_category: 0 (original high-EDTA IV formulation, or no IV fosaprepitant).
+example_models: FDA_2018_fosaprepitant.R
+notes: Member of the `FORM_<drug>_<formulation>` family. The sponsor estimated the
+  effect at study level (Study P029 against all other studies), so it is confounded
+  with Study P029. Every P029 subject received a single IV dose, so whether the effect
+  persists after the IV dosing day is not identifiable; the sponsor's three-day simulations
+  (review Table 3) match a per-record indicator set during the IV day only. The FDA
+  reviewer judged the formulation effect on exposure negligible (review p. 47).
+gloss: canonical for the reduced-EDTA IV fosaprepitant formulation indicator
+section: Formulation / assay / study
