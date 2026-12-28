@@ -1,0 +1,19 @@
+names:
+- STUDY_CEFUROXIME_DYNAMIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = in-vitro time-kill experiment run in the dynamic kinetic system of
+  Goscinski et al. 2007 (spinner flask with a 0.45 um filter retaining the bacteria
+  and a pump giving first-order washout of cefuroxime and endotoxin); 0 = static time-kill
+  experiment with a constant cefuroxime concentration (no washout). Experiment-level
+  (time-fixed).
+reference_category: 0 (static experiment).
+example_models: Thorsted_2020_cefuroxime_endotoxin.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id names the
+  drug (spelled out) and the system because the two data sets differ by experimental
+  design and strain, not by trial. Simulations of a new in-vitro design set it to
+  1 only for a pump-washout system with the same kel.
+gloss: canonical for the dynamic (pump-washout) cefuroxime time-kill experiments of
+  Goscinski 2007
+section: Formulation / assay / study

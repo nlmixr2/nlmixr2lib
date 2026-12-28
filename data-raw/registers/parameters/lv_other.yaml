@@ -1,0 +1,20 @@
+names:
+- lv_other
+- v_other
+type: log-transformed-pk
+role: 'Volume of the canonical lumped `other` compartment (volume). A member of the
+  `lv_<space>` family (`lv_elf`, `lv_kidney`, `lv_lung`, ...): the bare volume canonicals
+  `lvc` / `lvp` / `lvp2` are reserved for the central and numbered peripheral compartments
+  of a classical-PK model. The bare form `v_other` is used inside `model()`, and the
+  tissue concentration is `other / v_other`.'
+source_aliases:
+- alias: Vr
+  note: '`Vr` -- Zazo 2022 Table 1 ("Organ volumes (ml)", rest of tissues) and Eq.
+    4.'
+  from: header
+example_models:
+- Zazo_2022_gentamicin_preterm.R
+- Zazo_2022_gentamicin_term.R
+notes: Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
+gloss: canonical log-transformed volume of the lumped `other` tissue compartment
+section: Paper-named mechanistic parameters

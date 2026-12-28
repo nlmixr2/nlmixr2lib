@@ -1,0 +1,455 @@
+---
+title: "Efavirenz with tuberculosis treatment (Gengiah 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efavirenz with tuberculosis treatment (Gengiah 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Muffles exactly two expected rxode2 warnings: the six occasion etas enter
+# f(depot) as a sum, which rxode2 cannot mu-reference, and solving the
+# typical-value model for several subjects without an omega matrix.
+muffle_expected <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    msg <- conditionMessage(w)
+    if (grepl("non-mu referenced", msg) || grepl("without 'omega'", msg)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis", message = FALSE}
+ui <- muffle_expected(rxode2::rxode(readModelDb("Gengiah_2012_efavirenz")))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1007/s00228-011-1166-5> (open access as an
+  author manuscript: <https://europepmc.org/article/PMC/PMC3888951>)
+* Supplement: none.
+
+Gengiah 2012 analysed steady-state efavirenz trough concentrations from the
+pharmacokinetic sub-study of the START trial in Durban, South Africa, in which
+adults co-infected with HIV and tuberculosis were randomised to start
+efavirenz-based antiretroviral therapy either during tuberculosis treatment
+(integrated arm) or after it (sequential arm). A one-compartment model with
+first-order absorption was fitted in NONMEM. Because only troughs were sampled,
+the absorption half-life (1 h) and V/F (267 L/70 kg, from Csajka 2003) were
+fixed. CL/F was bimodal -- a mixture model split the cohort into fast and slow
+metabolizers -- and, contrary to the expected rifampicin induction, apparent
+clearance was 29.5% *lower* while patients were on tuberculosis treatment.
+
+# Population
+
+```{r population, echo = FALSE}
+pop_meta <- ui$population
+str(pop_meta[c("n_subjects", "n_observations", "age_range", "sex_female_pct",
+               "regions")])
+```
+
+58 adults (29 per arm), median age 32 years (range 19-55), 43.1% women, mean
+weight 56.3 kg (SD 7.8) in the integrated arm and 58.3 kg (SD 9.9) in the
+sequential arm (Table 1). All were antiretroviral-naive and had received 10-28
+days of rifampicin + isoniazid + pyrazinamide + ethambutol at enrolment. During
+tuberculosis treatment patients under 50 kg took efavirenz 600 mg and those of
+50 kg or more took 800 mg daily; after it, everyone took 600 mg. 209 trough
+samples were analysed, 83 of them during tuberculosis treatment, drawn a median
+20.3 h after the dose (IQR 14.8-25.2 h).
+
+# Source trace
+
+| Model element | Value in package | Source location |
+|---|---|---|
+| Structure: 1 compartment, first-order absorption and elimination | `d/dt(depot)`, `d/dt(central)` | Methods, NONMEM paragraph |
+| `lka` (absorption half-life 1 h, fixed) | `log(log(2) / 1)` | Methods: 'the absorption half-life was fixed to 1 h' |
+| `lvc` (V/F, fixed) | `log(267)` L/70 kg | Methods: 'V/F was fixed at 267 L/70 kg, as derived from Csajka et al.' |
+| `e_wt_cl`, `e_wt_vc` (fixed) | 0.75, 1 | Methods: 'CL/F = CL/FPOP x (weight/70)^0.75, V/F = V/FPOP x (weight/70)' |
+| `lcl` (CL/F, fast metabolizer, off TB treatment) | `log(12.9)` L/h/70 kg | Table 3 bootstrap average; Abstract; Results |
+| `e_mix_slow_elim_efv_cl` | 0.364 | Table 3 'Ratio of CL/F in slow metabolizers to CL/F in fast metabolizers', bootstrap |
+| Slow-metabolizer fraction (simulation only) | 0.236 | Table 3 'Fraction with slow clearance of EFV', bootstrap; Abstract |
+| `e_conmed_rif_cl` | 0.705 | Table 3 'Ratio of CL/F when taking TB treatment to CL/F without TB treatment' |
+| `etalcl` | 0.197^2 = 0.0388 | Table 3 'Between-subject variability (CL/F)', bootstrap 0.197 |
+| `etaiov_fdepot_1` ... `_6` | 0.435^2 = 0.189 | Table 3 'Between-occasion variability in F', bootstrap 0.435; occasions defined in Methods |
+| `propSd` | 0.119 | Table 3 'Proportional residual error', bootstrap |
+| `addSd` | 0.466 mg/L | Table 3 'Additive residual error (mg/L)', bootstrap |
+| Residual error form: combined proportional + additive | `prop(propSd) + add(addSd)` | Methods: 'combined proportional and additive error model' |
+
+# Typical-value apparent clearance
+
+The Results derive four typical CL/F values from Table 3. The packaged model
+must give them back exactly (to the printed 0.1 L/h).
+
+```{r cl-check, message = FALSE}
+mod_typ <- muffle_expected(rxode2::zeroRe(ui))
+
+cl_grid <- tidyr::expand_grid(
+  MIX_SLOW_ELIM_EFV = 0:1,
+  CONMED_RIF = 0:1
+) |>
+  mutate(id = row_number(), time = 0, evid = 0L, amt = 0, cmt = "central",
+         WT = 70, OCC = 4L)
+
+cl_typ <- muffle_expected(rxode2::rxSolve(
+  mod_typ, cl_grid, keep = c("MIX_SLOW_ELIM_EFV", "CONMED_RIF")
+)) |>
+  as.data.frame() |>
+  select(MIX_SLOW_ELIM_EFV, CONMED_RIF, cl) |>
+  mutate(
+    published = c(12.9, 9.1, 4.7, 3.3),
+    group = c("Fast, off TB treatment", "Fast, on TB treatment",
+              "Slow, off TB treatment", "Slow, on TB treatment")
+  )
+
+cl_typ |>
+  select(group, cl, published) |>
+  dplyr::rename("Metabolizer class, TB treatment" = group,
+                "CL/F model (L/h/70 kg)" = cl,
+                "CL/F Gengiah 2012 Results (L/h/70 kg)" = published) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Exact up to the printed one-decimal rounding.
+  all(abs(cl_typ$cl - cl_typ$published) <= 0.05 + 1e-9),
+  # 'Overall there was a 29.5% reduction in EFV clearance during tuberculosis
+  # treatment.'
+  abs(1 - cl_typ$cl[2] / cl_typ$cl[1] - 0.295) < 1e-9
+)
+```
+
+# Steady-state NCA against closed-form identities
+
+Gengiah 2012 reports no NCA, so the steady-state profiles of the four
+typical patients (70 kg) are checked with PKNCA against the exact identities
+`AUC0-tau = F * Dose / (CL/F)` and `t1/2 = log(2) * V/F / (CL/F)`. The on-TB
+profiles use the 800 mg dose that a 70 kg patient received.
+
+```{r nca, message = FALSE}
+tau <- 24
+n_dose <- 30
+t_last <- (n_dose - 1) * tau
+
+nca_subj <- cl_typ |>
+  transmute(
+    id = row_number(),
+    MIX_SLOW_ELIM_EFV, CONMED_RIF,
+    dose_mg = ifelse(CONMED_RIF == 1, 800, 600),
+    treatment = paste0(group, " (", dose_mg, " mg)"),
+    WT = 70, OCC = 4L
+  )
+
+nca_events <- bind_rows(
+  nca_subj |>
+    tidyr::crossing(time = seq(0, t_last, by = tau)) |>
+    mutate(evid = 1L, amt = dose_mg, cmt = "depot"),
+  nca_subj |>
+    tidyr::crossing(time = seq(t_last, t_last + tau, by = 0.25)) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim_nca_raw <- muffle_expected(rxode2::rxSolve(
+  mod_typ, nca_events, keep = c("treatment", "dose_mg")
+)) |>
+  as.data.frame()
+
+# PKNCA input filter: `!is.na(Cc)` only, so the interval-start row is kept.
+sim_nca <- sim_nca_raw |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(
+  nca_events |> filter(evid == 1L) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id, doseu = "mg"
+)
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+expected <- sim_nca_raw |>
+  group_by(treatment, dose_mg) |>
+  summarise(cl = mean(cl), vc = mean(vc), .groups = "drop") |>
+  mutate(auc_expected = dose_mg / cl,
+         thalf_expected = log(2) * vc / cl)
+
+nca_chk <- nca_wide |>
+  left_join(expected, by = "treatment") |>
+  mutate(auc_pct = 100 * (auclast - auc_expected) / auc_expected,
+         thalf_pct = 100 * (half.life - thalf_expected) / thalf_expected)
+
+nca_chk |>
+  select(treatment, cmax, tmax, cmin, cav, auclast, auc_expected, auc_pct,
+         half.life, thalf_expected, thalf_pct) |>
+  dplyr::rename(
+    "Typical patient (dose)" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Cavg,ss (mg/L)" = cav,
+    "AUC0-tau PKNCA (mg*h/L)" = auclast,
+    "AUC0-tau = Dose/CL" = auc_expected,
+    "AUC difference (%)" = auc_pct,
+    "t1/2 PKNCA (h)" = half.life,
+    "t1/2 = log(2)*V/CL (h)" = thalf_expected,
+    "t1/2 difference (%)" = thalf_pct
+  ) |>
+  knitr::kable(digits = 3)
+
+# Deterministic profiles, so the only error is trapezoidal integration on the
+# 0.25 h grid and the lambda-z regression: a tight bound on every row is right.
+stopifnot(
+  nrow(nca_chk) == 4,
+  max(abs(nca_chk$auc_pct)) < 0.5,
+  max(abs(nca_chk$thalf_pct)) < 2
+)
+```
+
+The typical fast metabolizer off tuberculosis treatment averages
+`r round(nca_chk$cav[grepl("Fast, off", nca_chk$treatment)], 2)` mg/L on
+600 mg, inside the 1-4 mg/L range the paper uses, and a fast metabolizer on
+tuberculosis treatment and 800 mg averages
+`r round(nca_chk$cav[grepl("Fast, on", nca_chk$treatment)], 2)` mg/L. The slow
+metabolizers sit above the range on either dose, which is the exposure
+consequence of the 36.4% metabolic capacity.
+
+# Simulated START sampling design
+
+The trial is replicated with 200 virtual patients per arm. Each occasion is
+a 31-day block with 30 once-daily doses followed by one trough sample; the
+time after the last dose is drawn from a log-normal distribution with the
+reported median of 20.3 h and a spread matching the IQR of 14.8-25.2 h. The
+integrated arm has occasions 1-3 on tuberculosis treatment (600 mg under
+50 kg, 800 mg at or above) followed by occasions 4-6 off it on 600 mg; the
+sequential arm has occasions 4-6 only.
+
+All random quantities -- weight, mixture class, the CL/F eta, the six
+bioavailability etas and the residual errors -- are drawn in base R and passed
+to the typical-value model as data columns, so the cohort is the same on every
+machine.
+
+```{r cohort, message = FALSE}
+set.seed(2012)
+n_arm <- 200
+
+# Reject-and-redraw keeps the weight distribution's shape inside a plausible
+# adult range (the paper prints only mean and SD).
+draw_wt <- function(n, mean, sd) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < 35 | x > 100
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < 35 | x > 100
+  }
+  x
+}
+
+subjects <- bind_rows(
+  tibble(arm = "Integrated", WT = draw_wt(n_arm, 56.3, 7.8)),
+  tibble(arm = "Sequential", WT = draw_wt(n_arm, 58.3, 9.9))
+) |>
+  mutate(
+    id = row_number(),
+    MIX_SLOW_ELIM_EFV = rbinom(n(), 1, 0.236),
+    etalcl = rnorm(n(), 0, sqrt(0.038809))
+  )
+
+occasions <- bind_rows(
+  tibble(arm = "Integrated", OCC = 1:6, block = 0:5,
+         CONMED_RIF = c(1L, 1L, 1L, 0L, 0L, 0L)),
+  tibble(arm = "Sequential", OCC = 4:6, block = 0:2, CONMED_RIF = 0L)
+)
+
+subj_occ <- subjects |>
+  inner_join(occasions, by = "arm", relationship = "many-to-many") |>
+  mutate(
+    dose_mg = ifelse(CONMED_RIF == 1 & WT >= 50, 800, 600),
+    block_start = block * 31 * 24,
+    tad = pmin(exp(rnorm(n(), log(20.3), 0.395)), 46)
+  )
+
+# One bioavailability eta per subject and occasion; each subject carries all
+# six columns, and the model picks the one for the record's OCC.
+eta_f <- matrix(rnorm(nrow(subjects) * 6, 0, sqrt(0.189225)), ncol = 6,
+                dimnames = list(NULL, paste0("etaiov_fdepot_", 1:6)))
+subjects_eta <- bind_cols(subjects |> select(id), as.data.frame(eta_f))
+
+doses <- subj_occ |>
+  tidyr::crossing(day = 0:29) |>
+  mutate(time = block_start + day * 24, evid = 1L, amt = dose_mg,
+         cmt = "depot")
+obs <- subj_occ |>
+  mutate(time = block_start + 29 * 24 + tad, evid = 0L, amt = NA_real_,
+         cmt = "central")
+
+events <- bind_rows(doses, obs) |>
+  select(id, time, evid, amt, cmt, arm, WT, MIX_SLOW_ELIM_EFV, CONMED_RIF,
+         OCC, tad, etalcl) |>
+  left_join(subjects_eta, by = "id") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- muffle_expected(rxode2::rxSolve(
+  mod_typ, events, omega = NA,
+  keep = c("arm", "CONMED_RIF", "OCC", "tad", "MIX_SLOW_ELIM_EFV")
+)) |>
+  as.data.frame()
+
+troughs <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    obs = Cc * (1 + 0.119 * rnorm(n())) + 0.466 * rnorm(n()),
+    tb = ifelse(CONMED_RIF == 1, "During TB treatment", "After TB treatment")
+  )
+
+# Guard against the etas being silently ignored: subjects sharing a mixture
+# class must still differ in CL/F.
+cl_spread <- sim |>
+  filter(MIX_SLOW_ELIM_EFV == 0, CONMED_RIF == 0) |>
+  distinct(id, .keep_all = TRUE) |>
+  mutate(cl70 = cl / (WT / 70)^0.75)
+stopifnot(nrow(troughs) == 3 * n_arm * 2 + 3 * n_arm,
+          !anyNA(troughs$Cc),
+          sd(log(cl_spread$cl70)) > 0.1)
+```
+
+```{r trough-plot, fig.cap = "Simulated trough concentrations against time after dose, with the 5th, 50th and 95th percentiles in 3-h bins, during and after tuberculosis treatment; the dashed lines mark the 1-4 mg/L range. Compare with the visual predictive check in Figure 1 of Gengiah 2012."}
+bins <- troughs |>
+  mutate(bin = cut(tad, breaks = seq(0, 48, by = 3))) |>
+  group_by(tb, bin) |>
+  filter(n() >= 20) |>
+  summarise(tad = median(tad),
+            p05 = quantile(obs, 0.05), p50 = median(obs),
+            p95 = quantile(obs, 0.95), .groups = "drop")
+
+ggplot(troughs, aes(tad, obs)) +
+  geom_point(alpha = 0.15, size = 0.8) +
+  geom_line(data = bins, aes(y = p50), linewidth = 0.9) +
+  geom_line(data = bins, aes(y = p05), linetype = 2) +
+  geom_line(data = bins, aes(y = p95), linetype = 2) +
+  geom_hline(yintercept = c(1, 4), linetype = 3, colour = "grey40") +
+  facet_wrap(~tb) +
+  labs(x = "Time after dose (h)", y = "Efavirenz (mg/L)")
+```
+
+```{r in-range}
+in_range <- troughs |>
+  group_by(tb) |>
+  summarise(
+    n = n(),
+    median_conc = median(obs),
+    pct_in_range = 100 * mean(obs >= 1 & obs <= 4),
+    .groups = "drop"
+  ) |>
+  mutate(published = ifelse(tb == "During TB treatment", 55, 62))
+
+in_range |>
+  dplyr::rename("Period" = tb, "Samples" = n,
+                "Median trough (mg/L)" = median_conc,
+                "Simulated samples in 1-4 mg/L (%)" = pct_in_range,
+                "Gengiah 2012, patients in 1-4 mg/L (%)" = published) |>
+  knitr::kable(digits = 1)
+
+# Integrated-arm patients' own troughs during vs after TB treatment: the
+# within-patient ratio of medians reflects the 0.705 CL/F fold and the larger
+# dose during TB treatment.
+paired <- troughs |>
+  filter(arm == "Integrated") |>
+  group_by(id, tb) |>
+  summarise(c = median(Cc), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = tb, values_from = c) |>
+  mutate(ratio = `During TB treatment` / `After TB treatment`)
+median(paired$ratio)
+
+# Base-R draws make these numbers identical on every machine. The checks are
+# on the direction of the tuberculosis-treatment effect and on the centre of
+# the in-range proportions, not on the tails.
+pct_during <- in_range$pct_in_range[in_range$tb == "During TB treatment"]
+pct_after <- in_range$pct_in_range[in_range$tb == "After TB treatment"]
+stopifnot(
+  pct_during < pct_after,
+  in_range$median_conc[in_range$tb == "During TB treatment"] >
+    in_range$median_conc[in_range$tb == "After TB treatment"],
+  all(abs(in_range$pct_in_range - in_range$published) < 15),
+  median(paired$ratio) > 1
+)
+```
+
+The paper states that "55 and 62% of patients" had concentrations in the 1-4
+mg/L range during and after tuberculosis treatment, without saying how a
+patient with several samples was counted; the simulated figures above are per
+sample. The simulation puts `r round(pct_during)`% of samples in range during
+and `r round(pct_after)`% after tuberculosis treatment, against the published 55%
+and 62%. The simulated proportions run about 7 percentage points low, which
+the unknown per-patient counting rule and the simplified sampling design can
+account for, and they reproduce the paper's direction: fewer troughs are in
+range during tuberculosis treatment because the lower clearance and the 800 mg
+dose push concentrations upwards. Within the integrated arm, a patient's median
+trough during tuberculosis treatment is `r round(median(paired$ratio), 2)` times
+the median after it.
+
+# Assumptions and deviations
+
+* **Bootstrap estimates.** Table 3 gives both the original NONMEM estimates and
+  the bootstrap averages. The paper states that "the bootstrap estimates are
+  preferred because they will be less influenced by outliers" and quotes the
+  bootstrap values in the Abstract and Results, so the model uses the bootstrap
+  averages. The two columns differ by at most 0.1 L/h on CL/F and by less than
+  10% on any parameter (largest: the slow-metabolizer fraction 0.236 vs 0.227
+  and the between-subject variability 0.197 vs 0.215).
+* **Text vs table for between-subject variability.** The Results quote
+  between-subject variability in CL/F as 19.5%, but the Table 3 bootstrap
+  average is 0.197. The table value is used.
+* **Variance scale.** Variability is printed as an apparent CV with no formula.
+  It is read as the standard deviation of eta (the NONMEM apparent CV), so the
+  variances are 0.197^2 = 0.0388 (CL/F) and 0.435^2 = 0.189 (F). Reading the
+  values as lognormal CVs would give log(1 + CV^2) = 0.0381 and 0.173, a
+  difference too small to change any conclusion above.
+* **Between-occasion variability on F.** The paper reports it as
+  between-occasion variability in relative bioavailability with the reference
+  bioavailability 1. It is encoded as six occasion etas sharing one variance,
+  following the six occasions in the Methods.
+* **Tuberculosis treatment covariate.** The source covariate is the whole
+  rifampicin + isoniazid + pyrazinamide + ethambutol (then rifampicin +
+  isoniazid) regimen; it is carried by the register's `CONMED_RIF` column. Its
+  effect lowers CL/F, against the direction expected from rifampicin alone.
+* **Residual error form.** The Methods state a combined proportional and
+  additive model without giving the NONMEM code; it is encoded as nlmixr2's
+  `prop() + add()`, with independent proportional and additive components.
+* **Mixture class.** The fraction of slow metabolizers (0.236) is not a model
+  term. A simulation draws `MIX_SLOW_ELIM_EFV ~ Bernoulli(0.236)` per patient,
+  as done above.
+* **Simulated design.** Body weight was drawn from a normal distribution with
+  each arm's reported mean and SD and redrawn outside 35-100 kg (the paper
+  gives no range). The time between the integrated arm's on- and
+  off-treatment occasions is shortened to 31 days, which is long enough for
+  steady state at the new clearance. Times after dose above 46 h were set to
+  46 h so each sample precedes the next block's first dose.
+* **Figure 1** (the visual predictive check) was not digitised, so
+  it is compared only qualitatively.
+* **Errata.** A Europe PMC search on 2026-12-24 found no erratum or correction
+  for this article.

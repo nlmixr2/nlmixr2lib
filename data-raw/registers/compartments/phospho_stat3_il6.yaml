@@ -1,0 +1,12 @@
+names:
+- phospho_stat3_il6
+role: 'IL-6-induced STAT3 phosphorylation (pSTAT3) in whole blood, a measure of JAK1
+  activity, in arbitrary fluorescence units. Falls under JAK inhibition. Algebraic
+  output in the founding model (no ODE state): an intercept plus a direct Emax drug
+  effect whose Emax is the negative of the intercept.'
+example_models: Mohamed_2020_upadacitinib_pstat3.R
+notes: The observed pre-dose value of this output is the covariate `PHOSPHO_STAT3_IL6_BASE`.
+  Spelled out (`phospho_`) following the spelled-out naming of new PD outputs; STAT3
+  and IL-6 have no sensible longer form.
+gloss: canonical ex vivo IL-6-induced STAT3 phosphorylation output
+section: JAK-inhibitor comparator sibling-drug suffixes

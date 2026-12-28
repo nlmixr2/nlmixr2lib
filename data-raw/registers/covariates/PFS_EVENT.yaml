@@ -1,0 +1,31 @@
+names:
+- PFS_EVENT
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of a documented disease-progression event observed during
+  the trial follow-up window (1 = the patient experienced a progression event during
+  follow-up per the study's response-assessment criteria; 0 = no progression event
+  observed through end of follow-up). Time-fixed per subject in a post-hoc analysis
+  (the indicator is assigned once follow-up is complete). Used by Rozman 2017 as a
+  stratifying covariate on the target-mediated CL decay-rate parameter kdes of rituximab
+  -- patients who later experienced progression had 82.2% lower kdes (slower decay
+  of the time-varying CL arm), interpreted mechanistically as sustained CD20 target
+  burden in poor responders. Standard oncology-trial terminology derived from progression-free-survival
+  endpoints (PFS event = first documented disease progression or death from any cause
+  during follow-up).
+reference_category: 0 (no progression event observed during follow-up).
+example_models: Rozman_2017_rituximab.R
+notes: 'This is an outcome-derived covariate: the indicator is assigned from longitudinal
+  response-assessment data (typically CT / PET imaging plus clinical follow-up per
+  the study''s response criteria) and then used post-hoc as a stratifying covariate
+  on a PK parameter. That is unusual but is a legitimate published modeling choice;
+  models using `PFS_EVENT` should document the post-hoc nature and the associated
+  selection-bias caveat in the vignette Assumptions and deviations section. Time-fixed
+  by construction. If a downstream paper treats progression as a time-varying Markov
+  state (progression-free at time t vs. progressed by time t), register a distinct
+  time-varying canonical rather than reusing `PFS_EVENT`. Distinct from `LMET` (baseline
+  liver metastases -- a baseline burden indicator, not a follow-up outcome) and from
+  `TUMSZ` / `TUM_SLD` (baseline continuous tumor-size measures).'
+gloss: canonical for progression-free-survival event indicator observed during follow-up
+section: Oncology

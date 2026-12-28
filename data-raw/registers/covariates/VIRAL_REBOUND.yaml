@@ -1,0 +1,20 @@
+names:
+- VIRAL_REBOUND
+type: binary
+scope: specific
+units: (binary)
+description: Infection-stage indicator. 1 = post-ATI viral rebound phase; 0 = acute
+  (pre-ART) infection phase. In Mainou 2026 the stage of infection is treated as a
+  categorical covariate; in the packaged model (ensemble model 111AC1) it acts additively
+  on log10(pT0) and log10(beta).
+reference_category: 0 (acute infection phase)
+source_aliases:
+- alias: REBOUND
+  note: '`REBOUND` -- spelling in `Mainou_2026_shiv_rebound_qsp.R`.'
+  from: bullet
+example_models: Mainou_2026_shiv_rebound_qsp.R
+notes: Indexes the infection epoch (acute vs post-treatment-interruption rebound)
+  within the same animal, not a subject-level demographic. Rebound decreases log10(pT0)
+  by 2.107 and increases log10(beta) by 1.185 (Supplementary Table S7, model 111AC1).
+gloss: canonical for viral-rebound phase after treatment interruption
+section: Infectious disease

@@ -1,0 +1,12 @@
+names:
+- anccfb
+role: Percentage change in absolute neutrophil count from the patient's own pre-treatment
+  value, `100 * (ANC(t) - ANC(0)) / ANC(0)`, used as a neutrophil-lowering safety
+  endpoint (for example of IL-6 receptor blockade). Negative values are decreases.
+  Algebraic output in the founding model (no ODE state).
+example_models: Xu_2026_sarilumab_anc.R
+notes: The `cfb` suffix follows the `crcfb` / `hdlcfb` / `ldlcfb` percent-change precedent.
+  This is a PERCENT change; a model of the absolute ANC uses the `anc` cell-type names
+  instead.
+gloss: canonical percentage change from baseline in absolute neutrophil count output
+section: Paper-specific PD-endpoint output states

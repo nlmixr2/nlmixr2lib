@@ -1,0 +1,15 @@
+names:
+- kel_late
+- kel_depur
+type: bare-pk
+role: Bare counterparts of `lkel_late` and `lkel_depur`.
+source_aliases:
+- alias: kE2
+  note: '`kE2`, `kE3` -- Skip 2014.'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+notes: See `lkel_late` and `lkel_depur`.
+gloss: canonical bare stage-specific elimination rate constants
+section: Bare structural PK parameters

@@ -1,0 +1,6 @@
+names:
+- sdma
+role: Symmetric dimethylarginine biomarker PD output.
+example_models: Guo_2022_PF_06939999.R
+gloss: canonical symmetric dimethylarginine PD output
+section: Lab values and endogenous biomarker compartments

@@ -1,0 +1,17 @@
+names:
+- cbze
+role: Carbamazepine-10,11-epoxide (CBZE), the major pharmacologically active and chemically
+  reactive epoxide metabolite of carbamazepine, formed by CYP-mediated 10,11-epoxidation
+  and hydrolysed by microsomal epoxide hydrolase (EPHX1) to the dihydrodiol. Followed
+  as a second plasma analyte in parent + metabolite carbamazepine popPK models.
+source_aliases:
+- alias: CBZE
+  note: '`CBZE`, `CBZ-E`, `carbamazepine 10,11-epoxide` (Yip 2021).'
+  from: header
+example_models: Yip_2021_carbamazepine.R
+notes: Epoxide-specific suffix; not a member of the positional-hydroxy family because
+  CBZE is an epoxide rather than a hydroxy metabolite. Distinct from the downstream
+  dihydrodiol (DiOH-CBZ), which a future extraction modelling that species should
+  register separately.
+gloss: canonical carbamazepine-10,11-epoxide metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

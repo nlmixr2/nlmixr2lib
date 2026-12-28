@@ -1,0 +1,26 @@
+names:
+- bleed_count
+role: Daily count of treated bleeds in hemophilia, used as the observation variable
+  of a count-outcome exposure-response model. The observed count is read from `DV`
+  on daily observation records and enters through an exact log-likelihood endpoint,
+  `ll(bleed_count) ~ <log-probability>`, because the founding source fitted a generalized
+  Poisson distribution, which rxode2 has no built-in endpoint for. The rate `lambda`
+  is an algebraic function of the baseline daily rate and the drug effect (no ODE
+  state); the count mean is reported as the model variable `bleed_mean`.
+source_aliases:
+- alias: 'Y'
+  note: '''individual number of events per day'' / `Y` (Jonsson 2021 Methods and Eq.
+    6).'
+  from: header
+example_models: Jonsson_2021_emicizumab.R
+notes: Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`,
+  `relapse_count`, `infection_count`, `thrombocytopenia_count`, ...). The founding
+  endpoint counts *treated* bleeds per day; that qualifier and the daily interval
+  belong in the model description, as with `relapse_count`, not in the name, and a
+  model of all bleeds or of a longer counting interval also uses `bleed_count` and
+  says so. Distinct from the repeated-time-to-event bleeding models (`Bukkems_2023_lonoctocogAlfa_bleed.R`,
+  `Wong_2025_efanesoctocog_bleed_*`), which model the timing of bleeds through `cumhaz`
+  / `sur`, and from the `prob_bleedsev_*` landmark severity probabilities. The maintainers
+  ratified the name (2026-12-07).
+gloss: canonical daily treated-bleed count PD output
+section: Paper-specific PD-endpoint output states
