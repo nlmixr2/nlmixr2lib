@@ -6510,6 +6510,10 @@ navbar:
         href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Gadoquatrane pediatric (Sutter 2026)"
         href: articles/Sutter_2026_gadoquatrane.html
+      - text: "Gadoxetate human (Karlsson 2023)"
+        href: articles/Karlsson_2023_gadoxetate.html
+      - text: "Gadoxetate rat (Karlsson 2023)"
+        href: articles/Karlsson_2023_gadoxetate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -19028,6 +19032,7 @@ articles:
   - articles/Karanam_2025_lamotrigine
   - articles/Karlsson_2009_voriconazole
   - articles/Karlsson_2010_acute_stroke
+  - articles/Karlsson_2023_gadoxetate
   - articles/Karrer_2018_bisphenols_pbpk
   - articles/Karunajeewa_2009_sulfadoxinePyrimethamine
   - articles/Karvaly_2021_atorvastatin

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Karlsson et al. (2023) gadoxetate DCE-MRI hepatic disposition and chemokine-antagonist (CKA) dose-response models (`Karlsson_2023_gadoxetate_rat` and `Karlsson_2023_gadoxetate_human`, [PLoS One 2023;18(1):e0279168](https://doi.org/10.1371/journal.pone.0279168)) -- extended Patlak model of gadoxetate hepatic uptake and biliary excretion inhibited by CKA in male Han Wistar rats (n = 30) and its translational projection to chronic liver disease patients (n = 35).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
