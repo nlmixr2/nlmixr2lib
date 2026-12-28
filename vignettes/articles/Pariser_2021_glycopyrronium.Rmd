@@ -1,0 +1,373 @@
+---
+title: "Topical glycopyrronium anticholinergic adverse events (Pariser 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Topical glycopyrronium anticholinergic adverse events (Pariser 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+```{r models, include = FALSE}
+mod_any <- readModelDb("Pariser_2021_glycopyrronium_anticholinergic_ae")
+mod_grade <- readModelDb("Pariser_2021_glycopyrronium_anticholinergic_ae_grade")
+meta <- rxode2::rxode2(mod_any)$meta
+```
+
+* Citation: `r meta$reference`
+* Article (open access): <https://doi.org/10.1007/s40262-020-00975-y>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8113176/>
+* Electronic Supplementary Material (methods of the modelling report, Tables
+  10-11, Supplemental Tables 1-2): distributed with the open-access article.
+
+Pariser 2021 reports a phase I noncompartmental comparison of topical
+glycopyrronium tosylate (GT) with oral glycopyrrolate, and a population
+analysis of two phase II trials in adults with primary axillary hyperhidrosis.
+The population analysis has three layers:
+
+1. a one-compartment population PK model with first-order absorption, fitted
+   in NONMEM as a mixture of "absorbers" and "non-absorbers";
+2. a **binomial logit** model of the probability of any anticholinergic
+   adverse event (AE) versus Cmax (Figure 2);
+3. an **ordered-categorical logistic** model of the most severe anticholinergic
+   AE (none, mild, moderate or severe; moderate and severe combined) versus
+   Cmax (Figure 3).
+
+The package carries the two exposure-safety models, which the authors fitted
+separately:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Pariser_2021_glycopyrronium_anticholinergic_ae` | Binomial logit, any-severity anticholinergic AE | Figure 2 |
+| `Pariser_2021_glycopyrronium_anticholinergic_ae_grade` | Proportional-odds ordered-categorical logit, mild-or-worse and moderate-or-worse anticholinergic AE | Figure 3 |
+
+The population PK model is **not** packaged: neither the article nor its
+supplement reports a single structural or variability estimate (CL/F, V/F, ka,
+the mixture fraction, IIV or residual error). The only numbers printed are the
+estimated bioavailability in absorbers (0.5%) and the mixture split (71
+absorbers, 37 non-absorbers), which are not enough to rebuild it. The
+exposure-safety models do not need it: their exposure metric is an observed
+peak, not a model prediction (next section).
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- rxode2::rxode2(mod_any)$meta$population
+knitr::kable(
+  data.frame(
+    Field = c("Subjects", "Studies", "Age", "Weight", "Female (%)", "Race", "Disease", "Doses", "Regions"),
+    Value = c(
+      pop$n_subjects, pop$n_studies, pop$age_range, pop$weight_range,
+      pop$sex_female_pct, pop$race_ethnicity, pop$disease_state, pop$dose_range, pop$regions
+    )
+  )
+)
+```
+
+The exposure-safety database (Pariser 2021 Table 5, "Pop PK AE and PD
+database") holds 137 adults: the 108 actively treated patients of the PK
+database plus 29 vehicle patients. Patients applied glycopyrronium bromide
+(0.8-3.2%), glycopyrronium tosylate (1.6% or 2.4%) or vehicle to both axillae
+once daily for 4 weeks (DRM04-HH01, NCT02016885; DRM04-HH02, NCT02129660).
+Each patient contributes one record, the most severe AE over the study that
+could be due to anticholinergic activity (dry mouth, blurred vision, urinary
+retention, dry eye, mydriasis, urinary hesitation, decreased urine flow, dry
+tongue, constipation, nasal dryness, vulvovaginal dryness), coded 0 (none), 1
+(mild), 2 (moderate) or 3 (severe).
+
+**The exposure column, `CMAX`.** For a patient the mixture model classified as
+an absorber, Cmax is the highest **observed** plasma concentration; for a
+non-absorber it is the assay LLOQ (0.02 ng/mL); for a vehicle patient it is 0
+(Methods, "Population PK Model Development"; Figure 2 legend). Among the 108
+actively treated patients the mean Cmax was 0.0985 ug/L (SD 0.213), the median
+0.026 ug/L (range 0-1.67), and 85.2% (92/108) were below 0.2 ug/L. ug/L and
+ng/mL are the same unit; the models take `CMAX` in ng/mL.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Binomial logit form, `expit(logit_ref + e_cmax_logit * CMAX)` | -- | Supplement section 4.3.2 ("binomial logit model describing the probability of any grade of adverse event"); linear-in-Cmax form confirmed by the constant logit increments of the Figure 2 curve |
+| `logit_ref` (any AE) | -1.78 | Digitised from Figure 2 |
+| `e_cmax_logit` (any AE) | 5.41 per ng/mL | Digitised from Figure 2 |
+| Ordered-categorical form, cumulative logits with one shared slope | -- | Supplement section 4.3.2 ("ordered categorical logistic regression model"; "the combined probability of moderate and severe AEs was estimated") |
+| `logit_ref_grade1` (mild or worse) | -1.73 | Digitised from Figure 3 |
+| `logit_ref_grade2` (moderate or severe) | -3.42 | Digitised from Figure 3 |
+| `e_cmax_logit` (severity model) | 4.56 per ng/mL | Digitised from Figure 3 |
+| No IIV, no residual error | -- | Supplement section 4.3.2 ("only one observation for each subject ... the stochastic model elements were not estimated and were fixed to zero") |
+| `CMAX` derivation (observed peak; LLOQ for non-absorbers; 0 for vehicle) | -- | Methods, "Population PK Model Development"; Figure 2 legend; supplement section 4.2.3 |
+| Population | -- | Table 5; Supplemental Table 2 |
+
+## How the coefficients were recovered
+
+Pariser 2021 prints no exposure-safety coefficient anywhere in the article or
+the supplement, but it draws both fitted models. The maintainers digitised the
+two figures:
+
+* each image was calibrated on its axis tick marks (probability 0-1.0 every
+  0.1; Cmax 0, 0.5, 1.0 and 1.5 ug/L, plus 0.2 in Figure 3);
+* each line was isolated by colour and traced column by column, excluding the
+  legend;
+* the drawn lines are polylines through model predictions at a small grid of
+  Cmax values (their kinks are visible), so the coefficients were fitted to
+  the polyline through those nodes rather than to a smooth logistic. For
+  Figure 2 the residual is 0.0036 on the probability scale (about 1.3 px), and
+  moving the assumed nodes changes the coefficients by less than 0.01. For
+  Figure 3 both lines were fitted jointly, with P(mild) = P(mild or worse) -
+  P(moderate or severe): residual 0.0037.
+
+The table below holds the digitised readings at the polyline nodes, the
+known-answer values for the checks that follow.
+
+```{r digitised}
+# Probability read from the traced model curves at the polyline nodes
+# (ug/L = ng/mL). 0.005 stands for the left edge of the plotted line.
+fig2 <- data.frame(
+  cmax = c(0.005, 0.1, 0.25, 0.375, 0.5, 0.75, 1, 1.3, 1.7),
+  p_fig = c(0.146, 0.226, 0.402, 0.552, 0.717, 0.906, 0.973, 0.992, 0.993)
+)
+fig3 <- data.frame(
+  cmax = c(0.005, 0.1, 0.25, 0.5, 0.75, 1, 1.3, 1.5, 1.69),
+  p_modsev_fig = c(0.027, 0.047, 0.092, 0.245, 0.497, 0.757, 0.922, 0.966, 0.987),
+  p_mild_fig = c(0.125, 0.172, 0.27, 0.382, 0.337, 0.185, 0.061, 0.022, 0.01)
+)
+```
+
+# Simulation
+
+The models have no time dimension. Each Cmax value is supplied as one
+observation record of a single subject, so a whole exposure grid is solved in
+one call.
+
+```{r solver}
+solve_cmax <- function(mod, cmax) {
+  ev <- data.frame(id = 1L, time = seq_along(cmax) - 1, evid = 0L, amt = 0, CMAX = cmax)
+  out <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  out$CMAX <- cmax
+  out
+}
+grid <- seq(0, 1.7, by = 0.01)
+sim_any <- solve_cmax(mod_any, grid)
+sim_grade <- solve_cmax(mod_grade, grid)
+```
+
+## Replicating Figure 2
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Pariser 2021: probability of any anticholinergic adverse event versus Cmax. Line: packaged model. Points: digitised model curve. Dotted and dashed lines: the median (0.026 ug/L) and mean (0.0985 ug/L) Cmax of the actively treated patients."}
+ggplot(sim_any, aes(CMAX, prob_anticholinergic_ae)) +
+  geom_line(linewidth = 1, colour = "#1f5f7a") +
+  geom_point(data = fig2, aes(cmax, p_fig), shape = 1, size = 2.5) +
+  geom_vline(xintercept = 0.026, linetype = "dotted") +
+  geom_vline(xintercept = 0.0985, linetype = "dashed") +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.1)) +
+  labs(x = "Cmax (ug/L)", y = "Probability of adverse events") +
+  theme_bw()
+```
+
+## Replicating Figure 3
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Pariser 2021: probability that the most severe anticholinergic adverse event is mild, or moderate or severe, versus Cmax. Lines: packaged model. Points: digitised model curves. The red dotted line marks 0.2 ug/L, the threshold annotated in the source figure."}
+sim_grade_long <- sim_grade |>
+  mutate(`Moderate or severe` = prob_anticholinergic_ae_grade2, Mild = prob_mild) |>
+  select(CMAX, `Moderate or severe`, Mild) |>
+  pivot_longer(-CMAX, names_to = "Severity", values_to = "p")
+fig3_long <- fig3 |>
+  transmute(cmax, `Moderate or severe` = p_modsev_fig, Mild = p_mild_fig) |>
+  pivot_longer(-cmax, names_to = "Severity", values_to = "p")
+ggplot(sim_grade_long, aes(CMAX, p, colour = Severity)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig3_long, aes(cmax, p), shape = 1, size = 2.5) +
+  geom_vline(xintercept = 0.2, linetype = "dotted", colour = "red") +
+  scale_colour_manual(values = c("Moderate or severe" = "#1b2f5c", Mild = "#3fae49")) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.1)) +
+  labs(x = "Cmax (ug/L)", y = "Probability of adverse events") +
+  theme_bw()
+```
+
+# Checks
+
+There is no PK layer, so the noncompartmental (PKNCA) comparison used for PK
+models does not apply. The checks below compare the packaged models against
+the published curves and the statements Pariser 2021 makes about them.
+
+## Check 1 -- the binomial model reproduces Figure 2
+
+```{r check1}
+chk2 <- fig2 |>
+  mutate(p_model = solve_cmax(mod_any, cmax)$prob_anticholinergic_ae, diff = p_model - p_fig)
+chk2 |>
+  dplyr::rename("Cmax (ug/L)" = cmax, "Figure 2" = p_fig, "Model" = p_model, "Difference" = diff) |>
+  knitr::kable(digits = 3)
+stopifnot(max(abs(chk2$diff)) < 0.02)
+```
+
+The largest difference is `r sprintf("%.3f", max(abs(chk2$diff)))` on the
+probability scale, at Cmax = `r chk2$cmax[which.max(abs(chk2$diff))]` ug/L
+(about 3 px in the source image). Above 1 ug/L the drawn line flattens at
+0.99 while the logistic keeps rising towards 1.
+
+## Check 2 -- the severity model reproduces both curves of Figure 3
+
+```{r check2}
+s3 <- solve_cmax(mod_grade, fig3$cmax)
+chk3 <- fig3 |>
+  mutate(
+    p_modsev_model = s3$prob_anticholinergic_ae_grade2,
+    p_mild_model = s3$prob_mild,
+    diff_modsev = p_modsev_model - p_modsev_fig,
+    diff_mild = p_mild_model - p_mild_fig
+  )
+chk3 |>
+  dplyr::rename(
+    "Cmax (ug/L)" = cmax,
+    "Mod/severe, figure" = p_modsev_fig, "Mild, figure" = p_mild_fig,
+    "Mod/severe, model" = p_modsev_model, "Mild, model" = p_mild_model,
+    "Mod/severe, difference" = diff_modsev, "Mild, difference" = diff_mild
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(max(abs(c(chk3$diff_modsev, chk3$diff_mild))) < 0.03)
+```
+
+## Check 3 -- the cumulative probabilities are nested
+
+An ordered-categorical model must give P(moderate or severe) <= P(any) at
+every exposure, so that the mild probability is never negative.
+
+```{r check3}
+stopifnot(
+  all(sim_grade$prob_anticholinergic_ae_grade2 <= sim_grade$prob_anticholinergic_ae),
+  all(sim_grade$prob_mild >= 0)
+)
+mild_peak <- sim_grade$CMAX[which.max(sim_grade$prob_mild)]
+mild_peak
+```
+
+The mild probability peaks at Cmax = `r mild_peak` ug/L at
+`r sprintf("%.3f", max(sim_grade$prob_mild))`; Figure 3 draws the peak of the
+mild curve at 0.5 ug/L, about 0.38.
+
+## Check 4 -- the text's statements about the curves
+
+Pariser 2021 (Results) states that "the probability of moderate/severe AEs did
+not become appreciable (over 20%) until Cmax values of approximately
+0.2 ug/L", and that mild AEs "tended to occur at low concentrations".
+
+```{r check4}
+pt <- solve_cmax(mod_grade, c(0, 0.2))
+cross20 <- grid[which(sim_grade$prob_anticholinergic_ae_grade2 > 0.2)[1]]
+c(
+  p_modsev_at_0.2 = pt$prob_anticholinergic_ae_grade2[2],
+  cmax_where_modsev_passes_20pct = cross20
+)
+stopifnot(
+  pt$prob_anticholinergic_ae_grade2[2] < 0.2,
+  # at zero exposure mild events dominate moderate/severe ones
+  pt$prob_mild[1] > 3 * pt$prob_anticholinergic_ae_grade2[1]
+)
+```
+
+At 0.2 ug/L the moderate-or-severe probability is well below 20%; it passes
+20% only at about `r cross20` ug/L. That is what Figure 3 itself draws (about
+0.09 at 0.25 ug/L and 0.245 at 0.5 ug/L), so the text's "approximately
+0.2 ug/L" reads as the lower bound annotated on the figure (85.2% of patients
+were below it), not as the crossing point. The packaged model follows the
+figure.
+
+## Check 5 -- the two models agree on the any-severity probability
+
+The two models were fitted separately to the same patients, so the binomial
+any-AE probability and the mild-or-worse threshold of the severity model
+describe the same event and should be close, though not identical.
+
+```{r check5}
+agree <- data.frame(
+  cmax = c(0, 0.026, 0.0985, 0.2, 0.5, 1, 1.5),
+  binomial = solve_cmax(mod_any, c(0, 0.026, 0.0985, 0.2, 0.5, 1, 1.5))$prob_anticholinergic_ae,
+  ordinal = solve_cmax(mod_grade, c(0, 0.026, 0.0985, 0.2, 0.5, 1, 1.5))$prob_anticholinergic_ae
+) |>
+  mutate(difference = ordinal - binomial)
+agree |>
+  dplyr::rename(
+    "Cmax (ug/L)" = cmax, "P(any), binomial model" = binomial,
+    "P(any), severity model" = ordinal, "Difference" = difference
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(max(abs(agree$difference)) < 0.1)
+```
+
+They agree within `r sprintf("%.3f", max(abs(agree$difference[agree$cmax <= 0.2])))`
+up to 0.2 ug/L, where 85% of treated patients lie, and differ by up to
+`r sprintf("%.3f", max(abs(agree$difference)))` higher up the exposure range,
+where few patients contribute.
+
+## Predicted probabilities at the published exposure summaries
+
+```{r summaries}
+pts <- c(vehicle = 0, LLOQ = 0.02, median = 0.026, mean = 0.0985, threshold = 0.2, maximum = 1.67)
+a <- solve_cmax(mod_any, unname(pts))
+g <- solve_cmax(mod_grade, unname(pts))
+data.frame(
+  Exposure = names(pts), `Cmax (ug/L)` = unname(pts),
+  `P(any AE)` = a$prob_anticholinergic_ae,
+  `P(mild)` = g$prob_mild,
+  `P(moderate or severe)` = g$prob_anticholinergic_ae_grade2,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 3)
+```
+
+The predicted probability of any anticholinergic AE is
+`r sprintf("%.0f%%", 100 * a$prob_anticholinergic_ae[3])` at the median and
+`r sprintf("%.0f%%", 100 * a$prob_anticholinergic_ae[4])` at the mean Cmax of
+actively treated patients, against
+`r sprintf("%.0f%%", 100 * a$prob_anticholinergic_ae[1])` at zero exposure,
+and moderate-or-severe events stay below
+`r sprintf("%.0f%%", 100 * ceiling(100 * g$prob_anticholinergic_ae_grade2[5]) / 100)`
+up to 0.2 ug/L. This is the paper's conclusion of a low risk at the exposures
+reached with topical use.
+
+# Assumptions and deviations
+
+* **Coefficients are digitised, not printed.** All five values come from the
+  plotted model curves of Figures 2 and 3; the paper and supplement report no
+  estimate, standard error or confidence interval for either exposure-safety
+  model. The 95% confidence bands drawn in the figures are not represented.
+* **Proportional odds.** The severity model shares one Cmax slope across the
+  two thresholds, the standard form of an ordered-categorical logistic model.
+  Fitting a separate slope per threshold to the digitised curves gives 4.44
+  and 4.60 per ng/mL, a difference the figure cannot resolve, so the shared
+  slope (4.56) is used.
+* **No covariates.** The supplement (Table 11) lists exposure, age, weight,
+  BMI, sex, race, bilirubin, albumin, ALT and AST as covariates tested on the
+  adverse-event probability, but does not report which, if any, were retained.
+  Both published curves are functions of Cmax alone, so none is encoded; the
+  tested covariates are recorded in `covariatesDataExcluded`.
+* **The exposure metric is observed.** Users applying the models to other
+  data should supply Cmax the way the source defined it: the observed peak
+  for patients with measurable concentrations, the LLOQ (0.02 ng/mL) for
+  patients without, and 0 without drug. A model-predicted Cmax is a different
+  quantity.
+* **Placeholder residual error.** rxode2 needs an error model for each output,
+  so each probability carries a fixed additive SD of 0.001. The source
+  likelihood is Bernoulli (binomial model) or multinomial (severity model),
+  with no residual error; simulate binary outcomes with `rbinom()` on the
+  predicted probabilities instead.
+* **The population PK model is not packaged.** No structural or variability
+  estimate is reported for the one-compartment mixture model; only the
+  absorbers' bioavailability (0.5%) and the 71/37 split are printed.
+* **Prose versus figure.** The text places the onset of an appreciable
+  (> 20%) moderate-or-severe probability at about 0.2 ug/L; Figure 3 and the
+  packaged model put the 20% crossing near 0.45 ug/L (Check 4).
+* **Errata.** A EuropePMC search on 2026-12-26 found no correction or erratum
+  for Pariser 2021.

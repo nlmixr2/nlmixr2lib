@@ -7170,6 +7170,10 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "Glycopyrronium anticholinergic ae (Pariser 2021)"
+        href: articles/Pariser_2021_glycopyrronium.html
+      - text: "Glycopyrronium anticholinergic ae grade (Pariser 2021)"
+        href: articles/Pariser_2021_glycopyrronium.html
       - text: "GlycyrrhizicAcid rat (Koga 2013)"
         href: articles/Koga_2013_glycyrrhizin.html
       - text: "GlycyrrhizicAcidDiethylEster rat (Koga 2013)"
@@ -20875,6 +20879,7 @@ articles:
   - articles/Pargatzi_2024_ketamine_dog
   - articles/Parhiz_2024_mRNALNP
   - articles/Paris_2023_nusinersen_qsp
+  - articles/Pariser_2021_glycopyrronium
   - articles/Park_2001_ketoprofen
   - articles/Park_2014_SKL10406
   - articles/Park_2014_triflusal
