@@ -109,20 +109,20 @@ control stream is cited only for structure and equation form.
 | `lq` (Q/F) | 3.94 L/h | Table 3, %RSE 6.37 |
 | `lktr` (ktr) | 8.23 1/h | Table 3, %RSE 8.24 |
 | `lka` (ka) | 3.86 1/h | Table 3, %RSE 28.4 |
-| `e_wt_cl` | 0.75 (fixed) | Table 3 note; Methods 2.2 para 3; control stream `TH22 = 0.75 FIX` |
-| `e_wt_vc_vp` | 1.0 (fixed) | Table 3 note; Methods 2.2 para 3; control stream `TH23 = 1 FIX` |
+| `cov_wt_cl` | 0.75 (fixed) | Table 3 note; Methods 2.2 para 3; control stream `TH22 = 0.75 FIX` |
+| `cov_wt_vc_vp` | 1.0 (fixed) | Table 3 note; Methods 2.2 para 3; control stream `TH23 = 1 FIX` |
 | Allometric reference weight | 70 kg | Control stream `(BWGT/70)`; Discussion para 3 ("typical clearance for a 70 kg individual") |
-| `e_hepimp_mod_cl` | -0.229 | Table 3, %RSE 27.8; control stream `TH24` |
-| `e_hepimp_sev_cl` | -0.423 | Table 3, %RSE 24.9; control stream `TH11`; Discussion para 4 ("decreased rimegepant clearance by 42.3%") |
-| `e_flcz_cl` | -0.427 | Table 3, %RSE 2.88; control stream `TH8`; Discussion para 5 ("a 42.7% decrease") |
-| `e_itcz_cl` | -0.743 | Table 3, %RSE 1.25; control stream `TH12`; Discussion para 5 ("decreased rimegepant clearance by 74.3%") |
-| `e_itcz_ktr` | -0.351 | Table 3, %RSE 28.9; control stream `TH19`; Discussion para 5 ("itraconazole delayed ktr by 35.1%") |
-| `e_fed_ktr` | -0.706 | Table 3, %RSE 3.34; control stream `TH16`; Discussion para 8 ("absorption rate of 70.6%") |
-| `e_form_odt_ktr` | 0.355 | Table 3, %RSE 29.6; control stream `TH17` (`FORM = 3`) |
-| `e_form_cap_ktr` | 2.03 | Table 3, %RSE 24.1; control stream `TH18` (`FORM = 2`) |
-| `e_dose_low_ktr` | 0.536 | Table 3, %RSE 48.7; control stream `KTRDOSE2and3`, applied as `(1 + THETA(29))` for `DOSE` 10 and 25 mg |
-| `e_fed_f` | -0.315 | Table 3, %RSE 9.74; control stream `TH13`; Discussion para 8 ("bioavailability of 31.5%") |
-| `e_dose_f` | 0.191 | Table 3, %RSE 12.6; control stream `F1BIODOSE = (DOSE/10)**THETA(25)`; Methods 2.2 para 4 |
+| `cov_hepimp_mod_cl` | -0.229 | Table 3, %RSE 27.8; control stream `TH24` |
+| `cov_hepimp_sev_cl` | -0.423 | Table 3, %RSE 24.9; control stream `TH11`; Discussion para 4 ("decreased rimegepant clearance by 42.3%") |
+| `cov_flcz_cl` | -0.427 | Table 3, %RSE 2.88; control stream `TH8`; Discussion para 5 ("a 42.7% decrease") |
+| `cov_itcz_cl` | -0.743 | Table 3, %RSE 1.25; control stream `TH12`; Discussion para 5 ("decreased rimegepant clearance by 74.3%") |
+| `cov_itcz_ktr` | -0.351 | Table 3, %RSE 28.9; control stream `TH19`; Discussion para 5 ("itraconazole delayed ktr by 35.1%") |
+| `cov_fed_ktr` | -0.706 | Table 3, %RSE 3.34; control stream `TH16`; Discussion para 8 ("absorption rate of 70.6%") |
+| `cov_form_odt_ktr` | 0.355 | Table 3, %RSE 29.6; control stream `TH17` (`FORM = 3`) |
+| `cov_form_cap_ktr` | 2.03 | Table 3, %RSE 24.1; control stream `TH18` (`FORM = 2`) |
+| `cov_dose_low_ktr` | 0.536 | Table 3, %RSE 48.7; control stream `KTRDOSE2and3`, applied as `(1 + THETA(29))` for `DOSE` 10 and 25 mg |
+| `cov_fed_f` | -0.315 | Table 3, %RSE 9.74; control stream `TH13`; Discussion para 8 ("bioavailability of 31.5%") |
+| `cov_dose_f` | 0.191 | Table 3, %RSE 12.6; control stream `F1BIODOSE = (DOSE/10)**THETA(25)`; Methods 2.2 para 4 |
 | `etalcl`, `etalvc`, `etalvp` block | 31.2%, 40.6%, 28.2% with correlations 75.8%, 54.0%, 66.7% | Table 3 IIV% column and Correlation matrix block; control stream `$OMEGA BLOCK(3)` |
 | `etalktr` | 53.1% | Table 3 IIV% column; control stream separate `$OMEGA` |
 | `propSd` | 0.377 | Table 3 "Proportional error (%)" = 37.7%, %RSE 1.9 |

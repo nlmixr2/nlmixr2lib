@@ -338,8 +338,8 @@ Comisar_2025a_rimegepant <- function() {
     # allometry)." Control stream: `$THETA 0.75 FIX ; TH22:CLBWGT1` and
     # `$THETA 1 FIX ; TH23:V2BWGT1`.
     # =========================================================================
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")   # Comisar 2025 Table 3 note; Methods 2.2 paragraph 3; control stream TH22 = 0.75 FIX
-    e_wt_vc_vp  <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Comisar 2025 Table 3 note; Methods 2.2 paragraph 3; control stream TH23 = 1 FIX
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")   # Comisar 2025 Table 3 note; Methods 2.2 paragraph 3; control stream TH22 = 0.75 FIX
+    cov_wt_vc_vp  <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Comisar 2025 Table 3 note; Methods 2.2 paragraph 3; control stream TH23 = 1 FIX
 
     # =========================================================================
     # Covariate effects, Comisar 2025 Table 3 'Covariates' block. Every
@@ -356,19 +356,19 @@ Comisar_2025a_rimegepant <- function() {
     # the Table 4 simulated exposure ratios (e.g. AUCtau 16,200 / 4160 = 3.89
     # against 1 / (1 - 0.743) = 3.89).
     # =========================================================================
-    e_hepimp_mod_cl <- -0.229 ; label("Fractional effect of moderate hepatic impairment on CL/F (unitless)")  # Comisar 2025 Table 3 'Moderate hepatic impairment on CL/F' = -0.229 (%RSE 27.8); control stream TH24
-    e_hepimp_sev_cl <- -0.423 ; label("Fractional effect of severe hepatic impairment on CL/F (unitless)")    # Comisar 2025 Table 3 'Severe hepatic impairment on CL/F' = -0.423 (%RSE 24.9); control stream TH11
-    e_flcz_cl       <- -0.427 ; label("Fractional effect of fluconazole coadministration on CL/F (unitless)") # Comisar 2025 Table 3 'Fluconazole use on CL/F' = -0.427 (%RSE 2.88); control stream TH8
-    e_itcz_cl       <- -0.743 ; label("Fractional effect of itraconazole coadministration on CL/F (unitless)") # Comisar 2025 Table 3 'Itraconazole use on CL/F' = -0.743 (%RSE 1.25); control stream TH12
+    cov_hepimp_mod_cl <- -0.229 ; label("Fractional effect of moderate hepatic impairment on CL/F (unitless)")  # Comisar 2025 Table 3 'Moderate hepatic impairment on CL/F' = -0.229 (%RSE 27.8); control stream TH24
+    cov_hepimp_sev_cl <- -0.423 ; label("Fractional effect of severe hepatic impairment on CL/F (unitless)")    # Comisar 2025 Table 3 'Severe hepatic impairment on CL/F' = -0.423 (%RSE 24.9); control stream TH11
+    cov_flcz_cl       <- -0.427 ; label("Fractional effect of fluconazole coadministration on CL/F (unitless)") # Comisar 2025 Table 3 'Fluconazole use on CL/F' = -0.427 (%RSE 2.88); control stream TH8
+    cov_itcz_cl       <- -0.743 ; label("Fractional effect of itraconazole coadministration on CL/F (unitless)") # Comisar 2025 Table 3 'Itraconazole use on CL/F' = -0.743 (%RSE 1.25); control stream TH12
 
-    e_itcz_ktr      <- -0.351 ; label("Fractional effect of itraconazole coadministration on ktr (unitless)")  # Comisar 2025 Table 3 'Itraconazole use on ktr' = -0.351 (%RSE 28.9); control stream TH19 (KAITCZ, which multiplies KTR)
-    e_fed_ktr       <- -0.706 ; label("Fractional effect of fed status on ktr (unitless)")                     # Comisar 2025 Table 3 'Fed-status on ktr' = -0.706 (%RSE 3.34); control stream TH16
-    e_form_odt_ktr  <-  0.355 ; label("Fractional effect of the orally disintegrating tablet on ktr (unitless)") # Comisar 2025 Table 3 'Oral disintegrating tablet on ktr' = 0.355 (%RSE 29.6); control stream TH17 (FORM = 3)
-    e_form_cap_ktr  <-  2.03  ; label("Fractional effect of the capsule formulation on ktr (unitless)")        # Comisar 2025 Table 3 'Capsule formulation on ktr' = 2.03 (%RSE 24.1); control stream TH18 (FORM = 2)
-    e_dose_low_ktr  <-  0.536 ; label("Fractional effect of a low (10 or 25 mg) dose level on ktr (unitless)") # Comisar 2025 Table 3 '10/25mg dose effect on ktr' = 0.536 (%RSE 48.7); control stream KTRDOSE2and3, applied as (1 + THETA(29)) for DOSE = 10 and 25
+    cov_itcz_ktr      <- -0.351 ; label("Fractional effect of itraconazole coadministration on ktr (unitless)")  # Comisar 2025 Table 3 'Itraconazole use on ktr' = -0.351 (%RSE 28.9); control stream TH19 (KAITCZ, which multiplies KTR)
+    cov_fed_ktr       <- -0.706 ; label("Fractional effect of fed status on ktr (unitless)")                     # Comisar 2025 Table 3 'Fed-status on ktr' = -0.706 (%RSE 3.34); control stream TH16
+    cov_form_odt_ktr  <-  0.355 ; label("Fractional effect of the orally disintegrating tablet on ktr (unitless)") # Comisar 2025 Table 3 'Oral disintegrating tablet on ktr' = 0.355 (%RSE 29.6); control stream TH17 (FORM = 3)
+    cov_form_cap_ktr  <-  2.03  ; label("Fractional effect of the capsule formulation on ktr (unitless)")        # Comisar 2025 Table 3 'Capsule formulation on ktr' = 2.03 (%RSE 24.1); control stream TH18 (FORM = 2)
+    cov_dose_low_ktr  <-  0.536 ; label("Fractional effect of a low (10 or 25 mg) dose level on ktr (unitless)") # Comisar 2025 Table 3 '10/25mg dose effect on ktr' = 0.536 (%RSE 48.7); control stream KTRDOSE2and3, applied as (1 + THETA(29)) for DOSE = 10 and 25
 
-    e_fed_f         <- -0.315 ; label("Fractional effect of fed status on relative bioavailability F1 (unitless)") # Comisar 2025 Table 3 'Fed-status on relative bioavailability (F1)' = -0.315 (%RSE 9.74); control stream TH13
-    e_dose_f        <-  0.191 ; label("Power exponent for dose on relative bioavailability F1 (unitless)") # Comisar 2025 Table 3 'Dose effect on F1' = 0.191 (%RSE 12.6); control stream `F1BIODOSE = (DOSE/10)**THETA(25)`; Methods 2.2 paragraph 4 'F1 with dose impact = F1 without dose impact x (dose/10 mg)^thetaF1'
+    cov_fed_f         <- -0.315 ; label("Fractional effect of fed status on relative bioavailability F1 (unitless)") # Comisar 2025 Table 3 'Fed-status on relative bioavailability (F1)' = -0.315 (%RSE 9.74); control stream TH13
+    cov_dose_f        <-  0.191 ; label("Power exponent for dose on relative bioavailability F1 (unitless)") # Comisar 2025 Table 3 'Dose effect on F1' = 0.191 (%RSE 12.6); control stream `F1BIODOSE = (DOSE/10)**THETA(25)`; Methods 2.2 paragraph 4 'F1 with dose impact = F1 without dose impact x (dose/10 mg)^thetaF1'
 
     # =========================================================================
     # Inter-individual variability, Comisar 2025 Table 3 'IIV% (%RSE)' column
@@ -426,10 +426,10 @@ Comisar_2025a_rimegepant <- function() {
     #    fixed to 0 (formulation on CL/F, formulation on F1, fluconazole on
     #    ktr) omitted because they evaluate to exactly 1.
     # -----------------------------------------------------------------------
-    clCov <- (1 + e_flcz_cl * CONMED_FLUCONAZOLE) *
-      (1 + e_itcz_cl * CONMED_ITRACONAZOLE) *
-      (1 + e_hepimp_mod_cl * HEPIMP_MOD) *
-      (1 + e_hepimp_sev_cl * HEPIMP_SEV)
+    clCov <- (1 + cov_flcz_cl * CONMED_FLUCONAZOLE) *
+      (1 + cov_itcz_cl * CONMED_ITRACONAZOLE) *
+      (1 + cov_hepimp_mod_cl * HEPIMP_MOD) *
+      (1 + cov_hepimp_sev_cl * HEPIMP_SEV)
 
     # Low-dose indicator for the ktr effect. The control stream fires
     # `KTRDOSE = (1 + THETA(29))` for DOSE = 10 and DOSE = 25 only, with
@@ -437,24 +437,24 @@ Comisar_2025a_rimegepant <- function() {
     # dose levels studied (10, 25, 75, 150 mg) the 50 mg cut is exact.
     doseLow <- (DOSE < 50)
 
-    ktrCov <- (1 + e_fed_ktr * FED) *
-      (1 + e_form_odt_ktr * FORM_ODT) *
-      (1 + e_form_cap_ktr * FORM_CAPSULE) *
-      (1 + e_itcz_ktr * CONMED_ITRACONAZOLE) *
-      (1 + e_dose_low_ktr * doseLow)
+    ktrCov <- (1 + cov_fed_ktr * FED) *
+      (1 + cov_form_odt_ktr * FORM_ODT) *
+      (1 + cov_form_cap_ktr * FORM_CAPSULE) *
+      (1 + cov_itcz_ktr * CONMED_ITRACONAZOLE) *
+      (1 + cov_dose_low_ktr * doseLow)
 
     # Relative bioavailability: a continuous power term on dose (reference
     # 10 mg, where F1 = 1) times the fed-status fractional effect.
-    f1Cov <- (DOSE / 10)^e_dose_f * (1 + e_fed_f * FED)
+    f1Cov <- (DOSE / 10)^cov_dose_f * (1 + cov_fed_f * FED)
 
     # -----------------------------------------------------------------------
     # 2. Individual parameters with empirical allometric body-weight scaling
     #    (reference 70 kg). Q/F and ka carry no IIV.
     # -----------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * clCov
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q   <- exp(lq)           * (WT / 70)^e_wt_cl
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * clCov
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q   <- exp(lq)           * (WT / 70)^cov_wt_cl
     ktr <- exp(lktr + etalktr) * ktrCov
     ka  <- exp(lka)
 
