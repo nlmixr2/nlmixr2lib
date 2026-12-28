@@ -1,0 +1,39 @@
+names:
+- CONMED_CLB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking clobazam (CLB) as a concomitant antiepileptic drug
+  at the PK observation, 0 = no concomitant clobazam. Clobazam is a 1,5-benzodiazepine
+  used as adjunctive therapy in epilepsy; unlike the enzyme-inducing AEDs it is not
+  an inducer, and where a source paper resolves a separate clobazam effect the reported
+  direction has been a *decrease* in the apparent oral clearance of the co-administered
+  drug. Time-varying when clobazam starts / stops within the observation window; time-fixed
+  when the source paper analyses chronic-maintenance cohorts whose AED therapy is
+  stable across the analysis window.
+reference_category: 0 (no concomitant clobazam).
+source_aliases:
+- alias: CLB
+  note: '`CLB` -- used in `Ogusu_2014_valproic_acid.R` (Ogusu 2014 Eq. 7 exponent
+    `CLB`, defined in the text immediately below the equation as "CLB = 1 if CLB was
+    co-administered, and was otherwise 0").'
+  from: bullet
+example_models:
+- Ogusu_2014_valproic_acid.R
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_le18y.R
+- Nakashima_2015_valproic_acid_ge19y.R
+notes: 'Drug-specific `CONMED_*` indicator in the antiepileptic cluster alongside
+  [[CONMED_CBZ]], [[CONMED_PB]], [[CONMED_PHT]], [[CONMED_OXC]], [[CONMED_VPA]] and
+  [[CONMED_LCM]]. Register it separately rather than folding clobazam into [[CONMED_EIAED]]
+  or [[CONMED_AED]]: clobazam is **not** an enzyme inducer, and in Ogusu 2014 its
+  coefficient has the opposite sign to the CBZ / PB / PHT induction terms estimated
+  in the same equation (0.906 versus 1.19 / 1.12 / 1.43), so pooling it into an inducer-class
+  indicator would cancel real signal. The mechanism of the clearance reduction is
+  not established; Ogusu 2014 Discussion cites a prior paediatric report of the same
+  direction and states that "the underlying mechanism remains unknown". As with the
+  other AED indicators, the functional form of the effect is per-paper (power-of-binary
+  in Ogusu 2014) and is not a property of this column -- read each model''s `model()`
+  body rather than assuming a fractional coefficient.'
+gloss: canonical for concomitant clobazam coadministration indicator
+section: Concomitant / prior medication

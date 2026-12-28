@@ -1,0 +1,26 @@
+names:
+- Q_ECMO_GAS
+type: continuous
+scope: general
+units: L/min
+description: Flow rate of the sweep gas (the oxygen / air mixture, also called oxygenator
+  gas flow or fresh-gas flow) passed through the gas side of the ECMO membrane oxygenator.
+  The sweep-gas flow sets carbon-dioxide removal across the membrane; it is a gas
+  flow and is set independently of the blood flow through the circuit. Continuous
+  covariate and naturally time-varying, because it is titrated to arterial PaCO2 during
+  support and stepped down during weaning; each model must say in `covariateData[[Q_ECMO_GAS]]$notes`
+  whether its source treats it as time-fixed.
+example_models:
+- Lee_2025_nafamostat_patient.R
+- Lee_2025_nafamostat_circuit.R
+notes: 'Reference: enters as a centred effect. Lee 2025 uses the exponential form
+  `exp(theta * (Q_ECMO_GAS - 3.75))`, centred on the cohort median of 3.75 L/min (Table
+  1). Distinct from `Q_ECMO` (the *blood* flow delivered through the circuit, L/min)
+  and from `ECMO_PUMP_SPEED` (the centrifugal-pump rotational speed, RPM): the three
+  are separate dials on the same device, and Lee 2025 recorded all three (Table 1
+  `Gas flow rate`, `Fluid flow rate`, `Pump speed`) yet retained only gas flow. Named
+  in the `Q_` flow family as the gas-side sibling of `Q_ECMO`. Distinct from the anaesthesia
+  fresh-gas flow of a breathing circuit, which feeds the patient''s lungs rather than
+  an oxygenator.'
+gloss: canonical for extracorporeal-membrane-oxygenation sweep-gas flow rate
+section: Renal-replacement-therapy (RRT) family -- section-header policy

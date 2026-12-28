@@ -212,7 +212,7 @@ Tikiso_2022_ethambutol <- function() {
     label("Allometric exponent on fat-free mass for Vc/F and Vp/F (unitless)") # Methods: exponents fixed to 1 for volume; control stream ALLMV_FFM_CH = (FFM_CH/TVFFM)
 
     # Clearance maturation (sigmoid Emax on postmenstrual age, not normalised).
-    ltm50_cl <- log(10.8)
+    ltmat50 <- log(10.8)
     label("Postmenstrual age at 50% clearance maturation PMAGE50 (month)") # Table 2 PMAGE50 10.8 months (9.66-11.7)
     lhill_cl <- log(3.25)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 2 gamma-shape of maturation function 3.25 (2.76-3.77)
@@ -292,7 +292,7 @@ Tikiso_2022_ethambutol <- function() {
     # months, so PMA is converted to months here. The function is not
     # normalised: CL reaches its Table 2 value only at full maturation.
     pma <- (AGE + GA / 52) * 12
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

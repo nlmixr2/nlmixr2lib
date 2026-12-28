@@ -1,0 +1,29 @@
+names:
+- logit_ee_healing
+role: Logit-of-fraction transform of a study arm's erosive esophagitis healing rate
+  (the proportion of the arm with complete mucosal healing at the assessment week),
+  the modelled observation of an arm-level healing MBMA. The residual is additive
+  on the logit scale, which keeps a simulated rate inside 0-100%. The percentage-scale
+  counterpart is derived in `model()` as `ee_healing <- 100 * expit(logit_ee_healing)`.
+source_aliases:
+- alias: DV
+  note: '`DV` / `IPRED` (Howden 2025 NONMEM `$PRED`, logit of `EEHR`), `logit(HR)`
+    (Howden 2025 Figure 2).'
+  from: header
+- alias: IPRED
+  note: '`DV` / `IPRED` (Howden 2025 NONMEM `$PRED`, logit of `EEHR`), `logit(HR)`
+    (Howden 2025 Figure 2).'
+  from: header
+- alias: EEHR
+  note: '`DV` / `IPRED` (Howden 2025 NONMEM `$PRED`, logit of `EEHR`), `logit(HR)`
+    (Howden 2025 Figure 2).'
+  from: header
+example_models: Howden_2025_antisecretory_mbma.R
+notes: 'Follows the transform-prefix output precedent of `logit_qol_ghs` (Zou 2026):
+  the logit and the 0-100% rate are different quantities, so they carry different
+  names. In an MBMA the random-effect and residual SDs on this scale are scaled per
+  arm by the arm''s standard error (`SE_ARM` in `inst/references/covariate-columns.md`).
+  Distinct from the `prob_<endpoint>` family, whose models observe a probability on
+  the probability scale.'
+gloss: canonical logit-scale erosive esophagitis healing-rate output
+section: Paper-specific PD-endpoint output states

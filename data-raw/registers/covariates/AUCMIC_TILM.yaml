@@ -1,0 +1,45 @@
+names:
+- AUCMIC_TILM
+type: continuous
+scope: specific
+units: h
+description: 'Tilmicosin PK/PD index formed as the area under the concentration-time
+  curve over a 24 h dosing interval divided by the MIC of the challenge isolate (AUC0-24/MIC),
+  supplied to an antibacterial sigmoid Imax PK/PD-integration model as an already-formed
+  RATIO. Member of the `AUCMIC_<DRUG>` family founded by `AUCMIC_TYLO`; see that entry
+  for the family definition and for the rule distinguishing it from the absolute-exposure
+  `AUC_<DRUG>` family. Carried in two matrices by the founding models -- plasma and
+  pulmonary interstitial fluid (PIF) -- which are fitted separately and therefore
+  ship as separate model files rather than as two columns. Units: equivalently `h*ug/mL`
+  divided by `ug/mL`. Document per-model via `covariateData[[AUCMIC_TILM]]$units`
+  if a different exposure or susceptibility unit is reported.'
+example_models:
+- Sun_2026_tilmicosin_pkpd_plasma.R
+- Sun_2026_tilmicosin_pkpd_pif.R
+- Huang_2019_tilmicosin_aucmic.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term `Imax
+  * AUCMIC_TILM^gamma / (AUCMIC_TILM^gamma + IC50^gamma)` vanishes and the predicted
+  24 h change in log10 CFU/mL reduces to the control value `E0`. Specific scope --
+  tilmicosin-specific, and tied to a 24 h interval-AUC convention. **This entry is
+  the exception the `AUCMIC_TYLO` rule anticipates but does not cover.** That rule
+  says to use `AUC_<DRUG>` plus a model `mic` parameter "whenever the paper does report
+  the challenge strain''s MIC", and Sun 2026 *does* report one (Supporting Information
+  "MIC and MBC determination": *P. multocida* isolate ZJWZ-A, MIC 8 ug/mL). The precondition
+  is nonetheless falsified here, because that MIC provably does not split the paper''s
+  own index: back-solving `MIC = AUC / index` against the verified PBPK across Table
+  S10 returns 0.743 ug/mL from the plasma column and 1.082 ug/mL from the PIF column
+  -- mutually inconsistent, and roughly 8-10x away from the reported 8. Adopting `AUC_TILM`
+  with `mic = 8` would ship a model contradicting the paper''s headline conclusion,
+  giving a PIF index near 23 h at the recommended 40 mg/kg against a 28.48 h bactericidal
+  target, where Table S10 reports 172.68 h and the paper concludes eradication. Carrying
+  the ratio reproduces all six published target values exactly and introduces no inferred
+  value. The general lesson, worth applying before the `AUC_<DRUG>`-vs-`AUCMIC_<DRUG>`
+  rule is next invoked: a reported MIC is not automatically a *splittable* MIC --
+  test whether it actually reconstructs the paper''s own index column before treating
+  the rule''s precondition as met. Distinct from the unregistered `AUC_TILM` used
+  by `Chen_2023_tilmicosin.R`, which carries an absolute tissue-cage exposure; a future
+  tilmicosin model whose reported MIC does reconstruct its index should register `AUC_TILM`
+  properly rather than overload this name. Name ratified by the maintainers (PMC12903901,
+  2026-08-28) alongside the Sun 2026 tilmicosin extraction.'
+gloss: canonical for the tilmicosin AUC0-24/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

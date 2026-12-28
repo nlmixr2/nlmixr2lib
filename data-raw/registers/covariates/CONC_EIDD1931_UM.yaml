@@ -1,0 +1,27 @@
+names:
+- CONC_EIDD1931_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) EIDD-1931 concentration applied to the well of
+  an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied
+  as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction.
+  EIDD-1931 (beta-D-N4-hydroxycytidine) is the active nucleoside of molnupiravir and
+  suppresses viral production. Applied experimental concentration in the in-vitro
+  matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>`
+  plasma-PD-driver family.
+example_models:
+- Jeong_2026_sarscov2_antiviral_viral_qsp.R
+- Jeong_2026_sarscov2_antiviral_bliss_pd.R
+notes: 'Reference: enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`;
+  set to 0 for a well where EIDD-1931 is absent, which makes `fu = 1` so the drug
+  drops out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug
+  range 0.04-0.40 uM. Specific scope because the value is bound to EIDD-1931 and to
+  the in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family. The full compound identifier `EIDD1931` is preserved
+  (as in `CONC_FOY251_NM`) rather than shortened to `EIDD`; the sibling plasma-PD-driver
+  column `CP_EIDD_NGML` uses the shorter token and is a candidate for renaming to
+  `CP_EIDD1931_NGML` under its own maintenance task.'
+gloss: canonical for static in-vitro EIDD-1931 concentration driving an antiviral
+  viral-dynamics / Bliss PD model
+section: Drug exposure metrics
