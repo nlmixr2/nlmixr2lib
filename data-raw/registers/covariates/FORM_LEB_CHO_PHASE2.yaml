@@ -1,0 +1,14 @@
+names:
+- FORM_LEB_CHO_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = CHO Phase 2 formulation (lebrikizumab), 0 = other.
+source_aliases:
+- alias: FORM_CHO_PHASE2
+  note: '`FORM_CHO_PHASE2` -- prior canonical name (pre-2026-06-19 FORM_<DRUG>_<FEATURE>
+    standardization).'
+  from: bullet
+example_models: Zhu_2017_lebrikizumab.R
+gloss: canonical for lebrikizumab CHO Phase 2 formulation indicator
+section: Formulation / assay / study

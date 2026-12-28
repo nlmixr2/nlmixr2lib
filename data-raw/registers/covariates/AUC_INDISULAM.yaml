@@ -1,0 +1,26 @@
+names:
+- AUC_INDISULAM
+type: continuous
+scope: specific
+units: mg*min/mL
+description: 'Per-subject, time-fixed area under the indisulam (E7070) plasma concentration-time
+  curve during cycle 1, supplied as a static drug-exposure covariate to exposure-response
+  models of indisulam-containing regimens. Units: `mg*min/mL` in the founding model;
+  document per-model via `covariateData[[AUC_INDISULAM]]$units`.'
+source_aliases:
+- alias: AUCind
+  note: '`AUCind` -- Dittrich 2007 Methods (''Pharmacokinetic-pharmacodynamic analysis''),
+    Equation 3, and Figure 3A (cycle-1 plasma indisulam AUC in `mg*min/mL`, derived
+    from the previously published Zandvliet 2006 multi-compartment indisulam population
+    PK model).'
+  from: bullet
+example_models: Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R
+notes: 'Reference: set to 0 for an unexposed reference (the indisulam inhibition term
+  in Dittrich 2007 Equation 3 vanishes at `AUC_INDISULAM = 0`). Member of the drug-suffixed
+  `AUC_<INN>` family (ratified by the maintainers 2026-12-25 as the indisulam sibling
+  of `AUC_CARBO`). Spelled out in full (`AUC_INDISULAM`) to avoid any collision with
+  `AUC_INDO` (indomethacin). In Dittrich 2007, observed median cycle-1 indisulam AUCs
+  were 47, 94, and 116 `mg*min/mL` at dose levels of 350, 500, and 600 mg/m^2, with
+  an overall range of 25-198 `mg*min/mL`.'
+gloss: canonical for cycle-1 plasma AUC of indisulam
+section: Drug exposure metrics

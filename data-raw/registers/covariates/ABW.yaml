@@ -1,0 +1,40 @@
+names:
+- ABW
+type: continuous
+scope: general
+units: kg
+description: 'Adjusted (dosing) body weight in kg -- the obesity-dosing size descriptor
+  that interpolates between ideal and total body weight, conventionally `ABW = IBW
+  + 0.4 * (TBW - IBW)`. Time-fixed at baseline unless the source paper states otherwise.
+  Distinct from `WT` (total/actual body weight), from `IBW` (ideal body weight alone),
+  and from `FFM` (fat-free mass, a physiologically derived composition estimate rather
+  than a dosing convention): ABW is the weight a prescriber substitutes for total
+  body weight when dosing a hydrophilic drug in an overweight patient, and popPK papers
+  screen it head-to-head against TBW and IBW as competing size descriptors.'
+source_aliases:
+- alias: ABW
+  note: '`ABW` -- the standard abbreviation, glossed as "adjusted body weight" in
+    the Zhang 2025 imipenem review''s Table 3 footnote.'
+  from: bullet
+example_models:
+- Jaruratanasirikul_2021_imipenem.R
+- Mackova_2026_fluconazole.R
+- Dupont_2025_amikacin_abw.R
+- Busse_2022_meropenem.R
+- Salinger_2010_busulfan.R
+notes: 'Reference: used with a linear-deviation form `(intercept + slope * (ABW -
+  ref))` or with a ratio/power form `(ABW / ref)^exponent`. Reference values observed:
+  60 kg (Jaruratanasirikul 2021, critically ill Thai adults with and without ECMO);
+  75 kg (Mackova 2026, cohort median of hospitalised Czech adults). The interpolation
+  factor 0.4 is the usual convention but is not universal (0.3 and 0.5 appear in the
+  literature), and the IBW variant feeding it (Devine, Robinson, Hamwi, ...) also
+  varies; record the formula the source paper used in `covariateData[[ABW]]$notes`,
+  or state explicitly that it is unreported. A source that reports ABW alongside `WT`
+  and `IBW` in its screened-covariate list is using ABW in this dosing-convention
+  sense; do not alias it to either. Promoted to `general` scope by the second model
+  to use it (`Mackova_2026_fluconazole.R`), as this entry originally provided. Note
+  that a linear-in-ABW effect on a volume or clearance is only interpretable inside
+  the fitted body-weight range -- check the sign of the slope and the implied zero-crossing
+  before simulating outside it.'
+gloss: canonical for adjusted body weight
+section: Demographics

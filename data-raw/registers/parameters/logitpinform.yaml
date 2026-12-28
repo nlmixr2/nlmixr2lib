@@ -1,0 +1,25 @@
+names:
+- logitpinform
+- pinform
+type: paper-named-param
+role: 'Logit of `pinform`, the mixture weight of a combined uniform-binomial (CUB)
+  count likelihood: with probability `pinform` a bounded count `k` out of `n` follows
+  `Binomial(n, xi)` (the response is informative about the latent probability `xi`),
+  and with probability `1 - pinform` it is uniform on `0..n` (the response carries
+  no information, "uncertainty"). The pmf is `pinform * dbinom(k, n, xi) + (1 - pinform)
+  / (n + 1)`. Bare form inside `model()` is `pinform <- expit(logitpinform)`.'
+source_aliases:
+- alias: pi
+  note: '`pi` -- the usual CUB symbol; Du 2026 Table 2 ''uncertainty parameter pi''.'
+  from: bullet
+- alias: PIPT
+  note: '`PIPT` / `PIP` -- Du 2026 Data S1 (`THETA(9)`, `PIP = EXP(PIPT)/(1+EXP(PIPT))`).'
+  from: bullet
+example_models: Du_2026_cendakimab.R
+notes: 'Distinct from the generic mixing weights `frac` and `alfm`: those partition
+  *subjects* into latent classes, whereas `pinform` mixes two likelihoods for every
+  *record*. Named for what the weight means (the probability the response is informative)
+  rather than for the CUB symbol `pi`, which collides with the mathematical constant.'
+gloss: canonical informative-response weight of a combined uniform-binomial (CUB)
+  likelihood
+section: Paper-named mechanistic parameters

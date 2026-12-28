@@ -1,0 +1,29 @@
+names:
+- THB_MASS
+type: continuous
+scope: specific
+units: g
+description: Subject-level total hemoglobin mass in grams. Plasma-volume-independent
+  quantity measured by the optimised CO-rebreathing method (Schmidt 2005, Pottgiesser
+  2008); distinct from `HGB` (mass concentration in plasma) and `HCT` (volume fraction).
+  Used in erythropoiesis / RBC-regeneration models as the steady-state set point Base
+  that drives the negative-feedback term and seeds the steady-state initial conditions
+  of the precursor compartments.
+source_aliases:
+- alias: Base
+  note: '`Base` (Tetschke 2018 paper symbol).'
+  from: header
+example_models: Tetschke_2018_erythropoiesis.R
+notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
+  values observed: 885.42 g (Tetschke 2018 Table 1 example subject); Pottgiesser 2008
+  cohort mean ~870 g across 28 estimable adult-male volunteers. Specific scope because
+  total hemoglobin mass requires the optimised CO-rebreathing method to obtain (Schmidt
+  2005), which is a specialised technique not present in routine clinical labs; promote
+  to `general` if a second model registers this quantity. Distinct from `HGB` (g/L
+  or g/dL plasma concentration) and `HCT` (RBC volume fraction): `THB_MASS` is the
+  absolute body-pool mass and is not perturbed by short-term plasma-volume fluctuations
+  (Pottgiesser 2008 Section 3.2 explicitly motivates the choice of mass over concentration).
+  Sex-dimorphic: typical value in adult males is meaningfully higher than in adult
+  females; document the sex composition of the population in `covariateData[[THB_MASS]]$notes`.'
+gloss: canonical for total hemoglobin mass
+section: Hematology

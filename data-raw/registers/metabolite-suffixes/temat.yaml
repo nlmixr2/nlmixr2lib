@@ -1,0 +1,9 @@
+names:
+- temat
+role: Temocaprilat, the pharmacologically active diacid metabolite of the ester prodrug
+  temocapril, formed by hepatic CES1 hydrolysis. Unusually among the ACE-inhibitor
+  diacids it is eliminated by BOTH renal and MRP2-mediated biliary routes, so it also
+  drives a `lcl_int_bile_temat` biliary intrinsic-clearance parameter.
+example_models: Luo_2024_temocapril_pbpk.R
+gloss: canonical temocaprilat metabolite suffix
+section: Miscellaneous metabolite suffixes

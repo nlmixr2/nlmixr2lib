@@ -194,6 +194,11 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "a_pbo",
+    "b_pbo"
+  )
+
   population <- list(
     species = "human",
     n_subjects = NA_integer_,
@@ -268,7 +273,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # has reached 4.68%, which is the placebo response every drug prediction
     # in Table 1 sits on top of.
 
-    lkpbo <- log(0.249)
+    lkplacebo <- log(0.249)
     label("Log of the placebo-effect onset rate constant; paper: kpbo; back-transform 0.249 /week (1/week)")
     # Supplementary Table S1.2, 'Rate of onset of placebo effect (kpbo)' =
     # 0.249 (CV 7.31%). Held in log space so the rate stays positive; the
@@ -561,7 +566,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # log-normal on the placebo asymptote B (see the ini() PLACEMENT note).
     # ======================================================================
     bStudy <- b_pbo * wtPbo * exp(eta_study_b_pbo)
-    f0 <- a_pbo + bStudy * (1 - exp(-exp(lkpbo) * time))
+    f0 <- a_pbo + bStudy * (1 - exp(-exp(lkplacebo) * time))
 
     # ======================================================================
     # Drug component, Equation 4, summed over the 13 drugs. Each arm supplies
