@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Van De Vyver 2022 EGFRvIII-TCB, DP47-IgG and DP47-TCB reduced brain PBPK models ([doi:10.3389/fphar.2022.958543](https://doi.org/10.3389/fphar.2022.958543)) -- adult male Wistar rats dosed intravenously and intracerebroventricularly with serial serum, cisterna magna CSF and prefrontal-cortex ISF microdialysis sampling.
+- Add Jamois 2022 rituximab ([doi:10.1111/cts.13351](https://doi.org/10.1111/cts.13351)) -- pediatric and adult patients with granulomatosis with polyangiitis or microscopic polyangiitis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
