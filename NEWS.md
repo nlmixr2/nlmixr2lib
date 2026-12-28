@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (registers the time-varying covariate `MAP`).
+- Add van Wijk 2020 isoniazid ([doi:10.1111/bph.15247](https://doi.org/10.1111/bph.15247)) — a fitted PK/PD model in *Mycobacterium marinum*-infected zebrafish larvae and its translation to humans with pulmonary tuberculosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
