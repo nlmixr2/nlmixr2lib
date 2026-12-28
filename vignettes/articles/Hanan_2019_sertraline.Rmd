@@ -1,0 +1,624 @@
+---
+title: "Sertraline (Hanan 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sertraline (Hanan 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Hanan_2019_sertraline")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Pediatr 2019;7:16](https://doi.org/10.3389/fped.2019.00016) ([PMC6372542](https://pmc.ncbi.nlm.nih.gov/articles/PMC6372542/))
+
+# Population
+
+Hanan et al. (2019) reported results from the sertraline arm of IMPAACT P1080, a
+multicenter pilot pharmacokinetic study of psychiatric medications in
+HIV-1-infected and HIV-uninfected children, adolescents, and young adults in the
+United States. Thirty-one participants taking stable clinical sertraline for at
+least 2 weeks completed a single steady-state 24-hour PK visit (181 plasma
+concentrations drawn at pre-dose and 2, 4, 6, 12, and 24 h post-dose; 2
+participants missed the 24 h sample and 3 took their next dose prior to the
+24 h draw). Participants were enrolled into three cohorts:
+
+* **HIV-uninfected (`HIV(-)`):** n = 16; median (IQR) age 22.8 (18.2, 23.3)
+  years, weight 65 (58, 77) kg, height 166 (163, 172) cm, weight-normalized
+  daily dose 1.3 (0.9, 1.5) mg/kg; 62.5% female; 75.0% White, 12.5% Black,
+  6.2% Asian, 6.2% American Indian.
+* **HIV-infected on ritonavir-boosted protease inhibitor (`PI/r`):** n = 12
+  (5 atazanavir/ritonavir, 5 darunavir/ritonavir, 2 lopinavir/ritonavir);
+  median (IQR) age 21.8 (20.9, 22.7) years, weight 73 (69, 77) kg, height
+  169 (165, 175) cm, daily dose 0.9 (0.6, 1.4) mg/kg; 66.7% female; 91.7% Black,
+  8.3% Unknown race.
+* **HIV-infected on efavirenz (`EFV`):** n = 3; median (range) age 19.3
+  (14.2, 19.5) years, weight 58 (45, 82) kg, height 152 (145, 165) cm, daily
+  dose 0.7 (0.6, 1.1) mg/kg; 66.7% female; 66.7% Black, 33.3% White.
+
+Across all 31 participants (Hanan 2019 Abstract, Results, and Table 1), median
+(range) age was 21.8 (9.1-24.7) years, weight was 69.5 (31.5-118.2) kg, height
+median was 167.2 cm, 64.5% (20/31) were female, and daily oral sertraline doses
+ranged from 12.5 to 150.0 mg once daily (median 75.0 mg). CYP2D6 phenotyping
+using urinary dextromethorphan/dextrorphan molar ratio was completed in 19 of
+31 participants (4/12 `HIV(-)` were poor metabolizers, 0/6 `PI/r`, 0/1 `EFV`).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Hanan_2019_sertraline"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hanan_2019_sertraline.R`. The table below
+collects all parameters and equations from Hanan et al. (2019).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`theta1`, final CL/F) | `log(4.35)` L/h/kg^0.75 (10.6% SE) | Table 3, Final model column; Results text |
+| `lvc` (`theta2`, final V/F) | `log(44.6)` L/kg (10.3% SE) | Table 3, Final model column; Results text |
+| `lka_excess` (`theta3`, ka offset above kel) | `log(0.42)` 1/h (14.7% SE) | Table 3, Final model column (`ka = k + theta3`); Results text |
+| `e_wt_cl` (allometric exponent on CL/F) | `0.75` (fixed) | Table 3 (`theta1 * ALWT^0.75`) |
+| `e_wt_vc` (allometric exponent on V/F) | `1` (fixed) | Table 3 (`theta2 * WT`) |
+| `e_age_cl` (`theta4`, age exponent on CL/F) | `0` (fixed placeholder; unreported) | Table 3 final model `((Age/21.8)exp(theta4))`; dOFV = -8.053 vs base model, value not printed |
+| `etalcl` (`eta1`, BSV on CL/F) | `0` (fixed placeholder; unreported) | Table 3 equation & footnote `a` (`exp(eta1)`); variance/CV not printed |
+| `propSd` (proportional residual SD) | `0` (fixed placeholder; unreported) | Materials and Methods (combined additive + proportional error); value not printed |
+| `addSd` (additive residual SD) | `0` (fixed placeholder; unreported) | Materials and Methods (combined additive + proportional error); value not printed |
+| `cl <- exp(lcl + etalcl) * WT^e_wt_cl * (AGE / 21.8)^e_age_cl` | n/a | Table 3, Final model (`CL/F`) |
+| `vc <- exp(lvc) * WT^e_wt_vc` | n/a | Table 3, Final model (`V/F`) |
+| `kel <- cl / vc`; `ka <- kel + exp(lka_excess)` | n/a | Table 3, Final model (`ka = k + theta3`) & footnote `a` (`K`, elimination rate constant) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Materials and Methods (1-compartment steady-state first-order absorption/elimination, NONMEM 7.4 ADVAN2 TRANS2, FOCE-I) |
+| `Cc <- 1000 * central / vc` | n/a | Unit conversion from mg/L to ng/mL matching Methods (1-320 ng/mL), Table 2, and Figure 1 |
+
+For completeness, Table 3 also reports the structural base model (without age on
+`CL/F` and with independent `ka = theta3`): `CL/F = 4.77 L/h/kg^0.75` (12% SE),
+`V/F = 53.8 L/kg` (20.1% SE), and `ka = 0.45 1/h` (16.2% SE). The Discussion's
+reference clearance of "115 L/h (for a typical 70 kg patient)" equals the base
+model's `4.77 * 70^0.75 = 115.4 L/h`, confirming that `ALWT^0.75` in Table 3 is
+unnormalised body weight in `kg^0.75` rather than `(WT/70)^0.75`; the final
+model's `4.35 * 70^0.75` gives `105.3 L/h` at 70 kg and the reference age of
+21.8 years.
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available
+(IMPAACT Network ethical restrictions). Because `etalcl`, `addSd`, `propSd`, and
+`e_age_cl` are not reported in Hanan et al. (2019) and are held at 0 as
+placeholders, simulated variability across virtual individuals reflects body
+weight (`WT`) only, and predictions are exact at the reference age of 21.8
+years.
+
+We construct three sets of steady-state once-daily event tables with disjoint
+subject IDs:
+
+1. **Reference 70 kg, 21.8-year-old individual on 100 mg QD** (matching the
+   100 mg dose and 70 kg weight normalization used in Hanan 2019 Table 2 and
+   Figure 1A), evaluated under both `ss = 1` and an explicit 14-day multi-dose
+   run-in to verify steady-state convergence.
+2. **Weight-sensitivity panel (35, 50, 70, and 100 kg; 21.8 years; 100 mg QD)**
+   spanning the observed 31.5-118.2 kg range to demonstrate the allometric
+   scaling of `CL/F` (`WT^0.75`), `V/F` (`WT^1`), and `t1/2` (`WT^0.25`).
+3. **Virtual IMPAACT P1080 cohort (n = 100 subjects per dose arm)** with
+   log-normal body weights matching the published median (69.5 kg) and IQR
+   (roughly 58-77 kg) truncated to the observed 31.5-118.2 kg range, simulated
+   at both the normalized 100 mg QD dose and the cohort median clinical dose of
+   75 mg QD.
+
+```{r cohort}
+set.seed(20190206)
+
+obs_grid <- sort(unique(c(seq(0, 24, by = 0.25), 0, 2, 4, 6, 12, 24)))
+
+make_ss_events <- function(wt_vec, age_vec, dose_mg, treatment_label, id_offset = 0L) {
+  n <- length(wt_vec)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    AGE = age_vec,
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      amt = dose_mg,
+      ii = 24,
+      ss = 1L,
+      cmt = "depot"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      ii = 0,
+      ss = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Sample virtual body weights approximating median 69.5 kg, IQR ~58-77 kg,
+# clamped to the observed 31.5-118.2 kg range (Hanan 2019 Abstract / Table 1).
+n_virt <- 100L
+wt_virt <- pmin(pmax(rlnorm(n_virt, meanlog = log(69.5), sdlog = 0.21), 31.5), 118.2)
+age_virt <- rep(21.8, n_virt)
+
+events_all <- dplyr::bind_rows(
+  make_ss_events(70, 21.8, 100, "Reference (70 kg, 100 mg QD)", id_offset = 0L),
+  make_ss_events(wt_virt, age_virt, 100, "Virtual cohort (100 mg QD)", id_offset = 100L),
+  make_ss_events(wt_virt, age_virt, 75, "Virtual cohort (75 mg QD)", id_offset = 200L),
+  make_ss_events(c(35, 50, 70, 100), rep(21.8, 4), 100, "Weight panel (100 mg QD)", id_offset = 300L)
+)
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_all <- rxode2::rxSolve(
+  ui,
+  events = events_all,
+  keep = c("treatment", "WT", "AGE"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+
+# Deterministic cross-check: verify steady-state periodicity (C0 == C24) and
+# compare ss = 1 against an explicit 14-day (336 h, ~16.3 half-lives) run-in
+# for the 70 kg, 21.8 y reference subject on 100 mg QD.
+ref_sim <- sim_all |>
+  dplyr::filter(treatment == "Reference (70 kg, 100 mg QD)")
+
+c0_ref <- ref_sim$Cc[ref_sim$time == 0]
+c24_ref <- ref_sim$Cc[ref_sim$time == 24]
+stopifnot(abs(c0_ref - c24_ref) / c0_ref < 1e-6)
+
+ev_runin <- dplyr::bind_rows(
+  tibble::tibble(
+    id = c(1L, 2L),
+    time = 0,
+    evid = 1L,
+    amt = 100,
+    ii = 24,
+    addl = 13L,
+    cmt = "depot",
+    WT = c(70, 70),
+    AGE = c(21.8, 21.8)
+  ),
+  tidyr::crossing(id = c(1L, 2L), time = 13 * 24 + obs_grid) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      WT = 70,
+      AGE = 21.8
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_runin <- rxode2::rxSolve(
+  ui,
+  events = ev_runin,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(id == 1L) |>
+  dplyr::mutate(tad = time - 13 * 24)
+
+stopifnot(!anyNA(sim_runin$Cc))
+ss_rel_diff <- max(abs(sim_runin$Cc / ref_sim$Cc - 1))
+# 14 daily doses = 336 h; kel * 312 h = 10.52 -> exp(-10.52) ~ 2.7e-5 residual
+stopifnot(ss_rel_diff < 1e-4)
+
+# Verify exact structural parameter formulas on the 70 kg reference subject
+cl_ref_expected <- 4.35 * 70^0.75
+vc_ref_expected <- 44.6 * 70
+kel_ref_expected <- cl_ref_expected / vc_ref_expected
+ka_ref_expected <- kel_ref_expected + 0.42
+stopifnot(
+  abs(unique(ref_sim$cl) / cl_ref_expected - 1) < 1e-8,
+  abs(unique(ref_sim$vc) / vc_ref_expected - 1) < 1e-8,
+  abs(unique(ref_sim$ka) / ka_ref_expected - 1) < 1e-8
+)
+```
+
+For the 70 kg, 21.8-year-old reference individual taking 100 mg once daily at
+steady state, the final model yields `CL/F =` `r round(cl_ref_expected, 1)` L/h,
+`V/F =` `r round(vc_ref_expected, 0)` L, `kel =`
+`r signif(kel_ref_expected, 4)` 1/h (terminal half-life
+`r round(log(2) / kel_ref_expected, 1)` h), and `ka =`
+`r signif(ka_ref_expected, 4)` 1/h. The `ss = 1` profile agrees with an explicit
+14-day multi-dose run-in to within `r signif(ss_rel_diff * 100, 2)`%.
+
+# Replicate published figures
+
+## Figure 1A -- Steady-state sertraline concentration-time profile (100 mg QD, 70 kg normalized)
+
+Figure 1A of Hanan et al. (2019) plots median sertraline plasma concentrations
+at 0, 2, 4, 6, 12, and 24 h post-dose, normalized to a 100 mg once-daily dose
+and 70 kg body weight, stratified by cohort (`HIV(-)`, `PI/r`, and `EFV`).
+Because cohort was not retained in the final population PK model, the packaged
+model predicts a single pooled steady-state profile sitting squarely between the
+observed `HIV(-)` (n = 16) and `PI/r` (n = 12) medians. The shaded ribbon below
+represents the 5th-95th percentile range across the virtual IMPAACT P1080 weight
+distribution (31.5-118.2 kg); it reflects body-weight scaling only because
+`etalcl` was not reported.
+
+```{r figure-1a}
+# Replicates Figure 1A of Hanan 2019: steady-state sertraline profile
+# normalized to 100 mg QD and 70 kg, overlaid with published Table 2 cohort
+# summary anchors (Norm-C0 at 0 h, Norm-Cmax at Tmax, Norm-C24 at 24 h).
+virt_100_band <- sim_all |>
+  dplyr::filter(treatment == "Virtual cohort (100 mg QD)") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ref_pts <- ref_sim |>
+  dplyr::filter(time %in% c(0, 2, 4, 6, 12, 24))
+
+table2_anchors <- tibble::tribble(
+  ~Cohort,    ~time, ~Cc,
+  "HIV(-) (n=16, Table 2)",  0, 33.3,
+  "HIV(-) (n=16, Table 2)",  4, 78.3,
+  "HIV(-) (n=16, Table 2)", 24, 32.7,
+  "PI/r (n=12, Table 2)",    0, 17.8,
+  "PI/r (n=12, Table 2)",    4, 46.9,
+  "PI/r (n=12, Table 2)",   24, 20.1,
+  "EFV (n=3, Table 2)",      0, 13.1,
+  "EFV (n=3, Table 2)",      6, 28.8,
+  "EFV (n=3, Table 2)",     24, 12.8
+)
+
+ggplot2::ggplot() +
+  ggplot2::geom_ribbon(
+    data = virt_100_band,
+    ggplot2::aes(x = time, ymin = Q05, ymax = Q95),
+    fill = "#4c72b0",
+    alpha = 0.20
+  ) +
+  ggplot2::geom_line(
+    data = ref_sim,
+    ggplot2::aes(x = time, y = Cc),
+    color = "#1f4e79",
+    linewidth = 1
+  ) +
+  ggplot2::geom_point(
+    data = ref_pts,
+    ggplot2::aes(x = time, y = Cc),
+    color = "#1f4e79",
+    size = 2.2
+  ) +
+  ggplot2::geom_point(
+    data = table2_anchors,
+    ggplot2::aes(x = time, y = Cc, color = Cohort, shape = Cohort),
+    size = 3
+  ) +
+  ggplot2::scale_x_continuous(breaks = c(0, 2, 4, 6, 12, 24)) +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Sertraline concentration (ng/mL)",
+    title = "Figure 1A -- Steady-state sertraline profile (100 mg QD, 70 kg reference)",
+    subtitle = "Blue line/dots: model (70 kg, 21.8 y); ribbon: 5th-95th wt band (no BSV); points: Table 2 medians",
+    caption = "Replicates Figure 1A of Hanan et al. (2019) with Table 2 cohort summary anchors."
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Allometric weight scaling across the pediatric-to-young-adult weight range
+
+Because `CL/F` scales as `WT^0.75` and `V/F` scales linearly as `WT^1`, heavier
+individuals have slightly longer terminal half-lives (`t1/2` proportional to
+`WT^0.25`) and lower plasma concentrations at a fixed 100 mg daily dose.
+
+```{r weight-panel-plot}
+wt_panel <- sim_all |>
+  dplyr::filter(treatment == "Weight panel (100 mg QD)") |>
+  dplyr::mutate(Weight = factor(paste0(WT, " kg"), levels = c("35 kg", "50 kg", "70 kg", "100 kg")))
+
+ggplot2::ggplot(wt_panel, ggplot2::aes(x = time, y = Cc, color = Weight)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_x_continuous(breaks = c(0, 2, 4, 6, 12, 24)) +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Sertraline concentration (ng/mL)",
+    title = "Allometric body-weight effect at 100 mg QD steady state (AGE = 21.8 y)",
+    subtitle = "CL/F = 4.35 * WT^0.75 L/h; V/F = 44.6 * WT L"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# PKNCA validation
+
+We run steady-state PKNCA (`0` to `24` h) on the simulated profiles, including
+the treatment grouping before `id` (`Cc ~ time | treatment + id`). We also
+verify that the steady-state `AUC0-24` matches the closed-form identity
+`Dose / (CL/F)` on the 70 kg reference individual.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+
+sim_nca <- sim_all |>
+  dplyr::filter(treatment %in% c(
+    "Reference (70 kg, 100 mg QD)",
+    "Virtual cohort (100 mg QD)",
+    "Virtual cohort (75 mg QD)"
+  )) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Time-zero records are already present (steady-state pre-dose trough); verify
+# every (id, treatment) has a time = 0 row so PKNCA never warns on start = 0.
+stopifnot(all(
+  sim_nca |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::summarise(has_t0 = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_t0)
+))
+
+dose_df <- events_all |>
+  dplyr::filter(
+    evid == 1L,
+    treatment %in% c(
+      "Reference (70 kg, 100 mg QD)",
+      "Virtual cohort (100 mg QD)",
+      "Virtual cohort (75 mg QD)"
+    )
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  clast.obs = TRUE,
+  cav = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+)
+
+# Deterministic steady-state identity check on the 70 kg reference individual:
+# AUC0-24,ss == Dose / (CL/F) (in ng*h/mL = 1000 * mg / (L/h))
+ref_auc_nca <- as.data.frame(nca_res$result) |>
+  dplyr::filter(
+    treatment == "Reference (70 kg, 100 mg QD)",
+    PPTESTCD == "auclast"
+  ) |>
+  dplyr::pull(PPORRES)
+ref_auc_exact <- 1000 * 100 / cl_ref_expected
+stopifnot(
+  length(ref_auc_nca) == 1L,
+  abs(ref_auc_nca / ref_auc_exact - 1) < 0.005
+)
+
+# Summary across the three simulated regimens
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "cmin", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, auclast, cmax, tmax, cmin, half.life) |>
+  dplyr::mutate(dplyr::across(-treatment, ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin / C24 (ng/mL)" = cmin,
+    "t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  nca_summary,
+  caption = "Simulated steady-state sertraline NCA medians by regimen (PKNCA)."
+)
+```
+
+## Comparison against published NCA
+
+Hanan et al. (2019) Table 2 reports non-compartmental sertraline metrics
+normalized to 100 mg once daily and 70 kg body weight separately for each of
+the three cohorts (`HIV(-)` n = 16, `PI/r` n = 12, and `EFV` n = 3), without a
+pooled summary row. Because cohort was not retained in the final population PK
+model, we pair the model's 70 kg, 100 mg QD steady-state PKNCA output against
+each of the three published Table 2 cohort medians in a single side-by-side
+comparison table via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+# Duplicate the 70 kg reference simulation under the three Table 2 cohort
+# labels so ncaComparisonTable() displays all three published cohorts against
+# the pooled model prediction in one combined table.
+ev_cmp <- dplyr::bind_rows(
+  make_ss_events(70, 21.8, 100, "HIV(-) (n = 16)", id_offset = 1000L),
+  make_ss_events(70, 21.8, 100, "PI/r (n = 12)", id_offset = 1010L),
+  make_ss_events(70, 21.8, 100, "EFV (n = 3)", id_offset = 1020L)
+)
+stopifnot(!anyDuplicated(unique(ev_cmp[, c("id", "time", "evid")])))
+
+sim_cmp <- rxode2::rxSolve(
+  ui,
+  events = ev_cmp,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_cmp$Cc), all(sim_cmp$Cc >= -1e-6 * max(sim_cmp$Cc)))
+
+nca_cmp <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_cmp, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(ev_cmp |> dplyr::filter(evid == 1L), amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0,
+      end = 24,
+      auclast = TRUE,
+      cmax = TRUE,
+      tmax = TRUE,
+      clast.obs = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+published <- tibble::tribble(
+  ~treatment,        ~auclast, ~cmax, ~tmax, ~clast.obs, ~half.life,
+  "HIV(-) (n = 16)", 1176,     78.3,  4.0,   32.7,       26.4,
+  "PI/r (n = 12)",    791,     46.9,  4.0,   20.1,       18.1,
+  "EFV (n = 3)",      473,     28.8,  6.0,   12.8,       11.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cmp,
+  reference = published,
+  by = "treatment",
+  units = c(
+    auclast = "ng*h/mL",
+    cmax = "ng/mL",
+    tmax = "h",
+    clast.obs = "ng/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Pooled popPK model (70 kg, 21.8 y, 100 mg QD) vs. published cohort-stratified NCA (Hanan 2019 Table 2). * differs from cohort median by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated steady-state metric for the 70 kg reference individual lies
+squarely between the observed `HIV(-)` (n = 16) and `PI/r` (n = 12) medians:
+
+* `AUC0-24`: 950 ng\*h/mL vs. 1,176 (`HIV(-)`, -19.2%) and 791 (`PI/r`, +20.1%).
+* `Cmax`: 49.1 ng/mL vs. 78.3 (`HIV(-)`, -37.3%) and 46.9 (`PI/r`, +4.7%).
+* `Tmax`: 4.75 h vs. 4 h (IQR 4-6 h) in `HIV(-)` and `PI/r` (+18.8%) and 6 h in `EFV` (-20.8%).
+* `C24` (`Clast`): 27.8 ng/mL vs. 32.7 (`HIV(-)`, -15.1%) and 20.1 (`PI/r`, +38.1%).
+* `t1/2`: 20.8 h (analytic `log(2)/kel = 20.6` h) vs. 26.4 h (`HIV(-)`, -21.1%) and 18.1 h (`PI/r`, +15.1%).
+
+The starred discrepancies exceeding 20% -- in particular across all exposure
+metrics for the `EFV` cohort (n = 3, where observed median normalized `AUC0-24`
+was 473 ng\*h/mL) as well as `Cmax` vs. `HIV(-)` and `C24` vs. `PI/r` -- are
+expected because the published population PK model did not retain HIV/ART
+cohort as a covariate and therefore estimates a single pooled clearance across
+all 31 participants.
+
+# Assumptions and deviations
+
+* **Unreported age exponent (`e_age_cl` / `theta4`):** Table 3 of Hanan et al.
+  (2019) includes an age covariate on `CL/F` in the final model, printed as
+  `theta1*ALWT^0.75*exp(eta1)*((Age/21.8)exp(theta4))` without superscript
+  markup (interpreted as the standard NONMEM power form
+  `(AGE / 21.8)^theta4`), noting that the objective function decreased by 8.053
+  relative to the base model (p < 0.01). However, the numeric estimate of
+  `theta4` is not reported anywhere in the article or table footnote, and the
+  article has no supplementary material. The maintainers kept the published
+  final-model structure (`theta1 = 4.35`, `theta2 = 44.6`, `theta3 = 0.42`) and
+  retained `AGE` in `covariateData` with `e_age_cl = fixed(0)` as a
+  placeholder. Predictions from the packaged model are therefore exact only at
+  the reference age of 21.8 years until the authors supply `theta4`.
+* **Unreported inter-individual variability (`etalcl`):** Table 3 declares
+  `exp(eta1)` on `CL/F` ("inter-individual variability on clearance") in both
+  the base and final models, but never prints the variance `omega^2` or `%CV`.
+  `etalcl` is held at `fixed(0)` as a placeholder; simulated dispersion in this
+  article reflects body-weight variation only and does not represent true
+  between-subject variability.
+* **Unreported residual error (`addSd`, `propSd`):** Materials and Methods
+  states that a combined additive-plus-proportional residual error model was
+  used, but neither error magnitude is printed. Both `addSd` and `propSd` are
+  held at `fixed(0)` as placeholders.
+* **Base vs. final clearance reference in Discussion:** The Discussion states
+  "Our study estimated clearance at 115 L/h (for a typical 70 kg patient)",
+  which matches the Table 3 base model (`4.77 * 70^0.75 = 115.4 L/h`) rather
+  than the final model (`4.35 * 70^0.75 = 105.3 L/h` at 21.8 years). This
+  cross-check confirms that `ALWT^0.75` in Table 3 represents unnormalised body
+  weight `WT^0.75` (in `kg^0.75`) rather than `(WT / 70)^0.75`.
+* **Elimination-anchored absorption rate (`lka_excess`):** Table 3 parameterizes
+  the final model's absorption rate constant as `ka = k + theta3`
+  (`theta3 = 0.42 1/h`) to prevent flip-flop kinetics; this is encoded with the
+  canonical `lka_excess` parameter (`ka <- kel + exp(lka_excess)`).
+* **Cohort covariate not retained:** Although non-compartmental exposures
+  trended lower in `PI/r` and were substantially lower in `EFV` (n = 3) than in
+  `HIV(-)` (Table 2), cohort did not meet the `p < 0.01` backward-elimination
+  criterion in the population PK model and is therefore not part of the model
+  equations.
+* **N-desmethylsertraline not modelled:** Hanan et al. (2019) report
+  non-compartmental parameters and Figure 1B profiles for the major inactive
+  metabolite N-desmethylsertraline, but fitted a population PK model to parent
+  sertraline only.
+* **Age-range wording discrepancy in source:** The Abstract reports an age
+  range of 9.1-24.7 years (Results: 9-24.7 years), whereas the Discussion
+  refers to "the limited range of ages in this study, 14-23 years". The
+  metadata record the Abstract/Results range with the Discussion wording noted.
+* **Literature correction check:** Checked EuropePMC and PMC metadata as of
+  December 2026; no erratum, corrigendum, or supplementary material was
+  published for `doi:10.3389/fped.2019.00016`.

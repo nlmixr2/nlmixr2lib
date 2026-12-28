@@ -13936,6 +13936,8 @@ navbar:
         href: articles/Cooper_2015_sertraline.html
       - text: "Sertraline (GandaraMireles 2026)"
         href: articles/GandaraMireles_2026_sertraline.html
+      - text: "Sertraline (Hanan 2019)"
+        href: articles/Hanan_2019_sertraline.html
       - text: "Sertraline (Xia 2025)"
         href: articles/Xia_2025_sertraline.html
       - text: "Sertraline (Zhang 2024)"
@@ -18819,6 +18821,7 @@ articles:
   - articles/Han_2025_fluoxetine
   - articles/Hanafin_2021_remdesivir
   - articles/Hanafin_2025_belantamab_exposure_response
+  - articles/Hanan_2019_sertraline
   - articles/Hanan_2026_peginterferon_alfa_hbsag_loss
   - articles/Hanberg_2018_meropenem
   - articles/Hand_2019_benzathine_benzylpenicillin_g

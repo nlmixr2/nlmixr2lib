@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ekstrand 2018 cetirizine PK ([doi:10.1186/s13028-018-0431-3](https://doi.org/10.1186/s13028-018-0431-3)) -- healthy female Beagle dogs given 2-4 mg/kg orally once daily for 3 days.
+- Add Hanan et al. (2019) sertraline population PK model (`Hanan_2019_sertraline`, [Front Pediatr 2019;7:16](https://doi.org/10.3389/fped.2019.00016)) -- HIV-infected (ritonavir-boosted PI or efavirenz) and HIV-uninfected children, adolescents, and young adults in IMPAACT P1080.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
