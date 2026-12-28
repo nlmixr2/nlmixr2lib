@@ -12292,6 +12292,8 @@ navbar:
         href: articles/DelFrari_2018_propranolol.html
       - text: "Propranolol (Miller 2016)"
         href: articles/Miller_2016_gammarus_bioconcentration.html
+      - text: "Propranolol (Salehifar 2017)"
+        href: articles/Salehifar_2017_propranolol.html
       - text: "Propranolol (Takechi 2018)"
         href: articles/Takechi_2018_propranolol.html
       - text: "Propranolol (Tsamandouras 2017)"
@@ -20561,6 +20563,7 @@ articles:
   - articles/Saleh_2021_leicns_pk30_csf_surrogacy
   - articles/Saleh_2023_leicns_pk30_mouse_brain
   - articles/Salehi_2025_nicotine_pbpk
+  - articles/Salehifar_2017_propranolol
   - articles/Salem_2013_cyp_ontogeny
   - articles/Salem_2014_efavirenz
   - articles/Salem_2021_gfr_ontogeny
