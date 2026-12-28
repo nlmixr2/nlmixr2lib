@@ -1,0 +1,23 @@
+names:
+- lq_lung_lung_deep
+type: log-transformed-pk
+role: 'Bidirectional inter-compartmental clearance (volume / time) between the canonical
+  `lung` compartment and a catenary `lung_deep` pool that exchanges ONLY with `lung`,
+  never with `central`: `q_lung_lung_deep / v_lung` out of `lung` and `q_lung_lung_deep
+  / v_lung_deep` back. Shaped like `lq_elf_lung` (two endpoint tokens, because neither
+  end is `central`) and like the `lk_<organ>_<organ>_deep` rate-constant family; `lung_deep`
+  is the registered `deep` compartment suffix on `lung`. The bare form `q_lung_lung_deep`
+  is used inside `model()`. Pairs with `lv_lung_deep`.'
+source_aliases:
+- alias: QL
+  note: '`QL` -- Sou 2019 Table 5, Equations 1 and 4, Figure 2 ("intercompartmental
+    clearance between VL and VLP").'
+  from: header
+example_models:
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN032_rat.R
+notes: A well-formed compartment-derived name under the 2026-09-01 maintainers' ruling
+  (PMC13041408) that names built from registered compartments need no separate ruling.
+  Distinct from `lq_lung` (`central` <-> `lung`) and `lq_elf_lung` (`elf` <-> `lung`).
+gloss: canonical log-transformed lung-to-deep-lung inter-compartmental clearance
+section: Paper-named mechanistic parameters

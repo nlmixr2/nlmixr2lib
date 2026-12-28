@@ -1,0 +1,8 @@
+names:
+- p_nafld
+role: Probability of nonalcoholic fatty liver disease (NAFLD) PD output (0..1); the
+  expit of a baseline logit floor plus a sigmoidal-Emax function of (BMI - 17) with
+  genotype / lab covariate effects. Sibling of `prob_roc`.
+example_models: Oniki_2018_nafld_risk.R
+gloss: canonical NAFLD-probability PD output
+section: Body-composition / disease-risk PD outputs

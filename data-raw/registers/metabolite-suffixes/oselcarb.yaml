@@ -1,0 +1,18 @@
+names:
+- oselcarb
+role: Oseltamivir carboxylate (OC), the active neuraminidase-inhibitor metabolite
+  formed from the oseltamivir prodrug primarily via human carboxylesterase 1 (HCE1)
+  in the liver.
+source_aliases:
+- alias: OC
+  note: '`OC` -- the abbreviation used throughout the oseltamivir literature (Chairat
+    2016, Kamal 2013, Standing 2012) and retained in prose / plot labels.'
+  from: bullet
+example_models:
+- Standing_2012_oseltamivir.R
+- Chairat_2016_oseltamivir.R
+- Kamal_2013_oseltamivir.R
+notes: Used as `central_oselcarb`, `cl_oselcarb`, `lcl_oselcarb`, `lvc_oselcarb`,
+  `Cc_oselcarb`, following the `enaat` metabolite-suffix pattern.
+gloss: canonical oseltamivir carboxylate suffix
+section: Miscellaneous metabolite suffixes

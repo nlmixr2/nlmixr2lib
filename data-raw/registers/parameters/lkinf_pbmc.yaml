@@ -1,0 +1,26 @@
+names:
+- lkinf_pbmc
+- kinf_pbmc
+type: paper-named-param
+role: 'First-order rate constant (1 / time) for LINEAR influx of drug or active metabolite
+  from plasma into the intracellular peripheral-blood-mononuclear-cell pool (`pbmc_<analyte>`,
+  see `compartment-names.md`). The PBMC parallel of `lkinf_rbc`: it enters as `d/dt(pbmc_<analyte>)
+  = kinf_pbmc * Cc - keff_pbmc * pbmc_<analyte>`, so the plasma concentration driving
+  it must be expressed in the same concentration units as the PBMC state. The BARE
+  form names the influx driven by the dosed PARENT, per the standing parent-wins naming
+  rule; when a single model file carries two prodrug or two parent arms feeding the
+  same PBMC pool, the second influx takes the source-analyte suffix `lkinf_pbmc_<analyte>`
+  (see the next entry).'
+example_models:
+- Yu_2026_tenofovir.R
+- Tang_2026_zidovudine.R
+notes: 'The `kinf` stem is deliberately NOT `kin`: the canonical `kin` is a ZERO-ORDER
+  production rate into an indirect-response turnover pool, a different quantity with
+  different units. Distinct from `clin` / `clef` (`Campagne_2019_cyclophosphamide_mouse.R`),
+  which are plasma-to-tissue influx / efflux CLEARANCES (volume / time). The `_pbmc`
+  suffix marks the destination pool and must match the canonical compartment stem
+  `pbmc`. Intracellular PBMC nucleotide-analogue pools are a recurring shape in the
+  HIV treatment and PrEP literature (Baheti 2011, Chen 2016, Yu 2026), so this family
+  is expected to be reused rather than re-invented per paper.'
+gloss: canonical first-order influx rate constant into the PBMC analyte pool
+section: Paper-named mechanistic parameters

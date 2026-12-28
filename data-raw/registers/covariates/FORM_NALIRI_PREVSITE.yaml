@@ -1,0 +1,28 @@
+names:
+- FORM_NALIRI_PREVSITE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = liposomal irinotecan (nal-IRI, irinotecan liposome injection) manufactured
+  at the PREVIOUS manufacturing site; 0 = product from the current commercial site.
+  Per-subject in the founding analysis: previous-site material was used in phase I
+  studies conducted before 2012, current-site material in all pivotal studies (NAPOLI-1,
+  NCT02551991).'
+reference_category: 0 (current commercial site; 81.4% of the Brendel 2021 cohort).
+source_aliases:
+- alias: MFG
+  note: '`MFG` -- Brendel 2021 final NONMEM control stream. **Opposite orientation**:
+    `MFG = 1` is the current site (the control stream''s ''most common'' category)
+    and `MFG = 0` the previous site, so `FORM_NALIRI_PREVSITE = 1 - MFG`.'
+  from: bullet
+example_models: Brendel_2021_irinotecan_liposomal.R
+notes: 'A manufacturing-comparability indicator in the same family as `FORM_LEC_PROCESSB`
+  and `FORM_SAR_DP2`. Distinct from `STUDY_NAPOLI1`, which carries the manufacturing
+  site in `Adiwijaya_2017_irinotecan_liposomal.R` because there the site was perfectly
+  collinear with the NAPOLI-1 study. In Brendel 2021 it is not: only 18.6% of patients,
+  a subset of the 124 patients from the five non-pivotal studies, received previous-site
+  material, so a separate column is needed. The `NALIRI` token follows the source''s
+  ''nal-IRI'' abbreviation.'
+gloss: canonical for the liposomal irinotecan previous-manufacturing-site drug-product
+  indicator
+section: Formulation / assay / study

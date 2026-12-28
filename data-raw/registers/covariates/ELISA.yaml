@@ -1,0 +1,26 @@
+names:
+- ELISA
+type: binary
+scope: general
+units: (binary)
+description: 1 = the concentration was measured by an enzyme-linked immunosorbent
+  assay (ELISA); 0 = measured by an electrochemiluminescence assay (ECL / ECLIA).
+  Per-observation indicator used to switch the residual-error magnitude (additive,
+  proportional, or log-scale) between the two immunoassay platforms, which typically
+  differ in LLOQ and precision. The two platforms and their LLOQs are paper-specific
+  and MUST be documented in `covariateData[[ELISA]]$notes`.
+reference_category: 0 (the electrochemiluminescence assay -- in both ratifying papers
+  the ECL platform is the newer, lower-LLOQ method used in the later-phase studies,
+  which makes it the natural reference).
+example_models:
+- Valenzuela_2025_nipocalimab.R
+- Qi_2024_vosoritide.R
+notes: 'Assay choice is study-fixed in both ratifying papers, but the column is carried
+  per observation so pooled datasets apply the correct residual to each row. Distinct
+  from `IMMUNOASSAY` (immunoassay of any kind vs an LC-MS/MS reference) and `RIA_ASSAY`
+  (radioimmunoassay vs LC-MS/MS): those two contrast an immunoassay against chromatography,
+  whereas `ELISA` contrasts two immunoassay platforms with each other and has no LC-MS/MS
+  arm. Promoted from `specific` to `general` scope when the Qi 2024 vosoritide extraction
+  ratified the same ELISA-vs-ECL encoding in an unrelated therapeutic area.'
+gloss: canonical for ELISA-vs-electrochemiluminescence bioanalytical assay indicator
+section: Formulation / assay / study

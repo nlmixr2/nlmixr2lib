@@ -1,0 +1,14 @@
+names:
+- t_gamma_absorption
+type: paper-named-param
+role: Time constant T (time) of a three-parameter gamma oral input, `rate = Aabs *
+  b^a * t^(a - 1) * exp(-b * t) / gamma(a)` with `b = a / T`; together with the shape
+  `a` it places the peak of the absorption rate at `(a - 1) * T / a`. Used where a
+  source fits an empirical gamma input function rather than a first-order or transit-chain
+  absorption.
+example_models: Levitt_2006_ramipril_pbpk.R
+notes: 'Registered 2026-12-26. Distinct from `lmat`, the mean absorption time of a
+  transit chain, and from `ltlag`, a lag before absorption starts: the gamma input
+  needs no lag because its rate is already zero at t = 0.'
+gloss: canonical time constant of a gamma-distributed oral absorption profile
+section: Paper-named mechanistic parameters

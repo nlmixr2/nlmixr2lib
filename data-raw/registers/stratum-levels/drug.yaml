@@ -1,0 +1,45 @@
+names:
+- drug
+- placebo
+type_qualifier: treatment arm
+role: 'Subgroup of a parameter estimated separately in the active-drug arm (`drug`,
+  `PLACEBO` = 0) and the placebo or control arm (`placebo`, `PLACEBO` = 1) of a randomized
+  trial, when the fit carries no exposure term and the arm itself is the treatment
+  input. In an add-on design (drug or placebo on top of a common background therapy)
+  the levels name the add-on: `placebo` is placebo plus the background therapy.'
+source_aliases:
+- alias: Suge
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+- alias: PBO
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+- alias: active
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+- alias: control
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+- alias: treatment
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+- alias: placebo
+  note: '`Suge` / `PBO` (Sheng 2024 Table 2); `active` / `control`; `treatment` /
+    `placebo`.'
+  from: header
+example_models:
+- Sheng_2024_sugemalimab_tgi_wang.R
+- Sheng_2024_sugemalimab_tgi_stein.R
+- Sheng_2024_sugemalimab_tgi_claret.R
+notes: 'Ratified by the maintainers 2026-12-10. The spelling matches the registered
+  `slope_placebo` / `slope_drug` and `lwlambda_placebo` / `lwlambda_drug` pairs, which
+  are names of their own rather than stratified forms. Not for a comparison of several
+  active drugs or doses: those name the drug (`lkkill_docetaxel`) or are covariate
+  effects.'
+gloss: treatment-arm stratum levels
+section: Stratum-suffixed parameters

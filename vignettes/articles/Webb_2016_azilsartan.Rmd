@@ -1,0 +1,515 @@
+---
+title: "Azilsartan in hypertensive children and adolescents (Webb 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Azilsartan in hypertensive children and adolescents (Webb 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Webb 2016 ran a phase 1 single-dose study of azilsartan medoxomil (AZL-M), the
+oral prodrug of the angiotensin II receptor blocker azilsartan (AZL), in
+hypertensive children and adolescents and in gender-matched healthy adults. The
+paper reports noncompartmental results and a population PK model of AZL. The
+model was used to simulate pediatric dosing; its parameter estimates are in
+Supplementary Table S4.
+
+* Citation: `r rxode2::rxode(readModelDb("Webb_2016_azilsartan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Webb_2016_azilsartan"))$description`
+* Article: <https://doi.org/10.1007/s00228-015-1987-8> (open access; the
+  electronic supplementary material holds Tables S1-S5 and Figures S1-S2)
+
+```{r model}
+mod <- readModelDb("Webb_2016_azilsartan")
+mod_ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(mod_ui)
+
+# Dose amounts in the model are azilsartan (AZL) equivalents; see
+# "Dose basis" below.
+mw_azl <- 456.45 # g/mol, azilsartan C25H20N4O5
+mw_azlm <- 568.53 # g/mol, azilsartan medoxomil C30H24N4O8
+azl_per_azlm <- mw_azl / mw_azlm
+azl_per_azlm
+```
+
+# Population
+
+The study (NCT01078376; UK and US) enrolled 29 subjects: nine adolescents aged
+12-16 years (cohort 1a), nine gender-matched healthy adults aged 18-45 years
+(cohort 1b), eight children aged 6-11 years (cohort 2) and three children aged
+4-5 years (cohort 3; eight were planned). Pediatric subjects had hypertension
+(SBP and/or DBP at or above the 95th percentile for gender, age and height).
+Body weight ranged 13.9-96.5 kg; 11 of 29 subjects were female; 21 were White,
+7 Black and 1 Asian (Supplementary Table S1). Cohorts 1a and 2 took AZL-M
+tablets by weight band (20 mg for 20 to <40 kg, 40 mg for 40 to <80 kg, 60 mg
+for 80-100 kg), cohort 3 took 0.66 mg/kg as a suspension of reconstituted
+granules, and adults took 80 mg. Plasma AZL was sampled predose and at 0.25,
+0.5, 1, 2, 4, 6, 8, 12 and 24 h (cohort 3: 0.25, 1, 6, 12 and 24 h). The model
+was fitted with NONMEM 7.1.2 (FOCE with interaction).
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg, L/h) | log(1.4) | Table S4 |
+| `lvc` (V2/F at 70 kg, L) | log(8.4) | Table S4 |
+| `lq` (Q/F, L/h) | log(0.6) FIXED | Table S4 |
+| `lvp` (V3/F, L) | log(15.5) FIXED | Table S4 |
+| `lka` (ka, tablet, 1/h) | log(1.0) | Table S4 |
+| `ltlag` (ALAG1, h) | log(0.2) FIXED | Table S4 |
+| `e_wt_cl` | 0.75 FIXED | Methods, Model-based PK simulation |
+| `e_wt_vc` | 1 FIXED | Methods, Model-based PK simulation |
+| `e_form_granule_ka` | 4.9 | Table S4, Formulation on KA |
+| `e_form_granule_fdepot` | 1.2 FIXED | Table S4, Formulation on F; Methods |
+| `etalcl` (variance) | 0.116 | Results, Modeling and simulation; Table S4 (34.1 %CV) |
+| `etalka` (variance) | 0.490 | Results, Modeling and simulation; Table S4 (70.0 %CV) |
+| `propSd` | sqrt(0.04) = 0.2 | Table S4, Residual Error |
+| `addSd` (ng/mL) | 488 x 0.2 = 97.6 | Table S4, Ratio of Additive to Proportional Residual Error |
+| `P_i = P_pop * (WT_i/70)^b` on CL/F and V2/F | | Methods, equation 1 |
+| Two compartments, first-order absorption and elimination | | Methods, Model-based PK simulation |
+| `ka` and `F1` multiplied for the granules | | Methods; Table S4 |
+
+# Dose basis
+
+The paper calculates CL/F "assuming 100% conversion of AZL-M to AZL" and
+adjusts urinary recovery for molecular weight, but does not say in which unit
+doses entered the model. Supplementary Table S5 gives the model-predicted mean
+Cmax and AUC by cohort, which settles it. Below, the packaged model is solved at
+the typical parameters for a 74.6 kg adult (the cohort 1b mean, Table S1) and
+for a 66.7 kg adolescent given 40 mg (the dose divided by the group's mean
+dose per kilogram, 0.6 mg/kg, Table S2), once with the dose in mg AZL-M and
+once converted to mg AZL. The AUC in Table S5 is AUC0-24 (its observed values
+sit just below the AUC0-inf of Table S2).
+
+```{r dose-basis}
+nca_typ <- function(dose, wt, granule = 0) {
+  ev <- rxode2::et(amt = dose, cmt = "depot") |>
+    rxode2::et(seq(0, 24, by = 0.02)) |>
+    as.data.frame() |>
+    mutate(WT = wt, FORM_GRANULE = granule)
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, ev, addlKeepsCov = FALSE))
+  c(
+    cmax = max(s$Cc),
+    auc24 = sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  )
+}
+basis <- bind_rows(
+  tibble(group = "Adults 80 mg", dose_azlm = 80, wt = 74.6,
+         cmax_pub = 4839, auc_pub = 38168),
+  tibble(group = "Adolescents 40 mg", dose_azlm = 40, wt = 40 / 0.6,
+         cmax_pub = 2557, auc_pub = 17362)
+) |>
+  rowwise() |>
+  mutate(
+    as_azl = list(nca_typ(dose_azlm * azl_per_azlm, wt)),
+    as_azlm = list(nca_typ(dose_azlm, wt)),
+    cmax_azl = as_azl[["cmax"]], auc_azl = as_azl[["auc24"]],
+    cmax_azlm = as_azlm[["cmax"]], auc_azlm = as_azlm[["auc24"]]
+  ) |>
+  ungroup() |>
+  select(-as_azl, -as_azlm)
+basis |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "Group" = group, "Dose (mg AZL-M)" = dose_azlm, "Weight (kg)" = wt,
+    "Cmax, Table S5" = cmax_pub, "AUC0-24, Table S5" = auc_pub,
+    "Cmax, dose as AZL" = cmax_azl, "AUC0-24, dose as AZL" = auc_azl,
+    "Cmax, dose as AZL-M" = cmax_azlm, "AUC0-24, dose as AZL-M" = auc_azlm
+  ) |>
+  knitr::kable(caption = paste(
+    "Typical-value Cmax (ng/mL) and AUC0-24 (ng*h/mL) against the",
+    "model-predicted means of Supplementary Table S5."
+  ))
+
+pct <- function(sim, ref) 100 * (sim - ref) / ref
+stopifnot(
+  # Dose as AZL equivalents reproduces Table S5 (the published values are
+  # means of individual predictions, a few percent above the typical value
+  # for a log-normal CL).
+  all(abs(pct(basis$cmax_azl, basis$cmax_pub)) < 10),
+  all(abs(pct(basis$auc_azl, basis$auc_pub)) < 15),
+  # Dose as mg AZL-M overshoots Cmax by more than 15% in both groups.
+  all(pct(basis$cmax_azlm, basis$cmax_pub) > 15)
+)
+```
+
+Only the azilsartan-equivalent dose reproduces the paper's own predictions, so
+**dose the model in mg of azilsartan**: multiply an AZL-M dose in mg by
+`r signif(azl_per_azlm, 4)`. Every simulation below does so.
+
+# Weight scaling of Q/F and V3/F
+
+The Methods apply the allometric equation to "CL/F and Vz/F", with b = 0.75 for
+"systemic clearance" and b = 1.0 for "volume of distribution". Table S4 calls
+V2/F the "volume of distribution" and lists Q/F and V3/F as fixed. The packaged
+model scales only CL/F and V2/F. The model's own visual predictive check
+(Supplementary Figure S2) separates this reading from the alternative in which
+Q/F and V3/F are also scaled: in the 4-5-year cohort, where weight is furthest
+from 70 kg, its predicted median was read by the maintainers as about 3370,
+450, 160 and 160 ng/mL at 1, 6, 12 and 24 h.
+
+```{r q-v3-scaling}
+alt_typ <- mod_typ |>
+  rxode2::model(q <- exp(lq) * (WT / 70)^0.75) |>
+  rxode2::model(vp <- exp(lvp) * (WT / 70))
+c3_dose <- 0.66 * 18.3 * azl_per_azlm # cohort 3 mean weight 18.3 kg (Table S1)
+ev_c3 <- rxode2::et(amt = c3_dose, cmt = "depot") |>
+  rxode2::et(c(1, 6, 12, 24)) |>
+  as.data.frame() |>
+  mutate(WT = 18.3, FORM_GRANULE = 1)
+c3 <- tibble(
+  time = c(1, 6, 12, 24),
+  vpc_median = c(3370, 450, 160, 160),
+  packaged = rxode2::rxSolve(mod_typ, ev_c3, addlKeepsCov = FALSE)$Cc,
+  q_v3_scaled = rxode2::rxSolve(alt_typ, ev_c3, addlKeepsCov = FALSE)$Cc
+)
+c3 |>
+  mutate(across(c(packaged, q_v3_scaled), round)) |>
+  dplyr::rename(
+    "Time (h)" = time, "Figure S2 predicted median" = vpc_median,
+    "Packaged model" = packaged, "Q/F and V3/F also scaled" = q_v3_scaled
+  ) |>
+  knitr::kable(caption = paste(
+    "Typical AZL concentration (ng/mL) for an 18.3 kg child given 0.66 mg/kg",
+    "AZL-M as granules, against the VPC median of Supplementary Figure S2."
+  ))
+at6 <- c3[c3$time == 6, ]
+stopifnot(
+  abs(pct(at6$packaged, at6$vpc_median)) < 20,
+  pct(at6$q_v3_scaled, at6$vpc_median) > 50
+)
+```
+
+At 6 h the packaged model is close to the published median while the
+alternative is about double it, so Q/F and V3/F were not weight-scaled.
+
+# Virtual cohort
+
+Weights are drawn per cohort from a normal distribution with the Table S1 mean
+and SD and redrawn until they fall within the cohort's observed range. Doses
+follow the protocol weight bands; 150 subjects are simulated per cohort.
+
+```{r cohort}
+set.seed(2016)
+draw_wt <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+n_per <- 150
+cohorts <- bind_rows(
+  tibble(cohort = "1b adults", WT = draw_wt(n_per, 74.6, 11.2, 53.2, 90.5)),
+  tibble(cohort = "1a adolescents", WT = draw_wt(n_per, 71.7, 15.5, 55.6, 96.5)),
+  tibble(cohort = "2 children 6-11 y", WT = draw_wt(n_per, 48.5, 22.5, 22.4, 80.0)),
+  tibble(cohort = "3 children 4-5 y", WT = draw_wt(n_per, 18.3, 4.0, 13.9, 21.8))
+) |>
+  mutate(
+    id = row_number(),
+    FORM_GRANULE = as.integer(cohort == "3 children 4-5 y"),
+    dose_azlm = case_when(
+      cohort == "1b adults" ~ 80,
+      cohort == "3 children 4-5 y" ~ 0.66 * WT,
+      WT < 40 ~ 20,
+      WT < 80 ~ 40,
+      TRUE ~ 60
+    ),
+    code = sub(" .*$", "", cohort),
+    treatment = ifelse(
+      code == "3",
+      "3: 0.66 mg/kg",
+      paste0(code, ": ", dose_azlm, " mg")
+    )
+  )
+count(cohorts, cohort, treatment)
+```
+
+```{r simulate}
+obs_times <- c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24)
+ev_study <- bind_rows(
+  cohorts |> mutate(time = 0, amt = dose_azlm * azl_per_azlm, evid = 1L, cmt = "depot"),
+  tidyr::crossing(cohorts, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(2016)
+sim <- as.data.frame(rxode2::rxSolve(mod_ui, ev_study, addlKeepsCov = FALSE,
+                                     keep = c("cohort", "treatment"))) |>
+  as_tibble()
+```
+
+# Replicate Supplementary Figure S2 (visual predictive check)
+
+Cohort 1 pools the adolescents and the adults, as in the paper. The band is the
+5th-95th percentile of simulated observations (residual error included).
+
+```{r vpc, fig.height = 7, fig.width = 6}
+vpc <- sim |>
+  mutate(panel = case_when(
+    grepl("^1", cohort) ~ "Cohort 1 (age >= 12 y)",
+    grepl("^2", cohort) ~ "Cohort 2 (6 to <12 y)",
+    TRUE ~ "Cohort 3 (< 6 y)"
+  )) |>
+  filter(!(panel == "Cohort 3 (< 6 y)" & !time %in% c(0, 0.25, 1, 6, 12, 24))) |>
+  group_by(panel, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "skyblue", alpha = 0.4) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "Time (hours)", y = "AZL concentration (ng/mL)",
+       caption = "Replicates Supplementary Figure S2 of Webb 2016.") +
+  theme_bw()
+```
+
+# Replicate Figure 3 (steady-state exposure by weight band)
+
+Figure 3 shows the median and 5th-95th percentile of steady-state Cmax and
+AUC for weights uniform over 50-100 kg and 25-50 kg (tablets at 10-80 mg AZL-M)
+and 8-25 kg (0.05-1.5 mg/kg AZL-M). The paper's 8-25 kg simulations support the
+0.66 mg/kg granule regimen, so that band is simulated with the granules. Each
+arm has 150 subjects and once-daily dosing at steady state.
+
+```{r fig3-sim}
+set.seed(3)
+arms <- bind_rows(
+  tidyr::crossing(panel = "a: 50-100 kg", dose = c(10, 20, 40, 80)),
+  tidyr::crossing(panel = "b: 25-50 kg", dose = c(10, 20, 40, 80)),
+  tidyr::crossing(panel = "c: 8-25 kg",
+                  dose = c(0.05, 0.075, 0.1, 0.25, 0.5, 0.66, 0.75, 1, 1.25, 1.5))
+)
+lo <- c("a: 50-100 kg" = 50, "b: 25-50 kg" = 25, "c: 8-25 kg" = 8)
+hi <- c("a: 50-100 kg" = 100, "b: 25-50 kg" = 50, "c: 8-25 kg" = 25)
+subj3 <- arms |>
+  slice(rep(seq_len(n()), each = n_per)) |>
+  mutate(
+    id = row_number(),
+    WT = runif(n(), lo[panel], hi[panel]),
+    FORM_GRANULE = as.integer(panel == "c: 8-25 kg"),
+    dose_azlm = ifelse(panel == "c: 8-25 kg", dose * WT, dose)
+  )
+ev3 <- bind_rows(
+  subj3 |> mutate(time = 0, amt = dose_azlm * azl_per_azlm, evid = 1L,
+                  cmt = "depot", ii = 24, ss = 1L),
+  tidyr::crossing(subj3, time = seq(0, 24, by = 0.25)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, ss = 0L)
+) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(3)
+sim3 <- as.data.frame(rxode2::rxSolve(mod_ui, ev3, addlKeepsCov = FALSE,
+                                      keep = c("panel", "dose"))) |>
+  as_tibble()
+ss_exp <- sim3 |>
+  group_by(id, panel, dose) |>
+  summarise(
+    cmax = max(Cc),
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+fig3 <- ss_exp |>
+  pivot_longer(c(cmax, auc), names_to = "metric") |>
+  group_by(panel, dose, metric) |>
+  summarise(p05 = quantile(value, 0.05), p50 = median(value),
+            p95 = quantile(value, 0.95), .groups = "drop")
+```
+
+```{r fig3-plot, fig.height = 8, fig.width = 7}
+ggplot(fig3, aes(factor(dose), p50)) +
+  geom_pointrange(aes(ymin = p05, ymax = p95)) +
+  facet_grid(metric ~ panel, scales = "free") +
+  scale_y_log10() +
+  labs(x = "AZL-M dose (mg; mg/kg in panel c)",
+       y = "Steady-state AUC0-24 (ng*h/mL) or Cmax (ng/mL)",
+       caption = "Replicates Figure 3 of Webb 2016.") +
+  theme_bw()
+```
+
+The medians below were read by the maintainers from Figure 3 (to roughly
+5-10% on the linear axes of panels a-b and coarser on the log axes of panel c).
+
+```{r fig3-compare}
+fig3_pub <- tibble::tribble(
+  ~panel, ~dose, ~cmax, ~auc,
+  "a: 50-100 kg", 10, 850, 5800,
+  "a: 50-100 kg", 20, 1600, 11500,
+  "a: 50-100 kg", 40, 3000, 23000,
+  "a: 50-100 kg", 80, 5900, 46000,
+  "b: 25-50 kg", 10, 1500, 9000,
+  "b: 25-50 kg", 20, 2800, 17000,
+  "b: 25-50 kg", 40, 5400, 34000,
+  "b: 25-50 kg", 80, 10500, 67000,
+  "c: 8-25 kg", 0.05, 270, 1400,
+  "c: 8-25 kg", 0.075, 470, 2600,
+  "c: 8-25 kg", 0.1, 620, 3200,
+  "c: 8-25 kg", 0.25, 1500, 8500,
+  "c: 8-25 kg", 0.5, 2900, 16000,
+  "c: 8-25 kg", 0.66, 3800, 21000,
+  "c: 8-25 kg", 0.75, 4500, 22000,
+  "c: 8-25 kg", 1, 6200, 33000,
+  "c: 8-25 kg", 1.25, 7500, 40000,
+  "c: 8-25 kg", 1.5, 9500, 50000
+) |>
+  pivot_longer(c(cmax, auc), names_to = "metric", values_to = "published")
+fig3_cmp <- fig3 |>
+  inner_join(fig3_pub, by = c("panel", "dose", "metric")) |>
+  mutate(pct_diff = pct(p50, published))
+fig3_cmp |>
+  transmute(panel, dose, metric, published, simulated = signif(p50, 3),
+            pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename("Panel" = panel, "Dose" = dose, "Metric" = metric,
+                "Figure 3 median" = published, "Simulated median" = simulated,
+                "% difference" = pct_diff) |>
+  knitr::kable(caption = "Steady-state medians against Figure 3.")
+stopifnot(
+  # The AUC medians track Figure 3 closely: a dose-basis or CL error moves
+  # every row by 20% or more.
+  abs(median(fig3_cmp$pct_diff[fig3_cmp$metric == "auc"])) < 10,
+  quantile(abs(fig3_cmp$pct_diff[fig3_cmp$metric == "auc"]), 0.9) < 25
+)
+```
+
+The steady-state AUC medians agree closely with Figure 3 in every band. The
+Cmax medians are about 10-25% below the figure for tablets in 25-100 kg
+subjects and up to about 25% above it for the 8-25 kg granule arms. The figure
+does not say whether its Cmax includes residual error or which formulation the
+8-25 kg arms used, so these rows are shown but not asserted on.
+
+# NCA against Supplementary Table S2
+
+Single-dose NCA of the simulated cohort, with the study's sampling times, is
+compared per cohort and dose with the observed means of Table S2. The
+simulated summary is the median, the published value the arithmetic mean.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- cohorts |>
+  transmute(id, time = 0, dose = dose_azlm * azl_per_azlm, treatment)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~cmax, ~tmax, ~half.life,
+  "1b: 80 mg", 44820, 5699, 2.0, 7.4,
+  "1a: 60 mg", 26411, 3245, 2.0, 7.7,
+  "1a: 40 mg", 18686, 2512, 2.0, 5.8,
+  "2: 40 mg", 23792, 3858, 2.0, 5.8,
+  "2: 20 mg", 19543, 2960, 2.0, 5.4,
+  "3: 0.66 mg/kg", 17771, 3320, 1.0, 4.6
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(nca_res),
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL", cmax = "ng/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Single-dose NCA: Table S2 observed means vs. simulated medians.",
+  "* differs from the published value by more than 20%."
+))
+```
+
+```{r nca-assert}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  inner_join(
+    published |> pivot_longer(c(aucinf.obs, cmax), names_to = "PPTESTCD",
+                              values_to = "pub"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = pct(sim, pub))
+stopifnot(
+  nrow(nca_wide) == 12,
+  # Centre: across cohorts and doses the simulated exposure is unbiased
+  # against the observed means.
+  abs(median(nca_wide$pct_diff)) < 15
+)
+```
+
+Across cohorts and doses the simulated exposure is centred on the observed
+means, and the rows that differ by more than 20% differ in the same direction in
+the paper's own model predictions (Supplementary Table S5). The adult Cmax is
+below the observed mean (Table S5 predicts 4839 ng/mL against 5699 observed), so
+is the cohort 2 40 mg Cmax (Table S5: 2881 against 3858), and the cohort 3 Cmax
+is above it (Table S5: 3618 against 3320). The cohort 2 20 mg arm is also
+affected by the virtual weights: the protocol band of 20 to <40 kg gives a
+heavier arm than the study's, whose mean dose of 0.8 mg/kg implies about 25 kg.
+
+The half-life differs by cohort in a way that follows from the structure.
+Q/F and V3/F are not weight-scaled, so in a small child the fixed peripheral
+volume is large relative to the central volume and gives a slow terminal phase:
+the simulated half-life over the study's 24 h of sampling is about four times
+the observed one in cohort 3, and the model's own VPC (Supplementary Figure S2)
+likewise lies above the cohort 3 observations at 24 h. In adults the simulated
+half-life is shorter than observed.
+
+# Assumptions and deviations
+
+* **Dose basis.** The paper does not state the unit of the dose in the model
+  dataset. Doses are azilsartan equivalents (mg AZL-M x 456.45/568.53), the only
+  basis that reproduces the model-predicted means of Supplementary Table S5 and
+  the AUC medians of Figure 3 (see "Dose basis").
+* **Weight scaling.** Only CL/F (exponent 0.75) and V2/F (exponent 1) are
+  weight-scaled, as the Methods state; Q/F and V3/F are not, which the model's
+  own VPC confirms (see "Weight scaling of Q/F and V3/F").
+* **Residual error.** Table S4 gives a "Residual Error" of 0.04 and a "Ratio of
+  Additive to Proportional Residual Error" of 488 without the code. The 0.04 is
+  read as a NONMEM SIGMA variance (proportional SD 0.2) and the additive SD as
+  488 x 0.2 = 97.6 ng/mL, combined as independent variances
+  (`add(addSd) + prop(propSd)`). The predose 5th percentile of Supplementary
+  Figure S2, about -190 ng/mL, is consistent with an additive SD near 100 ng/mL
+  and not with 0.04 read as an SD (additive SD 19.5 ng/mL). If the original code
+  used a single epsilon, `Y = F + (F + 488) * EPS` (the variances add with a
+  cross term), the residual spread would differ slightly at intermediate
+  concentrations.
+* **Formulation.** The granule ka factor (4.9) and relative bioavailability
+  (1.2) apply when `FORM_GRANULE = 1`; in the study the granules were given only
+  to the 4-5-year cohort, so formulation and age are confounded.
+* **Absorption lag.** ALAG1 (0.2 h, fixed) applies to both formulations; the
+  paper gives no separate value for the granules.
+* **Fixed parameters.** Q/F, V3/F, ALAG1 and the granule F were fixed. The paper
+  does not say where Q/F, V3/F and ALAG1 came from; it cites the adult
+  azilsartan medoxomil/chlorthalidone model of Tsai et al. (J Clin Pharmacol,
+  doi:10.1002/jcph.684) as the source of the two-compartment structure.
+* **Gender.** Gender on CL/F was significant (about 25% difference) but not
+  retained, and no estimate was printed; it is documented as an excluded
+  covariate.
+* **Virtual cohort.** Weights are normal within each cohort's Table S1 range;
+  the per-dose-group weights of the study are not published. Figure 3 is
+  replicated with uniform weights as in the paper; the 8-25 kg band uses the
+  granules (an assumption, the caption does not say).
+* **Errata.** No erratum or correction was found for this article (checked on
+  2026-12-24).
