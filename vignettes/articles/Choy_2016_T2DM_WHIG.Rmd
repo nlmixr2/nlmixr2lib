@@ -54,7 +54,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Eq. 13 (`HbA1c = sum`)          | n/a (definition)                    | Choy 2016, p. 13 (HbA1c model)                |
 | Eq. 14-17 (HbA1c transit chain) | n/a (structural)                    | Choy 2016, p. 13                              |
 | `t_half_wgt`                    | 96.9 d (RSE 27.1%)                  | Choy 2016, Table 1                            |
-| `lblwt` (exp -> `blwt`)         | 104 kg (RSE 1.1%)                   | Choy 2016, Table 1                            |
+| `lrbase_wt` (exp -> `blwt`)         | 104 kg (RSE 1.1%)                   | Choy 2016, Table 1                            |
 | `is0`                           | 1.1 (RSE 4.3%)                      | Choy 2016, Table 1                            |
 | `lscaleefs` (exp)               | 0.0514 (RSE 11.9%)                  | Choy 2016, Table 1                            |
 | `b0`                            | -0.446 (RSE 25.1%)                  | Choy 2016, Table 1                            |

@@ -1,0 +1,19 @@
+names:
+- ABCB1_C1236T_MUT
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* (P-glycoprotein, MDR1) C1236T
+  homozygous-variant group at rs1128503 (exon 12, synonymous Gly412Gly). 1 = subject
+  carries two variant alleles (genotype T/T); 0 = otherwise (C/C homozygous wild-type
+  or C/T heterozygote; the paired indicator `ABCB1_C1236T_HET` flags the heterozygous
+  group). Time-fixed per subject (germline genotype).
+reference_category: 0 (C/C homozygous wild-type, when paired with `ABCB1_C1236T_HET
+  = 0`). A source that uses another genotype as its reference keeps this encoding
+  and forms its own reference stratum inside `model()`; document it per model.
+example_models: Yang_2026_linezolid.R
+notes: Companion to `ABCB1_C1236T_HET`, following the `ABCB1_C3435T_HET` / `ABCB1_C3435T_MUT`
+  pattern; always use the two together so all three genotypes are distinguishable.
+  Distinct from `ABCB1_HAP_TTT`, the phased rs1128503 / rs2032582 / rs1045642 haplotype.
+gloss: canonical for ABCB1 C1236T homozygous-variant indicator
+section: Pharmacogenomic SNPs

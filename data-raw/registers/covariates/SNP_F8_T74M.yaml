@@ -1,0 +1,22 @@
+names:
+- SNP_F8_T74M
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the patient's *F8* (factor VIII gene) variant is
+  the missense variant p.Thr74Met (HGVS numbering, which counts the 19-residue signal
+  peptide; legacy mature-protein numbering T55M). 1 = this variant; 0 = any other
+  or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is
+  hemizygous carriage. Time-fixed per subject (germline genotype).
+reference_category: '0 (any other or unknown *F8* variant: the ''reference population''
+  of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).'
+source_aliases:
+- alias: Thr74Met
+  note: '`Thr74Met` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Thr74Met).
+    Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Cloesmeijer_2026_desmopressin.R
+notes: Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID
+  published).
+gloss: canonical for F8 p.Thr74Met missense-variant indicator
+section: Pharmacogenomic SNPs

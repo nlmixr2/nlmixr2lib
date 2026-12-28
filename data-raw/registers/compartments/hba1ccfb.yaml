@@ -1,0 +1,17 @@
+names:
+- hba1ccfb
+role: Change from baseline in HbA1c in absolute percentage points (on-treatment HbA1c
+  minus baseline HbA1c), signed so that a negative value is an improvement. Used when
+  a model predicts the change itself, for example an Emax curve in exposure, rather
+  than the HbA1c level.
+source_aliases:
+- alias: dHbA1c
+  note: '`dHbA1c`, `Change in HbA1c (%)` -- Fadini 2026 Results and Figure 2A.'
+  from: bullet
+example_models: Fadini_2026_semaglutide_hba1c.R
+notes: 'Absolute, not relative: a fall from 8.0% to 7.2% is `-0.8`, not `-10`. Distinct
+  from `Hba1c` (the HbA1c level itself, %) and from `hba1cred`, which holds the same
+  quantity with the opposite sign (positive = improvement) as an ODE state of the
+  Goryanin 2026 QSP model; do not flip a printed negative Emax to fit `hba1cred`.'
+gloss: canonical absolute change from baseline in HbA1c output
+section: Standard clinical PD-output biomarkers

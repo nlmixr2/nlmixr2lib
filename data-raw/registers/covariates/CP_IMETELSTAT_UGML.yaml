@@ -1,0 +1,25 @@
+names:
+- CP_IMETELSTAT_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous **total** plasma concentration of imetelstat (GRN163L;
+  a 13-mer lipid-conjugated N3'-P5' thio-phosphoramidate oligonucleotide telomerase
+  inhibitor), supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc
+  model of Lennox 2025, which takes imetelstat exposure as an external input to a
+  concentration-DeltaDeltaQTcF equation.
+example_models: Lennox_2025_imetelstat_ddQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_IMETELSTAT_UGML` (Lennox
+  2025 reports the slope in ms per ug/mL, so no in-model unit rescaling is needed).
+  Set to 0 for placebo, as the paper did. Reference value: geometric-mean Cmax 89.5
+  ug/mL after 7.1 mg/kg active dose (7.5 mg/kg imetelstat sodium) as a 2-h IV infusion
+  in lower-risk MDS (Lennox 2025, citing Gonzalez-Sales 2024). Specific scope; plasma
+  matrix; parent oligonucleotide. Drug-specific naming follows the `CP_<drug>_<units>`
+  family (`CP_E52862_NGML`, `CP_SUTIMLIMAB_UGML`); ug/mL is the unit Lennox 2025 reports.
+  The imetelstat population PK model `GonzalezSales_2024_imetelstat.R` carries `Cc`
+  in umol/L of imetelstat sodium; multiply by 4.896 (molecular weight 4896 g/mol /
+  1000) to fill this column, as the Lennox 2025 article does.'
+gloss: canonical for instantaneous imetelstat plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

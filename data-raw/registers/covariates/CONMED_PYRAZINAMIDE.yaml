@@ -1,0 +1,23 @@
+names:
+- CONMED_PYRAZINAMIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving pyrazinamide (a first-line antitubercular) as
+  a regimen partner during the PK observation period, 0 = no concomitant pyrazinamide.
+  Time-fixed for randomised fixed-combination regimen arms.
+reference_category: 0 (no concomitant pyrazinamide).
+source_aliases:
+- alias: PZA
+  note: '`PZA` -- Salinger 2019 supplemental Table S3 `$INPUT` column; same orientation
+    as the canonical.'
+  from: bullet
+example_models: Salinger_2019_pretomanid.R
+notes: Well-formed member of the auto-approved `CONMED_<INN>` family. A `CONMED_PYRAZINAMIDE
+  = 1` record with no retained main effect is normal and not an encoding error --
+  see the `CONMED_MOXIFLOXACIN` Notes on why fixed-combination tuberculosis regimens
+  identify products of partner indicators rather than individual main effects. Distinct
+  from `DOSE_PYRAZINAMIDE_*` should a future model need the partner's dose level rather
+  than its presence.
+gloss: canonical for concomitant pyrazinamide coadministration indicator
+section: Concomitant / prior medication

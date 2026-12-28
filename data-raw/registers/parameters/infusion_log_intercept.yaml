@@ -1,0 +1,19 @@
+names:
+- infusion_log_intercept
+type: paper-named-param
+role: Intercept of a first-order in-vitro stability model `log(C / C0) = infusion_log_intercept
+  - kdeg * t`, i.e. the modelled log fraction of the initial concentration remaining
+  at preparation (ideally 0). Enters the observable `infusion_fraction_remaining`;
+  it does not scale the delivered dose.
+source_aliases:
+- alias: mu
+  note: '`mu` / `(Intercept)` -- Tien 2024 Eq. 1 and S3 File `lmer` fit; `Tien_2024_meropenem.R`
+    (with a random intercept `etainfusion_log_intercept` correlated with the random
+    slope `etakdeg`).'
+  from: bullet
+example_models: Tien_2024_meropenem.R
+notes: Signed and on the log scale already, so it is not log-transformed again. Pairs
+  with `kdeg` for the in-container degradation rate constant and with the `infusion_container`
+  state.
+gloss: canonical log-scale intercept of an in-container stability model
+section: Paper-named mechanistic parameters

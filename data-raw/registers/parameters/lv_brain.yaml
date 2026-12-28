@@ -1,0 +1,27 @@
+names:
+- lv_brain
+- v_brain
+type: log-transformed-pk
+role: 'Apparent volume of distribution of the bare `brain` compartment in a compartmental
+  brain-distribution model (volume); the brain concentration is `brain / v_brain`.
+  A member of the `lv_<space>` family (`lv_elf`, `lv_kidney`, `lv_lung`), for the
+  reason given under `lv_kidney`: `lvp` / `lvp2` are reserved for numbered peripheral
+  compartments and a sampled, named organ is not one. The bare form `v_brain` is used
+  inside `model()`.'
+source_aliases:
+- alias: Vbrain
+  note: '`Vbrain`, `V2` (intranasal tables), `Vbrain_PO` / `Vbrain_IN` -- Kaikousidis
+    2023 Tables 2-4.'
+  from: bullet
+example_models:
+- Kaikousidis_2023_donepezil_oral_meandata_mouse.R
+- Kaikousidis_2023_donepezil_combined_mouse.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: An apparent volume, scaled by the unknown fraction of the dose reaching the
+  brain, so in the founding paper it differs between routes (0.015 L oral vs 0.005
+  L intranasal in the joint fit) rather than approximating the anatomical brain volume.
+  Distinct from `lv_csf` (a CSF / CNS fluid compartment) and from the `brain_<region>`
+  extracellular-fluid volumes of brain-PBPK models.
+gloss: canonical log-transformed apparent brain compartment volume
+section: Paper-named mechanistic parameters

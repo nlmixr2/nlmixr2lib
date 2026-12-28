@@ -1,0 +1,21 @@
+names:
+- ALP
+type: continuous
+scope: general
+units: U/L
+description: 'Serum alkaline phosphatase activity (baseline or time-varying). Liver-function
+  / cholestasis marker; often used in popPK covariate models either as a continuous
+  concentration with power scaling or as a binary above/below upper-limit-of-normal
+  (ULN) indicator. When binarized inline, document the ULN threshold used (typically
+  ~120 U/L for adults; varies by lab, age, and sex). Units: SI; canonical as of 2026-06-19;
+  IU/L is used interchangeably. Document per-model via `covariateData[[ALP]]$units`.'
+example_models:
+- Gupta_2016_lenvatinib.R
+- Wada_2023_sparsentan.R
+- Lalovic_2020_lemborexant.R
+notes: 'Reference: used with power scaling `(ALP / ref)^exponent`, with a linear-deviation
+  form, or binarized inline as `alp_high <- (ALP > uln)` for a binary >ULN indicator.
+  Liver-function / cholestasis marker; routine clinical-chemistry covariate. Commonly
+  tested alongside `ALT` / `AST` / `GGT` / `TBILI`.'
+gloss: canonical for alkaline phosphatase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

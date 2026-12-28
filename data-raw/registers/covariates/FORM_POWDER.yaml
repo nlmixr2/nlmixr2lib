@@ -1,0 +1,36 @@
+names:
+- FORM_POWDER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the oral powder formulation of the modelled drug;
+  0 = subject received the comparator solid oral formulation (typically a tablet,
+  but document the per-paper comparator in `covariateData[[FORM_POWDER]]$notes`).
+reference_category: 0 (tablet; F = 1 fixed in Yukawa 1990 Model 2).
+source_aliases:
+- alias: FORM_POWDER
+  note: '`FORM_POWDER` -- used in `Yukawa_1990_phenytoin.R` (paper''s `BA` indicator
+    inverted: source `BA = 1` if tablet, 0 if powder; canonical `FORM_POWDER = 1 -
+    BA_indicator` so 0 is the tablet reference).'
+  from: bullet
+- alias: PfOS
+  note: '`PfOS` -- used in `FDA_2015_eltrombopag.R` (FDA NDA 022291 SUPPL-15 Table
+    10: Powder for Oral Suspension = 1 vs tablet = 0).'
+  from: bullet
+example_models:
+- Yukawa_1990_phenytoin.R
+- Retlich_2015_linagliptin.R
+- Hong_2011_atazanavir.R
+- Morse_2022_acetaminophen.R
+- Morse_2022_ibuprofen.R
+- FDA_2015_eltrombopag.R
+notes: Specific scope because the "powder vs tablet" contrast is tied to a particular
+  drug-product manufacturing comparison (Yukawa 1990 contrasts Aleviatin brand phenytoin
+  powder with Aleviatin tablets, both from Dainippon Pharmaceutical Co.; Retlich 2015
+  contrasts an early-phase linagliptin powder-in-bottle formulation against the marketed
+  linagliptin tablet). Mirrors the sibling `FORM_TABLET` (Kyhl 2016 / Tikiso 2021
+  tablet vs solution) and `FORM_CAPSULE` (Hennig 2006 / Hennig 2007 capsule vs solution)
+  under the `FORM_*` family. Future powder-formulation models should reuse this canonical,
+  extending the example list and documenting the per-paper comparator.
+gloss: canonical for oral powder formulation indicator
+section: Formulation / assay / study

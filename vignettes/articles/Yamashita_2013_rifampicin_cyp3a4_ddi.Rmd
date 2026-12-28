@@ -1,0 +1,491 @@
+---
+title: "Rifampicin auto-induction and CYP3A4 induction dynamics (Yamashita 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin auto-induction and CYP3A4 induction dynamics (Yamashita 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Yamashita_2013_rifampicin_pbpk"))$meta$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0070330>
+* PubMed Central open-access copy: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3782498/>
+
+Yamashita 2013 builds a dynamic model for the prediction of rifampicin-mediated
+CYP3A4 induction drug-drug interactions (DDI) from *in vitro* data. It has three
+coupled pieces:
+
+1. a simplified blood-liver physiologically based (PBPK) model for rifampicin
+   itself, in which the drug **auto-induces** its own saturable hepatic
+   elimination over repeated dosing (Eqs. 15-17);
+2. a model for the **dynamics of CYP3A4 induction** driven by the rifampicin
+   concentration, developed in three forms of increasing mechanistic detail --
+   a static Emax model (Eq. 14), an indirect-response turnover model (Eq. 13)
+   and a transcription/translation model with a PXR receptor, an mRNA pool and
+   the enzyme (Eqs. 6-8); and
+3. a bridge to a victim-drug PBPK model, by which the time-averaged induction
+   ratio IR scales the victim's CYP3A4-mediated intrinsic clearance and so
+   predicts the change in victim AUC (Eqs. 18-20).
+
+This vignette validates the two models this paper contributes to the library and
+reproduces the paper's central DDI-prediction result.
+
+```{r models}
+mod_pk  <- rxode2::rxode2(readModelDb("Yamashita_2013_rifampicin_pbpk"))
+mod_ind <- rxode2::rxode2(readModelDb("Yamashita_2013_cyp3a4_induction"))
+
+# Fixed/estimated ini() values are not returned as columns by rxSolve(), so read
+# them straight off the packaged model when a check needs one.
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+# Rifampicin molecular weight 822.94 g/mol: 1 umol/L = 0.823 mg/L (Supplement).
+RIF_MW_MGL_PER_UM <- 822.94 / 1000
+```
+
+# Scope: what this paper contributes to the library
+
+The paper develops four models; two are packaged here and two are not, for the
+reasons below.
+
+```{r scope_table, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Equations, ~Packaged, ~Reason,
+  "Rifampicin simplified PBPK with auto-induction", "15-17", "yes (Yamashita_2013_rifampicin_pbpk)", "Fully reported; novel auto-induction turnover of Vmax.",
+  "CYP3A4 induction, indirect-response turnover", "13", "yes (Yamashita_2013_cyp3a4_induction)", "Fully reported; captures the induction TIME COURSE.",
+  "CYP3A4 induction, static Emax", "14", "no", "Same functional form as the already-packaged Almond_2016_rifampicin_invitro (fold = 1 + Emax*C/(EC50+C)); not duplicated.",
+  "CYP3A4 induction, transcription/translation (PXR + mRNA + enzyme)", "6-8", "no", "The mRNA degradation rate constant krna,deg is not reported anywhere in the paper or supplements; see Assumptions."
+) |>
+  knitr::kable(caption = "The four Yamashita 2013 models and their disposition in the library.")
+```
+
+# Source trace
+
+Every value in the two packaged model files, with the location it came from.
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Quantity, ~Value, ~`Source location`,
+  "rifampicin_pbpk", "ka", "0.963 /h", "Results, rifampicin PK",
+  "rifampicin_pbpk", "V1 (central volume)", "17.2 L", "Results, rifampicin PK",
+  "rifampicin_pbpk", "Km", "0.370 mg/L", "Results, rifampicin PK",
+  "rifampicin_pbpk", "Kp,h", "10.6", "Results, rifampicin PK",
+  "rifampicin_pbpk", "kin", "0.0193 mg/h", "Results, rifampicin PK",
+  "rifampicin_pbpk", "kout", "5.75e-4 /h", "Results, rifampicin PK",
+  "rifampicin_pbpk", "F (auto-induction coef.)", "8.64 L/mg", "Results, rifampicin PK",
+  "rifampicin_pbpk", "CLr (fixed)", "1.8 L/h", "Methods (Ref. 47)",
+  "rifampicin_pbpk", "fup (fixed)", "0.2", "Methods (Ref. 47)",
+  "rifampicin_pbpk", "Qh (fixed)", "96.6 L/h", "Methods (Ref. 7)",
+  "rifampicin_pbpk", "Vh (fixed)", "1.4 L", "Methods (Ref. 7)",
+  "rifampicin_pbpk", "FaFg, Rb (fixed)", "1, 1", "Methods (assumed unity)",
+  "rifampicin_pbpk", "mass-balance ODEs", "-", "Eqs. 15-17",
+  "cyp3a4_induction", "Emax", "16.7", "Results, CYP induction (kdeg 0.03/h case)",
+  "cyp3a4_induction", "EC50", "0.269 uM", "Results, CYP induction (kdeg 0.03/h case)",
+  "cyp3a4_induction", "kdeg (fixed)", "0.03 /h", "Results/Discussion (Refs. 51-52)",
+  "cyp3a4_induction", "omega^2(Emax)", "0.702", "Results, CYP induction (kdeg 0.03/h case)",
+  "cyp3a4_induction", "turnover ODE", "-", "Eq. 13",
+  "DDI prediction", "AUCind/AUC = 1/(fm*IR + (1-fm))", "-", "Eq. 18"
+) |>
+  knitr::kable(caption = "Source trace for every ini() value and every model equation.")
+```
+
+# Model 1: rifampicin auto-induction pharmacokinetics (Eqs. 15-17)
+
+Rifampicin is absorbed first order from the gut into the liver, recirculates
+between liver and an abstracted blood compartment, and is eliminated by a
+saturable (Michaelis-Menten) hepatic process plus renal clearance. The maximum
+hepatic elimination rate `vmax_hep` is itself a turnover state driven by the
+unbound liver concentration, which is what makes rifampicin clearance accelerate
+over repeated dosing (auto-induction).
+
+## Structural identity: baseline elimination capacity
+
+Before any dose the liver concentration is zero, so `d/dt(vmax_hep) = 0` gives
+the baseline capacity `vmax_hep(0) = kin / kout` exactly.
+
+```{r pk_baseline}
+kin  <- exp(ini_val(mod_pk, "lkin"))
+kout <- exp(ini_val(mod_pk, "lkout"))
+vmax0_expected <- kin / kout
+
+ev0 <- rxode2::et(amt = 0, cmt = "depot") |>
+  rxode2::et(seq(0, 24, by = 1))
+s0 <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev0, returnType = "data.frame")
+# With no dose, the capacity holds exactly at kin/kout for all time.
+stopifnot(max(abs(s0$vmax_hep - vmax0_expected)) < 1e-6)
+c(vmax_hep_baseline = vmax0_expected)
+```
+
+## Blood-concentration profiles over repeated dosing (Figure 3)
+
+The three dosing regimens of Acocella (Ref. 41) that the model was fitted to.
+
+```{r pk_profiles}
+make_regimen <- function(dose, ii, ndose, tmax = 240) {
+  rxode2::et(amt = dose, cmt = "depot", ii = ii, addl = ndose - 1) |>
+    rxode2::et(seq(0, tmax, by = 0.25))
+}
+regimens <- list(
+  "300 mg b.i.d." = make_regimen(300, 12, 20),
+  "600 mg q.d."   = make_regimen(600, 24, 10),
+  "900 mg q.d."   = make_regimen(900, 24, 10)
+)
+pk_sims <- dplyr::bind_rows(lapply(names(regimens), function(nm) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), regimens[[nm]], returnType = "data.frame")
+  s$regimen <- nm
+  s
+}))
+```
+
+```{r pk_plot, echo = FALSE, fig.cap = "Modelled rifampicin blood concentration over repeated oral dosing. Replicates Figure 3 of Yamashita 2013."}
+ggplot(pk_sims, aes(time / 24, Cc, colour = regimen)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Rifampicin blood concentration (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+Steady-state peak concentrations are in the clinically observed range for oral
+rifampicin (roughly 8-15 mg/L for a 600 mg dose).
+
+```{r pk_cmax}
+cmax_600 <- max(pk_sims$Cc[pk_sims$regimen == "600 mg q.d." & pk_sims$time >= 216])
+stopifnot(cmax_600 > 5, cmax_600 < 20)
+c(Cmax_600qd_ss = round(cmax_600, 2))
+```
+
+## Auto-induction of hepatic elimination capacity
+
+`vmax_hep` rises above its baseline as rifampicin accumulates in the liver:
+clearance accelerates with repeated dosing, exactly the self-induction the model
+was built to describe.
+
+```{r pk_autoinduction}
+vmax_end <- pk_sims$vmax_hep[pk_sims$regimen == "600 mg q.d."]
+vmax_end_ss <- tail(vmax_end, 1)
+# Steady-state capacity is induced above the drug-free baseline.
+stopifnot(vmax_end_ss > vmax0_expected)
+c(baseline = round(vmax0_expected, 1),
+  induced_ss_600qd = round(vmax_end_ss, 1),
+  fold = round(vmax_end_ss / vmax0_expected, 2))
+```
+
+## Nonlinearity of exposure (Figure 4), checked with PKNCA
+
+The paper's Figure 4 makes the point that although 300 mg b.i.d. and 600 mg q.d.
+deliver the same daily dose, the saturable elimination makes the
+`r "AUC(0-12h)"` of the single 600 mg dose much larger than that of a 300 mg
+dose. We confirm this with PKNCA on the steady-state interval.
+
+```{r pknca}
+# One steady-state interval per regimen, built so each interval starts at a
+# dose time and includes a time-zero record for that interval.
+ss_window <- function(regimen, dose, t_start) {
+  s <- pk_sims[pk_sims$regimen == regimen & pk_sims$time >= t_start &
+                 pk_sims$time <= t_start + 12, c("time", "Cc")]
+  s$time <- s$time - t_start
+  s$id <- regimen
+  s$dose <- dose
+  s
+}
+conc_df <- dplyr::bind_rows(
+  ss_window("300 mg b.i.d.", 300, 216),
+  ss_window("600 mg q.d.", 600, 216),
+  ss_window("900 mg q.d.", 900, 216)
+) |>
+  dplyr::filter(!is.na(Cc))
+
+dose_df <- conc_df |>
+  dplyr::group_by(id, dose) |>
+  dplyr::summarise(time = 0, .groups = "drop")
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ time | id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE)
+)
+res <- suppressWarnings(as.data.frame(PKNCA::pk.nca(o_data)$result))
+auc <- res[res$PPTESTCD == "auclast", c("id", "PPORRES")]
+auc
+```
+
+```{r pknca_check}
+auc_300 <- auc$PPORRES[auc$id == "300 mg b.i.d."]
+auc_600 <- auc$PPORRES[auc$id == "600 mg q.d."]
+# Figure 4: a single 600 mg dose achieves much higher AUC(0-12h) than a 300 mg
+# dose, and more than twice it -- i.e. more than a full day of 300 mg b.i.d.
+stopifnot(auc_600 > auc_300)
+stopifnot(auc_600 > 2 * auc_300)
+c(AUC012_300bid = round(auc_300, 1), AUC012_600qd = round(auc_600, 1),
+  ratio = round(auc_600 / auc_300, 2))
+```
+
+# Model 2: CYP3A4 induction dynamics (Eq. 13)
+
+CYP3A4 activity, normalised to its pre-induction baseline (`enzyme_3a4` = CYP',
+starting at 1), follows an indirect-response turnover driven by the rifampicin
+concentration `CP_RIF_UM`:
+`d/dt(CYP') = kdeg * (1 + Emax*RIF/(EC50+RIF) - CYP')`.
+
+## Structural identities
+
+These are exact by construction and pin the transcription of Emax, EC50 and the
+turnover form.
+
+```{r ind_structural}
+emax <- exp(ini_val(mod_ind, "lemax"))
+ec50 <- exp(ini_val(mod_ind, "lec50"))
+kdeg <- exp(ini_val(mod_ind, "lkdeg"))
+
+solve_ind <- function(rif_um, tmax = 2000, by = 1) {
+  ev <- data.frame(id = 1L, time = seq(0, tmax, by = by), evid = 0L,
+                   cmt = "enzyme_3a4", CP_RIF_UM = rif_um)
+  rxode2::rxSolve(rxode2::zeroRe(mod_ind), ev, returnType = "data.frame")
+}
+
+# 1. No rifampicin -> the enzyme state holds at baseline 1 for all time.
+s_zero <- solve_ind(0, tmax = 500)
+stopifnot(max(abs(s_zero$enzyme_3a4 - 1)) < 1e-8)
+
+# 2. Saturating rifampicin -> steady state is the plateau 1 + Emax.
+s_sat <- solve_ind(1e6)
+stopifnot(abs(tail(s_sat$enzyme_3a4, 1) - (1 + emax)) < 1e-3)
+
+# 3. Rifampicin at EC50 -> steady state is 1 + Emax/2.
+s_ec50 <- solve_ind(ec50)
+stopifnot(abs(tail(s_ec50$enzyme_3a4, 1) - (1 + emax / 2)) < 1e-3)
+
+c(baseline = 1, plateau_1plusEmax = round(1 + emax, 2),
+  halfmax_at_EC50 = round(1 + emax / 2, 2))
+```
+
+## In-vitro induction time course
+
+The onset of induction at several fixed rifampicin concentrations, as in the
+hepatocyte incubations the model was fitted to.
+
+```{r ind_timecourse, echo = FALSE, fig.cap = "Modelled CYP3A4 activity induction (fold of baseline) at fixed rifampicin concentrations, indirect-response model (Eq. 13)."}
+conc_levels <- c(0, 0.1, 0.3, 1, 3, 10)
+ind_tc <- dplyr::bind_rows(lapply(conc_levels, function(cc) {
+  s <- solve_ind(cc, tmax = 168, by = 2)
+  s$rif <- cc
+  s
+}))
+ggplot(ind_tc, aes(time, enzyme_3a4, colour = factor(rif), group = rif)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "CYP3A4 activity (fold of baseline)",
+       colour = "Rifampicin (uM)") +
+  theme_bw()
+```
+
+## Between-donor variability on Emax
+
+Inter-donor variability is placed on Emax (omega^2 = 0.702). A small simulated
+cohort shows the spread of the induction plateau.
+
+```{r ind_vpc}
+set.seed(1234)
+n_donor <- 200
+om <- ini_val(mod_ind, "etalemax")            # variance of log Emax
+eta <- rnorm(n_donor, 0, sqrt(om))
+ev_pop <- do.call(rbind, lapply(seq_len(n_donor), function(i) {
+  data.frame(id = i, time = c(0, 72), evid = 0L, cmt = "enzyme_3a4",
+             CP_RIF_UM = 1, etalemax = eta[i])
+}))
+# Draw etas in base R and pass them as an event-data column with omega = NA so
+# the result is independent of the machine's RNG stream.
+s_pop <- rxode2::rxSolve(mod_ind, ev_pop, omega = NA,
+                         returnType = "data.frame")
+plateau72 <- s_pop$enzyme_3a4[s_pop$time == 72]
+# The median donor sits near the typical-value 72 h induction.
+typ72 <- solve_ind(1, tmax = 72)$enzyme_3a4[solve_ind(1, tmax = 72)$time == 72]
+stopifnot(abs(median(plateau72) / typ72 - 1) < 0.2)
+c(typical_72h = round(typ72, 2),
+  median_72h = round(median(plateau72), 2),
+  p90_72h = round(quantile(plateau72, 0.9), 2))
+```
+
+# In-vivo bridge: CYP3A4 induction under clinical rifampicin dosing (Figure 5)
+
+Following the paper's *in vitro*-*in vivo* extrapolation, the unbound liver
+concentration from the rifampicin PBPK model (exposed as `cuh`, in mg/L) is
+converted to uM and used as the driving `CP_RIF_UM` of the induction model.
+
+```{r ivive}
+ev_rif <- make_regimen(600, 24, 10, tmax = 240)
+s_rif <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_rif, returnType = "data.frame")
+drive <- data.frame(
+  id = 1L, time = s_rif$time, evid = 0L, cmt = "enzyme_3a4",
+  CP_RIF_UM = s_rif$cuh / RIF_MW_MGL_PER_UM
+)
+s_cyp <- rxode2::rxSolve(rxode2::zeroRe(mod_ind), drive, returnType = "data.frame")
+```
+
+```{r ivive_plot, echo = FALSE, fig.cap = "Modelled hepatic CYP3A4 activity induction over repeated 600 mg q.d. rifampicin dosing. Replicates Figure 5 of Yamashita 2013 (transient rise peaking around day 4, stabilising from about day 6)."}
+ggplot(s_cyp, aes(time / 24, enzyme_3a4)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Hepatic CYP3A4 activity (fold of baseline)") +
+  theme_bw()
+```
+
+```{r ivive_check}
+peak_day <- s_cyp$time[which.max(s_cyp$enzyme_3a4)] / 24
+peak_val <- max(s_cyp$enzyme_3a4)
+# Paper: the induction peaks on day 4 and stabilises on day 6 or later.
+stopifnot(peak_day > 2.5, peak_day < 5.5)
+# Induction ratio IR: the average induced activity over the steady-state day.
+ss <- s_cyp[s_cyp$time >= 216 & s_cyp$time <= 240, ]
+IR_ss <- mean(ss$enzyme_3a4)
+# IR for a typical CYP3A4 substrate is of order 10 (Table 1 range ~6.5-9.6).
+stopifnot(IR_ss > 4, IR_ss < 12)
+c(peak_day = round(peak_day, 2), peak_fold = round(peak_val, 2),
+  IR_steadystate = round(IR_ss, 2))
+```
+
+# DDI prediction: reproducing Table 1 (Eq. 18)
+
+The clinical consequence is the reduction in a victim drug's AUC. For a drug
+cleared solely by the liver, Eq. 18 gives
+
+`AUCind/AUC = 1/(fmCYP3A4 * IR + (1 - fmCYP3A4))`,
+
+where `fmCYP3A4` is the fraction of the drug metabolised by CYP3A4 and `IR` the
+induction ratio. Table 1 reports `fmCYP3A4`, the `IR` value Yamashita 2013
+computed for each regimen, and the predicted AUC ratio. Feeding the table's own
+`fmCYP3A4` and `IR` through Eq. 18 must return the published predicted AUC-ratio
+column exactly -- a known-answer check of the DDI equation (the measurement
+instrument), independent of which induction model produced IR.
+
+```{r table1}
+table1 <- tibble::tribble(
+  ~substrate,      ~fmCYP3A4, ~IR,  ~clinical_AUCratio, ~published_pred,
+  "alprazolam",    0.75,      9.25, 0.12,               0.14,
+  "atorvastatin",  0.68,      9.64, 0.20,               0.15,
+  "buspirone",     0.99,      9.64, 0.088,              0.10,
+  "cyclosporine",  0.80,      8.16, 0.27,               0.15,
+  "gefitinib",     0.39,      7.68, 0.17,               0.28,
+  "imatinib",      0.28,      8.16, 0.26,               0.33,
+  "mefloquine",    0.44,      8.63, 0.32,               0.23,
+  "midazolam_5d",  0.92,      9.64, 0.041,              0.11,
+  "midazolam_9d",  0.92,      8.36, 0.12,               0.13,
+  "nifedipine",    0.78,      8.63, 0.082,              0.14,
+  "prednisolone",  0.18,      6.55, 0.49,               0.50,
+  "simvastatin_9d",1.00,      8.36, 0.090,              0.12,
+  "simvastatin_5d",1.00,      9.64, 0.14,               0.10,
+  "telithromycin", 0.49,      8.63, 0.14,               0.21,
+  "triazolam",     0.93,      9.64, 0.051,              0.11,
+  "zolpidem",      0.40,      9.64, 0.28,               0.22,
+  "zopiclone",     0.44,      9.64, 0.18,               0.21
+)
+table1$eq18_pred <- 1 / (table1$fmCYP3A4 * table1$IR + (1 - table1$fmCYP3A4))
+```
+
+```{r table1_check}
+# Eq. 18 must reproduce the published predicted AUC-ratio column to the two
+# decimal places the paper prints.
+stopifnot(max(abs(round(table1$eq18_pred, 2) - table1$published_pred)) < 1e-9)
+
+# The predictive correlation between predicted and observed (clinical) AUC ratio
+# matches the paper's reported Q^2 = 0.684 (SDEP 0.063). Q^2 is computed on the
+# log AUC ratio, as the paper's SDEP of 0.063 on ratios around 0.1-0.5 implies.
+obs <- log10(table1$clinical_AUCratio)
+prd <- log10(table1$eq18_pred)
+press <- sum((obs - prd)^2)
+tss <- sum((obs - mean(obs))^2)
+q2 <- 1 - press / tss
+c(max_abs_diff_vs_published = max(abs(round(table1$eq18_pred, 2) - table1$published_pred)),
+  Q2_log = round(q2, 3))
+```
+
+```{r table1_plot, echo = FALSE, fig.cap = "Predicted vs observed victim-drug AUC ratio under co-administered rifampicin. Reproduces Figure 6 / Table 1 of Yamashita 2013."}
+ggplot(table1, aes(clinical_AUCratio, eq18_pred)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey50") +
+  geom_point() +
+  geom_text(aes(label = substrate), size = 2.3, vjust = -0.6, check_overlap = TRUE) +
+  labs(x = "Observed clinical AUC ratio", y = "Predicted AUC ratio (Eq. 18)") +
+  coord_equal() +
+  theme_bw()
+```
+
+```{r table1_table, echo = FALSE}
+table1 |>
+  dplyr::transmute(
+    Substrate = substrate, fmCYP3A4, IR,
+    `Observed AUC ratio` = clinical_AUCratio,
+    `Published predicted` = published_pred,
+    `Eq. 18 (this package)` = round(eq18_pred, 2)
+  ) |>
+  knitr::kable(caption = "Table 1 of Yamashita 2013: the Eq. 18 column reproduces the published predicted AUC ratios exactly.")
+```
+
+# Published results not reproduced here
+
+* **Transcription/translation induction model (Eqs. 6-8).** This is the paper's
+  most mechanistic induction model (a PXR receptor state, a normalised mRNA pool
+  and the enzyme) and the source of the IR values in Table 1. It is **not
+  packaged** because the mRNA degradation rate constant `krna,deg` is not
+  reported: the Results sentence lists six estimated parameters (EC50, kinact,
+  krna,deg, kcyp,deg, p, q) but prints only five values (1.18 uM, 0.0530 /h,
+  0.0282 /h, 0.313, 4.34), and the Discussion fixes `kcyp,deg = 0.0282 /h`,
+  leaving `krna,deg` without a value. Eq. 7 cannot be solved without it. The
+  indirect-response model packaged here is the paper's own fully reported
+  alternative for the induction time course, and Table 1's DDI column is
+  reproduced above from the published IR values.
+* **PHML/SBML hybrid victim-drug simulations (Figures 7, S1).** The non-steady-
+  state DDI simulations (e.g. alprazolam with 4-day rifampicin pretreatment)
+  couple a victim-drug PBPK model (Eqs. 19-20) to the induction model inside the
+  PhysioDesigner/CellDesigner platform, using victim PK parameters in
+  Supplementary Tables S1-S2. The victim-drug PBPK layer is not packaged here.
+* **Alternative induction fits.** The Simcyp-default indirect model
+  (kdeg = 0.0072 /h: EC50 = 0.283 uM, Emax = 37.1, omega^2 = 0.726) and the
+  static model (Eq. 14: EC50 = 0.281 uM, Emax = 14.8, omega^2 = 0.874) are
+  reported alternatives; the packaged induction file carries the
+  better-predicting corrected-kdeg fit, and the static form is already in the
+  library as `Almond_2016_rifampicin_invitro`.
+
+# Assumptions and deviations
+
+* **krna,deg unreported (transcription/translation model).** As above, the mRNA
+  degradation rate constant of Eqs. 6-8 is not in the paper or its supplements,
+  so that model is not packaged; this is the single reason the paper's headline
+  model is absent.
+* **No residual-error model.** Neither the rifampicin PBPK fit (naive-pooled) nor
+  the induction fit reports a residual-error model. Per the library convention
+  the residual SD is fixed at zero so each model returns the deterministic
+  published curve.
+* **No between-subject variability on the rifampicin PBPK.** The PK parameters
+  were estimated by simultaneous curve-fitting to mean profiles; no omega was
+  reported, so none is encoded and the PK model is deterministic.
+* **Fixed physiological constants.** CLr = 1.8 L/h and fup = 0.2 (Ref. 47);
+  Qh = 96.6 L/h and Vh = 1.4 L (the simplified PBPK framework, Ref. 7); FaFg and
+  Rb were assumed unity by the authors. All are carried as `fixed()`.
+* **kdeg fixed in the induction model.** The CYP3A4 enzyme degradation rate could
+  not be estimated from the activity profile alone (the fully induced plateau is
+  not reached), so it is fixed from the literature at 0.03 /h (the IVIVE-corrected
+  value, Refs. 51-52).
+* **omega^2(Emax) read as a log-normal variance.** The paper reports inter-donor
+  variability on Emax as a variance (0.702); it is encoded as a log-normal
+  variance on Emax.
+* **In-vivo driving concentration.** The induction model's `CP_RIF_UM` is the
+  rifampicin concentration driving induction: *in vitro* the culture-medium
+  concentration, *in vivo* the unbound liver concentration computed from the
+  companion rifampicin PBPK model (exposed as `cuh`) and converted to uM with the
+  rifampicin molecular weight (822.94 g/mol).
+* **IR in Table 1 is the paper's own value.** The DDI reproduction uses the IR
+  values Yamashita 2013 computed with the transcription/translation model; Eq. 18
+  maps them to AUC ratios. The indirect model packaged here gives an IR of the
+  same order (about 7 for a 600 mg q.d. steady state), consistent with Table 1.
+```

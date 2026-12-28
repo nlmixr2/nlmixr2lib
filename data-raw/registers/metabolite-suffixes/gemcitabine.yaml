@@ -1,0 +1,19 @@
+names:
+- gemcitabine
+role: Gemcitabine drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_gemcitabine`, `peripheral1_gemcitabine`),
+  its cumulative-exposure accumulator `auc_central_gemcitabine` and the associated
+  parameters (`lcl_gemcitabine`, `lvc_gemcitabine`, `Cc_gemcitabine`, drug-effect
+  weight `lw_gemcitabine`, resistance rate `lres_gemcitabine`).
+source_aliases:
+- alias: gem
+  note: '`gem` (deposited Mlxtran code: `cc_gem`, `cl_gem`, `v1_gem`, `q_gem`, `v2_gem`,
+    `w_gem`, `L_gem`).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical gemcitabine sibling-drug suffix
+section: K-PD virtual drug compartments

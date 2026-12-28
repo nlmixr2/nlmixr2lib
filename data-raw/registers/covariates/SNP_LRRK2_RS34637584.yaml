@@ -1,0 +1,24 @@
+names:
+- SNP_LRRK2_RS34637584
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *LRRK2* p.G2019S missense variant (dbSNP
+  rs34637584), the most common monogenic cause of Parkinson's disease. 1 = at least
+  one mutant allele (heterozygous or homozygous carrier); 0 = no mutant allele. Time-fixed
+  per subject (germline genotype).
+reference_category: 0 (no mutant allele).
+source_aliases:
+- alias: G2019S
+  note: '`G2019S` -- Jin 2024 (Methods ''SNP selection'': "SNPs were converted to
+    binary variables with or without at least one mutant allele"; Table S1 row ''G2019S''
+    418 major / 62 heterozygous / 1 minor homozygous; Data S1 `$INPUT` column `G2019S`).
+    Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Jin_2024_parkinson_progression.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. The source paper names the variant
+  by its protein change (G2019S) rather than its rsID; the rsID is the canonical identifier
+  here so a later paper that cites rs34637584 lands on the same column. Distinct from
+  `SNP_LRRK2_RS76904798`, a different LRRK2-region locus tested in the same model.
+gloss: canonical for LRRK2 p.G2019S (rs34637584) mutant-allele carrier indicator
+section: Pharmacogenomic SNPs
