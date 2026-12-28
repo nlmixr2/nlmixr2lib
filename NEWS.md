@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Galley 2022 melatonin ([doi:10.1111/jpi.12830](https://doi.org/10.1111/jpi.12830)) -- semiphysiological saturable first-pass hepatic-extraction model in patients with sepsis (oral liquid) and healthy volunteers (oral capsules).
+- Add Yonekura 2022 astatine-211 ([doi:10.3390/ijms232415966](https://doi.org/10.3390/ijms232415966)) — preclinical targeted alpha-radionuclide therapy in a mouse thyroid-cancer xenograft.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
