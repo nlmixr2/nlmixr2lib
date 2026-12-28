@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hagemann 2022 LEAP2 ([doi:10.1016/j.xcrm.2022.100582](https://doi.org/10.1016/j.xcrm.2022.100582)) -- healthy lean young men.
+- Add Jacobsson 2022 zoliflodacin ([doi:10.3389/fphar.2022.874176](https://doi.org/10.3389/fphar.2022.874176)) -- in vitro hollow fiber infection model against Neisseria gonorrhoeae strain SE600/18 (GyrB S467N).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
