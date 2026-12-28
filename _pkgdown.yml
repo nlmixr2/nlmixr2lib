@@ -16758,6 +16758,8 @@ navbar:
         href: articles/Krippendorff_2012_zalutumumab_cyno.html
       - text: "Zanamivir (Zuo 2020)"
         href: articles/Zuo_2020_zanamivir.html
+      - text: "Zanubrutinib (FDA 2023)"
+        href: articles/FDA_2023_zanubrutinib.html
       - text: "Zanubrutinib (Ou 2021)"
         href: articles/Ou_2021_zanubrutinib.html
       - text: "Zanubrutinib acalabrutinib ibrutinib qsp (Demin 2025)"
@@ -18242,6 +18244,7 @@ articles:
   - articles/FDA_2022_tecovirimat
   - articles/FDA_2022_upadacitinib
   - articles/FDA_2023_avapritinib
+  - articles/FDA_2023_zanubrutinib
   - articles/FDA_2024_selpercatinib
   - articles/FDA_2024_trastuzumabDeruxtecan
   - articles/Facius_2018_roflumilast

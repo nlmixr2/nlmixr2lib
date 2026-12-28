@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2021 avapritinib (Ayvakit, NDA 212608 /S-006 and /S-007) population PK (`FDA_2021_avapritinib`), grade >= 3 TEAE Gompertz TTE (`FDA_2021_avapritinib_teae`), and morphologic time-to-response piecewise-Gompertz TTE (`FDA_2021_avapritinib_mttr`) models -- healthy adult volunteers and adults with GIST or systemic mastocytosis (registers `TUMTP_SM`, `TUMTP_SM_AHN`, `TUMTP_MAST_CELL_LEUK`, `STUDY_BLU285_0105`, `STUDY_BLU285_2101_2202`, `STUDY_BLU285_1101`, and `prob_morphologic_response`).
+- Add FDA 2023 zanubrutinib population PK model (NDA 213217-S007, January 19, 2023; sponsor-fitted update to `Ou_2021_zanubrutinib` adding Phase 3 CLL/SLL studies BGB-3111-304 and BGB-3111-305) -- healthy volunteers and adults with B-cell malignancies.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
