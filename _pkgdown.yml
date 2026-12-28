@@ -13868,6 +13868,8 @@ navbar:
         href: articles/DominguezMore_2024_rutin_physalis.html
       - text: "Rutin rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "Ruxolitinib (Isberner 2021)"
+        href: articles/Isberner_2021_ruxolitinib.html
       - text: "Ruxolitinib (Tachet 2026)"
         href: articles/Tachet_2026_ruxolitinib.html
       - text: "Ruxolitinib ae auc24 (Tachet 2026)"
@@ -19585,6 +19587,7 @@ articles:
   - articles/Irby_2025_elranatamab
   - articles/Irie_2021_favipiravir
   - articles/IrurzunArana_2020_interferon_alfa_2b_melanoma
+  - articles/Isberner_2021_ruxolitinib
   - articles/Isbister_2015_snake_antivenom
   - articles/Ishibashi_2024_ensitrelvir
   - articles/Ishihara_2020_piperacillin_tazobactam

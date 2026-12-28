@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sancho-Araiz 2021 E7 long-peptide antigen + poly(I:C) + anti-PD-1 semi-mechanistic K-PD immuno-oncology QSP model ([doi:10.3390/cancers13205049](https://doi.org/10.3390/cancers13205049)) -- female C57BL/6J mice bearing non-inflamed (cold) subcutaneous TC-1/A9 tumors.
+- Add Isberner 2021 ruxolitinib ([doi:10.1007/s00280-021-04351-w](https://doi.org/10.1007/s00280-021-04351-w)) -- adults with acute and chronic graft-versus-host disease after allogeneic hematopoietic stem cell transplantation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
