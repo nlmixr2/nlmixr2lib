@@ -1,0 +1,22 @@
+names:
+- DOSE_MOSNODENVIR_MG
+type: continuous
+scope: specific
+units: mg
+description: Nominal mosnodenvir dose per administration (mg), carried as a covariate
+  because relative bioavailability and, for the oral solution, the absorption rate
+  constant depend on the dose itself. Set it to the dose record's `amt`; time-varying
+  across loading and maintenance phases and across study periods.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- "the nominal dose in mg" in Goeyvaerts 2026 Supplement Table S2
+    note.'
+  from: bullet
+example_models: Goeyvaerts_2026_mosnodenvir.R
+notes: 'Reference: Enters the fasted oral-solution / fasted-tablet relative bioavailability
+  as `1 - DOSE_MOSNODENVIR_MG / (400 + DOSE_MOSNODENVIR_MG)` (Imax fixed 1, ID50 fixed
+  400 mg) and the fasted-solution Ka as `(DOSE_MOSNODENVIR_MG / 400)^-0.152` (Goeyvaerts
+  2026 Supplement Table S2 note); no effect for the fed tablet or the fasted capsule.
+  Member of the `DOSE_<drug>_<units>` family.'
+gloss: canonical for the administered mosnodenvir oral dose in milligrams
+section: Drug exposure metrics

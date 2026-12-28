@@ -1,0 +1,6 @@
+names:
+- 7dm
+role: 7-desmethyl-agomelatine metabolite of agomelatine (Xie 2019).
+example_models: Xie_2019_agomelatine.R
+gloss: canonical 7-desmethyl-agomelatine suffix
+section: Metabolite / sibling-drug / payload suffixes

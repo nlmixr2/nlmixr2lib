@@ -1,0 +1,18 @@
+names:
+- lkm
+type: log-transformed-pk
+role: Log of the concentration at half the maximal rate of a saturable elimination.
+  Pairs with `lvmax`. A constant of one named process takes a suffix (`lkm_<process>`).
+source_aliases:
+- alias: Km
+  note: '`Km`, `KM`; Km1 (unreserved).'
+  from: header
+- alias: KM
+  note: '`Km`, `KM`; Km1 (unreserved).'
+  from: header
+example_models:
+- Jager_2011_gemtuzumab.R
+- Kloft_2004_sibrotuzumab.R
+- Svensson_2018_rifampicin.R
+gloss: canonical log-transformed Michaelis-Menten constant
+section: Log-transformed structural PK parameters

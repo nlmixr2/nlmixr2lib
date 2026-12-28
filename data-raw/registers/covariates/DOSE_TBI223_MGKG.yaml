@@ -1,0 +1,18 @@
+names:
+- DOSE_TBI223_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral TBI-223 dose of the record's dose group, in mg/kg
+example_models: Strydom_2024_tbi223_mouse_dog.R
+notes: 'Reference: continuous; the reference is read from the model equations. N/a
+  -- threshold-selected categorical bioavailability in `Strydom_2024_tbi223_mouse_dog.R`
+  (Appendix A Table 1A: `< 100` mg/kg takes `F25 = 0.638`, `100 to < 250` takes `F100
+  = 0.317`, `250 to < 500` takes `F250 = 0.150`, `>= 500` takes `F500 = 0.0955`).
+  Selects the dose-level bioavailability (Appendix A Table 1A F25 / F100 / F250 /
+  F500 mg/kg). Doses below 100 mg/kg take F25, below 250 take F100, below 500 take
+  F250, and 500 or more take F500. Not used for intravenous doses into central. Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`,
+  `DOSE_MTX_MGM2`).'
+gloss: canonical for oral TBI-223 dose of the record's dose group
+section: Inflammation markers

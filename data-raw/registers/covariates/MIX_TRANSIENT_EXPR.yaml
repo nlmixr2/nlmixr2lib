@@ -1,0 +1,33 @@
+names:
+- MIX_TRANSIENT_EXPR
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for the transgene-expression
+  phenotype after an AAV gene therapy. 1 = subject in the transient-production subpopulation,
+  whose productive transgene moves reversibly into a non-productive state so that
+  expressed protein peaks, drops sharply and then declines slowly (biexponential profile);
+  0 = subject in the constant-production subpopulation (monoexponential slow decline).
+  Not a measured covariate -- the latent class index of a NONMEM `$MIX` block. Time-fixed
+  per subject.
+reference_category: 0 (constant production; the majority class).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- Wojciechowski 2025 ESM control stream run57.mod (`IF (MIXNUM.EQ.1)`
+    sets the transition rate constants to 0; subpopulation 2 carries them); `MIX_TRANSIENT_EXPR
+    = as.integer(MIXNUM == 2)`.'
+  from: header
+example_models: Wojciechowski_2025_fidanacogeneElaparvovec.R
+notes: Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Population probability of `MIX_TRANSIENT_EXPR = 1` is recorded per model in `covariateData[[MIX_TRANSIENT_EXPR]]$notes`;
+  in Wojciechowski 2025 it is `1 - exp(0.945)/(1 + exp(0.945)) = 0.280` (Table 2 log-odds
+  0.945; 95% CI 17.8-40.7%). For population simulation draw `MIX_TRANSIENT_EXPR ~
+  Bernoulli(0.280)` per subject. Concomitant corticosteroids (given for suspected
+  immune-related liver-enzyme rises) were associated with a 4.97-fold faster transition,
+  suggesting an immune-mediated loss of expression, but the effect was not retained.
+  General scope because transient-vs-durable expression is expected to recur across
+  gene-therapy expression models.
+gloss: 'canonical for binary mixture-model class indicator: transient vs constant
+  transgene expression after gene therapy'
+section: Occasion / period (IOV)

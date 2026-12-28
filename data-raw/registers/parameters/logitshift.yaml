@@ -1,0 +1,26 @@
+names:
+- logitshift
+type: paper-named-param
+role: 'In a proportional-odds model whose cumulative logits are scaled by a disease-progression
+  multiplier `DP` (1 at the reference time, falling toward `1 - Emax`), `logitshift`
+  is the logit value every cumulative logit is pulled toward as `DP` falls: `logit
+  P(Y <= m) = logitshift - (logitshift - L_m) * DP`, with `L_m = logite0 + logitstep1
+  + ... + logitstep<m>` the reference-time cumulative logits. Without it, multiplying
+  the logits by `DP` would only shrink them toward 0 (probability 0.5); the shift
+  sets where they converge. Unitless, logit scale.'
+source_aliases:
+- alias: SHIFT
+  note: '`SHIFT` -- Park 2021 Equation 2 and Table 3, written on the upper tail as
+    `logit P(mRS >= m) = (SHIFT + sum beta_k) * DP - SHIFT`; the two forms are algebraically
+    identical with `L_m = -(beta_1 + ... + beta_(m+1))`.'
+  from: bullet
+example_models: Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'Shares the threshold parameters `logite0` / `logitstep<m>` of the library''s
+  proportional-odds convention; only the shift is new. Positive in the founding model
+  because recovery moves probability toward the LOWER (better) grades; a model of
+  a worsening disease on the same convention would carry a negative shift. Not a placebo
+  or drug intercept (`logit_placebo`): it enters only through `1 - DP` and has no
+  effect at the reference time.'
+gloss: canonical parallel translation of the cumulative logits under a disease-progression
+  multiplier
+section: Paper-named mechanistic parameters

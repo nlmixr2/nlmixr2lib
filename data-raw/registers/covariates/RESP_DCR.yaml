@@ -1,0 +1,40 @@
+names:
+- RESP_DCR
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of disease control by RECIST criteria at a protocol-defined
+  early on-treatment assessment, 1 = the patient's best response is complete response
+  (CR), partial response (PR) or stable disease (SD); 0 = progressive disease (PD).
+  This is the standard "disease control rate" (DCR) dichotomisation of the RECIST
+  response categorical -- the CR/PR/SD-versus-PD contrast -- as distinct from the
+  responder contrast (`RESP_RESPONDER`, CR/PR versus everything else) and the stable-disease
+  flag (`RESP_SD`). Time-fixed at the assessment used by the source model; record
+  the assessment week in `covariateData[[RESP_DCR]]$notes` because the DCR landmark
+  differs between papers (week 8 in Claret 2014; end-of-induction re-baseline elsewhere).
+reference_category: 0 (progressive disease, PD).
+source_aliases:
+- alias: DCR
+  note: '`DCR` -- Claret 2014 (J Clin Pharmacol 54(3):253-257) Table 2 and Table 3
+    covariate row label; the paper defines it in Methods as "CR + PR + SD versus PD
+    (dichotomic, disease control rate, DCR)". Coded 1/0.'
+  from: bullet
+- alias: DC
+  note: '`DC` / `DISCTRL` -- common NONMEM column-name variants for a disease-control
+    flag.'
+  from: bullet
+example_models:
+- Claret_2014_DCR_OS_nsclc.R
+- Claret_2014_DCR_PFS_nsclc.R
+notes: Fourth member of the `RESP_<contrast>` family (`RESP_SD`, `RESP_NONPDCR`, `RESP_RESPONDER`,
+  `RESP_DCR`) that decomposes the RECIST response categorical into binary flags under
+  the count-covariate-decomposed-to-binary policy. All four share the same underlying
+  source RECIST-response column and differ only in where the categorical is cut and
+  which category is the reference; a paper's published coefficient is defined on exactly
+  one cut, so the flags are not interchangeable and cannot be derived from one another.
+  `RESP_DCR` is the logical complement of a progressive-disease flag (`RESP_DCR =
+  1 - as.integer(response == "PD")`) and is NOT the complement of `RESP_RESPONDER`
+  (patients with SD have `RESP_DCR = 1` and `RESP_RESPONDER = 0`). Derive from a RECIST
+  response column with `RESP_DCR = as.integer(response %in% c("CR", "PR", "SD"))`.
+gloss: canonical for RECIST disease-control (CR, PR or SD vs PD) indicator
+section: Oncology

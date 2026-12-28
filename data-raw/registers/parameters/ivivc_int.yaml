@@ -1,0 +1,31 @@
+names:
+- ivivc_int
+- ivivc_slope
+- ivivc_tshift
+type: paper-named-param
+role: 'The three signed or identity-anchored factors of a Levy-type IVIVC time-scaling
+  function, `rvivo(t) = ivivc_int + ivivc_slope * rvitro(tt)`, `tt = ivivc_tshift
+  + ivivc_tscale * t^ivivc_tshape`: `ivivc_int` (`a1`, intercept, fraction released),
+  `ivivc_slope` (`a2`, slope, unitless) and `ivivc_tshift` (`b1`, time shift, in vitro
+  time). Identity values are 0, 1 and 0. Carried untransformed because `a1` and `b1`
+  can be negative (the Gomeni 2019 control stream bounds `B1` in (-5, 5)).'
+source_aliases:
+- alias: a1
+  note: '`a1` / `A1`, `a2` / `A2`, `b1` / `B1` -- Gomeni 2019 Eq. 3 / Eq. 10, Table
+    S3 and NONMEM control stream (''intercept'', ''slope'', ''time-shifting'').'
+  from: bullet
+- alias: AbsScale
+  note: '`AbsScale` (`ivivc_slope`) and `Tshift` (`ivivc_tshift = -Tshift`, because
+    Eq. 5 subtracts it) -- Kushwah 2021 Eq. 5 and Section 3.3.3, Phoenix WinNonlin
+    IVIVC Toolkit notation `Fabs = AbsScale * Diss(Tscale * Tvivo - Tshift)`.'
+  from: bullet
+example_models:
+- Gomeni_2019_methylphenidate_ivivc.R
+- Kushwah_2021_rivaroxaban.R
+notes: 'Ratified by the maintainers 2026-11-25 with `livivc_tscale` / `livivc_tshape`.
+  Where a control stream applies the linear factors to the UNRELEASED fraction rather
+  than to the released fraction of the printed equation (Gomeni 2019: `FA = A1 + A2*VV`
+  with `VV` the unreleased fraction), follow the code and say so in the model: the
+  two forms agree only at the identity.'
+gloss: canonical IVIVC linear intercept, linear slope and time shift
+section: Paper-named mechanistic parameters

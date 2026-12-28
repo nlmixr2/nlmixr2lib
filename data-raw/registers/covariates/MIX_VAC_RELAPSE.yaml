@@ -1,0 +1,56 @@
+names:
+- MIX_VAC_RELAPSE
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from the Parra-Guillen
+  2013 cancer-vaccine tumor-dynamics model. 1 = subject classified to the relapser
+  subpopulation (transient vaccine-elicited inhibitory signal, SVAC degradation rate
+  k2 = k1 estimated; tumor regrowth observed after initial response; estimated population
+  probability 1 - P(1) = 0.156 in Parra-Guillen 2013 Table I row 'P(1) = 0.844 FIX');
+  0 = subject classified to the responder / cure subpopulation (permanent vaccine-elicited
+  inhibitory signal, SVAC degradation rate k2 = 0 FIX; complete tumor regression maintained
+  for the duration of the experiment). Not a measured clinical covariate -- the mixture
+  assignment is the per-subject latent-class index from a NONMEM `$MIXTURE` block
+  (Parra-Guillen 2013 Methods 'Data Evaluation, Biological Assumptions and Mathematical
+  Model' subsection bullet (e); Discussion 'A challenge when using a mixture model'
+  paragraph). Time-fixed per subject.
+reference_category: 0 (responder / cure subpopulation; majority class at 84.4 % in
+  the Parra-Guillen 2013 source cohort and assumed equal in the Medina-Echeverz 2014
+  IL-12 applicability cohort).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Parra-Guillen 2013
+    estimation run (component 1 = responder / cure subpop with P(1) = 0.844 FIX, component
+    2 = relapser subpop); the binary indicator is `MIX_VAC_RELAPSE = as.integer(MIXTURE
+    == 2)` (orientation flipped from the NONMEM convention so the named state corresponds
+    to the deviation from the dominant cure phenotype, following the Schindler 2017
+    / Tsuji 2017 MIX_* naming pattern).'
+  from: header
+example_models:
+- ParraGuillen_2013_cyaaE7.R
+- ParraGuillen_2013_il12.R
+notes: 'P(1) = 0.844 was obtained from a sub-analysis of only the 4 / 7 / 11-day post-inoculation
+  vaccine-administration groups (where tumor-size-induced resistance had not yet emerged);
+  it was held fixed during the full-cohort and IL-12 re-estimations because the resistance
+  term in later vaccine-administration arms masked the true mixture proportion (Discussion
+  p. 803). For typical-value simulation set `MIX_VAC_RELAPSE = 0` (dominant cure phenotype,
+  complete tumor regression; Figure 3 ''light grey'' individual predictions) or `MIX_VAC_RELAPSE
+  = 1` (relapser phenotype, tumor regrowth; Figure 3 ''dark grey'' individual predictions).
+  For population simulation, draw `MIX_VAC_RELAPSE ~ Bernoulli(1 - 0.844) = Bernoulli(0.156)`
+  per subject. Discussion p. 803 notes the mixture is empirical: ''no statistical
+  differences on tumour size at the moment of vaccine administration were found between
+  both populations (p > 0.05)''. The cure semantics (''a sub-population of mice able
+  to trigger only a temporal tumour response was postulated to describe the relapse
+  observed in a few mice... the vaccine is able to trigger a permanent immune response
+  (probably mediated by memory T-cells) in the cured mouse population, but no in all
+  the mice'') are tied to immune-memory immunotherapy specifically and may not generalise
+  to cytotoxic-chemotherapy relapse mixtures, so scope is `specific`. Future immunotherapy
+  / vaccine / oncolytic-virus papers that share the same cure-vs-relapse dichotomy
+  at the level of a vaccine-elicited inhibitory signal degradation rate may extend
+  this entry; mixture indicators from unrelated dichotomies (e.g., fast-acquired-resistance
+  vs slow-acquired-resistance to cytotoxic chemotherapy) should register a new canonical
+  name.'
+gloss: 'canonical for binary mixture-model class indicator: tumor-relapse vs cure
+  subpopulation after a single-dose immunotherapy / vaccine'
+section: Occasion / period (IOV)
