@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Minuto 2022 lidocaine ([doi:10.3389/fvets.2022.984108](https://doi.org/10.3389/fvets.2022.984108)) -- healthy adult horses.
+- Add Chabert 2022 cefoxitin population PK ([doi:10.1186/s13613-022-01059-9](https://doi.org/10.1186/s13613-022-01059-9)) -- critically ill adults with cefoxitin-susceptible ESBL-producing Enterobacterales infections, with piecewise clearance by continuous RRT status and Cockcroft-Gault IBW creatinine clearance.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
