@@ -121,7 +121,7 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
     emax <- 13.2
     label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75; paper: Emax; 0-170 scale (unitless)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
 
-    lkpbo <- log(0.325)
+    lkplacebo <- log(0.325)
     label("Log onset rate constant of the placebo response; paper: K; back-transform 0.325 /week (1/week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
 
     e_score_womac_function_emax <- 0.0140
@@ -143,7 +143,7 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
     emax_i <- emax * (1 + e_score_womac_function_emax * (SCORE_WOMAC_FUNCTION - 83.75)) + eta_study_emax
 
     # eMethods 3 Equation 3; ETA(2) exponential.
-    kpbo <- exp(lkpbo + eta_study_lkpbo)
+    kpbo <- exp(lkplacebo + eta_study_lkpbo)
 
     # eMethods 3 Equation 1: the arm-mean score falls from its baseline.
     womacfunction <- SCORE_WOMAC_FUNCTION - emax_i * (1 - exp(-kpbo * time))

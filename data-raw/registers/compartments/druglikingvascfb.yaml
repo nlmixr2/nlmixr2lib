@@ -1,0 +1,21 @@
+names:
+- druglikingvascfb
+role: 'Period-corrected drug liking maximum-effect (Emax) visual analog scale (VAS)
+  score output for opioid abuse-liability / blockade PD models. The endpoint is a
+  CHANGE score: the pre-challenge VAS value is subtracted from the maximum value recorded
+  after a fixed opioid challenge, so the state is a difference on the VAS scale rather
+  than an absolute reading. Use `druglikingvascfb` whenever the paper''s own equation
+  targets the period-corrected (change) quantity; a future model fitting the ABSOLUTE
+  drug liking VAS reading should register a companion `druglikingvas`, exactly as
+  `das28` and `das28cfb` are separated.'
+example_models: Walsh_2024_buprenorphine_drugLiking.R
+notes: The `cfb` suffix follows the `das28` / `das28cfb` precedent for marking a change-from-baseline
+  variant, and the lowercase run-together form follows `das28` / `d_updrs`. Note the
+  deliberate distinction from the metabolite-suffix token `vas` (canonical vascular-pool
+  suffix, Ayyar 2024 PBPK) -- the full `druglikingvascfb` name avoids that collision,
+  which is why a bare `vas` observation variable must never be used for a VAS score.
+  Walsh 2024 bounds the logit transformation at -1 to 52 (not 0 to 100) because the
+  period-corrected bipolar score is a change from a neutral 50, so 52 is just above
+  the largest attainable increase.
+gloss: canonical period-corrected drug liking VAS change-score output compartment
+section: Abuse-liability and opioid-withdrawal clinical scores

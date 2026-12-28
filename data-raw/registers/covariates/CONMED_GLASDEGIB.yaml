@@ -1,0 +1,28 @@
+names:
+- CONMED_GLASDEGIB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is in a glasdegib-containing treatment arm (glasdegib added
+  to a chemotherapy backbone such as low-dose cytarabine (LDAC) or decitabine); 0
+  = subject is in the chemotherapy-backbone-alone comparator arm (no glasdegib). Glasdegib
+  is an oral smoothened (SMO) inhibitor of the Hedgehog signaling pathway, approved
+  in the United States in combination with LDAC for older adults with newly diagnosed
+  AML who are ineligible for intensive chemotherapy.
+reference_category: 0 (LDAC alone or chemotherapy-backbone-alone comparator arm).
+  In `Lin_2020_glasdegib_treatment.R` the reference is the LDAC alone arm (BRIGHT
+  AML 1003 Phase 2). In `Lin_2020_glasdegib_decitabine.R` the reference is also LDAC
+  alone, paired with `CONMED_DECITABINE` to identify the three-arm structure of the
+  exploratory pooled analysis.
+example_models:
+- Lin_2020_glasdegib_treatment.R
+- Lin_2020_glasdegib_decitabine.R
+notes: Specific scope because the only source is the BRIGHT AML 1003 trial (Lin 2020).
+  Auto-approved member of the `CONMED_<INN>` family. The Lin 2020 treatment-response
+  equation uses LDAC_alone as the binary covariate (1 = LDAC alone, 0 = glasdegib
+  + LDAC) with parameter `theta_ldac_alone = 1.376`; the canonical-column form (1
+  = glasdegib + LDAC) preserves the published value via the in-model `1 - CONMED_GLASDEGIB`
+  mapping rather than refitting the parameter against a re-encoded covariate.
+gloss: canonical for concomitant glasdegib (smoothened inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

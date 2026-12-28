@@ -1,0 +1,476 @@
+---
+title: "Daptomycin 2 min injection vs 30 min infusion (Chakraborty 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daptomycin 2 min injection vs 30 min infusion (Chakraborty 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chakraborty_2009_daptomycin"))$reference`
+* Description (fitted model): `r rxode2::rxode(readModelDb("Chakraborty_2009_daptomycin"))$description`
+* Description (renal simulation variant): `r rxode2::rxode(readModelDb("Chakraborty_2009_daptomycin_renal"))$description`
+* Article: <https://doi.org/10.1093/jac/dkp155>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2692502/>
+
+The paper contributes two model files:
+
+* `Chakraborty_2009_daptomycin` -- the population PK model fitted to both
+  Phase I studies (Supplementary Table S2).
+* `Chakraborty_2009_daptomycin_renal` -- the same model with typical
+  clearance re-parameterised on Cockcroft-Gault creatinine clearance, which
+  the authors used to predict Cmax for the two regimens in renal impairment.
+  The CLCR slope was taken from Dvorchik 2004 and was not estimated in this
+  paper.
+
+# Population
+
+Two randomised Phase I studies in healthy adults aged 18-45 years were run at
+one UK site. Study 1 was a single-dose, two-period crossover: 16 subjects
+(8 male; mean age 26.3 years, mean weight 71.98 kg; 15 Caucasian, 1 mixed
+race) received 6 mg/kg daptomycin as a 30 min iv infusion and as a 2 min iv
+injection, separated by a 5 day washout; 15 completed both periods and form
+the PK population. Study 2 was a placebo-controlled, parallel-group,
+multiple-dose study: 24 subjects (21 male, all Caucasian) received 6 mg/kg
+(n = 12, mean weight 74.79 kg), 4 mg/kg (n = 8, mean weight 81.99 kg) or
+placebo (n = 4) as a 2 min iv injection once daily for 7 days. Inclusion
+required a Cockcroft-Gault CLCR above 70 mL/min (Study 1) or 80 mL/min
+(Study 2) and a weight of 50-80 kg (women) or 60-90 kg (men). Plasma was
+assayed by HPLC (LLOQ 3 mg/L). Demographics are from the Results section
+"Study populations".
+
+The same information is available programmatically via
+`readModelDb("Chakraborty_2009_daptomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two-compartment, linear disposition, zero-order input of estimated duration D1 | n/a | Methods, "Compartmental analysis"; Table S2 |
+| `CL = theta_CL * exp(eta_CL)` (log-normal IIV, all parameters) | n/a | Methods, first equation |
+| `lcl` | log(0.0110 L/min) | Table S2, CL |
+| `lvc` | log(4.79 L) | Table S2, V1 (or Vc) |
+| `lq` | log(0.0428 L/min) | Table S2, Q (or CLd) |
+| `lvp` | log(2.98 L) | Table S2, V2 (or Vt) |
+| `ld1_ivinf` | log(28.0 min) | Table S2, D1 (infusion) |
+| `ld1_ivpush` | log(2.35 min) | Table S2, D1 (injection) |
+| `etalcl` | 0.0196 | Table S2, CL eta |
+| `etalvc_ivinf` | 0.0474 | Table S2, V1 eta |
+| `etalvc_ivpush` | 0.0612 | Table S2 footnote, V1 variance for the injection regimen |
+| `etalvp` | 0.0162 | Table S2, V2 eta |
+| `etaiov_cl_1`, `etaiov_cl_2` | 0.00253 | Table S2 footnote, inter-occasion variance for CL |
+| `propSd` | sqrt(0.0175) = 0.1323 | Table S2, residual variability |
+| `e_crcl_cl` (renal variant only) | 0.00514, fixed | Results equation `CL = 0.011 + 0.00514(CLCR - 91.2)/60`, citing Dvorchik 2004 |
+
+# Typical-value Cmax predicted by the authors
+
+The paper reports the model-predicted Cmax of a single 6 mg/kg dose as
+86.6 mg/L for the 2 min injection and 76.4 mg/L for the 30 min infusion, and,
+with the CLCR re-parameterisation, 86.57 / 86.62 / 86.66 mg/L (injection) and
+76.58 / 77.13 / 77.5 mg/L (infusion) at CLCR 80, 50 and 30 mL/min. The paper
+does not state the body weight; a 70 kg subject (420 mg) reproduces all eight
+values, and the ratio of the two regimens does not depend on the dose at all.
+
+```{r typical-cmax}
+mod <- rxode2::rxode2(readModelDb("Chakraborty_2009_daptomycin"))
+mod_renal <- rxode2::rxode2(readModelDb("Chakraborty_2009_daptomycin_renal"))
+mod_typ <- rxode2::zeroRe(mod)
+mod_renal_typ <- rxode2::zeroRe(mod_renal)
+
+typical_cmax <- function(model, regimen, crcl = NA_real_, dose = 6 * 70) {
+  d1 <- if (regimen == 1) 2.35 else 28.0
+  obs_t <- sort(unique(c(seq(0, 120, by = 0.05), d1)))
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, obs_t),
+    evid = c(1L, rep(0L, length(obs_t))),
+    amt = c(dose, rep(0, length(obs_t))),
+    rate = c(-2, rep(0, length(obs_t))),
+    cmt = "central",
+    REGIMEN_IVPUSH = regimen,
+    OCC = 1L
+  )
+  if (!is.na(crcl)) ev$CRCL <- crcl
+  s <- rxode2::rxSolve(model, ev, returnType = "data.frame")
+  max(s$Cc)
+}
+
+cmax_tab <- tibble::tribble(
+  ~model, ~CRCL, ~regimen, ~published,
+  "fitted", NA, 1, 86.6,
+  "fitted", NA, 0, 76.4,
+  "renal", 80, 1, 86.57,
+  "renal", 50, 1, 86.62,
+  "renal", 30, 1, 86.66,
+  "renal", 80, 0, 76.58,
+  "renal", 50, 0, 77.13,
+  "renal", 30, 0, 77.5
+)
+cmax_tab$simulated <- mapply(
+  function(m, cr, rg) {
+    typical_cmax(if (m == "fitted") mod_typ else mod_renal_typ, rg, cr)
+  },
+  cmax_tab$model, cmax_tab$CRCL, cmax_tab$regimen
+)
+cmax_tab <- cmax_tab |>
+  dplyr::mutate(
+    regimen = ifelse(regimen == 1, "2 min iv injection", "30 min iv infusion"),
+    pct_diff = 100 * (simulated - published) / published
+  )
+
+cmax_tab |>
+  dplyr::mutate(simulated = round(simulated, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Model" = model,
+    "CLCR (mL/min)" = CRCL,
+    "Regimen" = regimen,
+    "Published Cmax (mg/L)" = published,
+    "Simulated Cmax (mg/L)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value Cmax after 6 mg/kg (70 kg), packaged model vs Chakraborty 2009 Results.")
+
+# Deterministic solves: the only differences are rounding of the printed
+# parameters, so the gate is tight.
+stopifnot(all(abs(cmax_tab$pct_diff) < 0.5))
+
+# The headline claim: Cmax after the injection is less than 15% higher.
+ratio_fitted <- cmax_tab$simulated[1] / cmax_tab$simulated[2]
+stopifnot(abs(ratio_fitted / (86.6 / 76.4) - 1) < 0.005, ratio_fitted < 1.15)
+
+# At CLCR = 91.2 mL/min the renal variant reduces exactly to the fitted model.
+stopifnot(
+  abs(typical_cmax(mod_renal_typ, 1, 91.2) - cmax_tab$simulated[1]) < 1e-6,
+  abs(typical_cmax(mod_renal_typ, 0, 91.2) - cmax_tab$simulated[2]) < 1e-6
+)
+```
+
+The infusion values match to the second decimal. The injection values are
+about 0.1% below the published ones, consistent with the printed D1 of
+2.35 min being rounded.
+
+# Virtual cohorts
+
+The observed data are not public. Virtual subjects receive the per-kg doses
+of each study; body weight is drawn from a normal distribution with the
+published arm mean and SD and redrawn until it falls within the inclusion
+band (60-90 kg; 50-90 kg in the mixed-sex Study 1). The model has no weight
+covariate, so weight only scales the dose. Each simulated arm uses its own
+subjects, so the crossover is represented by two parallel arms.
+
+```{r cohort}
+set.seed(2009)
+rxode2::rxSetSeed(2009)
+
+draw_wt <- function(n, mean, sd, lo, hi) {
+  w <- stats::rnorm(n, mean, sd)
+  bad <- w < lo | w > hi
+  while (any(bad)) {
+    w[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- w < lo | w > hi
+  }
+  w
+}
+
+# Study 1: single 6 mg/kg dose; samples at end of dosing and 15, 30 min,
+# 1, 1.5, 2, 4, 6, 8, 12, 24 and 36 h after it (plus 15 min after the start
+# of the infusion).
+make_study1 <- function(n, regimen, id_offset) {
+  dur_nom <- if (regimen == 1) 2 else 30
+  obs <- c(0, dur_nom + c(0, 15, 30, 60, 90, 120, 240, 360, 480, 720, 1440, 2160))
+  if (regimen == 0) obs <- c(obs, 15)
+  obs <- sort(unique(obs))
+  wt <- draw_wt(n, 71.98, 10.90, 50, 90)
+  lapply(seq_len(n), function(i) {
+    data.frame(
+      id = id_offset + i,
+      time = c(0, obs),
+      evid = c(1L, rep(0L, length(obs))),
+      amt = c(6 * wt[i], rep(0, length(obs))),
+      rate = c(-2, rep(0, length(obs))),
+      cmt = "central",
+      WT = wt[i],
+      REGIMEN_IVPUSH = regimen,
+      OCC = 1L,
+      arm = if (regimen == 1) "2 min iv injection" else "30 min iv infusion"
+    )
+  }) |>
+    dplyr::bind_rows()
+}
+
+# Study 2: 4 or 6 mg/kg once daily for 7 days as a 2 min injection.
+# Day 1 and day 7 profiles, troughs before the day 4 and day 6 doses.
+make_study2 <- function(n, mgkg, wt_mean, wt_sd, id_offset) {
+  dose_t <- (0:6) * 1440
+  prof <- c(0, 2, 15, 30, 60, 120, 240, 360, 480, 720)
+  obs <- sort(unique(c(
+    prof, 1440, 3 * 1440, 5 * 1440,
+    6 * 1440 + c(prof, 1440, 2160, 2880)
+  )))
+  wt <- draw_wt(n, wt_mean, wt_sd, 60, 90)
+  lapply(seq_len(n), function(i) {
+    dplyr::bind_rows(
+      data.frame(
+        time = dose_t, evid = 1L, amt = mgkg * wt[i], rate = -2
+      ),
+      data.frame(time = obs, evid = 0L, amt = 0, rate = 0)
+    ) |>
+      dplyr::arrange(time, dplyr::desc(evid)) |>
+      dplyr::mutate(
+        id = id_offset + i,
+        cmt = "central",
+        WT = wt[i],
+        REGIMEN_IVPUSH = 1L,
+        # Occasion 1 = days 1-6, occasion 2 = the day 7 profile
+        OCC = ifelse(time < 6 * 1440, 1L, 2L),
+        arm = paste(mgkg, "mg/kg")
+      )
+  }) |>
+    dplyr::bind_rows()
+}
+
+n_arm <- 100L
+events1 <- dplyr::bind_rows(
+  make_study1(n_arm, 1L, 0L),
+  make_study1(n_arm, 0L, 1000L)
+)
+events2 <- dplyr::bind_rows(
+  make_study2(n_arm, 6, 74.79, 13.92, 2000L),
+  make_study2(n_arm, 4, 81.99, 1.14, 3000L)
+)
+stopifnot(
+  !anyDuplicated(unique(events1[, c("id", "time", "evid")])),
+  !anyDuplicated(unique(events2[, c("id", "time", "evid")]))
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim1 <- rxode2::rxSolve(mod, events = events1, keep = c("arm", "WT"),
+                        returnType = "data.frame")
+sim2 <- rxode2::rxSolve(mod, events = events2, keep = c("arm", "WT"),
+                        returnType = "data.frame")
+```
+
+# Replicate Figure 1
+
+```{r figure-1a}
+# Replicates Figure 1(a) of Chakraborty 2009: mean +/- SD, Study 1.
+sim1 |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(m = mean(Cc), s = stats::sd(Cc), .groups = "drop") |>
+  ggplot(aes(time / 60, m, colour = arm)) +
+  geom_errorbar(aes(ymin = m - s, ymax = m + s), width = 0.5) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Time after start of dosing (h)", y = "Daptomycin (mg/L)", colour = NULL,
+       caption = "Replicates Figure 1(a) of Chakraborty 2009 (simulated mean +/- SD).")
+```
+
+```{r figure-1bc}
+# Replicates Figure 1(b) and (c): day 1 and day 7, Study 2.
+sim2 |>
+  dplyr::mutate(
+    day = ifelse(time < 6 * 1440, "Day 1", "Day 7"),
+    tad = ifelse(day == "Day 1", time, time - 6 * 1440) / 60
+  ) |>
+  dplyr::filter((day == "Day 1" & tad <= 24) | day == "Day 7") |>
+  dplyr::group_by(arm, day, tad) |>
+  dplyr::summarise(m = mean(Cc), s = stats::sd(Cc), .groups = "drop") |>
+  ggplot(aes(tad, m, colour = arm)) +
+  geom_errorbar(aes(ymin = m - s, ymax = m + s), width = 0.5) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~day) +
+  labs(x = "Time after start of injection (h)", y = "Daptomycin (mg/L)", colour = NULL,
+       caption = "Replicates Figure 1(b, c) of Chakraborty 2009 (simulated mean +/- SD).")
+```
+
+# PKNCA validation
+
+PKNCA is run on the simulated concentrations at the study sampling times,
+in hours. Table 1 and Table 2 report arithmetic means (harmonic mean for the
+Study 1 half-life), so the simulated per-subject values are summarised the
+same way before the comparison.
+
+```{r pknca-study1}
+nca1_conc <- sim1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time = time / 60) |>
+  dplyr::select(id, time, Cc, arm)
+nca1_dose <- events1 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(time = time / 60) |>
+  dplyr::select(id, time, amt, arm)
+
+int1 <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+res1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca1_conc, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(nca1_dose, amt ~ time | arm + id),
+  intervals = int1
+))
+
+wt1 <- events1 |> dplyr::distinct(id, WT)
+per_subj1 <- as.data.frame(res1) |>
+  dplyr::select(arm, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(wt1, by = "id") |>
+  dplyr::mutate(cl.obs = cl.obs / WT)
+
+harmonic <- function(x) 1 / mean(1 / x)
+sim1_summary <- per_subj1 |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    cmax = mean(cmax), auclast = mean(auclast), aucinf.obs = mean(aucinf.obs),
+    half.life = harmonic(half.life), cl.obs = mean(cl.obs),
+    .groups = "drop"
+  )
+
+pub1 <- tibble::tribble(
+  ~arm, ~cmax, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs,
+  "2 min iv injection", 94.7, 626.5, 691.4, 8.7, 0.0089,
+  "30 min iv infusion", 88.4, 669.6, 725.2, 8.7, 0.0083
+)
+
+cmp1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim1_summary, reference = pub1, by = "arm",
+  units = c(cmax = "mg/L", auclast = "mg*h/L", aucinf.obs = "mg*h/L",
+            half.life = "h", cl.obs = "L/h/kg")
+)
+knitr::kable(cmp1, caption = "Study 1 (single 6 mg/kg): simulated vs Chakraborty 2009 Table 1. * differs by >20%.")
+```
+
+```{r pknca-study2}
+nca2_conc <- sim2 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time = time / 60) |>
+  dplyr::select(id, time, Cc, arm)
+nca2_dose <- events2 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(time = time / 60) |>
+  dplyr::select(id, time, amt, arm)
+
+int2 <- data.frame(
+  start = c(0, 144, 144),
+  end = c(24, 168, 192),
+  cmax = c(TRUE, TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE, FALSE),
+  auclast = c(FALSE, TRUE, FALSE),
+  half.life = c(TRUE, FALSE, TRUE)
+)
+res2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca2_conc, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(nca2_dose, amt ~ time | arm + id),
+  intervals = int2
+))
+
+sim2_summary <- as.data.frame(res2) |>
+  dplyr::mutate(day = ifelse(start == 0, "Day 1", "Day 7")) |>
+  dplyr::filter(!is.na(PPORRES)) |>
+  dplyr::group_by(arm, day, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Day 7 AUC0-tau is carried in the auclast column of the 144-168 h interval.
+pub2 <- tibble::tribble(
+  ~arm, ~day, ~aucinf.obs, ~auclast, ~cmax, ~half.life,
+  "6 mg/kg", "Day 1", 690.37, NA, 97.49, 8.43,
+  "4 mg/kg", "Day 1", 468.40, NA, 56.80, 9.08,
+  "6 mg/kg", "Day 7", NA, 701.08, 91.83, 8.65,
+  "4 mg/kg", "Day 7", NA, 475.24, 62.83, 8.93
+)
+
+cmp2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim2_summary, reference = pub2, by = c("arm", "day"),
+  units = c(cmax = "mg/L", auclast = "mg*h/L", aucinf.obs = "mg*h/L", half.life = "h")
+)
+# Drop the rows the paper does not report for that day.
+cmp2 <- cmp2[grepl("[0-9]", cmp2$Reference), ]
+knitr::kable(cmp2, caption = "Study 2 (2 min injection once daily): simulated vs Chakraborty 2009 Table 2 (day 7 AUClast = AUC0-tau). * differs by >20%.")
+```
+
+```{r nca-gates}
+# Exposure is set by CL, which the model estimates from both studies:
+# a mis-transcribed CL or unit moves every AUC by tens of percent.
+gate1 <- dplyr::inner_join(sim1_summary, pub1, by = "arm", suffix = c("_sim", "_pub"))
+gate2 <- dplyr::inner_join(
+  sim2_summary |> dplyr::filter(day == "Day 1"),
+  pub2 |> dplyr::filter(day == "Day 1"),
+  by = c("arm", "day"), suffix = c("_sim", "_pub")
+)
+stopifnot(nrow(gate1) == 2L, nrow(gate2) == 2L)
+auc_diff <- 100 * c(
+  gate1$aucinf.obs_sim / gate1$aucinf.obs_pub - 1,
+  gate2$aucinf.obs_sim / gate2$aucinf.obs_pub - 1
+)
+stopifnot(all(abs(auc_diff) < 20))
+# Terminal half-life: set by the typical disposition parameters; IIV is small.
+hl_diff <- 100 * c(
+  gate1$half.life_sim / gate1$half.life_pub - 1,
+  gate2$half.life_sim / gate2$half.life_pub - 1
+)
+stopifnot(all(abs(hl_diff) < 20))
+```
+
+Simulated AUCs are within 11% of the published means and half-lives within
+7%. The Study 1 Cmax is 16-18% below the observed means for both regimens
+(94.7 and 88.4 mg/L), and the Study 2 day 1 Cmax at 6 mg/kg is 10% below.
+The model itself predicts a typical Cmax of 86.6 and 76.4 mg/L after
+6 mg/kg (previous section), below the observed means, and the paper reports
+both sets of numbers side by side. Sampling also matters: the model places
+the end of the input at 2.35 and 28.0 min, so the sample drawn at the
+nominal end of dosing (2 and 30 min) falls just before the injection peak
+and just after the infusion peak. The authors note that Cmax is hard to
+capture after a rapid injection and used the model-predicted Cmax, not the
+observed one, to compare the regimens. No Cmax row exceeds the 20% flag.
+
+# Assumptions and deviations
+
+- **Random-effect scale.** Supplementary Table S2 heads the random-effect
+  column "Inter-individual variability (eta), CV" and the residual row
+  "Residual variability (CV)", but its footnote calls the same quantities
+  variances. All are taken as NONMEM variances (omega^2, sigma^2): the
+  resulting CVs of 13-25% for IIV and 13.2% for the proportional residual
+  error are consistent with the spread in Tables 1-2, whereas read as CVs
+  they would imply 2-5% IIV and a 1.75% residual error.
+- **Regimen-specific V1 variance.** The footnote gives the V1 variance for
+  the injection regimen (0.0612) alongside the tabulated 0.0474, which is
+  therefore taken to apply to the infusion. The two are encoded as separate,
+  independent etas selected by `REGIMEN_IVPUSH`; the paper does not say
+  whether a single eta was scaled or two etas were used, which matters only
+  for within-subject correlation across the Study 1 crossover.
+- **Occasions.** The paper does not define the occasions for the IOV on CL.
+  Two occasions are encoded; the vignette uses occasion 1 for days 1-6 and
+  occasion 2 for the day 7 profile of Study 2, and occasion 1 for each
+  single-dose arm of Study 1.
+- **Body weight for the predicted Cmax.** The paper does not state it; 70 kg
+  (420 mg) reproduces all eight published values.
+- **Study 2 4 mg/kg weight SD.** The Results print 81.99 +/- 1.14 kg, which
+  is used as printed although it is implausibly narrow for 8 subjects
+  (11.4 kg is the likely intended value). It changes only the spread of
+  simulated doses in that arm.
+- **Renal variant.** The CLCR slope (0.00514 L/h per mL/min, centred at
+  91.2 mL/min) was borrowed from Dvorchik 2004 and applied to the typical CL
+  with all other parameters unchanged, as the paper describes. The authors
+  report only typical-value predictions from it; the random effects are
+  kept from the fitted model.
+- **Time unit.** Parameters are published in L/min and min, so the models
+  run in minutes; doses are in mg and concentrations in mg/L.
+- **Errata.** No correction notice was found for this article as of
+  2026-12-24.

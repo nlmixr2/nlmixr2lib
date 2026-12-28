@@ -1,0 +1,16 @@
+names:
+- q_t50
+type: bare-pk
+role: Time at which half of [[q_time_max]] has been reached. Log form `lq_t50`, with
+  IIV `etalq_t50`. Units are the model's time unit.
+source_aliases:
+- alias: T50
+  note: '`T50` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 (time since the first
+    peg-asparaginase dose).'
+  from: bullet
+example_models: Dam_2024_pegasparaginase.R
+notes: Named without a `time` infix because `t50` already denotes a time, matching
+  [[cl_t50]] and [[ec50_t50]]. Ratified 2026-12-10 with [[q_time_max]].
+gloss: canonical half-time of a sigmoidal-in-time intercompartmental or transit clearance
+  change
+section: Paper-named mechanistic parameters

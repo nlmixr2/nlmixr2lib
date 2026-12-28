@@ -1,0 +1,13 @@
+names:
+- prob_gi_ae
+role: Probability that any gastrointestinal side effect (nausea, vomiting, GI complaints,
+  diarrhoea, constipation, dyspepsia, abdominal pain) is reported, with no severity
+  threshold, as a function of an exposure metric.
+example_models: Fadini_2026_semaglutide_gi_ae.R
+notes: Severity-agnostic like `prob_gi_mild_or_worse`, but built from patient-reported
+  or chart-recorded symptom terms per visit rather than from the gastrointestinal-disorders
+  system organ class of trial TEAE tables, and in the founding model evaluated at
+  each visit rather than once per subject. Not an immune-mediated endpoint (contrast
+  `prob_gi_imae_grade34`).
+gloss: canonical any-gastrointestinal-side-effect probability output
+section: Survival / dropout cumulative-hazard compartments

@@ -1,0 +1,33 @@
+names:
+- FORM_LNG_IUS20
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled device is the levonorgestrel-releasing intrauterine
+  system 20 (LNG-IUS 20, Mirena), 0 = one of the sibling intrauterine systems. Mutually
+  exclusive with `FORM_LNG_IUS12` and `FORM_LNG_IUS8`; exactly one of the three is
+  1 in any record. The three devices differ in reservoir loading, release kinetics
+  and indicated duration of use, so the indicator selects a whole parameter set rather
+  than scaling a single effect.
+reference_category: none of the three indicators is a reference level in the usual
+  sense -- the set is a mutually-exclusive selector, not a contrast against a baseline
+  formulation. `FORM_LNG_IUS20 = 1` additionally selects a structurally different
+  release law (see Notes).
+source_aliases:
+- alias: Mirena
+  note: 'not a data column in the source publication; Reinecke 2018 coded the device
+    as a NONMEM branch on the treatment identifier (`If LNG-IUS 20:... If LNG-IUS
+    12, LNG-IUS 8, implant:...`, Supplemental Table S3a). Product-name aliases: `Mirena`,
+    `LNG-IUS 52 mg`, `LNG-IUS 20`.'
+  from: header
+example_models: Reinecke_2018_levonorgestrel_iusRelease.R
+notes: 'Follows the auto-approved `FORM_<drug>_<formulation>` canonical family, alongside
+  `FORM_CLO_GENERIC`. This indicator is load-bearing on model STRUCTURE and not only
+  on parameter values: LNG-IUS 20 is the one device whose first release process is
+  first-order and whose `fc2` is zero. A single-device model for LNG-IUS 20 (for example
+  `Jensen_2023_lngIus52mg.R` or `Reinecke_2018_levonorgestrel_lngIus20.R`) needs no
+  indicator at all and should not declare one -- the indicators exist only for models
+  that carry more than one device in one file.'
+gloss: canonical for the levonorgestrel-releasing intrauterine system 20 (Mirena)
+  device indicator
+section: Formulation / assay / study

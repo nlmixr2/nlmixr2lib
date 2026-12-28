@@ -1,0 +1,26 @@
+names:
+- lgauss_sd
+- gauss_sd
+type: paper-named-param
+role: Standard deviation (`b`) of a three-parameter Gaussian exposure-response curve
+  `Y = a * exp(-0.5 * ((x - x0) / b)^2)`, where `a` is encoded with `lemax` (`emax`),
+  `x0` is `gauss_center`, and `b` is `lgauss_sd` (`gauss_sd`). In the founding models,
+  `x = log10(DOSE/MIC)` and `Y` is the 0-120 h area under the resistant-mutant curve
+  (`AUBCM`, `auc_log_cfu`). Strictly positive, so `lgauss_sd` is used in `ini()` and
+  exponentiated to `gauss_sd <- exp(lgauss_sd)` inside `model()`. Units match the
+  predictor `x` (`unitless` when `x` is a log-transformed ratio).
+source_aliases:
+- alias: b
+  note: '`b` -- Strukova 2023 Section 4.5 Equation (1) and Figure 4(c)-(d) caption.'
+  from: bullet
+example_models:
+- Strukova_2023_doripenem_relebactam_mic1.R
+- Strukova_2023_doripenem_relebactam_mic2.R
+notes: Ratified by the maintainers 2026-12-19 under the `gauss_` model-family prefix
+  alongside `gauss_center`. Named `_sd` rather than `_width` because the curve uses
+  `exp(-0.5 * ((x - x0) / b)^2)`, so `b` is literally the Gaussian standard deviation
+  -- distinguishing it from `lph_ka_width`, which uses `exp(-(x - x0)^2 / width^2)`
+  (where `width = sqrt(2) * sd`).
+gloss: canonical log-transformed standard deviation of a Gaussian exposure-response
+  curve
+section: Paper-named mechanistic parameters

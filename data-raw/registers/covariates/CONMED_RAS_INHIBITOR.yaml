@@ -1,0 +1,25 @@
+names:
+- CONMED_RAS_INHIBITOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject takes a concomitant renin-angiotensin system (RAS) inhibitor
+  -- an ACE inhibitor or an angiotensin II receptor blocker, pooled as a class --
+  0 = none. Enumerate the agents pooled, and whether the flag is baseline-only or
+  time-varying, in each model's `covariateData[[CONMED_RAS_INHIBITOR]]$notes`.
+reference_category: 0 (no concomitant RAS inhibitor).
+source_aliases:
+- alias: RAS
+  note: '`RAS` -- NONMEM `$INPUT` column in Morita 2026 Text S1 (`rasP = ras1 + ras2
+    * THETA(5)`).'
+  from: bullet
+example_models: Morita_2026_pemetrexed.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13516902). Class-level member of
+  the `CONMED_<CLASS>` family (`CONMED_DIURETIC`, `CONMED_NSAID`, `CONMED_IL6RI`,
+  ...). Register per-class siblings (`CONMED_ACE_INHIBITOR`, `CONMED_ARB`) if a paper
+  estimates ACE-inhibitor and ARB effects separately, and do not use both those and
+  this indicator on the same parameter in one model. Distinct from `TRT_RAS_BLOCKER`,
+  which marks a study ARM whose studied treatment is a RAS blocker (IgA-nephropathy
+  MBMA), not background co-medication of a subject.
+gloss: canonical for concomitant renin-angiotensin system inhibitor (class) indicator
+section: Concomitant / prior medication

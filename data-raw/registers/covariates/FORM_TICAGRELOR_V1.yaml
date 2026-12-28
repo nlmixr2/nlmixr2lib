@@ -1,0 +1,19 @@
+names:
+- FORM_TICAGRELOR_V1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the ticagrelor dose was the V1 fast-releasing sustained-release matrix
+  tablet of Song 2026 (10 mg ticagrelor; HPMC 2208 release-rate modifier; wet-granulated),
+  0 = any other ticagrelor tablet. Per-dose-record indicator.
+reference_category: 0. `FORM_TICAGRELOR_V1 = FORM_TICAGRELOR_V5 = 0` selects the V3
+  medium-releasing tablet, the model reference.
+example_models: Song_2026_ticagrelor.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_TICAGRELOR_V5`;
+  the two are mutually exclusive and the reference (both 0) is the V3 medium tablet.
+  The tablets are laboratory formulations made for the founding study, not marketed
+  products, and differ in the HPMC release-modifier fraction (Avicel balancing). The
+  indicator switches a dissolution rate, not a bioavailability: the three formulations''
+  extents of absorption are comparable (Song 2026 Table 3) while only the rate differs.'
+gloss: canonical for the ticagrelor 'V1' fast-releasing sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

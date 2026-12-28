@@ -1,0 +1,32 @@
+names:
+- SAMPLE_ARTERIAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation was drawn from an arterial line; 0 = venous blood
+  sample. Per-observation (record-level) indicator used when a source paper pools
+  arterial and venous samples of the same drug and estimates a sampling-site effect
+  on a structural parameter and / or a separate residual-error magnitude for each
+  site.
+reference_category: 0 (venous sample), the same reference level as `SAMPLE_CAPILLARY`.
+source_aliases:
+- alias: SITE
+  note: '`SITE` -- the data column in `Liu_2024_ciprofol.R` (control stream: SITE
+    = 1 arterial); the derived `SITE0` (1 = venous) is `1 - SAMPLE_ARTERIAL`.'
+  from: bullet
+example_models: Liu_2024_ciprofol.R
+notes: 'Arterial-vs-venous concentration differences are expected for drugs with a
+  high extraction ratio or rapid tissue distribution after intravenous administration
+  -- propofol, its analogue ciprofol and other anaesthetic / sedative agents -- because
+  the arteriovenous gradient is largest early after a bolus and during infusion. General
+  scope for that reason. Fourth axis of the per-record `SAMPLE_*` family: `SAMPLE_CAPILLARY`
+  (capillary vs venous collection), `SAMPLE_WHOLEBLOOD` / `SAMPLE_DBS` (sample matrix),
+  `SAMPLE_INTENSIVE` (sampling design) and `SAMPLE_PREDOSE` (sample timing). A dataset
+  with arterial, venous and capillary samples sets at most one of `SAMPLE_ARTERIAL`
+  and `SAMPLE_CAPILLARY` per record, both 0 meaning venous. Within-subject variation
+  is permitted; when a model applies the indicator to a structural parameter, as Liu
+  2024 does on CL, the parameter is evaluated per record, so a simulation that assumes
+  one sampling site holds the column constant per subject. `Wahlquist_2024_propofol.R`
+  lists the same name under `covariatesDataExcluded` (screened, not retained).'
+gloss: canonical for per-observation arterial-vs-venous blood sampling-site indicator
+section: Formulation / assay / study

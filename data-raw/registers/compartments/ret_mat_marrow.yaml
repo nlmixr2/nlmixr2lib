@@ -1,0 +1,7 @@
+names:
+- ret_mat_marrow
+role: Mature reticulocytes resident in the bone marrow, fed by marrow maturation of
+  `ret_imm_marrow` and released into blood.
+example_models: Rognas_2025_bitopertin.R
+gloss: canonical mature bone-marrow reticulocyte pool
+section: Erythropoiesis cascade states

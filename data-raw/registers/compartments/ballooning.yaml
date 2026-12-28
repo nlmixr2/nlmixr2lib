@@ -1,0 +1,11 @@
+names:
+- ballooning
+role: 'Hepatocyte ballooning grade 0-2: 0 none, 1 few balloon cells, 2 many balloon
+  cells (Tran 2026 Table S1). Ordinal PD output.'
+source_aliases:
+- alias: Ballooning
+  note: '`Ballooning` -- Tran 2026 Table 1.'
+  from: header
+example_models: Tran_2026_pioglitazone_ballooning_mbma.R
+gloss: canonical NASH CRN hepatocyte ballooning grade output
+section: Liver-histology ordinal scores (NASH CRN)

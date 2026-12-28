@@ -1,0 +1,41 @@
+names:
+- hct
+role: Hematocrit, the packed red-cell VOLUME FRACTION of whole blood, carried as the
+  observed state of an indirect-response or turnover pharmacodynamic model. Use it
+  whenever a model integrates hematocrit itself rather than a red-cell count or a
+  hemoglobin concentration -- for example an erythrocytosis model in which drug inhibits
+  red-cell production, or an erythropoiesis-stimulating-agent model in which drug
+  stimulates it.
+source_aliases:
+- alias: HCT
+  note: '`HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).'
+  from: header
+- alias: Hct
+  note: '`HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).'
+  from: header
+- alias: haematocrit
+  note: '`HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).'
+  from: header
+- alias: PCV
+  note: '`HCT`, `Hct`, `haematocrit`, `PCV` (packed cell volume).'
+  from: header
+example_models:
+- Qin_2025_ropeginterferon_hct.R
+- Koomen_2020_dapagliflozin_hct.R
+- Tosca_2024_givinostat.R
+notes: '**Carry it as a FRACTION in 0-1, not as a per cent**, and say so in `units$concentration`;
+  source papers use both conventions and mix them within a single table -- Qin 2025
+  Table 1 prints an A20-202 median of `45.7` against a range of `[0.421, 64.1]` in
+  the same cell -- so the scale must be pinned per model rather than inferred. Distinct
+  from three neighbours that are easy to confuse it with: `erythrocytes` (and its
+  `erythrocytes<n>` age-transit chain) is a red-cell COUNT, not a volume fraction;
+  `hb` / `thb` are hemoglobin CONCENTRATIONS; and `prob_anemia` is a threshold-crossing
+  probability rather than any measured value. A model that needs both hematocrit and
+  hemoglobin should carry both states rather than deriving one from the other, because
+  their ratio (the mean corpuscular hemoglobin concentration) is not constant under
+  treatment. Unlike `circ_plt` and `circ_wbc`, hematocrit has no `circ_<celltype>`
+  form: it is not a circulating-cell count. When a source models hematocrit with a
+  Friberg chain (Tosca 2024), `hct` is the chain''s circulating pool and the upstream
+  states take the `_hct` cell-type suffix.'
+gloss: canonical hematocrit PD output
+section: Paper-specific PD-endpoint output states
