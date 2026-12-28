@@ -1,0 +1,9 @@
+names:
+- mpa
+role: Mycophenolic acid (MPA, the active moiety of co-administered mycophenolate mofetil),
+  a co-medication sibling tracked alongside the parent tacrolimus in the TAC-MMF drug-drug-interaction
+  model. Drives `depot_mpa` / `central_mpa` / `peripheral1_mpa` and the `propSd_mpa`
+  residual.
+example_models: Kim_2018_tacrolimus.R
+gloss: canonical mycophenolic acid sibling-drug suffix
+section: Metabolite / sibling-drug / payload suffixes

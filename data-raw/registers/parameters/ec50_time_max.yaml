@@ -1,0 +1,13 @@
+names:
+- ec50_time_max
+type: paper-named-param
+role: Change in EC50 approached as `t >> ec50_t50` in the sigmoidal-in-time EC50 form,
+source_aliases:
+- alias: a
+  note: '`a` -- used in `Zhang_2016_burosumab.R` (Zhang 2016 Table 3 row `a`, tabulated
+    in ng/mL/week'
+  from: bullet
+example_models: Zhang_2016_burosumab.R
+notes: Sibling of [[cl_time_max]]; see [[tvec50]] for the family rationale.
+gloss: canonical maximum magnitude of a sigmoidal-in-time EC50 change
+section: Paper-named mechanistic parameters

@@ -1,0 +1,30 @@
+names:
+- FENO
+type: continuous
+scope: specific
+units: ppb
+description: 'Fractional concentration of nitric oxide in exhaled breath (FeNO), measured
+  by chemiluminescence or electrochemical analyser at a 50 mL/s expiratory flow rate
+  per the ATS/ERS standard. A non-invasive marker of eosinophilic (type-2) airway
+  inflammation: elevated FeNO reflects IL-4 / IL-13-driven upregulation of inducible
+  nitric oxide synthase in airway epithelium. Standard baseline biomarker covariate
+  in asthma exposure-response models, typically alongside blood eosinophil count [[EOS]].
+  Units: parts per billion.'
+source_aliases:
+- alias: BFENO
+  note: '`BFENO` (baseline FeNO) -- used in `Zhang_2025_dupilumab_fev1.R`.'
+  from: bullet
+example_models: Zhang_2025_dupilumab_fev1.R
+notes: 'Reference: used with power scaling `(FENO / ref)^exponent`. Reference values
+  observed: 25 ppb (Zhang 2025, median of the pooled Phase 2b + Phase 3 uncontrolled
+  moderate-to-severe asthma cohort; range 3-387 ppb). 25 ppb is also the conventional
+  clinical cut-point separating low from intermediate type-2 inflammation in adults.
+  Canonical name drops the `B` prefix of the common `BFENO` source column to match
+  the `EOS` / `IGE` / `ALB` pattern; baseline-vs-time-varying status is documented
+  in `covariateData[[FENO]]$notes` per model. Record the expiratory flow rate in the
+  model notes if the source paper used a non-standard one (values are strongly flow-dependent,
+  so a FeNO measured at 100 or 200 mL/s is not interchangeable with the 50 mL/s standard).
+  Scope: specific until a second model ratifies the semantics; promote to general
+  at that point.'
+gloss: canonical for fractional exhaled nitric oxide concentration
+section: Inflammation markers

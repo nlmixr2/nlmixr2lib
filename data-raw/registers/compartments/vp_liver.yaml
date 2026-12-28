@@ -1,0 +1,12 @@
+names:
+- vp_liver
+role: Vascular concentration in the liver organ in membrane-limited PBPK.
+source_aliases:
+- alias: vp_li
+  note: '`vp_li` -- deprecated abbreviated form.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK liver vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

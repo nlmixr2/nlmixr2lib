@@ -1,0 +1,744 @@
+---
+title: "Anti-PD-(L)1 + radiotherapy CT26 mouse QSP (Kosinsky 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-PD-(L)1 + radiotherapy CT26 mouse QSP (Kosinsky 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Immunother Cancer 2018;6:17](https://doi.org/10.1186/s40425-018-0327-9)
+* Open-access text (PMC): [PMC5830328](https://pmc.ncbi.nlm.nih.gov/articles/PMC5830328/)
+
+# Population
+
+The model describes tumor size dynamics and cancer-immunity cycle biomarkers in
+female BALB/c mice bearing subcutaneous CT26 syngeneic colon carcinoma tumors
+(5 x 10^5 cells inoculated on Day 0). Calibration used longitudinal tumor
+volume measurements from 59 mice (7 to 16 animals per group) across six
+treatment arms from Dovedi et al. (2014): (1) isotype control mAb, (2)
+anti-PD-L1 mAb (clone 10F.9G2, 10 mg/kg IP 3qw for up to 3 weeks starting Day
+7), (3) fractionated radiotherapy (RT, 5 x 2 Gy on Days 7-11), (4) concurrent
+5 x 2 Gy RT + anti-PD-L1 starting Day 7, (5) sequential 5 x 2 Gy RT +
+anti-PD-L1 starting Day 12, and (6) sequential 5 x 2 Gy RT + anti-PD-L1
+starting Day 19. RT was delivered using a Pantak 300 kV x-ray unit at 0.80
+Gy/min (1152 Gy/day) once tumors reached at least 100 mm^3 (100 uL).
+
+External validation in Kosinsky et al. (2018) evaluated four additional
+experimental datasets (Dovedi et al. 2014, 2017): single-dose 7 Gy RT and
+fractionated 3 x 4 Gy RT alone or combined with anti-PD-1 mAb (clone RMP1-14,
+10 mg/kg IP 3qw), CD8+ T-cell depletion via anti-CD8 mAb added to 5 x 2 Gy RT +
+anti-PD-L1, and tumor-cell PD-L1 mean fluorescence intensity (MFI) on Days
+12-18.
+
+The same population metadata are stored in
+`rxode2::rxode(readModelDb("Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is recorded as an inline comment on every `ini()`
+line in
+`inst/modeldb/specificDrugs/Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp.R`.
+Table 1 of Kosinsky et al. (2018) tabulates 25 parameters (8 estimated via SAEM
+in Monolix and 17 fixed from literature or biological assumptions); Additional
+file 1 (Section S2) presents Equations 1-22 including the tumor linear-quadratic
+ratio (`alpha / beta = 10 Gy`), and Additional file 1 Figures S1-S2 and Table
+S2 provide diagnostic curves and prospective simulation outputs used to anchor
+the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
+
+## Parameter source trace
+
+| Parameter | Value | Status (RSE%) | Units | Source location |
+|-----------|-------|---------------|-------|-----------------|
+| `r_tum` | `0.4` | fixed | `1/day` | Table 1 (`r`, ref 41) |
+| `TVmax` | `2500` | fixed | `uL` | Table 1 (`TVmax`, ref 41) |
+| `d0` | `0.01` | fixed | `1/day` | Table 1 (`d0`, assumed, ref 25) |
+| `tv0` | `15` | fixed | `uL` | Digitised by the maintainers from Figs S1F, S2A-F (~150 uL at Day 7) and Table S2 control `DCm`/`dTeff` |
+| `kLN` | `279` | estimated (8%) | `cells/day` | Table 1 (`kLN`) |
+| `lsl` | `log(8.89)` | estimated (13%) | `unitless` | Table 1 (`SL = 8.89`) |
+| `etalsl` | `0.484416` (`0.696^2`) | estimated (10%) | variance on `log(SL)` | Table 1 (`Omega_SL = 0.696` SD), Supplement Eq 21 |
+| `kpro` | `3.0` | fixed | `1/day` | Table 1 (`kpro`, ref 42) |
+| `kdif` | `3.2` | fixed | `1/day` | Table 1 (`kdif`, assumed, ref 43) |
+| `kel_nTeff` | `0.2` | fixed | `1/day` | Table 1 (`kel`, ref 42) |
+| `kapo` | `2.0` | fixed | `1/day` | Table 1 (`kapo`, ref 42) |
+| `e_kill` | `0.001` | fixed | `1/(day*cell)` | Table 1 (`e`, assumed, refs 12, 25) |
+| `K_pdl` | `478` | estimated (23%) | `cells` | Table 1 (`Kpdl`) |
+| `kpdl` | `1.0` | fixed | `1/day` | Table 1 (`kpdl`, ref 44) |
+| `K_tcd` | `0.2` | fixed | `1/day` | Table 1 (`Ktcd`, assumed, ref 17) |
+| `SR` | `30.5` | estimated (12%) | `unitless` | Table 1 (`SR`) |
+| `alpha_rt` | `0.146` | estimated (9%) | `1/Gy` | Table 1 (`alpha`) |
+| `ab_ratio` | `10` | fixed | `Gy` | Supplement Section S2, Eqs 7-8 (`alpha/beta = 10`, ref 21) |
+| `delta_dsb` | `19` | fixed | `count/Gy` | Table 1 (`delta`, ref 45) |
+| `tau_dsb` | `0.02` | fixed | `day` | Table 1 (`tau`, ref 46) |
+| `mu_dam` | `0.1725` | fixed | `1/day` | Table 1 (`mu`, from 4-day half-life, ref 47) |
+| `lvc` | `log(0.003)` | fixed | `L` | Table 1 (`Vd = 0.003 L`, ref 48) |
+| `lka` | `log(8.0)` | fixed | `1/day` | Table 1 (`ka = 8.0 d^-1`, ref 48) |
+| `lkel` | `log(0.15)` | fixed | `1/day` | Table 1 (`kelmAB = 0.15 d^-1`, ref 48) |
+| `KD` | `30` | fixed | `nM` | Table 1 (`KD = 30 nM`, internal data) |
+| `addSd` | `21.2` | estimated (13%) | `uL` | Table 1 (`a = 21.2 uL`, Supplement Eq 22) |
+| `propSd` | `0.176` | estimated (10%) | `fraction` | Table 1 (`b = 0.176`, Supplement Eq 22) |
+
+## Equation source trace and dimensional check
+
+Every ODE right-hand side matches `[state units] / day` (with `1 uL = 1 mm^3`):
+
+| State / rule | Units | Governing relation | Source |
+|--------------|-------|--------------------|--------|
+| `rtBeam` | `Gy` | `d/dt(rtBeam) = -k_rt * rtBeam`, `R_rt = k_rt * rtBeam` (`Gy/day`) | Input state implementing `R(t)` of Eqs 3-5 |
+| `dsb` (`U`) | `count/cell` | `d/dt(dsb) = delta_dsb * R_rt - dsb / tau_dsb` (`count/cell/day`) | Supplement Eq 3 |
+| `kappa` | `1/(count^2*day)` | `2 * (alpha_rt / ab_ratio) / (delta_dsb^2 * tau_dsb)` | Supplement Eqs 7-8 |
+| `tumor` (`TV`) | `uL` | `d/dt(tumor) = r_tum * tumor * (1 - tumor/TVmax) - (alpha_rt*R_rt + kappa*dsb^2)*tumor - (e_kill*dTeff + d0)*tumor` (`uL/day`) | Supplement Eq 9 |
+| `tumor_damaged` (`TVd`) | `uL` | `d/dt(tumor_damaged) = (alpha_rt*R_rt + kappa*dsb^2)*tumor - mu_dam*tumor_damaged` (`uL/day`) | Supplement Eq 5 |
+| `tumor_vol` (`TVtot`) | `uL` | `tumor + tumor_damaged` | Supplement Eq 6 |
+| `TCD` | `1/day` | `mu_dam * tumor_damaged / tumor_vol + e_kill * dTeff + d0` | Supplement Eq 10 |
+| `DCm` | `fraction` | `TCD^2 / (TCD^2 + K_tcd^2)` | Supplement Eq 11 |
+| `Agsys` | `uL` (RU) | `DCm * tumor_vol` | Supplement Eq 12 |
+| `nTeff` | `cells` | `d/dt(nTeff) = kLN * Agsys/(Agsys + SL) + IAR*nTeff*(kpro - kdif) - kel_nTeff*nTeff` (`cells/day`) | Supplement Eq 13 |
+| `dTeff` | `cells` | `d/dt(dTeff) = IAR*nTeff*kdif - kapo*dTeff` (`cells/day`) | Supplement Eq 14 |
+| `pdl1` | `fraction` | `d/dt(pdl1) = kpdl * (dTeff/(dTeff + K_pdl) - pdl1)` (`1/day`) | Supplement Eq 16 |
+| `depot`, `central`, `Cc` | `nmol`, `nmol`, `nM` | `d/dt(depot) = -ka*depot`, `d/dt(central) = ka*depot - kel*central`, `Cc = central / vc` | Supplement Section S2 (1-cmt IP mAb PK) |
+| `PDL1_free`, `ISC`, `IAR`, `PDL1_mfi` | `fraction`, `fraction`, `fraction`, `unitless` | `pdl1/(1 + Cc/KD)`, `Agsys/(Agsys + SR)`, `(1 - PDL1_free)*(1 - ISC)`, `pdl1/(1 - pdl1)` | Supplement Eqs 17-20 |
+
+# Virtual cohort and simulation helpers
+
+Anti-PD-(L)1 mAb is dosed at `10 mg/kg` IP 3qw (every Mon/Wed/Fri, i.e. days
+`0, 2, 4, 7, 9, 11, 14, 16, 18` relative to mAb start) for 3 weeks. Assuming a
+standard 20 g BALB/c mouse (`0.02 kg`) and an IgG molecular weight of 150 kDa,
+each 10 mg/kg injection delivers `0.2 mg = 1.3333 nmol` into `depot`.
+Radiotherapy fractions are dosed into `rtBeam` in Gy using the Pantak x-ray
+unit dose rate from Methods (`0.80 Gy/min = 1152 Gy/day`).
+
+```{r helpers}
+mod <- readModelDb("Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp")
+mod_typ <- mod |> rxode2::zeroRe()
+
+mab_dose_nmol <- (10 * 0.02 * 1e-3 / 150000) * 1e9 # 1.3333 nmol (10 mg/kg, 20 g mouse, 150 kDa IgG)
+rt_beam_rate <- 0.80 * 1440 # 1152 Gy/day (0.80 Gy/min, Methods)
+
+make_arm_events <- function(
+    n_subj,
+    arm_label,
+    rt_days = numeric(0),
+    rt_doses = numeric(0),
+    mab_start = NA_real_,
+    mab_weeks = 3L,
+    times = seq(0, 42, by = 0.5),
+    id_offset = 0L,
+    use_infusion = TRUE) {
+  ids <- id_offset + seq_len(n_subj)
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = "tumor",
+      arm = arm_label
+    )
+
+  parts <- list(obs)
+
+  if (length(rt_days) > 0L) {
+    rt_tbl <- tibble::tibble(
+      time = rt_days,
+      amt = rt_doses,
+      rate = if (use_infusion) rep(rt_beam_rate, length(rt_days)) else rep(0, length(rt_days)),
+      evid = 1L,
+      cmt = "rtBeam"
+    )
+    parts[[length(parts) + 1L]] <- tidyr::crossing(id = ids, rt_tbl) |>
+      dplyr::mutate(arm = arm_label)
+  }
+
+  if (!is.na(mab_start)) {
+    mab_offsets <- as.vector(outer(c(0, 2, 4), 7 * (seq_len(mab_weeks) - 1L), "+"))
+    mab_days <- sort(mab_start + mab_offsets)
+    mab_days <- mab_days[mab_days <= max(times)]
+    mab_tbl <- tibble::tibble(
+      time = mab_days,
+      amt = mab_dose_nmol,
+      rate = 0,
+      evid = 1L,
+      cmt = "depot"
+    )
+    parts[[length(parts) + 1L]] <- tidyr::crossing(id = ids, mab_tbl) |>
+      dplyr::mutate(arm = arm_label)
+  }
+
+  dplyr::bind_rows(parts) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_single <- function(ev, params = NULL, label = NULL) {
+  out <- if (is.null(params)) {
+    rxode2::rxSolve(mod_typ, events = ev) |> as.data.frame()
+  } else {
+    rxode2::rxSolve(mod_typ, events = ev, params = params) |> as.data.frame()
+  }
+  out <- out |> dplyr::distinct(time, .keep_all = TRUE)
+  if (!is.null(label)) out$arm <- label
+  out
+}
+```
+
+# Replicate published figures
+
+## Figure 1b and Figure S1F / S2: Calibration arms VPC and population profiles
+
+We simulate 100 virtual mice per arm (within the 200-per-arm cap) across the
+six Dovedi et al. (2014) calibration arms, together with the deterministic
+typical-value (`zeroRe()`) trajectories corresponding to the population curves
+in Supplemental Figure S2A-F.
+
+```{r figure-1b-vpc, fig.width = 8, fig.height = 5.5}
+set.seed(20180227)
+n_per_arm <- 100L
+arm_levels <- c(
+  "Control",
+  "anti-PD-L1 Day 7",
+  "5x2 Gy RT",
+  "5x2 Gy + anti-PD-L1 Day 7",
+  "5x2 Gy + anti-PD-L1 Day 12",
+  "5x2 Gy + anti-PD-L1 Day 19"
+)
+
+ev_cal <- dplyr::bind_rows(
+  make_arm_events(n_per_arm, arm_levels[1], id_offset = 0L),
+  make_arm_events(n_per_arm, arm_levels[2], mab_start = 7, id_offset = n_per_arm),
+  make_arm_events(n_per_arm, arm_levels[3], rt_days = 7:11, rt_doses = rep(2, 5), id_offset = 2L * n_per_arm),
+  make_arm_events(n_per_arm, arm_levels[4], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 7, id_offset = 3L * n_per_arm),
+  make_arm_events(n_per_arm, arm_levels[5], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 12, id_offset = 4L * n_per_arm),
+  make_arm_events(n_per_arm, arm_levels[6], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 19, id_offset = 5L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_cal[, c("id", "time", "evid", "cmt")])))
+
+sim_cal <- rxode2::rxSolve(mod, events = ev_cal, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::mutate(arm = factor(arm, levels = arm_levels))
+
+vpc_cal <- sim_cal |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(tumor_vol, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(tumor_vol, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(tumor_vol, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_cal, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "#E06666", alpha = 0.25) +
+  geom_line(color = "#B22222", linewidth = 0.8) +
+  facet_wrap(~arm, ncol = 3) +
+  coord_cartesian(ylim = c(0, 2000)) +
+  labs(
+    x = "Time post-inoculation (days)",
+    y = "Total tumor volume (uL = mm^3)",
+    title = "Figure 1b / S1F -- Population predictions across the six calibration arms",
+    subtitle = "Median (solid line) and 10th-90th percentile prediction interval (n = 100 virtual mice/arm)",
+    caption = "Replicates Figure 1b and Figure S1F of Kosinsky et al. (2018)."
+  ) +
+  theme_bw()
+```
+
+We also check the deterministic typical-value predictions (`SL = 8.89`) against
+the Figure S2A-F population curves: Control grows from ~149 uL on Day 7 to
+~1048 uL on Day 20 and ~1667 uL on Day 30, while concurrent 5 x 2 Gy RT +
+anti-PD-L1 on Day 7 peaks near 167 uL on Day 10 and regresses to ~45 uL by Day
+25 and ~12 uL by Day 30.
+
+```{r figure-s2-check}
+typ_specs <- list(
+  list(label = arm_levels[1], rt_days = numeric(0), rt_doses = numeric(0), mab_start = NA_real_),
+  list(label = arm_levels[2], rt_days = numeric(0), rt_doses = numeric(0), mab_start = 7),
+  list(label = arm_levels[3], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = NA_real_),
+  list(label = arm_levels[4], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 7),
+  list(label = arm_levels[5], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 12),
+  list(label = arm_levels[6], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 19)
+)
+
+sim_typ <- dplyr::bind_rows(lapply(typ_specs, function(sp) {
+  ev <- make_arm_events(1L, sp$label, rt_days = sp$rt_days, rt_doses = sp$rt_doses, mab_start = sp$mab_start, times = seq(0, 40, by = 1))
+  solve_single(ev, label = sp$label)
+}))
+
+typ_tab <- sim_typ |>
+  dplyr::filter(time %in% c(7, 15, 20, 25, 30)) |>
+  dplyr::mutate(time_col = paste0("Day ", time)) |>
+  dplyr::select(arm, time_col, tumor_vol) |>
+  tidyr::pivot_wider(names_from = time_col, values_from = tumor_vol) |>
+  dplyr::mutate(arm = factor(arm, levels = arm_levels)) |>
+  dplyr::arrange(arm)
+
+# Deterministic ordering checks matching Figure S2A-F
+d25 <- sim_typ |> dplyr::filter(time == 25)
+stopifnot(
+  all(sim_typ$tumor_vol >= 0),
+  d25$tumor_vol[d25$arm == "5x2 Gy + anti-PD-L1 Day 7"] < d25$tumor_vol[d25$arm == "5x2 Gy + anti-PD-L1 Day 12"],
+  d25$tumor_vol[d25$arm == "5x2 Gy + anti-PD-L1 Day 12"] < d25$tumor_vol[d25$arm == "5x2 Gy + anti-PD-L1 Day 19"],
+  d25$tumor_vol[d25$arm == "5x2 Gy + anti-PD-L1 Day 19"] < d25$tumor_vol[d25$arm == "5x2 Gy RT"],
+  d25$tumor_vol[d25$arm == "5x2 Gy RT"] < d25$tumor_vol[d25$arm == "anti-PD-L1 Day 7"],
+  d25$tumor_vol[d25$arm == "anti-PD-L1 Day 7"] < d25$tumor_vol[d25$arm == "Control"]
+)
+
+typ_tab |>
+  dplyr::rename("Treatment arm" = arm) |>
+  knitr::kable(digits = 1, caption = "Typical-value (SL = 8.89) tumor volume (uL) across calibration arms.")
+```
+
+## Figure 3: Mechanistic interplay of immune-cycle variables
+
+Reproducing Figure 3 of Kosinsky et al. (2018), we plot the deterministic time
+courses of tumor volume, `DCm`, `Agsys`, `dTeff`, `PDL1_free`, `ISC`, and `IAR`
+across Control, anti-PD-L1 monotherapy, 5 x 2 Gy RT monotherapy, and concurrent
+5 x 2 Gy RT + anti-PD-L1 starting Day 7.
+
+```{r figure-3-mechanistic, fig.width = 8, fig.height = 6}
+fig3_arms <- c("Control", "anti-PD-L1 Day 7", "5x2 Gy RT", "5x2 Gy + anti-PD-L1 Day 7")
+
+fig3_df <- sim_typ |>
+  dplyr::filter(arm %in% fig3_arms) |>
+  dplyr::mutate(arm = factor(arm, levels = fig3_arms)) |>
+  dplyr::select(arm, time, tumor_vol, DCm, Agsys, dTeff, PDL1_free, ISC, IAR) |>
+  tidyr::pivot_longer(
+    cols = c(tumor_vol, DCm, Agsys, dTeff, PDL1_free, ISC, IAR),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    variable = factor(
+      variable,
+      levels = c("tumor_vol", "DCm", "Agsys", "dTeff", "PDL1_free", "ISC", "IAR"),
+      labels = c(
+        "Tumor volume (uL)", "DCm (fraction)", "Agsys (uL)",
+        "dTeff (cells)", "PD-L1 free (fraction)", "ISC (fraction)", "IAR (fraction)"
+      )
+    )
+  )
+
+ggplot(fig3_df, aes(x = time, y = value, color = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time post-inoculation (days)",
+    y = "Model value",
+    color = "Treatment",
+    title = "Figure 3 -- Mechanistic dynamics of the cancer-immunity cycle",
+    caption = "Replicates Figure 3 of Kosinsky et al. (2018); all treatments begin on Day 7."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: Responders vs. non-responders by SL quantile
+
+Kosinsky et al. (2018) Figure 5 contrasts virtual mice at the 10th, 50th, and
+90th percentiles of the individual `SL` distribution (`SL = 1.77`, `6.95`, and
+`22.63` RU). Lower `SL` (higher T-cell infiltration sensitivity) produces rapid
+`DCm` elevation and `dTeff` expansion sufficient to reject the tumor under
+combination therapy.
+
+```{r figure-5-responders, fig.width = 8, fig.height = 4.5}
+sl_grid <- tibble::tibble(
+  sl_val = c(1.77, 6.95, 22.63),
+  phenotype = factor(
+    c("Responder (SL = 1.77)", "Median (SL = 6.95)", "Non-responder (SL = 22.63)"),
+    levels = c("Responder (SL = 1.77)", "Median (SL = 6.95)", "Non-responder (SL = 22.63)")
+  )
+)
+
+ev_fig5_one <- make_arm_events(
+  n_subj = 1L,
+  arm_label = "5x2 Gy + anti-PD-L1 Day 7",
+  rt_days = 7:11,
+  rt_doses = rep(2, 5),
+  mab_start = 7,
+  times = seq(0, 40, by = 0.5)
+)
+sim_fig5 <- dplyr::bind_rows(lapply(seq_len(nrow(sl_grid)), function(i) {
+  out <- solve_single(ev_fig5_one, params = c(lsl = log(sl_grid$sl_val[i])))
+  out$sl_val <- sl_grid$sl_val[i]
+  out$phenotype <- sl_grid$phenotype[i]
+  out
+}))
+
+stopifnot(
+  min(sim_fig5$tumor_vol[sim_fig5$sl_val == 1.77 & sim_fig5$time >= 7]) < 1,
+  sim_fig5$tumor_vol[sim_fig5$sl_val == 22.63 & sim_fig5$time == 35][1] > 100
+)
+
+fig5_long <- sim_fig5 |>
+  dplyr::select(phenotype, time, tumor_vol, dTeff, DCm) |>
+  tidyr::pivot_longer(cols = c(tumor_vol, dTeff, DCm), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("tumor_vol", "DCm", "dTeff"),
+      labels = c("Tumor volume (uL)", "DCm (fraction)", "dTeff (cells)")
+    )
+  )
+
+ggplot(fig5_long, aes(x = time, y = value, color = phenotype, linetype = phenotype)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~metric, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c("#1B9E77", "#555555", "#D95F02")) +
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  labs(
+    x = "Time post-inoculation (days)",
+    y = "Value",
+    color = "SL quantile",
+    linetype = "SL quantile",
+    title = "Figure 5 -- Responder vs. non-responder dynamics (5 x 2 Gy + anti-PD-L1 Day 7)",
+    caption = "Replicates Figure 5 of Kosinsky et al. (2018) at SL = 1.77, 6.95, and 22.63 RU."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2b: External validation via CD8+ T-cell depletion
+
+Section S5 of Additional file 1 models anti-CD8 mAb administration by reducing
+`kLN` 10-fold (`279 -> 27.9 cells/day`) during concurrent 5 x 2 Gy RT +
+anti-PD-L1. Reproducing Figure 2b, CD8+ depletion nearly abolishes the
+combination benefit and restores rapid tumor regrowth.
+
+```{r figure-2b-cd8, fig.width = 6.5, fig.height = 4}
+ev_cd8_ctrl <- make_arm_events(1L, "Control", times = seq(0, 35, by = 0.5))
+ev_cd8_comb <- make_arm_events(1L, "5x2 Gy + anti-PD-L1", rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 7, times = seq(0, 35, by = 0.5))
+
+sim_cd8 <- dplyr::bind_rows(
+  solve_single(ev_cd8_ctrl, label = "Control"),
+  solve_single(ev_cd8_comb, params = c(kLN = 279), label = "5x2 Gy + anti-PD-L1"),
+  solve_single(ev_cd8_comb, params = c(kLN = 27.9), label = "5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)")
+)
+
+tv25_cd8 <- sim_cd8 |> dplyr::filter(time == 25)
+stopifnot(
+  tv25_cd8$tumor_vol[tv25_cd8$arm == "5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)"] >
+    5 * tv25_cd8$tumor_vol[tv25_cd8$arm == "5x2 Gy + anti-PD-L1"]
+)
+
+ggplot(sim_cd8, aes(x = time, y = tumor_vol, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time post-inoculation (days)",
+    y = "Total tumor volume (uL = mm^3)",
+    color = "Regimen",
+    title = "Figure 2b -- CD8+ T-cell depletion abrogates RT + anti-PD-L1 efficacy",
+    caption = "Replicates Figure 2b of Kosinsky et al. (2018); anti-CD8 simulated via kLN / 10 (Section S5)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Mechanistic and PKNCA validation
+
+## Linear-quadratic radiobiology check
+
+Equations 3-5 and 7-8 of Additional file 1 reproduce the linear-quadratic (LQ)
+survival law `TV(t+)/TV(t-) = exp(-alpha * D - beta * D^2)` (`beta = alpha /
+10`) in the acute-pulse limit. Here we verify both bolus dosing (`rate = 0`,
+matching the acute LQ limit) and finite-rate `0.80 Gy/min` (`1152 Gy/day`)
+infusion into `rtBeam` (which captures partial DSB repair during longer
+exposures, yielding slightly higher survival at 10 Gy).
+
+```{r lq-check}
+lq_doses <- c(2, 7, 10)
+lq_params <- c(r_tum = 0, d0 = 0, kLN = 0)
+lq_rows <- lapply(lq_doses, function(D) {
+  # Isolate direct RT kill on Day 7 by zeroing growth/immune terms and measuring
+  # post-RT surviving fraction at t = 7.15 day (7.5 * tau_dsb after delivery).
+  ev_bol <- make_arm_events(1L, "bolus", rt_days = 7, rt_doses = D, times = c(0, 7 - 1e-5, 7.15), use_infusion = FALSE)
+  ev_inf <- make_arm_events(1L, "infusion", rt_days = 7, rt_doses = D, times = c(0, 7 - 1e-5, 7.15), use_infusion = TRUE)
+  s_bol <- rxode2::rxSolve(mod_typ, ev_bol, params = lq_params, rtol = 1e-10, atol = 1e-12)
+  s_inf <- rxode2::rxSolve(mod_typ, ev_inf, params = lq_params, rtol = 1e-10, atol = 1e-12)
+  sf_exact <- exp(-0.146 * D - (0.146 / 10) * D^2)
+  sf_bol <- s_bol$tumor[nrow(s_bol)] / s_bol$tumor[2]
+  sf_inf <- s_inf$tumor[nrow(s_inf)] / s_inf$tumor[2]
+  tibble::tibble(
+    dose_gy = D,
+    sf_analytic_lq = sf_exact,
+    sf_bolus_rtBeam = sf_bol,
+    pct_diff_bolus = 100 * (sf_bol / sf_exact - 1),
+    sf_infusion_08gymin = sf_inf
+  )
+})
+lq_tbl <- dplyr::bind_rows(lq_rows)
+
+# Exact bolus survival stays within 2% of the analytical LQ limit across 2-10 Gy
+# (the small positive offset reflects k_rt / (k_rt + 1/tau) = 5000/5050 = 0.9901).
+stopifnot(
+  all(abs(lq_tbl$pct_diff_bolus) < 2),
+  all(lq_tbl$sf_infusion_08gymin >= lq_tbl$sf_bolus_rtBeam)
+)
+
+lq_tbl |>
+  dplyr::rename(
+    "RT dose (Gy)" = dose_gy,
+    "Analytic LQ survival" = sf_analytic_lq,
+    "Simulated (bolus)" = sf_bolus_rtBeam,
+    "Bolus diff (%)" = pct_diff_bolus,
+    "Simulated (0.80 Gy/min)" = sf_infusion_08gymin
+  ) |>
+  knitr::kable(digits = 4, caption = "Verification of linear-quadratic (LQ) survival across 2, 7, and 10 Gy.")
+```
+
+## PKNCA validation of the anti-PD-(L)1 mAb PK sub-model
+
+The anti-PD-(L)1 mAb PK sub-model is a fixed-parameter one-compartment
+first-order-absorption model (`Vd = 0.003 L`, `ka = 8.0 /day`, `kel = 0.15
+/day`; no IIV on PK). We verify its single-dose `10 mg/kg` IP (`1.3333 nmol`)
+exposure metrics via `PKNCA` against the closed-form analytical 1-compartment
+expectations:
+
+* `t1/2 = ln(2) / kel = 4.621 day`
+* `Tmax = ln(ka / kel) / (ka - kel) = 0.5066 day`
+* `Cmax = (Dose / Vd) * exp(-kel * Tmax) = 412.08 nM`
+* `AUC0-inf = Dose / (Vd * kel) = 2962.96 nM*day`
+
+```{r pknca-mab}
+t_pk <- sort(unique(c(
+  seq(0, 2, by = 0.02),
+  seq(2, 10, by = 0.25),
+  seq(10, 40, by = 1)
+)))
+ev_pk <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = mab_dose_nmol, rate = 0, evid = 1L, cmt = "depot", treatment = "10 mg/kg IP single dose"),
+  tibble::tibble(id = 1L, time = t_pk, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", treatment = "10 mg/kg IP single dose")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pk <- rxode2::rxSolve(mod_typ, events = ev_pk, keep = "treatment", rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_pk$id)) sim_pk$id <- 1L
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 anchor row
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Closed-form analytical reference values for Table 1 mAb PK parameters
+ka_val <- 8.0
+kel_val <- 0.15
+vd_val <- 0.003
+tmax_ref <- log(ka_val / kel_val) / (ka_val - kel_val)
+cmax_ref <- (mab_dose_nmol / vd_val) * exp(-kel_val * tmax_ref)
+auc_ref <- mab_dose_nmol / (vd_val * kel_val)
+thalf_ref <- log(2) / kel_val
+
+ref_pk <- tibble::tibble(
+  treatment = "10 mg/kg IP single dose",
+  cmax = cmax_ref,
+  tmax = tmax_ref,
+  aucinf.obs = auc_ref,
+  half.life = thalf_ref
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_pk,
+  by = "treatment",
+  units = c(cmax = "nM", tmax = "day", aucinf.obs = "nM*day", half.life = "day"),
+  tolerance_pct = 5
+)
+
+res_vals <- as.data.frame(nca_res$result)
+get_nca <- function(code) res_vals$PPORRES[res_vals$PPTESTCD == code][1]
+stopifnot(
+  abs(get_nca("cmax") / cmax_ref - 1) < 0.01,
+  abs(get_nca("tmax") / tmax_ref - 1) < 0.03,
+  abs(get_nca("aucinf.obs") / auc_ref - 1) < 0.01,
+  abs(get_nca("half.life") / thalf_ref - 1) < 0.01
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "PKNCA verification of the anti-PD-(L)1 mAb PK sub-model against exact analytical 1-compartment values.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Comparison against Table S2 prospective simulation benchmarks
+
+Additional file 1 Table S2 reports median (90% CI) peak `DCm` (%), peak `dTeff`
+(cells), and responder rate (`%` of mice achieving tumor rejection) across
+combinations starting on Day 7. Below we compare our simulated cohort (`n = 100`
+mice/arm, `SL` drawn from `8.89 * exp(etalsl)`) against Table S2 for five
+representative Day 7 regimens.
+
+```{r table-s2-comparison}
+set.seed(20180228)
+n_s2 <- 100L
+s2_arms <- c(
+  "Control",
+  "anti-PD-L1 Day 7",
+  "RT 5x2 Gy (Day 7)",
+  "RT 10 Gy (Day 7)",
+  "5x2 Gy + anti-PD-L1 Day 7"
+)
+
+ev_s2 <- dplyr::bind_rows(
+  make_arm_events(n_s2, s2_arms[1], times = seq(0, 57, by = 0.5), id_offset = 0L),
+  make_arm_events(n_s2, s2_arms[2], mab_start = 7, times = seq(0, 57, by = 0.5), id_offset = n_s2),
+  make_arm_events(n_s2, s2_arms[3], rt_days = 7:11, rt_doses = rep(2, 5), times = seq(0, 57, by = 0.5), id_offset = 2L * n_s2),
+  make_arm_events(n_s2, s2_arms[4], rt_days = 7, rt_doses = 10, times = seq(0, 57, by = 0.5), id_offset = 3L * n_s2),
+  make_arm_events(n_s2, s2_arms[5], rt_days = 7:11, rt_doses = rep(2, 5), mab_start = 7, times = seq(0, 57, by = 0.5), id_offset = 4L * n_s2)
+)
+sim_s2 <- rxode2::rxSolve(mod, events = ev_s2, keep = "arm") |>
+  as.data.frame()
+
+s2_sim_summary <- sim_s2 |>
+  dplyr::group_by(arm, id) |>
+  dplyr::summarise(
+    max_dcm_pct = 100 * max(DCm, na.rm = TRUE),
+    max_dteff = max(dTeff, na.rm = TRUE),
+    min_tv_post7 = min(tumor_vol[time >= 7], na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    sim_dcm_med = stats::median(max_dcm_pct),
+    sim_dteff_med = stats::median(max_dteff),
+    sim_nadir_le10_pct = 100 * mean(min_tv_post7 <= 10),
+    .groups = "drop"
+  )
+
+s2_ref <- tibble::tibble(
+  arm = s2_arms,
+  ref_dcm_med = c(46, 56, 60, 70, 73),
+  ref_dteff_med = c(179, 219, 264, 406, 818),
+  ref_eff_pct = c(0, 9, 13, 31, 73)
+)
+
+s2_cmp <- dplyr::left_join(s2_ref, s2_sim_summary, by = "arm")
+
+# Robust cohort-level checks (generous margins for cross-thread Monte Carlo variability):
+# Control matches Table S2 closely; combination strongly exceeds either monotherapy.
+ctrl_row <- s2_cmp |> dplyr::filter(arm == "Control")
+comb_row <- s2_cmp |> dplyr::filter(arm == "5x2 Gy + anti-PD-L1 Day 7")
+rt_row <- s2_cmp |> dplyr::filter(arm == "RT 5x2 Gy (Day 7)")
+mab_row <- s2_cmp |> dplyr::filter(arm == "anti-PD-L1 Day 7")
+stopifnot(
+  abs(ctrl_row$sim_dcm_med - 46) < 10,
+  abs(ctrl_row$sim_dteff_med - 179) < 30,
+  comb_row$sim_dteff_med > 2 * rt_row$sim_dteff_med,
+  comb_row$sim_nadir_le10_pct > rt_row$sim_nadir_le10_pct + 25,
+  comb_row$sim_nadir_le10_pct > mab_row$sim_nadir_le10_pct + 25
+)
+
+s2_cmp |>
+  dplyr::rename(
+    "Regimen" = arm,
+    "Table S2 DCm (%)" = ref_dcm_med,
+    "Sim DCm (%)" = sim_dcm_med,
+    "Table S2 dTeff" = ref_dteff_med,
+    "Sim dTeff" = sim_dteff_med,
+    "Table S2 Eff (%)" = ref_eff_pct,
+    "Sim nadir <=10 uL (%)" = sim_nadir_le10_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated cohort medians (n = 100/arm) vs. Additional file 1 Table S2 (Day 7 treatment start)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Initial tumor volume (`tv0 = 15 uL`)**: Neither Table 1 nor Additional file
+  1 Section S2 prints a numerical value for `TV(0)` at Day 0 post-inoculation.
+  The maintainers digitised `tv0 = 15 uL` (`mm^3`) from Supplemental Figures
+  S1F and S2A-F (~149 uL at Day 7, ~1048 uL at Day 20, ~1667 uL at Day 30 for
+  the typical Control curve) and confirmed agreement with Table S2 Control
+  medians (`DCm = 47.6%` vs. 46-47%; `dTeff = 181` vs. 178-182 cells). Users
+  can override `tv0` via `rxSolve(..., params = c(tv0 = ...))` to simulate
+  different baseline tumor sizes.
+- **Radiotherapy input compartment (`rtBeam`)**: Supplement Equations 3-5 drive
+  DNA double-strand break formation and direct cell kill via a time-varying
+  radiation dose rate `R(t)` (Gy/day). To support standard `rxode2` dosing
+  events without fragile covariate step-discontinuities, `R_rt(t)` is
+  implemented through a fast input state `d/dt(rtBeam) = -k_rt * rtBeam`
+  (`k_rt = 5000 /day`, time constant 0.29 min << `tau = 28.8 min`) with
+  `R_rt = k_rt * rtBeam`. Bolus doses (`amt = D`) integrate to exact dose `D`
+  Gy within 1% of the instantaneous linear-quadratic limit, and zero-order
+  infusions (`amt = D, rate = 1152`) reproduce the paper's `0.80 Gy/min`
+  delivery rate.
+- **Table 1 description typo on `Omega_SL` and Monolix SD-to-variance
+  conversion**: Table 1 prints `Parameter = Omega_SL`, `Description = Random
+  effects on kLN`, `Value = 0.696 (RSE 10%)`. Supplement Equation 21
+  (`SL(i) = SL * exp(eta_i)`, with `eta_i ~ N(0, Omega_SL)`), the main text,
+  Figure 4a, Figure 5, and Figure S1C all unambiguously place the log-normal
+  random effect on `SL` (the Table 1 description is a carry-over from Table S1
+  Model 6). Because Monolix reports `Omega` as an SD, the packaged model sets
+  `etalsl ~ 0.484416` (`0.696^2`).
+- **Supplement Eq 8 notation and `alpha/beta` units**: Supplement Section S2
+  prints `kappa = 2 * (alpha/10) / delta^2 * tau` and `alpha/beta = 10 (1/Gy)`.
+  By Equation 7 (`beta = delta^2 * kappa * tau / 2`) and dimensional analysis,
+  `alpha/beta` has units `Gy` and `tau` belongs in the denominator:
+  `kappa = 2 * (alpha / ab_ratio) / (delta^2 * tau)`.
+- **Combined residual error (`combined1()`)**: Supplement Equation 22 specifies
+  `TVtot_obs = TVtot_pred + (a + b * TVtot_pred) * eps`, which corresponds to
+  Monolix's `combined1` linear-sum SD error model (`add(addSd) + prop(propSd) +
+  combined1()`).
+- **Anti-PD-(L)1 molar dose conversion**: Methods report `10 mg/kg` IP dosing
+  without stating mouse body weight or IgG molecular weight; simulations in
+  this article use `20 g` and `150 kDa` (`1.3333 nmol` per injection into
+  `depot`), producing peak plasma concentrations ~412 nM (`>> KD = 30 nM`).
+- **Day 50 responder criterion and small-volume equilibrium**: In the
+  unmodified ODE system (Equations 3-20), `TV(t)` remains strictly positive and
+  possesses a low-volume endemic equilibrium (~7 uL on anti-PD-L1, ~15 uL after
+  antibody washout) around which shrinking tumors undergo damped oscillations.
+  Because Kosinsky et al. (2018) did not publish an explicit tumor-eradication
+  cutoff in Section S2, no ad-hoc threshold is added to the model; the Table S2
+  comparison therefore reports the proportion reaching nadir `tumor_vol <= 10`
+  uL, which closely tracks the published Table S2 responder rates (e.g. ~63-75%
+  for 5 x 2 Gy + anti-PD-L1 Day 7 vs. 73% in Table S2). Similarly, simulated
+  peak `DCm` in responding combination arms reaches ~94% as `dTeff` peaks near
+  760-820 cells (as implied directly by Equations 10-11), higher than the
+  Table S2 summary value of 73%.
+- **Erratum check**: No published erratum or corrigendum was identified for
+  Kosinsky et al. (2018) (`doi:10.1186/s40425-018-0327-9`) as of 2026-12-25.

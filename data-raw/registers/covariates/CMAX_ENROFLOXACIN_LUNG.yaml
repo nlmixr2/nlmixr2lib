@@ -1,0 +1,34 @@
+names:
+- CMAX_ENROFLOXACIN_LUNG
+type: continuous
+scope: specific
+units: ug/g
+description: 'Peak total concentration (Cmax) of enrofloxacin plus its active metabolite
+  ciprofloxacin (converted to enrofloxacin molar equivalents) in lung tissue after
+  oral enrofloxacin administration, used as the numerator of the lung Cmax/MIC PK/PD
+  index that drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024
+  measured lung homogenate concentrations by HPLC (Table 4, ug/g) in *Klebsiella pneumoniae*-infected
+  young chicks and derived Cmax non-compartmentally in Phoenix 8.4 (Table 6, printed
+  as ug/mL, treating 1 g lung tissue as 1 mL); the consuming model divides CMAX_ENROFLOXACIN_LUNG
+  by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: ug/g (treated
+  as ug/mL by Wei 2024 when dividing by MIC in ug/mL). Document per-model via `covariateData[[CMAX_ENROFLOXACIN_LUNG]]$units`.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- Wei 2024 Table 6 (lung PK) and Materials and Methods, ''PK / PD
+    Integration and Modeling'' (numerator of lung `Cmax/MIC`).'
+  from: bullet
+example_models: Wei_2024_enrofloxacin_lung_cmaxmic.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  exposures (Wei 2024 Table 4 / Table 6 lung peaks): 1.289, 2.122, 4.689 and 11.181
+  ug/g measured at 5, 10, 20 and 40 mg/kg (and 0.140 and 1.580 ug/g implied by Table
+  8 Cmax/MIC x 0.125 ug/mL for the interpolated 2.5 and 7.5 mg/kg doses). Lung-matrix
+  sibling of `CMAX_ENROFLOXACIN` in the `CMAX_<DRUG>` family, parallel to the `AUC_DANOFLOXACIN_SERUM`
+  / `AUC_DANOFLOXACIN_LUNG` matrix split. Split form with a model `mic` parameter
+  per the `AUCMIC_TYLO` rule: dividing Table 4/6 lung Cmax by 0.125 ug/mL reproduces
+  Table 8 lung Cmax/MIC at 5, 10, 20 and 40 mg/kg (10.35, 16.98, 37.51 and 89.45).
+  Do not supply plasma free Cmax here: chick lung concentrations are roughly 1.5-2.6
+  times free plasma concentrations across the studied doses.'
+gloss: canonical for lung-tissue peak concentration of enrofloxacin plus active ciprofloxacin
+  metabolite
+section: Drug exposure metrics

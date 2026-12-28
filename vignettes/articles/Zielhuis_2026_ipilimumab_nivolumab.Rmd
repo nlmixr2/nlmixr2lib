@@ -1,0 +1,582 @@
+---
+title: "Pre-operative ipilimumab + nivolumab PK and pathological response in urothelial cancer (Zielhuis 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pre-operative ipilimumab + nivolumab PK and pathological response in urothelial cancer (Zielhuis 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+```{r models, include = FALSE}
+pk_ui <- rxode2::rxode2(readModelDb("Zielhuis_2026_ipilimumab_nivolumab"))
+resp_ui <- rxode2::rxode2(readModelDb("Zielhuis_2026_ipilimumab_nivolumab_response"))
+```
+
+* Citation: `r pk_ui$meta$reference`
+* Article (open access): <https://doi.org/10.1111/cts.70777>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13768919/>
+* Supporting Information: Supplementary File 1 (Table S1, Figures S1-S8),
+  Supplementary File 2 (model development) and Supplementary File 3 (NONMEM
+  control streams), distributed with the open-access article.
+
+Zielhuis 2026 analysed ipilimumab and nivolumab serum concentrations from the
+NABUCCO trial, in which patients with locoregionally advanced urothelial cancer
+received three cycles of the two antibodies before surgery. The authors fitted
+two models in sequence, and this package carries each as its own file:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Zielhuis_2026_ipilimumab_nivolumab` | One NONMEM fit of both antibodies: two two-compartment models with sigmoid time-varying clearance and correlated baseline-clearance etas | Table 2, Supplementary File 3 |
+| `Zielhuis_2026_ipilimumab_nivolumab_response` | Logistic regression of pathological response at resection on the total pre-operative ipilimumab AUC and the nivolumab baseline clearance | Table 3, Equations 1-3 |
+
+With mostly trough samples, the PK model was fitted with NONMEM `$PRIOR`
+support: the structures and every covariate effect came from the Sanghavi 2020
+ipilimumab model and the Zhang 2019 nivolumab model (both also in this
+package, as `Sanghavi_2020_ipilimumab` and `Zhang_2019_nivolumab`) and were
+fixed, while CL, V1, Q, V2, the CL and V1 variances and the residual error
+were re-estimated on the NABUCCO data.
+
+The response model takes empirical-Bayes outputs of the PK model as its
+inputs. Its two covariates come from the PK model as `auc_central_ipilimumab`
+at the time of surgery (`AUC_IPILIMUMAB_PREOPERATIVE`) and `cl0_nivolumab`
+(`CLI`).
+
+# Population
+
+The analysis included 52 NABUCCO patients with 139 serum samples, mostly
+troughs before each cycle and before surgery (22 below the 3 ug/mL limit of
+quantification). Cohort medians were 66-70 years of age and 74-86 kg of body
+weight; 24% were female and 73% had WHO performance status 0, the rest status
+1 (Table 1). Every patient was cisplatin-ineligible or had refused
+cisplatin-based chemotherapy. The response model used the 51 patients who
+underwent resection (25 responders, 26 non-responders; Table S1).
+
+| Cohort | Cycle 1 (week 1) | Cycle 2 (week 4) | Cycle 3 (week 7) | Responders |
+|---|---|---|---|---|
+| 1 (n = 24) | ipilimumab 3 mg/kg | ipilimumab 3 mg/kg + nivolumab 1 mg/kg | nivolumab 3 mg/kg | 14/24 (58%) |
+| 2A (n = 15) | ipilimumab 3 mg/kg + nivolumab 1 mg/kg | ipilimumab 3 mg/kg + nivolumab 1 mg/kg | nivolumab 3 mg/kg | 8/14 (57%) |
+| 2B (n = 15) | ipilimumab 1 mg/kg + nivolumab 3 mg/kg | ipilimumab 1 mg/kg + nivolumab 3 mg/kg | nivolumab 3 mg/kg | 4/14 (29%) |
+
+Resection took place at weeks 9-11 (Figure 1). The same information is
+available programmatically via `readModelDb("Zielhuis_2026_ipilimumab_nivolumab")()$population`.
+
+# Source trace
+
+## PK model (`Zielhuis_2026_ipilimumab_nivolumab`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two two-compartment models, infusion into `central_*` | -- | Supplementary File 3 `$MODEL`, `$DES` |
+| `lcl_ipilimumab` | log(0.0120 L/h) | Table 2: CL 12.0 mL/h |
+| `lvc_ipilimumab` | log(3.95 L) | Table 2: V1 3.95 L |
+| `lq_ipilimumab` | log(0.0287 L/h) | Table 2: Q 28.7 mL/h |
+| `lvp_ipilimumab` | log(3.15 L) | Table 2: V2 3.15 L |
+| `lcl_nivolumab` | log(0.0130 L/h) | Table 2: CL 13.0 mL/h |
+| `lvc_nivolumab` | log(4.27 L) | Table 2: V1 4.27 L |
+| `lq_nivolumab` | log(0.0346 L/h) | Table 2: Q 34.6 mL/h |
+| `lvp_nivolumab` | log(2.72 L) | Table 2: V2 2.72 L |
+| CL(t) = CL0 exp(Emax t^H / (T50^H + t^H)) | -- | Supplementary File 3 `$PK` (`IPI_CL_TIME`, `NIVO_CL_TIME`) |
+| `cl_time_max_ipilimumab`, `lcl_t50_ipilimumab`, `cl_time_hill_ipilimumab` | -0.0644, log(2540 h), 7.43 (fixed) | Supplementary File 3 THETA(16)-(18) |
+| `cl_time_max_nivolumab`, `lcl_t50_nivolumab`, `cl_time_hill_nivolumab` | -0.240, log(2200 h), 2.77 (fixed) | Supplementary File 3 THETA(28)-(30) |
+| `e_ecog_cl_time_max_nivolumab` | -0.138 (fixed) | Supplementary File 3 THETA(32) |
+| `e_wt_cl_ipilimumab`, `e_wt_vc_ipilimumab` | 0.694, 0.600 (fixed; reference 80 kg) | Supplementary File 3 THETA(13), THETA(14) |
+| `e_logldh_cl_ipilimumab` | 0.703 on log(LDH)/log(217) (fixed) | Supplementary File 3 THETA(15) |
+| `e_line_cl_ipilimumab` | -0.0949 (fixed) | Supplementary File 3 THETA(19) |
+| `e_wt_cl_nivolumab`, `e_wt_vc_nivolumab` | 0.530, 0.534 (fixed; reference 80 kg) | Supplementary File 3 THETA(20), THETA(26) |
+| `e_egfr_cl_nivolumab` | 0.202 on (eGFR/90) (fixed) | Supplementary File 3 THETA(21) |
+| `e_sexf_cl_nivolumab`, `e_sexf_vc_nivolumab` | -0.181, -0.161 (fixed) | Supplementary File 3 THETA(22), THETA(27) |
+| `e_ecog_cl_nivolumab` | 0.181 (fixed) | Supplementary File 3 THETA(23) |
+| `e_black_cl_nivolumab`, `e_asian_cl_nivolumab` | 0.0374, -0.0354 (fixed) | Supplementary File 3 THETA(24), THETA(25) |
+| `e_chemo_cl_nivolumab` | -0.104 (fixed) | Supplementary File 3 THETA(31) |
+| IIV CL / V1, ipilimumab | 29.8% / 39.0%, covariance 0.0400 | Table 2 |
+| IIV CL / V1, nivolumab | 29.9% / 50.0%, covariance 0.0432 | Table 2 |
+| Correlation of the two CL etas | 0.57 | Table 2 |
+| `etacl_time_max_ipilimumab`, `etacl_time_max_nivolumab` | 0.0158, 0.0874 (fixed) | Supplementary File 3 `$OMEGA` 5 and 8 |
+| `propSd_ipilimumab`, `propSd_nivolumab` | 0.236, 0.162 | Table 2 |
+| `addSd_ipilimumab`, `addSd_nivolumab` | 1.5 ug/mL (fixed) | Table 2; Supplementary File 2 |
+| `auc_central_*` accumulators | d/dt = Cc | Supplementary File 3 compartments `IPIAUC`, `NIVOAUC` |
+
+## Response model (`Zielhuis_2026_ipilimumab_nivolumab_response`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| COMBVAR = AUC/median(AUC) * SF + median(CL0)/CL0 | -- | Equation 1; Supplementary File 3 `COMB` |
+| SF | 1 (not retained) | Results; Supplementary File 3 THETA(3) `1 FIX` |
+| logit = B0 + B1 * COMBVAR, P = expit(logit) | -- | Equations 2 and 3 |
+| `logite0` (B0) | -2.84 | Table 3 |
+| `e_combvar_pathologic_response` (B1) | 1.44 | Table 3 |
+| Median total ipilimumab AUC | 33500 mg*h/L | digitised by the maintainers from Figure 3C |
+| Median nivolumab CL0 | 0.0140 L/h | digitised by the maintainers from Figure 2 |
+
+# Typical-value profiles
+
+The reference patient weighs 80 kg, has an LDH of 217 U/L and an eGFR of
+90 mL/min, is male, performance status 0 and of white or other race, receives
+no chemotherapy and is treated second-line or later. The three regimens are
+dosed at 0, 504 and 1008 h (weeks 1, 4 and 7).
+
+```{r regimens}
+regimens <- tibble::tribble(
+  ~cohort, ~cycle, ~ipi_mgkg, ~nivo_mgkg,
+  "1",  1, 3, 0,
+  "1",  2, 3, 1,
+  "1",  3, 0, 3,
+  "2A", 1, 3, 1,
+  "2A", 2, 3, 1,
+  "2A", 3, 0, 3,
+  "2B", 1, 1, 3,
+  "2B", 2, 1, 3,
+  "2B", 3, 0, 3
+)
+tinf_ipi <- 1.5 # h
+tinf_nivo <- 0.5 # h
+
+# Dose records for every subject in `subj` (one row per subject, with a
+# `cohort` column and the covariates), and observation records at `obs_times`
+# (a data frame of id and time).
+make_events <- function(subj, obs_times) {
+  d <- subj |>
+    select(id, cohort, WT) |>
+    inner_join(regimens, by = "cohort", relationship = "many-to-many") |>
+    mutate(time = (cycle - 1) * 504)
+  ipi <- d |>
+    filter(ipi_mgkg > 0) |>
+    transmute(id, time, evid = 1L, cmt = "central_ipilimumab",
+              amt = ipi_mgkg * WT, rate = amt / tinf_ipi, dvid = NA_integer_)
+  nivo <- d |>
+    filter(nivo_mgkg > 0) |>
+    transmute(id, time, evid = 1L, cmt = "central_nivolumab",
+              amt = nivo_mgkg * WT, rate = amt / tinf_nivo, dvid = NA_integer_)
+  obs <- obs_times |>
+    mutate(evid = 0L, cmt = "central_ipilimumab", amt = 0, rate = 0, dvid = 1L)
+  bind_rows(ipi, nivo, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(subj, by = "id")
+}
+
+reference_covariates <- tibble(
+  WT = 80, LDH = 217, LINE_1L = 0, CRCL = 90, SEXF = 0, ECOG_GE1 = 0,
+  RACE_BLACK = 0, RACE_ASIAN = 0, CONMED_CHEMO = 0
+)
+typ <- tibble(id = 1:3, cohort = c("1", "2A", "2B")) |>
+  bind_cols(reference_covariates)
+typ_times <- tidyr::crossing(id = typ$id, time = seq(0, 1680, by = 6))
+typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(pk_ui), make_events(typ, typ_times),
+  keep = "cohort", returnType = "data.frame"
+)
+```
+
+```{r typical-plot, fig.cap = "Typical-value serum concentrations by cohort (reference patient). Dashed lines mark the doses; the grey band is the resection window, weeks 9-11."}
+typ_sim |>
+  select(time, cohort, ipilimumab = Cc_ipilimumab, nivolumab = Cc_nivolumab) |>
+  pivot_longer(c(ipilimumab, nivolumab), names_to = "drug", values_to = "Cc") |>
+  ggplot(aes(time / 24, Cc, colour = cohort)) +
+  annotate("rect", xmin = 56, xmax = 70, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  geom_vline(xintercept = c(0, 21, 42), linetype = "dashed", colour = "grey50") +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "Time since first dose (days)", y = "Serum concentration (ug/mL)", colour = "Cohort")
+```
+
+The model is linear, so at the same times the ipilimumab exposure of cohort 2B
+(1 mg/kg) must be exactly one third of that of cohorts 1 and 2A (3 mg/kg), and
+cohorts 1 and 2A, given identical ipilimumab doses, must match exactly. The
+nivolumab amounts differ in schedule, so for nivolumab the check is that the
+cumulative AUC state agrees with Dose/CL0 over a long washout of a single
+dose, where the time-varying change is still negligible.
+
+```{r typical-checks}
+at_surgery <- typ_sim |> filter(time == 1344)
+ipi_auc <- setNames(at_surgery$auc_central_ipilimumab, at_surgery$cohort)
+ipi_auc
+stopifnot(
+  abs(ipi_auc[["2B"]] / ipi_auc[["2A"]] - 1 / 3) < 1e-6,
+  abs(ipi_auc[["1"]] / ipi_auc[["2A"]] - 1) < 1e-6
+)
+
+single <- tibble(id = 1L, cohort = "single") |> bind_cols(reference_covariates)
+ev_single <- bind_rows(
+  tibble(id = 1L, time = 0, evid = 1L, cmt = "central_nivolumab", amt = 240,
+         rate = 240 / tinf_nivo, dvid = NA_integer_),
+  tibble(id = 1L, time = c(0, 1000), evid = 0L, cmt = "central_ipilimumab",
+         amt = 0, rate = 0, dvid = 1L)
+) |> left_join(single, by = "id")
+sd_sim <- rxode2::rxSolve(rxode2::zeroRe(pk_ui), ev_single, returnType = "data.frame")
+if (is.null(sd_sim$id)) sd_sim$id <- 1L
+auc1000 <- sd_sim$auc_central_nivolumab[sd_sim$time == 1000]
+# Over 1000 h about 84% of the AUC to infinity has accrued; compare the
+# accrued fraction with the closed-form biexponential solution at CL0.
+cl <- 0.0130; v1 <- 4.27; q <- 0.0346; v2 <- 2.72
+k10 <- cl / v1; k12 <- q / v1; k21 <- q / v2
+lam <- sort(Re(polyroot(c(k10 * k21, -(k10 + k12 + k21), 1))), decreasing = TRUE)
+a <- (k21 - lam[1]) / (lam[2] - lam[1]) # bolus coefficients, per unit V1
+b <- (lam[2] - k21) / (lam[2] - lam[1])
+auc_closed <- 240 / v1 * (a / lam[1] * (1 - exp(-lam[1] * 1000)) +
+  b / lam[2] * (1 - exp(-lam[2] * 1000)))
+c(ode = auc1000, closed_form = auc_closed, dose_over_cl = 240 / cl)
+stopifnot(abs(auc1000 / auc_closed - 1) < 0.01)
+```
+
+The residual 1% allowance covers the 30-minute infusion (the closed form is a
+bolus) and the time-varying clearance, which at 1000 h has reduced nivolumab
+clearance by less than 1%.
+
+# Virtual NABUCCO cohort
+
+The paper's simulations drew 100 replicates of the NABUCCO population from the
+final PK model. Here each cohort has 200 virtual patients. Body weight is
+log-normal around 80 kg and held to the observed 52-118 kg range by redrawing;
+24% are female and 27% have performance status 1 (Table 1). LDH was missing
+for 8 patients and imputed to 217 U/L in the source, and line of therapy,
+eGFR and race were set to the reference for everyone (Supplementary File 2), so
+those are held at the reference values here. Resection falls uniformly 2-4
+weeks after the third cycle.
+
+The random effects are drawn in base R from the model's own covariance matrix
+and passed to `rxSolve()` with `params`, so the cohort is identical on every
+machine and rxode2 build.
+
+```{r cohort}
+set.seed(20261224)
+n_per_cohort <- 200
+draw_wt <- function(n) {
+  x <- numeric(0)
+  while (length(x) < n) {
+    y <- exp(rnorm(n, log(80), 0.17))
+    x <- c(x, y[y >= 52 & y <= 118])
+  }
+  x[seq_len(n)]
+}
+subj <- tibble(
+  id = seq_len(3 * n_per_cohort),
+  cohort = rep(c("1", "2A", "2B"), each = n_per_cohort)
+) |>
+  mutate(
+    WT = draw_wt(n()), LDH = 217, LINE_1L = 0, CRCL = 90,
+    SEXF = rbinom(n(), 1, 0.24), ECOG_GE1 = rbinom(n(), 1, 0.27),
+    RACE_BLACK = 0, RACE_ASIAN = 0, CONMED_CHEMO = 0,
+    t_surgery = 1008 + 24 * runif(n(), 14, 28)
+  )
+
+omega <- pk_ui$omega
+eta <- matrix(rnorm(nrow(subj) * ncol(omega)), ncol = ncol(omega)) %*% chol(omega)
+colnames(eta) <- colnames(omega)
+params <- data.frame(id = subj$id, eta)
+
+# A 12-hour grid plus the infusion ends and the first hours after each cycle,
+# so the trapezoidal AUC in the PKNCA section resolves the post-infusion peaks.
+post_dose <- as.vector(outer(c(0.5, 1.5, 3, 6), c(0, 504, 1008), `+`))
+obs_times <- do.call(rbind, lapply(seq_len(nrow(subj)), function(i) {
+  tt <- c(seq(0, subj$t_surgery[i], by = 12), post_dose, subj$t_surgery[i])
+  data.frame(id = subj$id[i], time = sort(unique(tt)))
+}))
+sim1 <- rxode2::rxSolve(
+  rxode2::zeroRe(pk_ui), make_events(subj, obs_times), params = params,
+  keep = c("cohort", "t_surgery"), returnType = "data.frame"
+)
+indiv <- sim1 |>
+  filter(time == t_surgery) |>
+  distinct(id, .keep_all = TRUE) |>
+  select(id, cohort, cl0_ipilimumab, cl0_nivolumab,
+         auc_ipi = auc_central_ipilimumab, auc_nivo = auc_central_nivolumab)
+stopifnot(nrow(indiv) == nrow(subj), !anyNA(indiv$auc_ipi))
+```
+
+## Correlated baseline clearances (Figure 2)
+
+```{r fig2, fig.cap = "Baseline clearances of the two antibodies in the virtual cohort. Replicates the layout of Figure 2 of Zielhuis 2026, where the empirical-Bayes CL0 of the 53 patients ran from about 0.006 to 0.017 L/h for ipilimumab and 0.006 to 0.021 L/h for nivolumab."}
+ggplot(indiv, aes(cl0_ipilimumab, cl0_nivolumab, shape = cohort)) +
+  geom_point(alpha = 0.6) +
+  labs(x = "Ipilimumab CL0 (L/h)", y = "Nivolumab CL0 (L/h)", shape = "Cohort")
+```
+
+```{r fig2-check}
+r_cl0 <- cor(log(indiv$cl0_ipilimumab), log(indiv$cl0_nivolumab))
+r_cl0
+# Table 2 correlation 0.57 on the eta scale; covariates add a little shared
+# variation (weight acts on both), and 600 draws have a standard error of
+# about 0.03.
+stopifnot(abs(r_cl0 - 0.57) < 0.1)
+```
+
+## Clearance and exposure by cohort (Figure 3)
+
+```{r fig3, fig.cap = "Baseline clearance and total exposure to surgery by cohort in the virtual cohort. Replicates Figure 3 of Zielhuis 2026, which split each cohort by response; the response split is not simulated here."}
+indiv |>
+  transmute(
+    cohort,
+    `A: ipilimumab CL0 (L/h)` = cl0_ipilimumab,
+    `B: nivolumab CL0 (L/h)` = cl0_nivolumab,
+    `C: total ipilimumab AUC (mg*h/L)` = auc_ipi,
+    `D: total nivolumab AUC (mg*h/L)` = auc_nivo
+  ) |>
+  pivot_longer(-cohort) |>
+  ggplot(aes(cohort, value)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Cohort", y = NULL)
+```
+
+The cohort medians from Figure 3 are compared with PKNCA below. The
+maintainers digitised them by reading the five-number summary of each
+responder and non-responder box, spreading each box's patients across its
+quartiles, and taking the median of the pooled cohort.
+
+# PKNCA validation
+
+PKNCA computes the area under each simulated profile from the first dose to
+surgery, per subject and drug. The trapezoidal result should agree with the
+model's own AUC accumulator for the same subject.
+
+```{r pknca}
+conc <- sim1 |>
+  select(id, cohort, time, ipilimumab = Cc_ipilimumab, nivolumab = Cc_nivolumab) |>
+  pivot_longer(c(ipilimumab, nivolumab), names_to = "drug", values_to = "Cc") |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(drug, "cohort", cohort))
+doses <- make_events(subj, obs_times[0, ]) |>
+  filter(evid == 1) |>
+  transmute(id, cohort, time, amt,
+            drug = sub("central_", "", cmt),
+            treatment = paste(drug, "cohort", cohort))
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, id, auclast = PPORRES)
+
+agree <- nca_df |>
+  left_join(
+    indiv |>
+      select(id, ipilimumab = auc_ipi, nivolumab = auc_nivo) |>
+      pivot_longer(-id, names_to = "drug", values_to = "auc_state") |>
+      left_join(subj |> select(id, cohort), by = "id") |>
+      mutate(treatment = paste(drug, "cohort", cohort)),
+    by = c("treatment", "id")
+  ) |>
+  mutate(pct_diff = 100 * (auclast / auc_state - 1))
+summary(agree$pct_diff)
+stopifnot(
+  !anyNA(agree$pct_diff),
+  abs(median(agree$pct_diff)) < 1,
+  quantile(abs(agree$pct_diff), 0.9) < 3
+)
+```
+
+```{r nca-compare}
+fig3_medians <- tibble::tribble(
+  ~treatment,               ~auclast,
+  "ipilimumab cohort 1",    39200,
+  "ipilimumab cohort 2A",   35100,
+  "ipilimumab cohort 2B",   11800,
+  "nivolumab cohort 1",     15100,
+  "nivolumab cohort 2A",    21400,
+  "nivolumab cohort 2B",    42200
+)
+sim_medians <- nca_df |>
+  group_by(treatment) |>
+  summarise(auclast = median(auclast), .groups = "drop")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_medians,
+  reference = fig3_medians,
+  by = "treatment",
+  units = c(auclast = "mg*h/L")
+)
+knitr::kable(cmp, caption = "Median total AUC to surgery: simulated versus Figure 3C/3D (digitised).")
+```
+
+Five of the six medians agree within 10%. The simulated ipilimumab AUC of
+cohort 1 is about 15% below the digitised Figure 3C value and equal to that of
+cohort 2A, as it must be for a model without an interaction term: both cohorts
+received the same ipilimumab doses. The paper notes the same feature: the
+empirical-Bayes ipilimumab exposure was higher in cohort 1 than in cohort 2A,
+and the conditional weighted residuals of cohort 1 were mostly positive at the
+cycle-1 trough, which the authors read as a possible increase in ipilimumab
+clearance once nivolumab was added (Discussion). The packaged model, like the
+published one, does not include that effect.
+
+```{r nca-assert}
+pct <- sim_medians |>
+  left_join(fig3_medians, by = "treatment", suffix = c("_sim", "_ref")) |>
+  mutate(pct_diff = 100 * (auclast_sim / auclast_ref - 1))
+stopifnot(
+  # Dose, unit and clearance errors move these by tens of percent.
+  abs(median(pct$pct_diff)) < 10,
+  all(abs(pct$pct_diff[pct$treatment != "ipilimumab cohort 1"]) < 15)
+)
+```
+
+# Pathological response
+
+## The response curve (Figure S7)
+
+Figure S7 plots each patient's predicted probability against the combined
+variable. The probability depends on the combined variable alone, so three
+points read off that figure check the coefficients directly.
+
+```{r figS7}
+combvar <- c(1.1, 2.0, 3.9)
+p_figS7 <- c(0.22, 0.51, 0.94) # read from Figure S7
+# Back out the inputs that give each combined variable at the median CL0.
+grid <- tibble(
+  id = seq_along(combvar), time = 0, evid = 0L,
+  AUC_IPILIMUMAB_PREOPERATIVE = (combvar - 1) * 33500, CLI = 0.0140
+)
+p_model <- rxode2::rxSolve(resp_ui, grid, returnType = "data.frame")$prob_pathologic_response
+cbind(combvar, p_model, p_figS7)
+stopifnot(all(abs(p_model - p_figS7) < 0.02))
+```
+
+## Scenario 1: the trial regimens (Figure 4)
+
+The virtual patients' AUC at surgery and nivolumab CL0 go into the response
+model, as in the paper's first simulation scenario.
+
+```{r scenario1}
+resp_in <- indiv |>
+  transmute(id, cohort, time = 0, evid = 0L,
+            AUC_IPILIMUMAB_PREOPERATIVE = auc_ipi, CLI = cl0_nivolumab)
+resp1 <- rxode2::rxSolve(resp_ui, resp_in, keep = "cohort", returnType = "data.frame")
+sc1 <- resp1 |>
+  group_by(cohort) |>
+  summarise(simulated = median(prob_pathologic_response), .groups = "drop") |>
+  mutate(
+    published_simulated = c(0.55, 0.54, 0.29),
+    observed = c(14 / 24, 8 / 14, 4 / 14)
+  )
+knitr::kable(sc1, digits = 2, caption = "Median probability of response by cohort: this simulation, the paper's simulation (Results) and the observed response rate.")
+stopifnot(all(abs(sc1$simulated - sc1$published_simulated) < 0.08))
+```
+
+```{r fig4, fig.cap = "Simulated probability of pathological response by cohort (boxes, 25th-75th percentile) with the observed response rates (crosses). Replicates Figure 4 of Zielhuis 2026."}
+ggplot(resp1, aes(cohort, prob_pathologic_response)) +
+  geom_boxplot(coef = 0, outlier.shape = NA) +
+  geom_point(data = sc1, aes(cohort, observed), shape = 4, size = 4, colour = "blue") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Cohort", y = "Probability of response")
+```
+
+## Scenario 2: everyone on the cohort 1 regimen (Figure S8)
+
+In the second scenario every patient received the cohort 1 regimen and had
+surgery exactly 2 weeks after the third cycle. The paper then compared the
+patients in the lowest and highest quartiles of total ipilimumab AUC and of
+nivolumab CL0. The quartile contrast for nivolumab CL0 depends on the
+correlation between the two clearances, because a low nivolumab CL0 comes with
+a low ipilimumab CL0 and therefore a high ipilimumab AUC.
+
+```{r scenario2}
+subj2 <- subj |>
+  filter(cohort == "1") |>
+  mutate(t_surgery = 1008 + 14 * 24)
+obs2 <- subj2 |> transmute(id, time = t_surgery)
+sim2 <- rxode2::rxSolve(
+  rxode2::zeroRe(pk_ui), make_events(subj2, obs2),
+  params = params[params$id %in% subj2$id, ], returnType = "data.frame"
+) |>
+  filter(time == 1344)
+resp2 <- rxode2::rxSolve(
+  resp_ui,
+  sim2 |> transmute(id, time = 0, evid = 0L,
+                    AUC_IPILIMUMAB_PREOPERATIVE = auc_central_ipilimumab,
+                    CLI = cl0_nivolumab),
+  returnType = "data.frame"
+) |>
+  mutate(auc_ipi = sim2$auc_central_ipilimumab, cl0_nivo = sim2$cl0_nivolumab)
+
+quartile_summary <- function(x, p) {
+  q <- quantile(x, c(0.25, 0.75))
+  c(low_value = median(x[x <= q[1]]), high_value = median(x[x >= q[2]]),
+    low_prob = median(p[x <= q[1]]), high_prob = median(p[x >= q[2]]))
+}
+sc2 <- rbind(
+  `ipilimumab AUC` = quartile_summary(resp2$auc_ipi, resp2$prob_pathologic_response),
+  `nivolumab CL0` = quartile_summary(resp2$cl0_nivo, resp2$prob_pathologic_response)
+)
+sig3 <- function(x) vapply(x, function(v) format(signif(v, 3), scientific = FALSE), "")
+tibble(
+  Quantity = c("Total ipilimumab AUC (mg*h/L)", "Nivolumab CL0 (L/h)"),
+  `Lowest quartile, median value` = sig3(sc2[, "low_value"]),
+  `Highest quartile, median value` = sig3(sc2[, "high_value"]),
+  `Lowest quartile, median P(response)` = round(sc2[, "low_prob"], 2),
+  `Highest quartile, median P(response)` = round(sc2[, "high_prob"], 2)
+) |>
+  knitr::kable(caption = "Lowest and highest quartile: median value and median probability of response.")
+```
+
+The paper reports median probabilities of 36% and 68% in the lowest and highest
+ipilimumab AUC quartiles, and 70% and 35% in the lowest and highest nivolumab
+CL0 quartiles (Results, Figure S8). The quartile values themselves, read from
+Figure S8, are about 25000 and 42700 mg*h/L for the ipilimumab AUC and about
+0.0095 and 0.0195 L/h for the nivolumab CL0.
+
+```{r scenario2-check}
+stopifnot(
+  abs(sc2["ipilimumab AUC", "low_prob"] - 0.36) < 0.10,
+  abs(sc2["ipilimumab AUC", "high_prob"] - 0.68) < 0.10,
+  abs(sc2["nivolumab CL0", "low_prob"] - 0.70) < 0.10,
+  abs(sc2["nivolumab CL0", "high_prob"] - 0.35) < 0.10
+)
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 prints the CL and V1 variabilities as CV% and the
+  CL:V1 terms as raw covariances. The variances are taken as
+  log(CV^2 + 1). The cross-drug covariance is the printed correlation, 0.57,
+  times the square root of the two CL variances.
+* **Unreported covariances.** The NONMEM `$OMEGA BLOCK(4)` spans the CL and V1
+  etas of both drugs, but Table 2 reports only the two within-drug CL:V1
+  covariances and the CL:CL correlation. The other three covariances
+  (ipilimumab V1 with either nivolumab eta, nivolumab V1 with ipilimumab CL)
+  are set to zero.
+* **Fixed etas.** The control stream keeps the time-varying-clearance etas of
+  the prior models (variances 0.0158 and 0.0874, `FIX`) and carries nivolumab Q
+  and V2 etas fixed at zero; the first two are kept as fixed etas, the latter
+  two are omitted.
+* **Interaction terms omitted, as in the source.** The prior models' effects of
+  the partner antibody's regimen on CL (and on the time-varying clearance
+  maximum) were dropped by the authors (Supplementary File 2), and are listed
+  in the model's `covariatesDataExcluded`.
+* **Covariates set to the reference.** Line of therapy, eGFR and race were not
+  available for NABUCCO and were set to the prior models' reference values for
+  every patient. Users simulating NABUCCO should do the same (`LINE_1L = 0`,
+  `CRCL = 90`, `RACE_BLACK = RACE_ASIAN = 0`). Missing weight and LDH were
+  imputed to 80 kg and 217 U/L, a missing performance status to 1.
+* **WHO performance status** is entered as `ECOG_GE1`; the WHO and ECOG scales
+  share the same grades.
+* **Infusion durations** are not reported. The vignette uses 90 minutes for
+  ipilimumab and 30 minutes for nivolumab; over a 3-week cycle the choice does
+  not affect the AUC.
+* **Population medians in the response model.** Equation 1 divides the
+  individual AUC and CL0 by their NABUCCO population medians, which the paper
+  does not print. The maintainers digitised them: the nivolumab CL0 median,
+  0.0140 L/h, from the 52 evaluable points of Figure 2 (it agrees with the
+  cohort medians of Figure 3B), and the total ipilimumab AUC median,
+  33500 mg*h/L, from the five-number summaries of the six Figure 3C boxes,
+  interpolating each box's patients across its quartiles and taking the median
+  of the 52 values. An error of 1000 mg*h/L in the AUC median shifts the logit
+  by about 0.04.
+* **Residual error in the response model.** The source likelihood is
+  Bernoulli; `prob_pathologic_response` carries a fixed placeholder additive
+  SD of 0.001 so the model has an endpoint.
+* **Resection timing** in the virtual cohort is uniform between 2 and 4 weeks
+  after the third cycle, and every virtual patient receives all three cycles.
+  In the trial some patients stopped after one or two cycles (Figure 3
+  caption), which lowers their total AUC.

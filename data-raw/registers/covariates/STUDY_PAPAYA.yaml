@@ -1,0 +1,30 @@
+names:
+- STUDY_PAPAYA
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled in Study 1 of the Lau 2026 pooled paracetamol analysis
+  (the PAPAYA study: single 1000 mg oral paracetamol suspension in adults with and
+  without obesity, Albert Schweitzer Hospital / Erasmus MC, the Netherlands, no fasting
+  restrictions); 0 = otherwise.'
+reference_category: 0. Paired with `STUDY_CHEN`; when both are 0 the subject is in
+  Study 3 (van Rongen intravenous), which carries the reference structural clearances
+  and the reference residual-error magnitudes.
+source_aliases:
+- alias: FLG3
+  note: '`FLG3` -- the NONMEM flag in the deposited control stream (Supplementary
+    Materials 3), set by `IF (ID.GT.100.AND.ID.LT.300) FLG3=1`.'
+  from: bullet
+example_models: Lau_2026_paracetamol.R
+notes: 'Selects two things and only two things: the Study 1 gallbladder-emptying schedule
+  (first emptying 60 min post-dose, second 240 min, each lasting 6 min -- the earliest
+  of the three studies because Study 1 participants had no fasting restrictions and
+  food intake accelerates gallbladder motility) and the Study 1 fold increase in the
+  combined paracetamol residual error (2.25), together with the shared oral fold on
+  the PCM-GLU residual error (0.872) that Studies 1 and 2 have in common. Study 1
+  carries **no** structural clearance multiplier -- it shares the reference intrinsic
+  and elimination clearances with Study 3. This asymmetry with `STUDY_CHEN` is deliberate
+  and load-bearing: the Lau 2026 backward elimination retained study effects only
+  where Study 2 (higher BMI at comparable total body weight) differed.'
+gloss: canonical for Lau 2026 paracetamol PAPAYA oral study cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs
