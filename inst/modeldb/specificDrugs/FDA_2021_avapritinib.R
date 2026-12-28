@@ -190,17 +190,17 @@ FDA_2021_avapritinib <- function() {
     cl_time_max <- -0.381;  label("Maximum fractional time-dependent decrease in CL/F for SM patients (fraction)") # Table 5 & Table 6 'IMAX' = 0.381 decrease (SE 0.0391, RSE 10.26%)
     lcl_t50     <- log(211); label("Time to half-maximum decrease in CL/F for SM patients (h)") # Table 5 & Table 6 'IT50' = 211 h (SE 56.7, RSE 26.87%)
 
-    # Covariate effects (multiplicative fold factors except power exponent e_lbm_vc)
-    e_lbm_vc            <- fixed(0.37);  label("Power exponent of lean body weight on Vc/F (unitless)") # Table 5 & Table 6 'LBWT_V' = 0.37 (FIXED)
-    e_conmed_ppi_fdepot <- fixed(0.769); label("Fold effect of concomitant PPI on relative bioavailability (unitless)") # Table 5 & Table 6 'PPI_F' = 0.769 (FIXED)
-    e_tumtp_sm_fdepot   <- 0.656; label("Relative bioavailability fold factor for SM patients vs HV (unitless)") # Table 5 & Table 6 'SM_F' = 0.656 (SE 0.0337, RSE 5.137%)
-    e_tumtp_gist_fdepot <- 0.818; label("Relative bioavailability fold factor for GIST patients vs HV (unitless)") # Table 5 & Table 6 'GIST_F' = 0.818 (SE 0.0266, RSE 3.252%)
-    e_tumtp_sm_ktr      <- 1.23;  label("Fold effect of SM status on transit absorption rate constant (unitless)") # Table 5 & Table 6 'SM_KTR' = 1.23 (SE 0.0394, RSE 3.203%)
-    e_conmed_ppi_ktr    <- 0.85;  label("Fold effect of concomitant PPI on transit absorption rate constant (unitless)") # Table 5 & Table 6 'PPI_KTR' = 0.85 (SE 0.0287, RSE 3.376%)
-    e_tumtp_sm_cl       <- 1.34;  label("Fold effect of SM status on baseline CL/F (unitless)") # Table 5 & Table 6 'SM_CL' = 1.34 (SE 0.0746, RSE 5.567%)
-    e_race_black_cl     <- 1.25;  label("Fold effect of Black or African American race on CL/F (unitless)") # Table 5 & Table 6 'RACEBC' = 1.25 (SE 0.0712, RSE 5.696%)
-    e_race_asian_cl     <- 0.835; label("Fold effect of Asian race on CL/F (unitless)") # Table 5 & Table 6 'RACEAC' = 0.835 (SE 0.175, RSE 20.96%)
-    e_sexf_cl           <- 0.924; label("Fold effect of female sex on CL/F (unitless)") # Table 5 & Table 6 'SEX_CL' = 0.924 (SE 0.0523, RSE 5.66%)
+    # Covariate effects (multiplicative fold factors except power exponent cov_lbm_vc)
+    cov_lbm_vc            <- fixed(0.37);  label("Power exponent of lean body weight on Vc/F (unitless)") # Table 5 & Table 6 'LBWT_V' = 0.37 (FIXED)
+    cov_conmed_ppi_fdepot <- fixed(0.769); label("Fold effect of concomitant PPI on relative bioavailability (unitless)") # Table 5 & Table 6 'PPI_F' = 0.769 (FIXED)
+    cov_tumtp_sm_fdepot   <- 0.656; label("Relative bioavailability fold factor for SM patients vs HV (unitless)") # Table 5 & Table 6 'SM_F' = 0.656 (SE 0.0337, RSE 5.137%)
+    cov_tumtp_gist_fdepot <- 0.818; label("Relative bioavailability fold factor for GIST patients vs HV (unitless)") # Table 5 & Table 6 'GIST_F' = 0.818 (SE 0.0266, RSE 3.252%)
+    cov_tumtp_sm_ktr      <- 1.23;  label("Fold effect of SM status on transit absorption rate constant (unitless)") # Table 5 & Table 6 'SM_KTR' = 1.23 (SE 0.0394, RSE 3.203%)
+    cov_conmed_ppi_ktr    <- 0.85;  label("Fold effect of concomitant PPI on transit absorption rate constant (unitless)") # Table 5 & Table 6 'PPI_KTR' = 0.85 (SE 0.0287, RSE 3.376%)
+    cov_tumtp_sm_cl       <- 1.34;  label("Fold effect of SM status on baseline CL/F (unitless)") # Table 5 & Table 6 'SM_CL' = 1.34 (SE 0.0746, RSE 5.567%)
+    cov_race_black_cl     <- 1.25;  label("Fold effect of Black or African American race on CL/F (unitless)") # Table 5 & Table 6 'RACEBC' = 1.25 (SE 0.0712, RSE 5.696%)
+    cov_race_asian_cl     <- 0.835; label("Fold effect of Asian race on CL/F (unitless)") # Table 5 & Table 6 'RACEAC' = 0.835 (SE 0.175, RSE 20.96%)
+    cov_sexf_cl           <- 0.924; label("Fold effect of female sex on CL/F (unitless)") # Table 5 & Table 6 'SEX_CL' = 0.924 (SE 0.0523, RSE 5.66%)
 
     # Inter-individual variability (Table 6 exact NONMEM $OMEGA variances and covariance)
     etalcl + etalvc ~ c(0.177, 0.122, 0.228) # Table 6 'IIV_CL' = 0.177 (42.07% CV), 'Corr(IIV_CL - IIV_V)' cov = 0.122 (r = 0.6073), 'IIV_V' = 0.228 (47.75% CV)
@@ -232,25 +232,25 @@ FDA_2021_avapritinib <- function() {
     # 2. Covariate multipliers
     cl_t50    <- exp(lcl_t50)
     cl_sm_t   <- 1 + TUMTP_SM * cl_time_max * time / (cl_t50 + time)
-    cl_cov    <- (1 - TUMTP_SM + TUMTP_SM * e_tumtp_sm_cl) *
-      (1 - RACE_BLACK + RACE_BLACK * e_race_black_cl) *
-      (1 - RACE_ASIAN + RACE_ASIAN * e_race_asian_cl) *
-      (1 - SEXF + SEXF * e_sexf_cl) *
+    cl_cov    <- (1 - TUMTP_SM + TUMTP_SM * cov_tumtp_sm_cl) *
+      (1 - RACE_BLACK + RACE_BLACK * cov_race_black_cl) *
+      (1 - RACE_ASIAN + RACE_ASIAN * cov_race_asian_cl) *
+      (1 - SEXF + SEXF * cov_sexf_cl) *
       cl_sm_t
 
     ktr_base  <- (1 - FORM_CAPSULE) * exp(lktr_tab) + FORM_CAPSULE * exp(lktr_cap)
-    ktr_cov   <- (1 - TUMTP_SM + TUMTP_SM * e_tumtp_sm_ktr) *
-      (1 - CONMED_PPI + CONMED_PPI * e_conmed_ppi_ktr)
+    ktr_cov   <- (1 - TUMTP_SM + TUMTP_SM * cov_tumtp_sm_ktr) *
+      (1 - CONMED_PPI + CONMED_PPI * cov_conmed_ppi_ktr)
 
     f_dis     <- (1 - TUMTP_SM - TUMTP_GIST) +
-      TUMTP_SM * e_tumtp_sm_fdepot +
-      TUMTP_GIST * e_tumtp_gist_fdepot
-    f_cov     <- f_dis * (1 - CONMED_PPI + CONMED_PPI * e_conmed_ppi_fdepot)
+      TUMTP_SM * cov_tumtp_sm_fdepot +
+      TUMTP_GIST * cov_tumtp_gist_fdepot
+    f_cov     <- f_dis * (1 - CONMED_PPI + CONMED_PPI * cov_conmed_ppi_fdepot)
 
     # 3. Individual PK parameters
     ktr    <- ktr_base * ktr_cov * exp(etalktr + iov_lktr)
     cl     <- exp(lcl + etalcl) * cl_cov
-    vc     <- exp(lvc + etalvc) * (LBM / 55.6)^e_lbm_vc
+    vc     <- exp(lvc + etalvc) * (LBM / 55.6)^cov_lbm_vc
     vp     <- exp(lvp)
     q      <- exp(lq)
     fdepot <- exp(lfdepot + iov_lfdepot) * f_cov

@@ -59,7 +59,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
         "Matches Gao 2021 Eq. 11 directly with no polarity flip: combination",
         "therapy is the reference level (mu_pop = 2.96, median PFS 19.30",
         "months) and monotherapy applies the proportional shift",
-        "e_mono_mu_pfs = -0.215 (mu_pop = 2.96 * 0.785 = 2.3236, median PFS",
+        "cov_mono_mu_pfs = -0.215 (mu_pop = 2.96 * 0.785 = 2.3236, median PFS",
         "10.21 months). Across the 8 trials, 1,077 patients received PARPi",
         "monotherapy and 92 received PARPi combination therapy (Results",
         "'Characteristics of the Included Studies'; Table 1).",
@@ -185,7 +185,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     lmu_pfs <- log(2.96)
     label("Location parameter mu of the log-normal PFS distribution for PARPi combination therapy; log-months, median PFS = exp(mu) = 19.30 months (unitless)") # Gao 2021 Table 2, row 'mu' = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11
 
-    e_mono_mu_pfs <- -0.215
+    cov_mono_mu_pfs <- -0.215
     label("Proportional shift in mu for PARPi monotherapy relative to combination therapy (unitless)") # Gao 2021 Table 2, row 'Combo on mu' = -0.215 (SE 22.3%, bootstrap median -0.213, printed 95% CI -0.302~0.108) and Eq. 11
 
     # =========================================================================
@@ -234,7 +234,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     #    CONMED_ANTINEO_NONE = 0 for combination therapy (reference),
     #    CONMED_ANTINEO_NONE = 1 for monotherapy.
     sigma_pfs <- exp(lsigma_pfs + eta_study_lsigma_pfs)
-    mu_pfs <- exp(lmu_pfs + eta_study_lmu_pfs) * (1 + e_mono_mu_pfs * CONMED_ANTINEO_NONE)
+    mu_pfs <- exp(lmu_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mu_pfs * CONMED_ANTINEO_NONE)
 
     # 2. Study-arm median PFS in months (log-normal median = exp(mu)).
     median_pfs <- exp(mu_pfs)

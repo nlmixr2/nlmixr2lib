@@ -76,11 +76,11 @@ IM-IVGTT 123. The same information is in the model's `population` metadata.
 | `lsi` | log(6.26e-5) L/(pmol*min) | Table 3, with covariates |
 | `lp2` | log(0.0420) 1/min | Table 3, with covariates |
 | `lvc` | log(12.0) L | Table 3, with covariates |
-| `e_diab_gezi` | -0.473 | Table 3 'T2D on GEZI'; form from Results GEZI equation |
-| `e_diab_si` | -0.479 | Table 3 'T2D on SI'; form from Results SI equation |
-| `e_ivgttim_si` | -0.345 | Table 3 'IM-IVGTT on SI'; Results SI equation |
-| `e_bmi_si` | -2.14 (reference BMI 25.3) | Table 3 'BMI on SI'; Results SI equation |
-| `e_wt_vc` | 0.865 (reference 75 kg) | Table 3 'weight on V'; Discussion V equation |
+| `cov_diab_gezi` | -0.473 | Table 3 'T2D on GEZI'; form from Results GEZI equation |
+| `cov_diab_si` | -0.479 | Table 3 'T2D on SI'; form from Results SI equation |
+| `cov_ivgttim_si` | -0.345 | Table 3 'IM-IVGTT on SI'; Results SI equation |
+| `cov_bmi_si` | -2.14 (reference BMI 25.3) | Table 3 'BMI on SI'; Results SI equation |
+| `cov_wt_vc` | 0.865 (reference 75 kg) | Table 3 'weight on V'; Discussion V equation |
 | IIV variances | CV% 46.1 / 83.8 / 44.9 / 26.8 | Table 3; IIV = 100 * sqrt(Sigma_ii) (Results) |
 | IIV correlations | -0.14, 0.77, -0.07, -0.05, 0.14, -0.31 | Table 3 footnote |
 | `propSd` | 0.0706 | Table 3 'Proportional error' |
@@ -103,7 +103,7 @@ directly from the packaged parameters, with no simulation.
 ```{r tv}
 cv <- function(v) sqrt(v)
 gezi_nd <- exp(theta[["lgezi"]])
-gezi_t2d <- exp(theta[["lgezi"]]) * (1 + theta[["e_diab_gezi"]])
+gezi_t2d <- exp(theta[["lgezi"]]) * (1 + theta[["cov_diab_gezi"]])
 sd_gezi <- cv(theta[["etalgezi"]])
 tv_tab <- data.frame(
   quantity = c(
@@ -113,7 +113,7 @@ tv_tab <- data.frame(
   ),
   model = c(
     gezi_nd, gezi_t2d, gezi_nd * sd_gezi, gezi_t2d * sd_gezi,
-    exp(theta[["lvc"]]), -100 * theta[["e_diab_gezi"]]
+    exp(theta[["lvc"]]), -100 * theta[["cov_diab_gezi"]]
   ),
   paper = c(0.021, 0.011, 0.0097, 0.0051, 12.0, 47)
 )

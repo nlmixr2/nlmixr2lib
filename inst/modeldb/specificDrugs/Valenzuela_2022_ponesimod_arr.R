@@ -136,9 +136,9 @@ Valenzuela_2022_ponesimod_arr <- function() {
   paper_specific_parameters <- c(
     "lrbase_ponesimod",
     "lrbase_teriflunomide",
-    "e_edss_rbase_ponesimod",
-    "e_edss_rbase_teriflunomide",
-    "e_wt_rbase_teriflunomide"
+    "cov_edss_rbase_ponesimod",
+    "cov_edss_rbase_teriflunomide",
+    "cov_wt_rbase_teriflunomide"
   )
 
   ini({
@@ -151,15 +151,15 @@ Valenzuela_2022_ponesimod_arr <- function() {
     label("Mean ARR in the teriflunomide arm at the reference covariates (events/year)") # Table 2 'Mean (lambda ARR) teriflunomide ARR' = 0.226 (RSE 8.9%); THETA(2)
     lovdp <- log(0.639)
     label("Negative-binomial overdispersion; variance = mean + ovdp * mean^2 (unitless)") # Table 2 'Overdispersion' = 0.639 (RSE 20.8%); THETA(3) OVDP
-    e_cual_rbase <- 0.0801
+    cov_cual_rbase <- 0.0801
     label("Fractional change in ARR per lesion/year of annualized CUAL above 0.86 (year/lesions)") # Table 2 'CUAL slope' = 0.0801 (RSE 22.3%); THETA(4)
-    e_edss_rbase_ponesimod <- 0.311
+    cov_edss_rbase_ponesimod <- 0.311
     label("Fractional change in the ponesimod mean ARR per baseline EDSS point above 2.5 (unitless)") # Table 2 'EDSSB on ponesimod mean, %/point' = 31.1 (RSE 11.0%); THETA(5)
-    e_edss_rbase_teriflunomide <- 0.147
+    cov_edss_rbase_teriflunomide <- 0.147
     label("Fractional change in the teriflunomide mean ARR per baseline EDSS point above 2.5 (unitless)") # Table 2 'EDSSB on teriflunomide mean, %/point' = 14.7 (RSE 31.8%); THETA(6)
-    e_prior_dmt_rbase <- 0.360
+    cov_prior_dmt_rbase <- 0.360
     label("Fractional change in both arms' mean ARR with previous disease-modifying therapy (unitless)") # Table 2 'Previous DMT on treatment means, %' = 36.0 (RSE 37.5%); THETA(7)
-    e_wt_rbase_teriflunomide <- -0.00895
+    cov_wt_rbase_teriflunomide <- -0.00895
     label("Fractional change in the teriflunomide mean ARR per kg of body weight above 69 kg (1/kg)") # Table 2 'Weight on teriflunomide mean, %/kg' = -0.895 (RSE 36.2%); THETA(8)
   })
 
@@ -170,13 +170,13 @@ Valenzuela_2022_ponesimod_arr <- function() {
 
     # Supplementary ARR control stream $PRED: multiplicative linear covariate
     # factors, each centred on the cohort median.
-    cov_dmt <- 1 + e_prior_dmt_rbase * PRIOR_DISEASE_MODIFYING_THERAPY
-    cov_ponesimod <- (1 + e_edss_rbase_ponesimod * (SCORE_EDSS - 2.5)) * cov_dmt
-    cov_teriflunomide <- (1 + e_edss_rbase_teriflunomide * (SCORE_EDSS - 2.5)) *
-      cov_dmt * (1 + e_wt_rbase_teriflunomide * (WT - 69))
+    cov_dmt <- 1 + cov_prior_dmt_rbase * PRIOR_DISEASE_MODIFYING_THERAPY
+    cov_ponesimod <- (1 + cov_edss_rbase_ponesimod * (SCORE_EDSS - 2.5)) * cov_dmt
+    cov_teriflunomide <- (1 + cov_edss_rbase_teriflunomide * (SCORE_EDSS - 2.5)) *
+      cov_dmt * (1 + cov_wt_rbase_teriflunomide * (WT - 69))
 
     # ARR = mean * (1 + (CUAL - 0.86) * slope) (Results Equation; control stream EFF)
-    eff_cual <- e_cual_rbase * (COMBINED_UNIQUE_ACTIVE_LESIONS_RATE - 0.86)
+    eff_cual <- cov_cual_rbase * (COMBINED_UNIQUE_ACTIVE_LESIONS_RATE - 0.86)
     arr <- (rbase_ponesimod * cov_ponesimod * TRT_PONESIMOD +
       rbase_teriflunomide * cov_teriflunomide * (1 - TRT_PONESIMOD)) * (1 + eff_cual)
 

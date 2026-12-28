@@ -155,10 +155,10 @@ FDA_2015_oxycodone <- function() {
     logitfrel <- logit(0.595); label("Logit of the fraction of the OC dose absorbed by the fast route (unitless)") # Table 10 theta11 Fast_OC = 0.595 (RSE 2.41%)
 
     # Covariate effects (Equation 10)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 10 / Table 10: (WT/70)^0.75
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on V/F (unitless)") # Equation 10 / Table 10: (WT/70)^1.0
-    e_age_lt1mo_cl <- 0.493; label("CL/F multiplier for age < 1 month (unitless)") # Table 10 theta13 AGE<1 month = 0.493 (RSE 17.3%)
-    e_age_1mo_1y_cl <- 0.612; label("CL/F multiplier for age 1 month to < 1 year (unitless)") # Table 10 theta14 AGE1 month-1 year = 0.612 (RSE 7.89%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 10 / Table 10: (WT/70)^0.75
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on V/F (unitless)") # Equation 10 / Table 10: (WT/70)^1.0
+    cov_age_lt1mo_cl <- 0.493; label("CL/F multiplier for age < 1 month (unitless)") # Table 10 theta13 AGE<1 month = 0.493 (RSE 17.3%)
+    cov_age_1mo_1y_cl <- 0.612; label("CL/F multiplier for age 1 month to < 1 year (unitless)") # Table 10 theta14 AGE1 month-1 year = 0.612 (RSE 7.89%)
 
     # IIV (variances; Table 10 %CV = 100 * sqrt(omega^2))
     etalcl + etalvc ~ c(0.145, 0.0654, 0.15) # Table 10 Omega 1.1 = 0.145 (38.1%), Omega 2.1 = 0.0654 (corr 0.44), Omega 2.2 = 0.15 (38.7%)
@@ -191,8 +191,8 @@ FDA_2015_oxycodone <- function() {
       cage2 <- 1
     }
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_age_lt1mo_cl^cage1 * e_age_1mo_1y_cl^cage2
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_age_lt1mo_cl^cage1 * cov_age_1mo_1y_cl^cage2
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # Absorption: IR liquid, IR solid and ORF use one depot; OC splits its

@@ -70,9 +70,9 @@ The same information is available programmatically via
 | `lmtt` | log(0.782) h | Table 2, 'MTT (hr)' |
 | `lntr` | log(6), fixed | Table 2, 'N' = 6* |
 | `lfdepot` | log(1), fixed | Table 2, 'Frel' = 1* |
-| `e_wt_cl` | 0.75, fixed | Table 2, 'Weight CL/F (TV*(WT/70)^theta)' |
-| `e_wt_vc` | 1, fixed | Table 2, 'Weight V/F (TV*(WT/70)^theta)' |
-| `e_age_cl` | 0.683, fixed | Table 2, 'AGE CL/F' first value (CLAGE) |
+| `cov_wt_cl` | 0.75, fixed | Table 2, 'Weight CL/F (TV*(WT/70)^theta)' |
+| `cov_wt_vc` | 1, fixed | Table 2, 'Weight V/F (TV*(WT/70)^theta)' |
+| `cov_age_cl` | 0.683, fixed | Table 2, 'AGE CL/F' first value (CLAGE) |
 | `thalf_age_cl` | log(2)/4.95 year, fixed | Table 2, 'AGE CL/F' second value (KCLAGE = 4.95 1/year); text p. 18 |
 | `etalcl` | 0.9409 | Table 2, 'IIV (%) CL/F' = 97.0 |
 | `etalvc` | 0.600625 | Table 2, 'IIV (%) V/F' = 77.5 |
@@ -94,9 +94,9 @@ compared with the packaged maturation function.
 mod <- readModelDb("FDA_2016_omeprazole")
 mi <- rxode2::rxode(mod)
 ini_df <- mi$iniDf
-e_age_cl <- ini_df$est[ini_df$name == "e_age_cl"]
+cov_age_cl <- ini_df$est[ini_df$name == "cov_age_cl"]
 thalf_age_cl <- ini_df$est[ini_df$name == "thalf_age_cl"]
-fage <- function(age) 1 - e_age_cl * exp(-log(2) / thalf_age_cl * age)
+fage <- function(age) 1 - cov_age_cl * exp(-log(2) / thalf_age_cl * age)
 
 # Digitised from FDA review Figure 5 (p. 25), 'Modeled effect of age on clearance'.
 fig5 <- tibble::tribble(

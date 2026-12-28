@@ -67,13 +67,13 @@ table below collects every parameter and structural equation in one place.
 | `lq2` (`Q3`) | `fixed(log(0.19))` L/min | Kim 2022 Table 1 (Schuttler 2020) |
 | `lke0` (`ke0`) | `fixed(log(0.27))` 1/min | Kim 2022 Table 1 (Schuttler 2020, MOAA/S) |
 | `lec50` (`theta1`) | `log(0.632)` ug/mL (RSE 9.7%; bootstrap 0.637, 95% CI 0.50-0.841) | Kim 2022 Table 3 Final model; Figure 4 caption |
-| `e_age_ec50` (`-theta2`) | `-0.205` ug/mL per 56 years (RSE 25.5%; bootstrap 0.201, 95% CI 0.092-0.321) | Kim 2022 Table 3 Final model (`theta1 - theta2 * (age/56)`); Figure 4 caption |
+| `cov_age_ec50` (`-theta2`) | `-0.205` ug/mL per 56 years (RSE 25.5%; bootstrap 0.201, 95% CI 0.092-0.321) | Kim 2022 Table 3 Final model (`theta1 - theta2 * (age/56)`); Figure 4 caption |
 | `hill` (`gamma`) | `32.3` (RSE 33.7%; bootstrap 32.8, 95% CI 3.720-120.0; IIV fixed to 0) | Kim 2022 Table 3 Final model; Methods |
 | `etalec50` (IIV on `Ce50,ROR`) | `0.271578` (`omega^2 = log(1 + 0.5586^2)`, CV 55.86%, log-normal) | Kim 2022 Methods; Table 3 Final model |
 | `addSd_prob_ror` | `fixed(0.001)` (placeholder; source likelihood is Bernoulli) | Not from source; see Assumptions and deviations |
 | `d/dt(central)`, `peripheral1`, `peripheral2` | Linear 3-compartment IV disposition (`Cc = central / vc`, mg/L = ug/mL) | Kim 2022 Methods and Table 1 |
 | `d/dt(effect)` | `ke0 * (Cc - effect)` | Kim 2022 Methods and Table 1 |
-| `ec50` | `(exp(lec50) + e_age_ec50 * (AGE / 56)) * exp(etalec50)` | Kim 2022 Table 3 Final model and Methods |
+| `ec50` | `(exp(lec50) + cov_age_ec50 * (AGE / 56)) * exp(etalec50)` | Kim 2022 Table 3 Final model and Methods |
 | `prob_ror` | `1 - Ce^gamma / (Ce50^gamma + Ce^gamma) = 1 / (1 + (Ce / Ce50)^gamma)` | Kim 2022 Methods Equations 1-2 |
 
 # Virtual cohort

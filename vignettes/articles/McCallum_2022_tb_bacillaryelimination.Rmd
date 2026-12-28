@@ -75,7 +75,7 @@ cultures were contaminated and excluded.
 | Model equation `log10(1/TTP) = (a + CXR/33.4) + b * days` | `log_ttp = base_ttp + ber_ttp * time`, negated | Results, 'Evaluation of Bacillary Elimination' |
 | Intercept `a` | `le0_ttp = log(0.979)` (paper: -0.979 on log10(1/TTP)) | Supplementary Table 1 |
 | Slope `b` (BER) | `lslope_ttp = log(0.016)` (paper: -0.016) | Supplementary Table 1 |
-| CXR effect on the intercept | `e_cxr_e0_ttp = 0.013`, times `SCORE_CHEST_XRAY_RALPH / 33.4` | Supplementary Table 1; Results (mean score 33.4) |
+| CXR effect on the intercept | `cov_cxr_e0_ttp = 0.013`, times `SCORE_CHEST_XRAY_RALPH / 33.4` | Supplementary Table 1; Results (mean score 33.4) |
 | IIV on intercept + CXR | `etale0_ttp ~ 0.104` (variance) | Supplementary Table 1, random effects |
 | IIV on slope | `etalslope_ttp ~ 0.288` (variance) | Supplementary Table 1, random effects |
 | Exponential form of the IIV | `* exp(eta)` | Results ('Exponential interindividual variability') |

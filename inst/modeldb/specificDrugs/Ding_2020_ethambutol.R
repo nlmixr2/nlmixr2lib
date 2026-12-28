@@ -61,9 +61,9 @@ Ding_2020_ethambutol <- function() {
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (fraction)") # Table S3 F = 100% fix
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F and Q/F (unitless)") # Methods Eq. 2
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V2/F and V3/F (unitless)") # Methods Eq. 3
 
     # IIV: Table S3 prints 100*sqrt(omega^2) (Table 1 convention), so
@@ -80,10 +80,10 @@ Ding_2020_ethambutol <- function() {
 
   model({
     # 1. Individual parameters
-    cl <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc
-    q <- exp(lq) * (FFM / 70)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 70)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 70)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 70)^cov_ffm_vc
     mtt <- exp(lmtt + etalmtt)
     ktr <- (ntr + 1) / mtt
 

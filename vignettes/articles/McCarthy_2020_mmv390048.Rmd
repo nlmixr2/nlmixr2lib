@@ -70,10 +70,10 @@ them. "Table S" refers to the article's supplementary material.
 | `lvp` (Vp,1/F) | 115 L | Table S4 'Vp,1' |
 | `ld1` (Tk,0, fasted) | 1.43 h | Table S4 'Tk,0' |
 | Tlag,1 | 0, fixed (omitted) | Table S4 'Tlag,1' |
-| `e_form_b_fdepot` | 0.449 | Table S4 'beta Fabs,0,FORM2' (formulation B) |
-| `e_form_pib_fdepot` | -0.471 | Table S4 'beta Fabs,0,FORM3' (powder-in-bottle) |
-| `e_male_cl` | 0.555 | Table S4 'beta CL,SEX2' (male) |
-| `e_fed_d1` | 1.09 | Table S4 'beta Tk,0,FOOD2' (fed) |
+| `cov_form_b_fdepot` | 0.449 | Table S4 'beta Fabs,0,FORM2' (formulation B) |
+| `cov_form_pib_fdepot` | -0.471 | Table S4 'beta Fabs,0,FORM3' (powder-in-bottle) |
+| `cov_male_cl` | 0.555 | Table S4 'beta CL,SEX2' (male) |
+| `cov_fed_d1` | 1.09 | Table S4 'beta Tk,0,FOOD2' (fed) |
 | `etalfdepot`, `etalcl`, `etalvc`, `etald1` | 0.426^2, 0.455^2, 0.457^2, 0.617^2 | Table S4 omegas (SDs, log-normal) |
 | IIV on Q1, Vp,1, Tlag,1 | 0, fixed (omitted) | Table S4 |
 | `addSd`, `propSd` | 3e-04 ug/mL, 0.213 | Table S4 'errorADD1', 'errorPROP1' |

@@ -103,9 +103,9 @@ Papasouliotis_2022b_evobrutinib <- function() {
     ld1 <- log(0.241); label("Duration of zero-order input into the depot D1, fasted (h)") # Table 2 'D1 (h)' = 0.241 (RSE 18.6%)
 
     # Covariate effects (multiplicative; Table 2 footnote equations)
-    e_fed_fdepot <- 1.49; label("Multiplicative food effect on relative bioavailability F1 (unitless)") # Table 2 'F1 in fed state' = 1.49 (RSE 3.81%); Results 'bioavailability was increased by 49%'
-    e_fed_d1 <- 5.41; label("Multiplicative food effect on D1 (unitless)") # Table 2 'D1 in fed state' = 5.41 (RSE 15.2%); footnote 'D1(h) = 0.241*5.41 for fed'; Results 'increased by 441%'
-    e_dis_rms_cl <- 0.594; label("Multiplicative effect of RMS (patient vs. healthy) on CL/F (unitless)") # Table 2 'CL/F patients' = 0.594 (RSE 6.57%); footnote 'CL(L/h) = 269*0.594 for MS patients'
+    cov_fed_fdepot <- 1.49; label("Multiplicative food effect on relative bioavailability F1 (unitless)") # Table 2 'F1 in fed state' = 1.49 (RSE 3.81%); Results 'bioavailability was increased by 49%'
+    cov_fed_d1 <- 5.41; label("Multiplicative food effect on D1 (unitless)") # Table 2 'D1 in fed state' = 5.41 (RSE 15.2%); footnote 'D1(h) = 0.241*5.41 for fed'; Results 'increased by 441%'
+    cov_dis_rms_cl <- 0.594; label("Multiplicative effect of RMS (patient vs. healthy) on CL/F (unitless)") # Table 2 'CL/F patients' = 0.594 (RSE 6.57%); footnote 'CL(L/h) = 269*0.594 for MS patients'
 
     # PK between-participant variability (variances; log-normal)
     etalcl + etaltlag ~ c(0.257, 0.0572, 0.317) # Table 2 'omega2 CL/F' 0.257 (CV 54.1%), 'Cov CL/F + ALAG' 0.0572, 'omega2 ALAG' 0.317 (CV 61.1%)
@@ -131,7 +131,7 @@ Papasouliotis_2022b_evobrutinib <- function() {
 
   model({
     # Individual PK parameters; CL/F lower in RMS patients (Table 2 footnote)
-    cl <- exp(lcl + etalcl) * e_dis_rms_cl^DIS_RMS
+    cl <- exp(lcl + etalcl) * cov_dis_rms_cl^DIS_RMS
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
@@ -142,11 +142,11 @@ Papasouliotis_2022b_evobrutinib <- function() {
     # D1 fasted' / 'omega2 D1 fed'), fed duration = 0.241 * 5.41 (footnote).
     # FED is strictly 0 or 1.
     d1_fasted <- exp(ld1 + etald1_fasted)
-    d1_fed <- exp(ld1 + etald1_fed) * e_fed_d1
+    d1_fed <- exp(ld1 + etald1_fed) * cov_fed_d1
     d1 <- (1 - FED) * d1_fasted + FED * d1_fed
 
     # Relative bioavailability: fasted reference F1 = 1, x 1.49 when fed
-    fdepot <- e_fed_fdepot^FED
+    fdepot <- cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q / vc

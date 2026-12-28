@@ -104,11 +104,11 @@ Jonczyk_2022_tapentadol_metabolites <- function() {
     # ---- Parent maturation and bioavailability decay ------------------------
     ltm50_cl <- log(62.9); label("Postmenstrual age at 50% tapentadol CL maturation, PMA50 (week)") # Supplement Table S2: PMA50 = 62.9 wks (RSE 21.6%; bootstrap 40.59-93.81)
     hill_mat <- fixed(1); label("Hill exponent of tapentadol CL maturation function (unitless)") # Supplement Table S2: HILL exponent = 1 FIXED
-    e_pna_fdepot <- fixed(0.117); label("Rate constant of postnatal-age decay of oral bioavailability, KAGE-F, taken from parent model (1/week)") # Supplement Table S2: KAGE-F = 0.117 wks^-1 FIXED (from Table S1)
+    cov_pna_fdepot <- fixed(0.117); label("Rate constant of postnatal-age decay of oral bioavailability, KAGE-F, taken from parent model (1/week)") # Supplement Table S2: KAGE-F = 0.117 wks^-1 FIXED (from Table S1)
 
     # ---- Shared allometric exponents (fixed to theoretical values) ----------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on parent and metabolite clearances (unitless)") # Supplement Table S2: Exponent WT on CL = 0.75 FIXED
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on parent and metabolite volumes (unitless)") # Supplement Table S2: Exponent WT on V = 1 FIXED
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on parent and metabolite clearances (unitless)") # Supplement Table S2: Exponent WT on CL = 0.75 FIXED
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on parent and metabolite volumes (unitless)") # Supplement Table S2: Exponent WT on V = 1 FIXED
 
     # ========================================================================
     # Tapentadol-O-glucuronide parameters (Supplement Table S2, Run 52).
@@ -163,18 +163,18 @@ Jonczyk_2022_tapentadol_metabolites <- function() {
     mat_cl_metab <- PAGE^hill_mat_metab / (PAGE^hill_mat_metab + tm50_cl_metab^hill_mat_metab)
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     # Oral bioavailability decays exponentially from 2 * Fadult at birth (bounded < 1; 2*0.409 = 0.818)
-    fdepot <- exp(lfdepot) * (1 + exp(-e_pna_fdepot * pna_wk))
+    fdepot <- exp(lfdepot) * (1 + exp(-cov_pna_fdepot * pna_wk))
 
-    cl_gluc <- exp(lcl_gluc + etalcl_gluc) * mat_cl_metab * (WT / 70)^e_wt_cl
-    vc_gluc <- exp(lvc_gluc) * (WT / 70)^e_wt_vc
+    cl_gluc <- exp(lcl_gluc + etalcl_gluc) * mat_cl_metab * (WT / 70)^cov_wt_cl
+    vc_gluc <- exp(lvc_gluc) * (WT / 70)^cov_wt_vc
 
-    cl_sulf <- exp(lcl_sulf + etalcl_sulf) * mat_cl_metab * (WT / 70)^e_wt_cl
-    vc_sulf <- exp(lvc_sulf) * (WT / 70)^e_wt_vc
+    cl_sulf <- exp(lcl_sulf + etalcl_sulf) * mat_cl_metab * (WT / 70)^cov_wt_cl
+    vc_sulf <- exp(lvc_sulf) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

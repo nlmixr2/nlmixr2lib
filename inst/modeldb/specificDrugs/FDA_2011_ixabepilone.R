@@ -77,7 +77,7 @@ FDA_2011_ixabepilone <- function() {
     lvp <- log(432); label("Peripheral volume of distribution (L)") # Table 6 'VP [L]' = 432 (RSE 30.1%)
 
     # Covariate effect: power of BSA/1.23 on CL (Section 4.1.6 equation, page 13)
-    e_bsa_cl <- 1.01; label("Power exponent of BSA/1.23 on CL (unitless)") # Table 6 'CL~BSA' = 1.01 (RSE 20.5%)
+    cov_bsa_cl <- 1.01; label("Power exponent of BSA/1.23 on CL (unitless)") # Table 6 'CL~BSA' = 1.01 (RSE 20.5%)
 
     # IIV: log-normal, diagonal; Table 6 prints variance (SD).
     etalcl ~ 0.127 # Table 6 'omega2 CL' = 0.127 (SD 0.356)
@@ -91,7 +91,7 @@ FDA_2011_ixabepilone <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (BSA / 1.23)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.23)^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

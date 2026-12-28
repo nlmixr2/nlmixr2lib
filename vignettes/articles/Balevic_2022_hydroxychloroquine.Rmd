@@ -73,13 +73,13 @@ table below collects every parameter and structural equation in one place.
 | `ltlag` (`Tlag`) | `fixed(log(0.4))` (0.4 h) | Supplemental Table 1 (`Tlag (hr) = 0.4 (fixed)`); Supplemental Methods p. 1 (Lim 2009; Morita 2016) |
 | `lcl` (`tvCL/F`, postpartum) | `log(31.4)` (31.4 L/h, CV 19.5%) | Supplemental Table 1 (`CL/F (L/hr), postpartum = 31.4`) |
 | `lvc` (`tvV/F`, 70 kg) | `log(21041)` (21,041 L, CV 43.4%) | Supplemental Table 1 (`V/F (L/70kg) = 21,041`) |
-| `e_wt_vc` (`theta1`, Weight on V/F) | `2.4` (CV 35.3%) | Supplemental Table 1 (`Weight on V/F = 2.4`); Results structural equation |
-| `e_ega_cl` (`theta2`, Trimester on CL/F) | `0.34` (CV 56.6%) | Supplemental Table 1 (`Trimester on CL/F = 0.34`); Results structural equation |
+| `cov_wt_vc` (`theta1`, Weight on V/F) | `2.4` (CV 35.3%) | Supplemental Table 1 (`Weight on V/F = 2.4`); Results structural equation |
+| `cov_ega_cl` (`theta2`, Trimester on CL/F) | `0.34` (CV 56.6%) | Supplemental Table 1 (`Trimester on CL/F = 0.34`); Results structural equation |
 | `etalcl` (IIV on CL/F) | `log(0.347^2 + 1)` (= 0.1137; 34.7% CV) | Supplemental Table 1 (`Inter-Individual Variability (%CV), CL = 34.7`) |
 | `propSd` (proportional residual error) | `0.204` (20.4%) | Supplemental Table 1 (`Proportional error (%) = 20.4`); Discussion |
 | `trimester_code` mapping from `EGA` | `1` postpartum (`EGA <= 0`), `2` T1 (`0 < EGA < 14`), `3` T2 (`14 <= EGA < 28`), `4` T3 (`EGA >= 28`) | Verified from Table 2 mean EBE CL/F ratios relative to postpartum (`42.1/33.2 = 1.268 ~= 2^0.34`, `48.8/33.2 = 1.470 ~= 3^0.34`, `53.0/33.2 = 1.596 ~= 4^0.34`) |
-| `cl <- exp(lcl + etalcl) * trimester_code^e_ega_cl` | n/a | Results ("Population PK model development and evaluation"); Supplemental Table 1 footnote |
-| `vc <- exp(lvc) * (WT / 70)^e_wt_vc` | n/a | Results ("Population PK model development and evaluation"); Supplemental Table 1 footnote |
+| `cl <- exp(lcl + etalcl) * trimester_code^cov_ega_cl` | n/a | Results ("Population PK model development and evaluation"); Supplemental Table 1 footnote |
+| `vc <- exp(lvc) * (WT / 70)^cov_wt_vc` | n/a | Results ("Population PK model development and evaluation"); Supplemental Table 1 footnote |
 | `d/dt(depot)`, `d/dt(central)`, `alag(depot) <- tlag` | n/a | Results ("base model ... one-compartment model"); Supplemental Methods p. 1 |
 | `Cc <- central / vc * 1000` | n/a | Unit conversion (`1 mg/L = 1000 ng/mL`) for serum HCQ in ng/mL (Table 3, Figure 2) |
 

@@ -68,10 +68,10 @@ Haraya_2023_amubarvimab_cyno <- function() {
 
     # Optimised exponents for FcRn-engineered mAbs, chosen by grid search in 0.05 steps;
     # no uncertainty is reported.
-    e_wt_cl <- fixed(0.55); label("Allometric exponent on CL (unitless)") # Results 3.2 and Abstract, optimal exponent for CL = 0.55
-    e_wt_q <- fixed(0.6); label("Allometric exponent on Q (unitless)") # Results 3.2 and Abstract, optimal exponent for Q = 0.6
-    e_wt_vc <- fixed(0.95); label("Allometric exponent on Vc (unitless)") # Results 3.2 and Abstract, optimal exponent for Vc = 0.95
-    e_wt_vp <- fixed(0.95); label("Allometric exponent on Vp (unitless)") # Results 3.2 and Abstract, optimal exponent for Vp = 0.95
+    cov_wt_cl <- fixed(0.55); label("Allometric exponent on CL (unitless)") # Results 3.2 and Abstract, optimal exponent for CL = 0.55
+    cov_wt_q <- fixed(0.6); label("Allometric exponent on Q (unitless)") # Results 3.2 and Abstract, optimal exponent for Q = 0.6
+    cov_wt_vc <- fixed(0.95); label("Allometric exponent on Vc (unitless)") # Results 3.2 and Abstract, optimal exponent for Vc = 0.95
+    cov_wt_vp <- fixed(0.95); label("Allometric exponent on Vp (unitless)") # Results 3.2 and Abstract, optimal exponent for Vp = 0.95
 
     # Not reported: the paper gives typical values only.
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
@@ -79,10 +79,10 @@ Haraya_2023_amubarvimab_cyno <- function() {
 
   model({
     # Methods 2.2 equations: P_human = P_monkey * (BW_human / BW_monkey)^e
-    cl <- exp(lcl) * (WT / 3)^e_wt_cl
-    vc <- exp(lvc) * (WT / 3)^e_wt_vc
-    q <- exp(lq) * (WT / 3)^e_wt_q
-    vp <- exp(lvp) * (WT / 3)^e_wt_vp
+    cl <- exp(lcl) * (WT / 3)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 3)^cov_wt_vc
+    q <- exp(lq) * (WT / 3)^cov_wt_q
+    vp <- exp(lvp) * (WT / 3)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

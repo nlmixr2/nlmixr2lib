@@ -32,7 +32,7 @@ Balevic_2022_hydroxychloroquine <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-varying visit body weight; normalised to 70 kg as",
-        "(WT / 70)^e_wt_vc on apparent volume of distribution V/F (Results;",
+        "(WT / 70)^cov_wt_vc on apparent volume of distribution V/F (Results;",
         "Supplemental Table 1). Missing visit weights (3.6% of PK visits)",
         "were imputed with the closest known weight for each patient",
         "(Supplemental Methods). Median (IQR) across PK subgroup visits:",
@@ -49,7 +49,7 @@ Balevic_2022_hydroxychloroquine <- function() {
       notes = paste(
         "Used only to derive the paper's ordinal pregnancy-stage index",
         "(postpartum = 1, first trimester = 2, second trimester = 3,",
-        "third trimester = 4) entering CL/F = tvCL * Trimester^e_ega_cl;",
+        "third trimester = 4) entering CL/F = tvCL * Trimester^cov_ega_cl;",
         "continuous gestational age in weeks was tested in Supplemental",
         "Table 2 and not retained. Per the EGA register entry, standard",
         "obstetric boundaries map EGA to stage: EGA <= 0 weeks ->",
@@ -161,8 +161,8 @@ Balevic_2022_hydroxychloroquine <- function() {
     lvc <- log(21041); label("Apparent volume of distribution V/F at 70 kg (L)") # Supplemental Table 1 'V/F (L/70kg)' = 21,041 (CV 43.4%)
 
     # Covariate effects (Results equations; Supplemental Table 1)
-    e_wt_vc <- 2.4; label("Allometric power exponent of body weight on V/F (unitless)") # Supplemental Table 1 'Weight on V/F' = 2.4 (CV 35.3%)
-    e_ega_cl <- 0.34; label("Power exponent of pregnancy stage code on CL/F (unitless)") # Supplemental Table 1 'Trimester on CL/F' = 0.34 (CV 56.6%)
+    cov_wt_vc <- 2.4; label("Allometric power exponent of body weight on V/F (unitless)") # Supplemental Table 1 'Weight on V/F' = 2.4 (CV 35.3%)
+    cov_ega_cl <- 0.34; label("Power exponent of pregnancy stage code on CL/F (unitless)") # Supplemental Table 1 'Trimester on CL/F' = 0.34 (CV 56.6%)
 
     # Inter-individual variability (Supplemental Table 1; exponential model,
     # omega^2 = log(CV^2 + 1) = log(0.347^2 + 1) = 0.11369)
@@ -175,7 +175,7 @@ Balevic_2022_hydroxychloroquine <- function() {
   model({
     # 1. Derived covariate terms
     # Map maternal estimated gestational age (EGA, weeks) to the paper's
-    # ordinal pregnancy-stage index entering CL/F = tvCL * Trimester^e_ega_cl:
+    # ordinal pregnancy-stage index entering CL/F = tvCL * Trimester^cov_ega_cl:
     # postpartum (EGA <= 0) = 1, first trimester (0 < EGA < 14) = 2,
     # second trimester (14 <= EGA < 28) = 3, third trimester (EGA >= 28) = 4.
     trimester_code <- ifelse(
@@ -186,8 +186,8 @@ Balevic_2022_hydroxychloroquine <- function() {
     # 2. Individual PK parameters
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * trimester_code^e_ega_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * trimester_code^cov_ega_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -67,9 +67,9 @@ below collects all equations and parameters in one place for review.
 | `lkel` (`mu_N(false)`) | `log(0.013)` (1/min) | Table 1 (`mu_N(false) = 0.013 /tau`); `NirmatrelvirExperiments.java` line 137 (`drugDecay = 0.013`); `paxlovid_config.nb` (`beta = 0.013`) |
 | `lvc` (apparent volume, unboosted) | `log(500 / 3)` ~= `log(166.67)` (L) | Implied by 300 mg oral dose (FDA EUA, ref 3) producing stomach input `K(false) = 1800 ng/mL` (Table 1; `NirmatrelvirExperiments.java` line 138; `paxlovid_config.nb` `c2 = 1800`): `V/F = 300 * 1000 / 1800` L |
 | `lfdepot` | `log(1)` (fraction) | Structural bioavailability anchor for unboosted nirmatrelvir (`CONMED_RTV = 0`) |
-| `e_rtv_ka` | `1 / 4 = 0.25` (unitless) | `NirmatrelvirExperiments.java` line 148 (`drugDecayStomach = drugDecayStomach / 4.0`, giving `0.00375 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.005 /tau`) |
-| `e_rtv_kel` | `1 / 3 ~= 0.3333` (unitless) | `NirmatrelvirExperiments.java` line 147 (`drugDecay = drugDecay / 3.0`, giving `0.004333 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.004 /tau`) |
-| `e_rtv_fdepot` | `3.8` (unitless) | `NirmatrelvirExperiments.java` line 149 (`drugSourceStomach = drugSourceStomach * 3.8`, giving `6840 ng/mL`; Table 1 / `paxlovid_config.nb` print `6800 ng/mL/tau`) |
+| `cov_rtv_ka` | `1 / 4 = 0.25` (unitless) | `NirmatrelvirExperiments.java` line 148 (`drugDecayStomach = drugDecayStomach / 4.0`, giving `0.00375 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.005 /tau`) |
+| `cov_rtv_kel` | `1 / 3 ~= 0.3333` (unitless) | `NirmatrelvirExperiments.java` line 147 (`drugDecay = drugDecay / 3.0`, giving `0.004333 /min`; Table 1 / `paxlovid_config.nb` print rounded `0.004 /tau`) |
+| `cov_rtv_fdepot` | `3.8` (unitless) | `NirmatrelvirExperiments.java` line 149 (`drugSourceStomach = drugSourceStomach * 3.8`, giving `6840 ng/mL`; Table 1 / `paxlovid_config.nb` print `6800 ng/mL/tau`) |
 | `lec50` (`EC50`) | `log(62)` (nM) | Section 2.2 Eq 4 (`EC50 ~= 62 nM`, FDA EUA ref 3); `NirmatrelvirExperiments.java` line 116 (`EC50 = 62`) |
 | Molar mass conversion (`Cc_nm`) | `499.535` g/mol | `NirmatrelvirExperiments.java` lines 117 and 178-180 (`molarMassDrug = 499.535`; `drugNow * 1000 / molarMassDrug`) |
 | `d/dt(depot) = -ka * depot` | n/a | Section 2.1.3 Equation 3 (`dc(t)/dt = -mu_c(r) * c(t) + S(t, r)`), mass-balance form (`c(t) = depot / vc * 1000`) |
@@ -643,7 +643,7 @@ within 0.1%.
   accept standard oral dosing in milligrams (`amt = 300` mg every 720 min),
   the model holds compartment amounts in mg with unboosted apparent volume
   `vc = 300 * 1000 / 1800 = 500 / 3 L` (~166.67 L) and ritonavir relative
-  bioavailability multiplier `e_rtv_fdepot = 3.8`, yielding identical `c(t)`
+  bioavailability multiplier `cov_rtv_fdepot = 3.8`, yielding identical `c(t)`
   (`Cdepot`) and `N(t)` (`Cc`) trajectories in `ng/mL`.
 - **Non-ODE multiscale layer excluded.** The 2D spatial viral reaction-diffusion
   PDE (`PDEGrid2D`) and 200x200 discrete stochastic epithelial-cell ABM

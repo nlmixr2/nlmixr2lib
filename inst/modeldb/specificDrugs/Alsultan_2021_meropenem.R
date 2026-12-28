@@ -183,8 +183,8 @@ Alsultan_2021_meropenem <- function() {
     # Neither exponent carries an RSE or SE in Table 3 (unlike CL and V), so
     # both are encoded as fixed(). The non-canonical 0.3 exponent on CrCl may
     # have been estimated without reported uncertainty; see vignette Assumptions.
-    e_crcl_cl <- fixed(0.3); label("Power exponent on (CrCl / 100 mL/min) for CL (unitless)")  # Alsultan 2021 Table 3 footnote; no RSE reported
-    e_wt_vc   <- fixed(1);   label("Power exponent on (WT / 70 kg) for V (unitless)")          # Alsultan 2021 Table 3 footnote (implicit linear weight scaling); no RSE reported
+    cov_crcl_cl <- fixed(0.3); label("Power exponent on (CrCl / 100 mL/min) for CL (unitless)")  # Alsultan 2021 Table 3 footnote; no RSE reported
+    cov_wt_vc   <- fixed(1);   label("Power exponent on (WT / 70 kg) for V (unitless)")          # Alsultan 2021 Table 3 footnote (implicit linear weight scaling); no RSE reported
 
     # Inter-individual variability -- Table 3 reports CV% (RSE%) for CL (48%,
     # RSE 14.6%) and V (15.6%, RSE 44%). Converted to log-normal variances via
@@ -202,8 +202,8 @@ Alsultan_2021_meropenem <- function() {
 
   model({
     # 1. Individual PK parameters (Alsultan 2021 Table 3 and footnotes)
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

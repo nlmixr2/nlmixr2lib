@@ -120,20 +120,20 @@ Court_2021_cycloserine_neuropathy <- function() {
     # for incident or worsening peripheral neuropathy). Coefficients are
     # log(aHR); reference = HIV-negative patient on 150 mg pyridoxine daily,
     # at CL_INDIV = 0 and AGE = 0 (covariates uncentred).
-    e_cl_indiv_haz <- log(0.31); label("Log hazard ratio for neuropathy per 1 L/h of individual cycloserine clearance (h/L)") # Table 3 'Clearance, l/h': aHR 0.31 (0.11-0.87), P = 0.026
-    e_age_haz <- log(1.03); label("Log hazard ratio for neuropathy per year of age (1/year)") # Table 3 'Age (per 1-year increase)': aHR 1.03 (1.00-1.07), P = 0.036
-    e_hiv_pos_haz <- log(1.67); label("Log hazard ratio for neuropathy in HIV-positive patients (unitless)") # Table 3 'HIV': aHR 1.67 (0.81-3.44), P = 0.161
-    e_dose_pyridoxine_200mg_haz <- log(2.79); label("Log hazard ratio for neuropathy with pyridoxine 200 mg versus 150 mg daily (unitless)") # Table 3 'Pyridoxine dose, 200 mg': aHR 2.79 (1.26-6.20), P = 0.012
-    e_dose_pyridoxine_missing_haz <- log(1.92); label("Log hazard ratio for neuropathy with unknown pyridoxine dose versus 150 mg daily (unitless)") # Table 3 'Pyridoxine dose, Unknown': aHR 1.92 (0.54-6.86), P = 0.314
+    cov_cl_indiv_haz <- log(0.31); label("Log hazard ratio for neuropathy per 1 L/h of individual cycloserine clearance (h/L)") # Table 3 'Clearance, l/h': aHR 0.31 (0.11-0.87), P = 0.026
+    cov_age_haz <- log(1.03); label("Log hazard ratio for neuropathy per year of age (1/year)") # Table 3 'Age (per 1-year increase)': aHR 1.03 (1.00-1.07), P = 0.036
+    cov_hiv_pos_haz <- log(1.67); label("Log hazard ratio for neuropathy in HIV-positive patients (unitless)") # Table 3 'HIV': aHR 1.67 (0.81-3.44), P = 0.161
+    cov_dose_pyridoxine_200mg_haz <- log(2.79); label("Log hazard ratio for neuropathy with pyridoxine 200 mg versus 150 mg daily (unitless)") # Table 3 'Pyridoxine dose, 200 mg': aHR 2.79 (1.26-6.20), P = 0.012
+    cov_dose_pyridoxine_missing_haz <- log(1.92); label("Log hazard ratio for neuropathy with unknown pyridoxine dose versus 150 mg daily (unitless)") # Table 3 'Pyridoxine dose, Unknown': aHR 1.92 (0.54-6.86), P = 0.314
   })
 
   model({
     # Linear predictor of the Cox model. Under proportional hazards hr is
     # constant in time: h(t) = h0(t) * hr for the unreported baseline h0(t).
     pyridoxine_200mg <- (DOSE_PYRIDOXINE_MG >= 200) * (1 - DOSE_PYRIDOXINE_MISSING)
-    lhr <- e_cl_indiv_haz * CL_INDIV + e_age_haz * AGE + e_hiv_pos_haz * HIV_POS +
-      e_dose_pyridoxine_200mg_haz * pyridoxine_200mg +
-      e_dose_pyridoxine_missing_haz * DOSE_PYRIDOXINE_MISSING
+    lhr <- cov_cl_indiv_haz * CL_INDIV + cov_age_haz * AGE + cov_hiv_pos_haz * HIV_POS +
+      cov_dose_pyridoxine_200mg_haz * pyridoxine_200mg +
+      cov_dose_pyridoxine_missing_haz * DOSE_PYRIDOXINE_MISSING
     hr <- exp(lhr)
   })
 }

@@ -38,7 +38,7 @@ Selig_2022_tazobactam <- function() {
       reference_category = NULL,
       notes = paste(
         "Raw Cockcroft-Gault creatinine clearance in mL/min (not BSA-normalized);",
-        "scaled to 130 mL/min via power model (CRCL / 130)^e_crcl_cl on CL",
+        "scaled to 130 mL/min via power model (CRCL / 130)^cov_crcl_cl on CL",
         "(Equation 2, Section 2.2, Section 4.3). Full cohort (N = 19) mean +/- SD",
         "was 176.56 +/- 63.58 mL/min (Table 1); 17 of the 19 patients contributed",
         "to the tazobactam model (Section 4.1)."
@@ -124,7 +124,7 @@ Selig_2022_tazobactam <- function() {
 
     # Covariate effect on CL held at Chandorkar et al. (2015) value (Table 3, Equation 2, Table S3 Run 9).
     # Unconstrained estimate in Run 8 was 0.77 (p = 0.001, explaining 23.68% of CL variability).
-    e_crcl_cl <- fixed(0.67); label("Power exponent of CrCl on CL, taken from Chandorkar 2015 (unitless)") # Table 3 'CrCL (power)-fixed' 0.67; Table S3 Run 9 footnote 3
+    cov_crcl_cl <- fixed(0.67); label("Power exponent of CrCl on CL, taken from Chandorkar 2015 (unitless)") # Table 3 'CrCL (power)-fixed' 0.67; Table S3 Run 9 footnote 3
 
     # Inter-individual variability, exponential on CL only (Table 3, Equation 4).
     # eta on Vc showed 99.9% shrinkage in Run 8 and was dropped in Run 9 (Table S3; #Param = 6).
@@ -136,7 +136,7 @@ Selig_2022_tazobactam <- function() {
 
   model({
     # Individual PK parameters (Equations 2 and 4)
-    cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 130)^cov_crcl_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

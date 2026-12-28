@@ -61,12 +61,12 @@ below collects them in one place for review.
 | `lka` | `log(6.891)` (6.891 1/h, RSE 14.242%) | Section 2.2 Eq. 6 (p. 866), Table 2 (p. 868) |
 | `lvc` | `log(152.259)` (152.259 mL, RSE 10.180%) | Section 2.2 Eq. 7 (p. 866), Table 2 (p. 868) |
 | `lcl` | `log(158.104)` (158.104 mL/h, RSE 6.447%) | Section 2.2 Eq. 8 (p. 866), Table 2 (p. 868) |
-| `e_conmed_azithromycin_cl` | `-0.214` (RSE 16.565%) | Section 2.2 Eq. 9 (p. 866), Table 2 `fCO-CL` (p. 868) |
+| `cov_conmed_azithromycin_cl` | `-0.214` (RSE 16.565%) | Section 2.2 Eq. 9 (p. 866), Table 2 `fCO-CL` (p. 868) |
 | `etalka` | `log(0.10869^2 + 1)` (IIV CV 10.869%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
 | `etalvc` | `log(0.15049^2 + 1)` (IIV CV 15.049%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
 | `etalcl` | `log(0.00102^2 + 1)` (IIV CV 0.102%) | Section 1.4 Eq. 4 (p. 865), Table 2 (p. 868) |
 | `propSd` | `0.250` (RSE 20.921%) | Section 1.4 Eq. 5 (p. 865), Table 2 `epsilon` (p. 868) |
-| `cl <- exp(lcl + e_conmed_azithromycin_cl * CONMED_AZITHROMYCIN + etalcl)` | n/a | Section 2.2 Eqs. 8-9 (p. 866) |
+| `cl <- exp(lcl + cov_conmed_azithromycin_cl * CONMED_AZITHROMYCIN + etalcl)` | n/a | Section 2.2 Eqs. 8-9 (p. 866) |
 | `d/dt(depot)` and `d/dt(central)` | n/a | Section 2.2 one-compartment extravascular model (OFV 360.026, p. 866) |
 | `Cc <- 1000 * central / vc` | n/a | Unit conversion from 3.4 mg dose and mL volume to ug/mL (Section 1.1, Table 1, Table 2) |
 

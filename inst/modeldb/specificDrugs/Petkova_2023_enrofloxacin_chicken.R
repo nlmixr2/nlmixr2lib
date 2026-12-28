@@ -24,7 +24,7 @@ Petkova_2023_enrofloxacin_chicken <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Group 3 received activated charcoal in feed (1 g/kg BW) 24 h before dosing, two intraingluvial gavage suspensions (1 g/kg BW, 1 h apart) before IV enrofloxacin, and feed mixed with activated charcoal (1 g/kg BW) until the end of the study. Enters CL exponentially as exp(e_charcoal_cl * CONMED_CHARCOAL) (Table 2, beta_Cl co-adm.ACh = 0.204, RSE 28.6%).",
+      notes = "Group 3 received activated charcoal in feed (1 g/kg BW) 24 h before dosing, two intraingluvial gavage suspensions (1 g/kg BW, 1 h apart) before IV enrofloxacin, and feed mixed with activated charcoal (1 g/kg BW) until the end of the study. Enters CL exponentially as exp(cov_charcoal_cl * CONMED_CHARCOAL) (Table 2, beta_Cl co-adm.ACh = 0.204, RSE 28.6%).",
       source_name = "co-adm.ACh"
     )
   )
@@ -67,9 +67,9 @@ Petkova_2023_enrofloxacin_chicken <- function() {
     lvp     <- log(4.01);  label("Peripheral compartment volume of distribution V2 (L)") # Table 2, tvV2 = 4.01 L (RSE 5.82%)
 
     # Covariate effects (Table 2; Monolix log-linear form).
-    e_wt_cl       <- 0.77;  label("Allometric exponent of log-normalized body weight on CL (unitless)") # Table 2, beta_Cl BW = 0.77 (RSE 23.3%)
-    e_wt_vc       <- 2.11;  label("Allometric exponent of log-normalized body weight on V1 (unitless)") # Table 2, beta_V1 BW = 2.11 (RSE 19.5%)
-    e_charcoal_cl <- 0.204; label("Log-scale shift in CL with oral activated charcoal co-administration (unitless)") # Table 2, beta_Cl co-adm.ACh = 0.204 (RSE 28.6%)
+    cov_wt_cl       <- 0.77;  label("Allometric exponent of log-normalized body weight on CL (unitless)") # Table 2, beta_Cl BW = 0.77 (RSE 23.3%)
+    cov_wt_vc       <- 2.11;  label("Allometric exponent of log-normalized body weight on V1 (unitless)") # Table 2, beta_V1 BW = 2.11 (RSE 19.5%)
+    cov_charcoal_cl <- 0.204; label("Log-scale shift in CL with oral activated charcoal co-administration (unitless)") # Table 2, beta_Cl co-adm.ACh = 0.204 (RSE 28.6%)
 
     # Inter-individual variability (Table 2, Omega column).
     # Monolix Suite 2021R1 reports omega as standard deviation (confirmed by the
@@ -97,8 +97,8 @@ Petkova_2023_enrofloxacin_chicken <- function() {
     fdepot <- exp(lfdepot)
     tlag   <- exp(ltlag + etaltlag)
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (WT / 1.412)^e_wt_cl * exp(e_charcoal_cl * CONMED_CHARCOAL)
-    vc     <- exp(lvc) * (WT / 1.412)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 1.412)^cov_wt_cl * exp(cov_charcoal_cl * CONMED_CHARCOAL)
+    vc     <- exp(lvc) * (WT / 1.412)^cov_wt_vc
     q      <- exp(lq + etalq)
     vp     <- exp(lvp + etalvp)
 

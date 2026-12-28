@@ -77,7 +77,7 @@ Soenen_2022_secukinumab_pasi_le2_or_pasi90 <- function() {
   ini({
     # Equation 2 and Supplementary Table S2, Response model (definition PASI <= 2 or Delta PASI >= 90), Final model (AIC = 117.5)
     logit_ref <- -1.14; label("Logit of achieving PASI <= 2 or PASI90 at zero secukinumab trough concentration (unitless)") # Table S2, Response model (definition PASI <= 2 or Delta PASI >= 90), Final model Intercept = -1.14 (141% RSE; bootstrap median -1.185, 95% CI -5.85 to 2.30)
-    e_ctrough_logit <- 0.0943; label("Log-odds of achieving PASI <= 2 or PASI90 per 1 mg/L increase in secukinumab trough concentration (1/(mg/L))") # Table S2, Response model (definition PASI <= 2 or Delta PASI >= 90), Final model Slope = 0.0943 (49.6% RSE; bootstrap median 0.0952, 95% CI 0.0312 to 0.341)
+    cov_ctrough_logit <- 0.0943; label("Log-odds of achieving PASI <= 2 or PASI90 per 1 mg/L increase in secukinumab trough concentration (1/(mg/L))") # Table S2, Response model (definition PASI <= 2 or Delta PASI >= 90), Final model Slope = 0.0943 (49.6% RSE; bootstrap median 0.0952, 95% CI 0.0312 to 0.341)
 
     # Subject-level additive random intercept on the logit scale (lme4::glmer).
     # Table S2 labels this row 'IIV of intercept (%)' = 13.6 with '%RSE' = 27.1;
@@ -91,7 +91,7 @@ Soenen_2022_secukinumab_pasi_le2_or_pasi90 <- function() {
 
   model({
     # Equation 2: P(optimal clinical response) = 1 - 1 / (1 + exp(intercept_i + theta_slope * TC_i))
-    logit_pasi_le2_or_pasi90 <- logit_ref + etalogit_ref + e_ctrough_logit * CTROUGH
+    logit_pasi_le2_or_pasi90 <- logit_ref + etalogit_ref + cov_ctrough_logit * CTROUGH
     prob_pasi_le2_or_pasi90 <- expit(logit_pasi_le2_or_pasi90)
     prob_pasi_le2_or_pasi90 ~ add(addSd_prob_pasi_le2_or_pasi90)
   })

@@ -56,7 +56,7 @@ FDA_2015_amphetamine_sponsor <- function() {
       units              = "kg",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Power-law allometric scaling on CL/F and V/F normalized to 70 kg: CL/F = tvCL * (WT / 70)^e_wt_cl and V/F = tvV * (WT / 70)^e_wt_vc (Appendix 3.1 Section 3.2, PDF p. 34).",
+      notes              = "Power-law allometric scaling on CL/F and V/F normalized to 70 kg: CL/F = tvCL * (WT / 70)^cov_wt_cl and V/F = tvV * (WT / 70)^cov_wt_vc (Appendix 3.1 Section 3.2, PDF p. 34).",
       source_name        = "wt"
     )
   )
@@ -110,8 +110,8 @@ FDA_2015_amphetamine_sponsor <- function() {
     ltlag <- log(0.604);  label("Absorption lag time tlag (h)")                           # Appendix 3.1 Table 2 (PDF p. 35): 'Mean absorption delay, hr' = 0.604 (95% CI 0.469, 0.739)
 
     # Allometric body-weight scaling exponents -- Appendix 3.1 Table 2 (PDF p. 35)
-    e_wt_vc <- 0.674; label("Allometric body-weight exponent on V/F (unitless)")          # Appendix 3.1 Table 2 (PDF p. 35): 'Allometric exponent for Volume (beta_V)' = 0.674 (95% CI 0.592, 0.756)
-    e_wt_cl <- 0.646; label("Allometric body-weight exponent on CL/F (unitless)")         # Appendix 3.1 Table 2 (PDF p. 35): 'Allometric exponent for Clearance (beta_CL)' = 0.646 (95% CI 0.530, 0.762)
+    cov_wt_vc <- 0.674; label("Allometric body-weight exponent on V/F (unitless)")          # Appendix 3.1 Table 2 (PDF p. 35): 'Allometric exponent for Volume (beta_V)' = 0.674 (95% CI 0.592, 0.756)
+    cov_wt_cl <- 0.646; label("Allometric body-weight exponent on CL/F (unitless)")         # Appendix 3.1 Table 2 (PDF p. 35): 'Allometric exponent for Clearance (beta_CL)' = 0.646 (95% CI 0.530, 0.762)
 
     # Between-subject variability -- Appendix 3.1 Table 2 (PDF p. 35).
     # Converted from CV% to log-normal variance via omega^2 = log(1 + CV^2).
@@ -130,8 +130,8 @@ FDA_2015_amphetamine_sponsor <- function() {
     wt70 <- WT / 70
 
     # 2. Individual PK parameters
-    vc   <- exp(lvc + etalvc) * wt70 ^ e_wt_vc
-    cl   <- exp(lcl + etalcl) * wt70 ^ e_wt_cl
+    vc   <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc
+    cl   <- exp(lcl + etalcl) * wt70 ^ cov_wt_cl
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

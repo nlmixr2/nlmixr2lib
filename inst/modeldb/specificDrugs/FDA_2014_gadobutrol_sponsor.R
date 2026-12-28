@@ -79,10 +79,10 @@ FDA_2014_gadobutrol_sponsor <- function() {
   ini({
     # Structural PK parameters (Sponsor's Final Model, Table 1, p. 24)
     lcl     <- log(0.224);       label("Systemic clearance normalized to body weight^0.75 for age >= 2 months (L/h/kg^0.75)")  # Table 1 (p. 24): CL/WGHT^0.75_AGEG_2 = 0.224 L/h/kg^0.75 (RSE 3.92%, 95% CI 0.207-0.241)
-    e_age_cl <- 0.129 / 0.224;   label("Clearance multiplier for age 0 to <2 months relative to >= 2 months (unitless)")        # Table 1 (p. 24): CL/WGHT^0.75_AGEG_1 = 0.129 L/h/kg^0.75 (RSE 5.60%, 95% CI 0.115-0.143); ratio 0.129/0.224 = 0.5759
-    e_wt_cl <- fixed(0.75);      label("Allometric exponent of body weight on clearance (unitless)")                            # Section 3.2.3 (p. 23) and Table 1 (p. 24): allometric scaling coefficient of 0.75 for CL
+    cov_age_cl <- 0.129 / 0.224;   label("Clearance multiplier for age 0 to <2 months relative to >= 2 months (unitless)")        # Table 1 (p. 24): CL/WGHT^0.75_AGEG_1 = 0.129 L/h/kg^0.75 (RSE 5.60%, 95% CI 0.115-0.143); ratio 0.129/0.224 = 0.5759
+    cov_wt_cl <- fixed(0.75);      label("Allometric exponent of body weight on clearance (unitless)")                            # Section 3.2.3 (p. 23) and Table 1 (p. 24): allometric scaling coefficient of 0.75 for CL
     lvc     <- log(0.193);       label("Central volume of distribution normalized to body weight (L/kg)")                       # Table 1 (p. 24): V1/WGHT = 0.193 L/kg (RSE 8.81%, 95% CI 0.160-0.226)
-    e_wt_vc <- fixed(1);         label("Allometric exponent of body weight on central volume (unitless)")                       # Section 3.2.3 (p. 23) and Table 1 (p. 24): allometric scaling coefficient of 1 for V1
+    cov_wt_vc <- fixed(1);         label("Allometric exponent of body weight on central volume (unitless)")                       # Section 3.2.3 (p. 23) and Table 1 (p. 24): allometric scaling coefficient of 1 for V1
     lq      <- fixed(log(1.32)); label("Inter-compartmental clearance, taken from previous 2-17 year model (L/h)")              # Table 1 (p. 24): Q = 1.32 FIX L/h; Section 3.2.3 (p. 24): fixed to estimate from previous 2-17 year analysis
     lvp     <- log(0.604);       label("Peripheral volume of distribution (L)")                                                 # Table 1 (p. 24): V2 = 0.604 L (RSE 13.8%, 95% CI 0.441-0.767)
 
@@ -96,11 +96,11 @@ FDA_2014_gadobutrol_sponsor <- function() {
   model({
     # 1. Age-group indicator: 1 for infants aged 0 to <2 months, 0 for >= 2 months
     age_lt2m <- (AGE < 2 / 12)
-    age_cl   <- 1 - age_lt2m + age_lt2m * e_age_cl
+    age_cl   <- 1 - age_lt2m + age_lt2m * cov_age_cl
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * age_cl * WT^e_wt_cl
-    vc <- exp(lvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * age_cl * WT^cov_wt_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

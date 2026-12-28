@@ -132,8 +132,8 @@ Barnett_2022_vincristine <- function() {
 
     # Covariate effects on V2 (Table 2; linear forms per Results 'Vincristine
     # pharmacokinetics').
-    e_age_vp <- -0.0537 ; label("Linear effect of (AGE - 5.6 years) on V2 (1/year)")                  # Table 2 'Age on V2' = -0.0537 (RSE 19%)
-    e_study_barnett2022infant_vp <- -0.638 ; label("Fractional change in V2 for the neonate and infant study (unitless)") # Table 2 'Study on V2' = -0.638 (RSE 12%)
+    cov_age_vp <- -0.0537 ; label("Linear effect of (AGE - 5.6 years) on V2 (1/year)")                  # Table 2 'Age on V2' = -0.0537 (RSE 19%)
+    cov_study_barnett2022infant_vp <- -0.638 ; label("Fractional change in V2 for the neonate and infant study (unitless)") # Table 2 'Study on V2' = -0.638 (RSE 12%)
 
     # Inter-individual variability, exponential (Methods 'Population
     # pharmacokinetic analysis'). Table 2 prints percentages with no stated
@@ -155,8 +155,8 @@ Barnett_2022_vincristine <- function() {
     vc <- exp(lvc) * (WT / 19.8)
     q <- exp(lq + etalq) * (WT / 19.8)^0.75
     vp <- exp(lvp + etalvp) * (WT / 19.8) *
-      (1 + e_age_vp * (AGE - 5.6)) *
-      (1 + e_study_barnett2022infant_vp * STUDY_BARNETT2022INFANT)
+      (1 + cov_age_vp * (AGE - 5.6)) *
+      (1 + cov_study_barnett2022infant_vp * STUDY_BARNETT2022INFANT)
 
     kel <- cl / vc
     k12 <- q / vc

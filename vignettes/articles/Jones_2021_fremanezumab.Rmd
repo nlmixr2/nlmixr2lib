@@ -76,9 +76,9 @@ and structural equations for audit.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (`CL` at 71 kg) | `log(0.0905)` L/day (0.0937 %RSE) | Jones 2021 Table 1, col 2 ("Pediatric Model to Support Phase 3 Development"); reference weight 71 kg in Sections 3.3.1-3.3.2 |
-| `e_wt_cl` (`CL` weight exponent) | `0.245` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
+| `cov_wt_cl` (`CL` weight exponent) | `0.245` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
 | `lvc` (`Vc` at 71 kg) | `log(1.89)` L (0.213 %RSE) | Jones 2021 Table 1, col 2; reference weight 71 kg in Sections 3.3.1-3.3.2 |
-| `e_wt_vc` (`Vc` weight exponent) | `1.20` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
+| `cov_wt_vc` (`Vc` weight exponent) | `1.20` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
 | `lka` (`ka`) | `log(0.252)` 1/day (14.8 %RSE) | Jones 2021 Table 1, col 2 |
 | `lq` (`Q`) | `fixed(log(0.262))` L/day | Jones 2021 Table 1, col 2 (`0.262 (FIXED)`); Section 3.2 (fixed to adult model) |
 | `lvp` (`Vp`) | `fixed(log(1.72))` L | Jones 2021 Table 1, col 2 (`1.72 (FIXED)`); Section 3.2 (fixed to adult model) |
@@ -86,8 +86,8 @@ and structural equations for audit.
 | `etalcl` (IIV on `CL`) | `0.11062` (`log(1 + 0.342^2)`) | Jones 2021 Table 1, col 2: `34.2 %CV` (53.2 %RSE) |
 | `etalvc` (IIV on `Vc`) | `0.49372` (`log(1 + 0.799^2)`) | Jones 2021 Table 1, col 2: `79.9 %CV` (49.6 %RSE); diagonal Omega (IIV on `ka` not estimated) |
 | `propSd` (proportional RV SD) | `0.18385` (`sqrt(0.0338)`) | Jones 2021 Table 1, col 2: `0.0338` (43.7 %RSE); Section 3.2: `18.4 %CV` (additive component not estimated) |
-| `cl <- exp(lcl + etalcl) * (WT / 71)^e_wt_cl` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
-| `vc <- exp(lvc + etalvc) * (WT / 71)^e_wt_vc` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
+| `cl <- exp(lcl + etalcl) * (WT / 71)^cov_wt_cl` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
+| `vc <- exp(lvc + etalvc) * (WT / 71)^cov_wt_vc` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
 | Two-compartment first-order SC ODEs (`depot`, `central`, `peripheral1`) | n/a | Jones 2021 Sections 2.2 and 3.2; `ALAG1` removed, `F1 = 1` |
 | `Cc <- central / vc`; `Cc ~ prop(propSd)` | n/a | Jones 2021 Section 3.2 and Table 1 (dose in mg, volume in L -> mg/L = ug/mL) |
 

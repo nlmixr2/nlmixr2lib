@@ -105,7 +105,7 @@ tab_est <- tibble::tribble(
   "vmax_tsh (fixed)", "VmaxTSH",   "0.226",   "0.226",      "NA",    "Methods text (corrected from Ref 31 Eq. 4); p[35]",
   "vb_a (fixed)",   "a",           "1.27 L",  "1269.757 mL/kg", "NA", "Methods Eq. 2; thyrosim_odes.jl L385",
   "vb_n (fixed)",   "n (VB)",      "0.373",   "0.3729812",  "NA",    "Methods Eq. 2; thyrosim_odes.jl L385",
-  "e_wt_k05 (fixed)", "3/4",       "0.75",    "0.75",       "NA",    "Methods Eq. 7; thyrosim_odes.jl p[76:77]"
+  "cov_wt_k05 (fixed)", "3/4",       "0.75",    "0.75",       "NA",    "Methods Eq. 7; thyrosim_odes.jl p[76:77]"
 )
 
 tab_est |>
@@ -262,7 +262,7 @@ t4_loss <- t4_d1_fast + t4_d1_slow + t4_d2_slow + t4_elim
 
 t3_prod <- mean(th["s3"] * th["dial_t3_sec"] * d60$tsh_delay6) + t4_d1_fast + t4_d1_slow + t4_d2_slow
 bw_f_ref <- th["bmi_f_ref"] * th["h_f_ref"]^2
-k05_eff_f63 <- th["k_t3_fast_elim"] * (63 / bw_f_ref)^th["e_wt_k05"]
+k05_eff_f63 <- th["k_t3_fast_elim"] * (63 / bw_f_ref)^th["cov_wt_k05"]
 t3_loss <- mean(k05_eff_f63 * d60$t3_fast)
 
 mb_tab <- tibble::tibble(

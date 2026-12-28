@@ -53,7 +53,7 @@ were excluded. Vancomycin was given as 1 g every 12 h by 2-4 h infusion, and
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at eGFR 144) | 5.2 L/h (RSE 5.94%) | Table 2, 'CL: theta0' |
-| `e_crcl_cl` | 0.62 (RSE 35.3%) | Table 2, 'Cl: theta1' |
+| `cov_crcl_cl` | 0.62 (RSE 35.3%) | Table 2, 'Cl: theta1' |
 | `lvc` (V1) | 21.22 L (RSE 7.28%) | Table 2, 'V1' |
 | `lq` (Q) | 4.99 L/h (RSE 21.6%) | Table 2, 'Q' |
 | `lvp` (V2) | 28.28 L (RSE 13.5%) | Table 2, 'V2' |

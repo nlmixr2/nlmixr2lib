@@ -28,7 +28,7 @@ Diezi_2023_ethosuximide <- function() {
       notes              = paste(
         "Baseline body weight centered on the pooled study median of 67.2 kg",
         "(range 56-87 kg). Enters Vc/F linearly as",
-        "1 + e_wt_vc * (WT - 67.2) / 67.2 (Eq. 1 and Table 2 note).",
+        "1 + cov_wt_vc * (WT - 67.2) / 67.2 (Eq. 1 and Table 2 note).",
         "Estimated in healthy adults only; becomes non-positive below",
         "WT = 27.9 kg and should not be extrapolated to pediatric weights."
       ),
@@ -120,7 +120,7 @@ Diezi_2023_ethosuximide <- function() {
     label("First-order absorption rate constant for LMP granules A and B (1/h)") # Table 2 'kagranulesA&B (h-1)' = 2.06 (RSE 19%)
 
     # Covariate effects (Eq. 1 and Table 2)
-    e_wt_vc <- 1.71
+    cov_wt_vc <- 1.71
     label("Linear fractional effect of body weight on Vc/F centered at 67.2 kg (unitless)") # Table 2 'theta_weight' = 1.71 (RSE 11%)
 
     # Between-subject variability: omega^2 = log((BSV%/100)^2 + 1) from Table 2 BSV(%)
@@ -138,7 +138,7 @@ Diezi_2023_ethosuximide <- function() {
 
   model({
     # 1. Derived covariate terms
-    wt_vc <- 1 + e_wt_vc * (WT - 67.2) / 67.2
+    wt_vc <- 1 + cov_wt_vc * (WT - 67.2) / 67.2
 
     # 2. Individual PK parameters
     ka_syrup   <- exp(lka_syrup + etalka_syrup)

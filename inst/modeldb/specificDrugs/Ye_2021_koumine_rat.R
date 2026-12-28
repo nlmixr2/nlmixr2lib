@@ -108,23 +108,23 @@ Ye_2021_koumine_rat <- function() {
     lq <- log(0.052)
     label("Apparent intercompartmental clearance CL2/F (mg*mL/(kg*ng*h))") # Table 2, CL2 = 0.052 (RSE 27.6%)
 
-    e_fpg_cl <- -0.20
+    cov_fpg_cl <- -0.20
     label("Power exponent of FPG on CL1 (unitless)") # Table 2, 'Glu Effect on CL1' = -0.20 (RSE -15.1%)
-    e_dose1p4_vc <- 1.31
+    cov_dose1p4_vc <- 1.31
     label("Log fold-change in V1 for the 1.4 mg/kg dose vs 0.28 mg/kg (unitless)") # Table 2, 'Effect of 1.4 mg kg-1 on V1' = 1.31 (RSE 16.8%)
-    e_dose7_vc <- 1.42
+    cov_dose7_vc <- 1.42
     label("Log fold-change in V1 for the 7.0 mg/kg dose vs 0.28 mg/kg (unitless)") # Table 2, 'Effect of 7.0 mg kg-1 on V1' = 1.42 (RSE 20.2%)
 
     # ---- PD: effect compartment + linear effect on MWT; Ye 2021 Table 2, Eqs. 9-10, Figure 5 ----
     lrbase <- log(25.1)
     label("Baseline mechanical withdrawal threshold E0 (g)") # Table 2, E0 = 25.1 (RSE 1.6%)
-    e_fpg_rbase <- -0.33
+    cov_fpg_rbase <- -0.33
     label("Power exponent of FPG on the MWT baseline E0 (unitless)") # Table 2, 'Glu Effect on E0' = -0.33 (RSE -3.5%)
     lslope <- log(6.2)
     label("Linear drug-effect slope Keff of effect-site conc on MWT (g/(ng/mL))") # Table 2, Keff = 6.2 (RSE 10.0%)
-    e_dose1p4_slope <- -0.76
+    cov_dose1p4_slope <- -0.76
     label("Log fold-change in Keff for the 1.4 mg/kg dose vs 0.28 mg/kg (unitless)") # Table 2, 'Effect of 1.4 mg kg-1 on Keff' = -0.76 (RSE -12.0%)
-    e_dose7_slope <- -2.1
+    cov_dose7_slope <- -2.1
     label("Log fold-change in Keff for the 7.0 mg/kg dose vs 0.28 mg/kg (unitless)") # Table 2, 'Effect of 7.0 mg kg-1 on Keff' = -2.1 (RSE -9.6%)
     lke0 <- log(10.5)
     label("Effect-compartment equilibration rate constant Ke (1/h)") # Table 2, Ke = 10.5 (RSE 28.5%)
@@ -159,9 +159,9 @@ Ye_2021_koumine_rat <- function() {
 
     # ---- PK individual parameters (Ye 2021 Eqs. 4-5) ----
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * exp(e_dose1p4_vc * dose1p4 + e_dose7_vc * dose7)
+    vc <- exp(lvc + etalvc) * exp(cov_dose1p4_vc * dose1p4 + cov_dose7_vc * dose7)
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl) * (FPG / medfpg)^e_fpg_cl
+    cl <- exp(lcl + etalcl) * (FPG / medfpg)^cov_fpg_cl
     q <- exp(lq + etalq)
 
     kel <- cl / vc
@@ -176,8 +176,8 @@ Ye_2021_koumine_rat <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ---- PD: effect compartment holds effect-site concentration; linear effect on MWT ----
-    rbase <- exp(lrbase) * (FPG / medfpg)^e_fpg_rbase
-    slope <- exp(lslope) * exp(e_dose1p4_slope * dose1p4 + e_dose7_slope * dose7)
+    rbase <- exp(lrbase) * (FPG / medfpg)^cov_fpg_rbase
+    slope <- exp(lslope) * exp(cov_dose1p4_slope * dose1p4 + cov_dose7_slope * dose7)
     ke0 <- exp(lke0)
 
     d/dt(effect) <- ke0 * (Cc - effect) # Ye 2021 Eq. 9: dCe/dt = Ke*(C1 - Ce)

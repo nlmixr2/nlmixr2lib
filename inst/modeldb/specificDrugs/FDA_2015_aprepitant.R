@@ -62,7 +62,7 @@ FDA_2015_aprepitant <- function() {
       units              = "mg",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Dose-dependent nonlinear effect on systemic clearance normalized to 80 mg: (DOSE / 80)^e_dose_cl with e_dose_cl = -0.394 (Appendix 2 Section 3.1.3 p. 36, Table 4 p. 36). Supply the active occasion's dose in mg (e.g., 125 on Day 1 and 80 on Days 2-3 for adolescents; 3*WT on Day 1 and 2*WT on Days 2-3 for children <12 years) carried forward across each dosing interval with locf.",
+      notes              = "Dose-dependent nonlinear effect on systemic clearance normalized to 80 mg: (DOSE / 80)^cov_dose_cl with cov_dose_cl = -0.394 (Appendix 2 Section 3.1.3 p. 36, Table 4 p. 36). Supply the active occasion's dose in mg (e.g., 125 on Day 1 and 80 on Days 2-3 for adolescents; 3*WT on Day 1 and 2*WT on Days 2-3 for children <12 years) carried forward across each dosing interval with locf.",
       source_name        = "Dose"
     ),
     FORM_CAPSULE = list(
@@ -117,11 +117,11 @@ FDA_2015_aprepitant <- function() {
     lfdepot <- log(0.990) ; label("Relative oral bioavailability (fraction)")                                  # Appendix 2 Table 4 p. 36: F1 = 0.990 (SE 0.100, RSE 10.1%)
 
     # Fixed allometric body-weight exponents -- Appendix 2 Section 3.1.3 pp. 35-36, Table 4 p. 36
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric body-weight exponent on CL and Q (unitless)")                # Appendix 2 Table 4 p. 36: (Weight/70)^0.75
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric body-weight exponent on Vc and Vp (unitless)")               # Appendix 2 Table 4 p. 36: (Weight/70)^1
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric body-weight exponent on CL and Q (unitless)")                # Appendix 2 Table 4 p. 36: (Weight/70)^0.75
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric body-weight exponent on Vc and Vp (unitless)")               # Appendix 2 Table 4 p. 36: (Weight/70)^1
 
     # Estimated dose effect on clearance -- Appendix 2 Table 4 (p. 36)
-    e_dose_cl <- -0.394 ; label("Power exponent for administered dose effect on CL normalized to 80 mg (unitless)") # Appendix 2 Table 4 p. 36: Dose_CL = -0.394 (SE 0.0763, RSE 19.4%)
+    cov_dose_cl <- -0.394 ; label("Power exponent for administered dose effect on CL normalized to 80 mg (unitless)") # Appendix 2 Table 4 p. 36: Dose_CL = -0.394 (SE 0.0763, RSE 19.4%)
 
     # Inter-individual variability (diagonal OMEGA variances omega^2) -- Appendix 2 Table 4 (p. 36)
     # Table 4 footnote: 'iiv CV% were calculated as 100% x (w^2)^0.5'; printed estimates are omega^2 directly.
@@ -146,10 +146,10 @@ FDA_2015_aprepitant <- function() {
 
     # 2. Individual PK parameters
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * f_age_cl * (WT / 70)^e_wt_cl_q * (DOSE / 80)^e_dose_cl
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp     <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl     <- exp(lcl + etalcl) * f_age_cl * (WT / 70)^cov_wt_cl_q * (DOSE / 80)^cov_dose_cl
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp     <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     fdepot <- exp(lfdepot + etalfdepot)
     tlag   <- FORM_CAPSULE * exp(ltlag)
 

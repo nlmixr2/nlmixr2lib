@@ -154,8 +154,8 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
     w_cell <- fixed(0.95); label("Cell and lysosome water fraction W (g/g)") # Table I rows 'Cell' and 'Lysosome' [5]
     l_cell <- fixed(0.05); label("Cell and lysosome lipid fraction L (g/g)") # Table I rows 'Cell' and 'Lysosome' [5]
     ion_str <- fixed(0.3); label("Cytosolic and lysosomal ionic strength Io (mol/L)") # Table I rows 'Cell' and 'Lysosome' [5]
-    e_cyt <- fixed(-70); label("Cell membrane potential E_cyt (mV)") # Table I row 'Cell' [5]
-    e_lys <- fixed(100); label("Lysosomal membrane potential E_lys (mV)") # Table I row 'Lysosome' [5]
+    cov_cyt <- fixed(-70); label("Cell membrane potential E_cyt (mV)") # Table I row 'Cell' [5]
+    cov_lys <- fixed(100); label("Lysosomal membrane potential E_lys (mV)") # Table I row 'Lysosome' [5]
     beta_lys <- fixed(46); label("Lysosomal buffering capacity beta (mM)") # Table I row 'Lysosome' [25]
 
     # Absorption, metabolism, clearance, and P-gp (Table V, Human HCQ column)
@@ -414,15 +414,15 @@ Kolli_2022_hydroxychloroquine_pbpk <- function() {
     kd1 <- 1.22 * l_cell * kow_d1
     kd2 <- 1.22 * l_cell * kow_d2
 
-    nd1_c <- 1 * (e_cyt / 1000) * faraday / (rgas * temp_k)
-    nd2_c <- 2 * (e_cyt / 1000) * faraday / (rgas * temp_k)
+    nd1_c <- 1 * (cov_cyt / 1000) * faraday / (rgas * temp_k)
+    nd2_c <- 2 * (cov_cyt / 1000) * faraday / (rgas * temp_k)
     n_in_c1 <- nd1_c / (exp(nd1_c) - 1)
     n_in_c2 <- nd2_c / (exp(nd2_c) - 1)
     n_out_c1 <- exp(nd1_c) * n_in_c1
     n_out_c2 <- exp(nd2_c) * n_in_c2
 
-    nd1_l <- 1 * (e_lys / 1000) * faraday / (rgas * temp_k)
-    nd2_l <- 2 * (e_lys / 1000) * faraday / (rgas * temp_k)
+    nd1_l <- 1 * (cov_lys / 1000) * faraday / (rgas * temp_k)
+    nd2_l <- 2 * (cov_lys / 1000) * faraday / (rgas * temp_k)
     n_in_l1 <- nd1_l / (exp(nd1_l) - 1)
     n_in_l2 <- nd2_l / (exp(nd2_l) - 1)
     n_out_l1 <- exp(nd1_l) * n_in_l1

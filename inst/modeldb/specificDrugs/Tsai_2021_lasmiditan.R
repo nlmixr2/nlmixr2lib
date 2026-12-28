@@ -133,8 +133,8 @@ Tsai_2021_lasmiditan <- function() {
 
     # Weight power exponents, reference 70 kg (Table 3 footnotes b, c). The
     # clearance exponent also scales Q/F and the volume exponent V3/F.
-    e_wt_cl <- 0.877; label("Power exponent of body weight on CL/F and Q/F (unitless)") # Table 3 'Covariate for body weight on CL/F' 0.877 (17.79 %SEE)
-    e_wt_vc <- 1.15; label("Power exponent of body weight on V2/F and V3/F (unitless)") # Table 3 'Covariate for body weight on V2/F' 1.15 (17.39 %SEE)
+    cov_wt_cl <- 0.877; label("Power exponent of body weight on CL/F and Q/F (unitless)") # Table 3 'Covariate for body weight on CL/F' 0.877 (17.79 %SEE)
+    cov_wt_vc <- 1.15; label("Power exponent of body weight on V2/F and V3/F (unitless)") # Table 3 'Covariate for body weight on V2/F' 1.15 (17.39 %SEE)
 
     # IIV: Table 3 reports %CV = sqrt(exp(OMEGA) - 1) * 100 (footnote a), so
     # omega^2 = log(1 + CV^2). IIV on Ka, Q/F, V3/F and Ntr is 0 FIX (omitted).
@@ -150,10 +150,10 @@ Tsai_2021_lasmiditan <- function() {
   model({
     # Weight-scaled apparent clearances and volumes (Table 3 footnotes b, c;
     # Q/F and V3/F share the CL/F and V2/F exponents).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
     nn <- exp(lnn)
     mtt <- exp(lmtt + etalmtt)

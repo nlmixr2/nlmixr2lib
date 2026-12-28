@@ -117,10 +117,10 @@ FDA_2012_temsirolimus <- function() {
     lq  <- log(22.5); label("Inter-compartmental clearance at 70 kg (L/h)") # Table 10 (p. 26), theta4: Q = 22.5 L/hr (RSE 23.7%)
 
     # Covariate power exponents (Table 10, p. 26, footnotes b-d).
-    e_wt_cl   <- 0.413; label("Power exponent of body weight on CL (unitless)") # Table 10 (p. 26), theta6: WT on CL = 0.413 (RSE 43.8%), footnote b
-    e_dose_cl <- 0.505; label("Power exponent of administered dose on CL (unitless)") # Table 10 (p. 26), theta9: Dose on CL = 0.505 (RSE 27.3%), footnote b
-    e_dose_vp <- 0.483; label("Power exponent of administered dose on peripheral volume (unitless)") # Table 10 (p. 26), theta25: Dose on V2 = 0.483 (RSE 18.9%), footnote c
-    e_wt_q    <- 0.953; label("Power exponent of body weight on Q (unitless)") # Table 10 (p. 26), theta30: WT on Q = 0.953 (RSE 19.7%), footnote d
+    cov_wt_cl   <- 0.413; label("Power exponent of body weight on CL (unitless)") # Table 10 (p. 26), theta6: WT on CL = 0.413 (RSE 43.8%), footnote b
+    cov_dose_cl <- 0.505; label("Power exponent of administered dose on CL (unitless)") # Table 10 (p. 26), theta9: Dose on CL = 0.505 (RSE 27.3%), footnote b
+    cov_dose_vp <- 0.483; label("Power exponent of administered dose on peripheral volume (unitless)") # Table 10 (p. 26), theta25: Dose on V2 = 0.483 (RSE 18.9%), footnote c
+    cov_wt_q    <- 0.953; label("Power exponent of body weight on Q (unitless)") # Table 10 (p. 26), theta30: WT on Q = 0.953 (RSE 19.7%), footnote d
 
     # Inter-individual variability (Table 10, p. 26; exponential error model,
     # Section 6.2.2, p. 25). CV% converted via omega^2 = log(CV^2 + 1):
@@ -150,10 +150,10 @@ FDA_2012_temsirolimus <- function() {
 
   model({
     # Individual PK parameters (Table 10 footnotes b-d, p. 26)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (DOSE / 75)^e_dose_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (DOSE / 75)^cov_dose_cl
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (DOSE / 75)^e_dose_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
+    vp <- exp(lvp + etalvp) * (DOSE / 75)^cov_dose_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
 
     # Micro-constants
     kel <- cl / vc

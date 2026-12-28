@@ -92,10 +92,10 @@ Hughes_2020_azithromycin <- function() {
     # Allometric weight exponents (fixed theory-based values; Table 2
     # 'Normalization for body weight' rows). Reference weight 70 kg.
     # Qp2/F and Vp2/F are not weight-scaled in the authors' code.
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric weight exponent on CL/F and Qp1/F (unitless)") # Table 2: 0.75
 
-    e_wt_vc_vp1 <- fixed(1)
+    cov_wt_vc_vp1 <- fixed(1)
     label("Allometric weight exponent on Vc/F and Vp1/F (unitless)") # Table 2: 1.00
 
     # ------------------------------------------------------------------
@@ -221,10 +221,10 @@ Hughes_2020_azithromycin <- function() {
     # (reference 70 kg). Qp2/F and Vp2/F are not weight-scaled.
     # ----------------------------------------------------------------
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp1
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp1
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp1
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp1
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
     vp2 <- exp(lvp2)
     q2 <- exp(lq2)
 

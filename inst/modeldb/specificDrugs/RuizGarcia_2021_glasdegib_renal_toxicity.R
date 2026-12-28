@@ -116,9 +116,9 @@ RuizGarcia_2021_glasdegib_renal_toxicity <- function() {
     logite0 <- 0.4311; label("Cumulative logit of worst renal-toxicity grade 0 at log(CTROUGH) = 0, WT = 0 and log(CRCL) = 0 (unitless)") # Table S3 Renal Toxicity 'Grade 0 to 1' = 0.4311 (-3.1055 to 3.9676)
     logitstep1 <- 0.9688; label("Increment of the cumulative logit from grade <= 0 to grade <= 1 (unitless)") # Table S3 Renal Toxicity 'Grade 1 to 2' = 1.3999 (-2.1458 to 4.9456) minus 'Grade 0 to 1' = 0.4311
     logitstep2 <- 1.5894; label("Increment of the cumulative logit from grade <= 1 to grade <= 2 (unitless)") # Table S3 Renal Toxicity 'Grade 2 to >=3' = 2.9893 (-0.5947 to 6.5732) minus 'Grade 1 to 2' = 1.3999
-    e_ctrough_renal_toxicity <- 0.2182; label("Log-odds of a higher renal-toxicity grade per e-fold increase in cycle-1 glasdegib trough concentration (unitless)") # Table S3 Renal Toxicity 'Log of Cmin on Cycle 1 (ug/L)' = 0.2182 (0.0371-0.3992); odds ratio 1.2438
-    e_wt_renal_toxicity <- 0.0348; label("Log-odds of a higher renal-toxicity grade per kg of baseline body weight (1/kg)") # Table S3 Renal Toxicity 'Baseline body weight (kg)' = 0.0348 (0.0174-0.0523); odds ratio 1.0354
-    e_crcl_renal_toxicity <- -1.0562; label("Log-odds of a higher renal-toxicity grade per e-fold increase in baseline creatinine clearance (unitless)") # Table S3 Renal Toxicity 'Log of BCCL (mL/min)' = -1.0562 (-1.9158 to -0.1965); odds ratio 0.3478
+    cov_ctrough_renal_toxicity <- 0.2182; label("Log-odds of a higher renal-toxicity grade per e-fold increase in cycle-1 glasdegib trough concentration (unitless)") # Table S3 Renal Toxicity 'Log of Cmin on Cycle 1 (ug/L)' = 0.2182 (0.0371-0.3992); odds ratio 1.2438
+    cov_wt_renal_toxicity <- 0.0348; label("Log-odds of a higher renal-toxicity grade per kg of baseline body weight (1/kg)") # Table S3 Renal Toxicity 'Baseline body weight (kg)' = 0.0348 (0.0174-0.0523); odds ratio 1.0354
+    cov_crcl_renal_toxicity <- -1.0562; label("Log-odds of a higher renal-toxicity grade per e-fold increase in baseline creatinine clearance (unitless)") # Table S3 Renal Toxicity 'Log of BCCL (mL/min)' = -1.0562 (-1.9158 to -0.1965); odds ratio 0.3478
 
     addSd_prob_renal_disorder <- fixed(0.001); label("Placeholder additive residual SD on prob_renal_disorder; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_renal_disorder_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_renal_disorder_grade2; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
@@ -127,9 +127,9 @@ RuizGarcia_2021_glasdegib_renal_toxicity <- function() {
 
   model({
     # Linear predictor of the proportional-odds model (clm sign convention)
-    lp_renal_disorder <- e_ctrough_renal_toxicity * log(CTROUGH) +
-      e_wt_renal_toxicity * WT +
-      e_crcl_renal_toxicity * log(CRCL)
+    lp_renal_disorder <- cov_ctrough_renal_toxicity * log(CTROUGH) +
+      cov_wt_renal_toxicity * WT +
+      cov_crcl_renal_toxicity * log(CRCL)
 
     # P(grade >= k) = 1 - P(grade <= k - 1) = expit(lp - theta_k)
     logit_renal_disorder <- lp_renal_disorder - logite0

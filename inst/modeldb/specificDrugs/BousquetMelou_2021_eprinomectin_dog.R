@@ -131,23 +131,23 @@ BousquetMelou_2021_eprinomectin_dog <- function() {
     # parameters carry an effect for eprinomectin; COV V2 and COV Cld2 were 0
     # (NC) and are omitted.
     # ------------------------------------------------------------------------
-    e_obese_vc <- -0.572
+    cov_obese_vc <- -0.572
     label("Obesity effect on log Vc (unitless)")
     # Table 2, row 'COV Vc' EPR = -0.572 (CV 11.07%). Obese Vc = 6.546 x
     # exp(-0.572) = 3.70 L.
 
-    e_obese_cl <- -0.791
+    cov_obese_cl <- -0.791
     label("Obesity effect on log CL (unitless)")
     # Table 2, row 'COV Cl' EPR = -0.791 (CV 15.43%). Obese CL = 14.90 x
     # exp(-0.791) = 6.75 L/day (Table 2, row 'tvCl (obese)' = 6.75).
 
-    e_obese_vp2 <- 5.026
+    cov_obese_vp2 <- 5.026
     label("Obesity effect on log V3 (unitless)")
     # Table 2, row 'COV V3' EPR = 5.026 (CV 10.37%). Obese V3 = 1.36 x
     # exp(5.026) = 206.8 L (Table 2, row 'tvV3 (obese)' = 206.8). The very large
     # effect reflects the deep phase becoming identifiable only in obese dogs.
 
-    e_obese_q2 <- 0.943
+    cov_obese_q2 <- 0.943
     label("Obesity effect on log Cld3 (unitless)")
     # Table 2, row 'COV Cld3' EPR = 0.943 (CV 1.54%). Obese Cld3 = 0.79 x
     # exp(0.943) = 2.03 L/day.
@@ -187,12 +187,12 @@ BousquetMelou_2021_eprinomectin_dog <- function() {
 
   model({
     # ---- Individual parameters (exponential BSV; obesity on Vc, Cl, V3, Cld3) -
-    vc <- exp(lvc + etalvc + e_obese_vc * DIS_OBESE)
+    vc <- exp(lvc + etalvc + cov_obese_vc * DIS_OBESE)
     vp <- exp(lvp + etalvp)
-    vp2 <- exp(lvp2 + etalvp2 + e_obese_vp2 * DIS_OBESE)
-    cl <- exp(lcl + etalcl + e_obese_cl * DIS_OBESE)
+    vp2 <- exp(lvp2 + etalvp2 + cov_obese_vp2 * DIS_OBESE)
+    cl <- exp(lcl + etalcl + cov_obese_cl * DIS_OBESE)
     q <- exp(lq + etalq)
-    q2 <- exp(lq2 + etalq2 + e_obese_q2 * DIS_OBESE)
+    q2 <- exp(lq2 + etalq2 + cov_obese_q2 * DIS_OBESE)
 
     # ---- Micro-constants ----------------------------------------------------
     kel <- cl / vc

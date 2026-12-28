@@ -75,7 +75,7 @@ Papasouliotis_2022b_evobrutinib_t2 <- function() {
   ini({
     # Table S2 final estimates; log mean = b0 + b1 * AUC (Equation 2)
     lrbase <- 1.7985; label("Log mean total new/enlarging T2 lesion count at AUC 0 (lesions)") # Table S2 'b0' = 1.7985 (SE 0.1653)
-    e_auc_t2_lesion_count <- -0.00086; label("Change in the log mean lesion count per unit AUC0-24,SS (mL/(h*ng))") # Table S2 'b1' = -0.00086 (SE 0.000258)
+    cov_auc_t2_lesion_count <- -0.00086; label("Change in the log mean lesion count per unit AUC0-24,SS (mL/(h*ng))") # Table S2 'b1' = -0.00086 (SE 0.000258)
 
     # Negative-binomial overdispersion, variance = lambda + ovdp * lambda^2
     lovdp <- log(3.1824); label("Negative-binomial overdispersion (unitless)") # Table S2 'OVDP' = 3.1824 (SE 0.3898)
@@ -83,7 +83,7 @@ Papasouliotis_2022b_evobrutinib_t2 <- function() {
 
   model({
     # Equation 2: log(lambda) = b0 + b1 * AUC0-24,SS
-    lambda <- exp(lrbase + e_auc_t2_lesion_count * AUC_EVOBRUTINIB)
+    lambda <- exp(lrbase + cov_auc_t2_lesion_count * AUC_EVOBRUTINIB)
     ovdp <- exp(lovdp)
     size <- 1 / ovdp
     t2_lesion_count ~ dnbinomMu(size, lambda)

@@ -317,31 +317,31 @@ Svensson_2022_oral1cmt_scm <- function() {
     logitfe <- fixed(log(0.4 / (1 - 0.4))); label("Logit of typical renal fraction of total clearance fe = 0.4 (fraction)")  # Appendix S1 Model code 1 PHI = LOG(0.4/(1-0.4))+ETA(7); Methods fe = 0.4
 
     # Continuous covariate exponents
-    e_wt_cl         <- fixed(0.75); label("Allometric exponent of body weight on hepatic clearance (unitless)")  # Appendix S1 Model code 1 CLH = TVCL*(1-FR)*(WT/70)**0.75; Methods 0.75
-    e_wt_vc         <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)")  # Appendix S1 Model code 1 TVV = THETA(3)*(WT/70)**1; Methods 1
-    e_crcl_cl_renal <- fixed(0.11); label("Power exponent of CRCL on renal clearance (unitless)")  # Appendix S1 Model code 1 CLR = TVCL*FR*(CRCL/120)**0.11
+    cov_wt_cl         <- fixed(0.75); label("Allometric exponent of body weight on hepatic clearance (unitless)")  # Appendix S1 Model code 1 CLH = TVCL*(1-FR)*(WT/70)**0.75; Methods 0.75
+    cov_wt_vc         <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)")  # Appendix S1 Model code 1 TVV = THETA(3)*(WT/70)**1; Methods 1
+    cov_crcl_cl_renal <- fixed(0.11); label("Power exponent of CRCL on renal clearance (unitless)")  # Appendix S1 Model code 1 CLR = TVCL*FR*(CRCL/120)**0.11
 
     # Categorical covariate multipliers on F1 (depot bioavailability)
-    e_fed_fdepot                 <- fixed(1.3);  label("Multiplicative effect of fed state on F1 (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVF1 = TVF1*1.3
-    e_form_oral1cmt_form2_fdepot <- fixed(0.85); label("Multiplicative effect of Formulation 2 on F1 (unitless)")  # Appendix S1 Model code 1 IF(FORM.EQ.3) TVF1 = TVF1*0.85
-    e_cyp2d6_um_fdepot           <- fixed(0.95); label("Multiplicative effect of CYP2D6 UM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.1) TVF1 = TVF1*0.95
-    e_cyp2d6_im_fdepot           <- fixed(1.1);  label("Multiplicative effect of CYP2D6 IM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.3) TVF1 = TVF1*1.1
-    e_cyp2d6_pm_fdepot           <- fixed(1.2);  label("Multiplicative effect of CYP2D6 PM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.4) TVF1 = TVF1*1.2
-    e_hepimp_mild_fdepot         <- fixed(1.2);  label("Multiplicative effect of NCI mild hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.1) TVF1 = TVF1*1.2
-    e_hepimp_mod_fdepot          <- fixed(1.3);  label("Multiplicative effect of NCI moderate hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.2) TVF1 = TVF1*1.3
-    e_hepimp_sev_fdepot          <- fixed(1.4);  label("Multiplicative effect of NCI severe hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.3) TVF1 = TVF1*1.4
+    cov_fed_fdepot                 <- fixed(1.3);  label("Multiplicative effect of fed state on F1 (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVF1 = TVF1*1.3
+    cov_form_oral1cmt_form2_fdepot <- fixed(0.85); label("Multiplicative effect of Formulation 2 on F1 (unitless)")  # Appendix S1 Model code 1 IF(FORM.EQ.3) TVF1 = TVF1*0.85
+    cov_cyp2d6_um_fdepot           <- fixed(0.95); label("Multiplicative effect of CYP2D6 UM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.1) TVF1 = TVF1*0.95
+    cov_cyp2d6_im_fdepot           <- fixed(1.1);  label("Multiplicative effect of CYP2D6 IM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.3) TVF1 = TVF1*1.1
+    cov_cyp2d6_pm_fdepot           <- fixed(1.2);  label("Multiplicative effect of CYP2D6 PM on F1 (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.4) TVF1 = TVF1*1.2
+    cov_hepimp_mild_fdepot         <- fixed(1.2);  label("Multiplicative effect of NCI mild hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.1) TVF1 = TVF1*1.2
+    cov_hepimp_mod_fdepot          <- fixed(1.3);  label("Multiplicative effect of NCI moderate hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.2) TVF1 = TVF1*1.3
+    cov_hepimp_sev_fdepot          <- fixed(1.4);  label("Multiplicative effect of NCI severe hepatic impairment on F1 (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.3) TVF1 = TVF1*1.4
 
     # Categorical covariate multipliers on hepatic clearance CLH
-    e_cyp2d6_um_cl   <- fixed(1.1); label("Multiplicative effect of CYP2D6 UM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.1) CLH = CLH*1.1
-    e_cyp2d6_im_cl   <- fixed(0.9); label("Multiplicative effect of CYP2D6 IM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.3) CLH = CLH*0.9
-    e_cyp2d6_pm_cl   <- fixed(0.7); label("Multiplicative effect of CYP2D6 PM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.4) CLH = CLH*0.7
-    e_hepimp_mild_cl <- fixed(0.7); label("Multiplicative effect of NCI mild hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.1) CLH = 0.7*CLH
-    e_hepimp_mod_cl  <- fixed(0.5); label("Multiplicative effect of NCI moderate hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.2) CLH = 0.5*CLH
-    e_hepimp_sev_cl  <- fixed(0.3); label("Multiplicative effect of NCI severe hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.3) CLH = 0.3*CLH
+    cov_cyp2d6_um_cl   <- fixed(1.1); label("Multiplicative effect of CYP2D6 UM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.1) CLH = CLH*1.1
+    cov_cyp2d6_im_cl   <- fixed(0.9); label("Multiplicative effect of CYP2D6 IM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.3) CLH = CLH*0.9
+    cov_cyp2d6_pm_cl   <- fixed(0.7); label("Multiplicative effect of CYP2D6 PM on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(GENO.EQ.4) CLH = CLH*0.7
+    cov_hepimp_mild_cl <- fixed(0.7); label("Multiplicative effect of NCI mild hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.1) CLH = 0.7*CLH
+    cov_hepimp_mod_cl  <- fixed(0.5); label("Multiplicative effect of NCI moderate hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.2) CLH = 0.5*CLH
+    cov_hepimp_sev_cl  <- fixed(0.3); label("Multiplicative effect of NCI severe hepatic impairment on hepatic clearance (unitless)")  # Appendix S1 Model code 1 IF(NCI.EQ.3) CLH = 0.3*CLH
 
     # Categorical covariate multipliers on absorption (ka and D1)
-    e_fed_ka <- fixed(0.7); label("Multiplicative effect of fed state on ka (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVKA = TVKA*0.7
-    e_fed_d1 <- fixed(1.3); label("Multiplicative effect of fed state on zero-order duration D1 (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVD1 = TVD1*1.3
+    cov_fed_ka <- fixed(0.7); label("Multiplicative effect of fed state on ka (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVKA = TVKA*0.7
+    cov_fed_d1 <- fixed(1.3); label("Multiplicative effect of fed state on zero-order duration D1 (unitless)")  # Appendix S1 Model code 1 IF(FOOD.EQ.1) TVD1 = TVD1*1.3
 
     # Inter-individual variability: Appendix S1 Model code 1 $OMEGA BLOCK(5)
     # for ETA(1..5) on (F1, CL, V, KA, D1), lower-triangular row-major order.
@@ -368,28 +368,28 @@ Svensson_2022_oral1cmt_scm <- function() {
     fe <- expit(logit_fe)
 
     # 2. Individual PK parameters (Appendix S1 Model code 1 $PK)
-    cl_nonren <- exp(lcl) * (1 - fe) * (WT / 70)^e_wt_cl *
-      e_hepimp_mild_cl^HEPIMP_MILD *
-      e_hepimp_mod_cl^HEPIMP_MOD *
-      e_hepimp_sev_cl^HEPIMP_SEV *
-      e_cyp2d6_um_cl^CYP2D6_UM *
-      e_cyp2d6_im_cl^CYP2D6_IM *
-      e_cyp2d6_pm_cl^CYP2D6_PM
-    cl_renal <- exp(lcl) * fe * (CRCL / 120)^e_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - fe) * (WT / 70)^cov_wt_cl *
+      cov_hepimp_mild_cl^HEPIMP_MILD *
+      cov_hepimp_mod_cl^HEPIMP_MOD *
+      cov_hepimp_sev_cl^HEPIMP_SEV *
+      cov_cyp2d6_um_cl^CYP2D6_UM *
+      cov_cyp2d6_im_cl^CYP2D6_IM *
+      cov_cyp2d6_pm_cl^CYP2D6_PM
+    cl_renal <- exp(lcl) * fe * (CRCL / 120)^cov_crcl_cl_renal
     cl <- (cl_nonren + cl_renal) * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    ka <- exp(lka + etalka) * e_fed_ka^FED
-    d1 <- exp(ld1 + etald1) * e_fed_d1^FED
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka + etalka) * cov_fed_ka^FED
+    d1 <- exp(ld1 + etald1) * cov_fed_d1^FED
     fdepot <- exp(lfdepot + etalfdepot) *
-      e_fed_fdepot^FED *
-      e_form_oral1cmt_form2_fdepot^FORM_ORAL1CMT_FORM2 *
-      e_cyp2d6_um_fdepot^CYP2D6_UM *
-      e_cyp2d6_im_fdepot^CYP2D6_IM *
-      e_cyp2d6_pm_fdepot^CYP2D6_PM *
-      e_hepimp_mild_fdepot^HEPIMP_MILD *
-      e_hepimp_mod_fdepot^HEPIMP_MOD *
-      e_hepimp_sev_fdepot^HEPIMP_SEV
+      cov_fed_fdepot^FED *
+      cov_form_oral1cmt_form2_fdepot^FORM_ORAL1CMT_FORM2 *
+      cov_cyp2d6_um_fdepot^CYP2D6_UM *
+      cov_cyp2d6_im_fdepot^CYP2D6_IM *
+      cov_cyp2d6_pm_fdepot^CYP2D6_PM *
+      cov_hepimp_mild_fdepot^HEPIMP_MILD *
+      cov_hepimp_mod_fdepot^HEPIMP_MOD *
+      cov_hepimp_sev_fdepot^HEPIMP_SEV
 
     # 3. Micro-constant
     kel <- cl / vc

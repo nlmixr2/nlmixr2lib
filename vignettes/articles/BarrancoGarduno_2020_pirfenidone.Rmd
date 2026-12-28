@@ -54,13 +54,13 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvp` (`THETA(5)`, V2) | `log(14.21)` (14.21 L; SE 3.63, CV 25.51%) | Table 3 |
 | `lq` (`THETA(6)`, Q) | `log(13.72)` (13.72 L/h; SE 5.27, CV 38.43%) | Table 3 |
 | `logitfdepot` (`THETA(7)`, F1) | `0.10` (`F = expit(0.10) = 0.525`; SE 0.29) | Table 3; logit scale inferred by maintainers (see Assumptions and deviations) |
-| `e_form_pirfenidone_xr_ka` (`THETA(8)`, Ka-FFcov2) | `-1.14` (SE 0.62, CV -54.76%) | Table 3 and footnote |
-| `e_form_pirfenidone_xr_vc` (`THETA(9)`, Vd-FFcov2) | `2.14` (SE 0.42, CV 19.80%) | Table 3 and footnote |
-| `e_wt_vc` (`THETA(10)`, Vd-WT) | `2.24` (SE 1.25, CV 56.12%) | Table 3 and footnote |
+| `cov_form_pirfenidone_xr_ka` (`THETA(8)`, Ka-FFcov2) | `-1.14` (SE 0.62, CV -54.76%) | Table 3 and footnote |
+| `cov_form_pirfenidone_xr_vc` (`THETA(9)`, Vd-FFcov2) | `2.14` (SE 0.42, CV 19.80%) | Table 3 and footnote |
+| `cov_wt_vc` (`THETA(10)`, Vd-WT) | `2.24` (SE 1.25, CV 56.12%) | Table 3 and footnote |
 | `etalka`, `etalvc`, `etalcl` | `fixed(0)` | Methods (exponential IPV) and Results text (qualitative IIV on CL, V, ka); magnitudes unreported |
 | `addSd` | `fixed(0)` | Methods (additive residual error applied); magnitude unreported |
-| `ka` equation | `exp(lka + e_form_pirfenidone_xr_ka * FORM_PIRFENIDONE_XR + etalka)` | Table 3 footnote: `Ka = THETA(1) * EXP(THETA(8) * (FFcov=2))` |
-| `vc` equation | `exp(lvc + e_form_pirfenidone_xr_vc * FORM_PIRFENIDONE_XR + etalvc) * (WT / 72)^e_wt_vc` | Table 3 footnote: `V = THETA(2) * (WT/72)^THETA(10) * EXP(THETA(9) * (FFcov=2))` |
+| `ka` equation | `exp(lka + cov_form_pirfenidone_xr_ka * FORM_PIRFENIDONE_XR + etalka)` | Table 3 footnote: `Ka = THETA(1) * EXP(THETA(8) * (FFcov=2))` |
+| `vc` equation | `exp(lvc + cov_form_pirfenidone_xr_vc * FORM_PIRFENIDONE_XR + etalvc) * (WT / 72)^cov_wt_vc` | Table 3 footnote: `V = THETA(2) * (WT/72)^THETA(10) * EXP(THETA(9) * (FFcov=2))` |
 | ODE system (`depot`, `central`, `peripheral1`) | 2-cmt first-order oral absorption with `alag(depot) <- tlag`, `f(depot) <- expit(logitfdepot)`, linear CL | Methods (Data analysis) and Results |
 | `Cc` observation | `central / vc`, `Cc ~ add(addSd)` | Methods (Data analysis) |
 

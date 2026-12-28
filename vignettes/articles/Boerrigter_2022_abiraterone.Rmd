@@ -70,15 +70,15 @@ collects all parameter values and model equations in one place.
 | `lq` | `log(1031)` (L/h; 95% CI 840-1274) | Supporting Information Table S1, 'Inter-compartmental clearance (L/h)' |
 | `lcl` | `log(1212)` (L/h; 95% CI 1072-1376) | Supporting Information Table S1, 'Clearance (L/h)' |
 | `lfdepot` | `fixed(log(1))` (fraction) | Supporting Information DATA S1, fasted relative bioavailability anchor |
-| `e_fed_fdepot` | `1.85` (95% CI 1.23-2.72) | Supporting Information Table S1, 'Food effect on relative bioavailability (factor)'; DATA S1 '+85%' |
-| `e_fed_ktr` | `1.86` (95% CI 1.49-2.31) | Supporting Information Table S1, 'Food effect on absorption transit rate (factor)'; DATA S1 '+86%' |
+| `cov_fed_fdepot` | `1.85` (95% CI 1.23-2.72) | Supporting Information Table S1, 'Food effect on relative bioavailability (factor)'; DATA S1 '+85%' |
+| `cov_fed_ktr` | `1.86` (95% CI 1.49-2.31) | Supporting Information Table S1, 'Food effect on absorption transit rate (factor)'; DATA S1 '+86%' |
 | `etalcl` | `0.07188243` (27.3% CV; 95% CI 19.8-36.2) | Supporting Information Table S1, 'Inter-individual variability in clearance (%)', `log(0.273^2 + 1)` |
 | `etalvc` | `0.07392774` (27.7% CV; 95% CI 7.75-50.9) | Supporting Information Table S1, 'Inter-individual variability in central volume of distribution (%)', `log(0.277^2 + 1)` |
 | `etalktr` | `0.33696426` (63.3% CV; 95% CI 43.2-93.7) | Supporting Information Table S1, 'Inter-individual variability in absorption transit rate (%)', `log(0.633^2 + 1)` |
 | `etaiov_fdepot_1`..`4` | `0.36342293` (66.2% CV; 95% CI 59.8-73.4) | Supporting Information Table S1, 'Intra-individual variability in relative bioavailability (%)', `log(0.662^2 + 1)`; occasions 2-4 fixed to occasion 1 |
 | `propSd` | `0.275` (27.5%; 95% CI 25.4-29.2) | Supporting Information Table S1, 'Residual error (%)'; DATA S1 proportional error model |
-| `ktr <- exp(lktr + etalktr) * (e_fed_ktr^FED)` | n/a | Supporting Information DATA S1, binary food effect on transit rate |
-| `fdepot <- exp(lfdepot + iov_fdepot) * (e_fed_fdepot^FED)` | n/a | Supporting Information DATA S1, binary food effect and log-normal IOV on relative bioavailability |
+| `ktr <- exp(lktr + etalktr) * (cov_fed_ktr^FED)` | n/a | Supporting Information DATA S1, binary food effect on transit rate |
+| `fdepot <- exp(lfdepot + iov_fdepot) * (cov_fed_fdepot^FED)` | n/a | Supporting Information DATA S1, binary food effect and log-normal IOV on relative bioavailability |
 | `d/dt(depot)` through `d/dt(transit2)` | n/a | Supporting Information DATA S1, two transit compartments between oral and central compartment |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Supporting Information DATA S1, two-compartment disposition with linear elimination |
 | `Cc <- central / vc; Cc ~ prop(propSd)` | n/a | Supporting Information DATA S1 and Figures S1, S2, S5 (plasma abiraterone in mg/L) |

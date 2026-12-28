@@ -77,8 +77,8 @@ Hayashi_2007_omalizumab <- function() {
     # Covariate effects (power form; Hayashi 2007 page 555 equations).
     cov_wt_cl      <-  0.911;  label("Power exponent of body weight on CL_X/f (unitless)")     # Hayashi 2007 Table 3
     cov_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
-    e_immunoglobulin_e_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
-    e_immunoglobulin_e_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
+    cov_immunoglobulin_e_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
+    cov_immunoglobulin_e_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
     alpha        <-  0.157;  label("Concentration-dependence exponent on Kd (unitless)")     # Hayashi 2007 Table 3
 
     # IIV - log-normal; omega^2 = log(CV^2 + 1) for log-normal parameters.
@@ -121,8 +121,8 @@ Hayashi_2007_omalizumab <- function() {
     cl          <- exp(lcl          + etalcl)          * (WT  / 61.1)^cov_wt_cl
     dcl_complex <- exp(ldcl_complex + etaldcl_complex)
     cl_complex  <- cl + dcl_complex
-    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IMMUNOGLOBULIN_E / 482.4)^e_immunoglobulin_e_cl_ige
-    p_ige       <- exp(lp_ige       + etalp_ige)       * (IMMUNOGLOBULIN_E / 482.4)^e_immunoglobulin_e_p_ige
+    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IMMUNOGLOBULIN_E / 482.4)^cov_immunoglobulin_e_cl_ige
+    p_ige       <- exp(lp_ige       + etalp_ige)       * (IMMUNOGLOBULIN_E / 482.4)^cov_immunoglobulin_e_p_ige
     vc          <- exp(lvc          + etalvc)          * (WT  / 61.1)^cov_wt_vc
     v_ige       <- vc                                # V_E/f = V_X/f (Hayashi 2007 Table 3 footnote double-dagger)
     vc_complex  <- exp(lvc_complex  + etalvc_complex)

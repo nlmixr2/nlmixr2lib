@@ -86,13 +86,13 @@ FDA_2017_fosphenytoin <- function() {
     lvc_phenytoin <- log(197); label("Unbound phenytoin central volume V3 in an adult at 70 kg (L)") # Table 5 'V3(exp(theta6))' = 197 L
     lq_phenytoin <- log(474); label("Unbound phenytoin intercompartmental clearance Q at 70 kg (L/h)") # Table 5 'Q(exp(theta8))' = 474 L/h
     lvp_phenytoin <- log(293); label("Unbound phenytoin peripheral volume V4 at 70 kg (L)") # Table 5 'V4(exp(theta9))' = 293 L
-    e_child_vc_phenytoin <- 0.486; label("Multiplier on unbound phenytoin V3 in pediatric patients (unitless)") # Table 5 'exp(theta10)^pediatric' = 0.486
+    cov_child_vc_phenytoin <- 0.486; label("Multiplier on unbound phenytoin V3 in pediatric patients (unitless)") # Table 5 'exp(theta10)^pediatric' = 0.486
     vmax_eta_scale <- 0.231; label("Scale factor carrying the V3 random effect onto VM (unitless)") # Table 5 'SharedETAscale(theta12)' = 0.231
 
     # Allometric exponents, written into the Table 5 parameter formulas with no
     # uncertainty, hence fixed
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CLf, Qf, VM and Q (unitless)") # Table 5 '(WT/70)^0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1f, V2f, V3 and V4 (unitless)") # Table 5 '(WT/70)^1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CLf, Qf, VM and Q (unitless)") # Table 5 '(WT/70)^0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1f, V2f, V3 and V4 (unitless)") # Table 5 '(WT/70)^1'
 
     # Between-subject variability (log-normal variances)
     etalcl + etalvc ~ c(0.26, 0.143, 0.374) # Table 5 'Omega1.1 CLf' = 0.26, 'Omega2.1 COV CLf-V1f' = 0.143, 'Omega2.2 V1f' = 0.374
@@ -112,20 +112,20 @@ FDA_2017_fosphenytoin <- function() {
   })
   model({
     # Individual parameters; allometric scaling to 70 kg (Table 5)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     # VM in mg/day converted to mg/h; ETA3 enters VM scaled by SharedETAscale
     # (Table 5 footnote: 'Omega VM = sharedETAscale*Omega3.3 V3 (ETA3 is shared
     # between V3 and VM)')
-    vmax_phenytoin <- exp(lvmax_phenytoin + vmax_eta_scale * etalvc_phenytoin) * (WT / 70)^e_wt_cl / 24
+    vmax_phenytoin <- exp(lvmax_phenytoin + vmax_eta_scale * etalvc_phenytoin) * (WT / 70)^cov_wt_cl / 24
     km_phenytoin <- exp(lkm_phenytoin)
-    vc_phenytoin <- exp(lvc_phenytoin + etalvc_phenytoin) * (WT / 70)^e_wt_vc * e_child_vc_phenytoin^CHILD
-    q_phenytoin <- exp(lq_phenytoin) * (WT / 70)^e_wt_cl
-    vp_phenytoin <- exp(lvp_phenytoin) * (WT / 70)^e_wt_vc
+    vc_phenytoin <- exp(lvc_phenytoin + etalvc_phenytoin) * (WT / 70)^cov_wt_vc * cov_child_vc_phenytoin^CHILD
+    q_phenytoin <- exp(lq_phenytoin) * (WT / 70)^cov_wt_cl
+    vp_phenytoin <- exp(lvp_phenytoin) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

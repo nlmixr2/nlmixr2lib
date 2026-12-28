@@ -66,14 +66,14 @@ below collects all parameter values and structural equations in one place.
 |---|---|---|
 | `lka` (`Ka`) | `log(0.48)` (0.48 1/h, RSE 20.9%) | Zufferey 2021 Table 2 |
 | `lcl` (`theta1`, typical `CL/F`) | `log(1.1)` (1.1 L/h at eGFR 87 mL/min, RSE 5.3%) | Zufferey 2021 Table 2 |
-| `e_crcl_cl` (`theta2`, eGFR power exponent on `CL/F`) | `0.18` (RSE 8.3%) | Zufferey 2021 Table 2 |
+| `cov_crcl_cl` (`theta2`, eGFR power exponent on `CL/F`) | `0.18` (RSE 8.3%) | Zufferey 2021 Table 2 |
 | `lvc` (`theta3`, typical `V/F`) | `log(17.9)` (17.9 L at WT 85 kg, RSE 9.2%) | Zufferey 2021 Table 2 |
-| `e_wt_vc` (weight exponent on `V/F`) | `fixed(1)` | Zufferey 2021 Methods, Results, and Table 2 (`V = theta3 * (Wt/85)`) |
+| `cov_wt_vc` (weight exponent on `V/F`) | `fixed(1)` | Zufferey 2021 Methods, Results, and Table 2 (`V = theta3 * (Wt/85)`) |
 | `etalcl` (IIV on `CL/F`) | `0.16` (Monolix omega SD 0.40, RSE 20.3%; `0.40^2 = 0.16`) | Zufferey 2021 Table 2 |
 | `etalvc` (IIV on `V/F`) | `0.1936` (Monolix omega SD 0.44, RSE 9.8%; `0.44^2 = 0.1936`) | Zufferey 2021 Table 2 |
 | `propSd` (`b_PK`, proportional residual error) | `0.28` (RSE 4.9%; 28% CV) | Zufferey 2021 Methods and Table 2 |
-| `cl = exp(lcl + etalcl) * (CRCL / 87)^e_crcl_cl` | n/a | Zufferey 2021 Table 2 |
-| `vc = exp(lvc + etalvc) * (WT / 85)^e_wt_vc` | n/a | Zufferey 2021 Table 2 |
+| `cl = exp(lcl + etalcl) * (CRCL / 87)^cov_crcl_cl` | n/a | Zufferey 2021 Table 2 |
+| `vc = exp(lvc + etalvc) * (WT / 85)^cov_wt_vc` | n/a | Zufferey 2021 Table 2 |
 | `d/dt(depot) = -ka * depot`, `d/dt(central) = ka * depot - (cl/vc) * central` | n/a | Zufferey 2021 Results (one-compartment model with first-order absorption) |
 | `Cc = central / (vc * 1000)` | n/a | Standard enoxaparin equivalence (1 mg = 100 IU anti-Xa; IU/L divided by 1000 mL/L = IU/mL) |
 

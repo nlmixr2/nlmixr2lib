@@ -103,8 +103,8 @@ Boerrigter_2022_abiraterone <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability fasted reference anchor (fraction)") # Supporting Information DATA S1; fasted relative bioavailability anchored at 1
 
     # Covariate effects: continental/light breakfast (Supporting Information Table S1)
-    e_fed_fdepot <- 1.85; label("Food effect multiplicative factor on relative bioavailability (unitless)") # Table S1 'Food effect on relative bioavailability (factor)' = 1.85 (95% CI 1.23-2.72)
-    e_fed_ktr <- 1.86; label("Food effect multiplicative factor on absorption transit rate (unitless)") # Table S1 'Food effect on absorption transit rate (factor)' = 1.86 (95% CI 1.49-2.31)
+    cov_fed_fdepot <- 1.85; label("Food effect multiplicative factor on relative bioavailability (unitless)") # Table S1 'Food effect on relative bioavailability (factor)' = 1.85 (95% CI 1.23-2.72)
+    cov_fed_ktr <- 1.86; label("Food effect multiplicative factor on absorption transit rate (unitless)") # Table S1 'Food effect on absorption transit rate (factor)' = 1.86 (95% CI 1.49-2.31)
 
     # Inter-individual variability (Table S1; log-normal, omega^2 = log(CV^2 + 1))
     etalcl ~ 0.07188243 # Table S1 'Inter-individual variability in clearance (%)' = 27.3 (95% CI 19.8-36.2); log(0.273^2 + 1)
@@ -134,8 +134,8 @@ Boerrigter_2022_abiraterone <- function() {
       oc4 * etaiov_fdepot_4
 
     # 2. Individual PK parameters
-    ktr <- exp(lktr + etalktr) * (e_fed_ktr^FED)
-    fdepot <- exp(lfdepot + iov_fdepot) * (e_fed_fdepot^FED)
+    ktr <- exp(lktr + etalktr) * (cov_fed_ktr^FED)
+    fdepot <- exp(lfdepot + iov_fdepot) * (cov_fed_fdepot^FED)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)

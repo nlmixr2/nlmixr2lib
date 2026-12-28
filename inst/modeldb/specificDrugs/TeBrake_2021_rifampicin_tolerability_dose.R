@@ -75,18 +75,18 @@ TeBrake_2021_rifampicin_tolerability_dose <- function() {
     # -2.82) and b2 = -4.06. A free common-slope fit to all four traced
     # curves gives s = 0.1256, confirming one shared slope (proportional
     # odds). Library convention: logit P(n <= m) = logite0 + logitstep1
-    # + ... + logitstep<m> - e_dose_tolae * DOSE, so logite0 = -b1,
+    # + ... + logitstep<m> - cov_dose_tolae * DOSE, so logite0 = -b1,
     # logitstep1 = b1 - b2 and logitstep2 = b2 - b3.
     logite0 <- 2.77; label("Cumulative logit of P(no tolerability-related adverse event) at a dose of 0 mg/kg (unitless)") # digitised from te Brake 2021 Figure 3a (1-or-more and 0 curves) with the slope fixed; no printed value exists
     logitstep1 <- 1.29; label("Increment to the cumulative logit of P(at most 1 tolerability-related adverse event) (unitless)") # b1 - b2 = -2.77 - (-4.06), with b2 digitised from te Brake 2021 Figure 3a (2-or-more curve); no printed value exists
     logitstep2 <- 1.094; label("Increment to the cumulative logit of P(at most 2 tolerability-related adverse events) (unitless)") # b2 - b3 = -4.06 - (-5.154), b3 back-solved from the te Brake 2021 Results text (2.0%, 47%, 76% at 10, 40, 50 mg/kg)
-    e_dose_tolae <- 0.1260; label("Increase in each cumulative logit of P(at least k tolerability-related adverse events) per 1 mg/kg of rifampicin (kg/mg)") # back-solved from the te Brake 2021 Results text (2.0%, 47%, 76% at 10, 40, 50 mg/kg); traced Figure 3a curves give 0.1256
+    cov_dose_tolae <- 0.1260; label("Increase in each cumulative logit of P(at least k tolerability-related adverse events) per 1 mg/kg of rifampicin (kg/mg)") # back-solved from the te Brake 2021 Results text (2.0%, 47%, 76% at 10, 40, 50 mg/kg); traced Figure 3a curves give 0.1256
   })
 
   model({
     # Cumulative probabilities of at least k tolerability-related adverse
     # events during days 1-7 of rifampicin monotherapy.
-    lp_tolae <- e_dose_tolae * DOSE_RIFAMPICIN_MGKG
+    lp_tolae <- cov_dose_tolae * DOSE_RIFAMPICIN_MGKG
     prob_tolae_ge1 <- 1 - expit(logite0 - lp_tolae)
     prob_tolae_ge2 <- 1 - expit(logite0 + logitstep1 - lp_tolae)
     prob_tolae_ge3 <- 1 - expit(logite0 + logitstep1 + logitstep2 - lp_tolae)

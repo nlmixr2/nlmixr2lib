@@ -87,7 +87,7 @@ Bauer_2021_cgm097 <- function() {
     lka <- log(2.05); label("First-order absorption rate constant (1/h)") # Table S2 PK: Ka 2.05 (RSE 17%)
     ltlag <- log(0.383); label("Absorption lag time (h)") # Table S2 PK: Tlag 0.383 (RSE 4%)
     lvc <- log(92.6); label("Apparent central volume of distribution (L)") # Table S2 PK: V1/F 92.6 (RSE 6%)
-    e_wt_vc <- 1.12; label("Power exponent on (WT / 70) for central volume (unitless)") # Table S2 PK: beta V_tBWkg 1.12 (RSE 20%)
+    cov_wt_vc <- 1.12; label("Power exponent on (WT / 70) for central volume (unitless)") # Table S2 PK: beta V_tBWkg 1.12 (RSE 20%)
     lcl <- log(1.62); label("Apparent clearance (L/h)") # Table S2 PK: CL/F 1.62 (RSE 10%)
     lq <- log(2.81); label("Apparent inter-compartmental clearance (L/h)") # Table S2 PK: Q/F 2.81 (RSE 31%)
     lvp <- log(7.11); label("Apparent peripheral volume of distribution (L)") # Table S2 PK: V2/F 7.11 (RSE 50%)
@@ -107,7 +107,7 @@ Bauer_2021_cgm097 <- function() {
   model({
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl <- exp(lcl + etalcl)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

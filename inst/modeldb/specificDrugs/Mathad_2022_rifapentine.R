@@ -168,11 +168,11 @@ Mathad_2022_rifapentine <- function() {
     # estimated stratum clearances exactly (1.20, 1.53, 1.56, and 1.60 L/h).
     lcl <- log(1.53)
     label("Rifapentine apparent clearance CL/F; HIV-negative postpartum (L/h)") # Supplemental Table 1 'CL/F [HIV negative, postpartum]' = 1.53 L/hr (RSE 8%); Table 2 = 1.53 (8%)
-    e_preg_cl <- log(1.20 / 1.53)
+    cov_preg_cl <- log(1.20 / 1.53)
     label("Log ratio of antepartum to postpartum CL/F in HIV-negative women (unitless)") # Supplemental Table 1 'CL/F [HIV negative, antepartum]' = 1.20 L/hr (RSE 6%) vs postpartum 1.53 L/hr
-    e_hiv_pos_cl <- log(1.60 / 1.53)
+    cov_hiv_pos_cl <- log(1.60 / 1.53)
     label("Log ratio of HIV-positive to HIV-negative postpartum CL/F (unitless)") # Supplemental Table 1 'CL/F [HIV positive, postpartum]' = 1.60 L/hr (RSE 11%) vs HIV-negative postpartum 1.53 L/hr
-    e_hiv_pos_preg_cl <- log((1.56 / 1.60) / (1.20 / 1.53))
+    cov_hiv_pos_preg_cl <- log((1.56 / 1.60) / (1.20 / 1.53))
     label("Log HIV-by-pregnancy interaction on CL/F; yields 1.56 L/h for HIV-positive antepartum (unitless)") # Supplemental Table 1 'CL/F [HIV positive, antepartum]' = 1.56 L/hr (RSE 7%)
 
     lvc <- log(29.4)
@@ -220,9 +220,9 @@ Mathad_2022_rifapentine <- function() {
     #   HIV_POS = 1, PREG = 1 -> 1.56 L/h (HIV-positive antepartum)
     cl <- exp(
       lcl +
-        e_preg_cl * PREG +
-        e_hiv_pos_cl * HIV_POS +
-        e_hiv_pos_preg_cl * HIV_POS * PREG +
+        cov_preg_cl * PREG +
+        cov_hiv_pos_cl * HIV_POS +
+        cov_hiv_pos_preg_cl * HIV_POS * PREG +
         etalcl
     )
     vc <- exp(lvc + etalvc)

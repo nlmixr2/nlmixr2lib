@@ -81,7 +81,7 @@ Kassir_2022_etrolizumab_laurel_maintenance_clinrem <- function() {
         "Prespecified prognostic baseline covariate (total MCS, range ",
         "0-12). Centered at the LAUREL maintenance median of 8.00 ",
         "(Table S3; N = 210, mean 8.52, SD 1.39, range 5.00-12.0): ",
-        "e_mcs_clinrem * (SCORE_MAYO - 8.00). Not statistically ",
+        "cov_mcs_clinrem * (SCORE_MAYO - 8.00). Not statistically ",
         "significant (RSE 110%), retained per the full covariate model."
       ),
       source_name = "MCS"
@@ -95,7 +95,7 @@ Kassir_2022_etrolizumab_laurel_maintenance_clinrem <- function() {
         "Prespecified potentially confounding baseline covariate (standard ",
         "CRP assay). Centered at the LAUREL maintenance median of ",
         "2.99 mg/L (Table S3; N = 206, mean 7.38, SD 11.5, range ",
-        "0.200-75.6 mg/L): e_crp_clinrem * (CRP - 2.99). Not statistically ",
+        "0.200-75.6 mg/L): cov_crp_clinrem * (CRP - 2.99). Not statistically ",
         "significant (RSE 280%), retained per the full covariate model."
       ),
       source_name = "CRP"
@@ -109,7 +109,7 @@ Kassir_2022_etrolizumab_laurel_maintenance_clinrem <- function() {
         "Prespecified potentially confounding baseline covariate. Centered ",
         "at the LAUREL maintenance median of 41.0 g/L (Table S3; N = 210, ",
         "mean 41.0, SD 3.77, range 32.0-50.0 g/L): ",
-        "e_alb_clinrem * (ALB - 41.0). Not statistically significant ",
+        "cov_alb_clinrem * (ALB - 41.0). Not statistically significant ",
         "(RSE 220%), retained per the full covariate model."
       ),
       source_name = "Albumin"
@@ -176,15 +176,15 @@ Kassir_2022_etrolizumab_laurel_maintenance_clinrem <- function() {
     # ----- Exposure slope (log-odds per ug/mL) -----
     # Not statistically significant (P = 0.069); retained as the structural
     # exposure term of the final covariate-adjusted model.
-    e_ctrough_clinrem <- 0.112; label("Log-odds of clinical remission at end of maintenance per ug/mL of induction week-4 trough (unitless)")  # Table S8 'ER effect' = 0.112 (RSE 55%); Table 1 prints truncated 0.11 (RSE 54.6%, P = 0.069)
+    cov_ctrough_clinrem <- 0.112; label("Log-odds of clinical remission at end of maintenance per ug/mL of induction week-4 trough (unitless)")  # Table S8 'ER effect' = 0.112 (RSE 55%); Table 1 prints truncated 0.11 (RSE 54.6%, P = 0.069)
 
     # ----- Full covariate model effects on the logit -----
-    e_fecal_clinrem        <- -0.364;   label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 990 ug/g (unitless)")  # Table S8 'FeCal effect' = -0.364 (RSE 53%)
-    e_mcs_clinrem          <-  0.116;   label("Log-odds shift per baseline Mayo Clinic Score point above 8.00 (unitless)")                       # Table S8 'MCS effect' = 0.116 (RSE 110%)
-    e_crp_clinrem          <-  0.00529; label("Log-odds shift per mg/L of baseline CRP above 2.99 mg/L (unitless)")                              # Table S8 'CRP effect' = 0.00529 (RSE 280%)
-    e_alb_clinrem          <-  0.0209;  label("Log-odds shift per g/L of baseline albumin above 41.0 g/L (unitless)")                            # Table S8 'Albumin effect' = 0.0209 (RSE 220%)
-    e_smokeformer_clinrem  <-  0.277;   label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S8 'Previous smoker' = 0.277 (RSE 150%)
-    e_smokecurrent_clinrem <- -0.426;   label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S8 'Current smoker' = -0.426 (RSE 210%)
+    cov_fecal_clinrem        <- -0.364;   label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 990 ug/g (unitless)")  # Table S8 'FeCal effect' = -0.364 (RSE 53%)
+    cov_mcs_clinrem          <-  0.116;   label("Log-odds shift per baseline Mayo Clinic Score point above 8.00 (unitless)")                       # Table S8 'MCS effect' = 0.116 (RSE 110%)
+    cov_crp_clinrem          <-  0.00529; label("Log-odds shift per mg/L of baseline CRP above 2.99 mg/L (unitless)")                              # Table S8 'CRP effect' = 0.00529 (RSE 280%)
+    cov_alb_clinrem          <-  0.0209;  label("Log-odds shift per g/L of baseline albumin above 41.0 g/L (unitless)")                            # Table S8 'Albumin effect' = 0.0209 (RSE 220%)
+    cov_smokeformer_clinrem  <-  0.277;   label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S8 'Previous smoker' = 0.277 (RSE 150%)
+    cov_smokecurrent_clinrem <- -0.426;   label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S8 'Current smoker' = -0.426 (RSE 210%)
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on event probability; Bernoulli source likelihood; not published (fraction)")  # not from source; see vignette Assumptions and deviations
@@ -193,13 +193,13 @@ Kassir_2022_etrolizumab_laurel_maintenance_clinrem <- function() {
   model({
     logit_clinrem <-
       logite0 +
-      e_ctrough_clinrem * CTROUGH +
-      e_fecal_clinrem * (SCORE_CALPRO - 990) / 1000 +
-      e_mcs_clinrem * (SCORE_MAYO - 8.00) +
-      e_crp_clinrem * (CRP - 2.99) +
-      e_alb_clinrem * (ALB - 41.0) +
-      e_smokeformer_clinrem * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
-      e_smokecurrent_clinrem * SMOKE_CURRENT
+      cov_ctrough_clinrem * CTROUGH +
+      cov_fecal_clinrem * (SCORE_CALPRO - 990) / 1000 +
+      cov_mcs_clinrem * (SCORE_MAYO - 8.00) +
+      cov_crp_clinrem * (CRP - 2.99) +
+      cov_alb_clinrem * (ALB - 41.0) +
+      cov_smokeformer_clinrem * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
+      cov_smokecurrent_clinrem * SMOKE_CURRENT
 
     prob_clinrem <- expit(logit_clinrem)
 

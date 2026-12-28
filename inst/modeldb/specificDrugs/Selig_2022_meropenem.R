@@ -227,14 +227,14 @@ Selig_2022_meropenem <- function() {
     lvp <- log(13.45); label("Peripheral volume of distribution at 0% TBSA (L)") # Table 2 'Vp (L)' 13.45 (RSE 32.74%, 95% CI 4.82-22.07); Equation 14
 
     # ===== Covariate effects on CL -- Table 2 and Equations 5, 6, 10-12 =====
-    e_lbm_cl <- fixed(0.75); label("Allometric exponent on LBM/61.7 for CL, CVVH branch (unitless)") # Table 2 'Weight (power)' 0.75 fixed; Results and Table S1 run 8/11 confirm LBM; Equations 11-12
-    e_crcl_cl <- 0.74; label("Power exponent on CRCL/125 for CL, no-CVVH branch (unitless)") # Table 2 'CrCL (power)' 0.74 (RSE 20.49%, 95% CI 0.44-1.03); Equation 10
-    e_cvvh_burn_cl <- -0.16; label("Fractional change in body CL for burn patients on CVVH (unitless)") # Table 2 'CVVH & Burn (categorical 1+)' -0.16 (RSE 150%, 95% CI -0.63 to 0.31); 15.3 * 0.84 = 12.852 -> 12.85 in Equation 11
-    e_cvvh_noburn_cl <- -0.58; label("Fractional change in body CL for non-burn patients on CVVH (unitless)") # Table 2 'CVVH & no Burn (categorical 1+)' -0.58 (RSE 16.74%, 95% CI -0.77 to -0.39); 15.3 * 0.42 = 6.426 -> 6.43 in Equation 12
+    cov_lbm_cl <- fixed(0.75); label("Allometric exponent on LBM/61.7 for CL, CVVH branch (unitless)") # Table 2 'Weight (power)' 0.75 fixed; Results and Table S1 run 8/11 confirm LBM; Equations 11-12
+    cov_crcl_cl <- 0.74; label("Power exponent on CRCL/125 for CL, no-CVVH branch (unitless)") # Table 2 'CrCL (power)' 0.74 (RSE 20.49%, 95% CI 0.44-1.03); Equation 10
+    cov_cvvh_burn_cl <- -0.16; label("Fractional change in body CL for burn patients on CVVH (unitless)") # Table 2 'CVVH & Burn (categorical 1+)' -0.16 (RSE 150%, 95% CI -0.63 to 0.31); 15.3 * 0.84 = 12.852 -> 12.85 in Equation 11
+    cov_cvvh_noburn_cl <- -0.58; label("Fractional change in body CL for non-burn patients on CVVH (unitless)") # Table 2 'CVVH & no Burn (categorical 1+)' -0.58 (RSE 16.74%, 95% CI -0.77 to -0.39); 15.3 * 0.42 = 6.426 -> 6.43 in Equation 12
 
     # ===== Covariate effects on volumes -- Table 2 and Equations 13-14 =====
-    e_lbm_vc <- fixed(1); label("Power exponent on LBM/61.7 for Vc (unitless)") # Table 2 'Covariates on Vc, Weight (power)' 1 fixed; Results and Table S1 run 16/20/22 confirm LBM; Equation 13
-    e_bsa_affected_pct_vp <- 0.71; label("Linear slope of TBSA on Vp (L/%)") # Table 2 'Covariates on Vp, TBSA (linear)' 0.71 (RSE 69.52%, 95% CI 0-1.68); Equation 14
+    cov_lbm_vc <- fixed(1); label("Power exponent on LBM/61.7 for Vc (unitless)") # Table 2 'Covariates on Vc, Weight (power)' 1 fixed; Results and Table S1 run 16/20/22 confirm LBM; Equation 13
+    cov_bsa_affected_pct_vp <- 0.71; label("Linear slope of TBSA on Vp (L/%)") # Table 2 'Covariates on Vp, TBSA (linear)' 0.71 (RSE 69.52%, 95% CI 0-1.68); Equation 14
 
     # ===== Inter-individual variability -- Table 2 prints diagonal variances
     # omega^2 directly (eta ~ N(0, omega^2), Equation 4). No IIV on Q (Results).
@@ -258,11 +258,11 @@ Selig_2022_meropenem <- function() {
     # No CVVH (burn or no burn): 15.3 * (CRCL / 125)^0.74 * exp(etalcl)
     # Burn + CVVH:               15.3 * (1 - 0.16) * (LBM / 61.7)^0.75 * exp(etalcl) + CL_CVVH
     # No burn + CVVH:            15.3 * (1 - 0.58) * (LBM / 61.7)^0.75 * exp(etalcl) + CL_CVVH
-    cvvh_factor <- 1 + e_cvvh_burn_cl * RRT_CRRT_STATUS * is_burn +
-      e_cvvh_noburn_cl * RRT_CRRT_STATUS * (1 - is_burn)
+    cvvh_factor <- 1 + cov_cvvh_burn_cl * RRT_CRRT_STATUS * is_burn +
+      cov_cvvh_noburn_cl * RRT_CRRT_STATUS * (1 - is_burn)
     cl_body <- exp(lcl + etalcl) * cvvh_factor *
-      ((1 - RRT_CRRT_STATUS) * (CRCL / 125)^e_crcl_cl +
-        RRT_CRRT_STATUS * (LBM / 61.7)^e_lbm_cl)
+      ((1 - RRT_CRRT_STATUS) * (CRCL / 125)^cov_crcl_cl +
+        RRT_CRRT_STATUS * (LBM / 61.7)^cov_lbm_cl)
 
     # Individual haemofilter clearance is a per-patient data column (0 off CVVH),
     # added after the random effect (Equations 5, 6, 11 and 12).
@@ -270,8 +270,8 @@ Selig_2022_meropenem <- function() {
     cl <- cl_body + cl_crrt
 
     # ----- Volumes and intercompartmental clearance (Equations 13-14, Table 2) -----
-    vc <- exp(lvc + etalvc) * (LBM / 61.7)^e_lbm_vc
-    vp <- (exp(lvp) + e_bsa_affected_pct_vp * BSA_AFFECTED_PCT) * exp(etalvp)
+    vc <- exp(lvc + etalvc) * (LBM / 61.7)^cov_lbm_vc
+    vp <- (exp(lvp) + cov_bsa_affected_pct_vp * BSA_AFFECTED_PCT) * exp(etalvp)
     q <- exp(lq)
 
     kel <- cl / vc

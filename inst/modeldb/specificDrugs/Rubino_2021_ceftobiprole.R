@@ -49,7 +49,7 @@ Rubino_2021_ceftobiprole <- function() {
         "mL/min (NOT BSA-normalized to 1.73 m^2) via the Rhodin et al. (2009)",
         "fat-free mass renal maturation equation (paper ref. 21). Stored under the",
         "canonical CRCL column (raw mL/min variant per inst/references/covariate-columns.md).",
-        "Enters clearance proportionally with zero intercept: TVCL = e_crcl_cl * CRCL,",
+        "Enters clearance proportionally with zero intercept: TVCL = cov_crcl_cl * CRCL,",
         "because nonrenal clearance was fixed to 0 (Results, Population pharmacokinetic",
         "modeling). Cohort median (min-max): 52.3 (3.83-144) mL/min overall;",
         "5.90 (3.83-10.4) in BPR-PIP-001 neonates, 64.3 (11.5-144) in CSI-1006, and",
@@ -169,7 +169,7 @@ Rubino_2021_ceftobiprole <- function() {
     # clearance fixed to 0 (Results, Population pharmacokinetic modeling; Table 2
     # footnote b). Volume and intercompartmental clearance typical values apply
     # to a 70 kg reference individual (allometric scaling ref. 22).
-    e_crcl_cl <- 0.0548; label("Linear slope of clearance on Rhodin FFM GFR (L/h/(mL/min))") # Table 2: 'CL-GFRslope' = 0.0548 L/h/(mL/min) (4.93 %SEM; SIR median 0.0552)
+    cov_crcl_cl <- 0.0548; label("Linear slope of clearance on Rhodin FFM GFR (L/h/(mL/min))") # Table 2: 'CL-GFRslope' = 0.0548 L/h/(mL/min) (4.93 %SEM; SIR median 0.0552)
     lvc <- log(16.1); label("Central volume of distribution V1 at 70 kg (L)") # Table 2: 'V1 intercept' = 16.1 L (6.14 %SEM; SIR median 16.0)
     lq <- log(0.545); label("Intercompartmental clearance Q1 to peripheral1 at 70 kg (L/h)") # Table 2: 'Q1' = 0.545 L/h (45.8 %SEM; SIR median 0.512)
     lvp <- log(49.5); label("First peripheral volume Vp1 at 70 kg (L)") # Table 2: 'Vp1' = 49.5 L (104 %SEM; SIR median 41.9)
@@ -177,10 +177,10 @@ Rubino_2021_ceftobiprole <- function() {
     lvp2 <- log(6.13); label("Second peripheral volume Vp2 at 70 kg (L)") # Table 2: 'Vp2' = 6.13 L (7.76 %SEM; SIR median 6.19)
 
     # Body-weight power scaling exponents: Rubino 2021 Table 2 and footnotes c-d.
-    # V1, Vp1, and Vp2 share the fitted exponent 0.911 (e_wt_vc_vp per registry
+    # V1, Vp1, and Vp2 share the fitted exponent 0.911 (cov_wt_vc_vp per registry
     # shared-volume convention); Q1 and Q2 share the fixed allometric exponent 0.75.
-    e_wt_vc_vp <- 0.911; label("Body-weight power scaling exponent shared across V1, Vp1, and Vp2 (unitless)") # Table 2: 'Vol scaling factor' = 0.911 (3.88 %SEM; SIR median 0.912)
-    e_wt_q_q2 <- fixed(0.75); label("Allometric body-weight exponent shared across Q1 and Q2 (unitless)") # Table 2 footnote c and Results: fixed to 0.75 per allometric scaling principles (ref. 22)
+    cov_wt_vc_vp <- 0.911; label("Body-weight power scaling exponent shared across V1, Vp1, and Vp2 (unitless)") # Table 2: 'Vol scaling factor' = 0.911 (3.88 %SEM; SIR median 0.912)
+    cov_wt_q_q2 <- fixed(0.75); label("Allometric body-weight exponent shared across Q1 and Q2 (unitless)") # Table 2 footnote c and Results: fixed to 0.75 per allometric scaling principles (ref. 22)
 
     # Inter-individual variability: Rubino 2021 Table 2 (exponential/log-normal,
     # diagonal; no IIV estimated on Q1, Vp1, Q2, or Vp2). Note the paper prints
@@ -199,11 +199,11 @@ Rubino_2021_ceftobiprole <- function() {
   model({
     # 1. Body-weight scaling factors referenced to 70 kg
     wt_ratio <- WT / 70
-    allom_v <- wt_ratio^e_wt_vc_vp
-    allom_q <- wt_ratio^e_wt_q_q2
+    allom_v <- wt_ratio^cov_wt_vc_vp
+    allom_q <- wt_ratio^cov_wt_q_q2
 
     # 2. Individual PK parameters (Table 2 footnotes b-d)
-    cl <- e_crcl_cl * CRCL * exp(etalcl)
+    cl <- cov_crcl_cl * CRCL * exp(etalcl)
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq) * allom_q
     vp <- exp(lvp) * allom_v

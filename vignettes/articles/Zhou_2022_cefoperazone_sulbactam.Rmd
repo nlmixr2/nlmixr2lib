@@ -80,7 +80,7 @@ every structural equation and parameter across both models.
 | Cefoperazone | `lvc` (`V1`) | `log(7.97)` L (RSE 29.4%) | Table 2, Cefoperazone Estimate |
 | Cefoperazone | `lq` (`Q`) | `log(12.03)` L/h (RSE 49.8%) | Table 2, Cefoperazone Estimate (summary row rounds to 12.0) |
 | Cefoperazone | `lvp` (`V2`) | `log(9.03)` L (RSE 19.4%) | Table 2, Cefoperazone Estimate |
-| Cefoperazone | `e_dis_hypert_vp` (`gamma_High BP on V2`) | `1.44` (RSE 13.4%); `V2 = 9.03 * 1.44^DIS_HYPERT` | Table 2 and Section 4.6 |
+| Cefoperazone | `cov_dis_hypert_vp` (`gamma_High BP on V2`) | `1.44` (RSE 13.4%); `V2 = 9.03 * 1.44^DIS_HYPERT` | Table 2 and Section 4.6 |
 | Cefoperazone | `etalcl`, `etalvc`, `etalvp` | `0.226^2 = 0.051076`, `0.448^2 = 0.200704`, `0.337^2 = 0.113569` | Table 2 (`omega_CL`, `omega_V1`, `omega_V2`) and Section 4.6 |
 | Cefoperazone | `etaiov_cl_1..3` (`pi_CL`) | `0.184^2 = 0.033856` (occasions 2-3 fixed to occasion 1) | Table 2 (`pi_CL = 0.184`, RSE 21.2%) and Table S15 |
 | Cefoperazone | `propSd_Cc_study1`, `propSd_Cc_study2` | `0.234` (Huashan, RSE 15.6%), `0.102` (Yonghe, RSE 7.72%) | Table 2 (`sigma_Study in Huashan`, `sigma_Study in Yonghe`) |
@@ -89,8 +89,8 @@ every structural equation and parameter across both models.
 | Sulbactam | `lvc` (`V1`) | `log(18.0)` L (RSE 7.20%) | Table 2, Sulbactam Estimate |
 | Sulbactam | `lq` (`Q`) | `log(2.91)` L/h (RSE 37.5%) | Table 2, Sulbactam Estimate |
 | Sulbactam | `lvp` (`V2`) | `log(5.39)` L (RSE 11.7%) | Table 2, Sulbactam Estimate |
-| Sulbactam | `e_age_cl` (`gamma_age on CL`) | `-0.0152` 1/year (RSE 20.4%); `CL = 15.8 * (1 - 0.0152 * (AGE - 46.5))` | Table 2 and Section 4.6 |
-| Sulbactam | `e_conmed_baclofen_q` (`theta_baclofen on Q`) | `2.54` (RSE 33.8%); `Q = 2.91 * 2.54^CONMED_BACLOFEN` | Table 2 and Section 4.6 |
+| Sulbactam | `cov_age_cl` (`gamma_age on CL`) | `-0.0152` 1/year (RSE 20.4%); `CL = 15.8 * (1 - 0.0152 * (AGE - 46.5))` | Table 2 and Section 4.6 |
+| Sulbactam | `cov_conmed_baclofen_q` (`theta_baclofen on Q`) | `2.54` (RSE 33.8%); `Q = 2.91 * 2.54^CONMED_BACLOFEN` | Table 2 and Section 4.6 |
 | Sulbactam | `etalcl`, `etalvc`, `etalvp` | `0.272^2 = 0.073984`, `0.270^2 = 0.0729`, `0.327^2 = 0.106929` | Table 2 (`omega_CL`, `omega_V1`, `omega_V2`) and Section 4.6 |
 | Sulbactam | `etaiov_cl_1..3` (`pi_CL`) | `0.204^2 = 0.041616` (occasions 2-3 fixed to occasion 1) | Table 2 (`pi_CL = 0.204`, RSE 21.6%) and Table S15 |
 | Sulbactam | `propSd_Cc_study1`, `propSd_Cc_study2` | `0.362` (Huashan, RSE 17.4%), `0.209` (Yonghe, RSE 11.5%) | Table 2 (`sigma_Study in Huashan`, `sigma_Study in Yonghe`) |

@@ -218,8 +218,8 @@ FDA_2012_etravirine <- function() {
     ltlag <- log(0.335); label("Absorption lag time ALAG1 (h)") # Table 9, p. 18 (PDF p. 16): theta5 = 0.335 h (SE 47% CV)
 
     # Body-weight power exponents -- FDA review Equations 1-2 and Table 9, p. 18 (PDF p. 16)
-    e_wt_cl <- 0.273; label("Body-weight power exponent on CL/F (unitless)") # Table 9 and Eq. 1, p. 18 (PDF p. 16): theta6 'Influence of WT on CL/F' = 0.273 (SE 55% CV)
-    e_wt_vc <- 0.525; label("Body-weight power exponent on Vc/F (unitless)") # Table 9 and Eq. 2, p. 18 (PDF p. 16): theta7 'Influence of WT on Vc/F' = 0.525 (SE 25% CV)
+    cov_wt_cl <- 0.273; label("Body-weight power exponent on CL/F (unitless)") # Table 9 and Eq. 1, p. 18 (PDF p. 16): theta6 'Influence of WT on CL/F' = 0.273 (SE 55% CV)
+    cov_wt_vc <- 0.525; label("Body-weight power exponent on Vc/F (unitless)") # Table 9 and Eq. 2, p. 18 (PDF p. 16): theta7 'Influence of WT on Vc/F' = 0.525 (SE 25% CV)
 
     # Interindividual variability -- FDA review Table 9, p. 18 (PDF p. 16);
     # log-normal variance omega^2 = log(CV^2 + 1)
@@ -233,8 +233,8 @@ FDA_2012_etravirine <- function() {
 
   model({
     # Individual PK parameters (Equations 1 and 2, p. 18 / PDF p. 16)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
     tlag <- exp(ltlag)

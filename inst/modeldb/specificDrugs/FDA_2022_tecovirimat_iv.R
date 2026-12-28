@@ -58,14 +58,14 @@ FDA_2022_tecovirimat_iv <- function() {
     lvp <- log(250.8) ; label("Peripheral volume of distribution V2 for IV doses < 200 mg at WT = 84 kg (L)") # Table 14 row 'V2 (L), < 200' = 250.8 (CV 13.8%)
 
     # Estimated body-weight allometric exponents -- Table 14 (review p. 43)
-    e_wt_cl <- 0.96 ; label("Allometric exponent of body weight on CL (unitless)")  # Table 14 CL formula: x [BWt/84]^0.96
-    e_wt_q  <- 1.32 ; label("Allometric exponent of body weight on CL2 (unitless)") # Table 14 CL2 formula: x [BWt/84]^1.32
-    e_wt_vc <- 0.49 ; label("Allometric exponent of body weight on V (unitless)")   # Table 14 V formula: x [BWt/84]^0.49
-    e_wt_vp <- 0.87 ; label("Allometric exponent of body weight on V2 (unitless)")  # Table 14 V2 formula: x [BWt/84]^0.87
+    cov_wt_cl <- 0.96 ; label("Allometric exponent of body weight on CL (unitless)")  # Table 14 CL formula: x [BWt/84]^0.96
+    cov_wt_q  <- 1.32 ; label("Allometric exponent of body weight on CL2 (unitless)") # Table 14 CL2 formula: x [BWt/84]^1.32
+    cov_wt_vc <- 0.49 ; label("Allometric exponent of body weight on V (unitless)")   # Table 14 V formula: x [BWt/84]^0.49
+    cov_wt_vp <- 0.87 ; label("Allometric exponent of body weight on V2 (unitless)")  # Table 14 V2 formula: x [BWt/84]^0.87
 
     # Binary IV dose-level effects (>= 200 mg vs < 200 mg) -- Table 14 (review p. 43)
-    e_dose_cl <- log(12.8 / 16.6)   ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)") # Table 14 row 'CL (L/h), >= 200' = 12.8 vs 16.6 L/h (footnote a: ~23% less)
-    e_dose_vp <- log(147.4 / 250.8) ; label("Log-additive effect of IV dose >= 200 mg on V2 (unitless)") # Table 14 row 'V2 (L), >= 200' = 147.4 vs 250.8 L (footnote b: ~41% less)
+    cov_dose_cl <- log(12.8 / 16.6)   ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)") # Table 14 row 'CL (L/h), >= 200' = 12.8 vs 16.6 L/h (footnote a: ~23% less)
+    cov_dose_vp <- log(147.4 / 250.8) ; label("Log-additive effect of IV dose >= 200 mg on V2 (unitless)") # Table 14 row 'V2 (L), >= 200' = 147.4 vs 250.8 L (footnote b: ~41% less)
 
     # Inter-individual variability -- Table 14 column 'Between Subject Variability (eta-Shrinkage)%'
     # Converted from %CV to log-normal variance via omega^2 = log((CV/100)^2 + 1)
@@ -84,10 +84,10 @@ FDA_2022_tecovirimat_iv <- function() {
     dose_ge200 <- ifelse(DOSE >= 200, 1, 0)
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + e_dose_cl * dose_ge200 + etalcl) * (WT / 84)^e_wt_cl
-    q  <- exp(lq + etalq) * (WT / 84)^e_wt_q
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
-    vp <- exp(lvp + e_dose_vp * dose_ge200 + etalvp) * (WT / 84)^e_wt_vp
+    cl <- exp(lcl + cov_dose_cl * dose_ge200 + etalcl) * (WT / 84)^cov_wt_cl
+    q  <- exp(lq + etalq) * (WT / 84)^cov_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
+    vp <- exp(lvp + cov_dose_vp * dose_ge200 + etalvp) * (WT / 84)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -46,7 +46,7 @@ The same information is available programmatically via
 | `lcl` | log(5.06) L/h | Table 2, CL (RSE 6.70%), common to both groups |
 | `lvc` | fixed(log(8.31)) L | Table 2 footnote a; Methods, 'Pharmacokinetic analysis' (fixed from the literature, ref 18) |
 | `lvp` | log(18.5) L | Table 2, V2 NLF (RSE 33.2%) |
-| `e_dis_aclf_vp` | log(35.5 / 18.5) = 0.6518 | Table 2, V2 ACLF 35.5 L (RSE 33.3%) vs NLF 18.5 L; Results text |
+| `cov_dis_aclf_vp` | log(35.5 / 18.5) = 0.6518 | Table 2, V2 ACLF 35.5 L (RSE 33.3%) vs NLF 18.5 L; Results text |
 | `lq` | log(7.23) L/h | Table 2, Q (RSE 9.80%) |
 | `etalcl` | 0.08508 = log(1 + 0.298^2) | Table 2, IIV CL 29.8% CV |
 | `etalq` | 0.07341 = log(1 + 0.276^2) | Table 2, IIV Q 27.6% CV |
@@ -68,7 +68,7 @@ hl <- function(aclf) {
   cl <- exp(th[["lcl"]])
   vc <- exp(th[["lvc"]])
   q <- exp(th[["lq"]])
-  vp <- exp(th[["lvp"]] + th[["e_dis_aclf_vp"]] * aclf)
+  vp <- exp(th[["lvp"]] + th[["cov_dis_aclf_vp"]] * aclf)
   k10 <- cl / vc
   k12 <- q / vc
   k21 <- q / vp

@@ -136,9 +136,9 @@ Mullauer_2012_verapamil_human <- function() {
     lqbr  <- log(1.71);        label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 human WB: Qbr = 1.71 mL/min
 
     # Covariate effects on Qout (Table 4, Human WB all-data column)
-    e_conmed_tariquidar_qout <- log(0.483)
+    cov_conmed_tariquidar_qout <- log(0.483)
     label("Log fractional change in Qout with 2 mg/kg tariquidar; theta = 0.483 (unitless)")                                  # Table 4 human WB: Efftariquidar (2 mg/kg) = 0.483
-    e_occ_qout <- log(2.28)
+    cov_occ_qout <- log(2.28)
     label("Log fractional change in tariquidar-inhibited Qout on post-inhibition scan 2; theta = 2.28 (unitless)")            # Table 4 human WB: Effscan = 2.28
 
     # No IIV terms: reliable IIV estimates could not be obtained in humans
@@ -167,8 +167,8 @@ Mullauer_2012_verapamil_human <- function() {
     vbr2 <- exp(lvbr2)
     qin  <- exp(lqin)
     qout <- exp(lqout +
-                e_conmed_tariquidar_qout * CONMED_TARIQUIDAR +
-                e_occ_qout * CONMED_TARIQUIDAR * scan2)
+                cov_conmed_tariquidar_qout * CONMED_TARIQUIDAR +
+                cov_occ_qout * CONMED_TARIQUIDAR * scan2)
     qbr  <- exp(lqbr)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)

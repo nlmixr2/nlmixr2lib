@@ -63,7 +63,7 @@ baseline, which the one-stage clotting assay cannot separate from rFVIIa.
 | `lq` | log(24) mL/h/kg | Table 2 |
 | `lvp` | log(31) mL/kg | Table 2 |
 | `lrbase` | log(0.29) U/mL | Table 2 (baseline concentration) |
-| `e_transf_rbc_postdose_cl` | 1.014 per RBC unit, centred at 8.7 units | Results equation; Table 2 (Delta Clearance/RBC) |
+| `cov_transf_rbc_postdose_cl` | 1.014 per RBC unit, centred at 8.7 units | Results equation; Table 2 (Delta Clearance/RBC) |
 | `etalcl` | 30% CV -> variance log(1 + 0.30^2) = 0.0862 | Table 2 |
 | `etalvc` | 32% CV -> 0.0975 | Table 2 |
 | `etalrbase` | 39% CV -> 0.1416 | Table 2 |

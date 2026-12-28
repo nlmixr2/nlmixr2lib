@@ -119,10 +119,10 @@ Marshall_2021_ertugliflozin_ugt1a9_auc <- function() {
   ini({
     lslope <- log(97.1); label("Typical AUC increase per mg of dose, UGT1A9 wild type (ng*h/mL/mg)") # Table 4, full model: Slope = 97.1 (RSE 3.25%)
     e0 <- -50.1; label("Intercept: typical AUC at a dose of zero (ng*h/mL)") # Table 4, full model: Intercept = -50.1 (RSE 22.8%)
-    e_snp_ugt1a9_rs17868320_het_slope <- 0.988; label("Fold change in slope, UGT1A9-2152 heterozygous (unitless)") # Table 4, full model: UGT1A9-2152_het = 0.988 (RSE 3.72%)
-    e_snp_ugt1a9_rs72551330_het_slope <- 1.10; label("Fold change in slope, UGT1A9*3 heterozygous (unitless)") # Table 4, full model: UGT1A9*3_het = 1.10 (RSE 3.35%)
-    e_snp_ugt1a9_rs3832043_hom_slope <- 0.945; label("Fold change in slope, UGT1A9*1b homozygous (unitless)") # Table 4, full model: UGT1A9*1b_hom = 0.945 (RSE 3.53%)
-    e_snp_ugt1a9_rs3832043_het_slope <- 0.938; label("Fold change in slope, UGT1A9*1b heterozygous (unitless)") # Table 4, full model: UGT1A9*1b_het = 0.938 (RSE 2.89%)
+    cov_snp_ugt1a9_rs17868320_het_slope <- 0.988; label("Fold change in slope, UGT1A9-2152 heterozygous (unitless)") # Table 4, full model: UGT1A9-2152_het = 0.988 (RSE 3.72%)
+    cov_snp_ugt1a9_rs72551330_het_slope <- 1.10; label("Fold change in slope, UGT1A9*3 heterozygous (unitless)") # Table 4, full model: UGT1A9*3_het = 1.10 (RSE 3.35%)
+    cov_snp_ugt1a9_rs3832043_hom_slope <- 0.945; label("Fold change in slope, UGT1A9*1b homozygous (unitless)") # Table 4, full model: UGT1A9*1b_hom = 0.945 (RSE 3.53%)
+    cov_snp_ugt1a9_rs3832043_het_slope <- 0.938; label("Fold change in slope, UGT1A9*1b heterozygous (unitless)") # Table 4, full model: UGT1A9*1b_het = 0.938 (RSE 2.89%)
 
     etalslope ~ fixed(0) # Methods: random-effects structure of the dose-proportionality analysis reused; omega^2 not reported, held at zero
 
@@ -130,10 +130,10 @@ Marshall_2021_ertugliflozin_ugt1a9_auc <- function() {
   })
   model({
     slope <- exp(lslope + etalslope) *
-      e_snp_ugt1a9_rs17868320_het_slope^SNP_UGT1A9_RS17868320_HET *
-      e_snp_ugt1a9_rs72551330_het_slope^SNP_UGT1A9_RS72551330_HET *
-      e_snp_ugt1a9_rs3832043_hom_slope^SNP_UGT1A9_RS3832043_HOM *
-      e_snp_ugt1a9_rs3832043_het_slope^SNP_UGT1A9_RS3832043_HET
+      cov_snp_ugt1a9_rs17868320_het_slope^SNP_UGT1A9_RS17868320_HET *
+      cov_snp_ugt1a9_rs72551330_het_slope^SNP_UGT1A9_RS72551330_HET *
+      cov_snp_ugt1a9_rs3832043_hom_slope^SNP_UGT1A9_RS3832043_HOM *
+      cov_snp_ugt1a9_rs3832043_het_slope^SNP_UGT1A9_RS3832043_HET
 
     AUC <- e0 + slope * DOSE
     AUC ~ prop(propSd)

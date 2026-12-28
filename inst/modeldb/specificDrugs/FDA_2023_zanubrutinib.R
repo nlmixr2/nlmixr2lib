@@ -192,10 +192,10 @@ FDA_2023_zanubrutinib <- function() {
     ld1 <- log(1.26); label("Duration of zero-order input into depot D1 (h)")                # Table 114, p. 290, 'exp(theta6) Duration, D1 (hr)' = 1.26 (1.32% RSE)
 
     # Covariate effects on CL/F and Vc/F (p. 288 equations; Table 114, p. 290).
-    e_dis_healthy_cl <- log(96.4 / 155); label("Log-ratio of CL/F in healthy volunteers vs patients (unitless)") # Table 114, p. 290, 'exp(theta1) CL/F HV' = 96.4 vs 155; p. 288 eq +0.478 for Patient
-    e_alt_cl <- -0.123; label("Power exponent on (ALT/17) for CL/F (unitless)")              # Table 114, p. 290, 'theta11 Influence of ALT on CL/F' = -0.123 (1.34% RSE)
-    e_age_cl <- -0.463; label("Power exponent on (AGE/67) for CL/F (unitless)")              # Table 114, p. 290, 'theta12 Influence of age on CL/F' = -0.463 (0.302% RSE)
-    e_age_vc <- -0.788; label("Power exponent on (AGE/67) for Vc/F (unitless)")              # Table 114, p. 290, 'theta13 Influence of age on Vc/F' = -0.788 (0.0482% RSE)
+    cov_dis_healthy_cl <- log(96.4 / 155); label("Log-ratio of CL/F in healthy volunteers vs patients (unitless)") # Table 114, p. 290, 'exp(theta1) CL/F HV' = 96.4 vs 155; p. 288 eq +0.478 for Patient
+    cov_alt_cl <- -0.123; label("Power exponent on (ALT/17) for CL/F (unitless)")              # Table 114, p. 290, 'theta11 Influence of ALT on CL/F' = -0.123 (1.34% RSE)
+    cov_age_cl <- -0.463; label("Power exponent on (AGE/67) for CL/F (unitless)")              # Table 114, p. 290, 'theta12 Influence of age on CL/F' = -0.463 (0.302% RSE)
+    cov_age_vc <- -0.788; label("Power exponent on (AGE/67) for Vc/F (unitless)")              # Table 114, p. 290, 'theta13 Influence of age on Vc/F' = -0.788 (0.0482% RSE)
 
     # IIV (Table 114, p. 290). Variances recovered as (CV/100)^2 to match the
     # sponsor's NONMEM reporting convention established in Ou 2021 (where the
@@ -230,8 +230,8 @@ FDA_2023_zanubrutinib <- function() {
     # 2. Individual parameters (p. 288 equations):
     #   CL/F = exp(4.57 + 0.478 * (PAT = Patient) - 0.123 * ln(ALT/17) - 0.463 * ln(Age/67) + eta)
     #   Vc/F = exp(4.30 - 0.788 * ln(Age/67) + eta)
-    cl <- exp(lcl + e_dis_healthy_cl * DIS_HEALTHY + e_alt_cl * log(ALT / 17) + e_age_cl * log(AGE / 67) + etalcl + iov_cl)
-    vc <- exp(lvc + e_age_vc * log(AGE / 67) + etalvc + iov_vc)
+    cl <- exp(lcl + cov_dis_healthy_cl * DIS_HEALTHY + cov_alt_cl * log(ALT / 17) + cov_age_cl * log(AGE / 67) + etalcl + iov_cl)
+    vc <- exp(lvc + cov_age_vc * log(AGE / 67) + etalvc + iov_vc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka)

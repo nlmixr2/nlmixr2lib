@@ -178,8 +178,8 @@ Amann_2022_tigecycline_meld <- function() {
     lvp <- log(119); label("Peripheral volume of distribution (L)") # Table S2: VP = 119 L (95% CI 100-141, RSE 8.75%)
 
     # Covariate effects -- Amann 2022 Supplementary Table S2 (Eq. 3-4)
-    e_score_meld_cl <- -0.453; label("Power exponent of MELD score normalized to 18 on clearance (unitless)") # Table S2: theta_CL-MELD = -0.453 (95% CI printed 6.35e-1 to 2.78e-1 with minus signs dropped, i.e. -0.635 to -0.278; RSE 20.1%); Eq. 3
-    e_wt_vc <- 0.024; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S2: theta_Vc-weight = 0.024 (95% CI 0.019-0.028, RSE 9.42%); Eq. 4
+    cov_score_meld_cl <- -0.453; label("Power exponent of MELD score normalized to 18 on clearance (unitless)") # Table S2: theta_CL-MELD = -0.453 (95% CI printed 6.35e-1 to 2.78e-1 with minus signs dropped, i.e. -0.635 to -0.278; RSE 20.1%); Eq. 3
+    cov_wt_vc <- 0.024; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S2: theta_Vc-weight = 0.024 (95% CI 0.019-0.028, RSE 9.42%); Eq. 4
 
     # Inter-individual variability -- Amann 2022 Supplementary Table S2; log-normal omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.379^2) # Table S2: 'IIVCL [%]' = 37.9 (95% CI 30.4-48.3, RSE 25.1%); omega^2 = log(1 + CV^2)
@@ -192,8 +192,8 @@ Amann_2022_tigecycline_meld <- function() {
 
   model({
     # Individual parameters (Amann 2022 Table S2, Eq. 3-4)
-    cl <- exp(lcl + etalcl) * (SCORE_MELD / 18)^e_score_meld_cl
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 80))
+    cl <- exp(lcl + etalcl) * (SCORE_MELD / 18)^cov_score_meld_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 80))
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

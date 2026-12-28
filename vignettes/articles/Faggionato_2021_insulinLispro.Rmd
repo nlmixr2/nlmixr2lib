@@ -78,7 +78,7 @@ collected here.
 | `lka` (ka1) | log(0.000134) 1/min | Table 2, ka1_pop |
 | `lka_depot2` (ka2) | log(0.0128) 1/min | Table 2, ka2_pop |
 | `lkel` (ke) | log(0.113) 1/min | Table 2, ke_pop |
-| `e_bmi_ka_depot2` | -0.0865 per kg/m^2 | Table 2, beta_BMI,ka2; Equation 12 |
+| `cov_bmi_ka_depot2` | -0.0865 per kg/m^2 | Table 2, beta_BMI,ka2; Equation 12 |
 | `etaltlag` | 0.731^2 | Table 2, omega_tau |
 | `etalktr_excess` | 1.02^2 | Table 2, omega_alpha |
 | `etalka` | 1.86^2 | Table 2, omega_ka1 |

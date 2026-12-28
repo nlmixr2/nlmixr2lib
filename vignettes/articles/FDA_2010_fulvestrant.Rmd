@@ -95,13 +95,13 @@ FDA review (`021344Orig1s012.pdf`).
 | `lvc` (`V1/F`) | `log(20400)` (`20400 L` at 61 kg) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181) |
 | `lq` (`Q`) | `log(29.6)` (`29.6 L/h`) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181) |
 | `lvp` (`V2/F`) | `fixed(log(35700))` (`35700 L`) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181); fixed per Reviewer Comment 3 (p. 7; PDF p. 178) |
-| `e_wt_cl` (`CLWT`) | `0.49` (estimated) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Tables 5-6, Model 7 (pp. 9-10; PDF pp. 180-181) |
-| `e_wt_vc` (`V1WT` / `V2WT`) | `1` (estimated) | ClinPharm Review Table 3 (`V1WT = 1`, p. 9; PDF p. 167); Pharmacometrics Review Tables 5-6, Model 7 (`V2WT = 1`, pp. 9-10; PDF pp. 180-181); confirmed on `V1/F` in Figure 7 (PDF p. 183) |
+| `cov_wt_cl` (`CLWT`) | `0.49` (estimated) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Tables 5-6, Model 7 (pp. 9-10; PDF pp. 180-181) |
+| `cov_wt_vc` (`V1WT` / `V2WT`) | `1` (estimated) | ClinPharm Review Table 3 (`V1WT = 1`, p. 9; PDF p. 167); Pharmacometrics Review Tables 5-6, Model 7 (`V2WT = 1`, pp. 9-10; PDF pp. 180-181); confirmed on `V1/F` in Figure 7 (PDF p. 183) |
 | `etalcl` variance | `0.123140` (`log(0.362^2 + 1)`, 36.2% CV) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181) |
 | `etalvc` variance | `0.133554` (`log(0.378^2 + 1)`, 37.8% CV) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181) |
 | `etalcl`-`etalvc` covariance | `0.123627` (correlation = `0.964`) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Table 6, Model 7 (p. 10; PDF p. 181) |
 | `propSd` | `0.224` (22.4% CV, proportional) | ClinPharm Review Table 3 (p. 9; PDF p. 167); Pharmacometrics Review Section 2.1 (p. 6; PDF p. 177) & Table 6, Model 7 (p. 10; PDF p. 181) |
-| `cl`, `vc` covariate equations | `TVCL * (WT / 61)^e_wt_cl`, `TVV * (WT / 61)^e_wt_vc` | Pharmacometrics Review Section 3.1.4 (p. 9; PDF p. 180) |
+| `cl`, `vc` covariate equations | `TVCL * (WT / 61)^cov_wt_cl`, `TVV * (WT / 61)^cov_wt_vc` | Pharmacometrics Review Section 3.1.4 (p. 9; PDF p. 180) |
 | Two-compartment ODEs | First-order IM absorption (`depot`), linear distribution (`central`, `peripheral1`), linear elimination | Pharmacometrics Review Section 2.1 (p. 6; PDF p. 177) & Section 3.1.3 (p. 9; PDF p. 180) |
 | `Cc` unit conversion | `1000 * central / vc` (`mg/L` to `ng/mL`) | Dose in `mg`, volume in `L`, observed and predicted concentrations in `ng/mL` (Tables 2-3; Figures 1 and 8) |
 
@@ -586,7 +586,7 @@ inter-individual variability.
   `(fixed)` next to `V2/F = 35700`, Reviewer Comment 3 (Pharmacometrics Review,
   p. 7 [PDF p. 178]) explicitly states that `V2/F` was fixed (and `35700` is
   identical across all nine models in Table 6). `lvp` is therefore encoded as
-  `fixed(log(35700))`. By contrast, `e_wt_vc = 1` was estimated in Model 7
+  `fixed(log(35700))`. By contrast, `cov_wt_vc = 1` was estimated in Model 7
   (Table 5: *"WT on CL and V (both power coefficients estimated)"*; cf. Model 8
   where it was fixed to `1`) and is left unfixed.
 * **Central-volume covariate notation (`V2WT` vs. `V1WT`):** Tables 5 and 6

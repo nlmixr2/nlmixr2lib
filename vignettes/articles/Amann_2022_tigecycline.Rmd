@@ -110,21 +110,21 @@ models for audit.
 | All | Proportional residual error (`Cc ~ prop(propSd)`) | Model-specific | Section 2.2.1, Tables S1-S3 |
 | All | IIV log-normal variance conversion | `omega^2 = log(1 + CV^2)` | Section 4.2.1 ("assumed to be log-normally distributed"), Tables S1-S3 |
 | Model A | `lcl` (Child-Pugh A typical CL) | `log(11.3)` L/h | Table S1 `CLCPS-A` = 11.3 L/h (95% CI 9.3-13.6, RSE 9.71%); Eq. 1 |
-| Model A | `e_hepimp_mod_cl` (Child-Pugh B vs A) | `log(7.69 / 11.3)` | Table S1 `CLCPS-B` = 7.69 L/h (95% CI 6.61-9.16, RSE 8.46%); Eq. 1 |
-| Model A | `e_hepimp_sev_cl` (Child-Pugh C vs A) | `log(4.81 / 11.3)` | Table S1 `CLCPS-C` = 4.81 L/h (95% CI 2.96-7.68, RSE 25.0%); Eq. 1 |
+| Model A | `cov_hepimp_mod_cl` (Child-Pugh B vs A) | `log(7.69 / 11.3)` | Table S1 `CLCPS-B` = 7.69 L/h (95% CI 6.61-9.16, RSE 8.46%); Eq. 1 |
+| Model A | `cov_hepimp_sev_cl` (Child-Pugh C vs A) | `log(4.81 / 11.3)` | Table S1 `CLCPS-C` = 4.81 L/h (95% CI 2.96-7.68, RSE 25.0%); Eq. 1 |
 | Model A | `lvc`, `lq`, `lvp` | `log(64.7)` L, `log(48.4)` L/h, `log(119)` L | Table S1 `VC`, `Q`, `VP` |
-| Model A | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.0244` 1/kg | Table S1 `theta_Vc-weight` = `2.44e-2` (RSE 9.46%); Eq. 2 |
+| Model A | `cov_wt_vc` (`1 + cov_wt_vc * (WT - 80)`) | `0.0244` 1/kg | Table S1 `theta_Vc-weight` = `2.44e-2` (RSE 9.46%); Eq. 2 |
 | Model A | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.418^2)`, `log(1 + 0.700^2)`, `log(1 + 0.305^2)` | Table S1 `IIVCHP-CL` 41.8%, `IIVVc` 70.0%, `IIVVp` 30.5% |
 | Model A | `propSd` | `0.135` | Table S1 `RUV` = 13.5 %CV (RSE 5.21%) |
 | Model B | `lcl`, `lvc`, `lq`, `lvp` | `log(8.57)` L/h, `log(64.2)` L, `log(48.7)` L/h, `log(119)` L | Table S2 `CL`, `VC`, `Q`, `VP`; Eq. 3-4 |
-| Model B | `e_score_meld_cl` (`(SCORE_MELD / 18)^e`) | `-0.453` | Table S2 `theta_CL-MELD` = -0.453 (RSE 20.1%); Eq. 3 |
-| Model B | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.024` 1/kg | Table S2 `theta_Vc-weight` = 0.024 (RSE 9.42%); Eq. 4 |
+| Model B | `cov_score_meld_cl` (`(SCORE_MELD / 18)^e`) | `-0.453` | Table S2 `theta_CL-MELD` = -0.453 (RSE 20.1%); Eq. 3 |
+| Model B | `cov_wt_vc` (`1 + cov_wt_vc * (WT - 80)`) | `0.024` 1/kg | Table S2 `theta_Vc-weight` = 0.024 (RSE 9.42%); Eq. 4 |
 | Model B | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.379^2)`, `log(1 + 0.691^2)`, `log(1 + 0.291^2)` | Table S2 `IIVCL` 37.9%, `IIVVc` 69.1%, `IIVVp` 29.1% |
 | Model B | `propSd` | `0.139` | Table S2 `RUV` = 13.9 %CV (RSE 5.59%) |
 | Model C | `lcl`, `lvc`, `lq`, `lvp` | `log(7.52)` L/h, `log(63.4)` L, `log(48.0)` L/h, `log(120)` L | Table S3 `CL`, `Vc`, `Q`, `Vp`; Eq. 5-6 |
-| Model C | `e_crcl_cl` (`1 + e_crcl_cl * (CRCL - 68.8)`) | `0.00492` 1/(mL/min) | Table S3 `theta_CL-eGFR` = `4.92e-3` (RSE 27.8%); Eq. 5 |
-| Model C | `e_tbili_cl` (`(tbili_mgdL / 2.64)^e`) | `-0.212` | Table S3 `theta_CL-bilirubin` (printed `2.12e-1` with reversed CI; sign corrected per Results/Discussion/Figures 2-3); Eq. 5 |
-| Model C | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.0245` 1/kg | Table S3 `theta_Vc-WT` = `2.45e-2` (RSE 8.43%); Eq. 6 |
+| Model C | `cov_crcl_cl` (`1 + cov_crcl_cl * (CRCL - 68.8)`) | `0.00492` 1/(mL/min) | Table S3 `theta_CL-eGFR` = `4.92e-3` (RSE 27.8%); Eq. 5 |
+| Model C | `cov_tbili_cl` (`(tbili_mgdL / 2.64)^e`) | `-0.212` | Table S3 `theta_CL-bilirubin` (printed `2.12e-1` with reversed CI; sign corrected per Results/Discussion/Figures 2-3); Eq. 5 |
+| Model C | `cov_wt_vc` (`1 + cov_wt_vc * (WT - 80)`) | `0.0245` 1/kg | Table S3 `theta_Vc-WT` = `2.45e-2` (RSE 8.43%); Eq. 6 |
 | Model C | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.383^2)`, `log(1 + 0.724^2)`, `log(1 + 0.299^2)` | Table S3 `IIVCL` 38.3%, `IIV(Vc)` 72.4%, `IIVVp` 29.9% |
 | Model C | `propSd` | `0.124` | Table S3 `RUV` = 12.4 % (RSE 5.21%) |
 
@@ -856,7 +856,7 @@ knitr::kable(
   that "higher bilirubintot values corresponded to a lower CL", the Discussion
   attributes this correlation to biliary excretion of tigecycline, and Figures
   2-3 reduce the maintenance dose to 25 mg q12h for patients with total
-  bilirubin >= 10 mg/dL, the maintainers encoded `e_tbili_cl <- -0.212` in
+  bilirubin >= 10 mg/dL, the maintainers encoded `cov_tbili_cl <- -0.212` in
   `Amann_2022_tigecycline_egfr_bilirubin.R` and recorded the printed `+0.212`
   value as a source typographical error.
 * **Table S2 MELD 95% CI sign omission:** Table S2 prints the 95% CI for

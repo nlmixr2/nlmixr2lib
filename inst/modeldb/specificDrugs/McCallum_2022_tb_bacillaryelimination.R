@@ -24,7 +24,7 @@ McCallum_2022_tb_bacillaryelimination <- function() {
   # paper-specific as in Koele_2024_rifampicin_bacterialload (there in log10 h,
   # here in log10 day).
   paper_specific_compartments <- c("log_ttp")
-  paper_specific_parameters <- c("lslope_ttp", "e_cxr_e0_ttp")
+  paper_specific_parameters <- c("lslope_ttp", "cov_cxr_e0_ttp")
 
   covariateData <- list(
     SCORE_CHEST_XRAY_RALPH = list(
@@ -32,7 +32,7 @@ McCallum_2022_tb_bacillaryelimination <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Enters the log10 TTP intercept additively as e_cxr_e0_ttp * SCORE_CHEST_XRAY_RALPH / 33.4 (33.4 = cohort mean score; Results 'CXR score was normalized to the population mean score of 33.4'). Cohort median 22 (IQR 8-60), Table 2.",
+      notes = "Time-fixed baseline value. Enters the log10 TTP intercept additively as cov_cxr_e0_ttp * SCORE_CHEST_XRAY_RALPH / 33.4 (33.4 = cohort mean score; Results 'CXR score was normalized to the population mean score of 33.4'). Cohort median 22 (IQR 8-60), Table 2.",
       source_name = "CXR"
     )
   )
@@ -87,7 +87,7 @@ McCallum_2022_tb_bacillaryelimination <- function() {
     # -----------------------------------------------------------------------
     le0_ttp <- log(0.979); label("Intercept: typical baseline time to positivity at a chest radiograph score of 0 (log10 day)") # Supplementary Table 1 'Intercept (a) -0.979' on log10(1/TTP); Results 'baseline TTP of 9.5 days (transformed TTP -.979)'
     lslope_ttp <- log(0.016); label("Slope: bacillary elimination rate, the daily increase in log10 TTP (log10 day/day)") # Supplementary Table 1 'Slope (b) -0.016' on log10(1/TTP); Results 'increase in TTP of 1.04 per day' = 10^0.016
-    e_cxr_e0_ttp <- 0.013; label("Effect of the mean-normalised baseline chest radiograph score on the log10(1/TTP) intercept (log10 day^-1)") # Supplementary Table 1 'CXR 0.013'; Results equation '(a + (CXR/33.4))'
+    cov_cxr_e0_ttp <- 0.013; label("Effect of the mean-normalised baseline chest radiograph score on the log10(1/TTP) intercept (log10 day^-1)") # Supplementary Table 1 'CXR 0.013'; Results equation '(a + (CXR/33.4))'
 
     # -----------------------------------------------------------------------
     # Between-subject variability, exponential (Results: 'Exponential
@@ -120,7 +120,7 @@ McCallum_2022_tb_bacillaryelimination <- function() {
     #    log10(TTP) form below with positive le0_ttp and lslope_ttp, and the
     #    radiograph term enters with a minus sign (a higher score means a
     #    larger bacillary load and a SHORTER baseline TTP).
-    base_ttp <- (exp(le0_ttp) - e_cxr_e0_ttp * SCORE_CHEST_XRAY_RALPH / 33.4) * exp(etale0_ttp)
+    base_ttp <- (exp(le0_ttp) - cov_cxr_e0_ttp * SCORE_CHEST_XRAY_RALPH / 33.4) * exp(etale0_ttp)
     ber_ttp <- exp(lslope_ttp + etalslope_ttp)
 
     # 2. Linear decline in bacillary load (rise in TTP); time is days since

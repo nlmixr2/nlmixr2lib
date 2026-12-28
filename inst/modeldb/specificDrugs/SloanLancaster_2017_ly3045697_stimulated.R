@@ -122,7 +122,7 @@ SloanLancaster_2017_ly3045697_stimulated <- function() {
     lec50_pac <- log(0.38)
     label("LY3045697 concentration at half the maximal post-ACTH PAC inhibition IC50 (ng/mL)") # Table 2 Stimulated/Post-ACTH, PAC C50 = 0.38 ng/mL (32%)
 
-    e_trt_spironolactone_rbase_pac <- 18
+    cov_trt_spironolactone_rbase_pac <- 18
     label("Additive shift in post-ACTH PAC for the spironolactone comparator arm (pg/mL)") # Table 2 Stimulated/Post-ACTH, PAC spironolactone (50 mg) effect = 18 (89%)
 
     lrbase_potassium <- log(4.4)
@@ -134,7 +134,7 @@ SloanLancaster_2017_ly3045697_stimulated <- function() {
     lec50_potassium <- log(10)
     label("LY3045697 concentration at half the maximal post-challenge potassium rise EC50 (ng/mL)") # Table 2 Stimulated/Post-K+ challenge, K+ C50 = 10 ng/mL (50%)
 
-    e_trt_spironolactone_rbase_potassium <- 0.09
+    cov_trt_spironolactone_rbase_potassium <- 0.09
     label("Additive shift in post-challenge serum potassium for the spironolactone comparator arm (mmol/L)") # Table 2 Stimulated/Post-K+ challenge, K+ spironolactone (50 mg) effect = 0.09 mM (68%)
 
     # -----------------------------------------------------------------
@@ -162,8 +162,8 @@ SloanLancaster_2017_ly3045697_stimulated <- function() {
 
     # Stimulated placebo baselines plus the additive spironolactone shift
     # (zero for placebo and LY3045697 arms, where TRT_SPIRONOLACTONE = 0).
-    base_pac <- rbase_pac + e_trt_spironolactone_rbase_pac * TRT_SPIRONOLACTONE
-    base_potassium <- rbase_potassium + e_trt_spironolactone_rbase_potassium * TRT_SPIRONOLACTONE
+    base_pac <- rbase_pac + cov_trt_spironolactone_rbase_pac * TRT_SPIRONOLACTONE
+    base_potassium <- rbase_potassium + cov_trt_spironolactone_rbase_potassium * TRT_SPIRONOLACTONE
 
     # Direct-effect hyperbolic models (Supplementary Material equations).
     # Post-ACTH PAC: fractional inhibition (Imax slightly above 1, so the

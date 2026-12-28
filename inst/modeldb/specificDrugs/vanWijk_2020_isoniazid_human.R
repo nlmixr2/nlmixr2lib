@@ -119,9 +119,9 @@ vanWijk_2020_isoniazid_human <- function() {
     lvp <- fixed(log(1730)); label("Peripheral volume of distribution V3 at 70 kg (L)") # Supplement translation code THETA(4) V3 = 1730 L
     lq <- fixed(log(3.34)); label("Intercompartmental clearance Q (L/h)") # Supplement translation code THETA(5) Q = 3.34 L/h
     lcl <- fixed(log(9.70)); label("Clearance of slow eliminators at 70 kg (L/h)") # Supplement translation code THETA(6) CLS = 9.70 L/h slow metabolizer
-    e_mix_fast_elim_cl <- fixed(log(21.6 / 9.70)); label("Log ratio of fast- to slow-eliminator clearance (unitless)") # Supplement translation code THETA(7) CLF = 21.6 L/h fast metabolizer; log(21.6/9.70)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on clearance (unitless)") # Supplement translation code CLS/CLF = TV * (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on volumes (unitless)") # Supplement translation code V2/V3 = TV * (WT/70)**1.00
+    cov_mix_fast_elim_cl <- fixed(log(21.6 / 9.70)); label("Log ratio of fast- to slow-eliminator clearance (unitless)") # Supplement translation code THETA(7) CLF = 21.6 L/h fast metabolizer; log(21.6/9.70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on clearance (unitless)") # Supplement translation code CLS/CLF = TV * (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on volumes (unitless)") # Supplement translation code V2/V3 = TV * (WT/70)**1.00
 
     # PD, carried from the zebrafish fit (Table 1) via the simulation code.
     lkgrow <- fixed(log(0.093007)); label("Net exponential bacterial growth rate constant kg (1/h)") # Supplement translation code THETA(8) KG = 0.093007 (Table 1 kg = 0.0930 h-1)
@@ -144,9 +144,9 @@ vanWijk_2020_isoniazid_human <- function() {
     # PK (Wilkins 2011 as coded in the simulation code)
     ka <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     q <- exp(lq + etalq)
 
     kel <- cl / vc

@@ -28,7 +28,7 @@ Meng_2022_tirabrutinib <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed baseline age in years. Enters ka as the power function",
-        "(AGE / 41)^e_age_ka per Supplement 5 final PK NONMEM control stream",
+        "(AGE / 41)^cov_age_ka per Supplement 5 final PK NONMEM control stream",
         "($PK: KA = THETA(5) * EXP(ETA(3)) * ((AGE/41)**THETA(9))). The",
         "41-year centering value is reported in the Supplement 5 control stream",
         "and not printed in the main text. Pooled cohort range: 18-64 years."
@@ -212,8 +212,8 @@ Meng_2022_tirabrutinib <- function() {
     lfdepot <- fixed(log(1)); label("Reference relative oral bioavailability without multiple-dose rifampin (fraction)") # Supplement 5 $PK: F1 = 1
 
     # PK covariate effects -- Table 3 and Supplement 5 final PK control stream
-    e_conmed_rifampicin_fdepot <- 0.285; label("Relative oral bioavailability F1 after multiple-dose rifampin (fraction)") # Table 3 PK theta8 = 0.285 (RSE 7%); Supplement 5 $PK: IF(RIF.EQ.1) F1 = THETA(8)
-    e_age_ka <- -1.74; label("Power exponent of AGE/41 on absorption rate constant ka (unitless)") # Table 3 PK theta9 = -1.74 (RSE 26%); Supplement 5 $PK: (AGE/41)**THETA(9)
+    cov_conmed_rifampicin_fdepot <- 0.285; label("Relative oral bioavailability F1 after multiple-dose rifampin (fraction)") # Table 3 PK theta8 = 0.285 (RSE 7%); Supplement 5 $PK: IF(RIF.EQ.1) F1 = THETA(8)
+    cov_age_ka <- -1.74; label("Power exponent of AGE/41 on absorption rate constant ka (unitless)") # Table 3 PK theta9 = -1.74 (RSE 26%); Supplement 5 $PK: (AGE/41)**THETA(9)
 
     # PK IIV -- Table 3 (CV% converted via omega^2 = log(1 + CV^2) for log-normal etas)
     # and Supplement 5 $OMEGA BLOCK(2) for CL/Vc plus independent omega for ka.
@@ -262,9 +262,9 @@ Meng_2022_tirabrutinib <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ka <- exp(lka + etalka) * (AGE / 41)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 41)^cov_age_ka
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_conmed_rifampicin_fdepot^CONMED_RIFAMPICIN
+    fdepot <- exp(lfdepot) * cov_conmed_rifampicin_fdepot^CONMED_RIFAMPICIN
 
     # 2. PK micro-constants
     kel <- cl / vc

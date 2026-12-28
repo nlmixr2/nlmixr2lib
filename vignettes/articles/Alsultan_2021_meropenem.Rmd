@@ -78,8 +78,8 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL at CrCl 100 mL/min) | `log(6.4)` L/h | Table 3 body (`Cl (L/hr)` = 6.4, RSE 9.38%) and Results prose; footnote prints 6.29 (see Assumptions) |
 | `lvc` (V at 70 kg) | `log(30)` L | Table 3 body (`V (L)` = 30, RSE 11.4%) and Results prose; footnote prints 30.29 (see Assumptions) |
-| `e_crcl_cl` (CrCl exponent on CL) | `fixed(0.3)` | Table 3 footnote `Cl = 6.29 *(CrCl/100) ^0.3`; no RSE reported (see Assumptions) |
-| `e_wt_vc` (weight exponent on V) | `fixed(1)` | Table 3 footnote `V = 30.29 *(Weight/70)`; implicit linear scaling, no RSE reported |
+| `cov_crcl_cl` (CrCl exponent on CL) | `fixed(0.3)` | Table 3 footnote `Cl = 6.29 *(CrCl/100) ^0.3`; no RSE reported (see Assumptions) |
+| `cov_wt_vc` (weight exponent on V) | `fixed(1)` | Table 3 footnote `V = 30.29 *(Weight/70)`; implicit linear scaling, no RSE reported |
 | `etalcl` (IIV variance on CL) | `log(1 + 0.48^2) = 0.2073` | Table 3 (`Cl CV%` = 48%, RSE 14.6%), log-normal variance `log(1 + CV^2)` |
 | `etalvc` (IIV variance on V) | `log(1 + 0.156^2) = 0.0240` | Table 3 (`V CV%` = 15.6%, RSE 44%), log-normal variance `log(1 + CV^2)` |
 | `propSd`, `addSd` (residual error) | `fixed(0)`, `fixed(0)` | Not reported in the source (neither form nor magnitude published; see Assumptions) |
@@ -863,8 +863,8 @@ distribution (`30 L`) in critically ill ICU patients.
   `lvc = log(30)`) paired with the footnote covariate scaling terms; the
   discrepancy is recorded as an open author query for the corresponding author
   (`absultan@ksu.edu.sa`).
-- **Fixed covariate exponents (`e_crcl_cl <- fixed(0.3)`,
-  `e_wt_vc <- fixed(1)`).** Neither covariate exponent in the Table 3 footnotes
+- **Fixed covariate exponents (`cov_crcl_cl <- fixed(0.3)`,
+  `cov_wt_vc <- fixed(1)`).** Neither covariate exponent in the Table 3 footnotes
   carries a reported RSE or SE (unlike `Cl` and `V`, both of which report
   RSE%), and the text does not explicitly state whether `0.3` was fixed or
   estimated. Both exponents are therefore wrapped in `fixed()`; whether the

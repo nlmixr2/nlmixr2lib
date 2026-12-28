@@ -120,19 +120,19 @@ Results section quotes a change relative to them.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `prob_atrial_fibrillation = expit(logit_ref + e_auc_ibru_logit * AUC_IBRU)` | n/a | Methods 2.3, Results 3.3 (p = 0.0281 within ibrutinib arm; no covariates retained in Table S4), Figure 3A, Table 4 |
+| `prob_atrial_fibrillation = expit(logit_ref + cov_auc_ibru_logit * AUC_IBRU)` | n/a | Methods 2.3, Results 3.3 (p = 0.0281 within ibrutinib arm; no covariates retained in Table S4), Figure 3A, Table 4 |
 | `logit_ref` | -2.411606 | **Back-solved** by logit-scale OLS from Table 4 (10.6%, 11.9%, 15.1% at 235, 349, 579 h*ng/mL; Table S2 not in OA package) |
-| `e_auc_ibru_logit` | 0.001181289 1/(h*ng/mL) | **Back-solved** from Table 4 (same logit-scale OLS; Table S2 not in OA package) |
+| `cov_auc_ibru_logit` | 0.001181289 1/(h*ng/mL) | **Back-solved** from Table 4 (same logit-scale OLS; Table S2 not in OA package) |
 | `addSd_prob_atrial_fibrillation` | 0.001 FIX | **Not from source**; placeholder additive SD so rxode2 accepts the deterministic probability output (source likelihood is Bernoulli) |
 
 ## `OlssonGisleskog_2025_ibrutinib_hemorrhage`
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `prob_hemorrhage = expit(logit_ref + e_auc_ibru_logit * AUC_IBRU + e_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH)` | n/a | Methods 2.3, Results 3.3 (p = 0.00548 for AUCtau,ss; CYP3A inhibitor retained in Table S5/S6 with no interaction), Figure 3C, Table 4 |
+| `prob_hemorrhage = expit(logit_ref + cov_auc_ibru_logit * AUC_IBRU + cov_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH)` | n/a | Methods 2.3, Results 3.3 (p = 0.00548 for AUCtau,ss; CYP3A inhibitor retained in Table S5/S6 with no interaction), Figure 3C, Table 4 |
 | `logit_ref` | -1.279295 | **Back-solved** by logit-scale OLS from Table 4 no-CYP3A-inhibitor row (26.8%, 29.4%, 35.3% at 235, 349, 579 h*ng/mL; Table S6 not in OA package) |
-| `e_auc_ibru_logit` | 0.001161804 1/(h*ng/mL) | **Back-solved** from Table 4 no-CYP3A-inhibitor row (Table S6 not in OA package) |
-| `e_conmed_cyp3a4_inh_logit` | 0.6229168 | **Back-solved** from Table 4 as the mean of the three per-percentile logit shifts between Any and None CYP3A inhibitor (0.6201, 0.6268, 0.6219; Table S6 not in OA package) |
+| `cov_auc_ibru_logit` | 0.001161804 1/(h*ng/mL) | **Back-solved** from Table 4 no-CYP3A-inhibitor row (Table S6 not in OA package) |
+| `cov_conmed_cyp3a4_inh_logit` | 0.6229168 | **Back-solved** from Table 4 as the mean of the three per-percentile logit shifts between Any and None CYP3A inhibitor (0.6201, 0.6268, 0.6219; Table S6 not in OA package) |
 | `addSd_prob_hemorrhage` | 0.001 FIX | **Not from source**; placeholder additive SD so rxode2 accepts the deterministic probability output (source likelihood is Bernoulli) |
 
 # Prandial states and covariate effects
@@ -702,26 +702,26 @@ th_afib <- mod_afib$theta
 th_hem <- mod_hem$theta
 stopifnot(
   abs(th_afib[["logit_ref"]] - er$afib_b0) < 1e-5,
-  abs(th_afib[["e_auc_ibru_logit"]] - er$afib_b1) < 1e-8,
+  abs(th_afib[["cov_auc_ibru_logit"]] - er$afib_b1) < 1e-8,
   abs(th_hem[["logit_ref"]] - er$hem_b0) < 1e-5,
-  abs(th_hem[["e_auc_ibru_logit"]] - er$hem_b1) < 1e-8,
-  abs(th_hem[["e_conmed_cyp3a4_inh_logit"]] - er$hem_cyp3a) < 1e-6
+  abs(th_hem[["cov_auc_ibru_logit"]] - er$hem_b1) < 1e-8,
+  abs(th_hem[["cov_conmed_cyp3a4_inh_logit"]] - er$hem_cyp3a) < 1e-6
 )
 
 knitr::kable(
   tibble::tibble(
     Model = c("Atrial fibrillation", "Atrial fibrillation",
               "Any hemorrhage", "Any hemorrhage", "Any hemorrhage"),
-    Parameter = c("logit_ref", "e_auc_ibru_logit",
-                  "logit_ref", "e_auc_ibru_logit",
-                  "e_conmed_cyp3a4_inh_logit"),
+    Parameter = c("logit_ref", "cov_auc_ibru_logit",
+                  "logit_ref", "cov_auc_ibru_logit",
+                  "cov_conmed_cyp3a4_inh_logit"),
     Term = c("Intercept", "AUCtau,ss slope (per ng*h/mL)",
              "Intercept", "AUCtau,ss slope (per ng*h/mL)",
              "Any CYP3A inhibitor (logit offset)"),
     Estimate = signif(c(
-      th_afib[["logit_ref"]], th_afib[["e_auc_ibru_logit"]],
-      th_hem[["logit_ref"]], th_hem[["e_auc_ibru_logit"]],
-      th_hem[["e_conmed_cyp3a4_inh_logit"]]
+      th_afib[["logit_ref"]], th_afib[["cov_auc_ibru_logit"]],
+      th_hem[["logit_ref"]], th_hem[["cov_auc_ibru_logit"]],
+      th_hem[["cov_conmed_cyp3a4_inh_logit"]]
     ), 4)
   ),
   caption = "Back-solved logistic exposure-response coefficients packaged in OlssonGisleskog_2025_ibrutinib_atrial_fibrillation and OlssonGisleskog_2025_ibrutinib_hemorrhage (recovered from Olsson Gisleskog 2025 Table 4; Tables S2 and S6 were not in the open-access package)."

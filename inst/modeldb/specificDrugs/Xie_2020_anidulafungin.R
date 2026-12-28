@@ -85,9 +85,9 @@ Xie_2020_anidulafungin <- function() {
     lvp <- log(22.4); label("Peripheral volume of distribution for a 70 kg patient (L)") # Table S3: 'Vp, L' = 22.4 (RSE 12.9%)
 
     # Estimated body-weight power exponents, (WT/70)^theta (Table S3 footnote b)
-    e_wt_cl <- 0.915; label("Power exponent of body weight on CL (unitless)") # Table S3: 'WT on CL' = 0.915 (RSE 2.98%); Results text rounds to 0.92
-    e_wt_vc <- 1.2; label("Power exponent of body weight on Vc (unitless)") # Table S3: 'WT on Vc' = 1.2 (RSE 4.95%)
-    e_wt_vp <- 0.769; label("Power exponent of body weight on Vp (unitless)") # Table S3: 'WT on Vp' = 0.769 (RSE 6.04%); Results text rounds to 0.77
+    cov_wt_cl <- 0.915; label("Power exponent of body weight on CL (unitless)") # Table S3: 'WT on CL' = 0.915 (RSE 2.98%); Results text rounds to 0.92
+    cov_wt_vc <- 1.2; label("Power exponent of body weight on Vc (unitless)") # Table S3: 'WT on Vc' = 1.2 (RSE 4.95%)
+    cov_wt_vp <- 0.769; label("Power exponent of body weight on Vp (unitless)") # Table S3: 'WT on Vp' = 0.769 (RSE 6.04%); Results text rounds to 0.77
 
     # IIV. Diagonals are omega^2 = (CV%/100)^2; the CL-Vc off-diagonal is the
     # printed value taken as a covariance (Table S3 footnote c: 'estimate of
@@ -101,10 +101,10 @@ Xie_2020_anidulafungin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

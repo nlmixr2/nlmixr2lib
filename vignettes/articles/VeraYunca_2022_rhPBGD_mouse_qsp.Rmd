@@ -72,8 +72,8 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
 | `lkel` (`Kel_PBGD-ApoAI`) | `log(5.40e-2)` | 1/h | Table 1 (95% CI `5.02e-2` to `5.87e-2`); Supplement Table |
-| `e_form_rhpbgd_apoaipbgd_kel` | `log(4.54e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGD` = `4.54e-2` 1/h; 16.2% decrease in Results) |
-| `e_form_rhpbgd_apoaipbgdms_kel` | `log(4.26e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGDMS` = `4.26e-2` 1/h; 20.8% decrease in Results) |
+| `cov_form_rhpbgd_apoaipbgd_kel` | `log(4.54e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGD` = `4.54e-2` 1/h; 16.2% decrease in Results) |
+| `cov_form_rhpbgd_apoaipbgdms_kel` | `log(4.26e-2 / 5.40e-2)` | unitless | Table 1 (`Kel_ApoAI-PBGDMS` = `4.26e-2` 1/h; 20.8% decrease in Results) |
 | `lvc` (`V1`) | `log(2.97e-4)` | nmol\*uL\*h/pmol | Table 1 (95% CI `2.59e-4` to `3.48e-4`); Supplement Table |
 | `lk12` (`K12`) | `log(3.68e-3)` | 1/h | Table 1 (95% CI `2.01e-3` to `1.06e-2`) |
 | `lk21` (`K21`) | `log(3.52e-2)` | 1/h | Table 1 (95% CI `2.07e-2` to `6.51e-2`) |

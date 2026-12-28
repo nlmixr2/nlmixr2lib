@@ -78,9 +78,9 @@ Shang_2022_cefotaxime <- function() {
     # Covariate exponents on CL (Table 2): CL = theta2 * (CW/2310)^theta3 * Fage,
     # Fage = (PNA/1)^theta4. Both exponents were estimated (Results: 'allometric
     # estimated size approach').
-    e_wt_cl <- 1.68
+    cov_wt_cl <- 1.68
     label("Power exponent of current weight on CL (unitless)") # Table 2: theta3 = 1.68 (RSE 9.00%)
-    e_pna_cl <- 0.444
+    cov_pna_cl <- 0.444
     label("Power exponent of postnatal age on CL (unitless)") # Table 2: theta4 = 0.444 (RSE 15.3%)
 
     # IIV (Table 2 'Inter-individual variability (%)'; exponential model,
@@ -97,10 +97,10 @@ Shang_2022_cefotaxime <- function() {
     # Postnatal age in days (canonical PNA is in months) for the Table 2
     # Fage term, which is referenced to 1 day.
     pna_days <- PNA * 30.4375
-    f_age <- (pna_days / 1)^e_pna_cl
+    f_age <- (pna_days / 1)^cov_pna_cl
 
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / 2.31)^e_wt_cl * f_age
+    cl <- exp(lcl + etalcl) * (WT / 2.31)^cov_wt_cl * f_age
 
     kel <- cl / vc
 

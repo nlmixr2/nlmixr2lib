@@ -181,12 +181,12 @@ Koomen_2021b_atrasentan <- function() {
     lcl <- log(16.3); label("Apparent clearance CL/F at the reference covariates (L/h)") # Table 2 'Apparent clearance from central compartment' = 16.3 L/h (RSE 1.1%)
     lvc <- log(1670); label("Apparent central volume V/F at the reference covariates (L)") # Table 2 'Apparent volume of distribution for central compartment' = 1670.0 L (RSE 8.1%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Appendix S1: fixed allometric scaling components; value not printed, standard 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Appendix S1: fixed allometric scaling components; value not printed, standard 1
-    e_creat_cl <- 0.11; label("Power exponent of serum creatinine on CL/F (unitless)") # Table 2 'Serum creatinine on CL/F' = 0.11 (RSE 23.4%)
-    e_sexf_cl <- -0.07; label("Proportional change in CL/F in women (fraction)") # Table 2 'Female sex on CL/F' = -0.07 (RSE 25.3%)
-    e_race_asian_vc <- 0.37; label("Proportional change in V/F in Asian patients (fraction)") # Table 2 'Asian race on V/F' = 0.37 (RSE 33.3%)
-    e_race_white_vc <- 0.23; label("Proportional change in V/F in Caucasian patients (fraction)") # Table 2 'Caucasian race on V/F' = 0.23 (RSE 43.9%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Appendix S1: fixed allometric scaling components; value not printed, standard 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Appendix S1: fixed allometric scaling components; value not printed, standard 1
+    cov_creat_cl <- 0.11; label("Power exponent of serum creatinine on CL/F (unitless)") # Table 2 'Serum creatinine on CL/F' = 0.11 (RSE 23.4%)
+    cov_sexf_cl <- -0.07; label("Proportional change in CL/F in women (fraction)") # Table 2 'Female sex on CL/F' = -0.07 (RSE 25.3%)
+    cov_race_asian_vc <- 0.37; label("Proportional change in V/F in Asian patients (fraction)") # Table 2 'Asian race on V/F' = 0.37 (RSE 33.3%)
+    cov_race_white_vc <- 0.23; label("Proportional change in V/F in Caucasian patients (fraction)") # Table 2 'Caucasian race on V/F' = 0.23 (RSE 43.9%)
 
     # IIV CV% converted with omega^2 = log(CV^2 + 1); covariance from r = 0.23
     etalcl + etalvc ~ c(0.229574, 0.0920135, 0.697147) # Table 2 IIV CL/F 50.8% CV, V/F 100.4% CV, correlation r = 0.23
@@ -212,10 +212,10 @@ Koomen_2021b_atrasentan <- function() {
       occ4 * etaiov_cl_4 + occ5 * etaiov_cl_5 + occ6 * etaiov_cl_6
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 84)^e_wt_cl *
-      (CREAT / 1.6)^e_creat_cl * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc *
-      (1 + e_race_asian_vc * RACE_ASIAN + e_race_white_vc * RACE_WHITE)
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 84)^cov_wt_cl *
+      (CREAT / 1.6)^cov_creat_cl * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc *
+      (1 + cov_race_asian_vc * RACE_ASIAN + cov_race_white_vc * RACE_WHITE)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

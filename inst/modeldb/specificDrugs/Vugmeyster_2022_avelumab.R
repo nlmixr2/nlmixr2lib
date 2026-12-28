@@ -70,10 +70,10 @@ Vugmeyster_2022_avelumab <- function() {
     cl_time_hill <- 2.13; label("Sigmoid shape factor for time-varying CL, gamma, prior-informed (unitless)") # Table 2: Curve shape factor gamma = 2.13 (RSE 0.2%, informed by prior)
 
     # Body-weight power exponents normalized to 37 kg (Table 2, footnote b)
-    e_wt_cl <- 0.892; label("Power exponent of body weight on CL (unitless)") # Table 2: Weight on CL = 0.892 (RSE 6%; normalized to 37 kg)
-    e_wt_vc <- 0.631; label("Power exponent of body weight on V1 (unitless)") # Table 2: Weight on V1 = 0.631 (RSE 5%; normalized to 37 kg)
-    e_wt_vp <- fixed(1); label("Power exponent of body weight on V2 (unitless)") # Table 2: Weight on V2 = 1 (fixed; normalized to 37 kg)
-    e_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)") # Table 2: Weight on Q = 1 (fixed; normalized to 37 kg)
+    cov_wt_cl <- 0.892; label("Power exponent of body weight on CL (unitless)") # Table 2: Weight on CL = 0.892 (RSE 6%; normalized to 37 kg)
+    cov_wt_vc <- 0.631; label("Power exponent of body weight on V1 (unitless)") # Table 2: Weight on V1 = 0.631 (RSE 5%; normalized to 37 kg)
+    cov_wt_vp <- fixed(1); label("Power exponent of body weight on V2 (unitless)") # Table 2: Weight on V2 = 1 (fixed; normalized to 37 kg)
+    cov_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)") # Table 2: Weight on Q = 1 (fixed; normalized to 37 kg)
 
     # Inter-individual variability (Table 2): diagonal log-normal variances
     # converted from reported CV% via omega^2 = log(1 + CV^2).
@@ -94,10 +94,10 @@ Vugmeyster_2022_avelumab <- function() {
     wt_ratio <- WT / 37
 
     # Individual structural PK parameters
-    cl_base <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vp
-    q <- exp(lq) * wt_ratio^e_wt_q
+    cl_base <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vp
+    q <- exp(lq) * wt_ratio^cov_wt_q
 
     # Sigmoid time-varying clearance; model time (h) converted to days after first dose
     tday <- t / 24

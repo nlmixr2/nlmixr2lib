@@ -44,8 +44,8 @@ Zhao_2014_chloroquine <- function() {
     lvp <- log(1890); label("Apparent peripheral volume, V2/F, at 70 kg (L)") # Zhao 2014 Table 2: V2/F = 1,890 L (RSE 4.9%)
 
     # Allometric exponents fixed a priori (Zhao 2014 Methods; Table 2).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q2/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 0.75 FIXED'
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 1 FIXED'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q2/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 0.75 FIXED'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 1 FIXED'
 
     # IIV: Table 2 gives %CV; variances use omega^2 = log(CV^2 + 1).
     # The printed 'CL:V1 covariance 0.72' is a correlation coefficient: as a
@@ -66,10 +66,10 @@ Zhao_2014_chloroquine <- function() {
     wt_ref <- 70
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

@@ -94,9 +94,9 @@ collect all equations and parameter estimates from the FDA review in one place.
 | `lvp` (`theta4`, V2 typical at 70 kg) | `log(4.92)` L (6.83% RSE; 95% CI 4.26-5.58) | Table 6, p. 12 |
 | `lq2` (`theta5`, Q3 typical at 70 kg) | `log(0.454)` L/h (20.4% RSE; 95% CI 0.272-0.636) | Table 6, p. 12 |
 | `lvp2` (`theta6`, V3 typical at 70 kg) | `log(1.49)` L (6.91% RSE; 95% CI 1.29-1.69) | Table 6, p. 12 |
-| `e_wt_cl_q` (allometric WT exponent on CL, Q2, Q3) | `fixed(0.75)` | Table 6, p. 12 |
-| `e_wt_vc_vp` (allometric WT exponent on V1, V2, V3) | `fixed(1)` | Table 6, p. 12 |
-| `e_crcl_cl` (`theta7`, linear CrCl slope on CL) | `0.0210` L/h/(mL/min) (30.2% RSE; 95% CI 0.00855-0.0334) | Table 6, p. 12 |
+| `cov_wt_cl_q` (allometric WT exponent on CL, Q2, Q3) | `fixed(0.75)` | Table 6, p. 12 |
+| `cov_wt_vc_vp` (allometric WT exponent on V1, V2, V3) | `fixed(1)` | Table 6, p. 12 |
+| `cov_crcl_cl` (`theta7`, linear CrCl slope on CL) | `0.0210` L/h/(mL/min) (30.2% RSE; 95% CI 0.00855-0.0334) | Table 6, p. 12 |
 | `etalcl` (`eta1`, IIV CL variance) | `0.0174` (24.3% RSE; CV 13.2%) | Table 6, p. 12 |
 | `etalvc` (`eta2`, IIV V1 variance) | `0.0505` (26.3% RSE; CV 22.5%) | Table 6, p. 12 |
 | `Cov(etalcl, etalvc)` (`Cov(CL, V1)`) | `0.0205` (28.7% RSE; R = 0.692) | Table 6, p. 12 |
@@ -104,7 +104,7 @@ collect all equations and parameter estimates from the FDA review in one place.
 | `eta3`, `eta5`, `eta6` (IIV on Q2, Q3, V3) | `0 FIX` (omitted) | Table 6, p. 12 |
 | `propSd` (`eps1`, proportional residual SD) | `0.0788` (var 0.00621, 18.7% RSE, CV 7.88%) | Table 6, p. 12 |
 | `addSd` (`eps2`, additive residual SD) | `1.31` umol/L (var 1.72, 48.2% RSE, SD 1.31) | Table 6, p. 12 |
-| `cl = (exp(lcl)*(WT/70)^0.75 + e_crcl_cl*(CRCL-112))*exp(etalcl)` | 3-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Section 4.1.1, p. 11; Table 6, p. 12 |
+| `cl = (exp(lcl)*(WT/70)^0.75 + cov_crcl_cl*(CRCL-112))*exp(etalcl)` | 3-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Section 4.1.1, p. 11; Table 6, p. 12 |
 
 ## Pediatric reviewer model (`FDA_2017_gadoterate_pediatric_reviewer`, FDA Reviewer, OFV 956)
 
@@ -114,9 +114,9 @@ collect all equations and parameter estimates from the FDA review in one place.
 | `lvc` (V1 typical at 70 kg) | `log(17.4)` L (8.7% RSE; 95% CI 14.4-20.4) | Table 1, p. 5 |
 | `lq` (inter-compartmental clearance Q) | `log(0.548)` L/h (40% RSE; 95% CI 0.12-0.98) | Table 1, p. 5 |
 | `lvp` (`Vss - V` typical at 70 kg) | `log(2.87)` L (26.8% RSE; 95% CI 1.4-4.4) | Table 1, p. 5 |
-| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 1, p. 5 |
-| `e_wt_vc_vp` (allometric WT exponent on V and Vss - V) | `fixed(1)` | Table 1, p. 5; Section 4.1.3.5, p. 22 |
-| `e_crcl_cl` (power exponent of eGFR on CL) | `0.83` (11.4% RSE; 95% CI 0.6-1.0) | Table 1, p. 5 |
+| `cov_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 1, p. 5 |
+| `cov_wt_vc_vp` (allometric WT exponent on V and Vss - V) | `fixed(1)` | Table 1, p. 5; Section 4.1.3.5, p. 22 |
+| `cov_crcl_cl` (power exponent of eGFR on CL) | `0.83` (11.4% RSE; 95% CI 0.6-1.0) | Table 1, p. 5 |
 | `etalcl` (IIV CL variance) | `0.1491` (`log(0.401^2 + 1)` from 40.1% CV; shrinkage 1.8%, 13% RSE) | Table 1, p. 5 |
 | `etalvc` (IIV V1 variance) | `0.1874` (`log(0.454^2 + 1)` from 45.4% CV; shrinkage 6.5%, 14% RSE) | Table 1, p. 5 |
 | `Cov(etalcl, etalvc)` | Not reported in Table 1 (omitted; diagonal OMEGA) | Section 4.1.3.5, p. 22; Table 1, p. 5 |
@@ -131,9 +131,9 @@ collect all equations and parameter estimates from the FDA review in one place.
 | `lvc` (`theta2`, V typical at 70 kg) | `log(0.161)` L (37.6% RSE; 95% CI 0.0422-0.280) | Table 7, p. 14 |
 | `lq` (`theta3`, Q typical) | `log(0.335)` L/h (28.1% RSE; 95% CI 0.150-0.520) | Table 7, p. 14 |
 | `lvss` (`theta4`, Vss typical, unscaled) | `log(0.408)` L (20.1% RSE; 95% CI 0.247-0.569) | Table 7, p. 14 |
-| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 7, p. 14 |
-| `e_wt_vc` (allometric WT exponent on V) | `fixed(1)` | Table 7, p. 14 |
-| `e_crcl_cl` (`theta5`, power exponent of eGFR on CL) | `0.268` (42.9% RSE; 95% CI 0.0426-0.493) | Table 7, p. 14 |
+| `cov_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 7, p. 14 |
+| `cov_wt_vc` (allometric WT exponent on V) | `fixed(1)` | Table 7, p. 14 |
+| `cov_crcl_cl` (`theta5`, power exponent of eGFR on CL) | `0.268` (42.9% RSE; 95% CI 0.0426-0.493) | Table 7, p. 14 |
 | `etalcl` (`eta1`, IIV CL variance) | `0.0593` (21.9% RSE; CV 24.4%) | Table 7, p. 14 |
 | `etalvss` (`eta4`, IIV Vss variance) | `0.0267` (39.3% RSE; CV 16.3%) | Table 7, p. 14 |
 | `eta2`, `eta3` (IIV on V and Q) | `0 FIX` (omitted) | Table 7, p. 14 |

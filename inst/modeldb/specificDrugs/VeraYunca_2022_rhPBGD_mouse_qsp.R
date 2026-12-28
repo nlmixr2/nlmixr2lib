@@ -209,12 +209,12 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # Table 1, row 'Kel_PBGD-ApoAI': 5.40e-2 h^-1 (95% CI 5.02e-2 to 5.87e-2);
     # Table 1 prints '(h)' as unit typo, Supplement Table states h^-1.
 
-    e_form_rhpbgd_apoaipbgd_kel <- log(4.54e-2 / 5.40e-2)
+    cov_form_rhpbgd_apoaipbgd_kel <- log(4.54e-2 / 5.40e-2)
     label("Log-scale effect of rhApoAI-PBGD formulation on Kel (unitless)")
     # Table 1, row 'Kel_ApoAI-PBGD': 4.54e-2 h^-1 (95% CI 3.81e-2 to 5.44e-2) vs
     # 5.40e-2 h^-1 reference (Results reports 16.2% decrease).
 
-    e_form_rhpbgd_apoaipbgdms_kel <- log(4.26e-2 / 5.40e-2)
+    cov_form_rhpbgd_apoaipbgdms_kel <- log(4.26e-2 / 5.40e-2)
     label("Log-scale effect of rhApoAI-PBGDMS formulation on Kel (unitless)")
     # Table 1, row 'Kel_ApoAI-PBGDMS': 4.26e-2 h^-1 (95% CI 3.61e-2 to 5.04e-2) vs
     # 5.40e-2 h^-1 reference (Results reports 20.8% decrease).
@@ -367,8 +367,8 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
 
   model({
     # ---- 1. Derived formulation terms ---------------------------------------
-    form_kel_eff <- e_form_rhpbgd_apoaipbgd_kel * FORM_RHPBGD_APOAIPBGD +
-      e_form_rhpbgd_apoaipbgdms_kel * FORM_RHPBGD_APOAIPBGDMS
+    form_kel_eff <- cov_form_rhpbgd_apoaipbgd_kel * FORM_RHPBGD_APOAIPBGD +
+      cov_form_rhpbgd_apoaipbgdms_kel * FORM_RHPBGD_APOAIPBGDMS
     is_n_term_apoai <- FORM_RHPBGD_APOAIPBGD + FORM_RHPBGD_APOAIPBGDMS
     s_sl <- 1 + (s_serum_liver - 1) * is_n_term_apoai
 

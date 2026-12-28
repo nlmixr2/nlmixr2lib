@@ -154,7 +154,7 @@ Hekman_2021_oxytetracycline_cattle_steer_pbpk <- function() {
     # Eq 12).
     lcl_renal <- fixed(log(1.188))
     label("Renal clearance coefficient at 1 kg BW, 220 * 0.0054 (L/h/kg)")                   # Table 2, Table 6 & Eq 12: 220 * 0.0054 = 13.2 * 0.09 = 1.188 L/h/kg (CV 20% lognormal)
-    e_wt_cl_renal <- -0.47
+    cov_wt_cl_renal <- -0.47
     label("Body-weight power exponent on per-kg renal clearance Kel1 (unitless)")            # Table 2, Table 6 & Eq 12: 0.667 * 0.795 - 1 = -0.47 (fitted to Table 3)
 
     # Intramuscular / subcutaneous absorption rate constant (Table 5 & Table 6).
@@ -286,7 +286,7 @@ Hekman_2021_oxytetracycline_cattle_steer_pbpk <- function() {
     # so extreme Monte Carlo draws cannot exceed renal arterial blood flow.
     lcl_renal_e <- lcl_renal + etalcl_renal
     cl_renal_raw <- exp(min(max(lcl_renal_e, lcl_renal - 0.388163), lcl_renal + 0.388163)) *
-      (WT^e_wt_cl_renal) * WT
+      (WT^cov_wt_cl_renal) * WT
     cl_renal <- min(cl_renal_raw, q_kidney)
 
     lka_e <- lka + etalka

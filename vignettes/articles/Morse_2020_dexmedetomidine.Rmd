@@ -95,7 +95,7 @@ Every `ini()` value carries an in-file comment pointing at its source.
 | `lvp2` (V3, standard) | `log(65.4)` L | Table 1 'V3 (L/70 kg)' |
 | `ffat_cl` | 0 (fixed) | Table 1 'FFATCL' = 0 FIX |
 | `ffat_v` | 0.293 | Table 1 'FFATV' |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Eq. 4; Table 1 note |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Eq. 4; Table 1 note |
 | `ltmat50` | `log(52.4)` weeks PMA | Table 1 'TM50' |
 | `hill_mat` | 1 (fixed) | Table 1 'Hill' = 1 FIX |
 | NFM `FFM + Ffat * (WT - FFM)`, standard 56.1 / 70 kg | n/a | Eqs. 13-15; Methods 2.3.2 |

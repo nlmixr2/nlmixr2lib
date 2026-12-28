@@ -65,12 +65,12 @@ Supplementary Table 3) in one place for review.
 | `lvc` (`Vc/F`, L) | `log(61.9)` | Supplementary Table 3, Covariate model `Vc/F (L)` = 61.9 (RSE 10.9%) |
 | `lq` (`Q/F`, L/h) | `fixed(log(2.53))` | Supplementary Table 3, `Q/F (L/h)` = 2.53 fixed (from Chen et al. 2013) |
 | `lvp` (`Vper/F`, L) | `fixed(log(11.2))` | Supplementary Table 3, `Vper/F (L)` = 11.2 fixed (from Chen et al. 2013) |
-| `e_conmed_cyp3a4_inh_strong_cl` (`beta_CL,STRONG_INH`, unitless) | `-0.16` | Supplementary Table 3, Covariate model = -0.16 (RSE 30.5%); Results: `exp(-0.16) = 0.852` (15% CL/F reduction) |
+| `cov_conmed_cyp3a4_inh_strong_cl` (`beta_CL,STRONG_INH`, unitless) | `-0.16` | Supplementary Table 3, Covariate model = -0.16 (RSE 30.5%); Results: `exp(-0.16) = 0.852` (15% CL/F reduction) |
 | `etalcl` (variance of `eta_CL/F`) | `0.2304` (`0.48^2`) | Supplementary Table 3, Covariate model `omega_CL/F` = 0.48 SD (RSE 18.2%, footnote `*`); Eq. 3 |
 | `etalvc` (variance of `eta_Vc/F`) | `0.0841` (`0.29^2`) | Supplementary Table 3, Covariate model `omega_V` = 0.29 SD (RSE 41.3%, footnote `*`); Eq. 3 |
 | `propSd` (`RUV b`, fraction) | `0.50` | Supplementary Table 3, Covariate model `RUV b` = 0.50 SD (RSE 5.51%, footnote `*`); Eq. 4 |
 | Two-compartment oral ODEs with lag time | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `alag(depot)` | Methods, "Exploratory popPK analysis" (first-order absorption with lag time, two-compartment linear elimination) |
-| Covariate and IIV equations | `cl = exp(lcl + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)`; `vc = exp(lvc + etalvc)` | Methods, Eqs. 1 and 3 (see Assumptions and deviations for Eq. 1 notation) |
+| Covariate and IIV equations | `cl = exp(lcl + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)`; `vc = exp(lvc + etalvc)` | Methods, Eqs. 1 and 3 (see Assumptions and deviations for Eq. 1 notation) |
 | Proportional residual error | `Cc ~ prop(propSd)` | Methods, Eq. 4: `Conc_obs = Conc_pred * (1 + eps)`, `eps ~ N(0, b^2)` |
 
 # Virtual cohort

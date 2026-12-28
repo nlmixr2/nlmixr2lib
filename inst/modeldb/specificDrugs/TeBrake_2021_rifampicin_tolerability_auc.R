@@ -69,18 +69,18 @@ TeBrake_2021_rifampicin_tolerability_auc <- function() {
     # one shared slope (proportional odds). The x-axis tick labels of
     # Figure 3b read 0, 250, 500, 750 and 1500 at equal spacing; the last
     # label was read as 1000 (see the vignette). Library convention:
-    # logit P(n <= m) = logite0 + logitstep1 + ... - e_auc_tolae * AUC, so
+    # logit P(n <= m) = logite0 + logitstep1 + ... - cov_auc_tolae * AUC, so
     # logite0 = -b1, logitstep1 = b1 - b2 and logitstep2 = b2 - b3.
     logite0 <- 1.35; label("Cumulative logit of P(no tolerability-related adverse event) at a rifampicin AUC0-24 of 0 (unitless)") # digitised from te Brake 2021 Figure 3b (1-or-more and 0 curves); no printed value exists
     logitstep1 <- 1.45; label("Increment to the cumulative logit of P(at most 1 tolerability-related adverse event) (unitless)") # b1 - b2 = -1.345 - (-2.798), digitised from te Brake 2021 Figure 3b; no printed value exists
     logitstep2 <- 1.11; label("Increment to the cumulative logit of P(at most 2 tolerability-related adverse events) (unitless)") # b2 - b3 = -2.798 - (-3.903), digitised from te Brake 2021 Figure 3b; no printed value exists
-    e_auc_tolae <- 0.00851; label("Increase in each cumulative logit of P(at least k tolerability-related adverse events) per 1 mg*h/L of day-7 rifampicin AUC0-24 (L/(mg*h))") # digitised from te Brake 2021 Figure 3b (common slope of the four curves); no printed value exists
+    cov_auc_tolae <- 0.00851; label("Increase in each cumulative logit of P(at least k tolerability-related adverse events) per 1 mg*h/L of day-7 rifampicin AUC0-24 (L/(mg*h))") # digitised from te Brake 2021 Figure 3b (common slope of the four curves); no printed value exists
   })
 
   model({
     # Cumulative probabilities of at least k tolerability-related adverse
     # events during days 1-7 of rifampicin monotherapy.
-    lp_tolae <- e_auc_tolae * AUC_RIF
+    lp_tolae <- cov_auc_tolae * AUC_RIF
     prob_tolae_ge1 <- 1 - expit(logite0 - lp_tolae)
     prob_tolae_ge2 <- 1 - expit(logite0 + logitstep1 - lp_tolae)
     prob_tolae_ge3 <- 1 - expit(logite0 + logitstep1 + logitstep2 - lp_tolae)

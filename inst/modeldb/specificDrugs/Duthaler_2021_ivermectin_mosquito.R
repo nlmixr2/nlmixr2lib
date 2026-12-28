@@ -124,9 +124,9 @@ Duthaler_2021_ivermectin_mosquito <- function() {
     ltlag <- log(18.5); label("Lag time to onset of elimination without ritonavir (h)") # Table 1, 'Tlag [h]' = 18.5 (RSE 4.5%, 90% CI 17.0-19.8)
 
     # Covariate effects (Results & Table 1)
-    e_conmed_rtv_tlag <- 11.4; label("Additional elimination lag time with ritonavir co-administration (h)") # Table 1, 'Tlag_add_rit [h]' = 11.4 (RSE 14.0%, 90% CI 8.7-14.2)
-    e_wt_fcentral <- fixed(1); label("Allometric exponent of body weight on absorbed dose (unitless)") # Results p. 3, 'Weight was standardized to the median mosquito weight of 3.4 mg and entered as a covariate on dose absorbed and elimination rate (kel) with allometric scaling' (standard volume/amount exponent 1, verified against Fig 2 PRED range)
-    e_wt_kel <- fixed(0.75); label("Allometric exponent of body weight on zero-order elimination rate (unitless)") # Results p. 3, standard allometric scaling exponent 0.75 on elimination rate kel (verified against Fig 2 PRED range and S1 Data)
+    cov_conmed_rtv_tlag <- 11.4; label("Additional elimination lag time with ritonavir co-administration (h)") # Table 1, 'Tlag_add_rit [h]' = 11.4 (RSE 14.0%, 90% CI 8.7-14.2)
+    cov_wt_fcentral <- fixed(1); label("Allometric exponent of body weight on absorbed dose (unitless)") # Results p. 3, 'Weight was standardized to the median mosquito weight of 3.4 mg and entered as a covariate on dose absorbed and elimination rate (kel) with allometric scaling' (standard volume/amount exponent 1, verified against Fig 2 PRED range)
+    cov_wt_kel <- fixed(0.75); label("Allometric exponent of body weight on zero-order elimination rate (unitless)") # Results p. 3, standard allometric scaling exponent 0.75 on elimination rate kel (verified against Fig 2 PRED range and S1 Data)
 
     # Inter-individual variability (Table 1 reports omega as SD; rxode2/nlmixr2 takes variance omega^2)
     etalfcentral ~ 0.005625 # Table 1, 'Inter-individual variability (omega) dose' = 0.075 SD (RSE 41.4%); variance = 0.075^2 = 0.005625
@@ -156,9 +156,9 @@ Duthaler_2021_ivermectin_mosquito <- function() {
 
     # 2. Individual PK parameters (reference mosquito weight 3.4 mg = 3.4e-6 kg)
     wt_ratio <- WT / 3.4e-6
-    fcentral <- exp(lfcentral + etalfcentral + iov_fcentral) * wt_ratio^e_wt_fcentral
-    kel <- exp(lkel + etalkel) * wt_ratio^e_wt_kel
-    tlag <- exp(ltlag) + e_conmed_rtv_tlag * CONMED_RTV
+    fcentral <- exp(lfcentral + etalfcentral + iov_fcentral) * wt_ratio^cov_wt_fcentral
+    kel <- exp(lkel + etalkel) * wt_ratio^cov_wt_kel
+    tlag <- exp(ltlag) + cov_conmed_rtv_tlag * CONMED_RTV
 
     # 3. One-compartment zero-order elimination after lag time tlag
     # mtime(t_elim) places an exact solver event at t = tlag; smooth Michaelis-Menten

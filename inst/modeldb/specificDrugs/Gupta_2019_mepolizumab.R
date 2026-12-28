@@ -102,8 +102,8 @@ Gupta_2019_mepolizumab <- function() {
     lfdepot <- fixed(log(0.76));         label("Subcutaneous absolute bioavailability, from adult meta-analysis (fraction)")                # EMA/CHMP/547698/2018 Table 3 'F(%)' fixed to meta-analysis 76% (95% CI 71-79; EMA/CHMP/672504/2015 Table 12: 0.76)
 
     # Estimated allometric body-weight exponents (EMA/CHMP/547698/2018 Table 4; Gupta 2019 Table 2)
-    e_wt_cl_q  <- 0.8443; label("Allometric body-weight exponent on clearance and inter-compartmental clearance (unitless)") # EMA/CHMP/547698/2018 Table 4 'CL (BWT) allometric exponent' 0.8443 (SE 0.09775, 95% CI 0.6456-1.0429; Gupta Table 2: 0.84)
-    e_wt_vc_vp <- 0.7215; label("Allometric body-weight exponent on central and peripheral volumes (unitless)")              # EMA/CHMP/547698/2018 Table 4 'V (BWT) allometric exponent' 0.7215 (SE 0.07874, 95% CI 0.5615-0.8815; Gupta Table 2: 0.72)
+    cov_wt_cl_q  <- 0.8443; label("Allometric body-weight exponent on clearance and inter-compartmental clearance (unitless)") # EMA/CHMP/547698/2018 Table 4 'CL (BWT) allometric exponent' 0.8443 (SE 0.09775, 95% CI 0.6456-1.0429; Gupta Table 2: 0.84)
+    cov_wt_vc_vp <- 0.7215; label("Allometric body-weight exponent on central and peripheral volumes (unitless)")              # EMA/CHMP/547698/2018 Table 4 'V (BWT) allometric exponent' 0.7215 (SE 0.07874, 95% CI 0.5615-0.8815; Gupta Table 2: 0.72)
 
     # Inter-individual variability (variance on log-CL; single random effect retained by BIC)
     etalcl ~ 0.02388 # EMA/CHMP/547698/2018 Table 4 'BSV (CL)' variance 0.02388 (SE 0.006253, 95% CI 0.01117-0.03658); Gupta 2019 Table 2 reports 15.5% CV (sqrt(0.02388) = 15.45%, sqrt(exp(0.02388)-1) = 15.55%)
@@ -114,10 +114,10 @@ Gupta_2019_mepolizumab <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lk12) * exp(lvc) * (WT / 70)^e_wt_cl_q
-    vp <- (exp(lk12) / exp(lk21)) * exp(lvc) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lk12) * exp(lvc) * (WT / 70)^cov_wt_cl_q
+    vp <- (exp(lk12) / exp(lk21)) * exp(lvc) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

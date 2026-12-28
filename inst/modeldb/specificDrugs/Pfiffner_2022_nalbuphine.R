@@ -156,8 +156,8 @@ Pfiffner_2022_nalbuphine <- function() {
 
     # Allometric weight scaling exponents, centered on 5 kg (Methods
     # 'Covariate Analysis' and Supplement 1 'Code Final Model').
-    e_wt_cl_q <- fixed(0.75);     label("Allometric body-weight exponent on CL and Q (unitless)")                   # Pfiffner 2022 Methods 'fixed exponents of 0.75 and 1'; Supplement 1 '(WEIGHT/5)^0.75'
-    e_wt_vc   <- fixed(1);        label("Allometric body-weight exponent on V1 (unitless)")                         # Pfiffner 2022 Methods 'fixed exponents of 0.75 and 1'; Supplement 1 '(WEIGHT/5)^1'
+    cov_wt_cl_q <- fixed(0.75);     label("Allometric body-weight exponent on CL and Q (unitless)")                   # Pfiffner 2022 Methods 'fixed exponents of 0.75 and 1'; Supplement 1 '(WEIGHT/5)^0.75'
+    cov_wt_vc   <- fixed(1);        label("Allometric body-weight exponent on V1 (unitless)")                         # Pfiffner 2022 Methods 'fixed exponents of 0.75 and 1'; Supplement 1 '(WEIGHT/5)^1'
 
     # Inter-individual variability (Pfiffner 2022 Table 2 Primary analysis).
     # Table 2 reports omega (the SD of the log-normal random effect) alongside
@@ -181,10 +181,10 @@ Pfiffner_2022_nalbuphine <- function() {
     # prose; documented in vignette Assumptions and deviations).
     fdepot <- exp(lfdepot)
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (WT / 5)^e_wt_cl_q
+    cl     <- exp(lcl + etalcl) * (WT / 5)^cov_wt_cl_q
     vc_tv  <- exp(lvc + etalvc)
-    vc     <- vc_tv * (WT / 5)^e_wt_vc
-    q      <- exp(lq) * (WT / 5)^e_wt_cl_q
+    vc     <- vc_tv * (WT / 5)^cov_wt_vc
+    q      <- exp(lq) * (WT / 5)^cov_wt_cl_q
     vp     <- vc_tv * exp(lvp_ratio)
 
     # Micro-constants (Supplement 1: k = CLwt/V1wt, k12 = Qwt/V1wt, k21 = Qwt/V2wt)

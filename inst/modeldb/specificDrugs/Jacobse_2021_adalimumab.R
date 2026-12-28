@@ -35,7 +35,7 @@ Jacobse_2021_adalimumab <- function() {
       units              = "years",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Power relationship on CL centred around 23 years: (AGE / 23)^e_age_cl (Table 3 footnote a).",
+      notes              = "Power relationship on CL centred around 23 years: (AGE / 23)^cov_age_cl (Table 3 footnote a).",
       source_name        = "age"
     ),
     WT = list(
@@ -43,7 +43,7 @@ Jacobse_2021_adalimumab <- function() {
       units              = "kg",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Power relationship on CL centred around 70 kg: (WT / 70)^e_wt_cl (Table 3 footnote b).",
+      notes              = "Power relationship on CL centred around 70 kg: (WT / 70)^cov_wt_cl (Table 3 footnote b).",
       source_name        = "weight"
     ),
     ADA_TITER = list(
@@ -54,7 +54,7 @@ Jacobse_2021_adalimumab <- function() {
       notes              = paste(
         "Time-varying anti-adalimumab antibody level measured by radioimmunoassay",
         "(LOD = 12 AU/mL; Methods). Zero-encoding convention: 0 AU/mL for",
-        "ADA-negative / below-LOD records so (1 + e_ada_titer_cl_i * ADA_TITER) = 1",
+        "ADA-negative / below-LOD records so (1 + cov_ada_titer_cl_i * ADA_TITER) = 1",
         "(Methods 'Population PK modelling', Figure 3A-C)."
       ),
       source_name        = "TITRE"
@@ -142,13 +142,13 @@ Jacobse_2021_adalimumab <- function() {
     lcl       <- log(0.36);  label("Apparent clearance CL/F at 23 years, 70 kg, ADA titre 0 for s.c. reference (L/day)") # Table 3: CL = 0.36 L/d (RSE 4.31%)
 
     # Covariate effects on CL
-    e_age_cl       <- -0.70; label("Power exponent of age on clearance centred at 23 years (unitless)")                 # Table 3: CL-age exponent = -0.70 (RSE 24.3%), footnote a: centred around 23 years
-    e_wt_cl        <- 0.68;  label("Power exponent of body weight on clearance centred at 70 kg (unitless)")            # Table 3: CL-weight exponent = 0.68 (RSE 36.7%), footnote b: centred around 70 kg
-    e_ada_titer_cl <- 0.064; label("Linear slope of time-varying anti-adalimumab antibody titre on CL, per AU/mL (unitless)") # Table 3: TITRE-slope = 0.064 (RSE 25.1%); Methods: CL = TVCL * (1 + TITRE-slope * TITRE)
+    cov_age_cl       <- -0.70; label("Power exponent of age on clearance centred at 23 years (unitless)")                 # Table 3: CL-age exponent = -0.70 (RSE 24.3%), footnote a: centred around 23 years
+    cov_wt_cl        <- 0.68;  label("Power exponent of body weight on clearance centred at 70 kg (unitless)")            # Table 3: CL-weight exponent = 0.68 (RSE 36.7%), footnote b: centred around 70 kg
+    cov_ada_titer_cl <- 0.064; label("Linear slope of time-varying anti-adalimumab antibody titre on CL, per AU/mL (unitless)") # Table 3: TITRE-slope = 0.064 (RSE 25.1%); Methods: CL = TVCL * (1 + TITRE-slope * TITRE)
 
     # Interindividual variability (log-transformed IIV; Methods 'Population PK modelling')
     etalvc            ~ 0.069  # Table 3: omega^2 volume of distribution central = 0.069 (RSE 31.2%, shrinkage 0.56%)
-    etae_ada_titer_cl ~ 0.537  # Table 3: omega^2 TITRE-slope = 0.537 (RSE 37.1%, shrinkage 28.3%)
+    etacov_ada_titer_cl ~ 0.537  # Table 3: omega^2 TITRE-slope = 0.537 (RSE 37.1%, shrinkage 28.3%)
 
     # Residual variability (Table 3 reports proportional error variance sigma^2 = 0.054)
     propSd <- sqrt(0.054); label("Proportional residual error SD (fraction)")                                           # Table 3: sigma^2 proportional residual error = 0.054 (RSE 13.9%); SD = sqrt(0.054) = 0.2324
@@ -170,9 +170,9 @@ Jacobse_2021_adalimumab <- function() {
     }
 
     # 2. Individual PK parameters
-    e_ada_titer_cl_i <- e_ada_titer_cl * exp(etae_ada_titer_cl)
-    cl <- exp(lcl) * (AGE / 23)^e_age_cl * (WT / 70)^e_wt_cl *
-      (1 + e_ada_titer_cl_i * ADA_TITER)
+    cov_ada_titer_cl_i <- cov_ada_titer_cl * exp(etacov_ada_titer_cl)
+    cl <- exp(lcl) * (AGE / 23)^cov_age_cl * (WT / 70)^cov_wt_cl *
+      (1 + cov_ada_titer_cl_i * ADA_TITER)
     vc <- exp(lvc + etalvc)
 
     # 3. Micro-constants

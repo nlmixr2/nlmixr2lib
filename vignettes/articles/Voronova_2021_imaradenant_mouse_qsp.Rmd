@@ -92,7 +92,7 @@ followed and every difference is noted below and in *Assumptions and deviations*
 | `kel_mab` | `0.1` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `kelmab = 0.1` (Table S2 prints `0.15`) |
 | `kd_mab` | `30` nM | fixed (Kosinsky 2018) | Table S2 `KD`; `A2A_clean_tv_sim.txt` `Kd1` |
 | `lrbase_tumor` | `log(2.0545)` uL | estimated (RSE 31.7%) | `populationParameters.txt` `TVin_pop`; Table S2 `2.05` |
-| `e_tumtp_mca205_rbase_tumor` | `0.69` | fixed | `populationParameters.txt` `beta_TVin_Model_MCA205`; Table S2 `0.69` |
+| `cov_tumtp_mca205_rbase_tumor` | `0.69` | fixed | `populationParameters.txt` `beta_TVin_Model_MCA205`; Table S2 `0.69` |
 | `tvmax_tumor` | `3500` uL | fixed (assumed) | `populationParameters.txt` `TVmax_pop`; Table S2 `TVmax` |
 | `kdeath_spont` | `0.01` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `d`; Table S2 `d0` |
 | `lr_tumor` | `log(0.5217)` 1/day | estimated (RSE 10.0%) | `populationParameters.txt` `r_pop`; Table S2 `0.522` |
@@ -100,20 +100,20 @@ followed and every difference is noted below and in *Assumptions and deviations*
 | `beff` | `0.001` 1/(day*cell) | fixed (Kosinsky 2018) | `populationParameters.txt` `beff_pop`; Table S2 `bef` |
 | `lkln` | `log(209.674)` cells/day | estimated (RSE 5.47%) | `populationParameters.txt` `kLn_pop`; Table S2 `210` |
 | `lsl` | `log(4.5558)` uL/day | estimated (RSE 24.3%) | `populationParameters.txt` `sL_pop`; Table S2 `4.56` (CIV151 ref) |
-| `e_study_civ226_sl`, `e_study_civ227_sl`, `e_study_civ258_sl` | `-0.7375`, `-0.7470`, `0.2613` | estimated (RSE 15.8%, 15.2%, 31.5%) | `populationParameters.txt` `beta_sL_Study_*`; Table S2 |
+| `cov_study_civ226_sl`, `cov_study_civ227_sl`, `cov_study_civ258_sl` | `-0.7375`, `-0.7470`, `0.2613` | estimated (RSE 15.8%, 15.2%, 31.5%) | `populationParameters.txt` `beta_sL_Study_*`; Table S2 |
 | `ag_norm` | `1` | fixed | `A2A_clean_tv_sim.txt` `Ag_fl = 1`; Table S2 `Ag_norm = 1` |
 | `kpdl1` | `1.0` 1/day | fixed (Kosinsky 2018) | Table S2 `kpdl`; implicit unit rate in `A2A_clean_tv_sim.txt` |
 | `lkp_pdl1` | `log(1279.917)` cells | estimated (RSE 32.5%) | `populationParameters.txt` `Kp_pop` (Table S2 prints initial value `478`) |
 | `kto_ado` | `1.0` 1/day | fixed (assumed) | Table S2 `kado`; `A2A_clean_tv_sim.txt` `km_to` |
 | `lvado` | `log(100000)` nM | fixed | `populationParameters.txt` `Vado_pop` (= `100 uM`, Table S2) |
-| `e_tumtp_mc38_vado`, `e_tumtp_mca205_vado` | `-0.5`, `-3` | fixed | `populationParameters.txt` `beta_Vado_Model_*`; Table S2 |
+| `cov_tumtp_mc38_vado`, `cov_tumtp_mca205_vado` | `-0.5`, `-3` | fixed | `populationParameters.txt` `beta_Vado_Model_*`; Table S2 |
 | `kado_tumor` | `80` uL | fixed | `populationParameters.txt` `Kado_pop` (omitted from Table S2) |
 | `scf_ado` | `1` | fixed | `populationParameters.txt` `sCf_pop`; Table S2 `scF_Ado` |
 | `kd_ado` | `1182` nM | fixed (in vitro MLE) | `A2A_clean_tv_sim.txt` `Kd_ado` (= `1.182 uM`, Table S2) |
 | `vmax_supr` | `0.7` | fixed | `A2A_clean_tv_sim.txt` `Vmax_supr = 0.7` (Table S2 prints `Fmax_A2Rs = 1`) |
 | `lic50_a2ar` | `log(1.8232)` | estimated (RSE 39.3%) | `populationParameters.txt` `IC50_pop` (omitted from Table S2) |
 | `lsr` | `log(57.052)` uL/day | estimated (RSE 38.5%) | `populationParameters.txt` `sR_pop`; Table S2 `57.1` (CT26 ref) |
-| `e_tumtp_mc38_sr`, `e_tumtp_mca205_sr` | `-0.1555`, `0.5308` | estimated (RSE 53.8%, 15.6%) | `populationParameters.txt` `beta_sR_Model_*`; Table S2 |
+| `cov_tumtp_mc38_sr`, `cov_tumtp_mca205_sr` | `-0.1555`, `0.5308` | estimated (RSE 53.8%, 15.6%) | `populationParameters.txt` `beta_sR_Model_*`; Table S2 |
 | `cd73_block`, `isc_block`, `vacc_boost`, `act_boost` | `0`, `0`, `0`, `0` | fixed (switches) | `A2A_clean_tv_sim.txt` `cd73`, `cytost`, `vacc`, `act` (Figure 4C scenarios) |
 | `etalsl`, `etalsr` | `0.10383`, `0.01872` (var) | estimated (SD RSE 7.47%, 29.4%) | `populationParameters.txt` `omega_sL = 0.3222`, `omega_sR = 0.1368` squared |
 | `propSd_tumor` | `0.2709` | estimated (RSE 3.02%) | `populationParameters.txt` `b1`; Table S2 `b = 0.271` |

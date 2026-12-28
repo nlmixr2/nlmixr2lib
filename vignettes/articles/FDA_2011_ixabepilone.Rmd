@@ -70,7 +70,7 @@ packaged.
 | `lvc` | 18.3 L | Table 6, 'VC [L]' |
 | `lq` | 79.0 L/h | Table 6, 'Q [L/h]' |
 | `lvp` | 432 L | Table 6, 'VP [L]' |
-| `e_bsa_cl` | 1.01 | Table 6, 'CL~BSA' |
+| `cov_bsa_cl` | 1.01 | Table 6, 'CL~BSA' |
 | `etalcl` | 0.127 (SD 0.356) | Table 6, 'omega2 CL' |
 | `etalvc` | 0.219 (SD 0.468) | Table 6, 'omega2 VC' |
 | `etalq` | 0.427 (SD 0.653) | Table 6, 'omega2 Q' |

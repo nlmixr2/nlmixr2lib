@@ -128,13 +128,13 @@ Jamois_2021_rituximab <- function() {
 
     # Covariate effects (Table 1; functional forms from Supplementary Table S2
     # and confirmed by Table S3).
-    e_age_vc <- 0.211; label("Power exponent of (AGE/60) on VC (unitless)") # Table 1 theta11 VC,AGE = 0.211 (RSE 23.9%)
-    e_age_ka <- -2.40; label("Power exponent of (max(AGE, 60)/60) on ka (unitless)") # Table 1 theta12 ka,AGE = -2.40 (RSE 22.1%); Table S2 AGE1 = max(AGE, 60)
-    e_bsa_cl_q <- 1.54; label("Power exponent of (BSA/1.9) on CL_inf, CL_T, and Q (unitless)") # Table 1 theta13 CL_BSA = CL_T,BSA = Q_BSA = 1.54 (RSE 8.25%)
-    e_bsa_vc_vp <- 1.25; label("Power exponent of (BSA/1.9) on VC and VP (unitless)") # Table 1 theta14 VC,BSA = VP,BSA = 1.25 (RSE 4.69%)
-    e_tumsz_cl_exp_kdes <- -0.424; label("Power exponent of (TUMSZ/4420) on k_des (unitless)") # Table 1 theta18 k_des,BSIZ = -0.424 (RSE 17.4%)
-    e_tumsz_cl_exp_component <- 0.355; label("Power exponent of (TUMSZ/4420) on CL_T (unitless)") # Table 1 theta19 CL_T,BSIZ = 0.355 (RSE 20.2%)
-    e_blbcell_cl_exp_component <- 0.683; label("Power exponent of max(1, BLBCELL/74) on CL_T (unitless)") # Table 1 theta20 CL_T,B-cell = 0.683 (RSE 12.1%)
+    cov_age_vc <- 0.211; label("Power exponent of (AGE/60) on VC (unitless)") # Table 1 theta11 VC,AGE = 0.211 (RSE 23.9%)
+    cov_age_ka <- -2.40; label("Power exponent of (max(AGE, 60)/60) on ka (unitless)") # Table 1 theta12 ka,AGE = -2.40 (RSE 22.1%); Table S2 AGE1 = max(AGE, 60)
+    cov_bsa_cl_q <- 1.54; label("Power exponent of (BSA/1.9) on CL_inf, CL_T, and Q (unitless)") # Table 1 theta13 CL_BSA = CL_T,BSA = Q_BSA = 1.54 (RSE 8.25%)
+    cov_bsa_vc_vp <- 1.25; label("Power exponent of (BSA/1.9) on VC and VP (unitless)") # Table 1 theta14 VC,BSA = VP,BSA = 1.25 (RSE 4.69%)
+    cov_tumsz_cl_exp_kdes <- -0.424; label("Power exponent of (TUMSZ/4420) on k_des (unitless)") # Table 1 theta18 k_des,BSIZ = -0.424 (RSE 17.4%)
+    cov_tumsz_cl_exp_component <- 0.355; label("Power exponent of (TUMSZ/4420) on CL_T (unitless)") # Table 1 theta19 CL_T,BSIZ = 0.355 (RSE 20.2%)
+    cov_blbcell_cl_exp_component <- 0.683; label("Power exponent of max(1, BLBCELL/74) on CL_T (unitless)") # Table 1 theta20 CL_T,B-cell = 0.683 (RSE 12.1%)
 
     # Residual error (Table 1; Supplementary Methods Eq. 2 and Table S2 $ERROR).
     # Log-scale SD W = (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV),
@@ -164,18 +164,18 @@ Jamois_2021_rituximab <- function() {
       bbcer <- BLBCELL / 74
     }
 
-    clbsa <- (BSA / 1.9)^e_bsa_cl_q
-    vbsa <- (BSA / 1.9)^e_bsa_vc_vp
+    clbsa <- (BSA / 1.9)^cov_bsa_cl_q
+    vbsa <- (BSA / 1.9)^cov_bsa_vc_vp
 
     # Individual parameters (Supplementary Table S2 $PK)
-    cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes) * (TUMSZ / 4420)^e_tumsz_cl_exp_kdes
+    cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes) * (TUMSZ / 4420)^cov_tumsz_cl_exp_kdes
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      clbsa * (TUMSZ / 4420)^e_tumsz_cl_exp_component * bbcer^e_blbcell_cl_exp_component
+      clbsa * (TUMSZ / 4420)^cov_tumsz_cl_exp_component * bbcer^cov_blbcell_cl_exp_component
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * clbsa
-    vc <- exp(lvc + etalvc) * vbsa * (AGE / 60)^e_age_vc
+    vc <- exp(lvc + etalvc) * vbsa * (AGE / 60)^cov_age_vc
     vp <- exp(lvp) * vbsa
     q <- exp(lq) * clbsa
-    ka <- exp(lka + etalka) * (age_ka / 60)^e_age_ka
+    ka <- exp(lka + etalka) * (age_ka / 60)^cov_age_ka
     fdepot <- exp(lfdepot)
     kirrev <- exp(lkirrev)
     vmax <- exp(lvmax)

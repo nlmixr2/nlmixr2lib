@@ -86,7 +86,7 @@ Gupta_2022b_mobocertinib_vomiting <- function() {
     logit_ref_vomiting <- -0.7234; label("Logit of the probability of grade >= 1 vomiting at CAV = 0 (unitless)") # derived: Table S2 Vomiting 'grade >= 1' predicted rate 40.8 percent at 160 mg and 38.9 percent at 120 mg; no printed value exists
     logit_ref_vomiting_grade2 <- -2.2264; label("Logit of the probability of grade >= 2 vomiting at CAV = 0 (unitless)") # derived: Table S2 Vomiting 'grade >= 2' predicted rate 13.3 percent at 160 mg and 12.4 percent at 120 mg; no printed value exists
     logit_ref_vomiting_grade3 <- -3.9356; label("Logit of the probability of grade >= 3 vomiting at CAV = 0 (unitless)") # derived: Table S2 Vomiting 'grade >= 3' predicted rate 2.7 percent at 160 mg and 2.5 percent at 120 mg; no printed value exists
-    e_cav_logit <- 0.0001066; label("Log-odds of a higher vomiting grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Vomiting odds ratio 0.92 (95% CI 0.76-1.11), p = 0.402 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
+    cov_cav_logit <- 0.0001066; label("Log-odds of a higher vomiting grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Vomiting odds ratio 0.92 (95% CI 0.76-1.11), p = 0.402 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting; the source likelihood is ordered categorical (fraction)") # not from source; see vignette Assumptions and deviations
@@ -98,9 +98,9 @@ Gupta_2022b_mobocertinib_vomiting <- function() {
     # Cumulative probabilities of a worst grade of at least k. One slope for
     # all thresholds, so the curves never cross and per-grade probabilities
     # are the differences of successive outputs.
-    prob_vomiting <- expit(logit_ref_vomiting + e_cav_logit * CAV)
-    prob_vomiting_grade2 <- expit(logit_ref_vomiting_grade2 + e_cav_logit * CAV)
-    prob_vomiting_grade3 <- expit(logit_ref_vomiting_grade3 + e_cav_logit * CAV)
+    prob_vomiting <- expit(logit_ref_vomiting + cov_cav_logit * CAV)
+    prob_vomiting_grade2 <- expit(logit_ref_vomiting_grade2 + cov_cav_logit * CAV)
+    prob_vomiting_grade3 <- expit(logit_ref_vomiting_grade3 + cov_cav_logit * CAV)
 
     prob_vomiting ~ add(addSd_prob_vomiting)
     prob_vomiting_grade2 ~ add(addSd_prob_vomiting_grade2)

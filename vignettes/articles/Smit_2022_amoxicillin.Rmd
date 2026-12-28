@@ -66,9 +66,9 @@ Every `ini()` value carries an in-file comment naming its source in
 | `lcl` (CLpop) | `log(17.2)` L/h | Table 2 |
 | `lvc` (Vd,pop) | `log(56.6)` L | Table 2 |
 | `lfdepot` (F) | `log(0.498)` | Table 2 (F 49.8%) |
-| `e_wt_cl` | `fixed(0.75)` | Table 2 equation `CLi = CLpop x (WT/70)^0.75 x (CKD-EPI/94)` |
-| `e_wt_vc` | `fixed(0.75)` | Table 2 equation `Vd,i = Vd,pop x (WT/70)^0.75` |
-| `e_crcl_cl` | `fixed(1)` | Results 3.2 (beta CKD-EPI fixed to one) and Table 2 equation; Supplement Table S1 |
+| `cov_wt_cl` | `fixed(0.75)` | Table 2 equation `CLi = CLpop x (WT/70)^0.75 x (CKD-EPI/94)` |
+| `cov_wt_vc` | `fixed(0.75)` | Table 2 equation `Vd,i = Vd,pop x (WT/70)^0.75` |
+| `cov_crcl_cl` | `fixed(1)` | Results 3.2 (beta CKD-EPI fixed to one) and Table 2 equation; Supplement Table S1 |
 | Reference weight 70 kg, reference CKD-EPI 94 mL/min/1.73 m^2 | n/a | Table 2 equations; Methods 2.2 Equation (1) (median normalisation) |
 | `etalka` | `fixed(0.04)` (omega 0.2 SD) | Table 2 (omega Ka 0.2 FIX) |
 | `etalcl` | `0.231361` (omega 0.481 SD) | Table 2 |
@@ -395,7 +395,7 @@ well short of steady state.
   printed equation is followed (exponent 0.75, fixed).
 - **CKD-EPI exponent fixed to 1.** The estimated exponent was 1.20 (Supplement
   Table S1); the final model fixes it to 1 (Results 3.2), encoded as
-  `e_crcl_cl <- fixed(1)`. CKD-EPI is the 2009 creatinine equation (source
+  `cov_crcl_cl <- fixed(1)`. CKD-EPI is the 2009 creatinine equation (source
   reference 14) and is not capped.
 - **Bioavailability.** F applies to oral doses (to `depot`) only; intravenous
   doses go to `central`. The authors caution that F and the absorption phase

@@ -60,7 +60,7 @@ Every value is from Teder 2021 Table 4 unless stated otherwise.
 | `lq` (Q20) | log(4.60) L/h | Table 4 |
 | `lvp2` (V3) | log(8.62) L | Table 4 |
 | `lq2` (Q3) | log(43.8) L/h | Table 4 |
-| `e_tbi_vc`, `e_tbi_cl`, `e_tbi_ka`, `e_tbi_vp`, `e_tbi_q` (Theta1-Theta5) | 1.59, 1.99, 2.63, 2.07, 2.16 | Table 4 (`P = P0 * Theta^brain`) |
+| `cov_tbi_vc`, `cov_tbi_cl`, `cov_tbi_ka`, `cov_tbi_vp`, `cov_tbi_q` (Theta1-Theta5) | 1.59, 1.99, 2.63, 2.07, 2.16 | Table 4 (`P = P0 * Theta^brain`) |
 | IIV on V, CL, KA, V2, Q2, V3, Q3 | 56.3, 56.8, 110, 66.9, 63.2, 52.1, 55.2 (`sqrt(omega) * 100`) | Table 4, footnote a |
 | IIV on logit F | 46.1 (`sqrt(omega) * 100`, an SD on the logit scale) | Table 4, footnote a |
 | `propSd_Cc_iv`, `addSd_Cc_iv` | 0.034, 0.3 mg/L | Table 4 residual variability |

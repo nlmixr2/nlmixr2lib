@@ -69,9 +69,9 @@ every parameter and equation trace in one place.
 | `lvc` (VC) | `log(3.07)` L (`3070` mL; RSE 9.30%) | Supplemental Table S1 (Fixed effects) |
 | `lvp` (VP) | `log(4.16)` L (`4160` mL; RSE 3.59%) | Supplemental Table S1 (Fixed effects) |
 | `lq` (Q) | `log(0.317)` L/day (`317` mL/day; RSE 4.85%) | Supplemental Table S1 (Fixed effects) |
-| `e_bsa_cl_vc` | `0.952` (RSE 19.6%), ref BSA `1.84` m^2 | Supplemental Table S1; Supplemental Figure S1 caption; Table 1 |
-| `e_bsa_q_vp` | `1.48` (RSE 12.7%), ref BSA `1.84` m^2 | Supplemental Table S1; Table 1 |
-| `e_ada_pos_cl` | `1.38` (RSE 9.9%) | Supplemental Table S1 (Effect of ADAs on CL) |
+| `cov_bsa_cl_vc` | `0.952` (RSE 19.6%), ref BSA `1.84` m^2 | Supplemental Table S1; Supplemental Figure S1 caption; Table 1 |
+| `cov_bsa_q_vp` | `1.48` (RSE 12.7%), ref BSA `1.84` m^2 | Supplemental Table S1; Table 1 |
+| `cov_ada_pos_cl` | `1.38` (RSE 9.9%) | Supplemental Table S1 (Effect of ADAs on CL) |
 | `etalcl` | `0.11869` (`log(0.355^2 + 1)`) | Supplemental Table S1: CL CV% = 35.5% (RSE 15.4%) |
 | `etalvc` | `0.03961` (`log(0.201^2 + 1)`) | Supplemental Table S1: VC CV% = 20.1% (RSE 50.4%) |
 | `etalvp` | `0.05375` (`log(0.235^2 + 1)`) | Supplemental Table S1: VP CV% = 23.5% (RSE 18.6%) |

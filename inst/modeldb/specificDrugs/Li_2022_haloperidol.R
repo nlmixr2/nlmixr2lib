@@ -29,7 +29,7 @@ Li_2022_haloperidol <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-varying (one value per data record in the NONMEM data set).",
-        "Enters clearance as (CRP / 131)^e_crp_cl. The centring value",
+        "Enters clearance as (CRP / 131)^cov_crp_cl. The centring value",
         "131 mg/L is the one coded in Supplementary File B ($PK",
         "COV = (CRP/131)**THETA(4)); the Methods describe it as the median",
         "CRP, and it differs from the admission median of 171 mg/L in",
@@ -138,7 +138,7 @@ Li_2022_haloperidol <- function() {
     lcl <- log(51.7); label("Clearance at CRP = 131 mg/L (L/h)") # Table 2 final model CL = 51.7 L/h (RSE 12%)
     lvc <- log(1490); label("Volume of distribution (L)") # Table 2 final model Vd = 1490 L (RSE 31%)
 
-    e_crp_cl <- -0.23; label("Power exponent of (CRP / 131 mg/L) on clearance (unitless)") # Table 2 final model CRP = -0.23 (RSE 50%); Supplementary File B THETA(4)
+    cov_crp_cl <- -0.23; label("Power exponent of (CRP / 131 mg/L) on clearance (unitless)") # Table 2 final model CRP = -0.23 (RSE 50%); Supplementary File B THETA(4)
 
     # Table 2 final model IIV-CL 29.9% (RSE 27%, shrinkage 24%); the paper
     # does not define the percentage, so it is read as a CV of a log-normal eta.
@@ -148,7 +148,7 @@ Li_2022_haloperidol <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRP / 131)^e_crp_cl
+    cl <- exp(lcl + etalcl) * (CRP / 131)^cov_crp_cl
     vc <- exp(lvc)
     kel <- cl / vc
 

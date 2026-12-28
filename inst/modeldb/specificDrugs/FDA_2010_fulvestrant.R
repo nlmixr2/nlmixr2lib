@@ -87,8 +87,8 @@ FDA_2010_fulvestrant <- function() {
     lvp <- fixed(log(35700)); label("Apparent peripheral volume of distribution (L)")          # Table 3 (PDF p. 167) & Table 6 Model 7 (PDF p. 181): V2/F = 35700 L; confirmed fixed in Reviewer Comment 3 (PDF p. 178)
 
     # Body-weight power exponents (reference weight 61 kg, Pharmacometrics Review Section 3.1.4, p. 9; PDF p. 180)
-    e_wt_cl <- 0.49; label("Body weight power exponent on apparent clearance (unitless)")      # Table 3 (PDF p. 167) & Table 6 Model 7 (PDF p. 181): CLWT = 0.49 (estimated)
-    e_wt_vc <- 1;    label("Body weight power exponent on apparent central volume (unitless)") # Table 3 (PDF p. 167): V1WT = 1; Table 5 & Table 6 Model 7 (PDF pp. 180-181): V2WT = 1 (estimated; cf. Model 8 where fixed)
+    cov_wt_cl <- 0.49; label("Body weight power exponent on apparent clearance (unitless)")      # Table 3 (PDF p. 167) & Table 6 Model 7 (PDF p. 181): CLWT = 0.49 (estimated)
+    cov_wt_vc <- 1;    label("Body weight power exponent on apparent central volume (unitless)") # Table 3 (PDF p. 167): V1WT = 1; Table 5 & Table 6 Model 7 (PDF pp. 180-181): V2WT = 1 (estimated; cf. Model 8 where fixed)
 
     # Correlated inter-individual variability: omega^2 = log(CV^2 + 1), cov = r * sqrt(var_cl * var_vc)
     # Table 3 (PDF p. 167) & Table 6 Model 7 (PDF p. 181): IIV(CL/F) = 36.2% (var = 0.123140),
@@ -101,8 +101,8 @@ FDA_2010_fulvestrant <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 61)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 61)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 61)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 61)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

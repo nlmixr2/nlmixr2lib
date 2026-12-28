@@ -77,7 +77,7 @@ collects all equations and parameters in one place.
 | Categorical covariate model `mu_pop = 2.96 * (1 + theta_Combo)` | n/a | Methods Eq. 10; Results "Model Establishment", Eq. 11 |
 | `lsigma_pfs` (`sigma`, log-normal scale) | `log(0.999)` | Table 2, row `sigma` = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083) |
 | `lmu_pfs` (`mu`, combination therapy reference) | `log(2.96)` | Table 2, row `mu` = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11 |
-| `e_mono_mu_pfs` (`theta_Combo`, monotherapy shift) | `-0.215` | Table 2, row `Combo on mu` = -0.215 (SE 22.3%, bootstrap median -0.213) and Eq. 11 |
+| `cov_mono_mu_pfs` (`theta_Combo`, monotherapy shift) | `-0.215` | Table 2, row `Combo on mu` = -0.215 (SE 22.3%, bootstrap median -0.213) and Eq. 11 |
 | `eta_study_lsigma_pfs` (between-study variance on `log(sigma)`) | `0.142^2 = 0.020164` | Table 2, row `eta(sigma)` = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD scale verified against Figure S4 |
 | `eta_study_lmu_pfs` (between-study variance on `log(mu)`) | `0.159^2 = 0.025281` | Table 2, row `eta(mu)` = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD scale verified against Figure S4 |
 | `addSd` (unit-SE additive residual SD multiplier) | `1.241` | Table 2, row `eps(add)` = 1.241 (SE 20.4%, bootstrap 1.200, 95% CI 0.456-1.694) |
@@ -93,7 +93,7 @@ theta <- mod$theta
 published_theta <- c(
   lsigma_pfs    = log(0.999),
   lmu_pfs       = log(2.96),
-  e_mono_mu_pfs = -0.215,
+  cov_mono_mu_pfs = -0.215,
   addSd         = 1.241,
   propSd        = 0.429
 )

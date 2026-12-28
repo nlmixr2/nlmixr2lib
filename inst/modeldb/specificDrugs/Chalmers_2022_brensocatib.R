@@ -93,15 +93,15 @@ Chalmers_2022_brensocatib <- function() {
     label("Transit and absorption rate constant, fed dosing (1/h)") # Table 2 'ktr,fed, 1/h' 9.96
 
     # ---- Allometric exponents (not printed; see covariateData$WT notes) ----
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on WT/70 for CL/F and CLd/F (unitless)") # Simulation equation (WTKG/70)^0.75 on CL/F; standard value assumed for CLd/F
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)") # Standard allometric value assumed; Table 2 units 'L/70 kg'
 
     # ---- Covariate effects ----
-    e_crcl_cl <- 0.276
+    cov_crcl_cl <- 0.276
     label("Power exponent on CRCL/75.2 for CL/F (unitless)") # Table 2 'CL/F: CLcr, power' 0.276
-    e_age_vc <- 0.396
+    cov_age_vc <- 0.396
     label("Power exponent on AGE/60 for Vc/F (unitless)") # Table 2 'Vc/F: age, power' 0.396
 
     # ---- Between-subject variability (variances of log-normal etas) ----
@@ -116,10 +116,10 @@ Chalmers_2022_brensocatib <- function() {
 
   model({
     # 1. Covariate factors
-    cov_cl <- (WT / 70)^e_wt_cl_q * (CRCL / 75.2)^e_crcl_cl
-    cov_vc <- (WT / 70)^e_wt_vc_vp * (AGE / 60)^e_age_vc
-    cov_q <- (WT / 70)^e_wt_cl_q
-    cov_vp <- (WT / 70)^e_wt_vc_vp
+    cov_cl <- (WT / 70)^cov_wt_cl_q * (CRCL / 75.2)^cov_crcl_cl
+    cov_vc <- (WT / 70)^cov_wt_vc_vp * (AGE / 60)^cov_age_vc
+    cov_q <- (WT / 70)^cov_wt_cl_q
+    cov_vp <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * cov_cl

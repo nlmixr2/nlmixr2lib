@@ -70,20 +70,20 @@ from Table 2 and are its initial estimates, so Table 2 is used.
 | ARR: ponesimod mean (`lrbase_ponesimod`) | 0.174 relapses/year | Table 2; ARR THETA(1) |
 | ARR: teriflunomide mean (`lrbase_teriflunomide`) | 0.226 relapses/year | Table 2; ARR THETA(2) |
 | ARR: overdispersion (`lovdp`) | 0.639 | Table 2; ARR THETA(3) |
-| ARR: CUAL slope (`e_cual_rbase`) | 0.0801 per lesion/year | Table 2; ARR THETA(4) |
-| ARR: EDSS on ponesimod mean (`e_edss_rbase_ponesimod`) | 31.1% per point | Table 2; ARR THETA(5) |
-| ARR: EDSS on teriflunomide mean (`e_edss_rbase_teriflunomide`) | 14.7% per point | Table 2; ARR THETA(6) |
-| ARR: previous DMT (`e_prior_dmt_rbase`) | 36.0% | Table 2; ARR THETA(7) |
-| ARR: weight on teriflunomide mean (`e_wt_rbase_teriflunomide`) | -0.895% per kg | Table 2; ARR THETA(8) |
+| ARR: CUAL slope (`cov_cual_rbase`) | 0.0801 per lesion/year | Table 2; ARR THETA(4) |
+| ARR: EDSS on ponesimod mean (`cov_edss_rbase_ponesimod`) | 31.1% per point | Table 2; ARR THETA(5) |
+| ARR: EDSS on teriflunomide mean (`cov_edss_rbase_teriflunomide`) | 14.7% per point | Table 2; ARR THETA(6) |
+| ARR: previous DMT (`cov_prior_dmt_rbase`) | 36.0% | Table 2; ARR THETA(7) |
+| ARR: weight on teriflunomide mean (`cov_wt_rbase_teriflunomide`) | -0.895% per kg | Table 2; ARR THETA(8) |
 | ARR equation `ARR = mean * (1 + (CUAL - 0.86) * slope)` | centred on median CUAL 0.86 | Results equation; ARR `$PRED` |
 | ARR covariate centring: EDSS 2.5, weight 69 kg | | Table 2 footnote; ARR `$PRED` |
 | CUAL: ponesimod mean (`lrbase_ponesimod`) | 0.874 lesions/year | Table 3; CUAL THETA(1) |
 | CUAL: teriflunomide mean (`lrbase_teriflunomide`) | 1.56 lesions/year | Table 3; CUAL THETA(2) |
 | CUAL: overdispersion (`lovdp`) | 1.98 | Table 3; CUAL THETA(3) |
-| CUAL: log AUCss slope (`e_auc_rbase`) | -0.700 | Table 3; CUAL THETA(4) |
-| CUAL: age (`e_age_rbase`) | -4.22% per year | Table 3; CUAL THETA(5) |
-| CUAL: baseline Gd+ T1 lesions (`e_t1gd_rbase`) | 55.2% per lesion | Table 3; CUAL THETA(6) |
-| CUAL: male sex, teriflunomide arm (`e_male_rbase_teriflunomide`) | 0.612 | Table 3; CUAL THETA(7) |
+| CUAL: log AUCss slope (`cov_auc_rbase`) | -0.700 | Table 3; CUAL THETA(4) |
+| CUAL: age (`cov_age_rbase`) | -4.22% per year | Table 3; CUAL THETA(5) |
+| CUAL: baseline Gd+ T1 lesions (`cov_t1gd_rbase`) | 55.2% per lesion | Table 3; CUAL THETA(6) |
+| CUAL: male sex, teriflunomide arm (`cov_male_rbase_teriflunomide`) | 0.612 | Table 3; CUAL THETA(7) |
 | CUAL equation `mean * [1 + slope * log(AUCss / 3687)]` | 3687 = median AUCss | Results equation; CUAL `$PRED` |
 | CUAL covariate centring: age 37 years, T1B 0, female reference | | CUAL `$PRED` (`SEX = 1` 'Most common') |
 | Negative binomial, size `1 / ovdp`, mean `rate * years` | | both `$PRED` blocks (`LTRM1`, `LTRM2`, `LAMB`) |
@@ -169,7 +169,7 @@ ref_events <- data.frame(
 )
 ref_sim <- rxode2::rxSolve(
   mod_cual, ref_events,
-  params = c(lrbase_ponesimod = log(1.70), e_auc_rbase = -0.958),
+  params = c(lrbase_ponesimod = log(1.70), cov_auc_rbase = -0.958),
   returnType = "data.frame"
 )
 ref_sim$cual_rate
@@ -485,7 +485,7 @@ reductions.
   early.
 * **Arm-specific parameter names.** Both OPTIMUM arms are active drugs, so the
   arm-specific means and effects name the drug (`lrbase_ponesimod`,
-  `lrbase_teriflunomide`, `e_male_rbase_teriflunomide`, ...) and are declared
+  `lrbase_teriflunomide`, `cov_male_rbase_teriflunomide`, ...) and are declared
   paper-specific, rather than using the `drug` / `placebo` stratum levels. The
   CUAL count output `cual_count` is paper-specific too and triggers the
   convention checker's non-canonical-output warning; a second model of this

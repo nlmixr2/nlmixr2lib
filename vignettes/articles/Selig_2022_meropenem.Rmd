@@ -77,12 +77,12 @@ collected below.
 | `lvc` (typical Vc at LBM = 61.7 kg) | 33.21 L (RSE 16.07%) | Table 2; Equation 13 |
 | `lq` (intercompartmental clearance Q) | 14.1 L/h (RSE 38.12%) | Table 2; Results (Base model) |
 | `lvp` (typical Vp at 0% TBSA) | 13.45 L (RSE 32.74%) | Table 2; Equation 14 |
-| `e_lbm_cl` (LBM/61.7 exponent on CL, CVVH branch) | 0.75 (fixed) | Table 2; Table S1 runs 8, 11; Equations 11-12 |
-| `e_crcl_cl` (CRCL/125 exponent on CL, no-CVVH branch) | 0.74 (RSE 20.49%) | Table 2; Equation 10 |
-| `e_cvvh_burn_cl` (fractional CL shift, burn + CVVH) | -0.16 (RSE 150%) | Table 2; Equation 5; 15.3 * 0.84 = 12.85 in Equation 11 |
-| `e_cvvh_noburn_cl` (fractional CL shift, no burn + CVVH) | -0.58 (RSE 16.74%) | Table 2; Equation 6; 15.3 * 0.42 = 6.43 in Equation 12 |
-| `e_lbm_vc` (LBM/61.7 exponent on Vc) | 1 (fixed) | Table 2; Table S1 runs 16, 20, 22; Equation 13 |
-| `e_bsa_affected_pct_vp` (linear TBSA slope on Vp) | 0.71 L/% (RSE 69.52%) | Table 2; Equation 14 |
+| `cov_lbm_cl` (LBM/61.7 exponent on CL, CVVH branch) | 0.75 (fixed) | Table 2; Table S1 runs 8, 11; Equations 11-12 |
+| `cov_crcl_cl` (CRCL/125 exponent on CL, no-CVVH branch) | 0.74 (RSE 20.49%) | Table 2; Equation 10 |
+| `cov_cvvh_burn_cl` (fractional CL shift, burn + CVVH) | -0.16 (RSE 150%) | Table 2; Equation 5; 15.3 * 0.84 = 12.85 in Equation 11 |
+| `cov_cvvh_noburn_cl` (fractional CL shift, no burn + CVVH) | -0.58 (RSE 16.74%) | Table 2; Equation 6; 15.3 * 0.42 = 6.43 in Equation 12 |
+| `cov_lbm_vc` (LBM/61.7 exponent on Vc) | 1 (fixed) | Table 2; Table S1 runs 16, 20, 22; Equation 13 |
+| `cov_bsa_affected_pct_vp` (linear TBSA slope on Vp) | 0.71 L/% (RSE 69.52%) | Table 2; Equation 14 |
 | `etalcl` (IIV variance on CL) | 0.31 (RSE 29.51%) | Table 2 (`omega2 CL`), Equation 4 |
 | `etalvc` (IIV variance on Vc) | 0.35 (RSE 34.31%) | Table 2 (`omega2 Vc`), Equation 4 |
 | `etalvp` (IIV variance on Vp) | 0.61 (RSE 46.94%) | Table 2 (`omega2 VP`), Equation 4 |

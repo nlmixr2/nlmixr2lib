@@ -80,7 +80,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_endoimp <- function() {
         "Prespecified prognostic baseline covariate (total MCS, range ",
         "0-12). Centered at the HIBISCUS I/II induction median of 9.00 ",
         "(Table S1; N = 429, range 5.00-12.0): ",
-        "e_mcs_endoimp * (SCORE_MAYO - 9.00). Statistically significant ",
+        "cov_mcs_endoimp * (SCORE_MAYO - 9.00). Statistically significant ",
         "(-0.206 log-odds per point, RSE 40%, P < 0.05; Figure 3)."
       ),
       source_name = "MCS"
@@ -94,7 +94,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_endoimp <- function() {
         "Prespecified potentially confounding baseline covariate (standard ",
         "CRP assay). Centered at the HIBISCUS I/II induction median of ",
         "3.20 mg/L (Table S1; N = 420, range 0.200-193 mg/L): ",
-        "e_crp_endoimp * (CRP - 3.20). Not statistically significant ",
+        "cov_crp_endoimp * (CRP - 3.20). Not statistically significant ",
         "(RSE 62%), retained per the full covariate model."
       ),
       source_name = "CRP"
@@ -107,7 +107,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_endoimp <- function() {
       notes = paste0(
         "Prespecified potentially confounding baseline covariate. Centered ",
         "at the HIBISCUS I/II induction median of 42.0 g/L (Table S1; ",
-        "N = 429, range 23.0-56.0 g/L): e_alb_endoimp * (ALB - 42.0). Not ",
+        "N = 429, range 23.0-56.0 g/L): cov_alb_endoimp * (ALB - 42.0). Not ",
         "statistically significant (RSE 130%), retained per the full ",
         "covariate model."
       ),
@@ -172,15 +172,15 @@ Kassir_2022_etrolizumab_hibiscus_induction_endoimp <- function() {
     logite0 <- logit(0.243); label("Logit of the probability of endoscopic improvement at end of induction for the reference placebo patient (unitless)")  # Table S5: Intercept = 0.243 (RSE 18%, P < 0.01), probability scale
 
     # ----- Exposure slope (log-odds per ug/mL) -----
-    e_ctrough_endoimp <- 0.199; label("Log-odds of endoscopic improvement at end of induction per ug/mL of induction week-4 trough (unitless)")  # Table S5 'ER effect' = 0.199 (RSE 23%, P < 0.01); Table 1 prints truncated 0.19 (RSE 23.0%, P = 1.69e-05)
+    cov_ctrough_endoimp <- 0.199; label("Log-odds of endoscopic improvement at end of induction per ug/mL of induction week-4 trough (unitless)")  # Table S5 'ER effect' = 0.199 (RSE 23%, P < 0.01); Table 1 prints truncated 0.19 (RSE 23.0%, P = 1.69e-05)
 
     # ----- Full covariate model effects on the logit -----
-    e_fecal_endoimp        <- -0.00124; label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 1450 ug/g (unitless)")  # Table S5 'FeCal effect' = -0.00124 (RSE 2000%)
-    e_mcs_endoimp          <- -0.206;   label("Log-odds shift per baseline Mayo Clinic Score point above 9.00 (unitless)")                       # Table S5 'MCS effect' = -0.206 (RSE 40%, P < 0.05)
-    e_crp_endoimp          <- -0.0257;  label("Log-odds shift per mg/L of baseline CRP above 3.20 mg/L (unitless)")                              # Table S5 'CRP effect' = -0.0257 (RSE 62%)
-    e_alb_endoimp          <-  0.025;   label("Log-odds shift per g/L of baseline albumin above 42.0 g/L (unitless)")                            # Table S5 'Albumin effect' = 0.025 (RSE 130%)
-    e_smokeformer_endoimp  <-  0.213;   label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S5 'Previous smoker' = 0.213 (RSE 110%)
-    e_smokecurrent_endoimp <- -0.642;   label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S5 'Current smoker' = -0.642 (RSE 100%)
+    cov_fecal_endoimp        <- -0.00124; label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 1450 ug/g (unitless)")  # Table S5 'FeCal effect' = -0.00124 (RSE 2000%)
+    cov_mcs_endoimp          <- -0.206;   label("Log-odds shift per baseline Mayo Clinic Score point above 9.00 (unitless)")                       # Table S5 'MCS effect' = -0.206 (RSE 40%, P < 0.05)
+    cov_crp_endoimp          <- -0.0257;  label("Log-odds shift per mg/L of baseline CRP above 3.20 mg/L (unitless)")                              # Table S5 'CRP effect' = -0.0257 (RSE 62%)
+    cov_alb_endoimp          <-  0.025;   label("Log-odds shift per g/L of baseline albumin above 42.0 g/L (unitless)")                            # Table S5 'Albumin effect' = 0.025 (RSE 130%)
+    cov_smokeformer_endoimp  <-  0.213;   label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S5 'Previous smoker' = 0.213 (RSE 110%)
+    cov_smokecurrent_endoimp <- -0.642;   label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S5 'Current smoker' = -0.642 (RSE 100%)
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on event probability; Bernoulli source likelihood; not published (fraction)")  # not from source; see vignette Assumptions and deviations
@@ -189,13 +189,13 @@ Kassir_2022_etrolizumab_hibiscus_induction_endoimp <- function() {
   model({
     logit_endoimp <-
       logite0 +
-      e_ctrough_endoimp * CTROUGH +
-      e_fecal_endoimp * (SCORE_CALPRO - 1450) / 1000 +
-      e_mcs_endoimp * (SCORE_MAYO - 9.00) +
-      e_crp_endoimp * (CRP - 3.20) +
-      e_alb_endoimp * (ALB - 42.0) +
-      e_smokeformer_endoimp * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
-      e_smokecurrent_endoimp * SMOKE_CURRENT
+      cov_ctrough_endoimp * CTROUGH +
+      cov_fecal_endoimp * (SCORE_CALPRO - 1450) / 1000 +
+      cov_mcs_endoimp * (SCORE_MAYO - 9.00) +
+      cov_crp_endoimp * (CRP - 3.20) +
+      cov_alb_endoimp * (ALB - 42.0) +
+      cov_smokeformer_endoimp * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
+      cov_smokecurrent_endoimp * SMOKE_CURRENT
 
     prob_endoimp <- expit(logit_endoimp)
 

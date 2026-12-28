@@ -47,14 +47,14 @@ The per-parameter provenance is recorded as an in-file comment on each `ini()` e
 | `lvp` (`Vp/F`) | `log(13.9)` L (RSE 9%) | Table 2, Final model |
 | `lka_syrup` (`ka_syrup`) | `log(5.59)` 1/h (RSE 36%) | Table 2, Final model |
 | `lka_granule` (`ka_granulesA&B`) | `log(2.06)` 1/h (RSE 19%) | Table 2, Final model |
-| `e_wt_vc` (`theta_weight`) | `1.71` (RSE 11%) | Table 2, Final model; Eq. 1 |
+| `cov_wt_vc` (`theta_weight`) | `1.71` (RSE 11%) | Table 2, Final model; Eq. 1 |
 | `etalcl` | `0.030506` (BSV 17.6%, RSE 12%) | Table 2, `log(0.176^2 + 1)` |
 | `etalvc` | `0.006865` (BSV 8.3%, RSE 21%) | Table 2, `log(0.083^2 + 1)` |
 | `etalka_syrup` | `1.206243` (BSV 153%, RSE 16%) | Table 2, `log(1.53^2 + 1)` |
 | `etalka_granule` | `0.361583` (BSV 66%, RSE 19%) | Table 2, `log(0.66^2 + 1)` |
 | `propSd` (`sigma_prop`) | `0.156` (RSE 10%) | Table 2, Final model |
 | `addSd` (`sigma_add`) | `0.027` ug/mL (RSE 11%) | Table 2, Final model |
-| `wt_vc = 1 + e_wt_vc * (WT - 67.2) / 67.2` | Linear WT covariate on `Vc/F` | Methods Eq. 1; Table 2 Note (`WTmedian = 67.2 kg`) |
+| `wt_vc = 1 + cov_wt_vc * (WT - 67.2) / 67.2` | Linear WT covariate on `Vc/F` | Methods Eq. 1; Table 2 Note (`WTmedian = 67.2 kg`) |
 | `ka = ka_syrup * (1 - FORM_GRANULE) + ka_granule * FORM_GRANULE` | Formulation-specific absorption | Results Section 3.4; Table 2 |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment oral linear disposition | Results Section 3.4; Figure 3 |
 | `Cc = central / vc` | Plasma ethosuximide concentration (mg/L = ug/mL) | Methods Section 2.3; Table 1 |

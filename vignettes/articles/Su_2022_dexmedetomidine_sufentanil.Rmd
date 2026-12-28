@@ -82,9 +82,9 @@ table below collects them in one place for review.
 | nlmixr2 parameter | Source value | Source location |
 |---|---|---|
 | `logite0` = -beta0 | -8.57 | Table 2: beta0 = 8.57 (bootstrap CV 21%); logit intercept is -beta0 |
-| `e_dose_sufentanil_logit` = beta1 | 22.86 | Table 2: beta1 = 22.86 (bootstrap CV 22%) |
-| `e_dose_dexmedetomidine_logit` = beta2 | 5.21 | Table 2: beta2 = 5.21 (bootstrap CV 22%) |
-| `e_dose_sufentanil_dexmedetomidine_logit` = beta3 | fixed(0) | Table 2: additive model, beta3 not significant (OFV 82.66 -> 80.62) |
+| `cov_dose_sufentanil_logit` = beta1 | 22.86 | Table 2: beta1 = 22.86 (bootstrap CV 22%) |
+| `cov_dose_dexmedetomidine_logit` = beta2 | 5.21 | Table 2: beta2 = 5.21 (bootstrap CV 22%) |
+| `cov_dose_sufentanil_dexmedetomidine_logit` = beta3 | fixed(0) | Table 2: additive model, beta3 not significant (OFV 82.66 -> 80.62) |
 | `addSd_prob_no_response` (placeholder) | fixed(0.001) | not from source; see "Assumptions and deviations" |
 | Surface equation | `P = 1 / (1 + exp(beta0 - beta1*Dsuf - beta2*Ddex - beta3*Dsuf*Ddex))` | Methods "Response Surface Model", Eq. 1 |
 | ED50 definitions | `ED50suf = beta0/beta1`, `ED50dex = beta0/beta2` | Eq. 2 |
@@ -121,8 +121,8 @@ Table 2:
 mod <- rxode2::rxode2(mod_fn)
 th <- mod$theta
 beta0 <- -th[["logite0"]]
-beta1 <- th[["e_dose_sufentanil_logit"]]
-beta2 <- th[["e_dose_dexmedetomidine_logit"]]
+beta1 <- th[["cov_dose_sufentanil_logit"]]
+beta2 <- th[["cov_dose_dexmedetomidine_logit"]]
 
 ed50_structure <- tibble::tibble(
   quantity = c("ED50suf (Ddex = 0)", "ED50dex (Dsuf = 0)"),
@@ -325,7 +325,7 @@ knitr::kable(bootstrap, digits = 2,
   coefficient of variation of the parameter (Eq. 4), i.e. parameter
   uncertainty, and is not encoded as variability.
 - **Additive interaction (`beta3 = 0`).** The interaction term is retained in
-  `model()` as `e_dose_sufentanil_dexmedetomidine_logit` but fixed at 0, which
+  `model()` as `cov_dose_sufentanil_dexmedetomidine_logit` but fixed at 0, which
   is the paper's final-model finding. This makes the additive conclusion
   visible in the model file; the term contributes nothing while fixed.
 - **No PK component.** This is a static dose-response model: each record is one

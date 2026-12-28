@@ -134,7 +134,7 @@ Weinelt_2021_meropenem <- function() {
     label("Intercompartmental clearance (L/h)") # Table S1 'Q [L/h]' 28.3 (RSE 15.8%)
     lvp <- log(16.3)
     label("Peripheral volume of distribution (L)") # Table S1 'V2 [L]' 16.3 (RSE 7.40%)
-    e_crcl_cl <- 0.00984
+    cov_crcl_cl <- 0.00984
     label("Fractional change in CL per mL/min of CRCL from 80.8 mL/min (1/(mL/min))") # Table S1 'CLCRCG_CL' 0.00984 (RSE 9.10%)
     lcrcl_hinge <- log(154)
     label("CRCL above which CL no longer rises (mL/min)") # Table S1 'CLCRCG_INF [mL/min]' 154 (RSE 7.20%)
@@ -157,7 +157,7 @@ Weinelt_2021_meropenem <- function() {
     # CLCRCG_INF, else CL_INF = the same expression at CLCRCG_INF. Clamping
     # CRCL at the hinge gives both arms in one continuous expression.
     crcl_hinge <- exp(lcrcl_hinge)
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (1 + e_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (1 + cov_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

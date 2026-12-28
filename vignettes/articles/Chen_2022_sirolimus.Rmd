@@ -62,9 +62,9 @@ collects them in one place for review.
 | `lka` | 0.485 1/h (fixed) | Methods, Model establishment (Wang et al., 2020); Table 2 |
 | `lcl` | 10.4 L/h (SE 0.173) | Table 2; Results Eq. 8 |
 | `lvc` | 583 L (SE 0.465) | Table 2; Results Eq. 9 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 8 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 9 |
-| `e_conmed_posaconazole_cl` | -0.762 (SE 1.144), fractional form `1 + theta * POS` | Table 2 (`theta POS on CL/F`); Methods Eq. 7; Results Eq. 8 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 8 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 5 (Anderson and Holford, 2008); Results Eq. 9 |
+| `cov_conmed_posaconazole_cl` | -0.762 (SE 1.144), fractional form `1 + theta * POS` | Table 2 (`theta POS on CL/F`); Methods Eq. 7; Results Eq. 8 |
 | `etalcl` | `0.303^2 = 0.091809` (SE 2.208 on `omega CL/F`) | Table 2 (`omega CL/F = 0.303`, SD); Methods Eq. 1 |
 | Exponential IIV `P = TV * exp(eta)`, none on `V/F` | -- | Methods Eq. 1; Table 2 |
 | `addSd` | 3.674 ng/mL (SE 0.419) | Table 2 (`sigma 1`, additive error); Methods Eq. 2; Results, Modeling |

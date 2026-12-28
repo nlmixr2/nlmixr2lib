@@ -24,7 +24,7 @@ Jamois_2022_rituximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Samples screened by validated ELISA and confirmed by immunodepletion (Methods). Multiplicative effect e_ada_pos_cl^ADA_POS on CL with e_ada_pos_cl = 1.38 (38% higher CL when ADA-positive; Supplemental Table S1). Set to 0 for ADA-negative bridging simulations as in Figures 1, 4, and S3.",
+      notes = "Samples screened by validated ELISA and confirmed by immunodepletion (Methods). Multiplicative effect cov_ada_pos_cl^ADA_POS on CL with cov_ada_pos_cl = 1.38 (38% higher CL when ADA-positive; Supplemental Table S1). Set to 0 for ADA-negative bridging simulations as in Figures 1, 4, and S3.",
       source_name = "ADA"
     )
   )
@@ -57,9 +57,9 @@ Jamois_2022_rituximab <- function() {
 
     # Covariate effects (Supplemental Table S1; reference BSA 1.84 m^2 from
     # Supplemental Figure S1 caption and Table 1)
-    e_bsa_cl_vc <- 0.952; label("Power exponent of (BSA/1.84) on CL and VC (unitless)") # Supplemental Table S1: Effect of BSA on CL and VC = 0.952 (RSE 19.6%)
-    e_bsa_q_vp <- 1.48; label("Power exponent of (BSA/1.84) on Q and VP (unitless)") # Supplemental Table S1: Effect of BSA on Q and Vp = 1.48 (RSE 12.7%)
-    e_ada_pos_cl <- 1.38; label("Multiplicative factor on CL for ADA-positive status (unitless)") # Supplemental Table S1: Effect of ADAs on CL = 1.38 (RSE 9.9%)
+    cov_bsa_cl_vc <- 0.952; label("Power exponent of (BSA/1.84) on CL and VC (unitless)") # Supplemental Table S1: Effect of BSA on CL and VC = 0.952 (RSE 19.6%)
+    cov_bsa_q_vp <- 1.48; label("Power exponent of (BSA/1.84) on Q and VP (unitless)") # Supplemental Table S1: Effect of BSA on Q and Vp = 1.48 (RSE 12.7%)
+    cov_ada_pos_cl <- 1.38; label("Multiplicative factor on CL for ADA-positive status (unitless)") # Supplemental Table S1: Effect of ADAs on CL = 1.38 (RSE 9.9%)
 
     # Inter-individual variability (Supplemental Table S1; omega^2 = log(CV^2 + 1))
     etalcl ~ 0.11869 # Supplemental Table S1: CL CV% = 35.5% (RSE 15.4%); log(0.355^2 + 1)
@@ -75,10 +75,10 @@ Jamois_2022_rituximab <- function() {
     bsa_ratio <- BSA / 1.84
 
     # Individual PK parameters (Supplemental Table S1)
-    cl <- exp(lcl + etalcl) * bsa_ratio^e_bsa_cl_vc * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * bsa_ratio^e_bsa_cl_vc
-    vp <- exp(lvp + etalvp) * bsa_ratio^e_bsa_q_vp
-    q <- exp(lq) * bsa_ratio^e_bsa_q_vp
+    cl <- exp(lcl + etalcl) * bsa_ratio^cov_bsa_cl_vc * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * bsa_ratio^cov_bsa_cl_vc
+    vp <- exp(lvp + etalvp) * bsa_ratio^cov_bsa_q_vp
+    q <- exp(lq) * bsa_ratio^cov_bsa_q_vp
 
     # Micro-constants
     kel <- cl / vc

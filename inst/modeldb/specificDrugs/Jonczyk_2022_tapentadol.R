@@ -108,11 +108,11 @@ Jonczyk_2022_tapentadol <- function() {
     ltm50_cl <- log(34.4); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Supplement Table S1: PMA50 = 34.4 weeks (RSE 17.2%; bootstrap 23.89-48.61)
     hill_mat <- fixed(1); label("Hill exponent of the CL maturation function (unitless)") # Supplement Table S1: HILL exponent = 1 FIXED
     # F = F_adult * (1 + exp(-KAGE-F * PNA_weeks))
-    e_pna_fdepot <- 0.117; label("Rate constant of postnatal-age decay of oral bioavailability, KAGE-F (1/week)") # Supplement Table S1: KAGE-F = 0.117 weeks^-1 (RSE 19.5%; bootstrap 0.06-1.66)
+    cov_pna_fdepot <- 0.117; label("Rate constant of postnatal-age decay of oral bioavailability, KAGE-F (1/week)") # Supplement Table S1: KAGE-F = 0.117 weeks^-1 (RSE 19.5%; bootstrap 0.06-1.66)
 
     # ---- Allometric exponents (fixed to theoretical values) -----------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supplement Table S1: Exponent WT on CL = 0.75 FIXED
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Supplement Table S1: Exponent WT on V = 1 FIXED
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supplement Table S1: Exponent WT on CL = 0.75 FIXED
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Supplement Table S1: Exponent WT on V = 1 FIXED
 
     # ========================================================================
     # IIV: log-normal Pi = PTV * exp(eta_i). Table S1 reports variances
@@ -143,12 +143,12 @@ Jonczyk_2022_tapentadol <- function() {
     mat_cl <- PAGE^hill_mat / (PAGE^hill_mat + tm50_cl^hill_mat)
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     # Oral bioavailability decays exponentially from 2 * Fadult at birth (Khalil 2020 eq 3)
-    fdepot <- exp(lfdepot) * (1 + exp(-e_pna_fdepot * pna_wk))
+    fdepot <- exp(lfdepot) * (1 + exp(-cov_pna_fdepot * pna_wk))
 
     # 3. Micro-constant
     kel <- cl / vc

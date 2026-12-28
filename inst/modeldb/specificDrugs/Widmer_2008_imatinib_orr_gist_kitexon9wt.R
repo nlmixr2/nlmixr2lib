@@ -73,7 +73,7 @@ Widmer_2008_imatinib_orr_gist_kitexon9wt <- function() {
     # and -2.437 at 500 ug*h/L, P = 0.029.
     logit_ref <- -2.41
     label("Logit of the probability of an objective response at AUCu = 500 ug*h/L (unitless)") # Figure 2 lower right (exon 9 or wild type), fitted curve: logit -2.409 at AUCu 500; digitised, not printed
-    e_aucu_imatinib_logit <- 6.04
+    cov_aucu_imatinib_logit <- 6.04
     label("Log odds ratio of an objective response per doubling of the unbound AUC (unitless)") # Figure 2 lower right, fitted curve slope 6.039 per doubling (OR about 420); Table 2 prints OR '-> infinity', P = 0.029; digitised, not printed
     # The source likelihood is Bernoulli: no omega or sigma is estimated.
     # rxode2 needs an observation declaration, so the deterministic
@@ -85,7 +85,7 @@ Widmer_2008_imatinib_orr_gist_kitexon9wt <- function() {
   model({
     # Log2 exposure centred at 500 ug*h/L.
     lauc <- log2(AUCU_IMATINIB / 500)
-    logit_orr <- logit_ref + e_aucu_imatinib_logit * lauc
+    logit_orr <- logit_ref + cov_aucu_imatinib_logit * lauc
     prob_orr <- expit(logit_orr)
 
     # Deterministic response probability; sample outcomes downstream with

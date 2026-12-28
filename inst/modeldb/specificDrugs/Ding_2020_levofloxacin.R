@@ -75,12 +75,12 @@ Ding_2020_levofloxacin <- function() {
     lkp_csf <- log(0.566)
     label("Partition coefficient PC on the central-to-CSF flux (unitless)") # Table S2 PC = 0.566 (RSE 3.7%)
 
-    e_crcl_cl <- 0.0058
+    cov_crcl_cl <- 0.0058
     label("Linear fractional change in CL/F per mL/min of creatinine clearance above 106 mL/min (1/(mL/min))") # Table S2 'CrCl on CL (%)' = 0.58 (RSE 15.7%), i.e. 0.58% per mL/min
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # Methods Eq. 2
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F and VCSF (unitless)") # Methods Eq. 3
 
     # IIV: Table S2 prints 100*sqrt(omega^2) (Table 1 convention, which the
@@ -100,9 +100,9 @@ Ding_2020_levofloxacin <- function() {
 
   model({
     # 1. Individual parameters
-    cl <- exp(lcl) * (FFM / 70)^e_ffm_cl * (1 + e_crcl_cl * (CRCL - 106))
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc
-    v_csf <- exp(lv_csf) * (FFM / 70)^e_ffm_vc
+    cl <- exp(lcl) * (FFM / 70)^cov_ffm_cl * (1 + cov_crcl_cl * (CRCL - 106))
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc
+    v_csf <- exp(lv_csf) * (FFM / 70)^cov_ffm_vc
     q <- exp(lq + etalq)
     kp_csf <- exp(lkp_csf)
     mtt <- exp(lmtt + etalmtt)

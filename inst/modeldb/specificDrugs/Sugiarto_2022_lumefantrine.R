@@ -215,8 +215,8 @@ Sugiarto_2022_lumefantrine <- function() {
     bpr <- 0.233; label("Dried-blood-spot to venous-plasma concentration ratio (unitless)") # Table 2 'Ratio (DBS:plasma)' 0.233 (RSE 9%, bootstrap 0.229 [0.193-0.277])
 
     # ---- Allometric scaling exponents (fixed a priori; Methods) -----------
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL/F and Q/F (unitless)") # Methods: 'exponential of ... 3/4 for clearance (CL) terms (Anderson and Holford, 2009)'
-    e_wt_vc <- fixed(1); label("Allometric body-weight exponent on Vc/F and Vp/F (unitless)") # Methods: 'exponential of 1 for volume (V)'
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL/F and Q/F (unitless)") # Methods: 'exponential of ... 3/4 for clearance (CL) terms (Anderson and Holford, 2009)'
+    cov_wt_vc <- fixed(1); label("Allometric body-weight exponent on Vc/F and Vp/F (unitless)") # Methods: 'exponential of 1 for volume (V)'
 
     # ---- Inter-individual variability -------------------------------------
     # Table 2 footnote: 'Variability parameters are presented as
@@ -263,10 +263,10 @@ Sugiarto_2022_lumefantrine <- function() {
 
     # 2. Individual PK parameters with a priori allometric scaling at 70 kg.
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc     <- exp(lvc)          * (WT / 70)^e_wt_vc
-    q      <- exp(lq)           * (WT / 70)^e_wt_cl
-    vp     <- exp(lvp)          * (WT / 70)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc     <- exp(lvc)          * (WT / 70)^cov_wt_vc
+    q      <- exp(lq)           * (WT / 70)^cov_wt_cl
+    vp     <- exp(lvp)          * (WT / 70)^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot)
 
     # 3. Micro-constants (1/h).

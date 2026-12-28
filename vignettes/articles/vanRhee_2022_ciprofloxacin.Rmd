@@ -63,7 +63,7 @@ none was retained.
 | `lfdepot` | log(0.603) | Table 2 |
 | `lka` | log(1.35 1/h) | Table 2 |
 | `lmtt` | log(0.317 h), control group | Table 2 |
-| `e_heme_malig_mtt` | 2.07 | Table 2, footnote a (0.317 x 2.07 = 0.656 h) |
+| `cov_heme_malig_mtt` | 2.07 | Table 2, footnote a (0.317 x 2.07 = 0.656 h) |
 | `lntr` | log(10.9) | Table 2 |
 | `etalcl` | log(1 + 0.281^2) = 0.0760 | Table 2 (28.1%), footnote b |
 | `etalvc` | log(1 + 0.867^2) = 0.5606 | Table 2 (86.7%), footnote b |

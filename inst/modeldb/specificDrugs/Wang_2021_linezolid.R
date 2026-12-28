@@ -190,7 +190,7 @@ Wang_2021_linezolid <- function() {
     lcl <- log(5.60); label("Clearance at CRCL = 61 mL/min (L/h)") # Wang 2021 Table 2 CL = 5.60 L/h (RSE 7.1%; bootstrap 95% CI 4.50-6.41)
     lvc <- log(43.4); label("Volume of distribution (L)") # Wang 2021 Table 2 V = 43.4 L (RSE 5.9%; bootstrap 95% CI 38.4-49.1)
 
-    e_crcl_cl <- 0.386; label("Power exponent of (CRCL/61) on CL (unitless)") # Wang 2021 Table 2 theta CrCL-CL = 0.386 (RSE 20.3%; bootstrap 95% CI 0.26-0.61); footnote a equation
+    cov_crcl_cl <- 0.386; label("Power exponent of (CRCL/61) on CL (unitless)") # Wang 2021 Table 2 theta CrCL-CL = 0.386 (RSE 20.3%; bootstrap 95% CI 0.26-0.61); footnote a equation
 
     # Inter-individual variability. Table 2 reports 'CL INTER VAR' and
     # 'V INTER VAR' as percentages; they are read as lognormal CVs and
@@ -210,7 +210,7 @@ Wang_2021_linezolid <- function() {
     # Wang 2021 Table 2 footnote a: CL = 5.60 x (CrCL/61)^theta CrCL-CL. The
     # footnote prints 'CL/F', but linezolid was given intravenously and the
     # model has no bioavailability term, so it is the systemic clearance.
-    cl <- exp(lcl + etalcl) * (CRCL / 61)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 61)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

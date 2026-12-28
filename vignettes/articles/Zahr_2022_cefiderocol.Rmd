@@ -50,8 +50,8 @@ the unbound plasma concentration and `Cc` is the total plasma concentration
 (the observed quantity, with an exponential residual error). `fu` is returned
 as well. The canonical covariate `CRCL` carries the paper's CKD-EPI value in
 mL/min/1.73 m^2 and `ALB` the plasma albumin in g/L. The binding constant is
-coded as `e_alb_kns`, the slope of the linear albumin binding term
-`kns = e_alb_kns * ALB`.
+coded as `cov_alb_kns`, the slope of the linear albumin binding term
+`kns = cov_alb_kns * ALB`.
 
 # Population
 
@@ -78,8 +78,8 @@ in Monolix 2020R1.
 | $CL_U$ at CKD = 100 | `lcl = log(7.38)` L/h | Table 3; Results equation |
 | $Q_U$ | `lq = log(34)` L/h | Table 3 |
 | $V_{2U}$ | `lvp = log(46)` L | Table 3 |
-| CKD exponent on $CL_U$ | `e_crcl_cl = 0.426` | Table 3; Results equation |
-| $K_{BIND}$ (fixed) | `e_alb_kns = fixed(0.036)` L/g | Table 3; Results |
+| CKD exponent on $CL_U$ | `cov_crcl_cl = 0.426` | Table 3; Results equation |
+| $K_{BIND}$ (fixed) | `cov_alb_kns = fixed(0.036)` L/g | Table 3; Results |
 | $\omega_{CLu}$ | `etalcl ~ 0.467^2` | Table 3 |
 | $\omega_{Qu}$ | `etalq ~ 0.706^2` | Table 3 |
 | Log-additive residual SD | `expSd = 0.183` | Table 3 |
@@ -362,7 +362,7 @@ than the full 2 g every 8 h simulated here and are not a like-for-like target.
 * **Covariate column.** The CKD-EPI estimate (BSA-indexed, mL/min/1.73 m^2) is
   carried in the canonical `CRCL` column, whose register entry covers
   CKD-EPI-estimated GFR.
-* **Binding parameter name.** The paper's $K_{BIND}$ is coded as `e_alb_kns`,
+* **Binding parameter name.** The paper's $K_{BIND}$ is coded as `cov_alb_kns`,
   the linear effect of albumin on the dimensionless non-saturable binding
   ratio `kns`, so that `Cc = Cu * (1 + kns)`.
 * **Residual error.** Table 3's "log-additive residual variability" of 0.183 is

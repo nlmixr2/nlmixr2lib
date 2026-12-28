@@ -5,7 +5,7 @@ Jia_2020_posaconazole_prophylaxis_success <- function() {
     "fungal infection) with posaconazole oral suspension in Chinese adults ",
     "with hematological disorders (Jia 2020, prophylaxis analysis set of ",
     "36 patients, 30 successes). The probability of success is ",
-    "expit(logit_ref + e_ctrough_logit * CTROUGH), the paper's Eq. 1-2 ",
+    "expit(logit_ref + cov_ctrough_logit * CTROUGH), the paper's Eq. 1-2 ",
     "with an untransformed steady-state posaconazole trough in ug/mL. ",
     "There is no PK layer and no ODE: the trough is supplied as the ",
     "CTROUGH data column. The paper prints the equation but not the two ",
@@ -98,7 +98,7 @@ Jia_2020_posaconazole_prophylaxis_success <- function() {
     # associated with a >80% probability of successful response'; these
     # values give p(0.76) = 0.808 and an 80% crossing at 0.74 ug/mL.
     logit_ref <- -0.64; label("Logit of successful prophylaxis at a posaconazole trough of 0 ug/mL (unitless)")  # theta1 of Eq. 1; digitised from Figure 4 (prophylaxis curve), not printed
-    e_ctrough_logit <- 2.73; label("Log-odds of successful prophylaxis per 1 ug/mL increase in posaconazole trough (1/(ug/mL))")  # theta2 of Eq. 1; digitised from Figure 4 (prophylaxis curve), not printed
+    cov_ctrough_logit <- 2.73; label("Log-odds of successful prophylaxis per 1 ug/mL increase in posaconazole trough (1/(ug/mL))")  # theta2 of Eq. 1; digitised from Figure 4 (prophylaxis curve), not printed
 
     # The source likelihood is Bernoulli, so there is no residual error to
     # transcribe. rxode2 requires an observation declaration, so the
@@ -109,7 +109,7 @@ Jia_2020_posaconazole_prophylaxis_success <- function() {
 
   model({
     # Linear predictor on the untransformed, uncentred trough (Eq. 1).
-    logit_prophylaxis_success <- logit_ref + e_ctrough_logit * CTROUGH
+    logit_prophylaxis_success <- logit_ref + cov_ctrough_logit * CTROUGH
     prob_prophylaxis_success <- expit(logit_prophylaxis_success)
 
     # Deterministic probability of prophylaxis without breakthrough

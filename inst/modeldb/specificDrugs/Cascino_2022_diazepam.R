@@ -58,7 +58,7 @@ Cascino_2022_diazepam <- function() {
         "reference population are not printed in Cascino 2022 or in the",
         "Segal 2025 Table S1 reprint of this model (which prints",
         "ka = THETA_ka with no covariate). The effect is encoded on log(ka)",
-        "with its coefficient e_dis_healthy_ka fixed to 0, so the column",
+        "with its coefficient cov_dis_healthy_ka fixed to 0, so the column",
         "currently has no effect on predictions."
       ),
       source_name = "Population (volunteers or patients)"
@@ -112,16 +112,16 @@ Cascino_2022_diazepam <- function() {
     # Allometric exponents printed in the Table S1 equations with no estimate
     # or uncertainty of their own: CL/F = THETA_CL*(WT/70)^0.75,
     # V2/F = THETA_V2*WT/70, V3/F = THETA_V3*WT/70, Q/F = THETA_Q*(WT/70)^0.75.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Segal 2025 Table S1 CL/F equation
-    e_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)") # Segal 2025 Table S1 Q/F equation
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Segal 2025 Table S1 V2/F equation
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V3/F (unitless)") # Segal 2025 Table S1 V3/F equation
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Segal 2025 Table S1 CL/F equation
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)") # Segal 2025 Table S1 Q/F equation
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Segal 2025 Table S1 V2/F equation
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V3/F (unitless)") # Segal 2025 Table S1 V3/F equation
 
     # Cascino 2022 Results: 'Population (volunteers or patients) was included
     # as a covariate for determining ka.' No estimate is printed, and the
     # Table S1 ka equation has no covariate term; the effect is kept in the
     # structure with its coefficient fixed to 0.
-    e_dis_healthy_ka <- fixed(0); label("Healthy-volunteer effect on log(ka); unreported in source (unitless)") # unreported in source (Cascino 2022 Results names it, no value)
+    cov_dis_healthy_ka <- fixed(0); label("Healthy-volunteer effect on log(ka); unreported in source (unitless)") # unreported in source (Cascino 2022 Results names it, no value)
 
     # IIV reported as %CV (Cascino 2022 Results; identical in Segal 2025
     # Table S1 original model); converted to log-normal variance with
@@ -142,11 +142,11 @@ Cascino_2022_diazepam <- function() {
   model({
     wt70 <- WT / 70
 
-    ka <- exp(lka + e_dis_healthy_ka * DIS_HEALTHY + etalka)
-    cl <- exp(lcl + etalcl) * wt70^e_wt_cl
-    vc <- exp(lvc + etalvc) * wt70^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt70^e_wt_vp
-    q <- exp(lq + etalq) * wt70^e_wt_q
+    ka <- exp(lka + cov_dis_healthy_ka * DIS_HEALTHY + etalka)
+    cl <- exp(lcl + etalcl) * wt70^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wt70^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt70^cov_wt_vp
+    q <- exp(lq + etalq) * wt70^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

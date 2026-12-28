@@ -32,7 +32,7 @@ to challenge *H. parasuis* SH0165. The change in bacterial count over 24 h of
 incubation was related to the PK/PD index AUC24h/MIC with an **inhibitory
 sigmoid Emax model** (Methods eq 1). The packaged model is that fit:
 
-$$E = e_0 - (e_0 - e_{max}) \frac{C^N}{C^N + EC_{50}^N}, \qquad C = \frac{AUC_{24h}}{MIC}$$
+$$E = e_0 - (e_0 - cov_{max}) \frac{C^N}{C^N + EC_{50}^N}, \qquad C = \frac{AUC_{24h}}{MIC}$$
 
 where `E` is the signed change in log10 CFU/mL over 24 h, `e0` is that change
 in drug-free medium (net growth) and `emax` the change at saturating exposure

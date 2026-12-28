@@ -117,19 +117,19 @@ response model (107 patients). Table 3 gives the event incidences used below.
 | Model | Parameter | Value | Source |
 |---|---|---|---|
 | all | `CAV` reference points 3300 / 2547 nM\*h/day, change 753 | -- | Methods, 'Model-based predictions for dose reduction' |
-| `visit_response` | `e_cav_logit` | 3.3354e-4 | -log(0.778) / 753; odds ratio 0.778 (0.550-1.10), Results; Table 2 0.78 |
+| `visit_response` | `cov_cav_logit` | 3.3354e-4 | -log(0.778) / 753; odds ratio 0.778 (0.550-1.10), Results; Table 2 0.78 |
 | `visit_response` | `logit_ref`, `etalogit_ref` | -2.6506, 6.413 | solved from Table 2 rates 30.7% / 27.9% read as population-averaged (marginal) probabilities |
-| `orr` | `logit_ref`, `e_cav_logit` | -1.5244, 1.562e-4 | Table 2 rates 26.7% / 24.5%, odds ratio 0.889 (Results) |
-| `teae_grade3` | `logit_ref`, `e_cav_logit` | -0.7925, 4.717e-4 | Table S2 rates 68.2% / 60.1%, odds ratio 0.701 (Results) |
-| `trae_grade3` | `logit_ref`, `e_cav_logit` | -1.4358, 4.047e-4 | Table S2 rates 47.5% / 40.0%, odds ratio 0.74 |
-| `sae` | `logit_ref`, `e_cav_logit` | -1.0524, 2.911e-4 | Table S2 rates 47.7% / 42.3%, odds ratio 0.80 |
-| `diarrhea` | `logit_ref_diarrhea[_gradek]`, `e_cav_logit` | 1.9160, -0.3124, -1.8546, -5.3883; 1.714e-4 | Table S2 grade >= 1/2/3 and grade 4 rates, odds ratio 0.88 |
+| `orr` | `logit_ref`, `cov_cav_logit` | -1.5244, 1.562e-4 | Table 2 rates 26.7% / 24.5%, odds ratio 0.889 (Results) |
+| `teae_grade3` | `logit_ref`, `cov_cav_logit` | -0.7925, 4.717e-4 | Table S2 rates 68.2% / 60.1%, odds ratio 0.701 (Results) |
+| `trae_grade3` | `logit_ref`, `cov_cav_logit` | -1.4358, 4.047e-4 | Table S2 rates 47.5% / 40.0%, odds ratio 0.74 |
+| `sae` | `logit_ref`, `cov_cav_logit` | -1.0524, 2.911e-4 | Table S2 rates 47.7% / 42.3%, odds ratio 0.80 |
+| `diarrhea` | `logit_ref_diarrhea[_gradek]`, `cov_cav_logit` | 1.9160, -0.3124, -1.8546, -5.3883; 1.714e-4 | Table S2 grade >= 1/2/3 and grade 4 rates, odds ratio 0.88 |
 | `nausea` | thresholds, slope | -0.9909, -1.8954, -3.5503; 1.442e-4 | Table S2, odds ratio 0.90 |
 | `paronychia` | thresholds, slope | -0.6979, -1.9732, -4.7825; 2.771e-5 | Table S2, odds ratio 0.98 |
 | `rash` | thresholds, slope | -0.4805, -2.2662, -4.9231; 2.624e-4 | Table S2, odds ratio 0.82 |
 | `stomatitis` | thresholds, slope | -1.9522, -2.8559, -3.8992; 2.410e-4 | Table S2, odds ratio 0.83 |
 | `vomiting` | thresholds, slope | -0.7234, -2.2264, -3.9356; 1.066e-4 | Table S2, odds ratio 0.92 |
-| `dose_reduction` | `e_cav_haz` | 7.992e-6 | -log(0.994) / 753; hazard ratio 0.994 (0.797-1.24), Results |
+| `dose_reduction` | `cov_cav_haz` | 7.992e-6 | -log(0.994) / 753; hazard ratio 0.994 (0.797-1.24), Results |
 | logistic / ordinal models | `addSd_prob_*` | 0.001 (fixed) | placeholder, not from source |
 
 Model equations: logistic `logit(P) = beta_0 + beta * X` (Methods,
@@ -285,7 +285,7 @@ pred <- lapply(static_models, function(m) {
   rows$sim160 <- 100 * as.numeric(unlist(out[1, rows$output]))
   rows$sim120 <- 100 * as.numeric(unlist(out[2, rows$output]))
   # Odds ratio for the 753 nM*h/day decrease, from the model's own slope.
-  rows$or_sim <- unname(exp(-753 * load_er(paste0("Gupta_2022b_mobocertinib_", m))$theta["e_cav_logit"]))
+  rows$or_sim <- unname(exp(-753 * load_er(paste0("Gupta_2022b_mobocertinib_", m))$theta["cov_cav_logit"]))
   rows
 }) |>
   dplyr::bind_rows()
@@ -380,12 +380,12 @@ om <- ui_vr$omega["etalogit_ref", "etalogit_ref"]
 
 # The packaged conditional (eta = 0) curve equals the closed form.
 cond <- eval_er(rxode2::zeroRe(ui_vr), c(2547, 3300))$prob_visit_response_central
-stopifnot(all(abs(cond - plogis(th[["logit_ref"]] + th[["e_cav_logit"]] * c(2547, 3300))) < 1e-10))
+stopifnot(all(abs(cond - plogis(th[["logit_ref"]] + th[["cov_cav_logit"]] * c(2547, 3300))) < 1e-10))
 
 marginal <- function(cav) {
   vapply(cav, function(x) {
     integrate(
-      function(e) plogis(th[["logit_ref"]] + th[["e_cav_logit"]] * x + e) * dnorm(e, 0, sqrt(om)),
+      function(e) plogis(th[["logit_ref"]] + th[["cov_cav_logit"]] * x + e) * dnorm(e, 0, sqrt(om)),
       -Inf, Inf
     )$value
   }, numeric(1))
@@ -402,7 +402,7 @@ vr_tab |>
     "Model, population-averaged (%)" = marginal, "Model, eta = 0 (%)" = conditional
   ) |>
   knitr::kable(digits = 2)
-or_vr <- unname(exp(-753 * th[["e_cav_logit"]]))
+or_vr <- unname(exp(-753 * th[["cov_cav_logit"]]))
 stopifnot(
   all(abs(vr_tab$marginal - vr_tab$paper) < 0.06),
   abs(or_vr - 0.778) < 0.0005

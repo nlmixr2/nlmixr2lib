@@ -85,11 +85,11 @@ split of the pooled data.
 | `lvmax_phenytoin` (VM) | 483 mg/day | Table 5 |
 | `lkm_phenytoin` (Km) | 0.729 ug/mL, fixed | Table 5; fixed to stabilise the model (p. 28 text) |
 | `lvc_phenytoin` (V3, adult) | 197 L | Table 5 |
-| `e_child_vc_phenytoin` | 0.486 | Table 5 `exp(theta10)^pediatric` |
+| `cov_child_vc_phenytoin` | 0.486 | Table 5 `exp(theta10)^pediatric` |
 | `lq_phenytoin` (Q) | 474 L/h | Table 5 |
 | `lvp_phenytoin` (V4) | 293 L | Table 5 |
 | `vmax_eta_scale` | 0.231 | Table 5 `SharedETAscale(theta12)` and footnote |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 5 parameter formulas, reference 70 kg |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table 5 parameter formulas, reference 70 kg |
 | `etalcl`, `etalvc`, covariance | 0.26, 0.374, 0.143 | Table 5 Omega1.1, Omega2.2, Omega2.1 |
 | `etalvc_phenytoin` | 0.75 | Table 5 Omega3.3 |
 | `propSd_Cc_study24`, `addSd_Cc_study24` | sqrt(0.0688); sqrt(0.123) umol/L | Table 5 sigma2.2, sigma4.4 |

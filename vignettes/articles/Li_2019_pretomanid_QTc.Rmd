@@ -65,7 +65,7 @@ DeltaQTc = intercept
          + slope_pretomanid     * CP_PRETOMANID_UGML
          + slope_bedaquiline_m2 * CP_BEDAQUILINE_M2_UGML
          + slope_moxifloxacin   * CP_MOXIFLOXACIN_UGML + eps
-intercept = secular_trend + e_qtc_bl_e0 * (QTC_BL - median) + eta
+intercept = secular_trend + cov_qtc_bl_e0 * (QTC_BL - median) + eta
 secular_trend = pmax_secular * (1 - exp(-k_secular * w))
 ```
 
@@ -106,19 +106,19 @@ published <- tibble::tribble(
   "QTcN", "slope_pretomanid",           1.61,     "Table 1",
   "QTcN", "slope_bedaquiline_m2",      19.3,      "Table 1",
   "QTcN", "slope_moxifloxacin",         2.60,     "Table 1",
-  "QTcN", "e_qtc_bl_e0",               -0.305,    "Table 1",
+  "QTcN", "cov_qtc_bl_e0",               -0.305,    "Table 1",
   "QTcN", "pmax_secular",               3.99,     "Table 2",
   "QTcN", "addSd",                      10.2,      "Table 1",
   "QTcF", "slope_pretomanid",           1.54,     "Table 1",
   "QTcF", "slope_bedaquiline_m2",      18.3,      "Table 1",
   "QTcF", "slope_moxifloxacin",         2.47,     "Table 1",
-  "QTcF", "e_qtc_bl_e0",               -0.362,    "Table 1",
+  "QTcF", "cov_qtc_bl_e0",               -0.362,    "Table 1",
   "QTcF", "pmax_secular",               9.36,     "Table 2",
   "QTcF", "addSd",                      10.4,      "Table 1",
   "QTcB", "slope_pretomanid",           1.53,     "Table 1",
   "QTcB", "slope_bedaquiline_m2",      19.6,      "Table 1",
   "QTcB", "slope_moxifloxacin",         2.77,     "Table 1",
-  "QTcB", "e_qtc_bl_e0",               -0.251,    "Table 1",
+  "QTcB", "cov_qtc_bl_e0",               -0.251,    "Table 1",
   "QTcB", "pmax_secular",               1.29,     "Table 2",
   "QTcB", "addSd",                      10.8,      "Table 1"
 )
@@ -152,7 +152,7 @@ knitr::kable(
   trace |> rename("Correction" = correction, "Parameter" = parameter,
                   "Estimate" = value, "Source" = source) |>
     select(-packaged),
-  caption = "Concentration-QTc and secular-trend parameters (Li 2019 Tables 1-2); slopes in ms per ug/mL, Pmax in ms, e_qtc_bl_e0 in ms/ms, addSd in ms."
+  caption = "Concentration-QTc and secular-trend parameters (Li 2019 Tables 1-2); slopes in ms per ug/mL, Pmax in ms, cov_qtc_bl_e0 in ms/ms, addSd in ms."
 )
 ```
 

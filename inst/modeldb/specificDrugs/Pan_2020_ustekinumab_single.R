@@ -247,30 +247,30 @@ Pan_2020_ustekinumab_single <- function() {
     label("Apparent volume of distribution V/F at 70 kg (L)")
     # Table 2: V/F = 10.2 L (RSE 8.2%). Code S1 TVV = THETA(3).
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # Table 2 'coeffweight on CL' = 0.75 (fix); Code S1 TVCL line.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)")
     # Table 2 'coeffweight on V' = 1 (fix); Code S1 TVV line.
 
-    e_bionaive_cl <- -0.13
+    cov_bionaive_cl <- -0.13
     label("Proportional change in CL/F for biologic-naive patients (fraction)")
     # Table 2 'coeffbionaive on CL' = -0.13 (RSE 34.1%). Code S1
     # THETA(4), CLBIO_NAIVE = (1 + THETA(4)) when BIO_NAIVE = 1.
 
-    e_creat_cl <- -0.36
+    cov_creat_cl <- -0.36
     label("Power exponent of serum creatinine on CL/F, CREAT/78 scaling (unitless)")
     # Table 2 'coeffcreatinine on CL' = -0.36 (RSE 35.5%). Code S1
     # THETA(5), CLCREATININE = (CREATININE/78)**THETA(5).
 
-    e_waist_cl <- 0.84
+    cov_waist_cl <- 0.84
     label("Power exponent of waist circumference on CL/F, WAIST/104 scaling (unitless)")
     # Table 2 'coeffwaist on CL' = 0.84 (RSE 18.0%). Code S1 THETA(6),
     # CLWAIST = (WAIST/104)**THETA(6).
 
-    e_alcohol_use_cl <- 0.15
+    cov_alcohol_use_cl <- 0.15
     label("Proportional change in CL/F for patients NOT using alcohol (fraction)")
     # Table 2 'coeffalcohol on CL' = 0.15 (RSE 42.7%). Code S1 THETA(7),
     # CLALCO = (1 + THETA(7)) when ALCO = 0 and 1 when ALCO = 1.
@@ -345,12 +345,12 @@ Pan_2020_ustekinumab_single <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (1 + e_bionaive_cl * bio_naive) *
-      (CREAT / 78)^e_creat_cl *
-      (WAIST / 104)^e_waist_cl *
-      (1 + e_alcohol_use_cl * no_alcohol)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      (1 + cov_bionaive_cl * bio_naive) *
+      (CREAT / 78)^cov_creat_cl *
+      (WAIST / 104)^cov_waist_cl *
+      (1 + cov_alcohol_use_cl * no_alcohol)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

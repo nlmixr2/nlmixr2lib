@@ -220,25 +220,25 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     lq <- log(17.32); label("Dacomitinib transfer clearance from V2 to V3 (L/h)") # Pfizer table theta_Q = 17.320 L/h; system.txt Qd
     lvp <- log(908.308); label("Dacomitinib volume of the eliminating compartment, V3 (L)") # Pfizer table theta_V3 = 908.308 L; system.txt V3d
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on dacomitinib CL (unitless)") # Pfizer equation (BWT/70)^0.75; fixedPKparams() (weight/70)^.75
-    e_sexf_cl <- -0.115; label("Female effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_Female on CL = -0.115
-    e_asian_cl <- 0.085; label("Asian effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_Asian on CL = 0.085
-    e_cyp2d6inh_cl <- -0.330; label("CYP2D6-inhibitor effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_CYP2D6 inhibition on CL = -0.330
-    e_egfrmut_cl <- 0.093; label("EGFR-mutant effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_EGFR mutant on CL = 0.093
-    e_egfrwt_cl <- -0.046; label("EGFR wild-type effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_EGFR wild type on CL = -0.046
-    e_ast_cl <- 0.002; label("Linear effect of AST on dacomitinib CL per U/L above 22 U/L (L/U)") # Pfizer table theta_BAST on CL = 0.002
-    e_alb_cl <- 0.543; label("Power exponent of albumin on dacomitinib CL (unitless)") # Pfizer table theta_BALB on CL = 0.543
-    e_fed_ka <- 0.227; label("Food effect on dacomitinib ka, factor (1 + e) (unitless)") # Pfizer table theta_Food on ka = 0.227
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on dacomitinib CL (unitless)") # Pfizer equation (BWT/70)^0.75; fixedPKparams() (weight/70)^.75
+    cov_sexf_cl <- -0.115; label("Female effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_Female on CL = -0.115
+    cov_asian_cl <- 0.085; label("Asian effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_Asian on CL = 0.085
+    cov_cyp2d6inh_cl <- -0.330; label("CYP2D6-inhibitor effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_CYP2D6 inhibition on CL = -0.330
+    cov_egfrmut_cl <- 0.093; label("EGFR-mutant effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_EGFR mutant on CL = 0.093
+    cov_egfrwt_cl <- -0.046; label("EGFR wild-type effect on dacomitinib CL, factor (1 + e) (unitless)") # Pfizer table theta_EGFR wild type on CL = -0.046
+    cov_ast_cl <- 0.002; label("Linear effect of AST on dacomitinib CL per U/L above 22 U/L (L/U)") # Pfizer table theta_BAST on CL = 0.002
+    cov_alb_cl <- 0.543; label("Power exponent of albumin on dacomitinib CL (unitless)") # Pfizer table theta_BALB on CL = 0.543
+    cov_fed_ka <- 0.227; label("Food effect on dacomitinib ka, factor (1 + e) (unitless)") # Pfizer table theta_Food on ka = 0.227
 
     # Osimertinib PK (Brown 2017 parent arm, re-centred on 70 kg / 4 g/dL in
     # the authors' fixedPKparams(); system.txt kao).
     lka_osimertinib <- log(0.24); label("Osimertinib absorption rate constant (1/h)") # system.txt kao = 0.24 1/h (Brown 2017 Table 2 ka)
     lcl_osimertinib <- log(14.2); label("Osimertinib apparent clearance at 70 kg, NSCLC (L/h)") # fixedPKparams(): c1_osi = 14.2*(1+0.44)^healthy*(weight/70)^.56
     lvc_osimertinib <- log(986); label("Osimertinib apparent volume at 70 kg, albumin 4 g/dL (L)") # fixedPKparams(): v1_osi = 986*(albumin/4)^1.33*(weight/70)^.65
-    e_wt_cl_osimertinib <- 0.56; label("Power exponent of weight on osimertinib CL (unitless)") # fixedPKparams() (weight/70)^.56; Brown 2017 Table 2
-    e_wt_vc_osimertinib <- 0.65; label("Power exponent of weight on osimertinib V (unitless)") # fixedPKparams() (weight/70)^.65; Brown 2017 Table 2
-    e_alb_vc_osimertinib <- 1.33; label("Power exponent of albumin on osimertinib V (unitless)") # fixedPKparams() (albumin/4)^1.33; Brown 2017 Table 2
-    e_healthy_cl_osimertinib <- 0.44; label("Healthy-volunteer effect on osimertinib CL, factor (1 + e) (unitless)") # fixedPKparams() (1+0.44)^healthy; Brown 2017 Table 2
+    cov_wt_cl_osimertinib <- 0.56; label("Power exponent of weight on osimertinib CL (unitless)") # fixedPKparams() (weight/70)^.56; Brown 2017 Table 2
+    cov_wt_vc_osimertinib <- 0.65; label("Power exponent of weight on osimertinib V (unitless)") # fixedPKparams() (weight/70)^.65; Brown 2017 Table 2
+    cov_alb_vc_osimertinib <- 1.33; label("Power exponent of albumin on osimertinib V (unitless)") # fixedPKparams() (albumin/4)^1.33; Brown 2017 Table 2
+    cov_healthy_cl_osimertinib <- 0.44; label("Healthy-volunteer effect on osimertinib CL, factor (1 + e) (unitless)") # fixedPKparams() (1+0.44)^healthy; Brown 2017 Table 2
 
     # Tumour growth landscapes. Net growth rate g = (gmax*exp(L) + gmin) /
     # (1 + exp(L)) with L linear in transformed log(1 + concentration in nM)
@@ -311,11 +311,11 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     alb_gdl <- ALB / 10
 
     # Dacomitinib individual parameters (authors' fixedPKparams()).
-    ka <- exp(lka + etalka) * (1 + e_fed_ka * FED)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_sexf_cl * SEXF) *
-      (1 + e_asian_cl * RACE_ASIAN) * (1 + e_cyp2d6inh_cl * CONMED_CYP2D6_INH) *
-      (1 + e_egfrmut_cl)^TUM_EGFR_MUT * (1 + e_egfrwt_cl)^(1 - TUM_EGFR_MUT) *
-      (1 + e_ast_cl * (AST - 22)) * (alb_gdl / 4)^e_alb_cl
+    ka <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_asian_cl * RACE_ASIAN) * (1 + cov_cyp2d6inh_cl * CONMED_CYP2D6_INH) *
+      (1 + cov_egfrmut_cl)^TUM_EGFR_MUT * (1 + cov_egfrwt_cl)^(1 - TUM_EGFR_MUT) *
+      (1 + cov_ast_cl * (AST - 22)) * (alb_gdl / 4)^cov_alb_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
@@ -323,9 +323,9 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     # Osimertinib individual parameters.
     ka_osimertinib <- exp(lka_osimertinib + etalka_osimertinib)
     cl_osimertinib <- exp(lcl_osimertinib + etalcl_osimertinib) *
-      (1 + e_healthy_cl_osimertinib * DIS_HEALTHY) * (WT / 70)^e_wt_cl_osimertinib
+      (1 + cov_healthy_cl_osimertinib * DIS_HEALTHY) * (WT / 70)^cov_wt_cl_osimertinib
     vc_osimertinib <- exp(lvc_osimertinib + etalvc_osimertinib) *
-      (alb_gdl / 4)^e_alb_vc_osimertinib * (WT / 70)^e_wt_vc_osimertinib
+      (alb_gdl / 4)^cov_alb_vc_osimertinib * (WT / 70)^cov_wt_vc_osimertinib
 
     # Tumour parameters.
     kdeath_sens <- exp(lkdeath_sens)

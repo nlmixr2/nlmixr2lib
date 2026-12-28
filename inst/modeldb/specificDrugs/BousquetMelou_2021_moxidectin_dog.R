@@ -127,12 +127,12 @@ BousquetMelou_2021_moxidectin_dog <- function() {
     # and Cld3 carry an effect for moxidectin; COV Vc, COV V2, COV Cl and
     # COV Cld2 were 0 (NC) and are omitted.
     # ------------------------------------------------------------------------
-    e_obese_vp2 <- 0.683
+    cov_obese_vp2 <- 0.683
     label("Obesity effect on log V3 (unitless)")
     # Table 2, row 'COV V3' MOX = 0.683 (CV 22.65%). Obese V3 = 104.63 x
     # exp(0.683) = 207.2 L (Table 2, row 'tvV3 (obese)' = 207.2).
 
-    e_obese_q2 <- 0.161
+    cov_obese_q2 <- 0.161
     label("Obesity effect on log Cld3 (unitless)")
     # Table 2, row 'COV Cld3' MOX = 0.161 (CV 27.58%). Obese Cld3 = 22.72 x
     # exp(0.161) = 26.68 L/day.
@@ -179,10 +179,10 @@ BousquetMelou_2021_moxidectin_dog <- function() {
     # ---- Individual parameters (exponential BSV; obesity on V3 and Cld3) -----
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    vp2 <- exp(lvp2 + etalvp2 + e_obese_vp2 * DIS_OBESE)
+    vp2 <- exp(lvp2 + etalvp2 + cov_obese_vp2 * DIS_OBESE)
     cl <- exp(lcl + etalcl)
     q <- exp(lq + etalq)
-    q2 <- exp(lq2 + etalq2 + e_obese_q2 * DIS_OBESE)
+    q2 <- exp(lq2 + etalq2 + cov_obese_q2 * DIS_OBESE)
 
     # ---- Micro-constants ----------------------------------------------------
     kel <- cl / vc

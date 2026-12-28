@@ -76,8 +76,8 @@ Lowe_2009_omalizumab <- function() {
     cov_wt_vc            <- 0.828;  label("Power exponent of body weight on V_X/f; = V_E/f (unitless)")                                    # Lowe 2009 Table 3 (0.828 +/- 0.0635)
     cov_wt_vc_complex    <- 0.549;  label("Power exponent of body weight on V_C/f (unitless)")                                             # Lowe 2009 Table 3 (0.549 +/- 0.0936)
     cov_wt_p_ige         <- 0.491;  label("Power exponent of body weight on R/f (unitless)")                                               # Lowe 2009 Table 3 (0.491 +/- 0.116)
-    e_immunoglobulin_e_cl_ige       <- 0.372;  label("Power exponent of baseline IgE on CL_E/F (unitless)")                                           # Lowe 2009 Table 3 (0.372 +/- 0.0158)
-    e_immunoglobulin_e_p_ige        <- 0.594;  label("Power exponent of baseline IgE on R/f (unitless)")                                              # Lowe 2009 Table 3 (0.594 +/- 0.0156)
+    cov_immunoglobulin_e_cl_ige       <- 0.372;  label("Power exponent of baseline IgE on CL_E/F (unitless)")                                           # Lowe 2009 Table 3 (0.372 +/- 0.0158)
+    cov_immunoglobulin_e_p_ige        <- 0.594;  label("Power exponent of baseline IgE on R/f (unitless)")                                              # Lowe 2009 Table 3 (0.594 +/- 0.0156)
     cov_immunoglobulin_e_kd0          <- 0.115;  label("Power exponent of baseline IgE on Kd (unitless)")                                               # Lowe 2009 Table 3 (0.115 +/- 0.0142)
     alpha              <- 0.0902; label("Exponent on total omalizumab to total IgE molar ratio in Kd (unitless)")                        # Lowe 2009 Table 3 (alpha 0.0902 +/- 0.0108)
 
@@ -119,12 +119,12 @@ Lowe_2009_omalizumab <- function() {
     # ------------------------------------------------------------------
     ka          <- exp(lka          + etalka)
     cl          <- exp(lcl          + etalcl)         * (WT  / 70 )^cov_wt_cl
-    cl_ige      <- exp(lcl_ige      + etalcl_ige)     * (WT  / 70 )^cov_wt_cl_ige     * (IMMUNOGLOBULIN_E / 365)^e_immunoglobulin_e_cl_ige
+    cl_ige      <- exp(lcl_ige      + etalcl_ige)     * (WT  / 70 )^cov_wt_cl_ige     * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_cl_ige
     cl_complex  <- exp(lcl_complex  + etalcl_complex) * (WT  / 70 )^cov_wt_cl_complex
     vc          <- exp(lvc          + etalvc)         * (WT  / 70 )^cov_wt_vc
     v_ige       <- vc                                                                # V_E/f = V_X/f (Lowe 2009 Table 3 row 'Volume, omalizumab and IgE')
     vc_complex  <- exp(lvc_complex  + etalvc_complex) * (WT  / 70 )^cov_wt_vc_complex
-    p_ige       <- exp(lp_ige       + etalp_ige)      * (WT  / 70 )^cov_wt_p_ige      * (IMMUNOGLOBULIN_E / 365)^e_immunoglobulin_e_p_ige
+    p_ige       <- exp(lp_ige       + etalp_ige)      * (WT  / 70 )^cov_wt_p_ige      * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_p_ige
     kd0         <- exp(lkd0         + etalkd0)                                       * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_kd0
 
     # ------------------------------------------------------------------

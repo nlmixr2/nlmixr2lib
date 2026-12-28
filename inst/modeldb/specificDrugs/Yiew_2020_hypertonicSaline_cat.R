@@ -57,7 +57,7 @@ Yiew_2020_hypertonicSaline_cat <- function() {
     lk21 <- log(0.186); label("Peripheral-to-central rate constant k21 (1/min)") # Table 2, HS 'k21' = 0.186 /min (0.048-0.323)
 
     # Covariate effect: Results, 'Individual fluid analysis'
-    e_map_kel <- -2.865; label("Power exponent of MAP / 84 mmHg on k10 (unitless)") # Results: HS MAP-k10 covariance -2.865 (95% CI -5.350 to -0.380)
+    cov_map_kel <- -2.865; label("Power exponent of MAP / 84 mmHg on k10 (unitless)") # Results: HS MAP-k10 covariance -2.865 (95% CI -5.350 to -0.380)
 
     # Residual error: the paper reports neither the residual-error model nor
     # its magnitude, so both endpoints carry a zero additive SD.
@@ -68,7 +68,7 @@ Yiew_2020_hypertonicSaline_cat <- function() {
   model({
     vc <- exp(lvc)
     # k10 individual = k10 population x (MAP / mean MAP)^covariance (Results)
-    kel <- exp(lkel) * (MAP / 84)^e_map_kel
+    kel <- exp(lkel) * (MAP / 84)^cov_map_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 

@@ -203,7 +203,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     lka_inh <- fixed(log(2.21)); label("Isoniazid oral absorption rate constant (1/h)") # Table 2 & INH.txt 'KaMean' = 2.21 /h
     lkel_inh <- fixed(log(0.22)); label("Isoniazid slow-acetylator plasma elimination rate constant (1/h)") # Table 2 & INH.txt 'KeMean' = 0.22 /h
     lvc_inh <- fixed(log(75.0)); label("Isoniazid apparent central volume of distribution V/F (L)") # Table 2 & INH.txt 'V1Mean' = 75.0 L
-    e_nat2_rapid_kel_inh <- fixed(2.50); label("Isoniazid rapid-to-slow acetylator elimination rate multiplier (unitless)") # Table 2 & INH.txt 'highAcetFactor' = 2.50
+    cov_nat2_rapid_kel_inh <- fixed(2.50); label("Isoniazid rapid-to-slow acetylator elimination rate multiplier (unitless)") # Table 2 & INH.txt 'highAcetFactor' = 2.50
     m_io_inh <- fixed(0.95); label("Isoniazid intracellular-to-extracellular macrophage ratio (unitless)") # Table 3 & INH.txt 'IOfactor' = 0.95
     m_gran_inh <- fixed(0.28); label("Isoniazid granuloma-to-plasma penetration ratio (unitless)") # Table 3 & INH.txt 'GRfactor'/'multiplier' = 0.28
     t_gran_in_inh <- fixed(0.1); label("Isoniazid granuloma influx half-time Tin1/2 (h)") # Table 5 & INH.txt 'rise50' = 0.1 h
@@ -444,7 +444,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     kel_rif <- kel_rif_base * (1 + (ke_mult_rif - 1) * ind_frac_rif)
 
     ka_inh <- exp(lka_inh + etalka_inh)
-    kel_inh <- exp(lkel_inh + etalkel_inh) * (1 + (e_nat2_rapid_kel_inh - 1) * NAT2_RAPID)
+    kel_inh <- exp(lkel_inh + etalkel_inh) * (1 + (cov_nat2_rapid_kel_inh - 1) * NAT2_RAPID)
     vc_inh <- exp(lvc_inh + etalvc_inh)
 
     ka_pza <- exp(lka_pza + etalka_pza)

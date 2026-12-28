@@ -82,20 +82,20 @@ in `inst/modeldb/specificDrugs/Selig_2022_piperacillin.R` and
 | Piperacillin | `lvc` (central volume Vc) | `log(33.59)` L (RSE 16.21%) | Table 2 |
 | Piperacillin | `lq` (intercompartmental clearance Q) | `log(6.8)` L/h (RSE 29.97%) | Table 2 |
 | Piperacillin | `lvp` (peripheral volume Vp) | `log(10.5)` L (RSE 20.44%) | Table 2 |
-| Piperacillin | `e_crcl_cl` (CrCl power on CL) | `0.65` (RSE 20.63%) | Table 2, Equation 1 |
+| Piperacillin | `cov_crcl_cl` (CrCl power on CL) | `0.65` (RSE 20.63%) | Table 2, Equation 1 |
 | Piperacillin | `etalcl` (IIV variance on CL) | `0.17` (RSE 27.35%, shrinkage 1.39%) | Table 2, Equation 4 |
 | Piperacillin | `etalvc` (IIV variance on Vc, diagonal) | `0.34` (RSE 44.14%, shrinkage 14.9%) | Table 2, Equation 4, Table S2 Run 8 (`#Param = 8`) |
 | Piperacillin | `propSd` (proportional residual SD) | `0.24` (RSE 10%, shrinkage 20.27%) | Table 2 |
-| Piperacillin | `cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl` | Equation 1 | Section 2.2, Section 4.3 |
+| Piperacillin | `cl <- exp(lcl + etalcl) * (CRCL / 130)^cov_crcl_cl` | Equation 1 | Section 2.2, Section 4.3 |
 | Piperacillin | 2-cmt IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.2 (Base Model), Table S2 Run 2 |
 | Tazobactam | `lcl` (typical CL at CrCl 130 mL/min) | `log(11.54)` L/h (RSE 12.75%) | Table 3, Equation 2 (Section 2.2) |
 | Tazobactam | `lvc` (central volume Vc) | `log(20.12)` L (RSE 36.69%) | Table 3 |
 | Tazobactam | `lq` (intercompartmental clearance Q) | `log(9.84)` L/h (RSE 51.93%) | Table 3 |
 | Tazobactam | `lvp` (peripheral volume Vp) | `log(15.93)` L (RSE 14.64%) | Table 3 |
-| Tazobactam | `e_crcl_cl` (CrCl power on CL, held at Chandorkar 2015 value) | `fixed(0.67)` | Table 3, Equation 2, Table S3 Run 9 footnote 3 |
+| Tazobactam | `cov_crcl_cl` (CrCl power on CL, held at Chandorkar 2015 value) | `fixed(0.67)` | Table 3, Equation 2, Table S3 Run 9 footnote 3 |
 | Tazobactam | `etalcl` (IIV variance on CL; `etalvc` dropped) | `0.13` (RSE 44.03%, shrinkage 0.28%) | Table 3, Equation 4, Table S3 Run 9 (`#Param = 6`) |
 | Tazobactam | `propSd` (proportional residual SD) | `0.29` (RSE 12.18%, shrinkage 10.86%) | Table 3 |
-| Tazobactam | `cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl` | Equation 2 | Section 2.2, Section 4.3 |
+| Tazobactam | `cl <- exp(lcl + etalcl) * (CRCL / 130)^cov_crcl_cl` | Equation 2 | Section 2.2, Section 4.3 |
 | Tazobactam | 2-cmt IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.2 (Base Model), Table S3 Run 2 |
 
 # Virtual cohort

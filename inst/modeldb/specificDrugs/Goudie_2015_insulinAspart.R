@@ -267,10 +267,10 @@ Goudie_2015_insulinAspart <- function() {
     lka_study2 <- log(1 / 57)
     label("Fractional transfer rate 1/tmax, study 2 dinner (1/min)")
     # Table 2 'Study 2 dinner' tmax = 57 (4.7) min
-    e_meal_breakfast_ka_study1 <- log(56 / 55)
+    cov_meal_breakfast_ka_study1 <- log(56 / 55)
     label("Log ratio of ka at breakfast vs dinner, study 1 (unitless)")
     # Table 2 'Study 1 breakfast' tmax = 55 (3.8) min vs dinner 56
-    e_meal_breakfast_ka_study2 <- log(57 / 41)
+    cov_meal_breakfast_ka_study2 <- log(57 / 41)
     label("Log ratio of ka at breakfast vs dinner, study 2 (unitless)")
     # Table 2 'Study 2 breakfast' tmax = 41 (3.9) min vs dinner 57
 
@@ -280,10 +280,10 @@ Goudie_2015_insulinAspart <- function() {
     lcl_study2 <- log(0.022)
     label("Metabolic clearance rate MCR per kg, study 2 dinner (L/kg/min)")
     # Table 2 'Study 2 dinner' MCR = 0.022 (0.0025) L/kg/min
-    e_meal_breakfast_cl_study1 <- log(0.025 / 0.025)
+    cov_meal_breakfast_cl_study1 <- log(0.025 / 0.025)
     label("Log ratio of MCR at breakfast vs dinner, study 1 (unitless)")
     # Table 2 'Study 1 breakfast' MCR = 0.025 (0.0021), equal to dinner
-    e_meal_breakfast_cl_study2 <- log(0.028 / 0.022)
+    cov_meal_breakfast_cl_study2 <- log(0.028 / 0.022)
     label("Log ratio of MCR at breakfast vs dinner, study 2 (unitless)")
     # Table 2 'Study 2 breakfast' MCR = 0.028 (0.0030) vs dinner 0.022
 
@@ -293,10 +293,10 @@ Goudie_2015_insulinAspart <- function() {
     rbase_slope_study2 <- -0.047
     label("Residual insulin rate of change a, study 2 dinner (pmol/L/min)")
     # Table 2 'Study 2 dinner' a = -0.047 (0.033) pmol/l/min
-    e_meal_breakfast_rbase_slope_study1 <- -0.029 - (-0.034)
+    cov_meal_breakfast_rbase_slope_study1 <- -0.029 - (-0.034)
     label("Breakfast minus dinner residual insulin rate of change, study 1 (pmol/L/min)")
     # Table 2 'Study 1 breakfast' a = -0.029 (0.027) vs dinner -0.034
-    e_meal_breakfast_rbase_slope_study2 <- 0.056 - (-0.047)
+    cov_meal_breakfast_rbase_slope_study2 <- 0.056 - (-0.047)
     label("Breakfast minus dinner residual insulin rate of change, study 2 (pmol/L/min)")
     # Table 2 'Study 2 breakfast' a = 0.056 (0.044) vs dinner -0.047
 
@@ -306,10 +306,10 @@ Goudie_2015_insulinAspart <- function() {
     rbase_study2 <- 30
     label("Residual insulin concentration b at 5 h post-meal, study 2 dinner (pmol/L)")
     # Table 2 'Study 2 dinner' b = 30 (11) pmol/l
-    e_meal_breakfast_rbase_study1 <- 31 - 31
+    cov_meal_breakfast_rbase_study1 <- 31 - 31
     label("Breakfast minus dinner residual insulin concentration, study 1 (pmol/L)")
     # Table 2 'Study 1 breakfast' b = 31 (10), equal to dinner
-    e_meal_breakfast_rbase_study2 <- 33 - 30
+    cov_meal_breakfast_rbase_study2 <- 33 - 30
     label("Breakfast minus dinner residual insulin concentration, study 2 (pmol/L)")
     # Table 2 'Study 2 breakfast' b = 33 (12) vs dinner 30
 
@@ -319,19 +319,19 @@ Goudie_2015_insulinAspart <- function() {
     # changes per unit (log-linear on tmax, so the sign flips on ka); a
     # effects are absolute changes per unit.
     # ------------------------------------------------------------------------
-    e_ega_ka <- -log(1 + 0.017)
+    cov_ega_ka <- -log(1 + 0.017)
     label("Log change in ka per week of gestation (1/week)")
     # Table 2 'Pregnancy gestation (week)' tmax = 1.7 (0.73)% per week
-    e_t_diag_t1d_ka <- -log(1 - 0.011)
+    cov_t_diag_t1d_ka <- -log(1 - 0.011)
     label("Log change in ka per year of diabetes duration (1/year)")
     # Table 2 'Duration of diabetes (year)' tmax = -1.1 (0.64)% per year
-    e_insulin_bolus_peak_rate_rbase_slope <- 0.012
+    cov_insulin_bolus_peak_rate_rbase_slope <- 0.012
     label("Change in residual insulin rate of change per U/h of peak bolus rate ((pmol/L/min)/(U/h))")
     # Table 2 'Peak bolus rate (U/h)' a = 0.012 (0.0048)
-    e_insulin_daily_dose_expected_rbase_slope <- -0.0027
+    cov_insulin_daily_dose_expected_rbase_slope <- -0.0027
     label("Change in residual insulin rate of change per U/day of expected total daily dose ((pmol/L/min)/(U/day))")
     # Table 2 'Expected total dose (U/day)' a = -0.0027 (0.0012)
-    e_insulin_bolus_multiple_rbase_slope <- 0.12
+    cov_insulin_bolus_multiple_rbase_slope <- 0.12
     label("Change in residual insulin rate of change with multiple boluses (pmol/L/min)")
     # Table 2 'Multiple boluses' a = 0.12 (0.049)
 
@@ -373,26 +373,26 @@ Goudie_2015_insulinAspart <- function() {
     bf <- MEAL_BREAKFAST
 
     # Study/mealtime typical values (Table 2, top block)
-    lka_sm <- st1 * (lka_study1 + bf * e_meal_breakfast_ka_study1) +
-      st2 * (lka_study2 + bf * e_meal_breakfast_ka_study2)
-    lcl_sm <- st1 * (lcl_study1 + bf * e_meal_breakfast_cl_study1) +
-      st2 * (lcl_study2 + bf * e_meal_breakfast_cl_study2)
-    rbase_slope_sm <- st1 * (rbase_slope_study1 + bf * e_meal_breakfast_rbase_slope_study1) +
-      st2 * (rbase_slope_study2 + bf * e_meal_breakfast_rbase_slope_study2)
-    rbase_sm <- st1 * (rbase_study1 + bf * e_meal_breakfast_rbase_study1) +
-      st2 * (rbase_study2 + bf * e_meal_breakfast_rbase_study2)
+    lka_sm <- st1 * (lka_study1 + bf * cov_meal_breakfast_ka_study1) +
+      st2 * (lka_study2 + bf * cov_meal_breakfast_ka_study2)
+    lcl_sm <- st1 * (lcl_study1 + bf * cov_meal_breakfast_cl_study1) +
+      st2 * (lcl_study2 + bf * cov_meal_breakfast_cl_study2)
+    rbase_slope_sm <- st1 * (rbase_slope_study1 + bf * cov_meal_breakfast_rbase_slope_study1) +
+      st2 * (rbase_slope_study2 + bf * cov_meal_breakfast_rbase_slope_study2)
+    rbase_sm <- st1 * (rbase_study1 + bf * cov_meal_breakfast_rbase_study1) +
+      st2 * (rbase_study2 + bf * cov_meal_breakfast_rbase_study2)
 
     # Individual (profile-specific) parameters: log-normal tmax and MCR,
     # normal a and b (Section 3.2), centred covariates (Table 1 means).
-    ka <- exp(lka_sm + e_ega_ka * (EGA - 22) + e_t_diag_t1d_ka * (T_DIAG_T1D - 18) +
+    ka <- exp(lka_sm + cov_ega_ka * (EGA - 22) + cov_t_diag_t1d_ka * (T_DIAG_T1D - 18) +
       etalka + etaiov_lka + etalka_profile)
     tmax <- 1 / ka
     mcr <- exp(lcl_sm + etalcl + etaiov_lcl + etalcl_profile)
     cl <- mcr * WT
     rbase_slope <- rbase_slope_sm +
-      e_insulin_bolus_peak_rate_rbase_slope * (INSULIN_BOLUS_PEAK_RATE - 9.3) +
-      e_insulin_daily_dose_expected_rbase_slope * (INSULIN_DAILY_DOSE_EXPECTED - 55) +
-      e_insulin_bolus_multiple_rbase_slope * INSULIN_BOLUS_MULTIPLE +
+      cov_insulin_bolus_peak_rate_rbase_slope * (INSULIN_BOLUS_PEAK_RATE - 9.3) +
+      cov_insulin_daily_dose_expected_rbase_slope * (INSULIN_DAILY_DOSE_EXPECTED - 55) +
+      cov_insulin_bolus_multiple_rbase_slope * INSULIN_BOLUS_MULTIPLE +
       etarbase_slope + etaiov_rbase_slope + etarbase_slope_profile
     rbase <- rbase_sm + etarbase + etaiov_rbase + etarbase_profile
 

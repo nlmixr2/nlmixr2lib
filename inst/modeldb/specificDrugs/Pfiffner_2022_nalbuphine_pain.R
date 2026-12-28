@@ -126,8 +126,8 @@ Pfiffner_2022_nalbuphine_pain <- function() {
     lvc       <- fixed(log(12.2));  label("Central volume V1 for a 5 kg infant, from Pfiffner 2022 PK fit (L)")                   # Pfiffner 2022 Table 2 Primary analysis 'V1' = 12.2 L
     lvp_ratio <- fixed(log(2));     label("Ratio of peripheral volume V2 to V1_TV, from Jaillon 1989 (unitless)")                 # Pfiffner 2022 Table 2 'V2: Fixed to 2 x V1'; Supplement 1 'V2wt = 2*V1_TV'
     lq        <- fixed(log(15.4));  label("Intercompartmental clearance Q for a 5 kg infant, from IV-only fit (L/h)")             # Pfiffner 2022 Table 2 'Q' = 15.4 fix
-    e_wt_cl_q <- fixed(0.75);       label("Allometric body-weight exponent on CL and Q (unitless)")                               # Pfiffner 2022 Methods; Supplement 1 '(WEIGHT/5)^0.75'
-    e_wt_vc   <- fixed(1);          label("Allometric body-weight exponent on V1 (unitless)")                                     # Pfiffner 2022 Methods; Supplement 1 '(WEIGHT/5)^1'
+    cov_wt_cl_q <- fixed(0.75);       label("Allometric body-weight exponent on CL and Q (unitless)")                               # Pfiffner 2022 Methods; Supplement 1 '(WEIGHT/5)^0.75'
+    cov_wt_vc   <- fixed(1);          label("Allometric body-weight exponent on V1 (unitless)")                                     # Pfiffner 2022 Methods; Supplement 1 '(WEIGHT/5)^1'
 
     etalcl ~ fixed(0.461041)        # Pfiffner 2022 Table 2 Primary analysis 'omega_CL' = 0.679; 0.679^2 = 0.461041
     etalvc ~ fixed(0.876096)        # Pfiffner 2022 Table 2 Primary analysis 'omega_V1' = 0.936; 0.936^2 = 0.876096
@@ -160,10 +160,10 @@ Pfiffner_2022_nalbuphine_pain <- function() {
     # PK layer (identical to Pfiffner_2022_nalbuphine)
     fdepot <- exp(lfdepot)
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (WT / 5)^e_wt_cl_q
+    cl     <- exp(lcl + etalcl) * (WT / 5)^cov_wt_cl_q
     vc_tv  <- exp(lvc + etalvc)
-    vc     <- vc_tv * (WT / 5)^e_wt_vc
-    q      <- exp(lq) * (WT / 5)^e_wt_cl_q
+    vc     <- vc_tv * (WT / 5)^cov_wt_vc
+    q      <- exp(lq) * (WT / 5)^cov_wt_cl_q
     vp     <- vc_tv * exp(lvp_ratio)
 
     kel <- cl / vc

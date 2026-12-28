@@ -61,10 +61,10 @@ Every `ini()` value carries an in-file comment pointing at its source in
 |----------------------|-------|-----------------|
 | `lcl` (CL at CRP = 131 mg/L) | log(51.7) L/h | Table 2, final model (RSE 12%) |
 | `lvc` (Vd) | log(1490) L | Table 2, final model (RSE 31%) |
-| `e_crp_cl` | -0.23 | Table 2, final model 'CRP' (RSE 50%); THETA(4) in Supplementary File B |
+| `cov_crp_cl` | -0.23 | Table 2, final model 'CRP' (RSE 50%); THETA(4) in Supplementary File B |
 | `etalcl` | log(1 + 0.299^2) | Table 2, final model IIV-CL 29.9% |
 | `expSd` | 0.461 | Table 2, final model residual variability; THETA(1) in Supplementary File B (`W = SQRT(THETA(1)**2)`, `$SIGMA 1 FIX`) |
-| `cl = exp(lcl + etalcl) * (CRP / 131)^e_crp_cl` | n/a | Supplementary File B `$PK`: `COV = (CRP/131)**THETA(4)`, `CL = TVCL * EXP(ETA(1))`; Supplementary File A Eq. 1 |
+| `cl = exp(lcl + etalcl) * (CRP / 131)^cov_crp_cl` | n/a | Supplementary File B `$PK`: `COV = (CRP/131)**THETA(4)`, `CL = TVCL * EXP(ETA(1))`; Supplementary File A Eq. 1 |
 | `d/dt(central) <- -kel * central` | n/a | Supplementary File B `ADVAN1 TRANS2`; Results 3.2 (one-compartment model) |
 | `Cc <- central / vc * 1000` | n/a | Supplementary File B `S1 = V/1000` (mg dose, ug/L concentration) |
 | `Cc ~ lnorm(expSd)` | n/a | Supplementary File B `$ERROR` `Y = IPRED + W*ERR(1)` with `IPRED = LOG(F)` |

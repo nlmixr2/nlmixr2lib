@@ -84,7 +84,7 @@ Gupta_2022b_mobocertinib_diarrhea <- function() {
     logit_ref_diarrhea_grade2 <- -0.3124; label("Logit of the probability of grade >= 2 diarrhea at CAV = 0 (unitless)") # derived: Table S2 Diarrhea 'grade >= 2' predicted rate 56.3 percent at 160 mg and 53.1 percent at 120 mg; no printed value exists
     logit_ref_diarrhea_grade3 <- -1.8546; label("Logit of the probability of grade >= 3 diarrhea at CAV = 0 (unitless)") # derived: Table S2 Diarrhea 'grade >= 3' predicted rate 21.6 percent at 160 mg and 19.5 percent at 120 mg; no printed value exists
     logit_ref_diarrhea_grade4 <- -5.3883; label("Logit of the probability of grade 4 diarrhea at CAV = 0 (unitless)") # derived: Table S2 Diarrhea 'grade 4' predicted rate 0.8 percent at 160 mg and 0.7 percent at 120 mg; no printed value exists
-    e_cav_logit <- 0.0001714; label("Log-odds of a higher diarrhea grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Diarrhea odds ratio 0.88 (95% CI 0.74-1.05), p = 0.156 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
+    cov_cav_logit <- 0.0001714; label("Log-odds of a higher diarrhea grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Diarrhea odds ratio 0.88 (95% CI 0.74-1.05), p = 0.156 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is ordered categorical (fraction)") # not from source; see vignette Assumptions and deviations
@@ -97,10 +97,10 @@ Gupta_2022b_mobocertinib_diarrhea <- function() {
     # Cumulative probabilities of a worst grade of at least k. One slope for
     # all thresholds, so the curves never cross and per-grade probabilities
     # are the differences of successive outputs.
-    prob_diarrhea <- expit(logit_ref_diarrhea + e_cav_logit * CAV)
-    prob_diarrhea_grade2 <- expit(logit_ref_diarrhea_grade2 + e_cav_logit * CAV)
-    prob_diarrhea_grade3 <- expit(logit_ref_diarrhea_grade3 + e_cav_logit * CAV)
-    prob_diarrhea_grade4 <- expit(logit_ref_diarrhea_grade4 + e_cav_logit * CAV)
+    prob_diarrhea <- expit(logit_ref_diarrhea + cov_cav_logit * CAV)
+    prob_diarrhea_grade2 <- expit(logit_ref_diarrhea_grade2 + cov_cav_logit * CAV)
+    prob_diarrhea_grade3 <- expit(logit_ref_diarrhea_grade3 + cov_cav_logit * CAV)
+    prob_diarrhea_grade4 <- expit(logit_ref_diarrhea_grade4 + cov_cav_logit * CAV)
 
     prob_diarrhea ~ add(addSd_prob_diarrhea)
     prob_diarrhea_grade2 ~ add(addSd_prob_diarrhea_grade2)

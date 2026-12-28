@@ -110,16 +110,16 @@ Pharmacology / Pharmacometric Review (NDA 212608 /S-006 and /S-007).
 | `lfdepot` (HV reference anchor) | `fixed(log(1))` | Section 4.1.2 (relative bioavailability anchor) |
 | `cl_time_max` (`IMAX`, SM decrease) | `-0.381` | Tables 5 & 6 (SE 0.0391, RSE 10.26%); Figure 2 |
 | `lcl_t50` (`IT50`, SM half-time) | `log(211)` h | Tables 5 & 6 (SE 56.7, RSE 26.87%); Figure 2 |
-| `e_lbm_vc` (`LBWT_V`, power on `LBM/55.6`) | `fixed(0.37)` | Tables 5 & 6 (FIXED); median LBM 55.6 kg (Table 3, Figs 9-13) |
-| `e_conmed_ppi_fdepot` (`PPI_F`) | `fixed(0.769)` | Tables 5 & 6 (FIXED) |
-| `e_tumtp_sm_fdepot` (`SM_F`) | `0.656` | Tables 5 & 6 (SE 0.0337, RSE 5.137%) |
-| `e_tumtp_gist_fdepot` (`GIST_F`) | `0.818` | Tables 5 & 6 (SE 0.0266, RSE 3.252%) |
-| `e_tumtp_sm_ktr` (`SM_KTR`) | `1.23` | Tables 5 & 6 (SE 0.0394, RSE 3.203%) |
-| `e_conmed_ppi_ktr` (`PPI_KTR`) | `0.85` | Tables 5 & 6 (SE 0.0287, RSE 3.376%) |
-| `e_tumtp_sm_cl` (`SM_CL`) | `1.34` | Tables 5 & 6 (SE 0.0746, RSE 5.567%) |
-| `e_race_black_cl` (`RACEBC`) | `1.25` | Tables 5 & 6 (SE 0.0712, RSE 5.696%) |
-| `e_race_asian_cl` (`RACEAC`) | `0.835` | Tables 5 & 6 (SE 0.175, RSE 20.96%) |
-| `e_sexf_cl` (`SEX_CL`) | `0.924` | Tables 5 & 6 (SE 0.0523, RSE 5.66%) |
+| `cov_lbm_vc` (`LBWT_V`, power on `LBM/55.6`) | `fixed(0.37)` | Tables 5 & 6 (FIXED); median LBM 55.6 kg (Table 3, Figs 9-13) |
+| `cov_conmed_ppi_fdepot` (`PPI_F`) | `fixed(0.769)` | Tables 5 & 6 (FIXED) |
+| `cov_tumtp_sm_fdepot` (`SM_F`) | `0.656` | Tables 5 & 6 (SE 0.0337, RSE 5.137%) |
+| `cov_tumtp_gist_fdepot` (`GIST_F`) | `0.818` | Tables 5 & 6 (SE 0.0266, RSE 3.252%) |
+| `cov_tumtp_sm_ktr` (`SM_KTR`) | `1.23` | Tables 5 & 6 (SE 0.0394, RSE 3.203%) |
+| `cov_conmed_ppi_ktr` (`PPI_KTR`) | `0.85` | Tables 5 & 6 (SE 0.0287, RSE 3.376%) |
+| `cov_tumtp_sm_cl` (`SM_CL`) | `1.34` | Tables 5 & 6 (SE 0.0746, RSE 5.567%) |
+| `cov_race_black_cl` (`RACEBC`) | `1.25` | Tables 5 & 6 (SE 0.0712, RSE 5.696%) |
+| `cov_race_asian_cl` (`RACEAC`) | `0.835` | Tables 5 & 6 (SE 0.175, RSE 20.96%) |
+| `cov_sexf_cl` (`SEX_CL`) | `0.924` | Tables 5 & 6 (SE 0.0523, RSE 5.66%) |
 | `etalcl + etalvc` (`IIV_CL`, `Corr`, `IIV_V`) | `c(0.177, 0.122, 0.228)` | Table 6 exact $OMEGA (42.07% CV, r = 0.6073, 47.75% CV) |
 | `etalktr` (`IIV_KTR`) | `0.072` | Table 6 exact $OMEGA (26.83% CV) |
 | `etaiov_lfdepot_1..3` (`BOV_F`, 3 occasions) | `0.0629` (SAME) | Table 6 exact $OMEGA (25.08% CV) |
@@ -133,27 +133,27 @@ Pharmacology / Pharmacometric Review (NDA 212608 /S-006 and /S-007).
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| Hazard: `exp(lhaz_base + b_sub + CAV^e_cav_haz + gamma_t * t)` | Gompertz TTE | Section 4.2.1.2, Table 9; verified vs Figures 21-22 |
+| Hazard: `exp(lhaz_base + b_sub + CAV^cov_cav_haz + gamma_t * t)` | Gompertz TTE | Section 4.2.1.2, Table 9; verified vs Figures 21-22 |
 | `lhaz_base` (Baseline hazard, log scale) | `-10.8` (1/h) | Table 9 (95% CI -11.4, -10.2) |
 | `gomp_haz` (Shape parameter) | `-0.000115` (1/h) | Table 9 (95% CI -0.000154, -0.0000761) |
-| `e_cav_haz` (Exponent for `Caverage`) | `0.16` | Table 9 (95% CI 0.13, 0.19) |
-| `e_tumtp_sm_ahn_haz` (SM-AHN on baseline hazard) | `1.34` | Table 9 (95% CI 0.97, 1.70) |
-| `e_tumtp_mast_cell_leuk_haz` (MCL on baseline hazard) | `0.88` | Table 9 (95% CI 0.22, 1.55) |
-| `e_tumtp_sm_ahn_gomp` (SM-AHN on shape) | `-0.000269` (1/h) | Table 9 (95% CI -0.000459, -0.0000787) |
-| `e_tumtp_mast_cell_leuk_gomp` (MCL on shape) | `-0.000162` (1/h) | Table 9 (95% CI -0.000423, 0.0000989) |
+| `cov_cav_haz` (Exponent for `Caverage`) | `0.16` | Table 9 (95% CI 0.13, 0.19) |
+| `cov_tumtp_sm_ahn_haz` (SM-AHN on baseline hazard) | `1.34` | Table 9 (95% CI 0.97, 1.70) |
+| `cov_tumtp_mast_cell_leuk_haz` (MCL on baseline hazard) | `0.88` | Table 9 (95% CI 0.22, 1.55) |
+| `cov_tumtp_sm_ahn_gomp` (SM-AHN on shape) | `-0.000269` (1/h) | Table 9 (95% CI -0.000459, -0.0000787) |
+| `cov_tumtp_mast_cell_leuk_gomp` (MCL on shape) | `-0.000162` (1/h) | Table 9 (95% CI -0.000423, 0.0000989) |
 
 ## Exposure-efficacy mTTR TTE model (`FDA_2021_avapritinib_mttr`)
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| Hazard: `exp(lhaz_base + gomp_t*(t/1000) + e_cav_haz*CAV + b_mcl) * t^hill/(t50^hill+t^hill)` | Delayed piecewise-Gompertz TTE | Section 4.2.2.2, Table 15; verified vs Figures 34-36 |
+| Hazard: `exp(lhaz_base + gomp_t*(t/1000) + cov_cav_haz*CAV + b_mcl) * t^hill/(t50^hill+t^hill)` | Delayed piecewise-Gompertz TTE | Section 4.2.2.2, Table 15; verified vs Figures 34-36 |
 | `lhaz_base` (Baseline hazard, log scale) | `-8.56` (1/h) | Table 15 (RSE 2.92%, 95% CI -9.05, -8.07) |
 | `lt50` (`T50`, hours) | `log(1238)` h | Table 15 (RSE 2.17%, 95% CI 1185, 1290) |
 | `hill` (Hill coefficient) | `37` | Table 15 (RSE 24.2%, 95% CI 19.4, 54.5) |
-| `e_cav_haz` (Slope for Daily `Caverage`) | `0.00311` 1/(ng/mL) | Table 15 (RSE 13%, 95% CI 0.00232, 0.0039) |
+| `cov_cav_haz` (Slope for Daily `Caverage`) | `0.00311` 1/(ng/mL) | Table 15 (RSE 13%, 95% CI 0.00232, 0.0039) |
 | `gomp_haz_early` (`gamma1`, <= 84 days [2016 h]) | `0.65` 1/(1000*h) | Table 15 (RSE 28.1%, 95% CI 0.29, 1.01) |
 | `gomp_haz_late` (`gamma2`, > 84 days [2016 h]) | `fixed(-0.1213)` 1/(1000*h) | Table 15 (fixed) |
-| `e_tumtp_mast_cell_leuk_haz` (MCL vs ASM/SM-AHN/SSM) | `-1.27` | Table 15 (RSE 29%, 95% CI -1.99, -0.55) |
+| `cov_tumtp_mast_cell_leuk_haz` (MCL vs ASM/SM-AHN/SSM) | `-1.27` | Table 15 (RSE 29%, 95% CI -1.99, -0.55) |
 
 # Part 1: Population PK validation (`FDA_2021_avapritinib`)
 

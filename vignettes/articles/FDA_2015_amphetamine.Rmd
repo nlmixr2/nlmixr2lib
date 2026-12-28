@@ -106,8 +106,8 @@ within each model file and collected in the table below.
 
 | Model | Equation / parameter | Value (95% CI or %RSE) | Source location |
 |-------|----------------------|------------------------|-----------------|
-| All three | `CL/F = tvCL * (WT / 70)^e_wt_cl` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
-| All three | `V/F = tvV * (WT / 70)^e_wt_vc` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
+| All three | `CL/F = tvCL * (WT / 70)^cov_wt_cl` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
+| All three | `V/F = tvV * (WT / 70)^cov_wt_vc` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
 | All three | `d/dt(depot) = -ka * depot`; `alag(depot) = tlag` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
 | All three | `d/dt(central) = ka * depot - (cl / vc) * central` | n/a | Appendix 3.1 Section 3.2 (PDF p. 34) & Section 4.2.3 (PDF p. 41) |
 | All three | Enantiomer doses (3.2:1 ratio): 18.8 mg = 14,323.810 ug d- + 4,476.190 ug l-; 10 mg = 7,619.048 ug d- + 2,380.952 ug l- | n/a | Appendix 3.1 Table 1 (PDF p. 34) |
@@ -116,8 +116,8 @@ within each model file and collected in the table below.
 | Sponsor | `lcl` (Mean Clearance, L/h/70 kg) | `log(12.29)` (11.46, 13.13) | Appendix 3.1 Table 2 (PDF p. 35) |
 | Sponsor | `lka` (Mean absorption rate constant, 1/h) | `log(0.597)` (0.526, 0.669) | Appendix 3.1 Table 2 (PDF p. 35) |
 | Sponsor | `ltlag` (Mean absorption delay, h) | `log(0.604)` (0.469, 0.739) | Appendix 3.1 Table 2 (PDF p. 35) |
-| Sponsor | `e_wt_vc` (Allometric exponent for Volume, beta_V) | `0.674` (0.592, 0.756) | Appendix 3.1 Table 2 (PDF p. 35) |
-| Sponsor | `e_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.646` (0.530, 0.762) | Appendix 3.1 Table 2 (PDF p. 35) |
+| Sponsor | `cov_wt_vc` (Allometric exponent for Volume, beta_V) | `0.674` (0.592, 0.756) | Appendix 3.1 Table 2 (PDF p. 35) |
+| Sponsor | `cov_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.646` (0.530, 0.762) | Appendix 3.1 Table 2 (PDF p. 35) |
 | Sponsor | `etalvc` (BSV Volume, CV% -> omega^2) | `11.2%` (%RSE 23.5%; `log(1 + 0.112^2)`) | Appendix 3.1 Table 2 (PDF p. 35) |
 | Sponsor | `etalcl` (BSV Clearance, CV% -> omega^2) | `18.9%` (%RSE 21.3%; `log(1 + 0.189^2)`) | Appendix 3.1 Table 2 (PDF p. 35) |
 | Sponsor | `etalka` (BSV absorption rate constant, CV% -> omega^2) | `34.8%` (%RSE 26.5%; `log(1 + 0.348^2)`) | Appendix 3.1 Table 2 (PDF p. 35) |
@@ -128,16 +128,16 @@ within each model file and collected in the table below.
 | Reviewer d- | `lcl` (Mean Clearance, L/h/70 kg) | `log(13.29)` (12.42, 14.16) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
 | Reviewer d- | `lka` (Mean absorption rate constant, 1/h) | `log(0.582)` (0.521, 0.644) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
 | Reviewer d- | `ltlag` (Mean absorption delay, h) | `log(0.593)` (0.464, 0.722) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
-| Reviewer d- | `e_wt_vc` (Allometric exponent for Volume, beta_V) | `0.671` (0.594, 0.749) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
-| Reviewer d- | `e_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.650` (0.544, 0.757) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
+| Reviewer d- | `cov_wt_vc` (Allometric exponent for Volume, beta_V) | `0.671` (0.594, 0.749) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
+| Reviewer d- | `cov_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.650` (0.544, 0.757) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
 | Reviewer d- | `etalvc`, `etalcl`, `etalka`, `etaltlag` | `fixed(0)` (not printed) | Appendix 3.1 Table 4 (PDF p. 41) |
 | Reviewer d- | `addSd` (Residual error, ug/L) | `2.30` (1.99, 2.61) | Appendix 3.1 Table 4, d-amp col (PDF p. 41) |
 | Reviewer l- | `lvc` (Mean Volume, L/70 kg) | `log(198.37)` (190.55, 206.17) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
 | Reviewer l- | `lcl` (Mean Clearance, L/h/70 kg) | `log(11.05)` (10.26, 11.83) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
 | Reviewer l- | `lka` (Mean absorption rate constant, 1/h) | `log(0.598)` (0.527, 0.668) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
 | Reviewer l- | `ltlag` (Mean absorption delay, h) | `log(0.620)` (0.488, 0.751) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
-| Reviewer l- | `e_wt_vc` (Allometric exponent for Volume, beta_V) | `0.686` (0.605, 0.766) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
-| Reviewer l- | `e_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.630` (0.510, 0.750) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
+| Reviewer l- | `cov_wt_vc` (Allometric exponent for Volume, beta_V) | `0.686` (0.605, 0.766) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
+| Reviewer l- | `cov_wt_cl` (Allometric exponent for Clearance, beta_CL) | `0.630` (0.510, 0.750) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
 | Reviewer l- | `etalvc`, `etalcl`, `etalka`, `etaltlag` | `fixed(0)` (not printed) | Appendix 3.1 Table 4 (PDF p. 41) |
 | Reviewer l- | `addSd` (Residual error, ug/L) | `0.763` (0.673, 0.853) | Appendix 3.1 Table 4, l-amp col (PDF p. 41) |
 

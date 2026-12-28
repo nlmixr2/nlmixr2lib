@@ -78,9 +78,9 @@ in Tucuxi.
 | Equation / parameter | Value in model | Table S3 weighted average | Source location |
 |---|---|---|---|
 | `lcl_nonren` | `fixed(log(0.9))` (0.9 L/h) | 5.947 L/h total CL | Supplementary Table S4 equation: `CL = 0.9 + 0.85 * GFR [L/h]` |
-| `e_crcl_cl_renal` | `fixed(0.85)` (unitless) | 0.66 | Supplementary Table S4 equation and Coefficient = `0.85` (total CL = 6.0 L/h at GFR = 6 L/h) |
+| `cov_crcl_cl_renal` | `fixed(0.85)` (unitless) | 0.66 | Supplementary Table S4 equation and Coefficient = `0.85` (total CL = 6.0 L/h at GFR = 6 L/h) |
 | `lvc` | `fixed(log(14.0))` (14.0 L at 70 kg) | 14.66 L | Supplementary Table S4: Typical value = `14.0` L |
-| `e_wt_vc` | `fixed(1)` (unitless) | 0.74 | Supplementary Table S4: BW coefficient = `1` (`Vc = 0.2 * BW`) |
+| `cov_wt_vc` | `fixed(1)` (unitless) | 0.74 | Supplementary Table S4: BW coefficient = `1` (`Vc = 0.2 * BW`) |
 | `lvp` | `fixed(log(14.0))` (14.0 L) | 13.82 L | Supplementary Table S4: Typical value = `14.0` L (no covariates) |
 | `lq` | `fixed(log(17.0))` (17.0 L/h) | 18.3 L/h | Supplementary Table S4: Typical value = `17.0` L/h (no covariates, no IIV) |
 | `etalcl` | `fixed(0.1844027)` (45% CV) | 46% CV | Supplementary Table S4: CL CV% = `45%`; `log(0.45^2 + 1)` |
@@ -89,7 +89,7 @@ in Tucuxi.
 | `propSd` | `fixed(0.25)` (25% CV) | 22% CV | Supplementary Table S4: Residual variability Prop. CV% = `25%` (proportional only) |
 | `gfr_lh = CRCL * 0.06` | `0.06` = 60/1000 | n/a | Supplementary Appendix & Table S4: GFR standardized to `6 L/h` (`100 mL/min`) |
 | `cl = (cl_nonren + cl_renal) * exp(etalcl)` | n/a | n/a | Supplementary Appendix & Table S4: additive non-renal + renal CL with proportional IIV |
-| `vc = exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | ref WT = 70 kg | n/a | Supplementary Table S4: `Vc = 0.2 * BW`, typical 14.0 L at 70 kg |
+| `vc = exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | ref WT = 70 kg | n/a | Supplementary Table S4: `Vc = 0.2 * BW`, typical 14.0 L at 70 kg |
 | Two-compartment linear ODEs (`central`, `peripheral1`) | n/a | n/a | Supplementary Appendix: two-compartment IV disposition |
 | `Cc = central / vc`, `Cc ~ prop(propSd)` | mg/L | n/a | Supplementary Table S4: total plasma concentration with proportional residual error |
 

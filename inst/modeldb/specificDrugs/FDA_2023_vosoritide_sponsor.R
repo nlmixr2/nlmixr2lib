@@ -166,13 +166,13 @@ FDA_2023_vosoritide_sponsor <- function() {
     label("Time after dose at which absorption switches from Ka1 to Ka2 (h)") # NDA 214938/S-002 Table 45 p. 113 & Table 46 p. 117: Change-point = 0.26 h (%SE 7.30; bootstrap 0.25 / 0.26 / 0.28); linear scale per Change = theta7 + eta9 and p. 116 reviewer note
 
     # ---------------- Covariate effects ----------------
-    e_wt_cl <- 0.53
+    cov_wt_cl <- 0.53
     label("Power exponent of (WT/20) on CL/F (unitless)") # NDA 214938/S-002 Table 45 p. 113 & Table 46 p. 117: Effect of Weight on CL/F = 0.53 (%SE 11.40; bootstrap 0.28 / 0.53 / 0.75)
-    e_wt_vc <- 1.08
+    cov_wt_vc <- 1.08
     label("Power exponent of (WT/20) on V/F (unitless)") # NDA 214938/S-002 Table 45 p. 113 & Table 46 p. 117: Effect of Weight on V/F = 1.08 (%SE 5.40; bootstrap 0.91 / 1.07 / 1.21)
-    e_form_voso_soln02_fdepot <- log(1.64)
+    cov_form_voso_soln02_fdepot <- log(1.64)
     label("Log relative bioavailability multiplier for the 0.2 mg/mL dosing solution (unitless)") # NDA 214938/S-002 Table 45 p. 113 & Table 46 p. 117: Effect of Solution Concentration (0.2 mg/mL) = 1.64 (%SE 13.20; bootstrap 1.26 / 1.61 / 2.16)
-    e_time_fdepot <- 0.24
+    cov_time_fdepot <- 0.24
     label("Slope of log relative bioavailability on time after starting dose, per 10000 h (unitless)") # NDA 214938/S-002 Table 45 p. 113 & Table 46 p. 117: Effect of Time on F = 0.24 (%SE 6.30; bootstrap 0.18 / 0.24 / 0.28), entering as exp(0.24 * Time/10000)
 
     # ---------------- Subject-level IIV ----------------
@@ -198,8 +198,8 @@ FDA_2023_vosoritide_sponsor <- function() {
     ref_wt <- 20
 
     # Individual PK parameters (Table 45 Equations, p. 113)
-    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^cov_wt_vc
 
     ka_early <- exp(lka_early)
     ka_late <- exp(lka_late)
@@ -215,8 +215,8 @@ FDA_2023_vosoritide_sponsor <- function() {
     #   F = exp(theta16 * Time / 10000) * Form3
     # where Form3 = 1.64 if SOLNC == 0.2 mg/mL else 1.
     f(depot) <- exp(
-      e_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
-        e_time_fdepot * tafd() / 10000
+      cov_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
+        cov_time_fdepot * tafd() / 10000
     )
 
     # Change-point first-order absorption written inline in the ODEs so

@@ -65,9 +65,9 @@ Kereiakes_2020_ruc4 <- function() {
     label("Apparent intercompartmental clearance Q/F (L/min)") # Table S6 CLd/F = 0.527 L/min
 
     # Weight effect -- one shared exponent per parameter class (Table S6).
-    e_wt_cl_q <- 0.420
+    cov_wt_cl_q <- 0.420
     label("Power exponent of weight on clearances CL and Q (unitless)") # Table S6 'Weight exponent on clearances' = 0.420
-    e_wt_vc_vp <- 0.384
+    cov_wt_vc_vp <- 0.384
     label("Power exponent of weight on volumes Vc and Vp (unitless)") # Table S6 'Weight exponent on volumes' = 0.384
 
     # Structural PD -- direct sigmoidal Emax on inhibition of platelet
@@ -104,10 +104,10 @@ Kereiakes_2020_ruc4 <- function() {
     # weight not reported -- see the covariate note / vignette Assumptions).
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 85)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 85)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 85)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 85)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -66,9 +66,9 @@ The same information is available programmatically via
 | `lq` (Phoenix CL2) | 2.83 L/h | Abstract Results (second value; see below) |
 | `lvc` (V) | 17.40 L | Abstract Results (third value; see below) |
 | `lvp` (V2) | 17.48 L | Abstract Results |
-| `e_uric_acid_cl` | -0.537 | Eq. 1 |
-| `e_crcl_cl` | 0.636 | Eq. 1 |
-| `e_uric_acid_vp` | 1.799 | Eq. 4 |
+| `cov_uric_acid_cl` | -0.537 | Eq. 1 |
+| `cov_crcl_cl` | 0.636 | Eq. 1 |
+| `cov_uric_acid_vp` | 1.799 | Eq. 4 |
 | Centring values | 245.24 umol/L uric acid, 80.67 mL/min CRCL | Eqs. 1 and 4 |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | `fixed(0)` | Eqs. 1-4 include the etas; variances not reported |
 | `expSd` | `fixed(0)` | Methods: 'logarithmic additive residual'; magnitude not reported |

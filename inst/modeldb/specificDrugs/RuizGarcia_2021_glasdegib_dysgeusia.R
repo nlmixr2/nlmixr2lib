@@ -90,7 +90,7 @@ RuizGarcia_2021_glasdegib_dysgeusia <- function() {
     # increment logitstep1 (= theta_2 - theta_1).
     logite0 <- 2.9916; label("Cumulative logit of worst dysgeusia grade 0 at log(AUC_GLASDEGIB) = 0 (unitless)") # Table S3 Dysgeusia 'Grade 0 to 1' = 2.9916 (1.087-4.8962)
     logitstep1 <- 1.3842; label("Increment of the cumulative logit from grade <= 0 to grade <= 1 (unitless)") # Table S3 Dysgeusia 'Grade 1 to 2' = 4.3758 (2.432-6.3196) minus 'Grade 0 to 1' = 2.9916
-    e_auc_glasdegib_dysgeusia <- 0.3867; label("Log-odds of a higher dysgeusia grade per e-fold increase in cycle-1 glasdegib AUC (unitless)") # Table S3 Dysgeusia 'Log of AUC on Cycle 1 (mg*hr/L)' = 0.3867 (0.0728-0.7006); odds ratio 1.4721
+    cov_auc_glasdegib_dysgeusia <- 0.3867; label("Log-odds of a higher dysgeusia grade per e-fold increase in cycle-1 glasdegib AUC (unitless)") # Table S3 Dysgeusia 'Log of AUC on Cycle 1 (mg*hr/L)' = 0.3867 (0.0728-0.7006); odds ratio 1.4721
 
     addSd_prob_dysgeusia <- fixed(0.001); label("Placeholder additive residual SD on prob_dysgeusia; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_dysgeusia_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_dysgeusia_grade2; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
@@ -98,7 +98,7 @@ RuizGarcia_2021_glasdegib_dysgeusia <- function() {
 
   model({
     # Linear predictor of the proportional-odds model (clm sign convention)
-    lp_dysgeusia <- e_auc_glasdegib_dysgeusia * log(AUC_GLASDEGIB)
+    lp_dysgeusia <- cov_auc_glasdegib_dysgeusia * log(AUC_GLASDEGIB)
 
     # P(grade >= k) = 1 - P(grade <= k - 1) = expit(lp - theta_k)
     logit_dysgeusia <- lp_dysgeusia - logite0

@@ -296,7 +296,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     cov_pdl1_neg_kdeath <- -0.614
     label("Fractional deviation of kdeath for PD-L1-negative versus the PD-L1-positive reference (unitless)") # Supplementary Table 4C: 'PD-L1_2 on kdeath' = -0.614, |RSE| 10.5% (footnote: deviation of PD-L1-negative from PD-L1-positive)
 
-    e_braf_mut_kgrow <- 0.702
+    cov_braf_mut_kgrow <- 0.702
     label("Fractional deviation of kgrowth for BRAF-mutant versus the BRAF wild-type reference (unitless)") # Supplementary Table 4C: 'BRAF_1 on kgrowth' = 0.702, |RSE| 37.9%
 
     # ---------------------------------------------------------------------
@@ -360,7 +360,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
     kgrow <- exp(lkgrow + etalkgrow) *
-      (1 + e_braf_mut_kgrow * TUM_BRAF_MUT)
+      (1 + cov_braf_mut_kgrow * TUM_BRAF_MUT)
 
     # Exposure exponent selected by prior-ipilimumab status (source control
     # stream AUCCOV block).

@@ -53,12 +53,12 @@ in total; LC-MS/MS, LLOQ 1 ng/mL).
 | Transit rate | `ktr = (12 + 1) / MTT` | supplement NONMEM code `NT = 12`, `KTR = (NT+1)/MTT` |
 | Concentration scale | `Cc = 1000 * central / vc` (ng/mL) | supplement NONMEM code `S2 = V/1000` |
 | `lmtt` | MTT 1.91 h (visit 1) | Table 2 |
-| `e_occ2_mtt` | 0.27 (visit 2 vs visit 1) | Table 2, theta1; Eq. 3; code `IF(VISIT.EQ.2)` |
-| `e_occ3_mtt` | 0.45 (visit 3 vs visit 1) | Table 2, theta2; Eq. 4; code `IF(VISIT.EQ.3)` |
+| `cov_occ2_mtt` | 0.27 (visit 2 vs visit 1) | Table 2, theta1; Eq. 3; code `IF(VISIT.EQ.2)` |
+| `cov_occ3_mtt` | 0.45 (visit 3 vs visit 1) | Table 2, theta2; Eq. 4; code `IF(VISIT.EQ.3)` |
 | `lcl` | CL/F 16.7 L/h (NM, normal liver function) | Table 2 |
-| `e_cyp2c19_im_cl` | 0.8 | Table 2, theta3; code `IF(CYP.EQ.2)` |
-| `e_cyp2c19_pm_cl` | 0.34 | Table 2, theta4; code `IF(CYP.EQ.3)` |
-| `e_hepimp_mild_cl` | 0.6 | Table 2, theta5; code `IF(LF.EQ.2)` |
+| `cov_cyp2c19_im_cl` | 0.8 | Table 2, theta3; code `IF(CYP.EQ.2)` |
+| `cov_cyp2c19_pm_cl` | 0.34 | Table 2, theta4; code `IF(CYP.EQ.3)` |
+| `cov_hepimp_mild_cl` | 0.6 | Table 2, theta5; code `IF(LF.EQ.2)` |
 | `lvc` | Vd/F 22.1 L | Table 2 |
 | `etalmtt` | omega^2 0.16 | Table 2 |
 | `etalcl` | omega^2 0.16 | Table 2 |

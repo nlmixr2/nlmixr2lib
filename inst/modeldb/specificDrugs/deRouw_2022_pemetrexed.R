@@ -82,8 +82,8 @@ deRouw_2022_pemetrexed <- function() {
     lvp2 <- log(1.17); label("Second peripheral volume V3 for 70 kg (L)") # Supplement Table S1 'V3 (L)' = 1.17 (7% RSE)
 
     crcl_ref <- fixed(75); label("Reference CKD-EPI eGFR for renal clearance (mL/min)") # Supplement equation CL = CLNR*(WT/70)^0.75 + CLR*(CKD-EPI/75)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLNR, Q1 and Q2 (unitless)") # Supplement clearance equation (WT/70)^0.75 and de Rouw 2021 base allometry
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # Supplement allometric scaling adapted from de Rouw 2021 (exponent 1 on volumes)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLNR, Q1 and Q2 (unitless)") # Supplement clearance equation (WT/70)^0.75 and de Rouw 2021 base allometry
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # Supplement allometric scaling adapted from de Rouw 2021 (exponent 1 on volumes)
 
     # IIV variances on the log scale. Following de Rouw 2021 (where published
     # $OMEGA values match (CV%/100)^2, e.g. 21.0% <-> 0.0442) and de Rouw 2024,
@@ -108,15 +108,15 @@ deRouw_2022_pemetrexed <- function() {
   model({
     # Total clearance: weight-scaled non-renal arm plus renal arm linear in the
     # BSA-de-indexed CKD-EPI eGFR; exponential IIV on total clearance.
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)^e_wt_cl
+    cl_nonren <- exp(lcl_nonren) * (WT / 70)^cov_wt_cl
     cl_renal <- exp(lcl_renal) * (CRCL / crcl_ref)
     cl <- (cl_nonren + cl_renal) * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
     k12 <- q / vc

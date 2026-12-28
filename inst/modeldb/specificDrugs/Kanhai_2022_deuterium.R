@@ -91,9 +91,9 @@ Kanhai_2022_deuterium <- function() {
     label("Fast-turnover fraction of CSF NO-Sulf in healthy subjects (fraction)") # Table 2, NO-Sulf 'Fraction with non-negligible turnover in healthy subjects' = 0.366 (RSE 15%)
 
     # Disease covariate effects on fast-turnover fractions (Kanhai 2022 Table 2)
-    e_dis_multiple_sclerosis_frac_galactosylceramide_fast <- 0.817
+    cov_dis_multiple_sclerosis_frac_galactosylceramide_fast <- 0.817
     label("Relative fast-turnover fraction of beta-GalC in MS vs healthy (unitless)") # Table 2, beta-GalC 'Relative fraction with non-negligible turnover in MS patients' = 0.817 (RSE 6.8%)
-    e_dis_multiple_sclerosis_frac_sulfatide_fast <- 0.506
+    cov_dis_multiple_sclerosis_frac_sulfatide_fast <- 0.506
     label("Relative fast-turnover fraction of NO-Sulf in MS vs healthy (unitless)") # Table 2, NO-Sulf 'Relative fraction with non-negligible turnover in MS patients' = 0.506 (RSE 16%)
 
     # Inter-individual variability: omega^2 = log(CV^2 + 1) (Kanhai 2022 Table 2)
@@ -121,10 +121,10 @@ Kanhai_2022_deuterium <- function() {
     kout_sulfatide_fast <- exp(lkout_sulfatide_fast)
     frac_galc <- frac_galactosylceramide_fast *
       exp(etafrac_galactosylceramide_fast) *
-      e_dis_multiple_sclerosis_frac_galactosylceramide_fast^DIS_MULTIPLE_SCLEROSIS
+      cov_dis_multiple_sclerosis_frac_galactosylceramide_fast^DIS_MULTIPLE_SCLEROSIS
     frac_sulf <- frac_sulfatide_fast *
       exp(etafrac_sulfatide_fast) *
-      e_dis_multiple_sclerosis_frac_sulfatide_fast^DIS_MULTIPLE_SCLEROSIS
+      cov_dis_multiple_sclerosis_frac_sulfatide_fast^DIS_MULTIPLE_SCLEROSIS
 
     # 3. Body-water turnover rate constant (Kanhai 2016 Supplement Eq. 1)
     kbw <- (ddd + cl) / vc

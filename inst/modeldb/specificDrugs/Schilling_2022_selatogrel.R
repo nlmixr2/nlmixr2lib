@@ -81,7 +81,7 @@ Schilling_2022_selatogrel <- function() {
         "6 score 5, 2 score 6; Table 1). Mutually exclusive with",
         "HEPIMP_MOD; both 0 selects matched healthy controls. Maps the",
         "categorical LiverStatus = 'mild' level in Mlxtran. Enters",
-        "multiplicatively as exp(e_hepimp_mild_* * HEPIMP_MILD) on CL",
+        "multiplicatively as exp(cov_hepimp_mild_* * HEPIMP_MILD) on CL",
         "(-32%), Vc (-18%), IC50 (-49%), and Hill coefficient (-32%)",
         "(Table S1)."
       ),
@@ -97,7 +97,7 @@ Schilling_2022_selatogrel <- function() {
         "5 score 7, 1 score 8, 2 score 9; Table 1). Mutually exclusive",
         "with HEPIMP_MILD; both 0 selects matched healthy controls.",
         "Maps the categorical LiverStatus = 'moderate' level in Mlxtran.",
-        "Enters multiplicatively as exp(e_hepimp_mod_* * HEPIMP_MOD) on",
+        "Enters multiplicatively as exp(cov_hepimp_mod_* * HEPIMP_MOD) on",
         "CL (-66%), Vc (-50%), IC50 (-97%), and Hill coefficient (-58%)",
         "(Table S1)."
       ),
@@ -179,16 +179,16 @@ Schilling_2022_selatogrel <- function() {
     # PK COVARIATE EFFECTS (Supplement 1 Table S1 & Mlxtran)
     # ==================================================================
     # Body-weight power exponents on CL and Vc: (WT / 83.3429)^beta.
-    e_wt_cl <- 0.70; label("Power exponent of body weight on CL (unitless)") # Supplement 1 Table S1: beta_CL_WT = 0.70 (RSE 46.70%, p = 0.032)
-    e_wt_vc <- 1.00; label("Power exponent of body weight on Vc (unitless)") # Supplement 1 Table S1: beta_Vc_WT = 1.00 (RSE 0.11%, p < 0.001)
+    cov_wt_cl <- 0.70; label("Power exponent of body weight on CL (unitless)") # Supplement 1 Table S1: beta_CL_WT = 0.70 (RSE 46.70%, p = 0.032)
+    cov_wt_vc <- 1.00; label("Power exponent of body weight on Vc (unitless)") # Supplement 1 Table S1: beta_Vc_WT = 1.00 (RSE 0.11%, p < 0.001)
 
     # Hepatic impairment effects on CL and Vc. Monolix applies
     # exp(beta * indicator) to log-normal parameters; Table S1 reports
     # relative changes (exp(beta) - 1) * 100%, so beta = log(1 + rel_chg).
-    e_hepimp_mild_cl <- log(1 - 0.32); label("Log-scale effect of mild hepatic impairment on CL (unitless)") # Supplement 1 Table S1: CL_mild_HI = -32% (RSE 34.40%, p = 0.004)
-    e_hepimp_mod_cl  <- log(1 - 0.66); label("Log-scale effect of moderate hepatic impairment on CL (unitless)") # Supplement 1 Table S1: CL_moderate_HI = -66% (RSE 12.30%, p < 0.001)
-    e_hepimp_mild_vc <- log(1 - 0.18); label("Log-scale effect of mild hepatic impairment on Vc (unitless)") # Supplement 1 Table S1: Vc_mild_HI = -18% (RSE 0.23%, p < 0.001)
-    e_hepimp_mod_vc  <- log(1 - 0.50); label("Log-scale effect of moderate hepatic impairment on Vc (unitless)") # Supplement 1 Table S1: Vc_moderate_HI = -50% (RSE 0.064%, p < 0.001)
+    cov_hepimp_mild_cl <- log(1 - 0.32); label("Log-scale effect of mild hepatic impairment on CL (unitless)") # Supplement 1 Table S1: CL_mild_HI = -32% (RSE 34.40%, p = 0.004)
+    cov_hepimp_mod_cl  <- log(1 - 0.66); label("Log-scale effect of moderate hepatic impairment on CL (unitless)") # Supplement 1 Table S1: CL_moderate_HI = -66% (RSE 12.30%, p < 0.001)
+    cov_hepimp_mild_vc <- log(1 - 0.18); label("Log-scale effect of mild hepatic impairment on Vc (unitless)") # Supplement 1 Table S1: Vc_mild_HI = -18% (RSE 0.23%, p < 0.001)
+    cov_hepimp_mod_vc  <- log(1 - 0.50); label("Log-scale effect of moderate hepatic impairment on Vc (unitless)") # Supplement 1 Table S1: Vc_moderate_HI = -50% (RSE 0.064%, p < 0.001)
 
     # ==================================================================
     # INDIRECT-RESPONSE PD PARAMETERS (Supplement 1 Table S1)
@@ -204,10 +204,10 @@ Schilling_2022_selatogrel <- function() {
     # Hepatic impairment effects on IC50 and Hill coefficient (gamma).
     # Table S1 relative changes reproduce main text p. 1913 IC50 values:
     # 6.62 * (1 - 0.49) = 3.38 ng/mL (mild), 6.62 * (1 - 0.97) = 0.20 ng/mL (moderate).
-    e_hepimp_mild_ic50 <- log(1 - 0.49); label("Log-scale effect of mild hepatic impairment on IC50 (unitless)") # Supplement 1 Table S1: IC50_mild_HI = -49% (RSE 96.20%, p = 0.30)
-    e_hepimp_mod_ic50  <- log(1 - 0.97); label("Log-scale effect of moderate hepatic impairment on IC50 (unitless)") # Supplement 1 Table S1: IC50_moderate_HI = -97% (RSE 32.40%, p = 0.0020)
-    e_hepimp_mild_hill <- log(1 - 0.32); label("Log-scale effect of mild hepatic impairment on Hill coefficient (unitless)") # Supplement 1 Table S1: gamma_mild_HI = -32% (RSE 39.80%, p = 0.012)
-    e_hepimp_mod_hill  <- log(1 - 0.58); label("Log-scale effect of moderate hepatic impairment on Hill coefficient (unitless)") # Supplement 1 Table S1: gamma_moderate_HI = -58% (RSE 22.70%, p < 0.001)
+    cov_hepimp_mild_ic50 <- log(1 - 0.49); label("Log-scale effect of mild hepatic impairment on IC50 (unitless)") # Supplement 1 Table S1: IC50_mild_HI = -49% (RSE 96.20%, p = 0.30)
+    cov_hepimp_mod_ic50  <- log(1 - 0.97); label("Log-scale effect of moderate hepatic impairment on IC50 (unitless)") # Supplement 1 Table S1: IC50_moderate_HI = -97% (RSE 32.40%, p = 0.0020)
+    cov_hepimp_mild_hill <- log(1 - 0.32); label("Log-scale effect of mild hepatic impairment on Hill coefficient (unitless)") # Supplement 1 Table S1: gamma_mild_HI = -32% (RSE 39.80%, p = 0.012)
+    cov_hepimp_mod_hill  <- log(1 - 0.58); label("Log-scale effect of moderate hepatic impairment on Hill coefficient (unitless)") # Supplement 1 Table S1: gamma_moderate_HI = -58% (RSE 22.70%, p < 0.001)
 
     # ==================================================================
     # INTER-INDIVIDUAL VARIABILITY (Supplement 1 Table S1)
@@ -246,16 +246,16 @@ Schilling_2022_selatogrel <- function() {
     # 1. Individual PK parameters (Monolix Mlxtran [INDIVIDUAL] block)
     cl <- exp(
       lcl +
-        e_hepimp_mild_cl * HEPIMP_MILD +
-        e_hepimp_mod_cl * HEPIMP_MOD +
+        cov_hepimp_mild_cl * HEPIMP_MILD +
+        cov_hepimp_mod_cl * HEPIMP_MOD +
         etalcl
-    ) * (WT / 83.3429)^e_wt_cl
+    ) * (WT / 83.3429)^cov_wt_cl
     vc <- exp(
       lvc +
-        e_hepimp_mild_vc * HEPIMP_MILD +
-        e_hepimp_mod_vc * HEPIMP_MOD +
+        cov_hepimp_mild_vc * HEPIMP_MILD +
+        cov_hepimp_mod_vc * HEPIMP_MOD +
         etalvc
-    ) * (WT / 83.3429)^e_wt_vc
+    ) * (WT / 83.3429)^cov_wt_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
@@ -265,13 +265,13 @@ Schilling_2022_selatogrel <- function() {
     kout <- exp(lkout + etalkout)
     ic50 <- exp(
       lic50 +
-        e_hepimp_mild_ic50 * HEPIMP_MILD +
-        e_hepimp_mod_ic50 * HEPIMP_MOD +
+        cov_hepimp_mild_ic50 * HEPIMP_MILD +
+        cov_hepimp_mod_ic50 * HEPIMP_MOD +
         etalic50
     )
     hill_i <- hill * exp(
-      e_hepimp_mild_hill * HEPIMP_MILD +
-        e_hepimp_mod_hill * HEPIMP_MOD +
+      cov_hepimp_mild_hill * HEPIMP_MILD +
+        cov_hepimp_mod_hill * HEPIMP_MOD +
         etahill
     )
 

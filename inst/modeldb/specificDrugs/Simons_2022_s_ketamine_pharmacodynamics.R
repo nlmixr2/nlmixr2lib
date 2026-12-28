@@ -104,8 +104,8 @@ Simons_2022_s_ketamine_pharmacodynamics <- function() {
     lcl <- log(1.48); label("S-ketamine clearance into metabolism CLK1 at 70 kg (L/min)") # Part 1 Table 4: CLK1 = 1.48 L/min, SEE 0.06
     lq <- log(2.43); label("S-ketamine intercompartmental clearance CLK2 at 70 kg (L/min)") # Part 1 Table 4: CLK2 = 2.43 L/min, SEE 0.24
     lq2 <- log(1.21); label("S-ketamine intercompartmental clearance CLK3 at 70 kg (L/min)") # Part 1 Table 4: CLK3 = 1.21 L/min, SEE 0.08
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # Part 1: not printed; standard allometric value (vignette Assumptions)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # Part 1: not printed; standard allometric value (vignette Assumptions)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # Part 1: not printed; standard allometric value (vignette Assumptions)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # Part 1: not printed; standard allometric value (vignette Assumptions)
 
     # --- Electrical pain NRS, Part 2 Table 1 (inhibitory sigmoid Emax, effect compartment) ---
     lrbase_elec <- log(7.2); label("Baseline electrical-pain NRS, NRS0 (unitless)") # Part 2 Table 1 electrical pain: Baseline NRS = 7.2, SEE 0.2
@@ -180,8 +180,8 @@ Simons_2022_s_ketamine_pharmacodynamics <- function() {
     iov_rbase_pres <- oc1 * etaiov_rbase_pres_1 + oc2 * etaiov_rbase_pres_2
 
     # Allometric multipliers (reference 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # S-ketamine plasma PK (oral-mucosal route only)
     fdepot <- exp(lfdepot + iov_fdepot)

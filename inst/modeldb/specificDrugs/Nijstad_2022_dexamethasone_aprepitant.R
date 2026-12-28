@@ -38,7 +38,7 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
   paper_specific_parameters <- c(
     "lkinh",
     "lkreac",
-    "e_susp_mat_aprepitant"
+    "cov_susp_mat_aprepitant"
   )
 
   compartmentData <- list(
@@ -140,15 +140,15 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
     lkreac <- log(1.30); label("Enzyme reactivation rate constant kreac (1/h)") # Table 3 'kreact' 1.30 (95% CI 0.888-1.90)
 
     # --- Allometric exponents (a priori fixed, West 1997 ref 26) ---
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances with body weight (unitless)") # Methods 'Allometric scaling using body weight was a priori included on all parameters'
-    e_wt_vc <- fixed(1.0); label("Allometric exponent on volumes with body weight (unitless)") # Methods 'Allometric scaling using body weight was a priori included on all parameters'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances with body weight (unitless)") # Methods 'Allometric scaling using body weight was a priori included on all parameters'
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent on volumes with body weight (unitless)") # Methods 'Allometric scaling using body weight was a priori included on all parameters'
 
     # --- Aprepitant disposition, fixed from the companion model ---
     # (Nijstad 2022, J Oncol Pharm Pract Table 2; typical values at 70 kg)
     lcl_aprepitant <- fixed(log(5.83)); label("Aprepitant clearance CL (L/h)") # companion Table 2 'CL70kg' 5.83 L/h (95% CI 5.02-7.20)
     lvc_aprepitant <- fixed(log(86.8)); label("Aprepitant volume of distribution V (L)") # companion Table 2 'V70kg' 86.8 L (95% CI 74.2-98.1)
     lmat_aprepitant <- fixed(log(1.78)); label("Aprepitant mean absorption time MAT through 3 transit compartments (h)") # companion Table 2 'MAT' 1.78 h (95% CI 1.32-2.35)
-    e_susp_mat_aprepitant <- fixed(0.606); label("Multiplicative effect of oral suspension on aprepitant MAT (unitless)") # companion Table 2 'Effect of suspension on MAT' 0.606 (95% CI 0.426-0.805)
+    cov_susp_mat_aprepitant <- fixed(0.606); label("Multiplicative effect of oral suspension on aprepitant MAT (unitless)") # companion Table 2 'Effect of suspension on MAT' 0.606 (95% CI 0.426-0.805)
     lfdepot_aprepitant <- fixed(log(0.83)); label("Aprepitant oral bioavailability F1 (fraction)") # companion Table 2 'F1' 83% (95% CI 69-97)
 
     # --- Interindividual variability (Table 3; exponential, reported as CV%) ---
@@ -184,18 +184,18 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
 
     # Dexamethasone individual parameters (allometric to 70 kg)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
 
     # Aprepitant individual parameters (fixed typical values, allometric to 70 kg)
-    cl_aprepitant <- exp(lcl_aprepitant) * (WT / 70)^e_wt_cl
-    vc_aprepitant <- exp(lvc_aprepitant) * (WT / 70)^e_wt_vc
+    cl_aprepitant <- exp(lcl_aprepitant) * (WT / 70)^cov_wt_cl
+    vc_aprepitant <- exp(lvc_aprepitant) * (WT / 70)^cov_wt_vc
     fdepot_aprepitant <- exp(lfdepot_aprepitant)
     # MAT is shortened for the extemporaneous oral suspension; a 3-transit chain
     # with a dosing depot gives ktr = (n + 1) / MAT = 4 / MAT.
-    mat_aprepitant <- exp(lmat_aprepitant) * e_susp_mat_aprepitant^FORM_SUSPENSION
+    mat_aprepitant <- exp(lmat_aprepitant) * cov_susp_mat_aprepitant^FORM_SUSPENSION
     ktr <- 4 / mat_aprepitant
 
     # CYP3A4 enzyme-turnover DDI rate constants

@@ -91,7 +91,7 @@ Karatza_2022_bevacizumab_pfs_weibull_lasso <- function() {
     # (OFV 521.67, condition number 6.5). Monolix 2019R2, SAEM.
     lalfa_haz <- log(2.33); label("Weibull shape p of the PFS hazard (unitless)") # Table 3: p = 2.33 (RSE 29.3%)
     ltime_haz <- log(321); label("Weibull characteristic time Te of the PFS hazard, VEGFA rs699947 wild type (day)") # Table 3: Te = 321 days (RSE 18.1%)
-    e_vegfa_rs699947_time_haz <- 0.561; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.561 (RSE 44.9%); Mlxtran 'beta_Te_V2578_1*[V2578 = 1]'
+    cov_vegfa_rs699947_time_haz <- 0.561; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.561 (RSE 44.9%); Mlxtran 'beta_Te_V2578_1*[V2578 = 1]'
 
     # 'IIV (CV%)' converted to log-normal variance: omega^2 = log(CV^2 + 1)
     etalalfa_haz ~ 0.19270 # Table 3: IIV p = 46.10 CV% (RSE 39.1%)
@@ -101,7 +101,7 @@ Karatza_2022_bevacizumab_pfs_weibull_lasso <- function() {
     # Mlxtran: log(Te) = log(Te_pop) + beta_Te_V2578_1*[V2578 = 1] + eta_Te;
     # log(p) = log(p_pop) + eta_p
     alfa_haz <- exp(lalfa_haz + etalalfa_haz)
-    time_haz <- exp(ltime_haz + e_vegfa_rs699947_time_haz * SNP_VEGFA_RS699947 + etaltime_haz)
+    time_haz <- exp(ltime_haz + cov_vegfa_rs699947_time_haz * SNP_VEGFA_RS699947 + etaltime_haz)
 
     # Mlxtran: h = p/Te * (t/Te)^(p-1). The cumulative hazard (t/Te)^p is
     # closed form, so no ODE is needed.

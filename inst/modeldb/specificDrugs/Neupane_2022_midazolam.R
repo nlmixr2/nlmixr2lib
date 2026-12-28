@@ -149,9 +149,9 @@ Neupane_2022_midazolam <- function() {
     ld1 <- fixed(log(0.0333)); label("Duration of each IV bolus dose, modelled as a short infusion (h)") # Table S2 $THETA TH3 D1 = 0.0333 FIX (2 min)
 
     # Covariate effects on midazolam clearance -- Table 3
-    e_crp_cl <- -0.00569; label("Exponential effect of CRP on CLmid (L/mg)") # Table 3 theta CRP = -0.00569 L/mg (RSE 16.4%)
-    e_score_cardiovascular_status_cl <- -0.147; label("Exponential effect of CV score on CLmid, per score point (unitless)") # Table 3 theta HD = -0.147 (RSE 18.9%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLmid (unitless)") # Table S2 $PK (WT/70)**0.75; fixed per Appendix S2 Results
+    cov_crp_cl <- -0.00569; label("Exponential effect of CRP on CLmid (L/mg)") # Table 3 theta CRP = -0.00569 L/mg (RSE 16.4%)
+    cov_score_cardiovascular_status_cl <- -0.147; label("Exponential effect of CV score on CLmid, per score point (unitless)") # Table 3 theta HD = -0.147 (RSE 18.9%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLmid (unitless)") # Table S2 $PK (WT/70)**0.75; fixed per Appendix S2 Results
 
     # IIV -- Table 3 (variances of exponential IIV)
     etalcl ~ 0.320 # Table 3 'CLmid omega2' = 0.320 (CV 61.4%, shrinkage 8.2%)
@@ -169,9 +169,9 @@ Neupane_2022_midazolam <- function() {
   model({
     # Midazolam clearance (Table S2 $PK: CL = exp(MU_1 + ETA(1)) * COVINF1 *
     # COVINF2 * (WT/70)**0.75, with COVINFk = exp(COVTHk * (COVk - COVSCk)))
-    cl <- exp(lcl + etalcl) * exp(e_crp_cl * (CRP - 3)) *
-      exp(e_score_cardiovascular_status_cl * (SCORE_CARDIOVASCULAR_STATUS - 4)) *
-      (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * exp(cov_crp_cl * (CRP - 3)) *
+      exp(cov_score_cardiovascular_status_cl * (SCORE_CARDIOVASCULAR_STATUS - 4)) *
+      (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

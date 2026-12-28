@@ -98,13 +98,13 @@ ng/mL are the same unit; the models take `CMAX` in ng/mL.
 
 | Element | Value | Source |
 |---|---|---|
-| Binomial logit form, `expit(logit_ref + e_cmax_logit * CMAX)` | -- | Supplement section 4.3.2 ("binomial logit model describing the probability of any grade of adverse event"); linear-in-Cmax form confirmed by the constant logit increments of the Figure 2 curve |
+| Binomial logit form, `expit(logit_ref + cov_cmax_logit * CMAX)` | -- | Supplement section 4.3.2 ("binomial logit model describing the probability of any grade of adverse event"); linear-in-Cmax form confirmed by the constant logit increments of the Figure 2 curve |
 | `logit_ref` (any AE) | -1.78 | Digitised from Figure 2 |
-| `e_cmax_logit` (any AE) | 5.41 per ng/mL | Digitised from Figure 2 |
+| `cov_cmax_logit` (any AE) | 5.41 per ng/mL | Digitised from Figure 2 |
 | Ordered-categorical form, cumulative logits with one shared slope | -- | Supplement section 4.3.2 ("ordered categorical logistic regression model"; "the combined probability of moderate and severe AEs was estimated") |
 | `logit_ref_grade1` (mild or worse) | -1.73 | Digitised from Figure 3 |
 | `logit_ref_grade2` (moderate or severe) | -3.42 | Digitised from Figure 3 |
-| `e_cmax_logit` (severity model) | 4.56 per ng/mL | Digitised from Figure 3 |
+| `cov_cmax_logit` (severity model) | 4.56 per ng/mL | Digitised from Figure 3 |
 | No IIV, no residual error | -- | Supplement section 4.3.2 ("only one observation for each subject ... the stochastic model elements were not estimated and were fixed to zero") |
 | `CMAX` derivation (observed peak; LLOQ for non-absorbers; 0 for vehicle) | -- | Methods, "Population PK Model Development"; Figure 2 legend; supplement section 4.2.3 |
 | Population | -- | Table 5; Supplemental Table 2 |

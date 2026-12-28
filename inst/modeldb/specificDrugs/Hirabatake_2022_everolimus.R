@@ -146,9 +146,9 @@ Hirabatake_2022_everolimus <- function() {
 
     # Allometric body-weight exponents (Methods 'Pharmacokinetic analysis':
     # Pi = Ppop * (BWi / 70)^power; 0.75 for CL and Q, 1 for V1 and V2).
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric body weight exponent on CL and Q (unitless)") # Methods 'Pharmacokinetic analysis': power coefficient 0.75 for CL and intercompartmental clearance
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric body weight exponent on V1 and V2 (unitless)") # Methods 'Pharmacokinetic analysis': power coefficient 1 for V1 and V2
 
     # ====================================================================
@@ -177,10 +177,10 @@ Hirabatake_2022_everolimus <- function() {
     # 1. Individual PK parameters with allometric scaling to 70 kg
     #    (Methods 'Pharmacokinetic analysis': Pi = Ppop * (BWi / 70)^power)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 2. Micro-constants
     kel <- cl / vc

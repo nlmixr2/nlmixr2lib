@@ -91,7 +91,7 @@ Ngara_2021_atazanavir_vf_adherence <- function() {
     # Table 1 and the arrow in Figure 2 put the 50%-adherence EC50 at 4.5 ng/mg,
     # the same as at 100%, giving a zero shift. The Results text says 4.4
     # ng/mg, which would give (4.5 - 4.4) / 50 = 0.002 ng/mg per %.
-    e_adherence_vas_tc50 <- 0
+    cov_adherence_vas_tc50 <- 0
     label("Linear shift in EC50 per percentage point of self-reported adherence above 100% (ng/mg/%)") # Table 1: EC50 4.5 at 100% and 4.5 at 50% adherence; (4.5 - 4.5) / 50 = 0
     # Slope digitised from the dotted 50%-adherence curve (Figure 2 by its
     # caption; 526 pixel columns, logit-linear least squares with the printed
@@ -107,7 +107,7 @@ Ngara_2021_atazanavir_vf_adherence <- function() {
   })
 
   model({
-    tc50_i <- tc50 + e_adherence_vas_tc50 * (ADHERENCE_VAS - 100)
+    tc50_i <- tc50 + cov_adherence_vas_tc50 * (ADHERENCE_VAS - 100)
     logit_hivrna_ge1000 <- logit_slope * (CONC_ATAZANAVIR_HAIR_NGMG - tc50_i)
     prob_hivrna_ge1000 <- expit(logit_hivrna_ge1000)
     prob_hivrna_ge1000 ~ add(addSd_prob_hivrna_ge1000)

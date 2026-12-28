@@ -55,9 +55,9 @@ FDA_2017_gadoterate_pediatric_applicant <- function() {
     lvss <- log(0.408) ; label("Steady-state volume of distribution (L)")                # Table 7, p. 14: theta4 = 0.408 L (20.1% RSE, 95% CI 0.247-0.569)
 
     # Allometric and covariate effects (Table 7, p. 14)
-    e_wt_cl   <- fixed(0.75) ; label("Allometric body weight exponent on CL (unitless)") # Table 7, p. 14: (Weight/70)^0.75 on CL
-    e_wt_vc   <- fixed(1)    ; label("Allometric body weight exponent on V (unitless)")  # Table 7, p. 14: (Weight/70) on V
-    e_crcl_cl <- 0.268       ; label("Power exponent of eGFR on CL (unitless)")          # Table 7, p. 14: theta5 = 0.268 (42.9% RSE, 95% CI 0.0426-0.493)
+    cov_wt_cl   <- fixed(0.75) ; label("Allometric body weight exponent on CL (unitless)") # Table 7, p. 14: (Weight/70)^0.75 on CL
+    cov_wt_vc   <- fixed(1)    ; label("Allometric body weight exponent on V (unitless)")  # Table 7, p. 14: (Weight/70) on V
+    cov_crcl_cl <- 0.268       ; label("Power exponent of eGFR on CL (unitless)")          # Table 7, p. 14: theta5 = 0.268 (42.9% RSE, 95% CI 0.0426-0.493)
 
     # Inter-individual variability (Table 7, p. 14; NONMEM OMEGA variances; eta on V and Q are 0 FIX)
     etalcl  ~ 0.0593 # Table 7, p. 14: eta1 = 0.0593 (21.9% RSE, 95% CI 0.0338-0.0848, CV 24.4%)
@@ -69,8 +69,8 @@ FDA_2017_gadoterate_pediatric_applicant <- function() {
 
   model({
     # 1. Individual PK parameters (Table 7, p. 14)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 138)^e_crcl_cl
-    vc  <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 138)^cov_crcl_cl
+    vc  <- exp(lvc) * (WT / 70)^cov_wt_vc
     q   <- exp(lq)
     vss <- exp(lvss + etalvss)
     vp  <- vss - vc

@@ -47,8 +47,8 @@ Zhao_2014_azithromycin <- function() {
 
     # Allometric exponents fixed a priori (Zhao 2014 Methods: 0.75 for
     # clearances and 1 for volumes; Table 2 '0.75 FIXED' / '1 FIXED').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 0.75 FIXED'
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1/F, V2/F and V3/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 1 FIXED'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 0.75 FIXED'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1/F, V2/F and V3/F (unitless)") # Zhao 2014 Table 2: 'Normalized for weight 1 FIXED'
 
     # IIV: Table 2 gives %CV; variances use omega^2 = log(CV^2 + 1).
     # The printed 'CL:V1 covariance 0.28' is a correlation coefficient: read
@@ -70,12 +70,12 @@ Zhao_2014_azithromycin <- function() {
     wt_ref <- 70
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc
-    q2 <- exp(lq2) * (WT / wt_ref)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / wt_ref)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / wt_ref)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

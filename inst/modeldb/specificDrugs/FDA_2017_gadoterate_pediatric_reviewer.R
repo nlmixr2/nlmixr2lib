@@ -55,9 +55,9 @@ FDA_2017_gadoterate_pediatric_reviewer <- function() {
     lvp <- log(2.87)  ; label("Peripheral volume Vss minus V at 70 kg (L)")             # Table 1, p. 5: Vss-V = 2.87 L/(BW/70) (26.8% RSE, 95% CI 1.4-4.4)
 
     # Allometric and covariate effects (Table 1, p. 5; Section 4.1.3.5, p. 22)
-    e_wt_cl    <- fixed(0.75) ; label("Allometric body weight exponent on CL (unitless)")      # Table 1, p. 5: CL in L/hr/(BW/70)^0.75
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric body weight exponent on V and Vp (unitless)") # Table 1, p. 5 & Section 4.1.3.5, p. 22: scaling factor on V and Vss-V fixed to 1
-    e_crcl_cl  <- 0.83        ; label("Power exponent of eGFR on CL (unitless)")               # Table 1, p. 5: Effect of GFR on CL = 0.83 (11.4% RSE, 95% CI 0.6-1.0)
+    cov_wt_cl    <- fixed(0.75) ; label("Allometric body weight exponent on CL (unitless)")      # Table 1, p. 5: CL in L/hr/(BW/70)^0.75
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric body weight exponent on V and Vp (unitless)") # Table 1, p. 5 & Section 4.1.3.5, p. 22: scaling factor on V and Vss-V fixed to 1
+    cov_crcl_cl  <- 0.83        ; label("Power exponent of eGFR on CL (unitless)")               # Table 1, p. 5: Effect of GFR on CL = 0.83 (11.4% RSE, 95% CI 0.6-1.0)
 
     # Inter-individual variability (Table 1, p. 5; converted from %CV via omega^2 = log(CV^2 + 1))
     # Section 4.1.3.5 (p. 22) notes Cov(CL, V) was estimated, but Table 1 does not report the covariance; diagonal OMEGA used.
@@ -70,10 +70,10 @@ FDA_2017_gadoterate_pediatric_reviewer <- function() {
 
   model({
     # 1. Individual PK parameters (Table 1, p. 5; Section 4.1.3.5, p. 22)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 138)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 138)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
     q  <- exp(lq)
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # 2. Micro-constants
     kel <- cl / vc

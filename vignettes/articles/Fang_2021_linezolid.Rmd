@@ -80,9 +80,9 @@ metadata of the model.
 | `lfdepot` | log(0.731) | Table 3 TVF; Table S4 |
 | `lcl_nonrenal` | log(3.07) L/h | Table 3 TVCL; Table S4 |
 | `lcl_renal` | log(2.37) L/h at CrCL 73 mL/min | Table 3 'CrCL on CL'; Table S4 theta1 |
-| `e_wbc_cl` | 0.559 L/h per WBC/9.63 | Table 3 'WBC on CL'; Table S4 theta2 |
+| `cov_wbc_cl` | 0.559 L/h per WBC/9.63 | Table 3 'WBC on CL'; Table S4 theta2 |
 | `lvc` | log(93.1) L | Table 3 TVV; Table S4 |
-| `e_alb_vc` | -1.33 L per g/L | Table 3 'ALB on V'; Table S4 theta3 |
+| `cov_alb_vc` | -1.33 L per g/L | Table 3 'ALB on V'; Table S4 theta3 |
 | `etalcl` | variance log(1 + 0.324^2) = 0.0998 | Table 3 BSV_CL 32.40%, footnote `sqrt(exp(omega^2) - 1)` |
 | `etalvc` | variance log(1 + 0.336^2) = 0.1070 | Table 3 BSV_V 33.6% |
 | No BSV on KA, F | -- | Results ('BSV was successfully estimated on both CL and V but not ... Ka and ... F') |

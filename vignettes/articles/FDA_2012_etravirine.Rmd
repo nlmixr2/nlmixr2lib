@@ -93,13 +93,13 @@ embedded images).
 | `lka` (`KA`, theta3) | `log(1.07)` 1/h (SE 34% CV) | Review Table 9, p. 18 (PDF p. 16) |
 | `ld1` (`D1`, theta4) | `log(2.42)` h (SE 19% CV) | Review Table 9, p. 18 (PDF p. 16) |
 | `ltlag` (`ALAG1`, theta5) | `log(0.335)` h (SE 47% CV) | Review Table 9, p. 18 (PDF p. 16) |
-| `e_wt_cl` (`WT` on `CL/F`, theta6) | `0.273` (SE 55% CV) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
-| `e_wt_vc` (`WT` on `Vc/F`, theta7) | `0.525` (SE 25% CV) | Review Table 9 and Eq. 2, p. 18 (PDF p. 16) |
+| `cov_wt_cl` (`WT` on `CL/F`, theta6) | `0.273` (SE 55% CV) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
+| `cov_wt_vc` (`WT` on `Vc/F`, theta7) | `0.525` (SE 25% CV) | Review Table 9 and Eq. 2, p. 18 (PDF p. 16) |
 | `etalcl` (IIV on `CL/F`) | `0.373581` (`67.3%` CV, SE 13% CV; `log(0.673^2 + 1)`) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
 | `etalka` (IIV on `KA`) | `1.393171` (`174%` CV, SE 34% CV; `log(1.74^2 + 1)`) | Review Table 9, p. 18 (PDF p. 16) |
 | `propSd` (residual error) | `0.307` (`30.7%` CV, SE 2.0% CV; log-additive -> linear proportional) | Review pp. 17-18 and Table 9, p. 18 (PDF pp. 15-16) |
-| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Reference weight 70 kg | Review Equation (1), p. 18 (PDF p. 16) |
-| `vc <- exp(lvc) * (WT / 70)^e_wt_vc` | Reference weight 70 kg; no IIV on `Vc/F` | Review Equation (2) and Table 9, p. 18 (PDF p. 16) |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl` | Reference weight 70 kg | Review Equation (1), p. 18 (PDF p. 16) |
+| `vc <- exp(lvc) * (WT / 70)^cov_wt_vc` | Reference weight 70 kg; no IIV on `Vc/F` | Review Equation (2) and Table 9, p. 18 (PDF p. 16) |
 | Sequential zero-order (`D1`) + first-order (`KA`) absorption with lag (`ALAG1`) into 1-cmt disposition | `dur(depot) <- d1`, `alag(depot) <- tlag`, `d/dt(depot) <- -ka * depot`, `d/dt(central) <- ka * depot - kel * central` | Review Section III.B *Applicant's Analyses*, p. 17 (PDF p. 15) |
 | Concentration unit scaling | `Cc <- central / vc * 1000` (mg / L * 1000 = ng/mL) | Review Tables 2, 4, 8, 10, 16, 17 (`ng/mL`, `ng.h/mL`, `mg`) |
 
@@ -634,7 +634,7 @@ stratifying C213 by age reveals a documented structural deviation that mirrors
 the FDA reviewer's own critique:
 
 - The sponsor's model has a shallow weight exponent on clearance
-  (`e_wt_cl = 0.273`), so simulated exposure is slightly *lower* in younger
+  (`cov_wt_cl = 0.273`), so simulated exposure is slightly *lower* in younger
   children (who receive 100-150 mg BID) than in adolescents (most of whom
   receive 200 mg BID), whereas the observed empirical Bayes medians in Table 10
   were higher in children 6-<12 yr (`AUC12h = 5289 ng*h/mL`) than in
@@ -647,7 +647,7 @@ the FDA reviewer's own critique:
   adolescents (26% vs. 17% in younger children; Kaletra tablets reduce ETR
   `AUC12h` by ~35-45%) and poorer adolescent adherence. They recommended
   re-estimating the weight exponent on `CL/F` in future pediatric analyses.
-  Consistent with faithful replication of the published model, `e_wt_cl = 0.273`
+  Consistent with faithful replication of the published model, `cov_wt_cl = 0.273`
   is retained untouched here.
 
 The second table compares Study TMC125-C126 Day 8 simulated arithmetic means

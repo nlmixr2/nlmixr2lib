@@ -134,12 +134,12 @@ BousquetMelou_2021_ivermectin_dog <- function() {
     # carry an effect for ivermectin; COV Vc, COV V2, COV Cld2 and COV Cld3 were
     # estimated at 0 (NC) and are omitted.
     # ------------------------------------------------------------------------
-    e_obese_cl <- -0.266
+    cov_obese_cl <- -0.266
     label("Obesity effect on log CL (unitless)")
     # Table 2, row 'COV Cl' IVM = -0.266 (CV 18.78%). Obese CL = 12.10 x
     # exp(-0.266) = 9.27 L/day (Table 2, row 'tvCl (obese)' = 9.27).
 
-    e_obese_vp2 <- 0.502
+    cov_obese_vp2 <- 0.502
     label("Obesity effect on log V3 (unitless)")
     # Table 2, row 'COV V3' IVM = 0.502 (CV 16.49%). Obese V3 = 26.35 x
     # exp(0.502) = 43.55 L (Table 2, row 'tvV3 (obese)' = 43.55).
@@ -191,8 +191,8 @@ BousquetMelou_2021_ivermectin_dog <- function() {
     # ---- Individual parameters (exponential BSV; obesity on CL and V3) -------
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    vp2 <- exp(lvp2 + etalvp2 + e_obese_vp2 * DIS_OBESE)
-    cl <- exp(lcl + etalcl + e_obese_cl * DIS_OBESE)
+    vp2 <- exp(lvp2 + etalvp2 + cov_obese_vp2 * DIS_OBESE)
+    cl <- exp(lcl + etalcl + cov_obese_cl * DIS_OBESE)
     q <- exp(lq + etalq)
     q2 <- exp(lq2 + etalq2)
 

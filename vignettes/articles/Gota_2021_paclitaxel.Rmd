@@ -60,7 +60,7 @@ patient were taken in cycle 1 from pre-dose to 18-24 h after the start of the
 | `lvc_mix1` | 23.9 L | Table 2 'V1: Population 1' |
 | `lvc_mix2` | 5.35 L | Table 2 'V1: Population 2' |
 | `lvmax_el` | 26.7 umol/h (70 kg) | Table 2 'VM Elimination' |
-| `e_wt_vmax_el` | 0.75 (fixed) | Appendix S1 `$PK`: `VMELPOP=THETA(2)*(WT/70)**0.75` |
+| `cov_wt_vmax_el` | 0.75 (fixed) | Appendix S1 `$PK`: `VMELPOP=THETA(2)*(WT/70)**0.75` |
 | `lkm_el` | 0.412 umol/L | Table 2 'KM Elimination' |
 | `lvmax_tr` | 569 umol/h | Table 2 'VM Distribution' |
 | `lkm_tr` | 0.216 umol/L | Table 2 'KM Distribution' |

@@ -82,16 +82,16 @@ FDA_2021_avapritinib_mttr <- function() {
     # Applicant's Final Time-to-Event Exposure-Response Model for Morphological Time
     # to Response (Table 15; Source: Table 13 from Applicant's Exposure-Response Analysis).
     # Hazard: h(t) = exp(lhaz_base) * (t^hill / (t50^hill + t^hill)) *
-    #   exp(gomp_t * (t / 1000) + e_cav_haz * CAV + e_tumtp_mast_cell_leuk_haz * MCL),
+    #   exp(gomp_t * (t / 1000) + cov_cav_haz * CAV + cov_tumtp_mast_cell_leuk_haz * MCL),
     # where gomp_t = gomp_haz_early for t <= 2016 h (84 days, 3 cycles) and
     # gomp_haz_late for t > 2016 h (verified against Figures 34, 35, and 36).
     lhaz_base                  <- -8.56;         label("Baseline log-hazard for morphologic response (1/h)") # Table 15 'Baseline hazard (log scale)' = -8.56 (RSE 2.92%, 95% CI -9.05, -8.07)
     lt50                       <- log(1238);     label("Time corresponding to half-maximal hazard onset (h)") # Table 15 'T50 (hours)' = 1238 (RSE 2.17%, 95% CI 1185, 1290)
     hill                       <- 37;            label("Hill coefficient for delayed hazard onset (unitless)") # Table 15 'Hill coefficient' = 37 (RSE 24.2%, 95% CI 19.4, 54.5)
-    e_cav_haz                  <- 0.00311;       label("Log-hazard slope per unit daily average avapritinib concentration (1/(ng/mL))") # Table 15 'Slope for Daily Caverage (ng/mL)' = 0.00311 (RSE 13%, 95% CI 0.00232, 0.0039)
+    cov_cav_haz                  <- 0.00311;       label("Log-hazard slope per unit daily average avapritinib concentration (1/(ng/mL))") # Table 15 'Slope for Daily Caverage (ng/mL)' = 0.00311 (RSE 13%, 95% CI 0.00232, 0.0039)
     gomp_haz_early             <- 0.65;          label("Gompertz shape parameter for treatment duration <= 84 days, per 1000 h (1/(1000*h))") # Table 15 'gamma1 (<=84 days of treatment)' = 0.65 (RSE 28.1%, 95% CI 0.29, 1.01)
     gomp_haz_late              <- fixed(-0.1213); label("Gompertz shape parameter for treatment duration > 84 days, per 1000 h (1/(1000*h))") # Table 15 'gamma2 (>84 days of treatment)' = -0.1213 (fixed)
-    e_tumtp_mast_cell_leuk_haz <- -1.27;         label("Log-hazard shift for MCL vs ASM/SM-AHN/SSM (unitless)") # Table 15 'MCL versus ASM/SM-AHN/SSM' = -1.27 (RSE 29%, 95% CI -1.99, -0.55)
+    cov_tumtp_mast_cell_leuk_haz <- -1.27;         label("Log-hazard shift for MCL vs ASM/SM-AHN/SSM (unitless)") # Table 15 'MCL versus ASM/SM-AHN/SSM' = -1.27 (RSE 29%, 95% CI -1.99, -0.55)
   })
 
   model({
@@ -105,8 +105,8 @@ FDA_2021_avapritinib_mttr <- function() {
 
     hazard <- exp(lhaz_base +
       gomp_t * (time / 1000) +
-      e_cav_haz * CAV +
-      e_tumtp_mast_cell_leuk_haz * TUMTP_MAST_CELL_LEUK) * hill_t
+      cov_cav_haz * CAV +
+      cov_tumtp_mast_cell_leuk_haz * TUMTP_MAST_CELL_LEUK) * hill_t
 
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

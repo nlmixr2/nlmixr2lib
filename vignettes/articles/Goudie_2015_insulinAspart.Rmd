@@ -81,18 +81,18 @@ str(readModelDb("Goudie_2015_insulinAspart")()$population)
 | `d/dt(depot)`, `d/dt(transit1)` | -- | Section 3.1.1, Eqs 1-2 |
 | `Cc` | -- | Section 3.1.1 regression function; x 1000 (U to mU) and x 6 (mU/L to pmol/L) |
 | `lka_study1`, `lka_study2` = log(1/tmax) | log(1/56), log(1/57) 1/min | Table 2, 'Study 1 dinner' and 'Study 2 dinner', tmax |
-| `e_meal_breakfast_ka_study1`, `_study2` | log(56/55), log(57/41) | Table 2, breakfast vs dinner tmax in each study (55 and 41 min) |
+| `cov_meal_breakfast_ka_study1`, `_study2` | log(56/55), log(57/41) | Table 2, breakfast vs dinner tmax in each study (55 and 41 min) |
 | `lcl_study1`, `lcl_study2` (MCR) | log(0.025), log(0.022) L/kg/min | Table 2, dinner rows, MCR |
-| `e_meal_breakfast_cl_study1`, `_study2` | log(0.025/0.025), log(0.028/0.022) | Table 2, breakfast rows, MCR |
+| `cov_meal_breakfast_cl_study1`, `_study2` | log(0.025/0.025), log(0.028/0.022) | Table 2, breakfast rows, MCR |
 | `rbase_slope_study1`, `rbase_slope_study2` (a) | -0.034, -0.047 pmol/L/min | Table 2, dinner rows, a |
-| `e_meal_breakfast_rbase_slope_study1`, `_study2` | 0.005, 0.103 pmol/L/min | Table 2, breakfast rows, a (-0.029, 0.056) minus dinner |
+| `cov_meal_breakfast_rbase_slope_study1`, `_study2` | 0.005, 0.103 pmol/L/min | Table 2, breakfast rows, a (-0.029, 0.056) minus dinner |
 | `rbase_study1`, `rbase_study2` (b) | 31, 30 pmol/L | Table 2, dinner rows, b |
-| `e_meal_breakfast_rbase_study1`, `_study2` | 0, 3 pmol/L | Table 2, breakfast rows, b (31, 33) minus dinner |
-| `e_ega_ka` | -log(1.017) per week | Table 2, 'Pregnancy gestation (week)', tmax +1.7% per week |
-| `e_t_diag_t1d_ka` | -log(0.989) per year | Table 2, 'Duration of diabetes (year)', tmax -1.1% per year |
-| `e_insulin_bolus_peak_rate_rbase_slope` | 0.012 (pmol/L/min)/(U/h) | Table 2, 'Peak bolus rate (U/h)', a |
-| `e_insulin_daily_dose_expected_rbase_slope` | -0.0027 (pmol/L/min)/(U/day) | Table 2, 'Expected total dose (U/day)', a |
-| `e_insulin_bolus_multiple_rbase_slope` | 0.12 pmol/L/min | Table 2, 'Multiple boluses', a |
+| `cov_meal_breakfast_rbase_study1`, `_study2` | 0, 3 pmol/L | Table 2, breakfast rows, b (31, 33) minus dinner |
+| `cov_ega_ka` | -log(1.017) per week | Table 2, 'Pregnancy gestation (week)', tmax +1.7% per week |
+| `cov_t_diag_t1d_ka` | -log(0.989) per year | Table 2, 'Duration of diabetes (year)', tmax -1.1% per year |
+| `cov_insulin_bolus_peak_rate_rbase_slope` | 0.012 (pmol/L/min)/(U/h) | Table 2, 'Peak bolus rate (U/h)', a |
+| `cov_insulin_daily_dose_expected_rbase_slope` | -0.0027 (pmol/L/min)/(U/day) | Table 2, 'Expected total dose (U/day)', a |
+| `cov_insulin_bolus_multiple_rbase_slope` | 0.12 pmol/L/min | Table 2, 'Multiple boluses', a |
 | Covariate centres 22 weeks, 18 years, 9.3 U/h, 55 U/day | -- | Table 1 means |
 | `etalka`, `etalcl`, `etarbase_slope`, `etarbase` | 0.013, 0.020, 0.00048, 420 | Figure 6, three-level (visit) with covariates, 'Between woman' bar labels |
 | `etaiov_lka`, `etaiov_lcl`, `etaiov_rbase_slope`, `etaiov_rbase` (`| OCC`) | 0.033, 0.035, 0.00087, 1900 | Figure 6, 'Between visit' bar labels |
@@ -114,20 +114,20 @@ typ <- tibble::tibble(
 ) |>
   dplyr::mutate(
     tmax = ifelse(study2 == 1,
-      1 / exp(th[["lka_study2"]] + breakfast * th[["e_meal_breakfast_ka_study2"]]),
-      1 / exp(th[["lka_study1"]] + breakfast * th[["e_meal_breakfast_ka_study1"]])
+      1 / exp(th[["lka_study2"]] + breakfast * th[["cov_meal_breakfast_ka_study2"]]),
+      1 / exp(th[["lka_study1"]] + breakfast * th[["cov_meal_breakfast_ka_study1"]])
     ),
     mcr = ifelse(study2 == 1,
-      exp(th[["lcl_study2"]] + breakfast * th[["e_meal_breakfast_cl_study2"]]),
-      exp(th[["lcl_study1"]] + breakfast * th[["e_meal_breakfast_cl_study1"]])
+      exp(th[["lcl_study2"]] + breakfast * th[["cov_meal_breakfast_cl_study2"]]),
+      exp(th[["lcl_study1"]] + breakfast * th[["cov_meal_breakfast_cl_study1"]])
     ),
     a = ifelse(study2 == 1,
-      th[["rbase_slope_study2"]] + breakfast * th[["e_meal_breakfast_rbase_slope_study2"]],
-      th[["rbase_slope_study1"]] + breakfast * th[["e_meal_breakfast_rbase_slope_study1"]]
+      th[["rbase_slope_study2"]] + breakfast * th[["cov_meal_breakfast_rbase_slope_study2"]],
+      th[["rbase_slope_study1"]] + breakfast * th[["cov_meal_breakfast_rbase_slope_study1"]]
     ),
     b = ifelse(study2 == 1,
-      th[["rbase_study2"]] + breakfast * th[["e_meal_breakfast_rbase_study2"]],
-      th[["rbase_study1"]] + breakfast * th[["e_meal_breakfast_rbase_study1"]]
+      th[["rbase_study2"]] + breakfast * th[["cov_meal_breakfast_rbase_study2"]],
+      th[["rbase_study1"]] + breakfast * th[["cov_meal_breakfast_rbase_study1"]]
     )
   )
 table2 <- tibble::tibble(

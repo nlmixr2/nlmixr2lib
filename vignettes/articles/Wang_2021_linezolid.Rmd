@@ -57,7 +57,7 @@ The same information is available programmatically via
 | One-compartment model, zero-order input, first-order elimination | structural | Results, Population PK Model; Supplementary Table S1 (Models 2 and 16) |
 | `lcl` (CL at CrCL 61 mL/min) | 5.60 L/h | Table 2 |
 | `lvc` (V) | 43.4 L | Table 2 |
-| `e_crcl_cl` (theta CrCL-CL) | 0.386 | Table 2 |
+| `cov_crcl_cl` (theta CrCL-CL) | 0.386 | Table 2 |
 | CL = 5.60 x (CrCL / 61)^theta | equation | Table 2 footnote a |
 | CrCL = (140 - AGE) x WT / (0.815 x sCr [umol/L]), x 0.85 for women | equation | Table 2 footnote b |
 | `etalcl` (CL INTER VAR 63.9%) | omega^2 = log(1 + 0.639^2) = 0.3424 | Table 2 |
@@ -84,7 +84,7 @@ mod <- readModelDb("Wang_2021_linezolid")
 mod_typ <- rxode2::zeroRe(mod)
 
 theta <- rxode2::rxode(mod)$theta
-e_crcl <- theta[["e_crcl_cl"]]
+e_crcl <- theta[["cov_crcl_cl"]]
 cl_tv <- exp(theta[["lcl"]])
 v_tv <- exp(theta[["lvc"]])
 crcl_arc <- 80 * 3^(1 / e_crcl)

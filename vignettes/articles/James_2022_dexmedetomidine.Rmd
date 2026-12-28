@@ -77,8 +77,8 @@ simplified variance structure; Obj = -1915.1, BICc = -1835.0).
 | `lvc` (theta2, V1 at 70 kg) | `log(161)` L | Table 2A: 161 (SE 12.1; 95% CI 139-187; RSE 7.47%) |
 | `lq` (theta3, Q at 70 kg) | `log(26.0)` L/h | Table 2A: 26.0 (SE 1.90; 95% CI 22.5-30.0; RSE 7.29%) |
 | `lvp` (theta4, V2 at 70 kg) | `log(7903)` L | Table 2A: 7903 (SE 1408; 95% CI 5617-11119; RSE 17.8%) |
-| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` | Table 2A header and equations: `(WT/70)^0.75`, fixed |
-| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Table 2A header and equations: `(WT/70)^1`, fixed |
+| `cov_wt_cl`, `cov_wt_q` | `fixed(0.75)` | Table 2A header and equations: `(WT/70)^0.75`, fixed |
+| `cov_wt_vc`, `cov_wt_vp` | `fixed(1)` | Table 2A header and equations: `(WT/70)^1`, fixed |
 | `ltmat50` (TM50) | `log(41.9)` weeks | Table 2A: 41.9 (SE 0.28; 95% CI 41.4-42.5; RSE 0.65%) |
 | `hill` (Hill coefficient) | `7.04` (unitless) | Table 2A: 7.04 (SE 0.022; 95% CI 6.99-7.08; RSE 0.30%) |
 | CL covariate equation | `CL = theta1 * (WT/70)^0.75 * 1/(1 + (TM50/PMA)^Hill) * exp(eta_CL)` | Results 'Population PK Model' and Table 2A |

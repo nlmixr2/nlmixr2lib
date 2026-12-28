@@ -5,7 +5,7 @@ Jia_2020_posaconazole_clinical_success <- function() {
     "posaconazole oral suspension in Chinese adults with hematological ",
     "disorders (Jia 2020, treatment analysis set of 27 patients, 21 ",
     "successes). The probability of success is ",
-    "expit(logit_ref + e_ctrough_logit * CTROUGH), the paper's Eq. 1-2 ",
+    "expit(logit_ref + cov_ctrough_logit * CTROUGH), the paper's Eq. 1-2 ",
     "with an untransformed steady-state posaconazole trough in ug/mL. ",
     "There is no PK layer and no ODE: the trough is supplied as the ",
     "CTROUGH data column. The paper prints the equation but not the two ",
@@ -99,7 +99,7 @@ Jia_2020_posaconazole_clinical_success <- function() {
     # exactly (RMSE 0.009 on the probability scale; the unconstrained fit
     # gives theta1 = -2.29, theta2 = 3.68 and p(1.0) = 0.800).
     logit_ref <- -2.31; label("Logit of successful treatment at a posaconazole trough of 0 ug/mL (unitless)")  # theta1 of Eq. 1; digitised from Figure 4 (treatment curve) constrained through Discussion 'probability of successful response of 80.5%' at 1.0 ug/mL; not printed
-    e_ctrough_logit <- 3.73; label("Log-odds of successful treatment per 1 ug/mL increase in posaconazole trough (1/(ug/mL))")  # theta2 of Eq. 1; digitised from Figure 4 (treatment curve); not printed
+    cov_ctrough_logit <- 3.73; label("Log-odds of successful treatment per 1 ug/mL increase in posaconazole trough (1/(ug/mL))")  # theta2 of Eq. 1; digitised from Figure 4 (treatment curve); not printed
 
     # The source likelihood is Bernoulli, so there is no residual error to
     # transcribe; placeholder as in Komatsu_2016_penicillinG_clinical_success.
@@ -108,7 +108,7 @@ Jia_2020_posaconazole_clinical_success <- function() {
 
   model({
     # Linear predictor on the untransformed, uncentred trough (Eq. 1).
-    logit_clinical_success <- logit_ref + e_ctrough_logit * CTROUGH
+    logit_clinical_success <- logit_ref + cov_ctrough_logit * CTROUGH
     prob_clinical_success <- expit(logit_clinical_success)
 
     # Deterministic probability of a successful treatment outcome. Sample

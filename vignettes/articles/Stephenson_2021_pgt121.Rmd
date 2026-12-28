@@ -76,7 +76,7 @@ Table 7 of Stephenson et al. (2021).
 | `lvc` (`Vc`) | `log(3.351)` L (95% CI 2.93-3.773; RSE 6.418%) | Supplemental Table 7 |
 | `lq` (`Q`) | `log(1.037)` L/day (95% CI 0.821-1.253; RSE 10.616%) | Supplemental Table 7 |
 | `lvp` (`Vp`) | `log(4.526)` L (95% CI 4.126-4.926; RSE 4.507%) | Supplemental Table 7 |
-| `e_wt_vp` (`beta_Vp_wt`) | `0.519` (95% CI 0.105-0.933; RSE 40.671%) | Supplemental Table 7; Methods (Sample size and statistical analyses) |
+| `cov_wt_vp` (`beta_Vp_wt`) | `0.519` (95% CI 0.105-0.933; RSE 40.671%) | Supplemental Table 7; Methods (Sample size and statistical analyses) |
 | `etalcl` (`omega_CL^2`) | `0.227^2` (`omega_CL` = 0.227; RSE 19.300%) | Supplemental Table 7 (SD of random effects) |
 | `etalvc` (`omega_Vc^2`) | `0.221^2` (`omega_Vc` = 0.221; RSE 19.234%) | Supplemental Table 7 (SD of random effects) |
 | `cov(etalcl, etalvc)` | `0.795 * 0.227 * 0.221` (`rho_VcCL` = 0.795; RSE 13.572%) | Supplemental Table 7 (Correlations); Methods |
@@ -84,7 +84,7 @@ Table 7 of Stephenson et al. (2021).
 | `etalvp` (`omega_Vp^2`) | `0.064^2` (`omega_Vp` = 0.064; RSE 45.469%) | Supplemental Table 7 (SD of random effects) |
 | `addSd` (`sigma` constant) | `0.245` ug/mL (95% CI 0.188-0.301; RSE 11.752%) | Supplemental Table 7 (Error model parameters) |
 | `propSd` (`sigma` proportional) | `0.086` (95% CI 0.075-0.096; RSE 6.312%) | Supplemental Table 7 (Error model parameters) |
-| `vp <- exp(lvp + e_wt_vp * log10(WT / 70) + etalvp)` | n/a | Methods: median-adjusted log10-transformed weight on `Vp`; 70 kg standard reference (cohort mean 71.3 kg in Supplemental Table 2) |
+| `vp <- exp(lvp + cov_wt_vp * log10(WT / 70) + etalvp)` | n/a | Methods: median-adjusted log10-transformed weight on `Vp`; 70 kg standard reference (cohort mean 71.3 kg in Supplemental Table 2) |
 | Two-compartment ODEs (`depot`, `central`, `peripheral1`) | n/a | Methods (Sample size and statistical analyses); Supplemental Table 9 |
 | `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Methods: additive plus proportional error in Monolix v.2019R1 |
 
@@ -190,7 +190,7 @@ theta <- ui$theta
 cl_typ <- exp(theta[["lcl"]])
 vc_typ <- exp(theta[["lvc"]])
 q_typ  <- exp(theta[["lq"]])
-vp_typ <- exp(theta[["lvp"]] + theta[["e_wt_vp"]] * log10(71.3 / 70))
+vp_typ <- exp(theta[["lvp"]] + theta[["cov_wt_vp"]] * log10(71.3 / 70))
 
 kel_typ <- cl_typ / vc_typ
 k12_typ <- q_typ  / vc_typ
@@ -411,7 +411,7 @@ linear population model rather than a structural discrepancy.
   Supplemental Table 2 reports only the Group 1 active mean body weight
   (71.3 kg, range 58.4-92.7 kg) and not the cohort median. The model centers
   body weight at the standard 70 kg adult reference weight
-  (`vp <- exp(lvp + e_wt_vp * log10(WT / 70) + etalvp)`). Because 70 kg is
+  (`vp <- exp(lvp + cov_wt_vp * log10(WT / 70) + etalvp)`). Because 70 kg is
   within 1.8% of the cohort mean (71.3 kg), the centering difference changes
   `Vp` by only 0.4% (`exp(0.519 * log10(71.3 / 70)) = 1.004`).
 - **Combined residual error structure**: Methods specify "an additive plus

@@ -106,7 +106,7 @@ Gota_2021_paclitaxel <- function() {
     lq2 <- log(5.59); label("Intercompartmental clearance central to peripheral2, Q3 (L/h)") # Table 2 'Q3 (ml/h)' = 5.59 (RSE 12%); THETA(8); used with V1 in L in the code, so L/h
     lvp2 <- log(43.4); label("Volume of peripheral2, V3 (L)") # Table 2 'V3 (L)' = 43.4 (RSE 26%); THETA(6)
 
-    e_wt_vmax_el <- fixed(0.75); label("Allometric exponent of (WT/70) on VMEL (unitless)") # Appendix S1 $PK: VMELPOP=THETA(2)*(WT/70)**0.75
+    cov_wt_vmax_el <- fixed(0.75); label("Allometric exponent of (WT/70) on VMEL (unitless)") # Appendix S1 $PK: VMELPOP=THETA(2)*(WT/70)**0.75
 
     # BSV reported as % (Table 2); converted with omega^2 = log(1 + CV^2).
     etalvmax_el ~ log(1 + 0.29^2) # Table 2 'VM Elimination' BSV 29%; ETA(1)
@@ -119,7 +119,7 @@ Gota_2021_paclitaxel <- function() {
   model({
     # Mixture on V1 ($MIX, NSPOP = 2); MIX_HIGH_VC = 1 is NONMEM MIXNUM = 1.
     vc <- exp(lvc_mix1) * MIX_HIGH_VC + exp(lvc_mix2) * (1 - MIX_HIGH_VC)
-    vmax_el <- exp(lvmax_el + etalvmax_el) * (WT / 70)^e_wt_vmax_el
+    vmax_el <- exp(lvmax_el + etalvmax_el) * (WT / 70)^cov_wt_vmax_el
     km_el <- exp(lkm_el)
     vmax_tr <- exp(lvmax_tr + etalvmax_tr)
     km_tr <- exp(lkm_tr)

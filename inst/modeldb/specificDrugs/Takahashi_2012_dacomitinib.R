@@ -38,7 +38,7 @@ Takahashi_2012_dacomitinib <- function() {
       description = "Tumor EGFR mutation status indicator: 1 = EGFR-mutant tumor, 0 = EGFR wild-type or untested tumor.",
       units = "(binary)",
       type = "binary",
-      reference_category = "1 in this model (EGFR-mutant is the theta_0 reference with SR = 0.063 /week; wild-type or untested applies 1 + e_tum_egfr_mut_kse = 0.15, giving SR = 0.00945 /week).",
+      reference_category = "1 in this model (EGFR-mutant is the theta_0 reference with SR = 0.063 /week; wild-type or untested applies 1 + cov_tum_egfr_mut_kse = 0.15, giving SR = 0.00945 /week).",
       notes = "Time-fixed. In Table 1, 3 patients were EGFR-positive, 3 were EGFR wild-type, and 7 were not tested; Figure 4 displays two groups (EGFR+ with n = 3 vs EGFR-), indicating untested patients were pooled with wild-type as TUM_EGFR_MUT = 0.",
       source_name = "EGFR mutation status"
     )
@@ -95,7 +95,7 @@ Takahashi_2012_dacomitinib <- function() {
 
     # Dichotomous covariate effect (Methods Eq 4, Results text, Table 5):
     # theta = theta_0 * (1 + theta_x * x), with x = 1 for EGFR wild-type/untested.
-    e_tum_egfr_mut_kse <- -0.85 ; label("Fractional change in SR for EGFR wild-type or untested vs EGFR-mutant (unitless)") # Table 5: theta_mutation.on.SR = -0.85 (RSE 9%); Results: '85% less in EGFR wild type versus EGFR mutant'
+    cov_tum_egfr_mut_kse <- -0.85 ; label("Fractional change in SR for EGFR wild-type or untested vs EGFR-mutant (unitless)") # Table 5: theta_mutation.on.SR = -0.85 (RSE 9%); Results: '85% less in EGFR wild type versus EGFR mutant'
 
     # Inter-individual variability (Methods Eq 2, Table 5):
     # Methods states IIV estimates are presented as SD = sqrt(omega^2); Table 5
@@ -114,7 +114,7 @@ Takahashi_2012_dacomitinib <- function() {
 
     # Individual tumor shrinkage rate (SR) and linear progression rate (TPR)
     # Methods Eq 2 and Eq 4: x = 1 - TUM_EGFR_MUT (0 = mutant, 1 = wild-type/untested)
-    kse <- exp(lkse + etalkse) * (1 + e_tum_egfr_mut_kse * (1 - TUM_EGFR_MUT))
+    kse <- exp(lkse + etalkse) * (1 + cov_tum_egfr_mut_kse * (1 - TUM_EGFR_MUT))
     p   <- exp(lp + etalp)
 
     # Methods Eq 1 (Wang 2009 form): TS_i(t) = BASE_i * exp(-SR_i * t) + TPR_i * t

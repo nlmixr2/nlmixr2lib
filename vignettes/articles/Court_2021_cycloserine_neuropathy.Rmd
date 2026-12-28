@@ -76,11 +76,11 @@ worsening neuropathy within 12 weeks.
 data.frame(
   Element = c(
     "Cox linear predictor (no baseline hazard)",
-    "e_cl_indiv_haz = log(0.31)",
-    "e_age_haz = log(1.03)",
-    "e_hiv_pos_haz = log(1.67)",
-    "e_dose_pyridoxine_200mg_haz = log(2.79)",
-    "e_dose_pyridoxine_missing_haz = log(1.92)",
+    "cov_cl_indiv_haz = log(0.31)",
+    "cov_age_haz = log(1.03)",
+    "cov_hiv_pos_haz = log(1.67)",
+    "cov_dose_pyridoxine_200mg_haz = log(2.79)",
+    "cov_dose_pyridoxine_missing_haz = log(1.92)",
     "Covariates retained (P < 0.2 univariate; strongest PK measure only)",
     "CL_INDIV from the cohort's population PK model",
     "Population metadata"

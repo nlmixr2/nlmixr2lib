@@ -80,12 +80,12 @@ radiological and microbiological improvement at the end of treatment).
 
 | Element | Value | Source |
 |---|---|---|
-| Model form, both files | `expit(logit_ref + e_ctrough_logit * CTROUGH)` | Methods, Eq. 1-2 |
+| Model form, both files | `expit(logit_ref + cov_ctrough_logit * CTROUGH)` | Methods, Eq. 1-2 |
 | Exposure | untransformed steady-state Cmin, ug/mL | Methods; Figure 4 x-axis |
 | Prophylaxis `logit_ref` | -0.64 | digitised from Figure 4 (prophylaxis curve) |
-| Prophylaxis `e_ctrough_logit` | 2.73 per ug/mL | digitised from Figure 4 (prophylaxis curve) |
+| Prophylaxis `cov_ctrough_logit` | 2.73 per ug/mL | digitised from Figure 4 (prophylaxis curve) |
 | Treatment `logit_ref` | -2.31 | digitised from Figure 4 (treatment curve), constrained through Discussion "80.5%" at 1.0 ug/mL |
-| Treatment `e_ctrough_logit` | 3.73 per ug/mL | digitised from Figure 4 (treatment curve) |
+| Treatment `cov_ctrough_logit` | 3.73 per ug/mL | digitised from Figure 4 (treatment curve) |
 | Placeholder residual SDs | 0.001, fixed | not from source (Bernoulli likelihood) |
 | Prophylaxis answer key | p(0.76 ug/mL) > 0.80 | Results, prophylaxis section |
 | Treatment answer key | p(1.0 ug/mL) = 0.805 | Discussion, second paragraph |
@@ -102,7 +102,7 @@ columns for prophylaxis between 0.1 and 1.25 ug/mL, 134 for treatment between
 curves overlap there) and Eq. 1-2 was fitted by least squares on the
 probability scale. The prophylaxis fit is unconstrained (RMSE 0.005). The
 treatment fit was constrained so that the printed 80.5 % at 1.0 ug/mL holds
-exactly, `logit_ref = logit(0.805) - e_ctrough_logit`; the RMSE is 0.009,
+exactly, `logit_ref = logit(0.805) - cov_ctrough_logit`; the RMSE is 0.009,
 against 0.008 for the unconstrained fit (-2.29, 3.68), so the constraint
 costs nothing visible.
 

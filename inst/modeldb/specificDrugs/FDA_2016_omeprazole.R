@@ -116,10 +116,10 @@ FDA_2016_omeprazole <- function() {
     lntr <- fixed(log(6)); label("Number of transit compartments in the absorption chain (unitless)") # FDA review Table 2 (p. 18), 'N' = 6 (fixed)
     lfdepot <- fixed(log(1)); label("Relative bioavailability Frel (unitless)") # FDA review Table 2 (p. 18), 'Frel' = 1 (fixed)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # FDA review Table 2 (p. 18), 'Weight CL/F (TV*(WT/70)^theta)' = 0.75 (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # FDA review Table 2 (p. 18), 'Weight V/F (TV*(WT/70)^theta)' = 1 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # FDA review Table 2 (p. 18), 'Weight CL/F (TV*(WT/70)^theta)' = 0.75 (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # FDA review Table 2 (p. 18), 'Weight V/F (TV*(WT/70)^theta)' = 1 (fixed)
 
-    e_age_cl <- fixed(0.683); label("Fractional reduction of CL/F at birth, CLAGE (unitless)") # FDA review Table 2 (p. 18), 'AGE CL/F' first value = 0.683 (fixed); footnote b 'CL = (1 - CLAGE x e^(-KCLAGE x AGE))'
+    cov_age_cl <- fixed(0.683); label("Fractional reduction of CL/F at birth, CLAGE (unitless)") # FDA review Table 2 (p. 18), 'AGE CL/F' first value = 0.683 (fixed); footnote b 'CL = (1 - CLAGE x e^(-KCLAGE x AGE))'
     thalf_age_cl <- fixed(log(2) / 4.95); label("Half-life of CL/F maturation with age, log(2)/KCLAGE (year)") # FDA review Table 2 (p. 18), 'AGE CL/F' second value KCLAGE = 4.95 1/year (fixed); text p. 18 'KCLAGE at 4.95 year-1'; half-life = log(2)/4.95 = 0.140 year
 
     # IIV printed as %, 'estimated on a variance scale' (Table 2 footnote e);
@@ -135,9 +135,9 @@ FDA_2016_omeprazole <- function() {
     # Individual parameters; allometric scaling to 70 kg and exponential age
     # maturation of CL/F (FDA review Table 2 and footnote b, p. 18).
     ka <- exp(lka + etalka)
-    fage_cl <- 1 - e_age_cl * exp(-log(2) / thalf_age_cl * AGE)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fage_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    fage_cl <- 1 - cov_age_cl * exp(-log(2) / thalf_age_cl * AGE)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fage_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # Savic transit chain: the dose enters transit1 and passes through the

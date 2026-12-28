@@ -119,8 +119,8 @@ Li_2022_topotecan <- function() {
     lq2  <- log(2.59); label("Second intercompartmental clearance Q3 (L/h)")               # ESM Table 4: Q3 = 2.59 L/h (12.0% RSE; bootstrap 2.49 [2.04-3.00])
 
     # Covariate power exponents (ESM Table 4, footnotes a and b)
-    e_wt_vc   <- 1.36;  label("Power exponent of body weight on central volume V1 (unitless)")        # ESM Table 4: theta1 = 1.36 (19.5% RSE; bootstrap 1.32 [0.880-1.80])
-    e_crcl_cl <- 0.433; label("Power exponent of creatinine clearance on clearance CL (unitless)")    # ESM Table 4: theta2 = 0.433 (11.3% RSE; bootstrap 0.423 [0.298-0.561])
+    cov_wt_vc   <- 1.36;  label("Power exponent of body weight on central volume V1 (unitless)")        # ESM Table 4: theta1 = 1.36 (19.5% RSE; bootstrap 1.32 [0.880-1.80])
+    cov_crcl_cl <- 0.433; label("Power exponent of creatinine clearance on clearance CL (unitless)")    # ESM Table 4: theta2 = 0.433 (11.3% RSE; bootstrap 0.423 [0.298-0.561])
 
     # Inter-individual variability (ESM Table 4).
     # ESM Table 4 footnote defines CV% = sqrt(ETA) * 100 and correlation =
@@ -142,8 +142,8 @@ Li_2022_topotecan <- function() {
 
   model({
     # Individual PK parameters (ESM Table 4 footnotes a and b)
-    cl  <- exp(lcl  + etalcl) * (CRCL / 87)^e_crcl_cl
-    vc  <- exp(lvc  + etalvc) * (WT / 73)^e_wt_vc
+    cl  <- exp(lcl  + etalcl) * (CRCL / 87)^cov_crcl_cl
+    vc  <- exp(lvc  + etalvc) * (WT / 73)^cov_wt_vc
     vp  <- exp(lvp)
     q   <- exp(lq   + etalq)
     vp2 <- exp(lvp2)

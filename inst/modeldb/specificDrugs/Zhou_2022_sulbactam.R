@@ -132,9 +132,9 @@ Zhou_2022_sulbactam <- function() {
     label("Peripheral volume of distribution (L)") # Table 2: V2 = 5.39 L (RSE 11.7%; bootstrap 5.41, RSE 11.7%)
 
     # Covariate effects (Table 2, Sulbactam)
-    e_age_cl <- -0.0152
+    cov_age_cl <- -0.0152
     label("Linear fractional slope of age on CL (1/year)") # Table 2: gamma_age on CL = -0.0152 (RSE 20.4%; bootstrap -0.0145, RSE 23.0%)
-    e_conmed_baclofen_q <- 2.54
+    cov_conmed_baclofen_q <- 2.54
     label("Multiplicative effect of concomitant baclofen on Q (unitless)") # Table 2: theta_baclofen on Q = 2.54 (RSE 33.8%; bootstrap 2.46, RSE 26.5%)
 
     # Inter-individual variability -- Section 4.6 defines eta ~ N(0, omega^2),
@@ -167,9 +167,9 @@ Zhou_2022_sulbactam <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl + iov_cl) * (1 + e_age_cl * (AGE - 46.5))
+    cl <- exp(lcl + etalcl + iov_cl) * (1 + cov_age_cl * (AGE - 46.5))
     vc <- exp(lvc + etalvc)
-    q <- exp(lq) * e_conmed_baclofen_q^CONMED_BACLOFEN
+    q <- exp(lq) * cov_conmed_baclofen_q^CONMED_BACLOFEN
     vp <- exp(lvp + etalvp)
 
     # 3. Micro-constants

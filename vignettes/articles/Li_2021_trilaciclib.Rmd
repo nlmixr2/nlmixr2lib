@@ -104,13 +104,13 @@ collects every parameter and equation in one place for review.
 | `lk21` (`K32`, peripheral1 -> central) | `log(4.42)` (4.42 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K32 (/h)` |
 | `lk13` (`K24`, central -> peripheral2) | `log(2.03)` (2.03 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K24 (/h)` |
 | `lk31` (`K42`, peripheral2 -> central) | `log(0.29)` (0.29 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K42 (/h)` |
-| `e_wt_vc` (allometric exponent on `V`) | `1.00` (estimated) | Online Resource 3, p. 5, row `Allometric exponent for V` |
-| `e_wt_cl` (allometric exponent on `CL`) | `fixed(1.00)` (fixed; simplified from 0.945) | Online Resource 3, p. 5 & footnote c, row `Allometric exponent for CL` |
+| `cov_wt_vc` (allometric exponent on `V`) | `1.00` (estimated) | Online Resource 3, p. 5, row `Allometric exponent for V` |
+| `cov_wt_cl` (allometric exponent on `CL`) | `fixed(1.00)` (fixed; simplified from 0.945) | Online Resource 3, p. 5 & footnote c, row `Allometric exponent for CL` |
 | `etalcl`, `etalvc` (BSV / between-species IIV) | `fixed(0)` (unreported) | Methods, p. 691 declares lognormal BSV and random between-species variability on `V` and `CL`; no variances published |
 | `addSd` (additive residual SD) | `fixed(2.00)` (2.00 ng/mL, fixed) | Online Resource 3, p. 5 & footnote d (`20% of the assay LLOQ (10 ng/mL)`) |
 | `propSd` (proportional residual SD) | `0.32` (32% CV, estimated) | Online Resource 3, p. 5, row `Proportional error` |
-| `cl <- exp(lcl + etalcl) * WT^e_wt_cl` | n/a | Online Resource 3 (`CL` in L/kg*h with allometric exponent on `WT` in kg) |
-| `vc <- exp(lvc + etalvc) * WT^e_wt_vc` | n/a | Online Resource 3 (`V` in L/kg with allometric exponent on `WT` in kg) |
+| `cl <- exp(lcl + etalcl) * WT^cov_wt_cl` | n/a | Online Resource 3 (`CL` in L/kg*h with allometric exponent on `WT` in kg) |
+| `vc <- exp(lvc + etalvc) * WT^cov_wt_vc` | n/a | Online Resource 3 (`V` in L/kg with allometric exponent on `WT` in kg) |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | n/a | Fig. 1a & caption: linear three-compartment PK model with first-order absorption (`depot -> central`, bidirectional exchange with two peripheral compartments) |
 | `f(depot) <- fdepot` | n/a | Online Resource 3: oral bioavailability applied to extravascular depot; IV doses enter `central` directly |
 | `Cc <- central / vc * 1000` | n/a | Unit conversion from `mg/L` to `ng/mL` matching `addSd = 2.00 ng/mL` and Online Resource 6 |
@@ -129,8 +129,8 @@ expected <- tibble::tribble(
   "lk21",    4.42,         TRUE,    FALSE,
   "lk13",    2.03,         TRUE,    FALSE,
   "lk31",    0.29,         TRUE,    FALSE,
-  "e_wt_vc", 1.00,         FALSE,   FALSE,
-  "e_wt_cl", 1.00,         FALSE,   TRUE,
+  "cov_wt_vc", 1.00,         FALSE,   FALSE,
+  "cov_wt_cl", 1.00,         FALSE,   TRUE,
   "addSd",   2.00,         FALSE,   TRUE,
   "propSd",  0.32,         FALSE,   FALSE,
   "etalcl",  0.00,         FALSE,   TRUE,

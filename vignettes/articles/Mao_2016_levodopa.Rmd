@@ -81,20 +81,20 @@ Every value below is from Mao 2016 Table 1 unless stated; the model file
 | Effect compartment $dD_E/dt = k_{e0}(\text{Dose} - D_E)$ | `d/dt(effect)` | Equation 5 |
 | Exponential IIV $\theta_i = \theta e^{\eta_i}$ | `exp(l<param> + eta)` | Equation 6 |
 | Residual $y = \hat y (1 + \varepsilon_1) + \varepsilon_2$ | `prop(propSd) + add(addSd)` | Equation 7 |
-| Power covariate $(\text{Cov}/\text{Cov}_{pop})^{k}$ | `(AGE / 65)^e_age_ke0` | Equation 8 |
-| Exponential categorical covariate $e^{k X}$ | `exp(e_sexf_ke0 * SEXF)`, Hoehn-Yahr effects | Equation 9 |
+| Power covariate $(\text{Cov}/\text{Cov}_{pop})^{k}$ | `(AGE / 65)^cov_age_ke0` | Equation 8 |
+| Exponential categorical covariate $e^{k X}$ | `exp(cov_sexf_ke0 * SEXF)`, Hoehn-Yahr effects | Equation 9 |
 | `lrbase` (Hoehn-Yahr 2 baseline) | `log(34.1)` | 'Baseline UPDRS HY = 2' 34.1 |
-| `e_dis_pd_hy1_rbase` | `log(23.3 / 34.1)` | 'HY = 1' 23.3 |
-| `e_dis_pd_hy3_rbase` | `log(40.9 / 34.1)` | 'HY = 3' 40.9 |
+| `cov_dis_pd_hy1_rbase` | `log(23.3 / 34.1)` | 'HY = 1' 23.3 |
+| `cov_dis_pd_hy3_rbase` | `log(40.9 / 34.1)` | 'HY = 3' 40.9 |
 | `lslope_dp` | `log(11.6)` points/year | 'Slope of disease progression HY = 1,2' 11.6 |
-| `e_dis_pd_hy3_slope_dp` | `log(21.1 / 11.6)` | 'HY = 3' 21.1; Results '83% faster' |
+| `cov_dis_pd_hy3_slope_dp` | `log(21.1 / 11.6)` | 'HY = 3' 21.1; Results '83% faster' |
 | `lpmax` | `log(0.230)` | 'Maximum placebo effect (Pmax)' 23.0% of baseline |
 | `lkplacebo` | `log(log(2) / 62.8)` 1/day | 't1/2 for the onset of placebo effect' 62.8 days |
 | `logitemax` | `logit(0.767)` | 'Maximum drug effect for IPX066 (Emax)' 76.7%; Methods: Emax constrained to (0, 1) |
 | `led50` | `log(450)` mg/day | 'IPX066 dose to achieve 50% of Emax (ED50)' 450 mg/day |
 | `lke0` | `log(log(2) / 62.8)` 1/day | 't1/2 of the onset of IPX066 effect (65-year-old male)' 62.8 days |
-| `e_age_ke0` | -3.93 | 'Coefficient of age on ke0'; Results '(AGE/65)^-3.93' |
-| `e_sexf_ke0` | 1.22 | 'Coefficient of female sex on ke0' |
+| `cov_age_ke0` | -3.93 | 'Coefficient of age on ke0'; Results '(AGE/65)^-3.93' |
+| `cov_sexf_ke0` | 1.22 | 'Coefficient of female sex on ke0' |
 | `etalpmax` | 0.561 | 'omega2 pmax' |
 | `etalke0` | 2.70 | 'omega2 keo' |
 | `etaled50` | 0.406 | 'omega2 ED50' |
@@ -128,11 +128,11 @@ recomputed here from the packaged parameters.
 ```{r text-checks}
 p <- mod$theta
 ke0_typ <- exp(p[["lke0"]])
-ratio_age70 <- (70 / 65)^p[["e_age_ke0"]]
-ratio_female <- exp(p[["e_sexf_ke0"]])
+ratio_age70 <- (70 / 65)^p[["cov_age_ke0"]]
+ratio_female <- exp(p[["cov_sexf_ke0"]])
 thalf_female <- log(2) / (ke0_typ * ratio_female)
 emax_units <- exp(p[["lrbase"]]) * plogis(p[["logitemax"]])
-slope_ratio_hy3 <- exp(p[["e_dis_pd_hy3_slope_dp"]])
+slope_ratio_hy3 <- exp(p[["cov_dis_pd_hy3_slope_dp"]])
 
 text_checks <- tibble::tribble(
   ~quantity, ~paper, ~model,

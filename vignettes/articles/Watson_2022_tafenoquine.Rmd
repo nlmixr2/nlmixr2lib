@@ -78,19 +78,19 @@ The same information is available programmatically via
 | `lvc` (Vc/F) | 1330 L | Appendix 6, table 1 |
 | `lq` (Q/F) | 5.82 L/h | Appendix 6, table 1 |
 | `lvp` (Vp/F) | 311 L | Appendix 6, table 1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 fixed | Materials and methods, "Population pharmacokinetic modelling" |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 fixed | Materials and methods, "Population pharmacokinetic modelling" |
 | Reference individual: healthy, 70 kg, 35 years | n/a | Appendix 6, table 1 footnote |
-| `e_age_cl`, form `1 + theta (AGE - 35)` | -0.00434 /year | Appendix 6, table 1 and footnote |
-| `e_ae_emesis_fdepot`, form `1 + theta` | 0.447 | Appendix 6, table 1 and footnote |
-| `e_patient_mtt`, form `1 + theta` | 0.937 | Appendix 6, table 1 and footnote |
-| `e_patient_vc`, form `1 + theta` | -0.276 | Appendix 6, table 1 and footnote |
-| `e_patient_vp`, form `1 + theta` | 1.40 | Appendix 6, table 1 and footnote |
+| `cov_age_cl`, form `1 + theta (AGE - 35)` | -0.00434 /year | Appendix 6, table 1 and footnote |
+| `cov_ae_emesis_fdepot`, form `1 + theta` | 0.447 | Appendix 6, table 1 and footnote |
+| `cov_patient_mtt`, form `1 + theta` | 0.937 | Appendix 6, table 1 and footnote |
+| `cov_patient_vc`, form `1 + theta` | -0.276 | Appendix 6, table 1 and footnote |
+| `cov_patient_vp`, form `1 + theta` | 1.40 | Appendix 6, table 1 and footnote |
 | `etalfdepot`, `etalmtt`, `etalcl`, `etalq`, `etalvp` (variances) | 0.0850, 0.0831, 0.0338, 0.151, 0.0256 | Appendix 6, table 1 |
 | `expSd` (additive on log scale) | sqrt(0.0225) = 0.15 | Appendix 6, table 1 ('RUV', variance) |
 | `logit_ref` | -1.3718004 | Authors' analysis output `TQ_efficacy.md`, `fixef()` of the Appendix 1, figure 6 logistic fit |
-| `e_dose_tafenoquine_logit` | -0.3510041 | as above; paper OR 0.70 per mg/kg (Results) |
-| `e_dose_primaquine_logit` | -0.4664881 | as above; paper OR 0.72 per 0.7 mg/kg (Results) |
-| `e_para_logit` (per log10 parasites/uL) | 0.3632042 | as above |
+| `cov_dose_tafenoquine_logit` | -0.3510041 | as above; paper OR 0.70 per mg/kg (Results) |
+| `cov_dose_primaquine_logit` | -0.4664881 | as above; paper OR 0.72 per 0.7 mg/kg (Results) |
+| `cov_para_logit` (per log10 parasites/uL) | 0.3632042 | as above |
 
 # Typical-value checks
 

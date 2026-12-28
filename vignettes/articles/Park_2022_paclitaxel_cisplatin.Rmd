@@ -62,10 +62,10 @@ residual errors come from Table 2 (Final model estimates) and Equations (1)-(19)
 | `ledk50` (`IR50`, `theta_TV`) | `log(88.9)` | mg/day | Table 2 (`IR50 theta_TV = 88.9 mg/D`, RSE 7.8%); shared `IR50,p = IR50,c` per Section 3.2 |
 | `lkel_paclitaxel` (`KDEp`) | `log(0.0326)` | 1/day | Table 2 (`KDEp = 0.0326 /D`, RSE 13.2%) |
 | `lkel_cisplatin` (`KDEc`) | `log(0.188)` | 1/day | Table 2 (`KDEc = 0.188 /D`, RSE 24.5%) |
-| `e_sexf_edk50` (`theta_sex`) | `-0.334` | unitless | Table 2 and Eq. (19) (`theta_sex = -0.334`, RSE 16.4%) |
-| `e_dis_diab_edk50` (`theta_DM`) | `0.485` | unitless | Table 2 and Eq. (19) (`theta_DM = 0.485`, RSE 31.5%) |
-| `e_conmed_gcsf_ktr` (`theta_Ktr`) | `3.50` | unitless | Table 2 and Eqs. (16), (18) (`theta_Ktr = 3.50`, RSE 8.7%) |
-| `e_conmed_gcsf_kprol` (`theta_Prol`) | `0.217` | unitless | Table 2 and Eq. (18) (`theta_Prol = 0.217`, RSE 8.5%) |
+| `cov_sexf_edk50` (`theta_sex`) | `-0.334` | unitless | Table 2 and Eq. (19) (`theta_sex = -0.334`, RSE 16.4%) |
+| `cov_dis_diab_edk50` (`theta_DM`) | `0.485` | unitless | Table 2 and Eq. (19) (`theta_DM = 0.485`, RSE 31.5%) |
+| `cov_conmed_gcsf_ktr` (`theta_Ktr`) | `3.50` | unitless | Table 2 and Eqs. (16), (18) (`theta_Ktr = 3.50`, RSE 8.7%) |
+| `cov_conmed_gcsf_kprol` (`theta_Prol`) | `0.217` | unitless | Table 2 and Eq. (18) (`theta_Prol = 0.217`, RSE 8.5%) |
 | `etalrbase` | `log(0.230^2 + 1)` | variance | Table 2 (`IIV of Circ0 = 23.0% CV`, RSE 11.4%) |
 | `etalmtt` | `log(0.162^2 + 1)` | variance | Table 2 (`IIV of MTT = 16.2% CV`, RSE 16.3%) |
 | `etaledk50` | `log(0.233^2 + 1)` | variance | Table 2 (`IIV of IR50 = 23.3% CV`, RSE 24.5%) |

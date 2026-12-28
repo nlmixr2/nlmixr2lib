@@ -60,7 +60,7 @@ Zheng_2021_midazolam_mouse <- function() {
       notes              = paste(
         "Studied levels are 0 (saline control), 2, and 5 mg/kg IP (Table 1 and",
         "Table 3). Enters CL/F categorically as F_LPS = 1 at 0 mg/kg,",
-        "e_lps2_cl (0.991) at 2 mg/kg, and e_lps5_cl (0.859) at 5 mg/kg.",
+        "cov_lps2_cl (0.991) at 2 mg/kg, and cov_lps5_cl (0.859) at 5 mg/kg.",
         "Values other than 2 or 5 mg/kg default to the control multiplier of 1."
       ),
       source_name        = "LPS"
@@ -120,18 +120,18 @@ Zheng_2021_midazolam_mouse <- function() {
     lvc            <- log(0.0124);   label("Baseline apparent volume of distribution scaling factor at 9.4 g (L)")        # Table 3: theta6 = 0.0124 L (CV 14.9%; bootstrap 0.0124 [0.0097-0.0154])
 
     # Allometric body-weight exponents (Table 3 equations)
-    e_wt_cl        <- fixed(0.75);   label("Allometric body-weight exponent on CL/F (unitless)")                          # Table 3: CL equation uses (CW/9.4)^0.75
-    e_wt_vc        <- fixed(1);      label("Allometric body-weight exponent on Vd/F (unitless)")                          # Table 3: Vd equation uses (CW/9.4)^1
+    cov_wt_cl        <- fixed(0.75);   label("Allometric body-weight exponent on CL/F (unitless)")                          # Table 3: CL equation uses (CW/9.4)^0.75
+    cov_wt_vc        <- fixed(1);      label("Allometric body-weight exponent on Vd/F (unitless)")                          # Table 3: Vd equation uses (CW/9.4)^1
 
     # Postnatal-age ontogeny parameters (Equation 2 and Table 3)
-    e_pna_cl       <- 106;           label("Postnatal-age ontogeny numerator coefficient on CL/F (day)")                  # Table 3: theta2 = 106 (CV 3.5%; bootstrap 106 [101-114])
-    e_pna_pna50_cl <- 17.6;          label("Postnatal age at half-maximal CL/F ontogeny exponent, PNA50 (day)")           # Table 3: theta3 = 17.6 days (CV 1.2%; bootstrap 17.6 [17.2-18.0])
-    e_pna_vc       <- 53.4;          label("Postnatal-age ontogeny numerator coefficient on Vd/F (day)")                  # Table 3: theta7 = 53.4 (CV 9.9%; bootstrap 53.0 [45.5-62.9])
-    e_pna_pna50_vc <- 17.8;          label("Postnatal age at half-maximal Vd/F ontogeny exponent, PNA50 (day)")           # Table 3: theta8 = 17.8 days (CV 3.0%; bootstrap 17.8 [16.9-18.7])
+    cov_pna_cl       <- 106;           label("Postnatal-age ontogeny numerator coefficient on CL/F (day)")                  # Table 3: theta2 = 106 (CV 3.5%; bootstrap 106 [101-114])
+    cov_pna_pna50_cl <- 17.6;          label("Postnatal age at half-maximal CL/F ontogeny exponent, PNA50 (day)")           # Table 3: theta3 = 17.6 days (CV 1.2%; bootstrap 17.6 [17.2-18.0])
+    cov_pna_vc       <- 53.4;          label("Postnatal-age ontogeny numerator coefficient on Vd/F (day)")                  # Table 3: theta7 = 53.4 (CV 9.9%; bootstrap 53.0 [45.5-62.9])
+    cov_pna_pna50_vc <- 17.8;          label("Postnatal age at half-maximal Vd/F ontogeny exponent, PNA50 (day)")           # Table 3: theta8 = 17.8 days (CV 3.0%; bootstrap 17.8 [16.9-18.7])
 
     # LPS inflammatory challenge multipliers on CL/F (Table 3)
-    e_lps2_cl      <- 0.991;         label("Multiplicative effect of 2 mg/kg LPS on CL/F relative to control (unitless)") # Table 3: theta4 = 0.991 (CV 6.0%; bootstrap 0.987 [0.901-1.090]) if LPS = 2 mg/kg
-    e_lps5_cl      <- 0.859;         label("Multiplicative effect of 5 mg/kg LPS on CL/F relative to control (unitless)") # Table 3: theta5 = 0.859 (CV 6.7%; bootstrap 0.859 [0.773-0.963]) if LPS = 5 mg/kg
+    cov_lps2_cl      <- 0.991;         label("Multiplicative effect of 2 mg/kg LPS on CL/F relative to control (unitless)") # Table 3: theta4 = 0.991 (CV 6.0%; bootstrap 0.987 [0.901-1.090]) if LPS = 2 mg/kg
+    cov_lps5_cl      <- 0.859;         label("Multiplicative effect of 5 mg/kg LPS on CL/F relative to control (unitless)") # Table 3: theta5 = 0.859 (CV 6.7%; bootstrap 0.859 [0.773-0.963]) if LPS = 5 mg/kg
 
     # Inter-individual variability (Equation 1 exponential model; Table 3 CV% converted via omega^2 = log(1 + CV^2))
     etalcl         ~ log(1 + 0.236^2) # Table 3: IIV CL = 23.6% (CV 7.5%; bootstrap 22.9% [19.8-25.8]); omega^2 = 0.05420
@@ -145,23 +145,23 @@ Zheng_2021_midazolam_mouse <- function() {
     # 1. Derived covariate terms
     # Canonical PNA is in months; Eq. 2 and Table 3 use PNA in days (1 month = 30.4375 days).
     pna_d    <- PNA * 30.4375
-    f_pna_cl <- exp((e_pna_cl * pna_d^3) / (e_pna_pna50_cl^4 + pna_d^4))
-    f_pna_vc <- exp((e_pna_vc * pna_d^3) / (e_pna_pna50_vc^4 + pna_d^4))
+    f_pna_cl <- exp((cov_pna_cl * pna_d^3) / (cov_pna_pna50_cl^4 + pna_d^4))
+    f_pna_vc <- exp((cov_pna_vc * pna_d^3) / (cov_pna_pna50_vc^4 + pna_d^4))
 
     # Categorical LPS dose multiplier on CL/F (Table 3: F_LPS = theta4^{2mg/kg} * theta5^{5mg/kg})
     f_lps <- 1
     if (DOSE_LIPOPOLYSACCHARIDE_MGKG == 2) {
-      f_lps <- e_lps2_cl
+      f_lps <- cov_lps2_cl
     }
     if (DOSE_LIPOPOLYSACCHARIDE_MGKG == 5) {
-      f_lps <- e_lps5_cl
+      f_lps <- cov_lps5_cl
     }
 
     # 2. Individual PK parameters
     # Canonical WT is in kg; Table 3 normalises CW (g) by 9.4 g (= 0.0094 kg).
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 0.0094)^e_wt_cl * f_pna_cl * f_lps
-    vc  <- exp(lvc + etalvc) * (WT / 0.0094)^e_wt_vc * f_pna_vc
+    cl  <- exp(lcl + etalcl) * (WT / 0.0094)^cov_wt_cl * f_pna_cl * f_lps
+    vc  <- exp(lvc + etalvc) * (WT / 0.0094)^cov_wt_vc * f_pna_vc
 
     # 3. Micro-constants
     kel <- cl / vc

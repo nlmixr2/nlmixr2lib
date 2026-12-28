@@ -63,7 +63,7 @@ FDA_2020_venetoclax <- function() {
         "Table 55 prints F1 = 1 (fixed, footnote e 'Reference low-fat meal')",
         "and theta_F1,fed = 1.25 (footnote g 'Relative bioavailability under",
         "fed conditions without specification of fat-content'). Applied as",
-        "e_fed_fdepot^(1 - FED_LOWFAT). Fasting, moderate-fat and high-fat",
+        "cov_fed_fdepot^(1 - FED_LOWFAT). Fasting, moderate-fat and high-fat",
         "factors are not reported in this FDA review, so this model applies",
         "to fed administration (standard clinical dosing: taken with a meal).",
         "Set FED_LOWFAT = 0 for typical AML trial dosing where meal fat",
@@ -148,7 +148,7 @@ FDA_2020_venetoclax <- function() {
       notes = paste(
         "Table 55 'theta V2/F,patient' = 1.93 (95% CI 1.54-2.32): apparent",
         "central volume is 1.93-fold higher in patients than in healthy",
-        "volunteers, applied as e_dis_patient_vc^(1 - DIS_HEALTHY). Set",
+        "volunteers, applied as cov_dis_patient_vc^(1 - DIS_HEALTHY). Set",
         "DIS_HEALTHY = 0 for all AML patients."
       ),
       source_name = "patient"
@@ -292,19 +292,19 @@ FDA_2020_venetoclax <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at low-fat meal and 400 mg reference (unitless)") # Table 55 'F1' = 1 (fixed), footnote e 'Reference low-fat meal'
 
     # Covariate effects on CL/F (multiplicative factors)
-    e_conmed_cyp3a4_inh_mod_cl <- 0.814; label("Multiplicative factor on CL/F with moderate CYP3A inhibitor (unitless)") # Table 55 'theta CL/F,moderateCYP3Ainhibitor' = 0.814 (RSE 2.38%, 95% CI 0.776-0.852)
-    e_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with strong CYP3A inhibitor (unitless)") # Table 55 'theta CL/F,strongCYP3Ainhibitor' = 0.175 (RSE 3.59%, 95% CI 0.163-0.187)
-    e_conmed_oatp1b_inh_cl <- fixed(0.853); label("Multiplicative factor on CL/F with OATP inhibitor from legacy model (unitless)") # Table 55 'theta CL/F,OATPinhibitor' = 0.853 (fixed)
+    cov_conmed_cyp3a4_inh_mod_cl <- 0.814; label("Multiplicative factor on CL/F with moderate CYP3A inhibitor (unitless)") # Table 55 'theta CL/F,moderateCYP3Ainhibitor' = 0.814 (RSE 2.38%, 95% CI 0.776-0.852)
+    cov_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with strong CYP3A inhibitor (unitless)") # Table 55 'theta CL/F,strongCYP3Ainhibitor' = 0.175 (RSE 3.59%, 95% CI 0.163-0.187)
+    cov_conmed_oatp1b_inh_cl <- fixed(0.853); label("Multiplicative factor on CL/F with OATP inhibitor from legacy model (unitless)") # Table 55 'theta CL/F,OATPinhibitor' = 0.853 (fixed)
 
     # Covariate effects on V2/F (multiplicative factors)
-    e_sexf_vc <- 0.721; label("Multiplicative factor on V2/F for females vs males (unitless)") # Table 55 'theta V2/F,Sex' = 0.721 (RSE 4.06%, 95% CI 0.664-0.778), footnote c 'Reference Male'
-    e_dis_patient_vc <- 1.93; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table 55 'theta V2/F,patient' = 1.93 (RSE 10.3%, 95% CI 1.54-2.32), footnote d 'Reference healthy volunteers (in the prior)'
-    e_conmed_azacitidine_vc <- 1.24; label("Multiplicative factor on V2/F with concomitant azacitidine (unitless)") # Table 55 'theta V2/F,AZA' = 1.24 (RSE 4.21%, 95% CI 1.14-1.34)
+    cov_sexf_vc <- 0.721; label("Multiplicative factor on V2/F for females vs males (unitless)") # Table 55 'theta V2/F,Sex' = 0.721 (RSE 4.06%, 95% CI 0.664-0.778), footnote c 'Reference Male'
+    cov_dis_patient_vc <- 1.93; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table 55 'theta V2/F,patient' = 1.93 (RSE 10.3%, 95% CI 1.54-2.32), footnote d 'Reference healthy volunteers (in the prior)'
+    cov_conmed_azacitidine_vc <- 1.24; label("Multiplicative factor on V2/F with concomitant azacitidine (unitless)") # Table 55 'theta V2/F,AZA' = 1.24 (RSE 4.21%, 95% CI 1.14-1.34)
 
     # Covariate effects on relative bioavailability F1
-    e_dose_fdepot <- -0.217; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table 55 'Dose nonlinearity (exponential)' = -0.217 (RSE 1.86%, 95% CI -0.225 to -0.209), footnote f 'Reference 400 mg'
-    e_race_asian_fdepot <- 1.67; label("Multiplicative factor on F1 for Asian vs non-Asian patients (unitless)") # Table 55 'theta F1,Asian' = 1.67 (RSE 4.95%, 95% CI 1.51-1.83)
-    e_fed_fdepot <- 1.25; label("Multiplicative factor on F1 when fed with unspecified fat content vs low-fat meal (unitless)") # Table 55 'theta F1,fed' = 1.25 (RSE 3.35%, 95% CI 1.17-1.33), footnote g
+    cov_dose_fdepot <- -0.217; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table 55 'Dose nonlinearity (exponential)' = -0.217 (RSE 1.86%, 95% CI -0.225 to -0.209), footnote f 'Reference 400 mg'
+    cov_race_asian_fdepot <- 1.67; label("Multiplicative factor on F1 for Asian vs non-Asian patients (unitless)") # Table 55 'theta F1,Asian' = 1.67 (RSE 4.95%, 95% CI 1.51-1.83)
+    cov_fed_fdepot <- 1.25; label("Multiplicative factor on F1 when fed with unspecified fat content vs low-fat meal (unitless)") # Table 55 'theta F1,fed' = 1.25 (RSE 3.35%, 95% CI 1.17-1.33), footnote g
 
     # Inter-individual variability (Table 55 reports omega^2 variances; no covariances printed)
     etalcl ~ 0.179 # Table 55 IIV 'CL/F (L/day)' omega^2 = 0.179 (44.3% CV, RSE 6.54%, 95% CI 0.156-0.202)
@@ -319,13 +319,13 @@ FDA_2020_venetoclax <- function() {
   model({
     # Individual PK parameters
     cl <- exp(lcl + etalcl) *
-      e_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH
+      cov_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH
     vc <- exp(lvc + etalvc) *
-      e_sexf_vc^SEXF *
-      e_dis_patient_vc^(1 - DIS_HEALTHY) *
-      e_conmed_azacitidine_vc^CONMED_AZACITIDINE
+      cov_sexf_vc^SEXF *
+      cov_dis_patient_vc^(1 - DIS_HEALTHY) *
+      cov_conmed_azacitidine_vc^CONMED_AZACITIDINE
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
@@ -334,9 +334,9 @@ FDA_2020_venetoclax <- function() {
     # 400 mg in a non-Asian patient. Fed with unspecified fat content
     # (FED_LOWFAT = 0) multiplies F1 by 1.25.
     fdepot <- exp(lfdepot + etalfdepot) *
-      e_fed_fdepot^(1 - FED_LOWFAT) *
-      e_race_asian_fdepot^RACE_ASIAN *
-      (DOSE / 400)^e_dose_fdepot
+      cov_fed_fdepot^(1 - FED_LOWFAT) *
+      cov_race_asian_fdepot^RACE_ASIAN *
+      (DOSE / 400)^cov_dose_fdepot
 
     # Micro-constants
     kel <- cl / vc

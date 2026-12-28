@@ -50,8 +50,8 @@ Li_2021_trilaciclib <- function() {
       notes              = paste(
         "Individual body weight across species (mouse, rat, beagle dog,",
         "human; Online Resource 4b plots CWRES vs body weight from <0.1 kg",
-        "to ~70 kg). Scales CL and central volume as WT^e_wt_cl and",
-        "WT^e_wt_vc with 1 kg reference weight (Online Resource 3 reports CL",
+        "to ~70 kg). Scales CL and central volume as WT^cov_wt_cl and",
+        "WT^cov_wt_vc with 1 kg reference weight (Online Resource 3 reports CL",
         "in L/(kg*h) and V in L/kg)."
       ),
       source_name        = "Weight"
@@ -114,8 +114,8 @@ Li_2021_trilaciclib <- function() {
     lk31 <- log(0.29);  label("Second peripheral to central compartment rate constant, K42 (1/h)")  # Online Resource 3, p. 5: Intercompartment clearance [rate constant] K42 (/h) = 0.29, Estimated
 
     # Allometric scaling exponents on body weight (WT, kg).
-    e_wt_vc <- 1.00;        label("Body-weight allometric exponent on central volume (unitless)")                    # Online Resource 3, p. 5: Allometric exponent for V = 1.00, Estimated
-    e_wt_cl <- fixed(1.00); label("Body-weight allometric exponent on clearance; simplified from 0.945 (unitless)") # Online Resource 3, p. 5 & footnote c: Allometric exponent for CL = 1.00 (FIXED); earlier estimate 0.945
+    cov_wt_vc <- 1.00;        label("Body-weight allometric exponent on central volume (unitless)")                    # Online Resource 3, p. 5: Allometric exponent for V = 1.00, Estimated
+    cov_wt_cl <- fixed(1.00); label("Body-weight allometric exponent on clearance; simplified from 0.945 (unitless)") # Online Resource 3, p. 5 & footnote c: Allometric exponent for CL = 1.00 (FIXED); earlier estimate 0.945
 
     # Inter-individual and between-species variability. Methods (p. 691) states
     # that lognormal between-subject variability and random between-species
@@ -135,8 +135,8 @@ Li_2021_trilaciclib <- function() {
     # 1. Individual PK parameters (allometric scaling relative to 1 kg)
     ka     <- exp(lka)
     fdepot <- exp(lfdepot)
-    cl     <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc     <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl     <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     # 2. Micro-constants (Online Resource 3: K23/K32 -> k12/k21, K24/K42 -> k13/k31)
     kel <- cl / vc

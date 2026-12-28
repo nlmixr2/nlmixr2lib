@@ -248,10 +248,10 @@ Chen_2022_sirolimus <- function() {
     lcl <- log(10.4); label("Apparent oral clearance CL/F at 70 kg without posaconazole (L/h)")  # Table 2 CL/F = 10.4 L/h, SE 0.173; Eq. 8
     lvc <- log(583); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 2 V/F = 583 L, SE 0.465; Eq. 9
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 5: index = 0.75 for CL/F (Anderson and Holford 2008); Eq. 8
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 5: index = 1 for V/F (Anderson and Holford 2008); Eq. 9
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 5: index = 0.75 for CL/F (Anderson and Holford 2008); Eq. 8
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 5: index = 1 for V/F (Anderson and Holford 2008); Eq. 9
 
-    e_conmed_posaconazole_cl <- -0.762; label("Fractional change in CL/F with concomitant posaconazole (unitless)")  # Table 2 theta POS on CL/F = -0.762, SE 1.144; Eq. 7 and Eq. 8
+    cov_conmed_posaconazole_cl <- -0.762; label("Fractional change in CL/F with concomitant posaconazole (unitless)")  # Table 2 theta POS on CL/F = -0.762, SE 1.144; Eq. 7 and Eq. 8
 
     # Methods Eq. 1 defines eta_i with variance omega^2; Table 2 reports
     # omega CL/F = 0.303 as the SD of eta (variance = 0.303^2 = 0.091809).
@@ -268,9 +268,9 @@ Chen_2022_sirolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_posaconazole_cl * CONMED_POSACONAZOLE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_posaconazole_cl * CONMED_POSACONAZOLE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

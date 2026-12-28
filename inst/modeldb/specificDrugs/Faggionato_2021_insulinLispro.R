@@ -41,7 +41,7 @@ Faggionato_2021_insulinLispro <- function() {
       reference_category = NULL,
       notes = paste(
         "Baseline. Exponential deviation effect on ka_depot2 (Equation 12):",
-        "exp(e_bmi_ka_depot2 * (BMI - 24.6)). The paper centres BMI at 'the",
+        "exp(cov_bmi_ka_depot2 * (BMI - 24.6)). The paper centres BMI at 'the",
         "mean value of our database' without printing it; 24.6 kg/m^2 is the",
         "subject-weighted mean of the BMI computed from each study's printed",
         "mean weight and height (Section 2.1; 42/37/37 subjects)."
@@ -134,7 +134,7 @@ Faggionato_2021_insulinLispro <- function() {
     lka <- log(0.000134); label("Direct absorption rate ka1, non-monomeric depot to plasma (1/min)") # Table 2 'ka1_pop' = 0.000134 1/min
     lka_depot2 <- log(0.0128); label("Absorption rate ka2, monomeric depot2 to plasma, at BMI 24.6 kg/m^2 (1/min)") # Table 2 'ka2_pop' = 0.0128 1/min
     lkel <- log(0.113); label("Plasma insulin elimination rate constant ke (1/min)") # Table 2 'ke_pop' = 0.113 1/min
-    e_bmi_ka_depot2 <- -0.0865; label("Exponential BMI effect on ka_depot2 per kg/m^2 deviation from 24.6 kg/m^2 (m^2/kg)") # Table 2 'beta_BMI,ka2' = -0.0865 m2/kg
+    cov_bmi_ka_depot2 <- -0.0865; label("Exponential BMI effect on ka_depot2 per kg/m^2 deviation from 24.6 kg/m^2 (m^2/kg)") # Table 2 'beta_BMI,ka2' = -0.0865 m2/kg
 
     # IIV -- Table 2 'Standard deviations of the random effects' (omega, log
     # scale) squared to variances; correlations from Table 2 'Correlations
@@ -167,7 +167,7 @@ Faggionato_2021_insulinLispro <- function() {
     ktr_excess <- exp(lktr_excess + etalktr_excess)
     ka <- exp(lka + etalka)
     ka_depot2 <- exp(
-      lka_depot2 + e_bmi_ka_depot2 * (BMI - 24.6) + etalka_depot2
+      lka_depot2 + cov_bmi_ka_depot2 * (BMI - 24.6) + etalka_depot2
     )
     kel <- exp(lkel + etalkel)
 

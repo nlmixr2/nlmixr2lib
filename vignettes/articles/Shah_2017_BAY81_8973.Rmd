@@ -64,15 +64,15 @@ collects every parameter and structural equation in one place for review.
 | `lq` (`Q^{KOV,ADV}`) | `log(1.59)` (1.59 dL/h; RSE 5.5%) | Table 3, p. 1050 |
 | `lvp` (`V2^KOV`) | `log(5.35)` (5.35 dL; RSE 12.8%) | Table 3, p. 1050 |
 | `lfcentral` (`F1` anchor) | `fixed(log(1))` (F1 = 1) | Methods and Table 3 (`IOV_{F1}` around IV anchor) |
-| `e_form_fviii_rahfpfm_cl` (`Delta CL^ADV`) | `0.478` (+47.8%; RSE 8.05%) | Table 3, p. 1050 |
-| `e_form_fviii_rahfpfm_vp` (`Delta V2^ADV`) | `0.866` (+86.6%; RSE 23.4%) | Table 3, p. 1050 |
+| `cov_form_fviii_rahfpfm_cl` (`Delta CL^ADV`) | `0.478` (+47.8%; RSE 8.05%) | Table 3, p. 1050 |
+| `cov_form_fviii_rahfpfm_vp` (`Delta V2^ADV`) | `0.866` (+86.6%; RSE 23.4%) | Table 3, p. 1050 |
 | `etalcl` (`IIV_Cl`) | `log(1 + 0.272^2)` = 0.071375 (27.2% CV; RSE 13.9%) | Table 3 and footnote b, p. 1050 |
 | `etalvc` (`IIV_V1`) | `log(1 + 0.0793^2)` = 0.006269 (7.93% CV; RSE 36.9%) | Table 3 and footnote b, p. 1050 |
-| `etae_form_fviii_rahfpfm_cl` (`IIV_{Delta Cl}`) | `log(1 + 0.35^2)` = 0.115558 (35% CV; RSE 27.1%) | Table 3 and footnote b, p. 1050 |
+| `etacov_form_fviii_rahfpfm_cl` (`IIV_{Delta Cl}`) | `log(1 + 0.35^2)` = 0.115558 (35% CV; RSE 27.1%) | Table 3 and footnote b, p. 1050 |
 | `etaiov_fcentral_1`, `etaiov_fcentral_2` (`IOV_{F1}`) | `log(1 + 0.103^2)` = 0.010553 (10.3% CV; RSE 31.7%; period 2 fixed equal) | Table 3 and footnote b, p. 1050 |
 | `propSd` (`eps_prop`) | `0.0573` (5.73% CV; RSE 6.84%) | Table 3 and footnote c, p. 1050 |
-| `cl` equation | `exp(lcl + etalcl) * (1 + e_form_fviii_rahfpfm_cl * exp(etae_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)` | Methods ("Population PK (PopPK) Model") and Table 3; verified against Tables 2, 4, 5, 6 and Fig. 3 |
-| `vp` equation | `exp(lvp) * (1 + e_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)` | Methods ("Population PK (PopPK) Model") and Table 3 |
+| `cl` equation | `exp(lcl + etalcl) * (1 + cov_form_fviii_rahfpfm_cl * exp(etacov_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)` | Methods ("Population PK (PopPK) Model") and Table 3; verified against Tables 2, 4, 5, 6 and Fig. 3 |
+| `vp` equation | `exp(lvp) * (1 + cov_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)` | Methods ("Population PK (PopPK) Model") and Table 3 |
 | `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV model (NONMEM ADVAN5) | Methods ("Population PK (PopPK) Model"), p. 1047 |
 | `f(central)` | `exp(lfcentral + oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2)` | Table 3 (`IOV_{F1}`) |
 | `Cc` | `central / vc` (IU / dL = IU/dL) | Methods and Table 3 |
@@ -783,8 +783,8 @@ Weight-normalized clearance (`0.021` vs `0.030 dL/h/kg` in Table 2; ratio
   reports `Delta CL^ADV = +47.8%` with `IIV_{Delta Cl} = 35% CV` and
   `Delta V2^ADV = +86.6%` without printing explicit algebraic equations. The
   maintainers verified that the multiplicative fractional-shift form
-  `cl = exp(lcl + etalcl) * (1 + e_form_fviii_rahfpfm_cl * exp(etae_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)`
-  and `vp = exp(lvp) * (1 + e_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)`
+  `cl = exp(lcl + etalcl) * (1 + cov_form_fviii_rahfpfm_cl * exp(etacov_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)`
+  and `vp = exp(lvp) * (1 + cov_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)`
   simultaneously reproduces Table 2 geometric means, Table 4 medians and
   5th-95th percentiles, Table 5 threshold-maintenance percentages, Table 6
   doses, and the ~89% proportion of patients with longer half-life on

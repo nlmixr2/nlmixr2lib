@@ -47,9 +47,9 @@ FDA_2011_darunavir <- function() {
       notes              = paste(
         "Canonical AAG unit is g/L (1 g/L = 100 mg/dL). Table 5 (page 60)",
         "reports KAFF = 0.0304 dL/mg with AAG in mg/dL; converted to canonical",
-        "L/g: e_aag_cl = 0.0304 * 100 = 3.04 L/g. Linear-binding inverse-",
+        "L/g: cov_aag_cl = 0.0304 * 100 = 3.04 L/g. Linear-binding inverse-",
         "saturation effect on CL/F: CL/F is multiplied by",
-        "1 / (1 + e_aag_cl * AAG)."
+        "1 / (1 + cov_aag_cl * AAG)."
       ),
       source_name        = "AAG"
     )
@@ -94,9 +94,9 @@ FDA_2011_darunavir <- function() {
     lfdepot  <- fixed(log(1.18));  label("Relative bioavailability correction Frel for commercial formulation (fraction)") # PM Review Table 5 (p. 60): Frel = 1.18 (SEE '---', from original adult model)
 
     # Covariate effects -- Pharmacometrics Review Section 3, Table 5 (page 60)
-    e_wt_cl  <- 0.524;             label("Allometric body-weight power exponent on CL/F (unitless)")            # PM Review Table 5 (p. 60): 'Influence of WT' on CLint/F = 0.524 (SEE 12%)
-    e_wt_vc  <- 0.867;             label("Allometric body-weight power exponent on V2/F (unitless)")            # PM Review Table 5 (p. 60): 'Influence of WT' on V2/F = 0.867 (SEE 16%)
-    e_aag_cl <- fixed(3.04);       label("AAG affinity constant KAFF on CL/F in canonical g/L units (L/g)")     # PM Review Table 5 (p. 60): KAFF of AAG = 0.0304 dL/mg (SEE '---') * 100 = 3.04 L/g
+    cov_wt_cl  <- 0.524;             label("Allometric body-weight power exponent on CL/F (unitless)")            # PM Review Table 5 (p. 60): 'Influence of WT' on CLint/F = 0.524 (SEE 12%)
+    cov_wt_vc  <- 0.867;             label("Allometric body-weight power exponent on V2/F (unitless)")            # PM Review Table 5 (p. 60): 'Influence of WT' on V2/F = 0.867 (SEE 16%)
+    cov_aag_cl <- fixed(3.04);       label("AAG affinity constant KAFF on CL/F in canonical g/L units (L/g)")     # PM Review Table 5 (p. 60): KAFF of AAG = 0.0304 dL/mg (SEE '---') * 100 = 3.04 L/g
 
     # Inter-individual variability -- Table 5 reports %CV using sqrt(OMEGA)*100 approximation (OMEGA = (CV/100)^2)
     etalcl          ~ 0.0841                         # PM Review Table 5 (p. 60): IIV CLint/F = 29% CV -> 0.29^2 = 0.0841 (IIV SEE 19%)
@@ -110,12 +110,12 @@ FDA_2011_darunavir <- function() {
 
   model({
     # Individual PK parameters (PM Review Section 3, page 60)
-    #   CL/F_i = CLint/F * (1 / (1 + KAFF * AAG_i)) * (WT_i / 70)^e_wt_cl * exp(etalcl) / Frel
-    #   V2/F_i = V2/F * (WT_i / 70)^e_wt_vc * exp(etalvc) / Frel
+    #   CL/F_i = CLint/F * (1 / (1 + KAFF * AAG_i)) * (WT_i / 70)^cov_wt_cl * exp(etalcl) / Frel
+    #   V2/F_i = V2/F * (WT_i / 70)^cov_wt_vc * exp(etalvc) / Frel
     # Frel is applied as bioavailability on depot (f(depot) = exp(lfdepot) = 1.18),
     # which divides all apparent clearances and volumes by Frel equivalently.
-    cl <- exp(lcl + etalcl) / (1 + e_aag_cl * AAG) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) / (1 + cov_aag_cl * AAG) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

@@ -75,11 +75,11 @@ Teder_2021_acetylcysteine <- function() {
     lq2 <- log(43.8); label("Intercompartmental clearance Q3 to the second peripheral compartment (L/h)") # Table 4 Q3 = 43.8 L/h (SE 6.46)
 
     # Brain-injury-group multiplicative factors (Table 4, P = P0 * Theta^brain)
-    e_tbi_vc <- 1.59; label("Multiplicative factor on V for the brain injury group (unitless)") # Table 4 Theta1 = 1.59 (SE 0.29)
-    e_tbi_cl <- 1.99; label("Multiplicative factor on CL for the brain injury group (unitless)") # Table 4 Theta2 = 1.99 (SE 0.28)
-    e_tbi_ka <- 2.63; label("Multiplicative factor on KA for the brain injury group (unitless)") # Table 4 Theta3 = 2.63 (SE 0.98)
-    e_tbi_vp <- 2.07; label("Multiplicative factor on V2 for the brain injury group (unitless)") # Table 4 Theta4 = 2.07 (SE 0.47)
-    e_tbi_q <- 2.16; label("Multiplicative factor on Q2 for the brain injury group (unitless)") # Table 4 Theta5 = 2.16 (SE 0.49)
+    cov_tbi_vc <- 1.59; label("Multiplicative factor on V for the brain injury group (unitless)") # Table 4 Theta1 = 1.59 (SE 0.29)
+    cov_tbi_cl <- 1.99; label("Multiplicative factor on CL for the brain injury group (unitless)") # Table 4 Theta2 = 1.99 (SE 0.28)
+    cov_tbi_ka <- 2.63; label("Multiplicative factor on KA for the brain injury group (unitless)") # Table 4 Theta3 = 2.63 (SE 0.98)
+    cov_tbi_vp <- 2.07; label("Multiplicative factor on V2 for the brain injury group (unitless)") # Table 4 Theta4 = 2.07 (SE 0.47)
+    cov_tbi_q <- 2.16; label("Multiplicative factor on Q2 for the brain injury group (unitless)") # Table 4 Theta5 = 2.16 (SE 0.49)
 
     # IIV: Table 4 footnote a reports SQRT(OMEGA) x 100, so omega^2 = (value/100)^2.
     # For F the same quantity is an SD on the logit scale (footnote a).
@@ -101,11 +101,11 @@ Teder_2021_acetylcysteine <- function() {
   })
 
   model({
-    vc <- exp(lvc + etalvc) * e_tbi_vc^DIS_TBI
-    cl <- exp(lcl + etalcl) * e_tbi_cl^DIS_TBI
-    ka <- exp(lka + etalka) * e_tbi_ka^DIS_TBI
-    vp <- exp(lvp + etalvp) * e_tbi_vp^DIS_TBI
-    q <- exp(lq + etalq) * e_tbi_q^DIS_TBI
+    vc <- exp(lvc + etalvc) * cov_tbi_vc^DIS_TBI
+    cl <- exp(lcl + etalcl) * cov_tbi_cl^DIS_TBI
+    ka <- exp(lka + etalka) * cov_tbi_ka^DIS_TBI
+    vp <- exp(lvp + etalvp) * cov_tbi_vp^DIS_TBI
+    q <- exp(lq + etalq) * cov_tbi_q^DIS_TBI
     vp2 <- exp(lvp2 + etalvp2)
     q2 <- exp(lq2 + etalq2)
 

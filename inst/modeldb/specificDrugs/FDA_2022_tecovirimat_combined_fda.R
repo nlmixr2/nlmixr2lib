@@ -71,13 +71,13 @@ FDA_2022_tecovirimat_combined_fda <- function() {
     lfdepot <- log(0.438) ; label("Oral bioavailability F for oral dose < 200 mg (fraction)")                        # Table 19 row 'F, <200 mg oral dose' = 0.438
 
     # Fixed theory-based allometric exponents -- Table 19 (review p. 61)
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on CL and CL2 (unitless)") # Table 19 CL and CL2 formulae: (Weight/82.9)^0.75
-    e_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent of body weight on V and V2 (unitless)")   # Table 19 V and V2 formulae: (Weight/82.9)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on CL and CL2 (unitless)") # Table 19 CL and CL2 formulae: (Weight/82.9)^0.75
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent of body weight on V and V2 (unitless)")   # Table 19 V and V2 formulae: (Weight/82.9)
 
     # Route-specific >= 200 mg dose effects -- Table 19 (review p. 61)
-    e_dose_iv_cl       <- log(13.3 / 14.2)   ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)")  # Table 19 row 'CL (L/h), >=200 mg IV dose' = 13.3 vs 14.2 L/h
-    e_dose_iv_vp       <- log(120 / 173)     ; label("Log-additive effect of IV dose >= 200 mg on V2 (unitless)")  # Table 19 row 'V2 (L), >=200 mg IV dose' = 120 vs 173 L
-    e_dose_oral_fdepot <- log(0.373 / 0.438) ; label("Log-additive effect of oral dose >= 200 mg on F (unitless)") # Table 19 row 'F, >=200 mg oral dose' = 0.373 vs 0.438
+    cov_dose_iv_cl       <- log(13.3 / 14.2)   ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)")  # Table 19 row 'CL (L/h), >=200 mg IV dose' = 13.3 vs 14.2 L/h
+    cov_dose_iv_vp       <- log(120 / 173)     ; label("Log-additive effect of IV dose >= 200 mg on V2 (unitless)")  # Table 19 row 'V2 (L), >=200 mg IV dose' = 120 vs 173 L
+    cov_dose_oral_fdepot <- log(0.373 / 0.438) ; label("Log-additive effect of oral dose >= 200 mg on F (unitless)") # Table 19 row 'F, >=200 mg oral dose' = 0.373 vs 0.438
 
     # Inter-individual variability -- Table 19 column 'Inter-individual variability % (eta-shrinkage)'
     # Converted from %CV to log-normal variance via omega^2 = log((CV/100)^2 + 1); IIV on F and TLAG removed
@@ -100,11 +100,11 @@ FDA_2022_tecovirimat_combined_fda <- function() {
     # 2. Individual PK parameters
     ka     <- exp(lka + etalka)
     tlag   <- exp(ltlag)
-    cl     <- exp(lcl + e_dose_iv_cl * iv_ge200 + etalcl) * (WT / 82.9)^e_wt_cl_q
-    vc     <- exp(lvc + etalvc) * (WT / 82.9)^e_wt_vc_vp
-    q      <- exp(lq + etalq) * (WT / 82.9)^e_wt_cl_q
-    vp     <- exp(lvp + e_dose_iv_vp * iv_ge200 + etalvp) * (WT / 82.9)^e_wt_vc_vp
-    fdepot <- exp(lfdepot + e_dose_oral_fdepot * oral_ge200)
+    cl     <- exp(lcl + cov_dose_iv_cl * iv_ge200 + etalcl) * (WT / 82.9)^cov_wt_cl_q
+    vc     <- exp(lvc + etalvc) * (WT / 82.9)^cov_wt_vc_vp
+    q      <- exp(lq + etalq) * (WT / 82.9)^cov_wt_cl_q
+    vp     <- exp(lvp + cov_dose_iv_vp * iv_ge200 + etalvp) * (WT / 82.9)^cov_wt_vc_vp
+    fdepot <- exp(lfdepot + cov_dose_oral_fdepot * oral_ge200)
 
     # 3. Micro-constants
     kel <- cl / vc

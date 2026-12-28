@@ -68,9 +68,9 @@ below consolidates the provenance of all parameters and structural equations.
 | `lfcentral` (bioavailability `F1` of nominal 1 ng dose) | `log(0.28)` (RSE 0.6%, 90% CI 0.277-0.283) | Table 1 (`dose [ng]`), Results & Methods (parameterized as `F1` of a standard dose at 3.4 mg) |
 | `lkel` (zero-order elimination rate) | `log(0.0055)` ng/h (RSE 5.2%, 90% CI 0.0051-0.0059) | Table 1 (`kel [ng/h]`), Abstract (`5.5 pg/h`) |
 | `ltlag` (lag time to onset of elimination) | `log(18.5)` h (RSE 4.5%, 90% CI 17.0-19.8) | Table 1 (`Tlag [h]`), Abstract |
-| `e_conmed_rtv_tlag` (additive ritonavir shift on `Tlag`) | `11.4` h (RSE 14.0%, 90% CI 8.7-14.2) | Table 1 (`Tlag_add_rit [h]`), Abstract & Results |
-| `e_wt_fcentral` (allometric exponent on absorbed dose) | `fixed(1)` | Results ("Weight was standardized to the median mosquito weight of 3.4 mg and entered as a covariate on dose absorbed and elimination rate (kel) with allometric scaling"); verified against Fig 2 PRED range `[0.04, 0.53]` ng |
-| `e_wt_kel` (allometric exponent on `kel`) | `fixed(0.75)` | Results (allometric scaling on `kel`, standardized to 3.4 mg); verified against Fig 2 PRED range and S1 Data |
+| `cov_conmed_rtv_tlag` (additive ritonavir shift on `Tlag`) | `11.4` h (RSE 14.0%, 90% CI 8.7-14.2) | Table 1 (`Tlag_add_rit [h]`), Abstract & Results |
+| `cov_wt_fcentral` (allometric exponent on absorbed dose) | `fixed(1)` | Results ("Weight was standardized to the median mosquito weight of 3.4 mg and entered as a covariate on dose absorbed and elimination rate (kel) with allometric scaling"); verified against Fig 2 PRED range `[0.04, 0.53]` ng |
+| `cov_wt_kel` (allometric exponent on `kel`) | `fixed(0.75)` | Results (allometric scaling on `kel`, standardized to 3.4 mg); verified against Fig 2 PRED range and S1 Data |
 | `etalfcentral` (IIV on absorbed dose) | `0.005625` (`0.075^2`, RSE 41.4%) | Table 1 (`Inter-individual variability (omega) dose` = 0.075 SD) |
 | `etalkel` (IIV on `kel`) | `0.0625` (`0.25^2`, RSE 13.8%) | Table 1 (`Inter-individual variability (omega) kel` = 0.25 SD) |
 | `etaiov_fcentral_1..4` (IOV on absorbed dose across 4 feeding batches) | `0.0121` (`0.11^2`, RSE 6.9%; occasions 2-4 `fixed(0.0121)`) | Table 1 (`IOV dose` = 0.11 SD), Results (four feeding batches) |

@@ -81,11 +81,11 @@ FDA_2014_gadobutrol_reviewer <- function() {
     # sponsor's Table 1 (0.224 for >=2 months) confirm the two row labels were transposed
     # in Table 5; 0.224 applies to age >= 2 months and 0.110 applies to age 0 to <2 months.
     lcl       <- log(0.224);   label("Systemic clearance normalized to body weight^0.75 for age >= 2 months at eGFR 130 mL/min/1.73 m^2 (L/h/kg^0.75)")  # Table 5 (p. 35): 0.224 L/h/kg^0.75 (RSE 2.20%, 95% CI 0.214-0.234; row label transposed with Age < 2 months)
-    e_age_cl  <- 0.110 / 0.224; label("Clearance multiplier for age 0 to <2 months relative to >= 2 months (unitless)")                                # Table 5 (p. 35): 0.110 L/h/kg^0.75 (RSE 13.2%, 95% CI 0.082-0.138; row label transposed with Age >= 2 months); ratio 0.110/0.224 = 0.4911
-    e_wt_cl   <- fixed(0.75);  label("Allometric exponent of body weight on clearance (unitless)")                                                     # Section 4.3.1.1 (p. 33) and Table 4 (p. 34, Run68/Run84): fixed to 0.75 (delta OFV +0.164 vs estimated 0.735)
-    e_crcl_cl <- 0.421;        label("Fractional change in clearance per fractional change in baseline eGFR relative to 130 mL/min/1.73 m^2 (unitless)")  # Table 5 (p. 35): eGFR_CL = 0.421% per 1% change relative to 130 mL/min/1.73 m^2 (RSE 14.8%, 95% CI 0.299-0.544)
+    cov_age_cl  <- 0.110 / 0.224; label("Clearance multiplier for age 0 to <2 months relative to >= 2 months (unitless)")                                # Table 5 (p. 35): 0.110 L/h/kg^0.75 (RSE 13.2%, 95% CI 0.082-0.138; row label transposed with Age >= 2 months); ratio 0.110/0.224 = 0.4911
+    cov_wt_cl   <- fixed(0.75);  label("Allometric exponent of body weight on clearance (unitless)")                                                     # Section 4.3.1.1 (p. 33) and Table 4 (p. 34, Run68/Run84): fixed to 0.75 (delta OFV +0.164 vs estimated 0.735)
+    cov_crcl_cl <- 0.421;        label("Fractional change in clearance per fractional change in baseline eGFR relative to 130 mL/min/1.73 m^2 (unitless)")  # Table 5 (p. 35): eGFR_CL = 0.421% per 1% change relative to 130 mL/min/1.73 m^2 (RSE 14.8%, 95% CI 0.299-0.544)
     lvc       <- log(0.440);   label("Central volume of distribution normalized to body weight^SV (L/kg^0.742)")                                       # Table 5 (p. 35): V1/WGHT^SV = 0.440 (RSE 7.10%, 95% CI 0.379-0.501)
-    e_wt_vc   <- 0.742;        label("Power exponent of body weight on central volume (unitless)")                                                     # Table 5 (p. 35): SV = 0.742 (RSE 4.00%)
+    cov_wt_vc   <- 0.742;        label("Power exponent of body weight on central volume (unitless)")                                                     # Table 5 (p. 35): SV = 0.742 (RSE 4.00%)
     lq        <- log(0.272);   label("Inter-compartmental clearance (L/h)")                                                                            # Table 5 (p. 35): Q = 0.272 L/h (RSE 9.90%, 95% CI 0.219-0.325)
     lvp       <- log(1.95);    label("Peripheral volume of distribution (L)")                                                                          # Table 5 (p. 35): V2 = 1.95 L (RSE 14.4%, 95% CI 1.399-2.501)
 
@@ -100,12 +100,12 @@ FDA_2014_gadobutrol_reviewer <- function() {
   model({
     # 1. Derived covariate terms
     age_lt2m <- (AGE < 2 / 12)
-    age_cl   <- 1 - age_lt2m + age_lt2m * e_age_cl
-    egfr_cl  <- 1 + e_crcl_cl * (CRCL - 130) / 130
+    age_cl   <- 1 - age_lt2m + age_lt2m * cov_age_cl
+    egfr_cl  <- 1 + cov_crcl_cl * (CRCL - 130) / 130
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * age_cl * egfr_cl * WT^e_wt_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * age_cl * egfr_cl * WT^cov_wt_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

@@ -51,7 +51,7 @@ Miao 2019's reported mean elimination half-life (`79.8 h`), whereas collapsing
 to one compartment under-predicts it by roughly 30%. Body weight on `V2/F` was
 the only significant covariate, but its functional form, centring weight, and
 estimate are unreported; `WT` is retained centred on the published popPK
-dataset mean (`61.4 kg`) with `e_wt_vc` held at `0` as a placeholder.
+dataset mean (`61.4 kg`) with `cov_wt_vc` held at `0` as a placeholder.
 
 # Population
 
@@ -94,7 +94,7 @@ Every parameter below also carries an in-file provenance comment beside its
 | `ltlag` | `fixed(log(0.781))` h | Results 'PK Evaluation': fixed to `0.781` from pooled phase I analysis (Areberg 2014 [Ref 22]) |
 | `lq` | `fixed(log(22.5))` L/h | Unreported in Miao 2019; inherited from cited structural base Areberg 2014 Table 4 (`Areberg_2014_vortioxetine`) |
 | `lvp` | `fixed(log(661))` L | Unreported in Miao 2019; inherited from cited structural base Areberg 2014 Table 4 (`Areberg_2014_vortioxetine`) |
-| `e_wt_vc` | `fixed(0)` L/kg | Results 'PK Evaluation' reports positive WT effect on `V2/F` without form, centre, or estimate; placeholder held at 0, centred on `61.4 kg` (Discussion popPK mean weight) |
+| `cov_wt_vc` | `fixed(0)` L/kg | Results 'PK Evaluation' reports positive WT effect on `V2/F` without form, centre, or estimate; placeholder held at 0, centred on `61.4 kg` (Discussion popPK mean weight) |
 | `etalka` | `0.24` (variance) | Table 3, Chinese population `omega^2_ka = 0.24` [22% RSE] |
 | `etalvc` | `0.11` (variance) | Table 3, Chinese population `omega^2_V2 = 0.11` [25% RSE] |
 | `etalcl` | `0.44` (variance) | Table 3, Chinese population `omega^2_CL = 0.44` [13% RSE] |
@@ -184,7 +184,7 @@ First, we solve the typical-value model (`rxode2::zeroRe()`) at steady state
 for 10 mg once daily at two weights spanning the observed Table 2 range
 (`37.2 kg` and `99 kg`), verifying both the exact steady-state exposure identity
 `AUC0-24,ss = Dose / (CL/F) = 10,000 / 31 = 322.58 ng*h/mL` and that the
-`e_wt_vc = fixed(0)` placeholder leaves predictions independent of `WT` until
+`cov_wt_vc = fixed(0)` placeholder leaves predictions independent of `WT` until
 an estimate is supplied.
 
 ```{r simulate-typical}
@@ -221,7 +221,7 @@ typ_wide <- tidyr::pivot_wider(
   names_from = id,
   values_from = Cc
 )
-# With e_wt_vc = fixed(0), both weights solve identical equations.
+# With cov_wt_vc = fixed(0), both weights solve identical equations.
 stopifnot(isTRUE(all.equal(typ_wide[["1"]], typ_wide[["2"]])))
 
 typ_auc <- sum(diff(typ_wide$time) * (head(typ_wide[["1"]], -1) + tail(typ_wide[["1"]], -1)) / 2)
@@ -590,10 +590,10 @@ stopifnot(
   nor the numeric coefficient is reported in the article or supplement.
   Following the library's placeholder convention, `WT` is retained in
   `covariateData` centred on the printed popPK dataset mean weight (`61.4 kg`,
-  Discussion) with `e_wt_vc` held at `0` (`fixed(0)`) labelled as unreported in
+  Discussion) with `cov_wt_vc` held at `0` (`fixed(0)`) labelled as unreported in
   source, so the model returns the published typical `V2/F = 2000 L` at every
   weight until an author-supplied value is available. A user who supplies a
-  slope can override it with `rxode2::ini(e_wt_vc = ...)`.
+  slope can override it with `rxode2::ini(cov_wt_vc = ...)`.
 * **Residual error model form.** Miao 2019 does not explicitly name the
   residual error structure in prose, but Table 3 prints `sigma^2 = 0.091`
   [19% RSE] in the same row as the log-scale residual error variances of

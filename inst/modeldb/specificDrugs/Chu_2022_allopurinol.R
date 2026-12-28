@@ -139,8 +139,8 @@ Chu_2022_allopurinol <- function() {
     # ---------------------------------------------------------------------
     # Study-level residual variability multipliers (Chu 2022 Table 3D)
     # ---------------------------------------------------------------------
-    e_study_vanbel_benders_ruv     <- 1.51; label("Historical-study multiplier on allopurinol residual SD (unitless)")       # Table 3D: 1.51 (95% CI 1.23-1.85)
-    e_study_vanbel_benders_ruv_oxy <- 4.3;  label("Historical-study multiplier on oxypurinol residual SD (unitless)")        # Table 3D: 4.3 (95% CI 3.5-5.2)
+    cov_study_vanbel_benders_ruv     <- 1.51; label("Historical-study multiplier on allopurinol residual SD (unitless)")       # Table 3D: 1.51 (95% CI 1.23-1.85)
+    cov_study_vanbel_benders_ruv_oxy <- 4.3;  label("Historical-study multiplier on oxypurinol residual SD (unitless)")        # Table 3D: 4.3 (95% CI 3.5-5.2)
 
     # ---------------------------------------------------------------------
     # Interindividual variability (Chu 2022 Table 3C and Table 3E)
@@ -249,8 +249,8 @@ Chu_2022_allopurinol <- function() {
     # Historical van Bel / Benders cohorts carry 1.51x (allopurinol) and
     # 4.3x (oxypurinol) higher residual SD relative to ALBINO.
     # ---------------------------------------------------------------------
-    ruv_fac     <- e_study_vanbel_benders_ruv^STUDY_VANBEL_BENDERS
-    ruv_fac_oxy <- e_study_vanbel_benders_ruv_oxy^STUDY_VANBEL_BENDERS
+    ruv_fac     <- cov_study_vanbel_benders_ruv^STUDY_VANBEL_BENDERS
+    ruv_fac_oxy <- cov_study_vanbel_benders_ruv_oxy^STUDY_VANBEL_BENDERS
     propSd_i    <- propSd * ruv_fac
     addSd_i     <- addSd * ruv_fac
     addSd_oxy_i <- addSd_oxy * ruv_fac_oxy

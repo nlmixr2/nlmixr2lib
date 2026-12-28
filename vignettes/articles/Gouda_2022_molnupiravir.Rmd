@@ -76,16 +76,16 @@ source trace for all parameters and structural equations.
 | `lka` (`Ka`) | `log(2.3)` (2.3 1/h, RSE 24.4%) | Table 4, row `Ka` |
 | `lcl` (`CL/F` at 70 kg) | `log(75.2)` (75.2 L/h, RSE 4.3%) | Table 4, row `CL/F` (rounded to 75 in Eq. 1) |
 | `lvc` (`Vd/F` at 70 kg) | `log(118.1)` (118.1 L, RSE 5.3%) | Table 4, row `Vd/F` (rounded to 118 in Eq. 2) |
-| `e_wt_cl` | `fixed(0.75)` | Table 4, row `WT power exponent on CL/F` (`0.75*`); Eq. 1 |
-| `e_wt_vc` | `fixed(1)` | Table 4, row `WT power exponent on Vd/F` (`1*`); Eq. 2 |
+| `cov_wt_cl` | `fixed(0.75)` | Table 4, row `WT power exponent on CL/F` (`0.75*`); Eq. 1 |
+| `cov_wt_vc` | `fixed(1)` | Table 4, row `WT power exponent on Vd/F` (`1*`); Eq. 2 |
 | `etalktr` | `log(1 + 0.65^2)` (65% RSD, RSE 37.2%) | Table 4, row `BSV on Ktr`; Section 2.9.1 |
 | `etalmtt` | `log(1 + 0.35^2)` (35% RSD, RSE 27%) | Table 4, row `BSV on MTT`; Section 2.9.1 |
 | `etalka` | `log(1 + 0.65^2)` (65% RSD, RSE 29.1%) | Table 4, row `BSV on Ka`; Section 2.9.1 |
 | `etalcl` | `log(1 + 0.14^2)` (14% RSD, RSE 25.3%) | Table 4, row `BSV on CL/F`; Section 2.9.1 |
 | `etalvc` | `log(1 + 0.15^2)` (15% RSD, RSE 33.3%) | Table 4, row `BSV on Vd/F`; Section 2.9.1 |
 | `propSd` | `0.19` (19%, RSE 8.7%) | Table 4, row `Proportional error` |
-| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Allometric clearance scaling | Equation (1); Table 4 footnote b |
-| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Allometric volume scaling | Equation (2); Table 4 footnote b |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl` | Allometric clearance scaling | Equation (1); Table 4 footnote b |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | Allometric volume scaling | Equation (2); Table 4 footnote b |
 | `nn <- mtt * ktr - 1` | Transit-compartment count (`MTT = (n + 1) / Ktr`) | Figure 5 caption |
 | `chain <- podo(depot) * (1 - gammap(nn + 1, ktr * tad_depot))` | Analytic Savic transit chain (Monolix `Ktr`/`MTT` form) | Section 3.3; Figure 5 |
 | `d/dt(depot) <- -ka * abs_cmt` | Unabsorbed drug outflow to central | Section 3.3; Figure 5 |

@@ -96,7 +96,7 @@ collects every equation and parameter in one place for review.
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)` | QSS-TMDD 2-compartment PK ODEs | Chia 2022 Supplement Methods; companion `Almquist_2022_anifrolumab` |
 | `lcl`, `lvc`, `lq`, `lvp` | `0.193 L/day`, `2.93 L`, `0.937 L/day`, `3.30 L` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |
 | `lkss`, `lrbase_target`, `lkdeg` | `0.712 nmol/L`, `0.0999 nmol/L`, `77.4 1/day` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1 & Supplement) |
-| `e_ifngslow_cl`, `e_wt_cl`, `e_wt_vc` | `0.793`, `0.601`, `0.764` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |
+| `cov_ifngslow_cl`, `cov_wt_cl`, `cov_wt_vc` | `0.793`, `0.601`, `0.764` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |
 | `cl_time_max`, `lcl_t50` | `-0.155`, `380 day` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |
 | PK IIV (`etalcl`, `etalvc`, `etalrbase_target`, `etacl_time_max`) | `0.109`, `0.0723`, `0.0882`, `0.146` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |
 | PK residual error (`propSd`, `addSd`) | `0.305`, `0.0201 ug/mL` (fixed) | Upstream companion model `Almquist_2022_anifrolumab` (Almquist 2022 Table 1) |

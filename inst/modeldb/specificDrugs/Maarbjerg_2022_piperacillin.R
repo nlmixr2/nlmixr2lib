@@ -209,12 +209,12 @@ Maarbjerg_2022_piperacillin <- function() {
 
     # Fixed allometric exponents (Methods 'allometric (fixed exponents)';
     # Table 2 footnote b).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 footnote b, fixed 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 2 footnote b, clearances 0.75
-    e_wt_q2 <- fixed(0.75); label("Allometric exponent of body weight on Q2 (unitless)") # Table 2 footnote b, clearances 0.75
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 footnote b, fixed 1.0
-    e_wt_vp <- fixed(1.0); label("Allometric exponent of body weight on Vp (unitless)") # Table 2 footnote b, volumes 1.0
-    e_wt_vp2 <- fixed(1.0); label("Allometric exponent of body weight on Vp2 (unitless)") # Table 2 footnote b, volumes 1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 footnote b, fixed 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 2 footnote b, clearances 0.75
+    cov_wt_q2 <- fixed(0.75); label("Allometric exponent of body weight on Q2 (unitless)") # Table 2 footnote b, clearances 0.75
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 footnote b, fixed 1.0
+    cov_wt_vp <- fixed(1.0); label("Allometric exponent of body weight on Vp (unitless)") # Table 2 footnote b, volumes 1.0
+    cov_wt_vp2 <- fixed(1.0); label("Allometric exponent of body weight on Vp2 (unitless)") # Table 2 footnote b, volumes 1.0
 
     # Inter-fever-episode (occasion) variability in CL, one magnitude per
     # cohort; no IIV on any structural parameter. The printed CV% is taken as
@@ -250,12 +250,12 @@ Maarbjerg_2022_piperacillin <- function() {
     iov_cl <- iov_cl_intermittent * (1 - REGIMEN_CONTINF) + iov_cl_continuous * REGIMEN_CONTINF
 
     # Individual parameters with fixed-exponent allometry referenced to 70 kg
-    cl <- exp(lcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q2 <- exp(lq2) * (WT / 70)^e_wt_q2
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vp2
+    cl <- exp(lcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_q2
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vp2
 
     kel <- cl / vc
     k12 <- q / vc

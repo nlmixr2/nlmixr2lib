@@ -74,7 +74,7 @@ str(mod_ui$population)
 | eGFR = Thai equation, de-indexed to mL/min | 375.5 x SCr^-0.848 x age^-0.364 x (0.712 if female) | Table S1; Methods 'Kidney Function Estimates' |
 | `lcl` | log(1.22 L/h) | Table 3, CL |
 | `lvc` | log(67.46 L) | Table 3, Vd |
-| `e_crcl_cl` | 1.01 | Table 3, theta1 |
+| `cov_crcl_cl` | 1.01 | Table 3, theta1 |
 | `etalcl` | 0.41^2 = 0.1681 | Table 3, IIV on CL (Monolix omega, an SD) |
 | `etalvc` | 0.38^2 = 0.1444 | Table 3, IIV on Vd (Monolix omega, an SD) |
 | `propSd` | 0.21 | Table 3, residual variability, proportional |

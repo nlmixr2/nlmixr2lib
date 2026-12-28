@@ -70,7 +70,7 @@ FDA_2009_guanfacine <- function() {
         "theta6 = 1.05 (8% SE; bootstrap 95% CI 0.878-1.23). Reference",
         "covariates on p. 24 state Caucasian = 0, so source RACE = 1 - RACE_WHITE",
         "inverts canonical RACE_WHITE (1 = White, 0 = non-White). Applied as",
-        "e_race_white_cl^(1 - RACE_WHITE) in model() so Caucasian subjects take",
+        "cov_race_white_cl^(1 - RACE_WHITE) in model() so Caucasian subjects take",
         "factor 1 and non-Caucasian subjects take factor 1.05, preserving both",
         "typical CL/F = 33.1 L/h and theta6 = 1.05 verbatim."
       ),
@@ -137,24 +137,24 @@ FDA_2009_guanfacine <- function() {
     # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: 'Lag Time (hr) = theta4' = 0.651 (3% SE), bootstrap 95% CI (0.608, 0.697)
 
     # Allometric weight scaling exponents (held constant; printed as NA for %SE and CI)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric weight exponent on CL/F (unitless)")
     # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*(WT/50)^0.75', Estimate NA, Bootstrap 95% CI NA
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric weight exponent on V/F (unitless)")
     # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*(WT/50)^1', Estimate NA, Bootstrap 95% CI NA
 
     # Estimated covariate effects on CL/F (full covariate model)
-    e_sexf_cl <- 0.960
+    cov_sexf_cl <- 0.960
     label("Multiplicative ratio on CL/F for female vs male reference (unitless)")
     # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*theta5^SEX' = 0.960 (8% SE), bootstrap 95% CI (0.824, 1.10)
 
-    e_race_white_cl <- 1.05
+    cov_race_white_cl <- 1.05
     label("Multiplicative ratio on CL/F for non-Caucasian vs Caucasian reference (unitless)")
-    # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*theta6^RACE' = 1.05 (8% SE), bootstrap 95% CI (0.878, 1.23); applied as e_race_white_cl^(1 - RACE_WHITE)
+    # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*theta6^RACE' = 1.05 (8% SE), bootstrap 95% CI (0.878, 1.23); applied as cov_race_white_cl^(1 - RACE_WHITE)
 
-    e_age_cl <- 0.0358
+    cov_age_cl <- 0.0358
     label("Power exponent of age normalized to 12 years on CL/F (unitless)")
     # FDA NDA 022037 Clinical Pharmacology Review, p. 24 table: '*(AGE/12)^theta7' = 0.0358 (347% SE), bootstrap 95% CI (-0.240, 0.329)
 
@@ -180,13 +180,13 @@ FDA_2009_guanfacine <- function() {
 
   model({
     # 1. Covariate multipliers on CL/F and V/F (reference: 50 kg, 12 years, male, Caucasian)
-    race_cl <- e_race_white_cl^(1 - RACE_WHITE)
-    sex_cl <- e_sexf_cl^SEXF
-    age_cl <- (AGE / 12)^e_age_cl
+    race_cl <- cov_race_white_cl^(1 - RACE_WHITE)
+    sex_cl <- cov_sexf_cl^SEXF
+    age_cl <- (AGE / 12)^cov_age_cl
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl * sex_cl * race_cl * age_cl
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl * sex_cl * race_cl * age_cl
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

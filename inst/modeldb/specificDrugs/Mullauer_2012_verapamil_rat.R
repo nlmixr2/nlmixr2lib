@@ -179,13 +179,13 @@ Mullauer_2012_verapamil_rat <- function() {
 
     # Covariate effects (Table 4, Rat WB column; multiplicative theta^cov
     # form in Equations 5a, 5b, and 6 stored on the log scale).
-    e_dis_postse_pilocarpine_vbr1 <- log(1.84)
+    cov_dis_postse_pilocarpine_vbr1 <- log(1.84)
     label("Log fractional change in Vbr1 for 48-h post pilocarpine-SE rats; theta = 1.84 (unitless)")                         # Table 4 rat WB & Eq. 6: EffSE = 1.84 (RSE 11.7%)
-    e_conmed_tariquidar_qout <- log(0.161)
+    cov_conmed_tariquidar_qout <- log(0.161)
     label("Log fractional change in Qout with 3 mg/kg tariquidar; theta = 0.161 (unitless)")                                  # Table 4 rat WB & Eq. 5a: Efftariquidar (3 mg/kg) = 0.161 (RSE 4.16%)
-    e_dose_high_qout <- log(0.135)
+    cov_dose_high_qout <- log(0.135)
     label("Log fractional change in Qout with 15 mg/kg tariquidar; theta = 0.135 (unitless)")                                 # Table 4 rat WB & Eq. 5b: Efftariquidar (15 mg/kg) = 0.135 (RSE 6.94%)
-    e_occ_qout <- log(1.33)
+    cov_occ_qout <- log(1.33)
     label("Log fractional change in tariquidar-inhibited Qout on post-inhibition scan 2; theta = 1.33 (unitless)")            # Table 4 rat WB & Eq. 5a/5b: Effscan = 1.33 (RSE 5.67%)
 
     # Inter-animal variability (Table 3, Rat plasma column).
@@ -217,13 +217,13 @@ Mullauer_2012_verapamil_rat <- function() {
     q    <- exp(lq   + etalvp)
     q2   <- exp(lq2  + etalcl)
 
-    vbr1 <- exp(lvbr1 + e_dis_postse_pilocarpine_vbr1 * DIS_POSTSE_PILOCARPINE)
+    vbr1 <- exp(lvbr1 + cov_dis_postse_pilocarpine_vbr1 * DIS_POSTSE_PILOCARPINE)
     vbr2 <- exp(lvbr2)
     qin  <- exp(lqin)
     qout <- exp(lqout +
-                e_conmed_tariquidar_qout * tar3 +
-                e_dose_high_qout * tar15 +
-                e_occ_qout * CONMED_TARIQUIDAR * scan2)
+                cov_conmed_tariquidar_qout * tar3 +
+                cov_dose_high_qout * tar15 +
+                cov_occ_qout * CONMED_TARIQUIDAR * scan2)
     qbr  <- exp(lqbr)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)

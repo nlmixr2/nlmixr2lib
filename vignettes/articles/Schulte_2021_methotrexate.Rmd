@@ -87,18 +87,18 @@ carries its own per-line source comments.
 | `CL = theta1 (WT/70)^theta2 x theta9^SNP1 x theta10^SNP2:AG x theta11^SNP2:GG x theta12^(SNP1 SNP2:AG) x theta13^(SNP1 SNP2:GG) x exp(eta_CL)` | -- | Results 'Model 2' equation; Table 3 |
 | `V1, Q, V2 = theta (WT/70)^theta' x exp(eta)` | -- | Results 'Common to Models 0, 1, and 2'; Table 3 |
 | `lcl` (theta1) | log(10.79) L/h | Table 3, Model 2 |
-| `e_wt_cl` (theta2) | 0.58 | Table 3, Model 2 |
+| `cov_wt_cl` (theta2) | 0.58 | Table 3, Model 2 |
 | `lvc` (theta3) | log(38.8) L | Table 3, Model 2 |
-| `e_wt_vc` (theta4) | 0.67 | Table 3, Model 2 |
+| `cov_wt_vc` (theta4) | 0.67 | Table 3, Model 2 |
 | `lq` (theta5) | log(0.13) L/h | Table 3, Model 2 |
-| `e_wt_q` (theta6) | 0.75 | Table 3, Model 2 |
+| `cov_wt_q` (theta6) | 0.75 | Table 3, Model 2 |
 | `lvp` (theta7) | log(4.54) L | Table 3, Model 2 |
-| `e_wt_vp` (theta8) | 0.87 | Table 3, Model 2 |
-| `e_snp_slco1b1_rs4149056_cl` (theta9) | 0.84 | Table 3, Model 2 |
-| `e_snp_slco1b1_rs2306283_het_cl` (theta10) | 1.00 | Table 3, Model 2 |
-| `e_snp_slco1b1_rs2306283_hom_cl` (theta11) | 0.92 | Table 3, Model 2 |
-| `e_snp_slco1b1_rs4149056_rs2306283_het_cl` (theta12) | 1.15 | Table 3, Model 2 |
-| `e_snp_slco1b1_rs4149056_rs2306283_hom_cl` (theta13) | 1.23 | Table 3, Model 2 |
+| `cov_wt_vp` (theta8) | 0.87 | Table 3, Model 2 |
+| `cov_snp_slco1b1_rs4149056_cl` (theta9) | 0.84 | Table 3, Model 2 |
+| `cov_snp_slco1b1_rs2306283_het_cl` (theta10) | 1.00 | Table 3, Model 2 |
+| `cov_snp_slco1b1_rs2306283_hom_cl` (theta11) | 0.92 | Table 3, Model 2 |
+| `cov_snp_slco1b1_rs4149056_rs2306283_het_cl` (theta12) | 1.15 | Table 3, Model 2 |
+| `cov_snp_slco1b1_rs4149056_rs2306283_hom_cl` (theta13) | 1.23 | Table 3, Model 2 |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 32.9, 35.9, 72.8, 81.9 %CV | Table 3, Model 2 |
 | `etaiov_lcl_1` .. `etaiov_lcl_4` (courses 1-4) | 20.3, 11.0, 13.2, 10.4 %CV | Table 3, Model 2 |
 | `propSd` | 0.316 | Table 3, Model 2 ('sigma2 prop (%CV)' 31.6) |

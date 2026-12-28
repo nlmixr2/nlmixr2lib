@@ -149,9 +149,9 @@ FDA_2018_etravirine <- function() {
     lfdepot <- fixed(log(1)); label("Bioavailability F1 of tablets swallowed whole, reference (fraction)") # Reference F1 = 1; Dose and Regimen Selection 'assumed a bioavailability of 1'
 
     # Covariate effects -- review Table 13 (p. 16)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 13 'Allometric exponent: WT on CL/F' = 0.75 (fixed); WT/70 from the AUC equation p. 16
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V/F (unitless)") # Table 13 'Allometric exponent: WT on V/F' = 1 (fixed)
-    e_form_dispersed_fdepot <- log(0.63); label("Log ratio of F1 for dispersed versus swallowed-whole tablets; exp = 0.63 (unitless)") # Table 13 'Dispersed F1 relative to swallowed whole (%)' = 63 (RSE 12.4)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 13 'Allometric exponent: WT on CL/F' = 0.75 (fixed); WT/70 from the AUC equation p. 16
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V/F (unitless)") # Table 13 'Allometric exponent: WT on V/F' = 1 (fixed)
+    cov_form_dispersed_fdepot <- log(0.63); label("Log ratio of F1 for dispersed versus swallowed-whole tablets; exp = 0.63 (unitless)") # Table 13 'Dispersed F1 relative to swallowed whole (%)' = 63 (RSE 12.4)
 
     # Inter-individual variability -- Table 13 'Interindividual variability of parameters' (%),
     # converted as omega^2 = log(1 + CV^2)
@@ -170,12 +170,12 @@ FDA_2018_etravirine <- function() {
 
   model({
     # Individual parameters; allometric scaling referenced to 70 kg (AUC equation, p. 16)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + e_form_dispersed_fdepot * FORM_ETRAVIRINE_DISPERSED + etalfdepot + etaiov_lfdepot)
+    fdepot <- exp(lfdepot + cov_form_dispersed_fdepot * FORM_ETRAVIRINE_DISPERSED + etalfdepot + etaiov_lfdepot)
 
     kel <- cl / vc
 

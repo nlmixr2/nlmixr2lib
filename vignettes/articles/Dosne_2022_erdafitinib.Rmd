@@ -84,13 +84,13 @@ The per-parameter provenance is recorded inline in
 | `ltlag_solution` (`tlag` solution) | `log(0.198)` h | FDA Review Table 127, 0.198 h (RSE 6.1%) |
 | `ltlag_capsule` (`tlag` capsules) | `log(0.244)` h | FDA Review Table 127, 0.244 h (RSE 0.4%) |
 | `ltlag_gac1001` (`tlag` GAC1001) | `log(0.415)` h | FDA Review Table 127, 0.415 h (RSE 0.4%) |
-| `e_aag_vc` (Power AGP on `V2,tot/F`) | `-0.473` | FDA Review Table 127, -0.473 (RSE 9.3%); ref 1.2 g/L from Table 126 |
-| `e_sexf_cl` (`SEX-CL`) | `-0.188` | FDA Review Table 127, -18.8% (RSE 29.0%) |
-| `e_renalimp_mild_cl` (`IMPREN2-CL`) | `0.211` | FDA Review Table 127, +21.1% (RSE 29.4%) |
-| `e_renalimp_mod_cl` (`IMPREN3-CL`) | `0.219` | FDA Review Table 127, +21.9% (RSE 31.6%) |
-| `e_wtlow_vc` (`WT1-V2`, WT < 60 kg) | `-0.0982` | FDA Review Table 127, -9.82% (RSE 38.4%); p. 223 |
-| `e_wthigh_vc` (`WT2-V2`, WT > 80 kg) | `0.198` | FDA Review Table 127, +19.8% (RSE 17.2%); p. 223 |
-| `e_sexf_vc` (`SEX-V2`) | `-0.164` | FDA Review Table 127, -16.4% (RSE 19.5%) |
+| `cov_aag_vc` (Power AGP on `V2,tot/F`) | `-0.473` | FDA Review Table 127, -0.473 (RSE 9.3%); ref 1.2 g/L from Table 126 |
+| `cov_sexf_cl` (`SEX-CL`) | `-0.188` | FDA Review Table 127, -18.8% (RSE 29.0%) |
+| `cov_renalimp_mild_cl` (`IMPREN2-CL`) | `0.211` | FDA Review Table 127, +21.1% (RSE 29.4%) |
+| `cov_renalimp_mod_cl` (`IMPREN3-CL`) | `0.219` | FDA Review Table 127, +21.9% (RSE 31.6%) |
+| `cov_wtlow_vc` (`WT1-V2`, WT < 60 kg) | `-0.0982` | FDA Review Table 127, -9.82% (RSE 38.4%); p. 223 |
+| `cov_wthigh_vc` (`WT2-V2`, WT > 80 kg) | `0.198` | FDA Review Table 127, +19.8% (RSE 17.2%); p. 223 |
+| `cov_sexf_vc` (`SEX-V2`) | `-0.164` | FDA Review Table 127, -16.4% (RSE 19.5%) |
 | `etalcl`, `etalvc`, `etalvp`, `etalka` | `0.1897`, `0.0515`, `0.7431`, `0.8426` | FDA Review Table 127: 45.7%, 23.0%, 105%, 115% CV via `log(1 + CV^2)` |
 | `expSd`, `expSd_Cu` | `0.272`, `0.0764` | FDA Review Table 127: RUV total 27.2%, free 7.64% (log-additive) |
 | `rbase` (`[PO4]0`) | `3.08` mg/dL | FDA Review Table 130 (p. 226) & Dosne 2022 Results (RSE 1.4%) |
@@ -98,7 +98,7 @@ The per-parameter provenance is recorded inline in
 | `gamma` | `0.860` | FDA Review Table 130 & Dosne 2022 Results, 0.860 (RSE 4.7%) |
 | `lke0` (`ke0`) | `log(0.0199)` 1/h | FDA Review Table 130, 0.0199 1/h (RSE 2.9%; t1/2 ~ 34.5 h in paper) |
 | `lktol` (`kin`) | `log(0.000102)` 1/h | FDA Review Table 130, 0.000102 1/h (RSE 1.5%) |
-| `e_sexf_rbase` (`theta_SEX`) | `0.124` | FDA Review Table 130 & Dosne 2022 Results, +12.4% (RSE 14.8%) |
+| `cov_sexf_rbase` (`theta_SEX`) | `0.124` | FDA Review Table 130 & Dosne 2022 Results, +12.4% (RSE 14.8%) |
 | `rbase_post` (`[PO4]P`) | `2.67` mg/dL | FDA Review Table 130 & Dosne 2022 Results, 2.67 mg/dL (RSE 2.1%) |
 | `lrbase_post_kdes` (`kbase`) | `log(0.0101)` 1/h | FDA Review Table 130, 0.0101 1/h (RSE 13.0%) |
 | `lrbase_post_tlag` (`tlag`) | `log(143)` h | FDA Review Table 130, 143 h (RSE 1.0%) |

@@ -101,11 +101,11 @@ table below collects every equation and parameter in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` | CL/F = 155 L/h (patient, 19.5% RSE) | Table 114, p. 290 (`exp(theta1 + theta10)`); p. 288 equation (`4.57 + 0.478`) |
-| `e_dis_healthy_cl` | log(96.4 / 155) = -0.475 | Table 114, p. 290 (`exp(theta1)` = 96.4 L/h for HV vs 155 L/h for patient); p. 288 equation (`+0.478 * (PAT = Patient)`) |
-| `e_alt_cl` | -0.123 (1.34% RSE) | Table 114, p. 290 (`theta11`); p. 288 equation (`-0.123 * ln(ALT / 17)`) |
-| `e_age_cl` | -0.463 (0.302% RSE) | Table 114, p. 290 (`theta12`); p. 288 equation (`-0.463 * ln(Age / 67)`) |
+| `cov_dis_healthy_cl` | log(96.4 / 155) = -0.475 | Table 114, p. 290 (`exp(theta1)` = 96.4 L/h for HV vs 155 L/h for patient); p. 288 equation (`+0.478 * (PAT = Patient)`) |
+| `cov_alt_cl` | -0.123 (1.34% RSE) | Table 114, p. 290 (`theta11`); p. 288 equation (`-0.123 * ln(ALT / 17)`) |
+| `cov_age_cl` | -0.463 (0.302% RSE) | Table 114, p. 290 (`theta12`); p. 288 equation (`-0.463 * ln(Age / 67)`) |
 | `lvc` | Vc/F = 73.6 L (0.819% RSE) | Table 114, p. 290 (`exp(theta2)`); p. 288 equation (`4.30`) |
-| `e_age_vc` | -0.788 (0.0482% RSE) | Table 114, p. 290 (`theta13`); p. 288 equation (`-0.788 * ln(Age / 67)`) |
+| `cov_age_vc` | -0.788 (0.0482% RSE) | Table 114, p. 290 (`theta13`); p. 288 equation (`-0.788 * ln(Age / 67)`) |
 | `lq` | Q/F = 15.5 L/h (2.67% RSE) | Table 114, p. 290 (`exp(theta3)`) |
 | `lvp` | Vp/F = 472 L (9.48% RSE) | Table 114, p. 290 (`exp(theta4)`) |
 | `lka` | ka = 0.477 1/h (1.59% RSE) | Table 114, p. 290 (`exp(theta5)`) |
@@ -689,7 +689,7 @@ knitr::kable(
   with healthy volunteers as the intercept (`4.57`) and patients as `+0.478`
   (`PAT = Patient`). To match the canonical `DIS_HEALTHY` indicator (1 =
   healthy volunteer, 0 = patient) used in `Ou_2021_zanubrutinib`, the model
-  anchors `lcl = log(155)` for patients and applies `e_dis_healthy_cl =
+  anchors `lcl = log(155)` for patients and applies `cov_dis_healthy_cl =
   log(96.4 / 155) = -0.475` for `DIS_HEALTHY = 1`. This reproduces both Table
   114 typical values (155 and 96.4 L/h) exactly; the slight rounding difference
   relative to `exp(0.478) = 1.613` accounts for the 0.4 percentage point

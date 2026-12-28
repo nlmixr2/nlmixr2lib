@@ -97,8 +97,8 @@ consolidates them.
 | `cov_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
 | `cov_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
 | `cov_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
-| `e_immunoglobulin_e_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
-| `e_immunoglobulin_e_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
+| `cov_immunoglobulin_e_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
+| `cov_immunoglobulin_e_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
 | `cov_immunoglobulin_e_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
 | `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |

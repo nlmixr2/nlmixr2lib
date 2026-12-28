@@ -176,48 +176,48 @@ Jaruratanasirikul_2020_imipenem <- function() {
     # L[P, c] the Cholesky coefficient of the standardized covariate c in
     # the row for parameter P and sd_P, mean_c, sd_c from the data lines.
     # Each value below is written as that product.
-    e_alb_k12 <- 1.041535089 * -0.061482451271627 / 0.466785699
+    cov_alb_k12 <- 1.041535089 * -0.061482451271627 / 0.466785699
     label("Effect of albumin on log k12 (dL/g)") # Supp 4 zlnk12 coefficient of ozAlb
-    e_crcl_k12 <- 1.041535089 * -0.0286559809045964 / 52.28493411
+    cov_crcl_k12 <- 1.041535089 * -0.0286559809045964 / 52.28493411
     label("Effect of CRCL on log k12 (min/mL)") # Supp 4 zlnk12 coefficient of ozCrCl
-    e_apache_ii_k12 <- 1.041535089 * 0.366986007426273 / 7.890923055
+    cov_apache_ii_k12 <- 1.041535089 * 0.366986007426273 / 7.890923055
     label("Effect of APACHE II score on log k12 (unitless)") # Supp 4 zlnk12 coefficient of ozApache
-    e_fluid_net_48h_k12 <- 1.041535089 * 0.0228847803565521 / 2.995267378
+    cov_fluid_net_48h_k12 <- 1.041535089 * 0.0228847803565521 / 2.995267378
     label("Effect of 48-h net fluid balance on log k12 (1/L)") # Supp 4 zlnk12 coefficient of ozFB
-    e_qecmo_k12 <- 1.041535089 * -0.0897284845422577 / 0.939799033
+    cov_qecmo_k12 <- 1.041535089 * -0.0897284845422577 / 0.939799033
     label("Effect of ECMO flow rate on log k12 (min/L)") # Supp 4 zlnk12 coefficient of ozECMO
 
-    e_alb_k21 <- 0.885237734 * -0.171360369559526 / 0.466785699
+    cov_alb_k21 <- 0.885237734 * -0.171360369559526 / 0.466785699
     label("Effect of albumin on log k21 (dL/g)") # Supp 4 zlnk21 coefficient of ozAlb
-    e_crcl_k21 <- 0.885237734 * 0.13472130674955 / 52.28493411
+    cov_crcl_k21 <- 0.885237734 * 0.13472130674955 / 52.28493411
     label("Effect of CRCL on log k21 (min/mL)") # Supp 4 zlnk21 coefficient of ozCrCl
-    e_apache_ii_k21 <- 0.885237734 * 0.363856081414632 / 7.890923055
+    cov_apache_ii_k21 <- 0.885237734 * 0.363856081414632 / 7.890923055
     label("Effect of APACHE II score on log k21 (unitless)") # Supp 4 zlnk21 coefficient of ozApache
-    e_fluid_net_48h_k21 <- 0.885237734 * -0.136245037819755 / 2.995267378
+    cov_fluid_net_48h_k21 <- 0.885237734 * -0.136245037819755 / 2.995267378
     label("Effect of 48-h net fluid balance on log k21 (1/L)") # Supp 4 zlnk21 coefficient of ozFB
-    e_qecmo_k21 <- 0.885237734 * -0.0664957988569292 / 0.939799033
+    cov_qecmo_k21 <- 0.885237734 * -0.0664957988569292 / 0.939799033
     label("Effect of ECMO flow rate on log k21 (min/L)") # Supp 4 zlnk21 coefficient of ozECMO
 
-    e_alb_kel <- 0.617185805 * 0.437372609143794 / 0.466785699
+    cov_alb_kel <- 0.617185805 * 0.437372609143794 / 0.466785699
     label("Effect of albumin on log kel (dL/g)") # Supp 4 zlnke coefficient of ozAlb
-    e_crcl_kel <- 0.617185805 * 0.648181675417325 / 52.28493411
+    cov_crcl_kel <- 0.617185805 * 0.648181675417325 / 52.28493411
     label("Effect of CRCL on log kel (min/mL)") # Supp 4 zlnke coefficient of ozCrCl
-    e_apache_ii_kel <- 0.617185805 * -0.0272198646769285 / 7.890923055
+    cov_apache_ii_kel <- 0.617185805 * -0.0272198646769285 / 7.890923055
     label("Effect of APACHE II score on log kel (unitless)") # Supp 4 zlnke coefficient of ozApache
-    e_fluid_net_48h_kel <- 0.617185805 * 0.057022295441334 / 2.995267378
+    cov_fluid_net_48h_kel <- 0.617185805 * 0.057022295441334 / 2.995267378
     label("Effect of 48-h net fluid balance on log kel (1/L)") # Supp 4 zlnke coefficient of ozFB
-    e_qecmo_kel <- 0.617185805 * -0.485174429852822 / 0.939799033
+    cov_qecmo_kel <- 0.617185805 * -0.485174429852822 / 0.939799033
     label("Effect of ECMO flow rate on log kel (min/L)") # Supp 4 zlnke coefficient of ozECMO
 
-    e_alb_cl <- 0.561060107 * 0.00478202158485218 / 0.466785699
+    cov_alb_cl <- 0.561060107 * 0.00478202158485218 / 0.466785699
     label("Effect of albumin on log clearance (dL/g)") # Supp 4 zlnCLperkg coefficient of ozAlb
-    e_crcl_cl <- 0.561060107 * 0.350676357019302 / 52.28493411
+    cov_crcl_cl <- 0.561060107 * 0.350676357019302 / 52.28493411
     label("Effect of CRCL on log clearance (min/mL)") # Supp 4 zlnCLperkg coefficient of ozCrCl
-    e_apache_ii_cl <- 0.561060107 * 0.0614179196412854 / 7.890923055
+    cov_apache_ii_cl <- 0.561060107 * 0.0614179196412854 / 7.890923055
     label("Effect of APACHE II score on log clearance (unitless)") # Supp 4 zlnCLperkg coefficient of ozApache
-    e_fluid_net_48h_cl <- 0.561060107 * -0.0958212312662288 / 2.995267378
+    cov_fluid_net_48h_cl <- 0.561060107 * -0.0958212312662288 / 2.995267378
     label("Effect of 48-h net fluid balance on log clearance (1/L)") # Supp 4 zlnCLperkg coefficient of ozFB
-    e_qecmo_cl <- 0.561060107 * -0.13795537955013 / 0.939799033
+    cov_qecmo_cl <- 0.561060107 * -0.13795537955013 / 0.939799033
     label("Effect of ECMO flow rate on log clearance (min/L)") # Supp 4 zlnCLperkg coefficient of ozECMO
 
     # Degradation of imipenem in the infusion solution (Supp 4 header and
@@ -260,29 +260,29 @@ Jaruratanasirikul_2020_imipenem <- function() {
 
     k12 <- exp(
       lk12 +
-        e_alb_k12 * d_alb +
-        e_crcl_k12 * d_crcl +
-        e_apache_ii_k12 * d_apache +
-        e_fluid_net_48h_k12 * d_fb +
-        e_qecmo_k12 * d_ecmo +
+        cov_alb_k12 * d_alb +
+        cov_crcl_k12 * d_crcl +
+        cov_apache_ii_k12 * d_apache +
+        cov_fluid_net_48h_k12 * d_fb +
+        cov_qecmo_k12 * d_ecmo +
         etalk12
     )
     k21 <- exp(
       lk21 +
-        e_alb_k21 * d_alb +
-        e_crcl_k21 * d_crcl +
-        e_apache_ii_k21 * d_apache +
-        e_fluid_net_48h_k21 * d_fb +
-        e_qecmo_k21 * d_ecmo +
+        cov_alb_k21 * d_alb +
+        cov_crcl_k21 * d_crcl +
+        cov_apache_ii_k21 * d_apache +
+        cov_fluid_net_48h_k21 * d_fb +
+        cov_qecmo_k21 * d_ecmo +
         etalk21
     )
     kel <- exp(
       lkel +
-        e_alb_kel * d_alb +
-        e_crcl_kel * d_crcl +
-        e_apache_ii_kel * d_apache +
-        e_fluid_net_48h_kel * d_fb +
-        e_qecmo_kel * d_ecmo +
+        cov_alb_kel * d_alb +
+        cov_crcl_kel * d_crcl +
+        cov_apache_ii_kel * d_apache +
+        cov_fluid_net_48h_kel * d_fb +
+        cov_qecmo_kel * d_ecmo +
         etalkel
     )
     # Supp 4: DrugClearance = CLperkg * kg; Vd = DrugClearance / ke, and
@@ -290,11 +290,11 @@ Jaruratanasirikul_2020_imipenem <- function() {
     cl <- WT *
       exp(
         lcl +
-          e_alb_cl * d_alb +
-          e_crcl_cl * d_crcl +
-          e_apache_ii_cl * d_apache +
-          e_fluid_net_48h_cl * d_fb +
-          e_qecmo_cl * d_ecmo +
+          cov_alb_cl * d_alb +
+          cov_crcl_cl * d_crcl +
+          cov_apache_ii_cl * d_apache +
+          cov_fluid_net_48h_cl * d_fb +
+          cov_qecmo_cl * d_ecmo +
           etalcl
       )
     vc <- cl / kel

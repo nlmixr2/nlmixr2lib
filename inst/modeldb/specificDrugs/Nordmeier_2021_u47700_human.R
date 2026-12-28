@@ -69,12 +69,12 @@ Nordmeier_2021_u47700_human <- function() {
     lq2  <- fixed(log(5.2));  label("Pig reference second intercompartmental clearance Q3 per kg (L/h/kg)") # Table 1 Q3 = 5.2 L/h/kg
 
     # Single-species allometric body-weight exponents (Equations 3-4; same as tramadol scaling)
-    e_wt_cl  <- fixed(1); label("Allometric body-weight exponent on CL (unitless)")   # Eq. 4; Results 'Prediction of human tramadol and U-47700 exposure'
-    e_wt_vc  <- fixed(1); label("Allometric body-weight exponent on Vc (unitless)")   # Eq. 3; Results 'Prediction of human tramadol and U-47700 exposure'
-    e_wt_q   <- fixed(1); label("Allometric body-weight exponent on Q2 (unitless)")   # Eq. 3
-    e_wt_vp  <- fixed(1); label("Allometric body-weight exponent on V2 (unitless)")   # Eq. 3
-    e_wt_q2  <- fixed(1); label("Allometric body-weight exponent on Q3 (unitless)")   # Eq. 3
-    e_wt_vp2 <- fixed(1); label("Allometric body-weight exponent on V3 (unitless)")   # Eq. 3
+    cov_wt_cl  <- fixed(1); label("Allometric body-weight exponent on CL (unitless)")   # Eq. 4; Results 'Prediction of human tramadol and U-47700 exposure'
+    cov_wt_vc  <- fixed(1); label("Allometric body-weight exponent on Vc (unitless)")   # Eq. 3; Results 'Prediction of human tramadol and U-47700 exposure'
+    cov_wt_q   <- fixed(1); label("Allometric body-weight exponent on Q2 (unitless)")   # Eq. 3
+    cov_wt_vp  <- fixed(1); label("Allometric body-weight exponent on V2 (unitless)")   # Eq. 3
+    cov_wt_q2  <- fixed(1); label("Allometric body-weight exponent on Q3 (unitless)")   # Eq. 3
+    cov_wt_vp2 <- fixed(1); label("Allometric body-weight exponent on V3 (unitless)")   # Eq. 3
 
     # Inter-individual variability carried from pig U-47700 model (Table 1; omega^2 = log(1 + CV^2))
     etalvc  ~ fixed(0.059687)  # Table 1 'IIV Vcentral' = 24.8% CV; log(1 + 0.248^2)
@@ -95,12 +95,12 @@ Nordmeier_2021_u47700_human <- function() {
 
     # Single-species allometric scaling (Equations 3-4); per-kg pig parameter * wt_pig
     # gives the 42.83 kg pig parameter, which is then scaled by (WT / wt_pig)^1.
-    cl  <- exp(lcl  + etalcl)  * wt_pig * (WT / wt_pig)^e_wt_cl  * lbf_ratio
-    vc  <- exp(lvc  + etalvc)  * wt_pig * (WT / wt_pig)^e_wt_vc
-    q   <- exp(lq   + etalq)   * wt_pig * (WT / wt_pig)^e_wt_q
-    vp  <- exp(lvp  + etalvp)  * wt_pig * (WT / wt_pig)^e_wt_vp
-    q2  <- exp(lq2)            * wt_pig * (WT / wt_pig)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * wt_pig * (WT / wt_pig)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * wt_pig * (WT / wt_pig)^cov_wt_cl  * lbf_ratio
+    vc  <- exp(lvc  + etalvc)  * wt_pig * (WT / wt_pig)^cov_wt_vc
+    q   <- exp(lq   + etalq)   * wt_pig * (WT / wt_pig)^cov_wt_q
+    vp  <- exp(lvp  + etalvp)  * wt_pig * (WT / wt_pig)^cov_wt_vp
+    q2  <- exp(lq2)            * wt_pig * (WT / wt_pig)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * wt_pig * (WT / wt_pig)^cov_wt_vp2
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -95,13 +95,13 @@ structural equation forms are from Tanneau 2021 (van Beek reference 5).
 | `ltacro1` = log(4.61) | 4.61 h | Table 2 Circadian 'Acrophase24, h' (RSE 42.7%) |
 | `lamp2` = log(1.71) | 1.71 ms | Table 2 Circadian 'Amplitude12, ms' (RSE 24.7%) |
 | `ltacro2` = log(4.29) | 4.29 h | Table 2 Circadian 'Acrophase12, h' (RSE 29.6%) |
-| `e_conmed_clofazimine_rbase` | 11.4 ms | Table 2 Comedication 'Clofazimine, ms' (RSE 11.5%) |
-| `e_conmed_moxifloxacin_rbase` | 3.06 ms | Table 2 Comedication 'Moxifloxacin, ms' (RSE 63.7%) |
-| `e_calcium_rbase` | -8.74 ms/(mmol/L), FIXED | Table 2 'Calcium, ms per mmol/L' (FIXED) |
-| `e_pot_rbase` | -1.49 ms/(mmol/L) | Table 2 'Potassium, ms per mmol/L' (RSE 29.5%) |
-| `e_sexf_rbase` | 7.16 ms | Table 2 'Female, ms' (RSE 18.2%) |
-| `e_race_black_rbase` | -5.2 ms | Table 2 'Black race, ms' (RSE 26%) |
-| `e_age_rbase` | 0.388 ms/year | Table 2 'Age, ms per year' (RSE 13.9%) |
+| `cov_conmed_clofazimine_rbase` | 11.4 ms | Table 2 Comedication 'Clofazimine, ms' (RSE 11.5%) |
+| `cov_conmed_moxifloxacin_rbase` | 3.06 ms | Table 2 Comedication 'Moxifloxacin, ms' (RSE 63.7%) |
+| `cov_calcium_rbase` | -8.74 ms/(mmol/L), FIXED | Table 2 'Calcium, ms per mmol/L' (FIXED) |
+| `cov_pot_rbase` | -1.49 ms/(mmol/L) | Table 2 'Potassium, ms per mmol/L' (RSE 29.5%) |
+| `cov_sexf_rbase` | 7.16 ms | Table 2 'Female, ms' (RSE 18.2%) |
+| `cov_race_black_rbase` | -5.2 ms | Table 2 'Black race, ms' (RSE 26%) |
+| `cov_age_rbase` | 0.388 ms/year | Table 2 'Age, ms per year' (RSE 13.9%) |
 | `etalrbase` SD | 3.8% CV | Table 2 QTcF0 'IIV CV% (RSE%)' |
 | `etalec50` SD | 149.3% (288% CV) | Table 2 EC50 'IIV CV% (RSE%)' + Results text |
 | `etaqtmax` SD | 167.9% (proportional) | Table 2 QTmax 'IIV CV% (RSE%)', footnote a |

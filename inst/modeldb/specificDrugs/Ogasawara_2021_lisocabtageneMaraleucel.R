@@ -87,13 +87,13 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
     lthalf_beta <- log(352); label("Terminal beta-phase half-life (day)") # Table 2 'HLbeta, days' = 352 (RSE 23.0%, 95% CI 241-647)
 
     # Covariate effects (Table 2, bottom panel; Eqs. 2-3)
-    e_age_cmax <- -0.0330; label("Linear fractional change in Cmax per year of age relative to 63 years (1/year)") # Table 2 'Cmax~Age' = -0.0330 (RSE 14.4%, 95% CI -0.0401 to -0.0201)
-    e_conmed_tocilizumab_or_steroid_cmax <- 0.670; label("Fractional change in Cmax with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'Cmax~Toci|CS' = 0.670 (RSE 43.1%, 95% CI 0.172-1.42)
-    e_tumsz_thalf_alpha <- 0.187; label("Linear fractional change in HLalpha per unit natural-log SPD relative to log(2250 mm^2) (unitless)") # Table 2 'HLalpha~SPD' = 0.187 (RSE 19.0%, 95% CI 0.108-0.256)
-    e_conmed_tocilizumab_or_steroid_thalf_alpha <- 1.31; label("Fractional change in HLalpha with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'HLalpha~Toci|CS' = 1.31 (RSE 26.5%, 95% CI 0.744-2.25)
-    e_age_tdoubling <- 0.00660; label("Linear fractional change in Tdbl per year of age relative to 63 years (1/year)") # Table 2 'Tdbl~Age' = 0.00660 (RSE 27.3%, 95% CI 0.00308-0.00968)
-    e_ldh_tlag <- 0.294; label("Linear fractional change in Tlag per unit natural-log LDH relative to log(269 U/L) (unitless)") # Table 2 'Tlag~LDH' = 0.294 (RSE 29.8%, 95% CI 0.137-0.499)
-    e_conmed_tocilizumab_or_steroid_tlag <- -0.384; label("Fractional change in Tlag with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'Tlag~Toci|CS' = -0.384 (RSE 18.5%, 95% CI -0.502 to -0.199)
+    cov_age_cmax <- -0.0330; label("Linear fractional change in Cmax per year of age relative to 63 years (1/year)") # Table 2 'Cmax~Age' = -0.0330 (RSE 14.4%, 95% CI -0.0401 to -0.0201)
+    cov_conmed_tocilizumab_or_steroid_cmax <- 0.670; label("Fractional change in Cmax with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'Cmax~Toci|CS' = 0.670 (RSE 43.1%, 95% CI 0.172-1.42)
+    cov_tumsz_thalf_alpha <- 0.187; label("Linear fractional change in HLalpha per unit natural-log SPD relative to log(2250 mm^2) (unitless)") # Table 2 'HLalpha~SPD' = 0.187 (RSE 19.0%, 95% CI 0.108-0.256)
+    cov_conmed_tocilizumab_or_steroid_thalf_alpha <- 1.31; label("Fractional change in HLalpha with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'HLalpha~Toci|CS' = 1.31 (RSE 26.5%, 95% CI 0.744-2.25)
+    cov_age_tdoubling <- 0.00660; label("Linear fractional change in Tdbl per year of age relative to 63 years (1/year)") # Table 2 'Tdbl~Age' = 0.00660 (RSE 27.3%, 95% CI 0.00308-0.00968)
+    cov_ldh_tlag <- 0.294; label("Linear fractional change in Tlag per unit natural-log LDH relative to log(269 U/L) (unitless)") # Table 2 'Tlag~LDH' = 0.294 (RSE 29.8%, 95% CI 0.137-0.499)
+    cov_conmed_tocilizumab_or_steroid_tlag <- -0.384; label("Fractional change in Tlag with tocilizumab and/or corticosteroid use for CRS/NE (unitless)") # Table 2 'Tlag~Toci|CS' = -0.384 (RSE 18.5%, 95% CI -0.502 to -0.199)
 
     # Between-subject variability (Table 2; diagonal OMEGA matrix).
     # Reported BSV values are 100*sqrt(omega^2), verified against Figure 4 simulated percentiles.
@@ -109,18 +109,18 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
   model({
     # Individual parameters (Eqs. 1-3, Table 2)
     tlag <- exp(ltlag + etaltlag) *
-      (1 + e_ldh_tlag * (log(LDH) - log(269))) *
-      (1 + e_conmed_tocilizumab_or_steroid_tlag * CONMED_TOCILIZUMAB_OR_STEROID)
+      (1 + cov_ldh_tlag * (log(LDH) - log(269))) *
+      (1 + cov_conmed_tocilizumab_or_steroid_tlag * CONMED_TOCILIZUMAB_OR_STEROID)
     tgrowth <- exp(ltgrowth)
     cmax <- exp(lcmax + etalcmax) *
-      (1 + e_age_cmax * (AGE - 63)) *
-      (1 + e_conmed_tocilizumab_or_steroid_cmax * CONMED_TOCILIZUMAB_OR_STEROID)
+      (1 + cov_age_cmax * (AGE - 63)) *
+      (1 + cov_conmed_tocilizumab_or_steroid_cmax * CONMED_TOCILIZUMAB_OR_STEROID)
     tdoubling <- exp(ltdoubling + etaltdoubling) *
-      (1 + e_age_tdoubling * (AGE - 63))
+      (1 + cov_age_tdoubling * (AGE - 63))
     fb <- exp(lfb)
     thalf_alpha <- exp(lthalf_alpha + etalthalf_alpha) *
-      (1 + e_tumsz_thalf_alpha * (log(TUMSZ) - log(2250))) *
-      (1 + e_conmed_tocilizumab_or_steroid_thalf_alpha * CONMED_TOCILIZUMAB_OR_STEROID)
+      (1 + cov_tumsz_thalf_alpha * (log(TUMSZ) - log(2250))) *
+      (1 + cov_conmed_tocilizumab_or_steroid_thalf_alpha * CONMED_TOCILIZUMAB_OR_STEROID)
     thalf_beta <- exp(lthalf_beta)
 
     # Derived timing and initial transgene level (Eq. 4, Fig. 1)

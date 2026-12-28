@@ -57,8 +57,8 @@ Glauche_2018_imatinib_dasatinib <- function() {
       notes = paste(
         "Time-fixed per-subject randomized arm (0 = imatinib, n = 190;",
         "1 = dasatinib, n = 193 in the N = 383 NLME statistics-filter cohort).",
-        "Enters additively on ln(alpha) (e_trt_kfast = +0.55, Wald p < 0.0001)",
-        "and on untransformed beta (e_trt_kslow = +0.009 /month, Wald p = 0.0323);",
+        "Enters additively on ln(alpha) (cov_trt_kfast = +0.55, Wald p < 0.0001)",
+        "and on untransformed beta (cov_trt_kslow = +0.009 /month, Wald p = 0.0323);",
         "Glauche 2018 Table 1 and Supplementary Table S1."
       ),
       source_name = "dasatinib vs imatinib treatment group"
@@ -106,13 +106,13 @@ Glauche_2018_imatinib_dasatinib <- function() {
     label("First-phase BCR-ABL/ABL intercept A (%)") # Suppl. Table S1 row 'ln(A)' = 3.62 (SE 0.044); Table 1 A = 37.375%
     lkfast <- -0.395
     label("Initial BCR-ABL/ABL decline rate alpha for imatinib (1/month)") # Suppl. Table S1 row 'ln(alpha) imatinib' = -0.395 (SE 0.050); Table 1 alpha = 0.674 /month
-    e_trt_kfast <- 0.55
+    cov_trt_kfast <- 0.55
     label("Additive shift on log initial decline rate alpha for dasatinib versus imatinib (unitless)") # Suppl. Table S1 row 'ln(alpha) change dasatinib' = 0.55 (SE 0.069, p < 0.0001)
     lamp_slow <- -1.63
     label("Second-phase BCR-ABL/ABL intercept B (%)") # Suppl. Table S1 row 'ln(B)' = -1.63 (SE 0.103); Table 1 B = 0.196%
     kslow <- 0.0392
     label("Long-term BCR-ABL/ABL decline slope beta for imatinib (1/month)") # Suppl. Table S1 row 'beta imatinib' = 0.0392 (SE 0.003); Table 1 beta = 0.039 /month
-    e_trt_kslow <- 0.009
+    cov_trt_kslow <- 0.009
     label("Additive shift on long-term decline slope beta for dasatinib versus imatinib (1/month)") # Suppl. Table S1 row 'beta change dasatinib' = 0.009 (SE 0.004, p = 0.0323)
 
     # Diagonal inter-individual variability (Suppl. Table S1 reports Monolix
@@ -131,9 +131,9 @@ Glauche_2018_imatinib_dasatinib <- function() {
   model({
     # 1. Individual bi-exponential parameters (Suppl. Methods p. i, Suppl. Table S1)
     amp_fast <- exp(lamp_fast)
-    kfast <- exp(lkfast + e_trt_kfast * TRT + etalkfast)
+    kfast <- exp(lkfast + cov_trt_kfast * TRT + etalkfast)
     amp_slow <- exp(lamp_slow + etalamp_slow)
-    kslow_i <- kslow + e_trt_kslow * TRT + etakslow
+    kslow_i <- kslow + cov_trt_kslow * TRT + etakslow
 
     # 2. Bi-exponential peripheral-blood BCR-ABL/ABL transcript ratio (% IS)
     #    LRATIO(t) = log10(A * exp(-alpha * t) + B * exp(-beta * t)),

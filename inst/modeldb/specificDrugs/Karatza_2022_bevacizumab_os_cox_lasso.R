@@ -88,13 +88,13 @@ Karatza_2022_bevacizumab_os_cox_lasso <- function() {
   ini({
     # Karatza 2022 Table 1, OS 'LASSO' column (Coeff), C-index 0.699. Only
     # V1154 and ICAM241 have non-zero coefficients.
-    e_icam1_rs1799969_haz <- -0.159; label("Log hazard ratio of death for an ICAM1 rs1799969 variant allele (unitless)") # Table 1 OS LASSO 'ICAM241' = -0.159; Results 'about a 15% reduced risk of death'
-    e_vegfa_rs1570360_haz <- -0.065; label("Log hazard ratio of death for a VEGFA rs1570360 variant allele (unitless)") # Table 1 OS LASSO 'V1154' = -0.065; Results 'a 6% reduced risk of death'
+    cov_icam1_rs1799969_haz <- -0.159; label("Log hazard ratio of death for an ICAM1 rs1799969 variant allele (unitless)") # Table 1 OS LASSO 'ICAM241' = -0.159; Results 'about a 15% reduced risk of death'
+    cov_vegfa_rs1570360_haz <- -0.065; label("Log hazard ratio of death for a VEGFA rs1570360 variant allele (unitless)") # Table 1 OS LASSO 'V1154' = -0.065; Results 'a 6% reduced risk of death'
   })
   model({
     # Linear predictor; h(t) = h0(t) * hr for the unreported baseline h0(t)
     # of a patient wild type at both loci.
-    lhr <- e_icam1_rs1799969_haz * SNP_ICAM1_RS1799969 + e_vegfa_rs1570360_haz * SNP_VEGFA_RS1570360
+    lhr <- cov_icam1_rs1799969_haz * SNP_ICAM1_RS1799969 + cov_vegfa_rs1570360_haz * SNP_VEGFA_RS1570360
     hr <- exp(lhr)
   })
 }

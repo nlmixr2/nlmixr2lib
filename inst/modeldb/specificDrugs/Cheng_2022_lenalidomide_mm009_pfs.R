@@ -78,9 +78,9 @@ Cheng_2022_lenalidomide_mm009_pfs <- function() {
     # random-effect standard deviations; nlmixr2 variance = omega^2.
     lte_haz <- log(28.03); label("Weibull scale Te at the reference covariates (week)") # Table 3: Te = 28.03 (RSE 16.1%)
     lalfa_haz <- log(7.31); label("Weibull shape p (unitless)") # Table 3: P = 7.31 (RSE 13.1%)
-    e_rcfb4mprotein_te_haz <- -0.03; label("Effect of the week-4 M-protein change on log(Te); per percentage point (1/%)") # Table 3: M-protein week 4 change on Te = -0.03 (RSE 8.3%); applied per percent, see covariateData notes
-    e_b2m_gt2p5_te_haz <- -0.53; label("Effect of baseline beta-2-microglobulin > 2.5 mg/L on log(Te) (unitless)") # Table 3: B2M > 2.5 mg/L on Te = -0.53 (RSE 24.0%); reference <= 2.5 (footnote d)
-    e_line2l_te_haz <- -0.30; label("Effect of exactly one prior anti-myeloma regimen on log(Te) (unitless)") # Table 3: Prior anti-myeloma regimen = 1 = -0.30 (RSE 40.8%); reference > 1 (footnote f)
+    cov_rcfb4mprotein_te_haz <- -0.03; label("Effect of the week-4 M-protein change on log(Te); per percentage point (1/%)") # Table 3: M-protein week 4 change on Te = -0.03 (RSE 8.3%); applied per percent, see covariateData notes
+    cov_b2m_gt2p5_te_haz <- -0.53; label("Effect of baseline beta-2-microglobulin > 2.5 mg/L on log(Te) (unitless)") # Table 3: B2M > 2.5 mg/L on Te = -0.53 (RSE 24.0%); reference <= 2.5 (footnote d)
+    cov_line2l_te_haz <- -0.30; label("Effect of exactly one prior anti-myeloma regimen on log(Te) (unitless)") # Table 3: Prior anti-myeloma regimen = 1 = -0.30 (RSE 40.8%); reference > 1 (footnote f)
 
     etalte_haz ~ 1.44 # Table 3: Omega(Te) = 1.2 (RSE 5.2%); 1.2^2
     etalalfa_haz ~ 0.64 # Table 3: Omega(p) = 0.8 (RSE 15.5%); 0.8^2
@@ -93,8 +93,8 @@ Cheng_2022_lenalidomide_mm009_pfs <- function() {
     pct_rcfb4_mprotein <- 100 * RCFB4_MPROTEIN
 
     # Table 3 footnote c.
-    te_haz <- exp(lte_haz + e_rcfb4mprotein_te_haz * pct_rcfb4_mprotein +
-      e_b2m_gt2p5_te_haz * b2m_gt2p5 + e_line2l_te_haz * LINE_2L + etalte_haz)
+    te_haz <- exp(lte_haz + cov_rcfb4mprotein_te_haz * pct_rcfb4_mprotein +
+      cov_b2m_gt2p5_te_haz * b2m_gt2p5 + cov_line2l_te_haz * LINE_2L + etalte_haz)
     alfa_haz <- exp(lalfa_haz + etalalfa_haz)
 
     # Monolix Weibull time-to-event: h(t) = (p / Te) * (t / Te)^(p - 1).

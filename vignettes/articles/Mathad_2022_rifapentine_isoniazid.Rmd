@@ -75,9 +75,9 @@ summarize every parameter and structural equation.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (HIV-negative postpartum CL/F) | `log(1.53)` L/h | Supplemental Table 1 (`1.53`, RSE 8%); Main Table 2 |
-| `e_preg_cl` (HIV-negative antepartum vs postpartum) | `log(1.20 / 1.53)` | Supplemental Table 1 (`1.20`, RSE 6% vs `1.53`) |
-| `e_hiv_pos_cl` (HIV-positive vs HIV-negative postpartum) | `log(1.60 / 1.53)` | Supplemental Table 1 (`1.60`, RSE 11% vs `1.53`) |
-| `e_hiv_pos_preg_cl` (HIV x pregnancy interaction) | `log((1.56 / 1.60) / (1.20 / 1.53))` | Supplemental Table 1 (`1.56`, RSE 7% for HIV+ antepartum) |
+| `cov_preg_cl` (HIV-negative antepartum vs postpartum) | `log(1.20 / 1.53)` | Supplemental Table 1 (`1.20`, RSE 6% vs `1.53`) |
+| `cov_hiv_pos_cl` (HIV-positive vs HIV-negative postpartum) | `log(1.60 / 1.53)` | Supplemental Table 1 (`1.60`, RSE 11% vs `1.53`) |
+| `cov_hiv_pos_preg_cl` (HIV x pregnancy interaction) | `log((1.56 / 1.60) / (1.20 / 1.53))` | Supplemental Table 1 (`1.56`, RSE 7% for HIV+ antepartum) |
 | `lvc` (parent V/F) | `log(29.4)` L | Supplemental Table 1 (`29.4`, RSE 4%) |
 | `lfdepot` (bioavailability F) | `fixed(log(1))` | Supplemental Table 1 (`1`, dagger footnote: fixed) |
 | `lmtt` (mean transit time) | `log(2.80)` h | Supplemental Table 1 (`2.80`, RSE 7%) |
@@ -100,7 +100,7 @@ summarize every parameter and structural equation.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (slow-acetylator CL/F) | `log(11.7)` L/h | Supplemental Table 2 (`11.7`, RSE 12%) |
-| `e_mix_fast_elim_cl` (fast vs slow log-ratio) | `log(40.8 / 11.7)` | Supplemental Table 2 (`40.8`, RSE 6% vs `11.7`) |
+| `cov_mix_fast_elim_cl` (fast vs slow log-ratio) | `log(40.8 / 11.7)` | Supplemental Table 2 (`40.8`, RSE 6% vs `11.7`) |
 | `lvc` (apparent volume V/F) | `log(85.6)` L | Supplemental Table 2 (`85.6`, RSE 6%) |
 | `lmtt` (mean transit time) | `log(1.16)` h | Supplemental Table 2 (`1.16`, RSE 11%) |
 | `Pslow_acetylator` (mixture proportion; applied via `MIX_FAST_ELIM`) | `0.706` (`P_fast = 0.294`) | Supplemental Table 2 (`0.706`, RSE 10%) |
@@ -730,7 +730,7 @@ stopifnot(max(abs(inh_pct_err)) < 15)
   `0` = non-pregnant/postpartum) covariate conventions without introducing
   unregistered stratum-specific parameter names, `lcl` is anchored at the
   HIV-negative postpartum reference (`1.53 L/h`) and three exact log-ratio
-  covariate parameters (`e_preg_cl`, `e_hiv_pos_cl`, `e_hiv_pos_preg_cl`)
+  covariate parameters (`cov_preg_cl`, `cov_hiv_pos_cl`, `cov_hiv_pos_preg_cl`)
   recover all four published clearances identically.
 - **Transit-compartment absorption chain.** The Supplemental Materials
   describe three transit compartments with estimated `MTT` for rifapentine

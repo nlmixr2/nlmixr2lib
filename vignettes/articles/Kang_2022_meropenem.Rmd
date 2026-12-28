@@ -81,11 +81,11 @@ table collects them.
 | `lvc` (V1) | log(2.4) L | Table 2, final model, V1 = 2.4 (RSE 38%); Equation 2 |
 | `lvp` (V2) | log(8.56) L | Table 2, final model, V2 = 8.56 (RSE 22%); Equation 3 |
 | `lq` (Q) | log(21.3) L/h | Table 2, final model, Q = 21.3 (RSE 17%); Equation 4 |
-| `e_crrt_cl` | 0.44 | Table 2, final model, theta_CRRT on CL = 0.44 (RSE 30%); Equation 1 |
+| `cov_crrt_cl` | 0.44 | Table 2, final model, theta_CRRT on CL = 0.44 (RSE 30%); Equation 1 |
 | `etalcl` | 0.19978 = log(0.471^2 + 1) | Table 2, IIV CL = 47.1 %CV |
 | `etalvp` | 0.17690 = log(0.44^2 + 1) | Table 2, IIV V2 = 44 %CV |
 | `propSd` | 0.473 | Table 2, residual unexplained variability = 47.3 %CV; Results, exponential error model |
-| `cl <- exp(lcl + etalcl) * e_crrt_cl^RRT_CRRT_STATUS` | | Equation 1: CL = 3.79 x 0.44^CRRT (CRRT = 1 when used, 0 otherwise) |
+| `cl <- exp(lcl + etalcl) * cov_crrt_cl^RRT_CRRT_STATUS` | | Equation 1: CL = 3.79 x 0.44^CRRT (CRRT = 1 when used, 0 otherwise) |
 | Two-compartment ODEs | | Results: "best fitted by a two-compartment model with IIV on CL and peripheral volume of distribution (V2)" |
 | `Cc ~ prop(propSd)` | | Results: "The RUV was best explained by an exponential error model" |
 

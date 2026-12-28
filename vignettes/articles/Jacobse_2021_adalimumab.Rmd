@@ -67,13 +67,13 @@ table below collects every parameter and structural equation in one place.
 | `ltlag` (`Lag time`, s.c. depot 1 absorption lag) | `log(0.075)` day (RSE 36.7%) | Table 3, Subcutaneous administration, 'Lag time (d)'; Figure 3E |
 | `lvc` (`Vc/F`, central volume of distribution, s.c. ref.) | `log(11.5)` L (RSE 8.02%) | Table 3, Structural model parameters, 'Volume of distribution central (L)' |
 | `lcl` (`CL/F`, clearance at 23 y, 70 kg, ADA 0, s.c. ref.) | `log(0.36)` L/day (RSE 4.31%) | Table 3, Structural model parameters, 'CL (L/d)' |
-| `e_age_cl` (CL-age power exponent) | `-0.70` (RSE 24.3%) | Table 3, Covariate relationships, 'CL-age exponent' & footnote a (centred at 23 years) |
-| `e_wt_cl` (CL-weight power exponent) | `0.68` (RSE 36.7%) | Table 3, Covariate relationships, 'CL-weight exponent' & footnote b (centred at 70 kg) |
-| `e_ada_titer_cl` (TITRE-slope on CL) | `0.064` per AU/mL (RSE 25.1%) | Table 3, 'TITRE-slope'; Methods 'Population PK modelling' |
+| `cov_age_cl` (CL-age power exponent) | `-0.70` (RSE 24.3%) | Table 3, Covariate relationships, 'CL-age exponent' & footnote a (centred at 23 years) |
+| `cov_wt_cl` (CL-weight power exponent) | `0.68` (RSE 36.7%) | Table 3, Covariate relationships, 'CL-weight exponent' & footnote b (centred at 70 kg) |
+| `cov_ada_titer_cl` (TITRE-slope on CL) | `0.064` per AU/mL (RSE 25.1%) | Table 3, 'TITRE-slope'; Methods 'Population PK modelling' |
 | `etalvc` (`omega^2` on `Vc`) | `0.069` (RSE 31.2%, shrinkage 0.56%) | Table 3, Interindividual variability |
-| `etae_ada_titer_cl` (`omega^2` on `TITRE-slope`) | `0.537` (RSE 37.1%, shrinkage 28.3%) | Table 3, Interindividual variability |
+| `etacov_ada_titer_cl` (`omega^2` on `TITRE-slope`) | `0.537` (RSE 37.1%, shrinkage 28.3%) | Table 3, Interindividual variability |
 | `propSd` (`sqrt(sigma^2)` proportional residual error) | `sqrt(0.054)` = `0.2324` (RSE 13.9%) | Table 3, Residual variability (`sigma^2 = 0.054`) |
-| `CL` covariate equation | `TVCL * (AGE/23)^e_age_cl * (WT/70)^e_wt_cl * (1 + TITRE_slope_i * ADA_TITER)` | Methods 'Population PK modelling' & Table 3 footnotes a-b |
+| `CL` covariate equation | `TVCL * (AGE/23)^cov_age_cl * (WT/70)^cov_wt_cl * (1 + TITRE_slope_i * ADA_TITER)` | Methods 'Population PK modelling' & Table 3 footnotes a-b |
 | Absorption and disposition ODEs | 1-cmt central fed by lagged `depot` + unlagged `depot2` (s.c.) and sequential-rate `depot3` (i.d.) | Figure 3E; Results 'PK of i.d. and s.c. adalimumab administration' |
 
 # Virtual cohort

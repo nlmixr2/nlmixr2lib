@@ -87,11 +87,11 @@ Cheng_2022_pomalidomide_mm007_pfs <- function() {
     # random-effect standard deviations; nlmixr2 variance = omega^2.
     lte_haz <- log(31.95); label("Weibull scale Te at the reference covariates (week)") # Table 3: Te = 31.95 (RSE 13.3%)
     lalfa_haz <- log(9.30); label("Weibull shape p (unitless)") # Table 3: P = 9.30 (RSE 14.7%)
-    e_rcfb4mprotein_te_haz <- -2.05; label("Effect of the week-4 fractional M-protein change on log(Te); per unit fraction (unitless)") # Table 3: M-protein week 4 change on Te = -2.05 (RSE 9.0%)
-    e_b2m_ge5p5_te_haz <- -0.90; label("Effect of baseline beta-2-microglobulin >= 5.5 mg/L on log(Te) (unitless)") # Table 3: B2M >= 5.5 mg/L on Te = -0.90 (RSE 14.7%)
-    e_b2m_3p5to5p5_te_haz <- -0.42; label("Effect of baseline beta-2-microglobulin 3.5 to < 5.5 mg/L on log(Te) (unitless)") # Table 3: B2M >= 3.5 and < 5.5 mg/L on Te = -0.42 (RSE 27.2%)
-    e_ecog0_te_haz <- -0.31; label("Effect of ECOG = 0 on log(Te) (unitless)") # Table 3: ECOG = 0 on Te = -0.31 (RSE 32.2%); reference ECOG > 0 (footnote e)
-    e_line2l_te_haz <- -0.32; label("Effect of exactly one prior anti-myeloma regimen on log(Te) (unitless)") # Table 3: Prior anti-myeloma regimen = 1 = -0.32 (RSE 32.4%); reference > 1 (footnote f)
+    cov_rcfb4mprotein_te_haz <- -2.05; label("Effect of the week-4 fractional M-protein change on log(Te); per unit fraction (unitless)") # Table 3: M-protein week 4 change on Te = -2.05 (RSE 9.0%)
+    cov_b2m_ge5p5_te_haz <- -0.90; label("Effect of baseline beta-2-microglobulin >= 5.5 mg/L on log(Te) (unitless)") # Table 3: B2M >= 5.5 mg/L on Te = -0.90 (RSE 14.7%)
+    cov_b2m_3p5to5p5_te_haz <- -0.42; label("Effect of baseline beta-2-microglobulin 3.5 to < 5.5 mg/L on log(Te) (unitless)") # Table 3: B2M >= 3.5 and < 5.5 mg/L on Te = -0.42 (RSE 27.2%)
+    cov_ecog0_te_haz <- -0.31; label("Effect of ECOG = 0 on log(Te) (unitless)") # Table 3: ECOG = 0 on Te = -0.31 (RSE 32.2%); reference ECOG > 0 (footnote e)
+    cov_line2l_te_haz <- -0.32; label("Effect of exactly one prior anti-myeloma regimen on log(Te) (unitless)") # Table 3: Prior anti-myeloma regimen = 1 = -0.32 (RSE 32.4%); reference > 1 (footnote f)
 
     etalte_haz ~ 0.8836 # Table 3: Omega(Te) = 0.94 (RSE 4.8%); 0.94^2
     etalalfa_haz ~ 0.9604 # Table 3: Omega(p) = 0.98 (RSE 10.1%); 0.98^2
@@ -103,9 +103,9 @@ Cheng_2022_pomalidomide_mm007_pfs <- function() {
     if (B2M >= 3.5 && B2M < 5.5) b2m_3p5to5p5 <- 1
 
     # Table 3 footnote b.
-    te_haz <- exp(lte_haz + e_rcfb4mprotein_te_haz * RCFB4_MPROTEIN +
-      e_b2m_ge5p5_te_haz * b2m_ge5p5 + e_b2m_3p5to5p5_te_haz * b2m_3p5to5p5 +
-      e_ecog0_te_haz * (1 - ECOG_GE1) + e_line2l_te_haz * LINE_2L + etalte_haz)
+    te_haz <- exp(lte_haz + cov_rcfb4mprotein_te_haz * RCFB4_MPROTEIN +
+      cov_b2m_ge5p5_te_haz * b2m_ge5p5 + cov_b2m_3p5to5p5_te_haz * b2m_3p5to5p5 +
+      cov_ecog0_te_haz * (1 - ECOG_GE1) + cov_line2l_te_haz * LINE_2L + etalte_haz)
     alfa_haz <- exp(lalfa_haz + etalalfa_haz)
 
     # Monolix Weibull time-to-event: h(t) = (p / Te) * (t / Te)^(p - 1).

@@ -77,13 +77,13 @@ Gupta_2022b_mobocertinib_dose_reduction <- function() {
     # direction, so beta = -log(0.994) / 753. Read literally as 160 vs 120 mg
     # the sign flips; either way the effect is null (hr 1.006 or 0.994 per
     # 753 nM*h/day).
-    e_cav_haz <- 7.992e-6; label("Log hazard ratio for a first dose reduction per 1 nM*h/day of time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(0.994)/753 from the Results hazard ratio 0.994 (95% CI 0.797-1.24), p = 0.959, for the 753 nM*h/day exposure change
+    cov_cav_haz <- 7.992e-6; label("Log hazard ratio for a first dose reduction per 1 nM*h/day of time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(0.994)/753 from the Results hazard ratio 0.994 (95% CI 0.797-1.24), p = 0.959, for the 753 nM*h/day exposure change
   })
 
   model({
     # Under proportional hazards hr is constant in time: h(t) = h0(t) * hr for
     # the unreported nonparametric baseline h0(t) at zero exposure.
-    lhr <- e_cav_haz * CAV
+    lhr <- cov_cav_haz * CAV
     hr <- exp(lhr)
   })
 }

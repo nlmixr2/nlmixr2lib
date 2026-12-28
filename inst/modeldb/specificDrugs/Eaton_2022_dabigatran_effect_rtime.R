@@ -55,8 +55,8 @@ Eaton_2022_dabigatran_effect_rtime <- function() {
     lq  <- log(0.33);  label("Intercompartmental clearance standardised to 70 kg (L/min)")  # Eaton 2022 Table 1: Qstd = 0.33 L/min/70 kg (95% CI 0.291-0.349)
     lvp <- log(30.1);  label("Peripheral volume of distribution standardised to 70 kg (L)") # Eaton 2022 Table 1: V2std = 30.1 L/70 kg (95% CI 25.9-38.7)
 
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
 
     # -----------------------------------------------------------------
     # Dabigatran pharmacodynamics -- sigmoid Emax on R-time driven by the
@@ -69,7 +69,7 @@ Eaton_2022_dabigatran_effect_rtime <- function() {
     hill  <- 0.80;            label("Hill coefficient of the concentration-response curve (unitless)")   # Eaton 2022 Table 3: N = 0.80 (95% CI 0.72-0.86); supplement HILL = THETA (natural scale), CE**HILL
 
     lke0     <- log(log(2) / 2.04); label("Effect-compartment equilibration rate constant ke0 (1/min)") # Eaton 2022 Table 3: T1/2keo = 2.04 min (95% CI 1.28-2.47) -> ke0 = ln(2)/2.04
-    e_wt_ke0 <- fixed(-0.25);       label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
+    cov_wt_ke0 <- fixed(-0.25);       label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
 
     # -----------------------------------------------------------------
     # Between-subject variability (omega^2 = (%BSV/100)^2; see the ACT model
@@ -99,11 +99,11 @@ Eaton_2022_dabigatran_effect_rtime <- function() {
   })
   model({
     # 1. Individual parameters, allometrically scaled to the 70 kg standard.
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q   <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    ke0 <- exp(lke0 + etalke0) * (WT / 70)^e_wt_ke0
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q   <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    ke0 <- exp(lke0 + etalke0) * (WT / 70)^cov_wt_ke0
 
     e0   <- exp(le0)
     emax <- exp(lemax)

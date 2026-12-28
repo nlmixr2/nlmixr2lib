@@ -15,7 +15,7 @@ Li_2019_pretomanid_QTcN <- function() {
     "+ slope_pretomanid * CP_PRETOMANID_UGML",
     "+ slope_bedaquiline_m2 * CP_BEDAQUILINE_M2_UGML",
     "+ slope_moxifloxacin * CP_MOXIFLOXACIN_UGML + eps,",
-    "intercept = secular_trend + e_qtc_bl_e0 * (QTC_BL - 405) + eta,",
+    "intercept = secular_trend + cov_qtc_bl_e0 * (QTC_BL - 405) + eta,",
     "secular_trend = pmax_secular * (1 - exp(-k_secular * w)),",
     "where w is the week of treatment (model time t), QTC_BL is the",
     "subject's baseline QTcN centred on the cohort median of 405 ms,",
@@ -110,7 +110,7 @@ Li_2019_pretomanid_QTcN <- function() {
       source_name = "concentration_moxifloxacin (Li 2019 Eq. for DeltaQTc)"
     ),
     QTC_BL = list(
-      description = "Subject's pre-treatment baseline QTcN (the population-specific corrected QT interval, QT / RR^0.42), treated as a time-fixed per-subject covariate. Enters the intercept through the centred term e_qtc_bl_e0 * (QTC_BL - 405). Set QTC_BL = 405 ms (the cohort median baseline QTcN) for the typical subject; the centred term then collapses to 0.",
+      description = "Subject's pre-treatment baseline QTcN (the population-specific corrected QT interval, QT / RR^0.42), treated as a time-fixed per-subject covariate. Enters the intercept through the centred term cov_qtc_bl_e0 * (QTC_BL - 405). Set QTC_BL = 405 ms (the cohort median baseline QTcN) for the typical subject; the centred term then collapses to 0.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -120,7 +120,7 @@ Li_2019_pretomanid_QTcN <- function() {
         "start, and day-1 predose; Li 2019 Methods 'Data'). The",
         "paper centred the baseline on its median; the median",
         "baseline QTcN was 405 ms (Li 2019 Results 'Model development",
-        "and final model'). The coefficient e_qtc_bl_e0 = -0.305 is",
+        "and final model'). The coefficient cov_qtc_bl_e0 = -0.305 is",
         "negative (regression-to-the-mean shrinkage: subjects with a",
         "higher-than-median baseline have a smaller predicted",
         "DeltaQTc). For the Fridericia and Bazett corrections the",
@@ -207,7 +207,7 @@ Li_2019_pretomanid_QTcN <- function() {
     # Li 2019 Table 1 QTcN 'Slope_moxifloxacin [ms/(ug/ml)]' = 2.60
     # (90% CI 1.66, 3.54).
 
-    e_qtc_bl_e0 <- -0.305
+    cov_qtc_bl_e0 <- -0.305
     label("Effect of centred baseline QTcN on the intercept; additive (ms/ms)")
     # Li 2019 Table 1 QTcN 'Slope_baseline' = -0.305 (90% CI -0.342,
     # -0.268). Multiplies (QTC_BL - 405), the median-centred baseline.
@@ -261,7 +261,7 @@ Li_2019_pretomanid_QTcN <- function() {
 
     # Intercept: secular trend + median-centred baseline effect +
     # between-subject random intercept (Li 2019 Eq. for intercept).
-    intercept <- e0 + secular + e_qtc_bl_e0 * qtc_bl_centered + etae0
+    intercept <- e0 + secular + cov_qtc_bl_e0 * qtc_bl_centered + etae0
 
     # Additive concentration-DeltaQTc effects of the three retained
     # drugs (Li 2019 Eq. for DeltaQTc; interaction terms dropped).

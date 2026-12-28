@@ -133,9 +133,9 @@ Ketema_2021_benzathine_benzylpenicillin_g <- function() {
     # Allometric exponents carried a priori from the Hand 2019 structural model
     # (Methods: 'This model incorporated allometric scaling (to standard weight
     # of 70kg)'); not estimated.
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F; applied a priori (unitless)") # Hand 2019 structural model: exponent 1 on V
-    e_ffm_kel <- fixed(-0.25)
+    cov_ffm_kel <- fixed(-0.25)
     label("Allometric exponent of fat-free mass on kel; applied a priori (unitless)") # Hand 2019 structural model: exponent -1/4 on kel
 
     # ==========================================================================
@@ -185,8 +185,8 @@ Ketema_2021_benzathine_benzylpenicillin_g <- function() {
   model({
     ffmRef <- 70 # kg -- Table 1 reports kel and V/F per 70 kg
 
-    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^e_ffm_vc
-    kel <- exp(lkel) * (FFM / ffmRef)^e_ffm_kel
+    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^cov_ffm_vc
+    kel <- exp(lkel) * (FFM / ffmRef)^cov_ffm_kel
 
     thalf_abs1 <- exp(lthalf_abs1 + etalthalf_abs1)
     thalf_abs2 <- exp(lthalf_abs2 + etalthalf_abs2)

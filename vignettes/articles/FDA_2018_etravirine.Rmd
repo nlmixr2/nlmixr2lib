@@ -74,10 +74,10 @@ collects them. All page numbers refer to the review PDF.
 | `ld1` (D1, zero-order input duration) | log(2.29 h) | Table 13 |
 | `ltlag` (TLAG) | log(0.292 h) | Table 13 |
 | `lfdepot` (F1, whole tablet) | log(1), fixed | reference level; "assumed a bioavailability of 1", p. 18 |
-| `e_wt_cl` | 0.75, fixed | Table 13 'Allometric exponent: WT on CL/F' |
-| `e_wt_vc` | 1, fixed | Table 13 'Allometric exponent: WT on V/F' |
+| `cov_wt_cl` | 0.75, fixed | Table 13 'Allometric exponent: WT on CL/F' |
+| `cov_wt_vc` | 1, fixed | Table 13 'Allometric exponent: WT on V/F' |
 | reference weight 70 kg | n/a | AUC equation, p. 16: CL x (WT/70)^0.75 |
-| `e_form_dispersed_fdepot` | log(0.63) | Table 13 'Dispersed F1 relative to swallowed whole (%)' = 63 |
+| `cov_form_dispersed_fdepot` | log(0.63) | Table 13 'Dispersed F1 relative to swallowed whole (%)' = 63 |
 | `etalcl` | 0.0940 | Table 13 IIV 'CL/F (%)' = 31.4 |
 | `etalka` | 0.9478 | Table 13 IIV 'KA (%)' = 125.7 |
 | `etalfdepot` | 0.1646 | Table 13 IIV 'F1 (%)' = 42.3 |

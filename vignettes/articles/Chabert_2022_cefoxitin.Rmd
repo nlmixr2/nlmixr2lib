@@ -74,12 +74,12 @@ all parameter values and structural equations for audit.
 |---|---|---|
 | `lvc` (`Vpop`) | `fixed(log(12))` (12 L) | Additional file 2 (Table S2): `Vpop (L) = 12 (fixed)`; Results ('Cefoxitin administration and PK'): fixed at 12 L per Isla et al. (2012) after free estimation yielded 19.5 L (SE 59%) |
 | `lcl` (`CLpop`) | `log(10)` (10 L/h) | Additional file 2 (Table S2): `CLpop (L/h) = 10` (RSE 11.7%) |
-| `e_crcl_cl` (`beta_CCR_IBW`) | `1.09` | Additional file 2 (Table S2): `beta_CCR_IBW = 1.09` (value `0.153` printed in RSE% column) |
+| `cov_crcl_cl` (`beta_CCR_IBW`) | `1.09` | Additional file 2 (Table S2): `beta_CCR_IBW = 1.09` (value `0.153` printed in RSE% column) |
 | `lcl_crrt` (`CLRRT`) | `log(2.38)` (2.38 L/h) | Additional file 2 (Table S2): `CLRRT (L/h) = 2.38` (RSE 8.82%); Results: equivalent to `CCRIBW = 27 mL/min` |
 | `etalvc` (`omega_V^2`) | `1.12^2 = 1.2544` | Additional file 2 (Table S2): `omega_V = 1.12` (log-scale SD, RSE 32.4%; Monolix parameterization) |
 | `etalcl` (`omega_CLpop^2`) | `0.558^2 = 0.311364` | Additional file 2 (Table S2): `omega_CLpop = 0.558` (log-scale SD, RSE 15.5%; applies to non-RRT clearance only) |
 | `propSd` (`beta`) | `0.361` | Additional file 2 (Table S2): proportional residual error `beta = 0.361` (RSE 11.4%) |
-| `cl_off <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl` | n/a | Additional file 2 (Table S2, footnote 1): `CL = CLpop * (CCRIBW / 100)^beta_CCR_IBW` in patients without RRT |
+| `cl_off <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl` | n/a | Additional file 2 (Table S2, footnote 1): `CL = CLpop * (CCRIBW / 100)^beta_CCR_IBW` in patients without RRT |
 | `cl_on <- exp(lcl_crrt)` | n/a | Additional file 2 (Table S2, footnote 1): `CL = CLRRT` in patients with RRT; absence of IIV on `CLRRT` confirmed by `omega_CLpop` label, Additional file 6 (Figure S4), and Figure 2 |
 | `cl <- cl_off * (1 - RRT_CRRT_STATUS) + cl_on * RRT_CRRT_STATUS` | n/a | Additional file 2 (Table S2, footnote 1): piecewise clearance by RRT status |
 | `vc <- exp(lvc + etalvc)` | n/a | Additional file 2 (Table S2): log-normal IIV on central volume |

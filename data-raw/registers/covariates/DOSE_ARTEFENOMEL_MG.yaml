@@ -25,7 +25,7 @@ source_aliases:
   from: bullet
 - alias: DOSELEVEL
   note: '`DOSELEVEL` -- Burgert 2021 Supplemental Data Set S1 (OZ439 Monolix model;
-    studied doses 100, 200 and 500 mg; enters as `(DOSE_ARTEFENOMEL_MG / 200)^e_dose_cl`
+    studied doses 100, 200 and 500 mg; enters as `(DOSE_ARTEFENOMEL_MG / 200)^cov_dose_cl`
     on apparent clearance, with the Monolix reference the 200 mg balanced-design median
     rather than the 500 mg reference the McCarthy / Andrews models use).'
   from: bullet

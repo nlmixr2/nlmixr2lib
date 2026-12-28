@@ -157,12 +157,12 @@ FDA_2017_eslicarbazepine <- function() {
     lvc <- log(62.6) ; label("Apparent volume of distribution for a 74.4 kg male (L)")  # Table 2, p. 6 and Equation 2, p. 5: 'V/F: Apparent volume of distribution (L)' = 62.6 (2.30 %SEM)
 
     # ----- Covariate effects on CL/F -----
-    e_wt_cl <- 0.291 ; label("Power exponent of body weight normalized to 74.4 kg on apparent clearance (unitless)")  # Table 2, p. 6 and Equation 1, p. 5: 'CL/F: Power of weight effect on CL' = 0.291 (21.9 %SEM)
-    e_sexf_cl <- -0.240 ; label("Additive shift in apparent clearance for females versus males (L/h)")  # Table 2, p. 6 and Equation 1, p. 5: 'CL/F: Additive shift for female gender on CL (L/h)' = -0.240 (26.6 %SEM)
+    cov_wt_cl <- 0.291 ; label("Power exponent of body weight normalized to 74.4 kg on apparent clearance (unitless)")  # Table 2, p. 6 and Equation 1, p. 5: 'CL/F: Power of weight effect on CL' = 0.291 (21.9 %SEM)
+    cov_sexf_cl <- -0.240 ; label("Additive shift in apparent clearance for females versus males (L/h)")  # Table 2, p. 6 and Equation 1, p. 5: 'CL/F: Additive shift for female gender on CL (L/h)' = -0.240 (26.6 %SEM)
 
     # ----- Covariate effects on V/F -----
-    e_wt_vc <- 0.718 ; label("Power exponent of body weight normalized to 74.4 kg on apparent volume (unitless)")  # Table 2, p. 6 and Equation 2, p. 5: 'V/F: Power of weight effect on V' = 0.718 (15.9 %SEM)
-    e_sexf_vc <- -7.76 ; label("Additive shift in apparent volume for females versus males (L)")  # Table 2, p. 6 and Equation 2, p. 5: 'V/F: Additive shift for female gender on V (L)' = -7.76 (26.8 %SEM)
+    cov_wt_vc <- 0.718 ; label("Power exponent of body weight normalized to 74.4 kg on apparent volume (unitless)")  # Table 2, p. 6 and Equation 2, p. 5: 'V/F: Power of weight effect on V' = 0.718 (15.9 %SEM)
+    cov_sexf_vc <- -7.76 ; label("Additive shift in apparent volume for females versus males (L)")  # Table 2, p. 6 and Equation 2, p. 5: 'V/F: Additive shift for female gender on V (L)' = -7.76 (26.8 %SEM)
 
     # ----- Interindividual variability -----
     # Table 2 reports IIV as %CV; log-scale variance omega^2 = log(1 + CV^2).
@@ -187,8 +187,8 @@ FDA_2017_eslicarbazepine <- function() {
   model({
     # Individual PK parameters (Equations 1 and 2, p. 5)
     ka <- exp(lka + etalka)
-    cl <- (exp(lcl) * (WT / 74.4)^e_wt_cl + e_sexf_cl * SEXF) * exp(etalcl)
-    vc <- (exp(lvc) * (WT / 74.4)^e_wt_vc + e_sexf_vc * SEXF) * exp(etalvc)
+    cl <- (exp(lcl) * (WT / 74.4)^cov_wt_cl + cov_sexf_cl * SEXF) * exp(etalcl)
+    vc <- (exp(lvc) * (WT / 74.4)^cov_wt_vc + cov_sexf_vc * SEXF) * exp(etalvc)
 
     kel <- cl / vc
 

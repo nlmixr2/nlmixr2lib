@@ -80,7 +80,7 @@ the figures by the maintainers.
 | `lka` (ka) | 0.207 1/h | -- | Data Set S1 (OZ439_pop) |
 | `ld1` (Tk0) | -- | 1.47 h | Data Set S1 (MMV048_pop) |
 | `lcl` (CL/F) | 57.6 L/h @ 200 mg | 1.15 L/h | Data Set S1 |
-| `e_dose_cl` | -0.371 | -- | Data Set S1 ('beta_CL_tDOSELEVEL') |
+| `cov_dose_cl` | -0.371 | -- | Data Set S1 ('beta_CL_tDOSELEVEL') |
 | `lvc` (V1) | 139 L | 163 L | Data Set S1 |
 | `lq` (Q) | 9.89 L/h | 29.2 L/h | Data Set S1 |
 | `lvp` (V2) | 768 L | 117 L | Data Set S1 |
@@ -164,7 +164,7 @@ oz_auc <- function(dose) {
   ) |>
     dplyr::mutate(DOSE_ARTEFENOMEL_MG = dose)
   s <- as.data.frame(rxode2::rxSolve(oz_typ, ev, returnType = "data.frame"))
-  clf <- exp(p_oz[["lcl"]] + p_oz[["e_dose_cl"]] * log(dose / 200))
+  clf <- exp(p_oz[["lcl"]] + p_oz[["cov_dose_cl"]] * log(dose / 200))
   c(auc = trap(s$time, s$Cc), expected = dose / clf)
 }
 mmv_typ <- rxode2::zeroRe(mmv)

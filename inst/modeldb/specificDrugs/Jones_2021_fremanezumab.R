@@ -80,8 +80,8 @@ Jones_2021_fremanezumab <- function() {
     lfdepot <- fixed(log(1));     label("Apparent SC bioavailability (fraction)")                            # Jones 2021 Table 1 col 2: F1 = Apparent (F1 = 1); ALAG1 removed
 
     # Estimated allometric body-weight exponents normalized to 71 kg (Jones 2021 Table 1 col 2)
-    e_wt_cl <- 0.245;             label("Power exponent of body weight on CL (unitless)")                    # Jones 2021 Table 1 col 2: CL allometric exponent = 0.245 (32.7 %RSE)
-    e_wt_vc <- 1.20;              label("Power exponent of body weight on Vc (unitless)")                    # Jones 2021 Table 1 col 2: Vc allometric exponent = 1.20 (32.7 %RSE)
+    cov_wt_cl <- 0.245;             label("Power exponent of body weight on CL (unitless)")                    # Jones 2021 Table 1 col 2: CL allometric exponent = 0.245 (32.7 %RSE)
+    cov_wt_vc <- 1.20;              label("Power exponent of body weight on Vc (unitless)")                    # Jones 2021 Table 1 col 2: Vc allometric exponent = 1.20 (32.7 %RSE)
 
     # Inter-individual variability (log-normal; diagonal Omega, no off-diagonal
     # covariance estimated; IIV on ka was not estimable from sparse absorption
@@ -100,8 +100,8 @@ Jones_2021_fremanezumab <- function() {
   model({
     # Individual structural PK parameters (allometric weight scaling on CL and Vc only;
     # Q and Vp fixed to adult values from Fiedler-Kelly 2019 without weight scaling)
-    cl     <- exp(lcl + etalcl) * (WT / 71)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 71)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 71)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 71)^cov_wt_vc
     ka     <- exp(lka)
     q      <- exp(lq)
     vp     <- exp(lvp)

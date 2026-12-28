@@ -208,9 +208,9 @@ Fang_2021_linezolid <- function() {
     lfdepot <- log(0.731); label("Oral bioavailability (fraction)") # Table 3 TVF = 0.731 (RSE 9%); Table S4 thetaF = 0.731
     lcl_nonrenal <- log(3.07); label("Non-renal clearance at WBC = 0 (L/h)") # Table 3 TVCL = 3.07 L/h (RSE 12%); Table S4 thetaCL = 3.07
     lcl_renal <- log(2.37); label("Renal clearance at CRCL = 73 mL/min (L/h)") # Table 3 'CrCL on CL' = 2.37 (RSE 15%); Table S4 theta1 = 2.37
-    e_wbc_cl <- 0.559; label("Additive clearance per WBC/9.63 (L/h)") # Table 3 'WBC on CL' = 0.559 (RSE 23%); Table S4 theta2 = 0.559
+    cov_wbc_cl <- 0.559; label("Additive clearance per WBC/9.63 (L/h)") # Table 3 'WBC on CL' = 0.559 (RSE 23%); Table S4 theta2 = 0.559
     lvc <- log(93.1); label("Volume of distribution at ALB = 0 (L)") # Table 3 TVV = 93.1 L (RSE 15%); Table S4 thetaV = 93.1
-    e_alb_vc <- -1.33; label("ALB slope on V (L/(g/L))") # Table 3 'ALB on V' = -1.33 (RSE 26%); Table S4 theta3 = -1.33
+    cov_alb_vc <- -1.33; label("ALB slope on V (L/(g/L))") # Table 3 'ALB on V' = -1.33 (RSE 26%); Table S4 theta3 = -1.33
 
     # Exponential BSV; Table 3 footnote: BSV = sqrt(exp(omega^2) - 1), so
     # omega^2 = log(1 + CV^2). No BSV on KA or F (Results).
@@ -223,10 +223,10 @@ Fang_2021_linezolid <- function() {
   model({
     # Fang 2021 Eq. 3 form: CL = THETA_CL + THETA_1 * CrCL/73 + THETA_2 * WBC/9.63
     cl_renal <- exp(lcl_renal) * (CRCL / 73)
-    cl_nonrenal <- exp(lcl_nonrenal) + e_wbc_cl * (WBC / 9.63)
+    cl_nonrenal <- exp(lcl_nonrenal) + cov_wbc_cl * (WBC / 9.63)
     cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     # Fang 2021 Eq. 4 form: V = THETA_V + THETA_3 * ALB
-    vc <- (exp(lvc) + e_alb_vc * ALB) * exp(etalvc)
+    vc <- (exp(lvc) + cov_alb_vc * ALB) * exp(etalvc)
     ka <- exp(lka)
 
     kel <- cl / vc

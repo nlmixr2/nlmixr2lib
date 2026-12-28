@@ -567,7 +567,7 @@ difference from the arithmetic means across piglets, all well within 0.75 SD):
   (plateaus near $-4.3$ and $-4.9$ $\log_{10}$ CFU/mL) and all five per-strain
   target rows in Table 2 confirm that Table 2 $E_{\max}$ is the saturating
   plateau, so the canonical plateau form
-  $E = e_0 + (e_{\max} - e_0) \cdot C_e^{\mathrm{hill}} / (\mathrm{EC}_{50}^{\mathrm{hill}} + C_e^{\mathrm{hill}})$
+  $E = e_0 + (cov_{\max} - e_0) \cdot C_e^{\mathrm{hill}} / (\mathrm{EC}_{50}^{\mathrm{hill}} + C_e^{\mathrm{hill}})$
   is implemented.
 * **Species-level mean PD models**: Table 2 reports per-strain fits for two
   *P. multocida* strains and three *H. parasuis* strains together with bold

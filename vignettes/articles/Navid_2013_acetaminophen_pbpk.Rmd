@@ -71,7 +71,7 @@ comment pointing to its source location. The main structural values:
 | Glucuronidation `vmax_glu_hrkg` / `km_glu` | 0.97 mmol/h/kg / 6.89 mmol/L | Table 2 (Reith et al. 2009) |
 | Sulfation `vmax_sulf_hrkg` / `km_sulf` | 0.011 mmol/h/kg / 0.097 mmol/L | Table 2 (Reith et al. 2009) |
 | CYP oxidation `vmax_ox_hrkg` / `km_ox` | 0.035 mmol/h/kg / 0.28 mmol/L | Table 2 (Mitchell et al. 1973; Km Reith et al. 2009) |
-| Renal extraction `e_kidney` | 0.02 | Table 2 (Larson 2007); Eq 4 |
+| Renal extraction `cov_kidney` | 0.02 | Table 2 (Larson 2007); Eq 4 |
 | Oral bioavailability `f_oral` | 0.79 | Normal APAP metabolism section (Ameer et al. 1983) |
 | NAPQI-GSH constant `kii` | 1.92e6 mL/(mmol min) | Table 2 (Coles et al. 1988) |
 | GSH regeneration `f_gsh` | 0.0026 /min | Table 2 (Rumack 2002); Eq 6 |

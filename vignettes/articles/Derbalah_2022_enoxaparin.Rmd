@@ -67,7 +67,7 @@ str(.mod_meta$meta$population)
 | `lcl` | log(4.09), dL/h at 20 kg FFM | Table 2 thetaCL; Supplement 3 `theta[1]` |
 | `lvc` | log(34.3), dL at 20 kg FFM | Table 2 thetaV; Supplement 3 `theta[2]` |
 | `lka` | log(0.659) fixed, 1/h | Table 2 thetaka "FIX"; Supplement 2 `$THETA(3)` |
-| `e_ffm_cl` | 0.712 | Table 2 allometric exponent thetaCL,FFM |
+| `cov_ffm_cl` | 0.712 | Table 2 allometric exponent thetaCL,FFM |
 | `vc_eta_scale` | 1.44 | Supplement 3 `theta[5]`; Supplement 2 `V = TVV*EXP(ETA(1)*THETA(5))` |
 | `etalcl` | variance 0.0513 (CV 22.9%) | Supplement 3 omega; Table 2 omegaCL |
 | `etalka` | variance 0.292 (CV 58.2%) | Supplement 3 omega; Table 2 omegaka |

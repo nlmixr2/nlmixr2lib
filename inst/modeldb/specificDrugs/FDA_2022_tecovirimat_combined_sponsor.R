@@ -71,17 +71,17 @@ FDA_2022_tecovirimat_combined_sponsor <- function() {
     lvp     <- log(145)   ; label("Peripheral volume of distribution V2 at WT = 82.9 kg (L)")                           # Table 17 row 'V2 (L)' = 145 (RSE 10.5%)
 
     # Fixed theory-based allometric exponents -- Section 3.3.1 (review p. 51) and Table 17 (review p. 53)
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on CL and CL2 (unitless)") # Section 3.3.1 p. 51 and Table 17
-    e_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent of body weight on Vc and V2 (unitless)")  # Section 3.3.1 p. 51 and Table 17
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on CL and CL2 (unitless)") # Section 3.3.1 p. 51 and Table 17
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent of body weight on Vc and V2 (unitless)")  # Section 3.3.1 p. 51 and Table 17
 
     # Route- and dose-category effects on CL (Dose Category 1; reference: IV or Oral dose < 200 mg) -- Table 17
-    e_dose_iv_cl   <- log(1.08)  ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)")   # Table 17 row 'IV dose >= 200 mg' = x 1.08 (13.9 L/h, RSE 14.8%)
-    e_dose_oral_cl <- log(0.864) ; label("Log-additive effect of oral dose >= 200 mg on CL (unitless)") # Table 17 row 'Oral dose >= 200 mg' = x 0.864 (11.1 L/h, RSE 11%)
+    cov_dose_iv_cl   <- log(1.08)  ; label("Log-additive effect of IV dose >= 200 mg on CL (unitless)")   # Table 17 row 'IV dose >= 200 mg' = x 1.08 (13.9 L/h, RSE 14.8%)
+    cov_dose_oral_cl <- log(0.864) ; label("Log-additive effect of oral dose >= 200 mg on CL (unitless)") # Table 17 row 'Oral dose >= 200 mg' = x 0.864 (11.1 L/h, RSE 11%)
 
     # Route- and dose-category effects on CL2 (Dose Category 2; reference: IV dose > 200 mg) -- Table 17
-    e_dose_iv_le200_q   <- log(0.742) ; label("Log-additive effect of IV dose <= 200 mg on CL2 (unitless)")   # Table 17 row 'IV dose <= 200 mg' = x 0.742 (11.1 L/h, RSE 18.6%)
-    e_dose_oral_gt200_q <- log(0.614) ; label("Log-additive effect of oral dose > 200 mg on CL2 (unitless)")  # Table 17 row 'Oral dose > 200 mg' = x 0.614 (9.15 L/h, RSE 23.8%)
-    e_dose_oral_le200_q <- log(0.561) ; label("Log-additive effect of oral dose <= 200 mg on CL2 (unitless)") # Table 17 row 'Oral dose <= 200 mg' = x 0.561 (8.36 L/h, RSE 22.9%)
+    cov_dose_iv_le200_q   <- log(0.742) ; label("Log-additive effect of IV dose <= 200 mg on CL2 (unitless)")   # Table 17 row 'IV dose <= 200 mg' = x 0.742 (11.1 L/h, RSE 18.6%)
+    cov_dose_oral_gt200_q <- log(0.614) ; label("Log-additive effect of oral dose > 200 mg on CL2 (unitless)")  # Table 17 row 'Oral dose > 200 mg' = x 0.614 (9.15 L/h, RSE 23.8%)
+    cov_dose_oral_le200_q <- log(0.561) ; label("Log-additive effect of oral dose <= 200 mg on CL2 (unitless)") # Table 17 row 'Oral dose <= 200 mg' = x 0.561 (8.36 L/h, RSE 22.9%)
 
     # Inter-individual variability -- Table 17 column 'BSV Estimate (%)'
     # Converted from %CV to log-normal variance via omega^2 = log((CV/100)^2 + 1)
@@ -111,10 +111,10 @@ FDA_2022_tecovirimat_combined_sponsor <- function() {
     fdepot <- exp(lfdepot + etalfdepot)
     tlag   <- exp(ltlag + etaltlag)
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + e_dose_iv_cl * iv_ge200 + e_dose_oral_cl * oral_ge200 + etalcl) * (WT / 82.9)^e_wt_cl_q
-    vc     <- exp(lvc + etalvc) * (WT / 82.9)^e_wt_vc_vp
-    q      <- exp(lq + e_dose_iv_le200_q * iv_le200 + e_dose_oral_gt200_q * oral_gt200 + e_dose_oral_le200_q * oral_le200 + etalq) * (WT / 82.9)^e_wt_cl_q
-    vp     <- exp(lvp + etalvp) * (WT / 82.9)^e_wt_vc_vp
+    cl     <- exp(lcl + cov_dose_iv_cl * iv_ge200 + cov_dose_oral_cl * oral_ge200 + etalcl) * (WT / 82.9)^cov_wt_cl_q
+    vc     <- exp(lvc + etalvc) * (WT / 82.9)^cov_wt_vc_vp
+    q      <- exp(lq + cov_dose_iv_le200_q * iv_le200 + cov_dose_oral_gt200_q * oral_gt200 + cov_dose_oral_le200_q * oral_le200 + etalq) * (WT / 82.9)^cov_wt_cl_q
+    vp     <- exp(lvp + etalvp) * (WT / 82.9)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

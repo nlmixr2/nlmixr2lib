@@ -66,12 +66,12 @@ Ding_2020_pyrazinamide <- function() {
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (fraction)") # Table S4 F = 100% fix
 
-    e_ast_cl <- -0.0036
+    cov_ast_cl <- -0.0036
     label("Exponential coefficient of AST on CL/F, per U/L above 30 U/L (1/(U/L))") # Table S4 'AST on CL (%)' = -0.36 (RSE 27.6%), i.e. -0.36% per U/L
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # Methods Eq. 2
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F (unitless)") # Methods Eq. 3
 
     # IIV: Table S4 prints 100*sqrt(omega^2) (Table 1 convention), so
@@ -88,8 +88,8 @@ Ding_2020_pyrazinamide <- function() {
 
   model({
     # 1. Individual parameters
-    cl <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl * exp(e_ast_cl * (AST - 30))
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl * exp(cov_ast_cl * (AST - 30))
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc
     mtt <- exp(lmtt + etalmtt)
     ktr <- (ntr + 1) / mtt
 

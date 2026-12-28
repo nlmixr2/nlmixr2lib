@@ -105,12 +105,12 @@ Ding_2020_rifampicin <- function() {
     label("CSF volume VCSF at FFM 70 kg (L)") # Table 1 V csf = 0.15 L fix; $THETA (0.15) FIX ; 10.; $PK TVV3 = THETA(10)*(LBW/70)
     lkp_csf <- log(0.0712)
     label("Partition coefficient PC on the central-to-CSF flux at CSF protein 1.6 g/L (unitless)") # Table 1 PC = 0.0712 (RSE 4.3%); $THETA (0, 0.0712) ; 9.
-    e_csf_tpro_kp_csf <- 0.141
+    cov_csf_tpro_kp_csf <- 0.141
     label("Linear fractional change in PC per g/L of CSF protein above 1.6 g/L (1/(g/L))") # Table 1 'CSF protein on PC (%)' = 14.1 (RSE 20.6%); $THETA (0, 0.141) ; 13.
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # Eq. 2; $PK TVCL = THETA(1)*((LBW/70)**0.75)
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F and VCSF (unitless)") # Eq. 3; $PK TVV2 = THETA(2)*(LBW/70), TVV3 = THETA(10)*(LBW/70)
 
     # IIV: control stream $OMEGA variances. Table 1 prints 100*sqrt(omega^2),
@@ -138,12 +138,12 @@ Ding_2020_rifampicin <- function() {
     }
     f_dose <- 1 + fdepot_dosemax * dose_excess / (fdepot_dose50 + dose_excess)
     # Table 1 footnote: PC = PCTV*(1 + theta*(proteinCSF - 1.6))
-    kp_csf_prot <- 1 + e_csf_tpro_kp_csf * (CSF_TPRO - 1.6)
+    kp_csf_prot <- 1 + cov_csf_tpro_kp_csf * (CSF_TPRO - 1.6)
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc
-    v_csf <- exp(lv_csf) * (FFM / 70)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc
+    v_csf <- exp(lv_csf) * (FFM / 70)^cov_ffm_vc
     q <- exp(lq + etalq)
     kp_csf <- exp(lkp_csf) * kp_csf_prot
     mtt <- exp(lmtt + etalmtt)

@@ -96,7 +96,7 @@ Bienczak_2016_efavirenz_virologic_auc_cutoff <- function() {
     # cut points) and then held for the hazard-ratio fit, hence fixed().
     auc_cut <- fixed(28); label("Efavirenz AUC0-24 threshold; at or below it is the higher-hazard group (mg*h/L)") # Results 'Hazard of Virological Nonsuppression': threshold 28 (95% CI from resimulations 20.47 to 32.22); Table 5
 
-    e_auc_efavirenz_cut_haz <- log(5.77); label("Log hazard ratio for virological nonsuppression, AUC0-24 at or below versus above the threshold (unitless)") # Table 2 dichotomised column: HR 5.77 (2.28 to 14.58), P < 0.0001, AIC 307.74; Table 5
+    cov_auc_efavirenz_cut_haz <- log(5.77); label("Log hazard ratio for virological nonsuppression, AUC0-24 at or below versus above the threshold (unitless)") # Table 2 dichotomised column: HR 5.77 (2.28 to 14.58), P < 0.0001, AIC 307.74; Table 5
   })
 
   model({
@@ -104,7 +104,7 @@ Bienczak_2016_efavirenz_virologic_auc_cutoff <- function() {
     # therefore '<= threshold'.
     belowCut <- (AUC_EFAVIRENZ <= auc_cut)
 
-    lhr <- e_auc_efavirenz_cut_haz * belowCut
+    lhr <- cov_auc_efavirenz_cut_haz * belowCut
     hr <- exp(lhr)
   })
 }

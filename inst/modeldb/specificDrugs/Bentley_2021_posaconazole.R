@@ -60,9 +60,9 @@ Bentley_2021_posaconazole <- function() {
     lvc <- log(185.675);  label("Apparent central volume of distribution at 70 kg reference weight (L)") # Supplement .mod $THETA(3) = 185.675; Table 2 reports 186 L (55.4% RSE)
 
     # Allometric weight scaling exponents normalized to 70 kg
-    e_wt_ka <- fixed(-0.25); label("Allometric body weight exponent on Ka (unitless)") # Supplement .mod $PK: KA = EXP(MU_1 + ETA(1)) * (WT/70)**(-0.25); omitted from paper text and Table 2 footnote
-    e_wt_cl <- fixed(0.75);  label("Allometric body weight exponent on CL/F (unitless)") # Methods and Supplement .mod $PK: CL = EXP(MU_2 + ETA(2)) * (WT/70)**0.75
-    e_wt_vc <- fixed(1);     label("Allometric body weight exponent on V/F (unitless)") # Methods and Supplement .mod $PK: V = EXP(MU_3 + ETA(3)) * (WT/70)
+    cov_wt_ka <- fixed(-0.25); label("Allometric body weight exponent on Ka (unitless)") # Supplement .mod $PK: KA = EXP(MU_1 + ETA(1)) * (WT/70)**(-0.25); omitted from paper text and Table 2 footnote
+    cov_wt_cl <- fixed(0.75);  label("Allometric body weight exponent on CL/F (unitless)") # Methods and Supplement .mod $PK: CL = EXP(MU_2 + ETA(2)) * (WT/70)**0.75
+    cov_wt_vc <- fixed(1);     label("Allometric body weight exponent on V/F (unitless)") # Methods and Supplement .mod $PK: V = EXP(MU_3 + ETA(3)) * (WT/70)
 
     # Inter-individual variability (variance on log scale; ETA on Ka and V fixed to 0 in .mod)
     etalcl ~ 0.142705 # Supplement .mod $OMEGA(2) = 0.142705; Table 2 reports 38% CV (36.8% RSE) via sqrt(0.142705)*100 = 37.8%
@@ -73,9 +73,9 @@ Bentley_2021_posaconazole <- function() {
   })
 
   model({
-    ka <- exp(lka) * (WT / 70)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    ka <- exp(lka) * (WT / 70)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

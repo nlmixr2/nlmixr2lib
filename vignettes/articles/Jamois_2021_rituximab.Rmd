@@ -100,14 +100,14 @@ yield serum concentrations in `ug/mL` (matching NONMEM `S2 = V2/1000`).
 | `lfdepot` (`F_SC`) | `log(0.646)` | Table 1, theta8 (RSE 0.992%) |
 | `lkirrev` (`KVmax`) | `log(9.73e-5 mL/ug/day)` | Table 1, theta9 (`9.73`, RSE 3.94%); Table S2 `KVMAX = THETA(9)/10**5` |
 | `lvmax` (`Vmax`) | `log(0.0187 1/day)` | Table 1, theta10 (RSE 4.5%) |
-| `e_age_vc` | `0.211` | Table 1, theta11; `(AGE/60)^theta11` on `VC` (Table S2) |
-| `e_age_ka` | `-2.40` | Table 1, theta12; `(max(AGE, 60)/60)^theta12` on `ka` (Table S2 `AGE1`, Table S3) |
-| `e_bsa_cl_q` | `1.54` | Table 1, theta13; `(BSA/1.9)^theta13` on `CL_inf`, `CL_T`, `Q` (Table S2) |
-| `e_bsa_vc_vp` | `1.25` | Table 1, theta14; `(BSA/1.9)^theta14` on `VC`, `VP` (Table S2) |
+| `cov_age_vc` | `0.211` | Table 1, theta11; `(AGE/60)^theta11` on `VC` (Table S2) |
+| `cov_age_ka` | `-2.40` | Table 1, theta12; `(max(AGE, 60)/60)^theta12` on `ka` (Table S2 `AGE1`, Table S3) |
+| `cov_bsa_cl_q` | `1.54` | Table 1, theta13; `(BSA/1.9)^theta13` on `CL_inf`, `CL_T`, `Q` (Table S2) |
+| `cov_bsa_vc_vp` | `1.25` | Table 1, theta14; `(BSA/1.9)^theta14` on `VC`, `VP` (Table S2) |
 | `sdL`, `sdH`, `sd50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
-| `e_tumsz_cl_exp_kdes` | `-0.424` | Table 1, theta18; `(TUMSZ/4420)^theta18` on `k_des` (Table S2) |
-| `e_tumsz_cl_exp_component` | `0.355` | Table 1, theta19; `(TUMSZ/4420)^theta19` on `CL_T` (Table S2) |
-| `e_blbcell_cl_exp_component` | `0.683` | Table 1, theta20; `max(1, BLBCELL/74)^theta20` on `CL_T` (Table S2 `BBCER`, Table S3) |
+| `cov_tumsz_cl_exp_kdes` | `-0.424` | Table 1, theta18; `(TUMSZ/4420)^theta18` on `k_des` (Table S2) |
+| `cov_tumsz_cl_exp_component` | `0.355` | Table 1, theta19; `(TUMSZ/4420)^theta19` on `CL_T` (Table S2) |
+| `cov_blbcell_cl_exp_component` | `0.683` | Table 1, theta20; `max(1, BLBCELL/74)^theta20` on `CL_T` (Table S2 `BBCER`, Table S3) |
 | `etalcl_exp_kdes` | `1.07` | Table 1, Omega(1,1) (CV 103%, shrinkage 23.1%) |
 | `etalcl_exp_component` | `2.01` | Table 1, Omega(2,2) (CV 142%, shrinkage 15.4%) |
 | `etalcl_exp_inf` | `0.0776` | Table 1, Omega(3,3) (CV 27.9%, shrinkage 3.8%) |

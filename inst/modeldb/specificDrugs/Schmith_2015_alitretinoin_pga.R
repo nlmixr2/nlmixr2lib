@@ -135,21 +135,21 @@ Schmith_2015_alitretinoin_pga <- function() {
     label("Post-treatment slope on the logits per day since the last dose, alitretinoin arms; theta(11) (1/day)") # Table S3 'Active slope (post treatment)' = 0.000883 (RSE 14.3%)
 
     # Covariate terms (each added to every cumulative logit)
-    e_pga_che_bl_pga <- 1.25
+    cov_pga_che_bl_pga <- 1.25
     label("Base of the treatment-phase baseline-PGA term e^PGA_CHE_BL; theta(12) (unitless)") # Table S3 'Baseline PGA' = 1.25 (RSE 2.4%)
-    e_mtlss_bl_pga <- -1.67
+    cov_mtlss_bl_pga <- -1.67
     label("Treatment-phase logit coefficient of MTLSS_BL / 12; theta(13) (unitless)") # Table S3 'Baseline TLSS (-pruritus/pain)' = -1.67 (RSE 21.1%)
-    e_t_che_episode_pga <- -0.0313
+    cov_t_che_episode_pga <- -0.0313
     label("Treatment-phase logit coefficient of T_CHE_EPISODE / 8.48 months; theta(14) (unitless)") # Table S3 'Duration of present illness slope' = -0.0313 (RSE 24.6%)
-    e_age_pga <- 1.45
+    cov_age_pga <- 1.45
     label("Exponent of the age term (AGE / 49)^e on the logits, both phases; theta(15) (unitless)") # Table S3 'Age related slope' = 1.45 (RSE 21.1%)
-    e_runin_tcs_2wk_pga <- -1.27
+    cov_runin_tcs_2wk_pga <- -1.27
     label("Treatment-phase logit shift for a 2-4 week corticosteroid run-in; theta(16) (unitless)") # Table S3 'Run-in of 2 weeks' = -1.27 (RSE 41.8%)
-    e_runin_tcs_4to8wk_pga <- -0.399
+    cov_runin_tcs_4to8wk_pga <- -0.399
     label("Treatment-phase logit shift for a 4-8 week corticosteroid run-in; theta(17) (unitless)") # Table S3 'Run-in of 4-8 weeks' = -0.399 (RSE 51.2%)
-    e_pga_eot_pga <- 0.674
+    cov_pga_eot_pga <- 0.674
     label("Base of the post-treatment end-of-treatment-PGA term e^PGA_EOT; theta(9) (unitless)") # Table S3 'PGA at EOT- related slope (post treatment)' = 0.674 (RSE 0.9%)
-    e_t_trt_pga <- 0.547
+    cov_t_trt_pga <- 0.547
     label("Exponent of the post-treatment term (T_TRT / 167 days)^e; theta(10) (unitless)") # Table S3 'Treatment duration slope' = 0.547 (RSE 67.3%)
 
     # Table S3 'Variability during Treatment Phase' 206.2 and 'during
@@ -177,21 +177,21 @@ Schmith_2015_alitretinoin_pga <- function() {
     # Placebo effect AA * (1 - exp(-gamma * t)); t is time since the first
     # dose, so the plateau carries into the post-treatment phase.
     placebo_eff <- pmax * (1 - exp(-kpbo * t))
-    agef <- (AGE / 49)^e_age_pga
+    agef <- (AGE / 49)^cov_age_pga
 
     # Treatment phase (Figure S3): BLM + TLS + DUR + AGEFF + DRUG + RUN + eta
-    lp_trt <- e_pga_che_bl_pga^PGA_CHE_BL +
-      e_mtlss_bl_pga * MTLSS_BL / 12 +
-      e_t_che_episode_pga * T_CHE_EPISODE / 8.48 +
+    lp_trt <- cov_pga_che_bl_pga^PGA_CHE_BL +
+      cov_mtlss_bl_pga * MTLSS_BL / 12 +
+      cov_t_che_episode_pga * T_CHE_EPISODE / 8.48 +
       agef +
       slope_drug * DOSE_ALITRETINOIN_MG * t +
-      e_runin_tcs_2wk_pga * RUNIN_TCS_2WK +
-      e_runin_tcs_4to8wk_pga * RUNIN_TCS_4TO8WK +
+      cov_runin_tcs_2wk_pga * RUNIN_TCS_2WK +
+      cov_runin_tcs_4to8wk_pga * RUNIN_TCS_4TO8WK +
       etalogite0
     # Post-treatment phase (Figure S3): BLPT + TREFF + AGEFF + slope * time
     # since the last dose + eta
-    lp_post <- e_pga_eot_pga^PGA_EOT +
-      (T_TRT / 167)^e_t_trt_pga +
+    lp_post <- cov_pga_eot_pga^PGA_EOT +
+      (T_TRT / 167)^cov_t_trt_pga +
       agef +
       (slope_placebo_post * (1 - active) + slope_drug_post * active) * tpost +
       etalogite0_post

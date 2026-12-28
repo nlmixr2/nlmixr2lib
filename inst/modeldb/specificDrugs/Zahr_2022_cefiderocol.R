@@ -136,8 +136,8 @@ Zahr_2022_cefiderocol <- function() {
     lcl <- log(7.38); label("Unbound clearance CLU at CKD-EPI eGFR 100 mL/min/1.73 m^2 (L/h)") # Table 3 CLU per CKD = 100 = 7.38 L/h (RSE 6.8%); Results equation CLU = 7.38 * (CKD/100)^0.426
     lq <- log(34); label("Intercompartmental clearance of unbound drug QU (L/h)") # Table 3 QU = 34 L/h (RSE 39%)
     lvp <- log(46); label("Peripheral volume of distribution of unbound drug V2U (L)") # Table 3 V2U = 46 L (RSE 12%)
-    e_crcl_cl <- 0.426; label("Power exponent of CKD-EPI eGFR/100 on unbound clearance (unitless)") # Table 3 'CKD effect on CLU' = 0.426 (RSE 8.8%)
-    e_alb_kns <- fixed(0.036); label("Linear albumin binding constant KBIND (L/g)") # Table 3 KBIND FIXED = 0.036 L/g; Results: 41% free at 40.5 g/L albumin
+    cov_crcl_cl <- 0.426; label("Power exponent of CKD-EPI eGFR/100 on unbound clearance (unitless)") # Table 3 'CKD effect on CLU' = 0.426 (RSE 8.8%)
+    cov_alb_kns <- fixed(0.036); label("Linear albumin binding constant KBIND (L/g)") # Table 3 KBIND FIXED = 0.036 L/g; Results: 41% free at 40.5 g/L albumin
 
     # IIV: exponential (log-normal); Table 3 reports omega as the SD, so the
     # variance is omega^2.
@@ -149,7 +149,7 @@ Zahr_2022_cefiderocol <- function() {
   })
   model({
     # Unbound-drug disposition (Methods 2.2 ODEs; Table 3 footnote)
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
     vc <- exp(lvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
@@ -163,7 +163,7 @@ Zahr_2022_cefiderocol <- function() {
 
     # Non-saturable albumin binding: CB = CU * KBIND * ALB, CT = CU + CB,
     # fU = 1 / (1 + KBIND * ALB) (Methods 2.2; Table 3 footnote)
-    kns <- e_alb_kns * ALB
+    kns <- cov_alb_kns * ALB
     fu <- 1 / (1 + kns)
 
     Cu <- central / vc

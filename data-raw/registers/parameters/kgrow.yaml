@@ -35,6 +35,6 @@ notes: Mechanistically distinct from `p` (generic proliferation / growth-rate co
   models and of a tumour-size state in exponential TGI models, which sources print
   as `kgrowth`; the model() bare form is `kgrow` and a qualified derived rate keeps
   the stem (`kgrow_resting` for a resting population, `kgrow_eff` for a growth rate
-  with a delayed onset, `e_<cov>_kgrow` for a covariate effect).
+  with a delayed onset, `cov_<cov>_kgrow` for a covariate effect).
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters

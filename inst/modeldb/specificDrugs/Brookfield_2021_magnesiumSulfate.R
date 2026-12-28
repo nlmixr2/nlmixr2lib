@@ -25,7 +25,7 @@ Brookfield_2021_magnesiumSulfate <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL only, (CREAT/0.8)^e_creat_cl with e_creat_cl = -0.73 from Brookfield 2021 Table 2. The 0.8 mg/dL reference is not printed by Brookfield 2021; it is the denominator of the Du 2019 final-model equation, to which Brookfield 2021 Methods defer, and the centre of the Figure 2 simulation grid (CREAT = 0.5, 0.8, 1.2 mg/dL). The Nigerian cohort's creatinine is tabulated in umol/L (Table 1); divide umol/L by 88.4 to obtain mg/dL. Brookfield 2021 notes only a single baseline creatinine was obtained per Nigerian woman.",
+      notes = "Power effect on CL only, (CREAT/0.8)^cov_creat_cl with cov_creat_cl = -0.73 from Brookfield 2021 Table 2. The 0.8 mg/dL reference is not printed by Brookfield 2021; it is the denominator of the Du 2019 final-model equation, to which Brookfield 2021 Methods defer, and the centre of the Figure 2 simulation grid (CREAT = 0.5, 0.8, 1.2 mg/dL). The Nigerian cohort's creatinine is tabulated in umol/L (Table 1); divide umol/L by 88.4 to obtain mg/dL. Brookfield 2021 notes only a single baseline creatinine was obtained per Nigerian woman.",
       source_name = "CREAT"
     ),
     PREG = list(
@@ -90,9 +90,9 @@ Brookfield_2021_magnesiumSulfate <- function() {
     # Covariate effects, Brookfield 2021 Table 2. The weight exponents are
     # single values shared across two parameters each ('WT exponent for CL and
     # Q', 'WT exponent for Vc and Vp'), both fixed.
-    e_creat_cl <- -0.73; label("Power exponent of (CREAT/0.8) on CL (unitless)") # Brookfield 2021 Table 2, serum creatinine exponent for CL, theta -0.73, 15.5% RSE
-    e_wt_cl_q <- fixed(0.75); label("Allometric power exponent of (WT/85) on CL and Q (unitless)") # Brookfield 2021 Table 2, WT exponent for CL and Q 0.75 (fixed)
-    e_wt_vc_vp <- fixed(1.0); label("Allometric power exponent of (WT/85) on Vc and Vp (unitless)") # Brookfield 2021 Table 2, WT exponent for Vc and Vp 1 (fixed)
+    cov_creat_cl <- -0.73; label("Power exponent of (CREAT/0.8) on CL (unitless)") # Brookfield 2021 Table 2, serum creatinine exponent for CL, theta -0.73, 15.5% RSE
+    cov_wt_cl_q <- fixed(0.75); label("Allometric power exponent of (WT/85) on CL and Q (unitless)") # Brookfield 2021 Table 2, WT exponent for CL and Q 0.75 (fixed)
+    cov_wt_vc_vp <- fixed(1.0); label("Allometric power exponent of (WT/85) on Vc and Vp (unitless)") # Brookfield 2021 Table 2, WT exponent for Vc and Vp 1 (fixed)
 
     # Random effects, Brookfield 2021 Table 2, reported as CV%. Converted to
     # log-scale variances with omega^2 = log(1 + CV^2), the inverse of the
@@ -116,11 +116,11 @@ Brookfield_2021_magnesiumSulfate <- function() {
     # Individual parameters. PREG (1 = antepartum, 0 = postpartum) enters only
     # as the switch on the IOV deviation; no antepartum fixed effect is reported.
     cl <- exp(lcl + etalcl + PREG * etaiov_cl_1) *
-      (CREAT / 0.8)^e_creat_cl *
-      (WT / 85)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 85)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 85)^e_wt_vc_vp
+      (CREAT / 0.8)^cov_creat_cl *
+      (WT / 85)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 85)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 85)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

@@ -34,7 +34,7 @@ Selig_2022_piperacillin <- function() {
       reference_category = NULL,
       notes = paste(
         "Raw Cockcroft-Gault creatinine clearance in mL/min (not BSA-normalized);",
-        "scaled to 130 mL/min via power model (CRCL / 130)^e_crcl_cl on CL",
+        "scaled to 130 mL/min via power model (CRCL / 130)^cov_crcl_cl on CL",
         "(Equation 1, Section 2.2, Section 4.3). Cohort mean +/- SD was",
         "176.56 +/- 63.58 mL/min overall (164.46 +/- 63.46 non-burn trauma;",
         "210.41 +/- 56.2 burn; Table 1)."
@@ -120,7 +120,7 @@ Selig_2022_piperacillin <- function() {
     lvp <- log(10.5); label("Peripheral volume of distribution (L)") # Table 2 'Vp (L)' 10.5 (RSE 20.44%, 95% CI 6.29-14.7)
 
     # Covariate effect on CL (Table 2, Equation 1)
-    e_crcl_cl <- 0.65; label("Power exponent of CrCl on CL (unitless)") # Table 2 'CrCl (power)' 0.65 (RSE 20.63%, 95% CI 0.38-0.91)
+    cov_crcl_cl <- 0.65; label("Power exponent of CrCl on CL (unitless)") # Table 2 'CrCl (power)' 0.65 (RSE 20.63%, 95% CI 0.38-0.91)
 
     # Inter-individual variability, diagonal exponential (Table 2, Equation 4).
     # Table S2 Run 8 reports 8 estimated parameters total (4 structural, 1 covariate,
@@ -135,7 +135,7 @@ Selig_2022_piperacillin <- function() {
 
   model({
     # Individual PK parameters (Equations 1 and 4)
-    cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 130)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

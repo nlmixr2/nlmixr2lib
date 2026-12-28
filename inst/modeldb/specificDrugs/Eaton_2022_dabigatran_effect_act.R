@@ -60,8 +60,8 @@ Eaton_2022_dabigatran_effect_act <- function() {
     # exponent was 0.75 for clearance and 1 for distribution volumes".
     # Supplement $PK: FSZV = WT/70, FSZCL = FSZV**0.75, applied as
     # CL = FSZCL*CL, Q = FSZCL*Q, V1 = FSZV*V1, V2 = FSZV*V2.
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
 
     # -----------------------------------------------------------------
     # Dabigatran pharmacodynamics -- sigmoid Emax on ACT driven by the
@@ -79,7 +79,7 @@ Eaton_2022_dabigatran_effect_act <- function() {
     # the HALF-TIME allometrically by FSZT = (WT/70)**0.25, which is an
     # exponent of -0.25 on ke0 itself.
     lke0     <- log(log(2) / 1.4); label("Effect-compartment equilibration rate constant ke0 (1/min)") # Eaton 2022 Table 2: T1/2keo = 1.4 min (95% CI 0.74-1.79) -> ke0 = ln(2)/1.4
-    e_wt_ke0 <- fixed(-0.25);      label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
+    cov_wt_ke0 <- fixed(-0.25);      label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
 
     # -----------------------------------------------------------------
     # Between-subject variability. Eaton 2022 reports %BSV in Tables 1-2;
@@ -124,11 +124,11 @@ Eaton_2022_dabigatran_effect_act <- function() {
     # 1. Individual parameters, allometrically scaled to the 70 kg standard
     #    (supplement $PK: CL = FSZCL*CL*EXP(PPVCL), V1 = FSZV*V1*EXP(PPVV1),
     #    TEQ = FSZT*TEQ, KEQ = LN2/TEQ).
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q   <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    ke0 <- exp(lke0 + etalke0) * (WT / 70)^e_wt_ke0
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q   <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    ke0 <- exp(lke0 + etalke0) * (WT / 70)^cov_wt_ke0
 
     e0   <- exp(le0)
     emax <- exp(lemax)

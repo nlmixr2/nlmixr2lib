@@ -117,7 +117,7 @@ trail.
 | `lvp` | `fixed(log(74.7))` L (at 42.83 kg) | `fixed(log(1.5))` L/kg (x 42.83 kg) | Supplement S4 `$THETA(4)` FIX / Table 1 |
 | `lq2` | `fixed(log(147))` L/h (at 42.83 kg) | `fixed(log(5.2))` L/h/kg (x 42.83 kg) | Supplement S4 `$THETA(5)` FIX / Table 1 |
 | `lvp2` | `fixed(log(28.4))` L (at 42.83 kg) | `fixed(log(0.6))` L/kg (x 42.83 kg) | Supplement S4 `$THETA(6)` FIX / Table 1 |
-| `e_wt_*` (6 exponents) | `fixed(1)` each | `fixed(1)` each | Supplement S4 `$THETA(7)-(12)` FIX; Equations 3-4 |
+| `cov_wt_*` (6 exponents) | `fixed(1)` each | `fixed(1)` each | Supplement S4 `$THETA(7)-(12)` FIX; Equations 3-4 |
 | `etalcl` | `fixed(0.0394)` (20.0% CV) | `fixed(0.036199)` (19.2% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
 | `etalvc` | `fixed(0.0745)` (27.8% CV) | `fixed(0.059687)` (24.8% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |
 | `etalq` | `fixed(0.133)` (37.7% CV) | `fixed(0.076521)` (28.2% CV) | Supplement S4 `$OMEGA` FIX / Table 1 |

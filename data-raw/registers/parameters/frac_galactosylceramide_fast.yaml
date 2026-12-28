@@ -5,7 +5,7 @@ role: Fraction (0 to 1) of CSF beta-D-galactosylceramide (beta-GalC) originating
   the metabolically active (fast-turnover) myelin pool in reference (healthy) subjects;
   multiplies `galactosylceramide_fast` to yield `enrichment_galactosylceramide`. Bare
   scale in `ini()` with log-normal IIV (`etafrac_galactosylceramide_fast`) and multiplicative
-  disease ratio (`e_dis_multiple_sclerosis_frac_galactosylceramide_fast`).
+  disease ratio (`cov_dis_multiple_sclerosis_frac_galactosylceramide_fast`).
 example_models: Kanhai_2022_deuterium.R
 notes: Pool-suffixed member of the `frac` family (`frac_<compartment>`).
 gloss: canonical fast-turnover fraction of CSF beta-galactosylceramide

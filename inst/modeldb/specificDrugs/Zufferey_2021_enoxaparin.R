@@ -153,8 +153,8 @@ Zufferey_2021_enoxaparin <- function() {
     lvc <- log(17.9); label("Apparent central volume V/F at 85 kg body weight (L)")                # Table 2: theta3 = 17.9 L (RSE 9.2%)
 
     # Covariate effects (Zufferey 2021 Table 2 and Methods/Results).
-    e_crcl_cl <- 0.18;    label("Power exponent of CKD-EPI eGFR on CL/F (unitless)")               # Table 2: theta2 = 0.18 (RSE 8.3%)
-    e_wt_vc   <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")           # Methods and Results: regression coefficient of body weight fixed to 1 for V; Table 2: V = theta3 * (Wt/85)
+    cov_crcl_cl <- 0.18;    label("Power exponent of CKD-EPI eGFR on CL/F (unitless)")               # Table 2: theta2 = 0.18 (RSE 8.3%)
+    cov_wt_vc   <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")           # Methods and Results: regression coefficient of body weight fixed to 1 for V; Table 2: V = theta3 * (Wt/85)
 
     # Inter-individual variability (Zufferey 2021 Table 2).
     # Monolix reports log-normal omega as the standard deviation of eta
@@ -174,8 +174,8 @@ Zufferey_2021_enoxaparin <- function() {
   model({
     # Individual PK parameters (Zufferey 2021 Table 2).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 87)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 87)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc
 
     # Micro-constant and one-compartment first-order absorption ODEs.
     kel <- cl / vc

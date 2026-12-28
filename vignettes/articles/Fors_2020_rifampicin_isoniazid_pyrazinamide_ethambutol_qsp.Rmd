@@ -79,7 +79,7 @@ coupled ODE system.
 | Rifampicin auto-induction `ke_mult_rif`, `t_ind_rif` | `2.02`, `17 day` | Table 2; Eq. (5); `RIF.txt` |
 | Rifampicin penetration `m_io_rif`, `m_gran_rif`, `t_gran_in/out`, `decay_in` | `3.7`, `0.11`, `5 / 5 h`, `0.3` | Table 3, Table 5, Supporting Text 3; `RIF.txt` (`GRfactor = 0.11`) |
 | Isoniazid `lka_inh`, `lkel_inh`, `lvc_inh` | `2.21 /h`, `0.22 /h`, `75.0 L` (CV 76%, 18%, 17%) | Table 2; Supporting Text 3; `INH.txt` |
-| Isoniazid rapid acetylator multiplier `e_nat2_rapid_kel_inh` | `2.50` (`NAT2_RAPID = 1`) | Table 2; `INH.txt` (`highAcetFactor = 2.50`) |
+| Isoniazid rapid acetylator multiplier `cov_nat2_rapid_kel_inh` | `2.50` (`NAT2_RAPID = 1`) | Table 2; `INH.txt` (`highAcetFactor = 2.50`) |
 | Isoniazid penetration `m_io_inh`, `m_gran_inh`, `t_gran_in/out`, `decay_in` | `0.95`, `0.28`, `0.1 / 1.1 h`, `0.9` | Table 3, Table 5; `INH.txt` |
 | Pyrazinamide `lka_pza`, `lkel_pza`, `lvc_pza` | `3.42 /h`, `0.104 /h`, `39.4 L` (CV 62%, 23%, 9%) | Table 2; Supporting Text 3; `PZA.txt` |
 | Pyrazinamide penetration `m_io_pza`, `m_gran_pza`, `t_gran_in/out`, `decay_in` | `0.83`, `1.25`, `0.1 / 1.1 h`, `0.9` | Table 3, Table 5; `PZA.txt` |

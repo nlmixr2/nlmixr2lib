@@ -86,8 +86,8 @@ Veal_2021_isotretinoin <- function() {
     # Allometric exponent: Results 3.2 'allometric scaling by weight (to a
     # fixed exponent of 0.75)'; applied to the parameters with IIV (VP, CLP,
     # CLM), on which the supplement says covariates were screened.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CLP and CLM (unitless)") # Results 3.2 'fixed exponent of 0.75'
-    e_wt_vc <- fixed(0.75); label("Allometric exponent on VP (unitless)") # Results 3.2 'fixed exponent of 0.75'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CLP and CLM (unitless)") # Results 3.2 'fixed exponent of 0.75'
+    cov_wt_vc <- fixed(0.75); label("Allometric exponent on VP (unitless)") # Results 3.2 'fixed exponent of 0.75'
 
     # IIV: Table S1 OMEGA diagonal and off-diagonal elements (variances on the
     # log scale; footnote 2 CV = 100*sqrt(exp(omega2)-1) reproduces the printed
@@ -113,9 +113,9 @@ Veal_2021_isotretinoin <- function() {
     wtref <- 14.2
     ktr <- exp(lktr)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
-    cl_4oxoisotretinoin <- exp(lcl_4oxoisotretinoin + etalcl_4oxoisotretinoin) * (WT / wtref)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
+    cl_4oxoisotretinoin <- exp(lcl_4oxoisotretinoin + etalcl_4oxoisotretinoin) * (WT / wtref)^cov_wt_cl
     vc_4oxoisotretinoin <- exp(lvc_4oxoisotretinoin)
     k12 <- exp(lk12)
     k21 <- exp(lk21)

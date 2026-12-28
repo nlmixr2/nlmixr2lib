@@ -103,7 +103,7 @@ Isberner_2021_ruxolitinib <- function() {
     lq    <- fixed(log(2.53));   label("Apparent inter-compartmental clearance, taken from Chen 2013 (L/h)") # Supplementary Table 3, 'Q/F (L/h)' = 2.53 (fixed, from Chen et al. 2013)
     lvp   <- fixed(log(11.2));   label("Apparent peripheral volume of distribution, taken from Chen 2013 (L)") # Supplementary Table 3, 'Vper/F (L)' = 11.2 (fixed, from Chen et al. 2013)
 
-    e_conmed_cyp3a4_inh_strong_cl <- -0.16; label("Log-scale effect of strong CYP3A4 or CYP2C9 inhibitor on CL/F (unitless)") # Supplementary Table 3, Covariate model 'beta_CL, STRONG_INH' = -0.16 (RSE 30.5%); exp(-0.16) = 0.852 (15% reduction)
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.16; label("Log-scale effect of strong CYP3A4 or CYP2C9 inhibitor on CL/F (unitless)") # Supplementary Table 3, Covariate model 'beta_CL, STRONG_INH' = -0.16 (RSE 30.5%); exp(-0.16) = 0.852 (15% reduction)
 
     etalcl ~ 0.2304 # Supplementary Table 3, Covariate model 'omega CL/F' = 0.48 SD (RSE 18.2%); variance = 0.48^2 = 0.2304
     etalvc ~ 0.0841 # Supplementary Table 3, Covariate model 'omega V' = 0.29 SD (RSE 41.3%); variance = 0.29^2 = 0.0841
@@ -116,7 +116,7 @@ Isberner_2021_ruxolitinib <- function() {
     tlag <- exp(ltlag)
     # Eq. 1 (Monolix log-linear form beta * COV; printed as beta^COV in paper, confirmed by
     # exp(-0.16) = 0.852 -> 15% CL/F reduction in Results) and Eq. 3
-    cl   <- exp(lcl + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)
+    cl   <- exp(lcl + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq)
     vp   <- exp(lvp)

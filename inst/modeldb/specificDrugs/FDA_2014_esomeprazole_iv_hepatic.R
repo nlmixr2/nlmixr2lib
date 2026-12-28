@@ -90,7 +90,7 @@ FDA_2014_esomeprazole_iv_hepatic <- function() {
   ini({
     # Table 6 'simulation model'
     lcl <- log(7.3); label("Clearance CL at normal hepatic function, CPG = 0 (L/h)") # Table 6 'TVCL' 7.3
-    e_hepimp_cl <- 0.23; label("Fractional decrease in CL per Child-Pugh group step, frct (unitless)") # Table 6 'Frct' 0.23
+    cov_hepimp_cl <- 0.23; label("Fractional decrease in CL per Child-Pugh group step, frct (unitless)") # Table 6 'Frct' 0.23
     lvc <- log(9.9); label("Central volume of distribution V (L)") # Table 6 'V' 9.9
     lq <- log(15.8); label("Intercompartmental clearance Q (L/h)") # Table 6 'Q' 15.8
     lvp <- log(13.8); label("Peripheral volume of distribution VP (L)") # Table 6 'VP' 13.8
@@ -110,7 +110,7 @@ FDA_2014_esomeprazole_iv_hepatic <- function() {
     # Child-Pugh group (0 normal, 1 mild, 2 moderate, 3 severe)
     cpg <- HEPIMP_MILD + 2 * HEPIMP_MOD + 3 * HEPIMP_SEV
 
-    cl <- exp(lcl + etalcl) * (1 - e_hepimp_cl * cpg)
+    cl <- exp(lcl + etalcl) * (1 - cov_hepimp_cl * cpg)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

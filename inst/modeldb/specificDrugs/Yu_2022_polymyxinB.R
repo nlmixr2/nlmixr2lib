@@ -162,8 +162,8 @@ Yu_2022_polymyxinB <- function() {
     lq  <- log(3.45) ; label("Intercompartmental clearance Q (L/h)") # Table 5, row 'Q (L/h)' = 3.45 (bootstrap median 3.39, 95% CI 2.31-4.48); Fig 2A
 
     # Covariate effects -- Yu 2022 Table 5 and Figure 2A.
-    e_dis_healthy_vc <- 0.371 ; label("Disease-state factor per unit DIS (1 = BSI patient, 2 = healthy) on V1 (unitless)") # Table 5, row 'theta_DIS on V1' = 0.371 (bootstrap median 0.372, 95% CI 0.31-0.45); Fig 2A
-    e_age_vp         <- 1.67  ; label("Power exponent on (AGE / 33 years) for V2 (unitless)") # Table 5, row 'theta_AGE on V2' = 1.67 (bootstrap median 1.68, 95% CI 1.34-1.95); Fig 2A
+    cov_dis_healthy_vc <- 0.371 ; label("Disease-state factor per unit DIS (1 = BSI patient, 2 = healthy) on V1 (unitless)") # Table 5, row 'theta_DIS on V1' = 0.371 (bootstrap median 0.372, 95% CI 0.31-0.45); Fig 2A
+    cov_age_vp         <- 1.67  ; label("Power exponent on (AGE / 33 years) for V2 (unitless)") # Table 5, row 'theta_AGE on V2' = 1.67 (bootstrap median 1.68, 95% CI 1.34-1.95); Fig 2A
 
     # Inter-individual variability -- Yu 2022 Results ('An exponential model ...
     # was used to describe the interindividual variability') and Table 5.
@@ -184,8 +184,8 @@ Yu_2022_polymyxinB <- function() {
 
     # 2. Individual PK parameters -- Yu 2022 Figure 2A and Table 5.
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (e_dis_healthy_vc^dis_code)
-    vp <- exp(lvp + etalvp) * ((AGE / 33)^e_age_vp)
+    vc <- exp(lvc + etalvc) * (cov_dis_healthy_vc^dis_code)
+    vp <- exp(lvp + etalvp) * ((AGE / 33)^cov_age_vp)
     q  <- exp(lq)
 
     # 3. Micro-constants

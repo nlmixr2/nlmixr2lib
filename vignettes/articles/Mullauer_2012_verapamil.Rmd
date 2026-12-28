@@ -70,10 +70,10 @@ Every equation and parameter in both model files carries an inline source-locati
 | Rat | `lqin` (`Qin`) | `log(5.62)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
 | Rat | `lqout` (`Qout`) | `log(3.60)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
 | Rat | `lqbr` (`Qbr`) | `log(0.115)` mL/min (RSE 3.05%) | Table 4 (Rat `WB`) |
-| Rat | `e_dis_postse_pilocarpine_vbr1` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
-| Rat | `e_conmed_tariquidar_qout` (`Efftariquidar`, 3 mg/kg) | `log(0.161)` (RSE 4.16%) | Table 4 (Rat `WB`); Equation 5a |
-| Rat | `e_dose_high_qout` (`Efftariquidar`, 15 mg/kg) | `log(0.135)` (RSE 6.94%) | Table 4 (Rat `WB`); Equation 5b |
-| Rat | `e_occ_qout` (`Effscan`) | `log(1.33)` (RSE 5.67%) | Table 4 (Rat `WB`); Equations 5a and 5b |
+| Rat | `cov_dis_postse_pilocarpine_vbr1` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
+| Rat | `cov_conmed_tariquidar_qout` (`Efftariquidar`, 3 mg/kg) | `log(0.161)` (RSE 4.16%) | Table 4 (Rat `WB`); Equation 5a |
+| Rat | `cov_dose_high_qout` (`Efftariquidar`, 15 mg/kg) | `log(0.135)` (RSE 6.94%) | Table 4 (Rat `WB`); Equation 5b |
+| Rat | `cov_occ_qout` (`Effscan`) | `log(1.33)` (RSE 5.67%) | Table 4 (Rat `WB`); Equations 5a and 5b |
 | Rat | `etalcl` (shared IIV on `Vc`, `CL`, `Q2`) | `0.162` variance (RSE 52.3%) | Table 3 (Rat); Equation 1 |
 | Rat | `etalvp` (shared IIV on `Vp1`, `Q1`) | `0.169` variance (RSE 23.3%) | Table 3 (Rat); Equation 1 |
 | Rat | `propSd` (plasma residual error) | `0.482` (RSE 6.93%) | Table 3 (Rat); Methods |
@@ -89,8 +89,8 @@ Every equation and parameter in both model files carries an inline source-locati
 | Human | `lqin` (`Qin`) | `log(588)` mL/min | Table 4 (Human `WB`) |
 | Human | `lqout` (`Qout`) | `log(1080)` mL/min | Table 4 (Human `WB`) |
 | Human | `lqbr` (`Qbr`) | `log(1.71)` mL/min | Table 4 (Human `WB`) |
-| Human | `e_conmed_tariquidar_qout` (`Efftariquidar`, 2 mg/kg) | `log(0.483)` | Table 4 (Human `WB`) |
-| Human | `e_occ_qout` (`Effscan`) | `log(2.28)` | Table 4 (Human `WB`) |
+| Human | `cov_conmed_tariquidar_qout` (`Efftariquidar`, 2 mg/kg) | `log(0.483)` | Table 4 (Human `WB`) |
+| Human | `cov_occ_qout` (`Effscan`) | `log(2.28)` | Table 4 (Human `WB`) |
 | Human | `propSd` (plasma residual error) | `0.654` | Table 3 (Human) |
 | Human | `propSd_Cbrain` (brain residual error) | `0.27` | Table 4 (Human `WB`) |
 
@@ -464,14 +464,14 @@ rat_th   <- stats::setNames(ui_rat$iniDf$est,   ui_rat$iniDf$name)
 human_th <- stats::setNames(ui_human$iniDf$est, ui_human$iniDf$name)
 
 vt_rat_base    <- exp(rat_th[["lqin"]] - rat_th[["lqout"]])
-vt_rat_tqd3    <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_conmed_tariquidar_qout"]]))
-vt_rat_tqd3_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_conmed_tariquidar_qout"]] + rat_th[["e_occ_qout"]]))
-vt_rat_tqd15   <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_dose_high_qout"]]))
-vt_rat_tqd15_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_dose_high_qout"]] + rat_th[["e_occ_qout"]]))
+vt_rat_tqd3    <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["cov_conmed_tariquidar_qout"]]))
+vt_rat_tqd3_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["cov_conmed_tariquidar_qout"]] + rat_th[["cov_occ_qout"]]))
+vt_rat_tqd15   <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["cov_dose_high_qout"]]))
+vt_rat_tqd15_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["cov_dose_high_qout"]] + rat_th[["cov_occ_qout"]]))
 
 vt_hum_base    <- exp(human_th[["lqin"]] - human_th[["lqout"]])
-vt_hum_tqd2    <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["e_conmed_tariquidar_qout"]]))
-vt_hum_tqd2_s2 <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["e_conmed_tariquidar_qout"]] + human_th[["e_occ_qout"]]))
+vt_hum_tqd2    <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["cov_conmed_tariquidar_qout"]]))
+vt_hum_tqd2_s2 <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["cov_conmed_tariquidar_qout"]] + human_th[["cov_occ_qout"]]))
 
 vt_cmp <- tibble::tribble(
   ~Species, ~Condition,                                ~Published_VT, ~Model_VT,

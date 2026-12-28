@@ -85,8 +85,8 @@ Cloesmeijer_2021_ketorolac <- function() {
     lvp_r_enant <- log(5.18); label("R-ketorolac peripheral volume for 70 kg (L)") # Table 2, R V2 = 5.18 L/70 kg (RSE 12%)
 
     # Fixed allometric exponents (Methods, equation 1), shared by both enantiomers.
-    e_wt_cl_q <- fixed(0.75); label("Allometric body-weight exponent on CL and Q of both enantiomers (unitless)") # Methods eq. 1, fixed to 0.75 for CL and Q
-    e_wt_vc_vp <- fixed(1); label("Allometric body-weight exponent on central and peripheral volumes of both enantiomers (unitless)") # Methods eq. 1, fixed to 1 for volumes
+    cov_wt_cl_q <- fixed(0.75); label("Allometric body-weight exponent on CL and Q of both enantiomers (unitless)") # Methods eq. 1, fixed to 0.75 for CL and Q
+    cov_wt_vc_vp <- fixed(1); label("Allometric body-weight exponent on central and peripheral volumes of both enantiomers (unitless)") # Methods eq. 1, fixed to 1 for volumes
 
     # Full 6 x 6 IIV block (omega^2 on the diagonal from Table 2; off-diagonal
     # covariances from Supplemental Table 1 'Covariance coefficients').
@@ -110,21 +110,21 @@ Cloesmeijer_2021_ketorolac <- function() {
   model({
     # Allometric scaling to a 70-kg reference (Methods, equation 1).
     wt_ref <- 70
-    cov_wt_cl_q <- (WT / wt_ref)^e_wt_cl_q
-    cov_wt_v <- (WT / wt_ref)^e_wt_vc_vp
+    mult_wt_cl_q <- (WT / wt_ref)^cov_wt_cl_q
+    cov_wt_v <- (WT / wt_ref)^cov_wt_vc_vp
 
     # S-ketorolac individual parameters: IIV on CL, Q2 and V3 (Table 2).
-    cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) * cov_wt_cl_q
+    cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) * mult_wt_cl_q
     vc_s_enant <- exp(lvc_s_enant) * cov_wt_v
-    q_s_enant <- exp(lq_s_enant + etalq_s_enant) * cov_wt_cl_q
+    q_s_enant <- exp(lq_s_enant + etalq_s_enant) * mult_wt_cl_q
     vp_s_enant <- exp(lvp_s_enant) * cov_wt_v
-    q2_s_enant <- exp(lq2_s_enant) * cov_wt_cl_q
+    q2_s_enant <- exp(lq2_s_enant) * mult_wt_cl_q
     vp2_s_enant <- exp(lvp2_s_enant + etalvp2_s_enant) * cov_wt_v
 
     # R-ketorolac individual parameters: IIV on CL, V1 and V2 (Table 2).
-    cl_r_enant <- exp(lcl_r_enant + etalcl_r_enant) * cov_wt_cl_q
+    cl_r_enant <- exp(lcl_r_enant + etalcl_r_enant) * mult_wt_cl_q
     vc_r_enant <- exp(lvc_r_enant + etalvc_r_enant) * cov_wt_v
-    q_r_enant <- exp(lq_r_enant) * cov_wt_cl_q
+    q_r_enant <- exp(lq_r_enant) * mult_wt_cl_q
     vp_r_enant <- exp(lvp_r_enant + etalvp_r_enant) * cov_wt_v
 
     # S-ketorolac micro-constants and three-compartment ODEs (Figure S1, top).

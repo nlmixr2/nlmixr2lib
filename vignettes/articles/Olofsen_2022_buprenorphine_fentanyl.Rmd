@@ -85,17 +85,17 @@ below consolidates every structural equation and parameter.
 | Fentanyl IIV (`omega^2`: V1, V2, V3, CL, Q2, Q3) | 0.43, 0.52, 0.058, 0.087, 0.39, 0.098 | Table 2 |
 | Fentanyl IOV (`nu^2`: V1, CL, Q2, Q3) | 0.047, 0.0088, 0.022, 0.018 | Table 2 |
 | `propSd_fentanyl` (fentanyl PK `sigma^2`) | `sqrt(0.021)` (0.145) | Table 2 (additive on log scale) |
-| `e_wt_cl`, `e_wt_vc` (allometric exponents) | 0.75 (fixed), 1 (fixed) | Methods (PK model development) |
+| `cov_wt_cl`, `cov_wt_vc` (allometric exponents) | 0.75 (fixed), 1 (fixed) | Methods (PK model development) |
 | `le0` (`VB`), IIV / IOV | 20.2 L/min; `omega^2 = 0.001` (fixed), `nu^2 = 0.0064` | Table 3 (Kalman-filter model) |
-| `lkon`, `e_opioid_kon` (`kON,B`), IIV | 0.26 (naive), 0.085 (chronic) mL/(ng*min); `omega^2 = 0.001` (fixed) | Table 3; Results text |
+| `lkon`, `cov_opioid_kon` (`kON,B`), IIV | 0.26 (naive), 0.085 (chronic) mL/(ng*min); `omega^2 = 0.001` (fixed) | Table 3; Results text |
 | `lkoff` (`kOFF,B`), IIV | 0.019 1/min; `omega^2 = 0.001` (fixed) | Table 3 |
 | `lke0` (`ke0,B`), IIV | 0.0028 1/min; `omega^2 = 0.001` (fixed) | Table 3 |
-| `limax`, `e_opioid_imax` (`alphaB`), IIV | 0.81 (naive), 0.48 (chronic); `omega^2 = 0.001` (fixed) | Table 3; Results text |
-| `lec50_fentanyl`, `e_opioid_ec50_fentanyl` (`C50,F`), IIV | 0.68 (naive), 2.23 (chronic) ng/mL; `omega^2 = 0.37` | Table 3; Results text |
+| `limax`, `cov_opioid_imax` (`alphaB`), IIV | 0.81 (naive), 0.48 (chronic); `omega^2 = 0.001` (fixed) | Table 3; Results text |
+| `lec50_fentanyl`, `cov_opioid_ec50_fentanyl` (`C50,F`), IIV | 0.68 (naive), 2.23 (chronic) ng/mL; `omega^2 = 0.37` | Table 3; Results text |
 | `limax_fentanyl` (`alphaF`), IIV | 1 (fixed); `omega^2 = 0.001` (fixed) | Table 3 |
 | `lke0_fentanyl` (`ke0,F`), IIV | 0.10 1/min; `omega^2 = 1.16` | Table 3 |
-| `addSd_vent`, `e_occ_addSd_vent` (`sigma`), IIV / IOV | 1.37 L/min (Occ1), 0.69x (Occ2-5); `omega^2 = 0.001` (fixed), `nu^2 = 0.17` | Table 3 |
-| `lprocSd_vent`, `e_occ_procSd_vent` (`sigma_nu`), IIV / IOV | 0.95 (Occ1), 0.65x (Occ2-5); `omega^2 = 0.001`, `nu^2 = 0.001` (both fixed) | Table 3 |
+| `addSd_vent`, `cov_occ_addSd_vent` (`sigma`), IIV / IOV | 1.37 L/min (Occ1), 0.69x (Occ2-5); `omega^2 = 0.001` (fixed), `nu^2 = 0.17` | Table 3 |
+| `lprocSd_vent`, `cov_occ_procSd_vent` (`sigma_nu`), IIV / IOV | 0.95 (Occ1), 0.65x (Occ2-5); `omega^2 = 0.001`, `nu^2 = 0.001` (both fixed) | Table 3 |
 | `ltau_noise` (`tau`), IIV | 28.7 min; `omega^2 = 0.001` (fixed) | Table 3 |
 | `d/dt(RL_op) = kon * effect * r_free - koff * RL_op` | n/a | Methods (PK/PD model development); Figure 5 |
 | `fr = (1 - RL_op) * (effect_fentanyl / ec50_fentanyl) / (1 + effect_fentanyl / ec50_fentanyl)` | n/a | Methods (PK/PD model development) |

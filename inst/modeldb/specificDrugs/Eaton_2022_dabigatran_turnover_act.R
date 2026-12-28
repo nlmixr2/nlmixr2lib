@@ -61,8 +61,8 @@ Eaton_2022_dabigatran_turnover_act <- function() {
     lq  <- log(0.33);  label("Intercompartmental clearance standardised to 70 kg (L/min)")  # Eaton 2022 Table 1: Qstd = 0.33 L/min/70 kg (95% CI 0.291-0.349)
     lvp <- log(30.1);  label("Peripheral volume of distribution standardised to 70 kg (L)") # Eaton 2022 Table 1: V2std = 30.1 L/70 kg (95% CI 25.9-38.7)
 
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2022 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2022 Methods Eq. 1; supplement FSZV = WT/70
 
     # -----------------------------------------------------------------
     # Dabigatran pharmacodynamics -- indirect response (turnover) model
@@ -86,7 +86,7 @@ Eaton_2022_dabigatran_turnover_act <- function() {
     hill  <- 0.671;           label("Hill coefficient of the concentration-response curve (unitless)")   # Eaton 2022 Table 2: N = 0.671 (turnover model); supplement HILL = THETA (natural scale)
 
     lkout     <- log(log(2) / 0.952); label("Turnover first-order rate constant kout (1/min)") # Eaton 2022 Table 2: TRNOVR = 0.952 min (turnover model) -> kout = ln(2)/0.952
-    e_wt_kout <- fixed(-0.25);        label("Allometric exponent on kout (unitless)")          # supplement: FSZT = (WT/70)**0.25 applied to TRNOVR, i.e. -0.25 on kout
+    cov_wt_kout <- fixed(-0.25);        label("Allometric exponent on kout (unitless)")          # supplement: FSZT = (WT/70)**0.25 applied to TRNOVR, i.e. -0.25 on kout
 
     # -----------------------------------------------------------------
     # Between-subject variability (omega^2 = (%BSV/100)^2; see the ACT
@@ -115,11 +115,11 @@ Eaton_2022_dabigatran_turnover_act <- function() {
   })
   model({
     # 1. Individual parameters, allometrically scaled to the 70 kg standard.
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q    <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp   <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    kout <- exp(lkout + etalkout) * (WT / 70)^e_wt_kout
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q    <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp   <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    kout <- exp(lkout + etalkout) * (WT / 70)^cov_wt_kout
 
     e0   <- exp(le0)
     emax <- exp(lemax)

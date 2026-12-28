@@ -103,12 +103,12 @@ Section 2.2.2 and Figure 5 (pp. 8, 10).
 | `lka` (`KA`) | 0.0693 1/h (95% CI 0.0644-0.0742; RSE 3.62%) | Table 2, p. 8; unit `1/h` in Table 4, p. 10 |
 | `lcl` (`CL/F`) | 1.14 L/h (95% CI 0.935-1.34; RSE 9.09%) | Table 2, p. 8; unit `L/h` in Table 4, p. 10; reference = 90 kg adult female (pp. 8, 10) |
 | `lvc` (`V/F`) | 18.4 L (95% CI 14.1-22.8; RSE 12.1%) | Table 2, p. 8; unit `L` in Table 4, p. 10; reference = 90 kg adult female (pp. 8, 10) |
-| `e_wt_cl` (`CL/F - Body weight`) | 0.877 (95% CI 0.62-1.13; RSE 14.9%) | Table 2, p. 8; power exponent `(WT / 90)^0.877` |
-| `e_sex_cl` (`CL/F - Sex`) | 1.38 (95% CI 1.12-1.65; RSE 9.64%) | Table 2, p. 8; multiplicative male effect confirmed in Table 4 (`Male effect on CL`), p. 10 |
-| `e_child_cl` (`CL/F - Paediatric`) | 0.918 (95% CI 0.737-1.10; RSE 10.0%) | Table 2, p. 8; multiplicative pediatric-to-adult ratio |
-| `e_wt_vc` (`V/F - Body weight`) | 1.11 (95% CI 0.607-1.61; RSE 23.0%) | Table 2, p. 8; power exponent `(WT / 90)^1.11` |
-| `e_sex_vc` (`V/F - Sex`) | 1.44 (95% CI 0.907-1.98; RSE 19.0%) | Table 2, p. 8; multiplicative male effect confirmed in Table 4 (`Male effect on V`), p. 10 |
-| `e_child_vc` (`V/F - Paediatric`) | 0.649 (95% CI 0.337-0.961; RSE 24.5%) | Table 2, p. 8; multiplicative pediatric-to-adult ratio |
+| `cov_wt_cl` (`CL/F - Body weight`) | 0.877 (95% CI 0.62-1.13; RSE 14.9%) | Table 2, p. 8; power exponent `(WT / 90)^0.877` |
+| `cov_sex_cl` (`CL/F - Sex`) | 1.38 (95% CI 1.12-1.65; RSE 9.64%) | Table 2, p. 8; multiplicative male effect confirmed in Table 4 (`Male effect on CL`), p. 10 |
+| `cov_child_cl` (`CL/F - Paediatric`) | 0.918 (95% CI 0.737-1.10; RSE 10.0%) | Table 2, p. 8; multiplicative pediatric-to-adult ratio |
+| `cov_wt_vc` (`V/F - Body weight`) | 1.11 (95% CI 0.607-1.61; RSE 23.0%) | Table 2, p. 8; power exponent `(WT / 90)^1.11` |
+| `cov_sex_vc` (`V/F - Sex`) | 1.44 (95% CI 0.907-1.98; RSE 19.0%) | Table 2, p. 8; multiplicative male effect confirmed in Table 4 (`Male effect on V`), p. 10 |
+| `cov_child_vc` (`V/F - Paediatric`) | 0.649 (95% CI 0.337-0.961; RSE 24.5%) | Table 2, p. 8; multiplicative pediatric-to-adult ratio |
 | `etalcl` (IIV `CL/F`) | 42.7 %CV -> `log(1 + 0.427^2)` = 0.1675 (shrinkage 4.10%) | Table 2, p. 8 |
 | `etalvc` (IIV `V/F`) | 65.1 %CV -> `log(1 + 0.651^2)` = 0.3533 (shrinkage 44.5%) | Table 2, p. 8 |
 | `propSd` (`Prop. Error`) | 0.314 (31.4%; shrinkage 5.30%) | Table 2, p. 8 |

@@ -86,7 +86,7 @@ Gupta_2022b_mobocertinib_paronychia <- function() {
     logit_ref_paronychia <- -0.6979; label("Logit of the probability of grade >= 1 paronychia at CAV = 0 (unitless)") # derived: Table S2 Paronychia 'grade >= 1' predicted rate 35.3 percent at 160 mg and 34.8 percent at 120 mg; no printed value exists
     logit_ref_paronychia_grade2 <- -1.9732; label("Logit of the probability of grade >= 2 paronychia at CAV = 0 (unitless)") # derived: Table S2 Paronychia 'grade >= 2' predicted rate 13.2 percent at 160 mg and 13.0 percent at 120 mg; no printed value exists
     logit_ref_paronychia_grade3 <- -4.7825; label("Logit of the probability of grade >= 3 paronychia at CAV = 0 (unitless)") # derived: Table S2 Paronychia 'grade >= 3' predicted rate 0.9 percent at 160 mg and 0.9 percent at 120 mg; no printed value exists
-    e_cav_logit <- 2.771e-05; label("Log-odds of a higher paronychia grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Paronychia odds ratio 0.98 (95% CI 0.78-1.23), p = 0.844 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
+    cov_cav_logit <- 2.771e-05; label("Log-odds of a higher paronychia grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Paronychia odds ratio 0.98 (95% CI 0.78-1.23), p = 0.844 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_paronychia <- fixed(0.001); label("Placeholder additive residual SD on prob_paronychia; the source likelihood is ordered categorical (fraction)") # not from source; see vignette Assumptions and deviations
@@ -98,9 +98,9 @@ Gupta_2022b_mobocertinib_paronychia <- function() {
     # Cumulative probabilities of a worst grade of at least k. One slope for
     # all thresholds, so the curves never cross and per-grade probabilities
     # are the differences of successive outputs.
-    prob_paronychia <- expit(logit_ref_paronychia + e_cav_logit * CAV)
-    prob_paronychia_grade2 <- expit(logit_ref_paronychia_grade2 + e_cav_logit * CAV)
-    prob_paronychia_grade3 <- expit(logit_ref_paronychia_grade3 + e_cav_logit * CAV)
+    prob_paronychia <- expit(logit_ref_paronychia + cov_cav_logit * CAV)
+    prob_paronychia_grade2 <- expit(logit_ref_paronychia_grade2 + cov_cav_logit * CAV)
+    prob_paronychia_grade3 <- expit(logit_ref_paronychia_grade3 + cov_cav_logit * CAV)
 
     prob_paronychia ~ add(addSd_prob_paronychia)
     prob_paronychia_grade2 ~ add(addSd_prob_paronychia_grade2)

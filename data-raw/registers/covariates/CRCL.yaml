@@ -647,7 +647,7 @@ source_aliases:
 - alias: CREATCL
   note: '`CREATCL` (measured 24-h urine creatinine clearance) -- raw mL/min, NOT BSA-normalized.
     Used in `Wallenburg_2022_piperacillin_tazobactam.R` (critically ill adults; cohort
-    median 116 mL/min, range 15-377) as the through-origin linear renal arm `e_crcl_cl_renal
+    median 116 mL/min, range 15-377) as the through-origin linear renal arm `cov_crcl_cl_renal
     * CRCL` of both piperacillin (0.0613 L/h per mL/min) and tazobactam (0.0674 L/h
     per mL/min), with no allometric term; selected over MDRD and three CKD-EPI eGFR
     equations as giving the largest OFV drop.'

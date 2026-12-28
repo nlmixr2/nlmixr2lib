@@ -94,7 +94,7 @@ Park_2022_paclitaxel_cisplatin <- function() {
       notes = paste(
         "Time-fixed per subject. Same orientation as source column SEX",
         "(1 = female, 0 = male; Equation 19 and Table 2 footnote). Enters IR50",
-        "multiplicatively as (1 + e_sexf_edk50 * SEXF), decreasing IR50 by",
+        "multiplicatively as (1 + cov_sexf_edk50 * SEXF), decreasing IR50 by",
         "33.4% in female patients (46/173 = 26.6% female in Table 1)."
       ),
       source_name = "SEX"
@@ -108,7 +108,7 @@ Park_2022_paclitaxel_cisplatin <- function() {
         "Time-fixed per subject. Same orientation as source column DM",
         "(1 = patients with diabetes mellitus, 0 = without diabetes mellitus;",
         "Equation 19 and Table 2 footnote). Enters IR50 multiplicatively as",
-        "(1 + e_dis_diab_edk50 * DIS_DIAB), increasing IR50 by 48.5% in",
+        "(1 + cov_dis_diab_edk50 * DIS_DIAB), increasing IR50 by 48.5% in",
         "patients with diabetes mellitus (32/173 = 18.5% in Table 1)."
       ),
       source_name = "DM"
@@ -123,8 +123,8 @@ Park_2022_paclitaxel_cisplatin <- function() {
         "administration (filgrastim or lenograstim, assumed equipotent per",
         "Methods Section 2.1; effect duration 1.5 days per Results Section 3.3",
         "citing Krzyzanski 2010), and 0 otherwise. Multiplies Ktr by",
-        "(1 + e_conmed_gcsf_ktr * CONMED_GCSF) (Equation 16) and Kprol by",
-        "(1 + e_conmed_gcsf_ktr * CONMED_GCSF) * (1 + e_conmed_gcsf_kprol * CONMED_GCSF)",
+        "(1 + cov_conmed_gcsf_ktr * CONMED_GCSF) (Equation 16) and Kprol by",
+        "(1 + cov_conmed_gcsf_ktr * CONMED_GCSF) * (1 + cov_conmed_gcsf_kprol * CONMED_GCSF)",
         "(Equation 18). In the source cohort, 37/173 patients (21.4%)",
         "received 63 G-CSF treatments (Results Section 3.1, Table 1)."
       ),
@@ -184,17 +184,17 @@ Park_2022_paclitaxel_cisplatin <- function() {
     label("Cisplatin K-PD virtual-compartment elimination rate constant KDEc (1/day)") # Table 2: KDEc = 0.188 /D (RSE 24.5%; bootstrap median 0.176, 95% CI 0.122-0.353)
 
     # Covariate effects on IR50 (Table 2, Final model; Equation 19)
-    e_sexf_edk50 <- -0.334
+    cov_sexf_edk50 <- -0.334
     label("Fractional change in IR50 for female sex vs male (unitless)") # Table 2: IR50 theta_sex = -0.334 (RSE 16.4%; bootstrap median -0.323, 95% CI -0.433 to -0.222)
 
-    e_dis_diab_edk50 <- 0.485
+    cov_dis_diab_edk50 <- 0.485
     label("Fractional change in IR50 for diabetes mellitus vs non-DM (unitless)") # Table 2: IR50 theta_DM = 0.485 (RSE 31.5%; bootstrap median 0.483, 95% CI 0.222-0.770)
 
     # G-CSF constant-model stimulation effects (Table 2; Equations 16 and 18)
-    e_conmed_gcsf_ktr <- 3.50
+    cov_conmed_gcsf_ktr <- 3.50
     label("Relative G-CSF stimulation factor on maturation transit rate theta_Ktr (unitless)") # Table 2: theta_Ktr = 3.50 (RSE 8.7%; bootstrap median 3.48, 95% CI 2.26-4.69)
 
-    e_conmed_gcsf_kprol <- 0.217
+    cov_conmed_gcsf_kprol <- 0.217
     label("Additional relative G-CSF stimulation factor solely on proliferation rate theta_Prol (unitless)") # Table 2: theta_Prol = 0.217 (RSE 8.5%; bootstrap median 0.226, 95% CI 0.163-0.291)
 
     # Inter-individual variability (Table 2, exponential model; Section 2.4).
@@ -220,8 +220,8 @@ Park_2022_paclitaxel_cisplatin <- function() {
     mtt <- exp(lmtt + etalmtt)
     gamma <- exp(lgamma)
     edk50 <- exp(ledk50 + etaledk50) *
-      (1 + e_sexf_edk50 * SEXF) *
-      (1 + e_dis_diab_edk50 * DIS_DIAB)
+      (1 + cov_sexf_edk50 * SEXF) *
+      (1 + cov_dis_diab_edk50 * DIS_DIAB)
     kel_paclitaxel <- exp(lkel_paclitaxel + etalkel_paclitaxel)
     kel_cisplatin <- exp(lkel_cisplatin + etalkel_cisplatin)
 
@@ -229,9 +229,9 @@ Park_2022_paclitaxel_cisplatin <- function() {
     # Three transit compartments (n = 3) -> Ktr0 = (n + 1) / MTT = 4 / MTT;
     # steady-state assumptions: Kprol0 = Ktr0 and Kcirc = Ktr0 (Section 2.2.1).
     ktr0 <- 4 / mtt
-    eg_ktr <- 1 + e_conmed_gcsf_ktr * CONMED_GCSF
-    eg_kprol <- (1 + e_conmed_gcsf_ktr * CONMED_GCSF) *
-      (1 + e_conmed_gcsf_kprol * CONMED_GCSF)
+    eg_ktr <- 1 + cov_conmed_gcsf_ktr * CONMED_GCSF
+    eg_kprol <- (1 + cov_conmed_gcsf_ktr * CONMED_GCSF) *
+      (1 + cov_conmed_gcsf_kprol * CONMED_GCSF)
     ktr <- ktr0 * eg_ktr
     kprol <- ktr0 * eg_kprol
     kcirc <- ktr0

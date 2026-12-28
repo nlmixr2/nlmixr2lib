@@ -28,7 +28,7 @@ Wang_2022_doripenem <- function() {
         "Table 4 reports theta_BW on Vp = 0.713 (bootstrap median 0.700,",
         "95% CI 0.246-0.987) without printing the explicit covariate",
         "equation or reference weight. Encoded as a centered power model",
-        "(WT / 61.3)^e_wt_vp referenced to the Table 1 cohort mean weight",
+        "(WT / 61.3)^cov_wt_vp referenced to the Table 1 cohort mean weight",
         "(61.3 kg)."
       ),
       source_name        = "BW"
@@ -140,7 +140,7 @@ Wang_2022_doripenem <- function() {
     lvp <- log(6.95); label("Peripheral volume of distribution at 61.3 kg (L)")                  # Wang 2022 Table 4: Vp = 6.95 L (bootstrap median 6.95, 95% CI 6.24-7.58)
 
     # Covariate effect (Wang 2022 Table 4; power form centered on Table 1 mean weight 61.3 kg)
-    e_wt_vp <- 0.713; label("Power exponent of body weight on peripheral volume (unitless)")     # Wang 2022 Table 4: theta_BW on Vp = 0.713 (bootstrap median 0.700, 95% CI 0.246-0.987)
+    cov_wt_vp <- 0.713; label("Power exponent of body weight on peripheral volume (unitless)")     # Wang 2022 Table 4: theta_BW on Vp = 0.713 (bootstrap median 0.700, 95% CI 0.246-0.987)
 
     # Inter-individual variability (Wang 2022 Table 4; omega^2 = log(CV^2 + 1))
     etalcl ~ 0.022545   # Wang 2022 Table 4: BSV on CL = 15.1% (bootstrap 14.4%); log(0.151^2 + 1) = 0.022545
@@ -158,7 +158,7 @@ Wang_2022_doripenem <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 61.3)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 61.3)^cov_wt_vp
 
     # 2. Micro-constants
     kel <- cl / vc

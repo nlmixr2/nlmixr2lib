@@ -191,13 +191,13 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     # supplementary control stream $THETA. Flows and volumes refer to a
     # fat-free mass of 58.2 kg (a 1.80 m, 70 kg male; Methods).
     lcl_nonren <- log(4.11); label("Piperacillin non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 4.11 (95% CI 3.04-5.40); $THETA(1)
-    e_crcl_cl_renal <- 0.0613; label("Piperacillin renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0613 (0.0541-0.0697); $THETA(2); 7.11 L/h at 116 mL/min
+    cov_crcl_cl_renal <- 0.0613; label("Piperacillin renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0613 (0.0541-0.0697); $THETA(2); 7.11 L/h at 116 mL/min
     lvc <- log(29.7); label("Piperacillin central volume V1 at FFM 58.2 kg (L)") # Table 2 V1 29.7 (25.7-31.4); $THETA(3)
     lvp <- log(4.26); label("Piperacillin peripheral volume V2 at FFM 58.2 kg (L)") # Table 2 V2 4.26 (2.22-7.63); $THETA(4)
     lq <- log(3.27); label("Piperacillin inter-compartmental clearance Q at FFM 58.2 kg (L/h)") # Table 2 Q 3.27 (2.41-4.19); $THETA(5)
 
     lcl_nonren_taz <- log(2.49); label("Tazobactam non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 2.49 (1.75-3.32); $THETA(6)
-    e_crcl_cl_renal_taz <- 0.0674; label("Tazobactam renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0674 (0.0631-0.0723); $THETA(7); 7.82 L/h at 116 mL/min
+    cov_crcl_cl_renal_taz <- 0.0674; label("Tazobactam renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0674 (0.0631-0.0723); $THETA(7); 7.82 L/h at 116 mL/min
     lvc_taz <- log(30.3); label("Tazobactam central volume V1 at FFM 58.2 kg (L)") # Table 2 V1 30.3 (26.4-34.5); $THETA(8)
     lvp_taz <- log(4.56); label("Tazobactam peripheral volume V2 at FFM 58.2 kg (L)") # Table 2 V2 4.56 (2.35-8.30); $THETA(9)
     lq_taz <- log(3.44); label("Tazobactam inter-compartmental clearance Q at FFM 58.2 kg (L/h)") # Table 2 Q 3.44 (2.45-4.64); $THETA(10)
@@ -205,9 +205,9 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     # Allometric exponents fixed a priori (Methods: 'allometric exponents of
     # 0.75 and 1'); control stream ALLOCL=(FFM/58.2)**0.75 on CL non-renal
     # and Q, ALLOV=(FFM/58.2) on V1 and V2. The renal arm is not scaled.
-    e_ffm_cl <- fixed(0.75); label("Allometric FFM exponent on non-renal clearance (unitless)") # Methods; control stream ALLOCL
-    e_ffm_q <- fixed(0.75); label("Allometric FFM exponent on inter-compartmental clearance (unitless)") # Methods; control stream TVQPIP=THETA(5)*ALLOCL
-    e_ffm_vc <- fixed(1); label("Allometric FFM exponent on central and peripheral volumes (unitless)") # Methods; control stream ALLOV
+    cov_ffm_cl <- fixed(0.75); label("Allometric FFM exponent on non-renal clearance (unitless)") # Methods; control stream ALLOCL
+    cov_ffm_q <- fixed(0.75); label("Allometric FFM exponent on inter-compartmental clearance (unitless)") # Methods; control stream TVQPIP=THETA(5)*ALLOCL
+    cov_ffm_vc <- fixed(1); label("Allometric FFM exponent on central and peripheral volumes (unitless)") # Methods; control stream ALLOV
 
     # Between-subject variability, one eta per parameter shared by both
     # drugs (control stream: ETA(1) on CLPIP and CLTAZ, ETA(2) on V1PIP and
@@ -236,9 +236,9 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     ffm_male <- 9270 * WT / (6680 + 216 * bmi)
     ffm_female <- 9270 * WT / (8780 + 244 * bmi)
     ffm <- SEXF * ffm_female + (1 - SEXF) * ffm_male
-    allo_cl <- (ffm / 58.2)^e_ffm_cl
-    allo_q <- (ffm / 58.2)^e_ffm_q
-    allo_v <- (ffm / 58.2)^e_ffm_vc
+    allo_cl <- (ffm / 58.2)^cov_ffm_cl
+    allo_q <- (ffm / 58.2)^cov_ffm_q
+    allo_v <- (ffm / 58.2)^cov_ffm_vc
 
     # Renal clearance is linear in measured creatinine clearance (Eq. 1) and
     # carries the occasion-level random effect. Eq. 2 writes tazobactam
@@ -246,8 +246,8 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     # shared IOV that is the same as its own slope times CRCL, and the ratio
     # is 0.0674 / 0.0613 = 1.0995 (Table 2: 7.82 versus 7.11 L/h at
     # 116 mL/min).
-    cl_renal <- e_crcl_cl_renal * CRCL * exp(etaiov_lcl_renal)
-    cl_renal_taz <- e_crcl_cl_renal_taz * CRCL * exp(etaiov_lcl_renal)
+    cl_renal <- cov_crcl_cl_renal * CRCL * exp(etaiov_lcl_renal)
+    cl_renal_taz <- cov_crcl_cl_renal_taz * CRCL * exp(etaiov_lcl_renal)
 
     cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allo_cl
     vc <- exp(lvc + etalvc) * allo_v

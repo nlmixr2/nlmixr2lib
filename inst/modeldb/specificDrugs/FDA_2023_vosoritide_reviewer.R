@@ -158,13 +158,13 @@ FDA_2023_vosoritide_reviewer <- function() {
     label("Log time after dose at which absorption switches from Ka1 to Ka2 (h)") # NDA 214938/S-002 Table 46 p. 117, Reviewer's Updated Final: Change point = 0.19 h (%RSE 2.5); log-normal CP = EXP(MU_5 + ETA(5)) per p. 116
 
     # ---------------- Covariate effects ----------------
-    e_wt_cl <- 0.387
+    cov_wt_cl <- 0.387
     label("Power exponent of (WT/20) on CL/F (unitless)") # NDA 214938/S-002 Table 46 p. 117, Reviewer's Updated Final: Weight on CL/F = 0.387 (%RSE 16.1)
-    e_wt_vc <- 0.874
+    cov_wt_vc <- 0.874
     label("Power exponent of (WT/20) on Vc/F (unitless)") # NDA 214938/S-002 Table 46 p. 117, Reviewer's Updated Final: Weight on Vc/F = 0.874 (%RSE 7.4)
-    e_form_voso_soln02_fdepot <- log(1.59)
+    cov_form_voso_soln02_fdepot <- log(1.59)
     label("Log relative bioavailability multiplier for the 0.2 mg/mL dosing solution (unitless)") # NDA 214938/S-002 Table 46 p. 117, Reviewer's Updated Final: Solution concentration (0.2 mg/mL) on F = 1.59 (%RSE 14.5)
-    e_time_fdepot <- 0.208
+    cov_time_fdepot <- 0.208
     label("Slope of log relative bioavailability on time after starting dose, per 10000 h (unitless)") # NDA 214938/S-002 Table 46 p. 117, Reviewer's Updated Final: Time on bioavailability (F) = 0.208 (%RSE 7.3)
 
     # ---------------- Subject-level IIV (correlated CL/F and Vc/F block) ----------------
@@ -186,8 +186,8 @@ FDA_2023_vosoritide_reviewer <- function() {
     ref_wt <- 20
 
     # Individual PK parameters
-    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^cov_wt_vc
 
     ka_early <- exp(lka_early)
     ka_late <- exp(lka_late)
@@ -200,8 +200,8 @@ FDA_2023_vosoritide_reviewer <- function() {
 
     # Relative bioavailability
     f(depot) <- exp(
-      e_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
-        e_time_fdepot * tafd() / 10000
+      cov_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
+        cov_time_fdepot * tafd() / 10000
     )
 
     # Change-point first-order absorption written inline in the ODEs so

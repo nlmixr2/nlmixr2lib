@@ -121,7 +121,7 @@ SloanLancaster_2017_ly3045697_basal_multiple <- function() {
     lec50_pac <- log(28)
     label("LY3045697 concentration at half the maximal PAC inhibition IC50 (ng/mL)") # Table 2 Basal/Multiple dose, PAC C50 = 28 ng/mL (20%)
 
-    e_trt_spironolactone_rbase_pac <- 49
+    cov_trt_spironolactone_rbase_pac <- 49
     label("Additive shift in basal PAC for the spironolactone comparator arm (pg/mL)") # Table 2 Basal/Multiple dose, PAC spironolactone (50 mg) effect = 49 (19%)
 
     lrbase_potassium <- log(4.3)
@@ -133,7 +133,7 @@ SloanLancaster_2017_ly3045697_basal_multiple <- function() {
     lec50_potassium <- log(4.3)
     label("LY3045697 concentration at half the maximal potassium rise EC50 (ng/mL)") # Table 2 Basal/Multiple dose, K+ C50 = 4.3 ng/mL (46%)
 
-    e_trt_spironolactone_rbase_potassium <- 0.02
+    cov_trt_spironolactone_rbase_potassium <- 0.02
     label("Additive shift in basal serum potassium for the spironolactone comparator arm (mmol/L)") # Table 2 Basal/Multiple dose, K+ spironolactone (50 mg) effect = 0.02 mM (232%)
 
     # -----------------------------------------------------------------
@@ -161,8 +161,8 @@ SloanLancaster_2017_ly3045697_basal_multiple <- function() {
 
     # Placebo baselines plus the additive spironolactone shift (zero for
     # placebo and LY3045697 arms, where TRT_SPIRONOLACTONE = 0).
-    base_pac <- rbase_pac + e_trt_spironolactone_rbase_pac * TRT_SPIRONOLACTONE
-    base_potassium <- rbase_potassium + e_trt_spironolactone_rbase_potassium * TRT_SPIRONOLACTONE
+    base_pac <- rbase_pac + cov_trt_spironolactone_rbase_pac * TRT_SPIRONOLACTONE
+    base_potassium <- rbase_potassium + cov_trt_spironolactone_rbase_potassium * TRT_SPIRONOLACTONE
 
     # Direct-effect hyperbolic models (Supplementary Material equations).
     # PAC: fractional inhibition; serum K+: additive stimulation.

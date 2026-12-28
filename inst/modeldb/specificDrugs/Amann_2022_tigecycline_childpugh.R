@@ -190,9 +190,9 @@ Amann_2022_tigecycline_childpugh <- function() {
     lvp <- log(119); label("Peripheral volume of distribution (L)") # Table S1: VP = 119 L (95% CI 100-142, RSE 9.08%)
 
     # Covariate effects -- Amann 2022 Supplementary Table S1 (Eq. 1-2)
-    e_hepimp_mod_cl <- log(7.69 / 11.3); label("Log-scale clearance shift for Child-Pugh score B vs A (unitless)") # Table S1: CLCPS-B = 7.69 L/h (95% CI 6.61-9.16, RSE 8.46%) vs CLCPS-A = 11.3 L/h; Eq. 1
-    e_hepimp_sev_cl <- log(4.81 / 11.3); label("Log-scale clearance shift for Child-Pugh score C vs A (unitless)") # Table S1: CLCPS-C = 4.81 L/h (95% CI 2.96-7.68, RSE 25.0%) vs CLCPS-A = 11.3 L/h; Eq. 1
-    e_wt_vc <- 0.0244; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S1: theta_Vc-weight = 2.44e-2 (95% CI 1.87e-2 to 2.77e-2, RSE 9.46%); Eq. 2
+    cov_hepimp_mod_cl <- log(7.69 / 11.3); label("Log-scale clearance shift for Child-Pugh score B vs A (unitless)") # Table S1: CLCPS-B = 7.69 L/h (95% CI 6.61-9.16, RSE 8.46%) vs CLCPS-A = 11.3 L/h; Eq. 1
+    cov_hepimp_sev_cl <- log(4.81 / 11.3); label("Log-scale clearance shift for Child-Pugh score C vs A (unitless)") # Table S1: CLCPS-C = 4.81 L/h (95% CI 2.96-7.68, RSE 25.0%) vs CLCPS-A = 11.3 L/h; Eq. 1
+    cov_wt_vc <- 0.0244; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S1: theta_Vc-weight = 2.44e-2 (95% CI 1.87e-2 to 2.77e-2, RSE 9.46%); Eq. 2
 
     # Inter-individual variability -- Amann 2022 Supplementary Table S1; log-normal omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.418^2) # Table S1: 'IIVCHP-CL [%]' = 41.8 (95% CI 34.3-50.6, RSE 20.3%); omega^2 = log(1 + CV^2)
@@ -205,8 +205,8 @@ Amann_2022_tigecycline_childpugh <- function() {
 
   model({
     # Individual parameters (Amann 2022 Table S1, Eq. 1-2)
-    cl <- exp(lcl + e_hepimp_mod_cl * HEPIMP_MOD + e_hepimp_sev_cl * HEPIMP_SEV + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 80))
+    cl <- exp(lcl + cov_hepimp_mod_cl * HEPIMP_MOD + cov_hepimp_sev_cl * HEPIMP_SEV + etalcl)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 80))
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

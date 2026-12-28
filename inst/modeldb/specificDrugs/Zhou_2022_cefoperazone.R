@@ -119,7 +119,7 @@ Zhou_2022_cefoperazone <- function() {
     label("Peripheral volume of distribution (L)") # Table 2: V2 = 9.03 L (RSE 19.4%; bootstrap 8.76, RSE 10.5%)
 
     # Covariate effect (Table 2, Cefoperazone)
-    e_dis_hypert_vp <- 1.44
+    cov_dis_hypert_vp <- 1.44
     label("Multiplicative effect of hypertension on peripheral volume V2 (unitless)") # Table 2: gamma_High BP on V2 = 1.44 (RSE 13.4%; bootstrap 1.44, RSE 14.2%)
 
     # Inter-individual variability -- Section 4.6 defines eta ~ N(0, omega^2),
@@ -155,7 +155,7 @@ Zhou_2022_cefoperazone <- function() {
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * e_dis_hypert_vp^DIS_HYPERT
+    vp <- exp(lvp + etalvp) * cov_dis_hypert_vp^DIS_HYPERT
 
     # 3. Micro-constants
     kel <- cl / vc

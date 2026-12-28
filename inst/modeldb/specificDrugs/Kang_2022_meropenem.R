@@ -75,7 +75,7 @@ Kang_2022_meropenem <- function() {
     lvp <- log(8.56); label("Peripheral volume of distribution V2 (L)") # Table 2 final model: V2 = 8.56 L (RSE 22%); Eq. 3
     lq <- log(21.3); label("Intercompartmental clearance Q (L/h)") # Table 2 final model: Q = 21.3 L/h (RSE 17%); Eq. 4
 
-    e_crrt_cl <- 0.44; label("Multiplicative factor on CL when on CRRT, CL = 3.79 * 0.44^CRRT (unitless)") # Table 2 final model: theta_CRRT on CL = 0.44 (RSE 30%); Eq. 1
+    cov_crrt_cl <- 0.44; label("Multiplicative factor on CL when on CRRT, CL = 3.79 * 0.44^CRRT (unitless)") # Table 2 final model: theta_CRRT on CL = 0.44 (RSE 30%); Eq. 1
 
     # Table 2 reports the random effects as '% CV'; omega^2 = log(CV^2 + 1)
     # for the exponential (log-normal) IIV model stated in Methods.
@@ -87,7 +87,7 @@ Kang_2022_meropenem <- function() {
     propSd <- 0.473; label("Proportional (exponential) residual error (fraction)") # Table 2 final model: RUV = 47.3 %CV (RSE 21%)
   })
   model({
-    cl <- exp(lcl + etalcl) * e_crrt_cl^RRT_CRRT_STATUS
+    cl <- exp(lcl + etalcl) * cov_crrt_cl^RRT_CRRT_STATUS
     vc <- exp(lvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

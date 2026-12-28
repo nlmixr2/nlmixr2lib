@@ -58,9 +58,9 @@ FDA_2017_gadoterate_adult <- function() {
     lvp2 <- log(1.49)  ; label("Second peripheral volume V3 at 70 kg (L)")               # Table 6, p. 12: theta6 = 1.49 L (6.91% RSE, 95% CI 1.29-1.69)
 
     # Allometric and covariate effects (Table 6, p. 12)
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric body weight exponent on CL, Q2, and Q3 (unitless)") # Table 6, p. 12: (Weight/70)^0.75 on CL, Q2, Q3
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric body weight exponent on V1, V2, and V3 (unitless)") # Table 6, p. 12: (Weight/70) on V1, V2, V3
-    e_crcl_cl  <- 0.0210      ; label("Linear creatinine clearance slope on CL (L/h/(mL/min))")       # Table 6, p. 12: theta7 = 0.0210 (30.2% RSE, 95% CI 0.00855-0.0334)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric body weight exponent on CL, Q2, and Q3 (unitless)") # Table 6, p. 12: (Weight/70)^0.75 on CL, Q2, Q3
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric body weight exponent on V1, V2, and V3 (unitless)") # Table 6, p. 12: (Weight/70) on V1, V2, V3
+    cov_crcl_cl  <- 0.0210      ; label("Linear creatinine clearance slope on CL (L/h/(mL/min))")       # Table 6, p. 12: theta7 = 0.0210 (30.2% RSE, 95% CI 0.00855-0.0334)
 
     # Inter-individual variability (Table 6, p. 12; NONMEM OMEGA variances and covariance; eta on Q2, Q3, V3 are 0 FIX)
     etalcl + etalvc ~ c(0.0174, 0.0205, 0.0505) # Table 6, p. 12: eta1 = 0.0174 (CV 13.2%), Cov(CL, V1) = 0.0205 (R = 0.692), eta2 = 0.0505 (CV 22.5%)
@@ -73,11 +73,11 @@ FDA_2017_gadoterate_adult <- function() {
 
   model({
     # 1. Allometric scaling factors
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v  <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual PK parameters (Table 6, p. 12)
-    cl  <- (exp(lcl) * wt_cl + e_crcl_cl * (CRCL - 112)) * exp(etalcl)
+    cl  <- (exp(lcl) * wt_cl + cov_crcl_cl * (CRCL - 112)) * exp(etalcl)
     vc  <- exp(lvc + etalvc) * wt_v
     q   <- exp(lq) * wt_cl
     vp  <- exp(lvp + etalvp) * wt_v

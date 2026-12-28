@@ -88,9 +88,9 @@ printed variances.
 | `lfdepot_oc` | log(1.08) | Table 10, theta10 |
 | `logitfrel` (Fast_OC) | logit(0.595) | Table 10, theta11 |
 | `lfdepot_orf` | fixed(log(1)) | Table 10, theta12 '1 FIXED' (reference formulation) |
-| `e_age_lt1mo_cl` | 0.493 | Table 10, theta13 |
-| `e_age_1mo_1y_cl` | 0.612 | Table 10, theta14 |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, fixed 1.0 | Equation 10; Table 10 'Model' column |
+| `cov_age_lt1mo_cl` | 0.493 | Table 10, theta13 |
+| `cov_age_1mo_1y_cl` | 0.612 | Table 10, theta14 |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, fixed 1.0 | Equation 10; Table 10 'Model' column |
 | `etalcl`, `etalvc` block | 0.145, 0.0654, 0.15 | Table 10, Omega 1.1, 2.1, 2.2 |
 | `etalka_fast`, `etalka_slow`, `etalka_orf` | 0.671, 0.119, 0.14 | Table 10, Omega 3.3, 4.4, 5.5 |
 | `propSd_Cc_irliquid`, `addSd_Cc_irliquid` | sqrt(0.147), sqrt(0.848) ng/mL | Table 10, sigma^2 IR liquid |

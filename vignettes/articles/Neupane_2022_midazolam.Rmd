@@ -70,9 +70,9 @@ values of the clearance covariate model.
 | `lcl_1ohm` (CLHmid) | 29.4 L/h | Table 3 |
 | `lkmet` (KMET) | 0.448 1/h | Table 3 |
 | `ld1` (bolus duration, fixed) | 0.0333 h | Table S2 `$THETA` TH3 `0.0333 FIX` |
-| `e_crp_cl` | -0.00569 per mg/L | Table 3 "theta CRP"; centring 3 mg/L from Table S2 `COVSC1` |
-| `e_score_cardiovascular_status_cl` | -0.147 per point | Table 3 "theta HD"; centring 4 from Table S2 `COVSC2` |
-| `e_wt_cl` (fixed) | 0.75, reference 70 kg | Table S2 `$PK`; Appendix S2 Results |
+| `cov_crp_cl` | -0.00569 per mg/L | Table 3 "theta CRP"; centring 3 mg/L from Table S2 `COVSC1` |
+| `cov_score_cardiovascular_status_cl` | -0.147 per point | Table 3 "theta HD"; centring 4 from Table S2 `COVSC2` |
+| `cov_wt_cl` (fixed) | 0.75, reference 70 kg | Table S2 `$PK`; Appendix S2 Results |
 | `etalcl` | 0.320 | Table 3 |
 | `etalvc`, `etalcl_1ohm`, covariance | 2.12, 2.81, 2.17 | Table 3 |
 | `expSd_Cc_hv` | sqrt(0.0444) | Table 3 sigma2(mid,surg) |

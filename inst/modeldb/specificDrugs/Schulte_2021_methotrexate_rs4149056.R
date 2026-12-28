@@ -111,13 +111,13 @@ Schulte_2021_methotrexate_rs4149056 <- function() {
     lvp <- log(4.79); label("Peripheral volume of distribution V2 for a 70 kg patient (L)") # Table 3 Model 1 theta7 = 4.79 (0.65) [3.52, 6.06]
 
     # Allometric weight exponents, all estimated.
-    e_wt_cl <- 0.60; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table 3 Model 1 theta2 = 0.60 (0.06) [0.48, 0.72]
-    e_wt_vc <- 0.69; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table 3 Model 1 theta4 = 0.69 (0.07) [0.55, 0.83]
-    e_wt_q <- 0.77; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table 3 Model 1 theta6 = 0.77 (0.13) [0.52, 1.02]
-    e_wt_vp <- 0.91; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table 3 Model 1 theta8 = 0.91 (0.13) [0.66, 1.16]
+    cov_wt_cl <- 0.60; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table 3 Model 1 theta2 = 0.60 (0.06) [0.48, 0.72]
+    cov_wt_vc <- 0.69; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table 3 Model 1 theta4 = 0.69 (0.07) [0.55, 0.83]
+    cov_wt_q <- 0.77; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table 3 Model 1 theta6 = 0.77 (0.13) [0.52, 1.02]
+    cov_wt_vp <- 0.91; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table 3 Model 1 theta8 = 0.91 (0.13) [0.66, 1.16]
 
     # CL = theta1 (wgt/70)^theta2 x theta9^SNP1
-    e_snp_slco1b1_rs4149056_cl <- 0.96; label("CL multiplier for SLCO1B1 521CT/CC (any variant) vs 521TT (unitless)") # Table 3 Model 1 theta9 = 0.96 (0.03) [0.90, 1.02]
+    cov_snp_slco1b1_rs4149056_cl <- 0.96; label("CL multiplier for SLCO1B1 521CT/CC (any variant) vs 521TT (unitless)") # Table 3 Model 1 theta9 = 0.96 (0.03) [0.90, 1.02]
 
     # Inter-individual variability; '%CV' read as 100 x sqrt(omega2), so the
     # variance is (CV/100)^2 (vignette section 'Random-effect scale').
@@ -146,11 +146,11 @@ Schulte_2021_methotrexate_rs4149056 <- function() {
     # SNP1: any c.521T>C variant (CT or CC), pooled as in the paper.
     snp521 <- SNP_SLCO1B1_RS4149056_HET + SNP_SLCO1B1_RS4149056_HOM
 
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl *
-      e_snp_slco1b1_rs4149056_cl^snp521
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl *
+      cov_snp_slco1b1_rs4149056_cl^snp521
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

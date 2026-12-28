@@ -84,16 +84,16 @@ bootstrap (Li 2022 Methods and ESM Table 4).
 | `lq` (intercompartmental CL Q2) | `log(146)` L/h | 146 L/h (18.4%; 94.0-214.0) | Li 2022 ESM Table 4, row 4 |
 | `lvp2` (peripheral volume V3) | `log(36.4)` L | 36.4 L (5.65%; 32.5-54.6) | Li 2022 ESM Table 4, row 6 |
 | `lq2` (intercompartmental CL Q3) | `log(2.59)` L/h | 2.59 L/h (12.0%; 2.04-3.00) | Li 2022 ESM Table 4, row 5 |
-| `e_wt_vc` (theta1, WT exponent on V1) | `1.36` | 1.36 (19.5%; 0.880-1.80) | Li 2022 ESM Table 4, row 8 & footnote a |
-| `e_crcl_cl` (theta2, CrCL exponent on CL) | `0.433` | 0.433 (11.3%; 0.298-0.561) | Li 2022 ESM Table 4, row 9 & footnote b |
+| `cov_wt_vc` (theta1, WT exponent on V1) | `1.36` | 1.36 (19.5%; 0.880-1.80) | Li 2022 ESM Table 4, row 8 & footnote a |
+| `cov_crcl_cl` (theta2, CrCL exponent on CL) | `0.433` | 0.433 (11.3%; 0.298-0.561) | Li 2022 ESM Table 4, row 9 & footnote b |
 | `etalcl` variance (`omega^2` on CL) | `0.070225` (`0.265^2`) | 26.5% CV (8.24%; 22.3-30.2%; 4.7% shrinkage) | Li 2022 ESM Table 4, row 12 & footnote |
 | `etalvc` variance (`omega^2` on V1) | `0.283024` (`0.532^2`) | 53.2% CV (13.7%; 38.6-70.3%; 14.6% shrinkage) | Li 2022 ESM Table 4, row 10 & footnote |
 | `cov(etalcl, etalvc)` | `0.10319736` | r = 0.732 (11.9%; 0.454-0.807) | Li 2022 ESM Table 4, row 11 & footnote |
 | `etalq` variance (`omega^2` on Q2) | `0.6724` (`0.820^2`) | 82.0% CV (21.3%; 58.3-107.0%; 33.0% shrinkage) | Li 2022 ESM Table 4, row 13 & footnote |
 | `etalq2` variance (`omega^2` on Q3) | `0.512656` (`0.716^2`) | 71.6% CV (11.4%; 46.7-87.0%; 24.9% shrinkage) | Li 2022 ESM Table 4, row 14 & footnote |
 | `propSd` (proportional residual error) | `0.196` | 19.6% (1.16%; 15.9-23.0%) | Li 2022 ESM Table 4, row 7 |
-| `cl <- exp(lcl + etalcl) * (CRCL / 87)^e_crcl_cl` | Power CrCL model | `TVCL = Parameter * (CrCL / median(CrCL))^theta2` | Li 2022 ESM Table 4, footnote b |
-| `vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc` | Power WT model | `TVV1 = Parameter * (WT / median(WT))^theta1` | Li 2022 ESM Table 4, footnote a |
+| `cl <- exp(lcl + etalcl) * (CRCL / 87)^cov_crcl_cl` | Power CrCL model | `TVCL = Parameter * (CrCL / median(CrCL))^theta2` | Li 2022 ESM Table 4, footnote b |
+| `vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc` | Power WT model | `TVV1 = Parameter * (WT / median(WT))^theta1` | Li 2022 ESM Table 4, footnote a |
 | Three-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Mammillary 3-cmt IV | IV infusion into V1; exchanges Q2/V2 and Q3/V3; elimination CL | Li 2022 ESM structural schematic |
 | `Cc <- 1000 * central / vc` | mg/L to ng/mL | Assay range 0.1-100 ng/mL; GOF/VPC in ng/mL | Li 2022 ESM Table 2, GOF & VPC figures |
 

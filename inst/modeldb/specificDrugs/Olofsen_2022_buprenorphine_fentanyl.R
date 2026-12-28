@@ -214,9 +214,9 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     label("Fentanyl intercompartmental clearance Q3 at 70 kg (L/min)") # Table 2: Q3 = 2.3 +/- 0.17 L/min/70 kg (7.6% RSE)
 
     # --- Allometric scaling exponents (Methods, Pharmacokinetic model development) ---
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on clearances CL, Q2, Q3 for both drugs (unitless)") # Methods: exponents of 0.75 for clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight allometric exponent on volumes V1, V2, V3 for both drugs (unitless)") # Methods: exponent of 1 for volumes of distribution
 
     # --- Integrated PD: receptor kinetics, biophase & transduction (Table 3, final Kalman-filter model) ---
@@ -224,7 +224,7 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     label("Baseline isohypercapnic minute ventilation VB (L/min)") # Table 3: VB = 20.2 +/- 0.35 L/min (1.7% RSE)
     lkon <- log(0.26)
     label("Buprenorphine MOR association rate constant kON,B in opioid-naive subjects (mL/(ng*min))") # Table 3: kON,B opioid-naive = 0.26 +/- 0.023 (9.0% RSE)
-    e_opioid_kon <- log(0.085 / 0.26)
+    cov_opioid_kon <- log(0.085 / 0.26)
     label("Log fold-change in buprenorphine kON,B for chronic opioid use vs opioid-naive (unitless)") # Table 3: kON,B chronic = 0.085 +/- 0.0086 (10% RSE); log(0.085/0.26) = -1.1180
     lkoff <- log(0.019)
     label("Buprenorphine MOR dissociation rate constant kOFF,B (1/min)") # Table 3: kOFF,B = 0.019 +/- 0.0014 min-1 (7.5% RSE)
@@ -232,11 +232,11 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     label("Buprenorphine plasma-effect-site equilibration rate constant ke0,B (1/min)") # Table 3: ke0,B = 0.0028 +/- 0.00020 min-1 (7.1% RSE)
     limax <- log(0.81)
     label("Buprenorphine intrinsic activity alphaB in opioid-naive subjects (unitless)") # Table 3: alphaB opioid-naive = 0.81 +/- 0.030 (3.7% RSE)
-    e_opioid_imax <- log(0.48 / 0.81)
+    cov_opioid_imax <- log(0.48 / 0.81)
     label("Log fold-change in buprenorphine alphaB for chronic opioid use vs opioid-naive (unitless)") # Table 3: alphaB chronic = 0.48 +/- 0.027 (5.6% RSE); log(0.48/0.81) = -0.5232
     lec50_fentanyl <- log(0.68)
     label("Fentanyl effect-site potency C50,F in opioid-naive subjects (ng/mL)") # Table 3: C50,F opioid-naive = 0.68 +/- 0.13 ng/mL (18% RSE)
-    e_opioid_ec50_fentanyl <- log(2.23 / 0.68)
+    cov_opioid_ec50_fentanyl <- log(2.23 / 0.68)
     label("Log fold-change in fentanyl C50,F for chronic opioid use vs opioid-naive (unitless)") # Table 3: C50,F chronic = 2.23 +/- 0.53 ng/mL (24% RSE); log(2.23/0.68) = 1.1877
     limax_fentanyl <- fixed(log(1))
     label("Fentanyl intrinsic activity alphaF (unitless)") # Table 3: alphaF = FIXED to 1
@@ -324,7 +324,7 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
 
     addSd_vent <- 1.37
     label("Measurement residual error SD sigma on minute ventilation in Occ1 (L/min)") # Table 3: sigma Occ1 = 1.37 +/- 0.12 L/min (9.1% RSE)
-    e_occ_addSd_vent <- 0.69
+    cov_occ_addSd_vent <- 0.69
     label("Multiplicative ratio of ventilation residual SD sigma for Occ2-5 vs Occ1 (unitless)") # Table 3: sigma Occ2-5/Occ1 = 0.69 +/- 0.063 (9.1% RSE)
     etaaddSd_vent ~ fixed(0.001) # Table 3: sigma omega^2 = 0.001 (3.2% CV)
     etaiov_addSd_vent_1 ~ 0.17 # Table 3: sigma nu^2 = 0.17 +/- 0.054 (44% CV)
@@ -335,7 +335,7 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
 
     lprocSd_vent <- log(0.95)
     label("Kalman-filter parallel process noise SD sigma_nu in Occ1; per sqrt(min) (L/min)") # Table 3: sigma_nu Occ1 = 0.95 +/- 0.026 (2.8% RSE)
-    e_occ_procSd_vent <- 0.65
+    cov_occ_procSd_vent <- 0.65
     label("Multiplicative ratio of process noise SD sigma_nu for Occ2-5 vs Occ1 (unitless)") # Table 3: sigma_nu Occ2-5/Occ1 = 0.65 +/- 0.024 (3.7% RSE)
     etalprocSd_vent ~ fixed(0.001) # Table 3: sigma_nu omega^2 = 0.001 (3.2% CV)
     etaiov_procSd_vent_1 ~ fixed(0.001) # Table 3: sigma_nu nu^2 = 0.001 (3.2% CV)
@@ -352,8 +352,8 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
   model({
     # 1. Allometric weight scaling (70 kg reference) and occasion indicators
     wt_ratio <- WT / 70
-    wt_cl <- wt_ratio^e_wt_cl
-    wt_v <- wt_ratio^e_wt_vc
+    wt_cl <- wt_ratio^cov_wt_cl
+    wt_v <- wt_ratio^cov_wt_vc
 
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
@@ -402,12 +402,12 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
 
     # 3. Individual PD parameters (Table 3)
     e0 <- exp(le0 + etale0 + iov_e0)
-    kon <- exp(lkon + etalkon + e_opioid_kon * OPIOID_PATIENT_TYPE)
+    kon <- exp(lkon + etalkon + cov_opioid_kon * OPIOID_PATIENT_TYPE)
     koff <- exp(lkoff + etalkoff)
     ke0 <- exp(lke0 + etalke0)
-    imax <- exp(limax + etalimax + e_opioid_imax * OPIOID_PATIENT_TYPE)
+    imax <- exp(limax + etalimax + cov_opioid_imax * OPIOID_PATIENT_TYPE)
     ec50_fentanyl <- exp(lec50_fentanyl + etalec50_fentanyl +
-      e_opioid_ec50_fentanyl * OPIOID_PATIENT_TYPE)
+      cov_opioid_ec50_fentanyl * OPIOID_PATIENT_TYPE)
     imax_fentanyl <- exp(limax_fentanyl + etalimax_fentanyl)
     ke0_fentanyl <- exp(lke0_fentanyl + etalke0_fentanyl)
 
@@ -467,10 +467,10 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     # combines measurement error and stationary process-noise variances to match
     # the marginal pointwise spread; temporal autocorrelation is simulated
     # explicitly in the validation vignette.
-    sigma_vent <- addSd_vent * (1 + (e_occ_addSd_vent - 1) * occ_gt1) *
+    sigma_vent <- addSd_vent * (1 + (cov_occ_addSd_vent - 1) * occ_gt1) *
       exp(etaaddSd_vent + iov_addSd_vent)
     sigma_nu_vent <- exp(lprocSd_vent + etalprocSd_vent + iov_procSd_vent) *
-      (1 + (e_occ_procSd_vent - 1) * occ_gt1)
+      (1 + (cov_occ_procSd_vent - 1) * occ_gt1)
     tau_noise <- exp(ltau_noise + etaltau_noise)
     sd_vent <- sqrt(sigma_vent^2 + sigma_nu_vent^2 * tau_noise / 2)
 

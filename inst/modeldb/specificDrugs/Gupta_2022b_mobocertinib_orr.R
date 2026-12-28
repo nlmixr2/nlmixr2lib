@@ -80,13 +80,13 @@ Gupta_2022b_mobocertinib_orr <- function() {
     # printed rounding half-width; the solution reproduces all three printed
     # values to their last printed digit.
     logit_ref <- -1.5244; label("Logit of the probability at CAV = 0 (unitless)") # derived: Table 2 'Best confirmed response (PR or better)' predicted rates at 160 and 120 mg with the printed odds ratio; no printed value exists
-    e_cav_logit <- 0.0001562; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table 2 'Best confirmed response (PR or better)' predicted rates
+    cov_cav_logit <- 0.0001562; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table 2 'Best confirmed response (PR or better)' predicted rates
 
     addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on prob_orr_central; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_orr <- logit_ref + e_cav_logit * CAV
+    logit_orr <- logit_ref + cov_cav_logit * CAV
     prob_orr_central <- expit(logit_orr)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

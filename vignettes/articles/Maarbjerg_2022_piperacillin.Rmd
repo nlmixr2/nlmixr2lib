@@ -54,8 +54,8 @@ Concentrations are **unbound** piperacillin (UHPLC after ultrafiltration, LLOQ
 | `lvc` | log(5.953 L) at 70 kg | Table 2 'Vc' |
 | `lq`, `lvp` | log(0.1943 L/h), log(3.537 L) at 70 kg | Table 2 'Q1', 'Vp1' (slow) |
 | `lq2`, `lvp2` | log(27.45 L/h), log(7.329 L) at 70 kg | Table 2 'Q2', 'Vp2' (rapid) |
-| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | fixed 0.75 | Methods 'allometric (fixed exponents)'; Table 2 footnote b |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | fixed 1.0 | Table 2 footnote b |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_q2` | fixed 0.75 | Methods 'allometric (fixed exponents)'; Table 2 footnote b |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vp2` | fixed 1.0 | Table 2 footnote b |
 | Allometric reference weight | 70 kg | Table 2 footnote b |
 | `etaiov_cl_1` ... `etaiov_cl_4` (`REGIMEN_CONTINF = 0`) | 0.180^2 = 0.0324 | Table 2 'CL IOV IA' 18.0% |
 | `etaiov_cl_continuous_1` ... `_4` (`REGIMEN_CONTINF = 1`) | 0.481^2 = 0.231361 | Table 2 'CL IOV CI' 48.1%; Results 'separate inter-occasion variability in clearance in the continuous infusion cohort' |
@@ -78,7 +78,7 @@ c(sd_iov_ia = sd_iov_ia, sd_iov_ci = sd_iov_ci)
 
 # Typical clearance (L/h) as a function of body weight, from the packaged ini()
 th <- ui$theta
-cl_typ <- function(wt) exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]]
+cl_typ <- function(wt) exp(th[["lcl"]]) * (wt / 70)^th[["cov_wt_cl"]]
 ```
 
 # Typical steady state of the continuous infusion

@@ -97,11 +97,11 @@ reproduce Appendix C of the sponsor's Complete Response.
 | oral | `lfdepot` | fixed(log(1)) | Table 5 'Bioavailability 1 FIX' |
 | oral | `lcl` | log(9.32 L/h) | Table 5 'CL/F (no hepatic impairment)' |
 | oral | `lvc` | log(18.0 L) | Table 5 'V/F' |
-| oral | `e_hepimp_cl` | 0.226 | Table 5 'Frct' |
+| oral | `cov_hepimp_cl` | 0.226 | Table 5 'Frct' |
 | oral | `etalmtt`, `etalnn`, `etalfdepot`, `etalvc` | 0.31^2, 0.63^2, 0.29^2, 0.35^2 | Table 5 IIV column (CL/F and frct 'Not significant') |
 | oral | `propSd` | 0.24 | Table 5 'Proportional residual error (%)' |
-| oral, iv_hepatic | `cl <- CL * (1 - e_hepimp_cl * CPG)` | n/a | Section 3.4 equation 'TVCL = TVCLno impairment x (1 - frct x CPG)' |
-| iv_hepatic | `lcl`, `e_hepimp_cl`, `lvc`, `lq`, `lvp` | log(7.3), 0.23, log(9.9), log(15.8), log(13.8) | Table 6 'simulation model' |
+| oral, iv_hepatic | `cl <- CL * (1 - cov_hepimp_cl * CPG)` | n/a | Section 3.4 equation 'TVCL = TVCLno impairment x (1 - frct x CPG)' |
+| iv_hepatic | `lcl`, `cov_hepimp_cl`, `lvc`, `lq`, `lvp` | log(7.3), 0.23, log(9.9), log(15.8), log(13.8) | Table 6 'simulation model' |
 | iv_hepatic | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.28^2, 0.30^2, 0.39^2, 0.85^2 | Table 6 second column |
 | iv_hepatic | `propSd` | 0.0985 | Not in Table 6; carried from Table 3 (Study D961DC00004) |
 | all | `Cc <- central / vc * 1000 / 345.4` | n/a | Molecular weight 345.4 g/mol (label section 11 in the review); concentrations in umol/L as in Tables 4 and 7 |

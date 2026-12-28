@@ -169,20 +169,20 @@ Bienczak_2016_efavirenz_virologic <- function() {
     # IIV and no residual error (Andersen-Gill, robust to within-child
     # correlation; no frailty term reported).
     # ==================================================================
-    e_cmid_interval_haz <- log(0.61); label("Log hazard ratio for virological nonsuppression per doubling of steady-state efavirenz C12h (unitless)") # Table 3 Final Multivariate Model, 'C12h (per doubling)': HR 0.61 (95% CI 0.50 to 0.76), P < 0.001
+    cov_cmid_interval_haz <- log(0.61); label("Log hazard ratio for virological nonsuppression per doubling of steady-state efavirenz C12h (unitless)") # Table 3 Final Multivariate Model, 'C12h (per doubling)': HR 0.61 (95% CI 0.50 to 0.76), P < 0.001
 
     # Age threshold chosen by univariable profile likelihood for the
     # presentation of the sex-by-age interaction; not estimated in the
     # final model, hence fixed().
     age_cut <- fixed(8); label("Age threshold dichotomising the sex-by-age interaction (year)") # Results 'Multivariate Analysis': 'we dichotomized age at 8 years (based on univariate profile likelihood as for PK exposures)'; Table 3 footnote
 
-    e_male_age_lt8_haz <- log(5.31); label("Log hazard ratio for boys younger than 8 years versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model, 'Sex and age (reference girl <8 yrs)': Boy <8 yr HR 5.31 (1.58 to 17.82), P = 0.007
-    e_female_age_ge8_haz <- log(15.82); label("Log hazard ratio for girls aged 8 years or older versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model: Girl >8 yr HR 15.82 (2.97 to 84.27), P = 0.001
-    e_male_age_ge8_haz <- log(12.47); label("Log hazard ratio for boys aged 8 years or older versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model: Boy >8 yr HR 12.47 (1.31 to 119.08), P = 0.028
+    cov_male_age_lt8_haz <- log(5.31); label("Log hazard ratio for boys younger than 8 years versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model, 'Sex and age (reference girl <8 yrs)': Boy <8 yr HR 5.31 (1.58 to 17.82), P = 0.007
+    cov_female_age_ge8_haz <- log(15.82); label("Log hazard ratio for girls aged 8 years or older versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model: Girl >8 yr HR 15.82 (2.97 to 84.27), P = 0.001
+    cov_male_age_ge8_haz <- log(12.47); label("Log hazard ratio for boys aged 8 years or older versus girls younger than 8 years (unitless)") # Table 3 Final Multivariate Model: Boy >8 yr HR 12.47 (1.31 to 119.08), P = 0.028
 
-    e_study_chapas3_site2_haz <- log(0.73); label("Log hazard ratio for CHAPAS-3 site S2 versus site S1 (unitless)") # Table 3 Final Multivariate Model, 'Site (reference S1)': S2 HR 0.73 (0.18 to 2.88), P = 0.653
-    e_study_chapas3_site3_haz <- log(1.04); label("Log hazard ratio for CHAPAS-3 site S3 versus site S1 (unitless)") # Table 3 Final Multivariate Model: S3 HR 1.04 (0.23 to 4.82), P = 0.956
-    e_study_chapas3_site4_haz <- log(4.96); label("Log hazard ratio for CHAPAS-3 site S4 versus site S1 (unitless)") # Table 3 Final Multivariate Model: S4 HR 4.96 (1.38 to 17.79), P = 0.014
+    cov_study_chapas3_site2_haz <- log(0.73); label("Log hazard ratio for CHAPAS-3 site S2 versus site S1 (unitless)") # Table 3 Final Multivariate Model, 'Site (reference S1)': S2 HR 0.73 (0.18 to 2.88), P = 0.653
+    cov_study_chapas3_site3_haz <- log(1.04); label("Log hazard ratio for CHAPAS-3 site S3 versus site S1 (unitless)") # Table 3 Final Multivariate Model: S3 HR 1.04 (0.23 to 4.82), P = 0.956
+    cov_study_chapas3_site4_haz <- log(4.96); label("Log hazard ratio for CHAPAS-3 site S4 versus site S1 (unitless)") # Table 3 Final Multivariate Model: S4 HR 4.96 (1.38 to 17.79), P = 0.014
   })
 
   model({
@@ -194,13 +194,13 @@ Bienczak_2016_efavirenz_virologic <- function() {
     femaleOld <- SEXF * ageOld
     maleOld <- male * ageOld
 
-    lhr <- e_cmid_interval_haz * log2(CMID_INTERVAL) +
-      e_male_age_lt8_haz * maleYoung +
-      e_female_age_ge8_haz * femaleOld +
-      e_male_age_ge8_haz * maleOld +
-      e_study_chapas3_site2_haz * STUDY_CHAPAS3_SITE2 +
-      e_study_chapas3_site3_haz * STUDY_CHAPAS3_SITE3 +
-      e_study_chapas3_site4_haz * STUDY_CHAPAS3_SITE4
+    lhr <- cov_cmid_interval_haz * log2(CMID_INTERVAL) +
+      cov_male_age_lt8_haz * maleYoung +
+      cov_female_age_ge8_haz * femaleOld +
+      cov_male_age_ge8_haz * maleOld +
+      cov_study_chapas3_site2_haz * STUDY_CHAPAS3_SITE2 +
+      cov_study_chapas3_site3_haz * STUDY_CHAPAS3_SITE3 +
+      cov_study_chapas3_site4_haz * STUDY_CHAPAS3_SITE4
     hr <- exp(lhr)
   })
 }

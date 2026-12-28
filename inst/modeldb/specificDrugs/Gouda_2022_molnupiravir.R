@@ -105,11 +105,11 @@ Gouda_2022_molnupiravir <- function() {
     # Table 4 row 'Vd/F' = 118.1 L/70 kg (RSE 5.3%; bootstrap median 128.8, 95% CI 97.2-154.9; rounded to 118 in Eq. 2)
 
     # ---- Allometric exponents (Table 4; marked '* Parameters fixed') -----
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric power exponent of body weight on CL/F (unitless)")
     # Table 4 row 'WT power exponent on CL/F' = 0.75* (NA RSE; footnote '* Parameters fixed'); Eq. 1
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric power exponent of body weight on Vd/F (unitless)")
     # Table 4 row 'WT power exponent on Vd/F' = 1* (NA RSE; footnote '* Parameters fixed'); Eq. 2
 
@@ -134,8 +134,8 @@ Gouda_2022_molnupiravir <- function() {
     ktr <- exp(lktr + etalktr)
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

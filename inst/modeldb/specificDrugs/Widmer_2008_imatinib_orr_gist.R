@@ -82,9 +82,9 @@ Widmer_2008_imatinib_orr_gist <- function() {
     # free refit gives -0.408).
     logit_ref <- -0.397
     label("Logit of the probability of an objective response at AUCu = 500 ug*h/L, KIT exon 11 tumour (unitless)") # solved, not printed: response counts of Widmer 2008 Figure 2 caption over the digitised Figure 2 per-sample exposures, slopes at the printed Table 2 values
-    e_aucu_imatinib_logit <- log(2.6)
+    cov_aucu_imatinib_logit <- log(2.6)
     label("Log odds ratio of an objective response per doubling of the unbound AUC (unitless)") # Table 2, Free exposure, All GIST, 'Response vs AUCu (+ mut)' OR 2.6 (+-1.1), P = 0.026; abstract 'odds ratio 2.6+-1.1; P=0.026'
-    e_kit_exon9wt_logit <- log(0.6)
+    cov_kit_exon9wt_logit <- log(0.6)
     label("Log odds ratio of an objective response for a KIT exon 9 mutant or wild-type tumour versus exon 11 (unitless)") # Table 2, Free exposure, All GIST, '+ mut' OR 0.6 (+-0.2), P = 0.299
 
     # The source likelihood is Bernoulli: no omega or sigma is estimated.
@@ -98,8 +98,8 @@ Widmer_2008_imatinib_orr_gist <- function() {
     # Log2 exposure centred at 500 ug*h/L; the odds ratio is per doubling.
     lauc <- log2(AUCU_IMATINIB / 500)
     logit_orr <- logit_ref +
-      e_aucu_imatinib_logit * lauc +
-      e_kit_exon9wt_logit * (1 - TUM_KIT_EXON11_MUT)
+      cov_aucu_imatinib_logit * lauc +
+      cov_kit_exon9wt_logit * (1 - TUM_KIT_EXON11_MUT)
     prob_orr <- expit(logit_orr)
 
     # Deterministic response probability; sample outcomes downstream with

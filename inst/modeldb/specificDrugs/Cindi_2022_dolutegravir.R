@@ -266,19 +266,19 @@ Cindi_2022_dolutegravir <- function() {
     # Covariate effects: allometric FFM scaling (fixed) and UGT1A1 rs887829
     # genotype effects on clearance (estimated).
     # =========================================================================
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q (unitless)")
     # Methods and Table S1 footnote c: allometric exponent 0.75 for clearance parameters (FFM ref 47 kg)
 
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")
     # Methods and Table S1 footnote c: allometric exponent 1 for volume parameters (FFM ref 47 kg)
 
-    e_ugt1a1_het_cl <- -0.108
+    cov_ugt1a1_het_cl <- -0.108
     label("Fractional change in CL/F for UGT1A1 rs887829 C/T heterozygotes vs C/C (unitless)")
     # Table S1 row 'Effect of Heterozygous for UGT1A1 rs887829 on CL (%)' = -10.8% (-18.4 to -2.09)
 
-    e_ugt1a1_hom_cl <- -0.259
+    cov_ugt1a1_hom_cl <- -0.259
     label("Fractional change in CL/F for UGT1A1 rs887829 T/T homozygotes vs C/C (unitless)")
     # Table S1 row 'Effect of Homozygous for UGT1A1 rs887829 on CL (%)' = -25.9% (-33.8 to -16.7)
 
@@ -343,13 +343,13 @@ Cindi_2022_dolutegravir <- function() {
     # 2. Individual PK parameters. Allometric scaling on FFM (reference 47 kg)
     #    for all four disposition parameters; UGT1A1 rs887829 genotype reduces
     #    CL/F by 10.8% (C/T) and 25.9% (T/T) relative to C/C.
-    ugt1a1_cl <- 1 + e_ugt1a1_het_cl * SNP_UGT1A1_RS887829_HET +
-      e_ugt1a1_hom_cl * SNP_UGT1A1_RS887829_HOM
+    ugt1a1_cl <- 1 + cov_ugt1a1_het_cl * SNP_UGT1A1_RS887829_HET +
+      cov_ugt1a1_hom_cl * SNP_UGT1A1_RS887829_HOM
 
-    cl <- exp(lcl + etalcl) * (FFM / 47)^e_ffm_cl * ugt1a1_cl
-    vc <- exp(lvc) * (FFM / 47)^e_ffm_vc
-    q <- exp(lq) * (FFM / 47)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 47)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 47)^cov_ffm_cl * ugt1a1_cl
+    vc <- exp(lvc) * (FFM / 47)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 47)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 47)^cov_ffm_vc
 
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)

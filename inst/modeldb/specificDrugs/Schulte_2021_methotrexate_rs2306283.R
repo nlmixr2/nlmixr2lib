@@ -111,14 +111,14 @@ Schulte_2021_methotrexate_rs2306283 <- function() {
     lvp <- log(4.49); label("Peripheral volume of distribution V2 for a 70 kg patient (L)") # Table S2 Model 3 theta7 = 4.49 (0.7) [3.12, 5.86]
 
     # Allometric weight exponents, all estimated.
-    e_wt_cl <- 0.59; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table S2 Model 3 theta2 = 0.59 (0.06) [0.47, 0.71]
-    e_wt_vc <- 0.67; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table S2 Model 3 theta4 = 0.67 (0.08) [0.51, 0.83]
-    e_wt_q <- 0.76; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table S2 Model 3 theta6 = 0.76 (0.12) [0.52, 1.00]
-    e_wt_vp <- 0.85; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table S2 Model 3 theta8 = 0.85 (0.14) [0.58, 1.12]
+    cov_wt_cl <- 0.59; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table S2 Model 3 theta2 = 0.59 (0.06) [0.47, 0.71]
+    cov_wt_vc <- 0.67; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table S2 Model 3 theta4 = 0.67 (0.08) [0.51, 0.83]
+    cov_wt_q <- 0.76; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table S2 Model 3 theta6 = 0.76 (0.12) [0.52, 1.00]
+    cov_wt_vp <- 0.85; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table S2 Model 3 theta8 = 0.85 (0.14) [0.58, 1.12]
 
     # CL = theta1 (wgt/70)^theta2 x theta9^SNP2:AG x theta10^SNP2:GG
-    e_snp_slco1b1_rs2306283_het_cl <- 1.03; label("CL multiplier for SLCO1B1 388AG vs 388AA (unitless)") # Table S2 Model 3 theta9 = 1.03 (0.06) [0.91, 1.15]
-    e_snp_slco1b1_rs2306283_hom_cl <- 0.98; label("CL multiplier for SLCO1B1 388GG vs 388AA (unitless)") # Table S2 Model 3 theta10 = 0.98 (0.03) [0.92, 1.04]
+    cov_snp_slco1b1_rs2306283_het_cl <- 1.03; label("CL multiplier for SLCO1B1 388AG vs 388AA (unitless)") # Table S2 Model 3 theta9 = 1.03 (0.06) [0.91, 1.15]
+    cov_snp_slco1b1_rs2306283_hom_cl <- 0.98; label("CL multiplier for SLCO1B1 388GG vs 388AA (unitless)") # Table S2 Model 3 theta10 = 0.98 (0.03) [0.92, 1.04]
 
     # Inter-individual variability; '%CV' read as 100 x sqrt(omega2), so the
     # variance is (CV/100)^2 (vignette section 'Random-effect scale').
@@ -144,12 +144,12 @@ Schulte_2021_methotrexate_rs2306283 <- function() {
     oc4 <- (OCC == 4)
     iov_cl <- oc1 * etaiov_lcl_1 + oc2 * etaiov_lcl_2 + oc3 * etaiov_lcl_3 + oc4 * etaiov_lcl_4
 
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl *
-      e_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET *
-      e_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl *
+      cov_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET *
+      cov_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

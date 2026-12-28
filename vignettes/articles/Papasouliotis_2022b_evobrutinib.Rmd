@@ -74,9 +74,9 @@ Every `ini()` value carries an in-file comment pointing to its source. Summary:
 | `lka` (Ka) | log(0.793 1/h) | Table 2 |
 | `ltlag` (ALAG) | log(0.197 h) | Table 2 |
 | `ld1` (D1, fasted) | log(0.241 h) | Table 2 |
-| `e_fed_fdepot` | 1.49 (F1 x 1.49 fed) | Table 2; Results "increased by 49%" |
-| `e_fed_d1` | 5.41 (D1 x 5.41 fed) | Table 2 and footnote "D1(h) = 0.241*5.41 for fed"; Results "increased by 441%" |
-| `e_dis_rms_cl` | 0.594 (CL/F x 0.594 in RMS) | Table 2 and footnote; Results "reduced by 40.6%" |
+| `cov_fed_fdepot` | 1.49 (F1 x 1.49 fed) | Table 2; Results "increased by 49%" |
+| `cov_fed_d1` | 5.41 (D1 x 5.41 fed) | Table 2 and footnote "D1(h) = 0.241*5.41 for fed"; Results "increased by 441%" |
+| `cov_dis_rms_cl` | 0.594 (CL/F x 0.594 in RMS) | Table 2 and footnote; Results "reduced by 40.6%" |
 | `etalcl`, `etaltlag`, covariance | 0.257, 0.317, 0.0572 | Table 2 |
 | `etalq`, `etalvp`, covariance | 1.25, 1.82, 1.09 | Table 2 |
 | `etalvc` | 0.566 | Table 2 |
@@ -87,9 +87,9 @@ Every `ini()` value carries an in-file comment pointing to its source. Summary:
 | `addSd_target`, `propSd_target` | 0.00180, 0.617 | Table 3 |
 | Dose -> zero-order (D1) into depot after ALAG -> Ka -> central; two compartments | n/a | Figure S1; Methods |
 | `d/dt(target) = kin - kout*target - kirrev*Cc*target`, `kin = kout` | n/a | Figure S2 |
-| `lrbase_gd0`, `lrbase_gdpos`, `e_auc_cel` | 0.1697, 1.9688, 0.000923 | Table S1; Equation 1 |
+| `lrbase_gd0`, `lrbase_gdpos`, `cov_auc_cel` | 0.1697, 1.9688, 0.000923 | Table S1; Equation 1 |
 | `lovdp_gd0`, `lovdp_gdpos` | log(5.9176), log(1.9445) | Table S1 (OVDP1, OVDP2) |
-| `lrbase`, `e_auc_t2_lesion_count`, `lovdp` (T2) | 1.7985, -0.00086, log(3.1824) | Table S2; Equation 2 |
+| `lrbase`, `cov_auc_t2_lesion_count`, `lovdp` (T2) | 1.7985, -0.00086, log(3.1824) | Table S2; Equation 2 |
 | `larr0`, `larr_inf`, `lauc50`, `lovdp` (ARR) | -0.6622, -2.1946, log(355.09), log(2.8986) | Table S3; Equation 3 |
 | `hill` (ARR) | 100, fixed | Equation 3 exponent |
 | log(ARR) offset by log(time in trial, years) | n/a | Equation 3 text |

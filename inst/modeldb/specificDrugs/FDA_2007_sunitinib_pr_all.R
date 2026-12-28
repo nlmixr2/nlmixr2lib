@@ -57,7 +57,7 @@ FDA_2007_sunitinib_pr_all <- function() {
 
   ini({
     logit_ref <- -1.38; label("Logit of the partial-response probability at zero total-drug AUC, intercept (unitless)") # Table PM4 'ALL DATA (study 14, 1006, 1034)' Intercept -1.38 (SE 0.59, p = 0.0185)
-    e_auc_sunitot_logit <- 0.50; label("Change in the partial-response logit per unit total-drug AUC (mL/(ug*h))") # Table PM4 'ALL DATA' AUCT 0.50 (SE 0.28, p = 0.0727); odds ratio 1.65 (0.96 - 2.86)
+    cov_auc_sunitot_logit <- 0.50; label("Change in the partial-response logit per unit total-drug AUC (mL/(ug*h))") # Table PM4 'ALL DATA' AUCT 0.50 (SE 0.28, p = 0.0727); odds ratio 1.65 (0.96 - 2.86)
 
     # No between-subject variability and no residual error are estimated in
     # the source logistic regression (SAS, Bernoulli likelihood).
@@ -65,7 +65,7 @@ FDA_2007_sunitinib_pr_all <- function() {
   })
 
   model({
-    logit_pr <- logit_ref + e_auc_sunitot_logit * AUC_SUNITOT
+    logit_pr <- logit_ref + cov_auc_sunitot_logit * AUC_SUNITOT
     prob_pr_investigator <- expit(logit_pr)
     prob_pr_investigator ~ add(addSd_prob_pr_investigator)
   })

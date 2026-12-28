@@ -179,14 +179,14 @@ Melin_2022_dapagliflozin <- function() {
     lq <- log(12.3); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S2 Final popPK Model 'Q/F' 12.3 L/h (RSE 5.89%)
 
     # Covariate effects on CL/F (Equation 2)
-    e_wt_cl <- 0.41; label("Power exponent of (WT/78.7) on CL/F (unitless)") # Table S2 Final popPK Model 'BWT~CL/F' 0.41 (power, RSE 14.8%)
-    e_crcl_cl <- 0.33; label("Power exponent of (eGFR/88.6) on CL/F (unitless)") # Table S2 Final popPK Model 'eGFR~CL/F' 0.33 (power, RSE 15.9%)
-    e_sexf_cl <- -0.14; label("Fractional change in CL/F for female sex (fraction)") # Table S2 Final popPK Model 'SEX~CL/F' -0.14 (linear, RSE 14.7%)
+    cov_wt_cl <- 0.41; label("Power exponent of (WT/78.7) on CL/F (unitless)") # Table S2 Final popPK Model 'BWT~CL/F' 0.41 (power, RSE 14.8%)
+    cov_crcl_cl <- 0.33; label("Power exponent of (eGFR/88.6) on CL/F (unitless)") # Table S2 Final popPK Model 'eGFR~CL/F' 0.33 (power, RSE 15.9%)
+    cov_sexf_cl <- -0.14; label("Fractional change in CL/F for female sex (fraction)") # Table S2 Final popPK Model 'SEX~CL/F' -0.14 (linear, RSE 14.7%)
 
     # Covariate effects on Vc/F (Equation 3; Table S2 footnote e 'Linear model')
-    e_wt_vc <- 0.00811; label("Linear coefficient of (WT - 78.7) on Vc/F (1/kg)") # Table S2 Final popPK Model 'BWT~Vc/F' 0.00811 (linear, RSE 8.5%)
-    e_age_vc <- -0.00338; label("Linear coefficient of (AGE - 43) on Vc/F (1/year)") # Table S2 Final popPK Model 'AGE~Vc/F' -0.00338 (linear, RSE 27.9%)
-    e_sexf_vc <- -0.175; label("Fractional change in Vc/F for female sex (fraction)") # Table S2 Final popPK Model 'SEX~Vc/F' -0.175 (linear, RSE 12.9%)
+    cov_wt_vc <- 0.00811; label("Linear coefficient of (WT - 78.7) on Vc/F (1/kg)") # Table S2 Final popPK Model 'BWT~Vc/F' 0.00811 (linear, RSE 8.5%)
+    cov_age_vc <- -0.00338; label("Linear coefficient of (AGE - 43) on Vc/F (1/year)") # Table S2 Final popPK Model 'AGE~Vc/F' -0.00338 (linear, RSE 27.9%)
+    cov_sexf_vc <- -0.175; label("Fractional change in Vc/F for female sex (fraction)") # Table S2 Final popPK Model 'SEX~Vc/F' -0.175 (linear, RSE 12.9%)
 
     # IIV reported as %CV; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.110003 # Table S2 Final popPK Model BSV 'CL/F' 34.1 %CV: log(0.341^2 + 1)
@@ -200,11 +200,11 @@ Melin_2022_dapagliflozin <- function() {
   model({
     ka <- exp(lka)
     # Equation 2: power effects of weight and eGFR, linear effect of sex
-    cl <- exp(lcl + etalcl) * (WT / 78.7)^e_wt_cl * (CRCL / 88.6)^e_crcl_cl *
-      (1 + e_sexf_cl * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 78.7)^cov_wt_cl * (CRCL / 88.6)^cov_crcl_cl *
+      (1 + cov_sexf_cl * SEXF)
     # Equation 3 with the linear weight and age forms of Table S2 footnote e
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 78.7)) *
-      (1 + e_age_vc * (AGE - 43)) * (1 + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 78.7)) *
+      (1 + cov_age_vc * (AGE - 43)) * (1 + cov_sexf_vc * SEXF)
     vp <- exp(lvp)
     q <- exp(lq + etalq)
 

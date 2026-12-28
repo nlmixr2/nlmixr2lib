@@ -82,8 +82,8 @@ str(mod_fn()$population)
 | `lvc` (V1, 70 kg) | 3.74 L | Table 2 (RSE 3.50%) |
 | `lq` (Q) | 0.895 L/day | Table 2 (RSE 34.6%) |
 | `lvp` (V2) | 2.22 L | Table 2 (RSE 11.2%) |
-| `e_wt_cl` | 9.50 %/10 kg | Table 2 (RSE 25.2%); text 'both CL and V1 increased by approximately 9-10% per each 10 kg increase in body weight' |
-| `e_wt_vc` | 9.22 %/10 kg | Table 2 (RSE 20.5%) |
+| `cov_wt_cl` | 9.50 %/10 kg | Table 2 (RSE 25.2%); text 'both CL and V1 increased by approximately 9-10% per each 10 kg increase in body weight' |
+| `cov_wt_vc` | 9.22 %/10 kg | Table 2 (RSE 20.5%) |
 | `etalcl` | 37.5% CV | Table 2 |
 | `etalvc` | 20.7% CV | Table 2 |
 | `etalq` | 105% CV | Table 2 |

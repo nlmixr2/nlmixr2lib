@@ -54,8 +54,8 @@ Zhu_2015_rilotumumab <- function() {
 
     # Body weight effects, printed as percent change per 10 kg; stored as the
     # fraction per 10 kg.
-    e_wt_cl <- 0.0950; label("Fractional change in CL per 10 kg of body weight (unitless)") # Table 2: WT on CL 9.50 %/10 kg (RSE 25.2%)
-    e_wt_vc <- 0.0922; label("Fractional change in V1 per 10 kg of body weight (unitless)") # Table 2: WT on V1 9.22 %/10 kg (RSE 20.5%)
+    cov_wt_cl <- 0.0950; label("Fractional change in CL per 10 kg of body weight (unitless)") # Table 2: WT on CL 9.50 %/10 kg (RSE 25.2%)
+    cov_wt_vc <- 0.0922; label("Fractional change in V1 per 10 kg of body weight (unitless)") # Table 2: WT on V1 9.22 %/10 kg (RSE 20.5%)
 
     # IIV printed as %CV; omega^2 = log(1 + CV^2). The two off-diagonal
     # elements are the printed covariances (Table 2 'Coviariance' rows,
@@ -77,8 +77,8 @@ Zhu_2015_rilotumumab <- function() {
     # Linear two-compartment model after IV infusion (Zhu 2015 Results,
     # 'Population pharmacokinetic analysis'). Body weight changes CL and V1
     # by a constant percentage per 10 kg away from 70 kg.
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl)^((WT - 70) / 10)
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc)^((WT - 70) / 10)
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl)^((WT - 70) / 10)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc)^((WT - 70) / 10)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

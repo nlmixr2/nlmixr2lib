@@ -193,7 +193,7 @@ Chabert_2022_cefoxitin <- function() {
     # Structural parameters (Additional file 2, Table S2; Results 'Cefoxitin administration and PK')
     lvc <- fixed(log(12)); label("Central volume of distribution; literature value from Isla 2012 (L)") # Additional Table 2: Vpop = 12 L (fixed); Results: fixed at 12 L per Isla et al. [41]
     lcl <- log(10); label("Clearance without RRT at CCRIBW = 100 mL/min (L/h)") # Additional Table 2: CLpop = 10 L/h (RSE 11.7%)
-    e_crcl_cl <- 1.09; label("Power exponent of CCRIBW/100 on non-RRT clearance (unitless)") # Additional Table 2: beta_CCR_IBW = 1.09 (table prints 0.153 in RSE% column)
+    cov_crcl_cl <- 1.09; label("Power exponent of CCRIBW/100 on non-RRT clearance (unitless)") # Additional Table 2: beta_CCR_IBW = 1.09 (table prints 0.153 in RSE% column)
     lcl_crrt <- log(2.38); label("Clearance during continuous RRT (L/h)") # Additional Table 2: CLRRT = 2.38 L/h (RSE 8.82%); Results: equivalent to CCRIBW 27 mL/min
 
     # Inter-individual variability (Monolix reports log-scale SD omega; nlmixr2 ini() takes variance omega^2)
@@ -208,7 +208,7 @@ Chabert_2022_cefoxitin <- function() {
     # Individual clearance: piecewise by CRRT status (Additional Table 2 footnote 1).
     # Non-RRT clearance scales as a power of CCRIBW/100 and carries etalcl;
     # CRRT clearance is CLRRT without between-subject variability.
-    cl_off <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
+    cl_off <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
     cl_on  <- exp(lcl_crrt)
     cl     <- cl_off * (1 - RRT_CRRT_STATUS) + cl_on * RRT_CRRT_STATUS
 

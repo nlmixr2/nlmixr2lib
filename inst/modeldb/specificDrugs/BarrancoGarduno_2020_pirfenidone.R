@@ -55,7 +55,7 @@ BarrancoGarduno_2020_pirfenidone <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Baseline body weight; scales central volume Vc via (WT / 72)^e_wt_vc",
+        "Baseline body weight; scales central volume Vc via (WT / 72)^cov_wt_vc",
         "(Table 3 footnote). Reference weight 72 kg approximates the overall",
         "cohort median (72.5 kg, range 40-90 kg in n = 28 XR cohort; 69 kg,",
         "range 40-85 kg in n = 17 IR crossover subset; Table 1)."
@@ -208,9 +208,9 @@ BarrancoGarduno_2020_pirfenidone <- function() {
     logitfdepot <- 0.10; label("Logit of oral bioavailability F1 (unitless)") # Table 3 THETA(7): F1 = 0.10 (SE 0.29); logit-scale reading F = expit(0.10) = 0.525
 
     # Covariate effects -- Barranco-Garduno 2020 Table 3 and footnote equations.
-    e_form_pirfenidone_xr_ka <- -1.14; label("Log-scale effect of XR formulation on ka (unitless)") # Table 3 THETA(8): Ka-FFcov2 = -1.14 (SE 0.62, bootstrap median -1.12)
-    e_form_pirfenidone_xr_vc <- 2.14; label("Log-scale effect of XR formulation on Vc (unitless)") # Table 3 THETA(9): Vd-FFcov2 = 2.14 (SE 0.42, bootstrap median 2.09)
-    e_wt_vc <- 2.24; label("Power exponent of body weight on Vc relative to 72 kg (unitless)") # Table 3 THETA(10): Vd-WT = 2.24 (SE 1.25, bootstrap median 2.21)
+    cov_form_pirfenidone_xr_ka <- -1.14; label("Log-scale effect of XR formulation on ka (unitless)") # Table 3 THETA(8): Ka-FFcov2 = -1.14 (SE 0.62, bootstrap median -1.12)
+    cov_form_pirfenidone_xr_vc <- 2.14; label("Log-scale effect of XR formulation on Vc (unitless)") # Table 3 THETA(9): Vd-FFcov2 = 2.14 (SE 0.42, bootstrap median 2.09)
+    cov_wt_vc <- 2.24; label("Power exponent of body weight on Vc relative to 72 kg (unitless)") # Table 3 THETA(10): Vd-WT = 2.24 (SE 1.25, bootstrap median 2.21)
 
     # Inter-individual variability. Methods state exponential IPV and Results
     # note modest IIV on CL and V and higher IIV on ka, but no omega/CV
@@ -229,8 +229,8 @@ BarrancoGarduno_2020_pirfenidone <- function() {
     # 1. Individual PK parameters (Table 3 footnote equations):
     #    Ka = THETA(1) * EXP(THETA(8) * (FFcov=2))
     #    V  = THETA(2) * (WT/72)^THETA(10) * EXP(THETA(9) * (FFcov=2))
-    ka <- exp(lka + e_form_pirfenidone_xr_ka * FORM_PIRFENIDONE_XR + etalka)
-    vc <- exp(lvc + e_form_pirfenidone_xr_vc * FORM_PIRFENIDONE_XR + etalvc) * (WT / 72)^e_wt_vc
+    ka <- exp(lka + cov_form_pirfenidone_xr_ka * FORM_PIRFENIDONE_XR + etalka)
+    vc <- exp(lvc + cov_form_pirfenidone_xr_vc * FORM_PIRFENIDONE_XR + etalvc) * (WT / 72)^cov_wt_vc
     cl <- exp(lcl + etalcl)
     tlag <- exp(ltlag)
     vp <- exp(lvp)

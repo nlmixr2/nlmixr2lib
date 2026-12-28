@@ -42,7 +42,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
       reference_category = "0 = ceftriaxone",
       notes = paste(
         "Time-fixed subject-level arm indicator. Enters kel exponentially:",
-        "kel = exp(lkel + e_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel),",
+        "kel = exp(lkel + cov_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel),",
         "yielding typical kel = 0.21/day for ceftriaxone and 0.21 * exp(1.57)",
         "= 1.01/day for cefotaxime (Results p. 909, Table S1)."
       ),
@@ -96,7 +96,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
     # --- Reconstructed gut antibiotic exposure PK (Table S1) ------------------
     lka <- log(0.99); label("Apparent first-order gut antibiotic absorption rate constant (1/day)") # Table S1: ka = 0.99 /day (RSE 0.05%), omega = 0 fix
     lkel <- log(0.21); label("Apparent first-order gut antibiotic elimination rate constant, ceftriaxone reference (1/day)") # Table S1: ke = 0.21 /day (RSE 23.90%)
-    e_trt_cefotaxime_kel <- 1.57; label("Log-ratio effect of cefotaxime vs ceftriaxone on gut elimination rate (unitless)") # Table S1: beta_{ke,CTX} = 1.57 (RSE 28.70%); 0.21 * exp(1.57) = 1.01 /day
+    cov_trt_cefotaxime_kel <- 1.57; label("Log-ratio effect of cefotaxime vs ceftriaxone on gut elimination rate (unitless)") # Table S1: beta_{ke,CTX} = 1.57 (RSE 28.70%); 0.21 * exp(1.57) = 1.01 /day
 
     # --- Susceptible GNB pharmacodynamic model (Table S1) ---------------------
     lkgrow_gnb <- log(7.75); label("Net growth rate constant of susceptible Gram-negative bacilli (1/day)") # Table S1: alpha_GNB = 7.75 /day (RSE 0.24%)
@@ -119,7 +119,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
   model({
     # 1. Individual parameters (Table S1)
     ka <- exp(lka)
-    kel <- exp(lkel + e_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)
+    kel <- exp(lkel + cov_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)
     kgrow_gnb <- exp(lkgrow_gnb)
     gnb0_log10 <- rbase_gnb + etarbase_gnb
     gamma_gnb <- exp(lgamma_gnb + etalgamma_gnb)

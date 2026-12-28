@@ -140,8 +140,8 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     lka <- log(1.60); label("First-order sirolimus formation rate constant Ka (1/h)") # Table 11 (p. 27), theta5: Ka = 1.60 1/hr (RSE 23.8%)
 
     # Covariate power exponents (Table 11, p. 27, footnotes b-c).
-    e_dose_cl <- 0.187; label("Power exponent of administered temsirolimus dose on CL/F (unitless)") # Table 11 (p. 27), theta7: Dose on CL/F = 0.187 (RSE 29.4%), footnote b
-    e_wt_vc   <- 0.477; label("Power exponent of body weight on V2/F (unitless)") # Table 11 (p. 27), theta10: WT on V2/F = 0.477 (RSE 11.7%), footnote c
+    cov_dose_cl <- 0.187; label("Power exponent of administered temsirolimus dose on CL/F (unitless)") # Table 11 (p. 27), theta7: Dose on CL/F = 0.187 (RSE 29.4%), footnote b
+    cov_wt_vc   <- 0.477; label("Power exponent of body weight on V2/F (unitless)") # Table 11 (p. 27), theta10: WT on V2/F = 0.477 (RSE 11.7%), footnote c
 
     # Inter-individual variability (Table 11, p. 27; exponential error model,
     # Section 6.2.2, p. 25). CV% converted via omega^2 = log(CV^2 + 1):
@@ -185,8 +185,8 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
     # Individual apparent PK parameters (Table 11 footnotes b-c, p. 27)
-    cl <- exp(lcl + etalcl) * exp(iov_cl) * (DOSE / 75)^e_dose_cl
-    vc <- exp(lvc + etalvc) * exp(iov_vc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(iov_cl) * (DOSE / 75)^cov_dose_cl
+    vc <- exp(lvc + etalvc) * exp(iov_vc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka) * exp(iov_ka)

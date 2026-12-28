@@ -103,12 +103,12 @@ The same information is available programmatically via
 | Quantity | Value | Source location |
 |---|---|---|
 | Model form: cumulative logit linear in the predictor, one shared slope | -- | Methods (Statistical analyses: 'ordered categorical model ... none, one, two, or three or more adverse effects'); Results ('a linear relation on a logit scale'); confirmed by the traced curves (below) |
-| Dose model `e_dose_tolae` (slope `s`) | 0.1260 per mg/kg | Back-solved from the Results text: 76%, 47% and 2.0% risk of 3 or more events at 50, 40 and 10 mg/kg (least squares on the three logits) |
+| Dose model `cov_dose_tolae` (slope `s`) | 0.1260 per mg/kg | Back-solved from the Results text: 76%, 47% and 2.0% risk of 3 or more events at 50, 40 and 10 mg/kg (least squares on the three logits) |
 | Dose model `b_3` | -5.154 | Same back-solve |
 | Dose model `b_1` | -2.77 | Figure 3a, 1-or-more and 0 curves, traced with the slope held at 0.1260 |
 | Dose model `b_2` | -4.06 | Figure 3a, 2-or-more curve, traced with the slope held at 0.1260 |
 | Dose model `logite0`, `logitstep1`, `logitstep2` | 2.77, 1.29, 1.094 | `-b_1`, `b_1 - b_2`, `b_2 - b_3` |
-| Exposure model `e_auc_tolae` (slope `s`) | 0.00851 per mg*h/L | Figure 3b, joint fit to all four traced curves |
+| Exposure model `cov_auc_tolae` (slope `s`) | 0.00851 per mg*h/L | Figure 3b, joint fit to all four traced curves |
 | Exposure model `b_1`, `b_2`, `b_3` | -1.345, -2.798, -3.903 | Figure 3b, same joint fit |
 | Exposure model `logite0`, `logitstep1`, `logitstep2` | 1.35, 1.45, 1.11 | `-b_1`, `b_1 - b_2`, `b_2 - b_3` |
 | `DOSE_RIFAMPICIN_MGKG` | dose group, mg/kg | Methods; Figure 3a x-axis |

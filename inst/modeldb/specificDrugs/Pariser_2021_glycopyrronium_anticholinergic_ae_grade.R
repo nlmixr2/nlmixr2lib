@@ -158,7 +158,7 @@ Pariser_2021_glycopyrronium_anticholinergic_ae_grade <- function() {
     # ==================================================================
     logit_ref_grade1 <- -1.73; label("Logit of P(mild or worse anticholinergic adverse event) at CMAX = 0 (unitless)") # digitised from Figure 3 (joint polyline fit of both model curves; see comment block above)
     logit_ref_grade2 <- -3.42; label("Logit of P(moderate or severe anticholinergic adverse event) at CMAX = 0 (unitless)") # digitised from Figure 3 (joint polyline fit of both model curves; see comment block above)
-    e_cmax_logit <- 4.56; label("Log-odds per ng/mL (= ug/L) increase in CMAX, shared by both severity thresholds (mL/ng)") # digitised from Figure 3 (joint polyline fit of both model curves; see comment block above)
+    cov_cmax_logit <- 4.56; label("Log-odds per ng/mL (= ug/L) increase in CMAX, shared by both severity thresholds (mL/ng)") # digitised from Figure 3 (joint polyline fit of both model curves; see comment block above)
 
     # No between-subject variability and no residual error: one
     # observation per patient ('the stochastic model elements were not
@@ -172,8 +172,8 @@ Pariser_2021_glycopyrronium_anticholinergic_ae_grade <- function() {
   model({
     # Nested cumulative logits sharing one exposure slope, so
     # P(>= moderate) <= P(>= mild) at every exposure.
-    logit_anticholinergic_ae <- logit_ref_grade1 + e_cmax_logit * CMAX
-    logit_anticholinergic_ae_grade2 <- logit_ref_grade2 + e_cmax_logit * CMAX
+    logit_anticholinergic_ae <- logit_ref_grade1 + cov_cmax_logit * CMAX
+    logit_anticholinergic_ae_grade2 <- logit_ref_grade2 + cov_cmax_logit * CMAX
 
     prob_anticholinergic_ae <- expit(logit_anticholinergic_ae)
     prob_anticholinergic_ae_grade2 <- expit(logit_anticholinergic_ae_grade2)

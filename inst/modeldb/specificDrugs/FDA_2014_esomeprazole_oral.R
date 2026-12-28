@@ -98,7 +98,7 @@ FDA_2014_esomeprazole_oral <- function() {
     # Disposition (Table 5; CL/F and V/F)
     lcl <- log(9.32); label("Apparent clearance CL/F at normal hepatic function, CPG = 0 (L/h)") # Table 5 'CL/F (no hepatic impairment) (L/h)' 9.32 (RSE 7.8%)
     lvc <- log(18.0); label("Apparent volume of distribution V/F (L)") # Table 5 'V/F (L)' 18.0 (RSE 8.6%)
-    e_hepimp_cl <- 0.226; label("Fractional decrease in CL/F per Child-Pugh group step, frct (unitless)") # Table 5 'Frct' 0.226 (RSE 7.2%); TVCL = TVCL_no impairment * (1 - frct * CPG), Section 3.4
+    cov_hepimp_cl <- 0.226; label("Fractional decrease in CL/F per Child-Pugh group step, frct (unitless)") # Table 5 'Frct' 0.226 (RSE 7.2%); TVCL = TVCL_no impairment * (1 - frct * CPG), Section 3.4
 
     # Between-subject variability (Table 5 IIV % CV; variance = (CV/100)^2,
     # the same convention as the sponsor's IV model). CL/F and frct carry
@@ -118,7 +118,7 @@ FDA_2014_esomeprazole_oral <- function() {
     mtt <- exp(lmtt + etalmtt)
     nn <- exp(lnn + etalnn)
     fdepot <- exp(lfdepot + etalfdepot)
-    cl <- exp(lcl) * (1 - e_hepimp_cl * cpg)
+    cl <- exp(lcl) * (1 - cov_hepimp_cl * cpg)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

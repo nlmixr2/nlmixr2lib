@@ -131,10 +131,10 @@ Su_2022_dexmedetomidine_sufentanil <- function() {
     logite0 <- -8.57
     label("Logit of the probability of no haemodynamic response at zero dose of both drugs, -beta0 (unitless)") # Su 2022 Table 2: beta0 = 8.57 (bootstrap CV 21%); logit intercept is -beta0
 
-    e_dose_sufentanil_logit <- 22.86
+    cov_dose_sufentanil_logit <- 22.86
     label("Increase in the logit of no-response probability per ug/kg of sufentanil, beta1 (kg/ug)") # Su 2022 Table 2: beta1 = 22.86 (bootstrap CV 22%); ED50suf = beta0/beta1 = 0.37 ug/kg
 
-    e_dose_dexmedetomidine_logit <- 5.21
+    cov_dose_dexmedetomidine_logit <- 5.21
     label("Increase in the logit of no-response probability per ug/kg of dexmedetomidine, beta2 (kg/ug)") # Su 2022 Table 2: beta2 = 5.21 (bootstrap CV 22%); ED50dex = beta0/beta2 = 1.64 ug/kg
 
     # Interaction coefficient. Su 2022 built the model from the additive
@@ -142,7 +142,7 @@ Su_2022_dexmedetomidine_sufentanil <- function() {
     # the OFV only from 82.66 to 80.62 (change 2.04 < 3.84, the chi-square
     # 1-df 0.05 threshold), so beta3 was not significant and the final
     # model is additive with beta3 FIXED at 0 (Results; Table 2).
-    e_dose_sufentanil_dexmedetomidine_logit <- fixed(0)
+    cov_dose_sufentanil_dexmedetomidine_logit <- fixed(0)
     label("Interaction of sufentanil and dexmedetomidine dose on the logit, beta3 (kg^2/ug^2)") # Su 2022 Table 2: additive model, beta3 = 0 (fixed); interaction not significant
 
     # Residual-error placeholder. The source likelihood is Bernoulli over
@@ -159,12 +159,12 @@ Su_2022_dexmedetomidine_sufentanil <- function() {
     # Logit of the probability of no haemodynamic response to intubation
     # (Su 2022 Eq. 1, rearranged to the logit scale). The interaction term
     # is retained explicitly so the additive finding (beta3 = 0) is visible;
-    # it contributes nothing while e_dose_sufentanil_dexmedetomidine_logit
+    # it contributes nothing while cov_dose_sufentanil_dexmedetomidine_logit
     # is fixed at 0.
     logit_no_response <- logite0 +
-      e_dose_sufentanil_logit * DOSE_SUFENTANIL_UGKG +
-      e_dose_dexmedetomidine_logit * DOSE_DEXMEDETOMIDINE_UGKG +
-      e_dose_sufentanil_dexmedetomidine_logit *
+      cov_dose_sufentanil_logit * DOSE_SUFENTANIL_UGKG +
+      cov_dose_dexmedetomidine_logit * DOSE_DEXMEDETOMIDINE_UGKG +
+      cov_dose_sufentanil_dexmedetomidine_logit *
         DOSE_SUFENTANIL_UGKG * DOSE_DEXMEDETOMIDINE_UGKG
 
     prob_no_response <- expit(logit_no_response)

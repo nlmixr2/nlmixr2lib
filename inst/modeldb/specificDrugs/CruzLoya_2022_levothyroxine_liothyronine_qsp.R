@@ -305,7 +305,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     # Blood volume submodel constants fitted to Feldschuh & Enson 1977 (Methods Eq 2)
     vb_a           <- fixed(1269.75706) ; label("Blood volume power-law prefactor a; Eq 2 prints 1.27 L/kg (mL/kg)")     # Methods Eq 2 a = 1.27 (L); thyrosim_odes.jl L385 a = 1.26975706e3 (mL/kg)
     vb_n           <- fixed(0.372981228); label("Blood volume power-law exponent n (unitless)")                          # Methods Eq 2 n = 0.373; thyrosim_odes.jl L385 n = 3.72981228e-1
-    e_wt_k05       <- fixed(0.75)       ; label("Allometric body-weight exponent on T3 clearance k05 (unitless)")        # Methods Eq 7 exponent 3/4; thyrosim_odes.jl p[76]=p[77]=0.75
+    cov_wt_k05       <- fixed(0.75)       ; label("Allometric body-weight exponent on T3 clearance k05 (unitless)")        # Methods Eq 7 exponent 3/4; thyrosim_odes.jl p[76]=p[77]=0.75
 
     # Residual thyroid function and gut excretion dials (thyrosim_odes.jl p[57:60])
     dial_t4_sec    <- fixed(1)          ; label("Thyroidal T4 secretion fraction / RTF; 1 = euthyroid, 0 = athyreotic (fraction)") # thyrosim_odes.jl p[57] = dial[1]
@@ -415,7 +415,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     bw_m_ref           <- bmi_m_ref * h_m_ref^2
     bw_f_ref           <- bmi_f_ref * h_f_ref^2
     ref_weight         <- SEXF * bw_f_ref + sex_male * bw_m_ref
-    k_t3_fast_elim_eff <- k_t3_fast_elim * (WT / ref_weight)^e_wt_k05 * (SEXF + sex_male * c_m)
+    k_t3_fast_elim_eff <- k_t3_fast_elim * (WT / ref_weight)^cov_wt_k05 * (SEXF + sex_male * c_m)
 
     # ===================================================================
     # 2. Volume-normalized states and auxiliary nonlinear rate laws

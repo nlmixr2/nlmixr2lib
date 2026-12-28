@@ -83,7 +83,7 @@ Stephenson_2021_pgt121 <- function() {
     lvp     <- log(4.526); label("Peripheral volume of distribution at 70 kg reference weight (L)") # Supplemental Table 7: Vp = 4.526 L (95% CI 4.126-4.926, RSE 4.507%)
 
     # Covariate effect on Vp (Methods and Supplemental Table 7)
-    e_wt_vp <- 0.519; label("Effect of median-adjusted log10 body weight on Vp (unitless)") # Supplemental Table 7: beta_Vp_wt = 0.519 (95% CI 0.105-0.933, RSE 40.671%)
+    cov_wt_vp <- 0.519; label("Effect of median-adjusted log10 body weight on Vp (unitless)") # Supplemental Table 7: beta_Vp_wt = 0.519 (95% CI 0.105-0.933, RSE 40.671%)
 
     # Inter-individual variability (Monolix reports log-scale SD omega; squared to variance)
     etalcl + etalvc ~ c(
@@ -105,7 +105,7 @@ Stephenson_2021_pgt121 <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + e_wt_vp * log10(WT / 70) + etalvp)
+    vp <- exp(lvp + cov_wt_vp * log10(WT / 70) + etalvp)
 
     # Micro-constants (1/day)
     kel <- cl / vc

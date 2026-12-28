@@ -57,7 +57,7 @@ Roshammar_2021_dabigatran <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect (CRCL/100)^e_crcl_cl on CL/F; reference 100 mL/min/1.73 m^2 (Table S1 footnote). Observed range 48.3-466 mL/min/1.73 m^2 (Table 1); no cap is reported.",
+      notes = "Power effect (CRCL/100)^cov_crcl_cl on CL/F; reference 100 mL/min/1.73 m^2 (Table S1 footnote). Observed range 48.3-466 mL/min/1.73 m^2 (Table 1); no cap is reported.",
       source_name = "eGFR"
     ),
     SEXF = list(
@@ -65,7 +65,7 @@ Roshammar_2021_dabigatran <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "CL/F multiplied by (1 + e_sexf_cl) in females; Table S1 'SEX on CL/F' = -0.10 is the 'factor for CL/F in females relative to males' (10% lower, Results).",
+      notes = "CL/F multiplied by (1 + cov_sexf_cl) in females; Table S1 'SEX on CL/F' = -0.10 is the 'factor for CL/F in females relative to males' (10% lower, Results).",
       source_name = "SEX"
     ),
     FORM_SOLUTION = list(
@@ -135,13 +135,13 @@ Roshammar_2021_dabigatran <- function() {
     lq <- log(47.8); label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)") # Table S1 'Q/F, L/h' = 47.8 (RSE 7.93%)
     lvp <- log(496); label("Apparent peripheral volume Vp/F at 70 kg (L)") # Table S1 'Vp/F, L' = 496 (RSE 10.8%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric weight exponent on CL/F and Q/F (unitless)") # Supplementary Appendix Covariate model: fixed exponent 0.75 for clearances
-    e_wt_vc <- fixed(1); label("Allometric weight exponent on Vc/F and Vp/F (unitless)") # Supplementary Appendix Covariate model: fixed exponent 1 for volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric weight exponent on CL/F and Q/F (unitless)") # Supplementary Appendix Covariate model: fixed exponent 0.75 for clearances
+    cov_wt_vc <- fixed(1); label("Allometric weight exponent on Vc/F and Vp/F (unitless)") # Supplementary Appendix Covariate model: fixed exponent 1 for volumes
 
     ltm50_cl <- log(10.3575); label("Postmenstrual age at 50% CL/F maturation (month)") # Not printed; back-solved from Results '90% of the full-maturation ... at a postnatal age of 20 months' with HILLCL 2.12: (20 + 40 weeks) / 9^(1/2.12) = 10.36 months (45.0 weeks)
     hill <- 2.12; label("Hill coefficient of the CL/F maturation function (unitless)") # Table S1 'HILLCL' = 2.12 (RSE 22.2%)
-    e_crcl_cl <- 0.2219; label("Power exponent of BSA-normalised eGFR on CL/F (unitless)") # Not printed; back-solved from Results 'CL 15% lower at eGFR 50 vs 104 mL/min/1.73 m2': log(0.85)/log(50/104) = 0.222
-    e_sexf_cl <- -0.10; label("Fractional change in CL/F in females (unitless)") # Table S1 'SEX on CL/F' = -0.10 (RSE 23.2%)
+    cov_crcl_cl <- 0.2219; label("Power exponent of BSA-normalised eGFR on CL/F (unitless)") # Not printed; back-solved from Results 'CL 15% lower at eGFR 50 vs 104 mL/min/1.73 m2': log(0.85)/log(50/104) = 0.222
+    cov_sexf_cl <- -0.10; label("Fractional change in CL/F in females (unitless)") # Table S1 'SEX on CL/F' = -0.10 (RSE 23.2%)
 
     lka_capsule <- log(0.939); label("Absorption rate constant, capsules (1/h)") # Results ka capsules 0.939 h-1; Table S1 'ka capsules' = 0.94 (RSE 15.3%)
     lka_granule <- log(1.56); label("Absorption rate constant, pellets (1/h)") # Results / Table S1 'ka pellets' = 1.56 (RSE 18.9%)
@@ -184,10 +184,10 @@ Roshammar_2021_dabigatran <- function() {
     tm50_cl <- exp(ltm50_cl)
     fmat_cl <- pma^hill / (tm50_cl^hill + pma^hill)
 
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl * fmat_cl * (CRCL / 100)^e_crcl_cl * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl * fmat_cl * (CRCL / 100)^cov_crcl_cl * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
 
     ka <- form_capsule * exp(lka_capsule + etalka_capsule) +
       FORM_GRANULE * exp(lka_granule + etalka_granule) +

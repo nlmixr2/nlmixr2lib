@@ -87,27 +87,27 @@ FDA_2021_avapritinib_teae <- function() {
   ini({
     # Applicant's Final Exposure-Response Model for Grade 3+ TEAEs (Table 9;
     # verified by FDA Reviewer in Table 11 Reference run, OFV = 6956.5).
-    # Hazard: h(t) = exp(lhaz_base + e_tumtp_sm_ahn_haz*SM_AHN +
-    #   e_tumtp_mast_cell_leuk_haz*MCL + CAV^e_cav_haz +
-    #   (gomp_haz + e_tumtp_sm_ahn_gomp*SM_AHN + e_tumtp_mast_cell_leuk_gomp*MCL)*t).
+    # Hazard: h(t) = exp(lhaz_base + cov_tumtp_sm_ahn_haz*SM_AHN +
+    #   cov_tumtp_mast_cell_leuk_haz*MCL + CAV^cov_cav_haz +
+    #   (gomp_haz + cov_tumtp_sm_ahn_gomp*SM_AHN + cov_tumtp_mast_cell_leuk_gomp*MCL)*t).
     lhaz_base                   <- -10.8;     label("Gompertz baseline log-hazard for grade >= 3 TEAE at reference covariates (1/h)") # Table 9 'Baseline hazard (log scale)' = -10.8 (95% CI -11.4, -10.2)
     gomp_haz                    <- -0.000115; label("Gompertz shape parameter on time for GIST and other SM (1/h)") # Table 9 'Shape parameter' = -0.000115 (95% CI -0.000154, -0.0000761)
-    e_cav_haz                   <- 0.16;      label("Power exponent on average avapritinib concentration CAV in log-hazard (unitless)") # Table 9 'Exponent for Caverage (ng/mL)' = 0.16 (95% CI 0.13, 0.19)
-    e_tumtp_sm_ahn_haz          <- 1.34;      label("Log-hazard shift for SM-AHN subtype vs GIST and other SM (unitless)") # Table 9 'SM-AHN effect on baseline hazard' = 1.34 (95% CI 0.97, 1.70)
-    e_tumtp_mast_cell_leuk_haz  <- 0.88;      label("Log-hazard shift for MCL subtype vs GIST and other SM (unitless)") # Table 9 'MCL effect on baseline hazard' = 0.88 (95% CI 0.22, 1.55)
-    e_tumtp_sm_ahn_gomp         <- -0.000269; label("Additive shift on Gompertz shape parameter for SM-AHN subtype (1/h)") # Table 9 'SM-AHN effect on shape parameter' = -0.000269 (95% CI -0.000459, -0.0000787)
-    e_tumtp_mast_cell_leuk_gomp <- -0.000162; label("Additive shift on Gompertz shape parameter for MCL subtype (1/h)") # Table 9 'MCL effect on shape parameter' = -0.000162 (95% CI -0.000423, 0.0000989)
+    cov_cav_haz                   <- 0.16;      label("Power exponent on average avapritinib concentration CAV in log-hazard (unitless)") # Table 9 'Exponent for Caverage (ng/mL)' = 0.16 (95% CI 0.13, 0.19)
+    cov_tumtp_sm_ahn_haz          <- 1.34;      label("Log-hazard shift for SM-AHN subtype vs GIST and other SM (unitless)") # Table 9 'SM-AHN effect on baseline hazard' = 1.34 (95% CI 0.97, 1.70)
+    cov_tumtp_mast_cell_leuk_haz  <- 0.88;      label("Log-hazard shift for MCL subtype vs GIST and other SM (unitless)") # Table 9 'MCL effect on baseline hazard' = 0.88 (95% CI 0.22, 1.55)
+    cov_tumtp_sm_ahn_gomp         <- -0.000269; label("Additive shift on Gompertz shape parameter for SM-AHN subtype (1/h)") # Table 9 'SM-AHN effect on shape parameter' = -0.000269 (95% CI -0.000459, -0.0000787)
+    cov_tumtp_mast_cell_leuk_gomp <- -0.000162; label("Additive shift on Gompertz shape parameter for MCL subtype (1/h)") # Table 9 'MCL effect on shape parameter' = -0.000162 (95% CI -0.000423, 0.0000989)
   })
 
   model({
     gamma_t <- gomp_haz +
-      e_tumtp_sm_ahn_gomp * TUMTP_SM_AHN +
-      e_tumtp_mast_cell_leuk_gomp * TUMTP_MAST_CELL_LEUK
-    cav_eff <- ifelse(CAV > 0, CAV^e_cav_haz, 0)
+      cov_tumtp_sm_ahn_gomp * TUMTP_SM_AHN +
+      cov_tumtp_mast_cell_leuk_gomp * TUMTP_MAST_CELL_LEUK
+    cav_eff <- ifelse(CAV > 0, CAV^cov_cav_haz, 0)
 
     hazard <- exp(lhaz_base +
-      e_tumtp_sm_ahn_haz * TUMTP_SM_AHN +
-      e_tumtp_mast_cell_leuk_haz * TUMTP_MAST_CELL_LEUK +
+      cov_tumtp_sm_ahn_haz * TUMTP_SM_AHN +
+      cov_tumtp_mast_cell_leuk_haz * TUMTP_MAST_CELL_LEUK +
       cav_eff +
       gamma_t * time)
 

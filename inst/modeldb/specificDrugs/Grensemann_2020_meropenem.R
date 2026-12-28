@@ -75,7 +75,7 @@ Grensemann_2020_meropenem <- function() {
     # The paper estimated V2 separately per group; the ACLF value is
     # expressed as a log-ratio shift on the NLF reference:
     # log(35.5 / 18.5) = 0.651762.
-    e_dis_aclf_vp <- log(35.5 / 18.5)
+    cov_dis_aclf_vp <- log(35.5 / 18.5)
     label("Log-ratio of V2 in ACLF vs NLF patients (unitless)") # Table 2: V2 ACLF 35.5 L (RSE 33.3%) vs NLF 18.5 L, p = 0.05
 
     # IIV: Methods describe 'the coefficient of variation of the exponential
@@ -91,7 +91,7 @@ Grensemann_2020_meropenem <- function() {
   model({
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc)
-    vp <- exp(lvp + e_dis_aclf_vp * DIS_ACLF)
+    vp <- exp(lvp + cov_dis_aclf_vp * DIS_ACLF)
     q <- exp(lq + etalq)
 
     kel <- cl / vc

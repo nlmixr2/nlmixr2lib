@@ -81,7 +81,7 @@ $\sigma = \text{reported}/100$.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structure: 2-compartment oral model with first-order absorption (`ADVAN4`) | `depot`, `central`, `peripheral1` | Methods ('Population pharmacokinetic analysis'); Results ('Pharmacokinetic modelling') |
-| Allometric scaling: `(WT/70)^0.75` on `CL/F`, `Q/F`; `(WT/70)^1` on `Vc/F`, `Vp/F` | `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1)` | Methods ('Population pharmacokinetic analysis', Anderson & Holford 2009); Table 2 units (`/70 kg`) |
+| Allometric scaling: `(WT/70)^0.75` on `CL/F`, `Q/F`; `(WT/70)^1` on `Vc/F`, `Vp/F` | `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1)` | Methods ('Population pharmacokinetic analysis', Anderson & Holford 2009); Table 2 units (`/70 kg`) |
 | `lcl` | `log(6.68)` (L/h at 70 kg) | Table 2, `CL/F (liters/h/70 kg)` = 6.68 (RSE 14%, bootstrap 6.65 [5.13-8.76]) |
 | `lvc` | `log(354)` (L at 70 kg) | Table 2, `VC/F (liters/70 kg)` = 354 (RSE 18%, bootstrap 345 [238-492]) |
 | `lq` | `log(1.53)` (L/h at 70 kg) | Table 2, `Q/F (liters/h/70 kg)` = 1.53 (RSE 22%, bootstrap 1.53 [1.03-2.57]) |

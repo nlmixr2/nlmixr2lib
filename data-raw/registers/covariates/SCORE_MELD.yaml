@@ -16,7 +16,7 @@ source_aliases:
   from: bullet
 example_models: Amann_2022_tigecycline_meld.R
 notes: 'Reference: continuous; covariate effects typically normalised to a cohort
-  median (e.g., Amann 2022 centres on MELD = 18 via `(SCORE_MELD / 18)^e_score_meld_cl`).
+  median (e.g., Amann 2022 centres on MELD = 18 via `(SCORE_MELD / 18)^cov_score_meld_cl`).
   Member of the `SCORE_<INSTRUMENT>` family (`SCORE_MMSE`, `SCORE_EASI`, `SCORE_MGADL`,
   `SCORE_GCS`, `SCORE_NIHSS`, ...). Stores the original UNOS MELD score; if a future
   paper uses the sodium-adjusted MELD-Na score, record the variant in `covariateData[[SCORE_MELD]]$notes`

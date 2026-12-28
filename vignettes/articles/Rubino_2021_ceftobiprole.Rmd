@@ -42,21 +42,21 @@ The per-parameter provenance is recorded inline beside every `ini()` line in `in
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `e_crcl_cl` (CL-GFR slope) | `0.0548` L/h/(mL/min) (4.93 %SEM) | Table 2, footnote b (`CL = CL-GFRslope * GFRRhodin,FFM`); nonrenal CL fixed to 0 (Results, Population pharmacokinetic modeling) |
+| `cov_crcl_cl` (CL-GFR slope) | `0.0548` L/h/(mL/min) (4.93 %SEM) | Table 2, footnote b (`CL = CL-GFRslope * GFRRhodin,FFM`); nonrenal CL fixed to 0 (Results, Population pharmacokinetic modeling) |
 | `lvc` (`V1` intercept at 70 kg) | `log(16.1)` L (6.14 %SEM) | Table 2 (`V1 intercept`) |
 | `lq` (`Q1` at 70 kg) | `log(0.545)` L/h (45.8 %SEM) | Table 2 (`Q1`), footnote c |
 | `lvp` (`Vp1` at 70 kg) | `log(49.5)` L (104 %SEM) | Table 2 (`Vp1`) |
 | `lq2` (`Q2` at 70 kg) | `log(3.46)` L/h (13.4 %SEM) | Table 2 (`Q2`), footnote c |
 | `lvp2` (`Vp2` at 70 kg) | `log(6.13)` L (7.76 %SEM) | Table 2 (`Vp2`) |
-| `e_wt_vc_vp` (volume power scaling) | `0.911` (3.88 %SEM) | Table 2 (`Vol scaling factor`), footnote d (shared by `V1`, `Vp1`, `Vp2`) |
-| `e_wt_q_q2` (Q power scaling) | `fixed(0.75)` | Table 2 footnote c; Results (fixed allometric exponent, ref. 22) |
+| `cov_wt_vc_vp` (volume power scaling) | `0.911` (3.88 %SEM) | Table 2 (`Vol scaling factor`), footnote d (shared by `V1`, `Vp1`, `Vp2`) |
+| `cov_wt_q_q2` (Q power scaling) | `fixed(0.75)` | Table 2 footnote c; Results (fixed allometric exponent, ref. 22) |
 | `etalcl` (`omega^2_CL`) | `0.0547` (23.4 %CV; 19.4 %SEM) | Table 2; shrinkage 9.56% (Results) |
 | `etalvc` (`omega^2_V1`) | `0.0711` (26.7 %CV; 58.4 %SEM) | Table 2; shrinkage 38.4% (Results) |
 | `propSd` (`sigma_Proportional`) | `0.265` (26.5 %CV; `sigma^2 = 0.0701`, 15.9 %SEM) | Table 2 and Results |
 | `addSd` (`sigma_Additive`) | `fixed(0.0125)` ug/mL (`sigma^2 = 0.000156`) | Table 2 (blank %SEM and blank SIR columns) and Results |
-| `cl` | `e_crcl_cl * CRCL * exp(etalcl)` | Table 2 footnote b; Results (CLNR = 0) |
-| `vc`, `vp`, `vp2` | `TVV * (WT / 70)^e_wt_vc_vp` (with `exp(etalvc)` on `vc`) | Table 2 footnote d; Results; ref. 22 (70 kg reference) |
-| `q`, `q2` | `TVQ * (WT / 70)^e_wt_q_q2` | Table 2 footnote c; Results; ref. 22 (70 kg reference) |
+| `cl` | `cov_crcl_cl * CRCL * exp(etalcl)` | Table 2 footnote b; Results (CLNR = 0) |
+| `vc`, `vp`, `vp2` | `TVV * (WT / 70)^cov_wt_vc_vp` (with `exp(etalvc)` on `vc`) | Table 2 footnote d; Results; ref. 22 (70 kg reference) |
+| `q`, `q2` | `TVQ * (WT / 70)^cov_wt_q_q2` | Table 2 footnote c; Results; ref. 22 (70 kg reference) |
 | Three-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Linear elimination from `central`; reversible distribution to `peripheral1` and `peripheral2` | Results, Population pharmacokinetic modeling |
 | `Cc` and error model | `central / vc`; `Cc ~ add(addSd) + prop(propSd)` | Results and Methods (combined additive plus proportional RV) |
 
@@ -412,7 +412,7 @@ stopifnot(
 # Assumptions and deviations
 
 * **Reference body weight (70 kg):** Table 2 reports typical volumes (`V1 = 16.1 L`, `Vp1 = 49.5 L`, `Vp2 = 6.13 L`) and intercompartmental clearances (`Q1 = 0.545 L/h`, `Q2 = 3.46 L/h`) with power scaling exponents (`0.911` fitted for volumes; `0.75` fixed for `Q1`/`Q2`) without printing the reference weight inside Table 2. Consistent with standard adult allometric scaling cited by the authors (Anderson and Holford 2008, ref. 22), a 70 kg reference weight reproduces Table 3 weight-normalized `Vss` to within 0.5% (`1.323` vs `1.33 L/kg` in BPR-PIP-001 neonates) and reproduces Table S1 median Day-1 `AUC0-24` and `Cmax` across all five pediatric age groups to within 8%.
-* **Renal-function covariate (`CRCL`):** The model expects unnormalized Rhodin fat-free mass GFR (`GFRRhodin,FFM`) in `mL/min` in the canonical `CRCL` column (not BSA-normalized to `mL/min/1.73 m^2`). Nonrenal clearance was fixed to 0 during model development (Results), so `cl <- e_crcl_cl * CRCL * exp(etalcl)` has no separate `lcl` intercept parameter; this produces one expected convention notice on `etalcl` having no matching `lcl` fixed effect.
+* **Renal-function covariate (`CRCL`):** The model expects unnormalized Rhodin fat-free mass GFR (`GFRRhodin,FFM`) in `mL/min` in the canonical `CRCL` column (not BSA-normalized to `mL/min/1.73 m^2`). Nonrenal clearance was fixed to 0 during model development (Results), so `cl <- cov_crcl_cl * CRCL * exp(etalcl)` has no separate `lcl` intercept parameter; this produces one expected convention notice on `etalcl` having no matching `lcl` fixed effect.
 * **Additive residual error (`addSd`):** Table 2 lists `sigma^2_Additive = 0.000156 (SD, 0.0125)` with blank `%SEM` and blank SIR resample columns, indicating that the additive residual term was held fixed during estimation; it is encoded as `fixed(0.0125)` ug/mL. `propSd` is encoded as `0.265`, matching the printed `26.5%` CV in Table 2 and Results (`sqrt(0.0701) = 0.2648`).
 * **Protein binding:** Total plasma ceftobiprole concentrations are modeled directly (`Cc`), matching the LC-MS/MS bioanalytical assay; free drug concentrations (`0.84 * Cc`, 16% protein binding) are calculated outside the model for `%fT>MIC` target attainment, as in the paper.
 * **Virtual cohort demographics:** Because individual CDC sampling tables and exact Rhodin FFM constants from the authors' internal simulation dataset are not provided in the supplement, the vignette approximates the pediatric age/weight/height distribution with WHO/CDC median growth curves, log-normal size variability, Al-Sallami (2015) pediatric FFM, and Rhodin (2009) renal maturation (`TM50 = 55.4 weeks`, Hill `3.33`, mature GFR `121 mL/min` at `FFM = 42.9 kg`).

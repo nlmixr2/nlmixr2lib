@@ -122,10 +122,10 @@ vanDoorn_2021_paclitaxel <- function() {
     lk21 <- log(2.34); label("First-order return rate K21, first peripheral to central (1/h)") # Table 2 K21 = 2.34 1/h (1.85-2.96)
     lq2 <- log(20.7); label("Intercompartmental clearance Q, central to second peripheral (L/h)") # Table 2 Q = 20.7 L/h (18.0-23.3)
 
-    e_bsa_vmax <- 1.25; label("Power exponent of (BSA / 1.98 m^2) on VMEL (unitless)") # Table 2 'Body composition on VMEL' = 1.25 (1.03-1.51), BSA model
-    e_age_vmax <- -0.30; label("Power exponent of (AGE / 64 years) on VMEL (unitless)") # Table 2 'Age on VMEL' = -0.30
-    e_sexm_vmax <- 1.07; label("Multiplicative male factor on VMEL, applied as e_sexm_vmax^(1 - SEXF) (unitless)") # Table 2 'Gender on VMEL' = 1.07 (0.96-1.19)
-    e_tbili_vmax <- fixed(-0.17); label("Power exponent of (TBILI / 7 umol/L) on VMEL (unitless)") # Table 2 'Bilirubin on VMEL' = -0.17, CI 'NA'; Results: fixed to the previously reported value
+    cov_bsa_vmax <- 1.25; label("Power exponent of (BSA / 1.98 m^2) on VMEL (unitless)") # Table 2 'Body composition on VMEL' = 1.25 (1.03-1.51), BSA model
+    cov_age_vmax <- -0.30; label("Power exponent of (AGE / 64 years) on VMEL (unitless)") # Table 2 'Age on VMEL' = -0.30
+    cov_sexm_vmax <- 1.07; label("Multiplicative male factor on VMEL, applied as cov_sexm_vmax^(1 - SEXF) (unitless)") # Table 2 'Gender on VMEL' = 1.07 (0.96-1.19)
+    cov_tbili_vmax <- fixed(-0.17); label("Power exponent of (TBILI / 7 umol/L) on VMEL (unitless)") # Table 2 'Bilirubin on VMEL' = -0.17, CI 'NA'; Results: fixed to the previously reported value
 
     # Table 2 reports IIV as %; converted with omega^2 = log(1 + CV^2).
     etalvmax ~ log(1 + 0.243^2) # Table 2 IIV VMEL 24.3%
@@ -138,8 +138,8 @@ vanDoorn_2021_paclitaxel <- function() {
   model({
     # Equation 1 with BI = BSA; covariates centred on the Table 1 medians.
     # GENDER = 1 for male, so GENDER = 1 - SEXF.
-    vmax <- exp(lvmax + etalvmax) * (BSA / 1.98)^e_bsa_vmax *
-      e_sexm_vmax^(1 - SEXF) * (AGE / 64)^e_age_vmax * (TBILI / 7)^e_tbili_vmax
+    vmax <- exp(lvmax + etalvmax) * (BSA / 1.98)^cov_bsa_vmax *
+      cov_sexm_vmax^(1 - SEXF) * (AGE / 64)^cov_age_vmax * (TBILI / 7)^cov_tbili_vmax
     km <- exp(lkm)
     vc <- exp(lvc + etalvc)
     vp2 <- exp(lvp2)

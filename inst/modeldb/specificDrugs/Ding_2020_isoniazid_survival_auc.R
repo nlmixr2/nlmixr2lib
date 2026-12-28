@@ -89,9 +89,9 @@ Ding_2020_isoniazid_survival_auc <- function() {
     label("Location mu of the log-normal time-to-death distribution at GCS 14, HIV-negative, on the log-time scale (month)") # Table 4 mu = 3.29 (RSE 18.4%)
     sd_log_time <- 1.12
     label("Scale sigma of the log-normal time-to-death distribution; SD of log time (unitless)") # Table 4 sigma = 1.12 (RSE 16.2%)
-    e_score_gcs_tmed <- 0.0939
+    cov_score_gcs_tmed <- 0.0939
     label("Linear fractional change in mu per Glasgow coma scale point above 14 (unitless)") # Table 4 'Glasgow coma scale on mu (%)' = 9.39 (RSE 13.6%)
-    e_hiv_pos_tmed <- -0.335
+    cov_hiv_pos_tmed <- -0.335
     label("Fractional change in mu with HIV coinfection (unitless)") # Table 4 'HIV coinfection on mu (%)' = -33.5 (RSE 29.6%)
     emax <- fixed(0.99)
     label("Maximal fractional reduction of the hazard by isoniazid AUC0-24 (fraction)") # control stream (Cmax model) $THETA (0.99) FIX ; 5. Maximum effect; Table 4 does not list Emax for either model
@@ -105,8 +105,8 @@ Ding_2020_isoniazid_survival_auc <- function() {
 
   model({
     # Table 4 footnote: mu = muTV*(1 + thGCS*(GCS - 14))*(1 + thHIV*HIV)
-    mu_logt <- lt_median * (1 + e_score_gcs_tmed * (SCORE_GCS - 14)) *
-      (1 + e_hiv_pos_tmed * HIV_POS)
+    mu_logt <- lt_median * (1 + cov_score_gcs_tmed * (SCORE_GCS - 14)) *
+      (1 + cov_hiv_pos_tmed * HIV_POS)
     ic50 <- exp(lic50)
     eff <- 1 - emax * AUC_INH^hill / (AUC_INH^hill + ic50^hill)
 

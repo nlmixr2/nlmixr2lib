@@ -100,7 +100,7 @@ Knych_2022_isoflupredone_horse <- function() {
 
     # Methods: 'the effect of LPS on Kap was also modeled via an exponential
     # function'; Table 3 derived 'Kap_LPS (1/h)' = 0.107 = 0.077 * exp(0.333).
-    e_lipopolysaccharide_challenge_k_synovial_central <- 0.333; label("Exponential effect of LPS challenge on Kap (unitless)") # Table 3 'dKapdLPS1' = 0.333 (CV 38.5%)
+    cov_lipopolysaccharide_challenge_k_synovial_central <- 0.333; label("Exponential effect of LPS challenge on Kap (unitless)") # Table 3 'dKapdLPS1' = 0.333 (CV 38.5%)
 
     # Multiplicative residual error for both matrices (Methods; Results).
     propSd <- 0.249; label("Proportional residual error, plasma (fraction)") # Table 3 'stdev0' = 0.249 (CV 4.67%)
@@ -113,7 +113,7 @@ Knych_2022_isoflupredone_horse <- function() {
     v_synovial <- exp(lv_synovial) / 1000
     cl_synovial <- exp(lcl_synovial) / 1000
     k_synovial_central <- exp(lk_synovial_central +
-      e_lipopolysaccharide_challenge_k_synovial_central * LIPOPOLYSACCHARIDE_CHALLENGE)
+      cov_lipopolysaccharide_challenge_k_synovial_central * LIPOPOLYSACCHARIDE_CHALLENGE)
 
     # Figure 1: CSyn -> Kap -> Cp (irreversible), CL_CSyn out of CSyn, Cl out of Cp.
     d/dt(synovial) <- -k_synovial_central * synovial - cl_synovial / v_synovial * synovial

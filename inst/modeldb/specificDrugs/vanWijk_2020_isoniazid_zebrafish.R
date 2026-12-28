@@ -61,9 +61,9 @@ vanWijk_2020_isoniazid_zebrafish <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters ka as e_age_hpf_ka^(AGE_HPF / 101) (101 hpf = median age in",
+        "Enters ka as cov_age_hpf_ka^(AGE_HPF / 101) (101 hpf = median age in",
         "the data set, per the control stream comment) and as a step",
-        "(1 + e_age_hpf_gt90_ka) when AGE_HPF > 90 (control stream",
+        "(1 + cov_age_hpf_gt90_ka) when AGE_HPF > 90 (control stream",
         "'IF(AGE_H.GT.90) KIN = KA * DOSE * (1 + KA_GI)'). The integer day",
         "post fertilization used to scale the distribution volume (control",
         "stream column AGE) is derived inside model() as 3 dpf below 96 hpf,",
@@ -113,8 +113,8 @@ vanWijk_2020_isoniazid_zebrafish <- function() {
     # multiplies the external concentration (umol/L = pmol/uL) to give an
     # uptake rate in pmol/h.
     lka <- log(0.00349); label("Absorption rate constant ka,0; multiplier of the exponential age term (uL/h)") # Table 1 'k a,0 (ul.h-1)' = 0.00349 (RSE 25%); control stream TVKA = THETA(3)/1e2
-    e_age_hpf_ka <- 7.61; label("Base of the exponential age effect on ka, ka = ka,0 * e^(AGE_HPF/101) (unitless)") # Table 1 'k a,hpf (-)' = 7.61 (RSE 17%); control stream KA = TVKA * KA_HPF**(AGE_H / 101)
-    e_age_hpf_gt90_ka <- 0.171; label("Fractional increase in ka after opening of the GI tract, AGE_HPF > 90 (fraction)") # Table 1 'k a,GI (-)' = 0.171 (RSE 51%); control stream IF(AGE_H.GT.90) ... * (1 + KA_GI)
+    cov_age_hpf_ka <- 7.61; label("Base of the exponential age effect on ka, ka = ka,0 * e^(AGE_HPF/101) (unitless)") # Table 1 'k a,hpf (-)' = 7.61 (RSE 17%); control stream KA = TVKA * KA_HPF**(AGE_H / 101)
+    cov_age_hpf_gt90_ka <- 0.171; label("Fractional increase in ka after opening of the GI tract, AGE_HPF > 90 (fraction)") # Table 1 'k a,GI (-)' = 0.171 (RSE 51%); control stream IF(AGE_H.GT.90) ... * (1 + KA_GI)
     lkel <- log(0.580); label("First-order elimination rate constant ke (1/h)") # Table 1 'k e (h-1)' = 0.580 (RSE 32%)
     lvc <- log(0.325); label("Distribution volume Vd at 5 dpf (uL)") # Table 1 'V d (ul)' = 0.325 (RSE 36%)
 
@@ -142,7 +142,7 @@ vanWijk_2020_isoniazid_zebrafish <- function() {
     # $PK).
     gi_open <- 0
     if (AGE_HPF > 90) gi_open <- 1
-    ka <- exp(lka) * e_age_hpf_ka^(AGE_HPF / 101) * (1 + e_age_hpf_gt90_ka * gi_open)
+    ka <- exp(lka) * cov_age_hpf_ka^(AGE_HPF / 101) * (1 + cov_age_hpf_gt90_ka * gi_open)
     kel <- exp(lkel)
     vc <- exp(lvc)
 

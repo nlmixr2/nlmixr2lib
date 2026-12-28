@@ -56,7 +56,7 @@ Walters_2021_frunevetmab_cat <- function() {
         "Baseline body weight in kg, normalized to the median baseline body",
         "weight of 5.4 kg across the pooled feline dataset (Walters 2021",
         "Materials and Methods, 'NLME Model Building'). Applied as a power",
-        "covariate (WT / 5.4)^e_wt_cl_q on CL and Q, and (WT / 5.4)^e_wt_vc_vp",
+        "covariate (WT / 5.4)^cov_wt_cl_q on CL and Q, and (WT / 5.4)^cov_wt_vc_vp",
         "on Vc and Vp.",
         sep = " "
       ),
@@ -127,10 +127,10 @@ Walters_2021_frunevetmab_cat <- function() {
     label("Subcutaneous absolute bioavailability (fraction)") # Table 4, row 'F' = 0.592 (SE 0.0283, RSE 4.78%)
 
     # Estimated body-weight power exponents (Walters 2021 Equation E1 and Table 4)
-    e_wt_cl_q <- 1.18
+    cov_wt_cl_q <- 1.18
     label("Body-weight power exponent on CL and Q (unitless)") # Table 4, row 'Theta_bw,cl' = 1.18 (SE 0.0121, RSE 1.03%)
 
-    e_wt_vc_vp <- 1.29
+    cov_wt_vc_vp <- 1.29
     label("Body-weight power exponent on Vc and Vp (unitless)") # Table 4, row 'Theta_bw,V' = 1.29 (SE 0.00272, RSE 0.211%)
 
     # Inter-individual variability (Walters 2021 Table 4, 'BSV (% CV)').
@@ -155,8 +155,8 @@ Walters_2021_frunevetmab_cat <- function() {
 
   model({
     # 1. Body-weight allometric scaling factors (reference median weight 5.4 kg)
-    wt_cl <- (WT / 5.4)^e_wt_cl_q
-    wt_v <- (WT / 5.4)^e_wt_vc_vp
+    wt_cl <- (WT / 5.4)^cov_wt_cl_q
+    wt_v <- (WT / 5.4)^cov_wt_vc_vp
 
     # 2. Individual PK parameters (Walters 2021 Methods, Equation E1)
     ka <- exp(lka + etalka)

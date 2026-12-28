@@ -69,8 +69,8 @@ paragraph reports the same values.
 | `lvp` (Vp/F)              | 221 L | Table S6; main text |
 | `lcl` (CL/F)              | 0.485 L/min | Table S6; main text |
 | `lq` (CLd/F, Q/F)         | 0.527 L/min | Table S6; main text |
-| `e_wt_cl_q`               | 0.420 | Table S6 'Weight exponent on clearances' |
-| `e_wt_vc_vp`              | 0.384 | Table S6 'Weight exponent on volumes' |
+| `cov_wt_cl_q`               | 0.420 | Table S6 'Weight exponent on clearances' |
+| `cov_wt_vc_vp`              | 0.384 | Table S6 'Weight exponent on volumes' |
 | `lemax` (Emax)            | 100% (fixed) | main text PK/PD paragraph |
 | `lec50` (C50)             | 33.9 ng/mL | Table S7; main text |
 | `hill` (gamma)            | 1.31 | Table S7; main text |
@@ -214,8 +214,8 @@ stopifnot(tmax_typ >= 8, tmax_typ <= 30)
 # The reported geometric-mean parameters are reproduced at the reference weight
 # by construction (WT = 85 kg): CL/F = 0.485 L/min, Vc/F = 48.4 L.
 ui <- rxode2::rxode(mod)
-cl85 <- exp(ui$theta[["lcl"]]) * (85 / 85)^ui$theta[["e_wt_cl_q"]]
-vc85 <- exp(ui$theta[["lvc"]]) * (85 / 85)^ui$theta[["e_wt_vc_vp"]]
+cl85 <- exp(ui$theta[["lcl"]]) * (85 / 85)^ui$theta[["cov_wt_cl_q"]]
+vc85 <- exp(ui$theta[["lvc"]]) * (85 / 85)^ui$theta[["cov_wt_vc_vp"]]
 stopifnot(abs(cl85 - 0.485) < 1e-3, abs(vc85 - 48.4) < 1e-2)
 ```
 

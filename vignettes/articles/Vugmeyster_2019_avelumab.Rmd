@@ -52,7 +52,7 @@ corrections:
 
 `C` is the covariate `CP_AVELUMAB_UGML` (avelumab serum concentration, ug/mL)
 and `PM` is `CONMED_DIPHENHYDRAMINE` (1 = diphenhydramine premedication); the
-packaged name of `e_pm` is `e_conmed_diphenhydramine_e0`. These are PD-only
+packaged name of `e_pm` is `cov_conmed_diphenhydramine_e0`. These are PD-only
 models: the user supplies the concentration, for example from the avelumab
 popPK model `Wilkins_2019_avelumab`.
 

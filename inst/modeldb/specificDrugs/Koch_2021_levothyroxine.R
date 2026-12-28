@@ -119,14 +119,14 @@ Koch_2021_levothyroxine <- function() {
     lkel    <- fixed(log(0.1)); label("First-order thyroxine elimination rate constant (1/day)")        # Table 4: kel = 0.1 1/day (fix); Results p. 717 (plasma T4 half-life ~7 days)
     lfdepot <- fixed(log(0.6)); label("Oral levothyroxine bioavailability (fraction)")                  # Results p. 717 (Eq. 4): F = 0.6 fixed; DrugBank range 40-80%
     lvc     <- log(4.96);       label("Central volume of distribution at 8.5 kg reference weight (L)")  # Table 4: fV = 4.96 L (RSE 3.7%); Eq. 7 V(W) = fV * (W / W_Ref)^betaW
-    e_wt_vc <- 0.753;           label("Power exponent of body weight on central volume (unitless)")     # Table 4: beta_W = 0.753 (RSE 6.6%); Eq. 7
+    cov_wt_vc <- 0.753;           label("Power exponent of body weight on central volume (unitless)")     # Table 4: beta_W = 0.753 (RSE 6.6%); Eq. 7
     lksyn   <- log(3.66);       label("Endogenous zero-order thyroxine production rate (nmol/day)")     # Table 4: k_endo = 3.66 nmol/day (RSE 15.7%); Eq. 5
 
     # Inter-individual variability (Table 4 reports Monolix random-effect SDs omega;
     # nlmixr2 ini() uses variances omega^2). All three parameters were estimated with
     # log-normal distributions (Results p. 717).
     etalvc     ~ 0.249^2  # Table 4: omega_fV = 0.249 SD (RSE 11.9%); variance = 0.062001
-    etae_wt_vc ~ 0.404^2  # Table 4: omega_betaW = 0.404 SD (RSE 15.8%); variance = 0.163216
+    etacov_wt_vc ~ 0.404^2  # Table 4: omega_betaW = 0.404 SD (RSE 15.8%); variance = 0.163216
     etalksyn   ~ 1.12^2   # Table 4: omega_kendo = 1.12 SD (RSE 11.1%); variance = 1.2544
 
     # Residual error (Table 4)
@@ -140,7 +140,7 @@ Koch_2021_levothyroxine <- function() {
     ka      <- exp(lka)
     kel     <- exp(lkel)
     ksyn    <- exp(lksyn + etalksyn)
-    beta_wt <- e_wt_vc * exp(etae_wt_vc)
+    beta_wt <- cov_wt_vc * exp(etacov_wt_vc)
     vc      <- exp(lvc + etalvc) * (WT / 8.5)^beta_wt
 
     # ODE system (Eqs. 4-5): depot (A_B) and central (A_C) hold T4 amounts in nmol.

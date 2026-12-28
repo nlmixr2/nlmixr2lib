@@ -9,16 +9,16 @@ OlssonGisleskog_2025_ibrutinib_hemorrhage <- function() {
     "ibrutinib arm excluding placebo; p = 0.00548 for AUCtau,ss; concomitant",
     "CYP3A inhibitor retained as an additive prognostic covariate with no",
     "significant exposure-comedication interaction). The event probability",
-    "is expit(logit_ref + e_auc_ibru_logit * AUC_IBRU +",
-    "e_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH), where AUC_IBRU is the",
+    "is expit(logit_ref + cov_auc_ibru_logit * AUC_IBRU +",
+    "cov_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH), where AUC_IBRU is the",
     "individual steady-state 24 h ibrutinib AUC (AUCtau,ss, h*ng/mL) derived",
     "from the companion population PK model OlssonGisleskog_2025_ibrutinib",
     "and CONMED_CYP3A4_INH indicates any concomitant CYP3A inhibitor (weak,",
     "moderate, or strong = 1; none = 0). Back-solved parameters: Supporting",
     "Information Table S6 (which tabulates the final multivariable logistic",
     "coefficients) is not included in the open-access package; logit_ref",
-    "(-1.279295), e_auc_ibru_logit (0.001161804), and",
-    "e_conmed_cyp3a4_inh_logit (0.6229168) were back-solved by logit",
+    "(-1.279295), cov_auc_ibru_logit (0.001161804), and",
+    "cov_conmed_cyp3a4_inh_logit (0.6229168) were back-solved by logit",
     "inversion from the six predicted incidences tabulated in main-text",
     "Table 4 (26.8%, 29.4%, and 35.3% without CYP3A inhibitor; 40.5%, 43.8%,",
     "and 50.4% with any CYP3A inhibitor, at 235, 349, and 579 h*ng/mL),",
@@ -194,8 +194,8 @@ OlssonGisleskog_2025_ibrutinib_hemorrhage <- function() {
     # (all grades) on ibrutinib AUCtau,ss and concomitant CYP3A inhibitor use
     # within the ibrutinib arm (Olsson Gisleskog 2025 Results 3.3, Figure 3C,
     # Table 4):
-    #   logit(P) = logit_ref + e_auc_ibru_logit * AUC_IBRU +
-    #              e_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH
+    #   logit(P) = logit_ref + cov_auc_ibru_logit * AUC_IBRU +
+    #              cov_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH
     #
     # BACK-SOLVED PARAMETERS: Supporting Information Table S6 (which prints
     # the final logistic coefficients directly) is not included in the
@@ -214,8 +214,8 @@ OlssonGisleskog_2025_ibrutinib_hemorrhage <- function() {
     # printed values if Table S6 becomes available (author query recorded).
     # -----------------------------------------------------------------------
     logit_ref                 <- -1.279295    ; label("Logit of any-hemorrhage probability at AUC_IBRU = 0 h*ng/mL with no CYP3A inhibitor (unitless)")                   # back-solved from Olsson Gisleskog 2025 Table 4 (26.8%, 29.4%, 35.3% at 235, 349, 579 h*ng/mL; Table S6 not in OA package)
-    e_auc_ibru_logit          <-  0.001161804 ; label("Change in log-odds of any hemorrhage per 1 h*ng/mL increase in ibrutinib AUCtau,ss (1/(h*ng/mL))")                # back-solved from Olsson Gisleskog 2025 Table 4 (Results 3.3 p = 0.00548; Table S6 not in OA package)
-    e_conmed_cyp3a4_inh_logit <-  0.6229168   ; label("Log-odds shift for any hemorrhage with any concomitant CYP3A inhibitor vs none (unitless)")                       # back-solved from Olsson Gisleskog 2025 Table 4 (mean logit shift across 235, 349, 579 h*ng/mL: 0.6201, 0.6268, 0.6219; Table S6 not in OA package)
+    cov_auc_ibru_logit          <-  0.001161804 ; label("Change in log-odds of any hemorrhage per 1 h*ng/mL increase in ibrutinib AUCtau,ss (1/(h*ng/mL))")                # back-solved from Olsson Gisleskog 2025 Table 4 (Results 3.3 p = 0.00548; Table S6 not in OA package)
+    cov_conmed_cyp3a4_inh_logit <-  0.6229168   ; label("Log-odds shift for any hemorrhage with any concomitant CYP3A inhibitor vs none (unitless)")                       # back-solved from Olsson Gisleskog 2025 Table 4 (mean logit shift across 235, 349, 579 h*ng/mL: 0.6201, 0.6268, 0.6219; Table S6 not in OA package)
 
     # The source likelihood is Bernoulli with no residual error and no
     # random effects. This tiny fixed additive SD only gives rxode2 an error
@@ -227,8 +227,8 @@ OlssonGisleskog_2025_ibrutinib_hemorrhage <- function() {
     # Linear predictor on uncentred ibrutinib steady-state 24 h AUC (h*ng/mL)
     # and binary concomitant CYP3A inhibitor indicator (any vs none).
     logit_hemorrhage <- logit_ref +
-      e_auc_ibru_logit * AUC_IBRU +
-      e_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH
+      cov_auc_ibru_logit * AUC_IBRU +
+      cov_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH
     prob_hemorrhage <- expit(logit_hemorrhage)
 
     # Deterministic probability of treatment-emergent any hemorrhage (all

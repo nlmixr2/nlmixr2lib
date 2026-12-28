@@ -97,17 +97,17 @@ Karatza_2022_bevacizumab_os_uniform_lrt <- function() {
     # Karatza 2022 Table 3, OS 'Covariate model based on the LRT'
     # (OFV 414.5, condition number 9.8). Monolix 2019R2, SAEM.
     ltime_haz <- log(1163); label("Uniform-distribution end time Te of OS (survival reaches 0), all three variants wild type (day)") # Table 3: Te = 1163 days (RSE 22.9%)
-    e_icam1_rs1799969_time_haz <- 0.778; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 0.778 (RSE 95.5%)
-    e_vegfa_rs1570360_time_haz <- 0.71; label("Effect of a VEGFA rs1570360 variant allele on log Te (unitless)") # Table 3: 'V1154 on Te' = 0.71 (RSE 62.4%)
-    e_vegfa_rs699947_time_haz <- 0.476; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.476 (RSE 63.1%)
+    cov_icam1_rs1799969_time_haz <- 0.778; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 0.778 (RSE 95.5%)
+    cov_vegfa_rs1570360_time_haz <- 0.71; label("Effect of a VEGFA rs1570360 variant allele on log Te (unitless)") # Table 3: 'V1154 on Te' = 0.71 (RSE 62.4%)
+    cov_vegfa_rs699947_time_haz <- 0.476; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.476 (RSE 63.1%)
 
     # 'IIV (CV%)' converted to log-normal variance: omega^2 = log(CV^2 + 1)
     etaltime_haz ~ 0.20524 # Table 3: IIV Te = 47.73 CV% (RSE 61.8%)
   })
   model({
-    time_haz <- exp(ltime_haz + e_icam1_rs1799969_time_haz * SNP_ICAM1_RS1799969 +
-      e_vegfa_rs1570360_time_haz * SNP_VEGFA_RS1570360 +
-      e_vegfa_rs699947_time_haz * SNP_VEGFA_RS699947 + etaltime_haz)
+    time_haz <- exp(ltime_haz + cov_icam1_rs1799969_time_haz * SNP_ICAM1_RS1799969 +
+      cov_vegfa_rs1570360_time_haz * SNP_VEGFA_RS1570360 +
+      cov_vegfa_rs699947_time_haz * SNP_VEGFA_RS699947 + etaltime_haz)
 
     # Mlxtran: t_sat = min(t, Te - 1e-5); h = 1/(Te - t_sat). Survival is
     # 1 - t/Te until Te and zero afterwards.

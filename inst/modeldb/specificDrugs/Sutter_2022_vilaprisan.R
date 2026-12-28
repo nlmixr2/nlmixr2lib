@@ -132,8 +132,8 @@ Sutter_2022_vilaprisan <- function() {
     lvp <- log(472); label("Apparent peripheral volume V3/F (L)") # Suppl. Table 6 'V3/F' = 472 L (RSE 9.36%)
     lq <- log(38.7); label("Apparent intercompartmental clearance Q/F (L/h)") # Suppl. Table 6 'Q/F' = 38.7 L/h (RSE 5.09%)
 
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Suppl. Table 6 'Exponent for V2/F scaling' = 1 fixed
-    e_bmi_cl <- 0.773; label("Multiplicative factor on CL/F for BMI >= 30 kg/m^2 (unitless)") # Suppl. Table 6 'FBMI_GE30_CL' = 0.773 (RSE 5.19%)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Suppl. Table 6 'Exponent for V2/F scaling' = 1 fixed
+    cov_bmi_cl <- 0.773; label("Multiplicative factor on CL/F for BMI >= 30 kg/m^2 (unitless)") # Suppl. Table 6 'FBMI_GE30_CL' = 0.773 (RSE 5.19%)
 
     # Omega variances; Suppl. Table 6 footnote a: CV% = sqrt(exp(omega^2) - 1) * 100.
     etalcl ~ 0.142 # Suppl. Table 6 'CL/F (omega^2)' = 0.142 (CV 39.1%, shrinkage 8.80%)
@@ -146,8 +146,8 @@ Sutter_2022_vilaprisan <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * e_bmi_cl^(BMI >= 30)
-    vc <- exp(lvc + etalvc) * (WT / 67)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_bmi_cl^(BMI >= 30)
+    vc <- exp(lvc + etalvc) * (WT / 67)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

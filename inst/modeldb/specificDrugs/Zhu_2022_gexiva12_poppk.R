@@ -80,8 +80,8 @@ Zhu_2022_gexiva12_poppk <- function() {
     lcl <- log(113.71); label("Apparent clearance CL/F at 5 kg (L/h)") # Table 4, 'CLtv' = 113.71 L/h (SE 5.01, RSE 4.40%, bootstrap median 113.48)
 
     # Allometric body-weight exponents referenced to 5 kg (Zhu 2022 Section 3.3.1 & Table 4)
-    e_wt_cl <- 0.52; label("Power exponent of body weight on CL/F (unitless)") # Table 4, 'dCLdwt' = 0.52 (SE 0.02, RSE 3.75%, bootstrap 95% CI 0.48-0.56)
-    e_wt_vc <- 1.10; label("Power exponent of body weight on V/F (unitless)") # Table 4, 'dVdwt' = 1.10 (SE 0.05, RSE 4.50%, bootstrap 95% CI 1.01-1.21; Discussion prose prints 1.00 by typo, refuted by Section 3.3.1 70 kg human Vz/F = 4244 mL/kg)
+    cov_wt_cl <- 0.52; label("Power exponent of body weight on CL/F (unitless)") # Table 4, 'dCLdwt' = 0.52 (SE 0.02, RSE 3.75%, bootstrap 95% CI 0.48-0.56)
+    cov_wt_vc <- 1.10; label("Power exponent of body weight on V/F (unitless)") # Table 4, 'dVdwt' = 1.10 (SE 0.05, RSE 4.50%, bootstrap 95% CI 1.01-1.21; Discussion prose prints 1.00 by typo, refuted by Section 3.3.1 70 kg human Vz/F = 4244 mL/kg)
 
     # Exponential inter-individual variability variances (Zhu 2022 Table 4)
     etalka ~ 0.10 # Table 4, 'omega^2 Ka' = 0.10 (SE 0.05, RSE 47.46%, shrinkage 0.25)
@@ -95,8 +95,8 @@ Zhu_2022_gexiva12_poppk <- function() {
   model({
     # Individual PK parameters (Zhu 2022 Section 3.3.1)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 5)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -65,12 +65,12 @@ review (all from Ye 2021 unless noted).
 | `lvp` (V2/F) | 0.11 | Table 2 |
 | `lcl` (CL1/F) | 0.068 | Table 2 |
 | `lq` (CL2/F) | 0.052 | Table 2 |
-| `e_fpg_cl` (Glu on CL1) | -0.20 | Table 2 |
-| `e_dose1p4_vc`, `e_dose7_vc` (dose on V1) | 1.31, 1.42 | Table 2 |
+| `cov_fpg_cl` (Glu on CL1) | -0.20 | Table 2 |
+| `cov_dose1p4_vc`, `cov_dose7_vc` (dose on V1) | 1.31, 1.42 | Table 2 |
 | `lrbase` (E0) | 25.1 g | Table 2 |
-| `e_fpg_rbase` (Glu on E0) | -0.33 | Table 2 |
+| `cov_fpg_rbase` (Glu on E0) | -0.33 | Table 2 |
 | `lslope` (Keff) | 6.2 | Table 2 |
-| `e_dose1p4_slope`, `e_dose7_slope` (dose on Keff) | -0.76, -2.1 | Table 2 |
+| `cov_dose1p4_slope`, `cov_dose7_slope` (dose on Keff) | -0.76, -2.1 | Table 2 |
 | `lke0` (Ke) | 10.5 /h | Table 2 |
 | IIV `etalka/etalvc/etalvp/etalcl/etalq` | 443.5 / 96.9 / 258.8 / 85.1 / 265.5 %BSV | Table 2 |
 | Residual `expSd`, `expSd_mwt` | 0.50, 0.11 | Table 2 |

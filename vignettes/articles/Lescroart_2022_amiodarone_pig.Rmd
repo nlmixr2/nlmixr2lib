@@ -69,13 +69,13 @@ table below collects them in one place for review.
 | `lvc` (Vc, control without VV ECMO) | `log(1.09 L)` | Table 3 (`Vc = 1.09 L`, RSE 28.5%) |
 | `lq` (Q, inter-compartmental clearance) | `log(0.33 L/min)` | Table 3 (`Q = 0.33`, RSE 10.4%; printed as `L/h`, fitted in `L/min` -- see below) |
 | `lvp` (Vp, peripheral volume) | `log(1.64 L)` | Table 3 (`Vp = 1.64 L`, RSE 24.4%) |
-| `e_ecmo_status_cl` (VV ECMO effect on CL) | `0.69` | Table 3 (`beta_ECMO/Cl = 0.69`, RSE 34.7%; Monolix `exp(beta * ECMO)` form -- see below) |
-| `e_ecmo_status_vc` (VV ECMO effect on Vc) | `1.10` | Table 3 (`beta_ECMO/Vc = 1.10`, RSE 29.9%; Monolix `exp(beta * ECMO)` form -- see below) |
+| `cov_ecmo_status_cl` (VV ECMO effect on CL) | `0.69` | Table 3 (`beta_ECMO/Cl = 0.69`, RSE 34.7%; Monolix `exp(beta * ECMO)` form -- see below) |
+| `cov_ecmo_status_vc` (VV ECMO effect on Vc) | `1.10` | Table 3 (`beta_ECMO/Vc = 1.10`, RSE 29.9%; Monolix `exp(beta * ECMO)` form -- see below) |
 | `etalcl` (IIV variance on CL) | `0.1143` | Table 3 (`omega Cl = 34.8%`, RSE 25.6%; `log(0.348^2 + 1)`) |
 | `etalvc` (IIV variance on Vc) | `0.1094` | Table 3 (`omega Vc = 34.0%`, RSE 29.5%; `log(0.340^2 + 1)`) |
 | `propSd` (proportional residual error) | `0.183` | Table 3 (`sigma = 18.3%`, RSE 9.2%) |
-| `cl = exp(lcl + e_ecmo_status_cl * ECMO_STATUS + etalcl)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
-| `vc = exp(lvc + e_ecmo_status_vc * ECMO_STATUS + etalvc)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
+| `cl = exp(lcl + cov_ecmo_status_cl * ECMO_STATUS + etalcl)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
+| `vc = exp(lvc + cov_ecmo_status_vc * ECMO_STATUS + etalvc)` | n/a | Section 3.2.3 reinterpreted in Monolix exponential form; verified against Figures 4, 5, S1A and Table 4 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Standard linear two-compartment mass-balance ODEs (Section 3.2.3) |
 
 ## Reading the printed units and covariate equations

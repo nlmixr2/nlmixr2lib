@@ -174,9 +174,9 @@ vanderHeijden_2022_dalteparin <- function() {
     lvc     <- log(14600);    label("Apparent volume of distribution V/F at 70 kg (mL)") # Table 2 Vd = 14 600 mL (RSE 14%); Supplement 1 $THETA 4: '(0, 14600) ; V ML'
 
     # Allometric scaling exponents (Methods 'PK modelling' and Supplement 1 NONMEM $PK)
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent of body weight on ka (unitless)")   # Supplement 1 NONMEM $PK: 'KA=THETA(2)*((WT/70)**(-0.25))*EXP(ETA(2))'
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent of body weight on CL/F (unitless)") # Supplement 1 NONMEM $PK: 'CL=THETA(3)*((WT/70)**0.75)*EXP(ETA(3))'
-    e_wt_vc <- fixed(1);     label("Allometric exponent of body weight on V/F (unitless)")  # Supplement 1 NONMEM $PK: 'V=THETA(4)*(WT/70)*EXP(ETA(4))'
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent of body weight on ka (unitless)")   # Supplement 1 NONMEM $PK: 'KA=THETA(2)*((WT/70)**(-0.25))*EXP(ETA(2))'
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent of body weight on CL/F (unitless)") # Supplement 1 NONMEM $PK: 'CL=THETA(3)*((WT/70)**0.75)*EXP(ETA(3))'
+    cov_wt_vc <- fixed(1);     label("Allometric exponent of body weight on V/F (unitless)")  # Supplement 1 NONMEM $PK: 'V=THETA(4)*(WT/70)*EXP(ETA(4))'
 
     # Inter-individual variability (Supplement 1 NONMEM $OMEGA; F1 and V IIV were '0 FIX' and are omitted).
     # Table 2 reports CV% as sqrt(omega^2)*100: sqrt(0.609)*100 = 78.0% and sqrt(0.117)*100 = 34.2%.
@@ -190,9 +190,9 @@ vanderHeijden_2022_dalteparin <- function() {
   model({
     # 1. Individual PK parameters (allometrically scaled to 70 kg)
     fdepot <- exp(lfdepot)
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant
     kel <- cl / vc

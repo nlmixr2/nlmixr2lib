@@ -15,8 +15,8 @@ source_aliases:
 example_models:
 - vanWijk_2020_isoniazid_zebrafish.R
 notes: 'In van Wijk 2020 isoniazid it enters the absorption rate constant in two ways:
-  an exponential-in-age term `ka = ka_0 * e_age_hpf_ka^(AGE_HPF / 101)` (101 hpf =
-  median age in the data set) and a step `* (1 + e_age_hpf_gt90_ka)` once `AGE_HPF
+  an exponential-in-age term `ka = ka_0 * cov_age_hpf_ka^(AGE_HPF / 101)` (101 hpf =
+  median age in the data set) and a step `* (1 + cov_age_hpf_gt90_ka)` once `AGE_HPF
   > 90` (opening of the gastrointestinal tract between 3 and 4 dpf). The model also
   derives the integer day post fertilization from it (`AGE_HPF < 96` = 3 dpf, `< 120`
   = 4 dpf, otherwise 5 dpf) to scale the distribution volume to larval size. Distinct

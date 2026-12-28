@@ -128,11 +128,11 @@ Hu_2021_glucoseMinimal <- function() {
 
     # Covariate effects: Hu 2021 Table 3 'Covariate effects' rows; equation forms
     # from the Results (GEZI, SI) and Discussion (V) equations.
-    e_diab_gezi <- -0.473; label("Fractional change in GEZI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on GEZI' = -0.473 (RSE 8.73%)
-    e_diab_si <- -0.479; label("Fractional change in SI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on SI' = -0.479 (RSE 9.95%)
-    e_bmi_si <- -2.14; label("Power exponent of BMI/25.3 on SI (unitless)") # Hu 2021 Table 3 'BMI on SI' = -2.14 (RSE 8.43%)
-    e_ivgttim_si <- -0.345; label("Fractional change in SI for an insulin-modified IVGTT (fraction)") # Hu 2021 Table 3 'IM-IVGTT on SI' = -0.345 (RSE 19.4%)
-    e_wt_vc <- 0.865; label("Power exponent of WT/75 on V (unitless)") # Hu 2021 Table 3 'weight on V' = 0.865 (RSE 6.49%)
+    cov_diab_gezi <- -0.473; label("Fractional change in GEZI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on GEZI' = -0.473 (RSE 8.73%)
+    cov_diab_si <- -0.479; label("Fractional change in SI for type 2 diabetes (fraction)") # Hu 2021 Table 3 'T2D on SI' = -0.479 (RSE 9.95%)
+    cov_bmi_si <- -2.14; label("Power exponent of BMI/25.3 on SI (unitless)") # Hu 2021 Table 3 'BMI on SI' = -2.14 (RSE 8.43%)
+    cov_ivgttim_si <- -0.345; label("Fractional change in SI for an insulin-modified IVGTT (fraction)") # Hu 2021 Table 3 'IM-IVGTT on SI' = -0.345 (RSE 19.4%)
+    cov_wt_vc <- 0.865; label("Power exponent of WT/75 on V (unitless)") # Hu 2021 Table 3 'weight on V' = 0.865 (RSE 6.49%)
 
     # IIV: log-normal on all four parameters, full 4 x 4 covariance.
     # Table 3 IIV CV% = 100 * sqrt(Sigma_ii) (Results text defining IIV), so
@@ -158,13 +158,13 @@ Hu_2021_glucoseMinimal <- function() {
 
     # Individual parameters: covariate model on the typical value, log-normal
     # IIV around it (Hu 2021 Results / Discussion equations).
-    gezi <- exp(lgezi + etalgezi) * (1 + e_diab_gezi * DIS_DIAB)
+    gezi <- exp(lgezi + etalgezi) * (1 + cov_diab_gezi * DIS_DIAB)
     si <- exp(lsi + etalsi) *
-      (1 + e_diab_si * DIS_DIAB) *
-      (1 + e_ivgttim_si * IVGTT_INSULIN_MODIFIED) *
-      (BMI / 25.3)^e_bmi_si
+      (1 + cov_diab_si * DIS_DIAB) *
+      (1 + cov_ivgttim_si * IVGTT_INSULIN_MODIFIED) *
+      (BMI / 25.3)^cov_bmi_si
     p2 <- exp(lp2 + etalp2)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     # Basal remote insulin action Xbasal = SI * Ibasal (Hu 2021 Eq. 2 initial condition).
     xbasal <- si * INS_BL

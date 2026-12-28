@@ -150,13 +150,13 @@ Jaspers_2022_nadroparin <- function() {
     lvp <- log(34554.7); label("Apparent peripheral volume of distribution at 65 kg FFM (mL)")                       # Jaspers 2022 Table 2: V2 = 34,554.7 mL (RSE 18.1%)
 
     # Allometric scaling on FFM (paper LBM, Janmahasatian 2005), normalized to 65 kg
-    e_ffm_cl_q  <- fixed(0.75); label("Allometric exponent of FFM on CL and Q (unitless)")                           # Jaspers 2022 Methods: fixed scaling exponent 0.75 for clearance parameters (LBM / 65 kg)
-    e_ffm_vc_vp <- fixed(1);    label("Allometric exponent of FFM on V1 and V2 (unitless)")                          # Jaspers 2022 Methods: fixed scaling exponent 1.0 for volume of distribution parameters (LBM / 65 kg)
+    cov_ffm_cl_q  <- fixed(0.75); label("Allometric exponent of FFM on CL and Q (unitless)")                           # Jaspers 2022 Methods: fixed scaling exponent 0.75 for clearance parameters (LBM / 65 kg)
+    cov_ffm_vc_vp <- fixed(1);    label("Allometric exponent of FFM on V1 and V2 (unitless)")                          # Jaspers 2022 Methods: fixed scaling exponent 1.0 for volume of distribution parameters (LBM / 65 kg)
 
     # Proportional covariate effects (Jaspers 2022 Table 2)
-    e_rrt_hdf_status_cl_q <- 1.42;  label("Proportional effect of intermittent hemodiafiltration on CL and Q (fraction)")  # Jaspers 2022 Table 2: Mode of dialysis on CL and Q (hemodiafiltration) = 1.42 (+142%, RSE 15.9%)
-    e_rrt_hdf_status_vc   <- 0.31;  label("Proportional effect of intermittent hemodiafiltration on V1 (fraction)")        # Jaspers 2022 Table 2: Mode of dialysis on V1 (hemodiafiltration) = 0.31 (+31%, RSE 39.0%)
-    e_filt_sa_small_cl    <- -0.54; label("Proportional effect of F6HPS small low-flux dialyzer on CL (fraction)")         # Jaspers 2022 Table 2: Type of dialyzer on CL (F6HPS) = -0.54 (-54%, RSE 42.9%)
+    cov_rrt_hdf_status_cl_q <- 1.42;  label("Proportional effect of intermittent hemodiafiltration on CL and Q (fraction)")  # Jaspers 2022 Table 2: Mode of dialysis on CL and Q (hemodiafiltration) = 1.42 (+142%, RSE 15.9%)
+    cov_rrt_hdf_status_vc   <- 0.31;  label("Proportional effect of intermittent hemodiafiltration on V1 (fraction)")        # Jaspers 2022 Table 2: Mode of dialysis on V1 (hemodiafiltration) = 0.31 (+31%, RSE 39.0%)
+    cov_filt_sa_small_cl    <- -0.54; label("Proportional effect of F6HPS small low-flux dialyzer on CL (fraction)")         # Jaspers 2022 Table 2: Type of dialyzer on CL (F6HPS) = -0.54 (-54%, RSE 42.9%)
 
     # Inter-individual variability -- correlated exponential IIV on CL and V1
     etalcl + etalvc ~ c(0.57, 0.10, 0.07)  # Jaspers 2022 Table 2: BSV CL 0.57 (87.4% CV, RSE 46.8%, shrinkage 11.8%), cov(CL,V1) 0.10 (r=0.5, RSE 35.5%), BSV V1 0.07 (28.2% CV, RSE 29.4%, shrinkage 12.5%)
@@ -167,12 +167,12 @@ Jaspers_2022_nadroparin <- function() {
 
   model({
     # 1. Allometric and categorical covariate scaling (reference: 65 kg FFM, HD, F8HPS)
-    allom_cl <- (FFM / 65)^e_ffm_cl_q
-    allom_v  <- (FFM / 65)^e_ffm_vc_vp
+    allom_cl <- (FFM / 65)^cov_ffm_cl_q
+    allom_v  <- (FFM / 65)^cov_ffm_vc_vp
 
-    hdf_cl_q <- 1 + e_rrt_hdf_status_cl_q * RRT_HDF_STATUS
-    hdf_vc   <- 1 + e_rrt_hdf_status_vc * RRT_HDF_STATUS
-    filt_cl  <- 1 + e_filt_sa_small_cl * FILT_SA_SMALL
+    hdf_cl_q <- 1 + cov_rrt_hdf_status_cl_q * RRT_HDF_STATUS
+    hdf_vc   <- 1 + cov_rrt_hdf_status_vc * RRT_HDF_STATUS
+    filt_cl  <- 1 + cov_filt_sa_small_cl * FILT_SA_SMALL
 
     # 2. Individual disposition parameters
     cl <- exp(lcl + etalcl) * allom_cl * hdf_cl_q * filt_cl

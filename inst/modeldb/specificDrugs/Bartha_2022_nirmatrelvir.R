@@ -114,9 +114,9 @@ Bartha_2022_nirmatrelvir <- function() {
     # K = 6840 ng/mL), rather than the rounded Table 1 / paxlovid_config.nb
     # values (0.005 /min, 0.004 /min, 6800 ng/mL). Published simulation code
     # takes precedence; both parameterizations are compared in the vignette.
-    e_rtv_ka <- fixed(1 / 4); label("Multiplicative effect of ritonavir boosting on absorption rate constant ka (unitless)") # NirmatrelvirExperiments.java line 148: drugDecayStomach = drugDecayStomach / 4.0 (Table 1 prints 0.005 /tau)
-    e_rtv_kel <- fixed(1 / 3); label("Multiplicative effect of ritonavir boosting on elimination rate constant kel (unitless)") # NirmatrelvirExperiments.java line 147: drugDecay = drugDecay / 3.0 (Table 1 prints 0.004 /tau)
-    e_rtv_fdepot <- fixed(3.8); label("Multiplicative effect of ritonavir boosting on relative oral bioavailability F (unitless)") # NirmatrelvirExperiments.java line 149: drugSourceStomach = drugSourceStomach * 3.8 (Table 1 prints 6800 ng/mL/tau)
+    cov_rtv_ka <- fixed(1 / 4); label("Multiplicative effect of ritonavir boosting on absorption rate constant ka (unitless)") # NirmatrelvirExperiments.java line 148: drugDecayStomach = drugDecayStomach / 4.0 (Table 1 prints 0.005 /tau)
+    cov_rtv_kel <- fixed(1 / 3); label("Multiplicative effect of ritonavir boosting on elimination rate constant kel (unitless)") # NirmatrelvirExperiments.java line 147: drugDecay = drugDecay / 3.0 (Table 1 prints 0.004 /tau)
+    cov_rtv_fdepot <- fixed(3.8); label("Multiplicative effect of ritonavir boosting on relative oral bioavailability F (unitless)") # NirmatrelvirExperiments.java line 149: drugSourceStomach = drugSourceStomach * 3.8 (Table 1 prints 6800 ng/mL/tau)
 
     # ---- Direct antiviral efficacy parameter (Equation 4) ----
     lec50 <- fixed(log(62)); label("Nirmatrelvir concentration for 50% inhibition of viral production, EC50 (nM)") # Section 2.2 Eq 4: EC50 ~= 62 nM (ref 3 FDA EUA); NirmatrelvirExperiments.java line 116: EC50 = 62
@@ -124,10 +124,10 @@ Bartha_2022_nirmatrelvir <- function() {
 
   model({
     # 1. Individual parameters (deterministic; ritonavir boosting via CONMED_RTV)
-    ka <- exp(lka) * (1 - CONMED_RTV + e_rtv_ka * CONMED_RTV)
-    kel <- exp(lkel) * (1 - CONMED_RTV + e_rtv_kel * CONMED_RTV)
+    ka <- exp(lka) * (1 - CONMED_RTV + cov_rtv_ka * CONMED_RTV)
+    kel <- exp(lkel) * (1 - CONMED_RTV + cov_rtv_kel * CONMED_RTV)
     vc <- exp(lvc)
-    fdepot <- exp(lfdepot) * (1 - CONMED_RTV + e_rtv_fdepot * CONMED_RTV)
+    fdepot <- exp(lfdepot) * (1 - CONMED_RTV + cov_rtv_fdepot * CONMED_RTV)
     ec50 <- exp(lec50)
 
     # 2. ODE system (Equation 3, mass-balance form in mg; dividing both states

@@ -68,13 +68,13 @@ structure is defined by the Table 2 footnote and Methods 4.4.
 | `lkmtr` (KMTR) | log(1.91) umol/L | Table 2 |
 | `lk21` (K21) | log(2.34) 1/h | Table 2 |
 | `lq2` (Q) | log(20.7) L/h | Table 2 |
-| `e_bsa_vmax` | 1.25 | Table 2 'Body composition on VMEL' |
-| `e_age_vmax` | -0.30 | Table 2 'Age on VMEL' |
-| `e_sexm_vmax` | 1.07 | Table 2 'Gender on VMEL' |
-| `e_tbili_vmax` | fixed(-0.17) | Table 2 'Bilirubin on VMEL' (CI 'NA'); Results: fixed |
+| `cov_bsa_vmax` | 1.25 | Table 2 'Body composition on VMEL' |
+| `cov_age_vmax` | -0.30 | Table 2 'Age on VMEL' |
+| `cov_sexm_vmax` | 1.07 | Table 2 'Gender on VMEL' |
+| `cov_tbili_vmax` | fixed(-0.17) | Table 2 'Bilirubin on VMEL' (CI 'NA'); Results: fixed |
 | `etalvmax`, `etalvc`, `etalq2` | log(1 + CV^2) with CV 24.3%, 39.1%, 62.0% | Table 2 'Interindividual variability' |
 | `propSd` | 0.225 | Table 2 'sigma prop' |
-| VMEL covariate model | `VMEL = TV * (BSA/1.98)^e_bsa * e_sexm^GENDER * (AGE/64)^e_age * (TBILI/7)^e_tbili` | Equation 1; medians from Table 1 (Methods 4.4: centred on population medians) |
+| VMEL covariate model | `VMEL = TV * (BSA/1.98)^e_bsa * e_sexm^GENDER * (AGE/64)^e_age * (TBILI/7)^cov_tbili` | Equation 1; medians from Table 1 (Methods 4.4: centred on population medians) |
 | Saturable elimination `VMEL * C / (KMEL + C)` | n/a | Methods 4.4 ('nonlinear elimination'); Table 2 footnote (VMEL, KMEL) |
 | Saturable transport central -> first peripheral `VMTR * C / (KMTR + C)`, return `K21 * A2` | n/a | Table 2 footnote (VMTR, KMTR, K21) |
 | Linear exchange with the second peripheral (Q, V3) | n/a | Table 2 footnote (Q, V3) |

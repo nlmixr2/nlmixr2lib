@@ -201,7 +201,7 @@ Navid_2013_acetaminophen_pbpk <- function() {
     label("CYP oxidation (NAPQI formation) Vmax (mmol/h/kg)") # Table 2, Vmax CYP (Mitchell et al. 1973)
     km_ox <- fixed(0.28)
     label("CYP oxidation (NAPQI formation) Km (mmol/L)") # Table 2, Km CYP (Reith et al. 2009)
-    e_kidney <- fixed(0.02)
+    cov_kidney <- fixed(0.02)
     label("Renal extraction fraction of APAP (unitless)") # Table 2, E_APAP^kidney (Larson 2007); Eq4 non-enzymatic export
     f_oral <- fixed(0.79)
     label("Oral bioavailability of APAP (unitless)") # Normal APAP metabolism: 'bioavailability of APAP after consuming pills is about 79% (Ameer et al., 1983)'
@@ -323,8 +323,8 @@ Navid_2013_acetaminophen_pbpk <- function() {
     d/dt(other) <- ql_other * (c_art - co_other)
     d/dt(skin) <- ql_skin * (c_art - co_skin)
     # Kidney: arterial-fed, draining to venous, with first-order renal
-    # extraction of a fraction e_kidney of the arterial inflow (Eq4).
-    d/dt(kidney) <- ql_kidney * c_art * (1 - e_kidney) - ql_kidney * co_kidney
+    # extraction of a fraction cov_kidney of the arterial inflow (Eq4).
+    d/dt(kidney) <- ql_kidney * c_art * (1 - cov_kidney) - ql_kidney * co_kidney
     # Gut and spleen are arterial-fed but drain into the liver (portal).
     d/dt(gut) <- ql_gut * (c_art - co_gut)
     d/dt(spleen) <- ql_spleen * (c_art - co_spleen)

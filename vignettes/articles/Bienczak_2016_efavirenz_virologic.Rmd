@@ -71,15 +71,15 @@ str(rxode2::rxode(readModelDb("Bienczak_2016_efavirenz_virologic"))$population)
 |---|---|---|
 | Cox model form, Andersen-Gill, Efron ties; exposure at the current viral load applied to the whole interval | n/a | Methods, 'Statistical Analysis' paragraph 3 |
 | Exposures from the empirical Bayes estimates of the POP-PK model | n/a | Methods, 'Statistical Analysis' paragraph 1 |
-| `e_cmid_interval_haz` (C12h per doubling, final model) | log(0.61) | Table 3, Final Multivariate Model |
+| `cov_cmid_interval_haz` (C12h per doubling, final model) | log(0.61) | Table 3, Final Multivariate Model |
 | `age_cut` | 8 years (fixed) | Results, 'Multivariate Analysis'; Table 3 footnote |
-| `e_male_age_lt8_haz` | log(5.31) | Table 3, Final Multivariate Model, Boy <8 yr |
-| `e_female_age_ge8_haz` | log(15.82) | Table 3, Final Multivariate Model, Girl >8 yr |
-| `e_male_age_ge8_haz` | log(12.47) | Table 3, Final Multivariate Model, Boy >8 yr |
-| `e_study_chapas3_site2_haz` / `_site3_` / `_site4_` | log(0.73) / log(1.04) / log(4.96) | Table 3, Final Multivariate Model, Site (reference S1) |
-| `cmid_interval_cut`, `e_cmid_interval_cut_haz` | 1.12 mg/L (fixed), log(6.14) | Results, 'Hazard of Virological Nonsuppression'; Table 2; Table 5 |
-| `ctrough_cut`, `e_ctrough_cut_haz` | 0.65 mg/L (fixed), log(6.57) | Results; Table 2; Table 5 |
-| `auc_cut`, `e_auc_efavirenz_cut_haz` | 28 mg*h/L (fixed), log(5.77) | Results; Table 2; Table 5 |
+| `cov_male_age_lt8_haz` | log(5.31) | Table 3, Final Multivariate Model, Boy <8 yr |
+| `cov_female_age_ge8_haz` | log(15.82) | Table 3, Final Multivariate Model, Girl >8 yr |
+| `cov_male_age_ge8_haz` | log(12.47) | Table 3, Final Multivariate Model, Boy >8 yr |
+| `cov_study_chapas3_site2_haz` / `_site3_` / `_site4_` | log(0.73) / log(1.04) / log(4.96) | Table 3, Final Multivariate Model, Site (reference S1) |
+| `cmid_interval_cut`, `cov_cmid_interval_cut_haz` | 1.12 mg/L (fixed), log(6.14) | Results, 'Hazard of Virological Nonsuppression'; Table 2; Table 5 |
+| `ctrough_cut`, `cov_ctrough_cut_haz` | 0.65 mg/L (fixed), log(6.57) | Results; Table 2; Table 5 |
+| `auc_cut`, `cov_auc_efavirenz_cut_haz` | 28 mg*h/L (fixed), log(5.77) | Results; Table 2; Table 5 |
 
 # Validation
 

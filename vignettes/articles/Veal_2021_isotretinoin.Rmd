@@ -92,7 +92,7 @@ Every parameter comes from Supplementary File S1 Table S1 unless stated.
 | `lfdepot` (liquid F relative to capsule) | 1.65 | Table S1 `F1`; Results 3.3 |
 | `lk12` (central to gallbladder, fixed) | 0.1047 1/h | Table S1 `k45`, no RSE |
 | `lk21` (gallbladder to central, fixed) | 0.05652 1/h | Table S1 `k54`, no RSE |
-| `e_wt_cl`, `e_wt_vc` (allometric exponent, fixed) | 0.75 | Results 3.2; S1 'Covariate model' |
+| `cov_wt_cl`, `cov_wt_vc` (allometric exponent, fixed) | 0.75 | Results 3.2; S1 'Covariate model' |
 | Weight reference | 14.2 kg | Table 1 median weight; S1 `BW_med` |
 | `etalvc`, `etalcl`, `etalcl_4oxoisotretinoin` variances | 1.6, 0.141, 0.392 | Table S1 OMEGA diagonal |
 | Covariances VP-CLP, VP-CLM, CLP-CLM | 0.346, 0.517, 0.23 | Table S1 OMEGA off-diagonal |
@@ -493,7 +493,7 @@ ind |>
   change any prediction for a 14.2 kg child, so the typical-patient checks
   above cannot tell these readings apart. It changes the predicted Cmax of
   lighter and heavier children through VP. The two exponents are separate
-  parameters (`e_wt_cl`, `e_wt_vc`), so a user can change the volume scaling
+  parameters (`cov_wt_cl`, `cov_wt_vc`), so a user can change the volume scaling
   in one line.
 * **Weight reference.** `BW_med` is "the population median bodyweight"
   (S1), taken as the 14.2 kg baseline median of Table 1.

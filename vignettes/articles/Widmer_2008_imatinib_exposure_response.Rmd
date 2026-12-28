@@ -391,7 +391,7 @@ The exon 9 / wild-type curve of Figure 2 is the same fit as the refit:
 ini_9 <- as.list(mod$Widmer_2008_imatinib_orr_gist_kitexon9wt$theta)
 cmp_9 <- data.frame(
   coefficient = c("logit at 500 ug*h/L", "slope per doubling"),
-  packaged_from_curve = c(ini_9$logit_ref, ini_9$e_aucu_imatinib_logit),
+  packaged_from_curve = c(ini_9$logit_ref, ini_9$cov_aucu_imatinib_logit),
   refit_on_points = unname(coef(fit_9))
 )
 knitr::kable(cmp_9, digits = 3)

@@ -106,10 +106,10 @@ Supplementary Table S5 (the only source that publishes the covariances).
 | `lcl` -- CL, lean (L/day) | 12.10 | 7.84 | 14.90 | Table 2, row `tvCl (lean)` |
 | `lq` -- Cld2, lean (L/day) | 125.2 | 116.0 | 89.9 | Table 2, row `tvCld2 (lean)` |
 | `lq2` -- Cld3, lean (L/day) | 21.31 | 22.72 | 0.79 | Table 2, row `tvCld3 (lean)` |
-| `e_obese_vc` -- COV Vc | -- | -- | -0.572 | Table 2, row `COV Vc` |
-| `e_obese_cl` -- COV Cl | -0.266 | -- | -0.791 | Table 2, row `COV Cl` |
-| `e_obese_vp2` -- COV V3 | 0.502 | 0.683 | 5.026 | Table 2, row `COV V3` |
-| `e_obese_q2` -- COV Cld3 | -- | 0.161 | 0.943 | Table 2, row `COV Cld3` |
+| `cov_obese_vc` -- COV Vc | -- | -- | -0.572 | Table 2, row `COV Vc` |
+| `cov_obese_cl` -- COV Cl | -0.266 | -- | -0.791 | Table 2, row `COV Cl` |
+| `cov_obese_vp2` -- COV V3 | 0.502 | 0.683 | 5.026 | Table 2, row `COV V3` |
+| `cov_obese_q2` -- COV Cld3 | -- | 0.161 | 0.943 | Table 2, row `COV Cld3` |
 | `propSd` -- mult. error | 0.2077 | 0.1651 | 0.1854 | Table 2, row `Error multiplicative` (CV) |
 | `addSd` -- add. error (ng/mL) | 0.001 | 0.065 | 0.108 | Table 2, row `Error additive (stdev0)` |
 | Full 6x6 OMEGA | S5 | S5 | S5 | Supplementary Table S5, order nVc, nClearance, nV2, nCld2, nV3, nCld3 |

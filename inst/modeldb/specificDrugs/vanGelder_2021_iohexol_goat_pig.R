@@ -51,7 +51,7 @@ vanGelder_2021_iohexol_goat_pig <- function() {
         "baseline before renal artery embolization, 1 = uremic / CKD after",
         "~80% unilateral plus complete contralateral renal artery",
         "embolization (Sections 2.2 and 2.4.1). Enters multiplicatively on",
-        "CL via e_renalimp_cl^RENALIMP = (1.67 / 2.92)^RENALIMP, reproducing",
+        "CL via cov_renalimp_cl^RENALIMP = (1.67 / 2.92)^RENALIMP, reproducing",
         "Supplement Table S1 CLhealthy pig = 2.92 L/h (RENALIMP = 0) and",
         "CLCKD pig = 1.67 L/h (RENALIMP = 1).",
         sep = " "
@@ -127,16 +127,16 @@ vanGelder_2021_iohexol_goat_pig <- function() {
     lvp2 <- log(3.11);  label("Second peripheral volume of distribution at 70 kg (L)")                   # Supplement Table S1: V3 = 3.11 L (RSE 8.09%)
 
     # Allometric body-weight exponents (Section 3.1.2: fixed power coefficients; 70 kg reference)
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
-    e_wt_q   <- fixed(0.75); label("Allometric exponent of body weight on Q2 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
-    e_wt_q2  <- fixed(0.75); label("Allometric exponent of body weight on Q3 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
-    e_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
-    e_wt_vp  <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
-    e_wt_vp2 <- fixed(1);    label("Allometric exponent of body weight on V3 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_q   <- fixed(0.75); label("Allometric exponent of body weight on Q2 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_q2  <- fixed(0.75); label("Allometric exponent of body weight on Q3 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_vp  <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
+    cov_wt_vp2 <- fixed(1);    label("Allometric exponent of body weight on V3 (unitless)") # Section 3.1.2: bodyweight as allometric scaling with fixed power coefficients
 
     # Discrete covariate effects on clearance (Section 2.4.1 and Supplement Table S1)
-    e_renalimp_cl     <- 1.67 / 2.92; label("Multiplicative CKD effect on clearance; CLCKD/CLhealthy = 1.67/2.92 (unitless)") # Supplement Table S1: CLCKD pig = 1.67 L/h (RSE 10.5%) vs CLhealthy pig = 2.92 L/h (RSE 9.69%)
-    e_species_goat_cl <- 0.568;       label("Multiplicative goat vs pig species effect on clearance (unitless)")              # Supplement Table S1: SPEC (goat) = 0.568 (RSE 12.1%)
+    cov_renalimp_cl     <- 1.67 / 2.92; label("Multiplicative CKD effect on clearance; CLCKD/CLhealthy = 1.67/2.92 (unitless)") # Supplement Table S1: CLCKD pig = 1.67 L/h (RSE 10.5%) vs CLhealthy pig = 2.92 L/h (RSE 9.69%)
+    cov_species_goat_cl <- 0.568;       label("Multiplicative goat vs pig species effect on clearance (unitless)")              # Supplement Table S1: SPEC (goat) = 0.568 (RSE 12.1%)
 
     # Inter-individual variability (Supplement Table S1; log-normal omega^2 = log(1 + CV^2))
     etalvp ~ log(1 + 1.60^2) # Supplement Table S1: 'omega^2 IIV V2' = 160% CV (shrinkage 22.1%); log(1 + 1.60^2) = 1.2698
@@ -171,14 +171,14 @@ vanGelder_2021_iohexol_goat_pig <- function() {
 
     # 2. Individual PK parameters
     cl <- exp(lcl + iov_cl) *
-      (WT / 70)^e_wt_cl *
-      e_renalimp_cl^RENALIMP *
-      e_species_goat_cl^SPECIES_GOAT
-    vc  <- exp(lvc) * (WT / 70)^e_wt_vc
-    q   <- exp(lq) * (WT / 70)^e_wt_q
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
-    q2  <- exp(lq2) * (WT / 70)^e_wt_q2
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vp2
+      (WT / 70)^cov_wt_cl *
+      cov_renalimp_cl^RENALIMP *
+      cov_species_goat_cl^SPECIES_GOAT
+    vc  <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q   <- exp(lq) * (WT / 70)^cov_wt_q
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
+    q2  <- exp(lq2) * (WT / 70)^cov_wt_q2
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vp2
 
     # 3. Micro-constants
     kel <- cl / vc

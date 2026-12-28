@@ -119,17 +119,17 @@ Hahn_2020_ringerLactate <- function() {
 
     # Covariate effects (Table 3, 'Covariate effect' rows; footnote: the three
     # 'Time' covariates are exponential models, the others are power models).
-    e_early_k12 <- -16.5
+    cov_early_k12 <- -16.5
     label("Exponential effect of the first 20 min of infusion on k12 (unitless)") # Table 3 k12 / 'Time <= 20 min' = -16.5
-    e_early_kel_nonren <- -16.5
+    cov_early_kel_nonren <- -16.5
     label("Exponential effect of the first 20 min of infusion on kb (unitless)") # Table 3 kb / 'Time <= 20 min' = -16.5
-    e_early_vc <- -0.35
+    cov_early_vc <- -0.35
     label("Exponential effect of the first 20 min of infusion on Vc (unitless)") # Table 3 Vc / 'Time <= 20 min' = -0.35
-    e_wt_vc <- 1.49
+    cov_wt_vc <- 1.49
     label("Power exponent of body weight on Vc, reference 74.8 kg (unitless)") # Table 3 Vc / 'Body weight' = 1.49
-    e_b_type_natriuretic_peptide_kel_renal <- 0.37
+    cov_b_type_natriuretic_peptide_kel_renal <- 0.37
     label("Power exponent of plasma BNP on k10, reference 20.9 ng/L (unitless)") # Table 3 k10 / 'BNP' = 0.37
-    e_mean_arterial_pressure_k21 <- -1.47
+    cov_mean_arterial_pressure_k21 <- -1.47
     label("Power exponent of mean arterial pressure on k21, reference 85 mmHg (unitless)") # Table 3 k21 / 'MAP' = -1.47
 
     # Inter-individual variability: Phoenix NLME estimated random effects
@@ -169,15 +169,15 @@ Hahn_2020_ringerLactate <- function() {
     # Individual parameters (Table 3; exponential models for the 'Time'
     # covariate, power models for body weight, BNP and MAP).
     vc <- exp(lvc + etalvc) *
-      exp(e_early_vc * early_inf) *
-      (WT / 74.8)^e_wt_vc
-    k12 <- exp(lk12 + etalk12) * exp(e_early_k12 * early_inf)
+      exp(cov_early_vc * early_inf) *
+      (WT / 74.8)^cov_wt_vc
+    k12 <- exp(lk12 + etalk12) * exp(cov_early_k12 * early_inf)
     k21 <- exp(lk21 + etalk21) *
-      (MEAN_ARTERIAL_PRESSURE / 85)^e_mean_arterial_pressure_k21
+      (MEAN_ARTERIAL_PRESSURE / 85)^cov_mean_arterial_pressure_k21
     k10 <- exp(lkel_renal + etalkel_renal) *
-      (B_TYPE_NATRIURETIC_PEPTIDE / 20.9)^e_b_type_natriuretic_peptide_kel_renal
+      (B_TYPE_NATRIURETIC_PEPTIDE / 20.9)^cov_b_type_natriuretic_peptide_kel_renal
     kb <- exp(lkel_nonren + etalkel_nonren) *
-      exp(e_early_kel_nonren * early_inf)
+      exp(cov_early_kel_nonren * early_inf)
 
     # Two-volume kinetic model (Fig. 1a; Equations 1-2). States are volume
     # expansions above baseline: central = (vc - Vc), peripheral1 = (vt - Vt).

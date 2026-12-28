@@ -8,7 +8,7 @@ Vugmeyster_2019_avelumab_dQTcP <- function() {
     "baseline in the QT interval corrected by the project-specific",
     "population formula QTcP = QT + b * (1 - RR) (DeltaQTcP, ms). Final",
     "model (Model 3 of the paper): DeltaQTcP = e0 + slope *",
-    "CP_AVELUMAB_UGML + e_conmed_diphenhydramine_e0 *",
+    "CP_AVELUMAB_UGML + cov_conmed_diphenhydramine_e0 *",
     "CONMED_DIPHENHYDRAMINE, with a random intercept and a random slope per",
     "patient. The slope (0.003 ms per ug/mL) is not significantly different",
     "from zero (P = 0.266); diphenhydramine premedication adds 3.363 ms.",
@@ -116,7 +116,7 @@ Vugmeyster_2019_avelumab_dQTcP <- function() {
 
     # Table 3, row 'DeltaQTcP, Model 3, Premedication intercept': 3.363 +/-
     # 0.918 ms, P < 0.001, 90% CI 1.851 to 4.874.
-    e_conmed_diphenhydramine_e0 <- 3.363
+    cov_conmed_diphenhydramine_e0 <- 3.363
     label("Additive diphenhydramine-premedication effect on DeltaQTcP (ms)")
 
     # Methods equation: random intercept alpha_0i and random slope alpha_1i per
@@ -138,7 +138,7 @@ Vugmeyster_2019_avelumab_dQTcP <- function() {
     e0i <- e0 + etae0
     slopei <- slope + etaslope
     QTcP <- e0i + slopei * CP_AVELUMAB_UGML +
-      e_conmed_diphenhydramine_e0 * CONMED_DIPHENHYDRAMINE
+      cov_conmed_diphenhydramine_e0 * CONMED_DIPHENHYDRAMINE
     QTcP ~ add(addSd)
   })
 }

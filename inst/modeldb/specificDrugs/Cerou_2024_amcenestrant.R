@@ -205,10 +205,10 @@ Cerou_2024_amcenestrant <- function() {
     # Tumor cell kinetics
     lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
     logitre <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.992
-    e_ast_re <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
-    e_lmet_re <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
+    cov_ast_re <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
+    cov_lmet_re <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
     logitfres <- logit(0.660); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 66.0%
-    e_age_fres <- 1.35; label("Effect of log(AGE/60) on logit pR (unitless)") # Table 3: beta pR logtAGE = 1.35
+    cov_age_fres <- 1.35; label("Effect of log(AGE/60) on logit pR (unitless)") # Table 3: beta pR logtAGE = 1.35
 
     # Amcenestrant effect on proliferation of sensitive cells
     limax <- fixed(log(1)); label("Maximum inhibition of sensitive-cell proliferation Imax (fraction)") # Methods: Imax was fixed to 1
@@ -246,8 +246,8 @@ Cerou_2024_amcenestrant <- function() {
         cov_lmet_rbase * LMET + cov_premenopausal_rbase * PREMENOPAUSAL + etalrbase
     )
     ks <- exp(lks)
-    re <- expit(logitre + e_ast_re * logt_ast + e_lmet_re * LMET + etalogitre)
-    fres <- expit(logitfres + e_age_fres * logt_age + etalogitfres)
+    re <- expit(logitre + cov_ast_re * logt_ast + cov_lmet_re * LMET + etalogitre)
+    fres <- expit(logitfres + cov_age_fres * logt_age + etalogitfres)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)

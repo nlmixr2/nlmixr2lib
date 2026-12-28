@@ -99,8 +99,8 @@ RuizGarcia_2021_glasdegib_muscle_spasms <- function() {
     logite0 <- -0.1486; label("Cumulative logit of worst muscle-spasms grade 0 at log(CTROUGH) = 0 and AGE = 0 (unitless)") # Table S3 Muscle Spasms 'Grade 0 to 1' = -0.1486 (-1.4877 to 1.1905)
     logitstep1 <- 1.0661; label("Increment of the cumulative logit from grade <= 0 to grade <= 1 (unitless)") # Table S3 Muscle Spasms 'Grade 1 to 2' = 0.9175 (-0.4257 to 2.2607) minus 'Grade 0 to 1' = -0.1486
     logitstep2 <- 1.5779; label("Increment of the cumulative logit from grade <= 1 to grade <= 2 (unitless)") # Table S3 Muscle Spasms 'Grade 2 to >=3' = 2.4954 (1.0948-3.8959) minus 'Grade 1 to 2' = 0.9175
-    e_ctrough_muscle_spasms <- 0.2577; label("Log-odds of a higher muscle-spasms grade per e-fold increase in cycle-1 glasdegib trough concentration (unitless)") # Table S3 Muscle Spasms 'Log of Cmin (ug/L) on Cycle 1' = 0.2577 (0.1126-0.4029); odds ratio 1.2940
-    e_age_muscle_spasms <- -0.0271; label("Log-odds of a higher muscle-spasms grade per year of baseline age (1/year)") # Table S3 Muscle Spasms 'Age (years)' = -0.0271 (-0.0457 to -0.0085); odds ratio 0.9733
+    cov_ctrough_muscle_spasms <- 0.2577; label("Log-odds of a higher muscle-spasms grade per e-fold increase in cycle-1 glasdegib trough concentration (unitless)") # Table S3 Muscle Spasms 'Log of Cmin (ug/L) on Cycle 1' = 0.2577 (0.1126-0.4029); odds ratio 1.2940
+    cov_age_muscle_spasms <- -0.0271; label("Log-odds of a higher muscle-spasms grade per year of baseline age (1/year)") # Table S3 Muscle Spasms 'Age (years)' = -0.0271 (-0.0457 to -0.0085); odds ratio 0.9733
 
     addSd_prob_muscle_spasms <- fixed(0.001); label("Placeholder additive residual SD on prob_muscle_spasms; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_muscle_spasms_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_muscle_spasms_grade2; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
@@ -109,7 +109,7 @@ RuizGarcia_2021_glasdegib_muscle_spasms <- function() {
 
   model({
     # Linear predictor of the proportional-odds model (clm sign convention)
-    lp_muscle_spasms <- e_ctrough_muscle_spasms * log(CTROUGH) + e_age_muscle_spasms * AGE
+    lp_muscle_spasms <- cov_ctrough_muscle_spasms * log(CTROUGH) + cov_age_muscle_spasms * AGE
 
     # P(grade >= k) = 1 - P(grade <= k - 1) = expit(lp - theta_k)
     logit_muscle_spasms <- lp_muscle_spasms - logite0

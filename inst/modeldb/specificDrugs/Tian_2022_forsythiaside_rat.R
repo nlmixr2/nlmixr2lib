@@ -21,7 +21,7 @@ Tian_2022_forsythiaside_rat <- function() {
       units              = "(binary)",
       type               = "binary",
       reference_category = "0 (no concomitant azithromycin)",
-      notes              = "Per-animal, time-fixed treatment-arm indicator; applies an exponential factor exp(e_conmed_azithromycin_cl * CONMED_AZITHROMYCIN) to apparent clearance CL/F (Equations 8-9, Table 2).",
+      notes              = "Per-animal, time-fixed treatment-arm indicator; applies an exponential factor exp(cov_conmed_azithromycin_cl * CONMED_AZITHROMYCIN) to apparent clearance CL/F (Equations 8-9, Table 2).",
       source_name        = "co-administration"
     )
   )
@@ -70,7 +70,7 @@ Tian_2022_forsythiaside_rat <- function() {
     lcl <- log(158.104); label("Apparent clearance CL/F without azithromycin (mL/h)")              # Table 2 & Eq 8, 'CL' = 158.104 mL/h (RSE 6.447%; bootstrap median 153.143, 95% CI [118.152, 191.434])
 
     # Covariate effect (Section 2.2 Eq 9, Table 2, pp. 866, 868)
-    e_conmed_azithromycin_cl <- -0.214; label("Log-linear effect of IV azithromycin coadministration on CL/F (unitless)") # Table 2 & Eq 9, 'fCO-CL' = -0.214 (RSE 16.565%; bootstrap median -0.211, 95% CI [-0.312, -0.181])
+    cov_conmed_azithromycin_cl <- -0.214; label("Log-linear effect of IV azithromycin coadministration on CL/F (unitless)") # Table 2 & Eq 9, 'fCO-CL' = -0.214 (RSE 16.565%; bootstrap median -0.211, 95% CI [-0.312, -0.181])
 
     # Inter-individual variability (Section 1.4 Eq 4, Table 2, pp. 865, 868)
     # Phoenix NLME reports CV% = 100 * sqrt(exp(omega^2) - 1); converted via omega^2 = log(CV^2 + 1)
@@ -86,7 +86,7 @@ Tian_2022_forsythiaside_rat <- function() {
     # Individual parameters (Equations 6-9, p. 866)
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + e_conmed_azithromycin_cl * CONMED_AZITHROMYCIN + etalcl)
+    cl <- exp(lcl + cov_conmed_azithromycin_cl * CONMED_AZITHROMYCIN + etalcl)
 
     # Micro-constant (1/h = (mL/h) / mL)
     kel <- cl / vc

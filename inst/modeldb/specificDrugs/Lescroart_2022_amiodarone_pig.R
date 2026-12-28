@@ -77,8 +77,8 @@ Lescroart_2022_amiodarone_pig <- function() {
     # 0.778 L/min (AUC0-inf = 386 min*mg/L vs Table 4 median 400 min*mg/L) and
     # Vc_ECMO = 1.09 * exp(1.10) = 3.27 L, matching Figure S1A, Figure 4B,
     # Table 4, and Figure 5.
-    e_ecmo_status_cl <- 0.69; label("Log-scale effect of VV ECMO on CL (unitless)") # Lescroart 2022 Table 3: beta_ECMO/Cl = 0.69 (RSE 34.7%)
-    e_ecmo_status_vc <- 1.10; label("Log-scale effect of VV ECMO on Vc (unitless)") # Lescroart 2022 Table 3: beta_ECMO/Vc = 1.10 (RSE 29.9%)
+    cov_ecmo_status_cl <- 0.69; label("Log-scale effect of VV ECMO on CL (unitless)") # Lescroart 2022 Table 3: beta_ECMO/Cl = 0.69 (RSE 34.7%)
+    cov_ecmo_status_vc <- 1.10; label("Log-scale effect of VV ECMO on Vc (unitless)") # Lescroart 2022 Table 3: beta_ECMO/Vc = 1.10 (RSE 29.9%)
 
     # Between-subject variability: Table 3 caption states BSV is expressed as
     # CV% of the non-log-transformed parameter; variance = log(CV^2 + 1).
@@ -90,8 +90,8 @@ Lescroart_2022_amiodarone_pig <- function() {
   })
 
   model({
-    cl <- exp(lcl + e_ecmo_status_cl * ECMO_STATUS + etalcl)
-    vc <- exp(lvc + e_ecmo_status_vc * ECMO_STATUS + etalvc)
+    cl <- exp(lcl + cov_ecmo_status_cl * ECMO_STATUS + etalcl)
+    vc <- exp(lvc + cov_ecmo_status_vc * ECMO_STATUS + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)
 

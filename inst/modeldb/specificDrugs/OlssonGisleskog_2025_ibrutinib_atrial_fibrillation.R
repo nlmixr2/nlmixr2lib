@@ -8,7 +8,7 @@ OlssonGisleskog_2025_ibrutinib_atrial_fibrillation <- function() {
     "the phase 3 SHINE study (Olsson Gisleskog 2025; N = 259 patients in the",
     "ibrutinib arm excluding placebo; p = 0.0281 for AUCtau,ss; no tested",
     "prognostic covariate was retained). The event probability is",
-    "expit(logit_ref + e_auc_ibru_logit * AUC_IBRU), where AUC_IBRU is the",
+    "expit(logit_ref + cov_auc_ibru_logit * AUC_IBRU), where AUC_IBRU is the",
     "individual steady-state 24 h ibrutinib AUC (AUCtau,ss, h*ng/mL; range",
     "57.7-1864 h*ng/mL) derived from the companion population PK model",
     "OlssonGisleskog_2025_ibrutinib using the patient's average daily dose",
@@ -16,7 +16,7 @@ OlssonGisleskog_2025_ibrutinib_atrial_fibrillation <- function() {
     "of the safety period. Back-solved parameters: Supporting Information",
     "Table S2 (which tabulates the fitted logistic coefficients) is not",
     "included in the open-access package; logit_ref (-2.411606) and",
-    "e_auc_ibru_logit (0.001181289) were back-solved by logit-scale ordinary",
+    "cov_auc_ibru_logit (0.001181289) were back-solved by logit-scale ordinary",
     "least squares from main-text Table 4 (10.6%, 11.9%, and 15.1% at the",
     "25th, 50th, and 75th AUCtau,ss percentiles of 235, 349, and 579",
     "h*ng/mL), reproducing all three printed percentages identically to 0.1",
@@ -178,7 +178,7 @@ OlssonGisleskog_2025_ibrutinib_atrial_fibrillation <- function() {
     # Univariate logistic regression for treatment-emergent atrial
     # fibrillation (any grade) on ibrutinib AUCtau,ss within the ibrutinib
     # arm (Olsson Gisleskog 2025 Results 3.3, Figure 3A, Table 4):
-    #   logit(P) = logit_ref + e_auc_ibru_logit * AUC_IBRU
+    #   logit(P) = logit_ref + cov_auc_ibru_logit * AUC_IBRU
     #
     # BACK-SOLVED PARAMETERS: Supporting Information Table S2 (which prints
     # the logistic regression coefficients directly) is not included in the
@@ -196,7 +196,7 @@ OlssonGisleskog_2025_ibrutinib_atrial_fibrillation <- function() {
     # Table S2 becomes available (author query recorded).
     # -----------------------------------------------------------------------
     logit_ref        <- -2.411606    ; label("Logit of atrial fibrillation probability at AUC_IBRU = 0 h*ng/mL (unitless)")                                  # back-solved from Olsson Gisleskog 2025 Table 4 (10.6%, 11.9%, 15.1% at 235, 349, 579 h*ng/mL; Table S2 not in OA package)
-    e_auc_ibru_logit <-  0.001181289 ; label("Change in log-odds of atrial fibrillation per 1 h*ng/mL increase in ibrutinib AUCtau,ss (1/(h*ng/mL))")       # back-solved from Olsson Gisleskog 2025 Table 4 (Results 3.3 p = 0.0281; Table S2 not in OA package)
+    cov_auc_ibru_logit <-  0.001181289 ; label("Change in log-odds of atrial fibrillation per 1 h*ng/mL increase in ibrutinib AUCtau,ss (1/(h*ng/mL))")       # back-solved from Olsson Gisleskog 2025 Table 4 (Results 3.3 p = 0.0281; Table S2 not in OA package)
 
     # The source likelihood is Bernoulli with no residual error and no
     # random effects. This tiny fixed additive SD only gives rxode2 an error
@@ -206,7 +206,7 @@ OlssonGisleskog_2025_ibrutinib_atrial_fibrillation <- function() {
 
   model({
     # Linear predictor on uncentred ibrutinib steady-state 24 h AUC (h*ng/mL).
-    logit_atrial_fibrillation <- logit_ref + e_auc_ibru_logit * AUC_IBRU
+    logit_atrial_fibrillation <- logit_ref + cov_auc_ibru_logit * AUC_IBRU
     prob_atrial_fibrillation  <- expit(logit_atrial_fibrillation)
 
     # Deterministic probability of treatment-emergent atrial fibrillation

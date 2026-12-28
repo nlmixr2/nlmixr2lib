@@ -59,7 +59,7 @@ kernel, so for a parameter P
 
 `log P = mean_P + sd_P * (sum over covariates c of L[P, c] * (X_c - mean_c) / sd_c + sum over PK kernels j of L[P, j] * z_j)`.
 
-The first sum is a linear covariate effect, `e_<cov>_<param> = sd_P * L[P, c] / sd_c`;
+The first sum is a linear covariate effect, `cov_<cov>_<param> = sd_P * L[P, c] / sd_c`;
 the second is a random effect whose covariance is
 `diag(sd_P) %*% Lpk %*% t(Lpk) %*% diag(sd_P)`.
 
@@ -73,7 +73,7 @@ the second is a random effect whose covariance is
 | `lcl` (per kg) | -1.853626562 | Supp 4 data `lnCLPerkg` |
 | SDs of log k12, k21, kel, CL/kg | 1.0415, 0.8852, 0.6172, 0.5611 | Supp 4 data lines (Table 2 geometric SDs 2.83, 2.42, 1.85) |
 | Covariate means / SDs: albumin, CRCL, APACHE II, fluid balance, ECMO flow | 2.27/0.4668 g/dL, 76.303/52.28 mL/min, 31.6/7.891, 5.294/2.995 L, 2.99/0.9398 L/min | Supp 4 data lines; Table 1 |
-| 20 `e_<cov>_<param>` covariate effects | see model file | Supp 4 `zlnk12`, `zlnk21`, `zlnke`, `zlnCLperkg` lines, covariate columns |
+| 20 `cov_<cov>_<param>` covariate effects | see model file | Supp 4 `zlnk12`, `zlnk21`, `zlnke`, `zlnCLperkg` lines, covariate columns |
 | `etalk12 + etalk21 + etalkel + etalcl` block | see model file | Supp 4 same lines, PK-kernel columns |
 | `kdeg` | 0.015738084 /h | Supp 4 header comment and `kdegrade` line |
 | `etakdeg` (additive, SD 0.002668125 /h) | 7.118891e-06 | Supp 4 `kdegrade = 0.015738084 + fnRandomZ#*0.002668125` |
@@ -99,7 +99,7 @@ sd_c <- c(alb = 0.466785699, crcl = 52.28493411, apache_ii = 7.890923055,
 ident <- data.frame(param = names(sd_p)) |>
   rowwise() |>
   mutate(
-    var_cov = sum((th[paste0("e_", names(sd_c), "_", param)] * sd_c)^2),
+    var_cov = sum((th[paste0("cov_", names(sd_c), "_", param)] * sd_c)^2),
     var_eta = om[paste0("etal", param), paste0("etal", param)],
     total = var_cov + var_eta,
     sd_P_sq = sd_p[[param]]^2

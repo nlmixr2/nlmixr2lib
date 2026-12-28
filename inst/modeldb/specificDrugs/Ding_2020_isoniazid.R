@@ -62,7 +62,7 @@ Ding_2020_isoniazid <- function() {
     # Table 2 'NONMEM estimates'; identical to the control stream $THETA.
     lcl <- log(18.1)
     label("Apparent oral clearance CL/F in slow eliminators at FFM 70 kg (L/h)") # Table 2 CLslow/F = 18.1 L/h (RSE 5.9%); $THETA (0, 18.1) ; 2. Clearance for subpopulation 2
-    e_mix_fast_elim_cl <- log(40.7 / 18.1)
+    cov_mix_fast_elim_cl <- log(40.7 / 18.1)
     label("Log ratio of fast- to slow-eliminator CL/F (unitless)") # Table 2 CLfast/F = 40.7 L/h (RSE 2.4%) over CLslow/F 18.1; $THETA (0, 40.7) ; 1. Clearance for subpopulation 1
     lvc <- log(96.7)
     label("Apparent central volume of distribution V/F at FFM 70 kg (L)") # Table 2 V/F = 96.7 L (RSE 5.7%); $THETA (0, 96.7) ; 3.
@@ -81,9 +81,9 @@ Ding_2020_isoniazid <- function() {
     lkp_csf <- fixed(log(1))
     label("Partition coefficient PC on the central-to-CSF flux (unitless)") # Table 2 PC = 1 fix; Results 'estimated to 0.955 ... fixed to 1'; $THETA (1) FIX ; 7.
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # Eq. 2; $PK TVCL = THETA(1 or 2)*(LBW/70)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F and VCSF (unitless)") # Eq. 3; $PK TVV2 = THETA(3)*(LBW/70), TVV3 = THETA(8)*(LBW/70)
 
     # IIV: control stream $OMEGA variances. Table 2 prints 100*sqrt(omega^2),
@@ -104,9 +104,9 @@ Ding_2020_isoniazid <- function() {
 
   model({
     # 1. Individual parameters; the mixture class selects the typical CL/F
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (FFM / 70)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 70)^e_ffm_vc
-    v_csf <- exp(lv_csf) * (FFM / 70)^e_ffm_vc
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (FFM / 70)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 70)^cov_ffm_vc
+    v_csf <- exp(lv_csf) * (FFM / 70)^cov_ffm_vc
     q <- exp(lq + etalq)
     kp_csf <- exp(lkp_csf)
     mtt <- exp(lmtt + etalmtt)

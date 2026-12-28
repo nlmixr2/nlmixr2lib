@@ -161,7 +161,7 @@ Pariser_2021_glycopyrronium_anticholinergic_ae <- function() {
     # (vehicle level), 0.715 at 0.5 ug/L, 0.974 at 1.0 ug/L.
     # ==================================================================
     logit_ref <- -1.78; label("Logit of the probability of any anticholinergic adverse event at CMAX = 0 (unitless)") # digitised from Figure 2 (polyline fit of the model curve; see comment block above)
-    e_cmax_logit <- 5.41; label("Log-odds of any anticholinergic adverse event per ng/mL (= ug/L) increase in CMAX (mL/ng)") # digitised from Figure 2 (polyline fit of the model curve; see comment block above)
+    cov_cmax_logit <- 5.41; label("Log-odds of any anticholinergic adverse event per ng/mL (= ug/L) increase in CMAX (mL/ng)") # digitised from Figure 2 (polyline fit of the model curve; see comment block above)
 
     # No between-subject variability and no residual error: one
     # observation per patient, Bernoulli likelihood ('the stochastic model
@@ -173,7 +173,7 @@ Pariser_2021_glycopyrronium_anticholinergic_ae <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the peak concentration.
-    logit_anticholinergic_ae <- logit_ref + e_cmax_logit * CMAX
+    logit_anticholinergic_ae <- logit_ref + cov_cmax_logit * CMAX
     prob_anticholinergic_ae <- expit(logit_anticholinergic_ae)
 
     # Deterministic event probability; binary outcomes can be sampled with

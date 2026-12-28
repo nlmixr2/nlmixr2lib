@@ -115,7 +115,7 @@ Derbalah_2022_enoxaparin <- function() {
     lcl <- log(4.09); label("Clearance at 20 kg FFM (dL/h)") # Table 2 'thetaCL (mL/h/20 kg FFM)' = 4.09 (RSE 4%); Supplement 3 theta[1]
     lvc <- log(34.3); label("Volume of distribution at 20 kg FFM (dL)") # Table 2 'thetaV (mL/20 kg FFM)' = 34.3 (RSE 7%); Supplement 3 theta[2]
     lka <- fixed(log(0.659)); label("Absorption rate constant (1/h)") # Table 2 'thetaka (/h)' = 0.659 FIX, taken from the published model of reference 5; Supplement 2 $THETA(3) '0.659 FIX'
-    e_ffm_cl <- 0.712; label("Allometric exponent of FFM on clearance (unitless)") # Table 2 'Allometric exponent (thetaCL,FFM)' = 0.712 (RSE 4%); Supplement 3 theta[4]
+    cov_ffm_cl <- 0.712; label("Allometric exponent of FFM on clearance (unitless)") # Table 2 'Allometric exponent (thetaCL,FFM)' = 0.712 (RSE 4%); Supplement 3 theta[4]
     vc_eta_scale <- 1.44; label("Scale factor applied to the shared CL random effect on V (unitless)") # Supplement 3 theta[5] = 1.44 ('scaling factor for eta on V'); Supplement 2 $PK V = TVV*EXP(ETA(1)*THETA(5))
 
     # Between-subject variability. CL and V share ETA(1) (Table 2 'Corr (CL,V)'
@@ -135,7 +135,7 @@ Derbalah_2022_enoxaparin <- function() {
     # Reference fat-free mass 20 kg (Supplement 2 $PK).
     ref_ffm <- 20
 
-    cl <- exp(lcl + etalcl) * (FFM / ref_ffm)^e_ffm_cl
+    cl <- exp(lcl + etalcl) * (FFM / ref_ffm)^cov_ffm_cl
     vc <- exp(lvc + vc_eta_scale * etalcl) * (FFM / ref_ffm)
     ka <- exp(lka + etalka)
 

@@ -105,9 +105,9 @@ Ngara_2021_atazanavir_vf_bmi <- function() {
     # as a linear 1-2-3 score as the single 'b3 * X3' of Eq. 2 suggests.
     tc50 <- 3.8
     label("Hair atazanavir concentration at a 50% probability of virologic failure, normal BMI-for-age, EC50 (ng/mg)") # Results 'Effect of BMI-for-age on EC50 value' and Table 1: normal BMI-for-age EC50 3.8 (95% CI 2.7-6.8) ng/mg
-    e_bmi_for_age_thin_tc50 <- 1.7
+    cov_bmi_for_age_thin_tc50 <- 1.7
     label("Additive shift in EC50 for underweight vs normal BMI-for-age (ng/mg)") # Table 1: underweight EC50 5.5 ng/mg; 5.5 - 3.8 = 1.7
-    e_bmi_for_age_overweight_tc50 <- -0.3
+    cov_bmi_for_age_overweight_tc50 <- -0.3
     label("Additive shift in EC50 for overweight vs normal BMI-for-age (ng/mg)") # Table 1: overweight EC50 3.5 ng/mg; 3.5 - 3.8 = -0.3
     # Slope digitised from the dotted normal-BMI-for-age curve of the BMI
     # panel (Figure 3 by its caption; 214 pixel columns away from the
@@ -125,8 +125,8 @@ Ngara_2021_atazanavir_vf_bmi <- function() {
 
   model({
     tc50_i <- tc50 +
-      e_bmi_for_age_thin_tc50 * BMI_FOR_AGE_THIN +
-      e_bmi_for_age_overweight_tc50 * BMI_FOR_AGE_OVERWEIGHT
+      cov_bmi_for_age_thin_tc50 * BMI_FOR_AGE_THIN +
+      cov_bmi_for_age_overweight_tc50 * BMI_FOR_AGE_OVERWEIGHT
     logit_hivrna_ge1000 <- logit_slope * (CONC_ATAZANAVIR_HAIR_NGMG - tc50_i)
     prob_hivrna_ge1000 <- expit(logit_hivrna_ge1000)
     prob_hivrna_ge1000 ~ add(addSd_prob_hivrna_ge1000)

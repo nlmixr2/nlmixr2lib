@@ -152,10 +152,10 @@ McCarthy_2020_mmv390048 <- function() {
     lvp <- log(115); label("Apparent peripheral volume Vp,1/F (L)") # Table S4 'Vp,1 = 115 (RSE 8.84%)'
     ld1 <- log(1.43); label("Zero-order absorption duration Tk0, fasted (h)") # Table S4 'Tk,0 = 1.43 (RSE 7.55%)'
 
-    e_form_b_fdepot <- 0.449; label("Log-scale effect of tablet formulation B on relative bioavailability (unitless)") # Table S4 'beta Fabs,0,FORM2 = 0.449 (RSE 39.2%)'
-    e_form_pib_fdepot <- -0.471; label("Log-scale effect of the powder-in-bottle formulation on relative bioavailability (unitless)") # Table S4 'beta Fabs,0,FORM3 = -0.471 (RSE 22.4%)'
-    e_male_cl <- 0.555; label("Log-scale effect of male sex on CL/F (unitless)") # Table S4 'beta CL,SEX2 = 0.555 (RSE 35.9%)'
-    e_fed_d1 <- 1.09; label("Log-scale effect of fed state on the zero-order absorption duration (unitless)") # Table S4 'beta Tk,0,FOOD2 = 1.09 (RSE 24.6%)'
+    cov_form_b_fdepot <- 0.449; label("Log-scale effect of tablet formulation B on relative bioavailability (unitless)") # Table S4 'beta Fabs,0,FORM2 = 0.449 (RSE 39.2%)'
+    cov_form_pib_fdepot <- -0.471; label("Log-scale effect of the powder-in-bottle formulation on relative bioavailability (unitless)") # Table S4 'beta Fabs,0,FORM3 = -0.471 (RSE 22.4%)'
+    cov_male_cl <- 0.555; label("Log-scale effect of male sex on CL/F (unitless)") # Table S4 'beta CL,SEX2 = 0.555 (RSE 35.9%)'
+    cov_fed_d1 <- 1.09; label("Log-scale effect of fed state on the zero-order absorption duration (unitless)") # Table S4 'beta Tk,0,FOOD2 = 1.09 (RSE 24.6%)'
 
     # ---- PD: Supplementary Table S5 (final PD model) --------------------------
     plbase <- -3.05; label("Natural-log parasitaemia at inoculation PLbase (ln parasites/mL)") # Table S5 'PLbase = -3.05 (RSE 13.2%)'
@@ -183,13 +183,13 @@ McCarthy_2020_mmv390048 <- function() {
     # ---- Individual PK parameters (Table S4) -----------------------------------
     # Monolix categorical covariates act on the log scale of log-normal
     # parameters: log(P_i) = log(P_pop) + beta * indicator + eta.
-    fdepot <- exp(lfdepot + e_form_b_fdepot * FORM_MMV390048_B +
-      e_form_pib_fdepot * FORM_MMV390048_PIB + etalfdepot)
-    cl <- exp(lcl + e_male_cl * (1 - SEXF) + etalcl)
+    fdepot <- exp(lfdepot + cov_form_b_fdepot * FORM_MMV390048_B +
+      cov_form_pib_fdepot * FORM_MMV390048_PIB + etalfdepot)
+    cl <- exp(lcl + cov_male_cl * (1 - SEXF) + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    d1 <- exp(ld1 + e_fed_d1 * FED + etald1)
+    d1 <- exp(ld1 + cov_fed_d1 * FED + etald1)
 
     kel <- cl / vc
     k12 <- q / vc

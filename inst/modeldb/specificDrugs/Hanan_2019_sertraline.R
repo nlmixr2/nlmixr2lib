@@ -76,13 +76,13 @@ Hanan_2019_sertraline <- function() {
       reference_category = NULL,
       notes = paste(
         "Centred on the cohort median age of 21.8 years in Hanan 2019",
-        "Table 3 final model: CL/F proportional to (AGE / 21.8)^e_age_cl",
+        "Table 3 final model: CL/F proportional to (AGE / 21.8)^cov_age_cl",
         "(Table 3 prints '((Age/21.8)exp(theta4))' without superscript",
         "markup; read as the standard NONMEM power form (AGE/21.8)^theta4).",
         "Adding age on CL/F reduced the objective function value by 8.053",
         "relative to the base model (p < 0.01), but the numeric estimate of",
         "theta4 is not reported anywhere in the paper and there is no",
-        "supplement. e_age_cl is held at 0 as a placeholder, so the packaged",
+        "supplement. cov_age_cl is held at 0 as a placeholder, so the packaged",
         "model is exact only at AGE = 21.8 years until the authors provide",
         "theta4. Cohort median (range) 21.8 (9.1-24.7) years (Abstract;",
         "Results text gives 9-24.7; Discussion notes 14-23 years).",
@@ -287,9 +287,9 @@ Hanan_2019_sertraline <- function() {
     # CL/F = theta1 * ALWT^0.75 * exp(eta1) * (Age/21.8)^theta4
     # V/F  = theta2 * WT
     # =====================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body-weight exponent on CL/F (unitless)") # Hanan 2019 Table 3: ALWT^0.75 on CL/F
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body-weight exponent on V/F (unitless)") # Hanan 2019 Table 3: linear WT scaling on V/F
 
     # =====================================================================
@@ -299,7 +299,7 @@ Hanan_2019_sertraline <- function() {
     # article and no supplement exists. Held at 0 as a placeholder so the
     # published covariate structure is preserved and exact at AGE = 21.8 y.
     # =====================================================================
-    e_age_cl <- fixed(0)
+    cov_age_cl <- fixed(0)
     label("Power exponent of age on CL/F; unreported in source, placeholder (unitless)") # Hanan 2019 Table 3 final model '((Age/21.8)exp(theta4))': theta4 value not reported anywhere in source
 
     # =====================================================================
@@ -325,8 +325,8 @@ Hanan_2019_sertraline <- function() {
 
   model({
     # Individual PK parameters (Hanan 2019 Table 3, Final model)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * (AGE / 21.8)^e_age_cl
-    vc <- exp(lvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * (AGE / 21.8)^cov_age_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
 
     # Micro-constant and elimination-anchored absorption rate (ka = k + theta3)
     kel <- cl / vc

@@ -67,9 +67,9 @@ Watson_2022_tafenoquine_recurrence <- function() {
     # (Results; paper reports 0.70 and 0.72 from the Bayesian refit of the
     # same formula).
     logit_ref <- -1.3718004; label("Logit of 4-month recurrence at zero 8-aminoquinoline dose and log10 parasitaemia 0 (unitless)") # TQ_efficacy.md fixef '(Intercept)' = -1.3718004
-    e_dose_tafenoquine_logit <- -0.3510041; label("Change in logit of 4-month recurrence per mg/kg tafenoquine (kg/mg)") # TQ_efficacy.md fixef 'tqmgkgtot' = -0.3510041; Results OR 0.70 (0.65-0.76)
-    e_dose_primaquine_logit <- -0.4664881; label("Change in logit of 4-month recurrence per mg/kg total primaquine (kg/mg)") # TQ_efficacy.md fixef 'pqmgkgtot' = -0.4664881; Results OR 0.72 (0.66-0.78) per 0.7 mg/kg
-    e_para_logit <- 0.3632042; label("Change in logit of 4-month recurrence per log10 parasites/uL at baseline (unitless)") # TQ_efficacy.md fixef 'logpara0' = 0.3632042
+    cov_dose_tafenoquine_logit <- -0.3510041; label("Change in logit of 4-month recurrence per mg/kg tafenoquine (kg/mg)") # TQ_efficacy.md fixef 'tqmgkgtot' = -0.3510041; Results OR 0.70 (0.65-0.76)
+    cov_dose_primaquine_logit <- -0.4664881; label("Change in logit of 4-month recurrence per mg/kg total primaquine (kg/mg)") # TQ_efficacy.md fixef 'pqmgkgtot' = -0.4664881; Results OR 0.72 (0.66-0.78) per 0.7 mg/kg
+    cov_para_logit <- 0.3632042; label("Change in logit of 4-month recurrence per log10 parasites/uL at baseline (unitless)") # TQ_efficacy.md fixef 'logpara0' = 0.3632042
 
     # The source likelihood is Bernoulli and the study-site random-intercept
     # variance is not printed. This tiny additive residual exists only so
@@ -79,9 +79,9 @@ Watson_2022_tafenoquine_recurrence <- function() {
 
   model({
     logit_recurrence <- logit_ref +
-      e_dose_tafenoquine_logit * DOSE_TAFENOQUINE_MGKG +
-      e_dose_primaquine_logit * DOSE_PRIMAQUINE_CUM_MGKG +
-      e_para_logit * log10(PARA)
+      cov_dose_tafenoquine_logit * DOSE_TAFENOQUINE_MGKG +
+      cov_dose_primaquine_logit * DOSE_PRIMAQUINE_CUM_MGKG +
+      cov_para_logit * log10(PARA)
 
     prob_recurrence <- expit(logit_recurrence)
 

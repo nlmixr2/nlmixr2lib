@@ -101,8 +101,8 @@ Ji_2022_gwn323 <- function() {
     lvp <- log(2.61);  label("Peripheral volume of distribution VP (L)") # Table S6: VP = 2.61 +/- 0.41 L (RSE 15.8%)
 
     # Power-model body weight covariates centered at 70 kg (Table S6 and Results).
-    e_wt_cl <- 0.8;  label("Power exponent of body weight on CL (unitless)") # Table S6: Weight on CL = 0.8 +/- 0.31 (RSE 38.9%)
-    e_wt_vc <- 0.66; label("Power exponent of body weight on VC (unitless)") # Table S6: Weight on VC = 0.66 +/- 0.22 (RSE 33.7%; main text rounds to 0.7)
+    cov_wt_cl <- 0.8;  label("Power exponent of body weight on CL (unitless)") # Table S6: Weight on CL = 0.8 +/- 0.31 (RSE 38.9%)
+    cov_wt_vc <- 0.66; label("Power exponent of body weight on VC (unitless)") # Table S6: Weight on VC = 0.66 +/- 0.22 (RSE 33.7%; main text rounds to 0.7)
 
     # Inter-individual variability (Table S6, Monolix 2021R1 log-scale SD omega;
     # variances = omega^2, covariance = corr * omega_CL * omega_VC).
@@ -118,8 +118,8 @@ Ji_2022_gwn323 <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

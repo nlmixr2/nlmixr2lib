@@ -71,7 +71,7 @@ FDA_2019_liraglutide <- function() {
         "1.44 on V/F; Table 4 (p. 10) labels these 'Male effect on CL' and",
         "'Male effect on V' and Figure 5 (pp. 8, 10) identifies a female",
         "subject weighing 90 kg as the reference profile. Implemented as",
-        "e_sex_cl^(1 - SEXF) and e_sex_vc^(1 - SEXF) so SEXF = 1 (female)",
+        "cov_sex_cl^(1 - SEXF) and cov_sex_vc^(1 - SEXF) so SEXF = 1 (female)",
         "evaluates to 1.00 (reference) and SEXF = 0 (male) evaluates to",
         "1.38 on CL/F and 1.44 on V/F.",
         sep = " "
@@ -133,12 +133,12 @@ FDA_2019_liraglutide <- function() {
     # Covariate effects on CL/F and V/F (Table 2, p. 8). Body weight acts as a
     # power function centered at 90 kg; sex and pediatric status act as
     # multiplicative ratios (confirmed by Table 4, p. 10).
-    e_wt_cl <- 0.877; label("Body weight power exponent on CL/F (unitless)") # Table 2, p. 8: CL/F - Body weight = 0.877 (95% CI 0.62-1.13, RSE 14.9%)
-    e_sex_cl <- 1.38; label("Male-to-female ratio on CL/F (unitless)") # Table 2, p. 8: CL/F - Sex = 1.38 (95% CI 1.12-1.65, RSE 9.64%)
-    e_child_cl <- 0.918; label("Pediatric-to-adult ratio on CL/F (unitless)") # Table 2, p. 8: CL/F - Paediatric = 0.918 (95% CI 0.737-1.10, RSE 10.0%)
-    e_wt_vc <- 1.11; label("Body weight power exponent on V/F (unitless)") # Table 2, p. 8: V/F - Body weight = 1.11 (95% CI 0.607-1.61, RSE 23.0%)
-    e_sex_vc <- 1.44; label("Male-to-female ratio on V/F (unitless)") # Table 2, p. 8: V/F - Sex = 1.44 (95% CI 0.907-1.98, RSE 19.0%)
-    e_child_vc <- 0.649; label("Pediatric-to-adult ratio on V/F (unitless)") # Table 2, p. 8: V/F - Paediatric = 0.649 (95% CI 0.337-0.961, RSE 24.5%)
+    cov_wt_cl <- 0.877; label("Body weight power exponent on CL/F (unitless)") # Table 2, p. 8: CL/F - Body weight = 0.877 (95% CI 0.62-1.13, RSE 14.9%)
+    cov_sex_cl <- 1.38; label("Male-to-female ratio on CL/F (unitless)") # Table 2, p. 8: CL/F - Sex = 1.38 (95% CI 1.12-1.65, RSE 9.64%)
+    cov_child_cl <- 0.918; label("Pediatric-to-adult ratio on CL/F (unitless)") # Table 2, p. 8: CL/F - Paediatric = 0.918 (95% CI 0.737-1.10, RSE 10.0%)
+    cov_wt_vc <- 1.11; label("Body weight power exponent on V/F (unitless)") # Table 2, p. 8: V/F - Body weight = 1.11 (95% CI 0.607-1.61, RSE 23.0%)
+    cov_sex_vc <- 1.44; label("Male-to-female ratio on V/F (unitless)") # Table 2, p. 8: V/F - Sex = 1.44 (95% CI 0.907-1.98, RSE 19.0%)
+    cov_child_vc <- 0.649; label("Pediatric-to-adult ratio on V/F (unitless)") # Table 2, p. 8: V/F - Paediatric = 0.649 (95% CI 0.337-0.961, RSE 24.5%)
 
     # Between-subject variability (Table 2, p. 8). Reported as %CV; converted
     # to log-normal variance via omega^2 = log(1 + CV^2). No IIV was estimated
@@ -152,13 +152,13 @@ FDA_2019_liraglutide <- function() {
 
   model({
     # 1. Derived covariate terms (Section 2.2.2, Table 2 p. 8, Table 4 p. 10)
-    cl_wt <- (WT / 90)^e_wt_cl
-    cl_sex <- e_sex_cl^(1 - SEXF)
-    cl_child <- e_child_cl^CHILD
+    cl_wt <- (WT / 90)^cov_wt_cl
+    cl_sex <- cov_sex_cl^(1 - SEXF)
+    cl_child <- cov_child_cl^CHILD
 
-    vc_wt <- (WT / 90)^e_wt_vc
-    vc_sex <- e_sex_vc^(1 - SEXF)
-    vc_child <- e_child_vc^CHILD
+    vc_wt <- (WT / 90)^cov_wt_vc
+    vc_sex <- cov_sex_vc^(1 - SEXF)
+    vc_child <- cov_child_vc^CHILD
 
     # 2. Individual PK parameters
     ka <- exp(lka)

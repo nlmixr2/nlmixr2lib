@@ -80,13 +80,13 @@ Gupta_2022b_mobocertinib_trae_grade3 <- function() {
     # printed rounding half-width; the solution reproduces all three printed
     # values to their last printed digit.
     logit_ref <- -1.4358; label("Logit of the probability at CAV = 0 (unitless)") # derived: Table S2 'Treatment-related grade >= 3 TEAE' predicted rates at 160 and 120 mg with the printed odds ratio; no printed value exists
-    e_cav_logit <- 0.0004047; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table S2 'Treatment-related grade >= 3 TEAE' predicted rates
+    cov_cav_logit <- 0.0004047; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table S2 'Treatment-related grade >= 3 TEAE' predicted rates
 
     addSd_prob_trae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_trae_grade3; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_trae_grade3 <- logit_ref + e_cav_logit * CAV
+    logit_trae_grade3 <- logit_ref + cov_cav_logit * CAV
     prob_trae_grade3 <- expit(logit_trae_grade3)
     prob_trae_grade3 ~ add(addSd_prob_trae_grade3)
   })

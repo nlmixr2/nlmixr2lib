@@ -187,14 +187,14 @@ Suttels_2022_cefepime <- function() {
     lcl_nonren <- fixed(log(0.9))
     label("Non-renal cefepime clearance intercept (L/h)") # Table S4 equation 'CL = 0.9 + 0.85*GFR [L/h]'
 
-    e_crcl_cl_renal <- fixed(0.85)
+    cov_crcl_cl_renal <- fixed(0.85)
     label("Renal cefepime clearance slope on GFR in L/h (unitless)") # Table S4 equation and Coefficient = 0.85
 
     # Central volume: Vc = 0.2 * BW = 14.0 * (WT / 70)^1 (Table S4)
     lvc <- fixed(log(14.0))
     label("Central volume of distribution at 70 kg body weight (L)") # Table S4 'Central distribution volume [L]' Typical value = 14.0
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight exponent on central volume of distribution (unitless)") # Table S4 'Central distribution volume [L]' BW coefficient = 1 ('Vc = 0.2 * BW')
 
     # Peripheral volume and intercompartmental clearance (covariate-free)
@@ -223,10 +223,10 @@ Suttels_2022_cefepime <- function() {
 
     # 2. Individual PK parameters (Table S4)
     cl_nonren <- exp(lcl_nonren)
-    cl_renal <- e_crcl_cl_renal * gfr_lh
+    cl_renal <- cov_crcl_cl_renal * gfr_lh
     cl <- (cl_nonren + cl_renal) * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

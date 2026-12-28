@@ -34,7 +34,7 @@ Dosne_2022_erdafitinib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on V2,tot/F: (AAG / 1.2)^e_aag_vc, where 1.2 g/L is",
+        "Power covariate on V2,tot/F: (AAG / 1.2)^cov_aag_vc, where 1.2 g/L is",
         "the PK dataset mean (FDA Table 126: mean 1.20 g/L, SD 0.604,",
         "range 0.249-3.15 g/L)."
       ),
@@ -195,13 +195,13 @@ Dosne_2022_erdafitinib <- function() {
     ltlag_gac1001 <- log(0.415); label("Absorption lag time in study GAC1001 tlag (h)") # FDA Table 127: tlag GAC1001 = 0.415 h (RSE 0.4%)
 
     # PK covariate effects (FDA NDA 212018 Review Table 127)
-    e_aag_vc <- -0.473; label("Power exponent of AGP on V2,tot/F (unitless)") # FDA Table 127: Power AGP on V2,tot = -0.473 (RSE 9.3%)
-    e_sexf_cl <- -0.188; label("Fractional change in CLfree/F for female sex (fraction)") # FDA Table 127: SEX-CL = -18.8% (RSE 29.0%)
-    e_renalimp_mild_cl <- 0.211; label("Fractional change in CLfree/F for mild renal impairment (fraction)") # FDA Table 127: IMPREN2-CL = 21.1% (RSE 29.4%)
-    e_renalimp_mod_cl <- 0.219; label("Fractional change in CLfree/F for moderate renal impairment (fraction)") # FDA Table 127: IMPREN3-CL = 21.9% (RSE 31.6%)
-    e_wtlow_vc <- -0.0982; label("Fractional change in V2,tot/F for body weight below 60 kg (fraction)") # FDA Table 127: WT1-V2 = -9.82% (RSE 38.4%)
-    e_wthigh_vc <- 0.198; label("Fractional change in V2,tot/F for body weight above 80 kg (fraction)") # FDA Table 127: WT2-V2 = 19.8% (RSE 17.2%)
-    e_sexf_vc <- -0.164; label("Fractional change in V2,tot/F for female sex (fraction)") # FDA Table 127: SEX-V2 = -16.4% (RSE 19.5%)
+    cov_aag_vc <- -0.473; label("Power exponent of AGP on V2,tot/F (unitless)") # FDA Table 127: Power AGP on V2,tot = -0.473 (RSE 9.3%)
+    cov_sexf_cl <- -0.188; label("Fractional change in CLfree/F for female sex (fraction)") # FDA Table 127: SEX-CL = -18.8% (RSE 29.0%)
+    cov_renalimp_mild_cl <- 0.211; label("Fractional change in CLfree/F for mild renal impairment (fraction)") # FDA Table 127: IMPREN2-CL = 21.1% (RSE 29.4%)
+    cov_renalimp_mod_cl <- 0.219; label("Fractional change in CLfree/F for moderate renal impairment (fraction)") # FDA Table 127: IMPREN3-CL = 21.9% (RSE 31.6%)
+    cov_wtlow_vc <- -0.0982; label("Fractional change in V2,tot/F for body weight below 60 kg (fraction)") # FDA Table 127: WT1-V2 = -9.82% (RSE 38.4%)
+    cov_wthigh_vc <- 0.198; label("Fractional change in V2,tot/F for body weight above 80 kg (fraction)") # FDA Table 127: WT2-V2 = 19.8% (RSE 17.2%)
+    cov_sexf_vc <- -0.164; label("Fractional change in V2,tot/F for female sex (fraction)") # FDA Table 127: SEX-V2 = -16.4% (RSE 19.5%)
 
     # PD structural parameters (FDA NDA 212018 Review Table 130; Dosne 2022 Eqs 1-6)
     rbase <- 3.08; label("Pre-treatment serum phosphate baseline [PO4]0 in males (mg/dL)") # FDA Table 130 & Dosne 2022 Results: 3.08 mg/dL (RSE 1.4%)
@@ -209,7 +209,7 @@ Dosne_2022_erdafitinib <- function() {
     gamma <- 0.860; label("Power exponent of free erdafitinib biophase concentration on phosphate (unitless)") # FDA Table 130 & Dosne 2022 Results: gamma = 0.860 (RSE 4.7%)
     lke0 <- log(0.0199); label("Effect-compartment equilibration rate constant ke0 (1/h)") # FDA Table 130: ke0 = 0.0199 1/h (RSE 2.9%)
     lktol <- log(0.000102); label("Rate constant of time-dependent drug-effect attenuation kin (1/h)") # FDA Table 130: kin = 0.000102 1/h (RSE 1.5%)
-    e_sexf_rbase <- 0.124; label("Fractional change in pre-treatment phosphate baseline for female sex (fraction)") # FDA Table 130 & Dosne 2022 Results: +12.4% (RSE 14.8%)
+    cov_sexf_rbase <- 0.124; label("Fractional change in pre-treatment phosphate baseline for female sex (fraction)") # FDA Table 130 & Dosne 2022 Results: +12.4% (RSE 14.8%)
     rbase_post <- 2.67; label("Post-treatment interruption serum phosphate baseline plateau [PO4]P (mg/dL)") # FDA Table 130 & Dosne 2022 Results: 2.67 mg/dL (RSE 2.1%)
     lrbase_post_kdes <- log(0.0101); label("Rate constant of post-treatment phosphate baseline decline kbase (1/h)") # FDA Table 130: kbase = 0.0101 1/h (RSE 13.0%)
     lrbase_post_tlag <- log(143); label("Post-treatment interruption lag time before phosphate baseline decline tlag (h)") # FDA Table 130: tlag = 143 h (RSE 1.0%)
@@ -249,17 +249,17 @@ Dosne_2022_erdafitinib <- function() {
     tlag <- tlag_form * (1 - STUDY_GAC1001) + exp(ltlag_gac1001) * STUDY_GAC1001
 
     cl <- exp(lcl + etalcl) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_renalimp_mild_cl * RENALIMP_MILD + e_renalimp_mod_cl * RENALIMP_MOD)
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_renalimp_mild_cl * RENALIMP_MILD + cov_renalimp_mod_cl * RENALIMP_MOD)
 
     wt_vc <- 1
     if (WT < 60) {
-      wt_vc <- 1 + e_wtlow_vc
+      wt_vc <- 1 + cov_wtlow_vc
     }
     if (WT > 80) {
-      wt_vc <- 1 + e_wthigh_vc
+      wt_vc <- 1 + cov_wthigh_vc
     }
-    vc <- exp(lvc + etalvc) * (AAG / 1.2)^e_aag_vc * wt_vc * (1 + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc) * (AAG / 1.2)^cov_aag_vc * wt_vc * (1 + cov_sexf_vc * SEXF)
 
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
@@ -267,7 +267,7 @@ Dosne_2022_erdafitinib <- function() {
     q2 <- exp(lq2)
 
     # 2. Individual PD parameters
-    rbase_i <- rbase * (1 + e_sexf_rbase * SEXF) + etarbase
+    rbase_i <- rbase * (1 + cov_sexf_rbase * SEXF) + etarbase
     rbase_post_i <- rbase_post + etarbase_post
     rbase_post_kdes <- exp(lrbase_post_kdes)
     rbase_post_tlag <- exp(lrbase_post_tlag)

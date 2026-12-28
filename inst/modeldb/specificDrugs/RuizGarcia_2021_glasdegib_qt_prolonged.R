@@ -91,7 +91,7 @@ RuizGarcia_2021_glasdegib_qt_prolonged <- function() {
     logite0 <- 2.9190; label("Cumulative logit of worst QT-interval-prolonged grade 0 at CAV = 0 (unitless)") # Table S3 QT Interval Prolonged 'Grade 0 to 1' = 2.9190 (2.2871-3.5509)
     logitstep1 <- 0.2409; label("Increment of the cumulative logit from grade <= 0 to grade <= 1 (unitless)") # Table S3 QT Interval Prolonged 'Grade 1 to 2' = 3.1599 (2.4924-3.8273) minus 'Grade 0 to 1' = 2.9190
     logitstep2 <- 0.9739; label("Increment of the cumulative logit from grade <= 1 to grade <= 2 (unitless)") # Table S3 QT Interval Prolonged 'Grade 2 to >=3' = 4.1338 (3.2808-4.9868) minus 'Grade 1 to 2' = 3.1599
-    e_cav_qt_prolonged <- 0.7802; label("Log-odds of a higher QT-interval-prolonged grade per 1 mg/L increase in cycle-1 average glasdegib concentration (L/mg)") # Table S3 QT Interval Prolonged 'Cavg on Cycle 1 (mg/L)' = 0.7802 (0.3337-1.2266); odds ratio 2.1818
+    cov_cav_qt_prolonged <- 0.7802; label("Log-odds of a higher QT-interval-prolonged grade per 1 mg/L increase in cycle-1 average glasdegib concentration (L/mg)") # Table S3 QT Interval Prolonged 'Cavg on Cycle 1 (mg/L)' = 0.7802 (0.3337-1.2266); odds ratio 2.1818
 
     addSd_prob_qt_prolonged <- fixed(0.001); label("Placeholder additive residual SD on prob_qt_prolonged; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_qt_prolonged_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_qt_prolonged_grade2; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
@@ -100,7 +100,7 @@ RuizGarcia_2021_glasdegib_qt_prolonged <- function() {
 
   model({
     # Linear predictor of the proportional-odds model (clm sign convention)
-    lp_qt_prolonged <- e_cav_qt_prolonged * CAV
+    lp_qt_prolonged <- cov_cav_qt_prolonged * CAV
 
     # P(grade >= k) = 1 - P(grade <= k - 1) = expit(lp - theta_k)
     logit_qt_prolonged <- lp_qt_prolonged - logite0

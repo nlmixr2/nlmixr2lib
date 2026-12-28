@@ -71,8 +71,8 @@ The same information is available as
 | `vc = 290 x BSA` | n/a | Table 3 |
 | `lka` | log(0.548) 1/h | Table 3 |
 | `lcl_nonren` | log(14.5) L/h/m^2 | Table 3 / Eq. 1 |
-| `e_crcl_cl_renal` | 0.301 L/h/m^2 per mL/min | Table 3 / Eq. 1 |
-| `e_sex_cl` | 8.23 L/h/m^2 | Table 3 / Eq. 1 |
+| `cov_crcl_cl_renal` | 0.301 L/h/m^2 per mL/min | Table 3 / Eq. 1 |
+| `cov_sex_cl` | 8.23 L/h/m^2 | Table 3 / Eq. 1 |
 | `lvc` (x BSA) | log(290) L/m^2 | Table 3 |
 | `ltlag` | log(0.489) h | Table 3 |
 | `etalka`, `etalvc`, `etalcl`, `etaltlag` | 1.42, 0.638, 0.0714, 2.94 | Table 3, 'Interindividual variability (as variance omega^2)' |

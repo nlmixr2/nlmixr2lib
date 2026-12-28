@@ -76,12 +76,12 @@ Per-parameter origins are recorded inline in
 | `lk21` (fixed adult `Q/V3` at 70 kg) | `fixed(log(0.406 / 2.18))` (`0.18624 /day`) | EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28; Report 2015N238436_00: `Q = 0.406 L/day`, `V3 = 2.18 L`) |
 | `lka` (`KA`) | `log(0.1676)` (`0.1676 /day`) | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.1676 /day`, SE `0.01752`; Gupta Table 2: `0.17 /day`) |
 | `lfdepot` (fixed adult `F`) | `fixed(log(0.76))` (`0.76`) | EMA/CHMP/547698/2018 Table 3 (p. 18: `F(%)` fixed to meta-analysis `76%`, 95% CI `71-79`); EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28: `0.76`) |
-| `e_wt_cl_q` (allometric CL exponent) | `0.8443` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.8443`, SE `0.09775`; Gupta Table 2: `0.84`) |
-| `e_wt_vc_vp` (allometric V exponent) | `0.7215` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.7215`, SE `0.07874`; Gupta Table 2: `0.72`) |
+| `cov_wt_cl_q` (allometric CL exponent) | `0.8443` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.8443`, SE `0.09775`; Gupta Table 2: `0.84`) |
+| `cov_wt_vc_vp` (allometric V exponent) | `0.7215` | EMA/CHMP/547698/2018 Table 4 (p. 20: `0.7215`, SE `0.07874`; Gupta Table 2: `0.72`) |
 | `etalcl` (`BSV(CL)` variance) | `0.02388` (`15.5%` CV) | EMA/CHMP/547698/2018 Table 4 (p. 20: variance `0.02388`, SE `0.006253`; Gupta Table 2: `15.5%`) |
 | `expSd` (exponential residual SD) | `sqrt(0.02924)` (`0.1710`) | EMA/CHMP/547698/2018 Table 4 (p. 20: variance `0.02924`, SE `0.003204`; Gupta Table 2: `0.029`); log-normal form `Y = IPRED * exp(eps)` from EMA/CHMP/672504/2015 rev. 1 Table 12 (p. 28) |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment SC ODE with linear elimination | Gupta 2019 Methods (p. 1959); EMA/CHMP/547698/2018 (p. 19) |
-| `cl`, `vc`, `q`, `vp` allometry | `(WT / 70)^e_wt_cl_q` on clearances; `(WT / 70)^e_wt_vc_vp` on volumes | Gupta 2019 Methods (p. 1959) and Table 2; EMA/CHMP/547698/2018 (pp. 18-20) |
+| `cl`, `vc`, `q`, `vp` allometry | `(WT / 70)^cov_wt_cl_q` on clearances; `(WT / 70)^cov_wt_vc_vp` on volumes | Gupta 2019 Methods (p. 1959) and Table 2; EMA/CHMP/547698/2018 (pp. 18-20) |
 
 # Virtual cohort
 
@@ -326,7 +326,7 @@ ggplot(vpc_partA, aes(x = time, y = Q50)) +
 ui <- rxode2::rxode(mod)
 cl_70 <- exp(unname(ui$theta["lcl"]))
 f_sc  <- exp(unname(ui$theta["lfdepot"]))
-e_cl  <- unname(ui$theta["e_wt_cl_q"])
+e_cl  <- unname(ui$theta["cov_wt_cl_q"])
 om_cl <- sqrt(ui$omega["etalcl", "etalcl"])
 
 wt_grid <- seq(15, 70, by = 0.5)

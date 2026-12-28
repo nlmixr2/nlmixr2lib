@@ -159,11 +159,11 @@ Chen_2022_omeprazole <- function() {
     lcl <- log(16.7); label("Apparent clearance CL/F, CYP2C19 normal metabolizer with normal liver function (L/h)") # Table 2 'CL/F for normal metabolizers with normal liver function (L/h)' = 16.7 (RSE 14.9%)
     lvc <- log(22.1); label("Apparent volume of distribution Vd/F (L)") # Table 2 'Vd/F (L)' = 22.1 (RSE 5.5%)
 
-    e_occ2_mtt <- 0.27; label("MTT ratio 7 days after LSG (visit 2) vs before surgery (unitless)") # Table 2 'MTT ratio for visit 2: visit 1 (theta1)' = 0.27 (RSE 11.4%)
-    e_occ3_mtt <- 0.45; label("MTT ratio 1 month after LSG (visit 3) vs before surgery (unitless)") # Table 2 'MTT ratio for visit 3: visit 1 (theta2)' = 0.45 (RSE 7.6%)
-    e_cyp2c19_im_cl <- 0.8; label("CL/F ratio for CYP2C19 intermediate vs normal metabolizers (unitless)") # Table 2 'CL/F ratio for CYP2C19 intermediate metabolizers: normal metabolizers (theta3)' = 0.8 (RSE 12.4%)
-    e_cyp2c19_pm_cl <- 0.34; label("CL/F ratio for CYP2C19 poor vs normal metabolizers (unitless)") # Table 2 'CL/F ratio for CYP2C19 poor metabolizers: normal metabolizers (theta4)' = 0.34 (RSE 17.8%)
-    e_hepimp_mild_cl <- 0.6; label("CL/F ratio for mild liver dysfunction vs normal liver function (unitless)") # Table 2 'CL/F ratio for mild liver dysfunction: normal liver function (theta5)' = 0.6 (RSE 11.6%)
+    cov_occ2_mtt <- 0.27; label("MTT ratio 7 days after LSG (visit 2) vs before surgery (unitless)") # Table 2 'MTT ratio for visit 2: visit 1 (theta1)' = 0.27 (RSE 11.4%)
+    cov_occ3_mtt <- 0.45; label("MTT ratio 1 month after LSG (visit 3) vs before surgery (unitless)") # Table 2 'MTT ratio for visit 3: visit 1 (theta2)' = 0.45 (RSE 7.6%)
+    cov_cyp2c19_im_cl <- 0.8; label("CL/F ratio for CYP2C19 intermediate vs normal metabolizers (unitless)") # Table 2 'CL/F ratio for CYP2C19 intermediate metabolizers: normal metabolizers (theta3)' = 0.8 (RSE 12.4%)
+    cov_cyp2c19_pm_cl <- 0.34; label("CL/F ratio for CYP2C19 poor vs normal metabolizers (unitless)") # Table 2 'CL/F ratio for CYP2C19 poor metabolizers: normal metabolizers (theta4)' = 0.34 (RSE 17.8%)
+    cov_hepimp_mild_cl <- 0.6; label("CL/F ratio for mild liver dysfunction vs normal liver function (unitless)") # Table 2 'CL/F ratio for mild liver dysfunction: normal liver function (theta5)' = 0.6 (RSE 11.6%)
 
     # Inter-individual variability (exponential); no IIV on Vd/F (Results 3.2).
     etalmtt ~ 0.16 # Table 2 'omega2 MTT' = 0.16 (RSE 19.7%)
@@ -186,14 +186,14 @@ Chen_2022_omeprazole <- function() {
     occ3 <- (OCC == 3)
 
     # Mean transit time with the visit (surgical state) effect
-    mtt <- exp(lmtt + etalmtt) * e_occ2_mtt^occ2 * e_occ3_mtt^occ3
+    mtt <- exp(lmtt + etalmtt) * cov_occ2_mtt^occ2 * cov_occ3_mtt^occ3
 
     # Apparent clearance with inter-occasion variability and covariates
     iov_cl <- occ1 * etaiov_lcl_1 + occ2 * etaiov_lcl_2 + occ3 * etaiov_lcl_3
     cl <- exp(lcl + etalcl + iov_cl) *
-      e_cyp2c19_im_cl^CYP2C19_IM *
-      e_cyp2c19_pm_cl^CYP2C19_PM *
-      e_hepimp_mild_cl^HEPIMP_MILD
+      cov_cyp2c19_im_cl^CYP2C19_IM *
+      cov_cyp2c19_pm_cl^CYP2C19_PM *
+      cov_hepimp_mild_cl^HEPIMP_MILD
     vc <- exp(lvc)
 
     # 12 transit compartments between the dose and central; the dosing

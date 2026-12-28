@@ -94,7 +94,7 @@ collects every structural equation and parameter in one place.
 | OMEGA block (`CL2`, `K45`, `Kout5`) | `r(CL2, K45) = 0.75`, `r(CL2, Kout5) = 0.90`, `r(K45, Kout5) = 0.76` | Chu 2022 Table 3E |
 | `propSd`, `addSd` (allopurinol, ALBINO) | 29.3%, `fixed(0.05)` mg/L | Chu 2022 Table 3D, Results p. 325 (LLOQ/2) |
 | `addSd_oxy` (oxypurinol, ALBINO) | 0.61 mg/L | Chu 2022 Table 3D, PK Modelling text |
-| `e_study_vanbel_benders_ruv`, `_ruv_oxy` | 1.51x (allopurinol), 4.3x (oxypurinol) | Chu 2022 Table 3D, PK Modelling text |
+| `cov_study_vanbel_benders_ruv`, `_ruv_oxy` | 1.51x (allopurinol), 4.3x (oxypurinol) | Chu 2022 Table 3D, PK Modelling text |
 | `propSd_hypoxanthine`, `propSd_xanthine`, `propSd_urate` | 91.5%, 35.7%, 10.2% | Chu 2022 Table 3D |
 | `d/dt(central)`, `d/dt(central_oxy)` | Sequential 1-cmt with `autoi = imax_oxy * Cc_oxy / (ic50_oxy + Cc_oxy)` | Chu 2022 Fig. 3, PK Modelling text |
 | `d/dt(hypoxanthine)`, `d/dt(xanthine)`, `d/dt(urate)` | Sequential purine turnover with `eff = 1 - imax * (Cc + Cc_oxy) / (ic50 + Cc + Cc_oxy)` | Chu 2022 Eqs. 1-6, 11, Fig. 3 |

@@ -142,12 +142,12 @@ Galley_2022_melatonin <- function() {
     # -------------------------------------------------------------------
     lka <- log(0.11)
     label("Absorption rate constant ka, oral solution reference (1/min)") # Table 4: ka Solution = theta3 = 0.11/min (95% CI 0.051; 0.28)
-    e_form_capsule_ka <- log(0.28 / 0.11)
+    cov_form_capsule_ka <- log(0.28 / 0.11)
     label("Capsule effect on log ka (unitless)") # Table 4: ka Capsule = theta4 = 0.28/min (95% CI 0.10; 0.68)
 
     lclint <- log(11)
     label("Maximal intrinsic hepatic clearance CLint0, healthy reference (L/min)") # Table 4: CLint healthy = theta5 = 11 L/min (95% CI 8.9; 220)
-    e_dis_sepsis_clint <- log(0.30)
+    cov_dis_sepsis_clint <- log(0.30)
     label("Sepsis effect on log CLint0 (unitless)") # Table 4: CLint sepsis = theta5*theta6, theta6 = 0.30 (95% CI 0.13; 0.64)
 
     lkm <- log(1.3)
@@ -159,7 +159,7 @@ Galley_2022_melatonin <- function() {
     label("Absorption lag time for capsules (min)") # Table 4: Lag-time Capsules = theta2 = 8.8 min (95% CI 8.4; 9.6)
     lfdepot <- fixed(log(1))
     label("Relative bioavailability, oral solution reference (fraction)") # Table 4: Frel Solution = 100% (fixed reference)
-    e_form_capsule_fdepot <- log(0.19)
+    cov_form_capsule_fdepot <- log(0.19)
     label("Capsule effect on log relative bioavailability (unitless)") # Table 4: Frel Capsules = theta1*100% = 19% (theta1 = 0.19, 95% CI 0.12; 0.31); Solution = 100%
 
     # Fixed physiological constants (Supporting Information assumptions).
@@ -194,15 +194,15 @@ Galley_2022_melatonin <- function() {
 
     # Individual parameters. Solution (FORM_CAPSULE = 0) is the reference for
     # ka, lag and relative bioavailability; healthy (DIS_SEPSIS = 0) for CLint0.
-    ka <- exp(lka + e_form_capsule_ka * FORM_CAPSULE + etalka)
-    clint0 <- exp(lclint + e_dis_sepsis_clint * DIS_SEPSIS + etalclint)
+    ka <- exp(lka + cov_form_capsule_ka * FORM_CAPSULE + etalka)
+    clint0 <- exp(lclint + cov_dis_sepsis_clint * DIS_SEPSIS + etalclint)
     km <- exp(lkm)
     vc <- exp(lvc)
     # Capsule-only lag and relative bioavailability. The outer FORM_CAPSULE
     # factor sets the solution lag to 0 and the solution relative
     # bioavailability to 1 (and removes their between-subject variability).
     lag_cap <- FORM_CAPSULE * exp(ltlag + etaltlag)
-    frel <- exp(lfdepot + (e_form_capsule_fdepot + etalfdepot) * FORM_CAPSULE)
+    frel <- exp(lfdepot + (cov_form_capsule_fdepot + etalfdepot) * FORM_CAPSULE)
 
     # Liver and plasma melatonin concentrations (mg/L); Vl = v_liver = 1 L.
     lmel <- liver / v_liver

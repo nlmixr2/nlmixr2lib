@@ -115,7 +115,7 @@ Noorlander_2022_tetrodotoxin_rat_pbpk <- function() {
     fv_slowly_perfused  <- fixed(0.724) ; label("Slowly perfused tissue volume, fraction of body weight (fraction)")  # Table 1 & Supp A, VSc = 0.724
 
     qc_coef             <- fixed(15)    ; label("Cardiac output allometric coefficient (L/h/kg^0.74)")           # Table 1 & Supp A, QC = 15*BW^0.74
-    e_wt_qc             <- fixed(0.74)  ; label("Allometric exponent on cardiac output (unitless)")              # Table 1 & Supp A, QC = 15*BW^0.74
+    cov_wt_qc             <- fixed(0.74)  ; label("Allometric exponent on cardiac output (unitless)")              # Table 1 & Supp A, QC = 15*BW^0.74
 
     fq_fat              <- fixed(0.070) ; label("Fat blood flow, fraction of cardiac output (fraction)")         # Table 1 & Supp A, QFc = 0.070
     fq_liver            <- fixed(0.174) ; label("Liver blood flow, fraction of cardiac output (fraction)")       # Table 1 & Supp A, QLc = 0.174
@@ -173,7 +173,7 @@ Noorlander_2022_tetrodotoxin_rat_pbpk <- function() {
     v_rapidly_perfused <- fv_rapidly_perfused * WT
     v_slowly_perfused  <- fv_slowly_perfused  * WT
 
-    qc                 <- qc_coef * WT^e_wt_qc
+    qc                 <- qc_coef * WT^cov_wt_qc
     q_fat              <- fq_fat              * qc
     q_liver            <- fq_liver            * qc
     q_kidney           <- fq_kidney           * qc

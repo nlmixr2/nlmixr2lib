@@ -104,12 +104,12 @@ Every `ini()` value carries an in-file comment pointing to its source in
 | `lk21` | log(0.0935 /min) | Table 3 `tvk21` 93.5 x 10^-3 /min |
 | `lkel_renal` (`k10`) | log(0.00086 /min) | Table 3 `tvk10` 0.86 x 10^-3 /min |
 | `lkel_nonren` (`kb`) | log(0.0158 /min) | Table 3 `tvkb` 15.8 x 10^-3 /min |
-| `e_early_k12` | -16.5 | Table 3 k12 / Time <= 20 min |
-| `e_early_kel_nonren` | -16.5 | Table 3 kb / Time <= 20 min |
-| `e_early_vc` | -0.35 | Table 3 Vc / Time <= 20 min |
-| `e_wt_vc` (reference 74.8 kg) | 1.49 | Table 3 Vc / Body weight; reference from Results |
-| `e_b_type_natriuretic_peptide_kel_renal` (reference 20.9 ng/L) | 0.37 | Table 3 k10 / BNP; reference from Results and Table 1 |
-| `e_mean_arterial_pressure_k21` (reference 85 mmHg) | -1.47 | Table 3 k21 / MAP; reference from Results and Table 1 |
+| `cov_early_k12` | -16.5 | Table 3 k12 / Time <= 20 min |
+| `cov_early_kel_nonren` | -16.5 | Table 3 kb / Time <= 20 min |
+| `cov_early_vc` | -0.35 | Table 3 Vc / Time <= 20 min |
+| `cov_wt_vc` (reference 74.8 kg) | 1.49 | Table 3 Vc / Body weight; reference from Results |
+| `cov_b_type_natriuretic_peptide_kel_renal` (reference 20.9 ng/L) | 0.37 | Table 3 k10 / BNP; reference from Results and Table 1 |
+| `cov_mean_arterial_pressure_k21` (reference 85 mmHg) | -1.47 | Table 3 k21 / MAP; reference from Results and Table 1 |
 | IIV (`etalvc`, `etalk12`, `etalk21`, `etalkel_renal`, `etalkel_nonren`) | fixed(0) | not reported (see Assumptions) |
 | `addSd`, `addSd_urine_vol` | fixed(0) | not reported (see Assumptions) |
 

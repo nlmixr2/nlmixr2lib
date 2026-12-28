@@ -67,8 +67,8 @@ Morse_2020_dexmedetomidine <- function() {
     ffat_v <- 0.293; label("Fat-mass fraction Ffat in the normal fat mass for volumes (unitless)") # Table 1 'FFATV' = 0.293 (95% CI 0.13, 0.55)
 
     # Theory-based allometric exponents (Eq. 4; Table 1 note).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of normal fat mass on CL, Q2 and Q3 (unitless)") # Eq. 4 / Table 1 note: exponent 3/4 for CL
-    e_wt_vc <- fixed(1); label("Allometric exponent of normal fat mass on V1, V2 and V3 (unitless)") # Eq. 4 / Table 1 note: exponent 1 for V
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of normal fat mass on CL, Q2 and Q3 (unitless)") # Eq. 4 / Table 1 note: exponent 3/4 for CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent of normal fat mass on V1, V2 and V3 (unitless)") # Eq. 4 / Table 1 note: exponent 1 for V
 
     # Postmenstrual-age maturation of CL (Eq. 16).
     ltmat50 <- log(52.4); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 1 'TM50' = 52.4 (95% CI 43.5, 68.8)
@@ -99,8 +99,8 @@ Morse_2020_dexmedetomidine <- function() {
     nfm_v <- FFM + ffat_v * fat
     nfm_std_cl <- 56.1 + ffat_cl * (70 - 56.1)
     nfm_std_v <- 56.1 + ffat_v * (70 - 56.1)
-    fsize_cl <- (nfm_cl / nfm_std_cl)^e_wt_cl
-    fsize_v <- (nfm_v / nfm_std_v)^e_wt_vc
+    fsize_cl <- (nfm_cl / nfm_std_cl)^cov_wt_cl
+    fsize_v <- (nfm_v / nfm_std_v)^cov_wt_vc
 
     # Postmenstrual-age maturation of CL (Eq. 16); PAGE in weeks.
     tmat50 <- exp(ltmat50)

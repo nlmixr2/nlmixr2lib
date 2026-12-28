@@ -117,7 +117,7 @@ Huang_2025_dexmedetomidine_sedation <- function() {
     # ==================================================================
     logit_ref <- 0.27
     label("Logit of the probability of reaching Ramsay Sedation Scale >= 3 within 45 min at Cmax = 0 pg/mL (unitless)") # Huang 2025 Abstract and Results 'Exposure-response analysis': intercept = 0.27; expit(0.27) = 0.567 matches Figure 3 y-intercept
-    e_cmax_logit <- 0.01
+    cov_cmax_logit <- 0.01
     label("Log-odds of reaching Ramsay Sedation Scale >= 3 within 45 min per 1 pg/mL increase in Cmax (1/(pg/mL))") # Huang 2025 Abstract and Results 'Exposure-response analysis': concentration slope = 0.01 per pg/mL (printed to one significant figure; Chi-square ANOVA p < 0.001)
 
     # ==================================================================
@@ -134,7 +134,7 @@ Huang_2025_dexmedetomidine_sedation <- function() {
 
   model({
     # CMAX must be supplied in pg/mL (native Cc unit of Huang_2025_dexmedetomidine).
-    logit_rss_ge3 <- logit_ref + e_cmax_logit * CMAX
+    logit_rss_ge3 <- logit_ref + cov_cmax_logit * CMAX
     prob_rss_ge3 <- expit(logit_rss_ge3)
 
     # Deterministic probability of reaching Ramsay Sedation Scale >= 3

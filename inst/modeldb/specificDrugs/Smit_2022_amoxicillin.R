@@ -111,11 +111,11 @@ Smit_2022_amoxicillin <- function() {
     label("Oral bioavailability (fraction)") # Table 2: F 49.8% (RSE 15%)
 
     # Covariate effects (Table 2 equations; all fixed)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table 2: CLi = CLpop x (WT/70)^0.75 x (CKD-EPI/94)
-    e_wt_vc <- fixed(0.75)
+    cov_wt_vc <- fixed(0.75)
     label("Allometric exponent of body weight on V (unitless)") # Table 2: Vd,i = Vd,pop x (WT/70)^0.75
-    e_crcl_cl <- fixed(1)
+    cov_crcl_cl <- fixed(1)
     label("Exponent of CKD-EPI eGFR on CL (unitless)") # Results 3.2: beta CKD-EPI fixed to one (linear); Table 2 equation (CKD-EPI/94)
 
     # IIV: Monolix reports omega as the SD of the log-normal random effect, so
@@ -132,8 +132,8 @@ Smit_2022_amoxicillin <- function() {
   })
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 94)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 94)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -94,7 +94,7 @@ Gupta_2022b_mobocertinib_visit_response <- function() {
     # RMSE 0.0017) gives beta_0 = -2.55 and variance 5.47, whereas no
     # eta = 0 curve fits it (best RMSE 0.044).
     logit_ref <- -2.6506; label("Conditional logit of the probability of response at an assessment at CAV = 0 for a patient with a zero random effect (unitless)") # derived: solved with the eta variance from the Table 2 longitudinal predicted rates 30.7 percent (160 mg) and 27.9 percent (120 mg) as population-averaged probabilities; no printed value exists
-    e_cav_logit <- 3.3354e-4; label("Conditional log-odds of response per 1 nM*h/day increase in the normalized dynamic molar-sum exposure (1/(nM*h/day))") # derived: -log(0.778)/753 from the Results odds ratio 0.778 (95% CI 0.550-1.10) for a 753 nM*h/day decrease; Table 2 0.78 (0.55, 1.10), p = 0.156
+    cov_cav_logit <- 3.3354e-4; label("Conditional log-odds of response per 1 nM*h/day increase in the normalized dynamic molar-sum exposure (1/(nM*h/day))") # derived: -log(0.778)/753 from the Results odds ratio 0.778 (95% CI 0.550-1.10) for a 753 nM*h/day decrease; Table 2 0.78 (0.55, 1.10), p = 0.156
 
     etalogit_ref ~ 6.413 # derived: variance of the patient-level random intercept solved from the Table 2 longitudinal predicted rates (population-averaged); range 5.8-7.1 within their printed rounding; Figure 1a digitised fit 5.47; no printed value exists
 
@@ -106,7 +106,7 @@ Gupta_2022b_mobocertinib_visit_response <- function() {
     # population-averaged rate at a given exposure is the mean over the random
     # intercept, which is flatter than the eta = 0 curve: 30.7 vs 17.5 percent
     # at CAV = 3300.
-    logit_visit_response <- logit_ref + e_cav_logit * CAV +
+    logit_visit_response <- logit_ref + cov_cav_logit * CAV +
       etalogit_ref
     prob_visit_response_central <- expit(logit_visit_response)
     prob_visit_response_central ~ add(addSd_prob_visit_response_central)

@@ -81,7 +81,7 @@ Per-parameter source locations are also recorded inline in
 |---|---|---|---|
 | `lka` | `log(0.99)` | `1/day` | Supporting Information S1, Table S1 (`ka = 0.99`, RSE 0.05%, `omega = 0 fix`) |
 | `lkel` | `log(0.21)` | `1/day` | Table S1 (`ke = 0.21`, RSE 23.90%; ceftriaxone reference) |
-| `e_trt_cefotaxime_kel` | `1.57` | `unitless` | Table S1 (`beta_{ke,CTX} = 1.57`, RSE 28.70%; `0.21 * exp(1.57) = 1.01/day`) |
+| `cov_trt_cefotaxime_kel` | `1.57` | `unitless` | Table S1 (`beta_{ke,CTX} = 1.57`, RSE 28.70%; `0.21 * exp(1.57) = 1.01/day`) |
 | `lkgrow_gnb` | `log(7.75)` | `1/day` | Table S1 (`alpha_GNB = 7.75`, RSE 0.24%) |
 | `rbase_gnb` | `7.37` | `log10 CFU/g` | Table S1 (`GNB_0 = 7.37`, RSE 2.93%) |
 | `lgamma_gnb` | `log(12.70)` | `1/day` | Table S1 (`gamma = 12.70`, RSE 5.39%) |
@@ -95,7 +95,7 @@ Per-parameter source locations are also recorded inline in
 
 | Parameter / equation | Value | Units | Source location |
 |---|---|---|---|
-| `lka`, `lkel`, `e_trt_cefotaxime_kel`, `etalkel` | `fixed(...)` | `1/day`, `unitless`, var | Inherited from Stage 1 (Table S1; regressors in Text S2) |
+| `lka`, `lkel`, `cov_trt_cefotaxime_kel`, `etalkel` | `fixed(...)` | `1/day`, `unitless`, var | Inherited from Stage 1 (Table S1; regressors in Text S2) |
 | `rbase_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `10.50, 9.86, 9.54, 9.16, 8.97, 8.97, 9.08` | `log10 CFU/g` | Main text Table 1 (`N0`) |
 | `lmu_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)` | `1e-9 g/(CFU*day)` | Main text Table 1 (`mu_kk`) |
 | `lgamma_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(26.2, 1.42, 1.07, 2.63, 1.88, 1.05, 1.32)` | `1/day` | Main text Table 1 (`gamma`) |

@@ -86,12 +86,12 @@ Karatza_2022_bevacizumab_pfs_cox_lasso <- function() {
   ini({
     # Karatza 2022 Table 1, PFS 'LASSO' column (Coeff), C-index 0.632. Only
     # V2578 has a non-zero coefficient; every other candidate is shrunk to 0.
-    e_vegfa_rs699947_haz <- -0.139; label("Log hazard ratio of progression or death for a VEGFA rs699947 variant allele (unitless)") # Table 1 PFS LASSO 'V2578' = -0.139; Results 'about a 13% reduced risk'
+    cov_vegfa_rs699947_haz <- -0.139; label("Log hazard ratio of progression or death for a VEGFA rs699947 variant allele (unitless)") # Table 1 PFS LASSO 'V2578' = -0.139; Results 'about a 13% reduced risk'
   })
   model({
     # Linear predictor; h(t) = h0(t) * hr for the unreported baseline h0(t)
     # of a VEGFA rs699947 wild-type patient.
-    lhr <- e_vegfa_rs699947_haz * SNP_VEGFA_RS699947
+    lhr <- cov_vegfa_rs699947_haz * SNP_VEGFA_RS699947
     hr <- exp(lhr)
   })
 }

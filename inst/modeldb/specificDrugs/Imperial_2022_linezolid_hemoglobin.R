@@ -119,7 +119,7 @@ Imperial_2022_linezolid_hemoglobin <- function() {
     lrbase <- log(13)
     label("Pretreatment hemoglobin level in men, Hb0_male (g/dL)")
     # Supp Table 5 'Pretreatment hemoglobin level for males, Hb0,male' = 13 g/dL (RSE 2)
-    e_sexf_rbase <- 0.11
+    cov_sexf_rbase <- 0.11
     label("Fractional decrease in pretreatment hemoglobin for women, theta_female (unitless)")
     # Supp Table 5 'Fractional decrease in pretreatment hemoglobin level for females, theta_FEMALE' = 0.11 (RSE 19)
     lkout <- log(1 / 3649)
@@ -183,7 +183,7 @@ Imperial_2022_linezolid_hemoglobin <- function() {
     Cc <- cp
 
     # ---- Hemoglobin layer (Supp Table 4) ----
-    rbase <- exp(lrbase + etalrbase) * (1 - e_sexf_rbase * SEXF)
+    rbase <- exp(lrbase + etalrbase) * (1 - cov_sexf_rbase * SEXF)
     kout <- exp(lkout + etalkout)
     kgrow <- exp(lkgrow + etalkgrow)
     rmax_hb <- exp(lrmax_hb + etalrmax_hb)

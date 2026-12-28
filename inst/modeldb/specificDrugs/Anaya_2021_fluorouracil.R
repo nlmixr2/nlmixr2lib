@@ -123,12 +123,12 @@ Anaya_2021_fluorouracil <- function() {
     lcl <- fixed(log(65.3)); label("5-FU clearance Cl (L/h)") # Methods Eqs. 6-7 text: 'Cl = 65.3 l.h-1 [40,41]'
     lk12 <- fixed(log(5.35)); label("Central-to-peripheral rate constant k12 (1/h)") # Methods Eqs. 6-7 text: 'k12 = 5.35 h-1'
     lk21 <- fixed(log(5.69)); label("Peripheral-to-central rate constant k21 (1/h)") # Methods Eqs. 6-7 text: 'k21 = 5.69 h-1'
-    e_bsa_vc <- fixed(3.29); label("Slope of central (blood) volume on BSA (L/m^2)") # Methods Eq. 8: V = (3.29*BSA - 1.229)*1000 mL
+    cov_bsa_vc <- fixed(3.29); label("Slope of central (blood) volume on BSA (L/m^2)") # Methods Eq. 8: V = (3.29*BSA - 1.229)*1000 mL
     vc_int <- fixed(-1.229); label("Intercept of the BSA-to-central volume relation (L)") # Methods Eq. 8: V = (3.29*BSA - 1.229)*1000 mL
   })
   model({
     # Central (blood) volume from BSA (Anaya 2021 Eq. 8, converted from mL to L)
-    vc <- e_bsa_vc * BSA + vc_int
+    vc <- cov_bsa_vc * BSA + vc_int
 
     cl <- exp(lcl)
     k12 <- exp(lk12)

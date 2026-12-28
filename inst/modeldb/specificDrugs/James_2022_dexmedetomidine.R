@@ -113,10 +113,10 @@ James_2022_dexmedetomidine <- function() {
     lvp <- log(7903)  ; label("Peripheral volume of distribution at 70 kg (L)")              # Table 2A: theta4 = 7903 L (SE 1408; 95% CI 5617-11119; RSE 17.8%)
 
     # Fixed theory-based allometric weight scaling exponents (Table 2A header and Results equations)
-    e_wt_cl <- fixed(0.75) ; label("Allometric weight exponent on CL (unitless)")            # Table 2A: (WT/70)^0.75, fixed
-    e_wt_vc <- fixed(1)    ; label("Allometric weight exponent on V1 (unitless)")            # Table 2A: (WT/70)^1, fixed
-    e_wt_q  <- fixed(0.75) ; label("Allometric weight exponent on Q (unitless)")             # Table 2A: (WT/70)^0.75, fixed
-    e_wt_vp <- fixed(1)    ; label("Allometric weight exponent on V2 (unitless)")            # Table 2A: (WT/70)^1, fixed
+    cov_wt_cl <- fixed(0.75) ; label("Allometric weight exponent on CL (unitless)")            # Table 2A: (WT/70)^0.75, fixed
+    cov_wt_vc <- fixed(1)    ; label("Allometric weight exponent on V1 (unitless)")            # Table 2A: (WT/70)^1, fixed
+    cov_wt_q  <- fixed(0.75) ; label("Allometric weight exponent on Q (unitless)")             # Table 2A: (WT/70)^0.75, fixed
+    cov_wt_vp <- fixed(1)    ; label("Allometric weight exponent on V2 (unitless)")            # Table 2A: (WT/70)^1, fixed
 
     # Sigmoid Hill postmenstrual-age maturation on CL: 1 / (1 + (TM50 / PMA)^Hill) (Table 2A)
     # Note: Table 2A reports TM50 = 41.9 weeks (SE 0.28, 95% CI 41.4-42.5, RSE 0.65%);
@@ -141,10 +141,10 @@ James_2022_dexmedetomidine <- function() {
     maturation_cl <- 1 / (1 + (tmat50 / PAGE)^hill)
 
     # 2. Individual PK parameters with fixed allometric weight scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

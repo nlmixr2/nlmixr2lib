@@ -45,7 +45,7 @@ Burgert_2021_artefenomel <- function() {
       notes = paste(
         "Time-fixed per subject (100, 200 or 500 mg). Enters as an empirical",
         "power effect on apparent clearance,",
-        "CL/F = 57.6 * (DOSE_ARTEFENOMEL_MG / 200)^e_dose_cl, describing the",
+        "CL/F = 57.6 * (DOSE_ARTEFENOMEL_MG / 200)^cov_dose_cl, describing the",
         "dose-dependent exposure of OZ439. The Monolix reference dose is 200 mg",
         "(the balanced-design median of the 24 single-dose subjects), so lcl is",
         "CL/F at 200 mg; this differs from the 500 mg reference the McCarthy",
@@ -83,7 +83,7 @@ Burgert_2021_artefenomel <- function() {
     # ---- PK: OZ439 (Supplemental Data Set S1, OZ439 population estimates) ---
     lka <- log(0.207); label("First-order absorption rate constant ka (1/h)") # OZ439_pop 'ka_pop' = 0.207 (RSE 6.67%)
     lcl <- log(57.6); label("Apparent clearance CL/F at the 200 mg reference dose (L/h)") # OZ439_pop 'CL_pop' = 57.6 (RSE 7.05%); reference dose 200 mg
-    e_dose_cl <- -0.371; label("Power coefficient of administered dose on apparent clearance (unitless)") # OZ439_pop 'beta_CL_tDOSELEVEL' = -0.371 (RSE 26.5%); CL/F = CL_pop * (DOSE/200)^e_dose_cl
+    cov_dose_cl <- -0.371; label("Power coefficient of administered dose on apparent clearance (unitless)") # OZ439_pop 'beta_CL_tDOSELEVEL' = -0.371 (RSE 26.5%); CL/F = CL_pop * (DOSE/200)^cov_dose_cl
     lvc <- log(139); label("Apparent central volume V1 (L)") # OZ439_pop 'V1_pop' = 139 (RSE 9.13%)
     lq <- log(9.89); label("Apparent intercompartmental clearance Q (L/h)") # OZ439_pop 'Q1_pop' = 9.89 (RSE 5.42%)
     lvp <- log(768); label("Apparent peripheral volume V2 (L)") # OZ439_pop 'V2_pop' = 768 (RSE 10.8%)
@@ -109,7 +109,7 @@ Burgert_2021_artefenomel <- function() {
   model({
     # ---- Individual PK parameters ------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + e_dose_cl * log(DOSE_ARTEFENOMEL_MG / 200) + etalcl)
+    cl <- exp(lcl + cov_dose_cl * log(DOSE_ARTEFENOMEL_MG / 200) + etalcl)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

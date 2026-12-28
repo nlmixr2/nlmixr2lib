@@ -57,8 +57,8 @@ The same information is available programmatically via
 | `lvp` (V3/F at 70 kg) | 172 L | Table 3 |
 | `lnn` (Ntr) | 25.3 | Table 3 |
 | `lmtt` (MTT) | 0.436 h | Table 3 |
-| `e_wt_cl` (CL/F and Q/F) | 0.877 | Table 3, footnote b (reference weight 70 kg) |
-| `e_wt_vc` (V2/F and V3/F) | 1.15 | Table 3, footnote c (reference weight 70 kg) |
+| `cov_wt_cl` (CL/F and Q/F) | 0.877 | Table 3, footnote b (reference weight 70 kg) |
+| `cov_wt_vc` (V2/F and V3/F) | 1.15 | Table 3, footnote c (reference weight 70 kg) |
 | `etalcl` | 22.7 %CV -> 0.05024 | Table 3 IIV column; footnote a: %CV = sqrt(exp(omega) - 1) |
 | `etalvc` | 89.2 %CV -> 0.58456 | Table 3 IIV column |
 | `etalmtt` | 36.3 %CV -> 0.12395 | Table 3 IIV column |
@@ -89,15 +89,15 @@ p <- with(
   as.list(setNames(mod$iniDf$est, mod$iniDf$name)),
   c(
     ka = exp(lka), cl = exp(lcl), vc = exp(lvc), q = exp(lq), vp = exp(lvp),
-    nn = exp(lnn), mtt = exp(lmtt), e_wt_cl = e_wt_cl, e_wt_vc = e_wt_vc
+    nn = exp(lnn), mtt = exp(lmtt), cov_wt_cl = cov_wt_cl, cov_wt_vc = cov_wt_vc
   )
 )
 
 savic_density <- rxode2::rxode2({
-  cli <- cl * (WT / 70)^e_wt_cl
-  vci <- vc * (WT / 70)^e_wt_vc
-  qi <- q * (WT / 70)^e_wt_cl
-  vpi <- vp * (WT / 70)^e_wt_vc
+  cli <- cl * (WT / 70)^cov_wt_cl
+  vci <- vc * (WT / 70)^cov_wt_vc
+  qi <- q * (WT / 70)^cov_wt_cl
+  vpi <- vp * (WT / 70)^cov_wt_vc
   ktr <- (nn + 1) / mtt
   tdose <- tad(depot)
   transit_in <- exp(log(podo(depot) * ktr + 1e-12) - lgamma(nn + 1) +

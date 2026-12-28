@@ -149,12 +149,12 @@ Mathad_2022_isoniazid <- function() {
     # Isoniazid structural PK parameters; Supplemental Table 2.
     # Slow-acetylator clearance is the reference (MIX_FAST_ELIM = 0);
     # fast-acetylator clearance is encoded via the log ratio
-    # e_mix_fast_elim_cl = log(40.8 / 11.7). The estimated slow-acetylator
+    # cov_mix_fast_elim_cl = log(40.8 / 11.7). The estimated slow-acetylator
     # population proportion Pslow_acetylator = 0.706 (RSE 10%) is applied
     # externally when sampling MIX_FAST_ELIM ~ Bernoulli(1 - 0.706).
     lcl <- log(11.7)
     label("Isoniazid apparent clearance CL/F; slow acetylators (L/h)") # Supplemental Table 2 'CL/F [slow-acetylators]' = 11.7 L/hr (RSE 12%)
-    e_mix_fast_elim_cl <- log(40.8 / 11.7)
+    cov_mix_fast_elim_cl <- log(40.8 / 11.7)
     label("Log ratio of fast- to slow-acetylator isoniazid CL/F (unitless)") # Supplemental Table 2 'CL/F [fast-acetylators]' = 40.8 L/hr (RSE 6%) vs slow 11.7 L/hr
 
     lvc <- log(85.6)
@@ -176,7 +176,7 @@ Mathad_2022_isoniazid <- function() {
     # 1. Individual PK parameters.
     # MIX_FAST_ELIM = 0 -> CL/F = 11.7 L/h (slow acetylators)
     # MIX_FAST_ELIM = 1 -> CL/F = 40.8 L/h (fast acetylators)
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM)
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM)
     vc <- exp(lvc)
     mtt <- exp(lmtt + etalmtt)
 

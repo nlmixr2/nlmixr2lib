@@ -80,13 +80,13 @@ Gupta_2022b_mobocertinib_sae <- function() {
     # printed rounding half-width; the solution reproduces all three printed
     # values to their last printed digit.
     logit_ref <- -1.0524; label("Logit of the probability at CAV = 0 (unitless)") # derived: Table S2 'Treatment-emergent SAEs' predicted rates at 160 and 120 mg with the printed odds ratio; no printed value exists
-    e_cav_logit <- 0.0002911; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table S2 'Treatment-emergent SAEs' predicted rates
+    cov_cav_logit <- 0.0002911; label("Log-odds per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the printed odds ratio of a 753 nM*h/day decrease, refined jointly with the Table S2 'Treatment-emergent SAEs' predicted rates
 
     addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on prob_sae; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_sae <- logit_ref + e_cav_logit * CAV
+    logit_sae <- logit_ref + cov_cav_logit * CAV
     prob_sae <- expit(logit_sae)
     prob_sae ~ add(addSd_prob_sae)
   })

@@ -148,16 +148,16 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     lvc <- fixed(log(2.68));  label("Bamlanivimab central volume V1 at 70 kg, from Chigutsa 2021 (L)")                # Upstream Chigutsa 2021 Table S2: V1 = 2.68 L
     lq  <- fixed(log(0.281)); label("Bamlanivimab intercompartmental clearance Q at 70 kg, from Chigutsa 2021 (L/day)") # Upstream Chigutsa 2021 Table S2: Q = 0.281 L/d
     lvp <- fixed(log(2.68));  label("Bamlanivimab peripheral volume V2 at 70 kg, from Chigutsa 2021 (L)")             # Upstream Chigutsa 2021 Table S2: V2 = 2.68 L
-    e_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q, from Chigutsa 2021 (unitless)")   # Upstream Chigutsa 2021 Table S2 footnote a: 0.81
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2, from Chigutsa 2021 (unitless)") # Upstream Chigutsa 2021 Table S2 footnote b: 1.00
+    cov_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q, from Chigutsa 2021 (unitless)")   # Upstream Chigutsa 2021 Table S2 footnote a: 0.81
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2, from Chigutsa 2021 (unitless)") # Upstream Chigutsa 2021 Table S2 footnote b: 1.00
 
     # ---- Etesevimab PK (upstream, Chigutsa 2021 Table S2; post hoc in Ernest 2022) ----
     lcl_ete <- fixed(log(0.111)); label("Etesevimab clearance CL at 70 kg, from Chigutsa 2021 (L/day)")                 # Upstream Chigutsa 2021 Table S2: CL = 0.111 L/d
     lvc_ete <- fixed(log(2.45));  label("Etesevimab central volume V1 at 70 kg, from Chigutsa 2021 (L)")                # Upstream Chigutsa 2021 Table S2: V1 = 2.45 L
     lq_ete  <- fixed(log(0.308)); label("Etesevimab intercompartmental clearance Q at 70 kg, from Chigutsa 2021 (L/day)") # Upstream Chigutsa 2021 Table S2: Q = 0.308 L/d
     lvp_ete <- fixed(log(2.18));  label("Etesevimab peripheral volume V2 at 70 kg, from Chigutsa 2021 (L)")             # Upstream Chigutsa 2021 Table S2: V2 = 2.18 L
-    e_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q, from Chigutsa 2021 (unitless)")   # Upstream Chigutsa 2021 Table S2 footnote a: 0.81
-    e_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2, from Chigutsa 2021 (unitless)") # Upstream Chigutsa 2021 Table S2 footnote b: 1.00
+    cov_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q, from Chigutsa 2021 (unitless)")   # Upstream Chigutsa 2021 Table S2 footnote a: 0.81
+    cov_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2, from Chigutsa 2021 (unitless)") # Upstream Chigutsa 2021 Table S2 footnote b: 1.00
 
     # ---- Viral dynamics (Ernest 2022 Supplement 1 NONMEM code, $THETA 1-9 and $PK) ----
     ltarget0 <- fixed(log(400));       label("Uninfected target-cell pool at symptom onset (1e6 cells)")                          # Supplement 1 NONMEM code: THETA(1) = 400 FIX
@@ -181,68 +181,68 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     logite0_bodyache     <- -0.675; label("Baseline cumulative logit of P(bodyache_severity <= 0), minus B1 (unitless)")          # Table 1 BAP: BL=1 = 0.675 (%RSE 45.93)
     logitstep1_bodyache  <-  2.04;  label("Increment from P(bodyache_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")     # Table 1 BAP: BL=2 = 2.04 (%RSE 9.36)
     logitstep2_bodyache  <-  1.95;  label("Increment from P(bodyache_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")     # Table 1 BAP: BL=3 = 1.95 (%RSE 5.44)
-    e_logtime_bodyache   <- -0.732; label("Slope of log(1 + time) on bodyache_severity P(Y >= m) logits (unitless)")              # Table 1 BAP: Time = -0.732 (%RSE 49.73), footnote b: log(time+1)
-    e_virus0_bodyache    <-  0.098; label("Slope of baseline viral load (BASEVL - 64) on bodyache_severity logits ((1e6*copies/mL)^-1)") # Table 1 BAP: BVL = 0.098 (%RSE 6.39), footnote d
-    e_vlcfb_ge1_bodyache <- -0.580; label("Slope of log10 viral load reduction on bodyache_severity P(Y >= 1) logit (unitless)")  # Table 1 BAP: dVL on Ytj=1 = -0.580 (%RSE 23.62); NONMEM THETA(50)
-    e_vlcfb_ge2_bodyache <- -0.513; label("Slope of log10 viral load reduction on bodyache_severity P(Y >= 2, >= 3) logits (unitless)") # Table 1 BAP: dVL on Ytj=2 = -0.513 (%RSE 25.93); NONMEM THETA(58) on EBAP2 and EBAP3
+    cov_logtime_bodyache   <- -0.732; label("Slope of log(1 + time) on bodyache_severity P(Y >= m) logits (unitless)")              # Table 1 BAP: Time = -0.732 (%RSE 49.73), footnote b: log(time+1)
+    cov_virus0_bodyache    <-  0.098; label("Slope of baseline viral load (BASEVL - 64) on bodyache_severity logits ((1e6*copies/mL)^-1)") # Table 1 BAP: BVL = 0.098 (%RSE 6.39), footnote d
+    cov_vlcfb_ge1_bodyache <- -0.580; label("Slope of log10 viral load reduction on bodyache_severity P(Y >= 1) logit (unitless)")  # Table 1 BAP: dVL on Ytj=1 = -0.580 (%RSE 23.62); NONMEM THETA(50)
+    cov_vlcfb_ge2_bodyache <- -0.513; label("Slope of log10 viral load reduction on bodyache_severity P(Y >= 2, >= 3) logits (unitless)") # Table 1 BAP: dVL on Ytj=2 = -0.513 (%RSE 25.93); NONMEM THETA(58) on EBAP2 and EBAP3
 
     # Chills (Chill)
     logite0_chills     <-  1.62;  label("Baseline cumulative logit of P(chills_severity <= 0), minus B1 (unitless)")              # Table 1 Chill: BL=1 = -1.62 (%RSE 22.41)
     logitstep1_chills  <-  2.57;  label("Increment from P(chills_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")         # Table 1 Chill: BL=2 = 2.57 (%RSE 10.35)
     logitstep2_chills  <-  1.74;  label("Increment from P(chills_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")         # Table 1 Chill: BL=3 = 1.74 (%RSE 10.11)
-    e_time_chills      <- -0.182; label("Slope of linear time on chills_severity P(Y >= m) logits (day^-1)")                      # Table 1 Chill: Time = -0.182 (%RSE 14.18), footnote c: time
-    e_virus0_chills    <-  0.071; label("Slope of baseline viral load (BASEVL - 64) on chills_severity logits ((1e6*copies/mL)^-1)") # Table 1 Chill: BVL = 0.071 (%RSE 10.07), footnote d
-    e_vlcfb_ge1_chills <- -0.244; label("Slope of log10 viral load reduction on chills_severity P(Y >= 1) logit (unitless)")      # Table 1 Chill: dVL on Ytj=1 = -0.244 (%RSE 18.28); NONMEM THETA(51)
+    cov_time_chills      <- -0.182; label("Slope of linear time on chills_severity P(Y >= m) logits (day^-1)")                      # Table 1 Chill: Time = -0.182 (%RSE 14.18), footnote c: time
+    cov_virus0_chills    <-  0.071; label("Slope of baseline viral load (BASEVL - 64) on chills_severity logits ((1e6*copies/mL)^-1)") # Table 1 Chill: BVL = 0.071 (%RSE 10.07), footnote d
+    cov_vlcfb_ge1_chills <- -0.244; label("Slope of log10 viral load reduction on chills_severity P(Y >= 1) logit (unitless)")      # Table 1 Chill: dVL on Ytj=1 = -0.244 (%RSE 18.28); NONMEM THETA(51)
 
     # Cough
     logite0_cough     <- -1.68;  label("Baseline cumulative logit of P(cough_severity <= 0), minus B1 (unitless)")                # Table 1 Cough: BL=1 = 1.68 (%RSE 16.67)
     logitstep1_cough  <-  3.48;  label("Increment from P(cough_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")           # Table 1 Cough: BL=2 = 3.48 (%RSE 7.64)
     logitstep2_cough  <-  2.10;  label("Increment from P(cough_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")           # Table 1 Cough: BL=3 = 2.10 (%RSE 14.71)
-    e_logtime_cough   <- -2.12;  label("Slope of log(1 + time) on cough_severity P(Y >= m) logits (unitless)")                    # Table 1 Cough: Time = -2.12 (%RSE 5.14), footnote b: log(time+1)
-    e_virus0_cough    <-  0.107; label("Slope of baseline viral load (BASEVL - 64) on cough_severity logits ((1e6*copies/mL)^-1)") # Table 1 Cough: BVL = 0.107 (%RSE 6.79), footnote d
-    e_vlcfb_ge2_cough <-  0.093; label("Slope of log10 viral load reduction on cough_severity P(Y >= 2) logit (unitless)")        # Table 1 Cough: dVL on Ytj=2 = 0.093 (%RSE 48.76); NONMEM THETA(57)
+    cov_logtime_cough   <- -2.12;  label("Slope of log(1 + time) on cough_severity P(Y >= m) logits (unitless)")                    # Table 1 Cough: Time = -2.12 (%RSE 5.14), footnote b: log(time+1)
+    cov_virus0_cough    <-  0.107; label("Slope of baseline viral load (BASEVL - 64) on cough_severity logits ((1e6*copies/mL)^-1)") # Table 1 Cough: BVL = 0.107 (%RSE 6.79), footnote d
+    cov_vlcfb_ge2_cough <-  0.093; label("Slope of log10 viral load reduction on cough_severity P(Y >= 2) logit (unitless)")        # Table 1 Cough: dVL on Ytj=2 = 0.093 (%RSE 48.76); NONMEM THETA(57)
 
     # Fatigue
     logite0_fatigue     <- -0.844; label("Baseline cumulative logit of P(fatigue_severity <= 0), minus B1 (unitless)")            # Table 1 Fatigue: BL=1 = 0.844 (%RSE 42.42)
     logitstep1_fatigue  <-  3.03;  label("Increment from P(fatigue_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")       # Table 1 Fatigue: BL=2 = 3.03 (%RSE 9.01)
     logitstep2_fatigue  <-  4.83;  label("Increment from P(fatigue_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")       # Table 1 Fatigue: BL=3 = 4.83 (%RSE 8.76)
-    e_time_fatigue      <- -0.092; label("Slope of linear time on fatigue_severity P(Y >= m) logits (day^-1)")                    # Table 1 Fatigue: Time = -0.092 (%RSE 16.67), footnote c: time
-    e_virus0_fatigue    <-  0.121; label("Slope of baseline viral load (BASEVL - 64) on fatigue_severity logits ((1e6*copies/mL)^-1)") # Table 1 Fatigue: BVL = 0.121 (%RSE 8.76), footnote d
-    e_vlcfb_ge1_fatigue <- -0.598; label("Slope of log10 viral load reduction on fatigue_severity P(Y >= 1) logit (unitless)")    # Table 1 Fatigue: dVL on Ytj=1 = -0.598 (%RSE 14.82); NONMEM THETA(52)
-    e_vlcfb_ge2_fatigue <- -0.459; label("Slope of log10 viral load reduction on fatigue_severity P(Y >= 2) logit (unitless)")    # Table 1 Fatigue: dVL on Ytj=2 = -0.459 (%RSE 14.81); NONMEM THETA(59)
+    cov_time_fatigue      <- -0.092; label("Slope of linear time on fatigue_severity P(Y >= m) logits (day^-1)")                    # Table 1 Fatigue: Time = -0.092 (%RSE 16.67), footnote c: time
+    cov_virus0_fatigue    <-  0.121; label("Slope of baseline viral load (BASEVL - 64) on fatigue_severity logits ((1e6*copies/mL)^-1)") # Table 1 Fatigue: BVL = 0.121 (%RSE 8.76), footnote d
+    cov_vlcfb_ge1_fatigue <- -0.598; label("Slope of log10 viral load reduction on fatigue_severity P(Y >= 1) logit (unitless)")    # Table 1 Fatigue: dVL on Ytj=1 = -0.598 (%RSE 14.82); NONMEM THETA(52)
+    cov_vlcfb_ge2_fatigue <- -0.459; label("Slope of log10 viral load reduction on fatigue_severity P(Y >= 2) logit (unitless)")    # Table 1 Fatigue: dVL on Ytj=2 = -0.459 (%RSE 14.81); NONMEM THETA(59)
 
     # Feeling feverish (FFEV)
     logite0_feverish     <- -1.42;  label("Baseline cumulative logit of P(feverish_severity <= 0), minus B1 (unitless)")          # Table 1 FFEV: BL=1 = 1.42 (%RSE 20.70)
     logitstep1_feverish  <-  2.93;  label("Increment from P(feverish_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")     # Table 1 FFEV: BL=2 = 2.93 (%RSE 8.94)
     logitstep2_feverish  <-  2.24;  label("Increment from P(feverish_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")     # Table 1 FFEV: BL=3 = 2.24 (%RSE 8.62)
-    e_logtime_feverish   <- -2.00;  label("Slope of log(1 + time) on feverish_severity P(Y >= m) logits (unitless)")              # Table 1 FFEV: Time = -2.00 (%RSE 8.15), footnote b: log(time+1)
-    e_virus0_feverish    <-  0.074; label("Slope of baseline viral load (BASEVL - 64) on feverish_severity logits ((1e6*copies/mL)^-1)") # Table 1 FFEV: BVL = 0.074 (%RSE 7.49), footnote d
-    e_vlcfb_ge1_feverish <- -0.272; label("Slope of log10 viral load reduction on feverish_severity P(Y >= 1) logit (unitless)")  # Table 1 FFEV: dVL on Ytj=1 = -0.272 (%RSE 18.57); NONMEM THETA(53)
+    cov_logtime_feverish   <- -2.00;  label("Slope of log(1 + time) on feverish_severity P(Y >= m) logits (unitless)")              # Table 1 FFEV: Time = -2.00 (%RSE 8.15), footnote b: log(time+1)
+    cov_virus0_feverish    <-  0.074; label("Slope of baseline viral load (BASEVL - 64) on feverish_severity logits ((1e6*copies/mL)^-1)") # Table 1 FFEV: BVL = 0.074 (%RSE 7.49), footnote d
+    cov_vlcfb_ge1_feverish <- -0.272; label("Slope of log10 viral load reduction on feverish_severity P(Y >= 1) logit (unitless)")  # Table 1 FFEV: dVL on Ytj=1 = -0.272 (%RSE 18.57); NONMEM THETA(53)
 
     # Headache (HA)
     logite0_headache     <- -0.533; label("Baseline cumulative logit of P(headache_severity <= 0), minus B1 (unitless)")          # Table 1 HA: BL=1 = 0.533 (%RSE 46.53)
     logitstep1_headache  <-  2.17;  label("Increment from P(headache_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")     # Table 1 HA: BL=2 = 2.17 (%RSE 8.89)
     logitstep2_headache  <-  3.07;  label("Increment from P(headache_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")     # Table 1 HA: BL=3 = 3.07 (%RSE 14.30)
-    e_logtime_headache   <- -0.895; label("Slope of log(1 + time) on headache_severity P(Y >= m) logits (unitless)")              # Table 1 HA: Time = -0.895 (%RSE 23.02), footnote b: log(time+1)
-    e_virus0_headache    <-  0.080; label("Slope of baseline viral load (BASEVL - 64) on headache_severity logits ((1e6*copies/mL)^-1)") # Table 1 HA: BVL = 0.080 (%RSE 7.23), footnote d
-    e_vlcfb_ge1_headache <- -0.348; label("Slope of log10 viral load reduction on headache_severity P(Y >= 1) logit (unitless)")  # Table 1 HA: dVL on Ytj=1 = -0.348 (%RSE 23.74); NONMEM THETA(54)
-    e_vlcfb_ge2_headache <- -0.238; label("Slope of log10 viral load reduction on headache_severity P(Y >= 2) logit (unitless)")  # Table 1 HA: dVL on Ytj=2 = -0.238 (%RSE 30.29); NONMEM THETA(60)
+    cov_logtime_headache   <- -0.895; label("Slope of log(1 + time) on headache_severity P(Y >= m) logits (unitless)")              # Table 1 HA: Time = -0.895 (%RSE 23.02), footnote b: log(time+1)
+    cov_virus0_headache    <-  0.080; label("Slope of baseline viral load (BASEVL - 64) on headache_severity logits ((1e6*copies/mL)^-1)") # Table 1 HA: BVL = 0.080 (%RSE 7.23), footnote d
+    cov_vlcfb_ge1_headache <- -0.348; label("Slope of log10 viral load reduction on headache_severity P(Y >= 1) logit (unitless)")  # Table 1 HA: dVL on Ytj=1 = -0.348 (%RSE 23.74); NONMEM THETA(54)
+    cov_vlcfb_ge2_headache <- -0.238; label("Slope of log10 viral load reduction on headache_severity P(Y >= 2) logit (unitless)")  # Table 1 HA: dVL on Ytj=2 = -0.238 (%RSE 30.29); NONMEM THETA(60)
 
     # Shortness of breath (SOB)
     logite0_dyspnea     <-  1.39;  label("Baseline cumulative logit of P(dyspnea_severity <= 0), minus B1 (unitless)")            # Table 1 SOB: BL=1 = -1.39 (%RSE 29.21)
     logitstep1_dyspnea  <-  3.19;  label("Increment from P(dyspnea_severity <= 0) to <= 1 cumulative logit, B2 (unitless)")       # Table 1 SOB: BL=2 = 3.19 (%RSE 14.80)
     logitstep2_dyspnea  <-  2.45;  label("Increment from P(dyspnea_severity <= 1) to <= 2 cumulative logit, B3 (unitless)")       # Table 1 SOB: BL=3 = 2.45 (%RSE 8.20)
-    e_logtime_dyspnea   <- -1.23;  label("Slope of log(1 + time) on dyspnea_severity P(Y >= m) logits (unitless)")                # Table 1 SOB: Time = -1.23 (%RSE 18.62), footnote b: log(time+1)
-    e_virus0_dyspnea    <-  0.120; label("Slope of baseline viral load (BASEVL - 64) on dyspnea_severity logits ((1e6*copies/mL)^-1)") # Table 1 SOB: BVL = 0.120 (%RSE 11.58), footnote d
-    e_vlcfb_ge1_dyspnea <- -0.180; label("Slope of log10 viral load reduction on dyspnea_severity P(Y >= 1) logit (unitless)")    # Table 1 SOB: dVL on Ytj=1 = -0.180 (%RSE 47.11); NONMEM THETA(55)
+    cov_logtime_dyspnea   <- -1.23;  label("Slope of log(1 + time) on dyspnea_severity P(Y >= m) logits (unitless)")                # Table 1 SOB: Time = -1.23 (%RSE 18.62), footnote b: log(time+1)
+    cov_virus0_dyspnea    <-  0.120; label("Slope of baseline viral load (BASEVL - 64) on dyspnea_severity logits ((1e6*copies/mL)^-1)") # Table 1 SOB: BVL = 0.120 (%RSE 11.58), footnote d
+    cov_vlcfb_ge1_dyspnea <- -0.180; label("Slope of log10 viral load reduction on dyspnea_severity P(Y >= 1) logit (unitless)")    # Table 1 SOB: dVL on Ytj=1 = -0.180 (%RSE 47.11); NONMEM THETA(55)
 
     # Sore throat (STHRT)
     logite0_sorethroat     <-  1.77;  label("Baseline cumulative logit of P(sorethroat_severity <= 0), minus B1 (unitless)")      # Table 1 STHRT: BL=1 = -1.77 (%RSE 19.60)
     logitstep1_sorethroat  <-  3.08;  label("Increment from P(sorethroat_severity <= 0) to <= 1 cumulative logit, B2 (unitless)") # Table 1 STHRT: BL=2 = 3.08 (%RSE 14.97)
     logitstep2_sorethroat  <-  2.36;  label("Increment from P(sorethroat_severity <= 1) to <= 2 cumulative logit, B3 (unitless)") # Table 1 STHRT: BL=3 = 2.36 (%RSE 10.00)
-    e_time_sorethroat      <- -0.081; label("Slope of linear time on sorethroat_severity P(Y >= m) logits (day^-1)")              # Table 1 STHRT: Time = -0.081 (%RSE 21.29), footnote c: time
-    e_virus0_sorethroat    <-  0.066; label("Slope of baseline viral load (BASEVL - 64) on sorethroat_severity logits ((1e6*copies/mL)^-1)") # Table 1 STHRT: BVL = 0.066 (%RSE 9.54), footnote d
-    e_vlcfb_ge1_sorethroat <- -0.210; label("Slope of log10 viral load reduction on sorethroat_severity P(Y >= 1) logit (unitless)") # Table 1 STHRT: dVL on Ytj=1 = -0.210 (%RSE 36.29); NONMEM THETA(56)
+    cov_time_sorethroat      <- -0.081; label("Slope of linear time on sorethroat_severity P(Y >= m) logits (day^-1)")              # Table 1 STHRT: Time = -0.081 (%RSE 21.29), footnote c: time
+    cov_virus0_sorethroat    <-  0.066; label("Slope of baseline viral load (BASEVL - 64) on sorethroat_severity logits ((1e6*copies/mL)^-1)") # Table 1 STHRT: BVL = 0.066 (%RSE 9.54), footnote d
+    cov_vlcfb_ge1_sorethroat <- -0.210; label("Slope of log10 viral load reduction on sorethroat_severity P(Y >= 1) logit (unitless)") # Table 1 STHRT: dVL on Ytj=1 = -0.210 (%RSE 36.29); NONMEM THETA(56)
 
     # ---- Interindividual variability ----
     # Upstream PK IIV from Chigutsa 2021 Table S2 (log(1 + CV^2)), held constant.
@@ -272,20 +272,20 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
 
   model({
     # ---- Bamlanivimab PK (Chigutsa 2021 Table S2) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
     # ---- Etesevimab PK (Chigutsa 2021 Table S2) ----
-    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^e_wt_cl_q_ete
-    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^e_wt_vc_vp_ete
-    q_ete  <- exp(lq_ete) * (WT / 70)^e_wt_cl_q_ete
-    vp_ete <- exp(lvp_ete) * (WT / 70)^e_wt_vc_vp_ete
+    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^cov_wt_vc_vp_ete
+    q_ete  <- exp(lq_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vp_ete <- exp(lvp_ete) * (WT / 70)^cov_wt_vc_vp_ete
 
     kel_ete <- cl_ete / vc_ete
     k12_ete <- q_ete / vc_ete
@@ -345,18 +345,18 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     log1t <- log(1 + t)
 
     # 1. Body aches and pain (BAP): log(1+t); dVL on Y>=1 (THETA 50) and on Y>=2, Y>=3 (THETA 58)
-    lp_bodyache_base <- logite0_bodyache - e_virus0_bodyache * bvl_c - e_logtime_bodyache * log1t
-    prob_bodyache_severity_le0 <- expit(lp_bodyache_base - e_vlcfb_ge1_bodyache * vlcfb)
-    prob_bodyache_severity_le1 <- expit(lp_bodyache_base + logitstep1_bodyache - e_vlcfb_ge2_bodyache * vlcfb)
-    prob_bodyache_severity_le2 <- expit(lp_bodyache_base + logitstep1_bodyache + logitstep2_bodyache - e_vlcfb_ge2_bodyache * vlcfb)
+    lp_bodyache_base <- logite0_bodyache - cov_virus0_bodyache * bvl_c - cov_logtime_bodyache * log1t
+    prob_bodyache_severity_le0 <- expit(lp_bodyache_base - cov_vlcfb_ge1_bodyache * vlcfb)
+    prob_bodyache_severity_le1 <- expit(lp_bodyache_base + logitstep1_bodyache - cov_vlcfb_ge2_bodyache * vlcfb)
+    prob_bodyache_severity_le2 <- expit(lp_bodyache_base + logitstep1_bodyache + logitstep2_bodyache - cov_vlcfb_ge2_bodyache * vlcfb)
     prob_bodyache_severity0 <- prob_bodyache_severity_le0
     prob_bodyache_severity1 <- prob_bodyache_severity_le1 - prob_bodyache_severity_le0
     prob_bodyache_severity2 <- prob_bodyache_severity_le2 - prob_bodyache_severity_le1
     prob_bodyache_severity3 <- 1 - prob_bodyache_severity_le2
 
     # 2. Chills (Chill): linear t; dVL on Y>=1 (THETA 51)
-    lp_chills_base <- logite0_chills - e_virus0_chills * bvl_c - e_time_chills * t
-    prob_chills_severity_le0 <- expit(lp_chills_base - e_vlcfb_ge1_chills * vlcfb)
+    lp_chills_base <- logite0_chills - cov_virus0_chills * bvl_c - cov_time_chills * t
+    prob_chills_severity_le0 <- expit(lp_chills_base - cov_vlcfb_ge1_chills * vlcfb)
     prob_chills_severity_le1 <- expit(lp_chills_base + logitstep1_chills)
     prob_chills_severity_le2 <- expit(lp_chills_base + logitstep1_chills + logitstep2_chills)
     prob_chills_severity0 <- prob_chills_severity_le0
@@ -365,9 +365,9 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_chills_severity3 <- 1 - prob_chills_severity_le2
 
     # 3. Cough: log(1+t); dVL on Y>=2 only (THETA 57)
-    lp_cough_base <- logite0_cough - e_virus0_cough * bvl_c - e_logtime_cough * log1t
+    lp_cough_base <- logite0_cough - cov_virus0_cough * bvl_c - cov_logtime_cough * log1t
     prob_cough_severity_le0 <- expit(lp_cough_base)
-    prob_cough_severity_le1 <- expit(lp_cough_base + logitstep1_cough - e_vlcfb_ge2_cough * vlcfb)
+    prob_cough_severity_le1 <- expit(lp_cough_base + logitstep1_cough - cov_vlcfb_ge2_cough * vlcfb)
     prob_cough_severity_le2 <- expit(lp_cough_base + logitstep1_cough + logitstep2_cough)
     prob_cough_severity0 <- prob_cough_severity_le0
     prob_cough_severity1 <- prob_cough_severity_le1 - prob_cough_severity_le0
@@ -375,9 +375,9 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_cough_severity3 <- 1 - prob_cough_severity_le2
 
     # 4. Fatigue: linear t; dVL on Y>=1 (THETA 52) and Y>=2 (THETA 59)
-    lp_fatigue_base <- logite0_fatigue - e_virus0_fatigue * bvl_c - e_time_fatigue * t
-    prob_fatigue_severity_le0 <- expit(lp_fatigue_base - e_vlcfb_ge1_fatigue * vlcfb)
-    prob_fatigue_severity_le1 <- expit(lp_fatigue_base + logitstep1_fatigue - e_vlcfb_ge2_fatigue * vlcfb)
+    lp_fatigue_base <- logite0_fatigue - cov_virus0_fatigue * bvl_c - cov_time_fatigue * t
+    prob_fatigue_severity_le0 <- expit(lp_fatigue_base - cov_vlcfb_ge1_fatigue * vlcfb)
+    prob_fatigue_severity_le1 <- expit(lp_fatigue_base + logitstep1_fatigue - cov_vlcfb_ge2_fatigue * vlcfb)
     prob_fatigue_severity_le2 <- expit(lp_fatigue_base + logitstep1_fatigue + logitstep2_fatigue)
     prob_fatigue_severity0 <- prob_fatigue_severity_le0
     prob_fatigue_severity1 <- prob_fatigue_severity_le1 - prob_fatigue_severity_le0
@@ -385,8 +385,8 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_fatigue_severity3 <- 1 - prob_fatigue_severity_le2
 
     # 5. Feeling feverish (FFEV): log(1+t); dVL on Y>=1 (THETA 53)
-    lp_feverish_base <- logite0_feverish - e_virus0_feverish * bvl_c - e_logtime_feverish * log1t
-    prob_feverish_severity_le0 <- expit(lp_feverish_base - e_vlcfb_ge1_feverish * vlcfb)
+    lp_feverish_base <- logite0_feverish - cov_virus0_feverish * bvl_c - cov_logtime_feverish * log1t
+    prob_feverish_severity_le0 <- expit(lp_feverish_base - cov_vlcfb_ge1_feverish * vlcfb)
     prob_feverish_severity_le1 <- expit(lp_feverish_base + logitstep1_feverish)
     prob_feverish_severity_le2 <- expit(lp_feverish_base + logitstep1_feverish + logitstep2_feverish)
     prob_feverish_severity0 <- prob_feverish_severity_le0
@@ -395,9 +395,9 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_feverish_severity3 <- 1 - prob_feverish_severity_le2
 
     # 6. Headache (HA): log(1+t); dVL on Y>=1 (THETA 54) and Y>=2 (THETA 60)
-    lp_headache_base <- logite0_headache - e_virus0_headache * bvl_c - e_logtime_headache * log1t
-    prob_headache_severity_le0 <- expit(lp_headache_base - e_vlcfb_ge1_headache * vlcfb)
-    prob_headache_severity_le1 <- expit(lp_headache_base + logitstep1_headache - e_vlcfb_ge2_headache * vlcfb)
+    lp_headache_base <- logite0_headache - cov_virus0_headache * bvl_c - cov_logtime_headache * log1t
+    prob_headache_severity_le0 <- expit(lp_headache_base - cov_vlcfb_ge1_headache * vlcfb)
+    prob_headache_severity_le1 <- expit(lp_headache_base + logitstep1_headache - cov_vlcfb_ge2_headache * vlcfb)
     prob_headache_severity_le2 <- expit(lp_headache_base + logitstep1_headache + logitstep2_headache)
     prob_headache_severity0 <- prob_headache_severity_le0
     prob_headache_severity1 <- prob_headache_severity_le1 - prob_headache_severity_le0
@@ -405,8 +405,8 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_headache_severity3 <- 1 - prob_headache_severity_le2
 
     # 7. Shortness of breath (SOB): log(1+t); dVL on Y>=1 (THETA 55)
-    lp_dyspnea_base <- logite0_dyspnea - e_virus0_dyspnea * bvl_c - e_logtime_dyspnea * log1t
-    prob_dyspnea_severity_le0 <- expit(lp_dyspnea_base - e_vlcfb_ge1_dyspnea * vlcfb)
+    lp_dyspnea_base <- logite0_dyspnea - cov_virus0_dyspnea * bvl_c - cov_logtime_dyspnea * log1t
+    prob_dyspnea_severity_le0 <- expit(lp_dyspnea_base - cov_vlcfb_ge1_dyspnea * vlcfb)
     prob_dyspnea_severity_le1 <- expit(lp_dyspnea_base + logitstep1_dyspnea)
     prob_dyspnea_severity_le2 <- expit(lp_dyspnea_base + logitstep1_dyspnea + logitstep2_dyspnea)
     prob_dyspnea_severity0 <- prob_dyspnea_severity_le0
@@ -415,8 +415,8 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     prob_dyspnea_severity3 <- 1 - prob_dyspnea_severity_le2
 
     # 8. Sore throat (STHRT): linear t; dVL on Y>=1 (THETA 56)
-    lp_sorethroat_base <- logite0_sorethroat - e_virus0_sorethroat * bvl_c - e_time_sorethroat * t
-    prob_sorethroat_severity_le0 <- expit(lp_sorethroat_base - e_vlcfb_ge1_sorethroat * vlcfb)
+    lp_sorethroat_base <- logite0_sorethroat - cov_virus0_sorethroat * bvl_c - cov_time_sorethroat * t
+    prob_sorethroat_severity_le0 <- expit(lp_sorethroat_base - cov_vlcfb_ge1_sorethroat * vlcfb)
     prob_sorethroat_severity_le1 <- expit(lp_sorethroat_base + logitstep1_sorethroat)
     prob_sorethroat_severity_le2 <- expit(lp_sorethroat_base + logitstep1_sorethroat + logitstep2_sorethroat)
     prob_sorethroat_severity0 <- prob_sorethroat_severity_le0

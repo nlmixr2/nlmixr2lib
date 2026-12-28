@@ -99,9 +99,9 @@ Zhao_2022_meropenem <- function() {
     lvp <- log(17.48); label("Typical peripheral volume at URIC_ACID = 245.24 umol/L (L)") # Abstract Results: V2 = 17.48 l
 
     # ===== Covariate effects (Zhao 2022 Eqs. 1 and 4) =====
-    e_uric_acid_cl <- -0.537; label("Power exponent of serum uric acid on CL (unitless)") # Eq. 1: (Uric Acid/245.24)^-0.537
-    e_crcl_cl <- 0.636; label("Power exponent of Cockcroft-Gault CRCL on CL (unitless)") # Eq. 1: (CG-CLCR/80.67)^0.636
-    e_uric_acid_vp <- 1.799; label("Power exponent of serum uric acid on the peripheral volume (unitless)") # Eq. 4: (Uric Acid/245.24)^1.799
+    cov_uric_acid_cl <- -0.537; label("Power exponent of serum uric acid on CL (unitless)") # Eq. 1: (Uric Acid/245.24)^-0.537
+    cov_crcl_cl <- 0.636; label("Power exponent of Cockcroft-Gault CRCL on CL (unitless)") # Eq. 1: (CG-CLCR/80.67)^0.636
+    cov_uric_acid_vp <- 1.799; label("Power exponent of serum uric acid on the peripheral volume (unitless)") # Eq. 4: (Uric Acid/245.24)^1.799
 
     # ===== Inter-individual variability (Zhao 2022 Eqs. 1-4) =====
     # Eqs. 1-4 carry exp(eta) on CL, V, CL2 and V2, but no variance is
@@ -119,10 +119,10 @@ Zhao_2022_meropenem <- function() {
 
   model({
     # ----- Individual PK parameters (Zhao 2022 Eqs. 1-4) -----
-    cl <- exp(lcl + etalcl) * (URIC_ACID / 245.24)^e_uric_acid_cl * (CRCL / 80.67)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (URIC_ACID / 245.24)^cov_uric_acid_cl * (CRCL / 80.67)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (URIC_ACID / 245.24)^e_uric_acid_vp
+    vp <- exp(lvp + etalvp) * (URIC_ACID / 245.24)^cov_uric_acid_vp
 
     # ----- Micro-constants -----
     kel <- cl / vc

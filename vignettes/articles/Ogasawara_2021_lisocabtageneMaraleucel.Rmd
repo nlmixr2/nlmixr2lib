@@ -50,13 +50,13 @@ Every parameter value in `ini()` and every structural and covariate equation in 
 | `lfb` (`Fbeta`) | `log(0.00659)` fraction (RSE 12.1%, 95% CI 0.00529-0.00820) | Table 2 |
 | `lthalf_alpha` (`HLalpha`) | `log(5.00)` day (RSE 9.1%, 95% CI 4.15-5.90) | Table 2 |
 | `lthalf_beta` (`HLbeta`) | `log(352)` day (RSE 23.0%, 95% CI 241-647) | Table 2 |
-| `e_age_cmax` (`Cmax~Age`) | `-0.0330` 1/year (RSE 14.4%, ref 63 years) | Table 2, Eq. 2 |
-| `e_conmed_tocilizumab_or_steroid_cmax` (`Cmax~Toci\|CS`) | `0.670` (RSE 43.1%) | Table 2, Eq. 3 |
-| `e_tumsz_thalf_alpha` (`HLalpha~SPD`) | `0.187` (RSE 19.0%, ref 22.5 cm^2 = 2250 mm^2) | Table 2, Eq. 2 |
-| `e_conmed_tocilizumab_or_steroid_thalf_alpha` (`HLalpha~Toci\|CS`) | `1.31` (RSE 26.5%) | Table 2, Eq. 3 |
-| `e_age_tdoubling` (`Tdbl~Age`) | `0.00660` 1/year (RSE 27.3%, ref 63 years) | Table 2, Eq. 2 |
-| `e_ldh_tlag` (`Tlag~LDH`) | `0.294` (RSE 29.8%, ref 269 U/L) | Table 2, Eq. 2 |
-| `e_conmed_tocilizumab_or_steroid_tlag` (`Tlag~Toci\|CS`) | `-0.384` (RSE 18.5%) | Table 2, Eq. 3 |
+| `cov_age_cmax` (`Cmax~Age`) | `-0.0330` 1/year (RSE 14.4%, ref 63 years) | Table 2, Eq. 2 |
+| `cov_conmed_tocilizumab_or_steroid_cmax` (`Cmax~Toci\|CS`) | `0.670` (RSE 43.1%) | Table 2, Eq. 3 |
+| `cov_tumsz_thalf_alpha` (`HLalpha~SPD`) | `0.187` (RSE 19.0%, ref 22.5 cm^2 = 2250 mm^2) | Table 2, Eq. 2 |
+| `cov_conmed_tocilizumab_or_steroid_thalf_alpha` (`HLalpha~Toci\|CS`) | `1.31` (RSE 26.5%) | Table 2, Eq. 3 |
+| `cov_age_tdoubling` (`Tdbl~Age`) | `0.00660` 1/year (RSE 27.3%, ref 63 years) | Table 2, Eq. 2 |
+| `cov_ldh_tlag` (`Tlag~LDH`) | `0.294` (RSE 29.8%, ref 269 U/L) | Table 2, Eq. 2 |
+| `cov_conmed_tocilizumab_or_steroid_tlag` (`Tlag~Toci\|CS`) | `-0.384` (RSE 18.5%) | Table 2, Eq. 3 |
 | `etaltlag` (`Tlag` BSV) | `0.442225` (`0.665^2`; BSV 66.5%, RSE 13.5%) | Table 2, Eq. 1 |
 | `etalcmax` (`Cmax` BSV) | `0.837225` (`0.915^2`; BSV 91.5%, RSE 6.9%) | Table 2, Eq. 1 |
 | `etaltdoubling` (`Tdbl` BSV) | `0.0441` (`0.210^2`; BSV 21.0%, RSE 13.6%) | Table 2, Eq. 1 |

@@ -100,7 +100,7 @@ ParraGonzalez_2022_vancomycin <- function() {
     lvp <- log(28.28); label("Peripheral volume of distribution V2 (L)") # Table 2 'V2 (L)' = 28.28 (RSE 13.5%)
 
     # Equation (2): CL = theta0 * (eGFR/144)^theta1
-    e_crcl_cl <- 0.62; label("Power exponent on (CRCL/144) for CL (unitless)") # Table 2 'Cl: theta1' = 0.62 (RSE 35.3%)
+    cov_crcl_cl <- 0.62; label("Power exponent on (CRCL/144) for CL (unitless)") # Table 2 'Cl: theta1' = 0.62 (RSE 35.3%)
 
     # Between-subject variability. Table 2 heads the rows omega^2 (%), but
     # Monolix reports omega as the SD of the log-normal eta and the
@@ -114,7 +114,7 @@ ParraGonzalez_2022_vancomycin <- function() {
     propSd <- 0.025; label("Proportional residual SD on the ln(concentration) scale, multiplying ln(f) (fraction)") # Table 2 'b' = 0.025 (RSE 9.5%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 144)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 144)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)

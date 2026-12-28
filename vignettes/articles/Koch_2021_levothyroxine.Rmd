@@ -74,10 +74,10 @@ for all parameters, equations, and structural constants.
 | `lkel` (`kel`, fixed) | `log(0.1)` (0.1 1/day) | Table 4 (`kel = 0.1 fix`); Results p. 717 (T4 half-life ~7 days) |
 | `lfdepot` (`F`, fixed) | `log(0.6)` (0.6 fraction) | Results p. 717, Eq. (4) (`F = 0.6`, DrugBank range 40-80%) |
 | `lvc` (`fV`) | `log(4.96)` (4.96 L, RSE 3.7%) | Table 4 (`fV = 4.96 l`), Eq. (7) |
-| `e_wt_vc` (`beta_W`) | `0.753` (RSE 6.6%) | Table 4 (`beta_W = 0.753`), Eq. (7) |
+| `cov_wt_vc` (`beta_W`) | `0.753` (RSE 6.6%) | Table 4 (`beta_W = 0.753`), Eq. (7) |
 | `lksyn` (`k_endo`) | `log(3.66)` (3.66 nmol/day, RSE 15.7%) | Table 4 (`k_endo = 3.66 nmol/day`), Eq. (5) |
 | `etalvc` (`omega_fV^2`) | `0.249^2 = 0.062001` (SD 0.249, RSE 11.9%) | Table 4 (Monolix random-effect SD squared to variance) |
-| `etae_wt_vc` (`omega_betaW^2`) | `0.404^2 = 0.163216` (SD 0.404, RSE 15.8%) | Table 4; log-normal IIV on `beta_W` (Results p. 717) |
+| `etacov_wt_vc` (`omega_betaW^2`) | `0.404^2 = 0.163216` (SD 0.404, RSE 15.8%) | Table 4; log-normal IIV on `beta_W` (Results p. 717) |
 | `etalksyn` (`omega_kendo^2`) | `1.12^2 = 1.2544` (SD 1.12, RSE 11.1%) | Table 4 (Monolix random-effect SD squared to variance) |
 | `propSd` | `0.228` (RSE 4.2%) | Table 4 (`Prop. residual error = 0.228`) |
 | Dose conversion factor | `1.29` nmol/ug | Methods Part I, p. 715 (MW thyroxine = 776.9 g/mol) |
@@ -86,7 +86,7 @@ for all parameters, equations, and structural constants.
 | `d/dt(depot)` | `-ka * depot` | Methods Part I, Eq. (4) (`A_B`, initial value 0) |
 | `d/dt(central)` | `ka * depot + ksyn - kel * central` | Methods Part II, Eq. (5) (`A_C`) |
 | `central(0)` | `ksyn / kel` | Methods Part II, Eq. (5) (untreated endogenous equilibrium) |
-| `vc` | `exp(lvc + etalvc) * (WT / 8.5)^(e_wt_vc * exp(etae_wt_vc))` | Methods Part III, Eq. (7) |
+| `vc` | `exp(lvc + etalvc) * (WT / 8.5)^(cov_wt_vc * exp(etacov_wt_vc))` | Methods Part III, Eq. (7) |
 | `Cc` | `0.3 * central / vc` | Methods Part III, Eq. (6) (normalized FT4, pmol/L) |
 
 ## Dimensional analysis
@@ -592,7 +592,7 @@ starting doses (Table 1 start-dose IQR `25-37.5 ug/day`, max `50 ug/day`, up to
   `omega_betaW = 0.404`, `omega_kendo = 1.12`). These are squared in `ini()`
   (`0.249^2`, `0.404^2`, `1.12^2`) to match `nlmixr2` variance conventions.
   Consistent with Results p. 717, all three parameters carry log-normal IIV
-  (`beta_wt <- e_wt_vc * exp(etae_wt_vc)`).
+  (`beta_wt <- cov_wt_vc * exp(etacov_wt_vc)`).
 * **Dose-to-molar conversion**: Methods Part I specifies the conversion factor
   `1.29 nmol/ug` (rounded from `1000 / 776.9 = 1.2872` for thyroxine MW
   `776.9 g/mol`). The packaged model preserves `1.29` verbatim inside

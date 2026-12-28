@@ -138,12 +138,12 @@ Rao_2013_mecasermin <- function() {
     lka   <- log(0.10) ; label("First-order subcutaneous absorption rate constant (1/h)")            # Table 2: Ka = 0.10 /h (95% CI 0.083-0.12)
 
     # A priori allometric weight-scaling exponents (Rao 2013 Methods).
-    e_wt_cl   <- fixed(0.75) ; label("Allometric exponent of body weight on clearance (unitless)")          # Methods: weight raised to the power 0.75 for CL
-    e_wt_vc   <- fixed(1)    ; label("Allometric exponent of body weight on distribution volume (unitless)") # Methods: linear scaling for VD
-    e_wt_ksyn <- fixed(1)    ; label("Allometric exponent of body weight on synthesis rate (unitless)")     # Methods: Ksyn was further scaled with linear weight
+    cov_wt_cl   <- fixed(0.75) ; label("Allometric exponent of body weight on clearance (unitless)")          # Methods: weight raised to the power 0.75 for CL
+    cov_wt_vc   <- fixed(1)    ; label("Allometric exponent of body weight on distribution volume (unitless)") # Methods: linear scaling for VD
+    cov_wt_ksyn <- fixed(1)    ; label("Allometric exponent of body weight on synthesis rate (unitless)")     # Methods: Ksyn was further scaled with linear weight
 
     # Covariate effect of PCDAI on Ksyn (Rao 2013 Table 2).
-    e_pediatric_cdai_ksyn <- -6.57 ; label("Linear slope of PCDAI on endogenous IGF-1 synthesis at 70 kg; per PCDAI point (ug/h)") # Table 2: Coefficient of PCDAI on KSYN = -6.57 (95% CI -8.19 to -4.89)
+    cov_pediatric_cdai_ksyn <- -6.57 ; label("Linear slope of PCDAI on endogenous IGF-1 synthesis at 70 kg; per PCDAI point (ug/h)") # Table 2: Coefficient of PCDAI on KSYN = -6.57 (95% CI -8.19 to -4.89)
 
     # Inter-individual variability (Rao 2013 Table 2; CV% converted to
     # log-normal variance via omega^2 = log(CV^2 + 1)).
@@ -165,10 +165,10 @@ Rao_2013_mecasermin <- function() {
     # and IIV; max(0, ...) is inactive across the study/simulation PCDAI range
     # (0-48; zero crossing at 65.9) and guards extreme scores.
     ka      <- exp(lka)
-    cl      <- exp(lcl + etalcl) * ws ^ e_wt_cl
-    vc      <- exp(lvc)          * ws ^ e_wt_vc
-    ksyn_tv <- max(0, exp(lksyn) + e_pediatric_cdai_ksyn * SCORE_PEDIATRIC_CDAI)
-    ksyn    <- ksyn_tv * ws ^ e_wt_ksyn * exp(etalksyn)
+    cl      <- exp(lcl + etalcl) * ws ^ cov_wt_cl
+    vc      <- exp(lvc)          * ws ^ cov_wt_vc
+    ksyn_tv <- max(0, exp(lksyn) + cov_pediatric_cdai_ksyn * SCORE_PEDIATRIC_CDAI)
+    ksyn    <- ksyn_tv * ws ^ cov_wt_ksyn * exp(etalksyn)
 
     # 3. First-order elimination rate constant Kout = CL / VD (Methods).
     kel <- cl / vc

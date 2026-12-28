@@ -106,19 +106,19 @@ Watson_2022_tafenoquine <- function() {
     # a fixed allometric function on clearance parameters (exponent of 0.75)
     # and as a linear function on volume parameters (exponent of 1.0)').
     # ----------------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on WT/70 for CL/F and Q/F (unitless)") # Materials and methods, 'Population pharmacokinetic modelling'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)") # Materials and methods, 'Population pharmacokinetic modelling'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on WT/70 for CL/F and Q/F (unitless)") # Materials and methods, 'Population pharmacokinetic modelling'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)") # Materials and methods, 'Population pharmacokinetic modelling'
 
     # ----------------------------------------------------------------------
     # Covariate effects. Appendix 6 - table 1 footnote: Age - CL/F as
     # (1 + theta x (Age - 35)); every other effect as (1 + theta) in the
     # indicated subgroup.
     # ----------------------------------------------------------------------
-    e_age_cl <- -0.00434; label("Linear age effect on CL/F per year from 35 years (1/year)") # Appendix 6 - table 1 'Age - CL/F' = -0.00434 (RSE 23.4%)
-    e_ae_emesis_fdepot <- 0.447; label("Fractional increase in F after vomiting and re-dosing (unitless)") # Appendix 6 - table 1 'Vomit - F' = 0.447 (RSE 16.3%)
-    e_patient_mtt <- 0.937; label("Fractional change in MTT in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - MTT' = 0.937 (RSE 24.7%)
-    e_patient_vc <- -0.276; label("Fractional change in Vc/F in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - Vc/F' = -0.276 (RSE 29.4%)
-    e_patient_vp <- 1.40; label("Fractional change in Vp/F in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - Vp/F' = 1.40 (RSE 21.6%)
+    cov_age_cl <- -0.00434; label("Linear age effect on CL/F per year from 35 years (1/year)") # Appendix 6 - table 1 'Age - CL/F' = -0.00434 (RSE 23.4%)
+    cov_ae_emesis_fdepot <- 0.447; label("Fractional increase in F after vomiting and re-dosing (unitless)") # Appendix 6 - table 1 'Vomit - F' = 0.447 (RSE 16.3%)
+    cov_patient_mtt <- 0.937; label("Fractional change in MTT in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - MTT' = 0.937 (RSE 24.7%)
+    cov_patient_vc <- -0.276; label("Fractional change in Vc/F in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - Vc/F' = -0.276 (RSE 29.4%)
+    cov_patient_vp <- 1.40; label("Fractional change in Vp/F in malaria patients versus healthy volunteers (unitless)") # Appendix 6 - table 1 'Patient - Vp/F' = 1.40 (RSE 21.6%)
 
     # ----------------------------------------------------------------------
     # Interindividual variability, exponential on each parameter. The table
@@ -140,12 +140,12 @@ Watson_2022_tafenoquine <- function() {
   model({
     patient <- 1 - DIS_HEALTHY
 
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_ae_emesis_fdepot * AE_EMESIS)
-    mtt <- exp(lmtt + etalmtt) * (1 + e_patient_mtt * patient)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (1 + e_age_cl * (AGE - 35))
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp * (1 + e_patient_vc * patient)
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp * (1 + e_patient_vp * patient)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_ae_emesis_fdepot * AE_EMESIS)
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_patient_mtt * patient)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (1 + cov_age_cl * (AGE - 35))
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp * (1 + cov_patient_vc * patient)
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp * (1 + cov_patient_vp * patient)
 
     # Depot plus six transit compartments, each emptying at ktr, with the
     # absorption rate constant equal to ktr (Appendix 6). MORU's transit

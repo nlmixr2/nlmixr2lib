@@ -77,8 +77,8 @@ Shah_2017_BAY81_8973 <- function() {
     # Product-difference fixed effects for rAHF-PFM (Advate) vs BAY 81-8973 (Kovaltry).
     # Table 3 reports percentage increases (+47.8% on CL, +86.6% on V2), stored as
     # fractional shifts for multiplicative (1 + e * FORM_FVIII_RAHFPFM) scaling.
-    e_form_fviii_rahfpfm_cl <- 0.478; label("Fractional increase in clearance for rAHF-PFM versus BAY 81-8973 (fraction)") # Table 3: Delta CL^ADV = 47.8% (RSE 8.05%)
-    e_form_fviii_rahfpfm_vp <- 0.866; label("Fractional increase in peripheral volume for rAHF-PFM versus BAY 81-8973 (fraction)") # Table 3: Delta V2^ADV = 86.6% (RSE 23.4%)
+    cov_form_fviii_rahfpfm_cl <- 0.478; label("Fractional increase in clearance for rAHF-PFM versus BAY 81-8973 (fraction)") # Table 3: Delta CL^ADV = 47.8% (RSE 8.05%)
+    cov_form_fviii_rahfpfm_vp <- 0.866; label("Fractional increase in peripheral volume for rAHF-PFM versus BAY 81-8973 (fraction)") # Table 3: Delta V2^ADV = 86.6% (RSE 23.4%)
 
     # Inter-individual variability (Table 3 footnote b: CV% = sqrt(exp(omega^2) - 1) * 100,
     # so omega^2 = log(1 + (CV/100)^2)).
@@ -87,7 +87,7 @@ Shah_2017_BAY81_8973 <- function() {
     #   IIV_{Delta Cl} = 35% CV -> omega^2 = log(1 + 0.35^2) = 0.115558
     etalcl ~ log(1 + 0.272^2) # Table 3: IIV_Cl = 27.2% CV (RSE 13.9%); footnote b log(1 + CV^2)
     etalvc ~ log(1 + 0.0793^2) # Table 3: IIV_V1 = 7.93% CV (RSE 36.9%); footnote b log(1 + CV^2)
-    etae_form_fviii_rahfpfm_cl ~ log(1 + 0.35^2) # Table 3: IIV_{Delta Cl} = 35% CV (RSE 27.1%); footnote b log(1 + CV^2)
+    etacov_form_fviii_rahfpfm_cl ~ log(1 + 0.35^2) # Table 3: IIV_{Delta Cl} = 35% CV (RSE 27.1%); footnote b log(1 + CV^2)
 
     # Inter-occasion variability on intravenous bioavailability F1 across the two
     # crossover periods ($OMEGA BLOCK(1) SAME).
@@ -109,10 +109,10 @@ Shah_2017_BAY81_8973 <- function() {
     # shifts by +47.8% with log-normal IIV on the fractional shift (35% CV), and
     # peripheral volume shifts by +86.6%.
     cl <- exp(lcl + etalcl) *
-      (1 + e_form_fviii_rahfpfm_cl * exp(etae_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)
+      (1 + cov_form_fviii_rahfpfm_cl * exp(etacov_form_fviii_rahfpfm_cl) * FORM_FVIII_RAHFPFM)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp) * (1 + e_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)
+    vp <- exp(lvp) * (1 + cov_form_fviii_rahfpfm_vp * FORM_FVIII_RAHFPFM)
     fcentral <- exp(lfcentral + iov_fcentral)
 
     kel <- cl / vc

@@ -416,7 +416,7 @@ Inverting the packaged inhibitory sigmoid Emax curve
 `E = e0 - (e0 - emax) * Ce^hill / (Ce^hill + ec50^hill)` at `E = 0`
 (bacteriostatic) and `E = -3` (bactericidal, 99.9% reduction) gives:
 
-$$C_e = EC_{50} \left(\frac{y}{1 - y}\right)^{1/N}, \qquad y = \frac{e_0 - E}{e_0 - e_{\max}}$$
+$$C_e = EC_{50} \left(\frac{y}{1 - y}\right)^{1/N}, \qquad y = \frac{e_0 - E}{e_0 - cov_{\max}}$$
 
 Substituting the infected-pig breakpoints together with `MIC = 0.25 ug/mL`,
 `CL/F = 18.1326 mL/min/kg = 1.087956 L/h/kg` (Table 2), and `fu = 0.60`

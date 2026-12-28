@@ -107,7 +107,7 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters the baseline QTcF as an additive deviation from the median,",
-        "e_calcium_rbase * (CALCIUM - 2.4), with e_calcium_rbase FIXED at",
+        "cov_calcium_rbase * (CALCIUM - 2.4), with cov_calcium_rbase FIXED at",
         "-8.74 ms per mmol/L (van Beek 2022 Table 2, 'Calcium, ms per mmol/L',",
         "fixed from the Tanneau 2021 prior). Lower calcium lengthens QTcF.",
         "Calcium was NOT measured in the PROBeX study; van Beek 2022 simulated",
@@ -128,7 +128,7 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters the baseline QTcF as an additive deviation from the median,",
-        "e_pot_rbase * (POT - 4.3), with e_pot_rbase = -1.49 ms per mmol/L",
+        "cov_pot_rbase * (POT - 4.3), with cov_pot_rbase = -1.49 ms per mmol/L",
         "(van Beek 2022 Table 2, 'Potassium, ms per mmol/L'). Lower potassium",
         "lengthens QTcF. Centring median 4.3 mmol/L is the PROBeX baseline",
         "median (van Beek 2022 Table 1)."
@@ -142,7 +142,7 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters the baseline QTcF as an additive deviation from the median,",
-        "e_age_rbase * (AGE - 33), with e_age_rbase = 0.388 ms per year",
+        "cov_age_rbase * (AGE - 33), with cov_age_rbase = 0.388 ms per year",
         "(van Beek 2022 Table 2, 'Age, ms per year'). Older age lengthens QTcF.",
         "Centring median 33 years is the PROBeX baseline median",
         "(van Beek 2022 Table 1)."
@@ -155,8 +155,8 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Additive shift on the baseline QTcF, e_sexf_rbase * SEXF, with",
-        "e_sexf_rbase = 7.16 ms (van Beek 2022 Table 2, 'Female, ms'). Female",
+        "Additive shift on the baseline QTcF, cov_sexf_rbase * SEXF, with",
+        "cov_sexf_rbase = 7.16 ms (van Beek 2022 Table 2, 'Female, ms'). Female",
         "sex lengthens QTcF."
       ),
       source_name = "Female (SexFemale in Tanneau 2021 Eq. 11)"
@@ -167,8 +167,8 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       type = "binary",
       reference_category = "0 (non-Black)",
       notes = paste(
-        "Additive shift on the baseline QTcF, e_race_black_rbase * RACE_BLACK,",
-        "with e_race_black_rbase = -5.2 ms (van Beek 2022 Table 2, 'Black race,",
+        "Additive shift on the baseline QTcF, cov_race_black_rbase * RACE_BLACK,",
+        "with cov_race_black_rbase = -5.2 ms (van Beek 2022 Table 2, 'Black race,",
         "ms'). Black race shortens QTcF. 82% of the PROBeX cohort was Black",
         "(van Beek 2022 Table 1)."
       ),
@@ -181,8 +181,8 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       reference_category = "0 (no concomitant clofazimine)",
       notes = paste(
         "Additive shift on the baseline QTcF,",
-        "e_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE, with",
-        "e_conmed_clofazimine_rbase = 11.4 ms (van Beek 2022 Table 2,",
+        "cov_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE, with",
+        "cov_conmed_clofazimine_rbase = 11.4 ms (van Beek 2022 Table 2,",
         "'Clofazimine, ms'), modelled as a step function (Tanneau 2021). 98% of",
         "the PROBeX cohort received clofazimine. The paper notes this effect is",
         "smaller than expected because clofazimine accumulation over time was",
@@ -197,8 +197,8 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       reference_category = "0 (no concomitant moxifloxacin)",
       notes = paste(
         "Additive shift on the baseline QTcF,",
-        "e_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN, with",
-        "e_conmed_moxifloxacin_rbase = 3.06 ms (van Beek 2022 Table 2,",
+        "cov_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN, with",
+        "cov_conmed_moxifloxacin_rbase = 3.06 ms (van Beek 2022 Table 2,",
         "'Moxifloxacin, ms'), modelled as a step function (Tanneau 2021). In",
         "PROBeX, moxifloxacin was present at about one quarter of ECG times,",
         "only at pre-treatment measurements; participants were switched to",
@@ -312,29 +312,29 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
     # van Beek 2022 Table 2, Circadian 'Acrophase12, h' = 4.29 (RSE 29.6%).
 
     # ---- Comedication step effects on baseline QTcF (additive, ms) ----
-    e_conmed_clofazimine_rbase <- 11.4
+    cov_conmed_clofazimine_rbase <- 11.4
     label("Additive effect of concomitant clofazimine on baseline QTcF (ms)")
     # van Beek 2022 Table 2, Comedication 'Clofazimine, ms' = 11.4 (RSE 11.5%).
-    e_conmed_moxifloxacin_rbase <- 3.06
+    cov_conmed_moxifloxacin_rbase <- 3.06
     label("Additive effect of concomitant moxifloxacin on baseline QTcF (ms)")
     # van Beek 2022 Table 2, Comedication 'Moxifloxacin, ms' = 3.06 (RSE 63.7%).
 
     # ---- Covariate effects on baseline QTcF (additive, deviation from median) ----
-    e_calcium_rbase <- fixed(-8.74)
+    cov_calcium_rbase <- fixed(-8.74)
     label("Additive effect of serum calcium on baseline QTcF, per mmol/L deviation (ms/(mmol/L))")
     # van Beek 2022 Table 2, Covariate effects 'Calcium, ms per mmol/L' =
     # -8.74 FIXED (prior RSE 28.3%); per unit deviation from the median.
-    e_pot_rbase <- -1.49
+    cov_pot_rbase <- -1.49
     label("Additive effect of serum potassium on baseline QTcF, per mmol/L deviation (ms/(mmol/L))")
     # van Beek 2022 Table 2, Covariate effects 'Potassium, ms per mmol/L' =
     # -1.49 (RSE 29.5%); per unit deviation from the median.
-    e_sexf_rbase <- 7.16
+    cov_sexf_rbase <- 7.16
     label("Additive effect of female sex on baseline QTcF (ms)")
     # van Beek 2022 Table 2, Covariate effects 'Female, ms' = 7.16 (RSE 18.2%).
-    e_race_black_rbase <- -5.2
+    cov_race_black_rbase <- -5.2
     label("Additive effect of Black race on baseline QTcF (ms)")
     # van Beek 2022 Table 2, Covariate effects 'Black race, ms' = -5.2 (RSE 26%).
-    e_age_rbase <- 0.388
+    cov_age_rbase <- 0.388
     label("Additive effect of age on baseline QTcF, per year deviation (ms/year)")
     # van Beek 2022 Table 2, Covariate effects 'Age, ms per year' = 0.388
     # (RSE 13.9%); per unit deviation from the median.
@@ -380,13 +380,13 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
     # sex, race and comedication shifts (Tanneau 2021 Eqs. 8 and 11).
     qtcf0_i <-
       rbase_i +
-      e_calcium_rbase * (CALCIUM - 2.4) +
-      e_pot_rbase * (POT - 4.3) +
-      e_age_rbase * (AGE - 33) +
-      e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK +
-      e_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE +
-      e_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN
+      cov_calcium_rbase * (CALCIUM - 2.4) +
+      cov_pot_rbase * (POT - 4.3) +
+      cov_age_rbase * (AGE - 33) +
+      cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK +
+      cov_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE +
+      cov_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN
 
     # Saturating effect of time on bedaquiline treatment (model time = weeks).
     te <- qtmax_i * (1 - exp(-log(2) / thalf_qt * time))

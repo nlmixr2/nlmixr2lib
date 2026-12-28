@@ -72,8 +72,8 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lvc` (V2/F at 67 kg) | log(92.1) L | Supplementary Table 6 and footnote b |
 | `lvp` (V3/F) | log(472) L | Supplementary Table 6 |
 | `lq` (Q/F) | log(38.7) L/h | Supplementary Table 6 |
-| `e_wt_vc` | 1 (fixed) | Supplementary Table 6 'Exponent for V2/F scaling' |
-| `e_bmi_cl` (FBMI_GE30_CL) | 0.773 | Supplementary Table 6; Results ('77.3% of the non-obese value') |
+| `cov_wt_vc` | 1 (fixed) | Supplementary Table 6 'Exponent for V2/F scaling' |
+| `cov_bmi_cl` (FBMI_GE30_CL) | 0.773 | Supplementary Table 6; Results ('77.3% of the non-obese value') |
 | `etalcl` | 0.142 | Supplementary Table 6 omega^2 (CV 39.1%) |
 | `etalvc` | 0.296 | Supplementary Table 6 omega^2 (CV 58.7%) |
 | `propSd` (prop_2) | 0.308 | Supplementary Table 6, sigma^2 0.095 (CV 30.8%) |

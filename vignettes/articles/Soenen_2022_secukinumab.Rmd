@@ -75,23 +75,23 @@ table below collects every equation and parameter value for review.
 
 | Model | Equation / parameter | Value | Source location |
 |---|---|---|---|
-| `Soenen_2022_secukinumab` | `Cc = slope * (time - 24) + exp(lc0 + etalc0) * (BMI / 27.1)^e_bmi_c0` | n/a | Equation 1 (Results), Figure 1 |
+| `Soenen_2022_secukinumab` | `Cc = slope * (time - 24) + exp(lc0 + etalc0) * (BMI / 27.1)^cov_bmi_c0` | n/a | Equation 1 (Results), Figure 1 |
 | `Soenen_2022_secukinumab` | `lc0` (typical Week-24 trough at BMI 27.1 kg/m^2) | `log(39.1)` mg/L | Equation 1; Supplementary Table S2, Final PK model Intercept = 39.1 (6.6% RSE; bootstrap 39.4, 95% CI 34.4-44.9) |
-| `Soenen_2022_secukinumab` | `e_bmi_c0` (power exponent of BMI/27.1) | `-0.785` | Equation 1; Supplementary Table S2, Final PK model BMI on intercept = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330) |
+| `Soenen_2022_secukinumab` | `cov_bmi_c0` (power exponent of BMI/27.1) | `-0.785` | Equation 1; Supplementary Table S2, Final PK model BMI on intercept = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330) |
 | `Soenen_2022_secukinumab` | `slope` (linear time slope, Weeks >= 24) | `-0.034` mg/(L*week) | Equation 1; Supplementary Table S2, Final PK model Slope = -0.034 (53.5% RSE; bootstrap -0.034, 95% CI -0.07 to -0.0005) |
 | `Soenen_2022_secukinumab` | `etalc0` (IIV variance on Week-24 intercept) | `0.06787` (`26.5%` CV) | Supplementary Table S2, Final PK model IIV of intercept = 26.5% (24.9% RSE, 15.0% shrinkage); `log(0.265^2 + 1)` |
 | `Soenen_2022_secukinumab` | `propSd` (proportional residual error SD) | `0.244` (`24.4%`) | Supplementary Table S2, Final PK model Proportional residual error = 24.4% (15.6% RSE, 18.5% shrinkage) |
-| All three response models | `prob = expit(logit_ref + etalogit_ref + e_ctrough_logit * CTROUGH)` | n/a | Equation 2 (Results), Figure 2 |
+| All three response models | `prob = expit(logit_ref + etalogit_ref + cov_ctrough_logit * CTROUGH)` | n/a | Equation 2 (Results), Figure 2 |
 | `Soenen_2022_secukinumab_pasi_le2` | `logit_ref` | `-0.886` | Supplementary Table S2, PASI <= 2 Final model Intercept = -0.886 (142% RSE; bootstrap -0.982, 95% CI -5.02 to 4.33) |
-| `Soenen_2022_secukinumab_pasi_le2` | `e_ctrough_logit` | `0.062` 1/(mg/L) | Supplementary Table S2, PASI <= 2 Final model Slope = 0.062 (49.7% RSE; bootstrap 0.0646, 95% CI -0.0285 to 0.201) |
+| `Soenen_2022_secukinumab_pasi_le2` | `cov_ctrough_logit` | `0.062` 1/(mg/L) | Supplementary Table S2, PASI <= 2 Final model Slope = 0.062 (49.7% RSE; bootstrap 0.0646, 95% CI -0.0285 to 0.201) |
 | `Soenen_2022_secukinumab_pasi_le2` | `etalogit_ref` (random-intercept variance) | `7.93` (SD 2.816) | Supplementary Table S2, PASI <= 2 Final model IIV of intercept = 7.93 (reported %RSE 35.5 = `100 * sqrt(7.93) / 7.93`) |
 | `Soenen_2022_secukinumab_pasi_le2` | `addSd_prob_pasi_le2` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 | `Soenen_2022_secukinumab_pasi90` | `logit_ref` | `-1.67` | Supplementary Table S2, Delta PASI >= 90 Final model Intercept = -1.67 (57.9% RSE; bootstrap -1.74, 95% CI -5.23 to 0.125) |
-| `Soenen_2022_secukinumab_pasi90` | `e_ctrough_logit` | `0.0614` 1/(mg/L) | Supplementary Table S2, Delta PASI >= 90 Final model Slope = 0.0614 (40.3% RSE; bootstrap 0.0628, 95% CI 0.0203 to 0.164) |
+| `Soenen_2022_secukinumab_pasi90` | `cov_ctrough_logit` | `0.0614` 1/(mg/L) | Supplementary Table S2, Delta PASI >= 90 Final model Slope = 0.0614 (40.3% RSE; bootstrap 0.0628, 95% CI 0.0203 to 0.164) |
 | `Soenen_2022_secukinumab_pasi90` | `etalogit_ref` (random-intercept variance) | `4.02` (SD 2.005) | Supplementary Table S2, Delta PASI >= 90 Final model IIV of intercept = 4.02 (reported %RSE 49.9 = `100 * sqrt(4.02) / 4.02`) |
 | `Soenen_2022_secukinumab_pasi90` | `addSd_prob_pasi90` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 | `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `logit_ref` | `-1.14` | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model Intercept = -1.14 (141% RSE; bootstrap -1.185, 95% CI -5.85 to 2.30) |
-| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `e_ctrough_logit` | `0.0943` 1/(mg/L) | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model Slope = 0.0943 (49.6% RSE; bootstrap 0.0952, 95% CI 0.0312 to 0.341) |
+| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `cov_ctrough_logit` | `0.0943` 1/(mg/L) | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model Slope = 0.0943 (49.6% RSE; bootstrap 0.0952, 95% CI 0.0312 to 0.341) |
 | `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `etalogit_ref` (random-intercept variance) | `13.6` (SD 3.688) | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model IIV of intercept = 13.6 (reported %RSE 27.1 = `100 * sqrt(13.6) / 13.6`) |
 | `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `addSd_prob_pasi_le2_or_pasi90` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 

@@ -52,8 +52,8 @@ Alsultan_2022_busulfan <- function() {
     lvc <- log(16.1); label("Typical central volume of distribution scaled to 20 kg (L)") # Alsultan 2022 Table 2, Final model: V = 16.1 L (RSE 2.73%)
 
     # Allometric exponents held constant in the final model (Methods, Results 'Population PK', and Table 2 footnote)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")      # Alsultan 2022 Results 'Population PK' & Table 2 footnote: exponent 0.75 on Cl
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)") # Alsultan 2022 Results 'Population PK' & Table 2 footnote: exponent 1 on V
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")      # Alsultan 2022 Results 'Population PK' & Table 2 footnote: exponent 0.75 on Cl
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)") # Alsultan 2022 Results 'Population PK' & Table 2 footnote: exponent 1 on V
 
     # Inter-individual variability (Table 2, Final model; Monolix diagonal OMEGA, no correlation reported)
     # Table 2 footnote: BSV expressed as CV%; converted via omega^2 = log(CV^2 + 1)
@@ -66,8 +66,8 @@ Alsultan_2022_busulfan <- function() {
 
   model({
     # Individual PK parameters with allometric weight scaling referenced to 20 kg (Table 2 footnote)
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc
 
     # Elimination rate constant (1/h)
     kel <- cl / vc

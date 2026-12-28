@@ -177,7 +177,7 @@ the model files under `inst/modeldb/specificDrugs/`. Collected here:
 |----------------------|-------|-----------------|
 | `prob_rss_ge3 = expit(0.27 + 0.01 * CMAX)` | n/a | Abstract; Methods and Results "Exposure-response analysis"; Figure 3 |
 | `logit_ref` | 0.27 | Abstract and Results "Exposure-response analysis" ("intercept was 0.27") |
-| `e_cmax_logit` | 0.01 per pg/mL | Abstract and Results "Exposure-response analysis" ("concentration slope was 0.01" / "coefficient for concentration was 0.01"; Chi-square ANOVA p < 0.001) |
+| `cov_cmax_logit` | 0.01 per pg/mL | Abstract and Results "Exposure-response analysis" ("concentration slope was 0.01" / "coefficient for concentration was 0.01"; Chi-square ANOVA p < 0.001) |
 | `addSd_prob_rss_ge3` | 0.001 (fixed) | Not from source; placeholder additive residual SD so rxode2 accepts the observation declaration (source likelihood is Bernoulli) |
 | ER thresholds for 80% / 90% response | 100 / 180 pg/mL | Results "Exposure-response analysis" |
 
@@ -471,7 +471,7 @@ ggplot(er_curve, aes(cmax, p)) +
 ```{r figure-3-thresholds}
 er_theta     <- rxode2::rxode(mod_er)$theta
 er_intercept <- unname(er_theta["logit_ref"])
-er_slope     <- unname(er_theta["e_cmax_logit"])
+er_slope     <- unname(er_theta["cov_cmax_logit"])
 
 p_at_zero <- solve_rss3(mod_er, 0)
 p_at_100  <- solve_rss3(mod_er, 100)

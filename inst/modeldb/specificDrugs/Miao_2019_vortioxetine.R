@@ -36,7 +36,7 @@ Miao_2019_vortioxetine <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Weight on V2/F was the only significant covariate-parameter relationship in the final model (increase in V2/F with increasing weight; Results PK Evaluation), but neither its functional form, centring weight, nor coefficient is reported in Miao 2019 or its supplement. Carried here centred on the printed popPK dataset mean weight (61.4 kg; Discussion) with e_wt_vc held at 0 as a placeholder so V2/F equals 2000 L at every weight until an estimate is supplied.",
+      notes = "Weight on V2/F was the only significant covariate-parameter relationship in the final model (increase in V2/F with increasing weight; Results PK Evaluation), but neither its functional form, centring weight, nor coefficient is reported in Miao 2019 or its supplement. Carried here centred on the printed popPK dataset mean weight (61.4 kg; Discussion) with cov_wt_vc held at 0 as a placeholder so V2/F equals 2000 L at every weight until an estimate is supplied.",
       source_name = "weight"
     )
   )
@@ -116,7 +116,7 @@ Miao_2019_vortioxetine <- function() {
 
     # Body weight on V2/F was the only significant covariate (Results PK Evaluation), but neither its
     # functional form, reference weight, nor estimate is printed in Miao 2019. Carried as a 0 placeholder.
-    e_wt_vc <- fixed(0)
+    cov_wt_vc <- fixed(0)
     label("Linear effect of body weight on V2/F; unreported in source, placeholder (L/kg)") # Results PK Evaluation: 'Weight on central volume of distribution (V2/F) was the only significant covariate-parameter relationship', value unreported
 
     # Interindividual variability variances (Table 3, Chinese population column; no off-diagonals reported)
@@ -133,7 +133,7 @@ Miao_2019_vortioxetine <- function() {
   model({
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- (exp(lvc) + e_wt_vc * (WT - 61.4)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (WT - 61.4)) * exp(etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)

@@ -78,7 +78,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Dichotomous covariate form: `theta = theta_0 * (1 + theta_x * x)` | n/a | Materials and methods ("Dynamic model of tumor size"), Eq 4 |
 | `lkse` (`theta_SR`, EGFR-mutant shrinkage rate) | `log(0.063)` (0.063 /week) | Results, Table 5 (`theta_SR = 0.063`, RSE 52.3%); printed unit `day-1` treated as misprint for `1/week` (see below) |
 | `lp` (`theta_TPR`, linear tumor progression rate) | `log(0.187)` (0.187 cm/week) | Results, Table 5 (`theta_TPR = 0.187`, RSE 41.3%); printed unit `cm/day` treated as misprint for `cm/week` (see below) |
-| `e_tum_egfr_mut_kse` (`theta_mutation.on.SR`) | `-0.85` (unitless) | Results text ("85% less in EGFR wild type versus EGFR mutant") and Table 5 (`-0.85`, RSE 9%) |
+| `cov_tum_egfr_mut_kse` (`theta_mutation.on.SR`) | `-0.85` (unitless) | Results text ("85% less in EGFR wild type versus EGFR mutant") and Table 5 (`-0.85`, RSE 9%) |
 | `etalkse` (IIV variance on `SR`) | `0.5776` (`SD = 0.76`) | Results, Table 5 (`IIV = 76`, shrinkage 5.48%); Methods defines IIV as `sqrt(omega^2)`, so `omega^2 = 0.76^2` |
 | `etalp` (IIV variance on `TPR`) | `0.3364` (`SD = 0.58`) | Results, Table 5 (`IIV = 58`, shrinkage 5.49%); Methods defines IIV as `sqrt(omega^2)`, so `omega^2 = 0.58^2` |
 | `expSd` (`sigma`, exponential residual SD) | `0.084` (unitless) | Results, Table 5 (`sigma = 0.084`, RSE 13%, shrinkage 9.08%) |
@@ -106,8 +106,8 @@ param_tbl <- tibble::tibble(
   Published = c(0.063, 0.063 * 0.15, -0.85, 0.187, 76.0, 58.0, 0.084),
   Packaged = c(
     exp(th[["lkse"]]),
-    exp(th[["lkse"]]) * (1 + th[["e_tum_egfr_mut_kse"]]),
-    th[["e_tum_egfr_mut_kse"]],
+    exp(th[["lkse"]]) * (1 + th[["cov_tum_egfr_mut_kse"]]),
+    th[["cov_tum_egfr_mut_kse"]],
     exp(th[["lp"]]),
     100 * sqrt(om["etalkse", "etalkse"]),
     100 * sqrt(om["etalp", "etalp"]),

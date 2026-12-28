@@ -86,7 +86,7 @@ Gupta_2022b_mobocertinib_rash <- function() {
     logit_ref_rash <- -0.4805; label("Logit of the probability of grade >= 1 rash at CAV = 0 (unitless)") # derived: Table S2 Rash 'grade >= 1' predicted rate 59.5 percent at 160 mg and 54.7 percent at 120 mg; no printed value exists
     logit_ref_rash_grade2 <- -2.2662; label("Logit of the probability of grade >= 2 rash at CAV = 0 (unitless)") # derived: Table S2 Rash 'grade >= 2' predicted rate 19.8 percent at 160 mg and 16.8 percent at 120 mg; no printed value exists
     logit_ref_rash_grade3 <- -4.9231; label("Logit of the probability of grade >= 3 rash at CAV = 0 (unitless)") # derived: Table S2 Rash 'grade >= 3' predicted rate 1.7 percent at 160 mg and 1.4 percent at 120 mg; no printed value exists
-    e_cav_logit <- 0.0002624; label("Log-odds of a higher rash grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Rash odds ratio 0.82 (95% CI 0.66-1.01), p = 0.066 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
+    cov_cav_logit <- 0.0002624; label("Log-odds of a higher rash grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Rash odds ratio 0.82 (95% CI 0.66-1.01), p = 0.066 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_rash <- fixed(0.001); label("Placeholder additive residual SD on prob_rash; the source likelihood is ordered categorical (fraction)") # not from source; see vignette Assumptions and deviations
@@ -98,9 +98,9 @@ Gupta_2022b_mobocertinib_rash <- function() {
     # Cumulative probabilities of a worst grade of at least k. One slope for
     # all thresholds, so the curves never cross and per-grade probabilities
     # are the differences of successive outputs.
-    prob_rash <- expit(logit_ref_rash + e_cav_logit * CAV)
-    prob_rash_grade2 <- expit(logit_ref_rash_grade2 + e_cav_logit * CAV)
-    prob_rash_grade3 <- expit(logit_ref_rash_grade3 + e_cav_logit * CAV)
+    prob_rash <- expit(logit_ref_rash + cov_cav_logit * CAV)
+    prob_rash_grade2 <- expit(logit_ref_rash_grade2 + cov_cav_logit * CAV)
+    prob_rash_grade3 <- expit(logit_ref_rash_grade3 + cov_cav_logit * CAV)
 
     prob_rash ~ add(addSd_prob_rash)
     prob_rash_grade2 ~ add(addSd_prob_rash_grade2)

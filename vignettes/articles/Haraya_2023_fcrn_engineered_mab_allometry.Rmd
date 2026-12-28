@@ -86,7 +86,7 @@ The same information is available programmatically via each model's
 
 Every model shares one `model()` block: a linear two-compartment model with
 body-weight allometric scaling,
-`cl = exp(lcl) * (WT/3)^e_wt_cl` (and likewise for Vc, Q, Vp), micro-constants
+`cl = exp(lcl) * (WT/3)^cov_wt_cl` (and likewise for Vc, Q, Vp), micro-constants
 `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp`, an IV bolus into `central`, and
 `Cc = central/vc`. Parameters are stored in absolute units (L/day, L) at the
 3 kg reference, so the dose is entered in mg and `Cc` is in mg/L = ug/mL, the
@@ -97,7 +97,7 @@ units of Figure 3.
 | Two-compartment structure | Methods, Data Collection |
 | Scaling equation `P_h = P_m (BW_h/BW_m)^e` | Methods, equations (a)-(d) |
 | `lcl`, `lvc`, `lq`, `lvp` (monkey values, mL/day/kg and mL/kg) | Table 1, "Cynomolgus monkeys" columns |
-| `e_wt_cl` = 0.55, `e_wt_q` = 0.6, `e_wt_vc` = 0.95, `e_wt_vp` = 0.95 | Results 3.2 and Abstract (optimised exponents) |
+| `cov_wt_cl` = 0.55, `cov_wt_q` = 0.6, `cov_wt_vc` = 0.95, `cov_wt_vp` = 0.95 | Results 3.2 and Abstract (optimised exponents) |
 | Conventional exponents 0.8 / 0.75 / 1.0 / 0.95 | Methods 2.2 |
 | Observed human parameters (validation target) | Table 1, "Humans" columns |
 | `propSd` | not reported (typical-value model); held at 0 |
@@ -159,10 +159,10 @@ pred_h <- do.call(rbind, lapply(mabs$model, function(m) {
   data.frame(
     stem = gsub("^Haraya_2023_|_cyno$", "", m),
     # back to weight-normalised human units for comparison with Table 1
-    CLp = f("lcl", "e_wt_cl") / bw_h * 1000,
-    Qp = f("lq", "e_wt_q") / bw_h * 1000,
-    Vcp = f("lvc", "e_wt_vc") / bw_h * 1000,
-    Vpp = f("lvp", "e_wt_vp") / bw_h * 1000
+    CLp = f("lcl", "cov_wt_cl") / bw_h * 1000,
+    Qp = f("lq", "cov_wt_q") / bw_h * 1000,
+    Vcp = f("lvc", "cov_wt_vc") / bw_h * 1000,
+    Vpp = f("lvp", "cov_wt_vp") / bw_h * 1000
   )
 }))
 fig2 <- dplyr::left_join(monkey, pred_h, by = "stem")
@@ -325,7 +325,7 @@ res <- as.data.frame(nca)
 # Human CL the model computes at 75 kg (mL/day/kg -> compare to PKNCA cl.obs in mL/day).
 cl_model <- vapply(doses$model, function(m) {
   th <- uis[[m]]$theta
-  exp(th[["lcl"]]) * (75 / 3)^th[["e_wt_cl"]] * 1000 # L/day -> mL/day
+  exp(th[["lcl"]]) * (75 / 3)^th[["cov_wt_cl"]] * 1000 # L/day -> mL/day
 }, numeric(1))
 names(cl_model) <- doses$stem
 cl_nca <- res |>

@@ -130,19 +130,19 @@ Schulte_2021_methotrexate <- function() {
     # Allometric weight exponents, all estimated (Discussion: 'We estimated these
     # allometric scaling factors instead of fixing at 0.75 (CL and Q) and 1 (V1
     # and V2)').
-    e_wt_cl <- 0.58; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table 3 Model 2 theta2 = 0.58 (0.07) [0.44, 0.72]
-    e_wt_vc <- 0.67; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table 3 Model 2 theta4 = 0.67 (0.08) [0.51, 0.83]
-    e_wt_q <- 0.75; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table 3 Model 2 theta6 = 0.75 (0.13) [0.50, 1.00]
-    e_wt_vp <- 0.87; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table 3 Model 2 theta8 = 0.87 (0.13) [0.62, 1.12]
+    cov_wt_cl <- 0.58; label("Power exponent on (WT / 70 kg) for CL (unitless)") # Table 3 Model 2 theta2 = 0.58 (0.07) [0.44, 0.72]
+    cov_wt_vc <- 0.67; label("Power exponent on (WT / 70 kg) for V1 (unitless)") # Table 3 Model 2 theta4 = 0.67 (0.08) [0.51, 0.83]
+    cov_wt_q <- 0.75; label("Power exponent on (WT / 70 kg) for Q (unitless)") # Table 3 Model 2 theta6 = 0.75 (0.13) [0.50, 1.00]
+    cov_wt_vp <- 0.87; label("Power exponent on (WT / 70 kg) for V2 (unitless)") # Table 3 Model 2 theta8 = 0.87 (0.13) [0.62, 1.12]
 
     # SLCO1B1 genotype multipliers on CL, each raised to its 0/1 indicator:
     # CL = theta1 (wgt/70)^theta2 x theta9^SNP1 x theta10^SNP2:AG x
     #      theta11^SNP2:GG x theta12^(SNP1 x SNP2:AG) x theta13^(SNP1 x SNP2:GG)
-    e_snp_slco1b1_rs4149056_cl <- 0.84; label("CL multiplier for SLCO1B1 521CT/CC (any variant) vs 521TT (unitless)") # Table 3 Model 2 theta9 = 0.84 (0.04) [0.76, 0.92]
-    e_snp_slco1b1_rs2306283_het_cl <- 1.00; label("CL multiplier for SLCO1B1 388AG vs 388AA (unitless)") # Table 3 Model 2 theta10 = 1.00 (0.14) [0.73, 1.27]
-    e_snp_slco1b1_rs2306283_hom_cl <- 0.92; label("CL multiplier for SLCO1B1 388GG vs 388AA (unitless)") # Table 3 Model 2 theta11 = 0.92 (0.03) [0.86, 0.98]
-    e_snp_slco1b1_rs4149056_rs2306283_het_cl <- 1.15; label("Interaction CL multiplier for SLCO1B1 521 any variant x 388AG (unitless)") # Table 3 Model 2 theta12 = 1.15 (0.14) [0.88, 1.42]
-    e_snp_slco1b1_rs4149056_rs2306283_hom_cl <- 1.23; label("Interaction CL multiplier for SLCO1B1 521 any variant x 388GG (unitless)") # Table 3 Model 2 theta13 = 1.23 (0.08) [1.07, 1.39]
+    cov_snp_slco1b1_rs4149056_cl <- 0.84; label("CL multiplier for SLCO1B1 521CT/CC (any variant) vs 521TT (unitless)") # Table 3 Model 2 theta9 = 0.84 (0.04) [0.76, 0.92]
+    cov_snp_slco1b1_rs2306283_het_cl <- 1.00; label("CL multiplier for SLCO1B1 388AG vs 388AA (unitless)") # Table 3 Model 2 theta10 = 1.00 (0.14) [0.73, 1.27]
+    cov_snp_slco1b1_rs2306283_hom_cl <- 0.92; label("CL multiplier for SLCO1B1 388GG vs 388AA (unitless)") # Table 3 Model 2 theta11 = 0.92 (0.03) [0.86, 0.98]
+    cov_snp_slco1b1_rs4149056_rs2306283_het_cl <- 1.15; label("Interaction CL multiplier for SLCO1B1 521 any variant x 388AG (unitless)") # Table 3 Model 2 theta12 = 1.15 (0.14) [0.88, 1.42]
+    cov_snp_slco1b1_rs4149056_rs2306283_hom_cl <- 1.23; label("Interaction CL multiplier for SLCO1B1 521 any variant x 388GG (unitless)") # Table 3 Model 2 theta13 = 1.23 (0.08) [1.07, 1.39]
 
     # Inter-individual variability. Table 3 reports each omega2 as a '%CV';
     # these are read as 100 x sqrt(omega2), so the variance is (CV/100)^2 (see
@@ -174,15 +174,15 @@ Schulte_2021_methotrexate <- function() {
     # SNP1: any c.521T>C variant (CT or CC), pooled as in the paper.
     snp521 <- SNP_SLCO1B1_RS4149056_HET + SNP_SLCO1B1_RS4149056_HOM
 
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl *
-      e_snp_slco1b1_rs4149056_cl^snp521 *
-      e_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET *
-      e_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM *
-      e_snp_slco1b1_rs4149056_rs2306283_het_cl^(snp521 * SNP_SLCO1B1_RS2306283_HET) *
-      e_snp_slco1b1_rs4149056_rs2306283_hom_cl^(snp521 * SNP_SLCO1B1_RS2306283_HOM)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl *
+      cov_snp_slco1b1_rs4149056_cl^snp521 *
+      cov_snp_slco1b1_rs2306283_het_cl^SNP_SLCO1B1_RS2306283_HET *
+      cov_snp_slco1b1_rs2306283_hom_cl^SNP_SLCO1B1_RS2306283_HOM *
+      cov_snp_slco1b1_rs4149056_rs2306283_het_cl^(snp521 * SNP_SLCO1B1_RS2306283_HET) *
+      cov_snp_slco1b1_rs4149056_rs2306283_hom_cl^(snp521 * SNP_SLCO1B1_RS2306283_HOM)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

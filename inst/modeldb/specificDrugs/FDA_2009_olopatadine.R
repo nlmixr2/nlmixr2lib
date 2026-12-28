@@ -143,9 +143,9 @@ FDA_2009_olopatadine <- function() {
     label("Olopatadine N-oxide (M3) apparent central volume Vc/(F*fm) at 70 kg (L)") # Table 4 Model 1: M3 V = 100 (WT/70 kg) L (SE 11.3)
 
     # Fixed allometric exponents shared by olopatadine, M1, and M3 (Section 3.1 p. 28; Table 4 Model 1 p. 29)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of (WT/70) on CL for olopatadine, M1, and M3 (unitless)") # Section 3.1 p. 28 & Table 4 Model 1: (WT/70 kg)^0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of (WT/70) on Vc for olopatadine, M1, and M3 (unitless)") # Table 4 Model 1: (WT/70 kg)^1
 
     # Inter-individual variability (Table 4 Model 1, p. 29; Table 5 Runs AL16 & AL17*, p. 31)
@@ -171,8 +171,8 @@ FDA_2009_olopatadine <- function() {
 
   model({
     # 1. Allometric size terms shared across olopatadine, M1, and M3 (Table 4 Model 1)
-    allom_cl <- (WT / 70)^e_wt_cl
-    allom_v  <- (WT / 70)^e_wt_vc
+    allom_cl <- (WT / 70)^cov_wt_cl
+    allom_v  <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters
     ka <- exp(lka + etalka)

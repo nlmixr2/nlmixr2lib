@@ -5,7 +5,7 @@ role: Rate of change per unit time of an additive baseline (background) concentr
   that is modelled as a straight line in time, `rbase + rbase_slope * (t - t_ref)`,
   where `rbase` is the level at the reference time `t_ref`. Units are concentration
   per time. Kept on the bare scale because the slope can take either sign; IIV is
-  additive (`etarbase_slope`). Covariate effects follow the `e_<cov>_rbase_slope`
+  additive (`etarbase_slope`). Covariate effects follow the `cov_<cov>_rbase_slope`
   grammar.
 source_aliases:
 - alias: a

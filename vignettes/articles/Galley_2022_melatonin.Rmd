@@ -59,14 +59,14 @@ values from Table 4. The table below collects them for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (solution ka) | 0.11 /min | Table 4, ka Solution = theta3 |
-| `e_form_capsule_ka` | log(0.28/0.11) | Table 4, ka Capsule = theta4 = 0.28 /min |
+| `cov_form_capsule_ka` | log(0.28/0.11) | Table 4, ka Capsule = theta4 = 0.28 /min |
 | `lclint` (healthy CLint0) | 11 L/min | Table 4, CLint healthy = theta5 |
-| `e_dis_sepsis_clint` | log(0.30) | Table 4, CLint sepsis = theta5*theta6, theta6 = 0.30 |
+| `cov_dis_sepsis_clint` | log(0.30) | Table 4, CLint sepsis = theta5*theta6, theta6 = 0.30 |
 | `lkm` (Km) | 1.3 mg/L (= ug/mL) | Table 4, Km |
 | `lvc` (Vp) | 42 L | Table 4, Vp |
 | `ltlag` (capsule lag) | 8.8 min | Table 4, Lag-time Capsules = theta2 |
 | `lfdepot` (solution Frel) | 1 (fixed) | Table 4, Frel Solution = 100% |
-| `e_form_capsule_fdepot` | log(0.19) | Table 4, Frel Capsules = theta1*100%, theta1 = 0.19 |
+| `cov_form_capsule_fdepot` | log(0.19) | Table 4, Frel Capsules = theta1*100%, theta1 = 0.19 |
 | `fu` | 0.23 (fixed) | Supporting Information, assumption 4 |
 | `v_liver` (Vl) | 1 L (fixed) | Supporting Information, assumption 2 |
 | QH (hepatic plasma flow) | 0.63 L/h/kg * WT | Supporting Information, assumption 2 |

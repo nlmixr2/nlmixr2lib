@@ -84,11 +84,11 @@ one of the three formulations (10, 11 and 11 subjects).
 | `lvc` (Vc/F) | 1090 L | Table S1 |
 | `lq` (Q/F) | 47.8 L/h | Table S1 |
 | `lvp` (Vp/F) | 496 L | Table S1 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Supplementary Appendix "Covariate model" |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Supplementary Appendix "Covariate model" |
 | `hill` | 2.12 | Table S1 'HILLCL' |
 | `ltm50_cl` (PMA50) | 10.36 months | Back-solved from Results "90% of the full-maturation ... at a postnatal age of 20 months" (see Assumptions) |
-| `e_crcl_cl` | 0.222 | Back-solved from Results "15% lower ... eGFR of 50 ... versus ... 104" (see Assumptions) |
-| `e_sexf_cl` | -0.10 | Table S1 'SEX on CL/F' |
+| `cov_crcl_cl` | 0.222 | Back-solved from Results "15% lower ... eGFR of 50 ... versus ... 104" (see Assumptions) |
+| `cov_sexf_cl` | -0.10 | Table S1 'SEX on CL/F' |
 | `lka_capsule`, `lka_granule`, `lka_solution` | 0.939, 1.56, 1.84 1/h | Results "Population PK model"; Table S1 |
 | `ltlag_capsule`, `ltlag_granule`, `ltlag_solution` | 0.431, 0.408, 0.300 h | Results "Population PK model"; Table S1 |
 | `lfdepot_capsule` | 1 (fixed) | Table S1 'FR pediatric/adult capsules' |
@@ -517,7 +517,7 @@ stopifnot(nrow(nca_sum) == 3L, all(abs(cav_ratio - 1) < 0.15))
   PMA = postnatal age + 40 weeks this gives PMA50 = (20 + 9.2) months /
   9^(1/2.12) = 10.36 months (45.0 weeks). The value reproduces the age rows of
   the Figure S4 forest plot to within 0.013.
-- **eGFR exponent (`e_crcl_cl`) back-solved.** The Table S1 abbreviation list
+- **eGFR exponent (`cov_crcl_cl`) back-solved.** The Table S1 abbreviation list
   names "eGFR on CL/F, exponent for eGFR-CL relationship" but the table has no
   such row. The Results state that CL/F is 15% lower at an eGFR of 50 than at
   104 mL/min/1.73 m^2, giving log(0.85) / log(50/104) = 0.222, with the

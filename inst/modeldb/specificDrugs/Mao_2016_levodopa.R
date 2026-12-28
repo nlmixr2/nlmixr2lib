@@ -132,12 +132,12 @@ Mao_2016_levodopa <- function() {
     # categorical effects (Equation 9) whose values are the log-ratios of the
     # printed stage baselines, so each stage reproduces its Table 1 value.
     lrbase <- log(34.1); label("Baseline UPDRS Part II + III score, Hoehn-Yahr stage 2; points (unitless)") # Table 1 'Baseline UPDRS HY = 2' 34.1
-    e_dis_pd_hy1_rbase <- log(23.3 / 34.1); label("Log-ratio of the Hoehn-Yahr 1 to the Hoehn-Yahr 2 baseline UPDRS (unitless)") # Table 1 'Baseline UPDRS HY* = 1' 23.3
-    e_dis_pd_hy3_rbase <- log(40.9 / 34.1); label("Log-ratio of the Hoehn-Yahr 3 to the Hoehn-Yahr 2 baseline UPDRS (unitless)") # Table 1 'Baseline UPDRS HY = 3' 40.9
+    cov_dis_pd_hy1_rbase <- log(23.3 / 34.1); label("Log-ratio of the Hoehn-Yahr 1 to the Hoehn-Yahr 2 baseline UPDRS (unitless)") # Table 1 'Baseline UPDRS HY* = 1' 23.3
+    cov_dis_pd_hy3_rbase <- log(40.9 / 34.1); label("Log-ratio of the Hoehn-Yahr 3 to the Hoehn-Yahr 2 baseline UPDRS (unitless)") # Table 1 'Baseline UPDRS HY = 3' 40.9
 
     # Linear natural disease progression (Equation 2), reported per year.
     lslope_dp <- log(11.6); label("Natural disease-progression slope, Hoehn-Yahr stage 1-2; points per year (1/year)") # Table 1 'Slope of disease progression HY = 1,2' 11.6 units/year
-    e_dis_pd_hy3_slope_dp <- log(21.1 / 11.6); label("Log-ratio of the Hoehn-Yahr 3 to the Hoehn-Yahr 1-2 progression slope (unitless)") # Table 1 'Slope ... HY = 3' 21.1 units/year; Results '83% faster'
+    cov_dis_pd_hy3_slope_dp <- log(21.1 / 11.6); label("Log-ratio of the Hoehn-Yahr 3 to the Hoehn-Yahr 1-2 progression slope (unitless)") # Table 1 'Slope ... HY = 3' 21.1 units/year; Results '83% faster'
 
     # Placebo effect (Equation 3).
     lpmax <- log(0.230); label("Maximum placebo effect Pmax as a fraction of baseline UPDRS (fraction)") # Table 1 'Maximum placebo effect (Pmax)' 23.0 % of baseline
@@ -148,8 +148,8 @@ Mao_2016_levodopa <- function() {
     logitemax <- log(0.767 / (1 - 0.767)); label("Logit of the maximum levodopa effect Emax as a fraction of baseline UPDRS (unitless)") # Table 1 'Maximum drug effect for IPX066 (Emax)' 76.7 % of baseline
     led50 <- log(450); label("IPX066 levodopa daily dose at half-maximal effect ED50 (mg/day)") # Table 1 'IPX066 dose to achieve 50% of Emax (ED50)' 450 mg/day
     lke0 <- log(log(2) / 62.8); label("Effect-compartment equilibration rate constant ke0 for a 65-year-old male; half-life 62.8 days (1/day)") # Table 1 't1/2 of the onset of IPX066 effect (65-year-old male)' 62.8 days
-    e_age_ke0 <- -3.93; label("Power exponent of age/65 on ke0 (unitless)") # Table 1 'Coefficient of age on ke0' -3.93
-    e_sexf_ke0 <- 1.22; label("Exponential coefficient of female sex on ke0 (unitless)") # Table 1 'Coefficient of female sex on ke0' 1.22
+    cov_age_ke0 <- -3.93; label("Power exponent of age/65 on ke0 (unitless)") # Table 1 'Coefficient of age on ke0' -3.93
+    cov_sexf_ke0 <- 1.22; label("Exponential coefficient of female sex on ke0 (unitless)") # Table 1 'Coefficient of female sex on ke0' 1.22
 
     # Interindividual variability (Table 1, omega^2 on the log scale).
     etalpmax ~ 0.561 # Table 1 'Maximum placebo effect (omega2 pmax)' 0.561
@@ -172,17 +172,17 @@ Mao_2016_levodopa <- function() {
 
     # Baseline UPDRS II + III; the IIV variance differs between stage 1 and
     # stages 2-3, so each subject draws the eta of its own stage.
-    rbase <- exp(lrbase + e_dis_pd_hy1_rbase * hy1 + e_dis_pd_hy3_rbase * hy3 +
+    rbase <- exp(lrbase + cov_dis_pd_hy1_rbase * hy1 + cov_dis_pd_hy3_rbase * hy3 +
       etalrbase_hy1 * hy1 + etalrbase_hy23 * (1 - hy1))
 
     # Natural progression slope converted from points/year to points/day.
-    slope_dp <- exp(lslope_dp + e_dis_pd_hy3_slope_dp * hy3) / 365.25
+    slope_dp <- exp(lslope_dp + cov_dis_pd_hy3_slope_dp * hy3) / 365.25
 
     pmax <- exp(lpmax + etalpmax)
     kplacebo <- exp(lkplacebo)
     emax <- expit(logitemax)
     ed50 <- exp(led50 + etaled50)
-    ke0 <- exp(lke0 + etalke0) * (AGE / 65)^e_age_ke0 * exp(e_sexf_ke0 * SEXF)
+    ke0 <- exp(lke0 + etalke0) * (AGE / 65)^cov_age_ke0 * exp(cov_sexf_ke0 * SEXF)
 
     # Effect-compartment levodopa daily dose (Equation 5, mg/day); it equals
     # the administered daily dose at steady state.

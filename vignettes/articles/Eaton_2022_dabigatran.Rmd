@@ -90,8 +90,8 @@ model structure.
 | `lvc` | V1 12.3 L/70 kg | Eaton 2022 Table 1 |
 | `lq` | Q 0.33 L/min/70 kg | Eaton 2022 Table 1 |
 | `lvp` | V2 30.1 L/70 kg | Eaton 2022 Table 1 |
-| `e_wt_cl_q` | 0.75 | Eaton 2022 Methods Eq. 1; supplement `FSZCL = (WT/70)**0.75` |
-| `e_wt_vc_vp` | 1 | Eaton 2022 Methods Eq. 1; supplement `FSZV = WT/70` |
+| `cov_wt_cl_q` | 0.75 | Eaton 2022 Methods Eq. 1; supplement `FSZCL = (WT/70)**0.75` |
+| `cov_wt_vc_vp` | 1 | Eaton 2022 Methods Eq. 1; supplement `FSZV = WT/70` |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | %BSV 24.7, 12.3, 7.8, 10 | Eaton 2022 Table 1 |
 | `addSd`, `propSd` | 1.31 mg/L, 0.9% | Eaton 2022 Table 1 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | supplement `$DES` `DADT(1)`, `DADT(2)` |
@@ -99,7 +99,7 @@ model structure.
 | R-time effect-compartment: `le0`/`lemax`/`lec50`/`hill`/`lke0` | 0.4 FIX / 34 FIX / 65.3 / 0.80 / T1/2keo 2.04 min | Eaton 2022 Table 3 |
 | ACT turnover: `le0`/`lemax`/`lec50`/`hill`/`lkout` | 100 FIX / 899 FIX / 25.9 / 0.671 / TRNOVR 0.952 min | Eaton 2022 Table 2 |
 | R-time turnover: `le0`/`lemax`/`lec50`/`hill`/`lkout` | 0.4 FIX / 34 FIX / 47.6 / 0.917 / TRNOVR 1.38 min | Eaton 2022 Table 3 |
-| `e_wt_ke0`, `e_wt_kout` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to the half-time |
+| `cov_wt_ke0`, `cov_wt_kout` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to the half-time |
 | `d/dt(effect)` (effect-compartment) | n/a | supplement `$DES` `DADT(3) = KEQ*(DCP-DCE)`; Figure 1 upper panel |
 | `d/dt(response)` (turnover) | n/a | Eaton 2022 Figure 1 lower panel (see Assumptions) |
 

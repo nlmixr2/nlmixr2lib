@@ -103,7 +103,7 @@ place.
 | `lkp_bone` (`P_bone`, unitless) | 400 (CV 20%, fitted) | 400 (CV 20%, fitted) | Table 4 & Table 6 (`**`) |
 | `lkp_other` (`P_rest`, unitless) | 3.3 (CV 20%, fitted) | 4 (CV 20%, fitted) | Table 4 & Table 6 (`**`) |
 | `lcl_renal` (`220 * 0.0054`, L/h/kg) | 1.188 (CV 20%, fixed) | 1.188 (CV 20%, fixed) | Table 2, Table 6 & Eq 12 |
-| `e_wt_cl_renal` (BW exponent, unitless) | -0.47 (fitted) | -0.47 (fitted) | Table 2, Table 6 & Eq 12 (`A = 0.795`) |
+| `cov_wt_cl_renal` (BW exponent, unitless) | -0.47 (fitted) | -0.47 (fitted) | Table 2, Table 6 & Eq 12 (`A = 0.795`) |
 | `lka` (`Rabs`, 1/h) | 0.17 (CV 30%, fitted) | 0.17 (CV 30%, fitted) | Table 5 & Table 6 (`**`) |
 | `propSd` (residual error, fraction) | 0.1 (fixed placeholder) | 0.1 (fixed placeholder) | Not reported; placeholder only |
 | `d/dt(adipose)`, `d/dt(bone)`, `d/dt(other)` | flow-limited `Q_i * (Cart - C_i/P_i)` | same | Equation 1 |

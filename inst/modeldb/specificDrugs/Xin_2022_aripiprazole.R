@@ -285,19 +285,19 @@ Xin_2022_aripiprazole <- function() {
     label("Apparent clearance CL(m)/Fm of dehydroaripiprazole at 70 kg (L/h)")  # Xin 2022 Table 3 'theta_CL(m)/Fm = 8.86 (RSE 5.56%; bootstrap median 8.87, 95% CI 7.90-9.78)', Eq. 12
 
     # Allometric body-weight exponents (Xin 2022 Table 3 footnote and Eqs. 9-12)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on aripiprazole Vd/F (unitless)")  # Xin 2022 Table 3 'theta_1 = 1.00 (fixed)', Eq. 9
-    e_wt_cl <- 0.64
+    cov_wt_cl <- 0.64
     label("Allometric exponent of body weight on aripiprazole CL/F (unitless)")  # Xin 2022 Table 3 'theta_2 = 0.64 (RSE 21.86%; bootstrap median 0.62, 95% CI 0.37-0.89)', Eq. 10
-    e_wt_vc_dhari <- fixed(1)
+    cov_wt_vc_dhari <- fixed(1)
     label("Allometric exponent of body weight on dehydroaripiprazole Vd(m)/Fm (unitless)")  # Xin 2022 Table 3 'theta_3 = 1.00 (fixed)', Eq. 11
-    e_wt_cl_dhari <- fixed(0.75)
+    cov_wt_cl_dhari <- fixed(0.75)
     label("Allometric exponent of body weight on dehydroaripiprazole CL(m)/Fm (unitless)")  # Xin 2022 Table 3 'theta_4 = 0.75 (fixed)', Eq. 12
 
     # CYP2D6 phenotype effects on parent CL/F (NM reference: theta_NM = 0.00 fixed)
-    e_cyp2d6_im_cl <- -0.23
+    cov_cyp2d6_im_cl <- -0.23
     label("Log-scale shift in aripiprazole CL/F for CYP2D6 IM vs NM (unitless)")  # Xin 2022 Table 3 'theta_IM = -0.23 (RSE 25.32%; bootstrap median -0.23, 95% CI -0.42 to -0.03)', Eq. 10; exp(-0.23) = 0.7945 (-20.55%)
-    e_cyp2d6_um_cl <- 0.21
+    cov_cyp2d6_um_cl <- 0.21
     label("Log-scale shift in aripiprazole CL/F for CYP2D6 UM vs NM (unitless)")  # Xin 2022 Table 3 'theta_UM = 0.21 (RSE 35.09%; bootstrap median 0.21, 95% CI 0.01-0.53)', Eq. 10; exp(0.21) = 1.2337 (+23.37%)
 
     # Inter-individual variability (exponential model, Eq. 4). Table 3 prints
@@ -321,11 +321,11 @@ Xin_2022_aripiprazole <- function() {
   model({
     # 1. Individual PK parameters (Equations 8-12)
     ka       <- exp(lka)
-    vc       <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl       <- exp(lcl + etalcl + e_cyp2d6_im_cl * CYP2D6_IM + e_cyp2d6_um_cl * CYP2D6_UM) *
-      (WT / 70)^e_wt_cl
-    vc_dhari <- exp(lvc_dhari) * (WT / 70)^e_wt_vc_dhari
-    cl_dhari <- exp(lcl_dhari + etalcl_dhari) * (WT / 70)^e_wt_cl_dhari
+    vc       <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl       <- exp(lcl + etalcl + cov_cyp2d6_im_cl * CYP2D6_IM + cov_cyp2d6_um_cl * CYP2D6_UM) *
+      (WT / 70)^cov_wt_cl
+    vc_dhari <- exp(lvc_dhari) * (WT / 70)^cov_wt_vc_dhari
+    cl_dhari <- exp(lcl_dhari + etalcl_dhari) * (WT / 70)^cov_wt_cl_dhari
 
     # 2. Micro-constants
     kel       <- cl / vc

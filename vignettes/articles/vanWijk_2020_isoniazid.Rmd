@@ -73,8 +73,8 @@ pharmacokinetic-pharmacodynamic model in zebrafish infected with M. marinum"):
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (k~a,0~, uL/h) | `log(0.00349)` | Table 1 "k a,0" = 0.00349; control stream `TVKA = THETA(3)/1e2` |
-| `e_age_hpf_ka` (exponential age effect) | `7.61` | Table 1 "k a,hpf"; `KA = TVKA * KA_HPF**(AGE_H/101)` |
-| `e_age_hpf_gt90_ka` (GI-opening step) | `0.171` | Table 1 "k a,GI"; `IF(AGE_H.GT.90) ... *(1 + KA_GI)` |
+| `cov_age_hpf_ka` (exponential age effect) | `7.61` | Table 1 "k a,hpf"; `KA = TVKA * KA_HPF**(AGE_H/101)` |
+| `cov_age_hpf_gt90_ka` (GI-opening step) | `0.171` | Table 1 "k a,GI"; `IF(AGE_H.GT.90) ... *(1 + KA_GI)` |
 | `lkel` (k~e~, 1/h) | `log(0.580)` | Table 1 "k e" = 0.580 |
 | `lvc` (V~d~ at 5 dpf, uL) | `log(0.325)` | Table 1 "V d" = 0.325 |
 | `lkgrow` (net growth k~g~, 1/h) | `log(0.0930)` | Table 1 "k g" = 0.0930 |
@@ -92,7 +92,7 @@ response"; human PK from Wilkins 2011):
 |----------------------|-------|-----------------|
 | `lka`, `ltlag`, `lvc`, `lvp`, `lq` | 1.85, 0.180, 57.7, 1730, 3.34 | translation `$THETA` 1-5 (Wilkins 2011) |
 | `lcl` (slow eliminator, L/h) | `log(9.70)` | translation `$THETA` 6 `CLS` |
-| `e_mix_fast_elim_cl` | `log(21.6/9.70)` | translation `$THETA` 7 `CLF` = 21.6 |
+| `cov_mix_fast_elim_cl` | `log(21.6/9.70)` | translation `$THETA` 7 `CLF` = 21.6 |
 | `lkgrow`, `lrbase` | 0.093007, 16.276 | translation `$THETA` 8-9 (= Table 1) |
 | `lkinhib` (L/mg, pre-factors) | `log(0.07227485)` | translation `$THETA` 10 = 0.0099117 uM^-1^ / 0.137139 mg/umol |
 | MIC factor 0.2/15; infection factor 22.2/8.55 | n/a | translation `$DES` (Wicha 2018, Clewe 2018) |

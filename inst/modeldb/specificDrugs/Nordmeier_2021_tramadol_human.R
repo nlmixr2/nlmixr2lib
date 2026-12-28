@@ -78,12 +78,12 @@ Nordmeier_2021_tramadol_human <- function() {
     lvp2 <- fixed(log(28.4)); label("Pig reference second peripheral volume V3 at 42.83 kg (L)")               # Supplement S4 $THETA(6) = 28.4 FIX (0.66 L/kg)
 
     # Single-species allometric body-weight exponents (Supplement S4 $THETA(7)-(12), all 1 FIX)
-    e_wt_cl  <- fixed(1); label("Allometric body-weight exponent on CL (unitless)")   # Supplement S4 $THETA(7) = 1 FIX; Eq. 4
-    e_wt_vc  <- fixed(1); label("Allometric body-weight exponent on Vc (unitless)")   # Supplement S4 $THETA(8) = 1 FIX; Eq. 3
-    e_wt_q   <- fixed(1); label("Allometric body-weight exponent on Q2 (unitless)")   # Supplement S4 $THETA(9) = 1 FIX; Eq. 3
-    e_wt_vp  <- fixed(1); label("Allometric body-weight exponent on V2 (unitless)")   # Supplement S4 $THETA(10) = 1 FIX; Eq. 3
-    e_wt_q2  <- fixed(1); label("Allometric body-weight exponent on Q3 (unitless)")   # Supplement S4 $THETA(11) = 1 FIX; Eq. 3
-    e_wt_vp2 <- fixed(1); label("Allometric body-weight exponent on V3 (unitless)")   # Supplement S4 $THETA(12) = 1 FIX; Eq. 3
+    cov_wt_cl  <- fixed(1); label("Allometric body-weight exponent on CL (unitless)")   # Supplement S4 $THETA(7) = 1 FIX; Eq. 4
+    cov_wt_vc  <- fixed(1); label("Allometric body-weight exponent on Vc (unitless)")   # Supplement S4 $THETA(8) = 1 FIX; Eq. 3
+    cov_wt_q   <- fixed(1); label("Allometric body-weight exponent on Q2 (unitless)")   # Supplement S4 $THETA(9) = 1 FIX; Eq. 3
+    cov_wt_vp  <- fixed(1); label("Allometric body-weight exponent on V2 (unitless)")   # Supplement S4 $THETA(10) = 1 FIX; Eq. 3
+    cov_wt_q2  <- fixed(1); label("Allometric body-weight exponent on Q3 (unitless)")   # Supplement S4 $THETA(11) = 1 FIX; Eq. 3
+    cov_wt_vp2 <- fixed(1); label("Allometric body-weight exponent on V3 (unitless)")   # Supplement S4 $THETA(12) = 1 FIX; Eq. 3
 
     # Inter-individual variability carried from pig model (Supplement S4 $OMEGA, all FIX)
     # Supplement S4 fixes IIV on Q3 and V3 to 0.
@@ -103,12 +103,12 @@ Nordmeier_2021_tramadol_human <- function() {
     lbf_ratio <- (364 / 73) / (517.3 / 25.5)
 
     # Single-species allometric scaling (Equations 3-4 and Supplement S4 $PK)
-    cl  <- exp(lcl  + etalcl) * (WT / wt_pig)^e_wt_cl * lbf_ratio
-    vc  <- exp(lvc  + etalvc) * (WT / wt_pig)^e_wt_vc
-    q   <- exp(lq   + etalq)  * (WT / wt_pig)^e_wt_q
-    vp  <- exp(lvp  + etalvp) * (WT / wt_pig)^e_wt_vp
-    q2  <- exp(lq2)           * (WT / wt_pig)^e_wt_q2
-    vp2 <- exp(lvp2)          * (WT / wt_pig)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl) * (WT / wt_pig)^cov_wt_cl * lbf_ratio
+    vc  <- exp(lvc  + etalvc) * (WT / wt_pig)^cov_wt_vc
+    q   <- exp(lq   + etalq)  * (WT / wt_pig)^cov_wt_q
+    vp  <- exp(lvp  + etalvp) * (WT / wt_pig)^cov_wt_vp
+    q2  <- exp(lq2)           * (WT / wt_pig)^cov_wt_q2
+    vp2 <- exp(lvp2)          * (WT / wt_pig)^cov_wt_vp2
 
     kel <- cl / vc
     k12 <- q  / vc

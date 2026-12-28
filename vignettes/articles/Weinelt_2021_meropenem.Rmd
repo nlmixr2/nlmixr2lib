@@ -57,7 +57,7 @@ The same information is available programmatically via
 | `lvc` (V1) | log(8.22 L) | Table S1 |
 | `lq` (Q) | log(28.3 L/h) | Table S1 |
 | `lvp` (V2) | log(16.3 L) | Table S1 |
-| `e_crcl_cl` (CLCRCG_CL) | 0.00984 per mL/min | Table S1 |
+| `cov_crcl_cl` (CLCRCG_CL) | 0.00984 per mL/min | Table S1 |
 | `lcrcl_hinge` (CLCRCG_INF) | log(154 mL/min) | Table S1 |
 | `etalcl` | log(1 + 0.271^2) = 0.0709 | Table S1, IIV CL 27.1 %CV |
 | `etalvc` | log(1 + 0.415^2) = 0.1589 | Table S1, IIV V1 41.5 %CV |
@@ -65,7 +65,7 @@ The same information is available programmatically via
 | `etaiov_lcl` (per occasion) | log(1 + 0.127^2) = 0.0160 | Table S1, IOV CL 12.7 %CV; footnote d (occasion = monitored infusion) |
 | `propSd` | 0.165 | Table S1, proportional 16.5 %CV |
 | `addSd` | 0.251 mg/L | Table S1, additive SD |
-| CL-CRCL relationship | `CL * (1 + e_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))` | Supplement S1 Figure S2 and its legend (CL_INF) |
+| CL-CRCL relationship | `CL * (1 + cov_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))` | Supplement S1 Figure S2 and its legend (CL_INF) |
 | Two-compartment structure, IV input into V1 | n/a | Figure S2; Results 3.1 |
 | Centring value 80.8 mL/min | n/a | Table S1 footnote c; Figure S2 |
 

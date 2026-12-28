@@ -63,7 +63,7 @@ complete source trace for review.
 | `lvc` (typical Vc) | `log(8.17)` (8.17 L; bootstrap 8.20, 95% CI 7.42-8.67) | Wang 2022 Table 4 |
 | `lq` (typical Q) | `log(8.54)` (8.54 L/h; bootstrap 8.59, 95% CI 7.30-9.72) | Wang 2022 Table 4 |
 | `lvp` (typical Vp at 61.3 kg) | `log(6.95)` (6.95 L; bootstrap 6.95, 95% CI 6.24-7.58) | Wang 2022 Table 4 |
-| `e_wt_vp` (body weight exponent on Vp) | `0.713` (bootstrap 0.700, 95% CI 0.246-0.987) | Wang 2022 Table 4 (`theta_BW on Vp`); centered on Table 1 mean WT 61.3 kg (see Assumptions) |
+| `cov_wt_vp` (body weight exponent on Vp) | `0.713` (bootstrap 0.700, 95% CI 0.246-0.987) | Wang 2022 Table 4 (`theta_BW on Vp`); centered on Table 1 mean WT 61.3 kg (see Assumptions) |
 | `etalcl` (IIV on CL) | `0.022545` (`log(0.151^2 + 1)`, 15.1% CV; bootstrap 14.4%) | Wang 2022 Table 4 |
 | `etalvc` (IIV on Vc) | `0.023139` (`log(0.153^2 + 1)`, 15.3% CV; bootstrap 14.3%) | Wang 2022 Table 4 |
 | `etalq` (IIV on Q) | `fixed(0)` (0 FIX) | Wang 2022 Table 4 |
@@ -477,7 +477,7 @@ to ~22 mg/L at 4 h.
   reports `theta_BW on Vp = 0.713` (bootstrap median 0.700, 95% CI 0.246-0.987)
   without printing an explicit covariate equation or centering weight. The
   maintainers encode it as the standard centered power model
-  `vp = exp(lvp + etalvp) * (WT / 61.3)^e_wt_vp` referenced to the Table 1
+  `vp = exp(lvp + etalvp) * (WT / 61.3)^cov_wt_vp` referenced to the Table 1
   cohort mean body weight of `61.3 kg`, so that `exp(lvp) = 6.95 L` remains the
   typical peripheral volume at the cohort mean weight. Centering instead on
   `60 kg` (rounded cohort mean and one of the Discussion weight strata: 40, 60,

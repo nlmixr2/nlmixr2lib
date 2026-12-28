@@ -81,16 +81,16 @@ str(mod_grp()$population)
 | Urine output `k10 (v - V)` | -- | Equation 5 |
 | `Cc = central / vc` (plasma dilution) | -- | Equation 1 |
 | Group `lvc`, `lkel`, `lk12`, `lk21` | log(139 mL), log(0.007), log(0.326), log(0.190) /min | Table 1, 2-VOFS rows |
-| Group `e_trt_hs_vc`, `e_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
-| Group `e_map_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
+| Group `cov_trt_hs_vc`, `cov_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
+| Group `cov_map_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
 | PLA `lvc`, `lk12`, `lk21` | log(74.25 mL), log(0.753), log(0.161) /min | Table 2, PLA column |
 | PLA `lkel` | log(ln 2 / 49) = log(0.01415 /min) | Results, t1/2 = 49 min; Equation 6; Table 2 prints 0.014 |
 | HS `lvc`, `lk12`, `lk21` | log(32.41 mL), log(0.141), log(0.186) /min | Table 2, HS column |
 | HS `lkel` | log(ln 2 / 319) = log(0.002173 /min) | Results, t1/2 = 319 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.002 |
-| HS `e_map_kel` | -2.865 | Results, 'Individual fluid analysis' |
+| HS `cov_map_kel` | -2.865 | Results, 'Individual fluid analysis' |
 | HES `lvc` (V) | log(80.33 mL) | Table 2, HES column |
 | HES `lkel` | log(ln 2 / 104) = log(0.006665 /min) | Results, t1/2 = 104 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.007 |
-| HES `e_map_kel` | 2.904 | Results, 'Individual fluid analysis' |
+| HES `cov_map_kel` | 2.904 | Results, 'Individual fluid analysis' |
 | MAP centring value | 84 mmHg | Results (mean MAP; HS and HES half-lives quoted 'when MAP was 84 mmHg') |
 | `addSd`, `addSd_urine` | 0 (fixed) | not reported |
 

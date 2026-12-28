@@ -86,7 +86,7 @@ Gupta_2022b_mobocertinib_stomatitis <- function() {
     logit_ref_stomatitis <- -1.9522; label("Logit of the probability of grade >= 1 stomatitis at CAV = 0 (unitless)") # derived: Table S2 Stomatitis 'grade >= 1' predicted rate 23.9 percent at 160 mg and 20.8 percent at 120 mg; no printed value exists
     logit_ref_stomatitis_grade2 <- -2.8559; label("Logit of the probability of grade >= 2 stomatitis at CAV = 0 (unitless)") # derived: Table S2 Stomatitis 'grade >= 2' predicted rate 11.3 percent at 160 mg and 9.6 percent at 120 mg; no printed value exists
     logit_ref_stomatitis_grade3 <- -3.8992; label("Logit of the probability of grade >= 3 stomatitis at CAV = 0 (unitless)") # derived: Table S2 Stomatitis 'grade >= 3' predicted rate 4.3 percent at 160 mg and 3.6 percent at 120 mg; no printed value exists
-    e_cav_logit <- 0.000241; label("Log-odds of a higher stomatitis grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Stomatitis odds ratio 0.83 (95% CI 0.69-1.01), p = 0.061 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
+    cov_cav_logit <- 0.000241; label("Log-odds of a higher stomatitis grade per 1 nM*h/day increase in the time-averaged molar-sum exposure (1/(nM*h/day))") # derived: -log(OR)/753 for the Table S2 Stomatitis odds ratio 0.83 (95% CI 0.69-1.01), p = 0.061 of a 753 nM*h/day decrease, refined jointly with the per-grade predicted rates
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_stomatitis <- fixed(0.001); label("Placeholder additive residual SD on prob_stomatitis; the source likelihood is ordered categorical (fraction)") # not from source; see vignette Assumptions and deviations
@@ -98,9 +98,9 @@ Gupta_2022b_mobocertinib_stomatitis <- function() {
     # Cumulative probabilities of a worst grade of at least k. One slope for
     # all thresholds, so the curves never cross and per-grade probabilities
     # are the differences of successive outputs.
-    prob_stomatitis <- expit(logit_ref_stomatitis + e_cav_logit * CAV)
-    prob_stomatitis_grade2 <- expit(logit_ref_stomatitis_grade2 + e_cav_logit * CAV)
-    prob_stomatitis_grade3 <- expit(logit_ref_stomatitis_grade3 + e_cav_logit * CAV)
+    prob_stomatitis <- expit(logit_ref_stomatitis + cov_cav_logit * CAV)
+    prob_stomatitis_grade2 <- expit(logit_ref_stomatitis_grade2 + cov_cav_logit * CAV)
+    prob_stomatitis_grade3 <- expit(logit_ref_stomatitis_grade3 + cov_cav_logit * CAV)
 
     prob_stomatitis ~ add(addSd_prob_stomatitis)
     prob_stomatitis_grade2 ~ add(addSd_prob_stomatitis_grade2)

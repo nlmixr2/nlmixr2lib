@@ -106,7 +106,7 @@ Sitaruno_2022_vancomycin <- function() {
     # Structural parameters -- Sitaruno 2022 Table 3 'Final Model'.
     lcl <- log(1.22); label("Clearance at a Thai eGFR of 40 mL/min (L/h)") # Table 3: CL = 1.22 L/h (%RSE 4.46)
     lvc <- log(67.46); label("Volume of distribution (L)") # Table 3: Vd = 67.46 L (%RSE 4.63)
-    e_crcl_cl <- 1.01; label("Power exponent of absolute Thai eGFR (mL/min, reference 40) on CL (unitless)") # Table 3: theta1 = 1.01 (%RSE 5.61)
+    cov_crcl_cl <- 1.01; label("Power exponent of absolute Thai eGFR (mL/min, reference 40) on CL (unitless)") # Table 3: theta1 = 1.01 (%RSE 5.61)
 
     # IIV. Monolix reports the standard deviation omega of each log-normal
     # random effect; Table 3 'Interindividual variability' values are omega
@@ -120,7 +120,7 @@ Sitaruno_2022_vancomycin <- function() {
 
   model({
     # Table 3 footnote: CL = 1.22 x (eGFR/40)^1.01 x exp(eta)
-    cl <- exp(lcl + etalcl) * (CRCL / 40)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 40)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

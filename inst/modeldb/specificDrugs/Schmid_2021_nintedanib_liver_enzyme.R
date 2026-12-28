@@ -7,8 +7,8 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
     "Weibull baseline hazard h0(t) = lambda * gamma * t^(gamma - 1) multiplied",
     "by a log-linear drug effect exp(slope * log(1 + CTROUGH)), where CTROUGH is",
     "the population-PK-predicted steady-state pre-dose nintedanib plasma",
-    "concentration (ng/mL) and the slope is scaled by (1 + e_sexf_slope) for",
-    "females and by (1 + e_study_inbuild_slope) for INBUILD subjects. No",
+    "concentration (ng/mL) and the slope is scaled by (1 + cov_sexf_slope) for",
+    "females and by (1 + cov_study_inbuild_slope) for INBUILD subjects. No",
     "inter-individual variability; the output is the event-free survival",
     "probability. Sister model for diarrhea from the same paper:",
     "modellib('Schmid_2021_nintedanib_diarrhea')."
@@ -68,7 +68,7 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Scales the drug-effect slope by (1 + e_sexf_slope) in females (Schmid 2021 Table 4 footnote: PH_Gender refers to females and is set to 0 for males). Acts only on the drug effect, so placebo females and males share the same hazard.",
+      notes = "Scales the drug-effect slope by (1 + cov_sexf_slope) in females (Schmid 2021 Table 4 footnote: PH_Gender refers to females and is set to 0 for males). Acts only on the drug effect, so placebo females and males share the same hazard.",
       source_name = "Gender"
     ),
     STUDY_INBUILD = list(
@@ -76,7 +76,7 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (TOMORROW, INPULSIS-1, INPULSIS-2 or SENSCIS)",
-      notes = "Scales the drug-effect slope by (1 + e_study_inbuild_slope) for INBUILD subjects (Schmid 2021 Table 4 footnote: PH_Study refers to INBUILD and is set to 0 for TOMORROW, INPULSIS and SENSCIS). The effect arises from the 2014 central-laboratory ALT/AST reference ranges used for the INBUILD primary analysis; with the 2019 updated ranges it was no longer significant (Schmid 2021 Results and Discussion).",
+      notes = "Scales the drug-effect slope by (1 + cov_study_inbuild_slope) for INBUILD subjects (Schmid 2021 Table 4 footnote: PH_Study refers to INBUILD and is set to 0 for TOMORROW, INPULSIS and SENSCIS). The effect arises from the 2014 central-laboratory ALT/AST reference ranges used for the INBUILD primary analysis; with the 2019 updated ranges it was no longer significant (Schmid 2021 Results and Discussion).",
       source_name = "Study (PH_Study)"
     )
   )
@@ -155,9 +155,9 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
     label("Weibull shape factor gamma of the baseline hazard (unitless)") # Table 4: Shape factor gamma = 0.371 (RSE 11.2%)
     slope <- 0.579
     label("Log-linear drug-effect coefficient PH_Cpre on log(1 + CTROUGH), males in TOMORROW/INPULSIS/SENSCIS (unitless)") # Table 4: Log-linear coefficient of drug effect (male, TOMORROW, INPULSIS, SENSCIS) = 0.579 (RSE 21.8%)
-    e_sexf_slope <- 0.668
+    cov_sexf_slope <- 0.668
     label("Fractional increase of the drug-effect coefficient in females, PH_Gender (unitless)") # Table 4: Gender on log-linear coefficient (female) = 0.668 (RSE 34.1%)
-    e_study_inbuild_slope <- 0.328
+    cov_study_inbuild_slope <- 0.328
     label("Fractional increase of the drug-effect coefficient in INBUILD subjects, PH_Study (unitless)") # Table 4: Study on log-linear coefficient (INBUILD) = 0.328 (RSE 36.6%)
 
     # The source likelihood is the time-to-event density; this placeholder
@@ -173,7 +173,7 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
     # Table 4 equations: h(t) = lambda * f(Cpre,ss) * gamma * t^(gamma - 1),
     # f(Cpre,ss) = exp(PH_Cpre * log(1 + Cpre,ss) * (1 + PH_Gender) * (1 + PH_Study)).
     drug_eff <- exp(slope * log(1 + CTROUGH) *
-      (1 + e_sexf_slope * SEXF) * (1 + e_study_inbuild_slope * STUDY_INBUILD))
+      (1 + cov_sexf_slope * SEXF) * (1 + cov_study_inbuild_slope * STUDY_INBUILD))
 
     # The offset keeps t^(gamma - 1) finite at t = 0 (gamma < 1). It removes
     # lambda * f * del^gamma from the cumulative hazard, which is why it is this

@@ -63,11 +63,11 @@ parameters and structural equations.
 | `lvc` (V1, reference 65 kg FFM, HD) | `log(3864.2)` mL | Jaspers 2022 Table 2 (RSE 0.3%) |
 | `lq` (Q, reference 65 kg FFM, HD) | `log(7.1)` mL/min | Jaspers 2022 Table 2 (RSE 16.4%) |
 | `lvp` (V2, reference 65 kg FFM) | `log(34554.7)` mL | Jaspers 2022 Table 2 (RSE 18.1%) |
-| `e_ffm_cl_q` (allometric exponent on CL, Q) | `fixed(0.75)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
-| `e_ffm_vc_vp` (allometric exponent on V1, V2) | `fixed(1)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
-| `e_rrt_hdf_status_cl_q` (HDF on CL and Q) | `1.42` (+142%) | Jaspers 2022 Table 2 (proportional, RSE 15.9%) |
-| `e_rrt_hdf_status_vc` (HDF on V1) | `0.31` (+31%) | Jaspers 2022 Table 2 (proportional, RSE 39.0%) |
-| `e_filt_sa_small_cl` (F6HPS dialyzer on CL) | `-0.54` (-54%) | Jaspers 2022 Table 2 (proportional, RSE 42.9%) |
+| `cov_ffm_cl_q` (allometric exponent on CL, Q) | `fixed(0.75)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
+| `cov_ffm_vc_vp` (allometric exponent on V1, V2) | `fixed(1)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
+| `cov_rrt_hdf_status_cl_q` (HDF on CL and Q) | `1.42` (+142%) | Jaspers 2022 Table 2 (proportional, RSE 15.9%) |
+| `cov_rrt_hdf_status_vc` (HDF on V1) | `0.31` (+31%) | Jaspers 2022 Table 2 (proportional, RSE 39.0%) |
+| `cov_filt_sa_small_cl` (F6HPS dialyzer on CL) | `-0.54` (-54%) | Jaspers 2022 Table 2 (proportional, RSE 42.9%) |
 | `etalcl` variance | `0.57` (87.4% CV) | Jaspers 2022 Table 2 (RSE 46.8%, shrinkage 11.8%) |
 | `etalvc` variance | `0.07` (28.2% CV) | Jaspers 2022 Table 2 (RSE 29.4%, shrinkage 12.5%) |
 | `cov(etalcl, etalvc)` | `0.10` (r = 0.5) | Jaspers 2022 Table 2 (RSE 35.5%) |

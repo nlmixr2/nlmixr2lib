@@ -130,7 +130,7 @@ Soenen_2022_secukinumab <- function() {
   ini({
     # Equation 1 and Supplementary Table S2, Pharmacokinetic model (Final model, OFV = 736.1)
     lc0 <- log(39.1); label("Typical secukinumab trough concentration at Week 24 for BMI 27.1 kg/m^2 (mg/L)") # Equation 1 and Table S2, Final model Intercept = 39.1 mg/L (6.6% RSE; bootstrap median 39.4, 95% CI 34.4-44.9)
-    e_bmi_c0 <- -0.785; label("Power exponent of BMI/27.1 on Week-24 secukinumab trough concentration (unitless)") # Equation 1 and Table S2, Final model 'BMI on intercept' = -0.785 (32.7% RSE; bootstrap median -0.780, 95% CI -1.33 to -0.330)
+    cov_bmi_c0 <- -0.785; label("Power exponent of BMI/27.1 on Week-24 secukinumab trough concentration (unitless)") # Equation 1 and Table S2, Final model 'BMI on intercept' = -0.785 (32.7% RSE; bootstrap median -0.780, 95% CI -1.33 to -0.330)
     slope <- -0.034; label("Linear rate of change of steady-state secukinumab trough concentration over treatment duration (mg/(L*week))") # Equation 1 and Table S2, Final model Slope = -0.034 mg/L per week (53.5% RSE; bootstrap median -0.034, 95% CI -0.07 to -0.0005)
 
     # Log-normal IIV on the Week-24 intercept: CV = 26.5%, omega^2 = log(0.265^2 + 1) = 0.06787
@@ -143,7 +143,7 @@ Soenen_2022_secukinumab <- function() {
   model({
     # Equation 1: TC_{i,j} = -0.034 * (time - 24) + 39.1 * (BMI / 27.1)^(-0.785) * exp(eta_i)
     # Valid during maintenance therapy from Week 24 onwards (time in weeks).
-    c0 <- exp(lc0 + etalc0) * (BMI / 27.1)^e_bmi_c0
+    c0 <- exp(lc0 + etalc0) * (BMI / 27.1)^cov_bmi_c0
     Cc <- slope * (time - 24) + c0
     Cc ~ prop(propSd)
   })

@@ -54,7 +54,7 @@ Chia_2022_anifrolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (IFNGS-high)",
-      notes = "1 = IFNGS-high at screening (reference category, factor on linear CL = 1); 0 = IFNGS-low (linear CL multiplied by e_ifngslow_cl = 0.793). Carried from the upstream Almquist 2022 SLE popPK backbone. Chia 2022 fit the 21-IFNGS PD sub-model in IFNGS-high patients only (BGENE21_HIGH = 1).",
+      notes = "1 = IFNGS-high at screening (reference category, factor on linear CL = 1); 0 = IFNGS-low (linear CL multiplied by cov_ifngslow_cl = 0.793). Carried from the upstream Almquist 2022 SLE popPK backbone. Chia 2022 fit the 21-IFNGS PD sub-model in IFNGS-high patients only (BGENE21_HIGH = 1).",
       source_name = "BGENEFLG"
     )
   )
@@ -89,9 +89,9 @@ Chia_2022_anifrolumab <- function() {
     lkdeg         <- fixed(log(77.4));   label("IFNAR1 degradation and complex internalization rate; from Almquist 2022 (1/day)")      # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1 / Supplement: kdeg = kint = 77.4 d^-1
 
     # Upstream PK covariate and time-varying clearance parameters (Almquist 2022 Table 1)
-    e_ifngslow_cl <- fixed(0.793);       label("Multiplicative factor on linear CL for IFNGS-low; from Almquist 2022 (unitless)")      # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: F_IFNGS-low = 0.793
-    e_wt_cl       <- fixed(0.601);       label("Allometric power exponent of (WT/69.1) on CL; from Almquist 2022 (unitless)")          # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: BW on CL = 0.601
-    e_wt_vc       <- fixed(0.764);       label("Allometric power exponent of (WT/69.1) on Vc; from Almquist 2022 (unitless)")          # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: BW on Vc = 0.764
+    cov_ifngslow_cl <- fixed(0.793);       label("Multiplicative factor on linear CL for IFNGS-low; from Almquist 2022 (unitless)")      # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: F_IFNGS-low = 0.793
+    cov_wt_cl       <- fixed(0.601);       label("Allometric power exponent of (WT/69.1) on CL; from Almquist 2022 (unitless)")          # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: BW on CL = 0.601
+    cov_wt_vc       <- fixed(0.764);       label("Allometric power exponent of (WT/69.1) on Vc; from Almquist 2022 (unitless)")          # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: BW on Vc = 0.764
     cl_time_max   <- fixed(-0.155);      label("Maximal asymptotic change in log(CL) over time; from Almquist 2022 (unitless)")        # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: Tmax = -0.155
     lcl_t50       <- fixed(log(380));    label("Time to half-maximal change in log(CL); from Almquist 2022 (day)")                     # upstream Almquist_2022_anifrolumab; Almquist 2022 Table 1: TC50 = 380 days
 
@@ -127,13 +127,13 @@ Chia_2022_anifrolumab <- function() {
     wtref <- 69.1
 
     # 1. Derived covariate and time-varying clearance terms
-    f_ifngs <- e_ifngslow_cl^(1 - BGENE21_HIGH)
+    f_ifngs <- cov_ifngslow_cl^(1 - BGENE21_HIGH)
     cl_t50  <- exp(lcl_t50)
     f_emp   <- exp((cl_time_max + etacl_time_max) * t / (cl_t50 + t))
 
     # 2. Individual PK parameters
-    cl           <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^e_wt_cl * f_emp
-    vc           <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
+    cl           <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^cov_wt_cl * f_emp
+    vc           <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
     q            <- exp(lq)
     vp           <- exp(lvp)
     kss          <- exp(lkss)

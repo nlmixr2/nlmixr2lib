@@ -144,7 +144,7 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     # --- Stage 1 gut antibiotic exposure PK (inherited from Table S1) ---------
     lka <- fixed(log(0.99)); label("Apparent first-order gut antibiotic absorption rate constant; taken from Stage 1 (1/day)") # Table S1: ka = 0.99 /day (regressor in Stage 2 Text S2)
     lkel <- fixed(log(0.21)); label("Apparent first-order gut antibiotic elimination rate constant, ceftriaxone reference; taken from Stage 1 (1/day)") # Table S1: ke = 0.21 /day (regressor in Stage 2 Text S2)
-    e_trt_cefotaxime_kel <- fixed(1.57); label("Log-ratio effect of cefotaxime vs ceftriaxone on gut elimination rate; taken from Stage 1 (unitless)") # Table S1: beta_{ke,CTX} = 1.57 (regressor in Stage 2 Text S2)
+    cov_trt_cefotaxime_kel <- fixed(1.57); label("Log-ratio effect of cefotaxime vs ceftriaxone on gut elimination rate; taken from Stage 1 (unitless)") # Table S1: beta_{ke,CTX} = 1.57 (regressor in Stage 2 Text S2)
 
     # --- Baseline family abundances N0 (Table 1, log10 CFU/g) -----------------
     rbase_akk <- 8.97; label("Baseline fecal abundance of Akkermansiaceae (log10 CFU/g)") # Table 1: Akk. N0 = 8.97 (RSE 1.42%)
@@ -224,7 +224,7 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
   model({
     # 1. Stage 1 gut antibiotic exposure PK (Eqs. 2-3, Table S1)
     ka <- exp(lka)
-    kel <- exp(lkel + e_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)
+    kel <- exp(lkel + cov_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)
 
     if (time <= 0 || T_TRT <= 0) {
       cf <- 0

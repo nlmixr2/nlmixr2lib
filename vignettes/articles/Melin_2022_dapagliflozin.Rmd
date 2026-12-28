@@ -55,12 +55,12 @@ eGFR 88.5 mL/min/1.73 m^2 (33.1-179); 53.7% were female, 87.7% White,
 | `lvc` | 87 L | Table S2 |
 | `lvp` | 141 L | Table S2 |
 | `lq` | 12.3 L/h | Table S2 |
-| `e_wt_cl` (power) | 0.41 | Table S2 footnote d; Equation 2 |
-| `e_crcl_cl` (power) | 0.33 | Table S2 footnote d; Equation 2 |
-| `e_sexf_cl` (linear) | -0.14 | Table S2 footnote e; Equation 2 |
-| `e_wt_vc` (linear) | 0.00811 1/kg | Table S2 footnote e; Equation 3 |
-| `e_age_vc` (linear) | -0.00338 1/year | Table S2 footnote e; Equation 3 |
-| `e_sexf_vc` (linear) | -0.175 | Table S2 footnote e; Equation 3 |
+| `cov_wt_cl` (power) | 0.41 | Table S2 footnote d; Equation 2 |
+| `cov_crcl_cl` (power) | 0.33 | Table S2 footnote d; Equation 2 |
+| `cov_sexf_cl` (linear) | -0.14 | Table S2 footnote e; Equation 2 |
+| `cov_wt_vc` (linear) | 0.00811 1/kg | Table S2 footnote e; Equation 3 |
+| `cov_age_vc` (linear) | -0.00338 1/year | Table S2 footnote e; Equation 3 |
+| `cov_sexf_vc` (linear) | -0.175 | Table S2 footnote e; Equation 3 |
 | Reference WT, eGFR | 78.7 kg, 88.6 mL/min/1.73 m^2 | Figure 2 caption (reference individual) |
 | Reference age | 43 years | Table S1 median (not printed as a reference) |
 | `etalcl`, `etalvc`, `etalq` | 34.1, 16.6, 35.4 %CV | Table S2 |
@@ -202,8 +202,8 @@ read from Figure 2 by the maintainers.
 ```{r figure-2}
 p <- rxode2::rxode(mod)$theta
 auc_ratio <- function(WT = 78.7, CRCL = 88.6, SEXF = 0) {
-  1 / ((WT / 78.7)^p[["e_wt_cl"]] * (CRCL / 88.6)^p[["e_crcl_cl"]] *
-    (1 + p[["e_sexf_cl"]] * SEXF))
+  1 / ((WT / 78.7)^p[["cov_wt_cl"]] * (CRCL / 88.6)^p[["cov_crcl_cl"]] *
+    (1 + p[["cov_sexf_cl"]] * SEXF))
 }
 forest <- data.frame(
   Covariate = c(

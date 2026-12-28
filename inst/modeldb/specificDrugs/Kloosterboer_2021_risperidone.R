@@ -272,8 +272,8 @@ Kloosterboer_2021_risperidone <- function() {
     lcl_9oh <- log(5.19); label("Apparent clearance of 9-hydroxyrisperidone CLm/F at 70 kg (L/h)") # Table 2, 'CLM/F (L/h/70 kg)' = 5.19; bootstrap median 5.2 (90th percentile 4.6-5.7)
 
     # Allometric body-weight exponents (Table 2 footnote a; Covariate analysis)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F, Q/F, and CLm/F (unitless)") # Table 2 footnote a, 'exponent ... 0.75 for CL and Q'; Covariate analysis 'fixed exponents'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F, Vp/F, and Vcm/F (unitless)") # Table 2 footnote a, 'exponent 1 for V'; Covariate analysis 'fixed exponents'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F, Q/F, and CLm/F (unitless)") # Table 2 footnote a, 'exponent ... 0.75 for CL and Q'; Covariate analysis 'fixed exponents'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F, Vp/F, and Vcm/F (unitless)") # Table 2 footnote a, 'exponent 1 for V'; Covariate analysis 'fixed exponents'
 
     # Inter-patient variability (Table 2; omega^2 = log(1 + CV^2))
     etalcl ~ log(1 + 0.80^2)     # Table 2, 'IPV CL' = 80% (shrinkage 6%); bootstrap median 82% (66-103)
@@ -291,8 +291,8 @@ Kloosterboer_2021_risperidone <- function() {
 
   model({
     # 1. Derived covariate terms: allometric size scaling referenced to 70 kg
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual PK parameters
     tlag <- exp(ltlag)

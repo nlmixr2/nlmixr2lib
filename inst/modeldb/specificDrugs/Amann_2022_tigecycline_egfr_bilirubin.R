@@ -193,9 +193,9 @@ Amann_2022_tigecycline_egfr_bilirubin <- function() {
     lvp <- log(120); label("Peripheral volume of distribution (L)") # Table S3: Vp = 120 L (95% CI 102-144, RSE 8.84%)
 
     # Covariate effects -- Amann 2022 Supplementary Table S3 (Eq. 5-6)
-    e_crcl_cl <- 0.00492; label("Linear CKD-EPI eGFR slope on clearance centered at 68.8 mL/min/1.73 m^2 (1/(mL/min))") # Table S3: theta_CL-eGFR = 4.92e-3 (95% CI 2.48e-3 to 7.83e-3, RSE 27.8%); Eq. 5
-    e_tbili_cl <- -0.212; label("Power exponent of total bilirubin normalized to 2.64 mg/dL on clearance (unitless)") # Table S3: theta_CL-bilirubin printed 2.12e-1 (95% CI 3.09e-1 to 1.13e-1, RSE 23.7%); minus sign restored per Results text, Discussion, reversed CI ordering, and dose-reduction simulations; Eq. 5
-    e_wt_vc <- 0.0245; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S3: theta_Vc-WT = 2.45e-2 (95% CI 2.0e-2 to 2.8e-2, RSE 8.43%); Eq. 6
+    cov_crcl_cl <- 0.00492; label("Linear CKD-EPI eGFR slope on clearance centered at 68.8 mL/min/1.73 m^2 (1/(mL/min))") # Table S3: theta_CL-eGFR = 4.92e-3 (95% CI 2.48e-3 to 7.83e-3, RSE 27.8%); Eq. 5
+    cov_tbili_cl <- -0.212; label("Power exponent of total bilirubin normalized to 2.64 mg/dL on clearance (unitless)") # Table S3: theta_CL-bilirubin printed 2.12e-1 (95% CI 3.09e-1 to 1.13e-1, RSE 23.7%); minus sign restored per Results text, Discussion, reversed CI ordering, and dose-reduction simulations; Eq. 5
+    cov_wt_vc <- 0.0245; label("Linear body-weight slope on central volume centered at 80 kg (1/kg)") # Table S3: theta_Vc-WT = 2.45e-2 (95% CI 2.0e-2 to 2.8e-2, RSE 8.43%); Eq. 6
 
     # Inter-individual variability -- Amann 2022 Supplementary Table S3; log-normal omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.383^2) # Table S3: 'IIVCL [%]' = 38.3 (95% CI 31.4-45.8, RSE 19.4%); omega^2 = log(1 + CV^2)
@@ -212,9 +212,9 @@ Amann_2022_tigecycline_egfr_bilirubin <- function() {
 
     # Individual parameters (Amann 2022 Table S3, Eq. 5-6)
     cl <- exp(lcl + etalcl) *
-      (1 + e_crcl_cl * (CRCL - 68.8)) *
-      (tbili_mgdL / 2.64)^e_tbili_cl
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 80))
+      (1 + cov_crcl_cl * (CRCL - 68.8)) *
+      (tbili_mgdL / 2.64)^cov_tbili_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 80))
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

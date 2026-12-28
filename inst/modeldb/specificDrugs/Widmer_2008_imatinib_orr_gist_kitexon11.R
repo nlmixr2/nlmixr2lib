@@ -70,7 +70,7 @@ Widmer_2008_imatinib_orr_gist_kitexon11 <- function() {
     # at AUCu = 500 ug*h/L.
     logit_ref <- -0.371
     label("Logit of the probability of an objective response at AUCu = 500 ug*h/L (unitless)") # solved, not printed: response counts of Widmer 2008 Figure 2 caption over the digitised Figure 2 upper-left exposures, slope at the printed Table 2 value
-    e_aucu_imatinib_logit <- log(1.3)
+    cov_aucu_imatinib_logit <- log(1.3)
     label("Log odds ratio of an objective response per doubling of the unbound AUC (unitless)") # Table 2, Free exposure, Exon 11 mutation GIST, row printed against 'mut' (the AUCu regression): OR 1.3 (+-0.6), P = 0.621
     # The source likelihood is Bernoulli: no omega or sigma is estimated.
     # rxode2 needs an observation declaration, so the deterministic
@@ -82,7 +82,7 @@ Widmer_2008_imatinib_orr_gist_kitexon11 <- function() {
   model({
     # Log2 exposure centred at 500 ug*h/L.
     lauc <- log2(AUCU_IMATINIB / 500)
-    logit_orr <- logit_ref + e_aucu_imatinib_logit * lauc
+    logit_orr <- logit_ref + cov_aucu_imatinib_logit * lauc
     prob_orr <- expit(logit_orr)
 
     # Deterministic response probability; sample outcomes downstream with

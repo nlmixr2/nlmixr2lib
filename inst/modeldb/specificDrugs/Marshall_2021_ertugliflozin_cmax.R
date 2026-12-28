@@ -96,9 +96,9 @@ Marshall_2021_ertugliflozin_cmax <- function() {
 
   ini({
     lslope <- log(17.7); label("Typical Cmax increase per mg of dose, tablet fasted (ng/mL/mg)") # Table 2, Cmax full model: Slope = 17.7 (RSE 1.92%)
-    e_form_ertugliflozin_susp_slope <- 0.897; label("Fold change in slope for the oral suspension (unitless)") # Table 2, Cmax full model: Suspension = 0.897 (RSE 4.77%)
-    e_form_solution_slope <- 0.821; label("Fold change in slope for the oral solution (unitless)") # Table 2, Cmax full model: Solution = 0.821 (RSE 7.08%)
-    e_fed_slope <- 0.539; label("Fold change in slope with a light meal (unitless)") # Table 2, Cmax full model: Food (light meal) = 0.539 (RSE 8.09%)
+    cov_form_ertugliflozin_susp_slope <- 0.897; label("Fold change in slope for the oral suspension (unitless)") # Table 2, Cmax full model: Suspension = 0.897 (RSE 4.77%)
+    cov_form_solution_slope <- 0.821; label("Fold change in slope for the oral solution (unitless)") # Table 2, Cmax full model: Solution = 0.821 (RSE 7.08%)
+    cov_fed_slope <- 0.539; label("Fold change in slope with a light meal (unitless)") # Table 2, Cmax full model: Food (light meal) = 0.539 (RSE 8.09%)
 
     etalslope ~ fixed(0) # Methods, Random-Effects Model: SLPi = thetaSlope * exp(eta1,i); omega^2 not reported, held at zero
 
@@ -106,9 +106,9 @@ Marshall_2021_ertugliflozin_cmax <- function() {
   })
   model({
     slope <- exp(lslope + etalslope) *
-      e_form_ertugliflozin_susp_slope^FORM_ERTUGLIFLOZIN_SUSP *
-      e_form_solution_slope^FORM_SOLUTION *
-      e_fed_slope^FED
+      cov_form_ertugliflozin_susp_slope^FORM_ERTUGLIFLOZIN_SUSP *
+      cov_form_solution_slope^FORM_SOLUTION *
+      cov_fed_slope^FED
 
     # No intercept: the likelihood-ratio test did not support one for Cmax
     # (Methods, Structural Model: dOFV < 3.841).

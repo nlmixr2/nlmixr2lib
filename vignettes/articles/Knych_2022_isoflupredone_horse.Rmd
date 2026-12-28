@@ -52,7 +52,7 @@ TV <- list(
   vsyn_mL = exp(tv[["lv_synovial"]]),
   clsyn_mLh = exp(tv[["lcl_synovial"]]),
   kap = exp(tv[["lk_synovial_central"]]),
-  e_lps = tv[["e_lipopolysaccharide_challenge_k_synovial_central"]]
+  e_lps = tv[["cov_lipopolysaccharide_challenge_k_synovial_central"]]
 )
 str(TV)
 
@@ -84,7 +84,7 @@ weight-normalised, so the virtual horses below need only the LPS indicator.
 | `lv_synovial` (tvVsyn) | 557.5 mL | Table 3 |
 | `lcl_synovial` (tvCLsyn) | 22.5 mL/h | Table 3 (unit printed as 'ng*h/mL') |
 | `lk_synovial_central` (tvKap) | 0.077 1/h | Table 3; Results text |
-| `e_lipopolysaccharide_challenge_k_synovial_central` (dKapdLPS1) | 0.333 | Table 3; Methods "exponential function" |
+| `cov_lipopolysaccharide_challenge_k_synovial_central` (dKapdLPS1) | 0.333 | Table 3; Methods "exponential function" |
 | `propSd` (stdev0, plasma) | 0.249 | Table 3; Methods "Multiplicative residual error" |
 | `propSd_Csynovial` (stdev1, synovial fluid) | 0.584 | Table 3 |
 | Dosing: 8 mg into `synovial` | isoflupredone acetate | Methods "Instrumentation and drug administration" |

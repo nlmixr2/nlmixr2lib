@@ -224,13 +224,13 @@ Neant_2021_covid19_mortality <- function() {
     # reports hazard ratios; the log-hazard-ratio coefficients are their logs.
     # The baseline exponential rate lambda was estimated but not reported, so
     # it is held at 1/day and cumhaz_os / sur_os are RELATIVE (see Errata).
-    e_male_os <- log(2.55)
+    cov_male_os <- log(2.55)
     label("OS log-hazard-ratio coefficient for male gender (unitless)") # Table 2 Model F: male gender HR 2.55 (RSE 25.2%)
-    e_age65_os <- log(2.58)
+    cov_age65_os <- log(2.58)
     label("OS log-hazard-ratio coefficient for age >= 65 years (unitless)") # Table 2 Model F: age >= 65 y HR 2.58 (RSE 37.9%)
-    e_cpd_os <- log(2.31)
+    cov_cpd_os <- log(2.31)
     label("OS log-hazard-ratio coefficient for chronic pulmonary disease (unitless)") # Table 2 Model F: chronic pulmonary disease HR 2.31 (RSE 36.8%)
-    e_vl_os <- log(1.31)
+    cov_vl_os <- log(1.31)
     label("OS log-hazard-ratio coefficient per log10 viral load, nu (unitless)") # Table 2 Model F: viral load HR 1.31 per log10 copies/mL (RSE 17.0%)
     llambda_os <- fixed(log(1))
     label("Baseline overall-survival hazard rate lambda; NOT reported, held at 1/day (1/day)") # Methods: exponential baseline hazard with constant rate lambda; value not reported in paper or SI
@@ -291,10 +291,10 @@ Neant_2021_covid19_mortality <- function() {
     # absolute survival level is not (see vignette Errata).
     lambda_os <- exp(llambda_os)
     rel_hazard_os <- exp(
-      e_male_os * (1 - SEXF) +
-        e_age65_os * AGE_GE65 +
-        e_cpd_os * DIS_PULM_CHRONIC +
-        e_vl_os * log10_viral_load
+      cov_male_os * (1 - SEXF) +
+        cov_age65_os * AGE_GE65 +
+        cov_cpd_os * DIS_PULM_CHRONIC +
+        cov_vl_os * log10_viral_load
     )
     hazard_os <- lambda_os * rel_hazard_os
     d/dt(cumhaz_os) <- hazard_os

@@ -76,11 +76,11 @@ source"; Results, "Description of study data").
 | Base EC80, EC90 (checks) | 6.5, 7.8 ng/mg | Results, "Baseline EC50, EC80 and EC90 values" |
 | Adherence `tc50` (100%) | 4.5 ng/mg (3.5-7.6) | Results, "Effect of self-reported adherence"; Table 1 |
 | Adherence EC50 at 50% | 4.5 ng/mg (Table 1, Figure 2); 4.4 ng/mg (text) | Table 1; Results |
-| `e_adherence_vas_tc50` | 0 ng/mg/% | (4.5 - 4.5) / 50, Table 1 |
+| `cov_adherence_vas_tc50` | 0 ng/mg/% | (4.5 - 4.5) / 50, Table 1 |
 | Adherence `logit_slope` | -0.69 per ng/mg | Digitised, Figure 2 |
 | BMI `tc50` (normal) | 3.8 ng/mg (2.7-6.8) | Results, "Effect of BMI-for-age"; Table 1 |
-| `e_bmi_for_age_thin_tc50` | +1.7 ng/mg | Table 1 underweight EC50 5.5 minus 3.8 |
-| `e_bmi_for_age_overweight_tc50` | -0.3 ng/mg | Table 1 overweight EC50 3.5 minus 3.8 |
+| `cov_bmi_for_age_thin_tc50` | +1.7 ng/mg | Table 1 underweight EC50 5.5 minus 3.8 |
+| `cov_bmi_for_age_overweight_tc50` | -0.3 ng/mg | Table 1 overweight EC50 3.5 minus 3.8 |
 | BMI `logit_slope` | -0.76 per ng/mg | Digitised, Figure 3 (normal BMI-for-age curve) |
 | Placeholder residual | 0.001, fixed | Not from the source (Bernoulli likelihood) |
 

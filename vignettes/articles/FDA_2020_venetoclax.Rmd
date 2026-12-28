@@ -124,20 +124,20 @@ Applicant Population PK and Exposure-Response Analyses Report, Table 7).
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (`CL/F`) | `log(452)` L/day | Table 55, p. 228: `CL/F (L/day)` = 452 (RSE 3.10%, 95% CI 425-479) |
-| `e_conmed_cyp3a4_inh_mod_cl` | `0.814` | Table 55, p. 228: `theta CL/F,moderateCYP3Ainhibitor` = 0.814 (RSE 2.38%, 95% CI 0.776-0.852) |
-| `e_conmed_cyp3a4_inh_strong_cl` | `0.175` | Table 55, p. 228: `theta CL/F,strongCYP3Ainhibitor` = 0.175 (RSE 3.59%, 95% CI 0.163-0.187) |
-| `e_conmed_oatp1b_inh_cl` | `fixed(0.853)` | Table 55, p. 228: `theta CL/F,OATPinhibitor` = 0.853 (fixed) |
+| `cov_conmed_cyp3a4_inh_mod_cl` | `0.814` | Table 55, p. 228: `theta CL/F,moderateCYP3Ainhibitor` = 0.814 (RSE 2.38%, 95% CI 0.776-0.852) |
+| `cov_conmed_cyp3a4_inh_strong_cl` | `0.175` | Table 55, p. 228: `theta CL/F,strongCYP3Ainhibitor` = 0.175 (RSE 3.59%, 95% CI 0.163-0.187) |
+| `cov_conmed_oatp1b_inh_cl` | `fixed(0.853)` | Table 55, p. 228: `theta CL/F,OATPinhibitor` = 0.853 (fixed) |
 | `lvc` (`V2/F`) | `log(110)` L | Table 55, p. 228: `V2/F (L)` = 110 (RSE 12.2%, 95% CI 83.7-136) |
-| `e_sexf_vc` | `0.721` | Table 55, p. 228: `theta V2/F,Sex` = 0.721 (RSE 4.06%, 95% CI 0.664-0.778), footnote c (Reference Male) |
-| `e_dis_patient_vc` | `1.93` | Table 55, p. 228: `theta V2/F,patient` = 1.93 (RSE 10.3%, 95% CI 1.54-2.32), footnote d (Reference healthy volunteers in the prior) |
-| `e_conmed_azacitidine_vc` | `1.24` | Table 55, p. 228: `theta V2/F,AZA` = 1.24 (RSE 4.21%, 95% CI 1.14-1.34); Section 18.4.1 p. 230 (+24% V2/F) |
+| `cov_sexf_vc` | `0.721` | Table 55, p. 228: `theta V2/F,Sex` = 0.721 (RSE 4.06%, 95% CI 0.664-0.778), footnote c (Reference Male) |
+| `cov_dis_patient_vc` | `1.93` | Table 55, p. 228: `theta V2/F,patient` = 1.93 (RSE 10.3%, 95% CI 1.54-2.32), footnote d (Reference healthy volunteers in the prior) |
+| `cov_conmed_azacitidine_vc` | `1.24` | Table 55, p. 228: `theta V2/F,AZA` = 1.24 (RSE 4.21%, 95% CI 1.14-1.34); Section 18.4.1 p. 230 (+24% V2/F) |
 | `lka` (`Ka`) | `log(3.66)` 1/day | Table 55, p. 228: `Ka (1/day)` = 3.66 (RSE 3.25%, 95% CI 3.43-3.89) |
 | `lq` (`Q/F`) | `log(93.1)` L/day | Table 55, p. 228: `Q/F (L/day)` = 93.1 (RSE 5.16%, 95% CI 83.7-103) |
 | `lvp` (`V3/F`) | `log(115)` L | Table 55, p. 228: `V3/F (L)` = 115 (RSE 3.85%, 95% CI 106-124) |
 | `lfdepot` (`F1`) | `fixed(log(1))` | Table 55, p. 228: `F1` = 1 (fixed), footnote e (Reference low-fat meal) |
-| `e_dose_fdepot` | `-0.217` | Table 55, p. 228: `Dose nonlinearity (exponential)` = -0.217 (RSE 1.86%, 95% CI -0.225 to -0.209), footnote f (Reference 400 mg); power form `(DOSE/400)^(-0.217)` inherited from legacy model |
-| `e_race_asian_fdepot` | `1.67` | Table 55, p. 228: `theta F1,Asian` = 1.67 (RSE 4.95%, 95% CI 1.51-1.83); Section 18.4.1 p. 232 (+67% F1) |
-| `e_fed_fdepot` | `1.25` | Table 55, p. 228: `theta F1,fed` = 1.25 (RSE 3.35%, 95% CI 1.17-1.33), footnote g (fed without specification of fat-content) |
+| `cov_dose_fdepot` | `-0.217` | Table 55, p. 228: `Dose nonlinearity (exponential)` = -0.217 (RSE 1.86%, 95% CI -0.225 to -0.209), footnote f (Reference 400 mg); power form `(DOSE/400)^(-0.217)` inherited from legacy model |
+| `cov_race_asian_fdepot` | `1.67` | Table 55, p. 228: `theta F1,Asian` = 1.67 (RSE 4.95%, 95% CI 1.51-1.83); Section 18.4.1 p. 232 (+67% F1) |
+| `cov_fed_fdepot` | `1.25` | Table 55, p. 228: `theta F1,fed` = 1.25 (RSE 3.35%, 95% CI 1.17-1.33), footnote g (fed without specification of fat-content) |
 | `etalcl` | `0.179` | Table 55, p. 228: IIV `CL/F` variance = 0.179 (44.3% CV, RSE 6.54%, 95% CI 0.156-0.202) |
 | `etalvc` | `0.234` | Table 55, p. 228: IIV `V2/F` variance = 0.234 (51.3% CV, RSE 5.26%, 95% CI 0.210-0.258) |
 | `etalfdepot` | `0.0986` | Table 55, p. 228: IIV `F1` variance = 0.0986 (32.2% CV, RSE 9.42%, 95% CI 0.0804-0.117) |

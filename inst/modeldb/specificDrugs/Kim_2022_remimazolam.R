@@ -190,7 +190,7 @@ Kim_2022_remimazolam <- function() {
     lec50 <- log(0.632)
     label("Remimazolam Ce50,ROR intercept at age 0 (ug/mL)") # Kim 2022 Table 3 Final model: theta1 = 0.632 (RSE 9.7%), bootstrap 0.637 (0.50-0.841)
 
-    e_age_ec50 <- -0.205
+    cov_age_ec50 <- -0.205
     label("Linear age slope on Ce50,ROR per 56 years (ug/mL)") # Kim 2022 Table 3 Final model: -theta2 = -0.205 (RSE 25.5%), bootstrap 0.201 (0.092-0.321)
 
     hill <- 32.3
@@ -240,7 +240,7 @@ Kim_2022_remimazolam <- function() {
     # 4. Individual PD parameter Ce50,ROR (ug/mL) with linear age effect
     #    and log-normal IIV (Kim 2022 Methods and Table 3 Final model).
     ref_age <- 56
-    ec50 <- (exp(lec50) + e_age_ec50 * (AGE / ref_age)) * exp(etalec50)
+    ec50 <- (exp(lec50) + cov_age_ec50 * (AGE / ref_age)) * exp(etalec50)
 
     # 5. Probability of recovery of responsiveness (Kim 2022 Eq. 1):
     #      P(ROR) = 1 - Ce^gamma / (Ce50^gamma + Ce^gamma)

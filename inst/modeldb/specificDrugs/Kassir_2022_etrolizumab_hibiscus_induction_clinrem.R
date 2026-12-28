@@ -95,7 +95,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_clinrem <- function() {
         "0-12; entry criteria 6-12, observed 5.00-12.0). Enters the logit ",
         "linearly and centered at the HIBISCUS I/II induction median of ",
         "9.00 (Table S1; N = 429, mean 8.82, SD 1.43): ",
-        "e_mcs_clinrem * (SCORE_MAYO - 9.00). Statistically significant ",
+        "cov_mcs_clinrem * (SCORE_MAYO - 9.00). Statistically significant ",
         "(-0.486 log-odds per point, RSE 23%, P < 0.01); higher baseline ",
         "disease severity reduces the probability of remission (Figure 3)."
       ),
@@ -111,7 +111,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_clinrem <- function() {
         "CRP assay). Enters the logit linearly and centered at the ",
         "HIBISCUS I/II induction median of 3.20 mg/L (Table S1; N = 420, ",
         "mean 8.46, SD 16.2, range 0.200-193 mg/L): ",
-        "e_crp_clinrem * (CRP - 3.20). Not statistically significant in ",
+        "cov_crp_clinrem * (CRP - 3.20). Not statistically significant in ",
         "this cohort (RSE 360%), retained per the full covariate model."
       ),
       source_name = "CRP"
@@ -125,7 +125,7 @@ Kassir_2022_etrolizumab_hibiscus_induction_clinrem <- function() {
         "Prespecified potentially confounding baseline covariate. Enters ",
         "the logit linearly and centered at the HIBISCUS I/II induction ",
         "median of 42.0 g/L (Table S1; N = 429, mean 41.2, SD 4.35, ",
-        "range 23.0-56.0 g/L): e_alb_clinrem * (ALB - 42.0). Not ",
+        "range 23.0-56.0 g/L): cov_alb_clinrem * (ALB - 42.0). Not ",
         "statistically significant in this cohort (RSE 100%), retained ",
         "per the full covariate model."
       ),
@@ -205,15 +205,15 @@ Kassir_2022_etrolizumab_hibiscus_induction_clinrem <- function() {
     logite0 <- logit(0.0409); label("Logit of the probability of clinical remission at end of induction for the reference placebo patient (unitless)")  # Table S5: Intercept = 0.0409 (RSE 12%, P < 0.01), probability scale
 
     # ----- Exposure slope (log-odds per ug/mL) -----
-    e_ctrough_clinrem <- 0.322; label("Log-odds of clinical remission at end of induction per ug/mL of induction week-4 trough (unitless)")  # Table S5 'ER effect' = 0.322 (RSE 19%, P < 0.01); Table 1 prints truncated 0.32 (RSE 18.5%, P = 1.16e-07)
+    cov_ctrough_clinrem <- 0.322; label("Log-odds of clinical remission at end of induction per ug/mL of induction week-4 trough (unitless)")  # Table S5 'ER effect' = 0.322 (RSE 19%, P < 0.01); Table 1 prints truncated 0.32 (RSE 18.5%, P = 1.16e-07)
 
     # ----- Full covariate model effects on the logit -----
-    e_fecal_clinrem        <- -0.0254; label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 1450 ug/g (unitless)")  # Table S5 'FeCal effect' = -0.0254 (RSE 160%)
-    e_mcs_clinrem          <- -0.486;  label("Log-odds shift per baseline Mayo Clinic Score point above 9.00 (unitless)")                       # Table S5 'MCS effect' = -0.486 (RSE 23%, P < 0.01)
-    e_crp_clinrem          <-  0.00403; label("Log-odds shift per mg/L of baseline CRP above 3.20 mg/L (unitless)")                             # Table S5 'CRP effect' = 0.00403 (RSE 360%)
-    e_alb_clinrem          <-  0.0389; label("Log-odds shift per g/L of baseline albumin above 42.0 g/L (unitless)")                            # Table S5 'Albumin effect' = 0.0389 (RSE 100%)
-    e_smokeformer_clinrem  <-  0.496;  label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S5 'Previous smoker' = 0.496 (RSE 60%)
-    e_smokecurrent_clinrem <- -0.103;  label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S5 'Current smoker' = -0.103 (RSE 600%)
+    cov_fecal_clinrem        <- -0.0254; label("Log-odds shift per 1000 ug/g (1 mg/g) of baseline fecal calprotectin above 1450 ug/g (unitless)")  # Table S5 'FeCal effect' = -0.0254 (RSE 160%)
+    cov_mcs_clinrem          <- -0.486;  label("Log-odds shift per baseline Mayo Clinic Score point above 9.00 (unitless)")                       # Table S5 'MCS effect' = -0.486 (RSE 23%, P < 0.01)
+    cov_crp_clinrem          <-  0.00403; label("Log-odds shift per mg/L of baseline CRP above 3.20 mg/L (unitless)")                             # Table S5 'CRP effect' = 0.00403 (RSE 360%)
+    cov_alb_clinrem          <-  0.0389; label("Log-odds shift per g/L of baseline albumin above 42.0 g/L (unitless)")                            # Table S5 'Albumin effect' = 0.0389 (RSE 100%)
+    cov_smokeformer_clinrem  <-  0.496;  label("Log-odds shift for former vs never smokers (unitless)")                                           # Table S5 'Previous smoker' = 0.496 (RSE 60%)
+    cov_smokecurrent_clinrem <- -0.103;  label("Log-odds shift for current vs never smokers (unitless)")                                          # Table S5 'Current smoker' = -0.103 (RSE 600%)
 
     # ----- No between-subject variability, no residual error -----
     # Source likelihood is Bernoulli; placeholder additive SD satisfies
@@ -228,13 +228,13 @@ Kassir_2022_etrolizumab_hibiscus_induction_clinrem <- function() {
     # shifts are relative to never smoker (Table S2 mode).
     logit_clinrem <-
       logite0 +
-      e_ctrough_clinrem * CTROUGH +
-      e_fecal_clinrem * (SCORE_CALPRO - 1450) / 1000 +
-      e_mcs_clinrem * (SCORE_MAYO - 9.00) +
-      e_crp_clinrem * (CRP - 3.20) +
-      e_alb_clinrem * (ALB - 42.0) +
-      e_smokeformer_clinrem * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
-      e_smokecurrent_clinrem * SMOKE_CURRENT
+      cov_ctrough_clinrem * CTROUGH +
+      cov_fecal_clinrem * (SCORE_CALPRO - 1450) / 1000 +
+      cov_mcs_clinrem * (SCORE_MAYO - 9.00) +
+      cov_crp_clinrem * (CRP - 3.20) +
+      cov_alb_clinrem * (ALB - 42.0) +
+      cov_smokeformer_clinrem * (1 - SMOKE_NEVER - SMOKE_CURRENT) +
+      cov_smokecurrent_clinrem * SMOKE_CURRENT
 
     prob_clinrem <- expit(logit_clinrem)
 

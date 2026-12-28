@@ -106,9 +106,9 @@ Marshall_2021_ertugliflozin_auc <- function() {
   ini({
     lslope <- log(94.1); label("Typical AUC increase per mg of dose, tablet fasted (ng*h/mL/mg)") # Table 2, AUC full model: Slope = 94.1 (RSE 1.76%)
     e0 <- -33.7; label("Intercept: typical AUC at a dose of zero (ng*h/mL)") # Table 2, AUC full model: Intercept = -33.7 (RSE 33.2%)
-    e_form_ertugliflozin_susp_slope <- 1.04; label("Fold change in slope for the oral suspension (unitless)") # Table 2, AUC full model: Suspension = 1.04 (RSE 3.44%)
-    e_form_solution_slope <- 1.16; label("Fold change in slope for the oral solution (unitless)") # Table 2, AUC full model: Solution = 1.16 (RSE 6.35%)
-    e_fed_slope <- 0.896; label("Fold change in slope with a light meal (unitless)") # Table 2, AUC full model: Food (light meal) = 0.896 (RSE 4.98%)
+    cov_form_ertugliflozin_susp_slope <- 1.04; label("Fold change in slope for the oral suspension (unitless)") # Table 2, AUC full model: Suspension = 1.04 (RSE 3.44%)
+    cov_form_solution_slope <- 1.16; label("Fold change in slope for the oral solution (unitless)") # Table 2, AUC full model: Solution = 1.16 (RSE 6.35%)
+    cov_fed_slope <- 0.896; label("Fold change in slope with a light meal (unitless)") # Table 2, AUC full model: Food (light meal) = 0.896 (RSE 4.98%)
 
     etalslope ~ fixed(0) # Methods, Random-Effects Model: SLPi = thetaSlope * exp(eta1,i); omega^2 not reported, held at zero
 
@@ -116,9 +116,9 @@ Marshall_2021_ertugliflozin_auc <- function() {
   })
   model({
     slope <- exp(lslope + etalslope) *
-      e_form_ertugliflozin_susp_slope^FORM_ERTUGLIFLOZIN_SUSP *
-      e_form_solution_slope^FORM_SOLUTION *
-      e_fed_slope^FED
+      cov_form_ertugliflozin_susp_slope^FORM_ERTUGLIFLOZIN_SUSP *
+      cov_form_solution_slope^FORM_SOLUTION *
+      cov_fed_slope^FED
 
     AUC <- e0 + slope * DOSE
     AUC ~ add(addSd)

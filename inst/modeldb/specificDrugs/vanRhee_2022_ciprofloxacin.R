@@ -168,7 +168,7 @@ vanRhee_2022_ciprofloxacin <- function() {
 
     # Haematological-patient correction factor on MTT (Methods Eq. 2,
     # theta_haem = theta_control * theta_correction).
-    e_heme_malig_mtt <- 2.07
+    cov_heme_malig_mtt <- 2.07
     label("Multiplicative factor on mean transit time for haematological patients (unitless)") # Table 2 Relative MTT Haematological patients 2.07 (RSE 14.8%); footnote a 0.317 * 2.07 = 0.656 h
 
     # IIV. Table 2 reports CV% = sqrt(exp(omega^2) - 1) (footnote b), so
@@ -194,7 +194,7 @@ vanRhee_2022_ciprofloxacin <- function() {
     fdepot <- exp(lfdepot)
     ntr <- exp(lntr)
     # MTT is 2.07-fold longer in haematological patients (Table 2 footnote a).
-    mtt <- exp(lmtt + etalmtt) * e_heme_malig_mtt^DIS_HEME_MALIG
+    mtt <- exp(lmtt + etalmtt) * cov_heme_malig_mtt^DIS_HEME_MALIG
 
     kel <- cl / vc
     k12 <- q / vc
