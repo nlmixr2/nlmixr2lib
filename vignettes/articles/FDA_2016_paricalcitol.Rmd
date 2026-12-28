@@ -1,0 +1,407 @@
+---
+title: "Paricalcitol (FDA 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paricalcitol (FDA 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2016_paricalcitol")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA pediatric Clinical Pharmacology review of ZEMPLAR capsules, NDA 21-606 (PDF, 27 pp.)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/29_21606%20paricalcitol%20clinpharm%20prea.pdf)
+
+This population pharmacokinetic (PopPK) model was fitted by the **sponsor**
+(Abbott Laboratories / AbbVie) to the pooled pediatric studies M10-149 and
+M11-612, and is printed in review Section 3.2.1 ("Applicant's Population PK
+Analysis", Table 6, PDF p. 15). The FDA reviewers (S.W. Johnny Lau, Lian Ma,
+Nitin Mehrotra, Jayabharathi Vaidyanathan; signed September 19, 2016) state
+that they "were able to confirm the applicant's analysis and generated similar
+GOF plots"; they did not fit a model of their own. The sponsor used the same
+two-compartment structure it had developed for the original adult approval of
+the capsules, re-estimated on the pediatric data.
+
+Drugs@FDA files this review under NDA 020819 (ZEMPLAR injection, first
+approved April 17, 1998), but the document itself is the 2016 review of the
+capsule application NDA 21-606. The model is named for the year of the review.
+
+No other paricalcitol model is in `nlmixr2lib`.
+
+## What the review prints but this package does not carry
+
+Section 3.2.2 also prints the sponsor's pediatric exposure-response model
+(indirect-response models for serum iPTH, calcium and phosphorus, Table 7, PDF
+p. 18). Its parameter values are printed, but its equations are not: the
+review shows only a box diagram (Figure 9) and refers to the adult model of
+Noertersheuser et al. (*J Clin Pharmacol* 2012;52:1162-73,
+[doi:10.1177/0091270011412966](https://doi.org/10.1177/0091270011412966)).
+The form of the three Emax drug effects, the calcium-on-iPTH feedback
+function governed by `CC`, the loss rates of calcium and phosphorus, and the
+centring values of the screening-concentration covariates in the pediatric fit
+are not stated in the review. That model is therefore not included here; it
+can be added once the equations are read from the adult publication.
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Fifty-six patients 10 to 17 years of age contributed PK data (review Table 5):
+
+* Study M10-149 (N = 43), CKD Stages 3 and 4. Part 1: a single 3 ug dose of
+  paricalcitol capsules 30 minutes after breakfast, with serial plasma samples
+  from predose to 48 hours (12 patients). Part 2: 1 ug three times weekly
+  (TIW) for at least 24 weeks, with samples at Weeks 4, 8, 12, 16, 20 and 24.
+* Study M11-612 (N = 13), CKD Stage 5 on hemodialysis or peritoneal dialysis.
+  Starting dose baseline iPTH (pg/mL)/120 ug TIW, titrated to keep iPTH
+  between 150 and 300 pg/mL (at most 16 ug TIW) for 12 weeks; samples at
+  Weeks 2, 4, 6, 8, 10 and 12.
+
+Pooled demographics: weight 48.6 +/- 15.6 kg (median 46, range 27-108), age
+13.8 +/- 1.9 years, 37.5% female, 78.6% White. Baseline iPTH had a median of
+132 pg/mL in M10-149 and 833 pg/mL in M11-612.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: 2 compartments, first-order absorption, linear elimination | -- | Section 3.2.1 text, PDF p. 14 |
+| `lka` (fixed) | 14.7 /day | Table 6 'Ka (1/day)', footnote b |
+| `lcl` | 19.1 L/day | Table 6 'CL/F (L/day)' |
+| `lvc` | 22.9 L (male) | Table 6 'V2/F (L)'; text: 22.9 L males, 34.8 L females |
+| `lq` | 11.1 L/day | Table 6 'Q/F (L/day)' |
+| `lvp` | 182 L | Table 6 'V3/F' |
+| `e_sexf_vc` | 1.52 | Table 6 'SEX on V2/F' |
+| `e_wt_cl` (fixed) | 0.750 | Table 6 'WTKG on CL/F' |
+| `e_wt_vc` (fixed) | 1.00 | Table 6 'WTKG on V2/F' |
+| Weight reference | 46 kg | Table 5 median weight; text: +10 kg gives +15.9% CL/F and +21.7% V2/F |
+| `etalcl` | 0.115 (34.9 %CV) | Table 6 'IIV on CL' |
+| `propSd_Cc_study10149` | 0.204 | Table 6 'Proportional Error Term M10-149' |
+| `propSd_Cc_study11612` | 0.533 | Table 6 'Proportional Error Term M11-612' |
+| Single-dose NCA comparison | Cmax, AUCinf, CL/F, t1/2 | Table 2, PDF p. 7 |
+| Starting-dose AUC comparison | box plot | Figure 5, PDF p. 8 |
+
+The weight reference is not printed as a number, but the two percentages in
+the text fix it: (56/46)^0.75 = 1.159 and (56/46)^1 = 1.217. A 48 kg reference
+(the M11-612 median) would give 12.2% and 16.7% instead.
+
+```{r weight-reference-check}
+stopifnot(
+  abs((56 / 46)^0.75 - 1.159) < 0.001,
+  abs((56 / 46)^1 - 1.217) < 0.001,
+  abs(22.9 * 1.52 - 34.8) < 0.05,
+  abs(sqrt(exp(0.115) - 1) - 0.349) < 0.001
+)
+```
+
+# Typical-value profiles
+
+A single 3 ug dose (the M10-149 Part 1 dose) in a typical 46 kg male and
+female, with residual and between-subject variability removed.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- bind_rows(
+  data.frame(id = 1:2, time = 0, amt = 3, evid = 1, cmt = "depot"),
+  expand.grid(id = 1:2, time = seq(0, 3, by = 1 / 48)) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  mutate(WT = 46, SEXF = c(0, 1)[id], STUDY_M11612 = 0) |>
+  arrange(id, time, desc(evid))
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, typ_ev, keep = "SEXF"))
+typ$sex <- ifelse(typ$SEXF == 1, "Female", "Male")
+
+ggplot(typ, aes(time * 24, Cc, colour = sex)) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Paricalcitol (ng/mL)",
+    colour = NULL,
+    title = "Typical 46 kg patient, single 3 ug oral dose"
+  )
+```
+
+The terminal half-life of the fitted model is long (alpha and beta phases
+below), so most of the single-dose profile sampled over 48 hours lies in the
+distribution phase.
+
+```{r half-lives}
+p <- c(cl = 19.1, vc = 22.9, q = 11.1, vp = 182) # Table 6, typical 46 kg male
+k10 <- p[["cl"]] / p[["vc"]]
+k12 <- p[["q"]] / p[["vc"]]
+k21 <- p[["q"]] / p[["vp"]]
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+data.frame(
+  phase = c("alpha", "beta"),
+  `half-life (h)` = signif(log(2) / c(alpha, beta) * 24, 3),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+# Single 3 ug dose: comparison with the review's NCA
+
+Virtual cohort for M10-149 Part 1: 200 patients with CKD Stages 3 and 4,
+weight log-normal with the M10-149 mean and SD (48.5 +/- 14.5 kg) truncated to
+the observed range (30-108 kg), and 30.2% female (Table 5). Each receives a
+single 3 ug dose, and concentrations are taken on a dense grid from 0 to 48
+hours, the sampling window of Part 1.
+
+```{r nca-cohort}
+rxode2::rxSetSeed(20160919)
+set.seed(20160919)
+n_sub <- 200
+wt_mu <- log(48.5^2 / sqrt(48.5^2 + 14.5^2))
+wt_sd <- sqrt(log(1 + (14.5 / 48.5)^2))
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, wt_mu, wt_sd)), 30), 108),
+  SEXF = rbinom(n_sub, 1, 0.302),
+  STUDY_M11612 = 0
+)
+obs_h <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48)
+ev_sd <- bind_rows(
+  data.frame(id = cohort$id, time = 0, amt = 3, evid = 1, cmt = "depot"),
+  expand.grid(id = cohort$id, time = obs_h / 24) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  left_join(cohort, by = "id") |>
+  arrange(id, time, desc(evid))
+sim_sd <- as.data.frame(rxode2::rxSolve(mod, ev_sd, keep = c("WT", "SEXF")))
+sim_sd$time_h <- sim_sd$time * 24
+```
+
+```{r vpc-single}
+sim_sd |>
+  group_by(time_h) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time_h, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Paricalcitol (ng/mL)",
+    title = "Single 3 ug dose, CKD Stages 3 and 4 (median, 5th-95th percentile)"
+  )
+```
+
+NCA uses the individual predictions (`Cc`), with time in hours so the units
+match review Table 2.
+
+```{r nca}
+conc_df <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = "3 ug single dose") |>
+  select(id, time_h, Cc, treatment)
+dose_df <- data.frame(
+  id = cohort$id, time_h = 0, amt = 3, treatment = "3 ug single dose"
+)
+nca_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time_h | treatment + id)
+nca_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time_h | treatment + id)
+nca_int <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(nca_conc, nca_dose, intervals = nca_int)
+)
+nca_ind <- as.data.frame(nca_res)
+
+reference <- data.frame(
+  treatment = "3 ug single dose",
+  cmax = 0.14,
+  aucinf.obs = 3.12,
+  cl.obs = 1.04,
+  half.life = 16.54
+)
+simulated <- nca_ind |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "cl.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated, reference,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL", cl.obs = "L/h", half.life = "h"
+  )
+)
+knitr::kable(cmp, caption = "Mean simulated NCA vs review Table 2 (combined CKD Stages 3 and 4, n = 11, mean).")
+attr(cmp, "footnote")
+```
+
+The simulated half-life over the 48-hour window agrees with the review's
+16.5 hours; AUCinf is about 20% lower and CL/F about 25% higher. The simulated Cmax is
+about one third lower than the observed 0.14 ng/mL. The absorption rate
+constant was fixed rather than estimated (footnote b of Table 6), and most of
+the pooled data are sparse trough-like samples from Part 2 and M11-612, so
+the fit is not designed to recover the peak of the 11 serial profiles. The
+values are reported here as they come out of the model; none was adjusted.
+
+Both NCA estimates, the review's and the simulated one, extrapolate AUC from a
+48-hour profile using the distribution-phase slope. The model's true
+single-dose AUC, dose/CL, is larger (about 3.8 ng*h/mL for a 46 kg patient),
+because the long terminal phase lies beyond 48 hours.
+
+```{r nca-assert}
+med <- nca_ind |>
+  group_by(PPTESTCD) |>
+  summarise(m = median(PPORRES, na.rm = TRUE))
+med_of <- function(code) med$m[med$PPTESTCD == code]
+stopifnot(
+  # Centre of the cohort within a broad window of Table 2. A dose, unit or
+  # time-scale error (ug vs ng, day vs hour) moves these by an order of
+  # magnitude.
+  med_of("aucinf.obs") > 0.6 * 3.12, med_of("aucinf.obs") < 1.4 * 3.12,
+  med_of("half.life") > 0.7 * 16.54, med_of("half.life") < 1.4 * 16.54
+)
+```
+
+# Typical single-dose AUC equals dose/CL
+
+The model is linear, so the AUC to infinity of a typical patient equals
+dose/(CL/F). This compares a long deterministic solve against that closed
+form; both sides use the same parameters, so the bound is tight.
+
+```{r closed-form}
+long_ev <- bind_rows(
+  data.frame(id = 1, time = 0, amt = 3, evid = 1, cmt = "depot"),
+  data.frame(
+    id = 1,
+    time = c(seq(0, 2, by = 1 / 96), seq(2.1, 400, by = 0.1)),
+    amt = 0, evid = 0, cmt = "central"
+  )
+) |>
+  mutate(WT = 46, SEXF = 0, STUDY_M11612 = 0)
+long_sim <- as.data.frame(rxode2::rxSolve(mod_typ, long_ev))
+auc_num <- sum(diff(long_sim$time) *
+  (head(long_sim$Cc, -1) + tail(long_sim$Cc, -1)) / 2) # ng*day/mL
+auc_closed <- 3 / 19.1 # ug / (L/day) = ng*day/mL
+c(numerical = auc_num, closed_form = auc_closed)
+stopifnot(abs(auc_num / auc_closed - 1) < 0.01)
+```
+
+# Starting dose in CKD Stage 5: comparison with review Figure 5
+
+Review Figure 5 (the reviewers' analysis, PDF p. 8) shows predicted AUC
+(ng*h/mL) after the proposed pediatric starting dose, baseline iPTH/120 ug,
+for the 13 M11-612 patients. The box plot was digitised by the maintainers:
+median about 4.7, mean about 6.6, interquartile range about 3.0 to 9.0.
+
+The virtual cohort has 200 CKD Stage 5 patients with weight log-normal around
+the M11-612 mean and SD (49.0 +/- 19.7 kg, range 27-97 kg), 61.5% female, and
+baseline iPTH log-normal around the M11-612 median of 833 pg/mL (range
+249-1610). The dose is iPTH/120 rounded to whole micrograms (capsules are 1
+and 2 ug), at least 1 ug. Because the model is linear, the steady-state AUC
+over one dosing interval equals dose/(CL/F) for each patient.
+
+```{r figure5}
+rxode2::rxSetSeed(612)
+set.seed(612)
+wt5_mu <- log(49^2 / sqrt(49^2 + 19.7^2))
+wt5_sd <- sqrt(log(1 + (19.7 / 49)^2))
+ckd5 <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, wt5_mu, wt5_sd)), 27), 97),
+  SEXF = rbinom(n_sub, 1, 0.615),
+  STUDY_M11612 = 1,
+  ipth = pmin(pmax(exp(rnorm(n_sub, log(833), 0.42)), 249), 1610)
+) |>
+  mutate(dose = pmax(1, round(ipth / 120)))
+ev5 <- bind_rows(
+  data.frame(id = ckd5$id, time = 0, amt = ckd5$dose, evid = 1, cmt = "depot"),
+  data.frame(id = ckd5$id, time = 1, amt = 0, evid = 0, cmt = "central")
+) |>
+  left_join(select(ckd5, -dose), by = "id") |>
+  arrange(id, time, desc(evid))
+sim5 <- as.data.frame(rxode2::rxSolve(mod, ev5, keep = c("WT")))
+auc5 <- sim5 |>
+  select(id, cl) |>
+  distinct() |>
+  left_join(select(ckd5, id, dose), by = "id") |>
+  mutate(auc = dose / (cl / 24)) # ug / (L/h) = ng*h/mL
+
+fig5 <- data.frame(
+  source = c("Review Figure 5 (digitised)", "Model, dose/(CL/F)"),
+  median = c(4.7, median(auc5$auc)),
+  mean = c(6.6, mean(auc5$auc)),
+  q25 = c(3.0, unname(quantile(auc5$auc, 0.25))),
+  q75 = c(9.0, unname(quantile(auc5$auc, 0.75)))
+)
+fig5 |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Source" = source, "Median" = median, "Mean" = mean,
+    "25th percentile" = q25, "75th percentile" = q75
+  ) |>
+  knitr::kable(caption = "Predicted AUC (ng*h/mL) at the iPTH/120 starting dose, pediatric CKD Stage 5.")
+
+ggplot(auc5, aes(x = "Model", y = auc)) +
+  geom_boxplot() +
+  geom_hline(yintercept = 4.7, linetype = "dashed") +
+  labs(
+    x = NULL, y = "AUC (ng*h/mL)",
+    title = "Starting-dose AUC; dashed line = review Figure 5 median"
+  )
+```
+
+The model's median dose/(CL/F) is close to twice the reviewers' median. The review does not state how the AUC in Figure 5 was
+computed (which interval, which doses, whether the individual post-hoc
+clearances of the 13 patients were used), so the difference cannot be traced
+to a specific cause. It is reported, not reconciled; the Table 6 estimates
+were not changed.
+
+# Assumptions and deviations
+
+* **Residual error read as standard deviations.** Table 6 prints the two
+  proportional error terms (0.204 and 0.533) with standard errors, while the
+  between-subject variance beside them is printed with its %CV. The error
+  terms are read as proportional SDs (20.4% and 53.3%), the usual output when
+  the error magnitude is estimated as a THETA. If they were variances, the SDs
+  would be 45% and 73%. The choice affects only simulated observations, not
+  the typical profiles or the NCA above (which use `Cc`).
+* **Weight reference 46 kg**, fixed by the review's percentage statements (see
+  Source trace). The text calls 46 kg the median of Study M11-612, while Table
+  5 gives 46 kg as the median of M10-149 and of the pooled population and
+  48 kg for M11-612; the percentages agree only with 46 kg.
+* **Sex effect.** `SEX on V2/F` = 1.52 is applied as a multiplier for females,
+  consistent with the review's 22.9 L (males) and 34.8 L (females). The
+  reviewers note there is no physiological explanation for it and attribute it
+  to unequal sampling designs and sex ratios between the two studies.
+* **Study indicator.** `STUDY_M11612` selects only the residual error; it
+  carries no PK effect. CKD stage was screened and not retained.
+* **Units.** Doses in ug and concentrations in ng/mL (ug/L); time in days, as
+  in Table 6.
+* **Virtual cohorts.** Weight is log-normal with the reported mean and SD,
+  truncated to the reported range; sex follows the reported percentages.
+  Baseline iPTH in the Stage 5 cohort is log-normal around the reported median
+  with a spread chosen to cover the reported range; the rounding of the
+  starting dose to whole micrograms is the maintainers' assumption.
+* **Exposure-response model not included**, because its equations are not in
+  the review (see "What the review prints but this package does not carry").

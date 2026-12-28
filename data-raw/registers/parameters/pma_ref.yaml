@@ -1,0 +1,9 @@
+names:
+- pma_ref
+type: paper-named-param
+role: Reference postmenstrual age.
+example_models:
+- Li_2025_amikacin.R
+- Nava_2018_busulfan.R
+gloss: canonical reference postmenstrual age
+section: Paper-named mechanistic parameters

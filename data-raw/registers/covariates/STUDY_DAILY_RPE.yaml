@@ -1,0 +1,31 @@
+names:
+- STUDY_DAILY_RPE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Daily RPE study (NCT00814671), the open-label two-stage
+  activity-safety trial in which 450 or 600 mg rifapentine daily replaced 600 mg rifampin
+  during the intensive phase of standard tuberculosis therapy in the Western Cape,
+  South Africa; 0 = record from RIFAQUIN (ISRCTN44153044), the phase III trial whose
+  continuation-phase arms gave 1,200 mg rifapentine once weekly or 900 mg twice weekly
+  at sites in the Western Cape, Gauteng and Harare, and which is the other trial pooled
+  into the same analysis. Per-record (study-fixed) binary indicator.
+reference_category: 0 (RIFAQUIN).
+example_models: Francis_2019_rifapentine.R
+notes: 'The indicator is a **proxy for concomitant food intake**, not an intrinsic
+  trial effect, and the source says so directly: RIFAQUIN gave every dose with 240
+  ml of water 15 min after a standardised light meal of two hard-boiled eggs with
+  bread, whereas Daily RPE advised patients to dose with food but neither standardised
+  the meal nor recorded what was eaten. Rifapentine absorption is strongly food-dependent
+  (33 to 86 percent increase in extent with a meal), so the 23.3 percent shift is
+  the largest covariate effect in the model and the Discussion treats it as evidence
+  for the importance of food-intake recommendations in programmatic use. A downstream
+  user simulating a fed cohort on a standardised meal should set this column to 0
+  regardless of which trial the rest of the covariates came from. The column is partially
+  confounded with dose level and dosing frequency by design, since only RIFAQUIN contributed
+  900 and 1,200 mg arms and only Daily RPE contributed 450 and 600 mg arms; the separate
+  `DOSE_HIGH` indicator in the same model carries the 1,200-mg-once-weekly clearance
+  contrast. Sibling of the other `STUDY_<id>` members; scoped specific because the
+  reference category is this analysis''s own two-trial set.'
+gloss: canonical for the Daily RPE rifapentine trial cohort indicator
+section: Formulation / assay / study

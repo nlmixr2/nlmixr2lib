@@ -1,0 +1,48 @@
+names: AUC_GAMITHROMYCIN
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Gamithromycin total plasma or serum area under the concentration-time
+  curve over a 0-24 h exposure window (`AUC0-24` / `AUC24h`), used as the numerator
+  of the `fAUC0-24/MIC` or `AUC24h/MIC` PK/PD index in a closed-form antibacterial
+  exposure-response model without a structural PK layer. In vivo (Yang 2019), mouse
+  plasma protein binding was measured by ultrafiltration (27.2 +/- 1.8%, Table 2;
+  `fu = 0.728`), unbound plasma concentrations were analysed non-compartmentally (Table
+  3: `fAUC0-24` = 0.86, 2.37, 6.33 and 8.42 ug*h/mL after single SC doses of 1, 3,
+  6 and 9 mg/kg, corresponding to total `AUC0-24` of 1.18, 3.26, 8.70 and 11.57 ug*h/mL),
+  and the model multiplies `AUC_GAMITHROMYCIN` by `fu = 0.728` and divides by `MIC`.
+  In ex vivo designs (Zhou 2020), each piglet serum sample taken 0-96 h after a single
+  6 mg/kg IM dose holds one fixed concentration C for the 24 h incubation, so `AUC24h
+  = 24 h * C`. Units: ug*h/mL (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_GAMITHROMYCIN]]$units`
+  if a different exposure unit is reported.'
+example_models:
+- Yang_2019_gamithromycin_mouse.R
+- Zhou_2020_gamithromycin_pkpd_serum.R
+notes: 'Reference: set to 0 for untreated control records so the inhibitory term `Imax
+  * X / (IC50 + X)` vanishes and the predicted 24 h change reduces to `E0`. Specific
+  scope -- gamithromycin-specific and tied to the 0-24 h interval. Member of the registered
+  `AUC_<DRUG>` family with the full generic name spelled out (matching `AUC_NEMONOXACIN`
+  and `AUC_TILDIPIROSIN`). Split (absolute total plasma AUC plus `fu` and a separate
+  `MIC` covariate) rather than the ratio form `AUCMIC_GAMITHROMYCIN`, because Yang
+  2019 reports both the mouse plasma protein binding (27.2%, Table 2) and the challenge
+  strain''s mouse-serum MIC (0.15 ug/mL, Table 1, alongside six clinical isolates
+  NU01-NU06 at 0.075-0.15 ug/mL), and dividing the Table 3 single-dose `fAUC0-24`
+  values by 0.15 ug/mL (5.73, 15.8, 42.2 and 56.1 h) reproduces the four q24h points
+  on Figure 3. Reference: set to 0 for drug-free control serum so the sigmoid term
+  vanishes and the predicted 24 h change in log10 CFU/mL reduces to the control value
+  `e0`. Specific scope -- gamithromycin-specific. Member of the `AUC_<DRUG>` family
+  with the INN spelled out, as in `AUC_TULATHROMYCIN` and `AUC_CEFTIOFUR`. Follows
+  the `AUCMIC_TYLO` entry''s rule for choosing between the `AUC_<DRUG>` and ratio-carrying
+  `AUCMIC_<DRUG>` families: Zhou 2020 reports the challenge strain''s serum MIC (0.031
+  mg/L), and 24 * C / 0.031 reproduces the paper''s Figure 5 AUC24h/MIC axis from
+  the Figure 4b mean sample concentrations, so the absolute-AUC form plus a model
+  `mic` parameter is used. The index is **not** divided by 24 h.'
+gloss: canonical for 0-24 h gamithromycin plasma or serum AUC as the numerator of
+  an AUC0-24/MIC PK/PD index
+section: Drug exposure metrics
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- numerator of the PK/PD index `AUC24h/MIC` printed in Zhou 2020
+    Methods (In vitro and ex vivo antimicrobial activities and PK/PD modeling), Table
+    3 and the Figure 5 axis.'
+  from: bullet

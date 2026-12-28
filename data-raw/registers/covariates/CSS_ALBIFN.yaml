@@ -1,0 +1,38 @@
+names:
+- CSS_ALBIFN
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual average steady-state serum concentration (Cavg) of albinterferon
+  alfa-2b, carried as a per-subject exposure metric that drives a downstream exposure-response
+  model. Not an observation: it is derived from each patient''s Bayesian maximum a
+  posteriori PK parameter estimates as the cumulative AUC over the patient''s entire
+  dosing history divided by the treatment duration, so it reflects dose reductions
+  and early discontinuation. Member of the `CSS_<DRUG>` family alongside `CSS_RBV`
+  and `CSS_DFO`.'
+source_aliases:
+- alias: Cavg
+  note: '`Cavg` -- Riggs 2012 notation throughout Methods, Results, Table II, and
+    Figure 3.'
+  from: bullet
+example_models:
+- Riggs_2012_albinterferon_svr_gt1.R
+- Riggs_2012_albinterferon_svr_gt23.R
+- Riggs_2012_albinterferon.R
+notes: 'Reference: enters an exposure-response model as a centred linear term on the
+  logit scale, `e_css_albifn_logitsvr * (CSS_ALBIFN - 75)`. Reference value observed:
+  75 ng/mL (Riggs 2012, the hypothetical reference individual of Table II footnote
+  a). Riggs 2012 also computed a first-dose Cmax per patient but deliberately EXCLUDED
+  it from the SVR exposure-response, because albinterferon is an indirect antiviral
+  acting through receptor binding over time, which makes a time-averaged metric the
+  mechanistically relevant one (Methods p. 478); Cmax was retained only for the tabular
+  safety exposure-response. Do not substitute a Cmax column here. Observed medians
+  of the individual Cavg estimates were 62.7 ng/mL at 900 ug every 2 weeks and 83.0
+  ng/mL at 1200 ug every 2 weeks, and the whole-cohort quartile boundaries used for
+  the safety tabulation were 22.4 / 54.4 / 68.4 / 85.9 / 176 ng/mL. Specific scope
+  because the concentration scale is drug-specific; the `CSS_<DRUG>` family exists
+  precisely so that each drug''s steady-state exposure metric keeps its own column
+  rather than several drugs sharing an ambiguous bare `CSS`.'
+gloss: canonical for albinterferon alfa-2b average steady-state serum concentration
+  from an upstream PK fit
+section: Drug exposure metrics

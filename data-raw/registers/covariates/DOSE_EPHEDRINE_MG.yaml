@@ -1,0 +1,23 @@
+names:
+- DOSE_EPHEDRINE_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram dose of ephedrine taken with the modelled drug's dose, including
+  ephedrine delivered as a component of an herbal product (e.g. the ephedrine content
+  of the Ephedra-containing Korean herbal medicine Galgeuntang). 0 when no ephedrine
+  is co-administered.
+source_aliases:
+- alias: DOSE_EPD
+  note: '`DOSE_EPD` / `DOSEEPD` -- Tran 2020 equations 3-5, on a scale of 100 mg per
+    unit (back-solved from the paper''s Discussion; the model divides `DOSE_EPHEDRINE_MG`
+    by 100).'
+  from: bullet
+example_models: Tran_2020_acetaminophen.R
+notes: 'Reference: 0 mg (drug given alone). Values observed: 0 and 31.6 mg (12 Galgeuntang
+  tablets x 2.63 mg) in `Tran_2020_acetaminophen.R`. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. Distinct from [[TRT_EPHEDRINE]], a binary treatment indicator; use this
+  column when the model''s effect scales with the ephedrine amount.'
+gloss: canonical for the ephedrine dose co-administered with the modelled drug, in
+  milligrams
+section: Drug exposure metrics

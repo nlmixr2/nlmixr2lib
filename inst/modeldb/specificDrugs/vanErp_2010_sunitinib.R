@@ -102,7 +102,7 @@ vanErp_2010_sunitinib <- function() {
     #              constant, FIXED at log(2)/23 h^-1 from Greenblatt 2003
     #              [ref 27 of the paper], as stated in the Methods.
     # -----------------------------------------------------------------------
-    ldeltaF <- log(0.11);             label("Relative-F increment under full intestinal CYP3A4 inhibition (unitless)")  # Table 2 (Relative F 1.11; deltaF = 1.11 - 1 = 0.11)
+    ldeltaf <- log(0.11);             label("Relative-F increment under full intestinal CYP3A4 inhibition (unitless)")  # Table 2 (Relative F 1.11; deltaF = 1.11 - 1 = 0.11)
     lkdeg   <- fixed(log(log(2)/23)); label("Intestinal CYP3A4-activity recovery rate (1/h)")              # Methods (recovery half-life set to 23 h from Greenblatt 2003)
 
     # -----------------------------------------------------------------------
@@ -154,7 +154,7 @@ vanErp_2010_sunitinib <- function() {
     # CYP3A4 is inhibited, so the GJ effect is restricted to absorption).
     # -------------------------------------------------------------------
     kdeg   <- exp(lkdeg)
-    deltaF <- exp(ldeltaF)
+    deltaF <- exp(ldeltaf)
 
     d/dt(cyp3a4) <- kdeg * (1 - cyp3a4)
     cyp3a4(0)    <- 1

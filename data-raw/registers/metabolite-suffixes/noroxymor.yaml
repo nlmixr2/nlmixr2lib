@@ -1,0 +1,17 @@
+names:
+- noroxymor
+role: Noroxymorphone (N-desmethyloxymorphone), the secondary oxycodone metabolite
+  formed from noroxycodone (CYP2D6) and from oxymorphone (CYP3A4). A mu-opioid agonist
+  with poor blood-brain-barrier penetration. Used on `central_noroxymor`, `lkmet_noroxymor`
+  / `lkel_noroxymor` / `lvc_noroxymor`, `Cc_noroxymor` and `propSd_noroxymor` / `addSd_noroxymor`;
+  `kmet_noroxymor` names the formation step from its precursor `noroxycod`.
+source_aliases:
+- alias: METAB3
+  note: '`METAB3`, `NORMOR` -- the compartment and data-column names of the Agema
+    2021 control stream (Document S2).'
+  from: bullet
+example_models: Agema_2021_oxycodone.R
+notes: Same construction as `noroxycod`. Distinct from oxymorphone itself (the O-demethylated
+  CYP2D6 metabolite), which would take its own suffix.
+gloss: canonical noroxymorphone (N-desmethyloxymorphone) suffix
+section: Metabolite / sibling-drug / payload suffixes

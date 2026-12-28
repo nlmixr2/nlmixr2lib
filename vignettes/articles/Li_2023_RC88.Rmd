@@ -101,18 +101,18 @@ in every TGI model. `psi` is fixed at 20 and `lrbase_tumor` at 250 mm^3
 
 | Model | Parameter | OVCAR3 (S) | OVCAR3 (M) | H292 |
 |---|---|---|---|---|
-| Simeoni (Eq 1) | `ltumorExpGrowth` lambda0 (1/h) | 0.00519 | 0.00519 | 0.007 |
-| | `ltumorLinGrowth` lambda1 (mm^3/h) | 2.99 | 2.99 | 3.00 |
-| | `ldamageTransit` K1 (1/h) | 0.025 | 0.0266 | 0.0150 |
-| | `ldrugSlope` K2 (mL/ug/h) | 0.00277 | 0.00256 | 0.00174 |
+| Simeoni (Eq 1) | `ltumor_exp_growth` lambda0 (1/h) | 0.00519 | 0.00519 | 0.007 |
+| | `ltumor_lin_growth` lambda1 (mm^3/h) | 2.99 | 2.99 | 3.00 |
+| | `ldamage_transit` K1 (1/h) | 0.025 | 0.0266 | 0.0150 |
+| | `ldrug_slope` K2 (mL/ug/h) | 0.00277 | 0.00256 | 0.00174 |
 | Jumbe (Eq 3) | `lkgrow` Kgrow | 0.032 | -- | 0.042 |
-| | `ldamageTransit` 1/t (1/h) | 0.107 | -- | 0.027 |
-| | `lkmax` Kmax (unitless) | 5.51 | -- | 21.6 |
+| | `ldamage_transit` 1/t (1/h) | 0.107 | -- | 0.027 |
+| | `lkkill` Kmax (unitless) | 5.51 | -- | 21.6 |
 | | `lkc50` KC50 (ug/mL) | 21.3 | -- | 30.9 |
-| Hybrid (Eq 2) | `ltumorLinGrowth` Kgrow (mm^3/h) | 3.99 | 3.99 | 7.17 |
-| | `ltumorExpGrowth` KgEx (1/h) | 0.007 | 0.006 | 0.005 |
+| Hybrid (Eq 2) | `ltumor_lin_growth` Kgrow (mm^3/h) | 3.99 | 3.99 | 7.17 |
+| | `ltumor_exp_growth` KgEx (1/h) | 0.007 | 0.006 | 0.005 |
 | | `ltau` t (h) | 36.7 | 36.0 | 146 |
-| | `lkmax` Kmax (1/h) | 0.08 | 0.215 | 0.012 |
+| | `lkkill` Kmax (1/h) | 0.08 | 0.215 | 0.012 |
 | | `lkc50` KC50 (ug/mL) | 26.7 | 42.3 | 3.20 |
 | | `ltsmax` Emax (mm^3) | 4967 | 4967 | 57365 |
 
@@ -316,13 +316,13 @@ tsc_from_model <- function(model, study) {
   ini_df <- rxode2::rxode(readModelDb(paste0("Li_2023_RC88_", model, "_", study, "_mouse_tgi")))$iniDf
   p <- function(nm) exp(ini_df$est[ini_df$name == nm])
   switch(model,
-    simeoni = p("ltumorExpGrowth") / p("ldrugSlope"),
-    jumbe = p("lkgrow") * p("lkc50") / (p("ldamageTransit") * p("lkmax") - p("lkgrow")),
+    simeoni = p("ltumor_exp_growth") / p("ldrug_slope"),
+    jumbe = p("lkgrow") * p("lkc50") / (p("ldamage_transit") * p("lkkill") - p("lkgrow")),
     hybrid = {
       e <- 250
-      g <- p("ltumorExpGrowth") * (1 - e / p("ltsmax"))
-      sw <- (1 + (p("ltumorExpGrowth") / p("ltumorLinGrowth") * e)^20)^(1 / 20)
-      g * p("lkc50") / (p("lkmax") * sw - g)
+      g <- p("ltumor_exp_growth") * (1 - e / p("ltsmax"))
+      sw <- (1 + (p("ltumor_exp_growth") / p("ltumor_lin_growth") * e)^20)^(1 / 20)
+      g * p("lkc50") / (p("lkkill") * sw - g)
     }
   )
 }

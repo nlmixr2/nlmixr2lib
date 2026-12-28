@@ -1,0 +1,389 @@
+---
+title: "Autosomal-dominant Alzheimer's disease cognitive progression (Wang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Autosomal-dominant Alzheimer's disease cognitive progression (Wang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+# The model time is the estimated years from symptom onset (EYO), which is
+# negative before onset. The model has no ODE states, so where rxode2 would
+# initialise compartments is irrelevant; this setting only silences the
+# negative-time initialisation message.
+rxode2::rxSetIni0(FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2018_alzheimer_progression"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2018_alzheimer_progression"))$description`
+* Article: <https://doi.org/10.1002/sim.7811>
+
+Wang et al. developed a Bayesian semiparametric cognitive disease-progression
+model (DPM) for autosomal-dominant Alzheimer's disease (ADAD) and used it as
+the primary analysis of simulated DIAN-TU-like prevention trials. The
+cognitive composite $Y_{ij}$ of subject $i$ at visit $j$ is
+
+$$Y_{ij} = \gamma_i + g(\mathrm{EYO}_{ij} \mid \delta_i, T_i, \theta) + \epsilon_{ij},$$
+
+where $f(x \mid \alpha)$ (Equation 1) interpolates linearly between knot
+values $\alpha_{-15}, \ldots, \alpha_{15}$ at each integer EYO (0 below EYO
+$-15$, $\alpha_{15}$ above EYO 15), and the treatment-modified decline
+(Section 2.6) is
+
+$$g = \begin{cases} f(\mathrm{EYO}_{ij} + \delta_i) & \mathrm{EYO}_{ij} \le T_i \\
+f(T_i + \delta_i) + e^{\theta}\left[f(\mathrm{EYO}_{ij} + \delta_i) - f(T_i + \delta_i)\right] & \mathrm{EYO}_{ij} > T_i \end{cases}$$
+
+with $\gamma_i \sim N(0, 1)$, $\delta_i \sim N(0, 2)$ and
+$\epsilon_{ij} \sim N(0, \sigma^2)$. $e^{\theta}$ is the cognitive progression
+ratio (CPR). In the packaged model the model time is EYO (years), $T_i$ is
+the covariate `T_ENTRY`, and the treatment arm is the covariate `TRT`
+(1 = experimental treatment, 0 = natural history or placebo).
+
+# Population
+
+The model was fit to 225 confirmed ADAD mutation carriers (APP, PSEN1 or
+PSEN2) from the Dominantly Inherited Alzheimer Network (DIAN) observational
+study, using quality-controlled data from July 2008 to January 2015
+(Section 2.1). EYO is the age at each assessment minus the carrier's
+estimated age of onset, taken from the mean age of onset for the same
+mutation (Section 2.2). The paper does not tabulate demographics; it refers
+to the DIAN publications for them. The cognitive composite averages z-scores
+of the DIAN Word List delayed recall, the Wechsler Logical Memory IIA delayed
+recall, the WAIS-R Digit-Symbol Substitution test and the MMSE, each
+normalised against mutation carriers at EYO $\le -15$, so the composite has
+mean 0 and SD near 1 in the healthy state (Section 2.3).
+
+The same information is available programmatically via
+`readModelDb("Wang_2018_alzheimer_progression")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/therapeuticArea/Wang_2018_alzheimer_progression.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `dpm_alpha_m15` | 0 (fixed) | Table 1, EYO -15; Section 2.4 identifiability constraint |
+| `dpm_alpha_m14` ... `dpm_alpha_0` | -0.07 ... -1.06 | Table 1, left half (posterior means) |
+| `dpm_alpha_p1` ... `dpm_alpha_p15` | -1.20 ... -9.22 | Table 1, right half (posterior means; EYO 12-15 flagged in footnote a) |
+| `lcpr` | log(1) (fixed) | Section 2.6 (CPR = exp(theta); not estimated, 1 = no effect) |
+| `dpm_gamma`, `etadpm_gamma` | 0, variance 1 (fixed) | Section 2.4, gamma_i ~ N(0, 1) |
+| `dpm_delta`, `etadpm_delta` | 0, variance 2 (fixed) | Section 2.4, delta_i ~ N(0, 2) |
+| `addSd` | 0.333 | Section 2.5, posterior mean of sigma |
+| f(x), linear interpolation between knots | n/a | Section 2.4, Equation (1) |
+| g(), proportional treatment effect | n/a | Section 2.6, display equation for g |
+
+```{r knot-table}
+mod <- readModelDb("Wang_2018_alzheimer_progression")
+ini_df <- rxode2::rxode2(mod)$iniDf
+knots <- ini_df |>
+  dplyr::filter(grepl("^dpm_alpha_", name)) |>
+  dplyr::mutate(
+    eyo = as.numeric(sub("^m", "-", sub("^p", "", sub("dpm_alpha_", "", name))))
+  ) |>
+  dplyr::arrange(eyo)
+table1 <- c(
+  0, -0.07, -0.14, -0.21, -0.27, -0.33, -0.39, -0.46, -0.53, -0.61, -0.68,
+  -0.76, -0.83, -0.90, -0.98, -1.06, -1.20, -1.40, -1.70, -2.15, -2.66,
+  -2.93, -3.11, -3.37, -3.71, -3.86, -4.07, -4.29, -6.10, -7.77, -9.22
+)
+stopifnot(
+  nrow(knots) == 31L,
+  identical(knots$eyo, as.numeric(-15:15)),
+  isTRUE(all.equal(knots$est, table1))
+)
+knots |>
+  dplyr::select(eyo, name, est) |>
+  dplyr::rename("EYO" = eyo, "Parameter" = name, "Posterior mean (Table 1)" = est) |>
+  knitr::kable()
+```
+
+# Typical-value decline and the paper's quantitative statements
+
+The typical-value model (random effects and residual error set to zero)
+returns the mean decline $f(\mathrm{EYO})$. At each knot it equals the
+Table 1 value; between knots it is linear.
+
+```{r typical}
+mod_typical <- rxode2::zeroRe(mod)
+
+typical_grid <- function(eyo, trt, t_entry, cpr) {
+  ev <- data.frame(
+    id = 1L, time = eyo, evid = 0L, amt = 0,
+    TRT = trt, T_ENTRY = t_entry
+  )
+  m <- mod_typical |> rxode2::ini(lcpr = fixed(log(cpr)))
+  as.data.frame(rxode2::rxSolve(m, events = ev, returnType = "data.frame"))
+}
+
+eyo_fine <- seq(-20, 15, by = 0.01)
+nat <- typical_grid(eyo_fine, trt = 0L, t_entry = -15, cpr = 1)
+
+# Knot values are reproduced exactly; between knots f is the linear average.
+at_knots <- nat$cog_comp[match(round(-15:15, 2), round(nat$time, 2))]
+mid <- nat$cog_comp[match(-0.5, round(nat$time, 2))]
+stopifnot(
+  isTRUE(all.equal(at_knots, table1, tolerance = 1e-10)),
+  abs(mid - (-0.98 + -1.06) / 2) < 1e-10,
+  all(nat$cog_comp[nat$time <= -15] == 0)
+)
+```
+
+The checks below restate the paper's numeric claims and compute them from
+the packaged model. They depend only on the typical-value trajectory, so
+they are deterministic.
+
+```{r text-claims}
+f_at <- function(x) approx(nat$time, nat$cog_comp, xout = x)$y
+cross <- function(d, level = -1) {
+  # first EYO at which the trajectory reaches `level`
+  i <- which(d$cog_comp <= level)[1]
+  approx(d$cog_comp[(i - 1):i], d$time[(i - 1):i], xout = level)$y
+}
+
+trt07 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, cpr = 0.7)
+trt03 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, cpr = 0.3)
+
+pre_rate <- (f_at(-15) - f_at(0)) / 15
+post_rate <- (f_at(0) - f_at(4)) / 4
+eyo_nat <- cross(nat)
+eyo_07 <- cross(trt07)
+eyo_03 <- cross(trt03)
+
+claims <- tibble::tribble(
+  ~claim, ~paper, ~model,
+  "Decline from EYO -15 to onset (EYO 0)", "-1.06", sprintf("%.2f", f_at(0) - f_at(-15)),
+  "Additional decline in the 4 years after onset", "-1.09", sprintf("%.2f", f_at(4) - f_at(0)),
+  "Ratio of post-onset to pre-onset rate of decline", "3 to 4", sprintf("%.2f", post_rate / pre_rate),
+  "EYO at which natural history reaches z = -1", "about -1", sprintf("%.2f", eyo_nat),
+  "EYO at which CPR 0.7 from EYO -15 reaches z = -1", "about 2", sprintf("%.2f", eyo_07),
+  "Delay to z = -1 with CPR 0.7 (years)", "3", sprintf("%.2f", eyo_07 - eyo_nat),
+  "Delay to z = -1 with CPR 0.3 (years)", "9", sprintf("%.2f", eyo_03 - eyo_nat)
+)
+claims |>
+  dplyr::rename("Statement (Sections 2.5 and 2.6)" = claim, "Paper" = paper, "Packaged model" = model) |>
+  knitr::kable()
+
+stopifnot(
+  abs((f_at(0) - f_at(-15)) - (-1.06)) < 1e-8,
+  abs((f_at(4) - f_at(0)) - (-1.09)) < 1e-8,
+  post_rate / pre_rate > 3, post_rate / pre_rate < 4,
+  abs(eyo_nat - (-1)) < 0.5,
+  abs(eyo_07 - 2) < 0.5,
+  abs((eyo_07 - eyo_nat) - 3) < 0.5,
+  abs((eyo_03 - eyo_nat) - 9) < 1
+)
+```
+
+All seven statements are reproduced. The CPR 0.3 delay comes out at
+`r sprintf("%.1f", eyo_03 - eyo_nat)` years against the paper's rounded
+"9 years".
+
+# Replicate Figure 1
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+fig1 <- dplyr::bind_rows(
+  nat |> dplyr::mutate(scenario = "Natural history (CPR 1)"),
+  trt07 |> dplyr::mutate(scenario = "30% slowing (CPR 0.7)"),
+  trt03 |> dplyr::mutate(scenario = "70% slowing (CPR 0.3)")
+) |>
+  dplyr::filter(time >= -15, time <= 11) |>
+  dplyr::mutate(scenario = factor(scenario, levels = c(
+    "Natural history (CPR 1)", "30% slowing (CPR 0.7)", "70% slowing (CPR 0.3)"
+  )))
+
+ggplot(fig1, aes(time, cog_comp, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = -1, linetype = "dashed", colour = "grey50") +
+  scale_colour_manual(values = c("black", "#1f77b4", "#2ca02c")) +
+  labs(
+    x = "Estimated years from symptom onset (EYO)",
+    y = "Mean cognitive composite decline (z-score)",
+    colour = NULL,
+    title = "Decline trajectories, treatment started at EYO -15",
+    caption = "Replicates Figure 1 of Wang 2018."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort and natural-history simulation
+
+Wang et al. simulated trial participants with an enrolment EYO drawn
+uniformly over the integers $-15$ to $+10$ and cognitive assessments every
+6 months (Section 2.7). The cohort below uses that design for 200
+natural-history participants followed for 4 years, with the subject-level
+random effects $\gamma_i$ and $\delta_i$ and the residual error.
+
+```{r cohort}
+set.seed(7811)
+rxode2::rxSetSeed(7811)
+n_sub <- 200L
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  eyo_entry = sample(-15:10, n_sub, replace = TRUE),
+  TRT = 0L
+) |>
+  dplyr::mutate(T_ENTRY = eyo_entry)
+events <- cohort |>
+  tidyr::crossing(visit_year = seq(0, 4, by = 0.5)) |>
+  dplyr::mutate(time = eyo_entry + visit_year, evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("eyo_entry", "visit_year"),
+  returnType = "data.frame"
+)
+stopifnot(nrow(sim) == nrow(events), !anyNA(sim$cog_comp))
+```
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  dplyr::mutate(eyo_bin = round(time)) |>
+  dplyr::group_by(eyo_bin) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(n >= 10)
+
+ggplot(vpc, aes(eyo_bin, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(
+    data = dplyr::filter(nat, time >= -15, time <= 14),
+    aes(time, cog_comp), colour = "red", linetype = "dashed"
+  ) +
+  labs(
+    x = "Estimated years from symptom onset (EYO)",
+    y = "Cognitive composite (z-score)",
+    title = "Simulated natural history: median and 90% interval",
+    caption = "Red dashed line: typical-value decline f(EYO) from Table 1."
+  ) +
+  theme_bw()
+```
+
+Two checks on the variability components:
+
+* In the healthy state ($\mathrm{EYO} \le -15$ after the onset shift) the
+  composite is $\gamma_i + \epsilon_{ij}$, whose SD is
+  $\sqrt{1 + 0.333^2} = 1.05$. The paper constructs the composite to have
+  SD near 1 in this state (Section 2.3). A separate cohort of 200 healthy
+  carriers at EYO $-25$, far enough below $-15$ that the onset shift
+  $\delta_i$ cannot reach the declining part of $f$, checks it.
+* The median deviation of the simulated cohort from the typical-value
+  decline should be near zero, because $\gamma_i$ and $\epsilon_{ij}$ are
+  centred and $\delta_i$ only shifts the curve along EYO.
+
+```{r variability-checks}
+healthy_ev <- data.frame(
+  id = seq_len(200L), time = -25, evid = 0L, amt = 0, TRT = 0L, T_ENTRY = -25
+)
+healthy <- rxode2::rxSolve(mod, events = healthy_ev, returnType = "data.frame")
+sd_healthy <- sd(healthy$sim)
+
+dev_typical <- sim$sim - approx(nat$time, nat$cog_comp, xout = sim$time)$y
+
+# SD of 200 draws has a standard error near 0.05; 0.8-1.3 still fails if a
+# variance were entered as an SD (SD 1.41 for delta-type mistakes on gamma)
+# or the residual error were dropped from the composite.
+stopifnot(
+  sd_healthy > 0.8, sd_healthy < 1.3,
+  abs(median(dev_typical)) < 0.3
+)
+tibble::tibble(
+  Check = c("SD of composite in healthy state", "Median deviation from typical decline"),
+  Expected = c("1.05 (paper: near 1)", "about 0"),
+  Simulated = sprintf("%.3f", c(sd_healthy, median(dev_typical)))
+) |>
+  knitr::kable()
+```
+
+## Variability of the 4-year change from baseline
+
+Section 2.8 reports that the SD of the 4-year change from baseline in the
+simulated trial participants is 0.85, against 0.333 for a single assessment
+in the DPM. The same quantity from the cohort above:
+
+```{r change-sd}
+chg <- sim |>
+  dplyr::filter(visit_year %in% c(0, 4)) |>
+  dplyr::select(id, visit_year, sim) |>
+  tidyr::pivot_wider(names_from = visit_year, values_from = sim, names_prefix = "y") |>
+  dplyr::mutate(change = y4 - y0)
+sd_change <- sd(chg$change)
+sd_change
+```
+
+The simulated SD (`r sprintf("%.2f", sd_change)`) is close to, and a little
+above, the paper's 0.85. This is expected and is not used as a gate: the
+paper's virtual participants also had to pass a simulated CDR global $\le 1$
+entry criterion (Section 2.7), which removes late-EYO participants whose
+4-year decline is steepest. The CDR simulation is not described in enough
+detail to reproduce, so the cohort here has no entry criterion.
+
+# PKNCA
+
+Not applicable: this is a natural-history disease-progression model with no
+drug input or concentration output. The validation above uses the paper's
+Table 1 knots, its quantitative statements in Sections 2.5 and 2.6, Figure 1,
+and the variability structure of Sections 2.3 to 2.5 instead.
+
+# Assumptions and deviations
+
+* **Model time is EYO.** The packaged model is solved on the EYO axis
+  directly, so event-table times are EYO values (negative before onset).
+  `T_ENTRY` is the treatment start $T_i$ on the same axis and `TRT` selects
+  the arm. For placebo or natural-history subjects (`TRT = 0`) `T_ENTRY` has
+  no effect.
+* **CPR is a user input.** The paper does not estimate $\theta$; it is the
+  treatment effect a trial would estimate. `lcpr` is fixed at `log(1)` (no
+  effect). Override it, for example
+  `mod |> rxode2::ini(lcpr = fixed(log(0.7)))`, to simulate a 30% slowing.
+* **Posterior means as point values.** The model was fit by MCMC; the knot
+  values are the Table 1 posterior means and `addSd` the posterior mean of
+  $\sigma$ (Section 2.5). Posterior SDs are kept in the in-file comments.
+* **Random-effect variances.** $\gamma_i \sim N(0, 1)$ and
+  $\delta_i \sim N(0, 2)$ are read as variances (1 and 2 year$^2$), matching
+  the paper's $N(\mu, \sigma^2)$ notation elsewhere (for example
+  $N(\alpha_{x-1}, 100^2)$). They are specified distributions, not estimated
+  hyperparameters, and are encoded as fixed etas.
+* **Treatment comparison on the unshifted axis.** As printed, the switch to
+  the treated branch compares $\mathrm{EYO}_{ij}$ with $T_i$, while $f$ is
+  evaluated at the shifted values $\mathrm{EYO}_{ij} + \delta_i$ and
+  $T_i + \delta_i$. The packaged model follows the printed form.
+* **Knots beyond the composite minimum.** Table 1 footnote a notes that the
+  composite cannot fall below $-4.11$ and that the EYO 12-15 knots are
+  extrapolations of the monotone decline. They are kept as published;
+  predictions beyond about EYO 11 should be read with that caveat.
+* **Trial-analysis model.** For the trial simulations the authors refit the
+  model with a prior SD of 1.5 between yearly knot deviations
+  (Section 2.6). That changes the prior used in estimation, not the
+  structural model or the Table 1 values used to simulate participants, so
+  it does not affect this model file. The power results (Figure 2) require
+  re-estimating the model by MCMC on each simulated trial and are not
+  reproduced here.
+* **Supplementary material not used.** The Supporting Information holds the
+  details of the composite normalisation, the non-monotone posterior means
+  (Table S2, a sensitivity analysis), MCMC details and the derivation of the
+  0.9952 decision threshold. None of these enter the model, and the
+  structural model and all parameter values come from the main article. The
+  supplement could not be obtained.
+* **Errata.** No erratum or correction for this article is recorded in
+  Crossref or PubMed (checked 2026-12-24).
