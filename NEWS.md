@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mitchell 2022 dabigatran aPTT, dTT and ECT coagulation-time exposure-response models ([doi:10.1055/s-0042-1744542](https://doi.org/10.1055/s-0042-1744542)) -- children with venous thromboembolism (registers the covariate `CP_DABIGATRAN_NGML`).
+- Add van Beek 2022 bedaquiline M2-metabolite concentration-QTcF model ([doi:10.1093/ofid/ofac372](https://doi.org/10.1093/ofid/ofac372)) -- adults treated for drug-resistant tuberculosis in the PROBeX cohort, South Africa.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

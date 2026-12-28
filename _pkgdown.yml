@@ -1648,6 +1648,8 @@ navbar:
         href: articles/Koele_2025_bedaquiline_QTc.html
       - text: "Bedaquiline QTcF (Vongjarudech 2025)"
         href: articles/Vongjarudech_2025_bedaquiline_QTc.html
+      - text: "Bedaquiline QTcF (vanBeek 2022)"
+        href: articles/vanBeek_2022_bedaquiline_QTcF.html
       - text: "Bedaquiline QTcTBT (Koele 2025)"
         href: articles/Koele_2025_bedaquiline_QTc.html
       - text: "Bedaquiline QTcTBT (Vongjarudech 2025)"
@@ -23482,6 +23484,7 @@ articles:
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
   - articles/vanBeek_2021_isoniazid
+  - articles/vanBeek_2022_bedaquiline_QTcF
   - articles/vanDijkman_2019_dexmedetomidine
   - articles/vanDoorn_2021_paclitaxel
   - articles/vanDyk_2026_atazanavir
