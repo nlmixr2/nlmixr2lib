@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ronaghinia 2021 tylosin PK/PD against *Staphylococcus delphini* ([doi:10.1186/s13567-021-00906-0](https://doi.org/10.1186/s13567-021-00906-0)) -- healthy farmed mink (*Neovison vison*) and in vitro time-kill.
+- Add Neant 2021 SARS-CoV-2 viral kinetics and mortality ([doi:10.1073/pnas.2017962118](https://doi.org/10.1073/pnas.2017962118)) -- hospitalised adults with COVID-19 in the French COVID cohort (registers the covariate `DIS_PULM_CHRONIC`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
