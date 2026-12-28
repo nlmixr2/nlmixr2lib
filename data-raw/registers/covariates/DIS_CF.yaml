@@ -1,0 +1,29 @@
+names:
+- DIS_CF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = cystic fibrosis patient, 0 = healthy participant (or non-CF reference
+  cohort pooled in the source analysis). Time-fixed per subject. Distinct from the
+  `Harun_2019_cysticFibrosis.R` model which is single-cohort (all CF) and therefore
+  carries no `DIS_CF` column; `DIS_CF` is the canonical for popPK / PD analyses that
+  pool a CF patient cohort with a non-CF reference (typically healthy volunteers)
+  and retain the CF-vs-non-CF contrast as a covariate.
+reference_category: 0 (non-CF subject; the complement is paper-defined -- for Bulitta
+  2007 the reference is the pooled adult healthy-volunteer cohort).
+example_models:
+- Bulitta_2007_piperacillin.R
+- Bulitta_2011_cefpirome.R
+- Mascarenhas_2015_pentadecanoic_triheptadecanoic.R
+- Bulitta_2019_pefloxacin.R
+- Shah_2019_cefotiam.R
+- Tong_2026_amikacin_gentamicin_tobramycin.R
+notes: 'Used when a population PK / PD analysis pools CF patients with a non-CF reference
+  (typically healthy volunteers) and the CF-vs-non-CF contrast is retained as a covariate.
+  Scope: specific until a second model ratifies the canonical; promote to general
+  at that point. Pair with `LBM` rather than `WT` as the size descriptor when the
+  source paper found LBM to reduce unexplained BSV more than total body weight, which
+  is common in CF cohorts whose body composition differs substantially from healthy
+  adults.'
+gloss: canonical for cystic-fibrosis disease-state indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,21 @@
+names:
+- AUC_BINTRAFUSP_REL
+type: continuous
+scope: specific
+units: (ratio)
+description: Individual bintrafusp alfa dynamic AUC -- the area under the serum concentration-time
+  curve predicted by the bintrafusp alfa population PK model from each patient's actual
+  dosing history, including treatment interruptions -- divided by the median of the
+  analysis population. Dimensionless; 1 = the median exposure. May be time-varying
+  when the dynamic AUC is updated with the dosing history.
+example_models: MilenkovicGrisic_2024_bintrafuspAlfa_btc.R
+notes: 'Reference: the column is already normalised, so the reference is 1 (the median).
+  A relative member of the `AUC_<DRUG>` family. Carried as a ratio because the founding
+  paper prints neither the units, the time window nor a reference value for the dynamic
+  AUC, and its dimensionless coefficient is only interpretable against a normalised
+  exposure. The upstream PK model is Vugmeyster 2022 (Cancer Chemother Pharmacol 90:369-379);
+  a future model that carries the absolute bintrafusp alfa AUC should register `AUC_BINTRAFUSP`
+  with explicit units rather than reuse this column.'
+gloss: canonical for bintrafusp alfa dynamic AUC relative to the analysis-population
+  median
+section: Drug exposure metrics

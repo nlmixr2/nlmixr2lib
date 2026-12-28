@@ -1,0 +1,15 @@
+names:
+- lfactor_capacity_normalization
+type: paper-named-param
+role: 'Log-transformed dimensionless factor by which the carrying capacity seen by
+  a tumour is multiplied inside a transient vessel-normalisation window (`tnorm_start
+  < t < tnorm_end`), and one outside it. Not a capacity itself: it scales whatever
+  capacity the vessel sub-model supplies.'
+example_models: Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+notes: Registered 2026-12-26. Distinct from `ltsmax` and `lpopmax`, which are carrying
+  capacities in the state's own units; this multiplies one of those for a bounded
+  stretch of time. Distinct from `lfold_cell_capacity`, which expresses a capacity
+  as a multiple of an initial level rather than modulating one.
+gloss: canonical log-transformed multiplier applied to a tumour carrying capacity
+  during a vessel-normalisation window
+section: Paper-named mechanistic parameters

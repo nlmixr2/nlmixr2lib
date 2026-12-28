@@ -1,0 +1,9 @@
+names:
+- migraine_days
+role: Monthly migraine-day count PD output.
+example_models:
+- FiedlerKelly_2020_fremanezumab_cm.R
+- FiedlerKelly_2020_fremanezumab_em.R
+- Schlachter_2026b_atogepant.R
+gloss: canonical monthly migraine-day count
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,35 @@
+names:
+- drugx1
+role: Drug-name suffix for the hypothetical compound 1 of the Lill 2022 malaria combination
+  example, whose parameter values the authors obfuscated so that they are associated
+  with no real drug (`depot_drugx1`, `central_drugx1`, `peripheral1_drugx1`, `lka_drugx1`,
+  `ltlag_drugx1`, `lcl_drugx1`, `lvc_drugx1`, `lq_drugx1`, `lvp_drugx1`, `lemax_drugx1`,
+  `lec50_drugx1`, `lhill_drugx1`, `Cc_drugx1`).
+source_aliases:
+- alias: x1
+  note: '`x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` /
+    `compound one` in the parameter descriptions and text.'
+  from: header
+- alias: kax1
+  note: '`x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` /
+    `compound one` in the parameter descriptions and text.'
+  from: header
+- alias: CLx1
+  note: '`x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` /
+    `compound one` in the parameter descriptions and text.'
+  from: header
+- alias: EC50x1
+  note: '`x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` /
+    `compound one` in the parameter descriptions and text.'
+  from: header
+- alias: Drug1
+  note: '`x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` /
+    `compound one` in the parameter descriptions and text.'
+  from: header
+example_models: Lill_2022_oral2cmt_malariaBliss.R
+notes: 'Built from the source''s own code with a `drug` prefix, as `drugc1` is from
+  Terranova''s ''Drug C1'', because the bare `x1` is too short to identify a compound.
+  There is no molecule to replace it with: the values were deliberately made unrecognisable.
+  `drugx2` is its sibling.'
+gloss: canonical Lill 2022 hypothetical compound 1 suffix
+section: K-PD virtual drug compartments
