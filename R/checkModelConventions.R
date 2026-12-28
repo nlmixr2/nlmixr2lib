@@ -568,7 +568,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #     whose typical-value parameter is a paper-mechanistic structural
   #     equation rather than a 1-to-1 `lX` ini parameter; the
   #     "no matching fixed-effect parameter" check is skipped.
-  #   paper_specific_residual_sds <- c("propSd_vact_l1", ...) -- residual
+  #   paper_specific_residual_sds <- c("expSd_vact_l1", ...) -- residual
   #     SD names with paper-specific multi-token output suffixes that
   #     the canonical propSd_<output> matcher does not recognise.
   meta <- as.list(ui$meta)
@@ -2169,22 +2169,62 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # log(DV) = log(Cc) + eps. `prop(propSd)` is DV = Cc * (1 + eps), whose
 # likelihood, simulated spread and support (it allows negative values) differ,
 # so a label that places the SD on the log scale contradicts a `prop()` term.
-# rxode2 records the error term each SD belongs to in `iniDf$err`; `propT()`
-# has its own value there and is proportional to the log-transformed
-# prediction, so it is not reported.
+#
+# The SDs are read from the `prop()` call and followed through the model()
+# assignments, because a stratified SD
+# (`propSd <- propSd_a * X + propSd_b * (1 - X)`) has no error type of its own
+# in `iniDf`. `propT()` is proportional to the log-transformed prediction, so
+# it is not reported.
 .logScaleResidualPattern <- paste0(
-  "\\b(?:log|ln)[- ](?:scale|additive|transformed|normal)\\b|",
-  "\\blog-?normal\\b|\\bLTBS\\b"
+  "(?<!not )(?<!un-)(?:",
+  "\\b(?:log|ln)[- ](?:scale|additive|transformed)\\b|",
+  "\\blogarithmic(?:ally)?[- ](?:scale|transformed)\\b|",
+  "\\blog-?normal (?:residual|error)\\b|",
+  "\\bLTBS\\b)"
 )
+
+# Symbols in the arguments of every `prop()` / `propF()` call of an expression.
+.propArgSymbols <- function(e, acc = character(0)) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("prop", "propF")) {
+    return(unlist(lapply(as.list(e)[-1], .symbolsIn, acc = acc)))
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .propArgSymbols(e[[i]], acc)
+  }
+  acc
+}
+
+# `nms` and every symbol their model() definitions lead to.
+.followDefinitions <- function(nms, exprs) {
+  found <- unique(nms)
+  todo <- found
+  while (length(todo)) {
+    used <- character(0)
+    for (e in exprs) {
+      if (any(.assignedNamesIn(e) %in% todo)) used <- .symbolsIn(e, used)
+    }
+    todo <- setdiff(used, found)
+    found <- c(found, todo)
+  }
+  found
+}
 
 .checkLogScaleResidual <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
-  if (is.null(ini) || !all(c("name", "label", "err") %in% names(ini))) {
+  exprs <- tryCatch(ui$lstExpr, error = function(e) NULL)
+  if (is.null(ini) || !all(c("name", "label") %in% names(ini)) || !length(exprs)) {
     return(issues)
   }
+  inProp <- unlist(lapply(exprs, .propArgSymbols))
   bad <- which(
-    ini$err %in% c("prop", "propF") & grepl(.logScaleResidualPattern, ini$label, ignore.case = TRUE, perl = TRUE)
+    ini$name %in%
+      .followDefinitions(inProp, exprs) &
+      grepl("Sd", ini$name, fixed = TRUE) &
+      grepl(.logScaleResidualPattern, ini$label, ignore.case = TRUE, perl = TRUE)
   )
   for (i in bad) {
     issues <- rbind(
@@ -2195,8 +2235,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
         ini$name[[i]],
         sprintf("Label of '%s' puts the residual SD on the log scale, but it is used in `prop()`.", ini$name[[i]]),
         paste(
-          "If the source fitted log-transformed data with additive error, use",
-          "`lnorm(expSd)`; otherwise reword the label."
+          "If the source fitted log-transformed data or writes an exponential",
+          "error, use `lnorm(expSd)`; otherwise reword the label."
         )
       )
     )

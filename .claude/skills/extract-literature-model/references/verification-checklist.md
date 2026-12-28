@@ -73,7 +73,7 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 
 ## D. Error model
 
-- [ ] Residual error form matches the paper: proportional, additive, combined, or log-additive. Residual error on log-transformed data (NONMEM "additive on log-scale") is `lnorm(expSd)`, not `prop()`; when the source defines a log-scale `W`, the form matches it (`nonmem-translation.md`, "Log-transformed data").
+- [ ] Residual error form matches the paper: proportional, additive, combined, or log-additive. Residual error on log-transformed data (NONMEM "additive on log-scale") and an exponential error `F*EXP(EPS)` are `lnorm(expSd)`, not `prop()`; when the source defines a log-scale `W`, the form matches it (`nonmem-translation.md`, "Log-transformed data").
 - [ ] Error magnitude units match the concentration units (e.g., `addSd = 0.231 ug/mL` only if `units$concentration = "ug/mL"`).
 - [ ] Conditional error models (different error by study or assay, like `Cirincione_2017_exenatide`, `Kyhl_2016_nalmefene`) use the `| condition` syntax and the condition variable is in `covariateData`.
 
