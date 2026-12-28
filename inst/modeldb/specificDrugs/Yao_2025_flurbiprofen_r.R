@@ -210,7 +210,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # ================================================================
     lvc   <- log(17.0); label("Apparent central (plasma) volume of distribution Vc (L)")      # Table 3: Vc = 17.0 L (bootstrap median 17.3, 95% CI 15.0-20.1). The abstract quotes 17.1 L for the same parameter; Table 3 is the designated final-model parameter table and is used here (see vignette Errata).
     lcl   <- log(11.8); label("Apparent plasma clearance CL (L/h)")                           # Table 3: CL = 11.8 L/h (bootstrap median 8.7, 95% CI 2.92-15.54); Discussion reports the same estimate to more digits as 11.76 L/h
-    lvcsf <- log(79.1); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 3: Vp = 79.1 L (bootstrap median 55.3, 95% CI 33.5-58.3 -- the published CI does not contain the point estimate; see vignette Errata); abstract: "the Vd of R(-)-flurbiprofen (CSF 79.1 L VS plasma 17.1 L)"
+    lv_csf <- log(79.1); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 3: Vp = 79.1 L (bootstrap median 55.3, 95% CI 33.5-58.3 -- the published CI does not contain the point estimate; see vignette Errata); abstract: "the Vd of R(-)-flurbiprofen (CSF 79.1 L VS plasma 17.1 L)"
     lq    <- log(0.45); label("Plasma-CSF intercompartmental clearance Q (L/h)")              # Table 3: Q = 0.45 L/h (bootstrap median 0.32, 95% CI 0.19 to 0.92); abstract restates this as the "CSF CL" of R(-)-flurbiprofen (0.45 L/h)
 
     # ================================================================
@@ -261,7 +261,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # ================================================================
     etalvc   ~ 0.0009  # Table 3: omega_Vc = 0.03 -> variance 0.03^2 = 0.0009
     etalcl   ~ 0.0144  # Table 3: omega_CL = 0.12 -> variance 0.12^2 = 0.0144
-    etalvcsf ~ 0.0484  # Table 3: omega_Vp = 0.22 -> variance 0.22^2 = 0.0484
+    etalv_csf ~ 0.0484  # Table 3: omega_Vp = 0.22 -> variance 0.22^2 = 0.0484
     etalq    ~ 0.0196  # Table 3: omega_Q  = 0.14 -> variance 0.14^2 = 0.0196
 
     # ================================================================
@@ -299,12 +299,12 @@ Yao_2025_flurbiprofen_r <- function() {
             exp(e_snp_por_rs1057868_ga_cl * SNP_POR_RS1057868_GA +
                 e_snp_por_rs1057868_gg_cl * SNP_POR_RS1057868_GG)
     vc   <- exp(lvc + etalvc) * (BSA / 2.6)^e_bsa_vc
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
     q    <- exp(lq    + etalq)
 
     # ---- Concentrations -------------------------------------------
     Cc   <- central / vc    # R(-)-flurbiprofen in plasma (mg/L)
-    Ccsf <- csf / vcsf      # R(-)-flurbiprofen in CSF (mg/L)
+    Ccsf <- csf / v_csf      # R(-)-flurbiprofen in CSF (mg/L)
 
     # ---- ODE system ------------------------------------------------
     # Standard two-compartment IV disposition with plasma as the

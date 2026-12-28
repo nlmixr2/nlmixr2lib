@@ -95,22 +95,22 @@ Yamamoto_2017b_morphine_rat <- function() {
     lvp2 <- log(570); label("Peripheral 2 volume V_PER2 (mL)") # Table III VPER2 570 (RSE 4.40%)
 
     # ---- Brain distribution (Table III) ----
-    lclin <- log(0.00458); label("One-way clearance from plasma to brain ECF Q_PL_ECF at 10 and 40 mg/kg (mL/min)") # Table III QPL_ECF 0.00458 (RSE 7.40%)
+    lcl_plasma_brain_ecf <- log(0.00458); label("One-way clearance from plasma to brain ECF Q_PL_ECF at 10 and 40 mg/kg (mL/min)") # Table III QPL_ECF 0.00458 (RSE 7.40%)
     # Table III reports a separate Q_PL_ECF of 0.00750 mL/min (RSE 8.90%) for
     # the 4 mg/kg group (footnote d); carried as the log-ratio to the
     # 10/40 mg/kg value so exp(lclin + e_dose_low_clin) returns 0.00750.
-    e_dose_low_clin <- log(0.00750 / 0.00458); label("Log-ratio of Q_PL_ECF at 4 mg/kg to Q_PL_ECF at 10 and 40 mg/kg (unitless)") # Table III QPL_ECF 0.00750 at 4 mg/kg vs 0.00458
+    e_dose_low_cl_plasma_brain_ecf <- log(0.00750 / 0.00458); label("Log-ratio of Q_PL_ECF at 4 mg/kg to Q_PL_ECF at 10 and 40 mg/kg (unitless)") # Table III QPL_ECF 0.00750 at 4 mg/kg vs 0.00458
     lq_diff <- log(0.0200); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0200 (RSE 4.30%)
 
     # P-gp inhibition, Eq. 3: P = P_PAT * (1 + theta * CONMED_ELACRIDAR)
-    e_conmed_elacridar_clin <- 1.62; label("Fractional increase in Q_PL_ECF with elacridar (fraction)") # Table III impact on QPL_ECF 1.62 (RSE 11.4%), footnote b GF120918 or tariquidar
+    e_conmed_elacridar_cl_plasma_brain_ecf <- 1.62; label("Fractional increase in Q_PL_ECF with elacridar (fraction)") # Table III impact on QPL_ECF 1.62 (RSE 11.4%), footnote b GF120918 or tariquidar
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
-    v_brain_csf_lv <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
-    v_brain_csf_tfv <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
-    v_brain_csf_cm <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
-    v_brain_csf_sas <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
+    v_lateral_ventricle <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
+    v_third_fourth_ventricle <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
+    v_cisterna_magna <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
+    v_subarachnoid_space <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
 
     # ---- Residual error (Table III; proportional, Eq. 7) ----
     propSd <- 0.647; label("Proportional residual SD, plasma (fraction)") # Table III sigma_plasma 0.647 (RSE 4.00%)
@@ -124,25 +124,25 @@ Yamamoto_2017b_morphine_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    clin <- exp(lclin + e_dose_low_clin * DOSE_LOW) *
-      (1 + e_conmed_elacridar_clin * CONMED_ELACRIDAR)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf + e_dose_low_cl_plasma_brain_ecf * DOSE_LOW) *
+      (1 + e_conmed_elacridar_cl_plasma_brain_ecf * CONMED_ELACRIDAR)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc
     C_ECF <- brain_ecf / v_brain_ecf
-    C_LV <- brain_csf_lv / v_brain_csf_lv
-    C_TFV <- brain_csf_tfv / v_brain_csf_tfv
-    C_CM <- brain_csf_cm / v_brain_csf_cm
-    C_SAS <- brain_csf_sas / v_brain_csf_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     d/dt(central) <- -cl * C_PL - q * C_PL + q / vp * peripheral1 -
       q2 * C_PL + q2 / vp2 * peripheral2 -
-      clin * C_PL + q_diff * C_SAS
+      cl_plasma_brain_ecf * C_PL + q_diff * C_SAS
     d/dt(peripheral1) <- q * C_PL - q / vp * peripheral1
     d/dt(peripheral2) <- q2 * C_PL - q2 / vp2 * peripheral2
 
     # Brain ECF and CSF compartments in series (Fig. 2)
-    d/dt(brain_ecf) <- clin * C_PL - q_diff * C_ECF
+    d/dt(brain_ecf) <- cl_plasma_brain_ecf * C_PL - q_diff * C_ECF
     d/dt(brain_csf_lv) <- q_diff * C_ECF - q_diff * C_LV
     d/dt(brain_csf_tfv) <- q_diff * C_LV - q_diff * C_TFV
     d/dt(brain_csf_cm) <- q_diff * C_TFV - q_diff * C_CM

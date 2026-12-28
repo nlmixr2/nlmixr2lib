@@ -1,0 +1,24 @@
+names:
+- PS_ECOG_2_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort with an Eastern
+  Cooperative Oncology Group (ECOG) Performance Status score of 2 at baseline (ambulatory
+  and capable of all self-care but unable to work; up and about more than half of
+  waking hours). Continuous covariate scaled in percent (not fraction).
+source_aliases:
+- alias: PS2
+  note: '`PS2` (Chen 2026 NONMEM `$INPUT`); `PS.2` (Chen 2026 Tables S5 / S6).'
+  from: header
+example_models: Chen_2026_nsclc_os_mbma.R
+notes: 'Reference: 0% (no ECOG-2 patients); ECOG 0 is the usual reference performance-status
+  level. MBMA study-arm-level covariate; sibling of `PS_ECOG_0_PCT` and `PS_ECOG_1_PCT`.
+  Sources very often POOL ECOG 2 and ECOG 3 into one composite category, either in
+  reporting or in the model itself. Keep the two as separate columns even then: the
+  pooling is a property of the model equation (sum the two columns inside `model()`,
+  as `Chen_2026_nsclc_os_mbma` does) rather than of the data, and source datasets
+  routinely carry them apart even when the main-text table shows them together. Do
+  not introduce a pooled `PS_ECOG_23_PCT` column.'
+gloss: canonical for ECOG-performance-status-2 cohort prevalence percentage
+section: Formulation / assay / study

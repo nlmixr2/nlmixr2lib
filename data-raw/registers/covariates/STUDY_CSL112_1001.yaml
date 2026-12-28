@@ -1,0 +1,19 @@
+names:
+- STUDY_CSL112_1001
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject in the CSL112 phase 1 study CSL112_1001 (NCT02427035; single
+  doses of placebo, 2 or 6 g CSL112 in subjects with moderate renal impairment and
+  matched healthy subjects); 0 = any other study. Subject-level (time-fixed).
+reference_category: 0 (all other studies).
+source_aliases:
+- alias: Studyflag
+  note: '`Studyflag` -- Zheng 2021 Table 2 footnote ''Studyflag = 1 for study_1001''.'
+  from: header
+example_models: Zheng_2021_CSL112.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id keeps the
+  sponsor's `CSL112_` prefix because the bare number 1001 is not unique across programmes.
+  Set to 0 when simulating new subjects.
+gloss: canonical for the CSL112_1001 renal-impairment phase 1 study indicator
+section: Formulation / assay / study

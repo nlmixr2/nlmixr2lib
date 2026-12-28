@@ -1,0 +1,6 @@
+names:
+- dens
+role: Lesion-density state suffix in Schindler 2017 imatinib lesion modeling.
+example_models: Schindler_2017_imatinib.R
+gloss: canonical lesion-density state suffix
+section: Per-paper additions (2026-05-28 naming audit)

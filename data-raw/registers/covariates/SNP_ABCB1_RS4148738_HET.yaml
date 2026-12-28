@@ -1,0 +1,41 @@
+names:
+- SNP_ABCB1_RS4148738_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous stratum of the *ABCB1*
+  rs4148738 single-nucleotide polymorphism (intronic; encodes P-glycoprotein / MDR1,
+  the intestinal efflux transporter that limits dabigatran etexilate absorption).
+  1 = subject carries exactly one C and one T allele (genotype CT); 0 = otherwise
+  (the union of CC and TT homozygotes). Time-fixed per subject (germline genotype).
+reference_category: 0 (non-CT, i.e. the pooled CC + TT homozygote group). Note this
+  is a heterozygote-versus-both-homozygotes contrast, **not** the more usual heterozygote-versus-wild-type-homozygote
+  contrast, because the founding paper carried separate CC / CT / TT dummy columns
+  and only the CT dummy survived stepwise covariate modelling.
+source_aliases:
+- alias: ABCB1CT
+  note: '`ABCB1CT` -- used in `Yang_2024_dabigatran.R` (Yang 2024 Supplementary Material
+    `$INPUT` column list, which also carries the unused `ABCB1C` and `ABCB1T` dummies;
+    the retained covariate block is `IF(ABCB1CT.EQ.1) V2ABCB1CT = ( 1 + THETA(12))`).'
+  from: bullet
+example_models: Yang_2024_dabigatran.R
+notes: 'Distinct from `SNP_ABCB1_RS1045642` (c.3435C>T in exon 26), `SNP_ABCB1_RS3842`
+  (c.4036A>G in the 3'' UTR), and `ABCB1_HAP_TTT` (the phased rs1128503 / rs2032582
+  / rs1045642 haplotype); use this entry only when the source paper genotypes rs4148738
+  specifically. Follows the `SNP_ABCG2_RS2231142_HET` and `SNP_IL10_RS1800896_HET`
+  precedents for a heterozygote-stratum indicator, and is an auto-approved member
+  of the `SNP_<GENE>_RS<rsid>` family. No paired `SNP_ABCB1_RS4148738_HOM` is registered
+  yet: Yang 2024 tested a TT dummy in the same forward-selection step and it did not
+  enter, so no homozygote effect size exists to encode. A future paper that resolves
+  a distinct TT effect should add the `_HOM` sibling and, at that point, re-express
+  the reference category as the CC wild-type homozygote alone. The founding cohort
+  was 99 genotyped healthy Chinese adults (Yang 2024 Table 2): CC 20 (20%), CT 48
+  (48%), TT 31 (31%), minor (C) allele frequency 44.44%. The modelled CT-only effect
+  is non-monotonic in allele dose, which the source paper does not explain; treat
+  the estimate as an empirical stratum contrast in a heterozygote-rich cohort rather
+  than a mechanistic gene-dose effect (Yang 2024 Results 3.4 similarly reports the
+  CT stratum as the one with a distinctly low median trough concentration). rs4148738
+  has been associated with dabigatran peak concentrations in the RE-LY genome-wide
+  analysis (Pare 2013, cited in Yang 2024 Introduction).'
+gloss: canonical for ABCB1 rs4148738 heterozygote (CT) indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,38 @@
+names:
+- CONMED_SPIRON
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is coadministered spironolactone (aldosterone-receptor antagonist;
+  potassium-sparing diuretic; inhibitor of renal P-glycoprotein and of CYP3A4) during
+  the study, 0 = no concomitant spironolactone. The covariate is not tied to one victim
+  drug: it has been reported as a clearance or volume covariate for digoxin (renal
+  tubular P-glycoprotein secretion), vancomycin (volume of distribution in neonates)
+  and cyclosporin (CYP3A4 / P-glycoprotein-mediated apparent oral clearance).'
+reference_category: 0 (no concomitant spironolactone).
+source_aliases:
+- alias: SPI
+  note: '`SPI` -- used in `Zhou_2010_digoxin.R` (Zhou 2010 Table 1 and Table 7 column
+    label).'
+  from: bullet
+- alias: spirolactone
+  note: '`spirolactone` -- used in `Wang_2019_cyclosporin.R` (Wang 2019 spells the
+    drug "spirolactone" in the title, equations and Tables II-III; the rINN is spironolactone).'
+  from: bullet
+example_models:
+- Zhou_2010_digoxin.R
+- MarquesMinana_2010_vancomycin.R
+- Wang_2019_cyclosporin.R
+- Miura_2026_tadalafil.R
+notes: 32 of 119 subjects (27%) in Zhou 2010 were coadministered spironolactone; 11
+  of 18 (61%) in Wang 2019. The clinical rationale in Zhou 2010 (Discussion) is that
+  spironolactone inhibits the renal-tubular secretion of digoxin via competition for
+  the renal P-glycoprotein transporter, raising digoxin steady-state concentration;
+  Wang 2019 attributes the cyclosporin interaction to the same transporter plus CYP3A4.
+  Scope was promoted from `specific` to `general` when the third independent popPK
+  paper (Wang 2019) reported the covariate with the same binary, linear-deviation-multiplicative
+  encoding as the two earlier entries, satisfying the promotion criterion originally
+  recorded here. All three published effects are negative on the affected parameter,
+  but the sign is not part of the canonical definition -- record it per model.
+gloss: canonical for concomitant spironolactone coadministration indicator
+section: Concomitant / prior medication

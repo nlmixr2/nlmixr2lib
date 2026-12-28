@@ -1,0 +1,34 @@
+names:
+- AUC_PEMBRO
+type: continuous
+scope: specific
+units: mg*day/L
+description: 'Per-subject pembrolizumab area under the serum concentration-time curve
+  at steady state over a 6-week window (AUCss-6weeks), used as the exposure driver
+  in exposure-response analyses of pembrolizumab. Six weeks is the canonical window
+  because it contains an integer number of dosing intervals for both the Q2W (three
+  doses) and Q3W (two doses) pembrolizumab regimens, which is exactly why the founding
+  paper chose it. A steady-state, time-independent metric rather than a cumulative
+  one: Chatterjee 2016 Methods argues that a time-dependent exposure metric would
+  be confounded by early dropout, because patients who progress early accumulate less
+  total exposure and would manufacture a spurious positive exposure-response relationship.
+  Units: equivalently `ug*day/mL`; the two are numerically identical and both spellings
+  appear in the founding paper -- Methods prints "mg/l x day" while the Figure 2 axis
+  prints "ug.day/ml". Document per-model via `covariateData[[AUC_PEMBRO]]$units`.'
+example_models:
+- Chatterjee_2016_pembrolizumab.R
+- Chatterjee_2017_pembrolizumab_consolidated.R
+- Chatterjee_2017_pembrolizumab_mixture.R
+notes: 'Reference: enters as a normalised power (log-linear) term `(AUC_PEMBRO / ref)^exponent`.
+  Reference value observed: 7079 mg*day/L (Chatterjee 2016, the population-typical
+  AUCtypical,ss-6weeks stated in Methods). Member of the `AUC_<drug>` exposure-metric
+  family (`AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`, `AUC_CARBO`,...). Not a model
+  output: the founding analysis has no PK sub-model and obtains the value as `dose
+  / CL` using post-hoc individual clearances from a separate pembrolizumab population-PK
+  analysis, published as Ahamadi 2017 and packaged in this library as `Ahamadi_2017_pembrolizumab.R`.
+  To reproduce the metric, compute `AUC_PEMBRO = (total mg administered over 6 weeks)
+  / CL` with `CL` in L/day. Because the window is fixed at six weeks rather than at
+  one dosing interval, a Q2W regimen at the same mg/kg dose yields 1.5x the AUC of
+  the Q3W regimen; do not confuse this column with a per-dosing-interval AUC.'
+gloss: canonical for pembrolizumab serum AUC at steady state over a 6-week interval
+section: Drug exposure metrics

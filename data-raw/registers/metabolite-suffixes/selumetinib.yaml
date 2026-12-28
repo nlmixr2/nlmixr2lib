@@ -1,0 +1,18 @@
+names:
+- selumetinib
+role: Selumetinib (AZD6244, oral MEK1/2 inhibitor) drug-name suffix for combination-therapy
+  compartments, parameters and outputs (`depot_selumetinib`, `central_selumetinib`,
+  `peripheral1_selumetinib`, `lka_selumetinib`, `lcl_selumetinib`, `lvc_selumetinib`,
+  `lq_selumetinib`, `lvp_selumetinib`, `lki_selumetinib`, `Cc_selumetinib`).
+source_aliases:
+- alias: AZD6244
+  note: '`AZD6244` / `_m` (Zhang 2014 MATLAB code: `dose_m`, `C1s_m`, `C2s_m`, `cls_m`,
+    `vcs_m`, `kim`).'
+  from: bullet
+example_models: Zhang_2014_sunitinib_vegfr_qsp.R
+notes: Full INN name (lowercase). Distinct from the metabolite suffix `ndmsel` (N-desmethyl-selumetinib),
+  which names selumetinib's active metabolite in a parent + metabolite PK model; this
+  suffix names selumetinib itself as a co-administered agent when another drug holds
+  the bare canonical names.
+gloss: canonical selumetinib sibling-drug suffix
+section: K-PD virtual drug compartments

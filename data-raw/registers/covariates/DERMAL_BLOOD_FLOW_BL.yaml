@@ -1,0 +1,23 @@
+names:
+- DERMAL_BLOOD_FLOW_BL
+type: continuous
+scope: specific
+units: (not stated)
+description: 'Dermal blood flow at the skin site of a topical challenge, measured
+  by laser speckle contrast imaging over the 2 min before the challenge agent is applied,
+  on the same image as the challenge response. Units: laser speckle perfusion units
+  as reported by the source.'
+source_aliases:
+- alias: BL
+  note: '`BL` -- Chan 2021 Data S1 PK-PD control stream (''Baseline PD measurement
+    (unit)'', Table S11; median 39.51, range 22.41-72.43).'
+  from: bullet
+example_models: Chan_2021_gdc0334.R
+notes: 'Reference: paper-specific centring value; record it per model (40 in the founding
+  model). Follows the `<X>_BL` baseline pattern (`OCULAR_ITCH_BL`, `QTC_BL`). Unlike
+  a once-per-subject pre-dose baseline, it is re-measured before every challenge:
+  one value per application site, arm and occasion, so the screening and post-dose
+  challenges of one subject carry different values; supply it on each challenge record.
+  Distinct from the challenge response itself (`aitc_dermal_blood_flow_auc` in `compartment-names.md`).'
+gloss: canonical for pre-challenge dermal blood flow
+section: Disease severity scores
