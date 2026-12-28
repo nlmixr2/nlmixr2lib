@@ -174,10 +174,10 @@ Xu_2012_rivaroxaban <- function() {
     etaiov_cl_2 ~ fixed(0.104976) # same IOV variance on occasion 2
     etaiov_cl_3 ~ fixed(0.104976) # same IOV variance on occasion 3
 
-    # PK residual error: additive on the log scale (variance 0.352), i.e.
-    # proportional in linear space with SD sqrt(0.352).
-    propSd <- 0.5933
-    label("Proportional residual SD on rivaroxaban concentration (fraction)") # Table 2: additive error (log domain) 0.352 (59% CV); sqrt(0.352) = 0.5933
+    # PK residual error: additive on the log scale, variance 0.352, so the SD
+    # is sqrt(0.352).
+    expSd <- 0.5933
+    label("Residual SD on the log scale, rivaroxaban (unitless)") # Table 2: additive error (log domain) 0.352 (59% CV); sqrt(0.352) = 0.5933
 
     # PK-PT model, PT = Base + Slope * Cc^((1 - powdec * Cc) * exp(etapow)).
     lrbase <- log(13.9)
@@ -238,7 +238,7 @@ Xu_2012_rivaroxaban <- function() {
     ptExp <- (1 - powdec * Cc) * exp(etapow)
     PT <- rbase + slope * Cc^ptExp
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     PT ~ prop(propSd_PT)
   })
 }

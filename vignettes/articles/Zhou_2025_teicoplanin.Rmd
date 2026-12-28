@@ -81,12 +81,12 @@ naming its source. They are collected here for review.
 | `cov_crcl_cl` (power exponent of CrCL on CL) | 0.198 | Table 2, `CrCLCL`, "the influence coefficient of CrCL on CL" |
 | `etalcl` | omega = 0.401 (variance 0.1608) | Table 2, `omega CL` = 40.1% |
 | `etalvc` | omega = 0.373 (variance 0.1391) | Table 2, `omega Vc` = 37.3% |
-| `propSd` | 0.146 | Table 2, "Proportional residual (%)" = 14.6 |
+| `expSd` | 0.146 | Table 2, "Proportional residual (%)" = 14.6 |
 | `cl <- exp(lcl + etalcl) * (CRCL / 17)^cov_crcl_cl` | n/a | Results, "Population pharmacokinetic modeling": `CL (L/h) = 0.711 x (CrCL / 17)^0.198 x e^eta1` |
 | `vc <- exp(lvc + etalvc)` | n/a | same equation block: `Vc (L) = 11.3 x e^eta2` |
 | `q <- exp(lq)`, `vp <- exp(lvp)` | n/a | same equation block: `CLd (L/h) = 4.22, Vp (L) = 35.3` (no `e^eta` factor) |
 | two-compartment ODEs, zero-order input | n/a | Results, "Population pharmacokinetic modeling"; Table S2 base model, "two-compartment model with a zero-order input rate"; Methods, 1 h infusion |
-| `Cc ~ prop(propSd)` | n/a | Results, "proportional residual variability"; Methods lists the three candidate log-scale error forms |
+| `Cc ~ lnorm(expSd)` | n/a | Results, "proportional residual variability"; Methods lists the three candidate log-scale error forms |
 
 The equation block is typeset as a display equation and does not survive a
 naive plain-text extraction of the PDF. It was recovered with
@@ -726,10 +726,8 @@ to the figure-derived claim.
   Table 3 check.
 * **Residual error form.** Phoenix NLME writes its proportional error on the
   log scale as `ln Y = ln F + eps1` (the second of the three candidate forms
-  printed in Methods), which is formally exponential. The packaged model uses
-  `Cc ~ prop(propSd)` with `propSd = 0.146`, matching the paper's own
-  "proportional residual" label; at that magnitude the two forms differ by well
-  under 1% in the simulated concentration distribution.
+  printed in Methods), so the packaged model uses `Cc ~ lnorm(expSd)` with
+  `expSd = 0.146`, the Table 2 "proportional residual".
 * **CrCL is held constant per subject in the simulations here.** The published
   model uses *real-time* creatinine clearance, which rises substantially during
   a teicoplanin course as the graft recovers, but the paper publishes no

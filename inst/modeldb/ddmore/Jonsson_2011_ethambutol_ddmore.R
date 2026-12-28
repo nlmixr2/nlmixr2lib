@@ -98,14 +98,13 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     etaiov_cl_3 ~ fix(0.127)       # OMEGA(9,9) equal to OMEGA(7,7) per `$OMEGA BLOCK(1) SAME`
     etaiov_cl_4 ~ fix(0.127)       # OMEGA(10,10) equal to OMEGA(7,7) per `$OMEGA BLOCK(1) SAME`
 
-    # Combined residual error on the linear (mg/L) scale. The Jonsson .mod uses log-
-    # transformed observations (`Y = LOG(F) + W*EPS(1)` with `W = SQRT(THETA(4)**2 +
-    # (THETA(5)/F)**2)` and `$SIGMA 1 FIX`); on the back-transformed linear scale this
-    # is the combined-error variance `var(eps_lin) = (THETA(4)*F)^2 + THETA(5)^2`,
-    # i.e. nlmixr2's default Pythagorean-SD `combined2` form with proportional SD =
-    # THETA(4) and additive SD = THETA(5).
-    propSd <- 0.318  ; label("Proportional residual error (fraction)") # THETA(4) FINAL = 3.18E-01
+    # Residual error on log-transformed concentrations. The Jonsson .mod uses
+    # `Y = LOG(F) + W*EPS(1)` with `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)`
+    # and `$SIGMA 1 FIX`: THETA(4) is the log-scale SD and THETA(5) (mg/L) is
+    # divided by the prediction.
+    expSd <- 0.318  ; label("Residual SD on the log scale (unitless)") # THETA(4) FINAL = 3.18E-01
     addSd  <- 0.107  ; label("Additive residual error (mg/L)")         # THETA(5) FINAL = 1.07E-01
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # combined error on log-transformed data
   })
 
   model({
@@ -148,8 +147,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     # Concentration in plasma. Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
 
-    # Combined proportional + additive residual error (default Pythagorean / combined2
-    # form, matching the linearized form of the .mod's log-transform-both-sides $ERROR).
-    Cc ~ add(addSd) + prop(propSd)
+    # Log-normal residual with log-scale SD sqrt(expSd^2 + (addSd/Cc)^2).
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

@@ -953,9 +953,7 @@ reports between the two fits.
   taken as the OMEGA block off-diagonal covariance rather than a correlation. It
   satisfies Cauchy-Schwarz under that reading, giving a correlation of 0.69.
 * **Residual error.** Methods specifies "the log-transformed additive-error
-  model". An additive residual on log concentration is equivalent to a
-  proportional residual in the linear space nlmixr2 works in, so `sigma^2 =
-  0.127` is encoded as `propSd = sqrt(0.127) = 0.35637`.
+  model", encoded as `lnorm(expSd)` with `expSd = sqrt(0.127) = 0.35637`.
 * **No NCA table exists in the source.** The paper reports no Cmax / Tmax / AUC
   / half-life table, so there is no published NCA to compare against with
   `ncaComparisonTable()`. Validation is instead against the closed-form

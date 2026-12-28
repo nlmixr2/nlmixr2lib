@@ -28,9 +28,9 @@ Chen_2021_lorlatinib <- function() {
     "block (log-scale variances 0.030 and 0.022; covariance -0.006),",
     "a correlated V2/V3 block (0.086, -0.017, 0.101), and an",
     "independent ka block (2.33). Residual error is a route-specific",
-    "log-scale additive term (approximately proportional in linear",
-    "space): propSd 11.5% CV for IV data (Study B7461007 absolute",
-    "bioavailability arm) and 43.8% CV for oral data.",
+    "additive term on log-transformed concentrations: SD 0.115 for IV",
+    "data (Study B7461007 absolute bioavailability arm) and 0.438 for",
+    "oral data; the model carries the oral value.",
     sep = " "
   )
   reference <- paste(
@@ -386,18 +386,15 @@ Chen_2021_lorlatinib <- function() {
     etalka              ~ 2.329                                                                                                                     # Chen 2021 Table 4 / ListS1 ka: variance 2.329 (corresponds to 152.6% CV per Table 4 reporting)
 
     # ---------------------------------------------------------------------
-    # Residual error (Chen 2021 ListS1 $ERROR: LOG(IPRED) is fitted with
-    # ROUT-switched proportional SD; ROUT = 28 uses THETA(10) = 0.115
-    # for IV data, all other ROUT codes use THETA(11) = 0.438 for oral
-    # data). NONMEM 'additive-on-log-scale' is equivalent to nlmixr2's
-    # proportional error on the linear scale for small SDs; encoded here
-    # as a single propSd = the oral-route residual because the labelled
-    # lorlatinib route of administration is oral (100 mg q.d. tablet).
-    # The lower IV-route SD is documented in the vignette Assumptions
-    # and deviations section for reviewers examining the B7461007
-    # absolute-bioavailability arm.
+    # Residual error (Chen 2021 ListS1 $ERROR: additive on LOG(IPRED) with a
+    # ROUT-switched SD; ROUT = 28 uses THETA(10) = 0.115 for IV data, all
+    # other ROUT codes use THETA(11) = 0.438 for oral data). The single
+    # expSd is the oral-route value because the labelled lorlatinib route
+    # of administration is oral (100 mg q.d. tablet). The lower IV-route SD
+    # is documented in the vignette Assumptions and deviations section for
+    # reviewers examining the B7461007 absolute-bioavailability arm.
     # ---------------------------------------------------------------------
-    propSd <- 0.438 ; label("Proportional residual SD, oral route; log-scale additive in Chen 2021 (fraction)")                                       # Chen 2021 Table 4 theta_Res_Error_for_PO = 0.438 (bootstrap 95% CI 0.409, 0.467); ListS1 $THETA line 11
+    expSd <- 0.438 ; label("Residual SD on the log scale, oral route (unitless)")                                       # Chen 2021 Table 4 theta_Res_Error_for_PO = 0.438 (bootstrap 95% CI 0.409, 0.467); ListS1 $THETA line 11
   })
 
   model({
@@ -471,8 +468,8 @@ Chen_2021_lorlatinib <- function() {
     #    reference stated in the sensitivity-analysis Methods section).
     Cc <- central / vc * 1000
 
-    # 7. Residual error. See ini() comment: encoded as a single
-    #    proportional SD for the oral route (the labelled route).
-    Cc ~ prop(propSd)
+    # 7. Residual error. See ini() comment: a single log-scale SD for the
+    #    oral route (the labelled route).
+    Cc ~ lnorm(expSd)
   })
 }

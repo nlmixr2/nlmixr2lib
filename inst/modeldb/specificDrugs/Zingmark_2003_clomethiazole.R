@@ -258,12 +258,10 @@ Zingmark_2003_clomethiazole <- function() {
 
     # ------------------------------------------------------------
     # Residual error. Paper text: "An additive residual error
-    # model on the log-transformed data was sufficient". In nlmixr2
-    # linear space this is a proportional error model. Table 3:
-    # residual CV = 44% (RSE 12%). Using CV approx propSd for the
-    # small-CV approximation typically used in popPK summaries.
+    # model on the log-transformed data was sufficient". Table 3:
+    # residual CV = 44% (RSE 12%), used as the log-scale SD.
     # ------------------------------------------------------------
-    propSd <- 0.44; label("Proportional residual error (fraction)") # Table 3: residual CV = 44% (RSE 12%) -- log-additive in paper, proportional in linear space
+    expSd <- 0.44; label("Residual SD on the log scale (unitless)") # Table 3: residual CV = 44% (RSE 12%) -- additive error on log-transformed concentrations
   })
 
   model({
@@ -325,6 +323,6 @@ Zingmark_2003_clomethiazole <- function() {
     #    C6H8ClNS = 161.65 g/mol (PubChem CID 10109; ChEBI:46955).
     # ------------------------------------------------------------
     Cc <- (central / vc) / 0.16166
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

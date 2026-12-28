@@ -71,8 +71,8 @@ collects every value used in the packaged model.
 | `etalq` (variance)              | 0.457                         | Table II row "IIV-Q/F"  (67.6 % CV)                                 |
 | `etalka` (variance)             | 0.280                         | Table II row "IIV-Ka"   (52.9 % CV)                                 |
 | `etalfmetest` (variance)        | 0.196                         | Table II row "IIV-Fmet est" (44.3 % CV)                             |
-| `propSd` (parent)               | 0.378                         | Table II row "Telapristone (nmol/L)" RV  (RSE 15.8 %; log-error)    |
-| `propSd_cdb4453` (metabolite)   | 0.109                         | Table II row "CDB-4453 (nmol/L)"     RV  (RSE 18.6 %; log-error)    |
+| `expSd` (parent)               | 0.378                         | Table II row "Telapristone (nmol/L)" RV  (RSE 15.8 %; log-error)    |
+| `expSd_cdb4453` (metabolite)   | 0.109                         | Table II row "CDB-4453 (nmol/L)"     RV  (RSE 18.6 %; log-error)    |
 | Mixture probability P(high CL)  | 0.251                         | Table II row "Probability" (RSE 61.0 %; CI 0.038-0.534)             |
 | ODE structure                   | parent 2-cmt + metab 1-cmt    | Figure 2 (model diagram) and Methods "Population Pharmacokinetic Analysis" |
 | Telapristone-acetate MW (g/mol) | 505.6                         | Methods "Data Handling" (cites AMA USAN telapristone-acetate)       |

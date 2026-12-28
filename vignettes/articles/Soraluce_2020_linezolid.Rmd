@@ -72,7 +72,8 @@ Every `ini()` value carries an in-file comment pointing to its source in
 | `etalvc` | 65.9% -> omega^2 = log(0.659^2 + 1) = 0.3607 | Table 3, final model |
 | No CL-V1 covariance | n/a | Results 3.1.1 |
 | `addSd` | 0.266 mg/L (RSE 24%) | Table 3, final model |
-| `propSd` | 0.159 (RSE 19%) | Table 3, final model |
+| `expSd` | 0.159 (RSE 19%) | Table 3, final model |
+| `powExp` | -1 (fixed) | log-scale combined error |
 
 # Virtual cohort
 
@@ -461,11 +462,10 @@ reproduced to within 1%.
   reproduced to within 1% on this reading, while omega^2 = CV^2 misses the
   97.5th percentile by 8% (and the 2.5th percentile by 8%).
 * **Residual error on the log scale.** NONMEM was fitted to log-transformed
-  concentrations with a combined error model. It is encoded here as additive
-  (0.266 mg/L) plus proportional (0.159) on the linear concentration scale,
-  the usual nlmixr2 equivalent. The two forms agree closely for concentrations
-  well above the additive term, but they are not identical at low
-  concentrations.
+  concentrations with a combined error model, and no log-scale weight is
+  printed. Because the additive term is in mg/L, it is encoded as
+  `lnorm(expSd) + pow(addSd, powExp)` with `powExp = -1`, i.e. a log-scale SD
+  of `sqrt(0.159^2 + (0.266 / Cc)^2)`.
 * **Proportional error units.** The Table 3 row reads 'Residual
   error_proportional (%)' with the value 0.159; it is taken as a fraction
   (15.9%), since 0.159% would be implausibly small for ICU data.

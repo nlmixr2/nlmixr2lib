@@ -75,15 +75,13 @@ Rekic_2011_atazanavir <- function() {
     etalvc ~ log(1 + 0.531^2)  # Rekic 2011 Table I PK IIV row: omega_V/F = 53.1% CV (RSE 43.6%)
     etalcl ~ log(1 + 0.438^2)  # Rekic 2011 Table I PK IIV row: omega_CL/F = 43.8% CV (RSE 19.5%)
 
-    # Atazanavir residual error -- proportional in linear (umol/L) space.
-    # Rekic 2011 Table I PD row prints the PK sigma_prop (51.0%) ahead of
-    # the bilirubin parameters in the same row; the in-text Methods
-    # sentence "Proportional and slope intercept models were applied to
-    # explain the residual variability" makes the assignment of the
-    # proportional model to atazanavir (PK) and the slope-intercept model
-    # to bilirubin (PD) unambiguous.
-    propSd <- 0.510
-    label("Proportional residual error on atazanavir concentration (fraction)")  # Rekic 2011 Table I 'PD model' row, sigma_prop column: 51.0% (95% CI 42.7-59.3%)
+    # Atazanavir residual error. Concentrations were transformed to natural
+    # logarithms (Methods "Data Analysis"), so the single residual term of the
+    # PK model (Table I sigma_prop = 51.0%) is the SD on the log scale. The
+    # same Table I row group prints the PK value ahead of the bilirubin
+    # parameters; bilirubin uses the slope-intercept (combined) model.
+    expSd <- 0.510
+    label("Residual SD on the log scale, atazanavir (unitless)")  # Rekic 2011 Table I 'PD model' row, sigma_prop column: 51.0% (95% CI 42.7-59.3%)
 
     # ====================================================================
     # Bilirubin population PD -- indirect-response model with
@@ -173,7 +171,7 @@ Rekic_2011_atazanavir <- function() {
     # Bilirubin observation (umol/L) and residual error model.
     bilirubin <- effect
 
-    Cc        ~ prop(propSd)
+    Cc        ~ lnorm(expSd)
     bilirubin ~ add(addSd_bilirubin) + prop(propSd_bilirubin)
   })
 }

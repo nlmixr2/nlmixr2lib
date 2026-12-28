@@ -75,7 +75,7 @@ mL/min/1.73 m^2, and baseline CRP of 14.2 mg/L.
 | `cov(etalvmax, etalcl)`             | `-0.566 * sqrt(0.0998 * 0.2668) = -0.0924` | Table 3: Vm-CLO/F correlation -0.566 |
 | `var(etalvc)`                       | `log(0.373^2 + 1) = 0.1303` | Table 3: Vc/F IIV 37.3% CV |
 | `var(etalka)`                       | `log(0.321^2 + 1) = 0.0981` | Table 3: Ka IIV 32.1% CV |
-| `propSd`                            | `sqrt(0.395) = 0.6285` | Table 3: log-additive residual sigma^2 = 0.395 |
+| `expSd`                            | `sqrt(0.395) = 0.6285` | Table 3: log-additive residual sigma^2 = 0.395 |
 | Structure (2-cmt + first-order SC absorption + linear + MM elimination) | n/a | Methods p. 1457, Figure 2 / final-model equations |
 
 ## Parameterization notes
@@ -94,8 +94,8 @@ mL/min/1.73 m^2, and baseline CRP of 14.2 mg/L.
   off-diagonal computed as *r* times `sqrt(var_vmax * var_cl)`.
 - **Log-additive residual error.** Xu 2019 fit log-transformed concentrations
   with an additive residual error on the log scale (NONMEM log-EPS,
-  `sigma^2 = 0.395`). On the linear scale this maps to a proportional residual
-  error with `propSd = sqrt(0.395) = 0.6285`.
+  `sigma^2 = 0.395`), encoded as `lnorm(expSd)` with
+  `expSd = sqrt(0.395) = 0.6285`.
 - **SEX encoding.** Xu 2019 codes `SEX=1` for female in the final CLO/F
   equation and reports that male patients have higher CL and lower AUC0-14d.
   This gives a multiplicative effect of 0.846 when `SEXF=1` (female), which

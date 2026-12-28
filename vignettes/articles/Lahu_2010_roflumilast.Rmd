@@ -172,8 +172,8 @@ collects the same provenance for review.
 | IIV omega(D1, CL) (N-oxide)        | 0.0221          | Lahu 2010 Table I |
 | IIV omega(D1, Vd) (N-oxide)        | 0.0536          | Lahu 2010 Table I |
 | IIV omega(CL, Vd) (N-oxide)        | -0.0110         | Lahu 2010 Table I |
-| Proportional residual (parent)     | 25.1 percent CV | Lahu 2010 Table I ("Final with race") |
-| Proportional residual (N-oxide)    | 24.1 percent CV | Lahu 2010 Table I ("Final with race") |
+| Log-scale residual SD (parent)     | 25.1 percent CV | Lahu 2010 Table I ("Final with race") |
+| Log-scale residual SD (N-oxide)    | 24.1 percent CV | Lahu 2010 Table I ("Final with race") |
 
 Reference covariate values: age 40 years (Lahu 2010 equation 7);
 body weight 70 kg (Lahu 2010 equation 7). Reference category for

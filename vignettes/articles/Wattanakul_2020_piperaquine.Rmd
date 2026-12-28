@@ -68,7 +68,7 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1, fixed; reference 54 kg | Methods; Table 2 footnote b |
 | IIV F, MTT, Vc, Vp1, Q2, Vp2 | 38.2, 37.5, 90.5, 23.4, 27.1, 31.8 %CV | Table 2; omega^2 = log(CV^2 + 1) (footnote b) |
 | IOV F, MTT | 42.8, 44.7 %CV | Table 2; Equation 2 |
-| `propSd` | sqrt(0.198) | Table 2 sigma (variance of the log-scale additive error) |
+| `expSd` | sqrt(0.198) | Table 2 sigma (variance of the log-scale additive error) |
 | Two transits with ka = ktr, three-compartment disposition | -- | Results 'Population pharmacokinetic modeling'; Methods |
 | QTc: `e0` | 421 ms | Table 4 QTcBaseline |
 | QTc: `lemax` | 35 ms | Table 4 |
@@ -428,7 +428,7 @@ stopifnot(max(abs(chk$QTcS - closed)) < 1e-6)
 # Assumptions and deviations
 
 * **Form of the age effect on EC50.** Tables 4 and S2 report 'Effect of age on EC50 (%)' as 4.10 and 2.87, but the equation is not printed in the paper or the supplement. The models use a linear effect centred on the study-median age of 7.5 years (Table 1): EC50_i = EC50 * (1 + theta * (AGE - 7.5)) * exp(eta). This form matches the Discussion statement that EC50 is lower in young children than in adults. It also reproduces the paper's simulated median QTcmax (440-441 ms) and median DeltaQTcmax (16.8-18.5 ms) to within a few ms in the scenario table above. The centring value is the maintainers' choice, and a different centre would rescale the typical EC50 at a given age.
-* **Residual error scale.** The footnotes to Tables 4 and S2 describe sigma as an 'additive residual error (variance)', but the rows are labelled in ms. The models read 11.6 ms and 12.6 ms as standard deviations; as variances they would imply implausibly small residual SDs of 3.4 and 3.5 ms. The PK sigma (0.198) carries no unit and is a variance on the log scale, following the Table 2 footnote. The PK model's propSd is therefore sqrt(0.198).
+* **Residual error scale.** The footnotes to Tables 4 and S2 describe sigma as an 'additive residual error (variance)', but the rows are labelled in ms. The models read 11.6 ms and 12.6 ms as standard deviations; as variances they would imply implausibly small residual SDs of 3.4 and 3.5 ms. The PK sigma (0.198) carries no unit and is a variance on the log scale, following the Table 2 footnote. The PK model's expSd is therefore sqrt(0.198).
 * **Additive baseline IIV.** The 17.0 ms and 10.6 ms baseline IIVs are standard deviations on the arithmetic scale (footnotes d and c). The Discussion's 'interindividual variability of +/- 17.0 ms' supports this reading.
 * **Dose-occasion effect on F.** The fixed 0.237 increment is encoded additively, F = 1 + 0.237 * (OCC - 1), as in the Hoglund 2017 prior model (`modellib('Hoglund_2017_piperaquine')`). For monthly courses, `OCC` restarts at 1 at the start of each course. The paper does not state how its MDA simulation handled the occasion effect across courses.
 * **Between-occasion variability.** IOV on F and MTT (Equation 2) is implemented for three dose occasions, with one eta per occasion multiplexed on `OCC` and sharing a variance.

@@ -75,12 +75,12 @@ entry in `inst/modeldb/specificDrugs/Jenkins_2023_piperonylbutoxide_gavage.R` an
 | gavage | `Fgavage` | 1 (fixed) | Table 2, Gavage column |
 | gavage | IIV `CL` | 106.8% CV | Table 2, Gavage column |
 | gavage | IIV `V` | 96.7% CV | Table 2, Gavage column |
-| gavage | proportional error | 58.0% | Table 2, Gavage column |
+| gavage | residual SD (log scale) | 58.0% | Table 2, Gavage column |
 | dietary | `CL/F` | 83.3 mL/h (fixed) | Table 2, Chow+Gavage column |
 | dietary | `V/F` | 791 mL (fixed) | Table 2, Chow+Gavage column |
 | dietary | `Fchow` | 0.409 | Table 2, Chow+Gavage column |
 | dietary | IIV `Fchow` | 103% CV | Table 2, Chow+Gavage column |
-| dietary | proportional error | 82.6% | Table 2, Chow+Gavage column |
+| dietary | residual SD (log scale) | 82.6% | Table 2, Chow+Gavage column |
 
 The reported elimination half-life was 6.5 h (geometric mean, 90% CI 4.7-9.5;
 Jenkins 2023 Pharmacokinetic model), which equals `log(2) * V / CL`.

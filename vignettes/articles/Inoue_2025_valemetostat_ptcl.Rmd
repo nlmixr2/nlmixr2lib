@@ -1167,8 +1167,8 @@ tibble::tibble(
   31.3). The `Estimate` column is used throughout, per the standing convention
   of taking the reported final estimates.
 * **Residual-error parameter names.** The model carries three residual-error
-  parameters because the paper estimates three SIGMAs: `propSd` (total),
-  `propSd_Cu` (unbound outside J101) and `propSd_Cu_j101` (unbound within
+  parameters because the paper estimates three SIGMAs: `expSd` (total),
+  `expSd_Cu` (unbound outside J101) and `expSd_Cu_j101` (unbound within
   J101). The third is a study-conditional variant of the second rather than a
   fourth endpoint, and is selected inside `model()` by the `STUDY_J101`
   indicator.

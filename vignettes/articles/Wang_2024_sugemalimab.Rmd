@@ -113,7 +113,7 @@ collects them in one place for review.
 | IIV Vp (`etalvp`) | omega^2 = 0.685^2 = 0.469225 | Wang 2024 Table 3: IIV Vp 68.5 % (= omega x 100) |
 | IIV Emax (`etacl_time_max`) | omega^2 = 0.185^2 = 0.034225 | Wang 2024 Table 3: IIV Emax 18.5 % (= omega x 100; additive eta on the log-scale Emax) |
 | IIV T50 (`etalcl_t50`) | omega^2 = 0.642^2 = 0.412164 | Wang 2024 Table 3: IIV T50 64.2 % (= omega x 100) |
-| Residual error | propSd = 0.179 | Wang 2024 Table 3: residual error 17.9 % (log-additive sigma; equivalent to nlmixr2 prop()) |
+| Residual error | expSd = 0.179 | Wang 2024 Table 3: residual error 17.9 % (log-additive sigma; nlmixr2 lnorm()) |
 
 The Table 3 variability percentages are labelled "approximate CV%", but
 each one is the estimated standard deviation \(\omega\) times 100, so
@@ -616,7 +616,7 @@ is \(\omega\) itself.
 Cov(CL, Vc) = 0.0161 was already a raw covariance and is unchanged (the
 CL-Vc correlation moves from 0.541 to 0.533). The residual SD of 17.9 %
 follows the same convention and was already encoded correctly as
-`propSd = 0.179`. In the simulated cohort above, the cycle-8 steady-state
+`expSd = 0.179`. In the simulated cohort above, the cycle-8 steady-state
 geometric means move by less than 4 % under the corrected variances. The
 spread widens, most visibly for Cmin, which depends on the time-varying
 clearance.

@@ -132,16 +132,16 @@ Bayoumy_2025_thioguanine <- function() {
     etalvc + etalcl ~ c(0.271878,
                         0.119927, 0.150194)  # ESM 1 $OMEGA BLOCK(2): omega^2 V = 0.271878, cov = 0.119927, omega^2 CL = 0.150194
     etalka ~ fixed(1)                        # ESM 1 $OMEGA 1 FIX '; BSV Ka'; Results 3.2: BSV on Ka was unidentifiable (>250%) and held at 100%
-    etapropSd ~ 0.244129                     # ESM 1 $OMEGA 0.244129 '; eps' -> ETA(4), the BSV on the residual-error magnitude; sqrt = 0.494 (49% CV), Table 2 'BSV 49%'
+    etaexpSd ~ 0.244129                     # ESM 1 $OMEGA 0.244129 '; eps' -> ETA(4), the BSV on the residual-error magnitude; sqrt = 0.494 (49% CV), Table 2 'BSV 49%'
 
     # ---------------------------------------------------------------------
     # Residual error. ESM 1 $ERROR uses log-transform-both-sides with
     #   PROP = THETA(4)*EXP(ETA(4));  W = PROP;  Y = LOG(F) + W*EPS(1)
-    # and $SIGMA 1 FIX, i.e. a per-subject proportional error whose magnitude
-    # is 0.145424 * exp(etapropSd). Results 3.2 states this log-transformed
-    # error model is "equivalent to a proportional error model".
+    # and $SIGMA 1 FIX, i.e. additive error on log(concentration) with a
+    # per-subject SD of 0.145424 * exp(etaexpSd). Results 3.2 calls it
+    # "equivalent to a proportional error model".
     # ---------------------------------------------------------------------
-    propSd <- 0.145424; label("Proportional residual error scale, typical 14.5% before the BSV on residual-error magnitude (fraction)")  # ESM 1 $THETA 4: (0, 0.145424) "; 4 prop error"; Table 2 "Residual error magnitude 14.5%"
+    expSd <- 0.145424; label("Residual SD on the log scale, typical value before the BSV on residual-error magnitude (unitless)")  # ESM 1 $THETA 4: (0, 0.145424) "; 4 prop error"; Table 2 "Residual error magnitude 14.5%"
   })
 
   model({
@@ -168,9 +168,9 @@ Bayoumy_2025_thioguanine <- function() {
     # (= pmol per 200 uL of blood; Methods 2.3).
     Cc <- central / vc
 
-    # Per-subject proportional residual error: the paper estimates BSV on the
+    # Per-subject log-scale residual SD: the paper estimates BSV on the
     # residual-error magnitude itself (ETA(4) in ESM 1 $ERROR).
-    propSd_i <- propSd * exp(etapropSd)
-    Cc ~ prop(propSd_i)
+    expSd_i <- expSd * exp(etaexpSd)
+    Cc ~ lnorm(expSd_i)
   })
 }

@@ -181,16 +181,15 @@ Soto_2014_ampicillin_sulbactam <- function() {
     # =====================================================================
     # Residual error (Soto 2014 Table 2, combined final-model column).
     # The source paper used a log-transform-both-sides additive error
-    # model, which is equivalent to a proportional error model in linear
-    # space; CV[eps] is the proportional SD (no separate additive term).
+    # model; CV[eps] is used as the log-scale SD (no separate additive term).
     # The cross-drug residual correlation rho[eps_ij(1), eps_ij(2)] = 0.946
     # (Table 2) is documented in the vignette's Assumptions and deviations
     # section -- rxode2 / nlmixr2 typical forward-simulation does not
-    # encode cross-output residual correlation for proportional errors,
+    # encode cross-output residual correlation,
     # so the residuals here are declared independently per drug.
     # =====================================================================
-    propSd     <- 0.242; label("Ampicillin proportional residual SD (fraction)") # Table 2 ampicillin: CV[eps_ij(1)] = 24.2% (RSE 13.5%) under LTBS additive == linear-space proportional
-    propSd_sbt <- 0.233; label("Sulbactam proportional residual SD (fraction)")  # Table 2 sulbactam: CV[eps_ij(2)] = 23.3% (RSE 14.4%) under LTBS additive == linear-space proportional
+    expSd     <- 0.242; label("Residual SD on the log scale, ampicillin (unitless)") # Table 2 ampicillin: CV[eps_ij(1)] = 24.2% (RSE 13.5%) additive error on log-transformed data
+    expSd_sbt <- 0.233; label("Residual SD on the log scale, sulbactam (unitless)")  # Table 2 sulbactam: CV[eps_ij(2)] = 23.3% (RSE 14.4%) additive error on log-transformed data
   })
 
   model({
@@ -244,7 +243,7 @@ Soto_2014_ampicillin_sulbactam <- function() {
     Cc     <- central     / vc
     Cc_sbt <- central_sbt / vc_sbt
 
-    Cc     ~ prop(propSd)
-    Cc_sbt ~ prop(propSd_sbt)
+    Cc     ~ lnorm(expSd)
+    Cc_sbt ~ lnorm(expSd_sbt)
   })
 }

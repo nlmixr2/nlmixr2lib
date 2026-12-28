@@ -498,17 +498,17 @@ Ding_2026_lumefantrine <- function() {
     # 97.5, 95% CI 77.1-122; eta shrinkage 73.6%)
 
     # ---- Residual unexplained variability ----------------------------
-    # As for the sibling models, the paper's additive-on-log-scale residual
-    # maps to a proportional residual in linear concentration space, and
+    # As for the sibling models, the paper's residual is additive on
+    # log-transformed concentrations, and
     # the Table 4 footnote states "RUV is the residual error variance", so
     # the tabulated number is a variance and the SD is its square root.
-    propSd <- sqrt(0.297)
-    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.297)
+    label("Residual SD on the log scale, lumefantrine plasma concentration (unitless)")
     # Ding 2026 Table 4: RUV = 0.297 (variance; %RSE 6.5; SIR median 0.304,
     # 95% CI 0.270-0.344; epsilon shrinkage 24.3%)
 
-    propSd_desbutlum <- sqrt(0.178)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd_desbutlum <- sqrt(0.178)
+    label("Residual SD on the log scale, desbutyl-lumefantrine plasma concentration (unitless)")
     # Ding 2026 Table 4: RUV = 0.178 (variance; %RSE 5.5; SIR median 0.177,
     # 95% CI 0.160-0.199; epsilon shrinkage 0.1%)
   })
@@ -610,9 +610,8 @@ Ding_2026_lumefantrine <- function() {
     Cc     <- 1000 * central     / vc
     Cc_desbutlum <- 1000 * central_desbutlum / vc_desbutlum
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc     ~ prop(propSd)
-    Cc_desbutlum ~ prop(propSd_desbutlum)
+    # Additive residual error on log-transformed concentrations.
+    Cc     ~ lnorm(expSd)
+    Cc_desbutlum ~ lnorm(expSd_desbutlum)
   })
 }

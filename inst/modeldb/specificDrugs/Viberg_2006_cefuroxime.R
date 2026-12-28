@@ -89,10 +89,10 @@ Viberg_2006_cefuroxime <- function() {
     etalvc ~ 0.03189                                                                                # Viberg 2006 Table 4 (IIV V1 18%)
     etalvp ~ log(1 + 0.48^2)  # Viberg 2006 Table 4 (IIV V2 48%)
 
-    # Residual error -- proportional only (Viberg 2006 Results paragraph 2:
-    # "The residual error was adequately described by only a proportional
-    # component."). 15.5% on the linear concentration scale.
-    propSd <- 0.155; label("Proportional residual error (fraction)")                                # Viberg 2006 Table 4 (Proportional error 15.5%)
+    # Residual error (Viberg 2006 Results paragraph 2: "The residual error was
+    # adequately described by only a proportional component."), fitted to
+    # log-transformed data, so 15.5% is the SD on the log scale.
+    expSd <- 0.155; label("Residual SD on the log scale (unitless)")                                # Viberg 2006 Table 4 (Proportional error 15.5%)
   })
 
   model({
@@ -118,6 +118,6 @@ Viberg_2006_cefuroxime <- function() {
     # Concentration in central compartment: dose mg / volume L -> mg/L,
     # matching the source bioanalytical reporting scale.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

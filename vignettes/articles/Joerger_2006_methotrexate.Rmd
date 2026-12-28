@@ -76,8 +76,8 @@ below collects them in one place for review.
 | `cov_ppi_cl_7ohmtx` (PPI effect on CL_7-OH-MTX) | -0.369 L/h | Eq 2 (p. 77) |
 | `cov_nsaid_cl_7ohmtx` (NSAID effect on CL_7-OH-MTX) | -0.357 L/h | Eq 2 (p. 77) |
 | IIV CV percent (Table 2 p. 76) | CL_MTX 19.6, V_P-2_MTX 31.0, Q1 32.0, CL_7-OH-MTX 31.0, V_C_7-OH-MTX 8.22, V_P_7-OH-MTX 41.4, Q3 27.1 | Table 2; converted to log-normal variance via omega^2 = log(1 + CV^2) |
-| Proportional residual MTX | 52.3 percent CV | Table 2 (p. 76); additive-on-log-scale = proportional in linear space |
-| Proportional residual 7-OH-MTX | 57.1 percent CV | Table 2 (p. 76) |
+| Log-scale residual MTX (`expSd`) | 52.3 percent CV | Table 2 (p. 76); additive on the log scale |
+| Log-scale residual 7-OH-MTX (`expSd_7ohmtx`) | 57.1 percent CV | Table 2 (p. 76) |
 | `d/dt(central)` (3-cmt parent disposition) | n/a | Figure 2 (p. 75): linear 3-compartment MTX |
 | `d/dt(central_7ohmtx)` (2-cmt metabolite, fed by fm * kel * central) | n/a | Figure 2 (p. 75); 10 percent metabolic flux per Results p. 75 |
 
@@ -367,13 +367,10 @@ knitr::kable(
   the spread by the IOV component; deterministic typical-value predictions
   are unaffected.
 
-- **Residual error reported on log-scale, encoded as proportional.** Joerger
-  2006 Methods (page 73) writes the residual model as
-  `log(C_ij) = log(C_ij_pred) + eps_ij`, which is additive-on-log-scale.
-  In the linear-space convention used by nlmixr2lib's `prop()` family the
-  equivalent is `y = ypred * (1 + eps)`; for sigma values at the 50 percent
-  level the small-eps approximation is a few percent loose, but the published
-  CVs are reproduced.
+- **Residual error on the log scale.** Joerger 2006 Methods (page 73)
+  writes the residual model as `log(C_ij) = log(C_ij_pred) + eps_ij`,
+  additive on the log scale, encoded with `lnorm()`. The Table 2
+  percentages (52.3 and 57.1) are used as the SDs on the log scale.
 
 - **Metabolic fraction fixed at 10 percent, not estimated.** Joerger 2006
   Results page 75 states "we assumed that 10 percent of MTX was metabolized to

@@ -93,9 +93,8 @@ collects the source-paper anchors in one place for review.
 
 `omega^2` enters `ini()` directly per the supplement's `$OMEGA BLOCK(3)`
 diagonal entries; the Table 2 percentage CVs are the standard sqrt-of-
-omega^2 approximation. NONMEM log-additive residual error corresponds
-to nlmixr2's `prop()` in linear space; `propSd_<output> =
-sqrt(sigma^2)`.
+omega^2 approximation. The NONMEM log-additive residual error is encoded as
+`lnorm()`; `expSd_<output> = sqrt(sigma^2)`.
 
 # Virtual cohort
 

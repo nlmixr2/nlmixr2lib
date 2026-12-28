@@ -115,9 +115,8 @@ Chen_2021_luspatercept <- function() {
 
     # Residual error - Chen 2021 Table 2 'Residual variability' 20.8%.
     # Methods: concentrations were natural-log-transformed and residual
-    # variability modelled with an additive error model, i.e. a
-    # proportional error in linear space.
-    propSd <- 0.208; label("Proportional residual error (fraction)")                          # Chen 2021 Table 2: residual variability = 20.8% (log-additive)
+    # variability modelled with an additive error model.
+    expSd <- 0.208; label("Residual SD on the log scale (unitless)")                          # Chen 2021 Table 2: residual variability = 20.8% (log-additive)
   })
 
   model({
@@ -145,6 +144,6 @@ Chen_2021_luspatercept <- function() {
 
     # Dose in mg, volume in L: concentration in mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

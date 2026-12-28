@@ -225,11 +225,9 @@ Taylor_2026_methotrexate <- function() {
 
     # Residual unexplained variability. Taylor 2026 Sect. 2.2.1 specifies "a
     # proportional error structure implemented via the log-transformed both
-    # sides approach". Under log-transformation of both sides the NONMEM
-    # additive-on-log-scale sigma maps onto a proportional error in nlmixr2's
-    # linear space, and the Table 2 footnote again reports the VARIANCE, so
-    # propSd = sqrt(0.20) = 0.447.
-    propSd <- sqrt(0.20); label("Proportional residual error (fraction)")  # Taylor 2026 Table 2: residual error variance 0.20, RSE 11.6%, shrinkage 12.2%, bootstrap median 0.20 (95% CI 0.16-0.23)
+    # sides approach", i.e. a lognormal residual, and the Table 2 footnote again
+    # reports the VARIANCE, so expSd = sqrt(0.20) = 0.447.
+    expSd <- sqrt(0.20); label("Residual SD on the log scale (unitless)")  # Taylor 2026 Table 2: residual error variance 0.20, RSE 11.6%, shrinkage 12.2%, bootstrap median 0.20 (95% CI 0.16-0.23)
   })
 
   model({
@@ -256,6 +254,6 @@ Taylor_2026_methotrexate <- function() {
     # Serum methotrexate concentration. The state holds umol and vc is in L,
     # so Cc is in umol/L, matching every concentration reported in Taylor 2026.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -256,10 +256,10 @@ Wattanakul_2020_piperaquine <- function() {
     etaiov_mtt_3 ~ fixed(0.182162)
     # Same IOV variance as occasion 1
 
-    # Residual error additive on the log scale (Methods), i.e. proportional
-    # on the linear scale. Table 2 footnote a: sigma is a variance.
-    propSd <- sqrt(0.198)
-    label("Proportional residual SD of plasma piperaquine; log-scale SD (unitless)")
+    # Residual error additive on the log scale (Methods). Table 2 footnote a:
+    # sigma is a variance.
+    expSd <- sqrt(0.198)
+    label("Residual SD on the log scale, plasma piperaquine (unitless)")
     # Table 2: sigma = 0.198 (variance, %RSE 4.13; 95% CI 0.167-0.232); SD = sqrt(0.198) = 0.445
   })
 
@@ -308,6 +308,6 @@ Wattanakul_2020_piperaquine <- function() {
 
     # Dose in mg piperaquine base, volume in L -> mg/L; x1000 -> ng/mL.
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -496,10 +496,11 @@ different from zero (P = 0.25).
   here, which widens the predicted spread of the CL/V ratio somewhat if the
   true correlation is positive.
 * **Residual error.** A1281132 was fitted on log-transformed data with a
-  constant-CV plus additive error; the pooled analyses used
-  Cp_hat * exp(eps1) + eps2. Both are encoded as combined proportional plus
-  additive error on the linear scale (`combined2`, variances summed), the
-  usual first-order equivalent.
+  constant-CV plus additive error; it is encoded as a lognormal residual with
+  log-scale SD `sqrt(expSd^2 + (addSd / Cc)^2)`. The pooled analyses used
+  Cp_hat * exp(eps1) + eps2, encoded as combined proportional plus additive
+  error on the linear scale (`combined2`, variances summed), the usual
+  first-order equivalent.
 * **Suspension extension: variances.** The review prints only typical values
   for this fit (Table 3, PDF p. 30, has blank residual-error cells and no
   IIV column). The IIV on CL/F, V/F and the capsule ka and the residual

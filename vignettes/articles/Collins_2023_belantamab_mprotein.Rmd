@@ -147,7 +147,7 @@ table below collects them in one place for review.
 | `cl_time_max` (IMAX) | -0.309 | Table S1 |
 | `lcl_t50` (TI50) | 56.9 days | Table S1 |
 | `cl_time_hill` (Gamma) | 3.81 | Table S1 |
-| `propSd` (ADC residual) | 0.026 | Table S1 "RES ERR, additive sigma on log scale" |
+| `expSd` (ADC residual) | 0.026 | Table S1 "RES ERR, additive sigma on log scale" |
 | B2M reference 350 nmol/L | n/a | Table 1 `KGRpop` equation |
 | SBCMA reference 100 ng/mL | n/a | Table 1 `KEOpop` equation |
 | bMPROT threshold 20 g/L | n/a | Table 1 row label "Effect of bMPROT < 20 on KD" |
@@ -895,7 +895,7 @@ c(max_simulated_mprotein_g_per_L = round(max_mprotein, 1),
   instruction to divide by 100.
 * **ADC residual error differs between publications.** Collins 2023 Table S1
   reports "RES ERR, additive sigma on log scale" = 0.026, which is encoded here
-  as `propSd = 0.026`. Papathanasiou 2025 reports the *variance* 0.0633 for the
+  as `expSd = 0.026`. Papathanasiou 2025 reports the *variance* 0.0633 for the
   same log-additive form on the same drug, i.e. an SD of 0.252 -- roughly ten
   times larger. Because Table S1 says "sigma" and not "sigma^2", and because it
   is the value this paper reports, 0.026 is used. Users fitting ADC

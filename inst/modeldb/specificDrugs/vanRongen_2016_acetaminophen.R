@@ -78,8 +78,7 @@ vanRongen_2016_acetaminophen <- function() {
     # right-most column and confirm the point estimates. Concentrations were
     # logarithmically transformed before estimation, and a proportional
     # residual error model was used (Methods page 836); the reported CV% in
-    # the residual-error section of Table 2 maps directly to nlmixr2's
-    # propSd in linear space.
+    # the residual-error section of Table 2 is the log-scale SD (expSd).
 
     # Structural disposition - parent acetaminophen central volume.
     lvc        <- log(67.2)   ; label("Acetaminophen central volume at LBW = 65.2 kg (L)")                                 # Table 2 final V_acetaminophen = V_{65.2 kg} = 67.2 L (RSE 2.8%)
@@ -140,15 +139,14 @@ vanRongen_2016_acetaminophen <- function() {
     etalcle_gluc   ~ log(1 + 0.303^2)  # -- Table 2 final IIV CLE_gluc = 30.3% (RSE 23.9%)
     etalcle_cysmer ~ log(1 + 0.349^2)  # -- Table 2 final IIV CLE_cys&mercap = 34.9% (RSE 33.4%)
 
-    # Residual error - proportional in linear space for every output. The
-    # paper estimated on log-transformed concentrations with proportional
-    # residual error (Methods page 836); the CV% reported in Table 2's
-    # residual-variability section is the proportional residual SD on the
-    # linear scale.
-    propSd        <- 0.171  ; label("Acetaminophen proportional residual SD (fraction)")             # Table 2 final proportional error for acetaminophen = 17.1% (RSE 27%)
-    propSd_gluc   <- 0.197  ; label("Glucuronide proportional residual SD (fraction)")                # Table 2 final proportional error for glucuronide = 19.7% (RSE 27.9%)
-    propSd_sulf   <- 0.185  ; label("Sulphate proportional residual SD (fraction)")                   # Table 2 final proportional error for sulphate = 18.5% (RSE 20.6%)
-    propSd_cysmer <- 0.250  ; label("Cysteine + mercapturate proportional residual SD (fraction)")    # Table 2 final proportional error for cys and mercap = 25.0% (RSE 8.7%)
+    # Residual error - lognormal for every output. The paper estimated on
+    # log-transformed concentrations with a proportional residual error model
+    # (Methods page 836), i.e. one residual term on the log scale; the CV%
+    # in Table 2's residual-variability section is used as that SD.
+    expSd        <- 0.171  ; label("Residual SD on the log scale, acetaminophen (unitless)")             # Table 2 final proportional error for acetaminophen = 17.1% (RSE 27%)
+    expSd_gluc   <- 0.197  ; label("Residual SD on the log scale, glucuronide (unitless)")                # Table 2 final proportional error for glucuronide = 19.7% (RSE 27.9%)
+    expSd_sulf   <- 0.185  ; label("Residual SD on the log scale, sulphate (unitless)")                   # Table 2 final proportional error for sulphate = 18.5% (RSE 20.6%)
+    expSd_cysmer <- 0.250  ; label("Residual SD on the log scale, cysteine + mercapturate (unitless)")    # Table 2 final proportional error for cys and mercap = 25.0% (RSE 8.7%)
   })
 
   model({
@@ -219,9 +217,9 @@ vanRongen_2016_acetaminophen <- function() {
     Cc_sulf   <- central_sulf   / vc_sulf
     Cc_cysmer <- central_cysmer / vc_cysmer
 
-    Cc        ~ prop(propSd)
-    Cc_gluc   ~ prop(propSd_gluc)
-    Cc_sulf   ~ prop(propSd_sulf)
-    Cc_cysmer ~ prop(propSd_cysmer)
+    Cc        ~ lnorm(expSd)
+    Cc_gluc   ~ lnorm(expSd_gluc)
+    Cc_sulf   ~ lnorm(expSd_sulf)
+    Cc_cysmer ~ lnorm(expSd_cysmer)
   })
 }

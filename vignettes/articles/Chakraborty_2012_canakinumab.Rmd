@@ -96,8 +96,8 @@ table below collects them in one place for review.
 | `etalksyn`                   | omega^2 = 0.261 (CV ~51%)    | 0.261                    | Table IV (RLI IIV)              |
 | `etalkd`                    | omega^2 = 0.395 (CV ~63%)    | 0.395                    | Table IV (KD IIV)               |
 | `etalqp`                   | omega^2 = 0.254 (CV ~50%)    | 0.254                    | Table IV (PSL IIV)              |
-| `propSd` (canakinumab)      | sigma^2 = 0.0527 (CV ~23%)   | sqrt(0.0527) = 0.230     | Table IV; eq 8 (Y = log(IPRED) + e) |
-| `propSd_totalIL1b`          | sigma^2 = 0.0840 (CV ~29%)   | sqrt(0.0840) = 0.290     | Table IV; eq 8                  |
+| `expSd` (canakinumab)      | sigma^2 = 0.0527 (CV ~23%)   | sqrt(0.0527) = 0.230     | Table IV; eq 8 (Y = log(IPRED) + e) |
+| `expSd_totalIL1b`          | sigma^2 = 0.0840 (CV ~29%)   | sqrt(0.0840) = 0.290     | Table IV; eq 8                  |
 | Eq. 1 dA/dt = -ka * A       | n/a                          | n/a                      | Methods page e7                 |
 | Eq. 2 dTDC/dt drug central  | n/a                          | n/a                      | Methods page e7-e8              |
 | Eq. 3 dTDP/dt drug periph.  | n/a                          | n/a                      | Methods page e8                 |
@@ -113,9 +113,8 @@ The IIV CV percentages reported by Chakraborty 2012 are well approximated by
 sqrt(omega^2) (e.g. variance 0.0859 -> 29% CV, variance 0.406 -> 64% CV), so
 the ini() variance entries can be read directly from Table IV without a
 log-normal CV-to-variance conversion. The residual error is reported as
-"additive on log-scale" (eq. 8: Y = log(IPRED) + e); for small sigma this is
-indistinguishable from a proportional model with propSd = sigma, the
-encoding used here.
+"additive on log-scale" (eq. 8: Y = log(IPRED) + e), encoded as `lnorm()` with
+expSd = sigma.
 
 # Per-population point estimates from Table IV
 
@@ -368,11 +367,9 @@ ggplot(sim_ss, aes(time, Cc)) +
   which is the analytical solution of the no-drug steady state
   (eq. 4 with TDC = TDP = XC = XP = 0).
 
-- **Residual error encoded as proportional.** Chakraborty 2012 used
-  Y = log(IPRED) + e (eq. 8) with sigma^2 reported on the log scale.
-  For small sigma this is well approximated by `Y ~ prop(propSd)` with
-  propSd = sigma; the largest sigma reported is 0.290 (IL-1b) which is
-  within the regime where the prop approximation is faithful to ~1%.
+- **Residual error.** Chakraborty 2012 used Y = log(IPRED) + e (eq. 8) with
+  sigma^2 reported on the log scale, encoded as `Y ~ lnorm(expSd)` with
+  expSd = sigma.
 
 - **Inter-parameter IIV correlations.** Not reported in the paper. All
   IIVs are encoded as independent / diagonal here.

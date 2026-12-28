@@ -218,11 +218,10 @@ Miao_2023_teclistamab <- function() {
     # ------------------------------------------------------------------
     # Residual error. Miao 2023 fitted "an additive model in the log-scale"
     # (Results 3.2) and reports it in Table 2 as an additive log-scale term
-    # expressed as a percent coefficient of variation, 41.7%. An additive
-    # error on the log scale is a proportional error in nlmixr2's linear
-    # space with the same coefficient of variation, so propSd = 0.417.
+    # expressed as a percent coefficient of variation, 41.7%, used as the SD
+    # on the log scale.
     # ------------------------------------------------------------------
-    propSd <- 0.417; label("Proportional residual error (fraction)")  # Table 2: additive error term on the log-scale, CV 41.7%, RSE 4.35%
+    expSd <- 0.417; label("Residual SD on the log scale (unitless)")  # Table 2: additive error term on the log-scale, CV 41.7%, RSE 4.35%
   })
 
   model({
@@ -278,6 +277,6 @@ Miao_2023_teclistamab <- function() {
 
     # 6. Observation. Dose in mg and vc in L give mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

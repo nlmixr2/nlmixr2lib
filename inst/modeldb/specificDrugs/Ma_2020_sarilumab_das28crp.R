@@ -163,12 +163,12 @@ Ma_2020_sarilumab_das28crp <- function() {
 
     # --------------------------------------------------------------------------
     # Residual errors.
-    #   Sarilumab concentration: Xu 2019 log-additive sigma^2 = 0.395 -> propSd = 0.6285
+    #   Sarilumab concentration: Xu 2019 log-additive sigma^2 = 0.395 -> expSd = 0.6285
     #   DAS28-CRP: Ma 2020 Table 3 reports an additive term of 0.647 mg/L; units in
     #   the table are ambiguous but the DAS28-CRP score is unitless and the paper's
     #   CWRES/VPC are on DAS28-CRP units. Treated here as additive on DAS28-CRP.
     # --------------------------------------------------------------------------
-    propSd    <- 0.6285; label("Proportional residual error on sarilumab concentration (fraction)") # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
+    expSd <- 0.6285; label("Residual SD on the log scale (unitless)") # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
     addSd_das28  <- 0.647;  label("Additive residual error on DAS28-CRP (unitless)")                # Ma 2020 Table 3, additive residual row
   })
   model({
@@ -230,7 +230,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     # ------------------------------------------------------------------
     # 5. Observation and error model.
     # ------------------------------------------------------------------
-    Cc    ~ prop(propSd)
+    Cc    ~ lnorm(expSd)
     das28 ~ add(addSd_das28)
   })
 }

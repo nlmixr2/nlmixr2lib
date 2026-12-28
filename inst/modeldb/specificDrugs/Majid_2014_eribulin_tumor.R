@@ -1,5 +1,5 @@
 Majid_2014_eribulin_tumor <- function() {
-  description <- "Tumor growth-inhibition model for eribulin in women with locally advanced or metastatic breast cancer previously treated with anthracyclines and taxanes (Majid 2014, phase 3 Study 301 eribulin arm). The sum of the longest diameters of the target lesions grows exponentially at rate KG and shrinks at a rate KD * AUC * exp(-lambda * t) that wanes as resistance appears; AUC is the per-administration eribulin exposure, dose (mg) / individual clearance (L/h), with clearance from the Majid 2014 population PK model (fixed, including its IIV). Exponential IIV on KG and KD; proportional residual error (fitted on log-transformed sizes) with a separate, larger error for the first zero-length measurement. Time is in weeks."
+  description <- "Tumor growth-inhibition model for eribulin in women with locally advanced or metastatic breast cancer previously treated with anthracyclines and taxanes (Majid 2014, phase 3 Study 301 eribulin arm). The sum of the longest diameters of the target lesions grows exponentially at rate KG and shrinks at a rate KD * AUC * exp(-lambda * t) that wanes as resistance appears; AUC is the per-administration eribulin exposure, dose (mg) / individual clearance (L/h), with clearance from the Majid 2014 population PK model (fixed, including its IIV). Exponential IIV on KG and KD; lognormal residual error (fitted on log-transformed sizes) with a separate, larger log-scale SD for the first zero-length measurement. Time is in weeks."
   reference <- paste(
     "Majid O, Gupta A, Reyderman L, Olivo M, Hussein Z.",
     "Population pharmacometric analyses of eribulin in patients with locally",
@@ -111,8 +111,8 @@ Majid_2014_eribulin_tumor <- function() {
     etalkkill ~ 2.46  # Table 2: omega2 KD = 2.46 (RSE 20.8%), CV 157.0%
     etalcl ~ fixed(0.2704)  # Table 1: omega2 CL = 0.27, CV 52.0% -> 0.520^2 (population PK model)
 
-    propSd_tumor_size <- 0.188; label("Proportional residual error on tumor size > 0 mm (fraction)")           # Table 2: sigma2 prop error (tumor > 0 mm) = 0.04 (RSE 16.6%), CV 18.8% -> SD 0.188
-    propSd_tumor_size_zero <- 2.20; label("Proportional residual error on a zero-length tumor measurement (fraction)") # Table 2: sigma2 prop error (tumor = 0 mm) = 4.85 (RSE 20.3%), CV 220.0% -> SD 2.20
+    expSd_tumor_size <- 0.188; label("Residual SD on the log scale, tumor size > 0 mm (unitless)")           # Table 2: sigma2 prop error (tumor > 0 mm) = 0.04 (RSE 16.6%), CV 18.8% -> SD 0.188
+    expSd_tumor_size_zero <- 2.20; label("Residual SD on the log scale, zero-length tumor measurement (unitless)") # Table 2: sigma2 prop error (tumor = 0 mm) = 4.85 (RSE 20.3%), CV 220.0% -> SD 2.20
   })
 
   model({
@@ -136,9 +136,10 @@ Majid_2014_eribulin_tumor <- function() {
 
     # Zero-length measurements (only the first one per patient was modelled)
     # carry their own, larger residual error; such records select the second
-    # endpoint (dvid = 2).
+    # endpoint (dvid = 2). The source does not say what value replaced zero
+    # before log transformation; DV must be positive on these records.
     tumor_size_zero <- tumor_size
-    tumor_size ~ prop(propSd_tumor_size)
-    tumor_size_zero ~ prop(propSd_tumor_size_zero)
+    tumor_size ~ lnorm(expSd_tumor_size)
+    tumor_size_zero ~ lnorm(expSd_tumor_size_zero)
   })
 }

@@ -14,8 +14,7 @@ Hoglund_2012_piperaquine <- function() {
     "exponent 0.75) and volumes (fixed exponent 1.0). Relative bioavailability",
     "F is fixed at 1. The final model retains BSV on CL and F, treats MTT",
     "between-occasion variability as forward-simulation IIV, and uses an",
-    "additive residual on the log-transformed observation (proportional in",
-    "linear concentration space).",
+    "additive residual on the log-transformed observation.",
     sep = " "
   )
   reference <- paste(
@@ -185,13 +184,10 @@ Hoglund_2012_piperaquine <- function() {
     # Residual error. Hoglund 2012 Methods page 4: "An additive residual error
     # model was assumed since data were transformed into their natural
     # logarithms (i.e. essentially equivalent to an exponential error model
-    # on an arithmetic scale)." This NONMEM additive-on-log-scale residual
-    # maps to nlmixr2 proportional residual in linear concentration space
-    # (the standing convention). Table 2 reports the
-    # log-scale variance RUV = 0.0973; the corresponding SD is sqrt(0.0973) =
-    # 0.3119, which equals the proportional CV to first order.
-    propSd <- sqrt(0.0973)
-    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
+    # on an arithmetic scale)." Table 2 reports the log-scale variance
+    # RUV = 0.0973; the corresponding SD is sqrt(0.0973) = 0.3119.
+    expSd <- sqrt(0.0973)
+    label("Residual SD on the log scale, piperaquine (unitless)")
     # Hoglund 2012 Table 2: RUV = 0.0973 (variance, RSE 5.90%; 95% CI 0.0753-0.120)
   })
 
@@ -251,9 +247,7 @@ Hoglund_2012_piperaquine <- function() {
     # day 7, day 28 concentrations all in ng/mL).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale (NONMEM
-    # additive-on-log-scale -> nlmixr2 proportional; see ini() comment on
-    # propSd).
-    Cc ~ prop(propSd)
+    # Additive residual error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

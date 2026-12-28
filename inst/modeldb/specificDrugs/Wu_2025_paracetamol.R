@@ -218,14 +218,13 @@ Wu_2025_paracetamol <- function() {
     # =====================================================================
     # Residual error -- exponential model on log-transformed concentrations
     # (Methods page 1834 "an additive error model for log-transformed
-    # concentrations was used"). Table 3 reports variance on the log-scale,
-    # so SD = sqrt(variance); we use the linear-space proportional
-    # equivalent inside model().
+    # concentrations was used"). Table 3 reports variance on the log scale,
+    # so each SD = sqrt(variance).
     # =====================================================================
-    propSd          <- 0.2657   ; label("Plasma PCM proportional residual SD (fraction)")              # Table 3 plasma PCM variance = 0.0706 -> SD = sqrt(0.0706) = 0.2657
-    propSd_gluc     <- 0.5101   ; label("Plasma PCM-GLU proportional residual SD (fraction)")          # Table 3 plasma GLU variance = 0.2602 -> SD = 0.5101
-    propSd_sulf     <- 0.2866   ; label("Plasma PCM-SULF proportional residual SD (fraction)")         # Table 3 plasma SULF variance = 0.08214 -> SD = 0.2866
-    propSd_cysmer   <- 0.3947   ; label("Plasma PCM-cysmer/OXI proportional residual SD (fraction)")   # Table 3 plasma OXI variance = 0.1558 -> SD = 0.3947
+    expSd           <- 0.2657   ; label("Residual SD on the log scale, plasma PCM (unitless)")              # Table 3 plasma PCM variance = 0.0706 -> SD = sqrt(0.0706) = 0.2657
+    expSd_gluc      <- 0.5101   ; label("Residual SD on the log scale, plasma PCM-GLU (unitless)")          # Table 3 plasma GLU variance = 0.2602 -> SD = 0.5101
+    expSd_sulf      <- 0.2866   ; label("Residual SD on the log scale, plasma PCM-SULF (unitless)")         # Table 3 plasma SULF variance = 0.08214 -> SD = 0.2866
+    expSd_cysmer    <- 0.3947   ; label("Residual SD on the log scale, plasma PCM-cysmer/OXI (unitless)")   # Table 3 plasma OXI variance = 0.1558 -> SD = 0.3947
   })
 
   model({
@@ -362,9 +361,9 @@ Wu_2025_paracetamol <- function() {
     Cc_sulf   <- central_sulf   / vc_sulf
     Cc_cysmer <- central_cysmer / vc_cysmer
 
-    Cc        ~ prop(propSd)
-    Cc_gluc   ~ prop(propSd_gluc)
-    Cc_sulf   ~ prop(propSd_sulf)
-    Cc_cysmer ~ prop(propSd_cysmer)
+    Cc        ~ lnorm(expSd)
+    Cc_gluc   ~ lnorm(expSd_gluc)
+    Cc_sulf   ~ lnorm(expSd_sulf)
+    Cc_cysmer ~ lnorm(expSd_cysmer)
   })
 }

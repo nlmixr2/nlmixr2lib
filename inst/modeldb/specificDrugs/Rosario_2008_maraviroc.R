@@ -128,12 +128,13 @@ Rosario_2008_maraviroc <- function() {
 
     # =========================================================================
     # Residual error -- Table 2.
-    # EPS1 ("multiplicative error model") on plasma maraviroc concentration:
-    # 38% CV. Encoded as proportional residual on Cc (ng/mL).
+    # EPS1 on plasma maraviroc concentration: 38% CV. Methods: both sides
+    # log-transformed with an additive residual error (Table 2 footnote calls
+    # it a "multiplicative error model").
     # EPS2 ("additive error model") on receptor occupancy: 11%. Encoded as
     # additive residual on Occ (% receptor occupancy).
     # =========================================================================
-    propSd     <- 0.38; label("Maraviroc plasma proportional residual SD (fraction)")          # Table 2: EPS1 = 38% CV (SE 6.5%)
+    expSd     <- 0.38; label("Residual SD on the log scale, maraviroc plasma concentration (unitless)")          # Table 2: EPS1 = 38% CV (SE 6.5%)
     addSd_Occ  <- 11;   label("CCR5 receptor occupancy additive residual SD (%)") # Table 2: EPS2 = 11% (SE 9.3%)
   })
 
@@ -184,7 +185,7 @@ Rosario_2008_maraviroc <- function() {
     Cc  <- 1000 * central / vc                                   # plasma maraviroc, ng/mL
     Occ <- e0 + emax * Cc / (kd + Cc)                            # CCR5 receptor occupancy, % (Equation 1)
 
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     Occ ~ add(addSd_Occ)
   })
 }

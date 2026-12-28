@@ -84,8 +84,8 @@ The same metadata is available programmatically via
 | `etalcl` variance (CV 20%)        | 0.03922       | Panoilia 2015 Table 3, IIV CL CV%                        |
 | `etalvc` variance (CV 22%)        | 0.04727       | Panoilia 2015 Table 3, IIV V1 CV%                        |
 | `etalbm0` variance (CV 24%)       | 0.05600       | Panoilia 2015 Table 3, IIV BM0 CV%                       |
-| `propSd` (bevacizumab)            | 0.28          | Panoilia 2015 Table 3, row Prop. error_bev               |
-| `propSd_freeVegf` (VEGF165)       | 0.32          | Panoilia 2015 Table 3, row Prop. error_VEGF165           |
+| `expSd` (bevacizumab)            | 0.28          | Panoilia 2015 Table 3, row Prop. error_bev               |
+| `expSd_freeVegf` (VEGF165)       | 0.32          | Panoilia 2015 Table 3, row Prop. error_VEGF165           |
 
 Equations (paper section "TMDD (binding) model", Eqs 5-9 plus
 Gibiansky et al. 2008 QSS algebra in numerically stable form):
@@ -120,9 +120,8 @@ R_c = \tfrac{1}{2}\!\left(C_\mathrm{tot} + T_\mathrm{tot} + K_{ss}
 
 The bevacizumab observation is total (free + complex) drug in
 mg/L; the free-VEGF165 observation is \(T_\mathrm{free}\) in
-ng/L. Both residual error models are proportional, derived from
-the paper's "additive error model on log-transformed data"
-(NONMEM additive on log scale equals proportional in linear space).
+ng/L. Both residual error models are log-normal, following the
+paper's "additive error model on log-transformed data".
 
 # Errata note
 
@@ -428,9 +427,7 @@ knitr::kable(summary(nca_res),
   model omits SNP terms.
 - **Race / ethnicity not reported.** The cohort was Greek;
   population metadata records race as not formally tabulated.
-- **Residual error: log-additive == proportional.** Paper Methods
-  page 796: "Modeling was performed on log-transformed data ... an
-  additive error model on log-transformed data". Translated to
-  proportional residual on linear-scale concentrations per the
-  standard nlmixr2lib convention.
+- **Residual error.** Paper Methods page 796: "Modeling was performed
+  on log-transformed data ... an additive error model on log-transformed
+  data". Both outputs use `lnorm()`.
 - **No errata identified** (literature search May 2026).

@@ -114,10 +114,9 @@ Tortorici_2017_a1pi <- function() {
     # IIV on placebo-arm typical exposure (log-scale SD = 0.0662; variance 0.00438244)
     etalc_pbo ~ 0.00438244         # Rogers 2016 Table 2 omega1 = 0.0662 (log-scale SD; 0.0662^2 = 0.00438244); Tortorici 2017 Table 2 omega1 = 0.07
 
-    # Residual: multiplicative on the linear-scale prediction (exp(epsilon_ij)
-    # wrapping the entire dose-exposure expression, so log-additive / LTBS
-    # ~ proportional in nlmixr2).
-    propSd <- 0.1480               ; label("Proportional residual SD on Cc; log-scale; ~CV (fraction)")  # Rogers 2016 Table 2 sigma = 0.1480 (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma = 0.15
+    # Residual: exp(epsilon_ij) multiplying the dose-exposure expression (Eq. 1
+    # and the Rogers 2016 poster), i.e. additive on the log scale (lognormal).
+    expSd <- 0.1480               ; label("Residual SD on the log scale, Cc (unitless)")  # Rogers 2016 Table 2 sigma = 0.1480 (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma = 0.15
 
     # ============================================================
     # Exposure-response layer (Tortorici 2017 Equations 7-10; Rogers 2016
@@ -229,7 +228,7 @@ Tortorici_2017_a1pi <- function() {
     lungDens <- Int_i + DP1_i * seg1 + DP2_i * seg2
 
     # ----- Residual error -----
-    Cc       ~ prop(propSd)
+    Cc       ~ lnorm(expSd)
     lungDens ~ add(addSd_lungDens)
   })
 }

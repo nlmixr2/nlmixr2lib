@@ -28,9 +28,9 @@ drugs, a fixed linear (exponent = 1) allometric scaling of body weight on
 peripheral volume V2 of both drugs, and a correlated CL random effect across
 drugs (rho = 0.858). The packaged model uses ampicillin as the unsuffixed
 parent (canonical compartments `central` / `peripheral1`, parameters `lcl`,
-`lvc`, `lq`, `lvp`, residual `propSd`) and sulbactam as the `_sbt`
+`lvc`, `lq`, `lvp`, residual `expSd`) and sulbactam as the `_sbt`
 sibling-drug suffix (`central_sbt` / `peripheral1_sbt`, `lcl_sbt`,
-`lvc_sbt`, `lq_sbt`, `lvp_sbt`, `propSd_sbt`).
+`lvc_sbt`, `lq_sbt`, `lvp_sbt`, `expSd_sbt`).
 
 * Citation: `r readModelDb("Soto_2014_ampicillin_sulbactam")()$reference`
 * Article: <https://doi.org/10.1111/bcp.12232>
@@ -79,8 +79,8 @@ collects them in one place for review. All values come from Soto 2014 Table 2,
 | `etalcl` + `etalcl_sbt` block (variances and rho = 0.858) | `c(0.148^2, 0.858 * 0.148 * 0.152, 0.152^2)` | Table 2 CV[eta_CL] 14.8% / 15.2%; rho = 0.858 (RSE 34.8%) |
 | `etalvp` (ampicillin V2 IIV) | `0.152^2` | Table 2 CV[eta_V2,i(1)] = 15.2% (RSE 36.2%); no cross-drug correlation |
 | `etalvp_sbt` (sulbactam V2 IIV) | `0.148^2` | Table 2 CV[eta_V2,i(2)] = 14.8% (RSE 28.3%); no cross-drug correlation |
-| `propSd` (ampicillin LTBS proportional SD) | `0.242` | Table 2 CV[eps_ij(1)] = 24.2% (RSE 13.5%) |
-| `propSd_sbt` (sulbactam LTBS proportional SD) | `0.233` | Table 2 CV[eps_ij(2)] = 23.3% (RSE 14.4%) |
+| `expSd` (ampicillin LTBS log-scale SD) | `0.242` | Table 2 CV[eps_ij(1)] = 24.2% (RSE 13.5%) |
+| `expSd_sbt` (sulbactam LTBS log-scale SD) | `0.233` | Table 2 CV[eps_ij(2)] = 23.3% (RSE 14.4%) |
 | `d/dt(central)`, `d/dt(peripheral1)` (ampicillin) | 2-compartment IV | Methods, Population pharmacokinetic analysis paragraph |
 | `d/dt(central_sbt)`, `d/dt(peripheral1_sbt)` (sulbactam) | 2-compartment IV | Methods, Population pharmacokinetic analysis paragraph |
 | Final-model CL covariate equation `CL_i(k) = theta_CL(k) * (CLcr/71)^theta_CLcr * exp(eta_CL_i(k))` | n/a | Results, Pharmacokinetic analyses paragraph 4; final-model equation block |
@@ -401,19 +401,17 @@ source paper rather than tuned to match.
   cross-drug residual-error correlation rho[eps_ij(1), eps_ij(2)] = 0.946
   arising from the LC-MS/MS assay sampling both analytes from the same
   plasma specimen. rxode2 / nlmixr2 typical forward-simulation does not
-  encode cross-output residual correlation for proportional error models,
-  so the packaged model declares `propSd` (ampicillin) and `propSd_sbt`
+  encode cross-output residual correlation for these error models,
+  so the packaged model declares `expSd` (ampicillin) and `expSd_sbt`
   (sulbactam) residuals independently. The cross-drug correlation is
   documented here for completeness; reproducing it in simulation would
   require a joint multivariate residual sampler external to the standard
   rxode2 pipeline.
-- **LTBS additive == linear-space proportional.** Soto 2014 used a
+- **LTBS additive residual error.** Soto 2014 used a
   log-transform-both-sides (LTBS) additive residual error model with
-  EPS(1) and EPS(2) on the log-transformed observations. In linear space
-  this is equivalent to proportional error with SD equal to the reported
-  CV%, so the model file encodes residuals as `Cc ~ prop(propSd)` and
-  `Cc_sbt ~ prop(propSd_sbt)` with `propSd = 0.242` and
-  `propSd_sbt = 0.233` (Table 2 LTBS-CV values).
+  EPS(1) and EPS(2) on the log-transformed observations, so the model file
+  encodes residuals as `Cc ~ lnorm(expSd)` and `Cc_sbt ~ lnorm(expSd_sbt)`
+  with `expSd = 0.242` and `expSd_sbt = 0.233` (Table 2 CV values).
 - **No covariate effects on V1 or Q.** Soto 2014 explored body weight,
   age, gender, gamma-GTP, AST, and ALT as candidate covariates on CL and
   body weight and gender on V1 and V2 (Methods, Covariate model

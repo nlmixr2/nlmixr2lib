@@ -239,13 +239,14 @@ Netterberg_2020_atezolizumab_os_c2yasot <- function() {
     etalkshr_drug ~ fixed(1.30359) # Supplement 8 $OMEGA(12) = 1.30359 FIX 'IIV-KDRUG'; Table S2 114%
     etalkshr_il18 ~ fixed(2.18795) # Supplement 8 $OMEGA(14) = 2.18795 FIX 'IIV-KIL18'; Table S2 148%
 
-    # Residual error (Supplement 8 $THETA(17..19) FIX)
-    propSd <- fixed(0.187379)
-    label("Proportional residual error, atezolizumab serum concentration (fraction)") # Supplement 8 $THETA(17) = 0.187379 FIX
-    propSd_il18 <- fixed(0.223493)
-    label("Proportional residual error, plasma IL-18 (fraction)") # Supplement 8 $THETA(18) = 0.223493 FIX
-    propSd_tumor_size <- fixed(0.132048)
-    label("Proportional residual error, tumor size SLD (fraction)") # Supplement 8 $THETA(19) = 0.132048 FIX; Table S2 = 13.2% (RSE 2.7%)
+    # Residual error (Supplement 8 $ERROR: IPRED = LOG(prediction),
+    # Y = IPRED + THETA*EPS; $THETA(17..19) FIX)
+    expSd <- fixed(0.187379)
+    label("Residual SD on the log scale, atezolizumab serum concentration (unitless)") # Supplement 8 $THETA(17) = 0.187379 FIX
+    expSd_il18 <- fixed(0.223493)
+    label("Residual SD on the log scale, plasma IL-18 (unitless)") # Supplement 8 $THETA(18) = 0.223493 FIX
+    expSd_tumor_size <- fixed(0.132048)
+    label("Residual SD on the log scale, tumor size SLD (unitless)") # Supplement 8 $THETA(19) = 0.132048 FIX; Table S2 = 13.2% (RSE 2.7%)
   })
 
   model({
@@ -317,8 +318,8 @@ Netterberg_2020_atezolizumab_os_c2yasot <- function() {
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)
 
-    Cc ~ prop(propSd)
-    il18 ~ prop(propSd_il18)
-    tumor_size ~ prop(propSd_tumor_size)
+    Cc ~ lnorm(expSd)
+    il18 ~ lnorm(expSd_il18)
+    tumor_size ~ lnorm(expSd_tumor_size)
   })
 }

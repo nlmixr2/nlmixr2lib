@@ -87,7 +87,7 @@ comment naming its source location. They are collected here for review.
 | `cov_mas_cl_tmdd` | -1 (fixed) | Table S2 `CLNL_MAS` |
 | `etalcl` | 0.361 (SD) | Table 1 "CL, Inter-individual variability" |
 | `etalvc`, `etalvp`, correlation | 0.207, 0.711, 0.569 | Table 1 V1 / V2 IIV and "Correlation (V1, V2)" |
-| `propSd` | 0.301 | Table 1 "RUV, Additive component, log" |
+| `expSd` | 0.301 | Table 1 "RUV, Additive component, log" |
 | `lrbase_cxcl9` | 8400 ng/L | Table 2 CXCL9 Baseline |
 | `lkdeg_cxcl9` | 0.414 /day | Table 2 CXCL9 Degradation rate |
 | `logitimax_cxcl9` | 98.3% | Table 2 CXCL9 Imax |
@@ -744,8 +744,8 @@ rather than shortened by target-mediated disposition as in primary HLH.
   off-diagonal covariances are set to zero. All three resulting blocks are
   positive definite.
 * **Residual error.** Table 1 reports the emapalumab RUV as an "additive
-  component, log" of 0.301, which is proportional error in nlmixr2's linear
-  space. Table 2's PD RUVs are already stated as proportions.
+  component, log" of 0.301, which is a lognormal residual (`lnorm()`).
+  Table 2's PD RUVs are already stated as proportions.
 * **Dosing calendar.** "Twice weekly until Day 28" is implemented as Days 18,
   22, 25 and 28. The exact calendar is not printed. Infusion duration is taken
   as 1 hour, as stated for the primary-HLH regimen in Methods 2.1.

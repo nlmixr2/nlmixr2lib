@@ -102,7 +102,7 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
 
     # ----- Biomarker residual errors (kept so the embedded biomarker layer is observable in simulation) -----
     propSd_Cc_il6 <- 0.547; label("Proportional residual error on IL-6 (fraction)")  # Netterberg 2018 Table 2
-    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP (fraction)")   # Netterberg 2018 Table 2
+    expSd_Cc_crp <- 0.530; label("Residual SD on the log scale, CRP (unitless)")   # Netterberg 2018 Table 2
 
     # TTE has no IIV, no residual error: parametric exact-likelihood fit.
   })
@@ -160,6 +160,6 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
     Cc_il6 <- il6
     Cc_crp <- crp
     Cc_il6 ~ prop(propSd_Cc_il6)
-    Cc_crp ~ prop(propSd_Cc_crp)
+    Cc_crp ~ lnorm(expSd_Cc_crp)
   })
 }

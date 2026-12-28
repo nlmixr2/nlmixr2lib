@@ -13,7 +13,7 @@ Maggs_2026_rifampicin <- function() {
     "Co-administered fusidic acid lowers the metabolite's clearance by 39.2",
     "percent. Inter-individual variability on ka and metabolite clearance,",
     "inter-occasion variability (four occasions) on metabolite clearance,",
-    "and proportional residual error on log-transformed concentrations of",
+    "and additive residual error on log-transformed concentrations of",
     "each analyte."
   )
   reference <- paste(
@@ -173,10 +173,10 @@ Maggs_2026_rifampicin <- function() {
     etaiov_cl_desacetylrif_3 ~ fixed(0.506944) # shares the occasion-1 IOV variance
     etaiov_cl_desacetylrif_4 ~ fixed(0.506944) # shares the occasion-1 IOV variance
 
-    propSd <- 0.66
-    label("Proportional residual error SD, rifampicin (fraction)") # Table 3 'Rif, proportional error (%)' = 66.0 (shrinkage 7%)
-    propSd_desacetylrif <- 0.351
-    label("Proportional residual error SD, 25-desacetyl rifampicin (fraction)") # Table 3 'DesRif, proportional error (%)' = 35.1 (shrinkage 7%)
+    expSd <- 0.66
+    label("Residual SD on the log scale, rifampicin (unitless)") # Fitted to log-transformed concentrations; Table 3 'Rif, proportional error (%)' = 66.0 (shrinkage 7%)
+    expSd_desacetylrif <- 0.351
+    label("Residual SD on the log scale, 25-desacetyl rifampicin (unitless)") # Fitted to log-transformed concentrations; Table 3 'DesRif, proportional error (%)' = 35.1 (shrinkage 7%)
   })
   model({
     # Occasion indicators multiplex the IOV etas on metabolite clearance;
@@ -215,7 +215,7 @@ Maggs_2026_rifampicin <- function() {
     Cc <- central / vc
     Cc_desacetylrif <- central_desacetylrif / vc_desacetylrif
 
-    Cc ~ prop(propSd)
-    Cc_desacetylrif ~ prop(propSd_desacetylrif)
+    Cc ~ lnorm(expSd)
+    Cc_desacetylrif ~ lnorm(expSd_desacetylrif)
   })
 }

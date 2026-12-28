@@ -115,11 +115,8 @@ Xu_2020_daratumumab <- function() {
     etalkdes ~ 0.1726  # Xu 2020 Online Resource 6: omega(KDES) 43.4% CV, RSE 45.6%
 
     # Residual error. Xu 2020 reports "Additive error term on the
-    # log-scale (% CV) = 13.8%, RSE 1.3%". Additive error on the
-    # log-transformed observation in NONMEM is equivalent to a
-    # proportional error in linear space with SD ~ CV/100 for small
-    # variances; encode as propSd = 0.138.
-    propSd <- 0.138;   label("Proportional residual error (fraction)") # Xu 2020 Online Resource 6: additive error on log-scale 13.8% CV
+    # log-scale (% CV) = 13.8%, RSE 1.3%".
+    expSd <- 0.138;   label("Residual SD on the log scale (unitless)") # Xu 2020 Online Resource 6: additive error on log-scale 13.8% CV
   })
   model({
     # Individual PK parameters with covariate effects (Xu 2020 final
@@ -162,6 +159,6 @@ Xu_2020_daratumumab <- function() {
     d/dt(peripheral1) <-  (q / vc) * central -
                           (q / vp) * peripheral1
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -64,8 +64,8 @@ collects them in one place for review.
 | `etalcl_nonrenal` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
 | `etalvc` (IIV V_M) | 42.3% CV | Table 2 Final |
 | `etalcl_m3g`, `etalvc_m3g` (correlated IIV) | 34.5% CV / 56.6% CV, rho = 0.751 | Table 2 Final |
-| `propSd` (morphine serum) | 0.272 | Table 2 Final (27.2% sigma) |
-| `propSd_m3g` (M3G serum) | 0.384 | Table 2 Final (38.4% sigma) |
+| `expSd` (morphine serum) | 0.272 | Table 2 Final (27.2% sigma) |
+| `expSd_m3g` (M3G serum) | 0.384 | Table 2 Final (38.4% sigma) |
 | Equation: morphine 3-cmt + liver transit + M3G 1-cmt | n/a | Results 'Population PK analysis' and Supplementary Figure S1 |
 | Equation: WT allometric on CL/Q (Eq. 1) and V (Eq. 2) | n/a | Methods 'Covariate analysis' |
 | Equation: NASF linear-on-log effect for NASF >= 4 (Eq. 5) | n/a | Methods 'Covariate analysis' |

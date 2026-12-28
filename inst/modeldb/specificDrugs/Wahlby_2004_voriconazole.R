@@ -79,7 +79,7 @@ Wahlby_2004_voriconazole <- function() {
     n_observations = 355L,
     follow_up = "0.2-7.6 days per subject; on average 10 voriconazole plasma concentrations per individual.",
     regions = NA_character_,
-    notes = "Pediatric population. Per Methods, disposition parameters are normalised to body weight (linear, not allometric). The Karlsson 1995-style sigma-IIV residual-error pattern reported by Wahlby 2004 (omega_sigma = 0.77) is documented but is approximated in this entry by a homoscedastic proportional residual error; see the vignette Errata."
+    notes = "Pediatric population. Per Methods, disposition parameters are normalised to body weight (linear, not allometric). The Karlsson 1995-style sigma-IIV residual-error pattern reported by Wahlby 2004 (omega_sigma = 0.77) is documented but is approximated in this entry by a homoscedastic log-scale residual SD; see the vignette Errata."
   )
 
   ini({
@@ -106,9 +106,9 @@ Wahlby_2004_voriconazole <- function() {
     # Residual error (Wahlby 2004 Table 7 Final-Model column)
     # The source paper used log-transformed data with additive residual error whose magnitude
     # varies between individuals (Karlsson 1995 / Karlsson 1998 pattern, omega_sigma = 0.77).
-    # This entry uses a homoscedastic proportional residual error as an approximation. See
+    # This entry uses a homoscedastic log-scale SD as an approximation. See
     # the vignette Errata for the deviation rationale.
-    propSd <- 0.42; label("Proportional residual error; approximates the log-transformed additive form (fraction)")  # Table 7: sigma = 0.42 (RSE 20%, log-additive); for moderate sigma, log-additive ~= proportional in linear space
+    expSd <- 0.42; label("Residual SD on the log scale (unitless)")  # Table 7: sigma = 0.42 (RSE 20%, log-additive)
   })
 
   model({
@@ -147,6 +147,6 @@ Wahlby_2004_voriconazole <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -433,7 +433,7 @@ if (requireNamespace("pracma", quietly = TRUE)) {
 - **Single residual error.** The source paper fitted separate residual
   errors for Study A (14.6 percent CV) and Study B (21.2 percent CV) as a
   stability aid, not a biological covariate; the packaged model uses
-  a single proportional residual of 14.6 percent CV (the Study A value,
+  a single log-scale residual of 14.6 percent CV (the Study A value,
   chosen because Study A contributed the denser sampling: median 13
   observations per patient versus 4 per patient in Study B).
 - **Km BSV not estimated.** Dirks 2008 held K~m~ fixed across subjects

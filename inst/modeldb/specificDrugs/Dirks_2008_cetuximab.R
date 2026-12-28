@@ -90,8 +90,8 @@ Dirks_2008_cetuximab <- function() {
     etalvp   ~ 0.318      # Dirks 2008 Appendix A OMEGA(3,3) = 3.18E-01; Table 3-2: omega(V2)   56.4% CV, 90% CI 18.0-72.8
     etalq    ~ 0.944      # Dirks 2008 Appendix A OMEGA(4,4) = 9.44E-01; Table 3-2: omega(Q)    97.2% CV, 90% CI 40.2-133
 
-    # Residual error. Dirks 2008 fit a log-additive residual (equivalent
-    # to a proportional error in linear space) separately for each study
+    # Residual error. Dirks 2008 fit a log-additive residual separately
+    # for each study
     # (Study A: 14.6% CV; Study B: 21.2% CV; Table 3-2 and p. 61). Only
     # one residual is exported here because the library model has no
     # STDY covariate; the Study A value (14.6%) is used because study A
@@ -99,7 +99,7 @@ Dirks_2008_cetuximab <- function() {
     # vs 4 per patient in Study B, so it is more informative for the
     # per-observation residual). Study B is documented in the vignette
     # source-trace and in Assumptions and deviations.
-    propSd <- 0.146; label("Proportional residual error (fraction)") # Dirks 2008 Table 3-2: Study A 14.6% CV; Study B 21.2% CV not encoded
+    expSd <- 0.146; label("Residual SD on the log scale (unitless)") # Dirks 2008 Table 3-2: Study A 14.6% CV; Study B 21.2% CV not encoded
   })
   model({
     # Individual PK parameters with covariate effects (Dirks 2008 final
@@ -133,6 +133,6 @@ Dirks_2008_cetuximab <- function() {
     d/dt(peripheral1) <-  (q / vc) * central -
                           (q / vp) * peripheral1
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

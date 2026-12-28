@@ -102,10 +102,9 @@ Wang_2015_rucaparib <- function() {
 
     # Residual error -- Wang 2015 Methods: "residual error for the
     # log-transformed PK and PD data was assumed to follow a normal
-    # distribution and was modeled using additive structure". Additive on
-    # log-scale equals proportional in linear space.
-    propSd         <- 0.208; label("Proportional residual error on plasma rucaparib (fraction)") # Wang 2015 Table 1: residual SD = 0.208 (RSE 18.1%) on log-scale
-    propSd_parpPbl <- 0.529; label("Proportional residual error on PBL PARP activity (fraction)") # Wang 2015 Table 2: residual SD = 0.529 (RSE 12.5%) on log-scale
+    # distribution and was modeled using additive structure".
+    expSd         <- 0.208; label("Residual SD on the log scale, plasma rucaparib (unitless)") # Wang 2015 Table 1: residual SD = 0.208 (RSE 18.1%) on log-scale
+    expSd_parpPbl <- 0.529; label("Residual SD on the log scale, PBL PARP activity (unitless)") # Wang 2015 Table 2: residual SD = 0.529 (RSE 12.5%) on log-scale
   })
 
   model({
@@ -148,7 +147,7 @@ Wang_2015_rucaparib <- function() {
     # Direct-effect Emax inhibition (Wang 2015 equation 1)
     parpPbl <- e0 - (e0 - emin) * Cc / (ic50 + Cc)
 
-    Cc      ~ prop(propSd)
-    parpPbl ~ prop(propSd_parpPbl)
+    Cc      ~ lnorm(expSd)
+    parpPbl ~ lnorm(expSd_parpPbl)
   })
 }

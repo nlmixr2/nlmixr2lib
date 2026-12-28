@@ -166,13 +166,12 @@ Kloprogge_2013_lumefantrine <- function() {
 
     # Residual error. Kloprogge 2013 modelled the natural logarithm of
     # the lumefantrine plasma concentration with an additive error on
-    # log scale, which is equivalent to proportional error in nlmixr2's
-    # linear-concentration space (the standing convention). Table 2 reports the venous variance on the
+    # log scale (lognormal residual). Table 2 reports the venous variance on the
     # log scale as sigma_venous = 0.0595; the corresponding SD is
-    # sqrt(0.0595) = 0.244, encoded here as propSd. The smaller
+    # sqrt(0.0595) = 0.244, encoded here as expSd. The smaller
     # capillary residual variance sigma_capillary = 0.0207 is not
     # reproduced in this single-output model file (see Errata).
-    propSd <- sqrt(0.0595) ; label("Proportional residual SD for venous lumefantrine plasma concentration; SD on log scale (unitless)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
+    expSd <- sqrt(0.0595) ; label("Residual SD on the log scale, venous lumefantrine plasma concentration (unitless)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
   })
 
   model({
@@ -225,9 +224,7 @@ Kloprogge_2013_lumefantrine <- function() {
     # ng/mL), multiply Cc by 1000 in the vignette.
     Cc <- central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional in nlmixr2;
-    # see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Lognormal residual: additive on the log scale.
+    Cc ~ lnorm(expSd)
   })
 }

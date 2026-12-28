@@ -109,7 +109,7 @@ below collects them in one place for review.
 | `cov_sexf_vc` (prop, female on Vc)   | -0.134    | Ahamadi 2017 Table 3, Sex on Vc                                         |
 | `cov_ipi_vc` (prop, PRIOR_IPI on Vc) | 0.0736    | Ahamadi 2017 Table 3, IPI status on Vc                                  |
 | IIV block `etalcl + etalvc`        | c(0.134, 0.0, 0.0417) | Ahamadi 2017 Table 3, omega^2_CL/Q and omega^2_Vc/Vp; cov set to 0 (see Assumptions) |
-| `propSd`                           | 0.272     | Ahamadi 2017 Table 3, residual error SD                                 |
+| `expSd`                           | 0.272     | Ahamadi 2017 Table 3, residual error SD                                 |
 
 Equations: linear two-compartment micro-constant form with shared
 allometric scaling. The structural CL equation reproduces Ahamadi 2017
@@ -467,10 +467,9 @@ land in the 25-30 day range for the typical reference subject.
   subjects had missing tumor burden and were imputed to the cohort
   median (86 mm) per Methods.
 - **Residual error.** Ahamadi 2017 used "additive residual error on
-  the log scale" (i.e., NONMEM `Y = LOG(F) + EPS(1)`), which is
-  equivalent to a proportional residual error in linear space with
-  SD = sigma. The packaged model encodes this as `Cc ~ prop(propSd)`
-  with `propSd = 0.272`.
+  the log scale" (i.e., NONMEM `Y = LOG(F) + EPS(1)`), a lognormal
+  residual. The packaged model encodes this as `Cc ~ lnorm(expSd)`
+  with `expSd = 0.272`.
 - **IV infusion duration.** All simulations use a 30-minute IV
   infusion (DUR = 0.5/24 day) matching the standard pembrolizumab
   administration in the KEYNOTE trials. The paper does not specify

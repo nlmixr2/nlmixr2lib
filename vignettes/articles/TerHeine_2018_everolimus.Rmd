@@ -80,7 +80,7 @@ The table below collects the trace in one place for review.
 | `etalcl_int` ~ log(1 + 0.339^2)       | IIV CLint = 33.9% CV           | Table 2 'Final model' IIV CLint row |
 | `etalvc`     ~ log(1 + 0.406^2)       | IIV VC    = 40.6% CV           | Table 2 'Final model' IIV VC row |
 | `etalmat`    ~ log(1 + 1.10^2)        | Intra-individual MAT = 110% CV | Table 2 'Final model' intra-individual MAT row |
-| `propSd`     = 0.179                  | Proportional residual = 17.9%  | Table 2 'Final model' Residual variability row |
+| `expSd`      = 0.179                  | Log-scale residual = 17.9%     | Table 2 'Final model' Residual variability row |
 | Transit chain `ktr = 5 / MAT`         | n = 4 transit compartments     | Methods 'Structural model development' Equation 2; Savic 2007 convention |
 | Well-stirred liver Equations 3 - 5    | QHP, EH, CLH, F = 1 - EH       | Methods 'Structural model development' Equations 3 / 4 / 5 |
 

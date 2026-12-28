@@ -150,8 +150,8 @@ Valenzuela_2025_loperamide_QTcF_M1 <- function() {
     etaiov_ld1_1 ~ 0.664151 # Table 1 'D1' row M1 IOV (footnote a) = 97.1%
     etaiov_ld1_2 ~ fixed(0.664151) # same variance as occasion 1
 
-    propSd_m1 <- 0.171
-    label("Residual error on log-concentration, M1; SD (fraction)") # Table 1 'Residual error' M1 = 0.171, footnote b 'Additive in log scale'
+    expSd_m1 <- 0.171
+    label("Residual SD on the log scale, M1 (unitless)") # Table 1 'Residual error' M1 = 0.171, footnote b 'Additive in log scale'
 
     # ---- M1 concentration-ddQTcF model (Table 2, 'M1 Model') ----
     lke0 <- log(0.094)
@@ -223,7 +223,7 @@ Valenzuela_2025_loperamide_QTcF_M1 <- function() {
     qtc_bl_centered <- QTC_BL - 400
     QTcF <- (e0 + etae0) + (slope + etaslope) * effect + cov_qtc_bl_e0 * qtc_bl_centered
 
-    Cc_m1 ~ prop(propSd_m1)
+    Cc_m1 ~ lnorm(expSd_m1)
     QTcF ~ add(addSd)
   })
 }

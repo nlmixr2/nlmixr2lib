@@ -331,12 +331,14 @@ Zhou_2018_alisertib <- function() {
     )  # Table 5: log-SD 0.518, 0.412, 1.044, 0.54 (SE 10.3, 15.8, 11.6, 17.5 percent); correlations 0.582, 0.509, 0.085, 0.116, 0.255, 0.025
 
     # ----- Residual error -----
-    # Methods declare a combined proportional-plus-additive model. The
-    # additive term went to zero, so the fitted residual is purely
-    # proportional; it is kept here at its reported value of zero so
-    # the declared structure is not silently lost.
-    propSd <- 0.491; label("Proportional residual error (fraction)")  # Table 5, CCV 0.491, SE 3.5 percent
+    # Methods declare a combined proportional-plus-additive model fitted
+    # with log-transform-both-sides: a constant log-scale SD (CCV, expSd) and
+    # an arm proportional to 1/concentration (ADD). The additive term went to
+    # zero and is kept at its reported value so the declared structure is not
+    # silently lost.
+    expSd <- 0.491; label("Residual SD on the log scale (unitless)")  # Table 5, CCV 0.491, SE 3.5 percent
     addSd <- fixed(0); label("Additive residual error; driven to zero by the SAEM algorithm, per the Table 5 footnote (nmol/L)")  # Table 5, ADD 0
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # ADD / concentration
   })
 
   model({
@@ -372,6 +374,6 @@ Zhou_2018_alisertib <- function() {
 
     # ---- Observation ---------------------------------------------------
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

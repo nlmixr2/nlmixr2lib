@@ -379,8 +379,8 @@ checkNamingRegisters <- function(root = NULL) {
       used <- tok %in%
         srcTokens ||
         # The markdown registers are frozen with covariate effects spelled
-        # `e_<cov>_<param>`; the models spell them `cov_<cov>_<param>`.
-        sub("^((eta)?l?)e_", "\\1cov_", tok) %in% srcTokens ||
+        # `cov_<cov>_<param>`; the models spell them `cov_<cov>_<param>`.
+        sub("^((eta)?l?)cov_", "\\1cov_", tok) %in% srcTokens ||
         any(endsWith(srcTokens, paste0("_", tok))) ||
         any(startsWith(srcTokens, paste0(tok, "_"))) ||
         any(grepl(paste0("_", tok, "_"), srcTokens, fixed = TRUE))

@@ -272,13 +272,10 @@ Hoglund_2017_piperaquine <- function() {
     # variability in concentration was described by an additive error on
     # the individually predicted logarithmic concentrations (i.e.,
     # equivalent to an exponential error on non-transformed
-    # concentrations)." This NONMEM additive-on-log-scale residual maps
-    # to a proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2012_piperaquine.R). Table 3 reports the
-    # log-scale variance RUV = 0.115; the SD is sqrt(0.115) = 0.339116,
-    # which equals the proportional CV to first order.
-    propSd <- sqrt(0.115)
-    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
+    # concentrations)." Table 3 reports the log-scale variance RUV = 0.115;
+    # the SD is sqrt(0.115) = 0.339116.
+    expSd <- sqrt(0.115)
+    label("Residual SD on the log scale, piperaquine (unitless)")
     # Hoglund 2017 Table 3: RUV = 0.115 (variance, RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%)
   })
 
@@ -349,7 +346,7 @@ Hoglund_2017_piperaquine <- function() {
     # should multiply Cc by 2.06 post-hoc.
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale.
-    Cc ~ prop(propSd)
+    # Additive error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

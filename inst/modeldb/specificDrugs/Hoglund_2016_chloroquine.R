@@ -20,7 +20,7 @@ Hoglund_2016_chloroquine <- function() {
     "fever clearance time were screened and dropped. Relative",
     "bioavailability is fixed at 1 and carries between-subject",
     "variability. NONMEM additive residual error on log-transformed",
-    "observations is encoded here as a proportional residual in the linear",
+    "observations is encoded here as a lognormal residual",
     "concentration space. Table 1 of the source is internally inconsistent",
     "for two desethylchloroquine parameters; the values used here are",
     "reconstructed from the paper's own bootstrap CIs and reported",
@@ -334,10 +334,7 @@ Hoglund_2016_chloroquine <- function() {
     # "transformed into their natural logarithms" and an additive
     # residual model Cobs = Cp + eps_ad was applied, with the paper
     # noting "An additive model on log-transformed data is equivalent to
-    # an exponential model". An additive-on-log-scale residual maps to a
-    # proportional residual in nlmixr2's linear concentration space (the
-    # same mapping used by Hoglund_2012_piperaquine.R,
-    # Hoglund_2017_piperaquine.R and Hoglund_2018_mefloquine.R).
+    # an exponential model". An additive-on-log-scale residual is lognormal.
     #
     # Table 1 reports these as SDs on the log scale, not variances: the
     # printed RSE of 5.34% on 0.401 implies a 95% interval of
@@ -346,13 +343,13 @@ Hoglund_2016_chloroquine <- function() {
     # parameter itself and is used directly as the SD.
     # ---------------------------------------------------------------
 
-    propSd <- 0.401
-    label("Proportional residual SD for chloroquine whole-blood concentration; SD on log scale (unitless)")
+    expSd <- 0.401
+    label("Residual SD on the log scale, chloroquine whole-blood concentration (unitless)")
     # Hoglund 2016 Table 1: Proportional error CQ = 0.401 (RSE 5.34%;
     # bootstrap 95% CI 0.360-0.444)
 
-    propSd_dcq <- 0.431
-    label("Proportional residual SD for desethylchloroquine whole-blood concentration; SD on log scale (unitless)")
+    expSd_dcq <- 0.431
+    label("Residual SD on the log scale, desethylchloroquine whole-blood concentration (unitless)")
     # Hoglund 2016 Table 1: 'Proporional error DCQ' = 0.431 (RSE 4.97%;
     # bootstrap 95% CI 0.393-0.479). Row label misspelled in the source.
   })
@@ -436,9 +433,8 @@ Hoglund_2016_chloroquine <- function() {
     Cc     <- 1000 * central     / vc
     Cc_dcq <- 1000 * central_dcq / vc_dcq
 
-    # Additive residual on the log scale in the source maps to a
-    # proportional residual here (see the ini() comment on propSd).
-    Cc     ~ prop(propSd)
-    Cc_dcq ~ prop(propSd_dcq)
+    # Additive residual on the log scale in the source (lognormal).
+    Cc     ~ lnorm(expSd)
+    Cc_dcq ~ lnorm(expSd_dcq)
   })
 }

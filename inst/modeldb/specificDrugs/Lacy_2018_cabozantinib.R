@@ -250,10 +250,8 @@ Lacy_2018_cabozantinib <- function() {
 
     # ---- Residual error ----
     # Paper Methods: "Residual variability ... was initially modeled using the
-    # log-transformed additive error model". An additive residual on
-    # log-transformed concentration in NONMEM (LTBS) corresponds to a
-    # proportional residual in linear-space nlmixr2. sqrt(0.118) = 0.3435.
-    propSd <- 0.3435 ; label("Proportional residual error; sqrt(sigma^2 = 0.118) from the LTBS additive error (fraction)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
+    # log-transformed additive error model". sqrt(0.118) = 0.3435.
+    expSd <- 0.3435 ; label("Residual SD on the log scale (unitless)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
   })
 
   model({
@@ -342,6 +340,6 @@ Lacy_2018_cabozantinib <- function() {
     # central is in mg, vc in L -> mg/L; multiply by 1000 to report in ng/mL
     # (matches the Lacy 2018 bioanalytical LLOQ unit, 0.5 ng/mL).
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

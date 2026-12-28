@@ -137,8 +137,8 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     etaiov_ld1_1 ~ 0.426209 # Table 1 'D1' row IOV (footnote a) = 72.9%
     etaiov_ld1_2 ~ fixed(0.426209) # same variance as occasion 1
 
-    propSd <- 0.177
-    label("Residual error on log-concentration, loperamide; SD (fraction)") # Table 1 'Residual error' = 0.177, footnote b 'Additive in log scale'
+    expSd <- 0.177
+    label("Residual SD on the log scale, loperamide (unitless)") # Table 1 'Residual error' = 0.177, footnote b 'Additive in log scale'
 
     # ---- Loperamide concentration-ddQTcF model (Table 2, 'Loperamide Model') ----
     lke0 <- log(0.024)
@@ -207,7 +207,7 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     qtc_bl_centered <- QTC_BL - 400
     QTcF <- (e0 + etae0) + (slope + etaslope) * effect + cov_qtc_bl_e0 * qtc_bl_centered
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     QTcF ~ add(addSd)
   })
 }

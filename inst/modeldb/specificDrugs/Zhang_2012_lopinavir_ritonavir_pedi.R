@@ -20,8 +20,8 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     "Both drugs share random effects modelled as log-normal between-",
     "subject variability with selected inter-occasion variabilities",
     "folded in as BSV-equivalent (see vignette Assumptions and",
-    "deviations). Residual error is proportional on the linear scale",
-    "(implemented via NONMEM exponential error on log-transformed data)."
+    "deviations). Residual error is additive on log-transformed data",
+    "(the paper's exponential error model)."
   )
   reference <- paste(
     "Zhang C, McIlleron H, Ren Y, van der Walt JS, Karlsson MO,",
@@ -298,13 +298,12 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     # analysis' paragraph 3: 'The exponential error model was implemented
     # in NONMEM by log-transforming the data. Hence, using a first-order
     # approximation, the variability of the exponential model can be
-    # considered as proportional to the observed value.' Encoded as
-    # proportional on the linear scale per the paper's interpretation.
+    # considered as proportional to the observed value.'
     # =====================================================================
-    propSd     <- 0.304
-    label("LPV proportional residual error on the linear scale (fraction)")                        # Zhang 2012 Table 2 row 'Lopinavir RUV = 0.304' (exponential error on log-data, equivalent to proportional on the linear scale)
-    propSd_rtv <- 0.339
-    label("RTV proportional residual error on the linear scale (fraction)")                        # Zhang 2012 Table 2 row 'Ritonavir RUV = 0.339' (exponential error on log-data, equivalent to proportional on the linear scale)
+    expSd     <- 0.304
+    label("Residual SD on the log scale, LPV (unitless)")                        # Zhang 2012 Table 2 row 'Lopinavir RUV = 0.304' (exponential error on log-transformed data)
+    expSd_rtv <- 0.339
+    label("Residual SD on the log scale, RTV (unitless)")                        # Zhang 2012 Table 2 row 'Ritonavir RUV = 0.339' (exponential error on log-transformed data)
   })
 
   model({
@@ -392,14 +391,14 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     f(depot) <- f_lpv
 
     # ----------------------------------------------------------------------
-    # 7. Observation variables and proportional residual error.
+    # 7. Observation variables and log-scale residual error.
     #    Cc     = LPV plasma concentration (mg/L)
     #    Cc_rtv = RTV plasma concentration (mg/L)
     # ----------------------------------------------------------------------
     Cc     <- central     / vc
     Cc_rtv <- central_rtv / vc_rtv
 
-    Cc     ~ prop(propSd)
-    Cc_rtv ~ prop(propSd_rtv)
+    Cc     ~ lnorm(expSd)
+    Cc_rtv ~ lnorm(expSd_rtv)
   })
 }

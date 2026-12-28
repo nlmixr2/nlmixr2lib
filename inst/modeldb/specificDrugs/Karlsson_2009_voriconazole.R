@@ -78,7 +78,7 @@ Karlsson_2009_voriconazole <- function() {
         "HEMs/PMs'). The model file reproduces the pooling by attaching the",
         "identical coefficient (-0.355) to both CYP2C19_IM and CYP2C19_PM.",
         "The same pooled HEM/PM indicator also stratifies the residual",
-        "error (propSd_em = 0.573 vs propSd_pmim = 0.299, Table 1",
+        "error (expSd_em = 0.573 vs expSd_pmim = 0.299, Table 1",
         "final-model rows 'Residual error (EMs)' and 'Residual error",
         "(HEMs/PMs)')."
       ),
@@ -196,10 +196,9 @@ Karlsson_2009_voriconazole <- function() {
     )                                                                                                  # Karlsson 2009 Table 1 final-model: CV(CL)=52.8, CV(Km)=131, CV(F)=69.7; cor(CL,Km)=-0.685, cor(CL,F)=0.66, cor(Km,F)=-0.646
 
     # Residual error stratified by CYP2C19 metabolizer status. Karlsson
-    # 2009 reports as 'additive on log-concentration', equivalent to
-    # proportional on linear scale.
-    propSd_em   <- 0.573; label("Proportional residual SD for CYP2C19 EMs (fraction)")                  # Karlsson 2009 Table 1 final-model: Residual error (EMs) = 57.3
-    propSd_pmim <- 0.299; label("Proportional residual SD for CYP2C19 HEM/PM (fraction)")               # Karlsson 2009 Table 1 final-model: Residual error (HEMs/PMs) = 29.9
+    # 2009 reports it as 'additive on log-concentration'.
+    expSd_em   <- 0.573; label("Residual SD on the log scale, CYP2C19 EMs (unitless)")                  # Karlsson 2009 Table 1 final-model: Residual error (EMs) = 57.3
+    expSd_pmim <- 0.299; label("Residual SD on the log scale, CYP2C19 HEM/PM (unitless)")               # Karlsson 2009 Table 1 final-model: Residual error (HEMs/PMs) = 29.9
   })
 
   model({
@@ -245,9 +244,9 @@ Karlsson_2009_voriconazole <- function() {
     # matching the Karlsson 2009 Km reported in ng/mL.
     Cc <- central / vc
 
-    # CYP2C19-stratified proportional residual error: EMs use propSd_em,
-    # HEM/PM cohort uses propSd_pmim.
-    prop_strat <- propSd_em * (1 - cyp2c19_pmim) + propSd_pmim * cyp2c19_pmim
-    Cc ~ prop(prop_strat)
+    # CYP2C19-stratified log-scale residual SD: EMs use expSd_em,
+    # HEM/PM cohort uses expSd_pmim.
+    expSd_strat <- expSd_em * (1 - cyp2c19_pmim) + expSd_pmim * cyp2c19_pmim
+    Cc ~ lnorm(expSd_strat)
   })
 }

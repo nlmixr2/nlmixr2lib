@@ -119,7 +119,7 @@ below collects them in one place for review.
 | IIV Vc (omega^2) | 0.559 (RSE 20.6%) | Kleideiter 2018 Table 13 IIV column |
 | IIV Ka (omega^2) | 0.519 (RSE 11.2%) | Kleideiter 2018 Table 13 IIV column |
 | IIV klag (omega^2) | 0.0626 (RSE 18.8%) | Kleideiter 2018 Table 13 IIV column |
-| `propSd` | 0.35 (approximated; see Assumptions) | Class-typical popPK value; Kleideiter 2018 does not report a residual-error magnitude in Table 13 or the Results narrative |
+| `expSd` | 0.35 (approximated; see Assumptions) | Class-typical popPK value; Kleideiter 2018 does not report a residual-error magnitude in Table 13 or the Results narrative |
 | Equations: 2-cmt + 2 transit + 1st-order elimination | n/a | Kleideiter 2018 Methods 2.4.1 + Results 3.2.7 |
 
 # Virtual cohort
@@ -402,10 +402,9 @@ shape. See Assumptions and deviations for details.
   common transit-time scale.
 - **Residual-error magnitude.** Kleideiter 2018 Section 2.4.1 specifies the
   residual-error model as additive on log-transformed cebranopadol
-  concentrations (equivalent to proportional residual error on the linear
-  scale in the nlmixr2 idiom), but Table 13 and the Results narrative do
+  concentrations (`lnorm()`), but Table 13 and the Results narrative do
   not report the residual-error variance estimate. The model file uses a
-  class-typical approximation `propSd = 0.35` (about 35% proportional CV
+  class-typical approximation `expSd = 0.35` (about 35% CV
   on the linear scale, a representative value for orally-dosed
   small-molecule analgesics with mixed intensive + sparse-sampling popPK
   datasets). This value affects the width of stochastic VPCs (irrelevant

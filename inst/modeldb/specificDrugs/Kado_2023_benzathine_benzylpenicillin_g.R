@@ -186,8 +186,8 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # ==========================================================================
     # "Residual variability (RV) was estimated as an additive error for the
     # log-transformed data" (Methods, 'Population pharmacokinetic analysis'),
-    # which is a proportional error model on the linear concentration scale.
-    propSd <- 0.24; label("Proportional residual error (fraction)")  # Table 2: RV = 24% (shrinkage 10%; bootstrap 24, 95% CI 21-26)
+    # that is, a lognormal residual on concentration.
+    expSd <- 0.24; label("Residual SD on the log scale (unitless)") # Table 2: RV = 24% (shrinkage 10%; bootstrap 24, 95% CI 21-26)
   })
 
   model({
@@ -252,6 +252,6 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # central in mg and vc in L give mg/L; x1000 reports ng/mL to match Table 2
     # and the 20 / 10 ng/mL PK/PD targets used throughout the paper.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

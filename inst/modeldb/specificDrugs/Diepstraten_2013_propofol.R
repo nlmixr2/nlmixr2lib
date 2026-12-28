@@ -85,11 +85,10 @@ Diepstraten_2013_propofol <- function() {
     etalvp2 ~ log(1 + 0.362^2)  # Diepstraten 2013 Table 3 final model: IIV V3 36.2% (CV% 34.9)
     etalq2  ~ log(1 + 0.404^2)  # Diepstraten 2013 Table 3 final model: IIV Q3 40.4% (CV% 37.5)
 
-    # Residual error. Diepstraten 2013 fit on log-transformed concentrations:
-    # Yij = log(c_pred,ij) + eps_ij with eps ~ N(0, sigma^2) (Methods Eq. 3).
-    # For small errors this is equivalent to a proportional error on the
-    # linear scale; carried over here as propSd.
-    propSd  <- 0.243   ; label("Proportional residual error (fraction)")                  # Diepstraten 2013 Table 3 final model: proportional intra-individual error 24.3% (CV% 10.3)
+    # Residual error. Diepstraten 2013 fit log-transformed concentrations,
+    # Y_ij = log(c_pred,ij) + eps_ij (Eq. 3), and calls this a proportional
+    # error model.
+    expSd  <- 0.243   ; label("Residual SD on the log scale (unitless)")                  # Diepstraten 2013 Table 3 final model: proportional intra-individual error 24.3% (CV% 10.3)
   })
 
   model({
@@ -123,6 +122,6 @@ Diepstraten_2013_propofol <- function() {
     # Propofol whole-blood concentration in the central compartment.
     # Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -295,7 +295,7 @@ Naik_2013_fasiglifam <- function() {
 
     etalrbase_fpg ~ 0.0610          # Table 2 omega^2 on BL = 0.0610 (9.3 pct RSE); s06 OMEGA1 EXP
     etalemax_fpg ~ 0.0854        # Table 2 omega^2 on Emax = 0.0854 (53.9 pct RSE); s06 OMEGA2 EXP
-    propSd_glucose <- sqrt(0.0187) ; label("Proportional residual SD for FPG; additive on log scale per Methods = proportional in linear space (fraction)")  # Table 2 sigma^2 (additive on log-transformed scale) = 0.0187 (1.39 pct RSE); s06 SIGMA1
+    expSd_glucose <- sqrt(0.0187) ; label("Residual SD on the log scale, FPG (unitless)")  # Table 2 sigma^2 (additive on log-transformed scale) = 0.0187 (1.39 pct RSE); s06 SIGMA1
 
     # ================================================================
     # HbA1c model (Naik 2013 Table 2, 'Pharmacokinetic-efficacy
@@ -322,7 +322,7 @@ Naik_2013_fasiglifam <- function() {
     etabla1 ~ 0.0057
     etalka1c + etampl ~ c(0.95,
                           0.506, 0.305)
-    propSd_Hba1c <- sqrt(0.00164); label("Proportional residual SD for HbA1c; additive on log scale per Methods = proportional in linear space (fraction)")   # Table 2 sigma^2 (additive on log-transformed scale) = 0.00164 (3.3 pct RSE); s05 SIGMA1
+    expSd_Hba1c <- sqrt(0.00164); label("Residual SD on the log scale, HbA1c (unitless)")   # Table 2 sigma^2 (additive on log-transformed scale) = 0.00164 (3.3 pct RSE); s05 SIGMA1
   })
 
   model({
@@ -419,12 +419,11 @@ Naik_2013_fasiglifam <- function() {
     Hba1c(0)    <- bla1_i
 
     # ================================================================
-    # Residual error (proportional in linear space; Methods:
-    # 'additive on log-transformed scale' == proportional on
-    # untransformed scale).
+    # Residual error. Methods: proportional for the untransformed PK data;
+    # additive on the log-transformed scale for FPG and HbA1c.
     # ================================================================
     Cc      ~ prop(propSd)
-    glucose ~ prop(propSd_glucose)
-    Hba1c   ~ prop(propSd_Hba1c)
+    glucose ~ lnorm(expSd_glucose)
+    Hba1c   ~ lnorm(expSd_Hba1c)
   })
 }

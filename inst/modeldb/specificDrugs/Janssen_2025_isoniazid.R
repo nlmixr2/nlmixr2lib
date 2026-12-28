@@ -116,12 +116,14 @@ Janssen_2025_isoniazid <- function() {
     etaiov_lmtt_4 ~ fixed(log(1 + 0.408^2)) # ESM 3 BLOCK(1) SAME, occasion 4
 
     # ESM 3 fits on the log scale, Y = log(C) + SD * EPS with
-    # SD = sqrt(THETA(8)^2 + (THETA(9) / C)^2); to first order this is a
-    # combined proportional + additive error on the linear scale.
-    propSd <- 0.208
-    label("Proportional residual error (fraction)") # Table 2, Proportional error = 20.8%
+    # SD = sqrt(THETA(8)^2 + (THETA(9) / C)^2), so the log-scale SD has a
+    # constant arm (expSd) and an arm proportional to 1/C (addSd).
+    expSd <- 0.208
+    label("Residual SD on the log scale (unitless)") # Table 2, Proportional error = 20.8%
     addSd <- 0.11
     label("Additive residual error (mg/L)") # Table 2, Additive error = 0.11 mg/L
+    powExp <- fixed(-1)
+    label("Exponent of the additive arm of the log-scale residual SD (unitless)") # ESM 3, THETA(9) / C
   })
 
   model({
@@ -173,6 +175,6 @@ Janssen_2025_isoniazid <- function() {
     f(depot) <- exp(lfdepot + etalfdepot + iov_fdepot)
 
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd) + combined2()
+    Cc ~ lnorm(expSd) + pow(addSd, powExp) + combined2()
   })
 }

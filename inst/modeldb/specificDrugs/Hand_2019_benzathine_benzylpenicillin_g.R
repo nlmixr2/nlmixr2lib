@@ -255,9 +255,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # Concentrations were analysed on the natural-log scale (Methods,
     # 'Pharmacokinetic modelling and simulations': 'Log_e plasma
     # concentration-time datasets ... were analysed'), so the additive
-    # log-scale residual is a proportional error model on the linear scale.
-    propSd <- 0.35
-    label("Proportional residual error (fraction)") # Table 3: RV = 35% (shrinkage 13%; bootstrap 34, 95% CI 30-38)
+    # log-scale residual is a lognormal error on concentration.
+    expSd <- 0.35; label("Residual SD on the log scale (unitless)") # Table 3: RV = 35% (shrinkage 13%; bootstrap 34, 95% CI 30-38)
   })
 
   model({
@@ -302,6 +301,6 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     d/dt(central) <- ka2 * transit1 - kel * central
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

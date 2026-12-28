@@ -106,7 +106,7 @@ table below collects them in one place for review.
 | `etald1` | 0.485 | Table 2, "IIV D1" (shrinkage 47.4%, RSE 26.29%) |
 | `etalogitfdepot` | 0.627 | Table 2, "IIV Bio" (shrinkage 42.9%, RSE 31.18%) |
 | IIV on Q/F, Ka2, Tlag | 0 (FIX) | Table 2; Supplementary Table 1 run 7 |
-| `propSd` | 0.228 | Table 2, `ADD = theta10` = 22.8% CV (SE 0.0291, RSE 12.76%) |
+| `expSd` | 0.228 | Table 2, `ADD = theta10` = 22.8% CV (SE 0.0291, RSE 12.76%) |
 | Dual-input structure, dose split, `D1`, `Tlag` | n/a | Figure 3 (model scheme) and Results, "Pharmacokinetic Analysis" |
 | Body-weight centering on 10 kg | n/a | Table 2 caption |
 | Reference AUC0-inf and T-half by age group | see below | Table 3 |

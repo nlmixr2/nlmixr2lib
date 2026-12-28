@@ -118,8 +118,9 @@ Clegg_2024_nirsevimab <- function() {
                         0.08282, 0.17005)
     etalka ~ 0.17718  # 44% CV; note high eta shrinkage (83%) in the original analysis
 
-    # Residual error (proportional; additive on log-scale in NONMEM)
-    propSd <- 0.21; label("Proportional residual error (fraction)")
+    # Clegg 2024 supplement $ERROR: IPRED = LOG(F), W = SQRT(SDPROP**2 + SDADD**2/IPRED**2)
+    # with SDADD fixed to 0, i.e. additive on log-transformed data. Table 2: 21%.
+    expSd <- 0.21; label("Residual SD on the log scale (unitless)")
   })
   model({
     # Maturation function for CL, centered at term birth (PAGE = 40/4.35 months)
@@ -153,6 +154,6 @@ Clegg_2024_nirsevimab <- function() {
 
     # Concentration: dose in mg, volume in L -> mg/L = ug/mL
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

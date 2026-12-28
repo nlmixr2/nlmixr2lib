@@ -11,7 +11,7 @@ Schouwenburg_2025_clavulanicAcid <- function() {
     "scaling (exponent 1, reference 3.9 kg). Oral bioavailability is 24.4%,",
     "estimated from neonates up to 10 days of age, and absorption is rapid",
     "(Ka 0.781 1/h). Interindividual variability is on clearance only;",
-    "residual error is proportional (log-transform-both-sides, 77.8%)",
+    "residual error is additive on the log scale (log-transform-both-sides, 77.8%)",
     "(Schouwenburg 2025)."
   )
   reference <- paste(
@@ -309,26 +309,16 @@ Schouwenburg_2025_clavulanicAcid <- function() {
     # or Ka", so no eta is encoded on lka, lvc or lfdepot.
 
     # --- Residual unexplained variability ---
-    propSd <- 0.778
-    label("Proportional residual error (fraction)")
+    expSd <- 0.778
+    label("Residual SD on the log scale (unitless)")
     # Schouwenburg 2025 Table 2, 'Residual variability / Proportional
     # error (%)': 77.8 (RSE 7%); bootstrap 77.5 (95% CI 68.0-87.0).
     # Methods: "Log transformation both sides (model-based predictions and
     # observed clavulanic acid concentrations) was applied and a
     # proportional residual error model (additive on the log-scale) was
     # used"; Table 2 footnote repeats "Log transformation on both sides,
-    # log-scale additive error model applied". A log-scale additive SD is
-    # proportional error in nlmixr2's linear space, so it maps to
-    # propSd = 0.778 (the row is a percentage of the prediction, matching
-    # the fractional-scale 0.132 'Proportional error' row in the same
-    # group's Keij 2023 Table 2).
-    # This RUV is unusually large; the Discussion independently accounts
-    # for it: clavulanic acid is chemically unstable ("Unpublished
-    # research from our group demonstrated clavulanic acid stability to be
-    # poor when samples were not immediately stored ... frosting/defrosting
-    # severely affects the stability"), and a group of peak samples from
-    # the Dhont cohort showed CWRES <= -2.5, "which might indicate
-    # inaccurate documentation of sampling and dose administration".
+    # log-scale additive error model applied". The percentage is used as the
+    # log-scale SD 0.778.
   })
 
   model({
@@ -362,6 +352,6 @@ Schouwenburg_2025_clavulanicAcid <- function() {
 
     # 6. Observation and error
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

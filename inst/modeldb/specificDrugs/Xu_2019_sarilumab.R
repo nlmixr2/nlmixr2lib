@@ -126,9 +126,9 @@ Xu_2019_sarilumab <- function() {
     etalka ~ 0.0981                                # Xu 2019 Table 3: Ka IIV 32.1% CV (shrinkage 49.6%)
 
     # Residual error: Xu 2019 fitted log-transformed concentrations with an additive residual
-    # error on the log scale (NONMEM log-EPS), reported variance sigma^2 = 0.395. This maps to
-    # a proportional error in linear space with SD = sqrt(0.395) = 0.6285.
-    propSd <- 0.6285; label("Proportional residual error (fraction)")   # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
+    # error on the log scale (NONMEM log-EPS), reported variance sigma^2 = 0.395,
+    # so SD = sqrt(0.395) = 0.6285.
+    expSd <- 0.6285; label("Residual SD on the log scale (unitless)")   # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
   })
   model({
     # Individual PK parameters with Xu 2019 covariate models.
@@ -159,6 +159,6 @@ Xu_2019_sarilumab <- function() {
                           (q / vp) * peripheral1
     d/dt(peripheral1) <-  (q / vc) * central - (q / vp) * peripheral1
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

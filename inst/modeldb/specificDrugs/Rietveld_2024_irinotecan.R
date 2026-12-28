@@ -19,7 +19,7 @@ Rietveld_2024_irinotecan <- function() {
     "Inter-individual variability on SN-38 clearance and SN-38 central volume",
     "only; irinotecan carries no IIV, so its between-subject spread is",
     "absorbed into the residual error. Residual error is additive on the",
-    "natural-log scale (equivalent to proportional in linear space) and is",
+    "natural-log scale (lognormal) and is",
     "estimated separately for the three observed streams. Concentrations are",
     "molar, so parent-to-metabolite transfer is equimolar; see the vignette",
     "Errata for the derived SN-38 AUC summary values that do not reproduce",
@@ -258,17 +258,16 @@ Rietveld_2024_irinotecan <- function() {
 
     # ================================================================
     # Residual unexplained variability. Concentrations were natural-log
-    # transformed and the error was additive on that log scale, which is
-    # proportional error in nlmixr2's linear space. Values are taken as
-    # log-scale standard deviations; see the vignette Errata for the
+    # transformed and the error was additive on that log scale. Values are
+    # taken as log-scale standard deviations; see the vignette Errata for the
     # SD-versus-variance reading.
     # ================================================================
-    propSd <- 0.427
-    label("Proportional residual error for irinotecan in plasma (fraction)")                                    # Table 2 row Add ERR CMT 2 = 0.427 (RSE 8%, shrinkage 0.1%), additive on log-transformed concentration
-    propSd_sn38 <- 0.247
-    label("Proportional residual error for SN-38 in plasma (fraction)")                                         # Table 2 row Add ERR CMT 4 = 0.247 (RSE 12%, shrinkage 6%)
-    propSd_Cip_sn38 <- 0.587
-    label("Proportional residual error for SN-38 in peritoneal fluid (fraction)")                               # Table 2 row Add ERR CMT 5 = 0.587 (RSE 9%, shrinkage 0.1%)
+    expSd <- 0.427
+    label("Residual SD on the log scale, irinotecan in plasma (unitless)")                                    # Table 2 row Add ERR CMT 2 = 0.427 (RSE 8%, shrinkage 0.1%), additive on log-transformed concentration
+    expSd_sn38 <- 0.247
+    label("Residual SD on the log scale, SN-38 in plasma (unitless)")                                         # Table 2 row Add ERR CMT 4 = 0.247 (RSE 12%, shrinkage 6%)
+    expSd_Cip_sn38 <- 0.587
+    label("Residual SD on the log scale, SN-38 in peritoneal fluid (unitless)")                               # Table 2 row Add ERR CMT 5 = 0.587 (RSE 9%, shrinkage 0.1%)
   })
 
   model({
@@ -309,8 +308,8 @@ Rietveld_2024_irinotecan <- function() {
     Cc_sn38 <- central_sn38 / vc_sn38
     Cip_sn38 <- depot_ip_sn38 / v_ip_sn38
 
-    Cc ~ prop(propSd)
-    Cc_sn38 ~ prop(propSd_sn38)
-    Cip_sn38 ~ prop(propSd_Cip_sn38)
+    Cc ~ lnorm(expSd)
+    Cc_sn38 ~ lnorm(expSd_sn38)
+    Cip_sn38 ~ lnorm(expSd_Cip_sn38)
   })
 }

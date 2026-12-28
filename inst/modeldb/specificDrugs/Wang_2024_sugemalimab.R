@@ -202,9 +202,8 @@ Wang_2024_sugemalimab <- function() {
     # with var(eps) = sigma^2; sigma reported as 17.9% in Wang 2024 Table 3.
     # The same omega x 100 convention applies (the squared CI 17.7-18.1 has
     # midpoint 0.032045 vs 0.179^2 = 0.032041), so sigma = 0.179 on the log
-    # scale. NONMEM "additive on log-scale" residual maps to nlmixr2 prop()
-    # with propSd = sigma on the linear-fraction scale.
-    propSd <- 0.179; label("Proportional residual error (fraction)")  # Wang 2024 Table 3: Residual error 17.9% (RSE 0.5%, 95% CI 17.7-18.1)
+    # scale.
+    expSd <- 0.179; label("Residual SD on the log scale (unitless)") # Wang 2024 Table 3: Residual error 17.9% (RSE 0.5%, 95% CI 17.7-18.1)
   })
   model({
     # Individual baseline CL (CL at t = 0). Power form for continuous covariates
@@ -249,6 +248,6 @@ Wang_2024_sugemalimab <- function() {
 
     # Dose in mg, volumes in L => central / vc has units mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

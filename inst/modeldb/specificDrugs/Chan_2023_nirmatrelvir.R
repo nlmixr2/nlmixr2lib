@@ -1,5 +1,5 @@
 Chan_2023_nirmatrelvir <- function() {
-  description <- "Two-compartment population PK model with first-order absorption for nirmatrelvir coadministered with ritonavir 100 mg (PAXLOVID) in adults with and without COVID-19 (Chan 2023; pooled analysis of 8 phase I and phase II/III studies, N = 1237). Allometric baseline body weight on clearances (fixed 0.75) and volumes (fixed 1) referenced to 70 kg; a breakpoint power model for BSA-normalized creatinine clearance on CL (CL scales with nCLCR below the estimated 70.1 mL/min/1.73 m2 breakpoint and is independent of nCLCR at or above it); fractional carbamazepine, itraconazole and COVID-19 effects on CL; a power effect of age on central volume referenced to 45 years; and a relative-bioavailability model combining a dose power function (referenced to 300 mg) with a fractional 150-mg-tablet formulation effect. Combined additive plus proportional residual error with separate proportional magnitudes for the phase I and phase II/III data."
+  description <- "Two-compartment population PK model with first-order absorption for nirmatrelvir coadministered with ritonavir 100 mg (PAXLOVID) in adults with and without COVID-19 (Chan 2023; pooled analysis of 8 phase I and phase II/III studies, N = 1237). Allometric baseline body weight on clearances (fixed 0.75) and volumes (fixed 1) referenced to 70 kg; a breakpoint power model for BSA-normalized creatinine clearance on CL (CL scales with nCLCR below the estimated 70.1 mL/min/1.73 m2 breakpoint and is independent of nCLCR at or above it); fractional carbamazepine, itraconazole and COVID-19 effects on CL; a power effect of age on central volume referenced to 45 years; and a relative-bioavailability model combining a dose power function (referenced to 300 mg) with a fractional 150-mg-tablet formulation effect. Combined residual error on log-transformed concentrations, SD sqrt(a^2 + b^2/Cc^2), with separate log-scale magnitudes a for the phase I and phase II/III data and b fixed."
   reference <- paste(
     "Chan PLS, Singh RSP, Cox DS, Shi H, Damle B, Nicholas T.",
     "Dosing recommendation of nirmatrelvir/ritonavir using an integrated",
@@ -259,13 +259,13 @@ Chan_2023_nirmatrelvir <- function() {
     # ---- Residual error ----
     # Data S1 $ERROR fits log-transformed concentrations with
     # W = sqrt(THETA(6)^2 + THETA(7)^2 / IPRED^2) and Y = LPRED + EPS(1)*W,
-    # EPS fixed to 1. On the linear scale the residual SD is
-    # IPRED * W = sqrt(THETA(6)^2 * IPRED^2 + THETA(7)^2), i.e. exactly a
-    # combined proportional + additive error, so it maps to
-    # add(addSd) + prop(propSd) in nlmixr2's linear space.
-    propSd_Cc_phase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
-    propSd_Cc_phase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
+    # EPS fixed to 1: a lognormal residual whose log-scale SD combines a
+    # constant part (THETA(6)) with a part inversely proportional to the
+    # prediction (THETA(7), ng/mL).
+    expSd_Cc_phase1 <- 0.324; label("Residual SD on the log scale for phase I observations (unitless)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
+    expSd_Cc_phase23 <- 1.39; label("Residual SD on the log scale for phase II/III observations (unitless)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
     addSd <- fixed(10); label("Additive residual SD (ng/mL)")                                           # Table 3 Note: "additive error = 10 ng/ml"; Data S1 $THETA 7 = 10 FIX (fixed to the LLOQ)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -321,9 +321,9 @@ Chan_2023_nirmatrelvir <- function() {
     # 1000 converts to ng/mL (Data S1 scaling S2 = V2/1000).
     Cc <- central / vc * 1000
 
-    # Study-dependent proportional residual magnitude (Data S1 $ERROR:
+    # Study-dependent log-scale residual magnitude (Data S1 $ERROR:
     # IF (PROT.EQ.1005) W uses THETA(12) instead of THETA(6)).
-    propSd <- propSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + propSd_Cc_phase23 * STUDY_NMV_PHASE23
-    Cc ~ add(addSd) + prop(propSd)
+    expSd <- expSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + expSd_Cc_phase23 * STUDY_NMV_PHASE23
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

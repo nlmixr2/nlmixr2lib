@@ -225,14 +225,11 @@ Kloprogge_2014_quinine <- function() {
 
     # Residual error. Kloprogge 2014 modelled the natural logarithm of
     # the quinine plasma concentration with an additive error on log
-    # scale, which is equivalent to proportional error in nlmixr2's
-    # linear-concentration space (the standing convention; see the Table 2
-    # footnote "The additive error
+    # scale (Table 2 footnote "The additive error
     # variance will essentially be exponential on normal scale data").
     # Table 2 reports the additive variance on the log scale as 0.0158;
-    # the corresponding SD is sqrt(0.0158) = 0.1257, encoded here as
-    # propSd.
-    propSd <- sqrt(0.0158) ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
+    # the corresponding SD is sqrt(0.0158) = 0.1257.
+    expSd <- sqrt(0.0158) ; label("Residual SD on the log scale (unitless)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
   })
 
   model({
@@ -267,9 +264,7 @@ Kloprogge_2014_quinine <- function() {
     # quinine base by the factor 324.42/782.96 = 0.4144 (Methods).
     Cc <- central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional in nlmixr2;
-    # see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Additive residual error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

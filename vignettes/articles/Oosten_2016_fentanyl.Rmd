@@ -69,7 +69,7 @@ table below collects them for review.
 | `etalfdepot_td` IIV F_td | `log(1 + 0.423^2)` | Table 2: IIV F_td 42.3% CV (RSE 30.0%); bootstrap 45.7 (95% CI 19.7-67.8) |
 | `etalcl` IIV CL/F | `log(1 + 0.432^2)` | Table 2: IIV CL/F 43.2% CV (RSE 15.2%); bootstrap 41.6 (95% CI 27.1-53.9) |
 | `etaiov_ka_td_<n>` IOV Ka_td | `log(1 + 0.328^2)` (1-10) | Table 2: IOV Ka_td 32.8% CV (RSE 51.1%); bootstrap 39.2 (95% CI 12.0-77.0); shared across occasions |
-| `propSd` | `0.234` | Table 2: proportional residual error 23.4% CV (RSE 5.17%); bootstrap 23.2 (95% CI 20.6-25.6) |
+| `expSd` | `0.234` | Table 2: residual error 23.4% CV, additive on the log scale (RSE 5.17%); bootstrap 23.2 (95% CI 20.6-25.6) |
 | Concentration units | ng/mL | Methods (UPLC-MS/MS; calibration range 0.100-10.0 ng/mL); Table 2 |
 | Reference subject | 70 kg adult | Table 2 footnote (CL_70kg / F and V_70kg / F headings) |
 
@@ -380,11 +380,9 @@ knitr::kable(summary(nca_res),
   applied), which is appropriate for non-transdermal records and for
   simulations beyond ten patch occasions. Users who need more occasions
   can extend the IOV block.
-- **Residual error: "additive on the log-scale" -> proportional.** The
-  paper's parameterization in NONMEM treats `eps` as additive on the
-  log-transformed concentration; this maps cleanly to a proportional
-  error model in nlmixr2's linear-concentration space for small-to-
-  moderate CV (here 23.4%), and that is the encoding used.
+- **Residual error: additive on the log scale.** The paper fits log-transformed
+  concentrations with an additive error, which Table 2 labels proportional
+  (23.4% CV). It is encoded as `lnorm()`.
 - **Race / ethnicity neutral cohort.** Race is reported in Oosten 2016
   Table 1 (90% Caucasian, 2% other, 8% unknown) but is not a model
   covariate; the simulated cohort is neutral on race.

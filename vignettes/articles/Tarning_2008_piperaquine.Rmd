@@ -61,11 +61,11 @@ collects them in one place for review.
 | `etalq` (IIV on Q/F) | 85% CV -> omega^2 = 0.543777 | Table 2 (%RSE 18) |
 | `etalvp` (IIV on Vp/F) | 50% CV -> omega^2 = 0.223144 | Table 2 (%RSE 76) |
 | `etalka` (IIV on ka) | 168% CV -> omega^2 = 1.340878 | Table 2 (%RSE 38) |
-| `propSd` (residual error) | 31.4% CV (proportional in linear space) | Table 2 (%RSE 29); Discussion p.1055 |
+| `expSd` (residual error) | 31.4% CV (SD on the log scale) | Table 2 (%RSE 29); Discussion p.1055 |
 | Two-compartment ODE structure with first-order absorption | n/a | Methods p.1054 ("two-compartment pharmacokinetic models with elimination from the central compartment and with first-order absorption") |
 | Linear (1 + theta * (WT - 48)) covariate form | n/a | Methods p.1054 ("centered on the median value") and Results p.1054 ("A linear relationship between body weight and clearance and body weight and central volume of distribution gave the best fit") |
 | Exponential IIV `(CL/F)_i = TV(CL/F) * exp(eta_i,CL/F)` | n/a | Methods p.1054 |
-| Proportional residual error (additive on log-transformed concentrations) | n/a | Methods p.1054 + Discussion p.1055 ("the effective random residual error model should be considered multiplicative") |
+| Residual error (additive on log-transformed concentrations)              | n/a | Methods p.1054 + Discussion p.1055 ("the effective random residual error model should be considered multiplicative") |
 | Cohort median WT = 48 kg (centring value) | n/a | Table 1 pooled median; Table 2 covariate `[WT - 48]` |
 
 # Virtual cohort

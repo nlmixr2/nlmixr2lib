@@ -305,16 +305,14 @@ LohyDas_2018_artemether <- function() {
     # 'The unexplained residual error was estimated using an additive error
     # model on the logarithmic scale for all drugs, which equates to an
     # exponential error model on an arithmetic scale. In the case of ARM and
-    # DHA, a separate additive error model was used for each analyte.' By the
-    # standing nlmixr2lib convention an additive-on-log-scale residual maps to
-    # a proportional residual in linear space, with propSd equal to the
-    # log-scale SD. Table 2 reports each as a percentage. Both are large,
+    # DHA, a separate additive error model was used for each analyte.'
+    # Table 2 reports each log-scale SD as a percentage. Both are large,
     # consistent with the erratic absorption and the 24-28% of observations
     # below the limit of quantification.
-    propSd <- 0.984
-    label("Proportional residual SD for artemether plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
-    propSd_dihydroart <- 1.13
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
+    expSd <- 0.984
+    label("Residual SD on the log scale, artemether (unitless)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
+    expSd_dihydroart <- 1.13
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
   })
 
   model({
@@ -399,9 +397,8 @@ LohyDas_2018_artemether <- function() {
     # random effects carry the variability.
     f(depot) <- exp(lfdepot + etalfdepot + iov_fdepot)
 
-    # NONMEM additive-on-log-scale residual maps to nlmixr2 proportional, one
-    # per analyte.
-    Cc ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Additive residual on log-transformed concentrations, one per analyte.
+    Cc ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

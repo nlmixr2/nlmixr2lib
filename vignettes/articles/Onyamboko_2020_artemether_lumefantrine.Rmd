@@ -83,7 +83,7 @@ collects them. Parameters are for a typical 57-kg nonpregnant woman (Tables 7
 and 9 footnotes). The paper reports between-subject and between-occasion
 variability as CV% = 100 x sqrt(exp(omega^2) - 1) (Table 9 footnote), so each
 variance is `log(1 + CV^2)`. "RUV" is a variance of an additive error on
-log-transformed concentrations (supplement), encoded as a proportional SD of
+log-transformed concentrations (supplement), encoded as `lnorm()` with SD
 `sqrt(RUV)`. The DHA residual error is the exception; see the assumptions
 below.
 
@@ -106,7 +106,7 @@ below.
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 fixed | Supplement PK methods; 57-kg reference from Table 7 footnote |
 | `etalfdepot`, `etalmtt`, `etalvc` | 45.1%, 51.7%, 26.5% CV | Table 7 BSV column |
 | `etalcl_desbutlum`, `etalvc_desbutlum`, `etalq2_desbutlum`, `etalvp2_desbutlum` | 39.5%, 181%, 67.6%, 63.7% CV | Table 7 BSV column |
-| `propSd`, `propSd_desbutlum` | sqrt(0.159), sqrt(0.0398) | Table 7 'RUV' |
+| `expSd`, `expSd_desbutlum` | sqrt(0.159), sqrt(0.0398) | Table 7 'RUV' |
 | Structure: dose -> 4 transit -> central (ka = ktr = 5/MTT); 2-cmt lumefantrine; complete molar conversion to 3-cmt desbutyl-lumefantrine | -- | Results; Figure S2; supplement PK methods |
 
 ## Artemether and dihydroartemisinin (Table 9)
@@ -125,8 +125,8 @@ below.
 | `etaiov_mtt_1..10` | 67.3% CV, per dose | Table 9 'IIV/IOV' column, MTT row |
 | `etalcl`, `etalvc` | 20.5%, 17.5% CV | Table 9 'IIV/IOV' column |
 | `etalcl_dihydroart` | 25.6% CV | Table 9 'IIV/IOV' column |
-| `propSd` | sqrt(0.549) | Table 9 artemether 'RUV' |
-| `propSd_dihydroart` | 0.474 | Table 9 DHA 'RUV' (read as an SD) |
+| `expSd` | sqrt(0.549) | Table 9 artemether 'RUV' |
+| `expSd_dihydroart` | 0.474 | Table 9 DHA 'RUV' (read as an SD) |
 | Structure: dose -> 6 transit -> central (ka = ktr = 7/MTT); 1-cmt artemether; complete molar conversion to 1-cmt DHA | -- | Results; Figure S2; supplement PK methods |
 
 # Virtual cohort
@@ -683,7 +683,7 @@ cmax_def |>
 * **DHA residual error read as an SD.** Table 9 prints the DHA RUV as 0.474
   with a bootstrap 95% CI of 0.211-0.315. Read as a variance, the estimate
   lies outside its own interval; read as an SD (variance 0.225), it lies
-  inside. The maintainers use `propSd_dihydroart = 0.474`. All other RUV
+  inside. The maintainers use `expSd_dihydroart = 0.474`. All other RUV
   rows are read as variances, as labelled. This affects only the residual
   error draw, not any typical-value prediction.
 * **Molar conversion of parent to metabolite.** The paper assumes complete

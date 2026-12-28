@@ -148,11 +148,9 @@ Ahamadi_2017_pembrolizumab <- function() {
     etalcl + etalvc ~ c(0.134,
                         0.0,    0.0417)                                                            # Ahamadi 2017 Table 3: omega^2_CL/Q = 0.134, cov_CL:Vc set to 0 (not reported), omega^2_Vc/Vp = 0.0417
 
-    # Residual error - the paper used 'additive residual error on the log
-    # scale' (Y = LOG(F) + EPS) which is equivalent to a proportional error
-    # in linear space with SD = sigma. Table 3 reports the residual-error
-    # SD as 0.272 (27% CV).
-    propSd <- 0.272; label("Proportional residual error (fraction)")                               # Ahamadi 2017 Table 3: residual error SD = 0.272
+    # Residual error: additive on log-transformed concentrations
+    # (Y = LOG(F) + EPS). Table 3 reports the SD as 0.272 (27% CV).
+    expSd <- 0.272; label("Residual SD on the log scale (unitless)")                               # Ahamadi 2017 Table 3: residual error SD = 0.272
   })
   model({
     # Individual PK parameters (Ahamadi 2017 Table 3 footnotes a and b).
@@ -190,6 +188,6 @@ Ahamadi_2017_pembrolizumab <- function() {
 
     # Dose in mg and Vc in L -> central/vc has units mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

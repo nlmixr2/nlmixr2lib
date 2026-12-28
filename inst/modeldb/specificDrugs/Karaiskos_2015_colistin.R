@@ -98,16 +98,19 @@ Karaiskos_2015_colistin <- function() {
     etalcl_nonrenal ~ 0.02528  # log(0.16^2 + 1); 16% CV on CMS CL (shared with Sl_CRCL via model())
     etalcl_col    ~ log(1 + 0.71^2)  # 71% CV on colistin CL/fm
 
-    # Residual error. Source applies separate additive + proportional errors
-    # to CMS and colistin observations (Table 2). The source ALSO links the
-    # two outputs by sharing one component of the residual error (since both
-    # are determined from the same sample); this extraction does not
-    # reproduce the shared component and treats the residuals as independent,
-    # which is documented in the vignette Assumptions section.
-    propSd     <- 0.157;  label("CMS proportional residual error (fraction)") # Karaiskos 2015 Table 2 CMS column: proportional error 0.157 (6.7% RSE; 15.7%)
+    # Residual error. The data were log transformed (Methods); separate
+    # additive + proportional errors apply to CMS and colistin (Table 2),
+    # giving a log-scale SD of sqrt(expSd^2 + (addSd / Cc)^2). The source also
+    # links the two outputs by sharing one component of the residual error
+    # (both are determined from the same sample); the shared component is not
+    # reproduced and the residuals are independent, as documented in the
+    # vignette Assumptions section.
+    expSd     <- 0.157;  label("Residual SD on the log scale, CMS proportional arm (unitless)") # Karaiskos 2015 Table 2 CMS column: proportional error 0.157 (6.7% RSE; 15.7%)
     addSd      <- 0.159;  label("CMS additive residual error (umol/L)")       # Karaiskos 2015 Table 2 CMS column: additive 0.159 umol/L (10% RSE)
-    propSd_col <- 0.0884; label("Colistin proportional residual error (fraction)") # Karaiskos 2015 Table 2 colistin column: proportional error 0.0884 (13% RSE; 8.84%)
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    expSd_col <- 0.0884; label("Residual SD on the log scale, colistin proportional arm (unitless)") # Karaiskos 2015 Table 2 colistin column: proportional error 0.0884 (13% RSE; 8.84%)
     addSd_col  <- 0.0629; label("Colistin additive residual error (umol/L)") # Karaiskos 2015 Table 2 colistin column: additive 0.0629 umol/L (14% RSE)
+    powExp_col <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD, colistin (unitless)")
   })
 
   model({
@@ -181,7 +184,7 @@ Karaiskos_2015_colistin <- function() {
     Cc     <- (central + central_cms2) / vc
     Cc_col <- central_col / vc_col
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_col ~ add(addSd_col) + prop(propSd_col)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_col ~ lnorm(expSd_col) + pow(addSd_col, powExp_col)
   })
 }

@@ -103,7 +103,7 @@ covariate coefficients are taken from the final-model equations in Results
 | Two-compartment ODEs, first-order absorption | n/a | Methods; Figure 1 |
 | Healthy-volunteer model: CL/F, Vc/F, Vp/F, Q/F, ka | 10.1, 112, 53.5, 1.92, 0.79 | Table 3, "Healthy Volunteer Model" column |
 | Healthy-volunteer IIV CL/F, Vc/F, Vp/F, Q/F, ka | 19.6, 11.0, 3.2 (fixed), 3.2 (fixed), 53.4 %CV | Table 3 |
-| Healthy-volunteer proportional residual error | 58.6% | Table 3, footnote b |
+| Healthy-volunteer residual error (`expSd`) | 58.6% | Table 3, footnote b |
 
 # Typical-value covariate effects (Table 4)
 
@@ -496,8 +496,8 @@ sim_hv |>
   are not reported, so it is omitted; ka = 0.79 1/h is the typical value in the
   unstated reference state. The paper does not say how the ketoconazole
   period of B1371010 was handled; no CYP3A inhibitor covariate is reported.
-  The residual error is taken as proportional on the linear scale
-  ("proportional error model", FOCEI).
+  As for the patient model, the proportional error model on log-transformed
+  concentrations is encoded as `lnorm()`.
 - **Cohorts.** The Figure 3 cohort draws log-normal weight and CRCL around
   the Table 2 medians, truncated to the Table 2 ranges, and excludes CYP3A
   inhibitors. The healthy-volunteer weights are an assumption, as the paper

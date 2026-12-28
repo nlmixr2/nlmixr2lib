@@ -45,7 +45,7 @@ Kloprogge_2015_lumefantrine <- function() {
 
   paper_specific_compartments <- c("central_dlf", "peripheral1_dlf")
   paper_specific_etas <- c("etalcl_dlf", "etalvc_dlf")
-  paper_specific_residual_sds <- c("propSd_dlf")
+  paper_specific_residual_sds <- c("expSd_dlf")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -272,18 +272,17 @@ Kloprogge_2015_lumefantrine <- function() {
     # unexplained residual variability on log-transformed
     # observations (Methods: 'Molar units of LF and DLF plasma
     # concentrations were transformed into their natural logarithms
-    # and modeled simultaneously'). NONMEM additive-on-log-scale
-    # error maps to proportional error in nlmixr2's linear-
-    # concentration space; the proportional SD equals sqrt(variance).
+    # and modeled simultaneously'). Additive error on the log
+    # scale is a lognormal residual.
     # Capillary-residual variances (sigma_capillary_LF = 0.0464,
     # sigma_capillary_DLF = 0.0326) and the matrix conversion
     # factors (LF 0.878, DLF 0.464) are documented in vignette
     # Errata but NOT encoded in this primary venous-only model file
     # (same simplification convention as Kloprogge_2013). -----
-    propSd     <- sqrt(0.252)                                                        # Table 2: sigma_venous_LF  = 0.252 (RSE 54.0%; 95% CI 0.0208-0.550) -- variance on log scale; SD = sqrt(0.252) = 0.502
-    label("LF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
-    propSd_dlf <- sqrt(0.335)                                                        # Table 2: sigma_venous_DLF = 0.335 (RSE 52.7%; 95% CI 0.0178-0.639) -- variance on log scale; SD = sqrt(0.335) = 0.579
-    label("DLF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
+    expSd     <- sqrt(0.252)                                                        # Table 2: sigma_venous_LF  = 0.252 (RSE 54.0%; 95% CI 0.0208-0.550) -- variance on log scale; SD = sqrt(0.252) = 0.502
+    label("Residual SD on the log scale, LF venous plasma (unitless)")
+    expSd_dlf <- sqrt(0.335)                                                        # Table 2: sigma_venous_DLF = 0.335 (RSE 52.7%; 95% CI 0.0178-0.639) -- variance on log scale; SD = sqrt(0.335) = 0.579
+    label("Residual SD on the log scale, DLF venous plasma (unitless)")
   })
 
   model({
@@ -356,7 +355,7 @@ Kloprogge_2015_lumefantrine <- function() {
     Cc      <- central     / vc
     Cc_dlf  <- central_dlf / vc_dlf
 
-    Cc      ~ prop(propSd)
-    Cc_dlf  ~ prop(propSd_dlf)
+    Cc      ~ lnorm(expSd)
+    Cc_dlf  ~ lnorm(expSd_dlf)
   })
 }

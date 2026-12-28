@@ -110,13 +110,11 @@ Diep_2022_eplontersen <- function() {
 
     # ---- Residual error ----
     # PK: Diep 2022 Table 2 reports sigma^2_add = 0.0851 as the additive
-    # component on log-transformed plasma concentrations. NONMEM/Phoenix
-    # "additive on log scale" maps to a proportional residual in linear
-    # space; propSd = sqrt(0.0851) = 0.2917 (the per-conventions translation
-    # of NONMEM error blocks used throughout the library).
+    # component on log-transformed plasma concentrations, so the residual is
+    # lognormal with log-scale SD = sqrt(0.0851) = 0.2917.
     # PD: Diep 2022 Table 3 reports sigma^2_prop = 0.0368 as the proportional
     # component on linear TTR concentrations; propSd_ttr = sqrt(0.0368) = 0.1918.
-    propSd     <- 0.2917; label("Proportional residual error on plasma eplontersen Cc (fraction)")        # Diep 2022 Table 2 sigma^2_add = 0.0851 (log-additive form) -> sqrt(0.0851)
+    expSd <- 0.2917; label("Residual SD on the log scale, plasma eplontersen Cc (unitless)") # Diep 2022 Table 2 sigma^2_add = 0.0851 (log-additive form) -> sqrt(0.0851)
     propSd_ttr <- 0.1918; label("Proportional residual error on serum TTR concentration ttr (fraction)") # Diep 2022 Table 3 sigma^2_prop = 0.0368 -> sqrt(0.0368)
   })
 
@@ -170,7 +168,7 @@ Diep_2022_eplontersen <- function() {
     ttr <- effect
 
     # ---- 5. Observations ----
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     ttr ~ prop(propSd_ttr)
   })
 }

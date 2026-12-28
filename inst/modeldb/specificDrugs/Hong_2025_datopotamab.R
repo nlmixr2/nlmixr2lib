@@ -190,14 +190,13 @@ Hong_2025_datopotamab <- function() {
     etalvc_dxd  ~ 0.123782  # DXd Vc          36.3% CV; log(0.363^2 + 1) = 0.123782  -- Hong 2025 Table 2
 
     # ----- Residual error. Paper uses an additive-on-log-scale RUV with an
-    # exponential IIV term on RUV (Eq. 3). The additive-on-log-scale SD maps
-    # directly to a proportional SD in nlmixr2's linear-space residual model.
+    # exponential IIV term on RUV (Eq. 3), i.e. a lognormal residual.
     # The IIV-on-RUV term (Dato-DXd 45.8% CV; DXd 29.2% CV) is a non-standard
     # subject-level scaling of the residual SD that nlmixr2 does not natively
     # support; this implementation uses the typical-subject residual SD only.
     # See vignette Assumptions and deviations.
-    propSd     <- 0.121;  label("Proportional residual error on Dato-DXd Cc (fraction)")  # Hong 2025 Table 1: additive RUV on log scale, CV 0.121
-    propSd_dxd   <- 0.283;  label("Proportional residual error on DXd Cc_dxd (fraction)")   # Hong 2025 Table 2: additive RUV on log scale, CV 0.283
+    expSd     <- 0.121;  label("Residual SD on the log scale, Dato-DXd (unitless)")  # Hong 2025 Table 1: additive RUV on log scale, CV 0.121
+    expSd_dxd   <- 0.283;  label("Residual SD on the log scale, DXd (unitless)")   # Hong 2025 Table 2: additive RUV on log scale, CV 0.283
   })
   model({
     # SI -> US-convention unit conversion (canonical TBILI is in SI umol/L per
@@ -278,7 +277,7 @@ Hong_2025_datopotamab <- function() {
     # obtain ng/mL.
     Cc_dxd <- central_dxd / vc_dxd
 
-    Cc     ~ prop(propSd)
-    Cc_dxd ~ prop(propSd_dxd)
+    Cc     ~ lnorm(expSd)
+    Cc_dxd ~ lnorm(expSd_dxd)
   })
 }

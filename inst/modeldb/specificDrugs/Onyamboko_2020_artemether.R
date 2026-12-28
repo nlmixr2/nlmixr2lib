@@ -187,14 +187,14 @@ Onyamboko_2020_artemether <- function() {
     etaiov_mtt_10 ~ fixed(log(1 + 0.673^2)) # same as occasion 1
 
     # Additive error on log-transformed concentrations (supplement PK methods),
-    # encoded as proportional error on the linear scale. Table 9 labels RUV a
+    # i.e. a lognormal residual. Table 9 labels RUV a
     # variance, so the artemether SD is sqrt(0.549). The DHA value 0.474 lies
     # outside its own bootstrap CI (0.211-0.315) as a variance but inside it
     # when squared (0.225), so it is read as an SD.
-    propSd <- sqrt(0.549)
-    label("Artemether residual error, SD on the log scale (fraction)") # Table 9 artemether 'RUV' = 0.549 (variance)
-    propSd_dihydroart <- 0.474
-    label("DHA residual error, SD on the log scale (fraction)") # Table 9 dihydroartemisinin 'RUV' = 0.474 (read as SD; CI 0.211-0.315)
+    expSd <- sqrt(0.549)
+    label("Artemether residual error, SD on the log scale (unitless)") # Table 9 artemether 'RUV' = 0.549 (variance)
+    expSd_dihydroart <- 0.474
+    label("DHA residual error, SD on the log scale (unitless)") # Table 9 dihydroartemisinin 'RUV' = 0.474 (read as SD; CI 0.211-0.315)
   })
   model({
     # Molecular weights (g/mol): artemether C16H26O5 = 298.37,
@@ -265,7 +265,7 @@ Onyamboko_2020_artemether <- function() {
     Cc <- 1000 * central / vc
     Cc_dihydroart <- 1000 * central_dihydroart / vc_dihydroart
 
-    Cc ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

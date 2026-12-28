@@ -260,7 +260,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # File S2 carries it as a THETA beside the additive SD THETA, in the
     # W = sqrt(PROP^2 * IPRED^2 + ADD^2) form of its commented WBAS line,
     # so 0.333 is used as the proportional SD.
-    propSd <- 0.2516; label("PK proportional residual error (fraction)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
+    expSd <- 0.2516; label("Residual SD on the log scale, PK (unitless)") # carried from Papathanasiou_2025_belantamab: additive on log-transformed concentrations (Papathanasiou 2025 Table 2: sqrt(0.0633))
     propSd_mprotein <- 0.333; label("M-protein proportional residual error (fraction)") # Table S4 BVd: residual proportional error = 0.333; File S2 THETA67 = 0.333 (PROP ERR)
     addSd_mprotein <- fixed(0.0001); label("M-protein additive residual error (g/L)") # Table S4 BVd: residual error FIXED, additive SD = 0.0001 g/L; File S2 THETA66
   })
@@ -314,7 +314,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     mprotein(0) <- mprot_bl
 
     # 5. Observations.
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     mprotein ~ prop(propSd_mprotein) + add(addSd_mprotein)
   })
 }

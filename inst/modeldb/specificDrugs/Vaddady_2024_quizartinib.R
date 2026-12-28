@@ -34,8 +34,8 @@ Vaddady_2024_quizartinib <- function() {
     "Tlag, ka, D1 and Frel (with separate Frel variances for AML patients,",
     "whose eta is Box-Cox transformed, and non-AML subjects) and on AC886",
     "CL (separate variances for AML patients and non-AML subjects) and Vc.",
-    "Residual error is additive on the log scale, i.e. proportional on the",
-    "linear concentration scale, separately for each moiety."
+    "Residual error is additive on the log scale (lognormal), separately for",
+    "each moiety."
   )
   reference <- paste(
     "Vaddady P, Glatard A, Smania G, Nakayama S, Inoue H, Kurumaddali A,",
@@ -397,8 +397,7 @@ Vaddady_2024_quizartinib <- function() {
     # RESIDUAL UNEXPLAINED VARIABILITY
     # ------------------------------------------------------------------
     # Vaddady 2024 Equation 3: log(y) = log(yhat) + eps_add, i.e. additive
-    # on the log scale, which is proportional on the linear concentration
-    # scale in nlmixr2. Table 3 reports these on the same omega (SD) scale
+    # on the log scale (lognormal residual). Table 3 reports these on the same omega (SD) scale
     # as the IIV terms: 0.440^2 = 0.1936 vs the quizartinib stream's
     # $SIGMA 1_RUV_AML = 0.194347, and 0.452^2 = 0.2043 vs the AC886
     # stream's $SIGMA 1_RUV_AML = 0.225952.
@@ -410,11 +409,11 @@ Vaddady_2024_quizartinib <- function() {
     # (quizartinib) and 0.312 (AC886) are recorded here and in the
     # vignette Errata.
 
-    propSd <- 0.440
-    label("Quizartinib proportional residual SD on the linear concentration scale, AML patients (fraction)")  # Table 3: Additive RUV log scale AML patients = 0.440, RSE 0.363%. Non-AML subjects: 0.102 (not encodable; see vignette Errata)
+    expSd <- 0.440
+    label("Residual SD on the log scale, quizartinib, AML patients (unitless)")  # Table 3: Additive RUV log scale AML patients = 0.440, RSE 0.363%. Non-AML subjects: 0.102 (not encodable; see vignette Errata)
 
-    propSd_ac886 <- 0.452
-    label("AC886 proportional residual SD on the linear concentration scale, AML patients (fraction)")  # Table 3: Additive RUV log scale AML patients = 0.452, RSE 0.364%. Non-AML subjects: 0.312 (not encodable; see vignette Errata)
+    expSd_ac886 <- 0.452
+    label("Residual SD on the log scale, AC886, AML patients (unitless)")  # Table 3: Additive RUV log scale AML patients = 0.452, RSE 0.364%. Non-AML subjects: 0.312 (not encodable; see vignette Errata)
   })
 
   model({
@@ -579,7 +578,7 @@ Vaddady_2024_quizartinib <- function() {
     Cc       <- 1000 * central       / vc
     Cc_ac886 <- 1000 * central_ac886 / vc_ac886
 
-    Cc       ~ prop(propSd)
-    Cc_ac886 ~ prop(propSd_ac886)
+    Cc       ~ lnorm(expSd)
+    Cc_ac886 ~ lnorm(expSd_ac886)
   })
 }

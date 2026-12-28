@@ -75,7 +75,7 @@ table below collects the mapping in one place for reviewer audit.
 | LBW on Vp (theta8) | Garg 2014 Table 1 and Vp covariate equation | Power: `(LBW/48)^0.83` |
 | IIV on CL (34.1% CV), Vc (18.5% CV), Vp (45.9% CV) | Garg 2014 Table 1 (BSV column) | 3x3 block via `omega^2 = log(CV^2 + 1)` -> 0.1100, 0.0337, 0.1912 |
 | Off-diagonal IIV covariances | Garg 2014 Table 1 footnote ("Covariance of PK parameters: omega_CL,Vc = 0.0239, omega_CL,Vp = -0.0416, omega_Vc,Vp = 0.000179") | Lower-triangle: 0.0239, -0.0416, 0.000179 |
-| Proportional residual error (18.1%) | Garg 2014 Table 1 ("Proportional residual error (%)"); paper Methods "additive residual on log-transformed concentration" -> proportional in nlmixr2 linear space | `propSd = 0.181` |
+| Proportional residual error (18.1%) | Garg 2014 Table 1 ("Proportional residual error (%)"); paper Methods "additive residual on log-transformed concentration" -> lognormal residual | `expSd = 0.181` |
 
 ## Covariate column naming
 
@@ -451,9 +451,8 @@ approximates the source cohort as follows:
   residual on log-transformed concentration ("the random effects model
   consisted of a log-normal distribution for between-subject variability
   and an additive residual on log-transformed concentration"); Table 1
-  reports 18.1% as the proportional residual error percentage. This maps
-  directly to nlmixr2's proportional residual on the linear scale
-  (`propSd = 0.181`).
+  reports 18.1% as the proportional residual error percentage. The model
+  uses `lnorm(expSd)` with `expSd = 0.181`.
 - **Time units**: time in days throughout. Garg 2014 reports CL in L/day so
   no time-unit conversion is needed.
 - **Concentration units**: mg/L (= ug/mL) inside the ODE.

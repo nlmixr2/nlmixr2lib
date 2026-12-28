@@ -1,5 +1,5 @@
 Kloos_2021_pegasparaginase <- function() {
-  description <- "One-compartment population PK model with time-dependent (split-point) clearance for intravenous PEGasparaginase in pediatric acute lymphoblastic leukemia patients treated on the Dutch Childhood Oncology Group ALL-11 protocol (Kloos 2021). Clearance and volume of distribution are normalized to body surface area; clearance is constant for the first 12.7 days after a dose and then increases linearly with time after dose as the polyethylene glycol moiety is hydrolyzed. Clearance is 38 percent higher during an active infection and 11-19 percent lower outside induction, encoded as multiplicative treatment-phase factors with protocol 1A as the reference. Inter-individual variability on clearance is shared with the volume of distribution through a scaled eta; inter-occasion variability on clearance uses one occasion per administered dose. Combined proportional and additive residual error."
+  description <- "One-compartment population PK model with time-dependent (split-point) clearance for intravenous PEGasparaginase in pediatric acute lymphoblastic leukemia patients treated on the Dutch Childhood Oncology Group ALL-11 protocol (Kloos 2021). Clearance and volume of distribution are normalized to body surface area; clearance is constant for the first 12.7 days after a dose and then increases linearly with time after dose as the polyethylene glycol moiety is hydrolyzed. Clearance is 38 percent higher during an active infection and 11-19 percent lower outside induction, encoded as multiplicative treatment-phase factors with protocol 1A as the reference. Inter-individual variability on clearance is shared with the volume of distribution through a scaled eta; inter-occasion variability on clearance uses one occasion per administered dose. Combined proportional and additive residual error on log-transformed activity."
   reference <- "Kloos RQH, Mathot R, Pieters R, van der Sluis IM. Individualized dosing guidelines for PEGasparaginase and factors influencing the clearance: a population pharmacokinetic model. Haematologica. 2021;106(5):1254-1261. doi:10.3324/haematol.2019.242289. Erratum (corrected Table 5 dose-adjustment nomogram): Haematologica. 2023;108(9):2558. doi:10.3324/haematol.2023.283685"
   vignette <- "Kloos_2021_pegasparaginase"
   units <- list(time = "day", dosing = "IU", concentration = "IU/L")
@@ -207,12 +207,16 @@ Kloos_2021_pegasparaginase <- function() {
     etaiov_cl_3 ~ fix(log(1 + 0.236^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # ---- Residual error ---------------------------------------------------
+    # Fitted to log-transformed activity (Supplemental Methods), so the SD of
+    # log(activity) is sqrt(expSd^2 + (addSd / F)^2):
+    # lnorm(expSd) + pow(addSd, powExp) with powExp = -1.
     # Kloos 2021 Online Supplementary Appendix, Supplemental Results, PK
     # analysis: 'a combined model of proportional and additive error was
     # superior'. Table 2 final model reports the additive term as 20.2 IU/L
     # and the proportional term as 17.0%.
-    propSd <- 0.170; label("Proportional residual error (fraction)")  # Kloos 2021 Table 2 final model (Proportional 17.0%, RSE 9.2%; bootstrap 16.8%, 95% CI 14.2-19.5)
+    expSd <- 0.170; label("Residual SD on the log scale, proportional arm (unitless)")  # Kloos 2021 Table 2 final model (Proportional 17.0%, RSE 9.2%; bootstrap 16.8%, 95% CI 14.2-19.5)
     addSd  <- 20.2;  label("Additive residual error (IU/L)")          # Kloos 2021 Table 2 final model (Additional 20.2 IU/L, RSE 18.2%; bootstrap 20.2, 95% CI 12.7-298)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -307,7 +311,7 @@ Kloos_2021_pegasparaginase <- function() {
     # AHA assay output.
     Cc <- central / vc
 
-    # Combined proportional + additive residual error.
-    Cc ~ prop(propSd) + add(addSd)
+    # Combined residual error on the log scale.
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

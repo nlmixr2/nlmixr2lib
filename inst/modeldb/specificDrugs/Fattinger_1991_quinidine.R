@@ -70,9 +70,7 @@ Fattinger_1991_quinidine <- function() {
     # per the lognormal IIV convention. Residual error is reported as 22%
     # CV with the paper stating "A log-additive error distribution was
     # assumed for description of the interindividual variability ... and
-    # of the intraindividual variability" (page 281), which is a log-
-    # normal proportional residual error in linear space (mapped to
-    # nlmixr2's propSd).
+    # of the intraindividual variability" (page 281).
 
     # Renal-clearance arm: proportionality between creatinine clearance and
     # apparent renal clearance of quinidine, in (L/h) per (mL/min).
@@ -120,12 +118,9 @@ Fattinger_1991_quinidine <- function() {
     etalvc     ~ log(1 + 0.756^2)   # Table 1 IIV on V1        = 75.6% CV, s.e. 53%
     etaldur_qs ~ log(1 + 0.494^2)   # Table 1 IIV on t_max,QS  = 49.4% CV, s.e. 65%
 
-    # Proportional residual error (linear-space CV; the paper's "log-
-    # additive error distribution" -- Methods page 281 -- maps to
-    # nlmixr2's propSd because additive on log-scale is proportional on
-    # linear scale at the small-CV limit and is conventionally encoded
-    # as propSd in linear-space proportional residuals).
-    propSd <- 0.22; label("Proportional residual error (fraction)")  # Table 1 'sigma' = 22% CV, s.e. 39%
+    # Fattinger 1991 page 281: "log-additive error distribution" for the
+    # intraindividual variability.
+    expSd <- 0.22; label("Residual SD on the log scale (unitless)")  # Table 1 'sigma' = 22% CV, s.e. 39%
   })
 
   model({
@@ -174,6 +169,6 @@ Fattinger_1991_quinidine <- function() {
     # the f(central) term then captures only the formulation-driven
     # relative absorption difference.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

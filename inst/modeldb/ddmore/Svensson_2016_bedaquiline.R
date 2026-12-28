@@ -148,15 +148,14 @@ Svensson_2016_bedaquiline <- function() {
     etalmat     ~ 1.1620                              # .mod $OMEGA block 8 'BOV MAT' value (also approximates the absent dedicated BSV-MAT block); Table 3 BOV MAT = 148 % CV
 
     # Residual error.  The .mod codes residuals as additive on log-transformed
-    # concentrations (`Y = log(C) + EPS` with `var(EPS) = sigma^2`), which is
-    # equivalent to a proportional residual in linear space with
-    # SD(C/C_pred) ~= sqrt(sigma^2). The .mod's correlated $SIGMA BLOCK(2)
-    # between BDQ and M2 residual errors (correlation 43.3 % per Table 3) is
-    # rendered as independent proportional residuals here because nlmixr2lib
-    # has no idiomatic encoding for cross-output residual correlation; see the
-    # vignette's Assumptions and deviations section.
-    propSd     <- sqrt(0.05182)   ; label("Bedaquiline residual error; proportional CV (fraction)")   # .mod $SIGMA block 3 (var = 0.0518); Table 3 'Proportional residual error BDQ = 23.1 % CV'
-    propSd_m2  <- sqrt(0.03668)   ; label("M2 metabolite residual error; proportional CV (fraction)") # .mod $SIGMA block 4 diagonal (var = 0.0367); Table 3 'Proportional residual error M2 = 19.3 % CV'
+    # concentrations (`Y = log(C) + EPS` with `var(EPS) = sigma^2`), i.e.
+    # lognormal. The .mod's correlated $SIGMA BLOCK(2) between BDQ and M2
+    # residual errors (correlation 43.3 % per Table 3) is rendered as
+    # independent residuals here because nlmixr2lib has no idiomatic encoding
+    # for cross-output residual correlation; see the vignette's Assumptions and
+    # deviations section.
+    expSd     <- sqrt(0.05182)   ; label("Bedaquiline residual SD on the log scale (unitless)")   # .mod $SIGMA block 3 (var = 0.0518); Table 3 'Proportional residual error BDQ = 23.1 % CV'
+    expSd_m2  <- sqrt(0.03668)   ; label("M2 metabolite residual SD on the log scale (unitless)") # .mod $SIGMA block 4 diagonal (var = 0.0367); Table 3 'Proportional residual error M2 = 19.3 % CV'
   })
 
   model({
@@ -230,7 +229,7 @@ Svensson_2016_bedaquiline <- function() {
     Cc    <- central    / vc_obs
     Cc_m2 <- central_m2 / vc_m2_obs
 
-    Cc    ~ prop(propSd)
-    Cc_m2 ~ prop(propSd_m2)
+    Cc    ~ lnorm(expSd)
+    Cc_m2 ~ lnorm(expSd_m2)
   })
 }

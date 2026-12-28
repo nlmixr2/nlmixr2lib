@@ -372,8 +372,8 @@ Chotsiri_2019_piperaquine <- function() {
     # capillary and venous plasma concentrations and implemented as
     # proportional error models on the log-transformed concentrations,
     # essentially equivalent to proportional errors on an arithmetic scale'
-    # (Methods, 'Pharmacokinetic analysis') -- so `prop()` in nlmixr2's
-    # linear concentration space. Table 2 footnote a defines both sigma
+    # (Methods, 'Pharmacokinetic analysis'), that is, lognormal residuals on
+    # concentration. Table 2 footnote a defines both sigma
     # entries as the 'variance of proportional residual error', so the SDs
     # are the square roots: sqrt(0.666) = 0.816 venous and
     # sqrt(0.305) = 0.552 capillary. The venous residual is the larger of
@@ -381,8 +381,8 @@ Chotsiri_2019_piperaquine <- function() {
     # capillary-to-venous conversion factor carries no IIV, so all
     # between-subject variability in that ratio lands in the venous
     # residual. See vignette Errata for the variance-vs-SD reading.
-    propSd      <- sqrt(0.666) ; label("Proportional residual SD for venous plasma piperaquine (unitless)")     # Chotsiri 2019 Table 2: sigma_VP = 0.666 (bootstrap 95% CI 0.489-0.797; %RSE 11.9), reported as a VARIANCE -> SD = sqrt(0.666)
-    propSd_Ccap <- sqrt(0.305) ; label("Proportional residual SD for capillary plasma piperaquine (unitless)")  # Chotsiri 2019 Table 2: sigma_CP = 0.305 (bootstrap 95% CI 0.256-0.346; %RSE 7.76), reported as a VARIANCE -> SD = sqrt(0.305)
+    expSd <- sqrt(0.666); label("Residual SD on the log scale, venous plasma piperaquine (unitless)") # Chotsiri 2019 Table 2: sigma_VP = 0.666 (bootstrap 95% CI 0.489-0.797; %RSE 11.9), reported as a VARIANCE -> SD = sqrt(0.666)
+    expSd_Ccap <- sqrt(0.305); label("Residual SD on the log scale, capillary plasma piperaquine (unitless)") # Chotsiri 2019 Table 2: sigma_CP = 0.305 (bootstrap 95% CI 0.256-0.346; %RSE 7.76), reported as a VARIANCE -> SD = sqrt(0.305)
 
     # Placeholder additive residual on the survivor-function output. The
     # source model is an interval-censored time-to-event likelihood, not an
@@ -472,11 +472,11 @@ Chotsiri_2019_piperaquine <- function() {
     cumhaz(0)    <- 0
     sur          <- exp(-cumhaz)
 
-    # Separate proportional residual errors for the venous and capillary
+    # Separate lognormal residual errors for the venous and capillary
     # matrices, plus the placeholder residual that exposes the survivor
     # function as a further endpoint (see ini()).
-    Cc   ~ prop(propSd)
-    Ccap ~ prop(propSd_Ccap)
+    Cc   ~ lnorm(expSd)
+    Ccap ~ lnorm(expSd_Ccap)
     sur  ~ add(addSd)
   })
 }

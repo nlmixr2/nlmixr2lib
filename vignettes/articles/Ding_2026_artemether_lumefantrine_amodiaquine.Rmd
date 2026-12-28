@@ -129,7 +129,7 @@ the start of study treatment.
 | IOV on F | `etaiov_fdepot_*` | 31.6% CV | Table 2, `CV for IIV/IOV` column |
 | IIV on artemether CL/F | `etalcl` | 21.1% CV | Table 2, `CV for IIV/IOV` column |
 | IIV on dihydroartemisinin CL/F | `etalcl_dihydroart` | 41.7% CV | Table 2, `CV for IIV/IOV` column |
-| Residual error | `propSd`, `propSd_dihydroart` | 0.229, 0.262 (variances) | Table 2, rows `RUV ARM` / `RUV DHA` |
+| Residual error | `expSd`, `expSd_dihydroart` | 0.229, 0.262 (variances) | Table 2, rows `RUV ARM` / `RUV DHA` |
 
 ## Amodiaquine and desethylamodiaquine (Ding 2026 Table 3)
 
@@ -149,7 +149,7 @@ the start of study treatment.
 | IOV on F | `etaiov_fdepot_*` | 27.5% CV | Table 3, `CV for IIV/IOV` column |
 | IIV on amodiaquine CL/F | `etalcl` | 11.6% CV | Table 3, `CV for IIV/IOV` column |
 | IIV on desethylamodiaquine CL/F, Vc/F | `etalcl_deaq`, `etalvc_deaq` | 30.6%, 42.5% CV | Table 3, `CV for IIV/IOV` column |
-| Residual error | `propSd`, `propSd_deaq` | 0.0676, 0.114 (variances) | Table 3, rows `RUV AQ` / `RUV DEAQ` |
+| Residual error | `expSd`, `expSd_deaq` | 0.0676, 0.114 (variances) | Table 3, rows `RUV AQ` / `RUV DEAQ` |
 
 ## Lumefantrine and desbutyl-lumefantrine (Ding 2026 Table 4)
 
@@ -171,7 +171,7 @@ the start of study treatment.
 | Age on desbutyl-lumefantrine CL/F | `cov_age_cl_desbutlum` | Age50 = 10.1 years | Table 4, row `Age on CL/F DLF (year)`; form in footnote |
 | IIV on MTT, F, Vc/F LF | `etalmtt`, `etalfdepot`, `etalvc` | 62.7%, 57.0% (+13.3% ISV), 89.3% CV | Table 4, `CV for IIV/ISV` column |
 | IIV on desbutyl-lumefantrine CL/F, Vc/F | `etalcl_desbutlum`, `etalvc_desbutlum` | 14.9%, 101% CV | Table 4, `CV for IIV/ISV` column |
-| Residual error | `propSd`, `propSd_desbutlum` | 0.297, 0.178 (variances) | Table 4, rows `RUV` |
+| Residual error | `expSd`, `expSd_desbutlum` | 0.297, 0.178 (variances) | Table 4, rows `RUV` |
 
 The four lumefantrine covariate coefficients are all **negative**. The
 printed point estimates carry a leading unicode minus that several PDF text

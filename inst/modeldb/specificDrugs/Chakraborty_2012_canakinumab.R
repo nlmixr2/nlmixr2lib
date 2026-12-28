@@ -127,12 +127,10 @@ Chakraborty_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     # Residual error -- the source paper used Y = log(IPRED) + e
     # with intra-subject variance sigma^2 = 0.0527 (canakinumab) and
-    # 0.0840 (IL-1b). Encoded as a proportional model with
-    # propSd = sqrt(sigma^2), the standard small-sigma approximation
-    # of the additive-on-log residual.
+    # 0.0840 (IL-1b); the SD on the log scale is sqrt(sigma^2).
     # ------------------------------------------------------------------
-    propSd          <- sqrt(0.0527);  label("Proportional residual error on total canakinumab (fraction)")        # Chakraborty 2012 Table IV (canakinumab sigma^2 = 0.0527)
-    propSd_totalIL1b <- sqrt(0.0840); label("Proportional residual error on total IL-1b (fraction)")               # Chakraborty 2012 Table IV (IL-1b      sigma^2 = 0.0840)
+    expSd          <- sqrt(0.0527);  label("Residual SD on the log scale, total canakinumab (unitless)")        # Chakraborty 2012 Table IV (canakinumab sigma^2 = 0.0527)
+    expSd_totalIL1b <- sqrt(0.0840); label("Residual SD on the log scale, total IL-1b (unitless)")               # Chakraborty 2012 Table IV (IL-1b      sigma^2 = 0.0840)
   })
 
   model({
@@ -217,7 +215,7 @@ Chakraborty_2012_canakinumab <- function() {
     Cc        <- (central        / vc) * MWX / 1000
     totalIL1b <- (central_il1b / vc) * MWE * 1000
 
-    Cc        ~ prop(propSd)
-    totalIL1b ~ prop(propSd_totalIL1b)
+    Cc        ~ lnorm(expSd)
+    totalIL1b ~ lnorm(expSd_totalIL1b)
   })
 }

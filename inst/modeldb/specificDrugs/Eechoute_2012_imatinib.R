@@ -12,7 +12,7 @@ Eechoute_2012_imatinib <- function() {
     "dose, with a shared rate constant of 0.0256 per day (a half-life of ",
     "about 27 days), capturing the well-described fall in imatinib exposure ",
     "over the first months of continuous therapy. Residual error is ",
-    "log-scale additive (equivalent to proportional in linear space). ",
+    "log-scale additive (lognormal). ",
     "TRANSCRIBED FROM A SECONDARY SOURCE: the parameter values come from ",
     "Table 1 of Yang 2025, an external evaluation of 15 published imatinib ",
     "population PK models, not from the primary publication. Re-extract ",
@@ -187,12 +187,10 @@ Eechoute_2012_imatinib <- function() {
     etalvp ~ 0.434281  # Yang 2025 Table 1: CV%(Vp) 65.9% -> omega^2 = 0.659^2
 
     # ----- Residual unexplained variability -----
-    # Yang 2025 Table 1 reports 'Log-scale add: 35%'. An additive residual
-    # on the log-transformed observation is equivalent to a proportional
-    # residual in linear space, and the secondary source reports the
-    # magnitude as a PERCENT, i.e. already on the coefficient-of-variation
-    # scale, so it is encoded as prop().
-    propSd <- 0.35; label("Proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: log-scale add 35%
+    # Yang 2025 Table 1 reports 'Log-scale add: 35%', an additive residual on
+    # the log-transformed observation (lognormal); 0.35 is used as the SD on
+    # the log scale.
+    expSd <- 0.35; label("Residual SD on the log scale (unitless)")  # Yang 2025 Table 1: log-scale add 35%
   })
 
   model({
@@ -256,6 +254,6 @@ Eechoute_2012_imatinib <- function() {
     # ----- 4. Observation and error -----
     # central is mg and vc is L, so central/vc is mg/L; x 1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

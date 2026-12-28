@@ -132,7 +132,7 @@ Brossard_2025_emapalumab <- function() {
                         0.083744, 0.505521)                                                                    # Table 1 V1 IIV 0.207, V2 IIV 0.711, 'Correlation (V1, V2)' 0.569 -> 0.207^2, 0.569*0.207*0.711, 0.711^2
 
     # --- Emapalumab PK: residual error --------------------------------------
-    propSd <- 0.301; label("Proportional residual error on emapalumab (fraction)")                              # Table 1 RUV 'Additive component, log' 0.301 (95% CI 0.293-0.309); additive-on-log in NONMEM is proportional in nlmixr2's linear space
+    expSd <- 0.301; label("Residual SD on the log scale, emapalumab (unitless)")                              # Table 1 RUV 'Additive component, log' 0.301 (95% CI 0.293-0.309); additive error on log-transformed concentrations
 
     # --- PD: CXCL9 turnover model (Table 2, 'Original' estimates) -----------
     lrbase_cxcl9 <- log(8400); label("Baseline CXCL9 (ng/L)")                                                   # Table 2 CXCL9 Baseline typical value 8400 ng/L (bootstrap mean 8010, 95% CI 3420-12,600)
@@ -271,7 +271,7 @@ Brossard_2025_emapalumab <- function() {
     d/dt(ferritin) <- rbase_ferritin * kdeg_ferritin * (1 - imax_ferritin * inhib) - kdeg_ferritin * ferritin
 
     # 8. Observations
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     cxcl9 ~ prop(propSd_cxcl9)
     sil2ra ~ prop(propSd_sil2ra)
     ferritin ~ prop(propSd_ferritin)

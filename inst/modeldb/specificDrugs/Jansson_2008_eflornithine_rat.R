@@ -88,15 +88,17 @@ Jansson_2008_eflornithine_rat <- function() {
     etalmtt    ~ 0.1349   # Jansson 2008 Table 3: IIV MTT = 38% CV (shared L/D); log(1 + 0.38^2) = 0.1349
     etalfdepot ~ 0.00995  # Jansson 2008 Table 3: IIV F = 10% CV (shared L/D); log(1 + 0.10^2) = 0.00995
 
-    # Residual error (proportional only, Jansson 2008 Methods + Tables 2-3).
-    # Paper reports separate proportional residuals for the IV fit (sigma =
+    # Residual error (Jansson 2008 Methods + Tables 2-3). Concentrations
+    # were log-transformed and the residual is described as proportional
+    # to the observed concentration, i.e. additive on the log scale.
+    # Separate residuals are reported for the IV fit (sigma =
     # 19.9% CV) and the oral fit (sigma = 27.7% CV). The multi-output
     # encoding here applies the larger oral residual to all three outputs
     # (L, D, racemic) for simulation simplicity; the IV residual is
     # documented in the vignette Assumptions section.
-    propSd_l   <- 0.277; label("Proportional residual error on L-eflornithine plasma Cc_l (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% proportional
-    propSd_d   <- 0.277; label("Proportional residual error on D-eflornithine plasma Cc_d (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
-    propSd_rac <- 0.277; label("Proportional residual error on racemic plasma Cc_rac (fraction)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
+    expSd_l   <- 0.277; label("Residual SD on the log scale, L-eflornithine plasma Cc_l (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% CV
+    expSd_d   <- 0.277; label("Residual SD on the log scale, D-eflornithine plasma Cc_d (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
+    expSd_rac <- 0.277; label("Residual SD on the log scale, racemic plasma Cc_rac (unitless)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
   })
 
   model({
@@ -155,8 +157,8 @@ Jansson_2008_eflornithine_rat <- function() {
     Cc_d   <- central_d / vc_d
     Cc_rac <- Cc_l + Cc_d
 
-    Cc_l   ~ prop(propSd_l)
-    Cc_d   ~ prop(propSd_d)
-    Cc_rac ~ prop(propSd_rac)
+    Cc_l   ~ lnorm(expSd_l)
+    Cc_d   ~ lnorm(expSd_d)
+    Cc_rac ~ lnorm(expSd_rac)
   })
 }

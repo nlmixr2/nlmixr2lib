@@ -125,16 +125,15 @@ Jonsson_2011_ethambutol <- function() {
     etaiov_cl_3 ~ fix(0.1296)    # SAME-equivalent: equal to occasion-1 IOV variance
     etaiov_cl_4 ~ fix(0.1296)    # SAME-equivalent: equal to occasion-1 IOV variance
 
-    # Combined residual error on the linear (mg/L) scale. The paper used log-
-    # transformed observations with combined additive + proportional error terms
-    # (Methods 'Pharmacokinetic analysis' paragraph: 'Single-compartment and
-    # multicompartment models with first-order absorption and elimination were
-    # fitted to log-transformed data ... Residual variability was described with
-    # both additive and proportional error terms.'). On the back-transformed
-    # linear scale this is the combined-error variance var(eps) = (propSd * Cc)^2
-    # + addSd^2, i.e. nlmixr2's default `combined2` (Pythagorean SD) form.
-    propSd <- 0.318  ; label("Proportional residual error (fraction)") # Table 2 row 'Proportional residual error (% CV)' Estimate = 31.8 (% RSE 4.4); reported on the linear scale
-    addSd  <- 0.107  ; label("Additive residual error (mg/L)")         # Table 2 row 'Additive residual error (mg/liter)' Estimate = 0.107 (% RSE 20); reported on the linear scale
+    # Residual error. The paper used log-transformed observations (Methods
+    # 'Pharmacokinetic analysis': 'Single-compartment and multicompartment
+    # models with first-order absorption and elimination were fitted to
+    # log-transformed data ... Residual variability was described with both
+    # additive and proportional error terms.'). On the log scale the SD is
+    # sqrt(expSd^2 + (addSd/Cc)^2).
+    expSd <- 0.318  ; label("Residual SD on the log scale (unitless)") # Table 2 row 'Proportional residual error (% CV)' Estimate = 31.8 (% RSE 4.4)
+    addSd  <- 0.107  ; label("Additive residual error (mg/L)")         # Table 2 row 'Additive residual error (mg/liter)' Estimate = 0.107 (% RSE 20)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # combined error on log-transformed data
   })
 
   model({
@@ -179,10 +178,9 @@ Jonsson_2011_ethambutol <- function() {
     # Concentration in plasma. Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
 
-    # Combined proportional + additive residual error on the linear scale (default
-    # Pythagorean / combined2 form). The paper reports the additive component in
-    # mg/L (Table 2 row 'Additive residual error') and the proportional component
-    # as % CV (Table 2 row 'Proportional residual error').
-    Cc ~ add(addSd) + prop(propSd)
+    # Log-normal residual with log-scale SD sqrt(expSd^2 + (addSd/Cc)^2);
+    # addSd in mg/L (Table 2 row 'Additive residual error') and expSd from
+    # the % CV (Table 2 row 'Proportional residual error').
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

@@ -1,5 +1,5 @@
 BuilBruna_2015_lanreotide <- function() {
-  description <- "One-compartment population PK model with parallel first- and zero-order subcutaneous absorption for lanreotide Autogel/Depot in patients with gastroenteropancreatic neuroendocrine tumors (Buil-Bruna 2015). A linear effect of body weight on apparent clearance and a small categorical effect of sex on the first-order absorbed fraction are retained; absolute bioavailability F is not identifiable and is structurally anchored at 1, so apparent CL/F and Vd/F are reported. Concentrations are predicted in ng/mL; residual error is additive on the log-transformed observations (LTBS), mapped to proportional in linear space."
+  description <- "One-compartment population PK model with parallel first- and zero-order subcutaneous absorption for lanreotide Autogel/Depot in patients with gastroenteropancreatic neuroendocrine tumors (Buil-Bruna 2015). A linear effect of body weight on apparent clearance and a small categorical effect of sex on the first-order absorbed fraction are retained; absolute bioavailability F is not identifiable and is structurally anchored at 1, so apparent CL/F and Vd/F are reported. Concentrations are predicted in ng/mL; residual error is additive on the log-transformed observations (LTBS), i.e. lognormal."
   reference <- "Buil-Bruna N, Garrido MJ, Dehez M, Manon A, Nguyen TXQ, Gomez-Panzani EL, Troconiz IF. Population Pharmacokinetic Analysis of Lanreotide Autogel/Depot in the Treatment of Neuroendocrine Tumors: Pooled Analysis of Four Clinical Trials. Clin Pharmacokinet. 2016;55(4):461-473. doi:10.1007/s40262-015-0329-4"
   vignette <- "BuilBruna_2015_lanreotide"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
@@ -99,10 +99,9 @@ BuilBruna_2015_lanreotide <- function() {
     # Methods Sect. 2.4 state: "Data were transformed logarithmically [...]
     # Residual variability was modeled considering an additive error in the
     # logarithmic domain of the transformed data." This log-transform-both-
-    # sides (LTBS) parameterization, Y = log(F) + EPS(1) in NONMEM, maps to
-    # a proportional error in linear-space nlmixr2 per the standard
-    # NONMEM-to-nlmixr2 translation: Cc ~ prop(propSd) with propSd = sigma_log.
-    propSd <- 0.275; label("LTBS-equivalent proportional residual SD (fraction)") # Buil-Bruna 2015 Table 2: sigma_log = 0.275 log(ng/mL)
+    # sides (LTBS) parameterization, Y = log(F) + EPS(1) in NONMEM, is a
+    # lognormal residual with expSd = the SD on the log scale.
+    expSd <- 0.275; label("Residual SD on the log scale (unitless)") # Buil-Bruna 2015 Table 2: sigma_log = 0.275 log(ng/mL)
   })
 
   model({
@@ -144,6 +143,6 @@ BuilBruna_2015_lanreotide <- function() {
     # ug/mL. Multiply by 1000 to express Cc in ng/mL, matching Buil-Bruna
     # 2015 Table 2 (sigma in log(ng/mL)) and the y-axis units of Fig. 1.
     Cc <- (central / vc) * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

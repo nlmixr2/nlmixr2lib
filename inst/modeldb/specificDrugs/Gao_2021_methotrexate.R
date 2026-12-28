@@ -9,7 +9,7 @@ Gao_2021_methotrexate <- function() {
     "creatinine lowers clearance through a linear term (-0.97% per umol/L",
     "above 26 umol/L). Exponential between-subject variability on CL and on",
     "the first intercompartmental clearance, and an additive-on-log-scale",
-    "residual error equivalent to a 35.4% proportional error. Identified for",
+    "residual error (SD 0.354 on the log scale). Identified for",
     "external evaluation by Wang 2023, which found this model the least",
     "biased of the six it tested (MPE 3.22% population / 1.33% individual)",
     "but still imprecise (RMSE 72.39% / 63.96%).",
@@ -274,11 +274,10 @@ Gao_2021_methotrexate <- function() {
 
     # Residual error. Gao 2021 Methods: 'The residual unexplained variability
     # ... was modeled with an additive error on the log-transformed
-    # concentrations', which is proportional error in nlmixr2's linear space.
-    # Wang 2023 Table 2 marks this row 'Prop * = 35.4%' with the footnote
+    # concentrations'. Table 2 footnote:
     # '* The exponential residual error model was used, in which the estimate
     # is approximately equal to the proportional error model.'
-    propSd <- 0.354; label("Proportional residual error (fraction)")  # Gao 2021 Table 2 'sigma 0.354' (RSE 4.3; SIR median 0.350, 95% CI 0.336-0.366)
+    expSd <- 0.354; label("Residual SD on the log scale (unitless)")  # Gao 2021 Table 2 'sigma 0.354' (RSE 4.3; SIR median 0.350, 95% CI 0.336-0.366)
   })
 
   model({
@@ -309,6 +308,6 @@ Gao_2021_methotrexate <- function() {
 
     # Plasma methotrexate concentration in umol/L (amounts in umol, volumes L).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

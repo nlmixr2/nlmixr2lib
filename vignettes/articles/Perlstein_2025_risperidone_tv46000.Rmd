@@ -115,8 +115,8 @@ in-file comment naming its source location. They are collected here for review.
 | `etalka2` / `etalka1` block | 254.2% / 51.0% CV, correlation 42.8% | Table 3, random effects |
 | `etalcl` | 82.3% CV | Table 3, random effects |
 | `etalcl_9oh` | 65.1% CV | Table 3, random effects |
-| `propSd` (parent EP) | 40.5% | Table 3, residual error; Methods (log-transformed both sides) |
-| `propSd_9oh` (metabolite EP) | 38.3% | Table 3, residual error |
+| `expSd` (parent EP) | 40.5% | Table 3, residual error; Methods (log-transformed both sides) |
+| `expSd_9oh` (metabolite EP) | 38.3% | Table 3, residual error |
 | `lemax` (D2RO Emax) | 100% | Methods, "Prediction of Individual Exposure Parameters..." |
 | `kd` (D2RO) | 10.1 ng/mL | Methods, "Prediction of Individual Exposure Parameters..." |
 | TAM = risperidone + molecular-weight-corrected 9-OH-risperidone | 410/426 | Introduction (definition of TAM); the two molecular weights are not printed -- see Assumptions |

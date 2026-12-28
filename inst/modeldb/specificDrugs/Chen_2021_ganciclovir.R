@@ -72,13 +72,11 @@ Chen_2021_ganciclovir <- function() {
 
     # Residual unexplained variability -- Chen 2021 Methods: log-transformed
     # observation, ln(Cobs) = ln(Cpred) + epsilon with var(epsilon) = sigma^2.
-    # Per the NONMEM-to-nlmixr2 mapping, "additive on the log scale" is
-    # proportional in linear space. Table 3 reports 'Residual variance delta =
-    # 42.9' alongside %-formatted IIV; we read delta as a percentage (i.e. the
-    # log-scale residual SD x 100, sigma = 0.429), consistent with the
-    # IIV-row convention. The interpretation is documented in the vignette
-    # Errata.
-    propSd <- 0.429 ; label("Proportional residual error (fraction)")                     # Chen 2021 Table 3 Final delta = 42.9
+    # Table 3 reports 'Residual variance delta = 42.9' alongside %-formatted
+    # IIV; delta is read as a percentage (the log-scale residual SD x 100,
+    # sigma = 0.429), consistent with the IIV-row convention. The
+    # interpretation is documented in the vignette Errata.
+    expSd <- 0.429 ; label("Residual SD on the log scale (unitless)")                     # Chen 2021 Table 3 Final delta = 42.9
   })
 
   model({
@@ -111,6 +109,6 @@ Chen_2021_ganciclovir <- function() {
     # Concentration in mg/L (dose mg, vc L). The source paper reports
     # GCV plasma concentrations in mg/L; the unit-rescaling factor is 1.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

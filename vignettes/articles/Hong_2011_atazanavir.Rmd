@@ -73,7 +73,7 @@ collects them in one place for review.
 | `etalcl` variance (combined ke + V/F IIV translated to CL) | 0.1871 | Table 4 (IIV K_e = 14.6% + IIV V/F = 42.5%, sum of log-CV^2 components) |
 | `etalvc` variance (CV 42.5%) | 0.1660 | Table 4 (IIV V/F = 42.5%); omega^2 = log(1 + 0.425^2) |
 | `cov(etalcl, etalvc)` | 0.1660 | Translation invariant from CL = ke * V (paper IIV on V is shared) |
-| `propSd` (residual CV 35.3% for ATV + RTV) | 0.353 | Table 4 (Residual error %CV, ATV + RTV stratum) |
+| `expSd` (residual CV 35.3% for ATV + RTV) | 0.353 | Table 4 (Residual error %CV, ATV + RTV stratum) |
 
 # Virtual cohort
 
@@ -389,10 +389,10 @@ appropriate follow-up is to add IOV on Frel and re-simulate at the
   `lcl` + `lvc` parameterisation).
 * **Stratified residual error reduced to one stratum**. Hong 2011 reports two
   log-transform residual error CV%s (ATV alone 55.2%, ATV + RTV 35.3%). The
-  packaged model uses the ATV + RTV value (`propSd = 0.353`) because the
+  packaged model uses the ATV + RTV value (`expSd = 0.353`) because the
   weight-tiered pediatric doses targeted by this paper (Hong 2011 Table 5)
   are all RTV-boosted. To simulate ATV-alone regimens with the published
-  residual variability, override `propSd` to ~0.552 at simulation time.
+  residual variability, override `expSd` to ~0.552 at simulation time.
 * **IIV parameterisation translated**. The packaged model places IIV on the
   canonical `lcl` + `lvc` pair as a correlated bivariate block whose
   marginals match the paper's reported `ke` (14.6%) and `V/F` (42.5%) CV%s

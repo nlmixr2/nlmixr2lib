@@ -113,12 +113,11 @@ Desai_2016_isavuconazole <- function() {
 
     # Residual error. Desai 2016 Methods 'Structural pharmacokinetic model'
     # states that ln-ln transformations of both the model and the data were
-    # used and the residual variance was modeled as additive on the log scale,
-    # which corresponds to proportional residual error in linear space for
-    # nlmixr2. The Table 4 value reported as 'sigma^2 = 17.88' is the proportional
-    # SD on the natural scale (17.88% CV), confirmed by the SE/RSE pair
-    # 0.0029 / 9% which gives RSE on sigma^2 itself (0.0029 / 0.1788^2 ~= 9%).
-    propSd <- 0.1788; label("Isavuconazole proportional residual error (fraction)")  # Desai 2016 Table 4: Residual error sigma^2 = 17.88
+    # used and the residual variance was modeled as additive. The Table 4
+    # value 'sigma^2 = 17.88' is 100 times the SD on the log scale, as the
+    # SE/RSE pair 0.0029 / 9% gives RSE on the variance itself
+    # (0.0029 / 0.1788^2 ~= 9%).
+    expSd <- 0.1788; label("Isavuconazole residual SD on the log scale (unitless)")  # Desai 2016 Table 4: Residual error sigma^2 = 17.88
   })
 
   model({
@@ -163,6 +162,6 @@ Desai_2016_isavuconazole <- function() {
     # ng/mL in the trough-concentration summary table, requiring a 1e3 scale
     # factor for any direct comparison). Dose mg / volume L gives mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

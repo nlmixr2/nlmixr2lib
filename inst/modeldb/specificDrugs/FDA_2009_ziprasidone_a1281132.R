@@ -13,8 +13,8 @@ FDA_2009_ziprasidone_a1281132 <- function() {
     "the sponsor estimated their correlation, but the covariance is not",
     "printed in the review, so the two etas are independent here. Residual",
     "error was fitted on log-transformed data as a constant coefficient of",
-    "variation plus an additive term and is encoded as combined",
-    "proportional plus additive error on the linear scale. Companion files",
+    "variation plus an additive term, encoded as a lognormal residual whose",
+    "log-scale SD is sqrt(CCV^2 + (additive/prediction)^2). Companion files",
     "FDA_2009_ziprasidone_pooled.R and FDA_2009_ziprasidone_pooled_susp.R",
     "(the sponsor's retrospective pooled adult + pediatric analysis) and",
     "FDA_2009_ziprasidone_qtcf.R (the FDA reviewer's concentration-QTcF",
@@ -151,11 +151,14 @@ FDA_2009_ziprasidone_a1281132 <- function() {
     etalcl ~ 0.544^2 # Table 1 CL/F 54.4 %CV (SE 19.8%)
     etalvc ~ 0.704^2 # Table 1 V2/F 70.4 %CV (SE 19.8%)
 
-    # Residual error: Table 1 'LTBS (CCV + Additive) Residual Error'.
-    propSd <- 0.569
-    label("Proportional (CCV) residual error SD (fraction)") # Table 1 CCV 56.9 %CV (SE 15.9%)
+    # Residual error: Table 1 'LTBS (CCV + Additive) Residual Error'. On the
+    # log scale the SD is sqrt(expSd^2 + (addSd / Cc)^2).
+    expSd <- 0.569
+    label("Residual SD on the log scale, CCV arm (unitless)") # Table 1 CCV 56.9 %CV (SE 15.9%)
     addSd <- 8.34
     label("Additive residual error SD (ng/mL)") # Table 1 Additive 8.34 (SE 27.1%)
+    powExp <- fixed(-1)
+    label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -174,6 +177,6 @@ FDA_2009_ziprasidone_a1281132 <- function() {
 
     # Dose in mg, volume in L -> mg/L; x 1000 gives ng/mL (= ug/L).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd) + add(addSd) + combined2()
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

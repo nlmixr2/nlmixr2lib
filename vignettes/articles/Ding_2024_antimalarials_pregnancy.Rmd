@@ -102,8 +102,8 @@ str(attr(mod_aq, "metadata")$population, max.level = 1)
 | `etalfdepot ~ 0.0895079` | 30.6% CV | Table 2, IIV column; footnote `CV = 100 x (e^variance - 1)^(1/2)` |
 | `etalcl_deaq ~ 0.0380749` | 19.7% CV | Table 2, IIV column |
 | `etalvc_deaq ~ 1.6491393` | 205% CV | Table 2, IIV column |
-| `propSd = sqrt(0.267)` | RUV 0.267 (variance) | Table 2, "RUV" (AQ); footnote "RUV is the residual error variance" |
-| `propSd_deaq = sqrt(0.122)` | RUV 0.122 (variance) | Table 2, "RUV" (DEAQ) |
+| `expSd = sqrt(0.267)` | RUV 0.267 (variance) | Table 2, "RUV" (AQ); footnote "RUV is the residual error variance" |
+| `expSd_deaq = sqrt(0.122)` | RUV 0.122 (variance) | Table 2, "RUV" (DEAQ) |
 | Allometric scaling, reference 70 kg | -- | Equations 2 and 3; Table 2 footnote "estimates are given for a 'typical' pregnant women weighting 70 kg" |
 | Molar conversion AQ -> DEAQ | 327.81 / 355.85 = 0.9212 | Methods, "complete bioconversion"; factor not printed (see Assumptions) |
 
@@ -126,7 +126,7 @@ str(attr(mod_aq, "metadata")$population, max.level = 1)
 | `cov_doseocc_f = fixed(0.237)` | 23.7%, fixed | Table 3, "Dose occasion on F (%) -- 23.7 fixed"; Methods cites Hoglund 2017 |
 | `etalfdepot ~ 0.1081761` | 33.8% CV | Table 3, IIV column |
 | `etalvc ~ 0.8128839` | 112% CV | Table 3, IIV column |
-| `propSd = sqrt(0.222)` | RUV 0.222 (variance) | Table 3, "RUV" |
+| `expSd = sqrt(0.222)` | RUV 0.222 (variance) | Table 3, "RUV" |
 | Allometric scaling, reference 70 kg | -- | Equations 2 and 3; Table 3 footnote "estimates are given for a 'typical' pregnant women weighted 70 kg" |
 
 # Dosing regimens
@@ -680,9 +680,8 @@ paper reports only as a median and range.
 5. **Residual error reported as a variance.** The Table 2 and Table 3
    footnotes state "RUV is the residual error variance", so the tabulated
    `0.267` / `0.122` / `0.222` are variances and the model encodes
-   `propSd = sqrt(RUV)`. The Methods describe an additive error on
-   log-transformed concentrations, which is equivalent to a proportional
-   error in linear concentration space. This is the same convention as the
+   `expSd = sqrt(RUV)`. The Methods describe an additive error on
+   log-transformed concentrations, encoded as `Cc ~ lnorm(expSd)`. This is the same convention as the
    sibling `Hoglund_2017_piperaquine`.
 
 6. **Base of the parasitaemia logarithm.** The Table 3 footnote writes
@@ -713,7 +712,7 @@ paper reports only as a median and range.
    drawn independently, which the paper gives no basis to correlate.
 
 10. **`deaq` metabolite suffix registered.** `central_deaq`,
-    `peripheral1_deaq` and `propSd_deaq` follow the standard
+    `peripheral1_deaq` and `expSd_deaq` follow the standard
     `<canonical>_<metab>` pattern and match the already-shipped
     `Ali_2018_amodiaquine`, which models the identical parent-metabolite
     pair. The suffix was not previously in the canonical register, so both

@@ -129,11 +129,12 @@ Chen_2015_etelcalcetide <- function() {
     # ------------------------------------------------------------------
     # Residual variability (Chen 2015 Table 2, page 624; Methods, p. 622).
     # Fitted as combined proportional + additive error under natural
-    # log-transform-both-sides (LTBS). Encoded on the linear concentration
-    # scale as add(addSd) + prop(propSd) (rxode2 default combined2 form)
-    # because rxode2 does not support lnorm() + add().
+    # log-transform-both-sides (LTBS). The source gives no weight
+    # expression; the usual form is assumed, with log-scale SD
+    # sqrt(expSd^2 + addSd^2 / Cc^2), i.e. lnorm(expSd) + pow(addSd, -1).
     # ------------------------------------------------------------------
-    propSd <- 0.312; label("Proportional residual error (fraction)") # Table 2, p. 624: sigma_Prop = 31.2% CV (RSE 0.9%; bootstrap mean 30.9%, 95% CI 26.8-34.8%)
+    expSd <- 0.312; label("Residual SD on the log scale, proportional part (unitless)") # Table 2, p. 624: sigma_Prop = 31.2% CV (RSE 0.9%; bootstrap mean 30.9%, 95% CI 26.8-34.8%)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
     addSd <- 1.98; label("Additive residual error SD (ng/mL)") # Table 2, p. 624: sigma_Add = 1.98 SD (RSE 13%; bootstrap mean 1.78, 95% CI 0.0198-3.52)
   })
 
@@ -166,6 +167,6 @@ Chen_2015_etelcalcetide <- function() {
 
     # 4. Observation in ng/mL (dose mg / volume L = mg/L; * 1000 = ng/mL).
     Cc <- 1000 * central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

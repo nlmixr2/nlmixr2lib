@@ -13,7 +13,8 @@ Richardson_2025_camizestrant <- function() {
     "a power-model covariate on CL and Vc, normalised to a reference dose. IIV",
     "is diagonal log-normal and estimated on CL, Vc and the transit rate",
     "constant, with IIV on Vp and Q fixed at 15% CV. Residual error is",
-    "combined additive plus proportional. Note that this is a machine-search",
+    "combined additive plus proportional on log-transformed data. Note that",
+    "this is a machine-search",
     "structure, not the manually developed expert model.",
     sep = " "
   )
@@ -113,11 +114,11 @@ Richardson_2025_camizestrant <- function() {
 
     # Residual error -- combined additive plus proportional. The camizestrant
     # data were fitted on the log scale, where the search space's combined
-    # error W = SQRT(add^2 + (prop * IPRED)^2) becomes W / IPRED; the two forms
-    # are the same model to first order, so it is encoded here on the linear
-    # concentration scale.
+    # error W = SQRT(add^2 + (prop * IPRED)^2) becomes W / IPRED: a constant
+    # log-scale SD (expSd) and an arm proportional to 1/IPRED (addSd).
     addSd  <- 1.01 ; label("Additive residual error (ng/mL)")             # Suppl Table 3 THETA6 = 1.01
-    propSd <- 0.32 ; label("Proportional residual error (fraction)")      # Suppl Table 3 THETA7 = 0.32
+    expSd <- 0.32 ; label("Residual SD on the log scale (unitless)")      # Suppl Table 3 THETA7 = 0.32
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # W / IPRED
   })
 
   model({
@@ -152,6 +153,6 @@ Richardson_2025_camizestrant <- function() {
     # 1000 puts the observation on the ng/mL scale that the additive residual
     # error (1.01) is expressed in.
     Cc <- 1000 * central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

@@ -90,14 +90,10 @@ Thomson_1989_lisinopril <- function() {
     etalka ~ 0.538   # Thomson 1989 Table 3 (ii): omega^2_ka = 0.538 (SE 0.198); CV ~ 73%
 
     # Residual error. Thomson 1989 used a NONMEM log-additive error model:
-    # log(Cobs) = log(Cpred) + epsilon, epsilon ~ N(0, sigma^2 = 0.0772). For small sigma
-    # this maps directly to a linear-space proportional residual with propSd = sqrt(sigma^2)
-    # (CV ~ 28%, matching the paper's reported residual CV of 28%). The lognormal form
-    # `Cc ~ lnorm(expSd)` with expSd = sqrt(0.0772) is an alternative exact mapping; the
-    # proportional form is preferred here for consistency with the rest of the library and
-    # because the variance is small enough that the two forms produce indistinguishable
-    # simulations.
-    propSd <- sqrt(0.0772); label("Proportional residual SD (fraction)")   # Thomson 1989 Table 3 (ii): sigma^2 = 0.0772 (SE 0.0184); CV ~ 28%
+    # log(Cobs) = log(Cpred) + epsilon, epsilon ~ N(0, sigma^2 = 0.0772), so
+    # the SD on the log scale is sqrt(sigma^2); the paper reports this as a
+    # residual CV of 28%.
+    expSd <- sqrt(0.0772); label("Residual SD on the log scale (unitless)")   # Thomson 1989 Table 3 (ii): sigma^2 = 0.0772 (SE 0.0184); CV ~ 28%
   })
 
   model({
@@ -128,6 +124,6 @@ Thomson_1989_lisinopril <- function() {
     # Thomson 1989 Figure 2b).
     Cc <- (central / vc) * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

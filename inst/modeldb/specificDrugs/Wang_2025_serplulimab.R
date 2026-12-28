@@ -220,10 +220,9 @@ Wang_2025_serplulimab <- function() {
     # ---- Residual error (Wang 2025 Table 2) ----
     # Supporting Information Section 1 prints the residual model as
     # ln(y_ij) = ln(yhat_ij) + eps_ij with var(eps) = sigma^2 ("Since the
-    # concentration data were estimated on a logarithmic scale"). Additive
-    # error on the log scale is proportional error in nlmixr2's linear space,
-    # so propSd = sigma on the linear-fraction scale.
-    propSd <- 0.166; label("Proportional residual error (fraction)")  # Wang 2025 Table 2: Residual sigma = 16.6% (RSE 2.74%, 95% CI 15.7-17.4)
+    # concentration data were estimated on a logarithmic scale"). This is a
+    # lognormal residual with log-scale SD sigma.
+    expSd <- 0.166; label("Residual SD on the log scale (unitless)")  # Wang 2025 Table 2: Residual sigma = 16.6% (RSE 2.74%, 95% CI 15.7-17.4)
   })
   model({
     # Individual baseline CL (CL at t = 0) and Vc. Wang 2025 Section 3.2 writes
@@ -261,6 +260,6 @@ Wang_2025_serplulimab <- function() {
 
     # Dose in mg, volumes in L => central / vc has units mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

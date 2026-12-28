@@ -10,8 +10,8 @@ Ayyoub_2016_pyronaridine <- function() {
     "peripheral volume V3/F (exponent 0.624, centred on a 7 yr reference).",
     "Formulation (1 = pediatric granule sachet, 0 = tablet) increases the",
     "absorption rate Ka by 1.63-fold over the tablet baseline. Residual error",
-    "is additive on the natural-log concentration scale (equivalent to",
-    "proportional in linear space). Dose is encoded as pyronaridine base in",
+    "is additive on the natural-log concentration scale (lognormal).",
+    "Dose is encoded as pyronaridine base in",
     "mg (paper Methods: pyronaridine tetraphosphate doses are multiplied by",
     "0.57 prior to modeling)."
   )
@@ -169,13 +169,9 @@ Ayyoub_2016_pyronaridine <- function() {
     # Residual variability. The source paper modelled natural-log
     # concentrations with additive residual on the log scale (Methods
     # p. 1453: 'ln Cij = ln Cpred,ij + eps_ij' with eps ~ N(0, sigma^2)).
-    # By the standing convention, NONMEM
-    # additive-on-log-scale residual maps to nlmixr2 proportional residual
-    # in linear space, with propSd = sqrt(sigma^2) on the log scale
-    # corresponding to ~CV in linear space to first order. Table 2 reports
-    # sigma^2 = 0.195 (%RSE 12.1); propSd = sqrt(0.195) = 0.4416.
-    propSd <- 0.4416
-    label("Proportional residual SD for pyronaridine blood concentration (fraction)")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); propSd = sqrt(0.195)
+    # Table 2 reports sigma^2 = 0.195 (%RSE 12.1); expSd = sqrt(0.195) = 0.4416.
+    expSd <- 0.4416
+    label("Residual SD on the log scale, pyronaridine blood concentration (unitless)")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); expSd = sqrt(0.195)
   })
 
   model({
@@ -208,6 +204,6 @@ Ayyoub_2016_pyronaridine <- function() {
     # multiply by 1000 in the vignette to compare against the paper's
     # reported ng/mL values (assay LOQ 5.7 ng/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

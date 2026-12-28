@@ -122,8 +122,8 @@ Equations 8-15. The table below collates them.
 | `cov_eu_cl_dxd`           | 0.240          | -        | Table 2                  |
 | `cov_row_cl_dxd`          | 0.196          | -        | Table 2                  |
 | `cov_sexf_vc_dxd`         | -0.185         | -        | Table 2                  |
-| `propSd`              | 0.121          | fraction | Table 1 (additive RUV log scale) |
-| `propSd_dxd`            | 0.283          | fraction | Table 2 (additive RUV log scale) |
+| `expSd`               | 0.121          | unitless | Table 1 (additive RUV log scale) |
+| `expSd_dxd`             | 0.283          | unitless | Table 2 (additive RUV log scale) |
 
 Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1)):
 
@@ -501,9 +501,9 @@ wt_sim |>
   IIV on the RUV magnitude with %CV reported as `IIV RUV` in Tables 1 and 2.
   nlmixr2's residual-error model does not accept a subject-level random
   effect on the SD, so this term is omitted from the implementation; the
-  reported additive-on-log-scale SD (which equals proportional-in-linear-
-  space SD) is used as the typical-subject residual SD. This will under-
-  reproduce the tails of the residual distribution but match the median.
+  reported additive-on-log-scale SD is used as the typical-subject residual
+  SD (`lnorm()`). This will under-reproduce the tails of the residual
+  distribution but match the median.
 - **Region-grouping discrepancy between Dato-DXd and DXd CL covariates.**
   Hong 2025 evaluates Dato-DXd CL with reference = "any region != Japan"
   (so REGION_JAPAN = 1 implies the -0.219 fractional shift) but DXd CL with

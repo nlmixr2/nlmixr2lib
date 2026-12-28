@@ -94,7 +94,7 @@ stranded `74` on the following line.
 | `etalcl_exp_component` | 0.7631 = log(1.07^2 + 1) | Table 2 IIV column, CV 107% |
 | `etalvc` | 0.2136 = log(0.488^2 + 1) | Table 2 IIV column, CV 48.8% |
 | `etalka` | 0.1859 = log(0.452^2 + 1) | Table 2 IIV column, CV 45.2% |
-| `propSd` | 0.417 | Table 2, additive error on the log-scale, CV 41.7% |
+| `expSd` | 0.417 | Table 2, additive error on the log-scale, CV 41.7% |
 | `CL(t) = CL1 + CL2 * exp(-KDES * t)` | n/a | Table 2 footnote b |
 | `CL1 = 0.449 (BWT/74)^0.704 1.31^{ISS=II} 1.67^{ISS=III} 0.689^{non-IgG}` | n/a | Table 2 footnote a |
 | `CL2 = 0.547 * 0.295^{non-IgG}` | n/a | Table 2 footnote b |
@@ -721,12 +721,8 @@ stopifnot(all(gate$Pass[!gate$Deviation]))
   reduction" statistics to within about two percentage points, so the paper's
   published outputs do not discriminate between them.
 * **Residual error.** Miao 2023 fitted an additive error on the log scale and
-  reports it as a 41.7% coefficient of variation. That is encoded as a
-  proportional error with `propSd = 0.417`, the standard linear-space equivalent.
-  An exponential (`lnorm`) residual would be a closer literal match but
-  `Cc ~ lnorm(sd)` and its combined forms fail at solve time in rxode2, and the
-  first-order proportional arm differs by well under one percent at this
-  variability.
+  reports it as a 41.7% coefficient of variation. That is encoded as
+  `Cc ~ lnorm(expSd)` with `expSd = 0.417`, the SD on the log scale.
 * **No IIV on Q, KDES or F.** Miao 2023 attempted these and reports that the
   models were either non-convergent or increased the objective function value
   (Results 3.2), so those three parameters carry no eta here. No

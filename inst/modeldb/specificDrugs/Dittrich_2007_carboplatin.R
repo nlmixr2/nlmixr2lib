@@ -5,7 +5,7 @@ Dittrich_2007_carboplatin <- function() {
     "carboplatin in combination with indisulam (Dittrich 2007, Table 5).",
     "Includes inter-individual variability on all four PK parameters with a",
     "positive correlation between clearance and central volume (rho = 0.67)",
-    "and proportional residual error (log-transformed data in NONMEM V).",
+    "and log-normal residual error (log-transformed data in NONMEM V).",
     "Companion exposure-response model for combination thrombocytopenia is",
     "packaged as modellib('Dittrich_2007_indisulam_carboplatin_thrombocytopenia').",
     sep = " "
@@ -93,9 +93,8 @@ Dittrich_2007_carboplatin <- function() {
     etalvp ~ 0.03845507  # Dittrich 2007 Table 5: IIV V2 19.8% (%SE 41); log(1 + 0.198^2)
 
     # Residual error (Dittrich 2007 Table 5, 'Proportional residual error (%)').
-    # NONMEM V fit on log-transformed concentrations (additive on log scale =
-    # proportional in linear concentration space).
-    propSd <- 0.095; label("Proportional residual error (fraction)")                               # Dittrich 2007 Table 5, row 'Proportional residual error (%)': 9.50 (%SE 11)
+    # NONMEM V fit on log-transformed concentrations (additive on the log scale).
+    expSd <- 0.095; label("Residual SD on the log scale (unitless)")                               # Dittrich 2007 Table 5, row 'Proportional residual error (%)': 9.50 (%SE 11)
   })
 
   model({
@@ -116,6 +115,6 @@ Dittrich_2007_carboplatin <- function() {
 
     # Ultrafilterable carboplatin concentration: dose in mg, vc in L -> mg/L
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

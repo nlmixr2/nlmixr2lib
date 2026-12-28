@@ -1,5 +1,5 @@
 vanHasselt_2015_eribulin <- function() {
-  description <- "Disease-progression (DP) model for prostate-specific antigen (PSA) dynamics in metastatic castration-resistant prostate cancer (CRPC) patients treated with eribulin mesilate (van Hasselt 2015). K-PD framework: the per-dose predicted eribulin AUC enters a single transient drug-effect compartment depot_kpd that decays with rate KP (fixed to 6000 /day so the effect is nearly instantaneous after each dose); PSA evolves under a first-order growth rate KG counteracted by an inhibition rate KD0 multiplied by the K-PD state depot_kpd and an exponentially decaying resistance factor exp(-k_res*t). PSA0, KD0, KG, k_res have correlated lognormal IIV; proportional residual error on PSA (log-transform-both-sides). Prior taxane treatment (binary PRIOR_TAXANE) multiplies PSA0; cumulative number of days of prior taxane treatment (continuous PRIOR_TAXANE_DAYS) enters KD0 as (1 + NTRT/720)^theta. The companion parametric Weibull survival sub-model fit in R survreg is documented in the vignette but not encoded here (not an ODE / nlmixr2 structure)."
+  description <- "Disease-progression (DP) model for prostate-specific antigen (PSA) dynamics in metastatic castration-resistant prostate cancer (CRPC) patients treated with eribulin mesilate (van Hasselt 2015). K-PD framework: the per-dose predicted eribulin AUC enters a single transient drug-effect compartment depot_kpd that decays with rate KP (fixed to 6000 /day so the effect is nearly instantaneous after each dose); PSA evolves under a first-order growth rate KG counteracted by an inhibition rate KD0 multiplied by the K-PD state depot_kpd and an exponentially decaying resistance factor exp(-k_res*t). PSA0, KD0, KG, k_res have correlated lognormal IIV; lognormal residual error on PSA (log-transform-both-sides). Prior taxane treatment (binary PRIOR_TAXANE) multiplies PSA0; cumulative number of days of prior taxane treatment (continuous PRIOR_TAXANE_DAYS) enters KD0 as (1 + NTRT/720)^theta. The companion parametric Weibull survival sub-model fit in R survreg is documented in the vignette but not encoded here (not an ODE / nlmixr2 structure)."
   reference <- paste(
     "van Hasselt JGC, Gupta A, Hussein Z, Beijnen JH, Schellens JHM, Huitema ADR.",
     "Disease Progression/Clinical Outcome Model for Castration-Resistant Prostate Cancer",
@@ -110,12 +110,9 @@ vanHasselt_2015_eribulin <- function() {
     # Residual unexplained variability -- van Hasselt 2015 Table 2
     # 'Residual variability variance' row: proportional CV% = 34.2% (RSE
     # 27.5%, shrinkage 14%). The paper Methods 'Structural model' notes the
-    # PSA observations were log-transformed before fitting (LTBS); a
-    # proportional error on linear-scale PSA is the standard nlmixr2
-    # equivalent of NONMEM additive-on-log-PSA (the SD of the log-additive
-    # error equals the linear-space CV at small CV, and our CV = 0.342 is
-    # in that regime to within ~5%).
-    propSd <- 0.342; label("Proportional residual SD on serum PSA; LTBS-equivalent (fraction)") # van Hasselt 2015 Table 2: rprop = 34.2 CV%
+    # PSA observations were log-transformed before fitting (LTBS), so the
+    # reported CV is used as the log-scale SD.
+    expSd <- 0.342; label("Residual SD on the log scale, serum PSA (unitless)") # van Hasselt 2015 Table 2: rprop = 34.2 CV%
   })
 
   model({
@@ -148,6 +145,6 @@ vanHasselt_2015_eribulin <- function() {
     d/dt(PSA)   <- PSA * (kgrow - kd0 * exp(-kres * t) * depot_kpd)
     PSA(0)      <- psa0
 
-    PSA ~ prop(propSd)
+    PSA ~ lnorm(expSd)
   })
 }

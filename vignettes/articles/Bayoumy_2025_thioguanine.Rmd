@@ -93,13 +93,13 @@ paper's Electronic Supplementary Material.
 | `etalcl` (omega^2) | `0.150194` | ESM 1 `$OMEGA BLOCK(2)`, second diagonal; ETA(3) is assigned to CL in `$PK`. sqrt = 0.388 (39% CV). |
 | `etalvc ~ etalcl` covariance | `0.119927` | ESM 1 `$OMEGA BLOCK(2)` off-diagonal; correlation 0.59. |
 | `etalka` (omega^2) | `1`, fixed | ESM 1 `$OMEGA 1 FIX ; BSV Ka`. Results 3.2: BSV on Ka was >250% with large uncertainty, so it was held at 100%. |
-| `etapropSd` (omega^2) | `0.244129` | ESM 1 `$OMEGA 0.244129 ; eps` -> ETA(4). sqrt = 0.494 (49% CV). Table 2 "BSV 49%" on the residual-error magnitude. |
-| `propSd` | `0.145424` | ESM 1 `$THETA` 4: `(0,0.145424) ; 4 prop error`. Table 2 "Residual error magnitude 14.5%". |
+| `etaexpSd` (omega^2) | `0.244129` | ESM 1 `$OMEGA 0.244129 ; eps` -> ETA(4). sqrt = 0.494 (49% CV). Table 2 "BSV 49%" on the residual-error magnitude. |
+| `expSd` | `0.145424` | ESM 1 `$THETA` 4: `(0,0.145424) ; 4 prop error`. Table 2 "Residual error magnitude 14.5%". |
 | `CL_i = CL_pop * (WT/70)^0.75 * 1.582^ASA * exp(eta)` | n/a | Final model equation, Results 3.3 (p. 1259); ESM 1 `$PK` `MU_3`. |
 | `V_i = V_pop * (WT/70) * exp(eta)` | n/a | Final model equation, Results 3.3 (p. 1259); ESM 1 `$PK` `MU_2`. |
 | `d/dt(depot)`, `d/dt(central)` | n/a | One-compartment model with first-order absorption, Results 3.2 and Fig. 1; ESM 1 uses a two-compartment-numbering ADVAN with `S2 = V`. |
 | `f(depot) = 1e6/167.19` | n/a | ESM 1 `$PK`: `F1 = 1E6/167.19 ; convert mg dose to nanomole, Mw 6-TG = 167.19 g/mol`. |
-| `Cc ~ prop(propSd * exp(etapropSd))` | n/a | ESM 1 `$ERROR`: log-transform-both-sides with `PROP = THETA(4)*EXP(ETA(4))`, `W = PROP`, `Y = LOG(F) + W*EPS(1)`, `$SIGMA 1 FIX`. Results 3.2 states this is "equivalent to a proportional error model". |
+| `Cc ~ lnorm(expSd * exp(etaexpSd))` | n/a | ESM 1 `$ERROR`: log-transform-both-sides with `PROP = THETA(4)*EXP(ETA(4))`, `W = PROP`, `Y = LOG(F) + W*EPS(1)`, `$SIGMA 1 FIX`. Results 3.2 states this is "equivalent to a proportional error model". |
 
 # Structural checks
 
@@ -261,10 +261,8 @@ simres <- rxode2::rxSolve(
   dplyr::filter(!is.na(Cc))
 
 # `Cc` is the individual prediction; `sim` additionally carries the
-# per-subject proportional residual error. Apply the assay LLOQ to `sim` the
+# per-subject log-normal residual error. Apply the assay LLOQ to `sim` the
 # way the laboratory would: values below the limit are reported as LLOQ/2.
-# Without this the large residual error occasionally drives a simulated
-# concentration negative, which no assay can return.
 simres <- simres |>
   dplyr::mutate(dv = pmax(sim, LLOQ / 2))
 
@@ -599,10 +597,8 @@ and they note that 5-ASA dose could not be related to clearance at all.
   study's own window.
 - **LLOQ handling.** Simulated observations carrying residual error are
   floored at LLOQ/2 = 15 pmol per 8e8 RBC (Methods 2.1 gives an LLOQ of 30).
-  The residual-error model is proportional with a per-subject magnitude whose
-  BSV is 49%, so without the floor a small number of draws in the
-  highest-error subjects would be negative. Only the VPC figure uses these
-  values; every gate uses `Cc`.
+  The residual error is log-normal with a per-subject magnitude whose BSV is
+  49%. Only the VPC figure uses these values; every gate uses `Cc`.
 - **Pre-existing 6-TGN not modelled.** ESM 1 `$PK` carries a data-handling
   branch, `IF(A_0FLG.EQ.1) A_0(2) = CONC0 * V`, initialising the central
   compartment for patients who switched from azathioprine or mercaptopurine

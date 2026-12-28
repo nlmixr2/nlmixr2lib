@@ -15,7 +15,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     "of the parent's systemic clearance is assumed CYP2D6-mediated",
     "formation of Lu AA37208. Covariates retained: food state on the",
     "pre-systemic formation rate constant, and age (linear, centred at 37",
-    "years) on the metabolite clearance. Residual error is proportional",
+    "years) on the metabolite clearance. Residual error is additive on log-transformed data",
     "and shared between the two analytes. Fit in NONMEM 7.4 (SAEM +",
     "importance sampling). The paper's purpose was to quantify in vivo",
     "CYP2D6 activity per genotype from the individual formation-clearance",
@@ -221,11 +221,11 @@ Frederiksen_2021_tedatioxetine <- function() {
     # ERR(1)); Table 2 reports it as a proportional error of 23.6%. A SINGLE
     # sigma was estimated and applied to both analytes (Results, 'PopPK
     # analysis'); nlmixr2 requires one residual parameter per endpoint, so the
-    # shared estimate is written into both propSd and propSd_luaa37208.
-    propSd <- 0.236
-    label("Tedatioxetine proportional residual SD (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
-    propSd_luaa37208 <- 0.236
-    label("Lu AA37208 proportional residual SD; same estimate as tedatioxetine (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
+    # shared estimate is written into both expSd and expSd_luaa37208.
+    expSd <- 0.236
+    label("Tedatioxetine residual SD on the log scale (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
+    expSd_luaa37208 <- 0.236
+    label("Lu AA37208 residual SD on the log scale; same estimate as tedatioxetine (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
   })
 
   model({
@@ -282,8 +282,8 @@ Frederiksen_2021_tedatioxetine <- function() {
 
     alag(depot) <- tlag
 
-    # 4. Observations. Proportional residual shared by both analytes.
-    Cc ~ prop(propSd)
-    Cc_luaa37208 ~ prop(propSd_luaa37208)
+    # 4. Observations. Log-scale residual SD shared by both analytes.
+    Cc ~ lnorm(expSd)
+    Cc_luaa37208 ~ lnorm(expSd_luaa37208)
   })
 }

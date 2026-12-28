@@ -199,13 +199,13 @@ Kleideiter_2018_cebranopadol <- function() {
     etalklag  ~ 0.0626    # Kleideiter 2018 Table 13: klag omega^2 = 0.0626 (RSE 18.8%)
 
     # Residual error. The paper (Kleideiter 2018 Section 2.4.1, Eq. 2) reports the
-    # error model as additive on log-transformed cebranopadol concentrations (i.e.,
-    # proportional on the linear scale) but does NOT report the residual-error
+    # error model as additive on log-transformed cebranopadol concentrations,
+    # but does NOT report the residual-error
     # magnitude in Table 13 or the Results narrative. Approximated here from typical
     # popPK class values for oral small-molecule analgesics with mixed intensive +
     # sparse sampling; see vignette Errata / Assumptions and deviations.
     # paper does not report a residual-error magnitude; class-typical approximation
-    propSd <- 0.35;       label("Proportional residual error; paper does not report, class-typical approximation (fraction)")
+    expSd <- 0.35;       label("Residual SD on the log scale, not reported; class-typical approximation (unitless)")
   })
 
   model({
@@ -262,6 +262,6 @@ Kleideiter_2018_cebranopadol <- function() {
     # Concentration: dose in ug, volume in L gives ug/L. Multiply by 1000 to express
     # Cc in pg/mL to match the units used throughout Kleideiter 2018 Tables 4-14.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -77,8 +77,8 @@ as inline comments. The table below collects each parameter's source location.
 | cov(etalcl, etalvp) | 0.03133 | Table 3 final-model column ("Correlation eta1 and eta2" = 42.7%; cov = 0.427 * sqrt(0.02196 * 0.24508)) |
 | IIV tlag (omega^2 for etaltlag) | 0.29433 | Table 3 final-model column (58.5% CV) |
 | IIV on RUV (omega^2 for etalrv; anchored by fixed `lrv = log(1)`) | 0.10516 | Table 3 final-model column ("IIV on Residual unexplained variability" = 33.3% CV) |
-| `propSd_phase1` | 0.142 | Table 3 final-model column ("Proportional residual error phase 1" = 14.2% CV) |
-| `propSd_phase3_inc` | 0.544 | Table 3 final-model column ("Incremental proportional residual error phase 3" = 54.4% CV) |
+| `expSd_phase1` | 0.142 | Table 3 final-model column ("Proportional residual error phase 1" = 14.2% CV) |
+| `expSd_phase3_inc` | 0.544 | Table 3 final-model column ("Incremental proportional residual error phase 3" = 54.4% CV) |
 | Piecewise CLcr formula | n/a | Table 3 footnote paragraph mark (Typical CL/F = CLnr/F + slope1*CLcr below 90; slope2 kicks in above 90) |
 | CLcr truncation at 150 mL/min | n/a | Methods, base model development paragraph |
 | ODE 2-cmt + depot + lag | n/a | Results, Model development -- base model (linear 2-cmt, first-order absorption preceded by tlag) |
@@ -370,12 +370,12 @@ knitr::kable(
   predictions are not materially altered by its omission.
 
 - **IIV on residual error.** The Niebecker 2015 final model adds an
-  individual-level multiplier on the proportional residual SD (33.3% CV)
+  individual-level multiplier on the log-scale residual SD (33.3% CV)
   beyond the per-cohort base SDs. The model encodes this via the canonical
   anchor idiom used in `Muller_2010_clindamycin.R` and
   `Dogterom_2018_asenapine.R`: a fixed log-anchor `lrv <- fixed(log(1))`
   pairs the IIV `etalrv ~ 0.10516` with a typical-value fixed effect, and
-  `propSdEff = sqrt(propSdPhase1^2 + (STUDY_HOKVTE * propSdPhase3Inc)^2)
+  `expSdEff = sqrt(expSdPhase1^2 + (STUDY_HOKVTE * expSdPhase3Inc)^2)
    * exp(lrv + etalrv)`. Simulation variability inflates accordingly.
 
 - **NCA comparison precision.** Niebecker 2015 reports Cmax / Cmin / Css,av

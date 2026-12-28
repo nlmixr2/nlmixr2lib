@@ -107,7 +107,7 @@ Per-parameter origin (recorded as in-file comments next to each
 | `alag(depot) <- tlag`           | n/a         | Gupta 2017 Methods 2.2 and Figure 2: absorption lag time on the oral depot input |
 | `Cc = (central / vc) * 1000`    | n/a         | Dose units mg, V in L gives mg/L; multiply by 1000 to express in ng/mL matching the LC-MS/MS assay output (Gupta 2017 Methods 2.1) |
 | `errSd = sd0 + (sd1 - sd0) * exp(-ksd * tad())` | n/a | Gupta 2017 Methods Eq. 3 (Karlsson 1995 model 3): residual SD on log-concentration declines from SD1 to SD0 with rate KSD, expressed as a function of time-after-dose `tad()` |
-| `Cc ~ prop(errSd)`              | n/a         | Gupta 2017 Eq. 2: additive residual error on log-transformed concentrations. NONMEM "additive on log scale" maps to nlmixr2's `prop()` (proportional in linear concentration space) |
+| `Cc ~ lnorm(errSd)`             | n/a         | Gupta 2017 Eq. 2: additive residual error on log-transformed concentrations |
 
 # Virtual cohort
 
@@ -423,7 +423,7 @@ completeness only).
   function of time post-dose:
   `sd(eps) = SD0 + (SD1 - SD0) * exp(-KSD * time)`. The packaged model
   evaluates this exactly using rxode2's `tad()` (time after the most
-  recent dose) and passes the derived `errSd` to `prop()` in
+  recent dose) and passes the derived `errSd` to `lnorm()` in
   observation space. For VPC-style plotting in this vignette the
   residual error term is dropped (`zeroRe` for the typical-value
   trace, IIV-only for the median + 5th-95th interval); the

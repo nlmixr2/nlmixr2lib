@@ -115,7 +115,7 @@ tibble::tribble(
   "PK", "BSA reference", "1.84 m^2", "Figure 1 equation `(BSA/1.84)^BSAV1`; the Table 2 median",
   "PK", "IIV block (log SD)", "0.518 / 0.412 / 1.044 / 0.54", "Table 5, 'IIV, ratio' column for CL/F, V1/F, V2/F, KTR",
   "PK", "IIV correlations", "0.582, 0.509, 0.085, 0.116, 0.255, 0.025", "Table 5, lower-triangular correlation block",
-  "PK", "`propSd` (CCV)", "0.491", "Table 5, row CCV (SE 3.5%)",
+  "PK", "`expSd` (CCV)", "0.491", "Table 5, row CCV (SE 3.5%)",
   "PK", "`addSd` (ADD)", "0 (fixed)", "Table 5, row ADD; footnote b 'automatically set to zero by the SAEM estimation algorithm'",
   "PK", "4-transit absorption chain; dose into transit1", "n/a", "Figure 1 schematic; confirmed by Results 'net mean transit time 0.96 h' = 4/KTR",
   "PK", "Regional multiplier `(1 + f)` on CL/F, V1/F, Q/F, V2/F", "n/a", "Figure 1 equations",
@@ -839,7 +839,9 @@ stopifnot(all(er_tab[3, 3:5] <= er_tab[1, 3:5]))  # 30 mg East Asia <= 50 mg Wes
   combined proportional-plus-additive residual model, but Table 5 reports the
   additive term as 0 with the footnote "automatically set to zero by the SAEM
   estimation algorithm". Keeping it at zero rather than dropping it preserves
-  the declared structure; the fitted residual is effectively proportional-only.
+  the declared structure. With log-transformed data the model is
+  `lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed to -1, and the
+  fitted residual is effectively `lnorm(expSd)` alone.
 
 - **Screened-but-not-retained covariates.** Body weight, BSA on CL/F, UGT1A1
   *28 and *6 genotype, creatinine clearance, sex, age, race, albumin, ALT, AST,

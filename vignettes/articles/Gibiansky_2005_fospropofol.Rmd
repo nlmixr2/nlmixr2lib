@@ -120,9 +120,10 @@ from the Methods / Error Models section.
 | cov(`etalka_ppf`, `etalk12`)   |  0.271 (R =  0.266)                | Table 2: omega(K_GPI-PR, K12_GPI), RSE 46% |
 | cov(`etalk12`, `etalvc_ppf`)   | -0.136 (R = -0.504)                | Table 2: omega(K12_GPI, Vc_PR), RSE 48% |
 | `addSd` (GPI add residual)     | 2.74 ug/mL                         | Table 2: sigma^2_GPI_ADD = 7.52, SD = 2.74, RSE 44% |
-| `propSd` (GPI prop residual)   | 0.40 (CV 40.0%)                    | Table 2: sigma^2_GPI_PROP = 0.16, RSE 20% |
+| `expSd` (GPI log-scale residual) | 0.40 (CV 40.0%)                    | Table 2: sigma^2_GPI_PROP = 0.16, RSE 20% |
 | `addSd_ppf` (PR add residual)  | 0.104 ug/mL                        | Table 2: sigma^2_PR_ADD = 0.0109, SD = 0.104, RSE 33% |
-| `propSd_ppf` (PR prop)         | 0.378 (CV 37.8%)                   | Table 2: sigma^2_PR_PROP = 0.143, RSE 12% |
+| `expSd_ppf` (PR log residual) | 0.378 (CV 37.8%)                   | Table 2: sigma^2_PR_PROP = 0.143, RSE 12% |
+| `powExp`, `powExp_ppf`         | -1 (fixed)                         | Methods: W^2 = theta1 / F^2 + theta2 |
 | ODE: `d/dt(central)`           | `-kel*central - k12*central + k21*peripheral1` | Figure 2 + Results |
 | ODE: `d/dt(peripheral1)`       | `k12*central - k21*peripheral1`    | Figure 2 + Results |
 | ODE: `d/dt(delay)`             | `kel*central - ka_ppf*delay`       | Figure 2 + Results (intermediate compartment) |

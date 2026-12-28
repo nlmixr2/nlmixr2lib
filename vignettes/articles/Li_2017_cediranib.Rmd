@@ -68,7 +68,7 @@ The table below collects the entries in one place.
 | IIV Vc/F (omega^2 = 0.3208) | 61.5% CV | Table 2, Estimates column, IIV in Vc/F row |
 | IIV Ka (omega^2 = 1.1879) | 151% CV | Table 2, Estimates column, IIV in Ka row |
 | Correlation between IIVs in CL/F and Vc/F | 0.839 | Table 2, Estimates column, "Correlation between IIVs in Cl/F and Vc/F" row |
-| Proportional residual error (rich profile) | 26.5% CV | Table 2, Estimates column, "Residual variability for rich profile" row |
+| Log-scale additive residual error (rich profile) | 26.5% CV | Table 2, Estimates column, "Residual variability for rich profile" row |
 | Covariate equation for CL/F | -- | Page 1727: CL/F = 26.3 * (Age/59)^-0.409 * (WT/73)^0.517 |
 | Covariate equation for Vc/F | -- | Page 1727: Vc/F = 489 * (WT/73)^0.65 |
 | 2-cmt structure with sequential ZO-FO absorption | -- | Methods page 1725 (Base model paragraph) and Results page 1727 (Final base model description) |

@@ -132,14 +132,14 @@ Sathe_2024_sacituzumab <- function() {
 
     # ============================================================
     # Residual error
-    # In NONMEM: SG and free SN-38 are log-additive on log(DV)
-    # (= proportional in linear space); tAB is linear additive +
+    # In NONMEM: SG and free SN-38 are log-additive on log(DV), i.e.
+    # lognormal; tAB is linear additive +
     # proportional. A time-after-last-dose effect on RUV variance
     # and a study indicator on RUV are reported but omitted from
     # the simulation model (see vignette Assumptions and deviations).
     # ============================================================
-    propSd    <- 0.204429; label("SG proportional residual SD on the log scale; Sathe 2024 Table 1, supplement TH(5) (fraction)")
-    propSd_sn38   <- 0.357;    label("Free SN-38 proportional residual SD on the log scale; Sathe 2024 Table 2 (fraction)")
+    expSd    <- 0.204429; label("SG residual SD on the log scale; Sathe 2024 Table 1, supplement TH(5) (unitless)")
+    expSd_sn38   <- 0.357;    label("Free SN-38 residual SD on the log scale; Sathe 2024 Table 2 (unitless)")
     addSd_tab     <- 27.3;     label("tAB additive residual SD; Sathe 2024 Table 3 (ug/mL)")
     propSd_tab    <- 0.207;    label("tAB proportional residual SD; Sathe 2024 Table 3 (fraction)")
   })
@@ -225,8 +225,8 @@ Sathe_2024_sacituzumab <- function() {
     Cc_sn38 <- central_sn38 / vc_sn38
     Cc_tab  <- central_tab  / vc_tab
 
-    Cc    ~ prop(propSd)
-    Cc_sn38 ~ prop(propSd_sn38)
+    Cc    ~ lnorm(expSd)
+    Cc_sn38 ~ lnorm(expSd_sn38)
     Cc_tab  ~ add(addSd_tab) + prop(propSd_tab)
   })
 }

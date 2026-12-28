@@ -309,18 +309,17 @@ Ding_2026_amodiaquine <- function() {
     # Ding 2026 Methods ('Population PK analysis'): the residual was
     # "modelled as an additive error on log-transformed concentrations,
     # which is approximately equivalent to an exponential residual error on
-    # an arithmetic scale", which maps to a proportional residual in linear
-    # concentration space. The Table 3 footnote states "RUV is the residual
+    # an arithmetic scale". The Table 3 footnote states "RUV is the residual
     # error variance", so the tabulated number is a variance and the SD is
     # its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R.
-    propSd <- sqrt(0.0676)
-    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.0676)
+    label("Residual SD on the log scale, amodiaquine plasma concentration (unitless)")
     # Ding 2026 Table 3: RUV AQ = 0.0676 (variance; %RSE 5.0; SIR median
     # 0.0676, 95% CI 0.0561-0.0827; epsilon shrinkage 15.5%)
 
-    propSd_deaq <- sqrt(0.114)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd_deaq <- sqrt(0.114)
+    label("Residual SD on the log scale, desethylamodiaquine plasma concentration (unitless)")
     # Ding 2026 Table 3: RUV DEAQ = 0.114 (variance; %RSE 3.7; SIR 95% CI
     # 0.0996-0.132; epsilon shrinkage 15.3%)
   })
@@ -419,9 +418,8 @@ Ding_2026_amodiaquine <- function() {
     Cc      <- 1000 * central      / vc
     Cc_deaq <- 1000 * central_deaq / vc_deaq
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc      ~ prop(propSd)
-    Cc_deaq ~ prop(propSd_deaq)
+    # Additive residual error on log-transformed concentrations.
+    Cc      ~ lnorm(expSd)
+    Cc_deaq ~ lnorm(expSd_deaq)
   })
 }

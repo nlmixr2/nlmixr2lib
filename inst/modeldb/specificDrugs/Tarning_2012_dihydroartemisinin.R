@@ -21,9 +21,8 @@ Tarning_2012_dihydroartemisinin <- function() {
     "(+27.8% per log10 unit centered at 3.98). IIV on V/F (12.8% CV);",
     "between-occasion variability (BOV across 3 dose occasions) on MTT",
     "(50.9% CV) multiplexed by the OCC indicator. Additive residual on",
-    "natural-log concentrations (sigma = 0.580), encoded as proportional",
-    "residual on the linear-concentration scale per Kloprogge 2018",
-    "lumefantrine precedent. Companion file Tarning_2012_piperaquine.R",
+    "natural-log concentrations (sigma = 0.580).",
+    "Companion file Tarning_2012_piperaquine.R",
     "models the co-administered piperaquine arm.",
     sep = " "
   )
@@ -274,13 +273,8 @@ Tarning_2012_dihydroartemisinin <- function() {
     # data were transformed into their natural logarithms (i.e.,
     # essentially equivalent to an exponential error model on a linear
     # scale).' Table 4 reports the additive log-scale SD as sigma =
-    # 0.580; encoded here as propSd following the Kloprogge 2018
-    # lumefantrine precedent (additive-on-log ~= proportional on the
-    # linear-concentration scale; exact would be ~lnorm(expSd) with the
-    # same magnitude). Sigma is large (0.580 implies geometric SD
-    # factor exp(0.580) ~= 1.79); see vignette Assumptions for the
-    # log-normal vs proportional approximation note.
-    propSd <- 0.580 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Tarning 2012 Table 4: sigma = 0.580 (RSE 5.11%; 95% CI 0.523-0.634)
+    # 0.580.
+    expSd <- 0.580 ; label("Residual SD on the log scale (unitless)") # Tarning 2012 Table 4: sigma = 0.580 (RSE 5.11%; 95% CI 0.523-0.634)
   })
 
   model({
@@ -339,6 +333,6 @@ Tarning_2012_dihydroartemisinin <- function() {
     #    the LC-MS/MS assay range (LLOQ 2.0 ng/mL).
     Cc <- central / vc * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

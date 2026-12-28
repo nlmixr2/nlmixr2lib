@@ -58,7 +58,7 @@ collects them in one place for review.
 | `etalvc` (V1 IIV 54%) | log(0.54^2 + 1) | Table 2 row 2 IIV column |
 | `etalq`  (Q  IIV 46%) | log(0.46^2 + 1) | Table 2 row 3 IIV column |
 | `etalvp` (V2 IIV 31%) | log(0.31^2 + 1) | Table 2 row 4 IIV column |
-| `propSd` (8.2%) | 0.082 | Table 2 row 5 |
+| `expSd` (8.2%) | 0.082 | Table 2 row 5 |
 | Cockcroft-Gault `crcl_cg` | `(140 - AGE) * WT * (1 - 0.15 * SEXF) * 0.074 / CREAT` | Equation 1 |
 | CL covariate model | `(theta1 * crcl_cg + theta2) * exp(eta_CL)` | Equation 2 |
 | 2-compartment ODE | `d/dt(central) = -kel * central - k12 * central + k21 * peripheral1` | Methods, Figure 1 (CARBOPLATIN block) |
@@ -365,9 +365,8 @@ ggplot(auc_summary, aes(x = AUC_mg_min_mL)) +
 
 - **Residual error.** Table 2 reports the residual error as a single
   percentage on log-transformed concentrations (8.2%, RSE 0.11). This is
-  encoded as a proportional error `propSd = 0.082` in linear space, the
-  standard nlmixr2 equivalent of NONMEM's log-additive residual under
-  FOCE-INTER.
+  encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.082`, NONMEM's
+  log-additive residual.
 
 - **Carboplatin concentration units.** The package reports `Cc` in mg/L
   (dose in mg, V1 in L) to match the convention used by other carboplatin

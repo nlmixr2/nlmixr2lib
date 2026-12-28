@@ -206,7 +206,7 @@ Zhang_2024_nedosiran <- function() {
     # ==========================================================================
     # Residual unexplained variability.
     # ==========================================================================
-    propSd    <- 0.277 ; label("Proportional residual error on plasma nedosiran (fraction)")   # Table 1: proportional RUV = 27.70% (%RSE 5.2); Results 3.2: "an additive error model on the log-scale ... equates to a proportional RUV on the normal scale"
+    expSd    <- 0.277 ; label("Residual SD on the log scale, plasma nedosiran (unitless)")   # Table 1: proportional RUV = 27.70% (%RSE 5.2); Results 3.2: "an additive error model on the log-scale ..."
     addSd_uox <- 205   ; label("Additive residual error on 24-h urinary oxalate (umol/24 h)")  # Table 2: additive RUV = 205 umol/24 h SD (%RSE 8.7)
   })
 
@@ -306,7 +306,7 @@ Zhang_2024_nedosiran <- function() {
     # 7. Observations.
     # ------------------------------------------------------------------------
     uox <- oxalate_urine
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     uox ~ add(addSd_uox)
   })
 }

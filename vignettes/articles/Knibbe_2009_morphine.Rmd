@@ -85,14 +85,14 @@ control stream (`$MODEL`, `$PK`, `$ERROR` blocks).
 | `etalcl_form_m3g`                          | 0.104      | `Output_real_run4.lst` FINAL OMEGA ETA1\|ETA1 = 1.04E-01       |
 | `etalvc`                                   | 0.230      | `Output_real_run4.lst` FINAL OMEGA ETA2\|ETA2 = 2.30E-01       |
 | `etalcl_m6g + etalcl_m3g ~ c(0.185, 0.178, 0.258)` | block | `Output_real_run4.lst` FINAL OMEGA BLOCK(2): ETA3\|ETA3, ETA4\|ETA3, ETA4\|ETA4 |
-| `propSd` (morphine residual)               | sqrt(0.371)| `Output_real_run4.lst` FINAL SIGMA EPS1\|EPS1 = 3.71E-01       |
-| `propSd_m3g`                               | sqrt(0.206)| `Output_real_run4.lst` FINAL SIGMA EPS2\|EPS2 = 2.06E-01       |
-| `propSd_m6g`                               | sqrt(0.0967)| `Output_real_run4.lst` FINAL SIGMA EPS3\|EPS3 = 9.67E-02      |
+| `expSd` (morphine residual)               | sqrt(0.371)| `Output_real_run4.lst` FINAL SIGMA EPS1\|EPS1 = 3.71E-01       |
+| `expSd_m3g`                               | sqrt(0.206)| `Output_real_run4.lst` FINAL SIGMA EPS2\|EPS2 = 2.06E-01       |
+| `expSd_m6g`                               | sqrt(0.0967)| `Output_real_run4.lst` FINAL SIGMA EPS3\|EPS3 = 9.67E-02      |
 | ODE for `central` (morphine, NONMEM CMT 1) | n/a        | `Executable_OriginalModelCode.mod` `$MODEL COMP (CENTRAL,DEFDOSE)`, `$PK` K12, K13, K14 |
 | ODE for `peripheral1` (NONMEM CMT 4)       | n/a        | `$MODEL COMP (PERIPH)`, `$PK` K14, K41                         |
 | ODE for `central_m3g` (NONMEM CMT 2)       | n/a        | `$MODEL COMP=(2)`, `$PK` K12, K20                              |
 | ODE for `central_m6g` (NONMEM CMT 3)       | n/a        | `$MODEL COMP=(3)`, `$PK` K13, K30                              |
-| Residual error (log-additive in NONMEM)    | n/a        | `$ERROR` block: `Y = LOG(F) + ERR(i)`, mapped to nlmixr2 proportional |
+| Residual error (log-additive in NONMEM)    | n/a        | `$ERROR` block: `Y = LOG(F) + ERR(i)`, mapped to nlmixr2 `lnorm()` |
 
 # Validation: self-consistency against the DDMORE simulated dataset
 
@@ -299,9 +299,8 @@ the metabolite compartment volumes via `vc_m3g = fvm * vc`.
   `etalcl_form_m3g` has no matching fixed-effect parameter
   `lcl_form_m3g`; the deviation is intentional and documented here.
 - **`$ERROR` block residual mapping.** The source `.mod` reports
-  log-additive errors on log-IPRED (`Y = LOG(F) + ERR(i)`). Per the
-  package's convention for translating NONMEM `$ERROR` blocks, this maps to
-  `Cc ~ prop(propSd)` in nlmixr2 with `propSd = sqrt(SIGMA)`.
+  log-additive errors on log-IPRED (`Y = LOG(F) + ERR(i)`), encoded as
+  `Cc ~ lnorm(expSd)` with `expSd = sqrt(SIGMA)`.
 - **NKOD-conditional 24-hour additive error term dropped.** The
   source `.mod` includes a fourth `EPS(4)` slot
   (`+ TEH * ERR(4)` where `TEH = (TIME > 1900) & (NKOD in {1,2})`)

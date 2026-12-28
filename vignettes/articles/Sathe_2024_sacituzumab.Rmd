@@ -517,7 +517,7 @@ ggplot(data.frame(time_days = t_grid / 24, cl_factor = cl_factor),
 * **Time-after-last-dose effect on residual error.** Sathe 2024 Tables 1 and 2
   report a small TALD effect that scales the residual variance for SG (`+0.005`
   per hour of TALD on `W^2`) and free SN-38 (`+0.011` per hour). These effects
-  are dropped from the simulation residual model so that the proportional SD is
+  are dropped from the simulation residual model so that the log-scale SD is
   constant at the baseline values 0.204 (SG) and 0.357 (SN-38). Including them
   would primarily widen the prediction envelope at late post-dose times; the
   median trajectory is unaffected.

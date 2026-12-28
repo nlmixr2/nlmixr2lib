@@ -83,12 +83,12 @@ Every parameter and equation traces to Chotsiri 2019 or its supplementary method
 | `etalfdepot ~ 0.343306` | CV 64.0% | Table 2 'BSV F' (RSE 7.08%); variance = log(0.640^2 + 1) per Table 2 footnote a |
 | `etalmtt ~ 1.544665` | CV 192% | Table 2 'BSV MTT' (RSE 8.88%); variance = log(1.92^2 + 1) |
 | `etalq ~ 0.378220` | CV 67.8% | Table 2 'BSV QP/F' (RSE 7.69%); variance = log(0.678^2 + 1) |
-| `propSd = 0.582237` | sigma 0.339 (variance) | Table 2 'sigma' (RSE 5.20; 95% CI 0.265-0.426); footnote defines sigma as the residual error **variance**, so SD = sqrt(0.339) |
+| `expSd = 0.582237` | sigma 0.339 (variance) | Table 2 'sigma' (RSE 5.20; 95% CI 0.265-0.426); footnote defines sigma as the residual error **variance**, so SD = sqrt(0.339) |
 | `addSd = 0.001` | -- | **Not from the source**; placeholder residual on `sur` -- see Assumptions and deviations |
 | Two transit compartments, `ka = ktr = 3 / MTT` | -- | Results 'PK model': 'A transit-absorption model with two transit-compartments was superior'; supplementary methods: 'the absorption constant (Ka) and transit rate constant (Ktr) were assumed to be equal' |
 | Two-compartment disposition | -- | Results 'PK model': two-compartment disposition (dOFV = -753 vs one-compartment) |
 | Box-Cox IIV on F | -- | Supplementary methods: `eta_transformed = ((exp(eta_F))^lambda - 1) / lambda`, `F_i = theta_F * exp(eta_transformed)` (Petersson 2009) |
-| Additive error on log concentration -> proportional in nlmixr2 | -- | Supplementary methods: 'additive error on the log-transformed observed concentrations (equivalent to an exponential error on an arithmetic scale)' |
+| Additive error on log concentration -> `lnorm()` in nlmixr2 | -- | Supplementary methods: 'additive error on the log-transformed observed concentrations (equivalent to an exponential error on an arithmetic scale)' |
 | `LFEFF = 1 - Emax * Cp^gamma / (IC50^gamma + Cp^gamma)` | -- | Supplementary methods, PD analysis |
 | `Hz(t) = theta_BASE * LFEFF`; `S(t) = exp(-integral Hz dt)` | -- | Supplementary methods, PD analysis (sign corrected -- see Assumptions and deviations) |
 | Dose-saturable F: `1 - Dosage / (Dose50 + Dosage)` | -- | Supplementary methods, 'In silico lumefantrine dose optimisation' (normalised here -- see Assumptions and deviations) |

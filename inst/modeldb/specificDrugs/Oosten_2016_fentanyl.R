@@ -1,5 +1,5 @@
 Oosten_2016_fentanyl <- function() {
-  description <- "One-compartment population PK model for fentanyl administered by continuous subcutaneous infusion and transdermal matrix patch in adult cancer patients, with separate first-order absorption for each route, transdermal lag time, allometric body-weight scaling on CL/F and V/F (V/F fixed at 280 L), IIV on Ka (sc and td), F (td), and CL/F, IOV on transdermal Ka multiplexed by occasion, and proportional residual error (Oosten 2016)."
+  description <- "One-compartment population PK model for fentanyl administered by continuous subcutaneous infusion and transdermal matrix patch in adult cancer patients, with separate first-order absorption for each route, transdermal lag time, allometric body-weight scaling on CL/F and V/F (V/F fixed at 280 L), IIV on Ka (sc and td), F (td), and CL/F, IOV on transdermal Ka multiplexed by occasion, and additive residual error on log-transformed concentrations (Oosten 2016)."
   reference <- paste(
     "Oosten AW, Abrantes JA, Jonsson S, de Bruijn P, Kuip EJM, Falcao A,",
     "van der Rijt CCD, Mathijssen RHJ.",
@@ -103,11 +103,9 @@ Oosten_2016_fentanyl <- function() {
     etaiov_ka_td_9  ~ fixed(log(1 + 0.328^2))
     etaiov_ka_td_10 ~ fixed(log(1 + 0.328^2))
 
-    # Residual error. Oosten 2016 Methods describes the residual error as
-    # "additive on the log-scale", which is equivalent to a proportional error
-    # model in nlmixr2's linear-concentration space for small-to-moderate CV.
-    # Table 2 reports a proportional residual of 23.4% CV (RSE 5.17%).
-    propSd <- 0.234; label("Proportional residual error (fraction)") # Oosten 2016 Table 2: proportional residual 23.4% CV; bootstrap 23.2% (95% CI 20.6-25.6)
+    # Residual error. Oosten 2016 describes the residual error as additive on
+    # the log scale; Table 2 labels it proportional, 23.4% CV (RSE 5.17%).
+    expSd <- 0.234; label("Residual SD on the log scale (unitless)") # Oosten 2016 Table 2: proportional residual 23.4% CV; bootstrap 23.2% (95% CI 20.6-25.6)
   })
 
   model({
@@ -165,9 +163,6 @@ Oosten_2016_fentanyl <- function() {
     # (= ng/mL), matching the Oosten 2016 plasma units.
     Cc <- central / vc
 
-    # Proportional residual error on the linear concentration scale. The
-    # "additive on the log-scale" parameterization in the paper maps to a
-    # proportional error model in nlmixr2 for small-to-moderate CV.
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

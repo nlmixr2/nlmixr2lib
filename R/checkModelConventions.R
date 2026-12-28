@@ -26,7 +26,9 @@
 #' `central`); that every ODE state can leave zero, through an input term in
 #' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 #' statement is a bare expression (an operator-led continuation line that R
-#' parses as a statement of its own); that no covariate effect `cov_<cov>_<param>`
+#' parses as a statement of its own); that no residual SD labelled as being on
+#' the log scale is used in `prop()` rather than `lnorm()` (category
+#' `log_scale_residual`); that no covariate effect `cov_<cov>_<param>`
 #' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + cov_wt_cl)`
 #' (category `offset_covariate_exponent`); and, in a source tree, that the article
 #' of a model with a below-subject `eta ~ variance | G` eta calls the internal
@@ -100,6 +102,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkUnits(ui, conv),
     .checkDeprecatedNames(ui, conv),
     .checkFixedLabelAgreement(ui, conv),
+    .checkLogScaleResidual(ui, conv),
     .checkTimeVaryingClearanceNames(ui, conv),
     .checkCompartmentData(ui, conv),
     .checkFmFamily(ui, conv),
@@ -1752,14 +1755,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
-# Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
+# Flag a covariate effect spelled with the retired `cov_` prefix. rxode2 model
 # piping recognises `cov` as the start of a parameter name (see
-# `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
+# `rxode2::rxSetPipingAuto()`) and not `cov_`, so `cov_wt_cl` added by piping is
 # taken for a covariate. The prefix is matched on its own and under the `l`,
 # `eta` and `etal` forms.
 .checkRetiredCovEffectPrefix <- function(nm, conv) {
   issues <- .emptyIssues()
-  lead <- regmatches(nm, regexpr("^(eta)?l?(?=e_)", nm, perl = TRUE))
+  lead <- regmatches(nm, regexpr("^(eta)?l?(?=cov_)", nm, perl = TRUE))
   if (length(lead) == 0L) {
     return(issues)
   }
@@ -1774,7 +1777,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       "error",
       nm,
       sprintf(
-        "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
+        "'%s' uses the retired covariate-effect prefix 'cov_', which rxode2 model piping takes for a covariate.",
         nm
       ),
       sprintf("Rename to '%s%s'.", lead, renamed)
@@ -2187,6 +2190,47 @@ checkModelConventions <- function(model, verbose = TRUE) {
         )
       )
     }
+  }
+  issues
+}
+
+# Log-scale residual labels -------------------------------------------------
+#
+# An error that is additive on log-transformed data is `lnorm(expSd)`:
+# log(DV) = log(Cc) + eps. `prop(propSd)` is DV = Cc * (1 + eps), whose
+# likelihood, simulated spread and support (it allows negative values) differ,
+# so a label that places the SD on the log scale contradicts a `prop()` term.
+# rxode2 records the error term each SD belongs to in `iniDf$err`; `propT()`
+# has its own value there and is proportional to the log-transformed
+# prediction, so it is not reported.
+.logScaleResidualPattern <- paste0(
+  "\\b(?:log|ln)[- ](?:scale|additive|transformed|normal)\\b|",
+  "\\blog-?normal\\b|\\bLTBS\\b"
+)
+
+.checkLogScaleResidual <- function(ui, conv) {
+  issues <- .emptyIssues()
+  ini <- ui$iniDf
+  if (is.null(ini) || !all(c("name", "label", "err") %in% names(ini))) {
+    return(issues)
+  }
+  bad <- which(
+    ini$err %in% c("prop", "propF") & grepl(.logScaleResidualPattern, ini$label, ignore.case = TRUE, perl = TRUE)
+  )
+  for (i in bad) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "log_scale_residual",
+        "error",
+        ini$name[[i]],
+        sprintf("Label of '%s' puts the residual SD on the log scale, but it is used in `prop()`.", ini$name[[i]]),
+        paste(
+          "If the source fitted log-transformed data with additive error, use",
+          "`lnorm(expSd)`; otherwise reword the label."
+        )
+      )
+    )
   }
   issues
 }

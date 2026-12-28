@@ -84,7 +84,7 @@ below collects them in one place for review.
 | `cov_lbm_ktr_cysmer` = Y           | 1.1                  | Table 2, RSE 33%                             |
 | `cov_lbm_cle_gluc` = Z             | 0.89                 | Table 2, RSE 31%                             |
 | IIV CV% on V, CL_gluc, ...       | 14.4-34.9%           | Table 2, IIV section                         |
-| Proportional residual error      | 17.1-25.0%           | Table 2, residual variability section        |
+| Residual SD, log scale (`lnorm`) | 17.1-25.0%           | Table 2, residual variability section        |
 | ODE structure (Fig. 1)           | n/a                  | Figure 1 schematic, Methods p. 836-837       |
 | Transit compartments n = 1       | n/a                  | Methods p. 836 / Results p. 838              |
 

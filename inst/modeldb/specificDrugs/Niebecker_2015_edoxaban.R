@@ -162,7 +162,7 @@ Niebecker_2015_edoxaban <- function() {
                         0.427 * sqrt(0.02196 * log(1 + 0.527^2)), log(1 + 0.527^2))                                                              # Table 3 final model: IIV CL/F 14.9% CV (RSE 7.10%); IIV Vp/F 52.7% CV (RSE 8.57%); correlation 42.7% (RSE 13.7%)
     etaltlag ~ log(1 + 0.585^2)  # Table 3 final model: IIV tlag 58.5% CV (RSE 7.83%)
 
-    # IIV on the proportional residual SD itself: each individual has their own
+    # IIV on the residual SD itself: each individual has their own
     # residual-error magnitude, sampled log-normally with 33.3% CV. Encoded with
     # the canonical anchor idiom (Muller_2010_clindamycin, Dogterom_2018_asenapine):
     # a fixed log-anchor lrv pairs the eta with a typical-value fixed effect, and
@@ -171,12 +171,12 @@ Niebecker_2015_edoxaban <- function() {
     lrv    <- fixed(log(1)); label("Residual-variability scaling anchor (unitless)")               # structural anchor; pairs etalrv with a typical-value fixed effect
     etalrv ~ 0.10516                                                                                   # Table 3 final model: 'IIV on Residual unexplained variability' 33.3% CV (RSE 6.89%)
 
-    # Residual error -- proportional in linear space (Niebecker's "additive on
-    # log-scale" formulation is equivalent to proportional in linear space).
-    # Two magnitudes: a base phase-1 SD and an incremental phase-3 SD that
-    # combine in quadrature for phase-3 observations.
-    propSd_phase1    <- 0.142; label("Proportional residual SD in phase 1 healthy volunteers (fraction)")              # Table 3 final model: phase 1 RUV = 14.2% CV (RSE 2.80%)
-    propSd_phase3_inc <- 0.544; label("Incremental proportional residual SD added in phase 3 patients (fraction)")      # Table 3 final model: incremental phase 3 RUV = 54.4% CV (RSE 1.80%)
+    # Residual error -- 'proportional error model (additive on log-scale)'
+    # fitted to log-transformed concentrations. Two log-scale SDs: a base
+    # phase-1 SD and an incremental phase-3 SD that combine in quadrature
+    # for phase-3 observations.
+    expSd_phase1    <- 0.142; label("Residual SD on the log scale, phase 1 healthy volunteers (unitless)")              # Table 3 final model: phase 1 RUV = 14.2% CV (RSE 2.80%)
+    expSd_phase3_inc <- 0.544; label("Residual SD on the log scale, increment added in phase 3 patients (unitless)")      # Table 3 final model: incremental phase 3 RUV = 54.4% CV (RSE 1.80%)
   })
 
   model({
@@ -258,11 +258,11 @@ Niebecker_2015_edoxaban <- function() {
     # multiply by 1000 to convert to ng/mL (bioanalytical units of the source assays).
     Cc <- (central / vc) * 1000
 
-    # Residual error: combined proportional SD with phase-3 increment in quadrature
+    # Residual error: log-scale SD with phase-3 increment in quadrature
     # and individual log-normal scaling via etalrv (33.3% CV on the residual SD).
     # Anchor lrv is fixed at log(1) so exp(lrv + etalrv) = exp(etalrv) when etalrv = 0.
-    propSdEff <- sqrt(propSd_phase1^2 + (STUDY_HOKVTE * propSd_phase3_inc)^2) *
+    expSdEff <- sqrt(expSd_phase1^2 + (STUDY_HOKVTE * expSd_phase3_inc)^2) *
                  exp(lrv + etalrv)
-    Cc ~ prop(propSdEff)
+    Cc ~ lnorm(expSdEff)
   })
 }

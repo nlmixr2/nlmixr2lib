@@ -292,12 +292,10 @@ Kloprogge_2018_lumefantrine <- function() {
 
     # Residual error. Kloprogge 2018 modelled the natural logarithm of
     # the lumefantrine plasma concentration with an additive error on
-    # the log scale, which is equivalent to proportional error in
-    # nlmixr2's linear-concentration space (Methods: 'residual
-    # variability was described using an additive error model on
-    # logarithmic data'). Table 2 reports the additive log-scale SD as
-    # sigma = 0.323; encoded here as propSd.
-    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
+    # the log scale (Methods: 'residual variability was described using an
+    # additive error model on logarithmic data'). Table 2 reports the
+    # log-scale SD as sigma = 0.323.
+    expSd <- 0.323 ; label("Residual SD on the log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
   })
 
   model({
@@ -343,9 +341,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # to compare to those thresholds.
     Cc <- central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional in nlmixr2;
-    # see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Additive error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

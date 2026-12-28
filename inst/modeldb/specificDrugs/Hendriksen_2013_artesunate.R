@@ -134,17 +134,13 @@ Hendriksen_2013_artesunate <- function() {
     etalcl_dihydroart     ~ 0.306  # Hendriksen 2013 Table 2: var(eta_CL_DHA) = 0.306 (%RSE 37.9)
 
     # Residual error. The source paper modelled log-natural plasma
-    # concentrations with additive residual on the log scale (NONMEM
-    # "additive-on-log" = nlmixr2 proportional on linear scale per
-    # the library's convention). Table 2 reports the variance on
-    # the log scale (sigma_ARS = 0.0942, sigma_DHA = 0.211); the propSd
-    # parameters here are the corresponding SDs (sqrt of variance) on the
-    # log scale, which equal the proportional CV in linear space to first
-    # order.
-    propSd     <- sqrt(0.0942)
-    label("Proportional residual SD for artesunate plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
-    propSd_dihydroart <- sqrt(0.211)
-    label("Proportional residual SD for DHA plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
+    # concentrations with additive residual on the log scale. Table 2 reports
+    # the variance on the log scale (sigma_ARS = 0.0942, sigma_DHA = 0.211);
+    # the parameters here are the SDs (sqrt of variance).
+    expSd     <- sqrt(0.0942)
+    label("Residual SD on the log scale, artesunate (unitless)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
+    expSd_dihydroart <- sqrt(0.211)
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
   })
 
   model({
@@ -193,7 +189,7 @@ Hendriksen_2013_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

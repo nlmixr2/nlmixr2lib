@@ -171,16 +171,13 @@ Tan_2009_artesunate <- function() {
     # concentrations with additive residual on the log scale (Methods
     # p.4: "C_ij = C_pred,ij + eps_ij" where C_ij is the log-transformed
     # observation per the preceding paragraph "concentrations were then
-    # natural log-transformed before the analysis"). By the standing
-    # convention, NONMEM additive-on-
-    # log-scale residual maps to nlmixr2 proportional residual in linear
-    # space, with propSd = SD on the log scale ~= CV in linear space to
-    # first order. Table 2 reports RV as %CV (37.5% AS, 28.2% DHA), with
-    # the corresponding log-scale variances 0.141 and 0.080.
-    propSd     <- 0.375
-    label("Proportional residual SD for artesunate plasma concentration (fraction)")  # Tan 2009 Table 2: RV AS = 37.5% (variance 0.141, %RSE 9.73)
-    propSd_dihydroart <- 0.282
-    label("Proportional residual SD for DHA plasma concentration (fraction)")  # Tan 2009 Table 2: RV DHA = 28.2% (variance 0.080, %RSE 11.2)
+    # natural log-transformed before the analysis"). Table 2 reports RV as
+    # %CV (37.5% AS, 28.2% DHA), with the corresponding log-scale variances
+    # 0.141 and 0.080.
+    expSd     <- 0.375
+    label("Residual SD on the log scale, artesunate (unitless)")  # Tan 2009 Table 2: RV AS = 37.5% (variance 0.141, %RSE 9.73)
+    expSd_dihydroart <- 0.282
+    label("Residual SD on the log scale, DHA (unitless)")  # Tan 2009 Table 2: RV DHA = 28.2% (variance 0.080, %RSE 11.2)
   })
 
   model({
@@ -233,7 +230,7 @@ Tan_2009_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

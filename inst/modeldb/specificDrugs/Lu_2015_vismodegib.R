@@ -123,12 +123,11 @@ Lu_2015_vismodegib <- function() {
 
     # Residual error. Lu 2015 Methods: "Natural log-transformed data were
     # used for modeling. ... An additive error model on the log-transformed
-    # data was applied." Additive on log scale ~ proportional in linear
-    # space (nlmixr2 prop()). Lu 2015 Table 2 reports the linear-scale CV%
+    # data was applied." Lu 2015 Table 2 reports the residual error as CV%
     # for each output: 26.7% for total vismodegib plasma concentration and
     # 42.4% for unbound vismodegib plasma concentration.
-    propSd    <- 0.267;   label("Proportional residual error on total vismodegib Cc (fraction)")   # Lu 2015 Table 2: total 26.7% CV
-    propSd_Cu <- 0.424;   label("Proportional residual error on unbound vismodegib Cu (fraction)") # Lu 2015 Table 2: unbound 42.4% CV
+    expSd    <- 0.267;   label("Residual SD on the log scale, total vismodegib (unitless)")   # Lu 2015 Table 2: total 26.7% CV
+    expSd_Cu <- 0.424;   label("Residual SD on the log scale, unbound vismodegib (unitless)") # Lu 2015 Table 2: unbound 42.4% CV
   })
 
   model({
@@ -184,11 +183,8 @@ Lu_2015_vismodegib <- function() {
     # carries umol throughout. 1000 / 421.30 ~ 2.373 umol/mg.
     f(depot) <- F_rel * 1000 / mw_vismo
 
-    # Residual error. The paper applied an additive error on log-transformed
-    # data, which is equivalent to a proportional error in linear space for
-    # small CV; for the unbound CV of 42.4% the linear-scale and log-scale
-    # forms diverge slightly (see vignette Assumptions and deviations).
-    Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    # Residual error: additive on log-transformed concentrations (lognormal).
+    Cc ~ lnorm(expSd)
+    Cu ~ lnorm(expSd_Cu)
   })
 }
