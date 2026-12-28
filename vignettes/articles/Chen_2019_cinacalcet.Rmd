@@ -687,6 +687,25 @@ the patient residual SD give a pre-dose 'responder' fraction of
   fractions in Figure 3 (about 22% of subjects already 'responding' and about
   5% with cCa <= 8.4 mg/dL before treatment) are consistent with the published
   simulations including residual error, which the trial simulation above does.
+* **Residual errors are SDs, not variances.** The FDA clinical pharmacology
+  review of NDA 021688 (pediatric supplement, 2017; Table 15, from the sponsor's
+  Module 2.7.2 Table 7) reports the residual errors of an earlier fit of the same
+  model as 70% and 84% (PK), 65% and 48% (iPTH) and 26% and 19% (cCa). These are
+  close to the square roots of the Chen 2019 values (sqrt(0.50) = 0.71, ...,
+  sqrt(0.07) = 0.26, sqrt(0.0373) = 0.19) in all six rows. The IIV rows of the
+  two sources agree on the same scale. One source therefore reports the residual
+  errors on a different scale, and Chen 2019's own figures support reading its
+  values as SDs: at week 0 the fraction of adult patients with
+  cCa <= 8.4 mg/dL (2.1 mmol/L) is about 5% in Figure 3, and the patient Ca0
+  IIV with the packaged residual SD gives
+  `r sprintf("%.1f%%", 100 * pnorm(log(2.1 / 2.45) / sqrt(0.0043465 + 0.069914^2)))`,
+  whereas the square-root reading (SD 0.26) gives
+  `r sprintf("%.0f%%", 100 * pnorm(log(2.1 / 2.45) / sqrt(0.0043465 + 0.07)))`.
+  The adult cCa pcVPC in Figure 2B has an observed 5th-95th percentile band of
+  about 2.1-2.85 mmol/L, which an SD of 0.26 (about 1.4-3.7 mmol/L) cannot
+  reproduce. A cCa residual SD of 19% in healthy volunteers would also be far
+  above the calcium assay's 0.5-1.3% CV (Supporting Information Table S1.1).
+  The packaged values follow Chen 2019.
 * **Shared IIV across strata.** Table 4 prints one IIV per PD parameter; it is
   applied to both the patient and the healthy-volunteer parameter sets.
   `Kout,Ca` has no IIV.

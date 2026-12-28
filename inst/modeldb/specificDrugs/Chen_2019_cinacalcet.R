@@ -101,7 +101,11 @@ Chen_2019_cinacalcet <- function() {
     etalgamma_pth ~ 0.81795 # Table 4 'omega Power on PTH' = 112.51% CV
     etalambda_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
 
-    # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV
+    # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV.
+    # The printed %CV are SDs, not variances x 100. The FDA review of NDA 021688
+    # (Table 15) prints roughly their square roots (cCa 26% vs 7%), but Chen 2019
+    # Figure 2B (adult cCa 5th-95th about 2.1-2.85 mM) and Figure 3 (about 5% with
+    # cCa <= 8.4 mg/dL at week 0; 29% under the square-root reading) support the SD reading.
     expSd_nonph3 <- 0.47238; label("Log-scale residual SD for cinacalcet, non-phase-3 studies (unitless)") # Table 3 'sigma other studies prop' = 50% CV
     expSd_ph3 <- 0.64626; label("Log-scale residual SD for cinacalcet, phase 3 study 20000172 (unitless)") # Table 3 'sigma Ph3 studies prop' = 72% CV
     expSd_pth_patient <- 0.41190; label("Log-scale residual SD for iPTH, patients (unitless)") # Table 4 'sigma iPTH Patient' = 43% CV
