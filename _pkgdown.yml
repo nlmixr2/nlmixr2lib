@@ -11866,6 +11866,8 @@ navbar:
         href: articles/Jenkins_2023_piperonylbutoxide.html
       - text: "Piperonylbutoxide gavage (Jenkins 2023)"
         href: articles/Jenkins_2023_piperonylbutoxide.html
+      - text: "Pirfenidone (BarrancoGarduno 2020)"
+        href: articles/BarrancoGarduno_2020_pirfenidone.html
       - text: "Piroxicam (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Pirtobrutinib (Bell 2026)"
@@ -17187,6 +17189,7 @@ articles:
   - articles/Barnett_2018_rifampicin
   - articles/Barnett_2018_rosuvastatin
   - articles/Baron_2016_empagliflozin
+  - articles/BarrancoGarduno_2020_pirfenidone
   - articles/Barras_2009_enoxaparin
   - articles/Barreto_2023_meropenem
   - articles/Barrett_2008_methotrexate

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Barranco-Garduno 2020 pirfenidone ([doi:10.1016/j.heliyon.2020.e05279](https://doi.org/10.1016/j.heliyon.2020.e05279)) -- adults with idiopathic pulmonary fibrosis or chronic hypersensitivity pneumonitis receiving immediate- or extended-release pirfenidone.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
