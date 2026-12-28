@@ -1,0 +1,511 @@
+---
+title: "MMV390048 (McCarthy 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MMV390048 (McCarthy 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("McCarthy_2020_mmv390048"))$reference`
+* Description: `r rxode2::rxode(readModelDb("McCarthy_2020_mmv390048"))$description`
+* Article: <https://doi.org/10.1093/cid/ciaa368> (open access, PMC7744986)
+
+MMV390048 is the first *Plasmodium* phosphatidylinositol 4-kinase (PI4K)
+inhibitor to reach clinical development. McCarthy 2020 reports a single
+ascending dose study (40, 80 and 120 mg tartaric acid tablets) and an
+induced blood-stage malaria (IBSM) volunteer infection study (40 and 80 mg)
+in healthy men. The population PK and PK/PD models are given in the
+article's supplement ("Pharmacokinetic/pharmacodynamic (PK/PD) modelling
+methods and results", Tables S1-S6): the PK model was fitted to 111
+subjects pooled from five phase 1 studies, and the PD parameters were then
+estimated from the two volunteer infection studies with each subject's
+individual PK parameters fixed.
+
+# Population
+
+The PK dataset (Supplementary Tables S1-S3) holds 111 healthy adults from
+five studies: the first-in-human powder-in-bottle study (NCT02230579; 5,
+20, 40, 80 and 120 mg fasted and 40 mg fed), the formulation optimisation
+study comparing two tablets (NCT02554799; 40 mg), the single ascending
+dose tablet study (NCT02783820; 40, 80 and 120 mg), the earlier 20 mg
+powder-in-bottle volunteer infection study (NCT02281344) and the 40/80 mg
+tablet volunteer infection study of this paper (NCT02783833). Placebo
+subjects are included in the counts. Age 19-54 years (mean 30.9), body
+weight 52.8-108 kg (mean 74.2), 92.8% male; race is reported in Table S2
+(31.5% White, 35.1% Black, 11.7% Caucasian, 9.9% Mixed Race / Cape
+Coloured, 4.5% Asian, 7.2% Other). The PD dataset is the 21 men of the two
+volunteer infection studies (Table S2, 85.7% White). Volunteers were
+inoculated intravenously with about 2800 viable *P. falciparum*-infected
+erythrocytes and dosed on about day 8, when qPCR parasitaemia had reached
+about 5000 parasites/mL.
+
+The same information is available programmatically via
+`readModelDb("McCarthy_2020_mmv390048")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/McCarthy_2020_mmv390048.R`; this table collects
+them. "Table S" refers to the article's supplementary material.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lfdepot` (Fabs,0, tablet A) | 1, fixed | Table S4 'Fabs,0' |
+| `lcl` (CL/F, women) | 0.616 L/h | Table S4 'CL' |
+| `lvc` (Vc/F) | 138 L | Table S4 'Vc' |
+| `lq` (Q1/F) | 30.2 L/h | Table S4 'Q1' |
+| `lvp` (Vp,1/F) | 115 L | Table S4 'Vp,1' |
+| `ld1` (Tk,0, fasted) | 1.43 h | Table S4 'Tk,0' |
+| Tlag,1 | 0, fixed (omitted) | Table S4 'Tlag,1' |
+| `e_form_b_fdepot` | 0.449 | Table S4 'beta Fabs,0,FORM2' (formulation B) |
+| `e_form_pib_fdepot` | -0.471 | Table S4 'beta Fabs,0,FORM3' (powder-in-bottle) |
+| `e_male_cl` | 0.555 | Table S4 'beta CL,SEX2' (male) |
+| `e_fed_d1` | 1.09 | Table S4 'beta Tk,0,FOOD2' (fed) |
+| `etalfdepot`, `etalcl`, `etalvc`, `etald1` | 0.426^2, 0.455^2, 0.457^2, 0.617^2 | Table S4 omegas (SDs, log-normal) |
+| IIV on Q1, Vp,1, Tlag,1 | 0, fixed (omitted) | Table S4 |
+| `addSd`, `propSd` | 3e-04 ug/mL, 0.213 | Table S4 'errorADD1', 'errorPROP1' |
+| `plbase` (PLbase) | -3.05 ln(parasites/mL) | Table S5 'PLbase' |
+| `lkgrow` (GR) | 0.0674 1/h | Table S5 'GR' |
+| `lemax` (Emax) | 0.243 1/h | Table S5 'Emax' |
+| `lec50` (EC50) | 0.114 ug/mL | Table S5 'EC50' |
+| `lhill` (Hill) | 3, fixed | Table S5 'Hill' |
+| `etaplbase` | 0.2^2, fixed (normal) | Table S5 'omega PLbase' |
+| `etalkgrow` | 0.0869^2 | Table S5 'omega GR' |
+| `etalemax`, `etalec50` | 0.2^2, fixed | Table S5 'omega Emax', 'omega EC50' |
+| PLerr and its omega | 0, fixed (omitted) | Table S5 'PLerr' |
+| `addSd_parasitemia_ln` | 1.19 ln(parasites/mL) | Table S5 'errorADD1' |
+| Two-compartment PK, linear elimination, zero-order absorption, no lag | -- | Supplement Results; main text 'PK/PD Modeling' |
+| dPL/dt = GR - Emax Cc^Hill / (Cc^Hill + EC50^Hill), PL(t0) = PLbase | -- | Supplement Results equation |
+| MIC = EC50 (GR / (Emax - GR))^(1/Hill) | 83 ng/mL | Main text Results; Table S6 (71.7 ng/mL at GR = 0.048 1/h) |
+| MPC90 = EC50 9^(1/Hill) | 238 ng/mL | Main text Results; Table S6 (237.2 ng/mL) |
+
+# Closed-form checks of the PD parameters
+
+The minimum inhibitory concentration (MIC) is where growth and killing
+cancel, and the MPC90 is where the clearance rate reaches 90% of Emax. The
+main text reports MIC = 83 ng/mL and MPC90 = 238 ng/mL from the estimated
+growth rate. Table S6 repeats the MIC with the 10-fold-per-48-h growth rate
+assumed for patients (GR = ln(10)/48 = 0.048 1/h), 71.7 ng/mL, and gives
+the maximum log10 parasite reduction over 48 h, 4.1, which is
+(Emax - GR) x 48 / ln(10).
+
+```{r closed_form}
+mod <- readModelDb("McCarthy_2020_mmv390048")
+ini_df <- rxode2::rxode(mod)$iniDf
+p <- setNames(ini_df$est, ini_df$name)
+
+gr <- exp(p[["lkgrow"]])
+emax <- exp(p[["lemax"]])
+ec50_ng <- 1000 * exp(p[["lec50"]])
+hill <- exp(p[["lhill"]])
+gr_patient <- log(10) / 48
+
+mic <- function(g) ec50_ng * (g / (emax - g))^(1 / hill)
+mpc90 <- ec50_ng * 9^(1 / hill)
+prr48_max <- (emax - gr_patient) * 48 / log(10)
+
+pd_check <- data.frame(
+  Quantity = c("MIC, estimated GR (ng/mL)", "MPC90 (ng/mL)",
+               "MIC, GR = 0.048 1/h (ng/mL)", "log10 PRR48,max, GR = 0.048 1/h"),
+  Published = c(83, 238, 71.7, 4.1),
+  Recomputed = c(mic(gr), mpc90, mic(gr_patient), prr48_max)
+)
+knitr::kable(pd_check, digits = 2,
+             caption = "Derived PD quantities: main-text Results and Table S6 vs. the packaged parameters.")
+
+stopifnot(
+  abs(mic(gr) - 83) < 0.5,
+  abs(mpc90 - 238) < 1,
+  abs(mic(gr_patient) - 71.7) < 0.5,
+  abs(prr48_max - 4.1) < 0.05
+)
+```
+
+# Typical-value replication of Table S6
+
+Table S6 gives, for a man taking tablet formulation A fasted, the time the
+concentration stays above the MIC and above the MPC90 and the total log10
+parasite reduction (PRRtot) after 55, 120 and 140 mg, using the patient
+growth rate GR = 0.048 1/h. The typical subject (`zeroRe()`) is solved on a
+0.1 h grid for 60 days with that growth rate. PRRtot is the integral of
+the net kill rate (clearance rate minus growth) over the time it is
+positive, divided by ln(10). Both sides use the same parameters, so these
+checks are deterministic.
+
+```{r table_s6}
+mod_typ <- rxode2::zeroRe(mod)
+dt <- 0.1
+grid <- seq(0, 60 * 24, by = dt)
+
+make_typ_events <- function(dose) {
+  dplyr::bind_rows(
+    data.frame(time = 0, amt = dose, rate = -2, evid = 1L, cmt = "central", dvid = NA_integer_),
+    data.frame(time = grid, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::mutate(id = 1L, SEXF = 0, FORM_MMV390048_B = 0, FORM_MMV390048_PIB = 0, FED = 0)
+}
+
+mic_patient <- mic(gr_patient) / 1000 # ug/mL, model units
+mpc90_ugml <- mpc90 / 1000
+
+s6_sim <- lapply(c(55, 120, 140), function(dose) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_typ, make_typ_events(dose),
+    params = c(lkgrow = log(gr_patient)), returnType = "data.frame"
+  ))
+  net <- s$kkill - gr_patient
+  data.frame(
+    dose = dose,
+    t_mic = sum(s$Cc > mic_patient) * dt / 24,
+    t_mpc90 = sum(s$Cc > mpc90_ugml) * dt / 24,
+    prr_tot = sum(pmax(net, 0)) * dt / log(10)
+  )
+}) |>
+  dplyr::bind_rows()
+
+s6_pub <- data.frame(
+  dose = c(55, 120, 140),
+  t_mic_pub = c(10.9, 18.6, 20.3),
+  t_mpc90_pub = c(0.2, 6.7, 8.4),
+  prr_tot_pub = c(9.8, 24.3, 27.6)
+)
+s6 <- dplyr::left_join(s6_pub, s6_sim, by = "dose")
+
+s6 |>
+  dplyr::rename(
+    "Dose (mg)" = dose,
+    "Time > MIC, Table S6 (days)" = t_mic_pub,
+    "Time > MIC, model (days)" = t_mic,
+    "Time > MPC90, Table S6 (days)" = t_mpc90_pub,
+    "Time > MPC90, model (days)" = t_mpc90,
+    "log10 PRRtot, Table S6" = prr_tot_pub,
+    "log10 PRRtot, model" = prr_tot
+  ) |>
+  knitr::kable(digits = 1, caption = "Table S6 population values vs. the packaged typical subject (man, tablet A, fasted, GR = 0.048 1/h).")
+
+stopifnot(
+  all(abs(s6$t_mic - s6$t_mic_pub) < 0.3),
+  all(abs(s6$t_mpc90 - s6$t_mpc90_pub) < 0.3),
+  all(abs(s6$prr_tot - s6$prr_tot_pub) < 0.5)
+)
+```
+
+All nine Table S6 values are reproduced to within the table's rounding
+(the largest difference is 0.2 days or 0.2 log10 units at 140 mg). Because
+the MIC and MPC90 crossings depend on the whole concentration-time course,
+this confirms the PK structure, the male clearance effect and the
+reference formulation together with the PD parameters.
+
+# Virtual cohorts
+
+Two simulations are run. The PK cohort has one arm per dose group of the
+paper's Table 3 (single ascending dose 40, 80 and 120 mg; volunteer
+infection study 40 and 80 mg), 150 men per arm, tablet A, fasted, dosed at
+time 0 and sampled on the paper's schedule (0-672 h). The PD cohort follows
+the volunteer infection studies of Figure S1: the 20 mg powder-in-bottle
+cohort of NCT02281344 and the 40 and 80 mg tablet cohorts, 150 men per arm,
+inoculated at time 0 and dosed at 192 h (day 8, as in Figure 2; the first Figure S1 observations lie
+about 190 h before dosing).
+
+```{r cohort}
+rxode2::rxSetSeed(20200402)
+n_arm <- 150L
+
+pk_times <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24, 48, 96, 144, 216, 312, 432, 600, 672)
+
+make_cohort <- function(n, dose, arm, dose_time, obs_times, pib = 0, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- data.frame(
+    id = ids, time = dose_time, amt = dose, rate = -2, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(
+      arm = arm, SEXF = 0, FORM_MMV390048_B = 0, FORM_MMV390048_PIB = pib, FED = 0
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+pk_arms <- data.frame(
+  arm = c("SAD 40 mg", "SAD 80 mg", "SAD 120 mg", "VIS 40 mg", "VIS 80 mg"),
+  dose = c(40, 80, 120, 40, 80)
+)
+pk_events <- dplyr::bind_rows(lapply(seq_len(nrow(pk_arms)), function(i) {
+  make_cohort(n_arm, pk_arms$dose[i], pk_arms$arm[i], dose_time = 0,
+              obs_times = pk_times, id_offset = (i - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(unique(pk_events[, c("id", "time", "evid")])))
+
+dose_time_vis <- 192
+pd_times <- seq(0, dose_time_vis + 25 * 24, by = 4)
+pd_arms <- data.frame(
+  arm = c("20 mg (powder-in-bottle)", "40 mg", "80 mg"),
+  dose = c(20, 40, 80),
+  pib = c(1, 0, 0)
+)
+pd_events <- dplyr::bind_rows(lapply(seq_len(nrow(pd_arms)), function(i) {
+  make_cohort(n_arm, pd_arms$dose[i], pd_arms$arm[i], dose_time = dose_time_vis,
+              obs_times = pd_times, pib = pd_arms$pib[i], id_offset = (i - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(unique(pd_events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_pk <- as.data.frame(rxode2::rxSolve(mod, events = pk_events, keep = "arm",
+                                        returnType = "data.frame"))
+sim_pd <- as.data.frame(rxode2::rxSolve(mod, events = pd_events, keep = "arm",
+                                        returnType = "data.frame"))
+```
+
+# Replicate published figures
+
+## Figures S2 and S3 -- MMV390048 concentration by dose group
+
+The paper shows individual concentration profiles (Figures S2 and S3); the
+simulated median and 5th-95th percentile band are drawn for each arm.
+
+```{r figure_s2_s3}
+sim_pk |>
+  dplyr::filter(time %in% pk_times[-1]) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc * 1000, 0.05), Q50 = median(Cc * 1000), Q95 = quantile(Cc * 1000, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(arm = factor(arm, levels = pk_arms$arm)) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "MMV390048 concentration (ng/mL)",
+       caption = "Compare with Figures S2 and S3 of McCarthy 2020 (median and 90% band of the simulated cohort).")
+```
+
+## Figure S1 -- parasitaemia in the volunteer infection studies
+
+Figure S1 is the visual predictive check of the PD model: parasitaemia
+against time relative to dosing for the 20, 40 and 80 mg cohorts. The
+simulated individual predictions (without residual error) are summarised by
+the median and 5th-95th percentiles.
+
+```{r figure_s1}
+sim_pd |>
+  dplyr::mutate(time_rel = time - dose_time_vis, parasites = exp(parasitemia_ln)) |>
+  dplyr::group_by(arm, time_rel) |>
+  dplyr::summarise(
+    Q05 = quantile(parasites, 0.05), Q50 = median(parasites), Q95 = quantile(parasites, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(arm = factor(arm, levels = pd_arms$arm)) |>
+  ggplot(aes(time_rel, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~arm) +
+  scale_y_log10(limits = c(1e-4, 1e7)) +
+  coord_cartesian(xlim = c(-200, 220)) +
+  labs(x = "Time relative to dosing (h)", y = "Parasitaemia (parasites/mL)",
+       caption = paste("Compare with Figure S1 of McCarthy 2020; dotted line: 10 parasites/mL,",
+                       "the qPCR limit of quantification used in the supplement."))
+```
+
+At inoculation the simulated median is exp(-3.05) = 0.05 parasites/mL,
+the level of the Figure S1 prediction bands at about -190 h, and it grows to
+about 10^4 parasites/mL by dosing, as in the figure.
+
+The typical parasitaemia at dosing and the model-predicted log10 parasite
+reduction over the 48 h after dosing are compared below with the volunteer
+infection study (Table 4). The observed log10 PRR48 was estimated from the
+slope of the clearance phase after a lag of about 24 h, which the direct-
+effect model does not have, so the comparison is descriptive only.
+
+```{r pd_summary}
+pd_summary <- sim_pd |>
+  dplyr::filter(time %in% c(dose_time_vis, dose_time_vis + 48)) |>
+  dplyr::select(id, arm, time, parasitemia_ln) |>
+  tidyr::pivot_wider(names_from = time, values_from = parasitemia_ln, names_prefix = "t") |>
+  dplyr::mutate(
+    para_dose = exp(.data[[paste0("t", dose_time_vis)]]),
+    log10_prr48 = (.data[[paste0("t", dose_time_vis)]] - .data[[paste0("t", dose_time_vis + 48)]]) / log(10)
+  ) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    para_dose = median(para_dose),
+    log10_prr48 = median(log10_prr48),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    arm = factor(arm, levels = pd_arms$arm),
+    observed = c(`20 mg (powder-in-bottle)` = NA, `40 mg` = 2.3, `80 mg` = 2.6)[as.character(arm)]
+  ) |>
+  dplyr::arrange(arm)
+
+pd_summary |>
+  dplyr::rename(
+    "Cohort" = arm,
+    "Median parasitaemia at dosing (parasites/mL)" = para_dose,
+    "Median log10 PRR48, model" = log10_prr48,
+    "log10 PRR48, Table 4" = observed
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated parasite reduction over 48 h after dosing vs. Table 4.")
+
+# Structural check: dosing parasitaemia should be of the order of the
+# ~5000 parasites/mL dosing trigger (a wrong PLbase scale, e.g. log10, puts
+# it near 50 parasites/mL; a wrong GR moves it by orders of magnitude).
+stopifnot(all(pd_summary$para_dose > 1000 & pd_summary$para_dose < 1e5))
+```
+
+For the 20 mg powder-in-bottle cohort the typical peak concentration
+(about 75 ng/mL with the powder's relative bioavailability of 0.62) stays
+below the MIC, so the simulated median keeps growing after dosing. The
+authors' Figure S1 shows the same: its 20 mg prediction band rises
+steadily through dosing to about 10^6 parasites/mL at 200 h, above the
+observed parasitaemia, which fell after dosing. The model under-predicts
+the effect in that cohort just as the published model does.
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = Cc * 1000) |> # ng/mL, the unit of Table 3
+  dplyr::select(id, time, Cc, arm)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+dose_df <- pk_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 3)
+
+Table 3 reports geometric means for Cmax and AUC and medians for Tmax and
+half-life; the simulated values are medians across the arm, which for the
+log-normally distributed exposures approximate the geometric mean.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~arm,         ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "SAD 40 mg",  272.7,  1.5,   29290,    30320,       129.4,
+  "SAD 80 mg",  561.0,  2.0,   76490,    82680,       161.9,
+  "SAD 120 mg", 1094.0, 1.0,   123200,   137800,      215.2,
+  "VIS 40 mg",  334.3,  2.0,   31750,    33040,       102.9,
+  "VIS 80 mg",  334.4,  2.0,   61530,    68610,       212.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL",
+            aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published NCA (Table 3). * differs from the reference by >20%.")
+
+# Medians of 150 subjects per arm; the sampling error of each is about 6%.
+nca_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(
+    published |>
+      dplyr::select(arm, aucinf.obs, half.life) |>
+      tidyr::pivot_longer(-arm, names_to = "PPTESTCD", values_to = "pub"),
+    by = c("arm", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct = 100 * (sim / pub - 1))
+auc_pct <- nca_med$pct[nca_med$PPTESTCD == "aucinf.obs"]
+hl_pct <- nca_med$pct[nca_med$PPTESTCD == "half.life"]
+stopifnot(
+  abs(median(auc_pct)) < 20,
+  all(abs(auc_pct) < 40),
+  abs(median(hl_pct)) < 25
+)
+```
+
+The pooled model sits between the dose groups: its typical apparent
+clearance in men, 0.616 x exp(0.555) = 1.07 L/h, gives AUC0-inf above the
+observed geometric mean at 40 mg and below it at 120 mg, where Table 3 shows
+the observed CL/F falling from 1.3 to 0.9 L/h and the half-life rising from
+129 to 215 h with dose (a trend the linear model does not describe). The
+volunteer infection study Cmax did not rise with dose (334 ng/mL at both 40
+and 80 mg), which the model, being linear, does not reproduce; the 80 mg
+Cmax row is therefore flagged.
+
+# Assumptions and deviations
+
+- **Natural-log parasitaemia.** Table S5 calls PLbase a "log-transformed
+  baseline parasitaemia" without the base. The ODE dPL/dt = GR - kill
+  uses GR as a natural-log rate (the supplement converts a 10-fold growth
+  per 48 h into GR = 0.048 1/h = ln(10)/48), so PL is ln(parasites/mL), and
+  the PD state `parasitemia_ln` is kept on that scale. exp(-3.05) = 0.05
+  parasites/mL matches the start of the Figure S1 prediction bands, and the
+  typical subject reaches about 10^4 parasites/mL by dosing; a log10 reading
+  would put the start at 0.0009 parasites/mL, below the bands.
+- **Time origin of the PD model.** The supplement defines PLbase as the
+  parasitaemia at "the time of first observation". In Figure S1 the first
+  observations are at about -190 h relative to dosing, the day of
+  inoculation, so time 0 of the model is the inoculation and doses in a
+  volunteer infection setting are given at the time of dosing after it
+  (192 h, day 8, in the simulations here).
+- **Covariate scale.** Supplementary Table S4 gives the covariate effects as
+  Monolix betas on log-normal parameters, applied on the log scale:
+  CL/F = 0.616 x exp(0.555 x male) L/h, F = exp(0.449 x formulation B -
+  0.471 x powder-in-bottle) and Tk0 = 1.43 x exp(1.09 x fed) h. The source
+  codes sex as SEX = 2 for men; the model uses the canonical `SEXF` with the
+  effect on `(1 - SEXF)`. The supplement confirms men have the faster
+  clearance, and the Table S6 replication above confirms the direction.
+- **Formulation B.** The supplement names formulation A as the tartaric
+  acid tablet and B only as "formulation B"; the main text names the two
+  tablets of the formulation optimisation study as tartaric acid and
+  Syloid, so B is taken to be the Syloid tablet.
+- **Residual error on concentration.** Table S4 reports an additive (3e-04
+  ug/mL) and a proportional (0.213) term without the combination rule. The
+  model uses `combined1()` (SD = a + b x f), the form of Monolix 2016's
+  combined error model as set up by the IQR Tools package the authors used.
+  At the reported additive term (0.3 ng/mL) the choice matters only near
+  the assay limit.
+- **Parameters fixed to zero.** Tlag,1 and the omegas on Q1, Vp,1 and
+  Tlag,1 are fixed to zero in Table S4 and are omitted. Table S5 lists
+  PLerr ("individual deviation from baseline parasitaemia") fixed to zero
+  with zero variability; it has no effect and is omitted.
+- **Sequential PD fit.** The PD parameters were estimated with each
+  subject's individual PK parameters fixed. The packaged model joins the PK
+  and PD layers so that simulated subjects draw both.
+- **Virtual cohorts.** All simulated subjects are men taking the tablet
+  formulation A (or the powder-in-bottle in the 20 mg PD arm) fasted, as in
+  the trials compared against; body size is not a model covariate.
+- No erratum or correction notice for this article was found on the
+  journal page or PubMed as of 2026-12-26.
