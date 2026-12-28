@@ -1,0 +1,31 @@
+names:
+- AUC_ATRASENTAN
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject (time-fixed) area under the atrasentan plasma concentration-time
+  curve over the 24 h once-daily dosing interval at steady state, supplied as a static
+  exposure column to time-to-event exposure-response models that carry no PK compartments.
+  Koomen 2021 derived each patient's value from a population PK model as the daily
+  dose divided by the individual post hoc clearance.
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Koomen 2021 Supplementary Materials NONMEM `$PK` data item (''IF(AUC.GT.0)
+    THEN DRUG = AUC*THETA(10)/(AUC+THETA(11))''); same units and orientation as the
+    canonical. A missing value in an atrasentan-treated patient was imputed with the
+    geometric mean, 41.4 ng*h/mL.'
+  from: bullet
+example_models:
+- Koomen_2021_atrasentan_kidney.R
+- Koomen_2021_atrasentan_hf_edema.R
+notes: 'Reference: drives an Emax term `AUC / (AUC + AUC50)`. Set to 0 for placebo
+  patients, which switches the drug effect off. Reference values observed: geometric
+  mean 41.4 ng*h/mL (2.5th-97.5th percentile 14.2-139.9) at 0.75 mg/day in the SONAR
+  double-blind period; 52.2 ng*h/mL (15.9-173.0) at 0.75 mg/day in the phase II RADAR
+  dose-finding trial (Koomen 2021 Results). Member of the `AUC_<DRUG>` family. Document
+  the unit per model via `covariateData[[AUC_ATRASENTAN]]$units`; it must be on the
+  same scale as the AUC50 the consuming model carries. A once-daily dose of 0.75 mg
+  divided by an individual apparent clearance in L/h gives the value in ug*h/L, which
+  equals ng*h/mL.'
+gloss: canonical for steady-state daily AUC of atrasentan
+section: Drug exposure metrics

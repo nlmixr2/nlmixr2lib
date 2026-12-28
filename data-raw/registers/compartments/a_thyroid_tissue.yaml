@@ -1,0 +1,15 @@
+names:
+- a_thyroid_tissue
+role: Tissue sub-compartment of a diffusion-limited thyroid, where thyroid-hormone
+  synthesis takes place and where a thyroid-disrupting chemical exerts its sodium-iodide-symporter
+  (NIS) or thyroid-peroxidase (TPO) inhibition. Exchanges only with `a_thyroid_blood`,
+  across the permeability-area product `PA_thy`.
+source_aliases:
+- alias: Athytissue
+  note: '`Athytissue` / `Cthytissue` -- Decrane 2023 (paper p. 3).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: canonical PBPK thyroid tissue sub-compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

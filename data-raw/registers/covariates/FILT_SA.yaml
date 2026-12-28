@@ -1,0 +1,47 @@
+names:
+- FILT_SA
+type: continuous
+scope: specific
+units: m^2
+description: 'Membrane surface area of the extracorporeal renal-replacement-therapy
+  filter (dialyser / haemofilter) in use, as a continuous quantity in m^2. Membrane
+  surface area is the physical determinant of the diffusive and convective solute-transfer
+  capacity of the filter, so it is the natural driver of an extracorporeal clearance
+  arm. This is the continuous counterpart of the discrete `FILT_SA_MED` / `FILT_SA_LARGE`
+  indicator pair: use those when a paper stocks only two or three filter sizes and
+  retains size as a categorical covariate, and use `FILT_SA` when a paper spans enough
+  distinct areas to fit a continuous (typically power) relationship. The `FILT_SA_MED`
+  entry anticipated this split explicitly ("A source paper that reports a genuinely
+  continuous membrane surface area, or more than three sizes, should add a continuous
+  canonical rather than extending the indicator set indefinitely"); Berthaud 2025
+  is that paper.'
+source_aliases:
+- alias: DMSA
+  note: '`DMSA`, `Dialysis membrane surface area` -- Berthaud 2025 abstract, Table
+    1 row label, and Table 2 covariate-effect row.'
+  from: bullet
+example_models: Berthaud_2025_cefazolin.R
+notes: 'Reference: enters as a power-centred ratio `(FILT_SA / ref)^e_filt_sa_<arm>`
+  on the extracorporeal clearance arm, and is meaningful only while `RRT_HEMODIAL_ACTIVE
+  = 1` (or the equivalent CRRT gate). Reference values observed: 1 m^2 (Berthaud 2025,
+  the area the published dialysis-clearance estimate is standardized to). Distinct
+  from `BSA` (body surface area -- a patient property, not a device property). The
+  two are related in practice but must not be conflated: paediatric dialysis prescriptions
+  commonly SIZE the membrane from the patient''s BSA, and Berthaud 2025 exploits this
+  in its dosing-regimen simulations by approximating `FILT_SA = 0.85 * BSA` with `BSA
+  = (4 * BW + 7) / (BW + 90)` when a measured area is unavailable. That approximation
+  is a simulation convenience and does NOT reproduce the fitted data (the paper''s
+  own Table 1 areas differ from it by up to a factor of two), so record the measured
+  area in this column and keep any BSA-based imputation in the model''s validation
+  vignette, flagged as an assumption. The Berthaud 2025 Discussion notes 0.85 sits
+  mid-range of the recommended 75-100% of BSA and that dialysis clearance changes
+  proportionally under a different coefficient. Because membrane size tracks patient
+  size in paediatric practice, `FILT_SA` and `WT` are strongly collinear -- record
+  which the model actually uses, and expect an allometric weight term on the extracorporeal
+  arm to lose significance once `FILT_SA` is added (exactly what happened in the founding
+  source). Naturally time-varying within subject when a patient''s membrane is changed
+  mid-course (Berthaud 2025 patient 6 switched between 1.4 and 1.7 m^2). Scope kept
+  specific pending a second model that ratifies the continuous form; promote to general
+  once corroborated.'
+gloss: canonical for continuous haemofilter / dialyser membrane surface area
+section: Renal-replacement-therapy (RRT) family -- section-header policy

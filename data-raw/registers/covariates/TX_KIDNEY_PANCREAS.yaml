@@ -1,0 +1,32 @@
+names:
+- TX_KIDNEY_PANCREAS
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a kidney-transplant recipient received a simultaneous
+  pancreas graft. 1 = simultaneous pancreas-kidney (SPK) transplant; 0 = kidney-only
+  transplant. Time-fixed per subject (assigned at transplantation date). SPK recipients
+  are mostly people with type 1 diabetes and end-stage renal disease, and their graft
+  procedure (intraperitoneal surgery, enteric drainage of the pancreas, post-operative
+  opiates) can slow oral drug absorption.
+reference_category: 0 (kidney-only transplant recipient).
+source_aliases:
+- alias: NPTX
+  note: '`NPTX` -- used in `Kamp_2026_tacrolimus_combined.R` (Kamp 2026 Supplementary
+    Data S3: `IF (NPTX.EQ.1) TVKA = TVKA * (1 + THETA(9))`). Same orientation, no
+    value transformation.'
+  from: bullet
+- alias: SPK
+  note: '`SPK` -- Kamp 2026 Methods and Table S3 row label ''Ka - SPK''.'
+  from: bullet
+example_models: Kamp_2026_tacrolimus_combined.R
+notes: 'Member of the `TX_` organ family. Its complement is a kidney-only graft, so
+  it partitions WITHIN a kidney-transplant cohort; it is distinct from `TX_LIVER`
+  / `TX_HEART` / `TX_LUNG` (which contrast organ types across a pooled solid-organ
+  cohort) and from `TX_ANY` (transplant vs non-transplant). Do not use it for a pancreas-alone
+  or pancreas-after-kidney graft; register a sibling if a model distinguishes those.
+  Diabetes status is a separate concept: in Kamp 2026, 76 of 85 SPK and 4 of 94 kidney-only
+  recipients had type 1 diabetes, and the model carries transplant type, not diabetes.'
+gloss: canonical for simultaneous pancreas-kidney (SPK) transplant indicator within
+  a kidney-transplant cohort
+section: Surgical history / disease state

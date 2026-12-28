@@ -1,0 +1,32 @@
+names:
+- STUDY_A105
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in A105 (ALK9072-A105, NCT02320032), the open-label
+  phase I study of aripiprazole lauroxil 441 mg q4wk / 882 mg q6wk / 1064 mg q8wk
+  in stable schizophrenia; 0 = subject from whichever other studies the analysis pooled
+  A105 with. Subject-level (time-fixed) binary indicator.
+reference_category: '0, but the reference set is analysis-specific and must be read
+  from the model file: the four earlier pooled studies 002 / 101 / 102 / 003 in `Hard_2017_aripiprazole_lauroxil.R`,
+  and the three nanocrystal-dispersion studies B101 / B102 / B103 in `Hard_2018_aripiprazole_lauroxil_nanocrystal.R`.'
+source_aliases:
+- alias: Study
+  note: '`Study` -- Hard 2017 ESM Supplemental Table 7 labels the two residual-error
+    rows "sigma2prop ARI A105" and "sigma2prop ARI Non-A105"; Hard 2018 Supplementary
+    Table S3 labels them "sigma2 prop Studies 1, 2, and 3" and "sigma2 prop Study
+    4", Study 4 being A105.'
+  from: bullet
+example_models:
+- Hard_2017_aripiprazole_lauroxil.R
+- Hard_2018_aripiprazole_lauroxil_nanocrystal.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` canonical family. The
+  between-study difference is confined to residual error, the same role `STUDY_ODYSSEY`
+  plays in `Chandasana_2024b_dolutegravir.R` and `STUDY_NOVA` in `Gaffney_2026_niraparib.R`:
+  A105 sampled up to 48 times per patient over 309 days whereas the pooled phase III
+  study 003 sampled 13 times, so the denser study supports a smaller residual magnitude.
+  No structural or covariate parameter differs by study in this model. A105 is the
+  only one of the five pooled studies that gave no oral aripiprazole at all, so a
+  data set carrying `STUDY_A105 = 1` should have no `cmt = "depot"` records.'
+gloss: canonical for the aripiprazole lauroxil phase I study A105 cohort indicator
+section: COPD FEV1 meta-analysis columns

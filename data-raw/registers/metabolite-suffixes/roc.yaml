@@ -1,0 +1,13 @@
+names:
+- roc
+role: Rocuronium (aminosteroid neuromuscular blocking agent) sibling-drug suffix,
+  paired with sugammadex as the unsuffixed parent in the Kleijn 2011 reversal PK-PD
+  model. Drives `central_roc` / `peripheral1_roc` / `effect_roc` compartments, `lcl_roc`
+  / `lvc_roc` / `lq_roc` / `lvp_roc` PK parameters, and the `propSd_roc` residual
+  on total rocuronium plasma concentration. The effect compartment carries the rocuronium
+  concentration at the neuromuscular junction that drives the sigmoid-Emax NMB readout;
+  sugammadex itself has no effect compartment because its NMB-reversal action enters
+  the model as an extra elimination route on `effect_roc`.
+example_models: Kleijn_2011_sugammadex_rocuronium.R
+gloss: canonical rocuronium sibling-drug suffix
+section: Neuromuscular-blocking-agent / reversal-agent sibling-drug suffixes

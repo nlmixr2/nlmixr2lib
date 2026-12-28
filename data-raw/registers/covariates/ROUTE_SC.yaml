@@ -1,0 +1,58 @@
+names:
+- ROUTE_SC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record (or subject occasion) administered by subcutaneous (SC)
+  injection, 0 = intramuscular (IM) injection. Per-dose-record / per-occasion covariate
+  flagging SC delivery when a population analysis pools IM and SC injection cohorts
+  of an injectable long-acting formulation, with the IM cohort as the structural reference
+  and SC-specific effects encoded as multiplicative factors on absorption half-lives,
+  dose-split ratios, and relative bioavailability.
+reference_category: 0 (IM injection; the structural reference in Kado 2020, whose
+  "Relative structural model parameters for SC administration" are all ratios of SC-value
+  / IM-value with IM's F fixed at 1). In Cloesmeijer 2026, 0 = IV or intranasal administration,
+  with IV the structural reference when `ROUTE_SC` and `ROUTE_INTRANASAL` are both
+  0.
+source_aliases:
+- alias: SC
+  note: '`SC` / `route = SC` -- Kado 2020 Table 1 SC-relative parameter block (SC
+    vs IM crossover of benzathine benzylpenicillin G).'
+  from: bullet
+- alias: subcutaneous
+  note: '`subcutaneous` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin
+    administration).'
+  from: bullet
+example_models:
+- Cloesmeijer_2026_desmopressin.R
+- Kado_2020_benzathine_benzylpenicillin_g.R
+- Tan_2025_cabotegravir.R
+- Jeon_2025_efineptakin_alfa.R
+- Byun_2024_efineptakin_alfa_tmdd.R
+- Byun_2024_efineptakin_alfa_mtmdd.R
+- Byun_2024_efineptakin_alfa_qtmdd.R
+- Byun_2024_efineptakin_alfa_ptmdd.R
+notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
+  dosing-event `cmt` column that names the target compartment (Kado 2020 doses all
+  routes into the same triple-depot absorption chain; only the parameter values switch
+  by route). The reference is paper-specific under the `ROUTE_*` policy: IM in Kado
+  2020, Tan 2025 and the efineptakin alfa models; IV or intranasal in Cloesmeijer
+  2026, where `ROUTE_SC` is used with `ROUTE_INTRANASAL` to code a three-route design.
+  Complementary to `ROUTE_IV` (IV-vs-SC, where SC is the reference) and `ROUTE_IP`
+  (IP-vs-non-IP, where non-IP including SC is the reference) -- `ROUTE_SC` fills the
+  SC-vs-IM contrast that neither of those cover. Scope: specific because the IM-vs-SC
+  contrast and the set of parameters that differ by route are paper-specific. The
+  canonical covers two distinct study designs, and the per-model `covariateData` entry
+  states which one applies. In Kado 2020 the route is **assigned** -- a deliberate
+  SC-versus-IM crossover. In Tan 2025 it is **observed**: all injections were intended
+  to be IM, and the column records the depot location found by a post-injection ultrasound,
+  so a value of 1 flags an unintentionally ectopic deposition rather than a chosen
+  route. The observed form can also absorb covariates that would otherwise appear
+  in their own right: Tan 2025 reports that sex and BMI both lost significance once
+  `ROUTE_SC` entered the model, because gluteal subcutaneous fat depth mediates both
+  (see the `covariatesDataExcluded` block of `Tan_2025_cabotegravir.R`). A source
+  that grades deposition on three levels (intramuscular / mixed / subcutaneous) but
+  reports a single coefficient collapses to this binary with the mixed depots in the
+  reference category; record that grouping in the model''s `covariateData` notes.'
+gloss: canonical for subcutaneous-vs-intramuscular administration route indicator
+section: Formulation / assay / study

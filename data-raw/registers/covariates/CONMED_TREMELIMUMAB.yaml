@@ -1,0 +1,33 @@
+names:
+- CONMED_TREMELIMUMAB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving tremelimumab (anti-CTLA-4 IgG2 kappa) concomitantly
+  with the analyte under PK study, 0 = no tremelimumab coadministration. Used as a
+  treatment-arm indicator in pooled checkpoint-inhibitor analyses that combine monotherapy
+  and anti-PD-(L)1 + anti-CTLA-4 doublet or triplet arms.
+reference_category: 0 (no tremelimumab coadministration -- monotherapy or a non-tremelimumab
+  combination).
+source_aliases:
+- alias: comb
+  note: '`comb` (three-level combination-therapy column; level 2 in Abegesah 2025,
+    "durvalumab, tremelimumab and chemotherapy") -- decompose into `CONMED_TREMELIMUMAB
+    = as.integer(comb == 2)`.'
+  from: bullet
+example_models: Abegesah_2025_durvalumab.R
+notes: 'The mirror image of `COMBO_DURVA`, which marks durvalumab coadministration
+  when the analyte is something else -- the two columns describe the same AstraZeneca
+  doublet from opposite sides and both may be needed in a registry that carries `Hwang_2022_tremelimumab.R`
+  (tremelimumab analyte, durvalumab partner) alongside `Abegesah_2025_durvalumab.R`
+  (durvalumab analyte, tremelimumab partner). Do not use one for the other. When a
+  paper''s combination column is a three-or-more-level categorical that crosses tremelimumab
+  with a chemotherapy backbone, store the levels as separate canonical columns (`CONMED_TREMELIMUMAB`
+  and `CONMED_CHEMO`) and reconstruct the mutually exclusive strata inside `model()`,
+  rather than inventing a single composite canonical: in Abegesah 2025 no tremelimumab-without-chemotherapy
+  patients exist, so `CONMED_TREMELIMUMAB` = 1 implies `CONMED_CHEMO` = 1 and the
+  chemotherapy-only stratum is `CONMED_CHEMO * (1 - CONMED_TREMELIMUMAB)`. Document
+  that crossing in the per-model `covariateData` notes, because a future cohort containing
+  a tremelimumab-without-chemotherapy arm would make the two columns independent.'
+gloss: canonical for concomitant tremelimumab coadministration indicator
+section: Concomitant / prior medication

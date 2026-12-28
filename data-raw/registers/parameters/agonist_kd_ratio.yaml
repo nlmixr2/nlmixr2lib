@@ -1,0 +1,28 @@
+names:
+- agonist_kd_ratio
+type: paper-named-param
+role: Unitless ratio of an endogenous agonist's (unknown) concentration to its dissociation
+  constant for its own receptor, `[agonist] / Kd_agonist`, used to set baseline receptor
+  occupancy in a competitive endogenous-agonist-versus-drug binding model. The two
+  quantities are not separately identifiable from clinical data, so papers combine
+  them into this single parameter and fix it, which fixes the baseline occupancy at
+  `frac0 = agonist_kd_ratio / (1 + agonist_kd_ratio)`. Ligand-agnostic by design.
+source_aliases:
+- alias: GnRH
+  note: '`GnRH` -- Snelder 2019 Methods 2.5 and Equation 1 ("Model parameter GnRH
+    represents the ratio between the unknown GnRH concentration and its dissociation
+    constant for the GnRH receptor ... arbitrarily fixed to 1 implying 50% activity
+    of the GnRH receptors at baseline").'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: Ratified by the maintainers 2026-09-02 alongside the Snelder 2019 leuprorelin
+  extraction. Named for the concept rather than the ligand (`gnrh_kd_ratio` was the
+  rejected alternative) so it generalises to any competitive endogenous-agonist receptor
+  model -- Romero 2012 triptorelin and Gries 1999 hCG, both cited by Snelder 2019,
+  share the construct. Distinct from `kd`, which is the dissociation constant itself
+  and has concentration units, and from the occupancy-fraction names `RL_op` / `RL_antag`,
+  which are ODE states rather than a fixed ratio. Whenever this parameter is fixed
+  rather than estimated, every potency parameter estimated alongside it is conditional
+  on the assumed value; say so in the model description and vignette Errata.
+gloss: canonical endogenous-agonist concentration relative to its own receptor Kd
+section: Paper-named mechanistic parameters

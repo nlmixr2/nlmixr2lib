@@ -1,0 +1,33 @@
+names:
+- HEV_VLOAD
+type: continuous
+scope: specific
+units: IU/mL
+description: 'Pre-treatment (per-subject anchor-time) hepatitis E virus (HEV) RNA
+  concentration in plasma, reported by RT-qPCR. Used as a static per-subject covariate
+  that supplies the initial condition for a virion-state ODE in target-cell-limited
+  HEV viral-dynamics models (`virus(0) <- HEV_VLOAD`) and that feeds the steady-state
+  derivation of the infection-rate and virion-production-rate constants (`beta = kloss
+  * rho / HEV_VLOAD`, `p = elim * HEV_VLOAD / rho`) so that all three viral compartments
+  (healthy hepatocytes, infected hepatocytes, virions) start at pre-treatment steady
+  state. Units: international units per millilitre; the WHO-standardized HEV-RNA reporting
+  unit since the 2011 first WHO international standard for HEV RNA, NIBSC code 6329/10.'
+source_aliases:
+- alias: VLBASE
+  note: '`VLBASE` -- used in `Mulder_2025_ribavirin.R`.'
+  from: bullet
+example_models: Mulder_2025_ribavirin.R
+notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
+  values observed: 1.886e6 IU/mL (Mulder 2025 chronic-HEV SOT cohort median; range
+  527-1.68e8 IU/mL). HEV-specific (parallel to `SARS_VLOAD` for SARS-CoV-2 and to
+  viral-load canonicals for HCV / HBV / HIV that should be registered separately when
+  first encountered). The IU/mL reporting convention is the WHO-standardized one for
+  HEV; older HEV literature may report viral load in genomic copies/mL with a study-specific
+  copies-to-IU conversion factor (roughly 1 IU ~ 0.3-2.5 copies depending on assay).
+  The Mulder 2025 dataset is chronically infected subjects only (no zero baselines);
+  papers that pool infected and non-infected subjects should encode the non-infected
+  value as the assay LOD and document the convention in `covariateData[[HEV_VLOAD]]$notes`.
+  Specific scope; promote to `general` only if a second paper ratifies the same HEV-RNA-baseline-as-initial-condition
+  pattern.'
+gloss: canonical for hepatitis E virus baseline viral load
+section: Infectious disease
