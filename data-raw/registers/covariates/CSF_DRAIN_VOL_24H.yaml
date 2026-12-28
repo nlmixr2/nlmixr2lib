@@ -1,0 +1,55 @@
+names:
+- CSF_DRAIN_VOL_24H
+type: continuous
+scope: general
+units: mL/24h
+description: 'Total volume of cerebrospinal fluid drained out of a patient through
+  an external ventricular drain, a lumbar cistern drain or an equivalent CSF diversion
+  device over a 24-hour window. A charted clinical observation, not a derived quantity:
+  neurosurgical units record the drain output per day and titrate it against the patient''s
+  intracranial pressure and post-operative symptoms. Its modelling role is **mechanistic
+  rather than covariate-effect**: for a drug with a CSF compartment, the drained fluid
+  carries drug out of that compartment, so the column enters `model()` directly as
+  the CSF compartment''s drainage clearance (`CL_csf = CSF_DRAIN_VOL_24H / 24`, converted
+  from mL/h into the model''s volume units) rather than as a coefficient on a structural
+  parameter. This is the same "measured prescription quantity enters `model()` directly"
+  role that `RRT_PERIT_DIAL_FILL_VOLUME` already sanctions. A patient with no drain
+  in situ takes the value 0, which removes the drainage term entirely; the column
+  is therefore safe to default to 0 for a non-drained cohort.'
+source_aliases:
+- alias: QEVD
+  note: '`QEVD` -- Chauzy 2022 (Antibiotics 11:1293) Eq. 6-8 and Table S3, the EVD
+    flow in L/h measured per 0.5-1 h collection interval and supplied to the model
+    as a time-varying covariate. Multiply by 24000 to obtain mL/24h (`QEVD = CSF_DRAIN_VOL_24H
+    / 1000 / 24`).'
+  from: bullet
+example_models:
+- Lu_2016_meropenem.R
+- Chauzy_2022_metronidazole_pbpk.R
+notes: 'Reference: used algebraically, not as a centered effect. `Lu_2016_meropenem.R`
+  divides it by 24 to obtain the CSF drainage clearance in mL/h. Clinically relevant
+  values from the founding example: 0 (no drainage), 50, 150 and 250 mL/24h are the
+  Monte Carlo scenarios, and the paper''s dosing recommendation is conditioned on
+  keeping drainage **below 150 mL/24h**. Named by composing three shapes the register
+  already uses: the `CSF_<quantity>` prefix from `CSF_TPRO` (a quantity measured in,
+  or pertaining to, the CSF matrix), the `<FLUID>_VOL_24H` form from `URINE_VOL_24H`,
+  and the direction-explicit naming that `FLUID_IN_24H`''s entry insists on. The maintainers''
+  ruling (PMC5075067, 2026-09-21) chose the full-word `CSF_DRAIN_VOL_24H` over the
+  shorter `CSF_DRAIN_24H` and over a rate-valued `CSF_DRAIN_RATE` in mL/h, for consistency
+  with `URINE_VOL_24H` (whose own Notes record the same full-word preference) and
+  because the source paper charts, tabulates and simulates the quantity strictly per
+  day. **Distinct from `URINE_VOL_24H` and `FLUID_IN_24H`**, which are whole-body
+  renal output and whole-body intake respectively and are renal-function / haemodynamic
+  descriptors feeding covariate effects; this column is a matrix-specific efflux from
+  one modelled compartment and is not interconvertible with either. **Distinct from
+  `CSF_TPRO`**, which is a concentration measured in CSF rather than a volume removed
+  from it. A future paper reporting an instantaneous CSF drain flow rate in mL/h rather
+  than a per-day total should record the conversion in `covariateData[[CSF_DRAIN_VOL_24H]]$notes`
+  if the semantics are otherwise identical, or register a sibling rate canonical if
+  it is used with different effect semantics -- the same boundary that `URINE_FLOW`
+  and `URINE_VOL_24H` already draw. `general` scope: used by two independent papers,
+  one with a per-day value and one with a time-varying per-interval flow converted
+  to the 24-hour basis.'
+gloss: canonical for the volume of cerebrospinal fluid removed through a CSF drain
+  over 24 hours
+section: Renal / hepatic function

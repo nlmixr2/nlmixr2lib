@@ -1,0 +1,18 @@
+names:
+- das28cfb
+role: DAS28 change-from-baseline (DAS28cfb) PD output used by rheumatoid-arthritis
+  models that fit the paper-declared change score rather than the absolute DAS28 value.
+  Companion to `das28` (which holds the absolute score); use `das28cfb` when the paper's
+  own equation targets `DAS28cfb = f(t, Cij)`, with the change interpretation as a
+  negative-going quantity for treatment improvement. Same canonical-lower-case-name
+  convention as `das28` / `d_updrs`.
+source_aliases:
+- alias: DAS28cfb
+  note: '`DAS28cfb` -- Williams 2016 paper notation.'
+  from: header
+example_models:
+- Williams_2016_rituximab_das28cfb.R
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+notes: Follows the same lowercase-name convention as `das28` / `d_updrs`.
+gloss: canonical DAS28 change-from-baseline output compartment
+section: DAS28 disease-activity score

@@ -1,0 +1,422 @@
+---
+title: "RGD gold nanospheres and nanorods, mouse PBPK (Zhang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RGD gold nanospheres and nanorods, mouse PBPK (Zhang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhang L, Su H, Wang H, et al. Tumor chemo-radiotherapy with rod-shaped and
+spherical gold nano probes: shape and active targeting both matter.
+*Theranostics* 2019;9(7):1893-1908.
+[doi:10.7150/thno.30523](https://doi.org/10.7150/thno.30523).
+
+The paper builds alphavbeta3-integrin-targeted (c(RGDyC)-conjugated),
+cisplatin-loaded, iodine-125-labelled gold theranostic probes in two shapes --
+~56 nm nanospheres (RGD-125I-Pt-AuNPs) and ~22 x 56 nm nanorods
+(RGD-125I-Pt-AuNRs) -- and describes their biodistribution in H1299
+tumour-bearing nude mice with an eight-compartment PBPK model fitted in
+Berkeley Madonna. The authors published one Madonna code file per shape
+(Supplementary 2 and 3), so the two parameter sets are packaged as two model
+files that share this vignette.
+
+```{r models}
+mod_np <- readModelDb("Zhang_2019_rgdGoldNanosphere_mouse_pbpk")
+mod_nr <- readModelDb("Zhang_2019_rgdGoldNanorod_mouse_pbpk")
+```
+
+The two files differ in four values only (Table S5, and the two code files):
+
+| Parameter | Nanospheres (AuNPs) | Nanorods (AuNRs) |
+|---|---|---|
+| Spleen distribution coefficient P (`lkp_spleen`, entered as log) | 0.15 | 0.30 |
+| Tumour distribution coefficient P (`lkp_tumor`, entered as log) | 0.15 | 0.25 |
+| Spleen maximum PC uptake rate Kupmax (`kres_max_spleen`, 1/h) | 30 | 60 |
+| Tumour maximum PC uptake rate Kupmax (`kres_max_tumor`, 1/h) | 10 | 20 |
+
+# Population
+
+BALB/c nude mice (sex not stated) of about 20 g carrying a subcutaneous
+H1299 (alphavbeta3-positive human non-small-cell lung cancer) xenograft in the
+right flank, used 2-3 weeks after inoculation when the tumour reached about
+5 mm (Experimental section, "SPECT/CT Imaging and Bio-distribution Studies").
+Each mouse received a single intravenous injection of 300 uCi of probe in
+0.15 mL; three mice per group were sacrificed at each of 1, 3, 6, 12, 17 and
+24 h and organ radioactivity was expressed as percent injected dose per gram
+(%ID/g, Figure S4). The model was calibrated against these organ time courses
+(Figure S9, overall R2 = 0.92).
+
+# Source trace
+
+| Model element | Source location |
+|---|---|
+| Eight compartments (venous and arterial blood, lung, liver, spleen, kidneys, tumour, rest of body); vascular / tissue / PC sub-compartments | Figure 8A; Supplementary 2 and 3 (Madonna code) |
+| Body weight 0.02 kg; dose expressed as % of injected dose | Supp 2/3, `BW = 0.02`, `IV = 0.1` (see Assumptions) |
+| Organ volume fractions `vc_*` (lung 0.007, liver 0.0549, spleen 0.005, kidneys 0.0167, tumour 0.015, blood 0.085) | Supp 2/3, `VLuC` ... `VBloodC` |
+| Rest-of-body volume = 1 - (liver + kidneys + spleen + tumour + blood) | Supp 2/3, `VBoC` |
+| Arterial / venous split 0.2 / 0.8 of blood volume (`f_arterial`) | Supp 2/3, `VA`, `VV` |
+| Vascular fractions `bv_*` (0.5, 0.31, 0.17, 0.24, 0.07, 0.04); tissue = 1 - vascular | Supp 2/3, `VLuVES` ... `VBoVES` and `VLuT` ... `VBoT` |
+| Cardiac output `qcc` = 16.5 L/h/kg^0.75, `QC = QCC * BW^0.75` | Supp 2/3, `QCC`, `QC` |
+| Flow fractions `qc_*` (liver 0.161, kidneys 0.091, spleen 0.01125, tumour 0.0225); rest of body = remainder; lung = QC | Supp 2/3, `QLC` ... `QBoC`, `QLu = QC` |
+| Distribution coefficients `lkp_*` (log of P) | Table S5 "Distribution coefficients (P)"; Supp 2/3 `PLu` ... `PBo` |
+| Diffusion limitation coefficients `pa_*`; PA = PAC x Q | Table S5 "Distribution limitation coefficients constants (PA)"; Supp 2/3 `PALuC` ... `PABo` |
+| PC uptake `kup = Kmax t^n / (T50^n + t^n)` | Equation 9 (printed with a typographic "x" for "+" in the denominator); Supp 2/3 `KupLu` ... `KupBo` |
+| `kres_max_*` | Table S5 "Maximum uptake rate constant (Kupmax)"; Supp 2/3 `Kup*max` |
+| `kres_50_*` (24, 48, 48, 48, 36, 24 h) and `kres_n_*` (all 5) | Supp 2/3 only (`Kup*50`, `Kup*n`) |
+| `kres_rel_*` | Table S5 "Out organ rate constant (Kout)"; Supp 2/3 `Kout*` |
+| Urinary and biliary clearances `lcl_renal`, `lcl_bile` (log of 0.00003 L/h), accumulating in `a_urine` and `a_bile` | Supp 2/3 `Kurine`, `Kbile` |
+| ODE system | Supp 2/3, every `d/dt` line, transcribed term by term (see Assumptions for the differences from Equations 6-8) |
+| Organ concentration = (vascular + tissue + PC) / organ volume | Supp 2/3 `CLung` ... `CBody`; Equation 8 |
+
+# Virtual cohort
+
+The authors simulate one typical 20 g mouse; there is no between-animal
+variability in the model. A single subject per probe is therefore the whole
+cohort.
+
+```{r cohort}
+times <- sort(unique(c(seq(0, 25, by = 0.1), 1, 3, 6, 12, 17, 24)))
+make_events <- function(probe) {
+  rxode2::et(amt = 100, cmt = "venous") |>
+    rxode2::et(times, cmt = "venous") |>
+    as.data.frame() |>
+    dplyr::mutate(WT = 0.02, probe = probe)
+}
+ev_np <- make_events("AuNPs")
+ev_nr <- make_events("AuNRs")
+```
+
+# Simulation
+
+```{r simulate}
+sim_one <- function(mod, ev) {
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame", keep = "probe")
+  out
+}
+sim <- dplyr::bind_rows(sim_one(mod_np, ev_np), sim_one(mod_nr, ev_nr))
+organs <- c(Cc = "Blood", Cliver = "Liver", Cspleen = "Spleen", Ctumor = "Tumour",
+            Clung = "Lung", Ckidney = "Kidney", Cother = "Rest of body")
+sim_long <- sim |>
+  dplyr::select(probe, time, dplyr::all_of(names(organs))) |>
+  tidyr::pivot_longer(-c(probe, time), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(organ = organs[output])
+```
+
+# Replicate published figures
+
+## Figure S9: liver, spleen and tumour calibration
+
+The points are the observed RGD-probe biodistribution, digitised by the
+maintainers from Figure S9 (the same data as the RGD bars of Figure S4).
+
+```{r observed}
+obs <- tibble::tribble(
+  ~probe,  ~organ,    ~time, ~conc,
+  "AuNPs", "Liver",   1, 13.9, "AuNPs", "Liver",   3, 17.9, "AuNPs", "Liver",   6, 16.2,
+  "AuNPs", "Liver",  12, 17.0, "AuNPs", "Liver",  17, 16.1, "AuNPs", "Liver",  24, 19.5,
+  "AuNPs", "Spleen",  1,  7.6, "AuNPs", "Spleen",  3,  6.9, "AuNPs", "Spleen",  6,  9.6,
+  "AuNPs", "Spleen", 12,  7.5, "AuNPs", "Spleen", 17,  7.7, "AuNPs", "Spleen", 24, 11.1,
+  "AuNPs", "Tumour",  1,  3.8, "AuNPs", "Tumour",  3,  4.8, "AuNPs", "Tumour",  6,  5.8,
+  "AuNPs", "Tumour", 12,  5.6, "AuNPs", "Tumour", 17,  5.7, "AuNPs", "Tumour", 24,  5.7,
+  "AuNRs", "Liver",   1, 10.8, "AuNRs", "Liver",   3, 16.4, "AuNRs", "Liver",   6, 16.7,
+  "AuNRs", "Liver",  12, 16.9, "AuNRs", "Liver",  17, 17.2, "AuNRs", "Liver",  24, 18.7,
+  "AuNRs", "Spleen",  1,  8.4, "AuNRs", "Spleen",  3,  8.4, "AuNRs", "Spleen",  6, 10.9,
+  "AuNRs", "Spleen", 12, 11.0, "AuNRs", "Spleen", 17, 11.1, "AuNRs", "Spleen", 24, 12.8,
+  "AuNRs", "Tumour",  1,  6.3, "AuNRs", "Tumour",  3,  6.1, "AuNRs", "Tumour",  6,  7.0,
+  "AuNRs", "Tumour", 12,  7.4, "AuNRs", "Tumour", 17,  7.5, "AuNRs", "Tumour", 24,  7.3
+)
+```
+
+```{r figure-s9, fig.height = 4.5}
+sim_long |>
+  dplyr::filter(organ %in% c("Liver", "Spleen", "Tumour")) |>
+  ggplot(aes(time, conc, colour = organ)) +
+  geom_line() +
+  geom_point(data = obs, shape = 1, size = 2) +
+  facet_wrap(~probe) +
+  labs(x = "Time (h)", y = "%ID/mL (plotted as %ID/g in the paper)", colour = NULL,
+       caption = "Replicates Figure S9 of Zhang 2019. Lines: model; points: observed.")
+```
+
+The simulated curves were also digitised from Figure S9 at their turning
+points and at the end of the plotted window. The packaged models reproduce them
+to within the digitisation error (the model is deterministic, so a tight bound
+on every point is appropriate):
+
+```{r gate-s9}
+paper_curve <- tibble::tribble(
+  ~probe,  ~organ,   ~time, ~paper,
+  "AuNPs", "Liver",      5,  16.3,
+  "AuNPs", "Liver",     15,  14.2,
+  "AuNPs", "Liver",     25,  24.5,
+  "AuNPs", "Spleen",     3,   8.2,
+  "AuNPs", "Spleen",    15,   6.1,
+  "AuNPs", "Spleen",    25,  10.7,
+  "AuNPs", "Tumour",     5,   5.3,
+  "AuNPs", "Tumour",    15,   4.3,
+  "AuNPs", "Tumour",    25,   6.0,
+  "AuNRs", "Liver",      5,  16.1,
+  "AuNRs", "Liver",     15,  14.1,
+  "AuNRs", "Liver",     25,  24.0,
+  "AuNRs", "Spleen",     5,  10.4,
+  "AuNRs", "Spleen",    15,   9.0,
+  "AuNRs", "Spleen",    25,  17.3,
+  "AuNRs", "Tumour",     7,   7.0,
+  "AuNRs", "Tumour",    16,   6.4,
+  "AuNRs", "Tumour",    25,   9.7
+)
+chk_s9 <- paper_curve |>
+  dplyr::left_join(sim_long, by = c("probe", "organ", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (conc - paper) / paper)
+chk_s9 |>
+  dplyr::select(-output) |>
+  dplyr::mutate(conc = round(conc, 2), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename("Probe" = probe, "Organ" = organ, "Time (h)" = time,
+                "Figure S9 curve" = paper, "Model" = conc, "% difference" = pct_diff) |>
+  knitr::kable(caption = "Model against the simulated curves of Figure S9 (%ID/g).")
+stopifnot(!anyNA(chk_s9$conc), all(abs(chk_s9$pct_diff) < 3))
+```
+
+## Figure 8B: tumour uptake of the targeted probes
+
+```{r figure-8b}
+sim_long |>
+  dplyr::filter(organ == "Tumour") |>
+  ggplot(aes(time, conc, colour = probe, linetype = probe)) +
+  geom_line() +
+  geom_point(data = dplyr::filter(obs, organ == "Tumour"), shape = 1, size = 2) +
+  labs(x = "Time (h)", y = "Tumour %ID/mL", colour = NULL, linetype = NULL,
+       caption = "Replicates the targeted (RGD) curves of Figure 8B of Zhang 2019.")
+```
+
+The non-targeted (RAD) curves of Figure 8B are not reproduced; see
+Assumptions and deviations.
+
+# Non-compartmental analysis
+
+## Tumour and organ exposure
+
+The paper notes that tumour uptake "reached the maximum at 6 h after
+injection" (SPECT/CT, Results) and that the rods accumulate more in the tumour
+than the spheres. PKNCA on the simulated profiles over 0-24 h:
+
+```{r pknca}
+conc_nca <- sim_long |>
+  dplyr::filter(!is.na(conc), time <= 24) |>
+  dplyr::mutate(id = 1L)
+stopifnot(
+  conc_nca |>
+    dplyr::group_by(probe, organ) |>
+    dplyr::summarise(has_zero = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_zero) |>
+    all()
+)
+dose_nca <- conc_nca |>
+  dplyr::distinct(probe, organ, id) |>
+  dplyr::mutate(time = 0, dose = 100)
+
+o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_nca), conc ~ time | probe + organ / id)
+o_dose <- PKNCA::PKNCAdose(as.data.frame(dose_nca), dose ~ time | probe + organ + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = c(0, 0), end = c(24, 6),
+                         cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE),
+                         auclast = c(TRUE, TRUE))
+))
+nca_res <- as.data.frame(nca)
+```
+
+```{r nca-organs}
+nca_res |>
+  dplyr::filter(end == 24, organ %in% c("Tumour", "Liver", "Spleen"),
+                PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::mutate(PPORRES = signif(PPORRES, 3),
+                PPTESTCD = dplyr::recode(PPTESTCD, cmax = "Cmax (%ID/mL)",
+                                         tmax = "Tmax (h)",
+                                         auclast = "AUC0-24 (%ID*h/mL)")) |>
+  dplyr::select(organ, PPTESTCD, probe, PPORRES) |>
+  tidyr::pivot_wider(names_from = probe, values_from = PPORRES) |>
+  dplyr::rename("Organ" = organ, "NCA parameter" = PPTESTCD) |>
+  knitr::kable(caption = "Simulated organ NCA, 0-24 h.")
+
+tum <- nca_res |>
+  dplyr::filter(end == 24, organ == "Tumour", PPTESTCD %in% c("cmax", "auclast"))
+tum_val <- function(p, code) tum$PPORRES[tum$probe == p & tum$PPTESTCD == code]
+stopifnot(
+  # Results: rods reach higher tumour exposure than spheres.
+  tum_val("AuNRs", "auclast") > tum_val("AuNPs", "auclast"),
+  tum_val("AuNRs", "cmax") > tum_val("AuNPs", "cmax")
+)
+```
+
+Over 0-24 h the tumour, liver and spleen Tmax sits at the end of the window,
+because the Hill phagocytic uptake (T50 24-48 h, Hill coefficient 5) produces
+the late upswing visible in Figure S9. The early tumour peak, which is what the
+SPECT/CT statement describes, is found within the first 12 hours:
+
+```{r early-tumour-peak}
+early_peak <- sim |>
+  dplyr::filter(time <= 12) |>
+  dplyr::group_by(probe) |>
+  dplyr::slice_max(Ctumor, n = 1, with_ties = FALSE) |>
+  dplyr::ungroup() |>
+  dplyr::select(probe, time, Ctumor)
+early_peak |>
+  dplyr::mutate(Ctumor = round(Ctumor, 2)) |>
+  dplyr::rename("Probe" = probe, "Time of early peak (h)" = time,
+                "Tumour peak (%ID/mL)" = Ctumor) |>
+  knitr::kable(caption = "Early tumour peak (0-12 h).")
+stopifnot(all(early_peak$time > 3 & early_peak$time < 9))
+```
+
+## Blood: comparison with Table S4
+
+Table S4 reports a two-compartment fit to the blood radioactivity of the RGD
+probes sampled to 360 min (Figure S5C). Its AUC0-t (1606.43 and
+3703.57 %/mL x min) converts to 26.77 and 61.73 %ID x h/mL over 0-6 h.
+
+```{r nca-blood}
+blood_ref <- data.frame(probe = c("AuNPs", "AuNRs"),
+                        auclast = c(1606.432604, 3703.574985) / 60)
+blood_sim <- nca_res |>
+  dplyr::filter(end == 6, organ == "Blood", PPTESTCD == "auclast") |>
+  dplyr::select(probe, PPTESTCD, PPORRES)
+ncaComparisonTable(blood_sim, blood_ref, by = "probe",
+                   units = c(auclast = "%ID*h/mL")) |>
+  knitr::kable(caption = "Blood AUC0-6h: PBPK model against the Table S4 two-compartment fit.")
+```
+
+The PBPK blood curve is far above the measured blood data (the model keeps
+roughly 25 %ID/mL in venous blood at 6 h, where Figure S5C shows about 2 %ID/g
+for the spheres and 5 %ID/g for the rods), and the two shapes give practically
+the same simulated blood curve, because their parameter sets differ only in
+spleen and tumour values, whereas the measured rods stay in blood about three
+times longer than the spheres (Table S3). The paper presents calibration only
+for liver, spleen and tumour (Figure S9) and does not show the PBPK blood
+prediction, so the blood profile of the published parameter set was evidently
+not constrained by the blood data. This is a property of the published model,
+not of the transcription: the organ curves of Figure S9 are reproduced to
+within a few percent above.
+
+# Mass balance
+
+```{r mass-balance}
+states <- c("venous", "arterial",
+            paste0(rep(c("vp_", "is_", "int_"), 6),
+                   rep(c("lung", "liver", "spleen", "kidney", "tumor", "other"), each = 3)),
+            "a_bile", "a_urine")
+# The coded tumour vascular equation removes clr_urine * cv_tumor without
+# crediting any state; integrate that flux on the simulation grid so the
+# budget can be closed.
+mb_all <- sim |>
+  dplyr::arrange(probe, time) |>
+  dplyr::group_by(probe) |>
+  dplyr::mutate(
+    total = rowSums(dplyr::across(dplyr::all_of(states))),
+    leak_rate = clr_urine * cv_tumor,
+    leaked = c(0, cumsum(diff(time) * (head(leak_rate, -1) + tail(leak_rate, -1)) / 2)),
+    closed = total + leaked
+  ) |>
+  dplyr::ungroup()
+mb <- dplyr::filter(mb_all, time %in% c(1, 6, 12, 24))
+mb |>
+  dplyr::select(probe, time, total, leaked, closed, is_spleen, is_tumor) |>
+  dplyr::mutate(dplyr::across(c(total, leaked, closed, is_spleen, is_tumor), \(x) signif(x, 4))) |>
+  dplyr::rename("Probe" = probe, "Time (h)" = time, "Total in states (%ID)" = total,
+                "Lost through tumour term (%ID)" = leaked, "Sum (%ID)" = closed,
+                "Spleen tissue (%ID)" = is_spleen, "Tumour tissue (%ID)" = is_tumor) |>
+  knitr::kable(caption = "Mass balance: amount in all states plus the amount removed by the tumour urinary-loss term.")
+stopifnot(
+  # Every other flux is conservative, so the budget closes. The only error is
+  # the trapezoid over the first 0.1 h step, where the tumour vascular
+  # concentration jumps from 0 to about 34 %ID/mL; after it the sum is
+  # constant.
+  all(abs(mb_all$closed - 100) < 0.1),
+  all(tapply(mb_all$closed[mb_all$time >= 0.1], mb_all$probe[mb_all$time >= 0.1],
+             \(x) diff(range(x))) < 1e-3),
+  # The uncredited tumour term is material, not a rounding-level leak.
+  all(mb$leaked[mb$time == 24] > 10),
+  # Debiting PC uptake from the tissue drives a tissue amount negative.
+  mb$is_spleen[mb$probe == "AuNRs" & mb$time == 24] < 0
+)
+```
+
+Apart from the tumour term, the model conserves mass: the amount in every
+state plus the amount the tumour term has removed equals the dose. The tumour
+term removes roughly 1 %ID/h while blood concentrations are high, about
+15 %ID by 24 h. The phagocytic-cell uptake outside the liver is mass-neutral,
+because the same `Kup * A_vascular` that is credited to the PC pool is debited
+from the tissue, but the tissue amount is driven below zero once the Hill
+uptake switches on (T50 of 24-48 h, Hill coefficient 5). Both features are
+reproduced because the published Figure S9 curves are obtained with them.
+
+# Assumptions and deviations
+
+- **Code over printed equations.** Equations 6-8 print a two-sub-compartment
+  organ (blood and tissue, with uptake from blood into tissue). The
+  published Madonna code, which produced Figure S9, has three
+  sub-compartments per organ (vascular space, tissue, phagocytic cells) with
+  permeability-limited exchange between vascular space and tissue. The
+  packaged models follow the code.
+- **PC uptake debited from the tissue, credited from the vascular amount.**
+  For lung, spleen, kidneys, tumour and rest of body the code writes
+  `d/dt(AT) = ... + Kout*ARES - Kup*AVES` and
+  `d/dt(ARES) = Kup*AVES - Kout*ARES`, so the amount removed from the tissue
+  is computed from the vascular amount and the vascular space is not
+  debited. Only the liver takes up from, and releases to, its vascular space.
+  Reproduced as coded. The term is mass-neutral, but it drives some tissue
+  amounts below zero after about 20 h (see Mass balance). The models are
+  calibrated over 0-24 h and should not be used to extrapolate beyond the
+  25-hour window the paper plots.
+- **Tumour urinary-loss term.** The code's tumour vascular equation subtracts
+  `Kurine*CVT` (the kidney's urinary clearance applied to tumour vascular
+  blood), which is not added to the urine or to any other compartment.
+  Reproduced as coded. Although the clearance is small (0.03 mL/h), tumour
+  vascular concentrations are high, so the term removes about 15 %ID from the
+  system by 24 h.
+- **Rest-of-body volume.** The code computes it as 1 minus liver, kidneys,
+  spleen, tumour and blood; the lung fraction (0.007) is not subtracted.
+  Reproduced as coded.
+- **Units.** The code doses `IV = 0.1` into a venous volume in litres, which
+  makes every concentration numerically equal to %ID/mL. The packaged models
+  dose 100 %ID into volumes in mL, which gives the same numbers. The paper
+  plots %ID/g; tissue density is taken as 1 g/mL.
+- **Body weight** is a covariate (`WT`, kg) because the code scales every
+  volume and flow by it; the authors used 0.02 kg throughout, as does this
+  vignette.
+- **Time in the Hill uptake** is time since the single intravenous dose at
+  t = 0, as in the code (Madonna `time`). The models describe a single dose.
+- **Non-targeted (RAD) probes not packaged.** Table S5 lists RAD-125IPt-AuNPs
+  and RAD-125IPt-AuNRs columns that are identical, value for value, to the
+  RGD columns, yet Figure 8B shows non-targeted tumour curves (about
+  2-3 %ID/g) well below the targeted ones (5-7 %ID/g), and no code was
+  published for the RAD probes. The RAD parameter sets that produced
+  Figure 8B are therefore not recoverable from the paper, and only the two
+  RGD models are packaged.
+- **No variability.** The authors fitted the model by curve fitting with no
+  random effects or residual error model; the models are for typical-value
+  simulation only.
+- **Blood not calibrated.** See the blood comparison above.
+- **Integration method.** The code sets `DTMAX = 0.1` without naming a
+  Madonna integration method; rxode2's default stiff/non-stiff solver is used
+  here. The Figure S9 agreement shows that the difference is immaterial.
+
+# Errata
+
+No erratum or correction for this article was found on the journal's page or
+in Europe PMC (PMID 31037146; checked 2026-12-11). Equation 9 is printed with a multiplication
+sign in the denominator (`T50^n x T^n`); the code uses the standard Hill form
+`T50^n + T^n`, which is what is implemented.

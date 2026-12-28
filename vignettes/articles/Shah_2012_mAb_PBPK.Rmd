@@ -487,7 +487,7 @@ stopifnot(
 # C_LNLF chosen so that C_LNLF x lung plasma flow equals the Table 4
 # "Ly. Node" plasma flow of 3.670 L/h
 sim_ln_table4 <- as.data.frame(rxSolve(
-  mod |> ini(lclnlf = log(3.670 / sim$q_lu[1])),
+  mod |> ini(lf_lymph_node_flow = log(3.670 / sim$q_lu[1])),
   events = ev_long
 ))
 ln_max_dev_pct <- 100 * max(abs(

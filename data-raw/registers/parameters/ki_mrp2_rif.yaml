@@ -1,0 +1,9 @@
+names:
+- ki_mrp2_rif
+type: paper-named-param
+role: Inhibitory potency constant for MRP2-mediated biliary excretion.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Melillo_2023_gadoxetate_rat_pbpk.R
+gloss: canonical inhibitory potency constant for MRP2-mediated biliary excretion
+section: Paper-named mechanistic parameters

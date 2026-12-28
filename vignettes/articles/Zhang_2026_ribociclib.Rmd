@@ -88,8 +88,8 @@ location in Zhang 2026.
 tibble::tribble(
   ~Quantity,                       ~`Model name`,  ~Value,      ~`Source location`,
   "Molecular weight",              "mw_rib",       "434.6 g/mol", "Table 1, physicochemical block, MW row (ref 18)",
-  "Fraction unbound in plasma",    "fup",          "0.12",        "Table 1, physicochemical block, f_up row (ref 19)",
-  "CSF-to-plasma unbound ratio",   "kpuu",         "1.03",        "Results, 'PBPK model validation for plasma PK': predicted Kp,uu 0.99 / 1.03 / 1.10 at 400 / 600 / 900 mg",
+  "Fraction unbound in plasma",    "fu",          "0.12",        "Table 1, physicochemical block, f_up row (ref 19)",
+  "CSF-to-plasma unbound ratio",   "kpuu_csf",         "1.03",        "Results, 'PBPK model validation for plasma PK': predicted Kp,uu 0.99 / 1.03 / 1.10 at 400 / 600 / 900 mg",
   "Ki (equilibrium Kd) for CDK4",  "kd4",          "10 nmol/L",   "Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', first of pair (ref 24)",
   "Ki (equilibrium Kd) for CDK6",  "kd6",          "39 nmol/L",   "Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', second of pair (ref 24)",
   "Dissociation rate constant",    "koff",         "3.78 /h",     "Table 1, koff row: 0.063 /min, x 60 min/h (ref 25)",
@@ -141,7 +141,7 @@ the paper's own model rather than against raw clinical observations.
 ```{r published-anchors}
 # Predicted steady-state (Day 18) PLASMA exposures, Infante cohort.
 plasma_anchors <- tibble::tribble(
-  ~dose_mg, ~kpuu, ~cmax_ngml, ~cmin_ngml,
+  ~dose_mg, ~kpuu_csf, ~cmax_ngml, ~cmin_ngml,
   400,      0.99,  1291,       524,
   600,      1.03,  2237,       797,
   900,      1.10,  3720,       1456
@@ -150,7 +150,7 @@ plasma_anchors <- tibble::tribble(
 # Predicted free-CSF concentrations (Day 5), Tien and Johnson cohorts.
 # Table 2 footnote: "Ct total free exposure in CSF".
 csf_anchors <- tibble::tribble(
-  ~label,               ~dose_mg, ~kpuu, ~csf_ngml,
+  ~label,               ~dose_mg, ~kpuu_csf, ~csf_ngml,
   "Johnson, 400 mg OD, Ct",   400, 0.99,  48.1,
   "Johnson, 600 mg OD, Ct",   600, 1.03,  82.1,
   "Tien, 900 mg OD, C98h",    900, 1.10,  220.0,
@@ -170,8 +170,8 @@ concentration is converted back with the paper's own relation
 FUP <- 0.12
 MW  <- 434.6
 
-plasma_from_csf <- function(csf_ngml, kpuu) csf_ngml / (FUP * kpuu)
-csf_from_plasma <- function(cp_ngml, kpuu)  cp_ngml * FUP * kpuu
+plasma_from_csf <- function(csf_ngml, kpuu_csf) csf_ngml / (FUP * kpuu_csf)
+csf_from_plasma <- function(cp_ngml, kpuu_csf)  cp_ngml * FUP * kpuu_csf
 ngml_to_nm      <- function(x) x / MW * 1000
 
 # Analytic (Langmuir) occupancy at equilibrium, for a free CSF concentration
@@ -205,10 +205,10 @@ obs_grid <- function(times) {
 }
 
 # Deterministic model with no random effects, so one "subject" per arm suffices.
-solve_const <- function(cp_ngml, kpuu, times = seq(0, 48, by = 0.25)) {
+solve_const <- function(cp_ngml, kpuu_csf, times = seq(0, 48, by = 0.25)) {
   ev <- obs_grid(times)
   ev$CP_RIB_NGML <- cp_ngml
-  out <- rxode2::rxSolve(ui, ev, params = c(kpuu = kpuu), returnType = "data.frame")
+  out <- rxode2::rxSolve(ui, ev, params = c(kpuu_csf = kpuu_csf), returnType = "data.frame")
   if (is.null(out$id)) out$id <- 1L
   out
 }
@@ -222,7 +222,7 @@ With no drug present, both complexes must stay at zero and both occupancies at
 zero for all time.
 
 ```{r baseline-hold}
-base <- solve_const(cp_ngml = 0, kpuu = 1.03)
+base <- solve_const(cp_ngml = 0, kpuu_csf = 1.03)
 
 stopifnot(
   max(abs(base$complex_cdk4_csf)) < 1e-10,
@@ -241,7 +241,7 @@ point, and likewise for CDK6. This is exact by construction, so the tolerance is
 solver noise rather than a modelling allowance.
 
 ```{r mass-balance}
-mb <- solve_const(cp_ngml = plasma_from_csf(220.0, 1.10), kpuu = 1.10)
+mb <- solve_const(cp_ngml = plasma_from_csf(220.0, 1.10), kpuu_csf = 1.10)
 
 err4 <- max(abs(mb$totalCdk4Csf - 100))
 err6 <- max(abs(mb$totalCdk6Csf - 100))
@@ -266,7 +266,7 @@ h<sup>-1</sup>) cannot affect any steady-state result in this vignette.
 ```{r analytic-steady-state}
 iso_check <- lapply(seq_len(nrow(csf_anchors)), function(i) {
   a  <- csf_anchors[i, ]
-  s  <- solve_const(plasma_from_csf(a$csf_ngml, a$kpuu), a$kpuu)
+  s  <- solve_const(plasma_from_csf(a$csf_ngml, a$kpuu_csf), a$kpuu_csf)
   fin <- s[nrow(s), ]
   cnm <- ngml_to_nm(a$csf_ngml)
   tibble::tibble(
@@ -330,7 +330,7 @@ Drug removal must return both pools to zero occupancy.
 ```{r washout}
 wash_ev <- obs_grid(seq(0, 24, by = 0.1))
 wash_ev$CP_RIB_NGML <- ifelse(wash_ev$time <= 6, 797, 0)
-wash <- rxode2::rxSolve(mod, wash_ev, params = c(kpuu = 1.03), returnType = "data.frame")
+wash <- rxode2::rxSolve(mod, wash_ev, params = c(kpuu_csf = 1.03), returnType = "data.frame")
 
 stopifnot(
   wash$occCdk4Csf[wash$time == 6] > 90,
@@ -376,8 +376,8 @@ what Figure 3's regimen comparison rests on.
 ```{r regimen-table}
 regimen <- plasma_anchors |>
   dplyr::mutate(
-    csf_peak_ngml   = csf_from_plasma(cmax_ngml, kpuu),
-    csf_trough_ngml = csf_from_plasma(cmin_ngml, kpuu),
+    csf_peak_ngml   = csf_from_plasma(cmax_ngml, kpuu_csf),
+    csf_trough_ngml = csf_from_plasma(cmin_ngml, kpuu_csf),
     peak_cdk4  = langmuir(ngml_to_nm(csf_peak_ngml),   10),
     peak_cdk6  = langmuir(ngml_to_nm(csf_peak_ngml),   39),
     trough_cdk4 = langmuir(ngml_to_nm(csf_trough_ngml), 10),
@@ -387,7 +387,7 @@ regimen <- plasma_anchors |>
 # Confirm the closed form against the ODE for every regimen, at both extremes.
 ode_chk <- lapply(seq_len(nrow(regimen)), function(i) {
   r  <- regimen[i, ]
-  pk <- solve_const(r$cmax_ngml, r$kpuu); tr <- solve_const(r$cmin_ngml, r$kpuu)
+  pk <- solve_const(r$cmax_ngml, r$kpuu_csf); tr <- solve_const(r$cmin_ngml, r$kpuu_csf)
   c(dplyr::last(pk$occCdk4Csf) - r$peak_cdk4,  dplyr::last(pk$occCdk6Csf) - r$peak_cdk6,
     dplyr::last(tr$occCdk4Csf) - r$trough_cdk4, dplyr::last(tr$occCdk6Csf) - r$trough_cdk6)
 })
@@ -470,7 +470,7 @@ profile_for <- function(dose_mg) {
   )
   ev <- obs_grid(tt)
   ev$CP_RIB_NGML <- cp
-  out <- rxode2::rxSolve(mod, ev, params = c(kpuu = r$kpuu), returnType = "data.frame")
+  out <- rxode2::rxSolve(mod, ev, params = c(kpuu_csf = r$kpuu_csf), returnType = "data.frame")
   out$dose <- paste0(dose_mg, " mg OD")
   out
 }

@@ -1,0 +1,29 @@
+names:
+- blood_cd4_tcells
+role: Absolute peripheral blood CD3+CD4+ T-helper lymphocyte count, in cells/uL (or
+  10^9 cells/L as the source reports it), used as an ODE state and/or PD output of
+  lymphocyte-trafficking and immunomodulation models. Marker-based name (`cd4_tcells`,
+  matching the registered `CD4_ABS` / `CD4CD8_RATIO` covariates) with the `blood_`
+  prefix shared by `blood_eosinophils` and `blood_basophils`; distinct from `tcell_central`
+  (total CD3+ T cells in T-cell-engager models). Absolute peripheral blood CD3+CD4+
+  T-helper lymphocyte count, in cells/uL (or 10^9 cells/L as the source reports it),
+  used as an ODE state and/or PD output of lymphocyte-trafficking, immunomodulation
+  and HIV immune-reconstitution models. Marker-based name (`cd4_tcells`, matching
+  the registered `CD4_ABS` / `CD4CD8_RATIO` covariates) with the `blood_` prefix shared
+  by `blood_eosinophils`; distinct from `tcell_central` (total CD3+ T cells in T-cell-engager
+  models). When the same model also carries the subject's baseline count as a covariate,
+  that covariate is `CD4_ABS`.
+source_aliases:
+- alias: TH
+  note: '`TH` -- Krzyzanski 2021 Eqs. 19-21, Table 4, and `MOESM3_ESM.txt`, absolute
+    peripheral blood T-helper lymphocyte count in cells/uL.'
+  from: bullet
+- alias: TH
+  note: '`TH` -- Krzyzanski 2021 Eqs. 19-21 and Table 4, absolute peripheral blood
+    T-helper lymphocyte count in cells/uL.'
+  from: bullet
+example_models:
+- Ngaimisi_2013_efavirenz_cd4.R
+- Krzyzanski_2021_corticosteroids_thelper.R
+gloss: canonical blood CD4+ T-helper lymphocyte count PD state / output
+section: Standard clinical PD-output biomarkers

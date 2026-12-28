@@ -80,7 +80,7 @@ collects them in one place.
 | `lvp` (Vp/F)                    | log(5.77 L)                        | Barras 2009 Table 4, Vp row |
 | `lq`  (Q/F)                     | log(0.31 L/h)                      | Barras 2009 Table 4, Q row |
 | `lcl_renal` (renal CL at CRCL=70)   | log(0.30 L/h)                  | Barras 2009 Table 4, "CL renal" row; Equation 2 page 705 |
-| `lcl_nonren` (non-renal CL at LBM=55) | log(0.42 L/h)                | Barras 2009 Table 4, "CL non-renal" row; Equation 2 page 705 |
+| `lcl_nonrenal` (non-renal CL at LBM=55) | log(0.42 L/h)                | Barras 2009 Table 4, "CL non-renal" row; Equation 2 page 705 |
 | `etalcl` (omega^2)              | log(0.378^2 + 1) = 0.13355         | Barras 2009 Table 4, omega_CL 37.8% CV row |
 | `etalvc` (omega^2)              | log(0.356^2 + 1) = 0.11932         | Barras 2009 Table 4, omega_Vc 35.6% CV row |
 | `etalka` (omega^2)              | log(0.303^2 + 1) = 0.08784         | Barras 2009 Table 4, omega_Ka 30.3% CV row |

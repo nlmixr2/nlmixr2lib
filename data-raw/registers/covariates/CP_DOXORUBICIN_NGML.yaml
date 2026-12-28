@@ -1,0 +1,37 @@
+names:
+- CP_DOXORUBICIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Time-varying total (bound plus unbound) plasma concentration of doxorubicin
+  supplied directly as a covariate column rather than computed from a coupled PK model.
+  Used in mechanistic / QSP models of doxorubicin intestinal toxicity that take the
+  plasma doxorubicin exposure as an external input, typically because the exposure
+  was simulated with a whole-body PBPK platform (e.g., Simcyp). The consuming model
+  multiplies it by the unbound fraction to obtain the unbound concentration driving
+  the effect.
+source_aliases:
+- alias: Doxongml
+  note: '`Doxongml` -- Gall 2023 supplement (deposited Simcyp human plasma doxorubicin
+    profile, `Pk_Doxo_Hu.mat`).'
+  from: bullet
+example_models:
+- Gall_2023_doxorubicin_human.R
+- Yu_2025_doxorubicin_trastuzumab_bnp_human.R
+notes: 'Reference: drives a linear cytotoxic effect on proliferative crypt cells through
+  the unbound concentration, `arrest = k_inhib * fu * CP_DOXORUBICIN_NGML`, in the
+  Gall 2023 human epithelial model. Set to 0 outside the drug-exposure window. Reference
+  values observed: the Gall 2023 Simcyp profile for 75 mg/m2 intravenous doxorubicin
+  peaks near 2100 ng/mL and falls below the limit over about 12 days before the next
+  cycle. Specific scope; doxorubicin-specific. The drug-specific naming follows the
+  established `CP_<drug>_<units>` precedent. **Total, not unbound**: the consuming
+  model applies the unbound fraction itself, matching the companion mouse model (`Gall_2023_doxorubicin_mouse.R`),
+  where the doxorubicin plasma concentration is an internal ODE state and the effect
+  uses `fu * central`. Distinct from `CU_ASP8232` / `CU_DABIGATRAN_UM` (which store
+  the already-unbound concentration); keeping the total here lets one column serve
+  both the mouse-parallel structure and any future model that applies a different
+  protein-binding assumption. No doxorubicin population PK model producing this trajectory
+  is in the nlmixr2lib registry; users supply the deposited or their own simulated
+  profile.'
+gloss: canonical for time-varying total plasma doxorubicin concentration as a PD driver
+section: Drug exposure metrics

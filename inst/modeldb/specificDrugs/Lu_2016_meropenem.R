@@ -210,10 +210,10 @@ Lu_2016_meropenem <- function() {
     # 0.13 to 0.17 liter to reflect potential difference. During the
     # model-building process, 0.13 liter fit the data best, so the CSF
     # compartment volume was fixed to 0.13 liter.'
-    lvcsf <- fixed(log(0.13))
+    lv_csf <- fixed(log(0.13))
     label("CSF compartment volume (L)")
     # Table 2: V2 0.13 L, no bootstrap interval reported (fixed)
-    lqcsf <- log(0.010)
+    lq_csf <- log(0.010)
     label("Inter-compartmental clearance central <-> CSF (L/h)")
     # Table 2: Q1 0.010; bootstrap 0.010-0.010. Table 2's unit header reads
     # '(1/h)' but the Abstract states it as a clearance -- 'The central,
@@ -242,9 +242,9 @@ Lu_2016_meropenem <- function() {
     # log(0.224^2 + 1); Table 2 CL1 BSV 22.4%, bootstrap 17.3-26.5
     etalvc ~ 0.017274
     # log(0.132^2 + 1); Table 2 V1 BSV 13.2%, bootstrap 0-20.0
-    etalvcsf ~ 0.130919
+    etalv_csf ~ 0.130919
     # log(0.374^2 + 1); Table 2 V2 BSV 37.4%, bootstrap 0-71.4
-    etalqcsf ~ 0.537859
+    etalq_csf ~ 0.537859
     # log(0.844^2 + 1); Table 2 Q1 BSV 84.4%, bootstrap 50.0-104
     etalkp_csf ~ 0.144305
     # log(0.394^2 + 1); Table 2 PC BSV 39.4%, bootstrap 20.0-48.0
@@ -271,22 +271,22 @@ Lu_2016_meropenem <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    vcsf <- exp(lvcsf + etalvcsf)
-    qcsf <- exp(lqcsf + etalqcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
+    q_csf <- exp(lq_csf + etalq_csf)
     kp_csf <- exp(lkp_csf + etalkp_csf)
 
     # Concentrations (mg/L). States are amounts in mg.
     Cc <- central / vc # Fig. 1: concentration in the central compartment
     Cp <- peripheral1 / vp # Fig. 1: concentration in the peripheral compartment
-    Ccsf <- csf / vcsf # Fig. 1: concentration in the CSF compartment
+    Ccsf <- csf / v_csf # Fig. 1: concentration in the CSF compartment
 
     # Lu 2016 Results: 'The intercompartmental rate constants were defined as
     # K12 = Q1 x PC/V1, K21 = Q1/V2, and k20 = daily CSF drainage volume/24.'
     # K12 moves drug central -> CSF and K21 moves it CSF -> central; the
     # asymmetry introduced by PC is what makes Ccsf/Cc equilibrate at PC
     # rather than at 1.
-    k12csf <- qcsf * kp_csf / vc # Results: K12 = Q1 x PC / V1
-    k21csf <- qcsf / vcsf # Results: K21 = Q1 / V2
+    k12csf <- q_csf * kp_csf / vc # Results: K12 = Q1 x PC / V1
+    k21csf <- q_csf / v_csf # Results: K21 = Q1 / V2
 
     # Drainage clearance of the CSF compartment, in L/h, from the patient's
     # charted 24-hour drain volume in mL. Fig. 1 names this 'CL2, clearance of

@@ -1,0 +1,18 @@
+names:
+- STUDY_0059
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Theravance revefenacin Study 0059 (Lo 2021 "Study 1",
+  NCT03064113; n = 32 patients with moderate to severe COPD, single nebulized doses
+  of 350 and 700 ug in a four-period crossover), 0 = any other study in the pooled
+  analysis. Per-record (study-fixed) binary indicator.
+reference_category: 0 (the other two phase II studies 0091 and 0117 and the two phase
+  III studies 0126 and 0127).
+example_models: Lo_2021_revefenacin.R
+notes: Member of the `STUDY_<id>` auto-approve family; the id keeps the sponsor's
+  four-digit protocol number with its leading zero so it cannot be read as a generic
+  cohort count. Set to 0 when simulating the marketed product; the paper does not
+  attribute the effect to any patient characteristic.
+gloss: canonical for Lo 2021 revefenacin phase II Study 0059 cohort indicator
+section: Formulation / assay / study
