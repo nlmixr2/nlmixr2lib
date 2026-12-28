@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Holt 2022 bacterial prodrug Bacterial Advantage Heuristic QSP models ([doi:10.15252/msb.202110495](https://doi.org/10.15252/msb.202110495)) -- in vitro Escherichia coli DH5-alpha with an OmpT-activated antimicrobial-peptide prodrug and E. coli UTI89 with the thiomaltose-trimethoprim prodrug TM-TMP.
+- Add Momin 2022 intratumoral collagen-binding IL-2 fusion protein QSP model `Momin_2022_il2_mouse_qsp` ([doi:10.1038/s41467-021-27390-6](https://doi.org/10.1038/s41467-021-27390-6)) -- preclinical C57BL/6 mice bearing subcutaneous B16F10 melanoma flank tumors.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
