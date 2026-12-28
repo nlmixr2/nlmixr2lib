@@ -4964,6 +4964,8 @@ navbar:
         href: articles/Gutierrez_2012_doxycycline_dog.html
       - text: "Doxycycline dog sc (Gutierrez 2012)"
         href: articles/Gutierrez_2012_doxycycline_dog.html
+      - text: "Doxycycline donkey (Chapuis 2021)"
+        href: articles/Chapuis_2021_doxycycline_donkey.html
       - text: "Doxycycline duck ff20 (Li 2025)"
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
       - text: "Doxycycline duck ff40 (Li 2025)"
@@ -18198,6 +18200,7 @@ articles:
   - articles/Chanruang_2026_dolutegravir
   - articles/Chantharit_2019_voriconazole
   - articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta
+  - articles/Chapuis_2021_doxycycline_donkey
   - articles/Charles_2007_tafenoquine
   - articles/Chatelut_1999_interferon_alfa_2b
   - articles/Chatterjee_2016_pembrolizumab
