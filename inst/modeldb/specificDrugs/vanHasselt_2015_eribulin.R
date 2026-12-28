@@ -20,6 +20,8 @@ vanHasselt_2015_eribulin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lpsa0")
+
   compartmentData <- list(
     depot_kpd = list(
       analyte = "eribulin mesilate",
@@ -69,7 +71,7 @@ vanHasselt_2015_eribulin <- function() {
     lkel   <- fixed(log(6000));    label("K-PD elimination rate constant KP; per paper (1/day)") # van Hasselt 2015 Table 2: hKP = 6000 /day, marked '+' = FIXED in the table footnote. Paper Results: 'The optimal value of the drug exposure parameter (KP) was selected based on evaluation of different fixed values in the model. We selected a large value of 6,000 to allow for a nearly instantaneous dosing event.'
     lkd0   <- log(0.241);          label("Drug PSA inhibition rate KD0; the paper's unit string 'ng*h/L /day /day' is dimensionally the same when KD0*D has units 1/day with D in ng*h/mL (L/(ng*h*day))") # van Hasselt 2015 Table 2: hKD0 = 0.241 (RSE 32.6%)
     lkres  <- log(0.0113);         label("Drug-resistance development rate k_res; multiplies exp(-k_res*t) (1/day)") # van Hasselt 2015 Table 2: hk = 0.0113 (RSE 44.3%)
-    lkg    <- log(0.00879);        label("PSA first-order growth rate KG (1/day)") # van Hasselt 2015 Table 2: hKG = 0.00879 (RSE 12.6%)
+    lkgrow    <- log(0.00879);        label("PSA first-order growth rate KG (1/day)") # van Hasselt 2015 Table 2: hKG = 0.00879 (RSE 12.6%)
     lpsa0  <- log(23.2);           label("Baseline PSA at start of treatment; taxane-naive typical value (ng/mL)") # van Hasselt 2015 Table 2: hPSA0 = 23.2 ng/mL (RSE 16.5%)
 
     # Covariate-effect parameters from van Hasselt 2015 Table 2 (final-model
@@ -98,7 +100,7 @@ vanHasselt_2015_eribulin <- function() {
     # effects could be estimated for all model parameters, except for the
     # correlation between the drug effect parameter KD and PSA0, which
     # approached zero in the final obtained estimate.'
-    etalkd0 + etalkres + etalkg + etalpsa0 ~ c(
+    etalkd0 + etalkres + etalkgrow + etalpsa0 ~ c(
       log(1 + 1.273^2),
       0.802 * sqrt(log(1 + 1.273^2) * log(1 + 0.883^2)),    log(1 + 0.883^2),
       -0.293 * sqrt(log(1 + 0.537^2) * log(1 + 1.273^2)),  -0.111 * sqrt(log(1 + 0.537^2) * log(1 + 0.883^2)),   log(1 + 0.537^2),
@@ -124,7 +126,7 @@ vanHasselt_2015_eribulin <- function() {
     kel    <- exp(lkel)                                             # K-PD decay rate, fixed
     kd0    <- exp(lkd0   + etalkd0)  * (1 + PRIOR_TAXANE_DAYS / 720)^e_prior_taxane_days_kd0
     kres   <- exp(lkres  + etalkres)
-    kg     <- exp(lkg    + etalkg)
+    kgrow     <- exp(lkgrow    + etalkgrow)
     psa0   <- exp(lpsa0  + etalpsa0) * e_prior_taxane_psa0^PRIOR_TAXANE
 
     # K-PD drug-effect compartment depot_kpd (the paper's 'D'). Each dose event
@@ -143,7 +145,7 @@ vanHasselt_2015_eribulin <- function() {
     # time in days; treatment start is taken as t = 0 so exp(-k_res * t)
     # decays from 1 at study start, encoding progressive drug-resistance
     # development.
-    d/dt(PSA)   <- PSA * (kg - kd0 * exp(-kres * t) * depot_kpd)
+    d/dt(PSA)   <- PSA * (kgrow - kd0 * exp(-kres * t) * depot_kpd)
     PSA(0)      <- psa0
 
     PSA ~ prop(propSd)

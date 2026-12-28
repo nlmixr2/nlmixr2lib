@@ -65,7 +65,7 @@ collected here.
 | `lcl_met` (CLM/F) | 85.6 L/h | Table S2; Results text |
 | `lvc` (Vc/F) | 109 L | Table S2; Results text |
 | `lcl_renal_ac5asa` (CLRM/F) | 2.54 L/h | Table S2; Results text |
-| `lcl_nonren_ac5asa` (CLNRM/F) | 74.4 L/h | Table S2; Results text |
+| `lcl_nonrenal_ac5asa` (CLNRM/F) | 74.4 L/h | Table S2; Results text |
 | `lvc_ac5asa` (VcM/F) | 7.10 L | Table S2; Results text |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table S2 "~WT" rows; reference 70 kg from footnote a |
 | IIV variances (11 etas) | 0.181, 0.115, 0.412, 0.133, 0.0823, 0.0225 FIX, 2.72, 1.87, 0.256, 0.0225 FIX, 0.662 | Table S2 omega^2 column |

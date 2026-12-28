@@ -1,0 +1,644 @@
+---
+title: "Equine detection-time methodology models (Toutain 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Equine detection-time methodology models (Toutain 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Toutain_2010_iv1cmt_shortdt_horse")()$meta$reference`
+* Article: <https://doi.org/10.1111/j.2042-3306.2010.00028.x>
+
+Toutain (2010) asks how a veterinarian should turn a detection time (DT)
+published by the European Horserace Scientific Liaison Committee (EHSLC)
+into a withdrawal time (WT) for an individual horse. The DT is the time
+after the last dose at which the urine (or plasma) concentration of every
+horse in a small experiment has fallen below the confidential harmonised
+screening limit (HSL). The paper answers with Monte Carlo simulations of a
+hypothetical medication: there is no real drug, no horse was dosed, and no
+parameter was estimated.
+
+The disposition model is mono-exponential (Eq. 1), `C(t) = Yz exp(-lambda_z t)`,
+with the terminal slope and intercept written in terms of their physiological
+determinants:
+
+* Eq. 4: `lambda_z = CLplasma / Vz`
+* Eq. 5: `Yz = F x BW x Dose x Rss / Vz` (Rss = urine-to-plasma ratio,
+  BW = relative body weight)
+* Eq. 6: `DT = ln(Yz / HSL) / lambda_z`
+
+Two scenarios differ only in plasma clearance and are packaged as two files:
+
+| Model | CLplasma | Terminal half-life | Deterministic DT |
+|---|---|---|---|
+| `Toutain_2010_iv1cmt_shortdt_horse` | 20 mL/kg/h | 6.93 h | 62.15 h (HSL 0.1 ug/mL) |
+| `Toutain_2010_iv1cmt_longdt_horse` | 5 mL/kg/h | 27.7 h | 248.6 h (HSL 0.1), 340.7 h (HSL 0.01) |
+
+Both are encoded as a one-compartment model with an instantaneous input
+into `central`. The bioavailability `F` and the relative body weight act on
+the dose through `f(central)`, the plasma concentration is `Cc`, and the
+urine concentration is `Curine <- ratio_urine_central * Cc`. The DT is not a
+model output: it is computed below from the simulated urine concentration
+and an HSL.
+
+# Population
+
+There is no study population. The paper simulates 5000 virtual horses per
+scenario (Methods, p. 249) with Table 1 mean values: dose 2 mg/kg,
+bioavailability 0.5, Vz 200 mL/kg, Rss 10, and CLplasma 20 or 5 mL/kg/h. The
+four pharmacokinetic parameters are normally distributed (Discussion, p. 253)
+with a common CV swept over 10-50% (Table 2); 30% is the "default
+conservative value" for inter-horse variability (Discussion, p. 254) and is
+the CV encoded in both model files. The body weight on which the dose is
+calculated is drawn from a discrete uniform distribution between 80 and 120%
+of the true weight (Table 1), and enters the model as `WT_REL_PCT`.
+
+```{r population-meta}
+str(readModelDb("Toutain_2010_iv1cmt_shortdt_horse")()$meta$population, max.level = 1)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Mono-exponential decay `C(t) = Yz exp(-lambda_z t)` | -- | Eq. 1, p. 249 |
+| `kel <- cl / vc` | -- | Eq. 4, p. 249 |
+| `f(central) <- fcentral * WT_REL_PCT / 100`; `Curine <- ratio_urine_central * Cc` | -- | Eq. 5, p. 249 |
+| DT = `ln(Yz / HSL) / kel` (vignette) | -- | Eq. 6, p. 249 (printed with the ratio inverted; see deviations) |
+| `lcl` (short DT) | log(0.020 L/kg/h) | Table 1, CLplasma 20 mL/kg/h |
+| `lcl` (long DT) | log(0.005 L/kg/h) | Table 1, CLplasma 5 mL/kg/h |
+| `lvc` | log(0.200 L/kg) | Table 1, Vz 200 mL/kg |
+| `lfcentral` | log(0.5) | Table 1, F 0.5 |
+| `lratio_urine_central` | log(10) | Table 1, Rss 10 |
+| `etalcl`, `etalvc`, `etalfcentral`, `etalratio_urine_central` | 0.09 (normal, CV 30%) | Discussion pp. 253-254; Table 2 row CV 30 |
+| `WT_REL_PCT` | 100 nominal, discrete uniform 80-120 | Table 1, BW row; Fig. 1 legend |
+| Dose | 2 mg/kg | Table 1 footnote |
+| HSL | 0.1 and 0.01 ug/mL | Table 1 |
+
+# Shared helpers
+
+```{r helpers}
+mod_short <- readModelDb("Toutain_2010_iv1cmt_shortdt_horse")
+mod_long <- readModelDb("Toutain_2010_iv1cmt_longdt_horse")
+ui_short <- rxode2::rxode2(mod_short)
+ui_long <- rxode2::rxode2(mod_long)
+# Typical-value models; per-horse etas are supplied through `params` below.
+tv_short <- rxode2::zeroRe(ui_short)
+tv_long <- rxode2::zeroRe(ui_long)
+
+dose_nominal <- 2 # mg/kg, Table 1 footnote
+# h. Any post-dose time works for a mono-exponential decay; 1 h keeps the
+# fastest eliminators of the CV 50% cohorts well above the solver's atol.
+t_ref <- 1
+
+# One instantaneous dose at t = 0 plus observation records on the dosed
+# ODE state. `wt_rel` holds one WT_REL_PCT value per horse.
+make_events <- function(wt_rel, obs_times, amt = dose_nominal) {
+  n <- length(wt_rel)
+  dose_rows <- data.frame(
+    id = seq_len(n),
+    time = 0,
+    evid = 1L,
+    amt = rep_len(amt, n),
+    cmt = "central"
+  )
+  obs_rows <- expand.grid(id = seq_len(n), time = obs_times)
+  obs_rows$evid <- 0L
+  obs_rows$amt <- 0
+  obs_rows$cmt <- "central"
+  ev <- rbind(dose_rows, obs_rows[, names(dose_rows)])
+  ev$WT_REL_PCT <- wt_rel[ev$id]
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+# Eq. 6 evaluated from the ODE solution: the urine concentration decays at
+# kel from its value at t_ref, so it reaches the HSL at
+# t_ref + ln(Curine(t_ref) / HSL) / kel.
+detection_time <- function(sim, hsl) {
+  s <- sim[sim$time == t_ref, ]
+  stopifnot(nrow(s) > 0, !anyDuplicated(s$id))
+  t_ref + log(s$Curine / hsl) / s$kel
+}
+
+# Per-horse etas for a normal distribution with coefficient of variation
+# `cv`: parameter = mean * (1 + eta). A horse with any non-positive
+# parameter is redrawn, i.e. the joint distribution is truncated at zero
+# (see "Assumptions and deviations"). `rho` correlates CL and Vz.
+draw_etas <- function(n, cv, rho = 0) {
+  out <- matrix(NA_real_, n, 4)
+  todo <- seq_len(n)
+  while (length(todo) > 0) {
+    z <- matrix(stats::rnorm(length(todo) * 4), ncol = 4)
+    z[, 2] <- rho * z[, 1] + sqrt(1 - rho^2) * z[, 2]
+    out[todo, ] <- cv * z
+    todo <- todo[apply(out[todo, , drop = FALSE] <= -1, 1, any)]
+  }
+  data.frame(
+    id = seq_len(n),
+    etalcl = out[, 1],
+    etalvc = out[, 2],
+    etalfcentral = out[, 3],
+    etalratio_urine_central = out[, 4]
+  )
+}
+
+draw_wt_rel <- function(n) sample(80:120, n, replace = TRUE)
+
+solve_tight <- function(model, events, params = NULL) {
+  as.data.frame(rxode2::rxSolve(
+    model,
+    events = events,
+    params = params,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  ))
+}
+```
+
+# Deterministic detection times (Table 1, Fig. 1a)
+
+With every parameter at its mean and the dose given on the true weight
+(`WT_REL_PCT = 100`), Eq. 6 gives the point-estimate DTs of Table 1.
+
+```{r deterministic}
+ev_tv <- make_events(wt_rel = 100, obs_times = c(0, t_ref))
+sim_tv_short <- solve_tight(tv_short, ev_tv)
+sim_tv_long <- solve_tight(tv_long, ev_tv)
+
+det <- data.frame(
+  Scenario = c("CL 20 mL/kg/h", "CL 5 mL/kg/h", "CL 5 mL/kg/h"),
+  `HSL (ug/mL)` = c(0.1, 0.1, 0.01),
+  `Paper DT (h)` = c(62.146, 248.58, 340.69),
+  `Model DT (h)` = c(
+    detection_time(sim_tv_short, 0.1),
+    detection_time(sim_tv_long, 0.1),
+    detection_time(sim_tv_long, 0.01)
+  ),
+  check.names = FALSE
+)
+det$`Difference (h)` <- det$`Model DT (h)` - det$`Paper DT (h)`
+knitr::kable(det, digits = 3)
+
+# Deterministic: the paper prints the DTs to 0.01 h (62.146 h in Fig. 2).
+stopifnot(all(abs(det$`Difference (h)`) < 0.01))
+
+# The urine intercept Yz = F x Dose x Rss / Vz = 0.5 x 2 x 10 / 0.2 = 50 ug/mL
+# (Eq. 5); the t = 0 record follows the dose.
+yz <- sim_tv_short$Curine[sim_tv_short$time == 0]
+stopifnot(abs(yz / 50 - 1) < 1e-8)
+```
+
+# Stochastic detection times (Table 2, Fig. 2)
+
+The paper sweeps the CV of the four normal parameters from 10 to 50%. Here
+each CV level and scenario is a cohort of 200 virtual horses. The etas are
+drawn with R's own random-number generator and passed to the typical-value
+model through `params`, so the cohort is the same on every machine. Both
+HSLs of the long-DT scenario are evaluated on the same cohort.
+
+```{r table2-sim}
+set.seed(2010)
+n_horses <- 200
+cvs <- c(0.1, 0.2, 0.3, 0.4, 0.5)
+obs_cv <- c(0, t_ref)
+
+run_cohort <- function(model, cv, rho = 0) {
+  etas <- draw_etas(n_horses, cv, rho)
+  ev <- make_events(draw_wt_rel(n_horses), obs_cv)
+  solve_tight(model, ev, etas)
+}
+
+cohorts <- list()
+for (cv in cvs) {
+  cohorts[[paste0("short_", cv)]] <- run_cohort(tv_short, cv)
+  cohorts[[paste0("long_", cv)]] <- run_cohort(tv_long, cv)
+}
+# Table 2 row 30*: CL and Vz correlated (r = -0.5), short scenario only.
+cohorts[["short_corr"]] <- run_cohort(tv_short, 0.3, rho = -0.5)
+
+# The DT is computed from the ODE solution; confirm the solution is Eq. 1
+# with the Eq. 4 and Eq. 5 determinants, horse by horse.
+chk <- cohorts[["short_0.3"]]
+chk <- chk[chk$time == t_ref, ]
+closed_form <- chk$fcentral * chk$WT_REL_PCT / 100 * dose_nominal *
+  chk$ratio_urine_central / chk$vc * exp(-chk$kel * t_ref)
+# Same drawn parameters on both sides, so the difference is solver error only.
+stopifnot(max(abs(chk$Curine / closed_form - 1)) < 1e-6)
+```
+
+```{r table2-compare}
+paper_t2 <- tibble::tribble(
+  ~scenario, ~hsl, ~cv, ~P10, ~P20, ~P50, ~P80, ~P90,
+  "short", 0.1, "10", 52.02, 55.19, 61.87, 69.44, 73.91,
+  "short", 0.1, "20", 43.33, 48.94, 61.26, 77.42, 88.05,
+  "short", 0.1, "30", 35.03, 42.98, 60.43, 86.34, 106.45,
+  "short", 0.1, "30*", 30.99, 39.91, 60.38, 91.68, 117.06,
+  "short", 0.1, "40", 28.11, 37.13, 59.2, 96.36, 129.45,
+  "short", 0.1, "50", 23.06, 32.77, 57.87, 105.37, 151.21,
+  "long", 0.1, "10", 208.08, 220.76, 247.47, 277.75, 295.65,
+  "long", 0.1, "20", 173.32, 195.77, 245.03, 309.66, 352.21,
+  "long", 0.1, "30", 140.1, 171.84, 241.71, 345.37, 425.78,
+  "long", 0.1, "40", 112.04, 148.21, 236.00, 380.62, 500.96,
+  "long", 0.1, "50", 91.73, 129.89, 229.00, 409.46, 564.98,
+  "long", 0.01, "10", 284.98, 302.72, 339.64, 381.39, 405.95,
+  "long", 0.01, "20", 237.87, 269.2, 337.59, 426.76, 484.36,
+  "long", 0.01, "30", 192.37, 236.2, 333.49, 477.12, 591.07,
+  "long", 0.01, "40", 154.22, 203.95, 326.09, 521.06, 687.06,
+  "long", 0.01, "50", 125.4, 180.41, 318.50, 558.55, 772.39
+)
+
+sim_quantiles <- function(scenario, hsl, cv) {
+  key <- if (cv == "30*") "short_corr" else paste0(scenario, "_", as.numeric(cv) / 100)
+  sim <- cohorts[[key]]
+  if (is.null(sim)) stop("no simulated cohort for ", key)
+  q <- stats::quantile(detection_time(sim, hsl), c(0.1, 0.2, 0.5, 0.8, 0.9), names = FALSE)
+  stats::setNames(as.list(q), c("P10", "P20", "P50", "P80", "P90"))
+}
+
+sim_t2 <- paper_t2 |>
+  dplyr::select(scenario, hsl, cv) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(q = list(sim_quantiles(scenario, hsl, cv))) |>
+  tidyr::unnest_wider(q) |>
+  dplyr::ungroup()
+stopifnot(nrow(sim_t2) == nrow(paper_t2))
+
+t2 <- paper_t2 |>
+  dplyr::mutate(ratio_paper = P90 / P50) |>
+  dplyr::select(scenario, hsl, cv, P50_paper = P50, P90_paper = P90, ratio_paper) |>
+  dplyr::left_join(
+    sim_t2 |>
+      dplyr::mutate(ratio_sim = P90 / P50) |>
+      dplyr::select(scenario, hsl, cv, P50_sim = P50, P90_sim = P90, ratio_sim),
+    by = c("scenario", "hsl", "cv")
+  ) |>
+  dplyr::mutate(
+    pct_P50 = 100 * (P50_sim / P50_paper - 1),
+    pct_P90 = 100 * (P90_sim / P90_paper - 1)
+  )
+
+t2 |>
+  dplyr::mutate(scenario = ifelse(scenario == "short", "CL 20", "CL 5")) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "HSL (ug/mL)" = hsl,
+    "CV (%)" = cv,
+    "P50 paper (h)" = P50_paper,
+    "P50 model (h)" = P50_sim,
+    "P50 % diff" = pct_P50,
+    "P90 paper (h)" = P90_paper,
+    "P90 model (h)" = P90_sim,
+    "P90 % diff" = pct_P90,
+    "P90/P50 paper" = ratio_paper,
+    "P90/P50 model" = ratio_sim
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates Table 2 of Toutain 2010 (200 virtual horses per row; the paper used 5000). P90/P50 is recomputed from the printed percentiles. 30*: CL and Vz correlated, r = -0.5.")
+```
+
+The detection time scales as `ln(Yz / HSL) / kel`, so a mis-transcribed
+clearance or volume shifts the whole distribution by tens of percent. With
+200 horses per row the sampling error of a percentile is a few percent at
+CV 10% and grows with CV; at CV 50% the P90 of a 200-horse cohort falls within
++/-25% of its large-sample value in 95% of seeds (+/-50% in 99.9%). The checks therefore sit on the centre of the comparison:
+
+```{r table2-check}
+# The etas come from R's generator, so these values are the same on every
+# machine: realised median |P50 diff| 2.7%, max 12.0% (CV 50%), max |P90
+# diff| at CV <= 30% 9.0%. A 4-fold clearance error moves every DT 4-fold.
+stopifnot(
+  # P50 is robust to which horses land in the tails.
+  median(abs(t2$pct_P50)) < 5,
+  max(abs(t2$pct_P50)) < 15,
+  # P90 at CV <= 30%, where sampling error is moderate.
+  max(abs(t2$pct_P90[t2$cv %in% c("10", "20", "30")])) < 15,
+  # The uncertainty factor P90/P50 at the default CV of 30% (paper 1.76).
+  abs(median(t2$ratio_sim[t2$cv == "30"]) - 1.76) < 0.25
+)
+```
+
+The figure below reproduces Fig. 2: the DT distributions of the short-DT
+scenario at CV 10% (Fig. 2a, mean 62.5 +/- 8.5 h, P50 61.87 h, P90 73.91 h)
+and CV 30% (Fig. 2b, P50 60.63 h, P90 106.45 h).
+
+```{r fig2, fig.width = 7, fig.height = 3.5}
+fig2 <- dplyr::bind_rows(
+  data.frame(panel = "a: CV 10%", dt = detection_time(cohorts[["short_0.1"]], 0.1)),
+  data.frame(panel = "b: CV 30%", dt = detection_time(cohorts[["short_0.3"]], 0.1))
+)
+fig2 |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(
+    mean = mean(dt), sd = stats::sd(dt),
+    P50 = stats::median(dt), P90 = stats::quantile(dt, 0.9)
+  ) |>
+  knitr::kable(digits = 2)
+
+ggplot(fig2, aes(dt)) +
+  geom_histogram(binwidth = 4, boundary = 0, fill = "grey60", colour = "white") +
+  geom_vline(xintercept = 62.146, linetype = "dashed") +
+  facet_wrap(~panel) +
+  coord_cartesian(xlim = c(0, 200)) +
+  labs(
+    x = "Detection time (h)", y = "Horses",
+    caption = "Replicates Figure 2 of Toutain 2010. Dashed: deterministic DT 62.15 h."
+  ) +
+  theme_bw()
+```
+
+# Packaged-model simulation at the default CV of 30%
+
+The model files carry the default CV of 30% as `fixed()` omegas, so a plain
+`rxSolve()` draws the inter-horse variability with rxode2's own generator.
+The urine concentration-time profiles of 200 horses per scenario are shown
+with the two screening limits.
+
+```{r vpc-sim}
+rxode2::rxSetSeed(2010)
+obs_vpc_short <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 24, 36, 48, 60, 72, 96)
+obs_vpc_long <- c(0, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168, 240, 336, 504)
+wt_vpc <- draw_wt_rel(n_horses)
+vpc_short <- as.data.frame(rxode2::rxSolve(
+  ui_short,
+  events = make_events(wt_vpc, sort(unique(c(obs_vpc_short, t_ref)))),
+  returnType = "data.frame"
+))
+vpc_long <- as.data.frame(rxode2::rxSolve(
+  ui_long,
+  events = make_events(wt_vpc, sort(unique(c(obs_vpc_long, t_ref)))),
+  returnType = "data.frame"
+))
+vpc <- dplyr::bind_rows(
+  dplyr::mutate(vpc_short, treatment = "CL 20 mL/kg/h"),
+  dplyr::mutate(vpc_long, treatment = "CL 5 mL/kg/h")
+)
+
+dt_vpc <- data.frame(
+  treatment = rep(c("CL 20 mL/kg/h", "CL 5 mL/kg/h"), each = n_horses),
+  dt = c(detection_time(vpc_short, 0.1), detection_time(vpc_long, 0.1))
+)
+dt_vpc_summary <- dt_vpc |>
+  dplyr::group_by(treatment) |>
+  # A horse whose volume draw hit the model's 1e-6 floor (about 0.04% of
+  # draws) eliminates instantly and has no finite DT; it is dropped here.
+  dplyr::summarise(
+    P50 = stats::median(dt[is.finite(dt)]),
+    P90 = stats::quantile(dt[is.finite(dt)], 0.9)
+  ) |>
+  dplyr::mutate(P50_paper = c(60.43, 241.71), P90_paper = c(106.45, 425.78))
+knitr::kable(dt_vpc_summary, digits = 1, caption = "DT at HSL 0.1 ug/mL against Table 2, CV 30%.")
+
+# rxode2's draws depend on the thread count, so only the centre is checked;
+# a 4-fold clearance error moves the P50 by a factor of about 4.
+stopifnot(all(abs(dt_vpc_summary$P50 / dt_vpc_summary$P50_paper - 1) < 0.2))
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 3.5}
+vpc |>
+  dplyr::filter(!is.na(Curine), Curine > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Curine, 0.05),
+    p50 = stats::median(Curine),
+    p95 = stats::quantile(Curine, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue") +
+  geom_hline(
+    data = data.frame(hsl = c(0.1, 0.01), lt = c("dashed", "dotted")),
+    aes(yintercept = hsl, linetype = lt),
+    show.legend = FALSE
+  ) +
+  scale_linetype_identity() +
+  scale_y_log10() +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time (h)", y = "Urine concentration (ug/mL)",
+    caption = "Median and 90% interval, 200 horses per scenario. Lines: HSL 0.1 and 0.01 ug/mL."
+  ) +
+  theme_bw()
+```
+
+# Virtual EHSLC trials (Table 3)
+
+The EHSLC DT is the longest DT among the horses of one trial. The paper
+simulated 20 trials of 6, 8 and 10 horses at CV 30% and counted how often
+the trial DT reached the 90th, 80th, 70th and 60th percentiles of the
+population. Here the population percentiles come from the CV 30% cohort of
+the Table 2 replication, and the trials are drawn from the short-DT model
+(the paper reports identical results for both scenarios).
+
+Whatever the drug, the trial DT is the maximum of `n` independent draws, so
+it reaches the population quantile `p` with probability `1 - p^n`. The
+paper's counts can be checked against that expectation without simulation.
+
+```{r table3}
+pop_dt <- detection_time(cohorts[["short_0.3"]], 0.1)
+qs <- c(Q90 = 0.9, Q80 = 0.8, Q70 = 0.7, Q60 = 0.6)
+pop_q <- stats::quantile(pop_dt, qs, names = FALSE)
+
+set.seed(2011)
+n_trials <- 20
+trial_counts <- lapply(c(6, 8, 10), function(n) {
+  ev <- make_events(draw_wt_rel(n_trials * n), obs_cv)
+  sim <- solve_tight(tv_short, ev, draw_etas(n_trials * n, 0.3))
+  dt <- detection_time(sim, 0.1)
+  trial_dt <- tapply(dt, rep(seq_len(n_trials), each = n), max)
+  vapply(pop_q, function(q) sum(trial_dt >= q), numeric(1))
+})
+
+t3 <- data.frame(
+  quantile = rep(names(qs), 3),
+  horses = rep(c(6, 8, 10), each = 4),
+  paper = c(10, 15, 18, 20, 11, 17, 20, 20, 14, 18, 20, 20),
+  simulated = unlist(trial_counts)
+)
+t3$expected <- n_trials * (1 - qs[t3$quantile]^t3$horses)
+t3$lo99 <- stats::qbinom(0.005, n_trials, 1 - qs[t3$quantile]^t3$horses)
+t3$hi99 <- stats::qbinom(0.995, n_trials, 1 - qs[t3$quantile]^t3$horses)
+
+t3 |>
+  dplyr::rename(
+    "Quantile reached" = quantile,
+    "Horses per trial" = horses,
+    "Paper (of 20)" = paper,
+    "Simulated (of 20)" = simulated,
+    "Expected 20 x (1 - p^n)" = expected,
+    "99% lower" = lo99,
+    "99% upper" = hi99
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table 3 of Toutain 2010. The paper leaves Q60 blank for 8 and 10 horses; 20 of 20 is implied by Q70.")
+
+# Deterministic: the paper's own counts lie inside the 99% binomial range.
+stopifnot(all(t3$paper >= t3$lo99 & t3$paper <= t3$hi99))
+```
+
+# Dose versus half-life (Fig. 3)
+
+Fig. 3 illustrates why the dose matters far less than the terminal slope.
+Its control curve has the short-DT half-life (6.93 h) and starts at
+10 ug/mL; doubling the dose moves the DT from 46 to 53 h, whereas a 30%
+lower elimination rate constant (half-life 9.90 h) moves it to 65 h. The
+figure does not state the dose; an intercept of 10 ug/mL corresponds to
+0.4 mg/kg under Table 1's F, Rss and Vz (`Yz = 0.5 x 0.4 x 10 / 0.2`), and
+that dose is used here.
+
+```{r fig3, fig.width = 6, fig.height = 4}
+fig3_params <- data.frame(id = 1:3, lcl = log(c(0.020, 0.020, 0.020 * 0.7)))
+fig3_ev <- make_events(
+  wt_rel = rep(100, 3),
+  obs_times = sort(unique(c(seq(0, 110, by = 1), t_ref))),
+  amt = c(0.4, 0.8, 0.4)
+)
+fig3 <- solve_tight(tv_short, fig3_ev, fig3_params)
+fig3$curve <- factor(
+  fig3$id,
+  1:3,
+  c("Control, nominal dose", "Control, twice the dose", "30% lower kel")
+)
+
+fig3_dt <- data.frame(
+  curve = levels(fig3$curve),
+  `Half-life (h)` = log(2) / fig3$kel[fig3$time == t_ref],
+  `Paper DT (h)` = c(46, 53, 65),
+  `Model DT (h)` = detection_time(fig3, 0.1),
+  check.names = FALSE
+)
+knitr::kable(fig3_dt, digits = 2)
+# Deterministic; the paper rounds to whole hours (exact values 46.05,
+# 52.98 and 65.79 h).
+stopifnot(all(abs(fig3_dt$`Model DT (h)` - fig3_dt$`Paper DT (h)`) < 1))
+
+ggplot(fig3, aes(time, Curine, colour = curve)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1) +
+  scale_y_log10(limits = c(1e-4, 100)) +
+  labs(
+    x = "Time (h)", y = "Concentration (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 3 of Toutain 2010. Horizontal line: HSL 0.1 ug/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA check of the plasma profiles
+
+Non-compartmental analysis of the plasma profiles of the 200-horse cohorts
+recovers the terminal half-life and the plasma intercept. The paper prints
+the short-DT half-life (6.93 h, Fig. 3); the long-DT half-life (27.7 h) and
+the plasma intercept `F x Dose / Vz = 5 ug/mL` follow from Table 1 through
+Eqs. 4 and 5.
+
+```{r pknca}
+conc_df <- vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, id) |>
+  # Drop the numerically-zero tail of fast eliminators so the half-life fit
+  # does not follow integrator noise.
+  dplyr::filter(Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- data.frame(
+  id = rep(seq_len(n_horses), 2),
+  time = 0,
+  amt = dose_nominal,
+  treatment = rep(c("CL 20 mL/kg/h", "CL 5 mL/kg/h"), each = n_horses)
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("CL 20 mL/kg/h", "CL 5 mL/kg/h"),
+  cmax = c(5, 5),
+  half.life = c(6.93, log(2) * 200 / 5)
+)
+nca_tbl <- ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  params = c("cmax", "half.life"),
+  units = c(cmax = "ug/mL", half.life = "h")
+)
+knitr::kable(nca_tbl)
+```
+
+Both quantities are within 10% of the reference, the sampling error of a
+200-horse median at a combined CV of about 40%. The median simulated
+half-life sits a little above the typical value,
+because `Vz / CL` is a ratio of two normal variables whose median exceeds
+the ratio of the means.
+
+# Assumptions and deviations
+
+* **Normal, not log-normal, variability.** The paper states that clearance,
+  volume, bioavailability and urine-to-plasma ratio are normally distributed
+  (p. 253). The models therefore write each parameter as
+  `mean x (1 + eta)` with `eta ~ N(0, 0.09)` (CV 30%), which reproduces
+  Table 2 at CV 10-30%; the canonical log-normal form would give
+  P90/P50 = 1.64 rather than 1.76 at CV 30%.
+* **Non-positive draws.** A normal distribution with CV 30% gives a
+  non-positive value in about 0.04% of draws per parameter. The model files
+  floor each parameter at 1e-6 so that a direct `rxSolve()` never sees a
+  negative clearance, volume or ratio. The Table 2 replication instead
+  redraws any horse with a non-positive parameter (a zero-truncated normal),
+  because at CV 40-50% the floor puts too many horses into the lower tail
+  (with the floor, CV 50% gives P10 = 13 h against the paper's 23 h, while
+  the truncated normal gives 23 h); Crystal Ball evidently did not let these
+  parameters go negative. At the encoded CV of 30% the two treatments agree.
+* **CV sweep in the vignette.** Only the default CV of 30% is encoded in the
+  model files; the other CV levels of Table 2 are reproduced by supplying
+  etas through `params`.
+* **Correlated CL and Vz (Table 2, row 30\*).** The footnote reports the
+  correlation as "r2 = -0.5", which cannot be a squared correlation. A
+  correlation coefficient of -0.5 reproduces the row (P90/P50 about 1.96 in
+  large simulations against the printed 1.94), whereas r = -0.71
+  (r squared = 0.5) gives about 2.03, so r = -0.5 is used. The Discussion's
+  statement that the correlation "did not have any practical consequence"
+  conflicts with the row itself, which widens the P90 by 10%.
+* **Clearance unit.** The Table 1 row stub prints CLplasma in mL/kg/min. The
+  Table 1 footnote, Figs. 1-2 and Table 2 give mL/kg/h, and only mL/kg/h
+  reproduces the printed DTs (62.146 h), so mL/kg/h is used.
+* **Eq. 2, 3 and 6 as printed.** The equations print `ln(HSL / Yz)` without
+  a leading minus sign, which would give a negative DT. Every tabulated DT
+  equals `ln(Yz / HSL) / lambda_z`, which is used here.
+* **HSL units.** Table 1 and the Table 2 headings print the HSL in mg/mL
+  (the micro sign is lost); Fig. 1 and the Discussion give ug/mL, and only
+  ug/mL reproduces the printed DTs.
+* **P90/P50 misprints in Table 2.** For the long-DT scenario at HSL
+  0.01 ug/mL the printed ratio is 1.23 at CV 10% and 1.96 at CV 30%, while
+  the printed percentiles give 1.20 and 1.77. The comparison table
+  recomputes every ratio from the printed percentiles.
+* **Route.** The paper models only the terminal phase and names no route;
+  the dose enters `central` instantaneously, scaled by `F` and by
+  `WT_REL_PCT / 100`. Doses are in mg per kg of true body weight and
+  volumes in L/kg, so concentrations are in ug/mL.
+* **Relative body weight.** `WT_REL_PCT` is drawn as whole percentages from
+  80 to 120, the discrete uniform distribution of Table 1.
+* **Fig. 3 dose.** The dose behind Fig. 3 is not stated; 0.4 mg/kg is the
+  dose that gives the figure's 10 ug/mL intercept with Table 1's F, Rss and
+  Vz, and it reproduces the three DTs of the figure legend.
+* **Cohort size.** The paper simulated 5000 horses per scenario; this
+  article uses 200 per scenario and CV level, so its percentiles carry
+  sampling error of a few percent at low CV, and about 25% (95% range) for
+  the P90 at CV 50%.
+* **Table 3 population percentiles.** They are taken from a 200-horse
+  cohort rather than the paper's 5000 horses, and Q70 is not printed in
+  Table 2, so the paper's own population percentiles cannot be reused.

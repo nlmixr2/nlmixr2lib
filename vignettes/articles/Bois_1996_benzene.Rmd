@@ -72,10 +72,10 @@ population-SD column.
 | Element | Value (typical) | Source |
 |---|---|---|
 | Ventilation/perfusion ratio `vpr` | 1.7 | Table 2, VPR `exp(mu)` |
-| Flow coefficients `scfwp/scfpp/scff/scfbm/scfl` | 0.34 / 0.041 / 0.029 / 0.19 / 1.0 | Table 2 (per unit tissue mass) |
-| Volume coefficients `scvwp/scvf/scvbm/scvl` | 0.23 / 0.25 / 0.052 / 0.031 | Table 2 (fractions of LM; fat of WT) |
-| Blood/air partition `pba` | 9.65 | Table 2, Pba `exp(mu)` |
-| Tissue/blood partitions `pwp/ppp/pf/pbm/pl` | 1.0 / 1.7 / 19 / 7.67 / 1.8 | Table 2 |
+| Flow coefficients `q_rapidly_perfused_density/scfpp/scff/scfbm/scfl` | 0.34 / 0.041 / 0.029 / 0.19 / 1.0 | Table 2 (per unit tissue mass) |
+| Volume coefficients `fvol_rapidly_perfused/scvf/scvbm/scvl` | 0.23 / 0.25 / 0.052 / 0.031 | Table 2 (fractions of LM; fat of WT) |
+| Blood/air partition `pc_blood_air` | 9.65 | Table 2, Pba `exp(mu)` |
+| Tissue/blood partitions `pc_rapidly_perfused/ppp/pf/pbm/pl` | 1.0 / 1.7 / 19 / 7.67 / 1.8 | Table 2 |
 | Liver `Vmax` coefficient `scvmaxl` | 5.8 (`Vmax = scvmaxl*LM^0.7`) | Table 2, Vmaxl `exp(mu)` |
 | Marrow `Vmax` fraction `scvmaxbm` | 0.16 | Table 2, Vmaxbm `exp(mu)` |
 | Liver / marrow first-order rates `rkml/rkmbm` (= Vmax/Km) | 0.60 / 2.8 /min | Table 2, Kml / Kmbm `exp(mu)` |
@@ -116,7 +116,7 @@ sim_bz <- function(mod, times, wt, cexp, texp) {
   )
   as.data.frame(rxode2::rxSolve(
     mod, obs,
-    params = c(CEXP = cexp, TEXP = texp),
+    params = c(cexp = cexp, texp = texp),
     atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
   ))
 }
@@ -228,7 +228,7 @@ coh_obs <- do.call(rbind, lapply(seq_len(nsub), function(i) {
 }))
 coh <- as.data.frame(rxode2::rxSolve(
   bz, coh_obs,
-  params = c(CEXP = 0.001 * ppm_to_mgL, TEXP = 1e12),
+  params = c(cexp = 0.001 * ppm_to_mgL, texp = 1e12),
   atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
 ))
 

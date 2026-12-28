@@ -1,0 +1,14 @@
+names:
+- SNP_TTR_RS28933981
+type: binary
+scope: specific
+units: (binary)
+description: Binary germline indicator for the transthyretin variant rs28933981 (p.Thr139Met;
+  legacy mature-protein numbering T119M), a kinetically stabilising, disease-protective
+  TTR variant. 1 = variant carrier; 0 = wild-type TTR. Time-fixed per subject.
+reference_category: 0 (wild-type TTR).
+example_models: MethvenJeknic_2026_attrcm_qsp.R
+notes: Member of the auto-approving `SNP_<GENE>_<RSID>` family; rsID-to-protein mapping
+  verified against dbSNP. Mutually exclusive with `SNP_TTR_RS76992529`.
+gloss: canonical for TTR rs28933981 (p.Thr139Met, T119M) variant indicator
+section: COPD FEV1 meta-analysis columns

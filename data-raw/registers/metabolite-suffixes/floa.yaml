@@ -1,0 +1,19 @@
+names:
+- floa
+role: Florfenicol amine, the major metabolite of florfenicol and its regulatory marker
+  residue in cattle and swine edible tissues (tolerances are set on florfenicol amine).
+  Formed mole-for-mole from florfenicol in the liver in parent + metabolite PBPK models.
+source_aliases:
+- alias: FLOA
+  note: '`FLOA` (Chou 2022 Table 1), `FFA`.'
+  from: header
+- alias: FFA
+  note: '`FLOA` (Chou 2022 Table 1), `FFA`.'
+  from: header
+example_models:
+- Chou_2022_florfenicol_cattle_pbpk.R
+- Chou_2022_florfenicol_swine_pbpk.R
+notes: Spelled `floa` after the founding paper's own abbreviation rather than the
+  also-common `ffa`, which reads as free fatty acids.
+gloss: canonical florfenicol amine suffix
+section: Antibiotic combination drug suffixes

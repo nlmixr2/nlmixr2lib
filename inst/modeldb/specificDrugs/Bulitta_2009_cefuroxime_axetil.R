@@ -89,7 +89,7 @@ Bulitta_2009_cefuroxime_axetil <- function() {
     lvc     <- log(38.7);  label("Apparent central volume V/F (L)")                                                                        # Table 2 S-ADAPT mean: 38.7 (4.1% SE)
     lvmax   <- log(0.505); label("Maximum gastric-release rate Vmax0 expressed as a fraction of dose (1/h)")                               # Table 2 S-ADAPT mean: 0.505 (22% SE); multiplied by podo(stomach) inside model() so absolute Vmax (mg/h) is dose-proportional
     lkm     <- log(0.426); label("Michaelis constant Km for stomach release expressed as a fraction of dose (unitless)")                   # Table 2 S-ADAPT mean: 42.6% = 0.426 (39% SE); multiplied by podo(stomach) inside model() so absolute Km (mg) is dose-proportional
-    ltabs   <- log(9.34);  label("Absorption half-life T_abs from intestine to central (min)")                                              # Table 2 S-ADAPT mean: 9.34 min (15% SE); footnote f gives ka = ln(2) / (T_abs / 60) in 1/h
+    lthalf_abs   <- log(9.34);  label("Absorption half-life T_abs from intestine to central (min)")                                              # Table 2 S-ADAPT mean: 9.34 min (15% SE); footnote f gives ka = ln(2) / (T_abs / 60) in 1/h
     ltc50   <- log(1.61);  label("Time past meal at which Vmax changed by 50% TC50 (h)")                                                   # Table 2 S-ADAPT mean: 1.61 h (20% SE)
     lgtemax <- -0.762;     label("Lg_Emax: logit-transformed maximum fractional change in Vmax; transformed scale (unitless)")              # Table 2 S-ADAPT mean: -0.762 (31% SE); back-transform Emax = 10*exp(lgtemax)/(1+exp(lgtemax)) - 1 maps to (-1, 9) per 'Parameter variability and observation model'
     lhill   <- fixed(log(10)); label("Hill coefficient gamma for the time-dependent Vmax modulator (unitless)")                             # Table 2 footnote g: initial estimates 10-15; held fixed at 10 in the final fit to improve stability
@@ -110,7 +110,7 @@ Bulitta_2009_cefuroxime_axetil <- function() {
     # Row 5: Cov(T_abs,     .), Var(T_abs);
     # Row 6: Cov(TC50,      .), Var(TC50);
     # Row 7: Cov(Lg_Emax,   .), Var(Lg_Emax).
-    etalcl + etalvc + etalvmax + etalkm + etaltabs + etaltc50 + etalgtemax ~ c(
+    etalcl + etalvc + etalvmax + etalkm + etalthalf_abs + etaltc50 + etalgtemax ~ c(
       0.0393,
       0.0326,  0.0333,
       0.1143,  0.0877,  0.8100,
@@ -138,7 +138,7 @@ Bulitta_2009_cefuroxime_axetil <- function() {
     vc         <- exp(lvc     + etalvc)
     vmax0_frac <- exp(lvmax   + etalvmax)         # Vmax0 / dose (1/h)
     km_frac    <- exp(lkm     + etalkm)           # Km   / dose (unitless)
-    tabs       <- exp(ltabs   + etaltabs)         # absorption half-life from intestine (min)
+    tabs       <- exp(lthalf_abs   + etalthalf_abs)         # absorption half-life from intestine (min)
     tc50       <- exp(ltc50   + etaltc50)         # h
     lgtemax_i  <- lgtemax     + etalgtemax        # individual logit-transformed Emax
     hill       <- exp(lhill)                       # fixed at 10
