@@ -30,6 +30,8 @@ Hendriksen_2013_artesunate <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "artesunate", units = "mg", specimen = "plasma", verified = FALSE),
     central_dihydroart = list(analyte = "dihydroartemisinin", units = "mg", specimen = "plasma", verified = FALSE)

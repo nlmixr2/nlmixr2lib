@@ -1,0 +1,14 @@
+names:
+- prob_dose_adjustment
+role: Probability (0..1) that a patient experiences a treatment-emergent adverse event
+  leading to ANY dose adjustment -- dose reduction, dose interruption or early treatment
+  discontinuation, pooled into one endpoint -- in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Zuo_2024_enfortumab_dose_adjustment_adc.R
+- Zuo_2024_enfortumab_dose_adjustment_mmae.R
+notes: A probability output in `[0, 1]`. The union of `prob_dose_reduction`, `prob_dose_interruption`
+  and `prob_treatment_discontinuation`; use those narrower names when the source fits
+  the components separately.
+gloss: canonical adverse-event-driven dose-adjustment probability output
+section: Paper-specific PD-endpoint output states

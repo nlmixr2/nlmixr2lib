@@ -1,0 +1,26 @@
+names:
+- TUMTP_SM_ADVANCED
+type: binary
+scope: general
+units: (binary)
+description: 1 = advanced systemic mastocytosis (AdvSM, encompassing aggressive systemic
+  mastocytosis [ASM], systemic mastocytosis with an associated hematological neoplasm
+  [SM-AHN], and mast cell leukemia [MCL]), 0 = other population (e.g. indolent systemic
+  mastocytosis [ISM], gastrointestinal stromal tumor [GIST], or healthy volunteer).
+  Time-fixed per subject.
+reference_category: 0 = non-AdvSM population (in `FDA_2023_avapritinib.R`, ISM patients
+  and healthy volunteers carry `TUMTP_SM_ADVANCED = 0` and `TUMTP_GIST = 0`).
+source_aliases:
+- alias: AdvSM
+  note: '`AdvSM` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 53 and Table
+    55 (Applicant PopPK report Table 15).'
+  from: bullet
+example_models: FDA_2023_avapritinib.R
+notes: 'Member of the `TUMTP_<type>` family alongside `TUMTP_SM`, `TUMTP_SM_AHN`,
+  and `TUMTP_MAST_CELL_LEUK`. Distinct from `TUMTP_SM` (which denotes systemic mastocytosis
+  broadly, including indolent systemic mastocytosis [ISM]): `TUMTP_SM_ADVANCED` isolates
+  the advanced systemic mastocytosis subtypes (ASM, SM-AHN, MCL) from ISM, which behaves
+  like healthy volunteers in avapritinib population PK. Cross-reference `TUMTP_SM`
+  Notes.'
+gloss: canonical for advanced systemic mastocytosis tumor-type indicator
+section: Oncology

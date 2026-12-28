@@ -1,0 +1,33 @@
+names:
+- DIS_EDEMA
+type: binary
+scope: general
+units: (binary)
+description: '1 = clinical edema present (typical clinical definition: puffy face
+  and/or pitting peripheral edema), 0 = no clinical edema. Time-fixed per subject
+  in the typical popPK use-case (Han 2013), although time-varying use is permitted;
+  document per-model in `covariateData[[DIS_EDEMA]]$notes` whether the indicator is
+  fixed at PK-sampling onset or updated dynamically. Used as a binary co-condition
+  indicator on PK volume (most commonly) when third-space / extravascular fluid expansion
+  is expected to alter drug distribution.'
+reference_category: 0 (no clinical edema).
+source_aliases:
+- alias: OEDM
+  note: '`OEDM` (ordinal grade 0-3, dichotomised at grade > 0) -- used in `Standing_2018_ceftriaxone.R`
+    (Standing 2018 NONMEM stream `IF (OEDM > 0) WTC = WT * (1 + THETA(11))`; grade
+    0 maps to 0, grades 1-3 to 1).'
+  from: bullet
+- alias: EDEM
+  note: '`EDEM` -- used in `Han_2013_fluconazole.R` (Han 2013 Methods / Table 1 covariate
+    with values 0 = no edema, 1 = clinical edema by the paper''s puffy-face and leg-pitting
+    criterion; same orientation as the canonical).'
+  from: bullet
+example_models:
+- Han_2013_fluconazole.R
+- Standing_2018_ceftriaxone.R
+notes: Conceptually distinct from `DIS_HAE` (hereditary angioedema disease-state indicator)
+  -- `DIS_EDEMA` is a generic clinical-sign flag (e.g., burn-related capillary leak,
+  congestive heart failure, hypoalbuminemia) rather than a disease classification.
+  Distinct from a continuous fluid-balance / weight-gain column.
+gloss: canonical for clinical edema presence indicator
+section: Disease state (cross-population indicators)

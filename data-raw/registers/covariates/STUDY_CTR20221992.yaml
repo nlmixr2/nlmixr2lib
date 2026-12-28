@@ -1,0 +1,24 @@
+names:
+- STUDY_CTR20221992
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from CTR20221992, the multicentre, randomized, double-blind,
+  placebo-controlled phase III study of topical 0.5% timolol maleate gel three times
+  daily for 24 weeks in infants with proliferative superficial infantile hemangioma;
+  0 = record from any other study in the pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (the phase I healthy-adult study CTR20191402, relative bioavailability
+  fixed at 1).
+source_aliases:
+- alias: F1III
+  note: '`F1III` -- Li 2026 Table 1 row name for the study-specific relative bioavailability;
+    the dataset column name is not published.'
+  from: bullet
+example_models: Li_2026_timolol.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Sibling of `STUDY_CTR20202613`;
+  see that entry for why the indicator is also an infant-patient switch. This is the
+  study of the approved three-times-daily regimen, so it is the natural infant stratum
+  for a new simulation.
+gloss: canonical for the timolol maleate gel phase III infantile-hemangioma study
+  CTR20221992 indicator
+section: Formulation / assay / study

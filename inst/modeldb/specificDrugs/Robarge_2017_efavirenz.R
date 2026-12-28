@@ -115,13 +115,13 @@ Robarge_2017_efavirenz <- function() {
     lka     <- fixed(log(0.504))
     label("First-order absorption rate constant k_a (1/h)")  # Robarge 2017 Table 2: K_a = 0.504 1/h (fixed)
 
-    ltlag1  <- fixed(log(1.97))
+    ltlag  <- fixed(log(1.97))
     label("Absorption lag time prior to first-order absorption t_lag1 (h)")  # Robarge 2017 Table 2: t_lag1 = 1.97 h (fixed)
 
     ltlag2  <- fixed(log(0.445))
     label("Absorption lag time prior to zero-order absorption t_lag2 (h)")  # Robarge 2017 Table 2: t_lag2 = 0.445 h (fixed)
 
-    ldur2   <- fixed(log(0.675))
+    ld2   <- fixed(log(0.675))
     label("Duration of zero-order absorption into central D2 (h)")  # Robarge 2017 Table 2: D2 (duration of zero-order absorption) = 0.675 h (fixed)
 
     # ============================================================================
@@ -197,9 +197,9 @@ Robarge_2017_efavirenz <- function() {
 
     etalvc    ~ 0.101124  # var = 0.318^2 (Robarge 2017 Table 2: SD 0.318; %RSE 7.16)
     etalka    ~ 0.931225  # var = 0.965^2 (Robarge 2017 Table 2: SD 0.965; %RSE 7.72)
-    etaltlag1 ~ 0.073441  # var = 0.271^2 (Robarge 2017 Table 2: SD 0.271; %RSE 7.85)
+    etaltlag ~ 0.073441  # var = 0.271^2 (Robarge 2017 Table 2: SD 0.271; %RSE 7.85)
     etaltlag2 ~ 0.223729  # var = 0.473^2 (Robarge 2017 Table 2: SD 0.473; %RSE 7.53)
-    etaldur2  ~ 0.494209  # var = 0.703^2 (Robarge 2017 Table 2: SD 0.703; %RSE 6.83)
+    etald2  ~ 0.494209  # var = 0.703^2 (Robarge 2017 Table 2: SD 0.703; %RSE 6.83)
 
     # ============================================================================
     # Residual error.
@@ -247,9 +247,9 @@ Robarge_2017_efavirenz <- function() {
     #   V_p/F = V_p,TV * (FM/19)^1
     f1     <- expit(logitfdepot)           # F1 ~= 0.414 (fixed)
     ka     <- exp(lka     + etalka)
-    tlag1  <- exp(ltlag1  + etaltlag1)
+    tlag  <- exp(ltlag  + etaltlag)
     tlag2  <- exp(ltlag2  + etaltlag2)
-    dur2   <- exp(ldur2   + etaldur2)
+    d2   <- exp(ld2   + etald2)
 
     cl <- exp(ltvcl + etalcl) * (FFM / 56)^e_ffm_cl
     vc <- exp(lvc   + etalvc)
@@ -274,10 +274,10 @@ Robarge_2017_efavirenz <- function() {
 
     # ---- 5. Bioavailability and lag-time / duration assignments ---------------
     f(depot)     <- f1
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
     f(central)   <- 1 - f1
     alag(central) <- tlag2
-    dur(central) <- dur2
+    dur(central) <- d2
 
     # ---- 6. Observation and error model ---------------------------------------
     Cc <- central / vc

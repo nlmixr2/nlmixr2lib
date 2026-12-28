@@ -1,0 +1,39 @@
+names:
+- VISCERAL_ABDOMINAL_FAT
+type: continuous
+scope: specific
+units: cm^2
+description: 'Visceral abdominal fat area measured from a single computed-tomographic
+  (CT) slice at the L2 / L3 vertebral level (standard IVGTT / metabolic-imaging protocol;
+  Jensen et al. 1995). Captures the metabolically active visceral adipose-tissue depot
+  that drives insulin resistance independently of subcutaneous fat. Time-fixed at
+  baseline. Units: single CT slice. Document per-model via `covariateData[[VISCERAL_ABDOMINAL_FAT]]$units`
+  when a paper uses a different anatomical level (L3 / L4, L4 / L5) or a different
+  summary form (volumetric L1-L5 cm^3, MRI-derived).'
+source_aliases:
+- alias: VAF
+  note: '`VAF` -- universal abbreviation in the IVGTT / glucose-metabolism literature
+    (Denti 2010, Basu 2003, Basu 2006). The canonical column is `VISCERAL_ABDOMINAL_FAT`;
+    the source paper''s column name is recorded in `covariateData[[VISCERAL_ABDOMINAL_FAT]]$source_name`.'
+  from: bullet
+- alias: visceralfatarea
+  note: '`visceralfatarea` -- University of Michigan analytic-morphomics column (area
+    inside the fascia meeting fat-density thresholds -205 to -51 HU), reported in
+    mm^2 at L3 by Alikhani 2025; divide by 100 to supply cm^2.'
+  from: bullet
+example_models:
+- Denti_2010_glucoseMinimal.R
+- Alikhani_2025_gentamicin_tobramycin_bamor3.R
+notes: 'Reference: used with mean-centred linear-in-log form `log(SI) = log(SI_ref)
+  + theta * (VISCERAL_ABDOMINAL_FAT - ref)`. Reference values observed: 141.8 cm^2
+  / CT-slice (Denti 2010 Table 1 pooled-population mean across 204 healthy adults
+  aged 18-87). Specific scope because the value reported is tied to the imaging modality
+  (single-slice CT at L2 / L3 in the founding example). Volumetric CT, multi-slice
+  averages, and MRI-derived volumetric adiposity from future papers can ratify under
+  the same canonical with the assay method and units recorded per-model in `covariateData[[VISCERAL_ABDOMINAL_FAT]]$notes`.
+  Distinct from `BODYFAT_PCT` (whole-body adiposity fraction by DEXA) and from `FFM`
+  / `LBM` (fat-free mass / lean body mass). The H3-name uses underscores to preserve
+  readability; future authors may abbreviate the source column as `VAF` in their own
+  datasets and declare `source_name = "VAF"`.'
+gloss: canonical for visceral abdominal fat area from imaging
+section: Demographics

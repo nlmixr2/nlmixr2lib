@@ -76,7 +76,7 @@ Janssen_2023_docetaxel <- function() {
 
     # --- Drug-specific disposition constants --------------------------------
     fu_ref <- fixed(0.06); label("Unbound fraction in plasma at EGA = 0 (unitless)")               # Table 1: 94% protein binding (docetaxel binds AAG)
-    f_renal <- fixed(0.06); label("Fraction of total clearance that is renal (unitless)")          # Table 1, docetaxel column, CL_R = 6%
+    fe <- fixed(0.06); label("Fraction of total clearance that is renal (unitless)")          # Table 1, docetaxel column, CL_R = 6%
 
     # --- IIV (Table 1 reports CV% for CL, V1 and Q2 only) -------------------
     # omega^2 = log(CV^2 + 1)
@@ -123,7 +123,7 @@ Janssen_2023_docetaxel <- function() {
     vp20 <- exp(lvp2)
 
     # ---- Clearance during pregnancy (Eqs 5-13) -----------------------------
-    clr0 <- cl0 * f_renal
+    clr0 <- cl0 * fe
     clh0 <- cl0 - clr0
     clint0 <- -(clh0 * qhp0) / (clh0 * fu_ref - qhp0 * fu_ref)             # Eq 11, well-stirred rearrangement
     clint <- clint0 * cyp3a4 / 100                                         # Eq 12 with Eq 13 (CYP3A4 only; docetaxel Table 1)

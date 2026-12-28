@@ -73,7 +73,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 300,
+      default_value = 300,
       notes = paste(
         "Every flow and volume is a fraction of body weight and the metabolic,",
         "enterohepatic, biliary and urinary terms are per-kg constants scaled",
@@ -134,17 +134,17 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     label("Fraction of cardiac output to the rest of body QRestC (unitless)") # Table 2 QRestC = 1-QLC-QKC-QMC-QFC = 0.09
     hct <- fixed(0.378)
     label("Hematocrit Htc (unitless)") # Table 2 Htc 0.378 (0.046)
-    fv_blood <- fixed(0.0399)
+    fvol_blood <- fixed(0.0399)
     label("Blood volume as a fraction of body weight, Table 2 'Plasma' VPC (unitless)") # Table 2 VPC 0.0399 (0.0068)
-    fv_liver <- fixed(0.0122)
+    fvol_liver <- fixed(0.0122)
     label("Liver volume as a fraction of body weight VLC (unitless)") # Table 2 VLC 0.0122 (0.0018)
-    fv_kidney <- fixed(0.0021)
+    fvol_kidney <- fixed(0.0021)
     label("Kidney volume as a fraction of body weight VKC (unitless)") # Table 2 VKC 0.0021 (0.0005)
-    fv_muscle <- fixed(0.361)
+    fvol_muscle <- fixed(0.361)
     label("Muscle volume as a fraction of body weight VMC (unitless)") # Table 2 VMC 0.361 (0.1173)
-    fv_fat <- fixed(0.1218)
+    fvol_fat <- fixed(0.1218)
     label("Fat volume as a fraction of body weight VFC (unitless)") # Table 2 VFC 0.1218 (0.0506)
-    fv_remainder <- fixed(0.463)
+    fvol_remainder <- fixed(0.463)
     label("Rest-of-body volume as a fraction of body weight VRestC (unitless)") # Table 2 VRestC = 1-VPC-VLC-VKC-VMC-VFC = 0.463
 
     # ---------------------------------------------------------------
@@ -168,7 +168,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     label("Dissolution rate constant Kdisssc from the subcutaneous slow-release depot (1/h)") # Table 3 Kdisssc 0.005 (fitted)
     lka <- fixed(log(1.91))
     label("Intestinal absorption rate constant Kabs, small intestine to liver (1/h)") # Table 3 Kabs 1.9 (Yang 2019); figure and app code 1.91 (calibration used 0.4)
-    lkfec <- log(0.00876181)
+    lkfeces <- log(0.00876181)
     label("Faecal elimination rate constant Kunabs from the small intestine (1/h)") # Table 3 Kunabs 0.009 (fitted)
     lkreab <- log(0.138037)
     label("Enterohepatic reabsorption rate constant per kg KehcC, small intestine to liver (1/h/kg)") # Table 3 KehcC 0.13 (fitted)
@@ -238,17 +238,17 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     # default CV 30% (SD 0.027), log-normal: log(1 + (0.027/0.09)^2)
     etahct ~ fixed(0.002116)
     # Table 2 SD 0.046 on mean 0.378, normal: SD^2 = 0.046^2
-    etafv_blood ~ fixed(4.624e-05)
+    etafvol_blood ~ fixed(4.624e-05)
     # Table 2 SD 0.0068 on mean 0.0399, normal: SD^2 = 0.0068^2
-    etafv_liver ~ fixed(3.24e-06)
+    etafvol_liver ~ fixed(3.24e-06)
     # Table 2 SD 0.0018 on mean 0.0122, normal: SD^2 = 0.0018^2
-    etafv_kidney ~ fixed(2.5e-07)
+    etafvol_kidney ~ fixed(2.5e-07)
     # Table 2 SD 0.0005 on mean 0.0021, normal: SD^2 = 0.0005^2
-    etafv_muscle ~ fixed(0.0137593)
+    etafvol_muscle ~ fixed(0.0137593)
     # Table 2 SD 0.1173 on mean 0.361, normal: SD^2 = 0.1173^2
-    etafv_fat ~ fixed(0.00256036)
+    etafvol_fat ~ fixed(0.00256036)
     # Table 2 SD 0.0506 on mean 0.1218, normal: SD^2 = 0.0506^2
-    etafv_remainder ~ fixed(0.0192932)
+    etafvol_remainder ~ fixed(0.0192932)
     # default CV 30% (SD 0.1389), normal: SD^2 = 0.1389^2
     etalka_im ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
@@ -264,7 +264,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     # CV 30%, log-normal: log(1 + 0.3^2)
     etalka ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
-    etalkfec ~ fixed(0.0861777)
+    etalkfeces ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
     etalkreab ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
@@ -335,18 +335,18 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     # takes the fat flow and volume too (code `QRest1C`, `VRest1C`).
     q_remainder_floa <- q_co - q_liver - q_kidney - q_muscle
 
-    fv_blood_e <- fv_blood + etafv_blood
-    fv_blood_i <- min(max(fv_blood_e, fv_blood - 0.01333), fv_blood + 0.01333)
-    fv_liver_e <- fv_liver + etafv_liver
-    fv_liver_i <- min(max(fv_liver_e, fv_liver - 0.003528), fv_liver + 0.003528)
-    fv_kidney_e <- fv_kidney + etafv_kidney
-    fv_kidney_i <- min(max(fv_kidney_e, fv_kidney - 0.00098), fv_kidney + 0.00098)
-    fv_muscle_e <- fv_muscle + etafv_muscle
-    fv_muscle_i <- min(max(fv_muscle_e, fv_muscle - 0.2299), fv_muscle + 0.2299)
-    fv_fat_e <- fv_fat + etafv_fat
-    fv_fat_i <- min(max(fv_fat_e, fv_fat - 0.09918), fv_fat + 0.09918)
-    fv_remainder_e <- fv_remainder + etafv_remainder
-    fv_remainder_i <- min(max(fv_remainder_e, fv_remainder - 0.2722), fv_remainder + 0.2722)
+    fv_blood_e <- fvol_blood + etafvol_blood
+    fv_blood_i <- min(max(fv_blood_e, fvol_blood - 0.01333), fvol_blood + 0.01333)
+    fv_liver_e <- fvol_liver + etafvol_liver
+    fv_liver_i <- min(max(fv_liver_e, fvol_liver - 0.003528), fvol_liver + 0.003528)
+    fv_kidney_e <- fvol_kidney + etafvol_kidney
+    fv_kidney_i <- min(max(fv_kidney_e, fvol_kidney - 0.00098), fvol_kidney + 0.00098)
+    fv_muscle_e <- fvol_muscle + etafvol_muscle
+    fv_muscle_i <- min(max(fv_muscle_e, fvol_muscle - 0.2299), fvol_muscle + 0.2299)
+    fv_fat_e <- fvol_fat + etafvol_fat
+    fv_fat_i <- min(max(fv_fat_e, fvol_fat - 0.09918), fvol_fat + 0.09918)
+    fv_remainder_e <- fvol_remainder + etafvol_remainder
+    fv_remainder_i <- min(max(fv_remainder_e, fvol_remainder - 0.2722), fvol_remainder + 0.2722)
     fv_sum <- fv_blood_i + fv_liver_i + fv_kidney_i + fv_muscle_i + fv_fat_i + fv_remainder_i
     v_blood <- WT * fv_blood_i / fv_sum
     v_liver <- WT * fv_liver_i / fv_sum
@@ -371,7 +371,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     kdiss_im <- exp(lkdiss_im + etalkdiss_im)
     kdiss_sc <- exp(lkdiss_sc + etalkdiss_sc)
     ka <- exp(lka + etalka)
-    kfec <- exp(lkfec + etalkfec)
+    kfeces <- exp(lkfeces + etalkfeces)
     kreab <- exp(lkreab + etalkreab) * WT
     kmet <- exp(lkmet + etalkmet) * WT
     fu <- exp(lfu + etalfu)
@@ -435,7 +435,7 @@ Chou_2022_florfenicol_cattle_pbpk <- function() {
     r_urine_floa <- cl_renal_floa * cv_kidney_floa # code `Rurine1`
     r_abs <- ka * a_small_intestine # code `RabsSI = Kabs*ASI` (Eq S9)
     r_reab <- kreab * a_small_intestine # code `Rehc = Kehc*ASI` (Eq S11)
-    r_fec <- kfec * a_small_intestine # code `Rfeces = Kunabs*ASI`
+    r_fec <- kfeces * a_small_intestine # code `Rfeces = Kunabs*ASI`
 
     # =================================================================
     # ODEs (deposited GenPBPK.R $ODE; Supplementary Equations S1-S16)

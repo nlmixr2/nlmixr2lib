@@ -1,0 +1,23 @@
+names:
+- STUDY_LPS24H
+type: binary
+scope: specific
+units: (binary)
+description: 1 = albumin nanoparticles administered intravenously 24 h after the intraperitoneal
+  lipopolysaccharide challenge (the paper's "LPS 24 h" arm, exp 4); 0 otherwise. Cohort
+  indicator in the Kutumova 2024 four-experiment nanoparticle-biodistribution PBPK
+  analysis, selecting the LPS-24-h column of Table 1 for every organ's permeability
+  (PAC) and distribution (P) coefficient. The paper interprets this arm as partial
+  pulmonary recovery with persisting injury elsewhere (lung P falls from its 6-h peak
+  while splenic PAC keeps rising).
+reference_category: 0 (LPS-naive control cohort, exp 1 -- mice given nanoparticles
+  only, no LPS).
+example_models: Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+notes: Specific scope because the cohort is tied to the Kutumova 2024 murine LPS acute-lung-injury
+  protocol. Animal-level (time-fixed) indicator; mutually exclusive with `STUDY_LPS30M`
+  and `STUDY_LPS6H`. The optimisation constrained PAC to be non-decreasing from control
+  through this arm for the lungs, liver, spleen, and kidneys (section 2.8 equation
+  9), so a monotone PAC trend across the four indicators is a fitted constraint rather
+  than an emergent result.
+gloss: canonical for Kutumova 2024 ANP-24-h-after-LPS cohort indicator
+section: Formulation / assay / study

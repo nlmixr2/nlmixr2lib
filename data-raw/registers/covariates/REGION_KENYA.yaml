@@ -1,0 +1,24 @@
+names:
+- REGION_KENYA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Kenya, 0 = otherwise. Country-level enrollment
+  indicator for analyses that pool a Kenyan cohort with cohorts from other countries.
+reference_category: 0 (non-Kenyan subjects; the reference set varies per model --
+  in Centanni 2026 it is the Dutch cohort).
+source_aliases:
+- alias: NAT
+  note: '`NAT` (nationality, 0 = Dutch, 1 = Kenyan; Centanni 2026).'
+  from: header
+example_models:
+- Centanni_2026_vincristine.R
+- Verrest_2021_paromomycin.R
+notes: Specific scope, following the `REGION_TANZANIA` / `REGION_MOZAMBIQUE` pattern.
+  In Centanni 2026 the source column is nationality, but nationality, enrollment country
+  and study (the Dutch van de Velde 2020 trial versus the Kenyan CHAPATI study) coincide,
+  so the indicator also carries any between-study difference. The authors read the
+  Kenyan effects as population differences (CYP3A5, ABCB1 and CEP72 genotype frequencies,
+  transporter-mediated neuronal uptake) rather than geography as such.
+gloss: canonical for Kenya study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

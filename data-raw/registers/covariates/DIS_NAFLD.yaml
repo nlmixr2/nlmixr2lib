@@ -1,0 +1,26 @@
+names:
+- DIS_NAFLD
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has non-alcoholic fatty liver disease (NAFLD), including
+  presumed non-alcoholic steatohepatitis (NASH) where the source pools the two; 0
+  = otherwise (healthy participant, or a cohort without NAFLD such as a hepatic-impairment
+  study).
+reference_category: 0 (no NAFLD).
+source_aliases:
+- alias: PTST
+  note: '`PTST` -- Hughes 2025 Supplement Codes S1 and S2 (0 no impairment, 1-3 mild
+    / moderate / severe hepatic impairment, 4 NAFLD, 5 presumed NASH, 6 confirmed
+    NASH); derive `DIS_NAFLD = as.integer(PTST %in% c(4, 5))`.'
+  from: bullet
+example_models:
+- Hughes_2025_ervogastat.R
+- Hughes_2025_clesacostat.R
+notes: 'NAFLD is now named metabolic dysfunction-associated steatotic liver disease
+  (MASLD) and NASH metabolic dysfunction-associated steatohepatitis (MASH); the column
+  keeps the source papers'' term. Each model documents whether presumed or confirmed
+  NASH is pooled into the 1-level: Hughes 2025 pools presumed NASH (PTST 5) into one
+  estimate, and confirmed NASH (PTST 6) does not appear in its data.'
+gloss: canonical for non-alcoholic fatty liver disease patient indicator
+section: Disease state (cross-population indicators)

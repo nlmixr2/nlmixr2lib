@@ -1,0 +1,11 @@
+names:
+- prob_ksqlung_mcid
+role: Probability (0..1) that a patient's King's Sarcoidosis Questionnaire-Lung score
+  improves by at least 4 points from baseline (the validated sarcoidosis MCID, Baughman
+  2021) at the landmark visit, in a static landmark exposure-response logistic model.
+example_models: Walker_2023_efzofitimod_ksqlung_mcid.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. `mcid`
+  here means the validated 4-point KSQ-Lung threshold; the absolute score is the `ksqlung`
+  output and the baseline is the covariate `KSQ_LUNG_BL`.
+gloss: canonical probability of a KSQ-Lung improvement of at least 4 points output
+section: MBMA placebo / drug arm output compartments
