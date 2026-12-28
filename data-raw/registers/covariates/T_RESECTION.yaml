@@ -1,0 +1,26 @@
+names:
+- T_RESECTION
+type: continuous
+scope: general
+units: day
+description: Time at which the primary tumor is surgically removed, relative to model
+  time zero (in preclinical metastasis models, the day of orthotopic tumor implantation).
+  Time-fixed per subject. Used inside `model()` as `t >= T_RESECTION` to stop primary
+  tumor growth and metastatic seeding. Member of the auto-approved `T_<event>` family.
+source_aliases:
+- alias: resection_time
+  note: '`resection_time` -- Benzekry 2024 published Matlab code (`model_all_Su_log.m`,
+    `simulate_surgery_vs_NA_f.m`).'
+  from: bullet
+example_models: Benzekry_2024_sunitinib_mouse.R
+notes: 'Reference: set to a time beyond the simulation horizon for a subject whose
+  primary tumor is never removed. Reference values observed: day 34 or 38 after implantation
+  in the Benzekry 2024 experiments (Supplementary Table S1); days 27 to 45 in its
+  Figure 3 neoadjuvant-duration simulations. General scope: perioperative and neoadjuvant
+  oncology models in animals and patients need the resection time to switch off the
+  primary tumor. Distinct from `T_SURG_START` (start of a surgical procedure that
+  is a pharmacological stimulus, minutes) and from `T_SURG` (the duration of the operation,
+  hours). Days, not hours.'
+gloss: canonical for time of surgical resection of the primary tumor relative to model
+  time zero
+section: Surgical history / disease state

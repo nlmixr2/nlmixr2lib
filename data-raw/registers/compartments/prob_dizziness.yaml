@@ -1,0 +1,17 @@
+names:
+- prob_dizziness
+role: Probability that a patient reports dizziness (predominantly lightheadedness)
+  as a treatment-emergent adverse event at any point during a study. A per-subject
+  binary outcome modelled by logistic regression on drug exposure.
+example_models:
+- Knebel_2012_istradefylline_dizziness.R
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Cosson_2018_basimglurant_dizziness.R
+notes: A probability output in `[0, 1]`. Sibling of `prob_dyskinesia`, registered
+  alongside it from the same source paper, and following the `prob_<endpoint>` shape
+  founded by `prob_roc`. Constant in `time` for a given exposure, as for `prob_dyskinesia`.
+  The founding model exposes it with a small placeholder additive residual so the
+  nlmixr2 likelihood machinery accepts the forward-simulation model; the source analysis
+  maximises a Bernoulli likelihood on the observed 0/1 indicator.
+gloss: canonical dizziness adverse-event probability output
+section: Paper-specific PD-endpoint output states

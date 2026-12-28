@@ -121,7 +121,7 @@ build_kill_events <- function(C_drug, t_end = 24, by_h = 0.25) {
   data.frame(
     id            = 1L,
     time          = times,
-    Cenrofloxacin = C_drug,
+    CONC_ENROFLOXACIN_MGL = C_drug,
     amt           = 0,
     evid          = 0
   )
@@ -180,7 +180,7 @@ concentration-dependent PD pattern.
 
 Wen 2016 Figure 1 plots log10(CFU/mL) over 24 h for each isolate at the seven
 studied enrofloxacin concentrations. We reproduce the typical-value trajectory
-by simulating the packaged ODE at each `Cenrofloxacin` for 24 h.
+by simulating the packaged ODE at each `CONC_ENROFLOXACIN_MGL` for 24 h.
 
 ```{r figure-1, fig.height = 6.5}
 mult_levels <- c(0, 0.5, 0.75, 1, 2, 3, 5, 10)
@@ -192,7 +192,7 @@ simulate_isolate <- function(tag) {
   out <- do.call(rbind, lapply(seq_along(concs), function(i) {
     ev  <- build_kill_events(C_drug = concs[i])
     sim <- as.data.frame(rxode2::rxSolve(mod, events = ev,
-                                         keep = c("Cenrofloxacin")))
+                                         keep = c("CONC_ENROFLOXACIN_MGL")))
     sim$mic_mult  <- mult_levels[i]
     sim$mic_label <- meta$mic_label
     sim

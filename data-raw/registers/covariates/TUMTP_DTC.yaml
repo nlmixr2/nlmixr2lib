@@ -1,0 +1,38 @@
+names:
+- TUMTP_DTC
+type: binary
+scope: general
+units: (binary)
+description: 1 = differentiated thyroid cancer (DTC, i.e. papillary or follicular
+  thyroid carcinoma including their variants; in most modelling cohorts specifically
+  radioiodine-refractory DTC, RR-DTC), 0 = other tumor types or healthy subject. Time-fixed
+  per subject. Distinct from `TUMTP_MTC` (medullary thyroid carcinoma), which arises
+  from parafollicular C cells rather than the follicular epithelium and is a separate
+  disease entity; do not pool the two.
+reference_category: 0 = all other tumor types (per source paper; in Majid 2024 the
+  reference stratum is cancer patients with a solid tumor other than DTC, RCC or HCC,
+  obtained by setting `TUMTP_DTC`, `TUMTP_RCC`, `TUMTP_HCC` and `DIS_HEALTHY` all
+  to 0).
+source_aliases:
+- alias: DTC
+  note: '`DTC` (Majid 2024 Text S1 NONMEM flag derived from the study number: `IF
+    (STUD.EQ.303.OR.STUD.EQ.211.OR.STUD.EQ.201) DTC=1`).'
+  from: bullet
+- alias: TUMTYP
+  note: '`TUMTYP` (Majid 2024 Text S1 categorical column with levels 1 = DTC, 2 =
+    RCC, 3 = HCC, 4 = other solid tumor) -- decompose into `TUMTP_DTC = as.integer(TUMTYP
+    == 1)`.'
+  from: bullet
+- alias: TUM
+  note: '`TUM` / `POP` / `CANCER_TYPE` factor columns where one level is `DTC`, `RR-DTC`,
+    `papillary` or `follicular` thyroid cancer -- decompose identically.'
+  from: bullet
+example_models: Majid_2024_lenvatinib.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  / `TUMTP_RCC` decomposition pattern. Scope: general because DTC cohorts recur across
+  multikinase-inhibitor popPK analyses (lenvatinib, sorafenib, cabozantinib, vandetanib)
+  and thyroid-cancer PK/PD work. `Gupta_2016_lenvatinib.R` records its DTC cohort
+  only in `population$disease_state` because that model has no DTC covariate effect;
+  that is not an omission of this column.'
+gloss: canonical for differentiated thyroid cancer tumor-type indicator
+section: Oncology

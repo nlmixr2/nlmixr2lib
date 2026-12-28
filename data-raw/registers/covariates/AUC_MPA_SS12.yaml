@@ -1,0 +1,28 @@
+names:
+- AUC_MPA_SS12
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-subject area under the total plasma mycophenolic acid (MPA) concentration-time
+  curve from 0 to 12 h at steady state on twice-daily mycophenolate mofetil, supplied
+  as a data column and used as the exposure driver of an exposure-response model that
+  carries no PK layer. In the founding paper it is a maximum a posteriori Bayesian
+  estimate from a four-sample limited sampling strategy (pre-dose, 20 min, 1 h and
+  3 h) with a published paediatric population PK model as prior. Units: equivalently
+  `mg*h/L`. Document per model via `covariateData[[AUC_MPA_SS12]]$units`.'
+example_models:
+- Chen_2020_mycophenolic_acid_sledai_auc.R
+- Chen_2020_mycophenolic_acid_active_sle_auc.R
+notes: 'Reference: an uncentred exposure regressor. Reference values observed: median
+  40.6, range 12.6-170.8 `ug*h/mL` in 67 children with SLE (Chen 2020). Member of
+  the drug-suffixed `AUC_<DRUG>` family. **Distinct from `AUC_MPA`**, which is a DOSE-NORMALISED
+  MPA AUC in `mg*h/L per g MMF` used as a historical-exposure covariate on clearance;
+  supplying a dose-normalised value here would scale the driver by the gram dose.
+  The `_SS12` suffix names the 12 h steady-state interval, mirroring `AUC_MBV_SS24`;
+  a once-daily or 24 h MPA AUC should be registered separately. Record in each consuming
+  model whether the value is total or free MPA and the assay (immunoassays such as
+  EMIT read higher than HPLC or LC-MS/MS through cross-reactivity with the acyl-glucuronide
+  metabolite).'
+gloss: canonical for steady-state mycophenolic acid AUC over the 12 h twice-daily
+  dosing interval
+section: Drug exposure metrics

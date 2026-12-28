@@ -1,0 +1,33 @@
+names:
+- CONMED_ECULIZUMAB_BL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject was receiving eculizumab at study entry (complement C5-inhibitor
+  experienced); 0 = subject was eculizumab-naive at study entry. **Time-fixed** per
+  subject -- the value is frozen at baseline and does not change even if eculizumab
+  is later withdrawn or co-administered, which is what distinguishes it from the time-varying
+  sibling `CONMED_ECULIZUMAB`.
+reference_category: 0 (eculizumab-naive at baseline).
+source_aliases:
+- alias: BECU
+  note: '`BECU` -- Crass 2024 ESM Table 1 Hb and LDH control stream `$INPUT` column
+    ("baseline eculizumab").'
+  from: bullet
+- alias: PRIORC5I
+  note: '`PRIORC5I`, `BC5I`, `ECUBL` -- plausible alternative NONMEM `$INPUT` forms.'
+  from: bullet
+example_models:
+- Crass_2024_pegcetacoplan_ldh.R
+- Crass_2024_pegcetacoplan_hemoglobin.R
+- Cosson_2025_crovalimab.R
+- TerAvest_2024_pegcetacoplan.R
+notes: 'The `_BL` suffix follows the register''s established baseline-value convention
+  (`HGB_BL`, `TRAST_BL`, `PLAQUE_BL`, `INS_BL`,...) applied to a member of the auto-approved
+  `CONMED_<INN>` family. Register the pair whenever a source distinguishes prior/baseline
+  C5-inhibitor exposure from concurrent co-treatment; conflating them loses a real
+  modelling distinction (Crass 2024 estimates both, and they act on different parameters
+  with different signs of practical consequence). Scope: specific because the reference
+  category is defined by the source trial''s enrolment criteria.'
+gloss: canonical for eculizumab (complement C5 inhibitor) treatment status at baseline
+section: Concomitant / prior medication

@@ -1,0 +1,29 @@
+names:
+- or1855
+role: OR-1855, the pharmacologically inactive proximate metabolite of levosimendan.
+  It is formed when gut microbiota reduce levosimendan -- a minor route, about 5%
+  of the dose, the other 95% being conjugated via the glutathione pathway -- and it
+  is the obligate precursor of the active metabolite OR-1896, which polymorphic N-acetyltransferase-2
+  makes from it. Unlike the parent, whose elimination half-life is about 1 hour, OR-1855
+  is produced slowly and cleared slowly, with a half-life of 70-80 hours. Carries
+  `central_or1855`, the `Cc_or1855` observation, the `kel_or1855` elimination rate
+  constant, the `kicv_or1855` back-conversion rate constant, the `e_wt_kel_or1855`
+  covariate exponent and the `expSd_or1855` residual.
+source_aliases:
+- alias: M1
+  note: '`M1`, `kM1`, `keM1`, `METABO1` -- Bertin 2026 subscript notation in Table
+    2, Fig. 2 and the `$MODEL` block of the control stream, where the two metabolites
+    are numbered rather than named in parameter subscripts.'
+  from: bullet
+example_models: Bertin_2026_levosimendan.R
+notes: The token lowercases the compound's development code and drops the hyphen,
+  following the `m11` / `m1cis` convention for paper-designated metabolites and the
+  `deaq` / `cloca` convention of compressing a chemical name into a short token. The
+  leading `or` is the Orion Pharma code prefix, not an English word, and the digits
+  are part of the compound's identity rather than a chain index -- so this token is
+  NOT a member of the numbered `m<n>` family and must not be shortened to `m1`, which
+  is a generic per-paper designation that carries no cross-paper chemical meaning.
+  Pairs with [[or1896]]; a model that carries only one of the two still uses the specific
+  token.
+gloss: canonical OR-1855 levosimendan metabolite suffix
+section: Miscellaneous metabolite suffixes

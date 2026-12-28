@@ -1,0 +1,21 @@
+names:
+- fpg
+role: 'Fasting plasma glucose as a single-arm PD output, in mmol/L. Use for exposure-response
+  models whose endpoint is the clinical fasting measurement rather than a dynamically
+  modelled glucose pool: `fpg` is typically an algebraic direct effect of drug exposure
+  on a baseline, not a state with its own ODE. Distinct from `glucose`, which is the
+  dynamic endogenous plasma-glucose state of a turnover or glucose-insulin homeostasis
+  model with a mass-balance parameterisation. The un-suffixed base name of the existing
+  `fpg_placebo` / `fpg_drug` pair, which the MBMA arm-splitting convention uses when
+  a model carries separate placebo and drug arms of the same endpoint.'
+source_aliases:
+- alias: FPG
+  note: '`FPG` -- used in `Xiang_2025_tacrolimus_fpg.R` (Xiang 2025 Eq. 2).'
+  from: header
+example_models:
+- Xiang_2025_tacrolimus_fpg.R
+- Rambiritch_2016_glibenclamide_dose_fpg.R
+- Rambiritch_2016_glibenclamide_cpss_fpg.R
+- Koomen_2020_dapagliflozin_fpg.R
+gloss: canonical fasting plasma glucose output
+section: Endogenous metabolic species

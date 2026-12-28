@@ -1,0 +1,44 @@
+names:
+- AUCMIC_CEFQ
+type: continuous
+scope: specific
+units: h
+description: 'Cefquinome PK/PD index formed as an area under the concentration-time
+  curve divided by the MIC of the challenge isolate, supplied to an antibacterial
+  inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of
+  the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`); see the `AUCMIC_TYLO`
+  entry for the family''s ratio-versus-split rule. Distinct from `AUC_CEFQ`, which
+  carries an ABSOLUTE per-24-h-interval cefquinome serum exposure that the consuming
+  model then divides by its own `mic` parameter. Both cefquinome forms are registered
+  because the two source papers differ in whether a single strain MIC can stand as
+  the denominator: Gao 2025 reports one serum MIC for one isolate and so uses `AUC_CEFQ`
+  plus `mic`, whereas Wei 2026''s denominator is MIC(combine), which is not a fixed
+  strain property (see Notes). Units: equivalently `h*ug/mL` divided by `ug/mL`. Document
+  per-model via `covariateData[[AUCMIC_CEFQ]]$units` if a different exposure interval
+  or susceptibility unit is reported; the founding example uses a 72 h cumulative
+  AUC rather than a single dosing interval.'
+example_models:
+- Wei_2026_cefquinome_enrofloxacin_plasma_aucmic.R
+- Wei_2026_cefquinome_enrofloxacin_lung_aucmic.R
+- Chen_2024_cefquinome_pig_aucmic.R
+- Wei_2023_cefquinome_aucmic.R
+- Wei_2023_cefquinome_enrofloxacin_aucmic.R
+notes: 'Reference: set to 0 for the untreated blank-control record so the sigmoid
+  term vanishes and the predicted change reduces to the zero-exposure value `e0`.
+  Specific scope -- cefquinome-specific, and in the founding example tied to a 72
+  h cumulative-AUC convention rather than the 24 h interval convention of `AUC_CEFQ`,
+  `AUCMIC_TYLO` and `AUCMIC_TILM`. The ratio-carrying form was chosen because Wei
+  2026''s denominator is **MIC(combine)** -- the MIC of cefquinome measured by CAMH
+  broth microdilution in the presence of the average free enrofloxacin concentration
+  achieved over 72 h in that matrix -- which is a property of the enrofloxacin co-exposure
+  and dosing schedule rather than of the isolate, and which is **not constant across
+  the arms Wei 2026 fitted**. Reconstructing Table 5 from the non-compartmental Tables
+  3 and 4 recovers the denominator exactly: plasma MIC(combine) is 0.031 ug/mL for
+  all six arms (matching the paper''s own statement that it was 0.031 for both dosing
+  regimens), but lung MIC(combine) is 0.0168 ug/mL for the three single-dose arms
+  and 0.0085 ug/mL for the split-dose arms. Wei 2026 prints the lung pair rounded
+  as 0.017 and 0.008, and neither printed value reproduces its own Table 5. Splitting
+  the ratio into an absolute `AUC_CEFQ` divided by one fixed `mic` would therefore
+  bake in a denominator that is wrong for half the lung arms.'
+gloss: canonical for the cefquinome AUC/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics
