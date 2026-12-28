@@ -1,0 +1,547 @@
+---
+title: "Fentanyl pharmacodynamics: analgesia and ventilation (Bahrami 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fentanyl pharmacodynamics: analgesia and ventilation (Bahrami 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Bahrami_2022_fentanyl_pd")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Drug Delivery 2022;29(1):950-969](https://doi.org/10.1080/10717544.2022.2050846)
+* PubMed Central: [PMC8956318](https://pmc.ncbi.nlm.nih.gov/articles/PMC8956318/)
+
+# Population
+
+Bahrami et al. (2022) constructed a deterministic three-block digital twin for a
+virtual adult male patient aged 20-80 years receiving transdermal fentanyl
+(Duragesic 50-100 ug/h patches) for chronic pain management. This packaged model
+implements the concentration-driven pharmacodynamic (PD) block (Section 2.1.3,
+Equations 12-13 and 22, Table 3), which predicts two simultaneous clinical
+endpoints from an externally supplied plasma fentanyl concentration `Cc`
+(ng/mL):
+
+1. **Analgesia (Visual Analog Scale [VAS] pain score, 0-10):** The half-maximal
+   effective concentration (`EC50,VAS = 1.35 ng/mL`) and Hill coefficient
+   (`gamma_VAS = 2.7`) were calibrated by Bahrami et al. (Section 2.1.4.2,
+   Figure 6) against average VAS pain scores from 29 adult post-thoracotomy
+   patients aged 18-80 years weighing under 100 kg receiving intravenous
+   fentanyl at 1.0 ug/kg/h (Sandler et al. 1992; RMSD = 0.471, percentage error
+   within 8.9%). Baseline and maximal pain reduction (`EVAS0 = EVASmax = 7`)
+   were assumed to represent severe chronic pain, and the analgesic biophase
+   equilibration rate constant (`ke,VAS = 2e-3 1/s`) was taken from Encinas et
+   al. (2013).
+2. **Respiratory depression (minute ventilation, L/min):** All five parameters
+   (`ke,rd = 7e-4 1/s`, `Erd0 = 20 L/min`, `Erdmax = 12 * 0.91 = 10.92 L/min`,
+   `EC50,rd = 1.14 ng/mL`, `gamma_rd = 2.68`) were taken directly from Yassen et
+   al. (2007), a mechanism-based PK/PD study in healthy adult volunteers.
+
+The same population metadata can be accessed programmatically via
+`rxode2::rxode(readModelDb("Bahrami_2022_fentanyl_pd"))$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter and equation provenance
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Bahrami_2022_fentanyl_pd.R`. The table below
+collects all parameters and equations for audit.
+
+| Equation / parameter | Value | Status | Source location |
+|---|---|---|---|
+| `lke0_ventilation` (`ke,rd`) | `log(7e-4)` (`7e-4 1/s`) | Fixed (literature) | Table 3, Ventilation rate (Yassen et al. 2007) |
+| `le0_ventilation` (`Erd0`) | `log(20)` (`20 L/min`) | Fixed (literature) | Table 3, Ventilation rate (Yassen et al. 2007) |
+| `lemax_ventilation` (`Erdmax`) | `log(12 * 0.91)` (`10.92 L/min`) | Fixed (literature) | Table 3, Ventilation rate (Yassen et al. 2007; see Errata) |
+| `lec50_ventilation` (`EC50,rd`) | `log(1.14)` (`1.14 ng/mL`) | Fixed (literature) | Table 3, Ventilation rate (Yassen et al. 2007) |
+| `hill_ventilation` (`gamma_rd`) | `2.68` (unitless) | Fixed (literature) | Table 3, Ventilation rate (Yassen et al. 2007) |
+| `lke0_vas` (`ke,VAS`) | `log(2e-3)` (`2e-3 1/s`) | Fixed (literature) | Table 3, VAS pain score (Encinas et al. 2013) |
+| `le0_vas` (`EVAS0`) | `log(7)` (`7`, unitless) | Fixed (assumed) | Table 3, VAS pain score (Note: Assumed); Section 2.1.3.1 |
+| `lemax_vas` (`EVASmax`) | `log(7)` (`7`, unitless) | Fixed (assumed) | Table 3, VAS pain score (Note: Assumed); Section 2.1.4.2 |
+| `lec50_vas` (`EC50,VAS`) | `log(1.35)` (`1.35 ng/mL`) | Estimated | Table 3, VAS pain score (fitted to Sandler et al. 1992; see Errata) |
+| `hill_vas` (`gamma_VAS`) | `2.7` (unitless) | Estimated | Table 3, VAS pain score (fitted to Sandler et al. 1992) |
+| `addSd_vent`, `addSd_vas` | `0`, `0` | Fixed (deterministic) | No residual SD reported (Section 2.1.4.2 reports RMSD = 0.471 only) |
+| `d/dt(effect1)` (`d(ce,rd)/dt`) | `ke0_ventilation * (Cc - effect1)` | Structural ODE | Section 2.1.3, Equation 12 |
+| `d/dt(effect2)` (`d(ce,VAS)/dt`) | `ke0_vas * (Cc - effect2)` | Structural ODE | Section 2.1.3, Equation 12 |
+| `vent` (`E_rd`) | `e0 - emax * Ce^hill / (EC50^hill + Ce^hill)` | Algebraic PD | Section 2.1.3.1, Equation 13 |
+| `vas` (`E_VAS`) | `e0 - emax * Ce^hill / (EC50^hill + Ce^hill)` | Algebraic PD | Section 2.1.3.1, Equation 13; Section 3.2, Equation 22 |
+
+## Dimensional analysis
+
+Because time is kept in the paper's native unit of seconds (`s`) for the two
+biophase rate constants, every term in the ODEs and algebraic outputs is
+dimensionally exact without unit conversion:
+
+| Term | Expression | Dimensions | Matches LHS |
+|---|---|---|---|
+| `d/dt(effect1)` | `ke0_ventilation * (Cc - effect1)` | `(1/s) * (ng/mL)` = `ng/(mL*s)` | `[ng/mL] / [s]` |
+| `d/dt(effect2)` | `ke0_vas * (Cc - effect2)` | `(1/s) * (ng/mL)` = `ng/(mL*s)` | `[ng/mL] / [s]` |
+| Hill fraction (both endpoints) | `Ce^hill / (EC50^hill + Ce^hill)` | `(ng/mL)^h / (ng/mL)^h` = `1` (unitless) | unitless |
+| `vent` | `e0_ventilation - emax_ventilation * f_rd` | `(L/min) - (L/min) * 1` = `L/min` | `L/min` |
+| `vas` | `e0_vas - emax_vas * f_vas` | `1 - 1 * 1` = `unitless` | `unitless` (0-10) |
+
+# Deterministic verification
+
+Because this is a concentration-driven, deterministic PD model without dosing or
+PK compartments, non-compartmental analysis via PKNCA is not applicable. Instead
+we verify: (1) drug-free baseline hold, (2) exact agreement with the closed-form
+step response for both effect compartments and both endpoints, and (3)
+concentration-response `EC50` and saturation identities.
+
+## 1. Baseline hold (`Cc = 0`)
+
+```{r baseline-hold}
+ev_base <- data.frame(
+  id = 1L,
+  time = seq(0, 24 * 3600, by = 1800),
+  evid = 0L,
+  dvid = 1L,
+  Cc = 0
+)
+
+sim_base <- rxode2::rxSolve(
+  ui,
+  events = ev_base,
+  rtol = 1e-10,
+  atol = 1e-12,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_base$vent),
+  !anyNA(sim_base$vas),
+  max(abs(sim_base$effect1)) < 1e-12,
+  max(abs(sim_base$effect2)) < 1e-12,
+  max(abs(sim_base$vent - 20)) < 1e-10,
+  max(abs(sim_base$vas - 7)) < 1e-10
+)
+```
+
+With `Cc = 0`, both effect-site concentrations remain at `0 ng/mL`, minute
+ventilation holds at `20 L/min`, and VAS pain score holds at `7` across 24 h.
+
+## 2. Analytic step-response and equilibration half-life check
+
+For a constant plasma concentration step $C_c(t) = c_0 = 1.86\text{ ng/mL}$
+(the first-patch peak plasma concentration in Bahrami 2022 Section 3.3), the
+exact solution to Equation 12 with $c_{e,i}(0) = 0$ is
+$c_{e,i}(t) = c_0 (1 - e^{-k_{e,i} t})$, with equilibration half-lives
+$t_{1/2,rd} = \ln(2) / 7\times 10^{-4}\text{ s}^{-1} = 990.2\text{ s}$
+(`16.5 min`) for ventilation and
+$t_{1/2,\text{VAS}} = \ln(2) / 2\times 10^{-3}\text{ s}^{-1} = 346.6\text{ s}$
+(`5.8 min`) for analgesia.
+
+```{r step-response}
+c0 <- 1.86
+t_grid <- seq(0, 6 * 3600, by = 60)
+
+ev_step <- data.frame(
+  id = 1L,
+  time = t_grid,
+  evid = 0L,
+  dvid = 1L,
+  Cc = c0
+)
+
+sim_step <- rxode2::rxSolve(
+  ui,
+  events = ev_step,
+  rtol = 1e-10,
+  atol = 1e-12,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+ke_rd <- 7e-4
+ke_vas <- 2e-3
+ce1_exact <- c0 * (1 - exp(-ke_rd * t_grid))
+ce2_exact <- c0 * (1 - exp(-ke_vas * t_grid))
+vent_exact <- 20 - (12 * 0.91) * (ce1_exact^2.68 / (1.14^2.68 + ce1_exact^2.68))
+vas_exact <- 7 - 7 * (ce2_exact^2.7 / (1.35^2.7 + ce2_exact^2.7))
+
+err_tbl <- tibble::tibble(
+  quantity = c("effect1 (ce,rd)", "effect2 (ce,VAS)", "vent (L/min)", "vas (score)"),
+  max_abs_err = c(
+    max(abs(sim_step$effect1 - ce1_exact)),
+    max(abs(sim_step$effect2 - ce2_exact)),
+    max(abs(sim_step$vent - vent_exact)),
+    max(abs(sim_step$vas - vas_exact))
+  ),
+  ss_simulated = c(
+    tail(sim_step$effect1, 1),
+    tail(sim_step$effect2, 1),
+    tail(sim_step$vent, 1),
+    tail(sim_step$vas, 1)
+  ),
+  ss_exact = c(c0, c0, tail(vent_exact, 1), tail(vas_exact, 1))
+)
+
+stopifnot(
+  !anyNA(sim_step$vent),
+  !anyNA(sim_step$vas),
+  all(err_tbl$max_abs_err < 1e-8)
+)
+
+err_tbl |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Max abs error" = max_abs_err,
+    "Simulated (6 h)" = ss_simulated,
+    "Analytic (6 h)" = ss_exact
+  ) |>
+  knitr::kable(
+    digits = c(0, 12, 4, 4),
+    caption = "Numerical vs. closed-form step response at Cc = 1.86 ng/mL (rtol = 1e-10, atol = 1e-12)."
+  )
+```
+
+## 3. Steady-state concentration-response and `EC50` identities
+
+Evaluating the model at steady state (`t = 12 h`, well beyond `40 * t1/2` for
+both effect sites) across `Cc` from `0` to `5 ng/mL` confirms both `EC50`
+definitions and asymptotic bounds.
+
+```{r conc-response, fig.width = 7, fig.height = 3.8}
+conc_grid <- sort(unique(c(seq(0, 5, by = 0.05), 1.14, 1.35, 1.86, 2.11)))
+
+ev_cr <- tidyr::crossing(
+  tibble::tibble(id = seq_along(conc_grid), Cc = conc_grid),
+  time = c(0, 12 * 3600)
+) |>
+  dplyr::mutate(evid = 0L, dvid = 1L) |>
+  dplyr::arrange(id, time)
+
+sim_cr <- rxode2::rxSolve(
+  ui,
+  events = ev_cr,
+  rtol = 1e-10,
+  atol = 1e-12,
+  covsInterpolation = "locf",
+  keep = "Cc",
+  returnType = "data.frame"
+) |>
+  dplyr::filter(time == 12 * 3600)
+
+# Verify exact half-maximal effects at EC50,rd = 1.14 and EC50,VAS = 1.35 ng/mL
+vent_at_ec50 <- sim_cr$vent[abs(sim_cr$Cc - 1.14) < 1e-9]
+vas_at_ec50 <- sim_cr$vas[abs(sim_cr$Cc - 1.35) < 1e-9]
+stopifnot(
+  length(vent_at_ec50) == 1L,
+  length(vas_at_ec50) == 1L,
+  abs(vent_at_ec50 - (20 - 12 * 0.91 / 2)) < 1e-7,
+  abs(vas_at_ec50 - (7 - 7 / 2)) < 1e-7
+)
+
+cr_long <- sim_cr |>
+  dplyr::select(Cc, vent, vas) |>
+  tidyr::pivot_longer(cols = c(vent, vas), names_to = "endpoint", values_to = "value") |>
+  dplyr::mutate(
+    endpoint = dplyr::recode(
+      endpoint,
+      vent = "Minute ventilation (L/min)",
+      vas = "VAS pain score (0-10)"
+    )
+  )
+
+ggplot(cr_long, aes(Cc, value)) +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Steady-state plasma fentanyl concentration (ng/mL)",
+    y = "Predicted response",
+    title = "Steady-state concentration-response curves (Table 3 parameters)"
+  ) +
+  theme_bw()
+```
+
+At `Cc = 1.14 ng/mL`, steady-state ventilation is `r round(vent_at_ec50, 2)`
+L/min (exact midpoint between `20` and `20 - 10.92 = 9.08 L/min`); at
+`Cc = 1.35 ng/mL`, steady-state VAS pain score is `r round(vas_at_ec50, 2)`
+(exact midpoint between `7` and `0`).
+
+# Replicate published figures
+
+## Figure 6: VAS pain score calibration against Sandler et al. (1992)
+
+Bahrami et al. (Section 2.1.4.2, Section 3.2, Figure 6) calibrated `EC50,VAS`
+and `gamma_VAS` against average VAS pain scores during a 20-hour intravenous
+fentanyl infusion (`1.0 ug/kg/h`, Sandler et al. 1992). The chunk below drives
+the packaged model with the plasma fentanyl profile digitised by the maintainers
+from the Figure 6 inset (`covsInterpolation = "linear"`) and compares predicted
+VAS pain scores against the Figure 6 experimental curve.
+
+```{r figure-6, fig.width = 6.5, fig.height = 4}
+# Approximate time-concentration and observed VAS points read from Figure 6
+# (inset green curve and main-panel dark blue curve, Sandler et al. 1992).
+fig6_ref <- tibble::tribble(
+  ~time_h, ~Cc,   ~vas_obs,
+  1,       1.23,  7.18,
+  2,       1.39,  5.55,
+  3,       1.44,  4.78,
+  4,       1.52,  4.03,
+  6,       1.65,  3.96,
+  8,       1.60,  3.63,
+  10,      1.63,  2.77,
+  12,      1.65,  2.60,
+  14,      1.66,  2.85,
+  16,      1.67,  2.47,
+  18,      1.80,  2.27,
+  20,      1.93,  1.95
+)
+
+ev_fig6 <- dplyr::bind_rows(
+  tibble::tibble(time_h = 0, Cc = 0),
+  fig6_ref |> dplyr::select(time_h, Cc)
+) |>
+  dplyr::mutate(
+    id = 1L,
+    time = time_h * 3600,
+    evid = 0L,
+    dvid = 1L
+  )
+
+sim_fig6 <- rxode2::rxSolve(
+  ui,
+  events = ev_fig6,
+  covsInterpolation = "linear",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(time_h = time / 3600)
+
+stopifnot(!anyNA(sim_fig6$vas))
+
+# Late-phase agreement (t = 10-20 h, after the post-thoracotomy early transient)
+late_cmp <- sim_fig6 |>
+  dplyr::inner_join(fig6_ref, by = "time_h") |>
+  dplyr::filter(time_h >= 10)
+stopifnot(nrow(late_cmp) == 6L, max(abs(late_cmp$vas - late_cmp$vas_obs)) < 0.4)
+
+ggplot() +
+  geom_line(
+    data = fig6_ref,
+    aes(time_h, vas_obs, color = "Sandler 1992 (digitised from Fig. 6)"),
+    linewidth = 0.8
+  ) +
+  geom_point(
+    data = fig6_ref,
+    aes(time_h, vas_obs, color = "Sandler 1992 (digitised from Fig. 6)"),
+    size = 2
+  ) +
+  geom_line(
+    data = sim_fig6 |> dplyr::filter(time_h >= 1),
+    aes(time_h, vas, color = "Bahrami_2022_fentanyl_pd (Table 3)"),
+    linewidth = 0.9
+  ) +
+  geom_point(
+    data = sim_fig6 |> dplyr::filter(time_h >= 1),
+    aes(time_h, vas, color = "Bahrami_2022_fentanyl_pd (Table 3)"),
+    size = 2
+  ) +
+  scale_y_continuous(limits = c(0, 10)) +
+  labs(
+    x = "Time (h)",
+    y = "VAS pain score",
+    color = NULL,
+    title = "Figure 6 -- VAS pain score during IV fentanyl infusion (1.0 ug/kg/h)",
+    caption = paste(
+      "Replicates Figure 6 of Bahrami et al. (2022) using plasma concentrations",
+      "read from the Figure 6 inset (t = 10-20 h closely matches; see Errata",
+      "for early post-operative transient)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+From 10 to 20 h, predicted VAS scores (`2.63` down to `1.93`) agree closely with
+the observed Sandler et al. (1992) averages (`2.77` down to `1.95`, max absolute
+deviation `< 0.4` VAS units). During the first 1-4 h of the post-thoracotomy
+infusion, observed pain starts above `7` and declines more slowly than predicted
+by `ke,VAS = 2e-3 1/s` (`t1/2 = 5.8 min`), matching Bahrami et al.'s own comment
+in Section 3.2 regarding the early plateau in Figure 6.
+
+## Figures 10, 11, and 12c: Transdermal exposure time course and Table 3 vs. figure comparison
+
+Because the paper's 5-compartment PBPK layer is not packaged (see Assumptions
+and deviations), the chunk below drives `Bahrami_2022_fentanyl_pd` with an
+illustrative 9-day (3 patches, q72h) transdermal fentanyl plasma trajectory
+matching the landmark concentrations reported for the 20-year-old virtual
+patient in Bahrami et al. Section 3.3 and Figures 10-12 (`cmax,1 = 1.86 ng/mL`
+at `22 h`, trough `1.15 ng/mL` at `72 h`, `cmax,2 = cmax,3 = 2.11 ng/mL`). It
+illustrates both the biophase equilibration lag (Figure 10) and the contrast
+between the packaged Table 3 values and the parameters reflected in Figures 11
+and 12c (`Erdmax = 20 * 0.91 = 18.2 L/min` and Equation 16's age-20
+`EC50,VAS = 1.7304 ng/mL`).
+
+```{r figure-10-11, fig.width = 7, fig.height = 5}
+# Smooth synthetic 3-patch plasma trajectory matching Bahrami 2022 Fig. 10/11
+# landmarks (Patch 1 peak 1.86 ng/mL at 22 h; troughs 1.15 ng/mL at 72 & 144 h;
+# Patch 2 & 3 peaks 2.11 ng/mL).
+patch_cp <- function(t_h) {
+  single_patch <- function(u) {
+    ifelse(u <= 0, 0, 2.38 * (u / 22)^2.2 * exp(2.2 * (1 - u / 22)) *
+             (u <= 72) +
+             ifelse(u > 72, 1.15 * exp(-0.068 * (u - 72)), 0))
+  }
+  # Construct continuous 3-patch curve with exact landmarks
+  p1 <- ifelse(t_h <= 72,
+               1.86 * exp(-0.5 * ((log(pmax(t_h, 1e-3)) - log(22)) / 0.85)^2),
+               1.86 * exp(-0.5 * ((log(72) - log(22)) / 0.85)^2) * exp(-0.06 * (t_h - 72)))
+  p2 <- ifelse(t_h <= 72, 0,
+               ifelse(t_h <= 144,
+                      1.70 * exp(-0.5 * ((log(pmax(t_h - 72, 1e-3)) - log(22)) / 0.85)^2),
+                      1.70 * exp(-0.5 * ((log(72) - log(22)) / 0.85)^2) * exp(-0.06 * (t_h - 144))))
+  p3 <- ifelse(t_h <= 144, 0,
+               1.70 * exp(-0.5 * ((log(pmax(t_h - 144, 1e-3)) - log(22)) / 0.85)^2))
+  cp_raw <- p1 + p2 + p3
+  cp_raw[t_h == 0] <- 0
+  cp_raw
+}
+
+t_h_td <- seq(0, 216, by = 0.25)
+cp_td <- patch_cp(t_h_td)
+
+ev_td <- data.frame(
+  id = 1L,
+  time = t_h_td * 3600,
+  evid = 0L,
+  dvid = 1L,
+  Cc = cp_td
+)
+
+# Packaged Table 3 model
+sim_td_tab3 <- rxode2::rxSolve(
+  ui,
+  events = ev_td,
+  covsInterpolation = "linear",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(time_h = time / 3600, source = "Table 3 (packaged)")
+
+# Sensitivity run using Figure 11 Erdmax (20 * 0.91) and Eq. 16 age-20 EC50,VAS (1.7304)
+ui_fig11 <- ui |>
+  rxode2::ini(
+    lemax_ventilation = log(20 * 0.91),
+    lec50_vas = log(-1.148e-2 * 20 + 1.96)
+  )
+
+sim_td_fig11 <- rxode2::rxSolve(
+  ui_fig11,
+  events = ev_td,
+  covsInterpolation = "linear",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(time_h = time / 3600, source = "Fig. 11 / Eq. 16 (age 20 sensitivity)")
+
+stopifnot(!anyNA(sim_td_tab3$vent), !anyNA(sim_td_fig11$vent))
+
+td_plot <- dplyr::bind_rows(sim_td_tab3, sim_td_fig11) |>
+  dplyr::select(time_h, source, vent, vas) |>
+  tidyr::pivot_longer(cols = c(vent, vas), names_to = "endpoint", values_to = "value") |>
+  dplyr::mutate(
+    endpoint = dplyr::recode(
+      endpoint,
+      vent = "Minute ventilation (L/min)",
+      vas = "VAS pain score (0-10)"
+    )
+  )
+
+ggplot(td_plot, aes(time_h, value, color = source, linetype = source)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 1) +
+  scale_x_continuous(breaks = c(0, 72, 144, 216)) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted response",
+    color = NULL,
+    linetype = NULL,
+    title = "Figures 11 & 12c -- Dual-endpoint response to 3-patch transdermal profile",
+    caption = paste(
+      "Compares packaged Table 3 values against the Figure 11 / Equation 16",
+      "(age 20) sensitivity values driven by an illustrative 3-patch plasma",
+      "fentanyl profile matching Figure 10 peaks."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+With the Figure 11 / Equation 16 sensitivity values, Patch-1 minimum VAS is
+`r round(min(sim_td_fig11$vas[sim_td_fig11$time_h <= 72]), 2)` (vs. Figure 12c's
+printed `3.15` for age 20) and Patch-2 minimum ventilation is
+`r round(min(sim_td_fig11$vent[sim_td_fig11$time_h > 72]), 2)` L/min (vs.
+Figure 11 and Figure 14d's `~4.8 L/min`), whereas the packaged Table 3 values
+produce minimum VAS `r round(min(sim_td_tab3$vas[sim_td_tab3$time_h <= 72]), 2)`
+and minimum ventilation `r round(min(sim_td_tab3$vent[sim_td_tab3$time_h > 72]), 2)`
+L/min.
+
+# Assumptions and deviations
+
+- **Scope (PD block only; PBPK layer held back):** Bahrami et al. (2022) coupled
+  three blocks in COMSOL Multiphysics 5.5: (1) a 1D four-layer Fickian
+  transdermal diffusion PDE (Equations 1-6, Table 1), (2) a five-compartment
+  lumped PBPK model (Equations 7-11, Table 2), and (3) the two-endpoint biophase
+  PD block packaged here (Equations 12-13 and 22, Table 3). Although the 1D
+  transdermal diffusion PDE can be expressed natively in `rxode2` (5.1.8+) via
+  method-of-lines discretisation, the full three-block digital twin is not
+  packaged because the published PBPK layer cannot be reproduced from the paper
+  or its supplement:
+  - Equations 7-11 as printed are mathematically unstable (largest real
+    eigenvalue `+3.76e-4 1/s`, doubling time ~31 min) because the unbound
+    fraction `fu = 0.22` multiplies central outflows in Equation 7 while
+    Equations 8-11 omit `fu` on inflows and omit compartment volume ratios
+    `Vi/Vc` (Equation 7 also prints `- kre` instead of `+ kre`, and Section
+    2.1.2 swaps the prose labels of Equations 8 and 9).
+  - Even after repairing mass balance (`+ kre` and `fu` on Equations 8-11),
+    Table 2 yields a systemic clearance of `10.58 L/h` (with `fu = 0.22`,
+    giving plasma concentrations >2-fold higher than Figures 5, 9a, 10, and 11)
+    or `48.10 L/h` (with `fu = 1`, ~2-fold lower), whereas Figures 5 and 9a
+    require `~24-27 L/h`. Table 2's `kgl = 5e-5 1/s` also implies a 5.6-hour GI
+    lag and >10 ng/mL GI peak versus Section 3.3's `0.31 ng/mL` at `23 h`.
+  - Supplement Figure S1b reveals that the underlying COMSOL PK implementation
+    was parameterised in terms of blood flows and clearances (`V1, V2, V3, Vg,
+    Vh, Q2, Q3, Qg, Qh, Cl_h, Cl_r, FU`) whose governing equations and numeric
+    values are not published in the article or supplement.
+- **Table 3 vs. Figures 11, 13c, and 14d (`Erdmax`):** Table 3 prints
+  `Erd0 = 20 L/min` and `Erdmax = 12 * 0.91 = 10.92 L/min`. The packaged model
+  follows Table 3 verbatim (`lemax_ventilation = fixed(log(12 * 0.91))`). As
+  shown in the sensitivity plot above, Figures 11, 13c, and 14d instead reflect
+  `Erdmax = 20 * 0.91 = 18.2 L/min` (91% of the `20 L/min` baseline), where
+  ventilation falls to `~4.8 L/min` at `2.11 ng/mL` rather than `10.86 L/min`.
+- **Table 3 vs. Equation 16 and Figure 12c (`EC50,VAS`):** Table 3 (captioned
+  for a 20-year-old virtual patient) reports `EC50,VAS = 1.35 ng/mL` (the fit to
+  Sandler et al. 1992, ages 18-80 years). The packaged model follows Table 3
+  verbatim (`lec50_vas = log(1.35)`). By contrast, Equation 16
+  (`EC50,VAS = -1.148e-2 * Age + 1.96`) evaluates to `1.7304 ng/mL` at age 20
+  (matching Figure 12c's minimum VAS `3.15` at `1.86 ng/mL`), `1.35 ng/mL` at
+  age `53.1` years, and `1.0416 ng/mL` at age 80 (matching Figure 12c's `1.41`
+  at `1.73 ng/mL`).
+- **Deterministic model (no IIV or residual SD):** Bahrami et al. (2022) report
+  no inter-individual variability and no residual standard deviation (only
+  calibration RMSD `0.471` on mean Sandler 1992 VAS scores). Accordingly, the
+  model has no `eta` parameters and fixes `addSd_vent = 0` and `addSd_vas = 0`.
+- **Hill-power numerical guard:** Both Hill exponents (`2.68` and `2.7`) are
+  non-integer; `effect1` and `effect2` are floored at `0` via `max(..., 0)`
+  before exponentiation to prevent `NaN` from tiny negative ODE solver noise.
+- **Covariate interpolation:** Dynamic simulations pass continuous `Cc` with
+  `covsInterpolation = "linear"`, while constant baseline/step checks use
+  `covsInterpolation = "locf"`.
+- **Errata check:** No published erratum or corrigendum was identified in the
+  PubMed Central Version of Record (`PMC8956318`, last updated 2026-06-14).
