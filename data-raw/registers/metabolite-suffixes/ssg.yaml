@@ -1,0 +1,26 @@
+names:
+- ssg
+role: Sodium stibogluconate drug-name suffix for combination K-PD compartments and
+  rate constants (`depot_kpd_ssg`, `lkel_ssg`, `kel_ssg`) and for the paired drug-specific
+  linear kill slope (`lslope_ssg`, `slope_ssg`).
+source_aliases:
+- alias: SSG
+  note: '`SSG` (Verrest 2024 Table 2 `lambda_SSG` and throughout), `sodium stibogluconate`,
+    `Pentostam`.'
+  from: header
+- alias: lambda_SSG
+  note: '`SSG` (Verrest 2024 Table 2 `lambda_SSG` and throughout), `sodium stibogluconate`,
+    `Pentostam`.'
+  from: header
+- alias: Pentostam
+  note: '`SSG` (Verrest 2024 Table 2 `lambda_SSG` and throughout), `sodium stibogluconate`,
+    `Pentostam`.'
+  from: header
+example_models: Verrest_2024_leishmania.R
+notes: Abbreviated rather than full-name form -- an intentional exception to the `sunitinib`
+  / `irinotecan` full-INN preference. "SSG" is the universal designation for this
+  pentavalent-antimonial in the leishmaniasis clinical and modelling literature (including
+  the source paper, which never spells the name out after first use), and `sodiumstibogluconate`
+  has no precedent in any register or published model.
+gloss: canonical sodium stibogluconate K-PD drug-name suffix
+section: K-PD virtual drug compartments

@@ -1,0 +1,22 @@
+names:
+- CONC_FAVIPIRAVIR_UM
+type: continuous
+scope: specific
+units: uM
+description: Favipiravir concentration in the incubation medium, taken to equal the
+  free concentration. Distinct from a state-derived plasma concentration (`Cc`) and
+  from the `CP_<drug>` plasma-PD-driver family.
+example_models: Pertinez_2021_favipiravir_mdck.R
+notes: 'Reference: continuous; the reference is read from the model equations. N/a
+  -- enters the formation flux `kin x CONC_FAVIPIRAVIR_UM`, where `kin = kin_intercept
+  + kin_slope x ln(CONC_FAVIPIRAVIR_UM)` is referenced to 1 uM; Values observed: 32,
+  100, 320 and 1000 uM for 24 h, then 0 (Pertinez 2021 Methods, data of Smee et al.).
+  Time-varying: the nominal medium concentration (32, 100, 320 or 1000 uM in Smee
+  et al.) from time 0 until the 24 h medium wash/replace, then 0 (blank medium). The
+  medium concentration is treated as constant during incubation because well under
+  1 percent of the favipiravir is converted (Methods). Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family, with the full INN token as in `CONC_MEROPENEM_MGL`.
+  The nominal medium concentration is taken as the free concentration (10 percent
+  FBS, low protein binding).'
+gloss: canonical for favipiravir concentration in the incubation medium
+section: Drug exposure metrics

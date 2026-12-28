@@ -1,0 +1,9 @@
+names:
+- 4ohdcf
+role: 4-hydroxydiclofenac, the CYP2C9-mediated hydroxylation metabolite of diclofenac.
+example_models: Park_2025_diclofenac_invitro.R
+notes: The digit-initial suffix is fine because the convention check matches `endsWith(name,
+  "_<metab>")` rather than treating the suffix as an R identifier (same precedent
+  as `4ohctx`, `3oh`, `7ohmtx`).
+gloss: canonical 4-hydroxydiclofenac suffix
+section: Per-paper additions (2026-05-28 naming audit)

@@ -1,0 +1,21 @@
+names:
+- zeta
+type: paper-named-param
+role: 'Dimensionless multiplier that ties one endpoint''s Stein decay-rate constant
+  to a second, jointly-modeled endpoint''s decay-rate constant, so the two biomarkers
+  share a single underlying treatment-response process rather than decaying independently.
+  Founding use: `kse_ctdna = zeta * kse` in Ribba 2022 Eq. 2, coupling the ctDNA decay
+  rate to the tumor-size (sum-of-longest-diameters) decay rate. `zeta > 1` means the
+  ctDNA signal falls faster than tumor size. Inside `model` the bare name is `zeta`;
+  the log-transformed `lzeta` form is used in `ini` because the multiplier is strictly
+  positive, with IIV `etalzeta`.'
+example_models: Ribba_2022_ctdna_sld_joint.R
+notes: 'Distinct from `frac` (a bounded 0-1 fraction of a pool) and from `alfm` (a
+  mixture-model mixing proportion): `zeta` is an unbounded positive ratio between
+  two rate constants of the same dimension, and is the identifiable free parameter
+  of a joint fit whose remaining structural parameters are held at their single-endpoint
+  values. Use this canonical for any joint-biomarker model that couples two endpoints
+  through a shared rate constant scaled by an estimated factor; if a future model
+  needs more than one such link, suffix by the linked endpoint (`zeta_<endpoint>`).'
+gloss: canonical cross-endpoint decay-rate link
+section: Paper-named mechanistic parameters

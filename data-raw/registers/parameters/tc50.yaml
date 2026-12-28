@@ -1,0 +1,29 @@
+names:
+- tc50
+type: paper-named-param
+role: Exposure at which a logistic exposure-toxicity or exposure-response model gives
+  a probability of 0.5, in the centred form `prob_<endpoint> <- expit(logit_slope
+  * (<EXPOSURE> - tc50))`. Linear scale, in the units of the exposure covariate (`mg*h/L`
+  for an AUC, `mg/L` for a Cmax), so the printed value is carried in `ini()` unchanged.
+  Pairs with `logit_slope`.
+source_aliases:
+- alias: TC50
+  note: '`TC50` -- Pais 2026 Results and Figure 5 legend ("toxic concentration 50").'
+  from: bullet
+example_models:
+- Pais_2026_cefepime_seizure_aucplasma_rat.R
+- Pais_2026_cefepime_seizure_auccortex_rat.R
+- Pais_2026_cefepime_seizure_cmaxcortex_rat.R
+- Pais_2026_cefepime_seizure_auchippocampus_rat.R
+- Pais_2026_cefepime_seizure_cmaxhippocampus_rat.R
+notes: 'Use the centred form when the source reports the 50%-probability exposure
+  as its result. When it reports an intercept and a slope (`logit = b0 + b1 * exposure`),
+  keep the intercept form of the `Fukae_2024_valemetostat_*.R` family (`logit_ref`
+  plus `e_<cov>_logit`) instead of converting. Distinct from the time-to-half-effect
+  `tc50` / `ltc50` of a time-varying Emax (`Bulitta_2009_cefuroxime_axetil.R`, `Almquist_2022_anifrolumab.R`),
+  which is a time in hours: the units in the `label()` tell the two apart. Distinct
+  from `lauc50` / `auc50`, the midpoint of an Emax term rather than of a logistic
+  probability.'
+gloss: canonical exposure at a 50% modelled probability in a centred logistic exposure-response
+  model
+section: Paper-named mechanistic parameters

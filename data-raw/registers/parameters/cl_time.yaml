@@ -1,0 +1,7 @@
+names:
+- cl_time
+type: bare-pk
+role: Bare counterpart of `lcl_time`. Time-decay component of a time-varying clearance
+  decomposition.
+gloss: canonical bare time-varying clearance arm
+section: Bare structural PK parameters

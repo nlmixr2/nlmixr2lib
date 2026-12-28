@@ -1,0 +1,21 @@
+names:
+- opioid_use
+role: Binary observation of past-week illicit opioid use in opioid-use-disorder exposure-response
+  models, used as the categorical observation variable of a logistic model, `opioid_use
+  ~ c(prob_opioid_abstinence)`. In Lohmer 2026 a week counts as abstinent only when
+  both the urine drug screen and the self-report (Timeline Followback) are negative
+  for opioids.
+source_aliases:
+- alias: 'Y'
+  note: '`Y` -- Lohmer 2026 Supplementary Material (''opioid use status ... 0 (no
+    opioid use) or one (opioid use)'').'
+  from: header
+example_models: Lohmer_2026_buprenorphine_opioidUse.R
+notes: '**rxode2 category 1 is abstinence (the paper''s Y = 0) and category 2 is opioid
+  use (Y = 1)**, so the listed probability is `prob_opioid_abstinence`; a dataset
+  coding Y as 0/1 must add 1 before fitting. Spelled out rather than abbreviated,
+  following the maintainers'' new-canonical policy. The urine-plus-self-report definition
+  is source-specific: record in each model whether a missing urine screen counts as
+  use.'
+gloss: canonical binary weekly opioid-use observation
+section: Abuse-liability and opioid-withdrawal clinical scores

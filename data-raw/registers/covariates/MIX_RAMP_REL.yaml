@@ -1,0 +1,40 @@
+names:
+- MIX_RAMP_REL
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator for which slow-release
+  kinetics a long-acting depot follows in a subject. 1 = the slow-release depot empties
+  with a first-order rate constant that grows linearly with time after the first dose,
+  `k(t) = ka_slope * t`; 0 = the slow-release depot empties with a constant first-order
+  rate `ka_slow`. Not a measured clinical covariate -- the assignment is the per-subject
+  latent-class index from a NONMEM `$MIXTURE` block. Time-fixed per subject. The dichotomy
+  concerns the SLOW release route only; a fast first-order route running in parallel
+  is shared by both classes.
+reference_category: 0 (constant first-order slow release). In the founding Snelder
+  2019 EC403 cohort this is the 40.8% class.
+source_aliases:
+- alias: POP
+  note: '`POP` / `IPOP` -- NONMEM `$MIXTURE` class index in the Snelder 2019 Supplement
+    4 control stream, where `SLP` takes the ramp slope in one class and the constant
+    rate in the other.'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: 'Population probability of `MIX_RAMP_REL = 1` is recorded per-model in `covariateData[[MIX_RAMP_REL]]$notes`;
+  in Snelder 2019 it is `1 - 0.408 = 0.592` (Table 2 `prop Pop1` = 0.408, RSE 18.9%,
+  read together with Results 3.1: "41% and 59% of the subjects were assigned to population
+  1 (1st-order release) and population 2 (time dependent release), respectively").
+  For population simulation draw `MIX_RAMP_REL ~ Bernoulli(0.592)`; set it to 0 or
+  1 to reproduce either release phenotype as a typical value. Registered as a new
+  member of the `MIX_*` family on the instruction in `MIX_LAGGED_ABS`''s notes that
+  "mixture indicators from unrelated dichotomies ... should register a new canonical
+  name". Distinct from `MIX_LAGGED_ABS`, which switches an absorption LAG on and off
+  while both classes keep a constant first-order rate; here neither class has a lag
+  and the distinction is the functional FORM of the release rate. Specific scope because
+  the semantics are tied to a parallel fast/slow depot-release structure; future long-acting-injectable
+  models sharing the same ramp-vs-constant dichotomy may extend this entry. Ratified
+  2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438; ratified
+  by the maintainers).'
+gloss: 'canonical for binary mixture-model class indicator: linearly time-ramping
+  vs constant first-order slow depot release'
+section: Occasion / period (IOV)

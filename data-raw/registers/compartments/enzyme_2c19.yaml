@@ -1,0 +1,9 @@
+names:
+- enzyme_2c19
+role: CYP2C19 enzyme pool in an isoenzyme-resolved enzyme-turnover model; the relative
+  enzyme amount is the isoenzyme's activity as a fraction of its untreated baseline.
+example_models: Willemin_2024_interleukin6_cyp_talquetamab.R
+notes: 'Initial condition `enzyme_2c19(0) <- 1` (relative to baseline). Founding example:
+  `Willemin_2024_interleukin6_cyp_talquetamab.R`.'
+gloss: canonical CYP2C19 enzyme pool
+section: Enzyme-induction reservoirs

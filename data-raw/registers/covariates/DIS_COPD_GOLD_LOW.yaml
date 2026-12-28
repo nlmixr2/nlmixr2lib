@@ -1,0 +1,32 @@
+names:
+- DIS_COPD_GOLD_LOW
+- DIS_COPD_GOLD_HIGH
+type: categorical
+scope: specific
+units: (categorical)
+description: 'The bounds of the GOLD spirometric severity range a trial was willing
+  to enrol, each as an ordinal 1-4 category. Study-level design covariates that stand
+  in for a per-patient severity distribution when only aggregated data are available.
+  Units: ordinal stage 1-4.'
+reference_category: n/a -- typically combined into the arm's mean stage as `(DIS_COPD_GOLD_LOW
+  + DIS_COPD_GOLD_HIGH) / 2` and then centred. In the background-therapy imputation
+  regressions of the founding model they are centred separately, at 2 and 4 respectively.
+source_aliases:
+- alias: LOWDS
+  note: '`LOWDS` and `HIGHDS` -- the `$INPUT` columns in the Yang 2026 control streams.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'Used on AGGREGATED-data records in place of `DIS_COPD_GOLD`, because a published
+  trial reports its inclusion range rather than each patient''s stage. A trial admitting
+  a single stage sets both columns equal. The midpoint is an approximation to the
+  arm''s mean severity and will be wrong for a trial whose enrolment was skewed within
+  its admitted range; the founding paper adopts it explicitly to keep the aggregated
+  and individual covariate models on the same scale and thereby avoid aggregation
+  bias (Section 2.3.1). Registered as a pair rather than as a single range-width column
+  because the two bounds enter the imputation regressions with different centrings.
+  Typed `categorical` for the same reason as `DIS_COPD_GOLD`: the ordinal-ness is
+  recorded in the `Units:` slot, this file''s schema vocabulary having no `ordinal`
+  member.'
+gloss: canonical for the lowest and highest GOLD spirometric stage admitted by a trial's
+  inclusion criteria
+section: COPD FEV1 meta-analysis columns
