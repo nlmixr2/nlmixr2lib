@@ -92,7 +92,8 @@ Bosch_2024_glp1ra_bodyweight <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Bosch 2024 supplement S10 uses BW0 as the baseline body weight; passed unchanged here as WT. Sets the body fat / fat-free-mass / RMR initial conditions and the (WT/85)^0.774 semaglutide CL scaling and (WT/90)^0.703 / ^1.24 liraglutide CL / Vc scaling. Hall model time-varying BW state is tracked internally as BWkg.",
-      source_name = "BW0"
+      source_name = "BW0",
+      no_reference = "Baseline body weight that initialises the energy-balance body-composition model (fat mass, fat-free mass, resting metabolic rate); it has no reference value."
     ),
     HT = list(
       description = "Baseline body height; enters the Mifflin resting metabolic rate equation as cm and the Jackson body-fat regression via BMI.",

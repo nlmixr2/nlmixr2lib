@@ -1,0 +1,24 @@
+names:
+- TB_OUTCOME_RISK_LOW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is in the low-risk group of a baseline risk score for unfavourable
+  tuberculosis treatment outcomes; 0 = moderate or high risk. Paired with `TB_OUTCOME_RISK_HIGH`;
+  moderate risk is both indicators 0. Baseline, time-fixed.
+reference_category: 0 (moderate or high risk). When the paper estimates the parameter
+  separately per risk group, the two indicators select stratum-suffixed values (`_risk_low`,
+  `_risk_moderate`, `_risk_high`) rather than acting as effects on a reference value.
+example_models: Solans_2023_TB_ttp.R
+notes: The score follows Imperial 2018 (Nat Med, doi:10.1038/s41591-018-0224-2) and
+  Imperial 2021 (Am J Respir Crit Care Med, doi:10.1164/rccm.202101-0117OC) and combines
+  HIV status, sex, BMI and cavities on chest X-ray. Solans 2023 defines the groups
+  by quartiles of its own cohort's score distribution (low = first quartile, moderate
+  = first to third quartile, high = fourth quartile) and prints neither the score
+  weights nor the cut-offs, so the grouping is cohort-specific; a model reusing these
+  indicators must state its own grouping rule in `covariateData[[TB_OUTCOME_RISK_LOW]]$notes`.
+  Distinct from `MORTRISK_HIGH` (a paediatric severe-malnutrition mortality score)
+  and from the individual inputs (`HIV_POS`, `SEXF`, `BMI`, `LUNG_CAVITY`), which
+  take their own columns when a model uses them directly.
+gloss: canonical for low-risk group of a tuberculosis-outcome risk score
+section: Infectious disease

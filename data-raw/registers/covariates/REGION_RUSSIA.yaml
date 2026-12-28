@@ -1,0 +1,16 @@
+names:
+- REGION_RUSSIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled at the Russian EPPICC cohort site (Republican Hospital
+  of Infectious Diseases, St Petersburg), 0 = otherwise. Country-level enrollment-country
+  indicator used in the EPPICC HIV/HCV coinfection study.
+reference_category: 0 (non-Russia EPPICC sites; specific reference set varies per
+  model -- in Majekodunmi 2017 the reference is Ukraine).
+example_models: Majekodunmi_2017_HIV_HCV_CD4_recovery.R
+notes: Specific scope; pairs with `REGION_POLAND`, `REGION_SWITZERLAND`, `REGION_UK`,
+  `REGION_SPAIN`, `REGION_GERMANY`, `REGION_ITALY` for the EPPICC 8-country pediatric
+  HIV cohort with Ukraine as the implicit reference.
+gloss: canonical for Russia EPPICC enrollment-country indicator
+section: Geographic / enrollment-country indicators

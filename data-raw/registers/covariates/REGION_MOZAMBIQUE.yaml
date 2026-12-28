@@ -1,0 +1,17 @@
+names:
+- REGION_MOZAMBIQUE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Mozambique, 0 = otherwise. Country-level study-site
+  indicator used in multi-country sub-Saharan African trials of intermittent preventive
+  treatment of malaria in pregnancy (IPTp).
+reference_category: 0 (non-Mozambique sites; specific reference set varies per model
+  -- in de Kock 2017 the reference is Mali).
+example_models: deKock_2017_sulfadoxinePyrimethamine.R
+notes: Specific scope because the canonical models a single Mozambique vs non-Mozambique
+  contrast within a specific multi-site trial; the reference set is paper-specific
+  (e.g., Mali in de Kock 2017). Pairs with `REGION_SUDAN` and `REGION_ZAMBIA` for
+  a 4-country sub-Saharan African IPTp trial design with Mali as the implicit reference.
+gloss: canonical for Mozambique study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

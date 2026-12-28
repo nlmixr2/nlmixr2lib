@@ -1,0 +1,49 @@
+names:
+- CONMED_VPA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking valproate (valproic acid, sodium valproate, divalproex)
+  as a concomitant antiepileptic drug at the PK observation, 0 = no concomitant valproate.
+  Valproate is a broad-spectrum AED that inhibits UGT and CYP2C9, and chronic use
+  is associated with weight gain. Time-varying when valproate starts / stops within
+  the observation window; time-fixed when the source paper analyses chronic-maintenance
+  cohorts whose AED therapy is stable.
+reference_category: 0 (no concomitant valproate).
+source_aliases:
+- alias: VPA
+  note: '`VPA` -- used in `Schoemaker_2017_brivaracetam.R` (paper covariate `VPA`
+    for valproate coadministration) and `FDA_2019_lamotrigine_reviewer.R`.'
+  from: bullet
+- alias: INH
+  note: '`INH` (''Inhibitors'' = valproic acid or divalproex sodium; same value convention
+    as the canonical) -- used in `FDA_2019_lamotrigine_sponsor.R` (sponsor covariate
+    of the FDA Clinical Pharmacology Review of Lamictal NDA 020241 S-032).'
+  from: bullet
+- alias: Regimen
+  note: '`Regimen` -- used in `Damnjanovic_2023_lamotrigine.R`. Damnjanovic 2023 Table
+    2(b) names the covariate after the therapeutic regimen rather than the drug, but
+    its own footnote resolves it to valproate presence: "factor for the relationship
+    between Cl and therapeutic regimen (whether existence of valproic acid)". No value
+    transformation: the cohort is entirely on dual therapy, so "regimen contains valproate"
+    and "concomitant valproate" are the same indicator. The reference category is
+    the valproate-FREE stratum, fixed by the Discussion statement that valproate coadministration
+    *decreases* lamotrigine clearance, which requires the negative coefficient to
+    attach to the valproate-present stratum.'
+  from: bullet
+example_models:
+- Schoemaker_2017_brivaracetam.R
+- Damnjanovic_2023_lamotrigine.R
+- Wang_2019_lamotrigine.R
+- FDA_2019_lamotrigine_sponsor.R
+- FDA_2019_lamotrigine_reviewer.R
+notes: Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes. Schoemaker
+  2017 retained the VPA effect in the final model even though it did not formally
+  meet the SCM inclusion criteria (forward p < 0.01) because quantifying its contribution
+  was considered informative; the authors note the apparent VPA-induced exposure rise
+  may be confounded with VPA-driven weight / fat gain in chronic users. Distinct from
+  the broader [[CONMED_AED]] (any concomitant AED). When a paper distinguishes individual
+  AEDs separately, use the drug-specific canonicals [[CONMED_CBZ]], [[CONMED_PB]],
+  `CONMED_VPA` rather than collapsing into the class-level indicator.
+gloss: canonical for concomitant valproate (valproic acid) coadministration indicator
+section: Concomitant / prior medication

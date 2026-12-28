@@ -1,0 +1,16 @@
+names:
+- cumhaz_pfs
+role: Progression-free-survival cumulative-hazard state in oncology TTE sub-models
+  that expose PFS alongside OS as two parallel time-to-event endpoints. Integrates
+  the PFS hazard so the PFS survivor function is `S_pfs = exp(-cumhaz_pfs)`; paired
+  with `cumhaz_os` for the OS sub-model when both endpoints are simulated jointly.
+  Distinct from `cumhaz_os` (overall-survival endpoint), `cumhaz_drop` (dropout /
+  trial withdrawal), and `cumhaz_cens` (informative censoring distribution).
+example_models: Franzese_2026_pdl1_nsclc_mbma.R
+notes: Member of the `cumhaz_<type>` multi-hazard family alongside `cumhaz`, `cumhaz_os`,
+  `cumhaz_drop`, `cumhaz_cens`, `cumhaz_1st`, and `cumhaz_2nd`. Applies whenever an
+  oncology model separately parameterises the PFS hazard alongside an OS hazard (both
+  endpoints simulated in the same solve so the two survival curves are internally
+  consistent given the same shared covariates and study-strata random effects).
+gloss: canonical progression-free-survival cumulative-hazard
+section: Survival / dropout cumulative-hazard compartments

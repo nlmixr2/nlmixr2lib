@@ -9,6 +9,8 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("slp")
+
   compartmentData <- list(
     depot_kpd = list(analyte = "fosdagrocorat", units = "mg", specimen = "administration site", verified = FALSE),
     effect = list(analyte = "P1NP", units = "mg", specimen = "not applicable", verified = FALSE)

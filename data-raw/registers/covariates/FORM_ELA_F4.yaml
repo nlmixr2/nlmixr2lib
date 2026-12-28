@@ -1,0 +1,22 @@
+names:
+- FORM_ELA_F4
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was given as elafibranor clinical formulation 4, 0 = any
+  other formulation. Per-dose-record indicator.
+reference_category: 0 (formulation 5 when all six `FORM_ELA_*` indicators are 0).
+source_aliases:
+- alias: FORMN
+  note: '`FORMN` -- see `FORM_ELA_F1` for the stream-versus-paper numbering caveat.'
+  from: header
+- alias: FORM_ELA_F1
+  note: '`FORMN` -- see `FORM_ELA_F1` for the stream-versus-paper numbering caveat.'
+  from: header
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+notes: Member of the `FORM_<drug>_<formulation>` family. The phase IIb MASH formulation
+  (study GFT505-212-7, Table S1).
+gloss: canonical for the elafibranor clinical formulation 4 indicator
+section: Formulation / assay / study

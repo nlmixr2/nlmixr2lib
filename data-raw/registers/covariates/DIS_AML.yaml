@@ -1,0 +1,29 @@
+names:
+- DIS_AML
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with acute myeloid leukemia (AML), 0 = non-AML subject (the
+  complement group in a pooled multi-indication PK analysis). Time-fixed per subject.
+reference_category: 0 (non-AML subject; the complement group is paper-defined -- for
+  Xu 2023 the reference is patients with advanced solid tumors, alongside the parallel
+  `DIS_MDS` and `DIS_CMML` indicators that decompose the hematologic-malignancy cohort).
+source_aliases:
+- alias: AML3
+  note: '`AML3` -- used in `Vaddady_2024_quizartinib.R`. NOTE the source column is
+    the *complement*: the NONMEM stream codes `AML3 = 1` for NON-AML subjects (healthy
+    volunteers and subjects with hepatic impairment), so the canonical column carries
+    `DIS_AML = 1 - AML3` and every reported effect is applied via `(1 - DIS_AML)`.'
+  from: bullet
+example_models:
+- Xu_2023_MBG453.R
+- Vaddady_2024_quizartinib.R
+- Kang_2020_quizartinib.R
+notes: 'Use `DIS_AML` (rather than the combined `DIS_MDS_AML`) when the source paper
+  separates AML from MDS as distinct indicators. Scope: specific because the disease-pooling
+  reference category is paper-defined -- and it genuinely varies: Xu 2023 makes non-AML
+  (advanced solid tumors) the reference, whereas Vaddady 2024 makes AML patients the
+  reference. Always read the paper''s stated reference before assigning a sign to
+  any effect on this column, and record the direction in `covariateData[["DIS_AML"]]$reference_category`.'
+gloss: canonical for acute myeloid leukemia disease-state indicator
+section: Disease state (cross-population indicators)

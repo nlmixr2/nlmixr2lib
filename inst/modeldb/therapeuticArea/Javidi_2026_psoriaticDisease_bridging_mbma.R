@@ -220,13 +220,13 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # PASI75.PsA and ACR20.PsA rows.
     # All values Javidi 2026 Supporting Information Table S1.
     # ============================================================
-    peff_pso <- -7.08
+    logit_placebo_pso <- -7.08
     label("Placebo logit intercept at time 0, psoriasis; paper: p.eff.pso (unitless)") # Table S1 p.eff.pso = -7.08 (SE 0.15)
-    peff_psa <- -4.09
+    logit_placebo_psa <- -4.09
     label("Placebo logit intercept at time 0, psoriatic arthritis; paper: p.eff.psa (unitless)") # Table S1 p.eff.psa = -4.09 (SE 0.13)
-    peff_psa_acr20 <- 0.85
+    logit_placebo_psa_acr20 <- 0.85
     label("Additional placebo logit intercept for the ACR20 endpoint in psoriatic arthritis; paper: p.eff.psa.acr20 (unitless)") # Table S1 p.eff.psa.acr20 = 0.85 (SE 0.1)
-    peff_ph3 <- 0.06
+    logit_placebo_ph3 <- 0.06
     label("Placebo logit shift on placebo arms of phase 3 trials; paper: p.eff.ph3 (unitless)") # Table S1 p.eff.ph3 = 0.06 (SE 0.09)
     plsp_pso <- 4.78
     label("Maximum placebo-effect increment on the logit scale, psoriasis; paper: plsp PASI75, PsO (unitless)") # Table S1 plsp PASI75,PsO = 4.78 (SE 0.14)
@@ -351,8 +351,8 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # PsA effect PLUS its own ACR20 effect. Values are variances.
     # Table S2 (A.) prints 0 for the eta PsO-PsA covariances.
     # ============================================================
-    eta_study_peff_pso ~ 0.067 # Table S2 (A.) omega eta,PsO = 0.067
-    eta_study_peff_psa + eta_study_peff_psa_acr20 ~ c(0.011, -0.010, 0.064) # Table S2 (A.) omega eta,PsA = 0.011; cov(eta PsA, eta ACR20.PsA) = -0.010; omega eta,ACR20.PsA = 0.064
+    eta_study_logit_placebo_pso ~ 0.067 # Table S2 (A.) omega eta,PsO = 0.067
+    eta_study_logit_placebo_psa + eta_study_logit_placebo_psa_acr20 ~ c(0.011, -0.010, 0.064) # Table S2 (A.) omega eta,PsA = 0.011; cov(eta PsA, eta ACR20.PsA) = -0.010; omega eta,ACR20.PsA = 0.064
     eta_study_deff_pso + eta_study_deff_psa + eta_study_deff_psa_acr20 ~ c(0.051, 0.003, 0.110, 0.014, -0.013, 0.628) # Table S2 (A.) omega gamma: PsO 0.051; PsO-PsA 0.003; PsA 0.110; PsO-ACR20.PsA 0.014; PsA-ACR20.PsA -0.013; ACR20.PsA 0.628
 
     # ============================================================
@@ -392,9 +392,9 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
 
     # ---- Between-trial random effects ---------------------------------
     # One fixed effect + its eta per line keeps each term mu-referenced.
-    peffPso <- peff_pso + eta_study_peff_pso
-    peffPsa <- peff_psa + eta_study_peff_psa
-    peffAcr20 <- peff_psa_acr20 + eta_study_peff_psa_acr20
+    peffPso <- logit_placebo_pso + eta_study_logit_placebo_pso
+    peffPsa <- logit_placebo_psa + eta_study_logit_placebo_psa
+    peffAcr20 <- logit_placebo_psa_acr20 + eta_study_logit_placebo_psa_acr20
     deffPso <- eta_study_deff_pso
     deffPsa <- deff_psa + eta_study_deff_psa
     deffAcr20 <- deff_psa_acr20 + eta_study_deff_psa_acr20
@@ -402,9 +402,9 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # ---- Placebo component (Equation 2, S.2.1) ------------------------
     onsetPboPso <- 1 - exp(-exp(lkpbo_pso) * time)
     onsetPboPsa <- 1 - exp(-exp(lkpbo_psa) * time)
-    pboPasi75Pso <- peffPso + peff_ph3 * ph3Pbo + plsp_pso * onsetPboPso
-    pboPasi75Psa <- peffPsa + peff_ph3 * ph3Pbo + plsp_psa * onsetPboPsa
-    pboAcr20Psa <- peffPsa + peffAcr20 + peff_ph3 * ph3Pbo +
+    pboPasi75Pso <- peffPso + logit_placebo_ph3 * ph3Pbo + plsp_pso * onsetPboPso
+    pboPasi75Psa <- peffPsa + logit_placebo_ph3 * ph3Pbo + plsp_psa * onsetPboPsa
+    pboAcr20Psa <- peffPsa + peffAcr20 + logit_placebo_ph3 * ph3Pbo +
       plsp_psa * onsetPboPsa
 
     # ---- Drug-specific terms ------------------------------------------

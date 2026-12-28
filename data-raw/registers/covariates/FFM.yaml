@@ -1,0 +1,78 @@
+names:
+- FFM
+type: continuous
+scope: general
+units: kg
+description: Fat-free mass derived from body weight, height, and sex via the Janmahasatian
+  et al. formula (Clin Pharmacokinet 2005;44:1051-1065).
+source_aliases:
+- alias: LBW
+  note: '`LBW` ("lean body weight") -- used in `Rolsma_2025_cefepime.R` and `AbdulAziz_2025_caspofungin.R`.
+    Same biological quantity in kg with no value transformation. Registered here rather
+    than under `LBM` because the register discriminates fat-free mass from lean body
+    mass by the estimating **formula**, not by the source paper''s label, and both
+    papers cite Janmahasatian et al. -- the fat-free-mass equation. Abdul-Aziz 2025
+    makes the identification explicit in its Discussion: "Although the Janmahasatian
+    et al. equation was developed to estimate fat-free mass, the estimate is considered
+    to be a representation of lean body weight and is commonly used interchangeably."
+    Expect this alias frequently in the critical-care and antimicrobial-dosing literature,
+    where "LBW" is the conventional label for the Janmahasatian quantity.'
+  from: bullet
+- alias: PKWT
+  note: '`PKWT` ("pharmacokinetic weight") -- used in `Sinha_2026_oxcarbazepine.R`.
+    Same biological quantity in kg with no value transformation, but PKWT is a **composite**
+    fat-free-mass metric: it equals FFM for subjects aged >= 3 years and total body
+    weight (`WT`) for children younger than 3 years. The WT fallback exists because
+    the Al-Sallami et al. paediatric FFM equation was developed in children >= 3 years,
+    so Sinha 2026 Methods 2.3.2 assumes a WT-equivalent FFM below that age. A downstream
+    user computing the column for a cohort that includes children under 3 years must
+    apply the fallback; above 3 years PKWT and FFM are the same quantity.'
+  from: bullet
+- alias: OBW
+  note: '`OBW` ("other body weight") -- used in `Gao_2023_immunoglobulin_rat.R`. Total
+    body weight minus the EchoMRI-measured fat mass in Zucker rats, i.e. fat-free
+    mass measured directly rather than by the Janmahasatian formula; kg, no value
+    transformation (the paper''s figures show grams).'
+  from: bullet
+example_models:
+- Zhou_2021_belimumab.R
+- Aguiar_2021_ustekinumab.R
+- Sinha_2026_oxcarbazepine.R
+- Rolsma_2025_cefepime.R
+- AbdulAziz_2025_caspofungin.R
+- Tsirizani_2025_ritonavir.R
+- Nyangwa_2026_pretomanid.R
+- Francis_2019_rifapentine.R
+- Goyal_2022_vancomycin.R
+- Krause_2023_daridorexant.R
+- Wassef_2026_cefazolin.R
+- OHanlon_2024_milrinone.R
+- Tannenbaum_2020_solifenacin_oab.R
+- Tannenbaum_2020_solifenacin_ndo.R
+- Tannenbaum_2020_solifenacin_ndo_under5.R
+- Naidoo_2025_dolutegravir.R
+- Busse_2021_piperacillin.R
+- Gao_2023_immunoglobulin_rat.R
+- Dimelow_2021_belimumab.R
+- vanBeek_2021_isoniazid.R
+notes: 'Reference: used with power scaling `(FFM / ref)^exponent`. Reference values
+  observed: 33 kg (Rolsma 2025 cefepime, paediatric + adult cystic fibrosis), 40.69
+  kg (Zhou 2021 belimumab pooled adult+pediatric SLE), 45 kg (Aguiar 2021, Crohn''s
+  disease cohort median), 50 kg (Sinha 2026 oxcarbazepine, the "reference adult" fat-free
+  mass), 58.9 kg (Abdul-Aziz 2025 caspofungin, critically ill adult ECMO cohort median).
+  Distinct from `LBM` (lean body mass) which is sometimes computed by the Boer or
+  Hume formulae. When the source paper reports the body-composition formula it used
+  (e.g., Janmahasatian for FFM), record it in `covariateData[[FFM]]$notes`. FFM is
+  preferred over total body weight when scaling monoclonal-antibody PK because mAb
+  distribution is largely confined to extracellular fluid; muscle / lean tissue tracks
+  extracellular volume better than total weight in heavier patients. Paediatric extractions
+  should record which FFM equation applies over which age band: Janmahasatian et al.
+  (Clin Pharmacokinet 2005;44:1051-1065) is an adult formula, and Al-Sallami et al.
+  (Clin Pharmacokinet 2015;54:1169-1178) supplies the paediatric age-correction multiplier
+  `a + (1 - a)/(1 + (PNA/b)^-c)` applied to the adult form, with `a = 0.88, b = 13.4,
+  c = 12.7` for males and `a = 1.11, b = 7.1, c = 1.1` for females. Note that the
+  female numerator `(1 - 1.11)` is NEGATIVE; Sinha 2026 ESM1 Eq. S4 prints it as `+0.11`,
+  which is a transcription error -- the multiplier must converge to 1 at adolescence
+  so the paediatric form reduces to the adult one.'
+gloss: canonical for fat-free mass
+section: Demographics

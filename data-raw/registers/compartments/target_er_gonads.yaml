@@ -1,0 +1,9 @@
+names:
+- target_er_gonads
+role: Unoccupied estrogen receptor in the cells of the uterus + ovaries compartment
+  (`gonads`) (nM).
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical free estrogen receptor in gonad cells
+section: Plasma-protein and receptor binding states in whole-body PBPK
