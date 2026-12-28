@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kolli 2022 chloroquine and hydroxychloroquine inhalation PBPK, in vitro HBEC, and ex vivo mouse IPML models ([doi:10.1208/s12248-021-00666-x](https://doi.org/10.1208/s12248-021-00666-x)) -- healthy adult reference physiology (70 kg), primary 3D human bronchial epithelial cells, and isolated perfused mouse lung.
+- Add Hekman 2021 oxytetracycline whole-body PBPK models for young steer calves (100-200 kg BW) and older steers (>200 kg BW) ([doi:10.3389/fvets.2021.821005](https://doi.org/10.3389/fvets.2021.821005)) -- beef cattle with body-weight-dependent renal clearance and a bone-forming tissue compartment (registers `lkp_bone`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

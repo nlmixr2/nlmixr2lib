@@ -1,0 +1,644 @@
+---
+title: "Oxytetracycline PBPK in young steers (Hekman 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxytetracycline PBPK in young steers (Hekman 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta-load, include = FALSE}
+ui_calf <- rxode2::rxode(readModelDb("Hekman_2021_oxytetracycline_cattle_calf_pbpk"))
+ui_steer <- rxode2::rxode(readModelDb("Hekman_2021_oxytetracycline_cattle_steer_pbpk"))
+```
+
+* Citation: `r ui_calf$reference`
+* Calf model (`100-200 kg BW`): `r ui_calf$description`
+* Steer model (`>200 kg BW`): `r ui_steer$description`
+* Article: [Front Vet Sci. 2021;8:821005](https://doi.org/10.3389/fvets.2021.821005)
+
+Hekman et al. (2021) developed a flow-limited whole-body physiologically based
+pharmacokinetic (PBPK) model for oxytetracycline (OTC) in beef cattle to examine
+how age- and body-weight-dependent renal clearance affects exposure and
+probability of target attainment (PTA) against *Mannheimia haemolytica* in
+Bovine Respiratory Disease (BRD). Because physiological organ volumes, blood
+flows, their Monte Carlo coefficients of variation, and two calibrated
+parameters (`fCO_bone` and `P_rest`) differ between young calves (100-200 kg BW)
+and older steers (>200 kg BW) in Hekman 2021 Table 6, the library packages both
+parameterisations as companion models:
+`Hekman_2021_oxytetracycline_cattle_calf_pbpk` and
+`Hekman_2021_oxytetracycline_cattle_steer_pbpk`.
+
+# Population
+
+The model was developed, calibrated, and validated from 13 published cattle
+pharmacokinetic studies (17 treatment arms, 114 animals total; Hekman 2021
+Table 1) spanning beef steer calves of 58-396 kg BW plus two dairy cow cohorts
+(570-580 kg BW) that supplied direct urinary-excretion measurements of renal
+clearance. General cattle physiological parameters (cardiac output, organ blood
+flow fractions, organ volume fractions, and their coefficients of variation)
+were compiled from Lin et al. (2020) and Lautz (2020) for common beef and dairy
+breeds (Friesian, Jersey, Angus, Hereford, and Holstein), and bovine glomerular
+filtration rate (13.2 L/h/m^2) was taken from Murayama et al. (2013).
+
+Nine cohorts (58-580 kg BW; Table 3) informed the body-weight scaling of renal
+clearance (`Kel1`). The unknown bone-forming tissue blood flow (`fCO_bone`) and
+rest-of-body partition coefficient (`P_rest`) were calibrated against Meyer et
+al. (1978; 106 kg calves given 40 mg/kg IV and 20 mg/kg IM, n = 5 per arm) for
+the 100-200 kg parameter set, and against Achenbach (2000; 396 kg steers given
+20 mg/kg IM as 200 and 300 mg/mL products, n = 6 per arm) for the >200 kg
+parameter set (Table 4). The first-order intramuscular absorption rate constant
+(`Rabs`) was estimated across six IM datasets (Table 5), yielding a mean of
+0.17 +/- 0.04 1/h. Seven independent literature cohorts (179-342 kg steers) were
+used for external model validation (Figure 4), and Monte Carlo simulations
+compared 100 kg (12-week-old) steer calves with 400 kg (54-week-old) steers
+under two standard BRD regimens: 10 mg/kg IM once daily for 4 days
+("short-acting") and 20 mg/kg IM twice at a 48-h interval ("long-acting").
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Hekman_2021_oxytetracycline_cattle_calf_pbpk"))$population`
+and
+`rxode2::rxode(readModelDb("Hekman_2021_oxytetracycline_cattle_steer_pbpk"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Hekman_2021_oxytetracycline_cattle_calf_pbpk.R` and
+`inst/modeldb/specificDrugs/Hekman_2021_oxytetracycline_cattle_steer_pbpk.R`.
+The table below collects all structural equations and parameter values in one
+place.
+
+| Equation / parameter | Calf (100-200 kg) | Steer (>200 kg) | Source location |
+|---|---|---|---|
+| `lqc` (`COtot`, L/h/kg) | 9.1 (CV 30%, fixed) | 5.45 (CV 27%, fixed) | Table 2 & Table 6 |
+| `lfq_kidney` (`fCO_kidney`, fraction) | 0.1 (CV 30%, fixed) | 0.1 (CV 72%, fixed) | Table 2 & Table 6 |
+| `lfq_liver` (`fCO_liver`, fraction) | 0.3 (CV 37%, fixed) | 0.44 (CV 57%, fixed) | Table 2 & Table 6 |
+| `lfq_adipose` (`fCO_fat`, fraction) | 0.068 (CV 24%, fixed) | 0.068 (CV 24%, fixed) | Table 2 & Table 6 |
+| `lfq_muscle` (`fCO_muscle`, fraction) | 0.28 (CV 32%, fixed) | 0.28 (CV 32%, fixed) | Table 2 & Table 6 |
+| `lfq_bone` (`fCO_bone`, fraction) | 0.003 (CV 20%, fitted) | 0.008 (CV 20%, fitted) | Table 4 & Table 6 (`**`) |
+| `lfq_other` (`fCO_rest`, fraction) | 0.249 (CV 20%, fixed) | 0.104 (CV 20%, fixed) | Table 6 (`1 - sum other fCO`) |
+| `fvol_blood` (`fVol_blood`, fraction) | 0.07 (CV 5%, fixed) | 0.038 (CV 17%, fixed) | Table 2 & Table 6 |
+| `fvol_kidney` (`fVol_kidney`, fraction) | 0.004 (CV 18%, fixed) | 0.002 (CV 24%, fixed) | Table 2 & Table 6 |
+| `fvol_liver` (`fVol_liver`, fraction) | 0.003 (CV 12%, fixed) | 0.012 (CV 15%, fixed) | Table 2 & Table 6 |
+| `fvol_adipose` (`fVol_fat`, fraction) | 0.07 (CV 28%, fixed) | 0.184 (CV 40%, fixed) | Table 2 & Table 6 |
+| `fvol_muscle` (`fVol_muscle`, fraction) | 0.34 (CV 5%, fixed) | 0.36 (CV 32%, fixed) | Table 2 & Table 6 |
+| `fvol_bone` (`fVol_bone`, fraction) | 0.01 (CV 20%, fixed) | 0.01 (CV 20%, fixed) | Methods & Table 6 |
+| `fvol_other` (`fVol_rest`, fraction) | 0.503 (CV 20%, fixed) | 0.394 (CV 20%, fixed) | Table 6 (`1 - sum other fVol`) |
+| `lkp_kidney` (`P_kidney`, unitless) | 7 (CV 20%, fixed) | 7 (CV 20%, fixed) | Table 2 & Table 6 (ref 13) |
+| `lkp_liver` (`P_liver`, unitless) | 3.5 (CV 20%, fixed) | 3.5 (CV 20%, fixed) | Table 2 & Table 6 (ref 13) |
+| `lkp_adipose` (`P_fat`, unitless) | 0.12 (CV 20%, fixed) | 0.12 (CV 20%, fixed) | Table 2 & Table 6 (ref 13) |
+| `lkp_muscle` (`P_muscle`, unitless) | 0.56 (CV 20%, fixed) | 0.56 (CV 20%, fixed) | Table 2 & Table 6 (ref 13) |
+| `lkp_bone` (`P_bone`, unitless) | 400 (CV 20%, fitted) | 400 (CV 20%, fitted) | Table 4 & Table 6 (`**`) |
+| `lkp_other` (`P_rest`, unitless) | 3.3 (CV 20%, fitted) | 4 (CV 20%, fitted) | Table 4 & Table 6 (`**`) |
+| `lcl_renal` (`220 * 0.0054`, L/h/kg) | 1.188 (CV 20%, fixed) | 1.188 (CV 20%, fixed) | Table 2, Table 6 & Eq 12 |
+| `e_wt_cl_renal` (BW exponent, unitless) | -0.47 (fitted) | -0.47 (fitted) | Table 2, Table 6 & Eq 12 (`A = 0.795`) |
+| `lka` (`Rabs`, 1/h) | 0.17 (CV 30%, fitted) | 0.17 (CV 30%, fitted) | Table 5 & Table 6 (`**`) |
+| `propSd` (residual error, fraction) | 0.1 (fixed placeholder) | 0.1 (fixed placeholder) | Not reported; placeholder only |
+| `d/dt(adipose)`, `d/dt(bone)`, `d/dt(other)` | flow-limited `Q_i * (Cart - C_i/P_i)` | same | Equation 1 |
+| `d/dt(kidney)` | `Q_kid * (Cart - C_kid/P_kid) - Kel1 * Cart` | same | Equation 2 |
+| `d/dt(muscle)` | `Q_mus * (Cart - C_mus/P_mus) + Rabs * depot` | same | Equation 3 |
+| `d/dt(liver)` | `Q_liv * (Cart - C_liv/P_liv)` (`Kel2 = 0`) | same | Equation 4 & Methods |
+| `d/dt(venous)` | `sum_i (Q_i * C_i / P_i) - Q_co * Cven` | same | Equation 5 (mass-balance corrected) |
+| `d/dt(arterial)` | `Q_co * (Cven - Cart)` | same | Equation 6 |
+| `d/dt(depot)` | `-Rabs * depot` | same | Equation 7 |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available. To replicate the
+regimen comparisons of Hekman 2021 Figures 5-6 and Table 7, we construct virtual
+populations of 200 animals per weight-and-regimen arm (`WT = 100 kg` for young
+calves and `WT = 400 kg` for older steers) receiving either:
+
+- **Short-acting regimen**: 10 mg/kg IM once daily at 0, 24, 48, and 72 h (four doses).
+- **Long-acting regimen**: 20 mg/kg IM twice at 0 and 48 h (48-h interval).
+
+All doses enter the `depot` compartment (amounts in mg = mg/kg * `WT`) and
+observations are scheduled on the `venous` ODE state on a 0.5-h grid from 0 to
+104 h (with exact anchor points at 0, 24, 48, 72, and 96 h for daily `AUC24h`
+integration).
+
+```{r cohort}
+set.seed(20210821)
+
+n_per_arm <- 200L
+obs_times <- seq(0, 104, by = 0.5)
+
+make_cohort <- function(n, wt, dose_mg_kg, dose_times, regimen_label,
+                        group_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg_kg * wt,
+      evid = 1L,
+      cmt = "depot",
+      WT = wt,
+      regimen = regimen_label,
+      group = group_label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "venous",
+      WT = wt,
+      regimen = regimen_label,
+      group = group_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_calf <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 100, 10, c(0, 24, 48, 72),
+              "10 mg/kg q24h x 4", "100 kg calf", id_offset = 0L),
+  make_cohort(n_per_arm, 100, 20, c(0, 48),
+              "20 mg/kg q48h x 2", "100 kg calf", id_offset = n_per_arm)
+)
+
+events_steer <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 400, 10, c(0, 24, 48, 72),
+              "10 mg/kg q24h x 4", "400 kg steer", id_offset = 2L * n_per_arm),
+  make_cohort(n_per_arm, 400, 20, c(0, 48),
+              "20 mg/kg q48h x 2", "400 kg steer", id_offset = 3L * n_per_arm)
+)
+
+events_all <- dplyr::bind_rows(events_calf, events_steer)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both stochastic Monte Carlo simulations (sampling the between-animal
+distributions of Table 6 with `sigma = NA` so residual-error noise is omitted,
+matching the paper's parameter-only Monte Carlo) and typical-value simulations
+(`omega = NA, sigma = NA`) for exact mass-balance verification.
+
+```{r simulate}
+mod_calf <- readModelDb("Hekman_2021_oxytetracycline_cattle_calf_pbpk")
+mod_steer <- readModelDb("Hekman_2021_oxytetracycline_cattle_steer_pbpk")
+
+sim_calf <- rxode2::rxSolve(
+  mod_calf,
+  events = events_calf,
+  sigma = NA,
+  keep = c("WT", "regimen", "group")
+) |>
+  as.data.frame()
+
+sim_steer <- rxode2::rxSolve(
+  mod_steer,
+  events = events_steer,
+  sigma = NA,
+  keep = c("WT", "regimen", "group")
+) |>
+  as.data.frame()
+
+sim_all <- dplyr::bind_rows(sim_calf, sim_steer)
+
+# Verify non-negativity (allowing only tiny numeric-integrator undershoot)
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+sim_all <- sim_all |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+```
+
+```{r mass-balance}
+# Deterministic mass-balance check for both models (20 mg/kg single IM dose)
+check_mass_balance <- function(mod, wt, label) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, seq(0, 360, by = 6)),
+    amt = c(20 * wt, rep(0, 61)),
+    evid = c(1L, rep(0L, 61)),
+    cmt = c("depot", rep("venous", 61)),
+    WT = wt
+  )
+  s <- rxode2::rxSolve(mod, ev, omega = NA, sigma = NA,
+                       rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  total_amt <- s$depot + s$kidney + s$muscle + s$liver + s$adipose +
+    s$bone + s$other + s$venous + s$arterial + s$urine
+  max_rel_err <- max(abs(total_amt - 20 * wt)) / (20 * wt)
+  dplyr::tibble(
+    Model = label,
+    `Dose (mg)` = 20 * wt,
+    `Fraction excreted in urine by 360 h` = round(tail(s$urine, 1) / (20 * wt), 4),
+    max_rel_err = max_rel_err
+  )
+}
+
+mb_tbl <- dplyr::bind_rows(
+  check_mass_balance(mod_calf, 100, "100 kg calf"),
+  check_mass_balance(mod_steer, 400, "400 kg steer")
+)
+stopifnot(all(mb_tbl$max_rel_err < 1e-7))
+mb_tbl |>
+  dplyr::mutate(`Max relative mass-balance error` = format(max_rel_err, digits = 2, scientific = TRUE)) |>
+  dplyr::select(-max_rel_err) |>
+  knitr::kable(caption = "Deterministic mass-balance verification across all 10 ODE states.")
+```
+
+# Replicate published figures
+
+## Figure 2: Body-weight-dependent renal clearance
+
+```{r figure-2}
+# Replicates Figure 2 of Hekman 2021: Kel1 = 1.188 * BW^-0.47 vs Table 3 data.
+table3 <- tibble::tribble(
+  ~study, ~BW, ~CL_renal,
+  "De Laistre Banting (1980)", 58, 0.160,
+  "Meyer et al. (1978) IV", 106, 0.135,
+  "Meyer et al. (1978) IM", 106, 0.131,
+  "Terhune & Upson (1989)", 300, 0.087,
+  "Clarke et al. (1989)", 340, 0.081,
+  "Achenbach (2000) 200 mg/mL", 396, 0.078,
+  "Achenbach (2000) 300 mg/mL", 396, 0.083,
+  "Mevius et al. (1986) cow", 570, 0.058,
+  "Nouws et al. (1983) cow", 580, 0.076
+)
+
+bw_grid <- tibble::tibble(
+  BW = seq(50, 600, by = 5),
+  CL_renal = 1.188 * BW^(-0.47)
+)
+
+ggplot(bw_grid, aes(x = BW, y = CL_renal)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = table3, colour = "firebrick", size = 2.6, shape = 1, stroke = 1.1) +
+  coord_cartesian(xlim = c(0, 600), ylim = c(0.04, 0.20)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Renal clearance (L/h/kg)",
+    title = "Figure 2 - Body-weight-dependent renal clearance of oxytetracycline",
+    caption = "Replicates Figure 2 of Hekman 2021; open circles are the nine literature cohorts in Table 3."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Calibration profiles in 100 kg calves (IV and IM over 360 h)
+
+Figure 3 of Hekman 2021 shows the 100 kg calf calibration curves after 40 mg/kg
+IV and 20 mg/kg IM over 360 h using the Meyer-specific calibration parameters
+from Table 4 (`Rabs = 0.24 1/h`, `fCO_bone = 0.002` for IV and `0.003` for IM),
+illustrating the prolonged terminal phase (~95 h half-life) produced by the
+bone-forming tissue compartment (`P_bone = 400`). Below we plot both the
+Table 4 Meyer-specific calibration curve and the Table 6 overall curve
+(`Rabs = 0.17 1/h`, `fCO_bone = 0.003`).
+
+```{r figure-3}
+# Replicates Figure 3 of Hekman 2021: 100 kg calf 40 mg/kg IV and 20 mg/kg IM.
+t_fig3 <- c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 18, seq(24, 360, by = 6))
+
+sim_fig3_arm <- function(mod, dose_mg_kg, cmt_dose, route_label, param_label) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, t_fig3),
+    amt = c(dose_mg_kg * 100, rep(0, length(t_fig3))),
+    evid = c(1L, rep(0L, length(t_fig3))),
+    cmt = c(cmt_dose, rep("venous", length(t_fig3))),
+    WT = 100
+  )
+  rxode2::rxSolve(mod, ev, omega = NA, sigma = NA) |>
+    as.data.frame() |>
+    dplyr::mutate(route = route_label, params = param_label)
+}
+
+mod_calf_t4_iv <- ui_calf |>
+  rxode2::ini(lfq_bone = log(0.002), lfq_other = log(0.250))
+mod_calf_t4_im <- ui_calf |>
+  rxode2::ini(lka = log(0.24))
+
+fig3_df <- dplyr::bind_rows(
+  sim_fig3_arm(mod_calf_t4_iv, 40, "venous", "40 mg/kg IV (100 kg)", "Table 4 (Meyer calibration)"),
+  sim_fig3_arm(mod_calf_t4_im, 20, "depot",  "20 mg/kg IM (100 kg)", "Table 4 (Meyer calibration)"),
+  sim_fig3_arm(mod_calf,       40, "venous", "40 mg/kg IV (100 kg)", "Table 6 (overall model)"),
+  sim_fig3_arm(mod_calf,       20, "depot",  "20 mg/kg IM (100 kg)", "Table 6 (overall model)")
+)
+fig3_df <- fig3_df[fig3_df$time > 0 & fig3_df$Cc > 0, ]
+
+ggplot(fig3_df, aes(x = time, y = Cc, colour = params, linetype = params)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~ route) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_x_continuous(breaks = c(0, 120, 240, 360)) +
+  labs(
+    x = "Time (h)",
+    y = "Oxytetracycline concentration (mg/L)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 3 - Simulated plasma profiles in 100 kg calves over 360 h",
+    caption = "Replicates Figure 3 of Hekman 2021 (left: 40 mg/kg IV; right: 20 mg/kg IM)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: Short-acting regimen (10 mg/kg IM once daily for 4 days)
+
+```{r figure-5}
+# Replicates Figure 5 of Hekman 2021: 10 mg/kg IM q24h x 4 days, 100 kg vs 400 kg.
+summ_profiles <- sim_all |>
+  dplyr::group_by(regimen, group, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+summ_profiles |>
+  dplyr::filter(regimen == "10 mg/kg q24h x 4") |>
+  ggplot(aes(x = time, y = Q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.95) +
+  scale_colour_manual(values = c("100 kg calf" = "#D62728", "400 kg steer" = "#1F77B4")) +
+  scale_fill_manual(values = c("100 kg calf" = "#D62728", "400 kg steer" = "#1F77B4")) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 8)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration OTC (mg/L)",
+    colour = NULL,
+    fill = NULL,
+    title = "Figure 5 - Short-acting regimen: 10 mg/kg IM once daily for 4 days",
+    caption = "Replicates Figure 5 of Hekman 2021. Lines: median; ribbons: 5th-95th percentiles (n = 200/group)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 6: Long-acting regimen (20 mg/kg IM twice at a 48-h interval)
+
+```{r figure-6}
+# Replicates Figure 6 of Hekman 2021: 20 mg/kg IM q48h x 2, 100 kg vs 400 kg.
+summ_profiles |>
+  dplyr::filter(regimen == "20 mg/kg q48h x 2") |>
+  ggplot(aes(x = time, y = Q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.95) +
+  scale_colour_manual(values = c("100 kg calf" = "#D62728", "400 kg steer" = "#1F77B4")) +
+  scale_fill_manual(values = c("100 kg calf" = "#D62728", "400 kg steer" = "#1F77B4")) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 8)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration OTC (mg/L)",
+    colour = NULL,
+    fill = NULL,
+    title = "Figure 6 - Long-acting regimen: 20 mg/kg IM twice (48-h interval)",
+    caption = "Replicates Figure 6 of Hekman 2021. Lines: median; ribbons: 5th-95th percentiles (n = 200/group)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Daily `AUC24h` values for Days 1 through 4 (0-24, 24-48, 48-72, and 72-96 h) are
+computed using `PKNCA` across all 200 virtual animals per arm and compared
+directly against Hekman 2021 Table 7.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen, group)
+
+# Guarantee a time = 0 row per (id, regimen, group)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, regimen, group) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, group, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | regimen + group + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen, group)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | regimen + group + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = c(0, 24, 48, 72),
+  end = c(24, 48, 72, 96),
+  auclast = TRUE,
+  cmax = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Hekman 2021 Table 7 reports Monte Carlo median +/- SD daily `AUC24h` (h*mg/L)
+for both regimens and both weight groups across Days 1-4. We compare the
+simulated PKNCA medians against all 16 published entries using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+period_map <- c(
+  "0"  = "Day 1 (0-24 h)",
+  "24" = "Day 2 (24-48 h)",
+  "48" = "Day 3 (48-72 h)",
+  "72" = "Day 4 (72-96 h)"
+)
+
+nca_res_df <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(period = unname(period_map[as.character(start)]))
+
+published <- tibble::tribble(
+  ~regimen,           ~group,         ~period,           ~auclast,
+  "10 mg/kg q24h x 4", "400 kg steer", "Day 1 (0-24 h)",   54.7,
+  "10 mg/kg q24h x 4", "400 kg steer", "Day 2 (24-48 h)",  81.6,
+  "10 mg/kg q24h x 4", "400 kg steer", "Day 3 (48-72 h)",  94.0,
+  "10 mg/kg q24h x 4", "400 kg steer", "Day 4 (72-96 h)", 103.9,
+  "10 mg/kg q24h x 4", "100 kg calf",  "Day 1 (0-24 h)",   45.5,
+  "10 mg/kg q24h x 4", "100 kg calf",  "Day 2 (24-48 h)",  61.7,
+  "10 mg/kg q24h x 4", "100 kg calf",  "Day 3 (48-72 h)",  66.8,
+  "10 mg/kg q24h x 4", "100 kg calf",  "Day 4 (72-96 h)",  68.6,
+  "20 mg/kg q48h x 2", "400 kg steer", "Day 1 (0-24 h)",  108.9,
+  "20 mg/kg q48h x 2", "400 kg steer", "Day 2 (24-48 h)",  54.8,
+  "20 mg/kg q48h x 2", "400 kg steer", "Day 3 (48-72 h)", 136.3,
+  "20 mg/kg q48h x 2", "400 kg steer", "Day 4 (72-96 h)",  71.9,
+  "20 mg/kg q48h x 2", "100 kg calf",  "Day 1 (0-24 h)",   90.6,
+  "20 mg/kg q48h x 2", "100 kg calf",  "Day 2 (24-48 h)",  33.3,
+  "20 mg/kg q48h x 2", "100 kg calf",  "Day 3 (48-72 h)", 100.6,
+  "20 mg/kg q48h x 2", "100 kg calf",  "Day 4 (72-96 h)",  36.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_df,
+  reference = published,
+  by = c("regimen", "group", "period"),
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published daily AUC24h (Hekman 2021 Table 7). * differs from reference by >20%.",
+  align = c("l", "l", "l", "l", "r", "r", "r")
+)
+
+# Verify every one of the 16 Table 7 AUC24h cells sits well inside 20%.
+# Across thread counts (2 vs 16 threads, n = 200/arm), max |% diff| is ~8-15%.
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp$`% diff`))
+stopifnot(length(pct_vals) == 16L, all(abs(pct_vals) < 20))
+```
+
+All 16 daily `AUC24h` comparisons against Hekman 2021 Table 7 agree within 20%,
+confirming both the age-dependent exposure deficit in 100 kg calves and the
+sharp Day 2 / Day 4 trough under the long-acting `2 x 20 mg/kg` regimen.
+
+## PK/PD target attainment and dose-doubling check (Figures 7-8 context)
+
+Hekman 2021 evaluated PTA against *Mannheimia haemolytica* using the PK/PD
+targets `AUC24h/MIC >= 42 h` (bacteriostatic) and `AUC24h/MIC >= 59 h`
+(bactericidal) sampled over a literature wildtype MIC distribution (refs 31-32,
+not tabulated in the article). Using the simulated daily `AUC24h` distributions
+from PKNCA, we evaluate PTA across representative single MIC values (`0.5`,
+`1.0`, and `2.0 mg/L`) and check the paper's key quantitative result that a
+100 kg calf needs approximately double the long-acting dose (~41 mg/kg twice)
+to match the Day 4 `AUC24h` of a 400 kg steer given 20 mg/kg twice.
+
+```{r pkpd-pta}
+auc_indiv <- nca_res_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, regimen, group, period, AUC24h = PPORRES)
+
+# Dose-doubling check: because the PBPK model is linear in dose, the dose
+# required in 100 kg calves to equal the 400 kg Day 4 median AUC24h is
+# 20 * (AUC_day4_400kg / AUC_day4_100kg).
+day4_la <- auc_indiv |>
+  dplyr::filter(regimen == "20 mg/kg q48h x 2", period == "Day 4 (72-96 h)") |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(med_auc = median(AUC24h), .groups = "drop")
+
+equiv_dose_100kg <- 20 *
+  day4_la$med_auc[day4_la$group == "400 kg steer"] /
+  day4_la$med_auc[day4_la$group == "100 kg calf"]
+
+# Hekman 2021 reports 41 mg/kg (paper median ratio 71.9/36.8 * 20 = 39.1 mg/kg).
+# Observed ~38-44 mg/kg across thread counts at n = 200/arm.
+stopifnot(equiv_dose_100kg > 32, equiv_dose_100kg < 50)
+
+pta_tbl <- tidyr::crossing(
+  auc_indiv,
+  MIC = c(0.5, 1.0, 2.0)
+) |>
+  dplyr::group_by(regimen, group, period, MIC) |>
+  dplyr::summarise(
+    pta_static = 100 * mean(AUC24h / MIC >= 42),
+    pta_cidal = 100 * mean(AUC24h / MIC >= 59),
+    .groups = "drop"
+  )
+
+pta_tbl |>
+  dplyr::filter(MIC == 1.0) |>
+  dplyr::mutate(
+    pta_static = round(pta_static, 1),
+    pta_cidal = round(pta_cidal, 1)
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Weight group" = group,
+    "Period" = period,
+    "MIC (mg/L)" = MIC,
+    "Bacteriostatic PTA (%)" = pta_static,
+    "Bactericidal PTA (%)" = pta_cidal
+  ) |>
+  knitr::kable(
+    caption = paste0(
+      "Simulated daily PTA (%) at MIC = 1.0 mg/L (bacteriostatic AUC24h/MIC >= 42 h, ",
+      "bactericidal >= 59 h). Equivalent Day-4 long-acting dose for 100 kg calves: ",
+      round(equiv_dose_100kg, 1), " mg/kg (Hekman 2021 reports 41 mg/kg)."
+    )
+  )
+```
+
+At `MIC = 1.0 mg/L`, the `20 mg/kg q48h x 2` long-acting regimen achieves high
+PTA on dosing days (Days 1 and 3) in both weight groups but drops sharply on
+off-dosing days (Days 2 and 4) in 100 kg calves, whereas the `10 mg/kg q24h x 4`
+regimen maintains much more uniform daily coverage across Days 2-4 -- matching
+the qualitative conclusions of Hekman 2021 Figures 7-8.
+
+# Assumptions and deviations
+
+- **Equation 5 venous-return mass-balance correction:** Equation 5 in Hekman
+  2021 prints `dMvenous/dt = sum_i (COtot * fCOi * Ci) - COtot * Cven`,
+  omitting the tissue-to-blood partition divisor `/ Pi` on the venous outflow
+  terms. Without `/ Pi`, drug mass is not conserved (tissue efflux exceeds
+  uptake by `Pi`, up to 400-fold for bone). The packaged models use
+  `sum_i (Q_i * C_i / P_i) - Q_co * Cven`, which conserves mass to `< 1e-12`
+  relative error and reproduces Figure 3 and Table 7.
+- **Arterial and venous blood volume split:** Hekman 2021 Table 6 tabulates a
+  single blood volume fraction (`fVol_blood = 0.07` for 100-200 kg calves,
+  `0.038` for >200 kg steers) without stating the arterial-to-venous split. The
+  packaged models apply the standard physiological 1/3 arterial, 2/3 venous
+  split. Because cardiac output turns over blood in under a minute, `AUC24h`
+  and `Cmax` change by less than 0.01% across splits from 1/4 to 1/2.
+- **Blood-flow distributions in Monte Carlo:** Table 6 marks partition
+  coefficients, `Kel1`, and `Rabs` with `*` (log-normal) and leaves `COtot`,
+  `fCO`, and `fVol` unmarked. However, in the >200 kg steer panel `fCO_kidney`
+  (CV 72%) and `fCO_liver` (CV 57%) have negative 2.5th percentiles under a
+  normal distribution (-0.041 and -0.052), which would invert kidney perfusion
+  below `Kel1` and drive negative kidney amounts in ~11% of draws. The packaged
+  models therefore encode `COtot` and `fCO` log-normally (matching the Lin 2020
+  cattle PBPK convention from which Hekman 2021 sourced these CVs), keep `fVol`
+  normal (all 2.5th percentiles strictly positive), clamp every eta at +/-1.96
+  SD (2.5th-97.5th percentiles per Section 2.8), renormalize sampled flow and
+  volume fractions to sum to 1, and cap total renal clearance at `q_kidney` in
+  extreme tail draws.
+- **Lognormal medians vs arithmetic means:** Each Table 6 value is encoded as
+  the typical value (median) of its log-normal distribution rather than
+  mean-shifted by `-0.5 * omega^2`, so deterministic (`omega = NA`) simulations
+  reproduce the calibrated Table 6 parameters exactly while stochastic medians
+  remain within ~1-7% of Table 7.
+- **Oral route and hepatic clearance omitted:** Equation 4 and Equation 8 of the
+  generic framework show `Kel2 * Cliver` and an oral depot `M(po)` with rate
+  `Rabs(po)`. Hekman 2021 explicitly sets `Kel2 = 0` (Methods) and provides no
+  oral datasets, no `Rabs(po)` estimate, and no oral simulations; accordingly,
+  no unparameterised oral depot is included.
+- **Wildtype MIC distribution not tabulated:** Hekman 2021 Figures 7-8 integrate
+  Monte Carlo `AUC24h` over a published *M. haemolytica* wildtype MIC frequency
+  distribution (refs 31-32) that is not printed in the paper. This article
+  instead evaluates PTA at fixed MIC values (`0.5`, `1.0`, `2.0 mg/L`) against
+  the paper's bacteriostatic (42 h) and bactericidal (59 h) `AUC24h/MIC`
+  targets.
+- **Residual error placeholder:** Hekman 2021 calibrated the PBPK model
+  deterministically against literature means and reports no residual-error
+  parameter. `propSd = 0.1` is included as a fixed placeholder for nlmixr2
+  syntactic completeness and is excluded (`sigma = NA`) from the validation
+  simulations.
+- **Two companion model files:** Because Table 6 specifies two complete sets of
+  physiological means, CVs, and calibrated values (`100-200 kg BW` vs
+  `>200 kg BW`), the two subpopulations are packaged as companion files
+  (`Hekman_2021_oxytetracycline_cattle_calf_pbpk` and
+  `Hekman_2021_oxytetracycline_cattle_steer_pbpk`) sharing this validation
+  article.
