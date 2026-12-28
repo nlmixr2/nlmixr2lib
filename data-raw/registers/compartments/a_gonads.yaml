@@ -1,0 +1,26 @@
+names:
+- a_gonads
+role: Gonad organ compartment in mass-balance PBPK extractions, treated as a single
+  flow-limited lump holding the drug amount in the ovaries (female) or testes (male).
+  Carried as one state whose volume fraction and blood-flow fraction are sex-specific
+  (female/male pairs in the source physiology table). The gonads are the endpoint
+  of endocrine-disruptor PBPK models, so the gonadal concentration (`a_gonads / v_gonads`)
+  is a reported output alongside serum.
+source_aliases:
+- alias: Agonad
+  note: '`Agonad` / `Cgonad` -- Karrer 2018 (deposited deSolve code and paper Figure
+    4B).'
+  from: bullet
+example_models:
+- Karrer_2018_bisphenolA_pbpk.R
+- Karrer_2018_bisphenolS_pbpk.R
+- Karrer_2018_bisphenolF_pbpk.R
+- Karrer_2018_bisphenolAF_pbpk.R
+notes: 'Distinct from the bare male-only `testes` compartment (`Jones_2013_perfusionLimited_pbpk.R`):
+  `a_gonads` carries either sex via sex-specific volume and flow fractions, which
+  is required because the Karrer models'' headline analysis is adult females of childbearing
+  age. A well-formed member of the enumerated `a_<organ>` amount namespace, which
+  is not covered by `pbpkSubCompartmentRegex`, so the organ token needs its own entry
+  even though the family is mature.'
+gloss: canonical PBPK gonad-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

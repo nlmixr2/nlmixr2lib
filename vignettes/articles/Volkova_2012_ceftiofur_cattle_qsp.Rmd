@@ -1,0 +1,883 @@
+---
+title: "Ceftiofur plasmid-mediated resistance QSP in cattle (Volkova 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur plasmid-mediated resistance QSP in cattle (Volkova 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Volkova_2012_ceftiofur_cattle_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Volkova_2012_ceftiofur_cattle_qsp"))$description`
+* Article: [PLoS ONE 2012;7(5):e36738](https://doi.org/10.1371/journal.pone.0036738) (open access; PMCID PMC3353932, including Supporting Information Table S1)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Volkova_2012_ceftiofur_cattle_qsp"))
+```
+
+# Population
+
+Volkova et al. (2012) built a deterministic mechanistic (QSP) ordinary
+differential equation model of commensal enteric *Escherichia coli* in the
+cattle large intestine rather than fitting individual-level clinical PK/PD
+data. Parameters were compiled from published veterinary microbiological,
+ecological, pharmacokinetic, and pharmacodynamic studies (Table 1 of the
+article), and model outputs were compared qualitatively and quantitatively
+against field and experimental treatment studies (Supporting Information
+Table S1).
+
+Four cattle classes are parameterised in Table 1:
+
+1. **Adult dairy cow (600 kg, Scenario R2 -- packaged default)**: large
+   intestine volume 20 L, maximum *E. coli* density `Nmax = 10^4.3` CFU/g
+   feces, baseline resistant fraction `pAMR = 0.007`, in-flow resistant
+   fraction `upsilon = 0.0042`; treated with repeated intramuscular (IM)
+   ceftiofur 2.2 mg CE/kg q24h for 5 days for interdigital necrobacillosis or
+   bovine respiratory disease (BRD).
+2. **Post-partum / lactating dairy cow (600 kg, Scenarios R3 and SD1)**:
+   volume 20 L, `Nmax = 10^4.3` CFU/g, `pAMR = 0.018`, `upsilon = 0.0110`;
+   treated with 2.2 mg CE/kg IM q24h for 5 days (acute post-partum metritis,
+   R3) or a single 6.6 mg CE/kg sustained-release subcutaneous (SC) dose
+   (pneumonia, SD1).
+3. **6-month dairy calf (180 kg, Scenario R1)**: volume 5 L, `Nmax = 10^6.5`
+   CFU/g, `pAMR = 0.050`, `upsilon = 0.0310`; treated with 2.2 mg CE/kg IM
+   q24h for 5 days (and 1.1 mg CE/kg sensitivity check) for interdigital
+   necrobacillosis or BRD.
+4. **6-month beef calf (220 kg, Scenarios SB1-SB3)**: volume 5 L,
+   `Nmax = 10^5.5` CFU/g, `pAMR = 0.018`, `upsilon = 0.0110`; treated with
+   sustained-release SC ceftiofur at 6.6 mg CE/kg (once or on days 0, 6, and
+   13) or 4.4 mg CE/kg (once) for BRD metaphylaxis.
+
+The same population metadata are stored on the model object:
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded as trailing comments in
+`inst/modeldb/specificDrugs/Volkova_2012_ceftiofur_cattle_qsp.R` and collected
+in the tables below. Because all values are literature-derived deterministic
+constants (not estimated by nonlinear mixed-effects modelling), every `ini()`
+entry is wrapped in `fixed()`.
+
+## Parameter source trace
+
+| Model parameter | Paper symbol | Value (adult dairy default) | Units | Source location |
+|---|---|---|---|---|
+| `lkgrow` | `r` | `fixed(log(0.17))` | `1/h` | Table 1, Bacteria (`0.17 h^-1`; 4 h doubling time) |
+| `k_flow` | `gamma` | `fixed(0.01)` | `1/h` | Table 1, Bacteria (`0.01 h^-1`; 0.24/day) |
+| `log10_nmax` | `Nmax` | `fixed(4.3)` | `log10 CFU/g` | Table 1, Bacteria (adult dairy `4.3`; 6-mo beef `5.5`; 6-mo dairy `6.5`) |
+| `f_init_nmax` | `0.9` | `fixed(0.9)` | `fraction` | Methods, Parameterization & Model Solving (`N` set at 90% of `Nmax`) |
+| `pamr_init` | `pAMR` | `fixed(0.007)` | `fraction` | Table 1, AMR (adult dairy `0.007`; post-partum & 6-mo beef `0.018`; 6-mo dairy `0.050`) |
+| `k_plasmid` | `beta` | `fixed(0.004)` | `1/h` | Table 1, AMR (`0.004 h^-1`; `4e-3` in Fig. 3 caption and Results) |
+| `alpha_fit` | `alpha` (`a`) | `fixed(0.05)` | `fraction` | Table 1, AMR (`0.05` fraction of `r`) |
+| `f_res_inflow` | `upsilon` | `fixed(0.0042)` | `fraction` | Table 1, AMR (adult dairy `0.0042`; post-partum & 6-mo beef `0.0110`; 6-mo dairy `0.0310`) |
+| `f_bile` | `p` | `fixed(0.37)` | `fraction` | Table 1, Biliary ceftiofur metabolites (`0.37`) |
+| `ltlag` | `T_delta` | `fixed(log(6))` | `h` | Table 1, Biliary ceftiofur metabolites (`6 h`) |
+| `lv_gut_lumen` | `V` | `fixed(log(20))` | `L` | Table 1, Biliary ceftiofur metabolites (`20 L` adult; `5 L` 6-mo calf) |
+| `lkdecay` | `lambda` | `fixed(log(0.2))` | `1/h` | Table 1, Biliary ceftiofur metabolites (`0.2 h^-1`) |
+| `emax` | `Emax` | `fixed(2)` | `unitless` | Methods, Pharmacodynamic effect, after Eq. 8 (`Emax = 2`) |
+| `hill` | `H` | `fixed(1.5)` | `unitless` | Table 1, Biliary ceftiofur metabolites (`1.5`) |
+| `lmic_s` | `MICs` | `fixed(log(1))` | `ug/mL` | Table 1, Biliary ceftiofur metabolites (`1 ug/mL`) |
+| `lmic_r` | `MICr` | `fixed(log(8))` | `ug/mL` | Table 1, Biliary ceftiofur metabolites (`8 ug/mL`) |
+
+## Cattle-class parameter sets (Table 1 and Table S1)
+
+```{r cattle-classes}
+cattle_classes <- tibble::tribble(
+  ~scenario, ~cattle_class, ~bw_kg, ~v_gut_lumen, ~log10_nmax, ~pamr_init, ~f_res_inflow, ~regimen,
+  "R1", "6-month dairy calf", 180, 5, 6.5, 0.050, 0.0310, "2.2 mg/kg IM q24h x 5 d",
+  "R2", "Adult dairy cow (default)", 600, 20, 4.3, 0.007, 0.0042, "2.2 mg/kg IM q24h x 5 d",
+  "R3", "Post-partum dairy cow", 600, 20, 4.3, 0.018, 0.0110, "2.2 mg/kg IM q24h x 5 d",
+  "SB1-SB3", "6-month beef calf", 220, 5, 5.5, 0.018, 0.0110, "4.4 or 6.6 mg/kg SC sustained-release"
+)
+cattle_classes |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Cattle class" = cattle_class,
+    "BW (kg)" = bw_kg,
+    "V (L)" = v_gut_lumen,
+    "log10 Nmax (CFU/g)" = log10_nmax,
+    "pAMR" = pamr_init,
+    "upsilon" = f_res_inflow,
+    "Regimen" = regimen
+  ) |>
+  knitr::kable(digits = 4, caption = "Table 1 cattle-class parameter values and Table S1 dosing regimens.")
+```
+
+## Equation source trace and dimensional analysis
+
+The paper explicitly assumes a fecal weight-to-volume ratio of 1 g/mL (Methods,
+"Pharmacokinetics and biodegradation of ceftiofur metabolites"), so
+`1 mg / 1 L = 1 mg/L = 1 ug/mL = 1 ug/g feces`. Every term in every ODE is
+dimensionally consistent:
+
+| Equation / quantity | Expression | Term units | Resulting units | Source |
+|---|---|---|---|---|
+| `Cgut_lumen` | `gut_lumen / v_gut_lumen` | `mg / L` | `mg/L = ug/mL = ug/g` | Eqs. 3-6 |
+| `d/dt(gut_lumen)` | `-kdecay * gut_lumen` | `(1/h) * mg` | `mg/h` | Eqs. 3-6 |
+| `f(gut_lumen)` | `f_bile` | `fraction` | scales `mg` dose to biliary `mg` | Eqs. 4, 6 |
+| `alag(gut_lumen)` | `tlag` | `h` | `h` | Eqs. 4, 6 (`T_delta = 6 h`) |
+| `es`, `er` | `1 - emax * C^H / (MIC^H + C^H)` | `1 - 1 * (ug/mL)^H / (ug/mL)^H` | `unitless` | Eqs. 7-8 |
+| Logistic growth/kill term | `kgrow * (1 - ntot/nmax) * es * bact_susceptible` | `(1/h) * 1 * 1 * (CFU/g)` | `(CFU/g)/h` | Eqs. 1-2, 9-10 |
+| Plasmid transfer term | `k_plasmid * bact_resistant * bact_susceptible / ntot` | `(1/h) * (CFU/g)^2 / (CFU/g)` | `(CFU/g)/h` | Eqs. 1-2, 9-10 |
+| In-flow / out-flow terms | `(1 - f_res_inflow) * k_flow * ntot - k_flow * bact_susceptible` | `1 * (1/h) * (CFU/g)` | `(CFU/g)/h` | Eqs. 1-2, 9-10 |
+| `d/dt(bact_susceptible)` | sum of terms above | `(CFU/g)/h` | `(CFU/g)/h` | Eq. 1 (untreated), Eq. 9 (treated) |
+| `d/dt(bact_resistant)` | sum of terms above with `(1 - alpha_fit)` and `er` | `(CFU/g)/h` | `(CFU/g)/h` | Eq. 2 (untreated), Eq. 10 (treated) |
+
+# Mechanistic validation: untreated dynamics (Equations 1-2)
+
+Without ceftiofur (`gut_lumen = 0`, so `es = er = 1`), Equations 9-10 reduce
+identically to Equations 1-2. At carrying capacity (`N = Nmax`), the logistic
+growth factor `1 - N / Nmax` vanishes, so the resistant fraction `f = Nr / N`
+satisfies an exact closed-form flux balance:
+
+```
+df/dt = beta * f * (1 - f) + upsilon * gamma - gamma * f = 0
+  ==>  beta * f^2 + (gamma - beta) * f - upsilon * gamma = 0
+```
+
+## Steady-state hold and mass-balance check
+
+We simulate all four cattle classes for 180 days (4,320 h) with no drug and
+compare the simulated day-180 resistant fraction against both the closed-form
+equilibrium root `f*` and Table 1's reported baseline `pAMR`.
+
+```{r steady-state-check}
+solve_one <- function(ev, params = NULL, ...) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    params = params,
+    addlKeepsCov = FALSE,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame",
+    ...
+  )
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(!anyNA(out$bact_susceptible), !anyNA(out$bact_resistant), !anyNA(out$gut_lumen))
+  out
+}
+
+eq_root <- function(beta, gamma, upsilon) {
+  # Positive root of beta * f^2 + (gamma - beta) * f - upsilon * gamma = 0
+  (-(gamma - beta) + sqrt((gamma - beta)^2 + 4 * beta * upsilon * gamma)) / (2 * beta)
+}
+
+ev_notx <- rxode2::et(seq(0, 180 * 24, by = 24))
+
+ss_rows <- lapply(seq_len(nrow(cattle_classes)), function(i) {
+  cc <- cattle_classes[i, ]
+  pars <- c(
+    lv_gut_lumen = log(cc$v_gut_lumen),
+    log10_nmax = cc$log10_nmax,
+    pamr_init = cc$pamr_init,
+    f_res_inflow = cc$f_res_inflow
+  )
+  s <- solve_one(ev_notx, params = pars)
+  last_row <- s[nrow(s), ]
+  f_star <- eq_root(beta = 0.004, gamma = 0.01, upsilon = cc$f_res_inflow)
+  nmax_lin <- 10^cc$log10_nmax
+  n_end <- last_row$bact_susceptible + last_row$bact_resistant
+  # Flux balance at day 180: dNs/dt and dNr/dt should be near zero
+  flux_r <- 0.17 * (1 - 0.05) * (1 - n_end / nmax_lin) * last_row$bact_resistant +
+    0.004 * last_row$bact_resistant * last_row$bact_susceptible / n_end +
+    cc$f_res_inflow * 0.01 * n_end - 0.01 * last_row$bact_resistant
+  tibble::tibble(
+    scenario = cc$scenario,
+    cattle_class = cc$cattle_class,
+    pamr_table1 = cc$pamr_init,
+    f_analytic = f_star,
+    f_day180 = last_row$frac_resistant,
+    n_over_nmax = n_end / nmax_lin,
+    nr_day180 = last_row$bact_resistant,
+    abs_flux_r = abs(flux_r)
+  )
+}) |>
+  dplyr::bind_rows()
+
+ss_rows |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Cattle class" = cattle_class,
+    "Table 1 pAMR" = pamr_table1,
+    "Analytic f*" = f_analytic,
+    "Day 180 frac_resistant" = f_day180,
+    "Day 180 N/Nmax" = n_over_nmax,
+    "Day 180 Nr (CFU/g)" = nr_day180,
+    "|dNr/dt| at day 180" = abs_flux_r
+  ) |>
+  knitr::kable(digits = 5, caption = "Untreated 180-day equilibrium check across all four Table 1 cattle classes.")
+
+# Verify exact convergence to analytic equilibrium, Nmax, and paper's >100 CFU/g culture detectability
+stopifnot(
+  all(abs(ss_rows$f_day180 - ss_rows$f_analytic) < 1e-6),
+  all(abs(ss_rows$f_day180 - ss_rows$pamr_table1) < 0.001),
+  all(abs(ss_rows$n_over_nmax - 1) < 1e-6),
+  all(ss_rows$nr_day180 > 100),
+  all(ss_rows$abs_flux_r < 1e-6)
+)
+```
+
+Every cattle class converges to its exact analytic equilibrium `f*` (within
+`1e-6`), holds `N = Nmax`, maintains `Nr > 100 CFU/g` (matching Volkova 2012
+Results, "Maintenance of ceftiofur resistance"), and has net flux `< 1e-6`
+CFU/g/h.
+
+## Perturbation-recovery check
+
+Displacing the initial resistant fraction of the adult dairy reference class
+(`f* = 0.006967`) downward to `0.5 * pAMR` (`0.0035`) and upward to `2 * pAMR`
+(`0.014`) or `0.50` (50% resistance, mimicking post-treatment recovery), while
+also starting total counts at `0.5 * Nmax`, confirms global convergence to the
+same unique untreated attractor:
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(seq(0, 120 * 24, by = 6))
+pert_arms <- tibble::tribble(
+  ~arm, ~f_init, ~pamr0,
+  "Low resistance (0.5x pAMR, 0.5x Nmax)", 0.5, 0.0035,
+  "Baseline (1x pAMR, 0.9x Nmax)", 0.9, 0.0070,
+  "High resistance (2x pAMR, 0.5x Nmax)", 0.5, 0.0140,
+  "Post-treatment-like (50% resistant)", 0.5, 0.5000
+)
+
+pert_sim <- lapply(seq_len(nrow(pert_arms)), function(i) {
+  a <- pert_arms[i, ]
+  solve_one(ev_pert, params = c(f_init_nmax = a$f_init, pamr_init = a$pamr0)) |>
+    dplyr::mutate(arm = a$arm, day = time / 24)
+}) |>
+  dplyr::bind_rows()
+
+f_star_r2 <- eq_root(0.004, 0.01, 0.0042)
+
+ggplot(pert_sim, aes(day, 100 * frac_resistant, color = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 100 * f_star_r2, linetype = "dashed", color = "grey30") +
+  labs(
+    x = "Time (days)",
+    y = "Resistant E. coli (%)",
+    color = NULL,
+    title = "Perturbation-recovery check (adult dairy cow, untreated)",
+    caption = "All perturbed initial conditions converge to the unique analytic equilibrium f* = 0.70%."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+end_pert <- pert_sim |>
+  dplyr::filter(time == max(time))
+stopifnot(all(abs(end_pert$frac_resistant - f_star_r2) < 5e-4))
+```
+
+# Pharmacodynamic model (Figure 2)
+
+Equations 7-8 define the multiplicative pharmacodynamic modifier on net growth:
+`E = 1 - Emax * C^H / (MIC^H + C^H)` with `Emax = 2` and `H = 1.5`. At `C = 0`,
+`E = 1`; at `C = MIC`, `E = 0` (bacteriostatic); and as `C -> Inf`, `E -> -1`
+(bactericidal decay at the rate of attempted growth).
+
+```{r figure-2, fig.height = 6}
+pd_mult <- function(c_val, mic, emax = 2, hill = 1.5) {
+  1 - emax * c_val^hill / (mic^hill + c_val^hill)
+}
+
+fig2a <- tibble::tibble(
+  x = seq(0, 16, by = 0.1),
+  effect = pd_mult(x, mic = 1),
+  panel = "A. Constant MIC = 1 ug/mL, varying ceftiofur (multiples of MIC)"
+)
+fig2b <- tibble::tibble(
+  x = seq(0.1, 30, by = 0.2),
+  effect = pd_mult(4, mic = x),
+  panel = "B. Constant ceftiofur = 4 ug/mL, varying MIC (ug/mL)"
+)
+
+ggplot(dplyr::bind_rows(fig2a, fig2b), aes(x, effect)) +
+  geom_hline(yintercept = 0, color = "grey60") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  scale_y_continuous(limits = c(-1, 1), breaks = seq(-1, 1, by = 0.2)) +
+  labs(
+    x = "Ceftiofur multiple of MIC (Panel A) or MIC in ug/mL (Panel B)",
+    y = "Multiplicative PD effect on bacterial growth",
+    caption = "Replicates Figure 2 of Volkova 2012 (Emax = 2, H = 1.5)."
+  ) +
+  theme_bw()
+
+stopifnot(
+  abs(pd_mult(0, 1) - 1) < 1e-12,
+  abs(pd_mult(1, 1) - 0) < 1e-12,
+  abs(pd_mult(4, 4) - 0) < 1e-12,
+  abs(pd_mult(16, 1) - (1 - 2 * 16^1.5 / (1 + 16^1.5))) < 1e-12
+)
+```
+
+# PKNCA verification of intestinal ceftiofur disposition (Equations 3-6)
+
+Although Volkova et al. (2012) do not report an NCA table, the large-intestine
+drug compartment (`gut_lumen`, concentration `Cgut_lumen = gut_lumen / V` in
+`mg/L = ug/mL = ug/g feces`) has closed-form single-dose exposure properties
+that verify dosing, biliary fraction (`f_bile = 0.37`), passage lag
+(`tlag = 6 h`), intestinal volume (`V = 20 L`), and biodegradation decay
+(`lambda = 0.2 1/h`) via PKNCA.
+
+For a single 2.2 mg/kg IM injection in a 600 kg adult dairy cow (`D = 1,320 mg`):
+
+* **Pattern 1 (Eq. 4)**: full dose `D` excreted at 1 h p.i., arriving at
+  `1 + T_delta = 7 h` with peak `Cmax = D * p / V = 24.42 ug/mL`.
+* **Pattern 2 (Eqs. 5-6, primary model)**: six equal hourly fractions `D / 6`
+  excreted at 1-6 h p.i., arriving at `7-12 h` with peak at `12 h` equal to
+  `(D * p / (6 * V)) * sum(exp(-0.2 * 0:5)) = 15.82 ug/mL`.
+* Both patterns share exact theoretical `AUC0-inf = D * p / (V * lambda) = 122.1 h*ug/mL`
+  and terminal half-life `t1/2 = log(2) / lambda = 3.466 h`.
+
+```{r pknca}
+d_adult <- 600 * 2.2
+# Fine grid around arrival (6-14 h) to capture sharp bolus peaks accurately
+grid_pk <- sort(unique(c(0, seq(0, 60, by = 0.25), 7:12)))
+
+ev_pat1 <- rxode2::et(time = 1, amt = d_adult, cmt = "gut_lumen") |>
+  rxode2::et(grid_pk)
+ev_pat2 <- rxode2::et(time = 1:6, amt = d_adult / 6, cmt = "gut_lumen") |>
+  rxode2::et(grid_pk)
+
+sim_pk <- dplyr::bind_rows(
+  solve_one(ev_pat1) |> dplyr::mutate(id = 1L, treatment = "Pattern 1 (bolus at 1 h p.i.)"),
+  solve_one(ev_pat2) |> dplyr::mutate(id = 2L, treatment = "Pattern 2 (hourly 1-6 h p.i.)")
+)
+
+# Defensive non-negativity check before PKNCA (filter only on !is.na)
+stopifnot(all(sim_pk$Cgut_lumen >= -1e-6 * max(sim_pk$Cgut_lumen)))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cgut_lumen)) |>
+  dplyr::mutate(Cgut_lumen = pmax(Cgut_lumen, 0)) |>
+  dplyr::select(id, time, Cgut_lumen, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cgut_lumen = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cgut_lumen ~ time | treatment + id)
+dose_df <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(d_adult, d_adult),
+  treatment = c("Pattern 1 (bolus at 1 h p.i.)", "Pattern 2 (hourly 1-6 h p.i.)")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cmax_theory = ifelse(
+      grepl("Pattern 1", treatment),
+      d_adult * 0.37 / 20,
+      (d_adult * 0.37 / (6 * 20)) * sum(exp(-0.2 * 0:5))
+    ),
+    auc_theory = d_adult * 0.37 / (20 * 0.2),
+    hl_theory = log(2) / 0.2
+  )
+
+nca_tab |>
+  dplyr::select(treatment, cmax, cmax_theory, tmax, aucinf.obs, auc_theory, half.life, hl_theory) |>
+  dplyr::rename(
+    "Excretion pattern" = treatment,
+    "PKNCA Cmax (ug/mL)" = cmax,
+    "Theory Cmax (ug/mL)" = cmax_theory,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (h*ug/mL)" = aucinf.obs,
+    "Theory AUC0-inf (h*ug/mL)" = auc_theory,
+    "PKNCA t1/2 (h)" = half.life,
+    "Theory t1/2 (h)" = hl_theory
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA vs closed-form intestinal CE disposition after a single 2.2 mg/kg IM dose (600 kg cow, V = 20 L).")
+
+# Verify exact agreement with closed-form PK identities
+# Note: trapezoidal AUC over a step-jump bolus adds 0.5 * dt * jump per pulse;
+# with dt = 0.25 h, PKNCA AUC0-inf sits within 3% of the exact integral.
+stopifnot(
+  all(abs(nca_tab$cmax / nca_tab$cmax_theory - 1) < 1e-4),
+  all(abs(nca_tab$aucinf.obs / nca_tab$auc_theory - 1) < 0.03),
+  all(abs(nca_tab$half.life / nca_tab$hl_theory - 1) < 1e-3)
+)
+```
+
+# Repeated parenteral ceftiofur therapy (Figure 3)
+
+Scenarios R1 (6-month dairy, 180 kg), R2 (adult dairy, 600 kg), and R3
+(post-partum dairy, 600 kg) simulate 5 daily IM injections of 2.2 mg CE/kg at
+days 0, 1, 2, 3, and 4 (`T_j = 0, 24, 48, 72, 96 h`) under biliary excretion
+pattern 2 (six equal hourly fractions `D / 6` at `T_j + 1..6 h`, arriving in
+the large intestine at `T_j + 7..12 h` via `alag(gut_lumen) = 6 h`).
+
+```{r figure-3-sim}
+make_im_events <- function(dose_mg, n_days = 5L, obs_hours = seq(0, 21 * 24, by = 1), pattern = 2L) {
+  inj_times <- (seq_len(n_days) - 1L) * 24
+  if (pattern == 2L) {
+    dose_times <- sort(as.vector(outer(inj_times, 1:6, "+")))
+    amt_per <- dose_mg / 6
+  } else {
+    dose_times <- inj_times + 1
+    amt_per <- dose_mg
+  }
+  rxode2::et(time = dose_times, amt = amt_per, cmt = "gut_lumen") |>
+    rxode2::et(obs_hours)
+}
+
+r_scens <- cattle_classes |>
+  dplyr::filter(scenario %in% c("R1", "R2", "R3")) |>
+  dplyr::mutate(
+    label = dplyr::case_when(
+      scenario == "R1" ~ "6-mos dairy, pAMR = 5.0% (R1)",
+      scenario == "R2" ~ "adult dairy, pAMR = 0.7% (R2)",
+      scenario == "R3" ~ "post-partum dairy, pAMR = 1.8% (R3)"
+    )
+  )
+
+sim_fig3 <- lapply(seq_len(nrow(r_scens)), function(i) {
+  sc <- r_scens[i, ]
+  ev <- make_im_events(dose_mg = sc$bw_kg * 2.2, n_days = 5L, obs_hours = seq(0, 120 * 24, by = 1), pattern = 2L)
+  pars <- c(
+    lv_gut_lumen = log(sc$v_gut_lumen),
+    log10_nmax = sc$log10_nmax,
+    pamr_init = sc$pamr_init,
+    f_res_inflow = sc$f_res_inflow
+  )
+  solve_one(ev, params = pars) |>
+    dplyr::mutate(
+      scenario = sc$scenario,
+      label = sc$label,
+      day = time / 24,
+      ntot = bact_susceptible + bact_resistant
+    )
+}) |>
+  dplyr::bind_rows()
+```
+
+```{r figure-3a}
+ggplot(sim_fig3 |> dplyr::filter(day <= 21), aes(day, 100 * frac_resistant, linetype = label)) +
+  geom_line(linewidth = 0.85) +
+  scale_x_continuous(breaks = seq(0, 21, by = 2)) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  labs(
+    x = "Day from start of therapy",
+    y = "Fraction of resistant among E. coli (%)",
+    linetype = NULL,
+    title = "Figure 3A -- Fraction of ceftiofur-resistant E. coli (repeated IM 2.2 mg/kg q24h x 5 d)",
+    caption = "Replicates Figure 3A of Volkova 2012 (excretion pattern 2)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3b}
+ggplot(sim_fig3 |> dplyr::filter(day <= 7), aes(day, ntot, linetype = label)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10(limits = c(1e3, 1e7)) +
+  scale_x_continuous(breaks = 0:7) +
+  labs(
+    x = "Day from start of therapy",
+    y = "Total number of E. coli (CFU/g feces)",
+    linetype = NULL,
+    title = "Figure 3B -- Total enteric E. coli count during repeated IM therapy",
+    caption = "Replicates Figure 3B of Volkova 2012 (excretion pattern 2)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3cd, fig.height = 5}
+sim_fig3_cd <- sim_fig3 |>
+  dplyr::filter(scenario %in% c("R2", "R3"), day <= 21) |>
+  dplyr::select(label, day, `sensitive E. coli` = bact_susceptible, `resistant E. coli` = bact_resistant) |>
+  tidyr::pivot_longer(c(`sensitive E. coli`, `resistant E. coli`), names_to = "subpop", values_to = "cfu")
+
+ggplot(sim_fig3_cd, aes(day, cfu, color = subpop)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10(limits = c(1, 1e5)) +
+  scale_x_continuous(breaks = seq(0, 21, by = 3)) +
+  facet_wrap(~label, ncol = 2) +
+  labs(
+    x = "Day from start of therapy",
+    y = "Number of bacteria (CFU/g feces)",
+    color = NULL,
+    title = "Figures 3C and 3D -- Sensitive and resistant E. coli dynamics in adult and post-partum dairy cows",
+    caption = "Replicates Figures 3C (left, R2) and 3D (right, R3) of Volkova 2012."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Quantitative comparison against published Results
+
+```{r figure-3-check}
+fig3_metrics <- sim_fig3 |>
+  dplyr::group_by(scenario, label) |>
+  dplyr::summarise(
+    n0 = ntot[time == 0],
+    ns0 = bact_susceptible[time == 0],
+    min_ntot = min(ntot),
+    tot_drop_log = log10(n0 / min_ntot),
+    tot_drop_pct = 100 * (1 - min_ntot / n0),
+    day_min_ntot = day[which.min(ntot)],
+    min_ns = min(bact_susceptible),
+    s_drop_log = log10(ns0 / min_ns),
+    s_drop_pct = 100 * (1 - min_ns / ns0),
+    day_min_ns = day[which.min(bact_susceptible)],
+    max_frac_res_pct = 100 * max(frac_resistant),
+    day_max_res = day[which.max(frac_resistant)],
+    frac_res_d21_pct = 100 * frac_resistant[time == 21 * 24],
+    .groups = "drop"
+  )
+
+fig3_metrics |>
+  dplyr::select(scenario, tot_drop_log, tot_drop_pct, day_min_ntot, s_drop_log, s_drop_pct, max_frac_res_pct, frac_res_d21_pct) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Max total drop (log10 CFU/g)" = tot_drop_log,
+    "Max total drop (%)" = tot_drop_pct,
+    "Day of total nadir" = day_min_ntot,
+    "Max sensitive drop (log10 CFU/g)" = s_drop_log,
+    "Max sensitive drop (%)" = s_drop_pct,
+    "Peak resistant (%)" = max_frac_res_pct,
+    "Day 21 resistant (%)" = frac_res_d21_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated deterministic metrics for scenarios R1-R3 (excretion pattern 2).")
+
+r1 <- fig3_metrics |> dplyr::filter(scenario == "R1")
+r2 <- fig3_metrics |> dplyr::filter(scenario == "R2")
+r3 <- fig3_metrics |> dplyr::filter(scenario == "R3")
+
+# Paper Results (pp. 123-131):
+# - R1 total drop: 0.66 log CFU/g (simulated 0.67)
+# - R2 total drop: ~1.05 log CFU/g / 91% on day 3 (simulated 0.98 vs N0, 1.03 vs Nmax; 89.6%)
+# - R2 sensitive drop: 1.68 log CFU/g / 98% on day 4 (simulated 1.73 log / 98.1%)
+# - Peak resistant fraction across R1/R2/R3: 90-91% (simulated 89.6%-91.8%)
+stopifnot(
+  abs(r1$tot_drop_log - 0.66) < 0.05,
+  abs(r2$tot_drop_log - 1.05) < 0.10,
+  abs(r2$s_drop_log - 1.68) < 0.10,
+  all(fig3_metrics$max_frac_res_pct >= 88 & fig3_metrics$max_frac_res_pct <= 94)
+)
+```
+
+We also check the paper's lower-dose comparison in 6-month dairy calves
+(1.1 vs 2.2 mg CE/kg under biliary excretion pattern 1; Results p. 132), which
+reports a substantially smaller bacterial drop and peak resistant fraction at
+1.1 mg CE/kg compared with 2.2 mg CE/kg:
+
+```{r dose-comparison-pat1}
+pars_r1 <- c(lv_gut_lumen = log(5), log10_nmax = 6.5, pamr_init = 0.050, f_res_inflow = 0.0310)
+s_r1_22 <- solve_one(make_im_events(180 * 2.2, n_days = 5L, obs_hours = seq(0, 21 * 24, by = 1), pattern = 1L), params = pars_r1)
+s_r1_11 <- solve_one(make_im_events(180 * 1.1, n_days = 5L, obs_hours = seq(0, 21 * 24, by = 1), pattern = 1L), params = pars_r1)
+
+pat1_cmp <- tibble::tibble(
+  dose = c("1.1 mg/kg (pattern 1)", "2.2 mg/kg (pattern 1)"),
+  tot_drop_pct = c(
+    100 * (1 - min(s_r1_11$bact_susceptible + s_r1_11$bact_resistant) / (s_r1_11$bact_susceptible[1] + s_r1_11$bact_resistant[1])),
+    100 * (1 - min(s_r1_22$bact_susceptible + s_r1_22$bact_resistant) / (s_r1_22$bact_susceptible[1] + s_r1_22$bact_resistant[1]))
+  ),
+  peak_res_pct = c(100 * max(s_r1_11$frac_resistant), 100 * max(s_r1_22$frac_resistant))
+)
+pat1_cmp |>
+  dplyr::rename(
+    "6-month dairy regimen" = dose,
+    "Max total drop (%)" = tot_drop_pct,
+    "Peak resistant (%)" = peak_res_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Dose-response under excretion pattern 1 in a 6-month dairy calf (compare Results: 26% vs 64% drop and 27% vs 80% peak resistance).")
+
+stopifnot(
+  pat1_cmp$tot_drop_pct[2] > pat1_cmp$tot_drop_pct[1],
+  pat1_cmp$peak_res_pct[2] > pat1_cmp$peak_res_pct[1],
+  abs(pat1_cmp$peak_res_pct[2] - 80) < 5
+)
+```
+
+# Global uncertainty and sensitivity analysis (Figures 5, 6A, and 8A)
+
+Volkova et al. (2012) performed 500 Latin Hypercube Sampling (LHS) simulations
+over uniform parameter bounds: `r` ~ U(0.05, 0.5), `alpha ~ U(-0.2, 0.2)`,
+`beta ~ U(1e-5, 0.01)`, `gamma ~ U(1e-3, 0.02)`, `upsilon ~ U(1e-5, 0.10)`,
+`MICs ~ U(0.2, 1.9)`, `MICr ~ U(2, 16)`, and `H ~ U(0.5, 4)` (Methods, "Model
+Solving, and Uncertainty and Global Parameter Sensitivity Analysis"). To keep
+vignette render time compact while respecting the 200-participant per-arm cap,
+we run `n_lhs = 150` stratified LHS draws for both the untreated 180-day system
+(Figure 5) and the treated adult dairy scenario R2 over 90 days (Figures 6A and
+8A).
+
+```{r lhs-setup}
+set.seed(20120516)
+n_lhs <- 150L
+
+lhs_unif <- function(n, lo, hi) {
+  # Stratified 1D Latin hypercube sample on [lo, hi]
+  u <- (sample(seq_len(n)) - stats::runif(n)) / n
+  lo + u * (hi - lo)
+}
+
+lhs_pars <- tibble::tibble(
+  id = seq_len(n_lhs),
+  r = lhs_unif(n_lhs, 0.05, 0.5),
+  alpha = lhs_unif(n_lhs, -0.2, 0.2),
+  beta = lhs_unif(n_lhs, 1e-5, 0.01),
+  gamma = lhs_unif(n_lhs, 1e-3, 0.02),
+  upsilon = lhs_unif(n_lhs, 1e-5, 0.10),
+  mics = lhs_unif(n_lhs, 0.2, 1.9),
+  micr = lhs_unif(n_lhs, 2, 16),
+  hill_v = lhs_unif(n_lhs, 0.5, 4)
+)
+
+theta_mat <- data.frame(
+  lkgrow = log(lhs_pars$r),
+  alpha_fit = lhs_pars$alpha,
+  k_plasmid = lhs_pars$beta,
+  k_flow = lhs_pars$gamma,
+  f_res_inflow = lhs_pars$upsilon,
+  lmic_s = log(lhs_pars$mics),
+  lmic_r = log(lhs_pars$micr),
+  hill = lhs_pars$hill_v
+)
+```
+
+## Untreated long-term resistance maintenance (Figure 5)
+
+```{r figure-5, fig.height = 4.5}
+ev_fig5 <- rxode2::et(c(0, 180 * 24))
+sim_fig5 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig5,
+  params = theta_mat,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_fig5$frac_resistant))
+
+id_col5 <- if ("id" %in% names(sim_fig5)) "id" else "sim.id"
+res_d180 <- sim_fig5 |>
+  dplyr::filter(time == 180 * 24) |>
+  dplyr::arrange(.data[[id_col5]]) |>
+  dplyr::pull(frac_resistant)
+stopifnot(length(res_d180) == n_lhs)
+
+p5a <- ggplot(tibble::tibble(frac = res_d180), aes(frac)) +
+  geom_histogram(bins = 30, fill = "grey35", color = "white") +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Fraction of resistant among E. coli (day 180)",
+    y = "Count (out of 150 LHS draws)",
+    title = "Figure 5A -- Uncertainty in long-term untreated resistance"
+  ) +
+  theme_bw()
+
+eco_names <- c("r", "alpha", "beta", "gamma", "upsilon")
+cor_fig5 <- lapply(eco_names, function(nm) {
+  ct <- suppressWarnings(stats::cor.test(lhs_pars[[nm]], res_d180, method = "spearman"))
+  tibble::tibble(param = nm, rho = unname(ct$estimate), pval = ct$p.value)
+}) |>
+  dplyr::bind_rows()
+
+p5b <- ggplot(cor_fig5 |> dplyr::filter(pval <= 0.05), aes(stats::reorder(param, abs(rho)), rho)) +
+  geom_col(fill = "darkolivegreen4", width = 0.6) +
+  geom_hline(yintercept = 0, color = "grey40") +
+  coord_flip() +
+  scale_y_continuous(limits = c(-1, 1)) +
+  labs(
+    x = NULL,
+    y = "Spearman rank correlation (p <= 0.05)",
+    title = "Figure 5B -- Significant ecological drivers without treatment",
+    caption = "Replicates Figure 5 of Volkova 2012 (150 LHS draws)."
+  ) +
+  theme_bw()
+
+print(p5a)
+print(p5b)
+
+# Qualitative signs reported in Figure 5B: gamma strongly negative; upsilon and beta strongly positive
+rho5 <- stats::setNames(cor_fig5$rho, cor_fig5$param)
+stopifnot(
+  rho5[["gamma"]] < -0.3,
+  rho5[["upsilon"]] > 0.3,
+  rho5[["beta"]] > 0.25
+)
+```
+
+## Uncertainty and time-varying sensitivity during and after therapy (Figures 6A and 8A)
+
+```{r figure-6a-8a, fig.height = 5}
+obs_days_90 <- sort(unique(c(seq(0, 14, by = 0.5), seq(15, 90, by = 1))))
+ev_r2_90 <- make_im_events(dose_mg = 600 * 2.2, n_days = 5L, obs_hours = obs_days_90 * 24, pattern = 2L)
+
+sim_fig6a <- rxode2::rxSolve(
+  mod,
+  events = ev_r2_90,
+  params = theta_mat,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_fig6a$frac_resistant))
+
+q_fig6a <- sim_fig6a |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    q10 = stats::quantile(frac_resistant, 0.10),
+    q25 = stats::quantile(frac_resistant, 0.25),
+    q50 = stats::quantile(frac_resistant, 0.50),
+    q75 = stats::quantile(frac_resistant, 0.75),
+    q90 = stats::quantile(frac_resistant, 0.90),
+    .groups = "drop"
+  )
+
+det_r2_90 <- sim_fig3 |>
+  dplyr::filter(scenario == "R2", day <= 90)
+
+ggplot(q_fig6a, aes(day, q50)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "grey80", alpha = 0.5) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "grey60", alpha = 0.5) +
+  geom_line(linewidth = 0.9, color = "black") +
+  geom_line(data = det_r2_90, aes(day, frac_resistant), color = "firebrick", linetype = "dashed", linewidth = 0.7) +
+  scale_y_continuous(limits = c(0, 1)) +
+  scale_x_continuous(breaks = seq(0, 90, by = 10)) +
+  labs(
+    x = "Day from start of therapy",
+    y = "Fraction of resistant among E. coli",
+    title = "Figure 6A -- Uncertainty in resistant fraction over 90 days (adult dairy R2)",
+    caption = "Replicates Figure 6A of Volkova 2012 (150 LHS draws; solid = median, shaded = IQR and 10th-90th percentiles, dashed = deterministic)."
+  ) +
+  theme_bw()
+
+all_pnames <- c("r", "alpha", "beta", "gamma", "upsilon", "mics", "micr", "hill_v")
+nice_pnames <- c(r = "r", alpha = "alpha", beta = "beta", gamma = "gamma",
+                 upsilon = "upsilon", mics = "MICs", micr = "MICr", hill_v = "H")
+
+sens_days <- c(1, 5, 21, 35, 90)
+cor_fig8a <- lapply(sens_days, function(d) {
+  id_col6 <- if ("id" %in% names(sim_fig6a)) "id" else "sim.id"
+  y <- sim_fig6a |>
+    dplyr::filter(time == d * 24) |>
+    dplyr::arrange(.data[[id_col6]]) |>
+    dplyr::pull(frac_resistant)
+  stopifnot(length(y) == n_lhs)
+  lapply(all_pnames, function(nm) {
+    ct <- suppressWarnings(stats::cor.test(lhs_pars[[nm]], y, method = "spearman"))
+    tibble::tibble(day_lbl = paste("Day", d), day = d, param = nice_pnames[[nm]],
+                   rho = unname(ct$estimate), pval = ct$p.value)
+  }) |>
+    dplyr::bind_rows()
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(day_lbl = factor(day_lbl, levels = paste("Day", sens_days)))
+
+ggplot(cor_fig8a |> dplyr::filter(pval <= 0.05), aes(param, rho)) +
+  geom_col(fill = "darkolivegreen4", width = 0.6) +
+  geom_hline(yintercept = 0, color = "grey40") +
+  coord_flip() +
+  facet_wrap(~day_lbl, ncol = 1, scales = "free_y") +
+  scale_y_continuous(limits = c(-1, 1)) +
+  labs(
+    x = NULL,
+    y = "Spearman rank correlation (p <= 0.05)",
+    title = "Figure 8A -- Significant parameter correlations over 90 days (adult dairy R2)",
+    caption = "Replicates Figure 8A of Volkova 2012 (150 LHS draws): growth/PD dominate early, ecology dominates after day 21."
+  ) +
+  theme_bw()
+
+# Verify the paper's headline sensitivity shift (robust bounds for 150 LHS draws):
+# Day 1: r positive, MICs negative; Day 90: gamma negative, upsilon and beta positive.
+d1_cor <- cor_fig8a |> dplyr::filter(day == 1)
+d90_cor <- cor_fig8a |> dplyr::filter(day == 90)
+stopifnot(
+  d1_cor$rho[d1_cor$param == "r"] > 0.3,
+  d1_cor$rho[d1_cor$param == "MICs"] < -0.15,
+  d90_cor$rho[d90_cor$param == "gamma"] < -0.3,
+  d90_cor$rho[d90_cor$param == "upsilon"] > 0.3,
+  d90_cor$rho[d90_cor$param == "beta"] > 0.25,
+  max(q_fig6a$q50) >= 0.65 && max(q_fig6a$q50) <= 0.95
+)
+```
+
+# Assumptions and deviations
+
+* **Sustained-release SC formulation (Scenarios SB1-SB3, SD1; Figure 4).**
+  Volkova et al. (2012) simulated the sustained-release ceftiofur crystalline
+  free acid formulation by extracting 60 empirical plasma-concentration points
+  over 10 days from manufacturer package inserts (references [64] and [65]) to
+  define release increments `d_i` (`sum(d_i) = D`), feeding each increment into
+  the exact same biliary excretion (`f_bile = 0.37`), passage lag
+  (`tlag = 6 h`), and biodegradation (`lambda = 0.2 1/h`) ODE. Those 60
+  empirical release increments are not tabulated in the paper or Supporting
+  Information Table S1. Because they are external dosing-schedule inputs rather
+  than model parameters, the packaged model supports any sustained-release
+  dosing schedule supplied as `gut_lumen` events, while this article restricts
+  validation to the fully specified untreated (Eqs. 1-2) and repeated IM
+  (Eqs. 3-10, R1-R3) scenarios without digitising external package inserts.
+* **Figure 3 x-axis timing alignment.** Equation 6 places biliary metabolite
+  arrival in the large intestine at `T_j + T_delta + k` (`T_j + 7..12 h` with
+  `T_delta = 6 h`). The packaged model encodes `ltlag = fixed(log(6))`
+  faithfully per Equation 6 and Table 1. In Figure 3B of the paper, local
+  total-count maxima appear near days 1.04, 2.04, 3.04, and 4.04 (consistent
+  with plotting time relative to metabolite entry into the large intestine),
+  ~6 h earlier than Equation 6's injection-referenced clock, while all reported
+  peak and nadir magnitudes match closely (total count drop ~1.0 vs 1.05 log
+  CFU/g, sensitive drop 1.73 vs 1.68 log CFU/g, peak resistant fraction
+  89.6-91.8% vs 90-91%).
+* **Cattle-class parameters stored in `ini()`.** The four cattle-class
+  parameters (`lv_gut_lumen`, `log10_nmax`, `pamr_init`, `f_res_inflow`) default
+  to the adult dairy cow reference class (Scenario R2, Table 1) and are
+  overridden via `params` / `ini()` to reproduce R1, R3, calf classes, and the
+  global sensitivity analysis (where `upsilon` is sampled alongside `r`,
+  `alpha`, `beta`, `gamma`, `MICs`, `MICr`, and `H`).
+* **Numerical guards.** Inside `model()`, `Cgut_lumen` is floored at 0 via
+  `max(Cgut_lumen, 0)` before raising to the non-integer Hill exponent `1.5` so
+  post-washout integration noise cannot yield `NaN`, and `ntot` is floored at
+  `1e-30` inside division and `log10()`.
+* **LHS draw count.** Figures 5, 6A, and 8A use 150 Latin Hypercube draws
+  rather than the paper's 500 draws to keep article build time short; every
+  qualitative uncertainty band and significant rank correlation reported in the
+  paper is reproduced.
+* **Lagged dosing event construction.** Every `rxSolve()` call dosing the
+  lagged `gut_lumen` compartment passes `addlKeepsCov = FALSE` explicitly; the
+  model carries no covariates, so dose-to-covariate pairing cannot shift across
+  intervals.
+* **Erratum check.** PMC XML version 1 (last updated 2026-10-28) carries no
+  correction or retraction notice for DOI `10.1371/journal.pone.0036738`.

@@ -103,7 +103,7 @@ Rieger_2022_liver_lipid_qsp <- function() {
     # --- Plasma TG disposition ---------------------------------------------
     lklipase_clear <- fixed(log(16.801971423166567)); label("TG clearance from plasma by peripheral lipases (1/day)") # parameters_pluto.csv row 1; Table S1 klipase_clear 1.7E+01
     lkuptake_liver_tg <- fixed(log(0.5734207183549842)); label("Hepatic uptake rate constant of plasma TG (1/day)") # parameters_pluto.csv row 5; Table S1 kuptake_liver_tg 5.7E-01
-    lvd_tg_p <- fixed(log(4.515)); label("Distribution volume of plasma TG (L)") # parameters_pluto.csv row 15
+    lv_plasma_tg <- fixed(log(4.515)); label("Distribution volume of plasma TG (L)") # parameters_pluto.csv row 15
 
     # --- Feedback sensitivities (free parameters in the virtual population) -
     sens_nefa_uptake <- fixed(0.001); label("Exponent of cytosolic-FA feedback on NEFA uptake (unitless)") # parameters_pluto.csv row 2; Table S1 sens_nefa_uptake 1.0E-03
@@ -145,7 +145,7 @@ Rieger_2022_liver_lipid_qsp <- function() {
   model({
     klipase_clear <- exp(lklipase_clear)
     kuptake_liver_tg <- exp(lkuptake_liver_tg)
-    vd_tg_p <- exp(lvd_tg_p)
+    v_plasma_tg <- exp(lv_plasma_tg)
     kuptake_er <- exp(lkuptake_er)
     ksynth_cy_tg <- exp(lksynth_cy_tg)
     klipo_cy_tg <- exp(lklipo_cy_tg)
@@ -189,11 +189,11 @@ Rieger_2022_liver_lipid_qsp <- function() {
     beta_ox <- kbetaox * fa_cy * beta_ox_feedback # mM FA (cytosol)/day
 
     d/dt(fa_cy) <- nefa_uptake / vd_cyt - er_uptake - tg_cy_ester + 3 * tg_cy_lipo -
-      beta_ox + 3 * tg_p_liver_uptake * vd_tg_p / vd_cyt + dnl / vd_cyt
+      beta_ox + 3 * tg_p_liver_uptake * v_plasma_tg / vd_cyt + dnl / vd_cyt
     d/dt(tg_cy) <- tg_cy_ester / 3 - tg_cy_lipo
     d/dt(fa_er) <- er_uptake * vd_cyt / vd_er - tg_er_ester
     d/dt(tg_er) <- tg_er_ester / 3 - tg_er_vldl_prod / vd_er
-    d/dt(tg_p) <- tg_er_vldl_prod / vd_tg_p - tg_p_liver_uptake - tg_p_clear + chylo_prod / vd_tg_p
+    d/dt(tg_p) <- tg_er_vldl_prod / v_plasma_tg - tg_p_liver_uptake - tg_p_clear + chylo_prod / v_plasma_tg
 
     fa_cy(0) <- fa_cy_basal
     tg_cy(0) <- tg_cy_basal

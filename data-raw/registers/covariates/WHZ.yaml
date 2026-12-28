@@ -1,0 +1,22 @@
+names:
+- WHZ
+type: continuous
+scope: general
+units: (unitless)
+description: 'Weight-for-height (or weight-for-length) z-score; the standard anthropometric
+  marker of acute malnutrition / wasting, and a WHO severe-acute-malnutrition criterion
+  at `WHZ < -3`. Unitless and centred at 0 in the reference population. Units: z-score;
+  standard-deviation units.'
+source_aliases:
+- alias: WLZ
+  note: '`WLZ` -- weight-for-length z-score, the same quantity for children measured
+    recumbent rather than standing.'
+  from: bullet
+example_models:
+- Wallender_2021_piperaquine.R
+- Chotsiri_2019_lumefantrine.R
+notes: 'Reference: linear-deviation form, reference 0 unless the source centres on
+  a cohort median. Wasting axis; distinct from `MUAC`, the other continuous acute-malnutrition
+  measure (raw mm), and from the binary `MAL_NOURISH`. See `WAZ` Notes.'
+gloss: canonical for weight-for-height z-score (sex-standardised)
+section: Demographics

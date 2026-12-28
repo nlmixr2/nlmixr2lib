@@ -1,0 +1,12 @@
+names:
+- vc_t50
+type: bare-pk
+role: Time at which half of `vc_time_max` has been reached, in the form above. Log
+source_aliases:
+- alias: t50_V
+  note: '`t50_V` -- Nguyen 2021 Table 2.'
+  from: bullet
+example_models: Nguyen_2021_riluzole.R
+notes: Volume counterpart of [[cl_t50]].
+gloss: canonical half-time of a sigmoidal-in-time change in central volume
+section: Bare structural PK parameters

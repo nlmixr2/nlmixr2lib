@@ -1,0 +1,604 @@
+---
+title: "Alectinib and M4 population PK and PFS exposure-response (Hsu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alectinib and M4 population PK and PFS exposure-response (Hsu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hsu 2021 reports three models that this package ships as three files:
+
+* `Hsu_2021_alectinib` -- one-compartment population PK model of alectinib.
+* `Hsu_2021_alectinib_m4` -- one-compartment population PK model of the major
+  active metabolite M4. The authors could not fit a joint parent-metabolite
+  model ("only about 40% of the variability in M4 was explained by variability
+  in alectinib"), so M4 was fitted on its own, driven by the alectinib dose
+  converted to M4 mass by the molecular-weight ratio.
+* `Hsu_2021_alectinib_pfs` -- the landmark Cox proportional-hazards model for
+  progression-free survival (PFS) in the pooled phase III studies, driven by
+  the average molar concentration of alectinib plus M4 over the first 6 weeks.
+
+```{r source-info}
+mods <- c("Hsu_2021_alectinib", "Hsu_2021_alectinib_m4", "Hsu_2021_alectinib_pfs")
+uis <- lapply(mods, function(nm) rxode2::rxode(readModelDb(nm)))
+names(uis) <- mods
+```
+
+* Citation: `r uis[[1]]$reference`
+* Article: <https://doi.org/10.1002/psp4.12702> (open access; the parameter
+  tables are in the Supporting Information PDF, Supplement 2 Tables S1-S2 and
+  Supplement 3 Table S3).
+* Descriptions:
+  * `Hsu_2021_alectinib`: `r uis[[1]]$description`
+  * `Hsu_2021_alectinib_m4`: `r uis[[2]]$description`
+  * `Hsu_2021_alectinib_pfs`: `r uis[[3]]$description`
+
+# Population
+
+The two PK models were developed from the phase I/II study NP28673 in 138
+patients with ALK-positive NSCLC whose disease had progressed on crizotinib
+(600 mg twice daily; 2080 alectinib and 2080 M4 concentrations). Median age
+52 years (21-79), median body weight 71.1 kg (41.0-122), 56% female, 67%
+White and 26% Asian (Hsu 2021 Tables 1-2). The models were then applied with
+their population parameters fixed (Bayesian feedback, no re-estimation) to
+334 ALK-inhibitor-naive patients of the phase III studies J-ALEX (Japan,
+300 mg twice daily, median weight 56.9 kg), ALEX (global, 600 mg twice daily,
+65.2 kg) and ALESIA (China, South Korea and Thailand, 600 mg twice daily,
+61.0 kg).
+
+The PFS model pools those three phase III studies, 651 patients in total:
+alectinib n = 96 / 143 / 95 and crizotinib 250 mg twice daily n = 104 / 151 /
+62 in J-ALEX / ALEX / ALESIA.
+
+```{r population}
+str(uis[["Hsu_2021_alectinib"]]$population)
+str(uis[["Hsu_2021_alectinib_pfs"]]$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| alectinib | `lka` | log(1.30 1/h) | Supplement 2 Table S1, KA 31.2 1/day (1.30 1/h) |
+| alectinib | `ld1` | log(3.44 h) | Table S1, D1 0.143 day (3.44 h) |
+| alectinib | `lcl` | log(81.9 L/h) | Table S1, CL/F 1965 L/day (81.9 L/h) |
+| alectinib | `lvc` | log(4016 L) | Table S1, V/F 4016 L |
+| alectinib | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table S1, effect of WT on CL/F and V/F, footnote a (fixed) |
+| alectinib | `etalcl`, `etalvc`, covariance | log(1 + 0.402^2), log(1 + 0.401^2), r = 0.487 | Table S1, BPV 40.2 and 40.1 CV%, correlation CL-V 0.487 |
+| alectinib | `etalka`, `etald1` | log(1 + 0.631^2), log(1 + 0.422^2) | Table S1, BPV 63.1 and 42.2 CV% |
+| alectinib | `addSd`, `propSd` | 41.9 ng/mL, 0.190 | Table S1, sigma1 41.9 ng/mL, sigma2 19.0% |
+| M4 | `lk_m4_form` | log(0.592 1/h) | Supplement 2 Table S2, Kformation 14.2 1/day (0.592 1/h) |
+| M4 | `ld1_m4` | log(5.02 h) | Table S2, D1formation 0.209 day (5.02 h) |
+| M4 | `lcl_m4` | log(217 L/h) | Table S2, CL/F 5,205 L/day (217 L/h) |
+| M4 | `lvc_m4` | log(10093 L) | Table S2, V/F 10,093 L |
+| M4 | `e_wt_cl_m4`, `e_wt_vc_m4` | 0.75, 1 (fixed) | Table S2, footnote a (fixed) |
+| M4 | `etalcl_m4`, `etalvc_m4`, covariance | log(1 + 0.360^2), log(1 + 0.589^2), r = 0.475 | Table S2, BPV 36.0 and 58.9 CV%, correlation 0.475 |
+| M4 | `etalk_m4_form` | log(1 + 0.727^2) | Table S2, BPV 72.7 CV% |
+| M4 | `addSd_m4`, `propSd_m4` | 10.9 ng/mL, 0.159 | Table S2, sigma1 10.9 ng/mL, sigma2 15.9% |
+| M4 | `f(depot) = 456.6 / 482.6` | 0.946 | Methods: M4 dose = alectinib dose adjusted by molecular weight; molecular weights 482.6 and 456.6 g/mol |
+| both | reference weight 75 kg | 75 kg | Read from the population-prediction lines of Figure 1a-d (see Assumptions) |
+| both | `dur(depot)`; one-compartment, first-order elimination | n/a | Results: one-compartment open models with sequential zero- and first-order input |
+| PFS | `cav_cut` | 1040 nmol/L | Results: optimal Caverage_6 week cutoff 1040 nmol/L (log-likelihood profiling) |
+| PFS | `e_cav_low_haz` | -0.2738 | Supplement 3 Table S3, low alectinib exposure vs. crizotinib |
+| PFS | `e_cav_high_haz` | -1.032 | Table S3, high alectinib exposure vs. crizotinib |
+| PFS | `e_tumsld_haz` | 0.007832 per mm | Table S3, baseline tumor size; centred at 52 mm (Figure 3 reference) |
+
+# Typical-value checks
+
+The paper prints two quantities that follow directly from the typical
+parameters: the population half-lives ("34 h for alectinib and 32 h for M4")
+and the mean metabolite-to-parent ratio of the individual molar Caverage
+exposures (0.38). At steady state the molar Caverage ratio is exactly
+`CL_alectinib / CL_M4`, because the M4 input is the alectinib dose converted
+to M4 mass and back to moles. Both checks are deterministic.
+
+```{r typical-checks}
+th_a <- uis[["Hsu_2021_alectinib"]]$theta
+th_m <- uis[["Hsu_2021_alectinib_m4"]]$theta
+typical <- tibble::tribble(
+  ~quantity, ~published, ~packaged,
+  "Alectinib half-life (h)", 34, log(2) * exp(th_a[["lvc"]]) / exp(th_a[["lcl"]]),
+  "M4 half-life (h)", 32, log(2) * exp(th_m[["lvc_m4"]]) / exp(th_m[["lcl_m4"]]),
+  "M4 / alectinib molar Caverage ratio", 0.38, exp(th_a[["lcl"]]) / exp(th_m[["lcl_m4"]])
+)
+knitr::kable(typical, digits = 3, caption = "Typical-value quantities printed in the Results.")
+stopifnot(
+  abs(typical$packaged[1] - 34) < 0.5,
+  abs(typical$packaged[2] - 32) < 0.5,
+  abs(typical$packaged[3] - 0.38) < 0.005
+)
+```
+
+# Virtual cohorts
+
+The exposure analyses of the paper (Supplement 2 Table S3, Figure 4 and the
+Results paragraph "Rationale for the optimal alectinib dose") use each phase
+III patient's post hoc parameters. Those patients are not available, so each
+study is represented by 150 virtual patients per dose with body weight drawn
+log-normally around the study median of Table 2 (standard deviation 0.20 on
+the log scale) and truncated to the study's range. A log-scale SD of 0.20
+reproduces the ALEX weight bands of Table S3: 34% below 60 kg and 5% at or
+above 90 kg, against 49 / 143 = 34% and 9 / 143 = 6% observed. Every patient
+receives 600 or 300 mg twice daily for 6 weeks (84 doses).
+
+```{r cohort}
+rxode2::rxSetSeed(20211110)
+set.seed(20211110)
+
+mw_alectinib <- 482.6
+mw_m4 <- 456.6
+
+studies <- tibble::tribble(
+  ~study, ~wt_median, ~wt_min, ~wt_max,
+  "ALEX", 65.2, 40.4, 131.5,
+  "J-ALEX", 56.9, 37.2, 99.3,
+  "ALESIA", 61.0, 35.0, 92.0
+)
+
+draw_weight <- function(n, median, lo, hi, sdlog = 0.20) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rlnorm(n, log(median), sdlog)
+    wt <- c(wt, x[x >= lo & x <= hi])
+  }
+  wt[seq_len(n)]
+}
+
+n_per_arm <- 150
+arms <- tidyr::crossing(studies, dose = c(600, 300)) |>
+  dplyr::arrange(study, dplyr::desc(dose)) |>
+  dplyr::mutate(arm = paste(study, dose, "mg"), arm_index = dplyr::row_number())
+
+subjects <- arms |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    study = study, dose = dose, arm = arm,
+    id = (arm_index - 1L) * n_per_arm + seq_len(n_per_arm),
+    WT = draw_weight(n_per_arm, wt_median, wt_min, wt_max)
+  )
+stopifnot(!anyDuplicated(subjects$id), nrow(subjects) == nrow(arms) * n_per_arm)
+
+dose_times <- seq(0, by = 12, length.out = 84)
+obs_times <- seq(0, 1008, by = 2)
+
+make_events <- function(subj, obs_cmt) {
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose, rate = -2, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = obs_cmt)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_alectinib <- make_events(subjects, "central")
+ev_m4 <- make_events(subjects, "central_m4")
+```
+
+# Simulation
+
+Both PK models are solved for the same virtual patients and dosing records;
+`rate = -2` on the dose records tells rxode2 to take the zero-order duration
+from the model's `dur(depot)`. The two models carry independent random
+effects, as they were estimated separately.
+
+```{r simulate}
+sim_a <- rxode2::rxSolve(
+  readModelDb("Hsu_2021_alectinib"), events = ev_alectinib,
+  keep = c("arm", "study", "dose", "WT"), returnType = "data.frame"
+)
+sim_m <- rxode2::rxSolve(
+  readModelDb("Hsu_2021_alectinib_m4"), events = ev_m4,
+  keep = c("arm", "study", "dose", "WT"), returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_a$Cc), !anyNA(sim_m$Cc_m4))
+
+conc <- sim_a |>
+  dplyr::select(id, time, arm, study, dose, WT, Cc) |>
+  dplyr::inner_join(sim_m |> dplyr::select(id, time, Cc_m4), by = c("id", "time")) |>
+  dplyr::mutate(
+    alectinib = Cc / mw_alectinib * 1000, # nmol/L
+    M4 = Cc_m4 / mw_m4 * 1000,
+    total = alectinib + M4
+  )
+stopifnot(nrow(conc) == nrow(sim_a))
+```
+
+```{r profiles, fig.cap = "Simulated molar concentrations (median and 5th-95th percentiles) over the first 6 weeks at 600 mg twice daily in the ALEX-like cohort."}
+conc |>
+  dplyr::filter(arm == "ALEX 600 mg") |>
+  tidyr::pivot_longer(c(alectinib, M4, total), names_to = "analyte", values_to = "nM") |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    q05 = quantile(nM, 0.05), q50 = median(nM), q95 = quantile(nM, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, q50, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 1040, linetype = "dashed") +
+  labs(x = "Time (days)", y = "Concentration (nmol/L)", colour = NULL, fill = NULL)
+```
+
+# Caverage over the first 6 weeks (PKNCA)
+
+The exposure metric of the paper, Caverage_6 week, is the area under the molar
+concentration curve over the first 6 weeks divided by 6 weeks. PKNCA computes
+it as `cav` over the interval 0-1008 h for alectinib and for M4 (in nmol/L).
+The Caverage of the sum is the sum of the two, because the area under a sum
+of curves is the sum of their areas.
+
+```{r pknca-cav}
+ncagroup <- function(arm, WT) {
+  dplyr::case_when(
+    arm != "ALEX 600 mg" ~ arm,
+    WT < 60 ~ "ALEX 600 mg, < 60 kg",
+    WT < 90 ~ "ALEX 600 mg, 60 to < 90 kg",
+    TRUE ~ "ALEX 600 mg, >= 90 kg"
+  )
+}
+nca_long <- conc |>
+  dplyr::mutate(group = ncagroup(arm, WT)) |>
+  dplyr::select(id, time, group, alectinib, M4) |>
+  tidyr::pivot_longer(c(alectinib, M4), names_to = "analyte", values_to = "conc")
+
+dose_df <- ev_alectinib |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(group = ncagroup(arm, WT)) |>
+  dplyr::select(id, time, amt, group)
+
+run_cav <- function(an) {
+  d <- dplyr::filter(nca_long, analyte == an) |> dplyr::select(id, time, group, conc)
+  stopifnot(nrow(d) > 0, any(d$time == 0))
+  conc_obj <- PKNCA::PKNCAconc(d, conc ~ time | group + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+  intervals <- data.frame(start = 0, end = 1008, cav = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+cav_res <- lapply(c(alectinib = "alectinib", M4 = "M4"), run_cav)
+
+cav_pk <- dplyr::bind_rows(lapply(names(cav_res), function(an) {
+  as.data.frame(cav_res[[an]]) |>
+    dplyr::filter(PPTESTCD == "cav") |>
+    dplyr::transmute(id, group, analyte = an, cav = PPORRES)
+}))
+cav_total <- cav_pk |>
+  dplyr::group_by(id, group) |>
+  dplyr::summarise(cav = sum(cav), n = dplyr::n(), .groups = "drop") |>
+  dplyr::mutate(analyte = "total")
+stopifnot(all(cav_total$n == 2))
+cav_ind <- dplyr::bind_rows(cav_pk, dplyr::select(cav_total, -n))
+stopifnot(nrow(cav_ind) == 3 * nrow(subjects), !anyNA(cav_ind$cav))
+```
+
+## Comparison against Supplement 2 Table S3
+
+Table S3 prints the median Caverage_6 week (nmol/L) by study and, for ALEX,
+by body-weight band, from the patients' post hoc parameters. The simulated
+medians use the packaged models on the virtual cohorts above.
+
+```{r table-s3}
+published_s3 <- tibble::tribble(
+  ~group, ~alectinib, ~M4, ~total,
+  "ALEX 600 mg, < 60 kg", 1600, 638, 2230,
+  "ALEX 600 mg, 60 to < 90 kg", 1300, 541, 1840,
+  "ALEX 600 mg, >= 90 kg", 852, 392, 1240,
+  "ALESIA 600 mg", 1480, 555, 2030,
+  "J-ALEX 300 mg", 936, 338, 1270
+)
+
+cmp_rows <- lapply(c("alectinib", "M4", "total"), function(an) {
+  nlmixr2lib::ncaComparisonTable(
+    simulated = cav_ind |>
+      dplyr::filter(analyte == an) |>
+      dplyr::transmute(group, PPTESTCD = "cav", PPORRES = cav),
+    reference = published_s3 |> dplyr::select(group, cav = dplyr::all_of(an)),
+    by = "group",
+    units = c(cav = "nmol/L"),
+    tolerance_pct = 20
+  ) |>
+    dplyr::mutate(Analyte = an, .before = 1)
+})
+cmp_s3 <- dplyr::bind_rows(cmp_rows)
+knitr::kable(cmp_s3, caption = "Median Caverage_6 week, simulated vs. Supplement 2 Table S3. * differs from the reference by more than 20%.")
+```
+
+```{r table-s3-gate}
+sim_median <- cav_ind |>
+  dplyr::group_by(group, analyte) |>
+  dplyr::summarise(sim = median(cav), .groups = "drop")
+s3_check <- published_s3 |>
+  tidyr::pivot_longer(-group, names_to = "analyte", values_to = "published") |>
+  dplyr::inner_join(sim_median, by = c("group", "analyte")) |>
+  dplyr::mutate(pct_diff = 100 * (sim - published) / published)
+stopifnot(nrow(s3_check) == 15)
+# The global-population rows (ALEX < 90 kg bands, ALESIA) are the structural
+# check: a mis-transcribed clearance, a wrong allometric reference or a
+# dose-unit slip moves them by tens of percent. Not gated: J-ALEX (see
+# Assumptions and deviations) and the ALEX >= 90 kg band, which is the median
+# of 9 patients in Table S3 and of about 8 virtual patients here. Realised
+# over two cohort draws: median -5% and -3%, worst row -15% and -9% (M4).
+global <- dplyr::filter(s3_check, !group %in% c("J-ALEX 300 mg", "ALEX 600 mg, >= 90 kg"))
+stopifnot(
+  nrow(global) == 9,
+  abs(median(global$pct_diff)) < 12,
+  max(abs(global$pct_diff)) < 25
+)
+knitr::kable(s3_check, digits = 1, caption = "Per-row percent difference of the simulated median from Table S3.")
+```
+
+## Patients above the 1040 nmol/L threshold
+
+The Results give the percentage of patients whose Caverage_6 week of
+alectinib plus M4 reaches the 1040 nmol/L threshold at each dose:
+92% / 43% (ALEX), 100% / 69% (J-ALEX) and 96% / 51% (ALESIA) at 600 / 300 mg
+twice daily (Figure 4 shows the pooled distributions).
+
+```{r threshold, fig.cap = "Simulated Caverage_6 week of alectinib plus M4 by study and dose; the dashed line is the 1040 nmol/L cutoff (compare Figure 4 of Hsu 2021)."}
+subj_cav <- cav_ind |>
+  dplyr::filter(analyte == "total") |>
+  dplyr::select(id, cav) |>
+  dplyr::inner_join(subjects, by = "id")
+
+above <- subj_cav |>
+  dplyr::group_by(study, dose) |>
+  dplyr::summarise(simulated = 100 * mean(cav >= 1040), .groups = "drop") |>
+  dplyr::inner_join(
+    tibble::tribble(
+      ~study, ~dose, ~published,
+      "ALEX", 600, 92, "ALEX", 300, 43,
+      "J-ALEX", 600, 100, "J-ALEX", 300, 69,
+      "ALESIA", 600, 96, "ALESIA", 300, 51
+    ),
+    by = c("study", "dose")
+  ) |>
+  dplyr::mutate(difference = simulated - published)
+stopifnot(nrow(above) == 6)
+knitr::kable(above, digits = 1, caption = "Percent of patients with Caverage_6 week >= 1040 nmol/L.")
+
+ggplot(subj_cav, aes(cav, fill = factor(dose))) +
+  geom_histogram(bins = 40, position = "identity", alpha = 0.5) +
+  geom_vline(xintercept = 1040, linetype = "dashed") +
+  facet_wrap(~study, ncol = 1) +
+  labs(x = "Caverage_6 week, alectinib + M4 (nmol/L)", y = "Patients", fill = "Dose (mg BID)")
+```
+
+```{r threshold-gate}
+# Global studies only; J-ALEX is discussed under Assumptions and deviations.
+# With 150 patients per arm the binomial standard error is at most 4.1
+# percentage points. The 300 mg arms sit 6-10 points low over two
+# cohort draws (the M4 shortfall noted below); a 20% error in a clearance
+# would move them by more than 20 points.
+g <- dplyr::filter(above, study != "J-ALEX")
+stopifnot(nrow(g) == 4, max(abs(g$difference)) < 20)
+```
+
+# Steady-state troughs and day-1 / day-21 NCA
+
+Hsu 2021 prints no NCA. Morcos 2018 (Cancer Chemother Pharmacol
+2018;82(1):129, doi:10.1007/s00280-018-3597-5), from the same group, reports the
+combined alectinib + M4 steady-state trough in the crizotinib-pretreated
+population of NP28673 and NP28761 at 600 mg twice daily: geometric mean
+1680 nmol/L (geometric CV 45.2%, n = 207, median of each patient's observed
+troughs). A 100-patient cohort with the NP28673 weight distribution of
+Table 2 (median 71.1 kg, range 41-122) is simulated for 21 days with intensive
+sampling on day 1 and day 21, mirroring the NP28673 schedule (Table 1).
+
+```{r np28673}
+rxode2::rxSetSeed(20211111)
+set.seed(20211111)
+np <- tibble::tibble(
+  id = seq_len(100), dose = 600, arm = "NP28673 600 mg", study = "NP28673",
+  WT = draw_weight(100, 71.1, 41, 122)
+)
+np_dose <- np |>
+  tidyr::crossing(time = seq(0, by = 12, length.out = 41)) |>
+  dplyr::mutate(evid = 1L, amt = dose, rate = -2, cmt = "depot")
+np_obs_times <- sort(unique(c(seq(0, 12, by = 0.5), seq(480, 492, by = 0.5))))
+np_events <- function(obs_cmt) {
+  dplyr::bind_rows(
+    np_dose,
+    np |> tidyr::crossing(time = np_obs_times) |>
+      dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = obs_cmt)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+np_a <- rxode2::rxSolve(readModelDb("Hsu_2021_alectinib"), events = np_events("central"),
+  keep = c("arm"), returnType = "data.frame")
+np_m <- rxode2::rxSolve(readModelDb("Hsu_2021_alectinib_m4"), events = np_events("central_m4"),
+  keep = c("arm"), returnType = "data.frame")
+np_conc <- np_a |>
+  dplyr::select(id, time, arm, Cc) |>
+  dplyr::inner_join(np_m |> dplyr::select(id, time, Cc_m4), by = c("id", "time")) |>
+  dplyr::mutate(total = Cc / mw_alectinib * 1000 + Cc_m4 / mw_m4 * 1000)
+stopifnot(nrow(np_conc) == nrow(np_a), !anyNA(np_conc$total))
+
+np_dose_df <- np_dose |>
+  dplyr::filter(time %in% c(0, 480)) |>
+  dplyr::select(id, time, amt, arm)
+np_intervals <- data.frame(
+  start = c(0, 480), end = c(12, 492),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = c(FALSE, TRUE)
+)
+run_np <- function(col) {
+  d <- np_conc |> dplyr::select(id, time, arm, conc = dplyr::all_of(col))
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(d, conc ~ time | arm + id),
+    PKNCA::PKNCAdose(np_dose_df, amt ~ time | arm + id),
+    intervals = np_intervals
+  ))
+}
+np_nca <- list(alectinib = run_np("Cc"), M4 = run_np("Cc_m4"), total = run_np("total"))
+np_summary <- dplyr::bind_rows(lapply(names(np_nca), function(an) {
+  as.data.frame(np_nca[[an]]) |>
+    dplyr::mutate(analyte = an, day = ifelse(start == 0, "Day 1", "Day 21"))
+})) |>
+  dplyr::group_by(analyte, day, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(
+  np_summary |>
+    dplyr::rename(
+      "Analyte (alectinib, M4: ng/mL; total: nmol/L)" = analyte,
+      Day = day,
+      "AUC0-12" = auclast, "Cmax" = cmax, "Tmax (h)" = tmax, "Cmin" = cmin
+    ),
+  digits = 1,
+  caption = "Median simulated NCA on day 1 and day 21 (600 mg twice daily)."
+)
+```
+
+```{r morcos-compare}
+cmp_trough <- nlmixr2lib::ncaComparisonTable(
+  simulated = np_nca$total,
+  reference = tibble::tibble(arm = "NP28673 600 mg", cmin = 1680),
+  by = "arm",
+  params = "cmin",
+  units = c(cmin = "nmol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_trough, caption = "Day-21 alectinib + M4 trough, simulated median vs. the observed geometric mean of Morcos 2018. * differs by more than 20%.")
+
+trough <- as.data.frame(np_nca$total) |> dplyr::filter(PPTESTCD == "cmin")
+stopifnot(nrow(trough) == 100)
+gm_trough <- exp(mean(log(trough$PPORRES)))
+stopifnot(abs(100 * (gm_trough - 1680) / 1680) < 20)
+```
+
+The simulated geometric-mean day-21 trough of alectinib + M4 is
+`r round(gm_trough)` nmol/L against 1680 nmol/L observed by Morcos 2018.
+
+# PFS model
+
+The Cox model has no baseline hazard, so it reproduces hazard ratios, not
+Kaplan-Meier curves. Each printed hazard ratio is evaluated through the
+packaged model against the reference patient it is stated for.
+
+```{r pfs-hr}
+pfs <- readModelDb("Hsu_2021_alectinib_pfs")
+hr_cases <- tibble::tribble(
+  ~case, ~TRT_ALECTINIB, ~CAV_ALECTINIB_M4_6WK, ~TUM_SLD, ~published, ~source,
+  "Crizotinib, 52 mm (reference)", 0, 0, 52, 1, "Figure 3 reference",
+  "Alectinib, Caverage below cutoff vs. crizotinib", 1, 800, 52, 0.7605, "Table S3; Results HR 0.76",
+  "Alectinib, Caverage at/above cutoff vs. crizotinib", 1, 1500, 52, 0.3563, "Table S3; Results HR 0.36",
+  "Tumour size 15 mm vs. 52 mm", 0, 0, 15, 0.75, "Results / Figure 3",
+  "Tumour size 155 mm vs. 52 mm", 0, 0, 155, 2.24, "Results / Figure 3"
+)
+hr_ev <- hr_cases |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L)
+hr_sim <- rxode2::rxSolve(pfs, events = hr_ev, returnType = "data.frame")
+hr_cases$packaged <- hr_sim$hr[match(hr_ev$id, hr_sim$id)]
+stopifnot(!anyNA(hr_cases$packaged))
+knitr::kable(hr_cases |> dplyr::select(case, published, packaged, source), digits = 4)
+# Printed values are rounded to 2 (Results) or 4 (Table S3) significant
+# figures; the tolerance is half a unit in the last printed place.
+tol <- c(1e-9, 5e-5, 5e-5, 0.005, 0.005)
+stopifnot(all(abs(hr_cases$packaged - hr_cases$published) <= tol + 1e-6))
+```
+
+Applied to the simulated cohorts, the model shows what the exposure
+categories mean for dose selection: every alectinib-treated patient at or
+above the cutoff has a relative hazard of 0.36 versus crizotinib (at 52 mm),
+every one below it 0.76, so the share of a cohort above 1040 nmol/L
+determines how much of the dose-level benefit is realised.
+
+```{r pfs-cohort}
+pfs_cohort <- subj_cav |>
+  dplyr::transmute(id, study, dose, TRT_ALECTINIB = 1, CAV_ALECTINIB_M4_6WK = cav, TUM_SLD = 52, time = 0, evid = 0L)
+pfs_sim <- rxode2::rxSolve(pfs, events = pfs_cohort, keep = c("study", "dose"), returnType = "data.frame")
+pfs_sim |>
+  dplyr::group_by(study, dose) |>
+  dplyr::summarise(
+    `Mean relative hazard vs. crizotinib` = mean(hr),
+    `Share at HR 0.36 (%)` = 100 * mean(hr < 0.5),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+- **Allometric reference weight.** Neither the paper nor the supplement
+  prints the reference weight. The population-prediction (black) lines of
+  Figure 1 were digitised by the maintainers: with the printed typical values
+  and exponents (CL/F 1965 and 5205 L/day, exponent 0.75; V/F 4016 and
+  10093 L, exponent 1), every pixel column of all four panels back-solves to
+  a reference weight of 75.0 kg (medians 74.95, 74.99, 75.11 and 75.13 kg;
+  interquartile ranges within 0.3 kg). 75 kg is used for both PK models.
+- **Between-patient variability scale.** Tables S1 and S2 print the
+  variability as CV% without defining it. The models use
+  `omega^2 = log(1 + CV^2)`; reading the percentages as `100 * omega` instead
+  would raise the variances by up to 20% (M4 Kformation, 72.7%) and by about
+  4% for the clearances, which have the most influence on exposure. The
+  correlations are converted to covariances with the same variances.
+- **Separate parent and metabolite models.** The two PK models were fitted
+  separately and carry independent random effects, so a simulation draws
+  alectinib and M4 clearances independently. In the patients the two are
+  correlated (the Results quote a between-patient variability of 30% for the
+  individual M4 / alectinib ratio), so the simulated ratio and the spread of
+  the alectinib + M4 sum are not those of real patients. The median ratio is
+  unaffected (the typical-value check above).
+- **M4 dose.** The authors dosed the M4 model with the alectinib dose
+  multiplied by the molecular-weight ratio. The packaged model applies that
+  ratio as `f(depot)`, so both models take the alectinib dose in mg.
+- **Time unit.** The estimates were made in days. The hour equivalents that
+  Tables S1 and S2 print in parentheses are used; they agree with the day
+  values to the printed precision (D1 0.143 day = 3.43 h, printed 3.44 h,
+  so the day value itself is rounded).
+- **Virtual cohorts.** Body weight is log-normal around each study's median
+  (SD 0.20 on the log scale) and truncated to the study's range; no other
+  covariate enters the PK models. Doses are the nominal regimen without
+  interruptions or reductions.
+- **M4 medians run 5-15% below Table S3 in the global cohorts.** The
+  simulated alectinib medians of the ALEX < 90 kg bands and ALESIA are within
+  9% of Table S3, but the M4 medians are 5-15% lower, which also puts the
+  simulated share of 300 mg patients above 1040 nmol/L 6-10 points under the
+  published 43% (ALEX) and 51% (ALESIA). A typical-value calculation gives
+  the same shortfall (the M4 Caverage of a 70 kg patient at 600 mg is about
+  480 nmol/L against the 541 nmol/L median of the 60-90 kg band), so it is a
+  property of the printed estimates applied to the phase III patients, whose
+  post hoc M4 clearances were somewhat lower than the population line, and
+  not a simulation artefact. Nothing was adjusted to close it.
+- **ALEX patients >= 90 kg.** Table S3's median for this band is from 9
+  patients (alectinib 852 nmol/L); the simulated band has about 8 virtual
+  patients and lands near the typical value of roughly 1000-1100 nmol/L. The row
+  is shown but not gated.
+- **J-ALEX exposures are higher than the typical model predicts.** The
+  simulated J-ALEX 300 mg medians fall about 20% below Table S3
+  (alectinib 936, M4 338 nmol/L) and the share above the threshold at
+  300 mg is correspondingly lower than the published 69%. Table S3 and the
+  threshold percentages come from the J-ALEX patients' own post hoc
+  parameters, which sit below the population line in Figure 1 (lower
+  clearance at a given weight) -- the Bayesian feedback did not re-estimate
+  the population parameters, so the packaged model cannot reproduce that
+  shift. These rows are reported and excluded from the gates.
+- **Exposure-efficacy model.** Supplement 3 reports three sequential Cox
+  fits (J-ALEX; J-ALEX + ALEX; J-ALEX + ALEX + ALESIA). The packaged model is
+  the last, which the Results call the latest analysis and which gives the
+  hazard ratios quoted in the abstract and Figure 3. The earlier fits
+  (Table S1: low -0.6043, high -1.701; Table S2: low -0.2006, high -1.051,
+  tumour size 0.007608) are not packaged. The tumour-size term is centred at
+  the Figure 3 reference of 52 mm; any other centring changes only what a
+  relative hazard of 1 refers to.
+- **Exposure-safety analyses** (logistic regressions of serious and grade
+  3 or higher adverse events on Caverage) found no significant relationship
+  and print no coefficients, so there is nothing to package.
+- Europe PMC lists no erratum or correction notice for
+  doi:10.1002/psp4.12702 (checked 2026-12-10).

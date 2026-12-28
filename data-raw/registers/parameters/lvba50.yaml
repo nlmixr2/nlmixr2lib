@@ -1,0 +1,20 @@
+names:
+- lvba50
+type: log-transformed-pk
+role: Log-scale amount of drug in the central compartment at which the empirical-binding
+  volume reduction reaches half of `vbmax` (amount). Functionally an `A50`, but expressed
+  in amount-in-compartment units rather than concentration because the volume it feeds
+  is itself a function of that amount and so cannot be used to form a concentration
+  without circularity. The bare counterpart inside `model` is `vba50`.
+source_aliases:
+- alias: VLA50
+  note: '`VLA50` -- used in `SchaedeliStark_2024_balovaptan.R` (Table 2, Fig. 3).'
+  from: bullet
+example_models: SchaedeliStark_2024_balovaptan.R
+notes: Paired with `lvbmax`; same amount-versus-concentration reasoning as `lkt_abs`.
+  Table 2 of the founding paper prints the unit as `ug`, but the value is in mg --
+  the ug reading saturates the term at every clinical dose and abolishes the non-linearity
+  the model exists to describe. Recorded as an erratum in that model's vignette.
+gloss: canonical log-transformed central amount at half the maximum saturable-binding
+  volume reduction
+section: Log-transformed structural PK parameters

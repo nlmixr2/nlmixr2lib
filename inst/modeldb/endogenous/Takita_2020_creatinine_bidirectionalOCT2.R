@@ -174,7 +174,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     # exact values from the deposited DefineSystem.m and Run_simulation.m).
     gfr_healthy <- fixed(7.5); label("GFR of a healthy reference subject; 125 mL/min (L/h)") # Table 2 GFR 7.5 L/h; Eq S6 GFRhealthy 125 mL/min
     vd_creatinine <- fixed(43.7); label("Total creatinine volume of distribution (L)") # DefineSystem.m 'Vold' 43.7; unchanged in CKD (Methods)
-    cl_nr_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # DefineSystem.m 'CLnr' 0.17
+    cl_nonrenal_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # DefineSystem.m 'CLnr' 0.17
     q_pt_healthy <- fixed(58.449); label("Blood flow to the proximal tubule, healthy (L/h)") # DefineSystem.m 'Qrpt' 58.449; Table 2 Q_PT,blood 58
     f_qr_g3 <- fixed(0.73); label("Renal blood flow fraction of healthy, CKD G3 (unitless)") # Methods 'decreased by 27% ... in CKD G3'; CKDdata.xlsx 'Qrenal(% normal)' 0.73
     f_qr_g4 <- fixed(0.58); label("Renal blood flow fraction of healthy, CKD G4 (unitless)") # Methods 'decreased by ... 42% in CKD G3 and G4'; CKDdata.xlsx 0.58
@@ -188,7 +188,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     em_ptc <- fixed(-0.07); label("Basolateral membrane potential of the proximal tubule cell (V)") # DefineSystem.m 'Em' -0.07
     z_creatinine <- fixed(1); label("Charge number of cationic creatinine (unitless)") # Creatinine_Inh_model_bidirectional.slx block 'z' (value 1)
     faraday <- fixed(96490); label("Faraday constant; C/mol (J/V/mol)") # Creatinine_Inh_model_bidirectional.slx block 'F' 96490
-    rgas <- fixed(8.314); label("Gas constant (J/mol/K)") # Creatinine_Inh_model_bidirectional.slx block 'R' 8.314
+    gas_constant <- fixed(8.314); label("Gas constant (J/mol/K)") # Creatinine_Inh_model_bidirectional.slx block 'R' 8.314
     temp_body <- fixed(310); label("Body temperature (K)") # Creatinine_Inh_model_bidirectional.slx block 'T' 310
 
     # Passive permeability of creatinine: optimised in vitro apparent
@@ -329,7 +329,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     # membrane potential (Goldman-Hodgkin-Katz form of the Simulink diagram) ---
     f_cation_blood <- 10^(pka_creatinine - ph_blood) / (10^(pka_creatinine - ph_blood) + 1)
     f_cation_cell <- 10^(pka_creatinine - ph_ptc) / (10^(pka_creatinine - ph_ptc) + 1)
-    phi_ptc <- z_creatinine * em_ptc * faraday / (rgas * temp_body)
+    phi_ptc <- z_creatinine * em_ptc * faraday / (gas_constant * temp_body)
     ghk_ptc <- phi_ptc / (exp(phi_ptc) - 1)
     oct2_in <- clint_oct2 * ghk_ptc * f_cation_blood
     oct2_out <- clint_oct2 * ghk_ptc * f_cation_cell * exp(phi_ptc)
@@ -361,7 +361,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     ss_xf <- (ss_m11 * (ss_m22 * ss_r3) -
       ss_m12 * (ss_m21 * ss_r3) +
       ss_r1 * (ss_m21 * ss_m32 - ss_m22 * ss_m31)) / ss_det
-    css_creatinine <- rsyn / (cl_nr_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
+    css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Inhibitor PK ---
     cl_trimethoprim <- exp(lcl_trimethoprim + etalcl_trimethoprim) * (WT / 70)^e_wt_cl_trimethoprim
@@ -422,7 +422,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     j_out_pt <- q_ptdt * c_filt
 
     d/dt(central_creatinine) <- rsyn + j_out_pt * f_reab_dt + q_pt * c_blood -
-      (cl_nr_creatinine + gfr + q_pt) * c_cent
+      (cl_nonrenal_creatinine + gfr + q_pt) * c_cent
     d/dt(pt_blood) <- q_pt * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
       (clpd_para + q_pt + clpd_mem) * c_blood - j_oct2 - j_oat2
     d/dt(pt_cell) <- j_oat2 + j_oct2 + clpd_mem * c_blood + clpd_mem * c_filt -

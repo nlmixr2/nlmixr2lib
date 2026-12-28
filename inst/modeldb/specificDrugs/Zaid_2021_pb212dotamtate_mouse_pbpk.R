@@ -72,6 +72,16 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
   # red-cell fraction for red-cell-bound 212Bi), early-endosomal and sorting
   # states are endosomes, urinary excretion is urine, and everything else is
   # tissue (tumour for the tumour).
+  paper_specific_parameters <- c(
+    "fsc",
+    "krec",
+    "lrdens_kidney",
+    "lrdens_liver",
+    "lrdens_spleen",
+    "lrdens_tumor",
+    "rratio_gi"
+  )
+
   compartmentData <- local({
     vsp <- c("pb", "bis", "bi", "bihwpp", "birbc", "tl", "cold")
     isp <- c("pb", "bis", "bi", "tl", "cold")
@@ -181,9 +191,9 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     kup_adrenal <- fixed(0)    ; label("Free 212Bi uptake rate, adrenal cells (1/min)")               # not tabulated in Table S1; set to 0 by the maintainers (see vignette)
 
     # ---- Permeability-surface densities (Table S1) -------------------------
-    kps_muscle_p <- fixed(0.02) ; label("Peptide permeability-surface density, muscle (mL/min/g)")          # Table S1, k_Mus,p = 0.02
-    kps_muscle_f <- fixed(0.22) ; label("Free-nuclide permeability-surface density, muscle (mL/min/g)")     # Table S1, k_Mus,f = 0.22
-    kps_tumor_p  <- fixed(0.31) ; label("Peptide permeability-surface density, tumour (mL/min/g)")          # Table S1, k_T = 0.31
+    ps_muscle_density_p <- fixed(0.02) ; label("Peptide permeability-surface density, muscle (mL/min/g)")          # Table S1, k_Mus,p = 0.02
+    ps_muscle_density_f <- fixed(0.22) ; label("Free-nuclide permeability-surface density, muscle (mL/min/g)")     # Table S1, k_Mus,f = 0.22
+    ps_tumor_density_p  <- fixed(0.31) ; label("Peptide permeability-surface density, tumour (mL/min/g)")          # Table S1, k_T = 0.31
 
     # ---- Kidney (Table S1) -------------------------------------------------
     gfr          <- fixed(0.0001)    ; label("Glomerular filtration rate (L/min)")                  # Table S1, GFR = 0.0001
@@ -191,16 +201,16 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     fexc_p       <- fixed(0.98)      ; label("Excretion fraction, peptide (fraction)")                         # Table S1, f_exc,p = 0.98
     theta_f      <- fixed(1)         ; label("Sieving coefficient ratio, free radionuclides (unitless)")       # Table S1, Theta_f = 1
     fexc_f       <- fixed(0)         ; label("Excretion fraction, free radionuclides (fraction)")              # Table S1, f_exc,f = 0.0
-    v_tub        <- fixed(0.0001449) ; label("Volume of the kidney proximal tubules (L)")           # Table S1, V_K_Prox_Tub = 0.0001449
+    v_kidney_proximal_tubule        <- fixed(0.0001449) ; label("Volume of the kidney proximal tubules (L)")           # Table S1, V_K_Prox_Tub = 0.0001449
     kendo_kidney <- fixed(0.03)      ; label("Renal non-specific tubular uptake rate (1/min)")      # Table S1, lambda_Endo,k = 0.03; Methods 2.1
 
     # ---- Mouse physiology (Table S1) ---------------------------------------
     bw              <- fixed(0.03)  ; label("Body weight of the standard mouse (kg)")         # Table S1, BW = 0.03
     hct             <- fixed(0.45)  ; label("Hematocrit (fraction)")                          # Table S1, H = 0.45
     fsc             <- fixed(0.86)  ; label("Red-cell volume scaling factor (unitless)")                 # Table S1, f_sc = 0.86
-    vtot_tumor      <- fixed(300e-6); label("Total tumour volume (L)")                        # Table S1, V_T,total = 300e-6
+    v_tumor      <- fixed(300e-6); label("Total tumour volume (L)")                        # Table S1, V_T,total = 300e-6
     vfrac_tumor_int <- fixed(0.4)   ; label("Tumour interstitial volume fraction (fraction)")            # Table S1, v_t,int = 0.4
-    vfrac_tumor_v   <- fixed(0.1)   ; label("Tumour vascular volume fraction (fraction)")                # Table S1, v_t,v = 0.1
+    fvasc_tumor   <- fixed(0.1)   ; label("Tumour vascular volume fraction (fraction)")                # Table S1, v_t,v = 0.1
   })
 
   model({
@@ -269,7 +279,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       vtot_heart - vtot_brain - vtot_bone - vtot_fat
 
     # ---- Vascular serum volumes -------------------------------------------
-    vv_tumor    <- vfrac_tumor_v * vtot_tumor * (1 - hct)
+    vv_tumor    <- fvasc_tumor * v_tumor * (1 - hct)
     vv_kidney   <- 0.055 * vtot_kidney
     vv_liver    <- 0.085 * vtot_liver
     vv_spleen   <- 0.121 * vtot_spleen
@@ -292,7 +302,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       vv_heart - vv_brain - vv_bone - vv_fat
 
     # ---- Vascular red-cell volumes --------------------------------------
-    vr_tumor    <- vfrac_tumor_v * vtot_tumor * (hct / (1 - hct))   # as printed in Table S1
+    vr_tumor    <- fvasc_tumor * v_tumor * (hct / (1 - hct))   # as printed in Table S1
     vr_kidney   <- fsc * 0.045 * vtot_kidney
     vr_liver    <- fsc * 0.069 * vtot_liver
     vr_spleen   <- fsc * 0.099 * vtot_spleen
@@ -316,7 +326,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       vr_bone - vr_fat
 
     # ---- Interstitial volumes ---------------------------------------------
-    vi_tumor    <- vfrac_tumor_int * vtot_tumor
+    vi_tumor    <- vfrac_tumor_int * v_tumor
     vi_liver    <- 0.2 * vtot_liver
     vi_spleen   <- 0.2 * vtot_spleen
     vi_pancreas <- 0.17 * vtot_pancreas
@@ -343,7 +353,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     qp_bone     <- 0.041 * qp_tot
     qp_fat      <- 0.036 * qp_tot
     qp_lung     <- qp_tot             # f_Lun = 1
-    qp_tumor    <- fperf_tumor * vtot_tumor   # F_T = f_T * V_T,total (serum)
+    qp_tumor    <- fperf_tumor * v_tumor   # F_T = f_T * V_T,total (serum)
     qp_rb <- qp_tot - qp_kidney - qp_liver - qp_spleen - qp_pancreas - qp_gi -
       qp_adrenal - qp_muscle - qp_skin - qp_heart - qp_bone - qp_fat - qp_tumor
     qp_livout <- qp_liver + qp_spleen + qp_pancreas + qp_gi   # portal drainage
@@ -366,34 +376,34 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     qr_livout <- qr_liver + qr_spleen + qr_pancreas + qr_gi
 
     # ---- Permeability-surface products, PS_i = k_i * V_i,total (L/min) ----
-    psp_tumor    <- kps_tumor_p * vtot_tumor
-    psp_liver    <- 500 * kps_muscle_p * vtot_liver
-    psp_spleen   <- 500 * kps_muscle_p * vtot_spleen
-    psp_pancreas <- 100 * kps_muscle_p * vtot_pancreas
-    psp_gi       <- kps_muscle_p * vtot_gi
-    psp_adrenal  <- 100 * kps_muscle_p * vtot_adrenal
-    psp_lung     <- 100 * kps_muscle_p * vtot_lung
-    psp_muscle   <- kps_muscle_p * vtot_muscle
-    psp_skin     <- kps_muscle_p * vtot_skin
-    psp_heart    <- kps_muscle_p * vtot_heart
-    psp_bone     <- kps_muscle_p * vtot_bone
-    psp_fat      <- kps_muscle_p * vtot_fat
-    psp_rb       <- kps_muscle_p * vtot_rb
+    psp_tumor    <- ps_tumor_density_p * v_tumor
+    psp_liver    <- 500 * ps_muscle_density_p * vtot_liver
+    psp_spleen   <- 500 * ps_muscle_density_p * vtot_spleen
+    psp_pancreas <- 100 * ps_muscle_density_p * vtot_pancreas
+    psp_gi       <- ps_muscle_density_p * vtot_gi
+    psp_adrenal  <- 100 * ps_muscle_density_p * vtot_adrenal
+    psp_lung     <- 100 * ps_muscle_density_p * vtot_lung
+    psp_muscle   <- ps_muscle_density_p * vtot_muscle
+    psp_skin     <- ps_muscle_density_p * vtot_skin
+    psp_heart    <- ps_muscle_density_p * vtot_heart
+    psp_bone     <- ps_muscle_density_p * vtot_bone
+    psp_fat      <- ps_muscle_density_p * vtot_fat
+    psp_rb       <- ps_muscle_density_p * vtot_rb
     # Table S1 gives no free-nuclide value for the tumour; every tabulated
     # tissue has k_i,f / k_i,p = k_Mus,f / k_Mus,p, which is applied to k_T.
-    psf_tumor    <- kps_tumor_p * (kps_muscle_f / kps_muscle_p) * vtot_tumor
-    psf_liver    <- 500 * kps_muscle_f * vtot_liver
-    psf_spleen   <- 500 * kps_muscle_f * vtot_spleen
-    psf_pancreas <- 100 * kps_muscle_f * vtot_pancreas
-    psf_gi       <- kps_muscle_f * vtot_gi
-    psf_adrenal  <- 100 * kps_muscle_f * vtot_adrenal
-    psf_lung     <- 100 * kps_muscle_f * vtot_lung
-    psf_muscle   <- kps_muscle_f * vtot_muscle
-    psf_skin     <- kps_muscle_f * vtot_skin
-    psf_heart    <- kps_muscle_f * vtot_heart
-    psf_bone     <- kps_muscle_f * vtot_bone
-    psf_fat      <- kps_muscle_f * vtot_fat
-    psf_rb       <- kps_muscle_f * vtot_rb
+    psf_tumor    <- ps_tumor_density_p * (ps_muscle_density_f / ps_muscle_density_p) * v_tumor
+    psf_liver    <- 500 * ps_muscle_density_f * vtot_liver
+    psf_spleen   <- 500 * ps_muscle_density_f * vtot_spleen
+    psf_pancreas <- 100 * ps_muscle_density_f * vtot_pancreas
+    psf_gi       <- ps_muscle_density_f * vtot_gi
+    psf_adrenal  <- 100 * ps_muscle_density_f * vtot_adrenal
+    psf_lung     <- 100 * ps_muscle_density_f * vtot_lung
+    psf_muscle   <- ps_muscle_density_f * vtot_muscle
+    psf_skin     <- ps_muscle_density_f * vtot_skin
+    psf_heart    <- ps_muscle_density_f * vtot_heart
+    psf_bone     <- ps_muscle_density_f * vtot_bone
+    psf_fat      <- ps_muscle_density_f * vtot_fat
+    psf_rb       <- ps_muscle_density_f * vtot_rb
 
     # ---- Free sst2 sites, shared by the labelled and unlabelled systems:
     #      total minus the surface-bound and the early-endosomal peptide.
@@ -401,7 +411,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     #      and recycle to the surface after sorting, so early-endosomal
     #      complexes still occupy a site (Kletting 2016 Eq 1 subtracts only
     #      the surface-bound peptide; see vignette). ------------------------
-    rfree_tumor    <- rdens_tumor * vtot_tumor - pb_bnd_tumor - bis_bnd_tumor - cold_bnd_tumor -
+    rfree_tumor    <- rdens_tumor * v_tumor - pb_bnd_tumor - bis_bnd_tumor - cold_bnd_tumor -
       pb_endo_tumor - bis_endo_tumor - cold_endo_tumor
     rfree_liver    <- rdens_liver * vtot_liver - pb_bnd_liver - bis_bnd_liver - cold_bnd_liver -
       pb_endo_liver - bis_endo_liver - cold_endo_liver
@@ -1096,19 +1106,19 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     # a fraction f_exc leaves to the urine, the rest is taken up
     # non-specifically (peptide) or by the tubular cells (free 212Bi).
     d/dt(pb_tub_kidney) <- gfr * theta_p * pb_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * pb_tub_kidney / v_tub - kendo_kidney * pb_tub_kidney -
+      gfr * theta_p * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * pb_tub_kidney -
       lam_pb * pb_tub_kidney
     d/dt(bis_tub_kidney) <- gfr * theta_p * bis_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * bis_tub_kidney / v_tub - kendo_kidney * bis_tub_kidney +
+      gfr * theta_p * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * bis_tub_kidney +
       lam_gr * pb_tub_kidney - lam_bi * bis_tub_kidney
     d/dt(bi_tub_kidney) <- gfr * theta_f * bi_v_kidney / vv_kidney -
-      gfr * theta_f * fexc_f * bi_tub_kidney / v_tub - kup_kidney * bi_tub_kidney +
+      gfr * theta_f * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule - kup_kidney * bi_tub_kidney +
       lam_ex * pb_tub_kidney - lam_bi * bi_tub_kidney
     d/dt(tl_tub_kidney) <- gfr * theta_f * tl_v_kidney / vv_kidney -
-      gfr * theta_f * fexc_f * tl_tub_kidney / v_tub +
+      gfr * theta_f * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
       lam_bia * (bis_tub_kidney + bi_tub_kidney) - lam_tl * tl_tub_kidney
     d/dt(cold_tub_kidney) <- gfr * theta_p * cold_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * cold_tub_kidney / v_tub - kendo_kidney * cold_tub_kidney +
+      gfr * theta_p * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * cold_tub_kidney +
       lam_ex * pb_tub_kidney + lam_bi * bis_tub_kidney
     # Renal non-specific uptake compartment (Eqs 56-59)
     d/dt(pb_nsp_kidney) <- kendo_kidney * pb_tub_kidney - lam_pb * pb_nsp_kidney
@@ -1120,14 +1130,14 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_nsp_kidney) <- kendo_kidney * cold_tub_kidney + lam_ex * pb_nsp_kidney +
       lam_bi * bis_nsp_kidney
     # Urinary excretion (Eqs 60-64); cumulative amounts, decaying in place
-    d/dt(pb_exc_kidney) <- gfr * theta_p * fexc_p * pb_tub_kidney / v_tub - lam_pb * pb_exc_kidney
-    d/dt(bis_exc_kidney) <- gfr * theta_p * fexc_p * bis_tub_kidney / v_tub +
+    d/dt(pb_exc_kidney) <- gfr * theta_p * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - lam_pb * pb_exc_kidney
+    d/dt(bis_exc_kidney) <- gfr * theta_p * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule +
       lam_gr * pb_exc_kidney - lam_bi * bis_exc_kidney
-    d/dt(bi_exc_kidney) <- gfr * theta_f * fexc_f * bi_tub_kidney / v_tub +
+    d/dt(bi_exc_kidney) <- gfr * theta_f * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule +
       lam_ex * pb_exc_kidney - lam_bi * bi_exc_kidney
-    d/dt(tl_exc_kidney) <- gfr * theta_f * fexc_f * tl_tub_kidney / v_tub +
+    d/dt(tl_exc_kidney) <- gfr * theta_f * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
       lam_bia * (bis_exc_kidney + bi_exc_kidney) - lam_tl * tl_exc_kidney
-    d/dt(cold_exc_kidney) <- gfr * theta_p * fexc_p * cold_tub_kidney / v_tub +
+    d/dt(cold_exc_kidney) <- gfr * theta_p * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule +
       lam_ex * pb_exc_kidney + lam_bi * bis_exc_kidney
     # ---- muscle (no sst2) ----
     d/dt(pb_v_muscle) <- qp_muscle * pb_art / vv_art -
@@ -1392,7 +1402,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     bitot_tumor <- bi_v_tumor + bihwpp_v_tumor + birbc_v_tumor + bi_int_tumor +
       bi_endo_tumor + bi_sort_tumor
     tltot_tumor <- tl_v_tumor + tl_int_tumor + tl_endo_tumor + tl_sort_tumor
-    cpb_tumor <- pbtot_tumor / (vtot_tumor * 1000)
+    cpb_tumor <- pbtot_tumor / (v_tumor * 1000)
     pbtot_kidney <- pb_v_kidney + pb_bnd_kidney + pb_endo_kidney + pb_sort_kidney +
       pb_tub_kidney + pb_nsp_kidney
     bistot_kidney <- bis_v_kidney + bis_bnd_kidney + bis_endo_kidney + bis_sort_kidney +

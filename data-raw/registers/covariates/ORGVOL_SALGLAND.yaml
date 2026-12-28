@@ -1,0 +1,18 @@
+names:
+- ORGVOL_SALGLAND
+type: continuous
+scope: general
+units: mL
+description: Measured total volume of the salivary glands. The founding source delineates
+  the left plus right parotid glands only; a model that includes the submandibular
+  or sublingual glands should say so in `covariateData[[ORGVOL_SALGLAND]]$notes` rather
+  than registering a separate canonical.
+example_models: Golzaryan_2025_lu177psmaIT_pbpk.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Founding member of the `ORGVOL_<ORGAN>` family. The salivary glands
+  are a dose-limiting organ at risk in PSMA-targeted radioligand therapy, so their
+  volume is measured per patient rather than scaled from body size. Cohort range 17-54
+  mL in five mCRPC patients.'
+gloss: canonical for measured total salivary gland volume
+section: Vital signs

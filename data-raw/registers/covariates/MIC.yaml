@@ -1,0 +1,50 @@
+names: MIC
+type: continuous
+scope: general
+units: mg/L
+description: 'Minimum inhibitory concentration (MIC) of the antibacterial being modelled,
+  measured against the clinical isolate recovered from the subject (broth microdilution
+  or an equivalent standardised susceptibility test). Carries pathogen susceptibility
+  into an antibacterial PK/PD model as a per-subject covariate, typically on a potency
+  parameter (IC50 / EC50) of a biomarker or bacterial-kill response. The drug is implied
+  by the model, as for `CRCL`: the column must hold the MIC measured for the modelled
+  drug, not for a co-administered agent. Time-fixed per subject (the isolate''s susceptibility
+  at diagnosis); for polymicrobial infections the source paper''s rule for choosing
+  one MIC must be recorded per model.'
+source_aliases:
+- alias: MIC
+  note: '`MIC` -- Troisi 2024 Results, Table 3 (''MIC on IC50'') and ESM covariate
+    equation `IC50 = IC50pop x e^(beta_MIC x MIC)`; meropenem MIC against the Gram-negative
+    isolate from the bronchoalveolar lavage / blood culture.'
+  from: bullet
+example_models:
+- Troisi_2024_meropenem.R
+- vandeKreeke_2026_antibiotic_immune_bacteremia.R
+- Tanigawara_2012_garenoxacin_cure.R
+- Tanigawara_2012_garenoxacin_cure_cart.R
+- Qi_2026_nemonoxacin_camhb_aucmic_dlogcfu.R
+- Li_2021_nemonoxacin_mouse_aucmic.R
+- Li_2021_nemonoxacin_mouse_cmaxmic.R
+- Li_2021_nemonoxacin_mouse_aucmic_pooled.R
+- Tanigawara_2013_sitafloxacin_eradication_faucmic.R
+- Tanigawara_2013_sitafloxacin_eradication_fcmaxmic.R
+- Huang_2026_colistinSulfate_clinical_success.R
+- vanOs_2024_lefamulin_pd.R
+- vanOs_2024_ceftaroline_pd.R
+- vanOs_2024_lefamulin_pkpd.R
+- Thorsted_2020_cefuroxime_endotoxin.R
+- Ronaghinia_2021_tylosin_mink_pkpd.R
+- Ronaghinia_2021_tylosin_faucmic.R
+notes: 'Reference: continuous. Founding model uses an UNCENTERED exponential effect,
+  `exp(beta * MIC)`, so the typical value is the extrapolation to MIC = 0. Distinct
+  from the ratio PK/PD-index canonicals `AUCMIC_<DRUG>`, `CMAXMIC_<DRUG>` and `FTMIC_<DRUG>`,
+  which carry an exposure already divided by an MIC; `MIC` is the bare susceptibility
+  value, and the model computes any exposure ratio itself. MIC values are reported
+  on the two-fold dilution scale and are often censored at the panel limits (Troisi
+  2024 reports 0.12 mg/L, the lowest dilution tested, for most Enterobacterales isolates);
+  supply the reported value as-is. With an uncentered exponential effect the covariate
+  dominates at high MIC (`exp(0.44 * 16)` is about 1100-fold in the founding model),
+  so simulations should stay within the source cohort''s MIC range.'
+gloss: canonical for the minimum inhibitory concentration of the modelled antibacterial
+  against the subject's infecting isolate
+section: Infectious disease

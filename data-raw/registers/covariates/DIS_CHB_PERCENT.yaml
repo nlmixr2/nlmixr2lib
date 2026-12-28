@@ -1,0 +1,32 @@
+names:
+- DIS_CHB_PERCENT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm- or trial-level percentage (0-100) of the enrolled cohort who
+  were hepatitis B virus positive at baseline. Continuous covariate scaled in percent,
+  not as a fraction. The aggregate counterpart of the individual-level binary `DIS_CHB`.
+source_aliases:
+- alias: HBV
+  note: '`HBV` -- Zierhut 2016 Results "Final model" equation and Table 3 (Table 3''s
+    footnote defines it as "median-centered percent of hepatitis B-positive patients").'
+  from: bullet
+example_models: Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+notes: 'Reference: 0% (no hepatitis-B-positive patients enrolled). Note that consuming
+  models usually enter this covariate MEDIAN-CENTRED, in which case the model''s own
+  centring constant -- not 0% -- is the value at which the intercept is quoted. MBMA
+  study-arm / trial-level covariate. Family precedent: `DIS_CHD_PERCENT` (Vargo 2014)
+  and `DIS_HYPERT_PERCENT` (Volkova 2023), of which this is the direct analogue --
+  an aggregate prevalence column whose individual-level sibling is already registered.
+  The percent-vs-fraction scale is load-bearing because the coefficient is a per-percentage-point
+  slope; confirm it against a published contrast before use (in the founding model
+  the paper''s own clinical-trial-simulation medians reproduce to three digits only
+  on the percent scale with 34.0 subtracted). Distinct from the per-subject binary
+  `DIS_CHB`, and orthogonal to `HBSAG_BL_LOG10` / `HBEAG_POS`, which quantify serologic
+  state *within* an infected cohort rather than counting how much of an arm is infected.
+  In hepatocellular-carcinoma meta-analyses this column is a **disease-aetiology**
+  descriptor (hepatitis B as the cause of the cancer) rather than a co-infection flag,
+  and is frequently IMPUTED where a source publication did not report it -- record
+  the imputation provenance in the model''s `covariateData` notes.'
+gloss: canonical for hepatitis-B-positive cohort prevalence percentage
+section: Formulation / assay / study
