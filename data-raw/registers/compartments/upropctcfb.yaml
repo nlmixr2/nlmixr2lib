@@ -1,0 +1,12 @@
+names:
+- upropctcfb
+role: 'Percentage change in 24-hour urinary protein excretion from the patient''s
+  own pre-treatment value, `100 * (UPRO(t) / UPRO(0) - 1)`. Signed: a NEGATIVE value
+  is a fall in proteinuria, i.e. treatment benefit. Algebraic output in the founding
+  model (no ODE state).'
+example_models: vanderAartvanderBeek_2021_dapagliflozin_proteinuria.R
+notes: The percentage sibling of `uprocfb`, which holds the ABSOLUTE change in g/day;
+  the two are not interchangeable. The `pct` infix keeps `uprocfb` unchanged.
+gloss: canonical percentage change from baseline in daily urinary protein excretion
+  output
+section: Depression-severity clinical scores

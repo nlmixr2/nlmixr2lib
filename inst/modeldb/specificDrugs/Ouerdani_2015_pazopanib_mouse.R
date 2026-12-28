@@ -74,7 +74,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     lk_aa0    <- log(0.007);   label("Baseline antiangiogenic effect rate c0 (1/day)")             # Ouerdani 2015 Table 1 preclinical c = 0.007 (RSE 29%)
     lk_cyto0  <- log(0.251);   label("Baseline cytotoxic effect rate a0 (1/day)")                  # Ouerdani 2015 Table 1 preclinical a = 0.251 (RSE 13%)
     lk_res    <- log(0.196);   label("Cytotoxic resistance rate d; multiplies exp(-d*t) (1/day)")  # Ouerdani 2015 Table 1 preclinical d = 0.196 (RSE 26%)
-    lK0       <- log(543);     label("Initial carrying capacity K0 (mm^3)")                        # Ouerdani 2015 Table 1 preclinical K0 = 543 (RSE 15%)
+    ltsmax_initial       <- log(543);     label("Initial carrying capacity K0 (mm^3)")                        # Ouerdani 2015 Table 1 preclinical K0 = 543 (RSE 15%)
 
     # Drug-exposure covariate effects on the two drug-effect rates. The
     # antiangiogenic exponent was estimated; the cytotoxic exponent was
@@ -95,7 +95,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     etalk_aa0    ~ 0.0361   # (0.19)^2; preclinical IIV on c0 = 19% (RSE 127%)
     etalk_cyto0  ~ 0.0576   # (0.24)^2; preclinical IIV on a0 = 24% (RSE 96%)
     etalk_res    ~ 0.1764   # (0.42)^2; preclinical IIV on d  = 42% (RSE 103%)
-    etalK0       ~ 0.1296   # (0.36)^2; preclinical IIV on K0 = 36% (RSE 77%)
+    etaltsmax_initial       ~ 0.1296   # (0.36)^2; preclinical IIV on K0 = 36% (RSE 77%)
     # No etalk_cap: Ouerdani 2015 Table 1 fixes IIV on b to 0 (paper text:
     # "Random effects were assumed for all model parameters except for
     # parameter b, as its estimation was associated with numerical instabilities").
@@ -116,7 +116,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     a0      <- exp(lk_cyto0 + etalk_cyto0)
     c0      <- exp(lk_aa0   + etalk_aa0)
     k_res   <- exp(lk_res   + etalk_res)
-    K0      <- exp(lK0      + etalK0)
+    tsmax_initial      <- exp(ltsmax_initial      + etaltsmax_initial)
 
     # ----- AUC-driven drug-effect rates -----
     # Ouerdani 2015 Methods Equations 2 and 3:
@@ -153,7 +153,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # Initial state. P0 is per-animal (covariate TUM_VOL); K0 is a
     # population-typical-value parameter with IIV (etalK0).
     tumor_size(0)        <- TUM_VOL
-    carrying_capacity(0) <- K0
+    carrying_capacity(0) <- tsmax_initial
 
     # ----- Observation and combined residual error -----
     # Tumour volume is observed in mm^3 by caliper. Combined additive +

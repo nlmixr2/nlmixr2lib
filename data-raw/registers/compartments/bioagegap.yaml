@@ -1,0 +1,11 @@
+names:
+- bioagegap
+role: Biological age minus chronological age, as a net balance of `damage` over `repair`.
+source_aliases:
+- alias: BAG
+  note: '`BAG` -- Goryanin 2026 SBML species ''Biological age gap (a.u.)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: A model expressing the gap in years should state that in its `units`.
+gloss: canonical biological-age-gap aging state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

@@ -109,7 +109,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     lk31 <- log(3.67)
     label("First-order linear efflux rate prostate -> central k31 (1/h)")      # Hurtado 2014 Table 2: k31 = 3.67 /h
 
-    lveff <- log(0.05)
+    lv_prostate <- log(0.05)
     label("Apparent prostate volume V3* = V_prostate / fu_prostate (L)")       # Hurtado 2014 Table 2: V3/fu_prostate = 0.05 L
 
     lvmax <- log(7.19e-3)
@@ -169,7 +169,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     vp   <- exp(lvp)
     k13  <- exp(lk13)
     k31  <- exp(lk31)
-    veff <- exp(lveff)
+    v_prostate <- exp(lv_prostate)
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm + etalkm)
 
@@ -184,7 +184,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     # 3. Prostate ISF free concentration (amount in mg, veff in L ->
     #    mg/L = ug/mL, matching the paper's reported units).
     # ------------------------------------------------------------------
-    Cprostate <- effect / veff
+    Cprostate <- effect / v_prostate
 
     # ------------------------------------------------------------------
     # 4. Saturable (Michaelis-Menten) efflux from prostate to central.

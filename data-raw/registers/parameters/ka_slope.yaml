@@ -1,0 +1,18 @@
+names:
+- ka_slope
+type: bare-pk
+role: Bare counterpart of `lka_slope`. Slope (1 / time^2) of a depot-release rate
+  constant that grows linearly with time after the first dose; the rate constant itself
+  is `ka_slope * max(0, tafd())`.
+source_aliases:
+- alias: Ka3_SLP
+  note: '`Ka3_SLP`, `SLP` -- Snelder 2019.'
+  from: bullet
+example_models:
+- Snelder_2019_leuprorelin.R
+- Snelder_2019_leuprorelin_1m.R
+- Snelder_2019_leuprorelin_4m.R
+notes: See the `lka_slope` entry for the distinction from the Weibull and sequential-switch
+  absorption families.
+gloss: canonical bare slope of a linearly time-ramping depot-release rate constant
+section: Paper-named mechanistic parameters

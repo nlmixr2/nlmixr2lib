@@ -1,0 +1,20 @@
+names:
+- neu5ac
+role: 'Free (unbound to glycans) N-acetylneuraminic acid (Neu5Ac), the predominant
+  mammalian sialic acid, formed intracellularly from dosed N-acetylmannosamine (ManNAc)
+  through the sialic acid biosynthesis pathway and measured in plasma. Endogenous:
+  the species has a non-zero pre-dose baseline, so a model carrying it initialises
+  `central_neu5ac` at `rbase_neu5ac` rather than at zero. Carries `central_neu5ac`,
+  the `Cc_neu5ac` observation, `lrbase_neu5ac`, `lkout_neu5ac` and `propSd_neu5ac`.'
+source_aliases:
+- alias: Neu5Ac
+  note: '`Neu5Ac`, `N`, `N0`, `kout` -- Van Wart 2021 Eqs. 3-5 and Table 4.'
+  from: bullet
+example_models: VanWart_2021_mannac.R
+notes: Token is the IUPAC-style abbreviation lowercased. Distinct from the registered
+  `sa` suffix, which in this register denotes salicylic acid; do not reuse `sa` for
+  sialic acid. The Neu5Ac state here is a concentration with no asserted volume --
+  the source never defines one -- so it is carried as `central_neu5ac` in ng/mL, not
+  as an amount.
+gloss: canonical N-acetylneuraminic acid (sialic acid) metabolite suffix
+section: Miscellaneous metabolite suffixes
