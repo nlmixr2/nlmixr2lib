@@ -2880,6 +2880,10 @@ navbar:
         href: articles/Jamsen_2011_dihydroartemisinin.html
       - text: "Dihydroartemisinin dost nolag (Jamsen 2011)"
         href: articles/Jamsen_2011_dihydroartemisinin.html
+      - text: "Dihydroartemisinin human (Radohery 2022)"
+        href: articles/Radohery_2022_dihydroartemisinin.html
+      - text: "Dihydroartemisinin mouse (Radohery 2022)"
+        href: articles/Radohery_2022_dihydroartemisinin.html
       - text: "Dihydroartemisinin nolag (Jamsen 2011)"
         href: articles/Jamsen_2011_dihydroartemisinin.html
       - text: "Dihydroartemisinin pregnant (Jamsen 2011)"
@@ -13991,6 +13995,7 @@ articles:
   - articles/Quintairos_2021_tacrolimus_mycophenolic_acid
   - articles/Rabie_2020_abacavir
   - articles/Rachedi_2025_avalglucosidaseAlfa
+  - articles/Radohery_2022_dihydroartemisinin
   - articles/Radulescu_2019_lead_qsp
   - articles/Raigani_2017_mtpa
   - articles/Ramachandran_2023_tuberculosis_eptb_pbpk
