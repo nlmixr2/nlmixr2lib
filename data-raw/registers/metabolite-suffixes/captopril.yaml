@@ -1,0 +1,20 @@
+names:
+- captopril
+role: Captopril drug suffix for a model that carries captopril's own PK as coupled
+  ODE states next to a co-administered drug whose rate constants it modifies (and
+  which modifies captopril's in turn). It covers `depot_captopril` / `central_captopril`
+  / `peripheral1_captopril`, the rate constants `lka_captopril` / `lk12_captopril`
+  / `lk21_captopril` / `lkel_captopril`, the coupling slopes `ddi_<param>_captopril`,
+  and the observation `Cc_captopril`.
+source_aliases:
+- alias: Cap
+  note: '`Cap`, `Y` -- Huang 2026 abbreviation and drug label (`y0`, `y1`, `y2`, `beta`).'
+  from: bullet
+example_models: Huang_2026_metoprolol_captopril.R
+notes: Ratified by the maintainers 2026-11-20 (oasweep_PMC12890151). Spelled out per
+  the new-canonical policy and the `ciclosporin` / `pioglitazone` / `bosentan` precedent.
+  Both drugs are victim and perpetrator in the founding model; the drug the paper
+  labels X (metoprolol) keeps the bare canonical names and drug Y takes this suffix.
+  Standalone captopril models use bare names and must not be retrofitted.
+gloss: canonical captopril perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

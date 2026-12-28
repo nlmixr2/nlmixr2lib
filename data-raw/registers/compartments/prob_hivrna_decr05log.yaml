@@ -1,0 +1,24 @@
+names:
+- prob_hivrna_decr05log
+role: Probability (0..1) that a person living with HIV-1 achieves a decrease of MORE
+  THAN 0.5 log10 copies/mL in plasma HIV-1 RNA from a stated baseline to a stated
+  landmark visit, in a static logistic exposure-efficacy model. A *decline-from-baseline*
+  responder endpoint, in contrast to the *absolute-level* endpoint `prob_hivrna_lt50`;
+  the two answer different questions and a heavily treatment-experienced population
+  with a high baseline load can clear the decline bar while remaining far above any
+  absolute-suppression threshold.
+example_models: Parasrampuria_2025_temsavir_resp05log_day8.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, with
+  the threshold carried in the name as `prob_hivrna_lt50` prescribes for its own sibling
+  series. In the token `decr05log`, `decr` marks the endpoint as a DECREASE from baseline
+  rather than an absolute level, `05` denotes the 0.5 log10 magnitude, and `log` marks
+  the log10 scale -- so `decr1log` is the 1.0 log10 sibling. Registering the decline
+  family separately from `prob_hivrna_lt<n>` is the same distinction the register
+  already makes between `viral_load` (absolute) and `d_viral_load` (change from baseline).
+  The name carries no commitment to a particular landmark visit -- Day 8 in the founding
+  model -- which belongs in the per-model `description` and `population$n_observations`.
+  The founding model exposes the output with a small fixed placeholder residual so
+  the nlmixr2 observation machinery accepts it; the source analysis uses an exact
+  Bernoulli likelihood and estimates no residual error.
+gloss: canonical greater-than-0.5-log10 HIV-1 RNA decline probability output
+section: Paper-specific PD-endpoint output states

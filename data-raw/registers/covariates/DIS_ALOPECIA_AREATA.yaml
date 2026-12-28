@@ -1,0 +1,43 @@
+names:
+- DIS_ALOPECIA_AREATA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = alopecia areata patient (autoimmune non-scarring hair loss, including
+  the alopecia totalis and alopecia universalis subtypes), 0 = non-alopecia-areata
+  subject. Time-fixed per subject. Used when a population PK or PD model pools an
+  alopecia areata cohort with a non-AA reference population (healthy participants
+  and/or patients with another indication) and AA disease status is retained as a
+  covariate.
+reference_category: 0 (non-alopecia-areata subject; the complement group is paper-defined
+  -- the union of other cohorts pooled in the source analysis).
+source_aliases:
+- alias: PTST
+  note: '`PTST` (multi-level patient-type column; `PTST = 3` is the alopecia areata
+    level) -- used in `Wojciechowski_2023_ritlecitinib_base.R`, `Wojciechowski_2023_ritlecitinib_updated.R`
+    and `Wojciechowski_2023_ritlecitinib_final.R`.'
+  from: bullet
+- alias: PTSTf
+  note: '`PTSTf` (patient-type factor HV / AA / vitiligo with healthy volunteers as
+    the reference) -- used in `Huh_2025_ritlecitinib_rash.R`.'
+  from: bullet
+example_models:
+- Wojciechowski_2023_ritlecitinib_base.R
+- Wojciechowski_2023_ritlecitinib_updated.R
+- Wojciechowski_2023_ritlecitinib_final.R
+- Huh_2025_ritlecitinib_lymphocytes.R
+- Huh_2025_ritlecitinib_rash.R
+notes: 'The fully explicit name is used in preference to the shorter `DIS_AA` because
+  "AA" is ambiguous in this corpus -- it also reads as aplastic anemia -- and the
+  two-letter `DIS_*` namespace is already showing collisions (`DIS_AD` is Alzheimer''s
+  disease, which blocks the obvious short name for atopic dermatitis). The register
+  has ample precedent for longer unambiguous names (`DIS_OBESE_MORBID`, `DIS_INFECT_CSSSI_SEV`,
+  `DIS_SCOL_IDIO`, `DIS_CLD_PREM`). Alopecia areata will recur: baricitinib and deuruxolitinib
+  both have published AA popPK analyses, so this name is expected to be reused. Distinct
+  from a generic alopecia indicator -- alopecia areata is the specific autoimmune
+  subtype that defines the JAK-inhibitor trial populations. Scope: specific because
+  the disease-pooling reference category is paper-defined. Ratified canonically on
+  2026-08-05 alongside the Wojciechowski 2023 ritlecitinib extraction (sidecar request-001
+  / response-001, option A).'
+gloss: canonical for alopecia areata disease-state indicator
+section: Disease state (cross-population indicators)

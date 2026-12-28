@@ -1,0 +1,24 @@
+names:
+- FORM_TEDUGLUTIDE_GE10MGVIAL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = teduglutide administered from a vial strength of 10 mg/vial or higher
+  (10, 20 or 65 mg/vial in the founding analysis), 0 = a lower vial strength (1.25,
+  2.5 or 5 mg/vial). A formulation-strength indicator, not a dose indicator: the same
+  dose can be drawn from different vial strengths.'
+reference_category: 0 (vial strength below 10 mg/vial).
+source_aliases:
+- alias: STRENGTH2
+  note: '`STRENGTH2` -- Marier 2021 supplement control stream; a four-level category
+    whose levels 1, 2 and 3 all take the single factor `(1 + THETA(12))` (''Combined
+    Strength cat''), so `FORM_TEDUGLUTIDE_GE10MGVIAL = as.integer(STRENGTH2 >= 1)`.
+    Table S8 row label ''x 0.476 for formulation strength >= 10 mg/vial''.'
+  from: bullet
+example_models: Marier_2021_teduglutide.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. In
+  Marier 2021 the higher strengths were used almost only in phase 1 studies (SBS patients
+  received 1.25-10 mg/vials, non-SBS subjects 5-65 mg/vials; Table S4), so the indicator
+  is partly confounded with study population.
+gloss: canonical for teduglutide vial strength of 10 mg/vial or higher
+section: Formulation / assay / study

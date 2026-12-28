@@ -1,0 +1,44 @@
+names:
+- STUDY_BALCINRENONE_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the participant is from one of the four single-dose phase 1 studies
+  of the Parkinson 2025 pooled balcinrenone analysis (NCT03843060 drug-drug-interaction,
+  NCT03804645 and NCT04798222 bioavailability, NCT04469907 renal impairment -- healthy
+  participants and participants with renal impairment but without heart failure);
+  0 = the participant is from one of the two multiple-dose phase 1b/2b studies in
+  patients with heart failure and chronic kidney disease (NCT03682497, NCT04595370).
+  Used as a multiplicative covariate on apparent clearance.
+reference_category: 0 (phase 1b/2b patient with heart failure and CKD). This matches
+  the paper's own reference participant, defined in Methods 2.6 as 'a patient with
+  HF and CKD... with an eGFR of 60 mL/min/1.73 m2 who received balcinrenone in a fasted
+  state'.
+source_aliases:
+- alias: PTSFLAG
+  note: '`PTSFLAG` -- NONMEM `$PK` column name used in `Parkinson_2025_balcinrenone.R`,
+    coded with the **opposite** polarity (`PTSFLAG` = 1 for the patient studies, which
+    are the most common group at 135 of 189 participants). The canonical value is
+    `STUDY_BALCINRENONE_PHASE1 = 1 - PTSFLAG`. The reference category is unchanged
+    by the recoding: the control stream sets `CLPTSFLAG = 1` on the `PTSFLAG.EQ.1`
+    branch and `(1 + THETA(12))` on the `PTSFLAG.EQ.0` branch, so the patient level
+    carries the unit multiplier under either encoding.'
+  from: bullet
+example_models: Parkinson_2025_balcinrenone.R
+notes: 'A study-design cohort indicator rather than a mechanistic subject covariate,
+  and the paper says so: the effect survives adjustment for both baseline eGFR and
+  body weight, and the Discussion offers three competing explanations (single-dose
+  phase 1 versus repeated-dose patient designs, i.e. possible time-dependent PK; less
+  accurate dosing- and sampling-time records in the patient studies; and unrecorded
+  food state in the patient studies, where the fed state was assumed). It is partially
+  collinear with `DIS_HEALTHY` in this dataset but not identical -- the phase 1 stratum
+  also contains the renal-impairment cohort NCT04469907, whose participants are not
+  healthy -- so `DIS_HEALTHY` would misdescribe the level. Follows the paper-specific
+  `STUDY_<drug>_<phase>` convention established by `STUDY_NIPOCALIMAB_PHASE1`, `STUDY_FARLETUZUMAB_PHASE2`,
+  `STUDY_NMV_PHASE23`, `STUDY_POSA_PHASE3`, `STUDY_SULDUR_PHASE2` and `STUDY_SULDUR_PHASE3`;
+  a generic `PHASE1` name is deliberately avoided because different papers pick opposite
+  reference categories (note that `STUDY_NIPOCALIMAB_PHASE1` shares the 1-level meaning
+  but inverts nothing, whereas this column inverts its source column).'
+gloss: canonical for single-dose phase 1 study cohort indicator in the Parkinson 2025
+  balcinrenone pooled analysis
+section: Formulation / assay / study

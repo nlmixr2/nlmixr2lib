@@ -1,0 +1,36 @@
+names:
+- INS_BL
+type: continuous
+scope: specific
+units: pmol/L
+description: 'Baseline (fasting) plasma insulin concentration, time-fixed per subject.
+  Used as the per-subject anchor for steady-state insulin-driven processes (e.g.,
+  initial condition of an insulin-on-elimination effect compartment) and as the per-subject
+  baseline-state insulin input to a baseline-glucose-production rate calculation.
+  Units: or uU/mL; document per-model via `covariateData[[INS_BL]]$units`. The example
+  model rescales via `INS_BL / 6.945` to convert pmol/L to uU/mL.'
+source_aliases:
+- alias: BASI
+  note: '`BASI` (baseline insulin) -- used in the DDMORE bundle''s `Simulated_ddmoremockdata2.txt`
+    for `DDMODEL00000228`. Rename `BASI` -> `INS_BL` before passing to `rxSolve`.'
+  from: bullet
+example_models:
+- NA_NA_paracetamol.R
+- Hong_2013_glucose_insulin_HGC.R
+- Hong_2013_glucose_insulin_MTT.R
+- Denti_2010_glucoseMinimal.R
+- Gao_2012_exenatide_glucose_insulin_rat.R
+- Tan_2025_adomeglivant_ffh.R
+- Liu_2026_empagliflozin_glucose.R
+- Liu_2026_dorzagliatinEmpagliflozin_glucose.R
+- Liu_2026_dorzagliatin_glucose.R
+- Jauslin_2007_glucose_insulin.R
+notes: Distinct from `INS` (time-varying regressor); `INS_BL` is a per-subject baseline-state
+  anchor used in initial conditions and steady-state derived quantities, not the dynamic
+  regressor itself. Specific scope because the conversion factor (1/6.945) and the
+  rescaled-units interpretation are paper-specific; future extractions that report
+  baseline insulin in mIU/L or pmol/L directly without rescaling can ratify the same
+  canonical and document the per-model units / conversion in `covariateData[[INS_BL]]$units`
+  / `notes`. Companion concept to `FPG` (baseline fasting plasma glucose).
+gloss: canonical for baseline (fasting) plasma insulin concentration
+section: Drug exposure metrics

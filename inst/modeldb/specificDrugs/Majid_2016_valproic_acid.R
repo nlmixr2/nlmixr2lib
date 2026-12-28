@@ -47,13 +47,13 @@ Majid_2016_valproic_acid <- function() {
       description = "Total daily perampanel dose (once daily at bedtime); 0 for placebo.",
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste0(
         "Majid 2016 Table S10 'Effect of perampanel dose' 0.00761 per mg, ",
         "additive inside the relative bracket next to the weight term. ",
         "Reproduces Table 2 (0.60 -> 0.62 -> 0.63 L/h at 0 / 8 / 12 mg); the ",
         "paper's '5.0% at 12 mg' is 0.63 / 0.60 of the rounded Table 2 ",
-        "values (unrounded 6.1%)."
+        "values (unrounded 6.1%).",
+        " Reference: 0 mg/day (placebo)."
       ),
       source_name = "perampanel dose"
     ),
