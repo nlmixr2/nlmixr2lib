@@ -1,0 +1,946 @@
+---
+title: "Cefepime (Suttels 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime (Suttels 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Suttels_2022_cefepime"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Suttels_2022_cefepime"))$description`
+* Article: [JAC Antimicrob Resist 2022;4(2):dlac043](https://doi.org/10.1093/jacamr/dlac043) (open access, PMC9021014; model equations and parameters in Supplementary data Appendix and Table S4)
+
+Suttels et al. (2022) retrospectively evaluated therapeutic drug monitoring (TDM)
+of intermittent intravenous cefepime in non-critically ill hospitalized adults
+and compared table-based dosing, empirical TDM adjustment, a priori
+population-PK (PopPK) dosing, and a posteriori Bayesian TDM adjustment using the
+Tucuxi software. Rather than fitting a new nonlinear mixed-effects model to
+their retrospective trough data, the authors synthesized a two-compartment
+consensus PopPK model by quality-score-weighted meta-analysis of 10 previously
+published cefepime PopPK studies (Supplementary Appendix, Tables S2-S4) and
+evaluated it externally against their clinical cohort. No erratum or correction
+notice is recorded in the PMC article metadata as of 2026-12-26.
+
+# Population
+
+The packaged model reflects two populations documented in Suttels et al. (2022):
+
+1. **Derivation meta-analysis pool (Supplementary Table S2):** 10 published
+   cefepime PopPK studies comprising 353 subjects and 3,899 concentration
+   samples across healthy volunteers, intensive care unit (ICU) patients with
+   pneumonia or severe sepsis (some receiving haemodialysis), bronchial
+   carcinoma patients, and adults with febrile neutropenia (Ette 1995, Breilh
+   2001, Tam 2003, Roos 2006, Georges 2008, Nicasio 2009, Delattre 2012,
+   Jonckheere 2016, Rhodes 2017, Ullah 2019). Studies were weighted by
+   `log10(N_patients) + log10(N_samples)` (total score 31), standardized to
+   GFR = 6 L/h (100 mL/min) and body weight = 70 kg, and rounded to form the
+   consensus Tucuxi model (Table S4).
+2. **Retrospective external-evaluation cohort (main text and Table 2):** 119
+   non-critically ill hospitalized adults (168 steady-state trough
+   concentrations) treated at Centre Hospitalier Universitaire Vaudois (CHUV,
+   Lausanne, Switzerland) between January 2015 and March 2019 with intermittent
+   30-min IV cefepime infusions (critically ill, paediatric, haemodialysed, and
+   continuous-infusion patients were excluded). Detailed demographics are
+   reported in Table 2 for the 104-patient comparative subset: 35% female
+   (36/104), mean age 63 years (range 20-92; 36% >= 65 years), mean body weight
+   73.7 kg (range 31-130 kg), mean serum creatinine 87 umol/L (range
+   22-437 umol/L), and 63.5% with agranulocytosis. Initial table-based dosing
+   (Table S1) ranged from 1,000 mg q24h to 2,000 mg q8h (median 2,000 mg q12h;
+   mean total daily dose 4,625 mg/24 h). Observed steady-state trough
+   concentrations had a median of 12 mg/L (mean 15.5 mg/L), with 38.7% exceeding
+   15 mg/L and 10.7% below 4 mg/L; nine patients developed suspected
+   cefepime-associated neurotoxicity (Table 1).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Suttels_2022_cefepime")()$population`).
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Suttels_2022_cefepime.R`. The table below collects
+all structural parameters, covariate equations, random effects, and the
+underlying Table S3 weighted averages alongside the rounded Table S4 values used
+in Tucuxi.
+
+| Equation / parameter | Value in model | Table S3 weighted average | Source location |
+|---|---|---|---|
+| `lcl_nonren` | `fixed(log(0.9))` (0.9 L/h) | 5.947 L/h total CL | Supplementary Table S4 equation: `CL = 0.9 + 0.85 * GFR [L/h]` |
+| `e_crcl_cl_renal` | `fixed(0.85)` (unitless) | 0.66 | Supplementary Table S4 equation and Coefficient = `0.85` (total CL = 6.0 L/h at GFR = 6 L/h) |
+| `lvc` | `fixed(log(14.0))` (14.0 L at 70 kg) | 14.66 L | Supplementary Table S4: Typical value = `14.0` L |
+| `e_wt_vc` | `fixed(1)` (unitless) | 0.74 | Supplementary Table S4: BW coefficient = `1` (`Vc = 0.2 * BW`) |
+| `lvp` | `fixed(log(14.0))` (14.0 L) | 13.82 L | Supplementary Table S4: Typical value = `14.0` L (no covariates) |
+| `lq` | `fixed(log(17.0))` (17.0 L/h) | 18.3 L/h | Supplementary Table S4: Typical value = `17.0` L/h (no covariates, no IIV) |
+| `etalcl` | `fixed(0.1844027)` (45% CV) | 46% CV | Supplementary Table S4: CL CV% = `45%`; `log(0.45^2 + 1)` |
+| `etalvc` | `fixed(0.2231436)` (50% CV) | 54% CV | Supplementary Table S4: Vc CV% = `50%`; `log(0.50^2 + 1)` |
+| `etalvp` | `fixed(0.1155583)` (35% CV) | 35% CV | Supplementary Table S4: Vp CV% = `35%`; `log(0.35^2 + 1)` |
+| `propSd` | `fixed(0.25)` (25% CV) | 22% CV | Supplementary Table S4: Residual variability Prop. CV% = `25%` (proportional only) |
+| `gfr_lh = CRCL * 0.06` | `0.06` = 60/1000 | n/a | Supplementary Appendix & Table S4: GFR standardized to `6 L/h` (`100 mL/min`) |
+| `cl = (cl_nonren + cl_renal) * exp(etalcl)` | n/a | n/a | Supplementary Appendix & Table S4: additive non-renal + renal CL with proportional IIV |
+| `vc = exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | ref WT = 70 kg | n/a | Supplementary Table S4: `Vc = 0.2 * BW`, typical 14.0 L at 70 kg |
+| Two-compartment linear ODEs (`central`, `peripheral1`) | n/a | n/a | Supplementary Appendix: two-compartment IV disposition |
+| `Cc = central / vc`, `Cc ~ prop(propSd)` | mg/L | n/a | Supplementary Table S4: total plasma concentration with proportional residual error |
+
+# Structural check: reference subject and steady-state identity
+
+For the Table S4 reference adult (`WT = 70 kg`, `CRCL = 100 mL/min = 6 L/h`),
+the typical values are `CL = 0.9 + 0.85 * 6 = 6.0 L/h`, `Vc = 14.0 L`,
+`Vp = 14.0 L`, and `Q = 17.0 L/h`. For a linear two-compartment system at
+steady state, `AUC0-tau` must equal `Dose / CL`, and the terminal half-life
+equals `log(2) / beta`, where `beta` is the smaller eigenvalue of the rate
+matrix.
+
+```{r structural-check}
+mod <- rxode2::rxode(readModelDb("Suttels_2022_cefepime"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# Helper for multi-subject typical-value solves without the expected
+# "multi-subject simulation without 'omega'" notice.
+solve_typical <- function(events, ...) {
+  withCallingHandlers(
+    suppressMessages(rxode2::rxSolve(mod_typ, events = events, ...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Exact analytical quantities for the Table S4 reference subject
+cl_ref <- 0.9 + 0.85 * 6.0
+vc_ref <- 0.2 * 70
+vp_ref <- 14.0
+q_ref <- 17.0
+kel_ref <- cl_ref / vc_ref
+k12_ref <- q_ref / vc_ref
+k21_ref <- q_ref / vp_ref
+k_sum <- kel_ref + k12_ref + k21_ref
+disc <- sqrt(k_sum^2 - 4 * kel_ref * k21_ref)
+alpha_ref <- (k_sum + disc) / 2
+beta_ref <- (k_sum - disc) / 2
+t_half_beta_ref <- log(2) / beta_ref
+
+# Solve steady-state 2000 mg q12h (30-min IV infusion) with tight ODE tolerances
+ev_ref_ss <- rxode2::et(amt = 2000, dur = 0.5, ii = 12, ss = 1, cmt = "central") |>
+  rxode2::et(seq(0, 12, by = 0.05), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 70, CRCL = 100)
+
+sim_ref_ss <- solve_typical(
+  ev_ref_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+auc_ss_trap <- with(sim_ref_ss, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+auc_ss_exact <- 2000 / cl_ref
+
+stopifnot(
+  abs(sim_ref_ss$cl[1] - cl_ref) < 1e-10,
+  abs(sim_ref_ss$vc[1] - vc_ref) < 1e-10,
+  abs(sim_ref_ss$vp[1] - vp_ref) < 1e-10,
+  abs(sim_ref_ss$q[1] - q_ref) < 1e-10,
+  abs(auc_ss_trap / auc_ss_exact - 1) < 0.005
+)
+
+tibble::tibble(
+  Quantity = c(
+    "Typical CL at CRCL = 100 mL/min (L/h)",
+    "Typical Vc at WT = 70 kg (L)",
+    "Typical Vp (L)",
+    "Typical Q (L/h)",
+    "Terminal half-life t1/2,beta (h)",
+    "Steady-state Cmax, 2 g q12h 30-min inf (mg/L)",
+    "Steady-state Ctrough, 2 g q12h 30-min inf (mg/L)",
+    "Steady-state AUC0-12 trapezoid vs Dose/CL (mg*h/L)"
+  ),
+  Value = c(
+    sprintf("%.2f", sim_ref_ss$cl[1]),
+    sprintf("%.2f", sim_ref_ss$vc[1]),
+    sprintf("%.2f", sim_ref_ss$vp[1]),
+    sprintf("%.2f", sim_ref_ss$q[1]),
+    sprintf("%.2f", t_half_beta_ref),
+    sprintf("%.2f", max(sim_ref_ss$Cc)),
+    sprintf("%.2f", sim_ref_ss$Cc[sim_ref_ss$time == 12]),
+    sprintf("%.2f vs %.2f", auc_ss_trap, auc_ss_exact)
+  )
+) |>
+  knitr::kable(caption = "Reference-subject structural checks (WT = 70 kg, CRCL = 100 mL/min).")
+```
+
+# Virtual cohort
+
+Original individual patient records from CHUV are not publicly available. We
+construct two virtual cohorts, keeping every arm strictly at or below 200
+participants:
+
+1. **Renal-function dosing strata (Table S1, non-neutropenic regimens;
+   n = 100 per stratum, 400 total with disjoint subject IDs):** four
+   representative renal-function levels matching the institutional dosing
+   table (`CRCL = 100, 45, 22, 10 mL/min`, receiving `2,000 mg q12h`,
+   `1,500 mg q12h`, `1,000 mg q12h`, and `1,000 mg q24h` as 30-min IV
+   infusions, with `WT` sampled around the Table 2 mean of 73.7 kg). This
+   cohort is used for both single-dose and steady-state PKNCA validation.
+2. **Retrospective non-critically ill virtual cohort (n = 120):** baseline sex
+   (35% female), age (range 20-92, ~36-39% >= 65 years), weight (mean 73.7 kg,
+   range 31-130), serum creatinine (log-normal with mean ~87 umol/L, range
+   22-437), and high-dose vs normal-dose institutional prescribing (~45% on the
+   high-dose Table S1 row, reproducing the Level 1a median a priori dosage of
+   `2,000 mg q12h` and mean total daily dose near `4,625 mg/24 h`). Each virtual
+   patient is dosed by 4-variable MDRD eGFR (Table S1) while model clearance is
+   driven by Cockcroft-Gault CrCl (Supplementary Table S3).
+
+```{r cohort}
+set.seed(20220421)
+
+# Helper: build one renal-stratum event table with disjoint IDs
+make_stratum <- function(n, crcl_val, dose_mg, ii_h, label, id_offset = 0L,
+                         ss_flag = TRUE) {
+  wts <- pmin(pmax(rnorm(n, mean = 73.7, sd = 16), 40), 125)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    CRCL = crcl_val,
+    treatment = label
+  )
+
+  if (ss_flag) {
+    obs_grid <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8,
+                              if (ii_h >= 12) c(10, 12) else NULL,
+                              if (ii_h >= 24) c(16, 20, 24) else NULL)))
+    ev_template <- rxode2::et(amt = dose_mg, dur = 0.5, ii = ii_h, ss = 1,
+                              cmt = "central") |>
+      rxode2::et(obs_grid, cmt = "central") |>
+      as.data.frame() |>
+      dplyr::select(-dplyr::any_of("id"))
+  } else {
+    obs_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72)
+    ev_template <- rxode2::et(amt = dose_mg, dur = 0.5, cmt = "central") |>
+      rxode2::et(obs_grid, cmt = "central") |>
+      as.data.frame() |>
+      dplyr::select(-dplyr::any_of("id"))
+  }
+
+  dplyr::cross_join(subj, ev_template)
+}
+
+n_per_arm <- 100L
+strata_spec <- tibble::tribble(
+  ~label,                                     ~crcl, ~dose, ~ii, ~offset,
+  "CRCL 100 mL/min: 2000 mg q12h",             100,  2000,  12,    0L,
+  "CRCL 45 mL/min: 1500 mg q12h",               45,  1500,  12,  100L,
+  "CRCL 22 mL/min: 1000 mg q12h",               22,  1000,  12,  200L,
+  "CRCL 10 mL/min: 1000 mg q24h",               10,  1000,  24,  300L
+)
+
+events_ss <- dplyr::bind_rows(lapply(seq_len(nrow(strata_spec)), function(i) {
+  r <- strata_spec[i, ]
+  make_stratum(n_per_arm, r$crcl, r$dose, r$ii, r$label, r$offset, ss_flag = TRUE)
+}))
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+events_sd <- dplyr::bind_rows(lapply(seq_len(nrow(strata_spec)), function(i) {
+  r <- strata_spec[i, ]
+  make_stratum(n_per_arm, r$crcl, r$dose, r$ii, r$label, r$offset, ss_flag = FALSE)
+}))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Retrospective Table 2 virtual cohort (n = 120)
+n_retro <- 120L
+retro_subj <- tibble::tibble(
+  id = seq_len(n_retro),
+  sex_f = rbinom(n_retro, 1, 0.35),
+  age = pmin(pmax(round(rnorm(n_retro, mean = 61, sd = 14)), 20), 92),
+  WT = pmin(pmax(rnorm(n_retro, mean = 73.7, sd = 18), 31), 130),
+  scr_umol = pmin(pmax(rlnorm(n_retro, meanlog = log(78), sdlog = 0.45), 22), 437),
+  high_dose_ind = rbinom(n_retro, 1, 0.45)
+) |>
+  dplyr::mutate(
+    scr_mgdl = scr_umol / 88.4,
+    egfr_mdrd = 175 * (scr_mgdl^(-1.154)) * (age^(-0.203)) * ifelse(sex_f == 1, 0.742, 1),
+    CRCL = ((140 - age) * WT * ifelse(sex_f == 1, 0.85, 1)) / (72 * scr_mgdl),
+    # Institutional Table S1 dosing based on MDRD eGFR and indication
+    dose_mg = dplyr::case_when(
+      high_dose_ind == 1 & egfr_mdrd >= 60 ~ 2000,
+      high_dose_ind == 1 & egfr_mdrd >= 30 ~ 2000,
+      high_dose_ind == 1 & egfr_mdrd >= 15 ~ 1500,
+      high_dose_ind == 1                   ~ 1500,
+      egfr_mdrd >= 60                      ~ 2000,
+      egfr_mdrd >= 30                      ~ 1500,
+      egfr_mdrd >= 15                      ~ 1000,
+      TRUE                                 ~ 1000
+    ),
+    ii_h = dplyr::case_when(
+      high_dose_ind == 1 & egfr_mdrd >= 60 ~ 8,
+      egfr_mdrd < 15                       ~ 24,
+      TRUE                                 ~ 12
+    ),
+    tdd_table = dose_mg * (24 / ii_h)
+  )
+
+events_retro <- dplyr::bind_rows(lapply(seq_len(n_retro), function(i) {
+  r <- retro_subj[i, ]
+  ev <- rxode2::et(amt = r$dose_mg, dur = 0.5, ii = r$ii_h, ss = 1,
+                   cmt = "central") |>
+    rxode2::et(c(0, 0.5, r$ii_h), cmt = "central") |>
+    as.data.frame() |>
+    dplyr::select(-dplyr::any_of("id"))
+  dplyr::mutate(
+    ev,
+    id = r$id,
+    WT = r$WT,
+    CRCL = r$CRCL,
+    treatment = "Table S1 cohort",
+    tdd_table = r$tdd_table,
+    ii_h = r$ii_h
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_retro[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate both the four-stratum renal-function cohorts (steady-state and
+single-dose, with full between-subject variability) and the 120-patient
+retrospective Table 2 virtual cohort.
+
+```{r simulate}
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "WT", "CRCL"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT", "CRCL"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+sim_retro_pop <- rxode2::rxSolve(
+  mod,
+  events = events_retro,
+  keep = c("treatment", "tdd_table", "ii_h", "CRCL"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+sim_retro_apriori <- solve_typical(
+  events_retro,
+  keep = c("treatment", "tdd_table", "ii_h", "CRCL"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Relative non-negativity guard on the numeric ODE path
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  !anyNA(sim_sd$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+# Replicate published figures
+
+## Supplementary Figure S1: Tucuxi individual TDM case study
+
+Supplementary Figure S1 illustrates a 74-year-old male (`WT = 73.7 kg`,
+serum creatinine `94 umol/L` = `1.063 mg/dL`, Cockcroft-Gault CrCl `63.5 mL/min`)
+receiving cefepime `2,000 mg q12h` as 30-min infusions for a non-pseudomonal
+respiratory infection. After measuring a steady-state trough of `21.2 mg/L`
+(above the a priori typical prediction of `15.5 mg/L`), the model proposed
+adjusting the regimen to `500 mg q8h` (30-min infusions), predicting a trough of
+`9.8 mg/L`.
+
+Below we replicate both the a priori profile under `2,000 mg q12h` (median and
+5th-95th percentile band) and the MAP-Bayesian adjusted profile under
+`500 mg q8h` (finding the posterior mode of `etalcl` given the observed trough
+of `21.2 mg/L` with the model's `45%` IIV and `25%` proportional residual
+error).
+
+```{r figure-s1}
+# Replicates Supplementary Figure S1 of Suttels 2022.
+wt_s1 <- 73.7
+scr_s1_mgdl <- 94 / 88.4
+crcl_s1 <- (140 - 74) * wt_s1 / (72 * scr_s1_mgdl) # 63.5 mL/min
+
+# A priori population simulation (n = 200) for 2000 mg q12h, 30-min infusion
+ev_s1_base <- rxode2::et(amt = 2000, dur = 0.5, ii = 12, addl = 6, cmt = "central") |>
+  rxode2::et(seq(0, 84, by = 0.25), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::select(-dplyr::any_of("id"))
+ev_s1_pop <- dplyr::cross_join(
+  tibble::tibble(id = seq_len(200L), WT = wt_s1, CRCL = crcl_s1),
+  ev_s1_base
+)
+sim_s1_apriori <- rxode2::rxSolve(mod, ev_s1_pop, returnType = "data.frame")
+
+# Deterministic a priori prediction at steady state
+ev_s1_typ <- rxode2::et(amt = 2000, dur = 0.5, ii = 12, ss = 1, cmt = "central") |>
+  rxode2::et(c(0, 0.5, 12), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(WT = wt_s1, CRCL = crcl_s1)
+s1_typ <- solve_typical(ev_s1_typ, returnType = "data.frame")
+s1_apriori_cmax <- s1_typ$Cc[s1_typ$time == 0.5]
+s1_apriori_trough <- s1_typ$Cc[s1_typ$time == 12]
+
+# 1D MAP estimate of etalcl given observed trough 21.2 mg/L (etalvc = etalvp = 0)
+omega2_cl <- 0.1844027
+prop_sd <- 0.25
+trough_for_eta <- function(eta_cl, dose_mg, ii_h) {
+  ev <- rxode2::et(amt = dose_mg, dur = 0.5, ii = ii_h, ss = 1, cmt = "central") |>
+    rxode2::et(ii_h, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::mutate(WT = wt_s1, CRCL = crcl_s1, etalcl = eta_cl, etalvc = 0, etalvp = 0)
+  out <- solve_typical(ev, returnType = "data.frame")
+  out$Cc[1]
+}
+map_obj <- function(eta_cl) {
+  pred <- trough_for_eta(eta_cl, 2000, 12)
+  # Gaussian MAP objective with proportional residual variance (prop_sd * pred)^2
+  ((21.2 - pred) / (prop_sd * pred))^2 + 2 * log(prop_sd * pred) + (eta_cl^2) / omega2_cl
+}
+eta_map <- optimize(map_obj, interval = c(-1.5, 1.5))$minimum
+trough_map_2g12 <- trough_for_eta(eta_map, 2000, 12)
+trough_map_500q8 <- trough_for_eta(eta_map, 500, 8)
+
+# Combined trajectory: 7 doses of 2000 mg q12h, then adjusted to 500 mg q8h at 84 h
+ev_s1_adj <- rxode2::et(amt = 2000, dur = 0.5, ii = 12, addl = 6, cmt = "central") |>
+  rxode2::et(time = 84, amt = 500, dur = 0.5, ii = 8, addl = 5, cmt = "central") |>
+  rxode2::et(seq(0, 132, by = 0.25), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(WT = wt_s1, CRCL = crcl_s1, etalcl = eta_map, etalvc = 0, etalvp = 0)
+sim_s1_map <- solve_typical(ev_s1_adj, returnType = "data.frame")
+
+s1_band <- sim_s1_apriori |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = quantile(Cc, 0.50),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot() +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 4, ymax = 16,
+           fill = "steelblue", alpha = 0.12) +
+  geom_ribbon(data = s1_band, aes(x = time, ymin = p05, ymax = p95),
+              fill = "grey75", alpha = 0.5) +
+  geom_line(data = s1_band, aes(x = time, y = p50), linetype = "dashed",
+            colour = "grey30") +
+  geom_line(data = sim_s1_map, aes(x = time, y = Cc), colour = "navy",
+            linewidth = 0.8) +
+  geom_point(aes(x = 84, y = 21.2), colour = "red", size = 3) +
+  labs(
+    x = "Time (h)",
+    y = "Cefepime plasma concentration (mg/L)",
+    title = "Supplementary Figure S1 -- Individual TDM case and Bayesian dose adjustment",
+    caption = paste(
+      "Replicates Supplementary Figure S1 of Suttels 2022 (74M, 73.7 kg, SCr 94 umol/L).",
+      "Grey band/dashed: a priori 5th-95th% and median on 2 g q12h.",
+      "Red dot: observed trough 21.2 mg/L; solid navy: MAP trajectory switching to 500 mg q8h at 84 h.",
+      "Shaded horizontal band: 4-16 mg/L target trough window."
+    )
+  )
+
+tibble::tibble(
+  Metric = c(
+    "A priori steady-state Cmax on 2 g q12h (mg/L)",
+    "A priori steady-state Ctrough on 2 g q12h (mg/L)",
+    "Observed steady-state Ctrough on 2 g q12h (mg/L)",
+    "MAP-Bayesian predicted Ctrough on 2 g q12h (mg/L)",
+    "MAP-Bayesian predicted Ctrough on 500 mg q8h (mg/L)"
+  ),
+  Simulated = round(c(s1_apriori_cmax, s1_apriori_trough, 21.2,
+                      trough_map_2g12, trough_map_500q8), 1),
+  Published_Figure_S1 = c("~120", "~16", "21.2", "~20", "9.8")
+) |>
+  dplyr::rename("Published (Figure S1)" = Published_Figure_S1) |>
+  knitr::kable(caption = "Comparison of simulated and published Figure S1 case study metrics.")
+
+# Deterministic check: MAP-adjusted trough on 500 mg q8h matches the published
+# 9.8 mg/L within a narrow deterministic margin (realised 9.9 mg/L).
+stopifnot(abs(trough_map_500q8 - 9.8) < 1.0)
+```
+
+## Figure 2(b) and Table 1: A priori trough predictions in neurotoxicity cases
+
+Table 1 lists all nine patients who developed suspected cefepime-associated
+neurotoxicity with their individual age, sex, body weight, MDRD eGFR, cefepime
+regimen, and measured trough concentration; these nine patients are highlighted
+in red in Figure 2(b). Because three patients had MDRD eGFR censored at
+`>60 mL/min/1.73 m^2`, we evaluate the Table 1 cohort under both MDRD eGFR
+(substituting `75 mL/min/1.73 m^2` for `>60`) and estimated Cockcroft-Gault
+CrCl back-calculated from age, sex, weight, and MDRD eGFR.
+
+```{r figure-2b}
+# Replicates Figure 2(b) red neurotoxicity cases from Table 1 of Suttels 2022.
+tab1 <- tibble::tribble(
+  ~case, ~age, ~sex_f, ~WT, ~egfr_ae, ~dose_mg, ~ii_h, ~meas_trough,
+  1L, 66, 1,  52, 24, 1000, 12, 33.2,
+  2L, 71, 1,  59, 39, 2000, 12, 27.7,
+  3L, 89, 0,  77, 75, 2000, 12, 12.4,
+  4L, 79, 0,  81, 26, 1000, 12, 27.9,
+  5L, 86, 1,  46, 33, 1500, 12, 25.6,
+  6L, 76, 1,  63, 75, 2000,  8, 25.6,
+  7L, 63, 0,  90, 27, 1500, 12, 29.6,
+  8L, 55, 0,  54, 75, 2000,  8, 26.8,
+  9L, 56, 1, 129, 52, 2000, 12, 17.3
+) |>
+  dplyr::mutate(
+    # Invert 4-variable MDRD to get implied SCr (mg/dL), then Cockcroft-Gault CrCl
+    scr_implied = (egfr_ae / (175 * (age^(-0.203)) * ifelse(sex_f == 1, 0.742, 1)))^(-1 / 1.154),
+    crcl_cg = ((140 - age) * WT * ifelse(sex_f == 1, 0.85, 1)) / (72 * scr_implied)
+  )
+
+pred_trough_vec <- function(wt_v, crcl_v, dose_v, ii_v) {
+  vapply(seq_along(wt_v), function(i) {
+    ev <- rxode2::et(amt = dose_v[i], dur = 0.5, ii = ii_v[i], ss = 1,
+                     cmt = "central") |>
+      rxode2::et(ii_v[i], cmt = "central") |>
+      as.data.frame() |>
+      dplyr::mutate(WT = wt_v[i], CRCL = crcl_v[i])
+    solve_typical(ev, returnType = "data.frame")$Cc[1]
+  }, numeric(1))
+}
+
+tab1 <- tab1 |>
+  dplyr::mutate(
+    pred_mdrd = pred_trough_vec(WT, egfr_ae, dose_mg, ii_h),
+    pred_cg = pred_trough_vec(WT, crcl_cg, dose_mg, ii_h)
+  )
+
+# Virtual retrospective cohort (n = 120): a priori predicted vs simulated observed troughs
+retro_troughs <- sim_retro_pop |>
+  dplyr::filter(time == ii_h) |>
+  dplyr::select(id, meas_sim = sim) |>
+  dplyr::left_join(
+    sim_retro_apriori |>
+      dplyr::filter(time == ii_h) |>
+      dplyr::select(id, pred_apriori = Cc),
+    by = "id"
+  ) |>
+  dplyr::filter(meas_sim > 0, pred_apriori > 0)
+
+ggplot() +
+  geom_abline(slope = 1, intercept = 0, colour = "black") +
+  geom_point(data = retro_troughs, aes(x = meas_sim, y = pred_apriori),
+             colour = "grey45", alpha = 0.55, size = 1.6) +
+  geom_point(data = tab1, aes(x = meas_trough, y = pred_cg),
+             colour = "red", size = 2.8) +
+  scale_x_log10(breaks = c(1, 10, 100)) +
+  scale_y_log10(breaks = c(1, 10, 100)) +
+  coord_cartesian(xlim = c(1, 100), ylim = c(1, 100)) +
+  labs(
+    x = "Measured (or simulated observed) trough concentration (mg/L)",
+    y = "A priori model-predicted trough concentration (mg/L)",
+    title = "Figure 2(b) -- A priori predicted versus measured trough concentrations",
+    caption = paste(
+      "Replicates Figure 2(b) of Suttels 2022.",
+      "Grey: virtual Table 2 cohort (n = 120, with IIV and 25% proportional error).",
+      "Red: the 9 Table 1 neurotoxicity patients using Cockcroft-Gault CrCl."
+    )
+  )
+
+tab1 |>
+  dplyr::select(case, WT, egfr_ae, crcl_cg, dose_mg, ii_h, meas_trough,
+                pred_cg, pred_mdrd) |>
+  dplyr::mutate(dplyr::across(c(crcl_cg, pred_cg, pred_mdrd), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Case" = case,
+    "WT (kg)" = WT,
+    "MDRD eGFR (mL/min/1.73 m^2)" = egfr_ae,
+    "Implied CG CrCl (mL/min)" = crcl_cg,
+    "Dose (mg)" = dose_mg,
+    "Interval (h)" = ii_h,
+    "Measured trough (mg/L)" = meas_trough,
+    "A priori pred, CG (mg/L)" = pred_cg,
+    "A priori pred, MDRD (mg/L)" = pred_mdrd
+  ) |>
+  knitr::kable(caption = "Table 1 neurotoxicity cases: observed versus a priori predicted steady-state troughs.")
+```
+
+Notice how Cockcroft-Gault CrCl closely matches the red points in Figure 2(b),
+including Case 9 (`129 kg`, measured `17.3 mg/L`, predicted
+`r round(tab1$pred_cg[9], 1)` mg/L -- one of the two neurotoxicity cases where
+the model failed to predict an elevated trough, noted in the Discussion of
+Suttels 2022) and Case 3 (`89-year-old male`, measured `12.4 mg/L`, predicted
+`r round(tab1$pred_cg[3], 1)` mg/L).
+
+## Figure 2(a): Institutional table-based versus a priori model-based total daily dose
+
+In Figure 2(a), a priori model-based dosing targeting an 8 mg/L trough (4-16 mg/L
+acceptable) reduced mean total daily dose from `4,625 mg/24 h` (table-based) to
+`2,907 mg/24 h` (`-37%`), chiefly by selecting more frequent administrations
+(q6h or q8h) rather than escalating q12h doses. Below we evaluate the packaged
+typical-value model across candidate intermittent 30-min regimens
+(`500-2,000 mg` every `6, 8, 12, or 24 h`, up to `6,000 mg/day`) for each
+patient in the 120-patient virtual cohort and select the regimen within the
+`4-16 mg/L` target window closest to `8 mg/L` (preferring lower total daily
+dose on ties).
+
+```{r figure-2a}
+# Replicates Figure 2(a) of Suttels 2022: table-based vs a priori model-based TDD.
+cand_intervals <- c(6, 8, 12, 24)
+ev_unit <- dplyr::bind_rows(lapply(seq_along(cand_intervals), function(k) {
+  ii_val <- cand_intervals[k]
+  ev_t <- rxode2::et(amt = 1000, dur = 0.5, ii = ii_val, ss = 1, cmt = "central") |>
+    rxode2::et(ii_val, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::select(-dplyr::any_of("id"))
+  dplyr::cross_join(
+    retro_subj |>
+      dplyr::transmute(id = (k - 1L) * n_retro + id, orig_id = id,
+                       WT = WT, CRCL = CRCL, cand_ii = ii_val),
+    ev_t
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_unit[, c("id", "time", "evid")])))
+
+unit_troughs <- solve_typical(
+  ev_unit,
+  keep = c("orig_id", "cand_ii"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  dplyr::select(id = orig_id, cand_ii, trough_per_g = Cc)
+
+cand_grid <- tidyr::crossing(
+  dose = c(500, 1000, 1500, 2000),
+  cand_ii = cand_intervals
+) |>
+  dplyr::mutate(tdd_cand = dose * 24 / cand_ii) |>
+  dplyr::filter(tdd_cand <= 6000)
+
+best_apriori <- unit_troughs |>
+  dplyr::inner_join(cand_grid, by = "cand_ii", relationship = "many-to-many") |>
+  dplyr::mutate(
+    pred_trough = (dose / 1000) * trough_per_g,
+    in_window = pred_trough >= 4 & pred_trough <= 16,
+    dist_target = abs(log(pred_trough / 8))
+  ) |>
+  dplyr::group_by(id) |>
+  dplyr::arrange(dplyr::desc(in_window), dist_target, tdd_cand) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, tdd_apriori = tdd_cand, ii_apriori = cand_ii,
+                trough_apriori = pred_trough)
+
+retro_dosing <- retro_subj |>
+  dplyr::left_join(best_apriori, by = "id")
+
+ggplot(retro_dosing, aes(x = tdd_table, y = tdd_apriori)) +
+  geom_abline(slope = 1, intercept = 0, colour = "black") +
+  geom_count(colour = "grey20", alpha = 0.85) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", colour = "black") +
+  scale_size_area(max_size = 9) +
+  coord_cartesian(xlim = c(0, 8000), ylim = c(0, 8000)) +
+  labs(
+    x = "Institutional table-based dosage (mg/day)",
+    y = "Model-based a priori dosage targeting 8 mg/L trough (mg/day)",
+    size = "Virtual cases",
+    title = "Figure 2(a) -- Table-based versus a priori model-based total daily dose",
+    caption = paste(
+      "Replicates Figure 2(a) of Suttels 2022 on a 120-patient virtual Table 2 cohort.",
+      sprintf("Virtual mean TDD: %.0f mg/day (table) vs %.0f mg/day (a priori model); published: 4625 vs 2907 mg/day.",
+              mean(retro_dosing$tdd_table), mean(retro_dosing$tdd_apriori))
+    )
+  )
+
+# A priori target-trough dosing with interval optimization substantially reduces
+# mean TDD relative to Table S1 (published: 2907 vs 4625 mg/day, -37%).
+stopifnot(mean(retro_dosing$tdd_apriori) < 0.85 * mean(retro_dosing$tdd_table))
+```
+
+## Steady-state concentration-time profiles across Table S1 renal-function strata
+
+```{r figure-renal-strata}
+vpc_ss <- sim_ss |>
+  dplyr::mutate(treatment = factor(treatment, levels = strata_spec$label)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_ss, aes(x = time, y = Q50)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 4, ymax = 16,
+           fill = "steelblue", alpha = 0.12) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.45) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 15, linetype = "dotted", colour = "firebrick") +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Cefepime plasma concentration (mg/L)",
+    title = "Steady-state profiles across Table S1 non-neutropenic renal strata",
+    caption = paste(
+      "Median and 5th-95th percentiles (n = 100/stratum).",
+      "Blue band: 4-16 mg/L target trough; red dotted line: 15 mg/L neurotoxicity threshold."
+    )
+  )
+```
+
+# PKNCA validation
+
+We run PKNCA on both the single-dose (`start = 0, end = Inf`: `Cmax`, `Tmax`,
+`AUC0-inf`, `t1/2`) and steady-state (`0-tau`: `Cmax,ss`, `Cmin,ss`, `AUC0-tau`,
+`Cavg,ss`) simulations across the four Table S1 renal-function strata.
+
+```{r pknca}
+# Single-dose NCA (0 to Inf): floor minor numeric undershoot and retain rising
+# phase plus post-peak points above 1e-6 * Cmax.
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | treatment + id,
+                                concu = "mg/L", timeu = "h")
+dose_sd_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id,
+                                doseu = "mg")
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj,
+                                         intervals = intervals_sd))
+
+# Steady-state NCA over one dosing interval per stratum
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- events_ss |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(sim_ss_nca, Cc ~ time | treatment + id,
+                                concu = "mg/L", timeu = "h")
+dose_ss_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id,
+                                doseu = "mg")
+intervals_ss <- strata_spec |>
+  dplyr::transmute(
+    treatment = label,
+    start = 0,
+    end = ii,
+    cmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj,
+                                         intervals = intervals_ss))
+
+# Verify steady-state AUC0-tau matches Dose / CL for every subject
+ss_auc_chk <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    sim_ss |> dplyr::distinct(id, treatment, cl),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::left_join(
+    dose_ss |> dplyr::select(id, treatment, amt),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / (amt / cl) - 1))
+
+stopifnot(
+  nrow(ss_auc_chk) == nrow(strata_spec) * n_per_arm,
+  abs(median(ss_auc_chk$pct_diff)) < 1.5,
+  quantile(abs(ss_auc_chk$pct_diff), 0.95) < 3
+)
+
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+ss_summary <- as.data.frame(nca_ss$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax_ss = cmax, cmin_ss = cmin,
+                auc_tau = auclast, cav_ss = cav)
+
+sd_summary |>
+  dplyr::left_join(ss_summary, by = "treatment") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = strata_spec$label),
+    dplyr::across(where(is.numeric), ~ round(.x, 2))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::rename(
+    "Stratum and regimen" = treatment,
+    "SD Cmax (mg/L)" = cmax,
+    "SD Tmax (h)" = tmax,
+    "SD AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "SS Cmax (mg/L)" = cmax_ss,
+    "SS Cmin (mg/L)" = cmin_ss,
+    "SS AUC0-tau (mg*h/L)" = auc_tau,
+    "SS Cavg (mg/L)" = cav_ss
+  ) |>
+  knitr::kable(caption = "Simulated median single-dose and steady-state NCA across Table S1 renal-function strata (n = 100/stratum).")
+```
+
+## Comparison against published exposure benchmarks
+
+Suttels et al. (2022) do not report a classical single-dose NCA table; their
+published exposure benchmark for the 119-patient retrospective cohort is the
+steady-state trough concentration (`median 12 mg/L`, `mean 15.5 mg/L`;
+38.7% > 15 mg/L, 10.7% < 4 mg/L). Below we compare the PKNCA steady-state
+median `Cmin` of the 120-patient virtual Table 2 cohort against the published
+cohort median (`12 mg/L`) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+retro_ss_conc <- sim_retro_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+retro_ss_dose <- events_retro |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+retro_intervals <- retro_subj |>
+  dplyr::transmute(
+    id = id,
+    treatment = "Table S1 cohort",
+    start = 0,
+    end = ii_h,
+    cmin = TRUE
+  )
+
+nca_retro <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(retro_ss_conc, Cc ~ time | treatment + id,
+                     concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(retro_ss_dose, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = retro_intervals
+  )
+)
+
+published <- tibble::tibble(
+  treatment = "Table S1 cohort",
+  cmin = 12.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_retro,
+  reference = published,
+  by = "treatment",
+  units = c(cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated steady-state trough concentration (virtual Table 2 cohort, n = 120)",
+    "versus published retrospective cohort median (12 mg/L, n = 168 troughs).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The virtual cohort reproduces the scale of the observed retrospective steady-state
+troughs (within 20% of the published `12 mg/L` median) despite relying solely on
+marginal Table 2 summary demographics rather than the individual CHUV records.
+
+# Assumptions and deviations
+
+- **Fixed literature-meta-analysis priors:** Every parameter in Supplementary
+  Table S4 is a rounded quality-score-weighted average from 10 published PopPK
+  studies (Tables S2-S3) rather than an estimate fitted to the 119-patient CHUV
+  retrospective dataset. Accordingly, all `ini()` parameters are wrapped in
+  `fixed()`.
+- **Renal-function covariate (`CRCL`):** Table S4 writes clearance as
+  `CL = 0.9 + 0.85 * GFR [L/h]` standardized to `GFR = 6 L/h` (`100 mL/min`).
+  The packaged model accepts canonical `CRCL` in `mL/min` and multiplies by
+  `0.06` (`60 / 1000`) inside `model()`. Supplementary Table S3 specifies that
+  `eCLcr` in the meta-analyzed studies was usually estimated with the
+  Cockcroft-Gault formula (`mL/min`), whereas the main-text institutional dosing
+  tables (Table S1) and clinical summaries report 4-variable MDRD eGFR
+  (`mL/min/1.73 m^2`). Using Cockcroft-Gault CrCl closely reproduces both the
+  red neurotoxicity points in Figure 2(b) and the a priori predictions of
+  Supplementary Figure S1.
+- **Interindividual variability scale:** Supplementary Table S4 describes IIV as
+  "proportional inter-individual variability" reported as CV% (`45%` on CL,
+  `50%` on Vc, `35%` on Vp; none on Q). This is encoded as standard uncorrelated
+  log-normal IIV (`omega^2 = log(CV^2 + 1)`), since no parameter correlations
+  are reported in Table S4.
+- **Residual error:** Table S4 specifies proportional residual variability only
+  (`25% CV`, encoded as `propSd = 0.25` in `Cc ~ prop(propSd)`).
+- **Total versus unbound plasma concentration:** The observation `Cc` represents
+  total plasma cefepime (`mg/L`), matching the HPLC-MS/MS assay. Suttels et al.
+  apply an assumed average unbound fraction of `~80%` outside the PK model when
+  justifying the `4-16 mg/L` total trough target window.
+- **Virtual cohort and Table 1 censoring:** Individual patient-level data from
+  CHUV are not published; the virtual cohort is simulated from Table 2 summary
+  distributions with ~45% assigned to the high-dose Table S1 row to match the
+  Level 1a median initial dosage (`2,000 mg q12h`) and mean total daily dose
+  (`~4,625 mg/24 h`). For the three Table 1 neurotoxicity cases whose MDRD eGFR
+  was reported as `>60 mL/min/1.73 m^2`, an illustrative value of
+  `75 mL/min/1.73 m^2` was used in the Figure 2(b) comparison.
+- **Figure S1 Bayesian adjustment:** Supplementary Figure S1 was produced by
+  full 3-parameter MAP estimation (`CL`, `Vc`, `Vp`) in Tucuxi; this vignette
+  illustrates the adjustment with a 1-parameter MAP update of `etalcl` given the
+  single steady-state trough of `21.2 mg/L`, which recovers a closely matching
+  adjusted trough (`9.9` vs `9.8 mg/L`) under `500 mg q8h`.
+- **Excluded covariates from individual meta-analysis studies:** Serum
+  creatinine (`CREAT`, Georges 2008) and body surface area (`BSA`, Rhodes 2017)
+  appeared in single studies in Table S3 and were excluded by the authors from
+  the consensus Table S4 model; they are documented in `covariatesDataExcluded`.
+- **Errata check:** No erratum or correction notice is recorded in the PMC
+  article metadata as of 2026-12-26.

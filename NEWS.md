@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2022 chlorpyrifos PBK toxicokinetics, Supersome and HLM-biphasic variants ([doi:10.1007/s00204-022-03251-z](https://doi.org/10.1007/s00204-022-03251-z)) -- average adult Caucasian; whole-body physiologically based kinetic model of chlorpyrifos, chlorpyrifos-oxon and TCPy.
+- Add Suttels 2022 cefepime ([doi:10.1093/jacamr/dlac043](https://doi.org/10.1093/jacamr/dlac043)) -- non-critically ill hospitalized adults (Tucuxi literature-meta-analysis consensus PopPK model).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -2868,6 +2868,8 @@ navbar:
         href: articles/Seo_2023_cefepime.html
       - text: "Cefepime (Shoji 2016)"
         href: articles/Shoji_2016_cefepime.html
+      - text: "Cefepime (Suttels 2022)"
+        href: articles/Suttels_2022_cefepime.html
       - text: "Cefepime (Valadez 2025)"
         href: articles/Valadez_2025_cefepime.html
       - text: "Cefepime (Valadez 2026)"
@@ -22058,6 +22060,7 @@ articles:
   - articles/Suparmi_2020_monocrotaline
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
+  - articles/Suttels_2022_cefepime
   - articles/Sutter_2026_gadoquatrane
   - articles/Suyagh_2011_metronidazole
   - articles/Suyagh_2012_canrenone
