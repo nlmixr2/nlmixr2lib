@@ -1,0 +1,720 @@
+---
+title: "Environmental contaminants mixture in rabbits (Gayrard 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Environmental contaminants mixture in rabbits (Gayrard 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 9,
+  fig.height = 7.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gayrard_2021_bde47_rabbit"))$reference`
+* Article: [Environ Health Perspect 2021;129(11):117006](https://doi.org/10.1289/EHP8957)
+* Full text (PMC): [PMC8597046](https://pmc.ncbi.nlm.nih.gov/articles/PMC8597046/)
+
+Gayrard et al. (2021) simultaneously modeled intravenous (IV) and oral serum
+concentration-time profiles of eight environmental contaminants administered as
+a mixture to female New Zealand White rabbits. Perfluorooctane sulfonate (PFOS)
+was quantified and modeled separately as its linear (`nPFOS`) and branched
+(`brPFOS`) isomers, yielding nine independent nonlinear mixed-effects (NLME)
+compartmental toxicokinetic models fitted in Phoenix WinNonlin 8.3: eight
+two-compartment models and one three-compartment model (PFOA). Each compound is
+packaged as its own `nlmixr2lib` model file so the library mirrors the authors'
+separate per-analyte fits:
+
+```{r model-inventory, echo = FALSE}
+model_inventory <- tibble::tribble(
+  ~Model, ~Analyte, ~Structure, ~`Additive error`, ~`Source table`,
+  "`Gayrard_2021_bde47_rabbit`", "BDE-47 (2,2',4,4'-tetrabromodiphenyl ether)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S4",
+  "`Gayrard_2021_bisphenolS_rabbit`", "BPS (unconjugated bisphenol S)", "2-compartment (`ka` fixed to 10/h)", "Shared across routes", "Supplement 2 Table S5",
+  "`Gayrard_2021_ppdde_rabbit`", "pp'DDE (1,1-dichloro-2,2-bis(p-chlorophenyl)ethylene)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S6",
+  "`Gayrard_2021_hcb_rabbit`", "HCB (hexachlorobenzene)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S7",
+  "`Gayrard_2021_betahch_rabbit`", "beta-HCH (beta-hexachlorocyclohexane)", "2-compartment", "Shared across routes", "Supplement 2 Table S8",
+  "`Gayrard_2021_mehp_rabbit`", "MEHP (IV MEHP; oral DEHP -> serum MEHP)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S9",
+  "`Gayrard_2021_pfoa_rabbit`", "PFOA (perfluorooctanoic acid)", "3-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S10",
+  "`Gayrard_2021_npfos_rabbit`", "nPFOS (linear PFOS isomer)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S11",
+  "`Gayrard_2021_brpfos_rabbit`", "brPFOS (branched PFOS isomer)", "2-compartment", "Route-specific (`ROUTE_IV`)", "Supplement 2 Table S12"
+)
+knitr::kable(
+  model_inventory,
+  caption = "Packaged rabbit toxicokinetic models from Gayrard et al. (2021)."
+)
+```
+
+# Population
+
+The toxicokinetic study (Gayrard 2021 Methods, "Animals" and "TK assay", and
+Table 1) enrolled 30 healthy 10-week-old female New Zealand White rabbits (INRA
+1777 line) weighing 2.37 +/- 0.14 kg (mean +/- SD), housed individually under a
+12:12 h light:dark cycle at approximately 18 degrees C with ad libitum drinking
+water and commercial feed. Twelve rabbits received an IV bolus mixture of all
+compounds (with HCB injected immediately afterward as an oily emulsion), twelve
+received an oral mixture in corn oil containing 3% ethanol (with DEHP given
+orally in place of MEHP), and six untreated rabbits served as background
+controls. Under a 4R sparse-sampling design, each dosed rabbit contributed three
+blood samples across nominal time points from 15 min to 28 days (n = 3 rabbits
+per time point, except n = 6 at 30 min). A follow-up 17-week chronic oral
+exposure verification study (Gayrard 2021 Methods, "Chronic exposure", and
+Table 6) enrolled 32 additional 2-week-old female rabbits (16 treated, 16
+controls) to confirm that the model-derived loading and daily maintenance doses
+achieved targeted steady-state serum concentrations.
+
+The same population metadata are stored programmatically on each model (for
+example, `readModelDb("Gayrard_2021_bde47_rabbit")()$population`).
+
+# Source trace
+
+The per-parameter provenance is also recorded as inline comments in each model
+file under `inst/modeldb/specificDrugs/`. Every model uses molar body-weight-normalized
+dosing (`umol/kg`), central volume in `L/kg`, time in `h`, and serum
+concentration in `umol/L` (Gayrard 2021 Methods, "Toxicokinetic Analyses").
+
+## Model equations
+
+| Equation / expression | Form | Source location |
+|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | Figure 1; Methods "TK modeling" |
+| `d/dt(central)` (2-cmt) | `ka * depot - kel * central - k12 * central + k21 * peripheral1` | Figure 1; Methods "TK modeling" |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Figure 1; Methods "TK modeling" |
+| `d/dt(central)` (PFOA 3-cmt) | `ka * depot - (kel + k12 + k13) * central + k21 * peripheral1 + k31 * peripheral2` | Methods "TK modeling"; Supplement 2 Table S10 |
+| `d/dt(peripheral2)` (PFOA 3-cmt) | `k13 * central - k31 * peripheral2` | Methods "TK modeling"; Supplement 2 Table S10 |
+| `f(depot)` | `expit(logitfdepot)` (Phoenix WinNonlin `ilogit(tvf)`) | Methods "TK modeling"; Tables S4-S12 |
+| `Cc` | `central / vc` (`umol/kg` divided by `L/kg` = `umol/L`) | Figure 1; Methods "TK modeling" |
+| Residual error | `Cc ~ add(addSd) + prop(propSd)` with `addSd = addSd_Cc_oral + (addSd_Cc_iv - addSd_Cc_oral) * ROUTE_IV` for 7 route-specific models | Methods "TK modeling"; Tables S4-S12 |
+
+## Primary parameter estimates across all nine models
+
+```{r source-trace-table, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~Analyte, ~Table, ~`vc (L/kg)`, ~`kel (1/h)`, ~`k12 (1/h)`, ~`k21 (1/h)`, ~`k13 / k31 (1/h)`, ~`ka (1/h)`, ~`logitfdepot (F)`, ~`propSd`, ~`addSd IV / Oral (umol/L)`,
+  "BDE-47", "Table S4", "5.187919", "0.064798", "0.069696", "0.009154", "--", "0.022894", "3.16264 (0.959)", "0.125597", "0.000953 / 0.013024",
+  "BPS", "Table S5", "1.681", "1.895", "1.342", "0.122", "--", "10 (fixed)", "0.524 (0.628)", "0.613", "0.005 (shared)",
+  "pp'DDE", "Table S6", "2.820971", "0.047802", "0.083525", "0.00729", "--", "0.019943", "0.948991 (0.721)", "0.18956", "0.001553 / 0.00392",
+  "HCB", "Table S7", "14.63147", "0.003506", "0.052991", "0.038506", "--", "0.348812", "0.036246 (0.509)", "0.169579", "6.8e-07 / 0.017049",
+  "beta-HCH", "Table S8", "5.1310", "0.0169", "0.0593", "0.0110", "--", "0.0955", "1.9970 (0.880)", "0.0815", "0.0077 (shared)",
+  "MEHP", "Table S9", "0.329", "1.411", "0.285", "0.027", "--", "0.111", "1.883 (0.868)", "0.481", "0.017 / 0.015",
+  "PFOA", "Table S10", "0.101", "0.075", "0.047", "0.127", "0.0039 / 0.0080", "1.408", "7.996 (1.000)", "0.281", "3.56e-06 / 8.51e-05",
+  "nPFOS", "Table S11", "0.290", "0.00111", "0.153", "0.581", "--", "0.252", "13.701 (1.000)", "0.104", "0.00012 / 0.201",
+  "brPFOS", "Table S12", "0.138938", "0.001366", "0.19319", "0.551226", "--", "0.460678", "11.24002 (1.000)", "0.102357", "0.001335 / 0.316956"
+)
+knitr::kable(
+  trace_tbl,
+  caption = "Primary population parameter estimates transcribed from Gayrard et al. (2021) Supplement 2 Tables S4-S12."
+)
+```
+
+# Virtual cohort and single-dose simulation
+
+The individual observed serum concentrations from the rabbit toxicokinetic
+experiment are published in Supplement 2 Tables S2 (IV) and S3 (oral). Because
+between-subject variability estimates were not reported in the paper or
+supplements, each model produces deterministic typical-value predictions for the
+mean rabbit profile (with combined proportional and additive residual error
+available for observation-level noise). Below, we define the nine compound
+specifications from Tables 1, 4, and 5, compile each packaged model once, and
+simulate single-dose IV and oral concentration-time profiles over both the
+experimental observation window (Figures 3 and 4) and an extended horizon
+(>= 8-10 terminal half-lives) for PKNCA validation against Table 4.
+
+```{r specs-and-models}
+compound_specs <- tibble::tribble(
+  ~compound, ~model_name,                      ~has_route, ~dose_iv, ~dose_po, ~t_fig_iv, ~t_fig_po, ~t_nca, ~t4_auc_iv, ~t4_auc_po, ~t4_hl, ~t4_cl,   ~t4_vss, ~t4_mrt, ~t4_f, ~load_ug, ~maint_ug, ~fig5_days, ~fig5_wash_h,
+  "BDE-47",  "Gayrard_2021_bde47_rabbit",      TRUE,        9.88,    24.0,      672,       672,       1600,   29,         71,         163,    0.34,     45,      133,     0.96,  47,       8.4,       200,        1200,
+  "BPS",     "Gayrard_2021_bisphenolS_rabbit", FALSE,      10.5,     18.2,       12,        24,        120,    3.3,        3.6,         9.9,  3.2,      20,        6.3,   0.63,  32,      122,         4,          24,
+  "pp'DDE",  "Gayrard_2021_ppdde_rabbit",      TRUE,        2.26,    14.4,      672,       672,       2800,   17,         77,         271,    0.13,     35,      261,     0.72,  49,       4.5,       200,        1200,
+  "HCB",     "Gayrard_2021_hcb_rabbit",        TRUE,        0.231,   27.3,      672,       672,       5000,    4.5,      271,         480,    0.051,    35,      678,     0.51,  68,       2.4,       200,        1200,
+  "beta-HCH","Gayrard_2021_betahch_rabbit",    FALSE,       1.52,     6.97,     672,       672,       3200,   20,         87,         318,    0.087,    33,      379,     0.88,  37,       2.4,       200,        1200,
+  "MEHP",    "Gayrard_2021_mehp_rabbit",       TRUE,        4.18,    28.3,       72,        72,        320,    9.0,       53,          31,    0.47,      3.8,      8.2,   0.87,   4.4,    13,         20,         320,
+  "PFOA",    "Gayrard_2021_pfoa_rabbit",       TRUE,        0.198,    0.966,    168,       672,        900,   26,        128,          92,    0.0076,    0.19,    25,     1.00,   0.19,    0.18,      30,         180,
+  "nPFOS",   "Gayrard_2021_npfos_rabbit",      TRUE,        0.114,    0.400,    672,       672,       8000,  355,       1246,         793,    0.00032,   0.37,  1143,     1.00,   0.37,    0.0077,   200,        1200,
+  "brPFOS",  "Gayrard_2021_brpfos_rabbit",     TRUE,        0.073,    0.299,    672,       672,       7000,  385,       1575,         685,    0.00019,   0.19,   988,     1.00,   0.19,    0.0046,   200,        1200
+) |>
+  mutate(compound = factor(compound, levels = compound))
+
+models_ui <- setNames(
+  lapply(compound_specs$model_name, function(nm) rxode2::rxode(readModelDb(nm))),
+  as.character(compound_specs$compound)
+)
+
+solve_single <- function(ui, has_route, id_val, dose_amt, dose_cmt, route_iv,
+                         tgrid, treatment_label) {
+  ev <- bind_rows(
+    tibble(
+      id = id_val, time = 0, amt = dose_amt, evid = 1L,
+      cmt = dose_cmt, ROUTE_IV = route_iv, treatment = treatment_label
+    ),
+    tibble(
+      id = id_val, time = tgrid, amt = 0, evid = 0L,
+      cmt = "central", ROUTE_IV = route_iv, treatment = treatment_label
+    )
+  )
+  if (!has_route) ev$ROUTE_IV <- NULL
+  sim <- rxode2::rxSolve(
+    ui, events = ev, keep = "treatment",
+    covsInterpolation = "locf",
+    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- id_val
+  list(sim = sim, dose = ev |> filter(evid == 1L))
+}
+```
+
+```{r simulate-single-dose}
+single_sims <- list()
+single_doses <- list()
+
+for (i in seq_len(nrow(compound_specs))) {
+  s <- compound_specs[i, ]
+  cname <- as.character(s$compound)
+  ui <- models_ui[[cname]]
+  tgrid <- sort(unique(c(
+    0,
+    seq(0.05, 1, by = 0.05),
+    seq(1.25, 12, by = 0.25),
+    seq(14, 72, by = 2),
+    seq(80, min(s$t_nca, 400), by = 8),
+    seq(min(s$t_nca, 400), s$t_nca, length.out = 200)
+  )))
+  tgrid <- tgrid[tgrid <= s$t_nca]
+
+  res_iv <- solve_single(
+    ui, s$has_route, id_val = 2L * i - 1L,
+    dose_amt = s$dose_iv, dose_cmt = "central", route_iv = 1,
+    tgrid = tgrid, treatment_label = paste0(cname, " IV")
+  )
+  res_po <- solve_single(
+    ui, s$has_route, id_val = 2L * i,
+    dose_amt = s$dose_po, dose_cmt = "depot", route_iv = 0,
+    tgrid = tgrid, treatment_label = paste0(cname, " Oral")
+  )
+
+  single_sims[[2L * i - 1L]] <- res_iv$sim |>
+    mutate(compound = s$compound, route = "IV")
+  single_sims[[2L * i]] <- res_po$sim |>
+    mutate(compound = s$compound, route = "Oral")
+  single_doses[[2L * i - 1L]] <- res_iv$dose
+  single_doses[[2L * i]] <- res_po$dose
+}
+
+sim_all <- bind_rows(single_sims)
+dose_all <- bind_rows(single_doses)
+
+# Verify disjoint subject IDs and non-negative numeric solutions
+stopifnot(
+  !anyDuplicated(unique(sim_all[, c("id", "time")])),
+  all(!is.na(sim_all$Cc)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figures 3 and 4: Single-dose IV and oral profiles vs. observed data
+
+The observed rabbit serum concentrations (above LOD) from Supplement 2 Tables S2
+(IV) and S3 (oral) are transcribed below and overlaid with the model-predicted
+typical-value curves across all nine analytes.
+
+```{r observed-data}
+obs_iv <- tibble::tribble(
+  ~time, ~`BDE-47`, ~BPS, ~`pp'DDE`, ~HCB, ~`beta-HCH`, ~MEHP, ~PFOA, ~nPFOS, ~brPFOS,
+  0.30,  NA,    2.08,   NA,     NA,     NA,     11.38,  1.87,   0.32, 0.41,
+  4.38,  NA,    0.025,  NA,     NA,     NA,      0.072, 1.07,   0.28, 0.37,
+  24.03, 0.12,  NA,     0.047,  0.0061, 0.062,  NA,     0.24,   0.26, 0.32,
+  0.28,  NA,    4.06,   NA,     NA,     NA,     14.44,  2.10,   0.43, 0.56,
+  4.05,  NA,    0.029,  NA,     NA,     NA,      0.039, 1.02,   0.28, 0.33,
+  24.00, 0.14,  NA,     0.065,  0.0082, 0.050,  NA,     0.16,   0.29, 0.36,
+  0.35,  NA,    3.38,   NA,     NA,     NA,      3.04,  2.33,   0.38, 0.50,
+  4.05,  NA,    0.065,  NA,     NA,     NA,      0.059, 1.45,   0.37, 0.47,
+  24.00, 0.13,  NA,     0.060,  0.0071, 0.076,  NA,     0.29,   0.33, 0.40,
+  0.62,  NA,    1.03,   NA,     NA,     NA,      4.13,  1.70,   0.35, 0.43,
+  8.33,  NA,    0.022,  NA,     NA,     NA,      0.0275,NA,     NA,   NA,
+  72.00, 0.056, NA,     0.026,  0.0058, 0.036,  NA,     0.060,  0.29, 0.37,
+  0.75,  NA,    1.23,   NA,     NA,     NA,      3.76,  1.86,   0.38, 0.51,
+  8.62,  NA,    0.015,  NA,     NA,     NA,      0.042, NA,     NA,   NA,
+  72.03, 0.063, NA,     0.027,  0.0065, 0.034,  NA,     0.034,  0.31, 0.40,
+  0.57,  NA,    1.84,   NA,     NA,     NA,      7.06,  1.67,   0.36, 0.49,
+  7.98,  NA,    0.022,  NA,     NA,     NA,      0.021, NA,     NA,   NA,
+  71.97, 0.042, NA,     0.027,  0.0042, 0.029,   0.036, 0.031,  0.33, 0.40,
+  1.13,  NA,    0.37,   NA,     NA,     NA,      1.21,  NA,     NA,   NA,
+  11.98, NA,    0.0085, NA,     NA,     NA,     NA,     0.84,   0.29, 0.36,
+  168.00,0.031, NA,     0.019,  0.0052, 0.020,  NA,     0.0053, 0.27, 0.33,
+  1.12,  NA,    0.29,   NA,     NA,     NA,      0.82,  NA,     NA,   NA,
+  12.02, NA,    0.0060, NA,     NA,     NA,     NA,     0.52,   0.24, 0.32,
+  167.92,0.025, NA,     0.011,  0.0041, 0.018,  NA,     0.0043, 0.23, 0.30,
+  1.03,  NA,    0.41,   NA,     NA,     NA,      0.72,  NA,     NA,   NA,
+  11.97, NA,    0.0074, NA,     NA,     NA,     NA,     0.59,   0.31, 0.37,
+  168.00,0.037, NA,     0.015,  0.0064, 0.025,  NA,     0.0030, 0.28, 0.35,
+  0.67,  1.99,  NA,     0.90,   0.019,  0.32,   NA,     NA,     NA,   NA,
+  2.40,  NA,    0.12,   NA,     NA,     NA,      0.24,  NA,     NA,   NA,
+  671.96,0.0039,NA,     0.0028, 0.0023, 0.0065, NA,     NA,     0.15, 0.18,
+  0.77,  1.77,  NA,     0.64,   0.015,  0.25,   NA,     NA,     NA,   NA,
+  2.08,  NA,    0.11,   NA,     NA,     NA,      0.48,  NA,     NA,   NA,
+  672.00,0.0053,NA,     0.0068, NA,     0.021,  NA,     NA,     0.16, 0.18,
+  0.60,  1.82,  NA,     0.60,   0.011,  0.27,   NA,     NA,     NA,   NA,
+  2.08,  NA,    0.20,   NA,     NA,     NA,      0.45,  NA,     NA,   NA,
+  671.83,0.0028,NA,     0.0037, 0.0027, 0.0096, NA,     NA,     0.19, 0.22
+) |>
+  pivot_longer(-time, names_to = "compound", values_to = "obs") |>
+  filter(!is.na(obs)) |>
+  mutate(compound = factor(compound, levels = levels(compound_specs$compound)))
+
+obs_po <- tibble::tribble(
+  ~time, ~`BDE-47`, ~BPS, ~`pp'DDE`, ~HCB, ~`beta-HCH`, ~MEHP, ~PFOA, ~nPFOS, ~brPFOS,
+  0.23,  NA,    6.93,   NA,     NA,     NA,     0.066, 2.49,    0.17, 0.27,
+  4.30,  NA,    0.14,   NA,     NA,     NA,     5.15,  6.04,    0.71, 1.10,
+  24.00, 0.77,  0.024,  0.72,   0.64,   0.39,   0.28,  2.51,    1.26, 1.90,
+  0.37,  NA,    1.55,   NA,     NA,     NA,     1.09,  4.79,    0.23, 0.48,
+  4.17,  NA,    0.13,   NA,     NA,     NA,     5.84,  6.70,    0.89, 1.43,
+  24.00, 0.51,  0.034,  0.43,   0.37,   0.20,   0.28,  1.53,    1.40, 1.84,
+  0.27,  NA,    2.16,   NA,     NA,     NA,     1.39,  8.52,    0.45, 0.93,
+  4.05,  NA,    0.11,   NA,     NA,     NA,     6.87,  9.07,    1.04, 1.63,
+  23.98, 0.30,  0.012,  0.25,   0.37,   0.19,   0.27,  2.34,    1.28, 1.88,
+  0.55,  NA,    0.32,   NA,     NA,     NA,     1.49,  2.52,    0.14, 0.27,
+  8.22,  NA,    0.050,  NA,     NA,     NA,     2.38,  NA,      NA,   NA,
+  72.00, 0.16,  NA,     0.14,   0.22,   0.094,  0.033, 0.11,    1.10, 1.69,
+  0.53,  NA,    0.058,  NA,     NA,     NA,     2.29,  2.35,    0.12, 0.24,
+  8.48,  NA,    0.121,  NA,     NA,     NA,     4.20,  NA,      NA,   NA,
+  72.00, 0.21,  NA,     0.20,   0.40,   0.16,   0.025, 0.23,    1.54, 2.19,
+  0.55,  NA,    0.94,   NA,     NA,     NA,     2.15,  4.20,    0.29, 0.55,
+  8.00,  NA,    0.049,  NA,     NA,     NA,     3.83,  NA,      NA,   NA,
+  71.96, 0.30,  NA,     0.25,   0.49,   0.18,   0.091, 0.078,   1.25, 1.82,
+  1.02,  NA,    0.19,   NA,     NA,     NA,     4.16,  NA,      NA,   NA,
+  12.00, NA,    0.087,  NA,     NA,     NA,     1.61,  4.88,    0.66, 1.15,
+  168.02,0.092, NA,     0.091,  0.24,   0.088,  NA,    0.032,   1.01, 1.64,
+  1.07,  NA,    0.15,   NA,     NA,     NA,     3.16,  NA,      NA,   NA,
+  12.00, NA,    0.051,  NA,     NA,     NA,     1.93,  3.20,    0.69, 1.11,
+  168.00,0.12,  NA,     0.11,   0.24,   0.089,  NA,    0.0050,  1.07, 1.67,
+  1.08,  NA,    0.097,  NA,     NA,     NA,     2.80,  NA,      NA,   NA,
+  12.00, NA,    0.10,   NA,     NA,     NA,     1.91,  3.94,    0.81, 1.39,
+  168.00,0.11,  NA,     0.11,   0.29,   0.099,  NA,    0.0093,  1.06, 1.62,
+  0.57,  0.012, NA,     0.016,  0.066,  0.029,  NA,    NA,      NA,   NA,
+  2.00,  NA,    0.12,   NA,     NA,     NA,     3.29,  NA,      NA,   NA,
+  672.02,0.017, NA,     0.031,  0.080,  0.013,  NA,    0.00050, 0.45, 0.58,
+  0.55,  0.033, NA,     0.038,  0.13,   0.073,  NA,    NA,      NA,   NA,
+  2.00,  NA,    0.088,  NA,     NA,     NA,     2.93,  NA,      NA,   NA,
+  671.96,0.027, NA,     0.024,  0.16,   0.030,  NA,    0.00026, 0.82, 1.08,
+  0.55,  0.11,  NA,     0.14,   0.44,   0.25,   NA,    NA,      NA,   NA,
+  2.22,  NA,    0.11,   NA,     NA,     NA,     1.57,  NA,      NA,   NA,
+  672.02,0.030, NA,     0.040,  0.23,   0.043,  NA,    0.00049, 1.02, 1.31
+) |>
+  pivot_longer(-time, names_to = "compound", values_to = "obs") |>
+  filter(!is.na(obs)) |>
+  mutate(compound = factor(compound, levels = levels(compound_specs$compound)))
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Gayrard et al. (2021): IV serum concentrations vs. time.
+sim_fig3 <- sim_all |>
+  filter(route == "IV") |>
+  left_join(compound_specs |> select(compound, t_fig_iv), by = "compound") |>
+  filter(time > 0, time <= t_fig_iv, Cc > 0)
+
+ggplot() +
+  geom_line(data = sim_fig3, aes(x = time, y = Cc), linewidth = 0.8) +
+  geom_point(data = obs_iv, aes(x = time, y = obs), size = 1.6, alpha = 0.85) +
+  facet_wrap(~compound, scales = "free", ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (umol/L)",
+    title = "Figure 3 -- Predicted vs. observed serum concentrations after IV dosing",
+    caption = "Replicates Figure 3 of Gayrard et al. (2021). Solid line: model typical prediction; points: observed data (Table S2)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Gayrard et al. (2021): Oral serum concentrations vs. time.
+sim_fig4 <- sim_all |>
+  filter(route == "Oral") |>
+  left_join(compound_specs |> select(compound, t_fig_po), by = "compound") |>
+  filter(time > 0, time <= t_fig_po, Cc > 0)
+
+ggplot() +
+  geom_line(data = sim_fig4, aes(x = time, y = Cc), linewidth = 0.8) +
+  geom_point(data = obs_po, aes(x = time, y = obs), size = 1.6, alpha = 0.85) +
+  facet_wrap(~compound, scales = "free", ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (umol/L)",
+    title = "Figure 4 -- Predicted vs. observed serum concentrations after oral dosing",
+    caption = "Replicates Figure 4 of Gayrard et al. (2021). Solid line: model typical prediction; points: observed data (Table S3)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Loading + daily maintenance oral regimens targeting Css = 1 ng/mL
+
+Because the structural volumes are expressed in `L/kg` and all models are
+linear, supplying the Table 5 loading and daily maintenance doses in `ug/kg`
+yields serum concentrations directly in `ug/L` (`= ng/mL`). On day 0 each rabbit
+receives `loading + maintenance`, followed by daily maintenance doses for 4 to
+200 days and a post-dosing washout period, matching Figure 5 of Gayrard et al.
+(2021).
+
+```{r figure-5}
+# Replicates Figure 5 of Gayrard et al. (2021): loading + daily maintenance oral dosing.
+fig5_list <- list()
+fig5_css_check <- list()
+
+for (i in seq_len(nrow(compound_specs))) {
+  s <- compound_specs[i, ]
+  cname <- as.character(s$compound)
+  ui <- models_ui[[cname]]
+  n_days <- s$fig5_days
+  t_last_dose <- (n_days - 1) * 24
+  t_end <- n_days * 24 + s$fig5_wash_h
+
+  # Day 0: loading + maintenance; days 1..(n_days-1): daily maintenance
+  doses_df <- tibble(
+    id = 1L,
+    time = seq(0, t_last_dose, by = 24),
+    amt = c(s$load_ug + s$maint_ug, rep(s$maint_ug, n_days - 1L)),
+    evid = 1L,
+    cmt = "depot",
+    ROUTE_IV = 0
+  )
+  # Sample densely enough to resolve peaks/troughs while keeping output compact
+  step_h <- if (n_days <= 4) 0.25 else if (n_days <= 30) 2 else 6
+  obs_times <- sort(unique(c(
+    seq(0, t_end, by = step_h),
+    seq(0, t_last_dose, by = 24) + 1,
+    seq(t_last_dose, t_last_dose + 2, by = 0.05),
+    seq(t_last_dose, t_last_dose + 24, by = 0.5)
+  )))
+  obs_df <- tibble(
+    id = 1L, time = obs_times, amt = 0, evid = 0L,
+    cmt = "central", ROUTE_IV = 0
+  )
+  ev <- bind_rows(doses_df, obs_df) |> arrange(time, desc(evid))
+  if (!s$has_route) ev$ROUTE_IV <- NULL
+
+  sim5 <- rxode2::rxSolve(
+    ui, events = ev, covsInterpolation = "locf",
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |>
+    as.data.frame() |>
+    mutate(compound = s$compound)
+
+  fig5_list[[i]] <- sim5
+
+  # Compute average concentration over the final 24 h dosing interval
+  last_int <- sim5 |> filter(time >= t_last_dose, time <= t_last_dose + 24)
+  cavg_ss <- sum(diff(last_int$time) * (head(last_int$Cc, -1) + tail(last_int$Cc, -1)) / 2) / 24
+  fig5_css_check[[i]] <- tibble(
+    compound = cname,
+    loading_ug_kg = s$load_ug,
+    maint_ug_kg = s$maint_ug,
+    cavg_ss_ng_mL = round(cavg_ss, 3),
+    cmin_ss_ng_mL = round(min(last_int$Cc), 3),
+    cmax_ss_ng_mL = round(max(last_int$Cc), 3)
+  )
+}
+
+sim_fig5 <- bind_rows(fig5_list)
+css_summary <- bind_rows(fig5_css_check)
+
+# Every Table 5 regimen should hold Cavg,ss near the 1 ng/mL target (within 10%)
+stopifnot(all(abs(css_summary$cavg_ss_ng_mL - 1) < 0.10))
+
+ggplot(sim_fig5, aes(x = time, y = Cc)) +
+  geom_line(linewidth = 0.45) +
+  geom_hline(yintercept = 1, color = "red", linewidth = 0.6) +
+  facet_wrap(~compound, scales = "free", ncol = 3) +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (ng/mL)",
+    title = "Figure 5 -- Simulated serum profiles under Table 5 loading + maintenance oral dosing",
+    caption = "Replicates Figure 5 of Gayrard et al. (2021). Red horizontal line: targeted steady-state serum concentration (1 ng/mL)."
+  ) +
+  theme_bw()
+```
+
+```{r css-summary-table, echo = FALSE}
+css_summary |>
+  dplyr::rename(
+    "Compound" = compound,
+    "Loading dose (ug/kg)" = loading_ug_kg,
+    "Daily maintenance dose (ug/kg)" = maint_ug_kg,
+    "Simulated Cavg,ss (ng/mL)" = cavg_ss_ng_mL,
+    "Simulated Cmin,ss (ng/mL)" = cmin_ss_ng_mL,
+    "Simulated Cmax,ss (ng/mL)" = cmax_ss_ng_mL
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state serum concentrations under Table 5 oral dosing regimens (target Css = 1.0 ng/mL)."
+  )
+```
+
+## Figure 6: Central vs. peripheral compartment accumulation under maintenance dosing
+
+Administering the daily maintenance dose alone (without a loading dose) shows
+that peripheral-compartment amounts (`peripheral1`, and deep `peripheral2` for
+PFOA) continue to accumulate long after serum concentrations appear close to
+pseudo-equilibrium, replicating Figure 6 of Gayrard et al. (2021).
+
+```{r figure-6}
+# Replicates Figure 6 of Gayrard et al. (2021): compartment amounts under daily maintenance dosing.
+fig6_list <- list()
+
+for (i in seq_len(nrow(compound_specs))) {
+  s <- compound_specs[i, ]
+  cname <- as.character(s$compound)
+  ui <- models_ui[[cname]]
+  n_days <- if (cname == "BPS") 10 else s$fig5_days
+  t_last_dose <- (n_days - 1) * 24
+  t_end <- n_days * 24 + if (cname == "BPS") 0 else s$fig5_wash_h
+
+  doses_df <- tibble(
+    id = 1L,
+    time = seq(0, t_last_dose, by = 24),
+    amt = s$maint_ug,
+    evid = 1L,
+    cmt = "depot",
+    ROUTE_IV = 0
+  )
+  step_h <- if (n_days <= 10) 1 else if (n_days <= 30) 2 else 12
+  obs_df <- tibble(
+    id = 1L, time = seq(0, t_end, by = step_h), amt = 0, evid = 0L,
+    cmt = "central", ROUTE_IV = 0
+  )
+  ev <- bind_rows(doses_df, obs_df) |> arrange(time, desc(evid))
+  if (!s$has_route) ev$ROUTE_IV <- NULL
+
+  sim6 <- rxode2::rxSolve(
+    ui, events = ev, covsInterpolation = "locf",
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+
+  if ("peripheral2" %in% names(sim6)) {
+    df6 <- sim6 |>
+      select(time, central, peripheral1, peripheral2) |>
+      pivot_longer(-time, names_to = "compartment", values_to = "amount") |>
+      mutate(
+        compartment = recode(
+          compartment,
+          central = "Central",
+          peripheral1 = "Peripheral (shallow)",
+          peripheral2 = "Peripheral (deep)"
+        )
+      )
+  } else {
+    df6 <- sim6 |>
+      select(time, central, peripheral1) |>
+      pivot_longer(-time, names_to = "compartment", values_to = "amount") |>
+      mutate(
+        compartment = recode(
+          compartment,
+          central = "Central",
+          peripheral1 = "Peripheral"
+        )
+      )
+  }
+  fig6_list[[i]] <- df6 |> mutate(compound = s$compound)
+}
+
+sim_fig6 <- bind_rows(fig6_list)
+
+ggplot(sim_fig6, aes(x = time, y = amount, linetype = compartment, color = compartment)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~compound, scales = "free", ncol = 3) +
+  labs(
+    x = "Time (h)",
+    y = "Amount (ug/kg)",
+    color = "Compartment",
+    linetype = "Compartment",
+    title = "Figure 6 -- Central vs. peripheral accumulation under daily maintenance dosing",
+    caption = "Replicates Figure 6 of Gayrard et al. (2021) using Table 5 daily maintenance doses (target Css = 1 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is computed across all 18 single-dose treatment groups (9 compounds x 2
+routes) from the deterministic typical-value simulations (`Cc` in `umol/L`,
+`time` in `h`, `amt` in `umol/kg`). All groups carry a `time = 0` record (`Cc =
+dose / Vc` for IV bolus and `Cc = 0` for oral dosing), and numerically-zero
+post-peak tails below `1e-6 * max(Cc)` are dropped prior to log-linear
+terminal-slope regression so integrator noise does not distort `half.life`.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+# Guarantee time = 0 exists for every (id, treatment)
+stopifnot(
+  all(
+    sim_nca |>
+      group_by(id, treatment) |>
+      summarise(has_t0 = any(time == 0), .groups = "drop") |>
+      pull(has_t0)
+  )
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_all |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "umol/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NLME secondary parameters (Table 4)
+
+The simulated PKNCA `AUC0-inf` and terminal `t1/2` are compared directly against
+the published population secondary parameters in Gayrard et al. (2021) Table 4
+via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_t4 <- bind_rows(
+  compound_specs |>
+    transmute(
+      treatment = paste0(as.character(compound), " IV"),
+      aucinf.obs = t4_auc_iv,
+      half.life = t4_hl
+    ),
+  compound_specs |>
+    transmute(
+      treatment = paste0(as.character(compound), " Oral"),
+      aucinf.obs = t4_auc_po,
+      half.life = t4_hl
+    )
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t4,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. published NLME secondary parameters (Gayrard 2021 Table 4). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assertions}
+# Deterministic numeric-path validation against Table 4:
+# - All 18 terminal half-lives within 5% (measured <= 1.0%)
+# - All 16 non-beta-HCH AUCs within 5% (measured <= 3.5%)
+# - beta-HCH AUCs within 20% (known Table 4 nominal-dose discrepancy; see below)
+res_tbl <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  left_join(
+    published_t4 |>
+      pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(rel_pct = 100 * abs(PPORRES - ref) / ref)
+
+hl_rows <- res_tbl |> filter(PPTESTCD == "half.life")
+auc_non_bhch <- res_tbl |> filter(PPTESTCD == "aucinf.obs", !grepl("^beta-HCH", treatment))
+auc_bhch <- res_tbl |> filter(PPTESTCD == "aucinf.obs", grepl("^beta-HCH", treatment))
+
+stopifnot(
+  nrow(hl_rows) == 18L,
+  nrow(auc_non_bhch) == 16L,
+  nrow(auc_bhch) == 2L,
+  all(hl_rows$rel_pct < 5),
+  all(auc_non_bhch$rel_pct < 5),
+  all(auc_bhch$rel_pct < 20)
+)
+```
+
+All 36 PKNCA comparisons fall within 20% of Gayrard et al. (2021) Table 4, with
+all 18 terminal half-lives within 1.0% and all 16 non-beta-HCH `AUC0-inf` values
+within 3.5%. Analytical secondary parameters (`CL = kel * vc`, `Vss`, `MRT =
+Vss / CL`, `F = expit(logitfdepot)`) also reproduce Table 4 exactly across all
+nine compounds (including beta-HCH: `CL = 0.0867 L/kg/h` vs. `0.087`, `Vss =
+32.8 L/kg` vs. `33`, `MRT = 378 h` vs. `379`, `F = 0.880` vs. `0.88`).
+
+# Assumptions and deviations
+
+- **Omitted between-subject variability (BSV):** During Phoenix WinNonlin NLME
+  fitting, the authors added exponential random effects only to `Kabs` and `F`,
+  reported that these estimates were poor with high shrinkage, and did not
+  publish numerical omega values in the main article or Supplement 2 Tables
+  S4-S12 (and ran their own steady-state simulations without BSV). Accordingly,
+  all nine packaged models omit `eta` terms and reproduce the published typical
+  structural profiles together with the published residual error models.
+- **Route-specific additive residual error (`ROUTE_IV`):** Seven models
+  (BDE-47, pp'DDE, HCB, MEHP, PFOA, nPFOS, brPFOS) estimated distinct additive
+  residual SDs for IV (`Stdev0`) and oral (`Stdev1`) data alongside a shared
+  proportional residual SD (`tvCMultStdev`). These use the canonical binary
+  covariate `ROUTE_IV` (`1 = IV`, `0 = oral`) to switch between `addSd_Cc_iv`
+  and `addSd_Cc_oral`. BPS and beta-HCH used a single shared additive SD across
+  both routes (`addSd`) and require no covariates.
+- **Fixed absorption rate for BPS:** Per Supplement 2 Table S5, `tvKabs` for
+  BPS diverged toward infinity and was fixed to `10 1/h` (`SE = 0`); this is
+  encoded as `lka <- fixed(log(10))`.
+- **Oral DEHP to serum MEHP stoichiometry and Table S9 footnote typo:** In the
+  experiment, rabbits received MEHP intravenously and DEHP orally while serum
+  MEHP was assayed. Because doses and serum concentrations are expressed in
+  molar units (`umol/kg` and `umol/L`) and DEHP hydrolyzes 1:1 to MEHP, `depot`
+  carries oral DEHP and `f(depot) = 0.868` represents the net molar fraction
+  converted to systemic MEHP. The Table S9 footnote prints a typographical error
+  ("4.18%") for `tvCMultStdev = 0.481` (48.1% CV); the tabulated value `0.481` is
+  used.
+- **Table 4 AUC discrepancy for beta-HCH:** The Table S8 primary parameters
+  (`tvVc = 5.1310 L/kg`, `tvK10 = 0.0169 1/h`, `tvf = 1.9970`) reproduce Table 4
+  `CL`, `Q`, `V2`, `Vss`, `MRT`, `Half-life`, and Table 5 loading/maintenance
+  doses to all reported digits, and fit the Table S2/S3 observations at Table 1's
+  back-calculated doses (`1.52 umol/kg` IV, `6.97 umol/kg` oral). At those doses,
+  `Dose/CL = 17.5 umol*h/L` (IV) and `F*Dose/CL = 70.8 umol*h/L` (oral), which
+  are 12.3% and 18.7% lower than the `20` and `87 umol*h/L` printed in Table 4
+  (values consistent with nominal pre-assay doses of 0.5 and 2.5 mg/kg rather
+  than the assayed 0.44 and 2.03 mg/kg).
+- **BPS panel transposition in published Figures 3 and 4:** In the published
+  article figures, the BPS panels of Figure 3 (IV) and Figure 4 (oral) appear
+  transposed relative to Supplement 2 Tables S2 and S3 (Table S2 IV BPS is below
+  LOD by 24 h whereas Table S3 oral BPS remains 0.012-0.034 umol/L at 24 h). In
+  this vignette, observed data are plotted directly from Tables S2 (IV) and S3
+  (oral).
+- **Errata check:** No errata or correction notices were present in the PMC
+  JATS full-text XML record (`PMC8597046.1`, DOI `10.1289/EHP8957`) at the time
+  of packaging.

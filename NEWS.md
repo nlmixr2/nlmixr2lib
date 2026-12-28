@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jamois 2021 rituximab ([doi:10.1002/cpt.2308](https://doi.org/10.1002/cpt.2308)) -- adults with previously untreated follicular lymphoma (SABRINA phase III IV/SC bridging).
+- Add Gayrard 2021 environmental contaminants mixture toxicokinetic models (BDE-47, bisphenol S, pp'DDE, HCB, beta-HCH, MEHP/DEHP, PFOA, nPFOS, and brPFOS) ([doi:10.1289/EHP8957](https://doi.org/10.1289/EHP8957)) -- 10-week-old female New Zealand White rabbits after simultaneous IV and oral mixture dosing.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

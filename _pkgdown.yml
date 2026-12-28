@@ -1590,6 +1590,8 @@ navbar:
         href: articles/Huang_2008_butyrylcholinesterase_pig.html
       - text: "Bde209 (Thuresson 2006)"
         href: articles/Thuresson_2006_bde209.html
+      - text: "Bde47 rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Bedaquiline (FornCuni 2026)"
         href: articles/FornCuni_2026_bedaquiline.html
       - text: "Bedaquiline (Kurosawa 2021)"
@@ -1912,6 +1914,8 @@ navbar:
         href: articles/Redhi_2026_berzosertib.html
       - text: "Berzosertib mouse (Redhi 2026)"
         href: articles/Redhi_2026_berzosertib.html
+      - text: "Betahch rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Betalactam pbp78 CRAB (Ho 2025)"
         href: articles/Ho_2025_betalactam_pbp78_CRAB.html
       - text: "Betamethasone (Krzyzanski 2021)"
@@ -2056,6 +2060,8 @@ navbar:
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolS rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Bitopertin (Rognas 2025)"
         href: articles/Rognas_2025_bitopertin.html
       - text: "Bivalent mab mpbpk (Spinosa 2026)"
@@ -2292,6 +2298,8 @@ navbar:
         href: articles/Cuello_2012_bromochloromethane.html
       - text: "BrownSnakeVenom (Gulati 2014)"
         href: articles/Gulati_2014_brownSnakeVenom.html
+      - text: "Brpfos rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Btex rat pbpk (Cheng 2011)"
         href: articles/Cheng_2011_btex.html
       - text: "Btz043 (Koele 2025)"
@@ -7320,6 +7328,8 @@ navbar:
         href: articles/PillaReddy_2013_panss_subscales.html
       - text: "Harmaline meodmt mouse (Jiang 2016)"
         href: articles/Jiang_2016_harmaline_meodmt_mouse.html
+      - text: "Hcb rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Hemoporfin (Chen 2025)"
         href: articles/Chen_2025_hemoporfin.html
       - text: "Hemoporfin almost cured (Chen 2025)"
@@ -9636,6 +9646,8 @@ navbar:
         href: articles/Mim_2026_mefloquine_artesunate.html
       - text: "Mefloquine mouse (McCarthy 2016)"
         href: articles/McCarthy_2016_mefloquine.html
+      - text: "Mehp rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Meloxicam (Aoyama 2017)"
         href: articles/Aoyama_2017_meloxicam.html
       - text: "Meloxicam buffalo (Cagnardi 2017)"
@@ -11124,6 +11136,8 @@ navbar:
         href: articles/Lee_2026_np011.html
       - text: "Np011 rat (Lee 2026)"
         href: articles/Lee_2026_np011.html
+      - text: "Npfos rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Nucresiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Nusinersen (Biliouris 2018)"
@@ -12118,6 +12132,8 @@ navbar:
         href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
+      - text: "Pfoa rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Pfos cattle (Edhlund 2025)"
         href: articles/Edhlund_2025_pfos_cattle.html
       - text: "Pfos cattle pbpk (Inauen 2026)"
@@ -12602,6 +12618,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Pp13 rabbit (Drobnjak 2018)"
         href: articles/Drobnjak_2018_pp13_rabbit.html
+      - text: "Ppdde rabbit (Gayrard 2021)"
+        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
       - text: "Pradofloxacin marbofloxacin Ecoli (Azzariti 2023)"
         href: articles/Azzariti_2023_fluoroquinolone_timekill.html
       - text: "Pradofloxacin marbofloxacin Saureus (Azzariti 2023)"
@@ -19105,6 +19123,7 @@ articles:
   - articles/Gausi_2021_isoniazid_efavirenz
   - articles/Gavina_2026_oralContraceptive_qsp
   - articles/GawronskaSzklarz_2012_pantoprazole
+  - articles/Gayrard_2021_environmental_contaminants_rabbit
   - articles/Ge_2020_metoclopramide
   - articles/Gearhart_1994_dfp
   - articles/Gebhard_2023_leukemia_maintenance_therapy
