@@ -1,0 +1,7 @@
+names:
+- krel
+type: paper-named-param
+role: Release / liberation rate constant (e.g., drug release from a complex or depot
+  reservoir).
+gloss: canonical release rate
+section: Paper-named mechanistic parameters

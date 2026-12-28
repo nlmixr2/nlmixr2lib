@@ -1,0 +1,13 @@
+names:
+- TUM_EGFR_EX20_RES
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = tumour carries a gefitinib-resistant (generic)
+  EGFR exon 20 insertion; 0 = not this variant. Time-fixed per subject. Member of
+  the mutually exclusive `TUM_EGFR_<SUBTYPE>` one-hot set.
+reference_category: all four `TUM_EGFR_*` = 0 (EGFR wild type).
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: See `TUM_EGFR_EX20_SENS`.
+gloss: canonical for tumour EGFR exon 20 insertion, gefitinib-resistant variant indicator
+section: Oncology

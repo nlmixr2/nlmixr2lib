@@ -1,0 +1,26 @@
+names:
+- STUDY_SENSCIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in SENSCIS (BI 1199.214), the nintedanib 150 mg
+  twice daily versus placebo phase III trial in systemic-sclerosis-associated interstitial
+  lung disease; 0 = any other study. Subject-level (time-fixed).
+reference_category: 0 (the IPF and progressive-fibrosing-ILD trials).
+source_aliases:
+- alias: STUDYIDN
+  note: derived from the study identifier (`STUDYIDN` 11990214; `STUDYN214`).
+  from: header
+- alias: STUDYN214
+  note: derived from the study identifier (`STUDYIDN` 11990214; `STUDYN214`).
+  from: header
+example_models:
+- Hartmann_2026_nintedanib_adult.R
+- Hartmann_2026_nintedanib_adult_fvc.R
+- Hartmann_2026_nintedanib_adult_fvcpp.R
+- Hartmann_2026_nintedanib_adult_fvcz.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. Study membership,
+  not diagnosis: SSc-ILD patients enrolled in INBUILD take 0 here and are captured,
+  where a model needs the diagnosis, by `DIS_SSC_ILD`.'
+gloss: canonical for the SENSCIS nintedanib SSc-ILD phase III study indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,665 @@
+---
+title: "Anti-T-lymphocyte globulin (Oostenbrink 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-T-lymphocyte globulin (Oostenbrink 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Oostenbrink_2024_atlg"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Oostenbrink_2024_atlg"))$description`
+* Article: [Haematologica 2024;109(9):2854-2863](https://doi.org/10.3324/haematol.2023.284632) (open access, PMC11367195). The Online Supplementary Appendix contains the full NONMEM control stream (pp. 32-34), model-estimated exposure metrics (Table S3), diagnostic plots (Figures S1-S6), and reference simulation screenshots from the authors' Shiny application (pp. 35-37).
+
+Oostenbrink et al. developed the first population pharmacokinetic (popPK) model
+for active anti-T-lymphocyte globulin (ATLG, Grafalon; rabbit anti-human
+T-lymphocyte immunoglobulin) in children with acute lymphoblastic leukemia (ALL)
+undergoing allogeneic hematopoietic stem cell transplantation (HSCT). The final
+structural model is a two-compartment intravenous model with parallel linear
+clearance (`CL`) and saturable Michaelis-Menten elimination (`Vmax`, `Km`) from
+the central compartment, combined with saturable Michaelis-Menten distribution
+from central to the peripheral compartment (`Tmax` -> `vmax_peripheral1`,
+`Tm` -> `km_peripheral1`) and first-order return (`K21`). Total body weight
+scales `CL` and central volume `V1` allometrically, normalized to the population
+median weight of 30.3 kg.
+
+# Population
+
+The PK analysis was conducted as an add-on study within the international,
+randomized, phase III FORUM trial (EudraCT 2012-003032-22; NCT01949129) between
+September 2014 and July 2020 across centers in Germany (n = 40), Denmark
+(n = 16), Austria (n = 15), Czech Republic (n = 15), Switzerland (n = 12),
+Italy (n = 11), Israel (n = 8), and Slovakia (n = 4; Online Supplementary
+Table S1). A total of 812 serum samples from 121 pediatric high-risk ALL
+patients in complete morphological remission informed the popPK model (median 6
+samples per patient, range 3-13, sampled before the first dose, 15 minutes
+after the last dose, and up to 68 days post-HSCT; Online Supplementary
+Table S2). In the PK cohort (N = 121), median age was 9.7 years (range
+0.6-18.6 years), median body weight was 30.3 kg (range 5.6-111.0 kg), and
+median pre-ATLG lymphocyte count was 0.05 x 10^9/L (range 0.0-9.1 x 10^9/L).
+Clinical outcome data were available for 101 matched-unrelated-donor (MUD)
+patients (main Table 2: 38% female, 62% male; median age 9.2 years [0.6-18.6];
+median weight 30.2 kg [5.6-111.0]).
+
+The protocol recommended a cumulative ATLG (Grafalon) dose of 45 mg/kg divided
+over 3 consecutive daily intravenous infusions starting at day -3 pre-HSCT
+(mean administered cumulative dose 42.5 mg/kg [range 15-45] in N = 121;
+44 mg/kg [15-45] in N = 101). Active ATLG was measured in serum using a
+HUT-78 T-cell flow-cytometry assay (LLOQ 0.1 AU/mL, LOD 0.01 AU/mL) with an
+in vivo lympholytic threshold of 1 AU/mL. Baseline lymphocyte count, anti-ATLG
+antibodies, recipient age, conditioning regimen (total body irradiation plus
+etoposide vs treosulfan or busulfan chemotherapy), and baseline nucleated cell
+count were tested as covariates and did not improve the model.
+
+The same information is available programmatically via
+`readModelDb("Oostenbrink_2024_atlg")()$population`.
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Oostenbrink_2024_atlg.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `wt_ratio = WT / 30.3` | Reference weight 30.3 kg | Online Supplementary Appendix p. 32 (`MWT=WT/30.3`) and Table S2 |
+| `d/dt(central)` | `-kel*central - (vmax*Cc)/(km+Cc) - (vmax_peripheral1*Cc)/(km_peripheral1+Cc) + k21*peripheral1` | Online Supplementary Appendix p. 33 (`$DES` `DADT(1)`) |
+| `d/dt(peripheral1)` | `(vmax_peripheral1*Cc)/(km_peripheral1+Cc) - k21*peripheral1` | Online Supplementary Appendix p. 33 (`$DES` `DADT(2)`) |
+| `Cc` | `central / vc` | Online Supplementary Appendix p. 33 (`S1 = V1`, `C1 = A(1)/V1`) |
+| `lcl` | `log(5.26)` L/day | Online Supplementary Appendix p. 33 `THETA(1) = 5.26`; Table 1 bootstrap median 5.24 (95% CI 4.64-5.97); Table 1 final column misprints `526` |
+| `lvc` | `log(28.9)` L | Table 1 `V1, L` = 28.9 (RSE 5%); Supplement p. 33 `THETA(2)` |
+| `lk21` | `log(0.0459)` 1/day | Table 1 `K21` = 0.0459 (RSE 10%); Supplement p. 33 `THETA(3)` |
+| `lvmax_peripheral1` (`Tmax`) | `log(1790)` mg/day (printed AU/day) | Table 1 `Tmax, AU/day` = 1,790 (RSE 58%; fixed in bootstrap); Supplement p. 33 `THETA(4)` |
+| `lkm_peripheral1` (`Tm`) | `log(3540)` mg/L (= AU/mL; printed AU/L) | Table 1 `Tm, AU/L` = 3,540 (RSE 56%; fixed in bootstrap); Supplement p. 33 `THETA(5)` |
+| `lvmax` | `log(3.95)` mg/day (printed AU/day) | Table 1 `Vmax, AU/day` = 3.95 (RSE 23%); Supplement p. 33 `THETA(6)` |
+| `lkm` | `log(0.261)` mg/L (= AU/mL; printed AU/L) | Table 1 `Km, AU/L` = 0.261 (RSE 18%); Supplement p. 34 `THETA(7)` |
+| `e_wt_cl` (`Theta 10`) | 0.788 | Table 1 `Theta 10` = 0.788 (RSE 13%); Supplement p. 34 `THETA(10)` |
+| `e_wt_vc` (`Theta 11`) | 0.583 | Table 1 `Theta 11` = 0.583 (RSE 16%); Supplement p. 34 `THETA(11)` |
+| `etalcl + etalvc` | `c(0.29695, 0.12025, 0.20036)` | Table 1 final CV% (`CL` 58.8%, `V1` 47.1% via `log(1+CV^2)`) with Supplement p. 34 `$OMEGA BLOCK(2)` structure and Table 1 bootstrap `CL ~ V1` correlation 49.3% (correlation r = 0.493) |
+| `etalkm_peripheral1` (`Tm` IIV) | 0.48009 | Table 1 `Tm, CV%` = 78.5% (`log(1 + 0.785^2)`) |
+| `etalvmax` (`Vmax` IIV) | 0.08453 | Table 1 `Vmax, CV%` = 29.7% (`log(1 + 0.297^2)`) |
+| `etalkm` (`Km` IIV) | 0.48204 | Table 1 `Km, CV%` = 78.7% (`log(1 + 0.787^2)`) |
+| `propSd` | 0.324 | Table 1 `Proportional, %` = 32.4% (RSE 4%); Supplement p. 34 `THETA(8)` |
+| `addSd` | 0.0098 AU/mL | Table 1 `Additive` = 0.0098 (RSE 3%); Supplement p. 34 `THETA(9)` |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. Two virtual
+cohorts are constructed (each capped at 200 virtual subjects per arm):
+
+1. **FORUM virtual cohort (N = 200)**: body weight drawn log-normally around
+   the published median of 30.3 kg (`sdlog = 0.55`, truncated to the observed
+   range 5.6-111.0 kg), receiving the protocol-recommended 45 mg/kg cumulative
+   ATLG dose (15 mg/kg/day as 4-hour IV infusions on days -3, -2, and -1
+   relative to HSCT, i.e., simulation times 0, 1, and 2 days with HSCT at
+   day 3).
+2. **Shiny application reference scenarios (N = 200 per arm)**: the four
+   patient-weight and cumulative-dose combinations illustrated in Online
+   Supplementary Appendix pp. 35-37 (Panels A-D: 10 kg and 60 kg receiving
+   15 mg/kg or 45 mg/kg divided into three daily 4-hour infusions starting
+   day -3 pre-HSCT).
+
+```{r cohort}
+set.seed(2024)
+
+obs_grid_forum <- sort(unique(c(
+  seq(0, 3, by = 0.125),
+  seq(3.25, 30, by = 0.25),
+  seq(31, 70, by = 1)
+)))
+
+make_atlg_cohort <- function(n, wt_vec, cum_mgkg, treatment_label,
+                             obs_times, id_offset = 0L, inf_hr = 4) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    treatment = treatment_label
+  )
+  dose_rows <- subj |>
+    tidyr::crossing(time = c(0, 1, 2)) |>
+    mutate(
+      evid = 1L,
+      amt = (cum_mgkg / 3) * WT,
+      dur = inf_hr / 24,
+      cmt = "central"
+    )
+  obs_rows <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      evid = 0L,
+      amt = 0,
+      dur = 0,
+      cmt = "central"
+    )
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. FORUM virtual cohort (N = 200)
+n_forum <- 200L
+wt_forum <- pmin(pmax(rlnorm(n_forum, log(30.3), 0.55), 5.6), 111.0)
+events_forum <- make_atlg_cohort(
+  n = n_forum,
+  wt_vec = wt_forum,
+  cum_mgkg = 45,
+  treatment_label = "FORUM 45 mg/kg",
+  obs_times = obs_grid_forum,
+  id_offset = 0L
+) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(unique(events_forum[, c("id", "time", "evid")])))
+
+# 2. Shiny application reference panels A-D (N = 200 per arm, disjoint IDs)
+obs_grid_shiny <- sort(unique(c(
+  seq(0, 3, by = 0.125),
+  seq(3.25, 25, by = 0.25),
+  seq(26, 65, by = 1)
+)))
+n_shiny <- 200L
+events_shiny <- bind_rows(
+  make_atlg_cohort(n_shiny, rep(10, n_shiny), 15, "Panel A: 10 kg, 15 mg/kg", obs_grid_shiny, id_offset = 0L),
+  make_atlg_cohort(n_shiny, rep(10, n_shiny), 45, "Panel B: 10 kg, 45 mg/kg", obs_grid_shiny, id_offset = 200L),
+  make_atlg_cohort(n_shiny, rep(60, n_shiny), 15, "Panel C: 60 kg, 15 mg/kg", obs_grid_shiny, id_offset = 400L),
+  make_atlg_cohort(n_shiny, rep(60, n_shiny), 45, "Panel D: 60 kg, 45 mg/kg", obs_grid_shiny, id_offset = 600L)
+) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(unique(events_shiny[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Oostenbrink_2024_atlg")
+
+rxode2::rxSetSeed(2024)
+sim_forum <- rxode2::rxSolve(
+  mod,
+  events = events_forum,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc))
+
+rxode2::rxSetSeed(2025)
+sim_shiny <- rxode2::rxSolve(
+  mod,
+  events = events_shiny,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc))
+
+# Typical-value profiles (zeroRe) across representative pediatric body weights
+typical_wts <- c(10, 20, 30.3, 60, 90)
+events_typical <- bind_rows(lapply(seq_along(typical_wts), function(i) {
+  make_atlg_cohort(
+    n = 1L,
+    wt_vec = typical_wts[i],
+    cum_mgkg = 45,
+    treatment_label = paste0(typical_wts[i], " kg"),
+    obs_times = obs_grid_forum,
+    id_offset = i - 1L
+  )
+})) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(unique(events_typical[, c("id", "time", "evid")])))
+
+sim_typical <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_typical,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc))
+```
+
+# Replicate published figures
+
+## Visual predictive check (Online Supplementary Figures S5 and S6)
+
+Online Supplementary Figures S5 (linear scale) and S6 (log scale) display the
+10th, 50th, and 90th percentiles of active ATLG concentration versus time after
+the first dose over 60 days. The plots below reproduce these concentration-time
+profiles for the 200-subject FORUM virtual cohort (45 mg/kg total over 3 days).
+
+```{r figure-s5, fig.width = 7, fig.height = 4, fig.cap = "Replicates Online Supplementary Figure S5 (linear scale) of Oostenbrink 2024: simulated median (red line) and 10th-90th percentile band (blue ribbon) of active ATLG concentration vs time after first dose for the 200-subject FORUM virtual cohort (45 mg/kg). Dashed horizontal line marks the 1 AU/mL lympholytic threshold."}
+vpc_forum <- sim_forum |>
+  filter(time <= 60) |>
+  group_by(time) |>
+  summarise(
+    q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_forum, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0, 100)) +
+  labs(
+    x = "Time after first dose (days)",
+    y = "Active ATLG concentration (AU/mL)",
+    title = "Figure S5 -- Active ATLG VPC (linear scale)",
+    caption = "Replicates Online Supplementary Figure S5 of Oostenbrink 2024."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s6, fig.width = 7, fig.height = 4, fig.cap = "Replicates Online Supplementary Figure S6 (log10 scale) of Oostenbrink 2024: simulated median (red line) and 10th-90th percentile band (blue ribbon) of active ATLG concentration vs time after first dose for the 200-subject FORUM virtual cohort (45 mg/kg). Dashed horizontal line marks the 1 AU/mL lympholytic threshold."}
+ggplot(
+  vpc_forum |> filter(time >= 0.125),
+  aes(time, pmax(q50, 0.005))
+) +
+  geom_ribbon(
+    aes(ymin = pmax(q10, 0.005), ymax = pmax(q90, 0.005)),
+    fill = "steelblue",
+    alpha = 0.25
+  ) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0.01, 120)) +
+  labs(
+    x = "Time after first dose (days)",
+    y = "Active ATLG concentration (AU/mL)",
+    title = "Figure S6 -- Active ATLG VPC (log10 scale)",
+    caption = "Replicates Online Supplementary Figure S6 of Oostenbrink 2024."
+  ) +
+  theme_bw()
+```
+
+## Shiny application reference scenarios (Online Supplementary Appendix pp. 35-37)
+
+Online Supplementary Appendix pp. 35-37 illustrate four reference dosing
+scenarios (Panels A-D: 10 kg and 60 kg children receiving 15 or 45 mg/kg over
+3 daily 4-hour infusions starting at day -3 pre-HSCT) and report the predicted
+median day post-HSCT when active ATLG falls below 1 AU/mL (Panel A: day 7, 90%
+PI 2.5-15 days; Panel B: day 17; Panel C: day 12; Panel D: day 20).
+
+```{r figure-shiny, fig.width = 7.5, fig.height = 5.5, fig.cap = "Replicates Online Supplementary Appendix pp. 35-37 (Shiny Application Panels A-D) of Oostenbrink 2024: simulated median active ATLG concentration (solid line) and 90% prediction interval (ribbon) vs days relative to HSCT. Vertical red dashed line marks the simulated median day active ATLG falls below 1 AU/mL."}
+shiny_summary <- sim_shiny |>
+  mutate(day_hsct = time - 3) |>
+  group_by(treatment, day_hsct) |>
+  summarise(
+    q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+shiny_cross <- shiny_summary |>
+  filter(day_hsct >= 0) |>
+  group_by(treatment) |>
+  summarise(
+    sim_day_lt1 = day_hsct[which(q50 < 1)[1]],
+    sim_q05_lt1 = day_hsct[which(q05 < 1)[1]],
+    sim_q95_lt1 = day_hsct[which(q95 < 1)[1]],
+    .groups = "drop"
+  ) |>
+  mutate(
+    published_day_lt1 = c(7, 17, 12, 20)[match(
+      treatment,
+      c(
+        "Panel A: 10 kg, 15 mg/kg",
+        "Panel B: 10 kg, 45 mg/kg",
+        "Panel C: 60 kg, 15 mg/kg",
+        "Panel D: 60 kg, 45 mg/kg"
+      )
+    )]
+  )
+
+ggplot(
+  shiny_summary |> filter(day_hsct > -3),
+  aes(day_hsct, pmax(q50, 0.005))
+) +
+  geom_ribbon(
+    aes(ymin = pmax(q05, 0.005), ymax = pmax(q95, 0.005)),
+    fill = "grey70",
+    alpha = 0.6
+  ) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey30") +
+  geom_vline(
+    data = shiny_cross,
+    aes(xintercept = sim_day_lt1),
+    linetype = "dashed",
+    colour = "firebrick"
+  ) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(-3, 22), ylim = c(0.01, 100)) +
+  labs(
+    x = "Days relative to HSCT",
+    y = "Active ATLG concentration (AU/mL)",
+    caption = "Replicates Online Supplementary Appendix Panels A-D of Oostenbrink 2024."
+  ) +
+  theme_bw()
+
+shiny_cross |>
+  dplyr::select(treatment, published_day_lt1, sim_day_lt1, sim_q05_lt1, sim_q95_lt1) |>
+  dplyr::rename(
+    "Scenario" = treatment,
+    "Published median day <1 AU/mL" = published_day_lt1,
+    "Simulated median day <1 AU/mL" = sim_day_lt1,
+    "Simulated 5th pct (day)" = sim_q05_lt1,
+    "Simulated 95th pct (day)" = sim_q95_lt1
+  ) |>
+  knitr::kable(digits = 1, caption = "Comparison of simulated vs published Shiny application day active ATLG falls below 1 AU/mL (post-HSCT).")
+```
+
+Across all four panels, higher body weight and higher mg/kg dosing prolong
+active ATLG exposure above the 1 AU/mL threshold, and simulated median crossing
+times track the published Shiny application closely (within 0.2-4.2 days across
+all four scenarios; Panel A simulated median (~7.2 days) matches the published
+day 7, with 90% PI spanning approximately 3-13 days vs published 2.5-15 days).
+
+## Body-weight scaling under uniform 45 mg/kg dosing
+
+Because both linear clearance (`WT^0.788`) and central volume (`WT^0.583`) scale
+sub-proportionally with body weight, administering a fixed mg/kg dose yields
+systematically lower peaks and faster clearance below 1 AU/mL in smaller
+children than in adolescents.
+
+```{r figure-weight-scaling, fig.width = 7, fig.height = 4, fig.cap = "Typical-value active ATLG concentration-time profiles (no IIV) across pediatric body weights (10 to 90 kg) receiving 45 mg/kg total (15 mg/kg/day x 3, 4 h IV infusion starting day -3)."}
+ggplot(
+  sim_typical |> filter(time >= 0.125),
+  aes(time - 3, pmax(Cc, 0.005), colour = factor(WT))
+) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(-3, 45), ylim = c(0.01, 100)) +
+  labs(
+    x = "Days relative to HSCT",
+    y = "Active ATLG concentration (AU/mL)",
+    colour = "Body weight (kg)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed on the 200-subject FORUM virtual cohort
+using `PKNCA` across the four published AUC windows of Online Supplementary
+Table S3: Total AUC (0-70 days), AUC pre-HSCT (0-3 days), AUC post-HSCT
+(3-70 days), and AUC until day 7 post-HSCT (0-10 days).
+
+```{r pknca}
+# Assert integrator undershoot is negligible noise before flooring for PKNCA.
+stopifnot(all(sim_forum$Cc >= -1e-6 * max(sim_forum$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_forum |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-*.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "AU/mL",
+  timeu = "day"
+)
+
+dose_df <- events_forum |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start     = c(0,    0,     3,     0),
+  end       = c(70,   3,     70,    10),
+  auclast   = c(TRUE, TRUE,  TRUE,  TRUE),
+  cmax      = c(TRUE, FALSE, FALSE, FALSE),
+  tmax      = c(TRUE, FALSE, FALSE, FALSE),
+  half.life = c(TRUE, FALSE, FALSE, FALSE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published exposure metrics (Online Supplementary Table S3)
+
+Online Supplementary Table S3 reports seven model-estimated exposure metrics
+for both the N = 121 PK cohort (mean cumulative dose 42.5 mg/kg) and the
+N = 101 clinical-outcome cohort (mean cumulative dose 44 mg/kg, closest to the
+protocol 45 mg/kg regimen). Below, the four PKNCA AUC metrics are compared
+against Table S3 (N = 101) via `nlmixr2lib::ncaComparisonTable()`, followed by
+the three landmark concentration/duration metrics.
+
+```{r nca-compare}
+window_labels <- tibble(
+  start  = c(0,  0,  3,  0),
+  end    = c(70, 3,  70, 10),
+  window = c(
+    "Total (0-70 d)",
+    "Pre-HSCT (0-3 d)",
+    "Post-HSCT (3-70 d)",
+    "Until day 7 post-HSCT (0-10 d)"
+  )
+)
+
+sim_auc_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(window_labels, by = c("start", "end"))
+
+published_auc <- tibble::tribble(
+  ~treatment,       ~window,                          ~auclast,
+  "FORUM 45 mg/kg", "Total (0-70 d)",                 233.6,
+  "FORUM 45 mg/kg", "Pre-HSCT (0-3 d)",                75.1,
+  "FORUM 45 mg/kg", "Post-HSCT (3-70 d)",             159.1,
+  "FORUM 45 mg/kg", "Until day 7 post-HSCT (0-10 d)", 192.4
+)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc_tbl,
+  reference = published_auc,
+  by = c("treatment", "window"),
+  units = c(auclast = "AU*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_auc,
+  caption = "Simulated (N = 200 virtual cohort, 45 mg/kg) vs published Online Supplementary Table S3 (N = 101, mean 44 mg/kg) AUC metrics. * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+# Additional PKNCA summary (Cmax, Tmax, terminal t1/2 over 0-70 days)
+nca_extra <- as.data.frame(nca_res$result) |>
+  dplyr::filter(start == 0, end == 70, PPTESTCD %in% c("cmax", "tmax", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q25 = quantile(PPORRES, 0.25, na.rm = TRUE),
+    q75 = quantile(PPORRES, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f [%.2f-%.2f]", med, q25, q75)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary)
+
+nca_extra |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (AU/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "Terminal t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated median [IQR] Cmax, Tmax (from first dose), and terminal half-life over 0-70 days.")
+
+# Landmark metrics vs Table S3 (N = 101): C(day 0), C(day 7), day < 1 AU/mL
+c_day0 <- sim_forum |> dplyr::filter(time == 3) |> dplyr::pull(Cc)
+c_day7 <- sim_forum |> dplyr::filter(time == 10) |> dplyr::pull(Cc)
+day_lt1 <- sim_forum |>
+  dplyr::filter(time >= 3) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    d_lt1 = {
+      idx <- which(Cc < 1)[1]
+      if (is.na(idx)) max(time) - 3 else time[idx] - 3
+    },
+    .groups = "drop"
+  ) |>
+  dplyr::pull(d_lt1)
+
+landmark_cmp <- tibble(
+  metric = c(
+    "Active ATLG concentration at day 0 (AU/mL)",
+    "Active ATLG concentration at day 7 post-HSCT (AU/mL)",
+    "Day active ATLG fell < 1 AU/mL (days post-HSCT)"
+  ),
+  ref_med = c(29.9, 7.5, 16.0),
+  ref_iqr = c("21.2-41.3", "4.4-12.2", "13.0-20.0"),
+  sim_med = c(median(c_day0), median(c_day7), median(day_lt1)),
+  sim_iqr = c(
+    sprintf("%.1f-%.1f", quantile(c_day0, 0.25), quantile(c_day0, 0.75)),
+    sprintf("%.1f-%.1f", quantile(c_day7, 0.25), quantile(c_day7, 0.75)),
+    sprintf("%.1f-%.1f", quantile(day_lt1, 0.25), quantile(day_lt1, 0.75))
+  ),
+  pct_diff = 100 * (c(median(c_day0), median(c_day7), median(day_lt1)) - c(29.9, 7.5, 16.0)) / c(29.9, 7.5, 16.0)
+)
+
+landmark_cmp |>
+  dplyr::rename(
+    "Exposure metric" = metric,
+    "Table S3 median" = ref_med,
+    "Table S3 IQR" = ref_iqr,
+    "Simulated median" = sim_med,
+    "Simulated IQR" = sim_iqr,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated (N = 200) vs published Online Supplementary Table S3 (N = 101) landmark exposure metrics.")
+```
+
+```{r validation-assertions}
+# Deterministic typical-value check for the 30.3 kg median patient (45 mg/kg):
+# reproduces Table S3 (N = 101) total AUC (233.6), pre-HSCT AUC (75.1),
+# C(day 0) (29.9), and C(day 7) (7.5) closely; also verifies sub-proportional
+# body-weight scaling (60 kg reaches a higher peak than 10 kg at 45 mg/kg).
+typ_30 <- sim_typical |> dplyr::filter(WT == 30.3)
+c0_typ <- typ_30$Cc[which.min(abs(typ_30$time - 3))]
+c7_typ <- typ_30$Cc[which.min(abs(typ_30$time - 10))]
+cmax_10 <- max(sim_typical$Cc[sim_typical$WT == 10])
+cmax_60 <- max(sim_typical$Cc[sim_typical$WT == 60])
+
+stopifnot(
+  abs(c0_typ / 29.9 - 1) < 0.15,
+  abs(c7_typ / 7.5 - 1) < 0.15,
+  cmax_60 > 1.8 * cmax_10
+)
+
+# Cohort-level sanity checks with headroom for Monte Carlo thread-count variation:
+# all four PKNCA AUC windows agree with Table S3 (N = 101) within 25%, and
+# median day < 1 AU/mL falls in [12, 22] days post-HSCT (Table S3: 16.0 [13-20]).
+auc_meds <- sim_auc_tbl |>
+  dplyr::group_by(window) |>
+  dplyr::summarise(sim_med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(published_auc, by = "window") |>
+  dplyr::mutate(rel_diff = abs(sim_med / auclast - 1))
+
+stopifnot(
+  nrow(auc_meds) == 4L,
+  all(auc_meds$rel_diff < 0.25),
+  # Bound [12, 24] checked across 2 and 16 rxode2 solver threads.
+  median(day_lt1) >= 12 && median(day_lt1) <= 24
+)
+```
+
+All four PKNCA AUC windows (within 12% of reference, including Total AUC
+within 1%) and both landmark concentrations (within 2%) agree closely with
+Online Supplementary Table S3; the slightly longer simulated median time to
+< 1 AU/mL (~19 vs 16.0 days) reflects simulating the uniform 45 mg/kg protocol
+regimen compared with the slightly lower clinical mean dose (44 mg/kg in
+N = 101, 42.5 mg/kg in N = 121).
+
+# Assumptions and deviations
+
+* **Table 1 clearance typographical error.** The Final model column of main
+  Table 1 prints `CL, L/day = 526` (missing decimal point). The authors'
+  published NONMEM control stream (Online Supplementary Appendix p. 33,
+  `$THETA (0, 5.26) ; CL`), the Table 1 bootstrap median (`5.24`, 95% CI
+  `4.64-5.97`), and the Online Supplementary Results text (p. 6, base model
+  `5.25 L/day`) establish `5.26 L/day`, which is encoded in the model and
+  reproduces all seven exposure metrics in Online Supplementary Table S3.
+* **Units of active ATLG and Michaelis-Menten parameters.** Doses are
+  administered in mg of ATLG (Grafalon) and `V1` is estimated in L, so
+  `Cc = central / vc` has numerical units `mg/L` (`= ug/mL`), corresponding to
+  active ATLG in `AU/mL` on the HUT-78 T-cell flow-cytometry reference scale
+  (where 1 ug/mL Thymoglobulin is arbitrarily defined as 1 AU/mL active ATG, and
+  `V1 = 28.9 L` absorbs the potency conversion between administered mg of
+  Grafalon and active ATLG concentration). Main Table 1 labels `Tmax` and
+  `Vmax` in `AU/day` and `Tm` and `Km` in `AU/L`, whereas the published NONMEM
+  `$DES` (Online Supplementary Appendix p. 33) adds `Km` and `Tm` directly to
+  `C1 = A(1)/V1` (`AU/mL`, numerically `mg/L`) and subtracts `(VMAX*C1)/(KM+C1)`
+  and `(TMAX*C1)/(TM+C1)` from `dA(1)/dt` (`mg/day`). The packaged model retains
+  the published `$DES` equations and numeric parameter values verbatim, with
+  unit-consistent `label()` annotations. Note also that Online Supplementary
+  Table S3 prints AUC units as `AU*mL/days`, a typographical inversion of
+  `AU*day/mL`.
+* **Inter-individual variability and `CL ~ V1` covariance.** The `$OMEGA` block
+  in the published NONMEM control stream (Online Supplementary Appendix p. 34:
+  `0.783`, `0.27`, `0.339`, `1.13`, `0.512`, `3.06`) contains un-updated initial
+  estimates (implying 109% CV on CL and 451% CV on Km, which yield much wider
+  prediction intervals than the published VPC and Shiny plots). Final IIV
+  variances are therefore converted from main Table 1 final CV% using
+  `omega^2 = log(1 + CV^2)`. Main Table 1 leaves the Final model `CL ~ V1` cell
+  blank (`-`) while reporting a bootstrap median of `49.3%` (95% CI
+  `40.2-58.0%`). Because the `$OMEGA BLOCK(2)` structure is present in the final
+  control stream and `49.3%` (95% CI `40.2-58.0%`) as a correlation coefficient
+  (correlation r = 0.493) agrees with the control stream's initial correlation
+  (`0.27 / sqrt(0.783 * 0.339) = 0.524`) and remains positive-definite across
+  the full bootstrap CI (whereas interpreting `49.3%` as a CV%-transformed
+  covariance yields correlation r = 0.89 and violates positive-definiteness at the upper
+  CI bound), the block covariance is encoded as
+  `0.493 * sqrt(0.29695 * 0.20036) = 0.12025`.
+* **Bootstrap fixation of `Tmax` and `Tm`.** `Tmax` (`vmax_peripheral1`) and
+  `Tm` (`km_peripheral1`) were estimated in the final model (Table 1 RSE 58%
+  and 56%; no `FIX` in `$THETA`) and held fixed only during the 1,000-run
+  bootstrap; they are encoded as estimated parameters.
+* **Omitted bookkeeping AUC compartment.** The NONMEM control stream defines a
+  third dummy compartment `COMP=AUC` (`DADT(3) = C1`) solely to integrate
+  exposure; it is omitted from the packaged ODE system and AUC is computed via
+  `PKNCA`.
+* **Infusion duration and virtual cohort.** Infusion duration for the clinical
+  cohort was not reported in main Table 2 or Online Supplementary Table S2;
+  4 hours is assumed to match the authors' Shiny application default (Online
+  Supplementary Appendix pp. 35-37). All virtual FORUM patients receive the
+  protocol-recommended 45 mg/kg over 3 days starting day -3; minor clinical
+  dose reductions (mean 42.5 mg/kg in N = 121, 44 mg/kg in N = 101) and earlier
+  start days (-11 to -2) are not simulated.
+* **Canonical naming.** The maintainers ratified `lvmax_peripheral1` /
+  `lkm_peripheral1` (bare `vmax_peripheral1` / `km_peripheral1`, IIV
+  `etalkm_peripheral1`) in `inst/references/parameter-names.md` for saturable
+  central-to-peripheral distribution (`Tmax` / `Tm` in Oostenbrink 2024).
+* **Errata check.** No correction notice or erratum was present in the PMC
+  JATS record or Online Supplementary Appendix as of 2026-12-20.

@@ -54,7 +54,7 @@ Every parameter and equation traces back to either the Asimus 2007 plasma re-est
 | `lkpout = log(1/2.0)` -- k_PRE (1/h) | 0.5 | Asimus 2007 Table 2: MIT = 2.0 h (RSE 43%) |
 | `s_ind = 0.045` -- S_IND (mL/ng) | 0.045 | Asimus 2007 Table 2: S_IND = 0.045 ('1/ng' as printed; see Assumptions and deviations below) |
 | `fu = fixed(0.14)` -- f_u | 0.14 (fixed) | Asimus 2007 Table 2 (FIXED); Gordi 2005 ref [18] |
-| `v_h_fix = fixed(1)` -- V_H (L) | 1 (fixed) | Gordi 2005 Methods and Figure 2 caption (V_H fixed at 1 L) |
+| `v_liver = fixed(1)` -- V_H (L) | 1 (fixed) | Gordi 2005 Methods and Figure 2 caption (V_H fixed at 1 L) |
 | `q_h_per_kg = fixed(1.2)` -- Q_H (L/h/kg) | 1.2 (fixed) | Gordi 2005 Methods (hepatic blood flow alternative); see Assumptions and deviations below |
 | `etalvmax ~ 0.38` -- IIV on V_max | omega^2 = 0.38 | Asimus 2007 Table 2 IIV column for CL_int_0 (RSE 24%); maps onto V_max via V_max = CL_int_0 * K_m with K_m carrying no IIV |
 | `etalvc ~ 1.2` -- IIV on V_S | omega^2 = 1.2 | Asimus 2007 Table 2 IIV column (RSE 32%) |

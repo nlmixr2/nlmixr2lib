@@ -1,0 +1,32 @@
+names:
+- CONMED_NAL_DOSE
+- CONMED_BUP_DOSE
+type: continuous
+scope: specific
+units: mg/day
+description: 'Time-varying daily dose of the named drug at the current observation
+  time (suffix = INN lowercase abbreviation: `nal` naltrexone, `bup` bupropion). 0
+  = the named drug is not part of the regimen at this time; positive value = current
+  total daily dose. Drives the combined dose- and time-dependent Emax drug effect
+  in the naltrexone/bupropion fixed-dose-combination PD model.'
+source_aliases:
+- alias: DOSE_NAL_MGD
+  note: '`DOSE_NAL_MGD` (`NAL`, Sharma 2018 Eq. 4 daily naltrexone dose in mg) --
+    earlier `DOSE_<drug>_<unit>` form used in `Sharma_2018_naltrexone_bupropion.R`
+    before the `CONMED_<drug>_DOSE` rename. Maps to `CONMED_NAL_DOSE`.'
+  from: bullet
+- alias: DOSE_BUP_MGD
+  note: '`DOSE_BUP_MGD` (`BUP`, Sharma 2018 Eq. 4 daily bupropion dose in mg) -- earlier
+    `DOSE_<drug>_<unit>` form used in `Sharma_2018_naltrexone_bupropion.R` before
+    the rename. Maps to `CONMED_BUP_DOSE`.'
+  from: bullet
+example_models: Sharma_2018_naltrexone_bupropion.R
+notes: 'Reference: 0 (the drug is not given; the drug-effect term contributes 0).
+  Specific scope because the dose-effect amplitudes are tied to the Sharma 2018 naltrexone/bupropion
+  DTPD body-weight analysis. Members of the `CONMED_<drug>_DOSE` daily-dose family
+  (siblings `CONMED_ATV_DOSE`, `CONMED_INH_DOSE`, etc.); the `CONMED_<drug>_DOSE`
+  shape replaces the earlier `DOSE_<drug>` / `DOSE_<drug>_<unit>` names (which conflated
+  a covariate with a dose-amount column) per the naming audit. Companion to `DIS_DIAB`
+  (the diabetes covariate in the same model; pre-2026-06-19 canonical name `T2DM`).'
+gloss: canonical for daily dose of co-administered naltrexone / bupropion
+section: Concomitant / prior medication

@@ -1,0 +1,20 @@
+names:
+- melatonin
+role: 'Endogenous melatonin described by an indirect-effect (turnover) model with
+  a nighttime surge function: `d/dt(melatonin) = kin * Surge(t) - kout * melatonin`,
+  `kin = kout * baseline`. State holds a concentration directly (pg/mL), starting
+  at the daytime baseline; the surge raises production around the circadian peak time.
+  `compartmentData` specimen is the biological matrix sampled (saliva in Lv 2025;
+  plasma / blood in blood-based studies).'
+source_aliases:
+- alias: R
+  note: '`R` -- Lv 2025 Eqs 2-4 (the PD response variable).'
+  from: bullet
+example_models: Lv_2025_melatonin.R
+notes: A member of the endogenous-biomarker turnover-state family (cf. `glucose`,
+  `prolactin`, `nefa`, `lactate`, `leptin`, `tnf`, `il6`), registered as canonical
+  rather than paper-specific because any melatonin circadian-rhythm model will need
+  it. Distinct from the registered `saliva` compartment, which is the salivary-fluid
+  distribution compartment of a dosed drug, not an endogenous analyte turnover state.
+gloss: canonical endogenous melatonin turnover state
+section: Endogenous metabolic species

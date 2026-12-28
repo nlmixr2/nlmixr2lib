@@ -1,0 +1,14 @@
+names:
+- CYP2D6_DIP_PM_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = CYP2D6 diplotype with two no-function alleles (activity score 0);
+  0 = otherwise. NM/NM is the reference.
+reference_category: '0'
+example_models: Puszkiel_2021_tamoxifen_diplotype.R
+notes: Equivalent to the CYP2D6 PM phenotype; the diplotype and phenotype columns
+  coexist in the founding source because the TAM -> 4-OHTAM rate constant keeps the
+  phenotype coding.
+gloss: canonical for CYP2D6 PM/PM diplotype indicator
+section: Concomitant / prior medication

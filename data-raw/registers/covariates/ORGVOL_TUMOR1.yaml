@@ -1,0 +1,18 @@
+names:
+- ORGVOL_TUMOR1
+type: continuous
+scope: general
+units: mL
+description: Measured volume of the first of the individually delineated tumour lesions
+  that a model carries as its own compartment. Lesion numbering follows the source
+  paper.
+example_models: Golzaryan_2025_lu177psmaIT_pbpk.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Founding member of the `ORGVOL_<ORGAN>` family; see the family note
+  above for the distinction from `TUM_VOL`. Lesion indices are positional labels from
+  the source, not anatomical sites, so a model that names its lesions anatomically
+  should register named members (`ORGVOL_TUMOR_BONE`,...) instead of numbered ones.
+  Cohort range 0.5-4 mL in five mCRPC patients.'
+gloss: canonical for measured individually delineated tumour lesion 1 volume
+section: Vital signs

@@ -1,0 +1,15 @@
+names:
+- CONMED_THIAZIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was receiving a thiazide or thiazide-like diuretic (e.g.
+  hydrochlorothiazide, chlortalidone, indapamide) as a co-medication at the record,
+  0 = no thiazide. Sibling of `CONMED_LOOP_DIUR`, used when a source resolves diuretics
+  by class rather than pooling them in `CONMED_DIURETIC`.
+reference_category: 0 (no thiazide).
+example_models: Eissing_2027_finerenone_potassium.R
+notes: Member of the `CONMED_<X>` family; the class-resolved sibling that `CONMED_DIURETIC`'s
+  notes anticipate. Distinct from the pooled `CONMED_DIURETIC`.
+gloss: canonical for concomitant thiazide-diuretic coadministration indicator
+section: Formulation / assay / study
