@@ -1,0 +1,33 @@
+names:
+- kdec
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which a single cytotoxic payload molecule
+  detaches from an antibody-drug conjugate in circulation. Deconjugation is one of
+  the two major ADC catabolism routes alongside proteolytic degradation, and it is
+  the route that distinguishes the conjugate''s disposition from the antibody''s:
+  it destroys conjugated drug without destroying antibody, so it appears as an extra
+  loss term on the conjugate''s central compartment and nowhere in the total-antibody
+  equations. Log-transform prefix `lkdec`, IIV partner `etalkdec`. A per-DAR-species
+  chain takes the numbered form `lkdec1` ... `lkdec8`, and a model estimating a separate
+  rate per molecule takes a stratum suffix (`lkdec_pina` / `lkdec_pola`).'
+source_aliases:
+- alias: KDEC
+  note: '`KDEC`, `kdec` -- Lu 2016 supplement S1 `$PK` and Figure 2 legend; Pouzin
+    2022 Table 4.'
+  from: bullet
+example_models:
+- Lu_2016_pinatuzumab_polatuzumab.R
+- Pouzin_2022_tusamitamab.R
+notes: 'Deliberately distinct from `kdecay` (a generic first-order decay of a paper-mechanistic
+  state) and from `krel` (release of drug from a complex or depot reservoir, e.g.
+  the `KREL` that generates free SN-38 in `Sathe_2024_sacituzumab.R`). The boundary
+  is what the rate does to the *antibody*: `krel` liberates payload in a model that
+  tracks the released species as its own analyte, whereas `kdec` names the loss term
+  seen from the conjugate''s side in a model whose other analyte is total antibody.
+  A model carrying both a conjugate and a released-payload compartment may need both
+  names. Not a clearance: `kdec` carries 1/time, so the corresponding contribution
+  to the conjugate''s effective clearance is `kdec * vc`. **Further example:** `Rathi_2021_belantamab.R`
+  (0.059 /day; here the deconjugated ADC feeds an explicit naked-antibody state, `central_dar0`,
+  and total antibody is ADC plus naked antibody).'
+gloss: canonical ADC deconjugation rate
+section: Paper-named mechanistic parameters

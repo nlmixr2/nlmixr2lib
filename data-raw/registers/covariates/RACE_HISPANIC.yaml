@@ -1,0 +1,27 @@
+names:
+- RACE_HISPANIC
+type: binary
+scope: general
+units: (binary)
+description: 1 = Hispanic / Latino, 0 = non-Hispanic. Used by papers that report Hispanic
+  as a separate category alongside Black, Asian, and Other rather than as a distinct
+  ethnicity dimension.
+reference_category: 0 (non-Hispanic; document the paper-specific reference race composition
+  per-model).
+source_aliases:
+- alias: HISPANIC
+  note: '`HISPANIC` -- used in `Robbie_2012_palivizumab.R`.'
+  from: bullet
+example_models:
+- Robbie_2012_palivizumab.R
+- Overgaard_2016_liraglutide.R
+notes: In the US Office-of-Management-and-Budget (OMB) classification Hispanic is
+  an ethnicity rather than a race, but clinical PK analyses frequently treat it as
+  one of the race indicators. When a paper treats Hispanic as a race, use this column;
+  otherwise encode ethnicity separately. Register-wise, this follows the `RACE_<GROUP>`
+  indicator-decomposition pattern. Overgaard 2016 explicitly reports race and ethnicity
+  as separate covariate dimensions but the numerical Hispanic-vs-non-Hispanic encoding
+  matches this canonical -- the per-model `covariateData[[RACE_HISPANIC]]$notes` records
+  the "reported as ethnicity" interpretation.
+gloss: canonical for Hispanic / Latino ethnicity indicator
+section: Race / ethnicity

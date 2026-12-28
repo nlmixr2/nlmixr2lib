@@ -1,0 +1,24 @@
+names:
+- DIS_MG_OSSERMAN34
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has myasthenia gravis of Osserman clinical class III (acute
+  fulminating) or IV (late severe), 0 = otherwise. Time-fixed per subject. Member
+  of the mutually-exclusive `DIS_MG_OSSERMAN2` / `DIS_MG_OSSERMAN34` pair; both =
+  0 selects the Osserman class I (ocular) reference.
+reference_category: 0 (Osserman class I when `DIS_MG_OSSERMAN2` and `DIS_MG_OSSERMAN34`
+  are both 0).
+source_aliases:
+- alias: OSSERMANC
+  note: '`OSSERMANC` (`OSM` = 4 or 5) -- used in `Chen_2023_tacrolimus.R` (Chen 2023
+    supplementary NONMEM `$PRED`).'
+  from: bullet
+example_models: Chen_2023_tacrolimus.R
+notes: The III + IV pooling is the founding paper's (only four class-III patients).
+  Osserman class V (muscle atrophy) has no indicator because no founding-paper patient
+  had it; register `DIS_MG_OSSERMAN5` if a paper needs it. The covariate-effect parameter
+  form is `e_osserman34_<param>`; a separately estimated stratum value takes the `_osserman34`
+  stratum suffix (`lrbase_osserman34`).
+gloss: canonical for Osserman class III or IV myasthenia-gravis indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

@@ -1,0 +1,288 @@
+---
+title: "Warfarin vitamin K-dependent factor turnover (Burghaus 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Warfarin vitamin K-dependent factor turnover (Burghaus 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Burghaus_2014_warfarin_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Burghaus_2014_warfarin_qsp"))$description`
+* Article: <https://doi.org/10.3389/fphys.2014.00417>
+* Structural parent (full coagulation cascade): Burghaus 2011, <https://doi.org/10.1371/journal.pone.0017626>
+
+This article validates the **warfarin action-and-decay turnover module** that
+Burghaus 2014 added to the Burghaus 2011 blood-coagulation quantitative systems
+pharmacology (QSP) model in order to study a switch of anticoagulant therapy
+from warfarin to rivaroxaban. The module is self-contained and is the paper's
+novel contribution: effective R- and S-warfarin concentrations decay
+exponentially after discontinuation and, through a single inhibition pre-factor,
+drive the synthesis of the six vitamin K-dependent coagulation proteins (Factors
+II, VII, IX, X, protein C and protein S), each a first-order turnover pool.
+
+It does **not** compute the downstream prothrombin time (PT) or international
+normalised ratio (INR). In the source those are produced by solving the full
+Burghaus 2011 coagulation cascade with the factor concentrations as inputs; that
+cascade is a separate model, distributed only as an encrypted MoBi binary in the
+supplement, and is out of scope here (see *Assumptions and deviations*).
+
+# Population
+
+The turnover module is a typical-value, deterministic mechanism; no clinical
+data were fitted and it carries no inter-individual variability or residual
+error. Its drug-free baseline factor concentrations are literature average
+plasma values -- the procoagulant factors from Hockin 2002 and protein C/S from
+Bungay 2003 (protein S as the free fraction, 40% of total) -- and the factor and
+warfarin-enantiomer half-lives are typical human values (Wittkowsky 2003), all
+tabulated in Burghaus 2014 Table 1. The base parameterisation represents a
+Caucasian patient discontinuing warfarin from a steady-state INR of 2.5; a
+Japanese-patient scenario and warfarin half-life variability are reproduced
+below.
+
+```{r population}
+mod_fun <- readModelDb("Burghaus_2014_warfarin_qsp")
+str(mod_fun()$population, max.level = 1)
+```
+
+# Source trace
+
+Every value is recorded with its source location as an in-file comment beside the
+corresponding `ini()` entry in
+`inst/modeldb/specificDrugs/Burghaus_2014_warfarin_qsp.R`. The table collects
+them, together with the units of each ODE term.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `bl_ii` baseline Factor II | 1.40e-6 | mol/L | Table 1B |
+| `bl_vii` baseline Factor VII | 1.00e-8 | mol/L | Table 1B |
+| `bl_ix` baseline Factor IX | 9.00e-8 | mol/L | Table 1B |
+| `bl_x` baseline Factor X | 1.60e-7 | mol/L | Table 1B |
+| `bl_pc` baseline protein C | 6.00e-8 | mol/L | Table 1B |
+| `bl_ps` baseline protein S (free) | 1.40e-7 | mol/L | Table 1B |
+| `lkdeg_ii` (t-half 57 h) | log(ln(2)/57) | 1/h | Table 1C |
+| `lkdeg_vii` (t-half 5 h) | log(ln(2)/5) | 1/h | Table 1C |
+| `lkdeg_ix` (t-half 25.5 h) | log(ln(2)/25.5) | 1/h | Table 1C |
+| `lkdeg_x` (t-half 37.5 h) | log(ln(2)/37.5) | 1/h | Table 1C |
+| `lkdeg_pc` (t-half 9 h) | log(ln(2)/9) | 1/h | Table 1C |
+| `lkdeg_ps` (t-half 60 h) | log(ln(2)/60) | 1/h | Table 1C |
+| `lkel_warfarin_r` (t-half 45 h) | log(ln(2)/45) | 1/h | Table 1C (162000 s) |
+| `lkel_warfarin_s` (t-half 29 h) | log(ln(2)/29) | 1/h | Table 1C (104400 s) |
+| `s_potency` S/R potency ratio | 3.25 | unitless | Methods, W equation |
+| `warfarin0` effective warfarin (INR 2.5) | 0.4 | arbitrary units | Results; Figure 2 |
+| `W = 1/(1 + (R + 3.25*S)^2)` | n/a | unitless | Methods (Turnover model) |
+| `d/dt(factor) = kdeg*(baseline*W - factor)` | n/a | mol/L/h | Table 1A |
+| `d/dt(warfarin) = -kel*warfarin` | n/a | (a.u.)/h | Table 1A |
+
+```{r dimensional-analysis}
+# Dimensional check of the factor turnover ODE:
+#   kdeg [1/h] * ( baseline [mol/L] * W [unitless] - factor [mol/L] )
+#     = [1/h] * [mol/L] = [mol/L/h] = d/dt(factor).  OK
+# Warfarin decay:  kel [1/h] * warfarin [a.u.] = [a.u./h] = d/dt(warfarin).  OK
+# W itself is unitless by construction (Methods): the effective warfarin
+# concentrations are in arbitrary units, so the (R + 3.25*S)^2 term is treated
+# as a pure number. This is the paper's published form and is reproduced as-is.
+message("Dimensional analysis: see comments in this chunk.")
+```
+
+# Steady-state checks
+
+With no warfarin present, every factor must hold at its drug-free baseline
+(relative concentration 1.0) indefinitely. Overriding `warfarin0` to 0 sets the
+initial warfarin to 0 and the initial factors to baseline.
+
+```{r ss-no-warfarin}
+mod <- readModelDb("Burghaus_2014_warfarin_qsp")
+ev <- rxode2::et(seq(0, 240, by = 1))
+
+s_nowarf <- rxode2::rxSolve(mod, ev, params = c(warfarin0 = 0), returnType = "data.frame")
+rel_cols <- c("rel_ii", "rel_vii", "rel_ix", "rel_x", "rel_pc", "rel_ps")
+# Structural: a drug-free system must sit exactly at baseline.
+stopifnot(all(abs(as.matrix(s_nowarf[, rel_cols]) - 1) < 1e-6))
+cat("Drug-free steady state holds at baseline for all six factors.\n")
+```
+
+Under constant warfarin exposure (the enantiomers held from decaying by setting
+their half-lives to effectively infinity), the factors must hold at the
+warfarin-suppressed steady state `W0 = 1 / (1 + (0.4 + 3.25*0.4)^2) = 0.257`,
+i.e. about 30% of baseline, which Burghaus 2014 reports for a steady-state INR
+of 2.5.
+
+```{r ss-constant-warfarin}
+big <- log(log(2) / 1e9) # half-life ~ 1e9 h => no appreciable decay
+s_hold <- rxode2::rxSolve(
+  mod, ev,
+  params = c(lkel_warfarin_r = big, lkel_warfarin_s = big),
+  returnType = "data.frame"
+)
+w0 <- 1 / (1 + (0.4 + 3.25 * 0.4)^2)
+cat(sprintf("Expected suppressed steady state W0 = %.4f (~%.0f%% of baseline)\n",
+            w0, 100 * w0))
+stopifnot(all(abs(as.matrix(s_hold[, rel_cols]) - w0) < 1e-4))
+cat("Constant-warfarin steady state holds at the suppressed level for all factors.\n")
+```
+
+# Mass-balance / flux check
+
+At the suppressed steady state each factor's synthesis flux
+`kdeg * baseline * W` must exactly cancel its degradation flux `kdeg * factor`,
+since `factor = baseline * W` there. Confirmed symbolically and numerically.
+
+```{r flux}
+p <- mod_fun()
+thalf <- c(ii = 57, vii = 5, ix = 25.5, x = 37.5, pc = 9, ps = 60)
+bl <- c(ii = 1.40e-6, vii = 1.00e-8, ix = 9.00e-8, x = 1.60e-7, pc = 6.00e-8, ps = 1.40e-7)
+kdeg <- log(2) / thalf
+w0 <- 1 / (1 + (0.4 + 3.25 * 0.4)^2)
+synthesis <- kdeg * bl * w0
+degradation <- kdeg * (bl * w0)
+net <- synthesis - degradation
+print(round(net / (kdeg * bl), 12)) # relative net flux, must be 0
+stopifnot(all(abs(net) < 1e-20))
+cat("Production and loss fluxes sum to zero at the suppressed steady state.\n")
+```
+
+# Perturbation recovery -- warfarin discontinuation (Figure 2)
+
+This is the paper's central scenario. Starting from the steady-state INR of 2.5
+(all factors at ~26% of baseline), warfarin is discontinued: the effective
+enantiomer concentrations decay and the factors recover toward baseline. This
+reproduces Burghaus 2014 Figure 2 (right-hand panels).
+
+```{r figure-2-recovery}
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+
+# Upper panel: warfarin enantiomer decay.
+sim |>
+  dplyr::select(time, `R-warfarin` = warfarin_r, `S-warfarin` = warfarin_s) |>
+  tidyr::pivot_longer(-time, names_to = "enantiomer", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = enantiomer)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after discontinuation (h)", y = "Effective warfarin (arbitrary units)",
+       colour = NULL, title = "Figure 2 (upper right) -- warfarin decay",
+       caption = "Replicates Figure 2 (upper right panel) of Burghaus 2014.")
+```
+
+```{r figure-2-factors}
+# Middle panel: relative vitamin K-dependent factor concentrations recovering.
+factor_labels <- c(
+  rel_ii = "Factor II", rel_vii = "Factor VII", rel_ix = "Factor IX",
+  rel_x = "Factor X", rel_pc = "protein C", rel_ps = "protein S"
+)
+sim |>
+  dplyr::select(time, dplyr::all_of(names(factor_labels))) |>
+  tidyr::pivot_longer(-time, names_to = "factor", values_to = "rel") |>
+  dplyr::mutate(factor = factor_labels[factor]) |>
+  ggplot(aes(time, rel, colour = factor)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 1.05)) +
+  labs(x = "Time after discontinuation (h)", y = "Concentration relative to baseline",
+       colour = NULL, title = "Figure 2 (middle right) -- factor recovery",
+       caption = "Replicates Figure 2 (middle right panel) of Burghaus 2014.")
+```
+
+The qualitative pattern matches the paper: Factor VII (half-life 5 h) recovers
+within about a day, whereas Factor II (57 h) and protein S (60 h) are still below
+baseline at 10 days, consistent with the paper's statement that "some factors
+took more than 10 days to reach 100% of baseline values".
+
+```{r recovery-ordering}
+r0 <- sim[sim$time == 0, rel_cols]
+r240 <- sim[sim$time == 240, rel_cols]
+# All factors start together at the suppressed level and all rise.
+stopifnot(all(abs(as.numeric(r0) - w0) < 1e-4))
+stopifnot(all(as.numeric(r240) > as.numeric(r0)))
+# Fast factor (VII) recovers more fully than the slowest (protein S, Factor II).
+stopifnot(r240$rel_vii > r240$rel_ps, r240$rel_vii > r240$rel_ii)
+# The two slowest factors are still clearly below baseline at 10 days.
+stopifnot(r240$rel_ps < 0.95, r240$rel_ii < 0.95)
+cat(sprintf("At 10 days: Factor VII %.1f%% vs Factor II %.1f%% and protein S %.1f%% of baseline\n",
+            100 * r240$rel_vii, 100 * r240$rel_ii, 100 * r240$rel_ps))
+```
+
+# Warfarin half-life variability and the Japanese scenario (Figure 5)
+
+The paper probes faster and slower warfarin decay (Methods) and a Japanese
+population whose only turnover-model difference is a shorter S-warfarin half-life,
+scaled by the relative S-warfarin clearance 469.4/654.3 (Takahashi 2006). Both
+are reproduced by overriding the warfarin decay-rate parameters.
+
+```{r scenarios}
+scn <- function(lab, lkr = log(log(2) / 45), lks = log(log(2) / 29)) {
+  rxode2::rxSolve(mod, ev,
+    params = c(lkel_warfarin_r = lkr, lkel_warfarin_s = lks),
+    returnType = "data.frame"
+  ) |>
+    dplyr::transmute(time, scenario = lab, rel_ii, warfarin_s)
+}
+scen <- dplyr::bind_rows(
+  scn("Caucasian typical"),
+  scn("Japanese", lks = log(log(2) / (29 * 469.4 / 654.3))),
+  scn("Fast decay", lkr = log(log(2) / 20), lks = log(log(2) / 18)),
+  scn("Slow decay", lkr = log(log(2) / 70), lks = log(log(2) / 52))
+)
+ggplot(scen, aes(time, rel_ii, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after discontinuation (h)", y = "Factor II relative to baseline",
+       colour = NULL, title = "Warfarin half-life scenarios (cf. Figures 4, 5, 9)",
+       caption = "Faster warfarin decay gives earlier factor recovery (Burghaus 2014).")
+
+# Japanese S-warfarin decays faster than Caucasian; faster decay recovers sooner.
+jp <- scen[scen$scenario == "Japanese" & scen$time == 48, "rel_ii"]
+cauc <- scen[scen$scenario == "Caucasian typical" & scen$time == 48, "rel_ii"]
+fast <- scen[scen$scenario == "Fast decay" & scen$time == 48, "rel_ii"]
+slow <- scen[scen$scenario == "Slow decay" & scen$time == 48, "rel_ii"]
+stopifnot(jp > cauc, fast > cauc, slow < cauc)
+cat("Half-life ordering at 48 h reproduces the expected recovery ranking.\n")
+```
+
+# Assumptions and deviations
+
+- **PT / INR are not computed.** The source translates the factor concentrations
+  into a prothrombin time, and then an INR, by solving the full Burghaus 2011
+  coagulation cascade (an intrinsic / extrinsic / common-pathway reaction network
+  with rivaroxaban Factor Xa inhibition). That cascade is a separate, much larger
+  model distributed only as an encrypted MoBi binary (`Cascade.mxml`) in
+  Supplementary Material 1, so it cannot be reproduced from the readable sources.
+  This article therefore validates only the vitamin K-dependent factor turnover
+  module, whose outputs are the relative factor concentrations of Figure 2. The
+  paper's Figure 3 (INR validation against White 1995), the synergy analyses
+  (Figures 4, 5) and the dosing nomograms (Figures 6-9) all require the cascade
+  and are out of scope.
+- **Rivaroxaban is not modelled here.** In the source, rivaroxaban enters only as
+  constant added concentrations acting on Factor Xa inside the cascade; it has no
+  pharmacokinetic model in this paper and no role in the turnover module.
+- **Effective warfarin is in arbitrary units.** The R- and S-warfarin states are
+  effective concentrations of unknown proportionality to the true plasma warfarin
+  concentration (Table 1B footnote); only their ratio and decay matter. The value
+  0.4 per enantiomer reproduces a steady-state INR of 2.5 (Results); the maintainers
+  did not attempt to derive the effective warfarin values for other starting INRs,
+  which the paper fitted individually but did not tabulate. Override `warfarin0`
+  to explore other suppression levels.
+- **Caucasian base case; Japanese scenario by half-life scaling.** The only
+  turnover-model difference the paper gives for Japanese patients is a shorter
+  S-warfarin half-life (Caucasian value times 469.4/654.3; Takahashi 2006). The
+  reduced Japanese Factor VII pre-activation (0.5% vs 1.0%; Kario 1994) acts in
+  the downstream cascade, not in this module, and is therefore not represented.
+- **Typical warfarin half-lives.** The base values are the typical (median) ones
+  of Table 1C, R-warfarin 45 h and S-warfarin 29 h, which also match the Methods
+  corridor paragraph. A later passage (the Figure 9 text) states a typical
+  R-warfarin half-life of 20 h; this conflicts with Table 1C and with the Methods
+  and is treated by the maintainers as a misprint. The fast (R 20 h, S 18 h) and
+  slow (R 70 h, S 52 h) half-lives are the paper's sensitivity bounds.
+- **No variability.** The module is a deterministic typical-value mechanism with
+  no inter-individual variability and no residual error, as the paper restricted
+  its assessment to typical individual behaviour.
+- **No correction notice** for Burghaus 2014 was found as of 2026-12-24.

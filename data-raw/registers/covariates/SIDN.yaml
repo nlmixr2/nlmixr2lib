@@ -1,0 +1,40 @@
+names:
+- SIDN
+type: categorical
+scope: general
+units: (count)
+description: Integer-valued grouping column identifying the clinical trial (or trial
+  group) a subject's records belong to, used as the **nesting level** for a second
+  hierarchical level of random effects on top of the per-subject etas. Values `1`,
+  `2`,..., `N`. Unlike the `STUDY_<id>` family, `SIDN` does not enter any typical-value
+  covariate equation and has no reference category -- it only indexes which study-level
+  random-effect draw applies to a record. Use it when the source paper fits a between-study
+  random effect (rather than a fixed per-study shift), whether or not the paper publishes
+  a mapping from trial identifier to level.
+reference_category: n/a -- `SIDN` is a nesting level, not a covariate with a reference
+  category.
+source_aliases:
+- alias: SIDN
+  note: '`SIDN` ("secondary study identity number") -- used in `Qi_2024_vosoritide.R`
+    (Qi 2024 Sect. 3.2).'
+  from: bullet
+- alias: STUD
+  note: '`STUD` -- Rosenborg 2025 supplement Fig. 1, `$LEVEL STUD=(9[1]); interstudy
+    variability`. Here the mapping *is* published (levels 1, 2 and 3 are the paper''s
+    studies 1, 2 and 3), so the column is opaque only in Qi 2024''s case; the canonical
+    name is still `SIDN` because the role -- indexing which study-level random-effect
+    draw applies -- is identical, and the level index never enters a typical-value
+    equation.'
+  from: bullet
+example_models:
+- Rosenborg_2025_salmeterol.R
+- Qi_2024_vosoritide.R
+notes: 'Distinct from the `STUDY_<id>` family (binary per-trial indicators that switch
+  a typical value, a residual-error magnitude, or a covariate coefficient) and from
+  `OCC` (integer occasion / period index for inter-occasion variability *within* a
+  subject). `SIDN` groups *across* subjects: a subject belongs to one study level
+  and all of that subject''s records share the study-level draw. Because it is consumed
+  by the `ini()` nesting syntax rather than by a `model()` expression, `covariateData[[''SIDN'']]`
+  will not be referenced anywhere in `model()`.'
+gloss: canonical for the opaque study-level nesting column
+section: Formulation / assay / study

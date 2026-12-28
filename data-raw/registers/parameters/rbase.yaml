@@ -1,0 +1,25 @@
+names:
+- rbase
+type: paper-named-param
+role: Baseline-value parameter for IDR / turnover state initial conditions and TGI
+  initial tumour sizes.
+source_aliases:
+- alias: r0
+  note: '`r0` -- legacy.'
+  from: bullet
+- alias: bl
+  note: '`bl` -- legacy.'
+  from: bullet
+- alias: base
+  note: '`base` -- legacy.'
+  from: bullet
+- alias: s0
+  note: '`s0` -- legacy.'
+  from: bullet
+- alias: ts0
+  note: '`ts0` -- legacy.'
+  from: bullet
+notes: Codified 2026-05-28 per the naming audit (replaces the five legacy names listed
+  above).
+gloss: canonical baseline-value parameter
+section: Paper-named mechanistic parameters

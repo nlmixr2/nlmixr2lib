@@ -1,0 +1,31 @@
+names:
+- CONMED_ANTIANDROGEN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received an antiandrogen (androgen-receptor antagonist) in
+  the paper-defined window, 0 = not. Used in prostate-cancer disease-progression models
+  of androgen-deprivation therapy, where a short antiandrogen course around LHRH-agonist
+  initiation (to block the testosterone flare) or combined androgen blockade can deepen
+  the PSA response. **The class membership and the time window pooled into the indicator
+  are paper-specific and MUST be enumerated in `covariateData[[CONMED_ANTIANDROGEN]]$notes`
+  per model.** Composite class indicator following the `CONMED_DIURETIC` / `CONMED_ANTIPLATELET`
+  pattern rather than the `CONMED_<INN>` per-drug pattern.
+reference_category: 0 (no antiandrogen of the paper-specific class set in the paper-specific
+  window).
+source_aliases:
+- alias: AND
+  note: '`AND` / `IND_AND` -- used in `Zou_2020_leuprorelin.R` (bicalutamide, enzalutamide,
+    flutamide or nilutamide dispensed within 30 days of leuprorelin initiation; 33
+    of 264 subjects).'
+  from: bullet
+example_models: Zou_2020_leuprorelin.R
+notes: Spelled out rather than `CONMED_NSAA` (nonsteroidal antiandrogen); a paper
+  whose class set is restricted to nonsteroidal agents still uses this canonical with
+  the composition in the notes. Distinct from `CONMED_CYPROTERONE` (steroidal antiandrogen,
+  per-drug indicator) and from `CONMED_ABI` (abiraterone, an androgen-synthesis inhibitor
+  rather than a receptor antagonist); when a paper requires drug-resolved encoding,
+  register sibling `CONMED_<INN>` canonicals (e.g. `CONMED_BICALUTAMIDE`) rather than
+  overloading this one.
+gloss: canonical for concomitant antiandrogen indicator; class composition is paper-specific
+section: Concomitant / prior medication

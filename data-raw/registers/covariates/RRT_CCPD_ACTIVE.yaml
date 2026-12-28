@@ -1,0 +1,36 @@
+names:
+- RRT_CCPD_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether a continuous cycler-assisted
+  peritoneal dialysis (CCPD) exchange is currently running. 1 during a cycler-driven
+  exchange; 0 during ambulatory exchanges, during dry periods, and in subjects not
+  on peritoneal dialysis. Completes the `RRT_<modality>_<kind>` family as the cycler-assisted
+  peritoneal member, alongside its ambulatory counterpart `RRT_CAPD_ACTIVE`.
+reference_category: 0 (no cycler-assisted exchange running). Models that compose a
+  CCPD clearance arm should gate it by `RRT_CCPD_ACTIVE = 1` so that clearance outside
+  a cycler exchange reduces to the other active routes.
+source_aliases:
+- alias: CCPD
+  note: '`CCPD` -- Patel 2015 prose, Figure 1 (`CL_OC,CCPD/CAPD`) and Table 2 (`CL_OCCCPD`).
+    Same orientation, no value transformation.'
+  from: bullet
+example_models: Patel_2015_oseltamivir.R
+notes: 'Distinct from `PERIT_DIAL`, which is the SUBJECT-LEVEL chronic-modality flag
+  (is this patient a peritoneal-dialysis patient at all) and cannot express which
+  exchange type is running at a given time. Distinct from `RRT_HEMODIAL_ACTIVE` and
+  `RRT_CRRT_ACTIVE`, which gate EXTRACORPOREAL circuits: peritoneal dialysis moves
+  drug across the peritoneal membrane into instilled dialysate with no blood circuit,
+  so neither a blood flow rate nor a hemodialyzer mass-transfer coefficient applies
+  and a coefficient calibrated on an extracorporeal modality does not transfer. Registered
+  as a pair with `RRT_CAPD_ACTIVE` rather than as one peritoneal gate plus a modality
+  selector because the two arms carry separate estimated clearances (Patel 2015: 0.319
+  vs 0.170 L/h/70 kg, a 1.9-fold difference driven by exchange frequency, not membrane
+  properties) and because a pair of binaries composes additively in `model()` without
+  a nested conditional. In a schedule with dry periods both gates are 0 and only the
+  residual routes clear drug. Pair with the clearance-component tokens `_ccpd` / `_capd`
+  (`R/conventions.R::clComponents`). Ratified by the maintainers 2026-09-02 (PMC4386947).'
+gloss: canonical for continuous-cycler-assisted-peritoneal-dialysis-active indicator
+  (time-varying per-exchange gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

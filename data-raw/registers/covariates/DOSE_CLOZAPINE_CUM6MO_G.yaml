@@ -1,0 +1,26 @@
+names:
+- DOSE_CLOZAPINE_CUM6MO_G
+type: continuous
+scope: specific
+units: g
+description: 'Total oral clozapine dose the subject received over the first six months
+  after starting clozapine, in grams. Time-fixed per subject: one summary of early
+  exposure, not a running total.'
+source_aliases:
+- alias: CTDD
+  note: '`CTDD` -- Albitar 2021 control stream and Tables 4-5 (''clozapine cumulative
+    dose achieved after six months'').'
+  from: bullet
+example_models: Albitar_2021_clozapine.R
+notes: 'Reference: enters centred on the cohort median. `Albitar_2021_clozapine.R`
+  uses `exp(0.018343 * (DOSE_CLOZAPINE_CUM6MO_G - 34.15))` on the hazard (control
+  stream centring 34.15 g; the paper rounds to 34 g). Member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family with a `CUM6MO` qualifier: `CUM` for a cumulative amount,
+  following `DOSE_MF_CUM_MGKG`, and `6MO` for the fixed six-month accumulation window,
+  which is part of the definition (cf. the `MG48H` window token of `DOSE_WUZHI_MG48H`).
+  Unlike `DOSE_MF_CUM_MGKG` and `DOSE_DOXORUBICIN_CUM_MGM2` it does not grow over
+  the record: it is fixed once the six-month window closes. A subject on a constant
+  daily dose D mg has about `D * 182.6 / 1000` g.'
+gloss: canonical for cumulative clozapine dose achieved over the first six months
+  of treatment
+section: Inflammation markers

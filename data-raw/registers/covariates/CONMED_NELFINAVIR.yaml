@@ -1,0 +1,23 @@
+names:
+- CONMED_NELFINAVIR
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving nelfinavir (NFV; an HIV-1 protease inhibitor,
+  given unboosted) as part of an antiretroviral regimen during the PK observation
+  period, 0 = no concomitant nelfinavir. Nelfinavir is a CYP3A4 inhibitor (weaker
+  than ritonavir-boosted regimens), so the indicator flags reduced CYP3A4-mediated
+  clearance of a co-administered substrate. Time-fixed when the ART regimen is stable
+  across the analysis window.
+reference_category: 0 (no concomitant nelfinavir).
+source_aliases:
+- alias: NFV
+  note: '`NFV` -- standard 3-letter HIV abbreviation; same orientation, no value transformation.'
+  from: bullet
+example_models: Francis_2021_medroxyprogesterone.R
+notes: 'Follows the `CONMED_<INN>` pattern with the full INN spelling (as `CONMED_LOPINAVIR`,
+  `CONMED_ATAZANAVIR`) rather than the 3-letter abbreviation, keeping the `CONMED_`
+  namespace unambiguous. General scope: the reference (no nelfinavir) does not depend
+  on the source paper''s comparator regimen.'
+gloss: canonical for concomitant nelfinavir coadministration indicator
+section: Concomitant / prior medication

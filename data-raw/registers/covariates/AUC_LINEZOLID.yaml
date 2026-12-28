@@ -1,0 +1,27 @@
+names:
+- AUC_LINEZOLID
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Free (unbound) linezolid area under the concentration-time curve over
+  0-24 h (AUC0-24), supplied as a static exposure column to an exposure-response model
+  that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber
+  central compartment, which contains no protein and was run to mimic the 4 h human
+  half-life and the 3.3-fold epithelial-lining-fluid penetration of linezolid; the
+  model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units:
+  Document per-model via `covariateData[[AUC_LINEZOLID]]$units`.'
+example_models: Srivastava_2017_linezolid_hfs_aucmic.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid Emax
+  term vanishes and the burden equals the drug-free value. Founding-model exposures:
+  AUC0-24/MIC 5.08-326.13 against an MIC of 1 mg/L (so 5.08-326.13 mg*h/L). Member
+  of the `AUC_<DRUG>` family; INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC
+  form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because
+  the source reports the challenge-strain MIC (1 mg/L). The founding exposure is a
+  FREE epithelial-lining-fluid-equivalent AUC, not a total serum AUC: `Srivastava_2017_linezolid.R`
+  converts a patient serum exposure with the paper''s ELF:serum ratio 3.29 and fraction
+  unbound 0.7 (its `Celf` output), and a model that supplies a total serum AUC here
+  would overstate efficacy about 2.3-fold. A total plasma linezolid AUC0-24 has its
+  own canonical, `AUC_LINEZOLID_TOTAL`.'
+gloss: canonical for free linezolid AUC over 0-24 h, as the numerator of the AUC0-24/MIC
+  index
+section: Drug exposure metrics
