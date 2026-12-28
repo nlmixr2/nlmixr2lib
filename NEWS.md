@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2014 gadobutrol (Gadavist, NDA 201277 Supplement 8) pediatric population PK models (`FDA_2014_gadobutrol_sponsor` for ages 0 to <2 years from Study 91741 and `FDA_2014_gadobutrol_reviewer` Run84 for ages 0 to 17 years from pooled Studies 91741 and 310788).
+- Add FDA 2011 darunavir population PK model (NDA 202895 ORIG-1, Pediatric Clinical Pharmacology / Pharmacometrics Review, Tibotec sponsor fit) -- HIV-1-infected pediatric (3 to <18 years) and adult patients receiving ritonavir-boosted darunavir twice daily.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

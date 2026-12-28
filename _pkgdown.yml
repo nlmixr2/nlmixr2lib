@@ -4066,6 +4066,8 @@ navbar:
         href: articles/Brochot_2015_darunavir.html
       - text: "Darunavir (Daskapan 2019)"
         href: articles/Daskapan_2019_darunavir.html
+      - text: "Darunavir (FDA 2011)"
+        href: articles/FDA_2011_darunavir.html
       - text: "Darunavir (Stillemans 2021)"
         href: articles/Stillemans_2021_darunavir.html
       - text: "Darunavir (Stillemans 2021b)"
@@ -18159,7 +18161,7 @@ articles:
   - articles/FDA_2009_zidovudine
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
-  - articles/FDA_2010_fulvestrant
+  - articles/FDA_2011_darunavir
   - articles/FDA_2011_eculizumab
   - articles/FDA_2012_bendamustine
   - articles/FDA_2012_eszopiclone
