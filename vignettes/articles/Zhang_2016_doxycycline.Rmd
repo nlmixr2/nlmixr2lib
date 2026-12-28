@@ -158,8 +158,8 @@ ggplot(sim_pk, aes(time, Cc, colour = factor(paste0(mult, " x MIC"),
 ## PKNCA
 
 ```{r pknca}
+stopifnot(all(is.finite(sim_pk$Cc)))
 sim_nca <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::rename(treatment = arm) |>
   dplyr::select(id, time, Cc, treatment)
 stopifnot(any(sim_nca$time == 0))

@@ -1,0 +1,13 @@
+names:
+- prob_sfclinrem
+role: Probability (0..1) that a patient with inflammatory bowel disease is in clinical
+  remission AND has been free of corticosteroids for a defined period, in a static
+  landmark exposure-response logistic model.
+example_models: PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the remission definition and the steroid-free window per model.** A strict subset
+  of `prob_clinrem` at the same landmark, so its rate cannot exceed the clinical-remission
+  rate in the same population; the steroid-free requirement makes it sensitive to
+  the trial's corticosteroid-taper rules as well as to drug effect.
+gloss: canonical steroid-free clinical-remission probability output
+section: Paper-specific PD-endpoint output states

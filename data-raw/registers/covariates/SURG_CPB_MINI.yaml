@@ -1,0 +1,25 @@
+names:
+- SURG_CPB_MINI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's cardiac operation was performed on a minimally invasive
+  extracorporeal circulation (MiECC) system -- a closed circuit with a centrifugal
+  pump, reduced priming volume and tubing length, no blood-air contact and separation
+  of shed blood; 0 = off-pump surgery, or surgery on standard extracorporeal circulation
+  (`SURG_CPB_STD`). Subject-level and time-fixed, with the same value on every record
+  of the subject.
+reference_category: 0 (off-pump surgery when `SURG_CPB_STD` is also 0).
+source_aliases:
+- alias: MiECC
+  note: '`MiECC` / `MECC` -- used in `Santavy_2022_cefazolin.R` (Santavy 2022 Table
+    2 row `beta_Vd2_MiECC`; the footnote equation writes the indicator as `MECC`;
+    same orientation, no value transformation).'
+  from: bullet
+example_models: Santavy_2022_cefazolin.R
+notes: Mutually exclusive with `SURG_CPB_STD`; see that entry for the distinction
+  from the `CPB_` phase windows, `T_CPB` and the ECMO family. Record the circuit hardware
+  and temperature management in `covariateData[[SURG_CPB_MINI]]$notes`.
+gloss: canonical for cardiac surgery performed on minimally invasive extracorporeal
+  circulation (MiECC)
+section: Surgical history / disease state

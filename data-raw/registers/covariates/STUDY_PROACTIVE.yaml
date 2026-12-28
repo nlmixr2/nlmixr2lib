@@ -1,0 +1,42 @@
+names:
+- STUDY_PROACTIVE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in PROACTIVE (NCT05078671), the randomised cross-over
+  trial of reduced-dose olaparib 100 mg twice daily boosted with cobicistat 150 mg
+  twice daily against olaparib 300 mg twice daily monotherapy in patients with solid
+  tumours; 0 = subject enrolled in one of the other three cobicistat studies pooled
+  into the same analysis (DATE-4, PANNA or PRACTICAL, all cobicistat 150 mg once daily).
+  Subject-level (time-fixed).
+reference_category: 0, which pools DATE-4 (healthy volunteers boosting atazanavir),
+  PANNA (postpartum women with HIV boosting elvitegravir) and PRACTICAL (rheumatoid
+  arthritis, boosting tofacitinib) into a single reference stratum.
+source_aliases:
+- alias: OLAP
+  note: '`OLAP` -- the NONMEM data item in Overbeek 2025 Online Resource Material
+    1 (`$INPUT ID TIME EVID DV AMT WEIGHT ELVI ATAZ TOFA OLAP MDV CMT DROP II SS`),
+    applied as `CLINT=(THETA(3)*VL)*(THETA(4)**OLAP)*EXP(ETA(4))`.'
+  from: bullet
+- alias: PROACTIVE
+  note: '`PROACTIVE` -- the study acronym used in Overbeek 2025 Table 1, Fig. 2 and
+    Fig. 3.'
+  from: bullet
+example_models: Overbeek_2025_cobicistat.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family, named
+  for the trial acronym in keeping with `STUDY_NOVA` / `STUDY_QUADRA` / `STUDY_ODYSSEY`.
+  Overbeek 2025 tested a binary indicator for each of its four studies on both prehepatic
+  bioavailability and intrinsic clearance (Eq 7); all four improved the fit univariately
+  and this one was retained. **Read it as a cohort effect, not as a drug-drug interaction.**
+  Although Table 2 labels the coefficient `CLint-olaparib` and the data item is named
+  `OLAP`, the paper's Discussion attributes the higher intrinsic clearance to selection
+  of a population with relatively high CYP3A activity -- the same patients had unusually
+  low olaparib exposure at the standard dose -- and the indicator is simultaneously
+  confounded with the twice-daily cobicistat regimen and the solid-tumour population.
+  A model needing a genuine "olaparib is coadministered" perpetrator flag should use
+  a `CONMED_<INN>` column instead; the sibling model `Overbeek_2025_olaparib.R` uses
+  [[CONMED_COBICISTAT]] for the reciprocal effect of cobicistat on olaparib, which
+  *is* a drug-drug interaction. The two columns are therefore not mirror images of
+  one another and must not be collapsed.
+gloss: canonical for the PROACTIVE olaparib-boosting trial cohort indicator
+section: Molecule-level physicochemical / developability attributes

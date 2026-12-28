@@ -1,0 +1,15 @@
+names:
+- FORM_RIFAMPICIN_RCIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = rifampicin given as R-Cin, the rifampicin-only oral suspension (100
+  mg/5 mL, Aspen Pharmacare, South Africa); 0 = any other rifampicin formulation.
+  Per-dose (or per-subject) binary indicator.
+reference_category: 0 (all other rifampicin formulations pooled).
+example_models: Galileya_2023_rifampicin.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Used by 59
+  of 180 DATiC children (Galileya 2023 Table 2); the lower bioavailability confirms
+  an earlier DATiC finding (Denti 2022).
+gloss: canonical for the R-Cin rifampicin-only suspension indicator
+section: Formulation / assay / study

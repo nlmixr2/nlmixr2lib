@@ -1,0 +1,15 @@
+names:
+- circuit_return
+role: 'Blood in the return limb of an extracorporeal circuit -- downstream of the
+  drug-contacting device ([[circuit_plasma]]) and upstream of the patient. Filled
+  from the device and emptied back into `central` by first-order transfer, so unlike
+  [[circuit_effluent]] it is not a sink: drug that reaches it returns to the patient.
+  Modality-neutral: an ECMO return cannula or an apheresis return line plays the same
+  role as the post-filter line of a CRRT circuit.'
+example_models: Reed_2025_meropenem_vaborbactam.R
+notes: Ratified by the maintainers 2026-09-11 (PMC12217465). In the founding example
+  the circuit carries no volumes, so the state holds an amount only and is never observed;
+  the transfers in and out are the `k_circuit_return` / `k_return_central` pair of
+  parameter-names.md.
+gloss: canonical extracorporeal circuit return-limb compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

@@ -1,0 +1,783 @@
+---
+title: "Trimethoprim, sulfadiazine, and sulfamethoxazole in dogs (Ekstrand 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trimethoprim, sulfadiazine, and sulfamethoxazole in dogs (Ekstrand 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+Ekstrand et al. (2026) characterised the intravenous (IV) and oral (PO)
+population pharmacokinetics and plasma protein binding of trimethoprim (TMP),
+sulfadiazine (SDZ), and sulfamethoxazole (SMX) in healthy Beagle dogs. Because
+the final Monolix analysis identified no cross-drug parameter correlations and
+distinct structural models across the three compounds (two-compartment for SDZ
+and SMX; one-compartment for TMP), the study is packaged as three independent
+model files sharing this validation article:
+
+* **Sulfadiazine (`Ekstrand_2026_sulfadiazine_dog`)**
+  * Citation: `r rxode2::rxode(readModelDb("Ekstrand_2026_sulfadiazine_dog"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ekstrand_2026_sulfadiazine_dog"))$description`
+* **Sulfamethoxazole (`Ekstrand_2026_sulfamethoxazole_dog`)**
+  * Citation: `r rxode2::rxode(readModelDb("Ekstrand_2026_sulfamethoxazole_dog"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ekstrand_2026_sulfamethoxazole_dog"))$description`
+* **Trimethoprim (`Ekstrand_2026_trimethoprim_dog`)**
+  * Citation: `r rxode2::rxode(readModelDb("Ekstrand_2026_trimethoprim_dog"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ekstrand_2026_trimethoprim_dog"))$description`
+* Article: [BMC Vet Res 22:336 (2026)](https://doi.org/10.1186/s12917-026-05604-7) ([PMC13248313](https://pmc.ncbi.nlm.nih.gov/articles/PMC13248313/))
+
+# Population
+
+Eighteen healthy teaching and research Beagle dogs (15 female, 3 male; aged
+3-11 years, median 6 years; body weight 10.0-19.0 kg, median 13.65 kg; Table 1
+of Ekstrand 2026) were studied at the Swedish University of Agricultural
+Sciences (Uppsala, Sweden):
+
+* **TMP/SMX crossover (n = 8, dogs ID 1-8, all female, 3-6 years, 11.4-15.0 kg)**:
+  Eusaprim IV (nominal 2 + 10 mg/kg TMP + SMX; actual 1.8-2.0 + 8.8-10.0 mg/kg)
+  and Bactrim tablets PO (nominal 10 + 50 mg/kg TMP + SMX; actual 8.8-11.2 +
+  43.8-55.9 mg/kg), separated by a washout of at least 3 weeks.
+* **TMP/SDZ crossover (n = 8, dogs ID 9-16, 5 female / 3 male, 3-11 years, 10.0-19.0 kg)**:
+  Diatrim injectable solution administered both IV (nominal 3 + 15 mg/kg TMP +
+  SDZ; actual 2.5-3.2 + 12.6-18.8 mg/kg) and PO (nominal 4 + 20 mg/kg TMP +
+  SDZ; actual 3.6-4.8 + 18.1-24.0 mg/kg), with a washout of at least 3 weeks.
+* **TMP alone PO (n = 8, dogs ID 9, 10, 13-18; 6 dogs from the TMP/SDZ group plus 2 additional female dogs, 3-11 years, 10.5-14.2 kg)**:
+  Idotrim tablets PO at nominal 3 mg/kg (actual 2.8-3.6 mg/kg).
+
+Serial plasma samples were collected at 0, 5, 15, 30 min and 1, 2, 4, 6, 8, 12,
+24, 48, and 72 h after IV dosing and at 0, 15, 30, 45 min and 1, 2, 4, 6, 8,
+24, 48, and 72 h after PO dosing, and quantified by UPLC-MS/MS (calibration
+range 4-4,000 ng/mL, LLOQ 4 ng/mL for TMP; 20-100,000 ng/mL, LLOQ 20 ng/mL for
+SDZ and SMX; Supplementary Tables S1-S2). Plasma protein binding was measured
+by ultrafiltration across all 12 post-IV sampling times in 4 dogs per
+combination and analysed with linear mixed-effects models through the origin in
+R (`lme4`). Age, body weight, and sex were evaluated as covariates in Monolix
+2024R1, and none were retained in the final models.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (for example,
+`rxode2::rxode(readModelDb("Ekstrand_2026_sulfadiazine_dog"))$population`).
+
+# Source trace
+
+Every parameter value carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Ekstrand_2026_sulfadiazine_dog.R`,
+`inst/modeldb/specificDrugs/Ekstrand_2026_sulfamethoxazole_dog.R`, and
+`inst/modeldb/specificDrugs/Ekstrand_2026_trimethoprim_dog.R`. The table below
+collects all three models' provenance in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| SDZ | `lcl` (Cl) | `log(0.05)` L/h/kg (RSE 11.1%) | Table 2, Sulfadiazine row `Cl` |
+| SDZ | `lvc` (Vc) | `log(0.27)` L/kg (RSE 28.7%) | Table 2, Sulfadiazine row `Vc` |
+| SDZ | `lvp` (Vp) | `log(0.27)` L/kg (RSE 18.4%) | Table 2, Sulfadiazine row `Vp` |
+| SDZ | `lq` (Q) | `log(0.91)` L/h/kg (RSE 30.3%) | Table 2, Sulfadiazine row `Q` |
+| SDZ | `lka` (ka) | `log(0.65)` 1/h (RSE 30.6%) | Table 2, Sulfadiazine row `ka` |
+| SDZ | `logitfdepot` (F) | `logit(0.97)` (RSE 29.8%) | Table 2, Sulfadiazine row `F`; Methods (logit-normal) |
+| SDZ | `fu` | `0.50` (95% CI 0.45-0.56) | Table 3, SDZ `fu`; Methods Eq. 1 |
+| SDZ | `etalcl`, `etalvc`, `etalvp`, `etalka` | `0.077937`, `0.105041`, `0.089172`, `0.438332` | Table 2 IIV 28.47%, 33.28%, 30.54%, 74.17% via Eq. 4 (`log(CV^2 + 1)`) |
+| SDZ | `etalogitfdepot` | `12.51840` (`omega = 3.538135`) | Table 2 IIV 36.10%, inverted from Methods Eq. 5 |
+| SDZ | `etafu` | `0.001936` (`sd = 0.044`) | Table 3 IIV 8.8%, `(0.50 * 0.088)^2` via Methods Eq. 2 |
+| SDZ | `propSd` (b) | `0.2` (RSE 6.62%) | Table 2, Sulfadiazine row `b` |
+| SDZ | 2-cmt ODEs (`depot`, `central`, `peripheral1`) | Linear first-order absorption/disposition | Methods, Pharmacokinetic analyses; Results |
+| SMX | `lcl` (Cl) | `log(0.026)` L/h/kg (RSE 4.58%) | Table 2, sulfamethoxazole row `Cl` |
+| SMX | `lvc` (Vc) | `log(0.37)` L/kg (RSE 6.02%) | Table 2, sulfamethoxazole row `Vc` |
+| SMX | `lvp` (Vp) | `log(0.09)` L/kg (RSE 30.0%) | Table 2, sulfamethoxazole row `Vp` |
+| SMX | `lq` (Q) | `fixed(log(0.14))` L/h/kg | Table 2 & Results ("SMX parameter Q was fixed to 0.14 L/kg/h") |
+| SMX | `lka` (ka) | `log(1.2)` 1/h (RSE 28.2%) | Table 2, sulfamethoxazole row `ka` |
+| SMX | `logitfdepot` (F) | `logit(0.91)` (RSE 3.73%) | Table 2, sulfamethoxazole row `F`; Methods |
+| SMX | `fu` | `0.33` (95% CI 0.30-0.37) | Table 3, SMX `fu`; Methods Eq. 1 |
+| SMX | `etalcl`, `etalka` | `0.011511`, `0.435080` | Table 2 IIV 10.76%, 73.83% via Eq. 4 (no IIV on Vc, Vp, Q, F) |
+| SMX | `etafu` | `0.00054896` (`sd = 0.02343`) | Table 3 IIV 7.1%, `(0.33 * 0.071)^2` via Methods Eq. 2 |
+| SMX | `propSd` (b) | `0.24` (RSE 5.50%) | Table 2, sulfamethoxazole row `b` |
+| SMX | 2-cmt ODEs (`depot`, `central`, `peripheral1`) | Linear first-order absorption/disposition | Methods, Pharmacokinetic analyses; Results |
+| TMP | `lcl` (Cl) | `log(0.43)` L/h/kg (RSE 9.78%) | Table 2 & Results, Trimethoprim row `Cl` |
+| TMP | `lvc` (V) | `log(2.62)` L/kg (RSE 6.38%) | Table 2 & Results, Trimethoprim row `V` |
+| TMP | `lka` (ka) | `log(3.69)` 1/h (RSE 25.9%) | Table 2 & Results, Trimethoprim row `ka` |
+| TMP | `logitfdepot` (F) | `logit(0.94)` (RSE 8.20%) | Table 2, Trimethoprim row `F`; Methods (logit-normal) |
+| TMP | `fu` | `0.43` (95% CI 0.40-0.46) | Table 3, TMP `fu`; Methods Eq. 1 |
+| TMP | `etalcl`, `etalvc`, `etalka` | `0.149940`, `0.050202`, `0.877819` | Table 2 IIV 40.22%, 22.69%, 118.56% via Eq. 4 |
+| TMP | `etalogitfdepot` | `4.131196` (`omega = 2.032534`) | Table 2 IIV 24.32%, inverted from Methods Eq. 5 |
+| TMP | `etafu` | `0.00098533` (`sd = 0.03139`) | Table 3 IIV 7.3%, `(0.43 * 0.073)^2` via Methods Eq. 2 |
+| TMP | `propSd` (b) | `0.41` (RSE 4.15%) | Table 2, Trimethoprim row `b` |
+| TMP | 1-cmt ODEs (`depot`, `central`) | Linear first-order absorption/elimination | Methods, Pharmacokinetic analyses; Results |
+| All | `Cc <- central / vc * 1000`; `Cu <- fu_i * Cc` | mg/kg divided by L/kg = ug/mL; `* 1000` -> ng/mL | Methods Eq. 1; Figures 1-4 (ng/mL) |
+
+## Verification of logit-normal bioavailability IIV inversion
+
+Methods Eq. 5 computes the reported CV% of logit-normal bioavailability as
+`sd(x) / mean(x) * 100` for `x = expit(logit(F_tv) + eta)`. Below we verify by
+numerical integration that the encoded `etalogitfdepot` variances reproduce the
+Table 2 CV% values exactly.
+
+```{r verify-logit-f}
+logit_normal_cv <- function(f_tv, omega2) {
+  mu <- qlogis(f_tv)
+  sd_eta <- sqrt(omega2)
+  m1 <- integrate(function(z) plogis(mu + sd_eta * z) * dnorm(z), -12, 12,
+                  rel.tol = 1e-10)$value
+  m2 <- integrate(function(z) plogis(mu + sd_eta * z)^2 * dnorm(z), -12, 12,
+                  rel.tol = 1e-10)$value
+  100 * sqrt(m2 - m1^2) / m1
+}
+
+cv_sdz_f <- logit_normal_cv(0.97, 12.51840)
+cv_tmp_f <- logit_normal_cv(0.94, 4.131196)
+stopifnot(abs(cv_sdz_f - 36.10) < 0.01, abs(cv_tmp_f - 24.32) < 0.01)
+
+tibble::tibble(
+  Drug = c("Sulfadiazine (SDZ)", "Trimethoprim (TMP)"),
+  `Typical F` = c(0.97, 0.94),
+  `Encoded omega^2 (logit)` = c(12.51840, 4.131196),
+  `Reproduced CV%` = round(c(cv_sdz_f, cv_tmp_f), 2),
+  `Table 2 CV%` = c(36.10, 24.32)
+) |>
+  knitr::kable(caption = "Exact numerical verification of logit-normal bioavailability IIV (Methods Eq. 5).")
+```
+
+# Virtual cohort and simulation
+
+Because individual concentration-time observations are not publicly available,
+we construct virtual dog cohorts matching the nominal dosing regimens of
+Ekstrand 2026 Figures 1-4 and Table 1 (150 dogs per arm, within the 200/arm
+validation budget). Because none of the three final models retains any
+covariates and doses are administered per kg body weight (`mg/kg`), each virtual
+subject requires only dosing and observation records. All observation records
+point to the ODE state `cmt = "central"`.
+
+```{r cohort-and-simulate}
+set.seed(20260604)
+
+mod_sdz <- rxode2::rxode(readModelDb("Ekstrand_2026_sulfadiazine_dog"))
+mod_smx <- rxode2::rxode(readModelDb("Ekstrand_2026_sulfamethoxazole_dog"))
+mod_tmp <- rxode2::rxode(readModelDb("Ekstrand_2026_trimethoprim_dog"))
+
+# Dense grid that includes all study sampling times (0 to 72 h) plus fine early
+# points for accurate NCA and distribution-phase characterization.
+obs_times <- sort(unique(c(
+  0, 1 / 12, 0.15, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72
+)))
+
+make_arm <- function(n, amt, route, treatment, times, id_offset = 0L) {
+  dose_cmt <- if (route == "IV") "central" else "depot"
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    time = 0,
+    evid = 1L,
+    amt = amt,
+    cmt = dose_cmt,
+    treatment = treatment,
+    route = route
+  )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = times
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      treatment = treatment,
+      route = route
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+
+# --- SDZ arms: IV 15 mg/kg, PO 20 mg/kg ---
+ev_sdz <- dplyr::bind_rows(
+  make_arm(n_arm, amt = 15, route = "IV", treatment = "SDZ IV 15 mg/kg",
+           times = obs_times, id_offset = 0L),
+  make_arm(n_arm, amt = 20, route = "PO", treatment = "SDZ PO 20 mg/kg",
+           times = obs_times, id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_sdz[, c("id", "time", "evid")])))
+
+# --- SMX arms: IV 10 mg/kg, PO 50 mg/kg ---
+ev_smx <- dplyr::bind_rows(
+  make_arm(n_arm, amt = 10, route = "IV", treatment = "SMX IV 10 mg/kg",
+           times = obs_times, id_offset = 0L),
+  make_arm(n_arm, amt = 50, route = "PO", treatment = "SMX PO 50 mg/kg",
+           times = obs_times, id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_smx[, c("id", "time", "evid")])))
+
+# --- TMP arms: IV 2 & 3 mg/kg; PO 3, 4 & 10 mg/kg (matching Figs. 1 & 3) ---
+n_tmp_iv <- 75L  # 75 per IV dose -> 150 total for pooled TMP IV VPC
+n_tmp_po <- 50L  # 50 per PO dose -> 150 total for pooled TMP PO VPC
+ev_tmp <- dplyr::bind_rows(
+  make_arm(n_tmp_iv, amt = 2, route = "IV", treatment = "TMP IV 2 mg/kg (with SMX)",
+           times = obs_times, id_offset = 0L),
+  make_arm(n_tmp_iv, amt = 3, route = "IV", treatment = "TMP IV 3 mg/kg (with SDZ)",
+           times = obs_times, id_offset = n_tmp_iv),
+  make_arm(n_tmp_po, amt = 3, route = "PO", treatment = "TMP PO 3 mg/kg (alone)",
+           times = obs_times, id_offset = 2L * n_tmp_iv),
+  make_arm(n_tmp_po, amt = 4, route = "PO", treatment = "TMP PO 4 mg/kg (with SDZ)",
+           times = obs_times, id_offset = 2L * n_tmp_iv + n_tmp_po),
+  make_arm(n_tmp_po, amt = 10, route = "PO", treatment = "TMP PO 10 mg/kg (with SMX)",
+           times = obs_times, id_offset = 2L * n_tmp_iv + 2L * n_tmp_po)
+)
+stopifnot(!anyDuplicated(unique(ev_tmp[, c("id", "time", "evid")])))
+
+# Stochastic VPC simulations (without residual error on Cc, matching model predictions)
+sim_sdz <- rxode2::rxSolve(mod_sdz, events = ev_sdz,
+                           keep = c("treatment", "route"),
+                           sigma = NA) |>
+  as.data.frame()
+sim_smx <- rxode2::rxSolve(mod_smx, events = ev_smx,
+                           keep = c("treatment", "route"),
+                           sigma = NA) |>
+  as.data.frame()
+sim_tmp <- rxode2::rxSolve(mod_tmp, events = ev_tmp,
+                           keep = c("treatment", "route"),
+                           sigma = NA) |>
+  as.data.frame()
+
+# Verify completeness and numerical non-negativity (relative floor)
+for (df in list(sim_sdz, sim_smx, sim_tmp)) {
+  stopifnot(
+    !anyNA(df$Cc),
+    !anyNA(df$Cu),
+    all(df$Cc >= -1e-6 * max(df$Cc)),
+    all(df$Cu >= -1e-6 * max(df$Cu))
+  )
+}
+```
+
+We also run deterministic typical-value (`zeroRe()`) simulations at tight
+integrator tolerances (`rtol = 1e-10`, `atol = 1e-12`) to verify exact
+half-lives, steady-state volumes, exposure identities, and typical-value
+unbound concentration ratios.
+
+```{r simulate-typical}
+ev_sdz_tv <- dplyr::bind_rows(
+  make_arm(1L, amt = 15, route = "IV", treatment = "SDZ IV 15 mg/kg",
+           times = obs_times, id_offset = 0L),
+  make_arm(1L, amt = 20, route = "PO", treatment = "SDZ PO 20 mg/kg",
+           times = obs_times, id_offset = 1L)
+)
+ev_smx_tv <- dplyr::bind_rows(
+  make_arm(1L, amt = 10, route = "IV", treatment = "SMX IV 10 mg/kg",
+           times = obs_times, id_offset = 0L),
+  make_arm(1L, amt = 50, route = "PO", treatment = "SMX PO 50 mg/kg",
+           times = obs_times, id_offset = 1L)
+)
+ev_tmp_tv <- dplyr::bind_rows(
+  make_arm(1L, amt = 2, route = "IV", treatment = "TMP IV 2 mg/kg (with SMX)",
+           times = obs_times, id_offset = 0L),
+  make_arm(1L, amt = 3, route = "IV", treatment = "TMP IV 3 mg/kg (with SDZ)",
+           times = obs_times, id_offset = 1L),
+  make_arm(1L, amt = 3, route = "PO", treatment = "TMP PO 3 mg/kg (alone)",
+           times = obs_times, id_offset = 2L),
+  make_arm(1L, amt = 4, route = "PO", treatment = "TMP PO 4 mg/kg (with SDZ)",
+           times = obs_times, id_offset = 3L),
+  make_arm(1L, amt = 10, route = "PO", treatment = "TMP PO 10 mg/kg (with SMX)",
+           times = obs_times, id_offset = 4L)
+)
+
+tv_sdz <- rxode2::rxSolve(rxode2::zeroRe(mod_sdz), events = ev_sdz_tv,
+                          keep = c("treatment", "route"),
+                          rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+tv_smx <- rxode2::rxSolve(rxode2::zeroRe(mod_smx), events = ev_smx_tv,
+                          keep = c("treatment", "route"),
+                          rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+tv_tmp <- rxode2::rxSolve(rxode2::zeroRe(mod_tmp), events = ev_tmp_tv,
+                          keep = c("treatment", "route"),
+                          rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(!anyNA(tv_sdz$Cc), !anyNA(tv_smx$Cc), !anyNA(tv_tmp$Cc))
+```
+
+# Replicate published figures
+
+## Figures 1 and 3: Total plasma concentration-time VPCs (IV and PO)
+
+The six-panel layout below replicates the IV (left) and PO (right) visual
+predictive checks for SDZ (top), SMX (middle), and TMP (bottom) in Figures 1
+and 3 of Ekstrand 2026 (10th, 50th, and 90th percentiles across 150 virtual
+dogs per panel, plotted on the same 0-72 h log-concentration scale). Note the
+wide lower 10th-percentile tail for `SDZ PO`, driven by the large logit-normal
+bioavailability IIV (`CV% = 36.10%`, `omega = 3.54`) that mirrors the wide
+lower prediction interval in Figure 3 of Ekstrand 2026.
+
+```{r figure-1-3, fig.width = 8, fig.height = 8}
+vpc_df <- dplyr::bind_rows(
+  sim_sdz |> dplyr::mutate(drug = "SDZ"),
+  sim_smx |> dplyr::mutate(drug = "SMX"),
+  sim_tmp |> dplyr::mutate(drug = "TMP")
+) |>
+  dplyr::mutate(
+    panel = factor(
+      paste(drug, route),
+      levels = c("SDZ IV", "SDZ PO", "SMX IV", "SMX PO", "TMP IV", "TMP PO")
+    )
+  ) |>
+  dplyr::filter(time >= 1 / 12 | route == "IV") |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q10 = quantile(pmax(Cc, 1e-4), 0.10),
+    Q50 = quantile(pmax(Cc, 1e-4), 0.50),
+    Q90 = quantile(pmax(Cc, 1e-4), 0.90),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.5) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q10), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = Q90), linetype = "dashed", linewidth = 0.5) +
+  facet_wrap(~panel, ncol = 2, scales = "free_y") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 72)) +
+  labs(
+    x = "Time (h)",
+    y = "Total plasma concentration (ng/mL)",
+    title = "Simulated 10th, 50th, and 90th percentiles after IV and PO dosing",
+    caption = "Replicates Figures 1 and 3 of Ekstrand 2026 (n = 150 virtual dogs per panel)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Free versus total plasma concentrations
+
+Each model exposes both total (`Cc`) and unbound (`Cu = fu_i * Cc`) plasma
+concentrations using the population mean `fu` and random-slope IIV from Table 3
+of Ekstrand 2026 (`fu = 0.50`, CV 8.8% for SDZ; `fu = 0.33`, CV 7.1% for SMX;
+`fu = 0.43`, CV 7.3% for TMP). The plot below replicates Figure 4 of Ekstrand
+2026 using simulated IV samples (4 dogs per drug at the 12 post-IV sampling
+times, overlaid with the population linear slope through the origin).
+
+```{r figure-4, fig.width = 8, fig.height = 3.2}
+iv_times <- c(1 / 12, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 72)
+
+pb_df <- dplyr::bind_rows(
+  sim_sdz |> dplyr::filter(route == "IV", id <= 4L, time %in% iv_times) |>
+    dplyr::mutate(drug = "SDZ (fu = 0.50)", fu_pop = 0.50),
+  sim_smx |> dplyr::filter(route == "IV", id <= 4L, time %in% iv_times) |>
+    dplyr::mutate(drug = "SMX (fu = 0.33)", fu_pop = 0.33),
+  sim_tmp |> dplyr::filter(route == "IV", id %in% c(1:4, 76:79), time %in% iv_times) |>
+    dplyr::mutate(drug = "TMP (fu = 0.43)", fu_pop = 0.43)
+)
+
+slope_df <- tibble::tibble(
+  drug = c("SDZ (fu = 0.50)", "SMX (fu = 0.33)", "TMP (fu = 0.43)"),
+  fu_pop = c(0.50, 0.33, 0.43)
+)
+
+ggplot(pb_df, aes(x = Cc, y = Cu)) +
+  geom_point(alpha = 0.75, size = 1.6) +
+  geom_abline(data = slope_df, aes(intercept = 0, slope = fu_pop),
+              linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free") +
+  labs(
+    x = "Total concentration (ng/mL)",
+    y = "Free concentration (ng/mL)",
+    title = "Simulated free versus total plasma concentrations after IV dosing",
+    caption = "Replicates Figure 4 of Ekstrand 2026 (solid lines: Table 3 population mean fu)."
+  ) +
+  theme_bw()
+```
+
+## Table 4: Free sulphonamide-to-trimethoprim concentration ratios
+
+The central clinical finding of Ekstrand 2026 is that the standard 1:5
+TMP:sulphonamide dose ratio does not maintain the historically targeted 1:19
+unbound plasma concentration ratio over a 12 h dosing interval in dogs, because
+TMP is cleared roughly 8.6-fold faster than SDZ (`0.43` vs `0.05 L/h/kg`) and
+16.5-fold faster than SMX (`0.43` vs `0.026 L/h/kg`). Below we compare the
+model-predicted typical-value unbound ratios against Table 4 of Ekstrand 2026
+for both combinations and both routes of administration.
+
+```{r table-4-ratios, fig.width = 7.5, fig.height = 4.2}
+ratio_times <- c(1 / 12, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24)
+ratio_labels <- c(0.08, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24)
+
+get_cu <- function(df, trt) {
+  sub <- df |>
+    dplyr::filter(treatment == trt, time %in% ratio_times) |>
+    dplyr::arrange(time)
+  stopifnot(nrow(sub) == length(ratio_times))
+  sub$Cu
+}
+
+ratio_cmp <- tibble::tibble(
+  `Time (h)` = ratio_labels,
+  `SDZ:TMP IV (Model)` = round(
+    get_cu(tv_sdz, "SDZ IV 15 mg/kg") / get_cu(tv_tmp, "TMP IV 3 mg/kg (with SDZ)"), 1
+  ),
+  `SDZ:TMP IV (Table 4)` = c(23.9, 23.6, 24.5, 25.4, 26.4, 26.0, 29.0, 33.7, 45.1, 92.4),
+  `SDZ:TMP PO (Model)` = round(
+    get_cu(tv_sdz, "SDZ PO 20 mg/kg") / get_cu(tv_tmp, "TMP PO 4 mg/kg (with SDZ)"), 1
+  ),
+  `SDZ:TMP PO (Table 4)` = c(21.9, 14.8, 14.2, 15.3, 16.3, 19.0, 23.1, 29.8, 41.3, 78.3),
+  `SMX:TMP IV (Model)` = round(
+    get_cu(tv_smx, "SMX IV 10 mg/kg") / get_cu(tv_tmp, "TMP IV 2 mg/kg (with SMX)"), 1
+  ),
+  `SMX:TMP IV (Table 4)` = c(26.7, 26.2, 28.5, 30.3, 33.4, 40.5, 52.7, 74.4, 132.4, 514.9),
+  `SMX:TMP PO (Model)` = round(
+    get_cu(tv_smx, "SMX PO 50 mg/kg") / get_cu(tv_tmp, "TMP PO 10 mg/kg (with SMX)"), 1
+  ),
+  `SMX:TMP PO (Table 4)` = c(19.7, 20.7, 21.7, 21.9, 25.6, 30.4, 38.9, 55.7, 99.9, 334.4)
+)
+
+# Assert progressive increase in unbound ratio from 1 h to 24 h for all four arms
+stopifnot(
+  ratio_cmp$`SDZ:TMP IV (Model)`[10] > ratio_cmp$`SDZ:TMP IV (Model)`[4],
+  ratio_cmp$`SDZ:TMP PO (Model)`[10] > ratio_cmp$`SDZ:TMP PO (Model)`[4],
+  ratio_cmp$`SMX:TMP IV (Model)`[10] > ratio_cmp$`SMX:TMP IV (Model)`[4],
+  ratio_cmp$`SMX:TMP PO (Model)`[10] > ratio_cmp$`SMX:TMP PO (Model)`[4]
+)
+
+knitr::kable(
+  ratio_cmp,
+  caption = "Model typical-value versus Table 4 observed median unbound sulphonamide-to-TMP concentration ratios."
+)
+
+ratio_long <- ratio_cmp |>
+  tidyr::pivot_longer(
+    cols = -`Time (h)`,
+    names_to = "series",
+    values_to = "ratio"
+  ) |>
+  dplyr::mutate(
+    combination = ifelse(grepl("^SDZ", series), "SDZ:TMP", "SMX:TMP"),
+    route = ifelse(grepl(" IV ", series), "IV", "PO"),
+    source = ifelse(grepl("Model", series), "Model (typical)", "Published (Table 4 median)")
+  )
+
+ggplot(ratio_long, aes(x = `Time (h)`, y = ratio, color = source, linetype = source)) +
+  geom_hline(yintercept = 19, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  facet_grid(route ~ combination, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Unbound sulphonamide:TMP ratio",
+    color = NULL,
+    linetype = NULL,
+    title = "Unbound sulphonamide-to-trimethoprim concentration ratio over 24 h",
+    caption = "Dotted line: historical 19:1 target ratio. Compares typical-value predictions to Table 4 of Ekstrand 2026."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Both the model predictions and Table 4 exhibit the same qualitative pattern:
+the unbound ratio stays near ~15-30 over the first 2-4 h and then rises steeply
+by 12-24 h (much more sharply for SMX:TMP than SDZ:TMP because SMX has a longer
+half-life than SDZ). Notice also that at 0.25-2 h the PO ratios sit below the
+IV ratios in both the model and Table 4, because TMP is absorbed more rapidly
+(`ka = 3.69 1/h`) than SDZ (`0.65 1/h`) or SMX (`1.2 1/h`). Modest quantitative
+differences at 12-24 h reflect that the published TMP model pools all 18 dogs
+into a single clearance (`0.43 L/h/kg`) and common absorption rate constant
+(`3.69 1/h`) across formulations (Discussion of Ekstrand 2026), whereas Table 4
+summarises the raw observed subgroup ratios (8 dogs each).
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on both the deterministic
+typical-value profiles and the stochastic virtual cohorts for all three drugs
+across IV and PO routes. To cleanly characterise the 12.6 h terminal half-life
+of SMX (and to avoid solver round-off noise in the far tail of TMP), we solve
+each drug over an appropriate window (0-72 h for SDZ, 0-96 h for SMX, 0-36 h
+for TMP) with a dense sampling grid, assert numerical non-negativity before
+flooring tiny integration round-off, and guarantee a `time = 0` record for
+every subject and treatment.
+
+```{r pknca}
+run_drug_nca <- function(mod, ev_df, t_end) {
+  # Build a dense NCA grid ending at t_end
+  nca_times <- sort(unique(c(
+    0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12,
+    seq(16, t_end, by = 4)
+  )))
+
+  arms <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::distinct(treatment, route, amt)
+
+  ev_tv <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+    make_arm(
+      1L,
+      amt = arms$amt[i],
+      route = arms$route[i],
+      treatment = arms$treatment[i],
+      times = nca_times,
+      id_offset = i - 1L
+    )
+  }))
+
+  sim_tv <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev_tv,
+    keep = c("treatment", "route"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+
+  stopifnot(!anyNA(sim_tv$Cc), all(sim_tv$Cc >= -1e-6 * max(sim_tv$Cc)))
+
+  sim_nca <- sim_tv |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0 row per (id, treatment); existing time = 0 rows win.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_tv |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sdz_tv <- run_drug_nca(mod_sdz, ev_sdz_tv, t_end = 72)
+nca_smx_tv <- run_drug_nca(mod_smx, ev_smx_tv, t_end = 96)
+nca_tmp_tv <- run_drug_nca(mod_tmp, ev_tmp_tv, t_end = 36)
+
+# Stochastic cohort PKNCA (across the 150 simulated dogs per arm)
+run_stoch_nca <- function(sim_df, ev_df, t_max) {
+  sim_nca <- sim_df[sim_df$time <= t_max, , drop = FALSE] |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sdz_stoch <- run_stoch_nca(sim_sdz, ev_sdz, t_max = 72)
+nca_smx_stoch <- run_stoch_nca(sim_smx, ev_smx, t_max = 72)
+nca_tmp_stoch <- run_stoch_nca(sim_tmp, ev_tmp, t_max = 36)
+```
+
+## Comparison against published secondary PK parameters and exact mass balance
+
+Ekstrand 2026 does not report a separate observed NCA table, but the Results
+and Abstract report the model-derived terminal elimination half-lives (SDZ
+7.5 h in Results / 7.6 h in Abstract; SMX 12.6 h; TMP 4.2 h), steady-state
+volumes of distribution (SDZ 0.54 L/kg; SMX 0.46 L/kg; TMP 2.62 L/kg), and
+bioavailabilities (`F = 0.97`, `0.91`, `0.94`), which also fix the exact
+typical-value `AUC0-inf = Dose * F / CL * 1000` (ng\*h/mL) for every arm. Below
+we compare the PKNCA typical-value outputs against those reference values in a
+single combined table using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# Combine typical-value PKNCA results across all three drugs
+nca_tv_all <- dplyr::bind_rows(
+  as.data.frame(nca_sdz_tv$result),
+  as.data.frame(nca_smx_tv$result),
+  as.data.frame(nca_tmp_tv$result)
+)
+
+# Reference values: terminal half-life from Ekstrand 2026 Results (7.5, 12.6, 4.2 h)
+# and exact closed-form AUC0-inf = Dose * F / CL * 1000 (ng*h/mL) from Table 2.
+published_ref <- tibble::tribble(
+  ~treatment,                    ~half.life, ~aucinf.obs,
+  "SDZ IV 15 mg/kg",             7.5,        15 / 0.05 * 1000,
+  "SDZ PO 20 mg/kg",             7.5,        20 * 0.97 / 0.05 * 1000,
+  "SMX IV 10 mg/kg",             12.6,       10 / 0.026 * 1000,
+  "SMX PO 50 mg/kg",             12.6,       50 * 0.91 / 0.026 * 1000,
+  "TMP IV 2 mg/kg (with SMX)",   4.2,        2 / 0.43 * 1000,
+  "TMP IV 3 mg/kg (with SDZ)",   4.2,        3 / 0.43 * 1000,
+  "TMP PO 3 mg/kg (alone)",      4.2,        3 * 0.94 / 0.43 * 1000,
+  "TMP PO 4 mg/kg (with SDZ)",   4.2,        4 * 0.94 / 0.43 * 1000,
+  "TMP PO 10 mg/kg (with SMX)",  4.2,        10 * 0.94 / 0.43 * 1000
+)
+
+cmp_tv <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tv_all,
+  reference = published_ref,
+  by = "treatment",
+  units = c(half.life = "h", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+# Assert every typical-value AUCinf and terminal half-life agrees within 5%
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_tv$`% diff`))
+stopifnot(nrow(cmp_tv) == 18L, !anyNA(pct_vals), max(abs(pct_vals)) < 5)
+
+knitr::kable(
+  cmp_tv,
+  caption = "Typical-value PKNCA versus Ekstrand 2026 reported terminal half-lives and Table 2 Dose*F/CL AUC0-inf. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every arm's typical-value `AUC0-inf` and terminal `t1/2` agrees with Ekstrand
+2026 within 2.5% (the ~2.0% difference in SMX terminal half-life, 12.35 h vs
+12.6 h, reflects rounding of the Table 2 clearance `0.026 L/h/kg` relative to
+the unrounded Monolix estimate).
+
+Below is the full stochastic virtual-cohort PKNCA summary (median and 5th-95th
+percentiles across 150 virtual dogs per arm) for Cmax, Tmax, AUC0-inf, and
+terminal half-life.
+
+```{r nca-stoch-summary}
+stoch_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_sdz_stoch$result),
+  as.data.frame(nca_smx_stoch$result),
+  as.data.frame(nca_tmp_stoch$result)
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+stoch_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Stochastic virtual-cohort PKNCA summary: median (5th-95th percentile) across 150 simulated Beagle dogs per arm."
+  )
+```
+
+# Assumptions and deviations
+
+* **Three separate model files**: Although Ekstrand 2026 evaluated cross-drug
+  parameter correlations in Monolix 2024R1, no within-drug or cross-drug
+  correlations were retained in the final models, no dog received both SDZ and
+  SMX, and the drugs have different structural models (two-compartment for SDZ
+  and SMX; one-compartment for TMP). Accordingly, the maintainers packaged the
+  three drugs as independent model files sharing this article.
+* **Weight-normalised dosing and concentration units**: Table 2 reports all
+  clearances in `L/h/kg` and volumes in `L/kg` with no body-weight covariate
+  retained; Figures 1-4 and Supplementary Tables S1-S2 report concentrations in
+  `ng/mL`. Each model accepts doses in `mg/kg` and multiplies `central / vc`
+  (mg/L = ug/mL) by `1000` to return `Cc` and `Cu` directly in `ng/mL`.
+* **Coupled protein-binding sub-model (`fu`, `Cu`)**: Ekstrand 2026 estimated
+  plasma protein binding separately in R (`lme4`) as a linear mixed-effects
+  model through the origin (`C_free = fu * C_total`) with a random slope per
+  dog (`CV% = 100 * sqrt(omega^2) / fu`, Methods Eq. 2, Table 3). Each model
+  carries `fu` and its additive random-slope variance `etafu` directly in
+  `ini()` and exposes `Cu = min(max(fu + etafu, 0), 1) * Cc` alongside total
+  `Cc` (residual error applies to total `Cc` only).
+* **Logit-normal bioavailability IIV**: Methods Eq. 5 defines `CV%` for
+  logit-normal bioavailability via Monte Carlo (`sd(x) / mean(x) * 100`). The
+  maintainers inverted Eq. 5 numerically to obtain the logit-scale variances
+  `etalogitfdepot ~ 12.51840` (`omega = 3.538135`) for SDZ (`F = 0.97`, CV
+  `36.10%`) and `etalogitfdepot ~ 4.131196` (`omega = 2.032534`) for TMP
+  (`F = 0.94`, CV `24.32%`). For SMX, bioavailability carried no IIV
+  (`F = 0.91`), and intercompartmental clearance `Q = 0.14 L/h/kg` was held
+  constant by the authors (`fixed(log(0.14))`).
+* **Minor text-versus-table discrepancies in Ekstrand 2026**:
+  * *SMX `ka`*: Table 2 reports `1.2 1/h` (RSE 28.2%, bootstrap median `1.11`,
+    90% PI `0.65-1.79`), whereas Results prose prints `1.13 1/h` (absorption
+    half-life `0.61 h`). Table 2 (`1.2 1/h`) is used.
+  * *TMP `F`, `Cl`, and `V`*: Table 2 reports `F = 0.94` (RSE 8.20%, bootstrap
+    median `0.95`), whereas Results prose prints `97%` (apparently carried over
+    from SDZ); Table 2 and Results both report `Cl = 0.43 L/h/kg` and
+    `V = 2.62 L/kg`, whereas the Abstract prints `0.44 L/h/kg` (the bootstrap
+    median) and `2.67 L/kg`, and summarizes oral bioavailability across drugs
+    as `93-97%` rather than `91-97%`. Table 2 values (`0.43`, `2.62`, `0.94`)
+    are used.
+  * *SDZ `Vc` bootstrap entry*: Table 2 prints the SDZ `Vc` bootstrap median
+    and 90% PI as `0.37 (0.32-0.49)`, identical to the SMX `Vc` bootstrap row
+    immediately below it; the typical estimate `Vc = 0.27 L/kg` is confirmed by
+    the Results prose (`Vss ~= 0.54 L/kg = 0.27 + 0.27 L/kg`).
+  * *Table 4 versus Results prose for `SDZ:TMP` free ratios*: Results prose
+    transposes the IV and PO columns of Table 4 for `SDZ:TMP` (describing the
+    5-min IV median `23.9` and 12/24 h values `45`/`92` as PO, and `14-22` /
+    `41` / `78` as IV). The model simulations above confirm that Table 4's
+    column headers are correct.
+  * *Table 1 dog ages*: Dog 16 is recorded as 11 years old in Table 1 (whereas
+    the Discussion describes the cohort as 3-7 years old), and dogs 13 and 14
+    are recorded as 4 years old in the TMP/SDZ block versus 3 years old in the
+    later TMP-alone block.
+* **Errata check**: Ekstrand 2026 was published online on 2026-06-04 (PMC
+  version 1 dated 2026-06-10). No erratum or corrigendum accompanied the
+  archived open-access XML or supplement; online erratum databases were not
+  queried in this offline build environment.
