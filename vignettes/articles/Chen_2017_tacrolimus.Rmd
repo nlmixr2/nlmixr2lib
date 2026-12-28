@@ -260,11 +260,11 @@ Table 2.
   "Hemoglobin (g/L)-HCT" with reported median 38.4 and range 29.6 - 55.3.
   Treated here as a publication typo; the printed values are unambiguously
   percent volume fraction (the HCT canonical units in
-  `inst/references/covariate-columns.md`), not hemoglobin g/L (which would be
+  `data-raw/registers/covariates/`), not hemoglobin g/L (which would be
   numerically incompatible -- the actual hemoglobin row immediately above
   reports 128 g/L median).
 * **HCT canonical-register units.** The canonical-register HCT entry (per
-  `inst/references/covariate-columns.md`) declares units as `%`. Andrews 2017
+  `data-raw/registers/covariates/`) declares units as `%`. Andrews 2017
   uses HCT as a fraction (0 - 1); Chen 2017 uses HCT as a percent (0 - 100).
   Both conventions are accepted via `covariateData[[HCT]]$units` -- this model
   uses `%` per Table 1.

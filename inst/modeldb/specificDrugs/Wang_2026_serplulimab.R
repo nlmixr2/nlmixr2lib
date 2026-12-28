@@ -227,7 +227,7 @@ Wang_2026_serplulimab <- function() {
     # each relevant tumor type rather than pooling them for the convenience of
     # application." Seven parallel CL0 estimates and seven parallel Vc
     # estimates come out of ONE joint fit, so every stratum carries an explicit
-    # suffix and none keeps the bare canonical name (parameter-names.md
+    # suffix and none keeps the bare canonical name (data-raw/registers/parameters/
     # 'Stratum-suffixed parameters').
     #
     # UNITS. The Section 3.1 equation prints CL0 in L/day with a trailing

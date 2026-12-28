@@ -654,14 +654,14 @@ cmp_tbl |>
   `N(35.6, 5.0^2)` truncated to 25-50 L.
 * **Canonical naming ratified by the maintainers:** The library registers
   `DOSE_D2O_MLD`, `BODYWATER_L`, and `DIS_MULTIPLE_SCLEROSIS` in
-  `inst/references/covariate-columns.md`; the compartments
+  `data-raw/registers/covariates/`; the compartments
   `galactosylceramide_fast`, `sulfatide_fast` and algebraic outputs
   `enrichment_galactosylceramide`, `enrichment_sulfatide` in
-  `inst/references/compartment-names.md` (spelling out `sulfatide` to avoid
+  `data-raw/registers/compartments/` (spelling out `sulfatide` to avoid
   collision with the `sulf` sulphate-conjugate metabolite suffix); and the
   parameters `lkout_galactosylceramide_fast`, `lkout_sulfatide_fast`,
   `frac_galactosylceramide_fast`, and `frac_sulfatide_fast` in
-  `inst/references/parameter-names.md`.
+  `data-raw/registers/parameters/`.
 * **IIV variance conversion:** Table 2 reports log-normal interindividual
   variability as CV% (28.8%, 7.4%, and 24.3%). These are converted to log-scale
   variances via `omega^2 = log(CV^2 + 1)` (`0.07968393`, `0.00546107`, and

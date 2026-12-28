@@ -114,7 +114,7 @@ Standing_2012_oseltamivir <- function() {
     # maturation Hill sigmoids, because Standing 2012 (HCE1) and Rhodin 2009
     # (renal) published their TM50 values in weeks. Conversion 1 month =
     # 30.4375 / 7 = 4.348 weeks (matches the canonical PAGE schema in
-    # inst/references/covariate-columns.md ## PAGE entry).
+    # data-raw/registers/covariates/ ## PAGE entry).
     pma_weeks <- PAGE * 4.348125
 
     # Maturation fractions as functions of postmenstrual age in weeks (Hill

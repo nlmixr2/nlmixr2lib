@@ -70,7 +70,7 @@ Yu_2023_vancomycin <- function() {
       description = "CRRT modality indicator: 1 = continuous venovenous hemodiafiltration (CVVHDF), 0 = continuous venovenous hemofiltration (CVVH)",
       units = "binary",
       type = "categorical",
-      notes = "Screened on CL as a power term (Supplementary Table S1 step 5: dOFV -4.982, p < 0.05); entered on forward inclusion, removed on backward elimination (step 9: dOFV +4.977, p > 0.001). Yu 2023 coded CVVH as 1 and CVVHDF as 2; recorded here as a 0/1 indicator with CVVH as the reference. Table 1: CVVH 40/71 (56.3%), CVVHDF 31/71 (43.7%). Documentation only, so this name is NOT registered in inst/references/covariate-columns.md; the RRT_CRRT_STATUS entry there anticipates modality-specific siblings for a future model that actually retains one. Every subject in this cohort was on CRRT, so an on/off RRT_CRRT_STATUS column would be constant at 1 and carries no information here."
+      notes = "Screened on CL as a power term (Supplementary Table S1 step 5: dOFV -4.982, p < 0.05); entered on forward inclusion, removed on backward elimination (step 9: dOFV +4.977, p > 0.001). Yu 2023 coded CVVH as 1 and CVVHDF as 2; recorded here as a 0/1 indicator with CVVH as the reference. Table 1: CVVH 40/71 (56.3%), CVVHDF 31/71 (43.7%). Documentation only, so this name is NOT registered in data-raw/registers/covariates/; the RRT_CRRT_STATUS entry there anticipates modality-specific siblings for a future model that actually retains one. Every subject in this cohort was on CRRT, so an on/off RRT_CRRT_STATUS column would be constant at 1 and carries no information here."
     )
   )
 

@@ -615,7 +615,7 @@ nca_summary |>
   negative ODE solver noise near `t = 0` or floating-point overflow/underflow
   when raising concentrations to the 32.3 power.
 - **Endpoint registration (`prob_ror`):** The maintainers documented
-  `prob_ror` in `inst/references/compartment-names.md` as distinct from
+  `prob_ror` in `data-raw/registers/compartments/` as distinct from
   `prob_roc` (recovery of consciousness), matching the Kim 2022 Discussion
   distinction between responsiveness to loud verbal commands (LOR/ROR) and
   absence/recovery of consciousness (LOC/ROC).

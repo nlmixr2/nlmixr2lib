@@ -72,7 +72,7 @@ Garonzik_2016_daptomycin <- function() {
         "than silent interpolation; if a user wants intermediate HS levels",
         "they must add the corresponding factive value or interpolate",
         "outside the model. In-vitro experimental indicator -- not in",
-        "inst/references/covariate-columns.md (the canonical register is",
+        "data-raw/registers/covariates/ (the canonical register is",
         "for human pop-PK covariates and does not apply to this in-vitro",
         "PD model)."
       ),

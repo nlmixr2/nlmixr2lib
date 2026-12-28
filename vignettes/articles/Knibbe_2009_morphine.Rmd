@@ -280,7 +280,7 @@ the metabolite compartment volumes via `vc_m3g = fvm * vc`.
   1 kg, parameters are per-kg^exponent constants).
 - **Postnatal-age threshold encoded in canonical months.** The source
   NONMEM `.mod` uses `IF (PNA.GT.10)` with PNA in days. The canonical
-  PNA covariate (`inst/references/covariate-columns.md`) is in months,
+  PNA covariate (`data-raw/registers/covariates/`) is in months,
   so the model uses `PNA > 10/30.4375` (~= 0.32855 months) for the
   switch. The arithmetic difference is exact (10/30.4375 days = 10
   days) but reviewers should note the unit-of-PNA difference between

@@ -18,7 +18,7 @@ Bulitta_2011_cefpirome <- function() {
     "(central <-> shallow) and Q23 (central <-> deep) are shared across",
     "cohorts. Typical-value clearance and volume estimates are anchored",
     "to DIS_CF = 0 (HV reference) per the DIS_CF covariate convention",
-    "registered in inst/references/covariate-columns.md."
+    "registered in data-raw/registers/covariates/."
   )
   reference <- paste(
     "Bulitta JB, Kinzig M, Landersdorfer CB, Holzgrabe U, Stephan U,",

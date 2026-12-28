@@ -45,7 +45,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
   )
 
   # All 28 states are paper-mechanistic QSP species with no canonical popPK
-  # compartment analogue in inst/references/compartment-names.md.
+  # compartment analogue in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "mcl1",
     "bcl2",

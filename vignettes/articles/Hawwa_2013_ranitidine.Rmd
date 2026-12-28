@@ -97,7 +97,7 @@ review:
 
 The HEART covariate's pooled cardiac-failure-or-surgery definition is
 canonicalised as `DIS_HF_OR_CARDSURG` in
-`inst/references/covariate-columns.md`.
+`data-raw/registers/covariates/`.
 
 # Virtual cohort
 

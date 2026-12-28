@@ -47,7 +47,7 @@ Nikanjam_2019_siltuximab <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on V1 and V2; normalized as CREAT/0.9 per Nikanjam 2019 (reference: 0.9 mg/dL, overall median from Table 1). Source paper uses the column label 'SCR' (serum creatinine); renamed to the canonical CREAT per covariate-columns.md.",
+      notes = "Power effect on V1 and V2; normalized as CREAT/0.9 per Nikanjam 2019 (reference: 0.9 mg/dL, overall median from Table 1). Source paper uses the column label 'SCR' (serum creatinine); renamed to the canonical CREAT per data-raw/registers/covariates/.",
       source_name = "SCR"
     ),
     DIS_HEALTHY = list(

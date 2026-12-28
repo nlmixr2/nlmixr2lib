@@ -194,7 +194,7 @@ GarciaHervalejo_2026_teicoplanin <- function() {
       description = "Adjusted body weight, computed with a 0.4 correction factor applied to the excess of total over ideal body weight",
       units = "kg",
       type = "continuous",
-      notes = "Collected as a demographic variable (Methods: 'adjusted body weight (using a 0.4 correction factor for excess body weight)') and screened as an anthropometric descriptor on CL, losing to IBW (Results). No cohort summary is tabulated. The name ABW is NOT registered in inst/references/covariate-columns.md because the model does not use it; it is documented here only to preserve the provenance of the paper's covariate screen."
+      notes = "Collected as a demographic variable (Methods: 'adjusted body weight (using a 0.4 correction factor for excess body weight)') and screened as an anthropometric descriptor on CL, losing to IBW (Results). No cohort summary is tabulated. The name ABW is NOT registered in data-raw/registers/covariates/ because the model does not use it; it is documented here only to preserve the provenance of the paper's covariate screen."
     ),
     BMI = list(
       description = "Body mass index",

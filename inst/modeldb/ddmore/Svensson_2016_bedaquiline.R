@@ -162,7 +162,7 @@ Svensson_2016_bedaquiline <- function() {
     # Covariate effects (multiplicative, around their respective reference
     # categories). `RACE_BLACK`, `AGE`, `WT`, and `ALB` are user-supplied
     # columns from the dataset (canonical names per
-    # `inst/references/covariate-columns.md`).
+    # `data-raw/registers/covariates/`).
     blackcl <- 1 + cov_race_black_cl * RACE_BLACK
     agecl   <- 1 + cov_age_cl * (32 - AGE)
     allcl   <- (WT / 70)^cov_wt_cl

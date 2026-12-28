@@ -639,10 +639,10 @@ stopifnot(100 * mean(coupled$prob_ariae) > 5,
   require the observed subject-level data, which are not public. Figure 4 in any
   case describes a graphical analysis that produced no model.
 * **New canonical names registered with this extraction.**
-  `FORM_LEC_PROCESSB` was added to `inst/references/covariate-columns.md` as a
+  `FORM_LEC_PROCESSB` was added to `data-raw/registers/covariates/` as a
   member of the established `FORM_<drug>_<feature>` manufacturing-comparability
   family (siblings `FORM_LEB_NS0`, `FORM_SAR_DP2`), and `prob_ariae` was added
-  to `inst/references/compartment-names.md` as a member of the established
+  to `data-raw/registers/compartments/` as a member of the established
   `prob_<endpoint>` output family (siblings `prob_anemia`,
   `prob_hypertriglyceridemia`, `prob_dyskinesia`). `CMAX` and the
   `APOE4_HET` / `APOE4_HOM` pair were already canonical; `Majid_2024_lecanemab_ariae`

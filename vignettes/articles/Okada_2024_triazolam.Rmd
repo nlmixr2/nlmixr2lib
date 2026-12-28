@@ -610,7 +610,7 @@ half-life must scale *exactly* linearly with `AUCR`, so a 2.9 h half-life at
   figure panel; it contains no parameter values and was not available when this
   model was built. Every value in the model comes from Table 3 and its footnote.
 * **`AUCR` is a new canonical covariate.** It is registered as a general-scope
-  continuous column in `inst/references/covariate-columns.md`, with reference
+  continuous column in `data-raw/registers/covariates/`, with reference
   value 1.0 (no interacting drug). It is deliberately distinct from the absolute
   `AUC_<DRUG>` exposure family, from the binary `CONMED_*` interaction flags,
   and from the instantaneous `CP_<drug>_<units>` perpetrator-concentration

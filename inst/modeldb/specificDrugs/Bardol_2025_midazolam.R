@@ -49,7 +49,7 @@ Bardol_2025_midazolam <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 73.6 weeks is only meaningful on that scale (see the PAGE entry in inst/references/covariate-columns.md). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) applied to both the midazolam formation clearance and the metabolite clearance (Methods: 'a PMA-based sigmoidal maturation function was used to describe the influence of age on the clearances of clonidine, midazolam, and 1-OH midazolam'). Maturation parameters fixed to the midazolam values of Anderson et al. (reference [17]): PMA50 = 73.6 weeks, Hill = 3 (Table 2, 'PMA_50mid 73.6 FIX', 'Hillmid 3 FIX'). Table 1 median PMA 40.1 weeks (range 36.3-371.9) in the midazolam arm. Time-varying.",
+      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 73.6 weeks is only meaningful on that scale (see the PAGE entry in data-raw/registers/covariates/). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) applied to both the midazolam formation clearance and the metabolite clearance (Methods: 'a PMA-based sigmoidal maturation function was used to describe the influence of age on the clearances of clonidine, midazolam, and 1-OH midazolam'). Maturation parameters fixed to the midazolam values of Anderson et al. (reference [17]): PMA50 = 73.6 weeks, Hill = 3 (Table 2, 'PMA_50mid 73.6 FIX', 'Hillmid 3 FIX'). Table 1 median PMA 40.1 weeks (range 36.3-371.9) in the midazolam arm. Time-varying.",
       source_name = "PMA"
     )
   )

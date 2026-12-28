@@ -39,7 +39,7 @@ Dowling_2008_naloxone <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "The paper calls this covariate LBW2005 (lean body weight, 2005 formula) but the formula it cites is Janmahasatian's fat-free mass; nlmixr2lib canonicalises the Janmahasatian output as FFM (see inst/references/covariate-columns.md). Allometrically scaled on clearance CL with fixed exponent 0.75 and a 70 kg reference (Results Section: CL = TVCL * (LBW2005/70)^0.75 * EXP(ETA1)). Derivation for adult males: FFM = 9.27e3 * WT / (6.68e3 + 216 * BMI) with BMI = WT / height_m^2 (Janmahasatian 2005).",
+      notes = "The paper calls this covariate LBW2005 (lean body weight, 2005 formula) but the formula it cites is Janmahasatian's fat-free mass; nlmixr2lib canonicalises the Janmahasatian output as FFM (see data-raw/registers/covariates/). Allometrically scaled on clearance CL with fixed exponent 0.75 and a 70 kg reference (Results Section: CL = TVCL * (LBW2005/70)^0.75 * EXP(ETA1)). Derivation for adult males: FFM = 9.27e3 * WT / (6.68e3 + 216 * BMI) with BMI = WT / height_m^2 (Janmahasatian 2005).",
       source_name = "LBW2005"
     )
   )
@@ -78,7 +78,7 @@ Dowling_2008_naloxone <- function() {
     # Both exponents are hard-coded in the printed final-model equations
     # (Results: CL = TVCL * (LBW2005/70)^0.75; V2 = TVV2 * (WT/70)) with no
     # reported RSE / SE / CI, matching the "canonical 0.75 / 1 fixed exponent"
-    # pattern (parameter-names.md, "Fixed parameters"): wrap in fixed().
+    # pattern (data-raw/registers/parameters/, "Fixed parameters"): wrap in fixed().
     cov_ffm_cl <- fixed(0.75) ; label("Allometric exponent for fat-free mass (LBW2005) on CL (unitless)")  # Results Section: CL = TVCL * (LBW2005/70)^0.75
     cov_wt_vc  <- fixed(1)    ; label("Linear exponent for total body weight on V2 (unitless)")            # Results Section: V2 = TVV2 * (WT/70)^1
 

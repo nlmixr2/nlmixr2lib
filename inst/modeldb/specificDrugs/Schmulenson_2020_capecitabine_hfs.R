@@ -33,7 +33,7 @@ Schmulenson_2020_capecitabine_hfs <- function() {
   )
 
   # Markov state-occupancy probabilities of the four patient-reported HFS
-  # grade states (s_<state> namespace of compartment-names.md).
+  # grade states (s_<state> namespace of data-raw/registers/compartments/).
   paper_specific_compartments <- c("s_hfs0", "s_hfs1", "s_hfs2", "s_hfs3")
   paper_specific_parameters <- c("lmet")
 

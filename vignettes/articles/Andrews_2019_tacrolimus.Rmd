@@ -820,7 +820,7 @@ the Source trace section above.
 
 **Haematocrit scale.** Andrews 2019 reports haematocrit as a volume fraction
 (L/L, median 0.34) and centres Equation (1) at 0.34. The canonical
-`covariate-columns.md` register defines `HCT` on the **percent** scale, so both
+`data-raw/registers/covariates/` register defines `HCT` on the **percent** scale, so both
 the column and the centring value are multiplied by 100 here (reference 34%).
 Because the effect is a ratio, `(HCT/34)^-0.76`, predictions are identical
 provided the column is supplied in percent. Supplying fractions against the

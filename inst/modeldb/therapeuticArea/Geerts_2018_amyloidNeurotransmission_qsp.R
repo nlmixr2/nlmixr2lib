@@ -188,7 +188,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # These are mechanistic constants of a deterministic platform,
     # reported as point values with no standard errors, no IIV and no
     # residual error, so they are kept on the LINEAR scale under names
-    # derived from the paper's own symbols (see parameter-names.md
+    # derived from the paper's own symbols (see data-raw/registers/parameters/
     # 'Endogenous / mechanistic parameters') and every one is wrapped in
     # fixed(): the paper reports a single calibrated parameterisation and
     # estimates nothing from a user's data.

@@ -8,7 +8,7 @@ role: 'Linear slope (reciprocal of the baseline units) of the first-harmonic fra
 example_models: Carreno_2025_linerixibat.R
 notes: Follows the `cov_<driver>_<param>` covariate-effect grammar, but the driver is
   a model parameter (the eta-bearing individual baseline), not a dataset covariate
-  column, so it is registered here rather than in `covariate-columns.md`. Carreno
+  column, so it is registered here rather than in `data-raw/registers/covariates/`. Carreno
   2025 does not print the equation; the maintainers ratified the centred additive
   form, which leaves the reported trough C4 and GSRS endpoints within 3% and 0.5 percentage
   points of the uncentred and proportional alternatives. A negative value means subjects

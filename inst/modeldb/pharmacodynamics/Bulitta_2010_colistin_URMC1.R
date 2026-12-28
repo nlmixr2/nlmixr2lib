@@ -62,7 +62,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment. URMC1 was studied at 9 colistin concentrations up to 64 mg/L (64x the LB-broth MIC of 1 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment. URMC1 was studied at 9 colistin concentrations up to 64 mg/L (64x the LB-broth MIC of 1 mg/L). In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Ccolistin (Bulitta 2010 Methods, Time-kill experiments)"
     ),
     CONC_DIVALENT_CATION_UM = list(

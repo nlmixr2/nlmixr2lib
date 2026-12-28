@@ -112,7 +112,7 @@ Yamada_2025_oxaliplatin <- function() {
     # decaying towards 0.0318.
     #
     # Canonical names: fuA / kfu / fuB (log-transformed as lfuA / lkfu /
-    # lfuB); see inst/references/parameter-names.md, "Time-varying
+    # lfuB); see data-raw/registers/parameters/, "Time-varying
     # protein binding".
     # ------------------------------------------------------------------
     lfuA <- log(0.194);  label("Amplitude of the time-decaying component of the free fraction, fp0_A (fraction)")            # Supp Table 2, V1-V3 column: fp0_A 0.194 (RSE 13.8%)

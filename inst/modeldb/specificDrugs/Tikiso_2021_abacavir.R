@@ -58,7 +58,7 @@ Tikiso_2021_abacavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (liquid solution)",
-      notes = "Multiplicative effect on the absorption mean transit time MTT relative to the liquid reference; +24.9% (slower absorption) in Tikiso 2021 Table 4. Distinct from the FDC canonical (Wilkins 2008 antitubercular FDC vs SDC); see covariate-columns.md.",
+      notes = "Multiplicative effect on the absorption mean transit time MTT relative to the liquid reference; +24.9% (slower absorption) in Tikiso 2021 Table 4. Distinct from the FDC canonical (Wilkins 2008 antitubercular FDC vs SDC); see data-raw/registers/covariates/.",
       source_name = "FORM_TABLET"
     ),
     MAL_NOURISH = list(

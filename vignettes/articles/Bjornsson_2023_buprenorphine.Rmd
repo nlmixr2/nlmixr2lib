@@ -945,7 +945,7 @@ sim_cov |>
 * **New canonical covariates.** `DIS_OUD` (opioid use disorder indicator) and
   `DOSE_BPN_SL_MG` (administered sublingual dose, needed because `model()` code
   cannot read the `amt` of the dose record it scales) were added to
-  `inst/references/covariate-columns.md` in the same change. `INJSITE_THIGH`
+  `data-raw/registers/covariates/` in the same change. `INJSITE_THIGH`
   already existed and gained this model in its example list.
 * **Not implemented: BLQ handling and the 192 mg Q4W dose.** Concentrations below
   the 0.0250 ng/mL LLOQ were excluded from the paper's estimation but retained

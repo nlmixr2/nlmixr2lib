@@ -578,4 +578,4 @@ in this block).
   covariate-search procedure. They are encoded faithfully here so that any
   reanalysis can interrogate or refine the groupings -- see the canonical
   register entries `RACE_IND_CHI_TWN`, `RACE_KOREAN`, and `RACE_INDIAN` in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

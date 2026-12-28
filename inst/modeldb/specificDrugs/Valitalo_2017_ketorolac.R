@@ -39,7 +39,7 @@ Valitalo_2017_ketorolac <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (nonpregnant; covers postpartum women, nonpregnant females, and males)",
-      notes = "Source NONMEM column is `WAD` (women at delivery) which carries the pregnancy-physiology effect at the time of Caesarean delivery; renamed to the canonical PREG per inst/references/covariate-columns.md. Postpartum women 4-5 months after delivery had reverted to PREG = 0. Multiplicative coefficient 0.554 on CL (+55%) and 0.273 on each of V1/V2/V3 (+27%) for both enantiomers (Valitalo 2017 Table 2 final model).",
+      notes = "Source NONMEM column is `WAD` (women at delivery) which carries the pregnancy-physiology effect at the time of Caesarean delivery; renamed to the canonical PREG per data-raw/registers/covariates/. Postpartum women 4-5 months after delivery had reverted to PREG = 0. Multiplicative coefficient 0.554 on CL (+55%) and 0.273 on each of V1/V2/V3 (+27%) for both enantiomers (Valitalo 2017 Table 2 final model).",
       source_name = "WAD"
     ),
     SEXF = list(

@@ -49,7 +49,7 @@ Lakota_2018_ertapenem <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = male",
-      notes = "Screened as a binary effect on PK parameters (Lakota 2018 Methods); not retained. Renamed from source column SEX to the canonical SEXF per covariate-columns.md.",
+      notes = "Screened as a binary effect on PK parameters (Lakota 2018 Methods); not retained. Renamed from source column SEX to the canonical SEXF per data-raw/registers/covariates/.",
       source_name = "SEX"
     ),
     HT = list(

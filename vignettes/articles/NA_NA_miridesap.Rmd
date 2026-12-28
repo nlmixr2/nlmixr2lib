@@ -442,7 +442,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   encodes SEX as 1 = male, 2 = female. The canonical SEXF column is
   1 = female, 0 = male, so users feeding the bundle's CSV into this
   model must derive `SEXF = as.integer(SEX == 2)`. This is documented
-  in `inst/references/covariate-columns.md` as a SEXF source alias.
+  in `data-raw/registers/covariates/` as a SEXF source alias.
 - **Bundle "FSC = 1 FIXED".** Sahota 2015 Methods notes the SC
   bioavailability was estimated at 1.06 +/- 0.18 from previous studies
   in a small cohort, "we therefore assumed complete bioavailability

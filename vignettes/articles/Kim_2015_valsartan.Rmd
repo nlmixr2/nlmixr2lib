@@ -273,7 +273,7 @@ knitr::kable(
 
 - **CRCL is raw Cockcroft-Gault.** Kim 2015 Table 1 reports CRCL in raw
   mL/min, not BSA-normalized to mL/min/1.73 m^2. The covariate column is
-  stored as the canonical `CRCL` per `inst/references/covariate-columns.md`,
+  stored as the canonical `CRCL` per `data-raw/registers/covariates/`,
   with the per-model `covariateData` entry documenting the raw-mL/min
   units explicitly so the assay form is unambiguous to downstream users.
 

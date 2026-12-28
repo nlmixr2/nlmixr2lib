@@ -954,9 +954,9 @@ mw_tbl |>
   residual error SDs are fixed to 0 for deterministic prediction.
 * **Canonical name ratifications**: The maintainers ratified three new
   PD-output canonicals (`tail_flick_latency`, `heat_response_score`,
-  `olfaction_inhibition`) in `inst/references/compartment-names.md` and the
+  `olfaction_inhibition`) in `data-raw/registers/compartments/` and the
   landmark-concentration covariate `CONC_MK2075_UM` in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **Supplements and errata**: No supplementary files are announced in the
   Frontiers in Pharmacology article record, and no correction or erratum notice
   was present in the source metadata as of 2026-12-26.

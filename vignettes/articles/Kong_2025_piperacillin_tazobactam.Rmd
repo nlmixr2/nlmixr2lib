@@ -839,12 +839,12 @@ data.frame(
   correction to `BFR` when `VASCACC_AVF1N = 1`; the virtual cohort above uses
   the nominal distribution for all access types.
 * **New canonical names introduced by this extraction.** `taz` is registered as
-  a sibling-drug suffix in `inst/references/compartment-names.md` (parallel to
+  a sibling-drug suffix in `data-raw/registers/compartments/` (parallel to
   the existing `sbt` entry), and `VASCACC_AVF1N` / `VASCACC_AVF2N` are
-  registered in `inst/references/covariate-columns.md` as a decomposed binary
+  registered in `data-raw/registers/covariates/` as a decomposed binary
   pair with tunnelled dialysis catheter as the implicit reference. The
   parameter names `lf_eskd`, `logitedia`, `tdec50` and `hill_dec` follow
   established in-library conventions (`logiteh` / `eh` for an extraction ratio,
   `tmat50` / `hill_mat` for the maturation sigmoid) but are not themselves
-  register entries; `inst/references/parameter-names.md` gates covariate and
+  register entries; `data-raw/registers/parameters/` gates covariate and
   compartment names, not parameter names.

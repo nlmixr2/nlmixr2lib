@@ -54,7 +54,7 @@ Zhang_2025_bietti_crystalline_dystrophy_mbma <- function() {
   # model() references no covariate at all. They are recorded here as
   # documentation of the paper's covariate screen. Age at onset, disease
   # duration, CYP4V2 genotype and family history have no entry in
-  # inst/references/covariate-columns.md and no canonical name is minted
+  # data-raw/registers/covariates/ and no canonical name is minted
   # for them here (they are not used by any model); they are described in
   # population$notes and in the validation vignette instead.
   covariatesDataExcluded <- list(

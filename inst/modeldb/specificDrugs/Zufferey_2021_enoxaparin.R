@@ -58,7 +58,7 @@ Zufferey_2021_enoxaparin <- function() {
         "14% < 60). Table 1 and Table 2 label the unit as mL/min while the",
         "Discussion uses mL/min/1.73 m^2 (standard CKD-EPI BSA-normalized",
         "scale). Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md. Power scaling on CL/F as",
+        "data-raw/registers/covariates/. Power scaling on CL/F as",
         "(CRCL / 87)^0.18 per Table 2. Cockcroft-Gault CrCl (Table 1: mean",
         "115 +/- 54 mL/min) was also screened and not retained."
       ),

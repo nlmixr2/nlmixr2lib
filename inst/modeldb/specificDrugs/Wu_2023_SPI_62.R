@@ -128,7 +128,7 @@ Wu_2023_SPI_62 <- function() {
         "analysis subjects as 26 White, 14 Black, 3 Asian, and 1 Native American; it does not",
         "state how the four levels were grouped for the exploratory boxplots, and no effect",
         "coefficient is published for any level. The single Native American subject has no",
-        "canonical indicator column in inst/references/covariate-columns.md and none is",
+        "canonical indicator column in data-raw/registers/covariates/ and none is",
         "introduced here, because no race term enters model().",
         sep = " "
       ),

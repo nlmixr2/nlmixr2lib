@@ -611,7 +611,7 @@ that would require the individual NONMEM EBEs.
 
 - **`CRCL` stored under the canonical name despite NOT being
   BSA-normalized.** The canonical `CRCL` entry in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine
   clearance (mL/min/1.73 m^2). Hanberg 2018 instead uses the raw
   Cockcroft-Gault formula in mL/min (NOT BSA-normalized). Following

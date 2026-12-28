@@ -41,7 +41,7 @@ Zou_2026_meropenem <- function() {
         "here. Monte Carlo simulations were stratified into CRCL bands of",
         "<10, 10-25, 26-50, 51-90 and 91-140 mL/min (Section 2.6).",
         "Stored under canonical CRCL with raw mL/min (the source-aliases",
-        "entry in inst/references/covariate-columns.md permits the raw",
+        "entry in data-raw/registers/covariates/ permits the raw",
         "Cockcroft-Gault form when the source paper does not apply",
         "BSA-normalisation), following AbdulAziz_2016_doripenem.R."
       ),

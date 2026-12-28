@@ -118,7 +118,7 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     #
     # ka1 / ka2 map onto the registered parallel-route canonicals lka_fast /
     # lka_slow rather than onto a positional lka1 / lka2 (see
-    # inst/references/parameter-names.md).
+    # data-raw/registers/parameters/).
     # ----------------------------------------------------------------------
     lka_fast <- log(11.146) ; label("Fast (small-intestinal) absorption rate constant ka1 (1/h)")        # Table 4: ka1 = 11.146 1/h (RSE 6.3%)
     lka_slow <- log(0.094)  ; label("Slow (large-intestinal) absorption rate constant ka2 (1/h)")        # Table 4: ka2 = 0.094 1/h (RSE 21.0%)

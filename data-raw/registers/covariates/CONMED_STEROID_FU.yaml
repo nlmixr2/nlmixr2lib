@@ -16,7 +16,7 @@ source_aliases:
 example_models: Wojciechowski_2015_rheumatoidArthritis.R
 notes: 'Per-subject time-fixed (the source paper aggregates i.m. or oral corticosteroid
   administration across the entire 60-week follow-up into a single per-subject 0/1
-  indicator). New canonical entry registered alongside this model in inst/references/covariate-columns.md
+  indicator). New canonical entry registered alongside this model in data-raw/registers/covariates/
   (approved by the maintainers). Distinct from the existing CONMED_STEROID canonical
   (which is per-record acute administration or per-subject baseline / chronic concurrent
   use) and from PRICORT (strictly pre-study). Enters EX1 as a multiplicative shift

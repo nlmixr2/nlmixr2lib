@@ -548,7 +548,7 @@ covariate set.
   not stratify by these factors; simulated exposures correspond to a
   covariate-matched mix.
 * **New canonicals introduced by this extraction.** Two new entries are
-  proposed in `inst/references/covariate-columns.md`: `ALP` (general
+  proposed in `data-raw/registers/covariates/`: `ALP` (general
   scope; alkaline phosphatase continuous concentration) and
   `CONMED_CYP3A4_IND` (general scope; concomitant CYP3A4 inducer indicator,
   sibling to the existing `CONMED_CYP3A4_INH`). The `FORM_CAPSULE` entry is

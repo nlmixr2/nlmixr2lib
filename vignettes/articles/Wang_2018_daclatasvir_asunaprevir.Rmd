@@ -505,7 +505,7 @@ pending that confirmation.
   prior multi-drug extractions (e.g. deKock 2017 sulfadoxine /
   pyrimethamine with the `pyra` suffix and oncology TGI compartments).
 * **HCV_GT1B and FORM_ASV_LIQUID covariate registration.** Both new
-  covariates are registered in `inst/references/covariate-columns.md`
+  covariates are registered in `data-raw/registers/covariates/`
   with specific scope; future HCV-DAA or ASV-formulation extractions
   should extend the example list rather than register a sibling
   canonical.

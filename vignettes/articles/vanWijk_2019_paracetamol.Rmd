@@ -370,4 +370,4 @@ age-dependent K12 / K25 trajectory predicted by the covariate equations.
   human-PK canonical `AGE` (subject age in years), the package register
   introduces a new specific-scope canonical `AGE_DPF` and aliases
   `AGE -> AGE_DPF`. See the 2026-05-07 entry in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

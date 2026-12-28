@@ -308,7 +308,7 @@ cat(sprintf("Mean Cmin,ss (weeks 12-24, typical subject): %.1f µg/mL\n", cmin_s
 
 3. **Time-varying covariates:** ALB and AST were tested as time-varying in the source analysis (page 59, Methods: "Time-varying descriptors used last observation carried forward"). For simplicity, this vignette uses baseline-only values. A sensitivity analysis with time-varying ALB/AST would require longitudinal laboratory data not provided in the publication.
 
-4. **Hepatic impairment classification:** The paper combined mild and moderate hepatic impairment (83 patients: 80 mild + 3 moderate) versus normal (361 patients) because the moderate subgroup was too small for separate analysis. The `HEPIMP` covariate in this model is binary (mild/moderate vs. normal). The NCI ODWG hepatic impairment classification (Ramalingam et al., J Clin Oncol 2010) was used as documented in the canonical covariate register (`inst/references/covariate-columns.md`).
+4. **Hepatic impairment classification:** The paper combined mild and moderate hepatic impairment (83 patients: 80 mild + 3 moderate) versus normal (361 patients) because the moderate subgroup was too small for separate analysis. The `HEPIMP` covariate in this model is binary (mild/moderate vs. normal). The NCI ODWG hepatic impairment classification (Ramalingam et al., J Clin Oncol 2010) was used as documented in the canonical covariate register (`data-raw/registers/covariates/`).
 
 5. **BSA computation method:** The paper does not specify which formula (DuBois, Mosteller, Haycock) was used to compute BSA from height and weight. The virtual cohort samples BSA directly from the reported distribution rather than deriving it from height/weight.
 

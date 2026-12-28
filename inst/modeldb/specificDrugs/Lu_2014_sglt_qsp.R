@@ -144,7 +144,7 @@ Lu_2014_sglt_qsp <- function() {
         "other SGLT-kinetics parameters (Vmax1, Km1, Km2, Ki1, Ki2) are",
         "held common between healthy and T2DM per the paper. The",
         "canonical DIS_DIAB column carries 1 = T2DM patient, 0 = healthy",
-        "control (inst/references/covariate-columns.md; pre-2026-06-19",
+        "control (data-raw/registers/covariates/; pre-2026-06-19",
         "the parallel T2DM canonical was merged into DIS_DIAB). Healthy",
         "subjects in DeFronzo et al. (2013) carry DIS_DIAB = 0; T2DM",
         "subjects in DeFronzo, Polidori, and Wolf carry DIS_DIAB = 1;",

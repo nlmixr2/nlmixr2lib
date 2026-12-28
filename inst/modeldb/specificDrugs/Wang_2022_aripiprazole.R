@@ -139,7 +139,7 @@ Wang_2022_aripiprazole <- function() {
     # ---- Disposition ----
     # CL/F is estimated separately in each CYP2D6 phenotype stratum, so
     # both estimates carry a stratum suffix and neither keeps the bare
-    # `lcl` name (parameter-names.md, "Stratum-suffixed parameters";
+    # `lcl` name (data-raw/registers/parameters/, "Stratum-suffixed parameters";
     # same shape as Shen_2024_vancomycin.R). Oral bioavailability is the
     # implicit anchor F = 1, so these are apparent (CL/F) values.
     lcl_em     <- log(3.71)            ; label("Apparent oral clearance in CYP2D6 extensive metabolizers (L/h)")                # Wang 2022 Table 1: CL/F clearance for EM = 3.71 L/h (%RSE 4.0)

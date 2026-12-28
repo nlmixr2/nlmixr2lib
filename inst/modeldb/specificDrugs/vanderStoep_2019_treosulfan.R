@@ -27,7 +27,7 @@ vanderStoep_2019_treosulfan <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: van der Stoep 2019 Equation 5 and Table 2 state TM50 = 38 weeks, and the sigmoid maturation function is only meaningful on the week scale (the PAGE register entry in inst/references/covariate-columns.md explicitly provides for this; same treatment as Chen_2023_vancomycin.R and DAgate_2024_aciclovir.R). Methods Section 2.5: 'PMA was estimated by adding a gestational age of 40 weeks to postnatal age' -- i.e. the cohort carries an ASSUMED 40-week gestation rather than a recorded one, so PAGE = 40 + postnatal age in weeks. Drives F_mat = 1/(1 + (PMA/TM50)^-Hill) on BOTH CL and Q. Cohort postnatal age median 4.3 years (range 0.1-18.2), i.e. PAGE roughly 45-990 weeks; 33 of 91 subjects (36 percent) were aged 2 years or less.",
+      notes = "WEEKS, not the register-default months: van der Stoep 2019 Equation 5 and Table 2 state TM50 = 38 weeks, and the sigmoid maturation function is only meaningful on the week scale (the PAGE register entry in data-raw/registers/covariates/ explicitly provides for this; same treatment as Chen_2023_vancomycin.R and DAgate_2024_aciclovir.R). Methods Section 2.5: 'PMA was estimated by adding a gestational age of 40 weeks to postnatal age' -- i.e. the cohort carries an ASSUMED 40-week gestation rather than a recorded one, so PAGE = 40 + postnatal age in weeks. Drives F_mat = 1/(1 + (PMA/TM50)^-Hill) on BOTH CL and Q. Cohort postnatal age median 4.3 years (range 0.1-18.2), i.e. PAGE roughly 45-990 weeks; 33 of 91 subjects (36 percent) were aged 2 years or less.",
       source_name = "PMA"
     ),
     OCC = list(

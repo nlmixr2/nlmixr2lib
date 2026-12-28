@@ -30,7 +30,7 @@ notes: 'Reference: used with linear-deviation forms `(1 + e * (MAP - ref))` or p
   pressure is a universally applicable vital sign. Sibling of `HR`, `SBP` and `DBP`.
   The pre-treatment anchors are the separate columns `MAP_BL` (at treatment start)
   and `MAP_PRESURG` (before an anaesthetic / surgical intervention). The corresponding
-  model *output* state of haemodynamic PD models is `map` in `compartment-names.md`
+  model *output* state of haemodynamic PD models is `map` in `data-raw/registers/compartments/`
   -- this column is an input, not a prediction, and a model that predicts `map` must
   not also read a `MAP` column.'
 gloss: canonical for mean arterial blood pressure

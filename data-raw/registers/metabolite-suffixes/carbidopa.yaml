@@ -16,6 +16,6 @@ notes: A co-administered drug rather than a metabolite of levodopa, registered a
   a `metabolite-suffix` on the `naloxone` precedent so the `<canonical>_carbidopa`
   compositions validate. Benserazide, the other dopa-decarboxylase inhibitor, would
   take its own suffix in the same section. A levodopa model that only uses the carbidopa
-  DOSE as a covariate needs no suffix -- see `DOSE_CARBIDOPA_MG` in `covariate-columns.md`.
+  DOSE as a covariate needs no suffix -- see `DOSE_CARBIDOPA_MG` in `data-raw/registers/covariates/`.
 gloss: canonical carbidopa sibling-drug suffix
 section: Dopa-decarboxylase-inhibitor sibling-drug suffixes

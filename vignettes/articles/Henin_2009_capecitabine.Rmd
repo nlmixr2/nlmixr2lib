@@ -328,7 +328,7 @@ the dose-driven escalation the publication's Markov-Emax structure encodes.
   first Markov-state intercept) and document the shared-shift semantics in
   the model file's comments and in the IIV section above.
 * **CRCL is Cockcroft-Gault, not BSA-normalized.** The canonical `CRCL`
-  covariate in `inst/references/covariate-columns.md` accepts either
+  covariate in `data-raw/registers/covariates/` accepts either
   MDRD-/CKD-EPI eGFR or measured CrCl with BSA normalization to 1.73 m².
   Henin 2009 uses raw Cockcroft-Gault in mL/min (reference 75.5 mL/min),
   recorded in the model's `covariateData[[CRCL]]$notes`. The conventions

@@ -404,7 +404,7 @@ to a misinterpreted parameter -- not a tuning target.
   and in the model equation (cohort median 3.7 L/h/m^2), but the underlying
   Counahan formula natively yields `mL/min/1.73 m^2`. The model file
   registers `CRCL` in the canonical `mL/min/1.73 m^2` units (per the
-  `inst/references/covariate-columns.md` register) with reference value
+  `data-raw/registers/covariates/` register) with reference value
   106.7 mL/min/1.73 m^2 (= 3.7 L/h/m^2 * 1000 / 60 * 1.73 = 106.7). Datasets
   used with this model must therefore supply CRCL in canonical
   mL/min/1.73 m^2, not the paper's L/h/m^2.

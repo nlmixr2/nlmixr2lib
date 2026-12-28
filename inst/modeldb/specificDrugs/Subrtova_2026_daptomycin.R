@@ -107,7 +107,7 @@ Subrtova_2026_daptomycin <- function() {
       type = "continuous",
       notes = paste(
         "Tested (median 73 kg) and rejected. No canonical entry exists in",
-        "inst/references/covariate-columns.md for adjusted body weight; the",
+        "data-raw/registers/covariates/ for adjusted body weight; the",
         "key is used here as documentation of the covariate screen only and",
         "is deliberately NOT proposed as a new canonical, since the model",
         "never references it."

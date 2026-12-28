@@ -45,7 +45,7 @@ Bardol_2025_clonidine <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 61.6 weeks is only meaningful on that scale (see the PAGE entry in inst/references/covariate-columns.md, which provides for weeks). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on clearance; Methods 'Pharmacometric Modeling': 'a postmenstrual age (PMA)-based sigmoidal maturation function was used to describe the influence of age on the clearances'. Maturation parameters fixed to the clonidine values of Larsson et al. (reference [16]): PMA50 = 61.6 weeks, Hill = 2.42 (Table 2, 'PMA_50clon 61.6 FIX', 'Hillclon 2.42 FIX'). Table 1 median PMA 45.9 weeks (range 36.7-242.7) in the clonidine arm. Time-varying.",
+      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 61.6 weeks is only meaningful on that scale (see the PAGE entry in data-raw/registers/covariates/, which provides for weeks). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on clearance; Methods 'Pharmacometric Modeling': 'a postmenstrual age (PMA)-based sigmoidal maturation function was used to describe the influence of age on the clearances'. Maturation parameters fixed to the clonidine values of Larsson et al. (reference [16]): PMA50 = 61.6 weeks, Hill = 2.42 (Table 2, 'PMA_50clon 61.6 FIX', 'Hillclon 2.42 FIX'). Table 1 median PMA 45.9 weeks (range 36.7-242.7) in the clonidine arm. Time-varying.",
       source_name = "PMA"
     )
   )

@@ -490,7 +490,7 @@ ggplot(env_summary, aes(x = time)) +
   in `covariateData[[PAIN]]$notes`). `TRAMADOL` and `TAPENTADOL` are
   per-drug arm-treatment indicators newly registered as canonical covariate
   entries (sibling of `NAPROXEN` in the per-drug MBMA arm-indicator family;
-  see `inst/references/covariate-columns.md`). `CONMED_TRAMADOL_DOSE` is a
+  see `data-raw/registers/covariates/`). `CONMED_TRAMADOL_DOSE` is a
   new member of the `CONMED_<drug>_DOSE` family (sibling of
   `CONMED_ATORVASTATIN_DOSE` etc.), also registered as canonical.
 

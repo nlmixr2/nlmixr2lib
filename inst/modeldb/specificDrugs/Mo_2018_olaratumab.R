@@ -25,7 +25,7 @@ Mo_2018_olaratumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (time-fixed); Mo 2018 states covariates were held at their values at the time of initial assessment. Power scaling on CL and V1 with reference 79.7 kg (population median WTE per Mo 2018 Table 2). Renamed from source column WTE to the canonical WT per covariate-columns.md.",
+      notes = "Baseline (time-fixed); Mo 2018 states covariates were held at their values at the time of initial assessment. Power scaling on CL and V1 with reference 79.7 kg (population median WTE per Mo 2018 Table 2). Renamed from source column WTE to the canonical WT per data-raw/registers/covariates/.",
       source_name = "WTE"
     ),
     TUMSZ = list(
@@ -33,7 +33,7 @@ Mo_2018_olaratumab <- function() {
       units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear deviation from population median 86.5 mm on CL (Mo 2018 Table 3 footnote a; Table 2 median). Patients without measurable tumor data (e.g., GBM substudy) are represented by the median value so the deviation term is zero. Renamed from source column TUMR to the canonical TUMSZ per covariate-columns.md.",
+      notes = "Linear deviation from population median 86.5 mm on CL (Mo 2018 Table 3 footnote a; Table 2 median). Patients without measurable tumor data (e.g., GBM substudy) are represented by the median value so the deviation term is zero. Renamed from source column TUMR to the canonical TUMSZ per data-raw/registers/covariates/.",
       source_name = "TUMR"
     )
   )

@@ -20,7 +20,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
 
   # Every state below is a genuinely paper-mechanistic immune / infection /
   # barrier / cytokine species with no canonical analogue in
-  # inst/references/compartment-names.md. The _del and abx_* states are the
+  # data-raw/registers/compartments/. The _del and abx_* states are the
   # authors' first-order transit chains (Schirm 2020 Eqs 4, 11, 15, 20, 23
   # and the IL-6 delay above Eq 17).
   paper_specific_compartments <- c(

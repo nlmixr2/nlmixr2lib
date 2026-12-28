@@ -62,7 +62,7 @@ Tan_2025_rilpivirine <- function() {
       description = "Ultrasound-measured skin-to-muscle thickness at the ventrogluteal injection site",
       units = "mm",
       type = "continuous",
-      notes = "Screened and NOT retained. Tan 2025 Methods tested skin-to-muscle thickness 'as both continuous and categorical covariates' for both analytes; for cabotegravir the 20 mm dichotomy reached significance but lost to depot location, and for rilpivirine no covariate met the forward-selection criterion at all. Cohort median 18.5 mm (range 3.7-50.6; men 16.9, women 34.6). NOTE ON THE NAME: INJDEPTH has no entry in inst/references/covariate-columns.md. It is documentation-only here, is never referenced in model(), and would require register ratification before any model actually used it; it is spelled to sit alongside the existing INJSITE_* family.",
+      notes = "Screened and NOT retained. Tan 2025 Methods tested skin-to-muscle thickness 'as both continuous and categorical covariates' for both analytes; for cabotegravir the 20 mm dichotomy reached significance but lost to depot location, and for rilpivirine no covariate met the forward-selection criterion at all. Cohort median 18.5 mm (range 3.7-50.6; men 16.9, women 34.6). NOTE ON THE NAME: INJDEPTH has no entry in data-raw/registers/covariates/. It is documentation-only here, is never referenced in model(), and would require register ratification before any model actually used it; it is spelled to sit alongside the existing INJSITE_* family.",
       source_name = "Skin-to-muscle thickness (mm)"
     ),
     AGE = list(

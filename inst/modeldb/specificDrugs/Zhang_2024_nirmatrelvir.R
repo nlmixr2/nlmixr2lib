@@ -74,7 +74,7 @@ Zhang_2024_nirmatrelvir <- function() {
         "(CRCL/52.9)^0.429 x exp(eta). Table 1 reports Creatinine Clearance",
         "in mL/min (56.7 +/- 33.1; median 52.9, range 4.8-289.2), so the",
         "value is the raw un-normalized variant of the canonical CRCL column",
-        "-- see the CRCL entry in inst/references/covariate-columns.md and",
+        "-- see the CRCL entry in data-raw/registers/covariates/ and",
         "the Delattre_2010_amikacin.R / Chen_2023_nemonoxacin.R precedents.",
         "The paper does not state which equation was used to estimate CrCl",
         "(no Cockcroft-Gault / MDRD / CKD-EPI attribution appears anywhere in",

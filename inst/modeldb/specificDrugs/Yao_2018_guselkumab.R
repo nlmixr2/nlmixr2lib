@@ -34,7 +34,7 @@ Yao_2018_guselkumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-White, pooling Asian, Black, and Other per Table 3 of Yao 2018)",
-      notes = "Yao 2018 Table 4 footnote b reports the race effect as 1.11^RACE where the source RACE indicator equals 1 for non-White and 0 for White (the 'Race (nonwhite)' row in Table 4). The canonical column in inst/references/covariate-columns.md is RACE_WHITE (1 = White), so values are inverted: RACE_WHITE = 1 - source_RACE. The model applies the 1.11 multiplier when RACE_WHITE = 0 via 1.11^(1 - RACE_WHITE). Non-White subjects (16.2% of the analysis population per Table 3: 12.2% Asian, 1.8% Black, 2.3% Other) had 11% higher CL/F than White subjects.",
+      notes = "Yao 2018 Table 4 footnote b reports the race effect as 1.11^RACE where the source RACE indicator equals 1 for non-White and 0 for White (the 'Race (nonwhite)' row in Table 4). The canonical column in data-raw/registers/covariates/ is RACE_WHITE (1 = White), so values are inverted: RACE_WHITE = 1 - source_RACE. The model applies the 1.11 multiplier when RACE_WHITE = 0 via 1.11^(1 - RACE_WHITE). Non-White subjects (16.2% of the analysis population per Table 3: 12.2% Asian, 1.8% Black, 2.3% Other) had 11% higher CL/F than White subjects.",
       source_name = "RACE"
     )
   )

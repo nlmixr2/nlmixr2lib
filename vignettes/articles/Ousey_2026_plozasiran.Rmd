@@ -906,4 +906,4 @@ stopifnot(all(tert$apoc3_avg_pct < -80), all(tert$tg_avg_pct < -40))
   family alongside `TRIG`, `HDLC` and `LDLC`; `CONMED_TGLOWER` joins the
   composite-class concomitant-medication family alongside `CONMED_ABX` and
   `CONMED_DIURETIC`. Both are recorded in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

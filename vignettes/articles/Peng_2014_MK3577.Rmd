@@ -304,4 +304,4 @@ ggplot(t2dm_combined, aes(time, Gc, colour = treatment, linetype = treatment)) +
 
 # How the missing PK gap is documented
 
-The model files annotate this honestly: `description` calls out that the PK layer is not modeled and explains why; `units$dosing` documents that MK-3577 is NOT dosed and must be supplied as a covariate; the covariate-columns register (`inst/references/covariate-columns.md`) ratifies `CP_MK3577_NM` as a specific-scope canonical with a "Notes" entry pointing users to the same caveat.
+The model files annotate this honestly: `description` calls out that the PK layer is not modeled and explains why; `units$dosing` documents that MK-3577 is NOT dosed and must be supplied as a covariate; the covariate register (`data-raw/registers/covariates/`) ratifies `CP_MK3577_NM` as a specific-scope canonical with a "Notes" entry pointing users to the same caveat.

@@ -47,7 +47,7 @@ notes: 'Reference: continuous, used with power scaling `(CALCIUM / ref)^exponent
   Spelled out rather than using `CA` or NONMEM `CACOR`, per the naming rule for new
   covariate columns (legacy short electrolyte names `SOD` / `POT` / `PHOS` are kept
   as-is). General scope because serum calcium is a universally applicable serum-electrolyte
-  covariate, matching `POT` and `SOD`. Distinct from the PD output `ca` in `compartment-names.md`
+  covariate, matching `POT` and `SOD`. Distinct from the PD output `ca` in `data-raw/registers/compartments/`
   (model-predicted calcium STATE), from concomitant-medication indicators `CONMED_CALCIUM_CARBONATE`
   and `CONMED_CCB`, and from `FORM_CACO3` / `BUFFER_CA_FREE`. A source that reports
   ionised (free) calcium (~1.1-1.3 mmol/L) or albumin-corrected calcium needs a separate

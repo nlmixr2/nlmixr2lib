@@ -200,7 +200,7 @@ Fat-free mass is the model's size covariate. Hand 2019 derived it "from weight
 and BMI from a published model in children" citing Anderson & Holford (*Drug
 Metab Pharmacokinet* 2009;24:25-36), which is a reparameterisation of the
 Janmahasatian et al. equation registered for the `FFM` column in
-`inst/references/covariate-columns.md`:
+`data-raw/registers/covariates/`:
 
 `FFM = WHSmax . HT^2 . WT / (WHS50 . HT^2 + WT)`, with WHSmax = 42.92 and
 WHS50 = 30.93 for males and WHSmax = 37.99 and WHS50 = 35.98 for females. Hand
@@ -875,7 +875,7 @@ model, not a published result of Hand 2019.
   derives FFM from weight and BMI citing Anderson & Holford 2009 (reference 20)
   but prints none of that equation's constants. The vignette uses the
   Janmahasatian / Anderson-Holford form already registered for the `FFM` column
-  in `inst/references/covariate-columns.md`; the two are algebraically identical
+  in `data-raw/registers/covariates/`; the two are algebraically identical
   (`WHSmax . HT^2 . WT / (WHS50 . HT^2 + WT)` equals `WHSmax . WT / (WHS50 + BMI)`).
   The *model file* contains none of these constants -- it consumes `FFM` as an
   input column -- so this affects only the virtual cohort. The Anderson & Holford

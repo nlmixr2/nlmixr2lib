@@ -279,7 +279,7 @@ Nakashima_2015_valproic_acid <- function() {
   # The observation variable `prob_seizure50` (probability of an over-50%
   # reduction in seizure frequency) is an algebraic output, not an ODE state.
   # It is registered as a canonical member of the established `prob_<endpoint>`
-  # PD-output family in `inst/references/compartment-names.md`, alongside
+  # PD-output family in `data-raw/registers/compartments/`, alongside
   # `prob_roc`, `prob_scc` and the `Fukae_2024_valemetostat_*` outputs. The
   # `50` suffix is definitional -- a 75%-responder or seizure-freedom endpoint
   # would be a different canonical.

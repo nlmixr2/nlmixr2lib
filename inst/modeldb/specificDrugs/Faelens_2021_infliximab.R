@@ -25,7 +25,7 @@ Faelens_2021_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no baseline corticosteroid use)",
-      notes = "Multiplicative fold-change on V (and therefore on CL since CL = KE * V): V is multiplied by 1.30 when CONMED_STEROID = 1 per Faelens 2021 supplement Table S1 (Adapted Model column; THETA(5) in the NONMEM control stream). Source column name `CS`; renamed to canonical CONMED_STEROID per inst/references/covariate-columns.md.",
+      notes = "Multiplicative fold-change on V (and therefore on CL since CL = KE * V): V is multiplied by 1.30 when CONMED_STEROID = 1 per Faelens 2021 supplement Table S1 (Adapted Model column; THETA(5) in the NONMEM control stream). Source column name `CS`; renamed to canonical CONMED_STEROID per data-raw/registers/covariates/.",
       source_name = "CS"
     ),
     DISEXT_EP = list(
@@ -33,7 +33,7 @@ Faelens_2021_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not extensive colitis)",
-      notes = "Multiplicative fold-change on V (and therefore on CL): V is multiplied by 1.25 when DISEXT_EP = 1 per Faelens 2021 supplement Table S1 (Adapted Model column; THETA(8) in the NONMEM control stream). Source column name `EXTCOL`; renamed to canonical DISEXT_EP per inst/references/covariate-columns.md. The Faelens 2021 dataset uses a binary EXTCOL indicator (presence of extensive colitis) without a separate `other` category, so the paired DISEXT_OTHER canonical does not apply.",
+      notes = "Multiplicative fold-change on V (and therefore on CL): V is multiplied by 1.25 when DISEXT_EP = 1 per Faelens 2021 supplement Table S1 (Adapted Model column; THETA(8) in the NONMEM control stream). Source column name `EXTCOL`; renamed to canonical DISEXT_EP per data-raw/registers/covariates/. The Faelens 2021 dataset uses a binary EXTCOL indicator (presence of extensive colitis) without a separate `other` category, so the paired DISEXT_OTHER canonical does not apply.",
       source_name = "EXTCOL"
     ),
     FFM = list(

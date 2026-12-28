@@ -27,7 +27,7 @@ Xu_2013_ranibizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant verteporfin PDT)",
-      notes = "Time-fixed baseline covariate in Xu 2013 (no time-varying covariates in the analysis). See CONMED_VERTEPORFIN entry in inst/references/covariate-columns.md for provenance.",
+      notes = "Time-fixed baseline covariate in Xu 2013 (no time-varying covariates in the analysis). See CONMED_VERTEPORFIN entry in data-raw/registers/covariates/ for provenance.",
       source_name = "PDT"
     )
   )

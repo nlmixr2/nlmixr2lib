@@ -120,7 +120,7 @@ Stringer_2013_sipoglitazar <- function() {
     # Apparent clearance is stratified by UGT2B15 genotype: Stringer 2013
     # optimised a separate median clearance for each of the three genotype
     # groups rather than a reference value plus offsets, so every stratum
-    # carries a suffix (parameter-names.md, "Stratum-suffixed parameters").
+    # carries a suffix (data-raw/registers/parameters/, "Stratum-suffixed parameters").
     # CL and V are apparent (CL/F, V/F) - bioavailability is unknown
     # (Table 2 footnote a).
     lcl_s1s1 <- log(4.46); label("Apparent clearance, UGT2B15 *1/*1 (L/h)")   # Table 2: CL (*1/*1) = 4.46 L/h (RSE 2.5%)

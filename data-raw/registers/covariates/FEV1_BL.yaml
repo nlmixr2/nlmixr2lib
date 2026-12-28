@@ -8,7 +8,7 @@ description: 'The patient''s own pre-treatment (baseline) absolute forced expira
   whose *output state* is also FEV1. Semantically identical to the [[FEV1]] covariate
   -- same measurement, same units, same time-fixed per-subject shape -- and differing
   only in that the bare name is unavailable because `FEV1` is simultaneously a registered
-  output-state canonical (`inst/references/compartment-names.md`). Airways-disease
+  output-state canonical (`data-raw/registers/compartments/`). Airways-disease
   longitudinal and landmark PD models routinely scale or offset their predicted FEV1
   by the patient''s own baseline, so this collision is structural rather than incidental.
   Record which spirometric manoeuvre the baseline came from (pre- or post-bronchodilator,

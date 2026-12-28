@@ -474,7 +474,7 @@ the MIC discretisation from Table 1 and is left to a downstream PK/PD analysis.
 * **CRCL alias.** The model stores measured creatinine clearance under the
   canonical `CRCL` covariate in raw `mL/min` (NOT BSA-normalised), matching
   the Delattre 2010 amikacin and MedellinGaribay 2015 gentamicin precedent
-  in `inst/references/covariate-columns.md`. The source column name `CLCR`
+  in `data-raw/registers/covariates/`. The source column name `CLCR`
   is recorded under `covariateData[[CRCL]]$source_name`. Users with
   BSA-normalised CRCL data should convert to raw mL/min before simulation.
 * **Levey-formula substitution.** When the 24-hour measured CrCl was not

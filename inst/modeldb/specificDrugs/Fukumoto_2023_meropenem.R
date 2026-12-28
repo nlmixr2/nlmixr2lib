@@ -46,7 +46,7 @@ Fukumoto_2023_meropenem <- function() {
         "makes the value BSA-normalized despite the paper labeling the",
         "units simply 'mL/min'; it is therefore stored under the canonical",
         "CRCL column in its BSA-normalized sense per",
-        "inst/references/covariate-columns.md (precedent:",
+        "data-raw/registers/covariates/ (precedent:",
         "Xu_2019_sarilumab.R, MedellinGaribay_2015_gentamicin.R).",
         "Most patients had indwelling urinary catheters, so urine output",
         "was collected accurately; 8-hour rather than 24-hour collection",
@@ -155,7 +155,7 @@ Fukumoto_2023_meropenem <- function() {
         "estimate. Cohort median 8 (range 2-15) on admission and 6 (range",
         "0-11) at the time of blood collection, Table 1. No canonical",
         "covariate column exists for SOFA in",
-        "inst/references/covariate-columns.md; because the covariate is",
+        "data-raw/registers/covariates/; because the covariate is",
         "documentation-only here (never referenced in model()), no new",
         "canonical is proposed by this extraction."
       )

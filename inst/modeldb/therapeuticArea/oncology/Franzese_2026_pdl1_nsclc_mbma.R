@@ -152,7 +152,7 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
       type = "binary",
       reference_category = "0 = >=2L (paper's coefficient -0.697 applies to the >=2L category; canonical LINE_1L inverts this so the encoded effect is +0.697 * LINE_1L relative to the >=2L reference).",
       source_name = "Line of therapy (1L / >=2L) (Franzese 2026 Table 1 ORR row 'Treatment line')",
-      notes = "MBMA study-arm-level indicator. Franzese 2026 encodes the effect as -0.697 * (1 if >=2L, 0 if 1L); canonical LINE_1L flips the sign of the reference category so the same effect is +0.697 * LINE_1L (paper's typical first-line arm gets +0.697 on the log-odds relative to the paper's chosen >=2L reference). See covariate-columns.md LINE_1L entry."
+      notes = "MBMA study-arm-level indicator. Franzese 2026 encodes the effect as -0.697 * (1 if >=2L, 0 if 1L); canonical LINE_1L flips the sign of the reference category so the same effect is +0.697 * LINE_1L (paper's typical first-line arm gets +0.697 on the log-odds relative to the paper's chosen >=2L reference). See data-raw/registers/covariates/ LINE_1L entry."
     ),
     TUMTP_SQUAM_PCT = list(
       description = "Per-arm percent squamous non-small cell lung cancer (NSCLC) histology among enrolled participants (100 minus the percent non-squamous NSCLC). Continuous 0-100 percent.",

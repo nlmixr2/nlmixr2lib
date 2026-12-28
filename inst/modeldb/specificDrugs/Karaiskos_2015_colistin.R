@@ -32,7 +32,7 @@ Karaiskos_2015_colistin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate on CMS clearance. Source column CL_CR. Computed by the Cockcroft-Gault equation using ideal body weight (IBW) per Karaiskos 2015 Materials and Methods. Values are capped at 150 mL/min in the analysis dataset; the cap is reproduced in model() via `if (CRCL > 150) CRCL_cap <- 150`. The paper's covariate formula CL_R (L/h) = Sl_CRCL * CR_CL (L/h) requires conversion from mL/min to L/h (multiply by 60/1000). The renal CL effect applies to both CMS1 and CMS2 central compartments with the same slope. Stored under canonical CRCL per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization).",
+      notes = "Time-varying covariate on CMS clearance. Source column CL_CR. Computed by the Cockcroft-Gault equation using ideal body weight (IBW) per Karaiskos 2015 Materials and Methods. Values are capped at 150 mL/min in the analysis dataset; the cap is reproduced in model() via `if (CRCL > 150) CRCL_cap <- 150`. The paper's covariate formula CL_R (L/h) = Sl_CRCL * CR_CL (L/h) requires conversion from mL/min to L/h (multiply by 60/1000). The renal CL effect applies to both CMS1 and CMS2 central compartments with the same slope. Stored under canonical CRCL per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization).",
       source_name = "CL_CR"
     )
   )

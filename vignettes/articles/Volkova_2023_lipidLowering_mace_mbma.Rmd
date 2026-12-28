@@ -881,7 +881,7 @@ failure "did not provide significant benefit".
 * **New canonical covariate names.** This extraction registers
   `LDLC_DELTA`, `REMC`, `DIS_HYPERT_PERCENT`, `TRT_PCSK9I`,
   `PREVENT_PRIMARY`, `PREVENT_SECONDARY`, `PREVENT_MIXED`, `K_CTRL` and
-  `LOGRR_TARGET` in `inst/references/covariate-columns.md`.
+  `LOGRR_TARGET` in `data-raw/registers/covariates/`.
 
 * **`units` are placeholders.** The model consumes no dose events and
   produces dimensionless risk ratios plus a subject count. The `dosing`

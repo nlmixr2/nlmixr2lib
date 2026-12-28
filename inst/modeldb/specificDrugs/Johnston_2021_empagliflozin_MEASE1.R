@@ -58,7 +58,7 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effects centred at 99 mL/min/1.73 m^2 on baseline TDID and Emax_MDG (Table S3 / equations page 13). Renamed from the source column eGFR to the canonical CRCL per covariate-columns.md.",
+      notes = "Power-form effects centred at 99 mL/min/1.73 m^2 on baseline TDID and Emax_MDG (Table S3 / equations page 13). Renamed from the source column eGFR to the canonical CRCL per data-raw/registers/covariates/.",
       source_name = "eGFR"
     ),
     HBA1C = list(

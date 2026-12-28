@@ -165,7 +165,7 @@ Dadkhah_2022_busulfan <- function() {
     fm <- 0.0704; label("Metabolic fraction MF of busulfan clearance forming sulfolane, mass basis (fraction)") # Table 2 row 'MF' = 0.0704 (RSE 28.6%, SIR 95% CI 0.0463-0.1029)
 
     # Sulfolane (metabolite). The '_sulfolane' suffix is registered as a
-    # metabolite-suffix entry in inst/references/compartment-names.md.
+    # metabolite-suffix entry in data-raw/registers/compartments/.
     lcl_sulfolane <- log(1.61); label("Sulfolane clearance CLSu in GSTA1 SNP non-carriers (L/h)") # Table 2 row 'CL Su [L/h]' = 1.61 (RSE 37%, SIR 95% CI 0.84-2.24)
     lvc_sulfolane <- log(48.8); label("Sulfolane volume of distribution VSu (L)") # Table 2 row 'V Su [L]' = 48.8 (RSE 35.2%, SIR 95% CI 30.75-78.46)
     cov_gsta1_cl_sulfolane <- 1.43; label("Exponential effect of the GSTA1 -52G>A SNP on log CLSu (unitless)") # Table 2 row 'COV_CL Su _GSTA1' = 1.43 (RSE 43.6%); Section 3.3 equation (2)

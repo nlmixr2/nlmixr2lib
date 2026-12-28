@@ -45,7 +45,7 @@ Wen_2018_enrofloxacin_Mhaemolytica4 <- function() {
       units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Static enrofloxacin concentration in BHI broth held constant for the time-kill experiment. Wen 2018 Methods (Time-kill experiments paragraph): seven concentrations per isolate normalised as 0 (control), 0.5, 0.75, 1, 2, 3, 5, and 10 multiples of the isolate MIC. For this isolate (MIC = 0.50 ug/mL), the studied concentrations were     0,  0.25, 0.375,   0.5,     1,   1.5,   2.5,     5 ug/mL. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Static enrofloxacin concentration in BHI broth held constant for the time-kill experiment. Wen 2018 Methods (Time-kill experiments paragraph): seven concentrations per isolate normalised as 0 (control), 0.5, 0.75, 1, 2, 3, 5, and 10 multiples of the isolate MIC. For this isolate (MIC = 0.50 ug/mL), the studied concentrations were     0,  0.25, 0.375,   0.5,     1,   1.5,   2.5,     5 ug/mL. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Enrofloxacin concentration (Wen 2018 Methods, Time-kill experiments paragraph)"
     )
   )

@@ -54,7 +54,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
   # Compartment vocabulary. `central`, `muscle`, `skin`, `adipose`,
   # `gut_lumen`, `a_feces` and `a_urine` are canonical
-  # (inst/references/compartment-names.md); `sn38` is the registered
+  # (data-raw/registers/compartments/); `sn38` is the registered
   # metabolite suffix and `sn38g`, `npc` and `apc` are registered alongside
   # it for this model. The remaining stems follow the two registered
   # models of this same laboratory and model family,

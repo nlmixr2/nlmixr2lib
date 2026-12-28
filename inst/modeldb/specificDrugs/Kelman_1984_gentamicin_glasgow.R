@@ -25,7 +25,7 @@ Kelman_1984_gentamicin_glasgow <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Glasgow I cohort range 2-120 days (approx 0.066-3.94 months). Paper Table 2 Model 1 reports theta2 = 0.00074 L/h per day-of-age; reparameterised here as cov_pna_cl = 0.00074 * 30.4375 = 0.02252 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see inst/references/covariate-columns.md).",
+      notes = "Time-varying. Glasgow I cohort range 2-120 days (approx 0.066-3.94 months). Paper Table 2 Model 1 reports theta2 = 0.00074 L/h per day-of-age; reparameterised here as cov_pna_cl = 0.00074 * 30.4375 = 0.02252 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see data-raw/registers/covariates/).",
       source_name = "age (paper reports in days; converted to canonical PNA in months for covariate column)"
     ),
     CREAT = list(

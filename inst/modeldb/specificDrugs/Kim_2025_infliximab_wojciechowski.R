@@ -48,7 +48,7 @@ Kim_2025_infliximab_wojciechowski <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Exponential effect on CL: CL *= exp(0.257 * ADA_POS), i.e. a 1.293-fold (+29.3%) increase in clearance when ADA-positive. Note this is an exponential form, unlike the linear (1 + theta) form used by the Dubinsky and Fasanmade models. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per covariate-columns.md. Time-varying in the Kim 2025 validation dataset.",
+      notes = "Exponential effect on CL: CL *= exp(0.257 * ADA_POS), i.e. a 1.293-fold (+29.3%) increase in clearance when ADA-positive. Note this is an exponential form, unlike the linear (1 + theta) form used by the Dubinsky and Fasanmade models. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/. Time-varying in the Kim 2025 validation dataset.",
       source_name = "ATI"
     )
   )

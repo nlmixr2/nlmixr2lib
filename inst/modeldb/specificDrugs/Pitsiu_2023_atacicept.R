@@ -75,7 +75,7 @@ Pitsiu_2023_atacicept <- function() {
         "Atacicept's second soluble target. Screened in the covariate search alongside BLyS but",
         "NOT retained. Median 2011 pg/mL, range 0.00-5699 (Table S1); note the unit is pg/mL,",
         "unlike BLyS in ng/mL. DOCUMENTATION-ONLY KEY: `SAPRIL` is deliberately NOT registered in",
-        "inst/references/covariate-columns.md, because registering a canonical no model uses is",
+        "data-raw/registers/covariates/, because registering a canonical no model uses is",
         "what a prior register audit had to undo. A future extraction that RETAINS an APRIL effect",
         "should ratify the name at that point."
       )

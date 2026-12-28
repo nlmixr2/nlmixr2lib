@@ -315,7 +315,7 @@ vanRongen_2015_midazolam_circadian <- function() {
 
     # Additive cosine components, paper Eq. 2. Written as separate `amp_*_t`
     # terms so neither component can be mistaken for the total quantity the
-    # ODE consumes, per the parameter-names.md naming rule.
+    # ODE consumes, per the data-raw/registers/parameters/ naming rule.
     amp_cl_t <- amp_cl *
       cos(2 * 3.141592653589793 * (clockTime - tacro_cl) / 1440)
     amp_fdepot_t <- amp_fdepot *

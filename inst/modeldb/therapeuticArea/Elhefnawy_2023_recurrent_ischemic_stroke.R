@@ -105,7 +105,7 @@ Elhefnawy_2023_recurrent_ischemic_stroke <- function() {
   #
   # These names are documentation labels for the paper's screen, not registered
   # canonical covariate columns: none is used in model(), so none is added to
-  # inst/references/covariate-columns.md.
+  # data-raw/registers/covariates/.
   covariatesDataExcluded <- list(
     DIS_DIAB = list(
       description = "Diabetes mellitus before the index stroke (3,493 / 7,697 = 45.38 percent).",

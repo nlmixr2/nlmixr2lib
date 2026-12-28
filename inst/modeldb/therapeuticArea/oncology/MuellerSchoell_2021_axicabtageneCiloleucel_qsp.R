@@ -42,7 +42,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
 
   # The four CAR-T cell phenotype states are paper-mechanistic QSP
   # compartments with no canonical analogue in
-  # inst/references/compartment-names.md (see that file's "Paper-specific
+  # data-raw/registers/compartments/ (see that file's "Paper-specific
   # compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
   paper_specific_parameters <- c(

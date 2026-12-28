@@ -806,7 +806,7 @@ knitr::kable(
   reused the canonical total plasma daily exposure covariate
   `AUC_LINEZOLID_TOTAL` (keeping it distinct from the free ELF-equivalent
   `AUC_LINEZOLID` covariate) and registered `anemia_grade` in
-  `inst/references/compartment-names.md` as the 5-level DAIDS ordinal output
+  `data-raw/registers/compartments/` as the 5-level DAIDS ordinal output
   (`anemia_grade ~ c(p0, p1, p2, p3)`).
 - **Virtual cohort assumptions:** Pediatric body weights were drawn uniformly
   within each of the eight weight bands depicted in Supplemental Figure 2B, and

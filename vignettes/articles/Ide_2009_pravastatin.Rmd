@@ -314,7 +314,7 @@ mismatch and are worth investigating rather than tuning.
   theta2^HM` covariate equation is implemented via two binary indicator
   columns, `SLCO1B1_HAP15_HET` and `SLCO1B1_HAP15_HOM`, with both = 0 for
   the reference *15-noncarrier. These were registered as new canonical
-  covariates in `inst/references/covariate-columns.md` alongside this
+  covariates in `data-raw/registers/covariates/` alongside this
   extraction (ratified 2026-05-12).
 - **`ABCC2` covariates not modelled.** Ide 2009 tested -24C>T, 1249G>A,
   1446C>G, and 3972C>T at the screening stage but none survived backward

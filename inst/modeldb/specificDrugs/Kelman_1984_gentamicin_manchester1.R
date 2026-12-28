@@ -25,7 +25,7 @@ Kelman_1984_gentamicin_manchester1 <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Manchester I cohort range 1-153 days (approx 0.033-5.03 months). Paper Table 3 Model 1 reports theta2 = 0.0013 L/h per day-of-age; reparameterised here as cov_pna_cl = 0.0013 * 30.4375 = 0.03957 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see inst/references/covariate-columns.md).",
+      notes = "Time-varying. Manchester I cohort range 1-153 days (approx 0.033-5.03 months). Paper Table 3 Model 1 reports theta2 = 0.0013 L/h per day-of-age; reparameterised here as cov_pna_cl = 0.0013 * 30.4375 = 0.03957 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see data-raw/registers/covariates/).",
       source_name = "age (paper reports in days; converted to canonical PNA in months for covariate column)"
     ),
     CREAT = list(

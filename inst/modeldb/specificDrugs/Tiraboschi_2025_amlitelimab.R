@@ -34,7 +34,7 @@ Tiraboschi_2025_amlitelimab <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per covariate-columns.md. Units: 0-72.",
+      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per data-raw/registers/covariates/. Units: 0-72.",
       source_name = "BEASI"
     ),
     ALB = list(
@@ -42,7 +42,7 @@ Tiraboschi_2025_amlitelimab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline albumin (BALB in the source NONMEM code); covariate on subcutaneous bioavailability via the additive term 0.598 * ((ALB/47) - 1) on the linear F1 scale before logit transformation. Reference value 47 g/L is the population median. Renamed from source column BALB to the canonical ALB per covariate-columns.md.",
+      notes = "Baseline albumin (BALB in the source NONMEM code); covariate on subcutaneous bioavailability via the additive term 0.598 * ((ALB/47) - 1) on the linear F1 scale before logit transformation. Reference value 47 g/L is the population median. Renamed from source column BALB to the canonical ALB per data-raw/registers/covariates/.",
       source_name = "BALB"
     )
   )

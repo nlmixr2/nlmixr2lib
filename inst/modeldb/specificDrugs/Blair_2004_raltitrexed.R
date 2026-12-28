@@ -19,7 +19,7 @@ Blair_2004_raltitrexed <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault formula in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md, following the raw-Cockcroft-Gault pattern of Delattre 2010 amikacin and Aoyama 2012 sepantronium. Population range 23.4-193.0 mL/min, median ~86.5 (Blair 2004 Table 1). Effect form: linear-additive on CL via CL = 0.54 + 0.02 * CRCL (Blair 2004 Table 3); missing CRCL values for 10 patients imputed at the cohort median.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault formula in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/, following the raw-Cockcroft-Gault pattern of Delattre 2010 amikacin and Aoyama 2012 sepantronium. Population range 23.4-193.0 mL/min, median ~86.5 (Blair 2004 Table 1). Effect form: linear-additive on CL via CL = 0.54 + 0.02 * CRCL (Blair 2004 Table 3); missing CRCL values for 10 patients imputed at the cohort median.",
       source_name = "CLCR"
     ),
     WT = list(

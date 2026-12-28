@@ -94,7 +94,7 @@ table below collects the mapping in one place for reviewer audit.
 | Source column | Canonical column used here | Notes |
 | --- | --- | --- |
 | `FFM` | `FFM` (kg) | Fat-free mass derived sex-specifically from body weight, height, and sex per Janmahasatian 2005 (formulae quoted in Section 2.3.3). Reference 43.1 kg (Table 1 median). |
-| `Sum of lesions (SoL)` | `TUM_SLD` (mm) | RECIST 1.1 sum of longest diameters of target lesions. Reference 70.0 mm (Table 1 median). New canonical entry in `inst/references/covariate-columns.md` (registered alongside this model; distinct from the pooled `TUMSZ` register). |
+| `Sum of lesions (SoL)` | `TUM_SLD` (mm) | RECIST 1.1 sum of longest diameters of target lesions. Reference 70.0 mm (Table 1 median). New canonical entry in `data-raw/registers/covariates/` (registered alongside this model; distinct from the pooled `TUMSZ` register). |
 
 ## Population
 

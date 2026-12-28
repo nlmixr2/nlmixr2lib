@@ -302,7 +302,7 @@ the model reproduces the paper's published exposure summary.
   the typical value and "betaCL Male" = 0.572 is the log-additive male
   effect, giving CL_Male = CL_Female * exp(0.572) = 105 L/h). The model
   file stores sex under the canonical `SEXF` column (1 = female, 0 = male)
-  per `inst/references/covariate-columns.md`, and applies the male effect
+  per `data-raw/registers/covariates/`, and applies the male effect
   as `exp(cov_sexf_cl * (1 - SEXF))` so the female structural reference is
   preserved verbatim and the male:female CL ratio reproduces the paper's
   Table 1 values.

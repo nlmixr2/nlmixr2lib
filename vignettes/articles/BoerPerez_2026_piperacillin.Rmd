@@ -322,7 +322,7 @@ knitr::kable(
 - **PMA encoded in canonical months, internally converted to weeks.** The
   paper reports postmenstrual age in weeks (TM50 = 47.7 weeks, Hill = 3.4,
   fixed from Rhodin et al. 2009). The packaged covariate column `PAGE` is in
-  months by canonical convention (see `inst/references/covariate-columns.md`).
+  months by canonical convention (see `data-raw/registers/covariates/`).
   The model file converts back to weeks via `pma_wk = PAGE * 4.35` so the
   Rhodin TM50 and Hill values appear unchanged in `ini()`. The conversion is
   exact for the 4.35 weeks-per-month factor used by the canonical.

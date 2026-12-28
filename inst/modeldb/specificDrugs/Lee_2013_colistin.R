@@ -23,7 +23,7 @@ Lee_2013_colistin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation from age, body weight, and serum creatinine, expressed in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 128 mL/min (cohort median, Lee 2013 Table 1; range 22.6-309 mL/min). The CRCL effect enters the relative fraction of CMS converted to colistin: RFM = 1 - theta4 * (CRCL/128); the apparent CL and Vc of colistin are then divided by RFM (effective CL = (CL/fm*) / RFM; effective Vc = (Vc/fm*) / RFM).",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation from age, body weight, and serum creatinine, expressed in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 128 mL/min (cohort median, Lee 2013 Table 1; range 22.6-309 mL/min). The CRCL effect enters the relative fraction of CMS converted to colistin: RFM = 1 - theta4 * (CRCL/128); the apparent CL and Vc of colistin are then divided by RFM (effective CL = (CL/fm*) / RFM; effective Vc = (Vc/fm*) / RFM).",
       source_name = "CLCR"
     ),
     DIS_EDEMA = list(
@@ -31,7 +31,7 @@ Lee_2013_colistin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no clinical edema)",
-      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per inst/references/covariate-columns.md (DIS_EDEMA entry added alongside the Lee 2013 model; the canonical name was chosen by the maintainers). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
+      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per data-raw/registers/covariates/ (DIS_EDEMA entry added alongside the Lee 2013 model; the canonical name was chosen by the maintainers). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
       source_name = "EDEMA"
     )
   )

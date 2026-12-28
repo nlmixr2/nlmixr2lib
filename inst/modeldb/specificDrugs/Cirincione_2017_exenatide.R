@@ -35,7 +35,7 @@ Cirincione_2017_exenatide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (all other studies)",
-      notes = "Selects the Study 1 log-scale residual error magnitude. Source used a character-valued DVID column with values 'study1' / 'study5' / 'otherStudy'; split into STUDY1 and STUDY5 binary indicators per covariate-columns.md register.",
+      notes = "Selects the Study 1 log-scale residual error magnitude. Source used a character-valued DVID column with values 'study1' / 'study5' / 'otherStudy'; split into STUDY1 and STUDY5 binary indicators per data-raw/registers/covariates/ register.",
       source_name = "DVID"
     ),
     STUDY5 = list(

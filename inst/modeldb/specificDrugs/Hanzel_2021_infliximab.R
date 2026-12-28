@@ -35,7 +35,7 @@ Hanzel_2021_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Multiplicative power-of-coefficient effect on CL: CL = CL_typ * theta_ATI^ADA_POS, with theta_ATI = 1.39 per Hanzel 2021 Table 3 (final model). Source paper labels this covariate 'ATI' (antibodies to infliximab); renamed to canonical ADA_POS per covariate-columns.md. Time-varying per Table 1 (covariate-parameter relations).",
+      notes = "Multiplicative power-of-coefficient effect on CL: CL = CL_typ * theta_ATI^ADA_POS, with theta_ATI = 1.39 per Hanzel 2021 Table 3 (final model). Source paper labels this covariate 'ATI' (antibodies to infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/. Time-varying per Table 1 (covariate-parameter relations).",
       source_name = "ATI"
     )
   )

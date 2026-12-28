@@ -105,7 +105,7 @@ Elhefnawy_2023_recurrent_ischemic_stroke_nondm <- function() {
   #
   # These names are documentation labels for the paper's screen, not registered
   # canonical covariate columns: none is used in model(), so none is added to
-  # inst/references/covariate-columns.md.
+  # data-raw/registers/covariates/.
   covariatesDataExcluded <- list(
     DIS_IHD = list(
       description = "Ischemic heart disease (IHD) before the index stroke; (25 + 382) / 4,204 = 9.68 percent of the non-diabetic stratum.",

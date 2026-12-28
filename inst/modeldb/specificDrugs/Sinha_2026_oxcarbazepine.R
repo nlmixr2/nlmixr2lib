@@ -133,7 +133,7 @@ Sinha_2026_oxcarbazepine <- function() {
     lvc          <- log(33.1);      label("OXZ central volume of distribution at 50 kg PKWT (L)")                   # Sinha 2026 Table 4: V_OXZ = 33.1 L, RSE 34%; ESM2 $THETA(2). The 2026 Correction (doi:10.1007/s40262-025-01613-1) restates Eq. 10 as TV_V,OXZ = 33.1*(PKWT/50)^0.752; the original printed it as a duplicate of the V_MHD equation.
 
     # MHD metabolite parameters (suffix "_mhd", registered as a
-    # metabolite-suffix entry in inst/references/compartment-names.md;
+    # metabolite-suffix entry in data-raw/registers/compartments/;
     # founding example Rodrigues_2017_oxcarbazepine.R).
     lcl_mhd      <- log(3.05);      label("MHD elimination clearance at 50 kg PKWT (L/h)")                          # Sinha 2026 Table 4: CL_MHD = 3.05 L/h, RSE 7%; ESM2 $THETA(5)
     lvc_mhd      <- fixed(log(50)); label("MHD central volume of distribution at 50 kg PKWT; literature value (L)") # Sinha 2026 Table 4: V_MHD = 50 L (fixed); ESM2 $THETA(3) "50 FIX". Fixed to the healthy-adult NCA estimate of reference [5] because the joint parent-metabolite framework leaves it structurally unidentifiable (Results 3.2.1 model M5, Discussion).

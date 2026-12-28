@@ -111,7 +111,7 @@ Mulder_2025_ribavirin <- function() {
         "1.32 (estimated, RSE 14%); the effect is centred on (and",
         "capped at) an estimated threshold of 57 mL/min/1.73 m^2 above",
         "which CL is held at its typical value. Renamed from source",
-        "column eGFR to the canonical CRCL per covariate-columns.md",
+        "column eGFR to the canonical CRCL per data-raw/registers/covariates/",
         "(MDRD eGFR is a registered CRCL alias)."
       ),
       source_name = "eGFR"
@@ -145,7 +145,7 @@ Mulder_2025_ribavirin <- function() {
         "HEV_VLOAD / rho so all viral compartments start at baseline",
         "steady state. Cohort median 1.886e6 IU/mL (Mulder 2025 Table",
         "1; range 527-1.68e8). Renamed from source column VLBASE to",
-        "the canonical HEV_VLOAD per covariate-columns.md."
+        "the canonical HEV_VLOAD per data-raw/registers/covariates/."
       ),
       source_name = "VLBASE"
     )

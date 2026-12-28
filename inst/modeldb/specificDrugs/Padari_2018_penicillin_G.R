@@ -26,7 +26,7 @@ Padari_2018_penicillin_G <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Drives the fixed Rhodin-style GFR-maturation Hill function on CL (Tmat50 = 47.7 weeks PMA, Hill = 3.4) per Padari 2018 Materials and Methods reference 48 (Rhodin et al. 2009). The canonical PAGE unit in inst/references/covariate-columns.md is months; this model uses weeks because the Rhodin function is defined in weeks of PMA. Convert from months as PAGE_weeks = PAGE_months * 4.35 if the upstream cohort is in months.",
+      notes = "Time-varying. Drives the fixed Rhodin-style GFR-maturation Hill function on CL (Tmat50 = 47.7 weeks PMA, Hill = 3.4) per Padari 2018 Materials and Methods reference 48 (Rhodin et al. 2009). The canonical PAGE unit in data-raw/registers/covariates/ is months; this model uses weeks because the Rhodin function is defined in weeks of PMA. Convert from months as PAGE_weeks = PAGE_months * 4.35 if the upstream cohort is in months.",
       source_name = "PMA"
     )
   )

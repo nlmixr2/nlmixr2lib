@@ -411,7 +411,7 @@ study, dose-level).
   CKD-EPI-estimated glomerular filtration rate (mL/min/1.73 m^2).
   This is stored under the canonical `CRCL` column with an alias
   note that identifies the CKD-EPI variant, matching the register
-  convention (`inst/references/covariate-columns.md`); the original
+  convention (`data-raw/registers/covariates/`); the original
   paper column is `eGFR`.
 
 - **Ethnicity as a race-like covariate.** Hispanic / Latino

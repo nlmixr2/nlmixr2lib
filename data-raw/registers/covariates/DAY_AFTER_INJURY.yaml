@@ -8,7 +8,7 @@ example_models: Jeon_2014_piperacillin.R
 notes: 'Reference: continuous; the reference is read from the model equations Source
   column DAI. Continuous integer days since the burn injury (cohort mean 12.8 days,
   range 2-68 per Jeon 2014 Table 1). Paper-specific covariate (NOT a registered canonical
-  in inst/references/covariate-columns.md) by the maintainers'' decision (2026-06-07):
+  in data-raw/registers/covariates/) by the maintainers'' decision (2026-06-07):
   treated as a paper-specific column inside this single model only. checkModelConventions()
   will note the absence of a canonical entry, which is expected. Used as an additive
   linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY

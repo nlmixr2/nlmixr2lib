@@ -69,7 +69,7 @@ Voller_2017_phenobarbital <- function() {
       notes = paste(
         "Time-varying. Drives a linear-deviation effect on CL relative to a 4.50-day",
         "postnatal-age reference: CLAGE = 1 + 0.0533 * (PNA_days - 4.50).",
-        "The canonical PNA is in months (per inst/references/covariate-columns.md);",
+        "The canonical PNA is in months (per data-raw/registers/covariates/);",
         "the source paper / DDMORE bundle reported AGE in days, so the model converts",
         "internally as PNA_days = PNA_months * 30.4375 and keeps the per-day slope and",
         "the 4.50-day reference offset on the source-paper days scale for traceability",

@@ -513,7 +513,7 @@ stopifnot(
   is the study-arm percentage of patients using vitamin D compounds (the active
   vitamin D / VDRA class in dialysis SHPT: calcitriol, paricalcitol, alfacalcidol
   and derivatives), centered at the 66% median. It was registered as a new
-  canonical in `inst/references/covariate-columns.md` -- a member of both the
+  canonical in `data-raw/registers/covariates/` -- a member of both the
   `CONMED_<INN>` and the MBMA `_PCT` arm-proportion families -- distinct from the
   per-subject binary `CONMED_COLECALCIFEROL`, which is specific to nutritional
   colecalciferol.

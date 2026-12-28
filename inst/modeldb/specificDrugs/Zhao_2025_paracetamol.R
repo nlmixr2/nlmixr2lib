@@ -93,7 +93,7 @@ Zhao_2025_paracetamol <- function() {
   # provenance of the covariate screen is preserved without declaring
   # covariates that model() never references. Urea and glomerular filtration
   # rate were also screened; they have no unambiguous canonical column in
-  # inst/references/covariate-columns.md and are recorded in population$notes
+  # data-raw/registers/covariates/ and are recorded in population$notes
   # instead.
   covariatesDataExcluded <- list(
     SEXF = list(

@@ -23,6 +23,6 @@ notes: 'Reference: used with power scaling `(HER2_ECD / ref)^exponent` in the em
   because the covariate is meaningful only for HER2-targeted agents; if a non-HER2
   paper uses a shed-antigen analog for a different target, register a target-specific
   canonical (e.g., `EGFR_ECD`) rather than reusing this one. Disambiguated from the
-  covariate-columns register by the explicit `HER2_` prefix.'
+  covariate register by the explicit `HER2_` prefix.'
 gloss: canonical for HER2 shed extracellular domain concentration
 section: Oncology

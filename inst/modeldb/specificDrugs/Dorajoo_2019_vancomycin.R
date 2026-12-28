@@ -92,7 +92,7 @@ Dorajoo_2019_vancomycin <- function() {
       description = "Total white blood cell count",
       units = "10^9/L",
       type = "continuous",
-      notes = "Screened on CL and Vd; not retained. Construction cohort mean 13.76, SD 8.09 (Table 1). Neutrophil percentage (construction cohort mean 83.9%, SD 9.9; Table 1) was screened alongside it and likewise not retained; it has no canonical covariate column in inst/references/covariate-columns.md and is recorded here in prose rather than as a separate entry."
+      notes = "Screened on CL and Vd; not retained. Construction cohort mean 13.76, SD 8.09 (Table 1). Neutrophil percentage (construction cohort mean 83.9%, SD 9.9; Table 1) was screened alongside it and likewise not retained; it has no canonical covariate column in data-raw/registers/covariates/ and is recorded here in prose rather than as a separate entry."
     )
   )
 

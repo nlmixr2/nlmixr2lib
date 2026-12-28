@@ -14,7 +14,7 @@ source_aliases:
     = PDDPEi + IEi` and the observation `POFF = POFFi * exp(eps1) + eps2`).'
   from: header
 example_models: Knebel_2012_istradefylline_offtime.R
-notes: Distinct from the covariate `OFFTIME_BL` in `covariate-columns.md`, which carries
+notes: Distinct from the covariate `OFFTIME_BL` in `data-raw/registers/covariates/`, which carries
   the baseline daily OFF time in **hours per day** rather than as a percentage; the
   two are related through each subject's awake-time denominator, which Knebel 2012
   does not report, so neither can be derived from the other. Also distinct from the

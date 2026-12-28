@@ -477,7 +477,7 @@ publication are:
 - **DAY_AFTER_INJURY is a paper-specific covariate, NOT a registered
   canonical.** Per a maintainer decision (2026-06-07), the continuous "days
   after burn injury" covariate is encoded as `DAY_AFTER_INJURY` inside this
-  single model only, with no entry in `inst/references/covariate-columns.md`.
+  single model only, with no entry in `data-raw/registers/covariates/`.
   The convention check (`nlmixr2lib::checkModelConventions("Jeon_2014_piperacillin")`)
   flags `DAY_AFTER_INJURY` as not present in the canonical register, which
   is expected. A future continuous days-since-burn covariate canonical
@@ -494,7 +494,7 @@ publication are:
 
 - **CRCL stored under the canonical column despite NOT being
   BSA-normalized.** The canonical `CRCL` column in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR (mL/min/1.73 m^2) or raw Cockcroft-Gault values
   in mL/min, with the per-model description recording the assay form.
   Jeon 2014 uses raw Cockcroft-Gault (mL/min, NOT BSA-normalized), and

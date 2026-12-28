@@ -61,7 +61,7 @@ LlanosPaez_2020_gentamicin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (nononcology pediatric admission; appendicitis and renal/urinary infection were most common in Llanos-Paez 2020)",
-      notes = "Time-fixed per subject. Multiplicative cohort shifts on V1 (factor 1 - 0.154 when 1) and Q (factor 1 - 0.321 when 1); CL has no oncology effect. Renamed from source column ONCOLOGY to the canonical DIS_CANCER_PED per covariate-columns.md.",
+      notes = "Time-fixed per subject. Multiplicative cohort shifts on V1 (factor 1 - 0.154 when 1) and Q (factor 1 - 0.321 when 1); CL has no oncology effect. Renamed from source column ONCOLOGY to the canonical DIS_CANCER_PED per data-raw/registers/covariates/.",
       source_name = "ONCOLOGY"
     )
   )

@@ -83,7 +83,7 @@ deVelde_2020_imipenem_nonparametric <- function() {
       description = "Lean body weight",
       units = "kg",
       type = "continuous",
-      notes = "Significant on Ke univariately, removed at backward elimination (Sect. 3.4). Not a registered canonical in inst/references/covariate-columns.md; recorded here as documentation only, since it is never referenced in model()."
+      notes = "Significant on Ke univariately, removed at backward elimination (Sect. 3.4). Not a registered canonical in data-raw/registers/covariates/; recorded here as documentation only, since it is never referenced in model()."
     )
   )
 

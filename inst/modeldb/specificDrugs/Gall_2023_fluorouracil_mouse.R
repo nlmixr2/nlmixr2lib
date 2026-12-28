@@ -36,7 +36,7 @@ Gall_2023_fluorouracil_mouse <- function() {
 
   # Mechanistic states of the Gall 2023 epithelial model (metabolites and
   # epithelial cell compartments) with no canonical analogue in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "fump",
     "fudp",

@@ -26,7 +26,7 @@ Alqahtani_2018_cefuroxime <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CL_CR estimated by the Cockcroft-Gault equation (Alqahtani 2018 Methods, Study design and settings). Raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin and Shi_2018_ceftazidime). Reference value 78.5 mL/min (cohort mean, Alqahtani 2018 Table 1 and the Table 2 footnote b CL covariate formula). The effect on CL is a power form: CL = 3.43 * (CRCL / 78.5)^0.56.",
+      notes = "Source column CL_CR estimated by the Cockcroft-Gault equation (Alqahtani 2018 Methods, Study design and settings). Raw mL/min, NOT BSA-normalized to mL/min/1.73 m^2. Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin and Shi_2018_ceftazidime). Reference value 78.5 mL/min (cohort mean, Alqahtani 2018 Table 1 and the Table 2 footnote b CL covariate formula). The effect on CL is a power form: CL = 3.43 * (CRCL / 78.5)^0.56.",
       source_name = "CL_CR"
     )
   )

@@ -535,10 +535,10 @@ ggplot(sim_sub, aes(x = time, y = sim, group = id, colour = treatment)) +
   `log10_bcr_abl` trajectory; users wishing to reproduce censoring can apply
   a sample-specific lower limit post hoc.
 - **Canonical naming:** The maintainers ratified `log10_bcr_abl` in
-  `inst/references/compartment-names.md` (following the `log10_viral_load` /
+  `data-raw/registers/compartments/` (following the `log10_viral_load` /
   `log10_peak_alt` transform-prefix PD-output family) and reused the
   registered general-scope `TRT` covariate (`0 = imatinib`, `1 = dasatinib`)
-  in `inst/references/covariate-columns.md`.
+  in `data-raw/registers/covariates/`.
 - **Errata check:** No erratum or corrigendum is linked in the PMC6098052
   XML record as of 2026-12-26 (live publisher web search was unavailable in
   the offline build environment).

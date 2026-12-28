@@ -19,7 +19,7 @@ Gong_2011_warfarin_s <- function() {
   # `inr` is the international-normalized-ratio response state of the
   # indirect-response model (Gong 2011 Eq 1). It is a dimensionless clinical
   # ratio driven by turnover, not a drug compartment, so it has no canonical
-  # equivalent in compartment-names.md.
+  # equivalent in data-raw/registers/compartments/.
   paper_specific_compartments <- c("inr")
 
   # Gong 2011 reports S-warfarin concentrations in ug/mL, numerically identical

@@ -112,7 +112,7 @@ Bamgboye_2026_topiramate <- function() {
     # for clearances and 1 for volumes". A single shared exponent is used
     # across all three clearances (CL, Q2, Q3) and all three volumes
     # (V1, V2, V3), so the shared-exponent naming form
-    # `cov_<cov>_<param1>_<param2>` applies (parameter-names.md).
+    # `cov_<cov>_<param1>_<param2>` applies (data-raw/registers/parameters/).
     # ------------------------------------------------------------------
     cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on all clearances CL, Q2, Q3 (unitless)") # Bamgboye 2026 Methods, PopPK model development; printed inline in every clearance row of Table 2
     cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent of body weight on all volumes V1, V2, V3 (unitless)")    # Bamgboye 2026 Methods, PopPK model development; printed inline in every volume row of Table 2
@@ -124,7 +124,7 @@ Bamgboye_2026_topiramate <- function() {
     #   CL (L/h) = 1.31 x (WT/70)^0.75 x 1.63^Inducer
     # so the coefficient is a multiplicative ratio (63% higher CL on an
     # inducer), NOT a log-scale or fractional-change coefficient. Kept in
-    # the source's power form per parameter-names.md (power-style effect).
+    # the source's power form per data-raw/registers/parameters/ (power-style effect).
     # ------------------------------------------------------------------
     cov_eiaed_cl <- 1.63 ; label("Fold-change in CL with enzyme-inducing comedication; power form (unitless)") # Bamgboye 2026 Table 2 "Inducer ~ CL" = 1.63, RSE 16.3%, bootstrap 95% CI 1.12-2.30; Results equation CL = 1.31 x (WT/70)^0.75 x 1.63^Inducer
 

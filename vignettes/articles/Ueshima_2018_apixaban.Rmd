@@ -433,7 +433,7 @@ theta4 estimates).
   (heterozygous 421C/A is pooled with wild-type 421C/C in the 0 category;
   only homozygous variant 421A/A is in the 1 category). This matches the
   paper's encoding directly; the new canonical was ratified for this
-  extraction on 2026-05-30 (see `inst/references/covariate-columns.md`).
+  extraction on 2026-05-30 (see `data-raw/registers/covariates/`).
 - **No dose adjustment was applied to the simulation.** Ueshima 2018
   enrolled patients on 5, 10, or 20 mg/day total dose (i.e., 2.5, 5, or
   10 mg twice daily); the model-based simulation in Figure 4 used 5 mg

@@ -18,7 +18,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts both BSA-normalised and raw Cockcroft-Gault values; per-model units are documented here). Precedent for using raw Cockcroft-Gault in mL/min under CRCL: Delattre 2010 amikacin. Oishi 2014 Methods 'Covariate Model' derived CRCL from the Cockcroft-Gault equation using serum creatinine, age, body weight, and sex; for study #3 CRCL was measured from serum and urine creatinine over a 24 h urine-collection interval. Reference value is 80 mL/min (Oishi 2014 final equation and typical-subject definition on p. 931). Continuous power effect on CL/F: (CRCL/80)^0.303. Cohort mean (SD) 87.0 (30.3) mL/min, range 19.8-273.1 (Table 2 (b)).",
+      notes = "Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts both BSA-normalised and raw Cockcroft-Gault values; per-model units are documented here). Precedent for using raw Cockcroft-Gault in mL/min under CRCL: Delattre 2010 amikacin. Oishi 2014 Methods 'Covariate Model' derived CRCL from the Cockcroft-Gault equation using serum creatinine, age, body weight, and sex; for study #3 CRCL was measured from serum and urine creatinine over a 24 h urine-collection interval. Reference value is 80 mL/min (Oishi 2014 final equation and typical-subject definition on p. 931). Continuous power effect on CL/F: (CRCL/80)^0.303. Cohort mean (SD) 87.0 (30.3) mL/min, range 19.8-273.1 (Table 2 (b)).",
       source_name = "CLCR"
     ),
     HEPIMP_MOD = list(

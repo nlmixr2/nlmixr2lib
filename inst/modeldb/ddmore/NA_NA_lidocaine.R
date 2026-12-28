@@ -126,7 +126,7 @@ NA_NA_lidocaine <- function() {
       description = "Total serum bilirubin concentration. Used as binary `BIL_HIGH = as.integer(TBILI > 0.53)` per the source `.ctl` `IF(BIL.GT.0.53)P2=0` line; adds an additive linear modifier (THETA(6) = -0.529) to the typical-value GX elimination rate constant kel_gx in the elevated-bilirubin cohort.",
       units = "mg/dL",
       type = "continuous",
-      notes = "Source column name `BIL`; canonical name `TBILI` (the `inst/references/covariate-columns.md` `TBILI` entry registers `BIL` as an alias). Rename `BIL -> TBILI` before passing the dataset to `rxSolve`. Threshold 0.53 mg/dL is well within the clinical normal range (<=1.2 mg/dL) so the binarisation reflects a paper-specific cohort split, not a clinical hepatic-impairment cutoff. Reference: TBILI <= 0.53 (additive modifier off; the high-bilirubin effect is +0 to kel_gx).",
+      notes = "Source column name `BIL`; canonical name `TBILI` (the `data-raw/registers/covariates/` `TBILI` entry registers `BIL` as an alias). Rename `BIL -> TBILI` before passing the dataset to `rxSolve`. Threshold 0.53 mg/dL is well within the clinical normal range (<=1.2 mg/dL) so the binarisation reflects a paper-specific cohort split, not a clinical hepatic-impairment cutoff. Reference: TBILI <= 0.53 (additive modifier off; the high-bilirubin effect is +0 to kel_gx).",
       source_name = "BIL"
     ),
     LDH = list(
@@ -162,7 +162,7 @@ NA_NA_lidocaine <- function() {
       description = "Serum alanine aminotransferase activity. Used as binary `SGPT_HIGH = as.integer(ALT > 11)` per the source `.ctl` `IF(SGPT.GT.11)P6=0` line; adds an additive linear modifier (THETA(10) = -0.492) to the typical-value GX rate constant kel_gx AND a separate modifier (THETA(13) = +0.229) to the typical-value 2,6-xylidide rate constant kel_xyl, in the elevated-ALT cohort.",
       units = "U/L",
       type = "continuous",
-      notes = "Source column name `SGPT` (legacy serum glutamic-pyruvic transaminase label); canonical name `ALT` (the `inst/references/covariate-columns.md` `ALT` entry registers `SGPT` as an alias paralleling `SGOT` -> `AST`). Rename `SGPT -> ALT` before passing the dataset to `rxSolve`. Threshold 11 U/L is below the lower end of the clinical reference range (~7-56 U/L for adults), so the binarisation almost certainly reflects a paper-specific cohort split rather than a clinical hepatic-impairment cutoff; this could not be confirmed against the linked publication, which was not available when this model was built. Reference: ALT <= 11 (additive modifiers off).",
+      notes = "Source column name `SGPT` (legacy serum glutamic-pyruvic transaminase label); canonical name `ALT` (the `data-raw/registers/covariates/` `ALT` entry registers `SGPT` as an alias paralleling `SGOT` -> `AST`). Rename `SGPT -> ALT` before passing the dataset to `rxSolve`. Threshold 11 U/L is below the lower end of the clinical reference range (~7-56 U/L for adults), so the binarisation almost certainly reflects a paper-specific cohort split rather than a clinical hepatic-impairment cutoff; this could not be confirmed against the linked publication, which was not available when this model was built. Reference: ALT <= 11 (additive modifiers off).",
       source_name = "SGPT"
     )
   )

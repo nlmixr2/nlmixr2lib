@@ -913,7 +913,7 @@ cosmetic: rxode2's event-table translator (`etTrans()`) consumes a column
 literally named `DOSE` and never exposes it to `model()`, so a model that reads
 the covariate from an event table fails at solve time with
 `The following parameter(s) are required for solving: DOSE`. The rename is
-recorded in `inst/references/covariate-columns.md`, and the original source
+recorded in `data-raw/registers/covariates/`, and the original source
 column name is preserved in the model file's
 `covariateData$DOSE_LIDOCAINE_MG$source_name`.
 

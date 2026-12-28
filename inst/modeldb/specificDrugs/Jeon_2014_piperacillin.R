@@ -18,7 +18,7 @@ Jeon_2014_piperacillin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 132 mL/min (cohort mean per Jeon 2014 Table 1; rounded from 132.1 mL/min in the paper text). The effect is applied to CL as a multiplicative renal scaling on the structural intercept: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 132 mL/min (cohort mean per Jeon 2014 Table 1; rounded from 132.1 mL/min in the paper text). The effect is applied to CL as a multiplicative renal scaling on the structural intercept: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY.",
       source_name = "CLCR"
     ),
     DIS_SEPSIS = list(
@@ -34,7 +34,7 @@ Jeon_2014_piperacillin <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column DAI. Continuous integer days since the burn injury (cohort mean 12.8 days, range 2-68 per Jeon 2014 Table 1). Paper-specific covariate (NOT a registered canonical in inst/references/covariate-columns.md) by the maintainers' decision (2026-06-07): treated as a paper-specific column inside this single model only. checkModelConventions() will note the absence of a canonical entry, which is expected. Used as an additive linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY with cov_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves). A future continuous-days-since-burn covariate canonical (suggested name POSTBURN_DAYS, proposed for the Han 2013 fluconazole model) may motivate promoting this concept when a second burn-cohort extraction reuses it."
+      notes = "Source column DAI. Continuous integer days since the burn injury (cohort mean 12.8 days, range 2-68 per Jeon 2014 Table 1). Paper-specific covariate (NOT a registered canonical in data-raw/registers/covariates/) by the maintainers' decision (2026-06-07): treated as a paper-specific column inside this single model only. checkModelConventions() will note the absence of a canonical entry, which is expected. Used as an additive linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY with cov_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves). A future continuous-days-since-burn covariate canonical (suggested name POSTBURN_DAYS, proposed for the Han 2013 fluconazole model) may motivate promoting this concept when a second burn-cohort extraction reuses it."
     )
   )
 

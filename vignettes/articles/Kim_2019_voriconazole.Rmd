@@ -736,7 +736,7 @@ stopifnot(max(abs(form_cmp$difference_pct)) < 3)
   are consistent with either assignment, so they do not discriminate.
 - **Inhibition-compartment ODE.** Not printed in the paper. Encoded as the
   degenerate pure-integrator effect-compartment form per Figure 1 and Table 2,
-  under the canonical `ke0` name as the `inst/references/parameter-names.md`
+  under the canonical `ke0` name as the `data-raw/registers/parameters/`
   register entry directs for this shape. The Sheiner equilibration alternative
   is shown above to differ by under 1% over the published window. Kim 2019's
   reference [23] for the inhibition-compartment concept (Plock et al., *Drug

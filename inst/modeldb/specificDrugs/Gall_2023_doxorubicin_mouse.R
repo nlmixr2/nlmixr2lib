@@ -32,7 +32,7 @@ Gall_2023_doxorubicin_mouse <- function() {
   vignette <- "Gall_2023_intestinal_epithelium_toxicity"
 
   # Mechanistic epithelial cell compartments of the Gall 2023 model with no
-  # canonical analogue in inst/references/compartment-names.md.
+  # canonical analogue in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "stem",
     "prolif",

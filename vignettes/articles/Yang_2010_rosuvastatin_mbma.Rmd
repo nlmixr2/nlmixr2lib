@@ -359,7 +359,7 @@ source paper (Yang 2010 Figure 3 / Tables 1, 2, and 4).
   composite (Chinese, Japanese, and South Asian subjects pooled) and
   "Western" as a single composite (predominantly Whites / Caucasians).
   The canonical column `RACE_ASIAN` in
-  `inst/references/covariate-columns.md` maps to this composite without
+  `data-raw/registers/covariates/` maps to this composite without
   modification; finer race indicators (`RACE_CHINESE`, `RACE_JAPANESE`,
   `RACE_ASIAN_NORTHEAST`) are not used by this model because the source paper did
   not stratify Asian subjects further.

@@ -275,7 +275,7 @@ Collins_2025_midazolam <- function() {
     # -----------------------------------------------------------------
     # Bioavailability. The two efavirenz occasions carry structurally
     # different bioavailability terms in File S5, so each stratum gets
-    # its own parameter (parameter-names.md 'Stratum-suffixed
+    # its own parameter (data-raw/registers/parameters/ 'Stratum-suffixed
     # parameters'): the single-dose value is a fixed constant with no
     # between-subject variability, and the multiple-dose value is
     # estimated on the logit scale and does carry IIV.

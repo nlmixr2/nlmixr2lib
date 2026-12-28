@@ -71,7 +71,7 @@ Chen_2023_nemonoxacin <- function() {
         "Cockcroft-Gault formula'. The paper enters CLcr in raw mL/min",
         "without BSA normalization, matching the raw-mL/min variant of the",
         "canonical CRCL column (see the CRCL entry in",
-        "inst/references/covariate-columns.md and the",
+        "data-raw/registers/covariates/ and the",
         "Georges_2009_ceftazidime.R / Delattre_2010_amikacin.R",
         "precedents). The effect on CL is additive linear with no",
         "centering: Eq. 8 'CL = (10.3 + 0.026 x CLcr) x (BW/70)^0.75 x",

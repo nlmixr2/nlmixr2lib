@@ -671,7 +671,7 @@ stopifnot(
   concentrations in ng/mL without explicitly stating plasma versus serum; accordingly,
   `compartmentData$central$specimen` is set to `"plasma"` with `verified = FALSE`.
 - **Canonical covariate registration:** `CONMED_DULOXETINE` (binary, general scope,
-  reference 0) was added to `inst/references/covariate-columns.md` by the maintainers
+  reference 0) was added to `data-raw/registers/covariates/` by the maintainers
   alongside `CONMED_FLUVOXAMINE` to represent the per-drug duloxetine DDI term rather
   than pooling into a class-level CYP2D6 inhibitor indicator.
 - **Supplements and errata:** The PMC full-text record (`PMC11614649`) carries no

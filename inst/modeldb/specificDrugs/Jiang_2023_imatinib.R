@@ -100,7 +100,7 @@ Jiang_2023_imatinib <- function() {
         "distinct typical-value factors, following the ",
         "CYP3A5_STAR1_HET / CYP3A5_STAR1_HOM and SLCO1B1_HAP15_HET / ",
         "SLCO1B1_HAP15_HOM precedents in ",
-        "inst/references/covariate-columns.md. The TT factor (0.976, RSE ",
+        "data-raw/registers/covariates/. The TT factor (0.976, RSE ",
         "9%) is poorly identified despite the small reported RSE: only 6 ",
         "of 85 subjects were TT, and the bootstrap 95% CI (0.801-1.582) ",
         "is wide and spans 1, so the TT stratum is not distinguishable ",
@@ -113,7 +113,7 @@ Jiang_2023_imatinib <- function() {
   # Covariates Jiang 2023 screened but did NOT retain in the final model.
   # Documentation only: `checkModelConventions()` does not require these to
   # appear in `model()`. Entries whose name is not a registered canonical in
-  # inst/references/covariate-columns.md keep the paper's own abbreviation and
+  # data-raw/registers/covariates/ keep the paper's own abbreviation and
   # say so in `notes`; no register entry is created for a covariate that no
   # model uses.
   covariatesDataExcluded <- list(
@@ -223,7 +223,7 @@ Jiang_2023_imatinib <- function() {
         "Jiang 2023 Table 1: median 178.0 (range 54.0-512.0) x 10^9/L. ",
         "Carried into the stepwise covariate search and not retained. No ",
         "canonical name is registered in ",
-        "inst/references/covariate-columns.md because no nlmixr2lib model ",
+        "data-raw/registers/covariates/ because no nlmixr2lib model ",
         "uses a platelet-count covariate column; the paper's abbreviation ",
         "is kept here for provenance only."
       )

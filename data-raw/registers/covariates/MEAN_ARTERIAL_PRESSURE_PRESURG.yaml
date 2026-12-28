@@ -24,6 +24,6 @@ notes: 'Reference: used with power scaling `(MEAN_ARTERIAL_PRESSURE_PRESURG / re
   mmHg in both treatment arms). General scope -- a pre-intervention vital-sign anchor
   applies to any perioperative or procedural model. Sibling of `SBP_PRESURG` and `HR_PRESURG`;
   paired with `MEAN_ARTERIAL_PRESSURE_BL`. The corresponding model *output* state
-  is `map` in `compartment-names.md` -- this column is an input, not a prediction.'
+  is `map` in `data-raw/registers/compartments/` -- this column is an input, not a prediction.'
 gloss: canonical for pre-surgery mean arterial pressure
 section: Vital signs

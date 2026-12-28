@@ -959,7 +959,7 @@ unusual `CL/F = 7.09 x (1 + CLcr/68.3 x 1.08)` form (which really does define
 CL/F at CrCl = 0 in the primary). Those five are **not** re-extracted here.
 
 **Three new covariate canonicals.** `Nguyen_2021` and `Yuen_1995` needed covariate
-columns that did not exist in `inst/references/covariate-columns.md` and were not
+columns that did not exist in `data-raw/registers/covariates/` and were not
 members of an accepted canonical family, so they were ratified by the
 maintainers before extraction (all three approved as proposed) and were registered
 when this model was added:

@@ -35,7 +35,7 @@ Ousey_2026_plozasiran <- function() {
 
   # `apoc3` and `tg` are the paper's own symbols for the two serum-biomarker
   # states. They are not yet canonical compartments in
-  # inst/references/compartment-names.md (which registers the sibling lipid
+  # data-raw/registers/compartments/ (which registers the sibling lipid
   # biomarkers `ldl`, `nefa` and `hc24`); declared here as paper-specific
   # pending a future canonicalisation of the two names.
   paper_specific_compartments <- c("apoc3", "tg")

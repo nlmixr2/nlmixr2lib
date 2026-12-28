@@ -40,7 +40,7 @@ Fasanmade_2009_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Time-invariant in the source analysis: a subject is coded 1 if antibodies were detected at any visit through week 42/54, otherwise 0. Source paper uses the column label 'ATI' (antibodies to infliximab); renamed to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Time-invariant in the source analysis: a subject is coded 1 if antibodies were detected at any visit through week 42/54, otherwise 0. Source paper uses the column label 'ATI' (antibodies to infliximab); renamed to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ATI"
     ),
     SEXF = list(
@@ -48,7 +48,7 @@ Fasanmade_2009_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source paper uses 'SEX' with 1 = female / 0 = male, matching the canonical SEXF encoding; column renamed to SEXF per covariate-columns.md.",
+      notes = "Source paper uses 'SEX' with 1 = female / 0 = male, matching the canonical SEXF encoding; column renamed to SEXF per data-raw/registers/covariates/.",
       source_name = "SEX"
     )
   )

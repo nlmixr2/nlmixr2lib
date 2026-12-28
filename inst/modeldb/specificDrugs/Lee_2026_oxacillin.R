@@ -61,7 +61,7 @@ Lee_2026_oxacillin <- function() {
         "Lee 2026 reports postnatal age in DAYS (cohort median 32 days, IQR 12-46, Table ",
         "1; raw range 4-82 days in Supplemental Table S2) and normalises the clearance ",
         "covariate to 36 days. The canonical PNA column carries MONTHS ",
-        "(inst/references/covariate-columns.md), so model() converts back with ",
+        "(data-raw/registers/covariates/), so model() converts back with ",
         "1 month = 30.4375 days before forming the age ratio -- the same reparameterisation ",
         "used by Zhao_2018_omeprazole.R (days) and Bardhi_2026_ampicillin_foal.R (hours). ",
         "The reference 36 days therefore corresponds to 1.18275 months. Treated as ",

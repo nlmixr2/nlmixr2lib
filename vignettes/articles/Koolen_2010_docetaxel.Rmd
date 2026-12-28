@@ -370,7 +370,7 @@ cmp |>
   RUV envelope by 63 / 32 for observation records satisfying
   `ROUTE_IV == 0` and `tad < 4 h`.
 - **`ROUTE_IV` reference category is oral, not SC.** The canonical
-  `ROUTE_IV` in `inst/references/covariate-columns.md` historically used SC as
+  `ROUTE_IV` in `data-raw/registers/covariates/` historically used SC as
   the 0-reference category (Yu 2022, Zierhut 2008, Wang 2021, Fiedler-Kelly
   2019). The Koolen 2010 paper pools IV and oral docetaxel cohorts; the
   packaged model uses `ROUTE_IV = 0` for oral docetaxel and `ROUTE_IV = 1`

@@ -382,7 +382,7 @@ attr(cmp, "footnote")
 - Concentration-unit conversion `Cc <- (central / vc) * 1000` converts the
   internal mg/L (dose mg / vc L) to the paper's reported ng/mL.
 - A new canonical covariate column `DIS_CHF` is registered in
-  `inst/references/covariate-columns.md` alongside this extraction; it follows
+  `data-raw/registers/covariates/` alongside this extraction; it follows
   the existing `DIS_<DISEASE>` family pattern and is expected to be re-used by
   future ACE-inhibitor, beta-blocker, digoxin, and diuretic popPK models that
   test cardiac-failure as a structural covariate.

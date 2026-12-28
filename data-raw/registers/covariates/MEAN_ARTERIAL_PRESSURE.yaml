@@ -18,7 +18,7 @@ notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRE
   - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. General scope
   because mean arterial pressure is a universally applicable vital sign. Sibling of
   `HR`, `SBP` and `DBP`. The corresponding model *output* state of haemodynamic PD
-  models is `map` in `compartment-names.md` -- this column is an input, not a prediction,
+  models is `map` in `data-raw/registers/compartments/` -- this column is an input, not a prediction,
   and a model that predicts `map` must not also read a `MEAN_ARTERIAL_PRESSURE` column.'
 gloss: canonical for mean arterial blood pressure
 section: Vital signs

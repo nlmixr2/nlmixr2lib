@@ -468,7 +468,7 @@ as.data.frame(nca_res$result) |>
   change to AUC, so the steady-state and exposure checks above cannot
   discriminate the two readings -- only the shape checks can. Both the model
   file's `covariateData[[MIX_LAGGED_ABS]]$notes` and the
-  `MIX_LAGGED_ABS` entry in `inst/references/covariate-columns.md` record the
+  `MIX_LAGGED_ABS` entry in `data-raw/registers/covariates/` record the
   discrepancy so a future reader is not surprised by the supplement.
 
 * **The mixture proportion is metadata, not a parameter.** Following the

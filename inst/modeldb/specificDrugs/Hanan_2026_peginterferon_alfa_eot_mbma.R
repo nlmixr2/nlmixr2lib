@@ -274,7 +274,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
         "estimate reported. 63 of the 83 EOT study-strata-arms were",
         "from RCTs (Hanan 2026 Results Section 3.1). DESIGN_RCT is a",
         "descriptive name used for documentation only - it is not a",
-        "ratified entry in inst/references/covariate-columns.md,",
+        "ratified entry in data-raw/registers/covariates/,",
         "because the covariate is never referenced in model()."
       ),
       source_name = "Study design (RCT vs non-RCT)"

@@ -339,7 +339,7 @@ ggplot(sim_ss, aes(time, Cc)) +
   encodes the typical CAPS values; per-population values are tabulated
   above for downstream users who wish to override. Encoding population
   type as a covariate column would have required new canonical entries
-  (DIS_RA, DIS_CAPS, DIS_ASTHMA) in `inst/references/covariate-columns.md`
+  (DIS_RA, DIS_CAPS, DIS_ASTHMA) in `data-raw/registers/covariates/`
   and was deferred. CAPS is the regulatory indication and the population
   whose dosing regimen drove the model's clinical use.
 

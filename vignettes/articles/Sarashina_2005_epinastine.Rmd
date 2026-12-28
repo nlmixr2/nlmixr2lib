@@ -95,7 +95,7 @@ formulation) are applied as power-style ratios on the indicator.
 | Formulation (tablet/dry syrup) | `FORM_SYRUP` | 1 = dry syrup, 0 = tablet (reference). |
 
 All three canonical column names are already registered in
-`inst/references/covariate-columns.md`; no new entries are required.
+`data-raw/registers/covariates/`; no new entries are required.
 
 # Virtual cohort
 
@@ -451,7 +451,7 @@ and fasted states in this model.
   log-scale eta.
 * **Tablet vs dry syrup encoded via `FORM_SYRUP`.** The canonical
   `FORM_SYRUP` register entry in
-  `inst/references/covariate-columns.md` defines `0` as the per-paper
+  `data-raw/registers/covariates/` defines `0` as the per-paper
   non-syrup comparator (capsule in the Nanga 2019 tacrolimus
   precedent). For Sarashina 2005 the comparator is tablet, documented
   in the model file's `covariateData[[FORM_SYRUP]]$notes`. Per the

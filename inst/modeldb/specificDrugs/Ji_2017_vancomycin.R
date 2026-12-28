@@ -17,7 +17,7 @@ Ji_2017_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation (Ji 2017 Eq 6-7) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Enters CL as a centered linear term referenced to 80 mL/min: TVCL is multiplied by (1 + 0.00842 * (CRCL - 80)) (Ji 2017 Eq 16). Model-building median 58.02 mL/min (range 5.45-224.0; Table 1).",
+      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation (Ji 2017 Eq 6-7) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Enters CL as a centered linear term referenced to 80 mL/min: TVCL is multiplied by (1 + 0.00842 * (CRCL - 80)) (Ji 2017 Eq 16). Model-building median 58.02 mL/min (range 5.45-224.0; Table 1).",
       source_name = "CLcr"
     ),
     AGE = list(

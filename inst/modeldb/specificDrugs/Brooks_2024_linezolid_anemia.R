@@ -66,7 +66,7 @@ Brooks_2024_linezolid_anemia <- function() {
 
   ini({
     # Cumulative-logit thresholds (MASS::polr convention: logit P(Y <= m) = zeta_m - x'beta)
-    # Differenced into positive increments per parameter-names.md ('logitstep1..3').
+    # Differenced into positive increments per data-raw/registers/parameters/ ('logitstep1..3').
     logite0 <- -9.9834
     label("Cumulative logit threshold P(anemia grade <= 0) at zero covariates; zeta_0 (unitless)") # Brooks 2024 Supplemental Equation 1, threshold 0|1 = -9.9834
     logitstep1 <- 1.2026

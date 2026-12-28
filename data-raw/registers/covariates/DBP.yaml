@@ -5,7 +5,7 @@ scope: general
 units: mmHg
 description: Subject diastolic blood pressure, in mmHg. Captured at baseline or serially
   during a study. The diastolic sibling of `SBP`, completing the covariate pair that
-  mirrors the `dbp` / `sbp` PD-state pair in `compartment-names.md`. Used where hemodynamic
+  mirrors the `dbp` / `sbp` PD-state pair in `data-raw/registers/compartments/`. Used where hemodynamic
   state is a covariate on a non-PK endpoint (blood-pressure exposure-response, disease
   progression, survival) or on clearance. Document baseline-vs-time-varying status
   per model in `covariateData[[DBP]]$notes`.

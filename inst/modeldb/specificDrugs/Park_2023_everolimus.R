@@ -50,7 +50,7 @@ Park_2023_everolimus <- function() {
   # model(). Recorded here to preserve the provenance of the covariate screen.
   # Note: the three CYP3A4 co-medication class flags below are documentation-
   # only labels for this paper's screened predictors; they are not entries in
-  # inst/references/covariate-columns.md and mint no canonical name.
+  # data-raw/registers/covariates/ and mint no canonical name.
   covariatesDataExcluded <- list(
     AGE = list(
       description = "Age.",

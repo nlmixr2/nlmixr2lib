@@ -648,7 +648,7 @@ c(model = eeg_at_ec50, closed_form = e0 + emax / 2)
 - **`CONMED_ELACRIDAR` is a newly registered covariate column.** The paper uses
   the development code GF120918; the register entry uses the INN elacridar per
   the standing generic-name policy, with `GF120918` recorded as a source alias.
-  The `inst/references/covariate-columns.md` entry for `CONMED_TARIQUIDAR`
+  The `data-raw/registers/covariates/` entry for `CONMED_TARIQUIDAR`
   already anticipated this name for a structurally distinct P-gp inhibitor.
 
 - **Co-medications are not modelled.** Midazolam (present at a constant

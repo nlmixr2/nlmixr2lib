@@ -27,7 +27,7 @@ Ferron_2013_cabazitaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (all other tumor types: prostate, gastrointestinal, other)",
-      notes = "Multiplicative reduction on CL for breast-cancer patients (Ferron 2013 Equation 9: CL = 48.5 * BSA/1.84 * (1 - 0.543 * TT1)). Source column TT1 is renamed to canonical TUMTP_BREAST per inst/references/covariate-columns.md. The breast-cancer effect is confounded with study (34 of 37 breast-cancer patients came from a single Phase II study, ARD6191); see vignette Assumptions and deviations.",
+      notes = "Multiplicative reduction on CL for breast-cancer patients (Ferron 2013 Equation 9: CL = 48.5 * BSA/1.84 * (1 - 0.543 * TT1)). Source column TT1 is renamed to canonical TUMTP_BREAST per data-raw/registers/covariates/. The breast-cancer effect is confounded with study (34 of 37 breast-cancer patients came from a single Phase II study, ARD6191); see vignette Assumptions and deviations.",
       source_name = "TT1"
     )
   )

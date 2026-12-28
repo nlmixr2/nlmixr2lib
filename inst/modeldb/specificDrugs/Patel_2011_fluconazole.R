@@ -118,7 +118,7 @@ Patel_2011_fluconazole <- function() {
     # compartment into a CVVHDF-route arm (CL_CVVHDF) and a non-CVVHDF arm
     # (CL_NCVVHDF). The CVVHDF arm is encoded as lcl_renal (the canonical
     # name for the dialysis-route extracorporeal "renal-mimetic" arm; see
-    # the Multi-component clearance section of parameter-names.md), and the
+    # the Multi-component clearance section of data-raw/registers/parameters/), and the
     # non-CVVHDF arm is encoded as lcl_nonren. These map to the published
     # parameters as:
     #   lcl_renal  <- log(CL_CVVHDF)  = log(1.66)  (Table 2)

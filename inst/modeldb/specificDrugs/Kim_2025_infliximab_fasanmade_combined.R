@@ -57,7 +57,7 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Linear fractional effect on CL: CL *= (1 + 0.291 * ADA_POS), i.e. +29.1% clearance when ADA-positive. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per covariate-columns.md. Time-varying in the Kim 2025 validation dataset.",
+      notes = "Linear fractional effect on CL: CL *= (1 + 0.291 * ADA_POS), i.e. +29.1% clearance when ADA-positive. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/. Time-varying in the Kim 2025 validation dataset.",
       source_name = "ATI"
     ),
     CONMED_IMMUNOMOD = list(
@@ -65,7 +65,7 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant immunomodulator)",
-      notes = "Linear fractional effect on CL: CL *= (1 - 0.137 * CONMED_IMMUNOMOD), i.e. -13.7% clearance while on an immunomodulator. In Kim 2025's validation dataset the immunomodulator class comprised azathioprine, mercaptopurine, methotrexate, cyclosporine and tacrolimus (Table 1 footnote). Source paper labels this covariate 'IMM'; renamed to canonical CONMED_IMMUNOMOD per covariate-columns.md. Time-varying in the Kim 2025 validation dataset.",
+      notes = "Linear fractional effect on CL: CL *= (1 - 0.137 * CONMED_IMMUNOMOD), i.e. -13.7% clearance while on an immunomodulator. In Kim 2025's validation dataset the immunomodulator class comprised azathioprine, mercaptopurine, methotrexate, cyclosporine and tacrolimus (Table 1 footnote). Source paper labels this covariate 'IMM'; renamed to canonical CONMED_IMMUNOMOD per data-raw/registers/covariates/. Time-varying in the Kim 2025 validation dataset.",
       source_name = "IMM"
     )
   )

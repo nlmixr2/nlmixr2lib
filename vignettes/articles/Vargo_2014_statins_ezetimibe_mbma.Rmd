@@ -700,7 +700,7 @@ ggplot(env_summary, aes(x = factor(atv_dose))) +
   individual patients. They are documented in `covariateData` as
   MBMA study-arm-level covariates outside the scope of the
   individual-level pop-PK canonical register in
-  `inst/references/covariate-columns.md`; the multi-drug Sadouki 2025
+  `data-raw/registers/covariates/`; the multi-drug Sadouki 2025
   in-vitro PD precedent established this in-file-documentation pattern.
 
 * **Multi-statin same-arm scenarios are out-of-calibration.** All Vargo

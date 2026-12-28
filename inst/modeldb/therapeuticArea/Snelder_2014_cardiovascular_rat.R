@@ -174,7 +174,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # ---- Strain-specific hemodynamic baselines -----------------------
     # Snelder 2014 estimated BSL_HR, BSL_MAP and BSL_CO separately in
     # each strain within one joint fit, so each carries an explicit
-    # stratum suffix (parameter-names.md, "Stratum-suffixed
+    # stratum suffix (data-raw/registers/parameters/, "Stratum-suffixed
     # parameters"). BSL_SV and BSL_TPR are NOT parameters: the paper
     # derives them from these three ("in the modelling, the BSL_MAP and
     # BSL_CO and BSL_HR were estimated and BSL_SV and BSL_TPR were

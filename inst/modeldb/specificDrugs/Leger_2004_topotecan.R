@@ -28,7 +28,7 @@ Leger_2004_topotecan <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed via the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Cohort mean 80 mL/min (range 33-167) per Leger 2004 Table 1. In model() the value is converted from mL/min to L/h via the constant 0.06 (= 60 min/h divided by 1000 mL/L) because Leger 2004 Table 3 footnote states the structural formula uses CrCl in L/h.",
+      notes = "Computed via the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Cohort mean 80 mL/min (range 33-167) per Leger 2004 Table 1. In model() the value is converted from mL/min to L/h via the constant 0.06 (= 60 min/h divided by 1000 mL/L) because Leger 2004 Table 3 footnote states the structural formula uses CrCl in L/h.",
       source_name = "CRCL"
     ),
     WHO_PS = list(

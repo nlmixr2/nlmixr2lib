@@ -68,7 +68,7 @@ Couffignal_2014_imipenem <- function() {
         "below Table 2). Supplementary Table S1 reports CrCL4h percentiles",
         "10th = 17 mL/min, 50th = 86.4 mL/min, 90th = 258 mL/min, which",
         "bracket the cohort covariate sensitivity analysis. Stored under the",
-        "canonical CRCL column per inst/references/covariate-columns.md",
+        "canonical CRCL column per data-raw/registers/covariates/",
         "(CRCL accepts raw measured CrCL in mL/min when the source paper",
         "does not BSA-normalise; the per-model description records the",
         "assay form -- precedent: Delattre 2010 amikacin, Lamoth 2009",

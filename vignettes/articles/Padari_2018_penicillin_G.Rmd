@@ -413,7 +413,7 @@ knitr::kable(
   AUC0-12 is computed on the same time grid the published NCA used.
 
 - **PAGE covariate units (weeks vs months).** The canonical PAGE entry
-  in `inst/references/covariate-columns.md` documents PAGE in months
+  in `data-raw/registers/covariates/` documents PAGE in months
   (the unit used by `Clegg_2024_nirsevimab` and `Robbie_2012_palivizumab`).
   This model -- and `Germovsek_2018_meropenem` in the same registry --
   use PAGE in weeks because the Rhodin 2009 renal-maturation function

@@ -278,7 +278,7 @@ dplyr::left_join(published, nca_typical_tbl, by = "treatment") |>
 
 - The source column `DVID` (character-valued: `"study1"` / `"study5"` /
   `"otherStudy"`) was split into two binary indicators (`STUDY1`, `STUDY5`)
-  per the nlmixr2lib `covariate-columns.md` register. `STUDY1 = STUDY5 = 0`
+  per the nlmixr2lib `data-raw/registers/covariates/` register. `STUDY1 = STUDY5 = 0`
   selects the pooled-other residual error.
 - `Km` was reported in the paper as 567 pg/mL. In the model it is encoded in
   ng/mL (0.567) to remain unit-consistent with `Cc = central / vc` (ug/L =

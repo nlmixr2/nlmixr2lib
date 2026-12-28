@@ -69,7 +69,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
         "that four renal-function estimators were screened head to head",
         "for this study -- Cockcroft-Gault, MDRD-4, MDRD-6 and CKD-EPI --",
         "and that CKD-EPI won. Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts CKD-EPI eGFR",
+        "data-raw/registers/covariates/, which accepts CKD-EPI eGFR",
         "-- precedent: Bajaj 2017 nivolumab, de Velde 2020 imipenem",
         "(which uses the ABSOLUTE CKD-EPI variant instead, so the two",
         "models' CRCL columns are on different scales and their reference",
@@ -107,7 +107,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
         "the description is the usual convention, not a value read from",
         "this source. Re-verify against Jaruratanasirikul 2021 when the",
         "primary is obtained. Founding example for the ABW canonical",
-        "column registered in inst/references/covariate-columns.md with",
+        "column registered in data-raw/registers/covariates/ with",
         "this extraction."
       ),
       source_name = "ABW"
@@ -225,7 +225,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
       "ECMO type, SOFA score, acute kidney injury, fluid balance, use of",
       "inotropes, septic shock and mean arterial blood pressure were",
       "screened and not retained. These have no canonical column in",
-      "inst/references/covariate-columns.md and are noted here rather than",
+      "data-raw/registers/covariates/ and are noted here rather than",
       "registered, since no coefficient is reported for any of them.",
       "ALL PARAMETER VALUES ARE SECONDARY. They come from the Zhang 2025",
       "review's summary tables, not from Jaruratanasirikul 2021 itself."

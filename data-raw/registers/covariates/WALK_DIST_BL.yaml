@@ -5,7 +5,7 @@ scope: specific
 units: m
 description: 'The subject''s own 6-minute walk distance (metres) at the baseline visit,
   supplied as a time-fixed covariate column to a model whose output state is also
-  the 6-minute walk distance (`walk_dist` in `inst/references/compartment-names.md`).
+  the 6-minute walk distance (`walk_dist` in `data-raw/registers/compartments/`).
   A member of the `<MEASURE>_BL` family (`FEV1_BL`, `QTC_BL`, `MEAN_ARTERIAL_PRESSURE_BL`,
   `HGB_BL`): the baseline of a measurement that the same model predicts, named after
   the output canonical uppercased.'

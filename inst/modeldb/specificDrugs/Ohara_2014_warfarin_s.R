@@ -23,7 +23,7 @@ Ohara_2014_warfarin_s <- function() {
 
   # `npt` is the plasma normal-prothrombin turnover pool of Ohara 2014 Eq 2. It is
   # a concentration-scale biomarker state, not a drug compartment, so it has no
-  # canonical equivalent in compartment-names.md.
+  # canonical equivalent in data-raw/registers/compartments/.
   paper_specific_compartments <- c("npt")
   paper_specific_parameters <- c("llambda")
 

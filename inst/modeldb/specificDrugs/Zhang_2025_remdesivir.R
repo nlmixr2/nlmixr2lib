@@ -116,7 +116,7 @@ Zhang_2025_remdesivir <- function() {
     # decay observed after the initial rapid drop in concentrations for
     # both RDV and IM, as illustrated in Figure 6". The `_central` /
     # `_peripheral1` suffixes are stratum suffixes in the sense of
-    # parameter-names.md: the same quantity estimated once per compartment,
+    # data-raw/registers/parameters/: the same quantity estimated once per compartment,
     # so both carry a suffix and neither keeps the bare canonical name.
 
     lkmet_gs704277_central <- log(0.22)

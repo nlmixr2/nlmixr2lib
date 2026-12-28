@@ -549,7 +549,7 @@ resolve; they do not affect the final-model parameter point estimates.
   interpreted as a typographical error.
 - **Methods text: AST unit label `g/L`.** The Methods reference value for
   AST is given as `22 g/L`. AST is an enzyme activity reported in U/L
-  (= IU/L); the canonical AST unit per `inst/references/covariate-columns.md`
+  (= IU/L); the canonical AST unit per `data-raw/registers/covariates/`
   is U/L. The numerical value 22 is consistent with U/L only.
 - **DAR equation typesetting.** Equation 1 / Equation 13 uses a piecewise
   inline notation for the `Factor1`-vs-1 cycle scaling that flattens

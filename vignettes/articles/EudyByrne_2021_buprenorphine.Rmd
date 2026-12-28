@@ -95,7 +95,7 @@ Unit consistency check across the PD ODE (`d/dt(nows)` should evaluate to
 - `emax * C / (ec50 + C)` -- (unitless) * (ng/mL) / ((ng/mL) + (ng/mL)) = unitless OK
 
 Postnatal age enters as the canonical covariate `PNA` (in months, per
-`inst/references/covariate-columns.md`); inside `model()` it is converted to
+`data-raw/registers/covariates/`); inside `model()` it is converted to
 days via the standard 30.4375 days/month factor before combining with `nowsm`.
 
 # Load the model
@@ -385,14 +385,14 @@ NOWSM (177%), and EMAX (103%) reported in Table S3.
   claimed to reproduce the true concentration time course.
 - **New canonical PD state.** The compartment / observation name `nows`, and
   the paper-specific parameters `nowsmax` / `nowsm`, are added to the nlmixr2lib
-  canonical registers in `inst/references/compartment-names.md` and
-  `inst/references/parameter-names.md` as part of this extraction. The
+  canonical registers in `data-raw/registers/compartments/` and
+  `data-raw/registers/parameters/` as part of this extraction. The
   registration follows the same "paper-specific PD-endpoint output states"
   pattern as `dbp` (Hansson 2013), `bcva`, `walk_dist`, `fev1pp`, `hfs_grade`,
   and other clinical-score PD endpoints already in the register.
 - **PNA canonical is months.** The Eudy-Byrne 2021 paper estimates NOWSM in
   units of 1/day, but the canonical `PNA` covariate is in months (see
-  `inst/references/covariate-columns.md`). Inside `model()` PNA is converted
+  `data-raw/registers/covariates/`). Inside `model()` PNA is converted
   to days via `pna_days = PNA * 30.4375` before use, matching the pattern
   Zhao 2018 established for the same days-vs-months mismatch. The paper's
   numeric estimate (`nowsm = 0.107 1/day`) is preserved as reported in

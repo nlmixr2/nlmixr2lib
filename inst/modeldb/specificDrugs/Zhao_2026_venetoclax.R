@@ -173,7 +173,7 @@ Zhao_2026_venetoclax <- function() {
       "column are listed in covariatesDataExcluded; lymphocyte percentage, ",
       "platelet count, eGFR, total carbon dioxide and the malignancy-type ",
       "categorical have no canonical column in ",
-      "inst/references/covariate-columns.md and are recorded here only, ",
+      "data-raw/registers/covariates/ and are recorded here only, ",
       "since none is referenced by model()."
     ),
     notes = paste0(

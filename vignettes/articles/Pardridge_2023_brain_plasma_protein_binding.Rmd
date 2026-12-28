@@ -834,7 +834,7 @@ the model agree.
 **Naming**
 
 * The seven mechanistic brain states have no canonical equivalent in
-  `inst/references/compartment-names.md`, so they are declared through the
+  `data-raw/registers/compartments/`, so they are declared through the
   `paper_specific_compartments` metadata field. Their names extend the
   registered `brain_vascular` / `brain_extravascular` stems with a role token.
 * The paper's `k1` (dissociation from AGP) and `k2` (association with AGP) are

@@ -55,7 +55,7 @@ NA_NA_miridesap <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Sahota 2015 Eq. 2: SAP_BASE_sex = 1 + cov_sexf_sap0 * SEXF; female SAP baseline is ~30% lower than male. Paper Table 2 reports the effect at -0.30 (RSE 23%), matching Output_real_CPHPC.lst TH19. The paper's source coding is SEX = 1 (male) / 2 (female), so the bundle's source column 'SEX' must be remapped to SEXF before use; this canonical-rename mirrors the SEXF entry in inst/references/covariate-columns.md which accepts the SEX 1/2 form as a source alias.",
+      notes = "Sahota 2015 Eq. 2: SAP_BASE_sex = 1 + cov_sexf_sap0 * SEXF; female SAP baseline is ~30% lower than male. Paper Table 2 reports the effect at -0.30 (RSE 23%), matching Output_real_CPHPC.lst TH19. The paper's source coding is SEX = 1 (male) / 2 (female), so the bundle's source column 'SEX' must be remapped to SEXF before use; this canonical-rename mirrors the SEXF entry in data-raw/registers/covariates/ which accepts the SEX 1/2 form as a source alias.",
       source_name = "SEX"
     )
   )

@@ -44,7 +44,7 @@ notes: 'Distinct from `sf<n>` (which corrects a bottom-up *predicted* PBPK parti
   two are parallel on a log scale. Do not use it when the paper retains a separate
   compartment for the matrix with its own transfer and elimination rate constants
   -- that is an ordinary compartment plus a penetration ratio (see `csf`, `lesion`,
-  `ecf` in `compartment-names.md`). Documented alongside the Xu 2023 busulfan saliva
+  `ecf` in `data-raw/registers/compartments/`). Documented alongside the Xu 2023 busulfan saliva
   extraction; the pattern itself dates to the Landersdorfer 2009 moxifloxacin extraction.'
 gloss: canonical secondary-matrix:plasma equilibrium concentration ratio
 section: Paper-named mechanistic parameters

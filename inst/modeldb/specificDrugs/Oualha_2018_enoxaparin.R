@@ -71,7 +71,7 @@ Oualha_2018_enoxaparin <- function() {
     # Post-operative bodyweight curve: BW(t) = (BWPREOP + PFA/1000) *
     # (1 - (1 - fbw) * t^hill_bw / (tbw50^hill_bw + t^hill_bw)).
     # Encoded under the canonical lfbw / lhill_bw / ltbw50 family registered
-    # alongside this paper in parameter-names.md section "Body-weight evolution".
+    # alongside this paper in data-raw/registers/parameters/ section "Body-weight evolution".
     lfbw     <- log(0.89)    ; label("Asymptotic fractional body-weight retention after fluid loss (unitless)") # Table 3: theta_fBW = 0.89 (RSE 1%)
     lhill_bw <- log(4.43)    ; label("Hill steepness of the BW(t) decline curve (unitless)")                    # Table 3: theta_Hill = 4.43 (RSE 7%)
     ltbw50   <- log(61.3)    ; label("Time to 50% of the post-operative BW loss (h)")                           # Table 3: theta_tBW50 = 61.3 h (RSE 18%)

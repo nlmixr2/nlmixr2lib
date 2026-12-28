@@ -68,7 +68,7 @@ Kakara_2014_atorvastatin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "K-PD-style usage (covariate-columns.md DOSE 'use case (b)'):",
+        "K-PD-style usage (data-raw/registers/covariates/ DOSE 'use case (b)'):",
         "the daily dose drives the inhibition function INH = Imax * DOSE",
         "/ (ID50 + DOSE) directly without a PK ODE. The Kakara 2014 study",
         "observed atorvastatin daily doses of 5, 10, 15, or 20 mg",
@@ -216,7 +216,7 @@ Kakara_2014_atorvastatin <- function() {
     # 4. ODE -- single LDL-C compartment, zero-order synthesis Kin
     #    inhibited by INH and first-order elimination at Kout
     #    (Kakara 2014 Methods, indirect response model). Canonical
-    #    compartment `ldl` per inst/references/compartment-names.md.
+    #    compartment `ldl` per data-raw/registers/compartments/.
     # ---------------------------------------------------------------
     d/dt(ldl) <- kin * (1 - inh) - kout * ldl
 

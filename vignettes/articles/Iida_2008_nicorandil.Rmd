@@ -87,7 +87,7 @@ collects the trace in one place for review.
 
 The DIS_HEALTHY re-expression of the AHF-vs-healthy contrast is detailed
 inline in the `covariateData[["DIS_HEALTHY"]]$notes` entry of the model file
-and in the corresponding entry of `inst/references/covariate-columns.md`.
+and in the corresponding entry of `data-raw/registers/covariates/`.
 
 # Virtual cohort
 
@@ -391,7 +391,7 @@ so those cells are NA in the reference.
   DIS_HEALTHY = 1 recovers the published healthy-volunteer typical. This
   re-expression follows the Bulitta_2010_ceftazidime.R precedent and is
   documented on the `DIS_HEALTHY` entry of
-  `inst/references/covariate-columns.md`. PK predictions for individual
+  `data-raw/registers/covariates/`. PK predictions for individual
   patients are unaffected; only the structural-typical reading of the
   `ini()` parameters shifts from the healthy-cohort interpretation in the
   paper's Table 2 to the AHF-cohort interpretation in the model file.

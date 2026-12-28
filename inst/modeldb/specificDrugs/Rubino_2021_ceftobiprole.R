@@ -48,7 +48,7 @@ Rubino_2021_ceftobiprole <- function() {
         "Source column GFRRhodin,FFM (Table 1 and Table 2 footnote b), computed in",
         "mL/min (NOT BSA-normalized to 1.73 m^2) via the Rhodin et al. (2009)",
         "fat-free mass renal maturation equation (paper ref. 21). Stored under the",
-        "canonical CRCL column (raw mL/min variant per inst/references/covariate-columns.md).",
+        "canonical CRCL column (raw mL/min variant per data-raw/registers/covariates/).",
         "Enters clearance proportionally with zero intercept: TVCL = cov_crcl_cl * CRCL,",
         "because nonrenal clearance was fixed to 0 (Results, Population pharmacokinetic",
         "modeling). Cohort median (min-max): 52.3 (3.83-144) mL/min overall;",

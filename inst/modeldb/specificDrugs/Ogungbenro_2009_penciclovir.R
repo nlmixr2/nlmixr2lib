@@ -42,7 +42,7 @@ Ogungbenro_2009_penciclovir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Ogungbenro 2009 Methods computes individual creatinine clearance using the Cockcroft-Gault equation; values are raw mL/min and NOT BSA-normalized to mL/min/1.73 m^2. The covariate-columns register permits raw Cockcroft-Gault under the canonical CRCL name when the per-model description records the assay form (Delattre 2010 amikacin precedent). The covariate effect is a power function `(CRCL/100)^cov_crcl_cl` with reference 100 mL/min (Methods, creatinine-clearance paragraph). Cohort range 27.6-175.6 mL/min (Table 2 Combined column: mean 87.9, SD 34.5; children 58.2 +/- 19.9, adults 102.8 +/- 30.4).",
+      notes = "Ogungbenro 2009 Methods computes individual creatinine clearance using the Cockcroft-Gault equation; values are raw mL/min and NOT BSA-normalized to mL/min/1.73 m^2. The covariate register permits raw Cockcroft-Gault under the canonical CRCL name when the per-model description records the assay form (Delattre 2010 amikacin precedent). The covariate effect is a power function `(CRCL/100)^cov_crcl_cl` with reference 100 mL/min (Methods, creatinine-clearance paragraph). Cohort range 27.6-175.6 mL/min (Table 2 Combined column: mean 87.9, SD 34.5; children 58.2 +/- 19.9, adults 102.8 +/- 30.4).",
       source_name = "CLCR"
     )
   )

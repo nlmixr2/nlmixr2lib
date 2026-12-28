@@ -61,7 +61,7 @@ Chen_2020_imipenem <- function() {
         "this cohort's renal function distribution, so whether 59.1 is the",
         "cohort median cannot be checked from the secondary source. Stored",
         "under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts raw",
+        "data-raw/registers/covariates/, which accepts raw",
         "Cockcroft-Gault mL/min when the source does not BSA-normalise --",
         "precedent: Bai 2024 imipenem, Wang 2024 imipenem, Couffignal 2014",
         "imipenem."

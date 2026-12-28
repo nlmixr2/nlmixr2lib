@@ -67,7 +67,7 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # These are MBMA study-arm-level covariates (properties of a
     # published trial arm, not of an individual mouse). They are
     # registered as a single grouped entry in
-    # inst/references/covariate-columns.md, following the FLARE /
+    # data-raw/registers/covariates/, following the FLARE /
     # NAPROXEN / TRAMADOL MBMA-arm precedent, and are well-formed members
     # of the auto-approved TRT_<drug> family alongside TRT_EPHEDRINE and
     # TRT_CAFEDRINE_THEODRENALINE.

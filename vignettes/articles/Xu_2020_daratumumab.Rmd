@@ -416,7 +416,7 @@ knitr::kable(
   adult median 35-50 g/L); g/dL would yield a reference of ~3.7. The model
   records ALB in g/L.
 * **MM_NIGG reference orientation.** The canonical `MM_NIGG` covariate
-  (`inst/references/covariate-columns.md`) takes 1 = non-IgG MM and 0 =
+  (`data-raw/registers/covariates/`) takes 1 = non-IgG MM and 0 =
   IgG MM, with a recommended reference category of 0 (IgG MM). Xu 2020
   parameterises the linear-CL effect with non-IgG MM as the reference and
   IgG MM as the 80.6% additive shift. The model preserves the canonical

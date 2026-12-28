@@ -447,7 +447,7 @@ knitr::kable(
 - **MECH_VENT canonical newly ratified.** Conil 2007 uses a binary
   indicator `VENT` (0 = not ventilated, 1 = mechanically ventilated) on
   the peripheral volume V2. No existing entry in
-  `inst/references/covariate-columns.md` covered the concept (the
+  `data-raw/registers/covariates/` covered the concept (the
   `OXYSUP_HIGH` entry pools mechanical ventilation with high-flow
   oxygen in the Lin 2024 casirivimab analysis but is structurally a
   different stratification). This model introduces the new canonical

@@ -27,7 +27,7 @@ Berges_2007_enoxaparin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference value 69 mL/min (PROPHRE.75 population median for simplified-MDRD CrCl). Stored under the canonical CRCL column per inst/references/covariate-columns.md; the simplified-MDRD output is conceptually in mL/min/1.73 m^2 but Berges 2007 reports it in mL/min (Table 1: mean 69, range 27-127). Used with power scaling on CL (exponent 0.25). Note that the paper retained simplified-MDRD CrCl in preference to Cockcroft-Gault CrCl (also reported in Table 1) because it produced the larger reduction in objective function during forward selection (Table 2). The Cockcroft-Gault alternative is documented for reference only.",
+      notes = "Reference value 69 mL/min (PROPHRE.75 population median for simplified-MDRD CrCl). Stored under the canonical CRCL column per data-raw/registers/covariates/; the simplified-MDRD output is conceptually in mL/min/1.73 m^2 but Berges 2007 reports it in mL/min (Table 1: mean 69, range 27-127). Used with power scaling on CL (exponent 0.25). Note that the paper retained simplified-MDRD CrCl in preference to Cockcroft-Gault CrCl (also reported in Table 1) because it produced the larger reduction in objective function during forward selection (Table 2). The Cockcroft-Gault alternative is documented for reference only.",
       source_name = "CrCl_MDRD"
     )
   )

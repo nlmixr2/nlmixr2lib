@@ -121,7 +121,7 @@ Shah_2025_clarithromycin <- function() {
         "count of affected participants; Table 1 reports ALT (median 34",
         "U/L, IQR 24-48, range 9-166) but no liver-disease indicator.",
         "Documentation-only label -- LIVER_DISEASE is deliberately NOT",
-        "registered in inst/references/covariate-columns.md because the",
+        "registered in data-raw/registers/covariates/ because the",
         "final model does not use it and the source supplies no operational",
         "definition to register. It is NOT the same concept as the",
         "registered LIVER_RESECT_MAJOR canonical (major hepatic resection)."

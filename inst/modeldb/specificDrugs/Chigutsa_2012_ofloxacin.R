@@ -82,7 +82,7 @@ Chigutsa_2012_ofloxacin <- function() {
       reference_category = NULL,
       notes = paste(
         "Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md (CRCL accepts raw mL/min",
+        "data-raw/registers/covariates/ (CRCL accepts raw mL/min",
         "when the source paper does not apply BSA normalization, with",
         "the per-model description recording the assay form -- see the",
         "CLCR alias for the Delattre 2010 raw-mL/min precedent).",
@@ -220,7 +220,7 @@ Chigutsa_2012_ofloxacin <- function() {
     # the renal-vs-non-renal-function-driven additive-CL pattern; the
     # canonical cl_renal / cl_nonren pair is used here for the
     # CrCl-driven (glomerular) versus weight-driven (extraglomerular)
-    # components per parameter-names.md guidance. The 'extraglomerular'
+    # components per data-raw/registers/parameters/ guidance. The 'extraglomerular'
     # route is, anatomically, predominantly active tubular secretion
     # (still renal) plus a small biliary fraction -- documented per the
     # canonical's intent (functional, not strictly anatomic). See the

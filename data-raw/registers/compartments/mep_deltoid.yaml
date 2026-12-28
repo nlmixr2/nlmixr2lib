@@ -16,7 +16,7 @@ source_aliases:
   from: bullet
 example_models: Chae_2024_rocuronium.R
 notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired
-  with `le0_mep_<muscle>`, `lec50_mep_<muscle>`, `hill_mep_<muscle>` in `parameter-names.md`
-  and `MEP_CHANNEL` in `covariate-columns.md`.
+  with `le0_mep_<muscle>`, `lec50_mep_<muscle>`, `hill_mep_<muscle>` in `data-raw/registers/parameters/`
+  and `MEP_CHANNEL` in `data-raw/registers/covariates/`.
 gloss: canonical muscle-specific motor-evoked potential amplitude PD outputs
 section: Paper-specific PD-endpoint output states

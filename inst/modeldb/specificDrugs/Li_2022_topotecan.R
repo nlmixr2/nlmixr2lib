@@ -25,7 +25,7 @@ Li_2022_topotecan <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-function scaling on systemic clearance CL centered on the Study G1T28-03 cohort median of 87 mL/min: TVCL = 18.0 * (CRCL / 87)^0.433 (ESM Table 4, row 2 and footnote b). Stored under the canonical CRCL column per inst/references/covariate-columns.md; units are raw mL/min as tabulated in ESM Table 4.",
+      notes = "Power-function scaling on systemic clearance CL centered on the Study G1T28-03 cohort median of 87 mL/min: TVCL = 18.0 * (CRCL / 87)^0.433 (ESM Table 4, row 2 and footnote b). Stored under the canonical CRCL column per data-raw/registers/covariates/; units are raw mL/min as tabulated in ESM Table 4.",
       source_name = "CrCL"
     )
   )

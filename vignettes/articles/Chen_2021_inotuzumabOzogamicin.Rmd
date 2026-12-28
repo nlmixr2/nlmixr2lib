@@ -947,6 +947,6 @@ exp_bridge |>
 * **New canonical entries registered.** Five new covariate columns
   (`AUC_INOTUZUMAB_OZOGAMICIN`, `BLAST_CD22_PCT`,
   `TUM_CYTOGENETIC_COMPLEX_T411`, `TUM_CYTOGENETIC_MISSING`, `HCT_POST`) were
-  registered in `inst/references/covariate-columns.md`, and three endpoint
+  registered in `data-raw/registers/covariates/`, and three endpoint
   probability outputs (`prob_crcri`, `prob_mrd_negative`, `prob_vod_sos`) were
-  documented in `inst/references/compartment-names.md`.
+  documented in `data-raw/registers/compartments/`.

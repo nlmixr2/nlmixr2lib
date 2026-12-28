@@ -620,7 +620,7 @@ explanation and neither indicates a transcription error -- see below.
 
 * **Three new canonical covariate columns were registered** with this extraction,
   each a member of an established family in
-  `inst/references/covariate-columns.md`: `RESP_DCR` (fourth member of the
+  `data-raw/registers/covariates/`: `RESP_DCR` (fourth member of the
   `RESP_<contrast>` RECIST-response family, alongside `RESP_SD`,
   `RESP_NONPDCR` and `RESP_RESPONDER`), `ALB_LT35` (threshold binarisation of
   the continuous `ALB` canonical, following the `AGE_GE70` / `MET_GE3` /

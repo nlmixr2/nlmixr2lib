@@ -83,7 +83,7 @@ n_per_geno <- 250L
 
 make_cohort <- function(n, cyp3a5_geno, label, id_offset = 0L) {
   # CYP3A5_STAR1_HET / CYP3A5_STAR1_HOM are paired binary indicators (see
-  # inst/references/covariate-columns.md). Mutually exclusive; *3/*3
+  # data-raw/registers/covariates/). Mutually exclusive; *3/*3
   # reference has both = 0.
   cyp3a5_het <- as.integer(cyp3a5_geno == "*1/*3")
   cyp3a5_hom <- as.integer(cyp3a5_geno == "*1/*1")
@@ -473,7 +473,7 @@ vignette.
   paired binary indicators `CYP3A5_STAR1_HET` and `CYP3A5_STAR1_HOM`
   follow the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` register precedent
   for three-level genotype encoding; see
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Pooled CCB class.** `CONMED_CCB` pools all calcium channel blockers
   (diltiazem, verapamil, amlodipine, nifedipine, others) into a single
   binary indicator. Passey 2011 Discussion notes that this pooling is

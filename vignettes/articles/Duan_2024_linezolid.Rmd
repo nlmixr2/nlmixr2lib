@@ -668,7 +668,7 @@ been adjusted.
   so they carry no "declared but not referenced" convention warning.
   Platelet count and the 1- and 5-minute Apgar scores were also screened;
   neither has a canonical covariate-column name in
-  `inst/references/covariate-columns.md` and neither was retained, so both
+  `data-raw/registers/covariates/` and neither was retained, so both
   are documented in a comment in the model file instead.
 - **The paper contradicts itself on study design.** Methods
   ("Study design and patients") states "We retrospectively studied

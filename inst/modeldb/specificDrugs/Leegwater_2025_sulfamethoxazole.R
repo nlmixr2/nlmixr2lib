@@ -165,7 +165,7 @@ Leegwater_2025_sulfamethoxazole <- function() {
 
     # N-acetyl sulfamethoxazole (metabolite) parameters. The "_nasmx" suffix
     # is registered as a metabolite-suffix entry in
-    # inst/references/compartment-names.md.
+    # data-raw/registers/compartments/.
     clrat_nasmx <- fixed(0.4); label("N-acetyl sulfamethoxazole formation clearance as a multiple of sulfamethoxazole CL (unitless)") # Table 3 "Conversion parent metabolite: 0.4 x CL"; control stream "K23 = 0.4*CL/V2". Methods: "No urine concentrations were available for sulfamethoxazole or N-acetyl sulfamethoxazole; therefore, 40% of the total sulfamethoxazole clearance was estimated to be converted to N-acetyl sulfamethoxazole" (citing Kucers' the Use of Antibiotics, ref. 19). Deliberately NOT named fm_nasmx: K23 sits alongside K20 rather than inside it, so 0.4 is the formation clearance relative to the ELIMINATION clearance, and the implied share of TOTAL clearance is 0.4/1.4 = 0.286. See the vignette Errata.
     lcl_nasmx <- log(1.34); label("Apparent N-acetyl sulfamethoxazole clearance at eGFR 68 mL/min/1.73 m^2 without CRRT (L/h)") # Table 3: 1.34 L/h, RSE 4%, bootstrap 95% CI 1.21-1.43; control stream $THETA(4) "1.34 FIX"
     lvc_nasmx <- log(3.98); label("Apparent N-acetyl sulfamethoxazole central volume of distribution (L)")              # Table 3: 3.98 L, RSE 24%, bootstrap 95% CI 1.55-6.33; control stream $THETA(7) "3.98 FIX"

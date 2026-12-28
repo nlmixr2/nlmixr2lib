@@ -74,7 +74,7 @@ Melander_2025_cetirizine <- function() {
       description = "Exclusive-breastfeeding indicator (yes / no)",
       units = "(binary)",
       type = "binary",
-      notes = "Screened by the stepwise covariate model as a breastfeeding-pattern covariate and not retained (Melander 2025 Methods section 2.3, 'breastfeeding exclusivity (yes/no, categorical variable)'). No point estimate is reported, so no effect can be encoded. Not registered in inst/references/covariate-columns.md because the model does not use it."
+      notes = "Screened by the stepwise covariate model as a breastfeeding-pattern covariate and not retained (Melander 2025 Methods section 2.3, 'breastfeeding exclusivity (yes/no, categorical variable)'). No point estimate is reported, so no effect can be encoded. Not registered in data-raw/registers/covariates/ because the model does not use it."
     )
   )
 

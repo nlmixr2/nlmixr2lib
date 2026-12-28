@@ -67,7 +67,7 @@ Mouksassi_2015_thrombomodulinAlfa <- function() {
       notes = paste(
         "Source column CRCL. Computed with the Cockcroft-Gault equation in",
         "raw mL/min and NOT BSA-normalized to mL/min/1.73 m^2; stored under",
-        "the canonical CRCL column per inst/references/covariate-columns.md,",
+        "the canonical CRCL column per data-raw/registers/covariates/,",
         "which admits raw mL/min when the source paper does not normalize",
         "(same convention as Delattre_2010_amikacin.R and",
         "Chen_2023_nemonoxacin.R). Two data-handling rules from Mouksassi",

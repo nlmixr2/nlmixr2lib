@@ -579,7 +579,7 @@ stopifnot(
   `PIVKA2_BASE` (baseline PIVKA-II, a vitamin-K-status biomarker) and `DIS_VTE`
   (a venous-thromboembolism-*treatment* indication indicator, deliberately
   distinct from the prevention-only `DIS_VTE_P`) are registered in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **No dose titration is simulated.** The WRAPID protocol adjusts doses against
   measured INR; the simulations here use fixed doses, so the INR curves show the
   untitrated response. Reproducing the paper's Figure 5 nomogram comparisons

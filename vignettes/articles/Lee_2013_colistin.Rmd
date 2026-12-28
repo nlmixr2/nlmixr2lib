@@ -462,7 +462,7 @@ the published demographics.
 
 - **CRCL stored under the canonical `CRCL` column despite being raw
   Cockcroft-Gault (not BSA-normalized).** The canonical `CRCL` column in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine clearance
   (both in mL/min/1.73 m^2) AND raw Cockcroft-Gault mL/min (the
   `Delattre_2010_amikacin.R` and `NA_NA_lidocaine.R` precedent). Lee 2013
@@ -475,7 +475,7 @@ the published demographics.
   (80, 90, or 100 mL/min/1.73 m^2) listed in the canonical entry.
 
 - **`DIS_EDEMA` introduced as a new canonical covariate with this model.** The
-  `inst/references/covariate-columns.md` entry was added alongside the
+  `data-raw/registers/covariates/` entry was added alongside the
   Lee 2013 extraction (maintainer decision on the canonical name
   `DIS_EDEMA`, scope `specific`). The paper defines edema as a clinical
   diagnosis -- puffy face and pitting edema in the legs -- assessed once

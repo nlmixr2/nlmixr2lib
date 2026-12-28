@@ -33,7 +33,7 @@ Ibrahim_2025_ibrutinib_bp <- function() {
   # carry TWO parallel transit chains, one per blood-pressure endpoint: the
   # canonical bare `transit1` is a single chain and cannot name both. The
   # names follow the paired-output suffix idiom already used for
-  # `circ_<celltype>` (compartment-names.md), applied to the registered
+  # `circ_<celltype>` (data-raw/registers/compartments/), applied to the registered
   # `transit<n>` chain. Declared as paper-specific rather than minted as a new
   # canonical so the maintainers can decide in review whether a paired-output
   # transit suffix deserves registration; see the vignette Errata.

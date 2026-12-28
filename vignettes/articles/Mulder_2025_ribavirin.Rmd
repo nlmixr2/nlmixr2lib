@@ -390,7 +390,7 @@ knitr::kable(
   viral load directly as `virus(0)`. For the one subject without
   an individual baseline haemoglobin, the cohort typical (median)
   was used (Mulder 2025 Methods). The two covariates are recorded
-  as `HGB_BL` and `HEV_VLOAD` in `inst/references/covariate-columns.md`;
+  as `HGB_BL` and `HEV_VLOAD` in `data-raw/registers/covariates/`;
   the source-paper column names `HBBASE` and `VLBASE` are recorded as
   aliases.
 

@@ -152,7 +152,7 @@ Alshehri_2023_ivermectin <- function() {
         "the ETA box plots by infection status. 32 of 56 subjects (57%) were ",
         "infected (Table 1). DOCUMENTATION-ONLY NAME: because the covariate is ",
         "not referenced in model(), `WBANCROFTI_POS` is not ratified in ",
-        "inst/references/covariate-columns.md; it is spelled to match the ",
+        "data-raw/registers/covariates/; it is spelled to match the ",
         "existing <PATHOGEN>_POS canonical family (HIV_POS, TB_POS, HCV_POS) ",
         "so that a future model retaining a filarial-infection effect can ",
         "adopt it directly."

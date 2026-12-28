@@ -21,7 +21,7 @@ Simpson_2013_lumefantrine <- function() {
       units = "nM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper used a doubling-dilution series from 235.8 nM down to 2.40 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in inst/references/covariate-columns.md.",
+      notes = "Source paper used a doubling-dilution series from 235.8 nM down to 2.40 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in data-raw/registers/covariates/.",
       source_name = "C"
     ),
     PFMDR1_86Y = list(

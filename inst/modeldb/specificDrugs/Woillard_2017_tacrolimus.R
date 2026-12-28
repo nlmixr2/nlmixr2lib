@@ -69,7 +69,7 @@ Woillard_2017_tacrolimus <- function() {
         "cluster (PM / IM / EM) is reconstructed inside model(), following the",
         "two-binary-input convention documented in the SNP_CYP3A4_RS35599367",
         "and CYP3A5_EXPR_DONOR entries of",
-        "inst/references/covariate-columns.md. Cohort distribution (Table 1):",
+        "data-raw/registers/covariates/. Cohort distribution (Table 1):",
         "*1/*1 4 (6.8%), *1/*3 14 (23.7%), *3/*3 41 (69.5%), so",
         "CYP3A5_EXPR = 1 in 18 of 59 subjects -- exactly the 18 patients the",
         "paper classifies as extensive metabolizers.",
@@ -169,7 +169,7 @@ Woillard_2017_tacrolimus <- function() {
         "and was dropped. Only 4 of 59 patients were A/A homozygotes, 2 of whom",
         "were also CYP3A PM (Discussion). No point estimate is published.",
         "Column name is the shape-validated SNP_<GENE>_RS<rsid> form; it is NOT",
-        "registered in inst/references/covariate-columns.md because the model",
+        "registered in data-raw/registers/covariates/ because the model",
         "does not use it.",
         sep = " "
       )

@@ -334,11 +334,11 @@ knitr::kable(bootstrap, digits = 2,
   0 (it does not matter). The two per-kg doses are supplied via the
   `DOSE_SUFENTANIL_UGKG` and `DOSE_DEXMEDETOMIDINE_UGKG` covariate columns, new
   members of the auto-approved `DOSE_<DRUG>_<UNITS>` family registered in
-  `inst/references/covariate-columns.md` alongside this model.
+  `data-raw/registers/covariates/` alongside this model.
 - **`prob_no_response` observation name (vs `Cc` convention).** The naming
   conventions reserve `Cc` for concentration outputs; this is a unitless
   probability, so `prob_no_response` is used (registered in
-  `inst/references/compartment-names.md`). `checkModelConventions()` accepts the
+  `data-raw/registers/compartments/`). `checkModelConventions()` accepts the
   shape-validated `prob_<endpoint>` family.
 - **Transposed main-text dose labels.** Su 2022's sentence defining the symbols
   reads "Dsuf and Ddex are the doses of dexmedetomidine and sufentanil,

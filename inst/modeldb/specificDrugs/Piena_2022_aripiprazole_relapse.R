@@ -19,7 +19,7 @@ Piena_2022_aripiprazole_relapse <- function() {
   )
 
   # Health-state occupancy probabilities of a continuous-time Markov model
-  # (the `s_<state>` namespace of compartment-names.md) and an accumulator of
+  # (the `s_<state>` namespace of data-raw/registers/compartments/) and an accumulator of
   # the expected relapse count; none is a drug compartment.
   paper_specific_compartments <- c(
     "s_remission_lai",

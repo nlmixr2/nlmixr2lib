@@ -30,7 +30,7 @@ notes: 'Distinct from `pctofftime` on two axes at once, and both differences are
   daily OFF time in hours should register the `offtime` companion that `pctofftime`''s
   notes anticipate rather than negating this one, and a model fitting the change from
   baseline in either should register the `cfb` variant (`ontimecfb`), exactly as `das28`
-  and `das28cfb` are separated. Distinct from the covariate `ONTIME_BL` in `covariate-columns.md`:
+  and `das28cfb` are separated. Distinct from the covariate `ONTIME_BL` in `data-raw/registers/covariates/`:
   that column carries the per-subject BASELINE value supplied as data, whereas this
   is the modelled endpoint at each observation time. In the founding model the two
   appear in the same equation, the covariate acting as the endpoint''s additive baseline,

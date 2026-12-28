@@ -33,7 +33,7 @@ Revilla_2010_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Revilla 2010 Table 2: mean 74.7 mL/min (SD 58.0, range 10-328); the 24-hour measured CrCl was preferred and the Levey-formula estimate was substituted only when the measurement was unavailable (Methods, Patients and study design, ~8 percent of data). Stored under the canonical CRCL covariate per the inst/references/covariate-columns.md precedent that accepts raw mL/min when the source does not BSA-normalise (Delattre 2010 amikacin, MedellinGaribay 2015 gentamicin). Enters the renal CL arm as 0.67 * CRCL/WT in mL/min/kg.",
+      notes = "Source column CLCR. Revilla 2010 Table 2: mean 74.7 mL/min (SD 58.0, range 10-328); the 24-hour measured CrCl was preferred and the Levey-formula estimate was substituted only when the measurement was unavailable (Methods, Patients and study design, ~8 percent of data). Stored under the canonical CRCL covariate per the data-raw/registers/covariates/ precedent that accepts raw mL/min when the source does not BSA-normalise (Delattre 2010 amikacin, MedellinGaribay 2015 gentamicin). Enters the renal CL arm as 0.67 * CRCL/WT in mL/min/kg.",
       source_name = "CLCR"
     ),
     CREAT = list(

@@ -747,7 +747,7 @@ RMSE 4.5% (Results), both consistent with a ~3.3% proportional residual.
 registering a collapsed three-level cluster column, the model takes
 `CYP3A5_EXPR` and `SNP_CYP3A4_RS35599367` as inputs and rebuilds the PM / IM /
 EM level inside `model()`, per the convention documented in the
-`SNP_CYP3A4_RS35599367` entry of `inst/references/covariate-columns.md` and
+`SNP_CYP3A4_RS35599367` entry of `data-raw/registers/covariates/` and
 following `MohammedAli_2023_tacrolimus.R`, which reconstructs the same Elens
 2011 cluster from the same two inputs. The ordinal coding PM = 0, IM = 1,
 EM = 2 is confirmed by the Abstract's own effect sizes: 1 - 0.77 = 23% with CI

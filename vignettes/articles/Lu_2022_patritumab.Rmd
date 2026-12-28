@@ -562,7 +562,7 @@ influence. See the Errata section below for the full V_DXd discussion.
   a composite moderate-or-data-missing effect (0.532). The two indicators
   are mutually exclusive (a patient is in at most one of the elevated
   groups) and both default to 0 for the normal-function reference. See
-  `inst/references/covariate-columns.md` `HEPIMP_MILD` and
+  `data-raw/registers/covariates/` `HEPIMP_MILD` and
   `HEPIMP_MOD_OR_MISSING`.
 - **`CYCLE` covariate.** Lu 2022 Eqs. 5 and 7 require a cycle-1-vs-later
   indicator. The model takes `CYCLE` as an integer count covariate

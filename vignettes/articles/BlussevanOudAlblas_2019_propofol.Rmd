@@ -922,7 +922,7 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   `V1 + V2`, and the terminal eigenvalue) rather than against a published table.
 
 * **New canonical parameter names.** `ke12` / `ke21` (with the `lke12` /
-  `lke21` log forms) are registered in `inst/references/parameter-names.md` by
+  `lke21` log forms) are registered in `data-raw/registers/parameters/` by
   this extraction as the inter-compartmental rate constants of a
   two-compartment biophase. They are deliberately distinct from the
   pharmacokinetic `k12` / `k21`, which this same model also uses for

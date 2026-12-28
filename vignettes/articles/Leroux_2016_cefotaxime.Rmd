@@ -489,7 +489,7 @@ FGA and FPNA factors.
 
 - **Postnatal age unit conversion.** Leroux 2016 Table 4 expresses the
   PNA term as `(PNA / 12)^0.28` with PNA in days and reference 12 days.
-  The canonical PNA column in `inst/references/covariate-columns.md`
+  The canonical PNA column in `data-raw/registers/covariates/`
   carries months, so the in-model expression is reparameterised as
   `(PNA / 0.3943)^0.28` with reference 0.3943 months = 12 / 30.4375
   days. The per-subject covariate value is therefore expected in

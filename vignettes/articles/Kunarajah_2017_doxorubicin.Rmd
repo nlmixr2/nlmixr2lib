@@ -400,4 +400,4 @@ sentiment of the paper Discussion.
   and downstream PKNCA / plotting code.
 - The PRIOR_ANTHRACYCLINE_DOSE canonical column is ratified for the
   first time alongside this model file; see
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

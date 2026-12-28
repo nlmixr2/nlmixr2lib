@@ -48,7 +48,7 @@ Conrado_2014_alzheimer <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (on concomitant Alzheimer's-symptomatic medication) -- the source paper labels this as the 'most common' category and centres the slope-effect coefficient on the on-treatment cohort, so the multiplicative slope factor is 1 for CONMED_AD = 1 and 1 + cov_sl_conmed_ad_off for CONMED_AD = 0. The non-standard most-common-as-reference convention is preserved from the source for traceability.",
-      notes = "Source column COMED2 in the bundle. Time-fixed per subject in the CAMD-derived dataset. The source `.mod` does not name the symptomatic-medication class beyond the binary flag; the publication context (CAMD ADAS-Cog disease-progression dataset, 2014) makes cholinesterase-inhibitor / memantine the dominant interpretation. See the canonical `CONMED_AD` entry in inst/references/covariate-columns.md for the full notes on the reference-category inversion.",
+      notes = "Source column COMED2 in the bundle. Time-fixed per subject in the CAMD-derived dataset. The source `.mod` does not name the symptomatic-medication class beyond the binary flag; the publication context (CAMD ADAS-Cog disease-progression dataset, 2014) makes cholinesterase-inhibitor / memantine the dominant interpretation. See the canonical `CONMED_AD` entry in data-raw/registers/covariates/ for the full notes on the reference-category inversion.",
       source_name = "COMED2"
     )
   )

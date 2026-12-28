@@ -17,7 +17,7 @@ Aoyama_2012_sepantronium <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation (paper Eq. 5) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md, following the raw-Cockcroft-Gault pattern of Delattre 2010 amikacin. Reference value 79 mL/min (population median, Aoyama 2012 Table 2). Effect form: (CRCL / 79)^0.425 multiplicative on CL.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation (paper Eq. 5) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/, following the raw-Cockcroft-Gault pattern of Delattre 2010 amikacin. Reference value 79 mL/min (population median, Aoyama 2012 Table 2). Effect form: (CRCL / 79)^0.425 multiplicative on CL.",
       source_name = "CLCR"
     ),
     ALT = list(

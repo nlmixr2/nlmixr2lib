@@ -291,7 +291,7 @@ Kang_2025_radotinib <- function() {
     #    is named after its amplitude parameter, following the circadian
     #    precedent in MohammedAli_2025_tacrolimus: the `cl_time_` / `cl_exp_`
     #    canonical stems are reserved for SECULAR (monotone) time-dependent
-    #    clearance, and parameter-names.md states that periodic (diurnal /
+    #    clearance, and data-raw/registers/parameters/ states that periodic (diurnal /
     #    circadian) variation keeps its own names.
     amp_cl_t <- amp_cl * cos(2 * pi * (time - tacro_cl) / 24)
 

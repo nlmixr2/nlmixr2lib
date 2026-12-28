@@ -23,7 +23,7 @@ Wijk_2026_rifampicin <- function() {
   )
 
   # No d/dt() states: ttp is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
 
   covariateData <- list(
     SPUTUM_SMEAR_1PLUS = list(

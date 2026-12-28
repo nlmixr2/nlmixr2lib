@@ -603,6 +603,6 @@ chk |> dplyr::arrange(PPTESTCD, treatment) |> knitr::kable(digits = 1)
   the 350 mg BID minority in ONT-380-004/005 are not simulated; tucatinib
   disposition is linear in the model, so those arms scale proportionally.
 * **New canonical covariate column.** `TUMTP_CRC` was added to
-  `inst/references/covariate-columns.md` as part of this extraction. It is a
+  `data-raw/registers/covariates/` as part of this extraction. It is a
   well-formed member of the existing `TUMTP_<type>` family and is the sister
   indicator explicitly anticipated by the `TUMTP_BREAST` entry.

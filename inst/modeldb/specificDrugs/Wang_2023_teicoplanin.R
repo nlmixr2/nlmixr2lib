@@ -40,7 +40,7 @@ Wang_2023_teicoplanin <- function() {
         "Source column eGFR. Creatinine-based CKD-EPI estimate (Wang 2023 Methods,",
         "'Patients and Data Collection'; the paper cites the CKD-EPI equation as its",
         "reference 20), already normalized to 1.73 m^2 body surface area, so it is",
-        "stored under the canonical CRCL column per inst/references/covariate-columns.md.",
+        "stored under the canonical CRCL column per data-raw/registers/covariates/.",
         "Enters the final model as the LINEAR centred term printed in the Wang 2023",
         "Table 2 notes: CL (L/h) = 0.838 * (1 + (eGFR - 50) * 0.0082). The generic",
         "form is given in the Supplementary Table S1 notes as",

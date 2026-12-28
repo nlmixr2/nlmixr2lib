@@ -21,7 +21,7 @@ notes: 'Ratified by the maintainers 2026-12-23 as a member of the `ASSAY_<method
   between separately estimated error models. Distinct from `ELISA` and the other method
   indicators, which contrast two different analytical methods. Enters the residual-error
   model only; a simulation of a new population sets it to 0. Selects the residual-error
-  stratum levels `loq05` / `loq5` (see `inst/references/parameter-names.md`, Stratum-suffixed
+  stratum levels `loq05` / `loq5` (see `data-raw/registers/parameters/`, Stratum-suffixed
   parameters).'
 gloss: canonical for the post-change limit-of-quantification era indicator within
   one assay

@@ -117,7 +117,7 @@ Foster_2023_enrofloxacin_totalFluoroquinolone_cat <- function() {
       description = "Symmetric dimethylarginine concentration",
       units = "ug/dL",
       type = "continuous",
-      notes = "Screened as a marker of glomerular filtration rate; not retained. Cohort mean 39.8 +/- 27.0 ug/dL. SDMA has no canonical entry in inst/references/covariate-columns.md; none is proposed here because the covariate is documentation only and carries no published point estimate."
+      notes = "Screened as a marker of glomerular filtration rate; not retained. Cohort mean 39.8 +/- 27.0 ug/dL. SDMA has no canonical entry in data-raw/registers/covariates/; none is proposed here because the covariate is documentation only and carries no published point estimate."
     )
   )
 

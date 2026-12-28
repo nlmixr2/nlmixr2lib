@@ -19,7 +19,7 @@ McLachlan_1996_fluconazole <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column 'CLcr' in the paper text. Estimated from serum creatinine, age and weight via Cockcroft-Gault (paper Methods 'Study population', citing Cockcroft & Gault 1976); raw mL/min, not BSA-normalized. Cohort mean 68 mL/min (range 36-138 mL/min) per the Methods text. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source does not apply BSA normalisation; precedent in Delattre_2010_amikacin.R). Enters CL as a raw additive linear slope (no centring, no divisive normalization): CL = exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS, per the final NONMEM equation in the abstract and paper Discussion p.296.",
+      notes = "Source column 'CLcr' in the paper text. Estimated from serum creatinine, age and weight via Cockcroft-Gault (paper Methods 'Study population', citing Cockcroft & Gault 1976); raw mL/min, not BSA-normalized. Cohort mean 68 mL/min (range 36-138 mL/min) per the Methods text. Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source does not apply BSA normalisation; precedent in Delattre_2010_amikacin.R). Enters CL as a raw additive linear slope (no centring, no divisive normalization): CL = exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS, per the final NONMEM equation in the abstract and paper Discussion p.296.",
       source_name = "CLcr"
     ),
     CD4_ABS = list(

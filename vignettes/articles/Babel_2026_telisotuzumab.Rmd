@@ -950,7 +950,7 @@ identity above are.
 * **New canonical names introduced by this extraction.**
   `prob_peripheral_neuropathy_grade3` and
   `prob_corneal_epitheliopathy_grade2` are registered in
-  `inst/references/compartment-names.md`, following the `prob_<endpoint>` shape
+  `data-raw/registers/compartments/`, following the `prob_<endpoint>` shape
   founded by `prob_roc`. The four exposure-response models reuse the existing
   `CAV` covariate canonical, and their entries were added to that column's
   example-model list; note that this paper is the first in the register where a

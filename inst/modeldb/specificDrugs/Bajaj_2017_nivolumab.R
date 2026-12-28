@@ -43,7 +43,7 @@ Bajaj_2017_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Asian; pooled White, Black / African American, and Other)",
-      notes = "Exponential effect on CL for Asian race (Bajaj 2017 Table 1 row CL_RAAS and Eq. 7). Renamed from the source column RAAS to the canonical RACE_ASIAN per covariate-columns.md.",
+      notes = "Exponential effect on CL for Asian race (Bajaj 2017 Table 1 row CL_RAAS and Eq. 7). Renamed from the source column RAAS to the canonical RACE_ASIAN per data-raw/registers/covariates/.",
       source_name = "RAAS"
     ),
     ECOG_GE1 = list(
@@ -51,7 +51,7 @@ Bajaj_2017_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ECOG performance status = 0, i.e., fully active)",
-      notes = "Exponential effect on CL for patients with ECOG >= 1 (Bajaj 2017 Table 1 row CL_BPS and Eq. 7). Bajaj 2017 ECOG values came directly from each study except CA209025, which collected Karnofsky Performance Status (KPS) and was mapped to ECOG via the Oken 1982 crosswalk before binarization. Renamed from the source column PS to the canonical ECOG_GE1 per covariate-columns.md.",
+      notes = "Exponential effect on CL for patients with ECOG >= 1 (Bajaj 2017 Table 1 row CL_BPS and Eq. 7). Bajaj 2017 ECOG values came directly from each study except CA209025, which collected Karnofsky Performance Status (KPS) and was mapped to ECOG via the Oken 1982 crosswalk before binarization. Renamed from the source column PS to the canonical ECOG_GE1 per data-raw/registers/covariates/.",
       source_name = "PS"
     )
   )

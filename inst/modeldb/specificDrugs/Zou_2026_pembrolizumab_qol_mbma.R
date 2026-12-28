@@ -63,7 +63,7 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Monolix column DSIVP. Screened on E0, Emax and SLP per Zou 2026 Section 2.5 and not retained. The Monolix [FILEINFO] header also carries DSIP, DSIIP and DSIIIP (stage I, II and III percentages) but only DSIVP is declared as a covariate in [CONTENT], so only the stage IV fraction entered the screen. Follows the DIS_CHD_PERCENT / TUMTP_SQUAM_PCT arm-level prevalence-percentage family; documentation only, so not registered in inst/references/covariate-columns.md."
+      notes = "Monolix column DSIVP. Screened on E0, Emax and SLP per Zou 2026 Section 2.5 and not retained. The Monolix [FILEINFO] header also carries DSIP, DSIIP and DSIIIP (stage I, II and III percentages) but only DSIVP is declared as a covariate in [CONTENT], so only the stage IV fraction entered the screen. Follows the DIS_CHD_PERCENT / TUMTP_SQUAM_PCT arm-level prevalence-percentage family; documentation only, so not registered in data-raw/registers/covariates/."
     ),
     TUMTP = list(
       description = "Study-arm tumour type, a seven-level categorical: colorectal, endometrial, HNSCC, melanoma, NSCLC, TNBC, urothelial.",

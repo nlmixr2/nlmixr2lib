@@ -36,7 +36,7 @@ Abrantes_2017_moroctocog <- function() {
       source_name = "AGE"
     ),
     ADA_POS = list(
-      description = "FVIII inhibitor status (1 = inhibitor-positive at >= 0.6 Bethesda units/mL, 0 = negative). FVIII inhibitors are neutralizing alloantibodies to administered FVIII measured by the Bethesda functional clotting-inhibition assay; mapped onto the canonical ADA_POS column per the NAB-subset alias documented in inst/references/covariate-columns.md.",
+      description = "FVIII inhibitor status (1 = inhibitor-positive at >= 0.6 Bethesda units/mL, 0 = negative). FVIII inhibitors are neutralizing alloantibodies to administered FVIII measured by the Bethesda functional clotting-inhibition assay; mapped onto the canonical ADA_POS column per the NAB-subset alias documented in data-raw/registers/covariates/.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (FVIII inhibitor negative)",

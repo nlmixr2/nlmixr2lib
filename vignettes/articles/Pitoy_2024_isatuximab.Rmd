@@ -679,11 +679,11 @@ stopifnot(
   `t = 0`, matching `Thai_2023_isatuximab`.
 * **New canonical names registered.** The maintainers registered `dexamethasone`
   and `pomalidomide` as sibling-drug K-PD suffixes in
-  `inst/references/compartment-names.md` (`depot_kpd_dexamethasone`,
+  `data-raw/registers/compartments/` (`depot_kpd_dexamethasone`,
   `depot_kpd_pomalidomide`, `lkel_dexamethasone`, `lkel_pomalidomide`,
   `lslope_dexamethasone`, `lslope_pomalidomide`) and added `ASTR`,
   `BONE_MARROW_PLASMA_CELL_PCT`, and `STUDY_TED10893` to
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **Virtual cohort assumptions.** Table 2 reports medians and min-max ranges
   without standard deviations; continuous covariate spreads, the 3-hour
   isatuximab infusion duration, and a positive lower bound (>= 1%) on

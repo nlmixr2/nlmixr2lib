@@ -35,7 +35,7 @@ Struemper_2017_belimumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline albumin (BALB in the source NONMEM code); estimated power effect on CL with reference 41 g/L (population median). Renamed from source column BALB to canonical ALB per covariate-columns.md.",
+      notes = "Baseline albumin (BALB in the source NONMEM code); estimated power effect on CL with reference 41 g/L (population median). Renamed from source column BALB to canonical ALB per data-raw/registers/covariates/.",
       source_name = "BALB"
     ),
     IMMUNOGLOBULIN_G = list(
@@ -43,7 +43,7 @@ Struemper_2017_belimumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline IgG (BIGG in the source NONMEM code); estimated power effect on CL with reference 13.7 g/L (population median). Renamed from source column BIGG to canonical IMMUNOGLOBULIN_G per covariate-columns.md.",
+      notes = "Baseline IgG (BIGG in the source NONMEM code); estimated power effect on CL with reference 13.7 g/L (population median). Renamed from source column BIGG to canonical IMMUNOGLOBULIN_G per data-raw/registers/covariates/.",
       source_name = "BIGG"
     )
   )

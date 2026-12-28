@@ -37,7 +37,7 @@ Fournier_2018_amoxicillin <- function() {
       notes = paste(
         "Source column CL_CR. Computed by the Cockcroft-Gault equation in",
         "raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under",
-        "the canonical CRCL column per inst/references/covariate-columns.md",
+        "the canonical CRCL column per data-raw/registers/covariates/",
         "(CRCL accepts raw mL/min when the source paper does not apply BSA",
         "normalization; document the assay form per model). Reference value",
         "110 mL/min (population average CRCL, Fournier 2018 Table 3",

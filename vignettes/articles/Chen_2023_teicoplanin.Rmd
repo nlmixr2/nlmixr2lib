@@ -861,7 +861,7 @@ eventual steady-state exposure.
   which would trigger a "declared but not referenced" convention warning.
 
 - **`CRCL` canonical column used for a CKD-EPI eGFR.** The canonical
-  `CRCL` column in `inst/references/covariate-columns.md` covers
+  `CRCL` column in `data-raw/registers/covariates/` covers
   BSA-normalized renal function from either a creatinine-based estimate
   (MDRD or CKD-EPI eGFR) or a tracer-measured GFR. Chen 2023 uses the
   CKD-EPI equation (Levey 2009), which the register explicitly lists; the

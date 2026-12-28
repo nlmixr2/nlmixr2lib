@@ -445,7 +445,7 @@ model.
   ~ 0.2488.
 * **CONMED_CYP3A4_INH canonical proposal.** The covariate column `CONMED_CYP3A4_INH` is
   proposed in this extraction as a new canonical for binary CYP3A4-inhibitor
-  coadministration; see `inst/references/covariate-columns.md`.
+  coadministration; see `data-raw/registers/covariates/`.
 * **New canonical naming.** The simulation uses `CRCL` for CKD-EPI eGFR
-  (canonical name in `inst/references/covariate-columns.md`); the source
+  (canonical name in `data-raw/registers/covariates/`); the source
   paper labels the column as `EGFR`.

@@ -158,7 +158,7 @@ Table 2, "Estimate (logit)" column.
 | binomial variance function | n/a | n/a | Section 2.3.1 |
 
 Covariate columns use four canonical names, all registered in
-`inst/references/covariate-columns.md` as part of this extraction:
+`data-raw/registers/covariates/` as part of this extraction:
 `HBSAG_BL_LOG10`, `HBEAG_POS`, `T_PEGIFN` and `CONMED_NUC`.
 
 # Virtual cohort

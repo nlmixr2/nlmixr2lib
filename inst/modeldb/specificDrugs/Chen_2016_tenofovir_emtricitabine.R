@@ -71,7 +71,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) per the canonical SEXF register; matches Chen 2016 'sex = 0 (female)' once values are inverted",
-      notes = "Chen 2016 reports the FTC plasma Vc/F covariate effect using a male indicator: tvVc/F = 99.4 + 24.3 * SEX with male = 1, female = 0 (Table 1B). The canonical column in inst/references/covariate-columns.md is SEXF (1 = female), so values invert: SEXF = 1 - source_SEX. The model applies the +24.3 L additive shift via (1 - SEXF) so that males (SEXF = 0) get Vc/F = 123.7 L and females (SEXF = 1) get Vc/F = 99.4 L, preserving the paper's parameterisation. No effect on TFV plasma or any intracellular compartment.",
+      notes = "Chen 2016 reports the FTC plasma Vc/F covariate effect using a male indicator: tvVc/F = 99.4 + 24.3 * SEX with male = 1, female = 0 (Table 1B). The canonical column in data-raw/registers/covariates/ is SEXF (1 = female), so values invert: SEXF = 1 - source_SEX. The model applies the +24.3 L additive shift via (1 - SEXF) so that males (SEXF = 0) get Vc/F = 123.7 L and females (SEXF = 1) get Vc/F = 99.4 L, preserving the paper's parameterisation. No effect on TFV plasma or any intracellular compartment.",
       source_name = "SEX (male = 1, female = 0)"
     ),
     HIV_POS = list(

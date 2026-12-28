@@ -27,7 +27,7 @@ MarquezMegias_2023_adalimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (AAA-negative)",
-      notes = "Categorical effect on CL/F: CL/F = CL/F_pop * (1 + ADA_POS * cov_ada_cl). cov_ada_cl = 4.5 was fixed to the reference (Ternant 2015) value because only 9/54 patients (16.7%) were AAA-positive (paper Section 3.2). A patient is AAA-positive if titres exceed 10 ng/mL on at least one occasion (Methods Section 2.2). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
+      notes = "Categorical effect on CL/F: CL/F = CL/F_pop * (1 + ADA_POS * cov_ada_cl). cov_ada_cl = 4.5 was fixed to the reference (Ternant 2015) value because only 9/54 patients (16.7%) were AAA-positive (paper Section 3.2). A patient is AAA-positive if titres exceed 10 ng/mL on at least one occasion (Methods Section 2.2). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "AAA"
     )
   )

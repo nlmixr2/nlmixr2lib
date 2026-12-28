@@ -437,7 +437,7 @@ single published estimate.
 - **PMA covariate via the canonical PAGE (months) column.** The
   source paper carries PMA in weeks and the Table 3 theta1 coefficient
   applies to PMA-weeks directly. The packaged model uses the canonical
-  PAGE column (in months, per `inst/references/covariate-columns.md`)
+  PAGE column (in months, per `data-raw/registers/covariates/`)
   and converts back to weeks inside `model()` via
   `pma_wk = PAGE * 4.35`. Numerically equivalent.
 - **No allometric exponent on weight.** Marques-Minana 2010 publishes

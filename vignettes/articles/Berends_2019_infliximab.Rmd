@@ -107,7 +107,7 @@ treated as a display rounding.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `ALB` (serum albumin in g/L) | `ALB` (canonical, per `inst/references/covariate-columns.md`) |
+| `ALB` (serum albumin in g/L) | `ALB` (canonical, per `data-raw/registers/covariates/`) |
 | `ADA` (anti-IFX positivity)  | `ADA_POS` (canonical 0/1; binary)                              |
 
 # Virtual cohort

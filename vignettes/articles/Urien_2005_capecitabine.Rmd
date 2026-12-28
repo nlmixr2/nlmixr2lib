@@ -441,7 +441,7 @@ dplyr::bind_rows(cap_auc, dfcr_auc, dfur_auc, fu_auc) |>
 
 - **TBILI source-column rename.** The paper uses `BILT` (its NONMEM short
   label for total bilirubin) as the covariate column. The canonical
-  `inst/references/covariate-columns.md` register names this `TBILI` and
+  `data-raw/registers/covariates/` register names this `TBILI` and
   registers `BILT` as a source alias; downstream users should rename
   `BILT -> TBILI` (no value transformation, no reference-category flip)
   before passing the dataset to `rxSolve()`.

@@ -85,7 +85,7 @@ Decker_2026_baricitinib <- function() {
   # Table S1 also counts 8 Native American, 1 Multiple and 9 Missing among the
   # 392 patients. Those three strata are part of the same screened-and-rejected
   # 'race' covariate; they have no separate canonical covariate-column name in
-  # inst/references/covariate-columns.md and are not used by this model, so they
+  # data-raw/registers/covariates/ and are not used by this model, so they
   # are recorded here in prose rather than as covariatesDataExcluded entries.
 
   compartmentData <- list(

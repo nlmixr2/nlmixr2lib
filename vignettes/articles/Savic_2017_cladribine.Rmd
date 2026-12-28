@@ -336,7 +336,7 @@ the packaged model where needed.
   `covariateData[[FED]]$notes` field).
 * **CRCL canonical column.** The source paper's CLCR (raw
   Cockcroft-Gault, mL/min, not BSA-normalized) is stored under the
-  canonical CRCL column per `inst/references/covariate-columns.md`
+  canonical CRCL column per `data-raw/registers/covariates/`
   (CRCL accepts raw Cockcroft-Gault mL/min when the paper does not
   apply BSA normalization). The model uses CRCL directly with
   reference value 105.2 mL/min (the paper's typical patient CLCR =
@@ -346,4 +346,4 @@ the packaged model where needed.
   (concomitant subcutaneous IFN beta-1a coadministration; binary,
   general scope, reference 0 = no concomitant IFN). The register
   entry is added alongside this model in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.

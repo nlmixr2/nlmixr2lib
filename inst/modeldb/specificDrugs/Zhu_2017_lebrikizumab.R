@@ -49,7 +49,7 @@ Zhu_2017_lebrikizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Source used column 'ADA' with the semantic of 'ever positive'. Renamed to the canonical ADA_POS per covariate-columns.md; confirm that the time-frame semantics of ADA_POS (current/observation-time) match the source 'ever-positive' definition before applying the effect.",
+      notes = "Source used column 'ADA' with the semantic of 'ever positive'. Renamed to the canonical ADA_POS per data-raw/registers/covariates/; confirm that the time-frame semantics of ADA_POS (current/observation-time) match the source 'ever-positive' definition before applying the effect.",
       source_name = "ADA"
     ),
     RACE_BLACK = list(

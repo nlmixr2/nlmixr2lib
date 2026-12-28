@@ -79,7 +79,7 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
 
 
 
-In a dyad model the modelled SUBJECT is the mother, so the general `WT`, `AGE`, and `PAGE` canonicals already denote her. Describing the breastfed infant with those same names would put two different people's demographics on one record under one canonical name, and nothing in the column name would say which person it referred to. The `_INFANT` suffix marks a column as belonging to the dyad PARTNER rather than to the modelled subject. It parallels the `infant_<canonical>` compartment namespace in `compartment-names.md`.
+In a dyad model the modelled SUBJECT is the mother, so the general `WT`, `AGE`, and `PAGE` canonicals already denote her. Describing the breastfed infant with those same names would put two different people's demographics on one record under one canonical name, and nothing in the column name would say which person it referred to. The `_INFANT` suffix marks a column as belonging to the dyad PARTNER rather than to the modelled subject. It parallels the `infant_<canonical>` compartment namespace in `data-raw/registers/compartments/`.
 
 Use these columns only in a genuine dyad model, i.e. one that carries maternal and infant quantities simultaneously. A standalone paediatric popPK model whose subject is the infant uses the plain `WT` / `AGE` / `PAGE` canonicals, because there is no second person to disambiguate against.
 

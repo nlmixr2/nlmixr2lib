@@ -435,14 +435,14 @@ purely a function of the additive-error noise model.
   concentration. `checkModelConventions()` flags this as a
   warning; the rationale is the same as for `tumorSize`,
   `freeIgE`, and other paper-named non-PK output variables in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Paper-specific covariate `STUDY_DD`.** The .mod's `STUD` data
   column is a paper-specific integer (1 = baseline-variation
   study, 2 = single-dose study, 3 = double-dose study); the .mod
   uses only `STUD == 3`, so this implementation collapses the
   covariate into a binary `STUDY_DD` (1 = double-dose-study
   cohort, 0 = the reference categories). `STUDY_DD` is not in
-  `inst/references/covariate-columns.md`;
+  `data-raw/registers/covariates/`;
   `checkModelConventions()` flags it as a warning. The source-
   data column is `STUD` and the mapping (`STUDY_DD =
   as.integer(STUD == 3)`) is documented in `covariateData`.

@@ -106,7 +106,7 @@ Hansson_2013_sunitinib_os <- function() {
     # Censoring Weibull (used for forward dropout simulation). Fixed in
     # this model file (the paper does not report estimated uncertainty in
     # a way that would parameterise the dropout sub-model separately;
-    # values are point-only). Wrapped in fixed() per parameter-names.md
+    # values are point-only). Wrapped in fixed() per data-raw/registers/parameters/
     # 'Fixed parameters' guidance.
     llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
     lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)

@@ -1098,4 +1098,4 @@ knitr::kable(
   clearance.
 * **New canonical covariates.** `SCORE_HBI` (baseline Harvey-Bradshaw Index)
   and `TRTPH_MAINTENANCE` (maintenance treatment-phase indicator) were ratified
-  and added to `inst/references/covariate-columns.md`.
+  and added to `data-raw/registers/covariates/`.

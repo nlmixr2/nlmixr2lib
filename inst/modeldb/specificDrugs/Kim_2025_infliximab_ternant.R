@@ -36,7 +36,7 @@ Kim_2025_infliximab_ternant <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "no reference level: a separate typical clearance is estimated in each ADA stratum",
-      notes = "This is the only model in the Kim 2025 panel that estimates a wholly separate typical clearance -- and a separate clearance eta -- in each ADA stratum, rather than applying a multiplicative offset to a single typical value: CL = 0.288 L/day when ADA-negative and 0.768 L/day when ADA-positive, a 2.67-fold increase. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per covariate-columns.md. Time-varying in the Kim 2025 validation dataset. Kim 2025 showed (Figure 3) that assuming every patient to be ATI-positive improved predictive performance for the five ATI-carrying models, which they attributed to a positive bias inherent in the population PK models.",
+      notes = "This is the only model in the Kim 2025 panel that estimates a wholly separate typical clearance -- and a separate clearance eta -- in each ADA stratum, rather than applying a multiplicative offset to a single typical value: CL = 0.288 L/day when ADA-negative and 0.768 L/day when ADA-positive, a 2.67-fold increase. Source paper labels this covariate 'ATI' (antibodies toward infliximab); renamed to canonical ADA_POS per data-raw/registers/covariates/. Time-varying in the Kim 2025 validation dataset. Kim 2025 showed (Figure 3) that assuming every patient to be ATI-positive improved predictive performance for the five ATI-carrying models, which they attributed to a positive bias inherent in the population PK models.",
       source_name = "ATI"
     ),
     SEXF = list(

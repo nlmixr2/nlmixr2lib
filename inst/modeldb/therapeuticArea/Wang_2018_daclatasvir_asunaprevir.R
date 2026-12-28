@@ -57,7 +57,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
       type = "binary",
       reference_category = "0 (capsule or tablet; the reference formulation in the Wang 2018 ASV PK fit).",
       notes = "Per-dose-occasion covariate in principle (a participant could in principle receive both formulations across study occasions), but in the Wang 2018 trials each subject received a single ASV formulation. Switches the structural absorption fraction-via-zero-order route FK between fk_cap_asv (0.184) and fk_sol_asv (0.334). Both values were estimated with a SHARED IAV CV of 65.0 percent (Table 3); the shared variance is encoded as a single eta `eta_study_lfk_asv` on the logit of FK so the same study-arm random effect applies regardless of formulation. Reference: Wang 2018 Table 3 footnote (FK Cap/Tab and FK Sus/Sol IAV both 65.0 percent).",
-      source_name = "Formulation column in Table 1 (values 'Suspension' / 'Solution' map to FORM_ASV_LIQUID = 1; 'Capsule' / 'Tablet' map to 0). Registered as a specific-scope canonical in inst/references/covariate-columns.md alongside this model."
+      source_name = "Formulation column in Table 1 (values 'Suspension' / 'Solution' map to FORM_ASV_LIQUID = 1; 'Capsule' / 'Tablet' map to 0). Registered as a specific-scope canonical in data-raw/registers/covariates/ alongside this model."
     )
   )
 

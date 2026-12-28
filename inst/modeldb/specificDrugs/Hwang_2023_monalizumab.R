@@ -49,7 +49,7 @@ Hwang_2023_monalizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (former smoker, paired with SMOKE_NEVER = 0). Smoking-status reference in Hwang 2023 is former smoker, the most-common category (n = 319/507 = 62.9%, Table 1, p. 822).",
-      notes = "Proportional-shift effect on V1: V1 multiplied by (1 + 0.0484)^SMOKE_CURRENT (Hwang 2023 Table 2, row 'Coefficient in the proportional shift model of current smoker on V1', p. 821). Paired with SMOKE_NEVER to encode the 3-level smoking-status categorical (never / former / current); both indicators = 0 yields the former-smoker reference. See `inst/references/covariate-columns.md` for the canonical SMOKE_CURRENT entry.",
+      notes = "Proportional-shift effect on V1: V1 multiplied by (1 + 0.0484)^SMOKE_CURRENT (Hwang 2023 Table 2, row 'Coefficient in the proportional shift model of current smoker on V1', p. 821). Paired with SMOKE_NEVER to encode the 3-level smoking-status categorical (never / former / current); both indicators = 0 yields the former-smoker reference. See `data-raw/registers/covariates/` for the canonical SMOKE_CURRENT entry.",
       source_name = "Smoking status (Current vs. Former reference)"
     ),
     SMOKE_NEVER = list(

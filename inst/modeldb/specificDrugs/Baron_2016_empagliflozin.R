@@ -64,7 +64,7 @@ Baron_2016_empagliflozin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effects centred at 100 mL/min/1.73 m^2 on CL (Table S1), BFPG, Gmax (Table S3), and kHbA1cout (Table S4). Renamed from the source column eGFR to the canonical CRCL per covariate-columns.md.",
+      notes = "Power-form effects centred at 100 mL/min/1.73 m^2 on CL (Table S1), BFPG, Gmax (Table S3), and kHbA1cout (Table S4). Renamed from the source column eGFR to the canonical CRCL per data-raw/registers/covariates/.",
       source_name = "eGFR"
     ),
     TPRO = list(
@@ -96,7 +96,7 @@ Baron_2016_empagliflozin <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effect on CL centred at 70 U/L (Table S1). Renamed from the source column AP to the canonical ALP per covariate-columns.md.",
+      notes = "Power-form effect on CL centred at 70 U/L (Table S1). Renamed from the source column AP to the canonical ALP per data-raw/registers/covariates/.",
       source_name = "AP"
     ),
     LDH = list(

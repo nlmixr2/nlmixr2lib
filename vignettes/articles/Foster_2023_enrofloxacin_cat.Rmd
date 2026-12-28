@@ -172,7 +172,7 @@ entry in both model files. The table below collects them in one place.
 | `d/dt(central)`, `d/dt(central_cipro)` | enrofloxacin cleared to urine and metabolised to ciprofloxacin; ciprofloxacin cleared to urine | n/a | Figure S2 (graphical model), Results 3.4 |
 
 Ciprofloxacin enters the register of metabolite / sibling-drug suffixes as
-`cipro` (`inst/references/compartment-names.md`), giving the compartment
+`cipro` (`data-raw/registers/compartments/`), giving the compartment
 `central_cipro`, the parameters `lvc_cipro` / `lcl_cipro` and the output
 `Cc_cipro`.
 

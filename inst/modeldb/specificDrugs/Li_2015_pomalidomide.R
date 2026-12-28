@@ -141,7 +141,7 @@ Li_2015_pomalidomide <- function() {
 
     # Absorption lag time. The paper estimated an absolute value in each
     # population rather than a ratio, so both strata carry an explicit suffix
-    # (parameter-names.md 'Stratum-suffixed parameters').
+    # (data-raw/registers/parameters/ 'Stratum-suffixed parameters').
     ltlag_hnp <- log(0.385) ; label("Absorption lag time in healthy participants (h)")               # Table 2: Alag1 = 0.385 h (bootstrap 0.37-0.40)
     ltlag_mm  <- log(0.206) ; label("Absorption lag time in multiple myeloma patients (h)")          # Table 2: 'Alag1 MM patient, h' = 0.206 (bootstrap 0.177-0.231)
 

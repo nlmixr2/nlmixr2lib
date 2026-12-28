@@ -343,7 +343,7 @@ knitr::kable(
 - **Source-data column rename.** The Vet 2016 source NMTRAN dataset names
   the failing-organs column `ORGF` (.mod $INPUT line 11). The packaged
   model uses the canonical column name `ORG_FAIL_COUNT`
-  (`inst/references/covariate-columns.md`), and downstream input data
+  (`data-raw/registers/covariates/`), and downstream input data
   must be renamed accordingly before being passed to `rxSolve` /
   `nlmixr2est::nlmixr`.
 

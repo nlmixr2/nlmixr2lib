@@ -493,7 +493,7 @@ knitr::kable(cmp,
   model uses the supplement reference values directly.
 * **Total serum protein units.** The supplement calibrates the TPRO
   power term against a g/dL reference (7.1 g/dL). The canonical
-  `TPRO` column in `inst/references/covariate-columns.md` is g/L (SI);
+  `TPRO` column in `data-raw/registers/covariates/` is g/L (SI);
   the model file applies an inline `tpro_gdL <- TPRO * 0.1`
   conversion so the SI input matches the paper-calibrated reference.
 * **Cohort covariate distributions.** Body weight, eGFR-EPI, ALP, BSA,
@@ -515,5 +515,5 @@ knitr::kable(cmp,
   unit used in the source paper's PK figures.
 * **No new canonical covariates introduced.** All five covariates
   (`WT`, `CRCL`, `ALP`, `BSA`, `TPRO`) are existing canonicals in
-  `inst/references/covariate-columns.md`. `CRCL` is reused for
+  `data-raw/registers/covariates/`. `CRCL` is reused for
   CKD-EPI eGFR via the documented `eGFR` source alias.

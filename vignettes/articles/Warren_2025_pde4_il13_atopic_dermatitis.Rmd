@@ -638,7 +638,7 @@ is asserted numerically in the apremilast section above.
   non-response, but the paper reports only pooled point estimates with no
   variance, so both PD layers are typical-value only.
 - **`CP_ORISMILAST_NGML` is a new canonical covariate**, registered in
-  `inst/references/covariate-columns.md` as a well-formed member of the
+  `data-raw/registers/covariates/` as a well-formed member of the
   established `CP_<drug>_<units>` family (`CP_GLASDEGIB_NGML`, `CP_FBX_NGML`,
   `CP_MORPH_NGML`, and others). Warren 2025 supplies no column name of its own;
   the concentration appears only as the y-axis of Figures 1A and 1B.

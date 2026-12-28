@@ -36,7 +36,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
   dosing <- c("central")
 
   # Dual-site viral-dynamics states with no single-site canonical analogue in
-  # inst/references/compartment-names.md. The seven remdesivir PK states use
+  # data-raw/registers/compartments/. The seven remdesivir PK states use
   # canonical compartments with registered metabolite suffixes (gs704277,
   # gs441524, gs443902).
   paper_specific_compartments <- c(

@@ -19,7 +19,7 @@ deJager_2025_meropenem_cfu <- function() {
   )
 
   # No d/dt() states: log_cfu is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
 
   covariateData <- list(
     SPUTUM_BL_LOG10CFU = list(

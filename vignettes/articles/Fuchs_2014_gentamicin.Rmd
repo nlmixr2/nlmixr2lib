@@ -421,7 +421,7 @@ hit the published targets.
 
 - **PNA in canonical months.** Fuchs 2014 reports PNA in days
   (cohort median 1 day, range 0-94). The canonical `PNA` covariate in
-  `inst/references/covariate-columns.md` carries months, so the linear
+  `data-raw/registers/covariates/` carries months, so the linear
   effect equation is reparameterised inside `model()` as
   `1 + theta * (PNA / pna_ref_months - 1)` with
   `pna_ref_months = 1 / 30.4375` (the cohort median 1 day expressed
@@ -449,7 +449,7 @@ hit the published targets.
 - **New `CONMED_DOPA` canonical covariate.** No prior nlmixr2lib
   model registered a dopamine-coadministration indicator, so this
   extraction introduces `CONMED_DOPA` in
-  `inst/references/covariate-columns.md` following the established
+  `data-raw/registers/covariates/` following the established
   `CONMED_<drug>` pattern. Scope is `specific` until a second model
   legitimately reuses it.
 - **External validation cohort not simulated.** The 69-subject

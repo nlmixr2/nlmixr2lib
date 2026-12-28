@@ -21,7 +21,7 @@ You_2026_moxifloxacin_ttp14d <- function() {
   )
 
   # No d/dt() states: ttp is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
   # One eta shared by both slopes (alpha_bi and beta_bi); there is no single
   # lslope_bi typical value for it to pair with.
   paper_specific_etas <- c("etalslope_bi")

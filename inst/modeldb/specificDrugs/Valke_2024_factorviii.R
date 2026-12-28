@@ -41,7 +41,7 @@ Valke_2024_factorviii <- function() {
       source_name = "Bodyweight"
     ),
     ADA_POS = list(
-      description = "FVIII inhibitor status by the Nijmegen-modified Bethesda assay (NBA): 1 = inhibitor-positive (titer >= 0.60 NBU/mL), 0 = negative. FVIII inhibitors are neutralizing alloantibodies to administered FVIII; mapped onto the canonical ADA_POS column per the NAB-subset alias documented in inst/references/covariate-columns.md.",
+      description = "FVIII inhibitor status by the Nijmegen-modified Bethesda assay (NBA): 1 = inhibitor-positive (titer >= 0.60 NBU/mL), 0 = negative. FVIII inhibitors are neutralizing alloantibodies to administered FVIII; mapped onto the canonical ADA_POS column per the NAB-subset alias documented in data-raw/registers/covariates/.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (NBA inhibitor negative)",

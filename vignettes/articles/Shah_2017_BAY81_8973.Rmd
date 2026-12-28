@@ -792,7 +792,7 @@ Weight-normalized clearance (`0.021` vs `0.030 dL/h/kg` in Table 2; ratio
   `(1 + Delta CL)` produces an overly wide 5th-95th spread and underpredicts
   the paired half-life advantage). The non-proprietary canonical indicator
   `FORM_FVIII_RAHFPFM` (1 = rAHF-PFM, 0 = BAY 81-8973) was registered in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Table 3 wording for IIV:** The Description column of Table 3 prints
   "Intraindividual variability" on the three `IIV` rows (`IIV_Cl`, `IIV_V1`,
   `IIV_{Delta Cl}`) alongside "Intraoccasional variability" on `IOV_{F1}`. The

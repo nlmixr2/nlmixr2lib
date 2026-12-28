@@ -819,7 +819,7 @@ package's per-arm simulation cap.
 - **Body weight is time-fixed.** The paper reports one weight per patient from
   a retrospective medical record system.
 - **`CONMED_PAROXETINE` is a new canonical covariate column**, registered in
-  `inst/references/covariate-columns.md` in the same change as this model. It
+  `data-raw/registers/covariates/` in the same change as this model. It
   encodes the paper's `PAR` variable with the same 0/1 orientation.
 - **Eighteen exposed patients.** The `-0.289` paroxetine coefficient rests on
   18 of 72 patients (Table 2). Its bootstrap 95% interval, [-0.420, -0.078],

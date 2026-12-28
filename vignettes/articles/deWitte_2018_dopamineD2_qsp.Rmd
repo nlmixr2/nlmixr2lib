@@ -757,7 +757,7 @@ fra_res |>
   floating-point undershoot during numerical integration without altering any
   physical trajectory.
 - **Canonical PD output name:** The maintainers registered `cyclic_amp` in
-  `inst/references/compartment-names.md` as the canonical intracellular cAMP
+  `data-raw/registers/compartments/` as the canonical intracellular cAMP
   PD state and observation variable; the other five mechanistic states
   (`antagonist`, `dopamine`, `rl`, `rda`, `pde`) are declared in
   `paper_specific_compartments`.

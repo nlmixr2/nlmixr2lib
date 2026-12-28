@@ -16,7 +16,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
   # and the registered `trimer` is the drug:CD3:antigen ternary complex of a
   # T-cell engager, not a receptor:mAb:receptor crosslink. Declared per the
   # `paper_specific_compartments` mechanism documented in
-  # inst/references/compartment-names.md (QSP cell-binding states).
+  # data-raw/registers/compartments/ (QSP cell-binding states).
   paper_specific_compartments <- c(
     "pd1_cd4",
     "nivo_pd1_cd4",

@@ -856,7 +856,7 @@ stopifnot(round(mppgl(2 / 12)) == 26, round(mppgl(18)) == 38)
   estimates separate proportional residual errors for venous (23.4% CV) and
   capillary (34.2% CV) samples, with capillary samples 3% of the dataset. No
   register entry covered blood sampling site, so `SAMPLE_CAPILLARY` was added to
-  `inst/references/covariate-columns.md` alongside this model (maintainer
+  `data-raw/registers/covariates/` alongside this model (maintainer
   ratification). Both matrices used the same validated LC-MS/MS assay, so the
   contrast is the collection site rather than the assay. In this vignette
   roughly 3% of observation records are flagged capillary, concentrated in the

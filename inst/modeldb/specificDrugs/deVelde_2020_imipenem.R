@@ -86,7 +86,7 @@ deVelde_2020_imipenem <- function() {
       description = "Lean body weight",
       units = "kg",
       type = "continuous",
-      notes = "Screened on Ke, not retained (Sect. 3.3). Cohort median 58 kg, IQR 46-64 (Table 1). Not a registered canonical in inst/references/covariate-columns.md; recorded here as documentation only, since it is never referenced in model()."
+      notes = "Screened on Ke, not retained (Sect. 3.3). Cohort median 58 kg, IQR 46-64 (Table 1). Not a registered canonical in data-raw/registers/covariates/; recorded here as documentation only, since it is never referenced in model()."
     )
   )
 

@@ -676,7 +676,7 @@ their place.
   across the full plausible duration range, so the conclusion does not rest on
   the midpoint choice.
 - **`seizure_count` observation name.** Registered as a canonical PD output in
-  `inst/references/compartment-names.md`, a member of the existing per-interval
+  `data-raw/registers/compartments/`, a member of the existing per-interval
   event-count family (`hae_attacks`, `cel_count`, `migraine_days`,
   `ms_headache_days`, `score`). `Cc` is reserved for drug-concentration outputs and
   would be wrong here.

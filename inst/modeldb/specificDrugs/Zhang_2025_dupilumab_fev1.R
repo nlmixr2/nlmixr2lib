@@ -285,7 +285,7 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # ------------------------------------------------------------------------
 
     # Baseline FEV1 is reported separately for each sex, so both strata carry an
-    # explicit suffix (parameter-names.md, "Stratum-suffixed parameters").
+    # explicit suffix (data-raw/registers/parameters/, "Stratum-suffixed parameters").
     lrbase_male   <- log(1.93);  label("Typical baseline pre-bronchodilator FEV1 in men (L)")    # Zhang 2025 Table 3, "Typical value of base for men (theta1, L)" = 1.93
     lrbase_female <- log(1.54);  label("Typical baseline pre-bronchodilator FEV1 in women (L)")  # Zhang 2025 Table 3, "Typical value of base for women (L)" = 1.54
 

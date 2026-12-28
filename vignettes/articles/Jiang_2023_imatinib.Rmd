@@ -501,7 +501,7 @@ Table 3.
   (`SNP_ABCG2_RS2231142_HOM`). `SNP_ABCG2_RS2231142_HET` was newly registered
   for this extraction, and `SNP_ABCG2_RS2231142_HOM` was promoted from
   `specific` to `general` scope; both changes are in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Gene assignment for rs2282143.** Jiang 2023 Table 2 typesets rs2282143 in the
   *SLCO1A2* gene row, whereas the Genotyping Analysis methods text assigns
   rs2282143 to *SLC22A1* and rs10841803 to *SLCO1A2*. The methods-text assignment
@@ -512,7 +512,7 @@ Table 3.
   metadata rather than `covariateData`, so they carry no "declared but not
   referenced" convention warning. Seven of them (platelet count, globulin and the
   five non-retained SNPs) have no canonical entry in
-  `inst/references/covariate-columns.md`; because no nlmixr2lib model uses those
+  `data-raw/registers/covariates/`; because no nlmixr2lib model uses those
   columns, the paper's own abbreviations are kept for provenance and no register
   entry was created.
 - **Cohort size.** Jiang 2023 simulated n = 1000 per scenario; this vignette uses

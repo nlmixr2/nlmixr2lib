@@ -36,7 +36,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
   # necrotic caseous core into 300-micrometre rings measured outward-to-inward
   # from the outer caseum edge (Supporting Information, "PBPK models for the
   # infected lung"). `caseum<n>` is a canonical chain prefix -- see
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
 
   paper_specific_parameters <- c("ph_ew")
 

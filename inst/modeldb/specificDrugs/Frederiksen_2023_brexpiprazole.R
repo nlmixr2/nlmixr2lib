@@ -65,7 +65,7 @@ Frederiksen_2023_brexpiprazole <- function() {
       notes = paste(
         "Applied to the DM-3411 central volume V6 as the linear-deviation",
         "form vc_dm3411 * (1 + cov_bmi_vc_dm3411 * (BMI - 26)), the form",
-        "documented for BMI in inst/references/covariate-columns.md.",
+        "documented for BMI in data-raw/registers/covariates/.",
         "Frederiksen 2023 Table 2 reports the coefficient 'Body mass index",
         "on V6' = -0.0107 (95.3 %RSE, 95% CI [-0.0174; -0.0000303]) but",
         "does NOT print the covariate equation or the centring value.",

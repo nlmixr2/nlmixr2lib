@@ -381,7 +381,7 @@ ggplot(fig6a, aes(loss_of_function_pct, daily_uge_g)) +
   bladder / urine / reabsorbed-mass states (`glu_bladder`,
   `glu_urine`, `glu_reabs`, `drug_bladder`, `drug_urine`) are
   anatomically grounded names that do not match the canonical PK
-  compartment list (`compartment-names.md`). The
+  compartment list (`data-raw/registers/compartments/`). The
   `checkModelConventions()` lint reports 23 informational warnings on
   these names; they are accepted per the precedent of other systems-
   pharmacology models in the library (`VegaVilla_2013_sodium_nitrite_qsp`,

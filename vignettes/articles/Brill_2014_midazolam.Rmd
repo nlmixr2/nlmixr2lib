@@ -382,7 +382,7 @@ check.
   `OBES` covariate that takes value 1 for the morbidly obese cohort and 0
   for healthy volunteers. The .docx supplementary control stream's
   `$INPUT OBES` column is the operational source. Because no canonical
-  obesity-status column exists in `inst/references/covariate-columns.md`
+  obesity-status column exists in `data-raw/registers/covariates/`
   and the canonical `BMI` column already covers the underlying clinical
   threshold, the model derives `is_obes = (BMI > 40)` inside `model()`
   following the `NA_NA_lidocaine.R` (DDMODEL00000281) precedent of using

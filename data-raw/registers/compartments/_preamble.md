@@ -56,7 +56,7 @@ Adopted 2026-08-06 with the first lactation model in the library (`Wattanakul_20
 
 A lactation-transfer model has two structurally distinct sides. The maternal side is an ordinary popPK model plus one breast-milk compartment per analyte; that compartment is a physiologic matrix like `csf` or `isf`, so it gets the bare canonical `milk` (metabolite forms `milk_<metab>`). The infant side is a *second person's* complete PK model carried inside the same model object, so bare compartment names would collide with the mother's: `central` would be ambiguous between the two members of the dyad. The `infant_<canonical>` prefix resolves this the same way `brain_<region>` resolves the bare-`cortex` collision -- every canonical compartment name may be prefixed with `infant_` to denote the breastfed-partner copy of that state, and metabolite suffixes compose normally (`infant_central_<metab>`).
 
-The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` and `Cinfant` / `Cinfant_<metab>`. Infant-partner covariates are `WT_INFANT` and `AGE_INFANT` (see `covariate-columns.md`); the milk-transfer parameters are `lq_milk`, `kp_milk`, `cfcap`, and `kmilkinf` (see `parameter-names.md`).
+The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` and `Cinfant` / `Cinfant_<metab>`. Infant-partner covariates are `WT_INFANT` and `AGE_INFANT` (see `data-raw/registers/covariates/`); the milk-transfer parameters are `lq_milk`, `kp_milk`, `cfcap`, and `kmilkinf` (see `data-raw/registers/parameters/`).
 
 
 
@@ -67,7 +67,7 @@ The Cao 2013 mAb mPBPK family uses paper-anatomical compartment names that are a
 
 
 
-The three canonicals below describe the drug-target-effector-cell mass-action binding equilibrium at the tumor microenvironment used by CD3 (and analogous immune-effector) bispecific / trispecific QSP models. Each compartment holds an accessible-void concentration (nM) in the tumor extracellular space; the "free" (unbound) target concentrations enter the mass-action rate law after being divided by the tumor void fraction `void_frac`. Companion parameters `kon_cd3`, `koff_cd3`, `kon_pcad`, `koff_pcad` and receptor densities `cd3_receptors`, `mpcad`, `tumor_cells_g` live in `parameter-names.md`.
+The three canonicals below describe the drug-target-effector-cell mass-action binding equilibrium at the tumor microenvironment used by CD3 (and analogous immune-effector) bispecific / trispecific QSP models. Each compartment holds an accessible-void concentration (nM) in the tumor extracellular space; the "free" (unbound) target concentrations enter the mass-action rate law after being divided by the tumor void fraction `void_frac`. Companion parameters `kon_cd3`, `koff_cd3`, `kon_pcad`, `koff_pcad` and receptor densities `cd3_receptors`, `mpcad`, `tumor_cells_g` live in `data-raw/registers/parameters/`.
 
 
 
@@ -199,7 +199,7 @@ Do **not** use these for a model that represents the circuit only as an additive
 Ratified 2026-09-02 (PMC13274749).
 
 
-The two well-mixed media of a transwell (Boyden-chamber) permeation assay, in which a cell monolayer grown on a porous insert membrane separates an upper and a lower culture-medium chamber. The names are the anatomical sides of the polarised monolayer, matching the `papp_ab` / `papp_ba` observables ("apical-to-basolateral"). They name the chamber by its side, not by its role in a given run: in a basolateral-to-apical experiment the dosed chamber is still `basolateral`. The paired volumes are `v_apical` and `v_basolateral` (`parameter-names.md`), and the barrier between them is typically a `monolayer_slab<n>` method-of-lines chain.
+The two well-mixed media of a transwell (Boyden-chamber) permeation assay, in which a cell monolayer grown on a porous insert membrane separates an upper and a lower culture-medium chamber. The names are the anatomical sides of the polarised monolayer, matching the `papp_ab` / `papp_ba` observables ("apical-to-basolateral"). They name the chamber by its side, not by its role in a given run: in a basolateral-to-apical experiment the dosed chamber is still `basolateral`. The paired volumes are `v_apical` and `v_basolateral` (`data-raw/registers/parameters/`), and the barrier between them is typically a `monolayer_slab<n>` method-of-lines chain.
 
 Ratified 2026-12-10 (PMC10675510), in preference to the direction-neutral `donor` / `receiver` (which would also cover Franz diffusion cells) and to `medium_apical` / `medium_basolateral` (which would tie the pair to the unregistered `medium` state of other in-vitro models).
 
@@ -280,7 +280,7 @@ Validated by `rbcCompartmentRegex = "^rbc_[a-z0-9]+$"` in `R/conventions.R`, NOT
 
 Use `rbc_<analyte>` when the model carries the red-cell pool as an ODE state with its own influx / efflux kinetics. When a paper instead models red-cell drug **algebraically** as a fixed proportion of plasma (e.g. `Crbc <- slprbc * Cc` in `Gastonguay_2005_efaproxiral.R`, or the saturable whole-blood binding in `Storset_2014_tacrolimus.R`), no compartment is needed and no `rbc_` state should be introduced.
 
-The corresponding transport parameters are `lkinf_rbc` / `lkeff_rbc` (first-order influx / efflux rate constants) and `lvmax_rbc` / `lkm_rbc` (saturable influx); see `parameter-names.md`.
+The corresponding transport parameters are `lkinf_rbc` / `lkeff_rbc` (first-order influx / efflux rate constants) and `lvmax_rbc` / `lkm_rbc` (saturable influx); see `data-raw/registers/parameters/`.
 
 ---
 
@@ -289,7 +289,7 @@ Naming rule: `plt_<analyte>`, where `<analyte>` is the lowercase short name of t
 
 Two differences from the red-cell family should be recorded in every member's entry. First, **units**: the founding member holds an amount (mg), not a concentration, because the source writes its ODEs in amounts. Second, **saturation form**: in the founding example the uptake saturates in the accumulated pool amount, not in the plasma concentration. So `km_plt` is a half-saturation amount of the pool, not a Michaelis constant on the driving concentration as `km_rbc` is.
 
-The corresponding parameters are `lvmax_plt`, `lkm_plt` and `lkel_plt`; see `parameter-names.md`.
+The corresponding parameters are `lvmax_plt`, `lkm_plt` and `lkel_plt`; see `data-raw/registers/parameters/`.
 
 ---
 

@@ -18,7 +18,7 @@ Bogason_2011_daunorubicin <- function() {
       units = "10^9 cells/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline-only (single measurement at diagnosis, time-fixed per subject). The paper reports WBC as 10^6 cells/mL blood, which is numerically equivalent to 10^9 cells/L (the canonical unit in inst/references/covariate-columns.md). Reference value 39 (10^9 cells/L) is the cohort mean / median used in the published covariate equation (Bogason 2011 Table 2 footnote).",
+      notes = "Baseline-only (single measurement at diagnosis, time-fixed per subject). The paper reports WBC as 10^6 cells/mL blood, which is numerically equivalent to 10^9 cells/L (the canonical unit in data-raw/registers/covariates/). Reference value 39 (10^9 cells/L) is the cohort mean / median used in the published covariate equation (Bogason 2011 Table 2 footnote).",
       source_name = "WBC"
     )
   )

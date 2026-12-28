@@ -324,7 +324,7 @@ h*mg/L magnitude is consistent with the source.
   source reports its statistical significance as `dOFV = -7.3` (vs
   `dOFV = -80.8` for the abacavir CL/F step). `DAY14` is registered
   as a specific-scope canonical entry in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Triglyceride centring at 5.3 mmol/L disagrees with the Table 1
   cohort median of 2.2-2.3 mmol/L.** The source equation centres TRIG
   at 5.3 mmol/L (Section 3.3 prose: "from the average triglyceride

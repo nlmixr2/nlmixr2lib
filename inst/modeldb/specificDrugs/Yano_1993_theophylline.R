@@ -33,7 +33,7 @@ Yano_1993_theophylline <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Yano 1993 defines HF = 1 if a patient was classified as having hepatic dysfunction by their physician OR if serum glutamic pyruvic transaminase (ALT) or serum glutamic oxaloacetic transaminase (AST) exceeded 30 IU/L (Yano 1993 Patient Description, page 501). 5 of 55 patients had HF = 1. This is a paper-specific clinician-judgment + transaminase-cutoff scheme distinct from the NCI ODWG classification used by oncology-trial popPK papers (see inst/references/covariate-columns.md HEPIMP entry for the registered schemes). No patient had both hepatic dysfunction and a smoking habit, so HEPIMP is independent of the screened SMOKE covariate in this cohort.",
+      notes = "Yano 1993 defines HF = 1 if a patient was classified as having hepatic dysfunction by their physician OR if serum glutamic pyruvic transaminase (ALT) or serum glutamic oxaloacetic transaminase (AST) exceeded 30 IU/L (Yano 1993 Patient Description, page 501). 5 of 55 patients had HF = 1. This is a paper-specific clinician-judgment + transaminase-cutoff scheme distinct from the NCI ODWG classification used by oncology-trial popPK papers (see data-raw/registers/covariates/ HEPIMP entry for the registered schemes). No patient had both hepatic dysfunction and a smoking habit, so HEPIMP is independent of the screened SMOKE covariate in this cohort.",
       source_name = "HF"
     )
   )

@@ -164,7 +164,7 @@ Iida_2008_nicorandil <- function() {
     # log-shifts then equal log(1 / F_X) and recover the published
     # healthy-volunteer typicals when DIS_HEALTHY = 1. This is the
     # standing re-expression pattern documented on the DIS_HEALTHY entry
-    # of inst/references/covariate-columns.md and used in
+    # of data-raw/registers/covariates/ and used in
     # Bulitta_2010_ceftazidime.R, Yoneyama_2017_emicizumab.R, and
     # Goggin_2004_emfilermin.R (among others).
     # ====================================================================

@@ -189,7 +189,7 @@ Grammar:
   `.parseStratifiedName()` reports the stratifier as `"<s1> x <s2>"`.
 - **A level is not a metabolite, CL component or covariate-effect token.**
   The level vocabularies below are disjoint from `registeredMetabolites`
-  (compartment-names.md) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
+  (data-raw/registers/compartments/) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
 
 Level vocabulary per stratifier:
 
@@ -198,9 +198,9 @@ Level vocabulary per stratifier:
 | sex | `female`, `male` | entries below (`SEXF` = 1 / 0) |
 | ADA status | `ada_pos`, `ada_neg` | entries below (`ADA_POS` = 1 / 0) |
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
-| route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
-| tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
-| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus entries below and `R/conventions.R::stratumLevelPatterns` |
+| route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus data-raw/registers/covariates/ |
+| tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | data-raw/registers/covariates/ plus the entry below |
+| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | data-raw/registers/covariates/ plus entries below and `R/conventions.R::stratumLevelPatterns` |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
@@ -213,7 +213,7 @@ Level vocabulary per stratifier:
 | renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
 | survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus data-raw/registers/covariates/ |
 | RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
 | TB outcome risk | `risk_low`, `risk_moderate`, `risk_high` | entry below (`TB_OUTCOME_RISK_LOW` / `TB_OUTCOME_RISK_HIGH`; moderate = both 0) |
 | intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
@@ -224,7 +224,7 @@ Level vocabulary per stratifier:
 | species | `human`, `mouse` | entry below |
 | dose level | `dose<N><unit>`, a fitted dose level carrying its unit token (`lfdepot_dose10mgkg` / `lfdepot_dose15mgkg` / `lfdepot_dose20mgkg` / `lfdepot_dose40mgkg` in `Ernest_2023_rifampicin_mouse.R`, `lfdepot_dose3mgkg` in `Ernest_2023_delamanid_mouse.R`; the unit token is required so a 50-unit dose level cannot collide with the dose-axis constant `<param>_dose50`, and a decimal dose uses `p` as in `dose2p5mgkg`) | `R/conventions.R::stratumLevelPatterns` |
 | IV administration mode | `ivpush`, `ivinf` | entry below (`REGIMEN_IVPUSH` = 1 / 0) |
-| comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | covariate-columns.md |
+| comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | data-raw/registers/covariates/ |
 | CRRT circuit state | `crrt_on`, `crrt_off` | entry below (`RRT_CRRT_ACTIVE` = 1 / 0) |
 | treatment cycle | `cycle<n>`, the n-th treatment cycle of a multi-cycle regimen, selected by the `OCC` occasion column (`propSd_kidney_cycle1` / `propSd_kidney_cycle2` in `Budiansah_2026_lu177psma617.R`) | `R/conventions.R::stratumLevelPatterns` |
 | HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
@@ -305,7 +305,7 @@ NONMEM `$LEVEL` draws one random effect per drug -- uses the level token
 (`Jung_2026_pcab_mbma.R`, `$LEVEL DRUG=(9:13[4])` on KA, CL, V, Sd and SCALE).
 
 **The grouping column is a covariate register entry of its own** (see `SIDN` in
-`covariate-columns.md`), not a parameter. It is consumed by the `ini()`
+`data-raw/registers/covariates/`), not a parameter. It is consumed by the `ini()`
 nesting syntax rather than by any `model()` expression;
 `checkModelConventions()` counts it as a used covariate all the same, so it
 needs a `covariateData` entry like any other data column.
@@ -458,10 +458,10 @@ expresses time in half-lives. These are listed in
 unnormalised.
 
 
-Vocabulary for permeability-limited whole-body PBPK models, in which each tissue is resolved into residual blood cells, residual plasma, extracellular water and intracellular water (compartment suffixes `_bc` / `_plasma` / `_ew` / `_iw`; see `compartment-names.md`). Two conventions define the family. First, system physiology is carried as *fractions* -- `fvol_<organ>` of body weight and `fq_<organ>` of cardiac output -- so that a published table of percentages transcribes directly and both columns can be checked to sum to 100%. Second, every permeability-surface-area product and every clearance is expressed as a **fold-multiple of the compartment's own plasma flow** (`fold_*`), which is how these papers parameterise their what-if scenarios: one multiplier per mechanism, swept around the tissue blood flow.
+Vocabulary for permeability-limited whole-body PBPK models, in which each tissue is resolved into residual blood cells, residual plasma, extracellular water and intracellular water (compartment suffixes `_bc` / `_plasma` / `_ew` / `_iw`; see `data-raw/registers/compartments/`). Two conventions define the family. First, system physiology is carried as *fractions* -- `fvol_<organ>` of body weight and `fq_<organ>` of cardiac output -- so that a published table of percentages transcribes directly and both columns can be checked to sum to 100%. Second, every permeability-surface-area product and every clearance is expressed as a **fold-multiple of the compartment's own plasma flow** (`fold_*`), which is how these papers parameterise their what-if scenarios: one multiplier per mechanism, swept around the tissue blood flow.
 
 
-Prescription, geometry and transport parameters of an extracorporeal blood circuit carried as *structure* (see the `circuit_*` / `reservoir_*` compartment namespace in `inst/references/compartment-names.md`). Like that namespace these names are modality-neutral, so an ECMO oxygenator or an apheresis column reuses them. The five `q*` flows are the settings a clinician dials into the machine and are exposed as fixed `ini()` entries so a user can re-point a circuit model at a different prescription with `rxSolve(params = ...)` rather than editing the model. Registered 2026-09-02 alongside the compartment family (PMC13274749).
+Prescription, geometry and transport parameters of an extracorporeal blood circuit carried as *structure* (see the `circuit_*` / `reservoir_*` compartment namespace in `data-raw/registers/compartments/`). Like that namespace these names are modality-neutral, so an ECMO oxygenator or an apheresis column reuses them. The five `q*` flows are the settings a clinician dials into the machine and are exposed as fixed `ini()` entries so a user can re-point a circuit model at a different prescription with `rxSolve(params = ...)` rather than editing the model. Registered 2026-09-02 alongside the compartment family (PMC13274749).
 
 
 Parameters of a mechanism that several papers of one group carry over from model to model. Each entry is of type `model-family-param`: it registers exactly the names it lists, not `<name>_<suffix>`, and another paper's spelling is not compared with them. A quantity that papers of different groups use belongs in a `paper-named-param` entry instead.

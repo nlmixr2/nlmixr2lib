@@ -58,7 +58,7 @@ Kunarajah_2017_doxorubicin <- function() {
       description = "Cumulative prior anthracycline dose received before the first dose analysed in the current cycle, expressed in doxorubicin-equivalent body-surface-area-normalised mg/m^2. Enters as a linear shift `1 + 0.00308 * (PRIOR_ANTHRACYCLINE_DOSE - 90)` on the typical baseline cardiac troponin I (cTnI) before the next dose; does not modify any PK parameter.",
       units = "mg/m^2",
       type = "continuous",
-      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `inst/references/covariate-columns.md` for the canonical entry. Reference: n/a -- linearised around the cohort median 90 mg/m^2.",
+      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `data-raw/registers/covariates/` for the canonical entry. Reference: n/a -- linearised around the cohort median 90 mg/m^2.",
       source_name = "PCAMT"
     )
   )

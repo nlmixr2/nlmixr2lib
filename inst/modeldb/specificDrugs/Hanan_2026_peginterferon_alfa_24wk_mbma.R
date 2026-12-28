@@ -229,7 +229,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "",
         "CONMED_NUC_CONTINUED is a descriptive name used for",
         "documentation only - it is not a ratified entry in",
-        "inst/references/covariate-columns.md, because the covariate is",
+        "data-raw/registers/covariates/, because the covariate is",
         "never referenced in model()."
       ),
       source_name = "Continuation of NA after Peg-IFNalpha cessation"
@@ -295,7 +295,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "retrospective cohorts and 3 from single-arm trials (Hanan",
         "2026 Results Section 3.1). DESIGN_RCT is a descriptive name",
         "used for documentation only - it is not a ratified entry in",
-        "inst/references/covariate-columns.md, because the covariate is",
+        "data-raw/registers/covariates/, because the covariate is",
         "never referenced in model()."
       ),
       source_name = "Study design (RCT vs non-RCT)"

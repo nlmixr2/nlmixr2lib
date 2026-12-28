@@ -241,7 +241,7 @@ Kloprogge_2015_lumefantrine <- function() {
     label("Power effect of GA on LF ka, centered at cohort median 22.8 wk: ka_indiv = TVka * (GA / 22.8)^cov_ga_ka (unitless)")
     cov_ga_q        <- -0.0271                                                         # Table 2: EGA linear^e on Q LF (%)         = -2.71     (RSE 22.8%; 95% CI -3.59 to -1.34) -- '(%)' suffix in source means percentage points, divided by 100 here to give the per-week fractional change (-2.71% per week == -0.0271 per week)
     label("Linear-deviation effect of GA on LF Q/F per week from cohort median 22.8 wk: q_indiv = TVq * (1 + cov_ga_q * (GA - 22.8)) (1/week)")
-    cov_para_cl_dlf <- 0.133                                                           # Table 2: Parasitemia exponentially^e on CL_DLF = 0.133  (RSE 31.8%; 95% CI 0.0455-0.210) -- log10 transform applied inside model() per same-author Kloprogge 2014 / 2018 lab convention (inst/references/covariate-columns.md PARA entry)
+    cov_para_cl_dlf <- 0.133                                                           # Table 2: Parasitemia exponentially^e on CL_DLF = 0.133  (RSE 31.8%; 95% CI 0.0455-0.210) -- log10 transform applied inside model() per same-author Kloprogge 2014 / 2018 lab convention (data-raw/registers/covariates/ PARA entry)
     label("Exponential effect of log10(PARA) on DLF CL/F per log10 parasites/uL, centered at log10(3260) = 3.513 (unitless)")
 
     # ----- Inter-individual variability (Kloprogge 2015 Table 2

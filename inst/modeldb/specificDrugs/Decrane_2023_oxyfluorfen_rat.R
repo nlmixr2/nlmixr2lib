@@ -11,7 +11,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
   vignette <- "Decrane_2023_oxyfluorfen"
 
   # Non-canonical states are all registered canonicals (see
-  # inst/references/compartment-names.md); no paper_specific_compartments needed.
+  # data-raw/registers/compartments/); no paper_specific_compartments needed.
 
   units <- list(
     time = "h",

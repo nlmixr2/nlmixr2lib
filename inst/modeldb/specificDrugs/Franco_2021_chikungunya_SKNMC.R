@@ -83,7 +83,7 @@ Franco_2021_chikungunya_SKNMC <- function() {
         "157 ug/mL. Set to 0 in regimens without FAV. Drives the competitive",
         "Hill inhibition of the intracellular-virus vi4 -> vi5 transit",
         "(Eqs 15-17). Paper-specific covariate not in",
-        "inst/references/covariate-columns.md because the canonical",
+        "data-raw/registers/covariates/ because the canonical",
         "concentration concept in nlmixr2lib is a state-derived plasma",
         "concentration, not a static exogenous drug concentration driving",
         "an in vitro PD model."

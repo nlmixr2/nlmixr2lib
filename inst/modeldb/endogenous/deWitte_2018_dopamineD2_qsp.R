@@ -56,7 +56,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
 
   # Paper-mechanistic QSP receptor-binding and enzyme states (Supplement S3
   # Eqs. 1-4 and 7: [L], [DA], [RL], [RDA], [PDE]); cyclic_amp is registered
-  # as a canonical PD state/output in inst/references/compartment-names.md.
+  # as a canonical PD state/output in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "antagonist",
     "dopamine",

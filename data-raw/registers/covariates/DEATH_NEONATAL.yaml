@@ -21,6 +21,6 @@ notes: Outcome-derived, like `PFS_EVENT`; document the post-hoc nature in the vi
   token; a paper that stratifies by death over another window registers its own `DEATH_WITHIN_<window>`
   indicator. Distinct from `TTD` (time to death, a continuous event time) and from
   `MORTRISK_HIGH` (a baseline composite risk score). The parameter levels it selects
-  are `died` (1) and `surv` (0), registered as the survival stratum in parameter-names.md.
+  are `died` (1) and `surv` (0), registered as the survival stratum in data-raw/registers/parameters/.
 gloss: canonical for neonatal-death outcome stratum indicator
 section: Pediatric / maturation

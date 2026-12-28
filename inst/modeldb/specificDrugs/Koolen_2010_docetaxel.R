@@ -124,7 +124,7 @@ Koolen_2010_docetaxel <- function() {
         "observations associated with each dose. ROUTE_IV here flags an IV",
         "vs oral contrast (the canonical ROUTE_IV in nlmixr2lib is also",
         "used for IV vs SC, IV vs IP, etc. -- the reference category is",
-        "paper-specific; see covariate-columns.md entry for the registered",
+        "paper-specific; see data-raw/registers/covariates/ entry for the registered",
         "examples)."
       ),
       source_name = "(NONMEM data column flagging IV vs oral administration; not explicitly named in the paper text)"

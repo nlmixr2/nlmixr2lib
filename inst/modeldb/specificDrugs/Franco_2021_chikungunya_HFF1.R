@@ -84,7 +84,7 @@ Franco_2021_chikungunya_HFF1 <- function() {
         "transit (Eq 16, with FAV absent) and the first-order cytotoxicity",
         "rate k_cytotox on host cells and immature intracellular virus",
         "(Eq 7). Paper-specific covariate not in",
-        "inst/references/covariate-columns.md because the canonical",
+        "data-raw/registers/covariates/ because the canonical",
         "concentration concept in nlmixr2lib is a state-derived plasma",
         "concentration, not a static exogenous drug concentration driving",
         "an in vitro PD model."

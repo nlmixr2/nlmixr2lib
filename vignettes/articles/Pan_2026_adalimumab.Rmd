@@ -831,7 +831,7 @@ model retained here as the final model.
 * **Two new canonical covariate columns** were registered with this extraction:
   `WAIST` (waist circumference, cm) and `CONC_ADA_AUML` (anti-drug-antibody
   level on an arbitrary-unit concentration scale, AU/mL). See
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **Covariates screened but not retained** are recorded in the model file's
   `covariatesDataExcluded` metadata where a canonical column exists for them,
   and in a prose comment otherwise. Pan 2026 screened age, sex, ethnicity,

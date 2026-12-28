@@ -145,7 +145,7 @@ Equation forms (Wang 2024 Table 3 footnote):
 | `TTYPE5` (1 = ESCC) | `TUMTP_ESCC` (new canonical, registered with this model) |
 
 The canonical names follow the `TUMTP_<GROUP>` indicator-decomposition
-pattern documented in `inst/references/covariate-columns.md`. Lung cancer
+pattern documented in `data-raw/registers/covariates/`. Lung cancer
 is the implicit reference category -- when all four tumour-type indicators
 are zero, the subject is treated as NSCLC.
 

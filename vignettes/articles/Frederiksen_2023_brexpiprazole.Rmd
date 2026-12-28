@@ -626,7 +626,7 @@ distribution is unstratified: it cannot be read as a phenotype prediction.
    gives the coefficient -0.0107 but the paper never writes the covariate
    equation. The packaged model uses the linear-deviation form
    `vc_dm3411 * (1 + cov_bmi_vc_dm3411 * (BMI - 26))`, which is the form
-   documented for `BMI` in `inst/references/covariate-columns.md`, with the
+   documented for `BMI` in `data-raw/registers/covariates/`, with the
    reference 26 kg/m^2 taken as the population PK analysis set's median BMI
    (Table 1). A power form `(BMI/26)^-0.0107` is excluded because it would move
    V6 by under 1% across the entire 16-57 kg/m^2 observed range and so could not

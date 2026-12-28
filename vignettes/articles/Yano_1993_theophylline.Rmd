@@ -336,7 +336,7 @@ with IIV.
   clinician-judgment + transaminase-cutoff scheme distinct from the
   NCI ODWG classification used by oncology-trial popPK papers; both schemes
   are documented under the broadened `HEPIMP` canonical in
-  `inst/references/covariate-columns.md`. Future users pooling Yano 1993
+  `data-raw/registers/covariates/`. Future users pooling Yano 1993
   with NCI ODWG cohorts must reclassify the source data to a single scheme
   first -- the canonical's binary value is NOT cross-scheme comparable
   point-for-point.

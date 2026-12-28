@@ -20,7 +20,7 @@ Desai_2016_isavuconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy or moderate; paired with HEPIMP_MOD so all-zero on both indicators selects the healthy reference)",
-      notes = "Classification scheme: Child-Pugh Class A (composite score 5-6 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh A for the mild stratum (Methods 'Subjects'; Table 3 reports mild Child-Pugh scores 5.18-5.75 across the two source studies). Renamed from the paper's liver-function index HEP1 to canonical HEPIMP_MILD per inst/references/covariate-columns.md.",
+      notes = "Classification scheme: Child-Pugh Class A (composite score 5-6 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh A for the mild stratum (Methods 'Subjects'; Table 3 reports mild Child-Pugh scores 5.18-5.75 across the two source studies). Renamed from the paper's liver-function index HEP1 to canonical HEPIMP_MILD per data-raw/registers/covariates/.",
       source_name = "HEP1"
     ),
     HEPIMP_MOD = list(
@@ -28,7 +28,7 @@ Desai_2016_isavuconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy or mild; paired with HEPIMP_MILD so all-zero on both indicators selects the healthy reference)",
-      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh B for the moderate stratum (Methods 'Subjects'; Table 3 reports moderate Child-Pugh scores 7.43-8.31 across the two source studies). Renamed from the paper's liver-function index HEP2 to canonical HEPIMP_MOD per inst/references/covariate-columns.md.",
+      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9 across bilirubin, albumin, prothrombin time). Desai 2016 used Child-Pugh B for the moderate stratum (Methods 'Subjects'; Table 3 reports moderate Child-Pugh scores 7.43-8.31 across the two source studies). Renamed from the paper's liver-function index HEP2 to canonical HEPIMP_MOD per data-raw/registers/covariates/.",
       source_name = "HEP2"
     ),
     BMI = list(

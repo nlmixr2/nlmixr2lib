@@ -456,7 +456,7 @@ file implements the published ODE correctly.
 
 * **Covariate names.** Three covariates are used: `AAA_DIAM`
   (baseline AAA diameter, mm; new canonical registered in
-  `inst/references/covariate-columns.md`), `DDIMER` (plasma D-dimer
+  `data-raw/registers/covariates/`), `DDIMER` (plasma D-dimer
   concentration, ng/mL; new canonical), and `DIS_DIAB` (diabetes-mellitus
   comorbidity indicator; existing canonical). The Sherer 2012 paper
   refers to the same quantities as `Y(0)`, `C^(D-dimer)`, and

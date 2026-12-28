@@ -43,7 +43,7 @@ Hanberg_2018_meropenem <- function() {
       notes = paste(
         "Source column eCLCr. Computed by the Cockcroft-Gault equation in",
         "raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under",
-        "the canonical CRCL column per inst/references/covariate-columns.md",
+        "the canonical CRCL column per data-raw/registers/covariates/",
         "(CRCL accepts raw mL/min when the source paper does not apply BSA",
         "normalization, with the per-model description recording the assay",
         "form; precedent: Delattre_2010_amikacin.R, Shekar_2014_meropenem.R).",

@@ -25,7 +25,7 @@ Zhao_2014_vancomycin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhao 2014 Table 1: mean 199.8 (SD 63.3), median 191, range 48.7-457 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2014 Methods footnote b 'Creatinine clearance was calculated by the Schwartz formula'). Reference value 191 mL/min/1.73 m^2 (population median) used in the renal-function factor RF = (CLCR/191)^theta5 multiplying CL (Table 3 footnote and Results equation 7). Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
+      notes = "Zhao 2014 Table 1: mean 199.8 (SD 63.3), median 191, range 48.7-457 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2014 Methods footnote b 'Creatinine clearance was calculated by the Schwartz formula'). Reference value 191 mL/min/1.73 m^2 (population median) used in the renal-function factor RF = (CLCR/191)^theta5 multiplying CL (Table 3 footnote and Results equation 7). Stored under canonical CRCL per data-raw/registers/covariates/, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
       source_name = "CLCR"
     )
   )

@@ -21,7 +21,7 @@ Valade_2015_emtricitabine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 113 mL/min (population median, Valade 2015 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 14.8 * (CRCL / 113)^0.178.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 113 mL/min (population median, Valade 2015 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 14.8 * (CRCL / 113)^0.178.",
       source_name = "CLCR"
     )
   )

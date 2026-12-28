@@ -50,7 +50,7 @@ AbdulAziz_2016_doripenem <- function() {
         "theta_CLCR = 0.014 (Equation 1; Table 2 final model). A 30 mL/min",
         "increase in CLCR therefore increases CL by exp(0.014*30)-1 = 52%.",
         "Stored under canonical CRCL with raw mL/min (the source-aliases",
-        "entry in inst/references/covariate-columns.md permits the raw",
+        "entry in data-raw/registers/covariates/ permits the raw",
         "Cockcroft-Gault form when the source paper does not apply",
         "BSA-normalisation)."
       ),

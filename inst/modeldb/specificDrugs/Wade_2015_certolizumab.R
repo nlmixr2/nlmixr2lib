@@ -18,7 +18,7 @@ Wade_2015_certolizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (anti-CZP antibody negative)",
-      notes = "Wade 2015 codes this time-varying at the per-concentration level (ATB present/absent per CZP concentration, not per subject). A concentration is classified ADA-positive if measured anti-CZP antibody > 2.4 units/mL; negative otherwise. Source column label 'ATB'; renamed to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Wade 2015 codes this time-varying at the per-concentration level (ATB present/absent per CZP concentration, not per subject). A concentration is classified ADA-positive if measured anti-CZP antibody > 2.4 units/mL; negative otherwise. Source column label 'ATB'; renamed to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ATB"
     ),
     BSA = list(

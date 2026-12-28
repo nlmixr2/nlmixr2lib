@@ -401,7 +401,7 @@ deviations.
   publication does not break down race / ethnicity. No race effects
   are encoded.
 - **Pediatric oncology indicator (`DIS_CANCER_PED`) is a new canonical.**
-  The covariate-columns register entry was created with this
+  The covariate register entry was created with this
   extraction; reference category is the paper-defined nononcology
   pediatric admission cohort. Distinct from the existing `DIS_CANCER`
   canonical, which is restricted to adult advanced/metastatic solid

@@ -16,7 +16,7 @@ Munir_2021_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Munir 2021 Methods (Patient selection and sampling): 'creatinine clearance (CRCL) was calculated using the Cockcroft and Gault equation'; no BSA normalization is mentioned, so values are raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize; precedents Zhou_2019_vancomycin.R, Delattre_2010_amikacin.R). Table 1 cohort median 101.15 mL/min (range 15.9-177.2); the same 101.15 is the centring value in Eq. 2.",
+      notes = "Munir 2021 Methods (Patient selection and sampling): 'creatinine clearance (CRCL) was calculated using the Cockcroft and Gault equation'; no BSA normalization is mentioned, so values are raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize; precedents Zhou_2019_vancomycin.R, Delattre_2010_amikacin.R). Table 1 cohort median 101.15 mL/min (range 15.9-177.2); the same 101.15 is the centring value in Eq. 2.",
       source_name = "CRCL"
     ),
     WT = list(

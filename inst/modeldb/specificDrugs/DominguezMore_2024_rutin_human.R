@@ -124,7 +124,7 @@ DominguezMore_2024_rutin_human <- function() {
     # The two treatment arms carry SEPARATE allometric coefficients AND
     # exponents in Table 5, so both the typical value and the weight exponent
     # take a stratum suffix naming the arm; neither arm keeps the bare
-    # canonical (see inst/references/parameter-names.md, stratum-suffixed
+    # canonical (see data-raw/registers/parameters/, stratum-suffixed
     # parameters).
     # ----------------------------------------------------------------------
     lvc_purerutin <- fixed(log(1.410))  ; label("Human volume of distribution at 70 kg, pure rutin (L)")        # Table 5: V RUT human, experimental b

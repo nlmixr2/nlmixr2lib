@@ -106,7 +106,7 @@ Chae_2012_metformin <- function() {
     # M1 -> M2 -> M3 form a transit chain with shared mean transit time tau and the
     # third transit compartment M3 is the observed percent-effect output. M1/M2/M3
     # map to canonical transit1/transit2/transit3 compartment names per
-    # compartment-names.md (the paper writes the chain as M1, M2, M3).
+    # data-raw/registers/compartments/ (the paper writes the chain as M1, M2, M3).
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer Hill power is NaN.
     cc_pos <- max(Cc, 0)

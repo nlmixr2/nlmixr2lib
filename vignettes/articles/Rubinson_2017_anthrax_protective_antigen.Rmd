@@ -397,7 +397,7 @@ ggplot2::ggplot(sum_tx, ggplot2::aes(x = time_days)) +
   (`1 + eps`) fall near or below zero, which accounts for the irregular dip in
   the lower 90% PI dashed curve around `t = 192` h in Rubinson 2017 Figure A2.
 - **Canonical output name:** The maintainers ratified `protective_antigen` in
-  `inst/references/compartment-names.md` (2026-12-25) as the spelled-out
+  `data-raw/registers/compartments/` (2026-12-25) as the spelled-out
   canonical output for plasma *B. anthracis* PA concentration rather than `Cc`
   (reserved for dosed drugs) or the ambiguous abbreviation `pa`.
 - **Errata check:** PubMed was searched for PMID 28856066 and for errata or

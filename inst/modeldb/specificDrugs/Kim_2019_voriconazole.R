@@ -102,7 +102,7 @@ Kim_2019_voriconazole <- function() {
   #   degenerate pure-integrator effect-compartment form
   #     d/dt(effect) <- ke0 * Cc
   #   which is the form the canonical `ke0` register entry
-  #   (inst/references/parameter-names.md, "Degenerate pure-integrator
+  #   (data-raw/registers/parameters/, "Degenerate pure-integrator
   #   form") directs extractions to encode under the `ke0` name rather than
   #   minting a new canonical. The alternative Sheiner equilibration form
   #   ke0 * (Cc - effect) was simulated against Supplementary Figure S1 and

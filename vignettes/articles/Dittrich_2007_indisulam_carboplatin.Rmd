@@ -672,7 +672,7 @@ sim_linked |>
   a deterministic typical-value predictor.
 - **Covariate canonical naming:** The maintainers registered `AUC_INDISULAM`
   (member of the `AUC_<INN>` family, units `mg*min/mL`) in
-  `inst/references/covariate-columns.md` and reused the existing canonical
+  `data-raw/registers/covariates/` and reused the existing canonical
   `AUC_CARBO` (broadening its description to cover per-subject cycle-1
   myelosuppression exposure drivers as well as per-cycle tumour-dynamics
   drivers).

@@ -221,7 +221,7 @@ Perlstein_2026_olanzapine_lai <- function() {
     # The fixed effect and the eta are collected on their own line so the
     # term stays in a mu-referenced position (rxode2 otherwise warns that
     # etalogitfrel defaulted to non-mu-referenced); same shape as the
-    # logitfm_ind idiom registered in parameter-names.md.
+    # logitfm_ind idiom registered in data-raw/registers/parameters/.
     logitfrel_ind <- logitfrel + etalogitfrel
     frel <- expit(logitfrel_ind)
 

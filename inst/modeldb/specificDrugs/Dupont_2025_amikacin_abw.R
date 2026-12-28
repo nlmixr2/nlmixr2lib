@@ -99,7 +99,7 @@ Dupont_2025_amikacin_abw <- function() {
       cov_dis_chronic_kidney_disease_cl_dialysis * DIS_CHRONIC_KIDNEY_DISEASE + etalcl_dialysis)
     # 'if/else' total clearance (Methods): residual clearance, plus the
     # dialytic clearance only while a session is running. The gated total is
-    # written into cl itself (see RRT_HEMODIAL_ACTIVE in covariate-columns.md).
+    # written into cl itself (see RRT_HEMODIAL_ACTIVE in data-raw/registers/covariates/).
     cl <- exp(lcl + etalcl) + (RRT_HEMODIAL_ACTIVE + RRT_CRRT_ACTIVE) * cl_dialysis
     # Results equation 3: log(V1) = log(V1_pop) + 0.95 * log(ABW / 68.31) + eta_V1.
     vc <- exp(lvc + cov_abw_vc * log(ABW / 68.31) + etalvc)

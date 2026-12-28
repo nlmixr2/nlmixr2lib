@@ -31,7 +31,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_jimt1 <- function() {
       units = "uM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 0.005, 0.01, 0.05, 0.1, 0.5 and 1 uM (Figure 2A), crossed with the six DEX levels to give 36 combinations. In-vitro experimental input -- not in inst/references/covariate-columns.md, whose canonical register covers human population-PK covariates and does not apply to this in-vitro assay model (same treatment as Cnis / Cami in Landersdorfer_2013_nisin_amikacin.R).",
+      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 0.005, 0.01, 0.05, 0.1, 0.5 and 1 uM (Figure 2A), crossed with the six DEX levels to give 36 combinations. In-vitro experimental input -- not in data-raw/registers/covariates/, whose canonical register covers human population-PK covariates and does not apply to this in-vitro assay model (same treatment as Cnis / Cami in Landersdorfer_2013_nisin_amikacin.R).",
       source_name = "DOX concentration (Methods, CCK-8 cell viability assay; Figure 2A)"
     ),
     CONC_DEXRAZOXANE = list(
@@ -39,7 +39,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_jimt1 <- function() {
       units = "uM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 6.25, 12.5, 25, 50, 100 and 200 uM (Figure 2A). In-vitro experimental input -- not in inst/references/covariate-columns.md (see the CONC_DOXORUBICIN note).",
+      notes = "Experimentally controlled assay input, constant over the 72 h exposure. Levels used: 6.25, 12.5, 25, 50, 100 and 200 uM (Figure 2A). In-vitro experimental input -- not in data-raw/registers/covariates/ (see the CONC_DOXORUBICIN note).",
       source_name = "DEX concentration (Methods, CCK-8 cell viability assay; Figure 2A)"
     )
   )

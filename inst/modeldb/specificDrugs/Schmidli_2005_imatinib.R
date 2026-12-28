@@ -46,7 +46,7 @@ Schmidli_2005_imatinib <- function() {
         "Yang 2025 Table 1 footnote b defines the source column as ",
         "'Occasion (OCC) with OCC = 0 for day 1 and OCC = 1 (used in this ",
         "current validation study) for day >= 29'. The canonical OCC column ",
-        "is 1-based (see inst/references/covariate-columns.md), so the ",
+        "is 1-based (see data-raw/registers/covariates/), so the ",
         "paper's OCC = 0 maps to OCC = 1 here and the paper's OCC = 1 maps ",
         "to OCC = 2. The model decomposes OCC into the binary indicator ",
         "occ_late = (OCC == 2), which reproduces the published equation ",

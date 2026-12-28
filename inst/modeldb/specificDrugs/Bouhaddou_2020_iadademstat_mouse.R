@@ -11,7 +11,7 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
   vignette <- "Bouhaddou_2020_iadademstat"
 
   # The four PD states are paper-mechanistic with no canonical analogue in
-  # inst/references/compartment-names.md: drug-bound (inactivated) LSD1, the
+  # data-raw/registers/compartments/: drug-bound (inactivated) LSD1, the
   # GRP mRNA biomarker, and the proliferating / quiescent tumour-cell pools of
   # the epigenetic switch (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("lsd1b", "grp", "prolif", "quiesc")

@@ -452,7 +452,7 @@ knitr::kable(
   output as "WBC cystine content" with units nmol cystine / mg protein.
   The library names this output `cystine` (lower-case, paper-mechanistic
   output, exempt from the canonical `Cc_<metab>` naming rule per
-  `compartment-names.md`) and applies an additive residual error
+  `data-raw/registers/compartments/`) and applies an additive residual error
   `addSd_cystine`.
 - **Bioavailability F absorbed into apparent CL/F and Vss/F.** Belldina
   2003 reports all clearance and volume quantities as the

@@ -118,7 +118,7 @@ Wade_2008_fluconazole <- function() {
 
     # Wade 2008 PNA reference is 2 weeks; canonical PNA is in months.
     # 2 weeks = 2 * 7 / 30.4375 = 0.460 months (using 30.4375 days/month
-    # per the Zhao 2018 PNA precedent in inst/references/covariate-columns.md).
+    # per the Zhao 2018 PNA precedent in data-raw/registers/covariates/).
     f_pna_cl <- (PNA / (2 * 7 / 30.4375))^cov_pna_cl
 
     # Power covariate effects (Wade 2008 Eq. for CL in abstract):

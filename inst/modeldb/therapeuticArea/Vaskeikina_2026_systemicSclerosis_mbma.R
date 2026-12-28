@@ -129,7 +129,7 @@ Vaskeikina_2026_systemicSclerosis_mbma <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Screened on Emax and not retained (Section 3.2). Documentation only, so not registered in inst/references/covariate-columns.md; the paper does not state the unit."
+      notes = "Screened on Emax and not retained (Section 3.2). Documentation only, so not registered in data-raw/registers/covariates/; the paper does not state the unit."
     ),
     MRSS_BL = list(
       description = "Study-arm mean baseline modified Rodnan skin score.",

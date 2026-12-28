@@ -43,7 +43,7 @@ circulation through the low one-way "back redistribution" clearance
 `Qpc = 0.0157 L/h`, which is what produces the model's long terminal phase.
 Because neither `Q3` nor `Qpc` is a bidirectional central-to-peripheral flow,
 they are encoded with the directional canonicals `lq_p1_p2` and `lq_p2_c` rather
-than by overloading `lq2` (see `inst/references/parameter-names.md`).
+than by overloading `lq2` (see `data-raw/registers/parameters/`).
 
 # Population
 
@@ -569,10 +569,10 @@ adult range, reproducing the conclusion that supported the approved US labelling
   criterion (dOFV = 15) but the authors dropped it because its effect on CL was
   only +/-4% across the observed range and CLCRN is not comparable between adults
   and children under 12 years. `DIS_IOPD` and `PRIOR_ALGLUCOSIDASE` are not
-  entries in `inst/references/covariate-columns.md`; because the final model does
+  entries in `data-raw/registers/covariates/`; because the final model does
   not use them, this extraction documents them without proposing register entries.
 - **Directional inter-compartmental canonicals.** `lq_p1_p2` and `lq_p2_c` were
-  added to `inst/references/parameter-names.md` by this extraction for the
+  added to `data-raw/registers/parameters/` by this extraction for the
   paper's one-way `Q3` and `Qpc`. Reusing the bidirectional `lq2` would have
   misrepresented a unidirectional flow.
 

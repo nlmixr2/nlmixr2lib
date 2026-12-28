@@ -818,7 +818,7 @@ stopifnot(
   V2 the "volume of the central compartment"; Table 2 and the supplementary
   MLXTRAN listing both make it peripheral. The listing governs.
 * **`ANESTH_GA` is a new canonical covariate column**, registered in
-  `inst/references/covariate-columns.md` alongside this model. It is
+  `data-raw/registers/covariates/` alongside this model. It is
   deliberately *not* the existing `INTRAOP` canonical: `INTRAOP` is time-varying
   within a subject and its reference category is explicitly "pre- or
   post-operative", whereas the anaesthetised cats here were sampled at

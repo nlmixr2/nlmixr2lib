@@ -387,7 +387,7 @@ for paracetamol-PG.
 - **PNA reference of 3 days for the allometric exponent on CL.** Table 2
   reports the formula as `CL_i = CLp * (bBW/2720)^m * (PNA/3)^n` where
   `(PNA/3)^n` is the source-paper form on the days scale. The canonical
-  PNA in `inst/references/covariate-columns.md` is in months; the model
+  PNA in `data-raw/registers/covariates/` is in months; the model
   converts inside `model()` so the dimensionless ratio `(PNA_days / 3)`
   matches the source. For PNA < 1 day the `(PNA/3)^0.201` term collapses
   toward zero and the model is not calibrated for that range; the

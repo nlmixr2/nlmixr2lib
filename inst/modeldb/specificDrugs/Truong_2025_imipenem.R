@@ -63,7 +63,7 @@ Truong_2025_imipenem <- function() {
         "Zhang 2025 Results names this study as one of five whose final",
         "model retains creatinine clearance as its SOLE covariate. Stored",
         "under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts raw",
+        "data-raw/registers/covariates/, which accepts raw",
         "Cockcroft-Gault mL/min when the source does not BSA-normalise --",
         "precedent: Bai 2024 imipenem, Wang 2024 imipenem."
       ),

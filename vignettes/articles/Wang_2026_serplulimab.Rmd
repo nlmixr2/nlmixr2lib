@@ -966,7 +966,7 @@ E-R analysis has been inferred or reconstructed.
 * **`cl_time_max` is not log-transformed.** `cl_time_max` is the Emax of a
   log-scale sigmoid, negative (-0.0926), and estimated directly
   (`Emax_i = -0.0926 + eta`), so it is carried bare under the registered signed
-  canonical in `parameter-names.md`; `checkModelConventions()` does not flag it
+  canonical in `data-raw/registers/parameters/`; `checkModelConventions()` does not flag it
   for log transformation.
 * **Tumour type as strata, not as a covariate coefficient.** Following
   Section 2.2, the seven histologies are encoded as seven parallel `CL0` and

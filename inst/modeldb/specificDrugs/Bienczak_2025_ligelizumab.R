@@ -35,7 +35,7 @@ Bienczak_2025_ligelizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative throughout)",
-      notes = "Time-fixed (ever-positive); multiplicative effect on CL/F (+27.5%, exp(0.243)) and Vp/F (-40.9%, exp(-0.526)). Renamed from source column ADA to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Time-fixed (ever-positive); multiplicative effect on CL/F (+27.5%, exp(0.243)) and Vp/F (-40.9%, exp(-0.526)). Renamed from source column ADA to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ADA"
     ),
     DIS_HEALTHY = list(

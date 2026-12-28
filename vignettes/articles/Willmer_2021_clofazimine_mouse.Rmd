@@ -681,7 +681,7 @@ nca_tbl |>
   `v_spleen_time_krate`, `v_spleen_time_shift`, `v_spleen_t50`,
   `v_spleen_time_shape`, and `v_spleen_time_slope` (alongside
   `v_spleen_time_max` and `v_spleen_time_hill`) in
-  `inst/references/parameter-names.md` to extend the registered time-varying
+  `data-raw/registers/parameters/` to extend the registered time-varying
   parameter family to adaptive spleen volume expansion.
 - **Errata check:** No correction or erratum notice was present in the article
   XML or supplementary materials on file as of 2026-12-26.

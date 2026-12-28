@@ -125,7 +125,7 @@ Tiraboschi_2023_avalglucosidaseAlfa <- function() {
       notes = paste(
         "Disease type was screened explicitly and did NOT meet the selection criteria -- one of the paper's key findings,",
         "since it means a single allometric model describes both IOPD (n = 16, 1-11 years) and LOPD (n = 75) patients",
-        "(Results, Model development). Not a registered canonical in inst/references/covariate-columns.md:",
+        "(Results, Model development). Not a registered canonical in data-raw/registers/covariates/:",
         "the final model does not use it, so no register entry is proposed by this extraction.",
         sep = " "
       )
@@ -137,7 +137,7 @@ Tiraboschi_2023_avalglucosidaseAlfa <- function() {
       reference_category = "0 (treatment-naive)",
       notes = paste(
         "Previous alglucosidase alfa treatment status was screened and not retained; 67.0% of the pooled cohort were",
-        "pre-treated (Table 2). Not a registered canonical in inst/references/covariate-columns.md: the final model",
+        "pre-treated (Table 2). Not a registered canonical in data-raw/registers/covariates/: the final model",
         "does not use it, so no register entry is proposed by this extraction.",
         sep = " "
       )

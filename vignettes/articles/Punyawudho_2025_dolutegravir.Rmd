@@ -116,7 +116,7 @@ ui <- rxode2::rxode(mod)
 mod_typical <- rxode2::zeroRe(ui)
 
 # The canonical TBILI column is SI umol/L; the paper works in US-convention
-# mg/dL. 1 mg/dL = 17.1 umol/L (inst/references/covariate-columns.md).
+# mg/dL. 1 mg/dL = 17.1 umol/L (data-raw/registers/covariates/).
 MGDL_TO_UMOLL <- 17.1
 ```
 
@@ -919,7 +919,7 @@ stopifnot(
   allometrically with fixed exponents. A shared reference is the standard
   construction and is consistent with the cohort medians of 59.3 and 60.2 kg.
 * **Total bilirubin is carried in SI umol/L** because that is the canonical unit
-  in `inst/references/covariate-columns.md`, and converted to the paper's mg/dL
+  in `data-raw/registers/covariates/`, and converted to the paper's mg/dL
   inline in `model()` at 1 mg/dL = 17.1 umol/L. The centring value 0.38 mg/dL
   is 6.50 umol/L. Pass `TBILI` in umol/L.
 * **Two occasions are encoded**, exactly as the paper defines them ("the

@@ -34,7 +34,7 @@ Nader_2017_adalimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (AAA-negative; typical patient)",
-      notes = "Time-delayed multiplicative power effect on CL/F, active only 21 days (3 weeks) or more after the first adalimumab dose in AAA-positive subjects, per Nader 2017 Eq. (5) definition of COV_1 = AAA_eff. In the source data a sample was classified AAA-positive if the AAA concentration in undiluted serum was greater than 20 ng/mL AND the sample was collected within 30 days of an adalimumab dose (Methods Section 2.3). The model column represents a subject-level 'will develop AAA' indicator to be used together with the model-time gate. Model time origin (t = 0) coincides with the first adalimumab dose (subcutaneous loading). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
+      notes = "Time-delayed multiplicative power effect on CL/F, active only 21 days (3 weeks) or more after the first adalimumab dose in AAA-positive subjects, per Nader 2017 Eq. (5) definition of COV_1 = AAA_eff. In the source data a sample was classified AAA-positive if the AAA concentration in undiluted serum was greater than 20 ng/mL AND the sample was collected within 30 days of an adalimumab dose (Methods Section 2.3). The model column represents a subject-level 'will develop AAA' indicator to be used together with the model-time gate. Model time origin (t = 0) coincides with the first adalimumab dose (subcutaneous loading). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "AAA"
     )
   )

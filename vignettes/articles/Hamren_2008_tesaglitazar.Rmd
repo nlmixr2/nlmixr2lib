@@ -504,7 +504,7 @@ attributes to the interconversion mechanism.
   canonical `kint` for TMDD complex internalisation, which is a
   mechanistically distinct concept. The interconversion rate is renamed
   to the canonical `kicv` (registered alongside this extraction in
-  `inst/references/parameter-names.md`) so the two roles are kept
+  `data-raw/registers/parameters/`) so the two roles are kept
   semantically distinct. The packaged value of `kicv` is unchanged from
   Hamren's `kint = 0.79 1/h`.
 
@@ -513,7 +513,7 @@ attributes to the interconversion mechanism.
   the clinical gold-standard tracer-measured glomerular filtration rate.
   The CRCL canonical was originally limited to creatinine-based renal
   function (MDRD / CKD-EPI eGFR or measured CrCl BSA-normalised) and was
-  extended in `inst/references/covariate-columns.md` to cover both
+  extended in `data-raw/registers/covariates/` to cover both
   creatinine-based and tracer-measured GFR (iohexol, inulin, 99mTc-DTPA,
   51Cr-EDTA), per a standing maintainer decision. The packaged
   covariateData entry records `source_name = 'CLiohexol'` and flags the
@@ -523,14 +523,14 @@ attributes to the interconversion mechanism.
   fraction unbound of the parent drug in plasma (measured by
   ultrafiltration) was not in the covariate register before this
   extraction. The `FU` canonical was added to
-  `inst/references/covariate-columns.md` (in the protein-binding cluster
+  `data-raw/registers/covariates/` (in the protein-binding cluster
   after `TPRO`) with Hamren 2008 as the founding example, per a
   maintainer decision.
 
 - **`kbm` and `kicv` registered as new canonical paper-mechanistic
   parameters.** Hamren 2008's biliary-excretion rate constant `kbm` and
   interconversion rate constant (renamed `kicv` to avoid the TMDD `kint`
-  clash) were not in `inst/references/parameter-names.md` before this
+  clash) were not in `data-raw/registers/parameters/` before this
   extraction. Both were registered as new canonical paper-named
   parameters (under the `kint` cluster) with Hamren 2008 as the founding
   example, per a maintainer decision.

@@ -945,7 +945,7 @@ weight rather than the trial's slightly heavier average patient weight.
   publish `E0`, `Emax`, or `EAUC50` in the text, tables, or supplement; hence
   no separate sGITR model file is packaged.
 * **Canonical covariate registration:** `CONC_GWN323_MGL` was registered in
-  `inst/references/covariate-columns.md` (specific scope for
+  `data-raw/registers/covariates/` (specific scope for
   `Ji_2022_gwn323_il2_exvivo`) within the `CONC_<DRUG>_MGL` family for applied
   ex-vivo drug concentrations in `mg/L` (`= ug/mL`).
 * **Errata check:** No correction notice or erratum was identified for

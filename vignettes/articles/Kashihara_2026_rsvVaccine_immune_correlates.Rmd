@@ -619,7 +619,7 @@ slopes |>
 - **Two new canonical covariate columns were registered** for this extraction:
   `SNA_RSVA_PBORATIO` and `IFNG_PBORATIO`, forming a `<ANALYTE>_RATIO` family of
   placebo-corrected, study-arm-level vaccine immunogenicity readouts. Both are
-  documented in `inst/references/covariate-columns.md`. `IFNG_PBORATIO` is
+  documented in `data-raw/registers/covariates/`. `IFNG_PBORATIO` is
   deliberately **not** an alias of the existing `IFNG` canonical, which is an
   absolute serum concentration in pg/mL used for target-mediated-disposition
   scaling; the two differ in units, level of aggregation, and meaning.

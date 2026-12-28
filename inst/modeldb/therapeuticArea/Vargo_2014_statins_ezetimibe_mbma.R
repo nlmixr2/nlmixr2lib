@@ -22,7 +22,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
       units = "mg/day",
       type = "continuous",
       reference_category = NULL,
-      notes = "MBMA study-arm-level covariate (study-arm mean daily dose). The canonical register in inst/references/covariate-columns.md is for individual-level pop-PK covariates and does not directly fit MBMA study-arm-level dosing columns; this column mirrors the multi-drug Sadouki_2025 precedent (drug-specific dose / presence covariates documented inline rather than registered). Vargo 2014 Table 2 atorvastatin dose range across the 99 atorvastatin-monotherapy trials was 2.5-80 mg/day (median 20 mg/day).",
+      notes = "MBMA study-arm-level covariate (study-arm mean daily dose). The canonical register in data-raw/registers/covariates/ is for individual-level pop-PK covariates and does not directly fit MBMA study-arm-level dosing columns; this column mirrors the multi-drug Sadouki_2025 precedent (drug-specific dose / presence covariates documented inline rather than registered). Vargo 2014 Table 2 atorvastatin dose range across the 99 atorvastatin-monotherapy trials was 2.5-80 mg/day (median 20 mg/day).",
       source_name = "Atorvastatin Dose (Vargo 2014 Table 2)"
     ),
     CONMED_FLV_DOSE = list(
@@ -110,7 +110,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "MBMA study-arm-level covariate; the canonical register in inst/references/covariate-columns.md is for individual-level pop-PK covariates and does not directly fit MBMA study-arm aggregate-percentage columns. DIS_CHD_PERCENT enters Vargo 2014 Eq 4 with linear coefficient Emax,4 = -0.000649 per percentage point (so a 24-percent CHD arm reduces statin Emax by 0.000649 x 24 = 0.016). Default 0 in simulation = healthy adult cohort; the paper's typical-patient definition (Figure 2 caption) uses 24 percent CHD.",
+      notes = "MBMA study-arm-level covariate; the canonical register in data-raw/registers/covariates/ is for individual-level pop-PK covariates and does not directly fit MBMA study-arm aggregate-percentage columns. DIS_CHD_PERCENT enters Vargo 2014 Eq 4 with linear coefficient Emax,4 = -0.000649 per percentage point (so a 24-percent CHD arm reduces statin Emax by 0.000649 x 24 = 0.016). Default 0 in simulation = healthy adult cohort; the paper's typical-patient definition (Figure 2 caption) uses 24 percent CHD.",
       source_name = "CHD% (Vargo 2014 Eq 4 / Table 3)"
     ),
     DIS_ACS = list(

@@ -85,7 +85,7 @@ extended to 29 days because of the long beta/gamma half-lives.
 | `WT` (kg)       | `WT`                        | Body weight per treatment course.                                                                                                                                                                                                                      |
 | `ALB` (g/L)     | `ALB`                       | SI g/L (Blair 2004 Table 1).                                                                                                                                                                                                                           |
 
-See `inst/references/covariate-columns.md` for the canonical register.
+See `data-raw/registers/covariates/` for the canonical register.
 
 # Population
 

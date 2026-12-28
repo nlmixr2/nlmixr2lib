@@ -667,7 +667,7 @@ them.
   `covariatesDataExcluded` list.
 - **Daily fluid input required a new canonical covariate column.**
   `FLUID_IN_24H` (mL/24h) is registered in
-  `inst/references/covariate-columns.md` as part of this extraction. It
+  `data-raw/registers/covariates/` as part of this extraction. It
   is deliberately distinct from `URINE_VOL_24H`, the output counterpart
   over the same window, which Zhao 2025 screened and did **not** retain
   -- collapsing the two would destroy the paper's finding.

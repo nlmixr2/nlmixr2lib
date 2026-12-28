@@ -17,7 +17,7 @@ Garg_2014_pertuzumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on linear CL (exponent 0.516), Vc (exponent 0.747), and Vp (exponent 0.83), each centred at the cohort median LBW = 48 kg (Garg 2014 Table 1 footnote and CL/Vc/Vp covariate equations on page 823). Body-composition formula not stated in the paper; mAb popPK literature most commonly uses the Hume (1966) or James (1976) formula for LBW. Stored under canonical LBM (lean body mass) per inst/references/covariate-columns.md; LBW and LBM refer to the same quantity. Body weight, BSA, sex, age, race (Japanese vs non-Japanese), and other patient demographics were screened during covariate analysis but only LBW was retained on volumes.",
+      notes = "Power scaling on linear CL (exponent 0.516), Vc (exponent 0.747), and Vp (exponent 0.83), each centred at the cohort median LBW = 48 kg (Garg 2014 Table 1 footnote and CL/Vc/Vp covariate equations on page 823). Body-composition formula not stated in the paper; mAb popPK literature most commonly uses the Hume (1966) or James (1976) formula for LBW. Stored under canonical LBM (lean body mass) per data-raw/registers/covariates/; LBW and LBM refer to the same quantity. Body weight, BSA, sex, age, race (Japanese vs non-Japanese), and other patient demographics were screened during covariate analysis but only LBW was retained on volumes.",
       source_name = "LBW"
     ),
     ALB = list(

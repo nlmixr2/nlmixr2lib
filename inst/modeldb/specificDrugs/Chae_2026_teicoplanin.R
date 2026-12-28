@@ -50,7 +50,7 @@ Chae_2026_teicoplanin <- function() {
         "Population and Observed Data': 'Estimated glomerular filtration rate",
         "(eGFR) was calculated using the CKD-EPI (Chronic Kidney Disease",
         "Epidemiology Collaboration) formula'), stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts a",
+        "column per data-raw/registers/covariates/, which accepts a",
         "BSA-normalised creatinine-based estimate alongside measured GFR. Supply",
         "the value on that normalised scale; a raw Cockcroft-Gault mL/min value",
         "silently rescales the renal term.",
@@ -81,7 +81,7 @@ Chae_2026_teicoplanin <- function() {
       notes = paste(
         "Source column 'Serum albumin level', reported by Chae 2026 in g/dL",
         "(Table 1: 3.04 +/- 0.41 g/dL). The canonical ALB column is g/L (SI) per",
-        "inst/references/covariate-columns.md, so model() applies the inline",
+        "data-raw/registers/covariates/, so model() applies the inline",
         "conversion alb_gdL <- ALB * 0.1 before the power term, exactly as",
         "Roepcke_2023_rezafungin.R does. Populate ALB in g/L: the reference",
         "subject is 31.0 g/L, i.e. the paper's 3.10 g/dL.",
@@ -335,7 +335,7 @@ Chae_2026_teicoplanin <- function() {
     # both act on CL as power terms normalised to the cohort means printed in
     # the Chae 2026 clearance equation. Albumin is converted from the canonical
     # SI g/L to the g/dL the paper calibrated against, as required by
-    # inst/references/covariate-columns.md; the reference subject is
+    # data-raw/registers/covariates/; the reference subject is
     # ALB = 31.0 g/L = 3.10 g/dL.
     alb_gdL <- ALB * 0.1  # canonical SI g/L -> the paper's US-convention g/dL
 

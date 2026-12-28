@@ -9,7 +9,7 @@ Yoon_2023_vancomycin <- function() {
   )
 
   # `severity` and `auc_total` are paper-mechanistic bookkeeping states with no
-  # canonical role in inst/references/compartment-names.md. Per the standing
+  # canonical role in data-raw/registers/compartments/. Per the standing
   # convention a new canonical compartment needs a second independent paper, so
   # they are declared here rather than registered on the strength of this one
   # extraction.
@@ -121,7 +121,7 @@ Yoon_2023_vancomycin <- function() {
     # tabulated in Yoon 2023 Table 1 and screened as candidate covariates
     # (Methods section 2.4) without being retained. They are recorded in
     # `population$notes` rather than here because none of them has a canonical
-    # column in inst/references/covariate-columns.md, and a covariate the final
+    # column in data-raw/registers/covariates/, and a covariate the final
     # model never uses is not a reason to mint one.
   )
 

@@ -10,6 +10,6 @@ description: Binary indicator that the extracorporeal circuit's internal polymer
 reference_category: 0 (non-PMEA coating, e.g., Rheoparin or PH.I.S.I.O).
 example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
 notes: Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects
-  between the `pmea` and `nopmea` circuit-coating stratum levels in `parameter-names.md`.
+  between the `pmea` and `nopmea` circuit-coating stratum levels in `data-raw/registers/parameters/`.
 gloss: canonical for poly-2-methoxyethyl acrylate extracorporeal circuit coating indicator
 section: Surgical history / disease state

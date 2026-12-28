@@ -21,7 +21,7 @@ Gewitz_2021_rifapentine_ttp <- function() {
   )
 
   # No d/dt() states: ttp is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
 
   covariateData <- list(
     AUC_RIFAPENTINE = list(

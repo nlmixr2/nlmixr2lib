@@ -176,7 +176,7 @@ Wurthwein_2025_pegasparaginase_germanCzech <- function() {
     # Linear and centred on the model-building median 0.79 m^2, with a single
     # shared slope on CLinitial and Qtr (Table S13 rows 'FBSA on V' and
     # 'FBSA on CLinitial + Qtr'). Shared-exponent naming per
-    # parameter-names.md: cov_<cov>_<param1>_<param2>.
+    # data-raw/registers/parameters/: cov_<cov>_<param1>_<param2>.
     cov_bsa_vc   <- 1.57; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                     # ESM Table S13 German/Czech (FBSA on V 1.57, RSE 1.6%; bootstrap 1.57, 95% CI 1.52-1.62)
     cov_bsa_cl_q <- 1.45; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")     # ESM Table S13 German/Czech (FBSA on CLinitial + Qtr 1.45, RSE 1.6%; bootstrap 1.45, 95% CI 1.40-1.50)
 

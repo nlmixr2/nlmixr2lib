@@ -105,7 +105,7 @@ concentrations are in mg/dL; time is in hours.
 | Injection site (arm vs abdomen)        | `INJSITE_ARM`               | 1 = arm, 0 = abdomen (abdomen is the universal SC reference site). The model encodes ka_ab as the typical-value reference and (lka_arm - lka_ab) as the additive log shift when INJSITE_ARM = 1. |
 
 `INJSITE_ARM` is added to the canonical register in
-`inst/references/covariate-columns.md` alongside this model. `BW` and
+`data-raw/registers/covariates/` alongside this model. `BW` and
 `LBM` are pre-existing canonicals.
 
 # Virtual cohort

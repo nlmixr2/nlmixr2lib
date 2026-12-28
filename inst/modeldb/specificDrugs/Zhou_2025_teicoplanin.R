@@ -160,7 +160,7 @@ Zhou_2025_teicoplanin <- function() {
       description = "Post-transplantation interval indicator: 1 = more than 1 month since transplantation, 0 = within 1 month",
       units = "(binary)",
       type = "binary",
-      notes = "Source column DFLAG, described in the Table S2 abbreviations as 'a categorical covariate distinguishing postoperative duration intervals, dichotomized into two temporal strata: the short-term postoperative phase (<=1 month) and extended postoperative period (>1 month)'. 65 of 79 development-set subjects were within 1 month of transplantation (Zhou 2025 Table 1). Screened on CL (dOFV 0) and on Vc (dOFV 0) and not retained (Table S2). Listed here as documentation only; the name is not registered in inst/references/covariate-columns.md because the model does not use it."
+      notes = "Source column DFLAG, described in the Table S2 abbreviations as 'a categorical covariate distinguishing postoperative duration intervals, dichotomized into two temporal strata: the short-term postoperative phase (<=1 month) and extended postoperative period (>1 month)'. 65 of 79 development-set subjects were within 1 month of transplantation (Zhou 2025 Table 1). Screened on CL (dOFV 0) and on Vc (dOFV 0) and not retained (Table S2). Listed here as documentation only; the name is not registered in data-raw/registers/covariates/ because the model does not use it."
     )
   )
 

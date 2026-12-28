@@ -32,7 +32,7 @@ Hu_2014_bapineuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (Caucasian; reference for the typical-value parameters CL = 0.17 L/day and Vc = 3.13 L)",
-      notes = "Multiplicative effect on CL: non-Caucasian subjects have 15% higher CL than the Caucasian reference (Hu 2014 Table 2 'Race on CL' = 1.15). Source paper used a binary Caucasian-vs-non-Caucasian dichotomy without further decomposition. Renamed from the source descriptor 'race' (Caucasian vs non-Caucasian) to canonical RACE_WHITE per inst/references/covariate-columns.md; the typical-value reference is the Caucasian (RACE_WHITE = 1) subgroup, which is the inverse of the Lin 2024 use of the same canonical column.",
+      notes = "Multiplicative effect on CL: non-Caucasian subjects have 15% higher CL than the Caucasian reference (Hu 2014 Table 2 'Race on CL' = 1.15). Source paper used a binary Caucasian-vs-non-Caucasian dichotomy without further decomposition. Renamed from the source descriptor 'race' (Caucasian vs non-Caucasian) to canonical RACE_WHITE per data-raw/registers/covariates/; the typical-value reference is the Caucasian (RACE_WHITE = 1) subgroup, which is the inverse of the Lin 2024 use of the same canonical column.",
       source_name = "RACE"
     )
   )

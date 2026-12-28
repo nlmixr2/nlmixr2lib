@@ -79,7 +79,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Hong 2013 Table I reports IOV on CLG (31.8% CV) and VG (9.22% CV) across the two HGC occasions. Decomposed inside model() into the binary indicators oc1 / oc2 that select the per-occasion eta slots, following the occasion-indicator expansion registered in inst/references/parameter-names.md as `etaiov_<param>_<occ>`. Supply an integer 1 or 2 per record; a single-occasion simulation can set OCC = 1 throughout.",
+      notes = "Hong 2013 Table I reports IOV on CLG (31.8% CV) and VG (9.22% CV) across the two HGC occasions. Decomposed inside model() into the binary indicators oc1 / oc2 that select the per-occasion eta slots, following the occasion-indicator expansion registered in data-raw/registers/parameters/ as `etaiov_<param>_<occ>`. Supply an integer 1 or 2 per record; a single-occasion simulation can set OCC = 1 throughout.",
       source_name = "OCC"
     )
   )
@@ -141,7 +141,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # one eta slot per occasion, selected by the oc1 / oc2 indicators built
     # from the OCC column in model(). That is the IOV convention used
     # throughout this library and registered in
-    # inst/references/parameter-names.md as `etaiov_<param>_<occ>`; the
+    # data-raw/registers/parameters/ as `etaiov_<param>_<occ>`; the
     # second occasion's variance is fixed() to the first, which is what
     # NONMEM writes as $OMEGA BLOCK(1) SAME. Eq. 11 gives the variance as
     # (CV / 100)^2, as for the IIV block above.

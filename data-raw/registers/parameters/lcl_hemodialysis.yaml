@@ -8,7 +8,7 @@ role: 'Extracorporeal renal-replacement-therapy clearance arm contributed by an 
   + etalcl) * <covariate terms> + RRT_HEMODIAL_ACTIVE * cl_hemodialysis`. Do NOT route
   the gated sum through a separate `cl_total` variable -- that shape silently disables
   the dialysis arm in some models; see the encoding rule in the `RRT_HEMODIAL_ACTIVE`
-  entry of `covariate-columns.md` and the mechanical gate `tests/testthat/test-modeldb-active-gate.R`.
+  entry of `data-raw/registers/covariates/` and the mechanical gate `tests/testthat/test-modeldb-active-gate.R`.
   The `cl_hemodialysis` arm is added to the body baseline only while a session is
   running.'
 source_aliases:

@@ -37,7 +37,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White or Native Hawaiian/Pacific Islander",
-      notes = "Clegg 2024 composite Black/Other group on CL. Renamed from source column BLACK_OTH to the canonical RACE_BLACK_OTH per covariate-columns.md.",
+      notes = "Clegg 2024 composite Black/Other group on CL. Renamed from source column BLACK_OTH to the canonical RACE_BLACK_OTH per data-raw/registers/covariates/.",
       source_name = "BLACK_OTH"
     ),
     RACE_ASIAN_AMIND_MULTI = list(
@@ -45,7 +45,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White, Black/African American, Native Hawaiian/Pacific Islander, or Other",
-      notes = "Applied to both CL and V2 with different coefficients. Renamed from source column ASIAN_AMIND_MULTI to the canonical RACE_ASIAN_AMIND_MULTI per covariate-columns.md.",
+      notes = "Applied to both CL and V2 with different coefficients. Renamed from source column ASIAN_AMIND_MULTI to the canonical RACE_ASIAN_AMIND_MULTI per data-raw/registers/covariates/.",
       source_name = "ASIAN_AMIND_MULTI"
     ),
     SEASON2 = list(
@@ -61,7 +61,7 @@ Clegg_2024_nirsevimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Multiplicative effect on CL. Renamed from source column ADA to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Multiplicative effect on CL. Renamed from source column ADA to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ADA"
     )
   )

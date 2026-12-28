@@ -28,7 +28,7 @@ Sakamoto_2021_fluconazole <- function() {
         "Methods 2.3: CLcr 'calculated using ... the Cockcroft-Gault formula'; Table 1 row",
         "'CG-CLcr (mL/min)' median 87.1 (range 31.1-193.6). No BSA normalization is applied (the",
         "paper tabulates the BSA-normalized eGFRcre separately). Stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts raw Cockcroft-Gault mL/min",
+        "column per data-raw/registers/covariates/, which accepts raw Cockcroft-Gault mL/min",
         "when the source does not BSA-normalize. The paper enters it into CL/F in L/h, normalized",
         "to 5.2 L/h (Results 3.3: 'normalized to the population median of 5.2 L/h' = 87.1 mL/min",
         "x 0.06); the model converts mL/min to L/h with the factor 0.06. Collected on the first day",

@@ -53,7 +53,7 @@ Lamoth_2009_imipenem <- function() {
         "paper Methods explicitly cites the Cockcroft-Gault formula derived",
         "from age, sex, total body weight, and serum creatinine). Stored",
         "under the canonical CRCL column per",
-        "inst/references/covariate-columns.md (CRCL accepts raw",
+        "data-raw/registers/covariates/ (CRCL accepts raw",
         "Cockcroft-Gault mL/min when the source paper does not BSA-normalize,",
         "with the per-model description recording the assay form).",
         "Reference value 100 mL/min for the linear renal-CL slope:",

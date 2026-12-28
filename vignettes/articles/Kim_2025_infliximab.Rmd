@@ -548,12 +548,12 @@ rounding of 1.292 vs 1.291.
   needs a canonical name that does not yet exist in the library registers and
   that requires an explicit naming decision:
   * *Bauman* uses erythrocyte sedimentation rate as a covariate on clearance
-    (`(ESR/9)^0.109`). `ESR` has no entry in `inst/references/covariate-columns.md`,
+    (`(ESR/9)^0.109`). `ESR` has no entry in `data-raw/registers/covariates/`,
     and no model in the library currently uses it as a covariate column.
   * *Petitcollin* models immunisation as a logistic-in-time multiplier on
     clearance (`clvar^(expit(-baserisk + beta*t))`). This is a third form of
     time-varying clearance beyond the `cl_time_*` and `cl_exp_` stems registered
-    in `inst/references/parameter-names.md`, and `checkModelConventions()` warns on a
+    in `data-raw/registers/parameters/`, and `checkModelConventions()` warns on a
     clearance expression that references time without one of them.
 
   Both are otherwise fully specified by their control streams, so each becomes a

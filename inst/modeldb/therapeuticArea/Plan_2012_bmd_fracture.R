@@ -110,7 +110,7 @@ Plan_2012_bmd_fracture <- function() {
         "Health questionnaire (age at last natural menstrual period). ",
         "Per-parameter coefficient magnitudes are not reported in the ",
         "source PAGE 2012 poster. No canonical column exists in ",
-        "inst/references/covariate-columns.md for 'age at FMP' (distinct ",
+        "data-raw/registers/covariates/ for 'age at FMP' (distinct ",
         "from the canonical AGE = subject current age); the paper-",
         "specific name AGE_FMP is used here in covariatesDataExcluded ",
         "for documentation only and is not validated against the ",
@@ -139,7 +139,7 @@ Plan_2012_bmd_fracture <- function() {
         "covariatesDataExcluded for documentation only; a re-extraction ",
         "with author-supplied coefficient magnitudes would replace this ",
         "with the canonical RACE_BLACK / RACE_HISPANIC / RACE_ASIAN ",
-        "indicators registered in inst/references/covariate-columns.md."
+        "indicators registered in data-raw/registers/covariates/."
       ),
       source_name = "ethnicity"
     )

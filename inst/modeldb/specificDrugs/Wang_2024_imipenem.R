@@ -55,7 +55,7 @@ Wang_2024_imipenem <- function() {
         "The Monte Carlo dosing simulations stratify virtual patients into",
         "CLCR bands 0-30, 30-60, 60-90 and 90-120 mL/min (paper Results",
         "'Monte Carlo simulations of dosage regimens'). Stored under the",
-        "canonical CRCL column per inst/references/covariate-columns.md,",
+        "canonical CRCL column per data-raw/registers/covariates/,",
         "which accepts raw measured / Cockcroft-Gault CrCL in mL/min when",
         "the source paper does not BSA-normalise, provided the per-model",
         "description records the assay form -- precedent: Delattre 2010",

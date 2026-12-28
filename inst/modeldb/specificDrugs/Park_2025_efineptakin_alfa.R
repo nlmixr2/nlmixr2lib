@@ -83,7 +83,7 @@ Park_2025_efineptakin_alfa <- function() {
   # clinical covariates by stepwise covariate modelling (forward p < 0.005,
   # backward p > 0.001) on both the PK and the PK-PD model, and every one except
   # sex was rejected. Only those with an existing entry in
-  # inst/references/covariate-columns.md are listed here as structured entries;
+  # data-raw/registers/covariates/ are listed here as structured entries;
   # the remainder of the screen is recorded verbatim in population$notes rather
   # than asserted against canonical names that do not exist in the register.
   covariatesDataExcluded <- list(
@@ -205,7 +205,7 @@ Park_2025_efineptakin_alfa <- function() {
     # NONMEM."
     #
     # NAMING. `tclchange` and `cl_late` are new canonical parameter names
-    # registered with this model (inst/references/parameter-names.md). The
+    # registered with this model (data-raw/registers/parameters/). The
     # naming is deliberately ASYMMETRIC: the EARLY arm is an ordinary clearance
     # and so is carried by the plain canonical `lcl`, which lets the sex
     # covariate take the standard two-token `cov_sexf_cl` shape. There is no

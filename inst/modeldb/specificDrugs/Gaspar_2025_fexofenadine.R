@@ -242,7 +242,7 @@ Gaspar_2025_fexofenadine <- function() {
         "model: the Discussion states 'as only a few patients were treated ",
         "with a Pgp inducer, we have not tested the effect of this covariate ",
         "into the model.' NOTE: CONMED_PGP_IND is NOT a registered canonical ",
-        "in inst/references/covariate-columns.md -- it is named here only to ",
+        "in data-raw/registers/covariates/ -- it is named here only to ",
         "preserve the paper's covariate screen. A future model that actually ",
         "fits a Pgp-inducer effect should register the canonical then, as the ",
         "sibling of CONMED_PGP_INH."

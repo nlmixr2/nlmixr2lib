@@ -466,7 +466,7 @@ range 9.25-79.2; n = 182).
 
 - **Lean body weight (LBW) covariate stored as canonical `LBM`.** Garmann 2017
   uses the column name `LBW` (lean body weight); the canonical column in
-  `inst/references/covariate-columns.md` is `LBM` (lean body mass). LBW and
+  `data-raw/registers/covariates/` is `LBM` (lean body mass). LBW and
   LBM refer to the same biological quantity (total body weight minus body
   fat); only the abbreviation differs by literature convention. The
   `covariateData` entry in the model file records `source_name = "LBW"`.

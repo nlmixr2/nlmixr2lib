@@ -580,7 +580,7 @@ c(
   potential covariates tested were insignificant." They are recorded in the
   model file's `covariatesDataExcluded` metadata with no point estimates, since
   none are published. Neutrophil percentage has no canonical covariate column in
-  `inst/references/covariate-columns.md` and is documented in prose within the
+  `data-raw/registers/covariates/` and is documented in prose within the
   `WBC` entry rather than given one.
 * **Sex enters only through CrCl.** Sex is not a covariate on any PK parameter,
   but the Cockcroft-Gault CrCl that drives clearance carries the usual 0.85

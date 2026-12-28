@@ -23,7 +23,7 @@ Plan_2012_pain <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant paracetamol)",
-      notes = "Source column PCM. Acts as additive shift on logit(lambda/10): PHL = logit(TVLAM) + cov_conmed_para * CONMED_PARA. New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
+      notes = "Source column PCM. Acts as additive shift on logit(lambda/10): PHL = logit(TVLAM) + cov_conmed_para * CONMED_PARA. New canonical entry registered in data-raw/registers/covariates/ alongside this model.",
       source_name = "PCM"
     )
   )

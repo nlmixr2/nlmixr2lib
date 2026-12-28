@@ -210,7 +210,7 @@ Li_2019_avibactam <- function() {
       units = "(binary)",
       type = "categorical",
       reference_category = "0 = no concomitant OAT1/OAT3 inhibitor",
-      notes = "Tested specifically because avibactam is an OAT1/OAT3 substrate in vitro (Li 2019 Methods, 'Selection of covariates'). Not retained: exposures in the 133 patients receiving one differed by <= 25% from the 1,631 who did not (Li 2019 Table 3). Recorded here as documentation only; the name is descriptive and is NOT registered in inst/references/covariate-columns.md, which is permissible because covariatesDataExcluded entries are never referenced by model().",
+      notes = "Tested specifically because avibactam is an OAT1/OAT3 substrate in vitro (Li 2019 Methods, 'Selection of covariates'). Not retained: exposures in the 133 patients receiving one differed by <= 25% from the 1,631 who did not (Li 2019 Table 3). Recorded here as documentation only; the name is descriptive and is NOT registered in data-raw/registers/covariates/, which is permissible because covariatesDataExcluded entries are never referenced by model().",
       source_name = "CMEDOAT"
     ),
     DIS_BACTEREMIA = list(

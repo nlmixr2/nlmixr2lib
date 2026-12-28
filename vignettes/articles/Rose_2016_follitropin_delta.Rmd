@@ -409,7 +409,7 @@ expected from the first-order model.
 - **Body weight treated as time-fixed within subject.** The trial is
   single-dose with all subjects dosed once at day 0, so body weight is
   effectively fixed. The covariate is declared `time-varying` in
-  `inst/references/covariate-columns.md` for compatibility with
+  `data-raw/registers/covariates/` for compatibility with
   multiple-dose simulations across longer time horizons, where users
   may wish to supply time-varying weight.
 - **BQL handling not encoded in the simulation pipeline.** The original

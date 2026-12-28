@@ -870,7 +870,7 @@ underexposure for overexposure, and age-scaling improves on both fixed regimens
   is not applied to the concentrations used for target attainment, since PK/PD
   target attainment concerns true exposure rather than assay noise.
 - **New canonical covariate.** `DAY4` was registered in
-  `inst/references/covariate-columns.md` as a `specific`-scoped member of the
+  `data-raw/registers/covariates/` as a `specific`-scoped member of the
   existing day-landmark family (`DAY14`, `MONTH1`), following the naming pattern
   the `DAY14` entry prescribes for a different cutoff.
 - **No erratum applies.** No correction notice was found for

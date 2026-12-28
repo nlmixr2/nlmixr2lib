@@ -382,7 +382,7 @@ profile declines monotonically after Tmax.
   `SEXF`, `CRCL`, `ALB`, `RACE_JAPANESE`, `DIS_HEALTHY`, `DOSE`). Five new canonical
   covariate entries were registered alongside this model: `CONMED_PPI`, `CONMED_H2RA`,
   `FED_HIGHFAT`, `FED`, and `MULTI_DOSE_PT` (see
-  `inst/references/covariate-columns.md` 2026-05-08 changelog entry).
+  `data-raw/registers/covariates/` 2026-05-08 changelog entry).
 - `ALT` and `TBILI` are reused with the per-model unit `"fraction of ULN"`
   (paper convention: ALT and bilirubin are normalized by the assay's upper
   limit of normal before entering the covariate model). Reference values are

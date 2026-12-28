@@ -937,7 +937,7 @@ is what the gates above pin down.
   section above, not assumed.
 
 * **PNA unit reparameterisation.** The canonical `PNA` covariate column is
-  carried in months (`inst/references/covariate-columns.md`), while the paper's
+  carried in months (`data-raw/registers/covariates/`), while the paper's
   absorption equation is written in days with a 29.14-day reference. `model()`
   recovers days as `PNA * 30.4375` so the paper's constant appears verbatim in
   the source. `PAGE` is carried in weeks, which the register permits when the

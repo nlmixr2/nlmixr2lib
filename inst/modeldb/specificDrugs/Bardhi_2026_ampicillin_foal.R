@@ -51,7 +51,7 @@ Bardhi_2026_ampicillin_foal <- function() {
         "Time-fixed at enrolment. Bardhi 2026 reports foal age in HOURS ",
         "(cohort median 78.0 h, IQR 19.7-180.0 h, range 9-194.5 h) and centres the ",
         "covariate on the weighted-mean age of 61.8 h. The canonical PNA column carries ",
-        "MONTHS (inst/references/covariate-columns.md), so model() converts back with ",
+        "MONTHS (data-raw/registers/covariates/), so model() converts back with ",
         "1 month = 30.4375 days = 730.5 h before forming the age ratio -- the same ",
         "reparameterisation used by Zhao_2018_omeprazole.R for a PNA reported in days. ",
         "The centring value 61.8 h therefore corresponds to 0.0846 months. Table 2 of ",

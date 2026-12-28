@@ -73,7 +73,7 @@ Xu_2025_aficamten <- function() {
   # medications (beta-blockers, calcium channel blockers, disopyramide,
   # amiodarone) were also screened and dropped (Xu 2025 Section 3.1.2); they
   # have no coefficient at all in the control stream and no canonical column in
-  # inst/references/covariate-columns.md, so they are described in
+  # data-raw/registers/covariates/, so they are described in
   # population$notes rather than given entries here.
   covariatesDataExcluded <- list(
     AGE = list(

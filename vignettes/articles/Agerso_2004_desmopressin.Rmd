@@ -358,5 +358,5 @@ groups in CL, half-life, and fe (Table 2 of the paper).
   using `(Cr_urine x UV / dt) / Cr_serum x 1.73 / BSA`, with BSA from the
   Gehan and George formula. This is a measured, BSA-normalised creatinine
   clearance in mL/min/1.73 m^2, matching the canonical `CRCL` definition in
-  `inst/references/covariate-columns.md`. The per-model `covariateData$CRCL`
+  `data-raw/registers/covariates/`. The per-model `covariateData$CRCL`
   notes record the derivation.

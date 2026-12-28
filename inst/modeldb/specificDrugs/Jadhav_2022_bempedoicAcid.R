@@ -48,7 +48,7 @@ Jadhav_2022_bempedoicAcid <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "PD-only dose-response driver (covariate-columns.md DOSE use case (b)):",
+        "PD-only dose-response driver (data-raw/registers/covariates/ DOSE use case (b)):",
         "drives the fractional inhibition of LDL-C production",
         "E_BA = imax * DOSE^hill / (ed50^hill + DOSE^hill) directly without a",
         "PK ODE. Commercial bempedoic acid dose is 180 mg once daily; the",

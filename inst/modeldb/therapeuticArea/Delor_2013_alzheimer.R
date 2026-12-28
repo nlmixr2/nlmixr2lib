@@ -218,7 +218,7 @@ Delor_2013_alzheimer <- function() {
   model({
     # 1. Per-subject parameters. The covariate-effect forms reproduce the
     # source paper's Table 1 covariate relationships verbatim, with the
-    # canonical covariate column names from inst/references/covariate-columns.md.
+    # canonical covariate column names from data-raw/registers/covariates/.
     dot_indiv <- exp(ldot + etaldot) *
                  (SCORE_CDR_SOB / 2)^cov_cdr_sob_dot *
                  (SCORE_ADAS_COG / 12.67)^cov_adas_cog_dot

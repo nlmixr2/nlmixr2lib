@@ -375,7 +375,7 @@ h\*mg/L range for the cohort-median 7 kg weight).
   1 = day 14) on CL/F via the multiplicative shift
   `(1 + cov_day14_cl * DAY14)` with `cov_day14_cl = 5.86/3.33 - 1 = 0.760`.
   `DAY14` is registered as a specific-scope canonical entry in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 - **Single per-arm IIV CL/F (delayed-arm value used; early-arm
   inflation noted only).** Archary 2019 Table 3 reports separate per-
   arm IIV CL/F: 29.2% in the delayed-ART arm and 62.5% in the

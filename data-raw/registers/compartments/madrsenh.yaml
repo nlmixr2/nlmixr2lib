@@ -21,7 +21,7 @@ notes: 'The state is a percentage on a roughly 0-100 scale but is not bounded by
   model: a negative value is attainable when the score worsens from baseline, and
   the Emax term itself can exceed 100 at high exposure, so this endpoint should not
   be given a bounded (logit / probit) transform unless the source paper declares one.
-  Distinct from the covariate `SCORE_MADRS` in `covariate-columns.md`, which carries
+  Distinct from the covariate `SCORE_MADRS` in `data-raw/registers/covariates/`, which carries
   an absolute MADRS reading at a stated visit; the baseline reading that defines this
   endpoint''s denominator is part of the endpoint, not a covariate.'
 gloss: canonical MADRS enhancement-rate output compartment

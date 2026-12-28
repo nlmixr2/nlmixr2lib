@@ -27,7 +27,7 @@ Savic_2017_cladribine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (not BSA-normalized). Stored under canonical CRCL per inst/references/covariate-columns.md (CRCL accepts raw Cockcroft-Gault mL/min when the source paper does not BSA-normalize). Reference value 105.2 mL/min corresponds to the paper's typical patient CLCR = 6.31 L/h. Linear effect on renal clearance: cl_renal_typ * CRCL / 105.2.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (not BSA-normalized). Stored under canonical CRCL per data-raw/registers/covariates/ (CRCL accepts raw Cockcroft-Gault mL/min when the source paper does not BSA-normalize). Reference value 105.2 mL/min corresponds to the paper's typical patient CLCR = 6.31 L/h. Linear effect on renal clearance: cl_renal_typ * CRCL / 105.2.",
       source_name = "CLCR"
     ),
     FED = list(

@@ -45,7 +45,7 @@ Lim_2025_amikacin <- function() {
         "and the final CL equation is written as the bare power (PMA/30)^1.53 on a",
         "30-week reference, which is only meaningful on the week scale. The register",
         "explicitly permits a weeks-scaled PAGE for models whose source equations are",
-        "written that way (see the PAGE entry in inst/references/covariate-columns.md,",
+        "written that way (see the PAGE entry in data-raw/registers/covariates/,",
         "and Germovsek_2018_meropenem.R / Alsultan_2023_vancomycin.R).",
         "",
         "CAUTION on the cohort PMA distribution. Table 1 prints 'PMA at initiation'",
