@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vera-Yunca 2022 liver-targeted recombinant human PBGD-ApoAI fusion proteins (rhPBGD-ApoAI, rhApoAI-PBGD, rhApoAI-PBGDMS) mechanistic PK/PD QSP model in acute intermittent porphyria ([doi:10.1111/bph.15821](https://doi.org/10.1111/bph.15821)) -- AIP T1/T2 C57BL/6 mice challenged with phenobarbital (registers the covariates `FORM_RHPBGD_APOAIPBGD` and `FORM_RHPBGD_APOAIPBGDMS`).
+- Add Wang 2022 doripenem ([doi:10.3390/antibiotics11070958](https://doi.org/10.3390/antibiotics11070958)) -- healthy Chinese adult volunteers.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
