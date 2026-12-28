@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2025 dexmedetomidine nasal spray sedation exposure-response companion model (`Huang_2025_dexmedetomidine_sedation`, [doi:10.3389/fphar.2025.1662364](https://doi.org/10.3389/fphar.2025.1662364)) -- Chinese adults undergoing elective abdominal surgery (phase III NCT04383418).
+- Add Olsson Gisleskog 2025 ibrutinib companion exposure-safety logistic regression models (`OlssonGisleskog_2025_ibrutinib_atrial_fibrillation` and `OlssonGisleskog_2025_ibrutinib_hemorrhage`, [doi:10.1002/psp4.70061](https://doi.org/10.1002/psp4.70061)) -- patients aged 65 years and older with previously untreated mantle cell lymphoma in the phase 3 SHINE study (coefficients back-solved from Table 4; documents the `prob_atrial_fibrillation` and `prob_hemorrhage` outputs).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
