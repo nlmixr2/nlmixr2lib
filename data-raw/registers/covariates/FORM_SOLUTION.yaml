@@ -42,6 +42,8 @@ example_models:
 - FDA_2010_alfuzosin.R
 - Costa_2026_lamivudine.R
 - Kang_2026_abacavir.R
+- Marshall_2021_ertugliflozin_auc.R
+- Marshall_2021_ertugliflozin_cmax.R
 notes: Scoped specific because the complement reference category is paper-defined.
   Third member of the oral solid-dosage `FORM_*` family alongside `FORM_TABLET` (tablet
   vs solution) and `FORM_CAPSULE` (capsule vs per-paper comparator); register prose

@@ -1,0 +1,23 @@
+names:
+- FORM_ERTUGLIFLOZIN_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose given as the ertugliflozin oral suspension used in the first-in-human
+  studies, 0 = another formulation (tablet, or oral solution when `FORM_SOLUTION`
+  = 1). Per-dose-record indicator.
+reference_category: 0. With `FORM_SOLUTION` also 0 the dose is the tablet.
+source_aliases:
+- alias: FLG1
+  note: '`FLG1` -- derived from `FORM` (2 = tablet, 3 = suspension, 4 = solution) as
+    FLG1 = (FORM == 3) in `Marshall_2021_ertugliflozin_auc.R` and `Marshall_2021_ertugliflozin_cmax.R`.'
+  from: bullet
+example_models:
+- Marshall_2021_ertugliflozin_auc.R
+- Marshall_2021_ertugliflozin_cmax.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Kept drug-specific
+  rather than reusing `FORM_SUSPENSION` (an extemporaneously prepared suspension of
+  a solid form) because the source describes a development suspension formulation
+  contrasted with the tablet and an oral solution, without saying how it was prepared.
+gloss: canonical for the ertugliflozin oral suspension formulation indicator
+section: Formulation / assay / study
