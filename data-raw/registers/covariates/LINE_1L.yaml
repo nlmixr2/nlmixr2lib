@@ -1,0 +1,42 @@
+names:
+- LINE_1L
+type: binary
+scope: general
+units: (binary)
+description: 1 = first-line therapy (1L) / treatment-naive, 0 = second-line or greater
+  (2L+) / relapsed-or-refractory.
+reference_category: 0 (2L+, second-line or greater / relapsed-refractory).
+source_aliases:
+- alias: LINE
+  note: '`LINE` (categorical column with levels `1L`, `2L`, `3L+`,...) -- decompose
+    into `LINE_1L = as.integer(LINE == "1L")`.'
+  from: bullet
+- alias: RRFN
+  note: '`RRFN` (relapsed/refractory flag; treatment-naive corresponds to RRFN ==
+    0) -- used in `Lu_2019_polatuzumab.R`. Decompose: `LINE_1L = as.integer(RRFN ==
+    0)`.'
+  from: bullet
+- alias: TN
+  note: '`TN` / `TE` (hepatitis C treatment-naive / treatment-experienced patient
+    status) -- Gilead ledipasvir population PK convention (FDA NDA 205834 reviews);
+    `LINE_1L = 1` for treatment-naive, `0` for treatment-experienced. Used in `FDA_2017_ledipasvir_adult.R`
+    and `FDA_2017_ledipasvir_adolescent.R`, where treatment-experienced patients take
+    a lower relative bioavailability (0.83 adults, 0.61 adolescents) and treatment-naive
+    patients are the reference.'
+  from: bullet
+example_models:
+- Sanghavi_2020_ipilimumab.R
+- Lu_2019_polatuzumab.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+- Zhang_2022_ici_irae_mbma.R
+- Zhang_2022_ici_irae_grade3_mbma.R
+notes: 'Promoted to scope: general on 2026-04-26 after Lu 2019 polatuzumab vedotin
+  ratified the same 1L vs 2L+ binarization that Sanghavi 2020 ipilimumab introduced.
+  The two papers use different indicator semantics (Sanghavi reports the effect as
+  `exp(-0.0949 * LINE_1L)` and Lu reports `theta^LINE_1L` with theta < or > 1 depending
+  on the parameter); both reduce to the same canonical 0/1 column. If a future paper
+  requires finer resolution (separate effects for 2L vs 3L+), add a parallel `LINE_2L`
+  canonical rather than overloading this one. `LINE_3L` and `LINE_4L_PLUS` are the
+  first such parallel canonicals, registered 2026-09-11.'
+gloss: canonical for first-line-therapy indicator
+section: Oncology

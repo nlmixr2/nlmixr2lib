@@ -1,0 +1,21 @@
+names:
+- a_pulmonary
+role: 'Pulmonary (alveolar) gas-exchange compartment placed **in series** between
+  venous and arterial blood, so the entire cardiac output passes through it: `d/dt(a_pulmonary)
+  = QC * (CV_venous - CV_pulmonary)` and the arterial compartment is fed by `QC *
+  CV_pulmonary`. This is a genuinely distinct role from the parallel-perfused `a_lung`
+  tissue compartment, which sits alongside the other systemic organs and receives
+  only its own fractional blood flow; a whole-body PBPK can legitimately carry both
+  at once.'
+source_aliases:
+- alias: APUL
+  note: '`APUL` / `CPUL` / `CVPUL` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim
+    listings.'
+  from: bullet
+example_models: Salehi_2025_nicotine_pbpk.R
+notes: 'Its volume is derived from the pulmonary surface area and epithelial width
+  (`SAPUL * WTPUL`) rather than a body-weight fraction. Do not substitute `a_lung`:
+  the in-series versus in-parallel placement changes first-pass behaviour for every
+  inhaled or intravenously dosed compound.'
+gloss: canonical PBPK pulmonary gas-exchange compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

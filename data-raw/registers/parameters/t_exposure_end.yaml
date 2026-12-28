@@ -1,0 +1,9 @@
+names:
+- t_exposure_end
+type: paper-named-param
+role: Time at which exposure stops.
+example_models:
+- Iulini_2024_pfhxs_pbpk.R
+- Vaccari_2024_pfos_pbpk.R
+gloss: canonical time at which exposure stops
+section: Paper-named mechanistic parameters

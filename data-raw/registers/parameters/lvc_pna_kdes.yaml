@@ -1,0 +1,29 @@
+names:
+- lvc_pna_kdes
+type: log-transformed-pk
+role: 'Log-scale first-order rate constant, per unit of POSTNATAL AGE, at which a
+  fractional excess of the central volume present at birth decays toward the mature
+  value: `vc(PNA) = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA))` (1 / day of
+  postnatal age in the founding model). `log(2) / vc_pna_kdes` is the half-time of
+  the birth effect.'
+source_aliases:
+- alias: TVOL
+  note: '`TVOL` -- O''Hanlon 2024 Eq. 5 and 14 and Table 2 (''TVOL'', days PNA; control
+    stream `POP_TVOL_PNA`), printed as a half-time, so `lvc_pna_kdes = log(log(2)
+    / TVOL)`.'
+  from: bullet
+example_models:
+- OHanlon_2024_milrinone.R
+- Kang_2026_abacavir.R
+notes: Ratified by the maintainers 2026-11-06. The `_pna_` anchor marks that the clock
+  is the subject's postnatal age (as in `pna50`), not time on treatment, which is
+  what the `_exp_kdes` family measures; the `_kdes` role token is reused so both families
+  are found by the same stem. Distinct from the additive sigmoidal maturation family
+  (`cl_pna0`, `cl_matspan`, `pna50`), which describes a RISE toward maturity rather
+  than the decay of a birth excess, and from `age50_<param>`, a hyperbolic function
+  of chronological age in years. Swap the parameter stem for another parameter (`l<param>_pna_kdes`);
+  the same empirical form has been used for paracetamol volume (Anderson 2002). The
+  paired amplitude is [[vc_pna_famp]].
+gloss: canonical log-transformed postnatal-age decay-rate constant of a birth excess
+  in volume
+section: Log-transformed structural PK parameters

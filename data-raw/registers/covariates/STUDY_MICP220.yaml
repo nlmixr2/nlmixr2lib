@@ -1,0 +1,42 @@
+names:
+- STUDY_MICP220
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase II benralizumab study MI-CP220 (NCT01238861),
+  0 = subject enrolled in any of the other studies of the pooled analysis. MI-CP220
+  is one of the two phase II studies that administered benralizumab 2-200 mg subcutaneously
+  Q4W/Q8W, and in both benralizumab pooled analyses that use this indicator it is
+  the single study carrying both its own absolute subcutaneous bioavailability and
+  its own residual-error magnitude.
+reference_category: 0 (any of the other pooled studies -- the other 11 in the Jin
+  2025 analysis, the other 8 in the Yan 2019 analysis).
+source_aliases:
+- alias: STUDYN
+  note: '`STUDYN` -- the numeric study identifier column (Jin 2025 Resource 1); the
+    indicator is derived from it.'
+  from: bullet
+- alias: Fa1S220
+  note: '`Fa1S220`, `study 220` -- the parameter-name and footnote spellings Jin 2025
+    Resource 10 uses for the study-specific bioavailability.'
+  from: bullet
+- alias: CP220
+  note: '`CP220`, `study CP220` -- the short form Yan 2019 Table 5 uses in the row
+    label "Change in F with study CP220, fraction".'
+  from: bullet
+example_models:
+- Jin_2025_benralizumab.R
+- Yan_2019_benralizumab.R
+notes: 'Sibling of `STUDY_AMES`, the other study-specific bioavailability stratum
+  in the Jin 2025 model; the two are mutually exclusive per subject and a subject
+  in neither takes the reference bioavailability. Distinct from a bare between-study
+  shift on a disposition parameter -- here the study effect is on bioavailability,
+  which is why the strata are estimated as separate absolute fractions rather than
+  as relative multipliers. That reading is what lets the two analyses be compared
+  directly: Yan 2019 Table 5 labels the row "Change in F with study CP220" but tabulates
+  an absolute fraction, and the resulting MI-CP220-to-reference bioavailability ratio
+  is 0.569 / 0.671 = 0.848 in the Yan 2019 base model and 0.457 / 0.539 = 0.848 in
+  the Jin 2025 final model -- an agreement the relative-multiplier reading of the
+  Yan 2019 row could not produce.'
+gloss: canonical for benralizumab phase II study MI-CP220 indicator
+section: Formulation / assay / study

@@ -1,0 +1,33 @@
+names:
+- HEPFUNC_REL
+type: continuous
+scope: general
+units: (unitless)
+description: 'Dimensionless per-subject hepatic function expressed as a FRACTION OF
+  NORMAL, so that 1 = normal liver function and 0.5 = half of normal metabolic capacity.
+  Companion to `RENALFUNC_REL` in the MwPharm / Edsim++ organ-function (`ORG` / `P`)
+  object, multiplying the non-renal (hepatic-metabolic) remainder of a decomposed
+  clearance: `CLi = CL * (fe * RENALFUNC_REL + (1 - fe) * HEPFUNC_REL)`.'
+source_aliases:
+- alias: LF
+  note: '`LF` -- Visscher 2025 Methods section 2.3 and Edsim++ `ORG` object symbol
+    for relative liver function. Same orientation and scale, no value transformation.'
+  from: bullet
+- alias: HEP_FUNCTION_FRACTION
+  note: '`HEP_FUNCTION_FRACTION`, `LIVERFUNC_REL` -- descriptive forms of the same
+    ratio.'
+  from: bullet
+example_models: Visscher_2025_parathyroidHormone.R
+notes: 'Reference: the column IS the multiplier and enters the model directly; 1 denotes
+  normal liver function. Distinct from the `HEPIMP` / `HEPIMP_MILD` / `HEPIMP_MOD`
+  / `HEPIMP_SEV` / `HEPIMP_MODSEV` family, which are binary Child-Pugh-style impairment
+  INDICATORS, and from the underlying laboratory measures `AST` / `ALT` / `BILI` /
+  `ALB`: this column is a continuous fraction-of-normal metabolic-capacity multiplier,
+  not a category or a lab value. A source that reports a Child-Pugh class should use
+  the `HEPIMP_*` family; use `HEPFUNC_REL` only when the source''s own parameterisation
+  is the dimensionless fraction-of-normal. Sister canonical to `RENALFUNC_REL`. A
+  value of exactly 1 is a legitimate and common entry -- it records that the source''s
+  structural decomposition of clearance exists and was exercised at normal hepatic
+  function, which is information a downstream user needs in order to perturb it.'
+gloss: canonical for relative liver function, 1 = normal
+section: Renal / hepatic function

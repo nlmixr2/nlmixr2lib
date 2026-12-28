@@ -1,0 +1,17 @@
+names:
+- d_hb
+role: Change from baseline in blood hemoglobin concentration, in g/dL, output by an
+  exposure-response model fitted directly on the difference rather than on the absolute
+  concentration. Positive values are a rise in hemoglobin (the erythroid-response
+  direction).
+example_models: Chen_2021_luspatercept_hb_change.R
+notes: Registered as a change-from-baseline output on the `d_hr` / `d_rr` / `d_updrs`
+  / `d_viral_load` pattern (the `d_` prefix reads "delta"; the single-token `dsod`
+  form is the older minority spelling) rather than reusing the absolute-hemoglobin
+  state `hb`, because the source regression predicts the difference and is silent
+  about the level. Distinct from the covariate columns `HGB` / `HGB_BL` (measured
+  hemoglobin a user supplies) and from `prob_hb_increase_1g` (the probability of crossing
+  a 1 g/dL threshold, not the continuous change). Carry g/dL; a model fitted in g/L
+  or mmol/L must say so in `units$concentration`.
+gloss: canonical change-from-baseline hemoglobin PD output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,37 @@
+names:
+- CP_BALCINRENONE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous plasma concentration of parent balcinrenone (AZD9977;
+  a selective non-steroidal mineralocorticoid receptor modulator), supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in PD-only concentration-QTc linear mixed-effects models in which each ECG
+  is paired with a time-matched plasma sample. Units: equivalent to uM; balcinrenone
+  MW = 399.4 g/mol, so 1 umol/L = 399.4 ng/mL = 1000 nmol/L.'
+source_aliases:
+- alias: C_ijl
+  note: '`C_ijl` (Sundell 2025 Equation 1; observed time-matched balcinrenone concentration,
+    quantitation limit 10 nmol/L; no value transformation).'
+  from: bullet
+- alias: DV
+  note: '`DV` (the concentration column of the supplementary lme4 code, `lmer(DQTCF
+    ~ NOMTIME + TRTID + I(BQTCF - QTcF.mB) + DV + (DV|SID))`; despite the name it
+    is the regressor, not the response).'
+  from: bullet
+example_models: Sundell_2025_balcinrenone_QTcF.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_BALCINRENONE_UM`;
+  the slope is reported in ms per umol/L (Sundell 2025 Abstract and Table S1), so
+  no in-model unit rescaling is required. Set to 0 for placebo records. Reference
+  values: high clinical exposure scenario 2.156 umol/L (steady-state Cmax of 40 mg
+  once daily as capsules, fed, with a strong CYP3A4 inhibitor) and highest observed
+  concentration 16.7 umol/L after a 1200 mg fractionated oral suspension dose (Sundell
+  2025 Methods and Table 1). Specific scope; parent balcinrenone only (the paper reports
+  low metabolite levels with no long-lived metabolite). Follows the `CP_<drug>_<units>`
+  family with the `_UM` unit suffix of `CP_AMITRIPTYLINE_UM` and `CP_RIF_UM`, because
+  the source reports concentration and slope in umol/L. The registry''s balcinrenone
+  population PK model, `Parkinson_2025_balcinrenone.R`, returns `Cc` in nmol/L; divide
+  by 1000 before supplying it here.'
+gloss: canonical for instantaneous balcinrenone plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics
