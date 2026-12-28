@@ -12390,6 +12390,12 @@ navbar:
         href: articles/Salinger_2019_pretomanid.html
       - text: "Pretomanid (Zou 2022)"
         href: articles/Zou_2022_pretomanid.html
+      - text: "Pretomanid QTcB (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
+      - text: "Pretomanid QTcF (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
+      - text: "Pretomanid QTcN (Li 2019)"
+        href: articles/Li_2019_pretomanid_QTc.html
       - text: "Pretomanid mouse (Ernest 2023)"
         href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Pretomanid mouse (Ngara 2025)"
@@ -19800,6 +19806,7 @@ articles:
   - articles/Li_2019_ceftiofur
   - articles/Li_2019_cyclosporine
   - articles/Li_2019_enasidenib
+  - articles/Li_2019_pretomanid_QTc
   - articles/Li_2019_protein_mouse_pbpk
   - articles/Li_2020_HY021068_dog
   - articles/Li_2020_bevacizumab

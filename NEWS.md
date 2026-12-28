@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xie 2019 thymol IV, inhalation and fur/skin PK ([doi:10.1002/prp2.515](https://doi.org/10.1002/prp2.515)) -- male CD-1 mice.
+- Add Li 2019 pretomanid concentration-QTc ([doi:10.1128/AAC.00445-19](https://doi.org/10.1128/AAC.00445-19)) -- patients with tuberculosis (QTcN, QTcF and QTcB corrections).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

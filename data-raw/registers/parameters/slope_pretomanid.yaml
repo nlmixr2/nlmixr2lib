@@ -1,0 +1,38 @@
+names:
+- slope_pretomanid
+- slope_bedaquiline_m2
+- slope_moxifloxacin
+type: paper-named-param
+role: The per-drug coefficients of an additive multi-drug linear concentration-QTc
+  model, `DeltaQTc = intercept + slope_pretomanid * C_pretomanid + slope_bedaquiline_m2
+  * C_M2 + slope_moxifloxacin * C_moxifloxacin + eps`, where each `C_*` is the drug's
+  (or active metabolite's) time-varying plasma concentration supplied as a `CP_<drug>_<units>`
+  covariate and each slope carries units of ms per concentration unit. Kept on the
+  bare, untransformed scale -- the slopes are drug-specific QTc-prolongation sensitivities
+  and the paper reports them linearly (the convention for multiple simultaneous drug
+  effects in one concentration-QTc model, where a single bare `slope` cannot distinguish
+  the drugs). Named by spelled-out drug (and, for a metabolite, drug-plus-metabolite)
+  so the three are unambiguous and so `slope_bedaquiline_m2` does not reuse the bare
+  positional `m2` metabolite token that would collide with an unrelated drug's M2
+  (the same reason the companion covariate is `CP_BEDAQUILINE_M2_UGML`, not `CP_M2_UGML`).
+source_aliases:
+- alias: Slope_pretomanid
+  note: '`Slope_pretomanid`, `Slope_M2`, `Slope_moxifloxacin` -- Li 2019 Table 1 (final
+    concentration-QTc model, ms/(ug/mL)).'
+  from: bullet
+example_models:
+- Li_2019_pretomanid_QTcN.R
+- Li_2019_pretomanid_QTcF.R
+- Li_2019_pretomanid_QTcB.R
+notes: Ratified 2026-12-25 alongside the Li 2019 pretomanid concentration-QTc extraction
+  (PMC6761551). Registered as a drug-suffixed family rather than the bare canonical
+  `slope` because the model fits several drug slopes at once and the bare name cannot
+  tell them apart -- the same reasoning the `slope_placebo` / `slope_drug` entry gives
+  for its pair. The metabolite member spells out `bedaquiline_m2` (not the bare `m2`
+  suffix) to avoid the positional-metabolite-token collision described in the `_m11`
+  register note. Linezolid and pyrazinamide slopes were tested in the source and not
+  retained (no significant QTc effect), and drug-drug interaction terms were not significant
+  and dropped, so only the three retained slopes are registered. These slopes carry
+  no IIV in the source model (the only between-subject random effect is on the intercept).
+gloss: canonical linear drug-specific concentration-QTc slopes
+section: Paper-named mechanistic parameters

@@ -1,0 +1,38 @@
+names:
+- pmax_secular
+- lk_secular
+- k_secular
+type: paper-named-param
+role: The two parameters of an asymptotic-exponential "secular trend" on the intercept
+  of a concentration-QTc (or analogous longitudinal PD) model, `Ew = pmax_secular
+  * (1 - exp(-k_secular * w))`, where `w` is time since the start of treatment (model
+  time, typically weeks) and the trend plays the role of a placebo response in a study
+  with no placebo arm. `pmax_secular` is the steady-state (asymptotic) value of the
+  trend in the endpoint's units (ms for QTc); kept bare because a secular shift of
+  the intercept can in principle be of either sign. `k_secular` is the strictly positive
+  onset rate (`log(2)/k_secular` is the half-time to plateau), so it is log-transformed
+  as `lk_secular` in `ini()` and back-transformed `k_secular <- exp(lk_secular)` in
+  `model()`.
+source_aliases:
+- alias: Pmax
+  note: '`Pmax`, `lambda` -- Li 2019 Table 2 and Methods ''Secular trend'' (`Ew =
+    Pmax * (1 - exp(-lambda * w))`, `log(2)/lambda` the half-life to steady state).'
+  from: bullet
+example_models:
+- Li_2019_pretomanid_QTcN.R
+- Li_2019_pretomanid_QTcF.R
+- Li_2019_pretomanid_QTcB.R
+notes: 'Ratified 2026-12-25 alongside the Li 2019 pretomanid concentration-QTc extraction
+  (PMC6761551). Named `_secular` (spelled out) rather than reusing the placebo-response
+  names `pmax` / `lkpl` that `Bjornsson_2011_naproxcinod.R`, `Nguyen_2025_valbenazine_tmc.R`
+  and `Zhang_2025_drugA.R` use for the algebraically identical asymptotic-exponential
+  form: in Li 2019 the term is a *secular trend* -- a long-term drift of the intercept
+  attributed to resolving disease-related tachycardia and other on-treatment changes,
+  not a vehicle/placebo response -- and `kpl` abbreviates a placebo rate, so the qualifier
+  distinguishes the mechanism. The maintainers chose the spelled-out qualifier (operator
+  ruling, this extraction). The asymptotic-exponential shape itself is shared with
+  those placebo-response models; the distinct name records that this instance is a
+  secular trend. `k_secular` is the bare back-transform used inside `model()`; `lk_secular`
+  is the log-scale `ini()` parameter.'
+gloss: canonical asymptotic-exponential secular-trend placebo-analogue parameters
+section: Paper-named mechanistic parameters
