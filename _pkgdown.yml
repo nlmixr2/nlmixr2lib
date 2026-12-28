@@ -1292,8 +1292,12 @@ navbar:
         href: articles/Hanley_2017_bortezomib.html
       - text: "Bortezomib mm1s (Ramakrishnan 2019)"
         href: articles/Ramakrishnan_2019_bortezomib_myeloma.html
+      - text: "Bortezomib myelosuppression (Lignet 2022)"
+        href: articles/Lignet_2022_bortezomib_thrombocytopenia.html
       - text: "Bortezomib ncih929 (Ramakrishnan 2019)"
         href: articles/Ramakrishnan_2019_bortezomib_myeloma.html
+      - text: "Bortezomib platelet budding (Lignet 2022)"
+        href: articles/Lignet_2022_bortezomib_thrombocytopenia.html
       - text: "Bortezomib rpmi8226 (Ramakrishnan 2019)"
         href: articles/Ramakrishnan_2019_bortezomib_myeloma.html
       - text: "Bortezomib u266 (Ramakrishnan 2019)"
@@ -13362,6 +13366,7 @@ articles:
   - articles/LiemMoolenaar_2011_scopolamine
   - articles/Liesenfeld_2006_dabigatran
   - articles/Liesenfeld_2013_dabigatran
+  - articles/Lignet_2022_bortezomib_thrombocytopenia
   - articles/Lignet_2023_m8891
   - articles/Lim_2017_ethanol
   - articles/Lim_2024_dihydroxyflavone_mouse
