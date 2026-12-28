@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Alsultan 2022 busulfan ([doi:10.3389/fped.2022.834773](https://doi.org/10.3389/fped.2022.834773)) -- pediatric patients undergoing allogeneic hematopoietic stem cell transplantation.
+- Add Amann 2022 tigecycline Child-Pugh, MELD, and eGFR + total bilirubin population PK models ([doi:10.3390/antibiotics11040479](https://doi.org/10.3390/antibiotics11040479)) -- critically ill surgical ICU adults with acute or chronic liver impairment (registers the new `SCORE_MELD` covariate canonical).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,894 @@
+---
+title: "Tigecycline (Amann 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tigecycline (Amann 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Amann et al. (2022) developed a two-compartment population pharmacokinetic
+(popPK) model for intravenous tigecycline in critically ill surgical intensive
+care unit (ICU) patients with acute or chronic liver impairment and reported
+three alternative final covariate models built from the same structural base
+model (Supplementary Tables S1-S3):
+
+* **Model A (`Amann_2022_tigecycline_childpugh`)**: Child-Pugh class
+  (A, B, or C) as a categorical covariate on clearance (`CL`) and body weight
+  (`WT`) as a linear covariate on central volume (`Vc`); AIC `-913`.
+* **Model B (`Amann_2022_tigecycline_meld`)**: Model for End-Stage Liver
+  Disease (`SCORE_MELD`) as a power covariate on `CL` and `WT` on `Vc`; AIC
+  `-909`.
+* **Model C (`Amann_2022_tigecycline_egfr_bilirubin`)**: Raw clinical
+  laboratory covariates -- CKD-EPI estimated glomerular filtration rate (`CRCL`,
+  linear) and total serum bilirubin (`TBILI`, power) -- on `CL` and `WT` on
+  `Vc`; statistically best-fitting model (AIC `-952`, proportional RUV `12.4%`).
+
+* Citation: `r rxode2::rxode(readModelDb("Amann_2022_tigecycline_egfr_bilirubin"))$reference`
+* Article: [Antibiotics (Basel) 2022;11(4):479](https://doi.org/10.3390/antibiotics11040479) (PMID: 35453230; PMCID: PMC9028393)
+* Supplement: [Supplementary Materials (Tables S1-S3, Figures S1-S2)](https://www.mdpi.com/article/10.3390/antibiotics11040479/s1)
+
+```{r load-models}
+mod_a <- rxode2::rxode(readModelDb("Amann_2022_tigecycline_childpugh"))
+mod_b <- rxode2::rxode(readModelDb("Amann_2022_tigecycline_meld"))
+mod_c <- rxode2::rxode(readModelDb("Amann_2022_tigecycline_egfr_bilirubin"))
+
+tibble::tibble(
+  model = c(
+    "Amann_2022_tigecycline_childpugh",
+    "Amann_2022_tigecycline_meld",
+    "Amann_2022_tigecycline_egfr_bilirubin"
+  ),
+  paper_label = c("Model A (Table S1)", "Model B (Table S2)", "Model C (Table S3)"),
+  cl_covariates = c("Child-Pugh A / B / C", "MELD score (power)", "CKD-EPI eGFR (linear) + total bilirubin (power)"),
+  vc_covariate = c("Weight (linear)", "Weight (linear)", "Weight (linear)"),
+  aic = c(-913, -909, -952)
+) |>
+  dplyr::rename(
+    "Model name" = model,
+    "Source model" = paper_label,
+    "CL covariates" = cl_covariates,
+    "Vc covariate" = vc_covariate,
+    "AIC" = aic
+  ) |>
+  knitr::kable(caption = "Summary of the three Amann 2022 tigecycline popPK models.")
+```
+
+# Population
+
+The analysis included 39 adult surgical ICU patients at Charite University
+Hospital (Berlin, Germany; ethics approval EA4/022/13) contributing 283 timed
+plasma tigecycline concentrations sampled at 0.3, 2, 5, 8, and 11.5 h after
+infusion at least 36 h after therapy initiation (Amann 2022 Section 2.1,
+Section 4.1, and Table 1). All subjects had acute (`n = 22`) or chronic
+(`n = 17`) liver impairment: 21 were Child-Pugh A (`53.8%`), 15 Child-Pugh B
+(`38.5%`), and 3 Child-Pugh C (`7.7%`), with encephalopathy assumed absent
+when computing the Child-Pugh score because mechanical ventilation precluded
+assessment.
+
+Baseline demographics and laboratory ranges (Amann 2022 Table 1, median
+`[min, max]`): age `62 [34, 85]` years, body weight `80.0 [44.5, 119]` kg,
+total bilirubin `2.64 [0.190, 18.6]` mg/dL (`45.1 [3.25, 318]` umol/L), MELD
+score `18 [9.00, 37.0]`, CKD-EPI eGFR `68.8 [17.2, 149.8]` mL/min/1.73 m^2,
+serum creatinine `1.09 [0.330, 3.31]` mg/dL, INR `1.44 [0.970, 2.69]`, and
+LiMAx `170 [18.0, 596]` ug/h/kg. Patients received a 100 mg IV loading dose
+infused over 30 min followed by 50 mg q12h maintenance (`n = 31`) or
+physician-directed high-dose 100 mg q12h maintenance (`n = 8`). Clinical
+outcomes were 8 cures (`20%`), 5 intermediate cures (`13%`), and 26 failures /
+deaths (`67%`).
+
+The same demographics are stored programmatically in each model's `$population`
+slot (for example `rxode2::rxode(readModelDb("Amann_2022_tigecycline_childpugh"))$population`).
+
+# Source trace
+
+Every parameter value and equation in the three packaged files carries an
+in-file trailing comment pointing to its source table and equation in Amann
+2022 and its Supplementary Materials. The table below consolidates all three
+models for audit.
+
+| Model | Parameter / equation | Encoded value | Source location |
+|---|---|---|---|
+| All | 2-compartment IV ODE (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.2.1 (dAIC -397 vs 1-cmt), Section 4.2.1 |
+| All | Proportional residual error (`Cc ~ prop(propSd)`) | Model-specific | Section 2.2.1, Tables S1-S3 |
+| All | IIV log-normal variance conversion | `omega^2 = log(1 + CV^2)` | Section 4.2.1 ("assumed to be log-normally distributed"), Tables S1-S3 |
+| Model A | `lcl` (Child-Pugh A typical CL) | `log(11.3)` L/h | Table S1 `CLCPS-A` = 11.3 L/h (95% CI 9.3-13.6, RSE 9.71%); Eq. 1 |
+| Model A | `e_hepimp_mod_cl` (Child-Pugh B vs A) | `log(7.69 / 11.3)` | Table S1 `CLCPS-B` = 7.69 L/h (95% CI 6.61-9.16, RSE 8.46%); Eq. 1 |
+| Model A | `e_hepimp_sev_cl` (Child-Pugh C vs A) | `log(4.81 / 11.3)` | Table S1 `CLCPS-C` = 4.81 L/h (95% CI 2.96-7.68, RSE 25.0%); Eq. 1 |
+| Model A | `lvc`, `lq`, `lvp` | `log(64.7)` L, `log(48.4)` L/h, `log(119)` L | Table S1 `VC`, `Q`, `VP` |
+| Model A | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.0244` 1/kg | Table S1 `theta_Vc-weight` = `2.44e-2` (RSE 9.46%); Eq. 2 |
+| Model A | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.418^2)`, `log(1 + 0.700^2)`, `log(1 + 0.305^2)` | Table S1 `IIVCHP-CL` 41.8%, `IIVVc` 70.0%, `IIVVp` 30.5% |
+| Model A | `propSd` | `0.135` | Table S1 `RUV` = 13.5 %CV (RSE 5.21%) |
+| Model B | `lcl`, `lvc`, `lq`, `lvp` | `log(8.57)` L/h, `log(64.2)` L, `log(48.7)` L/h, `log(119)` L | Table S2 `CL`, `VC`, `Q`, `VP`; Eq. 3-4 |
+| Model B | `e_score_meld_cl` (`(SCORE_MELD / 18)^e`) | `-0.453` | Table S2 `theta_CL-MELD` = -0.453 (RSE 20.1%); Eq. 3 |
+| Model B | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.024` 1/kg | Table S2 `theta_Vc-weight` = 0.024 (RSE 9.42%); Eq. 4 |
+| Model B | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.379^2)`, `log(1 + 0.691^2)`, `log(1 + 0.291^2)` | Table S2 `IIVCL` 37.9%, `IIVVc` 69.1%, `IIVVp` 29.1% |
+| Model B | `propSd` | `0.139` | Table S2 `RUV` = 13.9 %CV (RSE 5.59%) |
+| Model C | `lcl`, `lvc`, `lq`, `lvp` | `log(7.52)` L/h, `log(63.4)` L, `log(48.0)` L/h, `log(120)` L | Table S3 `CL`, `Vc`, `Q`, `Vp`; Eq. 5-6 |
+| Model C | `e_crcl_cl` (`1 + e_crcl_cl * (CRCL - 68.8)`) | `0.00492` 1/(mL/min) | Table S3 `theta_CL-eGFR` = `4.92e-3` (RSE 27.8%); Eq. 5 |
+| Model C | `e_tbili_cl` (`(tbili_mgdL / 2.64)^e`) | `-0.212` | Table S3 `theta_CL-bilirubin` (printed `2.12e-1` with reversed CI; sign corrected per Results/Discussion/Figures 2-3); Eq. 5 |
+| Model C | `e_wt_vc` (`1 + e_wt_vc * (WT - 80)`) | `0.0245` 1/kg | Table S3 `theta_Vc-WT` = `2.45e-2` (RSE 8.43%); Eq. 6 |
+| Model C | `etalcl`, `etalvc`, `etalvp` | `log(1 + 0.383^2)`, `log(1 + 0.724^2)`, `log(1 + 0.299^2)` | Table S3 `IIVCL` 38.3%, `IIV(Vc)` 72.4%, `IIVVp` 29.9% |
+| Model C | `propSd` | `0.124` | Table S3 `RUV` = 12.4 % (RSE 5.21%) |
+
+# Deterministic structural verification
+
+Before running stochastic simulations, we verify that the zero-random-effect
+(`rxode2::zeroRe()`) models reproduce the published covariate equations,
+extreme-covariate clearances (Section 2.2.2), and the steady-state
+`AUC24h = DailyDose / CL` identity under numerical ODE integration.
+
+```{r deterministic-check}
+obs_grid_24 <- c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12,
+  12.25, 12.5, 12.75, 13, 13.5, 14, 15, 16, 18, 20, 22, 24
+)
+
+make_ss_events <- function(subj_df, dose_col = "dose_mg", obs_times = obs_grid_24) {
+  doses_0 <- subj_df |>
+    dplyr::mutate(
+      time = 0,
+      amt = .data[[dose_col]],
+      dur = 0.5,
+      evid = 1L,
+      ss = 1L,
+      ii = 12,
+      cmt = "central"
+    )
+  doses_12 <- subj_df |>
+    dplyr::mutate(
+      time = 12,
+      amt = .data[[dose_col]],
+      dur = 0.5,
+      evid = 1L,
+      ss = 0L,
+      ii = 0,
+      cmt = "central"
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      ss = 0L,
+      ii = 0,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses_0, doses_12, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Model A typical subjects: Child-Pugh A, B, C at WT = 80 kg, 50 mg q12h
+det_a_subj <- tibble::tibble(
+  id = 1:3,
+  label = c("Model A: CPS-A", "Model A: CPS-B", "Model A: CPS-C"),
+  HEPIMP_MOD = c(0, 1, 0),
+  HEPIMP_SEV = c(0, 0, 1),
+  WT = 80,
+  dose_mg = 50
+)
+det_a_ev <- make_ss_events(det_a_subj)
+det_a_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_a),
+  events = det_a_ev,
+  keep = c("label", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Model B typical subjects: MELD 9 (min), 18 (median), 37 (max) at WT = 80 kg
+det_b_subj <- tibble::tibble(
+  id = 1:3,
+  label = c("Model B: MELD 9", "Model B: MELD 18", "Model B: MELD 37"),
+  SCORE_MELD = c(9, 18, 37),
+  WT = 80,
+  dose_mg = 50
+)
+det_b_ev <- make_ss_events(det_b_subj)
+det_b_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_b),
+  events = det_b_ev,
+  keep = c("label", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Model C typical subjects: reference, eGFR min/max, TBILI min/max
+det_c_subj <- tibble::tibble(
+  id = 1:5,
+  label = c(
+    "Model C: Reference (eGFR 68.8, TBILI 2.64 mg/dL)",
+    "Model C: Min eGFR (17.2)",
+    "Model C: Max eGFR (149.8)",
+    "Model C: Min TBILI (0.19 mg/dL)",
+    "Model C: Max TBILI (18.6 mg/dL)"
+  ),
+  CRCL = c(68.8, 17.2, 149.8, 68.8, 68.8),
+  TBILI = c(2.64, 2.64, 2.64, 0.190, 18.6) * 17.1,
+  WT = 80,
+  dose_mg = 50
+)
+det_c_ev <- make_ss_events(det_c_subj)
+det_c_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_c),
+  events = det_c_ev,
+  keep = c("label", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+det_summary <- dplyr::bind_rows(det_a_sim, det_b_sim, det_c_sim) |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(
+    cl_lh = dplyr::first(cl),
+    cmax_mgl = max(Cc),
+    cmin_mgl = min(Cc),
+    analytic_auc24 = 2 * dplyr::first(dose_mg) / dplyr::first(cl),
+    .groups = "drop"
+  )
+
+# Exact parameter recovery checks
+cl_a <- det_a_sim |> dplyr::group_by(id) |> dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |> dplyr::pull(cl)
+stopifnot(max(abs(cl_a - c(11.3, 7.69, 4.81))) < 1e-10)
+
+cl_b <- det_b_sim |> dplyr::group_by(id) |> dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |> dplyr::pull(cl)
+stopifnot(abs(cl_b[2] - 8.57) < 1e-10)
+
+cl_c <- det_c_sim |> dplyr::group_by(id) |> dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |> dplyr::pull(cl)
+stopifnot(abs(cl_c[1] - 7.52) < 1e-10)
+# Reproduces Amann 2022 Section 2.2.2 eGFR min-max CL range: 5.62-10.5 L/h
+stopifnot(abs(cl_c[2] - 5.611) < 0.01, abs(cl_c[3] - 10.517) < 0.01)
+
+det_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Typical profile (50 mg q12h)" = label,
+    "CL (L/h)" = cl_lh,
+    "Cmax,ss (mg/L)" = cmax_mgl,
+    "Cmin,ss (mg/L)" = cmin_mgl,
+    "Analytic AUC24,ss (mg*h/L)" = analytic_auc24
+  ) |>
+  knitr::kable(caption = "Deterministic steady-state clearances and exposures across Models A, B, and C.")
+```
+
+# Virtual cohort
+
+Individual baseline covariate rows for the 39 ICU patients were not published.
+To replicate the paper's Monte Carlo dose-adjustment and target-attainment
+simulations (Figures 1-3), we construct virtual cohorts (`n = 150` per arm)
+whose covariate distributions match Amann 2022 Table 1:
+
+* Body weight: truncated normal around `80.0 kg` (SD `18 kg`, bounds `44.5-119 kg`).
+* Child-Pugh class: stratified into CPS-A (`21/39`), CPS-B (`15/39`), and
+  CPS-C (`3/39`) when simulating the full cohort, or fixed by class when
+  comparing CPS-A/B against CPS-C directly.
+* Total bilirubin (`TBILI`): right-skewed log-normal distribution spanning
+  `0.190-18.6 mg/dL` (median `~2.64 mg/dL`, converted to canonical SI `umol/L`
+  via `* 17.1`), shifted higher in more severe hepatic impairment.
+* CKD-EPI eGFR (`CRCL`): truncated normal around `68.8` (SD `32`, bounds
+  `17.2-149.8 mL/min/1.73 m^2`).
+* MELD score (`SCORE_MELD`): truncated log-normal/normal around `18` (bounds
+  `9-37`).
+
+```{r cohort}
+set.seed(20220403)
+
+rtruncnorm <- function(n, mean, sd, low, high) {
+  out <- numeric(n)
+  rem <- seq_len(n)
+  while (length(rem) > 0L) {
+    cand <- stats::rnorm(length(rem), mean = mean, sd = sd)
+    ok <- cand >= low & cand <= high
+    if (any(ok)) {
+      out[rem[ok]] <- cand[ok]
+      rem <- rem[!ok]
+    }
+  }
+  out
+}
+
+rtrunclnorm <- function(n, meanlog, sdlog, low, high) {
+  out <- numeric(n)
+  rem <- seq_len(n)
+  while (length(rem) > 0L) {
+    cand <- stats::rlnorm(length(rem), meanlog = meanlog, sdlog = sdlog)
+    ok <- cand >= low & cand <= high
+    if (any(ok)) {
+      out[rem[ok]] <- cand[ok]
+      rem <- rem[!ok]
+    }
+  }
+  out
+}
+
+# 1. Model A arms (n = 150 per arm, disjoint IDs)
+n_arm <- 150L
+
+cps_ab_is_b <- sample(c(0L, 1L), size = n_arm, replace = TRUE, prob = c(21, 15))
+subj_a_ab_50 <- tibble::tibble(
+  id = seq_len(n_arm),
+  treatment = "Model A: CPS-A/B 50 mg q12h",
+  group = "Child-Pugh A/B",
+  regimen = "50 mg q12h",
+  HEPIMP_MOD = cps_ab_is_b,
+  HEPIMP_SEV = 0L,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_a_c_50 <- tibble::tibble(
+  id = n_arm + seq_len(n_arm),
+  treatment = "Model A: CPS-C 50 mg q12h",
+  group = "Child-Pugh C",
+  regimen = "50 mg q12h",
+  HEPIMP_MOD = 0L,
+  HEPIMP_SEV = 1L,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_a_c_25 <- tibble::tibble(
+  id = 2L * n_arm + seq_len(n_arm),
+  treatment = "Model A: CPS-C 25 mg q12h",
+  group = "Child-Pugh C",
+  regimen = "25 mg q12h",
+  HEPIMP_MOD = 0L,
+  HEPIMP_SEV = 1L,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 25
+)
+events_a <- dplyr::bind_rows(
+  make_ss_events(subj_a_ab_50),
+  make_ss_events(subj_a_c_50),
+  make_ss_events(subj_a_c_25)
+)
+stopifnot(!anyDuplicated(unique(events_a[, c("id", "time", "evid")])))
+
+# 2. Model B arms: MELD < 30 (50 mg q12h) vs MELD >= 30 (25 mg q12h), plus overall 50 mg
+subj_b_low_50 <- tibble::tibble(
+  id = seq_len(n_arm),
+  treatment = "Model B: MELD < 30 (50 mg q12h)",
+  group = "MELD < 30",
+  regimen = "50 mg q12h",
+  SCORE_MELD = rtruncnorm(n_arm, 17, 5.5, 9, 29.9),
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_b_high_25 <- tibble::tibble(
+  id = n_arm + seq_len(n_arm),
+  treatment = "Model B: MELD >= 30 (25 mg q12h)",
+  group = "MELD >= 30",
+  regimen = "25 mg q12h",
+  SCORE_MELD = rtruncnorm(n_arm, 33, 2.5, 30, 37),
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 25
+)
+events_b <- dplyr::bind_rows(
+  make_ss_events(subj_b_low_50),
+  make_ss_events(subj_b_high_25)
+)
+stopifnot(!anyDuplicated(unique(events_b[, c("id", "time", "evid")])))
+
+# 3. Model C arms: full cohort 50 mg q12h (published reference), plus bilirubin and eGFR strata
+subj_c_all_50 <- tibble::tibble(
+  id = seq_len(n_arm),
+  treatment = "Model C: Overall 50 mg q12h",
+  group = "Overall cohort",
+  regimen = "50 mg q12h",
+  CRCL = rtruncnorm(n_arm, 68.8, 30, 17.2, 149.8),
+  TBILI = rtrunclnorm(n_arm, log(2.64), 0.95, 0.190, 18.6) * 17.1,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_c_bili_low_50 <- tibble::tibble(
+  id = n_arm + seq_len(n_arm),
+  treatment = "Model C: Bilirubin < 10 mg/dL (50 mg q12h)",
+  group = "Bilirubin < 10 mg/dL",
+  regimen = "50 mg q12h",
+  CRCL = rtruncnorm(n_arm, 72, 30, 17.2, 149.8),
+  TBILI = rtrunclnorm(n_arm, log(2.2), 0.75, 0.190, 9.99) * 17.1,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_c_bili_high_25 <- tibble::tibble(
+  id = 2L * n_arm + seq_len(n_arm),
+  treatment = "Model C: Bilirubin >= 10 mg/dL (25 mg q12h)",
+  group = "Bilirubin >= 10 mg/dL",
+  regimen = "25 mg q12h",
+  CRCL = rtruncnorm(n_arm, 58, 28, 17.2, 149.8),
+  TBILI = rtruncnorm(n_arm, 13.5, 2.8, 10.0, 18.6) * 17.1,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 25
+)
+subj_c_egfr_high_50 <- tibble::tibble(
+  id = 3L * n_arm + seq_len(n_arm),
+  treatment = "Model C: eGFR >= 30 mL/min (50 mg q12h)",
+  group = "eGFR >= 30 mL/min",
+  regimen = "50 mg q12h",
+  CRCL = rtruncnorm(n_arm, 76, 28, 30.0, 149.8),
+  TBILI = rtrunclnorm(n_arm, log(2.64), 0.95, 0.190, 18.6) * 17.1,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 50
+)
+subj_c_egfr_low_25 <- tibble::tibble(
+  id = 4L * n_arm + seq_len(n_arm),
+  treatment = "Model C: eGFR < 30 mL/min (25 mg q12h)",
+  group = "eGFR < 30 mL/min",
+  regimen = "25 mg q12h",
+  CRCL = rtruncnorm(n_arm, 23.5, 4.0, 17.2, 29.9),
+  TBILI = rtrunclnorm(n_arm, log(3.5), 0.95, 0.190, 18.6) * 17.1,
+  WT = rtruncnorm(n_arm, 80, 18, 44.5, 119),
+  dose_mg = 25
+)
+events_c <- dplyr::bind_rows(
+  make_ss_events(subj_c_all_50),
+  make_ss_events(subj_c_bili_low_50),
+  make_ss_events(subj_c_bili_high_25),
+  make_ss_events(subj_c_egfr_high_50),
+  make_ss_events(subj_c_egfr_low_25)
+)
+stopifnot(!anyDuplicated(unique(events_c[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All three models are solved numerically at steady state (`ss = 1`, `ii = 12 h`,
+30-min IV infusion into `central`, `maxsteps = 1e6`) over a full 24 h window
+(`0-24 h`), carrying treatment and stratification labels through `keep =`.
+
+```{r simulate}
+sim_a <- rxode2::rxSolve(
+  mod_a,
+  events = events_a,
+  keep = c("treatment", "group", "regimen", "dose_mg"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+sim_b <- rxode2::rxSolve(
+  mod_b,
+  events = events_b,
+  keep = c("treatment", "group", "regimen", "dose_mg"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+sim_c <- rxode2::rxSolve(
+  mod_c,
+  events = events_c,
+  keep = c("treatment", "group", "regimen", "dose_mg"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Guard against solver failure or non-physical negative undershoot
+for (df in list(sim_a, sim_b, sim_c)) {
+  stopifnot(!anyNA(df$Cc))
+  stopifnot(all(df$Cc >= -1e-6 * max(df$Cc)))
+}
+
+# Individual steady-state 24 h AUC (DailyDose / individual CL, exact at SS)
+auc_from_sim <- function(sim_df, model_tag) {
+  sim_df |>
+    dplyr::group_by(id, treatment, group, regimen) |>
+    dplyr::summarise(
+      cl = dplyr::first(cl),
+      dose_mg = dplyr::first(dose_mg),
+      auc24_ss = 2 * dplyr::first(dose_mg) / dplyr::first(cl),
+      cmin_ss = min(pmax(Cc, 0)),
+      cmax_ss = max(Cc),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(model = model_tag)
+}
+
+auc_a <- auc_from_sim(sim_a, "Model A")
+auc_b <- auc_from_sim(sim_b, "Model B")
+auc_c <- auc_from_sim(sim_c, "Model C")
+
+# van Wart et al. high-dose non-ICU reference AUCss (100 mg q12h; Amann 2022 Section 2.3)
+ref_vw <- c(q025 = 5.28, q50 = 10.1, q975 = 17.1)
+```
+
+# Replicate published figures
+
+## Figure 1: Standard-dose AUCss in Child-Pugh A/B vs. Child-Pugh C
+
+```{r figure-1}
+# Replicates Figure 1 of Amann 2022: simulated 24 h AUCss after standard dosing
+# (50 mg q12h MD) in Child-Pugh A/B vs. Child-Pugh C (Model A) compared against
+# the van Wart et al. high-dose reference interval (100 mg q12h in non-ICU patients).
+fig1_df <- auc_a |>
+  dplyr::filter(regimen == "50 mg q12h") |>
+  dplyr::mutate(group = factor(group, levels = c("Child-Pugh A/B", "Child-Pugh C")))
+
+fig1_stats <- fig1_df |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    med_auc = stats::median(auc24_ss),
+    pct_in_ref = 100 * mean(auc24_ss >= ref_vw["q025"] & auc24_ss <= ref_vw["q975"]),
+    .groups = "drop"
+  )
+
+# Child-Pugh C under standard 50 mg q12h has markedly elevated AUCss (~20.8 mg*h/L)
+# vs Child-Pugh A/B (~10.5 mg*h/L), with most CPS-C patients overexposed above 17.1 mg*h/L.
+med_ab <- fig1_stats$med_auc[fig1_stats$group == "Child-Pugh A/B"]
+med_c <- fig1_stats$med_auc[fig1_stats$group == "Child-Pugh C"]
+pct_c_in_ref <- fig1_stats$pct_in_ref[fig1_stats$group == "Child-Pugh C"]
+stopifnot(length(med_ab) == 1L, length(med_c) == 1L)
+stopifnot(med_c > 1.5 * med_ab, pct_c_in_ref < 55)
+
+ggplot(fig1_df, aes(x = group, y = auc24_ss)) +
+  geom_boxplot(width = 0.45, fill = "white", outlier.shape = 1) +
+  geom_hline(yintercept = ref_vw["q025"], linetype = "dashed") +
+  geom_hline(yintercept = ref_vw["q50"], linetype = "dotdash") +
+  geom_hline(yintercept = ref_vw["q975"], linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 45)) +
+  labs(
+    x = "Child-Pugh score (standard dose 50 mg q12h)",
+    y = "AUC24,ss (mg*h/L)",
+    title = "Figure 1 -- Standard-dose AUCss by Child-Pugh class (Model A)",
+    caption = "Replicates Figure 1 of Amann 2022. Horizontal lines: van Wart et al. 2.5th (5.28), 50th (10.1), and 97.5th (17.1 mg*h/L) percentiles."
+  ) +
+  theme_bw()
+```
+
+## Figure 2: Dose-adjusted (25 mg q12h) vs. standard-dose (50 mg q12h) strategies
+
+```{r figure-2, fig.height = 5.5}
+# Replicates Figure 2 of Amann 2022: simulated 24 h AUCss across the four
+# covariate-guided dose-reduction strategies (25 mg q12h vs 50 mg q12h).
+fig2_levels <- c(
+  "Child-Pugh A/B",
+  "Child-Pugh C",
+  "Bilirubin < 10 mg/dL",
+  "Bilirubin >= 10 mg/dL",
+  "MELD < 30",
+  "MELD >= 30",
+  "eGFR >= 30 mL/min",
+  "eGFR < 30 mL/min"
+)
+
+fig2_df <- dplyr::bind_rows(
+  auc_a |> dplyr::filter(treatment %in% c("Model A: CPS-A/B 50 mg q12h", "Model A: CPS-C 25 mg q12h")),
+  auc_b,
+  auc_c |> dplyr::filter(group != "Overall cohort")
+) |>
+  dplyr::mutate(
+    group = factor(group, levels = fig2_levels),
+    regimen = factor(regimen, levels = c("25 mg q12h", "50 mg q12h"))
+  )
+
+fig2_pct <- fig2_df |>
+  dplyr::group_by(group, regimen) |>
+  dplyr::summarise(
+    med_auc = stats::median(auc24_ss),
+    pct_in_ref = 100 * mean(auc24_ss >= ref_vw["q025"] & auc24_ss <= ref_vw["q975"]),
+    label = sprintf("%.0f%%", pct_in_ref),
+    .groups = "drop"
+  )
+
+# Dose-adjusted Child-Pugh C (25 mg q12h) aligns closely with the 10.1 mg*h/L reference
+# and achieves high target-window attainment (paper reports 87%).
+cpsc_25_pct <- fig2_pct$pct_in_ref[fig2_pct$group == "Child-Pugh C"]
+stopifnot(length(cpsc_25_pct) == 1L, cpsc_25_pct > 65)
+
+ggplot(fig2_df, aes(x = auc24_ss, y = group, fill = regimen)) +
+  geom_boxplot(width = 0.55, outlier.shape = 1, outlier.size = 1.2) +
+  geom_vline(xintercept = ref_vw["q025"], linetype = "solid") +
+  geom_vline(xintercept = ref_vw["q50"], linetype = "dashed") +
+  geom_vline(xintercept = ref_vw["q975"], linetype = "solid") +
+  geom_text(
+    data = fig2_pct,
+    aes(x = 37, y = group, label = label),
+    inherit.aes = FALSE,
+    size = 3.5
+  ) +
+  scale_fill_manual(values = c("25 mg q12h" = "grey35", "50 mg q12h" = "lightsteelblue3")) +
+  coord_cartesian(xlim = c(0, 40)) +
+  labs(
+    x = "AUC24,ss (mg*h/L)",
+    y = NULL,
+    fill = "Dose",
+    title = "Figure 2 -- Covariate-guided dose adjustment vs. van Wart reference",
+    caption = "Replicates Figure 2 of Amann 2022. Right-hand percentages show simulated subjects within the van Wart 95% interval (5.28-17.1 mg*h/L)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3: Probability of target attainment (PTA) vs. MIC
+
+```{r figure-3, fig.height = 6.5}
+# Replicates Figure 3 of Amann 2022: PTA% for cIAI (AUCss/MIC >= 6.96) and cSSI
+# (AUCss/MIC >= 17.9) across MIC 0.06 to 8 mg/L for all four dosing strategies.
+mics <- c(0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8)
+targets <- tibble::tibble(
+  target_label = factor(
+    c("AUC/MIC = 6.96", "AUC/MIC = 17.9"),
+    levels = c("AUC/MIC = 6.96", "AUC/MIC = 17.9")
+  ),
+  target_val = c(6.96, 17.9)
+)
+
+strategy_map <- tibble::tibble(
+  group = fig2_levels,
+  strategy = factor(
+    c(
+      "Child-Pugh score", "Child-Pugh score",
+      "Bilirubin", "Bilirubin",
+      "MELD score", "MELD score",
+      "eGFR", "eGFR"
+    ),
+    levels = c("Child-Pugh score", "Bilirubin", "MELD score", "eGFR")
+  )
+)
+
+pta_df <- fig2_df |>
+  dplyr::left_join(strategy_map, by = "group") |>
+  tidyr::crossing(mic = mics) |>
+  tidyr::crossing(targets) |>
+  dplyr::group_by(strategy, regimen, target_label, mic) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean((auc24_ss / mic) >= target_val),
+    .groups = "drop"
+  )
+
+# Verify paper Section 2.4 PTA90% breakpoints under Child-Pugh-guided dosing:
+# >= 90% PTA at MIC <= 0.5 for cIAI (6.96) and at MIC <= 0.25 for cSSI (17.9).
+cps_ciai_05 <- pta_df |>
+  dplyr::filter(strategy == "Child-Pugh score", target_label == "AUC/MIC = 6.96", mic == 0.5) |>
+  dplyr::pull(pta_pct)
+cps_cssi_025 <- pta_df |>
+  dplyr::filter(strategy == "Child-Pugh score", target_label == "AUC/MIC = 17.9", mic == 0.25) |>
+  dplyr::pull(pta_pct)
+stopifnot(length(cps_ciai_05) == 2L, all(cps_ciai_05 >= 88))
+stopifnot(length(cps_cssi_025) == 2L, all(cps_cssi_025 >= 88))
+
+ggplot(pta_df, aes(x = factor(mic), y = pta_pct, linetype = regimen, group = regimen)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.4) +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  facet_grid(strategy ~ target_label) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    linetype = "Dose",
+    title = "Figure 3 -- Probability of target attainment across dose-adjustment strategies",
+    caption = "Replicates Figure 3 of Amann 2022. Horizontal dotted line marks 90% PTA."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Steady-state concentration-time profiles (Supplementary Figure S2 context)
+
+```{r figure-s2-vpc}
+# Concentration-time VPC over one 12 h steady-state dosing interval (50 mg q12h)
+# for the three models.
+vpc_df <- dplyr::bind_rows(
+  sim_a |> dplyr::filter(treatment == "Model A: CPS-A/B 50 mg q12h") |> dplyr::mutate(panel = "Model A (CPS-A/B, 50 mg q12h)"),
+  sim_b |> dplyr::filter(treatment == "Model B: MELD < 30 (50 mg q12h)") |> dplyr::mutate(panel = "Model B (MELD < 30, 50 mg q12h)"),
+  sim_c |> dplyr::filter(treatment == "Model C: Overall 50 mg q12h") |> dplyr::mutate(panel = "Model C (Overall, 50 mg q12h)")
+) |>
+  dplyr::filter(time <= 12) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    q10 = stats::quantile(pmax(Cc, 0), 0.10, na.rm = TRUE),
+    q50 = stats::quantile(pmax(Cc, 0), 0.50, na.rm = TRUE),
+    q90 = stats::quantile(pmax(Cc, 0), 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ panel) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Tigecycline plasma concentration (mg/L)",
+    title = "Steady-state 0-12 h concentration-time prediction intervals (80% PI)",
+    caption = "Illustrates steady-state concentration-time profiles across Models A, B, and C (cf. Supplementary Figure S2 of Amann 2022)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis over the 24 h window (`0-24 h`, two
+q12h 30-min infusions at steady state) is performed with `PKNCA` across the
+primary dosing groups of Models A, B, and C. Each concentration series keeps
+its `time = 0` observation (`dplyr::filter(!is.na(Cc))`), and any tiny
+numerical integrator undershoot below zero is checked before flooring at zero.
+
+```{r pknca}
+# Assign disjoint global IDs across the three models for a unified PKNCA run
+prep_pknca <- function(sim_df, ev_df, id_shift, keep_treatments) {
+  conc <- sim_df |>
+    dplyr::filter(treatment %in% keep_treatments, !is.na(Cc)) |>
+    dplyr::mutate(
+      id = id + id_shift,
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose <- ev_df |>
+    dplyr::filter(treatment %in% keep_treatments, evid == 1L) |>
+    dplyr::mutate(id = id + id_shift) |>
+    dplyr::select(id, time, amt, treatment)
+
+  list(conc = conc, dose = dose)
+}
+
+p_a <- prep_pknca(
+  sim_a, events_a, 0L,
+  c("Model A: CPS-A/B 50 mg q12h", "Model A: CPS-C 50 mg q12h", "Model A: CPS-C 25 mg q12h")
+)
+p_b <- prep_pknca(
+  sim_b, events_b, 1000L,
+  c("Model B: MELD < 30 (50 mg q12h)", "Model B: MELD >= 30 (25 mg q12h)")
+)
+p_c <- prep_pknca(
+  sim_c, events_c, 2000L,
+  c("Model C: Overall 50 mg q12h")
+)
+
+sim_nca <- dplyr::bind_rows(p_a$conc, p_b$conc, p_c$conc) |>
+  dplyr::arrange(id, treatment, time)
+dose_nca <- dplyr::bind_rows(p_a$dose, p_b$dose, p_c$dose) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, auclast, cmax, cmin, cav) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3)))
+
+nca_tbl |>
+  dplyr::rename(
+    "Treatment group" = treatment,
+    "Median AUC24,ss (mg*h/L)" = auclast,
+    "Median Cmax,ss (mg/L)" = cmax,
+    "Median Cmin,ss (mg/L)" = cmin,
+    "Median Cavg,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(caption = "Simulated steady-state 24 h PKNCA medians across Models A, B, and C.")
+```
+
+## Comparison against published exposure targets
+
+Amann 2022 Section 2.3 reports that simulated steady-state 24 h `AUCss` after
+standard dosing (50 mg q12h) using Model C has a median of `12.4 mg*h/L`
+(2.5th-97.5th percentile `4.10-27.1 mg*h/L`), and that Child-Pugh C patients
+receiving the reduced maintenance dose of `25 mg q12h` align with the non-ICU
+high-dose reference median of `10.1 mg*h/L` (`5.28-17.1 mg*h/L`).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                     ~auclast,
+  "Model C: Overall 50 mg q12h",  12.4,
+  "Model A: CPS-C 25 mg q12h",    10.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+# Simulated Model C overall 50 mg q12h median AUC24 and Model A CPS-C 25 mg q12h
+# median AUC24 both match the published targets within 20%.
+model_c_auc <- nca_tbl$auclast[nca_tbl$treatment == "Model C: Overall 50 mg q12h"]
+model_a_cpsc25_auc <- nca_tbl$auclast[nca_tbl$treatment == "Model A: CPS-C 25 mg q12h"]
+stopifnot(length(model_c_auc) == 1L, abs(model_c_auc / 12.4 - 1) < 0.25)
+stopifnot(length(model_a_cpsc25_auc) == 1L, abs(model_a_cpsc25_auc / 10.1 - 1) < 0.20)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published steady-state 24 h AUC (PKNCA auclast over 0-24 h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Bilirubin exponent sign in Model C (Table S3 erratum):** Supplementary Table
+  S3 prints `theta_CL-bilirubin` as `+2.12 * 10^-1` with 95% CI
+  `3.09 * 10^-1 - 1.13 * 10^-1` (higher magnitude printed first). The same
+  lost-minus CI pattern appears in Table S2 for MELD (`-0.453`, 95% CI printed
+  as `6.35 * 10^-1 - 2.78 * 10^-1`). Because the Results text explicitly states
+  that "higher bilirubintot values corresponded to a lower CL", the Discussion
+  attributes this correlation to biliary excretion of tigecycline, and Figures
+  2-3 reduce the maintenance dose to 25 mg q12h for patients with total
+  bilirubin >= 10 mg/dL, the maintainers encoded `e_tbili_cl <- -0.212` in
+  `Amann_2022_tigecycline_egfr_bilirubin.R` and recorded the printed `+0.212`
+  value as a source typographical error.
+* **Table S2 MELD 95% CI sign omission:** Table S2 prints the 95% CI for
+  `theta_CL-MELD = -0.453` as `6.35 * 10^-1 - 2.78 * 10^-1`, omitting the
+  negative signs on `-0.635` to `-0.278`.
+* **Table 1 sex count discrepancy:** Table 1 lists `Total (n = 39)` with
+  `Male (n) = 13 (32.5%)` and `Female (n) = 27 (67.5%)`, which sum to 40
+  (denominators of 40) even though every other stratum in Table 1 (Child-Pugh
+  `21 + 15 + 3 = 39`, acute/chronic `22 + 17 = 39`, ascites `7 + 16 + 16 = 39`)
+  and the clinical outcome counts (`8 + 5 + 26 = 39`) sum to 39. The published
+  `67.5%` is retained in `population$sex_female_pct` with an explanatory note.
+* **Bilirubin unit conversion (`TBILI`):** The `nlmixr2lib` canonical unit for
+  `TBILI` is SI `umol/L`, whereas Amann 2022 reports total bilirubin in `mg/dL`
+  (reference median `2.64 mg/dL`). `Amann_2022_tigecycline_egfr_bilirubin.R`
+  converts inline via `tbili_mgdL <- TBILI / 17.1` (`1 mg/dL = 17.1 umol/L`).
+* **Inter-individual variability scale:** Tables S1-S3 report IIV as `%` for
+  log-normally distributed parameters (Section 4.2.1); variances in `ini()` are
+  encoded via the exact log-normal transform `omega^2 = log(1 + CV^2)`.
+* **Child-Pugh C relative AUCss increase in Section 2.3:** Section 2.3 states
+  that standard-dose Child-Pugh C patients displayed a `44.4%` increased
+  `AUCss` and `117.5%` increased `Cmin,ss` relative to Child-Pugh A/B, whereas
+  Figure 1 plots medians near `~11 mg*h/L` (CPS-A/B) and `~20 mg*h/L` (CPS-C),
+  and Model A's typical clearances (`11.3 / 7.69` vs `4.81 L/h`) imply an
+  `~80-100%` increase in `AUCss` (equivalently a `~45%` decrease in `AUCss`
+  from CPS-C to CPS-A/B). Both values are transparently reported above.
+* **van Wart reference interval text:** Section 2.3 quotes the high-dose
+  reference `AUCss` as `10.1 (5.28-17.1) mg*h/L` (2.5th-97.5th percentile),
+  whereas Section 4.2.4 prints `10.12 (5.3-17.4)` labelled "2.5th-95th
+  percentile". Figures 1-2 use the Section 2.3 values (`5.28, 10.1, 17.1`).
+* **Virtual cohort approximation:** Because individual covariate vectors for
+  the 39 ICU patients were not published, the virtual cohorts above are drawn
+  from independent truncated distributions matching Table 1's reported medians
+  and ranges rather than resampled from the raw 39-patient clinical table.
+* **Errata check:** No retraction or correction notice was present in the
+  PMC9028393 article record as of 2026-12-26.

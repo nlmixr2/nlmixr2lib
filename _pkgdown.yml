@@ -15728,10 +15728,16 @@ navbar:
         href: articles/Su_2024_tigecycline.html
       - text: "Tigecycline (Yang 2021)"
         href: articles/Yang_2021_tigecycline.html
+      - text: "Tigecycline childpugh (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
+      - text: "Tigecycline egfr bilirubin (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
       - text: "Tigecycline invitro (Park 2026)"
         href: articles/Park_2026_tigecycline.html
       - text: "Tigecycline invitro media (Park 2026)"
         href: articles/Park_2026_tigecycline.html
+      - text: "Tigecycline meld (Amann 2022)"
+        href: articles/Amann_2022_tigecycline.html
       - text: "Tigecycline mouse pbpk (Park 2026)"
         href: articles/Park_2026_tigecycline_pbpk.html
       - text: "Tigecycline qsp (Park 2026b)"
@@ -17913,6 +17919,7 @@ articles:
   - articles/Alvarez_2022_hydroxychloroquine
   - articles/Alvariza_2025_phenobarbital_dog
   - articles/Amajor_2026_cefepime
+  - articles/Amann_2022_tigecycline
   - articles/Ambery_2015_batefenterol
   - articles/Ambros_2025_enrofloxacin_ciprofloxacin_goat
   - articles/Amice_2021_nicotine_pbpk

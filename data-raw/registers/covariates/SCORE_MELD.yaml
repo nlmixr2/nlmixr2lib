@@ -1,0 +1,26 @@
+names:
+- SCORE_MELD
+type: continuous
+scope: general
+units: (score)
+description: 'Model for End-Stage Liver Disease (MELD) score, a composite severity
+  index of liver and renal dysfunction derived from total serum bilirubin, international
+  normalized ratio (INR), and serum creatinine (original UNOS MELD formula: `3.78
+  * ln(bilirubin [mg/dL]) + 11.2 * ln(INR) + 9.57 * ln(creatinine [mg/dL]) + 6.43`;
+  integer score typically 6-40, higher values = worse hepatic/renal function and higher
+  short-term mortality risk).'
+source_aliases:
+- alias: MELD
+  note: '`MELD` -- used in `Amann_2022_tigecycline_meld.R` (cohort median 18, range
+    9-37; power effect on tigecycline clearance with exponent `-0.453`).'
+  from: bullet
+example_models: Amann_2022_tigecycline_meld.R
+notes: 'Reference: continuous; covariate effects typically normalised to a cohort
+  median (e.g., Amann 2022 centres on MELD = 18 via `(SCORE_MELD / 18)^e_score_meld_cl`).
+  Member of the `SCORE_<INSTRUMENT>` family (`SCORE_MMSE`, `SCORE_EASI`, `SCORE_MGADL`,
+  `SCORE_GCS`, `SCORE_NIHSS`, ...). Stores the original UNOS MELD score; if a future
+  paper uses the sodium-adjusted MELD-Na score, record the variant in `covariateData[[SCORE_MELD]]$notes`
+  or propose a sibling canonical if both enter one model. Baseline-versus-time-varying
+  status is documented per model in `covariateData[[SCORE_MELD]]$notes`.'
+gloss: canonical for Model for End-Stage Liver Disease (MELD) score
+section: Disease severity scores
