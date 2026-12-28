@@ -1,0 +1,541 @@
+---
+title: "HIV-1 subtype C viral decay on first-line ART (Shet 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 subtype C viral decay on first-line ART (Shet 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shet_2016_hiv1c_viral_decay"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shet_2016_hiv1c_viral_decay"))$description`
+* Article: <https://doi.org/10.1097/QAI.0000000000001101> (open access; PMC5172519)
+
+Shet, Nagaraja and Dixit analysed the decline of plasma HIV-1 RNA in Indian
+patients infected with HIV-1 subtype C who started first-line combination
+antiretroviral therapy (two nucleoside reverse transcriptase inhibitors plus
+one non-nucleoside reverse transcriptase inhibitor). They fitted a
+bi-exponential viral-decay model, derived from the standard target-cell
+model of Perelson et al. (1997), to each patient's viral loads and used the
+fits to estimate the lifespan of long-lived infected cells and the
+within-host basic reproductive ratio $R_0$ of HIV-1C. There is no
+pharmacokinetic layer: treatment is assumed to block new infections with
+constant, maximal efficacy from the first day of therapy.
+
+# Population
+
+Between 2010 and 2011, 257 HIV-1C-infected adults started ART at St John's
+Medical College, Bangalore (mean age 36.7 years, SD 8.2; 60% men; median
+baseline viral load 5.7 log10 copies/mL, IQR 5.3-6.1; median CD4+ T-cell count
+165 cells/mm^3, IQR 99-220). The modelling subset excluded patients with
+primary drug resistance (8), baseline CD4 < 100 cells/uL (66), undetectable
+viral load at week 4 (24), viral rebound (24) or < 95% pill-count adherence
+(19), leaving 116. Four of these had an estimated long-lived-cell lifespan
+above 180 days and were treated as outliers, leaving 112 for the summary
+statistics (Results, "Viral Load Decay During Treatment"). Viral load was
+measured at day 0 and weeks 4, 12 and 24, until the first value below the
+limit of detection (LOD, 150 copies/mL); 67 of the 112 were undetectable by
+week 12.
+
+# Model structure
+
+The full model of the paper (Equations 1-5) tracks target CD4+ T cells $T$,
+long-lived target cells $M$, productively infected cells $T^*$, long-lived
+infected cells $M^*$ and free virus $V$. With free virus in quasi-steady state
+(Equation 6),
+
+$$V = \frac{1}{c}\left(N\delta T^* + N\delta_M M^*\right),$$
+
+and maximal efficacy ($\varepsilon = \varepsilon_M \approx 1$) so that no new
+cells are infected, $T^* = T_0^* e^{-\delta t}$ and
+$M^* = M_0^* e^{-\delta_M t}$, which gives the fitted Equation 7:
+
+$$V(t) = A e^{-\delta t} + B e^{-\delta_M t}, \qquad A = \frac{N\delta T_0^*}{c},\quad B = \frac{N\delta_M M_0^*}{c}.$$
+
+The packaged model evaluates Equation 7 directly; it has no ODE states. The
+efficacy-scaled slopes $\varepsilon\delta$ and $\varepsilon_M\delta_M$ of the
+paper's sensitivity analysis (after Wein et al.) are kept as the fixed
+parameters `eps` and `eps_long_lived`, both 1. The model also returns the
+baseline infected-cell counts `infected0` ($T_0^*$) and `infected0_long_lived`
+($M_0^*$) in cells/uL, the baseline fraction of productively infected cells
+`frac_productive0` and the long-lived-cell lifespan `lifespan_long_lived`
+($1/\delta_M$, days), using $N$ = 50,000 virions/cell and $c$ = 23/day, the
+HIV-1B values the authors used. The full five-equation model was never solved
+or fitted in the paper and six of its constants are not given, so it is not
+packaged.
+
+## How the population parameters were obtained
+
+The authors fitted Equation 7 to each patient separately by nonlinear least
+squares (MATLAB `lsqcurvefit`) with $\delta$ fixed to 1/day, and printed every
+individual estimate in Supplemental Digital Content 6 (Table S6). They did not
+fit a population model, so the paper has no typical values, no
+between-subject covariance and no residual error. The maintainers summarised
+Table S6 in two stages: the typical values of $A$, $B$ and $\delta_M$ are the
+geometric means over the 112 non-outliers, and the between-subject covariance
+is the empirical covariance of their logarithms. The paper's own summary,
+$\delta_M$ = 0.030 +/- 0.014 /day (mean +/- SD), is an arithmetic mean; the
+geometric mean that the model uses is 0.0272 /day. A two-stage covariance also
+carries the estimation error of each individual fit, which was made from only
+3-4 viral loads, so it overstates the true between-patient variability.
+
+The full Table S6 is reproduced below so that every summary is recomputed in
+this article.
+
+```{r table-s6}
+# Supplemental Digital Content 6 (Table): PID, deltaM (1/day), A and B
+# (copies/mL), T0* and M0* (cells/uL), baseline CD4 (cells/uL), R0,
+# T0*/(T0*+M0*), and the outlier flag (asterisked PIDs in the table).
+s6 <- read.table(
+  header = FALSE,
+  col.names = c("pid", "delta_m", "a", "b", "t0s", "m0s", "cd4", "r0", "frac", "outlier"),
+  text = "
+  1003 0.0213 469714 894 0.216 0.019 113 9.2 0.92 0
+  1005 0.0205 159042 832 0.073 0.019 165 6.3 0.8 0
+  1010 0.0406 558222 4519 0.257 0.051 232 4.5 0.83 0
+  1011 0.0107 149911 368 0.069 0.016 161 6.5 0.81 0
+  1013 0.0172 172995 631 0.08 0.017 269 3.9 0.82 0
+  1014 0.0291 99138 1713 0.046 0.027 122 8.5 0.63 0
+  1015 0.0469 634126 20528 0.292 0.201 215 4.8 0.59 0
+  1017 0.0376 590258 3512 0.272 0.043 124 8.4 0.86 0
+  1018 0.0147 70453 1055 0.032 0.033 215 4.8 0.5 0
+  1020 0.0146 270973 507 0.125 0.016 123 8.5 0.89 0
+  1024 0.0109 53585 727 0.025 0.031 199 5.2 0.45 0
+  1025 0.0197 310301 1206 0.143 0.028 163 6.4 0.84 0
+  1027 0.0313 306052 3320 0.141 0.049 218 4.8 0.74 0
+  1032 0.0209 124427 3477 0.057 0.077 113 9.2 0.43 0
+  1037 0.029 29644 1706 0.014 0.027 195 5.3 0.34 0
+  1038 0.0307 262010 1962 0.121 0.029 202 5.1 0.8 0
+  1040 0.0146 659776 1453 0.303 0.046 150 6.9 0.87 0
+  1048 0.0386 294383 3827 0.135 0.046 134 7.8 0.75 0
+  1049 0.0632 9299935 32608 4.278 0.238 129 8.3 0.95 0
+  1050 0.0437 364350 10814 0.168 0.114 199 5.2 0.6 0
+  1053 0.0467 2183518 7537 1.004 0.074 195 5.4 0.93 0
+  1054 0.0311 754841 8403 0.347 0.124 265 3.9 0.74 0
+  1055 0.0182 7363366 1857 3.387 0.047 113 9.5 0.99 0
+  1056 0.0589 2147443 27950 0.988 0.218 181 5.8 0.82 0
+  1057 0.0239 151766 4592 0.07 0.088 129 8.1 0.44 0
+  1058 0.0383 3010658 15240 1.385 0.183 244 4.3 0.88 0
+  1059 0.0482 424470 8575 0.195 0.082 115 9.1 0.7 0
+  1061 0.0322 1000199 2234 0.46 0.032 161 6.5 0.94 0
+  1062 0.0351 353958 2831 0.163 0.037 177 5.9 0.81 0
+  1063 0.0248 384887 1198 0.177 0.022 153 6.8 0.89 0
+  1067 0.0383 720880 4982 0.332 0.06 369 2.8 0.85 0
+  1071 0.0029 287513 190 0.132 0.03 174 6 0.81 1
+  1072 0.0274 1596313 13159 0.734 0.221 191 5.5 0.77 0
+  1073 0.0374 2712865 4329 1.248 0.053 208 5 0.96 0
+  1076 0.0481 5677924 10934 2.612 0.105 206 5.1 0.96 0
+  1078 0.0382 9972053 27948 4.587 0.337 139 7.7 0.93 0
+  1079 0.0159 1655367 959 0.761 0.028 218 4.8 0.96 0
+  1082 0.021 2347861 6153 1.08 0.135 255 4.1 0.89 0
+  1083 0.0288 999078 3355 0.46 0.054 191 5.5 0.9 0
+  1087 0.042 2654278 5062 1.221 0.055 188 5.6 0.96 0
+  1088 0.0193 484611 4602 0.223 0.109 182 5.7 0.67 0
+  1089 0.0171 312302 1266 0.144 0.034 247 4.2 0.81 0
+  1093 0.0266 325968 1392 0.15 0.024 232 4.5 0.86 0
+  1095 0.0384 875063 5936 0.403 0.071 219 4.8 0.85 0
+  1099 0.0499 333348 15845 0.153 0.146 146 7.1 0.51 0
+  1101 0.0545 670426 19886 0.308 0.168 217 4.8 0.65 0
+  1103 0.0485 443330 8761 0.204 0.083 170 6.1 0.71 0
+  1107 0.0321 52255 2212 0.024 0.032 233 4.5 0.43 0
+  1110 0.0258 301215 1305 0.139 0.023 228 4.6 0.86 0
+  1113 0.0547 1451467 14691 0.668 0.124 204 5.1 0.84 0
+  1115 0.009 90326 318 0.042 0.016 235 4.4 0.72 0
+  1116 0.0198 528595 787 0.243 0.018 149 7 0.93 0
+  1117 0.039 649697 6805 0.299 0.08 134 7.8 0.79 0
+  1119 0.0274 3090241 1485 1.422 0.025 252 4.1 0.98 0
+  1120 0.0597 8017148 68012 3.688 0.524 381 2.8 0.88 0
+  1124 0.0331 523187 2410 0.241 0.033 250 4.2 0.88 0
+  1128 0.04 239655 4287 0.11 0.049 111 9.4 0.69 0
+  1131 0.0282 328124 1593 0.151 0.026 157 6.6 0.85 0
+  1134 0.0228 261074 1011 0.12 0.02 226 4.6 0.85 0
+  1136 0.0328 805979 2350 0.371 0.033 195 5.3 0.92 0
+  1137 0.029 3616951 3342 1.664 0.053 171 6.1 0.97 0
+  1139 0.0111 139025 378 0.064 0.016 231 4.5 0.8 0
+  1143 0.0211 1090780 1706 0.502 0.037 260 4 0.93 0
+  1145 0.0376 601355 3521 0.277 0.043 246 4.2 0.87 0
+  1146 0.0456 141166 6865 0.065 0.069 129 8.1 0.48 0
+  1147 0.0242 351525 1848 0.162 0.035 174 6 0.82 0
+  1148 0.0375 2735558 3482 1.258 0.043 164 6.4 0.97 0
+  1149 0.0659 2321887 55745 1.068 0.389 120 8.7 0.73 0
+  1152 0.0369 696801 3300 0.321 0.041 261 4 0.89 0
+  1155 0.0279 358915 1550 0.165 0.026 185 5.6 0.87 0
+  1157 0.0201 200298 803 0.092 0.018 106 9.8 0.83 0
+  1158 0.0257 992357 1286 0.456 0.023 303 3.4 0.95 0
+  1159 0.0154 89595 546 0.041 0.016 268 3.9 0.72 0
+  1160 0.0285 415449 1636 0.191 0.026 245 4.2 0.88 0
+  1162 0.011 1297742 3778 0.597 0.158 266 3.9 0.79 0
+  1302 0.0029 352703 190 0.162 0.03 219 4.7 0.84 1
+  1303 0.0252 354533 1237 0.163 0.023 250 4.2 0.88 0
+  1310 0.0412 2882144 14752 1.326 0.165 142 7.4 0.89 0
+  1315 0.0611 2977961 30602 1.37 0.23 167 6.3 0.86 0
+  1325 0.0116 2083349 394 0.958 0.016 250 4.2 0.98 0
+  1329 0.0223 419829 966 0.193 0.02 252 4.1 0.91 0
+  1340 0.0308 279594 1984 0.129 0.03 247 4.2 0.81 0
+  1356 0.0564 1964616 17072 0.904 0.139 230 4.5 0.87 0
+  1358 0.0331 456215 2410 0.21 0.033 241 4.3 0.86 0
+  1361 0.0365 590583 3187 0.272 0.04 151 6.9 0.87 0
+  1364 0.0448 1642881 13446 0.756 0.138 119 8.8 0.85 0
+  1365 0.0198 179629 852 0.083 0.02 177 5.9 0.81 0
+  1366 0.0482 2058077 10771 0.947 0.103 228 4.6 0.9 0
+  1371 0.0242 108875 1141 0.05 0.022 105 9.9 0.7 0
+  1372 0.0485 1148357 8732 0.528 0.083 195 5.3 0.86 0
+  1374 0.0301 1029747 1868 0.474 0.029 233 4.5 0.94 0
+  1376 0.0116 77573 394 0.036 0.016 427 2.4 0.7 0
+  1383 0.0212 216603 886 0.1 0.019 114 9.1 0.84 0
+  1387 0.0226 1454687 991 0.669 0.02 218 4.8 0.97 0
+  1390 0.0341 3156364 2622 1.452 0.035 343 3 0.98 0
+  1403 0.0099 310985 341 0.143 0.016 219 4.7 0.9 0
+  1404 0.0047 455125 221 0.209 0.022 218 4.8 0.91 1
+  1406 0.0426 2417122 5420 1.112 0.058 220 4.7 0.95 0
+  1407 0.0125 302145 426 0.139 0.016 252 4.1 0.9 0
+  1409 0.0237 605596 1091 0.279 0.021 229 4.5 0.93 0
+  1410 0.08 1878494 152486 0.864 0.877 201 5.2 0.5 0
+  1413 0.0163 435577 585 0.2 0.017 145 7.2 0.92 0
+  1420 0.0154 49537 752 0.023 0.023 222 4.7 0.5 0
+  1421 0.0053 126772 233 0.058 0.02 195 5.3 0.74 1
+  1422 0.0219 184656 938 0.085 0.02 254 4.1 0.81 0
+  1425 0.0345 555697 2708 0.256 0.036 186 5.6 0.88 0
+  1429 0.0113 16698 386 0.008 0.016 125 8.3 0.33 0
+  1430 0.0294 1190664 1767 0.548 0.028 240 4.3 0.95 0
+  1438 0.0086 169731 307 0.078 0.016 132 7.9 0.83 0
+  1442 0.0261 1654434 1330 0.761 0.023 133 7.9 0.97 0
+  1444 0.0221 649891 957 0.299 0.02 128 8.1 0.94 0
+  1449 0.0314 729341 2084 0.335 0.031 144 7.2 0.92 0
+  1452 0.0211 372977 878 0.172 0.019 227 4.6 0.9 0
+  1458 0.0366 775355 5702 0.357 0.072 155 6.7 0.83 0
+  1475 0.0133 61681 456 0.028 0.016 220 4.7 0.64 0
+  1476 0.0089 219652 1453 0.101 0.075 147 7.1 0.57 0
+"
+)
+stopifnot(nrow(s6) == 116, sum(s6$outlier) == 4)
+s6_ok <- s6[s6$outlier == 0, ]
+stopifnot(nrow(s6_ok) == 112)
+
+lmat <- cbind(log(s6_ok$a), log(s6_ok$b), log(s6_ok$delta_m))
+two_stage <- list(mean = exp(colMeans(lmat)), cov = cov(lmat))
+two_stage
+```
+
+The model's `ini()` block carries these values (rounded); the check below
+confirms the transcription.
+
+```{r ini-check}
+mod <- readModelDb("Shet_2016_hiv1c_viral_decay")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+om <- ui$omega
+stopifnot(
+  abs(exp(th[["lvirus0_productive"]]) / two_stage$mean[1] - 1) < 1e-3,
+  abs(exp(th[["lvirus0_long_lived"]]) / two_stage$mean[2] - 1) < 1e-3,
+  abs(exp(th[["ldelta_long_lived"]]) / two_stage$mean[3] - 1) < 1e-3,
+  max(abs(om - two_stage$cov) / abs(two_stage$cov)) < 1e-3
+)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Equation 7, $V = A e^{-\delta t} + B e^{-\delta_M t}$ | -- | Methods, "Viral Load Decline During Therapy", Eq 7 |
+| $A = N\delta T_0^*/c$, $B = N\delta_M M_0^*/c$ | -- | Methods, text under Eq 7 |
+| Quasi-steady-state virus, Eq 6 | -- | Methods, "Viral Load Decline During Therapy", Eq 6 |
+| `lvirus0_productive` ($A$) | 549,228 copies/mL | Table S6 column A, geometric mean of the 112 non-outliers (maintainers' summary) |
+| `lvirus0_long_lived` ($B$) | 2,641 copies/mL | Table S6 column B, geometric mean (maintainers' summary) |
+| `ldelta` ($\delta$) | 1 /day, fixed | Methods, "Model Fitting to Patient Data" (Refs 23-24) |
+| `ldelta_long_lived` ($\delta_M$) | 0.02716 /day | Table S6 column deltaM, geometric mean (maintainers' summary); Results print 0.030 +/- 0.014 /day |
+| `eps`, `eps_long_lived` | 1, fixed | Methods, "Viral Load Decline During Therapy"; Results, Wein et al. sensitivity analysis |
+| `n_burst` ($N$) | 50,000 virions/cell, fixed | Methods, "Basic Reproductive Ratio and Critical Efficacy" (Ref 26) |
+| `lkel_virus` ($c$) | 23 /day, fixed | Methods, "Basic Reproductive Ratio and Critical Efficacy" (Ref 27) |
+| `etalvirus0_productive + etalvirus0_long_lived + etaldelta_long_lived` | 3 x 3 block | Empirical covariance of the log estimates in Table S6 (maintainers' summary) |
+| `addSd_log10_viral_load` | 0, fixed | Not reported |
+| $R_0$ = CD4 in uninfected / $(\mathrm{CD4}_0 - T_0^*)$ | 1039 cells/uL | Methods and Results, "Basic Reproductive Ratio and Critical Efficacy" (Ref 30); computed in this article, not in the model |
+| $\varepsilon_c = 1 - 1/R_0$ | -- | Methods, Eq 9 |
+
+# Individual fits (Figure 1)
+
+Figure 1 of the paper shows the fits for patients 1024 and 1040. Their Table
+S6 estimates are passed to the model with the random effects zeroed.
+
+```{r fig1}
+mod_typ <- rxode2::zeroRe(mod)
+times <- sort(unique(c(seq(0, 10, by = 0.1), seq(10, 170, by = 1))))
+
+ind_params <- s6 |>
+  transmute(
+    id = seq_len(n()),
+    pid = pid,
+    lvirus0_productive = log(a),
+    lvirus0_long_lived = log(b),
+    ldelta_long_lived = log(delta_m)
+  )
+ev_ind <- tidyr::crossing(id = ind_params$id, time = times) |>
+  mutate(evid = 0)
+
+sim_ind <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ind,
+  params = ind_params |> select(-pid),
+  returnType = "data.frame"
+) |>
+  left_join(ind_params |> select(id, pid), by = "id")
+stopifnot(!anyNA(sim_ind$viral_load))
+
+fig1 <- sim_ind |> filter(pid %in% c(1024, 1040))
+ggplot(fig1, aes(time, viral_load)) +
+  geom_line() +
+  geom_hline(yintercept = 150, linetype = "dashed") +
+  scale_y_log10(limits = c(1, 1e7)) +
+  facet_wrap(~ paste("Patient", pid)) +
+  labs(x = "Time (days)", y = "HIV-1 RNA (copies/mL)")
+```
+
+*Replicates Figure 1 of Shet 2016 (model curves only; the observed viral
+loads are not tabulated in the paper). Dashed line: LOD, 150 copies/mL.*
+
+Read from Figure 1, patient 1024 starts near 5 x 10^4 copies/mL and patient
+1040 near 7 x 10^5 copies/mL, both reach 10^2-10^3 copies/mL by week 4 and
+meet the LOD at about day 168.
+
+```{r fig1-check}
+at_time <- function(d, tt) d$viral_load[which.min(abs(d$time - tt))]
+p1024 <- fig1[fig1$pid == 1024, ]
+p1040 <- fig1[fig1$pid == 1040, ]
+fig1_chk <- data.frame(
+  patient = c(1024, 1040),
+  v_day0 = c(at_time(p1024, 0), at_time(p1040, 0)),
+  v_day28 = c(at_time(p1024, 28), at_time(p1040, 28)),
+  v_day168 = c(at_time(p1024, 168), at_time(p1040, 168))
+)
+knitr::kable(fig1_chk, digits = 0)
+stopifnot(
+  abs(log10(fig1_chk$v_day0) - log10(c(5.4e4, 6.6e5))) < 0.1,
+  fig1_chk$v_day28 > 100, fig1_chk$v_day28 < 1500,
+  abs(log10(fig1_chk$v_day168) - log10(150)) < 0.3
+)
+```
+
+# Baseline infected cells, lifespan and $R_0$
+
+The derived outputs at $t = 0$ reproduce the $T_0^*$ and $M_0^*$ columns of
+Table S6, which are printed to three decimals. The two sides use the same
+estimates, so the only difference is the rounding in the table ($\delta_M$ is
+printed to four decimals and the cell counts to three).
+
+```{r derived}
+base_ind <- sim_ind |>
+  filter(time == 0) |>
+  left_join(s6, by = "pid")
+# T0* differs only by the 3-decimal rounding of the column (< 5e-4); M0* also
+# inherits the 4-decimal rounding of deltaM, which adds up to ~2e-4 more.
+stopifnot(
+  nrow(base_ind) == 116,
+  max(abs(base_ind$infected0 - base_ind$t0s)) < 6e-4,
+  max(abs(base_ind$infected0_long_lived - base_ind$m0s)) < 1e-3
+)
+
+# R0 = (CD4+ T-cell count in uninfected South Indians) / T0, with
+# T0 = baseline CD4 - T0* (Methods; 1039 cells/uL, Ref 30).
+base_ok <- base_ind |>
+  filter(outlier == 0) |>
+  mutate(
+    r0_model = 1039 / (cd4 - infected0),
+    epsc_model = 1 - 1 / r0_model,
+    pct_infected = 100 * infected0 / cd4
+  )
+stopifnot(max(abs(base_ok$r0_model - base_ok$r0)) < 0.06)
+
+q <- function(x) sprintf("%.2f (IQR %.2f-%.2f)", median(x), quantile(x, 0.25), quantile(x, 0.75))
+summary_tab <- data.frame(
+  Quantity = c(
+    "delta_M, mean +/- SD (1/day)",
+    "Lifespan of long-lived infected cells, median (days)",
+    "Productively infected fraction at baseline, mean",
+    "R0, median",
+    "Critical efficacy eps_c, median",
+    "Baseline CD4+ T cells infected, mean +/- SD (%)"
+  ),
+  Paper = c(
+    "0.030 +/- 0.014", "35 (IQR 26-49)", "~0.81", "5.3 (IQR 4.5-7.0)", "0.81",
+    "~0.3 +/- 0.5"
+  ),
+  Reproduced = c(
+    sprintf("%.3f +/- %.3f", mean(base_ok$delta_m), sd(base_ok$delta_m)),
+    q(base_ok$lifespan_long_lived),
+    sprintf("%.2f", mean(base_ok$frac_productive0)),
+    q(base_ok$r0_model),
+    sprintf("%.2f", median(base_ok$epsc_model)),
+    sprintf("%.2f +/- %.2f", mean(base_ok$pct_infected), sd(base_ok$pct_infected))
+  )
+)
+knitr::kable(summary_tab)
+stopifnot(
+  abs(mean(base_ok$delta_m) - 0.030) < 0.001,
+  abs(median(base_ok$lifespan_long_lived) - 35) < 1,
+  abs(mean(base_ok$frac_productive0) - 0.81) < 0.01,
+  abs(median(base_ok$r0_model) - 5.3) < 0.1,
+  abs(median(base_ok$epsc_model) - 0.81) < 0.01
+)
+```
+
+```{r fig2, fig.height = 4, fig.width = 3.5}
+ggplot(base_ok, aes(x = "HIV-1C", y = r0_model)) +
+  geom_boxplot(outlier.shape = NA, width = 0.4) +
+  geom_jitter(width = 0.1, alpha = 0.5) +
+  labs(x = NULL, y = "Basic reproductive ratio, R0")
+```
+
+*Replicates Figure 2 of Shet 2016: $R_0$ for the 112 non-outlier patients,
+computed from the model's baseline productively infected cells.*
+
+# Population simulation
+
+The stochastic simulation draws 200 virtual patients from the two-stage
+population. It is compared with the individual-fit predictions of the 112
+Table S6 patients (the patients' observed viral loads are not tabulated).
+
+```{r vpc}
+rxode2::rxSetSeed(2016)
+n_sub <- 200
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = rxode2::et(times),
+  nSub = n_sub,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_pop$viral_load))
+
+bands <- function(d, src) {
+  d |>
+    group_by(time) |>
+    summarise(
+      p05 = quantile(viral_load, 0.05),
+      p50 = median(viral_load),
+      p95 = quantile(viral_load, 0.95),
+      .groups = "drop"
+    ) |>
+    mutate(source = src)
+}
+vpc <- bind_rows(
+  bands(sim_pop, "Simulated population (n = 200)"),
+  bands(sim_ind |> filter(pid %in% s6_ok$pid), "Table S6 individual fits (n = 112)")
+)
+ggplot(vpc, aes(time, p50, colour = source, fill = source)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 150, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time since start of ART (days)", y = "HIV-1 RNA (copies/mL)",
+    colour = NULL, fill = NULL
+  ) +
+  theme(legend.position = "bottom")
+```
+
+*Median and 5th-95th percentiles of the viral load. Dashed line: LOD.*
+
+The simulated population is checked against the Table S6 individual fits at
+three points: the median baseline viral load (median of $A + B$, 5.72 log10
+copies/mL; the median of the whole cohort of 257 is 5.7), the median viral
+load at week 12 (day 84) and the share below the LOD at week 24 (day 168). The
+individual fits put 61% of the 112 below the LOD at week 12, close to the
+67/112 observed, but only because the patients who became undetectable were
+fitted through a last point set to the LOD itself: their predicted week-12
+viral loads sit at 150 copies/mL, so a below-LOD fraction at that visit is a
+knife-edge comparison and is not used. The median is compared instead.
+
+```{r vpc-check}
+pop_b <- sim_pop |> filter(time == 0)
+pop_w12 <- sim_pop |> filter(time == 84)
+pop_w24 <- sim_pop |> filter(time == 168)
+ind_w12 <- sim_ind |> filter(time == 84, pid %in% s6_ok$pid)
+ind_w24 <- sim_ind |> filter(time == 168, pid %in% s6_ok$pid)
+vpc_chk <- data.frame(
+  Quantity = c(
+    "Median baseline log10 viral load",
+    "Median delta_M (1/day)",
+    "Median log10 viral load at day 84",
+    "Fraction below LOD at day 84",
+    "Fraction below LOD at day 168"
+  ),
+  `Table S6` = c(
+    median(log10(s6_ok$a + s6_ok$b)),
+    median(s6_ok$delta_m),
+    median(ind_w12$log10_viral_load),
+    mean(ind_w12$viral_load < 150),
+    mean(ind_w24$viral_load < 150)
+  ),
+  Simulated = c(
+    median(pop_b$log10_viral_load),
+    median(pop_b$delta_long_lived),
+    median(pop_w12$log10_viral_load),
+    mean(pop_w12$viral_load < 150),
+    mean(pop_w24$viral_load < 150)
+  ),
+  check.names = FALSE
+)
+knitr::kable(vpc_chk, digits = 3)
+# Centre-of-distribution checks only; the tails of a 200-subject draw vary
+# across rxode2 builds. Row 4 is shown but not asserted (see text).
+stopifnot(
+  abs(vpc_chk$Simulated[1] - vpc_chk$`Table S6`[1]) < 0.25,
+  abs(log(vpc_chk$Simulated[2] / vpc_chk$`Table S6`[2])) < 0.2,
+  abs(vpc_chk$Simulated[3] - vpc_chk$`Table S6`[3]) < 0.35,
+  abs(vpc_chk$Simulated[5] - vpc_chk$`Table S6`[5]) < 0.1
+)
+```
+
+# NCA
+
+The model describes viral load, not drug concentrations, and has no dosing
+events, so a PKNCA analysis does not apply. The checks above (the `ini()`
+transcription, the derived $T_0^*$, $M_0^*$ and $R_0$ against Table S6 and the
+paper's printed summaries, and the population simulation) take its place.
+
+# Assumptions and deviations
+
+* **Population parameters are a two-stage summary.** The paper fitted
+  Equation 7 to each patient separately and printed no population model. The
+  typical values (geometric means) and the 3 x 3 log-scale covariance of $A$,
+  $B$ and $\delta_M$ were computed by the maintainers from the 112 non-outlier
+  rows of Table S6. The covariance includes the estimation error of each
+  3-4-point individual fit and therefore overstates the between-patient
+  variability. The paper's own summary of $\delta_M$ is the arithmetic mean
+  0.030 +/- 0.014 /day.
+* **Outliers.** The four patients with a lifespan above 180 days (PIDs 1071,
+  1302, 1404, 1421) are excluded from the summary, as in the paper.
+* **Residual error.** Not reported; `addSd_log10_viral_load` is fixed to 0.
+  The scale on which `lsqcurvefit` was minimised (linear or log viral load) is
+  not stated.
+* **Below-LOD data.** For patients who became undetectable by week 12, the
+  authors set the last point to the LOD (150 copies/mL), so their $\delta_M$ is
+  likely underestimated (Results). The model has no censoring.
+* **$\delta$ fixed.** The first-phase slope was fixed to 1/day because the
+  first viral load after baseline was at week 4. The paper reports that
+  $\delta$ = 0.5 or 1.5/day leaves $R_0$ unchanged.
+* **Efficacy.** `eps` and `eps_long_lived` are fixed to 1 (maximal efficacy
+  under > 95% adherence). In the paper's sensitivity analysis
+  ($\varepsilon = \varepsilon_M$ = 0.7) $\delta_M$ was re-estimated; setting
+  `eps_long_lived = 0.7` with the packaged $\delta_M$ changes the second-phase
+  slope and does not reproduce that re-fit.
+* **Full model not packaged.** Equations 1-5 need $\lambda$, $d_T$,
+  $\lambda_M$, $d_M$, $k_M$ and the uninfected-cell populations, none of which
+  is given, and were never solved in the paper. (Equation 2 as printed has
+  $d_M T$ where $d_M M$ is meant.)
+* **$R_0$ is not a model output.** It needs each patient's baseline CD4+
+  T-cell count and the healthy-population count (1039 cells/uL); it is
+  computed in this article from the model's `infected0`.
+* **Errata.** A literature check on 2026-12-28 (Europe PMC) found no erratum
+  or correction for this article.
