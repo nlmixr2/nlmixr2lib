@@ -1,0 +1,699 @@
+---
+title: "Oncology population physiology (Cheeti 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oncology population physiology (Cheeti 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Cheeti_2013_oncology_physiology"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/bdd.1830>\n")
+```
+
+Cheeti et al. (2013) is not a drug-specific PK model. It is the **system-parameter
+(population physiology) layer** for an adult oncology virtual population built for
+whole-body physiologically based pharmacokinetic (PBPK) modeling in Simcyp v10.0.
+Patients with cancer differ systematically from healthy volunteers: they are older,
+have lower serum albumin and hematocrit, and have markedly elevated alpha-1-acid
+glycoprotein (AAG), all of which alter plasma protein binding and clearance of
+anticancer agents.
+
+The packaged model therefore has no drug, no dose, no compartments, and no ODEs.
+Every output is an algebraic function of sex (`SEXF`) and the `rxode2` `time`
+variable, which the model interprets as **chronological age in years** (valid over
+23 to 92 years). The drug-level PBPK verification runs in Cheeti et al. (2013)
+(7.5 mg oral midazolam and 1200 mg oral saquinavir) used proprietary built-in
+Simcyp v10.0 compound files and whole-body PBPK equations that are not published in
+the paper, so only the oncology system-physiology layer is packaged here.
+
+```{r description, echo = FALSE, results = "asis"}
+cat("> ", ui$description, "\n", sep = "")
+```
+
+# Population
+
+The oncology database pooled baseline demographic and clinical laboratory data from
+**2,597 adult patients with cancer** across **21 historical Genentech clinical
+trials** (Table 1 of Cheeti et al., 2013): **1,279 males** and **1,318 females**
+(observed proportion female = 0.51). By trial phase, 29% of patients came from
+Phase I (388 male, 359 female), 30% from Phase II (224 male, 549 female), and 41%
+from Phase III (667 male, 410 female). Disease types comprised non-small cell lung
+cancer (NSCLC; 703 male, 448 female), metastatic breast cancer (MBC; 352 female),
+and other solid/hematologic malignancies (576 male, 518 female).
+
+Age (range 23 to 92 years; observed peak at 63 years in both sexes), height, and
+body weight were available for all 2,597 patients. Baseline laboratory data were
+available in 99% of patients for serum albumin (1,260 male, 1,304 female; range 3
+to 50 g/L), 41% for AAG (677 male, 399 female; range 0.3 to 4 g/L), and 28% for
+hematocrit (309 male, 409 female; range 25% to 45%).
+
+The same metadata are stored programmatically in `readModelDb("Cheeti_2013_oncology_physiology")()$population`.
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  dplyr::filter(Field %in% c(
+    "species", "n_subjects", "n_studies", "n_male", "n_female",
+    "sex_female_pct", "age_range", "ref_body_weight", "lab_availability"
+  )) |>
+  knitr::kable(caption = "Population metadata carried in the model file (Cheeti 2013 Tables 1 and 2).")
+```
+
+# Source trace
+
+All demographic regressions were fitted separately by sex using nonlinear regression
+in SigmaPlot v10.0, while AAG and hematocrit were summarized directly as observed
+means and %CVs (Methods, p. 143; Table 2, p. 145). **No standard errors, RSEs, or
+confidence intervals are reported for any parameter**, so every entry in `ini()` is
+wrapped in `fixed()`.
+
+| Output (units) | Source equation / table | Functional form |
+|---|---|---|
+| `age_pdf` (1/year) | Eq. (1), p. 143; Table 2, p. 145 | Weibull 2-parameter density: `(a/b) * (age/b)^(a - 1) * exp(-(age/b)^a)` |
+| `ht` (cm) | Eq. (2), p. 143; Table 2, p. 145 | Quadratic in age: `(y0 + a*age + b*age^2) * exp(etaht)` |
+| `wt` (kg) | Eq. (3), p. 143; Table 2, p. 145 | Exponential in height: `exp(x0 + a*ht) * exp(etawt)` (Table 2 intercept `x0`, slope `a`) |
+| `bmi` (kg/m^2) | Derived (Eq. 4 input) | `wt / (ht / 100)^2` |
+| `hsa` (g/L) | Eq. (4), p. 143; Table 2, p. 145 | 3D plane in age and BMI: `y0 + a*age + b*bmi` (no residual CV in Table 2) |
+| `agp` (g/L) | Methods, p. 143; Table 2, p. 145 | Sex-specific mean with lognormal CV: `mean * exp(etaagp)` |
+| `hct` (%) | Methods, p. 143; Table 2, p. 145 | Sex-specific mean with lognormal CV: `mean * exp(etahct)` |
+
+The per-parameter source location is recorded as an in-file trailing comment beside
+each `ini()` line in `inst/modeldb/endogenous/Cheeti_2013_oncology_physiology.R`.
+The tables below extract all fixed parameters and virtual-population variances
+directly from the packaged model.
+
+```{r ini-table, echo = FALSE}
+ini <- ui$iniDf
+ini |>
+  dplyr::filter(is.na(neta1)) |>
+  dplyr::transmute(
+    Parameter = name,
+    Value = signif(est, 6),
+    Fixed = ifelse(fix, "yes", "no"),
+    Label = label
+  ) |>
+  knitr::kable(caption = "Structural parameters as packaged (all fixed; Cheeti 2013 Table 2).")
+```
+
+```{r omega-table, echo = FALSE}
+ini |>
+  dplyr::filter(!is.na(neta1), neta1 == neta2) |>
+  dplyr::transmute(
+    Eta = name,
+    Variance = signif(est, 6),
+    "Implied CV (%)" = round(100 * sqrt(exp(est) - 1), 1),
+    Fixed = ifelse(fix, "yes", "no")
+  ) |>
+  knitr::kable(
+    align = c("l", "r", "r", "l"),
+    caption = "Virtual-population variances encoded as fixed lognormal etas (omega^2 = log(1 + CV^2); Cheeti 2013 Table 2)."
+  )
+```
+
+## Dimensional analysis
+
+Every equation in `model()` is algebraically consistent in its declared units:
+
+| Quantity / term | Unit | Verification |
+|---|---|---|
+| `time` (`age`) | year | Chronological age (valid 23 to 92 years). |
+| `age_pdf` | 1/year | `(unitless / year) * (year / year)^(unitless) * exp(-(year / year)^unitless)` = `1/year`. |
+| `tv_ht`, `ht` | cm | `cm + (cm/year)*year + (cm/year^2)*year^2` = `cm`; multiplied by dimensionless `exp(etaht)`. |
+| `tv_wt`, `wt` | kg | `wt_x0` (unitless) + `wt_a` (`1/cm`) * `ht` (`cm`) is dimensionless inside `exp(...)`; returns `kg` per Table 2. |
+| `tv_bmi`, `bmi` | kg/m^2 | `wt` (`kg`) / (`ht` (`cm`) / `100` (`cm/m`))^2 = `kg/m^2`. |
+| `tv_hsa`, `hsa` | g/L | `g/L + (g/L/year)*year + (g*m^2/L/kg)*(kg/m^2)` = `g/L`. |
+| `tv_agp`, `agp` | g/L | `g/L` multiplied by dimensionless `exp(etaagp)`. |
+| `tv_hct`, `hct` | % | `%` multiplied by dimensionless `exp(etahct)`. |
+
+# Virtual cohort and simulation
+
+Solving requires only an observation grid with `time` = chronological age in years
+and the binary sex covariate `SEXF` (`0 = male`, `1 = female`). Two solves are run:
+
+1. **Deterministic typical-value trajectories** across ages 23 to 92 years (`omega = NA`),
+   one male and one female profile.
+2. **Virtual oncology cohort** of 400 patients (**200 males** and **200 females**,
+   within the 200-per-arm cap), each assigned a single chronological age drawn from
+   the sex-specific Weibull distribution of Equation (1) truncated to the observed
+   23 to 92 year span (Table 2).
+
+```{r simulate}
+mod <- readModelDb("Cheeti_2013_oncology_physiology")
+
+# 1. Deterministic typical-value trajectories across 23 to 92 years by sex.
+ages_grid <- seq(23, 92, by = 0.5)
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = ages_grid, evid = 0L, SEXF = 0L),
+  tibble::tibble(id = 2L, time = ages_grid, evid = 0L, SEXF = 1L)
+)
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+sim_typ <- rxode2::rxSolve(
+  mod, events = ev_typ, omega = NA, keep = "SEXF", returnType = "data.frame"
+) |>
+  dplyr::mutate(sex = ifelse(SEXF == 1, "Females", "Males"))
+
+# 2. Virtual cohort: 200 males (id 1..200) and 200 females (id 201..400).
+# Truncated Weibull age sampling via exact inverse-CDF transform over [23, 92].
+rweibull_trunc <- function(n, shape, scale, lo = 23, hi = 92) {
+  p_lo <- stats::pweibull(lo, shape = shape, scale = scale)
+  p_hi <- stats::pweibull(hi, shape = shape, scale = scale)
+  u <- stats::runif(n, min = p_lo, max = p_hi)
+  stats::qweibull(u, shape = shape, scale = scale)
+}
+
+# Note: set.seed() seeds R's RNG for the age draws; rxode2 partitions eta draws
+# per solver thread, so downstream stochastic checks use wide, thread-safe bounds.
+set.seed(20130226)
+n_per_sex <- 200L
+ev_pop <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_len(n_per_sex),
+    time = rweibull_trunc(n_per_sex, shape = 9.63, scale = 65.1),
+    evid = 0L,
+    SEXF = 0L
+  ),
+  tibble::tibble(
+    id = n_per_sex + seq_len(n_per_sex),
+    time = rweibull_trunc(n_per_sex, shape = 8.22, scale = 62.3),
+    evid = 0L,
+    SEXF = 1L
+  )
+)
+stopifnot(!anyDuplicated(ev_pop[, c("id", "time", "evid")]))
+
+sim_pop <- rxode2::rxSolve(
+  mod, events = ev_pop, keep = "SEXF", returnType = "data.frame"
+) |>
+  dplyr::mutate(sex = ifelse(SEXF == 1, "Females", "Males"))
+
+stopifnot(
+  nrow(sim_pop) == 2L * n_per_sex,
+  all(is.finite(sim_pop$ht)),
+  all(is.finite(sim_pop$wt)),
+  all(is.finite(sim_pop$bmi)),
+  all(is.finite(sim_pop$hsa)),
+  all(is.finite(sim_pop$agp)),
+  all(is.finite(sim_pop$hct)),
+  all(sim_pop$ht > 0),
+  all(sim_pop$wt > 0),
+  all(sim_pop$agp > 0),
+  all(sim_pop$hct > 0)
+)
+```
+
+# Validation 1: analytical identities and published distribution peaks
+
+The deterministic outputs of `model()` are checked against independent closed-form
+evaluations of Equations (1) to (4) and against the published distribution peaks
+reported in Cheeti et al. (2013) Results (p. 144).
+
+```{r val-identities}
+# 1a. Closed-form agreement across the full 23-92 year grid for both sexes.
+chk_eq <- sim_typ |>
+  dplyr::mutate(
+    ref_pdf = ifelse(
+      SEXF == 1,
+      stats::dweibull(time, shape = 8.22, scale = 62.3),
+      stats::dweibull(time, shape = 9.63, scale = 65.1)
+    ),
+    ref_ht = ifelse(
+      SEXF == 1,
+      163 + 0.0915 * time - 0.0019 * time^2,
+      193 - 0.512 * time + 0.00333 * time^2
+    ),
+    ref_wt = ifelse(
+      SEXF == 1,
+      exp(2.55 + 0.0104 * ref_ht),
+      exp(1.86 + 0.0142 * ref_ht)
+    ),
+    ref_bmi = ref_wt / (ref_ht / 100)^2,
+    ref_hsa = ifelse(
+      SEXF == 1,
+      40.9 - 0.0499 * time + 0.0219 * ref_bmi,
+      39.5 - 0.0568 * time + 0.0846 * ref_bmi
+    ),
+    ref_agp = ifelse(SEXF == 1, 1.38, 1.47),
+    ref_hct = ifelse(SEXF == 1, 35.8, 37.7)
+  )
+
+max_err <- c(
+  age_pdf = max(abs(chk_eq$age_pdf - chk_eq$ref_pdf)),
+  ht = max(abs(chk_eq$tv_ht - chk_eq$ref_ht)),
+  wt = max(abs(chk_eq$tv_wt - chk_eq$ref_wt)),
+  bmi = max(abs(chk_eq$tv_bmi - chk_eq$ref_bmi)),
+  hsa = max(abs(chk_eq$tv_hsa - chk_eq$ref_hsa)),
+  agp = max(abs(chk_eq$tv_agp - chk_eq$ref_agp)),
+  hct = max(abs(chk_eq$tv_hct - chk_eq$ref_hct))
+)
+stopifnot(all(max_err < 1e-10))
+
+# 1b. Weibull age probability density integrates to ~1 over [23, 92] years.
+area_m <- sum(diff(ages_grid) * (head(sim_typ$age_pdf[sim_typ$SEXF == 0], -1) +
+                                   tail(sim_typ$age_pdf[sim_typ$SEXF == 0], -1)) / 2)
+area_f <- sum(diff(ages_grid) * (head(sim_typ$age_pdf[sim_typ$SEXF == 1], -1) +
+                                   tail(sim_typ$age_pdf[sim_typ$SEXF == 1], -1)) / 2)
+stopifnot(abs(area_m - 1) < 0.005, abs(area_f - 1) < 0.005)
+
+# 1c. Compare analytical modes / typical values at age 60 against published peaks (Results, p. 144).
+mode_m <- 65.1 * ((9.63 - 1) / 9.63)^(1 / 9.63)
+mode_f <- 62.3 * ((8.22 - 1) / 8.22)^(1 / 8.22)
+row_m60 <- sim_typ |> dplyr::filter(SEXF == 0, abs(time - 60) < 1e-9)
+row_f60 <- sim_typ |> dplyr::filter(SEXF == 1, abs(time - 60) < 1e-9)
+stopifnot(nrow(row_m60) == 1L, nrow(row_f60) == 1L)
+
+peaks_tab <- tibble::tribble(
+  ~Characteristic, ~Sex, ~Published_peak, ~Model_typical, ~Source,
+  "Age (years)", "Male", 64.0, round(mode_m, 2), "Results p. 144 (Pred_Pt. peak); Weibull mode",
+  "Age (years)", "Female", 62.0, round(mode_f, 2), "Results p. 144 (Pred_Pt. peak); Weibull mode",
+  "Albumin (g/L)", "Male", 38.0, round(row_m60$tv_hsa, 2), "Results p. 144 (Pred_Pt. peak); typical at age 60",
+  "Albumin (g/L)", "Female", 38.0, round(row_f60$tv_hsa, 2), "Results p. 144 (Pred_Pt. peak); typical at age 60",
+  "AAG (g/L)", "Male", 1.60, round(row_m60$tv_agp, 2), "Results p. 144 (Pred_Pt. peak); Table 2 mean 1.47",
+  "AAG (g/L)", "Female", 1.40, round(row_f60$tv_agp, 2), "Results p. 144 (Pred_Pt. peak); Table 2 mean 1.38",
+  "Hematocrit (%)", "Male", 37.0, round(row_m60$tv_hct, 2), "Results p. 144 (Pred_Pt. peak); Table 2 mean 37.7",
+  "Hematocrit (%)", "Female", 35.0, round(row_f60$tv_hct, 2), "Results p. 144 (Pred_Pt. peak); Table 2 mean 35.8"
+) |>
+  dplyr::mutate(pct_diff = 100 * (Model_typical - Published_peak) / Published_peak)
+
+peaks_tab |>
+  dplyr::rename(
+    "Published Simcyp peak" = Published_peak,
+    "Model typical / mode" = Model_typical,
+    "Difference (%)" = pct_diff
+  ) |>
+  dplyr::mutate(`Difference (%)` = sprintf("%+.1f", `Difference (%)`)) |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "l", "r"),
+    caption = "Packaged model modes and typical values vs Simcyp oncology profile peaks reported in Cheeti 2013 Results (p. 144)."
+  )
+
+stopifnot(nrow(peaks_tab) == 8L, all(abs(peaks_tab$pct_diff) < 10))
+```
+
+All eight model modes and typical values agree with the published Simcyp oncology
+profile peaks to within 8.1% (and within 1.9% for age, albumin, and hematocrit).
+The modest -8.1% difference for male AAG compares the exact Table 2 mean (1.47 g/L)
+against a binned 500-subject histogram peak (1.6 g/L in Figure 5c).
+
+# Validation 2: Equation (3) intercept-slope symbol verification
+
+On page 143, Equation (3) is printed as `f = exp(a + x * x0)`, whereas Table 2
+(page 145) explicitly labels `x0` as the **intercept** (`1.86` male, `2.55` female)
+and `a` as the **slope** (`0.0142` male, `0.0104` female). Evaluating both forms at
+a typical height (175 cm male, 162 cm female) settles the intended formula:
+
+```{r val-eq3}
+eq3_check <- tibble::tibble(
+  Sex = c("Male (175 cm)", "Female (162 cm)"),
+  "Table 2 form: exp(x0 + a * ht) [kg]" = c(
+    round(exp(1.86 + 0.0142 * 175), 1),
+    round(exp(2.55 + 0.0104 * 162), 1)
+  ),
+  "Literal p. 143 form: exp(a + x0 * ht) [kg]" = c(
+    sprintf("%.2e", exp(0.0142 + 1.86 * 175)),
+    sprintf("%.2e", exp(0.0104 + 2.55 * 162))
+  )
+)
+knitr::kable(
+  eq3_check,
+  align = c("l", "r", "r"),
+  caption = "Verification of Equation (3) parameterization against physiological body weight and Figure 2c-d."
+)
+stopifnot(
+  abs(exp(1.86 + 0.0142 * 175) - 77.1) < 0.2,
+  abs(exp(2.55 + 0.0104 * 162) - 69.0) < 0.2
+)
+```
+
+The Table 2 form `exp(x0 + a * ht)` yields 77.1 kg for a 175 cm male and 69.0 kg
+for a 162 cm female, matching Figure 2c-d exactly, whereas the literal `exp(a + x0 * ht)`
+form overflows above `10^140` kg. The packaged model therefore uses `exp(wt_x0 + wt_a * ht)`.
+
+# Validation 3: qualitative claims and directional trends
+
+```{r val-qualitative}
+m_typ <- sim_typ |> dplyr::filter(SEXF == 0) |> dplyr::arrange(time)
+f_typ <- sim_typ |> dplyr::filter(SEXF == 1) |> dplyr::arrange(time)
+
+qual <- tibble::tribble(
+  ~Claim, ~Source, ~Holds,
+  "Male height decreases from young adulthood (25 yr) to older age (75 yr)",
+  "Figure 2a, Table 2",
+  m_typ$tv_ht[which.min(abs(m_typ$time - 75))] < m_typ$tv_ht[which.min(abs(m_typ$time - 25))],
+
+  "Female height decreases monotonically from 25 to 92 years",
+  "Figure 2b, Table 2",
+  all(diff(f_typ$tv_ht[f_typ$time >= 25]) < 0),
+
+  "Males are taller than females across all adult ages (23-92 yr)",
+  "Figure 2a-b",
+  all(m_typ$tv_ht > f_typ$tv_ht),
+
+  "Body weight increases strictly with height in both sexes (positive log-slope a)",
+  "Figure 2c-d, Table 2",
+  (0.0142 > 0) && (0.0104 > 0),
+
+  "Serum albumin increases with BMI in both male and female cancer patients",
+  "Results p. 144, Figure 3c-d",
+  (0.0846 > 0) && (0.0219 > 0),
+
+  "Serum albumin decreases with age in both male and female cancer patients",
+  "Results p. 144, Figure 3e-f",
+  (-0.0568 < 0) && (-0.0499 < 0),
+
+  "Typical oncology hematocrit is higher in males than in females (37.7% vs 35.8%)",
+  "Table 2, Figure 5e-f",
+  m_typ$tv_hct[1] > f_typ$tv_hct[1],
+
+  "Typical oncology AAG is higher in males than in females (1.47 vs 1.38 g/L)",
+  "Table 2, Figure 5c-d",
+  m_typ$tv_agp[1] > f_typ$tv_agp[1]
+)
+
+qual |>
+  dplyr::mutate(Status = ifelse(Holds, "holds", "FAILS")) |>
+  dplyr::select(Claim, Source, Status) |>
+  knitr::kable(caption = "Qualitative trends reported in Cheeti 2013 checked against the packaged model.")
+
+stopifnot(nrow(qual) == 8L, all(qual$Holds))
+```
+
+# Validation 4: virtual-population variability recovery
+
+For each sex (200 simulated subjects), the empirical coefficients of variation of
+height (normalized by `tv_ht`), weight conditioned on individual height
+(`wt / exp(wt_x0 + wt_a * ht)`), AAG, and hematocrit are compared against Table 2.
+At `n = 200`, the relative standard error of an empirical CV is approximately 5-6%,
+so a 30% relative tolerance admits normal Monte Carlo sampling variation across
+solver thread counts while catching any mis-encoded variance.
+
+```{r val-variability}
+cv_fn <- function(x) stats::sd(x) / mean(x)
+
+cv_check <- sim_pop |>
+  dplyr::mutate(
+    ht_rel = ht / tv_ht,
+    wt_cond_rel = wt / exp(ifelse(SEXF == 1, 2.55 + 0.0104 * ht, 1.86 + 0.0142 * ht))
+  ) |>
+  dplyr::group_by(sex) |>
+  dplyr::summarise(
+    ht_emp = cv_fn(ht_rel),
+    wt_emp = cv_fn(wt_cond_rel),
+    agp_emp = cv_fn(agp),
+    hct_emp = cv_fn(hct),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-sex, names_to = "metric", values_to = "empirical_cv") |>
+  dplyr::mutate(
+    Parameter = dplyr::case_when(
+      metric == "ht_emp" ~ "Height vs age",
+      metric == "wt_emp" ~ "Weight vs height (conditional)",
+      metric == "agp_emp" ~ "AAG",
+      metric == "hct_emp" ~ "Hematocrit"
+    ),
+    stated_cv = dplyr::case_when(
+      metric == "ht_emp" ~ 0.039,
+      metric == "wt_emp" & sex == "Males" ~ 0.150,
+      metric == "wt_emp" & sex == "Females" ~ 0.188,
+      metric == "agp_emp" & sex == "Males" ~ 0.340,
+      metric == "agp_emp" & sex == "Females" ~ 0.380,
+      metric == "hct_emp" & sex == "Males" ~ 0.130,
+      metric == "hct_emp" & sex == "Females" ~ 0.110
+    ),
+    pct_diff = 100 * (empirical_cv - stated_cv) / stated_cv
+  )
+
+cv_check |>
+  dplyr::transmute(
+    Sex = sex,
+    Parameter = Parameter,
+    "Stated CV (%)" = sprintf("%.1f", 100 * stated_cv),
+    "Empirical CV (n = 200)" = sprintf("%.1f", 100 * empirical_cv),
+    "Difference (%)" = sprintf("%+.1f", pct_diff)
+  ) |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "r"),
+    caption = "Stated vs empirical coefficients of variation in the 400-patient virtual oncology cohort (200 per sex)."
+  )
+
+# Observed relative differences across 1/2/4 threads stay well inside +/- 15%;
+# a +/- 30% bound (~5 SE at n = 200) stays thread-safe while catching any variance
+# transcription error (e.g. CV pasted directly as omega^2).
+stopifnot(nrow(cv_check) == 8L, all(abs(cv_check$pct_diff) < 30))
+```
+
+# Replicate published figures
+
+## Figure 2: height vs age and body weight vs height
+
+```{r figure-2, fig.width = 8, fig.height = 6.5}
+ht_grid <- tibble::tibble(
+  ht_seq = rep(seq(120, 210, by = 1), 2),
+  sex = rep(c("Males", "Females"), each = 91)
+) |>
+  dplyr::mutate(
+    wt_pred = ifelse(
+      sex == "Males",
+      exp(1.86 + 0.0142 * ht_seq),
+      exp(2.55 + 0.0104 * ht_seq)
+    )
+  )
+
+p2_ht <- ggplot(sim_pop, aes(x = time, y = ht)) +
+  geom_point(shape = 21, alpha = 0.45, size = 1.4, colour = "grey30", fill = "white") +
+  geom_line(data = sim_typ, aes(x = time, y = tv_ht), linewidth = 0.9, colour = "firebrick") +
+  facet_wrap(~sex) +
+  coord_cartesian(xlim = c(20, 100), ylim = c(100, 220)) +
+  labs(x = "Age (yr)", y = "Height (cm)", title = "(a, b) Height vs Age") +
+  theme_bw(base_size = 10)
+
+p2_wt <- ggplot(sim_pop, aes(x = ht, y = wt)) +
+  geom_point(shape = 21, alpha = 0.45, size = 1.4, colour = "grey30", fill = "white") +
+  geom_line(data = ht_grid, aes(x = ht_seq, y = wt_pred), linewidth = 0.9, colour = "firebrick") +
+  facet_wrap(~sex) +
+  coord_cartesian(xlim = c(100, 210), ylim = c(0, 210)) +
+  labs(
+    x = "Height (cm)",
+    y = "Body weight (kg)",
+    title = "(c, d) Body weight vs Height",
+    caption = paste(
+      "Replicates Figure 2 of Cheeti 2013. Points = 200 simulated oncology",
+      "patients per sex; solid lines = Equations (2) and (3)."
+    )
+  ) +
+  theme_bw(base_size = 10) +
+  theme(plot.caption = element_text(hjust = 0))
+
+print(p2_ht)
+print(p2_wt)
+```
+
+## Figure 3: serum albumin vs BMI and age
+
+```{r figure-3, fig.width = 8, fig.height = 6.5}
+bmi_grid <- tibble::tibble(
+  bmi_seq = rep(seq(15, 65, by = 0.5), 2),
+  sex = rep(c("Males", "Females"), each = 101)
+) |>
+  dplyr::mutate(
+    alb_pred = ifelse(
+      sex == "Males",
+      39.5 - 0.0568 * 60 + 0.0846 * bmi_seq,
+      40.9 - 0.0499 * 60 + 0.0219 * bmi_seq
+    )
+  )
+
+age_alb_grid <- tibble::tibble(
+  age_seq = rep(seq(23, 92, by = 1), 2),
+  sex = rep(c("Males", "Females"), each = 70)
+) |>
+  dplyr::mutate(
+    alb_pred = ifelse(
+      sex == "Males",
+      39.5 - 0.0568 * age_seq + 0.0846 * 25,
+      40.9 - 0.0499 * age_seq + 0.0219 * 25
+    )
+  )
+
+p3_bmi <- ggplot(bmi_grid, aes(x = bmi_seq, y = alb_pred)) +
+  geom_line(linewidth = 0.9, colour = "firebrick") +
+  facet_wrap(~sex) +
+  coord_cartesian(xlim = c(10, 70), ylim = c(25, 50)) +
+  labs(
+    x = "BMI (kg/m^2)",
+    y = "Albumin (g/L)",
+    title = "(c, d) Albumin vs BMI at median age (60 years)"
+  ) +
+  theme_bw(base_size = 10)
+
+p3_age <- ggplot(age_alb_grid, aes(x = age_seq, y = alb_pred)) +
+  geom_line(linewidth = 0.9, colour = "firebrick") +
+  facet_wrap(~sex) +
+  coord_cartesian(xlim = c(20, 95), ylim = c(25, 50)) +
+  labs(
+    x = "Age (yr)",
+    y = "Albumin (g/L)",
+    title = "(e, f) Albumin vs Age at median BMI (25 kg/m^2)",
+    caption = paste(
+      "Replicates Figure 3c-f of Cheeti 2013 (Equation 4 evaluated at median",
+      "age 60 years and median BMI 25 kg/m^2)."
+    )
+  ) +
+  theme_bw(base_size = 10) +
+  theme(plot.caption = element_text(hjust = 0))
+
+print(p3_bmi)
+print(p3_age)
+```
+
+## Figures 4 and 5: simulated demographic and laboratory distributions
+
+```{r figures-4-5, fig.width = 8.5, fig.height = 7}
+dist_df <- sim_pop |>
+  dplyr::transmute(
+    sex = sex,
+    `Age (yr)` = time,
+    `Height (cm)` = ht,
+    `Body weight (kg)` = wt,
+    `Albumin (g/L)` = hsa,
+    `AAG (g/L)` = agp,
+    `Hematocrit (%)` = hct
+  ) |>
+  tidyr::pivot_longer(-sex, names_to = "variable", values_to = "value") |>
+  dplyr::mutate(
+    variable = factor(
+      variable,
+      levels = c(
+        "Age (yr)", "Height (cm)", "Body weight (kg)",
+        "Albumin (g/L)", "AAG (g/L)", "Hematocrit (%)"
+      )
+    )
+  )
+
+ggplot(dist_df, aes(x = value, colour = sex, fill = sex)) +
+  geom_density(alpha = 0.20, linewidth = 0.8) +
+  facet_wrap(~variable, scales = "free", ncol = 3) +
+  scale_colour_manual(values = c("Males" = "#1f78b4", "Females" = "#e31a1c")) +
+  scale_fill_manual(values = c("Males" = "#1f78b4", "Females" = "#e31a1c")) +
+  labs(
+    x = NULL,
+    y = "Density",
+    colour = "Sex",
+    fill = "Sex",
+    title = "Simulated oncology demographic and laboratory distributions",
+    caption = paste(
+      "Replicates the custom oncology profile curves of Figures 4 and 5 of",
+      "Cheeti 2013 (200 simulated patients per sex). Note that albumin reflects",
+      "only age- and BMI-driven variation because Table 2 omits a residual CV for albumin."
+    )
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom", plot.caption = element_text(hjust = 0))
+```
+
+# Using this model with a PBPK model
+
+A drug-level PBPK or popPK model requiring oncology-typical anthropometry, plasma
+binding proteins, or hematocrit can query this model at any adult age between 23
+and 92 years:
+
+```{r usage-example}
+usage_ages <- c(40, 63, 80)
+ev_use <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = usage_ages, evid = 0L, SEXF = 0L),
+  tibble::tibble(id = 2L, time = usage_ages, evid = 0L, SEXF = 1L)
+)
+sim_use <- rxode2::rxSolve(
+  mod, events = ev_use, omega = NA, keep = "SEXF", returnType = "data.frame"
+)
+
+sim_use |>
+  dplyr::transmute(
+    Sex = ifelse(SEXF == 1, "Female", "Male"),
+    "Age (yr)" = time,
+    "Height (cm)" = round(tv_ht, 1),
+    "Weight (kg)" = round(tv_wt, 1),
+    "BMI (kg/m^2)" = round(tv_bmi, 1),
+    "Albumin (g/L)" = round(tv_hsa, 2),
+    "AAG (g/L)" = round(tv_agp, 2),
+    "Hematocrit (%)" = round(tv_hct, 1)
+  ) |>
+  knitr::kable(
+    align = c("l", "r", "r", "r", "r", "r", "r", "r"),
+    caption = "Typical oncology population physiology at 40, 63 (cohort peak), and 80 years."
+  )
+```
+
+# Assumptions and deviations
+
+* **Equation (3) intercept/slope symbol swap (substantive transcription note).**
+  Methods Equation (3) on page 143 is printed as `f = exp(a + x * x0)`, whereas
+  Table 2 (page 145) labels `x0` as the intercept (`1.86` male, `2.55` female) and
+  `a` as the slope (`0.0142` male, `0.0104` female). Using `exp(x0 + a * height)`
+  reproduces physiological body weight and Figure 2c-d (77.1 kg for a 175 cm male;
+  69.0 kg for a 162 cm female), whereas the literal p. 143 symbol ordering
+  overflows above `10^140` kg (see Validation 2). The model therefore implements
+  `exp(wt_x0 + wt_a * ht)`.
+* **Figure 3 caption equation numbering typo.** The Figure 3 caption (p. 147)
+  refers twice to "Equation (5)"; the paper contains only four equations, and the
+  3D-plane albumin equation on page 143 is Equation (4).
+* **No residual CV reported for albumin.** Table 2 tabulates CVs for height, body
+  weight, AAG, and hematocrit, but omits a residual CV for serum albumin. Rather
+  than inventing a Simcyp default variance not printed in the paper, the packaged
+  model leaves albumin with no residual eta (`hsa` varies solely through age and
+  individual BMI). Consequently, the simulated albumin distribution in Figure 5 is
+  narrower than the Simcyp histogram in Cheeti et al. (2013) Figure 5a-b, which
+  reflects Simcyp's unprinted internal albumin residual variability.
+* **Distribution family for CVs and lognormal mean shift.** Cheeti et al. (2013)
+  report %CV values in Table 2 without specifying normal versus lognormal residual
+  distributions. The packaged model encodes every CV as an independent lognormal
+  eta with `omega^2 = log(1 + CV^2)`, matching the Simcyp virtual-population
+  convention used in `Deferm_2025_lactation_physiology` and guaranteeing strictly
+  positive heights, weights, AAG, and hematocrit (a normal distribution at 38% CV
+  for female AAG would generate negative values in the lower tail). Because
+  `exp(eta)` has arithmetic mean `sqrt(1 + CV^2)` rather than 1, `zeroRe()` returns
+  the exact Table 2 typical values while stochastic draws for AAG have an
+  arithmetic mean 5.6% (male) to 7.0% (female) above the geometric mean; the
+  recovered CV is exact.
+* **Independent etas and hierarchical weight conditioning.** No residual
+  correlations between height, weight, AAG, and hematocrit are reported, so the
+  etas are independent. Individual weight conditions on individual height (`ht`),
+  and individual albumin conditions on individual BMI (`bmi`), mirroring Simcyp's
+  hierarchical demographic generation chain (Figure 1).
+* **Simcyp drug-level PBPK evaluations excluded.** The midazolam (7.5 mg oral,
+  Table 3) and saquinavir (1200 mg oral, Figure 6) simulations in Cheeti et al.
+  (2013) used proprietary built-in Simcyp v10.0 compound files and Simcyp's
+  built-in whole-body PBPK physiology (organ volumes, blood flows, CYP3A4
+  abundance, tissue partition models), none of which are parameterized or written
+  out as ODEs in the article. Following the same system-layer scope used in
+  `Schlender_2016_aging_physiology`, `Sjogren_2021_malnutrition_physiology`, and
+  `Berton_2024_pregnancy_physiology`, the drug layer is excluded rather than
+  reconstructed from unprinted defaults.
+* **Supported age range.** All equations were fitted over the observed oncology
+  cohort age range of 23 to 92 years (Table 2) and should not be extrapolated
+  outside this interval. The Weibull age density (Equation 1) is safeguarded
+  against `age <= 0` with `max(age, 1e-6)`.
+* **No PKNCA validation.** Because this model is a drug-free PBPK system-physiology
+  layer with no dosing or concentration-time profile, NCA is not applicable;
+  validation uses closed-form analytical identities, published peak comparisons,
+  qualitative directional checks, and virtual-cohort CV recovery.
+* **Errata check.** No published erratum or corrigendum was identified for
+  `doi:10.1002/bdd.1830` as of 2026-12-19 (the PDF was supplied offline without
+  an accompanying correction notice).

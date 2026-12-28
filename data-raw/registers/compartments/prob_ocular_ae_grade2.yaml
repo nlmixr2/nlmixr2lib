@@ -1,0 +1,18 @@
+names:
+- prob_ocular_ae_grade2
+role: Probability (0..1) that a patient experiences an ocular treatment-emergent adverse
+  event (any eye preferred term, such as conjunctivitis, dry eye or keratitis) of
+  CTCAE grade 2 or worse, in a static landmark exposure-safety logistic model.
+example_models:
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_auc.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_cmax.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_cavg.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_mmae_auc.R
+notes: A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. Defined
+  by the eye adverse-event terms reported in the source rather than by a sponsor ocular-surface
+  preferred-term list, so it is kept distinct from `prob_ocular_surface_event_grade2`
+  (datopotamab deruxtecan) and from `prob_corneal_epitheliopathy_grade2`, a single
+  corneal finding graded on an ophthalmic scale; check each model's notes before comparing
+  across drugs.
+gloss: canonical moderate-or-worse ocular adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,25 @@
+names:
+- EOS
+type: continuous
+scope: general
+units: cells/uL
+description: Blood eosinophil count (baseline or time-varying).
+source_aliases:
+- alias: BEOS
+  note: '`BEOS` (baseline EOS) -- used in `Kotani_2022_astegolimab.R`.'
+  from: bullet
+example_models:
+- Kotani_2022_astegolimab.R
+- Briggs_2023_dupilumab_easi.R
+- Briggs_2023_dupilumab_iga.R
+- Zecchin_2026_depemokimab.R
+- Zecchin_2026_depemokimab_dose_time.R
+- Pouliquen_2015_mepolizumab_iv.R
+- Pouliquen_2015_mepolizumab_sc.R
+- Pouliquen_2015_mepolizumab_dose_response.R
+notes: 'Reference: used with power scaling `(EOS / ref)^exponent`. Used as a surrogate
+  of inflammatory burden that correlates with protein turnover and therefore mAb clearance.
+  Canonical name drops the `B` prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB`
+  pattern; baseline-vs-time-varying status is documented in `covariateData[[EOS]]$notes`.'
+gloss: canonical for blood eosinophil count
+section: Inflammation markers

@@ -1,0 +1,44 @@
+kind: pattern
+pattern:
+- lk_central_<organ>
+- lk_<organ>_central
+- lk_<organ>_<organ>_deep
+- lk_<organ>_deep_<organ>
+type: log-transformed-pk
+role: First-order rate constants (1 / time) of a compartmental organ-distribution
+  model in which `central` (blood) exchanges with named organ compartments (`liver`,
+  `kidney`, `spleen`, `pancreas`, ...), and an organ may exchange with a catenary
+  deep sub-compartment (`liver_deep`, `kidney_deep`). Uptake is `lk_central_<organ>`,
+  return `lk_<organ>_central`; within the organ, `lk_<organ>_<organ>_deep` moves drug
+  to the deep pool and `lk_<organ>_deep_<organ>` back. The bare forms (`k_central_liver`,
+  `k_liver_liver_deep`, ...) are used inside `model()`. Each constant multiplies the
+  amount in its origin compartment.
+source_aliases:
+- alias: kBL1
+  note: '`kBL1` / `kL1B` / `kL1L2` / `kL2L1`, `kBK1` / `kK1B` / `kK1K2` / `kK2K1`,
+    `kBS` / `kSB`, `kBP` / `kPB` -- Comin 2025 Figure 3, Results equation 5 and Table
+    2 (B = blood, L1 / L2 = first and second liver sub-compartments, K = kidney, S
+    = spleen, P = pancreas).'
+  from: bullet
+example_models:
+- Comin_2025_glibenclamide.R
+- Cosson_2021_linvencorvir.R
+- Sarathy_2019_moxifloxacin_rabbit.R
+- Sarathy_2019_gatifloxacin_rabbit.R
+- Sarathy_2019_levofloxacin_rabbit.R
+notes: 'Well-formed members of the `k_<from>_<to>` directional-transfer family (`k_central_elf`
+  / `k_elf_central`, `k_lung_central`, `k_central_brain`), whose note directs the
+  family be used whenever a transfer connects `central` to a named non-numbered compartment;
+  the `<organ>_deep` tokens are the registered `deep` compartment suffix. Distinct
+  from the PBPK partition-coefficient (`lkp_<organ>`) and flow (`lq_<organ>`) parameterisation:
+  here each direction is a free rate constant, so the organ-to-blood concentration
+  ratio at equilibrium is `(k_central_<organ> * v_c) / (k_<organ>_central * v_<organ>)`
+  rather than a partition coefficient. **Concentration-driven variant:** when the
+  site compartment is a small, non-depleting satellite whose state holds a concentration
+  (Kjellsson-style tuberculosis lesion models, e.g. Sarathy 2019), the uptake constant
+  multiplies the plasma CONCENTRATION and no mass returns to `central`: `d/dt(lesion)
+  = k_central_lesion * Cc - k_lesion_central * lesion`. The steady-state site-to-plasma
+  concentration (and AUC) ratio is then simply `k_central_<site> / k_<site>_central`,
+  with no volumes involved.'
+gloss: canonical log-transformed blood-organ and intra-organ transfer rate constants
+section: Paper-named mechanistic parameters

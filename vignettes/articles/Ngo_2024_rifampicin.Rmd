@@ -1,0 +1,474 @@
+---
+title: "Rifampicin (Ngo 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Ngo 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ngo_2024_rifampicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ngo_2024_rifampicin"))$description`
+* Article: [Clin Infect Dis. 2024;78(6):1680-1689](https://doi.org/10.1093/cid/ciae119)
+  (open access, PMC11175687)
+
+Ngo 2024 fitted a population PK model to sparse rifampicin concentrations from
+the control arm of the phase 3 trial Study 31/ACTG A5349, where every
+participant took rifampicin 600 mg once daily as a flat dose. They used the
+model's individual steady-state AUC (AUCss) to compare flat with weight-banded
+dosing by simulation and to test exposure-efficacy (Cox regression) and
+exposure-safety (logistic regression) relationships. The PK model is packaged
+here; the exposure-response analyses are not (see Assumptions and deviations).
+
+# Population
+
+722 participants aged 13-77 years (median 31) with drug-susceptible pulmonary
+tuberculosis contributed 2108 evaluable concentrations, 480 (23%) of them below
+the 0.1 mg/L limit of quantification (Table 1). Median body weight was 53 kg
+(range 40-122), 29% were female, and the cohort was 71% Black, 15%
+mixed/multiracial, 12% Asian and 2% White; 74% were enrolled at sub-Saharan
+African sites, 7% were living with HIV and 4% with diabetes. Rifampicin 600 mg
+was given fasted, with isoniazid, pyrazinamide and ethambutol for 2 months and
+with isoniazid for 4 months. Plasma was sampled at about 0.5, 5.5 and 15.5 h
+post-dose in weeks 2-8. The model was built on a random two-thirds analysis
+cohort (n = 490) and checked on the remaining third (n = 232).
+
+The same information is available programmatically via
+`readModelDb("Ngo_2024_rifampicin")()$population`.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | one compartment, linear elimination | Results, 'Pharmacokinetic Model'; Supplementary Figure S1 |
+| Absorption | 4 transit compartments + absorption compartment, ka = ktr = (n + 1) / MTT | Supplementary Figure S1 and caption; Table 2 footnote b |
+| `lcl` | log(19.6 L/h) | Table 2 'CL/F' |
+| `lvc` | log(49.3 L) | Table 2 'V/F' |
+| `lmtt` | log(2.06 h) | Table 2 'MTT' |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), WT / 70 | Table 2 footnote a |
+| `e_race_asian_cl` | -0.101 | Table 2 'Asian relative to Black/mixed race' |
+| `e_sexf_cl` | -0.229 | Table 2 'Female relative to male' (CL/F) |
+| `e_sexf_vc` | -0.207 | Table 2 'Female relative to male' (V/F) |
+| IIV CL/F, V/F, MTT | 44.8%, 32.1%, 57.4% CV | Table 2 'Interindividual variability' |
+| Correlations | CL-V 0.505, CL-MTT 0.769, V-MTT 0.575 | Table 2 'Correlation' |
+| `expSd` | 0.256 | Table 2 'eps_prop in log scale' |
+| F | 1 (not estimated) | Supplementary Figure S1 (F appears only as the CL/F, V/F denominator) |
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Ngo_2024_rifampicin"))
+theta <- mod$theta
+omega <- mod$omega
+```
+
+# Reference weight of the Table 2 estimates
+
+The Results text says that 19.6 L/h, 49.3 L and 2.06 h are the values "in a
+typical participant with a 53-kg body weight", while the Table 2 footnote gives
+the allometric terms as `(WT/70)^0.75` and `(WT/70)^1`. The two readings differ
+by a factor of `(53/70)^0.75 = 0.81` in clearance. The paper's own median
+AUCss values by sex, race and weight band (Results, 'Impact of Covariates';
+Figure 3) separate them.
+
+Because AUCss = Dose / CL, the median AUCss of a group is the median of
+`600 / (CLtyp * exp(etalcl))` over the group's covariates and the CL/F
+between-subject variability. That median is computed below without random
+sampling: weights are a fixed quantile grid of a log-normal distribution
+(median 53 kg, log-SD 0.2) truncated to the trial's 40-122 kg range, crossed
+with sex (29% female) and race (12% Asian) at their Table 1 proportions, and the
+CL/F eta is integrated exactly with `pnorm()`.
+
+```{r reference-weight}
+# Deterministic covariate grid matching Table 1 proportions.
+p_lo <- plnorm(40, log(53), 0.2)
+p_hi <- plnorm(122, log(53), 0.2)
+wt_grid <- qlnorm(p_lo + (p_hi - p_lo) * (seq_len(400) - 0.5) / 400, log(53), 0.2)
+grid <- expand.grid(WT = wt_grid, SEXF = 0:1, RACE_ASIAN = 0:1) |>
+  mutate(w = ifelse(SEXF == 1, 0.29, 0.71) * ifelse(RACE_ASIAN == 1, 0.12, 0.88))
+
+# Typical CL/F from the packaged parameters for a given reference weight.
+cl_typ <- function(d, ref_wt) {
+  exp(theta[["lcl"]]) * (d$WT / ref_wt)^theta[["e_wt_cl"]] *
+    (1 + theta[["e_race_asian_cl"]] * d$RACE_ASIAN) *
+    (1 + theta[["e_sexf_cl"]] * d$SEXF)
+}
+
+# Median of a weighted mixture of log-normal AUCss distributions.
+median_auc <- function(d, ref_wt, dose = 600) {
+  mu <- log(dose / cl_typ(d, ref_wt))
+  sd_cl <- sqrt(omega["etalcl", "etalcl"])
+  f <- function(x) sum(d$w * pnorm((x - mu) / sd_cl)) / sum(d$w) - 0.5
+  exp(uniroot(f, range(mu) + c(-5, 5))$root)
+}
+
+groups <- list(
+  "Male" = grid$SEXF == 0,
+  "Female" = grid$SEXF == 1,
+  "Black/mixed race" = grid$RACE_ASIAN == 0,
+  "Asian" = grid$RACE_ASIAN == 1,
+  "40-54 kg" = grid$WT < 55,
+  "55-70 kg" = grid$WT >= 55 & grid$WT <= 70,
+  ">70 kg" = grid$WT > 70,
+  "All" = rep(TRUE, nrow(grid))
+)
+published_auc <- c(
+  "Male" = 38.4, "Female" = 54.2, "Black/mixed race" = 40.0, "Asian" = 65.7,
+  "40-54 kg" = 48.3, "55-70 kg" = 35.2, ">70 kg" = 33.0, "All" = 41.8
+)
+ref_tbl <- tibble(
+  group = names(groups),
+  published = unname(published_auc[names(groups)]),
+  ref70 = vapply(groups, function(i) median_auc(grid[i, ], 70), numeric(1)),
+  ref53 = vapply(groups, function(i) median_auc(grid[i, ], 53), numeric(1))
+) |>
+  mutate(
+    pct70 = 100 * (ref70 / published - 1),
+    pct53 = 100 * (ref53 / published - 1)
+  )
+
+ref_tbl |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  rename(
+    "Group" = group,
+    "Published median AUCss (mg*h/L)" = published,
+    "WT/70 reading" = ref70,
+    "% diff (WT/70)" = pct70,
+    "WT/53 reading" = ref53,
+    "% diff (WT/53)" = pct53
+  ) |>
+  knitr::kable(caption = "Median AUCss by group: published (Results; Figure 3) vs the two readings of the reference weight.")
+```
+
+```{r reference-weight-check}
+non_asian <- ref_tbl$group != "Asian"
+stopifnot(
+  # The 70-kg reading reproduces every published group median except Asian.
+  all(abs(ref_tbl$pct70[non_asian]) < 12),
+  # The 53-kg reading under-predicts every non-Asian group by more than 14%.
+  all(ref_tbl$pct53[non_asian] < -14)
+)
+```
+
+The 70-kg reading reproduces the published medians for both sexes, for
+Black/mixed-race participants, for all three weight bands and overall, within
+11%; the 53-kg reading is 15-28% low throughout. The model therefore uses
+the Table 2 footnote's 70-kg normalisation, and the "53-kg" in the Results text
+is read as a description of the median participant rather than of the
+reference of the estimates.
+
+The Asian group is the exception under either reading: the model's 10.1% lower
+clearance gives a median AUCss about 11% above that of Black/mixed-race
+participants, while the paper reports 65.7 vs 40.0 mg*h/L (64% higher). The
+published group medians are of individual (post hoc) AUCss, so the gap between
+them can exceed what the typical-value covariate effect implies; no value in
+the paper reconciles the two, and the Table 2 effect is used as printed.
+
+# Virtual cohort
+
+The paper's flat vs weight-banded simulation used a pooled virtual population
+of 5687 people from four trials, which is not public. The cohort below uses the
+S31/A5349 demographics instead: body weight log-normal (median 53 kg, log-SD
+0.2) redrawn until it falls in the 40-122 kg trial range, 29% female and 12%
+Asian. The same 200 people receive both dosing strategies.
+
+```{r cohort}
+set.seed(2024)
+n_sub <- 200
+
+draw_weight <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rlnorm(2 * n, log(53), 0.2)
+    wt <- c(wt, x[x >= 40 & x <= 122])
+  }
+  wt[seq_len(n)]
+}
+
+people <- tibble(
+  WT = draw_weight(n_sub),
+  SEXF = rbinom(n_sub, 1, 0.29),
+  RACE_ASIAN = rbinom(n_sub, 1, 0.12)
+) |>
+  mutate(
+    band = dplyr::case_when(
+      WT < 55 ~ "40-54 kg",
+      WT <= 70 ~ "55-70 kg",
+      TRUE ~ ">70 kg"
+    )
+  )
+
+# Five daily doses; the fifth dosing interval (96-120 h) is at steady state
+# (elimination half-life about 1.7 h).
+dose_times <- seq(0, 96, by = 24)
+obs_times <- 96 + seq(0, 24, by = 0.25)
+
+make_arm <- function(people, arm, dose_fun, id_offset) {
+  ids <- people |> mutate(id = id_offset + row_number(), arm = arm, amt_mg = dose_fun(WT))
+  dplyr::bind_rows(
+    ids |> tidyr::crossing(time = dose_times) |>
+      mutate(evid = 1L, amt = amt_mg, cmt = "depot"),
+    ids |> tidyr::crossing(time = obs_times) |>
+      mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(people, "Flat 600 mg", function(wt) rep(600, length(wt)), 0L),
+  make_arm(people, "Weight-banded", function(wt) ifelse(wt < 55, 450, 600), n_sub)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("arm", "band", "amt_mg"),
+  returnType = "data.frame"
+)
+```
+
+## Concentration-time profile (Figure 2)
+
+Figure 2 of the paper is a visual predictive check of the sparse trial data
+(samples near 0.5, 5.5 and 15.5 h post-dose). The plot below shows the
+simulated steady-state median and 95th percentile for the flat 600 mg arm with
+the 0.1 mg/L limit of quantification.
+
+```{r figure-2}
+sim |>
+  filter(arm == "Flat 600 mg") |>
+  mutate(tad = time - 96) |>
+  group_by(tad) |>
+  summarise(
+    median = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    pct_blq = 100 * mean(Cc < 0.1),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad)) +
+  geom_line(aes(y = median)) +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  geom_hline(yintercept = 0.1, linetype = "dotted") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(
+    x = "Time after dose (h)", y = "Rifampicin (mg/L)",
+    title = "Simulated steady-state profile, 600 mg once daily",
+    caption = "Solid: median; dashed: 95th percentile; dotted: LLOQ. Compare Figure 2 of Ngo 2024."
+  )
+```
+
+The table below compares the simulated observations (with residual error) at
+the three nominal sampling times against values read approximately from the
+full-cohort panel of Figure 2 (Figure 2C) by the maintainers: the model-predicted
+median, the 95th percentile and the percentage below the 0.1 mg/L limit of
+quantification (BLQ).
+
+```{r figure-2-check}
+fig2 <- tibble::tribble(
+  ~tad, ~fig_median, ~fig_p95, ~fig_pct_blq,
+  0.5,  0.3,         5,        25,
+  5.5,  4.5,         9.5,      0,
+  15.5, 0.12,        1,        46
+)
+vpc_chk <- sim |>
+  filter(arm == "Flat 600 mg") |>
+  mutate(tad = time - 96) |>
+  filter(tad %in% fig2$tad) |>
+  group_by(tad) |>
+  summarise(
+    sim_median = median(sim),
+    sim_p95 = quantile(sim, 0.95),
+    sim_pct_blq = 100 * mean(sim < 0.1),
+    .groups = "drop"
+  ) |>
+  left_join(fig2, by = "tad")
+
+vpc_chk |>
+  mutate(across(c(sim_median, sim_p95), \(x) signif(x, 2)), sim_pct_blq = round(sim_pct_blq)) |>
+  select(tad, fig_median, sim_median, fig_p95, sim_p95, fig_pct_blq, sim_pct_blq) |>
+  rename(
+    "Time after dose (h)" = tad,
+    "Median, Figure 2C (mg/L)" = fig_median,
+    "Median, simulated (mg/L)" = sim_median,
+    "95th pct, Figure 2C (mg/L)" = fig_p95,
+    "95th pct, simulated (mg/L)" = sim_p95,
+    "% BLQ, Figure 2C" = fig_pct_blq,
+    "% BLQ, simulated" = sim_pct_blq
+  ) |>
+  knitr::kable(caption = "Simulated observations vs the Figure 2C visual predictive check (values read from the figure).")
+
+peak <- vpc_chk[vpc_chk$tad == 5.5, ]
+late <- vpc_chk[vpc_chk$tad == 15.5, ]
+stopifnot(
+  # Centre of the distribution near the 5.5 h sample.
+  peak$sim_median > 3, peak$sim_median < 7,
+  # Share of late samples below the LLOQ: about half in the figure.
+  late$sim_pct_blq > 30, late$sim_pct_blq < 65
+)
+```
+
+The 5.5 h and 15.5 h rows agree with the figure. At 0.5 h the simulated median
+is lower and the BLQ share higher than in Figure 2C. Concentrations rise
+steeply in the first hour (four transit compartments plus an absorption
+compartment with a 2.06 h mean transit time), the protocol time was
+"approximately 0.5 hours", and the figure's first bin spans 0.5-3 h, so the
+early row is very sensitive to the actual sampling time. Fifteen minutes later
+the simulated values already bracket the figure:
+
+```{r early-sensitivity}
+sim |>
+  filter(arm == "Flat 600 mg", time - 96 == 0.75) |>
+  summarise(median = signif(median(sim), 2), pct_blq = round(100 * mean(sim < 0.1)))
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm, band)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm, band)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + band + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + band + id)
+intervals <- data.frame(start = 96, end = 120, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Steady-state AUC against its closed form
+
+At steady state the AUC over one dosing interval equals Dose / CL for each
+subject. Both sides use the same simulated individual clearance, so the only
+difference is the trapezoidal error of the 0.25 h grid.
+
+```{r closed-form}
+cl_ind <- sim |> distinct(id, arm, band, amt_mg, cl)
+auc_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, arm, band, auclast = PPORRES) |>
+  left_join(cl_ind, by = c("id", "arm", "band")) |>
+  mutate(pct_diff = 100 * (auclast / (amt_mg / cl) - 1))
+summary(auc_chk$pct_diff)
+stopifnot(all(abs(auc_chk$pct_diff) < 3))
+```
+
+## Comparison against published simulated exposures (Figure 4)
+
+The paper reports the median simulated AUCss by weight band for each dosing
+strategy (Results, 'Pharmacokinetic Simulations of Flat- and Weight-Banded
+Dosing'; Figure 4).
+
+```{r nca-compare}
+published_fig4 <- tibble::tribble(
+  ~arm,            ~band,      ~auclast,
+  "Flat 600 mg",   "40-54 kg", 43.1,
+  "Flat 600 mg",   "55-70 kg", 35.8,
+  "Flat 600 mg",   ">70 kg",   30.4,
+  "Weight-banded", "40-54 kg", 32.3,
+  "Weight-banded", "55-70 kg", 35.8,
+  "Weight-banded", ">70 kg",   30.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_fig4,
+  by = c("arm", "band"),
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Median simulated AUCss (dosing interval at steady state) vs Figure 4 of Ngo 2024. * differs by >20%."
+)
+
+n_band <- people |> count(band)
+n_band
+```
+
+```{r nca-compare-check}
+auc_band <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(arm, band) |>
+  summarise(median_auc = median(PPORRES), .groups = "drop") |>
+  inner_join(published_fig4, by = c("arm", "band")) |>
+  mutate(pct_diff = 100 * (median_auc / auclast - 1))
+stopifnot(
+  # The two well-populated bands carry the comparison; the >70 kg band holds
+  # only a few virtual subjects and is shown, not asserted.
+  all(abs(auc_band$pct_diff[auc_band$band != ">70 kg"]) < 25)
+)
+```
+
+The deterministic group medians in the reference-weight section (flat dosing:
+44.3, 37.0 and 31.2 mg*h/L for the three bands with the WT/70 reading) agree
+with Figure 4 within 4%; the stochastic medians above vary more because each
+band holds tens rather than thousands of subjects. As in the paper, weight
+banding lowers exposure in the 40-54 kg band by 25% (450/600) and leaves the
+heavier bands unchanged.
+
+# Assumptions and deviations
+
+- **Reference weight.** The Results text attributes the Table 2 estimates to a
+  53-kg participant; the Table 2 footnote normalises the allometry to 70 kg.
+  The 70-kg form is used because only it reproduces the paper's own median
+  AUCss by sex and weight band (see "Reference weight of the Table 2
+  estimates").
+- **Asian subgroup exposure.** The published median AUCss of Asian
+  participants (65.7 mg*h/L, 64% above Black/mixed race) is not reproduced by
+  the printed 10.1% lower CL/F (about 11% higher AUCss). The Table 2 value is
+  used as printed.
+- **White participants.** The race effect is 'Asian relative to Black/mixed
+  race'; the paper does not state how the 12 White participants (2%) were
+  classified. They take `RACE_ASIAN = 0` here.
+- **Covariate-effect form.** The Table 2 effects are percentages relative to
+  the reference group and are encoded as multiplicative factors
+  `(1 + effect * indicator)`.
+- **Between-subject variability.** Table 2 gives IIV as CV% and the
+  correlations as percentages. Variances use `omega^2 = log(1 + CV^2)`;
+  covariances are `rho * omega_i * omega_j` (rho the printed correlation).
+- **Residual error.** Table 2 prints 'eps_prop in log scale' = 0.256 without
+  saying whether it is a standard deviation or a variance. It is read as the
+  standard deviation of the additive error on log concentrations (`lnorm()`),
+  equivalent to about 26% proportional error.
+- **Transit chain order.** Supplementary Figure S1 doses into the first of four
+  transit compartments, which empty into an absorption compartment and then
+  into the central compartment, all at the same rate `ktr = 5 / MTT`. The
+  packaged model doses into `depot`, which empties through `transit1` to
+  `transit4` into `central`. The chain of five identical first-order steps
+  gives the same input to the central compartment.
+- **Auto-induction.** Samples were taken in weeks 2-8, when rifampicin
+  auto-induction has largely developed; the model has no time-varying
+  clearance and describes the induced state only. It should not be used for
+  the first days of treatment.
+- **Bioavailability.** No relative bioavailability parameter is reported; F is
+  1 and CL and V are apparent (CL/F, V/F).
+- **Exposure-response analyses not packaged.** The exposure-efficacy analysis
+  reports Cox hazard ratios for AUCss below vs above the median (Table 3) and
+  the exposure-safety analysis reports logistic odds ratios per 5 mg*h/L of
+  AUCss (Supplementary Tables S1 and S2). Neither reports a baseline hazard or
+  an intercept, so neither can be simulated as a probability model.
+- **Virtual population.** The paper's Figure 4 used a pooled population of
+  5687 people from four trials, which is not public. The vignette uses a
+  cohort built from the S31/A5349 demographics in Table 1, with an assumed
+  log-normal weight distribution (median 53 kg, log-SD 0.2, 40-122 kg).
+- **Errata.** No correction notice was found on Crossref or Europe PMC as of
+  2026-12-09.

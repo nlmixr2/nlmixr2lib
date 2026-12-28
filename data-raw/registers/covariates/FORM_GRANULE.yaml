@@ -1,0 +1,45 @@
+names:
+- FORM_GRANULE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received the modelled drug as a pediatric granule (sachet)
+  formulation intended for reconstitution with water or food immediately before administration
+  to children (i.e. a regulated "granules for oral suspension" dosage form); 0 = subject
+  received the comparator solid oral formulation (typically a tablet, the adult /
+  older-child reference; document the per-paper comparator in `covariateData[[FORM_GRANULE]]$notes`).
+  Per-subject (regimen-fixed) categorical indicator typical of pediatric-development
+  popPK pooled analyses.
+reference_category: 0 (the per-paper comparator formulation; the tablet in Ayyoub
+  2016 Table 2, the intravenous route in Knebel 2011 where `FORM_GRANULE` is paired
+  with `FORM_TABLET`). Document the comparator per-model in `covariateData[[FORM_GRANULE]]$notes`.
+source_aliases:
+- alias: FORM
+  note: '`FORM` / `FORMULATION` -- used in `Ayyoub_2016_pyronaridine.R` (paper''s
+    `formulation` indicator with the granule formulation as the 1 level; matches the
+    canonical encoding directly without value transformation).'
+  from: bullet
+- alias: spheroid
+  note: '`spheroid` -- Knebel 2011''s name for its delayed-release pediatric granule
+    formulation throughout the equations and Table IV; same orientation, no transformation.
+    Used in `Knebel_2011_pantoprazole.R`.'
+  from: bullet
+example_models:
+- Ayyoub_2016_pyronaridine.R
+- Knebel_2011_pantoprazole.R
+- Thakre_2026_glecaprevir.R
+- Thakre_2026_pibrentasvir.R
+- Webb_2016_azilsartan.R
+notes: 'The "pediatric granule" dosage form is a regulated granules- or sachets-for-oral-suspension
+  product reconstituted with water or food, distinct from the bedside-improvised `FORM_SUSPENSION`
+  (Svensson 2018: tablets crushed-and-suspended) and from `FORM_TABLET` / `FORM_SOLUTION`
+  / `FORM_POWDER` (different sibling formulation contrasts). Future pediatric-granule
+  popPK extractions (a common pattern in antimalarial, antiretroviral, and antitubercular
+  pediatric trials -- e.g. Pyramax granules, Coartem dispersible, lopinavir-ritonavir
+  pellets) should reuse this canonical and extend the example list. Scope promoted
+  from `specific` to `general` on 2026-08-26 alongside the Knebel 2011 pantoprazole
+  extraction, which ratifies the same encoding in a second therapeutic area; note
+  that Knebel 2011''s comparator is the intravenous route rather than Ayyoub 2016''s
+  tablet, so the reference category is per-model rather than fixed.'
+gloss: canonical for granule-for-oral-suspension pediatric formulation indicator
+section: Formulation / assay / study

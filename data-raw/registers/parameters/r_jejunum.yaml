@@ -1,0 +1,9 @@
+names:
+- r_jejunum
+type: paper-named-param
+role: Luminal radius of the jejunum.
+example_models:
+- Kong_2020_vonoprazan_dog_pbpk.R
+- Yang_2021_metformin_ddi_pbpk.R
+gloss: canonical luminal radius of the jejunum
+section: Paper-named mechanistic parameters

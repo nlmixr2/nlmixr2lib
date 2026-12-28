@@ -1,0 +1,18 @@
+names:
+- bw0
+type: paper-named-param
+role: 'Value of a body-weight-versus-age growth curve at age 0, i.e. the birth or
+  hatch weight (kg). Kept on the linear scale in `ini()`: a fitted growth curve may
+  return a non-positive intercept, which a log-scale parameter cannot represent.'
+source_aliases:
+- alias: W0
+  note: '`W0` -- Inauen 2025 notation.'
+  from: bullet
+example_models:
+- Inauen_2025_richardsGrowth_beefCattle.R
+- Inauen_2025_monomolecularGrowth_layingHen.R
+notes: 'Bare, linear-scale name for the same reason the register keeps a bare `emax`
+  for signed estimates. Distinct from a baseline covariate column such as `WT`: `bw0`
+  is an estimated curve parameter, not a measured property of the subject.'
+gloss: canonical body weight at age 0 of a growth curve
+section: Paper-named mechanistic parameters

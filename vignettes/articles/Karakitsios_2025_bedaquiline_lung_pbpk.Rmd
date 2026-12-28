@@ -117,8 +117,8 @@ collects the load-bearing ones.
 | `kp_lysosome` from `fuLYS*fniLYS` | n/a | Supporting Information equations (S8), (S9) |
 | unbound lesion / caseum concentrations | n/a | Supporting Information equations (S16)-(S19) |
 | `pka1`, `pka2` | 8.5, 1.1 (both basic) | Table S2; Figure S8 |
-| `qlung`, `sa_cells`, `v_pb`, `v_ew`, `v_lysosome`, `v_iw`, `ph_*` | per species | Table S3 |
-| `bp`, `fu_plasma`, `fu_ew` | per species | Table S4 |
+| `q_lung`, `sa_cells`, `v_pb`, `v_ew`, `v_lysosome`, `v_iw`, `ph_*` | per species | Table S3 |
+| `bpr`, `fu_plasma`, `fu_ew` | per species | Table S4 |
 | Mouse plasma model (`lka`, `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2`, `lfdepot`, omegas, `propSd`) | Table S5 |  |
 | Rat plasma model | | Table S6 |
 | Dog plasma model (incl. `addSd`) | | Table S7 |

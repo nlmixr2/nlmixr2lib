@@ -1,0 +1,17 @@
+names:
+- gm_alpha
+- gm_beta
+- gm_c
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  gm_alpha: Gompertz-Makeham senescent-mortality hazard level at reference age.
+  gm_beta: Gompertz-Makeham exponential ageing rate.
+  gm_c: Gompertz-Makeham age-independent mortality hazard.
+example_models:
+- Krishnan_2021_docetaxel_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2026_sunitinib_multistate.R
+gloss: canonical parameters shared by the Krishnan 2021 and Liu 2023 and Liu 2026
+  models
+section: Parameters shared within one model lineage
