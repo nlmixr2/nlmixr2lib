@@ -20,7 +20,7 @@ library(ggplot2)
 # Model and source
 
 ```{r model}
-mod <- rxode2::rxode(readModelDb("Balevic_2022_hydroxychloroquine"))
+mod <- rxode2::rxode(readModelDb("Balevic_2022b_hydroxychloroquine"))
 mod_typ <- rxode2::zeroRe(mod)
 th <- mod$theta
 ```
@@ -56,12 +56,12 @@ concentrations of 130 (1.74-771) ng/mL for HCQ and 52.25 (1.76-342) ng/mL for
 DHCQ, and a median (range) HCQ:DHCQ molar ratio of 1.99 (0.79-5.0).
 
 The same population metadata are available programmatically via
-`readModelDb("Balevic_2022_hydroxychloroquine")()$population`.
+`readModelDb("Balevic_2022b_hydroxychloroquine")()$population`.
 
 # Source trace
 
 The per-parameter provenance is recorded in trailing comments in
-`inst/modeldb/specificDrugs/Balevic_2022_hydroxychloroquine.R`. The table below
+`inst/modeldb/specificDrugs/Balevic_2022b_hydroxychloroquine.R`. The table below
 collects every structural element and parameter in one place.
 
 ```{r source-trace, echo = FALSE}

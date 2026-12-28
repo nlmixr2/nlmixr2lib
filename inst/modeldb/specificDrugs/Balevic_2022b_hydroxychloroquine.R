@@ -1,4 +1,4 @@
-Balevic_2022_hydroxychloroquine <- function() {
+Balevic_2022b_hydroxychloroquine <- function() {
   description <- paste(
     "Joint parent-metabolite population PK model for plasma hydroxychloroquine",
     "(HCQ) and desethylhydroxychloroquine (DHCQ) in children and adolescents",
@@ -20,7 +20,7 @@ Balevic_2022_hydroxychloroquine <- function() {
     "doi:10.1136/lupus-2022-000811",
     sep = " "
   )
-  vignette <- "Balevic_2022_hydroxychloroquine"
+  vignette <- "Balevic_2022b_hydroxychloroquine"
   units <- list(
     time = "h",
     dosing = "mg",
