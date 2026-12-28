@@ -1,0 +1,18 @@
+names:
+- growth_hormone
+role: 'Serum growth hormone (GH, somatotropin) concentration, the PD output of a pulsatile
+  pituitary-secretion model: first-order elimination around a basal secretion rate
+  plus secretion pulses (endocrinology).'
+source_aliases:
+- alias: GH
+  note: '`GH` (compartment 8, ''GH OBSERVATION'') -- van Esdonk 2020 Online Resource
+    6 NONMEM code.'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_gh.R
+notes: Spelled out rather than abbreviated to `gh`, by the maintainers' preference
+  for spelled-out tokens; per-output parameters take the same token (`lrbase_growth_hormone`,
+  `lkel_growth_hormone`, `lpulse_width_growth_hormone`, `lamp_growth_hormone`, `propSd_growth_hormone`).
+  Sibling of `prolactin`, the other anterior-pituitary hormone output; the downstream
+  mediator IGF-1 is the separate `igf1` state.
+gloss: canonical serum growth hormone output
+section: Paper-specific PD-endpoint output states

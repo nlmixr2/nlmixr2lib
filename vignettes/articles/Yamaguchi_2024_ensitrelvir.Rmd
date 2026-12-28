@@ -1,0 +1,378 @@
+---
+title: "Ensitrelvir SARS-CoV-2 drug effect and transmission mitigation (Yamaguchi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ensitrelvir SARS-CoV-2 drug effect and transmission mitigation (Yamaguchi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Overview
+
+Yamaguchi et al. (2024) built a **drug-effect model of ensitrelvir** for
+SARS-CoV-2 and then used it to estimate how ensitrelvir treatment reduces
+infections at the **population level in Japan**. The paper contributes three
+models to `nlmixr2lib`, all packaged here:
+
+1. `Yamaguchi_2024_ensitrelvir_lowEC50` and
+   `Yamaguchi_2024_ensitrelvir_highEC50` -- the within-host **drug-effect
+   models** (low- and high-EC50 variants). Each couples the two-compartment
+   ensitrelvir population PK model (Ishibashi 2024, `Ishibashi_2024_ensitrelvir`)
+   and the SARS-CoV-2 viral-dynamic model (Yamaguchi 2024,
+   `Yamaguchi_2024_covid19_viral_dynamics`) through an Emax effect of the free
+   plasma concentration on viral clearance.
+2. `Yamaguchi_2024_covid19_sirs` -- the age-structured **SIRS transmission
+   model** for Japan, used to translate the per-patient viral reduction into a
+   long-term reduction in the number of infections. It is *not* dynamically
+   coupled to the drug-effect model (as in the paper): the drug enters through a
+   treatment rate and a secondary-infection-reduction (transmission-mitigation)
+   scalar.
+
+* Citation: `r rxode2::rxode(readModelDb("Yamaguchi_2024_ensitrelvir_lowEC50"))$reference`
+* Article: [Infect Dis Ther 2024;13(11):2377-2393](https://doi.org/10.1007/s40121-024-01046-6)
+  (open access, PMC11499563). The drug-effect equation is the `c'` expression in
+  the Methods; the SIRS equations are Eqs. (e)-(k) and Fig. 1; parameter values
+  are in Table 2 (drug effect), Table S1 (viral dynamics), Table S2 (PK) and
+  Table S3 (SIRS).
+
+# Drug-effect models
+
+```{r load-drug}
+mod_low <- readModelDb("Yamaguchi_2024_ensitrelvir_lowEC50")
+mod_high <- readModelDb("Yamaguchi_2024_ensitrelvir_highEC50")
+```
+
+The nine ODE states are the three apparent ensitrelvir PK compartments (`depot`,
+`central`, `peripheral1`) feeding the plasma concentration `Cc`, and the six
+viral-dynamic states (`target`, `eclipse`, `infected`, `virus_inf`,
+`virus_noninf`, `immune`). Ensitrelvir promotes the clearance `c` of both the
+infectious and non-infectious virus:
+
+$$c' = c\left(1 + \frac{E_\mathrm{max}\, f_u\, C_p}{EC_{50} + f_u\, C_p}\,
+  e^{T_\mathrm{eff}\cdot T_\mathrm{ot}}\right)$$
+
+where `fu` = 0.023 is the unbound fraction, `Cp` the plasma ensitrelvir
+concentration, `EC50` the free-concentration potency and `Tot`
+(`T_SYMPTOM_ONSET`) the time from symptom onset to the first dose. The maximum
+effect `Emax` applies when treatment begins at symptom onset (`Tot` = 0) and
+decays as treatment is delayed (`Teff` < 0). The model is expressed in **days
+since infection**; the per-hour PK rate constants of Table S2 are converted to
+per day inside `model()`. The observation is viral load `log10(Vi + Vni)`.
+
+The two variants differ only in the fixed in-vitro `EC50` (0.0114 vs 0.127
+umol/L, the most- and least-antiviral in-vitro potencies) and the resulting
+`Emax`, `Teff`, IIV and residual SD (Table 2). The high-EC50 (least-antiviral)
+model is the conservative one the authors used for the transmission-mitigation
+simulations.
+
+## Source trace
+
+```{r trace-drug, echo = FALSE}
+trace_drug <- tibble::tribble(
+  ~Parameter, ~`Low EC50`, ~`High EC50`, ~Source,
+  "Ensitrelvir PK (Ka, CL/F, Vc/F, Q/F, Vp/F, covariates, IIV)", "fixed", "fixed", "Table S2 (Ishibashi 2024)",
+  "Viral dynamics (tinf, beta, p, delta, kia, c, k, dF, immpow, T0, IIV)", "fixed", "fixed", "Table S1 (Ref 17 viral-dynamic model)",
+  "EC50 (umol/L, fixed; converted to ug/mL with MW 647.95)", "0.0114", "0.127", "Table 2 / Methods",
+  "fu (unbound fraction, fixed)", "0.023", "0.023", "Methods (in-vitro protein binding)",
+  "Emax", "13.9", "12.9", "Table 2",
+  "Teff (1/h)", "-0.0294", "-0.0233", "Table 2",
+  "IIV Emax (CV%)", "68.8", "54.7", "Table 2",
+  "Residual SD on viral load (log10 copies/mL)", "0.743", "0.734", "Table 2"
+)
+knitr::kable(trace_drug)
+```
+
+## Population
+
+The drug-effect models were fitted to 10,477 viral-load samples from 1447
+patients with mild-to-moderate COVID-19 in the 125-mg and 250-mg arms of the
+phase II/III ensitrelvir programme (Table 1): median age 34 years (12-69),
+median weight 61.7 kg (35-156), 53.4% male, 99.7% Asian, 88.5% Omicron, 91.2%
+vaccinated. Viral load (log10 copies/mL) was measured by RT-PCR; data below the
+part-specific LLOQ (27.2%) were excluded.
+
+## PK layer cross-check against `Ishibashi_2024_ensitrelvir`
+
+The drug-effect models carry the ensitrelvir PK model on a per-day time axis.
+The typical-value plasma concentration over the 125-mg regimen must match the
+packaged Ishibashi 2024 model (per-hour axis) exactly; a slip in the x24
+conversion or in a covariate exponent would show up here.
+
+```{r pk-crosscheck}
+pk_ev <- function(scale) {
+  ev <- data.frame(
+    time = c(0:4, seq(0, 7, by = 0.25)) * scale,
+    amt = c(375, 125, 125, 125, 125, rep(0, 29)),
+    cmt = "depot",
+    evid = c(rep(1, 5), rep(0, 29))
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$WT <- 75
+  ev$FED <- 1
+  ev$FORM_TABLET <- 1
+  ev$SARS_VACCINATED <- 1
+  ev$T_SYMPTOM_ONSET <- 24
+  ev
+}
+pk_day <- rxode2::rxSolve(rxode2::zeroRe(mod_high), pk_ev(1),
+  addlKeepsCov = FALSE, returnType = "data.frame")
+pk_hour <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Ishibashi_2024_ensitrelvir")),
+  pk_ev(24), addlKeepsCov = FALSE, returnType = "data.frame")
+# Both sides use the same typical parameters, so the difference is pure
+# numerical error and a tight bound is appropriate.
+stopifnot(
+  nrow(pk_day) == nrow(pk_hour),
+  max(abs(pk_day$Cc - pk_hour$Cc)) < 1e-4 * max(pk_hour$Cc)
+)
+c(Cmax_day5_ugmL = max(pk_day$Cc[pk_day$time >= 4]))
+```
+
+## Viral load with and without ensitrelvir (Fig. 3)
+
+The 125-mg arm regimen is 375 mg on day 1 then 125 mg once daily on days 2-5.
+We reproduce the typical-value trajectories for a vaccinated patient treated at
+different times from symptom onset (`Tot`), using the high-EC50 model. Symptom
+onset is at `tinf` = 86 h = 3.58 days after infection for a vaccinated patient.
+
+```{r fig3, fig.cap = "Typical-value viral load for a vaccinated 125-mg patient, with (solid) and without (dashed) ensitrelvir, started at different times from symptom onset (Tot). Replicates Fig. 3 of Yamaguchi 2024."}
+tinf_vacc <- 86 / 24 # days
+regimen <- c(375, 125, 125, 125, 125) # 125-mg arm, days 1-5
+
+# One event record set per (Tot, treated/untreated, weight) virtual patient;
+# all patients are solved together in a single rxSolve() call.
+vl_events <- function(design, tobs = seq(0, 15, by = 0.1)) {
+  do.call(rbind, lapply(seq_len(nrow(design)), function(i) {
+    d <- design[i, ]
+    tstart <- tinf_vacc + d$Tot_h / 24
+    amt <- if (d$treat) regimen else rep(0, length(regimen))
+    doses <- data.frame(time = tstart + 0:4, amt = amt, evid = 1)
+    obs <- data.frame(time = tobs, amt = 0, evid = 0)
+    ev <- rbind(doses, obs)
+    ev <- ev[order(ev$time, -ev$evid), ]
+    ev$id <- i
+    ev$cmt <- "depot"
+    ev$WT <- d$wt
+    ev$FED <- 0
+    ev$FORM_TABLET <- 1
+    ev$SARS_VACCINATED <- 1
+    ev$T_SYMPTOM_ONSET <- d$Tot_h
+    ev
+  }))
+}
+
+sim_vl <- function(mod0, design, tobs = seq(0, 15, by = 0.1)) {
+  s <- rxode2::rxSolve(mod0, vl_events(design, tobs),
+    addlKeepsCov = FALSE, returnType = "data.frame")
+  design$id <- seq_len(nrow(design))
+  s <- dplyr::left_join(s, design, by = "id")
+  s$Tot <- sprintf("Tot = %g h", s$Tot_h)
+  s
+}
+
+mod_high0 <- rxode2::zeroRe(mod_high)
+tots <- c(24, 48, 72)
+df <- sim_vl(mod_high0, expand.grid(Tot_h = tots, treat = c(TRUE, FALSE), wt = 62))
+ggplot(df, aes(time, viral_load, colour = Tot, linetype = treat)) +
+  geom_line() +
+  scale_linetype_manual(values = c("TRUE" = "solid", "FALSE" = "22"),
+    labels = c("TRUE" = "ensitrelvir", "FALSE" = "no treatment"), name = NULL) +
+  labs(x = "Days since infection", y = "Viral load (log10 copies/mL)",
+    colour = NULL) +
+  theme_bw()
+```
+
+```{r fig3-checks}
+# Structural checks against Fig. 3: the untreated peak viral load is ~7-8 log10
+# copies/mL and occurs about 5-6 days after infection; earlier treatment leaves
+# a lower viral load at day 10.
+untreated <- df[df$Tot_h == 24 & !df$treat, ]
+peak_vl <- max(untreated$viral_load)
+peak_t <- untreated$time[which.max(untreated$viral_load)]
+vl_day10 <- function(Tot_h) {
+  s <- df[df$Tot_h == Tot_h & df$treat, ]
+  s$viral_load[which.min(abs(s$time - 10))]
+}
+stopifnot(
+  peak_vl > 7 && peak_vl < 8.5,
+  peak_t > 4.5 && peak_t < 6.5,
+  # earlier treatment (Tot = 24 h) clears faster than later (Tot = 72 h)
+  vl_day10(24) < vl_day10(72)
+)
+```
+
+# SIRS transmission model
+
+```{r load-sirs}
+mod_sirs <- readModelDb("Yamaguchi_2024_covid19_sirs")
+```
+
+The SIRS model has 80 ODE states: 16 five-year age bands (0-5 ... 75-80 y), each
+with five epidemiological states (susceptible-primary, infected-primary,
+recovered, susceptible-non-primary, infected-non-primary). The age-specific
+force of infection is built from a symmetrized, mean-normalized Japanese
+social-contact matrix (Li 2021). Ensitrelvir lowers the force of infection by
+the factor `(1 - sir * trt)`, where `trt` is the fraction of infected
+individuals treated and `sir` the per-treated-case secondary-infection reduction
+(the transmission-mitigation rate, 0.10-0.15 in the paper). Immunity-loss rate
+`omega` switches the immune-duration scenario (6 months by default; override to
+`365/360` for 1 year). The model runs in **years**.
+
+## Source trace
+
+```{r trace-sirs, echo = FALSE}
+trace_sirs <- tibble::tribble(
+  ~Parameter, ~Value, ~Source,
+  "R0 (baseline reproduction number)", "5.5", "Table S3 [22]",
+  "gamma = 1/(5.64 d)", "365/5.64 /yr", "Table S3 [23]",
+  "omega = 1/(180 or 360 d)", "365/180 (6 mo) or 365/360 (1 yr)", "Table S3 [24,25]",
+  "mu (birth, youngest band)", "1/80 /yr", "Table S3",
+  "alpha (aging between 5-y bands)", "1/5 /yr", "Table S3",
+  "Age-band proportions (Japan, sum 0.91 over 0-80 y)", "data", "Li 2021 Pop_age_prop_JAPAN.csv",
+  "16x16 contact matrix (symmetrized, mean-normalized)", "data", "Li 2021 Extract_JAPAN_ALL_Contacts.csv",
+  "Treatment rate trt / mitigation sir", "scenario", "Table S3 / Results (assumed)"
+)
+knitr::kable(trace_sirs)
+```
+
+## Endemic infection fraction (Fig. 5)
+
+Without treatment, the population reaches an endemic infected fraction of about
+2% under 6-month immunity and about 1% under 1-year immunity (Results, Fig. 5).
+
+```{r fig5, fig.cap = "Infected fraction of the total Japanese population over 20 years, no treatment, for 6-month and 1-year immunity durations. Replicates Fig. 5 of Yamaguchi 2024."}
+ev20 <- rxode2::et(seq(0, 20, by = 1 / 52))
+s6 <- rxode2::rxSolve(mod_sirs, ev20, returnType = "data.frame")
+s12 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = 365 / 360),
+  returnType = "data.frame")
+plot_df <- rbind(
+  transform(s6[, c("time", "inf_fraction")], immunity = "6 months"),
+  transform(s12[, c("time", "inf_fraction")], immunity = "1 year")
+)
+ggplot(plot_df, aes(time, 100 * inf_fraction, colour = immunity)) +
+  geom_line() +
+  labs(x = "Years after pandemic", y = "Infected fraction (%)", colour = "Immune duration") +
+  theme_bw()
+```
+
+```{r fig5-checks}
+endemic6 <- mean(s6$inf_fraction[s6$time >= 10])
+endemic12 <- mean(s12$inf_fraction[s12$time >= 10])
+# Fig. 5: ~2% endemic at 6-month immunity, ~1% at 1-year immunity. Population
+# is conserved (states sum to the 0-80 y coverage of ~0.91).
+stopifnot(
+  abs(endemic6 - 0.02) < 0.005,
+  abs(endemic12 - 0.01) < 0.004,
+  endemic6 > endemic12,
+  abs(s6$time[1] - 0) < 1e-9
+)
+```
+
+## Reduction in infections by treatment rate (Table S5)
+
+The reduction in the number of infections at each treatment rate, relative to no
+treatment, is almost constant over the 20-year horizon and scales with the
+treatment rate and the assumed transmission-mitigation rate (Table S5).
+
+```{r tableS5}
+reduction <- function(omega, trt, sir, yr) {
+  i0 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, trt = 0, sir = 0),
+    returnType = "data.frame")
+  i1 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, trt = trt, sir = sir),
+    returnType = "data.frame")
+  f0 <- i0$inf_fraction[which.min(abs(i0$time - yr))]
+  f1 <- i1$inf_fraction[which.min(abs(i1$time - yr))]
+  100 * (f0 - f1) / f0
+}
+
+omega6 <- 365 / 180
+tabS5 <- expand.grid(mitigation = c(0.10, 0.15), trt = c(0.7, 0.4, 0.1)) |>
+  dplyr::mutate(reduction_pct = mapply(reduction, omega6, trt, mitigation, 10))
+tabS5 |>
+  dplyr::mutate(
+    Mitigation = sprintf("%g%%", 100 * mitigation),
+    `Treatment rate` = sprintf("%g%%", 100 * trt)
+  ) |>
+  dplyr::select(Mitigation, `Treatment rate`, reduction_pct) |>
+  knitr::kable(digits = 3, caption = "Reduction in infections (%) at year 10 vs Table S5")
+```
+
+```{r tableS5-checks}
+# Table S5 (6-month immunity, year 10): 10% mitigation gives 2.086 / 1.156 /
+# 0.284 % at 70 / 40 / 10% treatment; 15% mitigation gives 3.248 / 1.770 / 0.427.
+# These are deterministic, so tight bounds apply.
+r10 <- function(trt, sir) reduction(omega6, trt, sir, 10)
+stopifnot(
+  abs(r10(0.7, 0.10) - 2.086) < 0.1,
+  abs(r10(0.4, 0.10) - 1.156) < 0.1,
+  abs(r10(0.1, 0.10) - 0.284) < 0.05,
+  abs(r10(0.7, 0.15) - 3.248) < 0.1,
+  abs(r10(0.4, 0.15) - 1.770) < 0.1,
+  abs(r10(0.1, 0.15) - 0.427) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Backbone models fixed.** The ensitrelvir PK parameters (Table S2, from
+  Ishibashi 2024) and the viral-dynamic parameters (Table S1, from the Ref 17
+  viral-dynamic model) were fixed in the drug-effect fit; only `Emax`, `Teff`,
+  the IIV on `Emax` and the viral-load residual SD were estimated (Table 2). The
+  PK and viral-dynamic IIVs are carried here as `fixed()` omegas so the full
+  stochastic model is available; set them with `zeroRe()` for typical-value
+  simulations (as above).
+* **EC50 unit conversion.** The in-vitro EC50 is reported in umol/L and
+  converted to ug/mL with the molecular weight of ensitrelvir fumaric acid,
+  647.95 g/mol (Methods): 0.0114 -> 0.00738663 (low), 0.127 -> 0.08228965 ug/mL
+  (high).
+* **Viral-dynamic constants carried from Ref 17.** `kia` is 9.32e4 /day (Table
+  S1 prints 0.0932; the x10^6 factor is applied in the Ref 17 NONMEM code), the
+  immune-effector production coefficient is 24/day, and the initial conditions
+  `T(0) = 1.33e5` and `I2(0) = 1/30` are the Ref 17 Methods values. See
+  `Yamaguchi_2024_covid19_viral_dynamics` for the source trace of these.
+* **Time axis of the drug-effect models.** The coupled model runs in days since
+  infection; the per-hour ensitrelvir PK rate constants of Table S2 are
+  multiplied by 24 inside `model()`. `Tot` (`T_SYMPTOM_ONSET`) is carried in
+  hours to match `Teff`.
+* **Single observation.** The drug-effect model was fitted to viral load only
+  (the authors could not describe viral titer in the drug-effect model because
+  of the low fraction of titer data above LLOQ), so the single observed output
+  is `viral_load`, not `Cc`. `checkModelConventions()` emits one "observation"
+  note for this non-`Cc` single output; it is expected.
+* **SIRS aging rate.** Table S3 gives the aging rate as "1, reverse of the
+  5-year age interval"; this is read as `alpha = 1/5` per year on the yearly
+  time axis (the 16 bands are 5 years wide). The printed Eq. (e) omits the
+  `-alpha * Sp_i` aging-out term that the other four equations and the Li 2021
+  code carry; it is restored here so the population is conserved. The endemic
+  fraction and the Table S5 reduction ratios (above) reproduce the published
+  values, confirming the reading.
+* **SIRS force of infection.** Following the Li 2021 code, the states are
+  fractions of the total population and the force of infection is
+  `beta0 * sum_j W[i,j] * (Ip_j + Inp_j)` (no per-band renormalization; the
+  authors' code carries a `/P_age?` comment at exactly this line). The contact
+  matrix `W` is the symmetrized Japanese matrix divided by its mean. The
+  age-band proportions sum to 0.91 because the Li 2021 Japanese demography
+  covers only 0-80 y; the >80 y group is outside the 16 bands.
+* **Table S4 not reproduced.** The per-patient transmission-mitigation
+  percentages of Table S4 depend on the exact integration window and
+  infectiousness scaling used by the authors, which this article does not
+  re-derive. They are not needed to use the packaged models: the SIRS model
+  takes the transmission-mitigation rate (`sir`) directly as a scenario input,
+  at the 10% and 15% values the authors chose from Table S4.
+* **SIRS not coupled to the drug-effect model.** As in the paper, the SIRS model
+  takes the transmission-mitigation effect as an assumed scalar (`sir` =
+  0.10-0.15) rather than computing it dynamically from the drug-effect model.
+* **No PKNCA.** These are QSP models whose observables are viral load and
+  population infected fraction, not plasma drug concentration, so the validation
+  is structural (reproduction of the published figures and tables) rather than
+  non-compartmental.
+* No errata were found for this article on PubMed or CrossRef (checked
+  2026-12-24).

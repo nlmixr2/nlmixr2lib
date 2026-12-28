@@ -1,0 +1,16 @@
+names:
+- prob_flu_like_symptoms_grade2
+role: Probability (0..1) that a participant experiences study-drug-related flu-like
+  symptoms of moderate or severe intensity (grade >= 2) during treatment, in a static
+  landmark exposure-safety or biomarker-safety logistic regression model.
+example_models:
+- Jiang_2024_ruzotolimod_fls_grade2_auc.R
+- Jiang_2024_ruzotolimod_fls_grade2_cxcl10.R
+- Jiang_2024_ruzotolimod_fls_grade2_ifna.R
+- Jiang_2024_ruzotolimod_fls_grade2_isg15.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape with
+  the `_grade2` suffix denoting moderate-or-worse (grade >= 2), matching `prob_teae_grade2`,
+  `prob_stomatitis_grade2`, and `prob_rash_grade2`. Severity-restricted cumulative
+  subset of `prob_flu_like_symptoms`.
+gloss: canonical moderate-or-severe flu-like symptoms probability output
+section: Paper-specific PD-endpoint output states

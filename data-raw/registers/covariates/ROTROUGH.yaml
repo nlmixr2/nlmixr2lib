@@ -1,0 +1,33 @@
+names:
+- ROTROUGH
+type: continuous
+scope: specific
+units: '%'
+description: 'Trough (end-of-dosing-interval, or at-visit after treatment stops) occupancy
+  or saturation of the modelled drug''s target, in percent (0-100), supplied as a
+  data column. The trough counterpart of `ROMAX`, and the target-engagement counterpart
+  of `CTROUGH`: used when an exposure-response model is driven by the lowest occupancy
+  reached before the next dose rather than by a concentration or by peak occupancy
+  -- typically for a drug whose efficacy is lost when target engagement falls, such
+  as an anti-integrin antibody at extended dosing intervals. It may be a measured
+  value (flow-cytometric receptor saturation on circulating cells) or a value predicted
+  by an upstream PK / PD model; in both cases the model reads it, it does not compute
+  it. Units: percent occupancy, 0-100; document per model via `covariateData[[ROTROUGH]]$units`.'
+example_models:
+- Chang_2021_natalizumab_cel.R
+- Chang_2021_natalizumab_cel_count.R
+- Chang_2021_natalizumab_relapse.R
+notes: 'Reference: enters a logistic or log-linear regression linearly and uncentred,
+  per percentage point. Reference distribution (Chang 2021 Supplemental Table S1,
+  natalizumab 300 mg IV at 52 weeks): mean 80.3-85.1% every 4 weeks and 9.6-13.5%
+  every 12 weeks across 40-120 kg body weight. Generic name with the target stated
+  per model, following the `ROMAX` ruling over a drug-suffixed name. Each model''s
+  `covariateData[[ROTROUGH]]$notes` must state (a) the target and whether the value
+  is measured or model-predicted, (b) which dosing interval or visit it is the trough
+  of, and (c) the units (percent, not fraction). Distinct from `ROMAX` (peak occupancy
+  over a window) and from an average-occupancy metric; the three are not interchangeable,
+  because for a saturable binder the peak can sit near 100% while the trough varies
+  widely with dosing interval and body weight.'
+gloss: canonical for trough target receptor occupancy or saturation, supplied as a
+  data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

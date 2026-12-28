@@ -1,0 +1,21 @@
+names:
+- STUDY_IRIDIUM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in IRIDIUM (NCT02571777), the 52-week Phase III
+  study of the indacaterol/glycopyrronium/mometasone furoate (IND/GLY/MF) and indacaterol/mometasone
+  furoate (IND/MF) Breezhaler fixed-dose combinations in inadequately controlled asthma;
+  0 = subject enrolled in any other study of the pooled analysis (PALLADIUM, NCT02554786,
+  or the E2201 device-bridging study, NCT01555151).
+reference_category: 0 (PALLADIUM or E2201).
+example_models:
+- Bartels_2021_indacaterol.R
+- Bartels_2021_mometasoneFuroate.R
+notes: An empirical study effect on the apparent central volume that absorbs the higher
+  maximal concentrations seen in PALLADIUM (Bartels 2021 Sect. 3.1 and 3.6); the authors
+  attribute it to no mechanism. The IND/GLY/MF formulation was studied only in IRIDIUM,
+  so in the source data `FORM_MF_INDGLYMF = 1` implies `STUDY_IRIDIUM = 1`; the two
+  effects were nonetheless estimated separately on the MF Vc/F.
+gloss: canonical for the IRIDIUM Phase III asthma study indicator
+section: Formulation / assay / study

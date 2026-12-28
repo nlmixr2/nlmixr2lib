@@ -1,0 +1,14 @@
+names:
+- CONMED_NITRATE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was receiving an organic nitrate vasodilator (e.g. isosorbide
+  mononitrate/dinitrate, nitroglycerin) as a co-medication at the record, 0 = no nitrate.
+  Pooled drug-class indicator.
+reference_category: 0 (no nitrate).
+example_models: Eissing_2027_finerenone_ntprobnp.R
+notes: Member of the drug-class arm of the `CONMED_<X>` family.
+gloss: canonical for concomitant nitrate (organic nitrate vasodilator) coadministration
+  indicator
+section: Formulation / assay / study

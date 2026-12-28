@@ -1,0 +1,19 @@
+names:
+- CYP2D6_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose CYP2D6 genotype, and hence diplotype
+  and phenotype, was not available. 1 = missing; 0 = genotyped. When 1, the CYP2D6
+  phenotype or diplotype indicators are all 0 and the model applies the source's missing-genotype
+  estimate instead of the normal-metabolizer reference.
+reference_category: 0 (genotyped).
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: Follows the `<GENE>_MISSING` pattern of `CYP2C9_MISSING` and `CYP2B6_MISSING`.
+  Use only when the source estimates a separate value for missing genotype rather
+  than imputing the reference. The same column serves the phenotype and diplotype
+  codings, since a missing genotype leaves both unavailable.
+gloss: canonical for CYP2D6 genotype/phenotype-missing indicator
+section: Concomitant / prior medication
