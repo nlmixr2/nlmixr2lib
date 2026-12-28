@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Takahashi 2012 dacomitinib longitudinal tumor-size model ([doi:10.1007/s10637-011-9789-z](https://doi.org/10.1007/s10637-011-9789-z)) -- Japanese adults with advanced solid tumors (Wang 2009 exponential shrinkage plus linear progression, with EGFR mutation status on shrinkage rate).
+- Add Rao 2013 mecasermin (rhIGF-1) population PK and endogenous IGF-1 turnover model ([doi:10.1136/bmjopen-2013-002737](https://doi.org/10.1136/bmjopen-2013-002737)) -- children with Crohn's disease-induced growth failure (registers the covariate `SCORE_PEDIATRIC_CDAI`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
