@@ -1,0 +1,19 @@
+names:
+- T_ANAESTHESIA
+type: continuous
+scope: general
+units: min
+description: 'Elapsed time between induction of anaesthesia and the start of the modelled
+  treatment (time zero of the model). A positive number: anaesthesia precedes treatment.
+  Lets a model account for how far an anaesthesia-driven physiological effect has
+  already progressed when the treatment begins. Member of the auto-approved `T_<event>`
+  canonical family.'
+source_aliases:
+- alias: TIMEAN
+  note: '`TIMEAN` -- Dings 2026 Eq. A11 symbol; same orientation and units, no transformation.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: enters an exponential decay term. Reference values observed: 7
+  min (Dings 2026 typical parturient). General scope.'
+gloss: canonical for time from anaesthesia induction to the modelled treatment
+section: Surgical history / disease state

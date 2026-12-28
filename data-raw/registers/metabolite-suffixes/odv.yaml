@@ -1,0 +1,20 @@
+names:
+- odv
+role: O-desmethylvenlafaxine (ODV; desvenlafaxine), the major CYP2D6-formed active
+  metabolite of venlafaxine, with serotonin/noradrenaline reuptake-inhibitor activity
+  comparable to the parent, so venlafaxine TDM targets the summed active moiety (VEN
+  + ODV, 100-400 ng/mL). Used on `central_odv`, `lcl_odv` / `lvc_odv`, `fm_odv`, `Cc_odv`
+  and `propSd_odv`.
+source_aliases:
+- alias: ODV
+  note: '`ODV` -- Wang 2022 (and the venlafaxine TDM literature generally).'
+  from: bullet
+- alias: M
+  note: '`M` subscript (`CLM/F`, `VM/F`) -- Wang 2022 Table 2 parameter notation.'
+  from: bullet
+example_models: Wang_2022_venlafaxine.R
+notes: Named on the universal TDM abbreviation rather than the INN `desvenlafaxine`.
+  A model in which desvenlafaxine itself is the administered drug uses bare canonical
+  names, as any parent does; the suffix is only for ODV formed from venlafaxine.
+gloss: canonical O-desmethylvenlafaxine (desvenlafaxine) suffix
+section: Metabolite / sibling-drug / payload suffixes

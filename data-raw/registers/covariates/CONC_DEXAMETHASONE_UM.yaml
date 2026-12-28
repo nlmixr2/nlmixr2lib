@@ -1,0 +1,29 @@
+names:
+- CONC_DEXAMETHASONE_UM
+type: continuous
+scope: specific
+units: uM
+description: 'Dexamethasone concentration in the incubation buffer of an in-vitro
+  or ex-vivo (tissue-slice, cell-culture) experiment, supplied as an exogenous covariate
+  that drives drug binding to the glucocorticoid receptor. May be time-varying: the
+  applied concentration while the drug is in the buffer, stepping to 0 at a washout.
+  Applied experimental concentration in the in-vitro matrix; distinct from a state-derived
+  plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.'
+source_aliases:
+- alias: Dexa
+  note: '`Dexa` -- Nyman 2020 Methods and the `Macrophage_simple.txt` IQM model of
+    its code deposit.'
+  from: bullet
+example_models: Nyman_2020_dexamethasone_rat.R
+notes: 'Reference: enters the mass-action receptor binding term `von = kon * CONC_DEXAMETHASONE_UM
+  * (1 - gr_dex)`; set to 0 for drug-free and washed-out records. Reference values
+  observed: Nyman 2020 tested 0, 0.3 and 3 uM. Specific scope because the value is
+  bound to dexamethasone and to the in-vitro experimental design. Member of the in-vitro
+  applied-drug-concentration `CONC_<drug>_<units>` family (siblings `CONC_BAI_UM`,
+  `CONC_OXA_UM`, `CONC_RIFAMPICIN_MGL`); the drug token is spelled out because `DEX`
+  would also read as dexmedetomidine. Unlike the static members of the family this
+  column is designed to change within a subject, so a washout is a covariate step,
+  not a separate subject.'
+gloss: canonical for in-vitro / ex-vivo dexamethasone concentration in an incubation
+  buffer driving a glucocorticoid-receptor binding model
+section: Drug exposure metrics

@@ -1,0 +1,19 @@
+names:
+- FORM_OCTREOTIDE_IR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record belongs to immediate-release (IR) subcutaneous octreotide,
+  0 = the CAM2029 sustained-release subcutaneous octreotide depot (FluidCrystal injection
+  depot).
+reference_category: 0 (CAM2029 sustained-release depot).
+example_models: Glatard_2025_octreotide.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family. In the founding model this
+  indicator does **not** route the dose -- the dosing compartment does that (`depot`
+  / `depot2` for CAM2029''s two parallel release processes, `depot3` for octreotide
+  IR) -- it selects the residual-error stratum. Time-varying within a participant:
+  in trial HS-19-664 healthy volunteers received four octreotide IR doses, then after
+  a washout of at least 6 days received CAM2029, so the same subject contributes records
+  under both values.'
+gloss: canonical for immediate-release octreotide formulation indicator
+section: Formulation / assay / study

@@ -1,0 +1,22 @@
+names:
+- REGION_SOUTHEASTASIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled at a study site in the Southeast Asian region, 0
+  = enrolled elsewhere. Multi-country regional grouping, the Southeast Asian sibling
+  of `REGION_EASTASIA`. The exact country membership is protocol-specific and must
+  be documented in per-model `covariateData[[REGION_SOUTHEASTASIA]]$notes`. Records
+  where a subject was enrolled, not self-reported race.
+reference_category: 0 (non-Southeast-Asian region; state per model whether `REGION_EASTASIA`
+  is carried separately so the reference set is explicit).
+example_models:
+- Wang_2020_delamanid.R
+- Fediuk_2021b_ertugliflozin_esea.R
+notes: Member of the `REGION_*` family, scope `specific` like its siblings. Distinct
+  from `REGION_EASTASIA` (Northeast Asia) and narrower than `REGION_ASIAPACIFIC`.
+  Distinct from the `RACE_ASIAN*` race indicators because the founding paper groups
+  Asian-race patients by where they were enrolled (Asian-race patients enrolled in
+  Peru fall in the non-Asian reference).
+gloss: canonical for Southeast Asian region-of-enrollment study-site indicator
+section: Geographic / enrollment-country indicators

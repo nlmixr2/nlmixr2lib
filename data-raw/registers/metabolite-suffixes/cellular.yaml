@@ -1,0 +1,15 @@
+names:
+- cellular
+role: Slow-equilibrium cellular sub-compartment of the named organ, coupled to the
+  organ's `_extracellular` pool by a first-order influx acting on the unbound fraction
+  (`K(I->C) x fu`) and a first-order back flux (`K(C->I)`) on the total cellular amount.
+example_models:
+- Parmar_2023_spectinamide_1599_mouse_pbpk.R
+- Parmar_2023_spectinamide_1599_rat_pbpk.R
+- Parmar_2023_spectinamide_1810_mouse_pbpk.R
+- Parmar_2023_spectinamide_1810_rat_pbpk.R
+notes: Distinct from the membrane-limited `int_<organ>` intracellular prefix in `pbpkSubCompartmentRegex`,
+  which pairs with `is_<organ>` under a permeability-surface-area coupling rather
+  than the pair of first-order rate constants used here. Paired with `extracellular`.
+gloss: canonical slow-equilibrium cellular pool suffix
+section: PBPK organ extracellular / cellular split (Parmar 2023 mPBPK family)

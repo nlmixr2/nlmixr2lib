@@ -1,0 +1,47 @@
+names:
+- CP_FRUQUINTINIB_M11_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Instantaneous **total** plasma concentration of M11, the major metabolite
+  of fruquintinib, at the time of each PD observation, supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. This is the driver
+  of the FINAL model of the Zhou 2025 fruquintinib cardiac-safety analysis: of the
+  three C-QTc model families the authors fitted (parent only, metabolite only, both),
+  the metabolite-only family had the lowest AIC.'
+source_aliases:
+- alias: CONC2
+  note: '`CONC2` -- the term name in the Zhou 2025 supplementary model-development
+    logs (Supplementary Tables 2 and 3, glossed "CONC2, M11 concentration").'
+  from: bullet
+example_models:
+- Zhou_2025_fruquintinib_QTcP_M11.R
+- Zhou_2025_fruquintinib_QTcF_M11.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_FRUQUINTINIB_M11_NGML`
+  in a linear mixed-effects DeltaQTc model whose slope is reported directly in ms
+  per ng/mL, so no in-model unit rescaling is required. Set to 0 for placebo records
+  and outside the drug-exposure window. Reference values observed: geometric mean
+  steady-state Cmax 77 ng/mL after fruquintinib 5 mg once daily, and 154 ng/mL at
+  twice that value -- the two scenarios tabulated in Zhou 2025 Tables 3 and 4. The
+  QTcP model predicts the upper bound of the 90% CI of mean DeltaDeltaQTcP to exceed
+  10 ms at 262 ng/mL (3.4-fold the geometric mean steady-state Cmax); the QTcF model
+  predicts it not to exceed 10 ms up to 177 ng/mL (2.3-fold). Specific scope; plasma
+  matrix. **Parent-qualified by design.** The `CP_<analyte>_<units>` family already
+  contains both a bare-M-code form (`CP_M2_NGML`, `CP_M18_NGML`, `CP_M20_NGML` --
+  all abemaciclib metabolites, with the parent named only in the entry Description)
+  and a parent-qualified form (`CP_FEXINIDAZOLE_M1M2_UGML`), so precedent alone did
+  not settle the naming. The parent-qualified form was chosen by the maintainers (PMC12555101,
+  2026-08-28) because metabolite M-codes are drug-local identifiers: a bare `CP_M11_NGML`
+  would be a latent collision the first time another drug''s M11 is extracted, whereas
+  qualifying by parent drug makes the name collision-proof. **Prefer this form for
+  new metabolite drivers**; the three bare abemaciclib M-codes remain canonical for
+  the models that already use them. Distinct from `CP_FRUQUINTINIB_NGML`, the sibling
+  parent driver registered alongside it -- Zhou 2025 fits parent and metabolite in
+  separate model families, so the two must never be substituted for one another. 326
+  of 936 (34.8%) M11 concentrations in the active arm were below the limit of quantification
+  and were set to zero and retained, which is why the authors also report the parent-driven
+  cross-check. No fruquintinib or M11 population PK model exists in the nlmixr2lib
+  registry, so a downstream user must supply the trajectory.'
+gloss: canonical for instantaneous fruquintinib metabolite M11 plasma concentration
+  as a time-varying PD driver
+section: Drug exposure metrics

@@ -1,0 +1,20 @@
+names:
+- CONMED_PEMETREXED
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation was collected while the patient was concurrently
+  receiving pemetrexed as a co-administered antineoplastic, 0 = not on concomitant
+  pemetrexed. A per-INN member of the `CONMED_*` family.
+reference_category: 0 (not on concomitant pemetrexed).
+source_aliases:
+- alias: Pemetrexed
+  note: '`Pemetrexed` / `pem` -- De Carlo 2026 Table 2 ''beta Pemetrexed on Circ0NT''
+    and the correlation-matrix label `beta_Circ0_NT_pem_TRUE`. Used in `DeCarlo_2026_carboplatin.R`.'
+  from: bullet
+example_models: DeCarlo_2026_carboplatin.R
+notes: Distinct from `CONMED_CHEMO`, which pools any chemotherapy backbone. Use only
+  when the source estimates a pemetrexed-specific effect. Not to be confused with
+  a pemetrexed PK model, where pemetrexed is the modelled drug (`Cao_2022_pemetrexed.R`).
+gloss: canonical for concomitant pemetrexed coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,41 @@
+names:
+- CONMED_ANTIPLATELET
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving an antiplatelet agent (aspirin, clopidogrel,
+  ticagrelor, prasugrel, ticlopidine, dipyridamole, cilostazol etc.) over the relevant
+  observation window -- or, for per-time-point datasets, at the current time; 0 =
+  no concomitant antiplatelet. Used both as a bleeding / cardiovascular-outcome covariate
+  in event-risk models and as a PK covariate for substrates that share metabolic or
+  transporter pathways with the thienopyridines. **The class membership pooled into
+  the indicator is paper-specific and SHOULD be enumerated in `covariateData[[CONMED_ANTIPLATELET]]$notes`
+  per model** -- sources range from aspirin-only through any-oral-antiplatelet. Composite
+  class indicator following the `CONMED_DIURETIC` / `CONMED_STATIN` / `CONMED_AED`
+  pooled-class pattern rather than the `CONMED_<INN>` per-drug pattern.
+reference_category: 0 (no concomitant antiplatelet of the paper-specific class set).
+source_aliases:
+- alias: APLT
+  note: '`APLT` -- used in `Elhefnawy_2023_recurrent_ischemic_stroke.R` (Elhefnawy
+    2023 Table 1 / Table 3 row name; the indicator records an antiplatelet *prescribed
+    at discharge* from the index-stroke admission, so it encodes prescription rather
+    than adherence, and the paper does not enumerate which agents were pooled).'
+  from: bullet
+- alias: ANTIPLT
+  note: '`ANTIPLT`, `ASA` -- common clinical-dataset abbreviations; use the aspirin-specific
+    `CONMED_ASA` form only if a future source restricts the indicator to aspirin monotherapy
+    while also carrying a separate broader antiplatelet column.'
+  from: bullet
+example_models: Elhefnawy_2023_recurrent_ischemic_stroke.R
+notes: Composite indicator with paper-specific class membership; users simulating
+  across models that share this column but differ in class membership MUST populate
+  it according to each paper's own definition. Distinct from `CONMED_ANTICOAG`-style
+  anticoagulant indicators (different mechanism and different bleeding profile) --
+  register those separately rather than pooling them here, even though registry datasets
+  sometimes combine the two under an "antithrombotic" heading. When a paper requires
+  drug-resolved encoding, register sibling `CONMED_<INN>` canonicals (e.g. `CONMED_CLOPIDOGREL`)
+  rather than overloading this one. Related but distinct from the pharmacogenetic
+  canonical `CYP2C19_S2_CARRIER`, which modulates the *activation* of clopidogrel
+  rather than recording whether an antiplatelet is being taken.
+gloss: canonical for concomitant antiplatelet indicator; class composition is paper-specific
+section: Concomitant / prior medication

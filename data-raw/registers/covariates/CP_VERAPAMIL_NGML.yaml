@@ -1,0 +1,33 @@
+names:
+- CP_VERAPAMIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of verapamil (a strong L-type calcium
+  channel blocker that also blocks hERG; class IV antiarrhythmic) supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in PD-only linear concentration-effect models that take verapamil exposure
+  as an external input to a concentration-DeltaDelta-ECG equation (PR interval, heart
+  rate).
+example_models:
+- Johannesen_2014_verapamil_PR.R
+- Johannesen_2014_verapamil_HR.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaDelta-ECG
+  expression `output = e0 + slope * CP_VERAPAMIL_NGML` (Johannesen 2014; the slopes
+  are reported in ms per ng/mL or beats/min per ng/mL, so no in-model unit rescaling
+  is needed). Set to 0 outside the drug-exposure window (the concentration-slope term
+  then collapses to 0). Reference values observed: mean Cmax 130.3 ng/mL (SD 75.8)
+  at Tmax 1.0 h (range 0.5-2.0 h), half-life 10.4 h, after a single 120 mg oral dose
+  of verapamil hydrochloride (Johannesen 2014 Results ''Pharmacokinetic analysis'';
+  Figure 2d). Specific scope; verapamil-specific. The drug-specific naming follows
+  the established `CP_<drug>_<units>` precedent (`CP_RACSOTALOL_UGML`, `CP_TUVUSERTIB_NGML`,
+  `CP_GLASDEGIB_NGML`). Johannesen 2014 fit the concentration-effect models directly
+  to observed, time-matched plasma concentrations; the paper characterised PK by NCA
+  only and fit no population PK model, and no verapamil popPK model exists in the
+  nlmixr2lib registry, so a downstream user must supply the concentration trajectory.
+  Native ng/mL units were adopted (operator sidecar `manacq_Johannesen_2014_clpt_2014_155`
+  request-001/response-001, q2 = A, 2026-12-24) so the printed per-ng/mL slopes need
+  no in-model rescaling.'
+gloss: canonical for instantaneous verapamil plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics
