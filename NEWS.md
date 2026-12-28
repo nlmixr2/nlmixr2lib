@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Swierczek 2017 pentoxifylline and lisofylline PK/PD with cAMP indirect response ([doi:10.1007/s00210-017-1406-z](https://doi.org/10.1007/s00210-017-1406-z)) -- endotoxemic male Wistar rats.
+- Add Shinohara 2017 nickel oxide nanomaterial toxicokinetics ([doi:10.1186/s12989-017-0229-x](https://doi.org/10.1186/s12989-017-0229-x)) -- male F344 rats (intratracheal lung clearance and lymph-node translocation) and an in vitro dissolution model.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
