@@ -1,0 +1,609 @@
+---
+title: "Piperacillin (Maarbjerg 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin (Maarbjerg 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Maarbjerg_2022_piperacillin")()$reference`
+* Description: `r readModelDb("Maarbjerg_2022_piperacillin")()$description`
+* Article: <https://doi.org/10.1002/cnr2.1585> (open access, PMC9575485)
+
+This model extends the earlier two-compartment model of the same group,
+`Thorsted_2019_piperacillin`, which was fitted to the intermittent-administration
+cohort alone.
+
+# Population
+
+Maarbjerg et al. 2022 enrolled 38 children with cancer (aged 1-17 years) who
+received piperacillin-tazobactam for 68 febrile episodes at the Department of
+Pediatrics and Adolescent Medicine, Aarhus University Hospital, Denmark
+(August 2018 - June 2020). After a 2-5 min loading dose of 100 mg/kg they
+received a continuous infusion of 300 mg/kg/day (piperacillin component,
+maximum 16000 mg/day) at a fixed rate over 24 h. The 192 continuous-infusion
+samples were pooled with the 482 samples of the earlier
+intermittent-administration cohort (43 children, 89 episodes, 100 mg/kg as a
+5-min infusion every 8 h), giving 674 samples from 78 children (three were in
+both cohorts) over 157 episodes. In the pooled cohort the median age was 10.5
+years (IQR 5-14), the median body weight 31.6 kg (IQR 20-51), 37% were female,
+42% had a haematological malignancy, neutropenia was present in 80% of
+episodes and the median Schwartz eGFR was 176.1 mL/min/1.73 m^2 (Table 1).
+Concentrations are **unbound** piperacillin (UHPLC after ultrafiltration, LLOQ
+0.5 mg/L), so the model describes free concentrations directly.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Three-compartment disposition (one slow, one rapid peripheral), first-order elimination from central | -- | Results, 'Pharmacokinetic modeling and covariates' (dOFV = 118 vs two compartments) |
+| `lcl` | log(14.24 L/h) at 70 kg | Table 2 'CL' |
+| `lvc` | log(5.953 L) at 70 kg | Table 2 'Vc' |
+| `lq`, `lvp` | log(0.1943 L/h), log(3.537 L) at 70 kg | Table 2 'Q1', 'Vp1' (slow) |
+| `lq2`, `lvp2` | log(27.45 L/h), log(7.329 L) at 70 kg | Table 2 'Q2', 'Vp2' (rapid) |
+| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | fixed 0.75 | Methods 'allometric (fixed exponents)'; Table 2 footnote b |
+| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | fixed 1.0 | Table 2 footnote b |
+| Allometric reference weight | 70 kg | Table 2 footnote b |
+| `etaiov_cl_1` ... `etaiov_cl_4` (`REGIMEN_CONTINF = 0`) | 0.180^2 = 0.0324 | Table 2 'CL IOV IA' 18.0% |
+| `etaiov_cl_continuous_1` ... `_4` (`REGIMEN_CONTINF = 1`) | 0.481^2 = 0.231361 | Table 2 'CL IOV CI' 48.1%; Results 'separate inter-occasion variability in clearance in the continuous infusion cohort' |
+| No IIV on any structural parameter | -- | Table 2 (only IOV listed), as in Thorsted 2019 |
+| `etapropSd` | 0.307^2 = 0.094249 | Table 2 'ERR IIV' 30.7% |
+| `propSd_intermittent` | 0.275 | Table 2 'ERR IA' 27.5% |
+| `propSd_continuous` | 0.500 | Table 2 'ERR CI' 50.0% |
+| Occasion = febrile episode | -- | Methods 'Pharmacokinetic modeling' |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Maarbjerg_2022_piperacillin")
+ui <- rxode2::rxode2(mod)
+mod_typical <- rxode2::zeroRe(ui)
+omega <- ui$omega
+sd_iov_ia <- sqrt(omega["etaiov_cl_1", "etaiov_cl_1"])
+sd_iov_ci <- sqrt(omega["etaiov_cl_continuous_1", "etaiov_cl_continuous_1"])
+c(sd_iov_ia = sd_iov_ia, sd_iov_ci = sd_iov_ci)
+
+# Typical clearance (L/h) as a function of body weight, from the packaged ini()
+th <- ui$theta
+cl_typ <- function(wt) exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]]
+```
+
+# Typical steady state of the continuous infusion
+
+With linear elimination the steady-state concentration of a constant-rate
+infusion is exactly the infusion rate divided by clearance, whatever the
+peripheral compartments do. A typical-value solve of the loading dose plus
+300 mg/kg/day infusion, read 72 h after the start, is checked against that
+closed form at four body weights. This is a tight transcription gate on CL and
+on the allometric scaling.
+
+```{r css-closed-form}
+daily_dose <- function(wt, mgkg) pmin(mgkg * wt, 16000)
+
+ci_events <- function(wt, mgkg = 300, tend = 72, id = 1) {
+  ld <- data.frame(
+    id = id, time = 0, evid = 1, amt = 100 * wt, dur = 5 / 60, cmt = "central"
+  )
+  inf <- data.frame(
+    id = id, time = 5 / 60, evid = 1, amt = daily_dose(wt, mgkg) * tend / 24,
+    dur = tend, cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, tend, by = 0.25), evid = 0, amt = 0, dur = NA_real_,
+    cmt = "central"
+  )
+  d <- dplyr::bind_rows(ld, inf, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  d$WT <- wt
+  d$OCC <- 1
+  d$REGIMEN_CONTINF <- 1
+  d
+}
+
+wts <- c(15, 27.4, 40, 70)
+css_chk <- lapply(seq_along(wts), function(i) {
+  s <- rxode2::rxSolve(mod_typical, ci_events(wts[i], id = i), returnType = "data.frame")
+  data.frame(
+    WT = wts[i],
+    css_ode = s$Cc[abs(s$time - 72) < 1e-8],
+    css_closed = daily_dose(wts[i], 300) / 24 / cl_typ(wts[i])
+  )
+}) |> dplyr::bind_rows()
+css_chk$pct_diff <- 100 * (css_chk$css_ode / css_chk$css_closed - 1)
+css_chk |>
+  dplyr::rename(
+    "Body weight (kg)" = WT, "ODE Css at 72 h (mg/L)" = css_ode,
+    "Rate / CL (mg/L)" = css_closed, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(css_chk$pct_diff) < 1))
+```
+
+At the median continuous-infusion-cohort weight of 27.4 kg the typical
+steady-state concentration is about 48.6 mg/L, in line with the observed
+median steady-state concentration of 47.6 mg/L (Results). At 70 kg the
+16000 mg/day cap applies.
+
+# Concentration-time course of the two regimens (Figure 1)
+
+Figure 1 overlays the intermittent-administration (100 mg/kg as a 5-min
+infusion every 8 h) and continuous-infusion (100 mg/kg loading dose, then 300
+mg/kg/day) profiles with 95% prediction intervals of individual predictions.
+A stochastic cohort of 200 episodes per regimen is simulated, each episode as
+its own subject with `OCC = 1`, the cohort indicator `REGIMEN_CONTINF` set by
+regimen (which selects the clearance IOV), and body weights drawn from the
+continuous-infusion cohort's distribution (median 27.4 kg, IQR 15.1-54.0;
+Table 1), interpolated linearly between those quartiles and assumed ends of
+9 and 90 kg.
+
+```{r fig1-cohort}
+n_per_arm <- 200
+wt_q_ci <- stats::approxfun(c(0, 0.25, 0.5, 0.75, 1), c(9, 15.1, 27.4, 54.0, 90))
+set.seed(20221015)
+wt_cohort <- wt_q_ci(stats::runif(n_per_arm))
+
+obs_grid <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 24, by = 0.25))))
+
+ia_events <- function(wt, id) {
+  dose <- data.frame(
+    id = id, time = c(0, 8, 16), evid = 1, amt = daily_dose(wt, 300) / 3,
+    dur = 5 / 60, cmt = "central"
+  )
+  obs <- data.frame(id = id, time = obs_grid, evid = 0, amt = 0, dur = NA_real_, cmt = "central")
+  d <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  d$WT <- wt
+  d$OCC <- 1
+  d$REGIMEN_CONTINF <- 0
+  d$regimen <- "IA 100 mg/kg q8h"
+  d
+}
+ci_events_24 <- function(wt, id) {
+  d <- ci_events(wt, tend = 24, id = id)
+  d <- d[d$evid == 1 | d$time %in% obs_grid, ]
+  d$regimen <- "CI 300 mg/kg/day"
+  d
+}
+
+cohort <- dplyr::bind_rows(
+  lapply(seq_len(n_per_arm), function(i) ia_events(wt_cohort[i], i)),
+  lapply(seq_len(n_per_arm), function(i) ci_events_24(wt_cohort[i], n_per_arm + i))
+)
+
+rxode2::rxSetSeed(20221015)
+sim <- rxode2::rxSolve(ui, cohort, keep = c("regimen", "WT"), returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r fig1, fig.height = 4.5}
+pi_df <- sim |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.025), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(pi_df, aes(time, med, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(0.5, 2, 4, 16), linetype = "dashed", colour = "grey50") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(
+    x = "Time after first dose (h)", y = "Unbound piperacillin (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 1 of Maarbjerg 2022: median and 95% prediction interval of individual predictions."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+As in Figure 1, the intermittent regimen falls below the 16 mg/L
+*P. aeruginosa* breakpoint within a few hours of every dose, while the
+continuous infusion holds a wide band (reflecting the 48.1% between-episode
+variability in clearance of the continuous-infusion cohort) centred near 50
+mg/L.
+
+# Non-compartmental analysis
+
+PKNCA is run on the same cohort: Cmax and AUC over the first 8-h interval of
+the intermittent regimen, and the average concentration between 12 and 24 h
+of the continuous infusion, the window in which the steady-state samples were
+drawn. The paper reports no NCA; the one published exposure summary is the
+observed median steady-state concentration in the continuous-infusion cohort,
+47.6 mg/L (Results).
+
+```{r pknca}
+conc <- sim |>
+  dplyr::select(id, regimen, time, Cc) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+doses <- cohort |>
+  dplyr::filter(evid == 1, time == 0) |>
+  dplyr::select(id, regimen, time, amt)
+intervals <- data.frame(
+  regimen = c("IA 100 mg/kg q8h", "CI 300 mg/kg/day"),
+  start = c(0, 12), end = c(8, 24),
+  cmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE), cav = c(FALSE, TRUE)
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | regimen + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ref <- data.frame(regimen = "CI 300 mg/kg/day", cav = 47.6)
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    nca, nca_ref,
+    by = "regimen",
+    units = c(cmax = "mg/L", auclast = "mg*h/L", cav = "mg/L")
+  )
+)
+```
+
+```{r pknca-check}
+res <- as.data.frame(nca$result)
+cav <- res$PPORRES[res$PPTESTCD == "cav"]
+stopifnot(length(cav) == n_per_arm, !anyNA(cav))
+# Centre of the simulated steady state against the observed median.
+stopifnot(abs(median(cav) / 47.6 - 1) < 0.15)
+```
+
+The simulated median average concentration is within a few percent of the
+observed median, even though the simulated cohort's weights are reconstructed
+from Table 1 quartiles.
+
+# Dose required for a 64 mg/L steady state (Figure S2)
+
+Figure S2 prints the continuous-infusion daily dose that brings 95% of
+simulated children of 15, 40 and 65 kg to a steady-state concentration of
+64 mg/L. With no IIV and log-normal between-episode variability on CL only,
+that dose is closed-form: `64 * CL_typical(WT) * exp(1.645 * SD) * 24 / WT`,
+with `SD` the continuous-infusion IOV standard deviation from the packaged
+`ini()`.
+
+```{r figS2}
+s2 <- data.frame(WT = c(15, 40, 65), paper = c(1018, 796, 705))
+s2$model <- 64 * cl_typ(s2$WT) * exp(stats::qnorm(0.95) * sd_iov_ci) * 24 / s2$WT
+s2$model_logcv <- 64 * cl_typ(s2$WT) *
+  exp(stats::qnorm(0.95) * sqrt(log(1 + sd_iov_ci^2))) * 24 / s2$WT
+s2$pct_diff <- 100 * (s2$model / s2$paper - 1)
+s2 |>
+  dplyr::rename(
+    "Body weight (kg)" = WT, "Paper (mg/kg/day)" = paper,
+    "Model (mg/kg/day)" = model,
+    "If CV were log(1 + CV^2) (mg/kg/day)" = model_logcv, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(s2$pct_diff) < 2))
+```
+
+All three doses are reproduced to within 0.5%. Converting the printed 48.1%
+with `log(1 + CV^2)` instead would put them 4-5% low, which is why the model
+takes the printed CV as the log-scale standard deviation.
+
+# Steady-state distribution and target attainment of continuous infusion (Figure 3, Table 3)
+
+The paper simulated 10 000 children aged 2-18 years from NHANES (median
+42.7 kg, 2.5th-97.5th percentile 12.6-94.2 kg). The NHANES draw is not
+available, so the weight distribution is reconstructed from the published
+summaries: a piecewise-linear quantile function through the 2.5th, 50th and
+97.5th percentiles above and through the weight-group boundaries 25, 50 and
+75 kg at the cumulative fractions implied by the Figure 3B group sizes (2997,
+2977, 3020 and 1006 children), with assumed ends of 10 and 120 kg. Because the
+continuous-infusion steady state is `rate / CL`, the distribution needs no ODE
+solve; the between-episode deviations are drawn in base R with the
+continuous-infusion IOV of the packaged model, so the result is identical on
+every machine.
+
+```{r fig3-sim}
+n_mc <- 10000
+grp_cum <- cumsum(c(2997, 2977, 3020)) / 10000
+wt_q_nhanes <- stats::approxfun(
+  c(0, 0.025, grp_cum[1], 0.5, grp_cum[2], grp_cum[3], 0.975, 1),
+  c(10, 12.6, 25, 42.7, 50, 75, 94.2, 120)
+)
+set.seed(20221016)
+mc <- data.frame(WT = wt_q_nhanes(stats::runif(n_mc)), eta = stats::rnorm(n_mc, 0, sd_iov_ci))
+mc_css <- dplyr::bind_rows(lapply(c(300, 400), function(mgkg) {
+  data.frame(
+    dose = paste(mgkg, "mg/kg/day"), WT = mc$WT,
+    css = daily_dose(mc$WT, mgkg) / 24 / (cl_typ(mc$WT) * exp(mc$eta))
+  )
+}))
+
+ggplot(mc_css, aes(css, fill = dose)) +
+  geom_histogram(bins = 80, alpha = 0.5, position = "identity") +
+  geom_vline(xintercept = c(16, 64), linetype = "dashed") +
+  scale_x_log10(breaks = c(8, 16, 32, 64, 128, 256)) +
+  labs(
+    x = "Free piperacillin steady-state concentration (mg/L)", y = "Children (n)",
+    fill = "Daily dose",
+    caption = "Replicates Figure 3A of Maarbjerg 2022 (reconstructed weight distribution)."
+  )
+```
+
+```{r fig3-table}
+fig3_ref <- data.frame(
+  dose = c("300 mg/kg/day", "400 mg/kg/day"),
+  median = c(47.9, 56.2), p025 = c(18.0, 20.2), p975 = c(126, 150),
+  pta16 = c(98.7, 99.4), pta64 = c(28.3, 39.8)
+)
+fig3_sim <- mc_css |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    median = median(css), p025 = quantile(css, 0.025), p975 = quantile(css, 0.975),
+    pta16 = 100 * mean(css >= 16), pta64 = 100 * mean(css >= 64), .groups = "drop"
+  )
+fig3_cmp <- dplyr::inner_join(fig3_ref, fig3_sim, by = "dose", suffix = c("_paper", "_model"))
+fig3_cmp |>
+  dplyr::select(
+    dose, median_paper, median_model, p025_paper, p025_model, p975_paper, p975_model,
+    pta16_paper, pta16_model, pta64_paper, pta64_model
+  ) |>
+  dplyr::rename(
+    "Daily dose" = dose,
+    "Median, paper" = median_paper, "Median, model" = median_model,
+    "2.5th, paper" = p025_paper, "2.5th, model" = p025_model,
+    "97.5th, paper" = p975_paper, "97.5th, model" = p975_model,
+    "PTA 16 mg/L (%), paper" = pta16_paper, "PTA 16 mg/L (%), model" = pta16_model,
+    "PTA 64 mg/L (%), paper" = pta64_paper, "PTA 64 mg/L (%), model" = pta64_model
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  all(abs(fig3_cmp$median_model / fig3_cmp$median_paper - 1) < 0.05),
+  all(abs(fig3_cmp$pta16_model - fig3_cmp$pta16_paper) < 1.5),
+  all(abs(fig3_cmp$pta64_model - fig3_cmp$pta64_paper) < 5)
+)
+```
+
+The medians, the 95% intervals and both attainment fractions (100% fT > MIC
+at the 16 mg/L breakpoint and 100% fT > 4xMIC = 64 mg/L) agree with Figure 3A
+and the continuous-infusion rows of Table 3. Figure 3B splits the same
+attainment by weight group:
+
+```{r fig3b-table}
+fig3b_ref <- data.frame(
+  group = rep(c("<25 kg", "25-<50 kg", "50-<75 kg", ">=75 kg"), 2),
+  dose = rep(c("300 mg/kg/day", "400 mg/kg/day"), each = 4),
+  pta16_paper = c(98.1, 99.5, 99.3, 96.7, 99.7, 99.9, 99.3, 96.7),
+  pta64_paper = c(21.3, 34.7, 33.5, 16.1, 41.3, 52.6, 34.0, 16.1)
+)
+fig3b_sim <- mc_css |>
+  dplyr::mutate(group = as.character(cut(
+    WT, c(0, 25, 50, 75, Inf),
+    labels = c("<25 kg", "25-<50 kg", "50-<75 kg", ">=75 kg"), right = FALSE
+  ))) |>
+  dplyr::group_by(group, dose) |>
+  dplyr::summarise(pta16_model = 100 * mean(css >= 16), pta64_model = 100 * mean(css >= 64), .groups = "drop")
+fig3b_cmp <- dplyr::inner_join(fig3b_ref, fig3b_sim, by = c("group", "dose"))
+fig3b_cmp |>
+  dplyr::rename(
+    "Weight group" = group, "Daily dose" = dose,
+    "PTA 16 mg/L (%), paper" = pta16_paper, "PTA 16 mg/L (%), model" = pta16_model,
+    "PTA 64 mg/L (%), paper" = pta64_paper, "PTA 64 mg/L (%), model" = pta64_model
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  all(abs(fig3b_cmp$pta16_model - fig3b_cmp$pta16_paper) < 2),
+  stats::median(abs(fig3b_cmp$pta64_model - fig3b_cmp$pta64_paper)) < 3
+)
+```
+
+Within each weight group the attainment depends on how the reconstructed
+weights spread inside the group, most of all in the open-ended >= 75 kg group,
+where every child is at the 16000 mg/day cap and a heavier child has a lower
+steady state.
+
+# Target attainment of intermittent and extended infusion (Table 3)
+
+The intermittent (5-min infusion) and extended (infusion over half the dosing
+interval) regimens need an ODE solve because the three-compartment profile,
+not just clearance, decides how long the free concentration stays above the
+MIC. Each regimen is solved at steady state for 200 children whose weights and
+between-episode deviations are stratified (Latin hypercube: one draw per
+quantile band, randomly paired with a base-R seed). The deviations are passed
+as the `etaiov_cl_1` column of the event data to the typical-value model, with
+the intermittent-administration cohort IOV of 18.0%: that is the variability
+the paper's simulations evidently used for these regimens (checked below).
+
+```{r table3-ia}
+n_lhs <- 200
+set.seed(20221017)
+lhs_u <- (seq_len(n_lhs) - stats::runif(n_lhs)) / n_lhs
+lhs <- data.frame(
+  WT = wt_q_nhanes(sample(lhs_u)),
+  eta = stats::qnorm(sample((seq_len(n_lhs) - 0.5) / n_lhs)) * sd_iov_ia
+)
+
+regimens <- data.frame(
+  regimen = c(
+    "IA 300 q8h", "IA 300 q6h", "IA 400 q8h", "IA 400 q6h",
+    "EI 300 q8h", "EI 300 q6h", "EI 400 q8h", "EI 400 q6h"
+  ),
+  mgkg = c(300, 300, 400, 400, 300, 300, 400, 400),
+  tau = c(8, 6, 8, 6, 8, 6, 8, 6),
+  tinf = c(5 / 60, 5 / 60, 5 / 60, 5 / 60, 4, 3, 4, 3)
+)
+
+ss_events <- function(r, k) {
+  ids <- (k - 1) * n_lhs + seq_len(n_lhs)
+  dose <- data.frame(
+    id = ids, time = 0, evid = 1,
+    amt = daily_dose(lhs$WT, r$mgkg) * r$tau / 24, dur = r$tinf,
+    ii = r$tau, ss = 1, cmt = "central"
+  )
+  obs <- expand.grid(id = ids, time = seq(0, r$tau, length.out = 241))
+  obs <- data.frame(obs, evid = 0, amt = 0, dur = NA_real_, ii = 0, ss = 0, cmt = "central")
+  d <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+  idx <- match(d$id, ids)
+  d$WT <- lhs$WT[idx]
+  d$etaiov_cl_1 <- lhs$eta[idx]
+  d$OCC <- 1
+  d$REGIMEN_CONTINF <- 0
+  d$regimen <- r$regimen
+  d
+}
+ev_ia <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(k) ss_events(regimens[k, ], k)))
+
+sim_ia <- withCallingHandlers(
+  rxode2::rxSolve(mod_typical, ev_ia, omega = NA, keep = c("regimen", "WT"), returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+stopifnot(!anyNA(sim_ia$Cc))
+# The eta column must reach the model: clearance varies between children of
+# (nearly) the same weight.
+stopifnot(stats::sd(log(sim_ia$cl / cl_typ(sim_ia$WT))) > 0.5 * sd_iov_ia)
+
+ft <- sim_ia |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(
+    p100_2 = all(Cc > 2), p50_8 = mean(Cc > 8) >= 0.5,
+    p100_4 = all(Cc > 4), p50_16 = mean(Cc > 16) >= 0.5,
+    p100_16 = all(Cc > 16), p50_64 = mean(Cc > 64) >= 0.5,
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(dplyr::across(dplyr::starts_with("p"), ~ 100 * mean(.x)), .groups = "drop")
+
+t3_ref <- data.frame(
+  regimen = regimens$regimen,
+  p100_2 = c(2.3, 17.9, 3.1, 22.0, 40.6, 76.7, 47.9, 84.0),
+  p50_8 = c(30.9, 67.9, 37.0, 76.6, 100, 100, 100, 100),
+  p100_4 = c(0.1, 3.1, 0.2, 3.8, 12.5, 45.6, 15.7, 53.1),
+  p50_16 = c(5.5, 27.1, 7.4, 35.0, 100, 100, 100, 100),
+  p100_16 = c(0, 0, 0, 0, 0, 0.9, 0, 1.2),
+  p50_64 = c(0, 0, 0, 0, 8.9, 8.9, 30.2, 30.2)
+)
+t3_long <- dplyr::inner_join(
+  tidyr::pivot_longer(t3_ref, -regimen, names_to = "target", values_to = "paper"),
+  tidyr::pivot_longer(ft, -regimen, names_to = "target", values_to = "model"),
+  by = c("regimen", "target")
+)
+t3_long$target <- dplyr::recode(
+  t3_long$target,
+  p100_2 = "100% fT>MIC, MIC 2", p50_8 = "50% fT>4xMIC, MIC 2",
+  p100_4 = "100% fT>MIC, MIC 4", p50_16 = "50% fT>4xMIC, MIC 4",
+  p100_16 = "100% fT>MIC, MIC 16", p50_64 = "50% fT>4xMIC, MIC 16"
+)
+t3_long$diff <- t3_long$model - t3_long$paper
+t3_long |>
+  dplyr::rename(
+    "Regimen (mg/kg/day)" = regimen, "Target and MIC (mg/L)" = target,
+    "PTA paper (%)" = paper, "PTA model (%)" = model, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r table3-check}
+stopifnot(
+  # Structural: a mis-transcribed volume, clearance or IOV shifts many cells.
+  stats::median(abs(t3_long$diff)) < 3,
+  # Envelope, robust to the reconstructed weights and the 200-child sample.
+  stats::quantile(abs(t3_long$diff), 0.9) < 8
+)
+```
+
+Most cells agree within 3 percentage points. The largest gap is the 50%
+fT > 4xMIC attainment at 16 mg/L for 300 mg/kg/day extended infusion (8.9%
+published for both q8h and q6h, 3.5% here): a small tail fraction (7 of the
+200 children) that is sensitive to the reconstructed weights and the sample
+size. For 400 mg/kg/day the same cell (30.2% published) is matched within 2
+points.
+
+With the continuous-infusion IOV in place of the intermittent-cohort IOV,
+the same children would give a very different attainment for the
+intermittent regimen, which is how the IOV the paper simulated with is
+identified:
+
+```{r table3-iov-check}
+k_q8h <- which(regimens$regimen == "IA 300 q8h")
+ev_ci_iov <- ss_events(regimens[k_q8h, ], 1)
+ev_ci_iov$etaiov_cl_1 <- ev_ci_iov$etaiov_cl_1 * sd_iov_ci / sd_iov_ia
+sim_ci_iov <- withCallingHandlers(
+  rxode2::rxSolve(mod_typical, ev_ci_iov, omega = NA, returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+stopifnot(!anyNA(sim_ci_iov$Cc))
+pta_ci_iov <- 100 * mean(tapply(sim_ci_iov$Cc, sim_ci_iov$id, function(x) all(x > 2)))
+pta_ia_iov <- ft$p100_2[ft$regimen == "IA 300 q8h"]
+knitr::kable(data.frame(
+  "IOV used" = c("Intermittent cohort (18.0%)", "Continuous-infusion cohort (48.1%)"),
+  "PTA, IA 300 mg/kg/day q8h, 100% fT > 2 mg/L (%)" = c(pta_ia_iov, pta_ci_iov),
+  "Paper (%)" = 2.3,
+  check.names = FALSE
+), digits = 1)
+stopifnot(pta_ci_iov > pta_ia_iov + 10)
+```
+
+# Assumptions and deviations
+
+* **CV to variance.** Table 2 prints the variabilities as percentages. They
+  are taken as log-scale standard deviations (`omega^2 = CV^2`): Figure S2's
+  95th-percentile doses are reproduced to within 0.5% that way and are 4-5%
+  low with `omega^2 = log(1 + CV^2)`. The same reading is applied to the
+  intermittent-cohort IOV (18.0%) and to the residual-error IIV (30.7%),
+  where the two readings give standard deviations that differ by about 1%
+  and 2%, respectively.
+* **Cohort indicator.** The paper estimated a separate clearance IOV and a
+  separate residual error for the continuous-infusion cohort. The model
+  selects both with the registered `REGIMEN_CONTINF` column, set to 1 on every
+  record of a continuous-infusion episode (including the samples taken after
+  the loading dose and before the infusion starts) and 0 on every record of
+  an intermittent episode. To simulate a new regimen, set it to 1 for a
+  continuous infusion and 0 for intermittent or extended infusions: the
+  paper's own simulations used the intermittent-cohort IOV for the
+  intermittent and extended regimens and the continuous-infusion IOV for
+  the continuous infusion (Table 3 rows reproduced above).
+* **IOV encoding.** As in `Thorsted_2019_piperacillin`, the only random
+  effect on a structural parameter is between-episode variability on CL, with
+  no IIV. Four per-occasion etas per cohort are multiplexed through `OCC`
+  (children contributed 1-4 episodes to each cohort), with occasions 2-4 fixed
+  to the occasion-1 variance, and occasions are numbered within a cohort.
+  Because there is no IIV, simulating each episode as a separate subject with
+  `OCC = 1`, as done here, is statistically equivalent for the PK.
+* **Residual-error IIV.** The paper's 'inter-individual variability in the
+  residual error' is encoded as a log-normal multiplier on the
+  cohort-specific proportional SD, `propSd * exp(etapropSd)`, the usual
+  NONMEM `W = THETA * EXP(ETA)` form; the paper does not print its `$ERROR`
+  block.
+* **Residual error after the IOV split.** The Results text gives 54% for the
+  continuous-infusion residual error after adding the cohort-specific IOV and
+  the residual-error IIV; Table 2 (final model) gives 50.0%, which is used.
+* **Central volume in the Discussion.** The Discussion quotes a central volume
+  of 13.3 L for the updated model; this is Vc + Vp2 = 5.953 + 7.329 L, the
+  rapid peripheral compartment being lumped with the central one for
+  comparison with two-compartment models. The model uses the Table 2 values.
+* **Loading dose and infusion start.** The 100 mg/kg loading dose is given
+  over 5 min (the paper gives 2-5 min) without a cap (none is stated), and the
+  continuous infusion starts at its end.
+* **Weight distributions.** Neither the individual weights of the
+  continuous-infusion cohort nor the NHANES draw are available; both are
+  reconstructed from published quantiles as described above.
+* **Target attainment.** fT > threshold is computed on a 241-point grid over
+  one steady-state dosing interval; 50% fT > 4xMIC for the continuous
+  infusion is the steady state at or above 4xMIC, as in the paper.
+* **Unbound concentrations.** `Cc` is the free (ultrafiltrate) serum
+  concentration; no protein-binding correction should be applied when using
+  the model for fT > MIC.
+* **Tazobactam** was not measured and is not modelled.
+* No erratum or correction to the article was found (Europe PMC search,
+  2026-12-27). Figures S1 (visual predictive check) and S2 (dose for a 64 mg/L
+  steady state) are the only supplementary material and carry no parameter
+  values.

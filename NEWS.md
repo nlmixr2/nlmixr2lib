@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Valenzuela 2022 ponesimod exposure-response count models for relapses and combined unique active MRI lesions (`Valenzuela_2022_ponesimod_arr`, `Valenzuela_2022_ponesimod_cual`; [doi:10.1002/psp4.12778](https://doi.org/10.1002/psp4.12778)) -- adults with relapsing multiple sclerosis on ponesimod or teriflunomide (OPTIMUM).
+- Add Maarbjerg 2022 piperacillin ([doi:10.1002/cnr2.1585](https://doi.org/10.1002/cnr2.1585)) -- febrile children aged 1-17 years with cancer given intermittent or continuous-infusion piperacillin-tazobactam.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
