@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Groen 1995 carboplatin thrombocytopenia exposure-response ([doi:10.1038/bjc.1995.448](https://doi.org/10.1038/bjc.1995.448)) -- adults with locally inoperable stage III non-small-cell lung cancer on continuous carboplatin infusion with radiotherapy.
+- Add Mullauer 2012 (R)-[11C]verapamil rat and human plasma + brain PET population PK models with tariquidar P-gp inhibition and pilocarpine-induced status epilepticus covariates ([doi:10.1186/2191-219X-2-58](https://doi.org/10.1186/2191-219X-2-58)) -- naive and 48-h post pilocarpine-SE female Sprague-Dawley rats (n = 21) and healthy human male volunteers (n = 5) (registers the covariate `DIS_POSTSE_PILOCARPINE`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

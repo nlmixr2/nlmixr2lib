@@ -16462,6 +16462,10 @@ navbar:
         href: articles/Johannesen_2014_multichannel_block.html
       - text: "Verapamil PR (Johannesen 2014)"
         href: articles/Johannesen_2014_multichannel_block.html
+      - text: "Verapamil human (Mullauer 2012)"
+        href: articles/Mullauer_2012_verapamil.html
+      - text: "Verapamil rat (Mullauer 2012)"
+        href: articles/Mullauer_2012_verapamil.html
       - text: "Verapamil rat (Syvanen 2011)"
         href: articles/Syvanen_2011_verapamil_rat.html
       - text: "Vericiguat (Ruehs 2021)"
@@ -20091,6 +20095,7 @@ articles:
   - articles/Mulford_2026_vonoprazan
   - articles/Muliaditan_2025_mab_mpbpk
   - articles/Mulla_2005_vancomycin
+  - articles/Mullauer_2012_verapamil
   - articles/Muller_2007_penicillin_G
   - articles/Muller_2008_amoxicillin
   - articles/Muller_2009_amoxicillin
