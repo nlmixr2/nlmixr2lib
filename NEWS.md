@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Muehler 2020 vidofludimus ([doi:10.1007/s13318-020-00623-7](https://doi.org/10.1007/s13318-020-00623-7)) -- healthy male subjects.
+- Add Sun 2020 ceftiofur PK and ex vivo PK/PD models ([doi:10.1186/s12917-020-02589-9](https://doi.org/10.1186/s12917-020-02589-9)) -- healthy crossbred piglets (plasma desfuroylceftiofur PK and ex vivo *Actinobacillus pleuropneumoniae* BW39 killing in serum).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

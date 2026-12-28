@@ -3120,6 +3120,10 @@ navbar:
         href: articles/Zhang_2026_ceftiofur.html
       - text: "Ceftiofur lung tmic (Zhang 2026)"
         href: articles/Zhang_2026_ceftiofur.html
+      - text: "Ceftiofur pk (Sun 2020)"
+        href: articles/Sun_2020_ceftiofur.html
+      - text: "Ceftiofur pkpd (Sun 2020)"
+        href: articles/Sun_2020_ceftiofur.html
       - text: "Ceftiofur pkpd balf (Mi 2022)"
         href: articles/Mi_2022_ceftiofur.html
       - text: "Ceftiofur pkpd plasma (Mi 2022)"
@@ -21429,6 +21433,7 @@ articles:
   - articles/Sullivan_2026_betamethasone_horse
   - articles/Sun_2005_efalizumab
   - articles/Sun_2015_marbofloxacin
+  - articles/Sun_2020_ceftiofur
   - articles/Sun_2021_olanzapine_samidorphan
   - articles/Sun_2023_maribavir
   - articles/Sun_2024_tacrolimus
