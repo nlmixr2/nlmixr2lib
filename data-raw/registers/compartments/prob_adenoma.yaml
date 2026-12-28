@@ -1,0 +1,15 @@
+names:
+- prob_adenoma
+role: Probability (0..1) that an animal develops a small-intestinal adenoma, expressed
+  as EXTRA RISK (incidence above the near-zero control background), in a static landmark
+  exposure-response (Hill / sigmoidal Emax) model driven by an internal-dose metric.
+  Benign neoplasm; intermediate between the precursor `prob_hyperplasia` and the malignant
+  `prob_carcinoma` in the adenoma-to-carcinoma progression.
+example_models: Thompson_2014_chromium_mouse.R
+notes: A probability (extra risk), not a tumour count or burden. Carcinogenesis endpoint
+  using the `prob_<endpoint>` landmark shape; carries a placeholder additive residual
+  (source likelihood is a least-squares fit to group incidence). Sits at a higher
+  potency (larger EC50) than `prob_hyperplasia` and a lower one than `prob_carcinoma`
+  on the same flux axis.
+gloss: canonical probability (extra risk) of intestinal adenoma output
+section: Paper-specific PD-endpoint output states

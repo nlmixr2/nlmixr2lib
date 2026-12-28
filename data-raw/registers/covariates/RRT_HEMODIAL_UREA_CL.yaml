@@ -1,0 +1,41 @@
+names:
+- RRT_HEMODIAL_UREA_CL
+type: continuous
+scope: general
+units: mL/min
+description: 'In vivo urea clearance K of the dialyser for the current intermittent-hemodialysis
+  session, estimated from urea kinetic modelling as `K = spKt/V * V / t`: single-pool
+  Kt/V from the pre- and post-dialysis blood urea nitrogen, times the urea distribution
+  volume V (total body water), divided by the session length t. This is the clearance
+  of UREA by the DIALYSER, not of the drug: it is the delivered-dialysis-dose quantity
+  routinely reported by dialysis units, and a drug''s own dialyser clearance is expressed
+  in the model as an estimated proportionality factor times this column. Constant
+  within a session (one value per session, from that session''s urea kinetics) and
+  read only while `RRT_HEMODIAL_ACTIVE = 1`; its value in the interdialytic interval
+  does not enter the model.'
+source_aliases:
+- alias: CLD_BUN
+  note: '`CLD_BUN`, `CLDBUN` -- Schaedeli 1998 Table III and Appendix II ("CLD_BUN
+    is urea dialysis clearance estimated from single-pool Kt/V"). Same orientation
+    and units, no transformation.'
+  from: bullet
+- alias: K
+  note: '`K`, `Kurea`, `K_urea` -- the K of Kt/V in the urea-kinetic-modelling literature.'
+  from: bullet
+example_models: Schaedeli_1998_vancomycin.R
+notes: 'Reference: enters as a through-origin linear factor on the drug''s dialyser-clearance
+  arm, `cl_hemodialysis <- exp(lcl_hemodialysis) * RRT_HEMODIAL_UREA_CL`, so `lcl_hemodialysis`
+  is the drug dialyser clearance at a urea clearance of 1 mL/min. Observed values:
+  Schaedeli 1998 sessions had spKt/V 1.24 +/- 0.276 (range 0.52-1.92) over 3.6 +/-
+  0.3 h, which at a total body water of 0.58 L/kg and 65 kg gives about 170-265 mL/min
+  for the mean +/- SD (216 mL/min at the mean). Family-conforming member of the `RRT_<MODALITY>_<KIND>`
+  shape, with `HEMODIAL` as the modality and the solute clearance as the kind. Distinct
+  from `RRT_CRRT_EFFLUENT_FLOW` (a continuous-RRT circuit FLOW, not a clearance),
+  from `BFR` / `DFR` (circuit input flows from which a Michaels-equation model derives
+  a clearance with an estimated `lkoa`), from `FILT_SA` (membrane area), and from
+  `BUN` (a blood urea nitrogen CONCENTRATION). A model that takes spKt/V and session
+  length as separate inputs and computes K itself would need its own `RRT_HEMODIAL_KTV`
+  / session-duration canonicals; this column carries K already computed.'
+gloss: canonical for the in vivo urea clearance of the dialyser during an intermittent-hemodialysis
+  session
+section: Renal-replacement-therapy (RRT) family -- section-header policy

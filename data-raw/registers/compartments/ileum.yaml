@@ -1,0 +1,9 @@
+names:
+- ileum
+role: Ileum compartment in GI-segment paracetamol models. Canonical small-intestine
+  subsegment downstream of the jejunum.
+example_models:
+- NA_NA_paracetamol.R
+- Allegaert_2015_paracetamol.R
+gloss: canonical ileum compartment
+section: Gastric / GI transit

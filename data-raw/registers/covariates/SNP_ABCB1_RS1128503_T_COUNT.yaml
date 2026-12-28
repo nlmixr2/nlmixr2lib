@@ -1,0 +1,17 @@
+names:
+- SNP_ABCB1_RS1128503_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ABCB1* c.1236C>T (rs1128503; exon
+  12; synonymous Gly412Gly) T alleles: 0 = CC homozygous wild type, 1 = CT heterozygous,
+  2 = TT homozygous variant. Time-invariant (germline genotype). Units: 0/1/2 alleles
+  per subject.'
+example_models: Hsin_2020_digoxin.R
+notes: 'Reference: (continuous; 0 = CC wild type). Auto-approved member of the `SNP_<GENE>_RS<rsid>`
+  family, following the `SNP_ABCB1_RS1045642_T_COUNT` precedent. Distinct from `ABCB1_C1236T_HET`
+  (binary heterozygote indicator) and `ABCB1_HAP_TTT` (phased three-SNP haplotype).
+  In Hsin 2020 (n = 40 healthy Caucasian subjects), the observed C1236T T-allele frequency
+  was 0.425 (Hardy-Weinberg chi-square 1.32).'
+gloss: canonical for ABCB1 1236C>T (rs1128503) T-allele count
+section: Pharmacogenomic SNPs

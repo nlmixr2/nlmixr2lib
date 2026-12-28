@@ -1,0 +1,29 @@
+names:
+- WT_INFANT
+type: continuous
+scope: general
+units: kg
+description: Body weight of the breastfed infant paired with the modelled lactating
+  subject. Distinct from `WT`, which in a dyad model is the mother's body weight.
+source_aliases:
+- alias: INFWT
+  note: '`INFWT` -- NONMEM `$INPUT` column name in `Wattanakul_2024_primaquine.R`
+    / `Wattanakul_2024_primaquine_motherinfant.R` (`INFWT; INFANT BODY WEIGHT (KG)`);
+    same quantity in kg, no value transformation.'
+  from: bullet
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+- Liu_2019_deuterium.R
+- Liu_2019b_deuterium.R
+notes: 'Reference: used both to size the maternal breast-milk compartment (milk ingested
+  per feed = daily milk intake per kg x `WT_INFANT` / feeds per day) and, in a full
+  dyad model, to scale the infant''s clearances and volumes allometrically from the
+  mother''s, `(WT_INFANT / WT)^0.75` on clearance and `(WT_INFANT / WT)` on volume.
+  Baseline in the founding models, but time-varying in principle -- infant weight
+  changes materially over a multi-month lactation period, and dyad simulations that
+  sweep infant age (Wattanakul 2024 uses WHO weight-for-age curves with z-scores -3
+  to +3 from birth to 24 months) pair each `AGE_INFANT` with the corresponding `WT_INFANT`.
+  Verify baseline vs. time-varying against the source paper.'
+gloss: canonical for breastfed-infant body weight in a mother-infant dyad model
+section: Mother-infant dyad partner

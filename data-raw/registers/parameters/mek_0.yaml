@@ -1,0 +1,12 @@
+names:
+- mek_0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  mek_0: initial or total cellular MEK abundance.
+example_models:
+- Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R
+- Song_2023_interleukin6_signaling_qsp.R
+gloss: canonical initial or total cellular MEK abundance, Goetz 2024 and Sevrin 2024
+  and Song 2023 models
+section: Parameters shared within one model lineage

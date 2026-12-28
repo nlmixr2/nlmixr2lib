@@ -1,0 +1,472 @@
+---
+title: "Biomimetic in-vitro-in-vivo extrapolation of hepatic clearance (Park 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Biomimetic in-vitro-in-vivo extrapolation of hepatic clearance (Park 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+```{r model-source, echo = FALSE, results = "asis"}
+dcf <- rxode2::rxode(readModelDb("Park_2025_diclofenac_invitro"))
+cat("* Citation: ", dcf$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1016/j.csbj.2025.05.036>\n")
+```
+
+Park and colleagues built a patented biomimetic in-vitro system -- a single-well
+plate holding a porous-mesh insert over a stirred medium reservoir -- and used it
+to separate two things a conventional hepatocyte assay confounds: how fast a drug
+*diffuses* from the medium into the cell-seeded insert, and how fast the cells
+*metabolise* it. A Weibull time factor describes the diffusion, a per-cell
+first-order clearance describes the metabolism, and the resulting in-vitro
+intrinsic clearance is then extrapolated to human hepatic clearance (IVIVE).
+
+The paper contributes three models, packaged here as three files that share one
+diffusion mechanism:
+
+- `Park_2025_rosiglitazone_invitro` -- the cell-free **absorption** stage: pure
+  medium-to-insert diffusion of rosiglitazone at three mesh sizes, used to
+  characterise how pore size sets the Weibull parameters (Figure 3).
+- `Park_2025_diclofenac_invitro` -- a **metabolism** model for diclofenac and its
+  metabolite 4-hydroxydiclofenac in HepaRG cells (CYP2C9 probe; Figure 5A).
+- `Park_2025_testosterone_invitro` -- a **metabolism** model for testosterone in
+  HepaRG cells, parent disappearance only (CYP3A4 probe; Figure 5B).
+
+The two metabolism models fix their Weibull diffusion parameters to the 508-mesh
+values the absorption stage interpolates, so this vignette walks the paper in
+that order: diffusion first, metabolism second, IVIVE last.
+
+# Experimental system
+
+```{r population, echo = FALSE}
+pop <- dcf$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Diclofenac metabolism experiment, from the model's `population` metadata.")
+```
+
+All states hold mass concentrations in ng/mL. The insert volume is fixed to 1 mL
+(so a state value equals its concentration) and drug is dosed into the medium.
+The medium volume is **not printed** in the paper; the maintainers use 10 mL,
+which reproduces every rosiglitazone and diclofenac panel and the testosterone
+peaks (see "Assumptions and deviations"). A dose is therefore the nominal medium
+concentration (uM x molecular weight, in ng/mL) multiplied by the 10 mL medium
+volume.
+
+```{r constants}
+V_MEDIA <- 10 # mL; medium reservoir volume (not printed; see Errata)
+MW <- c(diclofenac = 296.15, ohdcf = 312.15, testosterone = 288.42, rosiglitazone = 357.43)
+
+# Dose amount = nominal concentration (ng/mL) x medium volume (mL).
+dose_amt <- function(conc_uM, mw) conc_uM * mw * V_MEDIA
+
+# One in-vitro run as an rxode2 event table: a single medium dose at t = 0 and
+# observation rows on the insert ODE state (dvid = 1 anchors the multi-output
+# diclofenac model; rxSolve returns every model output as a column regardless).
+make_run <- function(mod, amt, times, covars, id = 1L) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = amt, evid = 1L, cmt = "media", dvid = NA_integer_),
+    data.frame(id = id, time = times, amt = NA_real_, evid = 0L, cmt = "insert", dvid = 1L)
+  )
+  for (nm in names(covars)) ev[[nm]] <- covars[[nm]]
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame"))
+}
+```
+
+# Source trace
+
+Every `ini()` entry in the three model files carries an in-file comment naming
+its source location; the table collects them for review.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~Value, ~Source,
+  "Weibull diffusion eq. wb = 1 - exp(-(t/alpha)^beta)", "n/a", "Methods, Eq. 1",
+  "508-mesh diffusion alpha / beta (both metabolism models)", "1.565 / -3.3", "Results p. 2429",
+  "Rosiglitazone 125-mesh Am / alpha / beta", "0.011 / 0.15 / -12.1", "Table 1",
+  "Rosiglitazone 230-mesh Am / alpha / beta", "0.0024 / 0.49 / -8.05", "Table 1",
+  "Rosiglitazone 686-mesh Am / alpha / beta", "0.00064 / 1.66 / -2.61", "Table 1",
+  "Diclofenac vmax_p (kamax)", "0.0631 1/h", "Table 2 (Final estimate)",
+  "Diclofenac vmax_m (metabolite kamax)", "0.0299 1/h", "Table 2 (Final estimate)",
+  "Diclofenac meta (per-cell clearance)", "4.71e-6 1/h/cell", "Supplement code; Table 2 4.7e-6",
+  "Diclofenac portion (fraction metabolised)", "0.0154", "Table 2 (Final estimate)",
+  "Diclofenac cell-count scaling factor", "0.643", "Table 2 (Final estimate)",
+  "Testosterone vmax (kamax)", "0.0253 1/h", "Table 2 (Bootstrap median; see Errata)",
+  "Testosterone meta (per-cell clearance)", "9.56e-6 1/h/cell", "Table 2 (Final estimate)",
+  "Testosterone cell-count scaling factor", "0.589", "Table 2 (Final estimate)",
+  "Insert volume V2", "1 mL (fixed)", "Supplement code",
+  "Metabolic-parameter variability", "30% CV (fixed IIV on cl)", "Methods p. 2426",
+  "IVIVE physiological constants (HPGL, liver, Q, fu, fu,inc)", "see IVIVE section", "Table 3",
+  "IVIVE results (CLint,HepaRG -> CLhepatic)", "see IVIVE section", "Table 4"
+) |>
+  knitr::kable(caption = "Source trace for the equations and parameters of the three models.")
+```
+
+# Absorption stage: rosiglitazone diffusion (Figure 3)
+
+The cell-free model diffuses rosiglitazone from the medium into the insert, with
+Weibull parameters selected per mesh by `MESH_COUNT`. As pore size shrinks
+(mesh count rises), equilibrium is reached more slowly. We solve each mesh over
+its own observation window and read the plateau insert concentration.
+
+```{r figure-3}
+rosi <- rxode2::rxode(readModelDb("Park_2025_rosiglitazone_invitro"))
+rosi_tend <- c("125" = 2, "230" = 3.5, "686" = 52)
+
+fig3 <- dplyr::bind_rows(lapply(names(rosi_tend), function(m) {
+  te <- rosi_tend[[m]]
+  s <- make_run(rosi, dose_amt(50, MW["rosiglitazone"]),
+                seq(0, te, length.out = 200), list(MESH_COUNT = as.numeric(m)))
+  tibble::tibble(time = s$time, lnCc = log(s$Cc), mesh = paste(m, "mesh"))
+}))
+
+ggplot(fig3, aes(time, lnCc)) +
+  geom_line(colour = "#2a6f97") +
+  facet_wrap(~mesh, scales = "free_x") +
+  labs(x = "Time (hours)", y = "ln concentration in insert (ng/mL)",
+       title = "Figure 3 - rosiglitazone diffusion by mesh",
+       caption = "Replicates the insert-concentration profiles of Figure 3 of Park 2025.")
+```
+
+```{r figure-3-checks}
+plateau <- function(m) {
+  te <- rosi_tend[[as.character(m)]]
+  s <- make_run(rosi, dose_amt(50, MW["rosiglitazone"]),
+                seq(0, te, length.out = 300), list(MESH_COUNT = m))
+  log(tail(s$Cc, 1))
+}
+pl <- vapply(c(125, 230, 686), plateau, numeric(1))
+
+# Figure 3 insert plateaus are all near ln 5.5-5.75 (the paper's y-axis range);
+# the per-mesh fitted Table 1 parameters reproduce them to ~0.05 log units.
+# Deterministic solves (no random effects in this model), so the bounds are set
+# from the figure, not a tolerance around a drawn cohort.
+stopifnot(
+  abs(pl[1] - 5.74) < 0.1,
+  abs(pl[2] - 5.43) < 0.1,
+  abs(pl[3] - 5.62) < 0.1
+)
+
+tibble::tibble(
+  Mesh = c("125", "230", "686"),
+  `Simulated plateau (ln ng/mL)` = round(pl, 2),
+  `Figure 3 plateau` = c("~5.75 (3A)", "~5.5 (3B)", "~5.6 (3C)")
+) |>
+  knitr::kable(caption = "Figure 3 insert-concentration plateaus versus the packaged model.")
+```
+
+# Metabolism stage: diclofenac and 4-hydroxydiclofenac (Figure 5A)
+
+The diclofenac model adds HepaRG metabolism to the diffusion mechanism: parent
+drug is cleared per-cell (scaled non-proportionally by `CELL_COUNT`) and a small
+fraction becomes 4-hydroxydiclofenac. The paper's 30% metabolic-parameter
+variability is carried as a fixed IIV on the clearance, which produces the
+Figure 5A 90% prediction interval. We render that interval from the 5th / 50th /
+95th percentiles of the clearance, obtained by shifting the log-clearance
+`lcl` by the corresponding normal quantile -- a deterministic, machine-independent
+way to draw the band (the variability is a single log-normal multiplier on `cl`).
+
+```{r figure-5a}
+sd_cl <- sqrt(log(0.30^2 + 1)) # 30% CV -> SD on log scale
+lcl0 <- dcf$theta[["lcl"]]
+qz <- stats::qnorm(c(0.05, 0.5, 0.95))
+
+cells <- c(`1e5` = 1e5, `2e5` = 2e5, `5e5` = 5e5)
+times <- seq(0, 72, length.out = 150)
+
+fig5a <- dplyr::bind_rows(lapply(names(cells), function(cnm) {
+  cc <- cells[[cnm]]
+  dplyr::bind_rows(lapply(seq_along(qz), function(j) {
+    ev <- dplyr::bind_rows(
+      data.frame(id = 1L, time = 0, amt = dose_amt(40, MW["diclofenac"]),
+                 evid = 1L, cmt = "media", dvid = NA_integer_, CELL_COUNT = cc),
+      data.frame(id = 1L, time = times, amt = NA_real_, evid = 0L,
+                 cmt = "insert", dvid = 1L, CELL_COUNT = cc)
+    )
+    s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(dcf), ev,
+                                       params = c(lcl = lcl0 + qz[j] * sd_cl),
+                                       returnType = "data.frame"))
+    tibble::tibble(time = s$time, cells = cnm, pct = c("p05", "p50", "p95")[j],
+                   parent = log(s$Cc), metab = log(s$Cc_4ohdcf))
+  }))
+}))
+
+band <- function(df, col) {
+  df |>
+    dplyr::select(time, cells, pct, value = {{ col }}) |>
+    tidyr::pivot_wider(names_from = pct, values_from = value)
+}
+
+fig5a_plot <- dplyr::bind_rows(
+  band(fig5a, parent) |> dplyr::mutate(analyte = "Diclofenac"),
+  band(fig5a, metab) |> dplyr::mutate(analyte = "4-OH-diclofenac")
+)
+
+ggplot(fig5a_plot, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95, fill = analyte), alpha = 0.25) +
+  geom_line(aes(y = p50, colour = analyte)) +
+  facet_wrap(~cells) +
+  labs(x = "Time (hours)", y = "ln concentration in insert (ng/mL)",
+       colour = NULL, fill = NULL,
+       title = "Figure 5A - diclofenac and 4-OH-diclofenac",
+       caption = "Replicates Figure 5A of Park 2025 (median and 90% prediction interval).") +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-5a-checks}
+peaks <- fig5a |>
+  dplyr::filter(pct == "p50") |>
+  dplyr::group_by(cells) |>
+  dplyr::summarise(parent_peak = max(parent), parent_72 = parent[which.max(time)],
+                   metab_peak = max(metab), .groups = "drop")
+
+# Figure 5A: parent sits near ln(40 uM in ng/mL) = 9.38 and declines more at
+# higher cell counts; the 4-OH-diclofenac peak rises from ~4.5 to ~5.1.
+# Deterministic typical-value (median) solves.
+stopifnot(
+  all(abs(peaks$parent_peak - 9.38) < 0.2),
+  peaks$parent_72[peaks$cells == "5e5"] < peaks$parent_72[peaks$cells == "1e5"],
+  abs(peaks$metab_peak[peaks$cells == "1e5"] - 4.52) < 0.2,
+  abs(peaks$metab_peak[peaks$cells == "5e5"] - 5.14) < 0.2
+)
+
+peaks |>
+  dplyr::transmute(Cells = cells,
+                   `Parent peak (ln)` = round(parent_peak, 2),
+                   `Parent 72 h (ln)` = round(parent_72, 2),
+                   `4-OH-DCF peak (ln)` = round(metab_peak, 2)) |>
+  knitr::kable(caption = "Figure 5A read-offs (typical value) versus the packaged diclofenac model.")
+```
+
+# Metabolism stage: testosterone (Figure 5B)
+
+The testosterone model is the same mechanism without a metabolite compartment,
+at a fixed 5e5 cells and three nominal concentrations. The parent concentration
+in the insert rises to a peak then declines as metabolism outpaces the decaying
+diffusion.
+
+```{r figure-5b}
+testo <- rxode2::rxode(readModelDb("Park_2025_testosterone_invitro"))
+testo_uM <- c(1, 5, 20)
+
+fig5b <- dplyr::bind_rows(lapply(testo_uM, function(uM) {
+  s <- make_run(testo, dose_amt(uM, MW["testosterone"]),
+                seq(0, 72, length.out = 200), list(CELL_COUNT = 5e5))
+  tibble::tibble(time = s$time, lnCc = log(s$Cc), conc = paste0(uM, " uM"))
+}))
+
+ggplot(fig5b, aes(time, lnCc, colour = conc)) +
+  geom_line() +
+  facet_wrap(~conc, scales = "free_y") +
+  labs(x = "Time (hours)", y = "ln concentration in insert (ng/mL)", colour = NULL,
+       title = "Figure 5B - testosterone by nominal concentration",
+       caption = "Replicates Figure 5B of Park 2025.") +
+  theme(legend.position = "none")
+```
+
+```{r figure-5b-checks}
+testo_peak <- function(uM) {
+  s <- make_run(testo, dose_amt(uM, MW["testosterone"]),
+                seq(0, 72, length.out = 400), list(CELL_COUNT = 5e5))
+  log(max(s$Cc))
+}
+tp <- vapply(testo_uM, testo_peak, numeric(1))
+
+# Figure 5B insert peaks are ln 4.84 / 6.45 / 7.84 for 1 / 5 / 20 uM (the
+# bootstrap-median vmax reproduces them; the Table 2 Final-estimate value 0.253
+# overshoots them ~7.4-fold -- see Errata). Deterministic solves.
+stopifnot(
+  abs(tp[1] - 4.84) < 0.15,
+  abs(tp[2] - 6.45) < 0.15,
+  abs(tp[3] - 7.84) < 0.15
+)
+
+tibble::tibble(
+  `Nominal (uM)` = testo_uM,
+  `Simulated peak (ln)` = round(tp, 2),
+  `Figure 5B peak` = c("~4.9", "~6.5", "~7.9")
+) |>
+  knitr::kable(caption = "Figure 5B insert-concentration peaks versus the packaged model.")
+```
+
+# Structural check: parent-metabolite mass balance
+
+The diclofenac system is closed apart from the "other elimination" route that
+removes the 98.5% of cleared parent that does not become 4-hydroxydiclofenac. A
+direct conservation statement therefore cannot be written on the four states
+alone, but the fraction that *is* converted must track the metabolite formed. We
+verify that the cumulative parent lost to metabolism, multiplied by the
+conversion fraction and the molecular-weight ratio, equals the total
+4-hydroxydiclofenac in the system at every time -- a check that catches a sign
+error or a dropped MW conversion immediately.
+
+```{r mass-balance}
+cc <- 5e5
+ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_amt(40, MW["diclofenac"]),
+             evid = 1L, cmt = "media", dvid = NA_integer_, CELL_COUNT = cc),
+  data.frame(id = 1L, time = seq(0, 72, by = 0.5), amt = NA_real_, evid = 0L,
+             cmt = "insert", dvid = 1L, CELL_COUNT = cc)
+)
+s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(dcf), ev, returnType = "data.frame"))
+
+# Total metabolite mass (both metabolite states) in parent-mass-equivalents.
+fm <- stats::plogis(dcf$theta[["logitfm"]]) # expit(logitfm)
+mw_ratio <- 312.1 / 296.148
+metab_total <- s$media_4ohdcf + s$insert_4ohdcf
+# Parent mass lost from the closed parent system (dose minus remaining parent).
+parent_lost <- dose_amt(40, MW["diclofenac"]) - (s$media + s$insert)
+# Of that, a fraction fm became metabolite (times the MW ratio).
+expected_metab <- parent_lost * fm * mw_ratio
+
+rel_err <- max(abs(metab_total - expected_metab) / pmax(metab_total, 1e-6))
+stopifnot(rel_err < 1e-3)
+
+tibble::tibble(
+  Check = "Metabolite mass = fm x (parent lost) x MW ratio (max relative error)",
+  Value = signif(rel_err, 3)
+) |>
+  knitr::kable(caption = "Structural mass-balance check on the diclofenac parent-metabolite system.")
+```
+
+# IVIVE: from per-cell clearance to human hepatic clearance (Tables 3-4)
+
+The point of the system is extrapolation. The per-cell metabolic clearance `meta`
+(1/h/cell) is converted to an in-vitro intrinsic clearance per million cells,
+scaled to hepatocytes, to the whole liver and to the whole body, and finally run
+through the well-stirred liver model. We reproduce Table 4 from each model's
+`meta` and the Table 3 physiological constants.
+
+```{r ivive}
+# Table 3 physiological constants.
+HPGL <- 99 # 1e6 cells / g liver
+LIVER <- 25.7 # g liver / kg body weight
+Q <- 20.7 # mL/min/kg hepatic blood flow
+V_INSERT <- 1 # mL
+
+# Per-model meta (1/h/cell) read from the fitted lcl, and drug-specific inputs.
+meta_dcf <- exp(dcf$theta[["lcl"]])
+meta_testo <- exp(testo$theta[["lcl"]])
+
+ivive <- function(meta, met_activity, fu, fu_inc) {
+  # meta (1/h/cell) x V_insert (mL) x 1e6 cells / 60 -> mL/min/1e6 cells.
+  clint_heparg <- meta * V_INSERT * 1e6 / 60
+  clint_hep <- clint_heparg / met_activity # Eq. 2
+  clint_liver <- clint_hep * HPGL # Eq. 3 (mL/min/g liver)
+  clint_body <- clint_liver * LIVER # Eq. 4 (mL/min/kg)
+  num <- fu * clint_body / fu_inc
+  clhep <- Q * num / (Q + num) # Eq. 5 (well-stirred)
+  c(clint_heparg = clint_heparg, clint_hep = clint_hep,
+    clint_liver = clint_liver, clint_body = clint_body, clhep = clhep)
+}
+
+dcf_ivive <- ivive(meta_dcf, 0.3, 0.005, 0.963)
+testo_lo <- ivive(meta_testo, 0.7, 0.01, 0.872)
+testo_hi <- ivive(meta_testo, 0.7, 0.04, 0.872)
+
+ivive_tab <- tibble::tibble(
+  Step = c("CLint,HepaRG (mL/min/1e6 cells)", "CLint,hepatocyte (mL/min/1e6 cells)",
+           "CLint,liver (mL/min/g liver)", "CLint (mL/min/kg)",
+           "CLhepatic (mL/min/kg)"),
+  Diclofenac = round(c(dcf_ivive[["clint_heparg"]], dcf_ivive[["clint_hep"]],
+                       dcf_ivive[["clint_liver"]], dcf_ivive[["clint_body"]],
+                       dcf_ivive[["clhep"]]), 3),
+  `Diclofenac (Table 4)` = c("0.0783", "0.261", "25.85", "664.35", "2.91"),
+  Testosterone = sprintf("%.3f", c(testo_lo[["clint_heparg"]], testo_lo[["clint_hep"]],
+                                   testo_lo[["clint_liver"]], testo_lo[["clint_body"]],
+                                   NA)),
+  `Testosterone (Table 4)` = c("0.1593", "0.228", "22.53", "579.13", "5.03-11.63")
+)
+ivive_tab$Testosterone[5] <- sprintf("%.2f-%.2f", testo_lo[["clhep"]], testo_hi[["clhep"]])
+
+knitr::kable(ivive_tab,
+  caption = "IVIVE from each model's per-cell clearance to in-vivo hepatic clearance, versus Table 4 of Park 2025.")
+```
+
+```{r ivive-checks}
+# The IVIVE is an exact closed-form chain; reproduce Table 4 to within the
+# rounding of the printed meta (Table 2 rounds 4.71e-6 to 4.7e-6, a ~0.2% shift
+# that propagates to CLhepatic).
+stopifnot(
+  abs(dcf_ivive[["clint_heparg"]] - 0.0783) / 0.0783 < 0.01,
+  abs(dcf_ivive[["clint_body"]] - 664.35) / 664.35 < 0.01,
+  abs(dcf_ivive[["clhep"]] - 2.91) / 2.91 < 0.03,
+  abs(testo_lo[["clint_heparg"]] - 0.1593) / 0.1593 < 0.01,
+  abs(testo_lo[["clint_body"]] - 579.13) / 579.13 < 0.01,
+  abs(testo_lo[["clhep"]] - 5.03) / 5.03 < 0.02,
+  abs(testo_hi[["clhep"]] - 11.63) / 11.63 < 0.02
+)
+```
+
+The predicted hepatic clearances -- 2.91 mL/min/kg for diclofenac and
+5.03-11.63 mL/min/kg for testosterone -- agree with the literature in-vivo values
+the paper cites (diclofenac ~4 mL/min/kg; testosterone ~7.24-16.75 L/day/kg,
+equivalent to the derived range).
+
+# Assumptions and deviations
+
+- **Medium volume (10 mL) is not printed.** The published nlmixr2 code fixes only
+  the insert volume (`V2 = 1 mL`) and writes the diffusion flux on the medium and
+  insert states directly, which implicitly requires a medium volume to scale the
+  dose. The maintainers use 10 mL, the value that reproduces all three
+  rosiglitazone panels (Figure 3), both diclofenac analytes across all three cell
+  counts (Figure 5A) and the testosterone peaks (Figure 5B). A dose is entered as
+  the nominal medium concentration times this volume. The value is recorded as an
+  author-query item.
+- **Testosterone vmax is the bootstrap median, not the Table 2 Final-estimate
+  column.** Table 2 prints the testosterone parent diffusion rate as 0.253 1/h in
+  the Final-estimate column (%RSE 10.0) and 0.0253 1/h in the Bootstrap-median
+  column (%RSE 2.23) -- an exact 10-fold difference, an apparent decimal misprint.
+  The model encodes 0.0253, which reproduces the Figure 5B insert peaks
+  (4.84 / 6.45 / 7.84 for 1 / 5 / 20 uM); 0.253 overshoots them by about
+  7.4-fold. The printed 0.253 is kept here for the record; the discrepancy is an
+  author-query item.
+- **Rosiglitazone uses the Table 1 per-mesh fitted Weibull parameters, not the
+  pore-size regression.** The paper fits a regression of each Weibull parameter on
+  pore size (Table 1, Figure 4) and uses it to interpolate the 508-mesh values
+  shared by the metabolism models. That regression does not reproduce Figure 3 at
+  125 mesh -- it gives alpha = 0.040 against the Table 1 fitted 0.15, which shifts
+  the plateau -- so the absorption model selects the directly-fitted per-mesh
+  parameters, which reproduce Figure 3 to about 0.05 log units.
+- **The 30% metabolic-parameter variability is a validation setting, not an
+  estimated variance.** The published code fixes `eta.meta` to 0 for estimation
+  and the Methods add a 30% variability for validation and Figure 5; the two are
+  different runs, not a conflict. The packaged model carries the 30% as a fixed
+  IIV on the clearance (`etalcl ~ fixed(log(0.30^2 + 1))`), so a stochastic
+  simulation reproduces the Figure 5 prediction interval and `zeroRe()` recovers
+  the deterministic estimation-stage model.
+- **Residual error is fixed to zero**, as in the published code
+  (`add.err = add.err_M = fix(0)`); all run-to-run spread is carried by the fixed
+  IIV above.
+- **The per-cell clearance behaves as a 1/h/cell rate.** Table 2 labels `meta`
+  "mL/min/cell", but Table 4 lists it as "1/h/cell" and the IVIVE chain only
+  reproduces if it is used as a per-cell first-order rate with the model time in
+  hours; the mL/min/cell label is treated as a Table 2 typographical
+  inconsistency.
+- **The in-vivo one-compartment diclofenac check is NOT packaged.** The paper's
+  Discussion builds a one-compartment oral diclofenac model that sets clearance to
+  the IVIVE value and takes a volume of distribution from reference [33] and oral
+  Weibull absorption parameters, then compares against clinical data
+  (Supplementary Table 3). The volume of distribution is never printed and the
+  oral absorption parameters are unspecified, so that stage is not reproducible
+  from the sources on disk; reference [33] has been recorded for acquisition and
+  the absorption parameters as an author-query item. The in-vitro metabolism and
+  diffusion models and the IVIVE chain, which are fully specified, are what this
+  package carries.
+- **The rosiglitazone 90% prediction interval is not reproduced.** The paper runs
+  500 simulations per mesh and shades a 90% interval (Figure 3), but the
+  simulation-variability percentage is not printed, so the absorption model is
+  deterministic here.

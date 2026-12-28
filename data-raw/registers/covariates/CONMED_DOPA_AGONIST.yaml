@@ -1,0 +1,29 @@
+names:
+- CONMED_DOPA_AGONIST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving a dopamine-receptor agonist as a concomitant
+  anti-Parkinson medication; 0 = not. A drug-class indicator pooling ergot and non-ergot
+  D2/D3 agonists used as levodopa-sparing adjuncts in Parkinson disease.
+reference_category: 0 (no concomitant dopamine agonist).
+source_aliases:
+- alias: DOPA
+  note: '`DOPA` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*theta8 DOPA[dopamine agonists yes]`).'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: 'Specific scope. Member of the drug-class arm of the `CONMED_<X>` family (`CONMED_STATIN`,
+  `CONMED_CCB`, `CONMED_PPI`, `CONMED_NSAID`, `CONMED_AZOLE`, `CONMED_H2RA`, `CONMED_SGLT2I`,
+  `CONMED_PDE5I`, `CONMED_IL6RI`, `CONMED_ERA`, `CONMED_CARBAPENEM`, `CONMED_DIURETIC`).
+  **Deliberately NOT named `CONMED_DOPA`, which is already taken and means something
+  different** -- that canonical is the concomitant *dopamine* (inotrope) indicator
+  for haemodynamic support in critical care, whereas this one is the dopamine-*agonist*
+  anti-Parkinson drug class. The name collision is exactly why the `_AGONIST` token
+  is spelled out. Agents pooled under this indicator in Knebel 2012 Table III: ropinirole,
+  pramipexole, pergolide, bromocriptine. The most prevalent concomitant medication
+  in the founding cohort at 63 percent of patients. A model needing a single named
+  agonist rather than the class should register `CONMED_<INN>` (e.g. `CONMED_PRAMIPEXOLE`)
+  instead.'
+gloss: canonical for concomitant dopamine-agonist coadministration indicator
+section: Concomitant / prior medication
