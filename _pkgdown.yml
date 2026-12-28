@@ -8398,6 +8398,8 @@ navbar:
         href: articles/Jeong_2024_levocetirizine.html
       - text: "Levodopa (Arav 2023)"
         href: articles/Arav_2023_levodopa.html
+      - text: "Levodopa (Mao 2016)"
+        href: articles/Mao_2016_levodopa.html
       - text: "Levodopa (Othman 2014)"
         href: articles/Othman_2014_levodopa.html
       - text: "Levodopa (Senek 2020)"
@@ -19722,6 +19724,7 @@ articles:
   - articles/MangasSanjuan_2016_axomadol
   - articles/Mao_2012_vernakalant
   - articles/Mao_2013_levodopa
+  - articles/Mao_2016_levodopa
   - articles/Mao_2018_pravastatin_invitro
   - articles/Mao_2021_linezolid_fosfomycin
   - articles/Mao_2022_methotrexate

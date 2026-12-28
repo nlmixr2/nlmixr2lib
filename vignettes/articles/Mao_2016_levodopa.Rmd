@@ -1,0 +1,411 @@
+---
+title: "Levodopa extended-release (IPX066) in early Parkinson's disease (Mao 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa extended-release (IPX066) in early Parkinson's disease (Mao 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Mao_2016_levodopa"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [J Clin Pharmacol 2016;56(8):974-982 (doi:10.1002/jcph.683)](https://doi.org/10.1002/jcph.683)
+* Open-access full text: [PMC5066683](https://pmc.ncbi.nlm.nih.gov/articles/PMC5066683/)
+
+Mao and Modi (2016) fitted a NONMEM 7.2 (FOCE) model to the Unified
+Parkinson's Disease Rating Scale (UPDRS) Part II + Part III total score
+(0-108 points; higher is worse) of levodopa-naive patients randomised to
+placebo or one of three fixed doses of IPX066 (Rytary), an extended-release
+carbidopa-levodopa capsule. The score at time $t$ is (Equations 1-5)
+
+$$S_i(t) = S_{0,i} + \alpha_i t - S_{0,i} P_{\max,i}\left(1 - e^{-k_{pl} t}\right) - S_{0,i} E_{\max} \frac{D_{E,i}(t)}{ED_{50,i} + D_{E,i}(t)},$$
+
+$$\frac{dD_{E,i}}{dt} = k_{e0,i}\left(\text{Dose}_i - D_{E,i}\right),$$
+
+where $\text{Dose}_i$ is the levodopa daily dose and $D_{E,i}$ the
+effect-compartment daily dose. There is no pharmacokinetic layer: the daily
+dose enters the model as the covariate `DOSE_LEVODOPA_MGD` (mg/day), and the
+effect compartment `effect` follows it with equilibration rate $k_{e0}$.
+
+# Population
+
+The analysis used the North American cohort (56 centres in the United States
+and Canada) of the randomised, double-blind, placebo-controlled, fixed-dose,
+parallel-arm phase 3 study NCT00880620. Subjects were levodopa-naive, at least
+30 years old at diagnosis, Hoehn-Yahr stage 1-3, with a Mini-Mental State
+Examination score of at least 26 and a UPDRS II + III of at least 18. They
+received placebo or IPX066 145, 245 or 390 mg levodopa three times a day
+(435, 735 or 1170 mg/day) for 30 weeks, with UPDRS assessments at baseline and
+weeks 4, 9, 16, 23 and 30.
+
+The cohort comprised **171 subjects** (111 male, 60 female; median age 66
+years; median 1 year since diagnosis; mean baseline UPDRS II + III 34.1;
+72.5% Hoehn-Yahr stage 2). 101 of 171 were on stable non-levodopa Parkinson's
+therapy (anticholinergics, amantadine or MAO-B inhibitors), whose effect the
+authors took to be already reflected in the baseline score (Methods and
+Results, first paragraph). The same information is stored in
+`mod$population`.
+
+# Source trace
+
+Every value below is from Mao 2016 Table 1 unless stated; the model file
+`inst/modeldb/specificDrugs/Mao_2016_levodopa.R` repeats the location on each
+`ini()` line.
+
+| Element / parameter | Value in the model | Source |
+|---|---|---|
+| Structure: $S = NDP + EP + ED$ | `updrs_ii_iii <- ndp - placebo_eff - drug_eff` | Equation 1 (effects subtract; see Assumptions) |
+| Linear progression $S_0 + \alpha t$ | `ndp <- rbase + slope_dp * t` | Equation 2 |
+| Placebo $S_0 P_{\max}(1 - e^{-k_{pl} t})$ | `placebo_eff` | Equation 3 |
+| Emax drug effect on $D_E$ | `drug_eff` | Equation 4 |
+| Effect compartment $dD_E/dt = k_{e0}(\text{Dose} - D_E)$ | `d/dt(effect)` | Equation 5 |
+| Exponential IIV $\theta_i = \theta e^{\eta_i}$ | `exp(l<param> + eta)` | Equation 6 |
+| Residual $y = \hat y (1 + \varepsilon_1) + \varepsilon_2$ | `prop(propSd) + add(addSd)` | Equation 7 |
+| Power covariate $(\text{Cov}/\text{Cov}_{pop})^{k}$ | `(AGE / 65)^e_age_ke0` | Equation 8 |
+| Exponential categorical covariate $e^{k X}$ | `exp(e_sexf_ke0 * SEXF)`, Hoehn-Yahr effects | Equation 9 |
+| `lrbase` (Hoehn-Yahr 2 baseline) | `log(34.1)` | 'Baseline UPDRS HY = 2' 34.1 |
+| `e_dis_pd_hy1_rbase` | `log(23.3 / 34.1)` | 'HY = 1' 23.3 |
+| `e_dis_pd_hy3_rbase` | `log(40.9 / 34.1)` | 'HY = 3' 40.9 |
+| `lslope_dp` | `log(11.6)` points/year | 'Slope of disease progression HY = 1,2' 11.6 |
+| `e_dis_pd_hy3_slope_dp` | `log(21.1 / 11.6)` | 'HY = 3' 21.1; Results '83% faster' |
+| `lpmax` | `log(0.230)` | 'Maximum placebo effect (Pmax)' 23.0% of baseline |
+| `lkplacebo` | `log(log(2) / 62.8)` 1/day | 't1/2 for the onset of placebo effect' 62.8 days |
+| `logitemax` | `logit(0.767)` | 'Maximum drug effect for IPX066 (Emax)' 76.7%; Methods: Emax constrained to (0, 1) |
+| `led50` | `log(450)` mg/day | 'IPX066 dose to achieve 50% of Emax (ED50)' 450 mg/day |
+| `lke0` | `log(log(2) / 62.8)` 1/day | 't1/2 of the onset of IPX066 effect (65-year-old male)' 62.8 days |
+| `e_age_ke0` | -3.93 | 'Coefficient of age on ke0'; Results '(AGE/65)^-3.93' |
+| `e_sexf_ke0` | 1.22 | 'Coefficient of female sex on ke0' |
+| `etalpmax` | 0.561 | 'omega2 pmax' |
+| `etalke0` | 2.70 | 'omega2 keo' |
+| `etaled50` | 0.406 | 'omega2 ED50' |
+| `etalrbase_hy1` | 0.0514 | 'Baseline UPDRS [HY = 1]' |
+| `etalrbase_hy23` | 0.0917 | 'Baseline UPDRS [HY = 2,3]' |
+| `propSd` | `sqrt(0.0136)` | 'Proportional error (delta1^2)' 0.0136 |
+| `addSd` | `sqrt(6.46)` points | 'Additive error (delta2^2)' 6.46 |
+
+## Dimensional analysis
+
+Because the model has no drug pharmacokinetics (the input is a daily dose
+covariate), NCA with PKNCA does not apply. The checks below are instead a
+dimensional analysis, a closed-form identity for the typical-value solve, the
+numbers the paper states in its text, and a stochastic replication of the
+Figure 2 visual predictive check.
+
+| Term | Expression | Units |
+|---|---|---|
+| Score, baseline | `updrs_ii_iii`, `rbase` | points |
+| Time | `t` | day |
+| Progression | `slope_dp * t`, slope in points/year divided by 365.25 days/year | points |
+| Placebo effect | `rbase * pmax * (1 - exp(-kplacebo * t))` | points x fraction = points |
+| Effect compartment | `ke0 * (DOSE_LEVODOPA_MGD - effect)` | (1/day) x (mg/day) = mg/day per day |
+| Drug effect | `rbase * emax * effect / (ed50 + effect)` | points x fraction x (mg/day)/(mg/day) = points |
+
+# Statements in the text
+
+The Results and Discussion state several derived quantities. Each is
+recomputed here from the packaged parameters.
+
+```{r text-checks}
+p <- mod$theta
+ke0_typ <- exp(p[["lke0"]])
+ratio_age70 <- (70 / 65)^p[["e_age_ke0"]]
+ratio_female <- exp(p[["e_sexf_ke0"]])
+thalf_female <- log(2) / (ke0_typ * ratio_female)
+emax_units <- exp(p[["lrbase"]]) * plogis(p[["logitemax"]])
+slope_ratio_hy3 <- exp(p[["e_dis_pd_hy3_slope_dp"]])
+
+text_checks <- tibble::tribble(
+  ~quantity, ~paper, ~model,
+  "ke0 at 70 y relative to 65 y (male)", "75% (Results)", sprintf("%.1f%%", 100 * ratio_age70),
+  "ke0 female / male", "3.4-fold (Results)", sprintf("%.2f-fold", ratio_female),
+  "Equilibration half-life, 65-year-old female", "18 days (Discussion)", sprintf("%.1f days", thalf_female),
+  "Emax in units at baseline 34.1", "~26.1 units (Results)", sprintf("%.1f units", emax_units),
+  "Hoehn-Yahr 3 progression relative to stage 1-2", "83% faster (Results)", sprintf("%.0f%% faster", 100 * (slope_ratio_hy3 - 1))
+)
+knitr::kable(text_checks)
+
+stopifnot(
+  abs(ratio_age70 - 0.75) < 0.01,
+  abs(ratio_female - 3.4) < 0.05,
+  abs(thalf_female - 18) < 1,
+  abs(emax_units - 26.1) < 0.2,
+  abs(slope_ratio_hy3 - 1.83) < 0.02
+)
+```
+
+All five match. The Discussion also says that "a 1-decade increase in age
+above 65 years results in a 1.2-fold increase in the equilibration
+half-life"; with the Table 1 and Results exponent of -3.93 a decade gives
+$(75/65)^{3.93} =$ `r sprintf("%.2f", (75 / 65)^3.93)`-fold, so that sentence
+does not agree with the estimate. The model follows Table 1 and the Results
+(see Assumptions and deviations).
+
+# Typical-value trajectories and the closed form
+
+With the random effects set to zero and a constant daily dose $D$, the
+effect compartment has the closed form
+$D_E(t) = D\,(1 - e^{-k_{e0} t})$, so the whole score has a closed form too.
+The ODE solve is checked against it for a 65-year-old male at Hoehn-Yahr
+stage 2 in each arm.
+
+```{r typical}
+arms <- tibble::tibble(
+  arm = factor(c("Placebo", "145 mg", "245 mg", "390 mg"),
+    levels = c("Placebo", "145 mg", "245 mg", "390 mg")
+  ),
+  dose = c(0, 3 * 145, 3 * 245, 3 * 390)
+)
+grid_days <- seq(0, 210, by = 1)
+
+ev_typ <- arms |>
+  mutate(id = seq_len(n())) |>
+  tidyr::crossing(time = grid_days) |>
+  transmute(
+    id, time,
+    evid = 0, amt = 0,
+    DOSE_LEVODOPA_MGD = dose, DIS_PD_HY = 2, AGE = 65, SEXF = 0
+  ) |>
+  arrange(id, time)
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ,
+  returnType = "data.frame",
+  atol = 1e-10, rtol = 1e-10
+) |>
+  mutate(arm = arms$arm[id], dose = arms$dose[id])
+
+closed_form <- function(t, dose) {
+  rbase <- exp(p[["lrbase"]])
+  slope <- exp(p[["lslope_dp"]]) / 365.25
+  pmax <- exp(p[["lpmax"]])
+  kpl <- exp(p[["lkplacebo"]])
+  emax <- plogis(p[["logitemax"]])
+  ed50 <- exp(p[["led50"]])
+  de <- dose * (1 - exp(-ke0_typ * t))
+  rbase + slope * t - rbase * pmax * (1 - exp(-kpl * t)) -
+    rbase * emax * de / (ed50 + de)
+}
+sim_typ$closed <- closed_form(sim_typ$time, sim_typ$dose)
+max_abs_err <- max(abs(sim_typ$updrs_ii_iii - sim_typ$closed))
+max_abs_err
+# Same parameters on both sides, so the difference is solver error only.
+stopifnot(!anyNA(sim_typ$updrs_ii_iii), max_abs_err < 1e-5)
+```
+
+```{r typical-plot, fig.cap = "Typical-value UPDRS II + III for a 65-year-old male at Hoehn-Yahr stage 2 by arm (lines: ODE solve; points: closed form every 30 days)."}
+ggplot(sim_typ, aes(time, updrs_ii_iii, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = filter(sim_typ, time %% 30 == 0), aes(y = closed), shape = 1, size = 2) +
+  labs(x = "Day", y = "UPDRS Part II + III (points)", colour = NULL) +
+  theme_bw()
+```
+
+## Steady-state dose-response
+
+At steady state $D_E = D$, so the fractional improvement from baseline due to
+levodopa is $E_{\max} D / (ED_{50} + D)$. At the ED50 of 450 mg/day it is half
+of Emax.
+
+```{r dose-response, fig.cap = "Steady-state levodopa effect as a percentage of baseline UPDRS II + III versus IPX066 levodopa daily dose. Dashed lines: the three study doses; dotted: ED50."}
+dr <- tibble::tibble(dose = seq(0, 2000, by = 10)) |>
+  mutate(effect_pct = 100 * plogis(p[["logitemax"]]) * dose / (exp(p[["led50"]]) + dose))
+half <- 100 * plogis(p[["logitemax"]]) * 450 / (exp(p[["led50"]]) + 450)
+stopifnot(abs(half - 76.7 / 2) < 0.05)
+
+ggplot(dr, aes(dose, effect_pct)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = arms$dose[-1], linetype = 2, colour = "grey50") +
+  geom_vline(xintercept = 450, linetype = 3) +
+  labs(x = "Levodopa daily dose (mg/day)", y = "Levodopa effect (% of baseline)") +
+  theme_bw()
+```
+
+# Replication of Figure 2 (visual predictive check)
+
+Figure 2 of the paper is a visual predictive check over the 30-week study for
+each arm. A virtual cohort of 200 subjects per arm is simulated at the
+protocol visits (days 0, 28, 63, 112, 161, 210) with between-subject and
+residual variability. Covariates are drawn to match the published
+demographics: 35% female (60/171), age normal with median 66 years (SD 9,
+truncated to 40-85; the paper gives only the median), and Hoehn-Yahr stage 2
+for 72.5% with the remainder split equally between stages 1 and 3 (the paper
+does not give the split).
+
+```{r cohort}
+set.seed(2016)
+n_per_arm <- 200L
+visit_days <- c(0, 28, 63, 112, 161, 210)
+
+subjects <- arms |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(
+    id = seq_len(n()),
+    DIS_PD_HY = sample(c(1, 2, 3), n(), replace = TRUE, prob = c(0.1375, 0.725, 0.1375)),
+    AGE = pmin(pmax(round(rnorm(n(), 66, 9)), 40), 85),
+    SEXF = rbinom(n(), 1, 60 / 171),
+    DOSE_LEVODOPA_MGD = dose
+  )
+
+ev_vpc <- subjects |>
+  tidyr::crossing(time = visit_days) |>
+  transmute(id, time, evid = 0, amt = 0, DOSE_LEVODOPA_MGD, DIS_PD_HY, AGE, SEXF) |>
+  arrange(id, time)
+
+rxode2::rxSetSeed(2016)
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame") |>
+  mutate(arm = subjects$arm[id])
+stopifnot(!anyNA(sim_vpc$sim))
+
+vpc_sum <- sim_vpc |>
+  group_by(arm, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = median(sim),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+```
+
+The observed medians below were read by the maintainers from the solid red
+lines of Figure 2 (to about 1 point; the first observed visit is plotted at
+about day 4 and is compared with the simulated day 0).
+
+```{r fig2-observed}
+obs_median <- tibble::tribble(
+  ~arm, ~time, ~obs_p50,
+  "Placebo", 0, 34, "Placebo", 28, 29, "Placebo", 63, 30,
+  "Placebo", 112, 33, "Placebo", 161, 32, "Placebo", 210, 34,
+  "145 mg", 0, 31, "145 mg", 28, 23, "145 mg", 63, 22,
+  "145 mg", 112, 19, "145 mg", 161, 21, "145 mg", 210, 19,
+  "245 mg", 0, 35, "245 mg", 28, 24, "245 mg", 63, 22.5,
+  "245 mg", 112, 20, "245 mg", 161, 22, "245 mg", 210, 22,
+  "390 mg", 0, 33, "390 mg", 28, 18, "390 mg", 63, 16.5,
+  "390 mg", 112, 13, "390 mg", 161, 14, "390 mg", 210, 14.5
+) |>
+  mutate(arm = factor(arm, levels = levels(arms$arm)))
+
+cmp <- vpc_sum |>
+  left_join(obs_median, by = c("arm", "time")) |>
+  mutate(diff = p50 - obs_p50)
+
+cmp |>
+  transmute(arm, time, "Simulated median" = round(p50, 1), "Figure 2 observed median" = obs_p50, "Difference" = round(diff, 1)) |>
+  rename("Day" = time, "Arm" = arm) |>
+  knitr::kable()
+
+# Per-arm mean difference over the post-baseline visits: averaging five
+# visits damps the Monte Carlo noise of a 200-subject median (about 1 point
+# per visit), which differs between rxode2 builds.
+arm_bias <- cmp |>
+  filter(time > 0) |>
+  group_by(arm) |>
+  summarise(mean_diff = mean(diff), .groups = "drop")
+arm_bias |>
+  rename("Arm" = arm, "Mean simulated - observed, days 28-210" = mean_diff) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Centre: a mis-transcribed Emax, ED50, Pmax or slope moves every
+  # visit by several points.
+  median(abs(cmp$diff)) < 3,
+  # Each arm's trajectory stays within 6 points of the observed medians.
+  all(abs(arm_bias$mean_diff) < 6)
+)
+```
+
+```{r fig2-plot, fig.height = 6, fig.cap = "Replicates Figure 2 of Mao 2016: simulated median (solid) and 5th-95th percentiles (shaded) of UPDRS II + III by arm, 200 virtual subjects per arm; points are the observed medians read from Figure 2."}
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.8) +
+  geom_point(data = obs_median, aes(y = obs_p50), colour = "red3", size = 2) +
+  facet_wrap(~arm) +
+  labs(x = "Day", y = "UPDRS Part II + III (points)") +
+  theme_bw()
+```
+
+The simulated medians track the observed medians closely for 145 mg and
+390 mg, including the steep fall over the first four weeks in the active
+arms. That fall is faster than the typical-value curves above. The reason is
+the very large between-subject variability on $k_{e0}$ ($\omega^2 = 2.70$)
+together with the age and sex effects: many subjects equilibrate within a few
+weeks. For placebo and 245 mg the simulated medians run a few points below
+the observed medians at the later visits. For 245 mg the paper's own
+simulated median band in Figure 2 also lies below its observed median at
+those visits. A 200-subject median carries about 1 point of Monte Carlo
+noise per visit, and the virtual cohort's age and Hoehn-Yahr mix is
+assumed.
+
+# Assumptions and deviations
+
+* **Sign of the effects.** Equation 1 writes
+  $S(t) = NDP(t) + EP(t) + ED(t)$, with $EP$ and $ED$ defined as positive
+  quantities (Equations 3 and 4). Both are improvements (lower UPDRS) in the
+  paper's text and figures, so the model subtracts them.
+* **Time unit.** The model runs in days because the half-lives are reported
+  in days. Table 1 reports the progression slope in units per year, and the
+  model converts it with 365.25 days per year. Whether the authors used 365
+  or 365.25 days is not stated; the difference is below 0.1%.
+* **Hoehn-Yahr stage.** Table 1 gives three stage-specific baselines and two
+  slopes. The model encodes stage 2 (the majority stage) as the typical value
+  and stages 1 and 3 as exponential categorical effects (Equation 9). Their
+  values are the log-ratios of the printed estimates, so each stage
+  reproduces its Table 1 value exactly. The baseline random effect has a
+  separate variance for stage 1 and stages 2-3; each subject uses the random
+  effect of its own stage. Stage 1 is read as `DIS_PD_HY < 1.5` and stage 3
+  as `DIS_PD_HY >= 2.75` (only whole stages 1-3 were enrolled).
+* **Daily dose covariate.** `DOSE_LEVODOPA_MGD` is the IPX066 levodopa daily
+  dose as labelled, three times the per-administration dose. The Discussion
+  notes that the 450 mg/day ED50 corresponds to about 305 mg/day of
+  immediate-release levodopa after adjusting for relative bioavailability;
+  the model does not apply that adjustment. The simulations use a constant
+  dose from day 0. The paper does not describe a titration, so none is
+  modelled.
+* **No inter-individual variability on the slope, kpl or Emax.** Table 1
+  lists random effects only for Pmax, ke0, ED50 and the baseline, and the
+  model carries only those.
+* **Identical half-lives.** Table 1 and the Results give 62.8 days both for
+  the placebo onset and for the effect-compartment equilibration of a
+  65-year-old male (with different confidence intervals). Both values are
+  used as printed.
+* **Text discrepancies.** The Discussion's "1.2-fold increase in the
+  equilibration half-life" per decade of age does not follow from the
+  exponent -3.93 (which gives about 1.76-fold); the model follows Table 1 and
+  the Results, which agree with each other (a 70-year-old male's ke0 is 75%
+  of a 65-year-old's). Elsewhere the Discussion quotes Emax as 76.6% against
+  76.7% in Table 1 and the Abstract, the Results give the slope's 95% CI as
+  6.4-20.8 against 6.5-20.8 in Table 1, and Table 1 prints the Hoehn-Yahr 1
+  baseline IIV interval as [0.095, 0.093], which cannot contain its estimate
+  of 0.0514. None of these affects the model values.
+* **Individual fits (Figure 1).** The dashed population predictions in
+  Figure 1 fall to near their plateau by the week-4 visit in most of the
+  example subjects, faster than the typical 62.8-day half-life implies for a
+  65-year-old male. The subjects' ages and sexes are not given, so this
+  cannot be checked. The population-level visual predictive check (Figure 2)
+  is reproduced above without adjustment.
+* **Virtual cohort.** The age distribution (only the median is reported) and
+  the split of the non-stage-2 subjects between Hoehn-Yahr 1 and 3 are
+  assumptions of the maintainers. Residual error is additive plus
+  proportional on a continuous scale, so a few simulated scores fall below 0
+  even though the instrument is bounded at 0-108.
+* **Errata.** No erratum or correction to the article was found (Europe PMC
+  comment/correction links and an erratum search, checked 2026-12-28).

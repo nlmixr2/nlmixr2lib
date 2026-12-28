@@ -1,0 +1,24 @@
+names:
+- DOSE_LEVODOPA_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily levodopa dose of the levodopa product under study, in mg/day,
+  as labelled (not converted to an immediate-release or bioavailability-adjusted
+  equivalent). Set to 0 mg/day for placebo. May vary over time within a subject (titration,
+  dose change).
+source_aliases:
+- alias: Dose
+  note: '`Dose_i` -- Mao 2016 Methods Equation 5 ("the LD daily dose for the i-th
+    subject"); IPX066 145, 245 or 390 mg levodopa three times a day = 435, 735 or
+    1170 mg/day.'
+  from: bullet
+example_models:
+- Mao_2016_levodopa.R
+notes: 'Member of the `DOSE_<DRUG>_<UNITS>` auto-approve family with the `_MGD` daily-dose
+  token (`DOSE_DAPA_MGD`). Distinct from `DOSE_LEVODOPA_EQUIVALENT_MGD`, a composite
+  levodopa-equivalent daily dose summed across all dopaminergic therapies: this column
+  carries only levodopa of the studied product. In the founding model it drives an
+  effect compartment that equilibrates with the daily dose (no pharmacokinetic layer).'
+gloss: canonical for total daily levodopa dose of the studied levodopa product
+section: Drug exposure metrics
