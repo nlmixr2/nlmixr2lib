@@ -1,0 +1,367 @@
+---
+title: "Iohexol (Zwart 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iohexol (Zwart 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zwart_2021_iohexol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zwart_2021_iohexol"))$description`
+* Article (open access): <https://doi.org/10.1007/s40262-021-00998-z>
+* Supplement (Electronic Supplementary Material, including the NONMEM code of
+  the final model): <https://europepmc.org/article/PMC/PMC8417017#supplementary-material>
+
+Iohexol is a non-ionic contrast agent cleared almost entirely by glomerular
+filtration, so its plasma clearance is a measured glomerular filtration rate
+(GFR). Zwart 2021 built a two-compartment population model in renal transplant
+recipients and living renal transplant donor candidates so that individual
+iohexol clearance can be estimated by maximum a posteriori Bayesian estimation
+(MAP-BE) from three or four samples within 3-4 h of the injection, and
+implemented it in the InsightRX Nova platform.
+
+# Population
+
+The model was developed on 72 adults treated at Leiden University Medical
+Center (Table 1): 45 renal transplant recipients from the REPAIR trial
+(ISRCTN30083294) or a phase I study (NCT00734396) and 27 living renal
+transplant donor candidates undergoing routine eligibility screening. 40 were
+female; the median age was 58.0 years (19.9-78.3), weight 72.8 kg (45.0-124),
+height 171 cm (148-204), and the measured GFR (slope-intercept with
+Brochner-Mortensen correction) 67.0 mL/min/1.73 m^2 (27.0-117). Each subject
+received a single intravenous injection of Omnipaque 240 (2590 mg iohexol) or
+Omnipaque 300 (3235 mg iohexol) and contributed plasma samples between 5 min
+and 4 h (394 concentrations in total). An internal validation cohort of 36
+LUMC subjects and an external validation cohort of 268 REPAIR recipients from
+other centres were held out. Race and ethnicity were not reported.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, IV bolus, first-order elimination | -- | Results, "Model Development"; ESM NONMEM code `ADVAN3 TRANS4` |
+| Fat-free mass (Janmahasatian), WHSMAX / WHS50 = 42.92 / 30.93 (men), 37.99 / 35.98 (women) | -- | ESM NONMEM code `$PK`; Methods ref 20 |
+| Reference FFM | 57.18 kg | Methods, "Model Development" (1.80 m, 70 kg man); ESM `ALLOCL=(FFM/57.18)**0.75` |
+| Allometric exponents | 0.75 (CL, Q), 1 (Vc, Vp), fixed | Methods, "Model Development"; ESM `$PK` |
+| `lcl` | log(4.07 L/h) | Table 2 final model; ESM `$THETA(1)` |
+| `lvc` | log(8.36 L) | Table 2; ESM `$THETA(2)` |
+| `lq` | log(7.71 L/h) | Table 2; ESM `$THETA(3)` |
+| `lvp` | log(6.88 L) | Table 2; ESM `$THETA(4)` |
+| `e_dis_healthy_cl` | 0.483 | Table 2 "Patient type on CL"; ESM `$THETA(7)`, `CLTX = (1 + THETA(7))` |
+| `e_dis_healthy_vc` | 0.342 | Table 2 "Patient type on Vc"; ESM `$THETA(8)` |
+| `etalcl`, `etalvc`, `etalq` block | 0.0891; 0.038, 0.163; 0.0642, -0.0706, 0.381 | ESM `$OMEGA BLOCK(3)`; Table 2 CV% 29.8 / 40.4 / 61.7 |
+| `etalvp` | 0.0554 | ESM `$OMEGA`; Table 2 CV% 23.5 |
+| `propSd` | 0.0523 | Table 2 5.23%; ESM `$THETA(5)` (additive `$THETA(6)` fixed to 0) |
+
+The Table 2 between-subject CV% values are the square roots of the ESM
+variances (sqrt(0.0891) = 29.8%, sqrt(0.163) = 40.4%, sqrt(0.381) = 61.7%,
+sqrt(0.0554) = 23.5%), which confirms that the ESM code carries the final
+estimates and not initial values.
+
+```{r omega-check}
+mod <- readModelDb("Zwart_2021_iohexol")
+ui <- rxode2::rxode(mod)
+om <- matrix(ui$omega, nrow(ui$omega), dimnames = dimnames(ui$omega))
+stopifnot(
+  all(eigen(om)$values > 0),
+  abs(sqrt(om["etalcl", "etalcl"]) - 0.298) < 0.001,
+  abs(sqrt(om["etalvc", "etalvc"]) - 0.404) < 0.001,
+  abs(sqrt(om["etalq", "etalq"]) - 0.617) < 0.001,
+  abs(sqrt(om["etalvp", "etalvp"]) - 0.235) < 0.001
+)
+round(cov2cor(om), 3)
+```
+
+# Typical profiles
+
+A reference subject (male, 1.80 m, 70 kg, FFM 57.18 kg) given 3235 mg of
+iohexol (Omnipaque 300), as a transplant recipient and as a donor candidate.
+
+```{r typical}
+ffm_jan <- function(wt, ht_cm, sexf) {
+  whsmax <- ifelse(sexf == 1, 37.99, 42.92)
+  whs50 <- ifelse(sexf == 1, 35.98, 30.93)
+  h <- ht_cm / 100
+  whsmax * h^2 * wt / (whs50 * h^2 + wt)
+}
+stopifnot(abs(ffm_jan(70, 180, 0) - 57.18) < 0.01)
+
+mod_typ <- rxode2::zeroRe(ui)
+tgrid <- sort(unique(c(seq(0, 24, by = 0.05), 5 / 60)))
+ev_typ <- bind_rows(lapply(0:1, function(h) {
+  data.frame(
+    id = h + 1, time = c(0, tgrid), amt = c(3235, rep(0, length(tgrid))),
+    evid = c(1, rep(0, length(tgrid))), cmt = "central",
+    WT = 70, HT = 180, SEXF = 0, DIS_HEALTHY = h
+  )
+}))
+# Two typical subjects on a zero-variability model: the multi-subject
+# 'without omega' warning is expected here.
+sim_typ <- suppressWarnings(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")) |>
+  mutate(group = ifelse(id == 2, "Donor candidate", "Transplant recipient"))
+
+ggplot(filter(sim_typ, time <= 5), aes(time, Cc, colour = group)) +
+  geom_line() +
+  labs(x = "Time after iohexol administration (h)", y = "Iohexol (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+The ODE solution must match the closed-form two-compartment bolus solution
+built from the same typical parameters; the difference is pure numerical error.
+
+```{r closed-form}
+closed_2cmt <- function(t, dose, cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  dose / vc * ((alpha - k21) / (alpha - beta) * exp(-alpha * t) +
+    (k21 - beta) / (alpha - beta) * exp(-beta * t))
+}
+# The solved typical parameters must equal Table 2 times the patient-type
+# factors; the reference subject's FFM is 57.186 kg, not exactly 57.18, so
+# allow 0.1%.
+typ_par <- sim_typ |>
+  distinct(id, cl, vc, q, vp) |>
+  mutate(
+    cl_tab = 4.07 * ifelse(id == 2, 1.483, 1),
+    vc_tab = 8.36 * ifelse(id == 2, 1.342, 1)
+  )
+stopifnot(
+  nrow(typ_par) == 2,
+  all(abs(typ_par$cl / typ_par$cl_tab - 1) < 1e-3),
+  all(abs(typ_par$vc / typ_par$vc_tab - 1) < 1e-3),
+  all(abs(typ_par$q / 7.71 - 1) < 1e-3),
+  all(abs(typ_par$vp / 6.88 - 1) < 1e-3)
+)
+cf <- sim_typ |>
+  filter(time > 0) |>
+  mutate(
+    Cc_cf = closed_2cmt(time, 3235, cl, vc, q, vp),
+    rel = abs(Cc - Cc_cf) / Cc_cf
+  )
+stopifnot(max(cf$rel) < 1e-4)
+max(cf$rel)
+```
+
+The typical recipient clears iohexol at 4.07 L/h (67.8 mL/min) and the typical
+donor candidate at 4.07 x 1.483 = 6.04 L/h (100.6 mL/min), consistent with the
+lower renal function expected after transplantation.
+
+# Virtual cohort
+
+The paper gives medians and ranges only (Table 1, development cohort), so the
+virtual cohort is built from assumed distributions truncated to the observed
+ranges: 55.6% female; height normal with mean 178 cm (men) or 165 cm (women)
+and SD 7 cm, truncated to 148-204 cm; weight log-normal with median 72.8 kg and
+log-SD 0.18, truncated to 45-124 kg. The cohort has 150 transplant recipients
+and 150 donor candidates. Doses follow the Omnipaque 300 arm (3235 mg) for all
+subjects; the paper does not report the 240/300 split.
+
+```{r cohort}
+set.seed(2021)
+rxode2::rxSetSeed(2021)
+n_arm <- 150
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  DIS_HEALTHY = rep(0:1, each = n_arm),
+  SEXF = rbinom(2 * n_arm, 1, 40 / 72)
+) |>
+  mutate(
+    HT = ifelse(SEXF == 1, rtrunc_norm(n(), 165, 7, 148, 204), rtrunc_norm(n(), 178, 7, 148, 204)),
+    WT = exp(rtrunc_norm(n(), log(72.8), 0.18, log(45), log(124))),
+    FFM = ffm_jan(WT, HT, SEXF),
+    treatment = ifelse(DIS_HEALTHY == 1, "Donor candidate", "Transplant recipient")
+  )
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(), female_pct = round(100 * mean(SEXF), 1),
+    WT_median = round(median(WT), 1), HT_median = round(median(HT), 1),
+    FFM_median = round(median(FFM), 1)
+  ) |>
+  knitr::kable()
+```
+
+# Simulation and comparison with Figure 1e
+
+The pcVPC in Figure 1e of Zwart 2021 covers 5 min to 4 h after
+administration. The simulated cohort is sampled densely over that window and
+the 5th, 50th and 95th percentiles are plotted.
+
+```{r vpc}
+obs_t <- sort(unique(c(5 / 60, seq(0.25, 4, by = 0.25), seq(4.5, 48, by = 0.5))))
+ev_coh <- bind_rows(
+  cohort |> mutate(time = 0, amt = 3235, evid = 1),
+  tidyr::crossing(cohort, time = c(0, obs_t)) |> mutate(amt = 0, evid = 0)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, ev_coh, returnType = "data.frame",
+  keep = c("treatment", "DIS_HEALTHY", "FFM", "WT", "HT"))
+stopifnot(!anyNA(sim$Cc))
+
+vpc <- sim |>
+  filter(time > 0, time <= 4) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "goldenrod", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "goldenrod4") +
+  labs(
+    x = "Time after iohexol administration (h)", y = "Iohexol (mg/L)",
+    caption = "Simulated 5th-50th-95th percentiles; compare with Figure 1e of Zwart 2021."
+  ) +
+  theme_bw()
+```
+
+The simulated median falls from about 345 mg/L at 5 min to about 58 mg/L at
+4 h, matching the shape and level of the observed median in Figure 1e
+(about 340 mg/L at 5 min and 50-60 mg/L at 4 h, read by eye). Figure 1e is
+prediction-corrected and pools both patient types, so the comparison is
+qualitative.
+
+```{r vpc-check}
+p50_at <- function(t) {
+  v <- vpc$p50[abs(vpc$time - t) < 1e-8]
+  stopifnot(length(v) == 1)
+  v
+}
+# Structural check: Vc sets the 5-min level and CL the 4-h level. A
+# mis-transcribed volume or clearance moves these by tens of percent.
+stopifnot(
+  p50_at(5 / 60) > 250, p50_at(5 / 60) < 450,
+  p50_at(4) > 35, p50_at(4) < 80
+)
+c(median_5min = p50_at(5 / 60), median_4h = p50_at(4))
+```
+
+# PKNCA validation
+
+For a linear intravenous model, dose / AUC(0-inf) must reproduce each
+subject's clearance; this is the quantity the iohexol method reports as GFR.
+The comparison uses the individual predicted concentrations (`Cc`, without residual error)
+from the stochastic simulation above.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- cohort |>
+  mutate(time = 0, amt = 3235) |>
+  select(id, time, amt, treatment)
+
+PKNCA::PKNCA.options(progress = FALSE)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+  cl.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cl_ind <- sim |>
+  distinct(id, cl)
+chk <- nca_wide |>
+  left_join(cl_ind, by = "id") |>
+  mutate(pct_diff = 100 * (cl.obs - cl) / cl)
+
+# dose/AUCinf and the model clearance use the same drawn parameters; the gap
+# is trapezoid and extrapolation error only.
+stopifnot(abs(median(chk$pct_diff)) < 1, quantile(abs(chk$pct_diff), 0.9) < 3)
+
+chk |>
+  group_by(treatment) |>
+  summarise(
+    `Model CL median (L/h)` = round(median(cl), 2),
+    `NCA dose/AUCinf median (L/h)` = round(median(cl.obs), 2),
+    `Median % difference` = round(median(pct_diff), 2),
+    `Cmax median (mg/L)` = round(median(cmax), 0),
+    `t1/2 median (h)` = round(median(half.life), 2)
+  ) |>
+  rename(`Patient type` = treatment) |>
+  knitr::kable()
+```
+
+The paper reports no NCA parameters, so there is no published NCA table to
+compare against.
+
+## Model clearance against the measured GFR range
+
+Normalising the simulated clearances to 1.73 m^2 (DuBois body surface area)
+gives the cohort's implied GFR. Table 1 reports a development-cohort median
+measured GFR of 67.0 mL/min/1.73 m^2 (range 27.0-117) by the
+Brochner-Mortensen slope-intercept method, which the authors show runs below
+the model-based clearance above about 90 mL/min, so this comparison is
+descriptive only.
+
+```{r gfr}
+gfr <- chk |>
+  left_join(distinct(sim, id, WT, HT), by = "id") |>
+  mutate(
+    bsa = 0.007184 * WT^0.425 * HT^0.725,
+    gfr_173 = cl * 1000 / 60 * 1.73 / bsa
+  )
+gfr |>
+  group_by(treatment) |>
+  summarise(
+    `GFR median (mL/min/1.73 m^2)` = round(median(gfr_173), 1),
+    `GFR 5th-95th percentile` = paste(round(quantile(gfr_173, c(0.05, 0.95)), 0), collapse = "-")
+  ) |>
+  rename(`Patient type` = treatment) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Patient type covariate.** The ESM NONMEM code uses a `TX` column with
+  `TX = 0` labelled "Most common" and the patient-type factors applied when
+  `TX = 1`. Recipients are the more common group in the development cohort
+  (45 vs 27), and the positive coefficients give the donor candidates the
+  higher clearance, so `TX = 1` is the donor candidate. It is stored in the
+  `DIS_HEALTHY` column (1 = donor candidate, 0 = transplant recipient).
+* **Fat-free mass** is computed inside the model from `WT`, `HT` and `SEXF`
+  with the Janmahasatian constants printed in the ESM code (`SEX = 0` men,
+  `SEX = 1` women, which is the `SEXF` coding).
+* **Additive residual error** was fixed to 0 in the paper, so only the
+  proportional term is encoded.
+* **Supplement Table S8.1** prints the proportional error of the final model
+  as 22.9% CV, whereas Table 2 and the ESM code give 5.23% (SD 0.0523); 22.9%
+  is sqrt(0.0523) and is taken to be a reporting slip. The model uses 0.0523.
+* **Reduced models not packaged.** The supplement also reports Models 2-4
+  (no FFM, no patient type, neither), refitted only to show that the
+  covariates matter for limited-sampling performance, and Table 2 reports a
+  re-estimation on the internal validation cohort. Only the final
+  development-cohort model is packaged.
+* **Virtual cohort.** The sex ratio, height and weight distributions and the
+  single 3235 mg dose are assumptions; Table 1 gives only medians and ranges,
+  and the split between Omnipaque 240 and 300 is not reported.
+* **Limited-sampling schedules** (Table 3, Figures 3-4) are evaluated by
+  MAP-BE in the paper; that estimation step is not reproduced here.

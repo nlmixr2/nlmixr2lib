@@ -1,0 +1,20 @@
+names:
+- tdepur
+type: paper-named-param
+role: Experimenter-defined time from the start of exposure (time) at which the organism
+  is moved to uncontaminated food or medium, ending the uptake phase and starting
+  depuration. Carried on the linear scale as a `fixed()` scenario input.
+source_aliases:
+- alias: tc
+  note: '`tc` -- Skip 2014 Table 1 (''time of changing the food from contaminated
+    to uncontaminated'').'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Ratified 2026-11-25 with `lkassim`. A design value, not an estimate; contrast
+  with the estimated `tkchange`.
+gloss: canonical time of transfer to uncontaminated medium
+section: Paper-named mechanistic parameters

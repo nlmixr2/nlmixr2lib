@@ -1,0 +1,21 @@
+names:
+- SNP_SLCO1B1_RS4149056_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose *SLCO1B1* c.521T>C (rs4149056) genotype
+  is not available (no pharmacogenetic sample, typically because the participant did
+  not consent to testing). 1 = genotype missing; 0 = genotype known (in which case
+  `SNP_SLCO1B1_RS4149056_HET` / `SNP_SLCO1B1_RS4149056_HOM` carry the genotype). Time-fixed
+  per subject.
+reference_category: 0 (genotype known). When `SNP_SLCO1B1_RS4149056_MISSING == 1`,
+  `SNP_SLCO1B1_RS4149056_HET` and `SNP_SLCO1B1_RS4149056_HOM` must both be 0 so the
+  genotype-indicator terms evaluate to zero for the non-genotyped subject.
+example_models: Beck_2022_elagolix.R
+notes: 'Follows the missing-genotype indicator pattern of `SNP_CYP2C19_RS3814637_MISSING`,
+  `CYP2C9_MISSING` and `CYP2C19_MISSING`: the source estimates a separate typical-value
+  effect for the non-genotyped subgroup instead of imputing it as wild type. For a
+  simulation of a fully genotyped population set it to 0 and draw the HET / HOM indicators
+  from the genotype frequencies.'
+gloss: canonical for SLCO1B1 c.521T>C genotype-missing indicator
+section: Pharmacogenomic SNPs

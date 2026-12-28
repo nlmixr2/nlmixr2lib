@@ -1,0 +1,22 @@
+names:
+- DIS_VWD_2N_3
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator grouping von Willebrand disease (VWD) type 2N and type
+  3 against the other VWD types, a quantitative-FVIII-binding-deficiency contrast.
+  1 = VWD type 2N or type 3; 0 = VWD type 1, 2A, 2B or 2M. Time-fixed per subject.
+  VWD type 2N (defective FVIII binding by VWF) and type 3 (near-complete VWF absence)
+  share a failure of VWF to stabilise FVIII, so they are pooled when modelling the
+  VWF-FVIII interaction. Enters the FVIII response as a shift on the IC50 of VWF-mediated
+  inhibition of FVIII clearance.
+reference_category: 0 (VWD type 1, 2A, 2B or 2M).
+example_models: Daniel_2026_vonWillebrandFactor.R
+notes: 'Follows the `DIS_<disease>_<stage>` pattern. Orthogonal to `DIS_VWD_2A_2B_2M`,
+  which is a separate (platelet-binding, qualitative) grouping on a different parameter;
+  the two groupings partition the VWD types along different axes and both can appear
+  in one model. From a VWD-type column: `DIS_VWD_2N_3 = as.integer(type %in% c("2N",
+  "3"))`. Register a per-subtype sibling (`DIS_VWD_2N`, `DIS_VWD_3`) only if a future
+  paper estimates the two effects separately. Founding example: Daniel 2026.'
+gloss: canonical for VWD type 2N or type 3 indicator
+section: Coagulation / hemostasis biomarkers

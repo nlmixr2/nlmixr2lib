@@ -1,0 +1,499 @@
+---
+title: "Cefquinome PK/PD against Haemophilus parasuis in pigs (Xiao 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Haemophilus parasuis in pigs (Xiao 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xiao 2015 studied **cefquinome**, a fourth-generation veterinary
+cephalosporin, against *Haemophilus parasuis*, the cause of Glasser's disease
+in pigs. The paper has three layers:
+
+1. **In vitro PK/PD.** A one-compartment dynamic infection model (60 mL central
+   compartment, broth flow 0.37 mL/min) reproduced the serum profile of
+   cefquinome in pigs. Ten doses and a drug-free control were run against a
+   serovar 5 strain (MIC 0.003 mg/L) at about 10^7 CFU/mL, and the change in
+   log10 CFU/mL over 24 h was related to the percentage of 24 h with
+   cefquinome above the MIC (%T>MIC) with a sigmoid Emax model (equation 1,
+   Table 2, Figure 3).
+2. **Pig PK.** A one-compartment model with first-order absorption after
+   intramuscular dosing (equation 2), with the parameters of Table 1.
+3. **Monte Carlo simulation.** 5000 pigs drawn from the Table 1 distributions,
+   the MIC distribution of 213 field isolates (Figure 1) and the %T>MIC targets
+   gave the probability of target attainment (PTA) for twelve regimens
+   (Table 3, Figures 4 and 5).
+
+The packaged model `Xiao_2015_cefquinome` chains layers 1 and 2: an
+intramuscular dose in mg/kg goes in, the serum concentration and its %T>MIC
+over the first 24 h are computed, and the 24 h change in bacterial count
+predicted by the in vitro sigmoid comes out.
+
+Article: <https://doi.org/10.1186/s12917-015-0343-7>
+
+```{r model}
+mod <- readModelDb("Xiao_2015_cefquinome")
+ui <- rxode2::rxode(mod)
+cat(ui$reference, "\n")
+```
+
+# Population
+
+The PK/PD relationship is an in vitro result: a single *H. parasuis* serovar 5
+strain (MIC 0.003 mg/L) in trypticase soy broth with NAD and calf serum at
+36-37 C, with each regimen run in duplicate on different days. The pig PK
+parameters come from an earlier pharmacokinetic study of cefquinome in pigs.
+The MIC distribution comes from 213 isolates collected from diseased pigs in
+China between August 2010 and July 2011 (MIC range 0.0015-16 mg/L, MIC50
+0.125 mg/L, MIC90 8 mg/L).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption | -- | Equation 2 |
+| `ka` | ln(2)/0.06 = 11.55 1/h | Table 1, T1/2ka 0.06 h (SD 0.03) |
+| `kel` | ln(2)/2.34 = 0.2962 1/h | Table 1, T1/2beta 2.34 h (SD 0.09) |
+| `cl` (CL/F) | 0.09 L/h/kg | Table 1, CL/F 0.09 (SD 0.03) |
+| `vc` (V/F) | CL/F / kel = 0.304 L/kg | derived; Table 1 prints no volume |
+| `etalka`, `etalkel`, `etalcl` | log(1 + CV^2) for CV 50%, 3.85%, 33.3% | Table 1 SDs |
+| `mic` | 0.003 mg/L | Methods, 'Strains and antibiotic' |
+| Effect equation | E = E0 + (Emax - E0) Ce^N / (EC50^N + Ce^N) | Equation 1 with Table 2 and Figure 3 (see Errata) |
+| `e0`, `emax` | 1.6, -4.7 log10 CFU/mL | Table 2 |
+| `ec50`, `hill` | 48.9, 4.7 | Table 2 |
+| `log10_cfu0` | 7 log10 CFU/mL | Methods, 'In vitro time kill curves of CEQ' |
+| Index window | 0-24 h from the first dose | Methods, 'Pharmacokinetics and PK/PD analysis' |
+
+## Helper functions
+
+The between-animal variability is supplied as eta columns in the event data
+with `omega = NA`, so the typical-value solves (all etas 0) and the Monte
+Carlo solves (etas drawn here in base R) use one code path.
+
+```{r helpers}
+eta_names <- c("etalka", "etalkel", "etalcl")
+
+# One "subject" per row of `regimens` (dose in mg/kg every tau h over the
+# first 24 h, into the depot), with the eta values in `etas`.
+make_events <- function(regimens, etas, obs_times) {
+  dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+    # length.out, not seq(0, 24 - eps, by = tau): seq()'s fuzz keeps t = 24.
+    dose_times <- seq(0, by = regimens$tau[i], length.out = 24 / regimens$tau[i])
+    doses <- data.frame(
+      id = i, time = dose_times, evid = 1L, amt = regimens$dose[i], cmt = "depot"
+    )
+    obs <- data.frame(id = i, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+    ev <- dplyr::bind_rows(doses, obs)
+    cbind(ev, etas[rep(i, nrow(ev)), , drop = FALSE])
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_events <- function(model, regimens, etas, obs_times, ...) {
+  ev <- make_events(regimens, etas, obs_times)
+  sim <- as.data.frame(rxode2::rxSolve(model, ev, omega = NA, returnType = "data.frame", ...))
+  # rxSolve drops the id column when there is only one subject.
+  if (!"id" %in% names(sim)) sim$id <- 1L
+  regimens$id <- seq_len(nrow(regimens))
+  dplyr::left_join(sim, regimens, by = "id")
+}
+
+zero_etas <- function(n) {
+  as.data.frame(matrix(0, nrow = n, ncol = 3, dimnames = list(NULL, eta_names)))
+}
+
+# %T>MIC over 0-24 h from a concentration profile on a regular grid.
+pct_tmic_grid <- function(time, conc, mic) {
+  keep <- time > 0 & time <= 24
+  100 * mean(conc[keep] > mic)
+}
+```
+
+# Part 1 - Pig pharmacokinetics
+
+## Typical serum profiles
+
+```{r pk-typical}
+pk_regimens <- data.frame(dose = c(2, 4), tau = c(24, 12))
+pk_grid <- sort(unique(c(seq(0, 1, by = 0.005), seq(1, 36, by = 0.05))))
+sim_pk <- solve_events(mod, pk_regimens, zero_etas(2), pk_grid)
+sim_pk$regimen <- paste0(sim_pk$dose, " mg/kg every ", sim_pk$tau, " h")
+
+ggplot(sim_pk[sim_pk$time > 0, ], aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.005, 20)) +
+  labs(
+    x = "Time after the first intramuscular dose (h)",
+    y = "Serum cefquinome (mg/L)",
+    colour = NULL,
+    caption = "Typical-value profiles from the Table 1 parameters."
+  )
+```
+
+The packaged ODE solve must equal the closed form of equation 2 with
+V/F = (CL/F) / kel, since both use the same parameters (solved here with tight
+integrator tolerances, so the difference is pure numerical error).
+
+```{r pk-closed-form}
+sim_cf <- solve_events(
+  mod, data.frame(dose = 2, tau = 24), zero_etas(1), pk_grid,
+  rtol = 1e-10, atol = 1e-12
+)
+ka <- exp(ui$theta[["lka"]])
+kel <- exp(ui$theta[["lkel"]])
+vf <- exp(ui$theta[["lcl"]]) / kel
+closed_form <- function(t, dose) {
+  ifelse(t < 0, 0, ka * dose / (vf * (ka - kel)) * (exp(-kel * t) - exp(-ka * t)))
+}
+one <- sim_cf[sim_cf$time > 0, ]
+rel_err <- max(abs(one$Cc / closed_form(one$time, 2) - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+
+# The packaged rate constants are ln(2) / the Table 1 half-lives, rounded.
+stopifnot(
+  abs(ka / (log(2) / 0.06) - 1) < 5e-4,
+  abs(kel / (log(2) / 2.34) - 1) < 5e-4
+)
+```
+
+## PKNCA validation against Table 1
+
+Table 1 gives the elimination half-life and CL/F but no NCA table. A single
+2 mg/kg dose should return both.
+
+```{r pknca}
+nca_grid <- sort(unique(c(seq(0, 1, by = 0.02), seq(1, 36, by = 0.25))))
+sim_nca <- solve_events(mod, data.frame(dose = 2, tau = 24), zero_etas(1), nca_grid)
+stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+conc_nca <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), treatment = "2 mg/kg IM") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_nca <- data.frame(id = 1L, time = 0, amt = 2, treatment = "2 mg/kg IM")
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE
+  )
+))
+
+published_t1 <- data.frame(
+  treatment = "2 mg/kg IM", half.life = 2.34, cl.obs = 0.09
+)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t1,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h", cl.obs = "L/h/kg")
+) |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(
+    caption = paste(
+      "Typical-value NCA of a single 2 mg/kg dose versus the Table 1",
+      "half-life and CL/F. * differs by more than 20%."
+    ),
+    digits = 3
+  )
+
+res <- as.data.frame(nca_res$result)
+sim_hl <- res$PPORRES[res$PPTESTCD == "half.life"]
+sim_cl <- res$PPORRES[res$PPTESTCD == "cl.obs"]
+stopifnot(abs(sim_hl / 2.34 - 1) < 0.01, abs(sim_cl / 0.09 - 1) < 0.01)
+```
+
+# Part 2 - The in vitro PK/PD relationship
+
+## Replicating Figure 3 and the Table 2 targets
+
+Table 2 gives the %T>MIC for no change in count (bacteriostasis, E = 0), a
+3 log10 reduction (E = -3) and a 4 log10 reduction (E = -4).
+
+```{r targets}
+e0 <- ui$theta[["e0"]]
+emax <- ui$theta[["emax"]]
+ec50 <- exp(ui$theta[["lec50"]])
+hill <- exp(ui$theta[["lhill"]])
+effect <- function(x) e0 + (emax - e0) * x^hill / (x^hill + ec50^hill)
+
+targets <- data.frame(
+  effect = c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)"),
+  E = c(0, -3, -4),
+  published = c(38.7, 60.9, 70.9)
+)
+targets$model <- sapply(targets$E, function(E) uniroot(function(x) effect(x) - E, c(1, 500))$root)
+targets |>
+  dplyr::select(-E) |>
+  dplyr::rename(
+    "Effect" = effect, "Published %T>MIC" = published, "Model %T>MIC" = model
+  ) |>
+  knitr::kable(digits = 1)
+
+# The bacteriostatic and bactericidal targets reproduce to the rounding of the
+# Table 2 parameters; the E = -4 target does not (see Errata).
+stopifnot(
+  abs(targets$model[1] - 38.7) < 1,
+  abs(targets$model[2] - 60.9) < 1,
+  abs(targets$model[3] - 76.1) < 0.5
+)
+```
+
+The open circles below were digitised by the maintainers from Figure 3 and are
+approximate.
+
+```{r fig3}
+fig3_obs <- data.frame(
+  pct_tmic = c(2, 5, 15, 35, 45, 50, 60, 70, 75, 80, 85, 100),
+  E = c(1.4, 1.7, 1.5, 0.45, -1.1, -1.6, -2.75, -3.7, -4.2, -4.2, -4.2, -4.2)
+)
+curve3 <- data.frame(pct_tmic = seq(0, 100, by = 0.5))
+curve3$E <- effect(curve3$pct_tmic)
+
+ggplot(curve3, aes(pct_tmic, E)) +
+  geom_line(colour = "blue") +
+  geom_point(data = fig3_obs, shape = 1, colour = "red", size = 2.5) +
+  coord_cartesian(ylim = c(-6, 2)) +
+  labs(
+    x = "T% > MIC", y = "E (log10 CFU/mL)",
+    caption = "Replicates Figure 3 of Xiao 2015 (points digitised, approximate)."
+  )
+
+# The curve passes through the digitised points the way the published fit does.
+resid3 <- fig3_obs$E - effect(fig3_obs$pct_tmic)
+stopifnot(median(abs(resid3)) < 0.3)
+```
+
+## The model's own %T>MIC
+
+The model integrates the time above the MIC; at t = 24 h it must match the
+time read off a fine concentration grid. The check uses MIC 0.1 mg/L, which a
+2 mg/kg dose crosses near the bactericidal target.
+
+```{r tmic-check}
+mod_01 <- mod |> rxode2::ini(mic = fixed(0.1))
+fine <- seq(0, 24, by = 0.001)
+sim_01 <- solve_events(mod_01, data.frame(dose = 2, tau = 24), zero_etas(1), fine)
+ode_pct <- sim_01$pct_tmic[which.min(abs(sim_01$time - 24))]
+grid_pct <- pct_tmic_grid(sim_01$time, sim_01$Cc, 0.1)
+c(ode = ode_pct, grid = grid_pct)
+stopifnot(abs(ode_pct - grid_pct) < 0.1)
+
+# Chained output at 24 h: the change in count and the burden predicted for a
+# 2 mg/kg dose against an isolate with MIC 0.1 mg/L.
+sim_01[which.min(abs(sim_01$time - 24)), c("pct_tmic", "dlog10cfu", "log_cfu")]
+```
+
+# Part 3 - Monte Carlo simulation
+
+## Typical-value thresholds versus Figures 4 and 5
+
+The MIC at which a typical pig just reaches %T>MIC = 61 sits at the centre of
+the PTA curve (PTA near 50%). Figures 4 and 5 put that point at about 0.101
+mg/L for 2 mg/kg once daily and about 1.65 mg/L for 4 mg/kg every 12 h
+(interpolated from the digitised points).
+
+```{r typical-thresholds}
+thr_grid <- seq(0, 24, by = 0.002)
+sim_thr <- solve_events(mod, pk_regimens, zero_etas(2), thr_grid)
+threshold_mic <- function(d, target = 61) {
+  uniroot(function(m) pct_tmic_grid(d$time, d$Cc, m) - target, c(1e-4, 100))$root
+}
+thr <- sim_thr |>
+  dplyr::group_by(dose, tau) |>
+  dplyr::group_modify(~ data.frame(model = threshold_mic(.x))) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(figure = c(0.101, 1.65), pct_diff = 100 * (model / figure - 1))
+knitr::kable(thr, digits = 3, caption = "MIC (mg/L) at which the typical pig reaches %T>MIC = 61.")
+
+# The typical thresholds fall within about 13% of the figures' midpoints; see
+# Errata for why the published Monte Carlo cannot be matched exactly.
+stopifnot(all(abs(thr$pct_diff) < 20))
+```
+
+## PTA and the cumulative fraction of response (Table 3)
+
+The authors drew 5000 pigs; 200 are drawn here, with the same draws reused for
+every regimen. Etas are drawn from the packaged log-normal variances.
+
+```{r mc}
+set.seed(20150213)
+n_mc <- 200
+omega <- diag(ui$omega)[eta_names]
+eta_draws <- as.data.frame(sapply(eta_names, function(nm) rnorm(n_mc, 0, sqrt(omega[[nm]]))))
+
+table3 <- data.frame(
+  dose = c(1, 2, 4, 6, 8, 16, 2, 4, 8, 16, 32, 60),
+  tau = c(rep(12, 6), rep(24, 6)),
+  pta61 = c(76.87, 82.19, 85.79, 86.46, 87.64, 90.03, 44.79, 61.77, 76.91, 81.25, 86.06, 86.64),
+  breakpoint = c(0.3, 0.6, 1.3, 1.9, 2.6, 5.2, 0.06, 0.15, 0.3, 0.6, 1.2, 2.2)
+)
+mic_dist <- data.frame(
+  mic = c(0.0015, 0.003, 0.006, 0.015, 0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16),
+  pct = c(1.48, 0.96, 2.95, 3.94, 13.79, 16.75, 17.73, 19.21, 2.96, 5.42, 0.99, 2.46, 7.39, 3.94)
+)
+mc_grid <- seq(0, 24, by = 0.05)
+
+mc_regimens <- table3[rep(seq_len(nrow(table3)), each = n_mc), c("dose", "tau")]
+mc_etas <- eta_draws[rep(seq_len(n_mc), times = nrow(table3)), , drop = FALSE]
+sim_mc <- solve_events(mod, mc_regimens, mc_etas, mc_grid)
+
+tmic_by_animal <- sim_mc |>
+  dplyr::group_by(id, dose, tau) |>
+  dplyr::group_modify(~ data.frame(
+    mic = mic_dist$mic,
+    pct = sapply(mic_dist$mic, function(m) pct_tmic_grid(.x$time, .x$Cc, m))
+  )) |>
+  dplyr::ungroup()
+
+cfr <- tmic_by_animal |>
+  dplyr::group_by(dose, tau, mic) |>
+  dplyr::summarise(pta = mean(pct >= 61), .groups = "drop") |>
+  dplyr::left_join(mic_dist, by = "mic") |>
+  dplyr::group_by(dose, tau) |>
+  dplyr::summarise(cfr61 = 100 * sum(pta * pct) / sum(pct), .groups = "drop")
+
+cmp3 <- table3 |>
+  dplyr::left_join(cfr, by = c("dose", "tau")) |>
+  dplyr::mutate(regimen = paste0(dose, " mg/kg every ", tau, " h"))
+cmp3 |>
+  dplyr::select(regimen, pta61, cfr61) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Table 3 PTA, %T>MIC = 61" = pta61,
+    "Simulated, %T>MIC = 61" = cfr61
+  ) |>
+  knitr::kable(digits = 1, caption = "Table 3 versus 200 simulated pigs per regimen.")
+
+# Centre and robust envelope only: with 200 animals each simulated value
+# carries a sampling SD of about 2-3 percentage points.
+d3 <- cmp3$cfr61 - cmp3$pta61
+stopifnot(abs(median(d3)) < 4, quantile(abs(d3), 0.9) < 8)
+```
+
+```{r fig4-5}
+pta_mics <- data.frame(
+  dose = c(rep(2, 5), rep(4, 8)),
+  tau = c(rep(24, 5), rep(12, 8)),
+  mic = c(0.03, 0.06, 0.1, 0.11, 0.125, 1, 1.25, 1.3, 1.5, 1.6, 1.7, 1.8, 2),
+  published = c(100, 87, 52, 36, 18, 100, 95, 91, 71, 57, 44, 33, 17)
+)
+pta_sim <- sim_mc |>
+  dplyr::filter((dose == 2 & tau == 24) | (dose == 4 & tau == 12)) |>
+  dplyr::group_by(id, dose, tau) |>
+  dplyr::group_modify(~ {
+    m <- pta_mics$mic[pta_mics$dose == .y$dose & pta_mics$tau == .y$tau]
+    data.frame(mic = m, pct = sapply(m, function(mi) pct_tmic_grid(.x$time, .x$Cc, mi)))
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::group_by(dose, tau, mic) |>
+  dplyr::summarise(simulated = 100 * mean(pct >= 61), .groups = "drop") |>
+  dplyr::left_join(pta_mics, by = c("dose", "tau", "mic")) |>
+  dplyr::mutate(regimen = paste0(dose, " mg/kg every ", tau, " h"))
+
+pta_sim |>
+  dplyr::select(regimen, mic, published, simulated) |>
+  dplyr::rename(
+    "Regimen" = regimen, "MIC (mg/L)" = mic, "Figure PTA (%)" = published,
+    "Simulated PTA (%)" = simulated
+  ) |>
+  knitr::kable(digits = c(0, 3, 0, 1))
+
+pta_sim |>
+  tidyr::pivot_longer(c(simulated, published), names_to = "source", values_to = "pta") |>
+  ggplot(aes(mic, pta, colour = source)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~regimen, scales = "free_x") +
+  labs(
+    x = "MIC (mg/L)", y = "PTA (%), %T>MIC = 61", colour = NULL,
+    caption = "Replicates Figures 4 and 5 of Xiao 2015 (published points digitised)."
+  )
+```
+
+The simulated PTA curves are centred 5-13% lower in MIC than the published
+ones, as the typical-value thresholds above show, and they are flatter: the
+published curves fall from 90% to 20% over a narrower MIC range than Table
+1's spread in CL/F allows (see Errata). Table 3's values are
+cumulative fractions of response over the whole MIC distribution, and they
+depend mostly on where that distribution falls relative to the curves. They
+agree with the simulation to within about 5 percentage points; the
+once-daily regimens come out a few points low.
+
+# Assumptions and deviations
+
+* **V/F.** Equation 2 is printed without a volume, and Table 1 gives CL/F and
+  the elimination half-life but no volume. The model uses V/F = (CL/F) / kel =
+  0.304 L/kg and does not apply Table 1's F (116.29%) again, because CL/F
+  already contains it. Applying F a second time would raise every
+  concentration by 16%: it would move the typical threshold for Figure 4 from
+  0.088 to 0.103 mg/L (published midpoint about 0.101) and for Figure 5 from
+  1.56 to 1.82 mg/L (published midpoint about 1.65), so the figures do not
+  favour either reading.
+* **CL/F unit.** Table 1 gives the unit of CL/F as L/kg; it is taken as
+  L/h/kg.
+* **Between-animal variability.** The paper sampled each Table 1 parameter
+  from a normal distribution with the printed SD. The model carries those SDs
+  as log-normal etas with the same coefficient of variation, which keeps every
+  parameter positive (a normal T1/2ka with CV 50% is negative for 2.3% of
+  draws). Table 1's F is not sampled, for the reason given above.
+* **Route.** Table 1's title says the parameters follow intravenous
+  administration in a two-compartment model, but they include an absorption
+  half-life and a bioavailability, equation 2 is a one-compartment
+  absorption model, and the Monte Carlo simulated intramuscular dosing. The
+  model is the intramuscular one-compartment model of equation 2.
+* **Index window.** %T>MIC is accumulated over the first 24 h after the first
+  dose, as in the Methods, and the PD outputs are meant to be read at 24 h.
+* **MIC.** The default `mic` is the 0.003 mg/L of the serovar 5 strain used in
+  the time-kill experiments. For a field isolate, change it with
+  `ini(mic = fixed(<value>))`.
+* **Residual error.** None was reported for the sigmoid fit; `addSd` is fixed
+  at 0.
+* **Protein binding.** The in vitro model reproduced total serum
+  concentrations and the index is computed from total drug, as in the paper.
+
+# Errata
+
+* **Effect equation.** Equation 1 is printed as E = E0 + Emax Ce^N / (EC50^N +
+  Ce^N), with Table 2 giving E0 = 1.6 and "Log Emax" = -4.7. Read literally,
+  the maximal effect would be 1.6 - 4.7 = -3.1 log10 CFU/mL, the curve could
+  not reach the published 4-log target, and the 3-log target would sit above
+  %T>MIC = 100. Figure 3, whose curve levels off near -4.5 at %T>MIC = 100,
+  and the bacteriostatic and bactericidal targets (38.9 and 60.4 here against
+  38.7 and 60.9 published) both show that -4.7 is the asymptotic effect. The
+  model therefore uses E = E0 + (Emax - E0) Ce^N / (EC50^N + Ce^N).
+* **The 4 log10 target.** With the Table 2 parameters the curve reaches
+  E = -4 at %T>MIC = 76.1, not the published 70.9. Figure 3's curve passes
+  about -3.7 at %T>MIC = 70, consistent with 76. Within the rounding of the
+  four Table 2 values the root stays between 74.4 and 77.9, so the published
+  70.9 does not follow from this fit.
+* **PK source.** The Methods attribute the Table 1 parameters to "a previous
+  pharmacokinetic study of CEQ in pigs [19]", but reference 19 is Zinner et al.
+  1986, an in vitro model methods paper. The original pig study is not
+  identified, so the parameters are taken as printed in Table 1.
+* **Monte Carlo.** The published PTA curves cannot be reproduced exactly from
+  Table 1. Their centres agree with the typical pig to within about 13%, but
+  they are steeper than the Table 1 spread allows. The width of the Figure 4
+  curve is about twice that of Figure 5, which suggests that the published
+  simulation varied mainly the elimination rate. The vignette therefore
+  asserts only the centre of the Table 3 comparison.
+* **EC50 unit.** Table 2 prints EC50 and the three targets with the unit "h";
+  they are percentages of the 24 h interval.

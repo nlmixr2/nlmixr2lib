@@ -1,0 +1,20 @@
+names:
+- depot_placebo
+role: Depot of a hypothetical placebo "kinetic" system. Receives the dimensionless
+  dummy dose (amount 1) at every dosing time -- for both the active and the placebo
+  arm of a crossover, since the placebo response is assumed common to both -- and
+  empties at the onset rate constant `kon_placebo` into `central_placebo`. Carries
+  no drug and has no volume.
+source_aliases:
+- alias: DEPOT
+  note: '`DEPOT` (placebo box of Ravva 2015 Figure 1).'
+  from: header
+example_models: Ravva_2015_varenicline.R
+notes: Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extraction
+  (PMC4832970; ratified by the maintainers). Spelled with the full `placebo` token
+  rather than an abbreviated `pbo`, matching the existing `fpg_placebo` / `hba1c_placebo`
+  / `skit_pla` register entries; no `_pbo` suffix exists anywhere in the registers.
+  Composes the canonical `depot` role with the `placebo` qualifier the same way `depot_im`
+  composes it with a dosing route.
+gloss: canonical placebo kinetic-system depot
+section: Placebo kinetic-system compartments

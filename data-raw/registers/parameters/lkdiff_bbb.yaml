@@ -1,0 +1,10 @@
+names:
+- lkdiff_bbb
+type: paper-named-param
+role: Log-transformed passive-diffusion rate constant across the blood-brain barrier.
+example_models:
+- Groenendaal_2007_morphine_brain_rat.R
+- deWitte_2018_morphine_rat_deecf1.R
+gloss: canonical log-transformed passive-diffusion rate constant across the blood-brain
+  barrier
+section: Paper-named mechanistic parameters

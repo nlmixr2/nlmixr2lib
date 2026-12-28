@@ -1,0 +1,25 @@
+names:
+- TUM_CYTOGENETIC_COMPLEX_T411
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of adverse baseline cytogenetic abnormalities in acute
+  lymphoblastic leukemia (ALL), specifically complex karyotype or t(4;11) translocation.
+  1 = complex cytogenetics or t(4;11), 0 = otherwise (reference cytogenetics or missing/insufficient-metaphase
+  category carried in `TUM_CYTOGENETIC_MISSING`). Time-fixed baseline value.
+reference_category: 0 (normal cytogenetics with >= 20 metaphases, Ph+, or other non-complex/non-t(4;11)
+  abnormalities, when paired with `TUM_CYTOGENETIC_MISSING = 0`).
+source_aliases:
+- alias: BCYTOC1
+  note: '`BCYTOC1`, `BCYTO1`, `BCYTO = 1`, `Baseline cytogenetics (complex and t(4;11))`
+    -- Chen 2021 Results, Tables 3-4, and Figures 1-2.'
+  from: bullet
+example_models:
+- Chen_2021_inotuzumabOzogamicin_mrd_er.R
+- Chen_2021_inotuzumabOzogamicin_mrd_trt.R
+notes: Member of the `TUM_CYTOGENETIC_*` family alongside `TUM_CYTOGENETIC_HIGH_RISK`
+  (multiple myeloma). Mutually exclusive with `TUM_CYTOGENETIC_MISSING` in the three-level
+  Chen 2021 ALL cytogenetic grouping (complex 17% and t(4;11) 4% of N = 377 in Table
+  1).
+gloss: 'canonical for adverse ALL cytogenetics indicator: complex karyotype or t(4;11)'
+section: Oncology

@@ -1,0 +1,7 @@
+names:
+- glu
+role: Glucuronide suffix used by paracetamol PBPK template / placeholder extraction.
+  Sibling of the Allegaert 2015 `gluc`.
+example_models: NA_NA_paracetamol.R
+gloss: canonical paracetamol glucuronide suffix (template)
+section: Miscellaneous metabolite suffixes
