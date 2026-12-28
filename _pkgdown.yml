@@ -7366,6 +7366,8 @@ navbar:
         href: articles/Li_2020_HY021068_dog.html
       - text: "Haloperidol (Franken 2017)"
         href: articles/Franken_2017_haloperidol.html
+      - text: "Haloperidol (Li 2022)"
+        href: articles/Li_2022_haloperidol.html
       - text: "Haloperidol panss subscales (PillaReddy 2013)"
         href: articles/PillaReddy_2013_panss_subscales.html
       - text: "Harmaline meodmt mouse (Jiang 2016)"
@@ -20445,6 +20447,7 @@ articles:
   - articles/Li_2021_vancomycin_renal_function
   - articles/Li_2021_voriconazole
   - articles/Li_2022_gumokimab
+  - articles/Li_2022_haloperidol
   - articles/Li_2022_paroxetine
   - articles/Li_2023_HFB30132A
   - articles/Li_2023_RC88

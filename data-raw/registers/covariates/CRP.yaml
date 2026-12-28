@@ -1,5 +1,4 @@
-names:
-- CRP
+names: CRP
 type: continuous
 scope: general
 units: mg/L
@@ -52,18 +51,20 @@ example_models:
 - Eser_2021_infliximab.R
 - Kosinsky_2026_olokizumab_das28crp.R
 - Kosinsky_2026_olokizumab_cdai.R
+- Li_2022_haloperidol.R
 notes: 'Reference: used with power scaling `(CRP / ref)^exponent` or exponential effects
   `exp(coef * (CRP - ref))`. Reference values observed: 4.23 mg/L (Moein 2022, IBD
   standard assay), 4.31 mg/L (Moein 2022 Table 3 median), 5.21 mg/L (Thakre 2022,
   baseline hs-CRP), 7.41 mg/L (Chua 2025, baseline standard assay), 14.2 mg/L (Xu
   2019, baseline standard assay), 15.7 mg/L (Ma 2020, baseline standard assay), 0.837
   mg/dL = 8.37 mg/L (Wang 2020, IBD standard assay; the model carries the source unit
-  mg/dL). The prior separate `hsCRP`, `BLCRP`, and standard-assay `CRP` canonicals
-  were merged on 2026-04-20 to a single general-scope `CRP` canonical. Assay type
-  (standard vs hs-CRP), baseline-vs-time-varying status, and the paper-specific reference
-  value all live in each model''s `covariateData[[CRP]]$description` / `notes`. Only
-  aggregate values from hs-validated assays as CRP when the downstream analysis relies
-  on low-range sensitivity; for most inflammatory-disease cohorts (IBD, RA/PsA), baseline
-  CRP is well above the hs-sensitivity range and the distinction is moot.'
+  mg/dL), 131 mg/L (Li 2022, time-varying standard assay in critically ill adults).
+  The prior separate `hsCRP`, `BLCRP`, and standard-assay `CRP` canonicals were merged
+  on 2026-04-20 to a single general-scope `CRP` canonical. Assay type (standard vs
+  hs-CRP), baseline-vs-time-varying status, and the paper-specific reference value
+  all live in each model''s `covariateData[[CRP]]$description` / `notes`. Only aggregate
+  values from hs-validated assays as CRP when the downstream analysis relies on low-range
+  sensitivity; for most inflammatory-disease cohorts (IBD, RA/PsA), baseline CRP is
+  well above the hs-sensitivity range and the distinction is moot.'
 gloss: canonical for C-reactive protein
 section: Inflammation markers
