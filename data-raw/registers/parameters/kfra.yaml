@@ -1,0 +1,18 @@
+names:
+- kfra
+- kfra_rep
+- kbag
+type: paper-named-param
+role: 'Rate constants of the downstream aging states: `d/dt(frailty) = kfra * damage
+  - kfra_rep * repair` and `d/dt(bioagegap) = kbag * (damage - 0.5 * repair)`. `kfra`
+  is frailty induction by damage, `kfra_rep` frailty suppression by repair capacity,
+  `kbag` the scale of the net damage-repair balance that drives the biological age
+  gap.'
+source_aliases:
+- alias: k_F
+  note: '`k_F` / `k_frailty`, `k_Frep` / `k_frailty_rep`, `k_B` / `k_BioAgeGap` --
+    Goryanin 2026 identifiability report S6 and SBML.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+gloss: canonical frailty and biological-age-gap rate constants
+section: Paper-named mechanistic parameters

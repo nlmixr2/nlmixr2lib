@@ -1,0 +1,15 @@
+names:
+- vas
+role: Vascular pool inside the named organ, alongside the existing `vp_<organ>` membrane-limited
+  form.
+source_aliases:
+- alias: Cbl_i
+  note: '`Cbl_i` / `V_i_BL` -- Glass 2022 Equations 5 and 10-13 (NP in the vascular
+    compartment of organ i).'
+  from: bullet
+example_models:
+- Ayyar_2024_givosiran.R
+- Glass_2022_icam1Nanoparticle_modelA_mouse.R
+- Glass_2022_icam1Nanoparticle_modelB_mouse.R
+gloss: canonical vascular-pool suffix
+section: PBPK organ sub-compartment suffixes (Ayyar 2024)

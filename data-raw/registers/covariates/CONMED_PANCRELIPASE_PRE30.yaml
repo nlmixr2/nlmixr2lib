@@ -1,0 +1,24 @@
+names:
+- CONMED_PANCRELIPASE_PRE30
+- CONMED_PANCRELIPASE_POST30
+- CONMED_PANCRELIPASE_POST60
+type: binary
+scope: specific
+units: (binary)
+description: Mutually exclusive binary qualifiers recording **when** the pancreatic
+  enzyme dose was taken relative to the start of the meal or test dose, for occasions
+  on which enzymes were in fact taken (`CONMED_PANCRELIPASE = 1`). `CONMED_PANCRELIPASE_PRE30`
+  = 1 for enzymes taken 30 minutes **before** the meal; `CONMED_PANCRELIPASE_POST30`
+  = 1 for 30 minutes **after**; `CONMED_PANCRELIPASE_POST60` = 1 for 60 minutes **after**.
+  All three are 0 when enzymes are taken **with** the meal, which is the reference
+  timing. Occasion-level.
+reference_category: all three = 0 (enzymes taken with the meal, at meal initiation).
+example_models: Mascarenhas_2015_pentadecanoic_triheptadecanoic.R
+notes: Decomposed binaries rather than a single signed offset-in-minutes column, per
+  the standing "decompose, don't use an integer count / ordinal" policy -- the published
+  effects are not monotone in a way a linear time term would capture (`_PRE30` at
+  0.911 and `_POST30` at 0.829 straddle the reference asymmetrically), and each level
+  carries its own estimate and confidence interval. Extend the family (`CONMED_PANCRELIPASE_PRE60`,
+  etc.) rather than repurposing an existing member if a future study adds timing arms.
+gloss: canonical for pancreatic-enzyme dose-timing qualifiers relative to the meal
+section: Concomitant / prior medication

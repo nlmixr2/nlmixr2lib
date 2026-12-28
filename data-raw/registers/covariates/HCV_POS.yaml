@@ -1,0 +1,29 @@
+names:
+- HCV_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = chronic hepatitis C virus (HCV) coinfection at study entry (HCV antibody
+  positive and/or >= 2 positive HCV RNA detections on separate visits at least 3 months
+  apart, with subjects of known spontaneous HCV clearance excluded), 0 = HCV uninfected
+  / HCV cleared. Time-fixed per subject. Used as a binary comorbidity / coinfection
+  indicator on PD parameters (e.g., immune-reconstitution recovery rates) or PK parameters
+  when a study pools HCV-coinfected and HCV-uninfected subjects on a non-HCV primary
+  indication (HIV ART, transplant medicine, IBD biologics, etc.).
+reference_category: 0 (HCV uninfected).
+source_aliases:
+- alias: HCV
+  note: '`HCV` -- used in `Majekodunmi_2017_HIV_HCV_CD4_recovery.R` (paper Methods
+    ''Definitions'' and Table 2 covariate ''C:Coinf'' for HIV/HCV coinfected vs HIV
+    monoinfected; same orientation as the canonical).'
+  from: bullet
+example_models: Majekodunmi_2017_HIV_HCV_CD4_recovery.R
+notes: Parallels the `_POS` suffix convention used by `HIV_POS`, `TB_POS`, `ADA_POS`,
+  `SARS_SEROPOS`, and other serostatus / disease-state indicators. Distinct from any
+  anti-HCV treatment-regimen indicator (e.g., pegylated interferon + ribavirin in
+  Majekodunmi 2017's coinfected subset of 10 children) and from any HCV-genotype indicator
+  (1/2/3/4 distribution reported in Majekodunmi 2017 Table 1 but not used as a covariate).
+  Distinct from a primary disease-state indicator like `DIS_HCV` (not yet registered)
+  -- `HCV_POS` is the coinfection / comorbidity flag in non-HCV-primary indications.
+gloss: canonical for HCV coinfection / hepatitis C virus positive indicator
+section: Infectious disease

@@ -1,0 +1,24 @@
+names:
+- lq_other
+- q_other
+type: log-transformed-pk
+role: 'Blood flow perfusing the canonical lumped `other` compartment (every tissue
+  a minimal PBPK model does not resolve individually), applied as a flow-limited exchange
+  with the serum / blood compartment: `q_other * Cc` out, `q_other * C_other / kp_other`
+  back (volume / time). A member of the `lq_<destination>` family, taken under the
+  standing authorisation in the `lq_kidney` entry that perfused organs take the same
+  `lq_<organ>` shape. The bare form `q_other` is used inside `model()`. Pairs with
+  `lv_other` and `lkp_other`.'
+source_aliases:
+- alias: Qr
+  note: '`Qr` -- Zazo 2022 Table 1 ("Blood flow rates", rest of tissues) and Eq. 4.'
+  from: header
+example_models:
+- Zazo_2022_gentamicin_preterm.R
+- Zazo_2022_gentamicin_term.R
+notes: Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
+  The paper calls the pool "rest of tissues"; `other` is the register's lumped-pool
+  token (see `other` in `compartment-names.md`), so `rest` is not used as a destination
+  token.
+gloss: canonical log-transformed blood flow to the lumped `other` tissue compartment
+section: Paper-named mechanistic parameters

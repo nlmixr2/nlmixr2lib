@@ -88,9 +88,9 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # The implied uptake ratio UPTK = clin / clef = 6.8 is preserved by
     # construction; the vignette's "Assumptions and deviations"
     # documents the reparameterisation.
-    lclin  <- log(0.12 * 6.8); label("CSF influx clearance clin = QCSF * UPTK (L/h)")                    # Table 2: QCSF * UPTK = 0.12 * 6.8 = 0.816 L/h (uptake ratio UPTK = 6.8)
-    lclef  <- log(0.12);       label("CSF efflux clearance clef = QCSF (L/h)")                           # Table 2: QCSF = 0.12 L/h (RSE 0.27)
-    lvcsf  <- fixed(log(0.15)); label("CSF volume of distribution V_CSF; 70 kg reference (L)")    # Text (Results, popPK model): "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight." Held fixed at 0.15 L/70 kg.
+    lcl_csf_influx  <- log(0.12 * 6.8); label("CSF influx clearance clin = QCSF * UPTK (L/h)")                    # Table 2: QCSF * UPTK = 0.12 * 6.8 = 0.816 L/h (uptake ratio UPTK = 6.8)
+    lcl_csf_efflux  <- log(0.12);       label("CSF efflux clearance clef = QCSF (L/h)")                           # Table 2: QCSF = 0.12 L/h (RSE 0.27)
+    lv_csf  <- fixed(log(0.15)); label("CSF volume of distribution V_CSF; 70 kg reference (L)")    # Text (Results, popPK model): "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight." Held fixed at 0.15 L/70 kg.
 
     # Plasma protein binding
     lfu    <- log(0.00031); label("Plasma fraction unbound fu (unitless)")                                # Table 2: protein-free fraction = 0.00031 (= 0.031%, RSE 0.043); also Results "fraction unbound found to be constant... protein-free fraction of 0.031%"
@@ -164,20 +164,20 @@ Kumpulainen_2010_flurbiprofen <- function() {
     vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
     vp    <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
     vp2   <- exp(lvp2)         * (WT / 70)^e_wt_vc_vp
-    vcsf  <- exp(lvcsf)        * (WT / 70)^e_wt_vc_vp
+    v_csf  <- exp(lv_csf)        * (WT / 70)^e_wt_vc_vp
     q     <- exp(lq)
     q2    <- exp(lq2)
     ka    <- exp(lka + etalka)
     ka2   <- exp(lka2)
     tlag  <- exp(ltlag)
-    clin  <- exp(lclin)
-    clef  <- exp(lclef)
+    cl_csf_influx  <- exp(lcl_csf_influx)
+    cl_csf_efflux  <- exp(lcl_csf_efflux)
     fu    <- exp(lfu + etalfu)
 
     # ---- Concentrations -------------------------------------------
     Cc    <- central / vc       # total plasma concentration (mg/L)
     Cu    <- fu * Cc            # unbound plasma concentration (mg/L)
-    Ccsf  <- csf / vcsf         # CSF concentration (mg/L)
+    Ccsf  <- csf / v_csf         # CSF concentration (mg/L)
 
     # ---- ODE system (Figure 1 + Methods 'Modelling strategy') -----
     # Two parallel absorption depots feed central:
@@ -194,10 +194,10 @@ Kumpulainen_2010_flurbiprofen <- function() {
                           cl * Cc -
                           q * (Cc - peripheral1 / vp) -
                           q2 * (Cc - peripheral2 / vp2) -
-                          clin * fu * Cc + clef * Ccsf
+                          cl_csf_influx * fu * Cc + cl_csf_efflux * Ccsf
     d/dt(peripheral1) <-  q  * (Cc - peripheral1 / vp)
     d/dt(peripheral2) <-  q2 * (Cc - peripheral2 / vp2)
-    d/dt(csf)         <-  clin * fu * Cc - clef * Ccsf
+    d/dt(csf)         <-  cl_csf_influx * fu * Cc - cl_csf_efflux * Ccsf
 
     # ---- Bioavailability and lag time ------------------------------
     # Oral syrup: estimated bioavailability F on the depot

@@ -1,0 +1,30 @@
+names:
+- MIX_HIGH_VC
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  on the central volume of distribution. 1 = subject classified to the high-central-volume
+  subpopulation; 0 = subject classified to the typical-central-volume subpopulation.
+  Not a measured clinical covariate -- the assignment is the per-subject latent-class
+  index from a NONMEM `$MIXTURE` block. Time-fixed per subject.
+reference_category: 0 (the typical-V1 majority class; 82.7% in Gota 2021).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- Gota 2021 Appendix S1 NONMEM code (`IF (MIXNUM.EQ.1) THEN V1POP
+    = THETA(1) ELSE V1POP = THETA(10)`); the indicator is `MIX_HIGH_VC = as.integer(MIXNUM
+    == 1)`, where `P(1) = THETA(11)`.'
+  from: bullet
+example_models: Gota_2021_paclitaxel.R
+notes: 'Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Distinct from `MIX_HIGH_VP` (a high peripheral volume). The population probability
+  of `MIX_HIGH_VC = 1` is recorded per model in `covariateData[[MIX_HIGH_VC]]$notes`;
+  in Gota 2021 it is 0.173 (Table 2 ''Population with V1 (% of total population)''
+  = 17.3, RSE 44%), and the class was not related to weight, BMI or BSA. For population
+  simulation draw `MIX_HIGH_VC ~ Bernoulli(p)` per subject; for typical-value simulation
+  set `MIX_HIGH_VC = 0`. Scope: general because a bimodal central volume is a recurring
+  mixture-model finding.'
+gloss: 'canonical for binary mixture-model class indicator: high-central-volume vs
+  typical-central-volume subpopulation'
+section: Occasion / period (IOV)

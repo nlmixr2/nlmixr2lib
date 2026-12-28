@@ -1,0 +1,50 @@
+names:
+- AUCMIC_GAMITHROMYCIN
+type: continuous
+scope: specific
+units: h
+description: 'Gamithromycin PK/PD index formed as the area under the concentration-time
+  curve over 24 h divided by the MIC of the challenge isolate (AUC0-24h/MIC), supplied
+  to an antibacterial inhibitory sigmoid Emax PK/PD-index model as an ALREADY-FORMED
+  RATIO. Member of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`,
+  `AUCMIC_CEFQ`, `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition
+  and the ratio-versus-split rule, and `AUCMIC_TILM` for the refinement that a reported
+  MIC must actually reconstruct the paper''s index. Carried in three matrices by the
+  founding models -- serum, tissue-cage transudate and tissue-cage exudate -- which
+  are fitted separately and therefore ship as separate model files. The founding models
+  divide the column by 24 h inside `model()`, because the source paper reports EC50
+  and its breakpoints for AUC0-24h/MIC divided by 24 h. Units: equivalently `h*ug/mL`
+  divided by `ug/mL`. Document per-model via `covariateData[[AUCMIC_GAMITHROMYCIN]]$units`
+  if a different exposure or susceptibility unit is reported.'
+example_models:
+- Yang_2025_gamithromycin_serum.R
+- Yang_2025_gamithromycin_transudate.R
+- Yang_2025_gamithromycin_exudate.R
+- Wei_2024_gamithromycin_pkpd_index.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the control value `e0`.
+  Specific scope -- gamithromycin-specific, and tied to a 24 h ex vivo incubation
+  (each sample is incubated with the isolate for 24 h, so its index is 24 h times
+  its concentration over the MIC). The ratio-carrying form was chosen under the `AUCMIC_TILM`
+  refinement: Yang 2025 reports one challenge-strain MIC (0.03 ug/mL in serum, transudate
+  and exudate; ''The MIC in serum was used for modeling''), but it does not reconstruct
+  the paper''s own index. Forming 24 h x C / 0.03 from the subcutaneous-phase concentrations
+  of S5 and S6 Tables places every matrix uniformly about 1.41-fold above the observed
+  points plotted in Figure 8A-C (serum peak 384.26 ng/mL gives 307 h against a plotted
+  rightmost point near 218 h; transudate 44.01 ng/mL gives 35.2 h against about 25
+  h; exudate 88.68 ng/mL gives 70.9 h against about 50 h). The factor would be explained
+  by an unstated free fraction near 0.74 and/or an unrounded 1/32 = 0.03125 ug/mL
+  MIC, neither of which the article or its supplements mention, so an absolute AUC
+  divided by a `mic` of 0.03 would bake in a denominator the paper''s own figures
+  contradict. Distinct from `AUC_GAMITHROMYCIN` (Yang 2019, neutropenic murine lung
+  infection), which carries an absolute 0-24 h exposure plus `fu` and a separate MIC
+  because Yang 2019 prints both the protein binding and the MIC; a future gamithromycin
+  model whose reported MIC reconstructs its index should use that name rather than
+  this one. Wei 2024 keeps the ratio because it reports two 4-fold-different MICs
+  for *P. multocida* CVCC 434 (0.125 mg/L in CAMH broth, 0.03125 mg/L in rabbit plasma)
+  and does not state consistently whether the fitted index uses free or total plasma
+  concentration, so carrying the printed ratio bakes in neither choice. Name ratified
+  by the maintainers (PMC12121915, 2026-12-19) alongside the Yang 2025 gamithromycin
+  extraction.'
+gloss: canonical for the gamithromycin AUC0-24h/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

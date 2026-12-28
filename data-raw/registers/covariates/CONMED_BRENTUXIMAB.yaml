@@ -1,0 +1,22 @@
+names:
+- CONMED_BRENTUXIMAB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered brentuximab vedotin (anti-CD30 antibody-drug
+  conjugate, typically 1.8 mg/kg every 3 weeks), 0 = no concomitant brentuximab vedotin.
+  Use for single-agent brentuximab vedotin coadministration; the multi-drug regimen
+  indicator [[CONMED_AVD]] covers brentuximab vedotin given as part of the A+AVD chemotherapy
+  backbone.
+reference_category: 0 (no concomitant brentuximab vedotin).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` level 4 / `BVCO` (Hu 2024 Table 4 and Appendix File S2) -- decompose
+    into `CONMED_BRENTUXIMAB = as.integer(COMBO == 4)`.'
+  from: bullet
+example_models: Hu_2024_nivolumab.R
+notes: 'Follows the `CONMED_<INN>` naming pattern. Scope: general because brentuximab
+  vedotin is a standard Hodgkin lymphoma backbone likely to recur as a coadministration
+  covariate in other checkpoint-inhibitor and ADC popPK analyses.'
+gloss: canonical for concomitant brentuximab vedotin coadministration indicator
+section: Concomitant / prior medication

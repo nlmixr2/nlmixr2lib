@@ -175,7 +175,7 @@ ages <- c(seq(0.02, 2, by = 0.02), seq(2.2, 17.9, by = 0.1),
 phys <- lapply(seq_along(ages), function(i) {
   s <- solve_scn(mods0[[1]], id = i, age = ages[i], dose_mg = 1, iv = TRUE,
                  tmax = 0, by = 1)
-  s[1, c("bw", "co", "cl_int_h", "fu_b", "v_liver")]
+  s[1, c("bw", "co", "clint_hepatic", "fu_b", "v_liver")]
 }) |> dplyr::bind_rows()
 phys$AGE <- ages
 
@@ -184,7 +184,7 @@ phys |>
     AGE,
     `Body weight (kg)`                 = bw,
     `Cardiac output (mL/min)`          = co,
-    `Hepatic CLint (mL/min)`           = cl_int_h,
+    `Hepatic CLint (mL/min)`           = clint_hepatic,
     `Liver volume (mL)`                = v_liver,
     `Unbound fraction fu,b`            = fu_b) |>
   tidyr::pivot_longer(-AGE) |>
@@ -353,7 +353,7 @@ log-scale variance of the paper's stated range, `Uniform[log(0.67), log(1.5)]`:
 ```{r iiv-variance}
 c(printed_ranef       = log(1.5),
   variance_of_range   = (log(1.5) - log(0.67))^2 / 12,
-  encoded             = mods[[1]]$iniDf$est[mods[[1]]$iniDf$name == "etalcl_int_h"]) |>
+  encoded             = mods[[1]]$iniDf$est[mods[[1]]$iniDf$name == "etalclint_hepatic"]) |>
   round(6)
 ```
 

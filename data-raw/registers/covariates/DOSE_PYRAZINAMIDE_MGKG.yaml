@@ -1,0 +1,16 @@
+names:
+- DOSE_PYRAZINAMIDE_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral pyrazinamide dose of the treatment group in mg per kg body weight;
+  selects the dose-dependent bioavailability
+example_models: Ernest_2023_pyrazinamide_mouse.R
+notes: 'Reference: continuous; the reference is read from the model equations Enters
+  the saturable bioavailability of supplement Eq. S12 above the reference dose of
+  7 mg/kg (Table 1 ''F7mg/kg (fixed)''). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_DYP688_MGKG`). Distinct from the human `DOSE_PYRAZINAMIDE_MG`
+  (mg per administration).'
+gloss: canonical for oral pyrazinamide dose of the treatment group in mg per kg body
+  weight
+section: Inflammation markers

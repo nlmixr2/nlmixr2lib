@@ -1,0 +1,18 @@
+names:
+- DIARRHEA
+type: binary
+scope: specific
+units: (binary)
+description: Concurrent clinical diarrhea indicator (1 = diarrhea, 0 = no diarrhea)
+reference_category: 0 (no diarrhea)
+source_aliases:
+- alias: Diarrhea
+  note: '`Diarrhea` -- source spelling in `Kohl_2010_posaconazole.R`; no value transformation.'
+  from: bullet
+example_models: Kohl_2010_posaconazole.R
+notes: Time-fixed per subject in Kohl 2010 (each patient carries a single yes/no flag
+  over the TDM window). Enters CL/F and V/F via the shared power-form multiplier e_diarrhea_cl_vc^DIARRHEA;
+  the equal-magnitude effect on both is algebraically equivalent to a 1.7-fold reduction
+  in oral bioavailability F (F_with/F_without ~= 1/1.69 ~= 0.59 per Kohl 2010 Discussion).
+gloss: canonical for concurrent clinical diarrhea indicator
+section: Infectious disease

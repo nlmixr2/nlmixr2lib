@@ -1,0 +1,9 @@
+names:
+- lslope2_cfu
+type: paper-named-param
+role: Log-transformed second-phase linear rate of bacterial CFU decline.
+example_models:
+- Koele_2024_rifampicin_bacterialload.R
+- Koele_2025_btz043_bacterialload.R
+gloss: canonical log-transformed second-phase linear rate of bacterial CFU decline
+section: Paper-named mechanistic parameters
