@@ -1,0 +1,43 @@
+names:
+- STUDY_016
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in safinamide phase 3 Study 016 (Borgohain 2014;
+  Parkinson disease with motor fluctuations on stable levodopa, dosed with tablets
+  containing safinamide **free base** at 50 or 100 mg/day). 0 = safinamide phase 3
+  Study 015 (Stocchi 2012; early Parkinson disease on a single dopamine agonist, dosed
+  with gelatin capsules containing safinamide **methanesulfonate** titrated to 100
+  or 200 mg/day). Time-fixed per subject.
+reference_category: 0 (Study 015, whose relative bioavailability is the structural
+  anchor `Frel = 1`).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- printed name in Loprete 2016 (Methods, Covariate model). Note the
+    source column is coded **1 for Study 015 and 2 for Study 016**, not 0/1, so the
+    value transformation into this canonical is `STUDY_016 = STUD - 1`.'
+  from: bullet
+example_models: Loprete_2016_safinamide.R
+notes: 'Specific scope, tied to the Zambon safinamide phase 3 program. Member of the
+  `STUDY_<id>` auto-approve family of paper-specific study cohort indicators; the
+  bare zero-padded study number follows the `STUDY_118` / `STUDY_192` / `STUDY_221`
+  precedent. Two properties are load-bearing and easy to mis-encode. First, the indicator
+  is **confounded**, not a population effect: Loprete 2016''s Discussion reports that
+  the ~30% lower exposure in Study 016 matches the molecular-weight difference between
+  safinamide free base and safinamide methanesulfonate, that the same offset appeared
+  between Study 015 and its own follow-up Study 017, and that the two studies'' samples
+  were assayed in different laboratories -- so the authors read it as a systematic
+  error and explicitly consider a population or trial-design explanation unlikely.
+  Reading it as a disease-stage or ethnicity effect (Study 016 was 80% Asian and enrolled
+  later-stage patients) is exactly the inference the source rules out. Second, the
+  effect is carried on **bioavailability only**. Loprete 2016 first fitted the study
+  effect separately on CL/F and Vd/F (model 112, interstudy ratios 1.3 and 1.6) and
+  then replaced it with the single relative-bioavailability factor of model 110/110a,
+  so a model that puts `STUDY_016` on clearance instead will not reproduce the published
+  parameters. Because the Table 3 estimates are conditioned on the Study 015 anchor,
+  setting `STUDY_016 = 1` is what recovers the Study 016 apparent values quoted in
+  the abstract (CL/F 3.59/0.724 = 4.96 L/h, Vd/F 120/0.724 = 166 L). A future paper
+  reporting a different "Study 016" must register a disambiguated sibling rather than
+  overload this name.'
+gloss: canonical for Loprete 2016 safinamide phase 3 Study 016 cohort indicator
+section: Formulation / assay / study

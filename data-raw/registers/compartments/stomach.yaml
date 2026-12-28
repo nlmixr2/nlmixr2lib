@@ -1,0 +1,10 @@
+names:
+- stomach
+role: Gastric / stomach compartment used by gastric-emptying transit models where
+  the gastric mass-balance is resolved as a distinct state ahead of the duodenal absorption
+  depot.
+example_models:
+- Guiastrennec_2016_gastric_emptying.R
+- Back_2018_fenofibrate.R
+gloss: canonical stomach compartment
+section: Gastric / GI transit

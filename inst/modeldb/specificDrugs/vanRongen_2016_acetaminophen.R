@@ -16,6 +16,12 @@ vanRongen_2016_acetaminophen <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "acetaminophen", units = "umol", specimen = "plasma", verified = FALSE),
     transit1_gluc = list(analyte = "glucuronide", units = "umol", specimen = "administration site", verified = FALSE),

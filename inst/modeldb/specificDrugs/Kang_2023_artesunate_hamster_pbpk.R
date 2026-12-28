@@ -105,13 +105,13 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     lcl <- log(2517.70)
     label("Apparent artesunate clearance CL/F from blood (L/h)")                      # Kang 2023 Table 2, artesunate (CL/F = 2517.70 L/h); this is simultaneously the dihydroartemisinin formation clearance
 
-    lkp_lung <- log(10.33)
+    lpc_lung <- log(10.33)
     label("Artesunate lung-to-blood partition coefficient Klung (unitless)")          # Kang 2023 Table 2, artesunate (Klung = 10.33). NOTE: this value does not reproduce the paper's own reported artesunate lung-to-blood AUC ratio of 3.34 and is numerically identical to CLm/F in the same table; see vignette Errata E2
 
-    lkp_trachea <- log(1.48)
+    lpc_trachea <- log(1.48)
     label("Artesunate trachea-to-blood partition coefficient Ktrachea (unitless)")    # Kang 2023 Table 2, artesunate (Ktrachea = 1.48)
 
-    lkp_other <- log(1.32)
+    lpc_other <- log(1.32)
     label("Artesunate rest-of-body-to-blood partition coefficient Krest (unitless)")  # Kang 2023 Table 2, artesunate (Krest = 1.32)
 
     lk_trachea_lung <- log(1.50)
@@ -124,13 +124,13 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     lcl_dihydroart <- log(10.33)
     label("Apparent dihydroartemisinin clearance CLm/F (L/h)")                        # Kang 2023 Table 2, dihydroartemisinin (CLm/F = 10.33 L/h)
 
-    lkp_lung_dihydroart <- log(0.34)
+    lpc_lung_dihydroart <- log(0.34)
     label("Dihydroartemisinin lung-to-blood partition coefficient Klung,m (unitless)")           # Kang 2023 Table 2, dihydroartemisinin (Klung,m = 0.34)
 
-    lkp_trachea_dihydroart <- log(1.08)
+    lpc_trachea_dihydroart <- log(1.08)
     label("Dihydroartemisinin trachea-to-blood partition coefficient Ktrachea,m (unitless)")     # Kang 2023 Table 2, dihydroartemisinin (Ktrachea,m = 1.08); used only by the blood equation -- the printed trachea equation uses Klung,m instead, see vignette Errata E1
 
-    lkp_other_dihydroart <- log(1.21)
+    lpc_other_dihydroart <- log(1.21)
     label("Dihydroartemisinin rest-of-body-to-blood partition coefficient Krest,m (unitless)")   # Kang 2023 Table 2, dihydroartemisinin (Krest,m = 1.21)
 
     lk_trachea_lung_dihydroart <- log(6.98)
@@ -185,16 +185,16 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     # ===== Individual (typical) biochemical parameters =====
     ka <- exp(lka)
     cl <- exp(lcl)
-    kp_lung <- exp(lkp_lung)
-    kp_trachea <- exp(lkp_trachea)
-    kp_other <- exp(lkp_other)
+    pc_lung <- exp(lpc_lung)
+    pc_trachea <- exp(lpc_trachea)
+    pc_other <- exp(lpc_other)
     ktl <- exp(lk_trachea_lung)
     klt <- exp(lk_lung_trachea)
 
     cl_dihydroart <- exp(lcl_dihydroart)
-    kp_lung_dihydroart <- exp(lkp_lung_dihydroart)
-    kp_trachea_dihydroart <- exp(lkp_trachea_dihydroart)
-    kp_other_dihydroart <- exp(lkp_other_dihydroart)
+    pc_lung_dihydroart <- exp(lpc_lung_dihydroart)
+    pc_trachea_dihydroart <- exp(lpc_trachea_dihydroart)
+    pc_other_dihydroart <- exp(lpc_other_dihydroart)
     ktl_dihydroart <- exp(lk_trachea_lung_dihydroart)
     klt_dihydroart <- exp(lk_lung_trachea_dihydroart)
 
@@ -217,26 +217,26 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(blood) <-
       ka * depot +
-      c_lung * q_co / kp_lung +
-      c_trachea * q_trachea / kp_trachea +
-      c_other * q_other / kp_other -
+      c_lung * q_co / pc_lung +
+      c_trachea * q_trachea / pc_trachea +
+      c_other * q_other / pc_other -
       c_blood * q_co -
       c_blood * q_trachea -
       c_blood * q_other -
       c_blood * cl
     d/dt(lung) <-
       c_blood * q_co -
-      c_lung * q_co / kp_lung +
+      c_lung * q_co / pc_lung +
       trachea * ktl -
       lung * klt
     d/dt(trachea) <-
       c_blood * q_trachea -
-      c_trachea * q_trachea / kp_trachea +
+      c_trachea * q_trachea / pc_trachea +
       lung * klt -
       trachea * ktl
     d/dt(other) <-
       c_blood * q_other -
-      c_other * q_other / kp_other
+      c_other * q_other / pc_other
 
     # ===== Dihydroartemisinin (metabolite) ODEs =====
     # Kang 2023 Section 2.3, "Parent-metabolite PBPK model for
@@ -246,16 +246,16 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     # dihydroartemisinin in the blood compartment by the CL/F".
     d/dt(blood_dihydroart) <-
       c_blood * cl +
-      c_lung_dihydroart * q_co / kp_lung_dihydroart +
-      c_trachea_dihydroart * q_trachea / kp_trachea_dihydroart +
-      c_other_dihydroart * q_other / kp_other_dihydroart -
+      c_lung_dihydroart * q_co / pc_lung_dihydroart +
+      c_trachea_dihydroart * q_trachea / pc_trachea_dihydroart +
+      c_other_dihydroart * q_other / pc_other_dihydroart -
       c_blood_dihydroart * q_co -
       c_blood_dihydroart * q_trachea -
       c_blood_dihydroart * q_other -
       c_blood_dihydroart * cl_dihydroart
     d/dt(lung_dihydroart) <-
       c_blood_dihydroart * q_co -
-      c_lung_dihydroart * q_co / kp_lung_dihydroart +
+      c_lung_dihydroart * q_co / pc_lung_dihydroart +
       trachea_dihydroart * ktl_dihydroart -
       lung_dihydroart * klt_dihydroart
     # As printed, the efflux term of the dihydroartemisinin TRACHEA
@@ -272,12 +272,12 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     # See vignette Errata E1.
     d/dt(trachea_dihydroart) <-
       c_blood_dihydroart * q_trachea -
-      c_lung_dihydroart * q_trachea / kp_lung_dihydroart +
+      c_lung_dihydroart * q_trachea / pc_lung_dihydroart +
       lung_dihydroart * klt_dihydroart -
       trachea_dihydroart * ktl_dihydroart
     d/dt(other_dihydroart) <-
       c_blood_dihydroart * q_other -
-      c_other_dihydroart * q_other / kp_other_dihydroart
+      c_other_dihydroart * q_other / pc_other_dihydroart
 
     # ===== Observations =====
     # Blood is the model's native matrix; plasma is recovered by

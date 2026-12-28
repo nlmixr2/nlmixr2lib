@@ -1,0 +1,459 @@
+---
+title: "Ledipasvir, sofosbuvir and GS-331007 in adolescents and adults (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ledipasvir, sofosbuvir and GS-331007 in adolescents and adults (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers six population PK models printed in the FDA Office of
+Clinical Pharmacology pediatric review of Harvoni (ledipasvir/sofosbuvir
+90/400 mg fixed-dose tablets), NDA 205834 supplement S-017, signed
+2017-03-10 and approved 2017-04-07:
+
+| Analyte | Adolescents (12 to <18 years) | Adults |
+|---|---|---|
+| Sofosbuvir (SOF) | `FDA_2017_sofosbuvir_adolescent` | `FDA_2017_sofosbuvir_adult` |
+| GS-331007 (SOF metabolite) | `FDA_2017_sofosbuvir_gs331007_adolescent` | `FDA_2017_sofosbuvir_gs331007_adult` |
+| Ledipasvir (LDV) | `FDA_2017_ledipasvir_adolescent` | `FDA_2017_ledipasvir_adult` |
+
+* Review: [FDA Pediatric Clinical Pharmacology Review, NDA 205834 S-017](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/114_205834%20ledipasvir-sofosbuvir%20clinpharm%20prea.pdf)
+  (Tables 1-3, PDF pp. 7, 9 and 11).
+* Original adult model: [FDA Clinical Pharmacology Review, NDA 205834 original application](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2014/205834Orig1s000ClinPharmR.pdf),
+  signed 2014-07-10, population PK appendix Tables 2-4 (printed pp. 150-153).
+* Citation (adolescent LDV, as an example):
+  `r rxode2::rxode(readModelDb("FDA_2017_ledipasvir_adolescent"))$reference`
+
+**Who fitted the models.** All six models were fitted by the **sponsor**,
+Gilead Sciences. The adult models were developed for the original NDA (the
+2014 review). For the adolescent supplement, the sponsor started from each
+"full adult covariate model" and re-estimated all of its parameters on the
+adolescent data of Study GS-US-337-1116 (Group 1). The only structural change
+was for SOF, where the CL-V covariance approached its boundary and was
+replaced by a single eta shared by CL/F and Vc/F. The FDA reviewer (Jeffry
+Florian) reproduced the re-estimation. The reviewer also warned that the
+adolescent covariate values "should not be taken to represent actual
+covariate effects. Rather, in this case they were degrees of freedom that
+permitted a best description of the adolescent data" (2017 review p. 13).
+Use the adolescent models to describe adolescent exposure, not to estimate
+covariate effects.
+
+**Why two reviews are cited.** The 2017 tables print each coefficient
+(for example, "Influence of creatinine clearance on CL/F 0.73"). They do not
+print the equation it enters, the reference covariate values, or the
+healthy-subject effects. Those come from the 2014 review, whose Tables 2-4
+give the typical subject (CLcr 106 mL/min; 80 kg; male; white;
+treatment-naive; no ribavirin; fasted) and the predicted parameter values at
+other covariate values. The functional forms below are the ones that
+reproduce those predictions from the 2017 adult coefficients. Section
+"Covariate functional forms" checks every one.
+
+# Population
+
+**Adolescents** (Study GS-US-337-1116, Group 1): 100 HCV genotype 1 patients
+aged 12 to <18 years. Eighty were treatment-naive (with or without
+cirrhosis) and 20 treatment-experienced (without cirrhosis). All received
+LDV/SOF 90/400 mg once daily for 12 weeks. Ten subjects of at least 45 kg had
+intensive sampling on Day 10 of a PK lead-in phase; everyone had single
+samples at weeks 1, 2, 4, 8 and 12. Sixteen subjects weighed <45 kg (three
+<35 kg). Every LDV and GS-331007 sample (569 from 100 subjects) entered the
+analysis. For SOF, 301 samples were below the LLOQ and 17 were drawn beyond
+12 h, leaving 252 concentrations from 70 subjects. The review prints no
+summary of sex, race, weight or creatinine clearance.
+
+**Adults** (2014 review): pooled Phase 1-3 data. SOF had 1455 subjects
+(209 healthy, 1246 HCV-infected; 10 studies), GS-331007 had 1966 (207 and
+1759; 10 studies) and LDV had 2150 (391 and 1759; 14 studies). The adult
+5th-95th percentiles are 67-175 mL/min for creatinine clearance and 55-111 kg
+for weight.
+
+# Source trace
+
+| Item | Source |
+|---|---|
+| SOF structure (1-cmt, first-order absorption with lag) | 2017 review section 4.2.2; 2014 review "SOF Population PK Summary" |
+| GS-331007 and LDV structure (2-cmt, first-order absorption with lag) | 2017 sections 4.2.3-4.2.4; 2014 summaries |
+| SOF adolescent shared eta on CL and V | 2017 p. 7 text |
+| Adolescent parameter values | 2017 Tables 1-3, "Model Estimates from Current Study" column |
+| Adult parameter values | 2017 Tables 1-3, "Original Model (Adult)" column; extra digits from 2014 Tables 2-4 |
+| Reference covariates (CLcr 106 mL/min, 80 kg, male, white, TN, no RBV, fasted) | 2014 Tables 2-4 row labels |
+| Healthy-subject effects (SOF CL/F; GS-331007 Vc/F, Ka and residual error; LDV CL/F and F) | 2014 Tables 2-4 (absent from the 2017 tables) |
+| LDV F by patient status (TN 1.00, TE 0.83, healthy 1.57) | 2014 Table 4 and the text below it; 2017 Table 3 |
+| LDV adult residual error 24.9% | 2017 Table 3 (2014 Table 4 prints 6.2, the variance 0.062 = 0.249^2) |
+| Exposure targets | 2017 Table 1 (p. 3, arithmetic means) and the reviewer's table on p. 13 (geometric means) |
+
+Every `ini()` value carries a comment naming its table and row in the model
+file.
+
+# Covariate functional forms
+
+Each check below compares a value printed in a 2014 table with what the 2017
+adult coefficient gives under the chosen form. Both sides use printed
+numbers only, so the agreement must be within rounding.
+
+* **Categorical effects are exponential**, `exp(theta * X)`: for example,
+  GS-331007 female CL/F 26.8 = 31.8 * exp(-0.17).
+* **Ledipasvir weight effects are power functions** with an 80 kg reference:
+  CL/F 11 at 55 kg = 13.1 * (55/80)^0.47.
+* **Creatinine clearance enters as `exp(theta * log10(CLcr / 106))`**,
+  equivalent to a power with exponent theta / ln(10). A plain power
+  `(CLcr/106)^theta` misses the 2014 values: it gives SOF CL/F 276 L/h at
+  67.5 mL/min where the table prints 292.1. The same factor ln(10) appears
+  in all three CLcr effects (SOF CL/F, GS-331007 CL/F, GS-331007 Vc/F).
+
+```{r forms}
+log10ratio <- function(x) log10(x / 106)
+forms <- tibble::tribble(
+  ~quantity, ~printed_2014, ~reproduced,
+  "SOF CL/F, CLcr 67.5 mL/min", 292.1, 304.9 * exp(0.22 * log10ratio(67.5)),
+  "SOF CL/F, CLcr 175 mL/min", 319.8, 304.9 * exp(0.22 * log10ratio(175)),
+  "SOF Ka fed", 1.55, 3.49 * exp(-0.81),
+  "GS-331007 CL/F, CLcr 67 mL/min", 29.0, 31.8 * exp(0.47 * log10ratio(67)),
+  "GS-331007 CL/F, CLcr 171 mL/min", 35.1, 31.8 * exp(0.47 * log10ratio(171)),
+  "GS-331007 CL/F female", 26.8, 31.8 * exp(-0.17),
+  "GS-331007 CL/F with RBV", 38.4, 31.8 * exp(0.19),
+  "GS-331007 CL/F non-white", 35.9, 31.8 * exp(0.12),
+  "GS-331007 Vc/F with RBV", 269, 192.5 * exp(0.34),
+  "GS-331007 Vc/F, CLcr 67 mL/min", 177, 192.5 * exp(0.43 * log10ratio(67)),
+  "GS-331007 Vc/F, CLcr 171 mL/min", 211, 192.5 * exp(0.43 * log10ratio(171)),
+  "GS-331007 Ka fed", 0.225, 0.320 * exp(-0.35),
+  "LDV CL/F, 55 kg", 11, 13.1 * (55 / 80)^0.47,
+  "LDV CL/F, 111 kg", 15.2, 13.1 * (111 / 80)^0.47,
+  "LDV CL/F female", 8.78, 13.1 * exp(-0.40),
+  "LDV CL/F with RBV", 15.5, 13.1 * exp(0.17),
+  "LDV Vc/F, 55 kg", 257, 399 * (55 / 80)^1.18,
+  "LDV Vc/F, 111 kg", 588, 399 * (111 / 80)^1.18
+) |>
+  mutate(pct_diff = 100 * (reproduced / printed_2014 - 1))
+
+forms |>
+  mutate(reproduced = signif(reproduced, 4), pct_diff = round(pct_diff, 2)) |>
+  rename(
+    "Quantity" = quantity, "2014 table" = printed_2014,
+    "From 2017 adult coefficient" = reproduced, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+# Printed numbers on both sides: the only error is rounding of the printed
+# coefficients (two decimals) and table values (three significant figures).
+stopifnot(all(abs(forms$pct_diff) < 1.2))
+```
+
+The plain power alternative for creatinine clearance fails the same check:
+
+```{r power-alternative}
+c(
+  sof_67.5 = 304.9 * (67.5 / 106)^0.22,
+  gs_67 = 31.8 * (67 / 106)^0.47
+)
+stopifnot(304.9 * (67.5 / 106)^0.22 < 0.96 * 292.1)
+```
+
+# Adolescent GS-331007: patient values, not healthy-subject values
+
+In the adult GS-331007 model the printed Vc/F (192.5 L) and Ka (0.32 1/h)
+are healthy-subject values. HCV-infected patients take multipliers of 2.78
+on Vc/F and 1.9 on Ka (2014 Table 3). Neither multiplier is printed in 2017
+Table 2. Every adolescent was HCV-infected, so the adolescent Vc/F
+(411.6 L) and Ka (0.67 1/h) could be either (a) patient values, with no
+infection term, or (b) healthy-subject values still carrying the adult
+patient multipliers. The adolescent population PK geometric mean Cmax of
+921 ng/mL (2017 p. 13) decides between them. At the typical covariates
+(white male, CLcr 106 mL/min, no ribavirin, fasted) the two readings give:
+
+```{r gs-hcv-reading}
+mod_gs_adol <- rxode2::rxode(readModelDb("FDA_2017_sofosbuvir_gs331007_adolescent")) |>
+  rxode2::zeroRe()
+ev_ss <- rxode2::et(amt = 400, ii = 24, addl = 13, cmt = "depot") |>
+  rxode2::et(seq(312, 336, by = 0.1), cmt = "central") |>
+  as.data.frame() |>
+  mutate(CRCL = 106, SEXF = 0, CONMED_RIBAVIRIN = 0, RACE_WHITE = 1, FED = 0)
+reading_a <- rxode2::rxSolve(mod_gs_adol, ev_ss)
+reading_b <- rxode2::rxSolve(
+  mod_gs_adol, ev_ss,
+  params = c(lvc = log(411.6 * 534 / 192), lka = log(0.67 * 0.608 / 0.320))
+)
+cmax_readings <- c(
+  patient_values = max(reading_a$Cc),
+  healthy_values_with_multipliers = max(reading_b$Cc)
+)
+round(cmax_readings)
+stopifnot(
+  abs(cmax_readings[["patient_values"]] / 921 - 1) < 0.10,
+  cmax_readings[["healthy_values_with_multipliers"]] < 0.85 * 921
+)
+```
+
+Reading (a) matches; reading (b) is about 20% low. The adolescent model
+therefore has no HCV-infection term, and its Vc/F and Ka are patient values.
+The same holds for the healthy-subject effects of the SOF and LDV adult
+models, which are absent from the adolescent fits.
+
+# Virtual cohorts
+
+Neither review prints the cohorts' covariate distributions, so the cohorts
+below are assumptions (see "Assumptions and deviations"). Each arm has 200
+subjects.
+
+```{r cohorts}
+set.seed(2017)
+n_per_arm <- 200
+make_cohort <- function(n, wt_median, wt_sdlog, crcl_median, crcl_sdlog,
+                        pct_female, pct_tn) {
+  data.frame(
+    id = seq_len(n),
+    WT = pmin(pmax(wt_median * exp(rnorm(n, 0, wt_sdlog)), 33), 140),
+    CRCL = pmin(pmax(crcl_median * exp(rnorm(n, 0, crcl_sdlog)), 40), 250),
+    SEXF = rbinom(n, 1, pct_female),
+    RACE_WHITE = rbinom(n, 1, 0.8),
+    LINE_1L = rbinom(n, 1, pct_tn),
+    CONMED_RIBAVIRIN = 0,
+    FED = 0,
+    DIS_HEALTHY = 0
+  )
+}
+cohort_adol <- make_cohort(n_per_arm, 56, 0.22, 130, 0.20, 0.5, 0.8)
+cohort_adult <- make_cohort(n_per_arm, 80, 0.20, 106, 0.28, 0.4, 0.8)
+
+c(
+  adolescent_pct_under_45kg = mean(cohort_adol$WT < 45) * 100,
+  adult_wt_p05 = unname(quantile(cohort_adult$WT, 0.05)),
+  adult_wt_p95 = unname(quantile(cohort_adult$WT, 0.95)),
+  adult_crcl_p05 = unname(quantile(cohort_adult$CRCL, 0.05)),
+  adult_crcl_p95 = unname(quantile(cohort_adult$CRCL, 0.95))
+) |>
+  round(1)
+```
+
+# Simulation
+
+LDV/SOF 90/400 mg once daily for 14 days, sampled densely over the last
+dosing interval (steady state; all three analytes reach it well within two
+weeks).
+
+```{r simulate}
+obs_times <- c(312, 312.25, 312.5, 313, 313.5, 314, 315, 316, 317, 318, 320,
+               322, 324, 327, 330, 333, 336)
+build_events <- function(cohort, dose) {
+  dosing <- cohort |>
+    mutate(time = 0, amt = dose, ii = 24, addl = 13, evid = 1, cmt = "depot")
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = 0, ii = 0, addl = 0, evid = 0, cmt = "central")
+  bind_rows(dosing, obs) |> arrange(id, time, desc(evid))
+}
+run_model <- function(name, cohort, dose, arm, analyte) {
+  mod <- rxode2::rxode(readModelDb(name))
+  sim <- rxode2::rxSolve(
+    mod, build_events(cohort, dose),
+    keep = c("WT", "SEXF", "LINE_1L"), returnType = "data.frame"
+  )
+  sim |>
+    select(id, time, Cc, WT, SEXF, LINE_1L) |>
+    mutate(arm = arm, analyte = analyte)
+}
+rxode2::rxSetSeed(2017)
+sims <- bind_rows(
+  run_model("FDA_2017_sofosbuvir_adolescent", cohort_adol, 400, "Adolescent", "SOF"),
+  run_model("FDA_2017_sofosbuvir_adult", cohort_adult, 400, "Adult", "SOF"),
+  run_model("FDA_2017_sofosbuvir_gs331007_adolescent", cohort_adol, 400, "Adolescent", "GS-331007"),
+  run_model("FDA_2017_sofosbuvir_gs331007_adult", cohort_adult, 400, "Adult", "GS-331007"),
+  run_model("FDA_2017_ledipasvir_adolescent", cohort_adol, 90, "Adolescent", "LDV"),
+  run_model("FDA_2017_ledipasvir_adult", cohort_adult, 90, "Adult", "LDV")
+)
+stopifnot(!anyNA(sims$Cc))
+```
+
+```{r profiles, fig.width = 8, fig.height = 4}
+sims |>
+  mutate(tad = time - 312) |>
+  group_by(analyte, arm, tad) |>
+  summarise(
+    median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, median, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Concentration (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% interval of the simulated cohorts on Day 14 (individual predictions, without residual error)."
+  )
+```
+
+# PKNCA validation
+
+Steady-state AUC over the 24 h dosing interval, Cmax and the concentration
+at the end of the interval are computed for each analyte and arm. The time
+axis is shifted so that the last dose is at time 0.
+
+```{r pknca}
+# SOF is eliminated within a few hours, so late concentrations are ODE
+# round-off of order +/-1e-9 ng/mL; PKNCA rejects negative values, so that
+# noise is set to zero.
+conc <- sims |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    Cc = pmax(Cc, 0),
+    time = time - 312,
+    treatment = paste(analyte, arm, sep = " / ")
+  )
+doses <- conc |>
+  distinct(id, treatment, analyte) |>
+  mutate(time = 0, amt = ifelse(analyte == "LDV", 90, 400))
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24, auclast = TRUE, cmax = TRUE, cmin = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+geo <- nca_res |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim_geomean = exp(mean(log(PPORRES))), .groups = "drop")
+```
+
+The review's population PK geometric means (p. 13) are the reference. That
+table gives the end-of-interval concentration as "Ctrough", compared here
+with the simulated `cmin`; no SOF trough is reported.
+
+```{r comparison}
+reference <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~reported,
+  "SOF / Adolescent", "auclast", 1348,
+  "SOF / Adolescent", "cmax", 659,
+  "SOF / Adult", "auclast", 1316,
+  "SOF / Adult", "cmax", 635,
+  "GS-331007 / Adolescent", "auclast", 13638,
+  "GS-331007 / Adolescent", "cmax", 921,
+  "GS-331007 / Adolescent", "cmin", 371,
+  "GS-331007 / Adult", "auclast", 12032,
+  "GS-331007 / Adult", "cmax", 711,
+  "GS-331007 / Adult", "cmin", 308,
+  "LDV / Adolescent", "auclast", 11173,
+  "LDV / Adolescent", "cmax", 550,
+  "LDV / Adolescent", "cmin", 389,
+  "LDV / Adult", "auclast", 7315,
+  "LDV / Adult", "cmax", 324,
+  "LDV / Adult", "cmin", 224
+)
+cmp <- reference |>
+  left_join(geo, by = c("treatment", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim_geomean / reported - 1))
+
+ref_wide <- reference |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = reported)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref_wide,
+  by = "treatment",
+  params = c("auclast", "cmax", "cmin"),
+  label_first_column = "NCA parameter"
+) |>
+  knitr::kable(caption = "Simulated median vs the review's population PK geometric mean (2017 review p. 13).")
+
+cmp |>
+  mutate(sim_geomean = signif(sim_geomean, 4), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Analyte / arm" = treatment, "Parameter" = PPTESTCD,
+    "Reported geometric mean" = reported,
+    "Simulated geometric mean" = sim_geomean, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Simulated vs reported geometric means.")
+```
+
+```{r assertions}
+auc_cmp <- cmp |> filter(PPTESTCD == "auclast")
+stopifnot(
+  # AUC depends only on CL/F, F and the dose; a mis-transcribed clearance or
+  # covariate reference moves it by tens of percent.
+  abs(median(auc_cmp$pct_diff)) < 15,
+  all(abs(auc_cmp$pct_diff) < 30),
+  # Cmax and trough also depend on the absorption and distribution terms.
+  quantile(abs(cmp$pct_diff), 0.75) < 30
+)
+```
+
+The AUCs agree with the review's adolescent and adult geometric means, and
+so do the GS-331007 and LDV Cmax and trough values. The remaining
+differences come from the assumed cohorts. Weight, CLcr, sex and ribavirin
+use are not printed. The adult reference population (Phase 2/3 patients,
+N = 2113) also included ribavirin-treated and treatment-experienced patients
+in proportions the review does not give. `ncaComparisonTable()` stars
+differences above 20%. Here the starred row is the adolescent SOF Cmax, which
+is lower than reported. Ka IIV of 99.5% makes Cmax very sensitive to the
+absorption draws. The review also cautions that SOF Cmax "should be
+interpreted with caution", given the sampling times and the many below-LLOQ
+samples.
+
+# Assumptions and deviations
+
+* **Functional forms** are not printed in either review. Categorical effects
+  are exponential, LDV weight effects are power functions with an 80 kg
+  reference, and CLcr effects are `exp(theta * log10(CLcr / 106))`. The forms
+  were chosen because they reproduce every representative-subject value of
+  the 2014 tables from the 2017 adult coefficients (section "Covariate
+  functional forms"). The CLcr estimating equation (for example
+  Cockcroft-Gault) is not stated in either review; supply raw creatinine
+  clearance in mL/min.
+* **Adolescent reference covariates** are assumed to be those of the adult
+  model (CLcr 106 mL/min, 80 kg), since the sponsor re-estimated the "full
+  adult covariate model".
+* **Healthy-subject and HCV-infection effects** are not in the 2017 tables.
+  For the adult models they come from the 2014 representative-subject
+  values: SOF CL/F x1.1036; LDV CL/F x1.2672 and F 1.57; GS-331007 Vc/F
+  x534/192 and Ka x0.608/0.320 for patients, and the healthy-subject residual
+  error of 18.0%. They are entered as the printed ratios, because the
+  underlying THETA values are not printed. The adolescent models carry no
+  such term (all subjects HCV-infected; see the GS-331007 Cmax check above).
+* **IIV** is printed as % with covariances on the variance scale. The
+  variances are taken as omega^2 = (CV/100)^2. The alternative
+  omega^2 = log(1 + CV^2) gives a matrix that is not positive definite for
+  the adolescent LDV block (and for the adult GS-331007 Q-Vp block) with the
+  printed covariances, so it cannot be what was estimated.
+* **SOF adolescent shared eta**: the review says only that "a shared ETA term
+  between CL and V was used" and prints IIV 45.4% (CL/F) and 20.8% (Vc/F).
+  It is encoded as `vc <- exp(lvc + vc_eta_scale * etalcl)`, with
+  `vc_eta_scale = 20.8 / 45.4 = 0.4581` so that both printed CVs are
+  reproduced.
+* **SOF adult CL-V covariance**: the adult SOF model evidently had a CL-V
+  covariance (the 2017 text says it approached its boundary in the
+  adolescent fit), but its value is printed in neither review. The adult
+  SOF etas are independent here.
+* **Residual error** is printed only as "%CV". It is encoded as an
+  exponential (log-scale additive) error with SD = CV/100. For SOF (95.3% and
+  122.9%), this is the only reading that keeps simulated concentrations
+  positive. The LDV adult value printed as 6.2 in the 2014 table is the
+  variance 0.062 (SD 0.249 = the 24.9% printed in 2017).
+* **GS-331007 dosing**: the metabolite is modelled from the 400 mg SOF dose,
+  as the sponsor did. CL/F and V/F are apparent values per mg of SOF (the
+  adolescent AUC of 13,638 ng*h/mL matches 400 mg / 29.1 L/h).
+* **Virtual cohorts** are assumptions:
+  * Adolescent weight is log-normal with median 56 kg (about 16% below
+    45 kg, as in the study).
+  * Adolescent CLcr is log-normal with median 130 mL/min.
+  * Adult weight and CLcr are log-normal around the reference values, with
+    spreads matching the printed 5th-95th percentiles.
+  * Females are 50% of adolescents and 40% of adults; white race is 80% and
+    treatment-naive 80% in both.
+  * Nobody receives ribavirin and everyone is fasted.
+* **Related models**: no other population PK model of ledipasvir,
+  sofosbuvir or GS-331007 is in nlmixr2lib. `Brown_2017_sofosbuvir_ledipasvir`
+  is an in vitro replicon viral-dynamics model, not a PK model.

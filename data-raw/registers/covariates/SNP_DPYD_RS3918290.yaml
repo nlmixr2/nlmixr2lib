@@ -1,0 +1,17 @@
+names:
+- SNP_DPYD_RS3918290
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *DPYD\*2A* splice-site variant c.1905+1G>A
+  (IVS14+1G>A, rs3918290), which produces a non-functional dihydropyrimidine dehydrogenase.
+  1 = carrier (at least one variant allele); 0 = wild type. Time-fixed per subject
+  (germline genotype).
+reference_category: 0 (wild type).
+example_models: Jacobs_2019_capecitabine.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. Distinct from the other DPYD risk
+  variants c.2846A>T (rs67376798) and c.1236G>A / HapB3 (rs56038477), which need their
+  own entries, and from a measured DPD-activity phenotype. A source that separates
+  heterozygous from homozygous carriers should use `_HET` / `_HOM` suffixed entries.
+gloss: canonical for DPYD*2A (c.1905+1G>A, rs3918290) variant-carrier indicator
+section: Concomitant / prior medication
