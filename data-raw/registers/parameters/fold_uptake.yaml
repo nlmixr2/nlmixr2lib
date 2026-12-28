@@ -1,0 +1,17 @@
+names:
+- fold_uptake
+type: paper-named-param
+role: Active uptake transporter clearance carrying drug from extracellular into intracellular
+  water, as a fold-multiple of the compartment's plasma flow. Paired with `fold_efflux`;
+  uptake raises the tissue/plasma partition coefficient and the volume of distribution,
+  efflux lowers both.
+source_aliases:
+- alias: FoldUptake
+  note: '`FoldUptake`, `CLew/iw`, `Cluptake`'
+  from: header
+- alias: Cluptake
+  note: '`FoldUptake`, `CLew/iw`, `Cluptake`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical active uptake transporter fold multiplier
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

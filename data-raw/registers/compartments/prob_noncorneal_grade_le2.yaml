@@ -1,0 +1,13 @@
+names:
+- prob_noncorneal_grade_le2
+role: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. Conditional on a non-corneal dose-modifying
+  adverse event (asthenia, nausea, appetite loss and similar) having occurred, the
+  probability that its grade is 2 or lower rather than 3. The source grades these
+  events by their dosing consequence, not by CTCAE: grade 1 = dose delay, grade 2
+  = dose delay then reduction, grade 3 = treatment discontinuation.'
+example_models: Cerou_2026_tusamitamab_dmae.R
+notes: 'Because the grade is defined by dose modification, `1 - prob_noncorneal_grade_le2`
+  is the per-event probability of treatment discontinuation. Sibling: `prob_corneal_grade_le2`.'
+gloss: probability that a non-corneal dose-modifying adverse event is grade 2 or lower
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,32 @@
+names:
+- DIS_VITILIGO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = vitiligo patient (typically non-segmental / generalised vitiligo,
+  the form enrolled in autoimmune-depigmentation trials), 0 = non-vitiligo subject.
+  Time-fixed per subject. Used when a population PK or PD model pools a vitiligo cohort
+  with a non-vitiligo reference population and vitiligo disease status is retained
+  as a covariate.
+reference_category: 0 (non-vitiligo subject; the complement group is paper-defined
+  -- the union of other cohorts pooled in the source analysis).
+source_aliases:
+- alias: PTST
+  note: '`PTST` (multi-level patient-type column; `PTST = 5` is the vitiligo level)
+    -- used in `Wojciechowski_2023_ritlecitinib_updated.R`.'
+  from: bullet
+- alias: PTSTf
+  note: '`PTSTf` (patient-type factor HV / AA / vitiligo) -- used in `Huh_2025_ritlecitinib_rash.R`.'
+  from: bullet
+example_models:
+- Wojciechowski_2023_ritlecitinib_updated.R
+- Huh_2025_ritlecitinib_rash.R
+notes: 'Sibling of `DIS_ALOPECIA_AREATA`, `DIS_RA` and `DIS_UC` in the pooled multi-indication
+  autoimmune / inflammatory `DIS_*` family. The source cohort is non-segmental vitiligo
+  per the phase IIb ritlecitinib study; register a distinct canonical if a future
+  source needs to separate segmental from non-segmental vitiligo. Scope: specific
+  because the disease-pooling reference category is paper-defined. Ratified canonically
+  on 2026-08-05 alongside the Wojciechowski 2023 ritlecitinib extraction (sidecar
+  request-001 / response-001, option A).'
+gloss: canonical for vitiligo disease-state indicator
+section: Disease state (cross-population indicators)

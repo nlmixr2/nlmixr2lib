@@ -1,0 +1,376 @@
+---
+title: "Netupitant and aprepitant NK1 receptor occupancy (Iihara 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Netupitant and aprepitant NK1 receptor occupancy (Iihara 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Iihara_2026_netupitant"))$reference`
+* Netupitant: `r rxode2::rxode(readModelDb("Iihara_2026_netupitant"))$description`
+* Aprepitant: `r rxode2::rxode(readModelDb("Iihara_2026_aprepitant"))$description`
+* Article: <https://doi.org/10.1007/s00520-026-11175-y> (open access, PMC13546154)
+
+Iihara and colleagues compared how long two oral neurokinin-1 (NK1)
+receptor antagonists keep the receptor occupied after the doses used for
+chemotherapy-induced nausea and vomiting: a single 300 mg dose of
+netupitant (as NEPA), a single 165 mg dose of aprepitant, and the 3-day
+aprepitant regimen (125 mg on day 1, 80 mg on days 2 and 3). The question
+is long-delayed nausea (days 5 to 20), for example after antibody-drug
+conjugates.
+
+For each drug the paper links a compartmental PK model to an Emax model of
+striatal NK1 receptor occupancy (RO) measured by PET:
+
+* **Netupitant** (`Iihara_2026_netupitant`): two-compartment model with
+  first-order absorption and a lag time, fitted with PKSolver to the mean
+  plasma profile after 300 mg (Table 1); sigmoid Emax occupancy model
+  (Emax 93.0%, EC50 10.2 ng/mL, gamma 1.1) taken from the PET study of
+  Spinelli 2013 (Results, Supplementary Table 1).
+* **Aprepitant** (`Iihara_2026_aprepitant`): one-compartment model with
+  first-order absorption and no lag, fitted to the mean plasma profile
+  after 125 mg (Table 1); simple Emax occupancy model (Emax 98.1%, EC50
+  10.4 ng/mL) that the authors refitted to the PET trough occupancy data
+  of Bergstrom 2004, because the parameters printed in that paper
+  (Emax assumed 100%, EC50 about 10 ng/mL) were not precise enough
+  (Supplementary Material, 'PD modeling').
+
+The two models were fitted to separate data and are independent, so they
+are two model files. Both are deterministic typical-value models: only
+mean concentrations and occupancies were fitted, and the paper reports no
+between-subject or residual variability. Each model returns the plasma
+concentration `Cc` (ng/mL) and the occupancy `RO` (%).
+
+# Population
+
+All data are from healthy volunteers in four earlier studies
+(Supplementary Material, 'PK source data' and 'PD source data'):
+
+| Layer | Study | Subjects | Design |
+|---|---|---|---|
+| Netupitant PK | Calcagnile 2015 | 24 (8 female, 16 male), 22-45 years | single 300 mg netupitant + 0.5 mg palonosetron, fasted arm; sampled to 240 h |
+| Netupitant RO | Spinelli 2013 | 6 males, 20-25 years | single 100, 300 or 450 mg; [11C]-GR205171 PET at about 6, 24, 48, 72 and 96 h |
+| Aprepitant PK | Majumdar 2006 | 25 (13 female, 12 male), 18-43 years | single 125 mg capsule, fasted arm; sampled to 96 h; means read from the published figure |
+| Aprepitant RO | Bergstrom 2004 | 16 males, 23-41 years | 10 to 300 mg daily for 14 days; [18F]SPA-RQ PET 24 h after the last dose |
+
+The `population` metadata of each model records these studies.
+
+# Source trace
+
+| Quantity | Netupitant | Aprepitant | Source |
+|---|---|---|---|
+| PK structure | 2-compartment, first-order absorption, lag | 1-compartment, first-order absorption | Methods 'Pharmacometric modeling approach'; Supplementary Equations 1 and 2 |
+| `lka` (Ka, 1/h) | 0.45357 | 0.79217 | Table 1 'Ka' |
+| `ltlag` (tlag, h) | 0.825 | (none) | Table 1 'tlag' |
+| `lcl` (CL/F, L/h) | 15.05 | 5.52 | Table 1 'CL/F' |
+| `lvc` (V/F, L) | 463.5 | 132.5 | Table 1 'V/F' |
+| `lq` (CL2/F, L/h) | 17.27 | (none) | Table 1 'CL2/F' |
+| `lvp` (V2/F, L) | 1032.3 | (none) | Table 1 'V2/F' |
+| Occupancy model | sigmoid Emax | simple Emax (gamma = 1) | Supplementary Equations 3 and 4 |
+| `lemax` (Emax, %) | 93.0 (fixed, Spinelli 2013) | 98.1 | Results 'Pharmacodynamic modeling'; Supplementary Table 1 |
+| `lec50` (EC50, ng/mL) | 10.2 (fixed, Spinelli 2013) | 10.4 | Results; Supplementary Table 1 |
+| `lhill` (gamma) | 1.1 (fixed, Spinelli 2013) | (none; 1 by model form) | Results; Supplementary Table 1 |
+| `Cc` units | dose (mg) / V (L) x 1000 = ng/mL | same | Table 1 units |
+
+# Simulation
+
+The three regimens of the paper, plus the 125 mg single dose that the
+aprepitant PK model was fitted to, are simulated over 480 h (20 days).
+The models are deterministic, so one subject per regimen is enough.
+
+```{r simulate}
+mod_net <- rxode2::rxode(readModelDb("Iihara_2026_netupitant"))
+mod_apr <- rxode2::rxode(readModelDb("Iihara_2026_aprepitant"))
+
+obs_times <- sort(unique(c(seq(0, 480, by = 0.05), 3, 120, 168, 240, 480)))
+
+make_events <- function(id, regimen, dose_times, doses) {
+  bind_rows(
+    data.frame(id = id, time = dose_times, amt = doses, evid = 1, cmt = "depot"),
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "depot")
+  ) |>
+    mutate(regimen = regimen) |>
+    arrange(id, time, desc(evid))
+}
+
+regimens <- c(
+  "Netupitant 300 mg day 1",
+  "Aprepitant 125 mg day 1, 80 mg days 2-3",
+  "Aprepitant 165 mg day 1",
+  "Aprepitant 125 mg day 1"
+)
+
+ev_net <- make_events(1L, regimens[1], 0, 300)
+ev_apr <- bind_rows(
+  make_events(2L, regimens[2], c(0, 24, 48), c(125, 80, 80)),
+  make_events(3L, regimens[3], 0, 165),
+  make_events(4L, regimens[4], 0, 125)
+)
+
+sim <- bind_rows(
+  rxode2::rxSolve(mod_net, events = ev_net, keep = "regimen", returnType = "data.frame") |>
+    mutate(id = 1L),
+  rxode2::rxSolve(mod_apr, events = ev_apr, keep = "regimen", returnType = "data.frame")
+) |>
+  select(id, regimen, time, Cc, RO) |>
+  mutate(regimen = factor(regimen, levels = regimens))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$RO), length(unique(sim$regimen)) == 4)
+```
+
+## Plasma concentrations
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Iihara 2026: model-predicted plasma netupitant and aprepitant concentrations over 20 days (log scale). The 125 mg single dose (grey) is the profile the aprepitant PK model was fitted to and is not in the paper's figure."}
+# The log axis has no room for the pre-dose zero at time 0.
+sim[sim$time >= 0.05, ] |>
+  ggplot(aes(time, Cc, colour = regimen, linetype = regimen)) +
+  geom_line() +
+  scale_y_log10(limits = c(0.01, 2000)) +
+  scale_x_continuous(breaks = seq(0, 480, by = 48)) +
+  scale_colour_manual(values = c("forestgreen", "blue", "blue", "grey50")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed", "dotted")) +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Netupitant concentrations exceed those of the 3-day aprepitant regimen
+from about 144 h onward, as the Results state.
+
+## Receptor occupancy
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Iihara 2026: model-predicted striatal NK1 receptor occupancy after netupitant and aprepitant."}
+sim |>
+  filter(regimen != regimens[4]) |>
+  ggplot(aes(time, RO, colour = regimen, linetype = regimen)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 480, by = 48)) +
+  scale_colour_manual(values = c("forestgreen", "blue", "blue")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time (h)", y = "NK1 receptor occupancy (%)", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# Checks against the paper
+
+## Occupancy and concentrations at the comparison days
+
+The Results print the occupancy at 3 h and on days 5, 7, 10 and 20
+(120, 168, 240 and 480 h after the first dose), and Supplementary Table 1
+prints the concentration and the occupancy at 240 h to one more decimal.
+These are outputs of the authors' own simulation with the same models, so
+they test the transcription of every parameter, the lag time, the
+regimen timing and the unit conversion together.
+
+```{r ro-table}
+paper <- data.frame(
+  regimen = rep(regimens[1:3], each = 4),
+  time = rep(c(120, 168, 240, 480), 3),
+  RO_paper = c(76, 70, 60, 21, 81, 39, 3, 0, 45, 10, 1, 0)
+)
+ro_cmp <- sim |>
+  filter(time %in% c(120, 168, 240, 480), regimen != regimens[4]) |>
+  mutate(regimen = as.character(regimen)) |>
+  inner_join(paper, by = c("regimen", "time")) |>
+  transmute(
+    Regimen = regimen,
+    Day = time / 24,
+    "RO, this model (%)" = round(RO, 1),
+    "RO, Iihara 2026 (%)" = c(
+      "76", "70", "60", "21", "81", "39", "3", "negligible",
+      "45", "10", "< 1", "negligible"
+    )[match(paste(regimen, time), paste(paper$regimen, paper$time))]
+  )
+knitr::kable(ro_cmp, caption = "Occupancy on days 5, 7, 10 and 20 (Results, 'Predicted time course of NK1 RO').")
+
+d240 <- sim |>
+  filter(time == 240, regimen != regimens[4]) |>
+  mutate(
+    Cc_paper = c(17.5, 0.34, 0.06),
+    RO_paper = c(59.9, 3.1, 0.6)
+  )
+d240 |>
+  transmute(
+    Regimen = regimen,
+    "Cc at 240 h, this model (ng/mL)" = signif(Cc, 3),
+    "Cc at 240 h, Supplementary Table 1 (ng/mL)" = Cc_paper,
+    "RO on day 10, this model (%)" = round(RO, 1),
+    "RO on day 10, Supplementary Table 1 (%)" = RO_paper
+  ) |>
+  knitr::kable(caption = "Day-10 concentration and occupancy (Supplementary Table 1).")
+
+ro_3h <- sim |> filter(time == 3, regimen != regimens[4])
+ro_chk <- sim |>
+  filter(time %in% c(120, 168, 240), regimen != regimens[4]) |>
+  mutate(regimen = as.character(regimen)) |>
+  inner_join(paper, by = c("regimen", "time"))
+stopifnot(
+  # Every printed integer occupancy on days 5, 7 and 10 is reproduced to
+  # its rounding (the single-dose aprepitant day-10 value is printed as
+  # '< 1' and enters as 1).
+  all(abs(ro_chk$RO - ro_chk$RO_paper) < 0.6),
+  # Day 20: netupitant 21%, aprepitant negligible.
+  abs(sim$RO[sim$time == 480 & sim$regimen == regimens[1]] - 21) < 0.6,
+  all(sim$RO[sim$time == 480 & sim$regimen %in% regimens[2:3]] < 0.01),
+  # Supplementary Table 1, to its printed precision.
+  all(abs(d240$Cc - d240$Cc_paper) / d240$Cc_paper < 0.05),
+  all(abs(d240$RO - d240$RO_paper) < 0.06),
+  # 'exceeding 90% RO within 3 h of dosing on day 1' for all regimens.
+  all(ro_3h$RO > 90)
+)
+```
+
+All twelve printed occupancies and the three day-10 concentrations are
+reproduced to the paper's rounding.
+
+## Macroconstants of the fitted equations
+
+PKSolver estimated the macroconstants of Supplementary Equations 1 and 2
+and derived CL/F, V/F, CL2/F and V2/F from them. Recomputing the
+macroconstants from the derived parameters stored in the models closes
+the loop (a pure algebra check, so the bound is tight).
+
+```{r macro}
+p_net <- c(ka = 0.45357, cl = 15.05, vc = 463.5, q = 17.27, vp = 1032.3, dose = 300)
+k10 <- p_net[["cl"]] / p_net[["vc"]]
+k12 <- p_net[["q"]] / p_net[["vc"]]
+k21 <- p_net[["q"]] / p_net[["vp"]]
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+ka <- p_net[["ka"]]
+d_v <- 1000 * p_net[["dose"]] / p_net[["vc"]]
+A <- d_v * ka * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+B <- d_v * ka * (k21 - beta) / ((ka - beta) * (alpha - beta))
+C <- A + B
+
+p_apr <- c(ka = 0.79217, cl = 5.52, vc = 132.5, dose = 125)
+k10_apr <- p_apr[["cl"]] / p_apr[["vc"]]
+A_apr <- 1000 * p_apr[["dose"]] / p_apr[["vc"]] * p_apr[["ka"]] / (p_apr[["ka"]] - k10_apr)
+
+macro <- data.frame(
+  Quantity = c(
+    "Netupitant K10 (1/h)", "Netupitant K12 (1/h)", "Netupitant K21 (1/h)",
+    "Netupitant alpha (1/h)", "Netupitant beta (1/h)",
+    "Netupitant A (ng/mL)", "Netupitant B (ng/mL)", "Netupitant C (ng/mL)",
+    "Aprepitant K10 (1/h)", "Aprepitant A (ng/mL)"
+  ),
+  model = c(k10, k12, k21, alpha, beta, A, B, C, k10_apr, A_apr),
+  table1 = c(0.03248, 0.03726, 0.01673, 0.07964, 0.00682, 678.3, 89.4, 767.7, 0.04165, 996.0)
+)
+macro |>
+  mutate(
+    pct_diff = round(100 * (model - table1) / table1, 2),
+    model = as.character(signif(model, 4)),
+    table1 = as.character(table1)
+  ) |>
+  rename(
+    "From the model parameters" = model,
+    "Table 1" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Macro- and micro-constants recomputed from CL/F, V/F, CL2/F and V2/F.")
+
+stopifnot(all(abs(macro$model - macro$table1) / macro$table1 < 0.005))
+```
+
+The recomputed constants agree with Table 1 to within the rounding of
+CL/F, V/F and CL2/F (all below 0.5%), which confirms that the volumes are
+apparent volumes of a single oral dose with F folded in and that the
+macroconstant model is the explicit-ODE model used here.
+
+## NCA (PKNCA) against Table 1
+
+Table 1 also reports the model-predicted Cmax, tmax, AUC0-inf and terminal
+half-life for the fitted single doses (300 mg netupitant, 125 mg
+aprepitant). These are computed here with PKNCA from the simulated
+profiles.
+
+```{r nca}
+conc <- sim |>
+  filter(regimen %in% regimens[c(1, 4)], !is.na(Cc)) |>
+  mutate(treatment = as.character(regimen)) |>
+  select(id, treatment, time, Cc)
+doses <- data.frame(
+  id = c(1L, 4L),
+  treatment = regimens[c(1, 4)],
+  time = 0,
+  dose = c(300, 125)
+)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+ref_nca <- data.frame(
+  treatment = regimens[c(1, 4)],
+  cmax = c(462.4, 801.3),
+  tmax = c(5.77, 3.92),
+  aucinf.obs = c(19929.9, 22654.0),
+  half.life = c(101.6, 16.6)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = attr(cmp, "footnote"))
+
+nca_wide <- sim_nca |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(ref_nca, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(nca_wide$cmax_sim - nca_wide$cmax_ref) / nca_wide$cmax_ref < 0.01),
+  all(abs(nca_wide$aucinf.obs_sim - nca_wide$aucinf.obs_ref) / nca_wide$aucinf.obs_ref < 0.01),
+  all(abs(nca_wide$half.life_sim - nca_wide$half.life_ref) / nca_wide$half.life_ref < 0.02),
+  # tmax is read off a 0.05 h grid.
+  all(abs(nca_wide$tmax_sim - nca_wide$tmax_ref) < 0.1)
+)
+```
+
+All four NCA quantities agree with Table 1 for both drugs.
+
+# Assumptions and deviations
+
+* **No variability.** The paper fitted mean data and reports no
+  between-subject or residual variability, so neither model has etas or a
+  residual error model. Both are typical-value models for simulation.
+* **Netupitant occupancy parameters are fixed.** Emax, EC50 and gamma
+  were taken unchanged from Spinelli 2013 rather than estimated in this
+  analysis, so they are wrapped in `fixed()`. The aprepitant Emax and
+  EC50 were re-estimated by Iihara 2026 and are not fixed.
+* **Parameterisation.** PKSolver estimated the macroconstants of
+  Supplementary Equations 1 and 2; the models use the derived CL/F, V/F,
+  CL2/F and V2/F of Table 1, which reproduce the macroconstants to within
+  rounding (see above).
+* **Linearity across doses.** As in the paper, the PK models fitted at
+  300 mg (netupitant) and 125 mg (aprepitant) are assumed linear across
+  the 80 to 165 mg aprepitant doses simulated.
+* **Occupancy is a direct function of plasma concentration.** The paper
+  links the plasma concentration directly to occupancy, with no effect
+  compartment; the models do the same.
+* **Different PET tracers.** Netupitant occupancy was measured with
+  [11C]-GR205171 and aprepitant occupancy with [18F]SPA-RQ, which the
+  authors list as a limitation of comparing the two drugs.
+* **Errata.** A literature search on 2026-12-23 found no erratum or
+  correction to Iihara 2026.

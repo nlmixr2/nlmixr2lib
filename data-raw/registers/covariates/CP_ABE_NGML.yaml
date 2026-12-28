@@ -1,0 +1,41 @@
+names:
+- CP_ABE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** (not free) plasma concentration of abemaciclib
+  (ABE), the CDK4/6 inhibitor, supplied directly as a time-varying covariate column
+  rather than computed from a coupled PK model. Used in QSP target-engagement models
+  that consume an external abemaciclib exposure profile as the driver of reversible
+  drug-CDK4 / drug-CDK6 complex formation. The free concentration that actually drives
+  binding is computed inside `model` as `CP_ABE_NGML * fu_abe`, where `fu_abe` is
+  the albumin-scaled fraction unbound.
+source_aliases:
+- alias: Cdrug
+  note: '`Cdrug` (Zhang 2025 Eq 1, defined as "the free drug concentration in plasma
+    or the CSF"; this register entry carries the TOTAL concentration and applies the
+    fraction unbound in-model, because a total concentration is what a PK model returns)
+    -- used in `Zhang_2025_abemaciclib_qsp.R`.'
+  from: bullet
+example_models: Zhang_2025_abemaciclib_qsp.R
+notes: 'Reference: after conversion to nmol/L it enters the association limb of the
+  target-engagement ODE `d/dt(complex) = koff/Kd * CDK_free * C_free - koff * complex`.
+  Set to 0 for untreated / pre-dose periods and for placebo arms, which returns every
+  occupancy to 0 and the biomarker chain to its untreated baseline. Reference values
+  observed (Zhang 2025 Table 2, predicted column, Patnaik 2016 regimens, steady state):
+  Cmin 144 ng/mL and Cmax 198 ng/mL at 100 mg BID; Cmin 174 / Cmax 250 at 150 mg BID;
+  Cmin 231 / Cmax 333 at 200 mg BID. Specific scope; abemaciclib-specific, and bound
+  to the plasma (rather than CSF or brain-interstitial) matrix -- the CSF concentration
+  is derived in-model from the published CSF-to-plasma free-concentration ratio, so
+  it must not be supplied through this column. Follows the established `CP_<drug>_<units>`
+  precedent (`CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_EIDD_NGML`,
+  `CP_REM_NGML`, `CP_GLASDEGIB_NGML`). In the source study this profile is produced
+  by a whole-body PK-Sim 9.1 PBPK model whose system-specific parameters came from
+  the built-in PK-Sim database with no organ ODEs, volumes or blood flows published
+  and no `.pksim5` project deposited; that layer is not reproducible from the available
+  sources and is deliberately not extracted, following the `Liang_2024_osimertinib_qsp`
+  precedent. Downstream users must therefore supply their own abemaciclib exposure
+  trajectory and treat the resulting occupancy as conditional on it.'
+gloss: canonical for instantaneous abemaciclib plasma concentration as a time-varying
+  target-engagement driver
+section: Drug exposure metrics

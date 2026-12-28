@@ -98,16 +98,14 @@ Mizaki_2023_mycophenolic_acid <- function() {
       description = "Creatinine clearance by the Cockcroft-Gault equation (raw, NOT BSA-normalized).",
       units = "mL/min",
       type = "continuous",
-      reference_category = "6.2 L/h (= 103.3 mL/min), the cohort median; Table 1 reports the median as 103.6 mL/min (IQR 71.1-125.0).",
-      notes = "Methods: CLcr calculated with the Cockcroft-Gault equation. The model was fitted with CLcr in L/h; Additional file 2 prints the power form CL = tvCL x (CLcr / CLcr_median)^theta with 'CLcr_median was 6.2 L/h'. Converted inside model() as CRCL x 60 / 1000.",
+      notes = "Methods: CLcr calculated with the Cockcroft-Gault equation. The model was fitted with CLcr in L/h; Additional file 2 prints the power form CL = tvCL x (CLcr / CLcr_median)^theta with 'CLcr_median was 6.2 L/h'. Converted inside model() as CRCL x 60 / 1000. Reference: 6.2 L/h (= 103.3 mL/min), the cohort median; Table 1 reports the median as 103.6 mL/min (IQR 71.1-125.0).",
       source_name = "CLcr"
     ),
     ALB = list(
       description = "Serum albumin.",
       units = "g/L",
       type = "continuous",
-      reference_category = "36 g/L (3.6 g/dL), the cohort median (Table 1; Additional file 2 'Alb_median was 3.6 g/dL').",
-      notes = "The paper reports albumin in g/dL; model() converts the canonical g/L column back to g/dL (ALB x 0.1) so the published exponent applies unchanged.",
+      notes = "The paper reports albumin in g/dL; model() converts the canonical g/L column back to g/dL (ALB x 0.1) so the published exponent applies unchanged. Reference: 36 g/L (3.6 g/dL), the cohort median (Table 1; Additional file 2 'Alb_median was 3.6 g/dL').",
       source_name = "Alb"
     )
   )

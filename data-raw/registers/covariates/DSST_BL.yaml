@@ -1,0 +1,35 @@
+names:
+- DSST_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s pre-dose baseline score on the digit symbol substitution
+  test (DSST), a pencil-and-paper or computerised cognitive test of motor speed, attention,
+  working memory and visuoperceptual ability, scored as the number of correct substitutions
+  completed in a fixed interval. Higher scores indicate better cognitive performance
+  -- the opposite polarity to `CRT_BL`, where higher is worse. Carried into a model
+  as a time-fixed per-subject covariate on PD parameters. Distinct from the model''s
+  own estimated `lrbase` / BASE parameter for the same endpoint. Units: number of
+  correct substitutions; document the test duration and any per-model scaling in `covariateData[[DSST_BL]]$notes`.'
+source_aliases:
+- alias: DSSTB1
+  note: '`DSSTB1` -- the `$INPUT` column name in the Kim 2026 deposited NONMEM control
+    streams, glossed there as "DSST baseline 1h".'
+  from: bullet
+example_models:
+- Kim_2026_zolpidem_dsst.R
+- Kim_2026_zolpidem_crt.R
+- Kim_2026_zolpidem_vas.R
+- Kim_2026_zolpidem.R
+notes: 'Reference: enters either as a ratio power term `(DSST_BL / <ref>)^e_dsst_bl_<param>`
+  or as a centered linear term `1 + e_dsst_bl_<param> * (DSST_BL - <ref>)`. Reference
+  value observed: 72.5 score (Kim 2026 cohort median in 30 healthy Korean volunteers).
+  Member of the `_BL` per-subject-baseline suffix family, registered alongside `CRT_BL`
+  and `VAS_SEDATION_BL` from the same founding paper. Deliberately NOT named `SCORE_DSST_BL`:
+  the `SCORE_` prefix belongs to the composite clinical rating instruments (`SCORE_ADAS_COG`,
+  `SCORE_MMSE`) that are reported as an instrument total without a pre-dose/post-dose
+  baseline distinction, whereas the `_BL` family is specifically the pre-dose readout
+  entering a PD parameter. Register a separate `SCORE_DSST` canonical if a future
+  model needs a time-varying (non-baseline) DSST column.'
+gloss: canonical for per-subject baseline digit symbol substitution test score
+section: Molecule-level physicochemical / developability attributes

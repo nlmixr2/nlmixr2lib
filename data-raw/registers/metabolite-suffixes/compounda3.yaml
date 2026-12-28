@@ -1,0 +1,13 @@
+names:
+- compounda3
+role: Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin
+  2022 calls compound A3 (`central_compounda3`, `lkel_compounda3`, `lvc_compounda3`,
+  `lb_rad_compounda3`, `Cc_compounda3`, `propSd_compounda3`).
+source_aliases:
+- alias: A3
+  note: '`A3`, `compound A3` -- Cardilin 2022 notation.'
+  from: header
+example_models: Cardilin_2022_radiation_radiosensitizer_mouse.R
+notes: Coded compound with no disclosed INN; see `compounda1`.
+gloss: canonical Cardilin 2022 coded radiosensitizer compound A3 suffix
+section: K-PD virtual drug compartments

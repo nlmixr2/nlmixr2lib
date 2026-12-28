@@ -1,0 +1,788 @@
+---
+title: "Quetiapine (Zheng 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quetiapine (Zheng 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Zheng_2024_quetiapine")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Front Psychiatry 2024;15:1497119](https://doi.org/10.3389/fpsyt.2024.1497119) ([PMC11652601](https://pmc.ncbi.nlm.nih.gov/articles/PMC11652601/))
+
+# Population
+
+Zheng et al. (2024) retrospectively analyzed routine therapeutic drug
+monitoring (TDM) records from **99 patients** with bipolar affective disorder
+(BAD) treated with oral quetiapine at Xuzhou Oriental Hospital affiliated with
+Xuzhou Medical University (Jiangsu, China) between July 2020 and August 2023
+(Methods 2.1, Table 1). The cohort included **66 men and 33 women** (33.3%
+female), aged **17.05-69.47 years** (median 36.66 years; mean +/- SD
+39.05 +/- 12.79 years) and weighing **43.00-119.00 kg** (median 72.00 kg;
+mean +/- SD 73.75 +/- 13.85 kg).
+
+Table 1 of the article summarizes 17 baseline physiological and clinical
+laboratory covariates (gender, age, weight, albumin, globulin, alanine
+transaminase, aspartate transaminase, creatinine, urea, total protein, total
+cholesterol, triglyceride, direct bilirubin, total bilirubin, hematocrit,
+hemoglobin, mean corpuscular hemoglobin, and mean corpuscular hemoglobin
+concentration), and Table 2 summarizes 23 co-administered drug formulations.
+Stepwise covariate modeling in NONMEM (forward inclusion dOFV > 3.84,
+p < 0.05; backward elimination dOFV > 6.63, p < 0.01) did not retain any
+laboratory variable or co-medication; only fixed allometric body-weight scaling
+remained in the final model.
+
+The same population metadata are stored programmatically on the packaged model
+object (`rxode2::rxode(readModelDb("Zheng_2024_quetiapine"))$population` or
+`readModelDb("Zheng_2024_quetiapine")()$population`).
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment pointing to its
+origin in `inst/modeldb/specificDrugs/Zheng_2024_quetiapine.R`. The table below
+collects all model parameters and equations together with their source
+locations in Zheng et al. (2024).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka`, fixed) | `log(1.46)` (`1.46 1/h`) | Methods 2.2 and Table 3 (`Ka = 1.46 (fixed)`), citing Zhou et al. 2015 (ref. 23) |
+| `lcl` (`CL/F` at 70 kg) | `log(76.1)` (`76.1 L/h`) | Results 3.1 Eq. (6) and Table 3 (`CL/F = 76.1 L/h`, SE 26.9%, bootstrap median 76.5 [90% CI 46.8-118.0]) |
+| `lvc` (`V/F` at 70 kg) | `log(530)` (`530 L`) | Results 3.1 Eq. (7) and Table 3 (`V/F = 530 L`, SE 59.6%, bootstrap median 544 [90% CI 210-2088]) |
+| `e_wt_cl` (fixed) | `0.75` (unitless) | Methods 2.2 Eq. (3) and Results 3.1 Eq. (6), citing Anderson & Holford 2008 (ref. 24) |
+| `e_wt_vc` (fixed) | `1` (unitless) | Methods 2.2 Eq. (3) and Results 3.1 Eq. (7), citing Anderson & Holford 2008 (ref. 24) |
+| `etalcl` (variance) | `0.285^2 = 0.081225` (SD `0.285`, ~29.1% CV) | Methods 2.2 Eq. (1) and Table 3 (`omega_CL/F = 0.285`, SE 24.0%, bootstrap median 0.284 [90% CI 0.193-0.410]); read as SD on log scale (verified against Table 4 and Figures 4-5) |
+| `propSd` | `0.312` (fraction) | Methods 2.2 Eq. (2) and Table 3 (`sigma_1 = 0.312`, SE 7.9%, bootstrap median 0.310 [90% CI 0.262-0.348]) |
+| `addSd` | `23.896` (`ng/mL`) | Methods 2.2 Eq. (2) and Table 3 (`sigma_2 = 23.896`, SE 23.9%, bootstrap median 23.033 [90% CI 10.536-32.288]) |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | n/a | Methods 2.2 Eqs. (1), (3) and Results 3.1 Eq. (6) |
+| `vc <- exp(lvc) * (WT / 70)^e_wt_vc` | n/a | Methods 2.2 Eq. (3) and Results 3.1 Eq. (7) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Methods 2.2: one-compartment model with first-order oral absorption (`ka`) and elimination (`kel = cl / vc`) |
+| `Cc <- 1000 * central / vc` | n/a | Dose in `mg` and `vc` in `L` yield `mg/L`; multiply by 1000 for `ng/mL` (Methods 2.4 therapeutic window 100-500 ng/mL) |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods 2.2 Eq. (2): `E_i = G_i + G_i * eps_1 + eps_2` |
+
+# Structural verification against printed equations
+
+Before running stochastic simulations, verify that the deterministic
+(`zeroRe`) individual PK parameters emitted by the packaged model match the
+printed Equations (6) and (7) across the five body weights evaluated by the
+authors (40, 60, 80, 100, and 120 kg).
+
+```{r structural-check}
+mod_typical <- mod_fn |> rxode2::zeroRe()
+wt_grid <- c(40, 60, 80, 100, 120)
+
+ev_struct <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_along(wt_grid),
+    time = 0,
+    amt = 300,
+    evid = 1L,
+    cmt = "depot",
+    WT = wt_grid
+  ),
+  tibble::tibble(
+    id = seq_along(wt_grid),
+    time = 12,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = wt_grid
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_struct <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_struct,
+  keep = "WT",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+struct_tbl <- sim_struct |>
+  dplyr::mutate(
+    cl_ref = 76.1 * (WT / 70)^0.75,
+    vc_ref = 530 * (WT / 70),
+    thalf_h = log(2) * vc / cl,
+    cl_rel_err = abs(cl / cl_ref - 1),
+    vc_rel_err = abs(vc / vc_ref - 1)
+  )
+
+# Deterministic identity check against printed Equations (6)-(7).
+stopifnot(
+  nrow(struct_tbl) == length(wt_grid),
+  max(struct_tbl$cl_rel_err) < 1e-8,
+  max(struct_tbl$vc_rel_err) < 1e-8
+)
+
+struct_tbl |>
+  dplyr::transmute(
+    WT = WT,
+    cl_model = round(cl, 2),
+    cl_printed = round(cl_ref, 2),
+    vc_model = round(vc, 1),
+    vc_printed = round(vc_ref, 1),
+    thalf = round(thalf_h, 2)
+  ) |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "Model CL/F (L/h)" = cl_model,
+    "Eq. (6) CL/F (L/h)" = cl_printed,
+    "Model V/F (L)" = vc_model,
+    "Eq. (7) V/F (L)" = vc_printed,
+    "Typical t1/2 (h)" = thalf
+  ) |>
+  knitr::kable(
+    caption = "Deterministic typical-value PK parameters compared with Equations (6) and (7) of Zheng et al. (2024)."
+  )
+```
+
+# Virtual cohort and simulation
+
+Original TDM data from Xuzhou Oriental Hospital are not publicly available.
+Below we simulate two complementary scenarios:
+
+1. **Single-dose PKNCA verification** across representative patient weights
+   (40, 70, and 100 kg) after a 300 mg oral dose (both deterministic
+   typical-value profiles and a virtual cohort of 100 patients per weight arm,
+   within the 200-subject-per-arm cap).
+2. **Steady-state target-attainment replication** of Figures 3, 4, and 5 and
+   Table 4 across 40, 60, 66, 80, 100, and 120 kg at daily dosages of 1, 4, 8,
+   12, 16, 20, 24, and 28 mg/kg/day administered twice daily (q12h; 200 virtual
+   patients per weight x dose arm).
+
+```{r single-dose-cohort}
+set.seed(20241204)
+
+# Dense observation grid over 72 h (>14 half-lives for typical t1/2 = 4.83 h)
+# with fine early resolution around Tmax (~1.76 h).
+obs_times_sd <- sort(unique(c(
+  seq(0, 4, by = 0.1),
+  seq(4.5, 12, by = 0.5),
+  seq(14, 48, by = 2),
+  seq(52, 72, by = 4)
+)))
+
+make_sd_cohort <- function(n, wt_kg, dose_mg = 300, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    WT = wt_kg,
+    treatment = label
+  )
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt_kg, treatment = label),
+    time = obs_times_sd
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Typical-value (1 subject per weight stratum) for exact NCA comparison
+ev_sd_typ <- dplyr::bind_rows(
+  make_sd_cohort(1L, 40,  300, "40 kg, 300 mg SD",  id_offset = 0L),
+  make_sd_cohort(1L, 70,  300, "70 kg, 300 mg SD",  id_offset = 1L),
+  make_sd_cohort(1L, 100, 300, "100 kg, 300 mg SD", id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd_typ[, c("id", "time", "evid")])))
+
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_sd_typ,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Virtual cohort (n = 100 per weight stratum) with IIV on CL/F
+ev_sd_pop <- dplyr::bind_rows(
+  make_sd_cohort(100L, 40,  300, "40 kg, 300 mg SD",  id_offset = 0L),
+  make_sd_cohort(100L, 70,  300, "70 kg, 300 mg SD",  id_offset = 100L),
+  make_sd_cohort(100L, 100, 300, "100 kg, 300 mg SD", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd_pop[, c("id", "time", "evid")])))
+
+sim_sd_pop <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_sd_pop,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+```
+
+# PKNCA validation
+
+The paper does not tabulate primary observed NCA values for the 99 TDM
+patients; instead, the Discussion summarizes typical literature PK properties
+for oral immediate-release quetiapine (`Tmax ~ 1.5 h`, `t1/2 ~ 7 h`, steady
+state within `48 h`). Below we verify the model's single-dose NCA against the
+exact analytical values implied by the printed Table 3 parameters (`CL/F`,
+`V/F`, `ka`), and report steady-state NCA at the two recommended initial
+regimens from Table 4.
+
+```{r pknca-single-dose}
+# Verify non-negativity within numeric tolerance and floor post-peak solver tail
+stopifnot(all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca_typ <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); extravascular pre-dose Cc = 0.
+sim_nca_typ <- dplyr::bind_rows(
+  sim_nca_typ,
+  sim_nca_typ |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_typ <- ev_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_typ <- PKNCA::PKNCAconc(
+  sim_nca_typ,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_typ <- PKNCA::PKNCAdose(
+  dose_sd_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_typ, dose_obj_typ, intervals = intervals_sd)
+)
+
+# Analytical one-compartment oral reference values from printed Table 3 estimates
+calc_analytic_1cmt <- function(wt_kg, dose_mg = 300) {
+  ka <- 1.46
+  cl <- 76.1 * (wt_kg / 70)^0.75
+  vc <- 530 * (wt_kg / 70)
+  ke <- cl / vc
+  tmax <- log(ka / ke) / (ka - ke)
+  cmax <- (dose_mg * 1000 / vc) * (ka / (ka - ke)) * (exp(-ke * tmax) - exp(-ka * tmax))
+  aucinf <- dose_mg * 1000 / cl
+  thalf <- log(2) / ke
+  tibble::tibble(cmax = cmax, tmax = tmax, aucinf.obs = aucinf, half.life = thalf)
+}
+
+ref_implied <- dplyr::bind_rows(
+  calc_analytic_1cmt(40, 300)  |> dplyr::mutate(treatment = "40 kg, 300 mg SD"),
+  calc_analytic_1cmt(70, 300)  |> dplyr::mutate(treatment = "70 kg, 300 mg SD"),
+  calc_analytic_1cmt(100, 300) |> dplyr::mutate(treatment = "100 kg, 300 mg SD")
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = ref_implied,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# Deterministic typical-value comparison: numeric ODE + grid vs exact 1-cmt form
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_nca$`% diff`))
+stopifnot(nrow(cmp_nca) == 12L, all(abs(pct_vals) < 5))
+
+knitr::kable(
+  cmp_nca,
+  caption = "Typical-value simulated PKNCA metrics vs. analytical one-compartment values implied by Table 3 of Zheng et al. (2024). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For a typical 70 kg patient after a 300 mg oral dose, the model predicts
+`Tmax = 1.76 h` and `t1/2 = 4.83 h`, reaching >99% of steady state within 48 h,
+in reasonable agreement with the general immediate-release quetiapine summary
+cited in the paper's Discussion (`Tmax ~ 1.5 h`, `t1/2 ~ 7 h`, stabilization
+within `48 h`).
+
+```{r pknca-population-sd}
+stopifnot(all(sim_sd_pop$Cc >= -1e-6 * max(sim_sd_pop$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca_pop <- sim_sd_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_pop <- dplyr::bind_rows(
+  sim_nca_pop,
+  sim_nca_pop |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_pop <- ev_sd_pop |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_pop <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_nca_pop, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd_pop, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_sd
+  )
+)
+
+nca_pop_tbl <- as.data.frame(nca_pop$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary = sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+nca_pop_tbl |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated virtual-cohort single-dose PKNCA summary (median and 5th-95th percentile; n = 100 per weight stratum)."
+  )
+```
+
+# Replicate published figures and Table 4
+
+In Methods 2.4 and Results 3.3-3.4, Zheng et al. (2024) simulated virtual BAD
+patients across weights of 40, 60, 80, 100, and 120 kg and daily doses of
+1, 4, 8, 12, 16, 20, 24, and 28 mg/kg/day against a therapeutic reference
+window of 100-500 ng/mL (evaluating both target attainment and the safety
+index P(>500 ng/mL)). Because the paper does not state the dosing interval or
+sampling time used in its simulation, we evaluate steady-state troughs under
+twice-daily dosing (half the daily dose every 12 h for 7 days, sampled at
+t = 168 h, 12 h after the 14th dose), which closely reproduces Figures 3-5 and
+Table 4 (see Assumptions and deviations).
+
+```{r simulate-regimens}
+# `set.seed()` seeds R's RNG; rxode2's parallel solver streams depend on thread
+# count. Every assertion below is sized to hold across thread counts.
+set.seed(20241205)
+
+n_per_arm <- 200L
+weights_sim <- c(40, 60, 66, 80, 100, 120)
+doses_mg_kg_day <- c(1, 4, 8, 12, 16, 20, 24, 28)
+
+# 14 twice-daily doses (t = 0, 12, ..., 156 h); observe steady-state trough at
+# t = 168 h (>30 half-lives after start for all simulated weights).
+build_ss_trough_events <- function(wt_kg, daily_mg_kg, n = n_per_arm, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_per_admin <- wt_kg * daily_mg_kg / 2
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_per_admin,
+    ii = 12,
+    addl = 13L,
+    evid = 1L,
+    cmt = "depot",
+    WT = wt_kg,
+    dose_mg_kg_day = daily_mg_kg
+  )
+  obs <- tibble::tibble(
+    id = ids,
+    time = 168,
+    amt = NA_real_,
+    ii = NA_real_,
+    addl = NA_integer_,
+    evid = 0L,
+    cmt = "central",
+    WT = wt_kg,
+    dose_mg_kg_day = daily_mg_kg
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+grid_arms <- tidyr::crossing(
+  WT = weights_sim,
+  dose_mg_kg_day = doses_mg_kg_day
+) |>
+  dplyr::mutate(arm_idx = dplyr::row_number())
+
+events_ss <- purrr::pmap_dfr(
+  grid_arms,
+  function(WT, dose_mg_kg_day, arm_idx) {
+    build_ss_trough_events(
+      wt_kg = WT,
+      daily_mg_kg = dose_mg_kg_day,
+      n = n_per_arm,
+      id_offset = (arm_idx - 1L) * n_per_arm
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+sim_ss <- rxode2::rxSolve(
+  mod_fn,
+  events = events_ss,
+  keep = c("WT", "dose_mg_kg_day")
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 168)
+
+stopifnot(
+  nrow(sim_ss) == nrow(grid_arms) * n_per_arm,
+  all(is.finite(sim_ss$Cc)),
+  all(sim_ss$Cc >= 0)
+)
+```
+
+```{r figure-3, fig.height = 7}
+# Replicates Figure 3 (panels A-E) of Zheng et al. (2024): simulated steady-state
+# trough concentrations across 8 weight-based daily dosages for 40, 60, 80, 100,
+# and 120 kg patients.
+sim_fig3 <- sim_ss |>
+  dplyr::filter(WT %in% c(40, 60, 80, 100, 120)) |>
+  dplyr::mutate(
+    wt_panel = factor(
+      paste0(WT, " kg"),
+      levels = c("40 kg", "60 kg", "80 kg", "100 kg", "120 kg")
+    ),
+    dose_fac = factor(
+      paste0(dose_mg_kg_day, " mg/kg"),
+      levels = paste0(doses_mg_kg_day, " mg/kg")
+    )
+  )
+
+ggplot(sim_fig3, aes(x = dose_fac, y = Cc, colour = dose_fac)) +
+  geom_jitter(width = 0.28, alpha = 0.35, size = 0.8) +
+  geom_hline(yintercept = c(100, 500), linetype = "dashed", colour = "red") +
+  facet_wrap(~wt_panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Daily dosage (split q12h)",
+    y = "Simulated steady-state trough concentration (ng/mL)",
+    title = "Figure 3 -- Simulated quetiapine trough concentrations by weight and dosage",
+    caption = "Replicates Figure 3 (A-E) of Zheng et al. (2024). Red dashed lines mark the 100-500 ng/mL therapeutic window."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Zheng et al. (2024): probability of achieving the
+# 100-500 ng/mL therapeutic window vs. body weight across dosages.
+pta_tbl <- sim_ss |>
+  dplyr::group_by(WT, dose_mg_kg_day) |>
+  dplyr::summarise(
+    p_window = mean(Cc >= 100 & Cc <= 500) * 100,
+    p_over500 = mean(Cc > 500) * 100,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose_label = factor(
+      paste0(dose_mg_kg_day, " mg/kg/day"),
+      levels = paste0(doses_mg_kg_day, " mg/kg/day")
+    )
+  )
+
+ggplot(pta_tbl, aes(x = WT, y = p_window, colour = dose_label, shape = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_vline(xintercept = 66, linetype = "dashed", colour = "grey40") +
+  scale_x_continuous(breaks = c(40, 60, 80, 100, 120)) +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_shape_manual(values = c(18, 15, 17, 4, 8, 16, 3, 20)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Probability of reaching 100-500 ng/mL (%)",
+    colour = "Daily dosage",
+    shape = "Daily dosage",
+    title = "Figure 4 -- Probability of reaching the quetiapine therapeutic window",
+    caption = "Replicates Figure 4 of Zheng et al. (2024). Dashed vertical line marks the 66 kg weight cutoff."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Zheng et al. (2024): probability of exceeding the
+# 500 ng/mL upper safety limit vs. body weight across dosages.
+ggplot(pta_tbl, aes(x = WT, y = p_over500, colour = dose_label, shape = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_vline(xintercept = 66, linetype = "dashed", colour = "grey40") +
+  scale_x_continuous(breaks = c(40, 60, 80, 100, 120)) +
+  scale_y_continuous(limits = c(0, 75)) +
+  scale_shape_manual(values = c(18, 15, 17, 4, 8, 16, 3, 20)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Probability of exceeding 500 ng/mL (%)",
+    colour = "Daily dosage",
+    shape = "Daily dosage",
+    title = "Figure 5 -- Probability of exceeding the upper therapeutic limit (500 ng/mL)",
+    caption = "Replicates Figure 5 of Zheng et al. (2024). Dashed vertical line marks the 66 kg weight cutoff."
+  ) +
+  theme_bw()
+```
+
+## Comparison against Table 4 and verification of the omega SD reading
+
+```{r table-4-compare}
+# Compare Table 4 recommended regimens against simulated attainment and safety
+# probabilities. At n = 200 per arm, binomial SE is ~2.8 percentage points near
+# 80% and ~1.5 points near 5%. Bounds of +/-12 percentage points (attainment)
+# and +/-6 percentage points (exceedance) accommodate Monte Carlo / thread-count
+# variability while failing cleanly if CL/F, dose, or omega_CL/F is mis-specified
+# (the variance reading of omega_CL/F = 0.285 drops attainment by ~25-30 points).
+rec_checks <- tibble::tribble(
+  ~weight_band, ~WT, ~dose_mg_kg_day, ~pub_win_low, ~pub_win_high, ~pub_hi_low, ~pub_hi_high,
+  "[40-66)",     40,  16,              78.8,         82.2,          5.2,         10.3,
+  "[40-66)",     60,  16,              78.8,         82.2,          5.2,         10.3,
+  "[40-66)",     66,  16,              78.8,         82.2,          5.2,         10.3,
+  "[66-120]",    66,  12,              81.5,         85.5,          3.6,          8.1,
+  "[66-120]",   120,  12,              81.5,         85.5,          3.6,          8.1
+) |>
+  dplyr::left_join(
+    pta_tbl |> dplyr::select(WT, dose_mg_kg_day, p_window, p_over500),
+    by = c("WT", "dose_mg_kg_day")
+  ) |>
+  dplyr::mutate(
+    win_gap = dplyr::case_when(
+      p_window < pub_win_low  ~ pub_win_low - p_window,
+      p_window > pub_win_high ~ p_window - pub_win_high,
+      TRUE ~ 0
+    ),
+    hi_gap = dplyr::case_when(
+      p_over500 < pub_hi_low  ~ pub_hi_low - p_over500,
+      p_over500 > pub_hi_high ~ p_over500 - pub_hi_high,
+      TRUE ~ 0
+    )
+  )
+
+stopifnot(
+  nrow(rec_checks) == 5L,
+  all(rec_checks$win_gap <= 12),
+  all(rec_checks$hi_gap <= 6)
+)
+
+rec_checks |>
+  dplyr::transmute(
+    weight_band = weight_band,
+    WT = WT,
+    dose = paste0(dose_mg_kg_day, " mg/kg/day"),
+    pub_win = sprintf("%.1f-%.1f%%", pub_win_low, pub_win_high),
+    sim_win = sprintf("%.1f%%", p_window),
+    pub_hi = sprintf("%.1f-%.1f%%", pub_hi_low, pub_hi_high),
+    sim_hi = sprintf("%.1f%%", p_over500)
+  ) |>
+  dplyr::rename(
+    "Table 4 weight band" = weight_band,
+    "Simulated WT (kg)" = WT,
+    "Recommended dosage" = dose,
+    "Published P(100-500)" = pub_win,
+    "Simulated P(100-500)" = sim_win,
+    "Published P(>500)" = pub_hi,
+    "Simulated P(>500)" = sim_hi
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state trough attainment and exceedance probabilities vs. Table 4 of Zheng et al. (2024)."
+  )
+```
+
+## Steady-state PKNCA at recommended dosages
+
+```{r pknca-steady-state}
+# Compute steady-state PKNCA over the final 12 h interval (t = 156 to 168 h)
+# for typical 50 kg (16 mg/kg/day -> 400 mg q12h) and 70 kg (12 mg/kg/day ->
+# 420 mg q12h) BAD patients (n = 50 virtual patients per regimen).
+set.seed(20241206)
+
+ss_grid <- sort(unique(c(
+  seq(156, 160, by = 0.2),
+  seq(160.5, 168, by = 0.5)
+)))
+
+make_ss_profile_cohort <- function(n, wt_kg, daily_mg_kg, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_amt <- wt_kg * daily_mg_kg / 2
+  doses <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt_kg, treatment = label),
+    time = seq(0, 156, by = 12)
+  ) |>
+    dplyr::mutate(amt = dose_amt, evid = 1L, cmt = "depot")
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt_kg, treatment = label),
+    time = ss_grid
+  ) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_ss_nca <- dplyr::bind_rows(
+  make_ss_profile_cohort(50L, 50, 16, "50 kg, 16 mg/kg/day (400 mg q12h)", id_offset = 0L),
+  make_ss_profile_cohort(50L, 70, 12, "70 kg, 12 mg/kg/day (420 mg q12h)", id_offset = 50L)
+)
+stopifnot(!anyDuplicated(unique(ev_ss_nca[, c("id", "time", "evid")])))
+
+sim_ss_nca <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_ss_nca,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_nca <- ev_ss_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_ss <- data.frame(
+  start = 156,
+  end = 168,
+  cmax = TRUE,
+  cmin = TRUE,
+  cav = TRUE,
+  auclast = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ss_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_ss_nca, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_ss
+  )
+)
+
+as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary = sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, cmin, cav, auclast) |>
+  dplyr::rename(
+    "Recommended regimen" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "Cavg,ss (ng/mL)" = cav,
+    "AUC0-12,ss (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA metrics over a 12 h dosing interval at the two Table 4 recommended regimens (median and 5th-95th percentile; n = 50 per regimen)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Random-effect parameterization (`omega_CL/F`, `sigma_1`, `sigma_2`):**
+  Table 3 reports `omega_CL/F = 0.285`, `sigma_1 = 0.312`, and
+  `sigma_2 = 23.896` without explicitly stating whether the printed values are
+  standard deviations or variances, and Methods 2.2 describes `eta_i` and
+  `eps_n` only as symmetrically distributed. In the packaged model, all three
+  are encoded as standard deviations (`etalcl ~ 0.285^2 = 0.081225`, ~29.1% CV;
+  `propSd = 0.312`; `addSd = 23.896 ng/mL`). This matches both the Table 3
+  symbol convention (`omega`, `sigma` rather than `omega^2`, `sigma^2`) and the
+  authors' own Figures 4-5 and Table 4: reading `0.285` as a standard deviation
+  reproduces the published 78.8%-85.5% target-attainment probabilities and the
+  66 kg dosage cutoff, whereas reading `0.285` as a variance (SD = 0.534) caps
+  attainment near 52%-58% across all weights and doses.
+- **Simulation dosing interval and sampling time:** Methods 2.4 specifies
+  daily dosages (`1-28 mg/kg/day`) and the 100-500 ng/mL therapeutic window
+  without stating the dosing frequency or post-dose sampling time used for
+  Figures 3-5 and Table 4. Twice-daily dosing (q12h, half the daily dose per
+  administration) sampled at steady-state trough (12 h post-dose, `Cc` without
+  additive residual noise) reproduces the published concentration ranges
+  (Figure 3), target-attainment curves and 66 kg crossover (Figure 4, Table 4),
+  and upper-limit exceedance probabilities (Figure 5, Table 4). Once-daily
+  troughs fall well below 100 ng/mL at 12-16 mg/kg/day, while steady-state
+  average concentrations exceed 500 ng/mL at those dosages.
+- **Biological matrix:** Methods 2.1 refers to routine TDM "quetiapine
+  concentrations" without explicitly stating plasma vs. serum. Because the
+  Discussion cites plasma protein binding (83%) and the two cited quetiapine PK
+  references (Lin et al. 2024; Zhou et al. 2015) measure plasma concentrations,
+  `compartmentData$central` records `specimen = "plasma"` with
+  `verified = FALSE`.
+- **Fixed literature parameters:** Because sparse TDM data cannot independently
+  identify oral absorption or allometric exponents, `ka = 1.46 1/h` (from
+  Zhou et al. 2015, ref. 23) and the weight exponents `0.75` on `CL/F` and `1`
+  on `V/F` (reference 70 kg; Anderson & Holford 2008, ref. 24) are wrapped in
+  `fixed()`.
+- **Screened covariates not retained:** All 17 non-weight demographic and
+  laboratory variables in Table 1 (14 recorded in `covariatesDataExcluded`,
+  plus globulin, mean corpuscular hemoglobin, and mean corpuscular hemoglobin
+  concentration recorded in `population$notes`) and all 23 co-medications in
+  Table 2 were evaluated by stepwise covariate modeling and excluded from the
+  final model.
+- **Supplements and errata:** The PubMed Central record for PMC11652601 lists
+  no supplementary material and no erratum or corrigendum as of December 2026.

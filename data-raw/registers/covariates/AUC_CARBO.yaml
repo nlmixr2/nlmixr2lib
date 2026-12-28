@@ -1,0 +1,38 @@
+names:
+- AUC_CARBO
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Area under the free (ultrafilterable) carboplatin plasma concentration-time
+  curve used as a drug-exposure covariate in pharmacodynamic or exposure-response
+  models. Covers both per-cycle average AUC held step-wise constant across chemotherapy
+  cycles (driving cytotoxic tumour-death rates in tumour-size-dynamics models of platinum-based
+  chemotherapy) and per-subject, time-fixed cycle-1 AUC (driving myelosuppression
+  / nadir-platelet exposure-response models). Units: carboplatin AUC units (typically
+  `mg*min/mL`); document per-model via `covariateData[[AUC_CARBO]]$units`.'
+source_aliases:
+- alias: CB
+  note: '`CB` (NONMEM `$INPUT` column in DDMODEL00000217 / DDMODEL00000218) -- used
+    in `Zecchin_2016_tumorovarian.R` and `Zecchin_2016_survival.R`. The DDMORE bundles
+    ship the simulated datasets with the column re-labelled `AUC0`; downstream consumers
+    should map `AUC0` -> `AUC_CARBO`.'
+  from: bullet
+- alias: AUCcarb
+  note: '`AUCcarb` -- Dittrich 2007 Equation 3 and Figure 3B (`Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R`),
+    cycle-1 ultrafiltrable carboplatin AUC in `mg*min/mL`.'
+  from: bullet
+example_models:
+- Zecchin_2016_tumorovarian.R
+- Zecchin_2016_survival.R
+- Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R
+notes: 'Reference: set to 0 in cycles or subjects where carboplatin is not administered
+  (e.g., post-discontinuation or non-platinum arms). Specific scope because the column
+  meaning is tied to a particular cytotoxic agent (carboplatin). Reusing the same
+  column for another platinum analogue (cisplatin, oxaliplatin) is not appropriate
+  -- register a sibling canonical (`AUC_CISPLATIN`, `AUC_OXALIPLATIN`) when needed.
+  The Zecchin 2016 SLD and OS models use the value directly in the death-rate term
+  `kd0 * AUC_CARBO * tumorSize`, with an internal `/1000` numerical scaling carried
+  verbatim from the source `$DES` block; Dittrich 2007 uses it unscaled in `mg*min/mL`
+  inside a sigmoidal Hill inhibition term with `AUC50 = 7.74 mg*min/mL`.'
+gloss: canonical for per-cycle or cycle-1 AUC of carboplatin
+section: Drug exposure metrics

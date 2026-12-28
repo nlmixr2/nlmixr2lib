@@ -1,0 +1,543 @@
+---
+title: "Dapagliflozin cardiorenal markers and genitourinary infections (Koomen 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin cardiorenal markers and genitourinary infections (Koomen 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Koomen JV, Stevens J, Heerspink HJL. *Exposure-response relationships of
+dapagliflozin on cardiorenal risk markers and adverse events: A pooled analysis
+of 13 phase II/III trials.* Br J Clin Pharmacol. 2020;86(11):2192.
+[doi:10.1111/bcp.14318](https://doi.org/10.1111/bcp.14318). The model code and
+parameter tables are in the open-access Supporting Information (Data S1,
+Supplements 1-8).
+
+The paper relates each patient's model-predicted steady-state dapagliflozin
+exposure (AUC0-24, from the van der Walt 2013 population PK model,
+`modellib("vanderWalt_2013_dapagliflozin")`) to six markers and two adverse
+events. Each was fitted as a separate NONMEM model, so the package carries
+eight files that share this article:
+
+| Model | Endpoint | Structure |
+|-------|----------|-----------|
+| `Koomen_2020_dapagliflozin_creatinine` | serum creatinine (`serum_creatinine`, mg/dL) | proportional Bateman drug effect with an Emax amplitude |
+| `Koomen_2020_dapagliflozin_fpg` | fasting plasma glucose (`fpg`, mg/dL) | Weibull placebo term; Emax, log-linear and additive-Emax drug effects |
+| `Koomen_2020_dapagliflozin_hct` | haematocrit (`hct`, fraction) | power-of-time drug effect with a log-linear amplitude |
+| `Koomen_2020_dapagliflozin_sbp` | systolic blood pressure (`sbp`, mmHg) | log-linear drop from baseline |
+| `Koomen_2020_dapagliflozin_uacr` | urinary albumin-creatinine ratio (`uacr`, mg/g) | log-scale model, power-of-time placebo term, log-linear drug effect |
+| `Koomen_2020_dapagliflozin_uricacid` | serum uric acid (`Curate`, mg/dL) | log-linear drop from baseline |
+| `Koomen_2020_dapagliflozin_gti` | genital tract infections (`cumhaz`, `sur`) | repeated time-to-event, Weibull, Emax on the shape |
+| `Koomen_2020_dapagliflozin_uti` | urinary tract infections (`cumhaz`, `sur`) | repeated time-to-event, Weibull, log-linear drug effect |
+
+No model has an ODE for the drug: exposure enters every one of them through
+the time-fixed covariate `AUC_DAPA` (ng*h/mL), which each model divides by
+1000 as the source code does (`AUC = AUCMED/1000`). On the baseline record
+`AUC_DAPA` is 0 ("AUC0-24 was assumed to be zero at baseline and, after
+baseline, the individual model predicted AUC0-24 was incorporated"), and it
+is 0 throughout for placebo.
+
+```{r load-models}
+stems <- c("creatinine", "fpg", "hct", "sbp", "uacr", "uricacid", "gti", "uti")
+mods <- setNames(
+  lapply(stems, function(s) rxode2::rxode2(readModelDb(paste0("Koomen_2020_dapagliflozin_", s)))),
+  stems
+)
+typ <- lapply(mods, rxode2::zeroRe)
+```
+
+# Population
+
+The pooled database holds 7005 adults with type 2 diabetes randomised in 13
+phase II/III trials of the dapagliflozin registration programme (Table 1),
+12 to 24 weeks long, given placebo (n = 2426) or dapagliflozin 1 (72), 2.5
+(758), 5 (1010), 10 (2624), 20 (59) or 50 mg (56) once daily (Table 2). Mean
+(SD) baseline values were: age 57.9 (10.4) years, body weight 89.8 (19.3) kg,
+duration of diabetes 8.1 (8.0) years, FPG 168.2 (49.4) mg/dL, HbA1c 8.2 (1.0)
+%, serum creatinine 0.9 (0.2) mg/dL, haematocrit 42.3 (4.0) %, systolic blood
+pressure 130.8 (16.1) mmHg and uric acid 5.5 (1.6) mg/dL; 55.3% were male and
+85.4% Caucasian, 7.6% Asian, 3.4% African American and 3.6% other. Each marker
+model used the subjects with data for that marker (Table 3: SCr 7004, FPG
+6613, HCT 7005, SBP 6814, UACR 1859 with baseline UACR > 30 mg/g, UA 6616).
+The two repeated time-to-event models used the 2430 subjects of studies
+MB102014, MB102067 and MB102080, in whom 87 genital and 108 urinary tract
+infections were recorded.
+
+The same information is in each model's `population` metadata, e.g.
+`readModelDb("Koomen_2020_dapagliflozin_fpg")()$population`.
+
+# Source trace
+
+Every value is in Data S1; the in-file comment beside each `ini()` entry gives
+the row. NONMEM reports `$OMEGA` and `$SIGMA` as variances, so the residual
+SDs below are their square roots.
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| creatinine | `lrbase`, `e_sexf_rbase`, `e_age_rbase`, `e_uric_acid_rbase` | log(0.59), 0.68, 0.23, 0.032 | Supplemental Table 1, theta1-theta4 |
+| creatinine | `emax`, `lthalfrec`, `lthalfon`, `lec50` | 0.0797, log(0.994 d), log(123 d), log(0.0607) | Supplemental Table 1, theta5-theta8 |
+| creatinine | `etalrbase`, `etaemax`, `propSd` | 0.108, 0.0035, sqrt(0.00574) | Supplemental Table 1 |
+| fpg | `lrbase_placebo`, `lrbase_dapa`, `e_t_diag_diab_rbase` | log(160), log(159), 0.0274 | Supplemental Table 2, theta1, theta7, theta9 |
+| fpg | `alpha_pbo`, `lbeta_pbo`, `ltd_pbo` | 0.0386, log(0.927), log(42.5 d) | Supplemental Table 2, theta2-theta4 |
+| fpg | `emax_alpha`, `lec50_alpha`, `slope_k`, `emax_add`, `lec50_add` | 0.109, log(0.161), 7.79, 20.7, log(0.258) | Supplemental Table 2, theta5, theta6, theta8, theta10, theta11 |
+| fpg | `etalrbase_placebo`, `etaalpha_pbo`, `etalrbase_dapa`, `propSd` | 0.0459, 0.0335, 0.0328, sqrt(0.024) | Supplemental Table 2 |
+| hct | `rbase`, `e_sexf_rbase`, `e_t_diag_diab_rbase`, `e_creat_rbase` | 43.0, 0.926, -1.07, 0.057 | Supplemental Table 3, theta1, theta5-theta7 |
+| hct | `alpha_drug`, `power_drug`, `slope_drug` | 0.232, 0.475, 0.0193 | Supplemental Table 3, theta2-theta4 |
+| hct | `etarbase`, `etaalpha_drug`, `propSd`, `addSd` | 0.00587, 0.0277, sqrt(0.000232), sqrt(1.66)/100 | Supplemental Table 3 |
+| sbp | `lrbase`, `slope_drug`, `e_age_rbase`, `e_wt_rbase` | log(128.5), 4.4, 0.181, 0.121 | Supplemental Table 4, theta1-theta4 |
+| sbp | `etalrbase`, `propSd` | 0.00798, sqrt(0.00474) | Supplemental Table 4 |
+| uacr | `lrbase`, `alpha_pbo`, `lpower_pbo`, `slope_drug` | log(5.62), -0.0931, log(0.0801), -0.054 | Supplemental Table 5, theta1-theta4 |
+| uacr | `e_creat_rbase`, `e_sexf_rbase` | -0.869, 0.935 | Supplemental Table 5, theta5-theta6 |
+| uacr | omega block (baseline, alpha, power), `expSd` | 0.0312; 0.00254, 0.00989; -0.00404, -0.0287, 0.0837; sqrt(0.309) | Supplemental Table 5 |
+| uricacid | `lrbase`, `slope_drug`, `e_creat_rbase`, `e_wt_rbase` | log(1.56), 0.95, 1.04, 0.50 | Supplemental Table 6, theta1-theta4 |
+| uricacid | `etalrbase`, `propSd`, `addSd` | 0.0432, sqrt(0.0104), sqrt(0.0506) | Supplemental Table 6 |
+| gti | `llam_haz`, `lgam_haz`, `lec50` | log(7.26e-6 / 1000 / 24 per h), log(0.3591), log(0.164) | Supplemental Table 7, theta1-theta3 |
+| gti | `e_region_europe_haz`, `e_sexf_lam_haz` | 0.9329 (non-European), 1.39 | Supplemental Table 7, theta4-theta5 |
+| uti | `llam_haz`, `lgam_haz`, `e_sexf_gam_haz` | log(4.14e-5 / 1000 / 24 per h), log(0.0084), 9.2 | Supplemental Table 8, theta1-theta3 |
+| uti | `e_n_prev_event_haz`, `e_region_europe_haz`, `e_auc_dapa_haz`, `e_conmed_acei_haz` | 0.9286, -1.22, 0.6366, 0.5068 | Supplemental Table 8, theta4-theta7 |
+
+The equations follow the `$PRED` / `$DES` code printed in Supplements 1-8
+term for term; the departures are listed under *Assumptions and deviations*.
+
+# Exposure
+
+The paper reports the individual exposure as mean (95% prediction interval)
+327 (187-547) ng*h/mL at 5 mg and 638 (354-1061) ng*h/mL at 10 mg once daily.
+The virtual cohort below draws `AUC_DAPA` from a log-normal distribution whose
+2.5th and 97.5th percentiles are those interval limits; it is used only to
+show the spread of the marker responses, not to validate the PK model.
+
+```{r exposure}
+auc_pi <- data.frame(dose = c(5, 10), lo = c(187, 354), hi = c(547, 1061))
+auc_pi$gm <- sqrt(auc_pi$lo * auc_pi$hi)
+auc_pi$sdlog <- log(auc_pi$hi / auc_pi$lo) / (2 * qnorm(0.975))
+auc_pi
+```
+
+# Typical-value time courses
+
+Each marker model is an algebraic function of time and covariates, so its
+typical course over the 24-week trials is a set of observation records with no
+doses. The typical subject is a 58-year-old, 90 kg man with 8 years of
+diabetes, serum creatinine 0.9 mg/dL and uric acid 5.5 mg/dL.
+
+```{r typical-course}
+typ_cov <- data.frame(
+  SEXF = 0, AGE = 58, WT = 90, T_DIAG_DIAB = 8, CREAT = 0.9, URIC_ACID = 5.5
+)
+arms <- data.frame(arm = c("Placebo", "5 mg", "10 mg"), dose = c(0, 5, 10), auc = c(0, 327, 638))
+weeks <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+
+make_pd_events <- function(arms, weeks, cov) {
+  ev <- merge(cbind(id = seq_len(nrow(arms)), arms), data.frame(time = weeks * 168))
+  ev <- ev[order(ev$id, ev$time), ]
+  ev$AUC_DAPA <- ifelse(ev$time == 0, 0, ev$auc)
+  ev$DOSE_DAPA_MGD <- ev$dose
+  ev$evid <- 0
+  ev$amt <- 0
+  cbind(ev, cov[rep(1, nrow(ev)), , drop = FALSE])
+}
+ev_typ <- make_pd_events(arms, weeks, typ_cov)
+
+pd_out <- c(creatinine = "serum_creatinine", fpg = "fpg", hct = "hct", sbp = "sbp", uacr = "uacr", uricacid = "Curate")
+typ_course <- bind_rows(lapply(names(pd_out), function(s) {
+  o <- as.data.frame(rxSolve(typ[[s]], ev_typ, keep = "arm", returnType = "data.frame"))
+  data.frame(marker = s, arm = o$arm, week = o$time / 168, value = o[[pd_out[[s]]]])
+}))
+typ_course$arm <- factor(typ_course$arm, levels = arms$arm)
+```
+
+```{r typical-course-plot, fig.height = 6}
+ggplot(typ_course, aes(week, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~marker, scales = "free_y") +
+  labs(x = "Week", y = "Typical prediction (marker units)", colour = NULL) +
+  theme_bw()
+```
+
+Serum creatinine rises within a day of the first on-treatment record (Bateman
+rising half-life 0.994 days) and then declines slowly (half-life 123 days);
+haematocrit rises as a power of time; systolic blood pressure and uric acid
+step down at the first on-treatment record because their drug terms have no
+time dependence. The UACR panel includes the large placebo fall that the
+paper attributes to its placebo / disease term.
+
+# Replicating Figure 2: exposure-response at week 24
+
+Figure 2 plots the typical-value change at week 24 against the median
+predicted AUC0-24. The paper's change for FPG, haematocrit, serum creatinine,
+uric acid and systolic blood pressure is the prediction at week 24 minus the
+prediction at the baseline record; for UACR it is the percentage change of the
+model's natural-log UACR, which is what the y-axis label "Predicted change
+from baseline (%)" carries (see *Assumptions and deviations*).
+
+```{r fig2}
+auc_grid <- c(0, 50, 100, 200, 300, 400, 500, 638, 750, 1000, 2000, 3000, 4000, 5000)
+fig2_ev <- make_pd_events(
+  data.frame(arm = paste0("auc", auc_grid), dose = ifelse(auc_grid > 0, 10, 0), auc = auc_grid),
+  c(0, 24), typ_cov
+)
+fig2 <- bind_rows(lapply(names(pd_out), function(s) {
+  # `auc` is also a model variable (AUC_DAPA / 1000), so the grid value is
+  # recovered from the arm label instead of being kept under that name.
+  o <- as.data.frame(rxSolve(typ[[s]], fig2_ev, keep = "arm", returnType = "data.frame"))
+  y <- if (s == "uacr") o$lnuacr else o[[pd_out[[s]]]]
+  o$y <- y
+  o$auc_grid <- as.numeric(sub("^auc", "", o$arm))
+  o |>
+    group_by(auc = auc_grid) |>
+    summarise(change = y[time > 0] - y[time == 0], base = y[time == 0], .groups = "drop") |>
+    mutate(
+      marker = s,
+      change = case_when(
+        marker == "uacr" ~ 100 * change / base,
+        marker == "hct" ~ 100 * change,
+        TRUE ~ change
+      )
+    )
+}))
+```
+
+```{r fig2-plot, fig.height = 6}
+ggplot(fig2, aes(auc, change)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~marker, scales = "free") +
+  labs(
+    x = "Median predicted AUC0-24 (ng*h/mL)",
+    y = "Typical change at week 24 (marker units; haematocrit in %, UACR in % of log-UACR)",
+    caption = "Replicates the typical-value lines of Figure 2 of Koomen 2020"
+  ) +
+  theme_bw()
+```
+
+The values read off the published Figure 2 lines are compared below. The
+digitised values are approximate (about +/-10% of each axis span).
+
+```{r fig2-compare}
+fig2_at <- function(m, a) fig2$change[fig2$marker == m & fig2$auc == a]
+fig2_cmp <- tibble::tribble(
+  ~marker, ~auc, ~published,
+  "fpg", 0, -6, "fpg", 1000, -22,
+  "hct", 5000, 3.0, "creatinine", 5000, 0.029,
+  "uacr", 0, -14, "uacr", 5000, -29,
+  "uricacid", 1000, -0.66, "sbp", 5000, -7.9
+)
+fig2_cmp$simulated <- mapply(fig2_at, fig2_cmp$marker, fig2_cmp$auc)
+knitr::kable(
+  fig2_cmp |> rename("Marker" = marker, "AUC0-24 (ng*h/mL)" = auc, "Figure 2 (read)" = published, "Model" = simulated),
+  digits = 3
+)
+# Typical-value lines, no random draw: a 10% relative band covers the reading
+# error of the figure, while a wrong unit, sign or AUC scaling misses by far more.
+stopifnot(all(abs(fig2_cmp$simulated / fig2_cmp$published - 1) < 0.1))
+```
+
+# Fraction of the maximum effect
+
+The Abstract and Results give the week-24 effect at the mean exposure of each
+dose as a percentage of the effect at an "infinite" exposure of 1 000 000
+ng*h/mL. For FPG, haematocrit and serum creatinine this percentage is the
+drug-attributable effect (prediction minus the AUC = 0 prediction, both on the
+dapagliflozin-arm baseline so that the FPG model's separate placebo-arm
+baseline does not enter the difference); for UACR
+it is the change from baseline including the placebo term, which is the only
+reading that reproduces 25.7%. Systolic blood pressure and uric acid are stated
+only to be below 10% at 10 mg.
+
+```{r pct-max}
+pm_ev <- make_pd_events(
+  data.frame(arm = c("a0", "a5", "a10", "ainf"), dose = c(10, 5, 10, 10), auc = c(0, 327, 638, 1e6)),
+  c(0, 24), typ_cov
+)
+pct_max <- bind_rows(lapply(names(pd_out), function(s) {
+  o <- as.data.frame(rxSolve(typ[[s]], pm_ev, keep = "arm", returnType = "data.frame"))
+  y <- if (s == "uacr") o$lnuacr else o[[pd_out[[s]]]]
+  e24 <- setNames(y[o$time > 0], o$arm[o$time > 0])
+  b <- setNames(y[o$time == 0], o$arm[o$time == 0])
+  eff <- if (s == "uacr") e24 - b else e24 - e24[["a0"]]
+  data.frame(marker = s, dose_mg = c(5, 10), pct = 100 * eff[c("a5", "a10")] / eff[["ainf"]])
+}))
+pct_pub <- data.frame(
+  marker = c("fpg", "fpg", "hct", "hct", "creatinine", "creatinine", "uacr"),
+  dose_mg = c(5, 10, 5, 10, 5, 10, 10),
+  published = c(55.9, 71.2, 57.6, 61.1, 84.3, 91.3, 25.7)
+)
+pct_cmp <- left_join(pct_pub, pct_max, by = c("marker", "dose_mg"))
+knitr::kable(
+  pct_cmp |> rename("Marker" = marker, "Dose (mg)" = dose_mg, "Published (%)" = published, "Model (%)" = pct),
+  digits = 1
+)
+stopifnot(all(abs(pct_cmp$pct - pct_cmp$published) < 1))
+below10 <- pct_max$pct[pct_max$marker %in% c("sbp", "uricacid") & pct_max$dose_mg == 10]
+stopifnot(all(below10 < 10))
+```
+
+The published 95% prediction intervals of these percentages come from the
+spread of exposure. Evaluating the same ratio at the limits of the 10 mg
+exposure interval (354 and 1061 ng*h/mL) recovers them for FPG (57.9-80.5%),
+serum creatinine (85.4-94.6%) and UACR (23.5-28.3%):
+
+```{r pct-max-pi}
+pi_ev <- make_pd_events(
+  data.frame(arm = c("a0", "lo", "hi", "ainf"), dose = c(10, 10, 10, 10), auc = c(0, 354, 1061, 1e6)),
+  c(0, 24), typ_cov
+)
+pi_tab <- bind_rows(lapply(c("fpg", "creatinine", "uacr"), function(s) {
+  o <- as.data.frame(rxSolve(typ[[s]], pi_ev, keep = "arm", returnType = "data.frame"))
+  y <- if (s == "uacr") o$lnuacr else o[[pd_out[[s]]]]
+  e24 <- setNames(y[o$time > 0], o$arm[o$time > 0])
+  b <- setNames(y[o$time == 0], o$arm[o$time == 0])
+  eff <- if (s == "uacr") e24 - b else e24 - e24[["a0"]]
+  data.frame(marker = s, lower = 100 * eff[["lo"]] / eff[["ainf"]], upper = 100 * eff[["hi"]] / eff[["ainf"]])
+}))
+pi_tab$published_lower <- c(57.9, 85.4, 23.5)
+pi_tab$published_upper <- c(80.5, 94.6, 28.3)
+knitr::kable(pi_tab, digits = 1)
+stopifnot(
+  all(abs(pi_tab$lower - pi_tab$published_lower) < 1),
+  all(abs(pi_tab$upper - pi_tab$published_upper) < 1)
+)
+```
+
+# Virtual cohort with inter-individual variability
+
+A cohort of 200 subjects per arm (placebo, 5 mg, 10 mg) is drawn from the
+Table 2 means and SDs (log-normal for the skewed continuous covariates, 44.7%
+female) with exposure from the intervals above, and simulated with the
+models' inter-individual variability. The figure shows the median and 90%
+interval of the individual predictions at each visit.
+
+```{r cohort}
+rxode2::rxSetSeed(20200510)
+n_arm <- 200
+lnorm_draw <- function(n, m, s) rlnorm(n, log(m^2 / sqrt(m^2 + s^2)), sqrt(log(1 + s^2 / m^2)))
+cohort <- data.frame(
+  id = seq_len(3 * n_arm),
+  arm = rep(arms$arm, each = n_arm),
+  dose = rep(arms$dose, each = n_arm)
+)
+cohort$auc <- 0
+for (d in c(5, 10)) {
+  k <- cohort$dose == d
+  cohort$auc[k] <- rlnorm(sum(k), log(auc_pi$gm[auc_pi$dose == d]), auc_pi$sdlog[auc_pi$dose == d])
+}
+cohort$SEXF <- rbinom(nrow(cohort), 1, 0.447)
+cohort$AGE <- pmin(pmax(rnorm(nrow(cohort), 57.9, 10.4), 18), 85)
+cohort$WT <- lnorm_draw(nrow(cohort), 89.8, 19.3)
+cohort$T_DIAG_DIAB <- pmax(lnorm_draw(nrow(cohort), 8.1, 8.0), 0.1)
+cohort$CREAT <- lnorm_draw(nrow(cohort), 0.9, 0.2)
+cohort$URIC_ACID <- lnorm_draw(nrow(cohort), 5.5, 1.6)
+
+cohort_ev <- merge(cohort, data.frame(time = c(0, 2, 4, 8, 12, 16, 20, 24) * 168))
+cohort_ev <- cohort_ev[order(cohort_ev$id, cohort_ev$time), ]
+cohort_ev$AUC_DAPA <- ifelse(cohort_ev$time == 0, 0, cohort_ev$auc)
+cohort_ev$DOSE_DAPA_MGD <- cohort_ev$dose
+cohort_ev$evid <- 0
+cohort_ev$amt <- 0
+
+vpc <- bind_rows(lapply(names(pd_out), function(s) {
+  o <- as.data.frame(rxSolve(mods[[s]], cohort_ev, keep = "arm", returnType = "data.frame"))
+  data.frame(marker = s, id = o$id, arm = o$arm, week = o$time / 168, value = o[[pd_out[[s]]]])
+}))
+vpc$arm <- factor(vpc$arm, levels = arms$arm)
+vpc_sum <- vpc |>
+  group_by(marker, arm, week) |>
+  summarise(
+    med = median(value), lo = quantile(value, 0.05), hi = quantile(value, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r cohort-plot, fig.height = 6}
+ggplot(vpc_sum, aes(week, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~marker, scales = "free_y") +
+  labs(x = "Week", y = "Individual prediction (median, 90% interval)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+The cohort medians at baseline sit close to the Table 2 means, which checks
+the baseline and covariate terms of each model together:
+
+```{r cohort-baseline}
+bl <- vpc |>
+  filter(week == 0) |>
+  group_by(marker) |>
+  summarise(model_median = median(value), .groups = "drop")
+bl$table2_mean <- c(creatinine = 0.9, fpg = 168.2, hct = 0.423, sbp = 130.8, uacr = NA, uricacid = 5.5)[bl$marker]
+knitr::kable(bl, digits = 3)
+chk_bl <- bl[!is.na(bl$table2_mean), ]
+stopifnot(all(abs(chk_bl$model_median / chk_bl$table2_mean - 1) < 0.1))
+```
+
+UACR has no Table 2 value: the UACR model was fitted only in the 1859
+subjects with baseline microalbuminuria, whose baseline is not tabulated.
+
+# Replicating Figure 3: infections in 24 weeks
+
+The paper estimated the probability of an infection in 24 weeks as the
+predicted number of events divided by the number of subjects, which for a
+subject is the cumulative hazard at week 24. Figure 3 shows it for the typical
+subject by sex and region; the lines below set `T_PREV_EVENT_CLOCK = 0` and
+`N_PREV_EVENT = 0` (no previous event) and `CONMED_ACEI = 0`.
+
+```{r fig3}
+fig3_grid <- expand.grid(
+  SEXF = 0:1, REGION_EUROPE = 0:1,
+  AUC_DAPA = c(0, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
+)
+fig3_grid$id <- seq_len(nrow(fig3_grid))
+fig3_ev <- merge(fig3_grid, data.frame(time = c(0, 24 * 7 * 24)))
+fig3_ev <- fig3_ev[order(fig3_ev$id, fig3_ev$time), ]
+fig3_ev$T_PREV_EVENT_CLOCK <- 0
+fig3_ev$N_PREV_EVENT <- 0
+fig3_ev$CONMED_ACEI <- 0
+fig3_ev$evid <- 0
+fig3_ev$amt <- 0
+
+fig3 <- bind_rows(lapply(c("gti", "uti"), function(s) {
+  o <- as.data.frame(rxSolve(mods[[s]], fig3_ev, keep = c("SEXF", "REGION_EUROPE", "AUC_DAPA"), returnType = "data.frame"))
+  o <- o[o$time > 0, ]
+  data.frame(
+    event = toupper(s), SEXF = o$SEXF, REGION_EUROPE = o$REGION_EUROPE,
+    auc = o$AUC_DAPA, pct = 100 * o$cumhaz
+  )
+}))
+fig3$group <- paste(
+  ifelse(fig3$REGION_EUROPE == 1, "European", "Non-European"),
+  ifelse(fig3$SEXF == 1, "female", "male")
+)
+```
+
+```{r fig3-plot}
+ggplot(fig3, aes(auc, pct, colour = group)) +
+  geom_line() +
+  facet_wrap(~event) +
+  labs(
+    x = "Median predicted AUC0-24 (ng*h/mL)", y = "Expected infections per 100 subjects in 24 weeks",
+    colour = NULL, caption = "Replicates Figure 3 of Koomen 2020"
+  ) +
+  theme_bw()
+```
+
+```{r fig3-compare}
+fig3_pub <- tibble::tribble(
+  ~event, ~group, ~auc, ~published,
+  "GTI", "Non-European female", 600, 12.3,
+  "GTI", "Non-European male", 600, 5.4,
+  "GTI", "European female", 600, 5.0,
+  "GTI", "European male", 600, 2.2,
+  "UTI", "Non-European female", 0, 6.2,
+  "UTI", "Non-European female", 1000, 10.8,
+  "UTI", "European female", 1000, 3.4,
+  "UTI", "Non-European male", 1000, 3.1,
+  "UTI", "European male", 1000, 1.0
+)
+fig3_cmp <- left_join(fig3_pub, fig3, by = c("event", "group", "auc"))
+knitr::kable(
+  fig3_cmp |>
+    select(event, group, auc, published, pct) |>
+    rename("Event" = event, "Group" = group, "AUC0-24 (ng*h/mL)" = auc, "Figure 3 (read, %)" = published, "Model (%)" = pct),
+  digits = 2
+)
+stopifnot(all(abs(fig3_cmp$pct - fig3_cmp$published) < 1))
+gti_peak <- fig3 |>
+  filter(event == "GTI") |>
+  group_by(group) |>
+  summarise(peak_auc = auc[which.max(pct)], .groups = "drop")
+stopifnot(all(gti_peak$peak_auc >= 500 & gti_peak$peak_auc <= 800))
+```
+
+The genital-tract-infection probability peaks between 500 and 800 ng*h/mL in
+every group and then falls, as the paper describes ("appeared to reach a
+maximum around an exposure of 500 ng h/mL"); the fall follows from the
+1e-6 offset inside the Weibull term, because a drug effect that lowers the
+shape pushes the cumulative hazard toward zero. The
+urinary-tract-infection probability still rises at 1000 ng*h/mL.
+
+To use the RTTE models with observed or simulated events, give every record
+the clock time of the subject's most recent previous infection in
+`T_PREV_EVENT_CLOCK` (in hours, 0 before the first) and, for urinary tract
+infections, the number of previous infections in `N_PREV_EVENT`, both carried
+forward from the record after each event.
+
+# Assumptions and deviations
+
+* **Region term of the genital-tract-infection model.** The Supplement 7 code
+  reads `IF(REGION.EQ.3) THEN COV1 = 0 ELSE COV = THETA(4)`, which as printed
+  never applies theta4 (it is stored in an unused `COV`). The estimate has a
+  37% RSE, which it could not have if it did not enter the likelihood, and
+  Figure 3 separates the European and non-European curves by exactly
+  exp(0.9329). The model therefore applies `exp(0.9329)` to the hazard of
+  non-European subjects.
+* **Time unit of the RTTE models.** The PD code converts its clock with
+  `DAYS = TIME/24`, but the RTTE code uses `T` directly with
+  `LAM = BASE/1000`. Only a clock in days reproduces Figure 3 (hours give
+  probabilities several-fold off), so `lam` is the published value per day,
+  divided by 24 for this package's hour clock.
+* **The 1e-6 offset** (`DEL`) of both RTTE hazards is kept. It is part of the
+  fitted model: it bounds the hazard at the start of each interval and is what
+  makes the genital-tract-infection probability fall at high exposure.
+* **Event history.** The source code resets `TP` (time of the previous event)
+  and `SCOUNT` (previous-event counter) for each subject and updates them at
+  each event; the code that updates them is not printed. They enter here as
+  the covariates `T_PREV_EVENT_CLOCK` and `N_PREV_EVENT`, which the user supplies.
+  The Figure 3 replication uses the first-event hazard (no reset), as the
+  paper's expected-count definition implies for low event rates.
+* **No IIV in the RTTE models.** Both codes write `THETA(1)*EXP(ETA(1))` with
+  the comment "ETA = 0 FIX"; the eta is omitted.
+* **Uric acid drug-effect eta.** Supplement 6 writes
+  `EMAX = THETA(2) + ETA(2)`, but Supplemental Table 6 lists only Omega(1,1)
+  and the Results state that no IIV was identified on the uric-acid drug
+  response, so no eta is included.
+* **UACR residual error.** Supplemental Table 5 prints the additive sigma as
+  0.309 with an RSE column of 0.0131. It is read as a variance, like every
+  other sigma in Supplemental Tables 1-6 (the alternative readings of the
+  proportional sigmas, as SDs, would imply residual errors below 1%), giving
+  a log-scale SD of 0.556.
+* **UACR change in Figure 2.** The Figure 2 UACR panel and the 25.7% of
+  maximum effect are reproduced by the percentage change of the modelled
+  natural-log UACR, not of UACR itself; on the natural scale the typical
+  week-24 fall is larger (about 51% with placebo and 60% at 10 mg for the
+  typical subject). The package output `uacr` is the natural-scale ratio.
+* **Fraction of maximum effect.** The paper's percentages use the
+  drug-attributable effect for FPG, haematocrit and serum creatinine but the
+  change from baseline including the placebo term for UACR; the table above
+  uses whichever definition reproduces each published number.
+* **Haematocrit scale.** The model is written in haematocrit percent as
+  published, and `hct` is that value divided by 100 (a volume fraction); the
+  additive residual SD is divided by 100 accordingly.
+* **FPG arm switch.** Supplement 2 selects the baseline by
+  `IF(AMT.EQ.0)`; in a `$PRED` model `AMT` is an ordinary data column holding
+  the randomised dose, so it is carried here as `DOSE_DAPA_MGD`
+  (0 = placebo).
+* **Zero-value covariate guards.** The `IF(DURDIABY.GT.0)`, `IF(Creat.GT.0)`
+  and `IF(BW.GT.0)` guards of the source code are kept, so a value of 0
+  reproduces the source's handling of missing values (for uric acid a 0
+  creatinine or weight doubles the baseline, as coded).
+* **Figure 3 legend.** The colours named in the Figure 3 caption disagree with
+  the figure's own legend; the comparison above follows the legend, whose
+  ordering of the groups matches the model.
+* **Exposure in the virtual cohort.** The cohort draws `AUC_DAPA` from a
+  log-normal fitted to the published 95% intervals rather than from the
+  van der Walt 2013 PK model with each subject's covariates; it illustrates
+  variability only and is not used for the assertions above.
+* **No NCA.** None of the eight models carries a drug concentration, so a
+  PKNCA comparison does not apply; the checks above are against the paper's
+  reported exposure-response values and figures.

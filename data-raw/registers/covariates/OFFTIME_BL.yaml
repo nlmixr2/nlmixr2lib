@@ -1,0 +1,35 @@
+names:
+- OFFTIME_BL
+type: continuous
+scope: specific
+units: hr
+description: 'Per-subject baseline daily OFF time, i.e. the absolute number of awake
+  hours per day spent in the OFF state (the state of reduced levodopa benefit, with
+  re-emergent motor symptoms) before treatment. Recorded from patient diaries in Parkinson
+  disease trials of adjunctive therapy in patients with levodopa-related motor response
+  complications. Time-fixed per subject. Units: hours per day.'
+source_aliases:
+- alias: BOFF
+  note: '`BOFF` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*(BOFF/6.3)^theta13`).'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: 'Reference: enters as the normalised power term `(OFFTIME_BL / 6.3)^exponent`.
+  The normalising constant 6.3 is the cohort median (Knebel 2012 Table I: mean 6.39,
+  median 6.3, range 0.25-17.8 hr). Specific scope. Member of the `<MARKER>_BL` baseline
+  family (`HAERATE_BL`, `PLAQUE_BL`, `BMD_BL`, `QTC_BL`, `HGB_BL`, `GLN_BL`, `FERRITIN_BL`,
+  `TRACP5B_BL`, `PKK_BL`, `INS_BL`); `HAERATE_BL` is the closest analogue, being likewise
+  a baseline clinical-event burden rather than a laboratory value. Distinct from the
+  *endpoint* of the founding model, which is the PERCENTAGE of awake time spent OFF
+  rather than an absolute number of hours; the two are related through each subject''s
+  awake-time denominator, which Knebel 2012 does not report, so this covariate cannot
+  be derived from the endpoint or vice versa. Note the resulting asymmetry in the
+  founding model: `OFFTIME_BL` is a covariate on EmaxP and EmaxI while the baseline
+  of the endpoint itself is the structural parameter E0, and Knebel 2012 observed
+  its strongest graphical covariate signal between the E0 random effect and baseline
+  OFF time yet did not enter the covariate on E0. A model covarying on baseline ON
+  time, or on baseline OFF time expressed as a percentage rather than in hours, should
+  register a sibling canonical rather than overload this name. The baseline-ON-time
+  sibling this note anticipated is now registered as `ONTIME_BL`, immediately below.'
+gloss: canonical for baseline daily OFF time in Parkinson disease
+section: Disease severity scores

@@ -1,0 +1,454 @@
+---
+title: "Clopidogrel in hemodialysis patients (Grafeneder 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clopidogrel in hemodialysis patients (Grafeneder 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Grafeneder_2024_clopidogrel"))$reference`
+* Article: <https://doi.org/10.1016/j.ekir.2024.07.029>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11489422/>
+
+Grafeneder 2024 developed a joint population PK model describing oral
+clopidogrel and its active metabolite (CAM, the H4 thiol) simultaneously in
+chronic hemodialysis patients (HDPs) and healthy volunteers (HVs). The
+distinguishing clinical finding is that maintenance hemodialysis lowers total
+clopidogrel clearance -- and therefore the formation rate of the active
+metabolite -- by 82.7%, so HDPs reach higher parent concentrations but a lower
+peak of the pharmacologically active metabolite.
+
+```{r description}
+cat(strwrap(rxode2::rxode2(readModelDb("Grafeneder_2024_clopidogrel"))$description, 78), sep = "\n")
+```
+
+## Structure
+
+The model is a first-order absorption (with lag) into a hepatic first-pass
+compartment (`liver`), a two-compartment disposition for clopidogrel
+(`central` + `peripheral1`), and a one-compartment disposition for the active
+metabolite (`central_h4`). The hepatic volume is set equal to the central
+volume. Clopidogrel's only elimination is the total metabolic clearance
+`CLCLO` out of the liver; a fixed fraction `fm = 0.125` of that flux forms the
+active metabolite and the remaining 0.875 leaves as unmeasured other
+metabolites.
+
+A load-bearing consequence of the authors' choice to fit in **molar units**
+(doses and concentrations converted by molecular weight before modeling) is
+that no molecular-weight scaling appears in the formation step: one mole of
+clopidogrel yields one mole of metabolite, so the formation flux is simply
+`fm * CLCLO / VH * liver`. The packaged model therefore works in nmol (amounts)
+and nM (concentrations); the conversions to the ng/mL reported in the paper's
+tables are applied in this vignette.
+
+```{r molar-constants}
+# Molecular weights used by the authors for the molar conversion
+# (Jung 2024 supplement, the companion first-pass clopidogrel model, reports the
+# same values: clopidogrel 321.82, active-metabolite H4 thiol 355.83 g/mol).
+MW_CLO <- 321.82
+MW_CAM <- 355.83
+
+# ng/mL = nM * MW / 1000
+nM_to_ng_mL <- function(c_nM, mw) c_nM * mw / 1000
+
+# A 75 mg clopidogrel dose in nmol.
+dose_mg <- 75
+dose_nmol <- dose_mg / MW_CLO * 1e6
+round(dose_nmol)
+```
+
+# Population
+
+The study enrolled two groups at two centers in Vienna, Austria: 16 healthy
+volunteers with normal renal function (one later excluded as a screen failure)
+and 17 patients on chronic maintenance intermittent hemodialysis receiving
+clopidogrel 75 mg once daily. HDPs were older (median 65 vs 56 years) and had
+markedly higher inflammation markers (interleukin-6 13.6 vs 1.8 pg/mL). ESRD
+etiologies among HDPs were diabetic nephropathy (35%), vascular nephropathy
+(18%), glomerulonephritis (12%), ADPKD (6%) and other causes (29%), with a
+median dialysis vintage of 2 years.
+
+HVs received a 300 mg loading dose on day 1 followed by 75 mg once daily for six
+days, with the day-7 dose sampled at the study ward; HDPs took their usual 75 mg
+dose under observation. Plasma clopidogrel and CAM were sampled at predose and
+15 and 30 min and 1, 2, 3 and 4 h after the dose. All participants also received
+40 mg intravenous pantoprazole as a second CYP2C19 probe, which was analyzed by
+non-compartmental analysis only and is not part of this PK model.
+
+Body weight (via fixed-exponent allometric scaling) and CYP2C19 genotype were
+screened as covariates but not retained; hemodialysis status is the only
+covariate in the final model. The screened-but-excluded covariates are recorded
+in the model file's `covariatesDataExcluded` metadata, and the full population
+description is available programmatically via
+`readModelDb("Grafeneder_2024_clopidogrel")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its location in
+supplement Table S1 ("Parameter estimates of the final population
+pharmacokinetic model"). The table below collects them for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | ka = 2.40 h^-1 | Table S1 ka (%RSE 13.5) |
+| `ltlag` | Tlag = 0.122 h | Table S1 Tlag (%RSE 11.0) |
+| `lcl` | CLCLO,HV = 18,100 L/h | Table S1 CLCLO,HV (%RSE 17.6) |
+| `e_hemodial_cl` | COV_CLCLO,HD = -0.827 | Table S1 (%RSE 5.3); footnote CLCLO = CLCLO,HV * (1 + COV * HD) |
+| `lvc` | VC,CLO = VH,CLO = 1,930 L | Table S1 (%RSE 19.7); VH set equal to Vc |
+| `lvp` | VP,CLO = 5,560 L | Table S1 (%RSE 13.2) |
+| `lq_liver` | Qc = 4,370 L/h | Table S1 (liver <-> central) (%RSE 14.1) |
+| `lq` | Qp = 3,090 L/h | Table S1 (central <-> peripheral) (%RSE 13.4) |
+| `logitfm` | fm = 0.125, fixed | Table S1 "0.125 FIX"; logit(0.125) = -1.94591 |
+| `lcl_h4` | CLCAM = 332 L/h | Table S1 (%RSE 12.8) |
+| `lvc_h4` | VCAM = 89.9 L | Table S1 (%RSE 20.6) |
+| `etalcl` | IIV CLCLO = 86.3% CV | Table S1; omega^2 = log(1 + CV^2) = 0.556622 |
+| `etalvc` | IIV VC,CLO = 98.9% CV | Table S1; omega^2 = 0.682147 |
+| `etalogitfm` | IIV_fm = 137.3% CV | Table S1; omega^2 = 1.059570 (logit scale) |
+| `propSd` | RUVprop,CLO = 43.9% | Table S1 (%RSE 7.2) |
+| `addSd` | RUVadd,CLO = 0.306 nM | Table S1 (%RSE 15.3) |
+| `propSd_h4` | RUVprop,CAM = 49.7% | Table S1 (%RSE 7.0) |
+| CV% -> variance | `omega^2 = log((CV/100)^2 + 1)` | Table S1 footnote: CV% = sqrt(exp(omega^2) - 1) * 100% |
+| ODE topology (depot -> liver -> central/peripheral; liver -> CAM) | n/a | Supplement Methods "Population pharmacokinetic modelling" |
+
+# Structural identity: metabolite exposure is clearance-independent
+
+Because clopidogrel's only exit is the hepatic metabolic clearance, the entire
+absorbed molar dose is eventually metabolized, and a fixed molar fraction `fm`
+of it becomes the active metabolite. The total molar amount of CAM formed is
+therefore exactly `fm * Dose`, independent of how fast the parent is cleared.
+Dividing by the metabolite clearance gives a closed form for the metabolite's
+total exposure that does **not** depend on the hemodialysis covariate:
+
+$$\mathrm{AUC}_{0-\infty}^{\mathrm{CAM}} = \frac{f_m \cdot \mathrm{Dose}}{\mathrm{CL}_{\mathrm{CAM}}}.$$
+
+This is the structural reason the paper found that "AUClast_CAM did not
+significantly differ between the 2 groups" even though parent exposure differed
+3.3-fold. The identity is checked against the numerically integrated ODE below.
+
+```{r cam-auc-identity}
+mod <- readModelDb("Grafeneder_2024_clopidogrel")
+
+fm_typ <- 0.125
+cl_cam <- 332 # L/h
+
+# Closed-form molar CAM AUC0-inf (nmol*h/L = nM*h), single 75 mg dose.
+auc_cam_closed <- fm_typ * dose_nmol / cl_cam
+
+# Numerically integrate the typical-value ODE (no random effects) for both
+# groups over a long window; the metabolite is fully eliminated well inside it.
+grid_long <- sort(unique(c(seq(0, 12, by = 0.02), seq(12.5, 72, by = 0.5))))
+
+solve_typ <- function(hd) {
+  # Observations carry a single dvid and no cmt: both model outputs (Cc, Cc_h4)
+  # are returned as columns at each observation time. Observing on an ODE state
+  # name (cmt = "central") is rejected here because the model's error-defined
+  # outputs are themselves the observation compartments.
+  ev <- bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = dose_nmol, evid = 1L,
+                   cmt = "depot", dvid = NA_integer_),
+    tibble::tibble(id = 1L, time = grid_long, amt = NA_real_, evid = 0L,
+                   cmt = NA_character_, dvid = 1L)
+  ) |>
+    mutate(RRT_HEMODIAL_STATUS = hd) |>
+    arrange(time)
+  rxode2::rxSolve(mod, events = ev, omega = NA, sigma = NA,
+                  returnType = "data.frame", addDosing = FALSE) |>
+    arrange(time)
+}
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+typ_hv  <- solve_typ(0L)
+typ_hdp <- solve_typ(1L)
+
+auc_cam_ode <- c(
+  HV  = trap(typ_hv$time,  typ_hv$Cc_h4),
+  HDP = trap(typ_hdp$time, typ_hdp$Cc_h4)
+)
+
+tibble::tibble(
+  quantity = c("Closed form fm*Dose/CL_CAM",
+               "ODE integration (HV)", "ODE integration (HDP)"),
+  value_nM_h = round(c(auc_cam_closed, auc_cam_ode[["HV"]], auc_cam_ode[["HDP"]]), 1)
+) |>
+  dplyr::rename("Quantity" = quantity, "CAM AUC0-inf (nM*h)" = value_nM_h) |>
+  knitr::kable(caption = "Active-metabolite exposure is clearance- (and dialysis-) independent.")
+
+# The closed form and both numerically integrated AUCs agree, and HV = HDP.
+stopifnot(
+  abs(auc_cam_ode[["HV"]]  - auc_cam_closed) / auc_cam_closed < 0.01,
+  abs(auc_cam_ode[["HDP"]] - auc_cam_closed) / auc_cam_closed < 0.01,
+  abs(auc_cam_ode[["HV"]]  - auc_cam_ode[["HDP"]]) / auc_cam_ode[["HV"]] < 0.01
+)
+```
+
+The parent, by contrast, is cleared 82.7% more slowly in HDPs, so its exposure
+rises. The typical-value parent AUC and peak reproduce the direction of the
+paper's findings (Cmax and AUC of the prodrug 3.3-fold higher in HDPs):
+
+```{r parent-direction}
+auc_clo <- c(
+  HV  = trap(typ_hv$time,  typ_hv$Cc),
+  HDP = trap(typ_hdp$time, typ_hdp$Cc)
+)
+cmax_clo <- c(HV = max(typ_hv$Cc), HDP = max(typ_hdp$Cc))
+cmax_cam <- c(HV = max(typ_hv$Cc_h4), HDP = max(typ_hdp$Cc_h4))
+
+tibble::tibble(
+  quantity = c("Parent AUC0-72 ratio HDP/HV",
+               "Parent Cmax ratio HDP/HV",
+               "Metabolite Cmax ratio HDP/HV"),
+  model = round(c(auc_clo[["HDP"]] / auc_clo[["HV"]],
+                  cmax_clo[["HDP"]] / cmax_clo[["HV"]],
+                  cmax_cam[["HDP"]] / cmax_cam[["HV"]]), 2),
+  paper_direction = c("> 1 (3.3-fold higher)",
+                      "> 1 (3.3-fold higher)",
+                      "< 1 (51% lower)")
+) |>
+  dplyr::rename("Quantity" = quantity, "Model (typical value)" = model,
+                "Paper (Table 2)" = paper_direction) |>
+  knitr::kable(caption = "Typical-value exposure ratios reproduce the paper's qualitative findings.")
+
+stopifnot(
+  auc_clo[["HDP"]]  > auc_clo[["HV"]],   # lower clearance -> higher parent exposure
+  cmax_clo[["HDP"]] > cmax_clo[["HV"]],
+  cmax_cam[["HDP"]] < cmax_cam[["HV"]]    # slower formation -> lower active-metabolite peak
+)
+```
+
+# Virtual cohort
+
+Original subject-level data are not public, so the simulation uses two virtual
+arms -- HV and HDP -- of 100 subjects each (well inside the 200-per-arm cap),
+differing only in the hemodialysis covariate. Each subject receives 75 mg once
+daily to steady state; the last dosing interval is sampled on the study's
+0-4 h schedule plus a denser grid for the concentration-time figures.
+
+```{r cohort}
+set.seed(20241021)
+n_arm <- 100L
+
+last_dose <- 216 # 10th daily dose (addl = 9, ii = 24)
+sched_nca <- last_dose + c(0, 0.25, 0.5, 1, 2, 3, 4)
+grid_fig <- last_dose + sort(unique(c(seq(0, 4, by = 0.1), 5, 6, 8, 12, 24)))
+obs_times <- sort(unique(c(sched_nca, grid_fig)))
+
+make_arm <- function(hd, id_offset, label) {
+  subj <- tibble::tibble(id = id_offset + seq_len(n_arm))
+  bind_rows(
+    subj |> mutate(time = 0, amt = dose_nmol, evid = 1L, ii = 24, addl = 9L,
+                   cmt = "depot", dvid = NA_integer_),
+    # One observation row per time; both Cc and Cc_h4 are returned as columns.
+    tidyr::crossing(subj, time = obs_times) |>
+      mutate(amt = NA_real_, evid = 0L, ii = 0, addl = 0L,
+             cmt = NA_character_, dvid = 1L)
+  ) |>
+    mutate(RRT_HEMODIAL_STATUS = hd, group = label) |>
+    arrange(id, time)
+}
+
+events <- bind_rows(
+  make_arm(0L,   0L, "HV"),
+  make_arm(1L, 100L, "HDP")
+)
+stopifnot(dplyr::n_distinct(events$id) == 2L * n_arm)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("group"),
+  returnType = "data.frame",
+  addDosing = FALSE
+) |>
+  mutate(
+    t_rel = time - last_dose,
+    # ng/mL for comparison with the paper's tables and figures.
+    clo_ng_mL = nM_to_ng_mL(Cc, MW_CLO),
+    cam_ng_mL = nM_to_ng_mL(Cc_h4, MW_CAM)
+  )
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_h4))
+```
+
+# Replicate published figures
+
+## Figure 1 -- concentration-time profiles by group
+
+Figure 1 of Grafeneder 2024 shows the median and interquartile range of
+clopidogrel (panel a) and its active metabolite (panel b) over time, by group.
+The panels below reproduce that layout over the sampled 0-4 h window, in the
+paper's ng/mL units.
+
+```{r figure-1, fig.height = 6}
+prof <- sim |>
+  filter(t_rel >= 0, t_rel <= 4) |>
+  select(group, t_rel, Clopidogrel = clo_ng_mL, `Active metabolite (CAM)` = cam_ng_mL) |>
+  tidyr::pivot_longer(c(Clopidogrel, `Active metabolite (CAM)`),
+                      names_to = "analyte", values_to = "conc") |>
+  group_by(analyte, group, t_rel) |>
+  summarise(
+    med = median(conc),
+    lo = quantile(conc, 0.25),
+    hi = quantile(conc, 0.75),
+    .groups = "drop"
+  )
+
+ggplot(prof, aes(t_rel, med, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Group", fill = "Group",
+    title = "Figure 1 - simulated concentration-time profiles",
+    caption = paste("Replicates Figure 1 of Grafeneder 2024. Median and",
+                    "interquartile range by group.")
+  ) +
+  theme_bw()
+```
+
+The parent profile sits higher in HDPs (reduced clearance) while the active
+metabolite peaks lower in HDPs (reduced formation rate), reproducing the central
+clinical finding of the paper.
+
+# PKNCA validation
+
+NCA is run on the study's 0-4 h sampling schedule (relative to the last dose),
+separately for each analyte and group, on the molar concentrations; the
+resulting `cmax` is converted to ng/mL for comparison with Table 2. The paper
+reports medians, so per-subject NCA values are summarized with the median.
+
+```{r pknca}
+nca_long <- sim |>
+  filter(time %in% sched_nca) |>
+  transmute(
+    id, group, time = t_rel,
+    Clopidogrel = Cc,
+    CAM = Cc_h4
+  ) |>
+  tidyr::pivot_longer(c(Clopidogrel, CAM), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(conc))
+
+# Guarantee a time = 0 record per profile (pre-dose concentration ~ 0 after a
+# full dosing interval; use the interval-start value already present at t_rel 0).
+stopifnot(all(c(0) %in% nca_long$time))
+
+run_nca <- function(which_analyte) {
+  cdat <- nca_long |> filter(analyte == which_analyte)
+  ddat <- cdat |> distinct(id, group) |> mutate(time = 0, amt = dose_nmol)
+  conc_obj <- PKNCA::PKNCAconc(cdat, conc ~ time | group + id)
+  dose_obj <- PKNCA::PKNCAdose(ddat, amt ~ time | group + id)
+  intervals <- data.frame(start = 0, end = 4, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_clo <- run_nca("Clopidogrel")
+nca_cam <- run_nca("CAM")
+```
+
+## Comparison against published Cmax (Table 2)
+
+```{r nca-compare}
+cmax_by_group <- function(res, mw) {
+  as.data.frame(res$result) |>
+    filter(PPTESTCD == "cmax", is.finite(PPORRES)) |>
+    group_by(group) |>
+    summarise(cmax_nM = median(PPORRES), .groups = "drop") |>
+    mutate(cmax_ng_mL = round(nM_to_ng_mL(cmax_nM, mw), 1))
+}
+
+sim_cmax <- bind_rows(
+  cmax_by_group(nca_clo, MW_CLO) |> mutate(analyte = "Clopidogrel Cmax (ng/mL)"),
+  cmax_by_group(nca_cam, MW_CAM) |> mutate(analyte = "CAM Cmax (ng/mL)")
+)
+
+published <- tribble(
+  ~analyte,                    ~group, ~paper_median,
+  "Clopidogrel Cmax (ng/mL)",  "HV",   2.3,
+  "Clopidogrel Cmax (ng/mL)",  "HDP",  7.7,
+  "CAM Cmax (ng/mL)",          "HV",   24.7,
+  "CAM Cmax (ng/mL)",          "HDP",  12.2
+)
+
+sim_cmax |>
+  select(analyte, group, simulated = cmax_ng_mL) |>
+  left_join(published, by = c("analyte", "group")) |>
+  mutate(pct_diff = round(100 * (simulated - paper_median) / paper_median, 1)) |>
+  arrange(analyte, group) |>
+  dplyr::rename("NCA parameter" = analyte, "Group" = group,
+                "Simulated median" = simulated, "Paper median (Table 2)" = paper_median,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(caption = "Simulated vs published median Cmax by group (Grafeneder 2024 Table 2).")
+```
+
+The simulation reproduces both the ordering (parent higher in HDPs, active
+metabolite lower in HDPs) and the approximate magnitude of the four published
+median Cmax values from a model built entirely from the printed parameter
+estimates; no value was tuned. The structural checks that must hold exactly --
+the dialysis-independence of metabolite AUC and the direction of every
+group contrast -- are asserted above.
+
+```{r nca-direction-assert}
+clo <- sim_cmax |> filter(analyte == "Clopidogrel Cmax (ng/mL)")
+cam <- sim_cmax |> filter(analyte == "CAM Cmax (ng/mL)")
+stopifnot(
+  clo$cmax_ng_mL[clo$group == "HDP"] > clo$cmax_ng_mL[clo$group == "HV"],
+  cam$cmax_ng_mL[cam$group == "HDP"] < cam$cmax_ng_mL[cam$group == "HV"]
+)
+```
+
+# Assumptions and deviations
+
+- **Molar units.** The authors converted doses and concentrations to molar
+  quantities before fitting (supplement Methods), so the packaged model is in
+  nmol / nM. This is the faithful reproduction: no molecular-weight scaling
+  appears in the metabolite-formation step, and the additive residual error
+  (0.306 nM) is on the native molar scale. Conversions to the ng/mL of the
+  paper's tables use clopidogrel 321.82 and active-metabolite (H4) 355.83 g/mol,
+  the molecular weights reported in the companion first-pass clopidogrel model
+  (Jung 2024). Dosing 75 "mg" against this model means 75 nmol; the vignette
+  converts the 75 mg clinical dose to nmol explicitly.
+- **CV% to variance.** Supplement Table S1 states the CV% is
+  `sqrt(exp(omega^2) - 1) * 100%`, so all IIV variances are back-calculated as
+  `omega^2 = log((CV/100)^2 + 1)`. The fm variability is applied on the logit
+  scale (the scale on which individual fm is constrained to (0, 1)), using the
+  same conversion.
+- **fm fixed at 0.125.** The population fraction forming the active metabolite
+  was fixed for identifiability (Table S1 "0.125 FIX"), with only its between
+  subject variability estimated. The remaining 0.875 of the hepatic metabolic
+  flux is unmeasured "other metabolites" and is not carried as a state.
+- **Hemodialysis as the only covariate.** Separate clearances by CYP2C19
+  genotype were not supported, and allometric weight scaling did not improve the
+  fit; both are documented in `covariatesDataExcluded`. The genotype imbalance
+  between groups makes the 82.7% clearance reduction a conservative estimate
+  (paper Discussion).
+- **Steady-state simulation.** Subjects are dosed 75 mg daily to steady state
+  and the last interval is sampled on the study's 0-4 h schedule. Clopidogrel's
+  short half-life means accumulation is minimal, so single-dose and
+  steady-state peaks are nearly identical; steady state is used to match the
+  chronic dosing of both cohorts.
+- **Pantoprazole and platelet endpoints excluded.** The 40 mg IV pantoprazole
+  probe was analyzed by NCA only (no population model), and the platelet
+  aggregation endpoints (ADP-induced Multiplate, VASP PRI) were compared
+  statistically rather than modeled. Neither is part of this PK model.
+- **No non-paper-derived parameter values.** Every `ini()` value comes from
+  supplement Table S1; the molecular weights used only for unit conversion in
+  this vignette are stated above and are not model parameters.
+```

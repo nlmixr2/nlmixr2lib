@@ -1,0 +1,25 @@
+names:
+- T_DOSECHANGE
+type: continuous
+scope: general
+units: h
+description: Time elapsed since the subject's daily (per-administration) dose level
+  last changed -- an up-titration step, a dose reduction, the first dose, a skipped
+  day and the resumption after it -- on the nominal schedule. Resets to 0 on the day
+  the level changes and does not reset at each administration while the level is unchanged.
+  Drives tolerance to a dose-dependent adverse effect that builds up within a titration
+  step and is lost when the dose steps up.
+example_models: Yu_2024_cotadutide.R
+notes: 'Reference: enters as a continuous regressor; a paper whose slope is per day
+  divides by 24 at the call site. Member of the `T_<event>` family, carried in hours
+  like `T_FIRSTDOSE` and `T_LASTDOSE`. Distinct from `T_LASTDOSE` (time since the
+  most recent administration, which resets at every dose) and `T_FIRSTDOSE` (treatment-course
+  clock, never resets). rxode2 cannot derive it from dosing records, because "the
+  level changed" compares successive dose amounts; build it in the event table from
+  the dose schedule. Whether a skipped day and the resumption reset the clock follows
+  the source: in the Yu 2024 control stream the reset fires on any change of the record''s
+  dose value, so both do, although its Methods text describes the clock as the time
+  since the last dose *escalation*. A model fitted with an escalation-only clock should
+  still use this column and say so in `covariateData[[T_DOSECHANGE]]$notes`.'
+gloss: canonical for time since the most recent change of the dose level
+section: Occasion / period (IOV)

@@ -1,0 +1,14 @@
+names:
+- ocsdosecfb
+role: 'Percent change from baseline in the mean daily oral corticosteroid dose (prednisone-equivalent),
+  `100 * (dose - dose_0) / dose_0`, used as the steroid-sparing efficacy endpoint.
+  **Sign convention: NEGATIVE for improvement** (less steroid needed). Algebraic output
+  in the founding model (no ODE state).'
+example_models: Walker_2023_efzofitimod_ocs.R
+notes: Formed by the `<state>cfb` change-from-baseline convention (see `bcvacfb`);
+  like `crcfb` it is a PERCENT change, so a model of the absolute change in mg/day
+  should register a sibling rather than overload this name. The averaging window is
+  model-specific and goes in each model's description. The base state `ocsdose` is
+  not registered.
+gloss: canonical percent change from baseline in daily oral corticosteroid dose output
+section: Paper-specific PD-endpoint output states

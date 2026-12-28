@@ -1,0 +1,18 @@
+names:
+- STUDY_CHEN2021
+type: binary
+scope: specific
+units: (binary)
+description: 1 = atezolizumab calibration dataset (Chen 2021, Theranostics 11:3392;
+  'study 2' of Supplementary Table S1); 0 = otherwise. NSCLC xenograft-bearing mice
+  given 10 mg/kg atezolizumab intraperitoneally every 4 days), 'study 2' of Dogra
+  2024 Supplementary Table S1;
+reference_category: 0 (anti-miR-155 / cisplatin dataset of Van Roosbroeck 2017, 'study
+  1') 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless
+  `STUDY_WANG2018 = 1`).
+example_models: Dogra_2024_antimir155_mouse_qsp.R
+notes: Selects the study-2 tumor growth rate (0.21/week) and TAM recruitment rate
+  (0.086 cm^3/week). Auto-approved member of the `STUDY_<id>` family. Mutually exclusive
+  with `STUDY_WANG2018`.
+gloss: canonical for atezolizumab calibration data set (Chen 2021)
+section: Formulation / assay / study
