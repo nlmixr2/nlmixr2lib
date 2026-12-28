@@ -1,0 +1,471 @@
+---
+title: "DSM265 (McCarthy 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DSM265 (McCarthy 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("McCarthy_2017_dsm265"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Lancet Infect Dis 2017;17(6):626-635](https://doi.org/10.1016/S1473-3099(17)30171-8)
+* Open-access archive: [PMC5446412](https://pmc.ncbi.nlm.nih.gov/articles/PMC5446412/) (includes the peer-reviewed supplementary appendix with population PK methods on p. 15, Table S12 on p. 28, and Figure S2 on p. 29)
+
+# Population
+
+McCarthy et al. (2017) conducted a two-part first-in-human study of the
+long-acting plasmodial dihydroorotate dehydrogenase (DHODH) inhibitor DSM265
+at Q-Pharm (Brisbane, QLD, Australia). Part 1 was a double-blind, randomised,
+placebo-controlled single ascending dose study (25-1200 mg oral suspension,
+n = 73 enrolled: n = 55 DSM265, n = 18 placebo) in healthy adults aged
+18-55 years. All enrolled participants were male. Across the Part 1 DSM265
+group (n = 55; Table 1), mean (SD) age was 26.1 (6.8) years, height was
+177.9 (6.4) cm, body weight was 78.7 (11.1) kg, and BMI was 24.8 (3.0) kg/m^2;
+self-reported race was 85% White (47/55), 11% Asian (6/55), and 4% Black
+African (2/55).
+
+The population plasma pharmacokinetic model was developed in NONMEM (FOCEI;
+Appendix p. 15) using fasted single-dose data from the 25 mg to 800 mg cohorts
+in Part 1 (n = 44; Results p. 631). The 1200 mg cohort and the 250 mg fed
+crossover arm were not included in the population PK model fit. Part 2 was an
+induced blood-stage malaria (IBSM) challenge study (n = 7 DSM265 150 mg, n = 2
+mefloquine 10 mg/kg) used to estimate the blood minimum inhibitory
+concentration (MIC; median 1040 ng/mL, range 552-1500 ng/mL) and to predict a
+single efficacious dose (340 mg) via simulation from the Part 1 population PK
+model using the measured blood-to-plasma proportionality coefficient of 0.52
+(95% CI 0.51-0.53).
+
+The same population metadata is available programmatically via
+`rxode2::rxode(readModelDb("McCarthy_2017_dsm265"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/McCarthy_2017_dsm265.R`. The table below
+collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` | `log(7.68)` L | Appendix Table S12, p. 28: `V (L)` = 7.68 (SE 2.74, RSE 35.7%) |
+| `lcl` | `log(0.24)` L/h | Appendix Table S12, p. 28: `CL (L/h)` = 0.24 (SE 0.04, RSE 15.1%) |
+| `ld1` | `log(1.84)` h | Appendix Table S12, p. 28: `D1 (h) (<=250 mg)` = 1.84 (SE 0.17, RSE 9.1%) |
+| `e_dosehigh_d1` | `log(3.51 / 1.84)` | Appendix Table S12, p. 28: `D1 (h) (>=400 mg)` = 3.51 (SE 0.46, RSE 13.0%) vs 1.84 h |
+| `lvp` | `log(23.4)` L | Appendix Table S12, p. 28: `V2 (L)` = 23.4 (SE 6.49, RSE 27.7%) |
+| `lq` | `log(11.8)` L/h | Appendix Table S12, p. 28: `CL2 (L/h)` = 11.8 (SE 6.50, RSE 55.1%) |
+| `lfcentral` | `fixed(log(1))` | Appendix Table S12, p. 28: reference relative bioavailability = 1 for doses <= 250 mg |
+| `e_dose400_fcentral` | `0.87` | Appendix Table S12, p. 28: `F1 (400 mg)` = 0.87 (SE 0.98, RSE 112.5%) |
+| `e_dose600_fcentral` | `0.75` | Appendix Table S12, p. 28: `F1 (600 mg)` = 0.75 (SE 0.13, RSE 16.8%) |
+| `e_dose800_fcentral` | `0.62` | Appendix Table S12, p. 28: `F1 (800 mg)` = 0.62 (SE 0.10, RSE 16.7%) |
+| `etalvc` | `0.4140` | Appendix Table S12, p. 28: ETA `V (L)` = 0.4140 (SE 0.3510, RSE 84.8%) |
+| `etalcl` | `0.0447` | Appendix Table S12, p. 28: ETA `CL (L/h)` = 0.0447 (SE 0.1480, RSE 331.1%) |
+| `etalfcentral` | `0.0410` | Appendix Table S12, p. 28: ETA `F1` = 0.0410 (SE 0.0434, RSE 105.9%) |
+| `etalvp` | `0.1440` | Appendix Table S12, p. 28: ETA printed as `V3 (L/h)` = 0.1440 (SE 0.0874, RSE 60.7%); peripheral volume `V2` in the 2-cmt model (see Assumptions and deviations) |
+| `propSd` | `sqrt(0.0296)` (0.1720) | Appendix Table S12, p. 28: sigma `Proportional error (CV%)` = 0.0296 (SE 0.0041, RSE 13.7%), NONMEM variance -> SD = 0.1720 |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear ODEs | Results p. 631; Appendix p. 15, Table S12 p. 28 |
+| `dur(central) <- d1` | Zero-order absorption into `central` | Results p. 631; Appendix Table S12 p. 28 (`D1`, doses administered with `rate = -2`) |
+| `f(central) <- fcentral` | Dose-dependent relative bioavailability | Results p. 631; Appendix Table S12 p. 28 (`F1`) |
+| `Cc <- central / vc * 1000` | Plasma concentration in ng/mL (`mg/L * 1000`) | Table 3, Figure 2, Appendix Table S12, Figure S2 (all plasma concentrations in ng/mL) |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. The model has no
+demographic covariates; dose-level dependence on absorption duration (`D1`) and
+relative bioavailability (`F1`) is read directly from the administered central
+dose amount via `podo(central)`. We simulate 80 virtual participants per fasted
+single-dose cohort across the seven cohorts included in the population PK model
+(25, 75, 150, 250, 400, 600, and 800 mg; 560 total participants) on the
+protocol nominal PK sampling schedule (0, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 96,
+144, 216, 312, and 480 h, plus 168 h to report `C168h`).
+
+```{r cohort}
+set.seed(201706)
+
+doses_mg <- c(25, 75, 150, 250, 400, 600, 800)
+dose_levels <- paste0(doses_mg, " mg")
+
+# Protocol nominal PK sampling grid (Methods p. 628) plus 168 h for C168h
+obs_times <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 96, 144, 168, 216, 312, 480)
+
+make_cohort <- function(n, dose_mg, id_offset = 0L, times = obs_times) {
+  ids <- id_offset + seq_len(n)
+  trt <- paste0(dose_mg, " mg")
+  dose_rows <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = dose_mg,
+    rate      = -2,
+    evid      = 1L,
+    cmt       = "central",
+    treatment = trt,
+    dose_mg   = dose_mg
+  )
+  obs_rows <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt       = 0,
+      rate      = 0,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = trt,
+      dose_mg   = dose_mg
+    )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 80L
+events <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  make_cohort(
+    n         = n_per_arm,
+    dose_mg   = doses_mg[[i]],
+    id_offset = (i - 1L) * n_per_arm
+  )
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_levels))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run a stochastic simulation across the seven modeled cohorts to reproduce
+the geometric mean profiles (Figure 2), the dose-stratified visual predictive
+check (Appendix Figure S2), and the Table 3 non-compartmental analysis. We also
+run a deterministic typical-value simulation (`rxode2::zeroRe()`) including the
+340 mg dose that the paper predicted would maintain DSM265 blood concentration
+above the maximum estimated MIC (1500 ng/mL) for 7 days (168 h).
+
+```{r simulate}
+mod <- readModelDb("McCarthy_2017_dsm265")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "dose_mg")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = dose_levels))
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value simulation (including 340 mg efficacious dose)
+mod_typical <- rxode2::rxode(mod) |> rxode2::zeroRe()
+typ_doses <- c(doses_mg, 340)
+typ_times <- sort(unique(c(obs_times, 1.84, 3.51)))
+events_typ <- dplyr::bind_rows(lapply(seq_along(typ_doses), function(i) {
+  make_cohort(
+    n         = 1L,
+    dose_mg   = typ_doses[[i]],
+    id_offset = (i - 1L),
+    times     = typ_times
+  )
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ,
+  keep   = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2: Geometric mean plasma concentration-time profiles
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of McCarthy et al. (2017): geometric mean DSM265 plasma
+# concentration vs time across fasted single-dose cohorts (25-800 mg).
+fig2_dat <- sim |>
+  dplyr::filter(time >= 0.5, !is.na(Cc)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(Cc))),
+    gsd   = exp(stats::sd(log(Cc))),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig2_dat, ggplot2::aes(x = time, y = gmean, colour = treatment)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::scale_y_log10(
+    breaks = c(10, 100, 1000, 10000, 100000),
+    labels = scales::comma
+  ) +
+  ggplot2::coord_cartesian(ylim = c(10, 100000)) +
+  ggplot2::labs(
+    x       = "Time post-dose (h)",
+    y       = "DSM265 plasma concentration (ng/mL)",
+    colour  = "DSM265 dose",
+    title   = "Figure 2 - Simulated geometric mean plasma DSM265 profiles (fasted)",
+    caption = "Replicates Figure 2 of McCarthy et al. (2017) for the seven popPK-modeled dose cohorts (25-800 mg)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Appendix Figure S2: Visual predictive check by dose cohort
+
+Appendix Figure S2 displays the median (solid line) and 2.5th to 97.5th
+percentile prediction band (shaded region) of simulated plasma concentrations
+over 0-144 h by dosing cohort. We plot the model's simulated observations
+(`sim`, which include both between-subject variability and proportional
+residual error `propSd = 0.1720`).
+
+```{r figure-s2, fig.width = 7.5, fig.height = 7}
+# Replicates Appendix Figure S2 of McCarthy et al. (2017): VPC over 0-144 h
+# by dose cohort (median and 2.5th-97.5th percentile prediction band).
+vpc_dat <- sim |>
+  dplyr::filter(time >= 0.5, time <= 144, !is.na(sim), sim > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q025 = stats::quantile(sim, 0.025, na.rm = TRUE),
+    q500 = stats::quantile(sim, 0.500, na.rm = TRUE),
+    q975 = stats::quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_dat, ggplot2::aes(x = time, y = q500)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = q025, ymax = q975),
+    fill  = "steelblue",
+    alpha = 0.25
+  ) +
+  ggplot2::geom_line(colour = "black", linewidth = 0.7) +
+  ggplot2::facet_wrap(~treatment, scales = "free_y", ncol = 2) +
+  ggplot2::scale_y_log10(labels = scales::comma) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 144, by = 24)) +
+  ggplot2::labs(
+    x       = "Nominal time post-dose (h)",
+    y       = "Plasma concentration (ng/mL)",
+    title   = "Appendix Figure S2 - Visual predictive check by DSM265 dose cohort",
+    caption = "Replicates Appendix Figure S2 of McCarthy et al. (2017): median (line) and 2.5th-97.5th percentile (shaded)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We compute single-dose non-compartmental parameters (`Cmax`, `Tmax`, `AUClast`
+over 0-480 h, `AUC0-inf`, and terminal half-life `t1/2`) using `PKNCA` on the
+simulated individual plasma concentration profiles (`Cc`) sampled at the
+protocol nominal time points up to 480 h.
+
+```{r pknca, message = FALSE}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-inf at t = 0
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- suppressMessages(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA (Table 3)
+
+Table 3 of McCarthy et al. (2017) reports geometric means for `Cmax`,
+`AUC480` (`AUClast` over 0-480 h), `AUC0-inf`, `t1/2`, and `C168h`, and medians
+for `Tmax`, across the fasted single ascending dose cohorts (n = 5-8 per
+cohort).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "25 mg",     1310,   2.0,   104000,      107000,         88,
+  "75 mg",     3850,   1.5,   277000,      284000,         86,
+  "150 mg",    6630,   2.0,   598000,      624000,        103,
+  "250 mg",   11900,   2.0,  1070000,     1130000,        104,
+  "400 mg",   11500,   4.0,  1160000,     1210000,         96,
+  "600 mg",   15500,   4.0,  2010000,     2140000,        114,
+  "800 mg",   19100,   2.0,  2110000,     2220000,         93
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_levels))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    tmax       = "h",
+    auclast    = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published plasma NCA (Table 3 of McCarthy et al. 2017). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated exposure metrics (`Cmax`, `AUClast`, and `AUC0-inf`) agree closely
+with the published geometric means across the 25-800 mg range. Two expected
+features account for the occasional starred rows:
+
+* **`Tmax` at 75 mg and 800 mg**: Because the model uses a deterministic
+  zero-order absorption duration (`D1 = 1.84 h` for doses `<= 250 mg` and
+  `3.51 h` for doses `>= 400 mg`, without IIV on `D1`), the discrete protocol
+  sampling grid places simulated `Tmax` at 2 h for doses `<= 250 mg` and 4 h
+  for doses `>= 400 mg`. Observed cohort medians were 1.5 h (range 0.5-4 h,
+  n = 6) at 75 mg and 2 h (range 2-4 h, n = 6) at 800 mg.
+* **`AUC` at 400 mg and `t1/2` cohort-to-cohort spread**: Table 3 reports only
+  the repeated 400 mg cohort (n = 5), whereas the population PK model estimated
+  `F1 (400 mg) = 0.87` with wide uncertainty (RSE 112.5%). Individual terminal
+  half-life reflects the combined IIV on `CL` (omega^2 = 0.0447) and peripheral
+  volume `Vp` (omega^2 = 0.1440), around a typical terminal half-life of ~90 h
+  (observed cohort geometric means ranged from 86 h to 114 h across n = 5-8
+  subjects per cohort).
+
+## Day-7 concentration (`C168h`) and 340 mg efficacious-dose check
+
+McCarthy et al. (2017) reported plasma `C168h` in Table 3 and used simulations
+from this population PK model together with the blood-to-plasma ratio of 0.52
+to predict that a single 340 mg dose maintains blood DSM265 concentrations
+above the maximum estimated MIC (1500 ng/mL) for 7 days (168 h).
+
+```{r c168-check}
+c168_pub <- tibble::tibble(
+  treatment = factor(dose_levels, levels = dose_levels),
+  ref_c168  = c(217, 536, 1230, 2380, 2500, 4620, 4460)
+)
+
+c168_sim <- sim |>
+  dplyr::filter(time == 168, !is.na(Cc)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_c168 = exp(mean(log(Cc))),
+    .groups  = "drop"
+  ) |>
+  dplyr::left_join(c168_pub, by = "treatment") |>
+  dplyr::mutate(
+    pct_diff = sprintf("%+.1f%%", 100 * (sim_c168 - ref_c168) / ref_c168)
+  )
+
+c168_sim |>
+  dplyr::mutate(
+    ref_c168 = round(ref_c168, 0),
+    sim_c168 = round(sim_c168, 0)
+  ) |>
+  dplyr::select(treatment, ref_c168, sim_c168, pct_diff) |>
+  dplyr::rename(
+    "Dose cohort"             = treatment,
+    "Published C168h (ng/mL)" = ref_c168,
+    "Simulated C168h (ng/mL)" = sim_c168,
+    "% diff"                  = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated geometric mean vs. published plasma C168h (Table 3 of McCarthy et al. 2017).",
+    align   = c("l", "r", "r", "r")
+  )
+
+# Typical-value 340 mg dose check: plasma C168h and blood C168h (0.52 * plasma)
+c168_340_plasma <- sim_typ |>
+  dplyr::filter(dose_mg == 340, time == 168) |>
+  dplyr::pull(Cc)
+c168_340_blood <- 0.52 * c168_340_plasma
+stopifnot(length(c168_340_plasma) == 1L, c168_340_blood > 1500, c168_340_blood < 1700)
+```
+
+For a typical participant given a single 340 mg oral dose (`D1 = 1.84 h`,
+`F1 = 1`), the model predicts a Day-7 plasma concentration of
+`r round(c168_340_plasma, 0)` ng/mL, corresponding to a blood concentration of
+`r round(c168_340_blood, 0)` ng/mL (at the paper's blood:plasma ratio of 0.52),
+just above the maximum estimated blood MIC of 1500 ng/mL.
+
+# Assumptions and deviations
+
+* **Mapping of ETA row printed as `V3 (L/h)` to peripheral volume `etalvp`**:
+  The main text (Results, p. 631) explicitly describes the final model as a
+  two-compartmental model, and Appendix Table S12 (p. 28) lists fixed effects
+  for central volume `V` (7.68 L) and peripheral volume `V2` (23.4 L) only, with
+  no third compartment. In the random-effects block of Table S12, the fourth ETA
+  row is printed as `V3 (L/h) = 0.1440` (SE 0.0874, RSE 60.7%) with the table
+  footnote `V3: deep tissue volume`, and no ETA row is labelled `V2`. The
+  maintainers mapped this variance to the peripheral volume (`etalvp`),
+  reflecting NONMEM `ADVAN4` compartment numbering (`V3` = peripheral volume)
+  and an apparent editorial unit typo `(L/h)`. Including `etalvp ~ 0.1440`
+  reproduces the 2.5th-97.5th percentile prediction band in Appendix Figure S2
+  (for example, at 25 mg and t = 24 h, simulated band ~270-1260 ng/mL vs
+  Figure S2 ~280-1250 ng/mL), whereas omitting it produces a visibly narrower
+  interval.
+* **Proportional residual error scale (`sigma` variance vs SD)**:
+  Appendix Table S12 reports `Residual variability (sigma): Proportional error
+  (CV%) = 0.0296 (SE 0.0041, RSE 13.7%)`. Consistent with standard NONMEM
+  `$SIGMA` variance output (analogous to the raw `$OMEGA` variances reported in
+  the ETA block), `0.0296` is encoded as a variance, giving
+  `propSd = sqrt(0.0296) = 0.1720` (17.2% CV). This matches the prediction
+  interval width in Appendix Figure S2 and aligns with subsequent DSM265
+  population PK analyses (`propSd = 0.179` in Cherkaoui-Rbati et al. 2023).
+* **Dose-dependent step functions for `D1` and `F1`**:
+  Table S12 estimates `D1` for `<= 250 mg` (1.84 h) and `>= 400 mg` (3.51 h),
+  and relative bioavailability `F1` at 400 mg (0.87), 600 mg (0.75), and 800 mg
+  (0.62) relative to `F1 = 1` for doses `<= 250 mg`. In `model()`, these are
+  evaluated from `podo(central)` as step functions at thresholds 400, 600, and
+  800 mg (so intermediate doses below 400 mg, including the paper's 340 mg
+  simulation, take `D1 = 1.84 h` and `F1 = 1`). The model was fitted only to
+  fasted single doses of 25-800 mg; the 1200 mg cohort and the 250 mg fed
+  crossover arm were excluded by the authors and should not be extrapolated
+  using this parameterisation.
+* **Dosing specification (`rate = -2` into `central`)**:
+  Because absorption is purely zero-order into the central compartment, dosing
+  events must target `cmt = "central"` with `rate = -2` so `rxode2` applies the
+  modelled zero-order duration `dur(central) <- d1`.
+* **Correction notices**:
+  No errata or corrigenda were present in the PMC archival XML/supplement for
+  PMC5446412 (published June 2017); live journal-website verification was not
+  performed in this offline build environment.

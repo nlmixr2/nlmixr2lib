@@ -1,0 +1,17 @@
+names:
+- NIVO_3Q2W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ipilimumab co-administered with nivolumab 3 mg/kg every 2 weeks;
+  0 = otherwise (monotherapy or any other nivolumab regimen).
+reference_category: 0 (no nivolumab or any non-3Q2W nivolumab regimen).
+source_aliases:
+- alias: NIVO_REGIMEN
+  note: '`NIVO_REGIMEN` (categorical column) -- decompose into `NIVO_3Q2W = as.integer(NIVO_REGIMEN
+    == "3 mg/kg Q2W")`.'
+  from: bullet
+example_models: Sanghavi_2020_ipilimumab.R
+notes: Paired with `NIVO_1Q3W`; same reference grouping convention.
+gloss: canonical for nivolumab 3 mg/kg every 2 weeks co-administration indicator
+section: Oncology

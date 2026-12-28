@@ -1,0 +1,22 @@
+names:
+- CT_VERTEBRAL_BMD
+type: continuous
+scope: specific
+units: HU
+description: 'Mean CT attenuation inside a central trabecular bone core sample of
+  the vertebral body on an abdominal CT slice (opportunistic CT bone mineral density).
+  Time-fixed at the scan. Units: Hounsfield units.'
+source_aliases:
+- alias: bmdhuvbaligned
+  note: '`bmdhuvbaligned`, `BMD` -- University of Michigan analytic-morphomics column.
+    Alikhani 2025 uses the L3 measurement.'
+  from: bullet
+example_models:
+- Alikhani_2025_gentamicin_tobramycin_bamor1.R
+- Alikhani_2025_gentamicin_tobramycin_bamor3.R
+notes: 'Reference: enters composite morphomic indices in the founding models. Not
+  the DXA areal bone mineral density in g/cm^2 of `BMD_BL`; the two are different
+  measurements on different scales and do not convert into each other. Record the
+  vertebral level per model in `covariateData[[CT_VERTEBRAL_BMD]]$notes`.'
+gloss: canonical for CT trabecular vertebral bone density
+section: Demographics

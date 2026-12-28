@@ -1,0 +1,20 @@
+names:
+- s9pgl
+type: paper-named-param
+role: S9 protein yield per gram of liver (mg/g), the in-vitro-to-in-vivo scaling factor
+  that converts an S9-fraction intrinsic clearance to a whole-liver one.
+source_aliases:
+- alias: S9PL
+  note: '`S9PL` -- GilbertSandoval 2020 Methods and SI1 (''S9PL = 125*1000 mg S9/kg
+    liver'', from Chiu and Ginsberg 2011).'
+  from: bullet
+example_models:
+- GilbertSandoval_2020_aflatoxinB1_rat_pbpk.R
+- Ning_2017_estragole_caucasian_pbpk.R
+- Ning_2017_estragole_chinese_pbpk.R
+notes: Registered 2026-12-26. The S9 sibling of `mppgl` (microsomal protein per gram
+  of liver); a model that scales from both fractions carries both. Named for the fraction,
+  not for the enzyme, so a cytosolic yield would take its own name rather than reuse
+  this one.
+gloss: canonical S9 protein per gram of liver
+section: Paper-named mechanistic parameters

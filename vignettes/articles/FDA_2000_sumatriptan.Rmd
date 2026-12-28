@@ -1,0 +1,319 @@
+---
+title: "Sumatriptan nasal spray in adolescents (FDA 2000)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sumatriptan nasal spray in adolescents (FDA 2000)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2000_sumatriptan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2000_sumatriptan"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020626Orig1s004_sumatriptan_Imitrex-ClinPharmRev_BPCA.pdf>
+
+**Who fitted the model.** The population PK model was fitted by the
+**sponsor** (Glaxo Wellcome) in NONMEM as part of the study report for
+protocol SUMB1006 (document GM1998/00376/01). The FDA reviewer (Hong Zhao,
+Office of Clinical Pharmacology and Biopharmaceutics) did not refit it: the
+review quotes the covariate relationships in its "Population Pharmacokinetic
+Analysis" paragraph and reproduces the sponsor's Table 7 in the attachment
+(PDF page 8). The review was signed on November 28, 2000 and is posted on
+Drugs@FDA with the October 13, 2004 pediatric action; the model is named for
+the year of the review.
+
+No journal publication of this model was found. The library's other
+sumatriptan models (`Lee_2015_sumatriptan`, `Ohk_2022_sumatriptan`, both oral
+sumatriptan in healthy Korean adults, and the triptan model-based
+meta-analysis `Mawdsley_2016_triptans_mbma`) describe other populations,
+routes and structures.
+
+# Population
+
+Study SUMB1006 was an open-label, single-centre, single-dose phase 1 study
+(University of Tennessee College of Pharmacy, Memphis, July-October 1998) of
+20 mg sumatriptan nasal spray given to 21 adolescent migraineurs outside a
+migraine attack: 12 boys and 9 girls aged 12.3-17.5 years and weighing
+45.0-59.5 kg. Serum was sampled pre-dose and at 0.25, 0.5, 0.75, 1, 2, 3, 4, 6
+and 8 h and assayed by HPLC with electrochemical detection (LOQ 0.25 ng/mL).
+The population analysis used all 21 subjects; an apparatus failure left 16
+subjects with complete data for the non-compartmental analysis (review,
+"Pharmacokinetic Results").
+
+The same information is available programmatically via
+`readModelDb("FDA_2000_sumatriptan")()$population`.
+
+# Source trace
+
+All values come from Table 7 of the sponsor's report as reprinted in the review
+(PDF page 8, a scanned image; the values below were read from the rendered
+page).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `cl = exp(lcl + etalcl) * WT / 59.5` | CL/F = 330 L/h (SE 6%) | Table 7, `Cl/F = THETA(1)*WTKG/59.5`; also review p. 2 text |
+| `vc = exp(lvc + etalvc) * AGE` | 70.8 L/yr (SE 10%) | Table 7, `Vd/F = THETA(2)*AGE`; also review p. 2 text |
+| `lka` | 8.25 1/h (SE 90%) | Table 7, `Ka = THETA(3)` |
+| `ld2` | 1.22 h (SE 15%) | Table 7, `D2 = THETA(4)` (duration of zero-order absorption) |
+| `ltlag` | 0.416 h (SE 35%) | Table 7, `ALAG2 = THETA(5)` (lag time of zero-order absorption) |
+| `logitffo` | logit(0.423) (SE 30%) | Table 7, `F1 = THETA(6)` (fraction absorbed by first order) |
+| `etalcl` | 0.24^2 | Table 7, ETA(1) 24% |
+| `etalvc` | 0.43^2 | Table 7, ETA(2) 43% |
+| `etaltlag` | 0.61^2 | Table 7, ETA(3) 61% |
+| `etalogitffo` | 0.53^2 | Table 7, ETA(4) 53% |
+| `propSd` | 0.17 | Table 7, residual error EPS 17% |
+| One compartment, parallel first-order (depot) and lagged zero-order (central) input | -- | Table 7 parameter set (CL/F and Vd/F only; Ka, F1, D2, ALAG2) |
+
+# Virtual cohort
+
+Age and weight are drawn uniformly over the study ranges; the review gives
+ranges only. Each subject receives one 20 mg dose entered as two records
+with the same amount: one to `depot` (first-order arm) and one to `central`
+with `rate = -2` so that the modelled duration `dur(central)` applies
+(zero-order arm). The model splits the amount between the two arms through
+`f(depot)` and `f(central)`.
+
+```{r cohort}
+set.seed(2000)
+rxode2::rxSetSeed(2000)
+n_sub <- 200
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  AGE = runif(n_sub, 12.3, 17.5),
+  WT = runif(n_sub, 45.0, 59.5)
+)
+
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25), 16, 24)))
+
+make_events <- function(cohort, dose = 20, times = obs_times) {
+  doses <- bind_rows(
+    cohort |> mutate(time = 0, amt = dose, evid = 1, cmt = "depot", rate = 0),
+    cohort |> mutate(time = 0, amt = dose, evid = 1, cmt = "central", rate = -2)
+  )
+  obs <- tidyr::expand_grid(cohort, time = times) |>
+    mutate(amt = 0, evid = 0, cmt = "central", rate = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(treatment = "20 mg intranasal")
+}
+
+events <- make_events(cohort)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2000_sumatriptan")
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("treatment", "WT", "AGE"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+typ_events <- make_events(tibble(id = 1L, AGE = 15, WT = 52.25))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), typ_events,
+  keep = "treatment", addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  # rxSolve() drops the id column for a single-subject solve.
+  mutate(id = 1L)
+```
+
+# Concentration-time profile
+
+The review prints no concentration-time figure, so the plot below shows the
+simulated 5th, 50th and 95th percentiles with the typical-value profile
+(15 years, 52.25 kg, the mid-points of the study ranges), over the 8 h
+sampling window of SUMB1006.
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  filter(time <= 8) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_line(data = filter(sim_typ, time <= 8), aes(y = Cc), linetype = 2) +
+  labs(
+    x = "Time after dose (h)", y = "Serum sumatriptan (ng/mL)",
+    caption = "Band: simulated 5th-95th percentile (with residual error); solid: median; dashed: typical value."
+  ) +
+  theme_bw()
+```
+
+The early shoulder is the first-order arm (ka = 8.25 1/h, 42% of the dose);
+the zero-order arm starts at 0.42 h and runs for 1.22 h, which places the
+typical peak near the end of the zero-order input.
+
+# PKNCA validation
+
+```{r nca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1, cmt == "depot") |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(PPTESTCD) |>
+  summarise(
+    mean = mean(PPORRES, na.rm = TRUE),
+    median = median(PPORRES, na.rm = TRUE),
+    cv_pct = 100 * sd(PPORRES, na.rm = TRUE) / mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+knitr::kable(
+  nca_tbl |>
+    dplyr::rename(
+      "NCA parameter" = PPTESTCD, "Mean" = mean, "Median" = median,
+      "CV (%)" = cv_pct
+    ),
+  digits = 2,
+  caption = "Simulated NCA (200 virtual adolescents, 20 mg intranasal)."
+)
+```
+
+# Comparison against the published NCA
+
+The review reports the SUMB1006 NCA (n = 16) as arithmetic means with CV%:
+Cmax 15 ng/mL (43%), AUC0-inf 59 ng.h/mL (30%), t1/2 2.1 h (24%), and Tmax as
+median 2.0 h (range 0.5-3.0). `ncaComparisonTable()` summarises the simulated
+values by their median.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "20 mg intranasal", 15, 2.0, 59, 2.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+    tmax = "h", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (SUMB1006, review p. 2). * differs from reference by >20%."
+)
+```
+
+```{r nca_assert}
+sim_med <- setNames(nca_tbl$median, nca_tbl$PPTESTCD)
+stopifnot(
+  # Centre of the distribution, not its extremes. A mis-transcribed CL/F,
+  # V/F, dose or unit moves these by far more than the bounds allow.
+  abs(sim_med[["aucinf.obs"]] / 59 - 1) < 0.30,
+  abs(sim_med[["cmax"]] / 15 - 1) < 0.30,
+  # Half-life depends on V/F (age-proportional) over CL/F.
+  abs(sim_med[["half.life"]] / 2.1 - 1) < 0.40,
+  # Median Tmax inside the published range (0.5-3.0 h).
+  sim_med[["tmax"]] > 0.5, sim_med[["tmax"]] < 3.0
+)
+```
+
+```{r closed_form}
+# The total absorbed fraction is 1 (ffo + (1 - ffo)), so the typical-value
+# AUC0-inf must equal 1000 * dose / CL/F, independent of the absorption split.
+cl_typ <- 330 * 52.25 / 59.5
+auc_typ <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ |> select(id, time, Cc, treatment), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_events |> filter(evid == 1, cmt == "depot") |> select(id, time, amt, treatment), amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  pull(PPORRES)
+c(simulated = auc_typ, closed_form = 1000 * 20 / cl_typ)
+stopifnot(abs(auc_typ / (1000 * 20 / cl_typ) - 1) < 0.01)
+```
+
+Cmax and Tmax agree with the SUMB1006 NCA. The simulated AUC0-inf (about
+17% above the published mean) and half-life (about 23% above) are higher, and
+the difference comes from the sponsor's estimates rather than from the
+transcription: the review's text and Table 7 agree on CL/F = 330 L/h x WT/59.5
+and V/F = 70.8 L/yr x AGE, and for a typical 15-year-old weighing 52 kg these
+give CL/F = 290 L/h, V/F = 1062 L, AUC0-inf = 20 mg / CL/F = 69 ng.h/mL and
+t1/2 = ln 2 x V/F / CL/F = 2.5 h. Other contributors: the NCA covers the 16
+subjects with complete data while the population model used all 21; the
+published values are arithmetic means whereas the table compares simulated
+medians; the virtual cohort spreads weight uniformly over 45.0-59.5 kg, below
+the 59.5 kg reference of CL/F; and the NCA half-life was estimated from an
+8 h sampling window. The simulated half-life is also more variable (CV about
+45%) than the NCA one (24%), because V/F carries 43% IIV.
+
+# Assumptions and deviations
+
+* **Model year.** The review was signed on November 28, 2000; Drugs@FDA lists
+  it with the October 13, 2004 pediatric action. The model is named
+  `FDA_2000_sumatriptan` for the year of the analysis.
+* **Absorption structure.** Table 7 lists Ka, F1 ("fraction of the dose
+  absorbed by first order"), D2 ("duration of zero order absorption") and
+  ALAG2 ("lag-time of zero order absorption"), i.e. the NONMEM encoding of a
+  dose entered into compartment 1 (first-order depot) and compartment 2
+  (central, zero-order with lag). The review does not print the control
+  stream; the maintainers took the zero-order fraction as F2 = 1 - F1 (the
+  complement of "the fraction absorbed by first order"), so all of the
+  apparent dose is absorbed, consistent with CL/F and V/F being apparent
+  parameters. The first-order arm has no lag (no ALAG1 is listed).
+* **IIV scale.** Table 7 prints one percentage per eta and neither the OMEGA
+  estimates nor a CV formula. Because the same column covers F1, a fraction
+  for which a log-normal CV is not defined, the maintainers read every
+  percentage as 100 x omega (the approximate CV customary in NONMEM reports
+  of the period) and wrote the variances as `CV^2`. Under the alternative
+  reading omega^2 = log(1 + CV^2) the variances on CL/F and V/F change by less
+  than 10% (0.0560 and 0.169 against 0.0576 and 0.185) and the lag-time
+  variance falls from 0.372 to 0.317.
+* **IIV on F1.** The functional form of ETA(4) is not printed. The maintainers
+  placed it on the logit scale, which keeps the first-order fraction inside
+  (0, 1) for every subject; an exponential eta (`F1 * exp(eta)`) with omega
+  0.53 would put F1 above 1, and the zero-order fraction below 0, in about 5%
+  of subjects.
+* **Residual error.** "Residual error EPS 17%" is encoded as a proportional
+  error with SD 0.17; the review does not state whether the error was
+  proportional or exponential (log-additive), which are equivalent at this
+  magnitude.
+* **Covariates outside the data.** V/F = 70.8 L/yr x AGE was fitted to ages
+  12.3-17.5 years and CL/F = 330 x WT/59.5 to weights 45.0-59.5 kg; neither
+  relationship should be extrapolated to adults or younger children.
+* **Virtual cohort.** The review gives only ranges for age and weight, so both
+  are drawn uniformly over those ranges.
+* **Redacted text.** The redactions in the review ("(b) (4)") cover the
+  formulation composition and a signature block, not model content.

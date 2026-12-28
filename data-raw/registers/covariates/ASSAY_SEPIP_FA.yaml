@@ -1,0 +1,21 @@
+names:
+- ASSAY_SEPIP_FA
+type: binary
+scope: general
+units: (binary)
+description: 1 = the concentration was measured by a liquid-chromatography method
+  in which an interfering chromatographic peak was separated from the analyte peak
+  AND formic acid was added; 0 otherwise. Per-observation indicator. Mutually exclusive
+  with `ASSAY_SEPIP`; both 0 selects the unmodified reference method.
+reference_category: '0 (the unmodified method: no peak separation and no formic acid).'
+source_aliases:
+- alias: BIOANN
+  note: '`BIOANN` -- Ooi 2026 Supplementary Datafile S1 `$INPUT`; levels 3 and 4 both
+    select this stratum, so `ASSAY_SEPIP_FA = as.integer(BIOANN %in% c(3, 4))`.'
+  from: bullet
+example_models: Ooi_2026_elafibranor.R
+notes: Sibling of `ASSAY_SEPIP`; see that entry's Notes for why this pair is named
+  after the sample-preparation modification rather than after an assay platform.
+gloss: canonical for the separation-of-interfering-peak-plus-formic-acid bioanalytical-method
+  indicator
+section: Formulation / assay / study

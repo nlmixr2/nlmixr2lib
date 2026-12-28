@@ -1,0 +1,19 @@
+names:
+- ldmonolayer
+type: log-transformed-pk
+role: Log of the diffusion coefficient (area / time) of the drug inside a cell monolayer
+  whose thickness is resolved by a method-of-lines `monolayer_slab<n>` chain. Sets
+  the inter-node exchange rate `dmonolayer / dx^2` of Fick's second law and, with
+  the insert area `sainsert`, the diffusive conductance `dmonolayer * sainsert / dx`.
+  The bare counterpart inside `model()` is `dmonolayer`.
+source_aliases:
+- alias: D
+  note: '`D` -- Tarnoki-Zach 2023 Table 3 and Equation 20 (um^2/min).'
+  from: bullet
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: 'The barrier-tissue sibling of the device-membrane `dfilter`: the `d<site>`
+  / `th<site>` / `sa<site>` / `perm<site>` shapes are shared, with `<site>` the slab-chain
+  stem (`monolayer`) for the cell layer and the device token (`filter`, `insert`)
+  for an artificial membrane.'
+gloss: canonical log-transformed drug diffusivity within a cell monolayer
+section: Log-transformed structural PK parameters

@@ -138,25 +138,25 @@ Jayachandran_2021_tenofovir <- function() {
     # Rectal tissue, TFV
     lke0_rt_oral <- fixed(log(0.01)); label("Rectal-tissue TFV equilibration rate, oral (1/h)")     # Table 1 'k o_P-RT' = 0.01 (fixed)
     lke0_rt_rectal <- fixed(log(0.0001)); label("Rectal-tissue TFV equilibration rate, rectal (1/h)") # Table 1 'k r_P-RT' = 0.0001 (fixed)
-    lppc_rt_oral <- log(2.05); label("Rectal-tissue:plasma TFV ratio, oral ((ng/mg)/(ug/L))")      # Table 1 'R o_P-RT' = 2.05 (RSE 19%)
-    lppc_rt_rectal <- log(171); label("Rectal-tissue:plasma TFV ratio, rectal ((ng/mg)/(ug/L))")   # Table 1 'R r_P-RT' = 171 (RSE 95%)
+    lkp_rectal_tissue_tfv_oral <- log(2.05); label("Rectal-tissue:plasma TFV ratio, oral ((ng/mg)/(ug/L))")      # Table 1 'R o_P-RT' = 2.05 (RSE 19%)
+    lkp_rectal_tissue_tfv_rectal <- log(171); label("Rectal-tissue:plasma TFV ratio, rectal ((ng/mg)/(ug/L))")   # Table 1 'R r_P-RT' = 171 (RSE 95%)
 
     # Rectal tissue, TFVdp
     lke0_rtm_oral <- fixed(log(0.0001)); label("Rectal-tissue TFVdp equilibration rate, oral (1/h)")   # Table 1 'k o_P-RTm' = 0.0001 (fixed)
     lke0_rtm_rectal <- fixed(log(0.01)); label("Rectal-tissue TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-RTm' = 0.01 (fixed)
-    lppc_rtm_oral <- log(530); label("Rectal-tissue:plasma TFVdp ratio, oral ((fmol/mg)/(ug/L))")     # Table 1 'R o_P-RTm' = 530 (RSE 51%)
-    lppc_rtm_rectal <- log(540); label("Rectal-tissue:plasma TFVdp ratio, rectal ((fmol/mg)/(ug/L))") # Table 1 'R r_P-RTm' = 540 (RSE 2%)
+    lkp_rectal_tissue_tfvdp_oral <- log(530); label("Rectal-tissue:plasma TFVdp ratio, oral ((fmol/mg)/(ug/L))")     # Table 1 'R o_P-RTm' = 530 (RSE 51%)
+    lkp_rectal_tissue_tfvdp_rectal <- log(540); label("Rectal-tissue:plasma TFVdp ratio, rectal ((fmol/mg)/(ug/L))") # Table 1 'R r_P-RTm' = 540 (RSE 2%)
 
     # MMC (rectal mucosal mononuclear cells), TFVdp
     lke0_mmc_oral <- log(0.0102); label("MMC TFVdp equilibration rate, oral (1/h)")    # Table 1 'k o_P-MMC' = 0.0102 (RSE 13%)
     lke0_mmc_rectal <- log(0.0606); label("MMC TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-MMC' = 0.0606 (RSE 71%)
     lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
-    lppc_mmc_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
+    lkp_mmc_tfvdp_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
 
     # PBMC (peripheral blood mononuclear cells), TFVdp -- oral only; the
     # rectal rate and ratio were not estimable (all rectal PBMC data BLQ).
     lke0_pbmc_oral <- log(0.0320); label("PBMC TFVdp equilibration rate, oral (1/h)")  # Table 1 'k o_P-PBMC' = 0.0320 (RSE 49%)
-    lppc_pbmc_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
+    lkp_pbmc_tfvdp_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 1 reports IIV only on oral Ka and
@@ -199,13 +199,13 @@ Jayachandran_2021_tenofovir <- function() {
     #    were estimated; a rectal dose drives no PBMC uptake (rectal PBMC
     #    data were all BLQ), so the ratio is gated to zero for rectal.
     ke0_rt <- exp(lke0_rt_oral * ROUTE_ORAL + lke0_rt_rectal * (1 - ROUTE_ORAL))
-    ppc_rt <- exp(lppc_rt_oral * ROUTE_ORAL + lppc_rt_rectal * (1 - ROUTE_ORAL))
+    ppc_rt <- exp(lkp_rectal_tissue_tfv_oral * ROUTE_ORAL + lkp_rectal_tissue_tfv_rectal * (1 - ROUTE_ORAL))
     ke0_rtm <- exp(lke0_rtm_oral * ROUTE_ORAL + lke0_rtm_rectal * (1 - ROUTE_ORAL))
-    ppc_rtm <- exp(lppc_rtm_oral * ROUTE_ORAL + lppc_rtm_rectal * (1 - ROUTE_ORAL))
+    ppc_rtm <- exp(lkp_rectal_tissue_tfvdp_oral * ROUTE_ORAL + lkp_rectal_tissue_tfvdp_rectal * (1 - ROUTE_ORAL))
     ke0_mmc <- exp(lke0_mmc_oral * ROUTE_ORAL + lke0_mmc_rectal * (1 - ROUTE_ORAL))
-    ppc_mmc <- exp(lppc_mmc_oral * ROUTE_ORAL + lppc_mmc_rectal * (1 - ROUTE_ORAL))
+    ppc_mmc <- exp(lppc_mmc_oral * ROUTE_ORAL + lkp_mmc_tfvdp_rectal * (1 - ROUTE_ORAL))
     ke0_pbmc <- exp(lke0_pbmc_oral)
-    ppc_pbmc <- exp(lppc_pbmc_oral) * ROUTE_ORAL
+    ppc_pbmc <- exp(lkp_pbmc_tfvdp_oral) * ROUTE_ORAL
 
     # 4. Plasma TFV concentration (ng/mL) drives every biophase compartment.
     cp <- 1000 * central / vc

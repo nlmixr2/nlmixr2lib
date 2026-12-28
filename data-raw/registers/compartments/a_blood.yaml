@@ -1,0 +1,13 @@
+names:
+- a_blood
+role: 'Single well-mixed blood pool in a PBPK model that has no separate arterial
+  / venous split and no lung compartment: it simultaneously supplies the arterial
+  concentration `Cart` to every tissue and receives all venous return.'
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+notes: Use `a_arterial` + `a_venous` when the source model splits the two; use `a_blood`
+  only when the source carries a single pool. Distinct from the bare `blood` form
+  used by membrane-limited extractions such as `Parhiz_2024_mRNALNP.R`.
+gloss: canonical PBPK single well-mixed blood pool
+section: PBPK organ-amount compartments (a_<organ> namespace)

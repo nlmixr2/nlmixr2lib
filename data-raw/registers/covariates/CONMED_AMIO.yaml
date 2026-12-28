@@ -1,0 +1,22 @@
+names:
+- CONMED_AMIO
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered amiodarone (Class III antiarrhythmic; CYP3A4
+  / CYP2C9 / P-gp inhibitor) during the study, 0 = no concomitant amiodarone. Time-varying
+  when amiodarone start / stop events are captured; the Xia 2024 source treats amiodarone
+  as time-fixed at the analysis baseline.
+reference_category: 0 (no concomitant amiodarone).
+source_aliases:
+- alias: CM1
+  note: '`CM1` -- used in `Xia_2024_warfarin.R` (Xia 2024 Figure 1 / Table 2 covariate-screening
+    variable labelling: `CM1 = 1` indicates combined amiodarone, `0` no combination).'
+  from: bullet
+example_models: Xia_2024_warfarin.R
+notes: Amiodarone is the canonical CYP2C9 / CYP3A4 inhibitor that potentiates warfarin's
+  anticoagulant effect in clinical practice; the Xia 2024 cohort prevalence was 25.7%
+  (Table 1). The per-paper definition (any amiodarone use vs current loading-dose
+  use vs steady-state use) should be documented in `covariateData[[CONMED_AMIO]]$notes`.
+gloss: canonical for concomitant amiodarone coadministration indicator
+section: Concomitant / prior medication

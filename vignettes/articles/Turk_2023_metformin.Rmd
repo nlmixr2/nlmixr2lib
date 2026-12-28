@@ -1,0 +1,531 @@
+---
+title: "Metformin time-of-day variation (Turk 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin time-of-day variation (Turk 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Turk_2023_metformin"))$reference`
+* Article: <https://doi.org/10.1007/s00125-023-05898-4>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10163090/>
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Turk_2023_metformin"))
+```
+
+Turk et al. pooled individual metformin plasma and urine data from five studies
+in healthy adults -- immediate-release (IR) and extended-release (ER) tablets,
+single doses and once-, twice- and three-times-daily regimens -- and asked
+whether metformin pharmacokinetics depends on the time of day. In study I,
+Ctrough measured before the morning dose was 42 percent higher than before the
+evening dose, and Cmax after the morning dose 16 percent higher than after the
+evening dose.
+
+The empirical NONMEM model packaged here explains that with a 24-hour sine
+rhythm on clearance (paper Equation 1), amplitude 21 percent and peak at
+17:43. Everything else is a conventional two-compartment model with first-order
+absorption: an IR dose is a bolus into the absorption compartment, an ER dose
+is a zero-order release into it, and food, formulation and dose act on
+bioavailability, food on the absorption rate and on the ER release duration.
+Metformin is cleared only by the kidney, so all clearance fills a urine
+compartment.
+
+The paper also extends a published whole-body PBPK model (PK-Sim / MoBi) with
+rhythms in GFR, renal plasma flow and OCT2 activity. That PBPK layer is not
+reproduced here.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Turk_2023_metformin")()$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1))) |>
+  knitr::kable(caption = "Population metadata (Turk 2023 Results and ESM Tables 1-5).")
+```
+
+191 healthy adults (65 percent men, 18-50 years) from five studies contributed
+7476 plasma and 316 urine metformin concentrations. Study I (Timmins 2005, 16
+volunteers, fed) gave an ER tablet once daily at 500-2000 mg and IR 1000 mg
+twice daily; study II (16 men, fasted) IR 1000 mg twice daily; study III (16
+men, fed) IR 850 mg three times daily; studies IV and V (72 volunteers each)
+single 1000 mg or 1500 mg ER doses as a free combination or a fixed-dose
+combination with linagliptin or empagliflozin, fasted and fed. Urine was
+collected in studies II and III only.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption, renal CL into urine | -- | ESM Fig 8; Results 'NLME pharmacokinetic modelling' |
+| IR bolus / ER zero-order release into the absorption compartment | -- | ESM Fig 8 |
+| Rhythm `f(t) = AMP * sin(2*pi/24 * (t + TDEL)) + 1` on CL | -- | Equation 1; ESM Fig 8 |
+| CL | 28.9 L/h | ESM Table 7 |
+| V2 (Vc) | 41.1 L | ESM Table 7 |
+| V3 (Vp) | 129 L | ESM Table 7 |
+| Q | 6.01 L/h | ESM Table 7 |
+| ka | 0.280 1/h | ESM Table 7 |
+| F1 | 0.191 | ESM Table 7 |
+| AMP | 0.21 | ESM Table 7 |
+| TDEL | 12.3 h (acrophase 17.7 h) | ESM Table 7; Results '17:43 hours' |
+| D1_bioequivalence (study I) | 5.12 h | ESM Table 7 |
+| D1_phase_I (studies IV, V) | 1.18 h | ESM Table 7 |
+| Factor_D1_fed | 5.10 | ESM Section 2.2 (Table 7 prints 5.12; see Assumptions) |
+| Factor_F1_fed | 1.91 | ESM Section 2.2 (not a row of Table 7) |
+| Factor_F1_ER | 1.09 | ESM Table 7 |
+| Factor_ka_fed | 0.631 | ESM Table 7 |
+| Exponent_F1_dose, `F1 * (dose/1000)^-0.117` | -0.117 | ESM Table 7; ESM Equation 3 |
+| IIV CL / V2 / F1 | 62.5 / 91 / 63.3 %CV | ESM Table 7 |
+| Proportional RUV plasma, study I / studies II-V | 30.1 / 31.6 % | ESM Table 7 |
+| Proportional RUV urine | 55 % | ESM Table 7 |
+| Plasma and urine units (umol/L, umol) | -- | Fig 1, ESM Figs 2-3 axis labels |
+
+# The clearance rhythm
+
+Equation 1 is written as a sine with a time shift TDEL. Because
+`sin(x) = cos(x - pi/2)`, it is the same function as
+`1 + AMP * cos(2*pi/24 * (t - tacro))` with `tacro = 6 - TDEL + 24 = 17.7` h,
+which is how the model writes it so the peak time is a parameter. The check
+below evaluates the printed sine with the printed TDEL and the model's cosine
+side by side; the two sides are pure algebra on the same numbers, so the
+tolerance is machine precision.
+
+```{r rhythm}
+AMP_PAPER <- 0.21   # ESM Table 7
+TDEL_PAPER <- 12.3  # h, ESM Table 7
+tod <- seq(0, 24, by = 0.01)
+f_paper <- AMP_PAPER * sin(2 * pi / 24 * (tod + TDEL_PAPER)) + 1
+
+ini_df <- mod$iniDf
+famp <- ini_df$est[ini_df$name == "cl_circ_famp"]
+tacro <- exp(ini_df$est[ini_df$name == "ltacro"])
+f_model <- 1 + famp * cos(2 * pi / 24 * (tod - tacro))
+
+stopifnot(
+  max(abs(f_paper - f_model)) < 1e-12,
+  abs(tod[which.max(f_model)] - 17.7) < 0.011,
+  abs(max(f_model) - 1.21) < 1e-9,
+  abs(min(f_model) - 0.79) < 1e-9
+)
+
+ggplot(data.frame(tod = tod, f = 100 * f_model), aes(tod, f)) +
+  geom_line(colour = "tomato", linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(x = "Clock time (h)", y = "Relative clearance (%)",
+       title = "Daily rhythm of metformin clearance",
+       caption = "Replicates the insert of Figure 1b of Turk 2023.")
+```
+
+Clearance is 121 percent of its mesor at 17:42 and 79 percent at 05:42.
+
+# Event tables
+
+`TCLOCK` is the wall-clock hour at model time zero and is constant within a
+subject; the model adds the integration time to it. The model has two
+endpoints (plasma `Cc` and cumulative urine amount `Aurine`), so observation
+rows name one with `dvid`; both come back as columns of the solve.
+
+```{r events}
+make_events <- function(n, dose_times, dose_mg, obs_times, tclock,
+                        fed, er, study1, id_offset = 0) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    mutate(amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_,
+           rate = if (er) -2 else 0)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L, rate = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(TCLOCK = tclock, FED = fed, FORM_METFORMIN_ER = as.integer(er),
+           STUDY_TIMMINS2005 = study1, DOSE = dose_mg) |>
+    select(id, time, amt, evid, cmt, dvid, rate, everything())
+}
+```
+
+# Study I, IR 1000 mg twice daily (Figure 1a)
+
+Study I gave the first IR dose at 19:30 on day 1 and then dosed at 07:30 and
+19:30, fed. The profile below is the evening-dose and morning-dose interval at
+steady state after a week of dosing (model time 144-168 h, clock 19:30 to
+19:30). The observed means are digitised by the maintainers from Figure 1a of
+the paper.
+
+```{r study1-typical}
+obs_grid <- sort(unique(c(seq(0, 144, by = 2), seq(144, 168, by = 0.25))))
+ev1 <- make_events(1, dose_times = seq(0, 156, by = 12), dose_mg = 1000,
+                   obs_times = obs_grid, tclock = 19.5, fed = 1, er = FALSE,
+                   study1 = 1)
+typ <- rxode2::zeroRe(mod)
+flat_rhythm <- rxode2::ini(typ, cl_circ_famp = 0)
+
+sim_typ <- bind_rows(
+  rxode2::rxSolve(typ, ev1, returnType = "data.frame") |>
+    mutate(model = "With time-of-day variation"),
+  rxode2::rxSolve(flat_rhythm, ev1, returnType = "data.frame") |>
+    mutate(model = "Rhythm switched off")
+) |>
+  filter(time >= 144, time <= 168)
+
+# Figure 1a mean profile, digitised (clock hour, umol/L).
+fig1a <- tibble::tribble(
+  ~time, ~Cc,
+  144,  2.43, 145,  7.36, 146,  9.17, 148,  9.31, 150,  8.19, 152,  6.28,
+  156,  3.65, 157,  8.75, 158, 11.60, 160, 10.40, 162,  6.94, 164,  5.07,
+  168,  2.67
+)
+
+ggplot(sim_typ, aes(time, Cc, colour = model)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = fig1a, aes(time, Cc), inherit.aes = FALSE, size = 2) +
+  scale_x_continuous(breaks = seq(144, 168, by = 6),
+                     labels = c("19:30", "01:30", "07:30", "13:30", "19:30")) +
+  labs(x = "Clock time", y = "Metformin plasma (umol/L)", colour = NULL,
+       title = "Study I, IR 1000 mg twice daily, fed: typical subject",
+       caption = "Replicates Figures 1a and 1b of Turk 2023; points are the digitised observed means.") +
+  theme(legend.position = "bottom")
+```
+
+The morning-to-evening ratios are the paper's headline result. The ratios of
+the observed means are printed in Results (42 percent higher Ctrough, 16
+percent higher Cmax in the morning). The typical-subject ratios below come from
+a deterministic solve, so they do not vary from run to run.
+
+```{r study1-ratios}
+ratios <- sim_typ |>
+  group_by(model) |>
+  summarise(
+    ctrough_evening = Cc[time == 144],
+    ctrough_morning = Cc[time == 156],
+    cmax_evening = max(Cc[time > 144 & time < 156]),
+    cmax_morning = max(Cc[time > 156 & time < 168]),
+    .groups = "drop"
+  ) |>
+  mutate(ctrough_ratio = ctrough_morning / ctrough_evening,
+         cmax_ratio = cmax_morning / cmax_evening)
+
+ratios |>
+  select(model, ctrough_evening, ctrough_morning, ctrough_ratio,
+         cmax_evening, cmax_morning, cmax_ratio) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Model = model,
+    "Ctrough evening" = ctrough_evening, "Ctrough morning" = ctrough_morning,
+    "Ctrough ratio" = ctrough_ratio,
+    "Cmax evening" = cmax_evening, "Cmax morning" = cmax_morning,
+    "Cmax ratio" = cmax_ratio
+  ) |>
+  knitr::kable(caption = "Typical-subject steady-state troughs and peaks (umol/L) and morning / evening ratios; observed ratios 1.42 (Ctrough) and 1.16 (Cmax).")
+
+with_rhythm <- ratios[ratios$model == "With time-of-day variation", ]
+without_rhythm <- ratios[ratios$model == "Rhythm switched off", ]
+stopifnot(
+  # Printed observed ratios (Results, 'Statistical analysis').
+  abs(with_rhythm$ctrough_ratio / 1.42 - 1) < 0.10,
+  abs(with_rhythm$cmax_ratio / 1.16 - 1) < 0.10,
+  # Without the rhythm a twice-daily regimen at steady state has no
+  # morning-evening difference in trough; the Cmax ratio stays close to 1.
+  abs(without_rhythm$ctrough_ratio - 1) < 0.01,
+  abs(without_rhythm$cmax_ratio - 1) < 0.05
+)
+```
+
+The typical subject reproduces the observed ratios (1.47 versus 1.42 for
+Ctrough, 1.21 versus 1.16 for Cmax), and the absolute levels sit on the
+observed means. With the rhythm switched off the two intervals are identical,
+which is the failure the paper's Figure 1b (left) shows.
+
+# Virtual cohort and Figure 3a
+
+A stochastic cohort of the study I IR arm, 150 subjects. Figure 3 of the paper
+shows the PBPK predictions; the observed means are the same as in Figure 1a.
+
+```{r study1-cohort}
+rxode2::rxSetSeed(20230317)
+n_sub <- 150
+ev1c <- make_events(n_sub, dose_times = seq(0, 156, by = 12), dose_mg = 1000,
+                    obs_times = seq(144, 168, by = 0.5), tclock = 19.5,
+                    fed = 1, er = FALSE, study1 = 1)
+sim1 <- rxode2::rxSolve(mod, ev1c, returnType = "data.frame") |>
+  filter(!is.na(Cc))
+
+sim1 |>
+  group_by(time) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = fig1a, aes(time, Cc), colour = "tomato", size = 2) +
+  scale_x_continuous(breaks = seq(144, 168, by = 6),
+                     labels = c("19:30", "01:30", "07:30", "13:30", "19:30")) +
+  labs(x = "Clock time", y = "Metformin plasma (umol/L)",
+       title = "Study I, IR 1000 mg twice daily: median and 90% interval",
+       caption = "Compare with Figures 1a and 3a of Turk 2023; points are the digitised observed means.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA table, so the reference values are the observed means
+digitised from Figure 1a: the mean individual Cmax after each dose (the dashed
+lines of Figure 1a, 9.34 umol/L evening and 11.53 umol/L morning) and the mean
+concentration at the end of each 12 h interval, i.e. the trough before the
+next dose (3.65 umol/L at 07:30, 2.67 umol/L at 19:30). Each dosing interval of
+the cohort above is shifted to start at 0 so that PKNCA `ctrough` is the
+concentration at the end of the interval.
+
+```{r nca}
+nca_conc <- bind_rows(
+  sim1 |> filter(time >= 144, time <= 156) |>
+    mutate(treatment = "Evening dose (19:30)", time = time - 144),
+  sim1 |> filter(time >= 156, time <= 168) |>
+    mutate(treatment = "Morning dose (07:30)", time = time - 156)
+) |>
+  select(id, time, Cc, treatment) |>
+  filter(!is.na(Cc))
+
+# Time-zero records exist from the grid; guarantee them defensively.
+stopifnot(all(table(nca_conc$id[nca_conc$time == 0]) == 2))
+
+nca_dose <- tidyr::expand_grid(
+  id = unique(nca_conc$id),
+  treatment = c("Evening dose (19:30)", "Morning dose (07:30)")
+) |>
+  mutate(time = 0, amt = 1000)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+                             concu = "umol/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                             doseu = "mg")
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, ctrough = TRUE,
+                         auclast = TRUE)
+))
+
+reference <- tibble::tribble(
+  ~treatment,              ~cmax, ~ctrough,
+  "Evening dose (19:30)",   9.34,  3.65,
+  "Morning dose (07:30)",  11.53,  2.67
+)
+
+# ncaComparisonTable() summarises the simulated subjects by their median.
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "ctrough"),
+  units = c(cmax = "umol/L", ctrough = "umol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated cohort medians versus observed means digitised from Figure 1a (study I, n = 15). * marks rows differing by more than 20%.")
+
+sim_summary <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "ctrough")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), mean = mean(PPORRES), .groups = "drop")
+sim_summary |>
+  mutate(across(c(median, mean), \(x) signif(x, 3))) |>
+  dplyr::rename(Interval = treatment, Parameter = PPTESTCD,
+                "Simulated median" = median, "Simulated mean" = mean) |>
+  knitr::kable(caption = "Median and arithmetic mean of the simulated cohort (umol/L).")
+```
+
+The cohort median sits on the observed means, as the typical subject in the
+previous section does. The cohort arithmetic mean is higher than the observed
+means (see the second table): the IIV of the pooled model (62.5, 91 and 63.3
+percent CV on clearance, central volume and bioavailability) skews the
+simulated distribution to the right, most strongly for the trough, which
+depends on clearance and bioavailability together. The model's IIV was
+estimated across all five studies, most of whose subjects received single ER
+doses in studies IV and V, and the 15 subjects of the study I IR arm spread
+less than that: the SDs drawn in Figure 1a are about 25 to 45 percent of the
+means. The morning/evening ordering of both Cmax and the trough is
+reproduced.
+
+```{r nca-assertions}
+med <- sim_summary |>
+  select(treatment, PPTESTCD, median) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  arrange(treatment)
+ev <- med[med$treatment == "Evening dose (19:30)", ]
+mo <- med[med$treatment == "Morning dose (07:30)", ]
+stopifnot(
+  # Direction of the rhythm: higher peak after the morning dose, higher
+  # trough at the end of the evening-dose interval (before the morning dose).
+  mo$cmax > ev$cmax,
+  ev$ctrough > mo$ctrough,
+  # Centre of the cohort: a dose-unit error (free base instead of the
+  # hydrochloride) moves every concentration by 28 percent.
+  abs(ev$cmax / 9.34 - 1) < 0.20,
+  abs(mo$cmax / 11.53 - 1) < 0.20
+)
+```
+
+# Mass balance and closed-form checks
+
+Metformin is eliminated only renally, so over one dosing interval at steady
+state the amount appearing in urine equals the bioavailable dose regardless of
+the clearance rhythm. With the rhythm switched off, a single fasted IR dose
+also obeys `AUC(0-inf) = F * Dose / CL`. Both reference sides are written from
+the printed values (F1 0.191, Factor_F1_fed 1.91, CL 28.9 L/h) and the
+molecular weight of metformin hydrochloride (165.62 g/mol).
+
+```{r mass-balance}
+MW_HCL <- 165.62
+F_FED_IR <- 0.191 * 1.91
+ev_ss <- make_events(1, dose_times = seq(0, 24 * 21 - 12, by = 12),
+                     dose_mg = 1000, obs_times = c(480, 504),
+                     tclock = 19.5, fed = 1, er = FALSE, study1 = 1)
+ss <- rxode2::rxSolve(typ, ev_ss, returnType = "data.frame")
+ae_day <- diff(ss$Aurine[ss$time %in% c(480, 504)])
+ae_expected <- 2 * F_FED_IR * 1000 * 1000 / MW_HCL
+
+ev_sd <- make_events(1, dose_times = 0, dose_mg = 1000,
+                     obs_times = c(seq(0, 24, by = 0.1), seq(25, 1000, by = 1)),
+                     tclock = 8, fed = 0, er = FALSE, study1 = 0)
+sd <- rxode2::rxSolve(flat_rhythm, ev_sd, returnType = "data.frame")
+auc_sd <- sum(diff(sd$time) * (head(sd$Cc, -1) + tail(sd$Cc, -1)) / 2)
+auc_expected <- 0.191 * 1000 * 1000 / MW_HCL / 28.9
+
+knitr::kable(data.frame(
+  Check = c("Urine amount over 24 h at steady state (umol)",
+            "AUC(0-1000 h), single fasted IR 1000 mg, rhythm off (umol*h/L)"),
+  Expected = signif(c(ae_expected, auc_expected), 5),
+  Model = signif(c(ae_day, auc_sd), 5)
+))
+
+stopifnot(
+  abs(ae_day / ae_expected - 1) < 0.005,
+  abs(auc_sd / auc_expected - 1) < 0.005
+)
+```
+
+# Extended release, studies IV and V
+
+Studies IV and V gave single ER doses at 08:00, fasted or fed. Food lengthens
+the zero-order release 5.10-fold (1.18 to 6.0 h), slows absorption and raises
+bioavailability 1.91-fold.
+
+```{r er}
+ev_er <- bind_rows(
+  make_events(1, 0, 1000, seq(0, 48, by = 0.25), tclock = 8, fed = 0,
+              er = TRUE, study1 = 0, id_offset = 0) |>
+    mutate(arm = "ER 1000 mg fasted"),
+  make_events(1, 0, 1000, seq(0, 48, by = 0.25), tclock = 8, fed = 1,
+              er = TRUE, study1 = 0, id_offset = 1) |>
+    mutate(arm = "ER 1000 mg fed"),
+  make_events(1, 0, 1500, seq(0, 48, by = 0.25), tclock = 8, fed = 0,
+              er = TRUE, study1 = 0, id_offset = 2) |>
+    mutate(arm = "ER 1500 mg fasted")
+)
+sim_er <- rxode2::rxSolve(typ, ev_er, returnType = "data.frame",
+                          keep = "arm") |>
+  filter(!is.na(Cc))
+
+ggplot(sim_er, aes(time + 8, Cc, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(8, 56, by = 12),
+                     labels = c("08:00", "20:00", "08:00", "20:00", "08:00")) +
+  labs(x = "Clock time", y = "Metformin plasma (umol/L)", colour = NULL,
+       title = "Single ER doses, typical subject (studies IV and V design)",
+       caption = "Compare with ESM Figures 4 and 5 of Turk 2023.") +
+  theme(legend.position = "bottom")
+```
+
+# Study III, IR 850 mg three times daily
+
+Study III dosed at 07:30, 15:30 and 23:30 (fed). In the NLME model the dose
+given closest to the clearance peak (15:30, peak 17:42) gives the lowest Cmax,
+and the trough before the 07:30 dose, at the end of the night when clearance is
+lowest, is the highest trough of the day. The paper's PBPK model, which has its
+own rhythms in GFR, renal plasma flow and OCT2, predicts the highest Cmax after
+the 23:30 dose; the NLME model puts the highest Cmax after the 07:30 dose,
+which rides on that high morning trough.
+
+```{r study3}
+ev3 <- make_events(1, dose_times = seq(0, 8 * 20, by = 8), dose_mg = 850,
+                   obs_times = seq(144, 168, by = 0.1), tclock = 7.5, fed = 1,
+                   er = FALSE, study1 = 0)
+sim3 <- rxode2::rxSolve(typ, ev3, returnType = "data.frame") |>
+  filter(!is.na(Cc))
+starts <- c(144, 152, 160)
+cmax3 <- sapply(starts, function(s) {
+  max(sim3$Cc[sim3$time >= s & sim3$time < s + 8])
+})
+ctrough3 <- sapply(starts, function(s) sim3$Cc[which.min(abs(sim3$time - s))])
+data.frame(dose = c("07:30", "15:30", "23:30"),
+           ctrough = signif(ctrough3, 3), cmax = signif(cmax3, 3)) |>
+  dplyr::rename(Dose = dose, "Pre-dose trough (umol/L)" = ctrough,
+                "Cmax (umol/L)" = cmax) |>
+  knitr::kable(caption = "Typical-subject steady-state trough before, and Cmax after, each dose of the three-times-daily regimen.")
+# Deterministic typical-subject solve: the ordering follows from the rhythm.
+stopifnot(
+  which.min(cmax3) == 2L,
+  which.max(ctrough3) == 1L
+)
+
+ggplot(sim3, aes(time - 144 + 7.5, Cc)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = c(7.5, 15.5, 23.5, 31.5),
+                     labels = c("07:30", "15:30", "23:30", "07:30")) +
+  labs(x = "Clock time", y = "Metformin plasma (umol/L)",
+       title = "Study III, IR 850 mg three times daily, typical subject",
+       caption = "Compare with Figure 3b of Turk 2023.")
+```
+
+# Assumptions and deviations
+
+* **Dose units.** The paper does not state how doses were converted for a fit
+  whose concentrations are in umol/L. Metformin tablets are labelled as the
+  hydrochloride salt, and 1000 mg of metformin hydrochloride is 6038 umol of
+  metformin (165.62 g/mol). The model takes doses in mg of the hydrochloride
+  and converts with that molecular weight. Converting the same mg with the
+  free-base molecular weight (129.16 g/mol, the value in ESM Table 9 for the
+  PBPK model) would raise every concentration by 28 percent; the typical
+  study I profile above matches the observed means with the hydrochloride
+  conversion and would overshoot them with the free-base one.
+* **Factor_D1_fed.** ESM Table 7 prints `5.12 (3%)`, an exact copy of the
+  `D1_bioequivalence` row above it, while ESM Section 2.2 states a
+  '5.10-fold increased release duration' and quotes every other factor at its
+  table value. The model uses 5.10; 5.12 would change the fed release duration
+  by 0.4 percent.
+* **Factor_F1_fed** is not a row of ESM Table 7; the model uses the 1.91 printed
+  in ESM Section 2.2 (main text: '1.9-fold').
+* **Where the food effect on release duration applies.** ESM Fig 8 draws the
+  food effect on the release duration of studies IV and V only. Study I was
+  entirely fed and its release duration (5.12 h) is used as estimated, without
+  the food factor.
+* **Form of the random effects.** The paper reports %CV without stating the
+  transform. The model uses exponential random effects on CL, Vc and F with
+  `omega^2 = log(1 + CV^2)`. Bioavailability is not bounded at 1, as in a
+  NONMEM `F1` with an exponential random effect.
+* **Rhythm parameterisation.** Equation 1 is written with a sine and a shift
+  TDEL; the model uses the equivalent cosine with acrophase `6 - TDEL + 24 =
+  17.7` h (shown to be identical above). `t` in Equation 1 is the clock time of
+  day, per the 17:43 acrophase the paper quotes; the model forms it as
+  `TCLOCK + time`.
+* **Urine.** The urine compartment holds the cumulative excreted amount in
+  umol (`Aurine`). The paper fitted urine data with a 55 percent proportional
+  error; ESM Figs 11-12 label the urine axis 'umol/l' but plot values of about
+  0.1-1.5 for amounts that ESM Fig 2 shows accumulating to about 2000 umol, so
+  the urine observation was most likely an amount per collection interval in
+  a different unit. To reproduce per-interval amounts, reset the urine
+  compartment at the start of each collection interval.
+* **Study indicator.** `STUDY_TIMMINS2005` selects the study I ER release
+  duration and the study I plasma residual error. For a simulation of another
+  ER tablet, choose the release duration that matches the product.
+* **Not reproduced.** The PBPK model with rhythmic GFR, renal plasma flow and
+  OCT2, its individual OCT2 parameters (ESM Table 10) and the tissue
+  simulations of Figure 4.

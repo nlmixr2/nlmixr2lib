@@ -1,0 +1,24 @@
+names:
+- MET_GE2
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator dichotomising the count of baseline metastatic sites
+  at 2: 1 = patient has more than one (i.e. two or more) documented metastatic site
+  at baseline, 0 = patient has one or fewer. Time-fixed per subject. Treated as a
+  prognostic tumor-burden stratifier.'
+reference_category: 0 (one or fewer metastatic sites at baseline).
+example_models:
+- Bruno_2012_capecitabine_docetaxel_os.R
+- Cerou_2024_amcenestrant.R
+- VeyratFollet_2000_docetaxel_ttp.R
+- VeyratFollet_2000_docetaxel_os.R
+notes: Sibling of `MET_GE3` (Terranova 2022) and `MET_GE4` (Bruno 2005), registered
+  under the split explicitly anticipated by the `MET_GE3` entry's notes ("If a future
+  paper uses a different split (e.g. >= 2 or >= 5), register a separate sibling (`MET_GE2`,
+  `MET_GE5`)"). The >= 2 split is the ">1 versus <=1 metastatic site" dichotomisation
+  Bruno 2012 used. A `MET_GE2 = 1` patient may also have `LMET = 1` or `PERIT_CARC
+  = 1`; the columns are not mutually exclusive, and `MET_GE2 >= MET_GE3 >= MET_GE4`
+  holds by construction for the same patient.
+gloss: canonical for baseline number of metastatic sites >= 2 indicator
+section: Oncology

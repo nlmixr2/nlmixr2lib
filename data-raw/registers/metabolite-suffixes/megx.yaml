@@ -1,0 +1,8 @@
+names:
+- megx
+role: Monoethylglycinexylidide (MEGX) lidocaine metabolite (LID -> MEGX via CYP1A2/3A4).
+example_models:
+- NA_NA_lidocaine.R
+- Favie_2020_neonatalHypothermia.R
+gloss: canonical MEGX lidocaine metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

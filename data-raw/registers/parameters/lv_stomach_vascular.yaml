@@ -1,0 +1,27 @@
+names:
+- lv_stomach_vascular
+- lv_stomach_precursor
+- v_stomach_vascular
+- v_stomach_precursor
+type: log-transformed-pk
+role: 'Volumes of the individual spaces of a resolved stomach compartment (volume).
+  Members of the `lv_<space>` family founded by `lv_elf` and continued by `lv_kidney`
+  / `lv_ulf1` / `lv_ulf2`: the bare volume canonicals `lvc` / `lvp` / `lvp2` are reserved
+  for the central and numbered peripheral compartments of a classical-PK model, and
+  a named organ sub-space is not a numbered peripheral compartment. The `lv_<space>`
+  token follows the state it measures, so the family extends to `paper_specific_compartments`
+  states exactly as `lv_ulf1` / `lv_ulf2` already do. Bare forms are used inside `model()`,
+  and each space''s concentration is `<state> / v_<space>`.'
+source_aliases:
+- alias: VT
+  note: Ve (unreserved) (vascular space), `VT` (precursor pool) -- Yoshii 2016 Table
+    I and eqs. (3), (4).
+  from: header
+example_models: Yoshii_2016_acotiamide_rat_pbpk.R
+notes: 'The deep-pool volume in that model is deliberately NOT an `ini()` parameter:
+  source paper eq. (6) derives it as `VT * kass / kdis`, the volume that makes the
+  association / dissociation pair an equilibrium partition, and Table I correspondingly
+  has no row for it. Derive such a volume in `model()` rather than adding a register
+  entry for it.'
+gloss: canonical log-transformed stomach sub-space volumes
+section: Paper-named mechanistic parameters

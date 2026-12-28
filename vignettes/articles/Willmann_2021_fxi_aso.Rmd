@@ -244,6 +244,12 @@ sim_ionis_hv <- rxode2::rxSolve(
   mod_ionis_typ, events = ev_ionis_hv,
   keep = c("WT", "RRT_HEMODIAL_STATUS")
 ) |> as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_ionis_hv$Cc))
+)
 
 ggplot(sim_ionis_hv, aes(time / 24, Cc)) +
   geom_line(colour = "steelblue", linewidth = 0.8) +
@@ -278,6 +284,10 @@ sim_ionis_esrd <- rxode2::rxSolve(
   mod_ionis_typ, events = ev_ionis_esrd,
   keep = c("WT", "RRT_HEMODIAL_STATUS")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_ionis_esrd$FXIact))
+)
 
 ggplot(sim_ionis_esrd, aes(time / 24, FXIact)) +
   geom_line(colour = "darkred", linewidth = 0.8) +
@@ -319,6 +329,10 @@ sim_lica_hv <- rxode2::rxSolve(
   mod_lica_typ, events = ev_lica_hv,
   keep = c("WT", "RRT_HEMODIAL_STATUS")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_lica_hv$FXIact))
+)
 
 ggplot(sim_lica_hv, aes(time / 24, FXIact)) +
   geom_line(colour = "purple4", linewidth = 0.8) +
@@ -373,6 +387,10 @@ sim_lica_esrd <- rxode2::rxSolve(
   mod_lica, events = ev_lica_esrd,
   keep = c("WT", "RRT_HEMODIAL_STATUS", "dose_mg")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_lica_esrd$FXIact))
+)
 
 # Average FXI activity over the last dosing interval per subject.
 last_interval_start <- 24 * 28 * (n_doses - 1L)
@@ -380,7 +398,7 @@ last_interval_end   <- 24 * 28 * n_doses
 ss_avg <- sim_lica_esrd |>
   dplyr::filter(time >= last_interval_start, time <= last_interval_end) |>
   dplyr::group_by(dose_mg, id) |>
-  dplyr::summarize(fxiact_avg = mean(FXIact, na.rm = TRUE),
+  dplyr::summarize(fxiact_avg = mean(FXIact),
                    .groups = "drop")
 
 ss_avg |>
@@ -406,9 +424,9 @@ ss_avg |>
 sim_lica_esrd |>
   dplyr::group_by(dose_mg, time) |>
   dplyr::summarize(
-    median = stats::median(FXIact, na.rm = TRUE),
-    q05    = stats::quantile(FXIact, 0.05, na.rm = TRUE),
-    q95    = stats::quantile(FXIact, 0.95, na.rm = TRUE),
+    median = stats::median(FXIact),
+    q05    = stats::quantile(FXIact, 0.05),
+    q95    = stats::quantile(FXIact, 0.95),
     .groups = "drop"
   ) |>
   dplyr::mutate(dose_mg = factor(dose_mg, levels = c(40, 80, 120),
@@ -456,9 +474,13 @@ sim_ionis_nca <- rxode2::rxSolve(
   mod_ionis_typ, events = ev_ionis_nca,
   keep = c("WT", "RRT_HEMODIAL_STATUS", "dose_mg")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_ionis_nca$Cc))
+)
 
 conc_obj <- PKNCA::PKNCAconc(
-  data = dplyr::filter(sim_ionis_nca, !is.na(Cc)),
+  data = sim_ionis_nca,
   formula = Cc ~ time | id / dose_mg
 )
 dose_df <- sim_ionis_nca |>
@@ -521,9 +543,13 @@ sim_lica_nca <- rxode2::rxSolve(
   mod_lica_typ, events = ev_lica_nca,
   keep = c("WT", "RRT_HEMODIAL_STATUS", "dose_mg")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_lica_nca$Cc))
+)
 
 conc_obj_lica <- PKNCA::PKNCAconc(
-  data = dplyr::filter(sim_lica_nca, !is.na(Cc)),
+  data = sim_lica_nca,
   formula = Cc ~ time | id / dose_mg
 )
 dose_df_lica <- sim_lica_nca |>
