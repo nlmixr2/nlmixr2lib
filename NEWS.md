@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Willmer 2021 clofazimine adaptive volume of distribution models (base, linear, exponential Hill, basic logistic, rational square-root sigmoid, and 3-compartment comparator; [doi:10.3390/pharmaceutics14010017](https://doi.org/10.3390/pharmaceutics14010017)) -- healthy BALB/c mice.
+- Add Panusitthikorn 2022 cisatracurium ([doi:10.1186/s12871-022-01571-2](https://doi.org/10.1186/s12871-022-01571-2)) -- critically ill adult ICU patients with respiratory failure.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

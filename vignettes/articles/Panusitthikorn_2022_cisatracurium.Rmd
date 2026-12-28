@@ -1,0 +1,593 @@
+---
+title: "Cisatracurium (Panusitthikorn 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cisatracurium (Panusitthikorn 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Panusitthikorn_2022_cisatracurium"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Panusitthikorn_2022_cisatracurium"))$description`
+* Article: [BMC Anesthesiol. 2022;22:32](https://doi.org/10.1186/s12871-022-01571-2) ([PMC8783433](https://pmc.ncbi.nlm.nih.gov/articles/PMC8783433/))
+
+# Population
+
+Panusitthikorn et al. (2022) conducted a prospective, open-label pharmacokinetic
+and pharmacodynamic study in a single medical intensive care unit (Ramathibodi
+Hospital, Mahidol University, Thailand) enrolling 10 intubated, critically ill
+adults with respiratory failure who required neuromuscular blockade
+(Table 1 and Table 2; individual laboratory and arterial blood gas data in
+Additional files 1 and 2, Tables S1 and S2). Mean +/- SD age, body weight,
+height, and BMI were 57 +/- 18 years (range 35-83 years), 55.7 +/- 11.1 kg
+(range 34.4-70.5 kg), 164.8 +/- 8.1 cm, and 20.37 +/- 3 kg/m^2 (range
+13.78-23.02 kg/m^2); 2 of 10 patients (20%) were female. Mean +/- SD APACHE II
+score was 25 +/- 8 (range 16-35). Eight patients received cisatracurium for ARDS,
+one to facilitate a procedure, and one for PEEP titration. All 10 patients had
+sepsis (5 with septic shock, 3 receiving vasopressors) and hypoalbuminemia
+(serum albumin 1.46-2.47 g/dL, mean 1.93 +/- 0.30 g/dL). Baseline body
+temperature was 37.09 +/- 0.69 deg C and arterial pH was 7.39 +/- 0.06
+(pCO2 33.36 +/- 7.17 mmHg; Table 2).
+
+Each patient received a single intravenous bolus loading dose of 0.2 mg/kg
+ideal body weight cisatracurium (Nimbex), corresponding to administered doses of
+7 to 14 mg (mean 11.20 +/- 2.10 mg, Table 1), without repeated doses or
+continuous infusion during the 60-minute sampling window. Arterial blood samples
+were drawn before dosing and at 1, 5, 10, 12, 15, 20, 30, and 60 min post-dose
+and assayed by validated LC-MS/MS for total plasma cisatracurium and its
+Hofmann-degradation metabolite laudanosine (Tables S3 and S4).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Panusitthikorn_2022_cisatracurium")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Panusitthikorn_2022_cisatracurium.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `fixed(log(154.49))` (`154.49 mL/min`) | Panusitthikorn 2022 Table 3, Mean +/- SD row (`CL = 154.49 +/- 67.61 mL/min`; weight-normalized `2.74 +/- 0.87 mL/min/kg` in Abstract and Table 5) |
+| `lvc` (`Vdss`) | `fixed(log(5.97))` (`5.97 L`) | Panusitthikorn 2022 Table 3, Mean +/- SD row (`Vdss = 5.97 +/- 2.41 L`; weight-normalized `0.11 +/- 0.04 L/kg` in Abstract, Table 3, and Table 5) |
+| `addSd` | `fixed(0)` (`0 ng/mL`) | Not reported in Panusitthikorn 2022 (individual one-compartmental Phoenix WinNonlin v8.0 fits; no population error model) |
+| `kel` | `(cl / 1000) / vc` (`0.02588 1/min`) | Standard one-compartment relation (`CL / Vdss` with `mL/min -> L/min` conversion); Methods and Table 3 (`kel = 0.03 +/- 0.01 min^-1`, `t1/2 = 29.44 +/- 13.25 min`) |
+| `d/dt(central)` | `-kel * central` | One-compartment IV bolus first-order elimination (Methods, Results, Discussion: selected over 2-compartment by AIC, 134.02 vs 139.5, p < 0.001) |
+| `Cc` | `1000 * central / vc` (`ng/mL`) | Unit conversion from `mg / L` (`= ug/mL`) to `ng/mL` (Table 3, Figure 1, Table S3) |
+
+# Virtual cohort
+
+Because Panusitthikorn et al. (2022) fitted each patient individually in Phoenix
+WinNonlin without a population mixed-effects model or covariates, the packaged
+model is deterministic (typical-value simulation). Two event tables are built
+below:
+
+1. A three-dose typical-value table spanning the study's administered dose
+   range in Table 1: `7 mg` (minimum administered dose, Subject 6), `11.2 mg`
+   (mean administered dose across N = 10), and `14 mg` (maximum administered
+   dose, Subjects 2 and 4).
+2. A 10-subject individual-replay table reproducing the exact administered doses
+   (Table 1) and individual one-compartment `CL` and `Vdss` estimates (Table 3)
+   alongside the published individual arterial concentrations (Table S3).
+
+```{r cohort}
+# Dense observation grid (0 to 300 min = >11 half-lives) for exact NCA and
+# smooth plotting; includes every clinical sampling time (0, 1, 5, 10, 12,
+# 15, 20, 30, 60 min).
+t_grid <- sort(unique(c(seq(0, 60, by = 1), seq(65, 300, by = 5))))
+
+typical_doses <- tibble::tibble(
+  id = 1:3,
+  amt = c(7, 11.2, 14),
+  treatment = c("7 mg (min LD)", "11.2 mg (mean LD)", "14 mg (max LD)")
+)
+
+events_typical <- dplyr::bind_rows(
+  typical_doses |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "central"),
+  typical_doses |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_typical[, c("id", "time", "evid")])))
+
+# Published individual demographics/doses (Table 1) and individual 1-cmt fits (Table 3)
+ind_table <- tibble::tibble(
+  id = 1:10,
+  wt_kg = c(60, 70.5, 50, 70, 61.5, 34.4, 45.5, 60, 50, 55),
+  dose_mg = c(12, 14, 10, 14, 12, 7, 10, 12, 10, 11),
+  cmax_pub = c(2115.50, 3204.63, 1339.09, 1321.15, 3028.18,
+               2613.11, 1399.61, 1729.48, 1344.94, 3204.06),
+  vdss_L = c(5.67, 4.37, 7.47, 10.60, 3.96, 2.68, 7.14, 6.94, 7.44, 3.43),
+  cl_mLmin = c(162.14, 227.16, 177.40, 290.34, 68.60,
+               92.49, 83.40, 139.86, 164.29, 139.22),
+  t12_pub = c(24.25, 13.33, 29.18, 25.30, 40.04,
+              20.07, 59.38, 34.39, 31.37, 17.09),
+  aucall_pub = c(1233.50, 1027.19, 939.48, 803.67, 2915.56,
+                 1261.34, 1998.44, 1429.99, 1014.45, 1316.82)
+)
+
+# Published individual observed plasma cisatracurium concentrations (Table S3, ng/mL)
+obs_s3 <- tibble::tribble(
+  ~id, ~t1,    ~t5,    ~t10,   ~t12,   ~t15,   ~t20,   ~t30,   ~t60,
+   1L, 3114.2, 3598.2, 2391.6,  825.2,  711.2,  858.2,  572.5, NA_real_,
+   2L, 6639.8, 2522.7, 1717.8, 1471.4, 1400.4, 1104.0, NA_real_, NA_real_,
+   3L, 2541.2, 1377.3,  895.0,  885.1, 1209.6,  815.8,  536.8,  209.3,
+   4L, 2834.5, 1182.7,  938.9,  668.1,  731.9,  975.6,  579.6,  301.8,
+   5L, 5228.4, 3358.1, 2866.8, 2976.0, 2499.7, 1783.1, 1304.0, NA_real_,
+   6L, 4613.2, 3324.8, 1922.0, 1496.4, 1371.8, 1057.9,  818.7, NA_real_,
+   7L, 2110.4, 1662.5, 1591.2, 1460.0, 1532.3,  940.4,  544.4, NA_real_,
+   8L, 2521.2, 2681.2,  863.1, 1678.4, 1450.6, 1447.5,  718.8,  168.3,
+   9L, 1961.2, 2020.6, 1593.2,  725.2,  976.1,  785.0,  393.1, NA_real_,
+  10L, 6771.0, 2481.2, 2067.3, 1782.8, 1730.9, 1306.6, 1005.5, NA_real_
+) |>
+  tidyr::pivot_longer(
+    cols = dplyr::starts_with("t"),
+    names_to = "time",
+    names_prefix = "t",
+    values_to = "Cc_obs"
+  ) |>
+  dplyr::mutate(time = as.numeric(time)) |>
+  dplyr::filter(!is.na(Cc_obs))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Panusitthikorn_2022_cisatracurium"))
+
+# 1. Packaged typical-value model across 7, 11.2, and 14 mg IV bolus doses
+sim_typical <- rxode2::rxSolve(
+  mod,
+  events = events_typical,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify ODE integration against the closed-form 1-compartment IV bolus solution
+kel_ref <- (154.49 / 1000) / 5.97
+check_df <- sim_typical |>
+  dplyr::left_join(typical_doses |> dplyr::select(id, amt), by = "id") |>
+  dplyr::mutate(
+    Cc_analytic = (1000 * amt / 5.97) * exp(-kel_ref * time),
+    rel_err = abs(Cc - Cc_analytic) / pmax(Cc_analytic, 1e-12)
+  )
+
+max_rel_err <- max(check_df$rel_err)
+# Measured ~1e-10 under LSODA with rtol = 1e-10, atol = 1e-12
+stopifnot(max_rel_err < 1e-7)
+stopifnot(all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)))
+
+# 2. Individual-parameter replay of the 10 patients (Tables 1 and 3)
+t_grid_ind <- sort(unique(c(seq(0, 60, by = 1), seq(65, 600, by = 5))))
+events_ind <- dplyr::bind_rows(
+  ind_table |>
+    dplyr::transmute(
+      id = id, time = 0, amt = dose_mg, evid = 1L, cmt = "central",
+      treatment = "0.2 mg/kg IBW (Table 3 individual fits)"
+    ),
+  ind_table |>
+    dplyr::select(id) |>
+    tidyr::crossing(time = t_grid_ind) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, cmt = "central",
+      treatment = "0.2 mg/kg IBW (Table 3 individual fits)"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+params_ind <- ind_table |>
+  dplyr::transmute(
+    id = id,
+    lcl = log(cl_mLmin),
+    lvc = log(vdss_L),
+    addSd = 0
+  )
+
+sim_ind <- rxode2::rxSolve(
+  mod,
+  events = events_ind,
+  params = params_ind,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+The ODE numerical solution matches the closed-form one-compartment IV bolus
+equation $C(t) = (1000 \cdot \text{Dose} / V_{d,\text{ss}}) \exp(-k_{el} t)$
+with a maximum relative error of `r signif(max_rel_err, 3)` across all three
+dose levels over 0-300 min.
+
+# Replicate published figures
+
+## Figure 1 -- Mean +/- SD plasma cisatracurium concentration-time profile
+
+Figure 1 of Panusitthikorn et al. (2022) displays the mean +/- SD total plasma
+cisatracurium concentration over 0-60 min after the 0.2 mg/kg IV loading dose.
+The plot below overlays the published observed means +/- SD (computed from the
+10 individual rows of Table S3; see Assumptions and deviations regarding the
+printed 1-min summary row) against both the packaged typical-value prediction
+(`11.2 mg` IV bolus) and the mean +/- SD band of the 10 individual
+one-compartmental fits from Table 3.
+
+```{r figure-1}
+obs_summary <- obs_s3 |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    mean_obs = mean(Cc_obs),
+    sd_obs = stats::sd(Cc_obs),
+    n = dplyr::n(),
+    .groups = "drop"
+  )
+
+ind_summary <- sim_ind |>
+  dplyr::filter(time <= 60) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    mean_ind = mean(Cc),
+    sd_ind = stats::sd(Cc),
+    .groups = "drop"
+  )
+
+typ_curve <- sim_typical |>
+  dplyr::filter(treatment == "11.2 mg (mean LD)", time <= 60)
+
+ggplot2::ggplot() +
+  ggplot2::geom_ribbon(
+    data = ind_summary,
+    ggplot2::aes(x = time, ymin = pmax(mean_ind - sd_ind, 0), ymax = mean_ind + sd_ind),
+    fill = "#4c72b0", alpha = 0.20
+  ) +
+  ggplot2::geom_line(
+    data = ind_summary,
+    ggplot2::aes(x = time, y = mean_ind, colour = "Mean +/- SD of 10 Table 3 fits"),
+    linewidth = 0.9, linetype = "dashed"
+  ) +
+  ggplot2::geom_line(
+    data = typ_curve,
+    ggplot2::aes(x = time, y = Cc, colour = "Packaged typical model (11.2 mg)"),
+    linewidth = 1.0
+  ) +
+  ggplot2::geom_errorbar(
+    data = obs_summary,
+    ggplot2::aes(x = time, ymin = pmax(mean_obs - sd_obs, 0), ymax = mean_obs + sd_obs),
+    width = 1.2, colour = "black"
+  ) +
+  ggplot2::geom_point(
+    data = obs_summary,
+    ggplot2::aes(x = time, y = mean_obs, colour = "Observed mean +/- SD (Table S3 / Fig. 1)"),
+    size = 2.4
+  ) +
+  ggplot2::scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Observed mean +/- SD (Table S3 / Fig. 1)" = "black",
+      "Packaged typical model (11.2 mg)" = "#c44e52",
+      "Mean +/- SD of 10 Table 3 fits" = "#4c72b0"
+    )
+  ) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Total plasma cisatracurium (ng/mL)",
+    title = "Figure 1 -- Plasma cisatracurium concentration-time profile (0-60 min)",
+    caption = "Replicates Figure 1 of Panusitthikorn et al. (2022) for cisatracurium."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+As shown above, both the packaged typical-value trajectory and the 10-patient
+one-compartment ensemble agree closely with the observed arterial plasma
+concentrations from 5 through 30 min, while sitting below the 1-min arterial
+peak (`3833.5 +/- 1829.9 ng/mL` vs model `Cmax = 2129.97 +/- 812.32 ng/mL` in
+Table 3). As noted in Assumptions and deviations, this early-time offset is a
+direct feature of the authors' published one-compartment fits in Table 3.
+
+## Figure S1 -- Individual concentration-time spaghetti plot
+
+Additional file 3 (Figure S1) plots the individual plasma cisatracurium
+trajectories of all 10 critically ill patients. The figure below pairs each
+subject's observed Table S3 concentrations with their Table 3 one-compartment
+curve and the packaged typical-value reference.
+
+```{r figure-s1}
+ggplot2::ggplot() +
+  ggplot2::geom_line(
+    data = sim_ind |> dplyr::filter(time <= 60),
+    ggplot2::aes(x = time, y = Cc, group = id),
+    colour = "#4c72b0", alpha = 0.45, linewidth = 0.6
+  ) +
+  ggplot2::geom_point(
+    data = obs_s3,
+    ggplot2::aes(x = time, y = Cc_obs, group = id),
+    colour = "grey30", alpha = 0.70, size = 1.6
+  ) +
+  ggplot2::geom_line(
+    data = typ_curve,
+    ggplot2::aes(x = time, y = Cc),
+    colour = "#c44e52", linewidth = 1.1
+  ) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Total plasma cisatracurium (ng/mL)",
+    title = "Figure S1 -- Individual observed profiles and Table 3 one-compartment fits",
+    subtitle = "Points: observed concentrations (Table S3); blue lines: 10 Table 3 fits; red line: packaged typical model (11.2 mg).",
+    caption = "Replicates Additional file 3 Figure S1 of Panusitthikorn et al. (2022)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental parameters (`Cmax`, `AUC0-inf`, `t1/2`, and `lambda.z`) are
+computed with `PKNCA` on the packaged typical-value simulations across all three
+dose levels (`7`, `11.2`, and `14 mg`) and on the 10-subject individual-fit
+replay. Units are declared explicitly (`concu = "ng/mL"`, `timeu = "min"`,
+`doseu = "mg"`), and `PKNCA::pknca_units_table()` converts `aucinf.obs` from
+`min*ng/mL` to `h*ng/mL` to match Table 3 (`ng*h/mL`).
+
+```{r pknca}
+units_tbl <- PKNCA::pknca_units_table(
+  concu = "ng/mL",
+  doseu = "mg",
+  amountu = "mg",
+  timeu = "min",
+  conversions = data.frame(
+    PPORRESU = c("min*ng/mL", "min", "ng/mL", "1/min"),
+    PPSTRESU = c("h*ng/mL",   "min", "ng/mL", "1/min")
+  )
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  lambda.z = TRUE
+)
+
+# 1. PKNCA on packaged typical-value model (7, 11.2, and 14 mg IV bolus)
+sim_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events_typical |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, units = units_tbl)
+)
+
+# Summary table across the three dose levels (displaying converted PPSTRES units)
+nca_by_dose <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "lambda.z")) |>
+  dplyr::select(treatment, PPTESTCD, PPSTRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPSTRES) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("7 mg (min LD)", "11.2 mg (mean LD)", "14 mg (max LD)")
+    )
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, aucinf.obs, half.life, lambda.z)
+
+# Verify exact linearity (14 mg / 7 mg == 2) and half-life invariance
+stopifnot(
+  abs(nca_by_dose$cmax[3] / nca_by_dose$cmax[1] - 2) < 1e-6,
+  abs(nca_by_dose$aucinf.obs[3] / nca_by_dose$aucinf.obs[1] - 2) < 1e-6,
+  abs(nca_by_dose$half.life[3] - nca_by_dose$half.life[1]) < 1e-6
+)
+
+nca_by_dose |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    aucinf.obs = round(aucinf.obs, 1),
+    half.life = round(half.life, 2),
+    lambda.z = round(lambda.z, 5)
+  ) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (min)" = half.life,
+    "kel (1/min)" = lambda.z
+  ) |>
+  knitr::kable(
+    caption = "Simulated typical-value PKNCA metrics across the Table 1 administered dose range."
+  )
+```
+
+## Comparison against published NCA
+
+Table 3 of Panusitthikorn et al. (2022) reports the arithmetic mean +/- SD of
+the 10 individual one-compartmental fits: `Cmax = 2129.97 +/- 812.32 ng/mL`,
+`AUCall = 1394.04 +/- 629.36 ng*h/mL` (mathematically equal to the
+one-compartment `AUC0-inf = Dose / CL` for every subject), and
+`t1/2 = 29.44 +/- 13.25 min`.
+
+The table below compares the packaged typical-value simulation at the study mean
+dose (`11.2 mg`) directly against the Table 3 cohort means using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+nca_res_hr <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(PPORRES = PPSTRES)
+
+published <- tibble::tribble(
+  ~treatment,          ~cmax,   ~aucinf.obs, ~half.life,
+  "11.2 mg (mean LD)", 2129.97, 1394.04,     29.44
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_hr,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+
+# Confirm all three typical-value metrics fall within the 20% tolerance
+stopifnot(!any(grepl("\\*", cmp[["% diff"]])))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value (11.2 mg) vs. published Table 3 means. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All three typical-value metrics fall within 9-13.3% of the Table 3 arithmetic
+means (zero rows flagged at the 20% tolerance). The slight negative offset
+(-11.9% on `Cmax`, -13.3% on `AUC0-inf`, -9.0% on `t1/2`) is expected from
+Jensen's inequality: because `Dose/Vdss`, `Dose/CL`, and `ln(2) * Vdss / CL` are
+convex in the denominators `Vdss` and `CL`, evaluating them at the arithmetic
+means (`5.97 L`, `154.49 mL/min`) yields smaller values than taking the
+arithmetic mean across the 10 individual fits.
+
+To confirm that the packaged ODE structure reproduces Table 3 identically when
+evaluated per individual, PKNCA is also run on the 10-subject individual-fit
+replay below.
+
+```{r nca_compare_ind}
+sim_ind_nca <- sim_ind |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ind_df <- events_ind |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ind <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ind_nca, Cc ~ time | treatment + id,
+                     concu = "ng/mL", timeu = "min"),
+    PKNCA::PKNCAdose(dose_ind_df, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = intervals,
+    units = units_tbl
+  )
+)
+
+ind_means <- as.data.frame(nca_ind$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(sim_mean = mean(PPSTRES), .groups = "drop")
+
+pub_means <- tibble::tribble(
+  ~PPTESTCD,    ~Metric,               ~Published,
+  "cmax",       "Cmax (ng/mL)",        2129.97,
+  "aucinf.obs", "AUC0-inf (ng*h/mL)",  1394.04,
+  "half.life",  "t1/2 (min)",            29.44
+) |>
+  dplyr::left_join(ind_means, by = "PPTESTCD") |>
+  dplyr::mutate(pct_diff = 100 * (sim_mean - Published) / Published)
+
+# Individual-replay means match Table 3 to within 0.2% (rounding of Vdss/CL in Table 3)
+stopifnot(max(abs(pub_means$pct_diff)) < 0.5)
+
+pub_means |>
+  dplyr::transmute(
+    Metric = Metric,
+    Published = round(Published, 2),
+    Simulated = round(sim_mean, 2),
+    PctDiff = sprintf("%+.2f%%", pct_diff)
+  ) |>
+  dplyr::rename(
+    "NCA parameter" = Metric,
+    "Table 3 mean" = Published,
+    "Simulated 10-subject mean" = Simulated,
+    "% diff" = PctDiff
+  ) |>
+  knitr::kable(
+    caption = "Arithmetic means across the 10 individual Table 3 one-compartment fits simulated through the packaged model."
+  )
+```
+
+# Assumptions and deviations
+
+- **Individual fits rather than population mixed-effects model.** Panusitthikorn
+  et al. (2022) fitted each of the 10 critically ill patients individually in
+  Phoenix WinNonlin v8.0 and reported arithmetic means +/- SD of the individual
+  parameter estimates (Table 3). No nonlinear mixed-effects population model,
+  between-subject variance matrix, or residual-error variance was estimated.
+  Accordingly, `lcl` and `lvc` are fixed at the published arithmetic means
+  (`154.49 mL/min` and `5.97 L`), no `eta` parameters are included, and `addSd`
+  is fixed at `0 ng/mL` for typical-value simulation.
+- **No structural covariates.** Although Table 4 and Additional file 5 (Tables
+  S5 and S6) report post-hoc univariate correlations between individual PK
+  parameters and serum albumin, pCO2, respiratory alkalosis, and body weight, no
+  covariate model was fitted. The packaged model therefore carries no
+  covariates (`covariateData` is empty).
+- **Pre-dose zero observation and early-time offset vs. Figure 1.** Figure 1
+  and Additional file 3 Figure S1 include a pre-dose observation at `(t = 0,
+  C = 0)`, and unweighted one-compartment IV bolus fits including that point
+  reproduce the individual `Vdss`, `CL`, and `Cmax = Dose / Vdss` values printed
+  in Table 3. Consequently, the model-extrapolated `Cmax` (`2129.97 +/- 812.32
+  ng/mL` in Table 3; `1876.0 ng/mL` for the typical `11.2 mg` dose) is lower
+  than the observed 1-minute arterial plasma concentration (`3833.5 +/- 1829.9
+  ng/mL` across the 10 rows of Table S3), while matching the 5-30 min profile
+  closely. The packaged model reproduces the authors' published Table 3
+  estimates faithfully without refitting.
+- **Interpretation of Table 3 `AUCall`.** Although Table 3 labels the exposure
+  column `AUCall (ng*h/ml)` (defined in the footnote as area under the curve to
+  the last observation), every individual value in Table 3 equals
+  `Dose / CL` (i.e., the one-compartment `AUC0-inf`) to within 0.01%, and is
+  compared against PKNCA `aucinf.obs` above.
+- **Excluded model components.** The two-compartment model had significantly
+  higher AIC (`139.5` vs `134.02`, `p < 0.001`) and failed to converge in 3 of
+  10 patients (Subjects 7, 8, and 9) and was rejected by the authors. No
+  compartmental PK parameters were published for the metabolite laudanosine
+  (only raw concentrations in Table S4 and mean `Cmax = 626.03 +/- 236.24
+  ng/mL`). No structural PK/PD model was fitted for neuromuscular blockade
+  (ventilator synchrony and train-of-four 0/4).
+- **Minor arithmetic discrepancies noted in the source tables.** In Table 1,
+  the `Scr (mg/dL)` Mean +/- SD cell prints `49.09 +/- 41.60`, whereas the 10
+  individual serum creatinine values range from `0.32` to `3.78 mg/dL` (mean
+  `1.96 +/- 1.07 mg/dL`). In Additional file 3 Table S3, the printed 1-minute
+  Mean +/- SD is `3521.70 +/- 1646.58 ng/mL`, whereas the arithmetic mean +/- SD
+  of the 10 listed patient values at 1 min is `3833.50 +/- 1829.88 ng/mL` (which
+  matches the plotted 1-minute point in Figure 1). Neither discrepancy affects
+  the extracted Table 3 parameters.
+- **Errata check.** The PMC JATS full-text XML metadata (acquired 2026-12-09)
+  contains no erratum or corrigendum `related-article` links for
+  `doi:10.1186/s12871-022-01571-2`.

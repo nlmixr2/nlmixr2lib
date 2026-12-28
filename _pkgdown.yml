@@ -3550,6 +3550,8 @@ navbar:
         href: articles/Zhu_2026_ciprofol.html
       - text: "Cis43ls (Tran 2026)"
         href: articles/Tran_2026_cis43ls.html
+      - text: "Cisatracurium (Panusitthikorn 2022)"
+        href: articles/Panusitthikorn_2022_cisatracurium.html
       - text: "Cisplatin (Boer 2015)"
         href: articles/Boer_2015_cisplatin.html
       - text: "Cisplatin (FDA 2008)"
@@ -21164,6 +21166,7 @@ articles:
   - articles/Panetta_2024_palbociclib
   - articles/Panjasawatwong_2020_antituberculosis_tbm
   - articles/Panoilia_2015_bevacizumab
+  - articles/Panusitthikorn_2022_cisatracurium
   - articles/Papachristos_2020_bevacizumab_pk
   - articles/Papachristos_2020_bevacizumab_pkpd
   - articles/Papachristos_2020_bevacizumab_qss
