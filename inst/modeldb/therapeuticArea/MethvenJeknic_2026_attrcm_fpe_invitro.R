@@ -15,6 +15,8 @@ MethvenJeknic_2026_attrcm_fpe_invitro <- function() {
     "albumin",
     "complex_albumin"
   )
+  paper_specific_parameters <- c("lki")
+
   units <- list(time = "h", dosing = "nM", concentration = "nM")
 
   covariateData <- list(

@@ -1,0 +1,39 @@
+names:
+- CONMED_PHOSBINDER
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient on a concomitant phosphate-binding agent (oral agents that
+  sequester dietary phosphate in the gastrointestinal lumen to lower serum phosphate
+  -- e.g. sevelamer, lanthanum carbonate, calcium acetate, calcium carbonate, sucroferric
+  oxyhydroxide), 0 = no phosphate-binder use. Typically a subject-level ever-vs-never
+  indicator. Two distinct clinical settings generate this covariate: management of
+  hyperphosphatemia in chronic kidney disease, and management of the on-target hyperphosphatemia
+  that is a class effect of fibroblast growth factor receptor (FGFR) inhibitors.'
+reference_category: 0 (no concomitant phosphate-binder use).
+source_aliases:
+- alias: BINDER
+  note: '`BINDER` -- used in `Gong_2023_pemigatinib.R` (Gong 2023 NONMEM control stream
+    in Appendix S1; `IF(BINDER.EQ.0) CLBINDER = 1` / `IF(BINDER.EQ.1) CLBINDER = (1
+    + THETA(7))`). Gong 2023 Table 1 footnote b defines it as "phosphate-binding agents".'
+  from: bullet
+- alias: BINDER
+  note: '`BINDER` -- also the source column in `Ji_2022_pemigatinib.R` (Ji 2022 Equation
+    I; 1 = used, 0 = not used, time-varying by visit).'
+  from: bullet
+example_models:
+- Gong_2023_pemigatinib.R
+- Ji_2022_pemigatinib.R
+notes: 'Per-model `covariateData[[CONMED_PHOSBINDER]]$notes` should document the operational
+  definition (subject-level ever-vs-never vs per-record time-varying) and which agents
+  were pooled into the `= 1` category, since these vary by study. Distinct from `CONMED_ANTACID`
+  even though some compounds appear in both classes (calcium carbonate, calcium acetate,
+  aluminium and magnesium salts): the two canonicals encode different therapeutic
+  intents and different mechanisms of action on the drug of interest. `CONMED_ANTACID`
+  is a gastric-pH-modifying covariate tested alongside `CONMED_PPI` and `CONMED_H2RA`
+  for effects on the absorption of pH-sensitive drugs; `CONMED_PHOSBINDER` is a luminal-chelation
+  covariate whose relevant mechanism is binding of the co-administered drug in the
+  gut, and which in FGFR-inhibitor programmes is also a marker of on-treatment hyperphosphatemia
+  management. When a source paper reports both, register both.'
+gloss: canonical for concomitant phosphate-binding agent use
+section: Concomitant / prior medication

@@ -1,0 +1,20 @@
+names:
+- prob_jia_acr30
+role: 'Probability (0..1) that a patient meets the juvenile idiopathic arthritis ACR30
+  criteria (JIA-ACR30: at least 3 of the 6 JIA core-set variables improved by at least
+  30% from baseline, with no more than one remaining variable worsened by 30% or more)
+  at a landmark visit, in a landmark logistic exposure-response model. Distinct from
+  `prob_acr20`: the adult ACR criteria use seven components and require improvement
+  in both tender and swollen joint counts, so the two endpoints are not interchangeable
+  even at the same threshold.'
+source_aliases:
+- alias: ACR30
+  note: '`JIA-ACR30`, `ACR30` (Xu 2026 Table 3, Supplemental Tables S2 and S7).'
+  from: header
+example_models: Xu_2026_sarilumab_jia_acr30.R
+notes: A probability, not a measured score; carries a placeholder additive residual
+  because the source likelihood is Bernoulli. Dropouts were counted as non-responders
+  in the founding model. Xu 2026 also applies the JIA-ACR definition to adult RA data
+  for bridging, so the name describes the response criteria, not the age of the patient.
+gloss: canonical landmark JIA-ACR30 responder probability output
+section: Paper-specific PD-endpoint output states

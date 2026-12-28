@@ -1,0 +1,35 @@
+names:
+- SNP_ABCB1_RS1045642
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs1045642 single-nucleotide
+  polymorphism (c.3435C>T; exon 26; synonymous Ile1145Ile; encodes P-glycoprotein
+  / MDR1 efflux transporter). 1 = subject carries at least one T (mutant) allele (heterozygous
+  CT or homozygous TT; pooled because TT homozygote frequency was 1 of 262 in the
+  Bisaso 2014 cohort); 0 = homozygous wild-type (CC). Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (homozygous wild-type CC).
+source_aliases:
+- alias: ABCB13435
+  note: '`ABCB13435` -- used in `Bisaso_2014_albumin.R` (paper text "ABCB1c.3435C>T
+    mutation" and Figure 3 stratification "ABCB13435==0 stands for ABCB1c.3435CC while
+    ABCB13435==1 stands for ABCB1c.3435CT and ABCB1c.3435TT"; same orientation as
+    the canonical).'
+  from: bullet
+example_models: Bisaso_2014_albumin.R
+notes: Distinct from `ABCB1_HAP_TTT` (which is the multi-SNP haplotype across rs1128503
+  / rs2032582 / rs1045642 jointly -- a different concept even though rs1045642 is
+  one of the three contributing SNPs); use `ABCB1_HAP_TTT` when the source paper reports
+  a phased haplotype, and `SNP_ABCB1_RS1045642` when the source paper reports the
+  single c.3435C>T SNP alone. Heterozygote and homozygote T-carriers are pooled in
+  Bisaso 2014 because the TT cohort was n = 1; extractions that instead assign the
+  effect to the homozygous-variant stratum alone use the sibling `SNP_ABCB1_RS1045642_HOM`
+  (registered alongside `Gu_2025_rivaroxaban.R`, which pools CC and CT into its reference
+  group), and a source estimating a separate heterozygote effect would add the matching
+  `SNP_ABCB1_RS1045642_HET`, following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`
+  precedent. ABCB1 c.3435C>T is associated with altered P-glycoprotein expression
+  and has been linked in the literature to predisposition to ART and rifampicin-based
+  anti-TB drug-induced liver injury (Yimer 2011, cited in Bisaso 2014 Discussion).
+gloss: canonical for ABCB1 rs1045642 (c.3435C>T) mutant allele carrier indicator
+section: Pharmacogenomic SNPs

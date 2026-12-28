@@ -1,0 +1,9 @@
+names:
+- fbugs
+role: Fast-multiplying bacterial subpopulation in the Clewe-series MTP form.
+example_models:
+- Clewe_2016_rifampicin.R
+- Chen_2017_TB_MTP_GPDI_mouse.R
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+gloss: canonical fast-multiplying bacteria (Clewe form)
+section: Multistate Tuberculosis Pharmacometric (MTP) bacterial states

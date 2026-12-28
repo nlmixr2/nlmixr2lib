@@ -1,0 +1,12 @@
+names:
+- lr_capillary
+- r_capillary
+type: paper-named-param
+role: Radius of a blood capillary. `lr_capillary` is the log-transformed form used
+  in `ini()`, `r_capillary` the value on the natural scale.
+example_models:
+- Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R
+- Cheng_2021_paclitaxel_nanoMSC_mouse.R
+- Scheuher_2023_ADC_human_qsp.R
+gloss: canonical radius of a blood capillary, log-transformed and bare
+section: Paper-named mechanistic parameters

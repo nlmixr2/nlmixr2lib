@@ -1,0 +1,16 @@
+names:
+- la_fcrn_t
+- la_kss1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  la_fcrn_t: log-transformed total active FcRn amount in a volumeless absorption or
+    distribution space.
+  la_kss1: log-transformed amount-scaled drug-FcRn steady-state dissociation constant
+    in a volumeless space.
+example_models:
+- Byun_2024_HL2351_mtmdd.R
+- Jung_2023_HL2351.R
+- Ngo_2020_HL2351.R
+gloss: canonical parameters shared by the Byun 2024 and Jung 2023 and Ngo 2020 models
+section: Parameters shared within one model lineage

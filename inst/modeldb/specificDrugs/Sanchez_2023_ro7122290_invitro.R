@@ -26,6 +26,11 @@ Sanchez_2023_ro7122290_invitro <- function() {
     "medium",
     "auc_trimer"
   )
+  paper_specific_parameters <- c(
+    "kill_max",
+    "koff_41bb",
+    "koff_fap"
+  )
 
   covariateData <- list(
     CONC_CIBISATAMAB_NM = list(
