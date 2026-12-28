@@ -1,0 +1,30 @@
+names:
+- PROENKEPHALIN
+type: continuous
+scope: general
+units: pmol/L
+description: Plasma pro-enkephalin (PENK) concentration. Freely filtered at the glomerulus
+  without further tubular handling and independent of muscle mass (de Rouw 2024 Discussion),
+  so its plasma concentration rises as glomerular filtration falls. Used as a renal-function
+  biomarker covariate on the clearance of renally eliminated drugs, alone or alongside
+  cystatin C, and as one input of the Beunders pro-enkephalin-creatinine eGFR equation.
+source_aliases:
+- alias: PENKABS
+  note: '`PENKABS` / `PENK` -- de Rouw 2024 Table 1-3 wording for the absolute plasma
+    concentration (sphingotec immunoassay), as opposed to the eGFR the Beunders equation
+    derives from it. Used in `deRouw_2024_pemetrexed_penk.R` and `deRouw_2024_pemetrexed_ckdepicyspenk.R`.'
+  from: bullet
+example_models:
+- deRouw_2024_pemetrexed_penk.R
+- deRouw_2024_pemetrexed_ckdepicyspenk.R
+notes: 'Reference: used in an exponential term `exp(e * PROENKEPHALIN / ref)` on CL
+  (de Rouw 2024, scaled by, not centred on, the reference). Reference values observed:
+  35 pmol/L (de Rouw 2024, ''the median PENK concentration in the population'' per
+  the Table 2 footnote, although Table 1 tabulates 37.3 pmol/L). Spelled out rather
+  than abbreviated (`PENK`), per the maintainers'' policy for new canonicals. de Rouw
+  2024 cites an upper normal limit of 80 pmol/L and a healthy-population median of
+  45 pmol/L. Distinct from `CYSC` and `CREAT`; the derived Beunders pro-enkephalin-creatinine
+  eGFR is a renal-function estimate in mL/min and enters through `CRCL`, not through
+  this column.'
+gloss: canonical for plasma pro-enkephalin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

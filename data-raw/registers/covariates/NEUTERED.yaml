@@ -1,0 +1,28 @@
+names:
+- NEUTERED
+type: binary
+scope: general
+units: (binary)
+description: 1 = the animal has been surgically neutered (a spayed female, i.e. ovariectomy
+  or ovariohysterectomy, or a castrated male, i.e. orchiectomy); 0 = sexually intact.
+  The routine companion-animal demographic descriptor, reported in veterinary papers
+  alongside sex as "spayed female" / "castrated male" / "intact". Time-fixed per animal
+  in practice, since the procedure precedes enrolment in every study that has used
+  it so far.
+reference_category: 0 (sexually intact).
+example_models:
+- Beguin_2024_carboplatin_dog.R
+- Beguin_2024_carboplatin_thrombocytopenia_dog.R
+notes: 'Orthogonal to `SEXF`, and both may be retained in the same model: a cohort
+  routinely holds intact females, spayed females, intact males and castrated males,
+  and Beguin 2024 screened the two separately, retaining `NEUTERED` and discarding
+  `SEXF`. Distinct from the `PRIOR_<procedure>` surgical-history family (`PRIOR_GAST`,
+  `PRIOR_SPLEN`): those record a disease-driven resection that forms part of the treatment
+  history, whereas neutering is an elective demographic attribute recorded at intake.
+  Ratified as a bare-word demographic canonical alongside `SEXF` and `PREG` (PMC11664934,
+  2026-09-11). Interpret a retained effect cautiously: Beguin 2024 found neutering
+  significant on clearance but argue it is most likely confounded with age and plasma
+  creatinine rather than causal, since neutering is not expected to alter GFR and
+  a 2021 iohexol study in dogs found no neutering effect.'
+gloss: canonical for surgical neutering / gonadectomy status
+section: Demographics

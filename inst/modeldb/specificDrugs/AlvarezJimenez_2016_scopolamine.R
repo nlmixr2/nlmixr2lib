@@ -195,7 +195,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lemax_nbRT  <- log(0.837)  ; label("EMAX for 0-back RT (fraction)")                     # Table 2 EMAX = 0.837
     lkin_nbRT   <- log(3.42)   ; label("kIN reference for 0-back RT (ms/min)")            # Table 2 kIN[lambda] = 3.42
     lkout_nbRT  <- log(0.00974); label("kOUT for 0-back RT (1/min)")                        # Table 2 kOUT = 0.00974
-    cab_nbRT    <- 229         ; label("Age scale (CAB) on kIN for 0-back RT (year)")      # Table 2 CAB = 229
+    cab_nbrt    <- 229         ; label("Age scale (CAB) on kIN for 0-back RT (year)")      # Table 2 CAB = 229
     etalec50_nbRT ~ 0.691      ; label("IIV var on lec50_nbRT (~99.8% CV, shrinkage 33.2%)")# Table 2 IIV(EC50) = 99.8%
     etalkin_nbRT  ~ 0.0110     ; label("IIV var on lkin_nbRT (~10.5% CV)")                  # Table 2 IIV(kIN) = 10.5%
     propSd_nbRT   <- 0.09995   ; label("Proportional residual error for 0-back RT (fraction)") # Table 2 sigma^2 = 0.00999
@@ -221,7 +221,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lemax_sacPV  <- log(0.232) ; label("EMAX for saccadic peak velocity (fraction)")         # Table 2 EMAX = 0.232
     lkin_sacPV   <- log(1280)  ; label("kIN for saccadic peak velocity; deg/sec/min (not stated)")       # Table 2 kIN = 1280
     lkout_sacPV  <- log(2.73)  ; label("kOUT for saccadic peak velocity (1/min)")            # Table 2 kOUT = 2.73
-    cae_sacPV    <- 34.0       ; label("Age scale (CAE) on EC50 for saccadic peak velocity (year)") # Table 2 CAE = 34.0
+    cae_sac_pv    <- 34.0       ; label("Age scale (CAE) on EC50 for saccadic peak velocity (year)") # Table 2 CAE = 34.0
     etalec50_sacPV ~ 2.160     ; label("IIV var on lec50_sacPV (~277.0% CV)")                # Table 2 IIV(EC50) = 277.0%
     etalkin_sacPV  ~ 0.00975   ; label("IIV var on lkin_sacPV (~9.9% CV)")                   # Table 2 IIV(kIN) = 9.9%
     # Paper labels residual as (prop) with sigma^2 = 768.0 which is physically
@@ -265,7 +265,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lemax_eegDfc <- log(0.419)    ; label("EMAX for EEG delta Fz-Cz (fraction)")             # Table 2 EMAX = 0.419
     lkin_eegDfc  <- log(0.0354)   ; label("kIN reference (lambda) for EEG delta Fz-Cz (uV/min)") # Table 2 kIN = 0.0354
     lkout_eegDfc <- log(0.0166)   ; label("kOUT for EEG delta Fz-Cz (1/min)")                # Table 2 kOUT = 0.0166
-    cab_eegDfc   <- 161           ; label("Age scale (CAB) on kIN for EEG delta Fz-Cz (year)") # Table 2 CAB = 161
+    cab_eeg_dfc   <- 161           ; label("Age scale (CAB) on kIN for EEG delta Fz-Cz (year)") # Table 2 CAB = 161
     # Two omega blocks reported (EC50 vs EMAX; EMAX vs kIN). Interpreted as
     # covariances per paper caption's imprecise labeling of OC (omega
     # correlation). Encoded as a
@@ -285,7 +285,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lemax_eegDpo <- log(0.537)    ; label("EMAX for EEG delta Pz-Oz (fraction)")             # Table 2 EMAX = 0.537
     lkin_eegDpo  <- log(0.726)    ; label("kIN reference (lambda) for EEG delta Pz-Oz (uV/min)") # Table 2 kIN = 0.726
     lkout_eegDpo <- log(0.348)    ; label("kOUT for EEG delta Pz-Oz (1/min)")                # Table 2 kOUT = 0.348
-    cab_eegDpo   <- 210           ; label("Age scale (CAB) on kIN for EEG delta Pz-Oz (year)") # Table 2 CAB = 210
+    cab_eeg_dpo   <- 210           ; label("Age scale (CAB) on kIN for EEG delta Pz-Oz (year)") # Table 2 CAB = 210
     etalec50_eegDpo ~ 4.920      ; label("IIV var on lec50_eegDpo (~1166.2% CV)")            # Table 2 IIV(EC50) = 1166.2%
     etalemax_eegDpo ~ 0.271      ; label("IIV var on lemax_eegDpo (~55.8% CV, shrinkage 48.0%)") # Table 2 IIV(EMAX) = 55.8%
     etalkin_eegDpo  ~ 0.0878     ; label("IIV var on lkin_eegDpo (~30.3% CV)")               # Table 2 IIV(kIN) = 30.3%
@@ -296,7 +296,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lemax_eegTfc <- log(0.594)    ; label("EMAX for EEG theta Fz-Cz (fraction)")             # Table 2 EMAX = 0.594
     lkin_eegTfc  <- log(0.863)    ; label("kIN reference (lambda) for EEG theta Fz-Cz (uV/min)") # Table 2 kIN = 0.863
     lkout_eegTfc <- log(0.594)    ; label("kOUT for EEG theta Fz-Cz (1/min)")                # Table 2 kOUT = 0.594
-    cab_eegTfc   <- 142           ; label("Age scale (CAB) on kIN for EEG theta Fz-Cz (year)") # Table 2 CAB = 142
+    cab_eeg_tfc   <- 142           ; label("Age scale (CAB) on kIN for EEG theta Fz-Cz (year)") # Table 2 CAB = 142
     etalec50_eegTfc ~ 6.150      ; label("IIV var on lec50_eegTfc (~2162.7% CV)")            # Table 2 IIV(EC50) = 2162.7%
     etalkin_eegTfc  ~ 0.0776     ; label("IIV var on lkin_eegTfc (~28.4% CV)")               # Table 2 IIV(kIN) = 28.4%
     propSd_eegTfc   <- 0.172     ; label("Proportional residual error for EEG theta Fz-Cz (fraction)")  # Table 2 sigma^2 = 0.0297
@@ -367,7 +367,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     # Individual PD parameters and drug-effect intensities for each endpoint.
 
     # 0-back RT (drug increases response)
-    kin_nbRT_i  <- exp(lkin_nbRT + etalkin_nbRT) * exp(AGE / cab_nbRT)
+    kin_nbRT_i  <- exp(lkin_nbRT + etalkin_nbRT) * exp(AGE / cab_nbrt)
     kout_nbRT_i <- exp(lkout_nbRT)
     ec50_nbRT_i <- exp(lec50_nbRT + etalec50_nbRT)
     emax_nbRT_i <- exp(lemax_nbRT)
@@ -387,7 +387,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     # Saccadic peak velocity (drug decreases response; age modifies EC50 per Eq B.1)
     kin_sacPV_i  <- exp(lkin_sacPV + etalkin_sacPV)
     kout_sacPV_i <- exp(lkout_sacPV)
-    ec50_sacPV_i <- exp(lec50_sacPV + etalec50_sacPV) * exp(-AGE / cae_sacPV)
+    ec50_sacPV_i <- exp(lec50_sacPV + etalec50_sacPV) * exp(-AGE / cae_sac_pv)
     emax_sacPV_i <- exp(lemax_sacPV)
     eff_sacPV    <- emax_sacPV_i * Cc / (ec50_sacPV_i + Cc)
     sacPV(0) <- kin_sacPV_i / kout_sacPV_i
@@ -421,7 +421,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     d/dt(eegApo) <- kin_eegApo_i * (1 - eff_eegApo) - kout_eegApo_i * eegApo
 
     # EEG delta Fz-Cz (drug increases response; age modifies kIN per Eq B.2)
-    kin_eegDfc_i  <- exp(lkin_eegDfc + etalkin_eegDfc) * exp(AGE / cab_eegDfc)
+    kin_eegDfc_i  <- exp(lkin_eegDfc + etalkin_eegDfc) * exp(AGE / cab_eeg_dfc)
     kout_eegDfc_i <- exp(lkout_eegDfc)
     ec50_eegDfc_i <- exp(lec50_eegDfc + etalec50_eegDfc)
     emax_eegDfc_i <- exp(lemax_eegDfc + etalemax_eegDfc)
@@ -430,7 +430,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     d/dt(eegDfc) <- kin_eegDfc_i * (1 + eff_eegDfc) - kout_eegDfc_i * eegDfc
 
     # EEG delta Pz-Oz (drug increases response; age modifies kIN per Eq B.2)
-    kin_eegDpo_i  <- exp(lkin_eegDpo + etalkin_eegDpo) * exp(AGE / cab_eegDpo)
+    kin_eegDpo_i  <- exp(lkin_eegDpo + etalkin_eegDpo) * exp(AGE / cab_eeg_dpo)
     kout_eegDpo_i <- exp(lkout_eegDpo)
     ec50_eegDpo_i <- exp(lec50_eegDpo + etalec50_eegDpo)
     emax_eegDpo_i <- exp(lemax_eegDpo + etalemax_eegDpo)
@@ -439,7 +439,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     d/dt(eegDpo) <- kin_eegDpo_i * (1 + eff_eegDpo) - kout_eegDpo_i * eegDpo
 
     # EEG theta Fz-Cz (drug increases response; age modifies kIN per Eq B.2)
-    kin_eegTfc_i  <- exp(lkin_eegTfc + etalkin_eegTfc) * exp(AGE / cab_eegTfc)
+    kin_eegTfc_i  <- exp(lkin_eegTfc + etalkin_eegTfc) * exp(AGE / cab_eeg_tfc)
     kout_eegTfc_i <- exp(lkout_eegTfc)
     ec50_eegTfc_i <- exp(lec50_eegTfc + etalec50_eegTfc)
     emax_eegTfc_i <- exp(lemax_eegTfc)

@@ -1,0 +1,22 @@
+names:
+- CONMED_SIMVASTATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient is coadministered simvastatin at the observation / dose record,
+  0 = no concomitant simvastatin. Molecule-specific binary companion to the class-level
+  `CONMED_STATIN` flag and the intensity strata.
+reference_category: 0 (no concomitant simvastatin).
+source_aliases:
+- alias: Simvastatin
+  note: '`Simvastatin` -- Jadhav 2023 Table 2 covariate row name.'
+  from: bullet
+- alias: SIMVA
+  note: '`SIMVA`, `SMV` -- common dataset abbreviations.'
+  from: bullet
+example_models:
+- Jadhav_2023_bempedoicAcid.R
+- Jadhav_2023_bempedoicAcid_ldlc.R
+notes: Distinct from `CONMED_SMV_DOSE` (continuous mg/day).
+gloss: canonical for concomitant simvastatin coadministration indicator
+section: Concomitant / prior medication

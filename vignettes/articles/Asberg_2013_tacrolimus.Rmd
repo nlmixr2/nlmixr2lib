@@ -1,0 +1,353 @@
+---
+title: "Tacrolimus CYP3A5 nonparametric model (Asberg 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus CYP3A5 nonparametric model (Asberg 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Asberg_2013_tacrolimus"))$reference`
+* Article (open access): <https://doi.org/10.1111/tri.12194>
+
+Asberg 2013 is the first published *nonparametric* population pharmacokinetic
+model for tacrolimus, fit with Pmetrics NPAG in 99 adult renal-transplant
+recipients. The disposition is two-compartment with first-order oral absorption
+and a lag time; the paper calls it a "three-compartment model" counting the
+dosing (depot) compartment. Apparent clearances (CL/F, Q/F) are allometrically
+scaled on fat-free mass (exponent 3/4), the apparent central volume (V/F) on
+body mass index (exponent 1) and the apparent peripheral volume (Vp/F) on
+fat-free mass (exponent 1), with CYP3A5 genotype on clearance and
+bioavailability, hematocrit on all four disposition parameters, and a lag time
+that steps across three post-transplant windows.
+
+Two model files are packaged, one per column of the paper's Table 3:
+
+* `Asberg_2013_tacrolimus` -- the **full model** with CYP3A5 genotype
+  (CL/F 26.7 L/h in expressers vs 21.2 L/h in non-expressers; relative
+  bioavailability 0.63 in expressers vs 1.0 reference).
+* `Asberg_2013_tacrolimus_reduced` -- the **reduced model** with CYP3A5
+  removed (single CL/F 17.3 L/h and a single population bioavailability 0.79).
+
+The paper's clinical message is that knowing the CYP3A5 genotype improves the
+prediction of the next trough only until three to four troughs are available,
+after which the reduced model predicts as well.
+
+```{r load-models}
+mod_full <- rxode2::rxode(readModelDb("Asberg_2013_tacrolimus"))
+mod_red <- rxode2::rxode(readModelDb("Asberg_2013_tacrolimus_reduced"))
+```
+
+# Population
+
+The development data were 69 adult renal-transplant recipients at Oslo
+University Hospital (29 intensively sampled over 44 dose intervals plus 44
+standard-of-care trough patients; 1546 tacrolimus measurements, one-third
+intensively sampled). A separate 30 patients (576 troughs) formed the external
+validation set. The typical patient in the paper's dosing simulation was 41
+years old, 78 kg (BMI 26 kg/m^2, fat-free mass 59 kg) with a hematocrit of 36%
+(Methods, "Tacrolimus dose evaluation"). CYP3A5 expressers were a minority (10
+of 69 in development, 7 of 30 in validation; no *1/*1 homozygotes). Tacrolimus
+was given with mycophenolate mofetil, a tapering prednisolone regimen and
+basiliximab induction; initial dosing was 0.04 mg/kg twice daily adjusted to
+whole-blood troughs of 3-7 ug/L (8-12 ug/L in high-risk patients).
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: 2-cmt disposition, first-order oral absorption, lag | -- | Methods, "Population pharmacokinetics modeling"; abstract |
+| `lka` | log(1.04 /h) full; log(1.14 /h) reduced | Table 3 (Ka) |
+| `lcl` | log(21.2 L/h) non-expr full; log(17.3) reduced | Table 3 (CL/F) |
+| `lvc` | log(177 L) full; log(190) reduced | Table 3 (V/F) |
+| `lq` | log(19.5 L/h) full; log(13.9) reduced | Table 3 (Q/F) |
+| `lvp` | log(3707 L) full; log(2982) reduced | Table 3 (Vp/F) |
+| `e_cyp3a5_exp_cl` | log(26.7/21.2) = log(1.259) | Table 3; abstract ("26% higher clearance") |
+| `e_cyp3a5_exp_fdepot` | log(0.63) | Table 3 (FA expressers relative to non-expressers) |
+| `lfdepot` (full, reference) | fixed(log(1)) | Table 3 (FA = 1.0 reference for non-expressers) |
+| `lfdepot` (reduced) | log(0.79) | Table 3 (FA whole population) |
+| `ltlag1` / `ltlag2` / `ltlag3` | log(1.00 / 0.15 / 0.59) full | Table 3 (Tlag1/2/3) |
+| Lag windows: days 1-7, 8-28, 29+ | -- | Table 2; Results "Covariate analysis" |
+| `e_ffm_cl`, `e_ffm_vp`, `e_bmi_vc` | fixed 0.75 / 1 / 1 | Methods (theory-based exponents) |
+| FFM on CL/F, Q/F, Vp/F; BMI on V/F | -- | Results "Covariate analysis" |
+| `e_hct_cl/q/vc/vp` | fixed(0) placeholder | Results (HCT retained, dAIC 16.1) -- coefficient/form not printed |
+| `e_ffm_tlag` | fixed(0) placeholder | Results (FFM on lag, dAIC 1.4) -- coefficient not printed |
+| IIV (omega) | reconstructed from Table 3 median/IQR | Table 3 (lognormal approximation; see Errata) |
+| `propSd` | 0.15 placeholder | Methods (Pmetrics lambda model; assay polynomials not printed) |
+
+The between-subject variability is reconstructed from each parameter's printed
+median and interquartile range via a lognormal approximation,
+`sd = asinh(IQR / (2 * median)) / qnorm(0.75)`:
+
+```{r iqr-omega}
+iqr_sd <- function(med, iqr) asinh(iqr / (2 * med)) / qnorm(0.75)
+knitr::kable(
+  data.frame(
+    Parameter = c("Ka", "CL/F (non-expr)", "V/F", "Q/F", "Vp/F", "FA", "Tlag1"),
+    Median = c(1.04, 21.2, 177, 19.5, 3707, 0.63, 1.00),
+    IQR = c(1.27, 11.0, 295, 32.3, 7736, 0.12, 1.55)
+  ) |>
+    dplyr::mutate(`sd (log)` = round(iqr_sd(Median, IQR), 3)),
+  caption = "Full-model marginal spread reconstructed from Asberg 2013 Table 3."
+)
+```
+
+# Typical-value replication (CYP3A5 effect)
+
+The paper simulated the typical patient (fat-free mass 59 kg, BMI 26, hematocrit
+36%) at twice-daily doses and read the trough 96 h after the first dose
+(steady state). Here the deterministic typical-value profiles (random effects
+zeroed) show the CYP3A5 effect directly: expressers have higher clearance and
+lower bioavailability, so lower troughs.
+
+```{r typical-profiles}
+rxode2::rxSetSeed(1074)
+
+cov_typ <- function(cyp) {
+  data.frame(FFM = 59, BMI = 26, HCT = 36, CYP3A5_EXPR = cyp, POD = 1)
+}
+
+# 8 doses q12h then observe to 96 h.
+ev_typ <- function(dose, cyp) {
+  rxode2::et(amt = dose, ii = 12, addl = 7, cmt = "depot") |>
+    rxode2::et(seq(0, 96, by = 0.5), cmt = "central") |>
+    (\(e) {
+      d <- as.data.frame(e)
+      cv <- cov_typ(cyp)
+      d$FFM <- cv$FFM
+      d$BMI <- cv$BMI
+      d$HCT <- cv$HCT
+      d$CYP3A5_EXPR <- cv$CYP3A5_EXPR
+      d$POD <- cv$POD
+      d
+    })()
+}
+
+typ <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_full), ev_typ(3, 0))) |>
+    dplyr::mutate(genotype = "non-expresser (*3/*3)"),
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_full), ev_typ(3, 1))) |>
+    dplyr::mutate(genotype = "expresser (*1/*3)")
+)
+
+ggplot(typ, aes(time, Cc, colour = genotype)) +
+  geom_line() +
+  geom_hline(yintercept = c(3, 7), linetype = "dashed") +
+  labs(
+    x = "Time (h)", y = "Whole-blood tacrolimus (ug/L)",
+    colour = "CYP3A5",
+    title = "Full model, 3 mg BID typical patient (therapeutic window 3-7 ug/L)"
+  ) +
+  theme_bw()
+
+trough_typ <- typ |>
+  dplyr::filter(time == 96) |>
+  dplyr::select(genotype, Cc)
+knitr::kable(trough_typ, digits = 2, caption = "Typical-value 96 h trough, 3 mg BID.")
+```
+
+```{r typical-checks}
+tr_non <- trough_typ$Cc[trough_typ$genotype == "non-expresser (*3/*3)"]
+tr_exp <- trough_typ$Cc[trough_typ$genotype == "expresser (*1/*3)"]
+stopifnot(
+  # Both troughs finite, positive and in a plausible tacrolimus range.
+  is.finite(tr_non), is.finite(tr_exp),
+  tr_non > 0.5, tr_non < 15,
+  tr_exp > 0.5, tr_exp < 15,
+  # CYP3A5 expressers clear faster and absorb less -> lower trough.
+  tr_exp < tr_non
+)
+```
+
+# Reduced model (no CYP3A5)
+
+The reduced model was refit without genotype, so its single clearance and
+population bioavailability describe a cohort that was mostly non-expressers
+(59 of 69). Its typical-value trough therefore sits with the full model's
+non-expresser trough, well above the expresser trough.
+
+```{r reduced-typical}
+ev_red <- ev_typ(3, 0)
+red <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_red), ev_red))
+tr_red <- red$Cc[red$time == 96]
+
+knitr::kable(
+  data.frame(
+    Model = c("Full, non-expresser", "Full, expresser", "Reduced (no genotype)"),
+    `Trough 96 h (ug/L)` = c(tr_non, tr_exp, tr_red),
+    check.names = FALSE
+  ),
+  digits = 2,
+  caption = "Typical-value 96 h trough at 3 mg BID."
+)
+
+stopifnot(
+  is.finite(tr_red),
+  tr_red > 0.5, tr_red < 15,
+  tr_red > tr_exp
+)
+```
+
+# Simulated therapeutic-window attainment (Table 5)
+
+The paper's Table 5 reports, for the typical patient with and without functional
+CYP3A5, the percentage of simulated steady-state troughs below, within and above
+the 3-7 ug/L window across BID doses. That simulation drew from the full NPAG
+joint support-point density, which this extraction cannot reproduce exactly (the
+support-point table is not published); the reconstructed lognormal omegas are a
+parametric approximation, so the percentages below are expected to agree in
+direction and rough magnitude rather than exactly (see Assumptions and
+deviations).
+
+```{r window-sim}
+rxode2::rxSetSeed(2013)
+n_arm <- 200L
+
+sim_troughs <- function(dose, cyp) {
+  cov <- data.frame(
+    id = seq_len(n_arm),
+    FFM = 59, BMI = 26, HCT = 36, CYP3A5_EXPR = cyp, POD = 1
+  )
+  ev <- rxode2::et(amt = dose, ii = 12, addl = 7, cmt = "depot") |>
+    rxode2::et(96, cmt = "central") |>
+    rxode2::et(id = seq_len(n_arm))
+  s <- as.data.frame(rxode2::rxSolve(mod_full, ev, iCov = cov, addlKeepsCov = FALSE))
+  s$Cc[s$time == 96]
+}
+
+window_tab <- function(dose) {
+  non <- sim_troughs(dose, 0)
+  exp <- sim_troughs(dose, 1)
+  pct <- function(x) c(
+    below = round(100 * mean(x < 3)),
+    within = round(100 * mean(x >= 3 & x <= 7)),
+    above = round(100 * mean(x > 7))
+  )
+  data.frame(
+    `BID dose (mg)` = dose,
+    `With CYP3A5: <3` = pct(exp)[["below"]],
+    `With CYP3A5: 3-7` = pct(exp)[["within"]],
+    `With CYP3A5: >7` = pct(exp)[["above"]],
+    `Without CYP3A5: <3` = pct(non)[["below"]],
+    `Without CYP3A5: 3-7` = pct(non)[["within"]],
+    `Without CYP3A5: >7` = pct(non)[["above"]],
+    check.names = FALSE
+  )
+}
+
+win <- dplyr::bind_rows(lapply(c(1.0, 2.0, 3.0, 4.0, 5.0), window_tab))
+knitr::kable(win, caption = "Simulated steady-state (96 h) trough window attainment, full model (200 subjects/arm). Compare to Asberg 2013 Table 5.")
+```
+
+```{r window-checks}
+# Soft, direction-only checks (the exact NPAG joint density is not reproducible).
+# At every dose, expressers reach the 3-7 window with a lower central tendency
+# than non-expressers: more below-window and fewer above-window.
+rxode2::rxSetSeed(99)
+tr3_non <- sim_troughs(3, 0)
+tr3_exp <- sim_troughs(3, 1)
+stopifnot(
+  all(is.finite(tr3_non)), all(is.finite(tr3_exp)),
+  median(tr3_exp) < median(tr3_non),
+  mean(tr3_exp < 3) > mean(tr3_non < 3)
+)
+```
+
+Asberg 2013 Table 5 at 3 mg BID reports, with functional CYP3A5, 27% below /
+53% within / 19% above, and without functional CYP3A5, 9% below / 51% within /
+40% above, with the 25th/75th trough percentiles 2.6/5.6 (with) and 4.6/9.0
+(without). The reconstructed-variability simulation above reproduces the
+direction of the CYP3A5 effect and the leftward shift of the expresser
+distribution; the absolute percentages differ because the published Monte Carlo
+drew from the full nonparametric joint density rather than independent lognormal
+marginals.
+
+# PKNCA on a dense typical profile
+
+A single-dose dense profile of the typical non-expresser (full model,
+deterministic) is summarised with PKNCA.
+
+```{r pknca}
+ev_sd <- rxode2::et(amt = 3, cmt = "depot") |>
+  rxode2::et(seq(0, 12, by = 0.25), cmt = "central") |>
+  as.data.frame()
+ev_sd$FFM <- 59
+ev_sd$BMI <- 26
+ev_sd$HCT <- 36
+ev_sd$CYP3A5_EXPR <- 0
+ev_sd$POD <- 1
+
+sd <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_full), ev_sd)) |>
+  dplyr::mutate(id = 1L)
+
+conc <- sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc)
+# Ensure a time-zero record.
+conc <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, Cc = conc$Cc[conc$time == min(conc$time)]),
+  conc
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, dose = 3), dose ~ time | id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+)
+res <- suppressWarnings(PKNCA::pk.nca(o_data))
+knitr::kable(
+  as.data.frame(res$result)[, c("PPTESTCD", "PPORRES")],
+  digits = 3, caption = "NCA summary, single 3 mg dose, typical non-expresser."
+)
+stopifnot(all(is.finite(as.data.frame(res$result)$PPORRES)))
+```
+
+# Assumptions and deviations
+
+* **Nonparametric fit, reconstructed variability.** Asberg 2013 is a Pmetrics
+  NPAG fit; Table 3 reports each parameter's median and interquartile range of
+  the support-point marginal distribution, not an omega. The between-subject
+  variability here is a lognormal approximation from those medians and IQRs
+  (`sd = asinh(IQR / (2*median)) / qnorm(0.75)`). The true marginals may be
+  multimodal and the joint support-point table is not published, so the
+  simulated trough *distribution* (Table 5 replication) agrees only in direction
+  and rough magnitude, not exactly. Parameter correlations were not reported and
+  the random effects are left uncorrelated.
+* **Hematocrit effect carried as a placeholder.** Hematocrit was retained on all
+  four disposition parameters (CL/F, Q/F, V/F, Vp/F; dAIC 16.1), but Asberg 2013
+  prints neither its functional form nor its coefficient. It is encoded as
+  `fixed(0)` placeholder power exponents (`e_hct_cl/q/vc/vp`), so the packaged
+  model omits the hematocrit effect; hematocrit is retained in `covariateData`
+  for provenance. An author query for the hematocrit relationship is warranted.
+* **FFM-on-lag carried as a placeholder.** The fat-free-mass effect on lag time
+  (dAIC 1.4) is likewise retained without a printed coefficient and encoded as a
+  `fixed(0)` placeholder (`e_ffm_tlag`).
+* **Residual error.** The paper used the Pmetrics additive (lambda) error model
+  with assay-specific error polynomials that are not printed, so an exact
+  additive+proportional residual cannot be reconstructed. A 15% proportional
+  residual is used only as a stand-in for the stochastic simulation; it is not an
+  Asberg 2013 estimate.
+* **Reference covariate values.** Allometric and placeholder terms are centred at
+  the typical-patient values (fat-free mass 59 kg, BMI 26 kg/m^2, hematocrit
+  36%). The modeling-population medians in Table 1 are fat-free mass 59 kg, BMI
+  26 and hematocrit 34%; the dosing simulation used hematocrit 36%.
+* **Units.** Doses are in mg, volumes in L, and whole-blood tacrolimus
+  concentration is in ug/L (= ng/mL), the unit the paper reports throughout;
+  `Cc = 1000 * amount(mg) / V/F(L)`.
+* **No CYP3A5 *1/*1 homozygotes.** The cohort had no CYP3A5 *1/*1 subjects, so
+  `CYP3A5_EXPR = 1` represents *1/*3 heterozygous expressers only.
+```

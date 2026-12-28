@@ -1,0 +1,20 @@
+names:
+- CONMED_CEFTRIAXONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered ceftriaxone (third-generation cephalosporin,
+  highly protein-bound, eliminated by both renal and biliary routes) at the pharmacokinetic
+  observation, 0 = no concomitant ceftriaxone. Time-varying when comedication start
+  / stop events are captured; time-fixed at the analysis baseline in sources that
+  record comedication only as a per-record flag.
+reference_category: 0 (no concomitant ceftriaxone).
+example_models:
+- Shen_2024_vancomycin.R
+- Li_2021_vancomycin.R
+notes: Named-drug member of the `CONMED_<INN>` family. Ceftriaxone's high albumin
+  binding makes it a plausible displacement interactant as well as a coeliminated
+  antibacterial, which is why sources screen it by name rather than pooling it into
+  a class indicator.
+gloss: canonical for concomitant ceftriaxone coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs
