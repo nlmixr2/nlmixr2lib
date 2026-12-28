@@ -19,6 +19,11 @@ Bergen_2017_meropenem <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "mgt_r",
+    "mgt_s"
+  )
+
   compartmentData <- list(
     bact_susceptible1 = list(
       analyte = "Pseudomonas aeruginosa",
@@ -80,8 +85,8 @@ Bergen_2017_meropenem <- function() {
 
   ini({
     # --- Bacterial life-cycle structural parameters (Table 3) ---
-    log10cfu0   <- 6.97;  label("Initial inoculum (log10 CFU/mL)")                          # Bergen 2017 Table 3 (Log CFU0; SE 1.5%)
-    log10cfumax <- 9.98;  label("Maximum population size (log10 CFU/mL)")                   # Bergen 2017 Table 3 (Log CFUmax; SE 0.9%)
+    log10_cfu0   <- 6.97;  label("Initial inoculum (log10 CFU/mL)")                          # Bergen 2017 Table 3 (Log CFU0; SE 1.5%)
+    log10_cfumax <- 9.98;  label("Maximum population size (log10 CFU/mL)")                   # Bergen 2017 Table 3 (Log CFUmax; SE 0.9%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)") # Bergen 2017 Table 3 (k21 = 50, fixed: "Bacterial replication was assumed to be fast")
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60 / MGT (1/h).
@@ -135,8 +140,8 @@ Bergen_2017_meropenem <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL).
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time (Table 3
     #    footer convention: k12,X^-1 reported in minutes -> k12 = 60/MGT in 1/h).

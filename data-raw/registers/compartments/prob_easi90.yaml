@@ -1,0 +1,20 @@
+names:
+- prob_easi90
+role: Probability (0..1) that an atopic-dermatitis patient achieves EASI-90, i.e.
+  at least a 90% reduction from that patient's own baseline in the Eczema Area and
+  Severity Index. A stricter secondary end point than EASI-75 in moderate-to-severe
+  AD trials; a patient who reaches EASI-90 has also reached EASI-75, so at any exposure
+  `prob_easi90` should lie below `prob_easi75` from the same population.
+example_models:
+- Mohamed_2021_upadacitinib_easi90.R
+- FDA_2022_upadacitinib_easi90.R
+- FDA_2022_upadacitinib_tcs_easi90.R
+notes: Sibling of `prob_easi75`, with the 90% threshold carried in the name because
+  the threshold is load-bearing -- EASI-50, EASI-75 and EASI-90 are different end
+  points and do not share a name. A probability output, not a score; distinct from
+  the covariate `SCORE_EASI` and from the `easi` score output. The founding model
+  fits each threshold as an independent logistic regression, so nothing in the model
+  enforces the EASI-90 <= EASI-75 ordering; it holds for the published coefficients
+  over the observed exposure range.
+gloss: canonical EASI-90 response probability output
+section: Paper-specific PD-endpoint output states

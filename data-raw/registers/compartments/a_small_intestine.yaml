@@ -1,0 +1,25 @@
+names:
+- a_small_intestine
+role: Luminal drug amount in the small intestine **distal to the duodenum**, treated
+  as one lumped segment. Used by oral PBPK models whose absorption cascade resolves
+  the duodenum separately (because it carries its own absorption rate constant) but
+  lumps everything downstream of it into a single "remaining small intestine" state.
+  Receives transit from `duodenum`, loses drug to absorption and to onward transit
+  into `a_large_intestine`.
+source_aliases:
+- alias: AOSI
+  note: '`AOSI` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(AOSI)
+    = ROSI; AOSI amount of the drug in the other small intestine (mg)`); the main
+    text calls the segment "the remaining small intestine".'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Deliberately distinct from the full-resolution `duodenum` / `jejunum` / `ileum`
+  chain (`Han_2025_midazolam_pbpk.R` and siblings). Use those when the paper resolves
+  each anatomical segment with its own transit and absorption constants; use this
+  when the paper lumps the post-duodenal small bowel into one state, as veterinary
+  oral PBPK models commonly do. Labelling a lumped jejunum+ileum state `jejunum` would
+  misreport the model's anatomical resolution, which is why the lumped form is registered
+  separately. The organ token `small_intestine` is already whitelisted in `pbpkSubCompartmentRegex`,
+  so this entry is a well-formed member of the established `a_<organ>` amount namespace.
+gloss: canonical PBPK lumped small-intestine luminal compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

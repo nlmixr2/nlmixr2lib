@@ -1,0 +1,19 @@
+names:
+- lkm_reab
+- km_reab
+type: log-transformed-pk
+role: Michaelis-Menten constant (concentration at half-maximal rate) for active reabsorption
+  of drug out of a renal ultrafiltrate compartment, expressed as a concentration in
+  that compartment. Paired with `lvmax_reab`; both are meaningless alone.
+example_models: Felmlee_2010_ghb_rat.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC2895455). A transport `Km` for
+  reabsorption is generally far away from a metabolic `km` for the same drug -- in
+  the founding example the reabsorption `km_reab` of 0.46 mg/mL sits against a metabolic
+  `km` of 0.054 mg/mL in the same model, an eightfold separation -- so never fold
+  them into one name. The reabsorption value is the transporter-affinity one: Felmlee
+  2010 Discussion places it inside the in-vitro MCT-isoform range of 0.48-1.9 mg/mL
+  and notes that SMCT1, which also carries GHB in the proximal tubule, has a higher
+  affinity still (0.17 and 0.07 mg/mL), close enough that the two transport processes
+  are not separable in vivo.'
+gloss: canonical Michaelis constant for saturable renal tubular reabsorption
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- cst
+role: 'Central subfield thickness (CST) of the retina in micrometres, measured by
+  optical coherence tomography (OCT) over the central 1-mm-diameter subfield of the
+  macula -- the standard anatomical endpoint of neovascular age-related macular degeneration
+  and diabetic macular oedema trials, where retinal fluid thickens the macula and
+  intravitreal anti-VEGF therapy thins it. Modelled as an indirect-response PD state
+  (`cst(0) <- rbase`) and observed directly. An absolute thickness, not a change score:
+  a change-from-baseline variant takes the library''s suffix form, `cstcfb`.'
+source_aliases:
+- alias: CST
+  note: '`CST` -- Hermes 2025 Eq. 6 and Table.'
+  from: bullet
+- alias: CRT
+  note: '`CRT` (central retinal thickness), `CMT` (central macular thickness), `CSFT`
+    (central subfield foveal thickness) -- other names for the same OCT read-out;
+    translate to `cst` when the paper''s own definition is the central 1-mm subfield.'
+  from: bullet
+example_models: Hermes_2025_aflibercept_ranibizumab.R
+notes: Sibling of the ophthalmology outputs `bcva` / `bcvacfb`. The abbreviation is
+  kept, rather than a spelled-out stem, because CST is the standard term in OCT retina
+  work. Its floor and span parameters are `lrmin_cst` and `lrspan_cst`.
+gloss: canonical central subfield thickness PD output
+section: Paper-specific PD-endpoint output states

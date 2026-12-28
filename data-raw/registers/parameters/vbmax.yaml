@@ -1,0 +1,14 @@
+names:
+- vbmax
+- vba50
+- kgutex
+type: bare-pk
+role: Bare counterparts of `lvbmax`, `lvba50` and `lkgutex`. `vbmax` is the maximum
+  fractional reduction of the central volume from saturable binding, `vba50` the central
+  amount giving half that reduction, and `kgutex` the first-pass gut-wall extraction
+  rate constant out of the oral absorption compartment.
+example_models: SchaedeliStark_2024_balovaptan.R
+notes: See the log-transformed entries for the full role descriptions and for the
+  distinctions from `lbmax`, `lkfeces` and `lka`.
+gloss: canonical bare empirical-binding and gut-extraction parameters
+section: Bare structural PK parameters

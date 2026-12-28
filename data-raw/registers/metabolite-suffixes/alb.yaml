@@ -1,0 +1,26 @@
+names:
+- alb
+role: 'Endogenous serum albumin, carried as a co-modelled species alongside a dosed
+  therapeutic protein in multi-protein PBPK / QSP models. Albumin and IgG share the
+  antibody catabolic machinery (fluid-phase pinocytosis into the endosome, FcRn-mediated
+  salvage, lysosomal degradation), so mechanistic antibody PBPK models that use albumin
+  as a biomarker of protein turnover must integrate albumin through the *same* whole-body
+  compartment set as the drug. The suffix marks those albumin states: `plasma_alb`,
+  `lnode_alb`, `urine_alb`, `vp_<organ>_alb`, `is_<organ>_alb`, `eu_<organ>_alb`,
+  `eb_<organ>_alb`, and the albumin-site free-FcRn pool `fr_<organ>_alb`. Also valid
+  on parameters that are albumin-specific rather than drug-specific (`lfcrn_alb`,
+  `lcss_alb`).'
+source_aliases:
+- alias: ALB
+  note: '`ALB` -- Proctor 2026 Appendix S3 species prefix (`ALB_LU_V`, `ALB_PL_V`,...).'
+  from: bullet
+example_models: Proctor_2026_durvalumab_pbpk.R
+notes: 'Follows the `np` precedent immediately below: a second species travelling
+  through the same anatomical compartment set as the parent, with the unsuffixed state
+  holding the dosed drug. Deliberately distinct from `uacr` (urine albumin-to-creatinine
+  ratio, a renal damage biomarker) and from `albumin` used as an observation variable
+  in g/L; this token names the ODE species, not the reported output. Do NOT use for
+  albumin-*binding* or albumin-*conjugated* drug forms -- an albumin-conjugated API
+  is a conjugation state and belongs under `np` or a named-payload suffix.'
+gloss: canonical endogenous serum albumin species suffix
+section: Metabolite / sibling-drug / payload suffixes
