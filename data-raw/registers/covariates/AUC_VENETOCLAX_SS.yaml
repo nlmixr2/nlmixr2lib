@@ -1,0 +1,55 @@
+names:
+- AUC_VENETOCLAX_SS
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Individual venetoclax area under the plasma concentration-time curve
+  at steady state over one day at the protocol-assigned (nominal) dose, `AUCss nominal
+  = Dnom * F1 / (CL/F)`, used as the exposure regressor of exposure-response logistic
+  models. Derived per subject from the empirical-Bayes post hoc parameters of a venetoclax
+  population PK model, the nominal dose (which also sets the dose-dependent relative
+  bioavailability F1) and baseline covariates, so it is supplied as a data column
+  rather than computed by the exposure-response model. Units: equivalent to mg*day/L`.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- Badawi 2024 Supplementary Tables S2-S4 (Figures 2-4 and Table
+    S3 print the unit as `ug*h/mL`, but the values are per-day AUCs in `mg*day/L`,
+    as Figures S1 and S2 print).'
+  from: bullet
+example_models:
+- Samineni_2022_venetoclax_neutropenia.R
+- Samineni_2022_venetoclax_infection.R
+- Samineni_2022_venetoclax_febrile_neutropenia.R
+- Samineni_2022_venetoclax_thrombocytopenia.R
+- Samineni_2022_venetoclax_sae.R
+- Samineni_2022_venetoclax_neutropenia_base.R
+- Samineni_2022_venetoclax_infection_base.R
+- Samineni_2022_venetoclax_febrile_neutropenia_base.R
+- Samineni_2022_venetoclax_thrombocytopenia_base.R
+- Samineni_2022_venetoclax_sae_base.R
+- Samineni_2022_venetoclax_petcr.R
+- Samineni_2022_venetoclax_petcr_bcl2_fish.R
+- Samineni_2022_venetoclax_petcr_bcl2_ihc.R
+- Badawi_2024_venetoclax_orr.R
+- Badawi_2024_venetoclax_vgpr.R
+- Badawi_2024_venetoclax_cr.R
+- Badawi_2024_venetoclax_infection_grade3.R
+- Badawi_2024_venetoclax_sae.R
+- Badawi_2024_venetoclax_teae_grade3.R
+- Badawi_2024_venetoclax_neutropenia_grade3.R
+- Badawi_2024_venetoclax_pfs.R
+- Badawi_2024_venetoclax.R
+notes: 'Reference: enters as an uncentred linear regressor on the logit, per 1 `ug*day/mL`.
+  Calibration: the Samineni 2022 exposure axis (Figures 4 and 5) runs from about 0.20
+  to 1.83 `ug*day/mL`, with exposure-quartile bounds near 0.43, 0.55 and 0.68, at
+  venetoclax 400-800 mg once daily with R-CHOP. A NOMINAL-dose metric: it reflects
+  the assigned dose, not dose holds or reductions, which the source chose deliberately
+  to avoid the bias of an exposure-to-event average. Computing Eq. 1 from the printed
+  parameters of the companion `Samineni_2022_venetoclax.R` gives a median of about
+  1.0 `ug*day/mL` at 800 mg, roughly 1.8-fold above the paper''s own exposure axis;
+  the source does not explain the difference, so a user chaining the PK model into
+  the exposure-response models should read the vignette first. Spelled with the full
+  INN (`AUC_VENETOCLAX_SS`) rather than an abbreviation, and keeps the `_SS` steady-state
+  qualifier of `AUC_MBV_SS`.'
+gloss: canonical for venetoclax steady-state nominal-dose AUC over one day
+section: Drug exposure metrics

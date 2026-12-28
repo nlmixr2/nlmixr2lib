@@ -26,6 +26,10 @@ Liu_2018_micafungin_mouse_qsp <- function() {
   # vegetative, actively proliferating trophic form and `asci` the
   # non-proliferating ascus (cyst) form the echinocandins target.
   paper_specific_compartments <- c("trophic", "asci")
+  paper_specific_parameters <- c(
+    "kat",
+    "lkdt"
+  )
 
   units <- list(
     time = "day",

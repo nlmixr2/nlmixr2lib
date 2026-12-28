@@ -1,0 +1,15 @@
+names:
+- v_spleen_time_max
+type: paper-named-param
+role: Asymptotic log-scale fold expansion of the spleen compartment volume in the
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Willmer 2021 Figure 1B and Table 1 (''Variable 1'' for Exponential
+    Hill Equation).'
+  from: bullet
+example_models: Willmer_2021_clofazimine_mouse_hill.R
+notes: Extends the registered `<param>_time_max` / `<param>_t50` / `<param>_time_hill`
+  sigmoidal-in-time family (`cl_time_max`, `ec50_time_max`) to an adaptive organ volume
+  `v_spleen`.
+gloss: canonical maximal log-scale expansion of an adaptive spleen volume
+section: Bare structural PK parameters

@@ -161,7 +161,7 @@ Hong_2016_pregabalin <- function() {
     # NN was ESTIMATED on a continuous scale (RSE 5.32%), so it is legitimately
     # non-integer and the analytical Erlang/gamma input form is required rather
     # than an integer chain of ODE states.
-    lnn <- log(3.61)
+    lntr <- log(3.61)
     label("Number of Savic transit compartments NN; non-integer (unitless)")
     # Hong 2016 Table 5 row 'nn' = 3.61 (RSE 5.32%; bootstrap median 3.63, 95% CI 3.19-4.26); also named in the Table 4 final-model row 'Transit compartment + two compartments (nn = 3.61)'
 
@@ -242,7 +242,7 @@ Hong_2016_pregabalin <- function() {
     mtt_fed <- exp(lmtt_fed + etalmtt_fed)
     mtt <- (1 - FED) * mtt_fasted + FED * mtt_fed
     ka <- exp((1 - FED) * lka_fasted + FED * lka_fed + etalka)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot)
 
     # --- 3. Micro-constants ------------------------------------------------
@@ -259,7 +259,7 @@ Hong_2016_pregabalin <- function() {
     # non-integer nn = 3.61. f(depot) <- 0 below suppresses the ordinary dose
     # bolus so that transit() is the sole input pathway. Disposition is the
     # standard two-compartment system in micro-constant form.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

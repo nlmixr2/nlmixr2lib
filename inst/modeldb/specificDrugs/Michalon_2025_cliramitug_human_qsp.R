@@ -56,7 +56,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     lq <- log(0.676); label("NI006 inter-compartmental exchange, Q (L/day)") # Table S1, 0.676 L/day (scaled rat PK parameter)
 
     # ---- Cardiac interstitium (literature IgG values) ----
-    bc_heart <- fixed(0.102); label("Heart biodistribution coefficient, BCh; fraction of serum concentration (fraction)") # Table S1, NI006 heart BC 10.2% (Shah 2013)
+    kp_heart <- fixed(0.102); label("Heart biodistribution coefficient, BCh; fraction of serum concentration (fraction)") # Table S1, NI006 heart BC 10.2% (Shah 2013)
     v_heart <- fixed(0.0488); label("Heart interstitial volume, Vh (L)") # Table S1, heart volume 0.0488 L (Shah 2012)
     q_heart <- fixed(0.372); label("Serum-heart interstitium exchange clearance, Qh (L/day)") # Table S1, NI006 heart exchange 0.372 L/day (Shah 2012)
 
@@ -99,7 +99,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
-    k1h <- bc_heart * q_heart / vc
+    k1h <- kp_heart * q_heart / vc
     kh1 <- q_heart / v_heart
 
     # Quasi-equilibrium binding in the heart interstitium, in nM. mg/L times

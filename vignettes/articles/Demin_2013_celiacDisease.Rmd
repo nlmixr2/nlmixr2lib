@@ -1,0 +1,320 @@
+---
+title: "Celiac disease immune response (Demin 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Celiac disease immune response (Demin 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Demin_2013_celiacDisease_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Demin_2013_celiacDisease_qsp"))$description`
+* Article: [BMC Syst Biol. 2013;7:56](https://doi.org/10.1186/1752-0509-7-56)
+* Supplement (Additional file 1): ODE system, reaction rate laws, parameter Table 2, steady-state Tables 3-4 - <https://doi.org/10.1186/1752-0509-7-56>
+
+This is a quantitative systems pharmacology (QSP) model of the mucosal immune
+response to dietary gluten in celiac disease. It is a deterministic ordinary
+differential equation (ODE) system with **16 state variables**, **34 reaction
+rates** and **54 parameters**, spanning two intestinal compartments (the lumen
+and the lamina propria). It has no dosing, no between-subject variability and no
+residual error: the driver is the constant influx of gluten peptides into the
+lumen (a gluten-containing vs gluten-free diet), and the candidate therapies are
+represented by setting the corresponding mechanistic rate constant.
+
+# Biological context and population
+
+The model is parameterized for a human celiac-disease patient. It is not fit to
+an individual clinical data set; its 54 parameters were assembled from in vitro,
+ex vivo and clinical-literature measurements and then refined so that three
+reference steady states (a healthy subject, a patient on a gluten-free diet, and
+a patient on a gluten-containing diet) match literature values (Additional file 1
+Tables 3-4). All cell populations and mediators are carried in picomolar (pM).
+
+```{r population}
+readModelDb("Demin_2013_celiacDisease_qsp")()$population
+```
+
+The model integrates the published experimental facts: gluten peptides bind
+epithelial-cell (IEC) receptors and induce zonulin, which opens tight junctions
+and raises permeability; IL-15 from activated IECs and APCs activates
+intraepithelial lymphocytes (IELs) and promotes DQ2/DQ8 APC differentiation;
+TG-2 deamidates gluten peptides, making them more immunogenic; activated APCs
+present native, deamidated, and TG-2-complexed peptides to T cells; activated
+T cells drive IFN-gamma/IL-21 (merged as "IF-21") and anti-gluten/anti-TG-2
+antibody production; and IELs, IF-21, antibodies and zonulin together drive IEC
+apoptosis and villous-area loss.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/therapeuticArea/Demin_2013_celiacDisease_qsp.R` carries an in-file
+comment pointing to its origin (reaction number in Additional file 1 Table 2,
+and the method of verification). Representative entries:
+
+| Parameter / quantity | Value | Units | Source location |
+|----------------------|-------|-------|-----------------|
+| `kinflux` (gluten influx) | 750000 (gluten) / 7500 (GFD) | pM/h | Table 2, reaction 1 |
+| `kd_iec` (IEC death) | 0.015462 | 1/h | Table 2, reaction 4,6 (in vitro ref 14, Fig S9) |
+| `ka_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
+| `Kact_iec`, `P`, `N` (occupancy) | 5000, 3, 10 | pM, -, - | Table 2, reaction 5 (ref 29, 30) |
+| `kd_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
+| `kt_g`, `Kzln`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
+| `EC50_muc / EC50_deam / EC50_tg` | 3.5e6 / 7e5 / 7e5 | pM | Table 2, reaction 18,25 (ref 32,33) |
+| `ks2_if21` (IF-21 by T cells) | 12071 | 1/h | Table 2, reaction 23 (sum IFN-g 9256.74 + IL-21 2814.39) |
+| `ks_ab` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
+| `kcat_tg` / `e0_tg` / `Km_tg` | 1140 / 35087.72 / 2.5e8 | 1/h, pM, pM | Table 2, reaction 33 (ref 37, 38) |
+| `kva` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
+| compartment volumes `Vlum` / `Vlam` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
+| `d/dt` system (16 ODEs) | n/a | - | Additional file 1, ODE system |
+| 34 reaction rate laws | n/a | - | Additional file 1, Reaction rates |
+
+The volumes enter the equations only as the ratio `Vlam/Vlum` (= 0.44), which
+scales the lumen-to-lamina gluten transport term in `d/dt(Ggut)` and the zonulin
+synthesis/degradation in `d/dt(Zln)`; all intra-compartment reactions have their
+volume factor cancel.
+
+# Helper: integrate to steady state
+
+The model starts from the resting (healthy) epithelial/lymphocyte levels of
+Table 3 with all activated species, cytokines, antibodies and zonulin at zero;
+integrating forward under a chosen gluten influx reaches the corresponding
+celiac steady state.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Demin_2013_celiacDisease_qsp"))
+states <- mod$state
+
+# integrate from the default (healthy resting) initial conditions to steady state
+to_ss <- function(kinflux, tmax = 40000, extra = NULL) {
+  p <- c(kinflux = kinflux)
+  if (!is.null(extra)) p[names(extra)] <- extra
+  ev <- rxode2::et(seq(0, tmax, length.out = 1500))
+  s <- rxode2::rxSolve(mod, ev, params = p, atol = 1e-11, rtol = 1e-9,
+                       maxsteps = 1e6, returnType = "data.frame")
+  utils::tail(s, 1)
+}
+```
+
+# Baseline (resting) steady state - Table 3
+
+With no gluten influx there is no immune activation, and the four cell
+populations sit at their maturation/death balance. These reproduce the
+healthy-subject levels of Additional file 1 Table 3 (IEC 0.0085, IEL 0.0017,
+APC 0.001, T 0.00085 pM) by construction.
+
+```{r baseline}
+b <- to_ss(0)
+baseline <- tibble::tibble(
+  Species = c("IEC", "IEL", "APC", "T"),
+  Model = c(b$iec + b$ieca, b$iel + b$iela, b$apc + b$apca, b$tcell + b$ti + b$ta),
+  `Table 3` = c(0.0085, 0.0017, 0.001, 0.00085)
+)
+knitr::kable(baseline, digits = 5, caption = "Resting (healthy) steady state vs Table 3")
+stopifnot(
+  abs(b$iec + b$ieca - 0.0085) < 5e-4,
+  b$ab < 1e-6, # no antibodies without gluten
+  abs(b$VA - 100) < 0.5 # full villous area (IEC settles at km/kd ~ 0.008505, so VA ~ 100.0)
+)
+```
+
+# Steady state under each diet - Table 4
+
+The paper identified two diet influxes (Table 2, reaction 1): a gluten-containing
+diet (`kinflux` = 750000 pM/h, the default and disease state) and a gluten-free
+diet (`kinflux` = 7500 pM/h). The resulting steady states are compared against
+the clinical steady-state targets of Additional file 1 Table 4.
+
+```{r diet-ss}
+g <- to_ss(750000) # gluten-containing diet
+f <- to_ss(7500) # gluten-free diet
+
+diet <- tibble::tibble(
+  Quantity = c("Antibodies (pM)", "Zonulin (pM)", "IL-15 (pM)",
+               "Total IEC (pM)", "Total IEL (pM)", "Total APC (pM)", "Total T (pM)",
+               "Villous area (%)"),
+  `Gluten (model)` = c(g$ab, g$zln, g$il15, g$iec + g$ieca, g$iel + g$iela,
+                       g$apc + g$apca, g$tcell + g$ti + g$ta, g$VA),
+  `Gluten (Table 4)` = c(990000, 2000, 0.821, 0.00242, 0.0017, 0.00136, 0.00103, 10),
+  `GFD (model)` = c(f$ab, f$zln, f$il15, f$iec + f$ieca, f$iel + f$iela,
+                    f$apc + f$apca, f$tcell + f$ti + f$ta, f$VA),
+  `GFD (Table 4)` = c(NA, NA, 0.56, 0.00429, 0.0017, 0.00125, 0.00089, 50)
+)
+knitr::kable(diet, digits = c(0, 2, 2, 2, 2), caption = "Diet steady states vs Table 4 (antibodies/IEC/IL-15 in pM)")
+
+# Structural checks: a mis-transcribed rate law moves these by orders of magnitude.
+stopifnot(
+  # gluten-diet antibodies ~ 1 uM (Table 4: 0.99 uM)
+  g$ab > 7e5 && g$ab < 1.5e6,
+  # gluten-diet IL-15 near 0.82 pM, GFD near 0.56 pM
+  abs(g$il15 - 0.821) < 0.1,
+  abs(f$il15 - 0.56) < 0.1,
+  # total IEC lost on gluten diet (~0.0024) and partially recovered on GFD (~0.0043)
+  abs((g$iec + g$ieca) - 0.00242) < 5e-4,
+  (f$iec + f$ieca) > (g$iec + g$ieca),
+  # villous area ~10% on gluten, higher on GFD
+  g$VA < 15 && f$VA > g$VA
+)
+```
+
+The cell populations, IL-15, total IEC and the antibody level all reproduce the
+Table 4 targets closely. Zonulin is modestly over-predicted (a few nM vs the
+2 nM target); because zonulin feeds only the permeability term, this does not
+affect the antibody or villous-area predictions that follow.
+
+# Diet-switch dynamics - Figures 2 and 3
+
+The paper validated the model against independent clinical observations: after
+switching from a gluten-containing diet to a gluten-free diet the antibody level
+drops nearly to background within 2-3 months (Figure 2), and after switching
+back the antibodies reappear within about 2 weeks (Figure 3).
+
+```{r diet-switch, fig.cap = "Replicates Figures 2 and 3 of Demin 2013: antibody kinetics after a diet switch."}
+ss_gluten <- stats::setNames(as.numeric(to_ss(750000)[states]), states)
+ss_gfd <- stats::setNames(as.numeric(to_ss(7500)[states]), states)
+ab_gluten <- ss_gluten[["ab"]]
+
+switch_sim <- function(inits, kinflux, tmax = 4320) {
+  ev <- rxode2::et(seq(0, tmax, length.out = 1000))
+  s <- rxode2::rxSolve(mod, ev, params = c(kinflux = kinflux), inits = inits,
+                       atol = 1e-10, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame")
+  s$week <- s$time / 168
+  s$pct <- 100 * s$ab / ab_gluten
+  s
+}
+fig2 <- switch_sim(ss_gluten, 7500) # gluten -> GFD
+fig3 <- switch_sim(ss_gfd, 750000) # GFD -> gluten
+
+bind_rows(
+  mutate(fig2, scenario = "Gluten -> GFD (Fig 2)"),
+  mutate(fig3, scenario = "GFD -> gluten (Fig 3)")
+) |>
+  ggplot(aes(week, pct, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Weeks after diet switch", y = "Antibody level (% of gluten-diet steady state)",
+       colour = NULL, title = "Antibody kinetics after a diet switch") +
+  theme(legend.position = "bottom")
+
+# Fig 2: nearly background by ~3 months (~13 weeks); Fig 3: substantial by 2 weeks.
+ab_fig2_3mo <- fig2$pct[which.min(abs(fig2$time - 2160))]
+ab_fig3_2wk <- fig3$pct[which.min(abs(fig3$time - 336))]
+stopifnot(
+  ab_fig2_3mo < 20, # dropped well below the gluten level by 3 months
+  ab_fig3_2wk > 40 # antibodies clearly present by 2 weeks
+)
+```
+
+# Candidate-drug predictions - Figure 4
+
+Each candidate therapy is modeled by altering one mechanistic rate constant,
+applied to the established gluten-diet disease steady state (as in Figure 4). The
+antibody level is expressed as a percentage of the untreated gluten-diet level,
+and the villous area as a percentage of healthy.
+
+```{r drugs}
+drug_ss <- function(extra) {
+  p <- c(kinflux = 750000)
+  p[names(extra)] <- extra
+  ev <- rxode2::et(seq(0, 20000, length.out = 1000))
+  s <- rxode2::rxSolve(mod, ev, params = p, inits = ss_gluten, atol = 1e-10,
+                       rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame")
+  utils::tail(s, 1)
+}
+
+scenarios <- list(
+  "TG-2 inhibitor"            = c(e0_tg = 0),
+  "anti-IFN-gamma"            = c(kd_if21 = 1e5),
+  "anti-IL-15"                = c(kd_il15 = 1e5),
+  "Permeability inhibitor"    = c(ka_iec = 0),
+  "DQ2-blocking peptide"      = c(ka_apc = 0)
+)
+drug_tab <- lapply(names(scenarios), function(nm) {
+  s <- drug_ss(scenarios[[nm]])
+  tibble::tibble(Therapy = nm, `Antibody (% of untreated)` = 100 * s$ab / ab_gluten,
+                 `Villous area (%)` = s$VA)
+}) |> bind_rows()
+drug_tab$`Paper antibody (%)` <- c("70-75", "83", "69", "92", "0")
+drug_tab$`Paper VA (%)` <- c("14", "40", "46", "14", "51")
+knitr::kable(drug_tab, digits = 1, caption = "Candidate-therapy predictions vs Figure 4 of Demin 2013")
+
+# The two headline conclusions of the paper (robust to parameter uncertainty):
+#  - TG-2 inhibition only modestly lowers antibodies and barely changes villous area;
+#  - DQ2-blocking peptides abolish antibodies and give the largest villous recovery.
+tg2 <- drug_ss(c(e0_tg = 0))
+dq2 <- drug_ss(c(ka_apc = 0))
+stopifnot(
+  100 * tg2$ab / ab_gluten > 60 && 100 * tg2$ab / ab_gluten < 85, # paper 70-75%
+  tg2$VA < 20, # TG-2 inhibitor barely moves villous area
+  100 * dq2$ab / ab_gluten < 5, # DQ2-blocking abolishes antibodies
+  dq2$VA > 45 # and gives the largest villous recovery
+)
+```
+
+The packaged model reproduces the paper's central conclusions: of the candidate
+therapies, only the DQ2-blocking peptide (which arrests APC activation) both
+abolishes antibodies and substantially restores the villous area, whereas a
+TG-2 inhibitor and a permeability inhibitor have little effect.
+
+# Villous area as a function of epithelial mass
+
+The empirical villous-area function maps total IEC concentration to villous area
+(100% at the healthy IEC level of 0.0085 pM, 0% at zero IEC).
+
+```{r va-curve, fig.cap = "Villous area vs total IEC concentration (Additional file 1 VA function)."}
+iectot <- seq(0, 0.0085, length.out = 200)
+va <- 48.23^(1 - iectot / 0.0085) * (iectot / 0.0085)^4 * 100
+ggplot(data.frame(iectot, va), aes(iectot, va)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Total IEC (pM)", y = "Villous area (%)",
+       title = "Empirical villous-area function")
+```
+
+# Assumptions and deviations
+
+- **Gluten influx units.** Additional file 1 Table 2 gives reaction 1 as
+  "750000/7500 pM/h" for the two diet states; the main text describes these as
+  750 nM/h (gluten-free) and 750 uM/h (gluten-containing). The Table 2 values
+  (750000 pM/h gluten-containing, 7500 pM/h gluten-free) are the ones that
+  reproduce the Table 4 steady states, so the packaged model uses them; the
+  main-text "uM" appears to be a unit slip.
+- **Drug scenarios start from the disease steady state.** Figure 4 applies each
+  therapy to an established celiac patient on a gluten-containing diet. Starting
+  a therapy that blocks IEC activation (the permeability inhibitor, `ka_iec = 0`)
+  from the healthy resting state instead would prevent disease from ever
+  developing; the paper's and this vignette's drug predictions therefore
+  initialize at the gluten-diet steady state, where the pre-existing epithelial
+  damage keeps gluten transport active.
+- **Merged mediators.** Following the paper, T-helper types 1 and 17 are a single
+  "T cell" variable, and IFN-gamma and IL-21 are merged into one "IF-21"
+  variable whose synthesis constant for activated T cells is the sum of the
+  separately fitted IFN-gamma and IL-21 constants (9256.74 + 2814.39 = 12071 1/h)
+  and whose degradation constant is their average.
+- **Receptor-occupancy activation.** The IEC-activation fraction (reaction 5) is
+  written as the geometric-sum ratio sum(x^3..x^10)/sum(x^0..x^10) with
+  x = Ggut/Kact_iec; this is algebraically identical to the paper's closed form
+  but has no removable singularity at x = 1.
+- **Zonulin.** The model modestly over-predicts the lumen zonulin steady state
+  (a few nM vs the reported 2 nM). Zonulin enters only the epithelial
+  permeability term, so this does not affect the antibody or villous-area
+  predictions that the paper reports.
+- **No variability.** As a deterministic mechanistic model the file carries no
+  IIV and only a nominal residual error; it is intended for typical-value
+  simulation, not for fitting individual data.
+- **Parameter naming.** The activation-rate constants keep the paper's `k_a`
+  notation (`ka_iec`, `ka_iel`, `ka_apc`, `ka_t`, `ka_t2`). The convention
+  checker flags `ka_apc` as if it were a PK absorption-rate constant that should
+  be log-transformed; here it is a mechanistic activation rate held fixed, so the
+  warning is a false positive and is left as a single known convention warning.
+- No correction or erratum to Demin 2013 (BMC Syst Biol 7:56) was found as of
+  2026-12-24.
+```

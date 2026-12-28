@@ -1,0 +1,33 @@
+names:
+- VKORC1_1639G_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of VKORC1 -1639G alleles (rs9923231,
+  also reported as VKORC1 -1639 G > A or 1173 C > T depending on numbering convention).
+  0 = AA homozygous (warfarin-sensitive), 1 = GA heterozygous, 2 = GG homozygous (warfarin-resistant).
+  Time-invariant (germline genotype). The complementary -1639A count is `2 - VKORC1_1639G_COUNT`.
+  Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: VKORC1
+  note: '`VKORC1` (genotype string such as `"AA"`, `"GA"`, `"GG"` or `"1639AA"` etc.):
+    derive `VKORC1_1639G_COUNT = (count of G in the two-letter genotype)`.'
+  from: bullet
+example_models:
+- Xia_2024_warfarin.R
+- Ohara_2014_warfarin_s.R
+notes: 'Reference: (continuous). In the Hamberg / Xia 2024 EC50 model the typical
+  EC50 is a per-allele sum: `ec50_typ = VKORC1_1639G_COUNT * ec50_per_G + (2 - VKORC1_1639G_COUNT)
+  * ec50_per_A`. Distribution in the Xia 2024 Han cohort (Table 1): AA 80.3%, GA 18.7%,
+  GG 0.9% (G allele frequency ~10%, consistent with East-Asian populations). VKORC1
+  -1639G > A is the strongest single-SNP determinant of warfarin sensitivity (the
+  A allele reduces VKORC1 expression via a promoter-region effect, requiring less
+  warfarin to achieve target anticoagulation). The per-allele count form is preferred
+  over a binary carrier indicator because the heterozygous and homozygous mutant subjects
+  respond detectably differently to warfarin. The count column also reconstructs a
+  carrier-flag parameterisation deterministically (`count > 0`), which is what papers
+  reporting a single "VKORC1*2" indicator require -- note that such papers usually
+  take the A/A genotype as the reference and report an IC50/EC50 *increase* per G
+  carriage, the mirror image of the Hamberg / Xia G/G-reference orientation.'
+gloss: canonical for VKORC1 -1639G allele count
+section: Pharmacogenomic SNPs

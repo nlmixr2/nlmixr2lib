@@ -1,0 +1,27 @@
+names:
+- T_MPROTEIN_NADIR
+type: continuous
+scope: specific
+units: h
+description: 'Per-subject time after the first dose at which the serum monoclonal
+  (M) protein reached its nadir, supplied as data. In Srimani 2022 it was derived
+  before the PK/PD fit by fitting combinations of exponential functions to each patient''s
+  observed M-protein profile; "the minimum value of the model predicted concentration
+  plus 0.5 g/L was defined as the nadir and the corresponding time was denoted t_nadir"
+  (Methods). About 4.71% of patients had no reliably estimable nadir time; the resistant
+  (regrowing) M-protein population grows from this time. Units: model time units;
+  document the source scale in `covariateData[[T_MPROTEIN_NADIR]]$notes`.'
+source_aliases:
+- alias: t_nadir
+  note: '`t_nadir` -- Srimani 2022 Methods and Equation 3.'
+  from: bullet
+example_models: Srimani_2022_ixazomib_mprotein.R
+notes: 'Reference: enters as a switch time, `(t - T_MPROTEIN_NADIR) * (t > T_MPROTEIN_NADIR)`.
+  A patient whose M-protein never regrows takes a value beyond the end of follow-up.
+  Member of the `T_<event>` family, but unlike most members (time-varying "time since
+  X") it is a STATIC per-subject event time, constant over the record. The analyte
+  is named so a nadir time of another biomarker (e.g. neutrophil count) cannot collide.
+  It is a data-derived quantity, not a model parameter, so it belongs here rather
+  than in `ini()`.'
+gloss: canonical for per-subject time of the serum M-protein nadir
+section: Oncology
