@@ -1,0 +1,55 @@
+names:
+- AUC_HEMO
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Hemoporfin area under the plasma concentration-time curve from time
+  zero (start of the 20-minute intravenous infusion) to 30 minutes, `AUC(0-30min)`,
+  used as the exposure driver of landmark logistic exposure-response regressions for
+  photodynamic-therapy efficacy in port-wine stain. Per-subject and time-fixed within
+  the analysis: Chen 2025 derives it as an empirical Bayes estimate from the companion
+  population PK model reported in the same paper and carries it into the exposure-response
+  runs as a data column. Unusually for an `AUC_<DRUG>` member, the integration window
+  is **not** a dosing interval -- it is the photoactivation window. Chen 2025 Methods
+  2.8 states the rationale explicitly: hemoporfin is inert until light is applied,
+  the 530 nm irradiation runs from 10 to 30 minutes after the start of infusion, and
+  "the treatment time window for hemoporfin overlaps with the early phase of drug
+  disposition", giving "an overall treatment time window of 0-30 min". The exposure
+  accumulated after 30 minutes is therefore pharmacologically irrelevant to efficacy,
+  which is why a conventional `AUC(0-inf)` or interval AUC is not the right driver
+  for this drug. Units: equivalently `mg*h/L`. Note this is **not** the `ng*h/mL`
+  convention of most `AUC_<DRUG>` members, and the difference is load-bearing: the
+  coefficients are per `h*ug/mL` and a 1000-fold unit error would move the fitted
+  probabilities from the published values to essentially 0 or 1. Chen 2025 states
+  the units on Tables S1 and S2 and in Results 3.4 (mean pediatric `AUC(0-30min)`
+  12.4 `h*ug/mL`); the regression slopes carry the reciprocal unit tag `mL*ug^-1*h^-1`.
+  Note the companion population PK model predicts concentrations in `ng/mL`, so a
+  simulated concentration-time profile must be divided by 1000 before integrating
+  to this column. Document per model via `covariateData[[AUC_HEMO]]$units`.'
+example_models:
+- Chen_2025_hemoporfin_investigator_rating.R
+- Chen_2025_hemoporfin_patient_rating.R
+- Chen_2025_hemoporfin_almost_cured.R
+- Chen_2025_hemoporfin_significant_improvement.R
+- Chen_2025_hemoporfin_any_improvement.R
+- Chen_2025_hemoporfin.R
+notes: 'Reference: a continuous exposure regressor entering **linearly and uncentred**
+  on the logit scale, `beta0 + beta1 * AUC_HEMO` (Chen 2025 Equation 3). The intercept
+  is consequently the logit at zero exposure, an extrapolated anchor rather than a
+  reference-patient probability. Reference values observed: 12.4 `h*ug/mL` (cohort
+  mean at the empirical 5 mg/kg pediatric dose), 14.9 (standardised 6 mg/kg), 15.5
+  (weight-stratified 7/6/5 mg/kg) and 15.7 (standardised 190 mg/m^2 BSA-based dosing)
+  -- Chen 2025 Table S2. Specific scope because the column meaning is tied to hemoporfin
+  and to the photoactivation-window integration limit. Member of the `AUC_<DRUG>`
+  family (`AUC_ANV`, `AUC_LEN`, `AUC_VAREN`, `AUC_RTV`, `AUC_VERUB`, `AUC_LCM`, `AUC_CBZ`,
+  ...); `AUC_ANV` is the closest structural analogue, being likewise a Bayesian post-hoc
+  AUC from a same-paper companion PK model entering an uncentred linear landmark logistic
+  regression, with both a significant and a non-significant endpoint sharing the one
+  column. The published Table S2 predictions are an exact arithmetic check on any
+  implementation of this column: `expit(-10.3 + 0.794 * 12.4)` = 38.9% and `expit(-12.9
+  + 0.981 * 12.4)` = 32.4%, both matching Table S2 to the printed digit. A future
+  hemoporfin model using `Cmax` (which Chen 2025 reports is highly linearly correlated
+  with `AUC(0-30min)` and therefore dropped from the exposure-response screen) or
+  a full `AUC(0-inf)` should register a parallel canonical rather than overload `AUC_HEMO`.'
+gloss: canonical for hemoporfin AUC over the 0-30 minute photodynamic treatment window
+section: Drug exposure metrics

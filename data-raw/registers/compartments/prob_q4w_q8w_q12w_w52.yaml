@@ -1,0 +1,12 @@
+names:
+- prob_q4w_q8w_q12w_w52
+role: Probability (0..1) that a patient with diabetic macular edema (DME) on a treat-and-extend
+  personalized treatment interval (PTI) faricimab regimen requires Q4W, Q8W, or Q12W
+  dosing at Week 52 rather than extending to Q16W, in a static landmark exposure-durability
+  logistic regression.
+example_models: Diack_2024_faricimab_dme_q4w_q8w_q12w.R
+notes: A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>`
+  family. Third of three cumulative dosing-interval thresholds in Diack 2024 Table
+  S3.
+gloss: canonical probability of Q4W, Q8W, or Q12W dosing regimen at week 52 output
+section: MBMA placebo / drug arm output compartments

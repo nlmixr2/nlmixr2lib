@@ -1,0 +1,6 @@
+names:
+- inh
+role: Isoniazid drug suffix in combination TB models.
+example_models: Chen_2017_TB_MTP_GPDI_mouse.R
+gloss: canonical isoniazid drug suffix
+section: TB-treatment drug suffixes (combination antibiotic)

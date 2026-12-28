@@ -1,0 +1,6 @@
+names:
+- kpin
+type: paper-named-param
+role: Production rate of a precursor pool in `indirect_prec_*` template family.
+gloss: canonical precursor-pool production rate
+section: Paper-named mechanistic parameters

@@ -1,0 +1,29 @@
+names:
+- led50_furosemide
+type: paper-named-param
+role: Log-transformed daily dose of a named COMEDICATION producing a half-maximal
+  saturable change in a model parameter, where the driver is a comedication-dose covariate
+  column rather than the modelled drug's own dose. The founding use is a saturable
+  fractional reduction of a turnover-loss rate, `kout = TV(kout) * [1 - DOSE_FUR /
+  (DOSE_FUR + ed50_furosemide)]`, which equals `TV(kout)` at zero comedication dose
+  and `0.5 * TV(kout)` when the comedication dose equals `ed50_furosemide`. Carries
+  the units of the comedication-dose covariate (mg/day). Inside `model()` the bare
+  name is `ed50_furosemide`. The drug-name suffix follows the comedication, so a future
+  saturable comedication effect registers its own suffixed sibling (`led50_<INN>`).
+source_aliases:
+- alias: Fur50
+  note: '`Fur50` -- Heming 2011 Table 2 and Results ("Fur50 denotes the dose of furosemide
+    that induces a 50% decrease of kout").'
+  from: bullet
+example_models: Heming_2011_acetazolamide.R
+notes: Ratified by the maintainers 2026-12-24 alongside the Heming 2011 acetazolamide
+  extraction (PMC3334757). Deliberately suffixed to keep it distinct from the bare
+  `led50` / `ed50`, which is documented as "a structural constant of the bioavailability
+  (or dose-response) model, not a slope on a covariate" of the MODELLED drug; here
+  the saturable form acts on a COMEDICATION-dose covariate, so a drug-name-suffixed
+  canonical records which comedication the half-max belongs to and prevents it being
+  read as a half-maximal dose of acetazolamide. A downstream user must read the dose
+  units off `label()`.
+gloss: canonical log-transformed half-maximal COMEDICATION dose in a saturable covariate
+  effect
+section: Paper-named mechanistic parameters

@@ -111,7 +111,7 @@ set.seed(<seed>)
 make_cohort <- function(n, ..., id_offset = 0L) {
   tibble(
     id = id_offset + seq_len(n),
-    # ... covariate columns by canonical name (see inst/references/covariate-columns.md)
+    # ... covariate columns by canonical name (see data-raw/registers/covariates/)
     # ... cohort/treatment/regimen label as a column so it can ride through rxSolve via `keep = `
   ) |>
     # expand into dosing + observation rows (evid, amt, cmt, time, ...)

@@ -1,0 +1,24 @@
+names:
+- sc
+type: paper-named-param
+role: 'Ratio of the drug concentration in the filtrate-dialysate (effluent) to that
+  in plasma entering the filter, a bare fraction. Converts a circuit flow into an
+  extracorporeal clearance when the circuit is carried as a clearance term rather
+  than as structure: `cl_crrt <- RRT_CRRT_EFFLUENT_FLOW / 1000 * sc`.'
+source_aliases:
+- alias: SC
+  note: '`SC`, `sieving coefficient`, `Sd` / `saturation coefficient` (the diffusive
+    analogue in a dialysate stream)'
+  from: header
+- alias: Sd
+  note: '`SC`, `sieving coefficient`, `Sd` / `saturation coefficient` (the diffusive
+    analogue in a dialysate stream)'
+  from: header
+example_models: Akashita_2015_biapenem.R
+notes: 'A measured property of the drug-membrane pair, usually held `fixed()` at a
+  non-compartmental estimate. Distinct from `fu`: a paper that sets the coefficient
+  to the unbound fraction without measuring it (`Nonoshita_2020_doripenem.R`) uses
+  `fu`. Distinct from the structural-circuit parameters above, which resolve transport
+  across the membrane instead of summarising it.'
+gloss: canonical hemofilter sieving coefficient
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)
