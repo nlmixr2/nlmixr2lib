@@ -1,12 +1,13 @@
-names:
-- STUDY_INBUILD
+names: STUDY_INBUILD
 type: binary
 scope: specific
 units: (binary)
-description: 1 = subject enrolled in INBUILD (BI 1199.247), the nintedanib 150 mg
-  twice daily versus placebo phase III trial in progressive fibrosing interstitial
-  lung diseases other than IPF; 0 = any other study. Subject-level (time-fixed).
-reference_category: 0 (any other study).
+description: 1 = subject enrolled in INBUILD (BI 1199.247; Flaherty 2019, N Engl J
+  Med 381:1718), the nintedanib 150 mg twice daily versus placebo 52-week phase III
+  trial in chronic progressive fibrosing interstitial lung diseases other than IPF;
+  0 = subject from any other study. Subject-level (time-fixed).
+reference_category: 0 (any other study; in Schmid 2021, the TOMORROW, INPULSIS-1,
+  INPULSIS-2 and SENSCIS trials).
 source_aliases:
 - alias: STUDYIDN
   note: derived from the study identifier (`STUDYIDN` 11990247; `STUDYN247`).
@@ -14,8 +15,18 @@ source_aliases:
 - alias: STUDYN247
   note: derived from the study identifier (`STUDYIDN` 11990247; `STUDYN247`).
   from: header
-example_models: Hartmann_2026_nintedanib_adult.R
-notes: Well-formed member of the auto-approved `STUDY_<id>` family.
+- alias: PH_Study
+  note: '`PH_Study` covariate level ''INBUILD'' -- Schmid 2021 Table 4; derived per
+    subject from the trial identifier.'
+  from: header
+example_models:
+- Hartmann_2026_nintedanib_adult.R
+- Schmid_2021_nintedanib_liver_enzyme.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. Specific scope
+  because the trial-effect grouping is paper-specific. In the founding model the study
+  effect reflects the stricter 2014 central-laboratory ALT/AST reference ranges used
+  for the INBUILD primary analysis rather than a population difference: with the 2019
+  updated ranges the effect was no longer significant.'
 gloss: canonical for the INBUILD nintedanib progressive fibrosing ILD phase III study
   indicator
 section: Receptor-binding ligand selection and pharmacological-chain inputs

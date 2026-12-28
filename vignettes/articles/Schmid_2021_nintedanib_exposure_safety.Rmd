@@ -1,0 +1,373 @@
+---
+title: "Nintedanib exposure-safety: liver enzyme elevations and diarrhea (Schmid 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nintedanib exposure-safety: liver enzyme elevations and diarrhea (Schmid 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Schmid U, Weber B, Sarr C, Freiwald M. Exposure-safety analyses of
+  nintedanib in patients with chronic fibrosing interstitial lung disease. BMC
+  Pulm Med. 2021;21:244. doi:10.1186/s12890-021-01598-0.
+* Article: <https://doi.org/10.1186/s12890-021-01598-0> (open access, CC BY 4.0)
+* Model files (one paper, two independent time-to-first-event analyses):
+  * `modellib("Schmid_2021_nintedanib_liver_enzyme")` -- time to the first
+    ALT and/or AST elevation to at least 3 x ULN, Weibull baseline hazard with
+    a log-linear effect of the steady-state pre-dose nintedanib concentration;
+    final model on the pooled TOMORROW, INPULSIS-1/2, SENSCIS and INBUILD data
+    (Table 4).
+  * `modellib("Schmid_2021_nintedanib_diarrhea")` -- time to the first
+    diarrhea episode of any grade, Weibull hazard with one scale factor per
+    randomised treatment group, in idiopathic pulmonary fibrosis (Additional
+    file 1 Table S7).
+
+Neither model contains pharmacokinetics. The liver-enzyme model reads the
+exposure as the `CTROUGH` covariate column (ng/mL); the diarrhea model reads
+the randomised dose as `DOSE_NINTEDANIB_MG`.
+
+# Population
+
+The analysis pooled 2642 adults from five randomised, placebo-controlled
+trials (Schmid 2021 Tables 1 and 2): TOMORROW (phase II, IPF, placebo or 50,
+100 or 150 mg BID, n = 342 after excluding the 50 mg once-daily arm),
+INPULSIS-1 and INPULSIS-2 (phase III, IPF, placebo or 150 mg BID, n = 513 and
+548), SENSCIS (phase III, systemic sclerosis-associated ILD, placebo or 150 mg
+BID, n = 576) and INBUILD (phase III, progressive fibrosing ILDs other than
+IPF, placebo or 150 mg BID, n = 663). Study means were 54-67 years of age and
+70-82 kg; 50-79% of subjects per trial were White and 21-39% Asian. The
+overall percentage of women is not reported. Over 52 weeks, 106 subjects had a
+liver enzyme elevation and 1194 had diarrhea (Table 3).
+
+The liver-enzyme model was first developed on the 1403 IPF subjects and then
+re-estimated on all 2642. The diarrhea models were fitted to the IPF trials
+only (1283 subjects with an observed concentration for the ITT treatment-group
+model).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Liver: hazard | `h(t) = lambda * f(Cpre,ss) * gamma * t^(gamma - 1)` | Table 4 footnote equation |
+| Liver: drug effect | `f = exp(PH_Cpre * log(1 + Cpre,ss) * (1 + PH_Gender) * (1 + PH_Study))` | Table 4 footnote equation |
+| Liver: `llam_haz` | log(0.000994) 1/day | Table 4, final model |
+| Liver: `lgam_haz` | log(0.371) | Table 4, final model |
+| Liver: `slope` (PH_Cpre) | 0.579 | Table 4, final model |
+| Liver: `e_sexf_slope` (PH_Gender) | 0.668 | Table 4, final model |
+| Liver: `e_study_inbuild_slope` (PH_Study) | 0.328 | Table 4, final model |
+| Diarrhea: hazard | `h(t) = lambda * gamma * t^(gamma - 1)`, lambda per group | Additional file 1 Table S7 equation |
+| Diarrhea: `llam_haz_placebo` | log(0.0125) 1/day | Table S7, ITT model |
+| Diarrhea: `llam_haz_dose50` | log(0.0136) 1/day | Table S7, ITT model |
+| Diarrhea: `llam_haz_dose100` | log(0.0288) 1/day | Table S7, ITT model |
+| Diarrhea: `llam_haz_dose150` | log(0.0609) 1/day | Table S7, ITT model |
+| Diarrhea: `lgam_haz` | log(0.478) | Table S7, ITT model |
+| Both: `addSd` | 0.001, fixed | not from the source (placeholder) |
+
+# Liver enzyme elevations
+
+```{r liver-model}
+mod_liver <- rxode2::rxode2(readModelDb("Schmid_2021_nintedanib_liver_enzyme"))
+```
+
+With the exposure held constant, the cumulative hazard has the closed form
+`H(t) = lambda * f * t^gamma`, so the probability of a liver enzyme elevation
+by day `t` is `1 - exp(-H(t))`. The helper below builds a one-row-per-time
+data set for a grid of constant exposures; observations are placed on the
+`cumhaz` state.
+
+```{r liver-helpers}
+make_grid <- function(ctrough, sexf, inbuild, times = c(0, 91, 182, 273, 365)) {
+  tidyr::expand_grid(
+    CTROUGH = ctrough,
+    SEXF = sexf,
+    STUDY_INBUILD = inbuild
+  ) |>
+    mutate(id = row_number()) |>
+    tidyr::crossing(time = times) |>
+    mutate(evid = 0L, cmt = "cumhaz", amt = 0) |>
+    arrange(id, time) |>
+    select(id, time, evid, cmt, amt, CTROUGH, SEXF, STUDY_INBUILD)
+}
+
+closed_form_risk <- function(t, ctrough, sexf, inbuild, lam, gam, slope,
+                             e_sexf, e_inbuild) {
+  f <- exp(slope * log(1 + ctrough) * (1 + e_sexf * sexf) *
+    (1 + e_inbuild * inbuild))
+  1 - exp(-lam * f * t^gam)
+}
+```
+
+## Integration check against the closed form
+
+The packaged model integrates the hazard as an ODE so that `CTROUGH` may
+change over time (the authors used time-matched exposure that followed dose
+reductions and interruptions). For a constant exposure it must agree with the
+closed form; the two sides use the same parameters, so the difference is pure
+numerical error.
+
+```{r liver-closed-form}
+grid <- make_grid(ctrough = c(0, 5, 10.5, 20, 32), sexf = 0:1, inbuild = 0:1)
+sim <- rxode2::rxSolve(mod_liver, grid, returnType = "data.frame")
+chk <- sim |>
+  filter(time > 0) |>
+  mutate(
+    risk_ode = 1 - sur,
+    risk_closed = closed_form_risk(time, CTROUGH, SEXF, STUDY_INBUILD,
+      lam = 0.000994, gam = 0.371, slope = 0.579, e_sexf = 0.668,
+      e_inbuild = 0.328),
+    rel_diff = abs(risk_ode - risk_closed) / risk_closed
+  )
+max(chk$rel_diff)
+stopifnot(max(chk$rel_diff) < 1e-3)
+```
+
+## Replicating Figure 1
+
+Figure 1 of Schmid 2021 plots the expected percentage of patients with a liver
+enzyme elevation after one year against Cpre,ss, by sex: (A) the final model
+for the IPF and SSc-ILD trials, (B) the final model for INBUILD and (C) the
+sensitivity-analysis model with the 2019 updated ALT/AST reference ranges for
+INBUILD and the study effect removed (Table 4, third block). Panel C is
+reproduced by overriding the packaged final estimates with the
+sensitivity-analysis estimates.
+
+```{r liver-fig1}
+mod_liver_sens <- mod_liver |>
+  rxode2::ini(
+    llam_haz = log(0.000733),
+    lgam_haz = log(0.382),
+    slope = 0.640,
+    e_sexf_slope = 0.741,
+    e_study_inbuild_slope = 0
+  )
+
+cgrid <- seq(0, 32, by = 1)
+grid_ab <- make_grid(ctrough = cgrid, sexf = 0:1, inbuild = 0:1, times = c(0, 365))
+grid_c <- make_grid(ctrough = cgrid, sexf = 0:1, inbuild = 0, times = c(0, 365))
+
+fig1 <- bind_rows(
+  rxode2::rxSolve(mod_liver, grid_ab, returnType = "data.frame") |>
+    mutate(panel = ifelse(STUDY_INBUILD == 1,
+      "B: final model, INBUILD",
+      "A: final model, TOMORROW/INPULSIS/SENSCIS")),
+  rxode2::rxSolve(mod_liver_sens, grid_c, returnType = "data.frame") |>
+    mutate(panel = "C: sensitivity model, all trials")
+) |>
+  filter(time == 365) |>
+  mutate(
+    pct = 100 * (1 - sur),
+    sex = ifelse(SEXF == 1, "Female", "Male")
+  )
+
+ggplot(fig1, aes(CTROUGH, pct, colour = sex)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(
+    x = "Cpre,ss (ng/mL)",
+    y = "Patients with a liver enzyme\nelevation after 1 year (%)",
+    colour = NULL,
+    caption = "Replicates Figure 1 of Schmid 2021 (point estimates only)."
+  ) +
+  theme_bw()
+```
+
+The right-hand end of each published curve (32 ng/mL) was read by eye from
+Figure 1 and is compared with the packaged model below. The readings carry an
+uncertainty of roughly one percentage point.
+
+```{r liver-fig1-compare}
+fig1_read <- tibble::tribble(
+  ~panel, ~sex, ~pct_published,
+  "A: final model, TOMORROW/INPULSIS/SENSCIS", "Male", 6.5,
+  "A: final model, TOMORROW/INPULSIS/SENSCIS", "Female", 22.5,
+  "B: final model, INBUILD", "Male", 12,
+  "B: final model, INBUILD", "Female", 54,
+  "C: sensitivity model, all trials", "Male", 6.5,
+  "C: sensitivity model, all trials", "Female", 29
+)
+fig1_cmp <- fig1 |>
+  filter(CTROUGH == 32) |>
+  select(panel, sex, pct) |>
+  inner_join(fig1_read, by = c("panel", "sex")) |>
+  mutate(diff = pct - pct_published)
+fig1_cmp |>
+  mutate(pct = round(pct, 1), diff = round(diff, 1)) |>
+  dplyr::rename(
+    "Panel" = panel, "Sex" = sex, "Model (%)" = pct,
+    "Figure 1 (%)" = pct_published, "Difference (points)" = diff
+  ) |>
+  knitr::kable()
+stopifnot(max(abs(fig1_cmp$diff)) < 2)
+```
+
+## Placebo and 150 mg BID incidence
+
+With `CTROUGH = 0` the hazard reduces to the Weibull baseline, which predicts
+the one-year incidence on placebo. At the median 150 mg BID exposure
+(about 10.5 ng/mL, Figure 1) the model brackets the observed pooled incidence:
+males sit below it and females above, and the observed 5% (TOMORROW,
+INPULSIS and SENSCIS) depends on the unreported sex mix.
+
+```{r liver-incidence}
+inc <- make_grid(ctrough = c(0, 10.5), sexf = 0:1, inbuild = 0:1, times = c(0, 365))
+inc_sim <- rxode2::rxSolve(mod_liver, inc, returnType = "data.frame") |>
+  filter(time == 365) |>
+  mutate(
+    pct = round(100 * (1 - sur), 1),
+    sex = ifelse(SEXF == 1, "Female", "Male"),
+    trials = ifelse(STUDY_INBUILD == 1, "INBUILD", "TOMORROW/INPULSIS/SENSCIS")
+  ) |>
+  select(trials, CTROUGH, sex, pct)
+inc_sim |>
+  dplyr::rename(
+    "Trials" = trials, "Cpre,ss (ng/mL)" = CTROUGH, "Sex" = sex,
+    "Model 1-year incidence (%)" = pct
+  ) |>
+  knitr::kable()
+```
+
+Observed (Table 3, all sexes): placebo 1% (IPF and SSc-ILD) and 2% (INBUILD);
+150 mg BID 5% (IPF and SSc-ILD) and 13% (INBUILD). The model's placebo
+incidence is 0.9% in every trial, because the INBUILD study effect acts only
+on the exposure coefficient.
+
+```{r liver-incidence-check}
+pbo <- inc_sim |> filter(CTROUGH == 0)
+stopifnot(all(abs(pbo$pct - 0.9) < 0.1))
+ipf150 <- inc_sim |> filter(CTROUGH == 10.5, trials != "INBUILD")
+stopifnot(min(ipf150$pct) < 5, max(ipf150$pct) > 5)
+```
+
+# Diarrhea
+
+```{r diarrhea-model}
+mod_diarrhea <- rxode2::rxode2(readModelDb("Schmid_2021_nintedanib_diarrhea"))
+
+dgrid <- tibble::tibble(DOSE_NINTEDANIB_MG = c(0, 50, 100, 150)) |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = seq(0, 365, by = 5)) |>
+  mutate(evid = 0L, cmt = "cumhaz", amt = 0) |>
+  arrange(id, time) |>
+  select(id, time, evid, cmt, amt, DOSE_NINTEDANIB_MG)
+
+dsim <- rxode2::rxSolve(mod_diarrhea, dgrid, returnType = "data.frame") |>
+  mutate(group = factor(ifelse(DOSE_NINTEDANIB_MG == 0, "Placebo",
+    paste(DOSE_NINTEDANIB_MG, "mg BID")),
+  levels = c("Placebo", "50 mg BID", "100 mg BID", "150 mg BID")))
+
+ggplot(dsim, aes(time, sur, colour = group)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after first dose (days)",
+    y = "Proportion without diarrhea",
+    colour = NULL,
+    caption = "Typical curves of the treatment-group (ITT) model; compare Additional file 1 Figure S2a."
+  ) +
+  theme_bw()
+```
+
+Table 3 reports the crude proportion of IPF subjects with diarrhea over 52
+weeks per treatment group. The model's one-year cumulative incidence agrees
+with it closely; the crude proportion slightly understates a cumulative
+incidence because subjects who left the trial early contribute no event.
+
+```{r diarrhea-compare}
+dcmp <- dsim |>
+  filter(time == 365) |>
+  transmute(group, pct = 100 * (1 - sur)) |>
+  mutate(pct_published = c(18, 20, 37, 62), diff = pct - pct_published)
+dcmp |>
+  mutate(pct = round(pct, 1), diff = round(diff, 1)) |>
+  dplyr::rename(
+    "Treatment group" = group, "Model 1-year incidence (%)" = pct,
+    "Table 3 (%)" = pct_published, "Difference (points)" = diff
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(dcmp$diff) < 3))
+```
+
+## Other diarrhea fits reported in the supplement
+
+Additional file 1 Table S7 also reports the same model fitted with the dose
+actually taken (1403 subjects). Its estimates can be applied to the packaged
+file through `ini()`:
+
+```{r diarrhea-actual}
+mod_diarrhea_actual <- mod_diarrhea |>
+  rxode2::ini(
+    llam_haz_placebo = log(0.0117),
+    llam_haz_dose50 = log(0.0125),
+    llam_haz_dose100 = log(0.0282),
+    llam_haz_dose150 = log(0.0603),
+    lgam_haz = log(0.490)
+  )
+rxode2::rxSolve(mod_diarrhea_actual, dgrid, returnType = "data.frame") |>
+  filter(time == 365) |>
+  transmute(DOSE_NINTEDANIB_MG = c(0, 50, 100, 150),
+    pct = round(100 * (1 - sur), 1)) |>
+  dplyr::rename("Dose (mg BID)" = DOSE_NINTEDANIB_MG,
+    "Actual-dose model 1-year incidence (%)" = pct) |>
+  knitr::kable()
+```
+
+The exposure-driven alternative (Table S6) used a Weibull hazard multiplied by
+`1 + Emax * C^Hill / (EC50^Hill + C^Hill)` with Cpre,ss as `C`. The authors
+judged it inferior to the dose-group models by objective function and visual
+predictive check, concluding that diarrhea risk follows the administered dose
+rather than plasma exposure, so it is not packaged.
+
+# Assumptions and deviations
+
+* **Which models are packaged.** The liver-enzyme file carries the final
+  pooled model of Table 4 (2014 ALT/AST reference ranges for INBUILD). The
+  two sensitivity analyses of Table 4 (2019 reference ranges, with and without
+  the study effect) are not separate files; the second of them is reproduced
+  above by `ini()` override (Figure 1C). The earlier IPF-only fits of
+  Additional file 1 Table S2 are development steps superseded by the pooled
+  model and are not packaged.
+* **Diarrhea model.** The packaged diarrhea model is the treatment-group
+  (ITT) fit of Table S7, the dose-group model the authors preferred and whose
+  visual predictive check is shown in Figure S2a. Table S7 is labelled as the
+  model *before* covariate analysis; the stepwise analysis then retained an
+  Asian-subpopulation effect on lambda (Table S8, dOFV 25.6) whose estimates
+  were not published, so that effect is absent here. The actual-dose fit is
+  given above as an `ini()` override.
+* **Typographical discrepancy in Table S2.** Additional file 1 Table S2 prints
+  the drug effect as `exp(PH_Cpre * log((1 + Cpre,ss) * (1 + PH_Gender)))`,
+  which would make the female effect a constant factor of about 1.36. The main
+  paper prints `exp(PH_Cpre * log(1 + Cpre,ss) * (1 + PH_Gender) * (1 + PH_Study))`
+  (Table 4), which gives the "three-fourfold" female risk stated in the text
+  and reproduces Figure 1; the main-paper form is used.
+* **Duplicated column in Table S6.** Table S6 prints three estimate columns
+  headed observed, observed and predicted Cpre,ss, with the second and third
+  identical. This does not affect the packaged models.
+* **Exposure column.** `CTROUGH` is the empirical-Bayes steady-state pre-dose
+  concentration (ng/mL) predicted by the IPF population PK model of Schmid et
+  al. (Pulm Pharmacol Ther 2018; not packaged), dose-normalised and multiplied
+  by the dose actually taken on each day. It is 0 on placebo and during
+  interruptions. The simulations above hold it constant per subject.
+* **Weibull parameterisation.** Both papers' hazards are
+  `lambda * gamma * t^(gamma - 1)`, so the cumulative baseline hazard is
+  `lambda * t^gamma` with `t` in days; lambda is reported in 1/day although
+  strictly its unit is day^-gamma. A 1e-12 day offset keeps `t^(gamma - 1)`
+  finite at `t = 0`; a larger one (1e-6 days) would lower the day-1
+  cumulative hazard by 0.6% because gamma is small.
+* **Residual error.** The source models were fitted with a time-to-event
+  likelihood and have no residual error. A fixed placeholder additive error
+  (`addSd = 0.001`) on the survival probability `sur` only lets nlmixr2 accept
+  the model for simulation.
+* **No inter-individual variability** was estimated in either model.
+* **PKNCA.** Neither model has a drug-concentration output, so no
+  noncompartmental analysis applies; validation is by the closed-form check,
+  Figure 1 and the Table 3 incidences above.

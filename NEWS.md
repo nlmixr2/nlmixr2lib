@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Azizi 2021 mild traumatic brain injury blood biomarkers S100B, UCH-L1, tau, GFAP, and NF-L (literature and revised) ([doi:10.3389/fneur.2021.668606](https://doi.org/10.3389/fneur.2021.668606)) -- humans with mild traumatic brain injury / concussion (validated on NCAA-CARE collegiate athletes).
+- Add Schmid 2021 nintedanib liver enzyme elevation and diarrhea exposure-safety time-to-event models ([doi:10.1186/s12890-021-01598-0](https://doi.org/10.1186/s12890-021-01598-0)) -- adults with IPF, SSc-ILD and progressive fibrosing ILD.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
