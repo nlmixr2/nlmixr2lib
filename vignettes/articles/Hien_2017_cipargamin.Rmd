@@ -54,11 +54,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL/F)         | 1.72 L/h | Table 3, PK model row 'CL/F' |
 | `lvc` (V/F)          | 40.6 L | Table 3, PK model row 'V/F' |
-| `nn_fix` (No. transit compartments) | 3 fix | Table 3, PK model row 'No. trans comp' |
+| `ntr` (No. transit compartments) | 3 fix | Table 3, PK model row 'No. trans comp' |
 | `lmtt` (MTT)         | 0.867 h | Table 3, PK model row 'MTT' |
 | `lka` (Ka)           | 1.65 /h | Table 3, PK model row 'Ka' |
 | `lfdepot` (F)        | 100% fix | Table 3, PK model row 'F' |
-| `e_wt_cl` / `e_wt_vc` (allometric) | 0.75 / 1.0 fix | Methods 'Pharmacokinetic modeling'; supplement Text S1 not on disk |
+| `e_wt_cl` / `e_wt_vc` (allometric) | 0.75 / 1.0 fix | Methods 'Pharmacokinetic modeling'; supplement Text S1 not available |
 | `lkgrow` (K_grow)    | 0.0479 /h fix | Table 3, PD model row 'K_grow'; = ln(10)/48 |
 | `lemax` (typical E_max at 10 mg) | 0.564 /h | Table 3, PD model row 'E_max' |
 | `lec50` (EC50)       | 0.354 ng/mL | Table 3, PD model row 'EC50' |
@@ -122,21 +122,17 @@ make_cohort <- function(dose_mg, n, id_offset) {
     mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot")
 
   # Observation rows (evid = 0). The model has two ~ prop() residual
-  # endpoints (Cc, parasitemia_total); observation rows target the
-  # observable name directly so rxode2 routes the residual to the right
-  # endpoint. Following the Hietala 2010 vignette precedent
-  # (`Hietala_2010_artemether_lumefantrine_malaria.Rmd` uses
-  # `cmt = "visibleParasitemia"` for parasite-density observations),
-  # the observable-name-in-cmt idiom is safe when the model uses ODE
-  # state names throughout (no reliance on numeric slot indices past
-  # the auto-injected observable slots). rxode2 still returns BOTH
+  # endpoints (Cc, parasitemia_total); each observation row sits on an ODE
+  # state the observable is computed from (central for Cc,
+  # parasite_sensitive for parasitemia_total) and names the endpoint by
+  # dvid in the order of the model's `~` lines. rxode2 still returns BOTH
   # observables as columns at every observation row.
   obs_rows_pk <- subj |>
     tidyr::crossing(time = obs_times) |>
-    mutate(evid = 0L, amt = NA_real_, cmt = "Cc")
+    mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L)
   obs_rows_pd <- subj |>
     tidyr::crossing(time = obs_times) |>
-    mutate(evid = 0L, amt = NA_real_, cmt = "parasitemia_total")
+    mutate(evid = 0L, amt = NA_real_, cmt = "parasite_sensitive", dvid = 2L)
 
   bind_rows(dose_row, obs_rows_pk, obs_rows_pd) |>
     arrange(id, time, desc(evid))
@@ -234,8 +230,7 @@ sim_nca <- sim |>
   dplyr::select(id, time, Cc, cohort)
 
 # Guarantee a time = 0 row per (id, cohort); pre-dose plasma cipargamin
-# is 0 for an extravascular single-dose regimen. (See pknca-recipes.md
-# on 'Time-zero records (mandatory)'.)
+# is 0 for an extravascular single-dose regimen.
 sim_nca <- dplyr::bind_rows(
   sim_nca,
   sim_nca |> dplyr::distinct(id, cohort) |>
@@ -312,7 +307,7 @@ knitr::kable(
   incorporated as a fixed allometric function on the clearance and
   volume parameters" (Methods 'Pharmacokinetic modeling') but does not
   print the exponent values in the main text; supplement Text S1
-  (0.6 MB) was not on disk at extraction time. The canonical
+  (0.6 MB) was not available when this model was built. The canonical
   Anderson-Holford exponents 0.75 (CL/F) and 1.0 (V/F) are applied,
   referenced at the typical body weight of 59 kg (Table 3 footnote a).
 - **Fsen encoded on the log scale.** The paper reports Fsen = 99.1% with
@@ -339,7 +334,7 @@ knitr::kable(
   60% CV, clamped to the 5,000-50,000 range. Downstream users
   simulating against real data should override PARA per subject from
   the observed admission microscopy count.
-- **Supplement Text S1 not on disk.** Detailed equations (including
+- **Supplement Text S1 not available.** Detailed equations (including
   equation 7 for the dose-dependent Emax term, the transit-chain
   formulation choice, and the full IIV block-covariance structure) are
   referenced from Text S1 but were not available. The transit-chain

@@ -71,8 +71,8 @@ Lignet_2023_m8891_human <- function() {
     # values would give roughly 950-1120 ng/mL and would NOT reproduce the
     # published trough; see the vignette's "Assumptions and deviations".
     lka <- fixed(log(0.35)); label("Absorption rate constant ka (1/h)")                           # Lignet 2023 Results, "PBPK Modeling": "the rate of absorption (ka) was estimated to be 0.35 h-1" (GastroPlus prediction, not estimated from human data)
-    lcl <- log(1.4); label("Apparent oral clearance CL/F (L/h) at 70 kg")                         # Lignet 2023 Table III bold row: mean CL = 0.020 +/- 0.002 L/h/kg; 0.020 * 70 kg = 1.4 L/h
-    lvc <- log(14.7); label("Apparent oral volume of distribution V/F (L) at 70 kg")              # Lignet 2023 Table III bold row: mean Vss = 0.21 +/- 0.017 L/kg; 0.21 * 70 kg = 14.7 L
+    lcl <- log(1.4); label("Apparent oral clearance CL/F at 70 kg (L/h)")                         # Lignet 2023 Table III bold row: mean CL = 0.020 +/- 0.002 L/h/kg; 0.020 * 70 kg = 1.4 L/h
+    lvc <- log(14.7); label("Apparent oral volume of distribution V/F at 70 kg (L)")              # Lignet 2023 Table III bold row: mean Vss = 0.21 +/- 0.017 L/kg; 0.21 * 70 kg = 14.7 L
 
     # --- PD, transferred unchanged from the mouse Caki-1 xenograft fit. ---
     # Lignet 2023 Human PK and PD Prediction: "The previously established
@@ -80,7 +80,7 @@ Lignet_2023_m8891_human <- function() {
     # PK model, was used to simulate Met-EF1a modulation after M8891 dosing
     # in humans." All five values are Lignet 2023 Table IV (mouse).
     lke0 <- log(0.0566); label("Effect-compartment equilibration rate constant ke0 (1/h)")        # Lignet 2023 Table IV (mouse estimate, carried over): ke0 = 0.0566 1/h
-    lkin <- log(29.1); label("Zero-order Met-EF1a synthesis rate kin (ug/mg protein/h)")          # Lignet 2023 Table IV (mouse estimate, carried over): Kin = 29.1 ug/mg/h
+    lkin <- log(29.1); label("Zero-order Met-EF1a synthesis rate kin; per mg protein (ug/mg/h)")          # Lignet 2023 Table IV (mouse estimate, carried over): Kin = 29.1 ug/mg/h
     lkout <- log(1.45); label("First-order Met-EF1a degradation rate constant kout (1/h)")        # Lignet 2023 Table IV (mouse estimate, carried over): Kout = 1.45 1/h
     limax <- log(0.91); label("Maximum fractional inhibition of Met-EF1a degradation Imax (unitless)") # Lignet 2023 Table IV (mouse estimate, carried over): Imax = 0.91
     lic50 <- log(0.340); label("Effect-site concentration producing half-maximal inhibition IC50 (mg/L)") # Lignet 2023 Table IV (mouse estimate, carried over): IC50 = 340 ng/mL = 0.340 mg/L

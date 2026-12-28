@@ -163,7 +163,7 @@ Zhang_2025_fluconazole <- function() {
         "column MEMAREA. NOT a canonical register name: no entry in",
         "inst/references/covariate-columns.md covers dialyser membrane surface area, and none was",
         "minted here because Zhang 2025 screened and rejected the covariate. A future model that",
-        "RETAINS a dialyser-membrane covariate should file a naming sidecar rather than reuse this",
+        "RETAINS a dialyser-membrane covariate should register a canonical name rather than reuse this",
         "ad-hoc name.",
         sep = " "
       )
@@ -245,7 +245,7 @@ Zhang_2025_fluconazole <- function() {
     lcl_nrf <- log(1.25);   label("Residual body clearance, normal renal function (L/h)")    # Table 2, CLbody_nrf = 1.25 (RSE 23%, SIR 95% CI 0.69-1.81)
 
     lvc     <- log(37.90);  label("Central compartment volume at 70 kg (L)")                 # Table 2, Vc = 37.90 (RSE 11%, SIR 95% CI 30.65-45.27)
-    lvcrrt  <- log(23.50);  label("CRRT compartment volume (L)")                             # Table 2, Vcrrt = 23.50 (RSE 12%, SIR 95% CI 18.21-28.82)
+    lv_crrt  <- log(23.50);  label("CRRT compartment volume (L)")                             # Table 2, Vcrrt = 23.50 (RSE 12%, SIR 95% CI 18.21-28.82)
     lq      <- log(38.80);  label("Intercompartmental clearance between central and CRRT compartments (L/h)")  # Table 2, Q = 38.80 (RSE 25%, SIR 95% CI 20.07-48.95)
 
     e_wt_vc <- 0.799;       label("Power exponent on (WT/70) for central volume (unitless)")  # Table 2, "WT on Vc" = 0.799 (RSE 7%, SIR 95% CI 0.690-0.914); supplement $PK THETA(6)
@@ -255,7 +255,7 @@ Zhang_2025_fluconazole <- function() {
     # sqrt(exp(omega^2) - 1): 45%, 32%, 30%, 71%.
     etalcl    ~ 0.187;      label("IIV variance on log residual body clearance (both strata share ETA(1))")  # Table 2, IIV CL = 0.187 (RSE 18%, shrinkage 15.9%)
     etalvc    ~ 0.097;      label("IIV variance on log central volume")                      # Table 2, IIV Vc = 0.097 (RSE 29%, shrinkage 7.8%)
-    etalvcrrt ~ 0.084;      label("IIV variance on log CRRT compartment volume")             # Table 2, IIV Vcrrt = 0.084 (RSE 59%, shrinkage 36.4%)
+    etalv_crrt ~ 0.084;      label("IIV variance on log CRRT compartment volume")             # Table 2, IIV Vcrrt = 0.084 (RSE 59%, shrinkage 36.4%)
     etalq     ~ 0.412;      label("IIV variance on log intercompartmental clearance")        # Table 2, IIV Q = 0.412 (RSE 35%, shrinkage 44.5%)
 
     # Residual error. The supplement's $ERROR block is Y = F + EPS(1) -- pure additive, with no
@@ -271,7 +271,7 @@ Zhang_2025_fluconazole <- function() {
     cl     <- exp(lcl_arf * DIS_ARF + lcl_nrf * (1 - DIS_ARF) + etalcl)
 
     vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vcrrt  <- exp(lvcrrt + etalvcrrt)
+    v_crrt  <- exp(lv_crrt + etalv_crrt)
     q      <- exp(lq + etalq)
 
     # Extracorporeal clearance, supplied per record and switched off when the circuit stops
@@ -283,8 +283,8 @@ Zhang_2025_fluconazole <- function() {
     # path is what distinguishes this structure from a conventional two-compartment model.
     kel    <- cl / vc            # K10, body elimination from central (1/h)
     k12    <- q / vc             # K12, central -> CRRT compartment (1/h)
-    k21    <- q / vcrrt          # K21, CRRT compartment -> central (1/h)
-    k20    <- clcrrt / vcrrt     # K20, extracorporeal removal from the CRRT compartment (1/h)
+    k21    <- q / v_crrt          # K21, CRRT compartment -> central (1/h)
+    k20    <- clcrrt / v_crrt     # K20, extracorporeal removal from the CRRT compartment (1/h)
 
     # Supplement $DES, verbatim:
     #   DADT(1) = -K10*A(1) - K12*A(1) + K21*A(2)

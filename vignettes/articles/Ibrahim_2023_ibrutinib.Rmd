@@ -87,7 +87,7 @@ str(modellib("Ibrahim_2023_ibrutinib_leukocyte_spd")()$population)
 | `d(CLLbld)/dt` | `d/dt(cll_bld)` | eq. S7 |
 | `SCcells-SPD = SPDbaseline / CLLtiss,baseline` | `sc_cells_spd <- spdbase / clltiss0` | Results, "PK-SPD-leukocyte model" |
 | `kdtch = kp` | `kdtch <- kp` | Table 1 footnote c |
-| leukocyte = (CLLbld + NRMbld) / VBld | `leukocyte <- (cll_bld + nrmbld) / vbld` | Figure 1 caption |
+| leukocyte = (CLLbld + NRMbld) / VBld | `leukocyte <- (cll_bld + nrmbld) / v_blood` | Figure 1 caption |
 | SPD = CLLsubpop,1+2+3 + NRMLN | `tumorSpd <- ... + nrmln` | Figure 1 caption |
 | `Rin,iBP = kout,iBP * iBPbaseline` | `kin_sbp <- sbpbase * kout_sbp` | eq. 2 |
 | `EFF = Emax*AUC / (AUC50 + AUC)` | `effauc <- emax_sbp * AUC_IBRU / (auc50_sbp + AUC_IBRU)` | eq. 2 |
@@ -192,7 +192,7 @@ concentration bookkeeping.
 | `pbtk` | relative (1 = 100% phosphorylated) | `pBTKbaseline` fixed to 100% |
 | `cll_subpop1`, `cll_subpop2`, `cll_subpop3` | cm^2 | carried on the SPD scale |
 | `cll_bld` | 10^9 cells | carried on the cell-count scale |
-| `leukocyte` | 10^9 cells/L | `(cll_bld + nrmbld) / vbld`, vbld = 5 L |
+| `leukocyte` | 10^9 cells/L | `(cll_bld + nrmbld) / v_blood`, vbld = 5 L |
 | `tumorSpd` | cm^2 | |
 | `sbp`, `dbp` | mmHg | |
 | `kp`, `kh`, `kd_bld`, `kd_tiss`, `kdist`, `kdtch`, `kout_pbtk`, `lambda_dec` | 1/day | |
@@ -720,7 +720,7 @@ system, and replication of the paper's Figures 3, 4 and 5.
 3. **Population simulations use assumed covariate distributions.** Age was drawn
    as N(62.4, 9.9) truncated at 30 years and treatment-naive status as
    Bernoulli(0.208), both from Supplementary Table S1. The IGHV-mutated fraction
-   is **not** reported in the on-disk Table S1 excerpt, so 35% was assumed for
+   is **not** reported in the available Table S1 excerpt, so 35% was assumed for
    the Figure 4 cohort; it affects only the baseline-SPD mixture and not any
    conclusion drawn here.
 4. **`TUMSZ` is registered in mm^2, the paper reports SPD in cm^2.** The

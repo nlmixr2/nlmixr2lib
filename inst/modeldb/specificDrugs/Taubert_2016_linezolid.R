@@ -25,6 +25,7 @@ Taubert_2016_linezolid <- function() {
     dosing = "mg",
     concentration = "mg/L"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -161,19 +162,19 @@ Taubert_2016_linezolid <- function() {
     e_wt_vc      <- 1.31;  label("Exponent of WT/76 on Vc (unitless)")             # Suppl Table S3 (Weight on Vc median 1.31; 95 % CI 0.70-2.35)
     e_fib_cl     <- 0.04;  label("Exponent of FIB/13.0 on CL (unitless)")          # Suppl Table S3 (Fibrinogen on CL median 0.04; 95 % CI 0-0.08)
     e_lact_cl    <- -0.21; label("Exponent of LACT/1.91 on CL (unitless)")         # Suppl Table S3 (Lactate on CL median -0.21; 95 % CI -0.30 to -0.11)
-    e_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
-    e_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
+    e_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1 (unitless)")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
+    e_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1 (unitless)")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
 
     # Inter-individual variability. Taubert 2016 page 5256 reports
     # "Interindividual variability terms were kept for Vc (37%) and CL
     # (58%) (coefficients of variation)." The variance entered into the
     # log-normal eta is omega^2 = log(1 + CV^2), so:
-    #   omega^2_etalcl = log(1 + 0.58^2) = log(1.3364) = 0.2901
+    #   omega^2_etalcl = log(1 + 0.58^2) = log(1.3364) = 0.2900
     #   omega^2_etalvc = log(1 + 0.37^2) = log(1.1369) = 0.1283
     # The supplement reports the same values (Suppl Table S3 omega^2_CL = 58%
     # [95 % CI 46-73] and omega^2_Vc = 37% [95 % CI 23-61]) and explicitly
     # labels the column as CV %.
-    etalcl ~ 0.2901  # Suppl Table S3 (omega^2_CL reported as 58 % CV; log-normal variance = log(1 + 0.58^2))
+    etalcl ~ log(1 + 0.58^2)  # Suppl Table S3 (omega^2_CL reported as 58 % CV; log-normal)
     etalvc ~ 0.1283  # Suppl Table S3 (omega^2_Vc reported as 37 % CV; log-normal variance = log(1 + 0.37^2))
 
     # Residual error. Taubert 2016 Suppl Table S3 reports the combined
@@ -181,11 +182,11 @@ Taubert_2016_linezolid <- function() {
     #   sigma^2_proportional = 0.115 (95 % CI 0.073-0.182)
     #   sigma^2_additive     = 0.005 (95 % CI 0.001-0.008) in (mg/L)^2
     # nlmixr2 ini() uses SDs, so propSd = sqrt(0.115) ~ 0.339 and
-    # addSd = sqrt(0.005) ~ 0.0707 mg/L. The supplement was acquired
-    # post-hoc via the PMC proof-of-work supplement route after the
-    # initial extraction sidecar resolved with a missing-RUV fall-back
-    # (fixed(0)); the published Table S3 values are used here because the
-    # supplement is now on disk.
+    # addSd = sqrt(0.005) ~ 0.0707 mg/L. The supplement was obtained from
+    # PMC after this model was first built; the first version of this
+    # file shipped the missing-RUV fall-back (fixed(0)) because the
+    # supplement was not then available, and the published Table S3
+    # values are used here now that it is.
     propSd <- 0.339;  label("Proportional residual SD (fraction)")           # Suppl Table S3 (sigma^2_prop = 0.115; SD = sqrt(0.115))
     addSd  <- 0.0707; label("Additive residual SD (mg/L)")                   # Suppl Table S3 (sigma^2_add  = 0.005; SD = sqrt(0.005))
   })

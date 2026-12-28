@@ -1,0 +1,30 @@
+names:
+- STUDY_MB09C0119
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in MB09-C-01-19 (SIMBA, NCT05338086), the phase
+  III study of the MB09 denosumab biosimilar versus EU-Prolia (60 mg SC every 6 months)
+  in postmenopausal women with osteoporosis; 0 = subject enrolled in the phase I study
+  MB09-A-01-19 (NCT05299073; healthy men, single 35 mg SC dose of MB09, EU-Xgeva or
+  US-Xgeva). Subject-level (time-fixed).
+reference_category: 0 (phase I study MB09-A-01-19).
+source_aliases:
+- alias: Study
+  note: '`Study` -- the Sanchez-Vidaurre 2025 Table 4 row label `Study~V`; the dataset
+    coding and the reference study are not published.'
+  from: header
+example_models: SanchezVidaurre_2025_denosumab.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. In the source
+  the study, the population (healthy men vs postmenopausal women with osteoporosis),
+  the dose (35 vs 60 mg) and the sampling design (rich vs sparse) all coincide, so
+  the indicator can equally be read as any of them; it is named for the trial because
+  the source tested "study" as the covariate (Results 3.2.3). The coding direction
+  (phase I = reference) is the maintainers' reading, since the paper prints only the
+  coefficient; the founding model's vignette documents that this reading does not
+  reproduce the paper's own phase III figure. Distinct from `DIS_HEALTHY` (reference
+  = patient), which `Choi_2025_denosumab.R` uses for the same healthy-men + PMO-women
+  design.
+gloss: canonical for the MB09-C-01-19 (SIMBA) phase III denosumab-biosimilar study
+  indicator
+section: Formulation / assay / study

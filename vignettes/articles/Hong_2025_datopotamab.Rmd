@@ -155,28 +155,29 @@ sexf  <- rbinom(n_subj, 1, 0.50)
 age   <- pmax(20, pmin(85, rnorm(n_subj, mean = 62, sd = 11)))
 alb   <- pmax(20, pmin(50, rnorm(n_subj, mean = 38, sd = 4)))
 ast   <- pmax(8,  pmin(80, rnorm(n_subj, mean = 22, sd = 6)))
-tbili <- pmax(0.1, pmin(2, rlnorm(n_subj, log(0.4), 0.4)))
+tbili <- pmax(1.71, pmin(34.2, rlnorm(n_subj, log(6.84), 0.4)))  # umol/L (median 0.4 mg/dL, 0.1-2 mg/dL)
 tumsz <- pmax(10, pmin(200, rlnorm(n_subj, log(66), 0.5)))
 region <- sample(c("US", "JP", "EU", "RoW"), n_subj, replace = TRUE,
                  prob = c(0.45, 0.20, 0.20, 0.15))
 
 make_subject <- function(id, wt_kg, sexf_ind, age_y, alb_g_L, ast_U_L,
-                         tbili_mg_dL, tumsz_mm, reg) {
+                         tbili_umol_L, tumsz_mm, reg) {
   dose_mg <- min(6 * wt_kg, 540)   # 6 mg/kg Q3W with 540 mg flat-dose cap
 
   doses <- rxode2::et() |>
     rxode2::et(amt = dose_mg, cmt = "central", ii = cycle_dy,
                addl = n_cycles - 1L, time = 0)
   obs <- rxode2::et(seq(0.05, n_cycles * cycle_dy, length.out = 180),  # downsampled from 420 for vignette build budget
-                    cmt = "Cc")
-  ev <- rbind(doses, obs)
+                    cmt = "central")
+  ev <- as.data.frame(rbind(doses, obs))
+  ev$dvid         <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$id           <- id
   ev$WT           <- wt_kg
   ev$AGE          <- age_y
   ev$SEXF         <- sexf_ind
   ev$ALB          <- alb_g_L
   ev$AST          <- ast_U_L
-  ev$TBILI        <- tbili_mg_dL
+  ev$TBILI        <- tbili_umol_L
   ev$TUMSZ        <- tumsz_mm
   ev$REGION_JAPAN  <- as.integer(reg == "JP")
   ev$REGION_EUROPE <- as.integer(reg == "EU")
@@ -206,14 +207,16 @@ typ <- readModelDb("Hong_2025_datopotamab") |> rxode2::zeroRe()
 typ_events <- rxode2::et() |>
   rxode2::et(amt = 6 * 66, cmt = "central", ii = cycle_dy,
              addl = n_cycles - 1L, time = 0) |>
-  rxode2::et(seq(0.05, n_cycles * cycle_dy, length.out = 400), cmt = "Cc")  # downsampled from 1500 for vignette build budget
+  rxode2::et(seq(0.05, n_cycles * cycle_dy, length.out = 400), cmt = "central") |>  # downsampled from 1500 for vignette build budget
+  as.data.frame()
+typ_events$dvid          <- ifelse(typ_events$evid == 0L, 1L, NA_integer_)
 
 typ_events$WT            <- 66
 typ_events$AGE           <- 62
 typ_events$SEXF          <- 0
 typ_events$ALB           <- 38
 typ_events$AST           <- 22
-typ_events$TBILI         <-   6.84
+typ_events$TBILI         <- 6.84
 typ_events$TUMSZ         <- 66
 typ_events$REGION_JAPAN  <- 0
 typ_events$REGION_EUROPE <- 0
@@ -426,13 +429,15 @@ simulate_typ_wt <- function(wt_kg) {
   ev <- rxode2::et() |>
     rxode2::et(amt = dose_mg, cmt = "central", ii = cycle_dy,
                addl = 2L, time = 0) |>            # 3 cycles total
-    rxode2::et(seq(0.05, 3 * cycle_dy, length.out = 300), cmt = "Cc")  # downsampled from 1000 for vignette build budget
+    rxode2::et(seq(0.05, 3 * cycle_dy, length.out = 300), cmt = "central") |>  # downsampled from 1000 for vignette build budget
+    as.data.frame()
+  ev$dvid          <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$WT            <- wt_kg
   ev$AGE           <- 62
   ev$SEXF          <- 0
   ev$ALB           <- 38
   ev$AST           <- 22
-  ev$TBILI         <-   6.84
+  ev$TBILI         <- 6.84
   ev$TUMSZ         <- 66
   ev$REGION_JAPAN  <- 0
   ev$REGION_EUROPE <- 0
@@ -522,7 +527,7 @@ wt_sim |>
   written directly into `central` and there is no `depot` compartment.
 - **Population metadata.** Median age, median weight, sex distribution, and
   per-region patient counts are not enumerated in the publicly-available
-  trimmed text used during extraction; the `population` block reports the
+  text extracted from the PDF; the `population` block reports the
   pooled-cohort summary directly cited (n = 729, 3 studies, 9036 + 9012
   observations) and notes the omissions in `population$notes`. The
   virtual-cohort weight distribution is anchored to the reference 66 kg with

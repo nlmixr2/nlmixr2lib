@@ -65,7 +65,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     # Total DPP-4 amounts and activity conversion factor
     lrmaxc  <- log(5.0)          ; label("Total DPP-4 in central compartment R_maxC (nmol)")         # Table 1: R_maxC = 5.0 nmol (BSV 12%, SE 4%)
     lrmaxp  <- log(13000)        ; label("Total DPP-4 in peripheral compartment R_maxP (nmol)")     # Table 1: R_maxP = 13.0 umol = 13000 nmol (BSV 64%, SE 23%)
-    lcf1    <- log(2.80)         ; label("DPP-4-amount to activity conversion cf1 (mU/mL/min per nmol)") # Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
+    lcf1    <- log(2.80)         ; label("DPP-4-amount to activity conversion cf1 (mU/mL/min/nmol)") # Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
 
     # Between-subject variability (diagonal only).
     # Paper "Between-subject variability model" subsection: full variance-covariance matrix on PK

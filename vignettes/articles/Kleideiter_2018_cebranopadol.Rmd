@@ -30,7 +30,7 @@ library(ggplot2)
 * Citation: Kleideiter E, Piana C, Wang S, Nemeth R, Gautrois M. Clinical pharmacokinetic characteristics of cebranopadol, a novel first-in-class analgesic. Clin Pharmacokinet. 2018;57(1):31-50.
 * DOI: <https://doi.org/10.1007/s40262-017-0545-1>
 * Article: <https://link.springer.com/article/10.1007/s40262-017-0545-1>
-* Erratum: <https://doi.org/10.1007/s40262-018-0686-x> (Clin Pharmacokinet. 2018;57(11):1467-1469)
+* Erratum: <https://doi.org/10.1007/s40262-018-0686-x> (Clin Pharmacokinet. 2018;57(8):1057-1058)
 
 The erratum corrects Table 14 covariate-effect simulation results and several
 paragraphs of the Section 3 discussion. Where erratum-corrected values differ
@@ -392,7 +392,7 @@ shape. See Assumptions and deviations for details.
   depot + transit1 steps and `Ka` at the final transit2 -> central step (the
   Bienczak 2016 nevirapine convention used elsewhere in nlmixr2lib) - is
   equally consistent with the paper's prose; without the NONMEM control
-  stream or appendix, the ambiguity cannot be resolved from on-disk sources.
+  stream or appendix, the ambiguity cannot be resolved from the available sources.
   Either reading places the rate-limiting step at the slow `klag` rate, so
   the simulated peak time and concentration-time-profile shape will not
   precisely reproduce the paper's reported Tmax of 4-6 h (the NCA-derived
@@ -455,4 +455,4 @@ shape. See Assumptions and deviations for details.
 - **Erratum supersedes original Table 14.** The Cmax,ss / AUCss percent-
   change values in the published-vs-simulated comparison above are taken
   from the 2018 erratum's revised Table 14, not the original 2018 article
-  Table 14, per the Phase 1 step 8 errata-handling convention.
+  Table 14, per the package's errata-handling convention.

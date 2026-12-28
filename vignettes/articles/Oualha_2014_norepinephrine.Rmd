@@ -149,7 +149,7 @@ build_events <- function(.cohort, obs_grid) {
     .cohort |> dplyr::select(id, treatment, WT = wt, PAGE = page_mo, ORG_FAIL_COUNT),
     time = obs_grid
   ) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", dvid = 1L)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }
@@ -255,7 +255,7 @@ sim_pk <- sim_typ |>
 # Guarantee a time = 0 row per (id, treatment) -- the Cc at t=0 is the
 # endogenous-only baseline q0/cl produced by the model's central(0)
 # initial condition, which the simulation already includes; the
-# bind_rows pattern below is the defensive idiom from pknca-recipes.md.
+# bind_rows pattern below is a defensive idiom.
 sim_pk <- dplyr::bind_rows(
   sim_pk,
   sim_pk |>

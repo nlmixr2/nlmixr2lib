@@ -135,7 +135,7 @@ make_aed_cohort <- function(n, aed_name, vpa, cbz, pb, id_offset = 0L) {
     mutate(amt = amt_per_dose)
   obs_grid <- seq((n_doses - 1) * tau + 0.25, n_doses * tau, by = 0.5)
   obs <- tidyr::crossing(id = base$id, time = obs_grid) |>
-    mutate(evid = 0L, cmt = "Cc", amt = NA_real_) |>
+    mutate(evid = 0L, cmt = "central", amt = NA_real_) |>
     left_join(base, by = "id")
   bind_rows(doses, obs) |>
     arrange(id, time, desc(evid))
@@ -447,11 +447,11 @@ knitr::kable(
   concentrations) was used by the authors only to confirm predictive
   performance and was not used to refit any parameters. The packaged
   model carries only the PPK model group estimates.
-- **Errata.** No erratum or corrigendum to He 2012 was located on
-  disk for this extraction. A search of PubMed and the Nature
+- **Errata.** No erratum or corrigendum to He 2012 was known when
+  this model was built. A search of PubMed and the Nature
   (Acta Pharmacologica Sinica is now published by Nature Springer)
   corrections feed for `"He" + "lamotrigine" + 2012 + erratum`
-  returned no hits; operators should reconfirm against the journal's
+  returned no hits; the maintainers should reconfirm against the journal's
   corrections listing if a re-extraction is undertaken.
 - **Race / ethnicity.** The study cohort was 100% Chinese paediatric
   patients with epilepsy, recruited from a single Beijing centre.

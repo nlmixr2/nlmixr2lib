@@ -165,14 +165,14 @@ Dodds_2013_psoriasis_biologics_mbma <- function() {
     # ========================================================================
 
     e0 <- fixed(-0.0998203353)
-    label("Placebo response, i.e. log ratio of on-treatment to baseline PASI at zero dose (log ratio)")
+    label("Placebo response, i.e. log ratio of on-treatment to baseline PASI at zero dose (unitless)")
     # Dodds 2013 Table 1 footnote: "Placebo response (E0) is 9.5% for all
     # compounds." A 9.5% improvement is a PASI ratio of 1 - 0.095 = 0.905, so
     # e0 = log(0.905) = -0.0998203353. The source calls this response "small but
     # non-negligible" and holds it common to all compounds.
 
     emax <- fixed(-2.4012156964)
-    label("Maximal drug effect on the log PASI ratio, shared by all three marketed antibodies (log ratio)")
+    label("Maximal drug effect on the log PASI ratio, shared by all three marketed antibodies (unitless)")
     # Dodds 2013 Table 1: "All of the marketed compounds were found to have
     # equal maximum change in PASI % improvement (absolute maximal difference
     # from placebo = 82.3%)." Inverting on the real scale,
@@ -189,18 +189,18 @@ Dodds_2013_psoriasis_biologics_mbma <- function() {
     # window printed in the same table row.
     # ------------------------------------------------------------------------
     led50_adalimumab <- fixed(log(16.9))
-    label("Log adalimumab ED50 (mg, single dose); back-transform ED50 = 16.9 mg")
+    label("Log adalimumab ED50; single dose; back-transform ED50 = 16.9 mg (mg)")
     # Dodds 2013 Table 1 adalimumab row. The same row's "estimated ED50 within"
     # window of 8.50-33.8 mg is twofold either side of 16.9 (8.45-33.8), which
     # confirms the transcription.
 
     led50_golimumab <- fixed(log(45.5))
-    label("Log golimumab ED50 (mg, single dose); back-transform ED50 = 45.5 mg")
+    label("Log golimumab ED50; single dose; back-transform ED50 = 45.5 mg (mg)")
     # Dodds 2013 Table 1 golimumab row; twofold window 22.8-91.0 mg confirms
     # 45.5 (22.75-91.0).
 
     led50_ustekinumab <- fixed(log(13.9))
-    label("Log ustekinumab ED50 (mg, single dose); back-transform ED50 = 13.9 mg")
+    label("Log ustekinumab ED50; single dose; back-transform ED50 = 13.9 mg (mg)")
     # Dodds 2013 Table 1 ustekinumab row; twofold window 6.90-27.7 mg confirms
     # 13.9 (6.95-27.8, printed rounded outward).
 
@@ -236,7 +236,7 @@ Dodds_2013_psoriasis_biologics_mbma <- function() {
     # they happen to draw.
     # ========================================================================
     addSd <- fixed(0.30)
-    label("Intercept of the subject-level residual standard deviation, the source's iERR (log ratio)")
+    label("Intercept of the subject-level residual standard deviation, the source's iERR; log ratio (unitless)")
     # Dodds 2013 Eq. 3: "iERR = 0.30".
 
     propSd <- fixed(0.32)

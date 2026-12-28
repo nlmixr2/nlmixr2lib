@@ -53,7 +53,7 @@ Rodjun_2023_sitafloxacin <- function() {
     age_range = "Simulated as under 65 years. Rodjun 2023 Table 2 footnote flags the volume of distribution as the 'age < 65 years' value, so the packaged parameters apply to the under-65 stratum only. The underlying Tanigawara 2013 estimation data pooled healthy volunteers, elderly volunteers, and renally impaired patients with patients enrolled in a respiratory-tract-infection PK/PD study; Rodjun 2023 does not restate that study's demographics.",
     weight_range = "Simulated at a single body weight of 60 kg (Materials and methods, Simulated dosage regimens / Sitafloxacin).",
     sex_female_pct = NA_real_,
-    race_ethnicity = "Not reported on disk; the Tanigawara 2013 estimation studies were conducted in Japan.",
+    race_ethnicity = "Not reported in the available sources; the Tanigawara 2013 estimation studies were conducted in Japan.",
     disease_state = "Simulation target population is inpatients with carbapenem-resistant (CRAB), multidrug-resistant (MDR-AB) or colistin-resistant (CoR-AB) Acinetobacter baumannii infection. The underlying Tanigawara 2013 estimation data came from clinical pharmacology studies in healthy, elderly and renally impaired subjects plus a PK/PD study in patients with community-acquired respiratory tract infections.",
     dose_range = "Oral doses from 50 mg q48h to 1500 mg q12h according to creatinine clearance, administered in the fasted state (Materials and methods, Simulated dosage regimens / Sitafloxacin). The manufacturer-recommended regimens evaluated as comparators were 50 mg q12h, 100 mg q24h and 100 mg q12h.",
     regions = "Thailand (simulation study, Mahidol University, Bangkok); the underlying Tanigawara 2013 PK cohort was Japanese.",
@@ -77,11 +77,11 @@ Rodjun_2023_sitafloxacin <- function() {
     # model() multiplies it by CrCL expressed in L/h. See the CRCL entry
     # in covariateData for the numeric evidence that the Table 2 unit
     # column ('L') is a misprint and that CrCL must be in L/h.
-    lcl <- log(2.58); label("Apparent clearance slope on creatinine clearance, CL_t/F = 2.58 x CrCL (unitless; CrCL in L/h)")  # Rodjun 2023 Table 2: CL t/F = 2.58 x CrCL (omega^2 = 0.0757)
+    lcl <- log(2.58); label("Apparent clearance slope on creatinine clearance, CL_t/F = 2.58 x CrCL; CrCL in L/h (unitless)")  # Rodjun 2023 Table 2: CL t/F = 2.58 x CrCL (omega^2 = 0.0757)
 
     # Apparent volume of distribution, reported per kilogram of body
     # weight; model() multiplies it by WT.
-    lvc <- log(1.72); label("Apparent volume of distribution V/F (L/kg; age < 65 years)")  # Rodjun 2023 Table 2: V/F = 1.72 L/kg (omega^2 = 0.087)
+    lvc <- log(1.72); label("Apparent volume of distribution V/F; age < 65 years (L/kg)")  # Rodjun 2023 Table 2: V/F = 1.72 L/kg (omega^2 = 0.087)
 
     # Unbound fraction in plasma, used to convert total sitafloxacin
     # concentration to the unbound concentration that drives the paper's
@@ -90,16 +90,14 @@ Rodjun_2023_sitafloxacin <- function() {
     fu <- fixed(0.388); label("Sitafloxacin plasma unbound fraction (unitless)")  # Rodjun 2023 Materials and methods, Pharmacokinetic model / Sitafloxacin: "An unbound fraction of sitafloxacin of 0.388 was used (Tanigawara et al., 2013)"
 
     # ------------------------------------------------------------------
-    # Inter-individual variability. Rodjun 2023 Table 2 reports omega^2
-    # and its footnote states "SD were calculated from the square root of
-    # omega^2 x 100% x estimate" - i.e. sqrt(omega^2) is an ARITHMETIC CV
-    # which Crystal Ball then used as the spread of a log-normal draw.
-    # The equivalent log-scale variance is omega^2_log = log(CV^2 + 1) =
-    # log(omega^2_reported + 1).
+    # Inter-individual variability. Rodjun 2023 Table 2 prints omega^2 for
+    # each parameter, and Methods (Sitafloxacin) defines it as "the variance
+    # of the estimated value (SD were calculated from the square root of
+    # omega^2 x 100% x estimate)". The printed omega^2 is used directly.
     # ------------------------------------------------------------------
-    etalcl ~ 0.072959  # log(0.0757 + 1); Rodjun 2023 Table 2 CL t/F omega^2 = 0.0757 (arithmetic CV 27.5%)
-    etalvc ~ 0.083410  # log(0.0870 + 1); Rodjun 2023 Table 2 V/F omega^2 = 0.0870 (arithmetic CV 29.5%)
-    etalka ~ 1.717400  # log(4.5700 + 1); Rodjun 2023 Table 2 ka omega^2 = 4.57 (arithmetic CV 214%) - see the validation vignette; this variance is implausibly large for an absorption rate constant but is encoded exactly as printed, and it does not affect the AUC-driven PK/PD target
+    etalcl ~ 0.0757  # Rodjun 2023 Table 2 CL t/F omega^2 = 0.0757
+    etalvc ~ 0.0870  # Rodjun 2023 Table 2 V/F omega^2 = 0.0870
+    etalka ~ 4.57  # Rodjun 2023 Table 2 ka omega^2 = 4.57 (printed; see the vignette Errata)
 
     # ------------------------------------------------------------------
     # Residual error. Rodjun 2023 reports none: the Monte Carlo
@@ -109,7 +107,7 @@ Rodjun_2023_sitafloxacin <- function() {
     # reproduces the paper's noise-free simulation; a user fitting real
     # data should re-estimate it.
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; 0 - not reported)")  # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd <- fixed(0); label("Proportional residual error; 0 - not reported (fraction)")  # Rodjun 2023 Materials and methods (no residual error model reported)
   })
 
   model({

@@ -27,12 +27,12 @@ Tsirizani_2025_ritonavir <- function() {
   )
   reference <- paste(
     "Tsirizani L, Waalewijn H, Szubert A, Mulenga V, Chabala C,",
-    "Bwakura-Dangarembizi M, Chitsamatanga M, Rutebarika DA, Musiime V,",
-    "Kasozi M, Lugemwa A, McIlleron HM, Burger DM, Gibb DM, Colbers A,",
-    "Denti P, Wasmann RE, the CHAPAS-4 trial team (2025).",
-    "Population pharmacokinetics of ritonavir as a booster of lopinavir,",
-    "atazanavir, or darunavir in African children with HIV.",
-    "Antimicrob Agents Chemother. doi:10.1128/aac.00771-25.",
+    "Bwakura-Dangarembizi M, Chitsamatanga M, Rutebarika DA, Musiime V, Kasozi",
+    "M, Lugemwa A, McIlleron HM, Burger DM, Gibb DM, Colbers A, Denti P,",
+    "Wasmann RE; the CHAPAS-4 trial team. Population pharmacokinetics of",
+    "ritonavir as a booster of lopinavir, atazanavir, or darunavir in African",
+    "children with HIV. Antimicrob Agents Chemother. 2025;69(11):e00771-25.",
+    "doi:10.1128/aac.00771-25.",
     "Parameter values from Table 3; model structure and the fat-free-mass",
     "reference value from the NONMEM control stream in supplemental Data S1",
     "(AAC00771-25-s0001.docx).",
@@ -125,6 +125,28 @@ Tsirizani_2025_ritonavir <- function() {
         "the lopinavir arm only, multiplies the absorption lag by 3.61.",
         "For a single witnessed morning dose matching the Table 3 reference",
         "condition, pass OCC = 2.",
+        "Doses are lagged and need rate = -2 for dur(depot), and for such a",
+        "dose rxSolve() does not always read OCC from the dose's own record.",
+        "The zero-order duration comes from an observation at the dose's time",
+        "or inside the lag window, if there is one, under either setting of",
+        "addlKeepsCov; a dose into another compartment can too, depending on",
+        "that compartment's own lag. Another dose into the depot, or a record",
+        "exactly at the arrival time, does not count, and with nonmem = TRUE a",
+        "record at the dose's time counts only if its row comes after the",
+        "dose's. The bioavailability comes from an observation at the dose's",
+        "time, if there is one (a dose into another compartment can too,",
+        "depending on its own lag and the setting; with addlKeepsCov = FALSE,",
+        "another dose into the depot at that time too); otherwise with",
+        "addlKeepsCov = FALSE (the",
+        "default) from the dose's own record, a record inside the lag window",
+        "being ignored, unlike for a bolus dose, and with addlKeepsCov = TRUE",
+        "(or nonmem = TRUE) from the record before the dose. Give every",
+        "record, observations included, the OCC of the dose that opened its",
+        "interval and use addlKeepsCov = FALSE; each dose then takes its own",
+        "occasion. rxode2 builds whose rxSolve() has durAtDoseTime re-read the",
+        "duration at every record until the dose is delivered; pass",
+        "durAtDoseTime = TRUE there, so each dose keeps the duration read at",
+        "the dose, as NONMEM's D1 does.",
         sep = " "
       ),
       source_name = "OCC"
@@ -217,7 +239,7 @@ Tsirizani_2025_ritonavir <- function() {
     # twice-daily lopinavir arm and only on the unwitnessed OCC = 1 dose.
     # Applied as a power-of-binary multiplier so it collapses to 1 when
     # either indicator is 0.
-    e_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (fold)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
+    e_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (unitless)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
 
     # Inflation of the bioavailability BOV standard deviation on the
     # unwitnessed dose. Data S1 applies it INSIDE the exponent, scaling the

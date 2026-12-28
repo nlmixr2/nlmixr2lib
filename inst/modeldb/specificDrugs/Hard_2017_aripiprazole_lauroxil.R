@@ -8,8 +8,8 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     "Parameter estimates from Supplemental Table 7 of the Electronic Supplementary Material.",
     "Vp/F, Q/F and the 70 kg weight-centering constant are carried from the earlier",
     "aripiprazole lauroxil PopPK model of Hard ML, Mills RJ, Sadler BM, Turncliff RZ,",
-    "Citrome L (2017) J Clin Psychopharmacol 37(3):289-295, doi:10.1097/JCP.0000000000000685",
-    "(not currently in nlmixr2lib).",
+    "Citrome L (2017) J Clin Psychopharmacol 37(3):289-295, doi:10.1097/JCP.0000000000000691",
+    "(modellib('Hard_2017b_aripiprazole_lauroxil')).",
     sep = " "
   )
   vignette <- "Hard_2017_aripiprazole_lauroxil"
@@ -138,30 +138,30 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # Supplemental Table 7 row 'Ka (h-1)' = 0.803 (%RSE 29.9; 95% CI 0.333, 1.27)
 
     lcl <- log(1.898)
-    label("Apparent clearance of aripiprazole in CYP2D6 non-poor-metabolizers (CL/F, L/h)")
+    label("Apparent clearance of aripiprazole in CYP2D6 non-poor-metabolizers; CL/F (L/h)")
     # Supplemental Table 7 row 'CL/F (L/hr)' = 1.898 (%RSE 2.57; 95% CI 1.80, 1.99)
 
     lvc <- log(317)
-    label("Apparent central volume of distribution at 70 kg (VC/F, L)")
+    label("Apparent central volume of distribution at 70 kg; VC/F (L)")
     # Supplemental Table 7 row 'VC/F (L)' = 317 (%RSE 2.25; 95% CI 303, 331)
 
     lvp <- fixed(log(2122))
-    label("Apparent peripheral volume of distribution, from Hard 2017 J Clin Psychopharmacol (VP/F, L)")
+    label("Apparent peripheral volume of distribution, from Hard 2017 J Clin Psychopharmacol; VP/F (L)")
     # Supplemental Table 7 row 'VP/F (L)' = 2122, flagged '**' fixed and footnote 'a'
     # 'Fixed at estimate from previous final model'; matches that model's 2122 L exactly.
 
     lq <- fixed(log(0.423))
-    label("Apparent inter-compartmental clearance, from Hard 2017 J Clin Psychopharmacol (Q/F, L/h)")
+    label("Apparent inter-compartmental clearance, from Hard 2017 J Clin Psychopharmacol; Q/F (L/h)")
     # Supplemental Table 7 row 'Q/F (L/hr)' = 0.423, flagged '**' fixed and footnote 'a';
     # matches the earlier model's 0.423 L/h exactly.
 
     ld1 <- log(1043)
-    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection (D1, h)")
+    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection; D1 (h)")
     # Supplemental Table 7 row 'D1 (hr)' = 1043 (%RSE 2.09; 95% CI 1000, 1086);
     # 1043 h = 43.5 days, the 'duration of absorption of 43 days' of the Abstract.
 
     ltlag <- log(77.5)
-    label("Lag time before aripiprazole appears in the central compartment after an intramuscular injection (ALAG, h)")
+    label("Lag time before aripiprazole appears in the central compartment after an intramuscular injection; ALAG (h)")
     # Supplemental Table 7 row 'ALAG (hr)' = 77.5 (%RSE 4.07; 95% CI 71.3, 83.7);
     # 77.5 h = 3.2 days, the lag time of the Abstract.
 
@@ -173,11 +173,11 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # aripiprazole tolerability test doses rather than excluding or baseline-correcting them.
 
     lfdepot_im <- log(0.571)
-    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole (FIM, unitless)")
+    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole; FIM (unitless)")
     # Supplemental Table 7 row 'FIM' = 0.571 (%RSE 2.55; 95% CI 0.542, 0.599)
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability of oral aripiprazole, the reference route (FPO, unitless)")
+    label("Bioavailability of oral aripiprazole, the reference route; FPO (unitless)")
     # Supplemental Table 7 row 'FPO' = 1.00, flagged '**' fixed, footnote 'b' 'Fixed as 1.0
     # (as reference for FPO ...)'. Its IIV was also fixed to zero (ESM Sect. 4), so no eta.
 
@@ -223,12 +223,12 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     etaiov_d1_7 ~ fixed(0.125) # shared variance
 
     # ---- Residual error ------------------------------------------------------
-    propSdStdyA105 <- 0.15427
+    propSd_study_a105 <- 0.15427
     label("Proportional residual SD for phase I study A105 (fraction)")
     # Supplemental Table 7 'sigma2prop ARI A105' = 0.0238 (%RSE 2.30; 95% CI 0.0227,
     # 0.0249); sqrt(0.0238) = 0.15427, matching the table's own 15.4% CV.
 
-    propSdStdyPrior <- 0.23770
+    propSd_study_prior <- 0.23770
     label("Proportional residual SD for the four earlier pooled studies (fraction)")
     # Supplemental Table 7 'sigma2prop ARI Non-A105' = 0.0565 (%RSE 1.98; 95% CI 0.0543,
     # 0.0587); sqrt(0.0565) = 0.23770, matching the table's own 23.8% CV.
@@ -297,7 +297,7 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # ---- 6. Observation and error --------------------------------------------
     # central is in mg and vc in L, so central/vc is ug/mL; *1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    propSdStudy <- propSdStdyA105 * STUDY_A105 + propSdStdyPrior * (1 - STUDY_A105)
+    propSdStudy <- propSd_study_a105 * STUDY_A105 + propSd_study_prior * (1 - STUDY_A105)
     Cc ~ prop(propSdStudy)
   })
 }

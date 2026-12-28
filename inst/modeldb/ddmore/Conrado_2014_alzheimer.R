@@ -37,10 +37,10 @@ Conrado_2014_alzheimer <- function() {
     ),
     APOE4_COUNT = list(
       description = "APOE-epsilon-4 allele count: 0 = non-carrier, 1 = heterozygous, 2 = homozygous (continuous representation, with the population mean used as the centring value)",
-      units = "(count, 0 / 1 / 2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Centred on 0.72 inside model() -- the population-mean APOE-epsilon-4 count in the CAMD cohort, taken directly from the source `.mod`'s `APOE4C - 0.72` re-centring expressions. Source column APOE4C in the bundle is the cleaned continuous version of the upstream APOE4 column (0 = non-carrier, 1 = heterozygous, 2 = homozygous, 3 = unknown), with the unknown subjects recoded to the population mean.",
+      notes = "Centred on 0.72 inside model() -- the population-mean APOE-epsilon-4 count in the CAMD cohort, taken directly from the source `.mod`'s `APOE4C - 0.72` re-centring expressions. Source column APOE4C in the bundle is the cleaned continuous version of the upstream APOE4 column (0 = non-carrier, 1 = heterozygous, 2 = homozygous, 3 = unknown), with the unknown subjects recoded to the population mean. Units: 0 / 1 / 2 alleles per subject.",
       source_name = "APOE4C"
     ),
     CONMED_AD = list(
@@ -53,16 +53,18 @@ Conrado_2014_alzheimer <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sl")
+
   population <- list(
     n_subjects = 4494L,
     n_studies = 15L,
-    age_range = "Adults with Alzheimer's disease, mild cognitive impairment, or healthy elderly comparators; specific age-range and median not extracted from the source bundle and the linked publication PDF was not on disk in /home/bill/github/mab_human_consensus/literature for cross-check at extraction time.",
+    age_range = "Adults with Alzheimer's disease, mild cognitive impairment, or healthy elderly comparators; specific age-range and median not extracted from the source bundle, and the linked publication PDF was not available for cross-check when this model was built.",
     weight_range = "(not extracted; not a covariate in the disease-progression model)",
     sex_female_pct = NA_real_,
     disease_state = "Alzheimer's disease (mild-to-moderate AD predominates), pooled across the 15 randomised-controlled-trial arms contributing to the CAMD ADAS-Cog disease-progression dataset (2014 release).",
     dose_range = "(not applicable; disease-progression model on the placebo and active-treatment arms pooled, with concomitant Alzheimer's-symptomatic medication as a covariate rather than a dosed input)",
     regions = "(not extracted; CAMD pools randomised-controlled-trial arms across multiple international sponsors)",
-    notes = "Subject and study counts taken directly from the bundle's Output_real_CPathAD.lst header (TOT. NO. OF INDIVIDUALS = 4494; ETABAR N = 15 for the study-level etas, indicating 15 randomised-controlled-trial arms in the source dataset). Demographic detail (age range / median, weight range, sex split, regional breakdown) is described in the Conrado 2014 publication's Methods / Results tables but the publication PDF was not on disk at extraction time, so finer-grained population descriptors are recorded as NA. The dataset is the Coalition Against Major Diseases (CAMD) ADAS-Cog database aggregated by the Critical Path Institute for the published model-fitting exercise."
+    notes = "Subject and study counts taken directly from the bundle's Output_real_CPathAD.lst header (TOT. NO. OF INDIVIDUALS = 4494; ETABAR N = 15 for the study-level etas, indicating 15 randomised-controlled-trial arms in the source dataset). Demographic detail (age range / median, weight range, sex split, regional breakdown) is described in the Conrado 2014 publication's Methods / Results tables but the publication PDF was not available when this model was built, so finer-grained population descriptors are recorded as NA. The dataset is the Coalition Against Major Diseases (CAMD) ADAS-Cog database aggregated by the Critical Path Institute for the published model-fitting exercise."
   )
 
   ini({
@@ -70,7 +72,7 @@ Conrado_2014_alzheimer <- function() {
     # block (after MINIMIZATION SUCCESSFUL at line 872). The .mod $THETA /
     # $OMEGA blocks are the initial estimates only -- the .lst final estimates
     # are the canonical source per the DDMORE-source convention. The
-    # publication's Tables 4-5 were not available on disk for cross-check;
+    # publication's Tables 4-5 were not available for cross-check;
     # this is documented in the vignette's Errata section. The TVBL parameter
     # is log-transformed because the typical baseline score must remain
     # strictly positive; TVSL is left on its natural scale because the
@@ -79,32 +81,32 @@ Conrado_2014_alzheimer <- function() {
 
     # Structural parameters -- Richards three-parameter logistic for the
     # population mean ADAS-Cog/70.
-    lrbase <- log(22.2) ; label("Log of typical baseline ADAS-Cog total score (0-70 scale)")
+    lrbase <- log(22.2) ; label("Log of typical baseline ADAS-Cog total score; 0-70 scale (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 1 = 2.22E+01.
 
-    sl <- 0.153 ; label("Typical disease-progression slope (1/year on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function)")
+    sl <- 0.153 ; label("Typical disease-progression slope; on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function (1/year)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 2 = 1.53E-01.
 
-    lshape <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor (unitless; controls the curvature of the bounded growth trajectory)")
+    lshape <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor; controls the curvature of the bounded growth trajectory (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 3 = 6.91E+00.
 
-    ltau <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta (unitless; larger values mean a tighter residual distribution on the bounded 0-1 scale)")
+    ltau <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta; larger values mean a tighter residual distribution on the bounded 0-1 scale (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 4 = 8.75E+01.
 
     # Covariate effects.
-    e_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1")
+    e_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1 (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 5 = 9.53E-01.
 
-    e_sl_age <- -0.024 ; label("Fractional change in typical disease-progression slope per year of age above 75 (multiplicative on slope: factor = 1 + e_sl_age * (AGE - 75))")
+    e_sl_age <- -0.024 ; label("Fractional change in typical disease-progression slope per year of age above 75; multiplicative on slope: factor = 1 + e_sl_age * (AGE - 75) (1/year)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 6 = -2.40E-02.
 
-    e_sl_apoe4 <- 0.195 ; label("Fractional change in typical disease-progression slope per APOE-epsilon-4 allele count unit above 0.72 (multiplicative on slope: factor = 1 + e_sl_apoe4 * (APOE4_COUNT - 0.72))")
+    e_sl_apoe4 <- 0.195 ; label("Fractional change in typical disease-progression slope per APOE-epsilon-4 allele count unit above 0.72; multiplicative on slope: factor = 1 + e_sl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 7 = 1.95E-01.
 
-    e_sl_conmed_ad_off <- -0.302 ; label("Additive shift to the unit slope-multiplier when CONMED_AD = 0 (off concomitant AD-symptomatic medication); slope_factor = 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off, so off-treatment subjects take a slope multiplier of 1 + (-0.302) = 0.698")
+    e_sl_conmed_ad_off <- -0.302 ; label("Additive shift to the unit slope-multiplier when CONMED_AD = 0 (off concomitant AD-symptomatic medication); slope_factor = 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off, so off-treatment subjects take a slope multiplier of 1 + (-0.302) = 0.698 (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 8 = -3.02E-01.
 
-    e_bl_apoe4 <- 0.0372 ; label("Fractional change in typical baseline ADAS-Cog per APOE-epsilon-4 allele count unit above 0.72 (multiplicative on baseline: factor = 1 + e_bl_apoe4 * (APOE4_COUNT - 0.72))")
+    e_bl_apoe4 <- 0.0372 ; label("Fractional change in typical baseline ADAS-Cog per APOE-epsilon-4 allele count unit above 0.72; multiplicative on baseline: factor = 1 + e_bl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 9 = 3.72E-02.
 
     # Subject-level inter-individual variability -- BLOCK(2) on (etalrbase, etasl).

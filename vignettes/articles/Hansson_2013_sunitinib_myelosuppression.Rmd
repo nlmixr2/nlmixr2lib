@@ -17,10 +17,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Hansson EK, Ma G, Amantea MA, French J, Milligan PA,
-  Friberg LE, Karlsson MO. PKPD modeling of predictors for adverse
-  effects and overall survival in sunitinib-treated patients with
-  GIST. *CPT Pharmacometrics Syst Pharmacol* 2013;2(11):e85.
+* Citation: Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE,
+  Karlsson MO. PKPD Modeling of Predictors for Adverse Effects and Overall
+  Survival in Sunitinib-Treated Patients With GIST. *CPT Pharmacometrics Syst
+  Pharmacol*. 2013;2(12):e85. doi:10.1038/psp.2013.62.
 * Article: [doi:10.1038/psp.2013.62](https://doi.org/10.1038/psp.2013.62)
 * Upstream sVEGFR-3 biomarker dynamics: `Hansson_2013a_sunitinib`
   (DDMODEL00000197, doi:10.1038/psp.2013.61).
@@ -76,9 +76,9 @@ Hansson 2013a / DDMODEL00000197 indirect-response covariates
 | `lanc_emax = log(0.520)` | Hansson 2013 Table 2 row 'ANC Emax' = 0.520 (RSE 9.1%) |
 | `lanc_ec50 = log(0.552)` | Hansson 2013 Table 2 row 'ANC EC50' = 0.552 (RSE 17%) |
 | `gamma = 0.362` | Hansson 2013 Table 2 row 'gamma' = 0.362 (RSE 7.4%) |
-| `etalanc0 + etalanc_emax ~ c(0.1633, 0.04707, 0.01678)` | Hansson 2013 Table 2 IIV CV% (ANC0 = 42%, ANC Emax = 13%), Results section: 'a correlation between ANC0 and Emax of 90%' |
-| `etalmtt ~ 0.02852` | Hansson 2013 Table 2 IIV CV% MTT = 17% |
-| `etalanc_ec50 ~ 0.1929` | Hansson 2013 Table 2 IIV CV% ANC EC50 = 46% |
+| `etalanc0 + etalanc_emax ~ c(0.1625, 0.04696, 0.01676)` | Hansson 2013 Table 2 IIV CV% (ANC0 = 42%, ANC Emax = 13%), Results section: 'a correlation between ANC0 and Emax of 90%' |
+| `etalmtt ~ 0.02849` | Hansson 2013 Table 2 IIV CV% MTT = 17% |
+| `etalanc_ec50 ~ 0.1919` | Hansson 2013 Table 2 IIV CV% ANC EC50 = 46% |
 | `addSd_anc = 0.406` | Hansson 2013 Table 2 'Residual error' = 0.406 on the Box-Cox-transformed scale |
 
 # Drug-exposure inputs and required covariates
@@ -134,10 +134,10 @@ events <- data.frame(
 head(events, 6)
 ```
 
-# Mechanistic-sanity simulation (F.3)
+# Mechanistic-sanity simulation
 
 The output is ordinal-grade ANC (10^9/L); no published NCA table
-applies, so the verification-checklist's F.3 recipe is the right check.
+applies, so the mechanistic-sanity check is the right check.
 Typical-value (no IIV) simulation should reproduce the qualitative
 dynamics implied by the source parameters: sVEGFR-3 depletes under
 drug, `svegfr3_rel` rises, `edrug` engages on the proliferation
@@ -237,7 +237,7 @@ stopifnot(svegfr3_nadir < svegfr3_bl) # drug depletes sVEGFR-3
 
 * **Detailed per-cohort demographics absent.** Hansson 2013 e85 Table 1
   reports the per-study sample size, dosing schedule, and observed-AE
-  distributions, but the trimmed PDF section that includes Methods +
-  Results + Tables does not carry a baseline-demographics breakdown by
+  distributions, but the text extracted from the PDF (Methods +
+  Results + Tables) does not carry a baseline-demographics breakdown by
   cohort (age, weight, sex, race); the model's `population` metadata
   records that gap.

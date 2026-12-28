@@ -169,12 +169,13 @@ obs_fig4   <- tibble::tibble(wt = fig4_wts) |>
   tidyr::expand_grid(tibble::tibble(time = obs_times_h)) |>
   dplyr::mutate(
     amt           = NA_real_,
-    cmt           = "Cc_r",
+    cmt           = "central_r",
+    dvid          = 1L,
     evid          = 0L,
     WT            = wt,
     REGIMEN_SPLIT = 0L
   ) |>
-  dplyr::select(id, time, amt, cmt, evid, WT, REGIMEN_SPLIT)
+  dplyr::select(id, time, amt, cmt, dvid, evid, WT, REGIMEN_SPLIT)
 
 events_fig4 <- dplyr::bind_rows(doses_fig4, obs_fig4) |>
   dplyr::arrange(id, time, -evid)

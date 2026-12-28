@@ -27,13 +27,12 @@ Ding_2026_artemether <- function() {
   )
   reference <- paste(
     "Ding J, Hoglund RM, van der Pluijm RW, Callery JJ, Peto TJ, Tripura R,",
-    "Das S, Nguyen HC, Promnarate C, Mukaka M, Dysoley L, Fanello C,",
-    "Onyamboko MA, Anvikar AR, Mayxay M, Smithuis F, von Seidlein L,",
-    "Dhorda M, Amaratunga C, Faiz MA, Ho DTN, White NJ, Day NPJ,",
-    "Dondorp AM, Tarning J (2026). Population pharmacokinetics of",
-    "artemether-lumefantrine plus amodiaquine in patients with",
-    "uncomplicated Plasmodium falciparum malaria. British Journal of",
-    "Clinical Pharmacology 92(2):589-605. doi:10.1002/bcp.70301.",
+    "Das S, Chau NH, Promnarate C, Mukaka M, Dysoley L, Fanello C, Onyamboko",
+    "MA, Anvikar AR, Mayxay M, Smithuis F, von Seidlein L, Dhorda M,",
+    "Amaratunga C, Faiz MA, Nghia HDT, White NJ, Day NPJ, Dondorp AM, Tarning",
+    "J. Population pharmacokinetics of artemether-lumefantrine plus",
+    "amodiaquine in patients with uncomplicated Plasmodium falciparum malaria.",
+    "Br J Clin Pharmacol. 2026;92(2):589-605. doi:10.1002/bcp.70301.",
     sep = " "
   )
   vignette <- "Ding_2026_artemether_lumefantrine_amodiaquine"
@@ -241,11 +240,11 @@ Ding_2026_artemether <- function() {
     # all clearance and volume parameters using a conventional allometric
     # function with fixed exponents of 0.75 and 1.0, respectively".
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F ARM, Q/F ARM, CL/F DHA)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F ARM, Q/F ARM, CL/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F ARM, Vp/F ARM, Vc/F DHA)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F ARM, Vp/F ARM, Vc/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
     # ---- Time-dependent artemether clearance -------------------------
@@ -255,7 +254,7 @@ Ding_2026_artemether <- function() {
     # empirical parameter on clearance to describe the time-varying
     # clearance of artemether due to autoinduction of liver enzyme."
     e_occ_cl <- 0.551
-    label("Linear fractional increase in apparent artemether clearance per dose occasion after the first (per occasion)")
+    label("Linear fractional increase in apparent artemether clearance per dose occasion after the first; per occasion (unitless)")
     # Ding 2026 Table 2: Time dependency on CL = 0.551 (%RSE 16.7; SIR
     # median 0.546, 95% CI 0.387-0.736)
 
@@ -316,12 +315,12 @@ Ding_2026_artemether <- function() {
     # the SD is its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R and Hoglund_2017_piperaquine.R.
     propSd <- sqrt(0.229)
-    label("Proportional residual SD for artemether plasma concentration (SD on log scale)")
+    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 2: RUV ARM = 0.229 (variance; %RSE 3.8; SIR median
     # 0.230, 95% CI 0.198-0.265; epsilon shrinkage 14.7%)
 
     propSd_dihydroart <- sqrt(0.262)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (SD on log scale)")
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 2: RUV DHA = 0.262 (variance; %RSE 4.0; SIR median
     # 0.261, 95% CI 0.226-0.306; epsilon shrinkage 14.3%)
   })

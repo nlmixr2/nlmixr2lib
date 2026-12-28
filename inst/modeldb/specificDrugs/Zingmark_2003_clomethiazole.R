@@ -207,10 +207,10 @@ Zingmark_2003_clomethiazole <- function() {
     # increase at WT50 = 100 kg via a Hill-style smooth-step
     # function (also estimated, value below).
     # ------------------------------------------------------------
-    e_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (fraction per kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
-    e_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (fraction per kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
-    e_wt_vc       <- 0.013; label("WT effect on V1 (fraction per kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
-    e_wt_vp       <- 0.014; label("WT effect on V2 (fraction per kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
+    e_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (1/kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
+    e_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (1/kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
+    e_wt_vc       <- 0.013; label("WT effect on V1 (1/kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
+    e_wt_vp       <- 0.014; label("WT effect on V2 (1/kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
 
     # ------------------------------------------------------------
     # WT50: the body weight above which the linear WT-CL increase
@@ -241,19 +241,19 @@ Zingmark_2003_clomethiazole <- function() {
     # The block form is preferred here because nlmixr2's mu-
     # referencing parser rejects (lcl + etalcl_indiv + eta_shared)
     # ("theta + 2 etas") on a single line. Diagonal entries:
-    #   var_CL = log(1 + 0.43^2) = 0.169
+    #   var_CL = log(1 + 0.43^2) = 0.170
     #   var_V1 = log(1 + 0.48^2) = 0.207
     #   var_Q  = log(1 + 0.36^2) = 0.122
     #   var_V2 = log(1 + 0.49^2) = 0.215
     # Off-diagonal (constant since the paper reports a single
-    # 22% correlation): rho * sqrt(var_CL * var_V1) = 0.22 *
-    # sqrt(0.169 * 0.207) = 0.0412.
+    # 22% correlation): rho * sqrt(var_CL * var_V1) =
+    # 0.22 * sqrt(0.16966 * 0.207) = 0.0412.
     # ------------------------------------------------------------
     etalcl + etalvc + etalq + etalvp ~ c(
-      0.169,
-      0.0412, 0.207,
-      0.0412, 0.0412, 0.122,
-      0.0412, 0.0412, 0.0412, 0.215
+      log(1 + 0.43^2),
+      0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.207,
+      0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.122,
+      0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.22 * sqrt(log(1 + 0.43^2) * 0.207), 0.215
     )                                                                                                                  # Table 3: marginal CVs 43%/48%/36%/49%, pairwise correlation 22% via shared eta
 
     # ------------------------------------------------------------

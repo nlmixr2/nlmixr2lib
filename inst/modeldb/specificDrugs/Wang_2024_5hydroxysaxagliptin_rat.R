@@ -87,7 +87,7 @@ Wang_2024_5hydroxysaxagliptin_rat <- function() {
     e0    <- 7.03         ; label("Baseline DPP-4 inhibition ratio without drug E0 (%)")            # Table 10: E0 = 7.03; kept linear because individual estimates span -3.85 to 21.15 (Supplementary Table S19-b)
 
     # Residual error, both additive (Results, 'PK model of 5-OH SAX in T2DM rats').
-    addSd         <- fixed(0) ; label("Additive residual SD for plasma 5-OH SAX concentration (ng/mL); not published")  # PK error model stated to be additive but no magnitude is reported in Table 9 or Supplementary Table S19-b
+    addSd         <- fixed(0) ; label("Additive residual SD for plasma 5-OH SAX concentration; not published (ng/mL)")  # PK error model stated to be additive but no magnitude is reported in Table 9 or Supplementary Table S19-b
     addSd_DPP4inh <- 1.97     ; label("Additive residual SD for the DPP-4 inhibition ratio (%)")                        # Table 10: stdev0 = 1.97
   })
 
@@ -114,7 +114,10 @@ Wang_2024_5hydroxysaxagliptin_rat <- function() {
     Cc <- central / vc
 
     # Wang 2024 Eq 7: sigmoidal Emax with baseline E0, driven directly by plasma 5-OH SAX.
-    DPP4inh <- e0 + emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    DPP4inh <- e0 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc      ~ add(addSd)
     DPP4inh ~ add(addSd_DPP4inh)

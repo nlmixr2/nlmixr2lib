@@ -60,8 +60,8 @@ Aoki 2024 identifies the fitting data only as "plasma concentration data from
 10, 50, 250, 500, and 750 mg arms" (Results, Example 3). Subject counts, ages,
 weights and sex distribution are not reported; they belong to the underlying
 clinical study, which reaches this paper through Koyama et al. (2021), Drug
-Metab Dispos 49(4):298-304 -- a paper that is not open access and is not
-available on disk for this extraction. Every physiological volume, flow and
+Metab Dispos 49(4):298-304 -- a paper that is not open access and was not
+available when this model was built. Every physiological volume, flow and
 partition coefficient in the model is a single fixed constant for one typical
 adult, and the published code carries no body-weight or demographic scaling of
 any kind, so there is no covariate model and no virtual cohort to construct.
@@ -85,7 +85,7 @@ for review. "s004.r" is Supporting Information file `PSP4-13-54-s004.r`;
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lcl_met` | 9.23 L/h | Table S2, `CL_met`, proposed-method column |
+| `lclint_hepatic_metabolic` | 9.23 L/h | Table S2, `CL_met`, proposed-method column |
 | `lkd` | 0.0108 umol/L | Table S2, `Kd` |
 | `lkm` | 0.665 umol/L | Table S2, `Km_uptake` |
 | `lps_dif` | 3.5 L/h | Table S2, `PSdif_inf` |
@@ -95,9 +95,9 @@ for review. "s004.r" is Supporting Information file `PSP4-13-54-s004.r`;
 | `lkoff` | 0.404 1/h | Table S2, `k_off` |
 | `lcl_renal` | 0.144 L/h (fixed) | s004.r `model_text` parameter block, `CLr` |
 | `lq_liver`, `lq_muscle`, `lq_skin`, `lq_adipose` | 96.9, 50.1, 20.1, 17.4 L/h (fixed) | s004.r parameter block, `Qh`, `Qm`, `Qs`, `Qa` |
-| `lv_liver`, `lv_liver_ex` | 1.36, 0.521 L (fixed) | s004.r parameter block, `Vh`, `Vhe` |
+| `lv_liver`, `lv_liver_extracellular` | 1.36, 0.521 L (fixed) | s004.r parameter block, `Vh`, `Vhe` |
 | `lv_muscle`, `lv_skin`, `lv_adipose` | 33.4, 8.69, 11.1 L (fixed) | s004.r parameter block, `Vm`, `Vs`, `Va` |
-| `lk_muscle`, `lk_skin`, `lk_adipose` | 0.119, 0.483, 0.121 (fixed) | s004.r parameter block, `Kpm`, `Kps`, `Kpa` |
+| `lkp_muscle`, `lkp_skin`, `lkp_adipose` | 0.119, 0.483, 0.121 (fixed) | s004.r parameter block, `Kpm`, `Kps`, `Kpa` |
 | `fu_b`, `fu_liver` | 0.033, 0.0696 (fixed) | s004.r parameter block, `fb`, `fh` |
 | `gamma_dif` | 0.243 (fixed) | s004.r ODEs: the literal `0.243` in `PSdif_inf/0.243` |
 | `propSd` | 0.10 placeholder | not reported anywhere; see Assumptions |
@@ -506,7 +506,7 @@ and those two models should be extracted from that paper.
 
 * **The model is Koyama's; the parameter values are Aoki's.** The structure and
   the fixed physiological constants originate with Koyama et al. (2021), which
-  is not open access and is not on disk. Nothing was taken from it: every
+  is not open access and was not available. Nothing was taken from it: every
   structural equation and every fixed constant here is transcribed from Aoki
   2024's own Supporting Information file `PSP4-13-54-s004.r`, and every
   estimated value from Table S2 of the same paper's supplement. Where Koyama

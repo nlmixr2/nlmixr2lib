@@ -19,9 +19,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: ter Heine R et al. A pharmacological rationale for improved
-  everolimus dosing in oncology and transplant patients. Br J Clin Pharmacol
-  84(9):1575-1586, 2018. doi:10.1111/bcp.13591.
+* Citation: ter Heine R, van Erp NP, Guchelaar HJ, de Fijter JW, Reinders MEJ,
+  van Herpen CM, Burger DM, Moes DJAR. A pharmacological rationale for improved
+  everolimus dosing in oncology and transplant patients. Br J Clin Pharmacol.
+  2018;84(7):1575-1586. doi:10.1111/bcp.13591.
 * Indication: pooled adult oncology (metastatic thyroid or breast cancer) +
   renal transplantation (calcineurin-free immunosuppressive regimens).
 * Article: <https://doi.org/10.1111/bcp.13591> (open access)
@@ -68,7 +69,7 @@ The table below collects the trace in one place for review.
 | `lvc`     = log(175)                  | VC   = 175 L at FFM 57.2 kg    | Table 2 'Final model' VC row |
 | `lvp`     = log(577)                  | VP   = 577 L at FFM 57.2 kg    | Table 2 'Final model' VP row |
 | `lq`      = log(85.7)                 | Q    = 85.7 L/h at FFM 57.2 kg | Table 2 'Final model' Q row |
-| `lqh`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
+| `lq_liver`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
 | `lfu`     = fixed(log(0.27))          | fu   = 0.27 (FIXED)            | Methods 'Structural model development' Equation 4 (paper reference 35) |
 | `e_pred_dose_high_cl_int` = 0.31      | +31% on CLint for PRED_DOSE >= 20 mg/day | Table 2 'Final model' row 'Increase in CLint due high dose prednisolone' |
 | `e_ffm_flow` = fixed(0.75)            | Allometric exponent on Q, QH   | Methods 'Structural model development'; canonical Anderson and Holford 0.75 |
@@ -534,7 +535,7 @@ Assumptions and deviations below.
   and because the source paper's reference 31 (Bergstrand et al., for VPC
   construction) sits in the same Karlsson / Savic methodological lineage.
   A future revision should reconcile against the NONMEM control stream
-  in supplementary material S2 (not on disk for this extraction).
+  in supplementary material S2 (not available when this model was built).
 - **MAT variability encoded as IIV on lmat rather than IOV across dosing
   occasions.** Table 2 'Final model' reports the MAT variability term as
   intra-individual (110% CV). The source paper does not state the number

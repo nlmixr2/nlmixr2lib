@@ -139,6 +139,13 @@ ev_ss <- rxode2::et(seq(0, 30, by = 0.5))
 ev_ss$WT <- 5.9
 ev_ss$STUDY_HARROLD_PEG <- 0
 sim_ss <- rxode2::rxSolve(mod_typ, events = ev_ss)
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_ss$ANC)),
+  all(is.finite(sim_ss$effect))
+)
 
 cat(sprintf(
   "Baseline ANC = 1.710; simulated ANC range over 30 days: [%.6f, %.6f]\n",
@@ -172,6 +179,10 @@ ev_pulse <- rxode2::et(ev_pulse, seq(0, 60, by = 0.25))
 ev_pulse$WT <- 5.9
 ev_pulse$STUDY_HARROLD_PEG <- 0
 sim_typ <- rxode2::rxSolve(mod_typ, events = ev_pulse)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typ$ANC))
+)
 
 ggplot(sim_typ, aes(time, ANC)) +
   geom_line(linewidth = 0.7, colour = "#3b3bff") +
@@ -238,14 +249,20 @@ stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
 
 sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = c("arm")) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_vpc$ANC)),
+  all(is.finite(sim_vpc$sur))
+)
 
 vpc_q <- sim_vpc |>
+  # time > 0: post-irradiation observations only.
   dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(
-    p05 = quantile(ANC, 0.05, na.rm = TRUE),
-    p50 = quantile(ANC, 0.50, na.rm = TRUE),
-    p95 = quantile(ANC, 0.95, na.rm = TRUE),
+    p05 = quantile(ANC, 0.05),
+    p50 = quantile(ANC, 0.50),
+    p95 = quantile(ANC, 0.95),
     .groups = "drop"
   )
 
@@ -286,12 +303,13 @@ occurred during the neutrophil recovery phase" (Discussion).
 
 ```{r survival-by-study}
 sim_os <- sim_vpc |>
+  # time > 0: post-irradiation observations only.
   dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(
-    sur_median = quantile(sur, 0.50, na.rm = TRUE),
-    sur_p05    = quantile(sur, 0.05, na.rm = TRUE),
-    sur_p95    = quantile(sur, 0.95, na.rm = TRUE),
+    sur_median = quantile(sur, 0.50),
+    sur_p05    = quantile(sur, 0.05),
+    sur_p95    = quantile(sur, 0.95),
     .groups    = "drop"
   )
 
@@ -386,7 +404,7 @@ into the published `lambda_ANC` estimate.
    "`k_kill = -k_PD,kill * RAD^gamma`" with a leading minus sign that is
    inconsistent with the positive Table II point estimate
    (`k_PD,kill` = 2.14) and with the biological direction (radiation
-   increases mitotic cell loss). Following the operator's standing policy
+   increases mitotic cell loss). Following the maintainers' standing policy
    ("text vs printed-equation conflict -> trust the equation; if the
    equation is internally inconsistent, follow the biologically- and
    table-consistent interpretation"), the model file implements
@@ -420,7 +438,7 @@ into the published `lambda_ANC` estimate.
 6. **Body-weight reference.** The published `gamma_wt` = 0.629 (Fixed) is
    used here; the reference body weight of 5.9 kg is the combined-studies
    median (Table I). The paper does not explicitly tabulate the reference,
-   so a future operator may verify against the underlying NONMEM control
+   so a future maintainer may verify against the underlying NONMEM control
    stream if it becomes available.
 
 7. **No erratum.** A literature search (Springer, PubMed, Google Scholar)

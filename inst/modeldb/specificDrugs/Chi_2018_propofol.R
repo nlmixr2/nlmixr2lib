@@ -10,7 +10,7 @@ Chi_2018_propofol <- function() {
     "etas are fixed at zero and no residual error term is included. See",
     "vignette Assumptions and deviations for the resulting limitations on",
     "VPC-style validation and the recommendation to consult the",
-    "modellib('Ye_2012_propofol') companion (when extracted) for a",
+    "modellib('Ye_2012_propofol') companion (once it is available in the library) for a",
     "fully-reported 3-compartment propofol popPK fit in a larger",
     "Chinese-multicenter cohort that shares the Chi 2018 first author."
   )
@@ -23,7 +23,7 @@ Chi_2018_propofol <- function() {
     "Modeling methodology follows Ye HB, Li JH, Rui JZ et al,",
     "Propofol pharmacokinetics in China: A multicentric study,",
     "Indian J Pharmacol 2012; 44(3):393-7;",
-    "pmid:22701253; this Chi 2018 paper re-estimates structural",
+    "pmid:22701254; this Chi 2018 paper re-estimates structural",
     "parameters in a 32-patient hepatic-insufficiency sub-cohort with",
     "Child-Turcotte-Pugh stratification.",
     sep = " "
@@ -64,9 +64,9 @@ Chi_2018_propofol <- function() {
       ),
       source_name = "BW"
     ),
-    CTP_SCORE = list(
+    SCORE_CHILD_PUGH = list(
       description = "Composite Child-Turcotte-Pugh score (integer 5-15 points)",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -81,7 +81,8 @@ Chi_2018_propofol <- function() {
         "hepatic function (higher CTP_SCORE) is associated with a smaller",
         "peripheral volume; the discussion attributes the joint covariate",
         "pattern to shunted portal blood flow and altered tissue",
-        "redistribution in cirrhosis."
+        "redistribution in cirrhosis.",
+        "Units: points."
       ),
       source_name = "CTP"
     )
@@ -157,13 +158,13 @@ Chi_2018_propofol <- function() {
     lvc       <- fixed(log(9.94))    ; label("Central volume of distribution V1 (L)")      # Chi 2018 p.6930 theta_V1 = 9.94 L
     lq        <- fixed(log(1.2))     ; label("Intercompartmental clearance Q (L/min)")     # Chi 2018 p.6930 theta_Q  = 1.2  L/min
     lvp       <- fixed(log(52.9))    ; label("Peripheral volume V2 at CTP_SCORE = 5 (L)")  # Chi 2018 p.6930 theta_V2 = 52.9 L
-    e_ctp_score_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2")   # Chi 2018 p.6930 theta_CTP = -0.848
+    e_score_child_pugh_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2 (unitless)")   # Chi 2018 p.6930 theta_CTP = -0.848
 
     # Inter-individual variability. Chi 2018 ran NONMEM final-model
     # estimation with Wings for NONMEM bootstrap validation in a 32-patient
     # cohort but does not report any OMEGA values in the published text;
-    # operator decision is to fix every eta to zero rather than borrow from
-    # Ye 2012 or insert placeholders. The etas are declared structurally so
+    # the maintainers' decision is to fix every eta to zero rather than borrow
+    # from Ye 2012 or insert placeholders. The etas are declared structurally so
     # the typical-value-only intent is encoded in the ini() block (Oniki
     # 2018 nafld_risk precedent for the `~ fixed(0)` pattern).
     etalcl ~ fixed(0)
@@ -199,7 +200,7 @@ Chi_2018_propofol <- function() {
     # decreases monotonically as hepatic dysfunction worsens
     # (Chi 2018 Discussion attributes this to portal-systemic shunting
     # and impaired peripheral redistribution in cirrhosis).
-    vp <- exp(lvp + etalvp) * (CTP_SCORE / 5)^e_ctp_score_vp
+    vp <- exp(lvp + etalvp) * (SCORE_CHILD_PUGH / 5)^e_score_child_pugh_vp
 
     # Micro-constants for the two-compartment central-disposition.
     kel <- cl / vc
@@ -217,7 +218,7 @@ Chi_2018_propofol <- function() {
     # Plasma propofol concentration. Dose units mg, vc units L; central /
     # vc has units mg/L = ug/mL, matching the Chi 2018 propofol plasma
     # concentration units (3 ug/mL TCI target; Methods, Anesthesia).
-    # No residual-error declaration (Cc ~ ...) is included by operator
+    # No residual-error declaration (Cc ~ ...) is included, by the maintainers'
     # decision; the model is a deterministic typical-value predictor.
     Cc <- central / vc
   })

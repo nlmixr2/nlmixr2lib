@@ -63,7 +63,7 @@ supplement location.
 
 | Module | Params | Source location |
 |--------|--------|-----------------|
-| Physiologic compartment volumes (`brain_vol`, `plasma_vol`, `rob_vol`, `mec_vol`) and tissue sub-volumes (`liver_vol`, `gut_vol`, ...) | 15 | Table S1 (Peters & Hultin 2008 J Pharmacokinet Pharmacodyn 35:1-30) |
+| Physiologic compartment volumes (`v_brain`, `v_plasma`, `v_rest`, `v_bbb_microvascular_endothelial`) and tissue sub-volumes (`v_liver`, `v_gut`, ...) | 15 | Table S1 (Peters & Hultin 2008 J Pharmacokinet Pharmacodyn 35:1-30) |
 | NAT synthesis (`vmax_nat`, `a_nat_A/O/P/L/S`, `p_A/O/P/L/S`, `b_nat_<tissue>`) | 19 | Table S1; NAT-A/O/P/L/S fitted to Pfizer Phase I; p_X measured from rat testis fatty-acid composition (BBRC 1996 218:113-117); b_nat calculated per J Neurosci 17(4):1226-1242 |
 | PLD forward + Km + Ki (`k_NA_PE`, `Km_NA_PE`, `Ki_A`, ...) plus PLD concentrations | 22 | Table S1; JBC 2004 279:5298-5305 (mouse NAPE-PLD in vitro); Anal Biochem 2005 339:113-120 (mouse-brain product inhibition) |
 | FAAH catalytic + Km + tissue factors (`kcat_FAAH`, `Km_FAAH_A/O/P/L/S`, `b_FAAH_<tissue>`) | 15 | Table S1; Biochemistry 38:9804-9812 (rat brain kcat); JBC 270(11):6030-6035 (Km); BBA 1347:212-218 (tissue distribution) |
@@ -90,12 +90,16 @@ mod <- readModelDb("Benson_2014_PF04457845_qsp") |> rxode2::zeroRe()
 
 # Helper: build an event table for a single-dose oral PF-04457845 study.
 # The `DOSE` covariate is required by the model to compute the saturable
-# oral bioavailability F_PFM. amt is in ng (dose_mg * 1e6).
+# oral bioavailability F_PFM. amt is in ng (dose_mg * 1e6). The model declares
+# eight endpoints, so observation rows name the ODE state `pf_p_amt` (from
+# which Cc is computed) and select the Cc endpoint with dvid = 1; every
+# endpoint comes back as a column on every row.
 make_dose_events <- function(dose_mg, times_h = seq(0, 96, by = 0.5),
                              id_offset = 0L) {
   bolus <- rxode2::et(amt = dose_mg * 1e6, cmt = "pf_gut", time = 0) |>
-    rxode2::et(times_h, cmt = "Cc")
+    rxode2::et(times_h, cmt = "pf_p_amt")
   df <- as.data.frame(bolus)
+  df$dvid <- ifelse(df$evid == 0, 1L, NA_integer_)
   df$id <- id_offset + 1L
   df$DOSE <- dose_mg
   df
@@ -111,7 +115,7 @@ mechanistic ODE system is at steady state at t = 0.
 
 ```{r ss-check}
 ev_ss <- data.frame(
-  id = 1L, time = seq(0, 96, by = 6), evid = 0L, cmt = "Cc",
+  id = 1L, time = seq(0, 96, by = 6), evid = 0L, cmt = "pf_p_amt", dvid = 1L,
   amt = 0, DOSE = 10
 )
 sim_ss <- rxode2::rxSolve(mod, events = ev_ss) |> as.data.frame()
@@ -303,7 +307,7 @@ Additional deviations from the SBML rate laws:
 7. **`c_naaa_rob` typo correction.** The SBML expression for the
    composite ROB NAAA activity contains `Testis*b_NAAA_Thymus*Testis`
    (repeating `Testis` and referencing `b_NAAA_Thymus` for the testis
-   term). This is corrected to `testis_vol*b_naaa_testis`.
+   term). This is corrected to `v_testis*b_naaa_testis`.
 8. **`b_NAAA_Brain` unused.** Table S1 defines `b_NAAA_Brain = 0.6`, but
    the SBML brain NAAA reactions (`vA_UE_b`, `vO_UE_b`, ...) use
    `b_FAAH_Brain` as the tissue-activity scalar rather than
@@ -323,7 +327,7 @@ Additional deviations from the SBML rate laws:
     `CB1occ` observation drops the AG2 term algebraically because
     `AG2_b = 0`; the parameters are not carried in the packaged model.
 11. **No residual variability.** The paper reports no residual variability
-    for any observation; per the operator's standing policy for unreported
+    for any observation; per the maintainers' standing policy for unreported
     RUV in mechanistic models, all `propSd_*` and `addSd_*` parameters
     are `fixed(0)`. Users who wish to simulate stochastic profiles should
     override these via `rxode2` model piping.

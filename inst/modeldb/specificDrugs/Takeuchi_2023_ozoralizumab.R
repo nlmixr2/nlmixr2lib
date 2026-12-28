@@ -81,7 +81,7 @@ Takeuchi_2023_ozoralizumab <- function() {
     # Paper reports CL/F in mL/h; converted to L/h (/ 1000) for ODE consistency
     # with central in mg and Cc in mg/L = ug/mL.
     lka <- log(0.0343);        label("Absorption rate constant (1/h)")                                            # Takeuchi 2023 Table 3: Ka = 0.0343 1/h
-    lcl <- log(9.20 / 1000);   label("Apparent clearance for the typical patient (L/h; paper reports 9.20 mL/h)") # Takeuchi 2023 Table 3: CL/F = 9.20 mL/h
+    lcl <- log(9.20 / 1000);   label("Apparent clearance for the typical patient; paper reports 9.20 mL/h (L/h)") # Takeuchi 2023 Table 3: CL/F = 9.20 mL/h
     lvc <- log(4.91);          label("Apparent volume of distribution for the typical patient (L)")             # Takeuchi 2023 Table 3: Vd/F = 4.91 L
 
     # Covariate effects on CL/F (Takeuchi 2023 final-model equation, p. 422,
@@ -109,7 +109,7 @@ Takeuchi_2023_ozoralizumab <- function() {
 
     # Residual error (proportional only). Paper reports sigma^2 = 0.0347
     # (variance on the proportional scale); propSd is sqrt(sigma^2) ~= 0.186.
-    propSd <- sqrt(0.0347); label("Proportional residual error (fraction; sqrt of paper's sigma^2 = 0.0347)")          # Takeuchi 2023 Table 3: sigma^2 = 0.0347
+    propSd <- sqrt(0.0347); label("Proportional residual error; sqrt of paper's sigma^2 = 0.0347 (fraction)")          # Takeuchi 2023 Table 3: sigma^2 = 0.0347
   })
   model({
     # Derived "is male" indicator: paper encoded sex as Male = 1 with female as

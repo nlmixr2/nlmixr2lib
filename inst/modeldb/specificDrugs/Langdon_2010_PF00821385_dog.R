@@ -17,11 +17,10 @@ Langdon_2010_PF00821385_dog <- function() {
     sep = " "
   )
   reference <- paste(
-    "Langdon G, Davis JD, McFadyen LM, Dewhurst M, Brunton NS, Rawal JK,",
-    "Van der Graaf PH, Benson N.",
-    "Translational pharmacokinetic-pharmacodynamic modelling; application",
-    "to cardiovascular safety data for PF-00821385, a novel HIV agent.",
-    "Br J Clin Pharmacol. 2010 Apr;69(4):335-345.",
+    "Langdon G, Davis JD, McFadyen LM, Dewhurst M, Brunton NS, Rawal JK, Van",
+    "der Graaf PH, Benson N. Translational pharmacokinetic-pharmacodynamic",
+    "modelling; application to cardiovascular safety data for PF-00821385, a",
+    "novel HIV agent. Br J Clin Pharmacol. 2010;69(4):336-345.",
     "doi:10.1111/j.1365-2125.2009.03594.x.",
     sep = " "
   )
@@ -86,7 +85,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # PK structural parameters -- Langdon 2010 Table 1 (canine final NONMEM
     # estimate; SE and 95% CI as reported).
     # =====================================================================
-    lfdepot <- log(1.01); label("Oral bioavailability (estimated; near-unity)")               # Table 1: F = 1.01 (SE 0.003; 95% CI 1.00 - 1.02)
+    lfdepot <- log(1.01); label("Oral bioavailability; estimated; near-unity (fraction)")               # Table 1: F = 1.01 (SE 0.003; 95% CI 1.00 - 1.02)
     lka     <- log(2.42); label("First-order oral absorption rate constant ka (1/h)")         # Table 1: ka = 2.42 1/h (SE 0.520; 95% CI 1.40 - 3.44)
     lcl     <- log(1.02); label("Apparent clearance CL/F (L/h)")                              # Table 1: CL/F = 1.02 L/h (SE 0.135; 95% CI 0.755 - 1.28)
     lvc     <- log(7.05); label("Apparent central volume V/F (L)")                            # Table 1: V/F = 7.05 L (SE 0.640; 95% CI 5.80 - 8.30)
@@ -96,10 +95,10 @@ Langdon_2010_PF00821385_dog <- function() {
     # estimate). Equation 1 (placebo HR cosine) and Equation 2 (linear free-
     # drug effect) on page 338.
     # =====================================================================
-    lbase  <- log(68.2); label("Baseline heart rate (bpm)")                                   # Table 1: BASE = 68.2 bpm (SE 1.01; 95% CI 66.2 - 70.2)
-    lamp   <- log(12.4); label("Circadian-rhythm amplitude on HR (bpm)")                      # Table 1: AMP = 12.4 bpm (SE 0.706; 95% CI 11.01 - 13.8)
+    lrbase  <- log(68.2); label("Baseline heart rate (beats/min)")                                   # Table 1: BASE = 68.2 bpm (SE 1.01; 95% CI 66.2 - 70.2)
+    lamp   <- log(12.4); label("Circadian-rhythm amplitude on HR (beats/min)")                      # Table 1: AMP = 12.4 bpm (SE 0.706; 95% CI 11.01 - 13.8)
     lpeak  <- log(10.4); label("Time of circadian peak post morning dose (h)")                # Table 1: PEAK = 10.4 h (SE 0.246; 95% CI 9.91 - 10.88)
-    lslope <- log(1.76); label("Linear slope of HR on free plasma concentration (bpm per uM free)") # Table 1: SLOPE = 1.76 bpm/uM-free (SE 0.29; 95% CI 1.17 - 2.35)
+    lslope <- log(1.76); label("Linear slope of HR on free plasma concentration; bpm per uM free (beats/min/uM)") # Table 1: SLOPE = 1.76 bpm/uM-free (SE 0.29; 95% CI 1.17 - 2.35)
 
     # Reference unbound fraction. FIXED via back-calculation from the
     # Introduction's 'unbound Cmax = 56 uM' at 20 mg/kg oral, divided by
@@ -111,7 +110,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # vignette Errata for the full derivation. PF-00821385 was discontinued
     # at first-in-human so author correspondence is unlikely to recover the
     # original NONMEM-supplied value.
-    lfu <- fixed(log(0.64)); label("Plasma unbound fraction (back-calculated)")        # vignette Errata (not in source); back-calculation from paper Introduction
+    lfu <- fixed(log(0.64)); label("Plasma unbound fraction; back-calculated (fraction)")        # vignette Errata (not in source); back-calculation from paper Introduction
 
     # =====================================================================
     # IIV. Per Methods paragraph 3 of Langdon 2010 ('The interindividual
@@ -135,7 +134,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # effect' but Table 1 reports variance for BASE and PEAK (not AMP).
     # Table 1 is followed here; the discrepancy is documented in the
     # vignette Errata.
-    etalbase ~ 0.0057  # Table 1: Variance for BASE = 0.0057 (95% CI 0.0024 - 0.0090); CV approx 7.6%, matches text 'approximately 7.5%'
+    etalrbase ~ 0.0057  # Table 1: Variance for BASE = 0.0057 (95% CI 0.0024 - 0.0090); CV approx 7.6%, matches text 'approximately 7.5%'
     etalpeak ~ 0.0134  # Table 1: Variance for PEAK = 0.0134 (95% CI 0.0044 - 0.0224); CV approx 11.6%
 
     # =====================================================================
@@ -145,7 +144,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # =====================================================================
     propSd   <- 0.181; label("Proportional PK residual error (fraction)")                     # Table 1: PK proportional residual error = 0.181 (SE 0.022; 95% CI 0.138 - 0.224)
     addSd    <- 9.43;  label("Additive PK residual error (ng/mL)")                            # Table 1: PK additive residual error = 9.43 ng/mL (SE 3.53; 95% CI 2.51 - 16.3)
-    addSd_HR <- 14.1;  label("Additive PD residual error on HR (bpm)")                        # Table 1: PD additive residual error = 14.1 bpm (SE 4.17; 95% CI 5.93 - 22.3)
+    addSd_HR <- 14.1;  label("Additive PD residual error on HR (beats/min)")                        # Table 1: PD additive residual error = 14.1 bpm (SE 4.17; 95% CI 5.93 - 22.3)
   })
 
   model({
@@ -164,7 +163,7 @@ Langdon_2010_PF00821385_dog <- function() {
 
     # Individual PD parameters. BASE_i = BASE * exp(eta_base) etc per
     # multiplicative exponential IIV; encoded via log-scale parents.
-    base_i  <- exp(lbase + etalbase)
+    base_i  <- exp(lrbase + etalrbase)
     amp_i   <- exp(lamp)
     peak_i  <- exp(lpeak + etalpeak)
     slope_i <- exp(lslope)

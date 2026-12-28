@@ -9,8 +9,8 @@
 #' (installed as `system.file("references", "<file>.md", package = "nlmixr2lib")`),
 #' so the markdown registers remain the single authoritative sources.
 #' The static list below retains only structural regex constants and the
-#' deprecation lists. Remaining fields mirror the `extract-literature-model`
-#' skill's `naming-conventions.md` and `vignettes/create-model-library.Rmd`.
+#' deprecation lists. Remaining fields mirror
+#' `vignettes/create-model-library.Rmd` and the `inst/references/*.md` registers.
 #'
 #' @keywords internal
 #' @noRd
@@ -28,7 +28,7 @@
     "lcl_ss",
     "lcl_time",
     "lcl_renal",
-    "lcl_nonren",
+    "lcl_nonrenal",
     # K-PD / single-rate-constant elimination (primary `ini()` form
     # used when no explicit `vc` is estimated). Canonical lkel adopted
     # 2026-05-28 per the naming audit (replaces `lke`).
@@ -79,7 +79,7 @@
     "cl_ss",
     "cl_time",
     "cl_renal",
-    "cl_nonren"
+    "cl_nonrenal"
   ),
   compartments = c(
     "depot",
@@ -193,7 +193,16 @@
   # bin sum is total hemoglobin. It is the collapsed single-state form of
   # the paired `erythrocytes[0-9]+` * `mch[0-9]+` product, used when a
   # paper carries hemoglobin per age bin directly rather than a cell count
-  # and a per-cell content.
+  # and a per-cell content. `bile_transit[0-9]+` is the Bischoff (1971) /
+  # Harrison and Gibaldi (1977) bile-duct delay chain of enterohepatic
+  # recycling models; it carries its own prefix rather than reusing the
+  # absorption `transit[0-9]+` because a model with enterohepatic recycling
+  # normally also carries an oral absorption chain, and the two would
+  # collide. `lumped[0-9]+` is an aggregate state of a proper-lumped linear
+  # system (Dokoumetzidis-Aarons lumping, K_hat = M K M+): the role is fixed
+  # but the membership is model-specific, so the pooled original states are
+  # recorded in the model's `description`. Founding example
+  # Pan_2019_fentanyl_lumped_a.
   # The optional `_slow` / `_fast` qualifier registers the dual-rate
   # effect-delay cascade families (`effect_slow<n>` / `effect_fast<n>`):
   # two parallel first-order lag chains of different speed whose terminal
@@ -210,8 +219,8 @@
   # conflict here, take the UNION of every prefix and every qualifier;
   # never take one side wholesale.
   compartmentRegex = paste0(
-    "^(transit|effect|precursor|lat|depot|erythrocytes|reticulocytes|mch|",
-    "moderator|caseum|hb)(_slow|_fast)?[0-9]+$"
+    "^(bile_transit|transit|effect|precursor|lat|depot|erythrocytes|",
+    "reticulocytes|mch|moderator|caseum|hb|lumped|prol)(_slow|_fast)?[0-9]+$"
   ),
   # Membrane-limited PBPK sub-compartment pattern: paper-prefix +
   # spelled-out organ name. Recognises the recurring `<sub>_<organ>`
@@ -221,7 +230,7 @@
   # sits alongside the free pool in a tissue-binding PBPK (Campbell 2023
   # manganese). Longer organ alternatives precede their prefixes so the
   # anchored alternation matches `brain_globus_pallidus` and not `brain`.
-  pbpkSubCompartmentRegex = "^(bc|eu|eb|fr|is|int|mrna|luc|bound)_(liver|lung|kidney|spleen|heart|muscle|skin|adipose|bone|brain_globus_pallidus|brain_olfactory_bulb|brain_cerebellum|brain|pituitary|small_intestine|large_intestine|pancreas|thymus|portal|remainder|other|hepatic|fat|rapidly_perfused|slowly_perfused|venous|arterial|urine|gut|tumor|stomach)$", # nolint: line_length_linter.
+  pbpkSubCompartmentRegex = "^(bc|eu|eb|fr|is|int|cell|mrna|luc|bound|memvas|memvasfr1|memvasfr2|memvasns|memint|memintfr1|memintfr2|memintns|endoearly|endoearlyfr1|endoearlyfr2|endosort|endosortfr1|endosortfr2|endorecyc|endorecycfr1|endorecycfr2|fcrnmemvas|fcrnmemint|fcrnendoearly|fcrnendosort|fcrnendorecyc)_(liver|lung|kidney|spleen|heart|muscle|skin|adipose|bone|brain_globus_pallidus|brain_olfactory_bulb|brain_cerebellum|brain|pituitary|small_intestine|large_intestine|pancreas|thymus|portal|remainder|other|hepatic|fat|rapidly_perfused|slowly_perfused|venous|arterial|urine|gut|tumor|stomach)$", # nolint: line_length_linter.
   # DAR-numbered ADC isoform compartments (`dar0_central`,
   # `dar4_peripheral1`, ...).
   darCompartmentRegex = "^dar[0-9]+_(central|peripheral[0-9]?)$",
@@ -280,6 +289,18 @@
   # 1.75 mm effective buccal epithelium). Documented in
   # inst/references/compartment-names.md.
   slabCompartmentRegex = "^[a-z][a-z_]*_slab[0-9]+$",
+  # Vessel-branching generations of an organ's vasculature. A PBPK model
+  # that resolves each organ's vascular tree into the N generations of a
+  # bifurcating network (main artery -> capillary -> main vein) carries one
+  # vascular pool and one endothelial-cell bound pool per generation:
+  # `<organ>_vas_gen<n>` and `<organ>_ec_gen<n>`, using the registered
+  # `vas` / `ec` organ sub-pool suffixes. `gen` states that the index is a
+  # vessel-branching generation rather than a compartment ordinal. Validated
+  # by regex because the generation count is a per-model choice of tree
+  # depth. Founding example: Glass_2022_icam1Nanoparticle_branched_mouse
+  # (32 generations x 7 organs). Documented in
+  # inst/references/compartment-names.md.
+  vascularGenerationRegex = "^[a-z][a-z_]*_(vas|ec)_gen[0-9]+$",
   observationVar = "Cc",
   # Canonical PD-output form for a landmark exposure-response model whose
   # dependent variable is an event PROBABILITY in [0, 1] rather than a
@@ -304,7 +325,7 @@
   # `Cc` is NOT an acceptable alternative spelling here: per PR 512, `Cc`
   # names the central-compartment drug concentration, and a probability is
   # not one -- renaming would also break the units$concentration metadata
-  # these models rely on. Operator ruling 2026-09-11.
+  # these models rely on. Maintainer ruling 2026-09-11.
   # Founding example: Shin_2014_sevoflurane (prob_roc, the entry that
   # founded the shape). Documented in inst/references/compartment-names.md.
   # Each underscore must separate non-empty lowercase tokens, so a trailing
@@ -361,10 +382,25 @@
     # N-desmethyl-bedaquiline metabolite (M2) of bedaquiline
     # (Svensson 2016 DDMODEL00000219).
     "m2",
-    # G-037720 metabolite (M1) of ipatasertib, formed mainly by
-    # CYP3A4-mediated metabolism and pharmacologically active (2- to
-    # 4-fold less potent than the parent). Used in parent + metabolite
-    # joint popPK extractions (Yoshida 2021 doi:10.1002/jcph.1942).
+    # Positional "metabolite 20" designator: hydroxyabemaciclib
+    # (LSN3106726), the M20 active metabolite of abemaciclib (Chigutsa
+    # 2020 doi:10.1002/psp4.12544). `endsWith(name, "_m20")` does not
+    # match `_m2`, so the two suffixes stay distinct.
+    "m20",
+    # Positional "metabolite 1" designator, for papers whose own
+    # nomenclature for the first-named metabolite IS "M1". Two current
+    # users: the G-037720 metabolite (M1) of ipatasertib, formed mainly
+    # by CYP3A4-mediated metabolism and pharmacologically active (2- to
+    # 4-fold less potent than the parent; Yoshida 2021
+    # doi:10.1002/jcph.1942), and O-desmethyltramadol (M1), the
+    # CYP2D6-derived active metabolite of tramadol that carries its
+    # mu-opioid analgesia (Lee 2019 doi:10.2147/DDDT.S199574). The
+    # suffix is scoped PER MODEL FILE -- `central_m1` means whichever
+    # M1 that file's parent forms -- so the same positional label can
+    # serve several drugs, exactly as `m2` does for bedaquiline above.
+    # Prefer a chemical-abbreviation suffix (`deaq`, `dcq`, `mhd`,
+    # `desbutlum`, ...) when the source paper names the metabolite
+    # chemically rather than positionally.
     "m1",
     # Endoxifen (4-hydroxy-N-desmethyltamoxifen), the major active
     # metabolite of tamoxifen -- Ter Heine 2014.
@@ -471,6 +507,10 @@
     # cytosolic arylketone reductases (Rodrigues 2017 BJCP
     # doi:10.1111/bcp.13392).
     "mhd",
+    # Teriflunomide (A77 1726), the active metabolite of the prodrug
+    # leflunomide, in parent + metabolite models where leflunomide keeps
+    # the bare canonical names (Hopkins 2015 doi:10.1002/psp4.46).
+    "teriflunomide",
     # Naloxone as a co-administered SECOND ANALYTE (not a metabolite) in
     # mechanistic opioid-overdose-reversal PK-PD models. Yang 2024
     # (doi:10.1002/psp4.13215) couples an opioid agonist -- the parent,
@@ -496,8 +536,8 @@
     # because `_ha` is already the hepatic-artery suffix throughout the
     # PBPK models (q_ha, fq_ha, qp_ha, qg_ha, fco_ha across 32 files);
     # adopting it would make `q_ha` ambiguous between hepatic-artery
-    # blood flow and a heptadecanoic-acid clearance. Operator-ratified
-    # 2026-08-26 (sidecar manacq_Mascarenhas_2015_jcph_484 request-001).
+    # blood flow and a heptadecanoic-acid clearance. Maintainer ruling
+    # (2026-08-26).
     # Founding example: Mascarenhas_2015_pentadecanoic_triheptadecanoic.
     "hepta",
     # Stereo-isomer (R / S) suffixes for enantiomer-resolved popPK
@@ -529,6 +569,14 @@
     # non-parent species in 2-drug PK/PD models (Kimura 2023
     # doi:10.21873/anticanres.16351).
     "cpg2",
+    # Idarucizumab, the humanized monoclonal antibody fragment given as a
+    # specific reversal agent for the direct thrombin inhibitor dabigatran.
+    # Not a metabolite but a co-administered antagonist that binds
+    # dabigatran; the suffix marks the non-parent species in the 2-drug
+    # dabigatran / idarucizumab PK/PD models (Eaton 2026
+    # doi:10.1177/02676591251406086). Matches the parameter stem already
+    # used by the shipped Eaton_2025_dabigatran_sheep.R (lkel_ida etc.).
+    "ida",
     # 3-N-acetyl-3,4-diaminopyridine (3-Ac DAP), the inactive N-acetyl
     # metabolite of 3,4-diaminopyridine (amifampridine) free base
     # produced by N-acetyltransferases. Used in parent-plus-metabolite
@@ -602,8 +650,7 @@
     # AC886 is roughly equipotent with the parent for FLT3-ITD
     # inhibition and circulates at comparable exposure, so it is
     # followed as a second analyte in joint parent + metabolite popPK
-    # models (Vaddady 2024 doi:10.1111/cts.70074). Sidecar
-    # request-001 / response-001, question q1, option A.
+    # models (Vaddady 2024 doi:10.1111/cts.70074). Maintainer ruling.
     "ac886",
     # adADT (acetylated dADT), the N-acetylated and only marginally
     # anthelminthically active metabolite of dADT (deacetylated
@@ -615,13 +662,28 @@
     # suffix is deliberately NOT registered (it would also collide
     # visually with NONMEM's DADT derivative syntax). Founding example:
     # Vanobberghen_2016_tribendimidine (doi:10.1128/AAC.00655-16).
-    "adadt"
+    "adadt",
+    # Norfloxacin, one of the two main metabolites of pefloxacin (formed by
+    # N-demethylation) and a marketed fluoroquinolone in its own right, so
+    # the suffix serves both parent + metabolite extractions in which
+    # pefloxacin is the parent and any future model in which norfloxacin is
+    # a sibling drug. Parallels the registered `cipro` suffix, which carries
+    # ciprofloxacin in exactly that dual role. Founding example:
+    # Bulitta_2019_pefloxacin (doi:10.3390/pharmaceutics11070323).
+    "norflox",
+    # Pefloxacin N-oxide, the second main metabolite of pefloxacin. A
+    # separate suffix is required because the registered `noxide` is scoped
+    # to roflumilast N-oxide; an N-oxide suffix is only meaningful when it
+    # names its parent, so the pattern is <modifier><parent-stem> following
+    # `ohcla` (14-OH-clarithromycin) and `norfluox` (norfluoxetine).
+    # Founding example: Bulitta_2019_pefloxacin.
+    "noxpeflox"
   ),
   # Suffixes allowed for multi-component CL parameters. `_ss` denotes
   # the steady-state arm; `_time` the time-varying decay arm; `_renal`
-  # the glomerular-filtration / tubular-secretion arm; `_nonren` the
+  # the glomerular-filtration / tubular-secretion arm; `_nonrenal` the
   # non-renal (hepatic / metabolic / extra-renal) arm (e.g. Jonckheere
-  # 2019 cefepime: CL_total = CL_renal + CL_nonren); `_hemodialysis`
+  # 2019 cefepime: CL_total = CL_renal + CL_nonrenal); `_hemodialysis`
   # the intermittent-hemodialysis extracorporeal arm gated by the
   # HEMODIALYSIS covariate (e.g. Veinstein 2013 gentamicin: CL_total =
   # CL + CL_HD); `_dialysis` the broader continuous / general dialysis
@@ -630,11 +692,11 @@
   # extracorporeal arm specifically, gated by RRT_CRRT_ACTIVE and
   # scaled by RRT_CRRT_EFFLUENT_FLOW (e.g. Zurawska 2026 piperacillin,
   # which carries `_crrt` and `_hemodialysis` as two separate arms in
-  # one model). Sidecar request-001 / response-001, question q2,
-  # option C: `_crrt` is adopted now and the follow-up question of
-  # renaming the whole family onto the covariate register's
-  # RRT_<MODALITY>_<KIND> shape -- which would also fold the older,
-  # near-duplicate `_dialysis` suffix in -- is queued separately.
+  # one model). Maintainer ruling: `_crrt` is adopted now and the
+  # follow-up question of renaming the whole family onto the covariate
+  # register's RRT_<MODALITY>_<KIND> shape -- which would also fold the
+  # older, near-duplicate `_dialysis` suffix in -- is left for a separate
+  # decision.
   # `_ccpd` and `_capd` are the two PERITONEAL-dialysis arms: continuous
   # cycler-assisted peritoneal dialysis and continuous ambulatory
   # peritoneal dialysis respectively, gated by RRT_CCPD_ACTIVE /
@@ -643,8 +705,7 @@
   # different rates through the same membrane -- Patel 2015 estimates
   # 0.319 vs 0.170 L/h/70 kg for oseltamivir carboxylate, a 1.9-fold
   # difference -- so a single coefficient cannot stand in for both.
-  # Sidecar `oare_PMC4386947` request-001 / response-001, question q2,
-  # option A.
+  # Maintainer ruling.
   # `_hemoadsorption` the extracorporeal HEMOADSORPTION (hemoperfusion /
   # sorbent-cartridge) arm, gated by HEMOADSORB_ACTIVE (e.g. Leber 2023,
   # CL_total = CL + CLmax * (1 - adsorbed / Amax)). A distinct
@@ -662,14 +723,54 @@
     "ss",
     "time",
     "renal",
-    "nonren",
+    "nonrenal",
     "hemodialysis",
     "dialysis",
     "crrt",
     "tsnet",
     "ccpd",
     "capd",
-    "hemoadsorption"
+    "hemoadsorption",
+    # Target-mediated clearance arm (`cl_tmdd`), e.g. the IFN-gamma-driven
+    # emapalumab clearance of Brossard 2025. Operator ruling 2026-12-02.
+    "tmdd",
+    # Extracorporeal therapeutic plasma exchange (plasmapheresis) clearance
+    # arm (`cl_plasma_exchange`), gated by `APHERESIS_PLASMA_ACTIVE`
+    # (e.g. FDA_2011_eculizumab: total CL switches to 3.66 L/h during PE).
+    "plasma_exchange"
+  ),
+  # Third-token suffixes for the two coefficients of a power-function
+  # body-weight-dependent exponent (BDE) on a covariate effect, where the
+  # exponent itself varies with the covariate:
+  #   cl <- tvcl * (WT / ref)^((e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp)
+  # `bdecoef` is the coefficient a (1 / covariate units) and `bdeexp` the
+  # power b (unitless) of Admiraal 2019 alemtuzumab Eq. 7. Distinct from a
+  # fixed exponent `e_wt_cl`, and from the sigmoidal Emax-type BDE of
+  # Wang 2013 morphine, which has four parameters (`lkmin`, `lkdec`,
+  # `lkhal`, `lhill`). Maintainer ruling.
+  bdeShapeTokens = c("bdecoef", "bdeexp"),
+  # Stratum levels of a subgroup-stratified typical value (`lcl_female`,
+  # `lvc_iv`, `lcl_hcc`) or residual error (`propSd_Cc_iv`); see the
+  # "Stratum-suffixed parameters" section of parameter-names.md. Besides the
+  # `stratum-level` entries of that register, a level is the lower-cased
+  # remainder of a registered indicator covariate in one of these families
+  # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`,
+  # CONMED_AZITHROMYCIN -> `azithromycin`), so a ratified tumour type, route,
+  # study or comedication is a level without a second entry.
+  stratumCovariateFamilies = c(
+    route = "ROUTE_",
+    tumour = "TUMTP_",
+    study = "STUDY_",
+    comedication = "CONMED_"
+  ),
+  # Levels that are indices rather than names: paper-local studies `study1`,
+  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
+  # classes of a mixture model `mix1`, `mix2`, and treatment cycles `cycle1`,
+  # `cycle2` (selected by the `OCC` occasion column).
+  stratumLevelPatterns = c(
+    study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
+    mixture = "^mix[0-9]+$",
+    cycle = "^cycle[0-9]+$"
   ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),
@@ -733,10 +834,14 @@
     kd_LR = "kd_lr",
     kd_T1 = "kd_t1",
     kd_T2 = "kd_t2",
-    # Same case-normalisation class, found while auditing the extraction
-    # skill's own docs against this map: 89 models used `vmax`, one used
-    # `Vmax`, and the skill taught the capitalised spelling.
-    Vmax = "vmax"
+    # Same case-normalisation class, found while auditing the conventions
+    # documentation against this map: 89 models used `vmax`, one used
+    # `Vmax`, and the documentation taught the capitalised spelling.
+    Vmax = "vmax",
+    # Maintainers' ruling 2026-12-01: the magnitude of a sigmoidal-in-time
+    # clearance change is usually negative, so it has no log; the name follows
+    # the scale the source estimated it on.
+    lcl_time_max = "cl_time_max (source estimated the signed magnitude) or lcl_time_emax (source estimated its log)"
   ),
 
   # Issue #482: controlled vocabulary for the biological matrix a compartment
@@ -761,6 +866,7 @@
     "vitreous",
     "aqueous humour",
     "retina",
+    "tear fluid",
     "tissue",
     "tumor",
     "lymph",
@@ -771,17 +877,25 @@
     "saliva",
     "milk",
     # Spent dialysate / effluent collected from a dialysis circuit. Companion
-    # to the `dialysate` compartment canonical ratified in sidecar
-    # `oare_PMC4386947` request-001 / response-001 question q1: a dialysate
-    # collection state needs a nameable matrix, and dialysate is a genuinely
+    # to the `dialysate` compartment canonical (maintainer ruling): a
+    # dialysate collection state needs a nameable matrix, and dialysate is a genuinely
     # assayed specimen (Patel 2015 measured oseltamivir and oseltamivir
     # carboxylate in plasma, dialysate and urine, each with its own validated
     # LOQ and its own residual-error term).
     "dialysate",
     "synovial fluid",
+    # Pericardial effusion fluid aspirated via pericardiocentesis; a genuinely
+    # assayed matrix with its own cross-validated assay. Founding example:
+    # Shenje_2019_prednisolone_pericardial.R.
+    "pericardial fluid",
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
+    # Recirculating culture medium of an in-vitro microphysiological
+    # (organ-on-a-chip) system, the perfusate that bathes the cell chambers
+    # and in which drug / metabolite concentrations are assayed. Founding
+    # example: McAleer_2019_terfenadine.R (heart:liver MPS chip).
+    "culture medium",
     "administration site",
     "not applicable"
   ),
@@ -834,6 +948,90 @@
   # design and declare placeholders. These are correct, not unnormalised.
   placeholderUnits = c("time_unit", "dose_unit", "conc_unit", "amount_unit", "vol_unit", "half_life", "none"),
 
+  # A covariateData `units` value is a unit alone, or one of these tokens
+  # for a dimensionless quantity. Ranges, scale definitions, coding
+  # conventions and provenance belong in `notes`. The set is documented in
+  # the "Units" section of inst/references/covariate-columns.md, and a test
+  # holds the two lists equal.
+  covariateUnitTokens = c(
+    "(binary)",
+    "(categorical)",
+    "(count)",
+    "(score)",
+    "(ratio)",
+    "(fraction)",
+    "(reciprocal dilution)",
+    "(unitless)",
+    "(not stated)"
+  ),
+  # Register entries whose unit is chosen per model (a drug-specific dose,
+  # a concentration the paper may report in mg/dL or mmol/L) write this in
+  # place of a unit. A model always knows its own unit, so a model's
+  # covariateData may not use it.
+  covariateUnitRegisterOnlyTokens = "(model-specific)",
+  # Words whose presence marks a `units` value as prose. The dimensionless
+  # words are here so that `score` or `count` is written as its token.
+  covariateUnitProseWords = c(
+    "the",
+    "a",
+    "an",
+    "of",
+    "and",
+    "or",
+    "as",
+    "see",
+    "not",
+    "is",
+    "are",
+    "in",
+    "on",
+    "by",
+    "to",
+    "from",
+    "for",
+    "with",
+    "at",
+    "this",
+    "that",
+    "e.g.",
+    "i.e.",
+    "eg",
+    "ie",
+    "if",
+    "when",
+    "where",
+    "which",
+    "than",
+    "equivalently",
+    "equivalent",
+    "reported",
+    "paper",
+    "source",
+    "model",
+    "scale",
+    "range",
+    "raw",
+    "canonical",
+    "note",
+    "notes",
+    "convention",
+    "unitless",
+    "dimensionless",
+    "binary",
+    "categorical",
+    "count",
+    "ratio",
+    "fraction",
+    "score",
+    "titer",
+    "titre",
+    "index",
+    "integer",
+    "unit",
+    "points",
+    "number"
+  ),
+
   # Second-order association rate constants. The library wrote these as
   # 1/(nM*h), 1/nM/hour, nM^-1 h^-1, (pmol/L)^-1 h^-1, 1/(nM h) ... all the
   # same shape. Canonical form is 1/(<concentration>*<time>), which keeps the
@@ -863,6 +1061,113 @@
   unitDefaults = list(
     mass = c(volume = "L", clearance = "L/<time>"),
     weight = c(volume = "mL/kg", clearance = "mL/kg/<time>")
+  ),
+
+  # Vocabulary of the unit slot that ends every ini() label (R/labelUnits.R).
+  # The grammar and the reasons behind each list are in the "Parameter label
+  # units" section of inst/references/parameter-names.md.
+  #
+  # The written value when the source does not give a unit.
+  labelUnitNotStated = "not stated",
+  # Dimensionless spellings. A score, a logit, a ratio and a fold-change are
+  # all "unitless"; "fraction" is kept for quantities bounded by 0 and 1.
+  labelUnitDimensionless = c("unitless", "fraction", "%"),
+  # SI prefixes accepted before a prefixable symbol ("u" for micro; ASCII
+  # only).
+  labelUnitPrefixes = c("f", "p", "n", "u", "m", "c", "d", "k", "M", "G"),
+  # Symbols that take an SI prefix.
+  labelUnitPrefixable = c(
+    "g",
+    "L",
+    "mol",
+    "M",
+    "m",
+    "s",
+    "Da",
+    "Eq",
+    "osm",
+    "IU",
+    "U",
+    "V",
+    "A",
+    "Pa",
+    "Hz",
+    "cal",
+    "J",
+    "W",
+    "Gy",
+    "Bq",
+    "Ci"
+  ),
+  # Symbols that never take a prefix. "mmHg" and "cmH2O" are whole symbols;
+  # "K" is the kelvin (absolute temperature, gas and Boltzmann constants).
+  labelUnitUnprefixable = c(
+    "min",
+    "h",
+    "day",
+    "week",
+    "month",
+    "year",
+    "mmHg",
+    "cmH2O",
+    "degC",
+    "ppm",
+    "TCID50",
+    "K"
+  ),
+  # Counted entities: a unit that counts things ("cells/uL", "copies/mL",
+  # "molecules/cell"). Singular and plural are both accepted.
+  labelUnitEntities = c(
+    "cell",
+    "cells",
+    "CFU",
+    "PFU",
+    "FFU",
+    "copy",
+    "copies",
+    "molecule",
+    "molecules",
+    "receptor",
+    "receptors",
+    "virion",
+    "virions",
+    "parasite",
+    "parasites",
+    "event",
+    "events",
+    "beat",
+    "beats",
+    "breath",
+    "breaths",
+    "particle",
+    "particles",
+    "organism",
+    "organisms",
+    "genome",
+    "genomes",
+    "vg",
+    "complex",
+    "complexes",
+    "antigen",
+    "antigens",
+    "site",
+    "sites",
+    "seizure",
+    "seizures",
+    "photon",
+    "photons",
+    "lesion",
+    "lesions",
+    "RLU",
+    # Counted entities of a culture or assay that reports a titre rather than a
+    # colony count: colour-changing units (mycoplasma), plaque-forming-unit
+    # equivalents (viral genome copies calibrated against a plaque assay) and
+    # colony equivalents (fungal burden by qPCR).
+    "ccu",
+    "CCU",
+    "PFUe",
+    "CE",
+    "count"
   )
 )
 
@@ -964,7 +1269,8 @@
         typeQualifier = current$typeQualifier %||% "",
         scope = current$scope %||% NA_character_,
         aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character()
+        example_models = current$example_models %||% character(),
+        titre = isTRUE(current$titre)
       )
     }
   }
@@ -1032,6 +1338,15 @@
       state <- "header"
       next
     }
+    # `Titre: yes` marks a dilution-titre covariate; each model using it must
+    # state the value an antibody-negative record carries
+    # (`covariateData[[...]]$negative_value`).
+    m <- regmatches(line, regexec("^- \\*\\*Titre:\\*\\*\\s*(.*)$", line))[[1]]
+    if (length(m) == 2) {
+      current$titre <- grepl("^yes\\b", tolower(trimws(m[[2]])))
+      state <- "header"
+      next
+    }
     if (grepl("^- \\*\\*Source aliases:\\*\\*", line)) {
       state <- "aliases"
       after <- sub("^- \\*\\*Source aliases:\\*\\*\\s*", "", line)
@@ -1090,8 +1405,10 @@
   if (!force && !is.null(.covariateRegisterCache$canonical)) {
     return(.covariateRegisterCache$canonical)
   }
-  entries <- .parseCovariateColumns(.covariateColumnsPath())
+  entries <- .covariateRegisterEntries(.registerData("covariateRegister"))
   .covariateRegisterCache$canonical <- entries
+  # The alias map is derived from these entries, so it goes stale with them.
+  .covariateRegisterCache$aliasMap <- NULL
   entries
 }
 
@@ -1267,7 +1584,10 @@
   if (!force && !is.null(.covariateRegisterCache$parameters)) {
     return(.covariateRegisterCache$parameters)
   }
-  entries <- .parseTypedNamesMd(.parameterNamesPath())
+  entries <- c(
+    .typedRegisterEntries(.registerData("parameterRegister")),
+    .typedRegisterEntries(.registerData("stratumLevelRegister"), "stratum-level")
+  )
   .covariateRegisterCache$parameters <- entries
   entries
 }
@@ -1276,7 +1596,10 @@
   if (!force && !is.null(.covariateRegisterCache$compartments)) {
     return(.covariateRegisterCache$compartments)
   }
-  entries <- .parseTypedNamesMd(.compartmentNamesPath())
+  entries <- c(
+    .typedRegisterEntries(.registerData("compartmentRegister"), "compartment"),
+    .typedRegisterEntries(.registerData("metaboliteSuffixRegister"), "metabolite-suffix")
+  )
   .covariateRegisterCache$compartments <- entries
   entries
 }
@@ -1291,18 +1614,640 @@
   compEntries <- .loadCanonicalCompartments()
   out$compartments <- .namesByType(compEntries, "compartment")
   out$registeredMetabolites <- .namesByType(compEntries, "metabolite-suffix")
+  out$stratumLevels <- .stratumLevels(paramEntries, names(out$canonicalCovariates), out)
+  out
+}
+
+# Named character vector stratum level -> stratifier. Register entries of Type
+# `stratum-level (<stratifier>)` take precedence over levels derived from the
+# covariate families in `stratumCovariateFamilies`. A derived token that is
+# not a lower-case identifier (`STUDY_25220_28117` -> `25220_28117`) cannot
+# be a name suffix and is dropped, as is one that is already a metabolite
+# suffix or CL component.
+.stratumLevels <- function(paramEntries, covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  explicit <- character()
+  for (e in paramEntries) {
+    if (identical(e$type, "stratum-level")) {
+      explicit[[e$name]] <- e$typeQualifier
+    }
+  }
+  # A derived token that is already a metabolite suffix or CL component
+  # (TUMTP_NPC vs the `npc` metabolite) keeps that meaning.
+  taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
+  derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
+  c(explicit, derived)
+}
+
+# Stratifier of a level token, or NA when the token is not a registered level.
+# A crossed level names one cell of two stratifiers estimated jointly
+# (`nrf_surv`: renal status x survival). Each part must be a registered level
+# and the two stratifiers must differ; the result is "<s1> x <s2>". A token
+# that is itself a single level (`ada_pos`) is read as that level first.
+.stratumOfLevel <- function(level, conv) {
+  strat <- .stratumOfSingleLevel(level, conv)
+  if (!is.na(strat)) {
+    return(strat)
+  }
+  toks <- strsplit(level, "_", fixed = TRUE)[[1]]
+  n <- length(toks)
+  for (k in seq_len(n - 1L)) {
+    s1 <- .stratumOfSingleLevel(paste(toks[1L:k], collapse = "_"), conv)
+    s2 <- .stratumOfSingleLevel(paste(toks[(k + 1L):n], collapse = "_"), conv)
+    if (!is.na(s1) && !is.na(s2) && s1 != s2) {
+      return(paste(s1, s2, sep = " x "))
+    }
+  }
+  NA_character_
+}
+
+.stratumOfSingleLevel <- function(level, conv) {
+  if (level %in% names(conv$stratumLevels)) {
+    return(conv$stratumLevels[[level]])
+  }
+  for (strat in names(conv$stratumLevelPatterns)) {
+    if (grepl(conv$stratumLevelPatterns[[strat]], level)) {
+      return(strat)
+    }
+  }
+  NA_character_
+}
+
+# TRUE when `stem` can carry a stratum suffix: a registered parameter name of
+# any Type (also with a metabolite suffix, or as the `l` / `logit` transform of
+# a registered bare or paper-named name), or a covariate effect `e_<cov>_<param>`.
+.isStratumStem <- function(stem, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (stem %in% reg || .isPkParam(stem, conv) || .isPkBareParam(stem, conv)) {
+    return(TRUE)
+  }
+  for (p in conv$transformPrefixes) {
+    if (startsWith(stem, p) && substring(stem, nchar(p) + 1L) %in% reg) {
+      return(TRUE)
+    }
+  }
+  startsWith(stem, "e_") && grepl(conv$covEffectPattern, stem)
+}
+
+# Parse a subgroup-stratified name. Returns NULL, or a list with `kind`
+# ("parameter" or "residual"), `stem`, `output` (residual only; NA otherwise),
+# `level` and `stratifier`.
+#   <stem>_<level>                   lcl_female, cl_time_max_mono, e_wt_cl_iv
+#   <err>_<output>_<level>           propSd_Cc_iv, expSd_m1_phase3
+# A name that is itself registered is never stratified (`lka_brain` is the
+# nose-to-brain rate constant, not ka in brain cancer). The longest stem wins,
+# so `lcl_time_hill_mcc` splits as `lcl_time_hill` + `mcc`. Levels may span
+# tokens (`ada_pos`, `nsclc_squam`).
+.parseStratifiedName <- function(name, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (name %in% reg) {
+    return(NULL)
+  }
+  toks <- strsplit(name, "_", fixed = TRUE)[[1]]
+  n <- length(toks)
+  if (n < 2L || any(!nzchar(toks))) {
+    return(NULL)
+  }
+  if (toks[[1L]] %in% conv$residualError) {
+    # <err>_<output>_<level>: the output takes at least one token, the
+    # level the shortest registered trailing run.
+    if (n < 3L) {
+      return(NULL)
+    }
+    for (k in seq(n, 3L)) {
+      level <- paste(toks[k:n], collapse = "_")
+      strat <- .stratumOfLevel(level, conv)
+      if (!is.na(strat)) {
+        return(list(
+          kind = "residual",
+          stem = toks[[1L]],
+          output = paste(toks[2L:(k - 1L)], collapse = "_"),
+          level = level,
+          stratifier = strat
+        ))
+      }
+    }
+    return(NULL)
+  }
+  for (k in seq(n - 1L, 1L)) {
+    stem <- paste(toks[1L:k], collapse = "_")
+    level <- paste(toks[(k + 1L):n], collapse = "_")
+    strat <- .stratumOfLevel(level, conv)
+    if (!is.na(strat) && .isStratumStem(stem, conv)) {
+      return(list(kind = "parameter", stem = stem, output = NA_character_, level = level, stratifier = strat))
+    }
+  }
+  NULL
+}
+
+# Registered parameter stems --------------------------------------------------
+#
+# A fixed-effect name is registered when it, or a leading run of its
+# `_`-separated tokens (its stem), is a canonical name in parameter-names.md.
+# The stem rule is what lets a family entry cover its members: `lkkill`
+# registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
+# written with a placeholder (`rpg0_<sub>`, `lcl_<tissue>_influx`, `kpu<n>`)
+# registers the members the placeholder admits.
+#
+# A `model-family-param` entry holds the mechanism constants that the papers of
+# one model lineage share (`k_t1_act` of the tumour-immunity models). It covers
+# exactly the names it lists: they are no stems, because `k_c` would admit any
+# `k_c_<anything>`, and other papers' names are not compared with them.
+
+# Regex for one heading token with a `<placeholder>`, or NA when the token
+# cannot be read as one. `<n>` and `<k>` stand for an index; any other
+# placeholder must follow `_` and stands for one or more name tokens. A
+# placeholder glued to letters (`f<analyte>`) would admit almost any name
+# starting with those letters, so it registers nothing.
+.parameterPlaceholderPattern <- function(token) {
+  if (!grepl("<[A-Za-z]+>", token) || grepl("[^A-Za-z0-9_<>]", token)) {
+    return(NA_character_)
+  }
+  parts <- regmatches(token, gregexpr("<[A-Za-z]+>|[^<>]+", token))[[1]]
+  out <- character(length(parts))
+  for (i in seq_along(parts)) {
+    p <- parts[[i]]
+    if (!startsWith(p, "<")) {
+      out[[i]] <- p
+    } else if (p %in% c("<n>", "<k>")) {
+      out[[i]] <- "[0-9]+"
+    } else if (i > 1L && endsWith(parts[[i - 1L]], "_")) {
+      out[[i]] <- "[A-Za-z0-9]+(_[A-Za-z0-9]+)*"
+    } else {
+      return(NA_character_)
+    }
+  }
+  paste0("^", paste(out, collapse = ""), "$")
+}
+
+# Placeholder shapes the parameter registers reserve, as regexes.
+.parameterPlaceholderPatterns <- function() {
+  .registerPlaceholderPatterns(list(
+    .registerData("parameterRegister"),
+    .registerData("stratumLevelRegister")
+  ))
+}
+
+# Everything the registration rule matches against, built once per session.
+.registeredParameterStems <- function(force = FALSE) {
+  if (!force && !is.null(.covariateRegisterCache$parameterStems)) {
+    return(.covariateRegisterCache$parameterStems)
+  }
+  entries <- .loadCanonicalParameters(force = force)
+  types <- c("log-transformed-pk", "bare-pk", "paper-named-param")
+  keep <- Filter(function(e) e$type %in% types, entries)
+  aliases <- character()
+  for (e in keep) {
+    aliases[e$aliases] <- e$name
+  }
+  out <- list(
+    names = unique(c(vapply(keep, `[[`, character(1), "name"), .nlmixr2libConventionsStatic$residualError)),
+    exact = .namesByType(entries, "model-family-param"),
+    pattern = paste0("(", .parameterPlaceholderPatterns(), ")", collapse = "|"),
+    aliases = aliases
+  )
+  # Every registered concept, canonical or alias, with its normalised spelling
+  # beside it. Cached because .parameterNearMiss() compares one name against all
+  # of them and a library-wide check asks it thousands of times.
+  out$concepts <- unique(c(out$names, names(aliases)))
+  out$normalized <- vapply(
+    out$concepts,
+    .normalizedParameterName,
+    character(1),
+    conv = .nlmixr2libConventionsStatic,
+    USE.NAMES = FALSE
+  )
+  .covariateRegisterCache$parameterStems <- out
+  out
+}
+
+# Normalised spelling of a parameter name, for comparing one name with another:
+# case folded, a `l` / `logit` / `probit` transform prefix removed, `_` dropped.
+# `L_CL`, `lcl` and `l_c_l` all normalise to "cl", so a model that reinvents a
+# registered name under different punctuation compares equal to it.
+.normalizedParameterName <- function(name, conv) {
+  out <- tolower(name)
+  # Longest prefix first: `l` is also a prefix of `logit` and `probit`, so
+  # trying it first would turn `logit_ref` into "ogitref" and compare it with
+  # nothing.
+  prefixes <- conv$transformPrefixes
+  prefixes <- prefixes[order(nchar(prefixes), decreasing = TRUE)]
+  for (p in prefixes) {
+    if (startsWith(out, p) && nchar(out) > nchar(p)) {
+      out <- substring(out, nchar(p) + 1L)
+      break
+    }
+  }
+  gsub("_", "", out, fixed = TRUE)
+}
+
+# The registered concept a name collides with, or NA: the two agree once case, a
+# transform prefix and `_` are set aside. This is what stops a model reinventing
+# a registered concept under a new spelling -- `CLrenal` for `lcl_renal`,
+# `f_max` for `Fmax`, `k_pc` for `Kpc` -- which is the drift the register exists
+# to prevent. It is deliberately independent of whether the name is
+# grandfathered or declared mechanism-local: neither is a reason to admit a
+# second spelling of a registered concept.
+#
+# Comparison is exact after normalisation, never approximate. An edit-distance
+# test was measured against the 1,120 unregistered names of the 2026-12-20
+# consolidation and was wrong far more often than right: pharmacometric names
+# are terse and systematically differ by one letter, so `lkill` matched `hill`,
+# `km_cat` matched `kcat`, `gamma_mmp` matched `gamma_MEP` and `Kpsp` matched
+# `kPgp` -- all different quantities. Precision matters more than recall here,
+# because this severity cannot be escaped.
+.parameterNearMiss <- function(name, conv, stems = .registeredParameterStems()) {
+  target <- .normalizedParameterName(name, conv)
+  if (!nzchar(target)) {
+    return(NA_character_)
+  }
+  exact <- which(stems$normalized == target)
+  if (!length(exact)) {
+    return(NA_character_)
+  }
+  hits <- stems$concepts[exact]
+  # `concepts` holds canonical names and source-alias spellings together, so a
+  # match can land on either. Prefer a canonical: only a canonical is a name a
+  # model may use, and the caller puts this value in a message that tells the
+  # reader to use it.
+  canonical <- hits[hits %in% stems$names]
+  if (length(canonical)) {
+    return(canonical[[1L]])
+  }
+  # The match landed on a source alias, so report the canonical that alias
+  # belongs to rather than the alias itself. `lK0C` matches the alias `K0C`,
+  # whose entry is `lk0`; naming `K0C` would tell the reader to use a spelling
+  # the register does not accept.
+  owner <- stems$aliases[[hits[[1L]]]]
+  if (is.null(owner) || is.na(owner)) {
+    return(NA_character_)
+  }
+  owner
+}
+
+# Short spellings of a body place and the words a parameter name uses instead.
+# "or" marks a spelling that published models use for more than one place, so
+# only the model's label() settles it. `csf`, `isf`, `ecf`, `elf`, `bbb`, `rbc`
+# and `pbmc` are the accepted short forms. `int`, `col`, `tfv` and `cm` are left
+# out because they are more often intrinsic, colistin, tenofovir and cervical.
+.abbreviatedPlaces <- c(
+  adi = "adipose",
+  adip = "adipose",
+  adp = "adipose",
+  bld = "blood",
+  bm = "bone_marrow",
+  bn = "bone",
+  bon = "bone",
+  br = "brain",
+  bra = "brain",
+  brn = "brain",
+  duo = "duodenum",
+  hea = "heart",
+  hep = "hepatic",
+  hrt = "heart",
+  ht = "heart",
+  ile = "ileum",
+  jej = "jejunum",
+  kd = "kidney",
+  ki = "kidney",
+  kid = "kidney",
+  kidn = "kidney",
+  li = "liver or large_intestine",
+  liv = "liver",
+  ln = "lymph_node",
+  lng = "lung",
+  lu = "lung",
+  lun = "lung",
+  lv = "lateral_ventricle or left_ventricle",
+  mam = "mammary",
+  mu = "muscle",
+  mus = "muscle",
+  musc = "muscle",
+  nonren = "nonrenal",
+  panc = "pancreas",
+  plac = "placenta",
+  ren = "renal",
+  sas = "subarachnoid_space",
+  si = "small_intestine",
+  ski = "skin",
+  spl = "spleen",
+  stm = "stomach",
+  sto = "stomach",
+  te = "testis",
+  thym = "thymus",
+  tum = "tumor"
+)
+
+# Single letters stand for a place only when they are fused to a volume, flow
+# or partition stem and followed by the `c` of a per-kg constant (`vbc`, `qkc`).
+.abbreviatedPlaceLetters <- c(
+  b = "blood or brain",
+  f = "fat",
+  g = "gut",
+  h = "heart or hepatic",
+  k = "kidney",
+  l = "liver or lung",
+  m = "muscle",
+  r = "rapidly_perfused or rest",
+  s = "slowly_perfused or skin"
+)
+
+# Places written in full that models have fused to a stem (`vbrain`).
+.fullPlaces <- c(
+  "adipose",
+  "blood",
+  "bone",
+  "brain",
+  "fat",
+  "gut",
+  "heart",
+  "kidney",
+  "liver",
+  "lung",
+  "muscle",
+  "plasma",
+  "skin",
+  "spleen",
+  "stomach",
+  "tumor"
+)
+
+# Stems a place follows, with the registered spelling of each.
+.placeStems <- c(
+  k = "k",
+  kt = "kt",
+  ktr = "ktr",
+  v = "v",
+  vc = "v",
+  vt = "v",
+  vol = "v",
+  q = "q",
+  cl = "cl",
+  clint = "clint",
+  kp = "kp",
+  kpu = "kpu",
+  kpuu = "kpuu",
+  p = "kp",
+  pc = "pc",
+  ps = "ps",
+  pa = "pa",
+  bpr = "bpr",
+  fv = "fvol",
+  fvol = "fvol",
+  fq = "fq",
+  fvasc = "fvasc"
+)
+
+# The place a token of a name stands for, spelled out, or NULL. `fused` is TRUE
+# for the rest of a token whose start is the stem (`bc` of `vbc`): only there is
+# a trailing `c` the mark of a per-kg constant, and only there can a place that
+# is already written in full be a fault.
+.spelledOutPlace <- function(token, stem, fused) {
+  # After `p` (`psi`, `pbc`) and `k` (`k_mu_at2`, `k_recovery_te`) one or two
+  # letters are too often something else to be read as a place.
+  readable <- !stem %in% c("p", "k") || nchar(token) > 2L
+  perKg <- if (fused) sub("c$", "", token) else token
+  for (place in unique(c(token, perKg))) {
+    if (fused && place %in% .fullPlaces) {
+      return(place)
+    }
+    if (readable && place %in% names(.abbreviatedPlaces)) {
+      return(.abbreviatedPlaces[[place]])
+    }
+  }
+  if (fused && stem %in% c("v", "q") && perKg != token && perKg %in% names(.abbreviatedPlaceLetters)) {
+    return(.abbreviatedPlaceLetters[[perKg]])
+  }
+  NULL
+}
+
+# The spelled-out form of an abbreviated parameter name, or NA when the name has
+# none of the three shapes models have drifted into:
+#
+#   v_bm, kpu_br       a place stem, then a short place as one of its tokens
+#   qbr, vbc, vbrain   a place fused to its stem
+#   lka2               a depot told apart by a number
+#
+# This recognises spellings, not meanings: "or" in the answer means that the
+# label decides. With `registered = FALSE` a name that is itself a heading in
+# parameter-names.md is a ruling and is not reported, which is what keeps
+# `lvp2` and `ld1` valid; the check of the register's own headings passes TRUE.
+.spelledOutParameterName <- function(name, stems = .registeredParameterStems(), registered = FALSE) {
+  parts <- regmatches(tolower(name), regexec("^(logit|probit|l)?(.+)$", tolower(name)))[[1]]
+  prefix <- parts[[2]]
+  bare <- parts[[3]]
+  if (!registered && any(c(name, substring(name, nchar(prefix) + 1L)) %in% c(stems$names, stems$exact))) {
+    return(NA_character_)
+  }
+  numbered <- regmatches(bare, regexec("^ka([0-9]+)((_.+)?)$", bare))[[1]]
+  if (length(numbered)) {
+    return(paste0(prefix, "ka_depot", numbered[[2]], numbered[[3]]))
+  }
+  toks <- strsplit(bare, "_", fixed = TRUE)[[1]]
+  first <- toks[[1]]
+  rest <- toks[-1L]
+  if (first %in% names(.placeStems) && length(rest)) {
+    places <- lapply(rest, .spelledOutPlace, stem = first, fused = FALSE)
+    short <- !vapply(places, is.null, logical(1))
+    if (!any(short)) {
+      return(NA_character_)
+    }
+    rest[short] <- unlist(places[short])
+    return(.joinPlaceName(prefix, first, rest))
+  }
+  # Longest stem first, so that `kpubr` is read as `kpu` + `br`.
+  # The rate constants are left out: `kte` or `kmu` is a name of its own.
+  fusedStems <- Filter(function(s) startsWith(first, s) && first != s, setdiff(names(.placeStems), c("k", "kt", "ktr")))
+  for (s in fusedStems[order(nchar(fusedStems), decreasing = TRUE)]) {
+    place <- .spelledOutPlace(substring(first, nchar(s) + 1L), stem = s, fused = TRUE)
+    if (!is.null(place)) {
+      return(.joinPlaceName(prefix, s, c(place, rest)))
+    }
+  }
+  NA_character_
+}
+
+# `<prefix><stem>_<tokens>`, written once per alternative when a token is
+# ambiguous ("v_blood or v_brain").
+.joinPlaceName <- function(prefix, stem, tokens) {
+  choices <- strsplit(tokens, " or ", fixed = TRUE)
+  grid <- do.call(expand.grid, c(choices, stringsAsFactors = FALSE))
+  paste(
+    paste0(prefix, .placeStems[[stem]], "_", do.call(paste, c(unname(grid), sep = "_"))),
+    collapse = " or "
+  )
+}
+
+# What a model declares its own mechanism contributes, from its meta. The two
+# declaration forms are the ones `paper_specific_compartments` already uses for
+# compartment names, which 1,238 models are written against, so parameters take
+# the same idiom rather than a second one beside it:
+#
+#   paper_specific_parameters <- c("name1", "name2", ...)
+#     a literal vector of parameter names
+#
+#   paper_specific_parameter_pattern <- "^g_"
+#     one or more regexes matched against the name
+#
+# A mechanistic model carries constants specific to one publication -- 128
+# ion-channel conductances and gating constants in the O'Hara-Rudy ventricular
+# action potential, say -- which no other model will reuse. Registering those as
+# canonical library vocabulary fills the register with names nobody searches.
+# Declaring them puts the claim in the model's own file, where a reviewer sees
+# it, instead of in an allowlist regenerated at merge time.
+#
+# A loose regex here cannot admit a synonym of a registered concept, because
+# .parameterNearMiss() is checked first and a declaration never lowers it. That
+# independence is what makes the regex form safe to offer.
+.paperSpecificParameterMatcher <- function(ui) {
+  meta <- tryCatch(as.list(ui$meta), error = function(e) list())
+  names_decl <- meta$paper_specific_parameters %||% character()
+  re_decl <- meta$paper_specific_parameter_pattern %||% character()
+  if (!is.character(names_decl)) {
+    names_decl <- character()
+  }
+  if (!is.character(re_decl)) {
+    re_decl <- character()
+  }
+  names_decl <- names_decl[nzchar(names_decl)]
+  re_decl <- re_decl[nzchar(re_decl)]
+  if (!length(names_decl) && !length(re_decl)) {
+    return(NULL)
+  }
+  list(names = names_decl, patterns = re_decl)
+}
+
+# TRUE when the model declared this name, by name or by pattern.
+.isPaperSpecificParameter <- function(name, matcher) {
+  if (is.null(matcher)) {
+    return(FALSE)
+  }
+  if (length(matcher$names) && name %in% matcher$names) {
+    return(TRUE)
+  }
+  if (
+    length(matcher$patterns) &&
+      any(vapply(matcher$patterns, function(p) grepl(p, name), logical(1)))
+  ) {
+    return(TRUE)
+  }
+  FALSE
+}
+
+# TRUE when `stem` is itself a registered name: listed, admitted by a
+# placeholder heading, or the `l` / `logit` / `probit` transform of either.
+.isRegisteredStem <- function(stem, stems, conv) {
+  if (stem %in% stems$names || grepl(stems$pattern, stem, perl = TRUE)) {
+    return(TRUE)
+  }
+  for (p in conv$transformPrefixes) {
+    if (startsWith(stem, p) && nchar(stem) > nchar(p)) {
+      rest <- substring(stem, nchar(p) + 1L)
+      if (rest %in% stems$names || grepl(stems$pattern, rest, perl = TRUE)) {
+        return(TRUE)
+      }
+    }
+  }
+  FALSE
+}
+
+# TRUE when a fixed-effect name is covered by parameter-names.md: a registered
+# name, a member of a registered family (its stem is registered), a name of a
+# model lineage, or a covariate effect `e_<cov>_<param>`.
+.isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {
+  if (name %in% stems$exact || .isRegisteredStem(name, stems, conv)) {
+    return(TRUE)
+  }
+  if (startsWith(name, "e_") && grepl(conv$covEffectPattern, name)) {
+    return(TRUE)
+  }
+  # Stratum-suffixed (`lcl_female`) and metabolite-suffixed (`lcl_m1`) names
+  # need no parser of their own here: their stem is registered.
+  toks <- strsplit(name, "_", fixed = TRUE)[[1]]
+  if (length(toks) < 2L || any(!nzchar(toks))) {
+    return(FALSE)
+  }
+  for (k in seq_len(length(toks) - 1L)) {
+    if (.isRegisteredStem(paste(toks[seq_len(k)], collapse = "_"), stems, conv)) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
+# Canonical name whose source aliases include `name` or its untransformed
+# form (`lbl` -> `BL` -> `lrbase`), case-insensitively; NA when none does.
+.parameterAliasCanonical <- function(name, conv, stems = .registeredParameterStems()) {
+  cand <- name
+  for (p in conv$transformPrefixes) {
+    if (startsWith(name, p) && nchar(name) > nchar(p)) cand <- c(cand, substring(name, nchar(p) + 1L))
+  }
+  hit <- match(tolower(cand), tolower(names(stems$aliases)))
+  hit <- hit[!is.na(hit)]
+  if (!length(hit)) {
+    return(NA_character_)
+  }
+  unname(stems$aliases[[hit[[1L]]]])
+}
+
+.unregisteredParameterNamesPath <- function() {
+  p <- system.file("references", "unregistered-parameter-names.txt", package = "nlmixr2lib")
+  if (nzchar(p)) {
+    return(p)
+  }
+  stop(
+    "Could not locate inst/references/unregistered-parameter-names.txt in the ",
+    "nlmixr2lib package. Check the installation.",
+    call. = FALSE
+  )
+}
+
+# Fixed-effect names that shipped before the registration rule existed. One
+# name per line; `#` starts a comment.
+.readUnregisteredParameterNames <- function(path = .unregisteredParameterNamesPath()) {
+  x <- trimws(sub("#.*$", "", readLines(path, warn = FALSE)))
+  x[nzchar(x)]
+}
+
+.loadUnregisteredParameterNames <- function(force = FALSE) {
+  if (!force && !is.null(.covariateRegisterCache$unregisteredParameterNames)) {
+    return(.covariateRegisterCache$unregisteredParameterNames)
+  }
+  out <- .readUnregisteredParameterNames()
+  .covariateRegisterCache$unregisteredParameterNames <- out
   out
 }
 
 .nlmixr2libCovariateAliasMap <- function() {
   conv <- .loadCanonicalCovariates()
-  out <- character()
-  for (canon in names(conv)) {
-    for (a in conv[[canon]]$aliases) {
-      out[a] <- canon
-    }
+  # Memoised beside the register it is derived from: the checker asks for it
+  # once per model and once per covariate-effect parameter, and building it
+  # was most of the per-model time in buildModelDb().
+  if (is.null(.covariateRegisterCache$aliasMap)) {
+    .covariateRegisterCache$aliasMap <- .buildCovariateAliasMap(conv)
   }
-  out
+  .covariateRegisterCache$aliasMap
+}
+
+# Named character vector alias -> canonical name. An alias listed under more
+# than one canonical maps to the one written last in the register, and keeps
+# the position of its first appearance.
+.buildCovariateAliasMap <- function(conv) {
+  aliases <- unlist(lapply(conv, `[[`, "aliases"), use.names = FALSE)
+  canons <- rep(names(conv), lengths(lapply(conv, `[[`, "aliases")))
+  if (length(aliases) == 0L) {
+    return(character())
+  }
+  keys <- unique(aliases)
+  lastIdx <- length(aliases) + 1L - match(keys, rev(aliases))
+  stats::setNames(canons[lastIdx], keys)
 }
 
 # Return TRUE when `name` is a canonical log-transformed PK parameter or
@@ -1346,6 +2291,7 @@
 #   - target species in physiologic compartments via conv$targetLocationRegex
 #   - intracellular red-cell analyte pools via conv$rbcCompartmentRegex
 #   - method-of-lines diffusion slabs via conv$slabCompartmentRegex
+#   - vessel-branching generations via conv$vascularGenerationRegex
 #   - metabolite-suffixed compartments: <canonical>_<metab>
 .matchesCompartment <- function(name, conv) {
   if (name %in% conv$compartments) {
@@ -1381,6 +2327,12 @@
   if (
     !is.null(conv$slabCompartmentRegex) &&
       grepl(conv$slabCompartmentRegex, name)
+  ) {
+    return(TRUE)
+  }
+  if (
+    !is.null(conv$vascularGenerationRegex) &&
+      grepl(conv$vascularGenerationRegex, name)
   ) {
     return(TRUE)
   }
@@ -1439,6 +2391,15 @@
   FALSE
 }
 
+# TRUE when `name` ends with `_<token>` for a body-weight-dependent-exponent
+# shape token (`_bdecoef`, `_bdeexp`).
+.endsWithBdeToken <- function(name, conv) {
+  for (tok in conv$bdeShapeTokens) {
+    if (endsWith(name, paste0("_", tok))) return(TRUE)
+  }
+  FALSE
+}
+
 # TRUE when `name` ends with `_<param>` for any bare PK parameter.
 # Used to detect shared-exponent covariate effects like e_wt_cl_q.
 .endsWithBarePkParam <- function(name, conv) {
@@ -1453,6 +2414,10 @@
 #   "metabolite" - matches e_<cov>_<param>_<metab>
 #   "shared"     - matches e_<cov>_<param>_<param2> (shared exponent)
 #   "component"  - matches e_<cov>_<param>_<component> (multi-CL arm)
+#   "bde"        - matches e_<cov>_<param>_bdecoef / _bdeexp (coefficient
+#                  or power of a body-weight-dependent exponent)
+#   "stratum"    - matches e_<cov>_<param>_<level> for a registered stratum
+#                  level (one estimate of the effect per subgroup)
 #   "unknown"    - has a third-token suffix that doesn't match any
 #                  registered category
 .classifyCovEffect <- function(name, conv) {
@@ -1462,22 +2427,28 @@
   if (!grepl(conv$covEffectPattern, name)) {
     return(NA_character_)
   }
+  # A single `<cov>_<param>` pair after the leading `e_` has no third-token
+  # suffix. Test this first: its final token is itself a bare PK parameter,
+  # so the suffix checks below would otherwise call it "shared".
+  rest <- substr(name, 3, nchar(name))
+  parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
+  if (length(parts) == 2) {
+    return("two_token")
+  }
   if (.endsWithMetabolite(name, conv)) {
     return("metabolite")
   }
   if (.endsWithClComponent(name, conv)) {
     return("component")
   }
+  if (.endsWithBdeToken(name, conv)) {
+    return("bde")
+  }
   if (.endsWithBarePkParam(name, conv)) {
     return("shared")
   }
-  # Strip the leading `e_` and check whether the rest is a single
-  # `<cov>_<param>` pair (no third-token suffix). If yes, two_token;
-  # otherwise the name has an unrecognized trailing suffix.
-  rest <- substr(name, 3, nchar(name))
-  parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
-  if (length(parts) == 2) {
-    return("two_token")
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratum")
   }
   "unknown"
 }

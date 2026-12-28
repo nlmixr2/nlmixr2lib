@@ -125,8 +125,8 @@ approximate baseline demographics from Lowe 2009 Table 2:
    cell). Bodyweight 70 kg (reference), baseline IgE 365 ng/mL
    (reference).
 
-Subject counts are deliberately small to keep the pkgdown vignette
-render time under the 5-minute budget; users running their own
+Subject counts are deliberately small to keep the vignette
+render time under 5 minutes; users running their own
 analyses can scale `n_per_cohort` up.
 
 ```{r cohort}
@@ -157,7 +157,7 @@ be_doses <- be_subjects |>
   mutate(evid = 1, amt = 150, cmt = "depot")
 be_obs <- be_subjects |>
   tidyr::crossing(time = be_obs_times) |>
-  mutate(evid = 0, amt = NA_real_, cmt = "Cc")
+  mutate(evid = 0, amt = NA_real_, cmt = "central", dvid = 1L)
 be_events <- bind_rows(be_doses, be_obs) |>
   arrange(id, time, desc(evid))
 
@@ -179,13 +179,13 @@ ph3_doses <- ph3_subjects |>
   mutate(evid = 1, amt = 300, cmt = "depot")
 ph3_obs <- ph3_subjects |>
   tidyr::crossing(time = ph3_obs_times) |>
-  mutate(evid = 0, amt = NA_real_, cmt = "Cc")
+  mutate(evid = 0, amt = NA_real_, cmt = "central", dvid = 1L)
 ph3_events <- bind_rows(ph3_doses, ph3_obs) |>
   arrange(id, time, desc(evid))
 
 # Merge.
 events <- bind_rows(be_events, ph3_events) |>
-  select(id, time, evid, amt, cmt, WT, IGE, cohort)
+  select(id, time, evid, amt, cmt, dvid, WT, IGE, cohort)
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```
@@ -456,7 +456,7 @@ reproduced.
   layer.
 - **Cohort size for the vignette.** 30 subjects per cohort is below
   the 1781 + 152 = 1933 of the source dataset; this is a deliberate
-  trade-off to keep the pkgdown render time under the 5-minute gate.
+  trade-off to keep the render time under 5 minutes.
   Users can scale `n_per_cohort` up in their own analyses.
 
 # Reproducibility

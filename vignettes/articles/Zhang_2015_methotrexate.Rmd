@@ -459,10 +459,11 @@ knitr::kable(dn, digits = 6,
 spread <- 100 * (max(dn$`Median dose-normalized AUCinf`) / min(dn$`Median dose-normalized AUCinf`) - 1)
 
 # The three arms draw independent cohorts, so this spread carries cohort noise
-# as well as numerical error. Realised 0.018% on this cohort; 1% leaves ample
-# headroom for the draw while still breaking on any genuine dose-dependency
-# (which would show up as a spread of tens of percent).
-stopifnot(spread < 1)
+# as well as numerical error: each arm median moves by about 1% with the draw
+# (8.5% IIV on CL1 plus the covariate spread), and over 21 seeds the spread
+# ranged 0.16-3.29%. 5% covers that while still breaking on any genuine
+# dose-dependency (which would show up as a spread of tens of percent).
+stopifnot(spread < 5)
 ```
 
 ## Closed-form gate 3 -- terminal half-life against the model's own eigenvalue

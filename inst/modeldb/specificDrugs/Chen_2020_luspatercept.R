@@ -1,15 +1,17 @@
 Chen_2020_luspatercept <- function() {
   description <- "One-compartment population PK model for luspatercept (activin receptor type IIB / IgG1 Fc-fusion) in adults with anemia due to myelodysplastic syndromes (Chen 2020), with first-order subcutaneous absorption, first-order linear elimination parameterised in CL/F and V1/F, body weight + age + baseline albumin power covariates on CL/F, and body weight + baseline albumin power covariates on V1/F."
-  reference <- "Chen N, Kassir N, Laadem A, Giuseppi AC, Shetty JK, Maxwell SE, Sriraman P, Ritland S, Linde PG, Budda B, Reynolds J, Ramji P, Palmisano M, Zhou S. Population Pharmacokinetics and Exposure-Response of Luspatercept, an Erythroid Maturation Agent, in Anemic Patients With Myelodysplastic Syndromes. CPT Pharmacometrics Syst Pharmacol. 2020 Oct;9(10):395-404. doi:10.1002/psp4.12515"
+  reference <- "Chen N, Kassir N, Laadem A, Maxwell SE, Sriraman P, Giuseppi AC, Ritland S, Linde PG, Budda B, Reynolds JG, Zhou S, Palmisano M. Population Pharmacokinetics and Exposure-Response of Luspatercept, an Erythroid Maturation Agent, in Anemic Patients With Myelodysplastic Syndromes. CPT Pharmacometrics Syst Pharmacol. 2020;9(7):395-404. doi:10.1002/psp4.12521"
   vignette <- "Chen_2020_luspatercept"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. Derived mechanically; verified = FALSE means it has
-  # NOT been checked against the source paper.
+  # biological matrix. Luspatercept was assayed in SERUM by a validated ELISA
+  # (Methods, 'Population PK analysis': 'A fully validated enzyme-linked
+  # immunosorbent assay was used to quantify luspatercept concentration in
+  # serum'), hence specimen = 'serum' rather than 'plasma'.
   compartmentData <- list(
-    depot = list(analyte = "luspatercept", units = "mg", specimen = "administration site", verified = FALSE),
-    central = list(analyte = "luspatercept", units = "mg", specimen = "plasma", verified = FALSE)
+    depot = list(analyte = "luspatercept", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "luspatercept", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
@@ -58,8 +60,8 @@ Chen_2020_luspatercept <- function() {
   ini({
     # Structural PK parameters - Chen 2020 Table 2 final-model NONMEM
     # estimates. Reference subject: 70 kg, 72 years, 44 g/L baseline albumin.
-    lcl <- log(0.469); label("Apparent clearance CL/F (L/day) at reference covariates")        # Chen 2020 Table 2: CL/F = 0.469 L/day
-    lvc <- log(9.22);  label("Apparent central volume V1/F (L) at reference covariates")       # Chen 2020 Table 2: V1/F = 9.22 L
+    lcl <- log(0.469); label("Apparent clearance CL/F at reference covariates (L/day)")        # Chen 2020 Table 2: CL/F = 0.469 L/day
+    lvc <- log(9.22);  label("Apparent central volume V1/F at reference covariates (L)")       # Chen 2020 Table 2: V1/F = 9.22 L
     lka <- log(0.456); label("Absorption rate Ka (1/day)")                                     # Chen 2020 Table 2: Ka = 0.456 1/day
 
     # Covariate exponents - Chen 2020 Table 2 and the final-model covariate

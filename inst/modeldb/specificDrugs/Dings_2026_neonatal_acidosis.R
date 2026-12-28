@@ -28,7 +28,7 @@ Dings_2026_neonatal_acidosis <- function() {
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(
-    DUR_MAP_BELOW_PRESURG = list(
+    DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG = list(
       description = "Cumulative minutes for which maternal MAP stayed below her own pre-surgery MAP, from antihypotensive treatment until umbilical-cord clamping",
       units = "min",
       type = "continuous",
@@ -46,10 +46,10 @@ Dings_2026_neonatal_acidosis <- function() {
     ),
     SPINAL_BLOCK = list(
       description = "Highest anaesthetised dermatome of the maternal spinal block, as a thoracic segment number (5 = T5)",
-      units = "thoracic segment number",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear per-segment terms, POSITIVE in both Table A2 (+0.00534 pH per segment) and Table A3 (+0.3 mmol/L base excess per segment). Because a LOWER segment number is an anatomically HIGHER, more extensive block, a positive coefficient means a higher block predicts WORSE neonatal acid-base status - consistent with the negative power exponent on the anaesthesia blood-pressure effect in the companion maternal model. NOTE: the Section 3.3 prose describes both of these as decreases, which contradicts the signs printed in Tables A2 / A3; the tables are authoritative (see vignette Errata). Cohort means 5.79 (C/T) and 5.02 (ephedrine).",
+      notes = "Linear per-segment terms, POSITIVE in both Table A2 (+0.00534 pH per segment) and Table A3 (+0.3 mmol/L base excess per segment). Because a LOWER segment number is an anatomically HIGHER, more extensive block, a positive coefficient means a higher block predicts WORSE neonatal acid-base status - consistent with the negative power exponent on the anaesthesia blood-pressure effect in the companion maternal model. NOTE: the Section 3.3 prose describes both of these as decreases, which contradicts the signs printed in Tables A2 / A3; the tables are authoritative (see vignette Errata). Cohort means 5.79 (C/T) and 5.02 (ephedrine). Units: thoracic segment number.",
       source_name = "Spinal block height"
     ),
     TRT_CAFEDRINE_THEODRENALINE = list(
@@ -131,6 +131,11 @@ Dings_2026_neonatal_acidosis <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "e_dur_mean_arterial_pressure_below_presurg_be",
+    "e_dur_mean_arterial_pressure_below_presurg_ph"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 243L,
@@ -154,22 +159,22 @@ Dings_2026_neonatal_acidosis <- function() {
     # scale of each predictor and are NOT log-transformed: several are
     # negative, and these are linear-regression slopes rather than
     # strictly-positive structural parameters.
-    ph_ua_int <- 7.52; label("Umbilical-arterial pH intercept")                                          # Table A2 Intercept, RSE 1.31%, t = 76.6
-    e_dur_map_below_presurg_ph <- -0.00177; label("pH change per minute of maternal MAP below pre-surgery MAP")  # Table A2, RSE 36.2%, p = 0.00613
-    e_ega_ph <- -0.000822; label("pH change per additional day of pregnancy duration")                   # Table A2 "Pregnancy duration", RSE 45.7%, p = 0.0298
-    e_spinal_block_ph <- 0.00534; label("pH change per additional spinal segment number")                # Table A2, RSE 46.1%, p = 0.0309
+    ph_ua_int <- 7.52; label("Umbilical-arterial pH intercept (unitless)")                                          # Table A2 Intercept, RSE 1.31%, t = 76.6
+    e_dur_mean_arterial_pressure_below_presurg_ph <- -0.00177; label("pH change per minute of maternal MAP below pre-surgery MAP (1/min)")  # Table A2, RSE 36.2%, p = 0.00613
+    e_ega_ph <- -0.000822; label("pH change per additional day of pregnancy duration (1/day)")                   # Table A2 "Pregnancy duration", RSE 45.7%, p = 0.0298
+    e_spinal_block_ph <- 0.00534; label("pH change per additional spinal segment number (unitless)")                # Table A2, RSE 46.1%, p = 0.0309
 
     # ---- Umbilical-arterial base excess (Table A3) ----------------------
     # Reference for both treatment indicators is UNTREATED.
     be_ua_int <- -2.09; label("Umbilical-arterial base excess intercept (mmol/L)")                       # Table A3 Intercept, RSE 75.6%, p = 0.188 (not significant)
     e_trt_cafedrine_theodrenaline_be <- 3.26; label("Base-excess change for maternal C/T vs untreated (mmol/L)")   # Table A3 "Treatment with C/T", RSE 23.8%, p < 0.001
     e_trt_ephedrine_be <- 2.64; label("Base-excess change for maternal ephedrine vs untreated (mmol/L)")           # Table A3 "Treatment with E", RSE 29.7%, p < 0.001
-    e_dur_map_below_presurg_be <- -0.105; label("Base-excess change per minute of maternal MAP below pre-surgery MAP (mmol/L/min)")  # Table A3, RSE 24.6%, p < 0.001
+    e_dur_mean_arterial_pressure_below_presurg_be <- -0.105; label("Base-excess change per minute of maternal MAP below pre-surgery MAP (mmol/L/min)")  # Table A3, RSE 24.6%, p < 0.001
     e_spinal_block_be <- 0.3; label("Base-excess change per additional spinal segment number (mmol/L)")            # Table A3, RSE 30.7%, p = 0.00134
     e_dose_bupivacaine_mg_be <- -0.186; label("Base-excess change per mg maternal bupivacaine (mmol/L/mg)")        # Table A3 "Bupivacaine amount", RSE 35.5%, p = 0.00536
     e_wt_be <- 0.0176; label("Base-excess change per kg maternal body weight (mmol/L/kg)")                         # Table A3 "Weight (mother)", RSE 41.6%, p = 0.0171
-    e_maxhr_kpd_be <- -0.0256; label("Base-excess change per beat/min of the maternal K/PD MAXHR (mmol/L/bpm)")    # Table A3 "Model parameter MAXHR", RSE 42.6%, p = 0.0202
-    e_kel_kpd_be <- -1.74; label("Base-excess change per 1/min of the maternal K/PD kel (mmol/L per 1/min)")       # Table A3 "Model parameter kel", RSE 47.6%, p = 0.0368
+    e_maxhr_kpd_be <- -0.0256; label("Base-excess change per beat/min of the maternal K/PD MAXHR (mmol/L/beats/min)")    # Table A3 "Model parameter MAXHR", RSE 42.6%, p = 0.0202
+    e_kel_kpd_be <- -1.74; label("Base-excess change per 1/min of the maternal K/PD kel (mmol/L/(1/min))")       # Table A3 "Model parameter kel", RSE 47.6%, p = 0.0368
 
     # ---- Umbilical-arterial lactate (Table A4) --------------------------
     # Here the ephedrine reference pools C/T with untreated (Section 3.3),
@@ -187,9 +192,9 @@ Dings_2026_neonatal_acidosis <- function() {
     # Errata. Do NOT substitute an invented value; a user needing
     # predictive intervals must refit or obtain the residual SE from the
     # authors.
-    addSd_ph_ua <- fixed(0); label("Additive residual SD for umbilical-arterial pH (not reported in the source)")
-    addSd_be_ua <- fixed(0); label("Additive residual SD for umbilical-arterial base excess (not reported in the source)")
-    addSd_lactate_ua <- fixed(0); label("Additive residual SD for umbilical-arterial lactate (not reported in the source)")
+    addSd_ph_ua <- fixed(0); label("Additive residual SD for umbilical-arterial pH; not reported in the source (unitless)")
+    addSd_be_ua <- fixed(0); label("Additive residual SD for umbilical-arterial base excess; not reported in the source (mmol/L)")
+    addSd_lactate_ua <- fixed(0); label("Additive residual SD for umbilical-arterial lactate; not reported in the source (not stated)")
   })
 
   model({
@@ -200,7 +205,7 @@ Dings_2026_neonatal_acidosis <- function() {
 
     # Umbilical-arterial pH (Table A2).
     ph_ua <- ph_ua_int +
-      e_dur_map_below_presurg_ph * DUR_MAP_BELOW_PRESURG +
+      e_dur_mean_arterial_pressure_below_presurg_ph * DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG +
       e_ega_ph * preg_days +
       e_spinal_block_ph * SPINAL_BLOCK
 
@@ -209,7 +214,7 @@ Dings_2026_neonatal_acidosis <- function() {
     be_ua <- be_ua_int +
       e_trt_cafedrine_theodrenaline_be * TRT_CAFEDRINE_THEODRENALINE +
       e_trt_ephedrine_be * TRT_EPHEDRINE +
-      e_dur_map_below_presurg_be * DUR_MAP_BELOW_PRESURG +
+      e_dur_mean_arterial_pressure_below_presurg_be * DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG +
       e_spinal_block_be * SPINAL_BLOCK +
       e_dose_bupivacaine_mg_be * DOSE_BUPIVACAINE_MG +
       e_wt_be * WT +

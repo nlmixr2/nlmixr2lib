@@ -29,12 +29,11 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     sep = " "
   )
   reference <- paste(
-    "Boivin-Champeaux C, Schmidt S, Balsitis S, Johansson Azeredo F,",
-    "Feigelman JS.",
-    "A Quantitative Systems Pharmacology (QSP) Model of Acute",
-    "Hepatitis B Virus Infection: Mechanistic Insights and Foundations",
-    "for Future Extensions.",
-    "CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70172.",
+    "Boivin-Champeaux C, Schmidt S, Balsitis S, Johansson Azeredo F, Feigelman",
+    "JS. A",
+    "Quantitative Systems Pharmacology (QSP) Model of Acute Hepatitis B Virus",
+    "Infection: Mechanistic Insights and Foundations for Future Extensions.",
+    "CPT Pharmacometrics Syst Pharmacol. 2026;15(2):e70172.",
     "doi:10.1002/psp4.70172.",
     "Model equations from Supplementary Material 2 (Eq. S1-S89);",
     "parameter values, initial conditions and the repeated-assignment",
@@ -152,6 +151,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     "IL2_LN",
     "IL10_LN"
   )
+  paper_specific_parameters <- c("n_pb")
 
   # Issue #482: what each ODE state holds, in what units, in what matrix.
   # Every entry is transcribed from SM3 Table S4 (Initial conditions for
@@ -444,32 +444,32 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
 
     # ---- Compartment volumes (T4, Volumes) ------------------------------
-    V_LV <- 1500 ; label("Liver volume (mL)")                                                  # T4 V_LV
-    V_PL <- 3000 ; label("Plasma volume (mL)")                                                 # T4 V_PL
-    V_LN <- 730  ; label("Lymph node volume (mL)")                                             # T4 V_LN
+    v_liver <- 1500 ; label("Liver volume (mL)")                                                  # T4 V_LV
+    v_plasma <- 3000 ; label("Plasma volume (mL)")                                                 # T4 V_PL
+    v_lnode <- 730  ; label("Lymph node volume (mL)")                                             # T4 V_LN
 
     # ---- Inoculum (SM1 section 1) ---------------------------------------
     # Not one of the paper's 319 parameters; exposed so the uninfected
     # baseline (HBV0 = 0) and the acute infection (HBV0 = 0.333) are the
     # same model with one parameter changed.
-    HBV0 <- 0.333 ; label("Initial plasma HBV inoculum (virion/mL); 1000 copies / 3000 mL")     # SM1 section 1
+    hbv0 <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
 
     # =====================================================================
     # Synthesis, proliferation, recruitment & activation rate constants (T3)
     # =====================================================================
-    kprol_Hep          <- 0.8        ; label("Proliferation rate of uninfected hepatocytes (1/day)")                     # T3
-    kprol_iHep         <- 0.001      ; label("Proliferation rate of infected hepatocytes (1/day)")                       # T3
-    kprol_KC           <- 0.0265     ; label("Proliferation rate of Kupffer cells in liver (1/day)")                     # T3
-    kprol_CD8_LN       <- 0.55       ; label("Proliferation rate of primed CD8 in lymph (1/day)")                        # T3
-    kprol_CD8_LV       <- 0.45       ; label("Proliferation rate of effector CD8 in liver (1/day)")                      # T3
-    kprol_Th1          <- 0.4        ; label("Proliferation rate of Th1 in lymph and liver (1/day)")                     # T3
-    kprol_Th2          <- 0.4        ; label("Proliferation rate of Th2 in lymph and liver (1/day)")                     # T3
-    kprol_Treg         <- 0.7        ; label("Proliferation rate of Treg in lymph and liver (1/day)")                    # T3
-    kprol_TFH          <- 1.4e-3     ; label("Proliferation rate of TFH in lymph (1/day)")                               # T3
-    kprol_PB           <- 0.3333     ; label("Proliferation rate of plasmablasts (1/day)")                               # T3
+    kprol_hep          <- 0.8        ; label("Proliferation rate of uninfected hepatocytes (1/day)")                     # T3
+    kprol_ihep         <- 0.001      ; label("Proliferation rate of infected hepatocytes (1/day)")                       # T3
+    kprol_kc           <- 0.0265     ; label("Proliferation rate of Kupffer cells in liver (1/day)")                     # T3
+    kprol_cd8_ln       <- 0.55       ; label("Proliferation rate of primed CD8 in lymph (1/day)")                        # T3
+    kprol_cd8_lv       <- 0.45       ; label("Proliferation rate of effector CD8 in liver (1/day)")                      # T3
+    kprol_th1          <- 0.4        ; label("Proliferation rate of Th1 in lymph and liver (1/day)")                     # T3
+    kprol_th2          <- 0.4        ; label("Proliferation rate of Th2 in lymph and liver (1/day)")                     # T3
+    kprol_treg         <- 0.7        ; label("Proliferation rate of Treg in lymph and liver (1/day)")                    # T3
+    kprol_tfh          <- 1.4e-3     ; label("Proliferation rate of TFH in lymph (1/day)")                               # T3
+    kprol_pb           <- 0.3333     ; label("Proliferation rate of plasmablasts (1/day)")                               # T3
     ksyn_HBV_cccDNA    <- 1e3        ; label("Synthesis rate of HBV from cccDNA-containing hepatocytes (virion/cell/day)")  # T3
-    ksyn_SVP_cccDNA    <- 1e5        ; label("Synthesis rate of SVP from cccDNA-containing hepatocytes (item/cell/day)")    # T3
-    ksyn_SVP_iDNA      <- 359        ; label("Synthesis rate of SVP from iDNA-containing hepatocytes (item/cell/day)")      # T3
+    ksyn_SVP_cccDNA    <- 1e5        ; label("Synthesis rate of SVP from cccDNA-containing hepatocytes; item (count/cell/day)")    # T3
+    ksyn_SVP_iDNA      <- 359        ; label("Synthesis rate of SVP from iDNA-containing hepatocytes; item (count/cell/day)")      # T3
     ksyn_HBeAg_cccDNA  <- 1e-4       ; label("Synthesis rate of HBeAg from cccDNA-containing hepatocytes (IU/cell/day)")    # T3
     ksyn_HBcAg_cccDNA  <- 617        ; label("Synthesis rate of HBcAg from cccDNA-containing hepatocytes (molecule/cell/day)")  # T3
     ksyn_ALT           <- 4.1114e-8  ; label("ALT released per lysed hepatocyte (IU/cell)")                              # T3
@@ -479,13 +479,13 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     ksyn_CD8           <- 1e5        ; label("Synthesis rate of naive CD8 cells (cell/mL/day)")                          # T3
     ksyn_CD4           <- 1.8e5      ; label("Synthesis rate of naive CD4 cells (cell/mL/day)")                          # T3
     ksyn_Bcell         <- 3e3        ; label("Synthesis rate of naive B cells (cell/mL/day)")                            # T3
-    kdiff_CD8_LN       <- 1.2e-3     ; label("Differentiation rate of naive CD8 to primed CD8 in lymph (1/day)")         # T3
-    kdiff_Th1_LN       <- 3e-4       ; label("Differentiation rate of naive CD4 to primed Th1 in lymph (1/day)")         # T3
-    kdiff_Th2_LN       <- 1e-4       ; label("Differentiation rate of naive CD4 to primed Th2 in lymph (1/day)")         # T3
-    kdiff_Treg_LN      <- 2.9e-4     ; label("Differentiation rate of naive CD4 to primed Treg in lymph (1/day)")        # T3
-    kdiff_TFH_LN       <- 0.05       ; label("Differentiation rate of naive CD4 to TFH in lymph (1/day)")                # T3
-    krec_DC            <- 0.1        ; label("T cell recruitment by DC in the lymph (cell/cell/day)")                    # T3
-    kmature_NK_LV      <- 0.25       ; label("Maturation rate of NK cells in liver (1/day)")                             # T3
+    kdiff_cd8_ln       <- 1.2e-3     ; label("Differentiation rate of naive CD8 to primed CD8 in lymph (1/day)")         # T3
+    kdiff_th1_ln       <- 3e-4       ; label("Differentiation rate of naive CD4 to primed Th1 in lymph (1/day)")         # T3
+    kdiff_th2_ln       <- 1e-4       ; label("Differentiation rate of naive CD4 to primed Th2 in lymph (1/day)")         # T3
+    kdiff_treg_ln      <- 2.9e-4     ; label("Differentiation rate of naive CD4 to primed Treg in lymph (1/day)")        # T3
+    kdiff_tfh_ln       <- 0.05       ; label("Differentiation rate of naive CD4 to TFH in lymph (1/day)")                # T3
+    krec_dc            <- 0.1        ; label("T cell recruitment by DC in the lymph (cell/cell/day)")                    # T3
+    kmature_nk_lv      <- 0.25       ; label("Maturation rate of NK cells in liver (1/day)")                             # T3
     kact_pDC_PL        <- 0.2        ; label("Activation rate of plasmacytoid dendritic cells in plasma (1/day)")        # T3
     kact_mDC_LV        <- 0.2        ; label("Activation rate of myeloid dendritic cells in liver (1/day)")              # T3
     kact_NK_LV         <- 0.096      ; label("Activation rate of natural killer cells in liver (1/day)")                 # T3
@@ -495,40 +495,40 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     kact_pTh2_LV       <- 0.00768    ; label("Activation rate of primed Th2 to effector Th2 in liver (1/day)")           # T3
     kact_pTreg_LV      <- 0.0256     ; label("Activation rate of primed Treg to effector Treg in liver (1/day)")         # T3
     kact_Bcell         <- 2          ; label("Activation rate of naive B cells to plasmablasts (1/day)")                 # T3
-    kprod_Ab_HBs       <- 1.5e6      ; label("Production rate of anti-HBsAg antibody (molecule/cell/day)")               # T3
-    kprod_Ab_HBe       <- 1.5e6      ; label("Production rate of anti-HBeAg antibody (molecule/cell/day)")               # T3
-    kprod_Ab_HBc       <- 1.5e6      ; label("Production rate of anti-HBcAg antibody (molecule/cell/day)")               # T3
-    kprod_IFNg_CD8     <- 0.0105     ; label("Production rate of IFN-gamma by IFN-gamma+ CD8 (pg/cell/day)")             # T3
-    kprod_IFNg_NKt     <- 0.0013     ; label("Production rate of IFN-gamma by NK TRAIL+ cells (pg/cell/day)")            # T3
-    kprod_IFNg_Th1     <- 1.63e-1    ; label("Production rate of IFN-gamma by Th1 cells (pg/cell/day)")                  # T3
-    kprod_IFNg_mDCact  <- 1.86e-2    ; label("Production rate of IFN-gamma by activated mDC (pg/cell/day)")              # T3
-    kprod_IFNa_pDCact  <- 0.085      ; label("Production rate of IFN-alpha by activated pDC (pg/cell/day)")              # T3
-    kprod_TNFa_NKt     <- 7.4e-5     ; label("Production rate of TNF-alpha by NK TRAIL+ cells (pg/cell/day)")            # T3
-    kprod_TNFa_mDCact  <- 2.6e-3     ; label("Production rate of TNF-alpha by activated mDC (pg/cell/day)")              # T3
-    kprod_TNFa_KCact   <- 1.5e-5     ; label("Production rate of TNF-alpha by activated Kupffer cells (pg/cell/day)")    # T3
-    kprod_TNFa_CD8     <- 7.8e-3     ; label("Production rate of TNF-alpha by CD8 cells (pg/cell/day)")                  # T3
-    kprod_TNFa_Th1     <- 0.013      ; label("Production rate of TNF-alpha by Th1 cells (pg/cell/day)")                  # T3
-    kprod_TGFb_Treg    <- 3.6e-3     ; label("Production rate of TGF-beta by Treg cells (pg/cell/day)")                  # T3
-    kprod_TGFb_mDCnaive <- 5.25e-3   ; label("Production rate of TGF-beta by naive mDC (pg/cell/day)")                   # T3
-    kprod_IL10_Treg    <- 6.0e-3     ; label("Production rate of IL-10 by Treg cells (pg/cell/day)")                     # T3
-    kprod_IL10_KCact   <- 3.13e-5    ; label("Production rate of IL-10 by activated Kupffer cells (pg/cell/day)")        # T3
-    kprod_IL10_Th1     <- 1.5e-3     ; label("Production rate of IL-10 by Th1 cells (pg/cell/day)")                      # T3
-    kprod_IL10_Th2     <- 6e-3       ; label("Production rate of IL-10 by Th2 cells (pg/cell/day)")                      # T3
-    kprod_IL10_mDCnaive <- 1e-3      ; label("Production rate of IL-10 by naive mDC (pg/cell/day)")                      # T3
-    kprod_IL10_mDCact  <- 5.70e-5    ; label("Production rate of IL-10 by activated mDC (pg/cell/day)")                  # T3
-    kprod_IL6_mDCact   <- 8.75e-5    ; label("Production rate of IL-6 by activated mDC (pg/cell/day)")                   # T3
-    kprod_IL6_KCnaive  <- 4.82e-5    ; label("Production rate of IL-6 by naive Kupffer cells (pg/cell/day)")             # T3
-    kprod_IL6_Th2      <- 2.8e-3     ; label("Production rate of IL-6 by Th2 cells (pg/cell/day)")                       # T3
-    kprod_IL4_CD8      <- 2.3e-3     ; label("Production rate of IL-4 by CD8 cells (pg/cell/day)")                       # T3
-    kprod_IL4_Th2      <- 2.1e-3     ; label("Production rate of IL-4 by Th2 cells (pg/cell/day)")                       # T3
-    kprod_IL2_mDCact   <- 4.04e-3    ; label("Production rate of IL-2 by activated mDC (pg/cell/day)")                   # T3
-    kprod_IL2_Th1      <- 8.93e-4    ; label("Production rate of IL-2 by Th1 cells (pg/cell/day)")                       # T3
-    kprod_IL2_CD8      <- 9.1e-3     ; label("Production rate of IL-2 by CD8 cells (pg/cell/day)")                       # T3
-    kprod_IL12_mDCact  <- 5.81e-3    ; label("Production rate of IL-12 by activated mDC (pg/cell/day)")                  # T3
-    kprod_IL12_KCact   <- 1.35e-4    ; label("Production rate of IL-12 by activated Kupffer cells (pg/cell/day)")        # T3
-    kprod_IL21_TFH     <- 8.01e-5    ; label("Production rate of IL-21 by TFH cells (pg/cell/day)")                      # T3
-    kprod_IL21_Th1     <- 2.14e-3    ; label("Production rate of IL-21 by Th1 cells (pg/cell/day)")                      # T3
-    kprod_IL21_Th2     <- 4.44e-3    ; label("Production rate of IL-21 by Th2 cells (pg/cell/day)")                      # T3
+    kprod_ab_hbs       <- 1.5e6      ; label("Production rate of anti-HBsAg antibody (molecule/cell/day)")               # T3
+    kprod_ab_hbe       <- 1.5e6      ; label("Production rate of anti-HBeAg antibody (molecule/cell/day)")               # T3
+    kprod_ab_hbc       <- 1.5e6      ; label("Production rate of anti-HBcAg antibody (molecule/cell/day)")               # T3
+    kprod_ifng_cd8     <- 0.0105     ; label("Production rate of IFN-gamma by IFN-gamma+ CD8 (pg/cell/day)")             # T3
+    kprod_ifng_nkt     <- 0.0013     ; label("Production rate of IFN-gamma by NK TRAIL+ cells (pg/cell/day)")            # T3
+    kprod_ifng_th1     <- 1.63e-1    ; label("Production rate of IFN-gamma by Th1 cells (pg/cell/day)")                  # T3
+    kprod_ifng_mdcact  <- 1.86e-2    ; label("Production rate of IFN-gamma by activated mDC (pg/cell/day)")              # T3
+    kprod_ifna_pdcact  <- 0.085      ; label("Production rate of IFN-alpha by activated pDC (pg/cell/day)")              # T3
+    kprod_tnfa_nkt     <- 7.4e-5     ; label("Production rate of TNF-alpha by NK TRAIL+ cells (pg/cell/day)")            # T3
+    kprod_tnfa_mdcact  <- 2.6e-3     ; label("Production rate of TNF-alpha by activated mDC (pg/cell/day)")              # T3
+    kprod_tnfa_kcact   <- 1.5e-5     ; label("Production rate of TNF-alpha by activated Kupffer cells (pg/cell/day)")    # T3
+    kprod_tnfa_cd8     <- 7.8e-3     ; label("Production rate of TNF-alpha by CD8 cells (pg/cell/day)")                  # T3
+    kprod_tnfa_th1     <- 0.013      ; label("Production rate of TNF-alpha by Th1 cells (pg/cell/day)")                  # T3
+    kprod_tgfb_treg    <- 3.6e-3     ; label("Production rate of TGF-beta by Treg cells (pg/cell/day)")                  # T3
+    kprod_tgfb_mdcnaive <- 5.25e-3   ; label("Production rate of TGF-beta by naive mDC (pg/cell/day)")                   # T3
+    kprod_il10_treg    <- 6.0e-3     ; label("Production rate of IL-10 by Treg cells (pg/cell/day)")                     # T3
+    kprod_il10_kcact   <- 3.13e-5    ; label("Production rate of IL-10 by activated Kupffer cells (pg/cell/day)")        # T3
+    kprod_il10_th1     <- 1.5e-3     ; label("Production rate of IL-10 by Th1 cells (pg/cell/day)")                      # T3
+    kprod_il10_th2     <- 6e-3       ; label("Production rate of IL-10 by Th2 cells (pg/cell/day)")                      # T3
+    kprod_il10_mdcnaive <- 1e-3      ; label("Production rate of IL-10 by naive mDC (pg/cell/day)")                      # T3
+    kprod_il10_mdcact  <- 5.70e-5    ; label("Production rate of IL-10 by activated mDC (pg/cell/day)")                  # T3
+    kprod_il6_mdcact   <- 8.75e-5    ; label("Production rate of IL-6 by activated mDC (pg/cell/day)")                   # T3
+    kprod_il6_kcnaive  <- 4.82e-5    ; label("Production rate of IL-6 by naive Kupffer cells (pg/cell/day)")             # T3
+    kprod_il6_th2      <- 2.8e-3     ; label("Production rate of IL-6 by Th2 cells (pg/cell/day)")                       # T3
+    kprod_il4_cd8      <- 2.3e-3     ; label("Production rate of IL-4 by CD8 cells (pg/cell/day)")                       # T3
+    kprod_il4_th2      <- 2.1e-3     ; label("Production rate of IL-4 by Th2 cells (pg/cell/day)")                       # T3
+    kprod_il2_mdcact   <- 4.04e-3    ; label("Production rate of IL-2 by activated mDC (pg/cell/day)")                   # T3
+    kprod_il2_th1      <- 8.93e-4    ; label("Production rate of IL-2 by Th1 cells (pg/cell/day)")                       # T3
+    kprod_il2_cd8      <- 9.1e-3     ; label("Production rate of IL-2 by CD8 cells (pg/cell/day)")                       # T3
+    kprod_il12_mdcact  <- 5.81e-3    ; label("Production rate of IL-12 by activated mDC (pg/cell/day)")                  # T3
+    kprod_il12_kcact   <- 1.35e-4    ; label("Production rate of IL-12 by activated Kupffer cells (pg/cell/day)")        # T3
+    kprod_il21_tfh     <- 8.01e-5    ; label("Production rate of IL-21 by TFH cells (pg/cell/day)")                      # T3
+    kprod_il21_th1     <- 2.14e-3    ; label("Production rate of IL-21 by Th1 cells (pg/cell/day)")                      # T3
+    kprod_il21_th2     <- 4.44e-3    ; label("Production rate of IL-21 by Th2 cells (pg/cell/day)")                      # T3
 
     # =====================================================================
     # Degradation / disappearance rate constants (T3)
@@ -585,215 +585,215 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # Maximum concentration and ratio parameters (T3)
     # =====================================================================
-    MAX_Hep_LV         <- 1.6e8      ; label("Carrying capacity for total liver hepatocytes (cell/mL)")                  # T3
-    Hep_0              <- 1.6e8      ; label("Nominal uninfected hepatocyte homeostatic level (cell/mL)")                # T3
-    MAX_CD8_LN         <- 1e5        ; label("Maximal concentration of CD8 in the lymph (cell/mL)")                      # T3
-    MAX_Th1_LN         <- 1e5        ; label("Maximal concentration of Th1 in the lymph (cell/mL)")                      # T3
-    MAX_Th2_LN         <- 2e4        ; label("Maximal concentration of Th2 in the lymph (cell/mL)")                      # T3
-    MAX_Treg_LN        <- 3e4        ; label("Maximal concentration of Treg in the lymph (cell/mL)")                     # T3
-    MAX_TFH_LN         <- 1e6        ; label("Maximal concentration of TFH in the lymph (cell/mL)")                      # T3
-    MAX_PB_LN          <- 1e6        ; label("Maximal concentration of plasmablasts in the lymph (cell/mL)")             # T3
-    MAX_CD8_LV         <- 4e5        ; label("Maximal concentration of CD8 in the liver (cell/mL)")                      # T3
-    MAX_Th1_LV         <- 1e4        ; label("Maximal concentration of Th1 in the liver (cell/mL)")                      # T3
-    MAX_Th2_LV         <- 1e4        ; label("Maximal concentration of Th2 in the liver (cell/mL)")                      # T3
-    MAX_Treg_LV        <- 1e4        ; label("Maximal concentration of Treg in the liver (cell/mL)")                     # T3
-    MAX_KC_LV          <- 6.42e7     ; label("Maximal concentration of Kupffer cells in the liver (cell/mL)")            # T3
-    CD8_ratio          <- 0.65       ; label("Fraction of effector CD8 that are IFN-gamma+ (unitless)")                  # T3
-    NK_TRAIL_ratio     <- 0.05       ; label("Fraction of activated NK cells that are TRAIL+ (unitless)")                # T3
-    HBsAg_per_SVP      <- 96         ; label("HBsAg molecules per subviral particle (unitless)")                         # T3 HbsAg_per_SVP
-    HBsAg_per_HBV      <- 96         ; label("HBsAg molecules per virion (unitless)")                                    # T3 HbsAg_per_HBV
-    NAvo               <- 6.022e23   ; label("Avogadro constant (molecule/mole)")                                        # T3 NA (renamed: NA is reserved in R)
-    n_PB               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
-    MTT_PB             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
-    f_cccDNA           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
-    f_liver_vasc       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
-    f_SVP_HBV          <- 100        ; label("Fold excess of SVPs over infectious virions (unitless; reported, unused in Eq. S1-S89)")  # T3
+    max_hep_lv         <- 1.6e8      ; label("Carrying capacity for total liver hepatocytes (cell/mL)")                  # T3
+    hep_0              <- 1.6e8      ; label("Nominal uninfected hepatocyte homeostatic level (cell/mL)")                # T3
+    max_cd8_ln         <- 1e5        ; label("Maximal concentration of CD8 in the lymph (cell/mL)")                      # T3
+    max_th1_ln         <- 1e5        ; label("Maximal concentration of Th1 in the lymph (cell/mL)")                      # T3
+    max_th2_ln         <- 2e4        ; label("Maximal concentration of Th2 in the lymph (cell/mL)")                      # T3
+    max_treg_ln        <- 3e4        ; label("Maximal concentration of Treg in the lymph (cell/mL)")                     # T3
+    max_tfh_ln         <- 1e6        ; label("Maximal concentration of TFH in the lymph (cell/mL)")                      # T3
+    max_pb_ln          <- 1e6        ; label("Maximal concentration of plasmablasts in the lymph (cell/mL)")             # T3
+    max_cd8_lv         <- 4e5        ; label("Maximal concentration of CD8 in the liver (cell/mL)")                      # T3
+    max_th1_lv         <- 1e4        ; label("Maximal concentration of Th1 in the liver (cell/mL)")                      # T3
+    max_th2_lv         <- 1e4        ; label("Maximal concentration of Th2 in the liver (cell/mL)")                      # T3
+    max_treg_lv        <- 1e4        ; label("Maximal concentration of Treg in the liver (cell/mL)")                     # T3
+    max_kc_lv          <- 6.42e7     ; label("Maximal concentration of Kupffer cells in the liver (cell/mL)")            # T3
+    cd8_ratio          <- 0.65       ; label("Fraction of effector CD8 that are IFN-gamma+ (unitless)")                  # T3
+    nk_trail_ratio     <- 0.05       ; label("Fraction of activated NK cells that are TRAIL+ (unitless)")                # T3
+    hbsag_per_svp      <- 96         ; label("HBsAg molecules per subviral particle (unitless)")                         # T3 HbsAg_per_SVP
+    hbsag_per_hbv      <- 96         ; label("HBsAg molecules per virion (unitless)")                                    # T3 HbsAg_per_HBV
+    avogadro               <- 6.022e23   ; label("Avogadro constant (molecule/mol)")                                        # T3 NA (renamed: NA is reserved in R)
+    n_pb               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
+    mtt_pb             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
+    f_cccdna           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
+    fvasc_liver       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
+    f_svp_hbv          <- 100        ; label("Fold excess of SVPs over infectious virions; reported, unused in Eq. S1-S89 (unitless)")  # T3
 
     # =====================================================================
     # Diffusion and binding rate constants (T3)
     # =====================================================================
-    kLV_PL_HBV         <- 1          ; label("HBV distribution from liver to plasma (1/day)")                            # T3
-    kLV_PL_IFNg        <- 1          ; label("IFN-gamma distribution from liver to plasma (1/day)")                      # T3
-    kPL_LV_IFNg        <- 1          ; label("IFN-gamma distribution from plasma to liver (1/day)")                      # T3
-    kLV_PL_IFNa        <- 1          ; label("IFN-alpha distribution from liver to plasma (1/day)")                      # T3
-    kPL_LV_IFNa        <- 1          ; label("IFN-alpha distribution from plasma to liver (1/day)")                      # T3
-    kLV_PL_TNFa        <- 1          ; label("TNF-alpha distribution from liver to plasma (1/day)")                      # T3
-    kPL_LV_TNFa        <- 1          ; label("TNF-alpha distribution from plasma to liver (1/day)")                      # T3
-    kLV_PL_IL10        <- 1          ; label("IL-10 distribution from liver to plasma (1/day)")                          # T3
-    kPL_LV_IL10        <- 1.6080     ; label("IL-10 distribution from plasma to liver (1/day)")                          # T3
-    kPL_LV_DC          <- 0.092      ; label("Naive DC distribution from plasma to liver (1/day)")                       # T3
-    kLV_LN_DC          <- 0.9        ; label("Activated DC distribution from liver to lymph (1/day)")                    # T3
-    kPL_LV_NK          <- 0.0265     ; label("Naive NK distribution from plasma to liver (1/day)")                       # T3
-    kLN_PL_CD8         <- 0.5        ; label("CD8 distribution from lymph to plasma (1/day)")                            # T3
-    kPL_LV_CD8         <- 10         ; label("CD8 distribution from plasma to liver (1/day)")                            # T3
-    kLN_PL_CD4         <- 0.4        ; label("Primed CD4 distribution from lymph to plasma (1/day)")                     # T3
-    kPL_LV_CD4         <- 10         ; label("Primed CD4 distribution from plasma to liver (1/day)")                     # T3
-    ratio_IL10_LyL     <- 0.0424     ; label("IL-10 lymph : liver ratio (unitless; reported, unused in Eq. S1-S89)")      # T3
-    kdrain_IL10        <- 0.1618     ; label("IL-10 drainage rate from liver to lymph (1/day)")                          # T3
-    kdrain_IL2         <- 0          ; label("IL-2 drainage rate from liver to lymph (1/day)")                           # T3
-    kdrain_IL12        <- 0          ; label("IL-12 drainage rate from liver to lymph (1/day)")                          # T3
-    kdrain_IL4         <- 0          ; label("IL-4 drainage rate from liver to lymph (1/day)")                           # T3
-    kdrain_IL6         <- 214.0105   ; label("IL-6 drainage rate from liver to lymph (1/day)")                           # T3
-    ratio_TGFb_LyL     <- 0.1081     ; label("TGF-beta lymph : liver ratio (unitless; reported, unused in Eq. S1-S89)")   # T3
-    kdrain_TGFb        <- 0.2186     ; label("TGF-beta drainage rate from liver to lymph (1/day)")                       # T3
-    KD_HBV             <- 450        ; label("Binding affinity between HBV and NTCP (nM; reported, enters via pct_bound_HBV)")  # T3
-    pct_bound_HBV      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
-    NTCP               <- 225        ; label("NTCP receptor molar concentration in liver (nM; reported, enters via pct_bound_HBV)")  # T3
-    kon_antiHBs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
-    koff_antiHBs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
-    kon_antiHBe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
-    koff_antiHBe       <- 10         ; label("Dissociation rate of anti-HBe complexes (1/day)")                          # T3
-    kon_antiHBc        <- 1e-9       ; label("Association rate of anti-HBc with HBcAg (mL/molecule/day)")                # T3
-    koff_antiHBc       <- 10         ; label("Dissociation rate of anti-HBc complexes (1/day)")                          # T3
+    klv_pl_hbv         <- 1          ; label("HBV distribution from liver to plasma (1/day)")                            # T3
+    klv_pl_ifng        <- 1          ; label("IFN-gamma distribution from liver to plasma (1/day)")                      # T3
+    kpl_lv_ifng        <- 1          ; label("IFN-gamma distribution from plasma to liver (1/day)")                      # T3
+    klv_pl_ifna        <- 1          ; label("IFN-alpha distribution from liver to plasma (1/day)")                      # T3
+    kpl_lv_ifna        <- 1          ; label("IFN-alpha distribution from plasma to liver (1/day)")                      # T3
+    klv_pl_tnfa        <- 1          ; label("TNF-alpha distribution from liver to plasma (1/day)")                      # T3
+    kpl_lv_tnfa        <- 1          ; label("TNF-alpha distribution from plasma to liver (1/day)")                      # T3
+    klv_pl_il10        <- 1          ; label("IL-10 distribution from liver to plasma (1/day)")                          # T3
+    kpl_lv_il10        <- 1.6080     ; label("IL-10 distribution from plasma to liver (1/day)")                          # T3
+    kpl_lv_dc          <- 0.092      ; label("Naive DC distribution from plasma to liver (1/day)")                       # T3
+    klv_ln_dc          <- 0.9        ; label("Activated DC distribution from liver to lymph (1/day)")                    # T3
+    kpl_lv_nk          <- 0.0265     ; label("Naive NK distribution from plasma to liver (1/day)")                       # T3
+    kln_pl_cd8         <- 0.5        ; label("CD8 distribution from lymph to plasma (1/day)")                            # T3
+    kpl_lv_cd8         <- 10         ; label("CD8 distribution from plasma to liver (1/day)")                            # T3
+    kln_pl_cd4         <- 0.4        ; label("Primed CD4 distribution from lymph to plasma (1/day)")                     # T3
+    kpl_lv_cd4         <- 10         ; label("Primed CD4 distribution from plasma to liver (1/day)")                     # T3
+    ratio_il10_lyl     <- 0.0424     ; label("IL-10 lymph : liver ratio; reported, unused in Eq. S1-S89 (unitless)")      # T3
+    kdrain_il10        <- 0.1618     ; label("IL-10 drainage rate from liver to lymph (1/day)")                          # T3
+    kdrain_il2         <- 0          ; label("IL-2 drainage rate from liver to lymph (1/day)")                           # T3
+    kdrain_il12        <- 0          ; label("IL-12 drainage rate from liver to lymph (1/day)")                          # T3
+    kdrain_il4         <- 0          ; label("IL-4 drainage rate from liver to lymph (1/day)")                           # T3
+    kdrain_il6         <- 214.0105   ; label("IL-6 drainage rate from liver to lymph (1/day)")                           # T3
+    ratio_tgfb_lyl     <- 0.1081     ; label("TGF-beta lymph : liver ratio; reported, unused in Eq. S1-S89 (unitless)")   # T3
+    kdrain_tgfb        <- 0.2186     ; label("TGF-beta drainage rate from liver to lymph (1/day)")                       # T3
+    kd_hbv             <- 450        ; label("Binding affinity between HBV and NTCP; reported, enters via pct_bound_HBV (nM)")  # T3
+    pct_bound_hbv      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
+    ntcp               <- 225        ; label("NTCP receptor molar concentration in liver; reported, enters via pct_bound_HBV (nM)")  # T3
+    kon_anti_hbs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
+    koff_anti_hbs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
+    kon_anti_hbe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
+    koff_anti_hbe       <- 10         ; label("Dissociation rate of anti-HBe complexes (1/day)")                          # T3
+    kon_anti_hbc        <- 1e-9       ; label("Association rate of anti-HBc with HBcAg (mL/molecule/day)")                # T3
+    koff_anti_hbc       <- 10         ; label("Dissociation rate of anti-HBc complexes (1/day)")                          # T3
 
     # =====================================================================
     # Activity constants (T3)
     # =====================================================================
-    klytic_CD8         <- 2.1e-4     ; label("Cytopathic effect of CD8 on infected hepatocytes (mL/cell/day)")           # T3
-    klytic_NK          <- 2.3e-7     ; label("Cytopathic effect of NK on hepatocytes (mL/cell/day)")                     # T3
-    k_HBV_intern       <- 7.33       ; label("Internalization rate of NTCP-bound HBV (1/day)")                           # T3
-    k_cccDNA_inc       <- 0.0024     ; label("Rate of internalized HBV giving cccDNA (1/day)")                           # T3
-    EC50_Liver_Hep     <- 0.1        ; label("Numerical-stability constant for Hep_err_control (cell/mL)")               # T3
-    n_HBV_mDC          <- 1.2        ; label("Hill coefficient for HBV-induced mDC activation (unitless)")               # T3
-    EC50_HBV_mDC       <- 5e7        ; label("Internalized HBV for half-maximal mDC activation (virion/mL)")             # T3
-    n_HBV_pDC          <- 4          ; label("Hill coefficient for HBV-induced pDC activation (unitless)")               # T3
-    EC50_HBV_pDC       <- 1e6        ; label("Plasma HBV for half-maximal pDC activation (virion/mL)")                   # T3
-    n_HBV_NKt          <- 1.2        ; label("Hill coefficient for HBV-induced NK TRAIL+ conversion (unitless)")         # T3
-    EC50_HBV_NKt       <- 2.8e9      ; label("Internalized HBV for half-maximal NK TRAIL+ conversion (virion/mL)")       # T3
-    n_iHep1_KC         <- 1.1        ; label("Hill coefficient for iHep1-induced Kupffer cell activation (unitless)")    # T3
-    EC50_iHep1_KC      <- 5e8        ; label("iHep1 for half-maximal Kupffer cell activation (cell/mL)")                 # T3
-    n_TFH_Bcell_prol   <- 1          ; label("Hill coefficient for TFH-induced plasmablast proliferation (unitless)")    # T3
-    EC50_TFH_Bcell_prol <- 5e5       ; label("TFH for half-maximal plasmablast proliferation (cell/mL)")                 # T3
-    n_mDC_CD8diff      <- 1.1        ; label("Hill coefficient for mDC-induced naive CD8 differentiation (unitless)")    # T3
-    EC50_mDC_CD8diff   <- 5e3        ; label("mDC for half-maximal naive CD8 differentiation in lymph (cell/mL)")        # T3
-    n_mDC_CD4diff      <- 1          ; label("Hill coefficient for mDC-induced naive CD4 differentiation (unitless)")    # T3
-    EC50_mDC_CD4diff   <- 2040       ; label("mDC for half-maximal naive CD4 differentiation in lymph (cell/mL)")        # T3
-    n_iHep1_CD8act     <- 1.2        ; label("Hill coefficient for iHep1-induced primed CD8 activation (unitless)")      # T3
-    EC50_iHep1_CD8act  <- 3.55e7     ; label("iHep1 for half-maximal primed CD8 activation in liver (cell/mL)")          # T3
-    n_mDC_CD4act       <- 1.1        ; label("Hill coefficient for mDC-induced primed CD4 activation (unitless)")        # T3
-    EC50_mDC_CD4act    <- 858        ; label("mDC for half-maximal primed CD4 activation in liver (cell/mL)")            # T3
-    n_TFH_Bcell_act    <- 1.1        ; label("Hill coefficient for TFH-induced naive B cell activation (unitless)")      # T3
-    EC50_TFH_Bcell_act <- 8e4        ; label("TFH for half-maximal B cell activation in lymph (cell/mL)")                # T3
-    n_Th1_CD8          <- 4          ; label("Hill coefficient for Th1-induced effector CD8 proliferation (unitless)")   # T3
-    EC50_Th1_CD8       <- 2e4        ; label("Effector Th1 for half-maximal CD8 proliferation in liver (cell/mL)")       # T3
-    n_Treg_CD8         <- 1          ; label("Hill coefficient for Treg inhibition of CD8 proliferation (unitless)")     # T3
-    IC50_Treg_CD8      <- 2e4        ; label("Effector Treg for half-maximal inhibition of CD8 proliferation (cell/mL)") # T3
-    EC50_HBcAg_B       <- 2.5e4      ; label("HBcAg for half-maximal B cell activation in lymph (molecule/mL)")          # T3
-    EC50_HBsAg_B       <- 1.3e6      ; label("HBsAg for half-maximal B cell activation in lymph (molecule/mL)")          # T3
-    EC50_HBeAg_B       <- 4e3        ; label("HBeAg for half-maximal B cell activation in lymph (IU/mL)")                # T3
-    IC50_HBsAg_IFNa_pDC <- 2.2e11    ; label("HBsAg for half-maximal inhibition of pDC IFN-alpha production (molecule/mL)")  # T3 IC50_HBsAG_IFNa_pDC
-    IC50_IFNg_HBV      <- 100        ; label("IFN-gamma for half-maximal inhibition of HBV replication (pg/mL)")         # T3
-    SLP_IFNg_TNFa      <- 0.0618     ; label("Slope of TNF-alpha production per unit IFN-gamma (mL/pg)")                 # T3
-    SLP_IFNg_IL12      <- 0.00056    ; label("Slope of IL-12 production per unit IFN-gamma (mL/pg)")                     # T3
-    SLP_IFNg_IL10      <- -0.000165  ; label("Slope of IL-10 production per unit IFN-gamma (mL/pg)")                     # T3
-    Emax_IFNg_DCact    <- 15.62      ; label("Maximum activation of dendritic cells by IFN-gamma (unitless)")            # T3
-    EC50_IFNg_DCact    <- 4393       ; label("IFN-gamma for half-maximal dendritic cell activation (pg/mL)")             # T3
-    EC50_IFNg_KCact    <- 150        ; label("IFN-gamma for half-maximal Kupffer cell activation (pg/mL)")               # T3
-    IC50_IFNa_HBV      <- 1e3        ; label("IFN-alpha for half-maximal inhibition of HBV replication (pg/mL)")         # T3
-    SLP_IFNa_NKact     <- 5.25       ; label("Slope of NK activation per unit IFN-alpha (mL/pg)")                        # T3
-    IC50_TNFa_HBV      <- 43         ; label("TNF-alpha for half-maximal inhibition of HBV replication (pg/mL)")         # T3
-    Imax_TNFa_IL12     <- 0.9615     ; label("Maximum inhibition of IL-12 production by TNF-alpha (unitless)")           # T3
-    IC50_TNFa_IL12     <- 215.7      ; label("TNF-alpha for half-maximal inhibition of IL-12 production (pg/mL)")        # T3
-    Emax_TNFa_DCact    <- 2.79       ; label("Maximum activation of dendritic cells by TNF-alpha (unitless)")            # T3
-    EC50_TNFa_DCact    <- 2028       ; label("TNF-alpha for half-maximal dendritic cell activation (pg/mL)")             # T3
-    Emax_TGFb_Tregdiff <- 4          ; label("Maximum enhancement of naive CD4 to primed Treg by TGF-beta (unitless)")   # T3
-    EC50_TGFb_Tregdiff <- 550        ; label("TGF-beta for half-maximal naive CD4 to Treg differentiation (pg/mL)")      # T3
-    Imax_TGFb_IFNg     <- 0.54377    ; label("Maximum inhibition of IFN-gamma production by TGF-beta (unitless)")        # T3
-    IC50_TGFb_IFNg     <- 39.055     ; label("TGF-beta for half-maximal inhibition of IFN-gamma production (pg/mL)")     # T3
-    Imax_TGFb_CD8prol  <- 0.41       ; label("Maximum inhibition of CD8 proliferation by TGF-beta (unitless)")           # T3
-    IC50_TGFb_CD8prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of CD8 proliferation (pg/mL)")        # T3
-    Imax_TGFb_Th1prol  <- 0.41       ; label("Maximum inhibition of Th1 proliferation by TGF-beta (unitless)")           # T3
-    IC50_TGFb_Th1prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of Th1 proliferation (pg/mL)")        # T3
-    Imax_TGFb_Th2prol  <- 0.41       ; label("Maximum inhibition of Th2 proliferation by TGF-beta (unitless)")           # T3
-    IC50_TGFb_Th2prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of Th2 proliferation (pg/mL)")        # T3
-    Emax_TGFb_Tregact  <- 4          ; label("Maximum activation of primed Treg to effector Treg by TGF-beta (unitless)")  # T3
-    EC50_TGFb_Tregact  <- 550        ; label("TGF-beta for half-maximal primed Treg activation (pg/mL)")                 # T3
-    Imax_IL10_TNFa     <- 0.93       ; label("Maximum inhibition of TNF-alpha production by IL-10 (unitless)")           # T3
-    IC50_IL10_TNFa     <- 69.5011    ; label("IL-10 for half-maximal inhibition of TNF-alpha production (pg/mL)")        # T3
-    SLP_IL10_IL6       <- -3.51e-5   ; label("Slope of IL-6 production per unit IL-10 (mL/pg)")                          # T3
-    IC50_IL10_IL12     <- 448.6      ; label("IL-10 for half-maximal inhibition of IL-12 production (pg/mL)")            # T3
+    klytic_cd8         <- 2.1e-4     ; label("Cytopathic effect of CD8 on infected hepatocytes (mL/cell/day)")           # T3
+    klytic_nk          <- 2.3e-7     ; label("Cytopathic effect of NK on hepatocytes (mL/cell/day)")                     # T3
+    k_hbv_intern       <- 7.33       ; label("Internalization rate of NTCP-bound HBV (1/day)")                           # T3
+    k_cccdna_inc       <- 0.0024     ; label("Rate of internalized HBV giving cccDNA (1/day)")                           # T3
+    ec50_liver_hep     <- 0.1        ; label("Numerical-stability constant for Hep_err_control (cell/mL)")               # T3
+    n_hbv_mdc          <- 1.2        ; label("Hill coefficient for HBV-induced mDC activation (unitless)")               # T3
+    ec50_hbv_mdc       <- 5e7        ; label("Internalized HBV for half-maximal mDC activation (virion/mL)")             # T3
+    n_hbv_pdc          <- 4          ; label("Hill coefficient for HBV-induced pDC activation (unitless)")               # T3
+    ec50_hbv_pdc       <- 1e6        ; label("Plasma HBV for half-maximal pDC activation (virion/mL)")                   # T3
+    n_hbv_nkt          <- 1.2        ; label("Hill coefficient for HBV-induced NK TRAIL+ conversion (unitless)")         # T3
+    ec50_hbv_nkt       <- 2.8e9      ; label("Internalized HBV for half-maximal NK TRAIL+ conversion (virion/mL)")       # T3
+    n_ihep1_kc         <- 1.1        ; label("Hill coefficient for iHep1-induced Kupffer cell activation (unitless)")    # T3
+    ec50_ihep1_kc      <- 5e8        ; label("iHep1 for half-maximal Kupffer cell activation (cell/mL)")                 # T3
+    n_tfh_bcell_prol   <- 1          ; label("Hill coefficient for TFH-induced plasmablast proliferation (unitless)")    # T3
+    ec50_tfh_bcell_prol <- 5e5       ; label("TFH for half-maximal plasmablast proliferation (cell/mL)")                 # T3
+    n_mdc_cd8diff      <- 1.1        ; label("Hill coefficient for mDC-induced naive CD8 differentiation (unitless)")    # T3
+    ec50_mdc_cd8diff   <- 5e3        ; label("mDC for half-maximal naive CD8 differentiation in lymph (cell/mL)")        # T3
+    n_mdc_cd4diff      <- 1          ; label("Hill coefficient for mDC-induced naive CD4 differentiation (unitless)")    # T3
+    ec50_mdc_cd4diff   <- 2040       ; label("mDC for half-maximal naive CD4 differentiation in lymph (cell/mL)")        # T3
+    n_ihep1_cd8act     <- 1.2        ; label("Hill coefficient for iHep1-induced primed CD8 activation (unitless)")      # T3
+    ec50_ihep1_cd8act  <- 3.55e7     ; label("iHep1 for half-maximal primed CD8 activation in liver (cell/mL)")          # T3
+    n_mdc_cd4act       <- 1.1        ; label("Hill coefficient for mDC-induced primed CD4 activation (unitless)")        # T3
+    ec50_mdc_cd4act    <- 858        ; label("mDC for half-maximal primed CD4 activation in liver (cell/mL)")            # T3
+    n_tfh_bcell_act    <- 1.1        ; label("Hill coefficient for TFH-induced naive B cell activation (unitless)")      # T3
+    ec50_tfh_bcell_act <- 8e4        ; label("TFH for half-maximal B cell activation in lymph (cell/mL)")                # T3
+    n_th1_cd8          <- 4          ; label("Hill coefficient for Th1-induced effector CD8 proliferation (unitless)")   # T3
+    ec50_th1_cd8       <- 2e4        ; label("Effector Th1 for half-maximal CD8 proliferation in liver (cell/mL)")       # T3
+    n_treg_cd8         <- 1          ; label("Hill coefficient for Treg inhibition of CD8 proliferation (unitless)")     # T3
+    ic50_treg_cd8      <- 2e4        ; label("Effector Treg for half-maximal inhibition of CD8 proliferation (cell/mL)") # T3
+    ec50_hbcag_b       <- 2.5e4      ; label("HBcAg for half-maximal B cell activation in lymph (molecule/mL)")          # T3
+    ec50_hbsag_b       <- 1.3e6      ; label("HBsAg for half-maximal B cell activation in lymph (molecule/mL)")          # T3
+    ec50_hbeag_b       <- 4e3        ; label("HBeAg for half-maximal B cell activation in lymph (IU/mL)")                # T3
+    ic50_hbsag_ifna_pdc <- 2.2e11    ; label("HBsAg for half-maximal inhibition of pDC IFN-alpha production (molecule/mL)")  # T3 IC50_HBsAG_IFNa_pDC
+    ic50_ifng_hbv      <- 100        ; label("IFN-gamma for half-maximal inhibition of HBV replication (pg/mL)")         # T3
+    slp_ifng_tnfa      <- 0.0618     ; label("Slope of TNF-alpha production per unit IFN-gamma (mL/pg)")                 # T3
+    slp_ifng_il12      <- 0.00056    ; label("Slope of IL-12 production per unit IFN-gamma (mL/pg)")                     # T3
+    slp_ifng_il10      <- -0.000165  ; label("Slope of IL-10 production per unit IFN-gamma (mL/pg)")                     # T3
+    emax_ifng_dcact    <- 15.62      ; label("Maximum activation of dendritic cells by IFN-gamma (unitless)")            # T3
+    ec50_ifng_dcact    <- 4393       ; label("IFN-gamma for half-maximal dendritic cell activation (pg/mL)")             # T3
+    ec50_ifng_kcact    <- 150        ; label("IFN-gamma for half-maximal Kupffer cell activation (pg/mL)")               # T3
+    ic50_ifna_hbv      <- 1e3        ; label("IFN-alpha for half-maximal inhibition of HBV replication (pg/mL)")         # T3
+    slp_ifna_nkact     <- 5.25       ; label("Slope of NK activation per unit IFN-alpha (mL/pg)")                        # T3
+    ic50_tnfa_hbv      <- 43         ; label("TNF-alpha for half-maximal inhibition of HBV replication (pg/mL)")         # T3
+    imax_tnfa_il12     <- 0.9615     ; label("Maximum inhibition of IL-12 production by TNF-alpha (unitless)")           # T3
+    ic50_tnfa_il12     <- 215.7      ; label("TNF-alpha for half-maximal inhibition of IL-12 production (pg/mL)")        # T3
+    emax_tnfa_dcact    <- 2.79       ; label("Maximum activation of dendritic cells by TNF-alpha (unitless)")            # T3
+    ec50_tnfa_dcact    <- 2028       ; label("TNF-alpha for half-maximal dendritic cell activation (pg/mL)")             # T3
+    emax_tgfb_tregdiff <- 4          ; label("Maximum enhancement of naive CD4 to primed Treg by TGF-beta (unitless)")   # T3
+    ec50_tgfb_tregdiff <- 550        ; label("TGF-beta for half-maximal naive CD4 to Treg differentiation (pg/mL)")      # T3
+    imax_tgfb_ifng     <- 0.54377    ; label("Maximum inhibition of IFN-gamma production by TGF-beta (unitless)")        # T3
+    ic50_tgfb_ifng     <- 39.055     ; label("TGF-beta for half-maximal inhibition of IFN-gamma production (pg/mL)")     # T3
+    imax_tgfb_cd8prol  <- 0.41       ; label("Maximum inhibition of CD8 proliferation by TGF-beta (unitless)")           # T3
+    ic50_tgfb_cd8prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of CD8 proliferation (pg/mL)")        # T3
+    imax_tgfb_th1prol  <- 0.41       ; label("Maximum inhibition of Th1 proliferation by TGF-beta (unitless)")           # T3
+    ic50_tgfb_th1prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of Th1 proliferation (pg/mL)")        # T3
+    imax_tgfb_th2prol  <- 0.41       ; label("Maximum inhibition of Th2 proliferation by TGF-beta (unitless)")           # T3
+    ic50_tgfb_th2prol  <- 1050       ; label("TGF-beta for half-maximal inhibition of Th2 proliferation (pg/mL)")        # T3
+    emax_tgfb_tregact  <- 4          ; label("Maximum activation of primed Treg to effector Treg by TGF-beta (unitless)")  # T3
+    ec50_tgfb_tregact  <- 550        ; label("TGF-beta for half-maximal primed Treg activation (pg/mL)")                 # T3
+    imax_il10_tnfa     <- 0.93       ; label("Maximum inhibition of TNF-alpha production by IL-10 (unitless)")           # T3
+    ic50_il10_tnfa     <- 69.5011    ; label("IL-10 for half-maximal inhibition of TNF-alpha production (pg/mL)")        # T3
+    slp_il10_il6       <- -3.51e-5   ; label("Slope of IL-6 production per unit IL-10 (mL/pg)")                          # T3
+    ic50_il10_il12     <- 448.6      ; label("IL-10 for half-maximal inhibition of IL-12 production (pg/mL)")            # T3
     kel_IL10_IFNg      <- 0.0031417  ; label("Exponential inhibition of IFN-gamma production by IL-10 (mL/pg)")          # T3
-    Imax_IL10_Th1diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th1 by IL-10 (unitless)")        # T3
-    IC50_IL10_Th1diff  <- 4770       ; label("IL-10 for half-maximal inhibition of Th1 differentiation (pg/mL)")         # T3
-    Imax_IL10_Th2diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th2 by IL-10 (unitless)")        # T3
-    IC50_IL10_Th2diff  <- 4770       ; label("IL-10 for half-maximal inhibition of Th2 differentiation (pg/mL)")         # T3
-    Imax_IL10_Th1act   <- 0.3        ; label("Maximum inhibition of primed Th1 activation by IL-10 (unitless)")          # T3
-    IC50_IL10_Th1act   <- 4770       ; label("IL-10 for half-maximal inhibition of Th1 activation (pg/mL)")              # T3
-    Imax_IL10_Th2act   <- 0.3        ; label("Maximum inhibition of primed Th2 activation by IL-10 (unitless)")          # T3
-    IC50_IL10_Th2act   <- 4770       ; label("IL-10 for half-maximal inhibition of Th2 activation (pg/mL)")              # T3
-    Imax_IL10_CD8act   <- 0.3        ; label("Maximum inhibition of primed CD8 activation by IL-10 (unitless)")          # T3
-    IC50_IL10_CD8act   <- 4770       ; label("IL-10 for half-maximal inhibition of CD8 activation (pg/mL)")              # T3
-    Imax_IL10_CD8diff  <- 0.3        ; label("Maximum inhibition of naive CD8 differentiation by IL-10 (unitless)")      # T3
-    IC50_IL10_CD8diff  <- 4770       ; label("IL-10 for half-maximal inhibition of CD8 differentiation (pg/mL)")         # T3
-    Imax_IL10_NKact    <- 0.3        ; label("Maximum inhibition of NK activation by IL-10 (unitless)")                  # T3
-    IC50_IL10_NKact    <- 4770       ; label("IL-10 for half-maximal inhibition of NK activation (pg/mL)")               # T3
-    Emax_IL6_TFHdiff   <- 0.8        ; label("Maximum enhancement of naive CD4 to TFH by IL-6 (unitless)")               # T3
-    EC50_IL6_TFHdiff   <- 20         ; label("IL-6 for half-maximal naive CD4 to TFH differentiation (pg/mL)")           # T3
-    Imax_IL6_Tregdiff  <- 0.5        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-6 (unitless)")        # T3
-    IC50_IL6_Tregdiff  <- 22         ; label("IL-6 for half-maximal inhibition of Treg differentiation (pg/mL)")         # T3
-    Emax_IL4_Th2diff   <- 3          ; label("Maximum enhancement of naive CD4 to primed Th2 by IL-4 (unitless)")        # T3 Emax_IL4_TH2diff
-    EC50_IL4_Th2diff   <- 1415.5     ; label("IL-4 for half-maximal naive CD4 to Th2 differentiation (pg/mL)")           # T3 EC50_IL4_TH2diff
-    Emax_IL4_Th2act    <- 3          ; label("Maximum activation of primed Th2 to effector Th2 by IL-4 (unitless)")      # T3
-    EC50_IL4_Th2act    <- 1415.5     ; label("IL-4 for half-maximal primed Th2 activation (pg/mL)")                      # T3
-    Imax_IL4_Th1diff   <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th1 by IL-4 (unitless)")         # T3
-    IC50_IL4_Th1diff   <- 1415.5     ; label("IL-4 for half-maximal inhibition of Th1 differentiation (pg/mL)")          # T3
-    Imax_IL4_Th1act    <- 0.3        ; label("Maximum inhibition of primed Th1 activation by IL-4 (unitless)")           # T3
-    IC50_IL4_Th1act    <- 1415.5     ; label("IL-4 for half-maximal inhibition of Th1 activation (pg/mL)")               # T3
-    Imax_IL4_CD8diff   <- 0.3        ; label("Maximum inhibition of naive CD8 differentiation by IL-4 (unitless)")       # T3
-    IC50_IL4_CD8diff   <- 1415.5     ; label("IL-4 for half-maximal inhibition of CD8 differentiation (pg/mL)")          # T3
-    Imax_IL4_CD8act    <- 0.3        ; label("Maximum inhibition of primed CD8 activation by IL-4 (unitless)")           # T3
-    IC50_IL4_CD8act    <- 1415.5     ; label("IL-4 for half-maximal inhibition of CD8 activation (pg/mL)")               # T3
-    Imax_IL4_Tregdiff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-4 (unitless)")        # T3
-    IC50_IL4_Tregdiff  <- 1415.5     ; label("IL-4 for half-maximal inhibition of Treg differentiation (pg/mL)")         # T3
-    Imax_IL4_Tregact   <- 0.3        ; label("Maximum inhibition of primed Treg activation by IL-4 (unitless)")          # T3
-    IC50_IL4_Tregact   <- 1415.5     ; label("IL-4 for half-maximal inhibition of Treg activation (pg/mL)")              # T3
-    SLP_IL4_TNFa       <- -7.59e-5   ; label("Slope of TNF-alpha production per unit IL-4 (mL/pg)")                      # T3
-    SLP_IL4_IL12       <- -5.25e-5   ; label("Slope of IL-12 production per unit IL-4 (mL/pg)")                          # T3
-    SLP_IL4_IL10       <- -6.11e-5   ; label("Slope of IL-10 production per unit IL-4 (mL/pg)")                          # T3
-    SLP_IL4_IL6        <- -4.82e-5   ; label("Slope of IL-6 production per unit IL-4 (mL/pg)")                           # T3
-    Emax_IL4_PBprol    <- 1.8        ; label("Maximum enhancement of plasmablast proliferation by IL-4 (unitless)")      # T3
-    EC50_IL4_PBprol    <- 20         ; label("IL-4 for half-maximal plasmablast proliferation (pg/mL)")                  # T3
-    Emax_IL2_IFNg_mDC  <- 0.4698     ; label("Maximum enhancement of mDC IFN-gamma production by IL-2 (unitless)")       # T3
-    EC50_IL2_IFNg_mDC  <- 6154.9     ; label("IL-2 for half-maximal mDC IFN-gamma production (pg/mL)")                   # T3
-    Emax_IL2_CD8prol   <- 2          ; label("Maximum proliferation effect of IL-2 on CD8 (unitless)")                   # T3
-    EC50_IL2_CD8prol   <- 4743       ; label("IL-2 for half-maximal CD8 proliferation (pg/mL)")                          # T3
-    Emax_IL2_Th2prol   <- 2          ; label("Maximum proliferation effect of IL-2 on Th2 (unitless)")                   # T3
-    EC50_IL2_Th2prol   <- 4743       ; label("IL-2 for half-maximal Th2 proliferation (pg/mL)")                          # T3
-    Emax_IL2_Th1prol   <- 2          ; label("Maximum proliferation effect of IL-2 on Th1 (unitless)")                   # T3
-    EC50_IL2_Th1prol   <- 4743       ; label("IL-2 for half-maximal Th1 proliferation (pg/mL)")                          # T3
-    Emax_IL2_Tregprol  <- 2          ; label("Maximum proliferation effect of IL-2 on Treg (unitless)")                  # T3
-    EC50_IL2_Tregprol  <- 4743       ; label("IL-2 for half-maximal Treg proliferation (pg/mL)")                         # T3
-    Emax_IL2_TNFa      <- 27.91      ; label("Maximum enhancement of TNF-alpha production by IL-2 (unitless)")           # T3
-    EC50_IL2_TNFa      <- 3125       ; label("IL-2 for half-maximal TNF-alpha production (pg/mL)")                       # T3
-    SLP_IL12_TNFa      <- 0.002      ; label("Slope of TNF-alpha production per unit IL-12 (mL/pg)")                     # T3
-    Emax_IL12_IFNg_NK  <- 7.16       ; label("Maximum enhancement of NK IFN-gamma production by IL-12 (unitless)")       # T3
-    EC50_IL12_IFNg_NK  <- 272        ; label("IL-12 for half-maximal NK IFN-gamma production (pg/mL)")                   # T3
-    Emax_IL12_Th1diff  <- 4          ; label("Maximum enhancement of naive CD4 to primed Th1 by IL-12 (unitless)")       # T3
-    EC50_IL12_Th1diff  <- 889        ; label("IL-12 for half-maximal Th1 differentiation (pg/mL)")                       # T3
-    Emax_IL12_Th1act   <- 4          ; label("Maximum activation of primed Th1 to effector Th1 by IL-12 (unitless)")     # T3
-    EC50_IL12_Th1act   <- 889        ; label("IL-12 for half-maximal Th1 activation (pg/mL)")                            # T3
-    Emax_IL12_CD8diff  <- 4          ; label("Maximum enhancement of naive CD8 to primed CD8 by IL-12 (unitless)")       # T3
-    EC50_IL12_CD8diff  <- 889        ; label("IL-12 for half-maximal CD8 differentiation (pg/mL)")                       # T3
-    Emax_IL12_CD8act   <- 4          ; label("Maximum activation of primed CD8 to effector CD8 by IL-12 (unitless)")     # T3
-    EC50_IL12_CD8act   <- 889        ; label("IL-12 for half-maximal CD8 activation (pg/mL)")                            # T3
-    Imax_IL12_Th2diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th2 by IL-12 (unitless)")        # T3
-    IC50_IL12_Th2diff  <- 889        ; label("IL-12 for half-maximal inhibition of Th2 differentiation (pg/mL)")         # T3
-    Imax_IL12_Th2act   <- 0.3        ; label("Maximum inhibition of primed Th2 activation by IL-12 (unitless)")          # T3
-    IC50_IL12_Th2act   <- 889        ; label("IL-12 for half-maximal inhibition of Th2 activation (pg/mL)")              # T3
-    Imax_IL12_Tregact  <- 0.3        ; label("Maximum inhibition of primed Treg activation by IL-12 (unitless)")         # T3
-    IC50_IL12_Tregact  <- 889        ; label("IL-12 for half-maximal inhibition of Treg activation (pg/mL)")             # T3
-    Imax_IL12_Tregdiff <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-12 (unitless)")       # T3
-    IC50_IL12_Tregdiff <- 889        ; label("IL-12 for half-maximal inhibition of Treg differentiation (pg/mL)")        # T3
-    Emax_IL12_IFNg_Th1 <- 8.479      ; label("Maximum enhancement of Th1 IFN-gamma production by IL-12 (unitless)")      # T3
-    EC50_IL12_IFNg_Th1 <- 28.773     ; label("IL-12 for half-maximal Th1 IFN-gamma production (pg/mL)")                  # T3
-    Emax_IL21_TFHprol  <- 0.7        ; label("Maximum enhancement of TFH proliferation and differentiation by IL-21 (unitless)")  # T3
-    EC50_IL21_TFHprol  <- 0.35       ; label("IL-21 for half-maximal TFH proliferation and differentiation (pg/mL)")     # T3
-    Emax_IL21_PBdiff   <- 1.5        ; label("Maximum enhancement of plasmablast differentiation by IL-21 (unitless)")   # T3
-    EC50_IL21_PBdiff   <- 0.3        ; label("IL-21 for half-maximal plasmablast differentiation (pg/mL)")               # T3
+    imax_il10_th1diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th1 by IL-10 (unitless)")        # T3
+    ic50_il10_th1diff  <- 4770       ; label("IL-10 for half-maximal inhibition of Th1 differentiation (pg/mL)")         # T3
+    imax_il10_th2diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th2 by IL-10 (unitless)")        # T3
+    ic50_il10_th2diff  <- 4770       ; label("IL-10 for half-maximal inhibition of Th2 differentiation (pg/mL)")         # T3
+    imax_il10_th1act   <- 0.3        ; label("Maximum inhibition of primed Th1 activation by IL-10 (unitless)")          # T3
+    ic50_il10_th1act   <- 4770       ; label("IL-10 for half-maximal inhibition of Th1 activation (pg/mL)")              # T3
+    imax_il10_th2act   <- 0.3        ; label("Maximum inhibition of primed Th2 activation by IL-10 (unitless)")          # T3
+    ic50_il10_th2act   <- 4770       ; label("IL-10 for half-maximal inhibition of Th2 activation (pg/mL)")              # T3
+    imax_il10_cd8act   <- 0.3        ; label("Maximum inhibition of primed CD8 activation by IL-10 (unitless)")          # T3
+    ic50_il10_cd8act   <- 4770       ; label("IL-10 for half-maximal inhibition of CD8 activation (pg/mL)")              # T3
+    imax_il10_cd8diff  <- 0.3        ; label("Maximum inhibition of naive CD8 differentiation by IL-10 (unitless)")      # T3
+    ic50_il10_cd8diff  <- 4770       ; label("IL-10 for half-maximal inhibition of CD8 differentiation (pg/mL)")         # T3
+    imax_il10_nkact    <- 0.3        ; label("Maximum inhibition of NK activation by IL-10 (unitless)")                  # T3
+    ic50_il10_nkact    <- 4770       ; label("IL-10 for half-maximal inhibition of NK activation (pg/mL)")               # T3
+    emax_il6_tfhdiff   <- 0.8        ; label("Maximum enhancement of naive CD4 to TFH by IL-6 (unitless)")               # T3
+    ec50_il6_tfhdiff   <- 20         ; label("IL-6 for half-maximal naive CD4 to TFH differentiation (pg/mL)")           # T3
+    imax_il6_tregdiff  <- 0.5        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-6 (unitless)")        # T3
+    ic50_il6_tregdiff  <- 22         ; label("IL-6 for half-maximal inhibition of Treg differentiation (pg/mL)")         # T3
+    emax_il4_th2diff   <- 3          ; label("Maximum enhancement of naive CD4 to primed Th2 by IL-4 (unitless)")        # T3 Emax_IL4_TH2diff
+    ec50_il4_th2diff   <- 1415.5     ; label("IL-4 for half-maximal naive CD4 to Th2 differentiation (pg/mL)")           # T3 EC50_IL4_TH2diff
+    emax_il4_th2act    <- 3          ; label("Maximum activation of primed Th2 to effector Th2 by IL-4 (unitless)")      # T3
+    ec50_il4_th2act    <- 1415.5     ; label("IL-4 for half-maximal primed Th2 activation (pg/mL)")                      # T3
+    imax_il4_th1diff   <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th1 by IL-4 (unitless)")         # T3
+    ic50_il4_th1diff   <- 1415.5     ; label("IL-4 for half-maximal inhibition of Th1 differentiation (pg/mL)")          # T3
+    imax_il4_th1act    <- 0.3        ; label("Maximum inhibition of primed Th1 activation by IL-4 (unitless)")           # T3
+    ic50_il4_th1act    <- 1415.5     ; label("IL-4 for half-maximal inhibition of Th1 activation (pg/mL)")               # T3
+    imax_il4_cd8diff   <- 0.3        ; label("Maximum inhibition of naive CD8 differentiation by IL-4 (unitless)")       # T3
+    ic50_il4_cd8diff   <- 1415.5     ; label("IL-4 for half-maximal inhibition of CD8 differentiation (pg/mL)")          # T3
+    imax_il4_cd8act    <- 0.3        ; label("Maximum inhibition of primed CD8 activation by IL-4 (unitless)")           # T3
+    ic50_il4_cd8act    <- 1415.5     ; label("IL-4 for half-maximal inhibition of CD8 activation (pg/mL)")               # T3
+    imax_il4_tregdiff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-4 (unitless)")        # T3
+    ic50_il4_tregdiff  <- 1415.5     ; label("IL-4 for half-maximal inhibition of Treg differentiation (pg/mL)")         # T3
+    imax_il4_tregact   <- 0.3        ; label("Maximum inhibition of primed Treg activation by IL-4 (unitless)")          # T3
+    ic50_il4_tregact   <- 1415.5     ; label("IL-4 for half-maximal inhibition of Treg activation (pg/mL)")              # T3
+    slp_il4_tnfa       <- -7.59e-5   ; label("Slope of TNF-alpha production per unit IL-4 (mL/pg)")                      # T3
+    slp_il4_il12       <- -5.25e-5   ; label("Slope of IL-12 production per unit IL-4 (mL/pg)")                          # T3
+    slp_il4_il10       <- -6.11e-5   ; label("Slope of IL-10 production per unit IL-4 (mL/pg)")                          # T3
+    slp_il4_il6        <- -4.82e-5   ; label("Slope of IL-6 production per unit IL-4 (mL/pg)")                           # T3
+    emax_il4_pbprol    <- 1.8        ; label("Maximum enhancement of plasmablast proliferation by IL-4 (unitless)")      # T3
+    ec50_il4_pbprol    <- 20         ; label("IL-4 for half-maximal plasmablast proliferation (pg/mL)")                  # T3
+    emax_il2_ifng_mdc  <- 0.4698     ; label("Maximum enhancement of mDC IFN-gamma production by IL-2 (unitless)")       # T3
+    ec50_il2_ifng_mdc  <- 6154.9     ; label("IL-2 for half-maximal mDC IFN-gamma production (pg/mL)")                   # T3
+    emax_il2_cd8prol   <- 2          ; label("Maximum proliferation effect of IL-2 on CD8 (unitless)")                   # T3
+    ec50_il2_cd8prol   <- 4743       ; label("IL-2 for half-maximal CD8 proliferation (pg/mL)")                          # T3
+    emax_il2_th2prol   <- 2          ; label("Maximum proliferation effect of IL-2 on Th2 (unitless)")                   # T3
+    ec50_il2_th2prol   <- 4743       ; label("IL-2 for half-maximal Th2 proliferation (pg/mL)")                          # T3
+    emax_il2_th1prol   <- 2          ; label("Maximum proliferation effect of IL-2 on Th1 (unitless)")                   # T3
+    ec50_il2_th1prol   <- 4743       ; label("IL-2 for half-maximal Th1 proliferation (pg/mL)")                          # T3
+    emax_il2_tregprol  <- 2          ; label("Maximum proliferation effect of IL-2 on Treg (unitless)")                  # T3
+    ec50_il2_tregprol  <- 4743       ; label("IL-2 for half-maximal Treg proliferation (pg/mL)")                         # T3
+    emax_il2_tnfa      <- 27.91      ; label("Maximum enhancement of TNF-alpha production by IL-2 (unitless)")           # T3
+    ec50_il2_tnfa      <- 3125       ; label("IL-2 for half-maximal TNF-alpha production (pg/mL)")                       # T3
+    slp_il12_tnfa      <- 0.002      ; label("Slope of TNF-alpha production per unit IL-12 (mL/pg)")                     # T3
+    emax_il12_ifng_nk  <- 7.16       ; label("Maximum enhancement of NK IFN-gamma production by IL-12 (unitless)")       # T3
+    ec50_il12_ifng_nk  <- 272        ; label("IL-12 for half-maximal NK IFN-gamma production (pg/mL)")                   # T3
+    emax_il12_th1diff  <- 4          ; label("Maximum enhancement of naive CD4 to primed Th1 by IL-12 (unitless)")       # T3
+    ec50_il12_th1diff  <- 889        ; label("IL-12 for half-maximal Th1 differentiation (pg/mL)")                       # T3
+    emax_il12_th1act   <- 4          ; label("Maximum activation of primed Th1 to effector Th1 by IL-12 (unitless)")     # T3
+    ec50_il12_th1act   <- 889        ; label("IL-12 for half-maximal Th1 activation (pg/mL)")                            # T3
+    emax_il12_cd8diff  <- 4          ; label("Maximum enhancement of naive CD8 to primed CD8 by IL-12 (unitless)")       # T3
+    ec50_il12_cd8diff  <- 889        ; label("IL-12 for half-maximal CD8 differentiation (pg/mL)")                       # T3
+    emax_il12_cd8act   <- 4          ; label("Maximum activation of primed CD8 to effector CD8 by IL-12 (unitless)")     # T3
+    ec50_il12_cd8act   <- 889        ; label("IL-12 for half-maximal CD8 activation (pg/mL)")                            # T3
+    imax_il12_th2diff  <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Th2 by IL-12 (unitless)")        # T3
+    ic50_il12_th2diff  <- 889        ; label("IL-12 for half-maximal inhibition of Th2 differentiation (pg/mL)")         # T3
+    imax_il12_th2act   <- 0.3        ; label("Maximum inhibition of primed Th2 activation by IL-12 (unitless)")          # T3
+    ic50_il12_th2act   <- 889        ; label("IL-12 for half-maximal inhibition of Th2 activation (pg/mL)")              # T3
+    imax_il12_tregact  <- 0.3        ; label("Maximum inhibition of primed Treg activation by IL-12 (unitless)")         # T3
+    ic50_il12_tregact  <- 889        ; label("IL-12 for half-maximal inhibition of Treg activation (pg/mL)")             # T3
+    imax_il12_tregdiff <- 0.3        ; label("Maximum inhibition of naive CD4 to primed Treg by IL-12 (unitless)")       # T3
+    ic50_il12_tregdiff <- 889        ; label("IL-12 for half-maximal inhibition of Treg differentiation (pg/mL)")        # T3
+    emax_il12_ifng_th1 <- 8.479      ; label("Maximum enhancement of Th1 IFN-gamma production by IL-12 (unitless)")      # T3
+    ec50_il12_ifng_th1 <- 28.773     ; label("IL-12 for half-maximal Th1 IFN-gamma production (pg/mL)")                  # T3
+    emax_il21_tfhprol  <- 0.7        ; label("Maximum enhancement of TFH proliferation and differentiation by IL-21 (unitless)")  # T3
+    ec50_il21_tfhprol  <- 0.35       ; label("IL-21 for half-maximal TFH proliferation and differentiation (pg/mL)")     # T3
+    emax_il21_pbdiff   <- 1.5        ; label("Maximum enhancement of plasmablast differentiation by IL-21 (unitless)")   # T3
+    ec50_il21_pbdiff   <- 0.3        ; label("IL-21 for half-maximal plasmablast differentiation (pg/mL)")               # T3
 
     # ---- Diagnostic constants reported in T3 but not entering Eq. S1-S89 -
-    kact_eff0          <- 0.0959     ; label("Baseline effective NK activation rate in liver (1/day); = kact_NK_LV * Cyt_NKact")  # T3
-    Cyt_NKact          <- 0.9997     ; label("Baseline cytokine modulation factor for NK activation (unitless)")          # T3
+    kact_eff0          <- 0.0959     ; label("Baseline effective NK activation rate in liver; = kact_NK_LV * Cyt_NKact (1/day)")  # T3
+    cyt_nkact          <- 0.9997     ; label("Baseline cytokine modulation factor for NK activation (unitless)")          # T3
 
     # ---- Vestigial branch retained for structural fidelity ---------------
     # ksyn_CD8m is the only symbol in Eq. S1-S89 with no row in Table S3.
@@ -803,7 +803,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # (as do the Trm, Exhausted CD8 and bulevirtide species that appear in
     # SM1 Table S2 but in neither the 98 species nor the 319 parameters).
     # Set to 0; expose it so the branch can be re-enabled.
-    ksyn_CD8m          <- 0          ; label("Efflux of primed CD8 in lymph to the memory pool (1/day); not tabulated, set to 0")  # Eq. S56
+    ksyn_CD8m          <- 0          ; label("Efflux of primed CD8 in lymph to the memory pool; not tabulated, set to 0 (1/day)")  # Eq. S56
   })
 
   model({
@@ -820,61 +820,61 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
 
     # ---- Hill-type activation fractions ---------------------------------
-    f_HBV_mDC <- max(0, intHBV_LV / EC50_HBV_mDC)^n_HBV_mDC /
-      (max(0, intHBV_LV / EC50_HBV_mDC)^n_HBV_mDC + 1)                                  # Rule f_HBV_mDC
-    f_HBV_pDC <- max(0, HBV_PL / EC50_HBV_pDC)^n_HBV_pDC /
-      (max(0, HBV_PL / EC50_HBV_pDC)^n_HBV_pDC + 1)                                     # Rule f_HBV_pDC
-    f_HBV_NKtrail <- max(0, intHBV_LV / EC50_HBV_NKt)^n_HBV_NKt /
-      (max(0, intHBV_LV / EC50_HBV_NKt)^n_HBV_NKt + 1)                                  # Rule f_HBV_NKtrail
-    f_iHep1_KC <- max(0, iHep1_LV / EC50_iHep1_KC)^n_iHep1_KC /
-      (max(0, iHep1_LV / EC50_iHep1_KC)^n_iHep1_KC + 1)                                 # Rule f_iHep1_KC
-    f_TFH_Bact <- max(0, TFH_LN / EC50_TFH_Bcell_act)^n_TFH_Bcell_act /
-      (max(0, TFH_LN / EC50_TFH_Bcell_act)^n_TFH_Bcell_act + 1)                         # Rule f_TFH_Bact
-    f_TFH_PBprol <- max(0, TFH_LN / EC50_TFH_Bcell_prol)^n_TFH_Bcell_prol /
-      (max(0, TFH_LN / EC50_TFH_Bcell_prol)^n_TFH_Bcell_prol + 1)                       # Rule f_TFH_PBprol
-    CD8_mDC_differentiation_LN <- max(0, mDCa_LN / EC50_mDC_CD8diff)^n_mDC_CD8diff /
-      (max(0, mDCa_LN / EC50_mDC_CD8diff)^n_mDC_CD8diff + 1)                            # Rule CD8_mDC_differentiation_LN
-    CD4_mDC_differentiation_LN <- max(0, mDCa_LN / EC50_mDC_CD4diff)^n_mDC_CD4diff /
-      (max(0, mDCa_LN / EC50_mDC_CD4diff)^n_mDC_CD4diff + 1)                            # Rule CD4_mDC_differentiation_LN
-    CD8_iHep1_activation_LV <- max(0, iHep1_LV / EC50_iHep1_CD8act)^n_iHep1_CD8act /
-      (max(0, iHep1_LV / EC50_iHep1_CD8act)^n_iHep1_CD8act + 1)                         # Rule CD8_iHep1_activation_LV
-    CD4_mDC_activation_LV <- max(0, mDCa_LV / EC50_mDC_CD4act)^n_mDC_CD4act /
-      (max(0, mDCa_LV / EC50_mDC_CD4act)^n_mDC_CD4act + 1)                              # Rule CD4_mDC_activation_LV
-    f_Th1_CD8 <- max(0, eTh1_LV / EC50_Th1_CD8)^n_Th1_CD8 /
-      (max(0, eTh1_LV / EC50_Th1_CD8)^n_Th1_CD8 + 1)                                    # Rule f_Th1_CD8
-    f_Treg_CD8 <- max(0, eTreg_LV / IC50_Treg_CD8)^n_Treg_CD8 /
-      (max(0, eTreg_LV / IC50_Treg_CD8)^n_Treg_CD8 + 1)                                 # Rule f_Treg_CD8
+    f_HBV_mDC <- max(0, intHBV_LV / ec50_hbv_mdc)^n_hbv_mdc /
+      (max(0, intHBV_LV / ec50_hbv_mdc)^n_hbv_mdc + 1)                                  # Rule f_HBV_mDC
+    f_HBV_pDC <- max(0, HBV_PL / ec50_hbv_pdc)^n_hbv_pdc /
+      (max(0, HBV_PL / ec50_hbv_pdc)^n_hbv_pdc + 1)                                     # Rule f_HBV_pDC
+    f_HBV_NKtrail <- max(0, intHBV_LV / ec50_hbv_nkt)^n_hbv_nkt /
+      (max(0, intHBV_LV / ec50_hbv_nkt)^n_hbv_nkt + 1)                                  # Rule f_HBV_NKtrail
+    f_iHep1_KC <- max(0, iHep1_LV / ec50_ihep1_kc)^n_ihep1_kc /
+      (max(0, iHep1_LV / ec50_ihep1_kc)^n_ihep1_kc + 1)                                 # Rule f_iHep1_KC
+    f_TFH_Bact <- max(0, TFH_LN / ec50_tfh_bcell_act)^n_tfh_bcell_act /
+      (max(0, TFH_LN / ec50_tfh_bcell_act)^n_tfh_bcell_act + 1)                         # Rule f_TFH_Bact
+    f_TFH_PBprol <- max(0, TFH_LN / ec50_tfh_bcell_prol)^n_tfh_bcell_prol /
+      (max(0, TFH_LN / ec50_tfh_bcell_prol)^n_tfh_bcell_prol + 1)                       # Rule f_TFH_PBprol
+    CD8_mDC_differentiation_LN <- max(0, mDCa_LN / ec50_mdc_cd8diff)^n_mdc_cd8diff /
+      (max(0, mDCa_LN / ec50_mdc_cd8diff)^n_mdc_cd8diff + 1)                            # Rule CD8_mDC_differentiation_LN
+    CD4_mDC_differentiation_LN <- max(0, mDCa_LN / ec50_mdc_cd4diff)^n_mdc_cd4diff /
+      (max(0, mDCa_LN / ec50_mdc_cd4diff)^n_mdc_cd4diff + 1)                            # Rule CD4_mDC_differentiation_LN
+    CD8_iHep1_activation_LV <- max(0, iHep1_LV / ec50_ihep1_cd8act)^n_ihep1_cd8act /
+      (max(0, iHep1_LV / ec50_ihep1_cd8act)^n_ihep1_cd8act + 1)                         # Rule CD8_iHep1_activation_LV
+    CD4_mDC_activation_LV <- max(0, mDCa_LV / ec50_mdc_cd4act)^n_mdc_cd4act /
+      (max(0, mDCa_LV / ec50_mdc_cd4act)^n_mdc_cd4act + 1)                              # Rule CD4_mDC_activation_LV
+    f_Th1_CD8 <- max(0, eTh1_LV / ec50_th1_cd8)^n_th1_cd8 /
+      (max(0, eTh1_LV / ec50_th1_cd8)^n_th1_cd8 + 1)                                    # Rule f_Th1_CD8
+    f_Treg_CD8 <- max(0, eTreg_LV / ic50_treg_cd8)^n_treg_cd8 /
+      (max(0, eTreg_LV / ic50_treg_cd8)^n_treg_cd8 + 1)                                 # Rule f_Treg_CD8
 
     # Numerical guard that switches infection off as hepatocytes vanish.
-    Hep_err_control <- 1 / (1 + (EC50_Liver_Hep / max(0, Hep_LV))^4)                     # Rule Hep_err_control
+    Hep_err_control <- 1 / (1 + (ec50_liver_hep / max(0, Hep_LV))^4)                     # Rule Hep_err_control
 
     # ---- Algebraic species (SM3 Table S4 Notes) -------------------------
-    NK_TRAIL_LV <- NK_TRAIL_ratio * NKbr_LV * f_HBV_NKtrail                              # T4 Notes, NK TRAIL_LV
-    CD8_IFNg_LV <- CD8_ratio * eCD8_LV                                                   # T4 Notes, CD8_IFNg_LV
-    HBsAg_PL    <- HBsAg_per_HBV * HBV_PL + HBsAg_per_SVP * SVP_PL                       # T4 Notes, HBsAg_PL
+    NK_TRAIL_LV <- nk_trail_ratio * NKbr_LV * f_HBV_NKtrail                              # T4 Notes, NK TRAIL_LV
+    CD8_IFNg_LV <- cd8_ratio * eCD8_LV                                                   # T4 Notes, CD8_IFNg_LV
+    HBsAg_PL    <- hbsag_per_hbv * HBV_PL + hbsag_per_svp * SVP_PL                       # T4 Notes, HBsAg_PL
 
     # ---- Cytokine-mediated suppression of HBV replication ---------------
-    q_IFNg_HBV <- 1 - IFNg_LV / (IFNg_LV + IC50_IFNg_HBV)                                # Rule q_IFNg_HBV
-    q_IFNa_HBV <- 1 - IFNa_LV / (IFNa_LV + IC50_IFNa_HBV)                                # Rule q_IFNa_HBV
-    q_TNFa_HBV <- 1 - TNFa_LV / (TNFa_LV + IC50_TNFa_HBV)                                # Rule q_TNFa_HBV
+    q_IFNg_HBV <- 1 - IFNg_LV / (IFNg_LV + ic50_ifng_hbv)                                # Rule q_IFNg_HBV
+    q_IFNa_HBV <- 1 - IFNa_LV / (IFNa_LV + ic50_ifna_hbv)                                # Rule q_IFNa_HBV
+    q_TNFa_HBV <- 1 - TNFa_LV / (TNFa_LV + ic50_tnfa_hbv)                                # Rule q_TNFa_HBV
     HBV_rep_inhibition <- 1 - q_IFNg_HBV * q_IFNa_HBV * q_TNFa_HBV                       # Rule HBV_rep_inhibition
 
     # ---- NTCP-mediated viral entry --------------------------------------
-    HBV_int_rate     <- k_HBV_intern * (pct_bound_HBV * HBV_PL * f_liver_vasc * V_PL)     # Rule HBV_int_rate
+    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * fvasc_liver * v_plasma)     # Rule HBV_int_rate
     HBV_int_rate_tot <- HBV_int_rate * Hep_LV /
-      (iHep1_LV + Hep_LV + iHep2_LV) / V_LV                                              # Rule HBV_int_rate_tot
+      (iHep1_LV + Hep_LV + iHep2_LV) / v_liver                                              # Rule HBV_int_rate_tot
 
     # ---- Cytolysis rates (cell/day) -------------------------------------
-    NK_lysis_rate_Hep    <- klytic_NK * NK_TRAIL_LV * Hep_LV * V_LV                      # Rule NK_lysis_rate_Hep
-    NK_lysis_rate_iHep1  <- klytic_NK * NK_TRAIL_LV * iHep1_LV * V_LV                    # Rule NK_lysis_rate_iHep1
-    NK_lysis_rate_iHep2  <- klytic_NK * NK_TRAIL_LV * iHep2_LV * V_LV                    # Rule NK_lysis_rate_iHep2
-    CD8_lysis_rate_iHep1 <- klytic_CD8 * eCD8_LV * iHep1_LV * V_LV                       # Rule CD8_lysis_rate_iHep1
-    CD8_lysis_rate_iHep2 <- klytic_CD8 * eCD8_LV * iHep2_LV * V_LV                       # Rule CD8_lysis_rate_iHep2
+    NK_lysis_rate_Hep    <- klytic_nk * NK_TRAIL_LV * Hep_LV * v_liver                      # Rule NK_lysis_rate_Hep
+    NK_lysis_rate_iHep1  <- klytic_nk * NK_TRAIL_LV * iHep1_LV * v_liver                    # Rule NK_lysis_rate_iHep1
+    NK_lysis_rate_iHep2  <- klytic_nk * NK_TRAIL_LV * iHep2_LV * v_liver                    # Rule NK_lysis_rate_iHep2
+    CD8_lysis_rate_iHep1 <- klytic_cd8 * eCD8_LV * iHep1_LV * v_liver                       # Rule CD8_lysis_rate_iHep1
+    CD8_lysis_rate_iHep2 <- klytic_cd8 * eCD8_LV * iHep2_LV * v_liver                       # Rule CD8_lysis_rate_iHep2
 
     # ---- Dendritic-cell activation --------------------------------------
     mDC_activation <- kact_mDC_LV * f_HBV_mDC *
-      (1 + Emax_TNFa_DCact * TNFa_LV / (TNFa_LV + EC50_TNFa_DCact)) *
-      (1 + Emax_IFNg_DCact * IFNg_LV / (IFNg_LV + EC50_IFNg_DCact))                      # Rule mDC_activation
+      (1 + emax_tnfa_dcact * TNFa_LV / (TNFa_LV + ec50_tnfa_dcact)) *
+      (1 + emax_ifng_dcact * IFNg_LV / (IFNg_LV + ec50_ifng_dcact))                      # Rule mDC_activation
     pDC_activation <- kact_pDC_PL * f_HBV_pDC                                            # Rule pDC_activation
 
     # ---- Naive CD4 differentiation rates --------------------------------
@@ -884,175 +884,175 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # single pair under the name Emax_IL21_TFHprol / EC50_IL21_TFHprol.
     # Table S3 has exactly the paper's stated 319 rows, so the three
     # spellings name one tabulated pair; it is used for both terms.
-    Treg_diff_rate <- kdiff_Treg_LN * CD4_mDC_differentiation_LN *
-      (1 + Emax_TGFb_Tregdiff * TGFb_LN / (TGFb_LN + EC50_TGFb_Tregdiff)) *
-      (1 - Imax_IL4_Tregdiff * IL4_LN / (IL4_LN + IC50_IL4_Tregdiff)) *
-      (1 - Imax_IL12_Tregdiff * IL12_LN / (IL12_LN + IC50_IL12_Tregdiff)) *
-      (1 - Imax_IL6_Tregdiff * IL6_LN / (IL6_LN + IC50_IL6_Tregdiff))                    # Rule Treg_diff_rate
-    Th1_diff_rate <- kdiff_Th1_LN * CD4_mDC_differentiation_LN *
-      (1 + Emax_IL12_Th1diff * IL12_LN / (IL12_LN + EC50_IL12_Th1diff)) *
-      (1 - Imax_IL4_Th1diff * IL4_LN / (IL4_LN + IC50_IL4_Th1diff)) *
-      (1 - Imax_IL10_Th1diff * IL10_LN / (IL10_LN + IC50_IL10_Th1diff))                  # Rule Th1_diff_rate
-    Th2_diff_rate <- kdiff_Th2_LN * CD4_mDC_differentiation_LN *
-      (1 + Emax_IL4_Th2diff * IL4_LN / (IL4_LN + EC50_IL4_Th2diff)) *
-      (1 - Imax_IL12_Th2diff * IL12_LN / (IL12_LN + IC50_IL12_Th2diff)) *
-      (1 - Imax_IL10_Th2diff * IL10_LN / (IL10_LN + IC50_IL10_Th2diff))                  # Rule Th2_diff_rate
-    TFH_diff_rate <- kdiff_TFH_LN * CD4_mDC_differentiation_LN *
-      (1 + Emax_IL6_TFHdiff * IL6_LN / (IL6_LN + EC50_IL6_TFHdiff)) *
-      (1 + Emax_IL21_TFHprol * IL21_LN / (IL21_LN + EC50_IL21_TFHprol))                  # Rule TFH_diff_rate
+    Treg_diff_rate <- kdiff_treg_ln * CD4_mDC_differentiation_LN *
+      (1 + emax_tgfb_tregdiff * TGFb_LN / (TGFb_LN + ec50_tgfb_tregdiff)) *
+      (1 - imax_il4_tregdiff * IL4_LN / (IL4_LN + ic50_il4_tregdiff)) *
+      (1 - imax_il12_tregdiff * IL12_LN / (IL12_LN + ic50_il12_tregdiff)) *
+      (1 - imax_il6_tregdiff * IL6_LN / (IL6_LN + ic50_il6_tregdiff))                    # Rule Treg_diff_rate
+    Th1_diff_rate <- kdiff_th1_ln * CD4_mDC_differentiation_LN *
+      (1 + emax_il12_th1diff * IL12_LN / (IL12_LN + ec50_il12_th1diff)) *
+      (1 - imax_il4_th1diff * IL4_LN / (IL4_LN + ic50_il4_th1diff)) *
+      (1 - imax_il10_th1diff * IL10_LN / (IL10_LN + ic50_il10_th1diff))                  # Rule Th1_diff_rate
+    Th2_diff_rate <- kdiff_th2_ln * CD4_mDC_differentiation_LN *
+      (1 + emax_il4_th2diff * IL4_LN / (IL4_LN + ec50_il4_th2diff)) *
+      (1 - imax_il12_th2diff * IL12_LN / (IL12_LN + ic50_il12_th2diff)) *
+      (1 - imax_il10_th2diff * IL10_LN / (IL10_LN + ic50_il10_th2diff))                  # Rule Th2_diff_rate
+    TFH_diff_rate <- kdiff_tfh_ln * CD4_mDC_differentiation_LN *
+      (1 + emax_il6_tfhdiff * IL6_LN / (IL6_LN + ec50_il6_tfhdiff)) *
+      (1 + emax_il21_tfhprol * IL21_LN / (IL21_LN + ec50_il21_tfhprol))                  # Rule TFH_diff_rate
     total_CD4_diff <- Treg_diff_rate + Th1_diff_rate + TFH_diff_rate + Th2_diff_rate     # Rule total_CD4_diff
 
     # ---- B-cell activation rates ----------------------------------------
-    HBs_PB_act_rate <- kact_Bcell * HBsAg_PL / (HBsAg_PL + EC50_HBsAg_B) *
+    HBs_PB_act_rate <- kact_Bcell * HBsAg_PL / (HBsAg_PL + ec50_hbsag_b) *
       (1 + f_TFH_Bact)                                                                   # Rule HBs_PB_act_rate
-    HBe_PB_act_rate <- kact_Bcell * HBeAg_PL / (HBeAg_PL + EC50_HBeAg_B) *
+    HBe_PB_act_rate <- kact_Bcell * HBeAg_PL / (HBeAg_PL + ec50_hbeag_b) *
       (1 + f_TFH_Bact)                                                                   # Rule HBe_PB_act_rate
-    HBc_PB_act_rate <- kact_Bcell * HBcAg_PL / (HBcAg_PL + EC50_HBcAg_B) *
+    HBc_PB_act_rate <- kact_Bcell * HBcAg_PL / (HBcAg_PL + ec50_hbcag_b) *
       (1 + f_TFH_Bact)                                                                   # Rule HBc_PB_act_rate
 
     # ---- Shared sub-expressions -----------------------------------------
     # Plasmablast transit and IL-21-accelerated maturation (Eq. S63-S82).
-    PB_transit <- 2 * (n_PB / MTT_PB) *
-      (1 + Emax_IL21_PBdiff * IL21_LN / (IL21_LN + EC50_IL21_PBdiff))
-    PB_prol <- kprol_PB *
-      (1 + Emax_IL4_PBprol * IL4_LN / (IL4_LN + EC50_IL4_PBprol)) *
+    PB_transit <- 2 * (n_pb / mtt_pb) *
+      (1 + emax_il21_pbdiff * IL21_LN / (IL21_LN + ec50_il21_pbdiff))
+    PB_prol <- kprol_pb *
+      (1 + emax_il4_pbprol * IL4_LN / (IL4_LN + ec50_il4_pbprol)) *
       (1 + f_TFH_PBprol)
     # Kupffer-cell activation rate (Eq. S6-S7).
     KC_activation <- kact_KC * f_iHep1_KC *
-      (1 + EC50_IFNg_KCact / (EC50_IFNg_KCact + IFNg_LV))
+      (1 + ec50_ifng_kcact / (ec50_ifng_kcact + IFNg_LV))
     # NK activation rate in liver (Eq. S8-S9).
-    NK_activation_LV <- kact_NK_LV * (1 + SLP_IFNa_NKact * IFNa_LV) *
-      (1 - Imax_IL10_NKact * IL10_LV / (IC50_IL10_NKact + IL10_LV))
+    NK_activation_LV <- kact_NK_LV * (1 + slp_ifna_nkact * IFNa_LV) *
+      (1 - imax_il10_nkact * IL10_LV / (ic50_il10_nkact + IL10_LV))
     # Primed CD8 -> effector CD8 activation in liver (Eq. S13-S14).
     pCD8_act_LV <- kact_pCD8_LV * CD8_iHep1_activation_LV *
-      (1 + Emax_IL12_CD8act * IL12_LV / (IL12_LV + EC50_IL12_CD8act)) *
-      (1 - Imax_IL10_CD8act * IL10_LV / (IC50_IL10_CD8act + IL10_LV)) *
-      (1 - Imax_IL4_CD8act * IL4_LV / (IC50_IL4_CD8act + IL4_LV))
+      (1 + emax_il12_cd8act * IL12_LV / (IL12_LV + ec50_il12_cd8act)) *
+      (1 - imax_il10_cd8act * IL10_LV / (ic50_il10_cd8act + IL10_LV)) *
+      (1 - imax_il4_cd8act * IL4_LV / (ic50_il4_cd8act + IL4_LV))
     # Primed -> effector CD4 activation in liver (Eq. S15-S20).
     pTh1_act_LV <- kact_pTh1_LV * CD4_mDC_activation_LV *
-      (1 + Emax_IL12_Th1act * IL12_LV / (EC50_IL12_Th1act + IL12_LV)) *
-      (1 - Imax_IL10_Th1act * IL10_LV / (IC50_IL10_Th1act + IL10_LV)) *
-      (1 - Imax_IL4_Th1act * IL4_LV / (IC50_IL4_Th1act + IL4_LV))
+      (1 + emax_il12_th1act * IL12_LV / (ec50_il12_th1act + IL12_LV)) *
+      (1 - imax_il10_th1act * IL10_LV / (ic50_il10_th1act + IL10_LV)) *
+      (1 - imax_il4_th1act * IL4_LV / (ic50_il4_th1act + IL4_LV))
     pTh2_act_LV <- kact_pTh2_LV * CD4_mDC_activation_LV *
-      (1 + Emax_IL4_Th2act * IL4_LV / (IL4_LV + EC50_IL4_Th2act)) *
-      (1 - Imax_IL10_Th2act * IL10_LV / (IC50_IL10_Th2act + IL10_LV)) *
-      (1 - Imax_IL12_Th2act * IL12_LV / (IL12_LV + IC50_IL12_Th2act))
+      (1 + emax_il4_th2act * IL4_LV / (IL4_LV + ec50_il4_th2act)) *
+      (1 - imax_il10_th2act * IL10_LV / (ic50_il10_th2act + IL10_LV)) *
+      (1 - imax_il12_th2act * IL12_LV / (IL12_LV + ic50_il12_th2act))
     pTreg_act_LV <- kact_pTreg_LV * CD4_mDC_activation_LV *
-      (1 + Emax_TGFb_Tregact * TGFb_LV / (TGFb_LV + EC50_TGFb_Tregact)) *
-      (1 - Imax_IL4_Tregact * IL4_LV / (IC50_IL4_Tregact + IL4_LV)) *
-      (1 - Imax_IL12_Tregact * IL12_LV / (IC50_IL12_Tregact + IL12_LV))
+      (1 + emax_tgfb_tregact * TGFb_LV / (TGFb_LV + ec50_tgfb_tregact)) *
+      (1 - imax_il4_tregact * IL4_LV / (ic50_il4_tregact + IL4_LV)) *
+      (1 - imax_il12_tregact * IL12_LV / (ic50_il12_tregact + IL12_LV))
     # Naive CD8 -> primed CD8 differentiation in lymph (Eq. S55-S56).
-    CD8_diff_LN <- kdiff_CD8_LN * CD8_mDC_differentiation_LN *
-      (1 + Emax_IL12_CD8diff * IL12_LN / (IL12_LN + EC50_IL12_CD8diff)) *
-      (1 - Imax_IL10_CD8diff * IL10_LN / (IC50_IL10_CD8diff + IL10_LN)) *
-      (1 - Imax_IL4_CD8diff * IL4_LN / (IL4_LN + IC50_IL4_CD8diff))
+    CD8_diff_LN <- kdiff_cd8_ln * CD8_mDC_differentiation_LN *
+      (1 + emax_il12_cd8diff * IL12_LN / (IL12_LN + ec50_il12_cd8diff)) *
+      (1 - imax_il10_cd8diff * IL10_LN / (ic50_il10_cd8diff + IL10_LN)) *
+      (1 - imax_il4_cd8diff * IL4_LN / (IL4_LN + ic50_il4_cd8diff))
     # New-infection flux into cccDNA- and iDNA-harbouring hepatocytes.
-    inf_flux <- k_cccDNA_inc * intHBV_LV * Hep_err_control
+    inf_flux <- k_cccdna_inc * intHBV_LV * Hep_err_control
 
     # =====================================================================
     # 1. LIVER - virus life cycle (Eq. S1-S5)
     # =====================================================================
-    d/dt(Hep_LV) <- -f_cccDNA * inf_flux -
+    d/dt(Hep_LV) <- -f_cccdna * inf_flux -
       kdeath_Hep * Hep_LV -
-      (1 - f_cccDNA) * inf_flux +
-      kprol_Hep * (Hep_LV + 2 * iHep1_LV) *
-        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / Hep_0) -
-      NK_lysis_rate_Hep / V_LV                                                           # Eq. S1
+      (1 - f_cccdna) * inf_flux +
+      kprol_hep * (Hep_LV + 2 * iHep1_LV) *
+        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / hep_0) -
+      NK_lysis_rate_Hep / v_liver                                                           # Eq. S1
 
-    d/dt(intHBV_LV) <- -f_cccDNA * inf_flux -
+    d/dt(intHBV_LV) <- -f_cccdna * inf_flux -
       kdeg_HBV_LV * intHBV_LV +
       HBV_int_rate_tot -
-      (1 - f_cccDNA) * inf_flux                                                          # Eq. S2
+      (1 - f_cccdna) * inf_flux                                                          # Eq. S2
 
-    d/dt(iHep1_LV) <- -CD8_lysis_rate_iHep1 / V_LV -
-      NK_lysis_rate_iHep1 / V_LV -
+    d/dt(iHep1_LV) <- -CD8_lysis_rate_iHep1 / v_liver -
+      NK_lysis_rate_iHep1 / v_liver -
       kdeath_iHep * iHep1_LV +
-      f_cccDNA * inf_flux -
-      kprol_iHep * iHep1_LV *
-        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / MAX_Hep_LV)                                # Eq. S3
+      f_cccdna * inf_flux -
+      kprol_ihep * iHep1_LV *
+        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / max_hep_lv)                                # Eq. S3
 
-    d/dt(iHep2_LV) <- -NK_lysis_rate_iHep2 / V_LV +
-      (1 - f_cccDNA) * inf_flux +
-      kprol_iHep * iHep2_LV *
-        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / MAX_Hep_LV) -
+    d/dt(iHep2_LV) <- -NK_lysis_rate_iHep2 / v_liver +
+      (1 - f_cccdna) * inf_flux +
+      kprol_ihep * iHep2_LV *
+        (1 - (Hep_LV + iHep1_LV + iHep2_LV) / max_hep_lv) -
       kdeath_iHep * iHep2_LV -
-      CD8_lysis_rate_iHep2 / V_LV                                                        # Eq. S4
+      CD8_lysis_rate_iHep2 / v_liver                                                        # Eq. S4
 
     d/dt(expHBV_LV) <- -kdeg_HBV_LV * expHBV_LV +
       ksyn_HBV_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
-      kLV_PL_HBV * expHBV_LV                                                             # Eq. S5
+      klv_pl_hbv * expHBV_LV                                                             # Eq. S5
 
     # =====================================================================
     # 2. LIVER - innate immune system (Eq. S6-S12)
     # =====================================================================
     d/dt(KCn_LV) <- -KC_activation * KCn_LV -
       kdeath_KCnaive * KCn_LV +
-      kprol_KC * KCn_LV * (1 - (KCn_LV + KCa_LV) / MAX_KC_LV)                            # Eq. S6
+      kprol_kc * KCn_LV * (1 - (KCn_LV + KCa_LV) / max_kc_lv)                            # Eq. S6
 
     d/dt(KCa_LV) <- KC_activation * KCn_LV - kdeath_KCact * KCa_LV                       # Eq. S7
 
-    d/dt(NKn_LV) <- kPL_LV_NK * NKn_PL * (V_PL / V_LV) -
+    d/dt(NKn_LV) <- kpl_lv_nk * NKn_PL * (v_plasma / v_liver) -
       kdeath_NKnaive * NKn_LV -
       NK_activation_LV * NKn_LV                                                          # Eq. S8
 
     d/dt(NKbr_LV) <- NK_activation_LV * NKn_LV -
       kdeath_NKact * NKbr_LV -
-      kmature_NK_LV * NKbr_LV                                                            # Eq. S9
+      kmature_nk_lv * NKbr_LV                                                            # Eq. S9
 
-    d/dt(NKdim_LV) <- kmature_NK_LV * NKbr_LV - kdeath_NKact * NKdim_LV                  # Eq. S10
+    d/dt(NKdim_LV) <- kmature_nk_lv * NKbr_LV - kdeath_NKact * NKdim_LV                  # Eq. S10
 
     # Eq. S11 writes the naive-mDC death constant as kdeath_DCnaive; Table
     # S3 tabulates kdeath_mDCnaive and kdeath_pDCnaive, both 0.23/day, and
     # this state is the myeloid one.
-    d/dt(mDCn_LV) <- kPL_LV_DC * mDCn_PL * (V_PL / V_LV) -
+    d/dt(mDCn_LV) <- kpl_lv_dc * mDCn_PL * (v_plasma / v_liver) -
       mDC_activation * mDCn_LV -
       kdeath_mDCnaive * mDCn_LV                                                          # Eq. S11
 
     d/dt(mDCa_LV) <- mDC_activation * mDCn_LV -
       kdeath_mDCact * mDCa_LV -
-      kLV_LN_DC * mDCa_LV                                                                # Eq. S12
+      klv_ln_dc * mDCa_LV                                                                # Eq. S12
 
     # =====================================================================
     # 3. LIVER - adaptive immune system (Eq. S13-S20)
     # =====================================================================
-    d/dt(pCD8_LV) <- kPL_LV_CD8 * pCD8_PL * (V_PL / V_LV) -
+    d/dt(pCD8_LV) <- kpl_lv_cd8 * pCD8_PL * (v_plasma / v_liver) -
       pCD8_act_LV * pCD8_LV -
       kdeath_pCD8 * pCD8_LV                                                              # Eq. S13
 
     d/dt(eCD8_LV) <- -kdeath_eCD8 * eCD8_LV +
       pCD8_act_LV * pCD8_LV +
-      kprol_CD8_LV * eCD8_LV * (1 - (eCD8_LV + pCD8_LV) / MAX_CD8_LV) *
-        (Emax_IL2_CD8prol * IL2_LV / (IL2_LV + EC50_IL2_CD8prol)) *
-        (1 - Imax_TGFb_CD8prol * TGFb_LV / (IC50_TGFb_CD8prol + TGFb_LV)) *
+      kprol_cd8_lv * eCD8_LV * (1 - (eCD8_LV + pCD8_LV) / max_cd8_lv) *
+        (emax_il2_cd8prol * IL2_LV / (IL2_LV + ec50_il2_cd8prol)) *
+        (1 - imax_tgfb_cd8prol * TGFb_LV / (ic50_tgfb_cd8prol + TGFb_LV)) *
         (1 + f_Th1_CD8) * (1 - f_Treg_CD8)                                               # Eq. S14
 
     d/dt(pTh1_LV) <- -kdeath_pTh1 * pTh1_LV +
-      kPL_LV_CD4 * pTh1_PL * (V_PL / V_LV) -
+      kpl_lv_cd4 * pTh1_PL * (v_plasma / v_liver) -
       pTh1_act_LV * pTh1_LV                                                              # Eq. S15
 
     d/dt(eTh1_LV) <- pTh1_act_LV * pTh1_LV -
       kdeath_eTh1 * eTh1_LV +
-      kprol_Th1 * eTh1_LV * (1 - (eTh1_LV + pTh1_LV) / MAX_Th1_LV) *
-        (Emax_IL2_Th1prol * IL2_LV / (IL2_LV + EC50_IL2_Th1prol)) *
-        (1 - Imax_TGFb_Th1prol * TGFb_LV / (TGFb_LV + IC50_TGFb_Th1prol))                # Eq. S16
+      kprol_th1 * eTh1_LV * (1 - (eTh1_LV + pTh1_LV) / max_th1_lv) *
+        (emax_il2_th1prol * IL2_LV / (IL2_LV + ec50_il2_th1prol)) *
+        (1 - imax_tgfb_th1prol * TGFb_LV / (TGFb_LV + ic50_tgfb_th1prol))                # Eq. S16
 
-    d/dt(pTh2_LV) <- kPL_LV_CD4 * pTh2_PL * (V_PL / V_LV) -
+    d/dt(pTh2_LV) <- kpl_lv_cd4 * pTh2_PL * (v_plasma / v_liver) -
       pTh2_act_LV * pTh2_LV -
       kdeath_pTh2 * pTh2_LV                                                              # Eq. S17
 
     d/dt(eTh2_LV) <- -kdeath_eTh2 * eTh2_LV +
       pTh2_act_LV * pTh2_LV +
-      kprol_Th2 * eTh2_LV * (1 - (eTh2_LV + pTh2_LV) / MAX_Th2_LV) *
-        (Emax_IL2_Th2prol * IL2_LV / (IL2_LV + EC50_IL2_Th2prol)) *
-        (1 - Imax_TGFb_Th2prol * TGFb_LV / (TGFb_LV + IC50_TGFb_Th2prol))                # Eq. S18
+      kprol_th2 * eTh2_LV * (1 - (eTh2_LV + pTh2_LV) / max_th2_lv) *
+        (emax_il2_th2prol * IL2_LV / (IL2_LV + ec50_il2_th2prol)) *
+        (1 - imax_tgfb_th2prol * TGFb_LV / (TGFb_LV + ic50_tgfb_th2prol))                # Eq. S18
 
-    d/dt(pTreg_LV) <- kPL_LV_CD4 * pTreg_PL * (V_PL / V_LV) -
+    d/dt(pTreg_LV) <- kpl_lv_cd4 * pTreg_PL * (v_plasma / v_liver) -
       pTreg_act_LV * pTreg_LV -
       kdeath_pTreg * pTreg_LV                                                            # Eq. S19
 
     d/dt(eTreg_LV) <- -kdeath_eTreg * eTreg_LV +
-      kprol_Treg * eTreg_LV * (1 - (eTreg_LV + pTreg_LV) / MAX_Treg_LV) *
-        (Emax_IL2_Tregprol * IL2_LV / (EC50_IL2_Tregprol + IL2_LV)) +
+      kprol_treg * eTreg_LV * (1 - (eTreg_LV + pTreg_LV) / max_treg_lv) *
+        (emax_il2_tregprol * IL2_LV / (ec50_il2_tregprol + IL2_LV)) +
       pTreg_act_LV * pTreg_LV                                                            # Eq. S20
 
     # =====================================================================
@@ -1068,122 +1068,122 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # peak ALT 343 vs 70 U/L, clearance below 10 IU/mL at 250 vs 345 days
     # against the paper's 173), so the rate constants were evidently
     # calibrated on this scale. See the vignette Errata.
-    d/dt(IFNg_LV) <- (1 / V_LV) * kprod_IFNg_CD8 * CD8_IFNg_LV *
+    d/dt(IFNg_LV) <- (1 / v_liver) * kprod_ifng_cd8 * CD8_IFNg_LV *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) *
-        (1 - Imax_TGFb_IFNg * TGFb_LV / (IC50_TGFb_IFNg + TGFb_LV)) +
-      (1 / V_LV) * kprod_IFNg_NKt * NK_TRAIL_LV *
-        (1 + Emax_IL12_IFNg_NK * IL12_LV / (EC50_IL12_IFNg_NK + IL12_LV)) *
+        (1 - imax_tgfb_ifng * TGFb_LV / (ic50_tgfb_ifng + TGFb_LV)) +
+      (1 / v_liver) * kprod_ifng_nkt * NK_TRAIL_LV *
+        (1 + emax_il12_ifng_nk * IL12_LV / (ec50_il12_ifng_nk + IL12_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) -
       kdeg_IFNg * IFNg_LV -
-      kLV_PL_IFNg * IFNg_LV +
-      (1 / V_LV) * kprod_IFNg_Th1 * eTh1_LV *
-        (1 + Emax_IL12_IFNg_Th1 * IL12_LV / (EC50_IL12_IFNg_Th1 + IL12_LV)) *
+      klv_pl_ifng * IFNg_LV +
+      (1 / v_liver) * kprod_ifng_th1 * eTh1_LV *
+        (1 + emax_il12_ifng_th1 * IL12_LV / (ec50_il12_ifng_th1 + IL12_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) +
-      (1 / V_LV) * kprod_IFNg_mDCact * mDCa_LV *
-        (1 + Emax_IL2_IFNg_mDC * IL2_LV / (EC50_IL2_IFNg_mDC + IL2_LV)) *
+      (1 / v_liver) * kprod_ifng_mdcact * mDCa_LV *
+        (1 + emax_il2_ifng_mdc * IL2_LV / (ec50_il2_ifng_mdc + IL2_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) +
-      kPL_LV_IFNg * IFNg_PL * (V_PL / V_LV)                                              # Eq. S21
+      kpl_lv_ifng * IFNg_PL * (v_plasma / v_liver)                                              # Eq. S21
 
     # Eq. S22 uses kLV_PL_IFNa for both directions; both distribution
     # constants are 1/day so the two readings coincide numerically.
-    d/dt(IFNa_LV) <- -kLV_PL_IFNa * IFNa_LV +
-      kLV_PL_IFNa * IFNa_PL * (V_PL / V_LV)                                              # Eq. S22
+    d/dt(IFNa_LV) <- -klv_pl_ifna * IFNa_LV +
+      klv_pl_ifna * IFNa_PL * (v_plasma / v_liver)                                              # Eq. S22
 
-    d/dt(TNFa_LV) <- kprod_TNFa_NKt * NK_TRAIL_LV -
-      kLV_PL_TNFa * TNFa_LV -
+    d/dt(TNFa_LV) <- kprod_tnfa_nkt * NK_TRAIL_LV -
+      klv_pl_tnfa * TNFa_LV -
       kdeg_TNFa * TNFa_LV +
-      kprod_TNFa_mDCact * mDCa_LV *
-        (1 + SLP_IFNg_TNFa * IFNg_LV) *
-        (1 + SLP_IL12_TNFa * IL12_LV) *
-        (1 + SLP_IL4_TNFa * IL4_LV) *
-        (1 + Emax_IL2_TNFa * IL2_LV / (EC50_IL2_TNFa + IL2_LV)) *
-        (1 - Imax_IL10_TNFa * IL10_LV / (IC50_IL10_TNFa + IL10_LV)) +
-      kprod_TNFa_CD8 * eCD8_LV +
-      kprod_TNFa_Th1 * eTh1_LV +
-      kprod_TNFa_KCact * KCa_LV +
-      kPL_LV_TNFa * TNFa_PL * (V_PL / V_LV)                                              # Eq. S23
+      kprod_tnfa_mdcact * mDCa_LV *
+        (1 + slp_ifng_tnfa * IFNg_LV) *
+        (1 + slp_il12_tnfa * IL12_LV) *
+        (1 + slp_il4_tnfa * IL4_LV) *
+        (1 + emax_il2_tnfa * IL2_LV / (ec50_il2_tnfa + IL2_LV)) *
+        (1 - imax_il10_tnfa * IL10_LV / (ic50_il10_tnfa + IL10_LV)) +
+      kprod_tnfa_cd8 * eCD8_LV +
+      kprod_tnfa_th1 * eTh1_LV +
+      kprod_tnfa_kcact * KCa_LV +
+      kpl_lv_tnfa * TNFa_PL * (v_plasma / v_liver)                                              # Eq. S23
 
-    d/dt(TGFb_LV) <- kprod_TGFb_Treg * eTreg_LV +
-      kprod_TGFb_mDCnaive * mDCn_LV -
+    d/dt(TGFb_LV) <- kprod_tgfb_treg * eTreg_LV +
+      kprod_tgfb_mdcnaive * mDCn_LV -
       kdeg_TGFb * TGFb_LV -
-      kdrain_TGFb * TGFb_LV                                                              # Eq. S24
+      kdrain_tgfb * TGFb_LV                                                              # Eq. S24
 
-    d/dt(IL10_LV) <- kprod_IL10_KCact * KCa_LV +
-      kprod_IL10_Treg * eTreg_LV +
-      kprod_IL10_Th1 * eTh1_LV -
+    d/dt(IL10_LV) <- kprod_il10_kcact * KCa_LV +
+      kprod_il10_treg * eTreg_LV +
+      kprod_il10_th1 * eTh1_LV -
       kdeg_IL10 * IL10_LV -
-      kLV_PL_IL10 * IL10_LV +
-      kprod_IL10_Th2 * eTh2_LV +
-      kprod_IL10_mDCact * mDCa_LV *
-        (1 + SLP_IFNg_IL10 * IFNg_LV) * (1 + SLP_IL4_IL10 * IL4_LV) +
-      kprod_IL10_mDCnaive * mDCn_LV +
-      kPL_LV_IL10 * IL10_PL * (V_PL / V_LV) -
-      kdrain_IL10 * IL10_LV                                                              # Eq. S25
+      klv_pl_il10 * IL10_LV +
+      kprod_il10_th2 * eTh2_LV +
+      kprod_il10_mdcact * mDCa_LV *
+        (1 + slp_ifng_il10 * IFNg_LV) * (1 + slp_il4_il10 * IL4_LV) +
+      kprod_il10_mdcnaive * mDCn_LV +
+      kpl_lv_il10 * IL10_PL * (v_plasma / v_liver) -
+      kdrain_il10 * IL10_LV                                                              # Eq. S25
 
-    d/dt(IL6_LV) <- kprod_IL6_mDCact * mDCa_LV *
-        (1 + SLP_IL4_IL6 * IL4_LV) * (1 + SLP_IL10_IL6 * IL10_LV) -
+    d/dt(IL6_LV) <- kprod_il6_mdcact * mDCa_LV *
+        (1 + slp_il4_il6 * IL4_LV) * (1 + slp_il10_il6 * IL10_LV) -
       kdeg_IL6 * IL6_LV +
-      kprod_IL6_KCnaive * KCn_LV +
-      kprod_IL6_Th2 * eTh2_LV -
-      kdrain_IL6 * IL6_LV                                                                # Eq. S26
+      kprod_il6_kcnaive * KCn_LV +
+      kprod_il6_th2 * eTh2_LV -
+      kdrain_il6 * IL6_LV                                                                # Eq. S26
 
-    d/dt(IL4_LV) <- kprod_IL4_Th2 * eTh2_LV -
+    d/dt(IL4_LV) <- kprod_il4_th2 * eTh2_LV -
       kdeg_IL4 * IL4_LV +
-      kprod_IL4_CD8 * eCD8_LV -
-      kdrain_IL4 * IL4_LV                                                                # Eq. S27
+      kprod_il4_cd8 * eCD8_LV -
+      kdrain_il4 * IL4_LV                                                                # Eq. S27
 
-    d/dt(IL2_LV) <- kprod_IL2_Th1 * eTh1_LV -
+    d/dt(IL2_LV) <- kprod_il2_th1 * eTh1_LV -
       kdeg_IL2 * IL2_LV +
-      kprod_IL2_CD8 * eCD8_LV +
-      kprod_IL2_mDCact * mDCa_LV -
-      kdrain_IL2 * IL2_LV                                                                # Eq. S28
+      kprod_il2_cd8 * eCD8_LV +
+      kprod_il2_mdcact * mDCa_LV -
+      kdrain_il2 * IL2_LV                                                                # Eq. S28
 
     d/dt(IL12_LV) <- -kdeg_IL12 * IL12_LV +
-      kprod_IL12_KCact * KCa_LV +
-      kprod_IL12_mDCact * mDCa_LV *
-        (1 + SLP_IFNg_IL12 * IFNg_LV) *
-        (1 + SLP_IL4_IL12 * IL4_LV) *
-        (1 - Imax_TNFa_IL12 * TNFa_LV / (IC50_TNFa_IL12 + TNFa_LV)) *
-        (1 + IC50_IL10_IL12 / (IC50_IL10_IL12 + IL10_LV)) -
-      kdrain_IL12 * IL12_LV                                                              # Eq. S29
+      kprod_il12_kcact * KCa_LV +
+      kprod_il12_mdcact * mDCa_LV *
+        (1 + slp_ifng_il12 * IFNg_LV) *
+        (1 + slp_il4_il12 * IL4_LV) *
+        (1 - imax_tnfa_il12 * TNFa_LV / (ic50_tnfa_il12 + TNFa_LV)) *
+        (1 + ic50_il10_il12 / (ic50_il10_il12 + IL10_LV)) -
+      kdrain_il12 * IL12_LV                                                              # Eq. S29
 
     # =====================================================================
     # 5. PLASMA - virus life cycle (Eq. S30-S34)
     # =====================================================================
-    d/dt(HBV_PL) <- -(HBV_int_rate / V_PL) *
+    d/dt(HBV_PL) <- -(HBV_int_rate / v_plasma) *
         (Hep_LV / (iHep1_LV + Hep_LV + iHep2_LV)) -
       kdeg_HBV_PL * HBV_PL +
-      kLV_PL_HBV * expHBV_LV * (V_LV / V_PL) -
-      kon_antiHBs * HBV_PL * antiHBs_PL +
-      koff_antiHBs * cpxHBV_PL                                                           # Eq. S30
+      klv_pl_hbv * expHBV_LV * (v_liver / v_plasma) -
+      kon_anti_hbs * HBV_PL * antiHBs_PL +
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S30
 
     d/dt(SVP_PL) <- ksyn_SVP_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
       kdeg_SVP_PL * SVP_PL -
-      kon_antiHBs * SVP_PL * antiHBs_PL +
-      koff_antiHBs * cpxSVP_PL +
+      kon_anti_hbs * SVP_PL * antiHBs_PL +
+      koff_anti_hbs * cpxSVP_PL +
       ksyn_SVP_iDNA * iHep2_LV                                                           # Eq. S31
 
     d/dt(HBeAg_PL) <- -kdeg_HBeAg_PL * HBeAg_PL +
       ksyn_HBeAg_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
-      kon_antiHBe * antiHBe_PL * HBeAg_PL +
-      koff_antiHBe * cpxHBeAg_PL                                                         # Eq. S32
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL +
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S32
 
     d/dt(HBcAg_PL) <- ksyn_HBcAg_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
       kdeg_HBcAg_PL * HBcAg_PL -
-      kon_antiHBc * HBcAg_PL * antiHBc_PL +
-      koff_antiHBc * cpxHBcAg_PL                                                         # Eq. S33
+      kon_anti_hbc * HBcAg_PL * antiHBc_PL +
+      koff_anti_hbc * cpxHBcAg_PL                                                         # Eq. S33
 
     d/dt(ALT_PL) <- -kdeg_ALT * ALT_PL +
       ksyn_ALT * (NK_lysis_rate_Hep + NK_lysis_rate_iHep1 +
                   NK_lysis_rate_iHep2 + CD8_lysis_rate_iHep1 +
                   CD8_lysis_rate_iHep2 +
-                  V_LV * (kdeath_Hep * Hep_LV + kdeath_iHep * iHep1_LV +
-                          kdeath_iHep * iHep2_LV)) / V_PL                                # Eq. S34
+                  v_liver * (kdeath_Hep * Hep_LV + kdeath_iHep * iHep1_LV +
+                          kdeath_iHep * iHep2_LV)) / v_plasma                                # Eq. S34
 
     # =====================================================================
     # 6. PLASMA - innate immune system (Eq. S35-S38)
     # =====================================================================
-    d/dt(NKn_PL) <- -kPL_LV_NK * NKn_PL +
+    d/dt(NKn_PL) <- -kpl_lv_nk * NKn_PL +
       ksyn_NK -
       kdeath_NKnaive * NKn_PL                                                            # Eq. S35
 
@@ -1193,85 +1193,85 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(pDCa_PL) <- pDC_activation * pDCn_PL - kdeath_pDCact * pDCa_PL                  # Eq. S37
 
-    d/dt(mDCn_PL) <- -kPL_LV_DC * mDCn_PL +
+    d/dt(mDCn_PL) <- -kpl_lv_dc * mDCn_PL +
       ksyn_mDC -
       kdeath_mDCnaive * mDCn_PL                                                          # Eq. S38
 
     # =====================================================================
     # 7. PLASMA - adaptive immune system (Eq. S39-S49)
     # =====================================================================
-    d/dt(pTh1_PL) <- kLN_PL_CD4 * pTh1_LN * (V_LN / V_PL) -
-      kPL_LV_CD4 * pTh1_PL -
+    d/dt(pTh1_PL) <- kln_pl_cd4 * pTh1_LN * (v_lnode / v_plasma) -
+      kpl_lv_cd4 * pTh1_PL -
       kdeath_pTh1 * pTh1_PL                                                              # Eq. S39
 
-    d/dt(pTh2_PL) <- kLN_PL_CD4 * pTh2_LN * (V_LN / V_PL) -
-      kPL_LV_CD4 * pTh2_PL -
+    d/dt(pTh2_PL) <- kln_pl_cd4 * pTh2_LN * (v_lnode / v_plasma) -
+      kpl_lv_cd4 * pTh2_PL -
       kdeath_pTh2 * pTh2_PL                                                              # Eq. S40
 
-    d/dt(pTreg_PL) <- -kPL_LV_CD4 * pTreg_PL +
-      kLN_PL_CD4 * pTreg_LN * (V_LN / V_PL) -
+    d/dt(pTreg_PL) <- -kpl_lv_cd4 * pTreg_PL +
+      kln_pl_cd4 * pTreg_LN * (v_lnode / v_plasma) -
       kdeath_pTreg * pTreg_PL                                                            # Eq. S41
 
-    d/dt(pCD8_PL) <- kLN_PL_CD8 * pCD8_LN * (V_LN / V_PL) -
+    d/dt(pCD8_PL) <- kln_pl_cd8 * pCD8_LN * (v_lnode / v_plasma) -
       kdeath_pCD8 * pCD8_PL -
-      kPL_LV_CD8 * pCD8_PL                                                               # Eq. S42
+      kpl_lv_cd8 * pCD8_PL                                                               # Eq. S42
 
-    d/dt(antiHBs_PL) <- kprod_Ab_HBs * PCs_LN -
+    d/dt(antiHBs_PL) <- kprod_ab_hbs * PCs_LN -
       kdeg_antiHBs * antiHBs_PL -
-      kon_antiHBs * HBV_PL * antiHBs_PL -
-      kon_antiHBs * SVP_PL * antiHBs_PL +
-      koff_antiHBs * cpxSVP_PL +
-      koff_antiHBs * cpxHBV_PL                                                           # Eq. S43
+      kon_anti_hbs * HBV_PL * antiHBs_PL -
+      kon_anti_hbs * SVP_PL * antiHBs_PL +
+      koff_anti_hbs * cpxSVP_PL +
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S43
 
-    d/dt(antiHBe_PL) <- kprod_Ab_HBe * PCe_LN * 2.7e-16 * 13.43 -
+    d/dt(antiHBe_PL) <- kprod_ab_hbe * PCe_LN * 2.7e-16 * 13.43 -
       kdeg_antiHBe * antiHBe_PL -
-      kon_antiHBe * antiHBe_PL * HBeAg_PL +
-      koff_antiHBe * cpxHBeAg_PL                                                         # Eq. S44
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL +
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S44
 
-    d/dt(antiHBc_PL) <- kprod_Ab_HBc * PCc_LN -
+    d/dt(antiHBc_PL) <- kprod_ab_hbc * PCc_LN -
       kdeg_antiHBc * antiHBc_PL -
-      kon_antiHBc * HBcAg_PL * antiHBc_PL +
-      koff_antiHBc * cpxHBcAg_PL                                                         # Eq. S45
+      kon_anti_hbc * HBcAg_PL * antiHBc_PL +
+      koff_anti_hbc * cpxHBcAg_PL                                                         # Eq. S45
 
-    d/dt(cpxHBV_PL) <- kon_antiHBs * HBV_PL * antiHBs_PL -
+    d/dt(cpxHBV_PL) <- kon_anti_hbs * HBV_PL * antiHBs_PL -
       kdeg_complexHBV * cpxHBV_PL -
-      koff_antiHBs * cpxHBV_PL                                                           # Eq. S46
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S46
 
-    d/dt(cpxSVP_PL) <- kon_antiHBs * SVP_PL * antiHBs_PL -
+    d/dt(cpxSVP_PL) <- kon_anti_hbs * SVP_PL * antiHBs_PL -
       kdeg_complexHBsAg * cpxSVP_PL -
-      koff_antiHBs * cpxSVP_PL                                                           # Eq. S47
+      koff_anti_hbs * cpxSVP_PL                                                           # Eq. S47
 
     d/dt(cpxHBeAg_PL) <- -kdeg_complexHBeAg * cpxHBeAg_PL +
-      kon_antiHBe * antiHBe_PL * HBeAg_PL -
-      koff_antiHBe * cpxHBeAg_PL                                                         # Eq. S48
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL -
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S48
 
-    d/dt(cpxHBcAg_PL) <- kon_antiHBc * HBcAg_PL * antiHBc_PL -
-      koff_antiHBc * cpxHBcAg_PL -
+    d/dt(cpxHBcAg_PL) <- kon_anti_hbc * HBcAg_PL * antiHBc_PL -
+      koff_anti_hbc * cpxHBcAg_PL -
       kdeg_complexHBcAg * cpxHBcAg_PL                                                    # Eq. S49
 
     # =====================================================================
     # 8. PLASMA - cytokine signalling (Eq. S50-S53)
     # =====================================================================
-    d/dt(IFNg_PL) <- kLV_PL_IFNg * IFNg_LV * (V_LV / V_PL) -
-      kPL_LV_IFNg * IFNg_PL                                                              # Eq. S50
+    d/dt(IFNg_PL) <- klv_pl_ifng * IFNg_LV * (v_liver / v_plasma) -
+      kpl_lv_ifng * IFNg_PL                                                              # Eq. S50
 
-    d/dt(IFNa_PL) <- kLV_PL_IFNa * IFNa_LV * (V_LV / V_PL) -
-      kPL_LV_IFNa * IFNa_PL +
-      kprod_IFNa_pDCact * pDCa_PL *
-        (1 - HBsAg_PL / (HBsAg_PL + IC50_HBsAg_IFNa_pDC)) -
+    d/dt(IFNa_PL) <- klv_pl_ifna * IFNa_LV * (v_liver / v_plasma) -
+      kpl_lv_ifna * IFNa_PL +
+      kprod_ifna_pdcact * pDCa_PL *
+        (1 - HBsAg_PL / (HBsAg_PL + ic50_hbsag_ifna_pdc)) -
       kdeg_IFNa * IFNa_PL                                                                # Eq. S51
 
-    d/dt(TNFa_PL) <- kLV_PL_TNFa * TNFa_LV * (V_LV / V_PL) -
-      kPL_LV_TNFa * TNFa_PL                                                              # Eq. S52
+    d/dt(TNFa_PL) <- klv_pl_tnfa * TNFa_LV * (v_liver / v_plasma) -
+      kpl_lv_tnfa * TNFa_PL                                                              # Eq. S52
 
-    d/dt(IL10_PL) <- kLV_PL_IL10 * IL10_LV * (V_LV / V_PL) -
-      kPL_LV_IL10 * IL10_PL                                                              # Eq. S53
+    d/dt(IL10_PL) <- klv_pl_il10 * IL10_LV * (v_liver / v_plasma) -
+      kpl_lv_il10 * IL10_PL                                                              # Eq. S53
 
     # =====================================================================
     # 9. LYMPH - innate immune system (Eq. S54)
     # =====================================================================
     d/dt(mDCa_LN) <- -kdeath_mDCact * mDCa_LN +
-      kLV_LN_DC * mDCa_LV * (V_LV / V_LN)                                                # Eq. S54
+      klv_ln_dc * mDCa_LV * (v_liver / v_lnode)                                                # Eq. S54
 
     # =====================================================================
     # 10. LYMPH - T cells (Eq. S55-S61)
@@ -1279,42 +1279,42 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     d/dt(CD8n_LN) <- -kdeath_CD8naive_LN * CD8n_LN -
       CD8_diff_LN * CD8n_LN +
       ksyn_CD8 +
-      krec_DC * mDCa_LN                                                                  # Eq. S55
+      krec_dc * mDCa_LN                                                                  # Eq. S55
 
     # Eq. S56 writes the proliferation constant as kprol_CD8; Table S3
     # tabulates kprol_CD8_LN and kprol_CD8_LV and this state is in lymph.
     d/dt(pCD8_LN) <- CD8_diff_LN * CD8n_LN -
-      kLN_PL_CD8 * pCD8_LN -
+      kln_pl_cd8 * pCD8_LN -
       ksyn_CD8m * pCD8_LN +
-      kprol_CD8_LN * pCD8_LN * (1 - pCD8_LN / MAX_CD8_LN) *
-        (Emax_IL2_CD8prol * IL2_LN / (IL2_LN + EC50_IL2_CD8prol)) *
-        (1 - Imax_TGFb_CD8prol * TGFb_LN / (TGFb_LN + IC50_TGFb_CD8prol))                # Eq. S56
+      kprol_cd8_ln * pCD8_LN * (1 - pCD8_LN / max_cd8_ln) *
+        (emax_il2_cd8prol * IL2_LN / (IL2_LN + ec50_il2_cd8prol)) *
+        (1 - imax_tgfb_cd8prol * TGFb_LN / (TGFb_LN + ic50_tgfb_cd8prol))                # Eq. S56
 
     d/dt(CD4n_LN) <- -kdeath_CD4naive_LN * CD4n_LN +
       ksyn_CD4 -
       total_CD4_diff * CD4n_LN +
-      krec_DC * mDCa_LN                                                                  # Eq. S57
+      krec_dc * mDCa_LN                                                                  # Eq. S57
 
     d/dt(pTh1_LN) <- Th1_diff_rate * CD4n_LN -
-      kLN_PL_CD4 * pTh1_LN +
-      kprol_Th1 * pTh1_LN * (1 - pTh1_LN / MAX_Th1_LN) *
-        (Emax_IL2_Th1prol * IL2_LN / (IL2_LN + EC50_IL2_Th1prol)) *
-        (1 - Imax_TGFb_Th1prol * TGFb_LN / (TGFb_LN + IC50_TGFb_Th1prol))                # Eq. S58
+      kln_pl_cd4 * pTh1_LN +
+      kprol_th1 * pTh1_LN * (1 - pTh1_LN / max_th1_ln) *
+        (emax_il2_th1prol * IL2_LN / (IL2_LN + ec50_il2_th1prol)) *
+        (1 - imax_tgfb_th1prol * TGFb_LN / (TGFb_LN + ic50_tgfb_th1prol))                # Eq. S58
 
     d/dt(pTh2_LN) <- Th2_diff_rate * CD4n_LN -
-      kLN_PL_CD4 * pTh2_LN +
-      kprol_Th2 * pTh2_LN * (1 - pTh2_LN / MAX_Th2_LN) *
-        (Emax_IL2_Th2prol * IL2_LN / (IL2_LN + EC50_IL2_Th2prol)) *
-        (1 - Imax_TGFb_Th2prol * TGFb_LN / (TGFb_LN + IC50_TGFb_Th2prol))                # Eq. S59
+      kln_pl_cd4 * pTh2_LN +
+      kprol_th2 * pTh2_LN * (1 - pTh2_LN / max_th2_ln) *
+        (emax_il2_th2prol * IL2_LN / (IL2_LN + ec50_il2_th2prol)) *
+        (1 - imax_tgfb_th2prol * TGFb_LN / (TGFb_LN + ic50_tgfb_th2prol))                # Eq. S59
 
     d/dt(pTreg_LN) <- Treg_diff_rate * CD4n_LN -
-      kLN_PL_CD4 * pTreg_LN +
-      kprol_Treg * pTreg_LN * (1 - pTreg_LN / MAX_Treg_LN) *
-        (Emax_IL2_Tregprol * IL2_LN / (IL2_LN + EC50_IL2_Tregprol))                      # Eq. S60
+      kln_pl_cd4 * pTreg_LN +
+      kprol_treg * pTreg_LN * (1 - pTreg_LN / max_treg_ln) *
+        (emax_il2_tregprol * IL2_LN / (IL2_LN + ec50_il2_tregprol))                      # Eq. S60
 
     d/dt(TFH_LN) <- TFH_diff_rate * CD4n_LN +
-      kprol_TFH * TFH_LN * (1 - TFH_LN / MAX_TFH_LN) *
-        (Emax_IL21_TFHprol * IL21_LN / (IL21_LN + EC50_IL21_TFHprol)) -
+      kprol_tfh * TFH_LN * (1 - TFH_LN / max_tfh_ln) *
+        (emax_il21_tfhprol * IL21_LN / (IL21_LN + ec50_il21_tfhprol)) -
       kdeath_TFH * TFH_LN                                                                # Eq. S61
 
     # =====================================================================
@@ -1327,7 +1327,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     d/dt(PBs1_LN) <- HBs_PB_act_rate * BnHBs_LN -
       kdeath_plasmablasts * PBs1_LN -
       PB_transit * PBs1_LN +
-      PB_prol * PBs1_LN * (1 - PBs1_LN / MAX_PB_LN)                                      # Eq. S63
+      PB_prol * PBs1_LN * (1 - PBs1_LN / max_pb_ln)                                      # Eq. S63
 
     d/dt(PBs2_LN) <- PB_transit * PBs1_LN -
       kdeath_plasmablasts * PBs2_LN -
@@ -1357,7 +1357,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(PBe1_LN) <- HBe_PB_act_rate * BnHBe_LN -
       kdeath_plasmablasts * PBe1_LN +
-      PB_prol * PBe1_LN * (1 - PBe1_LN / MAX_PB_LN) -
+      PB_prol * PBe1_LN * (1 - PBe1_LN / max_pb_ln) -
       PB_transit * PBe1_LN                                                               # Eq. S70
 
     d/dt(PBe2_LN) <- PB_transit * PBe1_LN -
@@ -1391,7 +1391,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     d/dt(PBc1_LN) <- -kdeath_plasmablasts * PBc1_LN +
       HBc_PB_act_rate * BnHBc_LN -
       PB_transit * PBc1_LN +
-      PB_prol * PBc1_LN * (1 - PBc1_LN / MAX_PB_LN)                                      # Eq. S77
+      PB_prol * PBc1_LN * (1 - PBc1_LN / max_pb_ln)                                      # Eq. S77
 
     d/dt(PBc2_LN) <- PB_transit * PBc1_LN -
       kdeath_plasmablasts * PBc2_LN -
@@ -1415,46 +1415,46 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 14. LYMPH - cytokine signalling (Eq. S83-S89)
     # =====================================================================
-    d/dt(IL12_LN) <- kprod_IL12_mDCact * mDCa_LN -
+    d/dt(IL12_LN) <- kprod_il12_mdcact * mDCa_LN -
       kdeg_IL12 * IL12_LN +
-      kdrain_IL12 * IL12_LV * (V_LV / V_LN)                                              # Eq. S83
+      kdrain_il12 * IL12_LV * (v_liver / v_lnode)                                              # Eq. S83
 
-    d/dt(IL4_LN) <- kprod_IL4_Th2 * pTh2_LN -
+    d/dt(IL4_LN) <- kprod_il4_th2 * pTh2_LN -
       kdeg_IL4 * IL4_LN +
-      kprod_IL4_CD8 * pCD8_LN +
-      kdrain_IL4 * IL4_LV * (V_LV / V_LN)                                                # Eq. S84
+      kprod_il4_cd8 * pCD8_LN +
+      kdrain_il4 * IL4_LV * (v_liver / v_lnode)                                                # Eq. S84
 
-    d/dt(TGFb_LN) <- kprod_TGFb_Treg * pTreg_LN -
+    d/dt(TGFb_LN) <- kprod_tgfb_treg * pTreg_LN -
       kdeg_TGFb * TGFb_LN +
-      kdrain_TGFb * TGFb_LV * (V_LV / V_LN)                                              # Eq. S85
+      kdrain_tgfb * TGFb_LV * (v_liver / v_lnode)                                              # Eq. S85
 
-    d/dt(IL21_LN) <- kprod_IL21_TFH * TFH_LN -
+    d/dt(IL21_LN) <- kprod_il21_tfh * TFH_LN -
       kdeg_IL21 * IL21_LN +
-      kprod_IL21_Th1 * pTh1_LN +
-      kprod_IL21_Th2 * pTh2_LN                                                           # Eq. S86
+      kprod_il21_th1 * pTh1_LN +
+      kprod_il21_th2 * pTh2_LN                                                           # Eq. S86
 
-    d/dt(IL6_LN) <- kprod_IL6_mDCact * mDCa_LN -
+    d/dt(IL6_LN) <- kprod_il6_mdcact * mDCa_LN -
       kdeg_IL6 * IL6_LN +
-      kprod_IL6_Th2 * pTh2_LN +
-      kdrain_IL6 * IL6_LV * (V_LV / V_LN)                                                # Eq. S87
+      kprod_il6_th2 * pTh2_LN +
+      kdrain_il6 * IL6_LV * (v_liver / v_lnode)                                                # Eq. S87
 
-    d/dt(IL2_LN) <- kprod_IL2_Th1 * pTh1_LN -
+    d/dt(IL2_LN) <- kprod_il2_th1 * pTh1_LN -
       kdeg_IL2 * IL2_LN +
-      kprod_IL2_CD8 * pCD8_LN +
-      kprod_IL2_mDCact * mDCa_LN +
-      kdrain_IL2 * IL2_LV * (V_LV / V_LN)                                                # Eq. S88
+      kprod_il2_cd8 * pCD8_LN +
+      kprod_il2_mdcact * mDCa_LN +
+      kdrain_il2 * IL2_LV * (v_liver / v_lnode)                                                # Eq. S88
 
     d/dt(IL10_LN) <- -kdeg_IL10 * IL10_LN +
-      kprod_IL10_Th2 * pTh2_LN +
-      kprod_IL10_Th1 * pTh1_LN +
-      kprod_IL10_Treg * pTreg_LN +
-      kprod_IL10_mDCact * mDCa_LN +
-      kdrain_IL10 * IL10_LV * (V_LV / V_LN)                                              # Eq. S89
+      kprod_il10_th2 * pTh2_LN +
+      kprod_il10_th1 * pTh1_LN +
+      kprod_il10_treg * pTreg_LN +
+      kprod_il10_mdcact * mDCa_LN +
+      kdrain_il10 * IL10_LV * (v_liver / v_lnode)                                              # Eq. S89
 
     # =====================================================================
     # 15. Reported (clinical-scale) outputs, SM3 Table S4 Notes
     # =====================================================================
-    HBV_nM_PL    <- HBV_PL / NAvo * 1e12                                                 # T4 Notes, HBV_nM_PL (nM)
+    HBV_nM_PL    <- HBV_PL / avogadro * 1e12                                                 # T4 Notes, HBV_nM_PL (nM)
     HBV_DNA_IU   <- HBV_PL * 0.2                                                         # T4 Notes, HBV DNA IU_PL (IU/mL)
     HBsAg_IU     <- (HBV_PL + SVP_PL) / 5e7                                              # T4 Notes, HBsAg IU_PL (IU/mL)
     antiHBs_mIU  <- antiHBs_PL * 2.7e-16 * 13.43 * 1e3                                   # T4 Notes, AntiHBs IU_PL (mIU/mL)
@@ -1474,19 +1474,19 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # At the uninfected baseline (IFN-alpha = 0, IL-10_LV = 4.824 pg/mL)
     # the Eq. S8 NK activation term reduces to kact_NK_LV * Cyt_NKact.
-    chk_kact_eff0     <- kact_NK_LV * Cyt_NKact - kact_eff0                              # ~0 (0.09597 vs 0.0959)
+    chk_kact_eff0     <- kact_NK_LV * cyt_nkact - kact_eff0                              # ~0 (0.09597 vs 0.0959)
     # The lymph : liver cytokine ratios reproduce the drainage constants
     # as kdrain = kdeg * ratio.
-    chk_kdrain_IL10   <- kdeg_IL10 * ratio_IL10_LyL - kdrain_IL10                        # ~0 (0.16190 vs 0.1618)
-    chk_kdrain_TGFb   <- kdeg_TGFb * ratio_TGFb_LyL - kdrain_TGFb                        # ~0 (0.21851 vs 0.2186)
+    chk_kdrain_IL10   <- kdeg_IL10 * ratio_il10_lyl - kdrain_il10                        # ~0 (0.16190 vs 0.1618)
+    chk_kdrain_TGFb   <- kdeg_TGFb * ratio_tgfb_lyl - kdrain_tgfb                        # ~0 (0.21851 vs 0.2186)
     # Equilibrium NTCP occupancy implied by KD_HBV and NTCP. The paper's
     # LSA (Figure 5) ranks KD_HBV and NTCP among the most influential
     # parameters for HBV DNA, but no published equation links them to
     # pct_bound_HBV, which HBV_int_rate uses directly, and the two
     # readings disagree. This residual is NOT zero. See vignette Errata.
-    chk_pct_bound_HBV <- NTCP / (NTCP + KD_HBV) - pct_bound_HBV                          # 0.0833 (0.3333 vs 0.25)
+    chk_pct_bound_HBV <- ntcp / (ntcp + kd_hbv) - pct_bound_hbv                          # 0.0833 (0.3333 vs 0.25)
     # Reported SVP : virion fold excess, for comparison with SVP_excess.
-    chk_SVP_excess    <- f_SVP_HBV                                                       # T3 f_SVP_HBV = 100
+    chk_SVP_excess    <- f_svp_hbv                                                       # T3 f_SVP_HBV = 100
 
     # =====================================================================
     # 16. Initial conditions (SM3 Table S4). Uninfected baseline; the only
@@ -1521,7 +1521,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     IL4_LV(0)      <- 0           # pg/mL
     IL2_LV(0)      <- 0           # pg/mL
     IL12_LV(0)     <- 0           # pg/mL
-    HBV_PL(0)      <- HBV0        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
+    HBV_PL(0)      <- hbv0        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
     SVP_PL(0)      <- 0           # item/mL
     HBeAg_PL(0)    <- 0           # IU/mL
     HBcAg_PL(0)    <- 0           # molecule/mL

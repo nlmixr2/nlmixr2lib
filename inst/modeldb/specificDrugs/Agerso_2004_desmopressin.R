@@ -88,7 +88,7 @@ Agerso_2004_desmopressin <- function() {
     # mL/min/1.73 m^2; the CRCL effect terms below apply the linear
     # fractional adjustment per mL/min deviation from 60.
     lcl_renal  <- log(2.41);  label("Renal clearance at CRCL=60 (L/h)")           # Table 1: CL_r = 2.41 L/h (RSE 7%)
-    lcl_nonren <- log(3.91);  label("Non-renal clearance at CRCL=60 (L/h)")       # Table 1: CL_nr = 3.91 L/h (RSE 7%)
+    lcl_nonrenal <- log(3.91);  label("Non-renal clearance at CRCL=60 (L/h)")       # Table 1: CL_nr = 3.91 L/h (RSE 7%)
     lvc        <- log(13.9);  label("Central volume V1 (L)")                       # Table 1: V1 = 13.9 L (RSE 7%)
     lvp        <- log(12.5);  label("Peripheral volume V2 (L)")                    # Table 1: V2 = 12.5 L (RSE 8%)
     lvp2       <- log(11.7);  label("Second peripheral volume V3 (L)")             # Table 1: V3 = 11.7 L (RSE 8%)
@@ -101,19 +101,19 @@ Agerso_2004_desmopressin <- function() {
     # Encoded here as a linear multiplicative model:
     #   CL_r  = CL_r_ref  * (1 + e_crcl_cl_renal  * (CRCL - 60))
     #   CL_nr = CL_nr_ref * (1 + e_crcl_cl_nonren * (CRCL - 60))
-    e_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (fraction per mL/min)")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
-    e_crcl_cl_nonren <- 0.00933;  label("CRCL effect on CL_nr (fraction per mL/min)")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
+    e_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (1/(mL/min))")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
+    e_crcl_cl_nonrenal <- 0.00933;  label("CRCL effect on CL_nr (1/(mL/min))")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
 
     # --- IIV (log-normal). omega^2 = log(CV^2 + 1).
     # CL_r has a separate, uncorrelated eta (CV 24%, RSE 58%).
     # CL_nr and a shared V1/V3 eta are jointly distributed with
     # correlation 0.86 (Table 1 footnote ).
     #   var(etalcl_nonren) = log(1 + 0.30^2) = 0.08618    # Table 1 CV 30% (RSE 43%)
-    #   var(etalvc_vp2)    = log(1 + 0.31^2) = 0.09175    # Table 1 CV 31% (RSE 45%, V1 and V3 rows)
-    #   cov                = 0.86 * sqrt(0.08618 * 0.09175) = 0.07648
+    #   var(etalvc_vp2)    = log(1 + 0.31^2) = 0.09176    # Table 1 CV 31% (RSE 45%, V1 and V3 rows)
+    #   cov                = 0.86 * sqrt(0.08618 * 0.09176) = 0.07648
     etalcl_renal                 ~ 0.05599                            # CV 24%
-    etalcl_nonren + etalvc_vp2 ~ c(0.08618,
-                                     0.07648, 0.09175)                # CV 30%, r = 0.86, CV 31%
+    etalcl_nonrenal + etalvc_vp2 ~ c(0.08618,
+                                     0.86 * sqrt(0.08618 * log(1 + 0.31^2)), log(1 + 0.31^2))                # CV 30%, r = 0.86, CV 31%
 
     # --- Residual error (combined additive + proportional), separate for
     # plasma concentrations and cumulative urinary amounts.
@@ -129,10 +129,10 @@ Agerso_2004_desmopressin <- function() {
     # remaining structural parameters are unaffected (the paper found no
     # other significant covariates).
     crcl_effect_renal  <- 1 + e_crcl_cl_renal  * (CRCL - 60)
-    crcl_effect_nonren <- 1 + e_crcl_cl_nonren * (CRCL - 60)
+    crcl_effect_nonren <- 1 + e_crcl_cl_nonrenal * (CRCL - 60)
 
     cl_renal  <- exp(lcl_renal  + etalcl_renal)  * crcl_effect_renal
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * crcl_effect_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * crcl_effect_nonren
     vc        <- exp(lvc        + etalvc_vp2)                          # shared eta with vp2
     vp        <- exp(lvp)
     vp2       <- exp(lvp2       + etalvc_vp2)                          # shared eta with vc
@@ -141,7 +141,7 @@ Agerso_2004_desmopressin <- function() {
 
     # --- Micro-constants for the three-compartment model.
     kel_r  <- cl_renal  / vc          # renal elimination from central
-    kel_nr <- cl_nonren / vc          # non-renal elimination from central
+    kel_nr <- cl_nonrenal / vc          # non-renal elimination from central
     k12    <- q  / vc
     k21    <- q  / vp
     k13    <- q2 / vc

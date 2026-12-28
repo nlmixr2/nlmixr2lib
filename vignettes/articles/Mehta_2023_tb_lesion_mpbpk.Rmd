@@ -114,7 +114,7 @@ bedaquiline and pretomanid models.
 | `lk_lesion_m2` | 88.4 | Table 1, R_le M2 (RSE 5.72%) |
 | `lk_lung_m2` | 88.8 | Table 1, R_ul M2 (RSE 5.53%) |
 | `fu` | 0.1 | Table 1, fup (reference 27) |
-| `lbp` | 1 | Table 1, BP (reference 34) |
+| `lbpr` | 1 | Table 1, BP (reference 34) |
 | IIV (ka1, ka2, CLint, CLM2) | 40% | Table 1 IIV row; etas per ESM S2 |
 | `propSd` | 0.43 | Table 1 footnote (mouse fit) |
 
@@ -130,7 +130,7 @@ bedaquiline and pretomanid models.
 | `frac_peripheral2` | 0.975 | ESM S2 `FT1` (Table 1 prints 0.97) |
 | `lk_lesion` | 1.6 | ESM S2 `Rles` -- **not** the Table 1 value; see Errata |
 | `lk_lung` | 1.76 | ESM S2 `RUL` (Table 1 prints 1.75) |
-| `lbp` | 1.65 | Table 1, BP (reference 13) |
+| `lbpr` | 1.65 | Table 1, BP (reference 13) |
 | `f(depot) = 1/(1 + DOSE/ED50)` | ESM S2 `doseIn`/`f(depot)`; Fmax assumed 1 (Table 1) |
 | IIV (ka, CL, KpT, KpT1) | 40% | Table 1 IIV row; etas per ESM S2 |
 | `propSd` | 0.12 | Table 1 footnote (mouse fit) |
@@ -143,7 +143,7 @@ bedaquiline and pretomanid models.
 | `lcl` | 3.5 L/h | Table 1, CL human (RSE 3.04%) |
 | `lk_lesion` | 1.37 | Table 1, R_le (RSE 52.2%) |
 | `lk_lung` | 0.85 | Table 1, R_ul (RSE 102%) |
-| `lbp` | 0.79 | Table 1, BP (reference 42) |
+| `lbpr` | 0.79 | Table 1, BP (reference 42) |
 | Structure (no tissue compartment) | -- | ESM S3 panel A; Results 3.1 |
 | IIV (ka, CL) | 40% | Table 1 IIV row |
 | `propSd` | 0.35 | Table 1 footnote (mouse fit) |
@@ -579,5 +579,5 @@ conclusions rest on) as reproducible and `Cmax` / `Cmin` as not.
 * **Mouse models not extracted.** Table 1 also reports the mouse parameter
   estimates that the human models were translated from. The mouse models are
   not packaged separately because the mouse lung-volume fraction needed to
-  compute the lesion and uninvolved-lung volumes is not reported in any on-disk
+  compute the lesion and uninvolved-lung volumes is not reported in any available
   source.

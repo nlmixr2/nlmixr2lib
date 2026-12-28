@@ -1,0 +1,8 @@
+names:
+- p88
+role: P-88 (also termed M1), the active iloperidone metabolite produced via cytosolic
+  / microsomal enzymes (not CYP2D6); contributes to the iloperidone therapeutic profile
+  via D2 / 5-HT2A receptor binding affinity comparable to the parent.
+example_models: Pei_2016_iloperidone.R
+gloss: canonical iloperidone metabolite P-88 (M1) suffix
+section: Per-paper additions (2026-05-28 naming audit)

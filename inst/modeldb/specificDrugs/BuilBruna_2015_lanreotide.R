@@ -63,8 +63,8 @@ BuilBruna_2015_lanreotide <- function() {
     lcl     <- log(513);     label("Apparent total serum clearance CL/F at WT = 74 kg (L/day)") # Buil-Bruna 2015 Table 2: theta_CL = 513 L/day
     lvc     <- log(18.3);    label("Apparent volume of distribution Vd/F (L)")                  # Buil-Bruna 2015 Table 2: Vd/F = 18.3 L
     lka     <- log(0.0159);  label("First-order absorption rate ka (1/day)")                    # Buil-Bruna 2015 Table 2: ka = 1.59e-2 /day
-    lfdepot <- log(0.994);   label("First-order absorbed fraction F1 (female reference; unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
-    lD0     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
+    lfdepot <- log(0.994);   label("First-order absorbed fraction F1; female reference (unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
+    ld1     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
 
     # Covariate effects - Buil-Bruna 2015 Table 2.
     # Body weight on CL/F: linear deviation from the median (Eq. 2)
@@ -72,7 +72,7 @@ BuilBruna_2015_lanreotide <- function() {
     # where 74 kg is the population median. theta_BW = 9.77e-3 /kg (95% CI of
     # the magnitude printed in Table 2 with sign ambiguity; magnitude and sign
     # consistent with the +14.7% CL/F at 89 kg vs 74 kg reported in Sect. 3.5).
-    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (per kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
+    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
 
     # Sex on F1: paper Eq. 1
     #   F1 = theta_F1 * (1 + theta_SEX)
@@ -84,16 +84,16 @@ BuilBruna_2015_lanreotide <- function() {
     # Inter-patient variability (IPV). Table 2 reports IPV as CV%; convert to
     # log-normal variance via omega^2 = log(1 + CV^2). Paper Methods Sect. 2.4:
     # "IPV was modeled exponentially" (theta_i = theta * exp(eta_i)).
-    #   IPV CL/F = 27%  -> log(1 + 0.27^2)   = 0.07031
+    #   IPV CL/F = 27%  -> log(1 + 0.27^2)   = 0.07037
     #   IPV Vd/F = 150% -> log(1 + 1.50^2)   = 1.17865
-    #   IPV ka   = 61%  -> log(1 + 0.61^2)   = 0.31641
-    #   IPV F1   = 1.05%-> log(1 + 0.0105^2) = 0.0001103
+    #   IPV ka   = 61%  -> log(1 + 0.61^2)   = 0.31634
+    #   IPV F1   = 1.05%-> log(1 + 0.0105^2) = 0.0001102
     # The non-diagonal elements of OMEGA were tested and did not improve fit
     # significantly (Sect. 3.3.1), so IPVs are independent here.
-    etalcl     ~ 0.07031     # Buil-Bruna 2015 Table 2: IPV CL/F = 27%
+    etalcl     ~ log(1 + 0.27^2)  # Buil-Bruna 2015 Table 2: IPV CL/F = 27%
     etalvc     ~ 1.17865     # Buil-Bruna 2015 Table 2: IPV Vd/F = 150%
-    etalka     ~ 0.31641     # Buil-Bruna 2015 Table 2: IPV ka = 61%
-    etalfdepot ~ 0.0001103   # Buil-Bruna 2015 Table 2: IPV F1 = 1.05% (variability on log-F1; the paper's exponential parameterization can numerically produce F1 > 1 for a small fraction of subjects given F1 typical = 0.994; see vignette Assumptions and deviations)
+    etalka     ~ log(1 + 0.61^2)  # Buil-Bruna 2015 Table 2: IPV ka = 61%
+    etalfdepot ~ log(1 + 0.0105^2)  # Buil-Bruna 2015 Table 2: IPV F1 = 1.05% (variability on log-F1; the paper's exponential parameterization can numerically produce F1 > 1 for a small fraction of subjects given F1 typical = 0.994; see vignette Assumptions and deviations)
 
     # Residual error - Buil-Bruna 2015 Table 2: 0.275 [log(ng/mL)]. The paper
     # Methods Sect. 2.4 state: "Data were transformed logarithmically [...]
@@ -115,7 +115,7 @@ BuilBruna_2015_lanreotide <- function() {
     vc  <- exp(lvc + etalvc)
     ka  <- exp(lka + etalka)
     F1  <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
-    D0  <- exp(lD0)
+    d1  <- exp(ld1)
     kel <- cl / vc
 
     # Parallel first- and zero-order subcutaneous absorption (Buil-Bruna 2015
@@ -130,7 +130,7 @@ BuilBruna_2015_lanreotide <- function() {
     # given, because podo(depot) returns NA in that pre-dose window and an
     # NA seed would propagate through the ODE solver.
     kzero <- 0.0
-    if (tad(depot) <= D0) kzero <- (1 - F1) * podo(depot) / D0
+    if (tad(depot) <= d1) kzero <- (1 - F1) * podo(depot) / d1
 
     d/dt(depot)   <- -ka * depot
     d/dt(central) <-  ka * depot + kzero - kel * central

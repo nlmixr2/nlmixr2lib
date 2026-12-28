@@ -18,6 +18,8 @@ Bisaso_2014_albumin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lq0")
+
   compartmentData <- list(
     central = list(analyte = "albumin", units = "g", specimen = "plasma", verified = FALSE)
   )
@@ -68,10 +70,10 @@ Bisaso_2014_albumin <- function() {
     label("Baseline albumin secretion rate at HIV-only / ABCB1-CC reference Q0 (g/dL/day)")  # Bisaso 2014 Table 3 'Q 0 (HIV only)' row
     lqss <- log(0.1464)
     label("Steady-state albumin secretion rate following treatment Qss (g/dL/day)")           # Bisaso 2014 Table 3 'Q ss (g/dl/day)' row
-    lR   <- log(0.0072)
+    lk_baseline_steady_state   <- log(0.0072)
     label("Rate of change from Q0 to Qss R (1/day)")                                          # Bisaso 2014 Table 3 'R (1/day)' row
-    lK   <- fixed(log(0.0336))
-    label("First-order plasma albumin elimination rate constant K (1/day; half-life 20.6 d)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
+    lkel   <- fixed(log(0.0336))
+    label("First-order plasma albumin elimination rate constant K; half-life 20.6 d (1/day)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
 
     # ----- Covariate effects on Q0 (multiplicative, linear on natural scale) -----
     # Encoded as Q0 = exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) * (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
@@ -102,8 +104,8 @@ Bisaso_2014_albumin <- function() {
     q0_typ  <- exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) *
       (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
     qss_typ <- exp(lqss)
-    R_typ   <- exp(lR)
-    K       <- exp(lK)
+    R_typ   <- exp(lk_baseline_steady_state)
+    kel       <- exp(lkel)
 
     # ----- Individual Q0 (log-normal IIV) -----
     q0 <- q0_typ * exp(etalq0)
@@ -119,10 +121,10 @@ Bisaso_2014_albumin <- function() {
     # ----- Plasma albumin ODE (Bisaso 2014 Eq. 6) -----
     # dX/dt = Q(t) - K * X
     # Units: [g/dL/day] = [g/dL/day] - [1/day] * [g/dL]   (balanced)
-    d/dt(central) <- Qt - K * central
+    d/dt(central) <- Qt - kel * central
 
     # Initial condition X(0) = Q0 / K (Bisaso 2014, derivation following Eq. 7).
-    central(0) <- q0 / K
+    central(0) <- q0 / kel
 
     # ----- Observation: plasma albumin concentration (g/dL) -----
     # Cc here is the plasma-compartment endogenous-biomarker concentration

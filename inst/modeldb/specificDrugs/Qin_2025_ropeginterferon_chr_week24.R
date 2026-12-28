@@ -143,13 +143,13 @@ Qin_2025_ropeginterferon_chr_week24 <- function() {
     # expit(-1.2614) = 0.221, the extrapolated CHR probability at zero
     # exposure. Marginally non-significant on its own (p = 0.0532),
     # which matters only for interpreting the anchor, not the slope.
-    logit_ref <- -1.2614 ; label("Logit of the probability of complete hematologic response at week 24 at CAV = 0 ng/mL (unitless logit)")  # Qin 2025 Table 4: baseline logit beta0 = -1.2614, standard error 0.6525, p = 0.0532
+    logit_ref <- -1.2614 ; label("Logit of the probability of complete hematologic response at week 24 at CAV = 0 ng/mL (unitless)")  # Qin 2025 Table 4: baseline logit beta0 = -1.2614, standard error 0.6525, p = 0.0532
 
     # ----- Exposure effect on the logit -----
     # exp(0.0411) = 1.042, so the odds of CHR at week 24 rise by 4.2%
     # per ng/mL and by exp(0.0411*20) = 2.27-fold across the roughly
     # 20 ng/mL gap between the slow- and fast-titration study medians.
-    e_cav_logit <- 0.0411 ; label("Log-odds of complete hematologic response at week 24 per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24 (unitless logit)")  # Qin 2025 Table 4: exposure effect beta1 = 0.0411, standard error 0.0187, p = 0.0284 -- significant
+    e_cav_logit <- 0.0411 ; label("Log-odds of complete hematologic response at week 24 per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24 (unitless)")  # Qin 2025 Table 4: exposure effect beta1 = 0.0411, standard error 0.0187, p = 0.0284 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -158,7 +158,7 @@ Qin_2025_ropeginterferon_chr_week24 <- function() {
     # rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity. See the vignette's
     # Assumptions and deviations.
-    addSd_prob_chr <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_chr <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -69,7 +69,7 @@ Collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` (V) | 0.01512 L | Table I, CV 6.3% |
-| `clw` (CLW) | 0.09243 L/h | Table I, CV 3.7% |
+| `cl_ctgf` (CLW) | 0.09243 L/h | Table I, CV 3.7% |
 | `vwt` (VWT) | 0.1160 L | Table I, CV 13.0% |
 | `clwt` (CLWT) | 1.380 L/h | Table I, CV 9.5% |
 | `cldw` (CLdW) | 10 L/h | Table I, FIXED |
@@ -84,7 +84,7 @@ Collected here for review.
 | `vabt` (VAbT) | 0.01363 L | Table I, CV 12.5% |
 | `cldab` (CLdAb) | 0.0005692 L/h | Table I, CV 27.7% |
 | `cldabw` (CLdAbW) | 10 L/h | Table I, FIXED |
-| `cln = clw` | derived | Table I footnote a |
+| `cln = cl_ctgf` | derived | Table I footnote a |
 | `clabw = clabn = clab` | derived | Table I footnote b |
 | `cldabn = cldab` | derived | Table I footnote c |
 | `clabwt = clwt` | derived | Table I footnote d |
@@ -112,8 +112,8 @@ transcription of Eqs. 1-4) is right.
 p <- as.list(setNames(ui$theta, names(ui$theta)))
 vc <- exp(p$lvc)
 kw_paper <- 0.03382; kn_paper <- 0.06075
-kw_model <- p$bl_ctgf * (p$clw + p$cldw * p$clwt / (p$cldw + p$clwt))  # Eq. (11)
-kn_model <- p$clw * p$bl_ctgfn                                         # Eq. (12), CLN = CLW
+kw_model <- p$bl_ctgf * (p$cl_ctgf + p$cldw * p$clwt / (p$cldw + p$clwt))  # Eq. (11)
+kn_model <- p$cl_ctgf * p$bl_ctgfn                                         # Eq. (12), CLN = CLW
 c(kw_model = kw_model, kw_paper = kw_paper,
   kn_model = kn_model, kn_paper = kn_paper)
 stopifnot(
@@ -305,7 +305,8 @@ log-linear terminal phase.
 
 ```{r ctgf-halflife}
 tail_slope <- function(df, conc, lo, hi) {
-  d <- df[df$time >= lo & df$time <= hi & df[[conc]] > 0, ]
+  # Keep conc >= 1e-6 * Cmax: below that the ODE integrator has no relative accuracy left.
+  d <- df[df$time >= lo & df$time <= hi & df[[conc]] >= 1e-6 * max(df[[conc]], na.rm = TRUE), ]
   unname(coef(lm(log(d[[conc]]) ~ d$time))[2])
 }
 sN <- solve_ctgf(20 * wt_kg, "target_ctgfn")
@@ -434,7 +435,11 @@ nca_sim <- lapply(doses, function(d) solve_fg(d, sample_h)) |>
   )
 
 # Only !is.na(); dropping time == 0 would remove PKNCA's AUC anchor.
-nca_sim <- nca_sim |> filter(!is.na(Cc))
+nca_sim <- nca_sim |> filter(!is.na(Cc)) |>
+  # Per subject, keep Cc >= 1e-6 * Cmax after the peak: below that the ODE integrator has no relative accuracy left.
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
 stopifnot(nrow(nca_sim) > 0, any(nca_sim$time == 0))
 
 dose_df <- tibble(

@@ -138,15 +138,15 @@ vanHasselt_2013_eribulin <- function() {
     lvp2 <- fixed(log(121));  label("V3: peripheral2 volume of distribution (L)")                     # Majid 2014 (via Kawamura 2018 section 2.3): V3[L] = 121 * (WT/68.7)
 
     # PK covariate exponents -- all FIXED from Majid 2014.
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL")
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB (g/dL scale) on CL")
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL")
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of TBILI (mg/dL scale) on CL")
-    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2")
-    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3")
-    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1")
-    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2")
-    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3")
+    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")
+    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB (g/dL scale) on CL (unitless)")
+    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")
+    e_tbili_cl <- fixed(-0.180); label("Power exponent of TBILI (mg/dL scale) on CL (unitless)")
+    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")
+    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")
+    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")
+    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")
+    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")
 
     # =========================================================================
     # PD layer -- van Hasselt 2013 semi-physiological Friberg-style myelosup-
@@ -157,7 +157,7 @@ vanHasselt_2013_eribulin <- function() {
     lcirc0 <- log(4030); label("ANC0: baseline circulating neutrophil count (cells/uL)")            # van Hasselt 2013 Table 3 final: ANC0 = 4.03 * 10^9 cells/L = 4030 cells/uL (RSE 1.2%)
     lmtt   <- log(109);  label("MTT: mean transit time through the maturation chain (h)")           # van Hasselt 2013 Table 3 final: MTT = 109 h (RSE 1.8%)
     lgamma <- log(0.216);label("Gamma: feedback exponent on (ANC0/circ) (unitless)")                # van Hasselt 2013 Table 3 final: gamma = 0.216 (RSE 1.4%)
-    lslope <- log(0.0451); label("Slope: linear drug-effect coefficient (L/ug, equivalently mL/ng)") # van Hasselt 2013 Table 3 final: SLOPE = 0.0451 L/ug (RSE 3.2%); paper unit "ug l^-1" is the inverse-concentration form L/ug (dimensionally identical to mL/ng)
+    lslope <- log(0.0451); label("Slope: linear drug-effect coefficient; equivalently mL/ng (L/ug)") # van Hasselt 2013 Table 3 final: SLOPE = 0.0451 L/ug (RSE 3.2%); paper unit "ug l^-1" is the inverse-concentration form L/ug (dimensionally identical to mL/ng)
 
     # -------------------------------------------------------------------------
     # Covariate effects on MTT -- van Hasselt 2013 Table 3 final covariate
@@ -172,7 +172,7 @@ vanHasselt_2013_eribulin <- function() {
     e_tbili_mtt <- -0.046;  label("Power exponent of TBILI on MTT (unitless)")                      # van Hasselt 2013 Table 3 final: -0.046 (RSE 25.7%)
     e_alp_mtt   <- -0.0337; label("Power exponent of ALP on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0337 (RSE 30.3%)
     e_ldh_mtt   <- -0.0561; label("Power exponent of LDH on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0561 (RSE 20.5%)
-    e_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT (theta^cov form)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
+    e_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT; theta^cov form (unitless)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
 
     # -------------------------------------------------------------------------
     # Covariate effects on SLOPE -- van Hasselt 2013 Table 3 final covariate
@@ -185,7 +185,7 @@ vanHasselt_2013_eribulin <- function() {
     # -------------------------------------------------------------------------
     e_alb_slope  <- 0.763;  label("Power exponent of ALB on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.763 (RSE 18.6%)
     e_ast_slope  <- 0.119;  label("Power exponent of AST on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.119 (RSE 24.4%)
-    e_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE (theta^cov form)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
+    e_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE; theta^cov form (unitless)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability -- van Hasselt 2013 Table 3 final covariate
@@ -194,15 +194,15 @@ vanHasselt_2013_eribulin <- function() {
     # were not computationally feasible per the paper ("Estimation of inter-
     # occasion variability (IOV) and off-diagonal covariances in IIV were not
     # computationally feasible"), so all IIVs are diagonal.
-    #   ANC0:  CV% = 37.3 -> omega^2 = log(1 + 0.373^2) = 0.13025
+    #   ANC0:  CV% = 37.3 -> omega^2 = log(1 + 0.373^2) = 0.13026
     #   MTT:   CV% = 13.9 -> omega^2 = log(1 + 0.139^2) = 0.01914
     #   Gamma: CV% = 12.2 -> omega^2 = log(1 + 0.122^2) = 0.01477
-    #   SLOPE: CV% = 54.0 -> omega^2 = log(1 + 0.540^2) = 0.25610
+    #   SLOPE: CV% = 54.0 -> omega^2 = log(1 + 0.540^2) = 0.25588
     # -------------------------------------------------------------------------
-    etalcirc0 ~ 0.13025  # van Hasselt 2013 Table 3 final: ANC0 CV% = 37.3
+    etalcirc0 ~ log(1 + 0.373^2)  # van Hasselt 2013 Table 3 final: ANC0 CV% = 37.3
     etalmtt   ~ 0.01914  # van Hasselt 2013 Table 3 final: MTT CV% = 13.9
     etalgamma ~ 0.01477  # van Hasselt 2013 Table 3 final: gamma CV% = 12.2
-    etalslope ~ 0.25610  # van Hasselt 2013 Table 3 final: SLOPE CV% = 54.0
+    etalslope ~ log(1 + 0.540^2)  # van Hasselt 2013 Table 3 final: SLOPE CV% = 54.0
 
     # -------------------------------------------------------------------------
     # Residual unexplained variability -- van Hasselt 2013 Methods "Statistical

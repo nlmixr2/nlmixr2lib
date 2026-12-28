@@ -64,7 +64,7 @@ Zandvliet_2008_carboplatin <- function() {
     disease_state = "Adults with solid tumours refractory to standard chemotherapy enrolled in a Phase I dose-escalation study of indisulam + carboplatin combination chemotherapy.",
     dose_range = "Carboplatin doses were calculated with the Calvert formula to target an AUC of 5-6 mg.min/mL; administered as a 30 min IV infusion on day 2 of each 3- or 4-weekly cycle, the day after a 1 h indisulam infusion (350-600 mg/m^2).",
     regions = "Netherlands (Antoni van Leeuwenhoek Hospital / Slotervaart Hospital, Amsterdam) and Austria (KFJ-Spital, Vienna).",
-    notes = "Carboplatin PK was fit independently of indisulam exposure as the first step of the sequential PK / PK-PD analysis (Methods 'Pharmacokinetic model of carboplatin'). The PD myelosuppression layer of this paper is NOT extracted here; per operator sidecar (frompeople-847 request-001 / response-001 selecting option B), it is deferred because the indisulam PK structural model the combination PD relies on lives in upstream refs [20] / [21] (Zandvliet 2006 J Pharmacokinet Pharmacodyn 33:543-570; Zandvliet 2007 Clin Cancer Res 13:2970-2976) which are not on disk."
+    notes = "Carboplatin PK was fit independently of indisulam exposure as the first step of the sequential PK / PK-PD analysis (Methods 'Pharmacokinetic model of carboplatin'). The PD myelosuppression layer of this paper is NOT extracted here; the maintainers deferred it because the indisulam PK structural model the combination PD relies on lives in upstream refs [20] / [21] (Zandvliet 2006 J Pharmacokinet Pharmacodyn 33:543-570; Zandvliet 2007 Clin Cancer Res 13:2970-2976), which were not available when this model was built."
   )
 
   ini({
@@ -74,8 +74,8 @@ Zandvliet_2008_carboplatin <- function() {
     # is the non-renal clearance, fixed at the Calvert 1989 estimate (paper
     # ref [16]). Encoding follows the Tod_1998_amikacin precedent
     # (non-renal CL on log scale; IIV applied multiplicatively to the sum).
-    cl_renal_fraction <- 0.76;       label("Renal-fraction multiplier on CLcr (Zandvliet theta1, unitless)") # Zandvliet 2008 Table 2 row 1 (theta1 = 0.76, RSE 0.05; Equation 2)
-    lcl_nonrenal      <- fixed(log(1.5)); label("Log non-renal CL (Zandvliet theta2, L/h; from Calvert 1989)") # Zandvliet 2008 Table 2 footnote ** (theta2 = 1.5 L/h fixed); Calvert 1989 ref [16]
+    cl_renal_fraction <- 0.76;       label("Renal-fraction multiplier on CLcr; Zandvliet theta1 (unitless)") # Zandvliet 2008 Table 2 row 1 (theta1 = 0.76, RSE 0.05; Equation 2)
+    lcl_nonrenal      <- fixed(log(1.5)); label("Log non-renal CL; Zandvliet theta2, from Calvert 1989 (L/h)") # Zandvliet 2008 Table 2 footnote ** (theta2 = 1.5 L/h fixed); Calvert 1989 ref [16]
 
     lvc <- log(15.5); label("Log central volume V1 (L)")               # Zandvliet 2008 Table 2 row 2 (V_central = 15.5 L, RSE 0.19)
     lq  <- log(3.46); label("Log inter-compartmental clearance Q (L/h)") # Zandvliet 2008 Table 2 row 3 (Q = 3.46 L/h, RSE 0.18)
@@ -85,10 +85,10 @@ Zandvliet_2008_carboplatin <- function() {
     # omega^2 = log(CV^2 + 1) for the log-normal etas. Per Equation 2 the
     # CL eta is applied multiplicatively to the sum (renal + non-renal),
     # i.e. on log(CL_total) rather than on log(theta1) or log(theta2).
-    etalcl ~ 0.01679 # log(0.13^2 + 1); IIV CL = 13% CV (Zandvliet 2008 Table 2 row 1 IIV)
-    etalvc ~ 0.26236 # log(0.54^2 + 1); IIV V1 = 54% CV (Zandvliet 2008 Table 2 row 2 IIV)
-    etalq  ~ 0.19121 # log(0.46^2 + 1); IIV Q  = 46% CV (Zandvliet 2008 Table 2 row 3 IIV)
-    etalvp ~ 0.09159 # log(0.31^2 + 1); IIV V2 = 31% CV (Zandvliet 2008 Table 2 row 4 IIV)
+    etalcl ~ log(1 + 0.13^2)  # IIV CL = 13% CV (Zandvliet 2008 Table 2 row 1 IIV)
+    etalvc ~ log(1 + 0.54^2)  # IIV V1 = 54% CV (Zandvliet 2008 Table 2 row 2 IIV)
+    etalq  ~ log(1 + 0.46^2)  # IIV Q  = 46% CV (Zandvliet 2008 Table 2 row 3 IIV)
+    etalvp ~ log(1 + 0.31^2)  # IIV V2 = 31% CV (Zandvliet 2008 Table 2 row 4 IIV)
 
     # Residual error. NONMEM was run with FOCE-INTER on log-transformed data,
     # ln(OBS) = ln(PRED) + eps, which is equivalent to a proportional error

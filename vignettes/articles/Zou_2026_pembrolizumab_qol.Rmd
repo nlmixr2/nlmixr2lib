@@ -25,7 +25,7 @@ mod <- rxode2::rxode2(readModelDb("Zou_2026_pembrolizumab_qol_mbma"))
 * Citation: `r mod$reference`
 * Article: <https://doi.org/10.1002/psp4.70106>
 * Supplement (Data S1: Table S1, Figure S1, and the Monolix control stream):
-  <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12896370/supplementaryFiles>
+  <https://europepmc.org/article/PMC/PMC12896370>
 
 * Description: `r mod$description`
 
@@ -492,7 +492,7 @@ stopifnot(
 * **No PKNCA section.** NCA is not meaningful for this model: there is no drug
   concentration, no dose and no ODE state. The closed-form, weighting,
   bounded-score and treatment-effect gates above take its place, following
-  `references/endogenous-validation.md` for models where PKNCA is not the right
+  the package's validation pattern for models where PKNCA is not the right
   check.
 
 * **`n_subjects` is derived, not published.** The paper reports 410

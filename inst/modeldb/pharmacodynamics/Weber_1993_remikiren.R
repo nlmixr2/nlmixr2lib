@@ -7,9 +7,10 @@ Weber_1993_remikiren <- function() {
     "Population: 144 patients with mild-to-moderate essential hypertension across three multi-dose clinical pharmacology studies (oral solution or 100 mg capsules; 100-800 mg po qd for 8 days)."
   )
   reference <- paste(
-    "Weber C, Birnbock H, Leube J, Kobrin I, Kleinbloesem CH, van Brummelen P (1993).",
-    "Multiple dose pharmacokinetics and concentration effect relationship of the orally active renin inhibitor remikiren (Ro 42-5892) in hypertensive patients.",
-    "Br J Clin Pharmacol 36(6):547-555.",
+    "Weber C, Birnbock H, Leube J, Kobrin I, Kleinbloesem CH, van Brummelen P.",
+    "Multiple dose pharmacokinetics and concentration effect relationship of",
+    "the orally active renin inhibitor remikiren (Ro 42-5892) in hypertensive",
+    "patients. Br J Clin Pharmacol. 1993;36(6):547-554.",
     "doi:10.1111/j.1365-2125.1993.tb00413.x.",
     sep = " "
   )
@@ -70,7 +71,7 @@ Weber_1993_remikiren <- function() {
     # Typical-value parameters from Weber 1993 Results, paragraph 5 (p. 552).
 
     limax <- log(0.903)
-    label("Maximum fractional inhibition of angiotensin I production rate (unitless, 0-1)")
+    label("Maximum fractional inhibition of angiotensin I production rate; 0-1 (unitless)")
     # Weber 1993, Results p. 552: 'Imax was estimated as 90.3% (CV = 1.4%)'.
     # The 1.4% CV is the parameter precision (RSE), not IIV.
 
@@ -81,7 +82,7 @@ Weber_1993_remikiren <- function() {
     # in-vitro IC50 of 0.5 ng/mL (0.8 nM) reported in the Discussion p. 553.
 
     lhill <- fixed(log(1))
-    label("Hill coefficient governing sigmoidicity (per Weber 1993)")
+    label("Hill coefficient governing sigmoidicity; per Weber 1993 (unitless)")
     # Weber 1993, Results p. 552 ('the Emax-model with the Hill coefficient
     # set to 1') and Methods, 'Concentration-effect modelling'.
 
@@ -91,12 +92,12 @@ Weber_1993_remikiren <- function() {
     # Translated to nlmixr2 log-normal omega^2 via the standard small-CV
     # approximation omega^2 = log(1 + CV^2):
     #   Imax IIV  7.4% -> omega^2 = log(1 + 0.074^2) = 0.005461
-    #   IC50 IIV 111%  -> omega^2 = log(1 + 1.110^2) = 0.802923
+    #   IC50 IIV 111%  -> omega^2 = log(1 + 1.110^2) = 0.802943
     etalimax ~ 0.005461
     # Weber 1993, Results p. 552: 'Its interindividual variability of 7.4%
     # was very small' (Imax).
 
-    etalic50 ~ 0.802923
+    etalic50 ~ log(1 + 1.110^2)
     # Weber 1993, Results p. 552: 'Its interindividual variability was 111%'
     # (IC50).
 
@@ -109,7 +110,7 @@ Weber_1993_remikiren <- function() {
     # predictions are independent of this choice, only the VPC envelope
     # is affected.
     propSd <- 0.30
-    label("Proportional residual error on APR-Inhibition (placeholder; Weber 1993 does not tabulate the residual SD)")
+    label("Proportional residual error on APR-Inhibition; placeholder; Weber 1993 does not tabulate the residual SD (fraction)")
   })
 
   model({

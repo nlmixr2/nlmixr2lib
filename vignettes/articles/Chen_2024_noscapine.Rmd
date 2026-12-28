@@ -111,8 +111,8 @@ naming its source location. They are collected here for review.
 | `lq2` (`Qp2/F`) | 25.8 L/h | Table 4 (RSE 4.3%) |
 | `lvp2` (`Vp2/F`) | 31.2 L | Table 4 (RSE 4.5%) |
 | `lf1` (test-formulation relative F) | 82.8% | Table 4 `F1` (RSE 5.4%) |
-| `lqh` (liver plasma flow) | 55 L/h, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
-| `lvliver` (liver volume) | 1.5 L, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
+| `lq_liver` (liver plasma flow) | 55 L/h, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
+| `lv_liver` (liver volume) | 1.5 L, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
 | `e_wt_cl` (TBW exponent on `CL/F`) | 1.34 | Table 4 (RSE 35.1%) |
 | `e_age_q` (age exponent on `Qp1/F`) | 0.348 | Table 4 (RSE 32.3%) |
 | TBW centring value | 77.3 kg (cohort **mean**) | Sect. 3.3.2 equation; Table 1 |
@@ -593,6 +593,8 @@ typ <- rxode2::rxSolve(mod, typical_events(times = obs_pk),
 long <- rxode2::rxSolve(mod, typical_events(times = seq(24, 400, by = 0.5)),
                         omega = NA, returnType = "data.frame",
                         atol = 1e-10, rtol = 1e-10)
+# Keep Cc >= 1e-6 * Cmax (the peak is in `typ`; `long` starts at 24 h): below that the ODE integrator has no relative accuracy left.
+long <- filter(long, Cc >= 1e-6 * max(typ$Cc))
 
 fit_thalf <- function(d) {
   log(2) / -stats::coef(stats::lm(log(Cc) ~ time, data = d))[[2]]
@@ -623,7 +625,7 @@ mechanism, one generation earlier.
 - **Residual-error scale.** Table 4 reports "Additive error 0.0420" in the
   logarithmic domain without stating whether the figure is the NONMEM `$SIGMA`
   variance or a standard deviation. It is read here as a **variance**, so
-  `expSd = sqrt(0.0420) = 0.2049` (a 20.7% residual CV). Operator-ratified
+  `expSd = sqrt(0.0420) = 0.2049` (a 20.7% residual CV). Maintainer-ratified
   reading. Supporting evidence: the NONMEM `$SIGMA` convention; this being the
   only variability row left in raw NONMEM units while every other was converted
   to CV%; the reported 2.4% RSE matching the `sqrt(2/1920) = 3.2%` expected of a

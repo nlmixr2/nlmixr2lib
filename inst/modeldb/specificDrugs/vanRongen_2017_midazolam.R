@@ -36,6 +36,7 @@ vanRongen_2017_midazolam <- function() {
   )
   vignette <- "vanRongen_2017_midazolam"
   units <- list(time = "min", dosing = "ug", concentration = "microgram/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -157,7 +158,7 @@ vanRongen_2017_midazolam <- function() {
 
     # TBW power exponent on CL in obese adolescents.
     e_wt_cl_adol <- 1.2
-    label("Power exponent of (WT / 104.7) on CL in obese adolescents")       # Table 2 final W = 1.2 (RSE 31%)
+    label("Power exponent of (WT / 104.7) on CL in obese adolescents (unitless)")       # Table 2 final W = 1.2 (RSE 31%)
 
     # Clearance for morbidly obese adult cohort (no TBW dependency in Final
     # model; "No significant trend was found for TBW and clearance in the
@@ -191,7 +192,7 @@ vanRongen_2017_midazolam <- function() {
     # to adolescents; "Nor for TBW and peripheral volume of distribution of
     # midazolam in the obese adolescents (p > 0.05)" per Results 3.2).
     e_wt_vp_adult <- 3.3
-    label("Power exponent of (WT / 141.8) on Vp in morbidly obese adults")   # Table 2 final X = 3.3 (RSE 33%)
+    label("Power exponent of (WT / 141.8) on Vp in morbidly obese adults (unitless)")   # Table 2 final X = 3.3 (RSE 33%)
 
     # Inter-compartmental clearance (shared across cohorts).
     lq           <- log(1.14)
@@ -200,20 +201,20 @@ vanRongen_2017_midazolam <- function() {
     # Inter-individual variability. Van Rongen 2017 Table 2 reports IIVs as
     # CV%; internal variance on the log-eta scale is omega^2 = log(CV^2 + 1).
     #   CL   :  21.0% -> log(0.210^2 + 1) = 0.04316
-    #   F    :  39.2% -> log(0.392^2 + 1) = 0.14296
-    #   Ka   :  49.5% -> log(0.495^2 + 1) = 0.21915
-    #   Vc   :  58.5% -> log(0.585^2 + 1) = 0.29440
-    #   Vp   :  42.2% -> log(0.422^2 + 1) = 0.16395
-    #   Q    :  42.4% -> log(0.424^2 + 1) = 0.16539
+    #   F    :  39.2% -> log(0.392^2 + 1) = 0.14294
+    #   Ka   :  49.5% -> log(0.495^2 + 1) = 0.21916
+    #   Vc   :  58.5% -> log(0.585^2 + 1) = 0.29433
+    #   Vp   :  42.2% -> log(0.422^2 + 1) = 0.16389
+    #   Q    :  42.4% -> log(0.424^2 + 1) = 0.16532
     # No off-diagonal correlations are reported in Table 2; etas are
     # treated as independent log-normal variates as in the source NONMEM
     # implementation (the paper's text references only a diagonal OMEGA).
     etalcl_adol     ~ 0.04316    # Table 2 final IIV CL 21% (RSE 26%); applied to both adolescent and adult typical CL via a shared eta
-    etalfdepot      ~ 0.14296    # Table 2 final IIV F 39.2% (RSE 21%)
-    etalka          ~ 0.21915    # Table 2 final IIV K_a = K_tr 49.5% (RSE 17%)
-    etalvc          ~ 0.29440    # Table 2 final IIV V_central 58.5% (RSE 11%)
-    etalvp          ~ 0.16395    # Table 2 final IIV V_peripheral 42.2% (RSE 22%)
-    etalq           ~ 0.16539    # Table 2 final IIV Q 42.4% (RSE 25%)
+    etalfdepot      ~ log(1 + 0.392^2)  # Table 2 final IIV F 39.2% (RSE 21%)
+    etalka          ~ log(1 + 0.495^2)  # Table 2 final IIV K_a = K_tr 49.5% (RSE 17%)
+    etalvc          ~ log(1 + 0.585^2)  # Table 2 final IIV V_central 58.5% (RSE 11%)
+    etalvp          ~ log(1 + 0.422^2)  # Table 2 final IIV V_peripheral 42.2% (RSE 22%)
+    etalq           ~ log(1 + 0.424^2)  # Table 2 final IIV Q 42.4% (RSE 25%)
 
     # Proportional residual error (Final model; van Rongen 2017 Methods 2.4
     # "Residual variability was tested using proportional, additive, or

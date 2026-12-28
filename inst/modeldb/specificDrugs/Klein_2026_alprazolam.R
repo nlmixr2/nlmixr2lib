@@ -21,11 +21,14 @@ Klein_2026_alprazolam <- function() {
     "correlated) and normal on the logit dose fraction; residual error is proportional."
   )
   reference <- paste(
-    "Klein P, Aungaroon G, Biton V, Liow KK, Phillips S, Wychowski T, et al.",
-    "Pharmacokinetics and tolerability of single-dose Staccato(R) alprazolam in adolescents",
-    "with epilepsy, and population pharmacokinetic analysis to support dose selection in",
-    "adolescents. Epilepsia. 2026;67(1):109-119. doi:10.1111/epi.18643.",
-    "Population PK parameters are from Supporting Information Table S3."
+    "Klein P, Aungaroon G, Biton V, Liow KK, Phillips S, Wychowski T, Sadek A,",
+    "Elshoff JP, Roebling R, King A, Rospo CC, Schoemaker R, Chanteux H.",
+    "Pharmacokinetics and tolerability of single-dose Staccato alprazolam in",
+    "adolescents with epilepsy, and population pharmacokinetic analysis to",
+    "support dose selection in adolescents. Epilepsia. 2026;67(1):109-119.",
+    "doi:10.1111/epi.18643. Population PK parameters are from Supporting",
+    "Information Table S3.",
+    sep = " "
   )
   vignette <- "Klein_2026_alprazolam"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -178,7 +181,7 @@ Klein_2026_alprazolam <- function() {
     # so the fraction was estimated on the logit scale, and the IIV below is a
     # normal deviate on that same scale. logit(1 - p) = -logit(p), so taking the
     # complement leaves the variance unchanged.
-    logitfdepot <- qlogis(1 - 0.369); label("Logit of the fraction of the dose entering the first-order depot arm (logit units)")  # Table S3: F2 (fast absorption fraction) 0.369 (95% CI 0.156-0.649), so fdepot = 1 - 0.369 = 0.631
+    logitfdepot <- qlogis(1 - 0.369); label("Logit of the fraction of the dose entering the first-order depot arm (unitless)")  # Table S3: F2 (fast absorption fraction) 0.369 (95% CI 0.156-0.649), so fdepot = 1 - 0.369 = 0.631
 
     # ---------------------------------------------------------------
     # Covariate effects
@@ -210,8 +213,6 @@ Klein_2026_alprazolam <- function() {
     etalka ~ 0.730^2                                                          # Table S3: IIV on ka 73.0% (shrinkage 26.0%)
     # Table S3: IIV on CL/F 58.6% (shrinkage 5.3%) and on Vc/F 76.3%
     # (shrinkage 8.7%); footnote "Correlation between CL and Vc: 0.342".
-    # (The source trace sits ABOVE the block: a trailing comment on a
-    # multi-line omega c(...) trips an rxode2 comment-to-label parse bug.)
     etalcl + etalvc ~ c(0.586^2,
                         0.342 * 0.586 * 0.763, 0.763^2)
     etalq  ~ 0.396^2                                                          # Table S3: IIV on Q/F 39.6% (shrinkage 44.7%)

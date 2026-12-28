@@ -107,10 +107,10 @@ Ruhs_2012_methotrexate <- function() {
     # ---------------------------------------------------------------
     etalcl    ~ 0.02089  # log(1 + 0.1453^2); Table 2 CL    IIV 14.53% CV
     etalvc    ~ 0.03199  # log(1 + 0.1803^2); Table 2 V1    IIV 18.03% CV
-    etalq     ~ 0.12584  # log(1 + 0.3661^2); Table 2 Q     IIV 36.61% CV
+    etalq     ~ log(1 + 0.3661^2)  # Table 2 Q     IIV 36.61% CV
     etalhcybl ~ 0.03528  # log(1 + 0.1895^2); Table 2 HCYBL IIV 18.95% CV
-    etalkout  ~ 0.10472  # log(1 + 0.3323^2); Table 2 kout  IIV 33.23% CV
-    etalec50  ~ 0.25285  # log(1 + 0.5363^2); Table 2 EC50  IIV 53.63% CV
+    etalkout  ~ log(1 + 0.3323^2)  # Table 2 kout  IIV 33.23% CV
+    etalec50  ~ log(1 + 0.5363^2)  # Table 2 EC50  IIV 53.63% CV
 
     # ---------------------------------------------------------------
     # Residual error (Ruhs 2012 Table 2).
@@ -124,9 +124,9 @@ Ruhs_2012_methotrexate <- function() {
     #        proportional; the difference is < 2% in implied %CV at
     #        the reported sigma values).
     # ---------------------------------------------------------------
-    propSd     <- 0.235; label("MTX proportional residual SD (fraction; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
+    propSd     <- 0.235; label("MTX proportional residual SD; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
     addSd_HCY  <- 0.911; label("HCY additive residual SD (uM)")                              # Ruhs 2012 Table 2 PD additive error = 0.911
-    propSd_HCY <- 0.165; label("HCY proportional residual SD (fraction; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
+    propSd_HCY <- 0.165; label("HCY proportional residual SD; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
   })
 
   model({

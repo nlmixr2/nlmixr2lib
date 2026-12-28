@@ -28,7 +28,8 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 - Compartments: `depot`, `central`, `peripheral1`, `peripheral2`, `effect`. Observation: `Cc`.
 - PK parameters (log-scale): `lka`, `lcl`, `lvc`, `lvp`, `lq`, `lfdepot`; derived `ka`, `cl`, `vc`, `vp`, `q`, `kel`, `k12`, etc.
 - IIV: `eta` + transformed name (`etalcl`, `etalvc`). Use `etalcl` even when the paper used `etacl`.
-- Residual error: `propSd`, `addSd`; multi-output prefixes with the output (`CcpropSd`).
+- Residual error: `propSd`, `addSd`; other outputs suffix the output (`propSd_m1`); a subgroup-stratified SD is `<err>_<output>_<level>` (`propSd_Cc_iv`).
+- Subgroup-stratified typical values: `<name>_<level>` (`lcl_female`, `lvc_iv`, `lcl_hcc`) with a registered level; see "Stratum-suffixed parameters" in `inst/references/parameter-names.md`.
 - Covariate columns: canonical names in `inst/references/covariate-columns.md`. Standardized choices include `SEXF` (1 = female), `ADA_POS` (1 = ADA-positive), and a `RACE_<GROUP>` prefix for race indicators.
 
 ## Git workflow
@@ -84,3 +85,17 @@ should be kept.
 
 Worked examples: `deVries_2025_durvalumab.Rmd` and `Zhang_2026_tebipenem.Rmd`,
 both of which carry the reasoning inline.
+
+## CRAN tests: never assert on timing
+
+- Never put a wall-clock timing expectation in a test that can run on CRAN:
+  no `expect_lt()`/`expect_true()` on `Sys.time()` differences,
+  `system.time()`, `proc.time()`, `bench`/`microbenchmark` results, or any
+  other elapsed-time threshold. CRAN check machines are shared and heavily
+  loaded, so elapsed time there is random and a timing assertion fails at
+  random. Example: nlmixr2plot `test-model-diagram.R` asserted a
+  `modelGraph()` call took < 30 s; on CRAN it took 48.4 s and failed.
+- Test the result, not the speed. If a speed regression guard is really
+  needed, put it only in a test that starts with `skip_on_cran()` (or the
+  package's own CRAN skip helper), and never in examples or vignettes.
+- Tests that take more than a few seconds should also skip on CRAN.

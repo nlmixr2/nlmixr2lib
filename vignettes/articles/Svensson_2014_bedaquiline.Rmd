@@ -60,7 +60,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lmtt` (MTT)         | log(0.97) | Table 2 "MTT (h) = 0.97" (RSE 11.5%) |
 | `lka` (ka)           | log(0.12) | Table 2 "KA (1/h) = 0.12" (RSE 3.9%) |
-| `lnn` (NN)           | log(8.41) | Table 2 "NN = 8.41" (RSE 36.2%) |
+| `lntr` (NN)           | log(8.41) | Table 2 "NN = 8.41" (RSE 36.2%) |
 | `lcl` (CL/F BDQ)     | log(3.20) | Table 2 "CL/F = 3.20 L/h" (RSE 6.5%) |
 | `lvc` (V/F BDQ)      | log(16.2) | Table 2 "V/F = 16.2 L" (RSE 12.9%) |
 | `lq` (Q1/F BDQ)      | log(4.71) | Table 2 "Q1/F = 4.71 L/h" (RSE 5.6%) |
@@ -75,11 +75,11 @@ collects them in one place for review.
 | `e_wt_vc_vp`         | fixed(1)    | same Methods sentence |
 | `e_rif_cl`           | 4.78  | Table 2 "Factor change BDQ/M2 CL with RIF = 4.78" (RSE 9.1%) |
 | `e_rpt_cl`           | 3.96  | Table 2 "Factor change BDQ/M2 CL with RPT = 3.96" (RSE 5.0%) |
-| Block IIV CL, CL_M2  | var 0.07654, 0.09236; cor 0.538 | Table 2 BSV CL = 28.2% CV, BSV CLM2 = 31.1% CV, corr 53.8% |
-| `etalvc` (BSV V)     | 0.16769 | Table 2 BSV V = 42.8% CV (RSE 14.6%) |
-| `etalq` (BSV Q1)     | 0.04372 | Table 2 BSV Q1 = 21.1% CV (RSE 13.2%) |
-| `etalvc_m2` (BSV VM2)| 0.12379 | Table 2 BSV VM2 = 36.4% CV (RSE 12.3%) |
-| `etalvp_m2` (BSV VP1M2) | 0.04330 | Table 2 BSV VP1M2 = 21.0% CV (RSE 22.4%) |
+| Block IIV CL, CL_M2  | var 0.07652, 0.09232; cor 0.538 | Table 2 BSV CL = 28.2% CV, BSV CLM2 = 31.1% CV, corr 53.8% |
+| `etalvc` (BSV V)     | 0.16821 | Table 2 BSV V = 42.8% CV (RSE 14.6%) |
+| `etalq` (BSV Q1)     | 0.04356 | Table 2 BSV Q1 = 21.1% CV (RSE 13.2%) |
+| `etalvc_m2` (BSV VM2)| 0.12442 | Table 2 BSV VM2 = 36.4% CV (RSE 12.3%) |
+| `etalvp_m2` (BSV VP1M2) | 0.04316 | Table 2 BSV VP1M2 = 21.0% CV (RSE 22.4%) |
 | `propSd` (BDQ residual) | 0.157 | Table 2 "Prop err BDQ = 15.7% CV" (RSE 4.4%) |
 | `propSd_m2` (M2 residual) | 0.122 | Table 2 "Prop err M2 = 12.2% CV" (RSE 5.0%) |
 | Transit-absorption chain via Savic 2007 input feeding depot at rate (NN+1)/MTT, then first-order ka into central | n/a | Methods "absorption through a dynamic transit compartment model" + structural inheritance from the previously developed bedaquiline + M2 model (Svensson 2014 reference 19) |
@@ -132,7 +132,8 @@ make_arm <- function(n, conmed_rif, conmed_rpt, treatment, id_offset = 0L) {
     dplyr::mutate(
       evid       = 0L,
       amt        = 0,
-      cmt        = "Cc",
+      cmt        = "central",
+      dvid       = 1L,  # dvid 1 = Cc
       CONMED_RIF = conmed_rif,
       CONMED_RPT = conmed_rpt,
       treatment  = treatment
@@ -419,7 +420,7 @@ print(m2_auc)
   of the paper).
 - **F = 1 anchor for the F-relative parameterisation.** The paper reports
   all clearances and volumes as apparent F-relative values (CL/F, V/F,
-  CLM2/(F*fm), V_M2/(F*fm)). Setting F = 1 inside `transit(nn, mtt, 1)`
+  CLM2/(F*fm), V_M2/(F*fm)). Setting F = 1 inside `transit(ntr, mtt, 1)`
   preserves these apparent values directly; the consequence is that
   simulated bedaquiline mass in the central compartment represents the
   F-apparent mass and concentrations represent F-apparent (= observed)

@@ -1,9 +1,9 @@
 vanWijk_2019_paracetamol <- function() {
   description <- "PRECLINICAL (zebrafish): two-compartment paracetamol PK model fit to zebrafish (Danio rerio) larvae continuously exposed to a 1 mM paracetamol bath at 3, 4, or 5 days post-fertilization (van Wijk 2019, DDMODEL00000294). The medium reservoir (compartment 1) is held at constant amount, so K12 acts as a zero-order absorption rate from the bath into the larva; elimination from the larva (compartment 2) is first-order with rate K25. Larval age in dpf enters as a step factor on K12 (~2.06x at >= 4 dpf vs 3 dpf) and a per-day power factor on K25 (+17.4% per day post-fertilization), consistent with maturation of paracetamol absorption and elimination capacity across the 3-5 dpf window."
   reference <- paste(
-    "van Wijk RC, Krekels EHJ, Hankemeier T, Spaink HP, van der Graaf PH (2019).",
-    "Impact of post-hatching maturation on the pharmacokinetics of paracetamol in zebrafish larvae.",
-    "Sci Rep 9(1):2149.",
+    "van Wijk RC, Krekels EHJ, Kantae V, Harms AC, Hankemeier T, van der Graaf",
+    "PH, Spaink HP. Impact of post-hatching maturation on the pharmacokinetics",
+    "of paracetamol in zebrafish larvae. Sci Rep. 2019;9(1):2149.",
     "doi:10.1038/s41598-019-38530-w.",
     "DDMORE Foundation Model Repository: DDMODEL00000294.",
     sep = " "
@@ -17,6 +17,8 @@ vanWijk_2019_paracetamol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lk25")
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "pmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "paracetamol", units = "pmol", specimen = "plasma", verified = FALSE)
@@ -25,7 +27,7 @@ vanWijk_2019_paracetamol <- function() {
   covariateData <- list(
     AGE_DPF = list(
       description = "Zebrafish-larval age in days post-fertilization at the start of paracetamol exposure (integer 3, 4, or 5 in van Wijk 2019). Time-fixed per subject under the destructive-sampling design (each larva is harvested at exactly one observation time).",
-      units = "days post-fertilization (dpf)",
+      units = "days",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -34,7 +36,8 @@ vanWijk_2019_paracetamol <- function() {
         ">= 4 dpf vs 3 dpf. Per-day power-form effect on K25 elimination",
         "(.mod $PK line: K25 = TVK25 * ((1 + THETA(4)) ** (AGE - 3))) -- so K25 increases ~17.4% per day post-fertilization.",
         "Source data column AGE (integer 3..5) renamed to canonical AGE_DPF on input to avoid",
-        "collision with the human-PK canonical AGE (years)."
+        "collision with the human-PK canonical AGE (years).",
+        "Units: days post-fertilization (dpf)."
       ),
       source_name = "AGE"
     )
@@ -61,14 +64,14 @@ vanWijk_2019_paracetamol <- function() {
       "Destructive-sampling design: each larva contributes one DV observation, then is sacrificed for",
       "the assay (which is why the .mod $OMEGA on K25 was held at FIX 0 -- per-larva IIV is",
       "indistinguishable from residual error when each animal is sampled exactly once).",
-      "The van Wijk 2019 PDF is not on disk under the literature tree, so the original n / cohort",
+      "The van Wijk 2019 PDF was not available when this model was built, so the original n / cohort",
       "structure / inclusion criteria could not be cross-checked against the DDMORE bundle's run summary."
     )
   )
 
   ini({
-    # Final parameter estimates from
-    # /home/bill/github/mab_human_consensus/literature/from_people/ddmore/ddmore_scraping/294/Output_real_Paracetamol_Zebrafish_345dpf.lst
+    # Final parameter estimates from the DDMORE bundle's
+    # Output_real_Paracetamol_Zebrafish_345dpf.lst
     # FINAL PARAMETER ESTIMATE block (.lst lines 313-352), captured after
     # `MINIMIZATION SUCCESSFUL` (.lst line 260, OBJV 466.583). NONMEM THETAs
     # are log-back-transformed values, so each `lX <- log(value)` wraps the
@@ -88,10 +91,10 @@ vanWijk_2019_paracetamol <- function() {
     # vignette's Assumptions and deviations section records this as a
     # checkModelConventions() deviation.
     lk25 <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
-    lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf (pmol/min per unit depot)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
+    lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
 
-    e_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf (unitless step; K12 at >= 4 dpf is K12_3 * (1 + e_age_dpf_k12))")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
-    e_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25 (unitless; K25(age) = K25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3))")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
+    e_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + e_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
+    e_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
 
     # Inter-individual variability. The .mod declared $OMEGA 0 FIX
     # (.mod line 47, .lst INITIAL OMEGA 0.00E+00 with 'OMEGA CONSTRAINED
@@ -106,7 +109,7 @@ vanWijk_2019_paracetamol <- function() {
     # 2019 is amount-per-larva (pmol/larva), so `addSd` is pmol/larva,
     # not the conventional concentration unit.
     propSd <- sqrt(0.10906)  ; label("Proportional residual error on per-larva paracetamol amount Cc (fraction)")            # DDMODEL00000294 .lst FINAL SIGMA EPS1 (variance) = 1.09E-01 -> SD 3.30E-01
-    addSd  <- sqrt(0.0084383); label("Additive residual error on per-larva paracetamol amount Cc (pmol/larva)")              # DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) = 8.44E-03 -> SD 9.18E-02
+    addSd  <- sqrt(0.0084383); label("Additive residual error on per-larva paracetamol amount Cc (pmol/organism)")              # DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) = 8.44E-03 -> SD 9.18E-02
   })
   model({
     # Typical-value PK parameters. The .mod $PK block carries:

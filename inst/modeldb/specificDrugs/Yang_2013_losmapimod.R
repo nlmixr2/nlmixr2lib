@@ -99,21 +99,21 @@ Yang_2013_losmapimod <- function() {
 
     # ---------------- Structural (typical-value) parameters ----------------
     lcl    <- 3.44
-    label("Log apparent total oral clearance CL/F at male reference (log(L/h))")     # Yang 2013 Table 3: theta_pop,1 = 3.44 (CL/F male reference = exp(3.44) = 31.19 L/h)
+    label("Log apparent total oral clearance CL/F at male reference (L/h)")     # Yang 2013 Table 3: theta_pop,1 = 3.44 (CL/F male reference = exp(3.44) = 31.19 L/h)
     lvc    <- 3.53
-    label("Log apparent central volume of distribution V1 at median age 54 y (log(L))")  # Yang 2013 Table 3: theta_pop,2 = 3.53 (V1 at reference = exp(3.53) = 34.12 L)
+    label("Log apparent central volume of distribution V1 at median age 54 y (L)")  # Yang 2013 Table 3: theta_pop,2 = 3.53 (V1 at reference = exp(3.53) = 34.12 L)
     lq     <- 2.42
-    label("Log apparent inter-compartmental clearance Q (log(L/h))")                  # Yang 2013 Table 3: theta_pop,3 = 2.42 (Q = exp(2.42) = 11.25 L/h)
+    label("Log apparent inter-compartmental clearance Q (L/h)")                  # Yang 2013 Table 3: theta_pop,3 = 2.42 (Q = exp(2.42) = 11.25 L/h)
     lvp    <- 4.80
-    label("Log apparent peripheral volume of distribution V2 (log(L))")               # Yang 2013 Table 3: theta_pop,4 = 4.80 (V2 = exp(4.80) = 121.51 L)
+    label("Log apparent peripheral volume of distribution V2 (L)")               # Yang 2013 Table 3: theta_pop,4 = 4.80 (V2 = exp(4.80) = 121.51 L)
     lka1   <- -2.02
-    label("Log slow-phase absorption rate constant XKA1 at median weight 74 kg (log(1/h))")  # Yang 2013 Table 3: theta_pop,5 = -2.02 (XKA1 at reference = exp(-2.02) = 0.133 1/h; slow phase before MTIME)
+    label("Log slow-phase absorption rate constant XKA1 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,5 = -2.02 (XKA1 at reference = exp(-2.02) = 0.133 1/h; slow phase before MTIME)
     lka2   <- -1.62
-    label("Log fast-phase absorption rate constant XKA2 at median weight 74 kg (log(1/h))")  # Yang 2013 Table 3: theta_pop,6 = -1.62 (XKA2 at reference = exp(-1.62) = 0.198 1/h; fast phase after MTIME)
+    label("Log fast-phase absorption rate constant XKA2 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,6 = -1.62 (XKA2 at reference = exp(-1.62) = 0.198 1/h; fast phase after MTIME)
     lmtime <- log(0.811)
-    label("Log time of absorption ka change-point relative to dose (log(h))")         # Yang 2013 Table 3: MTIME = 0.811 h (fixed effect only, no IIV reported)
+    label("Log time of absorption ka change-point relative to dose (h)")         # Yang 2013 Table 3: MTIME = 0.811 h (fixed effect only, no IIV reported)
     ltlag  <- log(0.233)
-    label("Log absorption lag time ALAG1 (log(h))")                                    # Yang 2013 Table 3: ALAG1 = 0.233 h (fixed effect only, no IIV reported)
+    label("Log absorption lag time ALAG1 (h)")                                    # Yang 2013 Table 3: ALAG1 = 0.233 h (fixed effect only, no IIV reported)
 
     # ---------------- Covariate effects (Yang 2013 Table 3 covariate rows) ----------------
     # Sex on CL/F: log-linear categorical (Yang 2013 Section 2.6 Eq. 3;
@@ -122,7 +122,7 @@ Yang_2013_losmapimod <- function() {
     # male CL/F. Paper reports 31.2 L/h for males and 24.6 L/h for
     # females (24.6 / 31.2 = 0.789).
     e_sex_cl <- -0.238
-    label("Log-linear coefficient of SEXF on CL/F (unitless; female shift on log(CL/F))")  # Yang 2013 Table 3: Sex coefficient on CL/F row = -0.238 (%RSE 34)
+    label("Log-linear coefficient of SEXF on CL/F; female shift on log(CL/F) (unitless)")  # Yang 2013 Table 3: Sex coefficient on CL/F row = -0.238 (%RSE 34)
 
     # Age on V1: continuous power (Yang 2013 Section 2.6 Eq. 2) with
     # reference median age = 54 years (Table 3 footnote d).
@@ -162,7 +162,7 @@ Yang_2013_losmapimod <- function() {
     # (%CV 51.8). Converted to standard-deviation form for nlmixr2's
     # prop() error syntax by sqrt(sigma^2).
     propSd      <- sqrt(0.061)
-    label("Proportional residual SD on Cc for non-COPD subjects (healthy or RA; fraction)")   # Yang 2013 Table 3: sigma^2_prop = 0.061 (24.7%; %RSE 10.6)
+    label("Proportional residual SD on Cc for non-COPD subjects; healthy or RA (fraction)")   # Yang 2013 Table 3: sigma^2_prop = 0.061 (24.7%; %RSE 10.6)
     propSd_copd <- sqrt(0.268)
     label("Proportional residual SD on Cc for COPD subjects (fraction)")                       # Yang 2013 Table 3: sigma^2_prop,COPD = 0.268 (51.8%; %RSE 17.2)
   })

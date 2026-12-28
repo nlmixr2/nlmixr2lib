@@ -26,7 +26,15 @@ Roberts_2025_remdesivir <- function() {
     "combined proportional-plus-additive for remdesivir and proportional",
     "for GS-441524."
   )
-  reference <- "Roberts DM, Liu X, Parker SL, Burke A, Peek J, Carland JE, et al. Population Pharmacokinetic Modelling of Remdesivir and Its Metabolite GS-441524 in Hospitalised Patients with COVID-19. Clin Pharmacokinet. 2025;64(5):723-735. doi:10.1007/s40262-025-01496-2"
+  reference <- paste(
+    "Roberts DM, Liu X, Parker SL, Burke A, Peek J, Carland JE, Murnion B,",
+    "Seah V, Wallis SC, Sumi CD, Pandey S, Buscher H, Byrne A, Sandaradura I,",
+    "Bowen D, Holz S, Stewart AG, Hajkowicz KM, Roberts JA. Population",
+    "Pharmacokinetic Modelling of Remdesivir and Its Metabolite GS-441524 in",
+    "Hospitalised Patients with COVID-19. Clin Pharmacokinet.",
+    "2025;64(5):743-756. doi:10.1007/s40262-025-01496-2.",
+    sep = " "
+  )
   vignette <- "Roberts_2025_remdesivir"
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
@@ -125,10 +133,10 @@ Roberts_2025_remdesivir <- function() {
     # covariate reference points (eGFR 80 mL/min/1.73 m^2, age 68.5 y).
 
     lcl_gs441524 <- log(15.9)
-    label("GS-441524 apparent clearance CL/fm (L/h) at eGFR 80 mL/min/1.73 m^2")  # Roberts 2025 Table 2: GS-441524 CL/fm = 15.9 L/h (RSE 8.39%; bootstrap median 16.0, 95% CI 13.2-19.6). Reference eGFR from the Results 3.2 covariate equation.
+    label("GS-441524 apparent clearance CL/fm at eGFR 80 mL/min/1.73 m^2 (L/h)")  # Roberts 2025 Table 2: GS-441524 CL/fm = 15.9 L/h (RSE 8.39%; bootstrap median 16.0, 95% CI 13.2-19.6). Reference eGFR from the Results 3.2 covariate equation.
 
     lvc_gs441524 <- log(429)
-    label("GS-441524 apparent volume of distribution V/fm (L) at age 68.5 years")  # Roberts 2025 Table 2: GS-441524 V/fm = 429 L (RSE 11.4%; bootstrap median 429, 95% CI 353-512). Reference age from the Results 3.2 covariate equation.
+    label("GS-441524 apparent volume of distribution V/fm at age 68.5 years (L)")  # Roberts 2025 Table 2: GS-441524 V/fm = 429 L (RSE 11.4%; bootstrap median 429, 95% CI 353-512). Reference age from the Results 3.2 covariate equation.
 
     # ------------------------------------------------------------------
     # COVARIATE EFFECTS

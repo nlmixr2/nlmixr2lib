@@ -154,7 +154,7 @@ the 200-per-arm cap.
 # rxode2's streams are partitioned PER SOLVER THREAD -- so this cohort is
 # reproducible on this machine and different on a machine with a different
 # thread count. Every assertion below is written to hold for ANY cohort the
-# model can produce (see known-vignette-failure-patterns.md pattern 12).
+# model can produce.
 set.seed(20250216)
 rxode2::rxSetSeed(20250216)
 
@@ -479,8 +479,8 @@ intervals <- data.frame(
 nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
                                           intervals = intervals))
 
-# Guard: NCA must have produced rows for all four arms (pattern 10 -- a
-# lookup that matches nothing makes every downstream all() vacuously TRUE).
+# Guard: NCA must have produced rows for all four arms (a lookup that
+# matches nothing makes every downstream all() vacuously TRUE).
 stopifnot(n_distinct(as.data.frame(nca_res)$treatment) == 4L)
 ```
 

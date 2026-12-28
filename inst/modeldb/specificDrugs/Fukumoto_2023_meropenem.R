@@ -60,7 +60,7 @@ Fukumoto_2023_meropenem <- function() {
         "Cockcroft-Gault estimate (CG-CCr, median 81.1 mL/min) and the",
         "Japanese eGFR equation (median 86.0 mL/min/1.73 m^2) on dOFV;",
         "CG-CCr significantly UNDERestimated renal function in the",
-        "CCr >= 90 mL/min subgroup (Supplementary Table S1, not on disk).",
+        "CCr >= 90 mL/min subgroup (Supplementary Table S1, not available when this model was built).",
         "Treated as time-fixed per subject: a single 8-hour collection was",
         "paired with each patient's PK sampling occasion."
       ),
@@ -80,7 +80,7 @@ Fukumoto_2023_meropenem <- function() {
         "significant covariates') but was not retained in the final model,",
         "which incorporates measured CCr on CL alone. No point estimate is",
         "published for the age effect (the screening dOFV table,",
-        "Supplementary Table S2, is not on disk).",
+        "Supplementary Table S2, was not available when this model was built).",
         "Cohort median 72 years (range 18-94), Table 1."
       )
     ),
@@ -250,7 +250,7 @@ Fukumoto_2023_meropenem <- function() {
     # model", i.e. theta_i = theta_TV * exp(eta_i). Table 2 reports the IIV
     # rows in units of "%", read here as %CV; for a log-normal eta the exact
     # variance is omega^2 = log(CV^2 + 1).
-    etalvc ~ 0.051538  # log(0.230^2 + 1); Table 2 IIV V1 = 23.0% CV (RSE 127%); bootstrap median 21.5%, 95% CI 0.0003-56.7%. eta-shrinkage 41.4%.
+    etalvc ~ log(1 + 0.23^2)  # Table 2 IIV V1 = 23.0% CV (RSE 127%); bootstrap median 21.5%, 95% CI 0.0003-56.7%. eta-shrinkage 41.4%.
     etalcl ~ 0.047686  # log(0.221^2 + 1); Table 2 IIV CL = 22.1% CV (RSE 32.4%); bootstrap median 21.1%, 95% CI 12.7-27.7%. eta-shrinkage 7.75%.
 
     # IIV on Q and V2 was estimated but did not improve the fit and was held

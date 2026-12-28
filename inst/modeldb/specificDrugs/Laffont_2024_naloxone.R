@@ -7,6 +7,8 @@ Laffont_2024_naloxone <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "naloxone", units = "mg", specimen = "plasma", verified = FALSE),
@@ -20,9 +22,9 @@ Laffont_2024_naloxone <- function() {
   )
 
   population <- list(
-    n_subjects = "TODO: not reported in main text; the IN naloxone population PK dataset comes from the pharmacodynamic study by Ellison et al. 2024 (ref 23). Detail is in Supplementary Table 2 (not on disk).",
+    n_subjects = "TODO: not reported in main text; the IN naloxone population PK dataset comes from the pharmacodynamic study by Ellison et al. 2024 (ref 23). Detail is in Supplementary Table 2 (not available when this model was built).",
     n_studies = 1,
-    age_range = "Adult (healthy volunteers); detailed range in Supplementary Table 2 (not on disk).",
+    age_range = "Adult (healthy volunteers); detailed range in Supplementary Table 2 (not available when this model was built).",
     weight_median = "TODO: not reported in main text",
     sex_female_pct = "TODO: not reported in main text",
     race_ethnicity = "TODO: not reported in main text",
@@ -40,7 +42,7 @@ Laffont_2024_naloxone <- function() {
     lvp    <- fixed(log(102));   label("Apparent peripheral volume of distribution (L)")    # Table 2: Vp/F = 102 (fixed to Yassen 2007 ref 30)
     lka    <- log(0.998);        label("First-order absorption rate constant (1/h)")          # Table 2: KA = 0.998 1/h
     ld2    <- log(0.689);        label("Zero-order absorption duration (h)")                  # Table 2: D2 = 0.689 h
-    lfk0   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route (FK0)")  # Table 2: FK0 = 0.183
+    lfk0   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route; FK0 (fraction)")  # Table 2: FK0 = 0.183
     lalag1 <- log(0.0717);       label("Lag time of first-order absorption (h)")            # Table 2: ALAG1 = 0.0717 h
 
     # IIV -- Table 2 reports CV%; log-normal variance = log(1 + CV^2)

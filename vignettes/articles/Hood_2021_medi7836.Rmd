@@ -27,11 +27,11 @@ library(PKNCA)
 
 # Model and source
 
-* Citation: Hood T, Slob CJ, Slager J, Yates JWT, Bouzom F, Mistry HB.
+* Citation: Hood J, Gonzalez-Garcia I, White N, Marshall L, Dubois VFS, Vicini P, Baverel PG.
   Pharmacokinetic-Pharmacodynamic Modelling of Systemic IL13 Blockade by
   Monoclonal Antibody Therapy: A Free Assay Disguised as Total.
-  *Pharmaceutics*. 2021;13(5):613.
-* Article (open access): [doi:10.3390/pharmaceutics13050613](https://doi.org/10.3390/pharmaceutics13050613)
+  *Pharmaceutics*. 2021;13(4):519.
+* Article (open access): [doi:10.3390/pharmaceutics13040519](https://doi.org/10.3390/pharmaceutics13040519)
 * Trial registry: [NCT02388347](https://clinicaltrials.gov/study/NCT02388347)
 
 MEDI7836 is a fully human IgG1λ-YTE anti-IL13 monoclonal antibody developed
@@ -92,12 +92,12 @@ collects them in one place.
 | Kon (fixed) | Hood 2021 Section 2.5 | 138.24 1/(nM·day), Biacore in-vitro |
 | Koff (fixed) | Hood 2021 Section 2.5 | 0.69 1/day, Biacore in-vitro |
 | ADA on CL | Hood 2021 Table 2 (Eq. 5) | `(1 + 0.717 * ADA_POS)`, ADA-positive post-baseline |
-| IIV CL/F | Hood 2021 Table 2 | CV 53.3% → ω² = log(1 + 0.533²) = 0.250303 |
-| IIV V2/F | Hood 2021 Table 2 | CV 72.7% → ω² = 0.424439 |
-| IIV V3/F | Hood 2021 Table 2 | CV 46.2% → ω² = 0.193389 |
-| IIV Q/F  | Hood 2021 Table 2 | CV 69.6% → ω² = 0.395029 |
-| IIV Kout | Hood 2021 Table 2 | CV 57.1% → ω² = 0.282271 |
-| IIV Cx fraction | Hood 2021 Table 2 | CV 154% → ω² = 1.215281 |
+| IIV CL/F | Hood 2021 Table 2 | CV 53.3% → ω² = log(1 + 0.533²) = 0.250050 |
+| IIV V2/F | Hood 2021 Table 2 | CV 72.7% → ω² = 0.424306 |
+| IIV V3/F | Hood 2021 Table 2 | CV 46.2% → ω² = 0.193463 |
+| IIV Q/F  | Hood 2021 Table 2 | CV 69.6% → ω² = 0.395021 |
+| IIV Kout | Hood 2021 Table 2 | CV 57.1% → ω² = 0.282198 |
+| IIV Cx fraction | Hood 2021 Table 2 | CV 154% → ω² = 1.215387 |
 | PK residual additive (ε1) | Hood 2021 Table 2 | 0.0546 ng/mL = 0.0546 µg/L |
 | PK residual proportional (ε2) | Hood 2021 Table 2 | 13.0% |
 | PD residual (ε3, on log scale) | Hood 2021 Table 2 | 6.9% |
@@ -176,9 +176,9 @@ build_events <- function(subjects) {
   obs_cc <- subjects |>
     select(id, ADA_POS, dose) |>
     cross_join(tibble(time = sample_days)) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   obs_pd <- obs_cc |>
-    mutate(cmt = "pdIL13")
+    mutate(cmt = "target", dvid = 2L)
   bind_rows(doses_ev, obs_cc, obs_pd) |>
     arrange(id, time, evid, cmt) |>
     mutate(dose_grp = factor(paste0(dose, " mg"),
@@ -380,7 +380,7 @@ deserve to be called out explicitly.
   unpublished correlation structure cannot be reconstructed.
 
 * **`complex_peripheral` is a non-canonical compartment name.** The
-  canonical compartment register (`naming-conventions.md`) covers
+  canonical compartment register (`inst/references/compartment-names.md`) covers
   `target`, `complex`, and `total_target` for explicit binding models
   but does not currently list a peripheral-complex name. We use
   `complex_peripheral` for the second complex compartment because
@@ -406,9 +406,8 @@ deserve to be called out explicitly.
   ≈ 150 kDa per Hood 2021 Methods).
 
 * **No erratum located.** A focused search of the open-access *Pharmaceutics*
-  paper landing page surfaced no published correction. The runner has
-  no live web access; if a downstream user identifies a correction,
-  the model file's `reference` and source-trace comments should be
+  paper landing page surfaced no published correction. If a downstream
+  user identifies a correction, the model file's `reference` and source-trace comments should be
   updated to point to it.
 
 * **Excluded subjects.** Hood 2021 excluded two subjects with apparently

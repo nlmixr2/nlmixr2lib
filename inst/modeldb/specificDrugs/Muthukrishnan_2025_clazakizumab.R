@@ -1,6 +1,13 @@
 Muthukrishnan_2025_clazakizumab <- function() {
   description <- "Population PK and PK-PD model for the anti-interleukin-6 monoclonal antibody clazakizumab given as a 3-minute IV bolus to adults with end-stage kidney disease undergoing maintenance dialysis (POSIBIL 6 ESKD phase 2b, NCT05485961; Muthukrishnan 2025). Two-compartment linear PK with allometric weight scaling on CL and V1 and a baseline free IL-6 covariate on CL; sequential-fit indirect-response inhibition of hs-CRP zero-order production (kin) with Imax fixed to 1, an estimated Hill coefficient, and a Manly-transformed IIV on IC50. Baseline hs-CRP enters kin as a power covariate so the pre-dose steady state E0 = kin/kout tracks the observed baseline distribution."
-  reference <- "Muthukrishnan VY, Kerbusch T, Strong LE, Kleijn HJ, Pfister M, Chang AM, Acharya M, Nandy P, McCune JS. Population Pharmacokinetic and Pharmacokinetic-Pharmacodynamic Analysis for Clazakizumab in Patients With End-Stage Kidney Disease Undergoing Dialysis. Clin Transl Sci. 2025. doi:10.1111/cts.70381"
+  reference <- paste(
+    "Muthukrishnan VY, Kerbusch T, Strong LE, Kleijn HJ, Pfister M, Chang AM,",
+    "Acharya M, Nandy P, McCune JS. Population Pharmacokinetic and",
+    "Pharmacokinetic-Pharmacodynamic Analysis for Clazakizumab in Patients",
+    "With End-Stage Kidney Disease Undergoing Dialysis. Clin Transl Sci.",
+    "2025;18(11):e70381. doi:10.1111/cts.70381.",
+    sep = " "
+  )
   vignette <- "Muthukrishnan_2025_clazakizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL", hs_CRP = "mg/L")
 
@@ -25,10 +32,10 @@ Muthukrishnan_2025_clazakizumab <- function() {
     ),
     IL6 = list(
       description = "Baseline free serum interleukin-6 concentration",
-      units = "ng/L (equivalently pg/mL)",
+      units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL.",
+      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL. Units: equivalently pg/mL.",
       source_name = "IL6"
     ),
     CRP = list(
@@ -136,8 +143,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # L/day; V1 and V2 in L. Observed concentration Cc in ng/mL after unit
     # conversion in model() (1 mg/L = 1000 ng/mL).
     # =====================================================================
-    lcl <- log(0.228); label("Clearance CL (L/day) at reference WT=95 kg, IL6=6.80 ng/L")  # Muthukrishnan 2025 Table 1
-    lvc <- log(4.05);  label("Central volume of distribution V1 (L) at reference WT=95 kg")  # Muthukrishnan 2025 Table 1
+    lcl <- log(0.228); label("Clearance CL at reference WT=95 kg, IL6=6.80 ng/L (L/day)")  # Muthukrishnan 2025 Table 1
+    lvc <- log(4.05);  label("Central volume of distribution V1 at reference WT=95 kg (L)")  # Muthukrishnan 2025 Table 1
     lq  <- log(0.443); label("Intercompartmental clearance Q (L/day)")                       # Muthukrishnan 2025 Table 1
     lvp <- log(3.51);  label("Peripheral volume of distribution V2 (L)")                     # Muthukrishnan 2025 Table 1
 

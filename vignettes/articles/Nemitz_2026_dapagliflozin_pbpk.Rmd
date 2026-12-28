@@ -84,9 +84,9 @@ the definitive model source.
 
 | Quantity | Parameters | Source |
 |---|---|---|
-| Fractional organ volumes (gut, kidney, liver, lung) | `fvgu`, `fvki`, `fvli`, `fvlu` | Methods 2.2 (1.71%, 0.44%, 2.10%, 0.76%) |
-| Fractional blood-pool volumes | `fvar`, `fvve`, `fvpo`, `fvhv` | Archived SBML `FVar`/`FVve`/`FVpo`/`FVhv` (not tabulated in the manuscript) |
-| Fractional blood flows | `fqgu`, `fqh`, `fqki`, `fqlu` | Methods 2.2 (18.00%, 21.50%, 19.00%, 100%) |
+| Fractional organ volumes (gut, kidney, liver, lung) | `fvol_gut`, `fvol_kidney`, `fvol_liver`, `fvol_lung` | Methods 2.2 (1.71%, 0.44%, 2.10%, 0.76%) |
+| Fractional blood-pool volumes | `fvol_arterial`, `fvol_venous`, `fvpo`, `fvol_hepatic_vein` | Archived SBML `FVar`/`FVve`/`FVpo`/`FVhv` (not tabulated in the manuscript) |
+| Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Methods 2.2 (18.00%, 21.50%, 19.00%, 100%) |
 | Cardiac output, hematocrit, blood fraction | `covbw`, `fcardio`, `hct`, `fblood` | Archived SBML `COBW`, `f_cardiac_function`, `HCT`, `Fblood` |
 | Molecular weights, conversions | `mr_dap`, `mr_glc`, `cf_mg_g`, `cf_ml_l` | Archived SBML `Mr_dap`, `KI__Mr_glc`, `KI__cf_*` |
 | Partition coefficient, tissue distribution | `kp_dap`, `ftissue_dap` | Table S2 (25.517; 0.01 L/min) and Methods 2.2 |
@@ -616,7 +616,7 @@ venous/arterial/portal/hepatic-vein/lung/rest-of-body balance equations, the
 blood-pool volume corrections, and the cirrhotic shunting terms were taken from
 the authors' archived SBML, which Methods 2.2 and Section S4 both name as the
 definitive model source. No parameter or equation here comes from a
-training-data default or a generic PBPK template.
+generic PBPK template or from any source other than the paper.
 
 **3. Two transcription errors in the Supplementary equations, corrected here.**
 

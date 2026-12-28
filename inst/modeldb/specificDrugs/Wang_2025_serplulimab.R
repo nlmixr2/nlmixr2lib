@@ -170,9 +170,9 @@ Wang_2025_serplulimab <- function() {
     # asymptotic CL is exp(-0.364) = 0.695 of baseline, i.e. a 30.5% reduction
     # at full saturation -- which is exactly the "exp(Emax) = 0.695" row of
     # Wang 2025 Table 2, an independent confirmation of the sign and scale.
-    cl_time_max   <- -0.364;     label("Maximum log-scale change in CL from baseline (Emax; unitless, negative = CL decreases over time)") # Wang 2025 Section 3.2: Emax_i = -0.364 + eta_Emax,i; Table 2 reports the back-transform exp(Emax) = 0.695 (RSE 4.52%, 95% CI 0.636-0.759)
-    lcl_t50       <- log(106);   label("log T50 - time at which half of the maximum CL change is reached (log days)")                       # Wang 2025 Table 2: T50 = 106 day (RSE 4.52%, 95% CI 83.2-129); the same 106 appears in the Section 3.2 equation
-    lcl_time_hill <- log(2.05);  label("log lambda - sigmoidicity (Hill coefficient) of the time-on-CL function (log unitless)")            # Wang 2025 Table 2: lambda = 2.05 (RSE 14.2%, 95% CI 1.48-2.62); the same 2.05 is the printed exponent in the Section 3.2 equation
+    cl_time_max   <- -0.364;     label("Maximum log-scale change in CL from baseline; Emax; negative = CL decreases over time (unitless)") # Wang 2025 Section 3.2: Emax_i = -0.364 + eta_Emax,i; Table 2 reports the back-transform exp(Emax) = 0.695 (RSE 4.52%, 95% CI 0.636-0.759)
+    lcl_t50       <- log(106);   label("log T50 - time at which half of the maximum CL change is reached (day)")                       # Wang 2025 Table 2: T50 = 106 day (RSE 4.52%, 95% CI 83.2-129); the same 106 appears in the Section 3.2 equation
+    cl_time_hill <- 2.05;  label("lambda - sigmoidicity (Hill coefficient) of the time-on-CL function (unitless)")            # Wang 2025 Table 2: lambda = 2.05 (RSE 14.2%, 95% CI 1.48-2.62); the same 2.05 is the printed exponent in the Section 3.2 equation
 
     # ---- Covariate effects (Wang 2025 Table 2 + Section 3.2 equations) ----
     # Continuous covariates enter as coefficients on ln(cov / reference) inside
@@ -248,7 +248,6 @@ Wang_2025_serplulimab <- function() {
     # t^lambda / (T50^lambda + t^lambda) rises from 0 at t = 0 to 1 as
     # t >> T50, so CL falls from cl0 to cl0 * exp(Emax_i).
     cl_t50        <- exp(lcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

@@ -105,7 +105,7 @@ every state except `P_mm`.
 | Extra-tumoral cleavage = 1% of the tumour rate | Ippolito Appendix S1, "Model implementation" |
 | All 237 remaining parameter values | Ippolito Table S2 |
 | Cancer, T cell, APC, antigen, checkpoint, MDSC and macrophage ODEs | Wang 2022 iScience Tables S3-S6 (the SimBiology export of the platform this paper inherits, cited as ref. 3 of Appendix S1) |
-| `kon_CD80_CD80`, `koff_CD80_CD80` | Wang 2022 Table S2 (absent from Ippolito Table S2; see Errata) |
+| `kon_cd80_cd80`, `koff_cd80_cd80` | Wang 2022 Table S2 (absent from Ippolito Table S2; see Errata) |
 | Antibody molar mass 145 kDa | Wang 2022 supplementary methods (atezolizumab; the paper assumes the PbTx shares its PK) |
 
 Every parameter carries an inline comment in the model file naming its source
@@ -221,7 +221,7 @@ site <- "syn_T_C1_PDL1"
 i2 <- inits
 for (b in BOUND) i2[[paste0("q_", site, "_", b)]] <- 1
 bs <- solv(rxode2::et(seq(0, 0.4, by = 0.001)), inits = i2,
-           params = c(kon_PDL1_aPDL1 = 0))
+           params = c(kon_pdl1_apdl1 = 0))
 mono <- rowSums(bs[, paste0("q_", site, "_", BOUND[1:6]), drop = FALSE])
 biv  <- rowSums(bs[, paste0("q_", site, "_", BOUND[7:9]), drop = FALSE])
 tot  <- mono + biv
@@ -494,14 +494,14 @@ mechanism the paper is describing and does reproduce it.
   converged reference-state outputs, so they provide no independent check.
 * **The nab-paclitaxel arm is excluded.** Ippolito's Table S2 omits all twelve
   nab-paclitaxel PK/PD parameters of the parent model and pins
-  `k_C1_therapy = k_C2_therapy = 0`. The four `NabP` species, the three rules
+  `k_c1_therapy = k_c2_therapy = 0`. The four `NabP` species, the three rules
   that reference them and the seven chemotherapy reactions are therefore
   dropped, together with the `k_C_resist` clone-switching reaction (resistance
   in the parent model is resistance to nab-paclitaxel). Cancer clone `C2`
   consequently stays at its initial value of 0.
-* **`kon_CD80_CD80` and `koff_CD80_CD80`** are used by the inherited
+* **`kon_cd80_cd80` and `koff_cd80_cd80`** are used by the inherited
   CD80/CD28/CTLA-4 network but are absent from Ippolito's Table S2. They are
-  taken from the on-disk upstream Wang 2022 Table S2, the structural source
+  taken from the upstream Wang 2022 Table S2, the structural source
   this paper cites for the whole checkpoint module. No value was invented.
 * **State count.** The paper reports 218 ODEs and 45 algebraic rules; this
   implementation has 240 ODEs. The difference is in how widely Eqs S57-S65 are

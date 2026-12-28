@@ -119,14 +119,14 @@ Mulford_2026_vonoprazan_maturation <- function() {
       description = "Administered vonoprazan dose level carried on every record of the dosing interval, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "20 mg (the dose at which relative bioavailability equals its typical value)",
       notes = paste(
         "Continuous power-model regressor on relative bioavailability,",
         "centered at 20 mg (Supporting Information Model Code line",
         "TVFREL = TVFREL * (DOSE/20)**THETA(10)). Methods 2.4.3 swept",
         "candidate pediatric doses from 1 mg to 25 mg through this term",
         "when matching pediatric to adult steady-state AUC; the source",
-        "studies span 1 mg to 120 mg (Table S1)."
+        "studies span 1 mg to 120 mg (Table S1).",
+        "Reference: 20 mg (the dose at which relative bioavailability equals its typical value)."
       ),
       source_name = "DOSE"
     )
@@ -210,7 +210,7 @@ Mulford_2026_vonoprazan_maturation <- function() {
     # Organ-maturation constants. Mulford 2026 Methods 2.4.2 takes these from
     # a generic maturation function in the cited literature (references 22 and
     # 23) rather than estimating them, so both are held constant.
-    pma_tm50 <- fixed(47.3); label("Postmenstrual age at which 50 percent of clearance maturation is achieved (weeks)") # Methods 2.4.2, printed maturation equation
+    tmat50 <- fixed(47.3); label("Postmenstrual age at which 50 percent of clearance maturation is achieved (week)") # Methods 2.4.2, printed maturation equation
     pma_hill <- fixed(3.4);  label("Hill coefficient describing the steepness of the clearance maturation function (unitless)") # Methods 2.4.2, printed maturation equation
 
     # Between-subject variability. See the parent model file for the argument
@@ -236,7 +236,7 @@ Mulford_2026_vonoprazan_maturation <- function() {
     #    Postmenstrual age in weeks is derived from chronological age in years
     #    assuming 42 weeks of gestation:  pma = age * 365.25/7 + 42.
     pma_wk        <- AGE * 365.25 / 7 + 42
-    maturation_cl <- pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)
+    maturation_cl <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
 
     # 2. Individual parameters. CLmat = Fmat * CL (Methods 2.4.2).
     frel <- exp(lfdepot) * dose_fdepot * (1 + e_sexf_fdepot * SEXF)

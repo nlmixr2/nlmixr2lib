@@ -14,7 +14,9 @@ Majid_2024_lenvatinib_biomarkers <- function() {
     sep = " "
   )
   vignette <- "Majid_2024_lenvatinib"
-  paper_specific_compartments <- c("tie2", "ang2", "fgf23")
+  paper_specific_compartments <- c("tie2", "fgf23")
+  paper_specific_parameters <- c("ldp_slope")
+
   units <- list(
     time = "h",
     dosing = "n/a (no drug-dosing events; lenvatinib exposure enters as the AUC_LEN covariate, not via a PK ODE)",
@@ -115,7 +117,7 @@ Majid_2024_lenvatinib_biomarkers <- function() {
     # ---- Parameters common to all four biomarkers. The paper collapsed the
     # per-biomarker estimates because they were similar and the OFV did not
     # deteriorate (Results, 'PK/PD analysis for biomarkers').
-    lemax        <- log(0.344);   label("Common maximum drug effect Emax (unitless fraction)")     # Majid 2024 Table 2: All common E max = 0.344 (%RSE 2.33)
+    lemax        <- log(0.344);   label("Common maximum drug effect Emax (fraction)")     # Majid 2024 Table 2: All common E max = 0.344 (%RSE 2.33)
     lec50        <- log(930);     label("Common EC50 on lenvatinib daily AUC (ng*h/mL)")           # Majid 2024 Table 2: All common EC50 = 930 ng*h/mL (%RSE 7.10)
     ldp_slope    <- log(2.93e-6); label("Common linear disease-progression slope (1/h)")           # Majid 2024 Table 2: Disease progression slope = 2.93e-6 1/h (%RSE 8.05); Text S2 parameterises TVSLO = THETA(15)/1000
 

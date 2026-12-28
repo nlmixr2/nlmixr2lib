@@ -19,10 +19,10 @@ library(ggplot2)
 # Model and source
 
 * Citation: Perez-Ruixo C, Valenzuela B, Peris JE, Bretcha-Boix P,
-  Escudero-Ortiz V, Farre-Alegre J, Perez-Ruixo JJ. Platelet Dynamics
-  in Peritoneal Carcinomatosis Patients Treated with Cytoreductive
-  Surgery and Hyperthermic Intraperitoneal Oxaliplatin. *AAPS J* 2016;
-  18(1):245-257 (published online 17 Nov 2015).
+  Escudero-Ortiz V, Farre-Alegre J, Perez-Ruixo JJ. Platelet Dynamics in
+  Peritoneal Carcinomatosis Patients Treated with Cytoreductive Surgery and
+  Hyperthermic Intraperitoneal Oxaliplatin. *AAPS J*. 2016;18(1):239-250.
+  doi:10.1208/s12248-015-9839-0.
 * Article: [doi:10.1208/s12248-015-9839-0](https://doi.org/10.1208/s12248-015-9839-0)
 * Upstream oxaliplatin popPK (Cp source, NOT packaged in nlmixr2lib):
   Perez-Ruixo C, Valenzuela B, Peris JE, et al. Population
@@ -94,11 +94,11 @@ The table below collects them in one place for review.
 | `lkp = log(3.43e-3)` (1/h) | kp | Table I row "k p (x 10^-3 /h)" = 3.43 (RSE 44.9%) |
 | `lalpha = log(0.881)` (L/mg) | alpha | Table I row "alpha (L/mg)" = 0.881 (RSE 17.2%) |
 | `lbeta = log(2.63)` | beta | Table I row "beta" = 2.63 (RSE 17.4%) |
-| `etalplt0 ~ 0.1027` (CV 32.9%) | omega_PLT0 | Table I IIV row "omega PLT 0" = 32.9% |
-| `etalktr ~ 0.2005` (CV 47.1%) | omega_ktr | Table I IIV row "omega k tr" = 47.1% |
+| `etalplt0 ~ 0.1028` (CV 32.9%) | omega_PLT0 | Table I IIV row "omega PLT 0" = 32.9% |
+| `etalktr ~ 0.2004` (CV 47.1%) | omega_ktr | Table I IIV row "omega k tr" = 47.1% |
 | `etalks ~ 0.4947` (CV 80.0%) | omega_ks | Table I IIV row "omega k s" = 80.0% |
 | `etalkp ~ 0.5497` (CV 85.6%) | omega_kp | Table I IIV row "omega k p" = 85.6% |
-| `etalalpha ~ 0.2806` (CV 56.9%) | omega_alpha | Table I IIV row "omega alpha" = 56.9% |
+| `etalalpha ~ 0.2805` (CV 56.9%) | omega_alpha | Table I IIV row "omega alpha" = 56.9% |
 | `propSd = 0.255` (proportional, from "additive on log-scale" CV 25.5%) | epsilon | Table I row "epsilon" = 25.5% (RSE 9.98%) |
 | `eta_plt = 4000` (platelets released per maturing megakaryocyte; FIXED) | eta | Methods paragraph after Eq. 3 (cites Kaushansky reference 33) |
 | N_PLT = 5 transit compartments (FIXED) | N_PLT | Methods paragraph "N_PLT was arbitrarily set to 5" |
@@ -159,7 +159,7 @@ tibble(time_h = seq(0, 168, by = 0.25)) |>
 
 Original observed data are not publicly available. We construct four
 typical-value cohorts crossing HIO administration with prior
-splenectomy, each with n = 50 subjects (cohort per skill guidance;
+splenectomy, each with n = 50 subjects (cohort per the package's guidance;
 never more than 200 per arm). Observations are daily from surgery
 (t = 0) to day 60.
 
@@ -402,8 +402,8 @@ ggplot(sim_stoch_q, aes(day, p50)) +
 * **Cp treated as an exogenous covariate.** The source paper obtains
   `Cp` from empirical-Bayes individual-PK estimates of an upstream
   popPK model (Perez-Ruixo 2013 Cancer Chemother Pharmacol
-  71:693-704) that is NOT packaged in nlmixr2lib at extraction time.
-  Per the operator-approved resolution of sidecar request-001, this
+  71:693-704) that was NOT packaged in nlmixr2lib when this model was built.
+  Per the resolution approved by the maintainers, this
   extraction treats `Cp` as an exogenous time-varying covariate
   column `CP_OXA_MGL`. The vignette approximates it with a simple
   linear-rise-then-monoexponential-decline placeholder tuned to the
@@ -446,10 +446,10 @@ ggplot(sim_stoch_q, aes(day, p50)) +
 
 * **Residual error encoding.** The source paper reports the residual
   error as "additive on log-scale (natural log)" with CV = 25.5%.
-  Per the extract-literature-model skill's Phase 4 verification
-  checklist (NONMEM "additive on log-scale" is equivalent to
-  proportional on the linear scale), the packaged model encodes this
-  as `PLT ~ prop(propSd)` with `propSd = 0.255`.
+  Per the standing convention (NONMEM "additive on
+  log-scale" is equivalent to proportional on the linear scale), the
+  packaged model encodes this as `PLT ~ prop(propSd)` with
+  `propSd = 0.255`.
 
 * **Power-function drug effect is unbounded.** `E_drug = alpha *
   CP_OXA_MGL^beta` with alpha = 0.881 and beta = 2.63 is
@@ -471,8 +471,8 @@ ggplot(sim_stoch_q, aes(day, p50)) +
   absorption relative to dextrose), and is not modelled in this
   PD-only extraction.
 
-* **Baseline demographic ranges absent from the on-disk source.** The
-  Perez-Ruixo 2015 trimmed markdown does not tabulate age, weight,
+* **Baseline demographic ranges absent from the source.** The
+  Perez-Ruixo 2015 PDF does not tabulate age, weight,
   sex, or race distributions -- cross-cohort demographics are
   described in prior publications by the same group (Perez-Ruixo
   2013 Cancer Chemother Pharmacol; Perez-Ruixo 2013 Clin

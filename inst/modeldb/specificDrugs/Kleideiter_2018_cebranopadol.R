@@ -2,7 +2,10 @@ Kleideiter_2018_cebranopadol <- function() {
   description <- "Two-compartment population PK model for cebranopadol, a NOP / opioid receptor agonist, in healthy adults and adult chronic-pain patients (low back pain or osteoarthritis, diabetic polyneuropathy, post-bunionectomy), with two transit absorption compartments before central, first-order elimination, and covariate effects from sex, CYP2C9 phenotype, ALT, CrCl, age, body weight, formulation, and disease status (Kleideiter 2018)"
   reference <- paste(
     "Kleideiter E, Piana C, Wang S, Nemeth R, Gautrois M. Clinical pharmacokinetic characteristics of cebranopadol, a novel first-in-class analgesic. Clin Pharmacokinet. 2018;57(1):31-50. doi:10.1007/s40262-017-0545-1.",
-    "Erratum in: Kleideiter E, Piana C, Wang S, Nemeth R, Gautrois M. Correction to: clinical pharmacokinetic characteristics of cebranopadol, a novel first-in-class analgesic. Clin Pharmacokinet. 2018;57(11):1467-1469. doi:10.1007/s40262-018-0686-x.",
+    "Erratum in: Kleideiter E, Piana C, Wang S, Nemeth R, Gautrois M.",
+    "Correction to: clinical pharmacokinetic characteristics of cebranopadol,",
+    "a novel first-in-class analgesic. Clin Pharmacokinet.",
+    "2018;57(8):1057-1058. doi:10.1007/s40262-018-0686-x.",
     sep = " "
   )
   vignette <- "Kleideiter_2018_cebranopadol"
@@ -11,6 +14,8 @@ Kleideiter_2018_cebranopadol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lklag")
+
   compartmentData <- list(
     depot = list(analyte = "cebranopadol", units = "ug", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "cebranopadol", units = "ug", specimen = "administration site", verified = FALSE),
@@ -149,41 +154,41 @@ Kleideiter_2018_cebranopadol <- function() {
     lklag  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'klag Reference value'
 
     # Covariate effects on CL (Kleideiter 2018 Table 13)
-    e_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
-    e_em_cl     <- 1.109;    label("CYP2C9 EM-vs-unknown CL ratio (82.4 / 74.3); applied as ratio^CYP2C9_EM")                  # Kleideiter 2018 Table 13: EM CL 82.4 vs Reference 74.3 = 1.109
-    e_pim_cl    <- 0.790;    label("CYP2C9 PIM-vs-unknown CL ratio (58.7 / 74.3); applied as ratio^CYP2C9_PIM")                # Kleideiter 2018 Table 13: PIM CL 58.7 vs Reference 74.3 = 0.790
-    e_alt_cl    <- -0.156;   label("Power exponent of ALT on CL (unitless; reference 19 U/L)")                                 # Kleideiter 2018 Table 13 'Effect of ALT (exponential)'
-    e_crcl_cl   <-  0.349;   label("Power exponent of CrCl on CL (unitless; reference 106.4 mL/min)")                          # Kleideiter 2018 Table 13 'Effect of CrCl (exponential)'
+    e_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF) (unitless)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
+    e_em_cl     <- 1.109;    label("CYP2C9 EM-vs-unknown CL ratio (82.4 / 74.3); applied as ratio^CYP2C9_EM (unitless)")                  # Kleideiter 2018 Table 13: EM CL 82.4 vs Reference 74.3 = 1.109
+    e_pim_cl    <- 0.790;    label("CYP2C9 PIM-vs-unknown CL ratio (58.7 / 74.3); applied as ratio^CYP2C9_PIM (unitless)")                # Kleideiter 2018 Table 13: PIM CL 58.7 vs Reference 74.3 = 0.790
+    e_alt_cl    <- -0.156;   label("Power exponent of ALT on CL; reference 19 U/L (unitless)")                                 # Kleideiter 2018 Table 13 'Effect of ALT (exponential)'
+    e_crcl_cl   <-  0.349;   label("Power exponent of CrCl on CL; reference 106.4 mL/min (unitless)")                          # Kleideiter 2018 Table 13 'Effect of CrCl (exponential)'
 
     # Covariate effects on Vc (Kleideiter 2018 Table 13)
-    e_age_vc    <- -0.446;   label("Power exponent of AGE on Vc (unitless; reference 55 years)")                               # Kleideiter 2018 Table 13 'Effect of age (exponential)'
+    e_age_vc    <- -0.446;   label("Power exponent of AGE on Vc; reference 55 years (unitless)")                               # Kleideiter 2018 Table 13 'Effect of age (exponential)'
 
     # Covariate effects on Vp (Kleideiter 2018 Table 13)
-    e_wt_vp     <-  0.604;   label("Power exponent of WT on Vp (unitless; reference 82 kg)")                                   # Kleideiter 2018 Table 13 'Effect of body weight (exponential)'
+    e_wt_vp     <-  0.604;   label("Power exponent of WT on Vp; reference 82 kg (unitless)")                                   # Kleideiter 2018 Table 13 'Effect of body weight (exponential)'
 
     # Covariate effects on Ka (Kleideiter 2018 Table 13)
-    e_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
-    e_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
+    e_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION (unitless)")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
+    e_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE (unitless)")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
 
     # Covariate effects on klag (Kleideiter 2018 Table 13)
-    e_solution_klag <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
-    e_capsule_klag  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
+    e_solution_klag <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
+    e_capsule_klag  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
 
     # Covariate effects on bioavailability F (Kleideiter 2018 Table 13)
     # The structural F is fixed at 1 at the reference covariate set; covariate-driven
     # multiplicative shifts express the formulation and disease-state effects.
-    e_solution_f <- 1.045;   label("Oral-solution-vs-tablet F ratio; applied as ratio^FORM_SOLUTION")                          # Kleideiter 2018 Table 13 'Bioavailability Oral solution'
-    e_capsule_f  <- 1.174;   label("Capsule-vs-tablet F ratio; applied as ratio^FORM_CAPSULE")                                 # Kleideiter 2018 Table 13 'Bioavailability Capsules'
-    e_healthy_f  <- 0.837;   label("Healthy-vs-LBP/OA F ratio; applied as ratio^DIS_HEALTHY")                                  # Kleideiter 2018 Table 13 'Bioavailability Healthy volunteers'
+    e_solution_f <- 1.045;   label("Oral-solution-vs-tablet F ratio; applied as ratio^FORM_SOLUTION (unitless)")                          # Kleideiter 2018 Table 13 'Bioavailability Oral solution'
+    e_capsule_f  <- 1.174;   label("Capsule-vs-tablet F ratio; applied as ratio^FORM_CAPSULE (unitless)")                                 # Kleideiter 2018 Table 13 'Bioavailability Capsules'
+    e_healthy_f  <- 0.837;   label("Healthy-vs-LBP/OA F ratio; applied as ratio^DIS_HEALTHY (unitless)")                                  # Kleideiter 2018 Table 13 'Bioavailability Healthy volunteers'
     # Erratum Page 46 correction: the original Table 13 row labels for
     # 'Bunionectomy patients' (F = 1.132) and 'DPN patients' (F = 1.801) were
     # swapped; the corrected mapping places F = 1.801 with bunionectomy and
     # F = 1.132 with DPN. The erratum's Table 14 (Cmax,ss +80% / AUCss +80% for
     # bunionectomy; +13% / +13% for DPN) confirms this assignment. Per the
-    # Phase 1 step 8 errata-handling convention, the erratum-corrected mapping
+    # standing errata-handling convention, the erratum-corrected mapping
     # is the source of record here.
-    e_bun_f      <- 1.801;   label("Bunionectomy-vs-LBP/OA F ratio; applied as ratio^DIS_BUNIONECTOMY")                                 # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'DPN patients')
-    e_dpn_f      <- 1.132;   label("DPN-vs-LBP/OA F ratio; applied as ratio^DIS_DPN")                                          # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'Bunionectomy patients')
+    e_bun_f      <- 1.801;   label("Bunionectomy-vs-LBP/OA F ratio; applied as ratio^DIS_BUNIONECTOMY (unitless)")                                 # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'DPN patients')
+    e_dpn_f      <- 1.132;   label("DPN-vs-LBP/OA F ratio; applied as ratio^DIS_DPN (unitless)")                                          # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'Bunionectomy patients')
 
     # Inter-individual variability. Kleideiter 2018 Table 13 reports log-normal omega^2
     # values directly (column 'Interindividual variability (RSE%)'); no off-diagonal
@@ -200,7 +205,7 @@ Kleideiter_2018_cebranopadol <- function() {
     # popPK class values for oral small-molecule analgesics with mixed intensive +
     # sparse sampling; see vignette Errata / Assumptions and deviations.
     # paper does not report a residual-error magnitude; class-typical approximation
-    propSd <- 0.35;       label("Proportional residual error (fraction; paper does not report, class-typical approximation)")
+    propSd <- 0.35;       label("Proportional residual error; paper does not report, class-typical approximation (fraction)")
   })
 
   model({

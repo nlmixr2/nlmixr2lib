@@ -19,9 +19,10 @@ library(PKNCA)
 
 # Model and source
 
-* Citation: Parhiz H, Shuvaev VV, Li Q, et al. Physiologically based
-  modeling of LNP-mediated delivery of mRNA in the vascular system.
-  *Molecular Therapy: Nucleic Acids*. 2024;35(2):102175.
+* Citation: Parhiz H, Shuvaev VV, Li Q, Papp TE, Akyianu AA, Shi R, Yadegari A,
+  Shahnawaz H, Semple SC, Mui BL, Weissman D, Muzykantov VR, Glassman PM.
+  Physiologically based modeling of LNP-mediated delivery of mRNA in the
+  vascular system. *Mol Ther Nucleic Acids*. 2024;35(2):102175.
   doi:10.1016/j.omtn.2024.102175. Open access (CC BY-NC-ND).
 * Article: <https://doi.org/10.1016/j.omtn.2024.102175>
 * Supplemental information (Document S1, Figures S1-S3 + Tables S1-S4)
@@ -69,12 +70,12 @@ collects them in one place for review.
 | Venous blood mass balance | derivation | Supplement S1 "Pharmacokinetic Model / Venous Blood"; ADAPT 5 XP(1) |
 | Tissue vasculature mass balance | derivation | Supplement S1 "Lungs"/"Liver"/"Other Organs / Vasculature"; ADAPT 5 XP(3), XP(5), XP(7), XP(9), XP(11) |
 | Intracellular LNP / mRNA / luciferase ODEs | derivation | Supplement S1 "Other Organs / Internalized" and "Pharmacodynamic Model"; ADAPT 5 XP(4), XP(15), XP(20) for lung and analogues |
-| `cl_lu` (lung non-specific uptake CL) | 0.134 mL/h | Table 1, Bare LNPs column |
-| `cl_he` (heart non-specific uptake CL) | 0.0999 mL/h | Table 1, Bare LNPs column |
-| `cl_ki` (kidney non-specific uptake CL) | 0.428 mL/h | Table 1, Bare LNPs column |
-| `cl_sp` (spleen non-specific uptake CL) | 0.656 mL/h | Table 1, Bare LNPs column |
-| `cl_li` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
-| `cl_bl` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
+| `cl_lung` (lung non-specific uptake CL) | 0.134 mL/h | Table 1, Bare LNPs column |
+| `cl_heart` (heart non-specific uptake CL) | 0.0999 mL/h | Table 1, Bare LNPs column |
+| `cl_kidney` (kidney non-specific uptake CL) | 0.428 mL/h | Table 1, Bare LNPs column |
+| `cl_spleen` (spleen non-specific uptake CL) | 0.656 mL/h | Table 1, Bare LNPs column |
+| `cl_liver` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
+| `cl_blood` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
 | `klnp` (intracellular LNP degradation rate k_deg) | 1.00 1/h | Table 1, Bare LNPs column |
 | `slu` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
 | `she` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
@@ -83,7 +84,7 @@ collects them in one place for review.
 | `sli` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
 | `kluc` (luciferase decay, non-liver) | 0.0940 1/h | Table 2, Bare LNPs homogenate column |
 | `kliv` (luciferase decay, liver) | 0.247 1/h | Table 2, Bare LNPs homogenate column |
-| `krna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
+| `kdeg_mrna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
 | Mouse blood total volume `v_bl` | 1.533 mL | Table S3 |
 | Cardiac output `q_co` | 605.4 mL/h | Table S3 (10.1 mL/min x 60) |
 | Lung total / vascular volume | 0.182 / 0.0479 mL | Table S3 |
@@ -106,22 +107,22 @@ collects them in one place for review.
 | Concentrations (`cv_bl`, `cv_lu`, ...) derived as amount / vascular volume | ug mRNA / mL |
 | Volumes | mL |
 | Blood flows | mL/h |
-| Clearances (`cl_lu`, ..., `cl_bl`) | mL/h |
-| `klnp`, `krna`, `kluc`, `kliv` | 1/h |
+| Clearances (`cl_lung`, ..., `cl_blood`) | mL/h |
+| `klnp`, `kdeg_mrna`, `kluc`, `kliv` | 1/h |
 | `slu`, `she`, ..., `sli` | LU/mg protein per ug RNA / h |
 
 Doses are supplied to the `blood` compartment in ug.
 
 # Mass-balance / flux check
 
-With LNP degradation switched off (`klnp -> 0`, `krna` decoupled from
-LNP, `cl_bl -> 0`), the PBPK system is closed: total LNP mass should
+With LNP degradation switched off (`klnp -> 0`, `kdeg_mrna` decoupled from
+LNP, `cl_blood -> 0`), the PBPK system is closed: total LNP mass should
 be conserved across blood, blood-cleared, and all tissue
 vascular / intracellular compartments. This catches structural ODE
 errors that would not be visible from a numerical-fit comparison.
 
 ```{r mass-balance}
-mod_no_deg <- mod |> ini(lklnp = log(1e-12)) |> ini(lcl_bl = log(1e-12))
+mod_no_deg <- mod |> ini(lklnp = log(1e-12)) |> ini(lcl_blood = log(1e-12))
 
 dose_ug <- 8
 ev_bal <- et(amt = dose_ug, cmt = "blood", time = 0) |>
@@ -150,7 +151,7 @@ knitr::kable(
 ```
 
 Mass is conserved across the simulation window when the irreversible
-loss terms (`klnp`, `cl_bl`) are zeroed, confirming that the
+loss terms (`klnp`, `cl_blood`) are zeroed, confirming that the
 convective vascular flows and the per-tissue redistribution terms are
 balanced in the implementation.
 
@@ -310,12 +311,12 @@ come directly from paper Tables 1-3.
 ```{r igg-params, eval = FALSE}
 mod_igg <- mod |>
   ini(
-    lcl_lu = log(0.272),
-    lcl_he = log(0.0976),
-    lcl_ki = log(0.836),
-    lcl_sp = log(1.41),
-    lcl_li = log(5.64),
-    lcl_bl = log(5.32),
+    lcl_lung = log(0.272),
+    lcl_heart = log(0.0976),
+    lcl_kidney = log(0.836),
+    lcl_spleen = log(1.41),
+    lcl_liver = log(5.64),
+    lcl_blood = log(5.32),
     lklnp  = log(1.21),
     # BLI-assay luciferase parameters (different units than homogenate)
     lslu   = log(1.31e8),
@@ -376,7 +377,7 @@ production rates `S_RI,or` are estimated separately.
   (`kluc` = 0.0940 vs 0.250 1/h; `kliv` = 0.247 vs 0.258 1/h). The
   packaged file uses the homogenate-assay values. To switch to BLI,
   override `lslu` through `lsli`, `lkluc`, and `lkliv` per Table 2.
-* **mRNA degradation rate (`krna`) is fixed.** The paper's Methods
+* **mRNA degradation rate (`kdeg_mrna`) is fixed.** The paper's Methods
   section sources `kRNA = 0.114 1/h` from prior in vitro work
   (Anderson et al. 2011 *Nucleic Acids Res* 39:9329-9338, reference
   36) and holds it constant during the PBPK fit. The file encodes
@@ -394,7 +395,7 @@ production rates `S_RI,or` are estimated separately.
   typical-value mechanistic simulator. For estimation use, IIV blocks
   could be added to the structural parameters guided by the Table
   1-3 RSE values.
-* **Compartment naming deviation from `naming-conventions.md`.** The
+* **Compartment naming deviation from `inst/references/compartment-names.md`.** The
   PBPK structure has 24 compartments
   (`blood`, `bldeg`, `vp_<tissue>`, `int_<tissue>`, `mrna_<tissue>`,
   `luc_<tissue>`) that do not map onto the canonical

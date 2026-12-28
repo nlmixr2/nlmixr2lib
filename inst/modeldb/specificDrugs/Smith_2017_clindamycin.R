@@ -72,7 +72,7 @@ Smith_2017_clindamycin <- function() {
     e_wt_vc <- fixed(1);    label("Allometric exponent on V for TBW (unitless)")   # Smith 2017 Methods Equation 5 (fixed)
 
     # Sigmoidal Hill maturation function on CL with postmenstrual age (weeks)
-    pma_tm50 <- 39.5; label("Postmenstrual age at 50% mature CL (weeks)")           # Smith 2017 Table 2 (TM50 = 39.5 weeks, RSE 12.1%)
+    tmat50 <- 39.5; label("Postmenstrual age at 50% mature CL (week)")           # Smith 2017 Table 2 (TM50 = 39.5 weeks, RSE 12.1%)
     pma_hill <- 2.83; label("Hill coefficient for sigmoidal CL maturation (unitless)")    # Smith 2017 Abstract Equation (HILL = 2.83; Table 2 rounded value 2.8)
 
     # Protein-binding covariate effects on V (power form, reference ALB = 3.3 g/dL, AAG = 2.4 g/L)
@@ -80,11 +80,11 @@ Smith_2017_clindamycin <- function() {
     e_aag_vc <- -0.25; label("Power exponent of AAG on V (unitless)")  # Smith 2017 Table 2 (Alpha-1 acid glycoprotein on V exponent = -0.25, RSE 44.0%)
 
     # IIV (correlated CL and V); CV% from Table 2 converted via omega^2 = log(1 + CV^2)
-    # IIV(CL) = 58.5% -> log(1 + 0.585^2) = 0.29449
+    # IIV(CL) = 58.5% -> log(1 + 0.585^2) = 0.29433
     # IIV(V)  = 11.6% -> log(1 + 0.116^2) = 0.01337
-    # Correlation 0.8 -> cov = 0.8 * sqrt(0.29449 * 0.01337) = 0.05020
-    etalcl + etalvc ~ c(0.29449,
-                        0.05020, 0.01337)  # Smith 2017 Table 2 (IIV CL 58.5%, rho_CL-V 0.8, IIV V 11.6%)
+    # Correlation 0.8 -> cov = 0.8 * sqrt(0.29433 * 0.01337) = 0.05018
+    etalcl + etalvc ~ c(log(1 + 0.585^2),
+                        0.8 * sqrt(log(1 + 0.585^2) * 0.01337), 0.01337)  # Smith 2017 Table 2 (IIV CL 58.5%, rho_CL-V 0.8, IIV V 11.6%)
 
     # Residual error (single representative proportional error; see Assumptions and deviations in the vignette)
     propSd <- 0.336; label("Proportional residual error (fraction)")  # Smith 2017 Table 2 (Prop. PTN POPS = 33.6%; representative value -- see vignette)
@@ -100,7 +100,7 @@ Smith_2017_clindamycin <- function() {
     pma_wk <- PAGE * 4.345
 
     # Sigmoidal Hill maturation function on CL (Smith 2017 Methods Equation 4)
-    maturation_cl <- pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)
+    maturation_cl <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
 
     # Protein-binding multiplier on V (Smith 2017 Methods Equation 5)
     pb_vc <- (alb_gdL / 3.3)^e_alb_vc * (AAG / 2.4)^e_aag_vc

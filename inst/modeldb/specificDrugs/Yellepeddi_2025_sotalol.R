@@ -27,11 +27,10 @@ Yellepeddi_2025_sotalol <- function() {
 
   reference <- paste(
     "Yellepeddi VK, Ismail M, Bunch TJ, Deering TF, Holubkov R, Kennedy R,",
-    "Mittal S, Perez M, Piccini JP, Pokharel P, Savona S, Verma N,",
-    "Steinberg B, Watt K. (2025). Population Pharmacokinetics and",
-    "Pharmacodynamics of Sotalol Following Expedited Intravenous Loading",
-    "in Patients With Atrial Arrhythmias.",
-    "CPT: Pharmacometrics & Systems Pharmacology 14(4):658-666.",
+    "Mittal S, Perez M, Piccini JP, Pokharel P, Savona S, Verma N, Steinberg",
+    "B, Watt K. Population Pharmacokinetics and Pharmacodynamics of Sotalol",
+    "Following Expedited Intravenous Loading in Patients With Atrial",
+    "Arrhythmias. CPT Pharmacometrics Syst Pharmacol. 2025;14(4):658-667.",
     "doi:10.1002/psp4.13302. PMCID PMC12001255.",
     "Final NONMEM control stream: Supplementary Datafile S1",
     "(file PSP4-14-658-s004.docx of the publisher supplementary bundle).",
@@ -45,6 +44,7 @@ Yellepeddi_2025_sotalol <- function() {
     dosing = "mg",
     concentration = "ng/mL"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Yellepeddi 2025 Supplementary
@@ -304,9 +304,9 @@ Yellepeddi_2025_sotalol <- function() {
     # figures, not hand-chosen starting values. The falsifier is the
     # variance block, which S1 could not have matched by chance:
     #   $SIGMA 0.023          vs T2 RUV sigma^2 = 0.0231
-    #   $OMEGA 0.068 (CL)     vs log(1 + 0.266^2) = 0.06837
-    #   $OMEGA 0.21  (Vc)     vs log(1 + 0.481^2) = 0.20811
-    #   $OMEGA 0.23  (Ka)     vs log(1 + 0.505^2) = 0.22715
+    #   $OMEGA 0.068 (CL)     vs log(1 + 0.266^2) = 0.06836
+    #   $OMEGA 0.21  (Vc)     vs log(1 + 0.481^2) = 0.20812
+    #   $OMEGA 0.23  (Ka)     vs log(1 + 0.505^2) = 0.22716
     # All four agree to two significant figures under the log-normal CV
     # convention; none agrees under the alternative reading in which
     # T2's IIV percentages are log-scale standard deviations (which
@@ -401,20 +401,20 @@ Yellepeddi_2025_sotalol <- function() {
     # off-diagonal covariance, so the etas are independent.
     # ==================================================================
 
-    etalka ~ 0.227149
+    etalka ~ log(1 + 0.505^2)
     # Yellepeddi 2025 Table 2 'IIV - Ka (%)' = 50.5 (%RSE 64.6,
-    # shrinkage 24.9%); omega^2 = log(1 + 0.505^2) = 0.227149, matching
+    # shrinkage 24.9%); omega^2 = log(1 + 0.505^2) = 0.227155, matching
     # Datafile S1 $OMEGA 0.23 ; KA.
 
-    etalcl ~ 0.068366
+    etalcl ~ log(1 + 0.266^2)
     # Yellepeddi 2025 Table 2 'IIV - CL(%)' = 26.6 (%RSE 74.3,
-    # shrinkage 24.4%); omega^2 = log(1 + 0.266^2) = 0.068366, matching
+    # shrinkage 24.4%); omega^2 = log(1 + 0.266^2) = 0.068365, matching
     # Datafile S1 $OMEGA 0.068 ; CL. Table S2 shows this fell from 57.6%
     # in the base model once CrCl was added to CL.
 
-    etalvc ~ 0.208106
+    etalvc ~ log(1 + 0.481^2)
     # Yellepeddi 2025 Table 2 'IIV - Vc (%)' = 48.1 (%RSE 90.9,
-    # shrinkage 24.9%); omega^2 = log(1 + 0.481^2) = 0.208106, matching
+    # shrinkage 24.9%); omega^2 = log(1 + 0.481^2) = 0.208120, matching
     # Datafile S1 $OMEGA 0.21 ; V2.
 
     propSd <- 0.151987
@@ -444,7 +444,7 @@ Yellepeddi_2025_sotalol <- function() {
     # 435 ms (Results 3.1).
 
     e_sotalol_qtc <- 0.015
-    label("Slope of the linear concentration-QTc regression (ms per ng/mL)")
+    label("Slope of the linear concentration-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_qtc. Equivalent to
     # 15 ms per ug/mL; for comparison the healthy-volunteer
     # concentration-QTcF slope in Darpo_2014_racSotalol_QTcF.R is 24 ms
@@ -457,18 +457,18 @@ Yellepeddi_2025_sotalol <- function() {
     # (0.019) and intercept (11 ms).'
 
     e_sotalol_dqtc <- 0.019
-    label("Slope of the linear concentration-versus-change-from-baseline-QTc regression (ms per ng/mL)")
+    label("Slope of the linear concentration-versus-change-from-baseline-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_dqtc. Equivalent
     # to 19 ms per ug/mL.
 
     e0_pctqtc <- 1.7
-    label("Intercept of the linear concentration-versus-percent-change-from-baseline-QTc regression (percent)")
+    label("Intercept of the linear concentration-versus-percent-change-from-baseline-QTc regression (%)")
     # Yellepeddi 2025 Results 3.3: 'For % change in QTc vs. sotalol
     # plasma levels, model has R^2 = 0.27, p = 1.6e-08 with slope
     # (0.0045) and intercept (1.7%; Figure 4).'
 
     e_sotalol_pctqtc <- 0.0045
-    label("Slope of the linear concentration-versus-percent-change-from-baseline-QTc regression (percent per ng/mL)")
+    label("Slope of the linear concentration-versus-percent-change-from-baseline-QTc regression (%/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_pctqtc. Internally
     # consistent with the absolute change model: 0.019 ms per ng/mL over
     # the 435 ms baseline median is 0.00437 percent per ng/mL.

@@ -30,8 +30,8 @@ Dinh_2022_imipenem <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. verified = FALSE because the primary publication is
-  # not on disk.
+  # biological matrix. verified = FALSE because the primary publication was
+  # not available when this model was built.
   compartmentData <- list(
     central = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = FALSE)
@@ -161,7 +161,7 @@ Dinh_2022_imipenem <- function() {
     #   CL = 4.79 * e^(0.00642 * CLcr)
     # A log-linear (exponential) effect with NO centring term. The
     # coefficient has units of per mL/min, not a dimensionless exponent.
-    e_crcl_cl <- 0.00642; label("Exponential coefficient of CRCL on CL (per mL/min)")  # Zhang 2025 Table 3 (Dinh 2022): e^(0.00642 * CLcr)
+    e_crcl_cl <- 0.00642; label("Exponential coefficient of CRCL on CL (1/(mL/min))")  # Zhang 2025 Table 3 (Dinh 2022): e^(0.00642 * CLcr)
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage

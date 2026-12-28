@@ -82,12 +82,12 @@ Cordes_2016_isoniazid_pd <- function() {
       units = "umol/L",
       type = "continuous",
       source_name = "C",
-      reference_category = NA_character_,
       notes = paste0(
         "Time-varying. Cordes 2016 equation 2 divides C by the MIC before it enters the sigmoid, ",
         "so CEFFECT must be a molar concentration on the same scale as the mic parameter ",
         "(umol/L). To convert from mass units, INH molecular weight is 137.14 g/mol (Table 1), ",
-        "so 1 mg/L = 7.292 umol/L."
+        "so 1 mg/L = 7.292 umol/L.",
+        " Reference: NA."
       )
     )
   )
@@ -149,7 +149,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # own beta0: it would put the untreated immunocompetent growth rate at
     # 0.048 - 0.0219 = 0.0261 rather than the 0.0209 log10 CFU/day the
     # supplement derives from the literature. See the vignette Errata.
-    lkgrowth <- fixed(log(0.0428))
+    lkgrow <- fixed(log(0.0428))
     label("Log M. tuberculosis growth rate with no immune contribution (log10 CFU/day)")
 
     lkimm <- fixed(log(0.0219))
@@ -165,7 +165,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # per-individual values Cordes 2016 sampled for its immune-deficient
     # populations are supplement Table S3.
     f_immune <- fixed(1)
-    label("Fractional strength of the host immune response (1 = immunocompetent, 0 = fully immune-deficient)")
+    label("Fractional strength of the host immune response; 1 = immunocompetent, 0 = fully immune-deficient (unitless)")
 
     # ---- Isoniazid effect: inhibitory sigmoid Emax (Table 5, 'Fitted') --
     lemax <- log(0.534)
@@ -189,7 +189,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # the paper reports no absolute lung concentration against which they
     # could be discriminated. See the vignette Errata.
     lec50 <- log(25.19)
-    label("Log C/MIC ratio giving half-maximal isoniazid killing (dimensionless multiple of MIC)")  # Table 5, row 'Km' = 25.19, Fitted
+    label("Log C/MIC ratio giving half-maximal isoniazid killing; dimensionless multiple of MIC (unitless)")  # Table 5, row 'Km' = 25.19, Fitted
 
     lhill <- log(0.56)
     label("Log Hill coefficient of the isoniazid killing sigmoid (unitless)")  # Table 5, row 'h' = 0.56, Fitted
@@ -218,11 +218,11 @@ Cordes_2016_isoniazid_pd <- function() {
     # with no residual standard deviation, so the residual SD is held at
     # zero for deterministic typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/L (not reported in Cordes 2016)")  # Results: R^2 = 0.6 only, no residual SD reported
+    label("Additive residual SD on log10 CFU/L; not reported in Cordes 2016 (unitless)")  # Results: R^2 = 0.6 only, no residual SD reported
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kimm <- exp(lkimm)
     emax <- exp(lemax)
     ec50 <- exp(lec50)

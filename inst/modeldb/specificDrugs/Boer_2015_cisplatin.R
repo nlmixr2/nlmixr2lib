@@ -61,15 +61,15 @@ Boer_2015_cisplatin <- function() {
     lvc     <- log(6.61);      label("Central volume of distribution V1 (L)")  # Boer 2015 Suppl Table S1: V1 = 6.61 L (95% CI 5.20-8.03)
     lvp     <- log(8.05);      label("Peripheral volume of distribution V2 (L)") # Boer 2015 Suppl Table S1: V2 = 8.05 L (95% CI 6.55-10.17)
     lq      <- log(0.00531);   label("Intercompartmental clearance Q (L/day)") # Boer 2015 Suppl Table S1: Q = 0.00531 L/day (95% CI 0.00461-0.00611)
-    lfdepot <- log(0.000158);  label("Apparent bioavailability F1 (fraction of administered Pt remaining after the pre-measurement phase, unitless)") # Boer 2015 Suppl Table S1: F1 = 0.000158 (95% CI 0.000137-0.000188)
+    lfdepot <- log(0.000158);  label("Apparent bioavailability F1; fraction of administered Pt remaining after the pre-measurement phase, unitless (fraction)") # Boer 2015 Suppl Table S1: F1 = 0.000158 (95% CI 0.000137-0.000188)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for lognormal IIV)
     # Boer 2015 Suppl Table S1 reports IIV (%) only for CL (13%), V2 (22%),
     # and F1 (17%). IIV on V1 and Q was tested but did not improve OFV and
     # was not retained (Boer 2015 Results, "population PK model" section).
     etalcl     ~ 0.016759   # Boer 2015 Suppl Table S1: IIV CL = 13% -> log(1 + 0.13^2) = 0.016759
-    etalvp     ~ 0.047284   # Boer 2015 Suppl Table S1: IIV V2 = 22% -> log(1 + 0.22^2) = 0.047284
-    etalfdepot ~ 0.028471   # Boer 2015 Suppl Table S1: IIV F1 = 17% -> log(1 + 0.17^2) = 0.028471
+    etalvp     ~ log(1 + 0.22^2)  # Boer 2015 Suppl Table S1: IIV V2 = 22%
+    etalfdepot ~ log(1 + 0.17^2)  # Boer 2015 Suppl Table S1: IIV F1 = 17%
 
     # Residual error. Boer 2015 Results, "population PK model" section:
     # "Proportional residual error in the final model was 34%". Suppl Table

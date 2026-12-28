@@ -36,6 +36,7 @@ Han_2025_midazolam_pbpk <- function() {
   )
   vignette <- "Han_2025_cyp3a4_pediatric_geriatric_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("stomach", "venous")
 
   # Perfused gut-WALL tissue states. The gut LUMEN segments use the canonical
   # stomach / duodenum / jejunum / ileum / cecum / colon names; the tissue
@@ -95,7 +96,8 @@ Han_2025_midazolam_pbpk <- function() {
         "sources, the physiology is NOT continuous across the 18-year and",
         "60-year boundaries; see the vignette's Errata section."
       ),
-      source_name = "Age (year)"
+      source_name = "Age (year)",
+      no_reference = "Physiological input to the model's organ-volume, blood-flow and body-composition equations; it has no reference value."
     ),
     SEXF = list(
       description = "Biological sex indicator, 1 = female, 0 = male.",
@@ -216,14 +218,14 @@ Han_2025_midazolam_pbpk <- function() {
     kp_other   <- fixed(0.001);   label("midazolam rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated; identical in the deposited S2 script)
     lbpr       <- fixed(log(0.6));    label("midazolam blood:plasma concentration ratio Rb (unitless)")  # Table S1, Rb [ref 3]; Phoenix control stream tvRb = 0.6
     lfu_p      <- fixed(log(0.044));  label("midazolam fraction unbound in adult plasma (unitless)")     # Table S1, fu,p [ref 14]; Phoenix control stream tvfub = 0.044
-    lcl_int_h  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance (log mL/min/mg microsomal protein)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
-    lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (log cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
+    lclint_hepatic  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
+    lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
 
     # ================= System parameters carrying between-subject variability =================
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (log mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -234,9 +236,9 @@ Han_2025_midazolam_pbpk <- function() {
     # 111 pmol CYP3A4 per mg hepatic microsomal protein. That derived constant
     # is what supplies the gut CLint of the three opioid siblings, whose
     # Table S1 rows report a hepatic CLint only.
-    lcl_gw1    <- fixed(log(34.0));   label("midazolam duodenal wall CYP3A4 intrinsic clearance (log mL/min)")  # Phoenix control stream tvClintg1 = 34
-    lcl_gw2    <- fixed(log(134.6));  label("midazolam jejunal wall CYP3A4 intrinsic clearance (log mL/min)")   # Phoenix control stream tvClintg2 = 134.6
-    lcl_gw3    <- fixed(log(78.51));  label("midazolam ileal wall CYP3A4 intrinsic clearance (log mL/min)")     # Phoenix control stream tvClintg3 = 78.51
+    lclint_duodenum_wall_cyp3a4    <- fixed(log(34.0));   label("midazolam duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # Phoenix control stream tvClintg1 = 34
+    lclint_jejunum_wall_cyp3a4    <- fixed(log(134.6));  label("midazolam jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # Phoenix control stream tvClintg2 = 134.6
+    lclint_ileum_wall_cyp3a4    <- fixed(log(78.51));  label("midazolam ileal wall CYP3A4 intrinsic clearance (mL/min)")     # Phoenix control stream tvClintg3 = 78.51
 
     # ================= Between-subject variability =================
     # Han 2025 Section 2.1 sets Peff, fu,b, CLint,l, CLint,i, Rb and PBSF as
@@ -257,12 +259,12 @@ Han_2025_midazolam_pbpk <- function() {
     # intravenous 5 mg). Derived, not printed: see the vignette Errata.
     etalbpr       ~ fixed(0.05415);  label("IIV on blood:plasma ratio Rb (variance, log scale)")
     etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
-    etalcl_int_h  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
+    etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpeff      ~ fixed(0.05415);  label("IIV on effective intestinal permeability (variance, log scale)")
     etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
-    etalcl_gw1    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
-    etalcl_gw2    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
-    etalcl_gw3    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
+    etalclint_duodenum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
+    etalclint_jejunum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
+    etalclint_ileum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
 
     # ================= Residual error =================
     # Han 2025 report no residual-error model: the PBPK model is a forward
@@ -290,7 +292,7 @@ Han_2025_midazolam_pbpk <- function() {
     # rxode2::zeroRe() recovers it exactly.
     bpr      <- exp(lbpr + etalbpr)
     fu_p     <- exp(lfu_p + etalfu_p)
-    cl_int_l <- exp(lcl_int_h + etalcl_int_h)
+    cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
     peff     <- exp(lpeff + etalpeff)
     pbsf     <- exp(lpbsf + etalpbsf)
 
@@ -506,7 +508,7 @@ Han_2025_midazolam_pbpk <- function() {
     # weight rather than from the adult PBSF -- are scaled by the same draw.
     # pbsf_scl is 1 at eta = 0, so the typical-value model is unchanged.
     pbsf_scl <- pbsf / 64220
-    cl_int_h <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
+    clint_hepatic <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
                 is_adl * (cl_int_l * pbsf) +
                 is_ger * (cl_int_l * r_cyp_ger * mppgl_ger * wg_liver * pbsf_scl)
 
@@ -514,9 +516,9 @@ Han_2025_midazolam_pbpk <- function() {
     # control stream (see the lcl_gw1/2/3 comment in ini()); Eq 11 scales them
     # down in paediatrics.
     r_gut_cyp <- is_ped * (0.639 * a_ped / (2.36 + a_ped) + 0.42) + is_adl * 1 + is_ger * 1   # Eq 11; Section 2.5 keeps the elderly intestinal CLint at the adult value
-    cl_gw1 <- exp(lcl_gw1 + etalcl_gw1) * r_gut_cyp     # duodenum, 9.7 nmol CYP3A
-    cl_gw2 <- exp(lcl_gw2 + etalcl_gw2) * r_gut_cyp     # jejunum, 38.4 nmol CYP3A
-    cl_gw3 <- exp(lcl_gw3 + etalcl_gw3) * r_gut_cyp     # ileum, 22.4 nmol CYP3A
+    clint_duodenum_wall_cyp3a4 <- exp(lclint_duodenum_wall_cyp3a4 + etalclint_duodenum_wall_cyp3a4) * r_gut_cyp     # duodenum, 9.7 nmol CYP3A
+    clint_jejunum_wall_cyp3a4 <- exp(lclint_jejunum_wall_cyp3a4 + etalclint_jejunum_wall_cyp3a4) * r_gut_cyp     # jejunum, 38.4 nmol CYP3A
+    clint_ileum_wall_cyp3a4 <- exp(lclint_ileum_wall_cyp3a4 + etalclint_ileum_wall_cyp3a4) * r_gut_cyp     # ileum, 22.4 nmol CYP3A
 
     # =====================================================================
     # 6. Plasma protein binding.
@@ -634,7 +636,7 @@ Han_2025_midazolam_pbpk <- function() {
                      q_spleen * c_spleen / kb_spleen +
                      q_ha * c_arteria -
                      q_liver * c_liver / kb_liver -
-                     cl_int_h * fu_b * c_liver / kb_liver                               # Eq S6
+                     clint_hepatic * fu_b * c_liver / kb_liver                               # Eq S6
     d/dt(muscle)   = q_muscle * c_arteria - q_muscle * c_muscle / kb_muscle             # Eq S1
     d/dt(skin)     = q_skin * c_arteria - q_skin * c_skin / kb_skin                     # Eq S1
     d/dt(adipose)  = q_adipos * c_arteria - q_adipos * c_adipose / kb_adipose           # Eq S1
@@ -657,11 +659,11 @@ Han_2025_midazolam_pbpk <- function() {
 
     d/dt(wall_stomach)  = q_stomac * c_arteria - q_stomac * c_gws / kb_stomach          # Eq S1; Eq S2 text: no absorption or metabolism in the stomach
     d/dt(wall_duodenum) = q_gw1 * c_arteria + ka_duo * duodenum -
-                          fu_gut * cl_gw1 * c_gw1 / kb_gut - q_gw1 * c_gw1 / kb_gut     # Eq S5
+                          fu_gut * clint_duodenum_wall_cyp3a4 * c_gw1 / kb_gut - q_gw1 * c_gw1 / kb_gut     # Eq S5
     d/dt(wall_jejunum)  = q_gw2 * c_arteria + ka_jej * jejunum -
-                          fu_gut * cl_gw2 * c_gw2 / kb_gut - q_gw2 * c_gw2 / kb_gut     # Eq S5
+                          fu_gut * clint_jejunum_wall_cyp3a4 * c_gw2 / kb_gut - q_gw2 * c_gw2 / kb_gut     # Eq S5
     d/dt(wall_ileum)    = q_gw3 * c_arteria + ka_ile * ileum -
-                          fu_gut * cl_gw3 * c_gw3 / kb_gut - q_gw3 * c_gw3 / kb_gut     # Eq S5
+                          fu_gut * clint_ileum_wall_cyp3a4 * c_gw3 / kb_gut - q_gw3 * c_gw3 / kb_gut     # Eq S5
     d/dt(wall_cecum)    = q_gw4 * c_arteria - q_gw4 * c_gw4 / kb_gut                    # Eq S5 without absorption or CYP3A
     d/dt(wall_colon)    = q_gw5 * c_arteria - q_gw5 * c_gw5 / kb_gut                    # Eq S5 without absorption or CYP3A
 

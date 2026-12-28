@@ -79,7 +79,7 @@ Table 3 "Covariate model mean estimate (RSE, %)" column.
 | `lvp`  (V2)                                   | log(17.6)      | Table 3 row "V2 (liters)" |
 | `lq`   (Q)                                    | log(20.1)      | Table 3 row "Q (liters/h)" |
 | `e_crcl_cl` (theta_CLCR_CL)                   | 0.57           | Table 3 row "theta_CLCR_CL" |
-| `etalcl ~ 0.13028`                            | log(0.373^2+1) | Table 3 row "omega CL (% CV)" = 37.3% |
+| `etalcl ~ 0.13026`                            | log(0.373^2+1) | Table 3 row "omega CL (% CV)" = 37.3% |
 | `propSd <- 0.37`                              | 0.37           | Table 3 row "Proportional error (%)" = 37 |
 | `addSd  <- 0.08`                              | 0.08 mg/L      | Table 3 row "Additive error (mg/liter)" = 0.08 |
 | `cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL/110 - 1))` | n/a | Table 3 footnote: `TV CL = CL * [1 + theta_CLCR_CL * (CL_CR - 110)]` (interpreted as divisively-centered; see Assumptions) |
@@ -415,10 +415,10 @@ make clear are not what was used.
   (`exp(lcl) = 13.6 L/h`). This follows the precedent set for
   Delattre 2010 amikacin (`inst/modeldb/specificDrugs/Delattre_2010_amikacin.R`)
   where the same absurd-as-printed centered-linear equation was
-  operator-resolved to the divisively-centered form. The standing
+  resolved by the maintainers to the divisively-centered form. The standing
   policy ("covariate equation absurd as printed -> sensible
   centered/median-normalized interpretation") was applied. No NONMEM
-  control stream is available on disk to disambiguate the literal vs.
+  control stream was available to disambiguate the literal vs.
   median-normalized parameterization, so the resolution depends on the
   only physically tenable reading.
 
@@ -445,7 +445,7 @@ make clear are not what was used.
   that IIV on V1, V2, and Q "either did not improve the model fit or
   poorly estimated the corresponding random effects" and were not
   retained. The packaged model has IIV only on CL.
-  `etalcl ~ log(0.373^2 + 1) = 0.13028` (omega_CL = 37.3% CV converted
+  `etalcl ~ log(0.373^2 + 1) = 0.13026` (omega_CL = 37.3% CV converted
   to log-normal variance).
 
 - **Combined additive + proportional residual error.** Methods

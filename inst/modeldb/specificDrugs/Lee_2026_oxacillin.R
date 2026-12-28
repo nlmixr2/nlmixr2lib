@@ -22,10 +22,10 @@ Lee_2026_oxacillin <- function() {
     "fixed(0); see the vignette Errata."
   )
   reference <- paste(
-    "Lee A, Liu C, Tran MT, Phal S, Peloquin CA, Nieves D, Capparelli E, Arrieta AC.",
-    "(2026). Population pharmacokinetics and safety of continuous oxacillin in preterm",
-    "and term neonates and infants.",
-    "Antimicrobial Agents and Chemotherapy 70(6).",
+    "Lee A, Liu C, Tran MT, Phal S, Peloquin CA, Nieves D, Capparelli E,",
+    "Arrieta AC. Population pharmacokinetics and safety of continuous",
+    "oxacillin in preterm and term neonates and infants. Antimicrob Agents",
+    "Chemother. 2026;70(6):e01777-25.",
     "doi:10.1128/aac.01777-25.",
     sep = " "
   )
@@ -298,7 +298,7 @@ Lee_2026_oxacillin <- function() {
     # unit and no 'variance' / 'SD' / 'CV' qualifier. Read as a NONMEM
     # OMEGA variance it implies an SD of sqrt(0.568) = 0.754 on the log
     # scale; read as a standard deviation it is 0.568 itself. Two
-    # independent checks against on-disk sources both exclude the
+    # independent checks against the available sources both exclude the
     # variance reading:
     #
     #   1. Supplemental Table S2 gives each infant's dose rate, weight,
@@ -351,10 +351,10 @@ Lee_2026_oxacillin <- function() {
     # residual noise and reproduce IPRED, not DV.
     # =================================================================
     addSd <- fixed(0)
-    label("Additive residual error SD (ug/mL; ZERO - magnitude not reported in source)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
+    label("Additive residual error SD; ZERO - magnitude not reported in source (ug/mL)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
 
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")  # Lee 2026 declares a combined error model but publishes no sigma estimates
   })
 
   model({

@@ -108,11 +108,11 @@ table below collects the equation and parameter provenance in one place.
 | `e_wt_cl` (WT power on CL; ref 70 kg)                      | 0.9989                                                   | Table 2 ("Weight on CL")         |
 | `e_wt_vc_vp` (shared WT power on Vc and Vp; ref 70 kg)     | 0.7560                                                   | Table 2 ("Weight on Vc and Vp")  |
 | `e_pnh_vc` (PNH additive-fractional effect on Vc)          | 0.3407                                                   | Table 2 ("Patients with PNH on Vc") |
-| IIV CL (31.90 % CV → ω² = 0.09732)                         | 31.90 %CV                                                | Table 2                          |
-| IIV Vc (16.10 % CV → ω² = 0.02568)                         | 16.10 %CV                                                | Table 2                          |
-| IIV Vp (80.37 % CV → ω² = 0.48107)                         | 80.37 %CV                                                | Table 2                          |
-| IIV ksyn (16.48 % CV → ω² = 0.02683)                       | 16.48 %CV                                                | Table 2                          |
-| IIV kint1 (21.10 % CV → ω² = 0.04362)                      | 21.10 %CV                                                | Table 2                          |
+| IIV CL (31.90 % CV → ω² = 0.09691)                         | 31.90 %CV                                                | Table 2                          |
+| IIV Vc (16.10 % CV → ω² = 0.02559)                         | 16.10 %CV                                                | Table 2                          |
+| IIV Vp (80.37 % CV → ω² = 0.49831)                         | 80.37 %CV                                                | Table 2                          |
+| IIV ksyn (16.48 % CV → ω² = 0.02680)                       | 16.48 %CV                                                | Table 2                          |
+| IIV kint1 (21.10 % CV → ω² = 0.04356)                      | 21.10 %CV                                                | Table 2                          |
 | Residual variability — pozelimab (adults)                  | 37.22 %CV (proportional)                                 | Table 2                          |
 | Residual variability — total C5 (adults)                   | 10.72 %CV (proportional)                                 | Table 2                          |
 | Drug depot ODE   `dA_d/dt = -ka·A_d`                       | (Eq. S1)                                                 | Supplemental Text 1              |
@@ -140,7 +140,7 @@ and kD = 0.000189 µM = 0.0359 mg/L).
 | Source column                                         | Canonical column used here                                                              |
 |-------------------------------------------------------|------------------------------------------------------------------------------------------|
 | `WT` (baseline body weight, kg)                       | `WT` (canonical, per `inst/references/covariate-columns.md`)                             |
-| `PNH` (disease state, PNH versus healthy volunteer)   | `DIS_PNH` (1 = PNH patient, 0 = non-PNH; new entry registered in this PR)                |
+| `PNH` (disease state, PNH versus healthy volunteer)   | `DIS_PNH` (1 = PNH patient, 0 = non-PNH; new entry registered when this model was added) |
 
 # Virtual cohort
 
@@ -172,6 +172,18 @@ obs_t <- sort(unique(c(
   seq(7,    180, by = 1)
 )))
 
+# Observation rows name the ODE state behind each output (Cc from central,
+# Rtot from total_target) and carry dvid = the output's `~` position, which
+# this two-endpoint model needs to route a state-named observation row.
+# et() has no dvid argument, hence the data-frame conversion.
+with_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- unname(ifelse(ev$evid == 0L,
+                           c(central = 1L, total_target = 2L)[ev$cmt],
+                           NA_integer_))
+  ev
+}
+
 # Helper to build a single-subject event table.
 build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
                          iv_time = 0,
@@ -181,9 +193,9 @@ build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
   for (t in sc_times) {
     ev <- rxode2::et(ev, amt = sc_dose_mg, cmt = "depot", time = t, id = 1)
   }
-  ev <- rxode2::et(ev, time = obs_t, cmt = "Cc",   id = 1)
-  ev <- rxode2::et(ev, time = obs_t, cmt = "Rtot", id = 1)
-  list(ev = ev, iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
+  ev <- rxode2::et(ev, time = obs_t, cmt = "central",      id = 1)
+  ev <- rxode2::et(ev, time = obs_t, cmt = "total_target", id = 1)
+  list(ev = with_dvid(ev), iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
 }
 
 run_typical <- function(wt, pnh, iv_dose_mg, sc_dose_mg) {
@@ -215,8 +227,9 @@ fig4_doses <- c(1, 3, 10, 30)
 fig4_one <- function(mg_per_kg) {
   ev <- rxode2::et(id = 1) |>
     rxode2::et(amt = mg_per_kg * 70, cmt = "central", time = 0, id = 1) |>
-    rxode2::et(time = obs_t, cmt = "Cc",   id = 1) |>
-    rxode2::et(time = obs_t, cmt = "Rtot", id = 1)
+    rxode2::et(time = obs_t, cmt = "central",      id = 1) |>
+    rxode2::et(time = obs_t, cmt = "total_target", id = 1) |>
+    with_dvid()
   s <- rxode2::rxSolve(mod_typical, ev,
                        iCov = data.frame(id = 1, WT = 70, DIS_PNH = 0),
                        returnType = "data.frame")

@@ -33,7 +33,7 @@ kinetics; and the size of the hepatic resection reduces free-drug clearance by
 53%. The paper's third retained covariate (a per-subject postoperative
 fibrinogen slope on the binding-site production rate) was dropped in this
 packaged model because the population-mean reference used to centre the
-covariate was not reported in any source on disk. See **Assumptions and
+covariate was not reported in any available source. See **Assumptions and
 deviations** below.
 
 # Population
@@ -114,9 +114,8 @@ make_cohort <- function(n, liver_resect_major, id_offset = 0L) {
   cohort_label <- if (liver_resect_major == 0L) "Minor (2 segments)" else "Major (>=3 segments)"
 
   # Build the event table as a plain data.frame for speed (avoiding per-
-  # subject rxode2::et() overhead). Named `cmt` values ("depot", "Cc") are
-  # honoured by rxode2::rxSolve() when the model exposes those names as a
-  # state or an observation, respectively.
+  # subject rxode2::et() overhead). Observation rows sit on the `central`
+  # state with dvid 1 (Cc); rxSolve still returns Rtotal at the same times.
   ids <- id_offset + seq_len(n)
   dose_rows <- tibble::tibble(
     id   = rep(ids, each = length(tap_dose_times_h)),
@@ -130,7 +129,8 @@ make_cohort <- function(n, liver_resect_major, id_offset = 0L) {
     time = rep(obs_times_h, times = n),
     evid = 0L,
     amt  = NA_real_,
-    cmt  = "Cc"
+    cmt  = "central",
+    dvid = 1L
   )
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::mutate(
@@ -312,8 +312,7 @@ running higher (lower clearance -> higher Cmax).
   cohort medians of fibrinogen concentration (3.6, 4.5, 5.8 g/L). Rather than
   invent an unreported reference (which would silently anchor the covariate
   effect), this packaged model uses the population-typical `kin_pop` directly
-  with no covariate adjustment. Operator sidecar `request-001.json` (queue
-  frompeople-955) records the decision.
+  with no covariate adjustment. This was a maintainer decision.
 - **`kb` reduced from `1e12` to `100` uM^-1 h^-1 for numerical stability.**
   The paper reports `kb = 1e12 uM^-1 h^-1` (Methods "Base model") but
   explicitly states the model is insensitive to the value across `kb` in

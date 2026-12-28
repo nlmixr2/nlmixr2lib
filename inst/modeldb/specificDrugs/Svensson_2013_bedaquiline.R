@@ -88,9 +88,9 @@ Svensson_2013_bedaquiline <- function() {
     # Structural absorption: Savic 2007 dynamic transit-compartment model
     # (non-integer number of transit compartments NN feeding a depot at rate
     # KTR = (NN+1)/MTT, which then absorbs into central at rate KA).
-    lmtt    <- log(1.31)    ; label("Mean transit time MTT (h, on log scale)")                                       # Svensson 2013 Table 3 'MTT = 1.31 h' (RSE 12.6%)
-    lka     <- log(0.128)   ; label("First-order absorption rate constant ka (1/h, on log scale)")                    # Svensson 2013 Table 3 'KA = 0.128 1/h' (RSE 8.7%)
-    lnn     <- log(5.21)    ; label("Number of transit compartments NN (unitless, on log scale)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
+    lmtt    <- log(1.31)    ; label("Mean transit time MTT (h)")                                       # Svensson 2013 Table 3 'MTT = 1.31 h' (RSE 12.6%)
+    lka     <- log(0.128)   ; label("First-order absorption rate constant ka (1/h)")                    # Svensson 2013 Table 3 'KA = 0.128 1/h' (RSE 8.7%)
+    lntr     <- log(5.21)    ; label("Number of transit compartments NN (unitless)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
 
     # Structural disposition: 3-compartment bedaquiline (parent),
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation),
@@ -120,8 +120,8 @@ Svensson_2013_bedaquiline <- function() {
 
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg.
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q (Q2/F, CL_M2, Q_M2, CL_M3, Q_M3; unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp (VP2/F, V_M2, VP_M2, V_M3, VP_M3; unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
+    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
+    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline, M2, and
     # M3 apparent clearances when on efavirenz at full induction (from 1 week
@@ -154,20 +154,20 @@ Svensson_2013_bedaquiline <- function() {
     # for the full list of dropped random effects with the original paper
     # values.
     #
-    # BLOCK(3) on (CL, CL_M2, CL_M3): var_CL = log(1 + 0.237^2) = 0.054646;
-    # var_CL_M2 = log(1 + 0.188^2) = 0.034733; var_CL_M3 = log(1 + 0.30^2) =
+    # BLOCK(3) on (CL, CL_M2, CL_M3): var_CL = log(1 + 0.237^2) = 0.054648;
+    # var_CL_M2 = log(1 + 0.188^2) = 0.034734; var_CL_M3 = log(1 + 0.30^2) =
     # 0.086178. Off-diagonals from Svensson 2013 Table 3 correlations:
-    # corr(CL, CL_M2)    = +0.296  -> cov = 0.296 * sqrt(0.054646*0.034733) = +0.012897
-    # corr(CL, CL_M3)    = -0.129  -> cov = -0.129 * sqrt(0.054646*0.086178) = -0.008854
-    # corr(CL_M2, CL_M3) = +0.713  -> cov = 0.713 * sqrt(0.034733*0.086178) = +0.039008
+    # corr(CL, CL_M2)    = +0.296  -> cov = 0.296 * sqrt(0.054648*0.034734) = +0.012896
+    # corr(CL, CL_M3)    = -0.129  -> cov = -0.129 * sqrt(0.054648*0.086178) = -0.008853
+    # corr(CL_M2, CL_M3) = +0.713  -> cov = 0.713 * sqrt(0.034734*0.086178) = +0.039009
     # Lower-triangular order (NONMEM BLOCK): row 1; row 2; row 3.
-    etalcl + etalcl_m2 + etalcl_m3 ~ c(0.054646,
-                                       0.012897, 0.034733,
-                                      -0.008854, 0.039008, 0.086178)  # Svensson 2013 Table 3 BSV CL = 23.7%, BSV CL_M2 = 18.8% (corr with CL = +29.6%), BSV CL_M3 = 30.0% (corr with CL = -12.9%, corr with CL_M2 = +71.3%)
-    etalvc      ~ 0.113081  # var = log(1 + 0.346^2) = 0.113081 ; Svensson 2013 Table 3 BSV V = 34.6% CV (RSE 32%)
-    etalq       ~ 0.034372  # var = log(1 + 0.187^2) = 0.034372 ; Svensson 2013 Table 3 BSV Q1 = 18.7% CV (RSE 15%)
-    etalvc_m2   ~ 0.080214  # var = log(1 + 0.289^2) = 0.080214 ; Svensson 2013 Table 3 BSV V M2 = 28.9% CV (RSE 19%)
-    etalvp_m2   ~ 0.064902  # var = log(1 + 0.259^2) = 0.064902 ; Svensson 2013 Table 3 BSV VP 1M2 = 25.9% CV (RSE 39%)
+    etalcl + etalcl_m2 + etalcl_m3 ~ c(log(1 + 0.237^2),
+                                       0.296 * sqrt(log(1 + 0.237^2) * log(1 + 0.188^2)), log(1 + 0.188^2),
+                                      -0.129 * sqrt(log(1 + 0.237^2) * 0.086178), 0.713 * sqrt(log(1 + 0.188^2) * 0.086178), 0.086178)  # Svensson 2013 Table 3 BSV CL = 23.7%, BSV CL_M2 = 18.8% (corr with CL = +29.6%), BSV CL_M3 = 30.0% (corr with CL = -12.9%, corr with CL_M2 = +71.3%)
+    etalvc      ~ log(1 + 0.346^2)  # Svensson 2013 Table 3 BSV V = 34.6% CV (RSE 32%)
+    etalq       ~ log(1 + 0.187^2)  # Svensson 2013 Table 3 BSV Q1 = 18.7% CV (RSE 15%)
+    etalvc_m2   ~ log(1 + 0.289^2)  # Svensson 2013 Table 3 BSV V M2 = 28.9% CV (RSE 19%)
+    etalvp_m2   ~ log(1 + 0.259^2)  # Svensson 2013 Table 3 BSV VP 1M2 = 25.9% CV (RSE 39%)
 
     # Residual error. The paper reports proportional residual errors on BDQ
     # (23.9% CV), M2 (17.7% CV), and M3 (15.0% CV) plus correlations across
@@ -180,9 +180,9 @@ Svensson_2013_bedaquiline <- function() {
     # absorption-phase weighting, and the BLQ weighting are all dropped here
     # because nlmixr2lib has no idiomatic encoding for any of them; see
     # vignette Assumptions and deviations.
-    propSd     <- 0.239  ; label("Bedaquiline residual error (proportional SD, fraction)")  # Svensson 2013 Table 3 'Prop error BDQ = 23.9% CV' (RSE 5.3%)
-    propSd_m2  <- 0.177  ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2013 Table 3 'Prop error M2 = 17.7% CV' (RSE 4.8%)
-    propSd_m3  <- 0.150  ; label("M3 metabolite residual error (proportional SD, fraction)") # Svensson 2013 Table 3 'Prop error M3 = 15.0% CV' (RSE 10.2%)
+    propSd     <- 0.239  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2013 Table 3 'Prop error BDQ = 23.9% CV' (RSE 5.3%)
+    propSd_m2  <- 0.177  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2013 Table 3 'Prop error M2 = 17.7% CV' (RSE 4.8%)
+    propSd_m3  <- 0.150  ; label("M3 metabolite residual error; proportional SD (fraction)") # Svensson 2013 Table 3 'Prop error M3 = 15.0% CV' (RSE 10.2%)
   })
 
   model({
@@ -207,7 +207,7 @@ Svensson_2013_bedaquiline <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq_m2
     vc    <- exp(lvc    + etalvc)    * allv
@@ -237,7 +237,7 @@ Svensson_2013_bedaquiline <- function() {
     #    podo(depot); f(depot) <- 0 suppresses the bolus contribution so the
     #    chain delivers the full dose smoothly through the transit
     #    compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

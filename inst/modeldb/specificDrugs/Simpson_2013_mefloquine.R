@@ -84,19 +84,20 @@ Simpson_2013_mefloquine <- function() {
     # normalised-uptake response variable is bounded in [0, 1] across
     # the study.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction, unitless)") # Table 3 footnote (#E0 fixed to 0.01)
-    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction, unitless)") # Table 3 footnote (#Emax fixed to 0.98)
+    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
     # Population EC50 and slope (reference category Genotype 1: single-copy
     # WT 86N/1042N). EC50 from Table 3 row "Mefloquine" Genotype 1 column:
     # 53.0 nM (95% CI 48.0, 58.1). Slope from Table 1 NLME row mefloquine:
     # 3.10 (95% reference range 1.39 to 6.92). Slope-covariate effects
-    # (theta_5..theta_8) dropped per skill sidecar (File S2 not on disk;
-    # main text describes slope effects as "minimal" / "not significant").
+    # (theta_5..theta_8) dropped by decision of the maintainers (File S2 was
+    # not available when this model was built; main text describes slope
+    # effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
-    lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (log of nM)") # Table 3 Mefloquine Genotype 1 reference
-    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (log of unitless)") # Table 1 NLME row mefloquine
+    lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Mefloquine Genotype 1 reference
+    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;

@@ -183,7 +183,7 @@ qi_obs_rows <- function(id, times, wt) {
 qi_solve <- function(events, ..., typical = TRUE) {
   args <- list(mod, as.data.frame(events), returnType = "data.frame",
                # rxode2's ODE->linCmt auto-conversion corrupts the dvid->cmt
-               # mapping for multi-endpoint models (known failure pattern 5b).
+               # mapping for multi-endpoint models.
                useLinCmt = FALSE, ...)
   if (typical) { args$omega <- NA; args$sigma <- NA }
   do.call(rxode2::rxSolve, args)
@@ -343,7 +343,7 @@ mid-interval reading reports the effect of the partial AUC accrued so far.
 # set.seed() seeds R's RNG, not rxode2's; rxode2 partitions its streams per
 # solver thread, so the cohort differs between a 16-thread workstation and a
 # 2-thread CI runner. Every assertion below is written to hold for any cohort
-# the model can produce (see known-vignette-failure-patterns.md pattern 12).
+# the model can produce.
 set.seed(20190501)
 n_per_arm <- 60L
 

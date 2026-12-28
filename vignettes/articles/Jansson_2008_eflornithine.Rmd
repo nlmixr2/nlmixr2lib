@@ -42,7 +42,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lq`      | log(0.02088) L/h | Q = 1.2 mL/min/kg (shared) | Table 2 |
 | `lvp`     | log(0.1293) L   | Vp = 0.446 L/kg (shared) | Table 2 |
 | `lmtt`    | log(1.467) h    | MTT = 88 min (shared) | Table 3 |
-| `lnn`     | log(1.424)      | n = 1.424 transit compartments (shared) | Table 3 |
+| `lntr`     | log(1.424)      | n = 1.424 transit compartments (shared) | Table 3 |
 | `ltmax_abs_l` | log(35.18) mg/h | Tmax_L = 11.1 umol/min/kg | Table 3 |
 | `ltmax_abs_d` | log(45.95) mg/h | Tmax_D = 14.5 umol/min/kg | Table 3 |
 | `lkt_abs_l`   | log(82.41) mg | Kt_L = 1560 umol/kg | Table 3 |
@@ -51,8 +51,8 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lfdepot_d`   | log(0.623) | F_D (750-2000 mg/kg) = 62.3% | Table 3 |
 | `e_dose_high_efl_fdepot_l` | 0.1463 | F_L (3000) = 47% (+14.6% vs reference) | Table 3 + Results |
 | `e_dose_high_efl_fdepot_d` | 0.3275 | F_D (3000) = 82.7% (+32.8% vs reference) | Table 3 + Results |
-| `etalcl_l`    | 0.02197 | IIV CL_L = 14.9% CV | Table 2 |
-| `etalcl_d`    | 0.03263 | IIV CL_D = 18.2% CV | Table 2 |
+| `etalcl_l`    | 0.02196 | IIV CL_L = 14.9% CV | Table 2 |
+| `etalcl_d`    | 0.03259 | IIV CL_D = 18.2% CV | Table 2 |
 | `etalmtt`     | 0.1349  | IIV MTT = 38% CV (shared) | Table 3 |
 | `etalfdepot`  | 0.00995 | IIV F = 10% CV (shared) | Table 3 |
 | `propSd_l/d/rac` | 0.277 | Oral residual sigma = 27.7% CV (proportional) | Table 3 + Methods |
@@ -91,7 +91,7 @@ make_oral_events <- function(dose_mgkg, DOSE_HIGH_EFL, obs_times,
     tibble(id = id, time = 0, evid = 1L, cmt = "depot_l",  amt = amt_half),
     tibble(id = id, time = 0, evid = 1L, cmt = "depot_d",  amt = amt_half),
     tibble(id = id, time = obs_times, evid = 0L,
-           cmt = "Cc_l", amt = NA_real_)
+           cmt = "central_l", dvid = 1L, amt = NA_real_)
   ) |> mutate(DOSE_HIGH_EFL = DOSE_HIGH_EFL,
               dose_mgkg     = dose_mgkg,
               regimen       = sprintf("Oral %d mg/kg", dose_mgkg))
@@ -105,7 +105,7 @@ make_iv_events <- function(dose_mgkg, DOSE_HIGH_EFL, obs_times,
     tibble(id = id, time = 0, evid = 1L, cmt = "central_l", amt = amt_half),
     tibble(id = id, time = 0, evid = 1L, cmt = "central_d", amt = amt_half),
     tibble(id = id, time = obs_times, evid = 0L,
-           cmt = "Cc_l", amt = NA_real_)
+           cmt = "central_l", dvid = 1L, amt = NA_real_)
   ) |> mutate(DOSE_HIGH_EFL = DOSE_HIGH_EFL,
               dose_mgkg     = dose_mgkg,
               regimen       = sprintf("IV %d mg/kg", dose_mgkg))
@@ -302,4 +302,4 @@ vpc_sim |>
 - **Dose record convention.** Each racemic administration creates two dose rows (50% to depot_l / central_l for L, 50% to depot_d / central_d for D), reflecting the 50:50 molecular composition of racemic eflornithine. rxode2's `transit()` function requires the dose target compartment to coincide with the d/dt() call site, so a single shared "depot" compartment is not used; instead each enantiomer carries its own depot and central. Users feeding the model their own data must therefore split each racemic dose into the two halves before passing it to `rxSolve()`.
 - **Shared transit-chain IIV (etalmtt) acts on both enantiomers via the single shared `mtt` parameter.** Shared bioavailability IIV (etalfdepot) is applied as one random effect that scales both `fdepot_l` and `fdepot_d` simultaneously (perfectly correlated between enantiomers). This matches the paper's statement that "Interindividual variability values for mean transit time and bioavailability could not be estimated separately for D- and L-eflornithine and were therefore assumed to be identical."
 - **High-dose categorical effect on F.** Bioavailability rises at the 3000 mg/kg oral dose level via a binary indicator (`DOSE_HIGH_EFL = 1`). The paper explicitly states that linear or power dose-F relationships did not improve the fit, so the categorical encoding is the published model form. Users simulating intermediate dose levels (>2000 and <3000 mg/kg) should set the indicator according to the paper's threshold; the model does not interpolate.
-- **Original NONMEM control stream not on disk.** The Savic 2007 transit-chain Stirling approximation cited by the paper is the analytical input form built into rxode2's `transit()` function, so no Stirling code is required in the model file.
+- **Original NONMEM control stream not available.** The Savic 2007 transit-chain Stirling approximation cited by the paper is the analytical input form built into rxode2's `transit()` function, so no Stirling code is required in the model file.

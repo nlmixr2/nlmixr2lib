@@ -64,7 +64,7 @@ Chen_2014_nab_paclitaxel <- function() {
     race_ethnicity = c(White = 91, Asian = 9, Black = 1, Other = 0),
     disease_state = "Advanced or metastatic solid tumors (breast cancer 16%, melanoma 29%, other solid tumors 55%). Five Phase I studies (one of which enrolled patients with hepatic impairment), one Phase II study, and two Phase III studies pooled per Chen 2014 Methods and Supplemental Table S1. Baseline laboratory characteristics include median total bilirubin 8.6 umol/L (range 3.4-81.0; 13.3% above ULN of 17 umol/L; 8% with moderate-to-severe hepatic impairment, total bilirubin > 1.5 to 5 x ULN), median CrCl 82.7 mL/min (range 29.6-150; 15.3% with moderate renal impairment, CrCl 30 to < 60 mL/min), median albumin 3.9 g/dL (range 2.1-4.7), median BSA 1.9 m^2 (range 1.3-2.4).",
     dose_range = "nab-paclitaxel (nanoparticle albumin-bound paclitaxel; Abraxane) 80-375 mg/m^2 IV as a 30-minute infusion on day 1, 8, 15 of each 28-day cycle or day 1 of each 21-day cycle (q3w). One 135 mg/m^2 q3w cohort received a 3-hour infusion; all other doses were 30-minute infusions.",
-    regions = "Pooled across the eight contributing studies; specific country breakdown not detailed in the main paper text on disk.",
+    regions = "Pooled across the eight contributing studies; specific country breakdown not detailed in the main paper text.",
     notes = "Pharmacokinetic analysis used 1418 paclitaxel concentration records from 150 patients (Results, Population PK Model). The pharmacodynamic analysis subset comprised 558 ANC records from 125 patients in the first treatment cycle (Results, Population PD Model). The PK analysis pooled whole-blood (WB) and plasma concentration data with an estimated WB / plasma ratio of 1.00 (95% CI 0.93-1.10); the model below produces plasma concentrations directly and omits the WB / plasma bridging multiplier (see vignette Assumptions and deviations). The original residual error model used a two-subpopulation NONMEM MIXEST mixture with fractions 0.341 / 0.659 and proportional CV 38.0% / 17.9%; this implementation collapses the mixture to a single variance-weighted lognormal residual (see vignette Assumptions and deviations)."
   )
 
@@ -92,15 +92,15 @@ Chen_2014_nab_paclitaxel <- function() {
     # ---- PK inter-individual variability (Chen 2014 Table 2 'Interindividual variability' block) ----
     # Paper reports CV%; converted to log-normal eta variance via omega^2 = log(1 + CV^2).
     # No correlation structure is reported in Table 2 -- treat as diagonal.
-    #   V1   46.7% -> log(1 + 0.467^2) = 0.1958
-    #   V2   25.5% -> log(1 + 0.255^2) = 0.0628
-    #   VMTR 26.7% -> log(1 + 0.267^2) = 0.0688
-    #   VMEL 22.3% -> log(1 + 0.223^2) = 0.0486
+    #   V1   46.7% -> log(1 + 0.467^2) = 0.1973
+    #   V2   25.5% -> log(1 + 0.255^2) = 0.0630
+    #   VMTR 26.7% -> log(1 + 0.267^2) = 0.0689
+    #   VMEL 22.3% -> log(1 + 0.223^2) = 0.0485
     # The 16.7% IIV on the WB / plasma ratio is not encoded here -- see population$notes.
-    etalvc   ~ 0.1958
-    etalvp   ~ 0.0628
-    etalvmtr ~ 0.0688
-    etalvmax ~ 0.0486
+    etalvc   ~ log(1 + 0.467^2)
+    etalvp   ~ log(1 + 0.255^2)
+    etalvmtr ~ log(1 + 0.267^2)
+    etalvmax ~ log(1 + 0.223^2)
 
     # ---- PK residual error (Chen 2014 Table 2 'Residual variability' block) ----
     # Source model used a two-subpopulation mixture (NONMEM MIXEST) with proportional CVs of
@@ -110,7 +110,7 @@ Chen_2014_nab_paclitaxel <- function() {
     # mixture to a single lognormal residual using a variance-weighted SD:
     #   var = 0.341 * 0.380^2 + 0.659 * 0.179^2 = 0.0703 -> SD ~= 0.265
     # See vignette Assumptions and deviations.
-    expSd <- 0.265; label("Lognormal residual SD on plasma paclitaxel concentration (mixture-collapsed)") # Table 2: subpop1 = 38.0% CV (95% CI 31.8-46.9; RSE 17.1%); subpop2 = 17.9% CV (95% CI 15.1-19.7; RSE 17.8%)
+    expSd <- 0.265; label("Lognormal residual SD on plasma paclitaxel concentration; mixture-collapsed (unitless)") # Table 2: subpop1 = 38.0% CV (95% CI 31.8-46.9; RSE 17.1%); subpop2 = 17.9% CV (95% CI 15.1-19.7; RSE 17.8%)
 
     # ---- Population PD structural parameters (Chen 2014 Table 2 'PD parameter' block) ----
     # Friberg 2002 myelosuppression structure: proliferating pool (Prol), three transit
@@ -136,23 +136,23 @@ Chen_2014_nab_paclitaxel <- function() {
 
     # ---- PD inter-individual variability (Chen 2014 Table 2 'Interindividual variability' PD block) ----
     # Paper reports CV%; converted to log-normal eta variance via omega^2 = log(1 + CV^2).
-    #   MTT          19.0% -> log(1 + 0.190^2) = 0.0353
-    #   Slope        42.9% -> log(1 + 0.429^2) = 0.1697
+    #   MTT          19.0% -> log(1 + 0.190^2) = 0.0355
+    #   Slope        42.9% -> log(1 + 0.429^2) = 0.1689
     #   Baseline ANC 35.1% -> log(1 + 0.351^2) = 0.1162
-    etalmtt   ~ 0.0353
-    etalslope ~ 0.1697
+    etalmtt   ~ log(1 + 0.190^2)
+    etalslope ~ log(1 + 0.429^2)
     etalrbase  ~ 0.1162
 
     # ---- PD residual error (Chen 2014 Table 2 'Residual variability' PD row) ----
     # ANC values were Ln-transformed; proportional error on log-transformed ANC = lognormal
     # residual in nlmixr2. CV% maps to log-scale SD as expSd ~= CV/100 in the small-CV regime.
-    expSd_ANC <- 0.291; label("Lognormal residual SD on absolute neutrophil count")                # Table 2: PD residual variability = 29.1% CV (95% CI 24.0-33.3; RSE 16.1%)
+    expSd_ANC <- 0.291; label("Lognormal residual SD on absolute neutrophil count (unitless)")                # Table 2: PD residual variability = 29.1% CV (95% CI 24.0-33.3; RSE 16.1%)
   })
 
   model({
     # SI -> US-convention unit conversion (canonical ALB is in SI g/L per the
-    # 2026-06-19 register standardization audit; the original calibration
-    # used the g/dL reference value, so convert inline here).
+    # covariate register; the original calibration used the g/dL reference
+    # value, so convert inline here).
     alb_gdL <- ALB * 0.1  # SI g/L -> US-convention g/dL (factor 0.1)
 
     # ---- Derived dichotomous covariate ----

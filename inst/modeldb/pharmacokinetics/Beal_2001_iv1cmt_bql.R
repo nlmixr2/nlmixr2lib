@@ -21,8 +21,8 @@ Beal_2001_iv1cmt_bql <- function() {
     dose_range = "Single unit-valued IV bolus dose at t = 0 (Beal 2001 section 2.2, page 486).",
     regions = "N/A",
     scope_note = paste(
-      "Filed under inst/modeldb/pharmacokinetics/ (not specificDrugs/) at the operator's direction",
-      "(sidecar zotero-077-beal_2001_unknown request-001 q1=B, response 2026-06-21).",
+      "Filed under inst/modeldb/pharmacokinetics/ (not specificDrugs/) by the maintainers'",
+      "decision.",
       "The paper is a methodology reference introducing the M1-M7 estimation methods for handling",
       "concentration measurements below the assay's quantification limit; it is not a fit of any",
       "specific drug. The typical values CL = 0.693 and Vd = 1 are scale-fixed teaching constants",
@@ -43,13 +43,13 @@ Beal_2001_iv1cmt_bql <- function() {
   )
 
   ini({
-    lcl <- fixed(log(0.693)); label("Clearance (dose_unit / vol_unit / half_life)")  # Beal 2001 p. 486 section 2.2 (clearance fixed at .693 so time is in half-lives)
+    lcl <- fixed(log(0.693)); label("Clearance (dose_unit/vol_unit/half_life)")  # Beal 2001 p. 486 section 2.2 (clearance fixed at .693 so time is in half-lives)
     lvc <- fixed(log(1));     label("Volume of distribution (vol_unit)")             # Beal 2001 p. 486 section 2.2 (Vd fixed at 1)
 
     etalcl ~ fixed(0.04)  # variance = 0.2^2; Beal 2001 p. 488 section 2.2 first omega set (geometric SD on CL = 0.2, no correlation)
     etalvc ~ fixed(0.04)  # variance = 0.2^2; Beal 2001 p. 488 section 2.2 first omega set (geometric SD on Vd = 0.2, no correlation)
 
-    addSd <- fixed(sqrt(0.02)); label("Additive residual error (SI1 homogeneous variance g(t) = 0.02)")  # Beal 2001 p. 487 section 2.2 SI1 residual variance
+    addSd <- fixed(sqrt(0.02)); label("Additive residual error; SI1 homogeneous variance g(t) = 0.02 (dose_unit/vol_unit)")  # Beal 2001 p. 487 section 2.2 SI1 residual variance
   })
 
   model({

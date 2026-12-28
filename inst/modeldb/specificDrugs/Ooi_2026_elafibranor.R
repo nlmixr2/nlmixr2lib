@@ -33,9 +33,10 @@ Ooi_2026_elafibranor <- function() {
 
   reference <- paste(
     "Ooi QX, Brendel K, van Beek S, Aguiar Zdovc J, Bardol M, Dehez M.",
-    "Population Pharmacokinetics and Pharmacokinetics-Pharmacodynamics",
-    "Analyses of Elafibranor to Support Dose Selection in Primary Biliary",
-    "Cholangitis. CPT Pharmacometrics Syst Pharmacol. 2026;15(0):e70247.",
+    "Population",
+    "Pharmacokinetics and Pharmacokinetics-Pharmacodynamics Analyses of",
+    "Elafibranor to Support Dose Selection in Primary Biliary Cholangitis. CPT",
+    "Pharmacometrics Syst Pharmacol. 2026;15(5):e70247.",
     "doi:10.1002/psp4.70247.",
     sep = " "
   )
@@ -404,7 +405,7 @@ Ooi_2026_elafibranor <- function() {
     lfdepot_f4 <- log(1.07)
     label("Relative bioavailability, formulation 4 (fraction)")     # Table S3 'Frel formulation 4' 1.07 [RSE 5.21%]
     lfdepot_f5 <- fixed(log(1.00))
-    label("Relative bioavailability, formulation 5 (fraction, reference)")  # Table S3 'Frel formulation 5' 1.00 (FIX)
+    label("Relative bioavailability, formulation 5; reference (fraction)")  # Table S3 'Frel formulation 5' 1.00 (FIX)
     lfdepot_f6 <- log(0.979)
     label("Relative bioavailability, formulation 6 (fraction)")     # Table S3 'Frel formulation 6' 0.979 [RSE 11.0%]
 
@@ -467,19 +468,19 @@ Ooi_2026_elafibranor <- function() {
     e_fed_mat <- 1.55
     label("Proportional increase in MAT in the fed state (fraction)")            # Table S3 'Food on MAT (proportional increase)' 1.55 [RSE 18.3%]
     e_alb_cl <- -0.0227
-    label("Exponential coefficient of baseline albumin on CL/F (per g/L)")       # Table S3 'Baseline ALB on CL/F (exponential)' -0.0227 [RSE 17.5%]
+    label("Exponential coefficient of baseline albumin on CL/F (1/(g/L))")       # Table S3 'Baseline ALB on CL/F (exponential)' -0.0227 [RSE 17.5%]
     e_alb_q <- -0.0158
-    label("Exponential coefficient of baseline albumin on Q/F (per g/L)")        # Table S3 'Baseline ALB on Q/F (exponential)' -0.0158 [RSE 25.0%]
+    label("Exponential coefficient of baseline albumin on Q/F (1/(g/L))")        # Table S3 'Baseline ALB on Q/F (exponential)' -0.0158 [RSE 25.0%]
     e_age_vp <- 0.00589
-    label("Exponential coefficient of baseline age on Vp/F (per year)")          # Table S3 'Baseline age on Vp/F (exponential)' 0.00589 [RSE 13.9%]
+    label("Exponential coefficient of baseline age on Vp/F (1/year)")          # Table S3 'Baseline age on Vp/F (exponential)' 0.00589 [RSE 13.9%]
     e_age_d1 <- -0.0172
-    label("Exponential coefficient of baseline age on D1 (per year)")            # Table S3 'Baseline age on D1 (exponential)' -0.0172 [RSE 31.2%]
+    label("Exponential coefficient of baseline age on D1 (1/year)")            # Table S3 'Baseline age on D1 (exponential)' -0.0172 [RSE 31.2%]
     e_age_fdepot <- 0.00332
-    label("Exponential coefficient of baseline age on relative bioavailability (per year)")  # Table S3 'Baseline age on Frel (exponential)' 0.00332 [RSE 38.0%]
+    label("Exponential coefficient of baseline age on relative bioavailability (1/year)")  # Table S3 'Baseline age on Frel (exponential)' 0.00332 [RSE 38.0%]
     e_sexf_q <- -0.183
     label("Proportional difference in Q/F for female sex (fraction)")            # Table S3 'Female sex on Q/F (proportional increase)' -0.183 [RSE 13.4%]
     e_bmi_vp <- -0.0151
-    label("Exponential coefficient of baseline BMI on Vp/F (per kg/m^2)")        # Table S3 'Baseline BMI on Vp/F (exponential)' -0.0151 [RSE 16.5%]
+    label("Exponential coefficient of baseline BMI on Vp/F (1/(kg/m^2))")        # Table S3 'Baseline BMI on Vp/F (exponential)' -0.0151 [RSE 16.5%]
     e_pbc_vp <- -0.284
     label("Proportional difference in Vp/F in the PBC population (fraction)")    # Table S3 'PBC on Vp/F (proportional increase)' -0.284 [RSE 20.9%]
 
@@ -550,30 +551,30 @@ Ooi_2026_elafibranor <- function() {
     # dose (the disposition phase); 'Early' is 5 h or less (the absorption
     # phase).
     # ==================================================================
-    expSdP1NoneLate <- 0.0795
-    label("Residual SD, phase I, no peak separation or formic acid, >5 h since last dose (log scale)")   # Table S3 'RUV Phase I TSLD>5h (CV)' 0.0795 [RSE 3.29%]
-    expSdP1NoneEarly <- 0.485
-    label("Residual SD, phase I, no peak separation or formic acid, <=5 h since last dose (log scale)")  # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.485 [RSE 2.53%]
-    expSdP2Late <- 0.260
-    label("Residual SD, phase II, >5 h since last dose (log scale)")                                     # Table S3 'RUV Phase II TSLD>5h (CV)' 0.260 [RSE 9.77%]
-    expSdP2Early <- 0.380
-    label("Residual SD, phase II, <=5 h since last dose (log scale)")                                    # Table S3 'RUV Phase II TSLD<=5h (CV)' 0.380 [RSE 3.33%]
-    expSdP3NoneLate <- 0.232
-    label("Residual SD, phase III, no peak separation, >5 h since last dose (log scale)")                # Table S3 'RUV Phase III TSLD>5h (CV)' 0.232 [RSE 15.1%]
-    expSdP3NoneEarly <- 0.408
-    label("Residual SD, phase III, no peak separation, <=5 h since last dose (log scale)")               # Table S3 'RUV Phase III TSLD<=5h (CV)' 0.408 [RSE 4.86%]
-    expSdP1SepfaLate <- 0.138
-    label("Residual SD, phase I, peak separation plus formic acid, >5 h since last dose (log scale)")    # Table S3 'RUV Phase I TSLD>5h (CV)' 0.138 [RSE 6.30%], 'with separation of interfering peak and addition of formic acid' block
-    expSdP1SepfaEarly <- 0.810
-    label("Residual SD, phase I, peak separation plus formic acid, <=5 h since last dose (log scale)")   # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.810 [RSE 5.41%], 'with separation of interfering peak and addition of formic acid' block
-    expSdP1SepLate <- 0.117
-    label("Residual SD, phase I, peak separation only, >5 h since last dose (log scale)")                # Table S3 'RUV Phase I TSLD>5h (CV)' 0.117 [RSE 5.21%], 'with separation of interfering peak only' block
-    expSdP1SepEarly <- 0.467
-    label("Residual SD, phase I, peak separation only, <=5 h since last dose (log scale)")               # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.467 [RSE 5.25%], 'with separation of interfering peak only' block
-    expSdP3SepLate <- 0.235
-    label("Residual SD, phase III, peak separation only, >5 h since last dose (log scale)")              # Table S3 'RUV Phase III TSLD>5h (CV)' 0.235 [RSE 2.64%], 'with separation of interfering peak only' block
-    expSdP3SepEarly <- 0.355
-    label("Residual SD, phase III, peak separation only, <=5 h since last dose (log scale)")             # Table S3 'RUV Phase III TSLD<=5h (CV)' 0.355 [RSE 3.68%], 'with separation of interfering peak only' block
+    expSd_phase1_none_late <- 0.0795
+    label("Residual SD, phase I, no peak separation or formic acid, >5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase I TSLD>5h (CV)' 0.0795 [RSE 3.29%]
+    expSd_phase1_none_early <- 0.485
+    label("Residual SD, phase I, no peak separation or formic acid, <=5 h since last dose; log scale (unitless)")  # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.485 [RSE 2.53%]
+    expSd_phase2_late <- 0.260
+    label("Residual SD, phase II, >5 h since last dose; log scale (unitless)")                                     # Table S3 'RUV Phase II TSLD>5h (CV)' 0.260 [RSE 9.77%]
+    expSd_phase2_early <- 0.380
+    label("Residual SD, phase II, <=5 h since last dose; log scale (unitless)")                                    # Table S3 'RUV Phase II TSLD<=5h (CV)' 0.380 [RSE 3.33%]
+    expSd_phase3_none_late <- 0.232
+    label("Residual SD, phase III, no peak separation, >5 h since last dose; log scale (unitless)")                # Table S3 'RUV Phase III TSLD>5h (CV)' 0.232 [RSE 15.1%]
+    expSd_phase3_none_early <- 0.408
+    label("Residual SD, phase III, no peak separation, <=5 h since last dose; log scale (unitless)")               # Table S3 'RUV Phase III TSLD<=5h (CV)' 0.408 [RSE 4.86%]
+    expSd_phase1_sepfa_late <- 0.138
+    label("Residual SD, phase I, peak separation plus formic acid, >5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase I TSLD>5h (CV)' 0.138 [RSE 6.30%], 'with separation of interfering peak and addition of formic acid' block
+    expSd_phase1_sepfa_early <- 0.810
+    label("Residual SD, phase I, peak separation plus formic acid, <=5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.810 [RSE 5.41%], 'with separation of interfering peak and addition of formic acid' block
+    expSd_phase1_sep_late <- 0.117
+    label("Residual SD, phase I, peak separation only, >5 h since last dose; log scale (unitless)")                # Table S3 'RUV Phase I TSLD>5h (CV)' 0.117 [RSE 5.21%], 'with separation of interfering peak only' block
+    expSd_phase1_sep_early <- 0.467
+    label("Residual SD, phase I, peak separation only, <=5 h since last dose; log scale (unitless)")               # Table S3 'RUV Phase I TSLD<=5h (CV)' 0.467 [RSE 5.25%], 'with separation of interfering peak only' block
+    expSd_phase3_sep_late <- 0.235
+    label("Residual SD, phase III, peak separation only, >5 h since last dose; log scale (unitless)")              # Table S3 'RUV Phase III TSLD>5h (CV)' 0.235 [RSE 2.64%], 'with separation of interfering peak only' block
+    expSd_phase3_sep_early <- 0.355
+    label("Residual SD, phase III, peak separation only, <=5 h since last dose; log scale (unitless)")             # Table S3 'RUV Phase III TSLD<=5h (CV)' 0.355 [RSE 3.68%], 'with separation of interfering peak only' block
 
     # IIV on the residual error itself. Strata whose IIV Table S3 reports as
     # 0 (FIX) carry no eta here rather than a zero-variance one.
@@ -707,14 +708,14 @@ Ooi_2026_elafibranor <- function() {
 
     expSdSel <-
       isPh1 * (
-        isNone * (isEarly * expSdP1NoneEarly + isLate * expSdP1NoneLate) +
-          isSep * (isEarly * expSdP1SepEarly + isLate * expSdP1SepLate) +
-          isSepfa * (isEarly * expSdP1SepfaEarly + isLate * expSdP1SepfaLate)
+        isNone * (isEarly * expSd_phase1_none_early + isLate * expSd_phase1_none_late) +
+          isSep * (isEarly * expSd_phase1_sep_early + isLate * expSd_phase1_sep_late) +
+          isSepfa * (isEarly * expSd_phase1_sepfa_early + isLate * expSd_phase1_sepfa_late)
       ) +
-      isPh2 * (isEarly * expSdP2Early + isLate * expSdP2Late) +
+      isPh2 * (isEarly * expSd_phase2_early + isLate * expSd_phase2_late) +
       isPh3 * (
-        (1 - isSep) * (isEarly * expSdP3NoneEarly + isLate * expSdP3NoneLate) +
-          isSep * (isEarly * expSdP3SepEarly + isLate * expSdP3SepLate)
+        (1 - isSep) * (isEarly * expSd_phase3_none_early + isLate * expSd_phase3_none_late) +
+          isSep * (isEarly * expSd_phase3_sep_early + isLate * expSd_phase3_sep_late)
       )
 
     etaruvSel <-

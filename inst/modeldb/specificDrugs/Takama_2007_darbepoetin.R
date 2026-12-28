@@ -81,7 +81,7 @@ Takama_2007_darbepoetin <- function() {
     # each); none are held fixed by the paper.
     e_wt_cl         <- 0.0195; label("Linear-deviation coefficient of (WT - 54) on CL (1/kg)")              # Takama 2007 Table 4: theta_CL_WT = 0.0195 kg^-1 (SE 0.00246; 95% CI 0.0147-0.0243)
     e_wt_vc         <- 0.0163; label("Linear-deviation coefficient of (WT - 54) on V1 (1/kg)")              # Takama 2007 Table 4: theta_V1_WT = 0.0163 kg^-1 (SE 0.00214; 95% CI 0.0121-0.0205)
-    e_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1 (fractional increment; PERIT_DIAL = 1 for PD)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
+    e_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1; fractional increment; PERIT_DIAL = 1 for PD (unitless)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
 
     # Inter-individual variability. Methods describe an exponential model
     # (CL_i = theta_CL * exp(eta_i), eta_i ~ N(0, omega^2)) with all five
@@ -90,10 +90,10 @@ Takama_2007_darbepoetin <- function() {
     # omega^2 = log(CV^2 + 1). The paper does not report a covariance matrix
     # between etas, so the IIVs are encoded as a diagonal block (independent
     # etas) matching the standard NONMEM diagonal $OMEGA convention.
-    etalcl    ~ 0.04153  # log(0.206^2 + 1) = 0.04153; Takama 2007 Table 4: omega_CL = 20.6%
-    etalq     ~ 0.56449  # log(0.871^2 + 1) = 0.56449; Takama 2007 Table 4: omega_Q  = 87.1%
-    etalvc    ~ 0.04644  # log(0.218^2 + 1) = 0.04644; Takama 2007 Table 4: omega_V1 = 21.8%
-    etalvp    ~ 0.21205  # log(0.486^2 + 1) = 0.21205; Takama 2007 Table 4: omega_V2 = 48.6%
+    etalcl    ~ log(1 + 0.206^2)  # Takama 2007 Table 4: omega_CL = 20.6%
+    etalq     ~ log(1 + 0.871^2)  # Takama 2007 Table 4: omega_Q  = 87.1%
+    etalvc    ~ log(1 + 0.218^2)  # Takama 2007 Table 4: omega_V1 = 21.8%
+    etalvp    ~ log(1 + 0.486^2)  # Takama 2007 Table 4: omega_V2 = 48.6%
     etalrbase ~ 0.18741  # log(0.454^2 + 1) = 0.18741; Takama 2007 Table 4: omega_k0 = 45.4%
 
     # Residual error: combination of additive and constant-coefficient-of-

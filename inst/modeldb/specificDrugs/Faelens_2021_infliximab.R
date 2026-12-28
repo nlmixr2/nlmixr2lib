@@ -14,10 +14,10 @@ Faelens_2021_infliximab <- function() {
   covariateData <- list(
     SCORE_MAYO_E = list(
       description = "Mayo endoscopic subscore at baseline (1, 2, or 3)",
-      units = "(score, 1-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "2 (moderate active UC)",
-      notes = "Categorical effect on the elimination rate constant KE: typical KE values are 0.0422 /day for Mayo 1, 0.0463 /day for Mayo 2 (reference), and 0.0570 /day for Mayo 3 per Faelens 2021 supplement Table S1 (Adapted Model column). The original NONMEM dataset uses source column MPRE and additionally codes a sentinel `MPRE = -99` for missing values whose typical KE was carried over from the original Dreesen 2019 model with an unconverged initial estimate; that level is out-of-domain for this library implementation, which only supports Mayo 1/2/3.",
+      notes = "Categorical effect on the elimination rate constant KE: typical KE values are 0.0422 /day for Mayo 1, 0.0463 /day for Mayo 2 (reference), and 0.0570 /day for Mayo 3 per Faelens 2021 supplement Table S1 (Adapted Model column). The original NONMEM dataset uses source column MPRE and additionally codes a sentinel `MPRE = -99` for missing values whose typical KE was carried over from the original Dreesen 2019 model with an unconverged initial estimate; that level is out-of-domain for this library implementation, which only supports Mayo 1/2/3. Units: 1-3.",
       source_name = "MPRE"
     ),
     CONMED_STEROID = list(
@@ -93,16 +93,16 @@ Faelens_2021_infliximab <- function() {
     # Inter-individual variability. Source has independent ETAs on KE and V
     # (no $OMEGA BLOCK between ETA(1) and ETA(2) in the NONMEM control stream).
     # Reparameterised to (CL, Vc) using log(CL) = log(KE) + log(V):
-    #   var(etalcl)         = var(ETA_KE) + var(ETA_V)        = 0.10577 + 0.05417 = 0.15994
-    #   var(etalvc)         = var(ETA_V)                       = 0.05417
-    #   cov(etalcl, etalvc) = var(ETA_V)                       = 0.05417
+    #   var(etalcl)         = var(ETA_KE) + var(ETA_V)        = 0.10577 + 0.05420 = 0.15997
+    #   var(etalvc)         = var(ETA_V)                       = 0.05420
+    #   cov(etalcl, etalvc) = var(ETA_V)                       = 0.05420
     # Source CV% values from supplement Table S1 (Adapted Model column):
-    #   KE: 33.4% CV -> omega^2 = log(0.334^2 + 1) = 0.10577
-    #   V : 23.6% CV -> omega^2 = log(0.236^2 + 1) = 0.05417
+    #   KE: 33.4% CV -> omega^2 = log(0.334^2 + 1) = 0.10576
+    #   V : 23.6% CV -> omega^2 = log(0.236^2 + 1) = 0.05420
     # The induced correlation between log(CL) and log(Vc) is
-    #   rho = cov / sqrt(var_cl * var_vc) = 0.05417 / sqrt(0.15994 * 0.05417) = 0.582.
-    etalcl + etalvc ~ c(0.15994,
-                        0.05417, 0.05417)   # Faelens 2021 supplement Table S1 IIV (33.4% CV on KE, 23.6% CV on V; reparameterized to CL, Vc)
+    #   rho = cov / sqrt(var_cl * var_vc) = 0.05420 / sqrt(0.15996 * 0.05420) = 0.582.
+    etalcl + etalvc ~ c(log(1 + 0.334^2) + log(1 + 0.236^2),
+                        log(1 + 0.236^2), log(1 + 0.236^2))   # Faelens 2021 supplement Table S1 IIV (33.4% CV on KE, 23.6% CV on V; reparameterized to CL, Vc)
 
     # Residual error (combined additive + proportional). The NONMEM $ERROR
     # block is Y = IPRED * (1 + ERR(1)) + ERR(2), which in nlmixr2 maps to

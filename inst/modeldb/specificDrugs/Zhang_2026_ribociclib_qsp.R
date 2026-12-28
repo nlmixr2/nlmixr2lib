@@ -16,7 +16,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     "distribution used the built-in Rodgers and Rowland method, and no organ",
     "ODEs, organ volumes, blood flows, per-organ partition coefficients or",
     ".pksim5 project are published -- the paper reports no volume term of any",
-    "kind), so that layer is not reproducible from the on-disk sources and is",
+    "kind), so that layer is not reproducible from the published sources and is",
     "deliberately NOT extracted. Total plasma concentration is instead supplied",
     "per record as the canonical time-varying covariate CP_RIB_NGML, and the",
     "fraction unbound and the CSF-to-plasma unbound ratio are applied inside",
@@ -48,9 +48,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     "and 31). All parameter values are from main-text Table 1 except the",
     "starting CDK4/6 expression, which is given in the Methods prose beneath",
     "Eq 1, and the CSF-to-plasma unbound ratio Kp,uu, which is reported in the",
-    "Results as a predicted quantity per dose level. Note that the trimmed",
-    "markdown companion of this paper renders Eq 1 as a",
-    "'formula-not-decoded' marker, so Eq 1 was recovered from the PDF.",
+    "Results as a predicted quantity per dose level. Eq 1 was transcribed",
+    "from the PDF.",
     "The single supplementary file (MOESM1) is one figure (S1, simulated",
     "intracranial CDK4/6 occupancy by regimen) and contains no parameter",
     "table.",
@@ -72,6 +71,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     "complex_cdk4_csf",
     "complex_cdk6_csf"
   )
+  paper_specific_parameters <- c("kd4")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Both states are molar concentrations of the drug-CDK
@@ -157,7 +157,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # ======================================================================
     # Plasma protein binding and CSF partitioning.
     # ======================================================================
-    fup <- fixed(0.12)
+    fu <- fixed(0.12)
     label("Fraction of ribociclib unbound in plasma (unitless)")
     # Zhang 2026 Table 1, physicochemical block, f_up row (source: ref 19,
     # Tien et al.). This is a measured value in breast-cancer patients, so it
@@ -167,7 +167,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # encoded here; the paper's 2.0-6.0 g/dL albumin sweep acts through the
     # un-extracted PBPK layer.
 
-    kpuu <- fixed(1.03)
+    kpuu_csf <- fixed(1.03)
     label("CSF-to-plasma UNBOUND concentration ratio Kp,uu (unitless)")
     # Zhang 2026 Results, "PBPK model validation for plasma PK": the
     # PBPK-predicted mean Kp,uu values were 0.99 at 400 mg, 1.03 at 600 mg and
@@ -243,7 +243,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    predicted Johnson-cohort CSF trough of 82.1 ng/mL at the same dose
     #    (20% apart, different virtual populations).
     # =====================================================================
-    ccsf_ngml <- CP_RIB_NGML * fup * kpuu
+    ccsf_ngml <- CP_RIB_NGML * fu * kpuu_csf
 
     # Converted to the nmol/L scale of kd4, kd6 and cdk0:
     #     C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000
@@ -257,8 +257,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     free_cdk6 <- cdk0 - complex_cdk6_csf
 
     # =====================================================================
-    # 3. Target engagement. Zhang 2026 Eq 1, recovered from the PDF (the
-    #    trimmed markdown drops it as `formula-not-decoded`):
+    # 3. Target engagement. Zhang 2026 Eq 1, transcribed from the PDF:
     #        dN/dt = (koff / Ki) * CDK_unbound * C_RIB - koff * CDK_bound
     #    where N is the drug-CDK complex and koff/Ki is the association rate
     #    constant. Applied per isoform, in CSF only -- Zhang 2026 Methods:

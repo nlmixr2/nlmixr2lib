@@ -13,7 +13,7 @@ Wang_2022_aripiprazole <- function() {
   # applied to Cc is the canonical `propSd`, selected inside model() from these
   # two paper-specific SDs. Same shape as Chan_2023_nirmatrelvir.R and
   # Friberg_2012_voriconazole.R.
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase3")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase3")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -57,7 +57,7 @@ Wang_2022_aripiprazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CYP2D6 extensive metabolizer)",
-      notes = "Selects between the two separately estimated apparent oral clearances, CL/F = 3.71 L/h for extensive metabolizers and 1.88 L/h for poor metabolizers (Wang 2022 Table 1; Table 1 footnote equation CL/F = (3.71 * EM + 1.88 * PM) * (1 - 0.511 * CYP2D6) * (1 - 0.237 * CYP3A4)). Only two phenotype levels appear in the source model, so the companion CYP2D6_EM / CYP2D6_IM / CYP2D6_UM indicators are not needed: EM is simply CYP2D6_PM = 0. In the source analysis, phenotype was measured for part of the cohort and imputed for the remainder with a NONMEM mixture model that assigned the most probable status assuming 90% extensive metabolizers in the general population (Wang 2022 Methods, 'Population Pharmacokinetic Model Development'); the mixture step is an estimation device for subjects with unknown status and is not part of the final structural model, so this extraction carries the phenotype as an ordinary observed covariate. Of the 663 subjects in the model development data set, 621 were classified extensive and 42 poor metabolizers (Wang 2022 Results, 'Model Simulations'). Time-fixed per subject (germline genotype-derived phenotype).",
+      notes = "Selects between the two separately estimated apparent oral clearances, CL/F = 3.71 L/h for extensive metabolizers and 1.88 L/h for poor metabolizers (Wang 2022 Table 1; Table 1 footnote equation CL/F = (3.71 * EM + 1.88 * PM) * (1 - 0.511 * CYP2D6) * (1 - 0.237 * CYP3A4)). Only two phenotype levels appear in the source model, so the companion CYP2D6_EM / CYP2D6_IM / CYP2D6_UM indicators are not needed: EM is simply CYP2D6_PM = 0. In the source analysis, phenotype was measured for part of the cohort and imputed for the remainder with a NONMEM mixture model that assigned the most probable status assuming 90% extensive metabolizers in the general population (Wang 2022 Methods, 'Population Pharmacokinetic Model Development'); the mixture step is an estimation device for subjects with unknown status and is not part of the final structural model, so this model carries the phenotype as an ordinary observed covariate. Of the 663 subjects in the model development data set, 621 were classified extensive and 42 poor metabolizers (Wang 2022 Results, 'Model Simulations'). Time-fixed per subject (germline genotype-derived phenotype).",
       source_name = "PM / EM"
     ),
     CONMED_CYP2D6_INH = list(
@@ -91,11 +91,11 @@ Wang_2022_aripiprazole <- function() {
     n_subjects = 663L,
     n_studies = 5L,
     n_observations = "6153 aripiprazole plasma concentration records in the model development data set (Wang 2022 Methods, 'Population PK Analysis Source Data').",
-    age_range = "Adults; the per-study age distribution is in Wang 2022 Table S2 (supplement not on disk -- see the vignette Errata).",
-    weight_range = "Not reported in the main text; per-study body-weight summaries are in Wang 2022 Table S2 (supplement not on disk).",
+    age_range = "Adults; the per-study age distribution is in Wang 2022 Table S2 (the supplement was not available when this model was built -- see the vignette Errata).",
+    weight_range = "Not reported in the main text; per-study body-weight summaries are in Wang 2022 Table S2 (the supplement was not available when this model was built).",
     bmi_range = "15 to 61 kg/m^2 in the popPK analysis population (Wang 2022 Discussion, 'Population PK Analysis').",
     sex_female_pct = NA_real_,
-    race_ethnicity = "Self-reported race category (interpreted per US FDA guidance) was screened as a covariate on CL/F and was not retained. The distribution is in Wang 2022 Table S3 (supplement not on disk).",
+    race_ethnicity = "Self-reported race category (interpreted per US FDA guidance) was screened as a covariate on CL/F and was not retained. The distribution is in Wang 2022 Table S3 (the supplement was not available when this model was built).",
     disease_state = "52 healthy subjects (oral aripiprazole only) and 611 subjects with schizophrenia or schizoaffective disorder (Wang 2022 Methods).",
     dose_range = "Oral aripiprazole tablets and AOM intramuscular injections. The model development data set contained no AOM dose below 300 mg; the phase 3 arms used 400 mg AOM with one permitted reduction to 300 mg. Doses of 50/25 mg AOM (study 31-07-247) were shown NOT to be adequately described by this model and were excluded from the source paper's own downstream analyses.",
     regions = "Not reported in the main text.",
@@ -122,12 +122,12 @@ Wang_2022_aripiprazole <- function() {
     # delivered into `depot` at a constant rate R1 and is simultaneously
     # absorbed first-order into `central`, which delays the appearance of
     # measurable concentrations and gives an S-shaped absorbed-amount
-    # curve. Applied via rate(depot) <- r1 in model(); dose records must
+    # curve. Applied via rate(depot) <- r_depot in model(); dose records must
     # carry rate = -1 so rxode2 uses the modelled rate. At a 10 mg oral
     # dose the zero-order input therefore lasts 10 / 9.33 = 1.07 h.
     # Naming follows Brekkan_2018_pegfilgrastim.R, the existing model
     # that uses the same zero-order-into-depot construction.
-    lr1        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
+    lr_depot        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
     lka_oral   <- fixed(log(0.540))    ; label("First-order absorption rate constant out of the oral depot (1/h)")              # Wang 2022 Table 1: Ka oral first-order absorption rate = 0.540 /h (Fixed)
 
     # ---- AOM (intramuscular) absorption ----
@@ -189,13 +189,13 @@ Wang_2022_aripiprazole <- function() {
     # ---- Residual variability ----
     # Two proportional residual magnitudes, selected per observation
     # record by study phase; see the STUDY_ARI_PHASE3 covariate entry.
-    propSdPhase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
-    propSdPhase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
+    propSd_Cc_phase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
+    propSd_Cc_phase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
   })
 
   model({
     # ---- Oral absorption ----
-    r1        <- exp(lr1)
+    r_depot        <- exp(lr_depot)
     ka_oral   <- exp(lka_oral + etalka_oral)
 
     # ---- AOM (intramuscular) absorption ----
@@ -239,9 +239,9 @@ Wang_2022_aripiprazole <- function() {
     # Oral doses are delivered into `depot` at the fixed zero-order rate
     # R1; rxode2 reads rate() at solve time for dose records flagged
     # rate = -1 and converts the bolus into a constant-rate input of
-    # duration amt / r1. Oral bioavailability is the implicit F = 1
+    # duration amt / r_depot. Oral bioavailability is the implicit F = 1
     # anchor, so only the AOM depot carries an f().
-    rate(depot) <- r1
+    rate(depot) <- r_depot
     f(depot2)   <- fdepot_im
 
     # Amounts are in mg and volumes in L, so central/vc is mg/L; the
@@ -250,7 +250,7 @@ Wang_2022_aripiprazole <- function() {
 
     # Study-phase-dependent proportional residual magnitude
     # (Wang 2022 Table 1, "Phase 1 RV" and "Phase 3 RV" rows).
-    propSd <- propSdPhase1 * (1 - STUDY_ARI_PHASE3) + propSdPhase3 * STUDY_ARI_PHASE3
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_ARI_PHASE3) + propSd_Cc_phase3 * STUDY_ARI_PHASE3
     Cc ~ prop(propSd)
   })
 }

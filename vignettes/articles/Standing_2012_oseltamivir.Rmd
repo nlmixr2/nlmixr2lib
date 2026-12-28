@@ -65,7 +65,7 @@ collects the parameter values in one place for review.
 | `(WT/70)^1.0` on volumes         | exponent 1.0 fixed     | Standing 2012 Methods: linear weight on volumes                                                |
 | HCE1 maturation `pma50_hce1`     | 86.1 weeks             | Standing 2012 Fig 2 caption (fitted to Yang 2009 HCE1 expression data)                         |
 | HCE1 maturation `hill_hce1`      | 3.17                   | Standing 2012 Fig 2 caption                                                                    |
-| Renal maturation `pma50_renal`   | 47.7 weeks             | Rhodin 2009 doi:10.1007/s00228-008-0577-4 Table 1 (cited by Standing 2012 ref 23; not in text) |
+| Renal maturation `pma50_renal`   | 47.7 weeks             | Rhodin 2009 doi:10.1007/s00467-008-0997-5 Table 1 (cited by Standing 2012 ref 23; not in text) |
 | Renal maturation `hill_renal`    | 3.4                    | Rhodin 2009 Table 1 (same)                                                                     |
 | BSV(Ka)                          | 57.5% CV               | Standing 2012 Table 2                                                                          |
 | BSV(CLU = CLM)                   | 59.4% CV (shared eta)  | Standing 2012 Table 2                                                                          |
@@ -89,7 +89,7 @@ to make their dosing recommendation (Table 3 and Figure 5).
 set.seed(20260601)
 
 # Standing 2012 simulated 10,000 individuals; for vignette tractability
-# (5-min pkgdown render budget) we use a smaller per-group cohort and rely
+# (render time under 5 min) we use a smaller per-group cohort and rely
 # on the median statistic being reasonably stable. Median Cmax / AUC at
 # n = 200 typically lands within ~3% of the n = 10,000 median for log-normal
 # IIV at the magnitudes Standing 2012 reports.
@@ -136,13 +136,12 @@ make_cohort <- function(n, pma_weeks_lo, pma_weeks_hi, wt_kg_lo, wt_kg_hi,
     seq(144, 156,  by = 0.25),
     seq(156, 168,  by = 1)
   )))
-  # Observation rows: set cmt = "Cc" (parent observation) following the
-  # multi-output pattern in Hennig_2006_itraconazole.Rmd. rxSolve()
-  # in simulation mode computes ALL `<-` assignments in `model()` at every
-  # observation time, so the metabolite output Cc_oselcarb lands in the result
-  # alongside Cc regardless of the cmt column on observation records.
+  # Observation rows: the parent's central ODE state with dvid = 1 (Cc).
+  # rxSolve() in simulation mode computes ALL `<-` assignments in `model()`
+  # at every observation time, so the metabolite output Cc_oselcarb lands in
+  # the result alongside Cc regardless of the cmt column on observation records.
   obs <- tidyr::expand_grid(id = id, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L)
 
   covars <- tibble::tibble(id, WT = wt_kg, PAGE = page_mo, treatment = treatment)
   dplyr::bind_rows(doses, obs) |>
@@ -380,11 +379,10 @@ knitr::kable(compare,
   2009 (Standing ref 23) for the renal maturation function but does not
   reproduce the TM50 / Hill values in its text. The values used here (TM50 =
   47.7 weeks, Hill = 3.4) are the canonical published Rhodin 2009 estimates
-  for renal function (Rhodin et al., Eur J Clin Pharmacol 2009 doi:10.1007/s00228-008-0577-4).
-  This is the "non-paper provenance" case documented in the
-  `extract-literature-model` skill's `model-file-template.md`; the in-file
-  comments in `ini()` and the source-trace table above point readers to the
-  Rhodin paper.
+  for renal function (Rhodin et al., Pediatr Nephrol 2009 doi:10.1007/s00467-008-0997-5).
+  Because these values come from outside the paper, the in-file comments
+  in `ini()` and the source-trace table above point readers to the Rhodin
+  paper.
 
 - **Bioavailability anchored at F = 1.** Standing 2012 did not estimate an
   oral bioavailability term; instead the well-stirred hepatic model derives

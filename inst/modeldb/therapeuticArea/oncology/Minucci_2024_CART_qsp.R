@@ -2,9 +2,9 @@
 # QSP model for CD19-targeted CAR T-cell therapy of B-cell non-Hodgkin
 # lymphoma, published by Minucci et al. 2024 (Frontiers in Systems
 # Biology) and calibrated to phase I IM19 CAR T-cell CK / B-cell aplasia
-# data from Ying et al. 2021. Extracted per the pbpk-qsp-mbma discipline
-# (all structural parameters on-disk in the paper's Supplementary
-# Material `Table 1 (1).XLSX`, ODEs written out in Sections 2.3-2.4).
+# data from Ying et al. 2021. All structural parameters are published in
+# the paper's Supplementary Material `Table 1 (1).XLSX`, and the ODEs are
+# written out in Sections 2.3-2.4.
 #
 # The paper's original formulation tracks free and CD19-bound CAR
 # receptors on each T-cell phenotype (infused / activated / effector /
@@ -15,7 +15,7 @@
 # creates severe numerical stiffness and 14 fast-equilibrium receptor
 # states that are algebraic functions of the cell states.
 #
-# This extraction is the mathematically-equivalent fast-binding-limit
+# This model is the mathematically-equivalent fast-binding-limit
 # and fast-T_act-limit reduction: (a) with CAR:CD19 binding on/off
 # rates ~86/day and cell rates 0.005-0.3/day, quasi-steady-state on
 # receptor binding gives f_bound = [CD19]/(K_D + [CD19]) uniformly
@@ -37,7 +37,7 @@ Minucci_2024_CART_qsp <- function() {
     "Frontiers in Systems Biology 4:1380018.",
     "doi:10.3389/fsysb.2024.1380018.",
     "Calibrated to CAR T CK / B-cell aplasia data from",
-    "Ying et al. 2021 (Nat Med 27, 1181-1189; doi:10.1038/s41591-021-01327-4)",
+    "Ying et al. 2021 (BMC Cancer 21:198; doi:10.1186/s12885-021-07934-1)",
     "for the IM19 CD19-targeted CAR T-cell product",
     "in 13 relapsed/refractory B-cell non-Hodgkin lymphoma patients.",
     sep = " "
@@ -61,6 +61,7 @@ Minucci_2024_CART_qsp <- function() {
     dosing = "cells (CAR T-cells; input as amt on t_cd8_inf and t_cd4_inf compartments)",
     concentration = "cells/uL (CAR T-cell density in blood; matches Ying et al. 2021 Figure 2A units)"
   )
+  dosing <- c("t_cd8_inf", "t_cd4_inf")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -108,7 +109,7 @@ Minucci_2024_CART_qsp <- function() {
     ),
     FCD8TDP = list(
       description = "Fraction of the infused CAR T-cell drug product that is CD8+ (remainder is CD4+)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Drug-product characterisation covariate specific to CAR T-cell therapy; per-patient CD4:CD8 ratio of the infused product from Ying et al. 2021 as reproduced in Table S1 of the source paper. Registered as a scope: specific canonical in inst/references/covariate-columns.md; a drug-product characterisation covariate rather than a patient covariate, since CAR T-cell product composition has no analogue in traditional small-molecule / mAb popPK. Used only to split the total infused CAR T-cell dose between the t_cd8_inf and t_cd4_inf depot compartments; the value flows via the dose amt (computed as FCD8TDP * WT * dose_per_kg for CD8+, (1 - FCD8TDP) * WT * dose_per_kg for CD4+).",
@@ -132,7 +133,7 @@ Minucci_2024_CART_qsp <- function() {
     ),
     FMEM = list(
       description = "Fraction of effector CAR T-cells that convert to memory cells upon effector death (remainder truly die)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Per-patient fitted CAR T-cell persistence parameter. Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in inst/references/covariate-columns.md.",
@@ -165,12 +166,12 @@ Minucci_2024_CART_qsp <- function() {
     # estimates on these fitted globals).
 
     # Blood volume -- Methods 2.3.1 (Sharma & Sharma 2018 average adult)
-    lV <- fixed(log(5))
+    lv <- fixed(log(5))
     label("Central (blood) volume (L)")
     # Table S1 V = 5
 
     # Fraction of infused CAR T-cells assumed viable -- Methods 2.3.2
-    lfViable <- fixed(log(1))
+    lf_viable <- fixed(log(1))
     label("Fraction of dosed CAR T-cells assumed viable (unitless)")
     # Table S1 fViable = 1
 
@@ -187,12 +188,12 @@ Minucci_2024_CART_qsp <- function() {
 
     # Tumor cell doubling time -- Methods 2.3.3 (hand-tuned to match
     # B-cell aplasia rebound). Enters via ktumdiv = log(2) / tDivTumor_d.
-    ltDivTumor_d <- fixed(log(16))
+    lt_div_tumor_d <- fixed(log(16))
     label("Tumor cell doubling time (day)")
     # Table S1 tDivTumor_d = 16
 
     # CD19 antigen expression per B cell -- Methods 2.3.1 (D'Arena 2000).
-    lmAgperCell <- fixed(log(5000))
+    lm_ag_per_cell <- fixed(log(5000))
     label("CD19 density per B / tumor cell (receptors/cell)")
     # Table S1 mAgperCell = 5000. Note: Table S1 also lists
     # RPC_CD19 = 15877 with the same description "Antigen expression
@@ -212,7 +213,7 @@ Minucci_2024_CART_qsp <- function() {
 
     # CAR:CD19 equilibrium dissociation constant -- Methods 2.3.2
     # (Jayaraman 2020 high-affinity CAR).
-    lKdAntigen_nM <- fixed(log(1))
+    lkdantigen_nm <- fixed(log(1))
     label("CAR:CD19 equilibrium dissociation constant (nM)")
     # Table S1 KdAntigen_nM = 1
 
@@ -223,10 +224,10 @@ Minucci_2024_CART_qsp <- function() {
     # T-cell activation times -- Methods 2.3.2 (Henrickson 2008 / Cui
     # 2010 for CD8; Kaech 2002 for CD4). Enter via k_act_max =
     # 24 / (activation time h).
-    lCD4TactivationTime_h <- fixed(log(36))
+    lcd4t_activation_time_h <- fixed(log(36))
     label("CD4+ CAR T-cell mean activation time (h)")
     # Table S1 CD4TactivationTime_h = 36
-    lCD8TactivationTime_h <- fixed(log(18))
+    lcd8t_activation_time_h <- fixed(log(18))
     label("CD8+ CAR T-cell mean activation time (h)")
     # Table S1 CD8TactivationTime_h = 18
 
@@ -236,45 +237,46 @@ Minucci_2024_CART_qsp <- function() {
 
     # Drug-product (infused) cell lifespan -- Methods 2.3.3 (fitted
     # globally). Enters as k_death_inf = 1 / CARTdpLifespan_d.
-    lCARTdpLifespan_d <- fixed(log(9.606881))
-    label("Lifespan of infused CAR T-cells (day; fitted globally)")
+    lcart_dp_lifespan_d <- fixed(log(9.606881))
+    label("Lifespan of infused CAR T-cells; fitted globally (day)")
     # Table S1 CARTdpLifespan_d = 9.606881
 
     # Effector-cell lifespan -- Methods 2.3.3 (fitted globally).
-    lCARTeffLifespan_d <- fixed(log(3.101849))
-    label("Lifespan of effector CAR T-cells (day; fitted globally)")
+    lcart_eff_lifespan_d <- fixed(log(3.101849))
+    label("Lifespan of effector CAR T-cells; fitted globally (day)")
     # Table S1 CARTeffLifespan_d = 3.101849
 
     # Memory-cell lifespans -- Methods 2.3.2 (Borghans 2018).
-    lCD8TmemLifespan_d <- fixed(log(180))
+    lcd8t_mem_lifespan_d <- fixed(log(180))
     label("Lifespan of memory CD8+ CAR T-cells (day)")
     # Table S1 CD8TmemLifespan_d = 180
-    lCD4TmemLifespan_d <- fixed(log(240))
+    lcd4t_mem_lifespan_d <- fixed(log(240))
     label("Lifespan of memory CD4+ CAR T-cells (day)")
     # Table S1 CD4TmemLifespan_d = 240
 
     # Maximum tumor-cell killing rate -- Methods 2.3.3 (fitted
     # / calibrated). Enters as kmaxKill_per_d = kmaxKill * 86400 in
     # units of 1/(day * cell).
-    lkmaxKill_per_s <- fixed(log(1e-9))
+    lkkill_per_s <- fixed(log(1e-9))
     label("Maximum tumor-cell killing rate constant (1/(s*cell))")
     # Table S1 kmaxKill = 1e-9
 
     # Endogenous lymphocyte concentration -- Methods 2.3.1. Paper text
     # says 10^9 per L but Table S1 has 5e8 per L; the Table S1 (final)
-    # value is used here per the on-disk-final rule. See vignette Errata.
-    lEndoLympho_perL <- fixed(log(5e8))
+    # value is used here because the tabulated final value takes
+    # precedence over the prose. See vignette Errata.
+    lendo_lympho_per_l <- fixed(log(5e8))
     label("Endogenous lymphocyte concentration at steady state (cells/L)")
     # Table S1 EndoLympho_perL = 5e8
 
     # Endogenous lymphocyte lifespan -- Methods 2.3.1 (Hakim 2005).
-    lEndoLymphoLifespan_d <- fixed(log(30))
+    lendo_lympho_lifespan_d <- fixed(log(30))
     label("Endogenous lymphocyte lifespan (day)")
     # Table S1 EndoLymphoLifespan_d = 30
 
     # Fraction of lymphocytes depleted by pre-conditioning chemotherapy
     # -- Methods 2.3.1 (Ying 2019).
-    lfLymphodepletion <- fixed(log(0.9))
+    lf_lymphodepletion <- fixed(log(0.9))
     label("Fraction of endogenous lymphocytes depleted by lymphodepleting chemotherapy (unitless)")
     # Table S1 fLymphodepletion = 0.9
 
@@ -286,7 +288,7 @@ Minucci_2024_CART_qsp <- function() {
     # zeroRe(mod) at simulation time to zero this residual for a
     # deterministic typical-value trajectory.
     addSd <- fixed(0.1)
-    label("Nominal additive residual SD on log(CAR_perUL) (unitless; simulation placeholder)")
+    label("Nominal additive residual SD on log(CAR_perUL); simulation placeholder (unitless)")
     # Not published in Minucci 2024; see vignette Errata.
   })
 
@@ -296,21 +298,21 @@ Minucci_2024_CART_qsp <- function() {
     NAv_per_nmol <- 6.022e14
 
     # ---- Global structural parameters back-transformed to natural scale ----
-    V                 <- exp(lV)
-    fViable           <- exp(lfViable)
-    Kd_nM             <- exp(lKdAntigen_nM)
-    mAg_per_cell      <- exp(lmAgperCell)
-    tDivTumor_d       <- exp(ltDivTumor_d)
-    CD4actTime_h      <- exp(lCD4TactivationTime_h)
-    CD8actTime_h      <- exp(lCD8TactivationTime_h)
-    dpLifespan_d      <- exp(lCARTdpLifespan_d)
-    effLifespan_d     <- exp(lCARTeffLifespan_d)
-    CD8memLifespan_d  <- exp(lCD8TmemLifespan_d)
-    CD4memLifespan_d  <- exp(lCD4TmemLifespan_d)
-    kmaxKill_per_s    <- exp(lkmaxKill_per_s)
-    endoLymphPerL     <- exp(lEndoLympho_perL)
-    endoLifespan_d    <- exp(lEndoLymphoLifespan_d)
-    fLymphodepletion  <- exp(lfLymphodepletion)
+    V                 <- exp(lv)
+    fViable           <- exp(lf_viable)
+    Kd_nM             <- exp(lkdantigen_nm)
+    mAg_per_cell      <- exp(lm_ag_per_cell)
+    tDivTumor_d       <- exp(lt_div_tumor_d)
+    CD4actTime_h      <- exp(lcd4t_activation_time_h)
+    CD8actTime_h      <- exp(lcd8t_activation_time_h)
+    dpLifespan_d      <- exp(lcart_dp_lifespan_d)
+    effLifespan_d     <- exp(lcart_eff_lifespan_d)
+    CD8memLifespan_d  <- exp(lcd8t_mem_lifespan_d)
+    CD4memLifespan_d  <- exp(lcd4t_mem_lifespan_d)
+    kmaxKill_per_s    <- exp(lkkill_per_s)
+    endoLymphPerL     <- exp(lendo_lympho_per_l)
+    endoLifespan_d    <- exp(lendo_lympho_lifespan_d)
+    fLymphodepletion  <- exp(lf_lymphodepletion)
 
     # ---- Derived rates (all in /day) ----
     k_tum_div     <- log(2) / tDivTumor_d

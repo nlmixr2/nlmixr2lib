@@ -266,16 +266,16 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
   #   CTROUGH = 0 solve.
   ini({
     # ----- Baseline (estimated from the pediatric data, without the adult prior) -----
-    lrbase <- log(54.9); label("Log typical baseline FVC percent predicted (% predicted)")  # Table 2 row 'Baseline' = 54.9 % (RSE 5.54%); Data S1 $THETA 4 initial (0,54.8049). Section 3.4: Baseline, RUV and IIV on baseline and RUV were estimated independently from the prior
+    lrbase <- log(54.9); label("Log typical baseline FVC percent predicted (%)")  # Table 2 row 'Baseline' = 54.9 % (RSE 5.54%); Data S1 $THETA 4 initial (0,54.8049). Section 3.4: Baseline, RUV and IIV on baseline and RUV were estimated independently from the prior
 
     # ----- Linear placebo disease-progression slope (supported by the adult prior) -----
-    slope_placebo <- -4.74; label("Typical adult annual rate of change in FVC percent predicted under placebo (% predicted/year)")  # Table 2 row 'Slope' = -4.74 %/year (RSE 4.24%), footnote a 'Supported by adult priors'; Data S1 $THETA 1 initial -4.78463, identical to the $THETAP adult prior. The Discussion quotes the adult rate as -4.78%/year
+    slope_placebo <- -4.74; label("Typical adult annual rate of change in FVC percent predicted under placebo; % predicted/year (%/year)")  # Table 2 row 'Slope' = -4.74 %/year (RSE 4.24%), footnote a 'Supported by adult priors'; Data S1 $THETA 1 initial -4.78463, identical to the $THETAP adult prior. The Discussion quotes the adult rate as -4.78%/year
 
     # ----- Pediatric offset on the slope (released from the adult prior) -----
-    e_child_slope_placebo <- 2.28; label("Additive change in the annual rate of change in FVC percent predicted for a pediatric patient (% predicted/year)")  # Table 2 row 'Pediatric change in slope' = 2.28 %/year (RSE 41.2%), footnote b 'Translating into a slope of -2.45FVC%predicted/year for a pediatric patient'; -4.74 + 2.28 = -2.46. Data S1 $THETA 5 initial (-1.00,4.7832,20). Section 3.4: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
+    e_child_slope_placebo <- 2.28; label("Additive change in the annual rate of change in FVC percent predicted for a pediatric patient; % predicted/year (%/year)")  # Table 2 row 'Pediatric change in slope' = 2.28 %/year (RSE 41.2%), footnote b 'Translating into a slope of -2.45FVC%predicted/year for a pediatric patient'; -4.74 + 2.28 = -2.46. Data S1 $THETA 5 initial (-1.00,4.7832,20). Section 3.4: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
 
     # ----- Emax drug effect (supported by the adult prior) -----
-    emax <- 4.17; label("Maximum improvement in the annual rate of change in FVC percent predicted over placebo (% predicted/year)")  # Table 2 row 'Rate of change in FVC %predicted at maximum drug effect (Emax)' = 4.17 %/year (RSE 12.6%), footnote a 'Supported by adult priors'; Data S1 $THETA 2 initial 4.33916, identical to the $THETAP adult prior
+    emax <- 4.17; label("Maximum improvement in the annual rate of change in FVC percent predicted over placebo; % predicted/year (%/year)")  # Table 2 row 'Rate of change in FVC %predicted at maximum drug effect (Emax)' = 4.17 %/year (RSE 12.6%), footnote a 'Supported by adult priors'; Data S1 $THETA 2 initial 4.33916, identical to the $THETAP adult prior
     ec50 <- 8.05; label("Steady-state nintedanib trough concentration producing half the maximum effect on FVC percent predicted (nM)")  # Table 2 row 'EC50' = 8.05 nM (RSE 28.8%), footnote a 'Supported by adult priors'; Data S1 $THETA 3 initial (0,8.2449), essentially the $THETAP adult prior 8.24491. Section 3.4 repeats: The EC50 estimated in the final model was 8.05 nM
 
     # ----- Inter-individual variability -----
@@ -287,7 +287,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
     etaaddSd_fvcpp   ~ 0.219024   # Table 2 row 'IIV RUV' CV = 0.468 (RSE 12.7%, shrinkage 5.48%); 0.468^2 = 0.219024. Data S1 $OMEGA 3 initial 0.223249. Estimated without the adult prior
 
     # ----- Residual unexplained variability -----
-    addSd_fvcpp <- 3.26; label("Typical additive residual SD on FVC percent predicted (% predicted)")  # Table 2 row 'Add. RUV' = 3.26 % (RSE 7.77%, shrinkage 2.16%); Data S1 $SIGMA 2 initial 10.5292, whose square root is 3.24. Estimated without the adult prior
+    addSd_fvcpp <- 3.26; label("Typical additive residual SD on FVC percent predicted (%)")  # Table 2 row 'Add. RUV' = 3.26 % (RSE 7.77%, shrinkage 2.16%); Data S1 $SIGMA 2 initial 10.5292, whose square root is 3.24. Estimated without the adult prior
   })
   model({
     # ----- Individual baseline -----

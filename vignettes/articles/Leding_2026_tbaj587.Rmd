@@ -95,7 +95,7 @@ review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | Absorption input `trin` (Savic gamma density, Stirling `LNFAC`) | n/a | Code S1 `$DES` `DADT(1)`; `LNFAC` defined in `$PK` |
-| `ktr = (nn + 1) / mtt` | n/a | Code S1 `$PK` `KTR = (NN+1)/MTT` |
+| `ktr = (ntr + 1) / mtt` | n/a | Code S1 `$PK` `KTR = (NN+1)/MTT` |
 | `f(depot) <- 0` | n/a | Code S1 `$PK` `F1 = 0` |
 | Parent 3-cmt disposition | n/a | Code S1 `$DES` `DADT(2)`-`DADT(4)`; Figure 2; Results 3.2 |
 | M3 3-cmt disposition | n/a | Code S1 `$DES` `DADT(5)`-`DADT(7)`; Figure 2; Results 3.2 |
@@ -108,7 +108,7 @@ review.
 | `lq` / `lvp` | 31.1 L/h / 1910 L | Table 1 `Q P1,TBAJ-587`, `V P1,TBAJ-587` |
 | `lq2` / `lvp2` | 31.5 L/h / 22 500 L | Table 1 `Q P2,TBAJ-587`, `V P2,TBAJ-587` |
 | `lmtt` | 0.837 h | Table 1 `MTT fasted`, RSE 4.5% |
-| `lnn` | 2.36 | Table 1 `NN`, RSE 8% |
+| `lntr` | 2.36 | Table 1 `NN`, RSE 8% |
 | `e_fed_highfat_fdepot` | 0.688 | Table 1 `Fed state on F fasted`; form from footnote d |
 | `e_dose_cl` | 0.298 | Table 1 `Dose covariate on CL TBAJ-587`; power form from footnote e |
 | `e_dose_ka` | -0.000462 1/mg | Code S1 `$THETA(13)`; Table 1 prints -0.00046 rounded; exponential form from footnote f |
@@ -149,7 +149,7 @@ parameters is their dose and food covariate effects, plus IIV on `fm_m2`.
 The tempting "repair" -- subtracting the formation fluxes from the parent to
 balance mass -- would silently rescale every apparent metabolite parameter in
 Table 1 and is wrong. The parameters are named `fm_m2` / `fm_m3` (rather than
-the `clrat_<metab>` canonical (spelled `f_clform_<metab>` until 2026-09-11) used when a formation arm genuinely sits
+the `clrat_<metab>` canonical used when a formation arm genuinely sits
 *alongside* the elimination arm) precisely because the denominator each one
 divides is the parent's whole clearance; see the `fm_<pathway>` entry in
 `inst/references/parameter-names.md`.
@@ -563,7 +563,8 @@ term_thalf <- function(D) {
   s <- s[!is.na(s$Cc) & s$Cc > 0, ]
   # Fit the slope well after absorption and distribution have died away, so
   # this is the terminal phase and not a washout transient.
-  tl <- s[s$time > 24 * 365 * 1.5, ]
+  # Keep Cc >= 1e-6 * max(Cc) so the fit never reaches the solver-noise tail.
+  tl <- s[s$time > 24 * 365 * 1.5 & s$Cc >= 1e-6 * max(s$Cc), ]
   k <- -stats::coef(stats::lm(log(Cc) ~ time, data = tl))[["time"]]
   log(2) / k / (24 * 30.44)
 }
@@ -689,7 +690,7 @@ metabolites.
 # set.seed() seeds R's RNG, NOT rxode2's -- and rxode2's streams are
 # partitioned per solver thread, so this cohort differs between a 16-thread
 # workstation and a 2-core CI runner. No assertion below depends on the
-# particular draw; see pattern 12 of known-vignette-failure-patterns.md.
+# particular draw.
 set.seed(20260912)
 n_per_arm <- 100L      # well under the 200/arm cap
 
@@ -882,7 +883,7 @@ stopifnot(sum(claims$Status == "Deviation") == 1)
 * **`fixed()` marks only the by-fiat anchors.** `lfdepot`, `lfm_m2` and
   `lfm_m3` are wrapped in `fixed()`; they are the three parameters Table 1
   reports as "1 FIX" with no RSE and no confidence interval. Every other value,
-  including `lnn`, carries an RSE and a SIR interval in Table 1 and so was
+  including `lntr`, carries an RSE and a SIR interval in Table 1 and so was
   estimated. Code S1 marks the whole parent block `FIX` because the final model
   estimated the metabolite sub-models with the parent held at its own final
   estimates -- an estimation-sequence device rather than a structurally fixed

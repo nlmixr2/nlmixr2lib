@@ -16,8 +16,8 @@ Nakashima_2015_valproic_acid <- function() {
     "analysis (Ogusu 2014 Eqs 5-8 and Table 2), so every PK value here is ",
     "fixed rather than estimated. NOTE: Nakashima 2015 restates that PK ",
     "model in its own Eqs 1-2 and disagrees with Ogusu 2014 on all nine ",
-    "constants; the upstream source values are used here per operator ",
-    "ruling -- see the vignette Errata. The paper carries a PLOS ONE ",
+    "constants; the upstream source values are used here by decision of ",
+    "the maintainers -- see the vignette Errata. The paper carries a PLOS ONE ",
     "Expression of Concern on funding-disclosure grounds only (no concern ",
     "about data, methods or results). Age-subgroup companions in ",
     "Nakashima_2015_valproic_acid_le18y (Eq 7) and ",
@@ -39,8 +39,9 @@ Nakashima_2015_valproic_acid <- function() {
     "tobacco-funding policy; the notice raises no concern about the data,",
     "methods or results and is not a retraction).",
     "The fixed PK layer is taken from the upstream population PK analysis:",
-    "Ogusu N, Saruwatari J, Nakashima H, Noai M, Nishimura M, Eshima N,",
-    "Oniki K, Ogata Y, Nakagawa K, Ishitsu T. Impact of the superoxide",
+    "Ogusu N, Saruwatari J, Nakashima H, Noai M, Nishimura M, Deguchi M, Oniki",
+    "K, Yasui-Furukori N, Kaneko S, Ishitsu T, Nakagaswa K. Impact of the",
+    "superoxide",
     "dismutase 2 Val16Ala polymorphism on the relationship between valproic",
     "acid exposure and elevation of gamma-glutamyltransferase in patients",
     "with epilepsy: a population pharmacokinetic-pharmacodynamic analysis.",
@@ -351,7 +352,7 @@ Nakashima_2015_valproic_acid <- function() {
     # restated Vd/F = 110 * (Dose/1000)^1.51 is 110-130 L at this
     # cohort's doses, i.e. about 2.8 L/kg, impossible for valproic acid
     # (V/F about 0.1-0.4 L/kg); Ogusu's 21.4 L is about 0.5 L/kg.
-    # Operator ruling: use the upstream
+    # The maintainers' decision: use the upstream
     # source values and document the misquotation. See vignette Errata.
     # ==================================================================
 
@@ -405,12 +406,12 @@ Nakashima_2015_valproic_acid <- function() {
     # reproduces Table 4 -- see the source-trace note on e_ctrough_logit.
     # ==================================================================
 
-    logit_ref     <- 6.09       ; label("Logit of the probability of an over-50% seizure-frequency reduction at zero trough, for a newborn male with generalized seizures, SCN1A G/G and no concomitant AED (unitless logit)")  # Nakashima 2015 Table 3, Intercept, NONMEM Estimate 6.09 (SE 2.3)
-    e_age_logit   <- 0.98       ; label("Log-odds shift on the logit intercept per YEAR of age (unitless logit)")                     # Nakashima 2015 Table 3, Intercept block, "Age (years)" 0.98 (SE 0.41); the /10 printed in Eq 6 is falsified by Table 4 (see covariateData$AGE notes)
-    e_cbz_logit   <- -1.75      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless logit)")      # Nakashima 2015 Table 3, Intercept block, "CBZ" -1.75 (SE 0.50)
-    e_czp_logit   <- -1.18      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless logit)")         # Nakashima 2015 Table 3, Intercept block, "CZP" -1.18 (SE 0.66)
-    e_snp_scn1a_rs3812718_ga_logit <- -5.87 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless logit)")  # Nakashima 2015 Table 3, Intercept block, "SCN1A G/A genotype" -5.87 (SE 2.53)
-    e_snp_scn1a_rs3812718_aa_logit <- -4.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless logit)")  # Nakashima 2015 Table 3, Intercept block, "SCN1A A/A genotype" -4.88 (SE 2.56)
+    logit_ref     <- 6.09       ; label("Logit of the probability of an over-50% seizure-frequency reduction at zero trough, for a newborn male with generalized seizures, SCN1A G/G and no concomitant AED (unitless)")  # Nakashima 2015 Table 3, Intercept, NONMEM Estimate 6.09 (SE 2.3)
+    e_age_logit   <- 0.98       ; label("Log-odds shift on the logit intercept per YEAR of age (unitless)")                     # Nakashima 2015 Table 3, Intercept block, "Age (years)" 0.98 (SE 0.41); the /10 printed in Eq 6 is falsified by Table 4 (see covariateData$AGE notes)
+    e_cbz_logit   <- -1.75      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless)")      # Nakashima 2015 Table 3, Intercept block, "CBZ" -1.75 (SE 0.50)
+    e_czp_logit   <- -1.18      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless)")         # Nakashima 2015 Table 3, Intercept block, "CZP" -1.18 (SE 0.66)
+    e_snp_scn1a_rs3812718_ga_logit <- -5.87 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Table 3, Intercept block, "SCN1A G/A genotype" -5.87 (SE 2.53)
+    e_snp_scn1a_rs3812718_aa_logit <- -4.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless)")  # Nakashima 2015 Table 3, Intercept block, "SCN1A A/A genotype" -4.88 (SE 2.56)
 
     # The exposure slope. All slope coefficients are PER 100 ug/mL: the
     # trough enters model() as Cc/100. Back-solving the concentration
@@ -419,12 +420,12 @@ Nakashima_2015_valproic_acid <- function() {
     # 1/100 to within the printed rounding, six times independently.
     # Without the /100 the logit would swing by about 1600 over the
     # cohort's observed 11.8-130.1 ug/mL trough range.
-    e_ctrough_logit <- -13.5    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless logit)")  # Nakashima 2015 Table 3, Slope, NONMEM Estimate -13.5 (SE 2.3). Eq 6 prints 13.3; Table 3's -13.5 reproduces all six Table 4 troughs to <= 0.29% where -13.3 gives 3.24%
-    e_partial_slope <- 2.41     ; label("Shift in the trough exposure slope for a partial vs generalized seizure locus (unitless logit per 100 ug/mL)")   # Nakashima 2015 Table 3, Slope block, "Partial seizure" 2.41 (SE 1.12)
-    e_pht_slope     <- -3.62    ; label("Shift in the trough exposure slope with concomitant phenytoin (unitless logit per 100 ug/mL)")                   # Nakashima 2015 Table 3, Slope block, "PHT" -3.62 (SE 1.12)
-    e_tpm_slope     <- -1.73    ; label("Shift in the trough exposure slope with concomitant topiramate (unitless logit per 100 ug/mL)")                  # Nakashima 2015 Table 3, Slope block, "TPM" -1.73 (SE 1.12)
-    e_snp_scn1a_rs3812718_ga_slope <- 10.1  ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G (unitless logit per 100 ug/mL)")   # Nakashima 2015 Table 3, Slope block, "SCN1A G/A genotype" 10.1 (SE 3.17)
-    e_snp_scn1a_rs3812718_aa_slope <- 9.48  ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G (unitless logit per 100 ug/mL)")   # Nakashima 2015 Table 3, Slope block, "SCN1A A/A genotype" 9.48 (SE 3.03)
+    e_ctrough_logit <- -13.5    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless)")  # Nakashima 2015 Table 3, Slope, NONMEM Estimate -13.5 (SE 2.3). Eq 6 prints 13.3; Table 3's -13.5 reproduces all six Table 4 troughs to <= 0.29% where -13.3 gives 3.24%
+    e_partial_slope <- 2.41     ; label("Shift in the trough exposure slope for a partial vs generalized seizure locus; logit scale (1/(100 ug/mL))")   # Nakashima 2015 Table 3, Slope block, "Partial seizure" 2.41 (SE 1.12)
+    e_pht_slope     <- -3.62    ; label("Shift in the trough exposure slope with concomitant phenytoin; logit scale (1/(100 ug/mL))")                   # Nakashima 2015 Table 3, Slope block, "PHT" -3.62 (SE 1.12)
+    e_tpm_slope     <- -1.73    ; label("Shift in the trough exposure slope with concomitant topiramate; logit scale (1/(100 ug/mL))")                  # Nakashima 2015 Table 3, Slope block, "TPM" -1.73 (SE 1.12)
+    e_snp_scn1a_rs3812718_ga_slope <- 10.1  ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G; logit scale (1/(100 ug/mL))")   # Nakashima 2015 Table 3, Slope block, "SCN1A G/A genotype" 10.1 (SE 3.17)
+    e_snp_scn1a_rs3812718_aa_slope <- 9.48  ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G; logit scale (1/(100 ug/mL))")   # Nakashima 2015 Table 3, Slope block, "SCN1A A/A genotype" 9.48 (SE 3.03)
 
     # Between-subject variability on the logit. Eq 4 places the random
     # effect additively on the logit scale (logit(Pr) = Intercept +
@@ -444,7 +445,7 @@ Nakashima_2015_valproic_acid <- function() {
     # Table 2, sigma^2 = 0.0617 proportional, i.e. 24.8% CV) is NOT a
     # parameter of this model -- the PK parameters were fixed into this
     # fit, so the PK residual does not enter the PD likelihood.
-    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability (placeholder; the source likelihood is Bernoulli, so no residual is published)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability; placeholder; the source likelihood is Bernoulli, so no residual is published (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

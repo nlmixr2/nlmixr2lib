@@ -1,12 +1,11 @@
 Wallender_2021_piperaquine_qtc <- function() {
   description <- "Concentration-QTc model for piperaquine in Ugandan children, from Wallender 2021. The Bazett-corrected QT interval is a linear function of the time-varying plasma piperaquine concentration on top of an individual pre-dose baseline: QTcB = baseline * exp(eta) + 0.0463 * Cc, so each 100 ng/mL of piperaquine adds 4.6 msec. Fit simultaneously with the pharmacokinetics on the intensive-PK substudy of 32 children with paired electrocardiograms before dosing and 2 to 3 h after the third daily dihydroartemisinin-piperaquine dose at 32 and 104 weeks of age; age, sex and weight were screened as covariates on the QTc parameters and none was retained. The three-compartment piperaquine population PK model of the same paper is embedded so the QTc prediction is driven by simulated concentration. The authors caution that peak concentrations under the WHO 2015 and proposed age-based regimens exceed those used to build this model, so extrapolation to those regimens overpredicts the risk. Sister model files from the same paper: modellib('Wallender_2021_piperaquine') (population PK) and modellib('Wallender_2021_piperaquine_malaria') (incident-malaria hazard)."
   reference <- paste(
-    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK,",
-    "Opira B, Whalen M, Huang L, Duvalsaint M, Legac J, Kajubi R, Aweeka F,",
-    "Dorsey G, Kamya MR, Rosenthal PJ, Savic RM.",
-    "Identifying an optimal dihydroartemisinin-piperaquine dosing regimen",
-    "for malaria prevention in young Ugandan children.",
-    "Nat Commun. 2021;12(1):6714.",
+    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK, Opira",
+    "B, Whalen M, Huang L, Duvalsaint M, Legac J, Kamya MR, Dorsey G, Aweeka",
+    "F, Rosenthal PJ, Savic RM. Identifying an optimal",
+    "dihydroartemisinin-piperaquine dosing regimen for malaria prevention in",
+    "young Ugandan children. Nat Commun. 2021;12(1):6714.",
     "doi:10.1038/s41467-021-27051-8. PMC8602248.",
     "Open Access under CC BY 4.0.",
     "The QTc parameters are in Supplementary Table 2 of",
@@ -39,10 +38,10 @@ Wallender_2021_piperaquine_qtc <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches QTcB only through piperaquine exposure. This is the mechanism behind Supplementary Figure 6, where predicted maximum QTcB differs between malnourished and better-nourished children.",
+      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches QTcB only through piperaquine exposure. This is the mechanism behind Supplementary Figure 6, where predicted maximum QTcB differs between malnourished and better-nourished children. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(
@@ -118,7 +117,7 @@ Wallender_2021_piperaquine_qtc <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -175,9 +174,9 @@ Wallender_2021_piperaquine_qtc <- function() {
     # The tabulated .0463 is therefore used directly against a
     # concentration in ng/mL.
     # ==================================================================
-    le0_qtc <- log(410) ; label("Pre-dose Bazett-corrected QT interval (msec)")                                        # Supplementary Table 2 Pre-drug QTcB = 410 msec (0.5% RSE)
+    le0_qtc <- log(410) ; label("Pre-dose Bazett-corrected QT interval (ms)")                                        # Supplementary Table 2 Pre-drug QTcB = 410 msec (0.5% RSE)
 
-    e_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (msec per ng/mL)")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
+    e_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (ms/(ng/mL))")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
 
     # Supplementary Table 2 interindividual variability on the pre-drug
     # QTcB of 1.4% (41% RSE); log(0.014^2 + 1) = 0.000196
@@ -189,14 +188,14 @@ Wallender_2021_piperaquine_qtc <- function() {
     # simulation; it is NOT from the source and must not be read as a
     # published estimate. See the vignette Assumptions and deviations
     # section.
-    addSd <- fixed(1) ; label("Additive residual standard deviation on QTcB (msec); not paper-derived")
+    addSd <- fixed(1) ; label("Additive residual standard deviation on QTcB; not paper-derived (ms)")
   })
 
   model({
     # ---- embedded PK ------------------------------------------------
     allom_cl <- (WT / 8.6)^e_wt_cl
     allom_v  <- (WT / 8.6)^e_wt_vc
-    mat_cl  <- PAGE / (PAGE + exp(ltm50_cl))
+    mat_cl  <- PAGE / (PAGE + exp(ltmat50))
 
     iov_fdepot <-
       (OCC ==  1) * etaiov_fdepot_1  + (OCC ==  2) * etaiov_fdepot_2  +

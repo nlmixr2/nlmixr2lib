@@ -19,7 +19,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Zou P, Zheng N, Yu Y, Yu S, Sun W, McEachern D, Yang Y, Yu LX, Wang S, Sun D. Preclinical pharmacokinetics of MI-219, a novel human double minute 2 (HDM2) inhibitor and prediction of human pharmacokinetics. *J Pharm Pharm Sci.* 2012;15(2):265-280.
+* Citation: Zou P, Zheng N, Yu Y, Yu S, Sun W, McEachem D, Yang Y, Yu LX, Wang
+  S, Sun D. Preclinical pharmacokinetics of MI-219, a novel human double minute
+  2 (HDM2) inhibitor and prediction of human pharmacokinetics. *J Pharm Pharm
+  Sci*. 2012;15(2):265-280. doi:10.18433/j34s4n.
 * Article: <https://doi.org/10.18433/j34s4n>
 
 MI-219 is a small-molecule inhibitor of the human double minute 2 (HDM2) / p53 interaction in development for p53-wild-type cancer therapy. Zou et al. characterised single-dose IV plasma PK in CD-1 mice (10 mg/kg, n = 33), Sprague-Dawley rats (5 mg/kg, n = 3), beagle dogs (2 mg/kg, n = 3), and cynomolgus monkeys (10 mg/kg, n = 6), then predicted human PK with several scaling approaches (simple allometry, multi-exponential allometry, two-term power equation, single-species scaling, fu-corrected intercept, IVIVE, Oie-Tozer, Dedrick plots, Wajima normalisation, and NONMEM-based joint interspecies allometric scaling). The packaged model corresponds to the **NONMEM-based interspecies allometric scaling** prediction (Zou 2012 Table 5, NONMEM column, and Figure 7), which is described in the Methods (page 270) as a two-compartment model with linear elimination from the central compartment and body-weight allometry `P = PTV * WT^b` applied to every PK parameter, fit jointly to rat, dog, and monkey plasma concentration profiles. Mouse data were collected but excluded from the joint NONMEM fit because the mouse profile was not superimposable on the other species under Wajima or Dedrick normalisation (Zou 2012 Results, page 274).
@@ -46,7 +49,7 @@ The fit population is rats (n = 3, 5 mg/kg IV, 195 +/- 15 g), beagle dogs (n = 3
 | `lvc` = log(14.10) for 70 kg | 14.10 L | derived from `Vc = Dose / (A + B)` with Dose = 350 mg |
 | `lq`  = log(22.32) for 70 kg | 22.32 L/h | derived from `Q  = k12 * Vc`, with `k12 = alpha + beta - k10 - k21` |
 | `lvp` = log(44.96) for 70 kg | 44.96 L | derived from `Vp = Q / k21`, with `k21 = (A*beta + B*alpha)/(A+B)` |
-| Per-species PTV and exponent b for joint NONMEM fit | -- | Zou 2012 Table S1 of supplement (not on disk for this extraction) |
+| Per-species PTV and exponent b for joint NONMEM fit | -- | Zou 2012 Table S1 of supplement (not available when this model was built) |
 
 # Virtual cohort
 
@@ -144,8 +147,8 @@ Any differences are at the percent level and are driven by the closed-form deriv
 
 # Assumptions and deviations
 
-- **No IIV, no residual error.** Zou 2012 reports the NONMEM-derived predicted human PK as a typical-value projection; the per-species Omega (IIV) and Sigma (residual variability) estimates from the joint NONMEM fit are reported only in Zou 2012 Table S1 of the supplement, which is not on disk for this extraction. The packaged model is a structural typical-value forward prediction. Downstream users wanting between-subject variability must add their own IIV.
+- **No IIV, no residual error.** Zou 2012 reports the NONMEM-derived predicted human PK as a typical-value projection; the per-species Omega (IIV) and Sigma (residual variability) estimates from the joint NONMEM fit are reported only in Zou 2012 Table S1 of the supplement, which was not available when this model was built. The packaged model is a structural typical-value forward prediction. Downstream users wanting between-subject variability must add their own IIV.
 - **Predicted human, not fit human.** Zou 2012 did not dose human subjects. The encoded parameters are the projection from a joint NONMEM allometric fit to rat, dog, and monkey IV PK; they are not anchored to human plasma observations.
 - **Mouse data excluded from the joint NONMEM fit.** Zou 2012 (Results, page 274) found that the mouse plasma profile was not superimposable on the rat / dog / monkey curves under Wajima or Dedrick normalisation, attributing the misalignment to non-hepatic clearance in the mouse (blood clearance exceeded hepatic blood flow in CD-1 mice). The NONMEM fit therefore used rats, dogs, and monkeys only; the mouse table-3 NCA parameters are not represented in this model.
-- **70 kg reference body weight, no body-weight covariate.** Zou 2012 reports CL and Vdss in per-kg units (Table 5) and projected human PK at 70 kg in Figure 7. The packaged model encodes the structural parameters at the 70 kg projection target. The body-weight exponent `b` from the joint NONMEM fit `P = PTV * WT^b` is reported per parameter in Zou 2012 Table S1 of the supplement (not on disk for this extraction); no body-weight covariate is therefore exposed in `model()`. Simulations at body weights other than 70 kg require external scaling.
+- **70 kg reference body weight, no body-weight covariate.** Zou 2012 reports CL and Vdss in per-kg units (Table 5) and projected human PK at 70 kg in Figure 7. The packaged model encodes the structural parameters at the 70 kg projection target. The body-weight exponent `b` from the joint NONMEM fit `P = PTV * WT^b` is reported per parameter in Zou 2012 Table S1 of the supplement (not available when this model was built); no body-weight covariate is therefore exposed in `model()`. Simulations at body weights other than 70 kg require external scaling.
 - **Closed-form derivation of micro-parameters.** The paper reports the predicted human two-compartment model in macroconstant form (alpha, beta, A, B at 5 mg/kg) together with the marginal point estimates CL and Vdss. The microconstants encoded in `ini()` (`lcl`, `lvc`, `lq`, `lvp`) are derived deterministically from the macroconstants and the 350 mg dose used for the Figure 7 projection; the algebraic identities are documented in the model file. Derived CL = 12.98 L/h and Vss = 59.06 L round to Table 5's reported 0.186 L/h/kg * 70 kg = 13.02 L/h and 0.843 L/kg * 70 kg = 59.01 L within rounding error.

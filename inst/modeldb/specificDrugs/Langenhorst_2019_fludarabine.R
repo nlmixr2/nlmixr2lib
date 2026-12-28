@@ -66,7 +66,7 @@ Langenhorst_2019_fludarabine <- function() {
     # converted to L/h so that Slope_pop is unitless. Reference
     # weight is 70 kg; reference eGFR for the equation is 0 (the
     # non-renal component is what remains when eGFR = 0).
-    lcl_nonren <- log(3.2) ; label("Non-renal clearance at 70 kg reference (L/h)")               # Langenhorst 2019 Table 2 Cl_70kg,non-renal = 3.2 L/h (95% CI 1.6-4.9, RSE 20%; bootstrap median 3.2)
+    lcl_nonrenal <- log(3.2) ; label("Non-renal clearance at 70 kg reference (L/h)")               # Langenhorst 2019 Table 2 Cl_70kg,non-renal = 3.2 L/h (95% CI 1.6-4.9, RSE 20%; bootstrap median 3.2)
     lvc        <- log(39)  ; label("Central volume V1 at 70 kg reference (L)")                    # Langenhorst 2019 Table 2 V1,70kg = 39 L (95% CI 33-45; bootstrap median 39)
     lvp        <- log(20)  ; label("First peripheral volume V2 at 70 kg reference (L)")           # Langenhorst 2019 Table 2 V2,70kg = 20 L (95% CI 17-24; bootstrap median 21)
     lvp2       <- log(50)  ; label("Second peripheral volume V3 at 70 kg reference (L)")          # Langenhorst 2019 Table 2 V3,70kg = 50 L (95% CI 41-58; bootstrap median 51)
@@ -79,7 +79,7 @@ Langenhorst_2019_fludarabine <- function() {
     # converted from CRCL (mL/min/1.73 m^2) to L/h inside model() by
     # * 60/1000 before multiplication so the coefficient stays as
     # reported.
-    e_crcl_cl <- 0.78 ; label("CRCL slope on CL (unitless; multiplied by CRCL converted to L/h)") # Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%; bootstrap median 0.79)
+    e_crcl_cl <- 0.78 ; label("CRCL slope on CL; multiplied by CRCL converted to L/h (unitless)") # Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%; bootstrap median 0.79)
 
     # Inter-individual variability. Langenhorst 2019 Section 3.2:
     # "the random effects on volume (V1, V2, V3) and clearances (CL,
@@ -90,9 +90,9 @@ Langenhorst_2019_fludarabine <- function() {
     # (perfect correlation, matching the paper's coding). Log-normal
     # IIV: omega^2 = log(CV^2 + 1).
     #   CL/Q2/Q3 group: 23% CV -> omega^2 = log(0.23^2 + 1) = 0.05155
-    #   V1/V2/V3 group: 48% CV -> omega^2 = log(0.48^2 + 1) = 0.20735
+    #   V1/V2/V3 group: 48% CV -> omega^2 = log(0.48^2 + 1) = 0.20734
     etalcl ~ 0.05155  # Langenhorst 2019 Table 2 IIV CL/Q2/Q3 = 23% CV (95% CI 15-31%, shrinkage 7%); shared across CL, Q2, Q3
-    etalvc ~ 0.20735  # Langenhorst 2019 Table 2 IIV V1/V2/V3 = 48% CV (95% CI 36-60%, shrinkage 15%); shared across V1, V2, V3
+    etalvc ~ log(1 + 0.48^2)  # Langenhorst 2019 Table 2 IIV V1/V2/V3 = 48% CV (95% CI 36-60%, shrinkage 15%); shared across V1, V2, V3
 
     # Residual error. Proportional model on the linear concentration
     # scale (mg/L). Langenhorst 2019 Table 2: 6.3% CV.
@@ -117,7 +117,7 @@ Langenhorst_2019_fludarabine <- function() {
     # and 1.0, respectively, and did not result in a relevant
     # improvement in model fit" so the fixed exponents were kept
     # (Section 3.3, paragraph after Eq. 7).
-    cl  <- (exp(lcl_nonren) + egfr_lh * e_crcl_cl) * (WT / 70)^0.75 * exp(etalcl)
+    cl  <- (exp(lcl_nonrenal) + egfr_lh * e_crcl_cl) * (WT / 70)^0.75 * exp(etalcl)
     q   <- exp(lq)  * (WT / 70)^0.75 * exp(etalcl)
     q2  <- exp(lq2) * (WT / 70)^0.75 * exp(etalcl)
 

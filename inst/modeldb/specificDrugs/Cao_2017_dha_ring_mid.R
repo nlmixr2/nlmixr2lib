@@ -86,7 +86,7 @@ Cao_2017_dha_ring_mid <- function() {
     # Stage-specific NLME estimates -- MID RING stage (Cao 2017 Table 1).
     # =====================================================================
 
-    lambda <- fixed(0.3729)
+    k_stress_accumulation <- fixed(0.3729)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Mid-ring stage: lambda = 0.3729 /h
     # (SE 0.1406; model-based 95% CI 0.0974-0.6485). Half-life of the
@@ -114,17 +114,17 @@ Cao_2017_dha_ring_mid <- function() {
     # exposure -- Fig 3 mid-ring panel.
 
     hill <- fixed(1.7892)
-    label("Hill coefficient (paper symbol gamma; unitless; across stages)")
+    label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: fixed at 1.7892, the stage-pooled mean
     # of the four individually-estimated gamma values from Table S1.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: C* = 0.1 nM; S follows eq 6 only when DHA
     # concentration C >= 0.1 nM; S resets to zero when C < 0.1 nM.
 
     kdrug_pulse <- fixed(log(2) / 8)
-    label("DHA elimination rate during a drug pulse (1/h); default in vitro t1/2 = 8 h")
+    label("DHA elimination rate during a drug pulse; default in vitro t1/2 = 8 h (1/h)")
     # Cao 2017 page 5: in vitro DHA half-life ~8 h (reference 21).
     # Override to log(2)/0.9 ~ 0.770 /h for in vivo simulation (eq 18).
 
@@ -135,7 +135,7 @@ Cao_2017_dha_ring_mid <- function() {
     # vs the 1-6 h in vitro and 24 h in vivo timescales of interest.
 
     tend_pulse <- fixed(6)
-    label("End time of in vitro DHA pulse (h); user-overridable")
+    label("End time of in vitro DHA pulse; user-overridable (h)")
     # Klonis 2013 (Cao 2017 reference 7) tested pulses of 1, 2, 4, 6 h.
     # For in vivo simulation set tend_pulse to a value larger than the
     # simulation horizon so wash-out is never triggered and central
@@ -161,10 +161,10 @@ Cao_2017_dha_ring_mid <- function() {
     # =====================================================================
     # 2. Dynamic stress (paper eq 6 + Fig 6 legend reset specification).
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (same numerical-noise floor used on central).
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

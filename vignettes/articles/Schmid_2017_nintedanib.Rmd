@@ -92,10 +92,10 @@ them in one place.
 | `e_ecog_fdepot_bibf` (ECOG >= 1 on F2) | 1.16                        | Online Resource Table S5, theta_ECOG = 1.16 |
 | `e_studyphii_ka_bibf` (NSCLC PhII + IPF PhII on ka2) | 0.756   | Online Resource Table S5, theta_Trial (ka2) = 0.756 |
 | `e_nonaden_ka_bibf` (non-adenocarcinoma NSCLC on ka2) | 1.36   | Online Resource Table S5, theta_NSCLC_histology = 1.36 |
-| `etalfdepot` (IIV F1)                 | 0.2150 (omega^2; CV 49.1%)   | Table 3, IIV in F1 = 49.1% CV; log(1 + 0.491^2) |
-| `etalka` (IIV ka, Phase II only)      | 0.0999 (omega^2; CV 32.4%)   | Table 3, IIV in ka Phase II = 32.4% CV; log(1 + 0.324^2). See Errata. |
-| `etalvc` (IIV V2)                     | 0.8634 (omega^2; CV 119%)    | Table 3, IIV in V2/F = 119% CV; log(1 + 1.19^2) |
-| `etalfdepot_bibf` (IIV F2)            | 0.2805 (omega^2; CV 56.7%)   | Online Resource Table S5, IIV in F2 = 56.7% CV; log(1 + 0.567^2) |
+| `etalfdepot` (IIV F1)                 | 0.2160 (omega^2; CV 49.1%)   | Table 3, IIV in F1 = 49.1% CV; log(1 + 0.491^2) |
+| `etalka` (IIV ka, Phase II only)      | 0.0998 (omega^2; CV 32.4%)   | Table 3, IIV in ka Phase II = 32.4% CV; log(1 + 0.324^2). See Errata. |
+| `etalvc` (IIV V2)                     | 0.8822 (omega^2; CV 119%)    | Table 3, IIV in V2/F = 119% CV; log(1 + 1.19^2) |
+| `etalfdepot_bibf` (IIV F2)            | 0.2788 (omega^2; CV 56.7%)   | Online Resource Table S5, IIV in F2 = 56.7% CV; log(1 + 0.567^2) |
 | `expSd` (nintedanib residual)         | 0.526 (SD on log scale)      | Table 3, additive SD on log scale = 0.526 |
 | `expSd_bibf` (BIBF 1202 residual)     | 0.546 (SD on log scale)      | Online Resource Table S5, additive SD on log scale = 0.546 |
 | Equation: `d/dt(depot) = -ka * depot` | n/a                          | Schmid 2017 Methods, Table 3 footer (one-compartment first-order absorption with lag) |
@@ -170,15 +170,15 @@ make_doses <- function(id) {
 }
 
 make_obs <- function(id) {
-  # Multi-output: one observation row per analyte. rxode2 maps the
-  # observable name to its DVID slot (Cc -> dvid 1, Cc_bibf -> dvid 2);
-  # both outputs are computed simultaneously at every solve step so the
+  # Multi-output: one observation row per analyte, on the analyte's ODE
+  # state with its endpoint index (Cc: central, dvid 1; Cc_bibf:
+  # central_bibf, dvid 2); both outputs are computed simultaneously at every solve step so the
   # rxSolve output frame carries Cc and Cc_bibf as separate columns.
   bind_rows(
     tibble(id = id, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc"),
+           amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L),
     tibble(id = id, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc_bibf")
+           amt = NA_real_, evid = 0L, cmt = "central_bibf", dvid = 2L)
   )
 }
 
@@ -406,7 +406,7 @@ make_typical_events <- function(cov_overrides = list()) {
     tibble(id = 1L, time = seq(0, by = dose_int, length.out = n_doses),
            amt = dose_amt, evid = 1L, cmt = "depot_bibf"),
     tibble(id = 1L, time = (ss_day - 1) * 24 + obs_times,
-           amt = NA_real_, evid = 0L, cmt = "Cc")
+           amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   ) |>
     arrange(time, evid) |>
     bind_cols(c1[rep(1L, length.out = NULL), setdiff(names(c1), c("id", "time", "amt", "evid", "cmt"))])
@@ -502,13 +502,13 @@ in this block).
   encoded with the `RACE_INDIAN` single-subgroup indicator together with a
   derived `race_asian_nonind` flag computed in `model()` as
   `RACE_ASIAN * (1 - RACE_INDIAN)`. The two new race canonicals
-  (`RACE_IND_CHI_TWN`, `RACE_KOREAN`) were ratified by the operator on
-  sidecar 2026-06-21 (request-002, option B); `RACE_INDIAN` was added in the
-  same extraction as a natural analogue of `RACE_KOREAN` for the BIBF 1202
-  Indian-alone effect (the BIBF 1202 covariate was not part of the original
-  Q1 prompt because the supplement containing Table S5 was not yet on disk
-  when sidecar-002 was filed; the supplement was acquired during the current
-  extraction run from <https://static-content.springer.com/esm/art%3A10.1007%2Fs00280-017-3452-0/MediaObjects/280_2017_3452_MOESM1_ESM.docx>).
+  (`RACE_IND_CHI_TWN`, `RACE_KOREAN`) were ratified by the maintainers on
+  2026-06-21; `RACE_INDIAN` was added in the same extraction as a natural
+  analogue of `RACE_KOREAN` for the BIBF 1202 Indian-alone effect (the
+  BIBF 1202 covariate was not part of the original ratification
+  because the supplement containing Table S5 was not yet available at
+  that time; the supplement was obtained during this extraction
+  from <https://static-content.springer.com/esm/art%3A10.1007%2Fs00280-017-3452-0/MediaObjects/280_2017_3452_MOESM1_ESM.docx>).
 - **ECOG performance status for IPF patients is encoded as
   `ECOG_GE1 = 0`.** Schmid 2017 Table 2 reports ECOG as "Missing (due to IPF
   indication) 342 (28.7%)" -- the IPF cohort was not scored on the
@@ -547,9 +547,10 @@ in this block).
   volunteer IV nintedanib study (Schmid 2017 Online Resource Table S4, citing
   Dallinger et al. 2016 J Clin Pharmacol 56(11):1387-1394
   [doi:10.1002/jcph.752]).** The current paper used this value as a fixed
-  input to the BIBF 1202 model and did not re-estimate it. Per the skill's
-  non-paper-provenance rule, the in-file `ini()` comment for `lffm`
-  explicitly cites Online Resource Table S4 as the source.
+  input to the BIBF 1202 model and did not re-estimate it. Following the
+  package's convention of recording a carried-over value's provenance
+  inline, the in-file `ini()` comment for `lffm` explicitly cites Online
+  Resource Table S4 as the source.
 - **`V3/V2 = 0.0185` is fixed from rat IV data (Schmid 2017 ref [14]).**
   The paper notes "the ratio of V3/F-V2/F was fixed based on information
   observed in rats" without restating the rat-study citation in the main text;
@@ -564,12 +565,12 @@ in this block).
 
 # Errata
 
-- The on-disk PDF is named `Schmid_2018_Population_pharmacokinetics_of_nintedani_b579d1.pdf`
-  but the paper itself has a 2017 acceptance date and CC-BY 2017 copyright
+- The paper's journal issue is dated 2018 (Cancer Chemother Pharmacol
+  81(1):89-101, January 2018), but the paper itself has a 2017 acceptance date and CC-BY 2017 copyright
   ("Received: 20 June 2017 / Accepted: 10 October 2017 / Published online:
   8 November 2017 The Author(s) 2017"). The packaged model file is named
-  `Schmid_2017_nintedanib.R` per the skill convention (acceptance year) and
-  per the operator's sidecar-001 decision (response-001 option A, 2026-05-30).
+  `Schmid_2017_nintedanib.R` per the package's naming convention
+  (acceptance year) and per a maintainer decision of 2026-05-30.
 - The "Indian / Chinese / Taiwanese" ethnic-origin composite on nintedanib F1
   (Schmid 2017 Table 3) and the "Indian alone" composite on BIBF 1202 F2
   (Online Resource Table S5) are paper-specific groupings with no obvious

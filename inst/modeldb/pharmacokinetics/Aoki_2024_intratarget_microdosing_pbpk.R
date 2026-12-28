@@ -46,8 +46,8 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     "The structure originates with Koyama S, Toshimoto K, Lee W, Aoki Y,",
     "Sugiyama Y. Revisiting nonlinear bosentan pharmacokinetics by",
     "physiologically based pharmacokinetic modeling. Drug Metab Dispos.",
-    "2021;49(4):298-304. doi:10.1124/dmd.120.000023 (not open access; not on",
-    "disk -- but it is not needed here, because Aoki 2024 publishes the",
+    "2021;49(4):298-304. doi:10.1124/dmd.120.000023 (not open access, and",
+    "not needed here, because Aoki 2024 publishes the",
     "complete ODE system and every parameter value in its own supplement).",
     sep = " "
   )
@@ -71,6 +71,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
     "auc_central",
     "auc_int_tumor"
   )
+  paper_specific_parameters <- c("wt")
 
   # Time in hours. The published code works in molar units throughout: the
   # tissue states hold concentrations in umol/L (micromolar) and the
@@ -79,6 +80,7 @@ Aoki_2024_intratarget_microdosing_pbpk <- function() {
   # between its microgram dose caps and umol (Table 2, "Molar mass ...
   # Fixed ... 400"), so 100 ug = 100 / 400 = 0.25 umol.
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("central", "is_tumor")
 
   # No covariates. Every physiological volume and blood flow is a fixed
   # function of body weight (Table 1) and the paper assumes a single body

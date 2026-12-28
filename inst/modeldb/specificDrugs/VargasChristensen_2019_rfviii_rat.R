@@ -67,7 +67,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
         "(300 g = 0.3 kg; Methods) is assumed here as the WT/0.3 kg",
         "reference, so the typical CL value of 0.0287 L/h corresponds",
         "to a 0.3 kg rat. Cohort weight range 200-550 g (Methods).",
-        "The NONMEM code in Data S1 (not on disk) would nail down the",
+        "The NONMEM code in Data S1 (not available when this model was built) would nail down the",
         "reference; if it differs, simulated CL scales by",
         "(0.3 kg / actual_ref_kg)^0.75."
       ),
@@ -108,8 +108,8 @@ VargasChristensen_2019_rfviii_rat <- function() {
       "reported human endogenous VWF (~40 nmol/L); the paper attributes",
       "the discrepancy to the use of a human VWF preparation as",
       "calibrator in a rat assay (Discussion). All parameter estimates",
-      "come from Table 1; the NONMEM code lives in Data S1 (not on",
-      "disk)."
+      "come from Table 1; the NONMEM code lives in Data S1 (not available",
+      "when this model was built)."
     )
   )
 
@@ -135,7 +135,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # VWF turnover parameters. R0 is the baseline VWF concentration; kdeg is
     # the first-order degradation rate of unbound VWF; ksyn is derived from
     # the steady-state balance ksyn = kdeg * R0 (Methods).
-    lrbase <- log(11.5);  label("Baseline total VWF concentration R0 (nmol/L)")           # Table 1: R0   = 11.5  nmol/L
+    lrbase_target <- log(11.5);  label("Baseline total VWF concentration R0 (nmol/L)")           # Table 1: R0   = 11.5  nmol/L
     lkdeg  <- log(0.031); label("Free-VWF first-order degradation rate constant kdeg (1/h)") # Table 1: kdeg = 0.031 1/h
 
     # rFVIII:VWF complex apparent elimination rate constant is a
@@ -153,7 +153,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Allometric CL exponent held fixed at the theory-based 0.75. Reference
     # weight = 0.3 kg (median of the reported cohort) applied in model()
     # below.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
 
     # 4-parametric logistic mapping rFVIII:VWF complex plasma concentration
     # to the observed LOCI signal (Equation for LOCI signal in Methods;
@@ -163,8 +163,8 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # base_cps is the plateau at zero complex; max_cps is the plateau at
     # saturating complex; cps50 is the complex conc at half-max; gamma is
     # the Hill / slope factor.
-    lbase_cps <- log(298);    label("Baseline LOCI signal at zero rFVIII:VWF complex, base_cps (cps)")             # Table 1: base_cps = 298 cps
-    lmax_cps  <- log(127000); label("Maximal LOCI signal at saturating rFVIII:VWF complex, max_cps (cps)")         # Table 1: max_cps  = 127000 cps
+    lrbase_cps <- log(298);    label("Baseline LOCI signal at zero rFVIII:VWF complex, base_cps; cps (count/s)")             # Table 1: base_cps = 298 cps
+    lmax_cps  <- log(127000); label("Maximal LOCI signal at saturating rFVIII:VWF complex, max_cps; cps (count/s)")         # Table 1: max_cps  = 127000 cps
     lcps50    <- log(0.228);  label("rFVIII:VWF complex conc. at half-maximal LOCI signal cps50 (nmol/L)")         # Table 1: cps50    = 0.228 nmol/L
     lhill_cps <- log(2.24);   label("Hill coefficient of the LOCI 4-PL signal function, gamma (unitless)")         # Table 1: gamma    = 2.24
 
@@ -175,7 +175,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     #   R0         IIV 25.6% CV -> omega^2 = log(1 + 0.256^2) = 0.063478
     #   Vmax,comp  IIV 36.3% CV -> omega^2 = log(1 + 0.363^2) = 0.123782
     etalcl        ~ 0.282198   # Table 1: IIV CL        = 57.1% CV
-    etalrbase     ~ 0.063478   # Table 1: IIV R0        = 25.6% CV
+    etalrbase_target     ~ 0.063478   # Table 1: IIV R0        = 25.6% CV
     etalvmax_comp ~ 0.123782   # Table 1: IIV Vmax,comp = 36.3% CV
 
     # Proportional residual error per output. Table 1 reports each error as
@@ -198,16 +198,16 @@ VargasChristensen_2019_rfviii_rat <- function() {
 
     # QSS binding + VWF turnover (steady-state derivation ksyn = kdeg * R0).
     kss       <- exp(lkss)
-    rbase     <- exp(lrbase + etalrbase)
+    rbase_target     <- exp(lrbase_target + etalrbase_target)
     kdeg      <- exp(lkdeg)
-    ksyn      <- kdeg * rbase
+    ksyn      <- kdeg * rbase_target
 
     # rFVIII:VWF complex Michaelis-Menten elimination parameters.
     vmax_comp <- exp(lvmax_comp + etalvmax_comp)
     km_comp   <- exp(lkm_comp)
 
     # 4-PL LOCI-signal parameters.
-    base_cps  <- exp(lbase_cps)
+    rbase_cps  <- exp(lrbase_cps)
     max_cps   <- exp(lmax_cps)
     cps50     <- exp(lcps50)
     hill_cps  <- exp(lhill_cps)
@@ -220,7 +220,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     #                   (unbound + bound as complex); state IS a concentration
     #                   per the Gibiansky et al. 2008 QSS-TMDD convention.
     # Baseline VWF total = R0 concentration (no drug, no complex).
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # QSS algebra (Mager & Krzyzanski 2005 / Gibiansky et al. 2008 Eq. 7).
     ctot     <- central / vc
@@ -254,8 +254,12 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # rFVIII:VWF complex LOCI signal (cps) via the 4-parametric logistic;
     # no absolute complex concentration is measured because no rat VWF-FVIII
     # calibrator was available (Methods / Discussion).
-    lociComplex <- base_cps + (max_cps - base_cps) *
-                   complex ^ hill_cps / (cps50 ^ hill_cps + complex ^ hill_cps)
+    # max(complex, 0): past washout, cancellation in the QSS root and
+    # integration noise can take complex slightly negative, where the
+    # non-integer Hill power is NaN.
+    complex_pos <- max(complex, 0)
+    lociComplex <- rbase_cps + (max_cps - rbase_cps) *
+                   complex_pos ^ hill_cps / (cps50 ^ hill_cps + complex_pos ^ hill_cps)
 
     # Residual error (all proportional, per Table 1).
     Cc          ~ prop(propSd)

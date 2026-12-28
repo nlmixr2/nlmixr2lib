@@ -19,9 +19,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Zhang J, Hao Y, Liu L, et al. Population Pharmacodynamic
-  Analyses of Human Anti-Rabies Virus Monoclonal Antibody (Ormutivimab) in
-  Healthy Adult Subjects. *Vaccines (Basel)* 2022;10(8):1218.
+* Citation: Zhang J, Shi N, Li G, Li L, Bai Y, Yang L, Zhao W, Gao J, Wei J,
+  Zhao W, Zhai L, Huo P, Ren L, Yu L, Li Y. Population Pharmacodynamic Analyses
+  of Human Anti-Rabies Virus Monoclonal Antibody (Ormutivimab) in Healthy Adult
+  Subjects. *Vaccines (Basel)*. 2022;10(8):1218. doi:10.3390/vaccines10081218.
 * Article: <https://doi.org/10.3390/vaccines10081218> (PMID 36016106; open
   access; CC BY 4.0)
 
@@ -70,8 +71,8 @@ combined with the vaccine-induced Emax component (`Y2`) to give the final
 `E = Y1 + Y2` model fitted to the drug+vaccine arms of phase IIb. The
 present nlmixr2lib model file packages only the `Y2` Emax overlay because
 the seven structural `Y1` PK constants (Ka, V1, V2, K10, K12, K21, C0) are
-not reported anywhere on disk; see the Assumptions and deviations section
-below.
+not reported anywhere in the sources available when this model was built; see
+the Assumptions and deviations section below.
 
 The same population metadata is available programmatically via
 `readModelDb("Zhang_2022_ormutivimab")$population`.
@@ -93,8 +94,8 @@ collects the origin of every published value used in the model file.
 | `theta2` (ET50 shift for rHRIG)  | -3.8 days    | Zhang 2022 Table 3 (theta2; RSE 19.1%) |
 | `gamma`                          | 7.66         | Zhang 2022 Table 3 (Gamma; RSE 22.6%) |
 | `E0`                             | -3.19        | Zhang 2022 Table 3 (E0; RSE 16.9%) |
-| IIV `omega(Emax)` 9.0%           | omega^2 = 0.008068 | Zhang 2022 Table 3 (omega(Emax) %; RSE 16.8%); converted via omega^2 = log(CV^2 + 1) |
-| IIV `omega(gamma)` 56.1%         | omega^2 = 0.273690 | Zhang 2022 Table 3 (omega(Gamma) %; RSE 22.7%); converted via omega^2 = log(CV^2 + 1) |
+| IIV `omega(Emax)` 9.0%           | omega^2 = 0.008067 | Zhang 2022 Table 3 (omega(Emax) %; RSE 16.8%); converted via omega^2 = log(CV^2 + 1) |
+| IIV `omega(gamma)` 56.1%         | omega^2 = 0.273624 | Zhang 2022 Table 3 (omega(Gamma) %; RSE 22.7%); converted via omega^2 = log(CV^2 + 1) |
 | Residual error `addSd` (additive)        | 0.245 IU/mL  | Zhang 2022 Table 3 (sigma(additive); RSE 3.8%) |
 | Residual error `propSd` (proportional)   | 0.094 (fraction) | Zhang 2022 Table 3 (sigma(proportional) %; RSE 53.9%) |
 | Residual error combined form `Y_obs = Y_pred * (1 + eps1) + eps2` | - | Zhang 2022 Eq. 4 (Methods section 2.5) |
@@ -226,7 +227,7 @@ published Table 3 values:
 
 ```{r asymptote}
 lEmax            <- log(3.6)
-lET50            <- log(10.5)
+let50            <- log(10.5)
 e_drug_ormu_Emax <-  0.143
 e_drug_ormu_ET50 <- -3.8
 lgamma           <- log(7.66)
@@ -234,7 +235,7 @@ E0               <- -3.19
 
 emax_hrig <- exp(lEmax)
 emax_ormu <- emax_hrig + e_drug_ormu_Emax
-et50_hrig <- exp(lET50)
+et50_hrig <- exp(let50)
 et50_ormu <- et50_hrig + e_drug_ormu_ET50
 gamma     <- exp(lgamma)
 
@@ -340,18 +341,19 @@ Figures 2 / 8 of the source are the load-bearing checks.
   `K12` / `K21` (inter-compartmental rate constants), and `C0` (drug-free
   baseline). **None of these seven values is reported in the paper text,
   the published tables (Table 1, Table 2, Table 3), figure captions, or any
-  supplement on disk.** Per the extraction skill's missing-parameter rule
-  ("never substitute training-data values"), the packaged model omits the
-  `Y1` overlay entirely and ships only the fully-parameterised `Y2` Emax
-  layer. This means the model's absolute predicted RVNA at early times
+  supplement available when this model was built.** Per the package's
+  missing-parameter rule ("never substitute values from outside the cited sources"), the
+  packaged model omits the `Y1` overlay entirely and ships only the
+  fully-parameterised `Y2` Emax layer. This means the model's absolute
+  predicted RVNA at early times
   understates the paper's combined-model predictions in the Ormutivimab and
   HRIG arms (the placebo arm is unaffected because `Y1 = 0` for placebo).
   Downstream users who need the full combined-model behaviour should
   contact the corresponding author for the omitted `Y1` parameter values
   and re-fit the model file to include them.
 
-* **Final-model "popPD" scope versus the task's "popPK model" framing.**
-  The task that produced this extraction described the source as a
+* **Final-model "popPD" scope versus the "popPK model" framing.**
+  The maintainers' initial catalogue entry described the source as a
   "population PK model"; the paper itself describes it as a population
   pharmacodynamic (PPD) analysis whose endpoint is RVNA bioassay activity
   in IU/mL. For monoclonal-antibody drugs the bioassay activity is
@@ -402,7 +404,7 @@ Figures 2 / 8 of the source are the load-bearing checks.
   confirmatory study (recommended target dose 20 IU/kg per the paper's
   conclusion) would extend coverage if those data become public.
 
-* **No erratum found.** A search of the on-disk PMC source and the PubMed
+* **No erratum found.** A search of the PMC full text and the PubMed
   record for PMID 36016106 did not turn up any published corrigendum or
   erratum at the time of extraction (May 2026); the model values come
   directly from the original article's Table 3.

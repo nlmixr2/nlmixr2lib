@@ -25,12 +25,11 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     sep = " "
   )
   reference <- paste(
-    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M,",
-    "Strandgarden K, Hjelmstrom P, Tiberg F.",
-    "Pharmacokinetic-pharmacodynamic analysis of drug liking blockade by",
-    "buprenorphine subcutaneous depot (CAM2038) in participants with opioid",
-    "use disorder.",
-    "Neuropsychopharmacology. 2024;49(7):1050-1057.",
+    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M, Strandgarden K,",
+    "Hjelmstrom P, Tiberg F. Pharmacokinetic-pharmacodynamic analysis of drug",
+    "liking blockade by buprenorphine subcutaneous depot (CAM2038) in",
+    "participants with opioid use disorder. Neuropsychopharmacology.",
+    "2024;49(6):1050-1057.",
     "doi:10.1038/s41386-023-01793-z.",
     "Parameter estimates from Table 1; structural equation and the logit",
     "residual-error transformation from the Supplementary Appendix",
@@ -162,8 +161,8 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     # intramuscular hydromorphone 18 mg challenge. Log-transformed here for
     # a positively-constrained parameter carrying the paper's exponential
     # (log-normal) IIV.
-    lbase <- log(45.3)
-    label("BASE: baseline period-corrected drug liking Emax VAS score before CAM2038 (VAS units)")
+    lrbase <- log(45.3)
+    label("BASE: baseline period-corrected drug liking Emax VAS score before CAM2038 (unitless)")
     # Walsh 2024 Table 1, drug liking block: Baseline = 45.3 VAS units (RSE 2.40%).
 
     # Buprenorphine plasma concentration producing half of the maximum
@@ -197,7 +196,7 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     # IIV on Imax is reported as SD = 0 (FIX) in Table 1, so no eta is
     # placed on imax.
     # =====================================================================
-    etalbase ~ 0.106^2
+    etalrbase ~ 0.106^2
     # Walsh 2024 Table 1: IIV Baseline SD = 0.106 (RSE 19.8%, shrinkage 11.6%).
     etalic50 ~ 1.90^2
     # Walsh 2024 Table 1: IIV IC50 SD = 1.90 (RSE 10.3%, shrinkage 13.3%).
@@ -227,7 +226,7 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     # Individual parameters. Exponential (log-normal) IIV per the
     # Supplementary Methods parameter-estimation section.
     # -------------------------------------------------------------------
-    base <- exp(lbase + etalbase)
+    rbase <- exp(lrbase + etalrbase)
     ic50 <- exp(lic50 + etalic50)
 
     # -------------------------------------------------------------------
@@ -238,7 +237,7 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     # compartment model is appropriate.
     # -------------------------------------------------------------------
     druglikingvascfb <-
-      base * (1 - imax * CP_BPN_NGML^hill / (ic50^hill + CP_BPN_NGML^hill))
+      rbase * (1 - imax * CP_BPN_NGML^hill / (ic50^hill + CP_BPN_NGML^hill))
 
     # -------------------------------------------------------------------
     # Logit-normal residual error on the bounded range -1 to 52.

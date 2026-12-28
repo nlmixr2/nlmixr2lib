@@ -114,7 +114,7 @@ nlmixr2lib::readModelDb("ElassaissSchaap_2017_pembrolizumab")$population
 | `lbaseline` (IL-2 stim ratio) | log(2.09)  | Elassaiss-Schaap 2017 Table 2: Base = 2.09 |
 | `limax`                       | log(0.961) | Elassaiss-Schaap 2017 Table 2: Imax = 0.961 |
 | `lic50` (IC50, ug/mL)         | log(0.535) | Elassaiss-Schaap 2017 Table 2: IC50 = 0.535 ug/mL (paper text: 0.54 mg/L) |
-| `etalvmax`                    | 0.05024    | Table 2: Vmax BSV 22.7% CV; omega^2 = log(1 + 0.227^2) |
+| `etalvmax`                    | 0.05025    | Table 2: Vmax BSV 22.7% CV; omega^2 = log(1 + 0.227^2) |
 | `etalfdepot`                  | 0.13289    | Table 2: F IOV 37.7%; recast as IIV; omega^2 = log(1 + 0.377^2) |
 | `etalbaseline`                | 0.01430    | Table 2: Base BSV 12.0% CV; omega^2 = log(1 + 0.120^2) |
 | `propSd` (PK)                 | 0.296      | Table 2: RUV_PK = 29.6% |
@@ -142,7 +142,7 @@ cohort <- tibble(ID = seq_len(n_subj), WT = 70)
 
 # Simulation
 
-The model is loaded from the worktree. Two reference dosing regimens
+The model is loaded from the package. Two reference dosing regimens
 are simulated: the **selected dose 2 mg/kg Q3W** that the paper's
 target-engagement simulations supported, and the highest-tested
 **10 mg/kg Q3W** regimen.
@@ -167,7 +167,7 @@ build_events <- function(pop, mgkg, label) {
     dplyr::rename(id = ID)
   d_obs <- pop |>
     tidyr::crossing(time = obs_times_d) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc", dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_,
                   treatment = label) |>
     dplyr::rename(id = ID)
   dplyr::bind_rows(d_dose, d_obs) |>
@@ -358,7 +358,7 @@ precision of the figure.
 # Assumptions and deviations
 
 - **PD parameterization.** The source supplement (which contains
-  the explicit equation) was not on disk for this extraction. The
+  the explicit equation) was not available when this model was built. The
   packaged model uses a margin-above-1 Imax parameterization
   (`stim_ratio = 1 + (Base - 1) * (1 - Imax * Cc / (IC50 + Cc))`)
   rather than the more common multiplicative form

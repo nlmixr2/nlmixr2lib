@@ -1,0 +1,29 @@
+names:
+- TB_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = active tuberculosis (typically pulmonary) at study entry, 0 = no
+  active TB. Time-fixed per subject. Used as a binary comorbidity indicator on PK
+  or PD parameters (typically albumin secretion, hepatic clearance, bioavailability,
+  or disease-progression rates) when a study population pools TB-positive and TB-negative
+  subjects on a non-TB primary indication (HIV ART, hepatitis treatment, malnutrition,
+  etc.) or when a TB-cohort study pools TB subjects against a separately enrolled
+  non-TB comparator group.
+reference_category: 0 (no active TB).
+source_aliases:
+- alias: TB
+  note: '`TB` -- used in `Bisaso_2014_albumin.R` (paper text and Table 1 stratification
+    column with values 0 = HIV only, 1 = HIV + TB co-infection; same orientation as
+    the canonical).'
+  from: bullet
+example_models: Bisaso_2014_albumin.R
+notes: Parallels the `_POS` suffix convention used by `HIV_POS`, `ADA_POS`, `SARS_SEROPOS`,
+  and other serostatus / disease-state indicators. Distinct from any TB-treatment-regimen
+  indicator (e.g. `CONMED_RIF_LPVR4` for concomitant rifampicin) -- `TB_POS` is the
+  active-disease flag; the medication exposure is a separate concept. In Bisaso 2014
+  all 158 TB-positive subjects were also on rifampicin-based anti-TB therapy, so the
+  two are confounded in that single cohort; the canonical preserves the conceptual
+  distinction for future studies that decouple them.
+gloss: canonical for active tuberculosis co-infection indicator
+section: Infectious disease

@@ -27,7 +27,7 @@ Xu_2019_sarilumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; SEXF term evaluates to 1 and has no effect)",
-      notes = "Xu 2019 codes SEX=1 for female in the final-model equation for CLO/F. This encoding was operator-confirmed (see model extraction task 003 stop-and-ask) based on the paper's narrative that male patients have higher apparent clearance and lower AUC0-14d than female patients.",
+      notes = "Xu 2019 codes SEX=1 for female in the final-model equation for CLO/F. The maintainers confirmed this encoding based on the paper's narrative that male patients have higher apparent clearance and lower AUC0-14d than female patients.",
       source_name = "SEX"
     ),
     ADA_POS = list(
@@ -48,7 +48,7 @@ Xu_2019_sarilumab <- function() {
     ),
     ALBR = list(
       description = "Serum albumin normalized to the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Applied as (ALBR / 0.78)^e_albr_vmax on Vmax. Reference 0.78 corresponds to a median serum albumin of 38 g/L at a typical ULN of ~48.7 g/L per Xu 2019 final-model narrative.",
@@ -112,17 +112,17 @@ Xu_2019_sarilumab <- function() {
     e_dp2_ka   <-  0.663;  label("Multiplier on Ka for drug product DP2 (unitless)")            # Xu 2019 Table 3: DP2 effect on Ka
     e_ada_cl   <-  1.43;   label("Multiplier on CLO/F for ADA-positive (unitless)")             # Xu 2019 Table 3: ADA effect on CLO/F
     e_dp2_cl   <-  1.30;   label("Multiplier on CLO/F for drug product DP2 (unitless)")         # Xu 2019 Table 3: DP2 effect on CLO/F
-    e_sexf_cl  <-  0.846;  label("Multiplier on CLO/F for female sex (unitless)")               # Xu 2019 Table 3: SEX effect on CLO/F; SEX=1=female per operator confirmation
+    e_sexf_cl  <-  0.846;  label("Multiplier on CLO/F for female sex (unitless)")               # Xu 2019 Table 3: SEX effect on CLO/F; SEX=1=female as confirmed by the maintainers
 
     # Inter-individual variability: Xu 2019 Table 3 reports CV% on the linear-parameter scale.
     # Convert to NONMEM-style log-normal variance as omega^2 = log(CV^2 + 1):
     #   Vm   CV 32.4% -> omega^2 = log(0.324^2 + 1) = 0.0998
-    #   CLO/F CV 55.3% -> omega^2 = log(0.553^2 + 1) = 0.2669
-    #   Vc/F CV 37.3% -> omega^2 = log(0.373^2 + 1) = 0.1302
+    #   CLO/F CV 55.3% -> omega^2 = log(0.553^2 + 1) = 0.2668
+    #   Vc/F CV 37.3% -> omega^2 = log(0.373^2 + 1) = 0.1303
     #   Ka   CV 32.1% -> omega^2 = log(0.321^2 + 1) = 0.0981
-    # Vm-CLO/F correlation -0.566 -> cov = -0.566 * sqrt(0.0998 * 0.2669) = -0.0924
-    etalvmax + etalcl ~ c(0.0998, -0.0924, 0.2669)  # Xu 2019 Table 3: Vm IIV 32.4% CV, CLO/F IIV 55.3% CV, Vm-CLO/F correlation -0.566
-    etalvc ~ 0.1302                                # Xu 2019 Table 3: Vc/F IIV 37.3% CV (shrinkage 64.2%)
+    # Vm-CLO/F correlation -0.566 -> cov = -0.566 * sqrt(0.0998 * 0.2668) = -0.0924
+    etalvmax + etalcl ~ c(0.0998, -0.566 * sqrt(0.0998 * log(1 + 0.553^2)), log(1 + 0.553^2))  # Xu 2019 Table 3: Vm IIV 32.4% CV, CLO/F IIV 55.3% CV, Vm-CLO/F correlation -0.566
+    etalvc ~ log(1 + 0.373^2)  # Xu 2019 Table 3: Vc/F IIV 37.3% CV (shrinkage 64.2%)
     etalka ~ 0.0981                                # Xu 2019 Table 3: Ka IIV 32.1% CV (shrinkage 49.6%)
 
     # Residual error: Xu 2019 fitted log-transformed concentrations with an additive residual

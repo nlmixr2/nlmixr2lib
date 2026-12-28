@@ -22,6 +22,8 @@ Watson_2010_liraglutide <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lt0")
+
   compartmentData <- list(
     depot = list(analyte = "liraglutide", units = "nmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "liraglutide", units = "nmol", specimen = "plasma", verified = FALSE)
@@ -136,18 +138,18 @@ Watson_2010_liraglutide <- function() {
     # rate.'). Encoded as additive log-scale shifts so DIS_DIAB=0 gives
     # the HV typical values and DIS_DIAB=1 gives the T2D typical values.
     # Magnitudes derived from the reported HV and T2D estimates.
-    e_dis_diab_lt0 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV (T0_T2D=8.0 h vs T0_HV=6.0 h)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
-    e_dis_diab_lka <- log(0.154 / 0.104); label("Additive shift in log(kA) for T2D vs HV (kA_T2D=0.154 /h vs kA_HV=0.104 /h)") # Table II, All Studies T2D: 0.154 /h (rSE 34%)
+    e_dis_diab_lt0 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV; T0_T2D=8.0 h vs T0_HV=6.0 h (unitless)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
+    e_dis_diab_lka <- log(0.154 / 0.104); label("Additive shift in log(kA) for T2D vs HV; kA_T2D=0.154 /h vs kA_HV=0.104 /h (unitless)") # Table II, All Studies T2D: 0.154 /h (rSE 34%)
 
     # IIV -- Watson 2010 Methods ('individual parameter estimate P_i
     # equals P_pop * exp(eta), where eta is normal with mean zero and
     # variance omega^2'; log-normal). Table II reports BSV as CV%; the
     # log-normal variance is omega^2 = log(1 + CV^2):
-    #   BSV CL/F = 37% -> omega^2 = log(1 + 0.37^2) = 0.12833
-    #   BSV V/F  = 47% -> omega^2 = log(1 + 0.47^2) = 0.19960
+    #   BSV CL/F = 37% -> omega^2 = log(1 + 0.37^2) = 0.12831
+    #   BSV V/F  = 47% -> omega^2 = log(1 + 0.47^2) = 0.19959
     # No IIV was reported on kA or T0 in the combined model.
-    etalcl ~ 0.12833  # Table II, All Studies: BSV CL/F = 37% (rSE 16%)
-    etalvc ~ 0.19960  # Table II, All Studies: BSV V/F = 47% (rSE 33%)
+    etalcl ~ log(1 + 0.37^2)  # Table II, All Studies: BSV CL/F = 37% (rSE 16%)
+    etalvc ~ log(1 + 0.47^2)  # Table II, All Studies: BSV V/F = 47% (rSE 33%)
 
     # Residual error (Watson 2010 Methods 'A proportional residual error
     # model as well as the combination of an additive and proportional

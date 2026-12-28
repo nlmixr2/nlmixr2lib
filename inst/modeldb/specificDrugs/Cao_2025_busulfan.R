@@ -8,6 +8,8 @@ Cao_2025_busulfan <- function() {
   # biological matrix. Verified against the Supplementary Text S2 NONMEM control
   # stream ($MODEL NCOMP=3: CENTRAL / PERIPH / GSH; S1 = V1/1000 confirms the
   # central amount is in mg while the fitted concentration scale was ng/mL).
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "whole blood", verified = TRUE),
     peripheral1 = list(analyte = "busulfan", units = "mg", specimen = "whole blood", verified = TRUE),
@@ -34,7 +36,8 @@ Cao_2025_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Text S1 Eqs. 2-3 give FFM(male) = 9270 * WT / (6680 + 216 * BMI) and FFM(female) = 9270 * WT / (8780 + 244 * BMI), with BMI in kg/m^2. The control stream hardcodes the adult reference FFM as 56.1 kg, which is exactly the male formula evaluated at WT = 70 kg and HT = 1.76 m; that identity is what fixes the reference and the sex-specific formula used for the standard subject.",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",
@@ -157,7 +160,7 @@ Cao_2025_busulfan <- function() {
     ffat_vc <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
 
     # Sigmoid maturation of CL on postmenstrual age (Equation 1).
-    tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (weeks)")  # Table 2 / Text S2 $THETA(7)
+    tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (week)")  # Table 2 / Text S2 $THETA(7)
     hill_mat <- 1.11;  label("Hill coefficient of the CL maturation function (unitless)")                        # Table 2 / Text S2 $THETA(8)
 
     # Glutathione-pool coupling. sdep_gsh scales busulfan metabolic flux to the

@@ -1,5 +1,5 @@
 Chigutsa_2011_rifampicin <- function() {
-  description <- "Population pharmacokinetic model for oral rifampicin in adults with sputum-positive pulmonary tuberculosis in South Africa (Cape Town). One-compartment disposition with a fixed-length Erlang transit-absorption chain (NN = 19 fixed) feeding the central compartment via first-order ka. Allometric scaling of CL/F and V/F to a 70 kg reference body weight with canonical Anderson and Holford (2008) exponents (0.75 on CL, 1.0 on V; cited as Chigutsa 2011 Methods reference 3 for the allometric model). Covariate effects: female sex on V/F (-30%) and on the mean transit time MTT (+30% per Results body text page 4124 -- women have a 30% LONGER absorption delay than men; Table 2 Final-model row prints -30% with a CI bit-identical to the V/F row immediately above, which is the canonical signature of a typesetting row-duplication error; per the operator sidecar request-001 directive the body text +30% is the source of truth); high-dose-band effect on MTT (-27% for daily doses >= 600 mg vs the 450 mg reference); SLCO1B1 rs4149032 genotype-dependent oral bioavailability F (heterozygous carriers -18%; homozygous variant carriers -28%; relative to the homozygous-common-allele wild-type reference). Between-subject variability (BSV) is carried on F, CL, and MTT with the CL-MTT correlation block 0.86 from Table 2; within-subject (WSV / IOV) variability reported in Table 2 is NOT carried (forward-simulation users do not need the second-occasion IOV layer; see vignette Errata). Combined additive + proportional residual error."
+  description <- "Population pharmacokinetic model for oral rifampicin in adults with sputum-positive pulmonary tuberculosis in South Africa (Cape Town). One-compartment disposition with a fixed-length Erlang transit-absorption chain (NN = 19 fixed) feeding the central compartment via first-order ka. Allometric scaling of CL/F and V/F to a 70 kg reference body weight with canonical Anderson and Holford (2008) exponents (0.75 on CL, 1.0 on V; cited as Chigutsa 2011 Methods reference 3 for the allometric model). Covariate effects: female sex on V/F (-30%) and on the mean transit time MTT (+30% per Results body text page 4124 -- women have a 30% LONGER absorption delay than men; Table 2 Final-model row prints -30% with a CI bit-identical to the V/F row immediately above, which is the canonical signature of a typesetting row-duplication error; the maintainers decided that the body text +30% is the source of truth); high-dose-band effect on MTT (-27% for daily doses >= 600 mg vs the 450 mg reference); SLCO1B1 rs4149032 genotype-dependent oral bioavailability F (heterozygous carriers -18%; homozygous variant carriers -28%; relative to the homozygous-common-allele wild-type reference). Between-subject variability (BSV) is carried on F, CL, and MTT with the CL-MTT correlation block 0.86 from Table 2; within-subject (WSV / IOV) variability reported in Table 2 is NOT carried (forward-simulation users do not need the second-occasion IOV layer; see vignette Errata). Combined additive + proportional residual error."
   reference <- "Chigutsa E, Visser ME, Swart EC, Denti P, Pushpakom S, Egan D, Holford NHG, Smith PJ, Maartens G, Owen A, McIlleron H. (2011). The SLCO1B1 rs4149032 polymorphism is highly prevalent in South Africans and is associated with reduced rifampin concentrations: dosing implications. Antimicrob Agents Chemother 55(9):4122-4127. doi:10.1128/AAC.01833-10"
   vignette <- "Chigutsa_2011_rifampicin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -26,7 +26,7 @@ Chigutsa_2011_rifampicin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed per subject. Effects on apparent central volume V/F (-30%; Chigutsa 2011 Table 2 row 'Effect of female sex on V/F (%) -30 (-21, -35)') and on mean transit time MTT (+30%, encoded per Results body text page 4124 stating 'women had a 30% LONGER mean transit time, showing that women have a longer absorption delay than men.' Table 2 row 'Effect of female sex on MTT (%)' prints -30 (-21, -35), but the CI bounds are bit-identical to the V/F row immediately above which is the canonical signature of a typesetting row-duplication error; per sidecar request-001 (2026-06-17) the body text +30% is the source of truth. See vignette Errata for the full discussion).",
+      notes = "Time-fixed per subject. Effects on apparent central volume V/F (-30%; Chigutsa 2011 Table 2 row 'Effect of female sex on V/F (%) -30 (-21, -35)') and on mean transit time MTT (+30%, encoded per Results body text page 4124 stating 'women had a 30% LONGER mean transit time, showing that women have a longer absorption delay than men.' Table 2 row 'Effect of female sex on MTT (%)' prints -30 (-21, -35), but the CI bounds are bit-identical to the V/F row immediately above which is the canonical signature of a typesetting row-duplication error; the maintainers decided (2026-06-17) that the body text +30% is the source of truth. See vignette Errata for the full discussion).",
       source_name = "SEXF"
     ),
     DOSE = list(
@@ -39,10 +39,10 @@ Chigutsa_2011_rifampicin <- function() {
     ),
     SNP_SLCO1B1_RS4149032_COUNT = list(
       description = "Count of SLCO1B1 rs4149032 variant alleles per subject (0 = homozygous common allele wild-type, 1 = heterozygous one variant allele, 2 = homozygous two variant alleles). rs4149032 is an intronic SLCO1B1 SNP; Chigutsa 2011 Discussion notes it is in linkage disequilibrium with the functional SLCO1B1 variant C463A (rs11045819) in Caucasians but NOT in Africans, where the haplotype patterns differ due to greater genetic diversity.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (germline genotype). Distribution in the Chigutsa 2011 cohort (Results paragraph 'The SLCO1B1 rs4149032 polymorphism...'): 31 of 60 homozygous variant (52%), 22 heterozygous (37%), 7 homozygous common (12%); overall variant allele frequency 0.70 (0.93 in the black African subcohort, 0.59 in the mixed-race subcohort). Used in model() as a decomposition: het_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 1) and hom_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 2). Independently estimated non-additive multiplicative bioavailability effects: -18% in HET, -28% in HOM variant; relative to WT homozygous reference. Follows the Schipani 2011 nevirapine count-decomposition precedent for non-additive het / hom shifts.",
+      notes = "Time-fixed per subject (germline genotype). Distribution in the Chigutsa 2011 cohort (Results paragraph 'The SLCO1B1 rs4149032 polymorphism...'): 31 of 60 homozygous variant (52%), 22 heterozygous (37%), 7 homozygous common (12%); overall variant allele frequency 0.70 (0.93 in the black African subcohort, 0.59 in the mixed-race subcohort). Used in model() as a decomposition: het_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 1) and hom_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 2). Independently estimated non-additive multiplicative bioavailability effects: -18% in HET, -28% in HOM variant; relative to WT homozygous reference. Follows the Schipani 2011 nevirapine count-decomposition precedent for non-additive het / hom shifts. Units: 0/1/2 alleles per subject.",
       source_name = "rs4149032 genotype"
     )
   )
@@ -86,7 +86,7 @@ Chigutsa_2011_rifampicin <- function() {
     label("Mean transit time MTT (h)")
     # Chigutsa 2011 Table 2 row 'MTT (h) = 1.6 (1.3, 1.8)'.
 
-    lnn <- fixed(log(19))
+    lntr <- fixed(log(19))
     label("Erlang transit-chain shape NN (unitless)")
     # Chigutsa 2011 Table 2 row 'NN = 19 (fixed)'. The Savic transit
     # chain shape parameter is fixed at 19 transit compartments;
@@ -94,7 +94,7 @@ Chigutsa_2011_rifampicin <- function() {
     # accepts non-integer n but Chigutsa 2011 reports an integer 19.
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability F (typical-value anchor)")
+    label("Bioavailability F; typical-value anchor (fraction)")
     # Chigutsa 2011 (Table 2 'BSV of F' and Results body text) treats F
     # as the bioavailability anchor relative to which the SLCO1B1
     # rs4149032 covariate effect is reported. Population value fixed
@@ -121,16 +121,16 @@ Chigutsa_2011_rifampicin <- function() {
     # multiplicative form). All values from Chigutsa 2011 Table 2.
     # ============================================================
     e_sexf_vc <- -0.30
-    label("Fractional effect of female sex on apparent central volume V/F")
+    label("Fractional effect of female sex on apparent central volume V/F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of female sex on V/F (%) = -30
     # (-21, -35)' and Results page 4124 body text: 'Women had a V/F
     # that was 30% lower than that of men.' Sign and magnitude
     # internally consistent between table and text.
 
     e_sexf_mtt <- 0.30
-    label("Fractional effect of female sex on mean transit time MTT")
+    label("Fractional effect of female sex on mean transit time MTT (unitless)")
     # Chigutsa 2011 Results page 4124 body text (source of truth per
-    # operator sidecar request-001 directive 2026-06-17): 'women had
+    # the maintainers' decision of 2026-06-17): 'women had
     # a 30% LONGER mean transit time, showing that women have a longer
     # absorption delay than men.' Table 2 'Effect of female sex on
     # MTT (%) = -30 (-21, -35)' is bit-identical to the V/F row
@@ -138,7 +138,7 @@ Chigutsa_2011_rifampicin <- function() {
     # body-text sign +30% is encoded. See vignette Errata.
 
     e_dose_high_mtt <- -0.27
-    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT")
+    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT (unitless)")
     # Chigutsa 2011 Table 2 'Effect of dose on MTT (%) = -27 (22, 36)'
     # and Results page 4124 body text: 'both men and women given
     # higher doses (600 or 750 mg of rifampin daily) were found to
@@ -149,7 +149,7 @@ Chigutsa_2011_rifampicin <- function() {
     # confirms negative direction.
 
     e_snp_slco1b1_rs4149032_het_fdepot <- -0.18
-    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # heterozygotes (%) = -18 (-15, -25)'. (Note: the paper writes
     # 'rs41490932' for the polymorphism in Table 2 and elsewhere in
@@ -161,7 +161,7 @@ Chigutsa_2011_rifampicin <- function() {
     # the homozygous-common-allele wild-type subjects].)
 
     e_snp_slco1b1_rs4149032_hom_fdepot <- -0.28
-    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # variant homozygotes (%) = -28 (-19, -34)'. Body text page 4124:
     # 'homozygotes had 28% lower bioavailability than homozygotes for
@@ -237,7 +237,7 @@ Chigutsa_2011_rifampicin <- function() {
     mtt <- exp(lmtt + etalmtt) *
            (1 + e_sexf_mtt * SEXF) *
            (1 + e_dose_high_mtt * dose_high)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot) * snp_fdepot_factor
 
     # ------------------------------------------------------------
@@ -251,7 +251,7 @@ Chigutsa_2011_rifampicin <- function() {
     #    dose; ka drives depot -> central; first-order elimination
     #    from central.
     # ------------------------------------------------------------
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <-  ka * depot - kel * central
 
     # transit() is the only depot input; disable the normal F-based

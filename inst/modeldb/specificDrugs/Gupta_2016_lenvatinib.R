@@ -7,6 +7,8 @@ Gupta_2016_lenvatinib <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfcap")
+
   compartmentData <- list(
     depot = list(analyte = "lenvatinib", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "lenvatinib", units = "mg", specimen = "plasma", verified = FALSE),
@@ -109,7 +111,7 @@ Gupta_2016_lenvatinib <- function() {
     lq         <- log(3.52);   label("Apparent inter-compartmental clearance, Q1/F, at 75 kg (L/h)")                                                                         # Gupta 2016 Table 2: Q1/F = 3.52 L/h
     lq2        <- log(0.769);  label("Apparent inter-compartmental clearance, Q2/F, at 75 kg (L/h)")                                                                         # Gupta 2016 Table 2: Q2/F = 0.769 L/h
     lka        <- log(1.02);   label("First-order absorption rate constant (1/h)")                                                                                           # Gupta 2016 Table 2: Ka = 1.02 1/h
-    lduration  <- log(1.22);   label("Duration of zero-order absorption, D1 (h)")                                                                                            # Gupta 2016 Table 2: D1 = 1.22 h
+    ld1  <- log(1.22);   label("Duration of zero-order absorption, D1 (h)")                                                                                            # Gupta 2016 Table 2: D1 = 1.22 h
     lfcap      <- log(0.896);  label("Relative bioavailability of capsule vs tablet (unitless)")                                                                             # Gupta 2016 Table 2: F1 = 0.896
 
     # Allometric exponents held fixed at the paper's reported integer / canonical values.
@@ -129,13 +131,13 @@ Gupta_2016_lenvatinib <- function() {
     # %CV ~ sqrt(variance) * 100). Variances stored here use the
     # log-normal conversion omega^2 = log(CV^2 + 1) so that the simulated
     # log-scale eta reproduces the linear-space CV when exponentiated.
-    etalcl       ~ 0.06296    # Gupta 2016 Table 2: 25.5 percent CV -> log(0.255^2 + 1) = 0.06296
-    etalvc       ~ 0.05074    # Gupta 2016 Table 2: 22.8 percent CV -> log(0.228^2 + 1) = 0.05074
-    etalvp       ~ 0.14164    # Gupta 2016 Table 2: 39.0 percent CV -> log(0.390^2 + 1) = 0.14164
-    etalvp2      ~ 0.08788    # Gupta 2016 Table 2: 30.3 percent CV -> log(0.303^2 + 1) = 0.08788
-    etalka       ~ 0.26236    # Gupta 2016 Table 2: 54.8 percent CV -> log(0.548^2 + 1) = 0.26236
-    etalduration ~ 0.46258    # Gupta 2016 Table 2: 76.7 percent CV -> log(0.767^2 + 1) = 0.46258
-    etalfcap     ~ 0.08732    # Gupta 2016 Table 2: 30.2 percent CV -> log(0.302^2 + 1) = 0.08732 (applies to the capsule arm only)
+    etalcl       ~ log(1 + 0.255^2)  # Gupta 2016 Table 2: 25.5 percent CV
+    etalvc       ~ log(1 + 0.228^2)  # Gupta 2016 Table 2: 22.8 percent CV
+    etalvp       ~ log(1 + 0.390^2)  # Gupta 2016 Table 2: 39.0 percent CV
+    etalvp2      ~ log(1 + 0.303^2)  # Gupta 2016 Table 2: 30.3 percent CV
+    etalka       ~ log(1 + 0.548^2)  # Gupta 2016 Table 2: 54.8 percent CV
+    etald1 ~ log(1 + 0.767^2)  # Gupta 2016 Table 2: 76.7 percent CV
+    etalfcap     ~ log(1 + 0.302^2)  # Gupta 2016 Table 2: 30.2 percent CV (applies to the capsule arm only)
 
     # Residual error - Gupta 2016 Table 2 reports a stratified
     # residual model (proportional 16.9 percent for clinical pharmacology
@@ -161,7 +163,7 @@ Gupta_2016_lenvatinib <- function() {
 
     # Individual structural parameters.
     ka       <- exp(lka + etalka)
-    duration <- exp(lduration + etalduration)
+    d1 <- exp(ld1 + etald1)
 
     cl <- exp(lcl + etalcl) *
           (WT / ref_wt)^e_wt_cl *
@@ -197,7 +199,7 @@ Gupta_2016_lenvatinib <- function() {
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
 
     # Zero-order direct-to-central infusion duration.
-    dur(central) <- duration
+    dur(central) <- d1
 
     # Bioavailability split: 0.5 of the administered dose enters via the
     # first-order route (depot) and 0.5 enters via the zero-order route

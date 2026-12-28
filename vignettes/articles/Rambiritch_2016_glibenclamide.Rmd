@@ -160,7 +160,7 @@ make_dose_cohort <- function(cohort, dose_mg, id_offset) {
         time      = sample_t,
         amt       = 0,
         evid      = 0L,
-        cmt       = "Cc",
+        cmt       = "central",
         WT        = one$WT,
         SEXF      = one$SEXF,
         treatment = one$treatment

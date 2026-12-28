@@ -30,11 +30,10 @@ library(ggplot2)
   pharmacokinetics. *Br J Clin Pharmacol* 83(9):1966-1975.
   doi:10.1111/bcp.13311.
 * Article: <https://doi.org/10.1111/bcp.13311>
-* Source files on disk: the published PDF
-  (`Vlitalo_2017_Body_weight_gender_and_pregnancy_affect__c9886c.pdf`).
-  No supplementary NONMEM control stream was bundled with the task; all
-  parameter values come from the paper's Table 2 final-model column and
-  the Methods (equations 1-6).
+* Source: the published article.
+  No supplementary NONMEM control stream was available when this model
+  was built; all parameter values come from the paper's Table 2
+  final-model column and the Methods (equations 1-6).
 
 ```{r load-model}
 mod_fn <- readModelDb("Valitalo_2017_ketorolac")
@@ -171,13 +170,14 @@ build_cohort <- function(label, n, wt_low, wt_high, preg, sexf,
   )
   obs_rows$evid      <- 0L
   obs_rows$amt       <- 0
-  obs_rows$cmt       <- "Cc_r_enant"   # rxSolve still returns both Cc_r_enant and Cc_s_enant columns
+  obs_rows$cmt       <- "central_r_enant"   # dvid 1 = Cc_r_enant; rxSolve returns both Cc_r_enant and Cc_s_enant columns
   obs_rows$treatment <- label
   obs_rows$PREG      <- rep(preg, each = length(obs_times))
   obs_rows$SEXF      <- rep(sexf, each = length(obs_times))
   obs_rows$WT        <- rep(wt,   each = length(obs_times))
 
   out <- rbind(dose_rows_r_enant, dose_rows_s_enant, obs_rows)
+  out$dvid <- ifelse(out$evid == 0L, 1L, NA_integer_)
   out[order(out$id, out$time, -out$evid), ]
 }
 
@@ -339,7 +339,7 @@ build_mdose_subject <- function(label, preg, sexf, wt, id) {
     time = mdose_obs_times,
     evid = 0L,
     amt  = 0,
-    cmt  = "Cc_r_enant",
+    cmt  = "central_r_enant",
     treatment = label,
     PREG = preg,
     SEXF = sexf,
@@ -347,6 +347,7 @@ build_mdose_subject <- function(label, preg, sexf, wt, id) {
     stringsAsFactors = FALSE
   )
   out <- rbind(load_r_enant, load_s_enant, maint_r_enant, maint_s_enant, obs)
+  out$dvid <- ifelse(out$evid == 0L, 1L, NA_integer_)
   out[order(out$id, out$time, -out$evid), ]
 }
 
@@ -394,14 +395,13 @@ mdose_sim |>
 
 # PKNCA validation
 
-Single-dose, 24-hour NCA per the recipe in
-`references/pknca-recipes.md`. NCA is run separately for R-ketorolac
-(`Cc_r_enant`) and S-ketorolac (`Cc_s_enant`); the cohort label
-("Women at delivery", "Postpartum", "Nonpregnant female", "Male") is
-the treatment grouping variable. The PKNCAdose object carries the
-half-of-racemic dose (15 mg) targeted at the relevant enantiomer
-compartment, so AUC / dose has units of mg*h/L per 15 mg of
-enantiomer.
+Single-dose, 24-hour NCA per the package's standard PKNCA recipe. NCA is
+run separately for R-ketorolac (`Cc_r_enant`) and S-ketorolac
+(`Cc_s_enant`); the cohort label ("Women at delivery", "Postpartum",
+"Nonpregnant female", "Male") is the treatment grouping variable. The
+PKNCAdose object carries the half-of-racemic dose (15 mg) targeted at the
+relevant enantiomer compartment, so AUC / dose has units of mg*h/L per
+15 mg of enantiomer.
 
 ```{r pknca-r}
 sim_nca_r_enant <- sim |>
@@ -583,7 +583,7 @@ covariate effects on CL are shared between enantiomers.
   encode this as `etalvc_r_enant` and `etalvc_s_enant`, each added once to all
   three volumes (vc, vp, vp2) of the corresponding enantiomer. The
   shared-eta naming uses the canonical "central volume" eta name
-  (`etalvc_*`) per `references/naming-conventions.md`; the application
+  (`etalvc_*`) per the package's parameter-naming convention; the application
   to vp / vp2 is done in `model()`.
 
 * **WAD covariate renamed to canonical PREG.** The source NONMEM

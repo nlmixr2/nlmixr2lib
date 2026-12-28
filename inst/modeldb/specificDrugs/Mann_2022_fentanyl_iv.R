@@ -25,7 +25,7 @@ Mann_2022_fentanyl_iv <- function() {
     "Tolerance to opioid-induced respiratory depression in chronic",
     "high-dose opioid users: a model-based comparison with opioid-naive",
     "individuals. Clin Pharmacol Ther. 2021;109(3):637-645.",
-    "doi:10.1002/cpt.1972 (re-tabulated in Mann 2022 Table S1).",
+    "doi:10.1002/cpt.2027 (re-tabulated in Mann 2022 Table S1).",
     "FDA code repository for the integrated model:",
     "https://github.com/FDA/Mechanistic-PK-PD-Model-to-Rescue-Opioid-Overdose"
   )
@@ -69,7 +69,6 @@ Mann_2022_fentanyl_iv <- function() {
       description = "Total cardiac output Qb + Qt feeding the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback that concentrates the opioid in the central / biophase compartment as hyperperfusion drives Q above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline, gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "When this PK layer runs standalone (no downstream physiology),",
         "leave Q_TOTAL_LPM at the baseline 4.87 L/min reference so",
@@ -83,7 +82,8 @@ Mann_2022_fentanyl_iv <- function() {
         "saturates at the 2 x cap, effectively halving the apparent",
         "central volume and doubling the effect-site concentration.",
         "Source: FDA delaymymod.c Q_0 = 4.87/60 L/s baseline (line 353)",
-        "and Q_Scale sigmoid (lines 358-368)."
+        "and Q_Scale sigmoid (lines 358-368).",
+        "Reference: 4.87 (baseline, gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; new canonical covariate registered for this model)"
     )
@@ -120,7 +120,7 @@ Mann_2022_fentanyl_iv <- function() {
       "Effect-site concentration Ce_pM is the downstream input to",
       "Mann_2022_mu_receptor_binding (L_op slot)."
     ),
-    upstream_model = "Algera MH et al. Clin Pharmacol Ther. 2021;109(3):637-645 (doi:10.1002/cpt.1972)."
+    upstream_model = "Algera MH et al. Clin Pharmacol Ther. 2021;109(3):637-645 (doi:10.1002/cpt.2027)."
   )
 
   ini({
@@ -140,7 +140,7 @@ Mann_2022_fentanyl_iv <- function() {
     lq2  <- log(2.28)
     label("Inter-compartmental clearance Q3, central <-> peripheral2 (L/min)") # Table S1: Q3 = 0.038 L/s = 2.28 L/min
     lk1  <- fixed(log(0.18))
-    label("Biophase equilibration rate k1 (1/min,, no IIV reported)") # Table S1: k1 = 0.003 1/s = 0.18/min; reported with omega^2 = 0 (no IIV)
+    label("Biophase equilibration rate k1; no IIV reported (1/min)") # Table S1: k1 = 0.003 1/s = 0.18/min; reported with omega^2 = 0 (no IIV)
 
     # Fixed allometric exponents (a priori, Algera 2021 / Mann 2022)
     e_wt_cl <- fixed(0.75)

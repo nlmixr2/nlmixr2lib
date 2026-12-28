@@ -36,7 +36,7 @@ Sheng_2016_quinine_rat <- function() {
     disease_state = "(none; preclinical taste-aversion screening)",
     dose_range = "Seven concentrations of quinine HCl dihydrate: 0 (deionized water), 0.01, 0.03, 0.1, 0.3, 1, 3 mM, presented via sipper tube for 8 s with a 2 s water-rinse between trials. Each quinine concentration was presented four times and water six times per 40-minute session; experiments were repeated weekly for 8 weeks with a 1-week washout between sessions.",
     regions = "(not applicable; preclinical)",
-    notes = "5,400 lick-count records total (Table 1: water n=1,080; each quinine concentration n=718-722). The observed maximum lick number across all trials was 61, which fixes the right-truncation upper bound used by the second (high-count) generalized-Poisson distribution. Lick counts followed a bimodal distribution (Figure 1b) with one peak in 0-20 and a second peak in 40-60; the proportion in the low-count peak increased monotonically with quinine concentration (Figure 2b). The Sheng 2016 publication does not report rat strain, sex, or age, and no supplementary methods document was on disk at extraction time."
+    notes = "5,400 lick-count records total (Table 1: water n=1,080; each quinine concentration n=718-722). The observed maximum lick number across all trials was 61, which fixes the right-truncation upper bound used by the second (high-count) generalized-Poisson distribution. Lick counts followed a bimodal distribution (Figure 1b) with one peak in 0-20 and a second peak in 40-60; the proportion in the low-count peak increased monotonically with quinine concentration (Figure 2b). The Sheng 2016 publication does not report rat strain, sex, or age, and no supplementary methods document was available when this model was built."
   )
 
   ini({
@@ -46,7 +46,7 @@ Sheng_2016_quinine_rat <- function() {
     # are noted in trailing comments; 90% bootstrap confidence intervals
     # (Table 2 "2GP Bootstrap" column) are noted for parameters that
     # carry one. The source publication's NONMEM control stream was not
-    # available on disk - all values are transcribed from Table 2 of the
+    # available - all values are transcribed from Table 2 of the
     # main text.
     #
     # Model equations come from the Methods section "Models for the
@@ -59,7 +59,7 @@ Sheng_2016_quinine_rat <- function() {
     lemax  <- log(21.7);    label("Log of emax of the logistic drug-effect on mixing probability (unitless)")
     # Table 2 2GP column: emax = 21.7 (RSE 2%); bootstrap CI (16.9, 35.8).
 
-    lRIC50 <- log(0.0423);  label("Log of real ic50 (mM quinine HCl dihydrate)")
+    lric50 <- log(0.0423);  label("Log of real ic50; quinine HCl dihydrate (mM)")
     # Table 2 2GP column: RIC50 = 0.0423 mM (RSE 0.3%); bootstrap CI (0.0358, 0.0551).
     # Distinct from the apparent ic50 (derived from e0, emax, RIC50;
     # Sheng 2016 reports apparent ic50 = 1.18 mM for the 2GP model).
@@ -78,16 +78,16 @@ Sheng_2016_quinine_rat <- function() {
     # Table 2 2GP column: k2 = 75 (RSE 0.9%); bootstrap CI (65.6, 85.4).
     # Mean of untruncated GP2 = k2/(1-d2) = 75/(1+0.479) = 50.71 lick counts.
 
-    d1     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution (unitless, bounded in [-1, 1])")
+    d1     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d1 = 0.693 (RSE 2.8%); bootstrap CI (0.655, 0.742).
     # d1 > 0 -> overdispersion in the low-count peak (Methods).
 
-    d2     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution (unitless, bounded in [-1, 1])")
+    d2     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d2 = -0.479 (RSE 3.9%); bootstrap CI (-0.697, -0.303).
     # d2 < 0 -> underdispersion in the high-count peak (Methods);
     # this is what the 2NB model could not capture and motivated the 2GP.
 
-    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c (Hill exponent, unitless)")
+    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
     # Table 2 2GP column: c = 0.701 (RSE 1.2%); bootstrap CI (0.705, 0.715).
     # Methods: c is the only structural parameter that does NOT carry IIV.
 
@@ -120,7 +120,7 @@ Sheng_2016_quinine_rat <- function() {
 
     etalemax  ~ 0.0218
     # Table 2 2GP column: omega^2 on emax reported as CV% = 14.8% (RSE 0).
-    etalRIC50 ~ 0.000100
+    etalric50 ~ 0.000100
     # Table 2 2GP column: omega^2 on RIC50 reported as CV% = 1% (RSE 35.6).
     etae0     ~ 0.000484
     # Table 2 2GP column: omega^2 on e0 reported as CV% = 2.2% (RSE 8.8).
@@ -154,7 +154,7 @@ Sheng_2016_quinine_rat <- function() {
     # Individual structural parameters (multiplicative log-normal IIV).
     # ------------------------------------------------------------------
     emax_i  <- exp(lemax  + etalemax)
-    RIC50_i <- exp(lRIC50 + etalRIC50)
+    RIC50_i <- exp(lric50 + etalric50)
     e0_i    <- e0    * exp(etae0)     # negative typical value; sign preserved
     k1_i    <- exp(lk1    + etalk1)
     k2_i    <- exp(lk2    + etalk2)

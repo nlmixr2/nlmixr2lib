@@ -188,7 +188,7 @@ Ebihara_2025_tebipenem <- function() {
 
     # Residual error: the source fits no data (Monte Carlo simulation of
     # fixed literature parameters) and reports no residual error model.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: Ebihara 2025 performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: Ebihara 2025 performs simulation only
   })
 
   model({

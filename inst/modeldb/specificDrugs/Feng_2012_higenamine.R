@@ -88,8 +88,8 @@ Feng_2012_higenamine <- function() {
     #   HR = E0 + Emax * Cc / (EC50 + Cc)
     # No effect compartment / no hysteresis -- per Methods page 1355: "a
     # simple direct effect model with baseline".
-    le0    <- log(68);   label("Baseline heart rate (bpm)")                              # Table 4: E0 = 68 bpm (estimate %CV 2.0)
-    lemax  <- log(73);   label("Maximum drug-induced increase in heart rate (bpm)")    # Table 4: Emax = 73 bpm (estimate %CV 3.8)
+    le0    <- log(68);   label("Baseline heart rate (beats/min)")                              # Table 4: E0 = 68 bpm (estimate %CV 2.0)
+    lemax  <- log(73);   label("Maximum drug-induced increase in heart rate (beats/min)")    # Table 4: Emax = 73 bpm (estimate %CV 3.8)
     lec50  <- log(8.1);  label("Higenamine concentration producing 50% of Emax (ug/L)")# Table 4: EC50 = 8.1 ug/L (estimate %CV 9.1)
 
     # ---- IIV (Feng 2012 Table 4 'Inter-individual variability (%CV)') --
@@ -98,7 +98,7 @@ Feng_2012_higenamine <- function() {
     # Table 4 (Vp, EC50) are encoded without an eta in the model() block.
     # All IIVs are small (<= 8.7 percent CV) reflecting the rich-sampling
     # 10-subject design with a highly restricted demographic window.
-    etalvc   ~ 0.007541    # Table 4: Vc IIV 8.7%   ; log(1 + 0.087^2) = 0.007541
+    etalvc   ~ log(1 + 0.087^2)  # Table 4: Vc IIV 8.7%
     etalkm   ~ 0.001680    # Table 4: Km IIV 4.1%   ; log(1 + 0.041^2) = 0.001680
     etalvmax ~ 0.000289    # Table 4: Vmax IIV 1.7% ; log(1 + 0.017^2) = 0.000289
     etalq    ~ 0.000100    # Table 4: CLd IIV 1.0%  ; log(1 + 0.010^2) = 0.000100

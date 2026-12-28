@@ -3,6 +3,7 @@ Desai_2016_isavuconazole <- function() {
   reference <- "Desai A, Schmitt-Hoffmann A-H, Mujais S, Townsend R. Population Pharmacokinetics of Isavuconazole in Subjects with Mild or Moderate Hepatic Impairment. Antimicrobial Agents and Chemotherapy. 2016;60(5):3025-3031. doi:10.1128/AAC.02942-15"
   vignette <- "Desai_2016_isavuconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -61,12 +62,12 @@ Desai_2016_isavuconazole <- function() {
     # values in the table are in ml/h (CL, Q) and ml (V2, V3); converted to L/h
     # and L for nlmixr2lib unit consistency (time = h, concentration = mg/L).
     lcl <- log(2.54);    label("Isavuconazole clearance for the healthy reference subject (L/h)")  # Desai 2016 Table 4: theta_8 (CL, healthy) = 2540 mL/h
-    lvc <- log(51.4);    label("Isavuconazole central volume of distribution (V2 = Vc, L)")  # Desai 2016 Table 4: theta_2 (V2) = 51400 mL
+    lvc <- log(51.4);    label("Isavuconazole central volume of distribution; V2 = Vc (L)")  # Desai 2016 Table 4: theta_2 (V2) = 51400 mL
     lq  <- log(33.678);  label("Isavuconazole intercompartmental clearance for the healthy reference subject (L/h)")  # Desai 2016 Table 4: theta_10 (Q, healthy) = 33678 mL/h
-    lvp <- log(410);     label("Isavuconazole peripheral volume of distribution at reference BMI 27 (V3 = Vp, L)")  # Desai 2016 Table 4: theta_4 (V3) = 410000 mL (printed in the table as '41,0000' with the comma misplaced; bootstrap mean 410661 mL confirms 410 L)
+    lvp <- log(410);     label("Isavuconazole peripheral volume of distribution at reference BMI 27; V3 = Vp (L)")  # Desai 2016 Table 4: theta_4 (V3) = 410000 mL (printed in the table as '41,0000' with the comma misplaced; bootstrap mean 410661 mL confirms 410 L)
 
-    # Weibull absorption parameters (Piotrovskij saturating-ka form, operator-
-    # approved interpretation. The paper text
+    # Weibull absorption parameters (Piotrovskij saturating-ka form, an
+    # interpretation approved by the maintainers). The paper text
     # names the three parameters but does not write the equation; the canonical
     # form for these three named parameters is
     #   ka(t) = kamax * (1 - exp(-(ra * tad)^gam1))
@@ -96,19 +97,19 @@ Desai_2016_isavuconazole <- function() {
 
     # Linear-deviation BMI effect on V3 (Vp). Desai 2016 best-covariate model on
     # p. 3028: V3 = theta_4 * [1 + theta_12 * (BMI - 27.00)].
-    e_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)) (per kg/m^2)")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
+    e_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)) (1/(kg/m^2))")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
 
     # Inter-individual variability. Desai 2016 Table 4 reports the IIVs as
     # percent CV (linear-space); the log-normal omega^2 is computed as
     # log(1 + (CV/100)^2). The shared eta on CL applies to all three hepatic-
     # impairment strata (paper's exp(eta_jCL) form); same for Q.
-    etalcl    ~ 0.17315  # 43.47% CV; omega^2 = log(1 + 0.4347^2). Desai 2016 Table 4 Variability section
-    etalvc    ~ 0.04408  # 21.23% CV; omega^2 = log(1 + 0.2123^2). Desai 2016 Table 4 Variability section
+    etalcl    ~ log(1 + 0.4347^2)  # 43.47% CV. Desai 2016 Table 4 Variability section
+    etalvc    ~ log(1 + 0.2123^2)  # 21.23% CV. Desai 2016 Table 4 Variability section
     etalra    ~ 0.10070  # 32.55% CV; omega^2 = log(1 + 0.3255^2). Desai 2016 Table 4 Variability section
-    etalkamax ~ 0.09621  # 31.78% CV; omega^2 = log(1 + 0.3178^2). Desai 2016 Table 4 Variability section
-    etalgam1  ~ 0.13534  # 38.07% CV; omega^2 = log(1 + 0.3807^2). Desai 2016 Table 4 Variability section
-    etalvp    ~ 0.07061  # 27.05% CV; omega^2 = log(1 + 0.2705^2). Desai 2016 Table 4 Variability section
-    etalq     ~ 0.12480  # 36.46% CV; omega^2 = log(1 + 0.3646^2). Desai 2016 Table 4 Variability section
+    etalkamax ~ log(1 + 0.3178^2)  # 31.78% CV. Desai 2016 Table 4 Variability section
+    etalgam1  ~ log(1 + 0.3807^2)  # 38.07% CV. Desai 2016 Table 4 Variability section
+    etalvp    ~ log(1 + 0.2705^2)  # 27.05% CV. Desai 2016 Table 4 Variability section
+    etalq     ~ log(1 + 0.3646^2)  # 36.46% CV. Desai 2016 Table 4 Variability section
 
     # Residual error. Desai 2016 Methods 'Structural pharmacokinetic model'
     # states that ln-ln transformations of both the model and the data were

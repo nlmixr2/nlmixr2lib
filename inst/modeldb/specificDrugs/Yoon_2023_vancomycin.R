@@ -46,7 +46,8 @@ Yoon_2023_vancomycin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters as the denominator of the creatinine-clearance model CLCr = RCr / Cr * exp(-ktox * t) (Yoon 2023 Eq. 6). Measured by a rate-blanked compensated kinetic Jaffe method (Methods section 2.2). Cohort median 0.7 mg/dL (range 0.2-12.9), Table 1. The mg/dL unit is fixed by the paper's own arithmetic: RCr is a creatinine production rate in mg/h, so RCr/Cr has units of dL/h, and 64.2/1.0 = 64.2 dL/h = 107 mL/min is the expected creatinine clearance of a healthy 30-year-old.",
-      source_name = "Cr"
+      source_name = "Cr",
+      no_reference = "Input to the creatinine clearance computed inside model(), RCr / CREAT * exp(-ktox * t); the reference belongs to the creatinine-clearance effect."
     ),
     BUN = list(
       description = "Blood urea nitrogen",
@@ -184,7 +185,7 @@ Yoon_2023_vancomycin <- function() {
     ktox        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
 
     # Maturation of clearance with postmenstrual age (Yoon 2023 Eq. 8).
-    pma50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (weeks)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
+    tmat50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (week)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
     h_pma_cl <- 2.08; label("Steepness factor of the CL maturation sigmoid (unitless)") # Yoon 2023 Table 3 gamma = 2.08 (RSE 63.5%)
 
     # ------------------------------------------------------------------
@@ -213,10 +214,10 @@ Yoon_2023_vancomycin <- function() {
     # CV(%) scale despite the omega-squared row labels, so the log-scale
     # variance is omega^2 = log(1 + CV^2).
     # ------------------------------------------------------------------
-    etalcl    ~ 0.081277  # log(1 + 0.291^2); Yoon 2023 Table 3 omega2 CL  CV 29.1% (RSE 4.18%)
+    etalcl    ~ log(1 + 0.291^2)  # Yoon 2023 Table 3 omega2 CL  CV 29.1% (RSE 4.18%)
     etalvp    ~ 0.703147  # log(1 + 1.010^2); Yoon 2023 Table 3 omega2 V2  CV 101%  (RSE 8.04%)
-    etalkdis  ~ 1.156430  # log(1 + 1.476^2); Yoon 2023 Table 4 omega2 KD  CV 147.6% (RSE 19.5%)
-    etalrbase ~ 0.765089  # log(1 + 1.072^2); Yoon 2023 Table 4 omega2 CRP0 CV 107.2% (RSE 7.65%)
+    etalkdis  ~ log(1 + 1.476^2)  # Yoon 2023 Table 4 omega2 KD  CV 147.6% (RSE 19.5%)
+    etalrbase ~ log(1 + 1.072^2)  # Yoon 2023 Table 4 omega2 CRP0 CV 107.2% (RSE 7.65%)
 
     # ------------------------------------------------------------------
     # Residual error. Yoon 2023 Table 3 estimates a separate combined
@@ -268,7 +269,7 @@ Yoon_2023_vancomycin <- function() {
     #    restricts Fmat to children under 4 but its printed equation has no
     #    gate, and a gate would introduce a 2.7% discontinuity at exactly
     #    4 years. Fmat is 0.973 at 4 years and within 0.02% of 1 in adults.
-    fmat <- PAGE^h_pma_cl / (pma50_cl^h_pma_cl + PAGE^h_pma_cl)
+    fmat <- PAGE^h_pma_cl / (tmat50_cl^h_pma_cl + PAGE^h_pma_cl)
 
     # 3. Remaining covariate functions (Yoon 2023 Eq. 15-16).
     covcl <- exp(e_bun_cl * (BUN - 15)) *

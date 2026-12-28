@@ -1,11 +1,12 @@
 Plan_2012_pain <- function() {
   description <- "Markov Integer Model for placebo time-course of Likert (0-10) pain scores in adults; pooled placebo arm of three Phase III neuropathic-pain trials (Plan 2012; DDMODEL00000194)"
   reference <- paste(
-    "Plan EL, Elshoff JP, Stockis A, Sargentini-Maier ML, Karlsson MO. (2012).",
-    "Likert pain score modeling: a Markov integer model and an autoregressive",
-    "continuous model. Clin Pharmacol Ther 91(4):820-828.",
-    "doi:10.1038/clpt.2011.301.",
-    "DDMORE Foundation Model Repository: DDMODEL00000194."
+    "Plan EL, Elshoff JP, Stockis A, Sargentini-Maier ML, Karlsson MO. Likert",
+    "pain score modeling: a Markov integer model and an autoregressive",
+    "continuous model. Clin Pharmacol Ther. 2012;91(5):820-828.",
+    "doi:10.1038/clpt.2011.301. DDMORE Foundation Model Repository:",
+    "DDMODEL00000194.",
+    sep = " "
   )
   vignette <- "Plan_2012_pain"
   units <- list(
@@ -30,12 +31,12 @@ Plan_2012_pain <- function() {
   population <- list(
     n_subjects = 231,
     n_studies = 3,
-    age_range = "(not extracted; Plan 2012 publication not on disk for cross-check)",
+    age_range = "(not extracted; Plan 2012 publication not available for cross-check when this model was built)",
     weight_range = "(not extracted)",
     sex_female_pct = "(not extracted)",
     disease_state = "Neuropathic pain (placebo arm)",
     dose_range = "(placebo arm only; no drug exposure)",
-    notes = "Pooled placebo arm of three Phase III neuropathic-pain trials. Daily 11-point Likert pain measurements over 18 weeks; 22,492 measurements total. Demographic detail (age, weight, sex split) not derivable from the DDMORE bundle; the linked Plan 2012 publication (doi:10.1038/clpt.2011.301) was not on disk in /home/bill/github/mab_human_consensus/literature for cross-check at extraction time. n_subjects (231) is taken from the DDMORE RDF model-has-description-long field."
+    notes = "Pooled placebo arm of three Phase III neuropathic-pain trials. Daily 11-point Likert pain measurements over 18 weeks; 22,492 measurements total. Demographic detail (age, weight, sex split) not derivable from the DDMORE bundle; the linked Plan 2012 publication (doi:10.1038/clpt.2011.301) was not available for cross-check when this model was built. n_subjects (231) is taken from the DDMORE RDF model-has-description-long field."
   )
 
   ini({
@@ -44,46 +45,46 @@ Plan_2012_pain <- function() {
     # the .mod was run with $ESTIMATION MAXEVAL=0 — i.e. NONMEM evaluates the
     # objective at the supplied THETA/OMEGA without estimating. The .mod
     # therefore carries the publication's final estimates as its initials.
-    # See ddmore-source.md for the convention.
+    # This is the DDMORE-source convention for MAXEVAL=0 runs.
 
     logitbas <- log(0.620667 / (1 - 0.620667))
-    label("Logit of typical baseline pain score / 10 (PHI in source; back-transforms via 10*expit() to typical baseline 6.21 on 0-10 scale)")
+    label("Logit of typical baseline pain score / 10; PHI in source; back-transforms via 10*expit() to typical baseline 6.21 on 0-10 scale (unitless)")
     # .mod $THETA(1) = 6.20667 (BASELINE, bounded 0-10); .lst final TH 1 = 6.21E+00.
 
     logitpef <- log(0.18986 / (1 - 0.18986))
-    label("Logit of maximum placebo effect (typical 0.190 fraction of baseline)")
+    label("Logit of maximum placebo effect; typical 0.190 fraction of baseline (unitless)")
     # .mod $THETA(2) = 0.18986 (PLACEBO_EFFECT, 0-1); .lst final TH 2 = 1.90E-01.
 
     lpha <- log(27.7045)
-    label("Log of placebo half-time (days)")
+    label("Log of placebo half-time (day)")
     # .mod $THETA(3) = 27.7045 (PLACEBO_HALF_TIME); .lst final TH 3 = 2.77E+01.
 
     logitpi00 <- log(0.554617 / (1 - 0.554617))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 0")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 0 (unitless)")
     # .mod $THETA(4) = 0.554617 (PROBABILITY_OF_INFLATION_0/0); .lst final TH 4.
 
     logitpi09 <- log(0.119517 / (1 - 0.119517))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 9")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 9 (unitless)")
     # .mod $THETA(5) = 0.119517 (PROBABILITY_OF_INFLATION_0/9); .lst final TH 5.
 
     logitpi10 <- log(0.443759 / (1 - 0.443759))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 10")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 10 (unitless)")
     # .mod $THETA(6) = 0.443759 (PROBABILITY_OF_INFLATION_0/10); .lst final TH 6.
 
     logitpi1 <- log(0.359302 / (1 - 0.359302))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 1")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 1 (unitless)")
     # .mod $THETA(7) = 0.359302 (PROBABILITY_OF_INFLATION_1); .lst final TH 7.
 
     logitpi2 <- log(0.00472972 / (1 - 0.00472972))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 2")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 2 (unitless)")
     # .mod $THETA(8) = 0.00472972 (PROBABILITY_OF_INFLATION_2); .lst final TH 8.
 
     logitpi3 <- log(0.000403033 / (1 - 0.000403033))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 3")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 3 (unitless)")
     # .mod $THETA(9) = 0.000403033 (PROBABILITY_OF_INFLATION_3); .lst final TH 9.
 
     logitdis <- log(0.99286 / (1 - 0.99286))
-    label("Logit of underdispersion parameter DIS (0-1)")
+    label("Logit of underdispersion parameter DIS; 0-1 (unitless)")
     # .mod $THETA(10) = 0.99286 (DIS); .lst final TH 10.
 
     lte0 <- log(0.00643534)
@@ -91,7 +92,7 @@ Plan_2012_pain <- function() {
     # .mod $THETA(11) = 0.00643534 (TE0); .lst final TH 11.
 
     e_conmed_para <- 0.36374
-    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1")
+    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1 (unitless)")
     # .mod $THETA(12) = 0.36374 (COV); .lst final TH 12.
 
     # IIV variances (parameter scale = transformed scale).
@@ -163,7 +164,7 @@ Plan_2012_pain <- function() {
     dis  <- expit(logitdis + etalogitdis)
 
     # Observation: typical-value mean pain score (0-10), modelled as Poisson(lam)
-    # for nlmixr2 fitting compatibility. F.3 mechanistic-sanity validation in
+    # for nlmixr2 fitting compatibility. The mechanistic-sanity validation in
     # the vignette compares the typical-value `score` trajectory against the
     # placebo-decay analytic form Plan 2012 reports.
     score <- lam

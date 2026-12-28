@@ -117,8 +117,8 @@ Hajjar_2018_miglustat <- function() {
       "100 mg t.i.d.). At the 130 / 260 mg single-dose levels used in",
       "ATB200-02 it is co-administered as a pharmacological chaperone",
       "to stabilise the recombinant GAA (cipaglucosidase alfa). The",
-      "2018 ACCP poster source carries no peer-reviewed DOI; the on-disk",
-      "metadata DOI 10.1038/mt.2009.53 is a vendor-index defect and is",
+      "2018 ACCP poster source carries no peer-reviewed DOI; the DOI",
+      "10.1038/mt.2009.53 attached to it by a vendor index is a defect and is",
       "not used as the canonical reference."
     )
   )
@@ -130,10 +130,10 @@ Hajjar_2018_miglustat <- function() {
     # parameter estimates' column. All values entered as point estimates (no
     # fixed() wrapper) because the poster reports a non-zero RSE for each.
     # =========================================================================
-    lcl  <- log(8.55); label("Apparent clearance CL/F (L/h, at WT 70 kg)")                                        # Hajjar 2018 Table 2: CL/F = 8.55 L/h (RSE 11.6%)
-    lvc  <- log(36.3); label("Apparent central volume of distribution Vc/F (L, at WT 70 kg)")                     # Hajjar 2018 Table 2: Vc/F = 36.3 L (RSE 21.3%)
-    lq   <- log(3.16); label("Apparent inter-compartmental clearance Q/F (L/h, at WT 70 kg)")                     # Hajjar 2018 Table 2: Q/F = 3.16 L/h (RSE 26.3%)
-    lvp  <- log(45.6); label("Apparent peripheral volume of distribution Vp/F (L, at WT 70 kg)")                  # Hajjar 2018 Table 2: Vp/F = 45.6 L (RSE 29.1%)
+    lcl  <- log(8.55); label("Apparent clearance CL/F; at WT 70 kg (L/h)")                                        # Hajjar 2018 Table 2: CL/F = 8.55 L/h (RSE 11.6%)
+    lvc  <- log(36.3); label("Apparent central volume of distribution Vc/F; at WT 70 kg (L)")                     # Hajjar 2018 Table 2: Vc/F = 36.3 L (RSE 21.3%)
+    lq   <- log(3.16); label("Apparent inter-compartmental clearance Q/F; at WT 70 kg (L/h)")                     # Hajjar 2018 Table 2: Q/F = 3.16 L/h (RSE 26.3%)
+    lvp  <- log(45.6); label("Apparent peripheral volume of distribution Vp/F; at WT 70 kg (L)")                  # Hajjar 2018 Table 2: Vp/F = 45.6 L (RSE 29.1%)
 
     # =========================================================================
     # Absorption: sequential zero-order release into depot (duration D1) +
@@ -142,33 +142,33 @@ Hajjar_2018_miglustat <- function() {
     # 2-compartment model with sequential zero and first-order absorption'.
     # =========================================================================
     lka <- log(0.485); label("First-order absorption rate constant Ka (1/h)")                                     # Hajjar 2018 Table 2: Ka = 0.485 /h (RSE 52.0%)
-    ld1 <- log(0.459); label("Zero-order absorption duration D1 (h) into the depot")                              # Hajjar 2018 Table 2: D1 = 0.459 h (RSE 27.9%)
+    ld1 <- log(0.459); label("Zero-order absorption duration D1 into the depot (h)")                              # Hajjar 2018 Table 2: D1 = 0.459 h (RSE 27.9%)
 
     # Bioavailability anchor. Hajjar 2018 reports apparent CL/F and V/F (oral
     # study only, no IV reference arm), so absolute F is not identifiable.
     # Anchor F = 1 so the population disposition parameters retain their
     # 'apparent' meaning.
-    lfdepot <- fixed(log(1)); label("Oral bioavailability F (anchored at 1; apparent CL/F and V/F parameterisation)")  # Apparent-parameter convention; F not estimable from oral-only data
+    lfdepot <- fixed(log(1)); label("Oral bioavailability F; anchored at 1; apparent CL/F and V/F parameterisation (fraction)")  # Apparent-parameter convention; F not estimable from oral-only data
 
     # =========================================================================
     # Allometric exponents (shared with the ATB200 model; Hajjar 2018 Methods
     # 'Modeling' bullet: exponents fixed to 0.75 and 1).
     # =========================================================================
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances (unitless; theoretical 0.75)")     # Hajjar 2018 Methods 'Modeling'
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes (unitless; theoretical 1.00)")        # Hajjar 2018 Methods 'Modeling'
+    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances; theoretical 0.75 (unitless)")     # Hajjar 2018 Methods 'Modeling'
+    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes; theoretical 1.00 (unitless)")        # Hajjar 2018 Methods 'Modeling'
 
     # =========================================================================
     # Between-subject variability (Hajjar 2018 Table 2 'BSV' column). Lognormal
     # variances computed as omega^2 = log(1 + CV^2):
     #   CL/F 17.50% -> log(1 + 0.175^2) = 0.03016541 (RSE of BSV 90.1%)
-    #   Q/F  43.40% -> log(1 + 0.434^2) = 0.17257080 (RSE of BSV 108%)
-    #   Ka   44.30% -> log(1 + 0.443^2) = 0.17919080 (RSE of BSV 70.8%)
+    #   Q/F  43.40% -> log(1 + 0.434^2) = 0.17257084 (RSE of BSV 108%)
+    #   Ka   44.30% -> log(1 + 0.443^2) = 0.17919083 (RSE of BSV 70.8%)
     # Vc/F, Vp/F, and D1 do not have a BSV reported (single-value cells), so
     # no eta is included for them. Single etas; no correlation block reported.
     # =========================================================================
     etalcl ~ 0.03016541  # Hajjar 2018 Table 2: BSV CL/F 17.50% (RSE 90.1%)
-    etalq  ~ 0.17257080  # Hajjar 2018 Table 2: BSV Q/F 43.40% (RSE 108%)
-    etalka ~ 0.17919080  # Hajjar 2018 Table 2: BSV Ka 44.30% (RSE 70.8%)
+    etalq  ~ log(1 + 0.434^2)  # Hajjar 2018 Table 2: BSV Q/F 43.40% (RSE 108%)
+    etalka ~ log(1 + 0.443^2)  # Hajjar 2018 Table 2: BSV Ka 44.30% (RSE 70.8%)
 
     # =========================================================================
     # Residual error. Table 2 reports 'Variance of residual error = 0.0408
@@ -177,7 +177,7 @@ Hajjar_2018_miglustat <- function() {
     # consistent with a proportional / log-additive residual rather than a
     # linear-scale additive variance. propSd = sqrt(0.0408) = 0.202.
     # =========================================================================
-    propSd <- 0.2019901; label("Proportional residual error (fraction CV) on linear-scale concentration")          # Hajjar 2018 Table 2: variance = 0.0408; SD = sqrt(0.0408)
+    propSd <- 0.2019901; label("Proportional residual error (fraction CV) on linear-scale concentration (fraction)")          # Hajjar 2018 Table 2: variance = 0.0408; SD = sqrt(0.0408)
   })
 
   model({

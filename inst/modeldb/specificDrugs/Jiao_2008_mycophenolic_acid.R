@@ -16,6 +16,8 @@ Jiao_2008_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lehcp")
+
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF)",
@@ -193,49 +195,49 @@ Jiao_2008_mycophenolic_acid <- function() {
     # the gallbladder (vs. renal); the packaged model derives k45 from
     # EHCP and the renal-clearance branch inside model().
     lehcp    <- log(0.291);  label("EHCP: fraction of MPAG biliary-routed at the branch (unitless)")  # Table 3 Final Model EHCP = 29.1% (RSE 10.4%)
-    lk51     <- log(67.5);   label("Gallbladder-to-GI rate constant k51 (1/h, active only in the bolus emptying window)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
+    lk51     <- log(67.5);   label("Gallbladder-to-GI rate constant k51; active only in the bolus emptying window (1/h)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
 
     # Gallbladder emptying timing (paper Methods, p. 5: 'GB emptying is
     # postulated to be at mealtime, i.e. at 4 and 10 h postdose in the
     # first study and 4 and 9.5 h postdose in the second study').
     # Packaged model fixes the study-1 schedule; users may override.
-    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1 (h post-dose, study-1 schedule)")    # Methods p. 5
-    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2 (h post-dose, study-1 schedule)")   # Methods p. 5
+    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1; h post-dose, study-1 schedule (h)")    # Methods p. 5
+    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2; h post-dose, study-1 schedule (h)")   # Methods p. 5
     ldur_gb  <- fixed(log(0.01)); label("Gallbladder emptying bolus duration (h)")                                # Methods p. 5: 'assuming emptying duration was 0.01 h'
 
     # ---- Body-weight scaling on CL_MPA/F, Q/F, V_3/F ----
     # Paper Eq 5 ('slope linear without intercept') with WT_m = 65.5 kg.
     # Implemented as (WT/65.5)^exponent with exponent fixed at 1.
-    e_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F (unitless,; paper Eq 5)")  # Methods Eq 5
-    e_wt_q   <- fixed(1);     label("Allometric exponent on Q/F (unitless,; paper Eq 5)")       # Methods Eq 5
-    e_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F (unitless,; paper Eq 5)")     # Methods Eq 5
+    e_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F; paper Eq 5 (unitless)")  # Methods Eq 5
+    e_wt_q   <- fixed(1);     label("Allometric exponent on Q/F; paper Eq 5 (unitless)")       # Methods Eq 5
+    e_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F; paper Eq 5 (unitless)")     # Methods Eq 5
 
     # ---- Cross-parameter eta linkage (paper 'q') ----
     # Paper Table 3 reports an estimated scalar q such that
     # eta(CL_MPAG/F) = q * eta(Q/F). Encoded as a paper-named parameter;
     # not in the canonical PK-parameter register (analogous precedent:
     # Ide 2009 'ltg').
-    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F) (paper q)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
+    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
 
     # ---- Inter-individual variability (exponential IIV) ----
     # Paper Methods Eq 1 (Pi = P' * exp(eta_i)) with paper-reported CV%.
     # Variance on the log scale via omega^2 = log(1 + CV^2).
     # Note: no separate eta on lcl_mpag is declared; the IIV on CL_MPAG/F
     # is conveyed via psi_q_cl_mpag * etalq (see model() body).
-    etaltlag    ~ 0.281     # Table 3 IIV t_lag    = 57.3% CV -> log(1 + 0.573^2) = 0.281
-    etalka      ~ 0.308     # Table 3 IIV k_12     = 60.3% CV -> log(1 + 0.603^2) = 0.308
+    etaltlag    ~ log(1 + 0.573^2)  # Table 3 IIV t_lag    = 57.3% CV
+    etalka      ~ log(1 + 0.603^2)  # Table 3 IIV k_12     = 60.3% CV
     etalq       ~ 0.0186    # Table 3 IIV Q/F      = 13.7% CV -> log(1 + 0.137^2) = 0.0186
     etalcl      ~ 0.0351    # Table 3 IIV CL_MPA/F = 18.9% CV -> log(1 + 0.189^2) = 0.0351
     etalvc      ~ 0.1125    # Table 3 IIV V_2/F    = 34.5% CV -> log(1 + 0.345^2) = 0.1125
     etalvp      ~ 0.0502    # Table 3 IIV V_3/F    = 22.7% CV -> log(1 + 0.227^2) = 0.0502
     etalvc_mpag ~ 0.0520    # Table 3 IIV V_4/F    = 23.1% CV -> log(1 + 0.231^2) = 0.0520
-    etalehcp    ~ 0.0807    # Table 3 IIV EHCP     = 29.0% CV -> log(1 + 0.290^2) = 0.0807
+    etalehcp    ~ log(1 + 0.290^2)  # Table 3 IIV EHCP     = 29.0% CV
 
     # ---- Residual error (exponential / log-normal per Methods Eq 3) ----
     # Y = IPRED * exp(epsilon) with epsilon ~ N(0, expSd^2); the paper-
     # reported value is the log-scale residual SD.
-    expSd        <- 0.453;   label("Log-normal residual SD for MPA Cc (log-scale SD)")              # Table 3 Final Model e for MPA  = 45.3% (RSE 9.3%)
-    expSd_mpag   <- 0.208;   label("Log-normal residual SD for MPAG Cc_mpag (log-scale SD)")        # Table 3 Final Model e for MPAG = 20.8% (RSE 16.3%)
+    expSd        <- 0.453;   label("Log-normal residual SD for MPA Cc (unitless)")              # Table 3 Final Model e for MPA  = 45.3% (RSE 9.3%)
+    expSd_mpag   <- 0.208;   label("Log-normal residual SD for MPAG Cc_mpag (unitless)")        # Table 3 Final Model e for MPAG = 20.8% (RSE 16.3%)
   })
 
   model({

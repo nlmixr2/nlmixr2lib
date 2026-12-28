@@ -84,6 +84,13 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     "c3",
     "ptu"
   )
+  paper_specific_parameters <- c(
+    "lrm1",
+    "lrm2",
+    "lrm3",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   compartmentData <- list(
     cd8_tn_pb = list(analyte = "naive CD8+ CAR-T cells", units = "cells/L", specimen = "whole blood", verified = FALSE),
@@ -248,7 +255,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
         "Park 2025 does not report individual body weights, and the clinical",
         "source of the cellular-kinetic data (Mackensen 2022, Nat Med",
         "28:2124-2132) is not open access, so no per-patient weights could be",
-        "verified on disk. Every allometric term is normalized to 70 kg, which",
+        "verified. Every allometric term is normalized to 70 kg, which",
         "is the reference used throughout the validation vignette."
       ),
       source_name = "WT"
@@ -303,7 +310,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lkkill_max <- log(2.76)
     label("Maximum first-order CD19+ B cell killing rate constant (1/day)")          # Park 2025 Table 1 (Kkill_max)
     lec50_exp <- fixed(log(0.000019))
-    label("CAR-target complexes per effector cell giving 50% of maximum expansion (number/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
+    label("CAR-target complexes per effector cell giving 50% of maximum expansion (complexes/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
     lrm1 <- log(0.15)
     label("Differentiation rate constant, naive to central memory (1/day)")               # Park 2025 Table 1 (rm1)
     lrm2 <- log(0.11)
@@ -319,10 +326,10 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lk21 <- log(0.0017)
     label("Redistribution rate constant, bone marrow to blood (1/day)")                   # Park 2025 Table 1 (K21)
     lkc50_cart <- log(7.71)
-    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (number/cell)")  # Park 2025 Table 1 (IC50)
+    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (complexes/cell)")  # Park 2025 Table 1 (IC50)
     lcart_rev_min <- log(2.38)
     label("Total CAR-T threshold below which naive B cell reconstitution starts (cells/uL)")  # Park 2025 Table 1 (TtoR); Table 1 prints cells/L but Appendix S2 compares against the cells/uL total
-    lk0_rev_cd19b <- log(1.58e6)
+    lkin_cd19b_rev_pb <- log(1.58e6)
     label("Zero-order generation rate constant of naive CD19+ B cells (cells/L/day)")  # Park 2025 Table 1 (K0_rev_CD19B)
     lcd19b_pb_max <- log(449e6)
     label("Maximum CD19+ B cell level in peripheral blood (cells/L)")            # Park 2025 Table 1 (CD19B_PB_MAX)
@@ -333,7 +340,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Baseline reactive CD19+ B cells in peripheral blood (cells/L)")                     # Park 2025 Table 1 reference 21 (regressor CD19B_PB_int * 1e6)
     cd19b_bm_0 <- fixed(1.50e9)
     label("Baseline CD19+ B cells in bone marrow (cells/L)")                                   # Park 2025 Table 1 reference 22 (CD19B_T_0)
-    kg_cd19b <- fixed(0.0193)
+    kgrow_cd19b <- fixed(0.0193)
     label("First-order proliferation rate constant of CD19+ B cells (1/day)")                  # Park 2025 Table 1 reference 23 (Kg_CD19B)
     density_car <- fixed(15000)
     label("CAR density on the CAR-T cell surface (receptors/cell)")                            # Park 2025 Table 1 references 17 and 24 (Density_CAR)
@@ -343,9 +350,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Association rate constant of the FMC63 CAR for CD19 (1/M/s)")                       # Park 2025 Table 1 reference 25 (Kon_orig)
     koff_car <- fixed(0.0000681)
     label("Dissociation rate constant of the FMC63 CAR from CD19 (1/s)")                       # Park 2025 Table 1 reference 25 (Koff_orig)
-    vb_ref <- fixed(5)
+    v_blood_ref <- fixed(5)
     label("Peripheral blood volume at the 70 kg reference weight (L)")                         # Park 2025 Table 1 reference 22 (Vb)
-    vbm_ref <- fixed(1.6)
+    v_bone_marrow_ref <- fixed(1.6)
     label("Bone marrow volume at the 70 kg reference weight (L)")                              # Park 2025 Table 1 reference 22 (Vt)
     ratio_kexp <- fixed(1.12)
     label("Ratio of the CD8+ to CD4+ maximum expansion rate constants (unitless)")             # Appendix S2 (Kexp2_max = Kexp1_max/1.12), from Salem 2023 as cited in Methods 2.4
@@ -358,7 +365,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("First-order elimination rate constant of the K-PD lymphodepletion signal (1/day)")  # Park 2025 Table 1 (Kel)
     kprol_cd4pre <- fixed(0.0007)
     label("Differentiation rate constant, precursor to CD4+ T cells (1/day)")                  # Park 2025 Table 1 reference 26 (Pc_CD4_Kp)
-    lk0_cd4pre <- log(210.18)
+    lkin_cd4t_pre <- log(210.18)
     label("Zero-order proliferation rate constant of the CD4+ T cell precursor (cells/uL/day)")  # Park 2025 Table 1 (Pc_CD4_K0)
     lkout_cd4 <- log(1.02)
     label("First-order disappearance rate constant of host CD4+ T cells (1/day)")              # Park 2025 Table 1 (CD4_Kout)
@@ -368,7 +375,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("LDC concentration producing 50% of the maximum CD4+ T cell effect (mg/L)")          # Park 2025 Table 1; estimated first, then held constant (Results 3.1)
     kprol_cd8pre <- fixed(0.00045)
     label("Differentiation rate constant, precursor to CD8+ T cells (1/day)")                  # Park 2025 Table 1 reference 26 (Pc_CD8_Kp)
-    lk0_cd8pre <- log(525.59)
+    lkin_cd8t_pre <- log(525.59)
     label("Zero-order proliferation rate constant of the CD8+ T cell precursor (cells/uL/day)")  # Park 2025 Table 1 (Pc_CD8_K0)
     lkout_cd8 <- log(1.49)
     label("First-order disappearance rate constant of host CD8+ T cells (1/day)")              # Park 2025 Table 1 (CD8_Kout)
@@ -422,7 +429,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lrbase_c3 <- fixed(log(555))
     label("Baseline complement C3 concentration (mg/L)")                                       # digitized from Park 2025 Figure S1E, median of 5 patients (regressor C30)
     lrbase_ptu <- fixed(log(3060))
-    label("Baseline urinary protein excretion (mg/g creatinine)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
+    label("Baseline urinary protein excretion; creatinine (mg/g)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
 
     # ---------------------------------------------------------------------
     # Dosing inputs. The CAR-T product is delivered through the compartment
@@ -433,17 +440,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     dose_cart <- fixed(1e6)
     label("Administered CAR-positive T cell dose (cells/kg)")                                  # Park 2025 Methods 2.1
     pct_cd4 <- fixed(75.9)
-    label("CD4+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD4+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_cd8 <- fixed(23.0)
-    label("CD8+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD8+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_tn <- fixed(7.29)
-    label("Naive fraction of the infused CAR-T product (percent)")                             # Park 2025 Methods 2.1
+    label("Naive fraction of the infused CAR-T product (%)")                             # Park 2025 Methods 2.1
     pct_tcm <- fixed(22.1)
-    label("Central memory fraction of the infused CAR-T product (percent)")                    # Park 2025 Methods 2.1
+    label("Central memory fraction of the infused CAR-T product (%)")                    # Park 2025 Methods 2.1
     pct_tem <- fixed(60.9)
-    label("Effector memory fraction of the infused CAR-T product (percent)")                   # Park 2025 Methods 2.1
+    label("Effector memory fraction of the infused CAR-T product (%)")                   # Park 2025 Methods 2.1
     pct_tef <- fixed(9.77)
-    label("Effector fraction of the infused CAR-T product (percent)")                          # Park 2025 Methods 2.1
+    label("Effector fraction of the infused CAR-T product (%)")                          # Park 2025 Methods 2.1
     dose_ldc <- fixed(1935)
     label("Total lymphodepletion chemotherapy amount entering the K-PD compartment (mg)")      # not published; reconstructed from Park 2025 Discussion (fludarabine 25 mg/m2/day x 3 days + cyclophosphamide 1000 mg/m2) at a 1.8 m2 reference body surface area, see vignette Errata
 
@@ -454,17 +461,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # in-study fits, to a priori predict clinical scores (Results 3.3).
     # ---------------------------------------------------------------------
     sledai_c3_int <- fixed(16.99)
-    label("SLE-DAI intercept for the complement C3 regression (score)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the complement C3 regression (unitless)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_c3_slope <- fixed(-0.01)
-    label("SLE-DAI slope on complement C3 (score per mg/L)")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on complement C3 (1/(mg/L))")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_int <- fixed(4.21)
-    label("SLE-DAI intercept for the interferon-alpha regression (score)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the interferon-alpha regression (unitless)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_slope <- fixed(0.08)
-    label("SLE-DAI slope on interferon-alpha (score per pg/mL)")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on interferon-alpha (1/(pg/mL))")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_int <- fixed(6.96)
-    label("SLE-DAI intercept for the anti-dsDNA regression (score)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the anti-dsDNA regression (unitless)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_slope <- fixed(0.05)
-    label("SLE-DAI slope on anti-dsDNA autoantibodies (score per IU/mL)")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
+    label("SLE-DAI slope on anti-dsDNA autoantibodies (1/(IU/mL))")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Park 2025 Table 1 reports the Monolix
@@ -477,9 +484,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     etalkkill_max ~ 0.007569       # Park 2025 Table 1, omega = 0.087
     etalec50_exp ~ fixed(0.04)     # Park 2025 Table 1, omega = 0.2 held constant
     etalcart_rev_min ~ 0.6561      # Park 2025 Table 1, omega = 0.81
-    etalk0_rev_cd19b ~ 1.0816      # Park 2025 Table 1, omega = 1.04
+    etalkin_cd19b_rev_pb ~ 1.0816      # Park 2025 Table 1, omega = 1.04
     etalcd19b_pb_max ~ 0.6561      # Park 2025 Table 1, omega = 0.81
-    etalk0_cd4pre ~ 0.4624         # Park 2025 Table 1, omega = 0.68
+    etalkin_cd4t_pre ~ 0.4624         # Park 2025 Table 1, omega = 0.68
     etalkout_cd4 ~ 0.0225          # Park 2025 Table 1, omega = 0.15
     etalkout_cd8 ~ 0.25            # Park 2025 Table 1, omega = 0.5
     etalrbase_nt ~ 0.0841          # Park 2025 Table 1, omega = 0.29
@@ -498,8 +505,8 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     koff <- koff_car * 60 * 60 * 24           # 1/s -> 1/day
 
     # Allometric volumes (Park 2025 Table 1)
-    vb <- vb_ref * (WT / 70)                # peripheral blood volume, L
-    vbm <- vbm_ref * (WT / 70)              # bone marrow volume, L
+    vb <- v_blood_ref * (WT / 70)                # peripheral blood volume, L
+    vbm <- v_bone_marrow_ref * (WT / 70)              # bone marrow volume, L
     vu <- WT * 24 / 100                     # daily urine volume, dL/day (1 cc/kg/h)
 
     # -------------------------------------------------------------------
@@ -518,16 +525,16 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     k21 <- exp(lk21)
     kc50_cart <- exp(lkc50_cart)
     cart_rev_min <- exp(lcart_rev_min + etalcart_rev_min)
-    k0_rev_cd19b <- exp(lk0_rev_cd19b + etalk0_rev_cd19b)
+    kin_cd19b_rev_pb <- exp(lkin_cd19b_rev_pb + etalkin_cd19b_rev_pb)
     cd19b_pb_max <- exp(lcd19b_pb_max + etalcd19b_pb_max)
     rbase_cd19b <- exp(lrbase_cd19b)
 
     kel_ldc <- exp(lkel_ldc)
-    k0_cd4pre <- exp(lk0_cd4pre + etalk0_cd4pre)
+    kin_cd4t_pre <- exp(lkin_cd4t_pre + etalkin_cd4t_pre)
     kout_cd4 <- exp(lkout_cd4 + etalkout_cd4)
     emax_cd4 <- exp(lemax_cd4)
     ec50_cd4 <- exp(lec50_cd4)
-    k0_cd8pre <- exp(lk0_cd8pre)
+    kin_cd8t_pre <- exp(lkin_cd8t_pre)
     kout_cd8 <- exp(lkout_cd8 + etalkout_cd8)
     emax_cd8 <- exp(lemax_cd8)
     ec50_cd8 <- exp(lec50_cd8)
@@ -552,10 +559,10 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Host T cell baselines. Appendix S1 equations 29 and 30 define the
     # precursor pool at K0/Kprol and the circulating pool at Kprol * precursor
     # / Kout, which simplifies to K0/Kout.
-    cd4t_pre_base <- k0_cd4pre / kprol_cd4pre
-    cd4t_base <- k0_cd4pre / kout_cd4
-    cd8t_pre_base <- k0_cd8pre / kprol_cd8pre
-    cd8t_base <- k0_cd8pre / kout_cd8
+    cd4t_pre_base <- kin_cd4t_pre / kprol_cd4pre
+    cd4t_base <- kin_cd4t_pre / kout_cd4
+    cd8t_pre_base <- kin_cd8t_pre / kprol_cd8pre
+    cd8t_base <- kin_cd8t_pre / kout_cd8
 
     # -------------------------------------------------------------------
     # Initial conditions
@@ -670,7 +677,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Reactive CD19+ B cells in peripheral blood (Appendix S1 eq 13, 15, 16)
     cplx_per_b_pb <- max(cplx_cd8_pb + cplx_cd4_pb, 0) / cd19b_pb_pos
     kkill_pb <- kkill_max * cplx_per_b_pb / (kc50_cart + cplx_per_b_pb)
-    d/dt(cd19b_pb) <- kg_cd19b * cd19b_pb - kkill_pb * cd19b_pb
+    d/dt(cd19b_pb) <- kgrow_cd19b * cd19b_pb - kkill_pb * cd19b_pb
 
     # Naive (non-autoreactive) CD19+ B cell reconstitution. Appendix S2 gates
     # the zero-order influx on the total CAR-T count expressed in cells/uL.
@@ -678,7 +685,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     if (total_cart >= cart_rev_min) {
       k_rev <- 0
     } else {
-      k_rev <- k0_rev_cd19b
+      k_rev <- kin_cd19b_rev_pb
     }
     d/dt(cd19b_rev_pb) <- k_rev * (1 - (cd19b_pb + cd19b_rev_pb) / cd19b_pb_max)
 
@@ -719,7 +726,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     cplx_per_b_bm <- max(cplx_cd8_bm + cplx_cd4_bm, 0) / cd19b_bm_pos
     kkill_bm <- kkill_max * cplx_per_b_bm / (kc50_cart + cplx_per_b_bm)
-    d/dt(cd19b_bm) <- kg_cd19b * cd19b_bm - kkill_bm * cd19b_bm
+    d/dt(cd19b_bm) <- kgrow_cd19b * cd19b_bm - kkill_bm * cd19b_bm
 
     # -------------------------------------------------------------------
     # Lymphodepletion chemotherapy K-PD (Appendix S1 equations 27-28)
@@ -732,9 +739,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     # Host CD4+ / CD8+ T cells, precursor-dependent indirect response
     # (Appendix S1 equations 31-34)
-    d/dt(cd4t_pre) <- k0_cd4pre - cd4t_pre * kprol_cd4pre * (1 - eff_cd4)
+    d/dt(cd4t_pre) <- kin_cd4t_pre - cd4t_pre * kprol_cd4pre * (1 - eff_cd4)
     d/dt(cd4t) <- cd4t_pre * kprol_cd4pre * (1 - eff_cd4) - cd4t * kout_cd4
-    d/dt(cd8t_pre) <- k0_cd8pre - cd8t_pre * kprol_cd8pre * (1 - eff_cd8)
+    d/dt(cd8t_pre) <- kin_cd8t_pre - cd8t_pre * kprol_cd8pre * (1 - eff_cd8)
     d/dt(cd8t) <- cd8t_pre * kprol_cd8pre * (1 - eff_cd8) - cd8t * kout_cd8
 
     # Neutrophils, Friberg myelosuppression chain with three transit

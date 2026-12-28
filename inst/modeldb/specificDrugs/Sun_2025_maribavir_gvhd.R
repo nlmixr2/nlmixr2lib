@@ -22,10 +22,11 @@ Sun_2025_maribavir_gvhd <- function() {
     "Sun_2025_maribavir_* family."
   )
   reference <- paste(
-    "Sun K, Jomphe C, Gosselin NH, Pheng L, Durairaj C, Hang Y, Bhattacharya I.",
-    "Population Pharmacokinetics and Exposure-Response Relationships of Maribavir",
-    "in Transplant Recipients With First Episode or Refractory Cytomegalovirus.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1346-1356.",
+    "Sun K, Jomphe C, Gosselin NH, Pheng L, Durairaj C, Hang Y, Bhattacharya",
+    "I. Population Pharmacokinetics and Exposure-Response Relationships of",
+    "Maribavir in Transplant Recipients With First Episode or Refractory",
+    "Cytomegalovirus. CPT Pharmacometrics Syst Pharmacol.",
+    "2025;14(8):1346-1358.",
     "doi:10.1002/psp4.70054.",
     "Logistic-regression coefficients in the Figure S3 parameter tables, Supporting Information file s002; the corresponding odds ratios are also tabulated in Table S4, file s001.",
     sep = " "
@@ -120,13 +121,13 @@ Sun_2025_maribavir_gvhd <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.31; label("Logit of the acute GvHD probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Intercept -3.31 (SE 0.502), p < 0.001
+    logit_ref <- -3.31; label("Logit of the acute GvHD probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Intercept -3.31 (SE 0.502), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0573; label("Log-odds of acute GvHD per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Estimate 0.0573 (SE 0.0129), odds ratio 1.06 (1.03-1.09), p < 0.001
+    e_auc_logit <- 0.0573; label("Log-odds of acute GvHD per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Estimate 0.0573 (SE 0.0129), odds ratio 1.06 (1.03-1.09), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_sexm_logit <- 1.10; label("Log-odds of acute GvHD for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.10 (SE 0.376), odds ratio 3.01 (1.44-6.29), p = 0.00343
+    e_sexm_logit <- 1.10; label("Log-odds of acute GvHD for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.10 (SE 0.376), odds ratio 3.01 (1.44-6.29), p = 0.00343
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -134,7 +135,7 @@ Sun_2025_maribavir_gvhd <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_gvhd <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_gvhd <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

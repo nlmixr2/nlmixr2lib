@@ -9,15 +9,16 @@ Kirubakaran_2022_tacrolimus <- function() {
     "Structural PK was estimated with NONMEM PRIOR (NWPRI) support from the ",
     "published Sikma 2017 thoracic-transplant tacrolimus popPK model."
   )
-  reference <- paste0(
-    "Kirubakaran R, Uster DW, Hennig S, Carland JE, Day RO, Wicha SG, Stocker SL. ",
-    "Adaptation of a population pharmacokinetic model to inform tacrolimus therapy ",
-    "in heart transplant recipients. Br J Clin Pharmacol. 2023;89(4):1162-1175. ",
-    "doi:10.1111/bcp.15566. PK structure adapted via the NONMEM PRIOR (NWPRI) ",
-    "subroutine from Sikma MA, Hunault CC, Van Maarseveen EM, et al. High ",
-    "variability of whole-blood tacrolimus pharmacokinetics early after thoracic ",
-    "organ transplantation. Eur J Drug Metab Pharmacokinet. 2020;45(1):123-134. ",
-    "doi:10.1007/s13318-019-00591-7."
+  reference <- paste(
+    "Kirubakaran R, Uster DW, Hennig S, Carland JE, Day RO, Wicha SG, Stocker",
+    "SL. Adaptation of a population pharmacokinetic model to inform tacrolimus",
+    "therapy in heart transplant recipients. Br J Clin Pharmacol.",
+    "2023;89(3):1162-1175. doi:10.1111/bcp.15566. PK structure adapted via the",
+    "NONMEM PRIOR (NWPRI) subroutine from Sikma MA, Hunault CC, Van Maarseveen",
+    "EM, et al. High variability of whole-blood tacrolimus pharmacokinetics",
+    "early after thoracic organ transplantation. Eur J Drug Metab",
+    "Pharmacokinet. 2020;45(1):123-134. doi:10.1007/s13318-019-00591-7.",
+    sep = " "
   )
   vignette <- "Kirubakaran_2022_tacrolimus"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -50,7 +51,7 @@ Kirubakaran_2022_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Haematocrit (volume fraction of red blood cells)",
-      units = "fraction (e.g., 0.26)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -59,7 +60,8 @@ Kirubakaran_2022_tacrolimus <- function() {
         "median HCT in the model-building dataset (Table 1 reports median 0.26 ",
         "in the cohort, but the model-internal centring constant is 0.34). ",
         "Time-varying (carried forward up to one month if missing). Source ",
-        "reports HCT as a fraction; do not pass percent values."
+        "reports HCT as a fraction; do not pass percent values.",
+        " Units: e.g., 0.26."
       ),
       source_name = "HCT"
     ),
@@ -165,7 +167,7 @@ Kirubakaran_2022_tacrolimus <- function() {
     # because the source paper does not report a covariance between the two BSV
     # terms; all between-occasion variabilities (BOV) are fixed to zero in the
     # final model (Methods 2.5.1, Table 3 column 3).
-    etalcl       ~ 0.31633   # log(0.610^2 + 1) = 0.31633; 61.0% CV without azole; Kirubakaran 2022 Table 3 BSV CL/F (without azole) (RSE 16%; shrinkage 27%)
+    etalcl       ~ log(1 + 0.61^2)  # 61.0% CV without azole; Kirubakaran 2022 Table 3 BSV CL/F (without azole) (RSE 16%; shrinkage 27%)
     etalcl_azole ~ 0.58836   # log(0.895^2 + 1) = 0.58836; 89.5% CV with azole; Kirubakaran 2022 Table 3 BSV CL/F (with azole) (RSE 11%; shrinkage 3%)
 
     # ----- Residual error -----

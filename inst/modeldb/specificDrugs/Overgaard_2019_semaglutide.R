@@ -72,22 +72,22 @@ Overgaard_2019_semaglutide <- function() {
 
     # Covariate-effect parameters per Overgaard 2019 Table 4, Methods page 653 (covariate model
     # specification), and page 654 (covariate functional forms).
-    e_wt_cl_q  <- 1.01;      label("Power exponent of body weight on CL and Q (shared)")           # Overgaard 2019 Table 4 (BW on CL/Q = 1.01)
-    e_wt_vc_vp <- 0.923;     label("Power exponent of body weight on Vc and Vp (shared)")          # Overgaard 2019 Table 4 (BW on Vc/Vp = 0.923)
-    e_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL (1.12^DIS_DIAB)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
-    e_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka (0.544^DIS_DIAB)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
+    e_wt_cl_q  <- 1.01;      label("Power exponent of body weight on CL and Q; shared (unitless)")           # Overgaard 2019 Table 4 (BW on CL/Q = 1.01)
+    e_wt_vc_vp <- 0.923;     label("Power exponent of body weight on Vc and Vp; shared (unitless)")          # Overgaard 2019 Table 4 (BW on Vc/Vp = 0.923)
+    e_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL; 1.12^DIS_DIAB (unitless)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
+    e_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka; 0.544^DIS_DIAB (unitless)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
 
     # IIV from Overgaard 2019 Table 4 (CV%): omega^2 = log(1 + CV^2). Single eta on absorption (ka).
     # Correlated block on (CL, Vc) with shared etas: eta_CL also drives Q, eta_V also drives Vp
     # (Methods page 653, "Inter-individual variability ... using a log normal distribution in a model
     # that included covariates with clear effects"). Covariance reported in Table 4 footnote.
-    #   IIV CL  = 15.2% -> omega^2 = log(1 + 0.152^2) = 0.022840
-    #   IIV Vc  = 15.4% -> omega^2 = log(1 + 0.154^2) = 0.023438
+    #   IIV CL  = 15.2% -> omega^2 = log(1 + 0.152^2) = 0.022841
+    #   IIV Vc  = 15.4% -> omega^2 = log(1 + 0.154^2) = 0.023439
     #   cov(CL, Vc) = 0.0172 (Overgaard 2019 Table 4 footnote)
-    #   IIV ka  = 37.9% -> omega^2 = log(1 + 0.379^2) = 0.133844
-    etalcl + etalvc ~ c(0.022840,
-                        0.0172, 0.023438)                                                             # Overgaard 2019 Table 4 (IIV CL 15.2%, IIV Vc 15.4%, cov 0.0172)
-    etalka ~ 0.133844                                                                                  # Overgaard 2019 Table 4 (IIV ka 37.9%)
+    #   IIV ka  = 37.9% -> omega^2 = log(1 + 0.379^2) = 0.134217
+    etalcl + etalvc ~ c(log(1 + 0.152^2),
+                        0.0172, log(1 + 0.154^2))                                                             # Overgaard 2019 Table 4 (IIV CL 15.2%, IIV Vc 15.4%, cov 0.0172)
+    etalka ~ log(1 + 0.379^2)  # Overgaard 2019 Table 4 (IIV ka 37.9%)
 
     # Residual error: additive on log-transformed observations (Overgaard 2019 Methods page 652
     # "An additive residual error model on log-transformed concentration values was assessed to

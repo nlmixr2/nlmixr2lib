@@ -1,6 +1,12 @@
 Archary_2018_lopinavir <- function() {
   description <- "One-compartment first-order-absorption population PK model for oral lopinavir/ritonavir in severely malnourished HIV-infected children, with FFM allometric scaling and a linear total-cholesterol effect on apparent clearance (Archary 2018)."
-  reference <- "Archary M, McIlleron H, Bobat R, La Russa P, Sibaya T, Wiesner L, Hennig S. Population Pharmacokinetics of Lopinavir in Severely Malnourished HIV Infected Children and the Effect on Treatment Outcomes. Pediatr Infect Dis J. 2018;37(4):349-355. doi:10.1097/INF.0000000000001867"
+  reference <- paste(
+    "Archary M, Mcllleron H, Bobat R, La Russa P, Sibaya T, Wiesner L, Hennig",
+    "S. Population Pharmacokinetics of Lopinavir in Severely Malnourished",
+    "HIV-infected Children and the Effect on Treatment Outcomes. Pediatr",
+    "Infect Dis J. 2018;37(4):349-355. doi:10.1097/INF.0000000000001867.",
+    sep = " "
+  )
   vignette <- "Archary_2018_lopinavir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -66,7 +72,7 @@ Archary_2018_lopinavir <- function() {
     #   CL = 3.1 * (FFM/5.6)^0.75 * (1 + 0.207 * (CHOL - 3))
     # Paper text describes this as "20.7% increase in F per 1 mmol/L above 3 mmol/L"
     # (Results page 6); see vignette Assumptions and deviations for direction note.
-    e_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (per mmol/L)")  # Table 2 footnote
+    e_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (1/(mmol/L))")  # Table 2 footnote
 
     # Inter-individual variability. Archary 2018 reports the only IIV term on relative
     # bioavailability F (logit-transformed, IIV = 69.5% per Table 2 row 4 / Results page
@@ -75,7 +81,7 @@ Archary_2018_lopinavir <- function() {
     # Vd/F = Vd_true/F, F-IIV propagates to apparent CL/F. This model represents the
     # paper's IIV as IIV on log(CL/F): omega^2 = log(1 + 0.695^2) per the standard
     # log-normal CV-to-variance conversion (vignette documents the simplification).
-    etalcl ~ 0.395  # log(1 + 0.695^2) = 0.3946; CV = 69.5% per Table 2
+    etalcl ~ log(1 + 0.695^2)  # CV = 69.5% per Table 2
 
     # Residual error. Archary 2018 reports a piecewise proportional RUV (Table 2 rows 6-7
     # / Results page 5-6): 37.7% within the first 5 h post-dose and 27.2% at 5+ h (with

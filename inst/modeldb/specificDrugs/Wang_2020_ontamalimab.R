@@ -1,6 +1,13 @@
 Wang_2020_ontamalimab <- function() {
   description <- "Two-compartment population PK model for ontamalimab (SHP647), a fully human IgG2 anti-MAdCAM-1 monoclonal antibody, in adults with moderate-to-severe ulcerative colitis or Crohn's disease (Wang 2020), with first-order SC absorption, absorption lag time, parallel linear and Michaelis-Menten elimination from the central compartment, and allometric weight scaling on CL, Vc, Q, Vp, and Vmax."
-  reference <- "Wang Y, Marier J-F, Kassir N, Chabot JR, Smith B, Cao C, Lewis L, Dorner AJ, Padula SJ, Banfield C. Population Pharmacokinetics and Pharmacodynamics of Ontamalimab (SHP647), a Fully Human Monoclonal Antibody Against Mucosal Addressin Cell Adhesion Molecule-1 (MAdCAM-1), in Patients With Ulcerative Colitis or Crohn's Disease. J Clin Pharmacol. 2020 Jul;60(7):903-914. doi:10.1002/jcph.1590"
+  reference <- paste(
+    "Wang Y, Marier JF, Lavigne J, Kassir N, Martin P. Population",
+    "Pharmacokinetics and Pharmacodynamics of Ontamalimab (SHP647), a Fully",
+    "Human Monoclonal Antibody Against Mucosal Addressin Cell Adhesion",
+    "Molecule-1 (MAdCAM-1), in Patients With Ulcerative Colitis or Crohn's",
+    "Disease. J Clin Pharmacol. 2020;60(7):903-914. doi:10.1002/jcph.1590.",
+    sep = " "
+  )
   vignette <- "Wang_2020_ontamalimab"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
 
@@ -69,11 +76,11 @@ Wang_2020_ontamalimab <- function() {
     #   ng/mL -> mg/L: divide by 1000
     lka     <- log(0.0187 * 24);              label("Absorption rate Ka (1/day)")                                # Wang 2020 Table 2: Ka = 0.0187 1/h
     ltlag   <- log(2.61 / 24);                label("Absorption lag time (day)")                                  # Wang 2020 Table 2: Lag = 2.61 h
-    lcl     <- log(0.0127 * 24);              label("Apparent linear clearance CL/F (L/day) at reference covariates") # Wang 2020 Table 2: CL/F = 0.0127 L/h
-    lvc     <- log(6.53);                     label("Apparent central volume Vc/F (L) at reference covariates")  # Wang 2020 Table 2: Vc/F = 6.53 L
-    lq      <- log(0.000345 * 24);            label("Apparent inter-compartmental clearance Q/F (L/day) at reference covariates") # Wang 2020 Table 2: CLd/F = 0.000345 L/h
-    lvp     <- log(0.0216);                   label("Apparent peripheral volume Vp/F (L) at reference covariates") # Wang 2020 Table 2: Vp/F = 0.0216 L
-    lvmax   <- log(5.87 * 24 / 1000);         label("Apparent Michaelis-Menten Vmax/F (mg/day) at reference WT")  # Wang 2020 Table 2: Vmax/F = 5.87 ug/h
+    lcl     <- log(0.0127 * 24);              label("Apparent linear clearance CL/F at reference covariates (L/day)") # Wang 2020 Table 2: CL/F = 0.0127 L/h
+    lvc     <- log(6.53);                     label("Apparent central volume Vc/F at reference covariates (L)")  # Wang 2020 Table 2: Vc/F = 6.53 L
+    lq      <- log(0.000345 * 24);            label("Apparent inter-compartmental clearance Q/F at reference covariates (L/day)") # Wang 2020 Table 2: CLd/F = 0.000345 L/h
+    lvp     <- log(0.0216);                   label("Apparent peripheral volume Vp/F at reference covariates (L)") # Wang 2020 Table 2: Vp/F = 0.0216 L
+    lvmax   <- log(5.87 * 24 / 1000);         label("Apparent Michaelis-Menten Vmax/F at reference WT (mg/day)")  # Wang 2020 Table 2: Vmax/F = 5.87 ug/h
     lkm     <- log(19.0 / 1000);              label("Michaelis-Menten constant Km (mg/L)")                        # Wang 2020 Table 2: Km = 19.0 ng/mL
 
     # Covariate exponents - Wang 2020 Table 2 final-model equations.
@@ -94,13 +101,13 @@ Wang_2020_ontamalimab <- function() {
 
     # Inter-individual variability - Wang 2020 Table 2 reports BSV as CV%.
     # Convert log-normal variance via omega^2 = log(CV^2 + 1):
-    #   Ka   CV 61.8% -> log(0.618^2 + 1) = 0.3232
-    #   CL/F CV 54.6% -> log(0.546^2 + 1) = 0.2611
+    #   Ka   CV 61.8% -> log(0.618^2 + 1) = 0.3235
+    #   CL/F CV 54.6% -> log(0.546^2 + 1) = 0.2609
     #   Vc/F CV 41.0% -> log(0.410^2 + 1) = 0.1554
     # The paper does not report off-diagonal correlations, so IIVs are taken
     # as independent.
-    etalka ~ 0.3232; label("IIV variance on log Ka (Wang 2020 Table 2: 61.8% CV)")
-    etalcl ~ 0.2611; label("IIV variance on log CL/F (Wang 2020 Table 2: 54.6% CV)")
+    etalka ~ log(1 + 0.618^2); label("IIV variance on log Ka (Wang 2020 Table 2: 61.8% CV)")
+    etalcl ~ log(1 + 0.546^2); label("IIV variance on log CL/F (Wang 2020 Table 2: 54.6% CV)")
     etalvc ~ 0.1554; label("IIV variance on log Vc/F (Wang 2020 Table 2: 41.0% CV)")
 
     # Residual error - Wang 2020 Table 2 combined additive (166 ng/mL) and

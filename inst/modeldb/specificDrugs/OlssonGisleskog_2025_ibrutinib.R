@@ -28,12 +28,11 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     sep = " "
   )
   reference <- paste(
-    "Olsson Gisleskog P, Valenzuela B, Treijtel N, Deshpande S,",
-    "Henninger T, Perez-Ruixo JJ. (2025). Population Pharmacokinetic and",
-    "Exposure-Response Analyses of Ibrutinib Combined With Bendamustine",
-    "and Rituximab in Patients With Mantle Cell Lymphoma.",
-    "CPT Pharmacometrics Syst Pharmacol.",
-    "doi:10.1002/psp4.70061",
+    "Olsson Gisleskog P, Valenzuela B, Treijtel N, Deshpande S, Henninger T,",
+    "Perez-Ruixo JJ. Population Pharmacokinetic and Exposure-Response Analyses",
+    "of Ibrutinib Combined With Bendamustine and Rituximab in Patients With",
+    "Mantle Cell Lymphoma. CPT Pharmacometrics Syst Pharmacol.",
+    "2025;14(10):1562-1574. doi:10.1002/psp4.70061.",
     sep = " "
   )
   vignette <- "OlssonGisleskog_2025_ibrutinib"
@@ -185,8 +184,8 @@ OlssonGisleskog_2025_ibrutinib <- function() {
         "PK parameters could not be formally quantified and were assumed to",
         "be the same as in the previous analysis'. Whether a weight effect",
         "was dropped or was never in the version of the previous model that",
-        "this analysis started from cannot be settled from the sources on",
-        "disk (Marostica 2015 is not open access)."
+        "this analysis started from cannot be settled from the available",
+        "sources (Marostica 2015 is not open access)."
       ),
       source_name = "Weight"
     ),
@@ -321,7 +320,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     lq    <- log(1128) ; label("Apparent intercompartmental clearance Q/F (L/h)")           # Table 2 final Q/F = 1128 L/h (%SEM 10.9; previous 709)
     lvp   <- log(6673) ; label("Apparent peripheral volume of distribution V3/F (L)")       # Table 2 final V3/F = 6673 L (%SEM 8.30; previous 8660). V2/F + V3/F = 7286 L, the Vss quoted in Results 3.1, and 7286/9096 = 0.80, matching the stated 20% reduction
     lka   <- log(0.719); label("First-order absorption rate constant ka (1/h)")             # Table 2 final ka = 0.719 1/h (%SEM 14.1; previous 0.451)
-    lalag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
+    ltlag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
 
     # D1, the duration of the zero-order input into the gut compartment, is
     # tabulated as two absolute values rather than as a covariate ratio, so
@@ -348,10 +347,10 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # estimates as the attempts to re-estimate these effects led to
     # minimization terminated due to rounding errors".
     # -----------------------------------------------------------------------
-    lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
-    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (ratio)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
-    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (ratio)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
-    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1 (unitless, reference 65 years)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
+    lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state (unitless)")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
+    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
+    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
+    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as "%CV" for exactly
@@ -390,7 +389,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     etalvc     ~ 1.0222912  ; label("BSV on V2/F")   # Table 2 final V2/F BSV = 133.4 %CV (%SEM 10.41; previous 154.6); shrinkage 39%
     etalq      ~ 0.2644544  ; label("BSV on Q/F")    # Table 2 final Q/F BSV = 55.02 %CV (%SEM 14.45; previous 64.9); shrinkage 65%
     etalvp     ~ 0.0741337  ; label("BSV on V3/F")   # Table 2 final V3/F BSV = 27.74 %CV (%SEM 14.07; previous 56.0); shrinkage 66%
-    etalalag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
+    etaltlag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
     etalfdepot ~ 0.3582763  ; label("BSV on F1")     # Table 2 final F1 BSV = 65.64 %CV (%SEM 5.37; previous 67.5); shrinkage 97%
 
     # -----------------------------------------------------------------------
@@ -399,7 +398,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # ibrutinib plasma concentrations", which is nlmixr2's lnorm() error.
     #
     # Table 2 tabulates NO residual-error row for either model, so the only
-    # RUV magnitude anywhere on disk is Results 3.1: "given the sparseness
+    # RUV magnitude in any available source is Results 3.1: "given the sparseness
     # of the PK data, a residual variability (RUV) of 81.3%, determined from
     # previous studies [15], was selected". It is entered as fixed()
     # accordingly -- it was imported from the previous analysis, not
@@ -408,7 +407,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # refinement step, so it is possible that the final model's RUV differs
     # from 81.3%; no such value is reported. Recorded in the vignette Errata.
     # -----------------------------------------------------------------------
-    expSd <- fixed(0.813) ; label("Exponential residual error, SD on the log-transformed concentration scale")  # Results 3.1 "a residual variability (RUV) of 81.3%, determined from previous studies [15], was selected"
+    expSd <- fixed(0.813) ; label("Exponential residual error, SD on the log-transformed concentration scale (unitless)")  # Results 3.1 "a residual variability (RUV) of 81.3%, determined from previous studies [15], was selected"
   })
 
   model({
@@ -422,7 +421,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     q   <- exp(lq + etalq)
     vp  <- exp(lvp + etalvp)
     ka  <- exp(lka)
-    tlag <- exp(lalag + etalalag)
+    tlag <- exp(ltlag + etaltlag)
 
     # Zero-order input duration: 2.45 h fasting or modified fasting, 3.29 h
     # fed. FED is binary, so mixing the two absolute durations linearly

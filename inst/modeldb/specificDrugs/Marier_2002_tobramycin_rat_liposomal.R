@@ -104,10 +104,10 @@ Marier_2002_tobramycin_rat_liposomal <- function() {
     # model).
     # ------------------------------------------------------------------
     lka     <- log(2.30)  ; label("Absorption rate constant ka into lung tissue (1/h)")                       # Marier 2002 Table 1: k_a = 2.30 /h (CV 30.8%)
-    lfdepot <- log(0.85)  ; label("Lung bioavailability F_L (fraction of intratracheal dose reaching lung)")  # Marier 2002 Table 1: F_L = 0.85 (CV 12.2%)
-    lk12    <- log(1.19)  ; label("Rate constant central -> peripheral (paper's k_23, 1/h)")                  # Marier 2002 Table 1: k_23 = 1.19 /h (CV 38.5%)
-    lk21    <- log(0.407) ; label("Rate constant peripheral -> central (paper's k_32, 1/h)")                  # Marier 2002 Table 1: k_32 = 0.407 /h (CV 40.2%)
-    lkel    <- log(0.155) ; label("Elimination rate from lung tissue (paper's k_20, 1/h)")                    # Marier 2002 Table 1: k_20 = 0.155 /h (CV 30.2%)
+    lfdepot <- log(0.85)  ; label("Lung bioavailability F_L; fraction of intratracheal dose reaching lung (fraction)")  # Marier 2002 Table 1: F_L = 0.85 (CV 12.2%)
+    lk12    <- log(1.19)  ; label("Rate constant central -> peripheral; paper's k_23 (1/h)")                  # Marier 2002 Table 1: k_23 = 1.19 /h (CV 38.5%)
+    lk21    <- log(0.407) ; label("Rate constant peripheral -> central; paper's k_32 (1/h)")                  # Marier 2002 Table 1: k_32 = 0.407 /h (CV 40.2%)
+    lkel    <- log(0.155) ; label("Elimination rate from lung tissue; paper's k_20 (1/h)")                    # Marier 2002 Table 1: k_20 = 0.155 /h (CV 30.2%)
 
     # ------------------------------------------------------------------
     # IIV (BSV in paper) -- omega^2 = log(CV^2 + 1) conversion of the
@@ -115,15 +115,15 @@ Marier_2002_tobramycin_rat_liposomal <- function() {
     # between-parameter correlations are given, so all etas are
     # uncorrelated.
     #   ka:    CV 30.8% -> log(1 + 0.308^2)  = 0.09063
-    #   F_L:   CV 12.2% -> log(1 + 0.122^2)  = 0.01478
-    #   k_23:  CV 38.5% -> log(1 + 0.385^2)  = 0.13824
-    #   k_32:  CV 40.2% -> log(1 + 0.402^2)  = 0.14978
+    #   F_L:   CV 12.2% -> log(1 + 0.122^2)  = 0.01477
+    #   k_23:  CV 38.5% -> log(1 + 0.385^2)  = 0.13822
+    #   k_32:  CV 40.2% -> log(1 + 0.402^2)  = 0.14980
     #   k_20:  CV 30.2% -> log(1 + 0.302^2)  = 0.08728
     # ------------------------------------------------------------------
     etalka     ~ 0.09063  # Marier 2002 Table 1: CV(k_a)   = 30.8%
-    etalfdepot ~ 0.01478  # Marier 2002 Table 1: CV(F_L)   = 12.2%
-    etalk12    ~ 0.13824  # Marier 2002 Table 1: CV(k_23)  = 38.5%
-    etalk21    ~ 0.14978  # Marier 2002 Table 1: CV(k_32)  = 40.2%
+    etalfdepot ~ log(1 + 0.122^2)  # Marier 2002 Table 1: CV(F_L)   = 12.2%
+    etalk12    ~ log(1 + 0.385^2)  # Marier 2002 Table 1: CV(k_23)  = 38.5%
+    etalk21    ~ log(1 + 0.402^2)  # Marier 2002 Table 1: CV(k_32)  = 40.2%
     etalkel    ~ 0.08728  # Marier 2002 Table 1: CV(k_20)  = 30.2%
 
     # ------------------------------------------------------------------

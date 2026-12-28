@@ -32,7 +32,7 @@ variables -- heart rate (HR), stroke volume (SV), total peripheral resistance
 on HR, SV-turnover (SVT), and TPR, plus a shared MAP-negative-feedback term
 on the production rate of each state and cosine circadian rhythms on HR and
 TPR. A hypothetical one-compartment iv-bolus drug with a fixed 4-h half-life
-perturbs HR-production through an Emax function in the on-disk NONMEM code
+perturbs HR-production through an Emax function in the NONMEM code
 (Fu 2023 Supplemental Materials S1); this vignette reproduces the paper's
 baseline hemodynamic behaviour and drug-response magnitudes and demonstrates
 how the model is used for the SSE identifiability sweep of Section 2.3.
@@ -133,10 +133,10 @@ around BSLHR = 310 beats/min, CO tracking HR (SV changes little at
 steady state), and MAP essentially stable (baroreflex-like negative feedback
 holds it near BSLMAP = 155 mmHg).
 
-Following the Ahn 2014 vignette pattern, observation records use
-`cmt = "HR"` (an algebraic-observable name) as a single anchor; rxode2
-returns every declared observable (`HR`, `CO`, `MAP`) plus the drug
-compartment `Cc` as output columns regardless of the observation `cmt`.
+Observation records sit on the `hr` ODE state with `dvid = 1` (the `HR`
+endpoint) as a single anchor; rxode2 returns every declared observable (`HR`,
+`CO`, `MAP`) plus the drug compartment `Cc` as output columns regardless of the
+observation `cmt`.
 
 ```{r steady-state}
 ev_ss <- data.frame(
@@ -144,7 +144,8 @@ ev_ss <- data.frame(
   time = seq(0, 48, by = 0.25),
   amt  = 0,
   evid = 0L,
-  cmt  = "HR"
+  cmt  = "hr",
+  dvid = 1L
 )
 
 sim_ss <- rxode2::rxSolve(mod_typ, events = ev_ss, returnType = "data.frame")
@@ -251,8 +252,10 @@ scenario_grid <- tidyr::expand_grid(
 # output.
 run_scenario <- function(ec50_val, dose) {
   events <- rbind(
-    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "central"),
-    data.frame(id = 1L, time = seq(0, 24, by = 0.25), amt = 0, evid = 0L, cmt = "HR")
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "central",
+               dvid = NA_integer_),
+    data.frame(id = 1L, time = seq(0, 24, by = 0.25), amt = 0, evid = 0L, cmt = "hr",
+               dvid = 1L)
   )
   events <- events[order(events$time), ]
   # Override lec50 for the scenario via the params argument.
@@ -311,7 +314,7 @@ drug-effect MoA from the endogenous rhythm.
 
 # Relocating the drug effect to SV or TPR
 
-The on-disk NONMEM control stream places the drug effect on HR-production;
+The supplemental NONMEM control stream places the drug effect on HR-production;
 the SSE identifiability sweep of Fu 2023 Sections 2.3.2 and 3.2 evaluates
 whether the correct MoA (HR vs. SV vs. TPR) can be identified from the
 observed HR / CO / MAP data. To simulate the SV-effect or TPR-effect
@@ -362,17 +365,17 @@ magnitudes that the SSE-derived identifiability conclusions rest on.
   different species (e.g., dog per Snelder 2013b or human per Snelder
   2014b) would need to remove the `fixed()` wrappers and supply the
   species-appropriate starting values.
-- **Rat physiologic backbone; species not on-disk.** The Snelder 2013,
-  2014 papers that supply the rat baseline values are not on disk in
-  the ingestion source directory; the parameters here are taken from
-  the Fu 2023 supplemental NONMEM control stream verbatim (which
-  transcribes them from Snelder for the SSE reference set). If a
-  downstream user needs the original Snelder derivation, those primary
-  papers should be acquired separately.
+- **Rat physiologic backbone; upstream Snelder papers not available.** The
+  Snelder 2013, 2014 papers that supply the rat baseline values were not
+  available when this model was built; the parameters here are taken from
+  the Fu 2023 supplemental NONMEM control stream verbatim (which transcribes
+  them from Snelder for the SSE reference set). If a downstream user needs
+  the original Snelder derivation, those primary papers should be acquired
+  separately.
 - **No PKNCA validation.** This is an endogenous / mechanistic QSP
   model with no exogenous concentration to characterise via NCA; the
   drug is a hypothetical Emax perturbation of the HR-production rate,
   not a therapeutic with dosing history observations. Validation
   instead relies on the steady-state hold + drug-response magnitude
-  reproduction shown above, matching Section 8 of the endogenous-model
-  validation reference (`references/endogenous-validation.md`).
+  reproduction shown above, matching the package's validation pattern
+  for endogenous-substance models.

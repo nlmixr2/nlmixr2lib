@@ -94,7 +94,7 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
       "1, 2, 4 and 7 hours and 1, 2, 3, 7 and 28 days after injection",
       "(Study data section). The number of animals per time point is not",
       "stated in Chen 2015; it is reported in the upstream biodistribution",
-      "paper (reference 7), which is not on disk here.",
+      "paper (reference 7), which was not available when this model was built.",
       "The model was fitted by minimising the mean absolute percentage error",
       "(Equation 6) rather than by maximum likelihood, so no between-subject",
       "variance or residual error is reported. The 95% confidence intervals in",
@@ -115,15 +115,15 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
 
     # Organ volumes as a fraction of body weight (Table 2). Tissue density is
     # taken as 1 g/mL, so a fraction of BW in kg times 1000 gives mL.
-    vc_blood  <- fixed(0.060) ; label("Blood volume as a fraction of body weight (unitless)")     # Table 2, VBl
-    vc_lung   <- fixed(0.007) ; label("Lung volume as a fraction of body weight (unitless)")      # Table 2, VLu
-    vc_gut    <- fixed(0.127) ; label("GI tract volume as a fraction of body weight (unitless)")  # Table 2, VGI
-    vc_spleen <- fixed(0.004) ; label("Spleen volume as a fraction of body weight (unitless)")    # Table 2, VSp
-    vc_liver  <- fixed(0.059) ; label("Liver volume as a fraction of body weight (unitless)")     # Table 2, VLi
-    vc_heart  <- fixed(0.007) ; label("Heart volume as a fraction of body weight (unitless)")     # Table 2, VHe
-    vc_brain  <- fixed(0.014) ; label("Brain volume as a fraction of body weight (unitless)")     # Table 2, VBr
-    vc_kidney <- fixed(0.016) ; label("Kidney volume as a fraction of body weight (unitless)")    # Table 2, VKi
-    vc_other  <- fixed(0.706) ; label("Carcass volume as a fraction of body weight (unitless)")   # Table 2, VCa
+    fvol_blood  <- fixed(0.060) ; label("Blood volume as a fraction of body weight (unitless)")     # Table 2, VBl
+    fvol_lung   <- fixed(0.007) ; label("Lung volume as a fraction of body weight (unitless)")      # Table 2, VLu
+    fvol_gut    <- fixed(0.127) ; label("GI tract volume as a fraction of body weight (unitless)")  # Table 2, VGI
+    fvol_spleen <- fixed(0.004) ; label("Spleen volume as a fraction of body weight (unitless)")    # Table 2, VSp
+    fvol_liver  <- fixed(0.059) ; label("Liver volume as a fraction of body weight (unitless)")     # Table 2, VLi
+    fvol_heart  <- fixed(0.007) ; label("Heart volume as a fraction of body weight (unitless)")     # Table 2, VHe
+    fvol_brain  <- fixed(0.014) ; label("Brain volume as a fraction of body weight (unitless)")     # Table 2, VBr
+    fvol_kidney <- fixed(0.016) ; label("Kidney volume as a fraction of body weight (unitless)")    # Table 2, VKi
+    fvol_other  <- fixed(0.706) ; label("Carcass volume as a fraction of body weight (unitless)")   # Table 2, VCa
 
     # Blood flow to organ as a fraction of cardiac output (Table 2). The lung
     # takes the whole cardiac output and, in the Table 1 blood equation, sits in
@@ -145,32 +145,32 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     # Table 3 footnote a: the 65ZnO NP physicochemical parameters are fitted for
     # use on the early phase (first 7 days) only. Blank Xmax / TX50 / Xn cells
     # in Table 3 mean the parameter is a CONSTANT equal to the Xini column.
-    kp_liver_early  <- fixed(6.28) ; label("Liver:blood partition coefficient, days 0-7 (unitless)")     # Table 3, p li, 71 nm, Xini = 6.28 (constant)
-    kp_kidney_early <- fixed(3.52) ; label("Kidney:blood partition coefficient, days 0-7 (unitless)")    # Table 3, p Ki, 71 nm, Xini = 3.52 (constant)
-    kp_lung_early   <- fixed(3.78) ; label("Lung:blood partition coefficient, days 0-7 (unitless)")      # Table 3, p lu, 71 nm, Xini = 3.78 (constant)
-    kp_heart_early  <- fixed(1.22) ; label("Heart:blood partition coefficient, days 0-7 (unitless)")     # Table 3, p he, 71 nm, Xini = 1.22 (constant)
-    kp_gut_early    <- fixed(2.70) ; label("GI tract:blood partition coefficient, days 0-7 (unitless)")  # Table 3, p gI, 71 nm, Xini = 2.70 (constant)
+    pc_liver_early  <- fixed(6.28) ; label("Liver:blood partition coefficient, days 0-7 (unitless)")     # Table 3, p li, 71 nm, Xini = 6.28 (constant)
+    pc_kidney_early <- fixed(3.52) ; label("Kidney:blood partition coefficient, days 0-7 (unitless)")    # Table 3, p Ki, 71 nm, Xini = 3.52 (constant)
+    pc_lung_early   <- fixed(3.78) ; label("Lung:blood partition coefficient, days 0-7 (unitless)")      # Table 3, p lu, 71 nm, Xini = 3.78 (constant)
+    pc_heart_early  <- fixed(1.22) ; label("Heart:blood partition coefficient, days 0-7 (unitless)")     # Table 3, p he, 71 nm, Xini = 1.22 (constant)
+    pc_gut_early    <- fixed(2.70) ; label("GI tract:blood partition coefficient, days 0-7 (unitless)")  # Table 3, p gI, 71 nm, Xini = 2.70 (constant)
 
     # The spleen partition coefficient is piecewise constant within the early
     # phase (Table 3 footnotes c and d). The authors state in Results
     # ("Simulation and model validation") that these are OPTIMIZED values,
     # chosen because the observed 71 nm spleen concentration "decreased
     # substantially to almost zero from days 3 to 7".
-    kp_spleen_early <- fixed(3.7)  ; label("Spleen:blood partition coefficient, days 0-3 (unitless)")  # Table 3, p sp, 71 nm, first value 3.7 (footnote c, first 3 days)
-    kp_spleen_mid   <- fixed(1.44) ; label("Spleen:blood partition coefficient, days 3-7 (unitless)")  # Table 3, p sp, 71 nm, second value 1.44 (footnote d, days 3-7)
+    pc_spleen_early <- fixed(3.7)  ; label("Spleen:blood partition coefficient, days 0-3 (unitless)")  # Table 3, p sp, 71 nm, first value 3.7 (footnote c, first 3 days)
+    pc_spleen_mid   <- fixed(1.44) ; label("Spleen:blood partition coefficient, days 3-7 (unitless)")  # Table 3, p sp, 71 nm, second value 1.44 (footnote d, days 3-7)
 
     # Brain and carcass partitioning rises sigmoidally with time and is fitted
     # with the four-parameter Hill function of Equation 2:
     #   p(t) = p_ini + (p_max - p_ini) * t^n / (T50^n + t^n)
-    kp_brain_ini  <- fixed(0.002)  ; label("Brain:blood partition coefficient at time zero (unitless)")            # Table 3, p Br, 71 nm, Xini
-    kp_brain_max  <- fixed(1.969)  ; label("Maximum brain:blood partition coefficient (unitless)")                 # Table 3, p Br, 71 nm, Xmax
-    kp_brain_t50  <- fixed(61.970) ; label("Time to half-maximum brain:blood partition coefficient (h)")           # Table 3, p Br, 71 nm, TX50
-    kp_brain_hill <- fixed(0.711)  ; label("Hill coefficient of the brain partition-coefficient rise (unitless)")  # Table 3, p Br, 71 nm, Xn (r2 = 0.98)
+    pc_brain_ini  <- fixed(0.002)  ; label("Brain:blood partition coefficient at time zero (unitless)")            # Table 3, p Br, 71 nm, Xini
+    pc_brain_max  <- fixed(1.969)  ; label("Maximum brain:blood partition coefficient (unitless)")                 # Table 3, p Br, 71 nm, Xmax
+    pc_brain_t50  <- fixed(61.970) ; label("Time to half-maximum brain:blood partition coefficient (h)")           # Table 3, p Br, 71 nm, TX50
+    pc_brain_hill <- fixed(0.711)  ; label("Hill coefficient of the brain partition-coefficient rise (unitless)")  # Table 3, p Br, 71 nm, Xn (r2 = 0.98)
 
-    kp_other_ini  <- fixed(0.0002)  ; label("Carcass:blood partition coefficient at time zero (unitless)")           # Table 3, p ca, 71 nm, Xini
-    kp_other_max  <- fixed(5.463)   ; label("Maximum carcass:blood partition coefficient (unitless)")                # Table 3, p ca, 71 nm, Xmax
-    kp_other_t50  <- fixed(103.700) ; label("Time to half-maximum carcass:blood partition coefficient (h)")          # Table 3, p ca, 71 nm, TX50
-    kp_other_hill <- fixed(0.483)   ; label("Hill coefficient of the carcass partition-coefficient rise (unitless)") # Table 3, p ca, 71 nm, Xn (r2 = 0.98)
+    pc_other_ini  <- fixed(0.0002)  ; label("Carcass:blood partition coefficient at time zero (unitless)")           # Table 3, p ca, 71 nm, Xini
+    pc_other_max  <- fixed(5.463)   ; label("Maximum carcass:blood partition coefficient (unitless)")                # Table 3, p ca, 71 nm, Xmax
+    pc_other_t50  <- fixed(103.700) ; label("Time to half-maximum carcass:blood partition coefficient (h)")          # Table 3, p ca, 71 nm, TX50
+    pc_other_hill <- fixed(0.483)   ; label("Hill coefficient of the carcass partition-coefficient rise (unitless)") # Table 3, p ca, 71 nm, Xn (r2 = 0.98)
 
     # For 71 nm particles all three excretion/elimination rate constants are
     # time-INDEPENDENT (blank Xmax / TX50 / Xn cells in Table 3).
@@ -188,14 +188,14 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     # to zinc ion by day 7. This is the paper's CALIBRATED (final) model.
     tdecomp <- fixed(168) ; label("Time at which the nanoparticles are assumed decomposed to zinc ion (h)")  # Results / Discussion: "after day 7" = 168 h
 
-    kp_liver_post  <- fixed(3.53) ; label("Liver:blood partition coefficient after day 7 (unitless)")     # Table 4, p li, 71 nm
-    kp_kidney_post <- fixed(0.91) ; label("Kidney:blood partition coefficient after day 7 (unitless)")    # Table 4, p Ki, 71 nm
-    kp_spleen_post <- fixed(0.26) ; label("Spleen:blood partition coefficient after day 7 (unitless)")    # Table 4, p sp, 71 nm
-    kp_lung_post   <- fixed(0.34) ; label("Lung:blood partition coefficient after day 7 (unitless)")      # Table 4, p lu, 71 nm
-    kp_heart_post  <- fixed(0.20) ; label("Heart:blood partition coefficient after day 7 (unitless)")     # Table 4, p he, 71 nm
-    kp_gut_post    <- fixed(1.63) ; label("GI tract:blood partition coefficient after day 7 (unitless)")  # Table 4, p gI, 71 nm
-    kp_brain_post  <- fixed(0.93) ; label("Brain:blood partition coefficient after day 7 (unitless)")     # Table 4, p Br, 71 nm
-    kp_other_post  <- fixed(4.45) ; label("Carcass:blood partition coefficient after day 7 (unitless)")   # Table 4, p ca, 71 nm
+    pc_liver_post  <- fixed(3.53) ; label("Liver:blood partition coefficient after day 7 (unitless)")     # Table 4, p li, 71 nm
+    pc_kidney_post <- fixed(0.91) ; label("Kidney:blood partition coefficient after day 7 (unitless)")    # Table 4, p Ki, 71 nm
+    pc_spleen_post <- fixed(0.26) ; label("Spleen:blood partition coefficient after day 7 (unitless)")    # Table 4, p sp, 71 nm
+    pc_lung_post   <- fixed(0.34) ; label("Lung:blood partition coefficient after day 7 (unitless)")      # Table 4, p lu, 71 nm
+    pc_heart_post  <- fixed(0.20) ; label("Heart:blood partition coefficient after day 7 (unitless)")     # Table 4, p he, 71 nm
+    pc_gut_post    <- fixed(1.63) ; label("GI tract:blood partition coefficient after day 7 (unitless)")  # Table 4, p gI, 71 nm
+    pc_brain_post  <- fixed(0.93) ; label("Brain:blood partition coefficient after day 7 (unitless)")     # Table 4, p Br, 71 nm
+    pc_other_post  <- fixed(4.45) ; label("Carcass:blood partition coefficient after day 7 (unitless)")   # Table 4, p ca, 71 nm
 
     kbile_post  <- fixed(0.0229) ; label("Biliary excretion rate constant after day 7 (1/h)")    # Table 4, k li, 71 nm
     kfeces_post <- fixed(0.0788) ; label("GI tract excretion rate constant after day 7 (1/h)")   # Table 4, k gI, 71 nm
@@ -209,15 +209,15 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     # Volumes in mL (density 1 g/mL), flows in mL/h.
     q_co <- qcc * WT^e_wt_qco
 
-    v_blood  <- 1000 * vc_blood  * WT
-    v_lung   <- 1000 * vc_lung   * WT
-    v_gut    <- 1000 * vc_gut    * WT
-    v_spleen <- 1000 * vc_spleen * WT
-    v_liver  <- 1000 * vc_liver  * WT
-    v_heart  <- 1000 * vc_heart  * WT
-    v_brain  <- 1000 * vc_brain  * WT
-    v_kidney <- 1000 * vc_kidney * WT
-    v_other  <- 1000 * vc_other  * WT
+    v_blood  <- 1000 * fvol_blood  * WT
+    v_lung   <- 1000 * fvol_lung   * WT
+    v_gut    <- 1000 * fvol_gut    * WT
+    v_spleen <- 1000 * fvol_spleen * WT
+    v_liver  <- 1000 * fvol_liver  * WT
+    v_heart  <- 1000 * fvol_heart  * WT
+    v_brain  <- 1000 * fvol_brain  * WT
+    v_kidney <- 1000 * fvol_kidney * WT
+    v_other  <- 1000 * fvol_other  * WT
 
     q_lung   <- qc_lung   * q_co
     q_gut    <- qc_gut    * q_co
@@ -235,24 +235,24 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     early <- (t <= tdecomp)
 
     # Equation 2 (four-parameter Hill, RISING) for brain and carcass.
-    kp_brain_t <- kp_brain_ini + (kp_brain_max - kp_brain_ini) *
-      t^kp_brain_hill / (kp_brain_t50^kp_brain_hill + t^kp_brain_hill)
-    kp_other_t <- kp_other_ini + (kp_other_max - kp_other_ini) *
-      t^kp_other_hill / (kp_other_t50^kp_other_hill + t^kp_other_hill)
+    pc_brain_t <- pc_brain_ini + (pc_brain_max - pc_brain_ini) *
+      t^pc_brain_hill / (pc_brain_t50^pc_brain_hill + t^pc_brain_hill)
+    pc_other_t <- pc_other_ini + (pc_other_max - pc_other_ini) *
+      t^pc_other_hill / (pc_other_t50^pc_other_hill + t^pc_other_hill)
 
     # Table 3 footnotes c and d: the spleen is piecewise constant within the
     # early phase, switching at day 3 (72 h).
-    kp_spleen_t <- kp_spleen_early * (t <= 72) + kp_spleen_mid * (t > 72)
+    pc_spleen_t <- pc_spleen_early * (t <= 72) + pc_spleen_mid * (t > 72)
 
     # Switch to the Table 4 post-decomposition constants after day 7.
-    kp_liver  <- early * kp_liver_early  + (1 - early) * kp_liver_post
-    kp_kidney <- early * kp_kidney_early + (1 - early) * kp_kidney_post
-    kp_lung   <- early * kp_lung_early   + (1 - early) * kp_lung_post
-    kp_heart  <- early * kp_heart_early  + (1 - early) * kp_heart_post
-    kp_gut    <- early * kp_gut_early    + (1 - early) * kp_gut_post
-    kp_spleen <- early * kp_spleen_t     + (1 - early) * kp_spleen_post
-    kp_brain  <- early * kp_brain_t      + (1 - early) * kp_brain_post
-    kp_other  <- early * kp_other_t      + (1 - early) * kp_other_post
+    pc_liver  <- early * pc_liver_early  + (1 - early) * pc_liver_post
+    pc_kidney <- early * pc_kidney_early + (1 - early) * pc_kidney_post
+    pc_lung   <- early * pc_lung_early   + (1 - early) * pc_lung_post
+    pc_heart  <- early * pc_heart_early  + (1 - early) * pc_heart_post
+    pc_gut    <- early * pc_gut_early    + (1 - early) * pc_gut_post
+    pc_spleen <- early * pc_spleen_t     + (1 - early) * pc_spleen_post
+    pc_brain  <- early * pc_brain_t      + (1 - early) * pc_brain_post
+    pc_other  <- early * pc_other_t      + (1 - early) * pc_other_post
 
     kbile  <- early * kbile_early  + (1 - early) * kbile_post
     kfeces <- early * kfeces_early + (1 - early) * kfeces_post
@@ -268,18 +268,18 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     # so QLu appears in both the influx and the efflux sum and the bracketed
     # flow total is 1.995 * QBl. Reproduced as printed.
     d/dt(blood) <-
-      (q_lung   * lung   / kp_lung +
-       q_spleen * spleen / kp_spleen +
-       (q_liver + q_gut) * liver / kp_liver +
-       q_heart  * heart  / kp_heart +
-       q_brain  * brain  / kp_brain +
-       q_kidney * kidney / kp_kidney +
-       q_other  * other  / kp_other) / v_blood -
+      (q_lung   * lung   / pc_lung +
+       q_spleen * spleen / pc_spleen +
+       (q_liver + q_gut) * liver / pc_liver +
+       q_heart  * heart  / pc_heart +
+       q_brain  * brain  / pc_brain +
+       q_kidney * kidney / pc_kidney +
+       q_other  * other  / pc_other) / v_blood -
       blood / v_blood *
       (q_lung + q_spleen + q_liver + q_heart +
        q_brain + q_kidney + q_other + q_gut)
 
-    d/dt(lung) <- q_lung / v_lung * (blood - lung / kp_lung)
+    d/dt(lung) <- q_lung / v_lung * (blood - lung / pc_lung)
 
     # Equation (C). The liver-to-gut biliary term `Cli * kli / pli` is added to
     # the gut CONCENTRATION derivative without rescaling by the volume ratio,
@@ -287,30 +287,30 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     # concentration derivative. Because VGI (0.127 BW) differs from VLi
     # (0.059 BW) the transfer is not mass-conserving as printed. Reproduced
     # verbatim; see the vignette Errata.
-    d/dt(gut) <- q_gut / v_gut * (blood - gut / kp_gut) +
-      liver * kbile / kp_liver -
-      gut * kfeces / kp_gut
+    d/dt(gut) <- q_gut / v_gut * (blood - gut / pc_gut) +
+      liver * kbile / pc_liver -
+      gut * kfeces / pc_gut
 
-    d/dt(spleen) <- q_spleen / v_spleen * (blood - spleen / kp_spleen)
+    d/dt(spleen) <- q_spleen / v_spleen * (blood - spleen / pc_spleen)
 
     # Equation (E). The excretion term sits OUTSIDE the 1/VLi bracket as
     # printed, so it acts on the liver concentration rather than on its amount.
     d/dt(liver) <-
       (q_liver * blood +
-       q_gut * gut / kp_gut -
-       (q_liver + q_gut) * liver / kp_liver) / v_liver -
-      liver * kbile / kp_liver
+       q_gut * gut / pc_gut -
+       (q_liver + q_gut) * liver / pc_liver) / v_liver -
+      liver * kbile / pc_liver
 
-    d/dt(heart) <- q_heart / v_heart * (blood - heart / kp_heart)
+    d/dt(heart) <- q_heart / v_heart * (blood - heart / pc_heart)
 
-    d/dt(brain) <- q_brain / v_brain * (blood - brain / kp_brain)
+    d/dt(brain) <- q_brain / v_brain * (blood - brain / pc_brain)
 
     # Equation (H). As in (E), the elimination term sits outside the QKi/VKi
     # bracket as printed.
-    d/dt(kidney) <- q_kidney / v_kidney * (blood - kidney / kp_kidney) -
-      kidney * kurine / kp_kidney
+    d/dt(kidney) <- q_kidney / v_kidney * (blood - kidney / pc_kidney) -
+      kidney * kurine / pc_kidney
 
-    d/dt(other) <- q_other / v_other * (blood - other / kp_other)
+    d/dt(other) <- q_other / v_other * (blood - other / pc_other)
 
     # ================================================================
     # 4. Dosing and observation

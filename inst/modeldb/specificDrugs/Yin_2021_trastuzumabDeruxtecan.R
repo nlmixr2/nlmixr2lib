@@ -1,6 +1,12 @@
 Yin_2021_trastuzumabDeruxtecan <- function() {
   description <- "Two-compartment population PK model for intact trastuzumab deruxtecan (T-DXd, DS-8201, anti-HER2 antibody-drug conjugate) with linear elimination and covariate effects of body weight, albumin, baseline tumor size, sex, and Japan-country indicator in patients with HER2-positive breast cancer or other HER2-expressing solid tumors (Yin 2021)"
-  reference <- "Yin O, Iwata H, Lin C-C, Tamura K, Watanabe J, Wada R, Kastrissios H, Garimella T, Lee C, Zhang L, Shahidi J, Fujisaki Y, LaCreta F. Population Pharmacokinetics of Trastuzumab Deruxtecan in Patients With HER2-Positive Breast Cancer and Other Solid Tumors. Clin Pharmacol Ther. 2021;109(5):1314-1325. doi:10.1002/cpt.2096"
+  reference <- paste(
+    "Yin O, Xiong Y, Endo S, Yoshihara K, Garimella T, AbuTarif M, Wada R,",
+    "LaCreta F. Population Pharmacokinetics of Trastuzumab Deruxtecan in",
+    "Patients With HER2-Positive Breast Cancer and Other Solid Tumors. Clin",
+    "Pharmacol Ther. 2021;109(5):1314-1325. doi:10.1002/cpt.2096.",
+    sep = " "
+  )
   vignette <- "Yin_2021_trastuzumabDeruxtecan"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -93,9 +99,9 @@ Yin_2021_trastuzumabDeruxtecan <- function() {
     e_alb_cl    <- -0.533;   label("Power exponent of ALB on CL_intact (unitless)")                                      # Yin 2021 Table 1: Albumin on CL_intact = -0.533
     e_tumsz_cl  <-  0.0710;  label("Power exponent of TUMSZ on CL_intact (unitless)")                                    # Yin 2021 Table 1: Tumor size on CL_intact = 0.0710
     e_japan_cl  <- -0.0970;  label("Fractional multiplicative effect of REGION_JAPAN on CL_intact (unitless)")            # Yin 2021 Table 1: Country (Japan) on CL_intact = -0.0970 -> multiplier 0.903
-    e_male_cl   <-  0.174;   label("Fractional multiplicative effect of male sex on CL_intact (unitless; on (1 - SEXF))") # Yin 2021 Table 1: Sex (male) on CL_intact = 0.174 -> multiplier 1.174
+    e_male_cl   <-  0.174;   label("Fractional multiplicative effect of male sex on CL_intact; on (1 - SEXF) (unitless)") # Yin 2021 Table 1: Sex (male) on CL_intact = 0.174 -> multiplier 1.174
     e_wt_vc     <-  0.489;   label("Power exponent of WT on Vc_intact (unitless)")                                       # Yin 2021 Table 1: Body weight on V1_intact = 0.489
-    e_male_vc   <-  0.197;   label("Fractional multiplicative effect of male sex on Vc_intact (unitless; on (1 - SEXF))") # Yin 2021 Table 1: Sex (male) on V1_intact = 0.197 -> multiplier 1.197
+    e_male_vc   <-  0.197;   label("Fractional multiplicative effect of male sex on Vc_intact; on (1 - SEXF) (unitless)") # Yin 2021 Table 1: Sex (male) on V1_intact = 0.197 -> multiplier 1.197
     e_japan_vp  <- -0.262;   label("Fractional multiplicative effect of REGION_JAPAN on Vp_intact (unitless)")            # Yin 2021 Table 1: Country (Japan) on V2_intact = -0.262 -> multiplier 0.738
 
     # Inter-individual variability. Yin 2021 Table 1 'Between-patient

@@ -10,10 +10,13 @@ Lacy_2018_cabozantinib <- function() {
   )
   vignette <- "Lacy_2018_cabozantinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot1", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot1 = list(analyte = "cabozantinib", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "cabozantinib", units = "mg", specimen = "plasma", verified = FALSE),
@@ -122,7 +125,7 @@ Lacy_2018_cabozantinib <- function() {
       units = "mg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-dose-occasion. Power covariate on first-order absorption rate constant Ka: Ka(DOSE) = Ka_ref * (DOSE/DOSE_REF)^0.677. Reference DOSE_REF = 60 mg (the standard tablet daily dose for non-MTC indications and the reference dose used in the companion Lacy 2018 exposure-response paper). The DOSE_REF value is NOT stated in the paper; the 60 mg choice was operator-approved per the sidecar resolution Q2-A and is documented in vignette Errata.",
+      notes = "Per-dose-occasion. Power covariate on first-order absorption rate constant Ka: Ka(DOSE) = Ka_ref * (DOSE/DOSE_REF)^0.677. Reference DOSE_REF = 60 mg (the standard tablet daily dose for non-MTC indications and the reference dose used in the companion Lacy 2018 exposure-response paper). The DOSE_REF value is NOT stated in the paper; the 60 mg choice was approved by the maintainers and is documented in vignette Errata.",
       source_name = "DOSE"
     )
   )
@@ -176,19 +179,19 @@ Lacy_2018_cabozantinib <- function() {
     # estimated THETA lives on the logit scale and the transformed value 0.854
     # is the back-transformed proportion. logit(0.854) = log(0.854 / 0.146)
     # = 1.7665.
-    logitffo <- 1.7665      ; label("Logit of the fraction absorbed via the first-order depot1 process (F1 = expit(logitffo))")    # Lacy 2018 Table 3 FM F1 (transformed) = 0.854 (90% CI 0.819, 0.884); logit(0.854) = 1.7665
+    logitffo <- 1.7665      ; label("Logit of the fraction absorbed via the first-order depot1 process; F1 = expit(logitffo) (unitless)")    # Lacy 2018 Table 3 FM F1 (transformed) = 0.854 (90% CI 0.819, 0.884); logit(0.854) = 1.7665
 
     # Bioavailability anchor. The reference (tablet) overall F is fixed at 1
     # because Lacy 2018 reports the capsule-vs-tablet F covariate only
     # (no separate F estimate at the tablet reference).
-    lfdepot <- fixed(log(1.0)) ; label("Overall oral bioavailability at the tablet reference (F)")                   # Lacy 2018 Methods; tablet is the reference formulation
+    lfdepot <- fixed(log(1.0)) ; label("Overall oral bioavailability at the tablet reference; F (fraction)")                   # Lacy 2018 Methods; tablet is the reference formulation
 
     # ---- Dose-dependent Ka power exponent ----
     # Paper Results: "The first-order absorption process including ... a dose-
     # dependent effect on the absorption rate constant (Ka) was described using
     # a power model." Ka(DOSE) = Ka_ref * (DOSE / DOSE_REF)^exp_dose_ka.
-    # DOSE_REF is NOT stated in the paper; the 60 mg reference was chosen per
-    # sidecar Q2-A and documented in vignette Errata.
+    # DOSE_REF is NOT stated in the paper; the 60 mg reference was chosen
+    # and is documented in vignette Errata.
     e_dose_ka <- 0.677     ; label("Dose power exponent on Ka (unitless)")                                                       # Lacy 2018 Table 3 FM dose-dependent Ka = 0.677 (90% CI 0.268, 1.085)
 
     # ---- Categorical covariate effects (multiplicative fractional change) ----
@@ -226,10 +229,10 @@ Lacy_2018_cabozantinib <- function() {
     e_tumtp_oth_vc  <- -0.186 ; label("Other malignancies (vs HV) fractional change on Vc/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on Vc/F = -0.186
 
     # ---- Continuous covariate effects (power exponents, untransformed) ----
-    e_age_cl <- -0.162 ; label("Age power exponent on CL/F (AGE / 64 y; unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
-    e_age_vc <- -0.012 ; label("Age power exponent on Vc/F (AGE / 64 y; unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
-    e_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F (WT / 81 kg; unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
-    e_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F (WT / 81 kg; unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
+    e_age_cl <- -0.162 ; label("Age power exponent on CL/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
+    e_age_vc <- -0.012 ; label("Age power exponent on Vc/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
+    e_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
+    e_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
 
     # ---- Inter-individual variability ----
     # Lacy 2018 Table 3 footnote d reports untransformed variances:
@@ -237,12 +240,12 @@ Lacy_2018_cabozantinib <- function() {
     #   omega^2_Vc/F = 0.233; omega^2_F1 = 0.466 (on the logit scale);
     #   omega^2_CL/F:Vc/F = 2.475.
     # The published off-diagonal value 2.475 violates Cauchy-Schwarz given the
-    # marginal variances (implied correlation 11.4); per sidecar Q1-A the
-    # off-diagonal is dropped and Omega is encoded as diagonal. See vignette
+    # marginal variances (implied correlation 11.4), so the off-diagonal is
+    # dropped and Omega is encoded as diagonal. See vignette
     # Errata.
     etalka      ~ 2.063   # Lacy 2018 Table 3 footnote d omega^2_Ka = 2.063
-    etalcl      ~ 0.202   # Lacy 2018 Table 3 footnote d omega^2_CL/F = 0.202; off-diagonal with etalvc dropped (sidecar Q1-A; see vignette Errata)
-    etalvc      ~ 0.233   # Lacy 2018 Table 3 footnote d omega^2_Vc/F = 0.233; off-diagonal with etalcl dropped (sidecar Q1-A; see vignette Errata)
+    etalcl      ~ 0.202   # Lacy 2018 Table 3 footnote d omega^2_CL/F = 0.202; off-diagonal with etalvc dropped (see vignette Errata)
+    etalvc      ~ 0.233   # Lacy 2018 Table 3 footnote d omega^2_Vc/F = 0.233; off-diagonal with etalcl dropped (see vignette Errata)
     etalogitffo  ~ 0.466   # Lacy 2018 Table 3 footnote d omega^2_F1 = 0.466 (on the logit scale, matching the F1 estimation scale per footnote a)
 
     # ---- Residual error ----
@@ -250,7 +253,7 @@ Lacy_2018_cabozantinib <- function() {
     # log-transformed additive error model". An additive residual on
     # log-transformed concentration in NONMEM (LTBS) corresponds to a
     # proportional residual in linear-space nlmixr2. sqrt(0.118) = 0.3435.
-    propSd <- 0.3435 ; label("Proportional residual error (fraction; sqrt(sigma^2 = 0.118) from the LTBS additive error)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
+    propSd <- 0.3435 ; label("Proportional residual error; sqrt(sigma^2 = 0.118) from the LTBS additive error (fraction)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
   })
 
   model({
@@ -258,7 +261,7 @@ Lacy_2018_cabozantinib <- function() {
     # median value was used for xREF.'  Overall-cohort medians from Table 2.) ----
     ref_age  <- 64    # years
     ref_wt   <- 81    # kg
-    ref_dose <- 60    # mg (sidecar Q2-A; see vignette Errata)
+    ref_dose <- 60    # mg (see vignette Errata)
 
     # ---- Categorical covariate multipliers (multiplicative fractional change) ----
     # TV_with_cov = TV_ref * (1 + e_<cov>_<param> * IND); reference category

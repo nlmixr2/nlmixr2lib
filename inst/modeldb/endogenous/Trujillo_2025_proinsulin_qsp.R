@@ -190,18 +190,18 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lvp_insulin  <- fixed(log(31.6))   ; label("Insulin peripheral volume VP_Insulin (L)")                             # Table S3 VP_Insulin
     lq_insulin   <- fixed(log(0.4083)) ; label("Insulin inter-compartmental clearance Q_Insulin (L/min)")              # Table S3 Q_Insulin
     lcl_insulin  <- fixed(log(0.7283)) ; label("Insulin clearance CL_Insulin (L/min)")                                 # Table S3 CL_Insulin
-    lv_proins    <- fixed(log(5.11))   ; label("Proinsulin volume V_Proinsulin (L); assumed equal to V_Insulin")       # Table S3 V_Proinsulin; Section 2.2 assumption (3)
+    lv_proins    <- fixed(log(5.11))   ; label("Proinsulin volume V_Proinsulin; assumed equal to V_Insulin (L)")       # Table S3 V_Proinsulin; Section 2.2 assumption (3)
     lcl_proins   <- fixed(log(0.084))  ; label("Proinsulin clearance CL_Proinsulin (L/min)")                           # Table S3 CL_Proinsulin; Section 2.2 assumption (2), insulin t1/2 5-10x shorter
 
     # --- Gastric emptying and intestinal absorption ----------------------
     lvmax_ge     <- fixed(log(8))      ; label("Maximum gastric emptying rate Vmax_GE (kcal/min)")                     # Table S3 Vmax_GE
     lkm_ge       <- fixed(log(100))    ; label("Gastric emptying Km on total gastric contents Km_GE (kcal)")           # Table S3 Km_GE
-    lkm_gei      <- fixed(log(4000))   ; label("Intestinal feedback inhibition Km Km_GEi (mg glucose)")                # Table S3 Km_GEi
+    lkm_gei      <- fixed(log(4000))   ; label("Intestinal feedback inhibition Km Km_GEi; glucose (mg)")                # Table S3 Km_GEi
     lk_absorp    <- fixed(log(0.1))    ; label("Intestinal glucose absorption rate constant K_Absorption (1/min)")     # Table S3 K_Absorption
 
     # --- Hepatic glucose handling ----------------------------------------
-    lvmax_g6p    <- fixed(log(560))    ; label("Maximum hepatic glucose release Vmax_G6P (mg/min) -- DERIVED, not tabulated")
-    # ^^ NOT REPORTED ANYWHERE ON DISK. Vmax_G6P is used by the Ra_Liver rule
+    lvmax_g6p    <- fixed(log(560))    ; label("Maximum hepatic glucose release Vmax_G6P; DERIVED, not tabulated (mg/min)")
+    # ^^ NOT REPORTED in any available source. Vmax_G6P is used by the Ra_Liver rule
     #    in Table S2 but has no row in Table S3. Derived here from the paper's
     #    own numbers, not substituted from outside the paper:
     #      (a) At the model's own normal reference point (Conc_Glucose_Pl =
@@ -235,7 +235,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lvmax_mg4    <- fixed(log(1800))   ; label("GLUT4 maximum muscle glucose uptake Vmax_MG4 (mg/min)")                # Table S3 Vmax_MG4
     lkm_mg4      <- fixed(log(180))    ; label("GLUT4 glucose Km Km_MG4 (mg/dL)")                                      # Table S3 Km_MG4
     lkm_ins_g4   <- fixed(log(37.6137)); label("Insulin Km for GLUT4 recruitment Km_Ins_GLUT4 (uU/mL)")                # Table S3 Km_Ins_GLUT4 = 37.6137 / 75.2274 / 47.017125 / 53.73386
-    lkm_pro_g4   <- fixed(log(5187.19)); label("Proinsulin Km for GLUT4 recruitment Km_Pro_GLUT4 (uU/mL equivalent)")  # Table S3 Km_Pro_GLUT4 = 5187.19 / 10374.38 / 6483.9875 / 7410.271
+    lkm_pro_g4   <- fixed(log(5187.19)); label("Proinsulin Km for GLUT4 recruitment Km_Pro_GLUT4; equivalent (uU/mL)")  # Table S3 Km_Pro_GLUT4 = 5187.19 / 10374.38 / 6483.9875 / 7410.271
     lh_mins      <- fixed(log(3.0612)) ; label("Hill exponent for GLUT4 recruitment h_MIns (unitless)")                # Table S3 h_MIns
     lk_mins      <- fixed(log(30))     ; label("Plasma-to-muscle insulin equilibration time K_MIns (min)")             # Table S3 K_MIns
     lk_mpro      <- fixed(log(30))     ; label("Plasma-to-muscle proinsulin equilibration time K_MPro (min)")          # Table S3 K_MPro
@@ -269,7 +269,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_gsis     <- fixed(log(155))    ; label("Glucose Km for insulin secretion Km_GSIS (mg/dL)")                     # Table S3 Km_GSIS = 155 / 193.75 / 221.42857 / 310
     lvmax_gsps   <- fixed(log(0.2))    ; label("Maximum glucose-stimulated proinsulin secretion Vmax_GSPS (nmol/min)") # Table S3 Vmax_GSPS = 0.2 / 0.32 / 0.175 / 0.142857
     lkm_gsps     <- fixed(log(350))    ; label("Glucose Km for proinsulin secretion Km_GSPS (mg/dL)")                  # Table S3 Km_GSPS = 350 / 437.5 / 500 / 700
-    ln_gsps      <- fixed(log(4.5))    ; label("Hill exponent for proinsulin secretion n_GSPS (unitless)")             # Table S3 n_GSPS = 4.5 / 4 / 4.3 / 4.2
+    lhill_gsps      <- fixed(log(4.5))    ; label("Hill exponent for proinsulin secretion n_GSPS (unitless)")             # Table S3 n_GSPS = 4.5 / 4 / 4.3 / 4.2
 
     # --- Incretin (GLP-1) axis -------------------------------------------
     lvmax_incr   <- fixed(log(5))      ; label("Maximum incretin amplification of secretion Vmax_Incretin (unitless)") # Table S3 Vmax_Incretin
@@ -286,10 +286,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_ggn      <- fixed(log(0.02))   ; label("Glucose Km for glucagon suppression Km_GGN (dL/mg)")                        # Table S3 Km_GGN
     ldefect_bggn <- fixed(log(4))      ; label("Glucagon dysregulation basal secretion defective_BasalGGN (pmol/min)")      # Table S3 defective_BasalGGN
     lkm_def_bggn <- fixed(log(0.75))   ; label("Km of the glucagon dysregulation term Km_defective_BasalGGN (unitless)")    # Table S3 Km_defective_BasalGGN
-    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx (1 = intact, unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
+    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
 
     # --- Hypothetical proinsulin-to-insulin conversion therapy ------------
-    lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro (min); gated by ON_TREATMENT")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
+    lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro; gated by ON_TREATMENT (min)")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
   })
 
   model({
@@ -335,7 +335,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     km_gsis     <- exp(lkm_gsis)
     vmax_gsps   <- exp(lvmax_gsps)
     km_gsps     <- exp(lkm_gsps)
-    n_gsps      <- exp(ln_gsps)
+    hill_gsps      <- exp(lhill_gsps)
     vmax_incr   <- exp(lvmax_incr)
     km_incr     <- exp(lkm_incr)
     basal_glp   <- exp(lbasal_glp)
@@ -413,7 +413,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # ===================================================================
     incretin  <- vmax_incr * glp1 / (km_incr + glp1)                                      # Table S2 Incretin
     gsis      <- vmax_gsis * conc_glucose^4 / (km_gsis^4 + conc_glucose^4)                # Table S2 GSIS (Hill exponent hardcoded to 4 in the source)
-    gsps      <- vmax_gsps * conc_glucose^n_gsps / (km_gsps^n_gsps + conc_glucose^n_gsps) # Table S2 GSPS
+    gsps      <- vmax_gsps * conc_glucose^hill_gsps / (km_gsps^hill_gsps + conc_glucose^hill_gsps) # Table S2 GSPS
     insulin_secr    <- gsis * incretin                                                    # Table S2 InsulinSecretion
     proinsulin_secr <- gsps * incretin                                                    # Table S2 ProinsulinSecretion
     ins_per_to_pl   <- insulin_per * q_insulin / vp_insulin -

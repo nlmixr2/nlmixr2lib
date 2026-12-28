@@ -181,7 +181,7 @@ Riggs_2012_albinterferon <- function() {
     disease_state = "Chronic hepatitis C virus infection with detectable serum HCV RNA and compensated liver disease. 66% HCV genotype 1, the remainder genotype 2 or 3 apart from 5 patients with genotype 4. Interferon-treatment-naive except for one phase 2 trial (NCT00097435), which enrolled patients who had failed previous interferon alfa treatment.",
     dose_range = "900-1800 ug albinterferon alfa-2b, self-administered subcutaneously in the thigh or abdomen once every 2 weeks or once every 4 weeks, for 48 weeks (genotype 1) or 24 weeks (genotype 2/3); up to 72 weeks for late responders in NCT00097435. All patients also received daily oral ribavirin per the standard of care for their genotype. The 1200 ug every-2-weeks arms of the phase 3 trials were reduced to 900 ug during the studies because of serious pulmonary adverse events.",
     regions = "multinational",
-    notes = "Pooled from three phase 2 and two phase 3 randomized trials (NCT00656006, NCT00097435, NCT00115908, NCT00411385, NCT00402428), contributing 12,042 serum albIFN concentrations. Full baseline demographics are in Supplementary Table I, which is not on disk; the figures given here are those stated in the main-text Results, 'Population PK Analysis'. sex_female_pct is computed from the reported counts (795 women of 1984). Serum albIFN was measured by ELISA with a lower limit of quantitation of 0.53 ng/mL for all phase 3 specimens and most phase 2 specimens, and 0.26 ng/mL for the remainder. Hypothetical reference individual for the Table I estimates: 45-year-old white woman, 75 kg, HCV genotype 1, negative for immunogenicity, baseline HCV RNA < 800,000 IU/mL, ribavirin 1200 mg/day, abdomen as injection site, albumin 4.3 g/dL, ALT 34 IU/L, estimated creatinine clearance 120 mL/min."
+    notes = "Pooled from three phase 2 and two phase 3 randomized trials (NCT00656006, NCT00097435, NCT00115908, NCT00411385, NCT00402428), contributing 12,042 serum albIFN concentrations. Full baseline demographics are in Supplementary Table I, which was not available when this model was built; the figures given here are those stated in the main-text Results, 'Population PK Analysis'. sex_female_pct is computed from the reported counts (795 women of 1984). Serum albIFN was measured by ELISA with a lower limit of quantitation of 0.53 ng/mL for all phase 3 specimens and most phase 2 specimens, and 0.26 ng/mL for the remainder. Hypothetical reference individual for the Table I estimates: 45-year-old white woman, 75 kg, HCV genotype 1, negative for immunogenicity, baseline HCV RNA < 800,000 IU/mL, ribavirin 1200 mg/day, abdomen as injection site, albumin 4.3 g/dL, ALT 34 IU/L, estimated creatinine clearance 120 mL/min."
   )
 
   ini({
@@ -269,7 +269,7 @@ Riggs_2012_albinterferon <- function() {
     # CL/F 21% (95% CI 20-22%), V/F 34% (23-39%), ka 24% (1-60%). Those
     # are converted here with the exact log-normal identity
     #   omega^2 = log(CV^2 + 1)
-    # giving 0.0431534, 0.1093834, and 0.0559616 respectively.
+    # giving 0.0431534, 0.1093834, and 0.0560022 respectively.
     #
     # The source states that a COVARIANCE term between the CL/F (ETA1)
     # and V/F (ETA2) random effects was estimated, but reports it only
@@ -290,9 +290,9 @@ Riggs_2012_albinterferon <- function() {
     #     qualitatively as minimal, with no numeric value published anywhere
     etalcl + etalvc ~ c(0.0431534,
                         0.0000000, 0.1093834)
-    # etalka variance 0.0559616 = log(0.24^2 + 1); Results p. 480, ka
+    # etalka variance 0.0560022 = log(0.24^2 + 1); Results p. 480, ka
     #   interindividual CV 24% (95% CI 1%, 60%)
-    etalka ~ 0.0559616
+    etalka ~ log(1 + 0.24^2)
 
     # ------------------------------------------------------------------
     # Residual error: combined proportional plus additive (Results p. 479

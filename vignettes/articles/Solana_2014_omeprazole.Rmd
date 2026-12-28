@@ -38,9 +38,9 @@ developed in NONMEM 7.2 from 186 omeprazole concentration-time observations in
 0.5 or 1 mg/kg twice daily.
 
 > **Abstract-only extraction.** The full-text Therapeutic Drug Monitoring
-> article was not available on disk for this extraction; all structural and
+> article was not available when this model was built; all structural and
 > parameter information was taken from the PubMed abstract (PMID 24365987).
-> The operator confirmed that the abstract contains the full set of values
+> The maintainers confirmed that the abstract contains the full set of values
 > required to construct the structural model (typical CL, Q, Vc, Vp at the
 > 70 kg reference; IIV magnitude on CL; proportional residual magnitude;
 > fixed Anderson-Holford allometric exponents) and instructed that extraction
@@ -81,7 +81,7 @@ figure, or equation was available for transcription.
 | `e_wt_q`                       | fixed(0.75)                 | Abstract Results; standard Anderson-Holford clearance exponent held fixed |
 | `e_wt_vc`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
 | `e_wt_vp`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
-| `etalcl` variance              | log(1 + 0.755^2) = 0.45106  | Abstract Results: IIV(CL) = 75.50% CV (RSE 2.60%); log-normal CV -> log-scale variance |
+| `etalcl` variance              | log(1 + 0.755^2) = 0.45109  | Abstract Results: IIV(CL) = 75.50% CV (RSE 2.60%); log-normal CV -> log-scale variance |
 | `propSd`                       | 1.30                        | Abstract Results: residual variability = 130.0% CV (RSE 5.26%); treated as proportional |
 | Allometric model               | `(WT / 70)^e_wt_*`          | Abstract Results paragraph; standard Anderson-Holford allometric form |
 | ODE `d/dt(central)`            | `-kel * central - k12 * central + k21 * peripheral1` | Standard linear two-compartment IV structure |
@@ -247,10 +247,13 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 The Solana 2014 abstract states that "model-based simulations suggested that
 the most suitable dose was 1 mg/kg because this yielded similar exposure
 (defined by the area under the concentration-time curve) to that obtained in
-adults after a 20-mg dose of omeprazole intravenously." The published adult
-20-mg IV omeprazole AUC0-inf is commonly reported in the literature as
-approximately 1.0-1.5 mg*h/L (e.g., Andersson 1991, Anderssen 1990); the
-abstract does not quote a specific reference adult AUC value. The PKNCA block
+adults after a 20-mg dose of omeprazole intravenously." The abstract does
+not quote the adult AUC it compared against. For orientation, Regardh et al.
+(Ther Drug Monit. 1990;12(2):163-172, doi:10.1097/00007691-199003000-00010)
+report a median omeprazole plasma clearance of 624 mL/min (range 59-828
+mL/min) in eight healthy young adults, which corresponds to an AUC0-inf of
+about 0.53 mg*h/L after 20 mg IV (20 mg / 37.4 L/h); the lowest clearance
+corresponds to about 5.6 mg*h/L. The PKNCA block
 below computes AUC0-tau (over the 12-hour BID interval) for each dose arm in
 the typical-value simulation and reports the median, so the relative exposure
 between the two dose arms can be inspected.
@@ -338,9 +341,9 @@ knitr::kable(
 # Assumptions and deviations
 
 - **Abstract-only source.** The full-text Therapeutic Drug Monitoring article
-  (DOI 10.1097/FTD.0000000000000033) was not available on disk for this
-  extraction. All structural and parameter information was transcribed from
-  the PubMed abstract (PMID 24365987). The operator confirmed that the
+  (DOI 10.1097/FTD.0000000000000033) was not available when this model was
+  built. All structural and parameter information was transcribed from
+  the PubMed abstract (PMID 24365987). The maintainers confirmed that the
   abstract contains the modelling-required information and instructed
   extraction to proceed; downstream users who obtain the full text are
   encouraged to cross-check the per-parameter values, the assumed allometric
@@ -349,9 +352,9 @@ knitr::kable(
   reproduce a published figure because the abstract does not include one.
 - **Source-faithful peripheral volume (Vp = 674 L/70 kg).** The reported
   peripheral volume is roughly 160-fold larger than the central volume
-  (4.23 L/70 kg), which is unusually large for omeprazole (typical adult
-  total volume of distribution is ~0.35 L/kg, i.e. ~25 L for a 70 kg
-  adult; see Andersson 1991, doi:10.1007/BF03259353). The encoded value
+  (4.23 L/70 kg), which is unusually large for omeprazole (Regardh 1990
+  report a mean steady-state volume of 0.23 L/kg in healthy adults, i.e.
+  ~16 L for a 70 kg adult). The encoded value
   reproduces the abstract verbatim and is not silently "corrected"; the
   large Vp drives a long terminal phase in the simulated VPC that is not
   consistent with the omeprazole-class half-life of 0.5-1 h reported for
@@ -370,7 +373,7 @@ knitr::kable(
   unwrapped from `fixed()` and assigned the published estimates.
 - **IIV reported as %CV.** The abstract reports IIV(CL) as 75.50% CV. The
   packaged model converts this to a log-scale variance via the rigorous
-  log-normal identity `omega^2 = log(1 + CV^2) = log(1 + 0.755^2) = 0.45106`.
+  log-normal identity `omega^2 = log(1 + CV^2) = log(1 + 0.755^2) = 0.45109`.
   This convention matches the closest in-library omeprazole precedent
   (`Zhao_2018_omeprazole.R`, which converts a 130% Ka CV identically).
   An alternative convention some authors use treats the reported "%CV"
@@ -403,13 +406,13 @@ knitr::kable(
   reports that the 1 mg/kg dose yields "similar exposure" (AUC) to a 20 mg
   adult IV dose. The simulated 1 mg/kg arm median AUC0-tau in the table
   above can be compared informally against the adult 20-mg IV exposure
-  range (approximately 1.0-1.5 mg*h/L from the published adult literature)
-  to confirm that the relative exposure is in the right neighbourhood;
+  (about 0.53 mg*h/L at the median adult clearance in Regardh 1990, see
+  above) to confirm that the relative exposure is in the right neighbourhood;
   exact agreement is not expected because the abstract does not specify
   which adult comparator value was used.
-- **Errata.** No erratum or corrigendum to Solana 2014 was located on
-  disk for this extraction. A search of PubMed and the Wolters Kluwer /
+- **Errata.** No erratum or corrigendum to Solana 2014 was located when
+  this model was built. A search of PubMed and the Wolters Kluwer /
   Therapeutic Drug Monitoring corrections feed for `"Solana" + "omeprazole"
-  + 2014 + erratum` returned no hits; operators should reconfirm against
+  + 2014 + erratum` returned no hits; the maintainers should reconfirm against
   the journal's corrections listing if a re-extraction is undertaken with
   the full text in hand.

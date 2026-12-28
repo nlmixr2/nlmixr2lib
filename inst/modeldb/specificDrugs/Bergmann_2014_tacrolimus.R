@@ -24,7 +24,7 @@ Bergmann_2014_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying. Centred at 0.33 (Bergmann 2014 study-population median; 10-90 percentile 0.25-0.40). Source paper reports HCT as a fraction (0-1), not as percent (0-100); the canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.33 and the linear-deviation coefficient -1.01 reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model.",
@@ -94,32 +94,32 @@ Bergmann_2014_tacrolimus <- function() {
     # Covariate effects on CL/F -- Bergmann 2014 Table 2 footnote covariate
     # equation: CL/F_i = theta_CL/F * theta_CYP3A5^X * (1 + theta_HEM * (HEM -
     # 0.33)) * (WT/70)^0.75 * (1 + theta_POD * (POD - 22.7)).
-    e_cyp3a5_expr_cl <- 1.60     ; label("CYP3A5*1-carrier multiplicative factor on CL/F (theta_CYP3A5; expressers have 60% higher CL/F)") # Bergmann 2014 Table 2 theta_CYP3A5 = 1.60
-    e_hct_cl         <- -1.01    ; label("Hematocrit linear-deviation coefficient on CL/F (per unit fraction, centred at 0.33)")          # Bergmann 2014 Table 2 theta_HEM = -1.01
-    e_pod_cl         <- -0.0021  ; label("Post-transplant-day linear-deviation coefficient on CL/F (per day, centred at 22.7 d, capped at 180 d)") # Bergmann 2014 Table 2 theta_POD = -0.21% per day
+    e_cyp3a5_expr_cl <- 1.60     ; label("CYP3A5*1-carrier multiplicative factor on CL/F; theta_CYP3A5; expressers have 60% higher CL/F (unitless)") # Bergmann 2014 Table 2 theta_CYP3A5 = 1.60
+    e_hct_cl         <- -1.01    ; label("Hematocrit linear-deviation coefficient on CL/F; per unit fraction, centred at 0.33 (unitless)")          # Bergmann 2014 Table 2 theta_HEM = -1.01
+    e_pod_cl         <- -0.0021  ; label("Post-transplant-day linear-deviation coefficient on CL/F; centred at 22.7 d, capped at 180 d (1/day)") # Bergmann 2014 Table 2 theta_POD = -0.21% per day
     e_wt_cl          <- fixed(0.75)     ; label("Allometric exponent of (WT/70 kg) on CL/F (unitless)")                                    # Bergmann 2014 Table 2 footnote: power 0.75 fixed (allometric theory)
 
     # Covariate effect on V1/F -- Bergmann 2014 Table 2 footnote: V1/F_i =
     # theta_V1/F * (1 + theta_PRED * (PredCmax,free - 155.5)).
-    e_pred_cmax_free_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F (per nmol/L, centred at 155.5)")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
+    e_pred_cmax_free_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F; centred at 155.5 (1/(nmol/L))")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
 
     # Inter-individual variability -- Bergmann 2014 Table 2 reports IIV as
     # %CV. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
     #   CL/F  CV 29.5% -> log(0.295^2 + 1) = 0.0834
     #   V1/F  CV 46.8% -> log(0.468^2 + 1) = 0.1981
     #   V2/F  CV 89.4% -> log(0.894^2 + 1) = 0.5874
-    #   ka    CV 47.6% -> log(0.476^2 + 1) = 0.2043
+    #   ka    CV 47.6% -> log(0.476^2 + 1) = 0.2042
     # CL/F is independent. V1/F, ka, and V2/F form a correlated block; the
     # paper's Table 2 final-model correlations are r(V1/F, ka) = 0.677,
     # r(V1/F, V2/F) = -0.049, r(ka, V2/F) = -0.013. Off-diagonal covariances
     # = r * sqrt(omega^2_i) * sqrt(omega^2_j):
-    #   cov(V1/F, ka)   =  0.677  * sqrt(0.1981) * sqrt(0.2043) =  0.1362
+    #   cov(V1/F, ka)   =  0.677  * sqrt(0.1981) * sqrt(0.2042) =  0.1362
     #   cov(V1/F, V2/F) = -0.049  * sqrt(0.1981) * sqrt(0.5874) = -0.01672
-    #   cov(ka,   V2/F) = -0.013  * sqrt(0.2043) * sqrt(0.5874) = -0.00451
+    #   cov(ka,   V2/F) = -0.013  * sqrt(0.2042) * sqrt(0.5874) = -0.00450
     etalcl ~ 0.0834                                               # Bergmann 2014 Table 2 IIV CL/F = 29.5%
     etalvc + etalka + etalvp ~ c(0.1981,
-                                  0.1362,   0.2043,
-                                 -0.01672, -0.00451, 0.5874)      # Bergmann 2014 Table 2 IIV/correlations on V1/F, ka, V2/F
+                                  0.677 * sqrt(0.1981 * log(1 + 0.476^2)),   log(1 + 0.476^2),
+                                 -0.01672, -0.013 * sqrt(log(1 + 0.476^2) * 0.5874), 0.5874)      # Bergmann 2014 Table 2 IIV/correlations on V1/F, ka, V2/F
 
     # Residual unexplained variability -- Bergmann 2014 Table 2 reports a
     # proportional error model on the linear concentration scale.

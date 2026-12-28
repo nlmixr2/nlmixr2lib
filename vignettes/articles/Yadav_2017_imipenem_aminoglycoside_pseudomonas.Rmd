@@ -126,7 +126,7 @@ knitr::kable(snap, digits = 4,
 | `mgt_*`, `mtt_sig` | mean generation / turnover times | min (`mgt_*`); h (`mtt_sig`) |
 | `cfumax`, `cfu0` | population scale / inoculum | CFU/mL |
 | `hill_ipm`, `hill_ags`, `plat`, `inh_k12`, `om_effect`, `imax_sig12`, `imax_om` | dimensionless | -- |
-| `log10*` parameters (`log10cfu0`, `log10cfumax`, `log10mf_*`, `log10ic50sig`) | base-10 log of the linear value | log10 of the corresponding unit |
+| `log10*` parameters (`log10_cfu0`, `log10_cfumax`, `log10mf_*`, `log10ic50sig`) | base-10 log of the linear value | log10 of the corresponding unit |
 
 Every growth/kill ODE term reduces to (1/h) x (CFU/mL) = (CFU/mL)/h, matching
 `d/dt(bact_*)`; `k12 = 60/MGT` carries 60 in (min/h), converting the mean
@@ -310,24 +310,24 @@ fig2 |>
   No PKNCA validation is performed (there is no drug NCA to compute); the
   mechanistic checks above replace it, per the endogenous/mechanistic
   validation strategy.
-* **File naming.** The dispatch metadata listed the drug as "Antimicrobial
-  Agents and Chemo", which is the journal name (Antimicrobial Agents and
-  Chemotherapy), not a drug. The paper unambiguously models imipenem combined
-  with tobramycin or amikacin, so the five model files use the corresponding
-  drug + isolate suffix.
-* **Five files, one paper.** Per the replicate-author-structure policy, one
-  vignette walks the paper as a whole and loads each of the five `modellib()`
-  entries at the appropriate point. The authors did a single per-strain joint
-  fit covering all IPM, AGS, and IPM + AGS data within that strain; we expose
-  five fully-specified files because most parameters that differ between TOB
-  and AMK within a strain (KC50,AGS, IC50,OM,AGS, Log MUT,AGS, Log CFU0) are
-  drug-specific while the structural shared subset is duplicated. The
-  parameter snapshot table makes the shared / drug-specific split explicit.
+* **File naming.** The paper unambiguously models imipenem combined with
+  tobramycin or amikacin, so the five model files use the corresponding drug +
+  isolate suffix.
+* **Five files, one paper.** Following the package's convention of
+  replicating the authors' model structure, one vignette walks the paper as a
+  whole and loads each of the five `modellib()` entries at the appropriate
+  point. The authors did a single per-strain joint fit covering all IPM, AGS,
+  and IPM + AGS data within that strain; we expose five fully-specified files
+  because most parameters that differ between TOB and AMK within a strain
+  (KC50,AGS, IC50,OM,AGS, Log MUT,AGS, Log CFU0) are drug-specific while the
+  structural shared subset is duplicated. The parameter snapshot table makes
+  the shared / drug-specific split explicit.
 * **Signal-molecule ODE form.** Methods Eq 2 defines the inhibition term
   `Inh_k12 = Imax,sig12 * Csig / (Csig + IC50,sig)` but the main paper does
-  **not** give the `Csig` ODE; it cites Bulitta 2010 (ref 61), which is not
-  on disk. The standard form `d/dt(csig) = (1/MTT_sig) * (CFU_all - csig)`
-  with `csig(0) = cfu0` is used, giving `csig = CFU_all` at steady state.
+  **not** give the `Csig` ODE; it cites Bulitta 2010 (ref 61), which was not
+  available when this model was built. The standard form
+  `d/dt(csig) = (1/MTT_sig) * (CFU_all - csig)` with `csig(0) = cfu0` is used,
+  giving `csig = CFU_all` at steady state.
   This is the canonical Bulitta life-cycle formulation and the only
   internally-consistent reading of the reported `MTT_sig` and `Log10 IC50,sig`
   values (the latter is on a log10 CFU/mL scale, matching `CFU_all` at
@@ -368,8 +368,8 @@ fig2 |>
   `method = "lsoda"` is used throughout this vignette. `maxsteps = 1e6` with
   tight tolerances (`atol = rtol = 1e-10`) is used because the rapid kill at
   high IPM near MIC makes the system stiff during the kill transient.
-* **Erratum check.** Web access for an erratum / corrigendum search is not
-  available in this offline build. No erratum is referenced in the lead PDF.
+* **Erratum check.** An erratum / corrigendum search was not performed when
+  this model was built. No erratum is referenced in the article PDF.
   Any later correction in PubMed or the AAC journal page should be checked
   before deploying the model in a regulatory context.
 * **Convention check.** `nlmixr2lib::checkModelConventions()` returns clean

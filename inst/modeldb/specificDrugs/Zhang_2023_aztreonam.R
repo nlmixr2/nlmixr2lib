@@ -186,7 +186,7 @@ Zhang_2023_aztreonam <- function() {
 
     # Residual error is not reported: Zhang 2023 simulated concentration-time
     # profiles from between-subject variability only and never fitted data.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)")
   })
 
   model({

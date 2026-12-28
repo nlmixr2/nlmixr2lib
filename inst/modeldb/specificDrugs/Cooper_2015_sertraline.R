@@ -1,6 +1,11 @@
 Cooper_2015_sertraline <- function() {
   description <- "One-compartment first-order absorption population PK model for sertraline in overdose (Cooper 2015). Apparent clearance is increased 1.92-fold in subjects who received single-dose activated charcoal; the model holds relative bioavailability F at 1 and a shifted lag time at 1 h, with between-subject variability on F, ts_lag, ka, Vc, and CL absorbing the overdose-specific dose-amount and dose-time uncertainty."
-  reference <- "Cooper JM, Duffull SB, Saiao AS, Isbister GK. The pharmacokinetics of sertraline in overdose and the effect of activated charcoal. Br J Clin Pharmacol. 2015 May;79(5):307-15. doi:10.1111/bcp.12500"
+  reference <- paste(
+    "Cooper JM, Duffull SB, Saiao AS, Isbister GK. The pharmacokinetics of",
+    "sertraline in overdose and the effect of activated charcoal. Br J Clin",
+    "Pharmacol. 2015;79(2):307-315. doi:10.1111/bcp.12500.",
+    sep = " "
+  )
   vignette <- "Cooper_2015_sertraline"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -54,11 +59,11 @@ Cooper_2015_sertraline <- function() {
     lka     <- log(0.895);       label("First-order absorption rate constant ka (1/h)")                  # Cooper 2015 Table 2 final: K_a = 0.895 h^-1 (RSE 42%)
     lvc     <- log(5340);        label("Apparent volume of distribution Vc/F (L)")                       # Cooper 2015 Table 2 final: V = 5340 L (RSE 18%)
     lcl     <- log(130);         label("Apparent oral clearance CL/F at CONMED_CHARCOAL = 0 (L/h)")      # Cooper 2015 Table 2 final: theta_CL = 130 L/h (RSE 34%)
-    lfdepot <- fixed(log(1));    label("Relative bioavailability F (fraction) -- dose-amount-uncertainty anchor") # Cooper 2015 Table 2 final: F = 1 (fixed)
+    lfdepot <- fixed(log(1));    label("Relative bioavailability F; dose-amount-uncertainty anchor (fraction)") # Cooper 2015 Table 2 final: F = 1 (fixed)
 
     # Covariate effect of single-dose activated charcoal on CL (final-model
     # parameterisation CL = theta_CL * f_CL-char from Cooper 2015 Eq.).
-    e_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1 (f_CL-char)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
+    e_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1; f_CL-char (unitless)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
 
     # Between-subject variability (Cooper 2015 Table 2 final-model column,
     # 'Between subject variance (omega)' rows). The paper Methods state Monolix

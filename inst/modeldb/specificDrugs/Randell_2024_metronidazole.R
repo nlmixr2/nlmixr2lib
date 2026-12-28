@@ -1,9 +1,17 @@
 Randell_2024_metronidazole <- function() {
   description <- "One-compartment intravenous population PK model for metronidazole in critically ill preterm and term infants (Randell 2024, 'optimized model'). Clearance scales linearly with body weight and matures with postmenstrual age through a sigmoidal Emax (Hill) function (TM50 25.6 weeks, Hill 15.7); central volume scales with body weight through an estimated power exponent (0.763). The model was developed by externally validating and then optimizing the PTN_METRO model of Cohen-Wolkowiez 2013 using estimated plasma concentrations derived from opportunistically collected dried blood spots."
   reference <- paste(
-    "Randell RL, Balevic SJ, Greenberg RG, et al. Opportunistic dried blood spot sampling validates and optimizes a pediatric population pharmacokinetic model of metronidazole.",
-    "Antimicrob Agents Chemother. 2024;68(4):e01533-23. doi:10.1128/aac.01533-23.",
-    "Erratum: Antimicrob Agents Chemother. 2025;69(9):e00972-25. doi:10.1128/aac.00972-25 (Table 1 Hill parameter: '7' should read '15.7')."
+    "Randell RL, Balevic SJ, Greenberg RG, Cohen-Wolkowiez M, Thompson EJ,",
+    "Venkatachalam S, Smith MJ, Bendel C, Bliss JM, Chaaban H, Chhabra R,",
+    "Dammann CEL, Downey LC, Hornik C, Hussain N, Laughon MM, Lavery A, Moya",
+    "F, Saxonhouse M, Sokol GM, Trembath A, Weitkamp J-H, Hornik CP.",
+    "Opportunistic dried blood spot sampling validates and optimizes a",
+    "pediatric population pharmacokinetic model of metronidazole. Antimicrob",
+    "Agents Chemother. 2024;68(4):e01533-23. doi:10.1128/aac.01533-23.",
+    "Erratum: Antimicrob Agents Chemother. 2025;69(9):e00972-25.",
+    "doi:10.1128/aac.00972-25 (Table 1 Hill parameter: '7' should read",
+    "'15.7').",
+    sep = " "
   )
   vignette <- "Randell_2024_metronidazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -107,16 +115,16 @@ Randell_2024_metronidazole <- function() {
     # Body-weight exponents. The exponent on CL is the fixed linear relationship
     # carried over from the PTN_METRO base structural model (CLi = CL * WT^1);
     # the exponent on V was estimated during the optimization.
-    e_wt_cl <- fixed(1);  label("Exponent of body weight on CL (unitless; linear)")  # Randell 2024 Methods 'Optimization': CLi = CL * WT^1 (fixed exponent) and Table 1 structural model 'CL = theta_CL * WT'
+    e_wt_cl <- fixed(1);  label("Exponent of body weight on CL; linear (unitless)")  # Randell 2024 Methods 'Optimization': CLi = CL * WT^1 (fixed exponent) and Table 1 structural model 'CL = theta_CL * WT'
     e_wt_vc <- 0.763;     label("Exponent of body weight on V (unitless)")                 # Randell 2024 Table 1: theta_WT-V = 0.763 (RSE 8%; bootstrap 0.645-0.876)
 
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
-    pma50_cl <- 25.6; label("Postmenstrual age at 50% of mature CL (weeks)")           # Randell 2024 Table 1: TM50 = 25.6 weeks (RSE 2%; bootstrap 24.4-26.5)
+    tmat50_cl <- 25.6; label("Postmenstrual age at 50% of mature CL (week)")           # Randell 2024 Table 1: TM50 = 25.6 weeks (RSE 2%; bootstrap 24.4-26.5)
     hill_cl  <- 15.7; label("Hill coefficient of the PMA maturation function on CL (unitless)")  # Randell 2024 Table 1 as corrected by the 2025 erratum (doi:10.1128/aac.00972-25): Hill = 15.7, not the 7 printed in Table 1 row 7 (RSE 37%; bootstrap 8.4-41.0, which excludes 7)
 
     # Interindividual variability (Randell 2024 Table 1, reported as %CV).
     # omega^2 = log(CV^2 + 1) for a log-normal eta on a log-transformed parameter.
-    etalcl ~ 0.11933  # 35.6 %CV -> log(1 + 0.356^2) = 0.11933; Randell 2024 Table 1 (RSE 21%; bootstrap 28.4-43.4 %CV; eta shrinkage 8%)
+    etalcl ~ log(1 + 0.356^2)  # 35.6 %CV; Randell 2024 Table 1 (RSE 21%; bootstrap 28.4-43.4 %CV; eta shrinkage 8%)
     etalvc ~ 0.06252  # 25.4 %CV -> log(1 + 0.254^2) = 0.06252; Randell 2024 Table 1 (RSE 31%; bootstrap 16.5-31.6 %CV; eta shrinkage 29%)
 
     # Residual error.
@@ -128,7 +136,7 @@ Randell_2024_metronidazole <- function() {
     pma_wk <- PAGE * 4.35
 
     # Sigmoidal Emax maturation of clearance on postmenstrual age.
-    fmat_cl <- pma_wk^hill_cl / (pma50_cl^hill_cl + pma_wk^hill_cl)
+    fmat_cl <- pma_wk^hill_cl / (tmat50_cl^hill_cl + pma_wk^hill_cl)
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * WT^e_wt_cl * fmat_cl

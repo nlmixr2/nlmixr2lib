@@ -35,7 +35,7 @@ Jonsson_2011_methotrexate <- function() {
   # (central) and V2 (peripheral). Amount units are umol because every
   # methotrexate concentration in Wang 2023 is reported in umol/L.
   # verified = FALSE for the specimen: the Jonsson 2011 primary, which would
-  # state the assayed matrix, is not on disk, and neither Wang 2023 Table 2 nor
+  # state the assayed matrix, was not available, and neither Wang 2023 Table 2 nor
   # the primary's abstract names it.
   compartmentData <- list(
     central = list(analyte = "methotrexate", units = "umol", specimen = "plasma", verified = FALSE),
@@ -187,7 +187,7 @@ Jonsson_2011_methotrexate <- function() {
     # it. See the vignette Errata. Wrapped in fixed() because it was held at
     # 30% by assumption rather than estimated from data -- nothing in either
     # source estimated this quantity.
-    propSd <- fixed(0.30); label("Proportional residual error (fraction) -- ASSUMED, not published")  # Wang 2023 Methods 2.3 assumption; Table 2 RUV = 'NR'
+    propSd <- fixed(0.30); label("Proportional residual error; ASSUMED, not published (fraction)")  # Wang 2023 Methods 2.3 assumption; Table 2 RUV = 'NR'
   })
 
   model({

@@ -1,13 +1,23 @@
 Jansen_2023_itraconazole <- function() {
   description <- "Semi-mechanistic population PK model for intravenous itraconazole nanocrystal formulation (NCF) and its active metabolite hydroxy-itraconazole in allogeneic haematopoietic cell transplant recipients (Jansen 2023). A nanocrystal-bound itraconazole compartment receives the infusion and dissolves by a fixed first-order rate constant into a two-compartment dissolved-itraconazole disposition model; all eliminated itraconazole (fraction metabolised fixed to 1) enters a one-compartment hydroxy-itraconazole model. Observed itraconazole is the sum of nanocrystal-bound and dissolved concentrations. Allometric weight scaling with fixed exponents 0.75 on clearances and 1 on volumes. All amounts and concentrations are molar, as the source data were converted to molar equivalents before fitting."
-  reference <- "Jansen AME, Ter Heine R, Donnelly JP, Blijlevens N, Bruggemann RJM. Repurposing antifungals: population pharmacokinetics of itraconazole and hydroxy-itraconazole following administration of a nanocrystal formulation. J Antimicrob Chemother. 2023;78(5):1172-1178. doi:10.1093/jac/dkad072"
+  reference <- paste(
+    "Jansen AME, Ter Heine R, Donnelly JP, Blijlevens N, Bruggemann RJM.",
+    "Repurposing antifungals: population pharmacokinetics of itraconazole and",
+    "hydroxy-itraconazole following administration of a nanocrystal",
+    "formulation. J Antimicrob Chemother. 2023;78(5):1219-1224.",
+    "doi:10.1093/jac/dkad072.",
+    sep = " "
+  )
   vignette <- "Jansen_2023_itraconazole"
   units <- list(time = "h", dosing = "mmol", concentration = "mmol/L")
+  dosing <- "central_np"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against the supplementary final model control
   # stream ($MODEL block: CEN / PERI / MET / NANO) and the Methods paragraph
   # describing the nanocrystal dissolution compartment.
+  paper_specific_parameters <- c("lkdiss")
+
   compartmentData <- list(
     central_np = list(
       analyte = "itraconazole (nanocrystal-bound)",
@@ -91,8 +101,8 @@ Jansen_2023_itraconazole <- function() {
     # nlmixr2 lnorm() structure; expSd is the SD on the log scale. Table 2
     # reports these as 48.8% and 19.1% after the same sqrt(exp(s^2) - 1)
     # back-transformation applied to the IIV.
-    expSd     <- sqrt(0.214);   label("Itraconazole residual SD on the log scale (log units)")                   # $SIGMA BLOCK(2) diagonal 0.214; Table 2 Error_P 48.8% = sqrt(exp(0.214) - 1)
-    expSd_ohi <- sqrt(0.0358);  label("Hydroxy-itraconazole residual SD on the log scale (log units)")           # $SIGMA BLOCK(2) diagonal 0.0358; Table 2 Error_M 19.1% = sqrt(exp(0.0358) - 1)
+    expSd     <- sqrt(0.214);   label("Itraconazole residual SD on the log scale; log units (unitless)")                   # $SIGMA BLOCK(2) diagonal 0.214; Table 2 Error_P 48.8% = sqrt(exp(0.214) - 1)
+    expSd_ohi <- sqrt(0.0358);  label("Hydroxy-itraconazole residual SD on the log scale; log units (unitless)")           # $SIGMA BLOCK(2) diagonal 0.0358; Table 2 Error_M 19.1% = sqrt(exp(0.0358) - 1)
     # The published model additionally correlates the two residuals
     # ($SIGMA off-diagonal 0.0185, i.e. correlation 0.211; Table 2 reports
     # 48.5% after the same back-transformation). nlmixr2 has no syntax for a

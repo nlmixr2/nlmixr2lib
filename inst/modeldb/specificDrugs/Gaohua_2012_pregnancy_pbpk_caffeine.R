@@ -123,40 +123,40 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, caffeine column).
     lka       <- fixed(log(2.18));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (caffeine ka = 2.18 1/h)
-    fa        <- fixed(1.0);           label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (caffeine fa = 1)
-    fg        <- fixed(1.0);           label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
+    fa        <- fixed(1.0);           label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (caffeine fa = 1)
+    fg        <- fixed(1.0);           label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
-    fu        <- fixed(0.681);         label("Fraction unbound in plasma (basal, held constant over GA)")  # Gaohua 2012 Table 3 (caffeine fu = 0.681)
-    bp        <- fixed(0.98);          label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (caffeine B:P = 0.98)
+    fu        <- fixed(0.681);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (caffeine fu = 0.681)
+    bpr        <- fixed(0.98);          label("Blood:plasma concentration ratio (basal, held constant) (unitless)")    # Gaohua 2012 Table 3 (caffeine B:P = 0.98)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).
-    lcl_int_h <- fixed(log(8));        label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (caffeine CL_int,H = 8 L/h)
+    lclint_hepatic <- fixed(log(8));        label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (caffeine CL_int,H = 8 L/h)
 
     # Fractional contribution of each CYP isoform to hepatic intrinsic
     # clearance (Gaohua 2012 Eq. 6; A_1A2 + A_2D6 + A_3A4 = 1 by Table 3).
-    a_cyp1a2  <- fixed(1.0);           label("Fractional contribution of CYP1A2 to CL_int,H")              # Gaohua 2012 Table 3 (caffeine A_1A2 = 1)
-    a_cyp2d6  <- fixed(0.0);           label("Fractional contribution of CYP2D6 to CL_int,H")              # Gaohua 2012 Table 3 (caffeine A_2D6 = 0)
-    a_cyp3a4  <- fixed(0.0);           label("Fractional contribution of CYP3A4 to CL_int,H")              # Gaohua 2012 Table 3 (caffeine A_3A4 = 0)
+    a_cyp1a2  <- fixed(1.0);           label("Fractional contribution of CYP1A2 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (caffeine A_1A2 = 1)
+    a_cyp2d6  <- fixed(0.0);           label("Fractional contribution of CYP2D6 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (caffeine A_2D6 = 0)
+    a_cyp3a4  <- fixed(0.0);           label("Fractional contribution of CYP3A4 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (caffeine A_3A4 = 0)
 
     # Tissue:plasma partition coefficients (Rodgers and Rowland, refs 31-32).
     # Held constant across GA; the fetoplacental Kp is assumed equal to brain
     # per Gaohua 2012 Methods (page 877, paragraph after Table 4).
-    kp_adipose <- fixed(0.191);   label("Tissue:plasma partition coefficient, adipose")     # Gaohua 2012 Table 4 (caffeine adipose 0.191)
-    kp_bone    <- fixed(0.374);   label("Tissue:plasma partition coefficient, bone")        # Gaohua 2012 Table 4 (caffeine bone 0.374)
-    kp_brain   <- fixed(0.606);   label("Tissue:plasma partition coefficient, brain")       # Gaohua 2012 Table 4 (caffeine brain 0.606)
-    kp_gut     <- fixed(0.578);   label("Tissue:plasma partition coefficient, gut")         # Gaohua 2012 Table 4 (caffeine gut 0.578)
-    kp_heart   <- fixed(0.583);   label("Tissue:plasma partition coefficient, heart")       # Gaohua 2012 Table 4 (caffeine heart 0.583)
-    kp_kidney  <- fixed(0.597);   label("Tissue:plasma partition coefficient, kidney")      # Gaohua 2012 Table 4 (caffeine kidney 0.597)
-    kp_liver   <- fixed(0.57);    label("Tissue:plasma partition coefficient, liver")       # Gaohua 2012 Table 4 (caffeine liver 0.57)
-    kp_lung    <- fixed(0.62);    label("Tissue:plasma partition coefficient, lung")        # Gaohua 2012 Table 4 (caffeine lung 0.62)
-    kp_muscle  <- fixed(0.622);   label("Tissue:plasma partition coefficient, muscle")      # Gaohua 2012 Table 4 (caffeine muscle 0.622)
-    kp_skin    <- fixed(0.6);     label("Tissue:plasma partition coefficient, skin")        # Gaohua 2012 Table 4 (caffeine skin 0.6)
-    kp_spleen  <- fixed(0.591);   label("Tissue:plasma partition coefficient, spleen")      # Gaohua 2012 Table 4 (caffeine spleen 0.591)
-    kp_preg    <- fixed(0.606);   label("Tissue:plasma partition coefficient, fetoplacental unit") # Gaohua 2012 Table 4 footnote (assumed = brain)
+    kp_adipose <- fixed(0.191);   label("Tissue:plasma partition coefficient, adipose (unitless)")     # Gaohua 2012 Table 4 (caffeine adipose 0.191)
+    kp_bone    <- fixed(0.374);   label("Tissue:plasma partition coefficient, bone (unitless)")        # Gaohua 2012 Table 4 (caffeine bone 0.374)
+    kp_brain   <- fixed(0.606);   label("Tissue:plasma partition coefficient, brain (unitless)")       # Gaohua 2012 Table 4 (caffeine brain 0.606)
+    kp_gut     <- fixed(0.578);   label("Tissue:plasma partition coefficient, gut (unitless)")         # Gaohua 2012 Table 4 (caffeine gut 0.578)
+    kp_heart   <- fixed(0.583);   label("Tissue:plasma partition coefficient, heart (unitless)")       # Gaohua 2012 Table 4 (caffeine heart 0.583)
+    kp_kidney  <- fixed(0.597);   label("Tissue:plasma partition coefficient, kidney (unitless)")      # Gaohua 2012 Table 4 (caffeine kidney 0.597)
+    kp_liver   <- fixed(0.57);    label("Tissue:plasma partition coefficient, liver (unitless)")       # Gaohua 2012 Table 4 (caffeine liver 0.57)
+    kp_lung    <- fixed(0.62);    label("Tissue:plasma partition coefficient, lung (unitless)")        # Gaohua 2012 Table 4 (caffeine lung 0.62)
+    kp_muscle  <- fixed(0.622);   label("Tissue:plasma partition coefficient, muscle (unitless)")      # Gaohua 2012 Table 4 (caffeine muscle 0.622)
+    kp_skin    <- fixed(0.6);     label("Tissue:plasma partition coefficient, skin (unitless)")        # Gaohua 2012 Table 4 (caffeine skin 0.6)
+    kp_spleen  <- fixed(0.591);   label("Tissue:plasma partition coefficient, spleen (unitless)")      # Gaohua 2012 Table 4 (caffeine spleen 0.591)
+    kp_preg    <- fixed(0.606);   label("Tissue:plasma partition coefficient, fetoplacental unit (unitless)") # Gaohua 2012 Table 4 footnote (assumed = brain)
 
     # Placeholder residual error for the typical-value forward simulation.
     # The Gaohua 2012 paper did not fit an error model; this is provided so
@@ -251,8 +251,8 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
 
     # ===== Individual structural parameters =====
     ka          <- exp(lka)
-    cl_int_h0   <- exp(lcl_int_h)
-    cl_int_h    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
+    cl_int_h0   <- exp(lclint_hepatic)
+    clint_hepatic    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
                                 alpha_cyp2d6 * a_cyp2d6 +
                                 alpha_cyp3a4 * a_cyp3a4)
 
@@ -276,18 +276,18 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
     C_art     <- arterial / V_arterial
     C_ven     <- venous   / V_venous
 
-    Cb_adipose <- C_adipose * bp / kp_adipose
-    Cb_bone    <- C_bone    * bp / kp_bone
-    Cb_brain   <- C_brain   * bp / kp_brain
-    Cb_heart   <- C_heart   * bp / kp_heart
-    Cb_kidney  <- C_kidney  * bp / kp_kidney
-    Cb_gut     <- C_gut     * bp / kp_gut
-    Cb_liver   <- C_liver   * bp / kp_liver
-    Cb_lung    <- C_lung    * bp / kp_lung
-    Cb_muscle  <- C_muscle  * bp / kp_muscle
-    Cb_skin    <- C_skin    * bp / kp_skin
-    Cb_spleen  <- C_spleen  * bp / kp_spleen
-    Cb_preg    <- C_preg    * bp / kp_preg
+    Cb_adipose <- C_adipose * bpr / kp_adipose
+    Cb_bone    <- C_bone    * bpr / kp_bone
+    Cb_brain   <- C_brain   * bpr / kp_brain
+    Cb_heart   <- C_heart   * bpr / kp_heart
+    Cb_kidney  <- C_kidney  * bpr / kp_kidney
+    Cb_gut     <- C_gut     * bpr / kp_gut
+    Cb_liver   <- C_liver   * bpr / kp_liver
+    Cb_lung    <- C_lung    * bpr / kp_lung
+    Cb_muscle  <- C_muscle  * bpr / kp_muscle
+    Cb_skin    <- C_skin    * bpr / kp_skin
+    Cb_spleen  <- C_spleen  * bpr / kp_spleen
+    Cb_preg    <- C_preg    * bpr / kp_preg
 
     # ===== ODE system (Gaohua 2012 Eqs. 4-6 generalised across the 14
     # maternal + 1 fetoplacental compartments; depot adds oral absorption) =====
@@ -318,7 +318,7 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
                    Q_gut     * Cb_gut     +
                    Q_spleen  * Cb_spleen  -
                    Q_liver_total * Cb_liver -
-                   cl_int_h * fu * (C_liver / kp_liver)
+                   clint_hepatic * fu * (C_liver / kp_liver)
 
     d/dt(muscle) <- Q_muscle * (C_art - Cb_muscle)
     d/dt(skin)   <- Q_skin   * (C_art - Cb_skin)
@@ -352,7 +352,7 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
     # (clinical sampling site). C_ven is the whole-blood concentration in
     # the venous pool; divide by B:P to get the plasma concentration the
     # paper reports against clinical observations.
-    Cc <- C_ven / bp
+    Cc <- C_ven / bpr
     Cc ~ prop(propSd)
   })
 }

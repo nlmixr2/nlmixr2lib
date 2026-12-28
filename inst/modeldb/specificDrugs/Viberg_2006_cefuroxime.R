@@ -73,9 +73,9 @@ Viberg_2006_cefuroxime <- function() {
     # objective function value among all renal-function covariate transforms
     # tested (Results Table 3: -154.0 OFV for 1/CYSC vs -131.4 for CLcr and
     # -75.4 for 1/SCr).
-    e_cysc_cl <-  1.43;   label("Centred-linear coefficient for 1/CYSC on CL (per (mg/L)^-1)")     # Viberg 2006 Table 4 (1/cystatin C column, CL row)
-    e_wt_cl   <-  0.0108; label("Centred-linear coefficient for WT on CL (per kg)")                # Viberg 2006 Table 4 (Body weight column, CL row)
-    e_wt_vc   <-  0.0097; label("Centred-linear coefficient for WT on V1 (per kg)")                # Viberg 2006 Table 4 (Body weight column, V1 row)
+    e_cysc_cl <-  1.43;   label("Centred-linear coefficient for 1/CYSC on CL (1/((mg/L)^-1))")     # Viberg 2006 Table 4 (1/cystatin C column, CL row)
+    e_wt_cl   <-  0.0108; label("Centred-linear coefficient for WT on CL (1/kg)")                # Viberg 2006 Table 4 (Body weight column, CL row)
+    e_wt_vc   <-  0.0097; label("Centred-linear coefficient for WT on V1 (1/kg)")                # Viberg 2006 Table 4 (Body weight column, V1 row)
 
     # Inter-individual variability (IIV) -- diagonal omega (Viberg 2006
     # Results paragraph 4: "Different variance/covariance structures of IIV
@@ -83,11 +83,11 @@ Viberg_2006_cefuroxime <- function() {
     # Conversion of CV% to log-scale variance: omega^2 = log(1 + CV^2).
     #   IIV CL : 27% CV -> log(1 + 0.27^2) = 0.07037
     #   IIV V1 : 18% CV -> log(1 + 0.18^2) = 0.03189
-    #   IIV V2 : 48% CV -> log(1 + 0.48^2) = 0.20724
+    #   IIV V2 : 48% CV -> log(1 + 0.48^2) = 0.20734
     # No IIV was estimated on Q (Viberg 2006 Table 4 reports "- -" for Q).
     etalcl ~ 0.07037                                                                                # Viberg 2006 Table 4 (IIV CL 27%)
     etalvc ~ 0.03189                                                                                # Viberg 2006 Table 4 (IIV V1 18%)
-    etalvp ~ 0.20724                                                                                # Viberg 2006 Table 4 (IIV V2 48%)
+    etalvp ~ log(1 + 0.48^2)  # Viberg 2006 Table 4 (IIV V2 48%)
 
     # Residual error -- proportional only (Viberg 2006 Results paragraph 2:
     # "The residual error was adequately described by only a proportional

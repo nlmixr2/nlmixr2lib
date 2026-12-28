@@ -26,13 +26,12 @@ Ding_2026_amodiaquine <- function() {
   )
   reference <- paste(
     "Ding J, Hoglund RM, van der Pluijm RW, Callery JJ, Peto TJ, Tripura R,",
-    "Das S, Nguyen HC, Promnarate C, Mukaka M, Dysoley L, Fanello C,",
-    "Onyamboko MA, Anvikar AR, Mayxay M, Smithuis F, von Seidlein L,",
-    "Dhorda M, Amaratunga C, Faiz MA, Ho DTN, White NJ, Day NPJ,",
-    "Dondorp AM, Tarning J (2026). Population pharmacokinetics of",
-    "artemether-lumefantrine plus amodiaquine in patients with",
-    "uncomplicated Plasmodium falciparum malaria. British Journal of",
-    "Clinical Pharmacology 92(2):589-605. doi:10.1002/bcp.70301.",
+    "Das S, Chau NH, Promnarate C, Mukaka M, Dysoley L, Fanello C, Onyamboko",
+    "MA, Anvikar AR, Mayxay M, Smithuis F, von Seidlein L, Dhorda M,",
+    "Amaratunga C, Faiz MA, Nghia HDT, White NJ, Day NPJ, Dondorp AM, Tarning",
+    "J. Population pharmacokinetics of artemether-lumefantrine plus",
+    "amodiaquine in patients with uncomplicated Plasmodium falciparum malaria.",
+    "Br J Clin Pharmacol. 2026;92(2):589-605. doi:10.1002/bcp.70301.",
     sep = " "
   )
   vignette <- "Ding_2026_artemether_lumefantrine_amodiaquine"
@@ -246,11 +245,11 @@ Ding_2026_amodiaquine <- function() {
 
     # ---- Allometric exponents ----------------------------------------
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F and Q/F of both analytes)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F and Q/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F and Vp/F of both analytes)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F and Vp/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
     # ---- Inter-occasion variability ----------------------------------
@@ -316,12 +315,12 @@ Ding_2026_amodiaquine <- function() {
     # its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R.
     propSd <- sqrt(0.0676)
-    label("Proportional residual SD for amodiaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 3: RUV AQ = 0.0676 (variance; %RSE 5.0; SIR median
     # 0.0676, 95% CI 0.0561-0.0827; epsilon shrinkage 15.5%)
 
     propSd_deaq <- sqrt(0.114)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 3: RUV DEAQ = 0.114 (variance; %RSE 3.7; SIR 95% CI
     # 0.0996-0.132; epsilon shrinkage 15.3%)
   })

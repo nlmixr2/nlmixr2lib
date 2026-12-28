@@ -1,9 +1,10 @@
 Wang_2013_morphine <- function() {
   description <- "Two-compartment population PK model for morphine across the entire paediatric age range and adults using a bodyweight-dependent allometric exponent (BDE) on clearance, with adolescent-specific intercompartmental clearance and central volume and an adult-stratum oral-bioavailability adjustment, as packaged in DDMORE Foundation Model Repository entry DDMODEL00000269 (Wang 2013 Model I)."
   reference <- paste(
-    "Wang C, Sadhasivam S, Krekels EHJ, Dahan A, Tibboel D, Danhof M, Vinks AA, Knibbe CAJ (2013).",
-    "Developmental changes in morphine clearance across the entire paediatric age range are best described by a bodyweight-dependent exponent model.",
-    "Clinical Drug Investigation 33(7):523-534.",
+    "Wang C, Sadhavisvam S, Krekels EHJ, Dahan A, Tibboel D, Danhof M, Vinks",
+    "AA, Knibbe CAJ. Developmental changes in morphine clearance across the",
+    "entire paediatric age range are best described by a bodyweight-dependent",
+    "exponent model. Clin Drug Investig. 2013;33(7):523-534.",
     "doi:10.1007/s40261-013-0097-6.",
     "PMID:23754691.",
     "DDMORE Foundation Model Repository: DDMODEL00000269 (Model I, morphine alone).",
@@ -69,10 +70,10 @@ Wang_2013_morphine <- function() {
 
   population <- list(
     n_subjects = 475L,
-    n_studies = "Pooled across multiple paediatric and adult studies (full study list reported in the publication; original Wang 2013 PDF is not on disk under literature/).",
+    n_studies = "Pooled across multiple paediatric and adult studies (full study list reported in the publication; original Wang 2013 PDF was not available when this model was built).",
     age_range = "0-3 years (newborns / infants / young children stratum, POP = 1), 6-15 years (children-adolescents stratum, POP = 2), 18-36 years (adults stratum, POP = 3) per the .mod $INPUT comments.",
     weight_range = "0.6-85 kg in the bundle's simulated dataset (across the three POP strata).",
-    sex_female_pct = "Not extractable from DDMORE bundle (Wang 2013 PDF not on disk under literature/).",
+    sex_female_pct = "Not extractable from DDMORE bundle (Wang 2013 PDF not available when this model was built).",
     race_ethnicity = "Not extractable from DDMORE bundle.",
     disease_state = "Mixed paediatric and adult cohorts receiving morphine. Specific clinical indication not extractable from DDMORE bundle alone; the publication abstract describes 358 neonates / infants / children / adults plus 117 adolescents.",
     dose_range = "Variable by study; doses in the bundle's simulated dataset are in micrograms with infusion rates ranging from short bolus-equivalent infusions (~10 s) to 60-min infusions (e.g., 1850 ug at 30.83 ug/min in adults; 53 ug at 265 ug/min in 0.6-kg neonates).",
@@ -80,7 +81,7 @@ Wang_2013_morphine <- function() {
     notes = paste(
       "Demographic counts are summarised from the publication abstract (358 neonates / infants / children / adults + 117 adolescents = 475)",
       "and the .mod $INPUT comments (POP age-stratum definitions).",
-      "Original Wang 2013 PDF is not on disk under the literature tree at extraction time;",
+      "Original Wang 2013 PDF was not available when this model was built;",
       "see the vignette's 'Assumptions and deviations' section for the items that could not be cross-checked against the publication."
     )
   )
@@ -91,7 +92,7 @@ Wang_2013_morphine <- function() {
     # Mechanistic constants; no IIV (the .mod has no ETA on these).
     # All four are positive, so log-transform for positivity.
     lkdec  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
-    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent (KMAX - KDEC, unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
+    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
     lkhal  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
     lhill <- log(4.62) ; label("BDE Hill coefficient (unitless)")                                                          # Output_real_ModelI_Morphine.lst TH 4
 
@@ -121,7 +122,7 @@ Wang_2013_morphine <- function() {
     # The .mod $ERROR uses NONMEM log-transform-both-sides:
     #   IPRED = LOG(F); W = THETA(9); Y = IPRED + ERR(1)*W with $SIGMA EPS1 FIXED at 1.
     # NONMEM "additive on log-scale" with SIGMA fixed at 1 maps to proportional residual error
-    # in linear nlmixr2 space with propSd = THETA(9). See naming-conventions.md NONMEM-syntax-translation table.
+    # in linear nlmixr2 space with propSd = THETA(9) (the package's NONMEM-to-nlmixr2 translation convention).
     propSd <- 0.432; label("Proportional residual error (fraction)")  # Output_real_ModelI_Morphine.lst TH 9 (THETA-encoded log-transform-both-sides residual SD)
   })
 

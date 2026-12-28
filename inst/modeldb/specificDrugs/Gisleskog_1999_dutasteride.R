@@ -43,7 +43,7 @@ Gisleskog_1999_dutasteride <- function() {
     lvc    <- log(173);    label("Apparent central volume of distribution Vc (L)")                # Table 1: Vc 173 L (SE 12%)
     lq     <- log(33.5);   label("Inter-compartmental clearance Q (L/h)")                         # Table 1: Q 33.5 L/h (SE 16%)
     lvp    <- log(338);    label("Apparent peripheral volume of distribution Vp (L)")             # Table 1: Vp 338 L (SE 13%). Vss = Vc + Vp = 511 L (calculated, footnote a).
-    lvmax  <- log(5.91e-3);label("Saturable elimination capacity Vmax (mg/h)")                    # Table 1: Vmax 5.91 ug/h (SE 39%); the table's printed unit is mu-g h^-1 (micrograms/h), which pdftotext / docling render as 'mg' because pdfminer's ToUnicode CMap collapses the Symbol-font mu glyph to ASCII 'm'. The paper's prose Vmax/Km = 6.2 L/h confirms ug/h not mg/h: 5.91 ug/h / 0.957 ng/mL = 6.17 L/h. Encoded here as 0.00591 mg/h to keep the (mg) state derivative dimensionally consistent.
+    lvmax  <- log(5.91e-3);label("Saturable elimination capacity Vmax (mg/h)")                    # Table 1: Vmax 5.91 ug/h (SE 39%); the table's printed unit is mu-g h^-1 (micrograms/h), which plain-text extractors such as pdftotext render as 'mg' because pdfminer's ToUnicode CMap collapses the Symbol-font mu glyph to ASCII 'm'. The paper's prose Vmax/Km = 6.2 L/h confirms ug/h not mg/h: 5.91 ug/h / 0.957 ng/mL = 6.17 L/h. Encoded here as 0.00591 mg/h to keep the (mg) state derivative dimensionally consistent.
     lkm    <- log(0.957);  label("Michaelis-Menten constant Km (ng/mL)")                          # Table 1: Km 0.957 ng/mL (SE 47%)
 
     # IIV - Gisleskog 1999 Table 1, "Intersubject variability (CV%)" column.
@@ -53,16 +53,16 @@ Gisleskog_1999_dutasteride <- function() {
     # are not reported (diagonal OMEGA in NONMEM). Convert each CV% to a
     # log-normal variance via omega^2 = log(1 + CV^2):
     #   ka     CV 70% -> omega^2 = log(1 + 0.70^2) = 0.3988
-    #   tlag   CV 38% -> omega^2 = log(1 + 0.38^2) = 0.1350
-    #   CL_l   CV 69% -> omega^2 = log(1 + 0.69^2) = 0.3884
-    #   Vmax   CV 43% -> omega^2 = log(1 + 0.43^2) = 0.1693
+    #   tlag   CV 38% -> omega^2 = log(1 + 0.38^2) = 0.1349
+    #   CL_l   CV 69% -> omega^2 = log(1 + 0.69^2) = 0.3894
+    #   Vmax   CV 43% -> omega^2 = log(1 + 0.43^2) = 0.1697
     #   Q      CV 62% -> omega^2 = log(1 + 0.62^2) = 0.3253
     #   Vc     CV 32% -> omega^2 = log(1 + 0.32^2) = 0.0975
     #   Vp     CV 41% -> omega^2 = log(1 + 0.41^2) = 0.1554
     etalka    ~ 0.3988                                                                            # Table 1: ka IIV 70% CV (SE of variability 77%)
-    etaltlag  ~ 0.1350                                                                            # Table 1: tlag IIV 38% CV (SE of variability 53%)
-    etalcl    ~ 0.3884                                                                            # Table 1: CL_l IIV 69% CV (SE of variability 30%)
-    etalvmax  ~ 0.1693                                                                            # Table 1: Vmax IIV 43% CV (SE of variability 26%)
+    etaltlag  ~ log(1 + 0.38^2)  # Table 1: tlag IIV 38% CV (SE of variability 53%)
+    etalcl    ~ log(1 + 0.69^2)  # Table 1: CL_l IIV 69% CV (SE of variability 30%)
+    etalvmax  ~ log(1 + 0.43^2)  # Table 1: Vmax IIV 43% CV (SE of variability 26%)
     etalq     ~ 0.3253                                                                            # Table 1: Q IIV 62% CV (SE of variability 16%)
     etalvc    ~ 0.0975                                                                            # Table 1: Vc IIV 32% CV (SE of variability 19%)
     etalvp    ~ 0.1554                                                                            # Table 1: Vp IIV 41% CV (SE of variability 19%)

@@ -68,20 +68,20 @@ The table below collects them for quick review.
 | Eq. 3: weighted additive residual error                 | -            | Bonner 2015 p. 247-248, Eq. 3      |
 | Eq. 4: MGRT via AUMC / AUC of the double Weibull        | -            | Bonner 2015 p. 248, Eq. 4          |
 | `llogit_pr` (logit of PR / 100, PR = 0.26%)             | -5.951       | Table 3, "PR (%)" row              |
-| `lbeta1` (log fast-phase Weibull shape)                 | log(0.816)   | Table 3, "beta1" row               |
-| `lbeta2` (log slow-phase Weibull shape)                 | log(2.48)    | Table 3, "beta2" row               |
-| `lgamma1` (log fast-phase Weibull scale, min)           | log(37.6)    | Table 3, "gamma1 (min)" row        |
-| `lgamma2` (log slow-phase Weibull scale, min)           | log(63.7)    | Table 3, "gamma2 (min)" row        |
+| `lshape_weibull_fast` (log fast-phase Weibull shape)                 | log(0.816)   | Table 3, "beta1" row               |
+| `lshape_weibull_slow` (log slow-phase Weibull shape)                 | log(2.48)    | Table 3, "beta2" row               |
+| `lscale_weibull_fast` (log fast-phase Weibull scale, min)           | log(37.6)    | Table 3, "gamma1 (min)" row        |
+| `lscale_weibull_slow` (log slow-phase Weibull scale, min)           | log(63.7)    | Table 3, "gamma2 (min)" row        |
 | `ltheta_aq` (log aqueous meal coefficient)              | log(0.697)   | Table 3, "theta Aqueous" row       |
 | `ltheta_bm` (log breast-milk meal coefficient)          | log(0.959)   | Table 3, "theta Breast milk" row   |
 | `ltheta_fm` (log formula meal coefficient)              | log(1.15)    | Table 3, "theta Form" row          |
 | `ltheta_ss` (log semi-solid meal coefficient)           | log(1.61)    | Table 3, "theta Semi solid" row    |
 | `ltheta_sol` (log solid meal coefficient)               | log(1.99)    | Table 3, "theta Solid" row         |
 | `etallogit_pr` (BSV logit(PR / 100), interpreted as CV%)| 0.833        | Table 3, "Variability omega^2" row |
-| `etalbeta1` (BSV beta1, interpreted as CV%)             | 0.139        | Table 3, "Variability omega^2" row |
-| `etalbeta2` (BSV beta2, interpreted as CV%)             | 0.0197       | Table 3, "Variability omega^2" row |
-| `etalgamma1` (BSV gamma1, interpreted as CV%)           | 0.296        | Table 3, "Variability omega^2" row |
-| `etalgamma2` (BSV gamma2, interpreted as CV%)           | 0.0362       | Table 3, "Variability omega^2" row |
+| `etalshape_weibull_fast` (BSV beta1, interpreted as CV%)             | 0.139        | Table 3, "Variability omega^2" row |
+| `etalshape_weibull_slow` (BSV beta2, interpreted as CV%)             | 0.0197       | Table 3, "Variability omega^2" row |
+| `etalscale_weibull_fast` (BSV gamma1, interpreted as CV%)           | 0.296        | Table 3, "Variability omega^2" row |
+| `etalscale_weibull_slow` (BSV gamma2, interpreted as CV%)           | 0.0362       | Table 3, "Variability omega^2" row |
 | `addSd` (weighted additive residual SD theta_w, %)      | 11.1         | Table 3, "theta_w" row             |
 
 Reported meal-type MGRTs from the paper's 1000-individual simulation
@@ -252,13 +252,12 @@ a clean between-category separation.
 Bonner 2015 is a physiological gastric-emptying meta-analysis with
 several load-bearing structural details that the paper's Methods and
 supplementary material do NOT explicitly resolve, and for which the
-NONMEM control stream is not available on disk. Each of the three
-ambiguities below was resolved by an operator-approved best-effort
-choice on 2026-07-24 (sidecar response-003, "best_effort_with_caveats"
-answer to the "how to proceed given the missing supplement" question
-asked after three earlier pause-for-supplement cycles). All three are
-listed here so that a downstream user knows what is well-founded and
-what is a coin toss.
+NONMEM control stream was not available. Each of the three
+ambiguities below was resolved by a maintainer-approved best-effort
+choice on 2026-07-24, made with caveats because the missing supplement
+was not available. All three are listed
+here so that a downstream user knows what is well-founded and what is a
+coin toss.
 
 ## 1. Meal-type covariate attachment point
 

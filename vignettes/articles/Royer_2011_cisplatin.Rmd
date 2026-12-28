@@ -27,7 +27,7 @@ library(ggplot2)
 * Citation: `r readModelDb("Royer_2011_cisplatin")()$meta$reference`
 * Description: `r readModelDb("Royer_2011_cisplatin")()$meta$description`
 * Article: [Br J Cancer 106(3):460-467 (2012); doi:10.1038/bjc.2011.557](https://doi.org/10.1038/bjc.2011.557) (published online 15 December 2011; the file basename uses the online-first year 2011 to match the DOI stem).
-* Supplement: MOESM10 (Modeling of protein-bound platinum + auxiliary equations) obtained from the Nature Springer static-content endpoint for the DOI; used to disambiguate the Michaelis-Menten binding formula and the interstitial-penetration derivation.
+* Supplement: MOESM10 (Modeling of protein-bound platinum + auxiliary equations) published with the article; used to disambiguate the Michaelis-Menten binding formula and the interstitial-penetration derivation.
 
 # Population
 
@@ -237,7 +237,7 @@ auc_by_id <- sim |>
   dplyr::summarise(
     auc_ip     = sum(diff(time) * (head(Cip, -1) + tail(Cip, -1)) / 2),
     auc_serum  = sum(diff(time) * (head(Cc,  -1) + tail(Cc,  -1)) / 2),
-    ipcl_ind   = dplyr::first(ipcl),
+    ipcl_ind   = dplyr::first(cl_peritoneum),
     cl_ind     = dplyr::first(cl),
     .groups = "drop"
   ) |>
@@ -279,9 +279,9 @@ epinephrine (Figure 3C, both means +/- SD).
 # simulation, matching how the paper computed the reported means and
 # standard deviations across the population.
 per_subject_params <- sim |>
-  dplyr::distinct(id, treatment, ipv, ipcl, CONMED_EPI)
+  dplyr::distinct(id, treatment, ipv, cl_peritoneum, CONMED_EPI)
 first_bath_duration <- per_subject_params |>
-  dplyr::mutate(duration_h = (ipv / ipcl) * log(DOSE_MG / (10 * ipv))) |>
+  dplyr::mutate(duration_h = (ipv / cl_peritoneum) * log(DOSE_MG / (10 * ipv))) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     duration_min_mean = mean(duration_h) * 60,

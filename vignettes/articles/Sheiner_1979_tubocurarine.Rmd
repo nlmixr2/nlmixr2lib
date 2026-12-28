@@ -22,7 +22,7 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Sheiner_1979_tubocurarine"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Sheiner_1979_tubocurarine"))$description`
 * Article: <https://doi.org/10.1002/cpt1979253358>
-* Facsimile reprint used as the on-disk source: <https://doi.org/10.1002/cpt.3663> (PMC12087688, pages 1519-1532)
+* Facsimile reprint used as the source: <https://doi.org/10.1002/cpt.3663> (PMC12087688, pages 1519-1532)
 
 This is the paper that introduced the hypothetical effect-compartment model,
 simultaneous PK/PD fitting, and (with Sheiner, Rosenberg and Marathe 1977) the
@@ -76,7 +76,7 @@ The same information is available programmatically via
 | `lvc` (Vc) | 5.443 L / 70 kg (77.8 mL/kg) | Fig. 3 (p. 364), digitised - see below |
 | `lvp` (Vp) | 11.87 L / 70 kg (169.5 mL/kg) | Fig. 3 (p. 364), digitised |
 | `lq` (Q) | 0.3654 L/min / 70 kg (5.22 mL/min/kg) | Fig. 3 (p. 364), digitised |
-| `lcl_nonren` | 0.1037 L/min / 70 kg (1.48 mL/min/kg) | Fig. 3 (p. 364), digitised |
+| `lcl_nonrenal` | 0.1037 L/min / 70 kg (1.48 mL/min/kg) | Fig. 3 (p. 364), digitised |
 | `lcl_renal` | 0.06639 L/min / 70 kg (0.95 mL/min/kg) | Fig. 3 (p. 364), digitised |
 | `e_wt_cl`, `e_wt_vc` | 1 (fixed) | Encoding of the paper's mg/kg dosing (p. 362); not fitted by the paper |
 | `lke0` (keo) | 0.16 /min | Table II (p. 365), group 3 column |
@@ -286,7 +286,7 @@ tibble::tribble(
   log(2) / exp(ini_vals[["lke0"]]), 4.33, "Table II, group 3",
   "Renal arm as a fraction of total clearance in normals (%)",
   100 * exp(ini_vals[["lcl_renal"]]) /
-    (exp(ini_vals[["lcl_renal"]]) + exp(ini_vals[["lcl_nonren"]])),
+    (exp(ini_vals[["lcl_renal"]]) + exp(ini_vals[["lcl_nonrenal"]])),
   NA_real_, "Not reported; derived from Fig. 3"
 ) |>
   knitr::kable(digits = 2,
@@ -417,7 +417,7 @@ terminal_half_life <- function(cl) {
 published_ref <-
   arms |>
   mutate(
-    cl = exp(theta[["lcl_nonren"]]) + exp(theta[["lcl_renal"]]) * (1 - RENALIMP_SEV),
+    cl = exp(theta[["lcl_nonrenal"]]) + exp(theta[["lcl_renal"]]) * (1 - RENALIMP_SEV),
     cmax = dose_mgkg * WT_KG / vc,
     tmax = 0,
     aucinf.obs = dose_mgkg * WT_KG / cl,
@@ -455,8 +455,8 @@ tibble::tribble(
   unname(auc[["Normal, 0.5 mg/kg"]] / auc[["Normal, 0.3 mg/kg"]]), 5 / 3,
   "AUC ratio, renal failure vs normal (0.5 mg/kg): loss of the renal clearance arm",
   unname(auc[["Renal failure, 0.5 mg/kg"]] / auc[["Normal, 0.5 mg/kg"]]),
-  unname((exp(theta[["lcl_nonren"]]) + exp(theta[["lcl_renal"]])) /
-           exp(theta[["lcl_nonren"]]))
+  unname((exp(theta[["lcl_nonrenal"]]) + exp(theta[["lcl_renal"]])) /
+           exp(theta[["lcl_nonrenal"]]))
 ) |>
   knitr::kable(digits = 4,
                caption = "Structural claims of the model recovered from the simulated NCA.")
@@ -475,7 +475,7 @@ tibble::tribble(
   Cpss(50) 0.37 +/- 0.02 ug/mL, and the paper reports no statistically significant
   difference between the two groups' dynamic parameters (p. 366).
 - **Non-paper-derived parameter values: the five disposition parameters are
-  figure-derived.** `lvc`, `lvp`, `lq`, `lcl_nonren` and `lcl_renal` were obtained
+  figure-derived.** `lvc`, `lvp`, `lq`, `lcl_nonrenal` and `lcl_renal` were obtained
   by digitising the four heavy population-mean curves of Fig. 3 (p. 364) at the
   nine sampling times and jointly fitting a two-compartment IV bolus model
   constrained to the paper's baseline structure, in which renal failure removes

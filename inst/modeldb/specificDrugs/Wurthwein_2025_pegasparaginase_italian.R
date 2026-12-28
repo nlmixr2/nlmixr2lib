@@ -1,6 +1,13 @@
 Wurthwein_2025_pegasparaginase_italian <- function() {
   description <- "Fourteen-compartment de-PEGylation transit population PK model for intravenous PEGylated asparaginase (PEG-ASNase) in children with acute lymphoblastic leukemia treated in induction (protocol IA days 12 and 26) and re-induction (protocol II day 8) in the Italian group of the AIEOP-BFM ALL 2009 trial (Wurthwein 2025, ESM Table S13 model 223005). Structurally identical to the German/Czech model, refit independently on Italian data measured with the medac asparaginase activity test (MAAT) after conversion to the aspartic acid beta-hydroxamate (AHA) scale with the published two-band factors 1.23 for levels at or below 600 U/L and 1.42 above. Asparaginase activity is carried by a chain of 14 serial compartments sharing one serum volume; drug moves down the chain with intercompartmental clearance Qtr, which mimics stepwise de-PEGylation, and every compartment is eliminated with the initial clearance CLinitial while the terminal compartment is eliminated with CLinitial + Qtr. Body surface area enters volume and the two clearance terms linearly, centred on 0.79 m^2. Initial clearance rises linearly with age above 8 years and is lower in females. Initial clearance and volume drop stepwise between administrations, encoded as fractional changes against the first induction dose. Inter-individual variability on initial clearance, inter-occasion variability on both initial clearance and volume, and combined proportional plus additive residual error."
-  reference <- "Wurthwein G, Siebel C, Lanvers-Kaminsky C, Smisek P, Nath CE, Matteo C, Rizzari C, Schrappe M, Boos J. PEGylated Asparaginase in Children with Acute Lymphoblastic Leukemia Treated within the AIEOP-BFM ALL 2009 Trial: Population Pharmacokinetics and Drug Exposure. Eur J Drug Metab Pharmacokinet. 2025;50(6):683-696. doi:10.1007/s13318-025-00962-3"
+  reference <- paste(
+    "Wurthwein G, Siebel C, Lanvers-Kaminsky C, Smisek P, Nath CE, Matteo C,",
+    "Rizzari C, Schrappe M, Boos J. PEGylated Asparaginase in Children with",
+    "Acute Lymphoblastic Leukemia Treated within the AIEOP-BFM ALL 2009 Trial:",
+    "Population Pharmacokinetics and Drug Exposure. Eur J Drug Metab",
+    "Pharmacokinet. 2025;50(6):501-514. doi:10.1007/s13318-025-00962-3.",
+    sep = " "
+  )
   vignette <- "Wurthwein_2025_pegasparaginase"
   units <- list(time = "day", dosing = "U", concentration = "U/L")
 
@@ -188,18 +195,18 @@ Wurthwein_2025_pegasparaginase_italian <- function() {
     # omega^2 = log(1 + CV^2). No IIV on V or Qtr (Wurthwein 2021 ESM
     # Section 2: 'inter-individual variability (IIV) on Qtr or V could be
     # neglected').
-    etalcl ~ 0.039631  # ESM Table S13 Italian (IIV CLinitial 20.1%, RSE 4.0%; bootstrap 20.0%, 95% CI 18.5-21.5) converted as log(1 + 0.201^2)
+    etalcl ~ log(1 + 0.201^2)  # ESM Table S13 Italian (IIV CLinitial 20.1%, RSE 4.0%; bootstrap 20.0%, 95% CI 18.5-21.5)
 
     # ---- Inter-occasion variability ----------------------------------------
     # On BOTH V and CLinitial, one occasion per administration. Occasions 2
     # and 3 carry their own etas with the variance fixed equal to the
     # occasion-1 estimate, encoding NONMEM's `$OMEGA BLOCK(1) SAME`.
-    etaiov_vc_1 ~ 0.018341        # ESM Table S13 Italian (IOV V 13.6%, RSE 7.5%; bootstrap 13.5%, 95% CI 11.4-15.3) converted as log(1 + 0.136^2)
-    etaiov_vc_2 ~ fixed(0.018341) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_vc_3 ~ fixed(0.018341) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_cl_1 ~ 0.045193        # ESM Table S13 Italian (IOV CLinitial 21.5%, RSE 3.7%; bootstrap 21.4%, 95% CI 19.7-23.1) converted as log(1 + 0.215^2)
-    etaiov_cl_2 ~ fixed(0.045193) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_cl_3 ~ fixed(0.045193) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_1 ~ log(1 + 0.136^2)  # ESM Table S13 Italian (IOV V 13.6%, RSE 7.5%; bootstrap 13.5%, 95% CI 11.4-15.3)
+    etaiov_vc_2 ~ fixed(log(1 + 0.136^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_3 ~ fixed(log(1 + 0.136^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_1 ~ log(1 + 0.215^2)  # ESM Table S13 Italian (IOV CLinitial 21.5%, RSE 3.7%; bootstrap 21.4%, 95% CI 19.7-23.1)
+    etaiov_cl_2 ~ fixed(log(1 + 0.215^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_3 ~ fixed(log(1 + 0.215^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # ---- Residual error ----------------------------------------------------
     # Combined proportional + additive SD, per the Wurthwein 2021 ESM

@@ -70,8 +70,8 @@ str(readModelDb("Wang_2023_zoledronicAcid_mbma")()$population)
 ## Model equations
 
 Every equation below was read from the typeset PDF of Wang 2023 Methods 2.2
-(page 4). The `formula-not-decoded` placeholders left by automated PDF-to-text
-conversion were resolved by rendering page 4 as an image and reading the
+(page 4). The equations do not survive automated plain-text extraction of the
+PDF; they were resolved by rendering page 4 as an image and reading the
 typeset mathematics directly.
 
 | Source equation | As printed in Wang 2023 | Encoded in `model()` |
@@ -97,7 +97,7 @@ consequences are quantified in the Errata.
 |---|---|---|---|---|
 | KDE | `lkel` | 0.08150 | 1/month | Wang 2023 Table 2 (RSE 71.5%) |
 | KD | `lkout` | 0.00474 | 1/month | Wang 2023 Table 2 (RSE 17.9%) |
-| EDK50 | `lekd50` | 41300.0 | ng/month | Wang 2023 Table 2 (RSE 40.9%) |
+| EDK50 | `ledk50` | 41300.0 | ng/month | Wang 2023 Table 2 (RSE 40.9%) |
 | K | `lkdes` | 0.00754 | 1/month | Wang 2023 Table 2 (RSE 20.3%) |
 | ETA of EDK50 | `eta_study_lekd50` | 0.45410 | variance, log scale | Wang 2023 Table 2 (RSE 66.4%, shrinkage 18.7%) |
 | EPS | `addSd` | sqrt(0.00005) = 0.00707 | g/cm^2 | Wang 2023 Table 2 (RSE 25.8%, shrinkage 7.1%) |
@@ -136,11 +136,11 @@ than as prose.
 p <- setNames(ui$iniDf$est, ui$iniDf$name)
 kel   <- exp(p[["lkel"]])
 kout  <- exp(p[["lkout"]])
-ekd50 <- exp(p[["lekd50"]])
+edk50 <- exp(p[["ledk50"]])
 kdes  <- exp(p[["lkdes"]])
 
-frac_ng <- (kel * 5e6) / (ekd50 + kel * 5e6)   # 5 mg entered as 5e6 ng
-frac_mg <- (kel * 5)   / (ekd50 + kel * 5)     # 5 mg entered (wrongly) as 5
+frac_ng <- (kel * 5e6) / (edk50 + kel * 5e6)   # 5 mg entered as 5e6 ng
+frac_mg <- (kel * 5)   / (edk50 + kel * 5)     # 5 mg entered (wrongly) as 5
 c(dose_in_ng = frac_ng, dose_in_mg = frac_mg)
 
 # Entering the dose in ng puts a 5 mg infusion near saturation; entering it in
@@ -163,8 +163,7 @@ choice affects only the absolute g/cm^2 axis.
 # set.seed() seeds R's RNG, not rxode2's; rxode2 partitions its streams per
 # solver thread, so the between-study cohort below is reproducible on this
 # machine and different on a machine with a different thread count. Every
-# assertion downstream is written to hold for ANY cohort the model can produce
-# (see pattern 12 of the skill's known-vignette-failure-patterns.md).
+# assertion downstream is written to hold for ANY cohort the model can produce.
 set.seed(20230927)
 
 BMD_BL_REF <- 0.81   # Wang 2023 Table 1, Black 2012 baseline vertebral BMD
@@ -291,7 +290,7 @@ recover <- function(delta) {
     dplyr::mutate(id = 1L, BMD_BL = BMD_BL_REF) |>
     dplyr::arrange(time, dplyr::desc(evid))
   s <- rxode2::rxSolve(mod_notol, events = ev) |> as.data.frame()
-  # Guard against a silently-ignored perturbation (pattern 10): if the bolus
+  # Guard against a silently-ignored perturbation: if the bolus
   # did not land, the first observation would already sit at BMD_BL and the
   # recovery assertion below would pass without testing anything.
   stopifnot(abs(s$BMD_LS[1] - (BMD_BL_REF + delta)) < 1e-9)
@@ -438,7 +437,7 @@ one <- sim_typ |> dplyr::filter(regimen == "5 mg single")
 # ini() in the units_check chunk, NOT the solver's own columns of the same name,
 # so this compares the solve against the printed equations rather than against
 # itself.
-f_closed   <- one$ir / (ekd50 + one$ir)
+f_closed   <- one$ir / (edk50 + one$ir)
 tol_closed <- exp(-kdes * one$time)
 
 # Deterministic algebraic identities between the solver output and the printed
@@ -447,7 +446,7 @@ stopifnot(max(abs(one$tol - tol_closed)) < 1e-10)
 stopifnot(max(abs(one$kin_stim - one$kin * (1 + f_closed))) < 1e-12)
 stopifnot(max(abs(one$ir - kel * one$depot_kpd)) < 1e-10)
 
-f0 <- (kel * 5 * NG_PER_MG) / (ekd50 + kel * 5 * NG_PER_MG)
+f0 <- (kel * 5 * NG_PER_MG) / (edk50 + kel * 5 * NG_PER_MG)
 slope_closed <- 100 * kout * f0                       # percent per month
 slope_solved <- 100 * (one$BMD_LS[one$time == 1] - BMD_BL_REF) / BMD_BL_REF
 c(closed_form_pct_per_month = slope_closed, first_month_pct = slope_solved)
@@ -462,14 +461,14 @@ stopifnot(slope_solved < slope_closed, slope_solved > 0.9 * slope_closed)
 ## Digitised reference values
 
 Wang 2023 publishes no numeric table of its simulated BMD trajectories, so the
-comparison values below were **digitised by the operator from the published
+comparison values below were **digitised by the maintainers from the published
 figures** (page 8 Figure 4 and page 9 Figure 5 of the PDF, rendered at 300-400
 dpi and read against the printed axis ticks). Digitisation uncertainty is about
 +/- 0.3 percentage points of BMD change; they are used for comparison only and
 no model parameter is derived from them.
 
 ```{r digitised}
-# Operator-digitised from Wang 2023 Figure 4B (observed points, red circles):
+# Maintainer-digitised from Wang 2023 Figure 4B (observed points, red circles):
 # annual 5 mg, arm-level median observed lumbar-spine BMD percent change.
 fig4b_obs <- tibble::tribble(
   ~time, ~pct_obs,
@@ -481,7 +480,7 @@ fig4b_obs <- tibble::tribble(
      72,    11.91
 )
 
-# Operator-digitised from Wang 2023 Figure 4A (observed points): single 5 mg.
+# Maintainer-digitised from Wang 2023 Figure 4A (observed points): single 5 mg.
 fig4a_obs <- tibble::tribble(
   ~time, ~pct_obs,
       0,     0.00,
@@ -491,7 +490,7 @@ fig4a_obs <- tibble::tribble(
      24,     4.60
 )
 
-# Operator-digitised peak (maximum) BMD percent change of the paper's own
+# Maintainer-digitised peak (maximum) BMD percent change of the paper's own
 # simulated curves in Figure 5.
 fig5_peaks <- tibble::tribble(
   ~regimen,             ~pct_peak_paper,
@@ -687,7 +686,7 @@ stopifnot(all(diff(annual_peaks$pct_peak_model) > 0))
 
 ```{r claims}
 pk <- function(r) peaks$pct_peak_model[peaks$regimen == r]
-stopifnot(length(pk("5 mg single")) == 1L)   # guard the lookup (pattern 10)
+stopifnot(length(pk("5 mg single")) == 1L)   # guard the lookup
 
 claim <- function(text, achieved, pass, deviation = FALSE) {
   tibble::tibble(Claim = text, Achieved = achieved, Pass = pass, Deviation = deviation)
@@ -783,7 +782,7 @@ band_5mg_single <- bands |>
 band_5mg_single
 
 # Wang 2023 Figure 4A prints its simulated 95% interval at month 24 as roughly
-# 3.05% to 7.10% (operator-digitised), i.e. a WIDTH of about 4.05 percentage
+# 3.05% to 7.10% (maintainer-digitised), i.e. a WIDTH of about 4.05 percentage
 # points around a median of 4.65%. The width is the quantity that isolates the
 # random-effect encoding from the single-dose level deviation documented in the
 # Errata, so it is the width that is compared here.
@@ -791,8 +790,8 @@ band_width       <- as.numeric(band_5mg_single$hi - band_5mg_single$lo)
 band_width_paper <- 7.10 - 3.05
 c(model_width_pp = band_width, paper_width_pp = band_width_paper)
 
-# Cohort-derived, so this is a loose MAGNITUDE bound, not a tight one
-# (pattern 12). It can still go red where it matters: reading omega^2 = 0.4541
+# Cohort-derived, so this is a loose MAGNITUDE bound, not a tight one.
+# It can still go red where it matters: reading omega^2 = 0.4541
 # additively rather than exponentially (omega = 0.674 ng/month on an EDK50 of
 # 41300 ng/month) collapses the width to ~0, and a factor-of-two error in
 # omega^2 moves it outside this range.
@@ -900,8 +899,8 @@ stopifnot(any(apr$apr_n > apr$total_n))   # the Table 3 inconsistency is real
 ## Non-paper-derived values
 
 * The reference values in `fig4a_obs`, `fig4b_obs` and `fig5_peaks` were
-  **digitised by the operator** from Wang 2023 Figures 4 and 5 (page 8 and page
-  9 of the PDF, rendered at 300-400 dpi and read against the printed axis
+  **digitised by the maintainers** from Wang 2023 Figures 4 and 5 (page 8 and
+  page 9 of the PDF, rendered at 300-400 dpi and read against the printed axis
   ticks), with an estimated uncertainty of about +/- 0.3 percentage points.
   Wang 2023 publishes no numeric table of its simulated trajectories. These
   values are used only for comparison; **no model parameter is derived from

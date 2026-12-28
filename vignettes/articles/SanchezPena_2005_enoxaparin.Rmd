@@ -80,14 +80,14 @@ below collects them in one place for review.
 | One-compartment disposition with zero-order IV input | structural | Results, Population pharmacokinetics: "best described by a one-compartment model with zero-order input" |
 | `lcl` -> TV.CL = 1.20 L/h | 1.20 | Table 2 (mean +/- SE 1.20 +/- 0.03; bootstrap median 1.17) |
 | `lvc` -> TV.V = 2.9 L | 2.9 | Table 2 (2.9 +/- 0.1; bootstrap median 2.9) |
-| `tdur` -> T0 = 0.25 h | 0.25 | Table 2 (0.25 +/- 0.01; bootstrap median 0.24) |
+| `dur_iv` -> T0 = 0.25 h | 0.25 | Table 2 (0.25 +/- 0.01; bootstrap median 0.24) |
 | `e_wt_cl` -> BW exponent on CL | 0.9 | Table 2 (0.9 +/- 0.1) |
 | `e_wt_vc` -> BW exponent on V | 0.7 | Table 2 (0.7 +/- 0.1) |
 | Reference body weight (BW for covariate equation) | 75 kg | Results, page above Table 2: `CL = TV_CL * (BW/75)^0.9`, `V = TV_V * (BW/75)^0.7` |
-| `bl_antiXa` -> Basal anti-Xa (FIXED) | 0.0725 IU/mL | Table 2 ("Basal anti-Xa (IU/mL): 0.0725 (fixed)") |
+| `bl_anti_xa` -> Basal anti-Xa (FIXED) | 0.0725 IU/mL | Table 2 ("Basal anti-Xa (IU/mL): 0.0725 (fixed)") |
 | `etalcl` -> ISV on CL | 33% CV | Table 2 (33 +/- 3 %CV); var on log scale = log(0.33^2 + 1) = 0.10336 |
 | `etalvc` -> ISV on V | 30% CV | Table 2 (30 +/- 7 %CV); var on log scale = log(0.30^2 + 1) = 0.08618 |
-| `etatdur` -> ISV on T0 (additive) | 0.06 h SD | Table 2 (0.06 +/- 0.02 h, additive error model); var = 0.0036 |
+| `etadur_iv` -> ISV on T0 (additive) | 0.06 h SD | Table 2 (0.06 +/- 0.02 h, additive error model); var = 0.0036 |
 | `addSd` -> Residual SD (additive) | 0.09 IU/mL | Table 2 (0.09 +/- 0.02 IU/mL, additive error model) |
 
 # Virtual cohort
@@ -136,7 +136,7 @@ build_events <- function(subjects, obs_times) {
     )
   obs_rows <- tidyr::expand_grid(id = subjects$id, time = obs_times) |>
     dplyr::left_join(dplyr::select(subjects, id, dose_label, WT), by = "id") |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc", rate = 0)
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", rate = 0)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }
@@ -307,7 +307,7 @@ threshold_summary |>
 PKNCA-based Cmax, Tmax, and AUC across the three dose levels. The
 anti-Xa concentration profile is dosed in IU/mL and includes the fixed
 endogenous basal component, so NCA estimates of Cmax include the
-baseline; subtract `bl_antiXa = 0.0725 IU/mL` to compare against the
+baseline; subtract `bl_anti_xa = 0.0725 IU/mL` to compare against the
 paper's drug-only Cmax (the paper reports peaks of around 1.1 IU/mL for
 0.5 mg/kg in the Bleeding complications section, and NICE-1 / NICE-4
 peaks of 1.5 +/- 0.6 IU/mL for 0.75 mg/kg and 2.1 +/- 0.7 IU/mL for
@@ -402,11 +402,11 @@ comparison |>
   instantaneously and bypass the absorption phase the paper estimated.
 - **Inter-individual variability on T0 is additive.** The paper modelled
   ISV(T0) as an additive error (SD = 0.06 h, Table 2), which means the
-  individual duration `tdur + etatdur` could in principle become negative
+  individual duration `dur_iv + etadur_iv` could in principle become negative
   for extreme draws. At the published 0.25 +/- 0.06 h this is essentially
   a 4-sigma event (< 1 in 30,000 patients) and we leave the model as
   reported. Users running very large stochastic cohorts may want to clamp
-  `tdur_i = max(tdur + etatdur, 0)` in a customised version.
+  `tdur_i = max(dur_iv + etadur_iv, 0)` in a customised version.
 - **Race / ethnicity.** Not reported in Table 1 of the source paper; the
   virtual cohort omits race as a stratification variable. Patients were
   drawn from a single Paris centre.

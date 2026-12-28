@@ -1,10 +1,10 @@
 Gibiansky_2005_fospropofol <- function() {
   description <- "Joint two-compartment fospropofol (GPI 15715, AQUAVAN) prodrug + intermediate delay compartment + two-compartment propofol active-metabolite population PK model in adults receiving IV bolus AQUAVAN for procedural sedation (Gibiansky 2005, ASCPT poster, colonoscopy sedation Phase II study). The model assumes complete metabolism of GPI 15715 to propofol via systemic alkaline-phosphatase hydrolysis; the intermediate compartment captures the appearance delay between GPI 15715 elimination from plasma and the corresponding rise in propofol concentration. Lean body mass (LBM, reference 55 kg) was retained as a linear-fractional covariate on GPI 15715 central volume Vc_GPI, GPI 15715 metabolic clearance CL_GPI, and propofol central volume Vc_PR; fentanyl premedication exposure, age, sex, and other demographics/laboratory covariates were tested but not retained. Propofol Vc_PR (6.91 L) was fixed as the data were insufficient for joint estimation with CL_PR (the model is identifiable on CL_PR = K10_PR * Vc_PR = 4.53 L/min)."
   reference <- paste(
-    "Gibiansky E, Gibiansky L, Enriquez J.",
-    "Population pharmacokinetic model of sedative doses of GPI 15715 and propofol",
-    "liberated from GPI 15715. Clin Pharmacol Ther. 2005;77(2):P32 (PII-87, ASCPT",
-    "Annual Meeting poster). doi:10.1016/j.clpt.2004.12.076.",
+    "Gibiansky E, Gibiansky L, Enriquez J. Population pharmacokinetic model of",
+    "sedative doses of GPI 15715 and propofol liberated from GPI 15715. Clin",
+    "Pharmacol Ther. 2005;77(2):P48 (PII-87, ASCPT Annual Meeting poster).",
+    "doi:10.1016/j.clpt.2004.12.076.",
     "Poster PDF hosted at https://metrumrg.com/wp-content/uploads/2018/08/ascpt_2005_ppkmodelgpi.pdf",
     sep = " "
   )
@@ -107,7 +107,7 @@ Gibiansky_2005_fospropofol <- function() {
     # identifiable on CL_PR = K10_PR * Vc_PR = 4.53 L/min; the K10_PR
     # estimate moves to maintain CL_PR as Vc_PR is varied. The IIV on Vc_PR
     # was still estimated (Table 2: omega^2 = 0.0699, RSE 29%).
-    lvc_ppf  <- fixed(log(6.91)); label("Propofol central volume Vc_PR (L;, see poster Table 1 footnote)")            # Table 1: Vc_PR = 6.91 L FIXED
+    lvc_ppf  <- fixed(log(6.91)); label("Propofol central volume Vc_PR; see poster Table 1 footnote (L)")            # Table 1: Vc_PR = 6.91 L FIXED
     lk10_ppf <- log(0.655);   label("Propofol elimination rate K10_PR (1/min)")                                              # Table 1: K10_PR = 0.655 1/min, RSE 8.0%
     lk12_ppf <- log(0.732);   label("Propofol central-to-peripheral rate constant K12_PR (1/min)")                          # Table 1: K12_PR = 0.732 1/min, RSE 11%
     lk21_ppf <- log(0.0383);  label("Propofol peripheral-to-central rate constant K21_PR (1/min)")                          # Table 1: K21_PR = 0.0383 1/min, RSE 20%
@@ -124,9 +124,9 @@ Gibiansky_2005_fospropofol <- function() {
     # mathematically equivalent; this model carries the per-kg form (the
     # form the abstract and Results section state explicitly) and
     # documents the interpretation in the vignette Errata.
-    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI (per kg from 55)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
-    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI (per kg from 55)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
-    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR (per kg from 55)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
+    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
+    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
+    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
 
     # ---------------- IIV (Table 2; correlated 4x4 block) ---------------------
     # Variance / covariance estimates on the log scale of the four

@@ -7,6 +7,8 @@ Laffont_2024_nalmefene <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot = list(analyte = "nalmefene", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "nalmefene", units = "mg", specimen = "plasma", verified = FALSE),
@@ -25,9 +27,9 @@ Laffont_2024_nalmefene <- function() {
   )
 
   population <- list(
-    n_subjects = "TODO: not reported in main text; population PK dataset pooled three healthy-volunteer studies (Crystal 2024 ref 22 [two PK studies, one nostril vs. two nostrils] and Ellison 2024 ref 23 [pharmacodynamic remifentanil-induced respiratory depression study]). Detail is in Supplementary Tables 1-2 (not on disk).",
+    n_subjects = "TODO: not reported in main text; population PK dataset pooled three healthy-volunteer studies (Crystal 2024 ref 22 [two PK studies, one nostril vs. two nostrils] and Ellison 2024 ref 23 [pharmacodynamic remifentanil-induced respiratory depression study]). Detail is in Supplementary Tables 1-2 (not available when this model was built).",
     n_studies = 3,
-    age_range = "Adult (healthy volunteers); detailed range in Supplementary Table 1 (not on disk).",
+    age_range = "Adult (healthy volunteers); detailed range in Supplementary Table 1 (not available when this model was built).",
     weight_median = "74.7 kg (median body weight reported as the allometric reference value in Table 1)",
     sex_female_pct = "TODO: not reported in main text",
     race_ethnicity = "TODO: not reported in main text",
@@ -46,7 +48,7 @@ Laffont_2024_nalmefene <- function() {
     lvp     <- log(522);    label("Apparent peripheral volume of distribution (L)")            # Table 1: Vp/F = 522 L
     linka   <- log(0.497);  label("Intranasal first-order absorption rate constant (1/h)")     # Table 1: INKA = 0.497 1/h
     ld2     <- log(0.302);  label("Zero-order absorption duration (h)")                          # Table 1: D2 = 0.302 h
-    linfk0  <- log(0.0485); label("Fraction of intranasal dose absorbed via zero-order route (INFK0)")# Table 1: INFK0 = 0.0485
+    linfk0  <- log(0.0485); label("Fraction of intranasal dose absorbed via zero-order route; INFK0 (fraction)")# Table 1: INFK0 = 0.0485
     lalag1  <- log(0.0615); label("Lag time of first-order absorption (h)")                   # Table 1: ALAG1 = 0.0615 h
 
     # IIV -- Table 1 reports CV%; log-normal variance = log(1 + CV^2)

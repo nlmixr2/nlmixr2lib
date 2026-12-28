@@ -127,9 +127,9 @@ Kurup_2024_DZIF10c <- function() {
     # bounded in (0, 1): F_INH = exp(phi) / (1 + exp(phi)), supplement
     # eqs. (8)-(9). Human is the reference species (SPECIES_MACAQUE = 0).
     logitfdepot         <- log(0.296 / (1 - 0.296))
-    label("Logit of the fraction of an inhaled dose deposited in the lung, human (logit units)")   # Table 1 'F1h (%) ... 29.6 (21.9-40.0)'; $THETA 2
+    label("Logit of the fraction of an inhaled dose deposited in the lung, human (unitless)")   # Table 1 'F1h (%) ... 29.6 (21.9-40.0)'; $THETA 2
     logitfdepot_macaque <- log(0.0100 / (1 - 0.0100))
-    label("Logit of the fraction of an inhaled dose deposited in the lung, cynomolgus macaque (logit units)")  # Table 1 'F1m (%) ... 1.00 (0.737-1.38)'; $THETA 1
+    label("Logit of the fraction of an inhaled dose deposited in the lung, cynomolgus macaque (unitless)")  # Table 1 'F1m (%) ... 1.00 (0.737-1.38)'; $THETA 1
 
     # Lung (ELF) disposition
     lq_elf  <- log(3.68e-5)
@@ -169,8 +169,8 @@ Kurup_2024_DZIF10c <- function() {
     # seven '0.0225 FIX' rows of the supplement $OMEGA block.
     #
     # The two estimated IIVs are reported in Table 1 as percentages; they are
-    # converted here with omega^2 = log(CV^2 + 1), the log-normal convention in
-    # the skill's verification checklist. See vignette Errata for the
+    # converted here with omega^2 = log(CV^2 + 1), the standing log-normal
+    # convention. See vignette Errata for the
     # alternative reading (omega = CV/100), which the paper does not state.
     etalogitfdepot         ~ fixed(0.0225)  # $OMEGA 2 'F1H'   (additive on the logit scale, supplement eq. 13)
     etalogitfdepot_macaque ~ fixed(0.0225)  # $OMEGA 1 'F1M'   (additive on the logit scale, supplement eq. 13)

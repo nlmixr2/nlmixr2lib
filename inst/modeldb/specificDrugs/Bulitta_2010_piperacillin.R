@@ -60,7 +60,7 @@ Bulitta_2010_piperacillin <- function() {
     # Concentration Cc = central / vc gives mg/L; vmax * Cc / (km + Cc),
     # cl_renal * Cc, and cl_nonren * Cc are all mass-rate fluxes in mg/h.
 
-    lcl_nonren <- log(4.40);  label("First-order non-renal clearance CL_NR for a 70 kg subject (L/h)")              # Table 3 column "NONMEM"
+    lcl_nonrenal <- log(4.40);  label("First-order non-renal clearance CL_NR for a 70 kg subject (L/h)")              # Table 3 column "NONMEM"
     lcl_renal  <- log(5.70);  label("First-order renal clearance CL_R for a 70 kg subject (L/h)")                   # Table 3 column "NONMEM"
     lvmax      <- log(170);   label("Maximum rate of mixed-order renal elimination V_max for a 70 kg subject (mg/h)") # Table 3 column "NONMEM"
     lkm        <- log(49.7);  label("Michaelis-Menten constant K_m for mixed-order renal elimination (mg/L)")       # Table 3 column "NONMEM"
@@ -92,14 +92,14 @@ Bulitta_2010_piperacillin <- function() {
 
     # Shared CL eta (multiplies both CL_NR and CL_R) and shared V_ss eta
     # (multiplies V_1, V_2, V_3) with their cross-correlation. Variances:
-    # log(0.0962^2 + 1) = 0.009211; log(0.135^2 + 1) = 0.018061; covariance
-    # = 0.84 * sqrt(0.009211 * 0.018061) = 0.010835.
-    etalcl_renal_nonren + etalvc_vp_vp2 ~ c(0.009211, 0.010835, 0.018061) # Table 3 (9.62 pct PPV for CL combined, 13.5 pct PPV for V_ss; r = 0.84 footnote ++)
+    # log(0.0962^2 + 1) = 0.009212; log(0.135^2 + 1) = 0.018061; covariance
+    # = 0.84 * sqrt(0.009212 * 0.018061) = 0.010835.
+    etalcl_renal_nonren + etalvc_vp_vp2 ~ c(log(1 + 0.0962^2), 0.84 * sqrt(log(1 + 0.0962^2) * 0.018061), 0.018061) # Table 3 (9.62 pct PPV for CL combined, 13.5 pct PPV for V_ss; r = 0.84 footnote ++)
 
-    # Correlated V_max / K_m etas. Variances: log(0.504^2 + 1) = 0.226374;
-    # log(1.50^2 + 1) = 1.178655; covariance = 0.99 * sqrt(0.226374 *
+    # Correlated V_max / K_m etas. Variances: log(0.504^2 + 1) = 0.226351;
+    # log(1.50^2 + 1) = 1.178655; covariance = 0.99 * sqrt(0.226351 *
     # 1.178655) = 0.511422.
-    etalvmax + etalkm ~ c(0.226374, 0.511422, 1.178655)  # Table 3 (50.4 pct PPV for V_max, 150 pct PPV for K_m; r = 0.99 footnote SS)
+    etalvmax + etalkm ~ c(log(1 + 0.504^2), 0.99 * sqrt(1.178655 * log(1 + 0.504^2)), 1.178655)  # Table 3 (50.4 pct PPV for V_max, 150 pct PPV for K_m; r = 0.99 footnote SS)
 
     # Combined additive plus proportional residual error on plasma drug
     # concentrations and on cumulative amounts excreted unchanged in urine
@@ -117,7 +117,7 @@ Bulitta_2010_piperacillin <- function() {
     # applied to all three volumes per the V_ss IIV structure in the same
     # column. Allometric scaling is fixed at 0.75 on clearance terms and
     # V_max and at 1.0 on volumes (Table 3 footnotes * and +).
-    cl_nonren <- exp(lcl_nonren + etalcl_renal_nonren) * (WT / 70)^e_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_renal_nonren) * (WT / 70)^e_wt_cl
     cl_renal  <- exp(lcl_renal  + etalcl_renal_nonren) * (WT / 70)^e_wt_cl
     vmax      <- exp(lvmax      + etalvmax)            * (WT / 70)^e_wt_cl
     km        <- exp(lkm        + etalkm)
@@ -141,7 +141,7 @@ Bulitta_2010_piperacillin <- function() {
     # pathway is first-order (cl_nonren).
     flux_renal_lin <- cl_renal  * Cc
     flux_renal_sat <- vmax * Cc / (km + Cc)
-    flux_nonrenal  <- cl_nonren * Cc
+    flux_nonrenal  <- cl_nonrenal * Cc
 
     # Three-compartment disposition with parallel renal and non-renal
     # elimination from the central compartment. The renal pathways feed the

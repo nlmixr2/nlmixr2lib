@@ -11,7 +11,10 @@ Marcantonio_2022_risankizumab <- function() {
     sep = " "
   )
   reference <- paste(
-    "Marcantonio DH et al. (2022). Front Pharmacol 13:864768.",
+    "Marcantonio DH, Matteson A, Presler M, Burke JM, Hagen DR, Hua F, Apgar",
+    "JF. Early Feasibility Assessment: A Method for Accurately Predicting",
+    "Biotherapeutic Dosing to Inform Early Drug Discovery Decisions. Front",
+    "Pharmacol. 2022;13:864768.",
     "doi:10.3389/fphar.2022.864768. Case Study 3 (risankizumab IL-23 p19,",
     "plaque psoriasis). Drug-specific parameters from paper Supplementary",
     "Table S4.",
@@ -23,6 +26,7 @@ Marcantonio_2022_risankizumab <- function() {
     dosing = "Risankizumab dose amount into depot (SC) in nmol; MW = 145610 Da so 150 mg = 1030 nmol.",
     concentration = "Free risankizumab plasma concentration Cc = Ab_00 / V in nM; V = 5 L."
   )
+  dosing <- c("depot", "Ab_00")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -58,78 +62,78 @@ Marcantonio_2022_risankizumab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant (1/day; from t1/2 = 2.5 days)")             # Marcantonio 2022 Assess default
-    lkclearAb <- fixed(log(log(2) / 27));          label("First-order risankizumab elimination rate constant (1/day; from t1/2 = 27 days)")   # Marcantonio 2022 Table S4 Drug Half Life (Suleiman 2019)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")             # Marcantonio 2022 Assess default
+    lkclear_ab <- fixed(log(log(2) / 27));          label("First-order risankizumab elimination rate constant; from t1/2 = 27 days (1/day)")   # Marcantonio 2022 Table S4 Drug Half Life (Suleiman 2019)
     kd_drug   <- fixed(0.001);                     label("Risankizumab-p19 equilibrium dissociation constant (nM)")                            # Marcantonio 2022 Table S4 KD = 1 pM (Singh 2015; assumed < 10 pM)
-    valency   <- fixed(2);                         label("Effective drug valency for p19 binding (dimensionless)")                             # Marcantonio 2022 Table S4 Drug Valency = 2 (assumed monoclonal antibody)
+    valency   <- fixed(2);                         label("Effective drug valency for p19 binding (unitless)")                             # Marcantonio 2022 Table S4 Drug Valency = 2 (assumed monoclonal antibody)
 
-    L1_conc      <- fixed(0.174);                  label("Baseline plasma IL-23 p19 concentration (nM)")                                         # Marcantonio 2022 Assess run file lig_css_1_central = 0.174 nM; paper Table S4 reports 872 pM but the Assess JSON that produced Table 5's 273 mg / 37.1 mg predictions uses 0.174 nM = 174 pM. Following JSON as authoritative.
-    R1_conc      <- fixed(0.88);                   label("Baseline p19-receptor concentration (nM; 4.4 nmols total-body per 5 L)")             # Marcantonio 2022 Table S4 Receptor Concentration = 4.4 nmols; 4.4/5 = 0.88 nM
-    S1_conc      <- fixed(0);                      label("Baseline soluble-shed receptor concentration (nM)")                                     # Marcantonio 2022 Assess run file default
-    lkclearL1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p19 elimination rate constant (1/day; from t1/2 = 1.5 hr)")             # Marcantonio 2022 Table S4 p-19 Half Life (Lotze 1985; assumed IL-2-like)
-    lkclearR1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p19-receptor elimination rate constant (1/day; from t1/2 = 2 hr)")     # Marcantonio 2022 Table S4 Receptor Internalization = 2 h (standard assumption)
-    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant (1/day; unused)")               # Assess default; unused when S1_conc = 0
+    l1_conc      <- fixed(0.174);                  label("Baseline plasma IL-23 p19 concentration (nM)")                                         # Marcantonio 2022 Assess run file lig_css_1_central = 0.174 nM; paper Table S4 reports 872 pM but the Assess JSON that produced Table 5's 273 mg / 37.1 mg predictions uses 0.174 nM = 174 pM. Following JSON as authoritative.
+    r1_conc      <- fixed(0.88);                   label("Baseline p19-receptor concentration; 4.4 nmols total-body per 5 L (nM)")             # Marcantonio 2022 Table S4 Receptor Concentration = 4.4 nmols; 4.4/5 = 0.88 nM
+    s1_conc      <- fixed(0);                      label("Baseline soluble-shed receptor concentration (nM)")                                     # Marcantonio 2022 Assess run file default
+    lkclear_l1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p19 elimination rate constant; from t1/2 = 1.5 hr (1/day)")             # Marcantonio 2022 Table S4 p-19 Half Life (Lotze 1985; assumed IL-2-like)
+    lkclear_r1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p19-receptor elimination rate constant; from t1/2 = 2 hr (1/day)")     # Marcantonio 2022 Table S4 Receptor Internalization = 2 h (standard assumption)
+    lkclear_s1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default; unused when S1_conc = 0
     kd_lr        <- fixed(1.6);                    label("p19:Receptor equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table S4 p-19:Receptor KD = 1.6 nM (Parham 2002, midpoint 0.3-3 nM)
 
-    V           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Marcantonio 2022 Table S4 Volume
+    v           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Marcantonio 2022 Table S4 Volume
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                    # Assess default
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                    # Placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                    # Placeholder
   })
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearAb)
-    kclearL1   <- exp(lkclearL1)
-    kclearR1   <- exp(lkclearR1)
-    kclearS1   <- exp(lkclearS1)
+    kclearAb   <- exp(lkclear_ab)
+    kclearL1   <- exp(lkclear_l1)
+    kclearR1   <- exp(lkclear_r1)
+    kclearS1   <- exp(lkclear_s1)
     kclearL1R1 <- kclearR1
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon
     koffAb     <- kon * kd_drug
     koffL1R1   <- kon * kd_lr
 
-    total_R1 <- R1_conc * V
-    L1_0     <- L1_conc * V
-    S1_0     <- S1_conc * V
-    L1R1_0   <- (kon * L1_0 * total_R1 / V) /
-                  (kon * L1_0 / V + koffL1R1 + kclearR1)
+    total_R1 <- r1_conc * v
+    L1_0     <- l1_conc * v
+    S1_0     <- s1_conc * v
+    L1R1_0   <- (kon * L1_0 * total_R1 / v) /
+                  (kon * L1_0 / v + koffL1R1 + kclearR1)
     R1_0     <- total_R1 - L1R1_0
-    ksynth_L1 <- kon * L1_0 * R1_0 / V - koffL1R1 * L1R1_0 + kclearL1 * L1_0
+    ksynth_L1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 + kclearL1 * L1_0
     kshed_R1  <- kclearS1 * S1_0 / R1_0
-    ksynth_R1 <- kon * L1_0 * R1_0 / V - koffL1R1 * L1R1_0 +
+    ksynth_R1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 +
                    kclearR1 * R1_0 + kshed_R1 * R1_0
 
     d/dt(depot) <- -ka * depot
 
     d/dt(Ab_00) <-  ka * depot -
                     kclearAb * Ab_00 -
-                    kon2Ab * L1 * Ab_00 / V + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / V + koffAb * Ab_L0
+                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0
 
-    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / V - koffAb * Ab_0L -
+    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / v - koffAb * Ab_0L -
                     kclearAb * Ab_0L -
-                    kon1Ab * L1 * Ab_0L / V + koffAb * Ab_LL
+                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL
 
-    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / V - koffAb * Ab_L0 -
+    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / v - koffAb * Ab_L0 -
                     kclearAb * Ab_L0 -
-                    kon2Ab * L1 * Ab_L0 / V + koffAb * Ab_LL
+                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
 
-    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / V - koffAb * Ab_LL +
-                    kon2Ab * L1 * Ab_L0 / V - koffAb * Ab_LL -
+    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / v - koffAb * Ab_LL +
+                    kon2Ab * L1 * Ab_L0 / v - koffAb * Ab_LL -
                     kclearAb * Ab_LL
 
     d/dt(L1)   <-  ksynth_L1 - kclearL1 * L1 -
-                    kon * L1 * R1 / V + koffL1R1 * L1R1 -
-                    kon2Ab * L1 * Ab_00 / V + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / V + koffAb * Ab_L0 -
-                    kon1Ab * L1 * Ab_0L / V + koffAb * Ab_LL -
-                    kon2Ab * L1 * Ab_L0 / V + koffAb * Ab_LL
+                    kon * L1 * R1 / v + koffL1R1 * L1R1 -
+                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0 -
+                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL -
+                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
 
     d/dt(R1)   <-  ksynth_R1 - kclearR1 * R1 - kshed_R1 * R1 -
-                    kon * L1 * R1 / V + koffL1R1 * L1R1
+                    kon * L1 * R1 / v + koffL1R1 * L1R1
 
-    d/dt(L1R1) <-  kon * L1 * R1 / V - koffL1R1 * L1R1 -
+    d/dt(L1R1) <-  kon * L1 * R1 / v - koffL1R1 * L1R1 -
                     kclearL1R1 * L1R1
 
     d/dt(S1)   <-  kshed_R1 * R1 - kclearS1 * S1
@@ -139,7 +143,7 @@ Marcantonio_2022_risankizumab <- function() {
     L1R1(0) <- L1R1_0
     S1(0)   <- S1_0
 
-    Cc <- Ab_00 / V
+    Cc <- Ab_00 / v
     Cc ~ prop(propSd)
   })
 }

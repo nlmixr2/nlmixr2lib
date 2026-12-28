@@ -1,6 +1,18 @@
 Vos_2025_iminobiotin <- function() {
   description <- "Two-compartment intravenous population PK model for the selective neuronal and inducible nitric oxide synthase inhibitor 2-iminobiotin (2-IB) in adults with acute large-vessel-occlusion (LVO) ischemic stroke treated with endovascular thrombectomy (Vos 2025). Central, peripheral, and inter-compartmental clearance are fixed at the upstream TIBOHCA-trial values (Vc = 10.2 L, Q = 15.0 L/h, Vp = 10.4 L); clearance is the only estimated structural parameter. Two typical clearance values are reported, one for patients who did not receive concomitant intravenous thrombolysis (alteplase) (9.29 L/h) and one for patients who did (15.3 L/h, a +65% increase). Baseline estimated glomerular filtration rate enters as an allometric power-form covariate on CL with exponent 0.817 and reference 90 mL/min/1.73 m^2. IIV is estimated on CL only (omega^2 = 0.046, ~22% CV); Vc had no IIV because the volume was fixed. Residual error is a single proportional component with SD 12.3%. The 24-hour continuous infusion uses an eGFR-stratified pump-speed table (Supplemental Table S2) so that all subjects regardless of renal function target the same average exposure (AUC_avg_4h ~ 365 ng*h/mL)."
-  reference <- "Vos EM, Peeters-Scholte CMPCD, Boiten J, Hund HM, Jellema K, Kloppenborg RP, et al. Safety, Tolerability, and Pharmacokinetics of the Neuroprotectant 2-Iminobiotin in Patients With Large-Vessel Occlusion Ischemic Stroke Treated With Endovascular Thrombectomy. Stroke. 2025;56(8):1991-1999. doi:10.1161/STROKEAHA.125.050560. PMID:40270284. Structural Vc / Q / Vp inherited from the upstream TIBOHCA out-of-hospital cardiac arrest analysis (van den Heuvel 2024 / earlier Peeters-Scholte work referenced as Vos 2025 reference 11)."
+  reference <- paste(
+    "Vos EM, Peeters-Scholte CMPCD, Boiten J, Hund HM, Jellema K, Kloppenborg",
+    "RP, Ghariq E, van Es ACGM, Venema E, Lingsma HF, van der Hoeven AES, Vis",
+    "PW, Dippel DWJ, Roozenbeek B, van den Wijngaard IR. Safety, Tolerability,",
+    "and Pharmacokinetics of the Neuroprotectant 2-Iminobiotin in Patients",
+    "With Large-Vessel Occlusion Ischemic Stroke Treated With Endovascular",
+    "Thrombectomy. Stroke. 2025;56(8):1991-1999.",
+    "doi:10.1161/STROKEAHA.125.050560. PMID:40270284. Structural Vc / Q / Vp",
+    "inherited from the upstream TIBOHCA out-of-hospital cardiac arrest",
+    "analysis (van den Heuvel 2024 / earlier Peeters-Scholte work referenced",
+    "as Vos 2025 reference 11).",
+    sep = " "
+  )
   vignette <- "Vos_2025_iminobiotin"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -18,7 +30,7 @@ Vos_2025_iminobiotin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (admission eGFR; clinical-laboratory creatinine-based MDRD estimate per standard Dutch hospital practice). Power-form effect on CL with reference 90 mL/min/1.73 m^2: cl = exp(lcl) * (1 + e_alteplase_cl * CONMED_ALTEPLASE) * (CRCL / 90)^e_crcl_cl. Vos 2025 Supplemental Table S8 reports the covariate as 'COVeGFR0 CL' (baseline eGFR effect on CL) with estimate 0.817 (17.2% RSE). The eGFR reference value of 90 mL/min/1.73 m^2 is the canonical adult reference (sidecar Q4 operator decision; the paper does not state the reference explicitly).",
+      notes = "Time-fixed per subject (admission eGFR; clinical-laboratory creatinine-based MDRD estimate per standard Dutch hospital practice). Power-form effect on CL with reference 90 mL/min/1.73 m^2: cl = exp(lcl) * (1 + e_alteplase_cl * CONMED_ALTEPLASE) * (CRCL / 90)^e_crcl_cl. Vos 2025 Supplemental Table S8 reports the covariate as 'COVeGFR0 CL' (baseline eGFR effect on CL) with estimate 0.817 (17.2% RSE). The eGFR reference value of 90 mL/min/1.73 m^2 is the canonical adult reference (the maintainers chose this reference because the paper does not state it explicitly).",
       source_name = "eGFR0"
     ),
     CONMED_ALTEPLASE = list(
@@ -58,9 +70,9 @@ Vos_2025_iminobiotin <- function() {
     # Structural distribution parameters fixed from the upstream TIBOHCA model
     # (Vos 2025 reference 11). Footnote on Supplemental Table S8 reads "10.2 fixed",
     # "15.0 fixed", "10.4 fixed".
-    lvc <- fixed(log(10.2)); label("Central volume of distribution Vc (L; from upstream TIBOHCA)")           # Vos 2025 Supplemental Table S8: "Vcentral (L) 10.2 fixed"
-    lq  <- fixed(log(15.0)); label("Inter-compartmental clearance Q (L/h; from upstream TIBOHCA)")           # Vos 2025 Supplemental Table S8: "Q (L/h) 15.0 fixed"
-    lvp <- fixed(log(10.4)); label("Peripheral volume of distribution Vp (L; from upstream TIBOHCA)")        # Vos 2025 Supplemental Table S8: "Vperipheral (L) 10.4 fixed"
+    lvc <- fixed(log(10.2)); label("Central volume of distribution Vc; from upstream TIBOHCA (L)")           # Vos 2025 Supplemental Table S8: "Vcentral (L) 10.2 fixed"
+    lq  <- fixed(log(15.0)); label("Inter-compartmental clearance Q; from upstream TIBOHCA (L/h)")           # Vos 2025 Supplemental Table S8: "Q (L/h) 15.0 fixed"
+    lvp <- fixed(log(10.4)); label("Peripheral volume of distribution Vp; from upstream TIBOHCA (L)")        # Vos 2025 Supplemental Table S8: "Vperipheral (L) 10.4 fixed"
 
     # Concomitant intravenous alteplase (IVT) effect on CL: multiplicative
     # increase from TVCL = 9.29 (no-IVT) to TVCL = 15.3 (with IVT), i.e.
@@ -73,15 +85,15 @@ Vos_2025_iminobiotin <- function() {
 
     # Inter-individual variability on CL only (Vc, Q, Vp are fixed therefore
     # have no IIV; ETA Vcentral reported as a dash in Vos 2025 Supplemental
-    # Table S8). omega^2 = 0.046 -> ~21.7% CV. Sidecar Q1 = A; the bolded
+    # Table S8). omega^2 = 0.046 -> ~21.7% CV. The maintainers confirmed that the bolded
     # Random-effect-parameters | 0.225 (0.09) row above ETA1 CL in the
     # same table is a redundant CV / shrinkage summary, not a separate
     # estimated omega.
     etalcl ~ 0.046  # Vos 2025 Supplemental Table S8 row ETA1 CL = 0.046 (RSE 37.5 percent)
 
     # Proportional residual error: SD = 0.123 directly (12.3% CV).
-    # Sidecar Q2 = B confirms 0.123 is the residual SD, not the variance.
-    propSd <- 0.123;     label("Proportional residual SD (fraction)")                                # Vos 2025 Supplemental Table S8: "Residual error" = 0.123 (RSE 24.5%); sidecar Q2 = B (SD scale)
+    # The maintainers confirmed that 0.123 is the residual SD, not the variance.
+    propSd <- 0.123;     label("Proportional residual SD (fraction)")                                # Vos 2025 Supplemental Table S8: "Residual error" = 0.123 (RSE 24.5%); read on the SD scale
   })
 
   model({

@@ -18,10 +18,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Hansson EK, Ma G, Amantea MA, French J, Milligan PA,
-  Friberg LE, Karlsson MO. PKPD modeling of predictors for adverse
-  effects and overall survival in sunitinib-treated patients with
-  GIST. *CPT Pharmacometrics Syst Pharmacol* 2013;2(11):e85.
+* Citation: Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE,
+  Karlsson MO. PKPD Modeling of Predictors for Adverse Effects and Overall
+  Survival in Sunitinib-Treated Patients With GIST. *CPT Pharmacometrics Syst
+  Pharmacol*. 2013;2(12):e85. doi:10.1038/psp.2013.62.
 * Article: [doi:10.1038/psp.2013.62](https://doi.org/10.1038/psp.2013.62)
 * Upstream sVEGFR-3 biomarker dynamics: `Hansson_2013a_sunitinib`
   (DDMODEL00000197, doi:10.1038/psp.2013.61).
@@ -125,10 +125,10 @@ events <- data.frame(
 head(events, 6)
 ```
 
-# Mechanistic-sanity simulation (F.3)
+# Mechanistic-sanity simulation
 
 The HFS model is a Markov + proportional-odds modality without a
-published NCA table; the F.3 mechanistic-sanity recipe applies.
+published NCA table; the mechanistic-sanity check applies.
 Typical-value simulation should reproduce sVEGFR-3 depletion under
 drug, `bm` (the effect-compartment-smoothed relative-change signal)
 moving negative, and each per-state P(grade >= 1) rising.
@@ -228,7 +228,7 @@ probability of escalation conditional on already having grade 1
   `addSd_hfs_grade = 0.5`. The published 0.5 placeholder is **not**
   from the source; users fitting the actual likelihood need to extend
   the model with a per-record `PDV` column and a conditional
-  `~ ll(...)` form outside the scope of this skill.
+  `~ ll(...)` form outside the scope of this extraction.
 
 * **PX3+ IIV fixed at tiny non-zero.** Table 3 HFS reports
   `omega x|>=3 = NE` (Not Estimated). The strict source-faithful

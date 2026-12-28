@@ -23,8 +23,7 @@ Chandorkar_2015_ceftolozane <- function() {
     "with bacterial infections. J Clin Pharmacol. 2015;55(2):230-239.",
     "doi:10.1002/jcph.395.",
     "All fixed-effect, random-effect and residual-error estimates are Table 3",
-    "panel [A]. No supplement was deposited with the article (EuropePMC",
-    "hasSuppl 'N'); Table 3A, the Results narrative and Figure 1A together",
+    "panel [A]. No supplement was deposited with the article; Table 3A, the Results narrative and Figure 1A together",
     "report the complete final model.",
     sep = " "
   )
@@ -338,10 +337,10 @@ Chandorkar_2015_ceftolozane <- function() {
     # fixed(). See covariateData$WT. In cIAI patients this exponent is
     # switched off entirely in model().
 
-    e_cuti_cl <- log(1.21); label("Effect of cUTI on ceftolozane CL (log multiplicative factor)")  # Table 3A: CL, With cUTI = x1.21 (RSE 24.6%); Figure 1A tornado bar 1 to 1.21
-    e_ciai_cl <- log(1.22); label("Effect of cIAI on ceftolozane CL (log multiplicative factor)")  # Table 3A: CL, With cIAI = x1.22 (RSE 22.5%); Figure 1A tornado bar 1 to 1.22
-    e_cuti_vc <- log(1.21); label("Effect of cUTI on ceftolozane Vc (log multiplicative factor)")  # Table 3A: Vc, With cUTI = x1.21 (RSE 30.1%)
-    e_ciai_vc <- log(1.59); label("Effect of cIAI on ceftolozane Vc (log multiplicative factor)")  # Table 3A: Vc, With cIAI = x1.59 (RSE 12.3%)
+    e_cuti_cl <- log(1.21); label("Effect of cUTI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cUTI = x1.21 (RSE 24.6%); Figure 1A tornado bar 1 to 1.21
+    e_ciai_cl <- log(1.22); label("Effect of cIAI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cIAI = x1.22 (RSE 22.5%); Figure 1A tornado bar 1 to 1.22
+    e_cuti_vc <- log(1.21); label("Effect of cUTI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cUTI = x1.21 (RSE 30.1%)
+    e_ciai_vc <- log(1.59); label("Effect of cIAI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cIAI = x1.59 (RSE 12.3%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- Table 3A, "BSV % (RSE %)" column.

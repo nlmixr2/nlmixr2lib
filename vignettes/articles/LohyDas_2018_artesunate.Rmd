@@ -95,11 +95,11 @@ collects them in one place for review.
 | `lcl_dihydroart` -> CL_DHA/F = 76.7 L/h at WT = 50 kg | 76.7 | Table 2 (CL_DHA/F, %RSE 6.99, 95% CI 69.9-87.8) |
 | `lvc_dihydroart` -> V_DHA/F = 102 L at WT = 50 kg | 102 | Table 2 (V_DHA/F, %RSE 8.95, 95% CI 89.5-119.0) |
 | IIV `var(etalfdepot)` (from BSV F = 31.2%) | 0.0929 | Table 2 (%CV 31.2, %RSE 29.4); derived as log(1 + 0.312^2) per Table 2 footnote |
-| IIV `var(etalmtt)`     (from BSV MTT = 85.3%) | 0.5468 | Table 2 (%CV 85.3, %RSE 24.9) |
-| IIV `var(etalcl)`      (from BSV CL_ARS = 26.8%) | 0.0693 | Table 2 (%CV 26.8, %RSE 44.3) |
+| IIV `var(etalmtt)`     (from BSV MTT = 85.3%) | 0.5467 | Table 2 (%CV 85.3, %RSE 24.9) |
+| IIV `var(etalcl)`      (from BSV CL_ARS = 26.8%) | 0.0694 | Table 2 (%CV 26.8, %RSE 44.3) |
 | IIV `var(etalvc)`      (from BSV V_ARS = 74.7%) | 0.4434 | Table 2 (%CV 74.7, %RSE 27.3) |
 | IIV `var(etalcl_dihydroart)`  (from BSV CL_DHA = 21.3%) | 0.0444 | Table 2 (%CV 21.3, %RSE 30.3) |
-| IIV `var(etalvc_dihydroart)`  (from BSV V_DHA = 31.6%) | 0.0953 | Table 2 (%CV 31.6, %RSE 40.5) |
+| IIV `var(etalvc_dihydroart)`  (from BSV V_DHA = 31.6%) | 0.0952 | Table 2 (%CV 31.6, %RSE 40.5) |
 | Residual `propSd` (ARS)    (from RUV ARS = 73.2%) | 0.732 | Table 2 (%RSE 3.95) |
 | Residual `propSd_dihydroart`      (from RUV DHA = 58.5%) | 0.585 | Table 2 (%RSE 3.34) |
 
@@ -144,7 +144,7 @@ build_events <- function(subjects, obs_times, mg_per_kg = 4) {
     time = obs_times
   ) |>
     dplyr::left_join(dplyr::select(subjects, id, WT), by = "id") |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }
@@ -375,14 +375,13 @@ formation kinetics on either species' tail).
   reference value. The reference value is inherited a priori from the
   Thailand-Cambodia popPK/PD analysis (Lohy Das 2017 *AAPS Journal*
   19:1842-54, reference [36] of the current paper). That upstream paper
-  is not on disk in the source directory used by this extraction. Per the
-  skill's missing-parameter pathway, the operator decision recorded in the
-  task's sidecar (request-001 / response-001, 2026-05-30) was to drop
-  Eqs. 3 and 4 and extract a self-contained PK model rather than fabricate
+  was not available when this model was built. The
+  maintainers therefore decided (2026-05-30) to drop Eqs. 3 and 4 and
+  extract a self-contained PK model rather than fabricate
   `Log(PARA_min)`. The structural disposition parameters (CL, V, MTT for
   both species, F, allometric scaling) are fully reproducible from
   Lohy Das 2018 Table 2 alone; the omitted covariate effects can be added
-  in a follow-up extraction once the upstream paper is on disk and the
+  in a follow-up extraction once the upstream paper becomes available and the
   reference value is confirmed.
 
 * **PD layer is not encoded.** Lohy Das 2018 reports a parasite-biomass
@@ -396,7 +395,7 @@ formation kinetics on either species' tail).
   mixture-driven PD layer requires (a) the upstream paper's frequentist-
   prior parameters as inputs and (b) a `MIX_RESISTANT` Bernoulli
   covariate that has no precedent in the registry. Both items were
-  deferred to a follow-up extraction by the same operator decision.
+  deferred to a follow-up extraction by the same maintainer decision.
   The current packaged model is therefore a **PK-only** representation.
 
 * **Single-dose validity only.** The original paper's PK analysis used
@@ -416,7 +415,7 @@ formation kinetics on either species' tail).
   models for log-transformed ARS and DHA concentrations (i.e. equal to
   exponential error models on an arithmetic scale)." Table 2 reports
   RUV as a CV% (73.2% for ARS, 58.5% for DHA). By the standing
-  nlmixr2lib convention (`references/parameter-names.md` and the sibling
+  nlmixr2lib convention (`inst/references/parameter-names.md` and the sibling
   Tan_2009_artesunate / Birgersson_2019_artesunate / Hendriksen_2013_
   artesunate models), NONMEM additive-on-log-scale residual maps to
   nlmixr2 proportional residual in linear space, with `propSd = SD on
@@ -455,8 +454,8 @@ The Table 2 "covariate effects" row for `PARAmaxF (Log10 parasitaemia)`
 reports a 95% CI of 1.35-2.02 that brackets the 1.51 estimate, but the
 adjacent `PARA MTT (Log10 parasitaemia)` row reports an estimate of
 0.115 with a 95% CI of 0.121-0.156, where the lower CI bound is above
-the point estimate. This inconsistency was noted during the extraction
-sidecar; because Eqs. 3 and 4 are omitted from the packaged model (see
+the point estimate. This inconsistency was noted during the extraction;
+because Eqs. 3 and 4 are omitted from the packaged model (see
 Assumptions and deviations), it does not affect the structural
 disposition parameters carried here. A future reviewer should confirm
 the `PARA_MTT` reading against the Lohy Das 2017 *AAPS J* upstream

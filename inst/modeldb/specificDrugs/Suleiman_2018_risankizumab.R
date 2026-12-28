@@ -1,6 +1,12 @@
 Suleiman_2018_risankizumab <- function() {
   description <- "Two-compartment population PK model of risankizumab (anti-IL-23 mAb) with first-order SC absorption in subjects with moderate-to-severe plaque psoriasis and moderate-to-severe Crohn's disease (Suleiman 2018 phase I-II)"
-  reference <- "Suleiman AA, Khatri A, Minocha M, Othman AA. Population Pharmacokinetics of the Interleukin-23 Inhibitor Risankizumab in Subjects with Psoriasis and Crohn's Disease: Analyses of Phase I and II Trials. Clin Pharmacokinet. 2018;57(10):1259-1270. doi:10.1007/s40262-018-0704-z"
+  reference <- paste(
+    "Suleiman AA, Khatri A, Minocha M, Othman AA. Population Pharmacokinetics",
+    "of the Interleukin-23 Inhibitor Risankizumab in Subjects with Psoriasis",
+    "and Crohn's Disease: Analyses of Phase I and II Trials. Clin",
+    "Pharmacokinet. 2019;58(3):375-387. doi:10.1007/s40262-018-0704-z.",
+    sep = " "
+  )
   vignette <- "Suleiman_2018_risankizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -69,24 +75,23 @@ Suleiman_2018_risankizumab <- function() {
     # IIV. Table 3 reports %CV for the log-normal IIV entries with
     #   %CV = SQRT[exp(omega^2) - 1] * 100  (Table 3 footnote b),
     # so back-transform: omega^2 = log(CV^2 + 1).
-    #   CL  37%  -> omega^2 = log(1 + 0.37^2) = 0.12832
-    #   Vc  55%  -> omega^2 = log(1 + 0.55^2) = 0.26432
+    #   CL  37%  -> omega^2 = log(1 + 0.37^2) = 0.12831
+    #   Vc  55%  -> omega^2 = log(1 + 0.55^2) = 0.26429
     #   Vp  35%  -> omega^2 = log(1 + 0.35^2) = 0.11556
     #   Ka  80%  -> omega^2 = log(1 + 0.80^2) = 0.49470
     # Suleiman 2018 Sect. 3.2 states "introducing a correlation between CL and Vc
     # reduced the OFV by 135 points" but Table 3 does NOT report the covariance
     # magnitude. The value is expected to be in the Electronic Supplementary
-    # Material (ESM), which was not on disk during extraction.
+    # Material (ESM), which was not available when this model was built.
     # Non-paper provenance: carried from sibling Suleiman_2019_risankizumab.R
     # (Suleiman AA is lead author on both; the 2018 phase I-II cohort is a
     # strict subset of the 2019 integrated phase I-III cohort). The 2019 model
     # reports a CL-Vc correlation of 39%; propagating that same correlation
-    # onto the 2018 variances gives covariance = 0.39 * sqrt(0.12832 * 0.26432)
+    # onto the 2018 variances gives covariance = 0.39 * sqrt(0.12831 * 0.26429)
     # = 0.07182. See vignette Assumptions and deviations for the provenance
-    # rationale and the operator sidecar exchange (request-001/002) that
-    # authorised this substitution.
-    etalcl + etalvc ~ c(0.12832,
-                        0.07182, 0.26432)                                              # Suleiman 2018 Table 3 (IIV CL 37%, IIV Vc 55%); CL-Vc covariance carried from Suleiman 2019
+    # rationale; the maintainers authorised this substitution.
+    etalcl + etalvc ~ c(log(1 + 0.37^2),
+                        0.39 * sqrt(log(1 + 0.55^2) * log(1 + 0.37^2)), log(1 + 0.55^2))                                              # Suleiman 2018 Table 3 (IIV CL 37%, IIV Vc 55%); CL-Vc covariance carried from Suleiman 2019
     etalvp ~ 0.11556                                                                    # Suleiman 2018 Table 3 (IIV Vp 35%)
     etalka ~ 0.49470                                                                    # Suleiman 2018 Table 3 (IIV Ka 80%)
 
@@ -97,7 +102,7 @@ Suleiman_2018_risankizumab <- function() {
     # which reports 19% CV. Same authorship group, same drug, 2018 phase I-II
     # cohort is a strict subset of the 2019 pooled cohort. See vignette
     # Assumptions and deviations.
-    propSd <- 0.19;  label("Proportional residual error (SD, fraction); carried from Suleiman 2019")  # non-paper provenance: sibling Suleiman_2019_risankizumab
+    propSd <- 0.19;  label("Proportional residual error; carried from Suleiman 2019 (fraction)")  # non-paper provenance: sibling Suleiman_2019_risankizumab
   })
   model({
     # Individual PK parameters. Reference subject: 70 kg, ALB 40 g/L. Covariate

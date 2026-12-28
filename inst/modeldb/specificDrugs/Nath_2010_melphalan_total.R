@@ -69,29 +69,29 @@ Nath_2010_melphalan_total <- function() {
     #   V1    = 13.2 * (FFM/50)
     #   Q     = 30.6
     #   V2    = 15.0
-    lcl_nonren <- log(17);    label("Non-renal melphalan clearance at reference HCT 34 % and FFM 50 kg (L/h)")  # Table 5: theta1 = 17 (95% CI 13.5-21.3)
+    lcl_nonrenal <- log(17);    label("Non-renal melphalan clearance at reference HCT 34 % and FFM 50 kg (L/h)")  # Table 5: theta1 = 17 (95% CI 13.5-21.3)
     lcl_renal  <- log(11.1);  label("Renal melphalan clearance at reference CRCL 88 mL/min/70 kg (L/h)")        # Table 5: CLR = 11.1 (95% CI 6.8-14.6)
     lvc        <- log(13.2);  label("Central volume of distribution at reference FFM 50 kg (L)")               # Table 5: V1 = 13.2
     lq         <- log(30.6);  label("Intercompartmental clearance (L/h)")                                       # Table 5: Q = 30.6
     lvp        <- log(15.0);  label("Peripheral volume of distribution (L)")                                    # Table 5: V2 = 15
 
     # Covariate-effect parameters (final model, p. 489)
-    e_hct_cl_nonren  <- 0.462;        label("HCT power exponent on non-renal CL (reference 34 %)")              # Table 5: theta2 = 0.462 (95% CI 0.060-0.954)
-    e_ffm_cl_nonren  <- fixed(0.75);  label("FFM power exponent on non-renal CL (allometric value)")      # Methods p. 486: allometric exponent fixed at 0.75
-    e_ffm_vc         <- fixed(1.0);   label("FFM power exponent on V1 (allometric value)")                # Methods p. 486: allometric exponent fixed at 1.0
+    e_hct_cl_nonrenal  <- 0.462;        label("HCT power exponent on non-renal CL; reference 34 % (unitless)")              # Table 5: theta2 = 0.462 (95% CI 0.060-0.954)
+    e_ffm_cl_nonrenal  <- fixed(0.75);  label("FFM power exponent on non-renal CL; allometric value (unitless)")      # Methods p. 486: allometric exponent fixed at 0.75
+    e_ffm_vc         <- fixed(1.0);   label("FFM power exponent on V1; allometric value (unitless)")                # Methods p. 486: allometric exponent fixed at 1.0
 
     # Inter-individual variability. CV% reported in Table 5; omega^2 = log(CV^2 + 1).
     # The exponential random effect applies to the typical-value PK parameter
     # (Methods p. 486: theta_i = theta * exp(eta_i)). For CL, the eta multiplies
     # the total typical CL (CL_NR + CL_R), as Table 5 reports a single omega_CL.
-    # CL: CV 26.7% -> omega^2 = log(1 + 0.267^2) = 0.06888
+    # CL: CV 26.7% -> omega^2 = log(1 + 0.267^2) = 0.06886
     # V1: CV 57.9% -> omega^2 = log(1 + 0.579^2) = 0.28911
-    # Q : CV 41.1% -> omega^2 = log(1 + 0.411^2) = 0.15610
-    # V2: CV 34.5% -> omega^2 = log(1 + 0.345^2) = 0.11250
-    etalcl ~ 0.06888  # Table 5: omega_CL CV 26.7%
+    # Q : CV 41.1% -> omega^2 = log(1 + 0.411^2) = 0.15608
+    # V2: CV 34.5% -> omega^2 = log(1 + 0.345^2) = 0.11246
+    etalcl ~ log(1 + 0.267^2)  # Table 5: omega_CL CV 26.7%
     etalvc ~ 0.28911  # Table 5: omega_V1 CV 57.9%
-    etalq  ~ 0.15610  # Table 5: omega_Q  CV 41.1%
-    etalvp ~ 0.11250  # Table 5: omega_V2 CV 34.5%
+    etalq  ~ log(1 + 0.411^2)  # Table 5: omega_Q  CV 41.1%
+    etalvp ~ log(1 + 0.345^2)  # Table 5: omega_V2 CV 34.5%
 
     # Residual error: combined proportional + additive (Methods p. 486:
     # Y = Yhat * (1 + epsilon1) + epsilon2). SDs in Table 5.
@@ -100,11 +100,11 @@ Nath_2010_melphalan_total <- function() {
   })
   model({
     # Covariate-driven typical-value clearance components (Nath 2010 p. 489).
-    cl_nonren <- exp(lcl_nonren) * (HCT / 34)^e_hct_cl_nonren * (FFM / 50)^e_ffm_cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal) * (HCT / 34)^e_hct_cl_nonrenal * (FFM / 50)^e_ffm_cl_nonrenal
     cl_renal  <- exp(lcl_renal)  * (CRCL / 88)
 
     # Individual PK: single eta on total CL, separate etas on V1/Q/V2.
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (FFM / 50)^e_ffm_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

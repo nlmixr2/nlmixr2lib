@@ -81,11 +81,11 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     lhill_dexrazoxane <- fixed(log(1)) ; label("Hill coefficient gamma_B for DEX (unitless)")   # not reported; Eq 1 has no Hill exponent, so 1
 
     # The only parameter estimated in Eq 2.
-    lpsi <- log(0.84) ; label("DOX-DEX interaction parameter psi (unitless; >1 antagonistic, <1 synergistic, =1 additive)")  # Results / Figure 2 caption: psi = 0.84
+    lpsi <- log(0.84) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Results / Figure 2 caption: psi = 0.84
 
     # Table 1 reports %RSE on point estimates only; no residual-error
     # magnitude is reported. Encoded as fixed(0) rather than invented.
-    addSd_viability <- fixed(0) ; label("Additive residual SD on percent cell viability (%; ZERO - not reported in source)")
+    addSd_viability <- fixed(0) ; label("Additive residual SD on percent cell viability; ZERO - not reported in source (%)")
   })
 
   model({

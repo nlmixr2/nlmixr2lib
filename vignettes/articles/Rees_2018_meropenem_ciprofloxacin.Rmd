@@ -64,12 +64,12 @@ structure is from supplement Equations 1-4 and Figure 3.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `log10cfu0` (initial inoculum) | 7.37 | Table 2 |
-| `log10cfumax` (max population size) | 8.80 | Table 2 |
+| `log10_cfu0` (initial inoculum) | 7.37 | Table 2 |
+| `log10_cfumax` (max population size) | 8.80 | Table 2 |
 | `lk21` (replication rate, fixed) | 50.0 /h | Table 2 (fixed) |
 | `mgt_ss`, `mgt_ri`, `mgt_ir` (mean generation times) | 181, 86.3, 121 min | Table 2 (the "k12" rows; k12 = 60/MGT) |
 | `log10mf_mem`, `log10mf_cip` (mutation frequencies) | -7.70, -4.31 | Table 2 |
-| `kmax_mem`, `kmax_cip` | 0.975, 5.28 /h | Table 2 |
+| `kkill_mem`, `kkill_cip` | 0.975, 5.28 /h | Table 2 |
 | `kc50_{ss,ri,ir}_mem` | 2.08, 24.5, 5.48 mg/L | Table 2 |
 | `kc50_{ss,ri,ir}_cip` | 1.67, 14.5, 45.8 mg/L | Table 2 |
 | `hill_mem` | 1.60 | Table 2 |
@@ -267,10 +267,6 @@ sim |>
   No PKNCA validation is performed (there is no drug NCA to compute); the
   mechanistic checks above replace it, per the endogenous/mechanistic validation
   strategy.
-* **File naming.** The dispatch metadata listed the drug as "Antimicrobial Agents
-  and Chemo", which is the journal name (Antimicrobial Agents and Chemotherapy),
-  not a drug. The paper unambiguously models meropenem plus ciprofloxacin, so the
-  model file and this vignette use `Rees_2018_meropenem_ciprofloxacin`.
 * **HFIM final model.** Parameters are the HFIM estimates (Rees 2018 Table 2). The
   static-concentration time-kill (SCTK) MBM (supplement Table S1) shares the same
   structure but different estimates and was the precursor that "was adapted for

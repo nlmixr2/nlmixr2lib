@@ -86,8 +86,8 @@ reference subject: a **female weighing 84.7 kg with a creatinine clearance of
 | `cov(etalcl, etalvc)` | 0.034 | Table 2, row `Cov CL-V1` (reported on the raw covariance scale) |
 | `etalvp` variance | 0.04 = 0.20^2 | Table 2, row `IIV V2, %CV` = 20 |
 | `etalvmax` variance | 0.1681 = 0.41^2 | Table 2, row `IIV VM, %CV` = 41 |
-| `expSd_p1` | 0.13 | Table 2, row `Low RSV, %CV` = 13; mixture probability 0.763 |
-| `expSd_p2` | 0.54 | Table 2, row `High RSV, %CV` = 54 |
+| `expSd_Cc_mix1` | 0.13 | Table 2, row `Low RSV, %CV` = 13; mixture probability 0.763 |
+| `expSd_Cc_mix2` | 0.54 | Table 2, row `High RSV, %CV` = 54 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Results paragraph 2 (two compartments, parallel linear and Michaelis-Menten elimination) |
 | Covariate model on CL | n/a | Equation 3, page 692 |
 | Covariate model on V1 | n/a | Equation 4, page 692 |
@@ -628,8 +628,8 @@ stopifnot(
   # arms is bounded by whichever arm sits at the sampling extreme. The absolute
   # level also drifts with the rxode2 thread count -- rxSetSeed() partitions the
   # RNG stream per solver thread, and nCoresRV = 1L does not neutralise that.
-  # Measured 2026-09-17, per-arm adjusted CV: 24.3/24.1/22.2 at 2 threads (what
-  # the vignette gate runs), 22.9/23.8/22.9 at 4, 20.9/21.8/21.2 at 32. The old
+  # Measured per-arm adjusted CV: 24.3/24.1/22.2 at 2 threads,
+  # 22.9/23.8/22.9 at 4, 20.9/21.8/21.2 at 32. The old
   # per-arm 17-24 envelope therefore failed at 2 threads on two of three arms.
   # Arm means over that sweep were 21.3 to 23.5, so 18-26 keeps real headroom.
   mean(cv_wide$adjusted) > 18, mean(cv_wide$adjusted) < 26,

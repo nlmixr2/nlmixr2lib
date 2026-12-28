@@ -271,7 +271,7 @@ published demographics:
 # rxode2's simulation RNG, whose streams are partitioned per solver thread --
 # so the etas differ between a 2-thread CI runner and a 16-thread workstation.
 # Every assertion downstream is written to hold for any cohort the model can
-# produce; see pattern 12 of known-vignette-failure-patterns.md.
+# produce.
 set.seed(20250107)
 
 n_arm <- 200L
@@ -637,12 +637,13 @@ stopifnot(accumulation > 1.5, accumulation < 4)
   the Estimate. One column of that table slipped to the variance scale; the
   Estimate and CI columns agree with each other and are used.
 - **The three time-varying-clearance parameters are not log-transformed.**
-  `checkModelConventions()` suggests `lcl_time_max` / `lcl_t50` /
-  `lcl_time_hill`. `cl_time_max` is negative and cannot be log-transformed, and
-  the other two are kept on the linear scale so the model is directly
+  `cl_time_max` is negative and estimated directly, so it is the registered
+  signed `cl_time_max`; `cl_time_hill` sits on the scale the paper estimated
+  it on (bare). `checkModelConventions()` still suggests `lcl_t50` for the
+  bare `cl_t50`, which is kept on the linear scale so the model is directly
   comparable with `Hwang_2022_tremelimumab.R`, which carries the identical
   warning for `cl_t50`. `cl_time_max`, `cl_t50` and `cl_time_hill` are the
-  canonical names for this family in `references/parameter-names.md`.
+  canonical names for this family in `inst/references/parameter-names.md`.
 - **Covariate distributions are assumed.** Table 2 publishes only medians and
   ranges for the continuous covariates. Body-weight dispersion (CV 24%) and
   albumin dispersion (SD 4.8 g/L) are pooled from the durvalumab-arm quartile

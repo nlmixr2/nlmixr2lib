@@ -81,17 +81,17 @@ place for review; numeric values are reproduced verbatim from the source.
 | omega_Bmax,C (CV 15.0%)     | n/a       | Table 4 row xBmax,C                      |
 | Correlation F-CL = -0.765   | n/a       | Table 4 row Corr F_CL                    |
 | Sigmoid Emax PD             | n/a       | Retlich 2015 sec. 2.4.1 + Table 5        |
-| `lbsl` (BSL male)           | 10,700 RFU | Table 5 row BSL_male                    |
-| `e_sex_bsl`                 | +865 RFU  | Table 5 row BSL_female (10,700 + 865)    |
+| `lrbase` (BSL male)           | 10,700 RFU | Table 5 row BSL_male                    |
+| `e_sex_rbase`                 | +865 RFU  | Table 5 row BSL_female (10,700 + 865)    |
 | `emax`                      | 0.924     | Table 5 row Emax (92.4%)                 |
 | `lec50`                     | 3.06 nmol/L | Table 5 row EC50                       |
 | `hill`                      | 3.22      | Table 5 row HILL                         |
 | `e_bsl_ec50`                | 0.00792 %/RFU | Table 5 row BSL_EC50 (footnote c)    |
-| `e_ggt_bsl` / `e_ggt_bsl_hi` | 0.153 %/(U/L) below 175 U/L; +21.3% above | Table 5 rows GGT_BSL, GGT_BSL2 (footnote b) |
-| `e_alt_bsl`                 | 0.175 %/(U/L) | Table 5 row ALT_BSL (footnote b)     |
-| `e_fpg_bsl`                 | 1.46 %/(mmol/L) | Table 5 row FPG_BSL (footnote b)   |
-| `e_trig_bsl`                | 0.0294 %/(mg/dL) | Table 5 row TRIG_BSL (footnote b) |
-| `e_tchol_bsl`               | 0.0261 %/(mg/dL) | Table 5 row CHOL_BSL (footnote b) |
+| `e_ggt_rbase` / `e_ggt_bsl_hi` | 0.153 %/(U/L) below 175 U/L; +21.3% above | Table 5 rows GGT_BSL, GGT_BSL2 (footnote b) |
+| `e_alt_rbase`                 | 0.175 %/(U/L) | Table 5 row ALT_BSL (footnote b)     |
+| `e_fpg_rbase`                 | 1.46 %/(mmol/L) | Table 5 row FPG_BSL (footnote b)   |
+| `e_trig_rbase`                | 0.0294 %/(mg/dL) | Table 5 row TRIG_BSL (footnote b) |
+| `e_tchol_rbase`               | 0.0261 %/(mg/dL) | Table 5 row CHOL_BSL (footnote b) |
 | `e_trig_ec50`               | -0.0153 %/(mg/dL) | Table 5 row TRIG_EC50 (footnote c) |
 | omega_BSL (CV 16.9%)        | n/a       | Table 5 row xBSL                         |
 | omega_EC50 (CV 15.4%)       | n/a       | Table 5 row xEC50                        |
@@ -143,7 +143,7 @@ cov_df <- bind_rows(
 # Build a dosing + observation event table per subject (chronic 14-day QD).
 # Cc is collected at 0, 1, 2, 4, 8, 12, 16, 24 h after each daily dose, with
 # additional dense sampling on day 14 (steady-state profile) -- keeps the
-# render time well under the 5-minute pkgdown gate.
+# render time well under 5 minutes.
 make_events <- function(cov_row) {
   dose_times <- seq(0, by = 24, length.out = 14)
   obs_times  <- sort(unique(c(
@@ -151,13 +151,13 @@ make_events <- function(cov_row) {
     13 * 24 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 23.5)
   )))
   obs_times <- obs_times[obs_times <= 14 * 24]
-  # Single observation set with cmt="Cc"; rxSolve emits all model outputs
+  # Single observation set on the ODE state `central`, dvid = 1 (Cc); rxSolve emits all model outputs
   # (Cc and Dpp4Act) at each observation time point.
   dose_rows <- tibble(
     id   = cov_row$id, time = dose_times, evid = 1L, amt = cov_row$DOSE, cmt = "depot"
   )
   obs_rows <- tibble(
-    id   = cov_row$id, time = obs_times, evid = 0L, amt = 0, cmt = "Cc"
+    id   = cov_row$id, time = obs_times, evid = 0L, amt = 0, cmt = "central", dvid = 1L
   )
   bind_rows(dose_rows, obs_rows) |>
     bind_cols(cov_row[, setdiff(names(cov_row), "id"), drop = FALSE]) |>
@@ -172,7 +172,7 @@ events <- cov_df |>
   arrange(id, time, dplyr::desc(evid))
 
 # Regression guard against duplicate id/time/evid combinations that would
-# silently merge across cohorts (see vignette-template notes).
+# silently merge across cohorts.
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```
 
@@ -318,7 +318,7 @@ fig4_events <- fig4_cov |>
   lapply(function(row) {
     bind_rows(
       tibble(id = row$id, time = 0,                   evid = 1L, amt = row$DOSE, cmt = "depot"),
-      tibble(id = row$id, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,         cmt = "Cc")
+      tibble(id = row$id, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,         cmt = "central", dvid = 1L)
     ) |>
       bind_cols(row[, setdiff(names(row), "id"), drop = FALSE]) |>
       relocate(id, time, evid, amt, cmt)
@@ -438,7 +438,7 @@ range the paper analysed; metformin co-administration adds approximately
   fixed to estimates of the previous model" (Retlich et al.,
   J Clin Pharmacol. 2010;50(8):873-885). The numeric values are reported
   in Retlich 2015 Table 4 and are encoded as `fixed()` parameters here.
-  The upstream paper itself is not on disk in the extraction queue.
+  The upstream paper itself was not available when this model was built.
 - **Inter-individual variability only; intra-individual omitted.** The
   paper reports inter-individual variability omega_F (CV 47.4%) and
   intra-individual variability pF (CV 40.0%) on relative bioavailability

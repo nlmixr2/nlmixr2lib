@@ -1,6 +1,11 @@
 Shchelokov_2023_nivolumab_qsp <- function() {
   description <- "QSP. Nivolumab PK linked to single-cell PD-1 receptor occupancy: two-compartment IV PK drives a receptor module with PD-1 synthesis, degradation, two-step bivalent antibody binding and internalization of all bound forms on CD4 and CD8 T cells, and returns the four receptor-occupancy readouts (free-receptor vs bound-receptor assay format, each normalized either to the predose baseline or to total receptor at each time point) that flow-cytometry RO assays report (Shchelokov 2023)"
-  reference <- "Shchelokov D, Demin O Jr. Receptor occupancy assessment and interpretation in terms of quantitative systems pharmacology: nivolumab case study. MAbs. 2023;15(1):e2156317. doi:10.1080/19420862.2022.2156317"
+  reference <- paste(
+    "Shchelokov D, Demin O Jr. Receptor occupancy assessment and",
+    "interpretation in terms of quantitative systems pharmacology: nivolumab",
+    "case study. MAbs. 2023;15(1):2156317. doi:10.1080/19420862.2022.2156317.",
+    sep = " "
+  )
   vignette <- "Shchelokov_2023_nivolumab_qsp"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -20,6 +25,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     "nivo_pd1_cd8",
     "pd1_nivo_pd1_cd8"
   )
+  paper_specific_parameters <- c("sa_cell")
 
   covariateData <- list(
     WT = list(
@@ -132,7 +138,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     # pharmacokinetics"), whose reference weight is 80 kg (Bajaj 2017
     # Table 1 footnote a, Eqs. 7 and 10); Vc = 3.63 L and CL = 9.4 mL/h are
     # that paper's typical values AT 80 kg, so 80 kg is the only weight at
-    # which this model reproduces them. Inherited from the on-disk upstream
+    # which this model reproduces them. Inherited from the upstream
     # source, not from the lead paper.
     ref_wt <- 80 # kg
 

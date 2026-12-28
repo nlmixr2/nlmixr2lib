@@ -75,9 +75,9 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # Structural absorption: Savic 2007 transit-compartment model (non-integer
     # number of transit compartments NN feeding the depot at rate
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
-    lmtt    <- log(1.02)    ; label("Mean transit time MTT (h, on log scale)")                                            # Svensson 2014 Supplementary Table S1a 'MTT = 1.02 h' (RSE 18.6%)
-    lka     <- log(0.0983)  ; label("First-order absorption rate constant ka (1/h, on log scale)")                         # Svensson 2014 Supplementary Table S1a 'KA = 0.0983 1/h' (RSE 11.2%)
-    lnn     <- log(5.77)    ; label("Number of transit compartments NN (unitless, on log scale)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
+    lmtt    <- log(1.02)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1a 'MTT = 1.02 h' (RSE 18.6%)
+    lka     <- log(0.0983)  ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1a 'KA = 0.0983 1/h' (RSE 11.2%)
+    lntr     <- log(5.77)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation).
@@ -102,8 +102,8 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014
     # Supplementary Table S1a footnote b).
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q (Q2/F, CL_M2, Q_M2; unitless)")  # Svensson 2014 Methods (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp (VP2/F, V_M2, VP_M2; unitless)") # Svensson 2014 Methods (fixed)
+    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
+    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances during ritonavir-boosted lopinavir (LPV/r)
@@ -140,15 +140,17 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # See the vignette Assumptions and deviations section for the full
     # list of dropped random effects with the original paper values.
     #
-    # BLOCK(2) on (CL, CL_M2): var_CL = log(1 + 0.392^2) = 0.142111,
-    # var_CL_M2 = log(1 + 0.405^2) = 0.150661,
-    # cov = 0.774 * sqrt(0.142111 * 0.150661) = +0.113304
-    etalcl + etalcl_m2 ~ c(0.142111,
-                            0.113304, 0.150661)  # Svensson 2014 Supplementary Table S1a BSV CL = 39.2% (RSE 18.3%), BSV CLM2 = 40.5% (RSE 20.5%), correlation BSV CL ~ BSV CLM2 = 77.4% (RSE 23.6%)
-    etalvc     ~ 0.201115  # var = log(1 + 0.475^2) = 0.201115 ; Svensson 2014 Supplementary Table S1a BSV V = 47.5% (RSE 18.9%)
-    etalq      ~ 0.019408  # var = log(1 + 0.140^2) = 0.019408 ; Svensson 2014 Supplementary Table S1a BSV Q1 = 14.0% (RSE 30.7%)
-    etalvc_m2  ~ 0.235566  # var = log(1 + 0.520^2) = 0.235566 ; Svensson 2014 Supplementary Table S1a BSV VM2 = 52.0% (RSE 20.6%)
-    etalvp_m2  ~ 0.137692  # var = log(1 + 0.385^2) = 0.137692 ; Svensson 2014 Supplementary Table S1a BSV VP1M2 = 38.5% (RSE 40.5%)
+    # BLOCK(2) on (CL, CL_M2): var = log(1 + CV^2) for each, and
+    # cov = 0.774 * sqrt(var_CL * var_CL_M2) from the printed correlation.
+    etalcl + etalcl_m2 ~ c(
+      log(1 + 0.392^2),
+      0.774 * sqrt(log(1 + 0.392^2) * log(1 + 0.405^2)),
+      log(1 + 0.405^2)
+    )  # Svensson 2014 Supplementary Table S1a BSV CL = 39.2% (RSE 18.3%), BSV CLM2 = 40.5% (RSE 20.5%), correlation BSV CL ~ BSV CLM2 = 77.4% (RSE 23.6%)
+    etalvc     ~ log(1 + 0.475^2)  # Svensson 2014 Supplementary Table S1a BSV V = 47.5% (RSE 18.9%)
+    etalq      ~ log(1 + 0.14^2)  # Svensson 2014 Supplementary Table S1a BSV Q1 = 14.0% (RSE 30.7%)
+    etalvc_m2  ~ log(1 + 0.520^2)  # Svensson 2014 Supplementary Table S1a BSV VM2 = 52.0% (RSE 20.6%)
+    etalvp_m2  ~ log(1 + 0.385^2)  # Svensson 2014 Supplementary Table S1a BSV VP1M2 = 38.5% (RSE 40.5%)
 
     # Residual error. The paper reports proportional residual errors on
     # bedaquiline (17.1% CV) and M2 (14.5% CV) plus a 54.3% cross-output
@@ -158,8 +160,8 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # absorption-phase weighting are dropped here because nlmixr2lib has
     # no idiomatic encoding for either; see vignette Assumptions and
     # deviations for the original paper values.
-    propSd     <- 0.171 ; label("Bedaquiline residual error (proportional SD, fraction)")   # Svensson 2014 Supplementary Table S1a 'Prop error TMC = 17.1%' (RSE 6.9%) (TMC = bedaquiline, formerly TMC207)
-    propSd_m2  <- 0.145 ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2014 Supplementary Table S1a 'Prop error M2 = 14.5%' (RSE 6.7%)
+    propSd     <- 0.171 ; label("Bedaquiline residual error; proportional SD (fraction)")   # Svensson 2014 Supplementary Table S1a 'Prop error TMC = 17.1%' (RSE 6.9%) (TMC = bedaquiline, formerly TMC207)
+    propSd_m2  <- 0.145 ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Supplementary Table S1a 'Prop error M2 = 14.5%' (RSE 6.7%)
   })
 
   model({
@@ -182,7 +184,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq
     vc    <- exp(lvc    + etalvc)    * allv
@@ -206,7 +208,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     #    amount from podo(depot); f(depot) <- 0 suppresses the bolus
     #    contribution so the chain delivers the full dose smoothly
     #    through the transit compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

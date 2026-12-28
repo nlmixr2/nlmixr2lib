@@ -98,7 +98,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
       description = "Body weight",
       units = "kg",
       type = "continuous",
-      notes = "Screened as a candidate covariate on the C-DeltaQTcF model and not retained (p > 0.1; Mukker 2026 Results 3.2.2). Cohort mean (SD) 78.6 (18.0) kg (Table 1). No point estimate is reported anywhere on disk, so the effect cannot be encoded."
+      notes = "Screened as a candidate covariate on the C-DeltaQTcF model and not retained (p > 0.1; Mukker 2026 Results 3.2.2). Cohort mean (SD) 78.6 (18.0) kg (Table 1). No point estimate is reported in the paper or its supplementary files, so the effect cannot be encoded."
     ),
     AGE = list(
       description = "Age",
@@ -167,8 +167,8 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # Garnett linear mixed-effects concentration-QTc model.
     # Mukker 2026 Equation 1 (reproduced from the display-equation
     # image CTS-19-e70496-e001.jpg supplied in the article's
-    # supplementary-file bundle; the trimmed text renders it only as a
-    # 'formula-not-decoded' placeholder):
+    # supplementary-file bundle; the article text carries the equation only
+    # as that image):
     #
     #   DeltaQTcF_ij = (theta0 + eta0_i)
     #                + (theta1 + eta1_i) * C_ij
@@ -188,7 +188,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # Same encoding decision as Darpo_2014_racSotalol_QTcF.R.
 
     slope <- 0.00244
-    label("Concentration-DeltaQTcF slope theta1 (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Mukker 2026 Table 2 'Tuvusertib plasma concentration slope,
     # ms/(ng/mL)' = 0.00244 (95% CI 0.000708, 0.00417). The CI excludes
     # zero, which the authors cite as evidence of assay sensitivity in
@@ -239,7 +239,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # (95% CI -1.69, 0.884).
 
     e_qtc_bl_e0 <- -0.0980
-    label("Effect of centered baseline QTcF on e0 (additive, ms per ms)")
+    label("Effect of centered baseline QTcF on e0; additive (ms/ms)")
     # Mukker 2026 Table 2 'Baseline QTcF, ms' = -0.0980 (95% CI -0.176,
     # -0.0196). Negative: patients whose baseline QTcF is above the
     # cohort mean show a smaller change from that baseline (regression

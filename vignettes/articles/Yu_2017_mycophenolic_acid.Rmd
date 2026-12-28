@@ -372,14 +372,10 @@ evaluations) in the source contributes to a noisier published value.
 
 # Assumptions and deviations
 
-* **Drug-field metadata.** The task metadata gave `drug = "Acta
-  Pharmacologica Sinica"`, which is the journal name. The paper
-  unambiguously names the modeled compound as mycophenolic acid (MPA),
-  the active component released from the prodrug MMF, so the model file
-  is named `Yu_2017_mycophenolic_acid.R` (matching the existing
-  `deWinter_2009_mycophenolic_acid.R` precedent). The correction follows
-  the `extract-literature-model` skill's Phase 1 Step 2 -- correct from
-  the paper when the source is unambiguous.
+* **Model naming.** The paper names the modeled compound as mycophenolic
+  acid (MPA), the active component released from the prodrug MMF, so the
+  model file is named `Yu_2017_mycophenolic_acid.R` (matching the existing
+  `deWinter_2009_mycophenolic_acid.R` precedent).
 
 * **Canonical (CL, Vc, Q, Vp, ka) parameterisation with IIV transfer.**
   The Yu 2017 paper parameterises the structural model in CL/F, V1/F,
@@ -456,7 +452,7 @@ evaluations) in the source contributes to a noisier published value.
   dose). The gap is consistent with Jensen's inequality applied to the
   cohort: AUC_indiv = Dose / CL_indiv with log-normal CL_indiv has
   arithmetic mean approximately (Dose / CL_typ) * exp(omega^2 / 2)
-  where omega^2 = log(1 + 0.342^2) = 0.110, giving a 5.7% upward
+  where omega^2 = log(1 + 0.342^2) = 0.111, giving a 5.7% upward
   correction. The remaining ~10-15% gap reflects the combination of
   individual-vs-typical CL/F variation across the cohort plus rounding
   in the paper's per-record parameter reporting. PKNCA at the typical

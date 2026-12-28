@@ -17,10 +17,10 @@ Chen_2020_imipenem <- function() {
     sep = " "
   )
   reference <- paste(
-    "Chen W, Zhang D, Lian W, Wang X, Du W, Zhang Z, et al.",
-    "Imipenem population pharmacokinetics: therapeutic drug monitoring data",
-    "collected in critically ill patients with or without extracorporeal",
-    "membrane oxygenation.",
+    "Chen W, Zhang D, Lian W, Wang X, Du W, Zhang Z, Guo D, Zhang X, Zhan Q,",
+    "Li P. Imipenem Population Pharmacokinetics: Therapeutic Drug Monitoring",
+    "Data Collected in Critically Ill Patients with or without Extracorporeal",
+    "Membrane Oxygenation.",
     "Antimicrob Agents Chemother. 2020;64(6):e00385-20.",
     "doi:10.1128/AAC.00385-20.",
     "Parameters transcribed from Zhang P, Zhao Y, Zhu J, Yang Y, Liang G,",
@@ -35,8 +35,8 @@ Chen_2020_imipenem <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. verified = FALSE because the primary publication is
-  # not on disk.
+  # biological matrix. verified = FALSE because the primary publication was
+  # not available when this model was built.
   compartmentData <- list(
     central = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = FALSE)
@@ -260,8 +260,8 @@ Chen_2020_imipenem <- function() {
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
     # per parameter without stating the convention, and the column mixes at
     # least three conventions across the review's constituent studies (the
-    # audit against the four already-extracted primaries is in the
-    # vignette's 'Assumptions and deviations' section). Every model
+    # audit against the four primary studies already in the library is in
+    # the vignette's 'Assumptions and deviations' section). Every model
     # transcribed from this review uses the same documented reading: the
     # printed percentage is an apparent CV of a log-normal random effect,
     # so omega^2 = log(1 + CV^2).

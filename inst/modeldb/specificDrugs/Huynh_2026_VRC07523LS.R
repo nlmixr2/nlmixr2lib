@@ -1,12 +1,22 @@
 Huynh_2026_VRC07523LS <- function() {
   description <- "Two-compartment population PK model with zero-order subcutaneous absorption, allometric weight scaling, and binary effects of age (adult vs infant) and repeat dosing for the broadly neutralizing HIV-1 monoclonal antibody VRC07-523LS in healthy adults and HIV-exposed infants (Huynh 2026)."
-  reference <- "Huynh D, Nikanjam M, Cunningham CK, McFarland EJ, Muresan P, Perlowski C, Yin DE, Moye J, Spiegel H, Gama L, Gaudinski M, Capparelli EV. Model-based assessment of VRC07-523LS dosing in infants through population pharmacokinetic-pharmacodynamic modelling in adults and infants. J Antimicrob Chemother. 2026; doi:10.1093/jac/dkaf449"
+  reference <- paste(
+    "Huynh D, Nikanjam M, Cunningham CK, McFarland EJ, Muresan P, Perlowski C,",
+    "Yin DE, Moye J, Spiegel H, Gama L, Gaudinski M, Capparelli EV.",
+    "Model-based assessment of VRC07-523LS dosing in infants through",
+    "population pharmacokinetic -pharmacodynamic modelling in adults and",
+    "infants. J Antimicrob Chemother. 2026;81(2):dkaf449.",
+    "doi:10.1093/jac/dkaf449.",
+    sep = " "
+  )
   vignette <- "Huynh_2026_VRC07523LS"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "VRC07523LS", units = "mg", specimen = "plasma", verified = FALSE),
@@ -34,8 +44,7 @@ Huynh_2026_VRC07523LS <- function() {
       description = "Dose-number indicator: 1 = first dose, 2+ = repeat dose",
       units = "(count)",
       type = "count",
-      reference_category = "1 (first dose)",
-      notes = "Time-varying. Increment at the start of each new dose; supply CYCLE >= 1 at every observation row. Source paper applies a multiplicative factor of 1.49 on Vss (= Vc + Vp) for the second and subsequent doses (Huynh 2026 Table 2; 'V_ss increased by 49% in comparison to the first dose'). Mechanism is hypothesized to involve TMDD or FcRn-binding changes but was not pursued in the paper.",
+      notes = "Time-varying. Increment at the start of each new dose; supply CYCLE >= 1 at every observation row. Source paper applies a multiplicative factor of 1.49 on Vss (= Vc + Vp) for the second and subsequent doses (Huynh 2026 Table 2; 'V_ss increased by 49% in comparison to the first dose'). Mechanism is hypothesized to involve TMDD or FcRn-binding changes but was not pursued in the paper. Reference: 1 (first dose).",
       source_name = "DOSEN (1 = first, >=2 = repeat)"
     )
   )
@@ -65,10 +74,10 @@ Huynh_2026_VRC07523LS <- function() {
     # converted to L/day where the paper reports mL/day or L/h.
     lvc     <- log(1.48);          label("Central volume of distribution Vc for a 70 kg subject (L)")                                # Huynh 2026 Table 2: theta1 (Vc; L/70) = 1.48
     lvp     <- log(2.28);          label("Peripheral volume of distribution Vp for a 70 kg subject (L)")                             # Huynh 2026 Table 2: theta2 (Vp; L/70) = 2.28
-    lcl     <- log(47.76 / 1000);  label("Clearance CL for a 70 kg infant (L/day) - paper reports 47.76 mL/d/70 kg")                 # Huynh 2026 Table 2: theta3 (CL; mL/d/70 kg) = 47.76
-    lq      <- log(0.0243 * 24);   label("Inter-compartmental clearance Q for a 70 kg subject (L/day) - paper reports 0.0243 L/h/70 kg")  # Huynh 2026 Table 2: theta4 (Q; L/h/70 kg) = 0.0243
+    lcl     <- log(47.76 / 1000);  label("Clearance CL for a 70 kg infant; paper reports 47.76 mL/d/70 kg (L/day)")                 # Huynh 2026 Table 2: theta3 (CL; mL/d/70 kg) = 47.76
+    lq      <- log(0.0243 * 24);   label("Inter-compartmental clearance Q for a 70 kg subject; paper reports 0.0243 L/h/70 kg (L/day)")  # Huynh 2026 Table 2: theta4 (Q; L/h/70 kg) = 0.0243
     lfdepot <- log(0.30);          label("SC bioavailability F (fraction)")                                                          # Huynh 2026 Table 2: theta6 (F) = 0.30
-    ldur    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant (day) - paper reports 36 hours")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
+    ldur    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant; paper reports 36 hours (day)")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
 
     # Allometric exponents - shared between CL and Q, and between Vc and Vp.
     e_wt_cl_q  <- fixed(0.85); label("Shared allometric exponent of WT on CL and Q (unitless)")                                              # Huynh 2026 Methods: "CL and Q by weight (WT^0.85)"
@@ -86,15 +95,15 @@ Huynh_2026_VRC07523LS <- function() {
     # Inter-individual variability (Huynh 2026 Table 2 BSV section).
     # Paper reports IIV as percent CV; convert to internal log-scale variance
     # via omega^2 = log(CV^2 + 1).
-    # IIV on Vc + Vp = 35.7% -> omega^2 = log(0.357^2 + 1) = 0.11991. The paper
+    # IIV on Vc + Vp = 35.7% -> omega^2 = log(0.357^2 + 1) = 0.11996. The paper
     # reports a single IIV applied jointly to Vc and Vp (i.e., a single eta in
     # the source NONMEM control stream assigned to both V2 and V3); a single
     # shared eta is added to both lvc and lvp inside model() so the volumes
     # vary proportionally and preserve the Vc:Vp ratio.
-    # IIV on CL = 29.3% -> omega^2 = log(0.293^2 + 1) = 0.08234.
+    # IIV on CL = 29.3% -> omega^2 = log(0.293^2 + 1) = 0.08236.
     # IIV on D1 = 10.0% -> omega^2 = log(0.100^2 + 1) = 0.00995.
-    etalvc  ~ 0.11991  # Huynh 2026 Table 2: IIV on Vc + Vp = 35.7% (CV%); shared between vc and vp
-    etalcl  ~ 0.08234  # Huynh 2026 Table 2: IIV on CL = 29.3% (CV%)
+    etalvc  ~ log(1 + 0.357^2)  # Huynh 2026 Table 2: IIV on Vc + Vp = 35.7% (CV%); shared between vc and vp
+    etalcl  ~ log(1 + 0.293^2)  # Huynh 2026 Table 2: IIV on CL = 29.3% (CV%)
     etaldur ~ 0.00995  # Huynh 2026 Table 2: IIV on D1 = 10.0% (CV%)
 
     # Combined additive + proportional residual error (Huynh 2026 Methods,

@@ -75,9 +75,9 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # Structural absorption: Savic 2007 transit-compartment model (non-integer
     # number of transit compartments NN feeding the depot at rate
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
-    lmtt    <- log(3.37)    ; label("Mean transit time MTT (h, on log scale)")                                            # Svensson 2014 Supplementary Table S1b 'MTT = 3.37 h' (RSE 7.7%)
-    lka     <- log(0.131)   ; label("First-order absorption rate constant ka (1/h, on log scale)")                         # Svensson 2014 Supplementary Table S1b 'KA = 0.131 1/h' (RSE 9.8%)
-    lnn     <- log(4.48)    ; label("Number of transit compartments NN (unitless, on log scale)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
+    lmtt    <- log(3.37)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1b 'MTT = 3.37 h' (RSE 7.7%)
+    lka     <- log(0.131)   ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1b 'KA = 0.131 1/h' (RSE 9.8%)
+    lntr     <- log(4.48)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances are CL/F,
@@ -101,8 +101,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014
     # Supplementary Table S1b footnote b).
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q (Q2/F, CL_M2, Q_M2; unitless)")  # Svensson 2014 Methods (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp (VP2/F, V_M2, VP_M2; unitless)") # Svensson 2014 Methods (fixed)
+    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
+    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances during nevirapine (NVP) co-administration at full
@@ -133,12 +133,12 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # CV (between-occasion variabilities and between-subject
     # variability on bioavailability have no idiomatic encoding in
     # nlmixr2lib). See vignette Assumptions and deviations.
-    etalcl     ~ 0.040039  # var = log(1 + 0.204^2) = 0.040039 ; Svensson 2014 Supplementary Table S1b BSV CL = 20.4% (RSE 18.0%)
-    etalcl_m2  ~ 0.048966  # var = log(1 + 0.226^2) = 0.048966 ; Svensson 2014 Supplementary Table S1b BSV CLM2 = 22.6% (RSE 19.2%)
-    etalvc     ~ 0.625537  # var = log(1 + 0.980^2) = 0.625537 ; Svensson 2014 Supplementary Table S1b BSV V = 98.0% (RSE 35.8%)
-    etalq      ~ 0.030745  # var = log(1 + 0.177^2) = 0.030745 ; Svensson 2014 Supplementary Table S1b BSV Q1 = 17.7% (RSE 20.9%)
-    etalvc_m2  ~ 0.008820  # var = log(1 + 0.0943^2) = 0.008820 ; Svensson 2014 Supplementary Table S1b BSV VM2 = 9.43% (RSE 152%)
-    etalvp_m2  ~ 0.009704  # var = log(1 + 0.0990^2) = 0.009704 ; Svensson 2014 Supplementary Table S1b BSV VP1M2 = 9.90% (RSE 75.8%)
+    etalcl     ~ log(1 + 0.204^2)  # Svensson 2014 Supplementary Table S1b BSV CL = 20.4% (RSE 18.0%)
+    etalcl_m2  ~ log(1 + 0.226^2)  # Svensson 2014 Supplementary Table S1b BSV CLM2 = 22.6% (RSE 19.2%)
+    etalvc     ~ log(1 + 0.980^2)  # Svensson 2014 Supplementary Table S1b BSV V = 98.0% (RSE 35.8%)
+    etalq      ~ log(1 + 0.177^2)  # Svensson 2014 Supplementary Table S1b BSV Q1 = 17.7% (RSE 20.9%)
+    etalvc_m2  ~ log(1 + 0.0943^2)  # Svensson 2014 Supplementary Table S1b BSV VM2 = 9.43% (RSE 152%)
+    etalvp_m2  ~ log(1 + 0.099^2)  # Svensson 2014 Supplementary Table S1b BSV VP1M2 = 9.90% (RSE 75.8%)
 
     # Residual error. The paper reports proportional residual errors on
     # bedaquiline (22.7% CV) and M2 (16.2% CV) plus a 54.2% cross-output
@@ -148,8 +148,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # absorption-phase weighting are dropped here because nlmixr2lib has
     # no idiomatic encoding for either; see vignette Assumptions and
     # deviations for the original paper values.
-    propSd     <- 0.227 ; label("Bedaquiline residual error (proportional SD, fraction)")   # Svensson 2014 Supplementary Table S1b 'Prop error TMC = 22.7%' (RSE 8.4%) (TMC = bedaquiline, formerly TMC207)
-    propSd_m2  <- 0.162 ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2014 Supplementary Table S1b 'Prop error M2 = 16.2%' (RSE 9.0%)
+    propSd     <- 0.227 ; label("Bedaquiline residual error; proportional SD (fraction)")   # Svensson 2014 Supplementary Table S1b 'Prop error TMC = 22.7%' (RSE 8.4%) (TMC = bedaquiline, formerly TMC207)
+    propSd_m2  <- 0.162 ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Supplementary Table S1b 'Prop error M2 = 16.2%' (RSE 9.0%)
   })
 
   model({
@@ -172,7 +172,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq
     vc    <- exp(lvc    + etalvc)    * allv
@@ -189,7 +189,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
     #    Svensson_2014_bedaquiline_lpvr.R sibling (and the upstream
     #    Svensson_2013_bedaquiline.R BDQ + M2 + M3 structure with M3
     #    removed -- C117 did not collect M3 samples).
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

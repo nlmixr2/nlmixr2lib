@@ -24,11 +24,10 @@ TerHeine_2018_everolimus <- function() {
     "targets."
   )
   reference <- paste(
-    "ter Heine R, van Erp NP, Guchelaar HJ, de Fijter JW, Reinders MEJ,",
-    "van Herpen CM, Burger DM, Moes DJAR.",
-    "A pharmacological rationale for improved everolimus dosing in",
-    "oncology and transplant patients.",
-    "Br J Clin Pharmacol. 2018;84(9):1575-1586.",
+    "ter Heine R, van Erp NP, Guchelaar HJ, de Fijter JW, Reinders MEJ, van",
+    "Herpen CM, Burger DM, Moes DJAR. A pharmacological rationale for improved",
+    "everolimus dosing in oncology and transplant patients. Br J Clin",
+    "Pharmacol. 2018;84(7):1575-1586.",
     "doi:10.1111/bcp.13591.",
     sep = " "
   )
@@ -79,7 +78,7 @@ TerHeine_2018_everolimus <- function() {
         "liver model and the whole-blood-to-plasma back-conversion in the",
         "vignette."
       ),
-      units = "fraction (0 - 1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -91,7 +90,8 @@ TerHeine_2018_everolimus <- function() {
         "assayed whole-blood concentrations (Methods 'Structural model",
         "development', binding equation; Bmax = 0.964 mg/L, Kd = 0.0920",
         "mg/L, Kns = 0.153). Cohort range 0.28 - 0.50 (Table 1; transplant",
-        "median 0.36, cancer median 0.38)."
+        "median 0.36, cancer median 0.38).",
+        "Units: 0 - 1."
       ),
       source_name = "Ht (fraction)"
     ),
@@ -196,7 +196,7 @@ TerHeine_2018_everolimus <- function() {
     lq <- log(85.7)
     label("Apparent inter-compartmental clearance Q at FFM = 57.2 kg (L/h)")
     # Table 2 Final: Q = 85.7 L/h (95% CI 80.3 - 91.5)
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at FFM = 57.2 kg (L/h)")
     # Table 2 Final: QH = 90 L/h (FIXED; Methods 'Structural model development')
 
@@ -272,7 +272,7 @@ TerHeine_2018_everolimus <- function() {
     vc <- exp(lvc + etalvc) * (FFM / 57.2)^e_ffm_volume
     vp <- exp(lvp) * (FFM / 57.2)^e_ffm_volume
     q  <- exp(lq) * (FFM / 57.2)^e_ffm_flow
-    qh <- exp(lqh) * (FFM / 57.2)^e_ffm_flow
+    q_liver <- exp(lq_liver) * (FFM / 57.2)^e_ffm_flow
     fu <- exp(lfu)
 
     # Transit-compartment rate constant (Methods Equation 2). The
@@ -286,7 +286,7 @@ TerHeine_2018_everolimus <- function() {
     #   EH  = fu * CLint / (QHP + fu * CLint)   hepatic extraction
     #   CLH = QHP * EH                          systemic plasma CL
     #   F   = 1 - EH                            oral bioavailability
-    qhp <- qh * (1 - HCT)
+    qhp <- q_liver * (1 - HCT)
     eh  <- fu * cl_int / (qhp + fu * cl_int)
     cl_h <- qhp * eh
     fdepot <- 1 - eh

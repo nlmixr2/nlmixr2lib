@@ -203,7 +203,7 @@ Wilkins_2011_isoniazid <- function() {
     # Bioavailability anchor. Oral-only data: absolute F is not
     # identifiable; the typical value is fixed at 1.0 and IIV on F
     # is propagated through etalfdepot below.
-    lfdepot <- fixed(log(1)); label("Relative bioavailability anchor (F)")
+    lfdepot <- fixed(log(1)); label("Relative bioavailability anchor; F (unitless)")
 
     # ============================================================
     # Allometric scaling (fixed at the Anderson & Holford 2008
@@ -231,7 +231,7 @@ Wilkins_2011_isoniazid <- function() {
     # the power form below so the reference category MIX_FAST_ELIM
     # = 0 matches the slow-eliminator typical value entered as lcl.
     # ============================================================
-    e_mix_fast_elim_cl <- log(21.6 / 9.70); label("Power-form effect of MIX_FAST_ELIM on CL/F (log fast/slow ratio, unitless)")  # Wilkins 2011 Table 2 rows "Typical apparent clearance, fast eliminators" (21.6) and "Typical apparent clearance, slow eliminators" (9.70)
+    e_mix_fast_elim_cl <- log(21.6 / 9.70); label("Power-form effect of MIX_FAST_ELIM on CL/F; log fast/slow ratio (unitless)")  # Wilkins 2011 Table 2 rows "Typical apparent clearance, fast eliminators" (21.6) and "Typical apparent clearance, slow eliminators" (9.70)
     e_hiv_pos_cl       <- -0.174;            label("Linear fractional effect of HIV_POS on CL/F (unitless)")                       # Wilkins 2011 Table 2 row "Linear effect of positive HIV status on CL/F (theta_CL,HIV)" = -0.174 (RSE 22.2 %)
 
     # ============================================================

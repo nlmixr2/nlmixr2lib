@@ -22,6 +22,14 @@ Cirincione_2017_exenatide_er <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "lf2",
+    "lktr1",
+    "lktr2",
+    "lntr1",
+    "lntr2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "exenatide er", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "exenatide er", units = "ug", specimen = "plasma", verified = FALSE),
@@ -77,13 +85,13 @@ Cirincione_2017_exenatide_er <- function() {
     # Estimated absorption parameters (Combined single- and multiple-dose model, Table II right block)
     lka     <- log(3.85);    label("First-order absorption rate constant (1/day)")                              # Table II combined: ka = 3.85 /day (RSE 11.2%)
     lktr1   <- log(0.105);   label("Transit-chain 1 first-order rate constant (1/day)")                         # Table II combined: ktr1 = 0.105 /day (RSE 9.50%)
-    lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (dimensionless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
+    lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (unitless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
     lktr2   <- log(0.591);   label("Transit-chain 2 first-order rate constant (1/day)")                         # Table II combined: ktr2 = 0.591 /day (RSE 17.9%)
-    lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (dimensionless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
+    lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
     lf1     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
     lf2     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
-    lfrelSD <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
-    lfrelMD <- log(0.155);   label("Relative bioavailability vs IR formulation, multi-dose study (fraction)")    # Table II combined: f_rel(MD study) = 15.5% (RSE 5.93%)
+    lfrel_sd <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
+    lfrel_md <- log(0.155);   label("Relative bioavailability vs IR formulation, multi-dose study (fraction)")    # Table II combined: f_rel(MD study) = 15.5% (RSE 5.93%)
 
     # Disposition parameters (fixed in the ER analysis from the IR Cirincione 2017 BJCP companion model;
     # see modellib('Cirincione_2017_exenatide')). ER values in day units = IR values in hour units * 24.
@@ -98,14 +106,14 @@ Cirincione_2017_exenatide_er <- function() {
 
     # Inter-individual variability (combined model). Paper reports CV% on log-normal IIV;
     # nlmixr2 variance = log(1 + CV^2).
-    etalka     ~ 0.2551  # ka IIV 53.9% (RSE 37.6%); log(1 + 0.539^2) = 0.2551 -- Table II combined right
+    etalka     ~ log(1 + 0.539^2)  # ka IIV 53.9% (RSE 37.6%) -- Table II combined right
     etalktr2   ~ 0.0292  # ktr2 IIV 17.2% (RSE 20.9%); log(1 + 0.172^2) = 0.0292 -- Table II combined right
-    etalf1     ~ 0.3677  # f1 IIV 66.7% (RSE 23.4%); log(1 + 0.667^2) = 0.3677 -- Table II combined right
-    etalfrelSD ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
+    etalf1     ~ log(1 + 0.667^2)  # f1 IIV 66.7% (RSE 23.4%) -- Table II combined right
+    etalfrel_sd ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
 
     # Residual error -- log-normal on the observation, study-specific magnitude (Table II combined right).
-    expSdSD <- 0.684; label("Log-scale residual SD, single-dose study (Cirincione 2017 RV SD Study)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
-    expSdMD <- 0.376; label("Log-scale residual SD, multi-dose study (Cirincione 2017 RV MD Study)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
+    expSd_sd <- 0.684; label("Log-scale residual SD, single-dose study; Cirincione 2017 RV SD Study (unitless)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
+    expSd_md <- 0.376; label("Log-scale residual SD, multi-dose study; Cirincione 2017 RV MD Study (unitless)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
   })
 
   model({
@@ -122,8 +130,8 @@ Cirincione_2017_exenatide_er <- function() {
     f3     <- 1 - f1 - f2
 
     # Study-specific relative bioavailability (single-dose study vs multi-dose study)
-    frelSD <- exp(lfrelSD + etalfrelSD)
-    frelMD <- exp(lfrelMD)
+    frelSD <- exp(lfrel_sd + etalfrel_sd)
+    frelMD <- exp(lfrel_md)
     frel   <- frelMD * STUDY_MD + frelSD * (1 - STUDY_MD)
 
     # Disposition parameters (fixed-from-IR with the published covariate effects on CL and Vc)
@@ -185,7 +193,7 @@ Cirincione_2017_exenatide_er <- function() {
     Cc <- (central / vc) * 1000
 
     # Residual error: log-normal observation, study-specific SD via STUDY_MD switch
-    expSd <- expSdMD * STUDY_MD + expSdSD * (1 - STUDY_MD)
+    expSd <- expSd_md * STUDY_MD + expSd_sd * (1 - STUDY_MD)
     Cc ~ lnorm(expSd)
   })
 }

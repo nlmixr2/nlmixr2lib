@@ -97,10 +97,10 @@ The table below collects them in one place.
 | `etalka`             | omega^2 = 0.39878           | Table 1 row "KA ISV %" (70% -> log(1+0.70^2))              |
 | `etaltlag`           | omega^2 = 12.41             | Table 1 row "TLAG ISV %" (49,498% -> log(1+494.98^2))      |
 | `etalvc_dfur` FIXED  | omega^2 = 0.08618           | Table 1 row "V1 ISV %" (30% FIXED -> log(1+0.30^2))        |
-| `etalcl_dfur`        | omega^2 = 0.05598           | Table 1 row "CL1 ISV %" (24% -> log(1+0.24^2))             |
-| `etalcl_5fu`         | omega^2 = 0.10336           | Table 1 row "CL2 ISV %" (33% -> log(1+0.33^2))             |
-| `etalvc_fbal`        | omega^2 = 0.06537           | Table 1 row "V3 ISV %" (26% -> log(1+0.26^2))              |
-| `etalcl_fbal`        | omega^2 = 0.09751           | Table 1 row "CL3 ISV %" (32% -> log(1+0.32^2))             |
+| `etalcl_dfur`        | omega^2 = 0.05600           | Table 1 row "CL1 ISV %" (24% -> log(1+0.24^2))             |
+| `etalcl_5fu`         | omega^2 = 0.10337           | Table 1 row "CL2 ISV %" (33% -> log(1+0.33^2))             |
+| `etalvc_fbal`        | omega^2 = 0.06541           | Table 1 row "V3 ISV %" (26% -> log(1+0.26^2))              |
+| `etalcl_fbal`        | omega^2 = 0.09749           | Table 1 row "CL3 ISV %" (32% -> log(1+0.32^2))             |
 | `propSd_dfur`        | 0.39                        | Table 1 row "Res. Error 5'-DFUR" (39% extensive)           |
 | `propSd_5fu`         | 0.58                        | Table 1 row "Res. Error 5-FU" (58% extensive)              |
 | `propSd_fbal`        | 0.34                        | Table 1 row "Res. Error FBAL" (34% extensive)              |
@@ -142,10 +142,15 @@ subj <- subj |> dplyr::mutate(dose_mg = round(1250 * BSA, 1))
 
 obs_times <- seq(0.05, 24, by = 0.25)
 
+# Three declared endpoints (Cc_dfur, Cc_5fu, Cc_fbal): observation rows name the
+# ODE state `central_dfur` and select Cc_dfur with dvid = 1 (et() does not
+# carry dvid, so it is set on the data-frame form). All three come back as
+# columns on every row.
 make_one_subject <- function(row) {
   ev <- rxode2::et(amt = row$dose_mg, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc_dfur")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central_dfur")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
   ev$id   <- row$id
   ev$ALP  <- row$ALP
   ev$CRCL <- row$CRCL
@@ -182,8 +187,9 @@ single typical-value patient at the centering covariate values.
 mod_typ <- mod |> rxode2::zeroRe()
 events_typ <- {
   ev <- rxode2::et(amt = 1250 * 1.73, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc_dfur")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central_dfur")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
   ev$id   <- 1L
   ev$ALP  <- 100
   ev$CRCL <- 80
@@ -275,8 +281,9 @@ exponents and compare against the paper's percentages.
 # in the model file: ALP = 100, CRCL = 80, BSA = 1.73.
 make_scenario <- function(label, ALP, CRCL, BSA) {
   ev <- rxode2::et(amt = 1250 * 1.73, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc_dfur")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central_dfur")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
   ev$id   <- 1L
   ev$ALP  <- ALP
   ev$CRCL <- CRCL
@@ -299,8 +306,9 @@ if (!requireNamespace("pracma", quietly = TRUE)) {
 # Re-implement using the fallback uniformly.
 make_scenario <- function(label, ALP, CRCL, BSA) {
   ev <- rxode2::et(amt = 1250 * 1.73, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc_dfur")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central_dfur")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
   ev$id   <- 1L
   ev$ALP  <- ALP
   ev$CRCL <- CRCL
@@ -485,8 +493,8 @@ knitr::kable(
 - **Covariate centering values are not paper-derived.** Blesch 2003 does
   not tabulate the population's baseline medians for ALP, CRCL, or BSA
   (those numeric distributions live in the cited Phase III source
-  publications, Hoff 2001 [10] and Van Cutsem 2001 [11], which are not
-  on disk for this extraction). The model file declares ALP = 100 U/L,
+  publications, Hoff 2001 [10] and Van Cutsem 2001 [11], which were not
+  available when this model was built). The model file declares ALP = 100 U/L,
   CRCL = 80 mL/min/1.73 m^2, BSA = 1.73 m^2 as the centering values
   applied in the multiplicative power covariate effects on CL2/F, CL3/F,
   and V3/F. These are clinically reasonable medians for an
@@ -553,7 +561,7 @@ knitr::kable(
   PBPK model (GI, blood, liver, tumour, non-eliminating tissues) for
   capecitabine + the three downstream-of-5'-DFCR metabolites. The PBPK
   parameter values are referenced from Tsukamoto et al. 2001 [reference
-  30 in Blesch 2003] which is not on disk for this extraction, and the
+  30 in Blesch 2003] which was not available when this model was built, and the
   PBPK section of Blesch 2003 itself reports parameter values only in
   narrative form rather than in a tabulated form suitable for
   extraction. Only the popPK model "CAP7440" (Table 1) is implemented

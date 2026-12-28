@@ -142,7 +142,7 @@ make_aed_cohort <- function(n, aed_name, pb, cbz, vpa, id_offset = 0L) {
     mutate(amt = amt_per_dose)
   obs_grid <- seq((n_doses - 1) * tau + 0.25, n_doses * tau, by = 0.5)
   obs <- tidyr::crossing(id = base$id, time = obs_grid) |>
-    mutate(evid = 0L, cmt = "Cc", amt = NA_real_) |>
+    mutate(evid = 0L, cmt = "central", amt = NA_real_) |>
     left_join(base, by = "id")
   bind_rows(doses, obs) |>
     arrange(id, time, desc(evid))
@@ -411,10 +411,10 @@ sampling noise.
   vignette's no-AED simulation reproduces only the paediatric Css range
   in the same patients; the adult reference range is not re-simulated
   here.
-- **Errata.** No erratum or corrigendum to Schoemaker 2017 was located on
-  disk for this extraction. A search of PubMed and the Springer
+- **Errata.** No erratum or corrigendum to Schoemaker 2017 was available
+  when this model was built. A search of PubMed and the Springer
   corrections feed for `"Schoemaker" + "brivaracetam" + 2017 + erratum`
-  returned no hits; operators should reconfirm against the journal's
+  returned no hits; the maintainers should reconfirm against the journal's
   corrections listing if a re-extraction is undertaken.
 - **Population race / ethnicity.** Race and ethnicity were tested as
   covariates and found not to be significant (no effect retained).

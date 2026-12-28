@@ -89,14 +89,14 @@ Knights_2015_aripiprazole <- function() {
     # The CYP2D6_PM and SEXF covariates enter as proportional shifts on
     # the linear-scale typical value: TVCL *= (1 + e_2d6pm_cl * CYP2D6_PM);
     # TVQ *= (1 + e_sexf_q * SEXF); TVVP *= (1 + e_sexf_vp * SEXF).
-    e_wt_vp     <- 4.07     ; label("WT linear-deviation slope on Vp/F (L/kg; gated by WT < 115 kg, centred at 74.19 kg)")    # Knights 2015 Figure 1B WT_VP = 4.07; supplement $THETA(6)
-    e_age_vp    <- 0.915    ; label("AGE linear-deviation slope on Vp/F (L/year; centred at 32 years; always applied)")      # Knights 2015 Figure 1B AGE_VP = 0.915; supplement $THETA(7)
-    e_wt_cl     <- 0.0251   ; label("WT linear-deviation slope on CL/F (L/h/kg; gated by WT < 115 kg, centred at 74.19 kg)") # Knights 2015 Eq. 2 WT coefficient 0.0251; Figure 1B WT_CL = 0.025 (Eq. 2 carries the more precise value); supplement $THETA(8)
-    e_wt_q      <- 0.425    ; label("WT linear-deviation slope on Q/F (L/h/kg; gated by WT < 115 kg, centred at 74.19 kg)")  # Knights 2015 Figure 1B WT_Q = 0.425; supplement $THETA(9)
-    e_age_cl    <- -0.0167  ; label("AGE linear-deviation slope on CL/F (L/h/year; centred at 32 years; always applied)")    # Knights 2015 Eq. 2 AGE coefficient -0.0167; Figure 1B AGE_CL = -0.017 (Eq. 2 carries the more precise value); supplement $THETA(10)
-    e_2d6pm_cl  <- -0.478   ; label("CYP2D6 poor-metabolizer proportional shift on CL/F (fraction; -0.478 = 47.8% lower CL/F in PMs)") # Knights 2015 Eq. 2 and Figure 1B 2D6PM_CL = -0.478 (fold-decrease); supplement $THETA(11)
-    e_sexf_q    <- 0.543    ; label("Female-sex proportional shift on Q/F (fraction; +0.543 = 54.3% higher Q/F in females)")  # Knights 2015 Figure 1B SEXF_Q = 0.543; supplement $THETA(12)
-    e_sexf_vp   <- 0.341    ; label("Female-sex proportional shift on Vp/F (fraction; +0.341 = 34.1% higher Vp/F in females)") # Knights 2015 Figure 1B SEXF_VP = 0.341; supplement $THETA(13)
+    e_wt_vp     <- 4.07     ; label("WT linear-deviation slope on Vp/F; gated by WT < 115 kg, centred at 74.19 kg (L/kg)")    # Knights 2015 Figure 1B WT_VP = 4.07; supplement $THETA(6)
+    e_age_vp    <- 0.915    ; label("AGE linear-deviation slope on Vp/F; centred at 32 years; always applied (L/year)")      # Knights 2015 Figure 1B AGE_VP = 0.915; supplement $THETA(7)
+    e_wt_cl     <- 0.0251   ; label("WT linear-deviation slope on CL/F; gated by WT < 115 kg, centred at 74.19 kg (L/h/kg)") # Knights 2015 Eq. 2 WT coefficient 0.0251; Figure 1B WT_CL = 0.025 (Eq. 2 carries the more precise value); supplement $THETA(8)
+    e_wt_q      <- 0.425    ; label("WT linear-deviation slope on Q/F; gated by WT < 115 kg, centred at 74.19 kg (L/h/kg)")  # Knights 2015 Figure 1B WT_Q = 0.425; supplement $THETA(9)
+    e_age_cl    <- -0.0167  ; label("AGE linear-deviation slope on CL/F; centred at 32 years; always applied (L/h/year)")    # Knights 2015 Eq. 2 AGE coefficient -0.0167; Figure 1B AGE_CL = -0.017 (Eq. 2 carries the more precise value); supplement $THETA(10)
+    e_2d6pm_cl  <- -0.478   ; label("CYP2D6 poor-metabolizer proportional shift on CL/F; 0.478 = 47.8% lower CL/F in PMs (fraction)") # Knights 2015 Eq. 2 and Figure 1B 2D6PM_CL = -0.478 (fold-decrease); supplement $THETA(11)
+    e_sexf_q    <- 0.543    ; label("Female-sex proportional shift on Q/F; +0.543 = 54.3% higher Q/F in females (fraction)")  # Knights 2015 Figure 1B SEXF_Q = 0.543; supplement $THETA(12)
+    e_sexf_vp   <- 0.341    ; label("Female-sex proportional shift on Vp/F; +0.341 = 34.1% higher Vp/F in females (fraction)") # Knights 2015 Figure 1B SEXF_VP = 0.341; supplement $THETA(13)
 
     # Inter-individual variability -- Knights 2015 Figure 1B 'ETA VARIANCE'
     # row reports omega^2 on the internal log scale directly; the 'THETA

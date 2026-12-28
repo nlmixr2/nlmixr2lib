@@ -63,7 +63,7 @@ Zhang_2025_dupilumab_fev1 <- function() {
     ),
     NEXAC12M = list(
       description = "Number of severe asthma exacerbations in the 12 months before study entry",
-      units = "count",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -292,8 +292,8 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # Placebo effect. Pmax carries a NORMAL (additive) inter-individual random
     # effect in the source control stream -- PMAX = TVPMAX + ETA(2) -- so it is
     # kept on the natural scale rather than log-transformed.
-    plbmax <- 0.172;         label("Maximum placebo effect on FEV1 (L)")                         # Zhang 2025 Table 3, "Typical value of Pmax (theta2, L)" = 0.172
-    lkplb  <- log(0.0322);   label("First-order rate constant of placebo onset (1/day)")         # Zhang 2025 Table 3, "Typical value of Kplb (theta3, 1/day)" = 0.0322
+    pmax <- 0.172;         label("Maximum placebo effect on FEV1 (L)")                         # Zhang 2025 Table 3, "Typical value of Pmax (theta2, L)" = 0.172
+    lkplacebo  <- log(0.0322);   label("First-order rate constant of placebo onset (1/day)")         # Zhang 2025 Table 3, "Typical value of Kplb (theta3, 1/day)" = 0.0322
 
     # Dupilumab direct-response Emax effect.
     lemax <- log(0.104);  label("Maximum dupilumab treatment effect on FEV1 (L)")                # Zhang 2025 Table 3, "Typical value of Emax (theta5, L)" = 0.104
@@ -314,8 +314,8 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # round-trips exactly under that convention (e.g. sqrt(0.0588) = 0.242 -> 24.2%),
     # which confirms the tabulated numbers are variances, not SDs.
     etalrbase ~ 0.0588   # Zhang 2025 Table 3: baseline FEV1 IIV omega^2 (reported 24.2%, shrinkage 5.48%); lognormal, BASE = TVBASE * EXP(ETA(1))
-    etaplbmax ~ 0.0924   # Zhang 2025 Table 3: Pmax IIV omega^2 in L^2 (reported 30.4%, shrinkage 8.49%); ADDITIVE eta, PMAX = TVPMAX + ETA(2)
-    etalkplb  ~ 1.64     # Zhang 2025 Table 3: Kplb IIV omega^2 (reported 128%, shrinkage 48.7%); lognormal
+    etapmax ~ 0.0924   # Zhang 2025 Table 3: Pmax IIV omega^2 in L^2 (reported 30.4%, shrinkage 8.49%); ADDITIVE eta, PMAX = TVPMAX + ETA(2)
+    etalkplacebo  ~ 1.64     # Zhang 2025 Table 3: Kplb IIV omega^2 (reported 128%, shrinkage 48.7%); lognormal
     etalec50  ~ 3.72     # Zhang 2025 Table 3: EC50 IIV omega^2 (reported 193%, shrinkage 80.3%); lognormal
     etalemax  ~ 0.710    # Zhang 2025 Table 3: Emax IIV omega^2 (reported 84.3%, shrinkage 52.2%); lognormal
 
@@ -378,9 +378,9 @@ Zhang_2025_dupilumab_fev1 <- function() {
              exp(etalrbase)
 
     # Placebo effect (Zhang 2025 Equation 2). Pmax uses an additive eta.
-    plbmaxi <- plbmax + etaplbmax
-    kplb <- exp(lkplb + etalkplb)
-    plbeff <- plbmaxi * (1 - exp(-kplb * t))
+    plbmaxi <- pmax + etapmax
+    kplacebo <- exp(lkplacebo + etalkplacebo)
+    plbeff <- plbmaxi * (1 - exp(-kplacebo * t))
 
     # Dupilumab direct-response Emax effect (Zhang 2025 Equations 1 and 12).
     # With no dupilumab dosing Cc is 0 and drugeff is 0, which reproduces the

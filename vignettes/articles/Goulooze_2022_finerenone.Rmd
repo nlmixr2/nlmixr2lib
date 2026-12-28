@@ -79,7 +79,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Final estimate | Source location (Goulooze 2022) |
 |-------------------|----------------|---------------------------------|
 | `lcl` (fixed)     | log(28.0)      | Fig 5 caption: "typical finerenone clearance of 28.0 L/h" (upstream van den Berg 2022 popPK) |
-| `lbaseK`          | log(4.50)      | Table 1 `theta_pop,BSL` = 4.50 mmol/L (RSE 0.140%) |
+| `lbasek`          | log(4.50)      | Table 1 `theta_pop,BSL` = 4.50 mmol/L (RSE 0.140%) |
 | `lkin`            | log(0.00981)   | Table 1 `theta_pop,Kin` = 0.00981 mmol/L/h (RSE 14.2%) |
 | `lemax`           | log(0.0905)    | Table 1 `theta_pop,EMAX` = 0.0905 (RSE 16.2%) |
 | `lec50`           | log(0.512)     | Table 1 `theta_pop,EC50` = 0.512 mg*h/L (RSE 33.3%) |
@@ -94,10 +94,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `e_sexf_emax`     | -0.143         | Table 1 `theta_SEX,EMAX`  = -0.143 (RSE 20.1%) |
 | `e_uacr_tslope`   | 1.14e-3 g/mg   | Table 1 `theta_UACR,TSLOPE` (RSE 19.6%) |
 | `e_baseK_tslope`  | 1.60 L/mmol    | Table 1 `theta_BSL,TSLOPE` (RSE 10.8%) |
-| `bxpar_baseK`     | -1.61          | Table 1 `theta_boxcox,IIV,BSL` (RSE 17.4%) |
-| `etalbaseK` (var) | 0.00717        | Table 1 `omega^2` exponential BSL (RSE 2.43%) |
+| `bxpar_basek`     | -1.61          | Table 1 `theta_boxcox,IIV,BSL` (RSE 17.4%) |
+| `etalbasek` (var) | 0.00717        | Table 1 `omega^2` exponential BSL (RSE 2.43%) |
 | `etalemax` (var)  | 1.49           | Table 1 `omega^2` proportional Emax (RSE 10.2%) |
-| `cov(etalbaseK, etalemax)` | -0.0385 | Table 1 `omega^2` covariance BSL/Emax (RSE 10.8%) |
+| `cov(etalbasek, etalemax)` | -0.0385 | Table 1 `omega^2` covariance BSL/Emax (RSE 10.8%) |
 | `propSd`          | sqrt(0.00447)  | Table 1 `sigma^2` = 0.00447 (RSE 0.986%); paper df = 6.60 (RSE 1.81%) |
 | Structural ODE    | n/a            | Supplement final-model `$DES`: `dA1/dt = Kin - Kout*(1-EFF)*(1-TEFF)*A1` |
 | AUCss formula     | n/a            | Supplement final-model `$DES`: `AUC = F1 * DOSE / CL` |
@@ -362,7 +362,7 @@ The Box-Cox shape parameter bxpar = -1.61 produces a slightly right-skewed basel
 
 # Assumptions and deviations (Errata)
 
-1. **Upstream PK reduced to a single scalar.** Goulooze 2022 reuses the FIDELIO-DKD popPK model (van den Berg 2022) only to derive AUC$_{\text{ss}} = F_1 \cdot \text{DOSE} \,/\, \text{CL}$ at the current dose level; full absorption / disposition profiles "were also evaluated but did not improve the data description and were clearly computationally inferior" (Goulooze 2022 Sect. 2.2). The packaged model accordingly does not include a PK ODE; the depot compartment is a virtual dose receiver only, and AUC$_{\text{ss}}$ is reconstructed inside `model()` as `podo(depot) / cl`. The typical $\text{CL}/F$ = 28.0 L/h is quoted from Goulooze 2022 Figure 5 caption; the implicit $F_1$ is absorbed into the apparent clearance ($F_1$ = 1 in the AUC$_{\text{ss}}$ expression). The upstream popPK paper (van den Berg 2022) is not on disk; only Goulooze's stated typical $\text{CL}$ is reproduced.
+1. **Upstream PK reduced to a single scalar.** Goulooze 2022 reuses the FIDELIO-DKD popPK model (van den Berg 2022) only to derive AUC$_{\text{ss}} = F_1 \cdot \text{DOSE} \,/\, \text{CL}$ at the current dose level; full absorption / disposition profiles "were also evaluated but did not improve the data description and were clearly computationally inferior" (Goulooze 2022 Sect. 2.2). The packaged model accordingly does not include a PK ODE; the depot compartment is a virtual dose receiver only, and AUC$_{\text{ss}}$ is reconstructed inside `model()` as `podo(depot) / cl`. The typical $\text{CL}/F$ = 28.0 L/h is quoted from Goulooze 2022 Figure 5 caption; the implicit $F_1$ is absorbed into the apparent clearance ($F_1$ = 1 in the AUC$_{\text{ss}}$ expression). The upstream popPK paper (van den Berg 2022) was not available when this model was built; only Goulooze's stated typical $\text{CL}$ is reproduced.
 
 2. **Step-function exposure model -- titration encoding.** Because the exposure metric is $\text{DOSE} / \text{CL}$ rather than a time-varying concentration, a downstream simulation that mimics the FIDELIO-DKD titration algorithm must send an explicit `amt = 0` dose event to the depot at each interruption, then the new (10 mg or 20 mg) amount at restart / uptitration. `podo(depot)` carries the most-recent depot dose forever otherwise. The supplement reproduces the full NONMEM titration logic; a future extension can ship a helper to translate FIDELIO-DKD-like serum-K-guided titration into the depot dose stream.
 
@@ -376,8 +376,8 @@ The Box-Cox shape parameter bxpar = -1.61 produces a slightly right-skewed basel
 
 7. **Drug-titration paradox not reproduced inside the package.** Reproducing the FIDELIO-DKD apparent inverse dose-response (Goulooze 2022 Figure 5(b)) requires the full simulated titration algorithm from the supplement: dynamic local-lab observations, uptitration rules, safety-visit triggers, and the `NO20UP` blocking probability table (supplement Table S1). The packaged model exposes the underlying PD structure that the supplement's titration algorithm calls into; reproducing Figure 5(b) is a downstream stochastic-simulation use case rather than part of this validation vignette.
 
-8. **UACR canonical added in this PR.** `UACR` (urine albumin-to-creatinine ratio) is a renal-damage biomarker (KDIGO CKD staging) and is registered as a new canonical entry in `inst/references/covariate-columns.md` alongside this model. It is paired with the function-marker `CRCL` (which here carries CKD-EPI eGFR) in the FIDELIO-DKD covariate set.
+8. **UACR canonical added alongside this model.** `UACR` (urine albumin-to-creatinine ratio) is a renal-damage biomarker (KDIGO CKD staging) and is registered as a new canonical entry in `inst/references/covariate-columns.md` alongside this model. It is paired with the function-marker `CRCL` (which here carries CKD-EPI eGFR) in the FIDELIO-DKD covariate set.
 
 9. **New canonical reuse.** `ON_TREATMENT` (per-subject active-arm indicator, source TREA < 3) re-uses the existing canonical established by the Lee 2011 Parkinson's-progression model; `RACE_JAPANESE` re-uses the existing canonical established by other multi-regional models; `CRCL` re-uses the canonical that accepts CKD-EPI eGFR (per the entry's source aliases).
 
-10. **Validation by analytical reproduction, not PKNCA.** Standard popPK validation against PKNCA Cmax / AUC / half-life does not apply to a serum-K turnover PD model with no exposure compartment. Validation here is by exact algebraic reproduction of the paper's published 3.86% and 5.56% Section 3.2 anchors at 10 mg and 20 mg, the steady-state hold at baseline K = 4.50, and visual reproduction of the Figure 5(a) intrinsic dose-response. The endogenous-model validation pattern (steady-state hold, Figure replication, dimensional analysis) follows the SKILL.md `endogenous-validation.md` reference.
+10. **Validation by analytical reproduction, not PKNCA.** Standard popPK validation against PKNCA Cmax / AUC / half-life does not apply to a serum-K turnover PD model with no exposure compartment. Validation here is by exact algebraic reproduction of the paper's published 3.86% and 5.56% Section 3.2 anchors at 10 mg and 20 mg, the steady-state hold at baseline K = 4.50, and visual reproduction of the Figure 5(a) intrinsic dose-response. This follows the package's validation pattern for endogenous-substance models (steady-state hold, Figure replication, dimensional analysis).

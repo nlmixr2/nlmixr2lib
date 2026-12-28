@@ -1,6 +1,13 @@
 Kuchimanchi_2018_evolocumab <- function() {
   description <- "One-compartment population PK model for evolocumab with first-order SC absorption and parallel linear plus Michaelis-Menten (target-mediated) elimination from the central compartment, in healthy adults and patients with hypercholesterolemia (Kuchimanchi 2018)"
-  reference <- "Kuchimanchi M, Monine M, Kandadi Muralidharan K, Woodhead JL, Horner TJ. Population pharmacokinetics and exposure-response modeling and simulation for evolocumab in healthy volunteers and patients with hypercholesterolemia. J Pharmacokinet Pharmacodyn. 2019;46(2):133-148. doi:10.1007/s10928-018-9592-y"
+  reference <- paste(
+    "Kuchimanchi M, Grover A, Emery MG, Somaratne R, Wasserman SM, Gibbs JP,",
+    "Doshi S. Population pharmacokinetics and exposure-response modeling and",
+    "simulation for evolocumab in healthy volunteers and patients with",
+    "hypercholesterolemia. J Pharmacokinet Pharmacodyn. 2018;45(3):505-522.",
+    "doi:10.1007/s10928-018-9592-y.",
+    sep = " "
+  )
   vignette <- "Kuchimanchi_2018_evolocumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -87,13 +94,13 @@ Kuchimanchi_2018_evolocumab <- function() {
     lka     <- fixed(log(0.319)); label("Absorption rate constant ka (1/day)")                       # Table 3: ka = 0.319 day^-1 (FIXED from phase 1a dense-data modeling)
     lcl     <- log(0.105);        label("Linear clearance CL for an 84 kg reference patient (L/day)") # Table 3: CL = 0.105 L/day (updated phase 3 popPK model)
     lvc     <- log(5.18);         label("Central volume of distribution V for an 84 kg male reference patient (L)") # Table 3: V = 5.18 L
-    lfdepot <- fixed(log(0.72));  label("Subcutaneous bioavailability F (fraction; IV reference)")    # Table 3: F = 0.72 (FIXED; SC absolute bioavailability relative to IV)
+    lfdepot <- fixed(log(0.72));  label("Subcutaneous bioavailability F; IV reference (fraction)")    # Table 3: F = 0.72 (FIXED; SC absolute bioavailability relative to IV)
 
     # ---- Michaelis-Menten (target-mediated) elimination from central ----
     # Paper parameterization: dC/dt-like rate = Vmax * C / (km + C), with both
     # Vmax and km reported in target-concentration units (nM). In the rxode2
     # mass-based ODE we multiply by V to get mass/day (see model() block).
-    lvmax   <- fixed(log(9.85));  label("Nonlinear clearance capacity Vmax (nM/day; concentration-per-time form)") # Table 3: Vmax = 9.85 nM/day (FIXED in updated phase 3 popPK model)
+    lvmax   <- fixed(log(9.85));  label("Nonlinear clearance capacity Vmax; concentration-per-time form (nM/day)") # Table 3: Vmax = 9.85 nM/day (FIXED in updated phase 3 popPK model)
     lkm     <- fixed(log(27.3));  label("Michaelis-Menten constant km (nM)")                          # Table 3: km = 27.3 nM (FIXED)
 
     # ---- Covariate exponents (Table 3) ----
@@ -131,7 +138,7 @@ Kuchimanchi_2018_evolocumab <- function() {
     # ug/mL inside model() using the evolocumab molecular weight of 141,800
     # g/mol (MW_EVO) so the residual applies directly to Cc (ug/mL).
     propSd    <- 0.282;  label("Proportional residual error (fraction)")                              # Table 3: Residual proportional error = 0.282 (RSE 1.12%)
-    addSd_nM  <- 5.41;   label("Additive residual error (nM; converted to ug/mL inside model)")       # Table 3: Residual additive error = 5.41 nM (RSE 2.50%)
+    addSd_nM  <- 5.41;   label("Additive residual error; converted to ug/mL inside model (nM)")       # Table 3: Residual additive error = 5.41 nM (RSE 2.50%)
   })
 
   model({

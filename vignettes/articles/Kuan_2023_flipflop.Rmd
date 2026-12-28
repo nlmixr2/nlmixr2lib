@@ -122,7 +122,9 @@ algebraic observable `Cc`; rxode2 returns `Cc` as a column regardless.
 # Neither model declares an eta, so `omega = NA` must NOT be passed (it would
 # fail in rep(0, dim(NA)[1])), and zeroRe() is unnecessary.
 solve_perm <- function(mod, label) {
-  rxode2::rxSolve(mod, events = events) |>
+  # Tight solver tolerances: the gates below hold two numerically integrated
+  # profiles to each other and to the closed form at 1e-8 / 1e-10.
+  rxode2::rxSolve(mod, events = events, rtol = 1e-10, atol = 1e-12) |>
     as.data.frame() |>
     # rxSolve omits `id` for a single-subject event table; PKNCA needs it.
     mutate(id = 1L, permutation = label)
@@ -182,9 +184,10 @@ rel_diff <- max(abs((w$`Permutation 1` - w$`Permutation 2`) / w$`Permutation 1`)
 
 c(max_abs_difference = abs_diff, max_relative_difference = rel_diff)
 
-# Achieved 4.9e-17 (absolute) and 3.0e-15 (relative): machine precision.
-# Bound set many orders of magnitude above that but still far below any real
-# structural error -- a single mis-transcribed parameter moves these to O(1).
+# Achieved 1.9e-12 (absolute) and 4.0e-10 (relative) with the ODE integrator at
+# rtol 1e-10 / atol 1e-12 (4.9e-17 / 3.0e-15 under the analytic linCmt path).
+# Bound set well above that but still far below any real structural error --
+# a single mis-transcribed parameter moves these to O(1).
 stopifnot(abs_diff < 1e-10, rel_diff < 1e-8)
 ```
 
@@ -213,7 +216,8 @@ closed_form <- sim |>
 knitr::kable(closed_form, digits = 20,
              caption = "Numerical solve vs. the closed-form solution.")
 
-# Achieved ~2e-16 absolute / ~5e-14 relative for both permutations.
+# Achieved <= 2.0e-12 absolute / <= 4.1e-10 relative for both permutations with
+# the ODE integrator at rtol 1e-10 / atol 1e-12 (~2e-16 / ~5e-14 analytic).
 stopifnot(closed_form$max_abs_error < 1e-10, closed_form$max_rel_error < 1e-8)
 ```
 
@@ -324,7 +328,7 @@ dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | permutation + id)
 # lambda.z window opening just after Tmax still contains the fast exponential
 # and biases the estimate (0.0997 rather than 0.1000, so half-life reads 6.95
 # instead of 6.93). By t = 40 the fast term has decayed to ~1e-6 of the slow
-# one. See failure pattern 11: fit the terminal slope well clear of the
+# one. Fit the terminal slope well clear of the
 # distribution phase.
 intervals <- data.frame(
   start      = c(0, 40),
@@ -350,7 +354,7 @@ nca_tidy <- as.data.frame(nca_res) |>
   ) |>
   dplyr::select(permutation, PPTESTCD, PPORRES)
 
-stopifnot(nrow(nca_tidy) == 12L)   # 6 parameters x 2 permutations; guard pattern 10
+stopifnot(nrow(nca_tidy) == 12L)   # 6 parameters x 2 permutations; guards against a vacuous pass
 ```
 
 ## NCA is invariant to the permutation
@@ -460,7 +464,7 @@ stopifnot(
 
 * **Observation grid.** Appendix S1 Table S1 specifies `t = 0:100`. A step of
   0.1 rather than 1 is used so trapezoidal NCA resolves `Tmax = 4.02`; on a
-  unit grid the AUC is understated (failure pattern 11). The plotted profile is
+  unit grid the AUC is understated. The plotted profile is
   unchanged, and the closed-form gates hold on either grid.
 * **Clearance is derived, not printed.** Table S1 reports `k` and `V`; the model
   files store the canonical `(CL, V, ka)` parameterization with
@@ -507,4 +511,4 @@ stopifnot(
 * **Article type.** This is a three-page *Perspective*. It is extracted because
   Appendix S1 Table S1 fully specifies a numeric model, matching the precedent
   set by `Beal_2001_iv1cmt_bql` (a methodology paper's simulation-only toy
-  model, filed under `pharmacokinetics/` by operator decision).
+  model, filed under `pharmacokinetics/` by maintainer decision).

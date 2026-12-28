@@ -30,9 +30,11 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
 
   # Compartment names not in inst/references/compartment-names.md. `prol`
   # (HSPC pool), `hb`, `RBC` and `PLT` are canonical; the erythroid-lineage
-  # states and the two aging chains are declared here pending operator
-  # ratification as a canonical hematopoiesis family.
+  # states and the two aging chains are declared here pending the
+  # maintainers' ratification as a canonical hematopoiesis family.
   paper_specific_compartments <- c("bfue", "cfue", "nor", "ret", "rbc")
+  paper_specific_parameters <- c("lcf")
+
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
 
   compartmentData <- list(
@@ -138,8 +140,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # column ("mean residence time for RETs") and every equation identify it
     # as T_RET.
     lt_ret <- log(39.92)     ; label("Mean residence time for reticulocytes, T_RET (h)")             # Table 1 (RSE 16.27%)
-    lt_rbc <- log(161.8)     ; label("Mean residence time for red blood cells, T_RBC (h)")           # Table 1 (RSE 14.06%)
-    lrbase_RBC <- log(7.141) ; label("Baseline RBC count, RBC0 (x10^12 cells/L)")                    # Table 1 (RSE 5.25%)
+    lmtt_rbc <- log(161.8)     ; label("Mean residence time for red blood cells, T_RBC (h)")           # Table 1 (RSE 14.06%)
+    lrbase_RBC <- log(7.141) ; label("Baseline RBC count, RBC0 (10^12 cells/L)")                    # Table 1 (RSE 5.25%)
     lkdiff_ery <- log(166.5e-4); label("First-order rate constant for HSPC differentiation into BFU-E, KE (1/h)") # Table 1, 166.5 x 10^-4 /h (RSE 16.22%)
 
     # Disease-progression factor: a 0.87 (87%) reduction of the HSPC-to-BFU-E
@@ -169,10 +171,10 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # ---------------------------------------------------------------------
     lt_mp <- log(3.49)       ; label("Mean lifespan of megakaryocytic precursor cells, T_MP (h)")    # Table 1 (RSE 38.5%)
     lt_plt <- log(85.7)      ; label("Mean lifespan of platelets, T_PLT (h)")                        # Table 1 (RSE 18.79%)
-    lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (x10^12 cells/L)")               # Table 1 (RSE 18.67%)
+    lrbase_PLT <- log(2.12)  ; label("Baseline platelet count, PLT0 (10^12 cells/L)")               # Table 1 (RSE 18.67%)
     # Average number of platelets shed by a single MK cell; fixed at 4000 from
     # Krzyzanski 2013 (Pharm Res 30:655-669), reference 18.
-    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF (platelets/cell)")    # Methods, PD Model; fixed from ref 18
+    lcf <- fixed(log(4000))  ; label("Platelets produced per megakaryocyte, CF; platelets/cell (unitless)")    # Methods, PD Model; fixed from ref 18
 
     # ---------------------------------------------------------------------
     # Erythroid amplification exponents
@@ -230,7 +232,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # PD parameters
     # -------------------------------------------------------------------
     t_ret <- exp(lt_ret)
-    t_rbc <- exp(lt_rbc)
+    mtt_rbc <- exp(lmtt_rbc)
     rbase_RBC <- exp(lrbase_RBC)
     kdiff_ery <- exp(lkdiff_ery)
     sc50_df <- exp(lsc50_df)
@@ -259,8 +261,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # pools, which is what makes equation 22 divide by (T_RBC + T_RET) rather
     # than by T_RBC alone. Splitting RBC0 this way puts the erythroid chain in
     # exact flux balance at time zero: ret0 / T_RET == rbc0 / T_RBC.
-    ret0 <- rbase_RBC * t_ret / (t_rbc + t_ret)
-    rbc0 <- rbase_RBC * t_rbc / (t_rbc + t_ret)
+    ret0 <- rbase_RBC * t_ret / (mtt_rbc + t_ret)
+    rbc0 <- rbase_RBC * mtt_rbc / (mtt_rbc + t_ret)
     nor0 <- ret0 * t_ep / t_ret
     cfue0 <- ret0 * t_ep / (t_ep * 2^mnor)
     bfue0 <- ret0 * t_ep / (t_ret * 2^mnor * 2^mcfu)
@@ -281,8 +283,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     # Hemoglobin turnover (equations 15-16). The elimination rate of HGB was
     # assumed to match that of RBC, so KOUT_HGB = 1 / T_RBC and
     # KIN_HGB = HGB0 / T_RBC.
-    kin_hb <- rbase_hb / t_rbc
-    kout_hb <- 1 / t_rbc
+    kin_hb <- rbase_hb / mtt_rbc
+    kout_hb <- 1 / mtt_rbc
 
     # -------------------------------------------------------------------
     # Iron driver
@@ -319,7 +321,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
-    d/dt(rbc) <- ret / t_ret - rbc / t_rbc
+    d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
 
     # -------------------------------------------------------------------
     # Hemoglobin (equation 15)

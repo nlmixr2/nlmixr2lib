@@ -38,6 +38,7 @@ Fan_2025_nb457trimer_human <- function() {
   )
   vignette <- "Fan_2025_antiCD4_nanobody_HIV"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot_sc", "depot_ip")
 
   covariateData <- list(
     WT = list(
@@ -49,6 +50,8 @@ Fan_2025_nb457trimer_human <- function() {
       source_name = "Not a fitted covariate; the paper applies the scaling to a per-kilogram basis."
     )
   )
+
+  paper_specific_parameters <- c("lkpv")
 
   compartmentData <- list(
     depot_ip = list(analyte = "Nb457-NbHSA-Nb457", units = "mg", specimen = "administration site", verified = TRUE),

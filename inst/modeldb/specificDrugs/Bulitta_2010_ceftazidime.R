@@ -81,10 +81,10 @@ Bulitta_2010_ceftazidime <- function() {
     # (Table 4 row 5; the three volumes in Table 3 share a single
     # estimated scale factor). On the DIS_HEALTHY orientation the
     # log-effects are the inverse: e_healthy_<param> = log(1 / FCYF).
-    e_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL (= log(1 / FCYFCL))")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
-    e_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL; = log(1 / FCYFCL) (unitless)")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
+    e_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
 
     # Between-subject variability (Bulitta 2010 Table 3 NONMEM column).
     # The published apparent CV%s describe an exponential-IIV model; the
@@ -93,7 +93,7 @@ Bulitta_2010_ceftazidime <- function() {
     # r(V2,V3) = -0.59. CL is independent. Table 3 footnote c states that
     # one joint variance was estimated across CF and HV cohorts per
     # parameter (small sample size).
-    etalcl                          ~ 0.07555                                                                          # Bulitta 2010 Table 3: CV 28% on CL -> log(0.28^2 + 1)
+    etalcl                          ~ log(1 + 0.28^2)  # Bulitta 2010 Table 3: CV 28% on CL
     etalvc + etalvp + etalvp2       ~ c(0.18438,
                                         -0.07084, 0.06062,
                                          0.06834, -0.04128, 0.08075)                                                   # Bulitta 2010 Table 3 and footnote e: CV 45/25/29% on V1/V2/V3 with paired correlations

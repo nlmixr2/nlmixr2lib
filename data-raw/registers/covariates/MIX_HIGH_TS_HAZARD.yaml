@@ -1,0 +1,27 @@
+names:
+- MIX_HIGH_TS_HAZARD
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator in a joint tumor-size
+  / time-to-event model. 1 = subject classified to the subpopulation in which the
+  change from baseline in tumor size has the stronger effect on the event hazard;
+  0 = the other class (reference). Not a measured clinical covariate -- the assignment
+  is the per-subject latent-class index from a NONMEM `$MIXTURE` block. Time-fixed
+  per subject.
+reference_category: 0 (class with the baseline tumor-size coefficient).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- Chigutsa 2026 Data S1 control stream (`$MIX NSPOP=2; P(1)=THETA(7)`
+    and `IF(MIXNUM.EQ.1) HHAZ=1+THETA(5)`), so `MIX_HIGH_TS_HAZARD = as.integer(MIXNUM
+    == 1)`.'
+  from: header
+example_models: Chigutsa_2026_abemaciclib.R
+notes: Population probability of `MIX_HIGH_TS_HAZARD = 1` is recorded per model in
+  `covariateData[[MIX_HIGH_TS_HAZARD]]$notes`; draw it as Bernoulli(p) per subject
+  for population simulation. Distinct from the tumor-growth phenotype classes `MIX_FAST_GROW`
+  / `MIX_NO_GROW`, which act on the tumor-dynamics model itself rather than on the
+  link between tumor size and the hazard.
+gloss: 'canonical for latent mixture-model class indicator: stronger tumor-size-change
+  effect on the hazard'
+section: Occasion / period (IOV)

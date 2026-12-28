@@ -44,8 +44,8 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | `lf1` (f1)             | `log(0.0118)` (1.18%) | Table II combined right (RSE 8.56%) |
 | `lf2` (f2)             | `log(0.480)` (48.0%) | Table II combined right (RSE 8.77%) |
 | `f3` (derived)         | `1 - f1 - f2`      | Methods page 488 (parameterisation: f3 = 1 - (f1 + f2)) |
-| `lfrelSD` (f_rel SD)   | `log(0.0886)` (8.86%) | Table II combined right (RSE 7.56%) |
-| `lfrelMD` (f_rel MD)   | `log(0.155)` (15.5%) | Table II combined right (RSE 5.93%) |
+| `lfrel_sd` (f_rel SD)   | `log(0.0886)` (8.86%) | Table II combined right (RSE 7.56%) |
+| `lfrel_md` (f_rel MD)   | `log(0.155)` (15.5%) | Table II combined right (RSE 5.93%) |
 | `lcl` (CL_int)         | `fixed(log(110))` L/day | Table II combined right (NE, fixed from IR Cirincione 2017 BJCP) |
 | `lq` (CLd)             | `fixed(log(89.3))` L/day | Table II combined right (NE, fixed from IR) |
 | `lvc` (Vc_int)         | `fixed(log(7.03))` L | Table II combined right (NE, fixed from IR) |
@@ -54,10 +54,10 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | `lkm` (Km)             | `fixed(log(0.567))` ng/mL | Table II combined right (567 pg/mL; NE, fixed from IR) |
 | `e_crcl_cl` (CL_eGFR)  | `fixed(0.838)`     | Table II combined right (NE, fixed from IR) |
 | `e_wt_vc` (Vc_wtkg)    | `fixed(2.67)`      | Table II combined right (NE, fixed from IR) |
-| `etalka` IIV           | `0.2551` (CV 53.9%) | Table II combined right; omega^2 = log(1 + 0.539^2) |
+| `etalka` IIV           | `0.2550` (CV 53.9%) | Table II combined right; omega^2 = log(1 + 0.539^2) |
 | `etalktr2` IIV         | `0.0292` (CV 17.2%) | Table II combined right; omega^2 = log(1 + 0.172^2) |
-| `etalf1` IIV           | `0.3677` (CV 66.7%) | Table II combined right; omega^2 = log(1 + 0.667^2) |
-| `etalfrelSD` IIV       | `0.1755` (CV 43.8%) | Table II combined right; omega^2 = log(1 + 0.438^2) |
+| `etalf1` IIV           | `0.3680` (CV 66.7%) | Table II combined right; omega^2 = log(1 + 0.667^2) |
+| `etalfrel_sd` IIV       | `0.1755` (CV 43.8%) | Table II combined right; omega^2 = log(1 + 0.438^2) |
 | `expSdSD`              | `0.684` (log SD)   | Table II combined right (RSE 4.58%) |
 | `expSdMD`              | `0.376` (log SD)   | Table II combined right (RSE 4.57%) |
 | Structure: 2-compartment | n/a              | Methods page 488 / Fig. 1 / IR companion model |

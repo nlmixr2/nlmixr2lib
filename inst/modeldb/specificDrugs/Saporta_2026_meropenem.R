@@ -85,9 +85,9 @@ Saporta_2026_meropenem <- function() {
     # distribution"). The intermediate-state value was not estimated: it was
     # "scaled to 2.46 L/kg by linear interpolation based on median white blood
     # cell counts from the PD experiments" (Results), hence fixed().
-    lvcNeu <- log(2.19); label("Log apparent central volume of distribution, neutropenic mice (L/kg)")              # Table 1: Vneu = 2.19 L/kg, RSE 18%
-    lvcInt <- fixed(log(2.46)); label("Log apparent central volume of distribution, intermediate suppression (L/kg)") # Table 1: Vint = 2.46 L/kg, Fixed
-    lvcCom <- log(3.40); label("Log apparent central volume of distribution, immunocompetent mice (L/kg)")          # Table 1: Vcom = 3.40 L/kg, RSE 18%
+    lvc_neu <- log(2.19); label("Log apparent central volume of distribution, neutropenic mice (L/kg)")              # Table 1: Vneu = 2.19 L/kg, RSE 18%
+    lvc_int <- fixed(log(2.46)); label("Log apparent central volume of distribution, intermediate suppression (L/kg)") # Table 1: Vint = 2.46 L/kg, Fixed
+    lvc_com <- log(3.40); label("Log apparent central volume of distribution, immunocompetent mice (L/kg)")          # Table 1: Vcom = 3.40 L/kg, RSE 18%
 
     # ---- Lung / ELF limb (Table 1) ---------------------------------------
     lv_elf <- log(0.0554); label("Log apparent epithelial-lining-fluid volume of distribution (L/kg)")         # Table 1: VELF = 0.0554 L/kg, RSE 23%
@@ -96,20 +96,20 @@ Saporta_2026_meropenem <- function() {
     lq_elf_lung <- log(2.48); label("Log apparent ELF-to-lung inter-compartmental clearance (L/h/kg)")         # Table 1: Q2 = 2.48 L/(h.kg), RSE 13%
 
     # ---- Bacterial system (Table 1) --------------------------------------
-    lkgrowth <- log(0.372); label("Log bacterial growth rate constant (1/h)")                                  # Table 1: kgrowth = 0.372 1/h, RSE 11%
+    lkgrow <- log(0.372); label("Log bacterial growth rate constant (1/h)")                                  # Table 1: kgrowth = 0.372 1/h, RSE 11%
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant, all states (1/h)")         # Table 1: kdeath = 0.179 1/h, Fixed
     # Bmax is tabulated on the log10 CFU/lung scale but enters kSD on the
     # LINEAR CFU scale, so it is carried here as log(10^9.59).
-    lbmax <- fixed(log(10^9.59)); label("Log maximum bacterial count of the system (CFU/lung)")                # Table 1: Bmax = 9.59 log10 CFU/lung, Fixed; fixed "to the median bacterial count in neutropenic controls at 26 hours after infection"
+    lbmax <- fixed(log(10^9.59)); label("Log maximum bacterial count of the system; per lung (CFU)")                # Table 1: Bmax = 9.59 log10 CFU/lung, Fixed; fixed "to the median bacterial count in neutropenic controls at 26 hours after infection"
 
     # ---- Immune response: additive phagocytosis-rate increments ----------
     # Table 1 parameterizes the phagocytosis rate cumulatively across immune
     # states: kphag = IRneu (neutropenic), IRneu + IRint (intermediate),
     # IRneu + IRint + IRcom (immunocompetent). Kept on the natural scale
     # because they are additive increments and IRneu is exactly 0.
-    irNeu <- fixed(0); label("Phagocytosis rate constant in the neutropenic state (1/h)")                      # Table 1: IRneu = 0 1/h, Fixed; "not differentiable from kgrowth, and was therefore fixed to 0"
-    irInt <- 0.185; label("Increase in phagocytosis rate constant in the intermediate suppression state (1/h)") # Table 1: IRint = 0.185 1/h, RSE 12%
-    irCom <- 0.133; label("Increase in phagocytosis rate constant in the immunocompetent state (1/h)")          # Table 1: IRcom = 0.133 1/h, RSE 18%
+    ir_neu <- fixed(0); label("Phagocytosis rate constant in the neutropenic state (1/h)")                      # Table 1: IRneu = 0 1/h, Fixed; "not differentiable from kgrowth, and was therefore fixed to 0"
+    ir_int <- 0.185; label("Increase in phagocytosis rate constant in the intermediate suppression state (1/h)") # Table 1: IRint = 0.185 1/h, RSE 12%
+    ir_com <- 0.133; label("Increase in phagocytosis rate constant in the immunocompetent state (1/h)")          # Table 1: IRcom = 0.133 1/h, RSE 18%
 
     # ---- Meropenem effect (Table 1) --------------------------------------
     lemax <- log(0.934); label("Log maximum meropenem killing rate constant (1/h)")                            # Table 1: Emax = 0.934 1/h, RSE 14%
@@ -121,9 +121,9 @@ Saporta_2026_meropenem <- function() {
     # bacterial count from control groups at 2 h after infection" (Materials
     # and Methods); the three medians are reported in Results. Observed data
     # summaries, not estimated parameters, hence fixed().
-    linocNeu <- fixed(log(10^7.56)); label("Log initial susceptible bacterial count, neutropenic mice (CFU/lung)")        # Results: median observed 7.56 log10 CFU/lung at 2 h after infection
-    linocInt <- fixed(log(10^7.80)); label("Log initial susceptible bacterial count, intermediate suppression (CFU/lung)") # Results: median observed 7.80 log10 CFU/lung at 2 h after infection
-    linocCom <- fixed(log(10^7.52)); label("Log initial susceptible bacterial count, immunocompetent mice (CFU/lung)")     # Results: median observed 7.52 log10 CFU/lung at 2 h after infection
+    linoc_neu <- fixed(log(10^7.56)); label("Log initial susceptible bacterial count, neutropenic mice; per lung (CFU)")        # Results: median observed 7.56 log10 CFU/lung at 2 h after infection
+    linoc_int <- fixed(log(10^7.80)); label("Log initial susceptible bacterial count, intermediate suppression; per lung (CFU)") # Results: median observed 7.80 log10 CFU/lung at 2 h after infection
+    linoc_com <- fixed(log(10^7.52)); label("Log initial susceptible bacterial count, immunocompetent mice; per lung (CFU)")     # Results: median observed 7.52 log10 CFU/lung at 2 h after infection
 
     # ---- Residual error --------------------------------------------------
     # PK was fitted log-transform-both-sides with additive terms on the
@@ -134,11 +134,11 @@ Saporta_2026_meropenem <- function() {
     # ERRATUM: Table 1's two PK residual rows are internally transposed --
     # the row NAMED RESPlasma is DESCRIBED as "Residual error of ELF PK" and
     # the row named RESELF as "Residual error of plasma PK". The parameter-name
-    # column is taken as authoritative here (operator ruling); see the vignette
-    # Errata. This assignment is an inference, not a printed fact.
-    expSd <- 0.816; label("Exponential residual SD on the plasma meropenem concentration (log scale)")  # Table 1: RESPlasma = 0.816, RSE 17%
-    expSd_Celf <- 0.738; label("Exponential residual SD on the ELF meropenem concentration (log scale)") # Table 1: RESELF = 0.738, RSE 22%
-    addSd_cfu <- 0.623; label("Additive residual SD on the log10 bacterial count (log10 CFU/lung)")     # Table 1: RESPD = 0.623 log10 CFU/lung, RSE 14%
+    # column is taken as authoritative here (the maintainers' ruling); see
+    # the vignette Errata. This assignment is an inference, not a printed fact.
+    expSd <- 0.816; label("Exponential residual SD on the plasma meropenem concentration; log scale (unitless)")  # Table 1: RESPlasma = 0.816, RSE 17%
+    expSd_Celf <- 0.738; label("Exponential residual SD on the ELF meropenem concentration; log scale (unitless)") # Table 1: RESELF = 0.738, RSE 22%
+    addSd_cfu <- 0.623; label("Additive residual SD on the log10 bacterial count; per lung (log10 CFU)")     # Table 1: RESPD = 0.623 log10 CFU/lung, RSE 14%
   })
 
   model({
@@ -147,17 +147,17 @@ Saporta_2026_meropenem <- function() {
     # 2 = immunocompetent. Half-integer cut points so a numeric column that
     # carries the levels as doubles still dispatches correctly.
     if (IMMUNE_STATE < 0.5) {
-      vc <- exp(lvcNeu)
-      kphag <- irNeu
-      inoc <- exp(linocNeu)
+      vc <- exp(lvc_neu)
+      kphag <- ir_neu
+      inoc <- exp(linoc_neu)
     } else if (IMMUNE_STATE < 1.5) {
-      vc <- exp(lvcInt)
-      kphag <- irNeu + irInt
-      inoc <- exp(linocInt)
+      vc <- exp(lvc_int)
+      kphag <- ir_neu + ir_int
+      inoc <- exp(linoc_int)
     } else {
-      vc <- exp(lvcCom)
-      kphag <- irNeu + irInt + irCom
-      inoc <- exp(linocCom)
+      vc <- exp(lvc_com)
+      kphag <- ir_neu + ir_int + ir_com
+      inoc <- exp(linoc_com)
     }
     # "The digestion rate kdig was not significantly different from kphag"
     # (Results), so the final model constrains the two to be equal. No
@@ -171,7 +171,7 @@ Saporta_2026_meropenem <- function() {
     v_lung <- exp(lv_lung)
     q_elf <- exp(lq_elf)
     q_elf_lung <- exp(lq_elf_lung)
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)

@@ -122,7 +122,7 @@ Park_2014_triflusal <- function() {
     # canonical `lka`. Reference body weight 71.65 kg is the cohort
     # median used in the source paper's covariate equations.
     # -----------------------------------------------------------------
-    lka <- log(0.341); label("First-order HTB formation rate from triflusal (kf == ka, 1/h)") # Park 2014 Table 2 theta_3 (k_f = 0.341 1/h, RSE 15.1%)
+    lka <- log(0.341); label("First-order HTB formation rate from triflusal; kf == ka (1/h)") # Park 2014 Table 2 theta_3 (k_f = 0.341 1/h, RSE 15.1%)
     lcl <- log(0.200); label("Apparent oral clearance of HTB at WT = 71.65 kg (L/h)")    # Park 2014 Table 2 theta_1 (CL/F = 0.200 L/h, RSE 2.7%)
     lvc <- log(8.300); label("Apparent oral volume of distribution of HTB at WT = 71.65 kg (L)") # Park 2014 Table 2 theta_2 (V_d/F = 8.300 L, RSE 2.7%)
 
@@ -135,7 +135,7 @@ Park_2014_triflusal <- function() {
     # is not separately estimated -- encode it as fixed(1).
     # -----------------------------------------------------------------
     e_wt_cl <- 0.845;        label("Allometric power exponent of WT on CL/F (unitless)") # Park 2014 Table 2 theta_4 = 0.845 (RSE 17.4%)
-    e_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F (unitless, 1 per V/F = theta_2 * (WT/71.65))") # Park 2014 Table 2 V/F equation (no separate exponent reported)
+    e_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F; 1 per V/F = theta_2 * (WT/71.65) (unitless)") # Park 2014 Table 2 V/F equation (no separate exponent reported)
 
     # -----------------------------------------------------------------
     # Structural PD parameters -- Park 2014 Table 2 (Estimates column).
@@ -150,16 +150,16 @@ Park_2014_triflusal <- function() {
     # -----------------------------------------------------------------
     # BSV (between-subject variability) -- Park 2014 Table 2 % CV.
     # Log-normal etas, omega^2 = log(CV^2 + 1) with CV as a fraction:
-    #   CL/F  CV 14.9% -> omega^2 = log(1 + 0.149^2) = 0.021960
-    #   V/F   CV  9.5% -> omega^2 = log(1 + 0.095^2) = 0.008984
-    #   k_f   CV 88.0% -> omega^2 = log(1 + 0.880^2) = 0.573537
-    #   EC50  CV 21.8% -> omega^2 = log(1 + 0.218^2) = 0.046430
+    #   CL/F  CV 14.9% -> omega^2 = log(1 + 0.149^2) = 0.021958
+    #   V/F   CV  9.5% -> omega^2 = log(1 + 0.095^2) = 0.008985
+    #   k_f   CV 88.0% -> omega^2 = log(1 + 0.880^2) = 0.573462
+    #   EC50  CV 21.8% -> omega^2 = log(1 + 0.218^2) = 0.046429
     #   gamma 0 (Fixed -- no IIV on gamma; not declared below)
     # -----------------------------------------------------------------
-    etalcl   ~ 0.021960 # Park 2014 Table 2 omega_1^2 BSV CL/F 14.9% CV (RSE 21.0%; shrinkage 0.6%)
-    etalvc   ~ 0.008984 # Park 2014 Table 2 omega_2^2 BSV V/F  9.5% CV (RSE 57.8%; shrinkage 40.2%)
-    etalka   ~ 0.573537 # Park 2014 Table 2 omega_3^2 BSV k_f 88.0% CV (RSE 26.5%; shrinkage 10.5%)
-    etalec50 ~ 0.046430 # Park 2014 Table 2 omega_4^2 BSV EC50 21.8% CV (RSE 28.4%; shrinkage 8.3%)
+    etalcl   ~ log(1 + 0.149^2)  # Park 2014 Table 2 omega_1^2 BSV CL/F 14.9% CV (RSE 21.0%; shrinkage 0.6%)
+    etalvc   ~ log(1 + 0.095^2)  # Park 2014 Table 2 omega_2^2 BSV V/F  9.5% CV (RSE 57.8%; shrinkage 40.2%)
+    etalka   ~ log(1 + 0.880^2)  # Park 2014 Table 2 omega_3^2 BSV k_f 88.0% CV (RSE 26.5%; shrinkage 10.5%)
+    etalec50 ~ log(1 + 0.218^2)  # Park 2014 Table 2 omega_4^2 BSV EC50 21.8% CV (RSE 28.4%; shrinkage 8.3%)
 
     # -----------------------------------------------------------------
     # Residual error -- Park 2014 Table 2 sigma^2 = 0.098 (proportional
@@ -204,7 +204,10 @@ Park_2014_triflusal <- function() {
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 
-    prob_ipa <- Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    prob_ipa <- cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc ~ prop(propSd)
   })

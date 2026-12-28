@@ -1,0 +1,14 @@
+names:
+- measurable
+- nonmeasurable
+type_qualifier: measurability
+role: Subgroup of a parameter estimated separately for patients with measurable and
+  with non-measurable disease at baseline by RECIST. Subgroup of a parameter estimated
+  separately in patients with RECIST-measurable disease (`measurable`, `RECIST_NONMEASURABLE`
+  = 0) and with non-measurable disease (`nonmeasurable`, `RECIST_NONMEASURABLE` =
+  1).
+example_models: Chigutsa_2026_abemaciclib.R
+notes: Ratified 2026-12-10 (maintenance sidecar on unregistered parameter names).
+  `nonmeasurable` without a hyphen or underscore, matching the remainder of `RECIST_NONMEASURABLE`.
+gloss: RECIST measurability stratum levels
+section: Stratum-suffixed parameters

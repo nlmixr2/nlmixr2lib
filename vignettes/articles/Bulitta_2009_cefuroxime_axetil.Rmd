@@ -61,7 +61,7 @@ below collects them in one place.
 | `lvc`     (V/F, apparent central volume)                          | log(38.7 L)            | Table 2 'S-ADAPT Population mean'                             |
 | `lvmax`   (Vmax0/dose, max gastric-release rate as dose fraction) | log(0.505 1/h)         | Table 2 'S-ADAPT Population mean'                             |
 | `lkm`     (Km/dose, Michaelis constant as dose fraction)          | log(0.426)             | Table 2 'S-ADAPT Population mean' (42.6% of dose)             |
-| `ltabs`   (T_abs, absorption half-life from intestine)            | log(9.34 min)          | Table 2 'S-ADAPT Population mean' (footnote f for ka)         |
+| `lthalf_abs`   (T_abs, absorption half-life from intestine)            | log(9.34 min)          | Table 2 'S-ADAPT Population mean' (footnote f for ka)         |
 | `ltc50`   (TC50, time past meal at 50% Vmax change)               | log(1.61 h)            | Table 2 'S-ADAPT Population mean'                             |
 | `lgtemax` (Lg_Emax, logit-transformed max fractional Vmax change) | -0.762                 | Table 2 'S-ADAPT Population mean' (footnote on logit transform) |
 | `lhill`   (gamma, Hill coefficient for time-dependent Vmax)       | fixed(log(10))         | Table 2 footnote g                                            |
@@ -295,7 +295,7 @@ Bulitta 2009 Table 1 reports noncompartmental PK parameters for the same
 250 mg single oral cefuroxime dose. The block below runs PKNCA on the
 24-subject stochastic simulation (matching the published study size) and
 compares the simulated mean +/- SD to the published values. A treatment
-grouping is included for consistency with the skill convention even though
+grouping is included for consistency with the package convention even though
 only one regimen is studied in the paper.
 
 The integration window is extended to 48 h (about 35 cefuroxime half-lives

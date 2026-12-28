@@ -55,6 +55,10 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
   # compartments; see the vignette "Assumptions and deviations" section for
   # the naming proposal left for the register maintainer.
   paper_specific_compartments <- c("erfe", "erfe_base", "erfe_induced")
+  paper_specific_parameters <- c(
+    "lmch",
+    "lrm"
+  )
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -122,8 +126,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # =================================================================
     # ERYTHROID RESPONSE -- estimated (Zhang 2025 Table 1)
     # =================================================================
-    ltrbc      <- log(1280);    label("Mean lifespan of circulating red blood cells TRBC (h)")         # Table 1: T RBC 1280 h (RSE 13.2%)
-    ltp        <- log(20.7);    label("Mean lifespan of erythroid precursor cells T (h)")              # Table 1: T 20.7 h (RSE 8.5%)
+    lmtt_rbc      <- log(1280);    label("Mean lifespan of circulating red blood cells TRBC (h)")         # Table 1: T RBC 1280 h (RSE 13.2%)
+    lt_precursor_lifespan        <- log(20.7);    label("Mean lifespan of erythroid precursor cells T (h)")              # Table 1: T 20.7 h (RSE 8.5%)
     lrbase_rbc <- log(6.15);    label("Baseline red blood cell count RBC0 (1e12 cells/L)")             # Table 1: RBC0 6.15 (RSE 0.9%)
     lmch       <- log(20.2);    label("Mean corpuscular hemoglobin MCH (pg/cell)")                     # Table 1: MCH 20.2 pg cell-1 (RSE 0.9%)
     lgamma     <- log(3.9);     label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")        # Table 1: gamma 3.9 (RSE 19.9%)
@@ -158,9 +162,9 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # taking them as unitless variances gives CV 70-124%, far too wide).
     # The discriminator is documented in the vignette Errata.
     # =================================================================
-    propSd_erythrocytes <- 0.07036;  label("Proportional residual error on RBC (fraction; CV 7.0%)")    # Table 1: sigma RBC 0.495 (RSE 6.2%)
-    propSd_hb           <- 0.1015;   label("Proportional residual error on HGB (fraction; CV 10.1%)")   # Table 1: sigma HGB 1.03 (RSE 6.2%)
-    propSd_erfe         <- 0.1241;   label("Proportional residual error on ERFE (fraction; CV 12.4%)")  # Table 1: sigma ERFE 1.54 (RSE 8.1%)
+    propSd_erythrocytes <- 0.07036;  label("Proportional residual error on RBC; CV 7.0% (fraction)")    # Table 1: sigma RBC 0.495 (RSE 6.2%)
+    propSd_hb           <- 0.1015;   label("Proportional residual error on HGB; CV 10.1% (fraction)")   # Table 1: sigma HGB 1.03 (RSE 6.2%)
+    propSd_erfe         <- 0.1241;   label("Proportional residual error on ERFE; CV 12.4% (fraction)")  # Table 1: sigma ERFE 1.54 (RSE 8.1%)
   })
 
   model({
@@ -175,8 +179,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     k12   <- exp(lk12)
     k21   <- exp(lk21)
 
-    trbc  <- exp(ltrbc)
-    tp    <- exp(ltp)
+    mtt_rbc  <- exp(lmtt_rbc)
+    t_precursor_lifespan    <- exp(lt_precursor_lifespan)
     rbc0  <- exp(lrbase_rbc)
     mch   <- exp(lmch)
     gamma <- exp(lgamma)
@@ -201,13 +205,13 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # equal to T. That choice makes kIN0 exactly equal to precursor1(0) / T,
     # i.e. it closes the progenitor balance at the paper's own printed
     # initial conditions. Documented in the vignette Errata.
-    kin0 <- rbc0 / ((trbc + tp) * ampn * ampc)
+    kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
 
     # Baseline erythroblast pool. The paper writes precursor3(0) = RET0 but
     # never reports RET0; the zero-net-flux steady state of eq 8,
     # AMPC * precursor2(0) / T = precursor3(0) / T, fixes it. Documented in
     # the vignette Errata.
-    ret0 <- rbc0 * tp / (trbc + tp)
+    ret0 <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 
     # Circadian angular frequency for a 24 h period (1/h).
     wcirc <- 2 * pi / 24
@@ -230,11 +234,11 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    stimulated linearly by rHuEPO and damped by the RBC feedback.
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kin0 * (1 + slope * Cc) *
-                          (rbc0 / erythrocytes)^gamma - precursor1 / tp
-    d/dt(precursor2)   <- ampn * precursor1 / tp - precursor2 / tp
-    d/dt(precursor3)   <- ampc * precursor2 / tp - precursor3 / tp
-    d/dt(precursor4)   <- precursor3 / tp - precursor4 / tp
-    d/dt(erythrocytes) <- precursor4 / tp - erythrocytes / trbc
+                          (rbc0 / erythrocytes)^gamma - precursor1 / t_precursor_lifespan
+    d/dt(precursor2)   <- ampn * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
+    d/dt(precursor3)   <- ampc * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
+    d/dt(precursor4)   <- precursor3 / t_precursor_lifespan - precursor4 / t_precursor_lifespan
+    d/dt(erythrocytes) <- precursor4 / t_precursor_lifespan - erythrocytes / mtt_rbc
 
     # Hemoglobin (g/dL) from RBC count (1e12 cells/L) and MCH (pg/cell).
     # Zhang 2025 eq 11 is typeset as dAHGB/dt = MCH * ARBC / 10, which is
@@ -280,11 +284,11 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    Total circulating cells partition into reticulocytes and mature
     #    erythrocytes, so precursor4(0) + erythrocytes(0) = RBC0.
     # ---------------------------------------------------------------
-    precursor1(0)   <- rbc0 * tp / ((trbc + tp) * ampc * ampn)
-    precursor2(0)   <- rbc0 * tp / ((trbc + tp) * ampc)
+    precursor1(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
+    precursor2(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
     precursor3(0)   <- ret0
-    precursor4(0)   <- rbc0 * tp / (trbc + tp)
-    erythrocytes(0) <- rbc0 - rbc0 * tp / (trbc + tp)
+    precursor4(0)   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
+    erythrocytes(0) <- rbc0 - rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 
     erfe_base(0)    <- rm + ra * cos(wcirc * (0 - tacro))
     erfe(0)         <- rm + ra * cos(wcirc * (0 - tacro))

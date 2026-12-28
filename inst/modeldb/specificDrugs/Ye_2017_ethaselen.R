@@ -34,6 +34,10 @@ Ye_2017_ethaselen <- function() {
   )
   vignette <- "Ye_2017_ethaselen"
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
+  paper_specific_parameters <- c(
+    "llambda0",
+    "llambda1"
+  )
 
   units <- list(
     time = "day",
@@ -104,7 +108,7 @@ Ye_2017_ethaselen <- function() {
     # the value is reproduced exactly as published. See vignette
     # Errata for the unit reconciliation.
     lgamma  <- log(0.021)
-    label("Linear correction factor on Kin from natural tumor growth rate gamma1 (d/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
+    label("Linear correction factor on Kin from natural tumor growth rate gamma1 (day/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
 
     # ---- Sigmoidal Emax effect of dose on Kout (TrxR degradation) --------
     # Table 1: Smax = 5.95 (RSE 31.9%), SC50 = 136 mg/kg (RSE 25.2%),
@@ -146,14 +150,14 @@ Ye_2017_ethaselen <- function() {
     lemax  <- log(130)
     label("Maximal tumor eradication rate Emax (mm^3/day)")               # Ye 2017 Table 1, Emax = 130 (RSE 4.8%)
     lec50  <- log(0.0676)
-    label("TrxR-inhibition ratio P at half-maximal tumor eradication EC50 (ratio)")  # Ye 2017 Table 1, EC50 = 0.0676 (RSE 23.1%)
+    label("TrxR-inhibition ratio P at half-maximal tumor eradication EC50 (unitless)")  # Ye 2017 Table 1, EC50 = 0.0676 (RSE 23.1%)
 
     # ---- Inter-individual variability ------------------------------------
     # Table 1 reports IIV as CV%. Variances on the log scale are
     # omega^2 = log(CV^2 + 1).
     etalkin         ~ 0.01526  # log(0.124^2 + 1); CV = 12.4% (Kin)
     etalrbase       ~ 0.00917  # log(0.096^2 + 1); CV = 9.6%  (Base)
-    etallambda1     ~ 0.10160  # log(0.327^2 + 1); CV = 32.7% (lambda1)
+    etallambda1     ~ log(1 + 0.327^2)  # CV = 32.7% (lambda1)
     etalrbase_tumor ~ 0.01996  # log(0.142^2 + 1); CV = 14.2% (W)
     etalec50        ~ 0.03657  # log(0.193^2 + 1); CV = 19.3% (EC50)
 

@@ -39,6 +39,7 @@ Wu_2012_bevacizumab_mouse <- function() {
     dosing = "ug",
     concentration = "ug/mL"
   )
+  dosing <- c("depot", "central")
 
   # Per-kg normalisation: Table II reports Vc and VLN in mL/kg and the dose
   # is 0.45 mg/kg, so state amounts are ug/kg and amount / volume is
@@ -100,10 +101,10 @@ Wu_2012_bevacizumab_mouse <- function() {
     # inter-compartmental clearance is reported. Derived: CL = kel * vc =
     # 0.0162 * 319 = 5.17 mL/h/kg.
     # ------------------------------------------------------------------
-    lvc  <- log(319)    ; label("Central volume of distribution Vc (log mL/kg)")                  # Table II: Vc = 319 mL/kg (CV 9.59%)
-    lkel <- log(0.0162) ; label("Elimination rate constant from central k10 (log 1/h)")           # Table II: k10 = 0.0162 /h (CV 24.5%)
-    lk12 <- log(0.0314) ; label("Rate constant central -> peripheral1 k12 (log 1/h)")             # Table II: k12 = 0.0314 /h (CV 40.1%)
-    lk21 <- log(0.0131) ; label("Rate constant peripheral1 -> central k21 (log 1/h)")             # Table II: k21 = 0.0131 /h (CV 57.0%)
+    lvc  <- log(319)    ; label("Central volume of distribution Vc (mL/kg)")                  # Table II: Vc = 319 mL/kg (CV 9.59%)
+    lkel <- log(0.0162) ; label("Elimination rate constant from central k10 (1/h)")           # Table II: k10 = 0.0162 /h (CV 24.5%)
+    lk12 <- log(0.0314) ; label("Rate constant central -> peripheral1 k12 (1/h)")             # Table II: k12 = 0.0314 /h (CV 40.1%)
+    lk21 <- log(0.0131) ; label("Rate constant peripheral1 -> central k21 (1/h)")             # Table II: k21 = 0.0131 /h (CV 57.0%)
 
     # ------------------------------------------------------------------
     # Subcutaneous absorption and the lymphatic limb -- Wu 2012 Table II
@@ -115,9 +116,8 @@ Wu_2012_bevacizumab_mouse <- function() {
     # splits by Frc. It is therefore the canonical lka.
     #
     # NAMING. The lymph-node limb had no canonical coverage before this
-    # extraction. The four names below were ratified by the operator on
-    # 2026-09-02 (sidecar oare_PMC3326166 request-001 / response-001,
-    # questions q1-q4, all option A):
+    # model. The four names below were ratified by the maintainers on
+    # 2026-09-02:
     #   Frc -> lflnode  (fraction routed to the `lnode` compartment, named
     #                    by destination exactly as fdepot names the
     #                    fraction routed to `depot`; the register's
@@ -129,11 +129,11 @@ Wu_2012_bevacizumab_mouse <- function() {
     #                    rate constant but structurally it is a transfer
     #                    between two modelled states)
     #   A_LN,sc -> the already-registered `lnode` compartment, whose role
-    #                    text is broadened by this extraction.
+    #                    text is broadened for this model.
     # ------------------------------------------------------------------
-    lka             <- log(4.82)    ; label("First-order absorption rate constant from the SC site ka1 (log 1/h)")            # Table II: ka1 = 4.82 /h (CV 40.9%)
-    lflnode         <- log(0.00964) ; label("Fraction of the absorbed SC dose routed through the lymph node Frc (log)")       # Table II: Frc = 0.00964 (CV 19.6%)
-    lk_lnode_central <- log(0.723)  ; label("Rate constant lymph node -> central ka2 (log 1/h)")                              # Table II: ka2 = 0.723 /h (CV 9.64%)
+    lka             <- log(4.82)    ; label("First-order absorption rate constant from the SC site ka1 (1/h)")            # Table II: ka1 = 4.82 /h (CV 40.9%)
+    lflnode         <- log(0.00964) ; label("Fraction of the absorbed SC dose routed through the lymph node Frc; log (fraction)")       # Table II: Frc = 0.00964 (CV 19.6%)
+    lk_lnode_central <- log(0.723)  ; label("Rate constant lymph node -> central ka2 (1/h)")                              # Table II: ka2 = 0.723 /h (CV 9.64%)
 
     # ------------------------------------------------------------------
     # Fixed parameters -- Wu 2012 Methods, "Compartmental Analysis and
@@ -152,8 +152,8 @@ Wu_2012_bevacizumab_mouse <- function() {
     # immaterial here because BIO is fixed at 1; see the vignette
     # "Assumptions and deviations" section.
     # ------------------------------------------------------------------
-    lv_lnode <- fixed(log(0.33)) ; label("Lymph-node volume of distribution VLN (log mL/kg)")  # Table II: VLN = 0.33 mL/kg (Fixed); Methods: axillary-node weight at 1 g/mL over mean SKH-1 body weight
-    lfdepot  <- fixed(log(1))    ; label("Bioavailability of the SC dose BIO (log fraction)")  # Table II: BIO = 1 (Fixed); Methods: fixed from the NCA bioavailability estimate
+    lv_lnode <- fixed(log(0.33)) ; label("Lymph-node volume of distribution VLN (mL/kg)")  # Table II: VLN = 0.33 mL/kg (Fixed); Methods: axillary-node weight at 1 g/mL over mean SKH-1 body weight
+    lfdepot  <- fixed(log(1))    ; label("Bioavailability of the SC dose BIO (fraction)")  # Table II: BIO = 1 (Fixed); Methods: fixed from the NCA bioavailability estimate
 
     # ------------------------------------------------------------------
     # IIV -- none. The plasma and lymph-node data were obtained by
@@ -169,8 +169,8 @@ Wu_2012_bevacizumab_mouse <- function() {
     # zero so the endpoint structure is declared without inventing an
     # error magnitude; the model is deterministic.
     # ------------------------------------------------------------------
-    propSd         <- fixed(0) ; label("Plasma proportional residual SD (fraction; ZERO - not reported in source)")      # Wu 2012 reports no residual-error model (naive-pooled Bailer-method fit)
-    propSd_Clnode  <- fixed(0) ; label("Lymph-node proportional residual SD (fraction; ZERO - not reported in source)")  # Wu 2012 reports no residual-error model (naive-pooled Bailer-method fit)
+    propSd         <- fixed(0) ; label("Plasma proportional residual SD; ZERO - not reported in source (fraction)")      # Wu 2012 reports no residual-error model (naive-pooled Bailer-method fit)
+    propSd_Clnode  <- fixed(0) ; label("Lymph-node proportional residual SD; ZERO - not reported in source (fraction)")  # Wu 2012 reports no residual-error model (naive-pooled Bailer-method fit)
   })
 
   model({
@@ -202,7 +202,7 @@ Wu_2012_bevacizumab_mouse <- function() {
     #
     # (The PDF's display equations are set in a symbol font that
     # substitutes glyphs for the operators; they recover exactly as above
-    # from `pdftotext -layout`. See the vignette source-trace table.)
+    # from the PDF's text layer. See the vignette source-trace table.)
     d/dt(depot)       <- -fdepot * ka * depot
     d/dt(central)     <- -(k12 + kel) * central + k21 * peripheral1 +
       k_lnode_central * lnode + fdepot * (1 - flnode) * ka * depot

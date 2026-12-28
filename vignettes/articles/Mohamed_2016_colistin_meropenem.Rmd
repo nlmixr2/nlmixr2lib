@@ -69,9 +69,9 @@ the cross-walk for review.
 
 | nlmixr2 parameter           | NONMEM THETA | Final value (.lst, .mod $THETA initial) | Source location |
 |-----------------------------|--------------|-----------------------------------------|-----------------|
-| `kga`                       | THETA(1)     | 1.08 1/h                                | .mod L485, .lst FINAL PARAMETER ESTIMATE block (line 855) |
+| `kgrow_atcc`                       | THETA(1)     | 1.08 1/h                                | .mod L485, .lst FINAL PARAMETER ESTIMATE block (line 855) |
 | `kgp`                       | THETA(2)     | 0.814 1/h                               | .mod L486, .lst L855 |
-| `kk`                        | THETA(3) FIX | 0.179 1/h                               | .mod L487, .lst L855 |
+| `kdeath`                        | THETA(3) FIX | 0.179 1/h                               | .mod L487, .lst L855 |
 | `emax_col_atcc`             | THETA(4) FIX | 282                                     | .mod L488, .lst L855 |
 | `slop1_col_aru`             | THETA(5)     | 17.2                                    | .mod L489, .lst L855 |
 | `emax_mero_aru`             | THETA(7)     | 1.74 1/h                                | .mod L491, .lst L855 |
@@ -116,18 +116,16 @@ not in the cascade leaves `KE2 = 0`.
 # Validation strategy
 
 The bundle ships an in vitro experimental dataset that is not a
-re-extractable population PK study, and the linked publication is not on
-local disk (searched
-`/home/bill/github/mab_human_consensus/literature/`). The validation
-strategy is therefore **F.2 self-consistency** per
-`extract-literature-model` `references/verification-checklist.md`:
+re-extractable population PK study, and the linked publication was not
+available when this model was built. The validation strategy is therefore
+**self-consistency**:
 re-simulate the bundle's `Simulated_ColistinMeropenem_Interaction.csv`
 through `rxode2::rxSolve()` with typical-value parameters (no IIV, no
 residual error) and compare the trajectory against the simulated
 observations in the bundle. PKNCA does not apply (this is bacterial-count
 PD on log scale, not concentration-time PK). Population NCA comparison
-against a published table is not possible because the publication is not
-on disk.
+against a published table is not possible because the publication was not
+available.
 
 # Re-simulation of the bundle's simulated dataset
 
@@ -147,7 +145,7 @@ print(table(raw$BACT, dnn = "BACT"))
 ```
 
 The CSV has 2,636 observation rows over 139 unique experiments. To keep
-the vignette inside the 5-minute render gate while still covering every
+the vignette's render time under 5 minutes while still covering every
 experimental condition, we subset to one representative experiment per
 (BACT × TYPE) cell with a non-trivial Ccol or Cmer.
 
@@ -172,7 +170,14 @@ events_raw <- raw |>
   # (`CONMED_COL_CC` for colistin, `CONMED_MER_CC` for meropenem).
   # Rename the source-dataset shorthand columns here so the events
   # table satisfies the model's covariate declarations.
-  dplyr::rename(CONMED_COL_CC = Ccol, CONMED_MER_CC = Cmer)
+  dplyr::rename(
+    CONMED_COL_CC = Ccol,
+    CONMED_MER_CC = Cmer,
+    TIMEKILL_REGIMEN = TYPE,
+    TIMEKILL_EXPERIMENT = ID2,
+    DILUTION_RATE_COLISTIN = DILcol,
+    DILUTION_RATE_MEROPENEM = DILmer
+  )
 cat("Filtered rows:", nrow(events_raw), "\n")
 ```
 
@@ -184,7 +189,7 @@ cat("Filtered rows:", nrow(events_raw), "\n")
 mut_atcc <- 10^(-2.83)        # MUTA per .mod L147
 # .mod L148 sets MUTP = MUTA, so the strain split does not matter for the
 # initial mutant fraction.
-mut_for_row <- function(TYPE) ifelse(TYPE %in% c(1, 3), mut_atcc, 0)
+mut_for_row <- function(regimen) ifelse(regimen %in% c(1, 3), mut_atcc, 0)
 
 dose_S <- events_raw |>
   dplyr::filter(EVID == 1) |>
@@ -194,7 +199,7 @@ dose_Smut <- events_raw |>
   dplyr::filter(EVID == 1) |>
   dplyr::mutate(
     CMT = 9L,                                # S_mut compartment
-    AMT = AMT * mut_for_row(TYPE)
+    AMT = AMT * mut_for_row(TIMEKILL_REGIMEN)
   )
 
 obs <- events_raw |>
@@ -214,7 +219,7 @@ cat("Event rows after augmentation:", nrow(events),
 mod <- readModelDb("Mohamed_2016_colistin_meropenem")
 mod_typical <- rxode2::zeroRe(mod)
 sim <- rxode2::rxSolve(mod_typical, events = events,
-                       keep = c("DV", "BLOQ", "REPL", "TYPE", "BACT"),
+                       keep = c("DV", "BLOQ", "REPL", "TIMEKILL_REGIMEN", "BACT"),
                        returnType = "data.frame")
 sim_df <- sim |>
   dplyr::filter(!is.na(DV) & DV > 0) |>      # keep observation rows
@@ -234,7 +239,7 @@ observation we compare `log_cfu` (rxode2 typical-value) against `DV`
 ```{r consistency-summary}
 diff_df <- sim_df |>
   dplyr::mutate(
-    cohort = paste0("BACT=", BACT, " / TYPE=", TYPE),
+    cohort = paste0("BACT=", BACT, " / TYPE=", TIMEKILL_REGIMEN),
     residual_log = DV - log_cfu,
     abs_residual = abs(residual_log)
   )
@@ -310,8 +315,7 @@ features of the source model. Each is flagged here for downstream review.
   Downstream users repurposing the model with arbitrary colistin
   concentrations will need to set their own `KE2` (e.g., by editing
   the `model()` block or supplying `KE2` as a covariate). The verbatim
-  decision was made by the operator
-  (`queue/.claude_task_runner/sidecar/006-mohamed_2016_colistin_meropenem/response-001.json`).
+  decision was made by the maintainers.
 * **`ETA(1)` dropped.** The .mod declares `ETA(1)` shared between `KGA`
   and `KGP` with `OMEGA = 0 FIX`, contributing nothing to the
   predictions. The IIV term is dropped from the nlmixr2 translation; the
@@ -321,11 +325,11 @@ features of the source model. Each is flagged here for downstream review.
   `BLOCK(1) SAME`, all `FIXED` at the same variance). The verbatim
   translation collapses these into a single combined additive residual
   on natural-log scale (`addSd_log_cfu = sqrt(0.422 + 0.0364) * log(10)`).
-* **No linked publication on disk.** The associated paper
-  ([doi:10.1093/jac/dkv488](https://doi.org/10.1093/jac/dkv488)) is not
-  available locally; PKNCA-style comparison against published tables is
-  therefore not possible. Validation reduces to F.2 self-consistency
-  against the bundle-shipped `Output_simulated_*.lst`.
+* **No linked publication available.** The associated paper
+  ([doi:10.1093/jac/dkv488](https://doi.org/10.1093/jac/dkv488)) was not
+  available when this model was built; PKNCA-style comparison against
+  published tables is therefore not possible. Validation reduces to
+  self-consistency against the bundle-shipped `Output_simulated_*.lst`.
 * **Unused THETA placeholders.** THETA(6), THETA(24), THETA(25),
   THETA(30), and THETA(32) are FIX placeholders in the source that are
   declared but never referenced in any `$PK` / `$DES` / `$ERROR`

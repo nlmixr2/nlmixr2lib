@@ -1,0 +1,558 @@
+---
+title: "BMS-986184 (Cai 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BMS-986184 (Cai 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cai_2020_BMS986184"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cai_2020_BMS986184"))$description`
+* Article: <https://doi.org/10.1002/cpdd.784> (open access, PMC7496395)
+* Supplement (NONMEM control stream of the final model, Tables S1-S3,
+  Figures S1-S7): Supporting Information of the article.
+
+BMS-986184 is a second-generation human monoclonal antibody that neutralises
+interferon-gamma-induced protein 10 (IP-10, CXCL10). Cai 2020 fitted total drug,
+free IP-10 and total IP-10 serum concentrations from the first-in-human study
+simultaneously with a quasi-steady-state (QSS) target-mediated drug disposition
+(TMDD) model. Two features go beyond the standard QSS model: a Michaelis-Menten
+elimination term standing in for a second, unobserved low-affinity target
+(hypothesised to be MIG/CXCL9), and an Emax stimulation of IP-10 production by
+free drug, which the authors needed to capture total IP-10 peaks.
+
+# Population
+
+The analysis data set holds the 54 healthy adults who received BMS-986184 in
+the double-blind, placebo-controlled SAD/MAD study IM012-004 (NCT02864264,
+Nucleus Network, Melbourne). Single doses were 30, 37.5, 100, 200 and 300 mg IV
+and 100 and 200 mg SC; the MAD part gave 75 or 200 mg IV every 2 weeks for 2
+doses (6 active participants per panel). Across the active arms of Table 1, age
+ranged 18-51 years, 16/54 (29.6%) were female, and 43 were White, 8 Asian
+(Indian, Chinese or other) and 3 of other race. Body weight was not reported and
+the final model has no covariates. The data comprised 744 drug, 523 free IP-10
+and 523 total IP-10 observations; 66.5% of the free IP-10 samples were below the
+LLOQ and were handled with the M3 method.
+
+The same information is available programmatically via
+`readModelDb("Cai_2020_BMS986184")()$population`.
+
+# Source trace
+
+The final model is Table 2 of Cai 2020 together with the NONMEM control stream
+printed in the Supporting Information ("NONMEM code for the final model with
+stimulation of production"). Every parameter is reported as `exp(theta)`, so the
+`ini()` values are the logs of the Table 2 estimates.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | log(0.021 L/h) | Table 2, exp(theta1) |
+| `lvc` (VC) | log(3.521 L) | Table 2, exp(theta2) |
+| `lq` (Q) | log(0.031 L/h) | Table 2, exp(theta3) |
+| `lvp` (VP) | log(3.255 L) | Table 2, exp(theta4) |
+| `lka` (Ka) | log(0.009 1/h) | Table 2, exp(theta5) |
+| `lkin` (Kin) | log(0.020 nmol/L/h) | Table 2, exp(theta6) |
+| `lkdeg` (Kdeg) | log(1.247 1/h) | Table 2, exp(theta7) |
+| `lkint` (Kint) | log(0.109 1/h) | Table 2, exp(theta8) |
+| `lkss` (KSS) | log(0.002 nmol/L) | Table 2, exp(theta9) |
+| `lfdepot` (F1) | log(0.787) | Table 2, exp(theta10) |
+| `lemax` (EMAX) | log(6.367) | Table 2, exp(theta11) |
+| `lec50` (EC50) | log(96.57 nmol/L) | Table 2, exp(theta12) |
+| `lvmax` (VMAX) | log(0.146 nmol/L/h) | Table 2, exp(theta13) |
+| `lkm` (Km) | log(2.886 nmol/L) | Table 2, exp(theta14) |
+| `etalcl` ... `etalec50` | 0.419, 0.036, 0.769, 0.492, 0.181, 0.117, 0.031, 0.034, 3.181, 0.260, 0.347, 3.503 | Table 2, Omega(1,1)-Omega(12,12) (variances) |
+| `etalvmax`, `etalkm` | 0.010 each, fixed | Table 2 (asterisk = fixed); control stream `$OMEGA` 13-14 `FIX` |
+| `propSd`, `addSd` (drug) | sqrt(0.040) = 0.2; sqrt(0.559) = 0.7477 nmol/L | Table 2, Sigma(1,1), Sigma(2,2) (variances) |
+| `propSd_Ctarget`, `addSd_Ctarget` (free IP-10) | 0.433; 0 | Table 2, theta15, theta16 (SDs; see Assumptions) |
+| `propSd_Ctotal_target`, `addSd_Ctotal_target` (total IP-10) | 0.369; 0.007 nmol/L | Table 2, theta17, theta18 (SDs) |
+| Free drug `cfree` (QSS root) | n/a | Control stream `$DES` `CONC2` |
+| `d/dt(central)` | n/a | Control stream `DADT(2)` |
+| `d/dt(peripheral1)` | n/a | Control stream `DADT(3)` |
+| `d/dt(total_target)`, `total_target(0) = Kin/Kdeg` | n/a | Control stream `DADT(4)`, `A_0(4)=BASE`; Figure 1 |
+| `f(depot)` | F1 | Control stream `F1` (SC doses into the depot) |
+| `Cc`, `Ctarget`, `Ctotal_target` | n/a | Control stream `$ERROR`: `A(2)/VC`, `A(4)*KSS/(KSS+CONC)`, `A(4)` |
+
+# Dose units
+
+The model works on the molar scale, as the authors' fit did: doses are nmol and
+all three outputs are nmol/L. The paper gives no molecular weight for
+BMS-986184, but its bioanalytical section states the drug-assay LLOQ in both
+units (0.67 nmol/L = 100 ng/mL), which implies 149.25 kDa. That factor converts
+the mg doses below.
+
+```{r units}
+mw_bms986184 <- 100 / 0.67 * 1000 # g/mol, from the LLOQ pair 100 ng/mL = 0.67 nmol/L
+mg_to_nmol <- function(mg) mg * 1e6 / mw_bms986184
+mg_to_nmol(c(10, 150, 200))
+```
+
+# Closed-form check: linear terminal half-life
+
+Table 2 reports a beta half-life of 264.5 h for the linear part of the model
+(valid at high concentrations where target-mediated elimination is negligible).
+It follows from CL, VC, Q and VP alone.
+
+```{r half-life}
+mod <- readModelDb("Cai_2020_BMS986184")
+p <- exp(suppressMessages(rxode2::rxode2(mod))$theta)
+k10 <- p[["lcl"]] / p[["lvc"]]
+k12 <- p[["lq"]] / p[["lvc"]]
+k21 <- p[["lq"]] / p[["lvp"]]
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf_beta <- log(2) / beta
+thalf_beta
+# Deterministic function of four printed estimates; any mis-transcription of
+# CL, VC, Q or VP moves this by more than 1%.
+stopifnot(abs(thalf_beta / 264.5 - 1) < 0.005)
+
+# The Discussion states Km is 1443 times the KSS of IP-10 binding.
+p[["lkm"]] / p[["lkss"]]
+stopifnot(abs(p[["lkm"]] / p[["lkss"]] / 1443 - 1) < 0.001)
+```
+
+# Typical-value profiles of the study panels
+
+The supplement (Figure S5) overlays population predictions on the observed data
+of every panel. The typical-value profiles below show the same shapes: total
+drug with target-mediated curvature at low concentrations, free IP-10 suppressed
+below its LLOQ while drug is in excess, and total IP-10 rising with the drug.
+The IV infusion duration was not reported; a 1-h infusion is assumed.
+
+```{r sad-typical}
+panels <- tibble::tribble(
+  ~panel, ~mg, ~route, ~ndose,
+  "30 mg IV", 30, "IV", 1,
+  "37.5 mg IV", 37.5, "IV", 1,
+  "100 mg IV", 100, "IV", 1,
+  "200 mg IV", 200, "IV", 1,
+  "300 mg IV", 300, "IV", 1,
+  "100 mg SC", 100, "SC", 1,
+  "200 mg SC", 200, "SC", 1,
+  "75 mg IV Q2W x2", 75, "IV", 2,
+  "200 mg IV Q2W x2", 200, "IV", 2
+) |>
+  mutate(id = row_number(), panel = factor(panel, levels = panel))
+
+obs_times <- c(0, 0.5, 1, 2, 6, 12, seq(24, 2016, by = 12))
+# Three endpoints are declared, so observation rows name an ODE state and carry
+# dvid; the endpoint columns are all returned on every observation row.
+ev_panels <- bind_rows(
+  panels |>
+    tidyr::uncount(ndose, .id = "k") |>
+    mutate(
+      time = (k - 1) * 336,
+      amt = mg_to_nmol(mg),
+      cmt = ifelse(route == "IV", "central", "depot"),
+      rate = ifelse(route == "IV", amt / 1, 0),
+      evid = 1L,
+      dvid = NA_integer_
+    ),
+  tidyr::expand_grid(id = panels$id, time = obs_times) |>
+    mutate(amt = 0, rate = 0, cmt = "central", evid = 0L, dvid = 1L)
+) |>
+  select(id, time, amt, rate, cmt, evid, dvid) |>
+  arrange(id, time, desc(evid))
+
+# zeroRe() removes the omega matrix, so rxSolve warns that several subjects are
+# simulated without it; that is the intent here (one typical subject per panel).
+sim_panels <- suppressWarnings(rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_panels,
+  returnType = "data.frame"
+)) |>
+  left_join(panels |> select(id, panel), by = "id")
+
+sim_panels |>
+  filter(time > 0) |>
+  select(time, panel, Cc, Ctarget, Ctotal_target) |>
+  pivot_longer(c(Cc, Ctarget, Ctotal_target), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(
+    analyte,
+    levels = c("Cc", "Ctarget", "Ctotal_target"),
+    labels = c("Total BMS-986184", "Free IP-10", "Total IP-10")
+  )) |>
+  ggplot(aes(time / 24, conc, colour = panel)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Concentration (nmol/L)", colour = NULL,
+    caption = "Typical-value predictions for the nine study panels (cf. Figure S5 of Cai 2020)."
+  )
+```
+
+# Steady-state SC Q2W simulation
+
+Cai 2020 simulated six SC every-2-weeks regimens (10, 30, 50, 100, 150 and
+200 mg) for 25 dosing intervals with 1000 virtual participants per regimen and
+summarised the 25th interval (8064-8400 h) as steady state. The same design is
+used here with 200 participants per regimen.
+
+```{r ss-sim}
+doses_mg <- c(10, 30, 50, 100, 150, 200)
+n_per_arm <- 200
+tau <- 336
+t_ss <- 24 * tau
+
+make_arm <- function(mg, n, id_offset) {
+  ids <- id_offset + seq_len(n)
+  bind_rows(
+    tidyr::expand_grid(id = ids, time = seq(0, t_ss, by = tau)) |>
+      mutate(amt = mg_to_nmol(mg), cmt = "depot", evid = 1L, dvid = NA_integer_),
+    tidyr::expand_grid(id = ids, time = c(0, seq(t_ss, t_ss + tau, by = 2))) |>
+      mutate(amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+  ) |>
+    mutate(dose_mg = mg)
+}
+ev_ss <- bind_rows(lapply(seq_along(doses_mg), function(i) {
+  make_arm(doses_mg[i], n_per_arm, (i - 1L) * n_per_arm)
+})) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(ev_ss[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(2020)
+sim_ss <- rxode2::rxSolve(mod, ev_ss, keep = "dose_mg", returnType = "data.frame") |>
+  mutate(treatment = factor(paste(dose_mg, "mg"), levels = paste(doses_mg, "mg")))
+```
+
+## Figure 3: steady-state drug exposure
+
+PKNCA computes Cmin, Cmax, Cavg and AUC over the 25th interval for each
+simulated participant. The red points are the medians read from Figure 3 of
+Cai 2020 (log10 axis; reading precision about 0.1 log10 units).
+
+```{r pknca-ss}
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_ss <- ev_ss |>
+  filter(evid == 1) |>
+  mutate(treatment = factor(paste(dose_mg, "mg"), levels = paste(doses_mg, "mg"))) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_ss, end = t_ss + tau,
+  cmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_long <- as.data.frame(nca_ss) |>
+  filter(PPTESTCD %in% c("cmin", "cmax", "cav", "auclast"))
+
+# Medians digitised from Figure 3 of Cai 2020 (log10 nmol/L or log10 nmol*h/L).
+fig3 <- tibble::tribble(
+  ~treatment, ~cmin, ~cmax, ~cav, ~auclast,
+  "10 mg", -1.13, 0.23, -0.13, 2.34,
+  "30 mg", -0.32, 0.93, 0.66, 3.17,
+  "50 mg", 0.32, 1.30, 1.05, 3.59,
+  "100 mg", 1.30, 1.60, 1.63, 4.20,
+  "150 mg", 1.59, 1.88, 1.89, 4.46,
+  "200 mg", 1.84, 2.07, 2.04, 4.60
+) |>
+  mutate(across(-treatment, ~ 10^.x))
+
+param_labels <- c(cmin = "Cmin", cmax = "Cmax", cav = "Cavg", auclast = "AUC")
+nca_long |>
+  mutate(
+    param = factor(param_labels[PPTESTCD], levels = param_labels),
+    treatment = factor(treatment, levels = paste(doses_mg, "mg"))
+  ) |>
+  ggplot(aes(treatment, PPORRES)) +
+  geom_boxplot(outlier.shape = NA, colour = "steelblue") +
+  geom_point(
+    data = fig3 |>
+      pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "PPORRES") |>
+      mutate(
+        param = factor(param_labels[PPTESTCD], levels = param_labels),
+        treatment = factor(treatment, levels = paste(doses_mg, "mg"))
+      ),
+    colour = "red", size = 2
+  ) +
+  facet_wrap(~param, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Dose (SC Q2W)", y = "Concentration (nmol/L) or AUC (nmol*h/L)",
+    caption = "Replicates Figure 3 of Cai 2020. Boxes: simulated; red points: published medians."
+  )
+```
+
+```{r nca-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = fig3,
+  by = "treatment",
+  params = c("cmin", "cmax", "cav", "auclast"),
+  units = c(cmin = "nmol/L", cmax = "nmol/L", cav = "nmol/L", auclast = "nmol*h/L"),
+  tolerance_pct = 25
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state medians vs. medians digitised from Figure 3. * differs by >25%."
+)
+```
+
+The published values are medians read off a log10 axis, so a 0.1-log10 reading
+error alone is a 26% difference; the 25% flag is therefore a visual aid, not a
+pass/fail limit. AUC, Cavg and Cmin agree across the dose range. Cmax at 100 mg
+and above is about 30% higher than the published panel, and that panel is the
+odd one out: its medians at 100-200 mg (1.60, 1.88, 2.07 log10 nmol/L) equal
+the published Cavg medians (1.63, 1.89, 2.04) to within 0.03 log10 units, while
+the published Cmin is half of Cavg. A smooth SC profile with an absorption
+half-life of about 3 days cannot have its peak at its interval average and its
+trough at half of that, and the published AUC panel (Cavg times 336 h) confirms
+the Cavg values. The simulated Cmax is therefore not expected to match the
+published Cmax panel at the higher doses, and no parameter was adjusted. The
+gate below asks whether every simulated median Cavg sits
+within 0.3 log10 units (a factor of 2) of the published one. A mis-transcribed
+CL, F1, VMAX or dose conversion moves Cavg at the low or high doses by more
+than that.
+
+```{r fig3-gate}
+cav_sim <- nca_long |>
+  filter(PPTESTCD == "cav") |>
+  group_by(treatment) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(fig3 |> select(treatment, pub = cav), by = "treatment")
+cav_sim
+stopifnot(all(abs(log10(cav_sim$sim / cav_sim$pub)) < 0.3))
+```
+
+## Figure 4: free IP-10 as a percentage of baseline
+
+Each participant's baseline is their own pre-treatment free IP-10 (the model's
+`Kin/Kdeg`, read at time 0).
+
+```{r fig4}
+base_free <- sim_ss |>
+  filter(time == 0) |>
+  select(id, base = Ctarget)
+pct_free <- sim_ss |>
+  filter(time >= t_ss) |>
+  inner_join(base_free, by = "id") |>
+  mutate(pct = 100 * Ctarget / base) |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(pct, 0.05),
+    q50 = median(pct),
+    q95 = quantile(pct, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pct_free, aes(time, q50)) +
+  geom_line(colour = "blue") +
+  geom_line(aes(y = q05), linetype = "dotted") +
+  geom_line(aes(y = q95), linetype = "dotted") +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)", y = "Free IP-10 (% of baseline)",
+    caption = "Replicates Figure 4 of Cai 2020: median and 5th/95th percentiles at steady state."
+  )
+```
+
+Cai 2020 reports that with doses of at least 100 mg the median free IP-10 stays
+near 0% of baseline over the whole interval, and that from 150 mg the 95th
+percentile stays almost entirely below the 10% target-suppression threshold,
+whereas at 10 mg the median recovers to about 78% of baseline by the end of the
+interval.
+
+```{r fig4-checks}
+fig4_summary <- pct_free |>
+  group_by(treatment) |>
+  summarise(
+    max_median_pct = max(q50),
+    end_median_pct = q50[which.max(time)],
+    frac_time_q95_below_10 = mean(q95 < 10),
+    .groups = "drop"
+  )
+knitr::kable(fig4_summary, digits = 2)
+# Medians over 200 participants, robust to which subjects land in the tails.
+stopifnot(
+  all(fig4_summary$max_median_pct[fig4_summary$treatment %in% c("100 mg", "150 mg", "200 mg")] < 5),
+  fig4_summary$end_median_pct[fig4_summary$treatment == "10 mg"] > 40
+)
+```
+
+## Figure 5: free IP-10 at steady state
+
+```{r fig5}
+free_ss <- sim_ss |>
+  filter(time >= t_ss) |>
+  group_by(treatment, id) |>
+  summarise(
+    predose = Ctarget[which.max(time)],
+    minimum = min(Ctarget),
+    average = sum(diff(time) * (head(Ctarget, -1) + tail(Ctarget, -1)) / 2) / tau,
+    .groups = "drop"
+  )
+
+# Medians digitised from Figure 5 of Cai 2020 (log10 nmol/L).
+fig5 <- tibble::tribble(
+  ~treatment, ~predose, ~minimum, ~average,
+  "10 mg", -2.00, -3.20, -2.55,
+  "30 mg", -2.60, -3.80, -3.10,
+  "50 mg", -3.40, -4.05, -3.75,
+  "100 mg", -4.15, -4.40, -4.30,
+  "150 mg", -4.40, -4.55, -4.50,
+  "200 mg", -4.65, -4.75, -4.75
+)
+
+free_long <- free_ss |>
+  pivot_longer(c(predose, minimum, average), names_to = "summary", values_to = "conc")
+ggplot(free_long, aes(treatment, conc)) +
+  geom_boxplot(outlier.shape = NA, colour = "steelblue") +
+  geom_point(
+    data = fig5 |>
+      pivot_longer(-treatment, names_to = "summary", values_to = "log10conc") |>
+      mutate(conc = 10^log10conc, treatment = factor(treatment, levels = levels(free_ss$treatment))),
+    colour = "red", size = 2
+  ) +
+  facet_wrap(~summary) +
+  scale_y_log10() +
+  labs(
+    x = "Dose (SC Q2W)", y = "Free IP-10 (nmol/L)",
+    caption = "Replicates Figure 5 of Cai 2020. Boxes: simulated; red points: published medians."
+  )
+
+fig5_cmp <- free_long |>
+  group_by(treatment, summary) |>
+  summarise(sim_log10 = log10(median(conc)), .groups = "drop") |>
+  left_join(
+    fig5 |> pivot_longer(-treatment, names_to = "summary", values_to = "pub_log10"),
+    by = c("treatment", "summary")
+  ) |>
+  mutate(diff_log10 = sim_log10 - pub_log10)
+knitr::kable(fig5_cmp, digits = 2)
+```
+
+Free IP-10 is mostly below its LLOQ (0.0012 nmol/L, log10 = -2.9) at
+steady state and depends on KSS, whose IIV variance is 3.18; its medians agree
+with Figure 5 to within the precision expected of a reading from a log axis
+spanning six decades. The comparison is reported rather than gated.
+
+# Table 3: fraction eliminated by each pathway
+
+Table 3 of Cai 2020 gives the median (over 1000 simulated participants) of the
+fraction of steady-state elimination that goes through each pathway: linear
+clearance of free drug (`kel * cfree * vc`), IP-10-mediated internalization of
+the complex (`kint * total_target * cfree / (kss + cfree) * vc`) and the
+Michaelis-Menten second-target term (`vmax * central / (cfree + km)`). The rates
+are integrated over the 25th dosing interval for every simulated participant.
+
+```{r table3}
+elim <- sim_ss |>
+  filter(time >= t_ss) |>
+  mutate(
+    lin = kel * cfree * vc,
+    ip10 = kint * total_target * cfree / (kss + cfree) * vc,
+    mm = vmax * central / (cfree + km)
+  ) |>
+  group_by(treatment, id) |>
+  summarise(
+    across(c(lin, ip10, mm), ~ sum(diff(time) * (head(.x, -1) + tail(.x, -1)) / 2)),
+    fdepot = fdepot[1],
+    dose_nmol = mg_to_nmol(dose_mg[1]),
+    .groups = "drop"
+  ) |>
+  mutate(total = lin + ip10 + mm)
+
+# At steady state everything absorbed over an interval is eliminated in it.
+mass_balance <- with(elim, total / (fdepot * dose_nmol))
+summary(mass_balance)
+stopifnot(abs(median(mass_balance) - 1) < 0.01)
+
+table3 <- tibble::tribble(
+  ~treatment, ~pub_lin, ~pub_ip10, ~pub_mm,
+  "10 mg", 0.074, 0.334, 0.558,
+  "30 mg", 0.196, 0.211, 0.548,
+  "50 mg", 0.322, 0.170, 0.470,
+  "100 mg", 0.553, 0.123, 0.300,
+  "150 mg", 0.663, 0.102, 0.212,
+  "200 mg", 0.744, 0.084, 0.160
+)
+table3_cmp <- elim |>
+  group_by(treatment) |>
+  summarise(
+    sim_lin = median(lin / total),
+    sim_ip10 = median(ip10 / total),
+    sim_mm = median(mm / total),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = as.character(treatment)) |>
+  left_join(table3, by = "treatment")
+table3_cmp |>
+  select(treatment, sim_lin, pub_lin, sim_ip10, pub_ip10, sim_mm, pub_mm) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Linear (sim)" = sim_lin, "Linear (Table 3)" = pub_lin,
+    "IP-10 (sim)" = sim_ip10, "IP-10 (Table 3)" = pub_ip10,
+    "MM (sim)" = sim_mm, "MM (Table 3)" = pub_mm
+  ) |>
+  knitr::kable(digits = 3, caption = "Median fraction of steady-state elimination by pathway.")
+
+# Medians over 200 participants per dose. The pathway split is driven by the
+# structural parameters (CL, Kint, KSS, VMAX, Km, F1), so a transcription error
+# shifts whole columns by more than 0.06.
+stopifnot(all(abs(c(
+  table3_cmp$sim_lin - table3_cmp$pub_lin,
+  table3_cmp$sim_ip10 - table3_cmp$pub_ip10,
+  table3_cmp$sim_mm - table3_cmp$pub_mm
+)) < 0.06))
+```
+
+The simulated split reproduces Table 3: target-mediated pathways dominate at
+10 mg and linear clearance at 200 mg, with the Michaelis-Menten (second-target)
+fraction two to three times the IP-10 fraction at every dose, as the
+Discussion states.
+
+# Assumptions and deviations
+
+- **Residual error of the IP-10 analytes.** Table 2 labels theta15-theta18 as
+  residual-error *variances* (sigma-squared), but the published control stream
+  multiplies each theta by an `ERR()` term whose `$SIGMA` is fixed to 1
+  (`Y = IPRED + IPRED*THETA(15)*ERR(3) + THETA(16)*ERR(4)`), so these thetas
+  are standard deviations. The code's form is used: `propSd_Ctarget = 0.433`,
+  `propSd_Ctotal_target = 0.369`, `addSd_Ctotal_target = 0.007` nmol/L. The
+  drug's residual error is in the `$SIGMA` block and Table 2 gives variances,
+  so `propSd = sqrt(0.040)` and `addSd = sqrt(0.559)`.
+- **Free IP-10 additive error.** Table 2 prints theta16 as 0.000 (95% CI
+  0-0.001); the unrounded estimate is below 0.0005 nmol/L but is not reported.
+  It is encoded as 0, so simulated free IP-10 carries proportional error only.
+- **Michaelis-Menten term on the total amount.** The control stream writes the
+  second-target elimination as `VMAX*A(2)/(CONC2+KM)`: the total drug amount in
+  the numerator and the *free* concentration in the denominator (Figure 1
+  writes it as `VMAX/(Km + C)`). The code's form is used.
+- **Below-LLOQ handling.** The fit used the M3 likelihood for free and total
+  IP-10 below the LLOQ. This affects estimation only; simulated outputs are
+  uncensored concentrations.
+- **Molar conversion.** The paper converted doses to nmol for fitting but gives
+  no molecular weight. The vignette uses 149.25 kDa, implied by the drug-assay
+  LLOQ stated as both 0.67 nmol/L and 100 ng/mL. The model itself takes doses in
+  nmol.
+- **IV infusion duration.** Not reported; the typical-value panel profiles
+  assume a 1-h infusion. It does not affect the SC steady-state validation.
+- **Cohort size.** 200 virtual participants per regimen instead of the paper's
+  1000.
+- **Digitised targets.** Figure 3 and Figure 5 medians were read by the
+  maintainers from the published figures (Figure 3 at 3x magnification, about
+  0.03 log10 units per pixel); Table 3 values are printed values.
+- **Figure 3 Cmax.** The published Cmax medians at 100-200 mg coincide with
+  the published Cavg medians, which is inconsistent with the published Cmin;
+  the simulated Cmax is about 30% higher there (see the Figure 3 section).
+- No erratum or correction notice was found for this article (EuropePMC search,
+  2026-11-30).

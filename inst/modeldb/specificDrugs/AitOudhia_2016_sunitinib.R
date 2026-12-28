@@ -18,7 +18,7 @@ AitOudhia_2016_sunitinib <- function() {
     "R0 - sVEGFR2(t). The paper reports a significant covariate effect of ",
     "the DCE-MRI volume-transfer constant Ktrans on dIC50 (power coefficient ",
     "2.12) but the cohort-median Ktrans required to centre that effect is ",
-    "not reported in the paper or supplements on disk; the effect is omitted ",
+    "not reported in the paper or the available supplements; the effect is omitted ",
     "from model() and documented in the vignette. A Cox-style time-to-tumor ",
     "progression hazard h(t) = b0 * exp(b1 * dAUC24h_sVEGFR2) is described ",
     "in the paper but evaluated post-simulation in the vignette, not encoded ",
@@ -36,6 +36,7 @@ AitOudhia_2016_sunitinib <- function() {
   )
   vignette <- "AitOudhia_2016_sunitinib"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
+  dosing <- c("depot", "depot_su12662")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -67,14 +68,14 @@ AitOudhia_2016_sunitinib <- function() {
     species = "human",
     n_subjects = 16L,
     n_studies = 1L,
-    age_range = "adults with confirmed advanced HCC; demographics reported in Supplementary Table S1 (not on disk)",
+    age_range = "adults with confirmed advanced HCC; demographics reported in Supplementary Table S1 (not available when this model was built)",
     weight_range = "not extractable from main text",
     sex_female_pct = NA_real_,
     race_ethnicity = NULL,
     disease_state = "Advanced hepatocellular carcinoma (HCC) with 1-4 lesions, ECOG performance status 0/1/2, life expectancy >= 12 weeks. All patients received transarterial chemoembolisation (TACE) with doxorubicin 30 mg on Day 8 of Cycle 1.",
     dose_range = "Sunitinib 37.5 mg PO QD, Days 1-7 + Days 15-35 of each 6-week cycle (4 weeks on / 2 weeks off, with a TACE-related break between Days 8 and 14). Repeat cycles until disease progression or unacceptable toxicity.",
     regions = "Single-centre phase II pilot study at Roswell Park Cancer Institute (Buffalo, NY, USA).",
-    notes = "Single-arm open-label phase II pilot (n = 16 total; n = 8 had repeated DCE-MRI). PK / sVEGFR2 sampling at 24 h post-dose on Days 8, 10, and 35. Tumor volume measured by DCE-MRI on Days 0, 8, 10, and 35. Median observed TTP 7 months (8 months per Discussion). PK model parameters ka_D, Q_D, V2_D, ka_M, Q_M, V2_M and their IIVs (where reported as fixed) were inherited from the Houk 2009 sunitinib popPK meta-analysis (Ref 30 of the paper) under a MAP-Bayesian framework, and kout was inherited from the Lindauer 2010 sVEGFR2 popPD model (Ref 33). Detailed baseline demographics (age, weight, sex, race) are in Supplementary Table S1, which is not on disk; populate when the supplement becomes available."
+    notes = "Single-arm open-label phase II pilot (n = 16 total; n = 8 had repeated DCE-MRI). PK / sVEGFR2 sampling at 24 h post-dose on Days 8, 10, and 35. Tumor volume measured by DCE-MRI on Days 0, 8, 10, and 35. Median observed TTP 7 months (8 months per Discussion). PK model parameters ka_D, Q_D, V2_D, ka_M, Q_M, V2_M and their IIVs (where reported as fixed) were inherited from the Houk 2009 sunitinib popPK meta-analysis (Ref 30 of the paper) under a MAP-Bayesian framework, and kout was inherited from the Lindauer 2010 sVEGFR2 popPD model (Ref 33). Detailed baseline demographics (age, weight, sex, race) are in Supplementary Table S1, which was not available when this model was built; populate when the supplement becomes available."
   )
 
   ini({
@@ -87,9 +88,9 @@ AitOudhia_2016_sunitinib <- function() {
     # ----------------------------------------------------------------------
     lvc <- log(1777);              label("Sunitinib apparent central volume V1_D/Fcentral (L)") # Table 1
     lcl <- log(30.3);               label("Sunitinib apparent clearance CL_D/Fcentral (L/h)")    # Table 1
-    lka <- fixed(log(0.195));       label("Sunitinib first-order absorption rate ka_D (1/h, Houk 2009)")    # Table 1 footnote a
-    lq  <- fixed(log(6.37));        label("Sunitinib apparent inter-compartmental clearance Q_D/Fperipheral (L/h, Houk 2009)")  # Table 1 footnote a
-    lvp <- fixed(log(588));         label("Sunitinib apparent peripheral volume V2_D/Fperipheral (L, Houk 2009)")                # Table 1 footnote a
+    lka <- fixed(log(0.195));       label("Sunitinib first-order absorption rate ka_D; Houk 2009 (1/h)")    # Table 1 footnote a
+    lq  <- fixed(log(6.37));        label("Sunitinib apparent inter-compartmental clearance Q_D/Fperipheral; Houk 2009 (L/h)")  # Table 1 footnote a
+    lvp <- fixed(log(588));         label("Sunitinib apparent peripheral volume V2_D/Fperipheral; Houk 2009 (L)")                # Table 1 footnote a
 
     # ----------------------------------------------------------------------
     # SU12662 (metabolite) PK -- Table 1.
@@ -99,9 +100,9 @@ AitOudhia_2016_sunitinib <- function() {
     # ----------------------------------------------------------------------
     lvc_su12662 <- log(1840);       label("SU12662 apparent central volume V1_M/Fcentral (L)")   # Table 1
     lcl_su12662 <- log(19.72);      label("SU12662 apparent clearance CL_M/Fcentral (L/h)")      # Table 1
-    lka_su12662 <- fixed(log(0.487)); label("SU12662 first-order absorption rate ka_M (1/h, Houk 2009)")  # Table 1 footnote a
-    lq_su12662  <- fixed(log(27.7));  label("SU12662 apparent inter-compartmental clearance Q_M/Fperipheral (L/h, Houk 2009)")  # Table 1 footnote a
-    lvp_su12662 <- fixed(log(345));   label("SU12662 apparent peripheral volume V2_M/Fperipheral (L, Houk 2009)")                # Table 1 footnote a
+    lka_su12662 <- fixed(log(0.487)); label("SU12662 first-order absorption rate ka_M; Houk 2009 (1/h)")  # Table 1 footnote a
+    lq_su12662  <- fixed(log(27.7));  label("SU12662 apparent inter-compartmental clearance Q_M/Fperipheral; Houk 2009 (L/h)")  # Table 1 footnote a
+    lvp_su12662 <- fixed(log(345));   label("SU12662 apparent peripheral volume V2_M/Fperipheral; Houk 2009 (L)")                # Table 1 footnote a
 
     # ----------------------------------------------------------------------
     # sVEGFR2 indirect-response biomarker -- Table 2.
@@ -116,8 +117,8 @@ AitOudhia_2016_sunitinib <- function() {
     # typo (see vignette Assumptions and deviations).
     # ----------------------------------------------------------------------
     lr0_svegfr2    <- log(18.3);        label("sVEGFR2 baseline plasma concentration R0 (ug/L)") # Table 2
-    lalpha_svegfr2 <- log(0.77);        label("sVEGFR2 intrinsic activity alpha (dimensionless)") # Table 2
-    lkout_svegfr2  <- fixed(log(0.175)); label("sVEGFR2 first-order elimination rate kout (1/day, Lindauer 2010)") # Table 2 footnote a
+    lalpha_svegfr2 <- log(0.77);        label("sVEGFR2 intrinsic activity alpha (unitless)") # Table 2
+    lkout_svegfr2  <- fixed(log(0.175)); label("sVEGFR2 first-order elimination rate kout; Lindauer 2010 (1/day)") # Table 2 footnote a
 
     # ----------------------------------------------------------------------
     # Tumor growth inhibition -- Table 2.
@@ -125,7 +126,7 @@ AitOudhia_2016_sunitinib <- function() {
     # Imax (Imax = 1 fixed). The paper reports a significant Ktrans^beta
     # covariate effect on dIC50 (beta = 2.12, Table 2) but the cohort-
     # median Ktrans needed to centre that power covariate is not reported
-    # in the paper or supplements on disk; the effect is omitted here and
+    # in the paper or the available supplements; the effect is omitted here and
     # documented in the vignette Assumptions and deviations section.
     # ----------------------------------------------------------------------
     ldic50 <- log(1.83); label("Tumor growth inhibition dIC50 (ug/L)") # Table 2

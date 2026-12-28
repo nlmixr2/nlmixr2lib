@@ -21,10 +21,9 @@ Waalewijn_2024_dolutegravir <- function() {
   )
   reference <- paste(
     "Waalewijn H, Wasmann RE, Bamford A, Gibb DM, McIlleron HM, Colbers A,",
-    "Burger DM, Denti P, and the CHAPAS-4 trial team.",
-    "Population Pharmacokinetics of Dolutegravir in African Children:",
-    "Results From the CHAPAS-4 Trial.",
-    "J Pediatric Infect Dis Soc. 2024;13(10):533-536.",
+    "Burger DM, Denti P; the CHAPAS-4 trial team. Population Pharmacokinetics",
+    "of Dolutegravir in African Children: Results From the CHAPAS-4 Trial. J",
+    "Pediatric Infect Dis Soc. 2024;13(9):496-500.",
     "doi:10.1093/jpids/piae076.",
     sep = " "
   )
@@ -242,7 +241,7 @@ Waalewijn_2024_dolutegravir <- function() {
     lvp  <- log(2.00);  label("Apparent peripheral volume of distribution Vp/F at 30 kg (L)")        # Table S3 'Peripheral distribution volume (L)' 2.00 (1.45, 2.71)
     lka  <- log(0.950); label("First-order absorption rate constant ka, depot to central (1/h)")     # Table S3 'Absorption rate constant (h-1)' 0.950 (0.704, 1.31)
     lmtt <- log(1.08);  label("Mean transit time through the Savic transit chain (h)")               # Table S3 'Mean transit time (h)' 1.08 (0.837, 1.33)
-    lnn  <- log(10.1);  label("Number of transit compartments N (Savic chain, non-integer allowed) (unitless)") # Table S3 'Number of transit compartments' 10.1 (7.66, 14.5)
+    lntr  <- log(10.1);  label("Number of transit compartments N (Savic chain, non-integer allowed) (unitless)") # Table S3 'Number of transit compartments' 10.1 (7.66, 14.5)
 
     lfdepot <- fixed(log(1)); label("Relative bioavailability F on the SOC-backbone reference (unitless)") # Table S3 'Relative bioavailability [F]' = 1 fixed; NONMEM $THETA(4) (1) FIX
 
@@ -259,7 +258,7 @@ Waalewijn_2024_dolutegravir <- function() {
     # arm carries F = 1 - 0.196 = 0.804, matching NONMEM $THETA(14) = 0.804
     # exactly (the one structural THETA in the control stream that equals its
     # Table S3 final value).
-    e_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone (fraction; -19.6% with CONMED_TAF = 1)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
+    e_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone; 19.6% with CONMED_TAF = 1 (fraction)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
 
     # ---- Between-subject variability ---------------------------------------
     # Table S3 footnote c defines the reported CV% on the log-scale SD:
@@ -329,7 +328,7 @@ Waalewijn_2024_dolutegravir <- function() {
 
     ka  <- exp(lka  + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # Relative bioavailability: SOC reference F = 1 (fixed), FTC/TAF arm 0.804.
     fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_taf_fdepot * CONMED_TAF)
@@ -357,10 +356,10 @@ Waalewijn_2024_dolutegravir <- function() {
     # The 1e-12 offset is the control stream's own guard (its comment: "without
     # +0.00001, it won't work with ETAs in bioavailability"); here it also keeps
     # log() finite on records that precede the first dose.
-    ktr        <- (nn + 1) / mtt
+    ktr        <- (ntr + 1) / mtt
     tempo      <- tad(depot)
-    transit_in <- exp(log(fdepot * podo(depot) * ktr + 1e-12) - lgamma(nn + 1) +
-                        nn * log(ktr * tempo) - ktr * tempo)
+    transit_in <- exp(log(fdepot * podo(depot) * ktr + 1e-12) - lgamma(ntr + 1) +
+                        ntr * log(ktr * tempo) - ktr * tempo)
 
     # The depot then empties at first-order rate ka into central; disposition
     # is two-compartment (the control stream's V4 / Q2 second peripheral

@@ -90,14 +90,14 @@ Jeon_2013_interferonAlfa2a <- function() {
     ld2  <- log(20.2)    ; label("Duration of zero-order absorption D2 (h)")                                            # Jeon 2013 Table 4: D2 = 20.2 h
     lka  <- log(0.00653) ; label("First-order absorption rate constant Ka (1/h)")                                       # Jeon 2013 Table 4: Ka = 0.00653 1/h
     ltlag <- log(85.7)   ; label("Lag time to start of first-order absorption ALAG (h)")                                # Jeon 2013 Table 4: ALAG = 85.7 h
-    lrf  <- log(0.185)   ; label("Logit parameter RF for zero-order absorbed fraction; Fz = exp(RF)/(1 + exp(RF))")     # Jeon 2013 Table 4: RF = 0.185 (Fz = e^RF / (1 + e^RF) per Table 4 footnote b)
+    lrf  <- log(0.185)   ; label("Logit parameter RF for zero-order absorbed fraction; Fz = exp(RF)/(1 + exp(RF)) (unitless)")     # Jeon 2013 Table 4: RF = 0.185 (Fz = e^RF / (1 + e^RF) per Table 4 footnote b)
 
     # ---------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS - Jeon 2013 Table 4, "Pharmacodynamics" rows
     # ---------------------------------------------------------------
     lrbase <- log(5.85)   ; label("Baseline serum neopterin BASE (nmol/L)")                                              # Jeon 2013 Table 4: BASE = 5.85 nmol/L
     lkout <- log(0.0311) ; label("First-order elimination rate of serum neopterin Kout (1/h)")                          # Jeon 2013 Table 4: Kout = 0.0311 1/h
-    lemax <- log(16.1)   ; label("Maximum stimulatory effect on neopterin production EMAX (unitless multiplier on Kin)") # Jeon 2013 Table 4: EMAX = 16.1
+    lemax <- log(16.1)   ; label("Maximum stimulatory effect on neopterin production EMAX; multiplier on Kin (unitless)") # Jeon 2013 Table 4: EMAX = 16.1
     lga   <- log(1.24)   ; label("Hill coefficient GA on the sigmoid stimulation function (unitless)")                  # Jeon 2013 Table 4: GA = 1.24
     lca   <- log(405)    ; label("Coefficient CA in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (unitless)")            # Jeon 2013 Table 4: CA = 405
     lcb   <- log(0.0068) ; label("Coefficient CB in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (1/h)")                 # Jeon 2013 Table 4: CB = 0.0068 1/h
@@ -113,28 +113,28 @@ Jeon_2013_interferonAlfa2a <- function() {
     # is omega^2 = log(CV^2 + 1).
     #
     # PK IIV: CL, V, D2, RF, Ka (no IIV reported on ALAG).
-    #   omega^2_CL  = log(0.261^2 + 1) = 0.06598
-    #   omega^2_V   = log(0.238^2 + 1) = 0.05504
-    #   omega^2_D2  = log(0.357^2 + 1) = 0.12001
-    #   omega^2_RF  = log(0.347^2 + 1) = 0.11373
-    #   omega^2_Ka  = log(0.770^2 + 1) = 0.45203
-    etalcl ~ 0.06598                                                                                                    # Jeon 2013 Table 4: omega_CL = 26.1% -> omega^2 = log(0.261^2 + 1)
-    etalvc ~ 0.05504                                                                                                    # Jeon 2013 Table 4: omega_V = 23.8% -> omega^2 = log(0.238^2 + 1)
-    etald2 ~ 0.12001                                                                                                    # Jeon 2013 Table 4: omega_D2 = 35.7% -> omega^2 = log(0.357^2 + 1)
-    etalrf ~ 0.11373                                                                                                    # Jeon 2013 Table 4: omega_RF = 34.7% -> omega^2 = log(0.347^2 + 1)
-    etalka ~ 0.45203                                                                                                    # Jeon 2013 Table 4: omega_Ka = 77.0% -> omega^2 = log(0.770^2 + 1)
+    #   omega^2_CL  = log(0.261^2 + 1) = 0.06590
+    #   omega^2_V   = log(0.238^2 + 1) = 0.05510
+    #   omega^2_D2  = log(0.357^2 + 1) = 0.11996
+    #   omega^2_RF  = log(0.347^2 + 1) = 0.11369
+    #   omega^2_Ka  = log(0.770^2 + 1) = 0.46556
+    etalcl ~ log(1 + 0.261^2)  # Jeon 2013 Table 4: omega_CL = 26.1%
+    etalvc ~ log(1 + 0.238^2)  # Jeon 2013 Table 4: omega_V = 23.8%
+    etald2 ~ log(1 + 0.357^2)  # Jeon 2013 Table 4: omega_D2 = 35.7%
+    etalrf ~ log(1 + 0.347^2)  # Jeon 2013 Table 4: omega_RF = 34.7%
+    etalka ~ log(1 + 0.77^2)  # Jeon 2013 Table 4: omega_Ka = 77.0%
 
     # PD IIV: BASE, CB, GA, ECB, MTT (no IIV reported on Kout, EMAX, CA).
-    #   omega^2_BASE = log(0.1385^2 + 1) = 0.01906
-    #   omega^2_CB   = log(0.5731^2 + 1) = 0.28367
-    #   omega^2_GA   = log(0.1351^2 + 1) = 0.01814
-    #   omega^2_ECB  = log(0.2131^2 + 1) = 0.04445
-    #   omega^2_MTT  = log(0.1336^2 + 1) = 0.01773
-    etalrbase ~ 0.01906                                                                                                  # Jeon 2013 Table 4: omega_BASE = 13.85% -> omega^2 = log(0.1385^2 + 1)
-    etalcb   ~ 0.28367                                                                                                  # Jeon 2013 Table 4: omega_CB = 57.31% -> omega^2 = log(0.5731^2 + 1)
-    etalga   ~ 0.01814                                                                                                  # Jeon 2013 Table 4: omega_GA = 13.51% -> omega^2 = log(0.1351^2 + 1)
-    etalecb  ~ 0.04445                                                                                                  # Jeon 2013 Table 4: omega_ECB = 21.31% -> omega^2 = log(0.2131^2 + 1)
-    etalmtt  ~ 0.01773                                                                                                  # Jeon 2013 Table 4: omega_MTT = 13.36% -> omega^2 = log(0.1336^2 + 1)
+    #   omega^2_BASE = log(0.1385^2 + 1) = 0.01900
+    #   omega^2_CB   = log(0.5731^2 + 1) = 0.28401
+    #   omega^2_GA   = log(0.1351^2 + 1) = 0.01809
+    #   omega^2_ECB  = log(0.2131^2 + 1) = 0.04441
+    #   omega^2_MTT  = log(0.1336^2 + 1) = 0.01769
+    etalrbase ~ log(1 + 0.1385^2)  # Jeon 2013 Table 4: omega_BASE = 13.85%
+    etalcb   ~ log(1 + 0.5731^2)  # Jeon 2013 Table 4: omega_CB = 57.31%
+    etalga   ~ log(1 + 0.1351^2)  # Jeon 2013 Table 4: omega_GA = 13.51%
+    etalecb  ~ log(1 + 0.2131^2)  # Jeon 2013 Table 4: omega_ECB = 21.31%
+    etalmtt  ~ log(1 + 0.1336^2)  # Jeon 2013 Table 4: omega_MTT = 13.36%
 
     # ---------------------------------------------------------------
     # RESIDUAL ERROR

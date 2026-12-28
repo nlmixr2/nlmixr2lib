@@ -30,7 +30,7 @@ pediatric exposure is materially lower, and the paper proposes three alternative
 regimens that close the gap.
 
 * Article: <https://doi.org/10.1002/psp4.70050> (PMC12439283), CPT Pharmacometrics
-  Syst Pharmacol. 2025;14(8):1449-1457.
+  Syst Pharmacol. 2025;14(9):1449-1458.
 * Data S2 of the supplement contains the **final NONMEM control stream**
   (ADVAN11 TRANS4); Data S1 contains **Tables S1 and S2**, the exposure-response
   coefficients and the predicted efficacy outcomes.
@@ -140,9 +140,9 @@ tibble::tribble(
   "e_ffm_vc",      "1 (fixed)",   "Table 2, theta2 = 1 FIX; Data S2 $THETA '(0, 1) FIX'",
   "e_study_f",     "-0.175",      "Table 2, theta_study (RSE 33.1%); Equation 2",
   "FFM reference", "46.1 kg",     "Results 3.3, median FFM of the adult volunteers",
-  "etalcl",        "0.0167584",   "Table 2, IIV CL 13.0 CV%; log(0.130^2 + 1)",
+  "etalcl",        "0.0167588",   "Table 2, IIV CL 13.0 CV%; log(0.130^2 + 1)",
   "etalq",         "0.0392207",   "Table 2, IIV Q2 20.0 CV%; log(0.200^2 + 1)",
-  "etalvc",        "0.0460116",   "Table 2, IIV V1 21.7 CV%; log(0.217^2 + 1)",
+  "etalvc",        "0.0460139",   "Table 2, IIV V1 21.7 CV%; log(0.217^2 + 1)",
   "propSd",        "0.267",       "Table 2, sigma_prop 26.7 CV%; Data S2 THETA(9)",
   "addSd",         "0.240 ng/mL", "Table 2, sigma_add; Data S2 THETA(10)",
   "ER beta0/beta1", "see below",  "Table S1 (Data S1); Equation 3"
@@ -658,6 +658,8 @@ rxode2's random draw. This section adds the published IIV to compare the *spread
 exposures, which is the quantity Chen 2025 reports as a %CV.
 
 ```{r iiv-cohort}
+# Fixed seed: the draws below feed reported results.
+rxode2::rxSetSeed(2025)
 sim_ped_iiv <- solve_cohort(pediatric, 5, model = pk_mod)
 sim_ad_iiv  <- solve_cohort(adult, 5, model = pk_mod)
 
@@ -790,7 +792,7 @@ to the typical-value probability. It is not a published quantity.
 observation variable rather than `Cc`. `Cc` is reserved for drug concentrations, and
 these models have no PK layer and no ODE -- the output is a probability. This matches
 the existing `Chen_2021_lorlatinib_*` family in nlmixr2lib. `prob_<endpoint>` is itself
-a canonical observation form (operator ruling 2026-09-11, validated by
+a canonical observation form (maintainer ruling 2026-09-11, validated by
 `probOutputRegex`), so this is a convention the models follow rather than a deviation
 they take, and `checkModelConventions()` reports no warning for it.
 

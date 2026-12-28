@@ -3,6 +3,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
   reference <- "Yang F, Zhang M, Jin Y-G, Chen J-C, Duan M-H, Liu Y, Li Z-E, Li X-P, Yang F. Development and Application of a Physiologically Based Pharmacokinetic Model for Diclazuril in Broiler Chickens. Animals (Basel). 2023;13(9):1512. doi:10.3390/ani13091512"
   vignette <- "Yang_2023_diclazuril"
   units <- list(time = "h", dosing = "ug", concentration = "ug/L")
+  dosing <- "a_gut"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -54,12 +55,12 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # optimised against the published concentration-time data. All are
     # FIXED at the published point estimates.
     # ---------------------------------------------------------------------
-    lk_mus <- fixed(log(0.1299)); label("Muscle:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
-    lk_skf <- fixed(log(0.0955)); label("Skin + fat:plasma partition coefficient (unitless)")   # Yang 2023 Table 3 / Section 3.1 (area method)
-    lk_kid <- fixed(log(0.6813)); label("Kidney:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
-    lk_liv <- fixed(log(0.9613)); label("Liver:plasma partition coefficient (unitless)")        # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
-    lk_lun <- fixed(log(0.5603)); label("Lung:plasma partition coefficient (unitless)")         # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
-    lk_res <- fixed(log(1.2965)); label("Rest-of-body:plasma partition coefficient (unitless)") # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
+    lkp_muscle <- fixed(log(0.1299)); label("Muscle:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
+    lkp_skin_fat <- fixed(log(0.0955)); label("Skin + fat:plasma partition coefficient (unitless)")   # Yang 2023 Table 3 / Section 3.1 (area method)
+    lkp_kidney <- fixed(log(0.6813)); label("Kidney:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
+    lkp_liver <- fixed(log(0.9613)); label("Liver:plasma partition coefficient (unitless)")        # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
+    lkp_lung <- fixed(log(0.5603)); label("Lung:plasma partition coefficient (unitless)")         # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
+    lkp_other <- fixed(log(1.2965)); label("Rest-of-body:plasma partition coefficient (unitless)") # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
 
     # ---------------------------------------------------------------------
     # Absorption and elimination, all optimised in acslXtreme with the
@@ -69,8 +70,8 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # uncertainty for sensitivity analysis, not estimated random effects.
     # ---------------------------------------------------------------------
     lka       <- fixed(log(0.1234));   label("First-order absorption rate constant from intestinal contents (1/h)")        # Yang 2023 Section 3.1 / Table 4 / supplement `constant ka=0.1234`
-    lkgut     <- fixed(log(0.3838));   label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")      # Yang 2023 Section 3.1 / Table 4 / supplement `CONSTANT kgut=0.3838`
-    lclhe     <- fixed(log(0.00344));  label("Hepatic clearance per unit body weight (L/h/kg)")                          # Yang 2023 Section 3.1 / Table 4 / supplement `constant clhe=0.00344`
+    lkfeces     <- fixed(log(0.3838));   label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")      # Yang 2023 Section 3.1 / Table 4 / supplement `CONSTANT kgut=0.3838`
+    lcl_hepatic_per_kg     <- fixed(log(0.00344));  label("Hepatic clearance per unit body weight (L/h/kg)")                          # Yang 2023 Section 3.1 / Table 4 / supplement `constant clhe=0.00344`
 
     # ---------------------------------------------------------------------
     # Residual error. Yang 2023 is a deterministic PBPK model fitted to
@@ -130,14 +131,14 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # Drug-specific parameters, back-transformed from the log scale.
     # ------------------------------------------------------------------
     ka         <- exp(lka)
-    kgut       <- exp(lkgut)
-    clhe       <- exp(lclhe)
-    k_mus      <- exp(lk_mus)
-    k_skf      <- exp(lk_skf)
-    k_kid      <- exp(lk_kid)
-    k_liv      <- exp(lk_liv)
-    k_lun      <- exp(lk_lun)
-    k_res      <- exp(lk_res)
+    kfeces       <- exp(lkfeces)
+    cl_hepatic_per_kg       <- exp(lcl_hepatic_per_kg)
+    kp_muscle      <- exp(lkp_muscle)
+    kp_skin_fat      <- exp(lkp_skin_fat)
+    kp_kidney      <- exp(lkp_kidney)
+    kp_liver      <- exp(lkp_liver)
+    kp_lung      <- exp(lkp_lung)
+    kp_other      <- exp(lkp_other)
 
     # ------------------------------------------------------------------
     # Compartment volumes (L, or kg taken as L at unit tissue density).
@@ -173,7 +174,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     q_skin_fat <- q_total * (qc_skin + qc_fat)                             # supplement: qsf = qfa + qsk
     q_other    <- q_total * (1 - (qc_muscle + qc_liver + qc_kidney +
                                   qc_fat + qc_skin))                       # supplement: qcre = 1 - (...) excluding lung; = 0.2193 (Yang 2023 Table 3 footnote 8)
-    cl_hepatic <- clhe * WT                                                # supplement: CCLhe = clhe*bw
+    cl_hepatic <- cl_hepatic_per_kg * WT                                                # supplement: CCLhe = clhe*bw
 
     # ------------------------------------------------------------------
     # Compartment concentrations (ug/L, or ug/kg at unit tissue density).
@@ -198,21 +199,21 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # here it is carried by the event table (rate / duration on the dose
     # record), so tlen is a property of the data, not of the model.
     # ------------------------------------------------------------------
-    d/dt(a_gut)    <- -ka * a_gut - kgut * a_gut                           # supplement: ragicon = Rdose - rabsp - routgut
+    d/dt(a_gut)    <- -ka * a_gut - kfeces * a_gut                           # supplement: ragicon = Rdose - rabsp - routgut
     d/dt(liver)    <- ka * a_gut +
-                      q_liver * (c_arterial - Cliver / k_liv) -
-                      cl_hepatic * Cliver / k_liv                       # absorption is into the liver (first pass)
-    d/dt(kidney)   <- q_kidney   * (c_arterial - Ckidney   / k_kid)
-    d/dt(skin_fat) <- q_skin_fat * (c_arterial - Cskin_fat / k_skf)
-    d/dt(muscle)   <- q_muscle   * (c_arterial - Cmuscle   / k_mus)
-    d/dt(other)    <- q_other    * (c_arterial - c_other   / k_res)
-    d/dt(lung)     <- q_lung     * (Cc         - Clung     / k_lun)      # venous plasma perfuses the lung
-    d/dt(arterial) <- q_lung     * (Clung / k_lun - c_arterial)
-    d/dt(venous)   <- q_muscle   * Cmuscle   / k_mus +
-                      q_skin_fat * Cskin_fat / k_skf +
-                      q_kidney   * Ckidney   / k_kid +
-                      q_liver    * Cliver    / k_liv +
-                      q_other    * c_other   / k_res -
+                      q_liver * (c_arterial - Cliver / kp_liver) -
+                      cl_hepatic * Cliver / kp_liver                       # absorption is into the liver (first pass)
+    d/dt(kidney)   <- q_kidney   * (c_arterial - Ckidney   / kp_kidney)
+    d/dt(skin_fat) <- q_skin_fat * (c_arterial - Cskin_fat / kp_skin_fat)
+    d/dt(muscle)   <- q_muscle   * (c_arterial - Cmuscle   / kp_muscle)
+    d/dt(other)    <- q_other    * (c_arterial - c_other   / kp_other)
+    d/dt(lung)     <- q_lung     * (Cc         - Clung     / kp_lung)      # venous plasma perfuses the lung
+    d/dt(arterial) <- q_lung     * (Clung / kp_lung - c_arterial)
+    d/dt(venous)   <- q_muscle   * Cmuscle   / kp_muscle +
+                      q_skin_fat * Cskin_fat / kp_skin_fat +
+                      q_kidney   * Ckidney   / kp_kidney +
+                      q_liver    * Cliver    / kp_liver +
+                      q_other    * c_other   / kp_other -
                       q_lung     * Cc
 
     # ------------------------------------------------------------------

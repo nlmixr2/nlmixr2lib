@@ -113,7 +113,8 @@ build_arm <- function(elev_il6, elev_crp, id_offset) {
     dplyr::mutate(
       amt = 0,
       evid = 0,
-      cmt = "Cc_il6",
+      cmt = "il6",
+      dvid = 1L,
       MIX_ELEV_IL6 = elev_il6,
       MIX_ELEV_CRP = elev_crp
     )
@@ -242,7 +243,7 @@ build_arm_tte <- function(elev_il6, elev_crp, neut, id_offset, label) {
   ids <- id_offset + 1L
   ev <- expand.grid(id = ids, time = times) |>
     dplyr::mutate(
-      amt = 0, evid = 0, cmt = "Cc_il6",
+      amt = 0, evid = 0, cmt = "il6", dvid = 1L,
       MIX_ELEV_IL6 = elev_il6,
       MIX_ELEV_CRP = elev_crp,
       NEUT = neut,
@@ -371,7 +372,7 @@ The following implementation choices warrant explicit documentation.
   was stimulated by a change in IL-6 [RCFBIL6(t)] using a linear
   function (OFV dropped 61 units)" (Netterberg 2018 Results). The
   exact differential-equation listing lives in Supplementary Material 1,
-  which was not bundled with the on-disk extraction; if the supplement
+  which was not available when this model was built; if the supplement
   contains a different functional form (e.g., regulation on the loss term
   rather than on the production term, or a different normalisation of
   RCFB_IL6), the encoded form should be revised. The Slope coefficient

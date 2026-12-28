@@ -96,6 +96,10 @@ Burns_2015_tenofovir <- function() {
         "full-compliance scenario the authors simulated for their steady-state",
         "and single-dose qualification runs; the F1 machinery then collapses to",
         "F = 1 and plays no part.",
+        "To simulate the adherence adjustment, carry SELFADMIN = 1 on every",
+        "record from the self-administered dose to the next dose: rxode2",
+        "evaluates F for a dose moved by the absorption lag with the covariates",
+        "in force when it arrives (unless rxSolve(addlKeepsCov = TRUE)).",
         "Polarity matches the canonical (self-administered = 1) and matches the",
         "paper, in which the unobserved dose is the one carrying the",
         "adjustment."
@@ -236,7 +240,7 @@ Burns_2015_tenofovir <- function() {
     # 'theta_i = theta_typical * exp(eta_i)'), supported on KA, Vc, K20 and K24
     # (Results). Table 1 reports these as %CV, so the variance on the log scale
     # is omega^2 = log(1 + CV^2).
-    etalka ~ 1.2712043      # Table 1 final model 'BSV KA (%CV)' = 160.2; Results text gives 160.16 to one more digit; log(1 + 1.6016^2)
+    etalka ~ log(1 + 1.6016^2)  # Table 1 final model 'BSV KA (%CV)' = 160.2; Results text gives 160.16 to one more digit
     etalvc ~ 0.0365720      # Table 1 final model 'BSV Vc (%CV)' = 19.3; log(1 + 0.193^2)
     etalkel ~ 0.1232692     # Table 1 final model 'BSV K20 (%CV)' = 36.22; log(1 + 0.3622^2)
     etalkmet_tfvdp ~ 1.2651731  # Table 1 final model 'BSV K24 (%CV)' = 159.49; log(1 + 1.5949^2)

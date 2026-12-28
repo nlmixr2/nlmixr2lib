@@ -134,17 +134,17 @@ Green_2003_enoxaparin <- function() {
     # units of L h^-1 70 kg^-1 and L 70 kg^-1, i.e. the exponent is fixed to 1
     # by construction; no per-parameter uncertainty is reported for the
     # exponent). Wrap in fixed() to make the structural assumption explicit.
-    e_lbw_cl <- fixed(1); label("Linear exponent of LBM on CL (unitless; by Table 3 unit convention)") # Green 2003 Table 3 unit convention (CL per 70 kg LBW)
-    e_wt_vc  <- fixed(1); label("Linear exponent of WT on Vc (unitless; by Table 3 unit convention)")  # Green 2003 Table 3 unit convention (V2 per 70 kg WT)
+    e_lbw_cl <- fixed(1); label("Linear exponent of LBM on CL; by Table 3 unit convention (unitless)") # Green 2003 Table 3 unit convention (CL per 70 kg LBW)
+    e_wt_vc  <- fixed(1); label("Linear exponent of WT on Vc; by Table 3 unit convention (unitless)")  # Green 2003 Table 3 unit convention (V2 per 70 kg WT)
 
     # Inter-individual variability. Green 2003 reports BSV as %CV with a
     # log-normal model (P_j = P_pop * exp(eta_j)); for log-normal, the variance
     # on the eta scale is omega^2 = log((CV/100)^2 + 1).
-    #   CV(CL) = 35.6% -> omega^2 = log(1 + 0.356^2) = 0.11933
-    #   CV(V2) = 58.0% -> omega^2 = log(1 + 0.58^2)  = 0.28991
+    #   CV(CL) = 35.6% -> omega^2 = log(1 + 0.356^2) = 0.11932
+    #   CV(V2) = 58.0% -> omega^2 = log(1 + 0.58^2)  = 0.28998
     # IIV was not reported on Ka, Q, or V3 in the final covariate model.
-    etalcl ~ 0.11933 # Green 2003 Table 3: wCL = 35.6% CV
-    etalvc ~ 0.28991 # Green 2003 Table 3: wV2 = 58.0% CV
+    etalcl ~ log(1 + 0.356^2)  # Green 2003 Table 3: wCL = 35.6% CV
+    etalvc ~ log(1 + 0.58^2)  # Green 2003 Table 3: wV2 = 58.0% CV
 
     # Additive residual unexplained variability on anti-Xa concentration.
     # Green 2003 reports sigma^2 = 6430 (IU/L)^2 -> sigma = sqrt(6430) = 80.19 IU/L.

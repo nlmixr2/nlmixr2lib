@@ -26,7 +26,7 @@ Farrell_2012_farletuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (Phase I study, MORAb-003-001)",
-      notes = "Switches the residual-error model between the Phase I proportional-only and the Phase II combined additive + proportional error reported in Farrell 2012 Table 3. Derived from the trial identifier. Renamed from generic canonical PHASE2 to paper-specific STUDY_FARLETUZUMAB_PHASE2 on 2026-06-19 per the canonical-register standardization audit (operator decision: the generic PHASE2 token collided with Valenzuela 2025's PHASE1 canonical that picks the opposite reference category).",
+      notes = "Switches the residual-error model between the Phase I proportional-only and the Phase II combined additive + proportional error reported in Farrell 2012 Table 3. Derived from the trial identifier. Renamed from the generic canonical PHASE2 to the paper-specific STUDY_FARLETUZUMAB_PHASE2 on 2026-06-19 by decision of the maintainers, because the generic PHASE2 token collided with Valenzuela 2025's PHASE1 canonical, which picks the opposite reference category.",
       source_name = "STUDY"
     )
   )
@@ -71,9 +71,9 @@ Farrell_2012_farletuzumab <- function() {
     # Phase I: proportional-only (sigma^2 prop = 0.0420 -> SD = 20.5%; sigma^2 add fixed = 0).
     # Phase II: combined additive + proportional (sigma^2 prop = 0.122 -> SD = 34.9%;
     # sigma^2 add = 63.0 ug^2/mL^2 -> SD = 7.94 ug/mL).
-    propSdPh1 <- 0.205; label("Phase I proportional residual SD (fraction)")                            # Table 3: sqrt(0.0420) = 0.205
-    propSdPh2 <- 0.349; label("Phase II proportional residual SD (fraction)")                           # Table 3: sqrt(0.122)  = 0.349
-    addSdPh2  <- 7.94;  label("Phase II additive residual SD (ug/mL)")                                  # Table 3: sqrt(63.0)   = 7.94
+    propSd_Cc_phase1 <- 0.205; label("Phase I proportional residual SD (fraction)")                            # Table 3: sqrt(0.0420) = 0.205
+    propSd_Cc_phase2 <- 0.349; label("Phase II proportional residual SD (fraction)")                           # Table 3: sqrt(0.122)  = 0.349
+    addSd_Cc_phase2  <- 7.94;  label("Phase II additive residual SD (ug/mL)")                                  # Table 3: sqrt(63.0)   = 7.94
   })
 
   model({
@@ -97,8 +97,8 @@ Farrell_2012_farletuzumab <- function() {
 
     # Study-dependent residual error: STUDY_FARLETUZUMAB_PHASE2 = 1 selects Phase II (combined add + prop);
     # STUDY_FARLETUZUMAB_PHASE2 = 0 selects Phase I (proportional only; addSd collapses to 0).
-    propSd <- propSdPh1 * (1 - STUDY_FARLETUZUMAB_PHASE2) + propSdPh2 * STUDY_FARLETUZUMAB_PHASE2
-    addSd  <- addSdPh2 * STUDY_FARLETUZUMAB_PHASE2
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_FARLETUZUMAB_PHASE2) + propSd_Cc_phase2 * STUDY_FARLETUZUMAB_PHASE2
+    addSd  <- addSd_Cc_phase2 * STUDY_FARLETUZUMAB_PHASE2
     Cc ~ add(addSd) + prop(propSd)
   })
 }

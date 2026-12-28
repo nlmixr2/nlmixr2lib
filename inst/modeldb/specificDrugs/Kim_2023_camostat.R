@@ -237,7 +237,7 @@ Kim_2023_camostat <- function() {
     # metabolized to GBA in our model.
 
     lvmax <- fixed(log(650))
-    label("Maximum rate of GBPA to GBA metabolic conversion (mg/h; not paper-derived, see comment)")
+    label("Maximum rate of GBPA to GBA metabolic conversion; not paper-derived, see comment (mg/h)")
     # NOT the printed estimate. Table S1 prints Vmax = 2.215 (RSE 23%,
     # bootstrap 1.97, 5-95% 1.334-2.723) with the unit column left blank, and
     # no unit assignment reconciles it: encoded as 2.215 mg/h the metabolic

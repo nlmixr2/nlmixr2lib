@@ -91,8 +91,8 @@ supplementary information.
 | `etalvc` | 0.273^2 = 0.074529 | Table 3, row `IIV V2, %CV` = 27.3 |
 | `etalka` | 0.607^2 = 0.368449 | Table 3, row `IIV ka, %CV` = 60.7 |
 | `etalvp` | 0.587^2 = 0.344569 | Table 3, row `V3 IIV, %CV` = 58.7 |
-| `propSdPhase1` | 0.324 | Table 3, row `Proportional error phase I, %` = 32.4 |
-| `propSdPhase23` | 1.39 | Table 3, row `error phase II/III, %` = 139 |
+| `propSd_Cc_phase1` | 0.324 | Table 3, row `Proportional error phase I, %` = 32.4 |
+| `propSd_Cc_phase23` | 1.39 | Table 3, row `error phase II/III, %` = 139 |
 | `addSd` | 10 ng/mL, fixed | Table 3 Note "additive error = 10 ng/ml"; Data S1 `$THETA 10 FIX ;Add_Err ;Fix to LLOQ` |
 | Two-compartment disposition with first-order absorption | n/a | Data S1 `$SUBROUTINES ADVAN4 TRANS4`; Methods "Model development" |
 | `clCov` fractional comedication / disease multipliers | n/a | Data S1 `CLDRUG = 1; IF(DRUG.EQ.3) CLDRUG = 1+THETA(13); IF(DRUG.EQ.4) CLDRUG = 1+THETA(14)` and `CLPTST = 1; IF(PTST.EQ.1) CLPTST = 1+THETA(17)` |

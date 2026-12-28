@@ -33,7 +33,7 @@ Chien_2022_imatinib <- function() {
     dose_range = "Oral imatinib 400 mg single dose",
     administration = "Oral (single 400 mg dose; pooled from two randomised crossover bioequivalence studies)",
     regions = "Spain (Hospital Universitario de La Paz, Madrid; Hospital General de Alicante)",
-    notes = "Demographics summarised in Chien 2022 page 4 paragraph 1 (median 23.0 y, 69.5 kg, 22.5 kg/m^2, 1.86 m^2 BSA) and Supplement Table S1 (not on disk). Sex distribution 8 female / 18 male = 30.8 % female. Genotype distribution for CYP3A4, CYP3A5, CYP2C9, CYP2C19, CYP2C8, CYP2B6, CYP2D6 and ABCB1 reported in Methods 'Sampling and analysis' but not retained as covariates in the final model. Sampling: 16-19 plasma samples per volunteer between 0.5 and 72 h post-dose."
+    notes = "Demographics summarised in Chien 2022 page 4 paragraph 1 (median 23.0 y, 69.5 kg, 22.5 kg/m^2, 1.86 m^2 BSA) and Supplement Table S1 (not available when this model was built). Sex distribution 8 female / 18 male = 30.8 % female. Genotype distribution for CYP3A4, CYP3A5, CYP2C9, CYP2C19, CYP2C8, CYP2B6, CYP2D6 and ABCB1 reported in Methods 'Sampling and analysis' but not retained as covariates in the final model. Sampling: 16-19 plasma samples per volunteer between 0.5 and 72 h post-dose."
   )
 
   ini({
@@ -46,7 +46,7 @@ Chien_2022_imatinib <- function() {
     lvp  <- log(43.6);  label("Apparent volume of peripheral compartment V2/F (L)")        # Chien 2022 Table 2: V2/F = 43.6 L (RSE 10.4 %)
     lka  <- log(1.22);  label("First-order absorption rate constant Ka (1/h)")             # Chien 2022 Table 2: Ka = 1.22 1/h (RSE 18.2 %)
     lmtt <- log(0.537); label("Mean absorption transit time MTT (h)")                      # Chien 2022 Table 2: MTT = 0.537 h (RSE 14.9 %)
-    lnn  <- log(3.62);  label("Number of absorption transit compartments NN (continuous)") # Chien 2022 Table 2: N = 3.62 (RSE 12.1 %)
+    lntr  <- log(3.62);  label("Number of absorption transit compartments NN; continuous (unitless)") # Chien 2022 Table 2: N = 3.62 (RSE 12.1 %)
 
     # Inter-individual variability. Chien 2022 Table 2 reports IIV as CV %
     # on CL = 24.8 %, V1 = 27.7 %, Ka = 88.3 %, MTT = 80.5 %.
@@ -90,7 +90,7 @@ Chien_2022_imatinib <- function() {
     q   <- exp(lq)
     ka  <- exp(lka  + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -102,7 +102,7 @@ Chien_2022_imatinib <- function() {
     # reads the dose amount from the depot input; f(depot) <- 0 suppresses
     # the bolus contribution so the chain delivers the full dose at the
     # gamma-density input rate.
-    d/dt(depot)       <- transit(nn, mtt) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 

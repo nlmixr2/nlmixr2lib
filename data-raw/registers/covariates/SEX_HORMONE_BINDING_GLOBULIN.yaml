@@ -1,0 +1,26 @@
+names:
+- SEX_HORMONE_BINDING_GLOBULIN
+type: continuous
+scope: general
+units: nmol/L
+description: 'Serum sex hormone-binding globulin (SHBG) concentration, the high-affinity
+  binding protein for testosterone and estradiol (baseline or time-varying). Higher
+  SHBG restricts the unbound sex-steroid fraction available for hepatic extraction,
+  so it typically enters a sex-steroid clearance with a negative power exponent. Units:
+  Document per-model via `covariateData[[SEX_HORMONE_BINDING_GLOBULIN]]$units`; papers
+  reporting ug/dL or mg/L must be converted on data ingestion.'
+source_aliases:
+- alias: SHBG
+  note: '`SHBG` -- Pastuszak 2021 Table 1 and Table 2 (''SHBG, CL/F (power)''); baseline
+    value, no value transformation.'
+  from: bullet
+example_models: Pastuszak_2021_testosteroneUndecanoate.R
+notes: 'Reference: used with power scaling `(SEX_HORMONE_BINDING_GLOBULIN / ref)^exponent`.
+  Reference values observed: 20 nmol/L (Pastuszak 2021, hypogonadal men; Table 1 mean
+  20.8 nmol/L). Spelled out rather than abbreviated, per the maintainers'' policy
+  for new canonicals. A plain analyte name like `ALB`, used for both baseline and
+  time-varying values; each model''s `covariateData` notes say which one it uses.
+  Distinct from the `shbg` turnover-STATE compartment in `compartment-names.md` (Jensen
+  2023, Reinecke 2018), which is a simulated amount, not a data column.'
+gloss: canonical for serum sex hormone-binding globulin
+section: Pregnancy / hormonal status

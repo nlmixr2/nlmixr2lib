@@ -80,14 +80,14 @@ table below collects them for review.
 | Gentamicin `lvp` (log V2, L/kg) | log(0.156) | Table 4 'All data', V2 |
 | Gentamicin `lq` (log Q, L/h) | log(1.45) | Table 4 'All data', Q |
 | Gentamicin IIV CL | 27% CV -> omega^2 = log(1 + 0.27^2) = 0.07037 | Table 4 'All data', etaCL |
-| Gentamicin IIV V2 | 84% CV -> omega^2 = log(1 + 0.84^2) = 0.45506 | Table 4 'All data', etaV2 |
+| Gentamicin IIV V2 | 84% CV -> omega^2 = log(1 + 0.84^2) = 0.53392 | Table 4 'All data', etaV2 |
 | Gentamicin `addSd` (mg/L) | 0.13 | Table 4 'All data', Add |
 | Gentamicin `propSd` (fraction) | 0.24 | Table 4 'All data', Prop |
 | Vancomycin `lcl` (log CL at CRCL = 57 mL/min) | log(2.97) | Table 4 'All data', theta1 |
 | Vancomycin `e_crcl_cl` (linear effect per mL/min) | 0.0205 | Table 4 'All data', theta2 |
 | Vancomycin `lvc` (log V, L/kg) | log(1.24) | Table 4 'All data', V |
 | Vancomycin IIV CL | 27% CV -> omega^2 = log(1 + 0.27^2) = 0.07037 | Table 4 'All data', etaCL |
-| Vancomycin IIV V | 36% CV -> omega^2 = log(1 + 0.36^2) = 0.12188 | Table 4 'All data', etaV |
+| Vancomycin IIV V | 36% CV -> omega^2 = log(1 + 0.36^2) = 0.12186 | Table 4 'All data', etaV |
 | Vancomycin `addSd` (mg/L) | 1.6 | Table 4 'All data', Add |
 | Vancomycin `propSd` (fraction) | 0.15 | Table 4 'All data', Prop |
 | Gentamicin BCOV_median centring | 63 mL/min | Table 2 final-row footnote: '(BCOV-63)' |
@@ -454,8 +454,7 @@ knitr::kable(
   `CL = theta1 * (1 + theta2 * (BCOV - 63) + theta3 * DCOV)` with
   theta3 = 0.0174 per mL/min. The packaged model encodes only
   `CL = theta1 * (1 + theta2 * (CRCL - 63))`, omitting the theta3
-  DCOV term. This was an operator-resolved decision (sidecar
-  request-001 / response-001, Option C) to avoid introducing a new
+  DCOV term. This was a maintainer decision to avoid introducing a new
   canonical covariate column for per-subject baseline CRCL. For
   subjects with stable CRCL the two equations are identical (DCOV = 0);
   for subjects with changing CRCL the packaged model treats every
@@ -517,10 +516,8 @@ knitr::kable(
   floor; otherwise low-Cr subjects would receive falsely high CRCL
   estimates and falsely high CL.
 
-- **Errata not searched.** The skill's pre-flight checklist asks for
-  an errata search on the publisher landing page; the deep web search
-  is not available in this extraction environment and the operator
-  was not asked to verify. If a subsequent erratum revises any Table
+- **Errata not searched.** An errata search on the publisher landing
+  page was not performed when this model was built. If a subsequent erratum revises any Table
   4 estimate the packaged values should be refreshed accordingly.
 
 - **Multi-cohort vignette safety.** The gentamicin and vancomycin
@@ -529,4 +526,4 @@ knitr::kable(
   formula `Cc ~ time | drug + id` groups subjects correctly. The
   `keep = c("drug", "WT", "CRCL")` argument to `rxSolve()` carries
   the labelling columns through, avoiding the post-hoc `left_join`
-  fan-out failure mode described in vignette-template.md.
+  fan-out failure mode.

@@ -85,12 +85,12 @@ covariate-model column (the "Model Mean" column).
 | `lvc` (Vc)                                        | log(18.7)         | Table 2 row "Vc (L)", Model Mean = 18.7 |
 | `lvp` (Vp)                                        | log(13.2)         | Table 2 row "Vp (L)", Model Mean = 13.2 |
 | `lq`  (Q)                                         | log(21.0)         | Table 2 row "Q (L/h)", Model Mean = 21.0 |
-| `etalcl ~ 0.23560`                                | log(0.516^2 + 1)  | Table 2 row "CL (L/h) BSV (% CV)" = 51.6 |
-| `etalvc ~ 0.19073`                                | log(0.458^2 + 1)  | Table 2 row "Vc (L) BSV (% CV)" = 45.8 |
-| `etalvp ~ 0.07916`                                | log(0.287^2 + 1)  | Table 2 row "Vp (L) BSV (% CV)" = 28.7 |
+| `etalcl ~ 0.23606`                                | log(0.516^2 + 1)  | Table 2 row "CL (L/h) BSV (% CV)" = 51.6 |
+| `etalvc ~ 0.19043`                                | log(0.458^2 + 1)  | Table 2 row "Vc (L) BSV (% CV)" = 45.8 |
+| `etalvp ~ 0.07915`                                | log(0.287^2 + 1)  | Table 2 row "Vp (L) BSV (% CV)" = 28.7 |
 | `propSd <- 0.137`                                 | 0.137             | Table 2 row "RUV (% CV)" = 13.7 |
 | `addSd  <- 2.3`                                   | 2.3 mg/L          | Table 2 row "RUV (SD, mg/L)" = 2.3 |
-| `tvcl <- exp(lcl)*RRT_CRRT_STATUS + e_crcl_cl*crcl_Lh*(1-RRT_CRRT_STATUS)` | n/a | Methods page 5 covariate equation (operator-resolved interpretation; see Assumptions) |
+| `tvcl <- exp(lcl)*RRT_CRRT_STATUS + e_crcl_cl*crcl_Lh*(1-RRT_CRRT_STATUS)` | n/a | Methods page 5 covariate equation (maintainer-resolved interpretation; see Assumptions) |
 | `d/dt(central) ... d/dt(peripheral1)`             | n/a               | Methods "Two-compartment linear model with combined residual error and BSV on Vc, Vp and CL. Zero order input of drug into the central compartment." |
 | `Cc ~ add(addSd) + prop(propSd)`                  | n/a               | Methods "Residual unexplained variability (RUV) was modeled using a combined exponential and additive random error model." |
 
@@ -104,13 +104,13 @@ regimens (500 mg, 1 g, 2 g IV q8h, each over 30 minutes). All five CrCL
 simulations correspond to non-RRT patients (`RRT_CRRT_STATUS = 0`); the model's
 RRT branch uses the fixed `TVCL = 5.1 L/h` and so is simulated separately
 below. The published simulations used n = 1,000 per condition; the vignette
-uses n = 100 per condition to stay inside the 5-minute pkgdown render
-budget while still resolving the median and 10th-percentile reliably.
+uses n = 100 per condition to keep the render time under 5
+minutes while still resolving the median and 10th-percentile reliably.
 
 ```{r cohort}
 set.seed(20260518)
 
-# downsampled from 200 for pkgdown vignette build budget (Monte-Carlo
+# downsampled from 200 to keep the render time short (Monte-Carlo
 # percentiles remain stable; see Assumptions note)
 n_per_combo  <- 100L
 crcl_levels  <- c(20, 50, 80, 120, 180)  # mL/min
@@ -478,7 +478,7 @@ Cmin of 4.9 mg/L.
   * 60 / 1000) is applied inside `model()` so that the dimensionless
   published `CL_CRCL = 1.89` produces CL in L/h.
 
-  No NONMEM control stream is available on disk to cross-check the
+  No NONMEM control stream was available to cross-check the
   equation form, so this resolution depends on the only reading that
   reconciles the parameter table, the observed mean CL by subgroup, and
   the published Monte-Carlo simulation table.
@@ -516,7 +516,7 @@ Cmin of 4.9 mg/L.
   OMEGA, and the packaged model uses diagonal IIV. No IIV is included on
   Q because no Q variability is reported. This is consistent with the
   reported information but cannot be cross-checked against the original
-  NONMEM control stream (not on disk).
+  NONMEM control stream, which was not available when this model was built.
 
 - **`omega^2 = log(CV^2 + 1)`.** Table 2 reports inter-individual
   variability as CV%; the corresponding log-normal variance was computed
@@ -539,9 +539,9 @@ Cmin of 4.9 mg/L.
   no scale factor is applied.
 
 - **Virtual cohort uses n = 100 per CrCL / dose condition (vs n = 1,000
-  in the paper).** The vignette has a 5-minute pkgdown render budget;
-  n = 100 per condition with 21 doses per subject and 17 sampling points
-  per dosing interval keeps the render under that budget while still
+  in the paper).** n = 100 per condition with 21 doses per subject and
+  17 sampling points per dosing interval keeps the render time under
+  5 minutes while still
   resolving the median and 10th-percentile trough comparison to within
   Monte-Carlo noise.
 
@@ -575,7 +575,7 @@ Cmin of 4.9 mg/L.
   documented in the paper text (a different parameterization, a
   modality-blended CL combining the RRT and non-RRT branches, or a
   different model entirely) that produce the much weaker CrCL effect
-  visible in the table. Per the skill workflow ("never tune parameters
+  visible in the table. Per the package's rule ("never tune parameters
   to match a validation target"), the packaged model is left at the
   Table 2 reported values; the Table 3 divergence is recorded here as
   a deviation rather than reconciled by re-parameterizing CL.

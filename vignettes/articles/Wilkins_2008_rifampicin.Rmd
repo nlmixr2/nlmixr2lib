@@ -70,12 +70,13 @@ covariates on MTT and CL):
   *real-scenario* publication values, not the simulated-fit values.**
   The simulated-fit scenario is preserved in the bundle for reference
   but not encoded as a separate model file (the difference is dataset-
-  driven, not mechanistic, so per `references/ddmore-source.md` Section  5
-  this is "extract once, document the scenario range in Errata").
+  driven, not mechanistic, so the package's rule for non-mechanistic
+  DDMORE scenarios applies: extract once, document the scenario range in
+  Errata).
 - `Simulated_TB_Rifampicin_PK_Wilkins_2008.csv` -- the simulated event
   dataset (250 subjects, three dose levels 450 / 480 / 600 mg, six
   occasions, FDC = 0 or 1). Used in this vignette as the cohort
-  blueprint for the F.2 self-consistency check shape.
+  blueprint for the self-consistency check shape.
 - `DDMODEL00000280.rdf` -- RDF metadata
   (`model-field-purpose = pkpd_0001024` pharmacokinetics,
   `model-research-stage = pkpd_0006012`, conformance to literature
@@ -91,18 +92,18 @@ There is no `Model_Accomodations.text` shipped in this bundle; the
 publication identification comes from the `.mod` `$PROBLEM` line and
 the RDF `model-has-description` field
 (*"Population pharmacokinetics of rifampin in tuberculosis patients"*).
-**The Wilkins 2008 publication itself is not on disk** in this worktree
-(`/home/bill/github/mab_human_consensus/literature/`), so a side-by-side
-comparison against the paper's parameter table or PK figures is out of
-scope here. What is in scope:
+**The Wilkins 2008 publication itself was not available** when this
+model was built, so a
+side-by-side comparison against the paper's parameter table or PK
+figures is out of scope here. What is in scope:
 
 1. The packaged model parameter values match the `Output_real_*`
    DDMORE-curated summary (which carries the published Wilkins 2008
    final estimates with their published RSEs).
-2. Validation here is the F.2 self-consistency check from the
-   extraction skill, plus mechanistic spot-checks on the FDC formulation
-   effect and the structural absorption shape implied by `MTT = 0.424 h`
-   and `NN = 7.13` transit compartments.
+2. Validation here is a self-consistency check, plus mechanistic
+   spot-checks on the
+   FDC formulation effect and the structural absorption shape implied by
+   `MTT = 0.424 h` and `NN = 7.13` transit compartments.
 
 # Population
 
@@ -125,8 +126,9 @@ study cohort, reproduced from the `.lst` header and the
 The full demographic detail (age, weight, sex breakdown,
 HIV-co-infection prevalence, dosing-history details) is not derivable
 from the bundle alone; it lives in the Wilkins 2008 paper's Methods
-and Table 1 which are not on disk here. The cohort summary above is
-sufficient for the F.2 self-consistency overlay used below.
+and Table 1, which were not available when this model was built. The
+cohort summary above is sufficient for the self-consistency overlay used
+below.
 
 The same information is available programmatically:
 `readModelDb("Wilkins_2008_rifampicin")$population` after the model
@@ -143,7 +145,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lvc`                | log(53.2)  | `.mod` `$THETA(2)` / `.lst` FINAL `TH 2` = 5.32E+01; summary `V/F = 53.2 (L)` (RSE 1.16%). Apparent central V/F. |
 | `lka`                | log(1.15)  | `.mod` `$THETA(3)` / `.lst` FINAL `TH 3` = 1.15E+00; summary `ka = 1.15 (/h)` (RSE 3.91%). |
 | `lmtt`               | log(0.424) | `.mod` `$THETA(6)` / `.lst` FINAL `TH 6` = 4.24E-01; summary `MTT = 0.424 (h)` (RSE 3.82%). FDC reference. |
-| `lnn`                | log(7.13)  | `.mod` `$THETA(7)` / `.lst` FINAL `TH 7` = 7.13E+00; summary `n = 7.13` (RSE 8.42%). Continuous transit-chain length. |
+| `lntr`                | log(7.13)  | `.mod` `$THETA(7)` / `.lst` FINAL `TH 7` = 7.13E+00; summary `n = 7.13` (RSE 8.42%). Continuous transit-chain length. |
 | `e_fdc0_mtt`         | 1.04       | `.mod` `$THETA(8)` / `.lst` FINAL `TH 8` = 1.04E+00; summary `SDC on MTT = 1.04` (RSE 8.78%). |
 | `e_fdc0_cl`          | 0.236      | `.mod` `$THETA(9)` / `.lst` FINAL `TH 9` = 2.36E-01; summary `SDC on CL = 0.236` (RSE 9.63%). |
 | `addSd`              | 0.0923     | `.mod` `$THETA(4)` / `.lst` FINAL `TH 4` = 9.23E-02. The `Output_real_*` summary's `Additive residual error 0.0508 (mg/L)` is treated as a transcription typo (see Errata). |
@@ -151,11 +153,11 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `etalcl + etalvc`    | (0.279, 0.217, 0.188) | `.mod` `$OMEGA BLOCK(2)` on ETA(1)/ETA(2); `.lst` FINAL `OMEGA(1,1)`, `OMEGA(2,1)`, `OMEGA(2,2)`. |
 | `etalka`             | 0.439      | `.mod` `$OMEGA` on ETA(3); `.lst` FINAL `OMEGA(3,3)`. |
 | `etalmtt`            | 0.361      | `.mod` `$OMEGA` on ETA(4); `.lst` FINAL `OMEGA(4,4)`. |
-| `etalnn`             | 2.44       | `.mod` `$OMEGA` on ETA(17); `.lst` FINAL `OMEGA(17,17)`. |
+| `etalntr`             | 2.44       | `.mod` `$OMEGA` on ETA(17); `.lst` FINAL `OMEGA(17,17)`. |
 | `etaiov_cl_1..6`     | 0.0508 each | `.mod` `$OMEGA BLOCK(1)` on ETA(5) followed by five `BLOCK(1) SAME` on ETA(6..10); `.lst` FINAL `OMEGA(5,5..10,10)` all 5.08E-02. |
 | `etaiov_mtt_1..6`    | 0.461 each | `.mod` `$OMEGA BLOCK(1)` on ETA(11) followed by five `BLOCK(1) SAME` on ETA(12..16); `.lst` FINAL `OMEGA(11,11..16,16)` all 4.61E-01. |
 | `f(depot) <- 0`      | n/a        | `.mod` `$PK` `F1 = 0` -- bolus into compartment 1 (depot) is suppressed; the entire dose is delivered via the analytical transit-chain rate. |
-| `transit(nn, mtt)`   | n/a        | `.mod` `$DES` `DADT(1) = EXP(LOG(PD) + LOG(KTR) + NN*LOG(KTR*(T-TDOS)) - KTR*(T-TDOS) - L) - KA*A(1)` with `KTR = (NN+1)/MTT` and `L = log(2.5066) + (NN+0.5)*log(NN) - NN + log(1 + 1/(12*NN))` (Stirling expansion of `log(NN!)`); `rxode2::transit(n, mtt)` emits the same gamma-PDF rate. |
+| `transit(ntr, mtt)`   | n/a        | `.mod` `$DES` `DADT(1) = EXP(LOG(PD) + LOG(KTR) + NN*LOG(KTR*(T-TDOS)) - KTR*(T-TDOS) - L) - KA*A(1)` with `KTR = (NN+1)/MTT` and `L = log(2.5066) + (NN+0.5)*log(NN) - NN + log(1 + 1/(12*NN))` (Stirling expansion of `log(NN!)`); `rxode2::transit(n, mtt)` emits the same gamma-PDF rate. |
 | `d/dt(central)`      | n/a        | `.mod` `$DES` `DADT(2) = KA*A(1) - K*A(2)` with `K = CL/V`. |
 | `Cc = central / vc`  | n/a        | `.mod` `$ERROR` `CP = A(2)/V` (and `S2 = V` in `$PK`). Dose units mg, V units L -> Cc in mg/L. |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | `.mod` `$ERROR` `W = SQRT(THETA(4)**2 + THETA(5)**2 * F * F)` and `Y = IPRED + W*EPS(1)` with `$SIGMA 1 FIX`; the nlmixr2 default `combined2` form (Pythagorean SD) preserves this with `addSd` = THETA(4) and `propSd` = THETA(5). |
@@ -171,8 +173,8 @@ sampling schedule covers the 0-12 h dose interval at steady state.
 set.seed(20260506L)
 
 n_subjects     <- 60L           # 20 per dose group; condensed from the bundle's
-                                # 250 to keep vignette wall-clock under the
-                                # 5-minute pkgdown gate
+                                # 250 to keep vignette wall-clock under
+                                # 5 minutes
 dose_levels    <- c(450, 480, 600)  # bundle's three dose levels (mg)
 dose_interval  <- 24L           # hours between QD doses
 n_doses        <- 14L           # daily doses to comfortably reach steady state
@@ -372,9 +374,9 @@ dose levels: `Cmax`, `Tmax`, and AUC over the 24-hour dose interval
 (`PKNCA::pk.calc.auclast` between `start = 0` and `end = 24` post-
 dose). The Wilkins 2008 published Cmax for typical 600 mg FDC
 rifampicin is reported in the literature in the 6-10 mg/L range
-(the precise table is in the publication's Table 2, not on disk
-here); the simulated typical-value `cmax` should land in that range
-to call this a passing F-block sanity check.
+(the precise table is in the publication's Table 2, which was not
+available); the simulated typical-value `cmax` should land in that range
+to call this a passing sanity check.
 
 ```{r pknca}
 pkn_in <- sim |>
@@ -420,7 +422,7 @@ knitr::kable(
 )
 ```
 
-# F.2 self-consistency caveat
+# Self-consistency caveat
 
 The bundle's `Simulated_TB_Rifampicin_PK_Wilkins_2008.csv` was
 generated by the *simulated-scenario* `.mod` (CL/F = 21.9 L/h,
@@ -430,24 +432,24 @@ not the *real-scenario* publication values that this package encodes
 FDC-on-MTT = 1.04, ...). A direct row-by-row comparison of this
 package's typical-value predictions against the bundle's
 `sdtab.simulated_*` `PRED` column will therefore *not* match -- by
-design, not by translation error. The standard F.2 self-consistency
+design, not by translation error. The standard self-consistency
 check is bypassed here because the bundle's simulated dataset is
 keyed to the simulated-scenario refit, not to the publication. The
 two scenarios share the same structural ODE / `$PK` / `$ERROR`
 blocks; only the parameter values differ.
 
-The `references/ddmore-source.md` Section  5 multi-scenario rule
-(`scenarios are non-mechanistic differences ... extract once and
-document the scenario range in the vignette's Errata`) covers this
+The package's multi-scenario rule for DDMORE bundles (when the
+scenarios are non-mechanistic differences, extract once and document
+the scenario range in the vignette's Errata) covers this
 case: a single packaged model file using publication values, with
 the simulated-scenario refit values noted here for reference. The
 mechanistic spot-checks above (steady-state shape vs dose, FDC
 formulation effect, stochastic VPC) are the substitute validation
-for the absent F.2 overlay.
+for the absent self-consistency overlay.
 
 # Assumptions and deviations
 
-- **The Wilkins 2008 publication is not on disk in this worktree.**
+- **The Wilkins 2008 publication was not available when this model was built.**
   The package metadata (description, units, citation, DOI) reflects
   the publication, but a side-by-side comparison against the
   published parameter table (Wilkins 2008 Table 2) or PK figures
@@ -492,8 +494,8 @@ for the absent F.2 overlay.
   drift 19.2 -> 21.9; NN drift 7.13 -> 1.98; etc.) but not encoded as
   a separate model file because the structural ODE / `$PK` /
   `$ERROR` blocks are byte-for-byte identical across the two
-  scenarios. The `references/ddmore-source.md` Section  5 "non-mechanistic
-  scenarios" rule covers this case.
+  scenarios. The package's rule for non-mechanistic DDMORE scenarios
+  covers this case.
 - **`F1 = 0` is encoded as `f(depot) <- 0`.** Source `.mod` `$PK`
   declares `F1 = 0` so no bolus enters the depot compartment; the
   entire dose is delivered via the analytical transit-chain rate
@@ -510,7 +512,7 @@ for the absent F.2 overlay.
   rounded to 7). `rxode2::transit(n, mtt)` evaluates the same
   closed-form gamma-PDF rate and accepts non-integer `n`; the
   packaged model preserves NN's continuous nature with a 1-bound
-  log transform on `lnn` matching the source `$THETA (1, 7.13, 80)`
+  log transform on `lntr` matching the source `$THETA (1, 7.13, 80)`
   bounds.
 - **IOV-CL and IOV-MTT `$OMEGA BLOCK(1) SAME` chains were unrolled
   into 6 independent etas with `fix(...)` after the first.** nlmixr2
@@ -533,14 +535,14 @@ for the absent F.2 overlay.
   ETA(3) (KA), ETA(4) (MTT), ETA(17) (NN) are diagonal `$OMEGA`
   blocks. The packaged model preserves the same structure
   (`etalcl + etalvc ~ c(...)` block plus diagonal `etalka`,
-  `etalmtt`, `etalnn` lines).
+  `etalmtt`, `etalntr` lines).
 - **Stochastic vignette cohort condensed from 250 to 60 subjects.**
   The bundle's `Simulated_TB_Rifampicin_PK_Wilkins_2008.csv` carries
   250 subjects across 6 occasions and three dose levels; running the
   full cohort through `rxode2::rxSolve` with stochastic IIV / IOV
   more than triples the wall-clock budget for the vignette. The
   condensed 60-subject cohort (20 per dose group) keeps the
-  vignette under the 5-minute pkgdown gate without changing the
+  vignette's render time under 5 minutes without changing the
   per-time-point median or 5-95% spread shape; consumers who need
   the full 250-subject reproduction can re-run with
   `n_subjects <- 250L` locally.

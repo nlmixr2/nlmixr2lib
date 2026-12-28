@@ -154,8 +154,8 @@ n_subj <- 100
 cohort <- tibble(
   id  = seq_len(n_subj),
   AGE = pmin(pmax(rnorm(n_subj, mean = 26.1, sd = 18.3),  1),  72),
-  FFM = pmin(pmax(rnorm(n_subj, mean = 45.3, sd = 18.0),  7.5, 73.0)),
-  WT  = pmin(pmax(rnorm(n_subj, mean = 59.9, sd = 25.9),  9.7, 119))
+  FFM = pmin(pmax(rnorm(n_subj, mean = 45.3, sd = 18.0),  7.5), 73.0),
+  WT  = pmin(pmax(rnorm(n_subj, mean = 59.9, sd = 25.9),  9.7), 119)
 )
 ```
 
@@ -316,7 +316,7 @@ larger discrepancies would indicate a coding error.
 
 # Assumptions and deviations
 
-- **Final model implemented per skill convention.** Chelle 2019 reports
+- **Final model implemented per package convention.** Chelle 2019 reports
   intermediate-model "A" (2-compartment with BSV on CL and V1 and
   proportional RUV, no covariates) and the final-covariate model (FFM on
   CL / V1 / V2, AGE on CL piecewise, plus BSV-block correlation between CL

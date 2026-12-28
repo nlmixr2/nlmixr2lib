@@ -329,7 +329,7 @@ MohammedAli_2025_tacrolimus <- function() {
     # drive clearance negative), and both are smaller than their mesor
     # (3.42 < 11.9 and 1.55 < 2.04), so the rhythm never changes sign.
     # =====================================================================
-    acrophase_cl <- 17
+    tacro_cl <- 17
     label("Acrophase (clock time of peak) of the CL/F circadian rhythm (h)")
     # Table 3 row 'Acrophase CL/F (h) = 17 (RSE 3.6%)'; bootstrap median 16.94 (90% CI 15.94-17.98)
 
@@ -360,8 +360,7 @@ MohammedAli_2025_tacrolimus <- function() {
     # Table 3 'IIV CL/F = 26.49 (RSE 29.1%)' -> omega^2 = log(1 + 0.2649^2) = 0.067819
 
     # Lower-triangle order of the block below, with the Table 3 row each entry
-    # comes from. rxode2 cannot parse a '#' comment inside the c() of an omega
-    # block, so the provenance is recorded here instead of inline.
+    # comes from.
     #   var(etalvc)                = 0.251462  <- 'IIV Vc/F = 53.47 (RSE 42%)'; log(1 + 0.5347^2)
     #   cov(etalvc,   etalka_ir)   = 0.412802  <- 'Vc/F/Ka IR-Tac Correlation = 75.63 (RSE 16%)'; 0.7563*sqrt(0.251462*1.184742)
     #   var(etalka_ir)             = 1.184742  <- 'IIV Ka IR-Tac = 150.66 (RSE 25.6%)'; log(1 + 1.5066^2)
@@ -455,7 +454,7 @@ MohammedAli_2025_tacrolimus <- function() {
     #    the amplitude they scale rather than for the parameter they enter, per
     #    the parameter-names.md rule that a component must not be nameable as
     #    the total quantity the ODE consumes.
-    amp_cl_t    <- amp_cl    * cos(2 * pi * (t - acrophase_cl)    / 24)
+    amp_cl_t    <- amp_cl    * cos(2 * pi * (t - tacro_cl)    / 24)
     amp_ka_ir_t <- amp_ka_ir * cos(2 * pi * (t - acrophase_ka_ir) / 24)
 
     # ------------------------------------------------------------------

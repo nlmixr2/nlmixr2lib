@@ -160,9 +160,9 @@ Vanobberghen_2016_tribendimidine <- function() {
     e_age_cl_adadt <- -0.0212; label("Linear age effect on adADT CL/F, per year older (fraction)") # Table 1, 'Age on adADT CL/F, per 10 yr older' = -21.2% (95% CI -42.1 to -3.72) => -0.212 per decade = -0.0212 per year
 
     # 200-mg-tablet formulation effects, multiplicative on the 50-mg reference.
-    e_tab200_mtt <- 0.401; label("200-mg-tablet effect on mean transit time (fraction longer)") # Table 1, 'Formulation on mean transit time' = 40.1% (95% CI 2.96-96.9)
-    e_tab200_vc <- 1.13; label("200-mg-tablet effect on dADT central volume (fraction larger)") # Table 1, 'Formulation on dADT V_C/F' = 113% (95% CI 53.0-196)
-    e_tab200_vc_adadt <- 3.64; label("200-mg-tablet effect on adADT central volume (fraction larger)") # Table 1, 'Formulation on adADT V_C/F' = 364% (95% CI 141-499)
+    e_tab200_mtt <- 0.401; label("200-mg-tablet effect on mean transit time; fraction longer (unitless)") # Table 1, 'Formulation on mean transit time' = 40.1% (95% CI 2.96-96.9)
+    e_tab200_vc <- 1.13; label("200-mg-tablet effect on dADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on dADT V_C/F' = 113% (95% CI 53.0-196)
+    e_tab200_vc_adadt <- 3.64; label("200-mg-tablet effect on adADT central volume; fraction larger (unitless)") # Table 1, 'Formulation on adADT V_C/F' = 364% (95% CI 141-499)
 
     # Interindividual variability. Table 1 footnote d gives the printed % CV as
     # sqrt(exp(omega^2) - 1) * 100, which inverts to omega^2 = log(1 + CV^2).

@@ -205,7 +205,7 @@ Ren_2026_rivaroxaban <- function() {
     #   Equation 14:  CL/F (L/h) = 6.13 * (CrCL / 88.3)^ 0.270
     # NOTE both signs: the age exponent is NEGATIVE. The Elsevier PDF's
     # symbol font drops the minus sign under some text extractors (the
-    # preprocessed _trimmed.md renders Table 2 as a bare "0.231"), but
+    # PDF's text layer renders Table 2 as a bare "0.231"), but
     # the typeset Equation 13, the Results prose ("the coefficient (theta)
     # of age on V/F value was -0.231, indicating that the V/F value
     # decreased with age") and the bootstrap CI (-0.391 to -0.070) all
@@ -232,7 +232,7 @@ Ren_2026_rivaroxaban <- function() {
     # CrCL 30, 13.8 s at CrCL 80, both at ALT 20 IU/L). 0.0184 is used.
     # =================================================================
     lrbase <- log(11.3);   label("Baseline prothrombin time with no rivaroxaban present (s)")     # Table 3: Baseline = 11.3 s (CV 0.711%, bootstrap 11.1-11.5)
-    lslope <- log(0.0184); label("Linear slope of prothrombin time on concentration (s per ug/L)") # Table 3 / Equation 15: Slope = 0.0184 (CV 3.20%, bootstrap 0.0174-0.0191)
+    lslope <- log(0.0184); label("Linear slope of prothrombin time on concentration (s/(ug/L))") # Table 3 / Equation 15: Slope = 0.0184 (CV 3.20%, bootstrap 0.0174-0.0191)
 
     # ALT exponent is negative -- same dropped-minus-sign caveat as the
     # age exponent above; Equation 15, the Results prose ("the

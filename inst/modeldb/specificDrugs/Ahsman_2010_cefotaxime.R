@@ -91,8 +91,8 @@ Ahsman_2010_cefotaxime <- function() {
     # ----------------------------------------------------------------------
     lvc       <- log(1.82);  label("CTX central volume of distribution Vc (L)")                                  # Table 2
     lcl       <- log(0.36);  label("CTX clearance CL at reference WT = 3.5 kg, T_POST_ECMO = 0 (L/h)")           # Table 2
-    lvc_dact  <- log(11.0);  label("DACT apparent central volume of distribution Vc_dact in CTX equivalents (L); assumes FDACT/CTX = 1") # Table 2
-    lcl_dact  <- log(1.46);  label("DACT apparent clearance CL_dact at reference Q_CVVH = 193 mL/min, T_POST_ECMO = 0 in CTX equivalents (L/h); assumes FDACT/CTX = 1") # Table 2
+    lvc_dact  <- log(11.0);  label("DACT apparent central volume of distribution Vc_dact in CTX equivalents; assumes FDACT/CTX = 1 (L)") # Table 2
+    lcl_dact  <- log(1.46);  label("DACT apparent clearance CL_dact at reference Q_CVVH = 193 mL/min, T_POST_ECMO = 0 in CTX equivalents; assumes FDACT/CTX = 1 (L/h)") # Table 2
 
     # ----------------------------------------------------------------------
     # Covariate effects -- Table 2 "Covariate effects" rows and Appendix
@@ -102,10 +102,10 @@ Ahsman_2010_cefotaxime <- function() {
     # (Q_CVVH = 0 means no CVVH active; T_POST_ECMO = 0 means before or
     # during ECMO); see model() for the conditional implementation.
     # ----------------------------------------------------------------------
-    e_wt_cl                <- 0.56; label("Power exponent of WT on CTX CL (reference 3.5 kg, unitless)")                              # Table 2
-    e_q_cvvh_cl_dact       <- 0.72; label("Power exponent of Q_CVVH on DACT CL (reference 193 mL/min, unitless)")                    # Table 2
-    e_t_post_ecmo_cl       <- 0.16; label("Power exponent of T_POST_ECMO on CTX CL (reference 100 h, unitless)")                     # Table 2
-    e_t_post_ecmo_cl_dact  <- 0.53; label("Power exponent of T_POST_ECMO on DACT CL (reference 100 h, unitless)")                    # Table 2
+    e_wt_cl                <- 0.56; label("Power exponent of WT on CTX CL; reference 3.5 kg (unitless)")                              # Table 2
+    e_q_cvvh_cl_dact       <- 0.72; label("Power exponent of Q_CVVH on DACT CL; reference 193 mL/min (unitless)")                    # Table 2
+    e_t_post_ecmo_cl       <- 0.16; label("Power exponent of T_POST_ECMO on CTX CL; reference 100 h (unitless)")                     # Table 2
+    e_t_post_ecmo_cl_dact  <- 0.53; label("Power exponent of T_POST_ECMO on DACT CL; reference 100 h (unitless)")                    # Table 2
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 2 IIV rows.
@@ -136,8 +136,8 @@ Ahsman_2010_cefotaxime <- function() {
     # representative steady-state value, 32.7% CV) and document the
     # collapsed time-window structure in the vignette.
     # ----------------------------------------------------------------------
-    propSd      <- 0.327; label("Proportional residual error on CTX (fraction, t_dose > 1 h)")   # Table 2
-    propSd_dact <- 0.327; label("Proportional residual error on DACT (fraction, t_dose > 1 h)") # Table 2
+    propSd      <- 0.327; label("Proportional residual error on CTX; t_dose > 1 h (fraction)")   # Table 2
+    propSd_dact <- 0.327; label("Proportional residual error on DACT; t_dose > 1 h (fraction)") # Table 2
   })
 
   model({

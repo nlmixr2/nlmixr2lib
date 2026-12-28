@@ -1,13 +1,11 @@
 Koele_2025_btz043_bacterialload <- function() {
   description <- "Joint bilinear exposure-response model for the decline in sputum mycobacterial load during 14 days of BTZ-043 monotherapy in adults with drug-susceptible pulmonary tuberculosis, fitted simultaneously to log10 colony-forming units on solid medium and log10 time to positivity in liquid MGIT culture. Both endpoints share one breakpoint (node) fixed at 48 h; the first-phase slope of each endpoint is an Emax function of the individual model-predicted BTZ-043total (BTZ-043 plus metabolite M2) AUC(0-24), with a single shared EC50, while the second-phase slope (Days 2-14) is exposure-independent. Baseline loads and slopes carry correlated between-subject variability and the residual error is additive on the log10 scale. This is a $PRED regression on time and exposure with no differential equations and no dosing events; the driving exposure is supplied per subject as a covariate column."
   reference <- paste(
-    "Koele S. E., Heinrich N., De Jager V. R., Dreisbach J., Phillips P. P. J.,",
-    "Gross-Demel P., Dawson R., Narunsky K., Wildner L. M., Mchugh T. D.,",
-    "Te Brake L. H. M., Diacon A. H., Aarnoutse R. E., Hoelscher M.,",
-    "Svensson E. M. (2025).",
-    "Population pharmacokinetics and exposure-response relationship of the",
-    "antituberculosis drug BTZ-043.",
-    "Journal of Antimicrobial Chemotherapy 80(5):1319-1327.",
+    "Koele SE, Heinrich N, De Jager VR, Dreisbach J, Phillips PPJ, Gross-Demel",
+    "P, Dawson R, Narunsky K, Wildner LM, Mchugh TD, Te Brake LHM, Diacon AH,",
+    "Aarnoutse RE, Hoelscher M, Svensson EM. Population pharmacokinetics and",
+    "exposure-response relationship of the antituberculosis drug BTZ-043. J",
+    "Antimicrob Chemother. 2025;80(5):1315-1323.",
     "doi:10.1093/jac/dkaf076.",
     "Structural equations and random-effect variances transcribed from the",
     "final NONMEM control stream in the Supplementary data",
@@ -71,13 +69,13 @@ Koele_2025_btz043_bacterialload <- function() {
     # cfu DECLINES by beta * t and TTP INCREASES by beta * t, which is why
     # Table 3 labels the TTP slopes '-log10 h/h'.
     # -----------------------------------------------------------------------
-    le0_cfu     <- log(6.20)      ; label("Baseline sputum bacterial load (log10 cfu/mL)")                              # Koele 2025 Table 3 'Baseline cfu (log10 cfu/mL) 6.20 (5.94-6.42)'; control stream THETA(1)
+    le0_cfu     <- log(6.20)      ; label("Baseline sputum bacterial load (log10 CFU/mL)")                              # Koele 2025 Table 3 'Baseline cfu (log10 cfu/mL) 6.20 (5.94-6.42)'; control stream THETA(1)
     le0_ttp     <- log(1.99)      ; label("Baseline time to positivity (log10 h)")                                      # Koele 2025 Table 3 'Baseline TTP (log10 h) 1.99 (1.97-2.02)'; control stream THETA(2)
-    lemax_cfu   <- log(0.0270)    ; label("Maximum first-phase rate of cfu decline (log10 cfu/mL per h)")               # Koele 2025 Table 3 'Emax slope 1 cfu (log10 cfu/mL/h) 0.0270 (0.0172-0.0433)'; control stream THETA(3)
-    lemax_ttp   <- log(0.00386)   ; label("Maximum first-phase rate of TTP increase (log10 h per h)")                   # Koele 2025 Table 3 'Emax slope 1 TTP (-log10 h/h) 0.00386 (0.00249-0.00626)'; control stream THETA(5)
+    lemax_cfu   <- log(0.0270)    ; label("Maximum first-phase rate of cfu decline (log10 CFU/mL/h)")               # Koele 2025 Table 3 'Emax slope 1 cfu (log10 cfu/mL/h) 0.0270 (0.0172-0.0433)'; control stream THETA(3)
+    lemax_ttp   <- log(0.00386)   ; label("Maximum first-phase rate of TTP increase (log10 h/h)")                   # Koele 2025 Table 3 'Emax slope 1 TTP (-log10 h/h) 0.00386 (0.00249-0.00626)'; control stream THETA(5)
     lec50       <- log(16900)     ; label("BTZ-043total AUC(0-24) producing half the maximum first-phase slope (ng/mL*h)") # Koele 2025 Table 3 'EC50 BTZ-043 total exposure (ng/mL*h) 16900 (5510-44300)'; control stream THETA(8); shared by both endpoints
-    lslope2_cfu <- log(0.00254)   ; label("Second-phase (Days 2-14) rate of cfu decline (log10 cfu/mL per h)")          # Koele 2025 Table 3 'Slope 2 cfu (log10 cfu/mL/h) 0.00254 (0.00191-0.00311)'; control stream THETA(4)
-    lslope2_ttp <- log(0.000440)  ; label("Second-phase (Days 2-14) rate of TTP increase (log10 h per h)")              # Koele 2025 Table 3 'Slope 2 TTP (-log10 h/h) 0.000440 (0.000351-0.000510)'; control stream THETA(6)
+    lslope2_cfu <- log(0.00254)   ; label("Second-phase (Days 2-14) rate of cfu decline (log10 CFU/mL/h)")          # Koele 2025 Table 3 'Slope 2 cfu (log10 cfu/mL/h) 0.00254 (0.00191-0.00311)'; control stream THETA(4)
+    lslope2_ttp <- log(0.000440)  ; label("Second-phase (Days 2-14) rate of TTP increase (log10 h/h)")              # Koele 2025 Table 3 'Slope 2 TTP (-log10 h/h) 0.000440 (0.000351-0.000510)'; control stream THETA(6)
     lnode_time  <- fixed(log(48)) ; label("Node: time after the start of treatment at which the bilinear slope changes (h)") # Koele 2025 Table 3 'Node (h) 48 FIX'; control stream THETA(7) FIX. Results: 'Before the exposure-response analysis, the node parameter was fixed to the best estimate (48 h) to stabilize the estimation properties of the model.'
 
     # -----------------------------------------------------------------------
@@ -121,7 +119,7 @@ Koele_2025_btz043_bacterialload <- function() {
     # ACROSS outputs, so the published averages are used here and the full
     # 4x4 matrix is reproduced in the vignette Errata.
     # -----------------------------------------------------------------------
-    addSd_log_cfu <- 0.558  ; label("Additive residual error on cfu (log10 cfu/mL)") # Koele 2025 Table 3 'Additive error cfu (log10 cfu/mL) 0.558 (0.526-0.592)'; mean of sqrt(0.299) = 0.547 and sqrt(0.322) = 0.567 from the control stream $SIGMA BLOCK(4)
+    addSd_log_cfu <- 0.558  ; label("Additive residual error on cfu (log10 CFU/mL)") # Koele 2025 Table 3 'Additive error cfu (log10 cfu/mL) 0.558 (0.526-0.592)'; mean of sqrt(0.299) = 0.547 and sqrt(0.322) = 0.567 from the control stream $SIGMA BLOCK(4)
     addSd_log_ttp <- 0.0624 ; label("Additive residual error on TTP (log10 h)")      # Koele 2025 Table 3 'Additive error TTP (log10 h) 0.0624 (0.0597-0.0665)'; mean of sqrt(0.0043) = 0.0656 and sqrt(0.0035) = 0.0592 from the control stream $SIGMA BLOCK(4)
   })
 

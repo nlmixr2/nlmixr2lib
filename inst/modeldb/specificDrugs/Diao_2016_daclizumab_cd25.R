@@ -1,6 +1,16 @@
 Diao_2016_daclizumab_cd25 <- function() {
   description <- "Kinetic-binding PK/PD model of CD25 receptor occupancy on peripheral CD4+ T cells following subcutaneous daclizumab high-yield process (HYP) in adults with relapsing-remitting multiple sclerosis (Diao 2016). The receptor-occupancy state occ_cd25 obeys dOcc/dt = kon*Cc*(1 - Occ) - koff*Occ; the PD output is the percentage of CD4+ T cells staining positive for unoccupied CD25, computed as E0 * (1 - occ_cd25). This is a REPARAMETERISATION of the paper's published sigmoidal Emax (Equation 1) with its two-parameter-set (saturation-phase / desaturation-phase) Hill function -- kon and koff are calibrated to reproduce the paper's phenomenology (rapid saturation within 7 h after first 150 mg SC dose per Figure 1A; return of unoccupied CD25 to baseline in ~24 weeks after last steady-state dose per Figure 1B) rather than transcribed from a paper table. See the companion vignette Assumptions and deviations for the calibration rationale. The PK backbone is inherited verbatim from Othman 2014."
-  reference <- "Diao L, Hang Y, Othman AA, Nestorov I, Tran JQ, Mehta D, Amaravadi L. Population PK/PD analyses of CD25 occupancy, CD56 bright NK cell expansion and regulatory T cell reduction by daclizumab HYP in subjects with multiple sclerosis. Br J Clin Pharmacol. 2016;82(5):1333-1342. doi:10.1111/bcp.13051 (PMID 27333593). PK backbone: Othman AA, Tran JQ, Tang MT, Dutta S. Population Pharmacokinetics of Daclizumab High-Yield Process in Healthy Volunteers. Clin Pharmacokinet. 2014;53(10):907-918. doi:10.1007/s40262-014-0159-9."
+  reference <- paste(
+    "Diao L, Hang Y, Othman AA, Mehta D, Amaravadi L, Nestorov I, Tran JQ.",
+    "Population PK-PD analyses of CD25 occupancy, CD56(bright) NK cell",
+    "expansion, and regulatory T cell reduction by daclizumab HYP in subjects",
+    "with multiple sclerosis. Br J Clin Pharmacol. 2016;82(5):1333-1342.",
+    "doi:10.1111/bcp.13051 (PMID 27333593). PK backbone: Othman AA, Tran JQ,",
+    "Tang MT, Dutta S. Population Pharmacokinetics of Daclizumab High-Yield",
+    "Process in Healthy Volunteers. Clin Pharmacokinet. 2014;53(10):907-918.",
+    "doi:10.1007/s40262-014-0159-9.",
+    sep = " "
+  )
   vignette <- "Diao_2016_daclizumab_cd25"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL", response = "% of CD4+ T cells unoccupied CD25")
 
@@ -72,13 +82,13 @@ Diao_2016_daclizumab_cd25 <- function() {
     # vignette Assumptions and deviations for the small numerical
     # differences between Othman 2014 and the in-paper PK summary.
     # ----------------------------------------------------------------------
-    lka      <- log(0.009 * 24); label("Absorption rate constant (1/day; 0.009 /h SC)")           # Othman 2014 Table 2
-    lcl      <- log(0.010 * 24); label("Clearance for a 70 kg adult (L/day; 10 mL/h)")            # Othman 2014 Table 2
+    lka      <- log(0.009 * 24); label("Absorption rate constant; 0.009 /h SC (1/day)")           # Othman 2014 Table 2
+    lcl      <- log(0.010 * 24); label("Clearance for a 70 kg adult; 10 mL/h (L/day)")            # Othman 2014 Table 2
     lvc      <- log(3.89);       label("Central volume of distribution for a 70 kg adult (L)")    # Othman 2014 Table 2
     lvp      <- log(2.52);       label("Peripheral volume of distribution for a 70 kg adult (L)") # Othman 2014 Table 2
     lq       <- log(0.044 * 24); label("Inter-compartmental clearance for a 70 kg adult (L/day)")  # Othman 2014 Table 2
     lfdepot  <- log(0.84);       label("SC bioavailability for 100-300 mg doses (fraction)")       # Othman 2014 Table 2
-    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses (day; 2 h)")           # Othman 2014 Table 2
+    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses; 2 h (day)")           # Othman 2014 Table 2
 
     e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)")  # Othman 2014 Table 2
     e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
@@ -86,11 +96,11 @@ Diao_2016_daclizumab_cd25 <- function() {
     e_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
 
     # PK IIV (Othman 2014 Table 2 SC-cohort values).
-    # ka  CV 58% -> omega^2 = log(1 + 0.58^2) = 0.29003
-    # cl  CV 27% -> omega^2 = log(1 + 0.27^2) = 0.07038
-    # corr(ka, cl) SC = -0.72 -> cov = -0.72 * sqrt(0.29003 * 0.07038) = -0.10290
-    etalka + etalcl ~ c(0.29003,
-                        -0.10290, 0.07038)                                                       # Othman 2014 Table 2
+    # ka  CV 58% -> omega^2 = log(1 + 0.58^2) = 0.28998
+    # cl  CV 27% -> omega^2 = log(1 + 0.27^2) = 0.07037
+    # corr(ka, cl) SC = -0.72 -> cov = -0.72 * sqrt(0.28998 * 0.07037) = -0.10285
+    etalka + etalcl ~ c(log(1 + 0.58^2),
+                        -0.72 * sqrt(log(1 + 0.58^2) * log(1 + 0.27^2)), log(1 + 0.27^2))                                                       # Othman 2014 Table 2
     etalvc ~ 0.09175                                                                              # Othman 2014 Table 2 (Vc CV 31%)
 
     # PK residual error (Othman 2014 Table 2): proportional 22% + additive 0.33 ug/mL.
@@ -135,26 +145,26 @@ Diao_2016_daclizumab_cd25 <- function() {
     # rows so that the marginal spread of the simulated occupancy tracks
     # the paper's reported variability.
     # ----------------------------------------------------------------------
-    lkon      <- fixed(log(24));    label("Kinetic binding association rate (kon, L/(mg*day); calibrated -- see Assumptions)")   # Calibrated re-parameterisation; targets rapid Figure 1A saturation
-    lkoff     <- fixed(log(0.033)); label("Kinetic binding dissociation rate (1/day; t1/2 off = 21 days; calibrated)")     # Calibrated re-parameterisation; targets Figure 1B ~24-week baseline return
-    cd25E0    <- 56;                label("Typical baseline unoccupied CD25 (% of CD4+ T cells)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
+    lkon      <- fixed(log(24));    label("Kinetic binding association rate; kon, calibrated -- see Assumptions (L/(mg*day))")   # Calibrated re-parameterisation; targets rapid Figure 1A saturation
+    lkoff     <- fixed(log(0.033)); label("Kinetic binding dissociation rate; t1/2 off = 21 days; calibrated (1/day)")     # Calibrated re-parameterisation; targets Figure 1B ~24-week baseline return
+    cd25e0    <- 56;                label("Typical baseline unoccupied CD25; % of CD4+ T cells (%)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
 
     # IIV.
     # cd25E0 IIV is Diao 2016 Table 3 as "(additive) 11" (i.e., additive on
     # the linear percentage scale), not CV%. Encoded as an additive eta on
     # cd25E0 in linear (percentage-point) space; variance = 11^2 = 121.
-    # koff IIV = 47% CV -> omega^2 = log(1 + 0.47^2) = 0.19770. This is
+    # koff IIV = 47% CV -> omega^2 = log(1 + 0.47^2) = 0.19959. This is
     # inherited from the paper's desaturation-IC50 IIV row: with kon fixed,
     # IIV on koff is equivalent to IIV on the effective equilibrium IC50
     # (which equals koff/kon), preserving the between-subject variability
     # the paper reported.
-    etacd25E0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
-    etalkoff  ~ 0.19770                                                                          # Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to kinetic binding koff)
+    etacd25_e0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
+    etalkoff  ~ log(1 + 0.47^2)  # Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to kinetic binding koff)
 
     # Residual error on the CD25 occupancy observation.
     # Diao 2016 Table 3 reports "Residual error (additive) = 4.02" (units:
     # percentage points of CD4+ T cells).
-    addSd_cd25 <- 4.02; label("Additive residual error on unoccupied CD25 (% of CD4+ T cells)")  # Diao 2016 Table 3
+    addSd_cd25 <- 4.02; label("Additive residual error on unoccupied CD25; % of CD4+ T cells (%)")  # Diao 2016 Table 3
   })
 
   model({
@@ -188,7 +198,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # ------------------------------------------------------------------
     kon_i    <- exp(lkon)
     koff_i   <- exp(lkoff + etalkoff)
-    cd25E0_i <- cd25E0 + etacd25E0
+    cd25E0_i <- cd25e0 + etacd25_e0
 
     # ------------------------------------------------------------------
     # 4. Kinetic binding ODE for the fraction of CD25 bound by daclizumab HYP.

@@ -144,8 +144,8 @@ pointing at its source. They are collected here for review.
 | `etalmtime` | `fixed(0.05)` | Qi 2024 Table 5 IIV change-point (fixed) = 22.4 |
 | `etalcl_study` | 0.257^2 = 0.066049 | Qi 2024 Table 5 IIV study CL = 25.7 (CV, %) |
 | `etalvc_study` | 0.012^2 = 0.000144 | Qi 2024 Table 5 IIV study V = 1.2 (CV, %) |
-| `expSdElisa` | 0.665 | Qi 2024 Table 5 Residual error 1 = 66.5, footnote a |
-| `expSdEcl` | 0.610 | Qi 2024 Table 5 Residual error 2 = 61, footnote b |
+| `expSd_Cc_elisa` | 0.665 | Qi 2024 Table 5 Residual error 1 = 66.5, footnote a |
+| `expSd_Cc_eclia` | 0.610 | Qi 2024 Table 5 Residual error 2 = 61, footnote b |
 
 # Replicating Qi 2024 Table 2 (weight effect on CL/F and V/F)
 

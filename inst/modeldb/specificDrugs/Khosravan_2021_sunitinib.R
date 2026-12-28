@@ -1,0 +1,155 @@
+Khosravan_2021_sunitinib <- function() {
+  description <- "Two-compartment population PK model with first-order absorption and lag time for oral sunitinib (parent drug), pooled from adults with gastrointestinal stromal tumour (GIST), adults with solid tumours and children with solid tumours, with a quadratic age effect, ECOG PS 0, Asian race, female sex and non-GIST tumour type on apparent clearance and age, BSA and tumour type on apparent central volume (Khosravan 2021). Used to extrapolate the sunitinib dose for children with GIST. The active metabolite SU012662 was fitted as a separate model (see Khosravan_2021_sunitinib_su12662)."
+  reference <- paste(
+    "Khosravan R, DuBois SG, Janeway K, Wang E.",
+    "Extrapolation of pharmacokinetics and pharmacodynamics of sunitinib in",
+    "children with gastrointestinal stromal tumors.",
+    "Cancer Chemother Pharmacol. 2021;87(5):621-634.",
+    "doi:10.1007/s00280-020-04221-x.",
+    sep = " "
+  )
+  vignette <- "Khosravan_2021_sunitinib"
+  units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+
+  covariateData <- list(
+    AGE = list(
+      description = "Age at baseline",
+      units = "years",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "quadratic effect on CL/F about 55 years (Eq. 2) and power effect (AGE/55)^0.295 on Vc/F (Eq. 3).",
+      source_name = "AGE"
+    ),
+    ECOG_GE1 = list(
+      description = "Baseline ECOG performance status >= 1 indicator (1 = ECOG PS >= 1, 0 = ECOG PS 0)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (ECOG PS 0)",
+      notes = "The paper's indicator is BEC0 = 1 for baseline ECOG PS 0 (Eq. 2 legend: 'BEC0 is baseline Eastern Cooperative Oncology Group performance status (ECOG PS) 0'). The model carries the paper's coefficient literally on (1 - ECOG_GE1). CL/F x (1 - 0.0973 x BEC0) (Eq. 2).",
+      source_name = "BEC0"
+    ),
+    RACE_ASIAN = list(
+      description = "Asian race indicator",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (non-Asian)",
+      notes = "Paper indicator RAC_Asian. CL/F x (1 - 0.185 x RAC_Asian) (Eq. 2).",
+      source_name = "RAC_Asian"
+    ),
+    SEXF = list(
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (male)",
+      notes = "Paper indicator SEX_F. CL/F x (1 - 0.169 x SEX_F) (Eq. 2).",
+      source_name = "SEX_F"
+    ),
+    TUMTP_GIST = list(
+      description = "Gastrointestinal stromal tumour (GIST) tumour-type indicator (1 = GIST, 0 = other solid tumour)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "1 (GIST) is the paper's reference level",
+      notes = "The paper's indicator is TUM_Solid = 1 for the non-GIST solid-tumour cohorts (four adult phase I studies and the paediatric ADVL0612 study) and 0 for GIST. The model carries the paper's coefficient literally on (1 - TUMTP_GIST). CL/F x (1 - 0.274 x TUM_Solid) and Vc/F x (1 - 0.299 x TUM_Solid) (Eqs. 2-3).",
+      source_name = "TUM_Solid"
+    ),
+    BSA = list(
+      description = "Baseline body surface area",
+      units = "m^2",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Paper covariate BBSA; reference 1.81 m^2. Vc/F x (BBSA/1.81)^1.05 (Eq. 3).",
+      source_name = "BBSA"
+    )
+  )
+
+  covariatesDataExcluded <- list(
+    WT = list(
+      description = "Baseline body weight",
+      units = "kg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Screened on CL/F, Vc/F and ka by forward selection and backward elimination (alpha = 0.001); not retained (body size enters through BSA on Vc/F).",
+      source_name = "BWT"
+    )
+  )
+
+  compartmentData <- list(
+    depot = list(analyte = "sunitinib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "sunitinib", units = "mg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "sunitinib", units = "mg", specimen = "plasma", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 506L,
+    n_studies = 9L,
+    age_range = "3-84 years (mean 53, median 55)",
+    weight_range = "14.8-150 kg (mean 71.8)",
+    bsa_range = "0.66-2.58 m^2 (mean 1.8)",
+    sex_female_pct = 39.1,
+    race_ethnicity = c(White = 77.9, Black = 4.9, Asian = 11.3, Hispanic = 4.5, Unknown = 1.4),
+    disease_state = "Adults with advanced gastrointestinal stromal tumour (GIST; 372 patients, 73.5%; 4 studies) and adults and children with refractory solid tumours (134 patients; 4 adult phase I studies and the paediatric ADVL0612 study).",
+    dose_range = "Sunitinib 12.5-150 mg orally once daily (or every other day in two phase I studies), mostly 50 mg (75.3%); children 15 or 20 mg/m^2. Schedules 4/2 (74.9%), 2/1 (11.1%), 2/2 (8.9%) and continuous daily dosing (5.1%).",
+    regions = "Multinational (pooled Pfizer phase I-III programme and the Children's Oncology Group study ADVL0612).",
+    ecog_ps = "0: 44.2%, 1: 52.1%, 2: 1.2%, unknown: 2.4% (Online Resource 3)",
+    notes = "Baseline demographics from Khosravan 2021 Table 1 (continuous, n = 506) and Online Resource 3 (categorical). Table 1's median/range column is garbled for weight, height, creatinine clearance and diastolic BP (e.g. a median weight of 38.8 kg against a mean of 71.8 kg), so only the means and the age, BSA and laboratory ranges are used. 35 of the 506 patients were children (ADVL0612). 'PK' here is the pooled sunitinib plasma-concentration dataset; the number of samples is not reported."
+  )
+
+  ini({
+    # Structural parameters: Khosravan 2021 Table 2, sunitinib final model
+    # (typical GIST patient aged 55 years with BSA 1.81 m^2, male, non-Asian, ECOG PS >= 1)
+    lka <- log(0.232); label("Sunitinib absorption rate constant ka (1/h)") # Table 2 sunitinib 'ka' = 0.232 (0.174-0.290)
+    ltlag <- log(0.527); label("Sunitinib absorption lag time tlag (h)") # Table 2 sunitinib 'tlag' = 0.527 (0.522-0.532)
+    lcl <- log(50.7); label("Sunitinib apparent clearance CL/F, typical value (L/h)") # Table 2 sunitinib 'CL/F' = 50.7 (46.6-54.8); Eq. 2
+    lvc <- log(3160); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
+    lvp <- log(348); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
+    lq <- log(1.05); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
+    e_age_cl <- -0.00578; label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    e_age2_cl <- -0.000269; label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    e_ecog0_cl <- -0.0973; label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    e_race_asian_cl <- -0.185; label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    e_sexf_cl <- -0.169; label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    e_tum_solid_cl <- -0.274; label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    e_age_vc <- 0.295; label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    e_bsa_vc <- 1.05; label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    e_tum_solid_vc <- -0.299; label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+
+    # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
+    etalcl ~ 0.12766 # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
+    etalvc ~ 0.11806 # Table 2 sunitinib intersubject variability 'Vc/F' = 35.4%
+    etalka ~ 1.1601 # Table 2 sunitinib intersubject variability 'ka' = 148%
+
+    # Residual error: Table 2 'sigma (theta7)' reported as CV%
+    propSd <- 0.343; label("Proportional residual error on sunitinib (fraction)") # Table 2 sunitinib 'sigma (theta7), %' = 34.3% (32.3-36.2)
+  })
+
+  model({
+    # ---- Upstream sunitinib PK (two-compartment, first-order absorption with lag) ----
+    # Paper indicators: BEC0 = 1 - ECOG_GE1, TUM_Solid = 1 - TUMTP_GIST.
+    ka <- exp(lka + etalka)
+    tlag <- exp(ltlag)
+    cl <- exp(lcl + etalcl) *
+      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
+      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + e_race_asian_cl * RACE_ASIAN) *
+      (1 + e_sexf_cl * SEXF) *
+      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
+      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+    vp <- exp(lvp)
+    q <- exp(lq)
+    kel <- cl / vc
+    k12 <- q / vc
+    k21 <- q / vp
+
+    d/dt(depot) <- -ka * depot
+    d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+    alag(depot) <- tlag
+
+    # Sunitinib plasma concentration (mg / L * 1000 = ng/mL)
+    Cc <- central / vc * 1000
+
+    Cc ~ prop(propSd)
+  })
+}

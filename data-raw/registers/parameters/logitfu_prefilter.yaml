@@ -1,0 +1,30 @@
+names:
+- logitfu_prefilter
+- fu_prefilter
+- logitfu_postfilter
+- fu_postfilter
+type: paper-named-param
+role: 'Fraction unbound in plasma leaving the haemofilter or dialyser of a renal-replacement
+  circuit, estimated separately from the pre-filter (systemic) `fu`. Converts the
+  algebraic post-filter total concentration into the post-filter unbound concentration:
+  `Cu_postfilter <- fu_postfilter * Cpostfilter`. `logitfu_postfilter` is the logit-scale
+  `ini()` parameter and `fu_postfilter <- expit(logitfu_postfilter)` its bare `model()`
+  counterpart, the same convention as `logitfu` / `fu`. A model that estimates the
+  pre-filter fraction too takes `logitfu_prefilter` / `fu_prefilter` for it, in place
+  of the bare `fu`, so the two ports read symmetrically: `Cu <- Cc * fu_prefilter`
+  beside `Cu_postfilter <- fu_postfilter * Cpostfilter`. The logit form keeps each
+  fraction in (0, 1) and matches a Monolix `logitNormal` individual-parameter distribution.'
+example_models:
+- Ulldemolins_2026_vancomycin.R
+- Roberts_2025_piperacillin.R
+- Roberts_2025_tazobactam.R
+notes: The `postfilter` token is the one the registers already use for the post-filter
+  limb (`circuit_postfilter`, `v_postfilter`, the `Cpostfilter` observable). Distinct
+  from `fu`, which remains the systemic (pre-filter) unbound fraction; a model with
+  a single unbound fraction uses `fu` alone. Distinct from `logitfu_sct` (`Hanberg_2018_meropenem.R`),
+  a tissue-site unbound fraction. `prefilter` is spelled out for the same reason as
+  `postfilter`, because `pre` in suffix position is reserved for a PRECURSOR. Ratified
+  by the maintainers 2026-12-23 (PMC12405346) in the `logit<stem>` family beside the
+  bare `fu`.
+gloss: canonical pre- and post-filter plasma unbound fractions in an RRT circuit model
+section: Paper-named mechanistic parameters

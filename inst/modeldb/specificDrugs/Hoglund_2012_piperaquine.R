@@ -152,11 +152,11 @@ Hoglund_2012_piperaquine <- function() {
     # Allometric exponents fixed by the source paper (strong biological prior;
     # exponents are written into the model rather than estimated).
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F, Q1/F, Q2/F)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Hoglund 2012 Methods page 4: clearance power = 0.75 (fixed)
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F, Vp1/F, Vp2/F)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Hoglund 2012 Methods page 4: volume power = 1 (fixed)
 
     # IIV. Coefficient of variation reported in Hoglund 2012 Table 2 (footnote:
@@ -164,20 +164,20 @@ Hoglund_2012_piperaquine <- function() {
     # CV = sqrt(exp(omega^2) - 1), so the internal log-scale variance is
     # recovered as omega^2 = log(CV^2 + 1)).
     #
-    #   CL  BSV 22.5%  -> omega^2 = log(0.225^2 + 1) = 0.049389
-    #   MTT BOV 60.7%  -> omega^2 = log(0.607^2 + 1) = 0.313762  (BOV, treated as forward-simulation IIV)
-    #   F   BSV 34.7%  -> omega^2 = log(0.347^2 + 1) = 0.113707  (BSV only; BOV 64.8% omitted, see vignette Errata)
-    etalcl     ~ 0.049389
+    #   CL  BSV 22.5%  -> omega^2 = log(0.225^2 + 1) = 0.049385
+    #   MTT BOV 60.7%  -> omega^2 = log(0.607^2 + 1) = 0.313678  (BOV, treated as forward-simulation IIV)
+    #   F   BSV 34.7%  -> omega^2 = log(0.347^2 + 1) = 0.113694  (BSV only; BOV 64.8% omitted, see vignette Errata)
+    etalcl     ~ log(1 + 0.225^2)
     # Hoglund 2012 Table 2: BSV on CL/F = 22.5% CV (RSE 31.5%; 95% CI 14.6-29.0)
 
-    etalmtt    ~ 0.313762
+    etalmtt    ~ log(1 + 0.607^2)
     # Hoglund 2012 Table 2: BOV on MTT = 60.7% CV (RSE 22.8%; 95% CI 44.5-76.7).
     # The published variability is between-occasion (per-dose); nlmixr2lib does
     # not natively model BOV, so the value is encoded here as a forward-
     # simulation IIV term on MTT (same approximation used in
     # Kloprogge_2013_lumefantrine.R). See vignette Errata.
 
-    etalfdepot ~ 0.113707
+    etalfdepot ~ log(1 + 0.347^2)
     # Hoglund 2012 Table 2: BSV on F = 34.7% CV (RSE 59.2%; 95% CI 9.52-54.9).
     # The published F additionally carries a BOV of 64.8% CV (omega^2 =
     # log(0.648^2 + 1) = 0.350506), not encoded here. See vignette Errata.
@@ -187,11 +187,11 @@ Hoglund_2012_piperaquine <- function() {
     # logarithms (i.e. essentially equivalent to an exponential error model
     # on an arithmetic scale)." This NONMEM additive-on-log-scale residual
     # maps to nlmixr2 proportional residual in linear concentration space
-    # (see references/parameter-names.md Residual error). Table 2 reports the
+    # (the standing convention). Table 2 reports the
     # log-scale variance RUV = 0.0973; the corresponding SD is sqrt(0.0973) =
     # 0.3119, which equals the proportional CV to first order.
     propSd <- sqrt(0.0973)
-    label("Proportional residual SD for piperaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
     # Hoglund 2012 Table 2: RUV = 0.0973 (variance, RSE 5.90%; 95% CI 0.0753-0.120)
   })
 

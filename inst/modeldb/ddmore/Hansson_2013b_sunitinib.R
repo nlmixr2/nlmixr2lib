@@ -23,6 +23,11 @@ Hansson_2013b_sunitinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkdrug",
+    "llam"
+  )
+
   compartmentData <- list(
     skit_drug = list(analyte = "soluble KIT", units = "mg", specimen = "plasma", verified = FALSE),
     skit_pla = list(analyte = "soluble KIT", units = "mg", specimen = "plasma", verified = FALSE),
@@ -117,15 +122,15 @@ Hansson_2013b_sunitinib <- function() {
     species = "human",
     n_subjects = 303L,
     n_studies = 4L,
-    age_range = "adults with imatinib-resistant GIST (Hansson 2013 e84 Table 1 lists baseline tumor size by study but does not break out age / weight / sex / race in the on-disk Methods section of the trimmed PDF)",
-    weight_range = "not reported in the on-disk paper trimmed text",
+    age_range = "adults with imatinib-resistant GIST (Hansson 2013 e84 Table 1 lists baseline tumor size by study but does not break out age / weight / sex / race in the available Methods text of the PDF)",
+    weight_range = "not reported in the available paper text",
     sex_female_pct = NA_real_,
     race_ethnicity = NULL,
     disease_state = "Imatinib-resistant gastrointestinal stromal tumours (GIST). Pooled four sunitinib studies: Demetri 2006 (NCT00075218 / study 1004; placebo-controlled phase III; 202 active + 47 placebo), George 2009 (NCT00428220 / study 1047; phase II continuous-dosing 37.5 mg QD; n=13 in this analysis subset), Shirao 2010 (study 1045; Japanese phase I/II; 25-75 mg QD on a 4/2 schedule; n=36), Maki 2005 (study 013; phase I/II 25-75 mg QD on a 2/1 or 2/2 schedule; n=52).",
     dose_range = "Sunitinib 25-75 mg PO QD on a 4/2, 2/2, 2/1 (weeks on / weeks off) or continuous treatment schedule. The largest cohort (study 1004) used 50 mg QD on a 4/2 schedule. Placebo arm: no sunitinib (study 1004 only).",
-    regions = "Phase III multinational (study 1004); Japanese phase I/II (study 1045); other studies regions not stated in the trimmed paper text.",
+    regions = "Phase III multinational (study 1004); Japanese phase I/II (study 1045); other studies regions not stated in the available paper text.",
     biomarkers = "Tumor size endpoint: sum of longest tumor diameters (SLD, mm). Baseline (median, range): 194 (35-822) mm in study 1004; 108 (29-191) mm in study 1047; 166 (31-644) mm in study 1045; 255 (55-687) mm in study 013 (Hansson 2013 e84 Table 1). Two soluble-biomarker time-courses driven from the upstream Hansson 2013a fit: sKIT and sVEGFR-3.",
-    notes = "n_subjects = 303 reported in Hansson 2013 e84 Methods (`pooled four clinical studies, comprising a total of 303 patients with imatinib-resistant GIST`) and confirmed by the .lst header (`TOT. NO. OF INDIVIDUALS: 303`). The .lst also reports `TOT. NO. OF OBS RECS: 973` (tumor SLD observations only; FLAG=4 records). Detailed baseline demographics (age, weight, sex, race) at the cohort level are not in the trimmed paper text; populating those keys requires reading the original paper's untrimmed PDF or its supplement."
+    notes = "n_subjects = 303 reported in Hansson 2013 e84 Methods (`pooled four clinical studies, comprising a total of 303 patients with imatinib-resistant GIST`) and confirmed by the .lst header (`TOT. NO. OF INDIVIDUALS: 303`). The .lst also reports `TOT. NO. OF OBS RECS: 973` (tumor SLD observations only; FLAG=4 records). Detailed baseline demographics (age, weight, sex, race) at the cohort level are not in the available paper text; populating those keys requires reading the original paper's full PDF or its supplement."
   )
 
   ini({
@@ -144,27 +149,27 @@ Hansson_2013b_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # Tumor growth rate (paper Table 3: KG = 0.0118/week = 7.024e-5 /h).
-    lkg     <- log(0.0118 / 24 / 7); label("Tumor growth rate constant KG (1/h; paper Table 3 = 0.0118/week)")  # .lst TH 1 = 1.18E-02 /week
+    lkgrow     <- log(0.0118 / 24 / 7); label("Tumor growth rate constant KG; paper Table 3 = 0.0118/week (1/h)")  # .lst TH 1 = 1.18E-02 /week
     # sKIT-driven tumor shrinkage rate (paper Table 3: KsKIT = -0.00282/week
     # / AUC; the negative sign in the paper indicates effect direction. The
     # .mod stores the magnitude as a positive THETA(2) and inverts the sign
     # in the tumor ODE via `(-SKIT)` -- see model() block). Magnitude
     # 0.00282/week = 1.679e-5 /h.
-    lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude (1/h; paper Table 3 = 0.00282/week)") # .lst TH 2 = 2.82E-03 /week
+    lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude; paper Table 3 = 0.00282/week (1/h)") # .lst TH 2 = 2.82E-03 /week
     # Resistance / regrowth rate (paper Table 3: lambda = 0.0217/week =
     # 1.292e-4 /h).
-    llam    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA (1/h; paper Table 3 = 0.0217/week)") # .lst TH 3 = 2.17E-02 /week
+    llam    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA; paper Table 3 = 0.0217/week (1/h)") # .lst TH 3 = 2.17E-02 /week
     # Proportional residual error (paper Table 3: 12.5%); also the scale
     # multiplier on the IPP-style baseline-residual eta (`W1 = THETA(4)*OBASE`
     # in the .mod; see model() block).
-    propSd  <- 0.125; label("Proportional residual error on tumor SLD (fraction); also IPP baseline-residual scale (paper Table 3 = 12.5%)") # .lst TH 4 = 1.25E-01
+    propSd  <- 0.125; label("Proportional residual error on tumor SLD; also IPP baseline-residual scale (paper Table 3 = 12.5%) (fraction)") # .lst TH 4 = 1.25E-01
     # Exposure-driven shrinkage rate (paper Table 3: KDRUG = 0.0050/week per
     # AUC unit = 2.994e-5 /h per (mg*h/L)).
-    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG (1/h per (mg*h/L) AUC; paper Table 3 = 0.0050/week)") # .lst TH 5 = 5.03E-03 /week
+    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG; AUC; paper Table 3 = 0.0050/week (1/h/(mg*h/L))") # .lst TH 5 = 5.03E-03 /week
     # sVEGFR-3-driven tumor shrinkage rate (paper Table 3: KsVEGFR3 =
     # -0.0371/week; same effect-direction convention as KSKIT, encoded as
     # positive magnitude with sign-inversion in the tumor ODE).
-    lkv3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude (1/h; paper Table 3 = 0.0371/week)") # .lst TH 6 = 3.71E-02 /week
+    lkv3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude; paper Table 3 = 0.0371/week (1/h)") # .lst TH 6 = 3.71E-02 /week
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Output_real_TGI_GIST.lst FINAL OMEGA
@@ -181,7 +186,7 @@ Hansson_2013b_sunitinib <- function() {
     # around the observed TUMSZ with a residual std of `propSd * TUMSZ`
     # (the IPP construction of Dansirikul / Silber / Karlsson 2008).
     # ----------------------------------------------------------------------
-    etalkg    ~ 0.290           # .lst FINAL OMEGA(1,1) = 2.90E-01 (paper Table 3 IIV CV = 54%)
+    etalkgrow    ~ 0.290           # .lst FINAL OMEGA(1,1) = 2.90E-01 (paper Table 3 IIV CV = 54%)
     etalksk   ~ 5.91            # .lst FINAL OMEGA(2,2) = 5.91E+00 (paper Table 3 IIV CV = 243%)
     etalkdrug ~ 1.42            # .lst FINAL OMEGA(4,4) = 1.42E+00 (paper Table 3 IIV CV = 119%)
     etaibase  ~ fixed(1)        # .lst FINAL OMEGA(5,5) = 1.00E+00 FIX (IPP baseline-residual eta; std = 1)
@@ -193,7 +198,7 @@ Hansson_2013b_sunitinib <- function() {
     auc <- DOSE / CLI
 
     # 2. Individual structural parameters (lognormal IIV; paper Table 3).
-    kg     <- exp(lkg     + etalkg)
+    kgrow     <- exp(lkgrow     + etalkgrow)
     ksk    <- exp(lksk    + etalksk)
     lam    <- exp(llam)              # OMEGA(3) FIX 0 in source -- no IIV on lambda
     kdrug  <- exp(lkdrug  + etalkdrug)
@@ -261,7 +266,7 @@ Hansson_2013b_sunitinib <- function() {
     # that the parenthesised group is positive under drug, when biomarkers
     # have been suppressed) and the exp(-LAMBDA*t) attenuates the drug /
     # biomarker effects over time, capturing acquired resistance.
-    d/dt(tumor) <- kg * tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-lam * t) * tumor
+    d/dt(tumor) <- kgrow * tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-lam * t) * tumor
 
     # 7. Observation: tumor SLD with proportional residual error (paper
     #    Table 3: 12.5%; .mod $ERROR `Y = IPRED + IPRED*THETA(4)*EPS(1)`).

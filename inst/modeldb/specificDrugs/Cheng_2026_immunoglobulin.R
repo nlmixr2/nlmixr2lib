@@ -1,6 +1,12 @@
 Cheng_2026_immunoglobulin <- function() {
   description <- "Two-compartment population PK model for intravenous immunoglobulin (IVIG) replacement therapy in pediatric primary-immunodeficiency and secondary-antibody-deficiency patients (Cheng 2026)"
-  reference <- "Cheng IL, Huang ZH, Worth A, Booth C, Standing JF. Pharmacokinetic modelling of intravenous immunoglobulin in children with primary immunodeficiencies and secondary antibody deficiencies. Br J Clin Pharmacol. 2025;1-11. doi:10.1002/bcp.70420"
+  reference <- paste(
+    "Cheng IL, Huang ZH, Worth A, Booth C, Standing JF. Pharmacokinetic",
+    "modelling of intravenous immunoglobulin in children with primary",
+    "immunodeficiencies and secondary antibody deficiencies. Br J Clin",
+    "Pharmacol. 2026;92(6):1641-1651. doi:10.1002/bcp.70420.",
+    sep = " "
+  )
   vignette <- "Cheng_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
 
@@ -76,9 +82,9 @@ Cheng_2026_immunoglobulin <- function() {
     # Table 4. The SAD/PID ratio on CL (0.542) implies SAD CL is ~46% lower
     # than PID CL on the same allometric weight basis; the discussion text
     # describes this as "SAD clearance being half that of PID."
-    e_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL (CL_SAD / CL_PID)")          # Cheng 2026 Table 4
-    e_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG (CBAS_SAD / CBAS_PID)")  # Cheng 2026 Table 4
-    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas")     # Cheng 2026 Table 4
+    e_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL; CL_SAD / CL_PID (unitless)")          # Cheng 2026 Table 4
+    e_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
+    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas (unitless)")     # Cheng 2026 Table 4
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Cheng 2026 reports a "variance-covariance matrix" parameterisation but

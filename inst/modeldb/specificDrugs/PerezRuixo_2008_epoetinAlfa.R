@@ -170,7 +170,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     ltlag2  <- log(2.72);            label("Slower-pathway lag time tlag2 (h)")                   # Perez-Ruixo 2008 Table I prior mean
     lfdepot <- log(0.62);            label("Minimum absolute bioavailability F0 (fraction)")      # Perez-Ruixo 2008 Table I prior mean
     lrbase  <- log(13.9);            label("Baseline endogenous EPO concentration BSL (IU/L)")    # Perez-Ruixo 2008 Table I prior mean
-    logitffo <- logit(0.60);          label("Fast/slow absorption split fraction fr (logit scale)") # Perez-Ruixo 2008 Table I prior mean
+    logitffo <- logit(0.60);          label("Fast/slow absorption split fraction fr; logit scale (unitless)") # Perez-Ruixo 2008 Table I prior mean
 
     # PK structural parameters held fixed from Olsson-Gisleskog 2007
     # (Perez-Ruixo 2008 Table I footnote a). All six were fixed during
@@ -193,15 +193,15 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # variance is approximated here as log(CV^2 + 1) and the
     # approximation is documented in the vignette Errata.
     # =================================================================
-    etalka     ~ 0.1206  # log(0.36^2 + 1) = 0.1206; Table I prior CV(ka)    = 36%
-    etalcl     ~ 0.1029  # log(0.33^2 + 1) = 0.1029; Table I prior CV(CLI)   = 33%
-    etalvc     ~ 0.0913  # log(0.31^2 + 1) = 0.0913; Table I prior CV(V2)    = 31%
+    etalka     ~ log(1 + 0.36^2)  # Table I prior CV(ka)    = 36%
+    etalcl     ~ log(1 + 0.33^2)  # Table I prior CV(CLI)   = 33%
+    etalvc     ~ log(1 + 0.31^2)  # Table I prior CV(V2)    = 31%
     etalvmax   ~ 0.0808  # log(0.29^2 + 1) = 0.0808; Table I prior CV(Vmax)  = 29%
-    etald1     ~ 0.9398  # log(1.25^2 + 1) = 0.9398; Table I prior CV(D1)    = 125%
-    etaltlag2  ~ 0.2487  # log(0.53^2 + 1) = 0.2487; Table I prior CV(tlag2) = 53%
-    etalfdepot ~ 0.1147  # log(0.35^2 + 1) = 0.1147; Table I prior CV(F0)    = 35%
+    etald1     ~ log(1 + 1.25^2)  # Table I prior CV(D1)    = 125%
+    etaltlag2  ~ log(1 + 0.53^2)  # Table I prior CV(tlag2) = 53%
+    etalfdepot ~ log(1 + 0.35^2)  # Table I prior CV(F0)    = 35%
     etalrbase  ~ 0.0862  # log(0.30^2 + 1) = 0.0862; Table I prior CV(BSL)   = 30%
-    etalogitffo ~ 0.1854  # log(0.45^2 + 1) = 0.1854; Table I prior CV(fr)    = 45% (logit-domain approximation)
+    etalogitffo ~ log(1 + 0.45^2)  # Table I prior CV(fr)    = 45% (logit-domain approximation)
 
     # =================================================================
     # PD STRUCTURAL PARAMETERS (Perez-Ruixo 2008 Table II Model D,
@@ -214,9 +214,9 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Np = NR = 10 age compartments and M = 5 signal-transduction
     # transit compartments are fixed structural choices (Methods).
     # =================================================================
-    lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0 (% reticulocytes)")        # Table II Model D, Original dataset
+    lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0; % reticulocytes (%)")        # Table II Model D, Original dataset
     ltr   <- log(62.2);   label("Mean lifespan of circulating reticulocytes TR (h)")              # Table II Model D, Original dataset
-    ltp   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
+    lt_precursor_lifespan   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
     lsc50 <- log(7.61);   label("EPO concentration for 50% of max progenitor production SC50 (IU/L)")  # Table II Model D, Original dataset
     lec50 <- log(56.3);   label("EPO concentration for 50% of max signal EC50 (IU/L)")            # Table II Model D, Original dataset
     ltau  <- log(4.89);   label("Signal transduction transit time tau (h)")                       # Table II Model D, Original dataset
@@ -231,10 +231,10 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Methods 'The stimulation of kin was described as in model A as
     # well as equations for P1, ..., PNp.').
     # =================================================================
-    etalret0 ~ 0.0386  # log(0.198^2 + 1) = 0.0386; Table II Model D, IIV(RET0) = 19.8%
-    etaltr   ~ 0.1224  # log(0.362^2 + 1) = 0.1224; Table II Model D, IIV(TR)   = 36.2%
-    etaltp   ~ 0.0723  # log(0.274^2 + 1) = 0.0723; Table II Model D, IIV(Tp)   = 27.4%
-    etalsc50 ~ 0.7634  # log(1.07^2 + 1)  = 0.7634; Table II Model D, IIV(SC50) = 107%
+    etalret0 ~ log(1 + 0.198^2)  # Table II Model D, IIV(RET0) = 19.8%
+    etaltr   ~ log(1 + 0.362^2)  # Table II Model D, IIV(TR)   = 36.2%
+    etalt_precursor_lifespan   ~ log(1 + 0.274^2)  # Table II Model D, IIV(Tp)   = 27.4%
+    etalsc50 ~ log(1 + 1.07^2)  # Table II Model D, IIV(SC50) = 107%
 
     # =================================================================
     # RESIDUAL ERROR
@@ -246,13 +246,12 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # consistent with the reported number; the proportional reading is
     # used here, documented in the vignette Errata).
     # PK residual: NOT reported in Perez-Ruixo 2008. The PK residual
-    # lives in Olsson-Gisleskog 2007 (the upstream popPK paper, not on
-    # disk for this extraction). Encoded as fixed(0) per the task hard
-    # constraint ("If a needed value is unreported, encode fixed(0) +
-    # an erratum rather than a class-typical placeholder"); documented
-    # in the vignette Errata.
+    # lives in Olsson-Gisleskog 2007 (the upstream popPK paper, which was
+    # not available when this model was built). Encoded as fixed(0) per the
+    # standing policy for unreported values (fixed(0) plus an erratum rather
+    # than a class-typical placeholder); documented in the vignette Errata.
     # =================================================================
-    propSd     <- fixed(0); label("Proportional residual error on Cc (placeholder; not reported in Perez-Ruixo 2008)")
+    propSd     <- fixed(0); label("Proportional residual error on Cc; placeholder; not reported in Perez-Ruixo 2008 (fraction)")
     propSd_RET <- 0.631;    label("Proportional residual error on RET (fraction)")  # Table II Model D, sigma = 63.1%
   })
 
@@ -279,7 +278,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
 
     ret0 <- exp(lret0 + etalret0)
     tr   <- exp(ltr   + etaltr)
-    tp   <- exp(ltp   + etaltp)
+    t_precursor_lifespan   <- exp(lt_precursor_lifespan   + etalt_precursor_lifespan)
     sc50 <- exp(lsc50 + etalsc50)
     ec50 <- exp(lec50)
     tau  <- exp(ltau)
@@ -313,7 +312,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     sig0 <- bsl / (ec50 + bsl)
 
     # Per-compartment first-order transfer rates.
-    k_p      <- np / tp           # precursor age transfer (h^-1)
+    k_p      <- np / t_precursor_lifespan           # precursor age transfer (h^-1)
     k_r      <- nr / tr           # baseline reticulocyte age transfer (h^-1)
     rate_sig <- 1 / tau           # signal transit rate (h^-1)
 
@@ -445,16 +444,16 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     transit4(0) <- sig0
     transit5(0) <- sig0
 
-    precursor1(0)  <- (tp / np) * (ret0 / tr)
-    precursor2(0)  <- (tp / np) * (ret0 / tr)
-    precursor3(0)  <- (tp / np) * (ret0 / tr)
-    precursor4(0)  <- (tp / np) * (ret0 / tr)
-    precursor5(0)  <- (tp / np) * (ret0 / tr)
-    precursor6(0)  <- (tp / np) * (ret0 / tr)
-    precursor7(0)  <- (tp / np) * (ret0 / tr)
-    precursor8(0)  <- (tp / np) * (ret0 / tr)
-    precursor9(0)  <- (tp / np) * (ret0 / tr)
-    precursor10(0) <- (tp / np) * (ret0 / tr)
+    precursor1(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor2(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor3(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor4(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor5(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor6(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor7(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor8(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor9(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor10(0) <- (t_precursor_lifespan / np) * (ret0 / tr)
 
     retic1(0)  <- ret0 / nr
     retic2(0)  <- ret0 / nr

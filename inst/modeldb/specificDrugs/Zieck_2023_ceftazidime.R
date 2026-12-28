@@ -138,7 +138,7 @@ Zieck_2023_ceftazidime <- function() {
     # File S1 $THETA(4) is commented as an estimated (not fixed) exponent;
     # $THETA(6) is commented as the concomitant-antibiotic (AB) effect.
     e_crcl_cl       <- 0.75; label("Power exponent on (CRCL / 76.85 mL/min/1.73 m^2) for CL (unitless)")                          # Table 3 Final Model eGFR (CKD-EPI) on CL = 0.75 (RSE 13.9%, bootstrap 0.74, 95% CI 0.56-0.93); File S1 $THETA(4)
-    e_conmed_abx_cl <- 1.56; label("Multiplicative factor on CL for concomitant other-antibiotic use (CONMED_ABX = 1, unitless)")  # Table 3 Final Model concomitant antibiotic use on CL = 1.56 (RSE 12.4%, bootstrap 1.57, 95% CI 1.20-1.94); File S1 $THETA(6)
+    e_conmed_abx_cl <- 1.56; label("Multiplicative factor on CL for concomitant other-antibiotic use; CONMED_ABX = 1 (unitless)")  # Table 3 Final Model concomitant antibiotic use on CL = 1.56 (RSE 12.4%, bootstrap 1.57, 95% CI 1.20-1.94); File S1 $THETA(6)
 
     # ===== IIV (exponential / log-normal on CL and V) =====================
     # File S1: CL = TVCL * EXP(ETA(1)); V = THETA(5) * EXP(ETA(2)).
@@ -151,8 +151,8 @@ Zieck_2023_ceftazidime <- function() {
     # initial estimates, and this block also carries a leftover editing
     # comment. By contrast $OMEGA(1) = 0.0936 for CL reproduces Table 3
     # exactly, so it is used verbatim (one more significant digit than the
-    # rounded table value). Operator-confirmed: sidecar oare_PMC10044023
-    # request-001 q2. See the vignette Errata.
+    # rounded table value). The maintainers confirmed this choice; see the
+    # vignette Errata.
     etalcl ~ 0.0936  # File S1 $OMEGA(1) = 0.0936 -> CV = sqrt(exp(0.0936) - 1) = 31.3%, matching Table 3 Final Model IIV CL 31.3% CV (RSE 29.6%, shrinkage 7%)
     etalvc ~ 0.1498  # Table 3 Final Model IIV V = 40.2% CV (RSE 61.8%, shrinkage 18%) -> omega^2 = log(1 + 0.402^2) = 0.1498
 

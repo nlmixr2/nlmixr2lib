@@ -31,7 +31,6 @@ Hempel_2003_daunorubicin_liposomal <- function() {
       description = "Total body weight at the time of the dose. Enters as a linear (proportional) scalar on both CL and V: CL_ind = theta_CL * WT and V_ind = theta_V * WT (i.e., allometric exponent fixed to 1, no reference-weight normalisation -- the published typical-value parameters are reported per kg).",
       units = "kg",
       type = "continuous",
-      reference_category = "n/a -- linear scaling with no reference weight; the paper's typical-value CL = 6.41 mL/h/kg and V = 65.4 mL/kg multiply by the individual's weight directly.",
       notes = paste(
         "Hempel 2003 Methods: 'total body weight was used throughout';",
         "cohort range 14-76.5 kg, median 48.8 kg (Table 1). The source",
@@ -44,7 +43,8 @@ Hempel_2003_daunorubicin_liposomal <- function() {
         "omit IOV when no operational OCC mapping exists. Downstream",
         "users who want IOV can add an OCC indicator and a per-occasion",
         "eta in rxode2; see the validation vignette Assumptions and",
-        "deviations section."
+        "deviations section.",
+        "Reference: n/a -- linear scaling with no reference weight; the paper's typical-value CL = 6.41 mL/h/kg and V = 65.4 mL/kg multiply by the individual's weight directly."
       ),
       source_name = "WT"
     )
@@ -93,10 +93,10 @@ Hempel_2003_daunorubicin_liposomal <- function() {
     lvc <- log(0.0654)   ; label("Volume of distribution per kg body weight (L/kg)")    # Table 2 model 15: V  = 65.4 mL/kg  = 0.0654  L/kg; abstract value identical
 
     # Inter-individual variability (lognormal; omega^2 = log(1 + CV^2)).
-    # IIV on CL = 51% CV -> log(1 + 0.51^2) = 0.23133
-    # IIV on V  = 27% CV -> log(1 + 0.27^2) = 0.07033
-    etalcl ~ 0.23133   # Table 2 model 15: omega_CL 51 percent CV; abstract +/- 0.5 51 percent
-    etalvc ~ 0.07033   # Table 2 model 15: omega_V  27 percent CV; abstract +/- 0.5 27 percent
+    # IIV on CL = 51% CV -> log(1 + 0.51^2) = 0.23119
+    # IIV on V  = 27% CV -> log(1 + 0.27^2) = 0.07037
+    etalcl ~ log(1 + 0.51^2)  # Table 2 model 15: omega_CL 51 percent CV; abstract +/- 0.5 51 percent
+    etalvc ~ log(1 + 0.27^2)  # Table 2 model 15: omega_V  27 percent CV; abstract +/- 0.5 27 percent
 
     # Inter-occasion variability (IOV) on CL was estimated at 16.7% CV in
     # the final model (Table 2 model 15; Results paragraph "The

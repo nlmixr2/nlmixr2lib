@@ -24,10 +24,14 @@ Kloprogge_2018_lumefantrine <- function() {
     sep = " "
   )
   reference <- paste(
-    "Kloprogge F, Workman L, Borrmann S, Tekete M, Lefevre G, Hamed K,",
-    "et al. (2018). Artemether-lumefantrine dosing for malaria treatment",
-    "in young children and pregnant women: A pharmacokinetic-",
-    "pharmacodynamic meta-analysis. PLOS Medicine 15(6):e1002579.",
+    "Kloprogge F, Workman L, Borrmann S, Tekete M, Lefevre G, Hamed K, Piola",
+    "P, Ursing J, Kofoed PE, Martensson A, Ngasala B, Bjorkman A, Ashton M,",
+    "Friberg Hietala S, Aweeka F, Parikh S, Mwai L, Davis TME, Karunajeewa H,",
+    "Salman S, Checchi F, Fogg C, Newton PN, Mayxay M, Deloron P, Faucher JF,",
+    "Nosten F, Ashley EA, McGready R, van Vugt M, et al.",
+    "Artemether-lumefantrine dosing for malaria treatment in young children",
+    "and pregnant women: A pharmacokinetic-pharmacodynamic meta-analysis. PLoS",
+    "Med. 2018;15(6):e1002579.",
     "doi:10.1371/journal.pmed.1002579.",
     sep = " "
   )
@@ -217,11 +221,11 @@ Kloprogge_2018_lumefantrine <- function() {
     # nlmixr2 internal scale. Population estimates are centered on a
     # non-pregnant 42-kg patient with admission parasitaemia of 15,800
     # parasites/uL (Table 2 footnote).
-    lka  <- log(0.0386) ; label("Absorption rate constant ka (1/h, non-pregnant)")               # Kloprogge 2018 Table 2: ka     = 0.0386 (RSE 2.72%; 95% CI 0.0368-0.0410)
-    lcl  <- log(1.35)   ; label("Apparent elimination clearance CL/F (L/h, typical 42-kg)")        # Kloprogge 2018 Table 2: CL/F   = 1.35   (RSE 29.7%; 95% CI 0.538-2.19)
-    lvc  <- log(11.2)   ; label("Apparent central volume of distribution Vc/F (L, typical 42-kg)") # Kloprogge 2018 Table 2: Vc/F   = 11.2   (RSE 30.3%; 95% CI 4.65-18.8)
-    lq   <- log(0.344)  ; label("Apparent intercompartmental clearance Q/F (L/h, typical 42-kg)")  # Kloprogge 2018 Table 2: Q/F    = 0.344  (RSE 29.8%; 95% CI 0.137-0.566)
-    lvp  <- log(59.0)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical 42-kg)") # Kloprogge 2018 Table 2: Vp/F = 59.0   (RSE 29.7%; 95% CI 23.6-96.4)
+    lka  <- log(0.0386) ; label("Absorption rate constant ka; non-pregnant (1/h)")               # Kloprogge 2018 Table 2: ka     = 0.0386 (RSE 2.72%; 95% CI 0.0368-0.0410)
+    lcl  <- log(1.35)   ; label("Apparent elimination clearance CL/F; typical 42-kg (L/h)")        # Kloprogge 2018 Table 2: CL/F   = 1.35   (RSE 29.7%; 95% CI 0.538-2.19)
+    lvc  <- log(11.2)   ; label("Apparent central volume of distribution Vc/F; typical 42-kg (L)") # Kloprogge 2018 Table 2: Vc/F   = 11.2   (RSE 30.3%; 95% CI 4.65-18.8)
+    lq   <- log(0.344)  ; label("Apparent intercompartmental clearance Q/F; typical 42-kg (L/h)")  # Kloprogge 2018 Table 2: Q/F    = 0.344  (RSE 29.8%; 95% CI 0.137-0.566)
+    lvp  <- log(59.0)   ; label("Apparent peripheral volume of distribution Vp/F; typical 42-kg (L)") # Kloprogge 2018 Table 2: Vp/F = 59.0   (RSE 29.7%; 95% CI 23.6-96.4)
 
     # Relative bioavailability anchored at 1 (structural, fixed by the
     # source paper; Table 2 reports F as '1 (fixed)'). All variability
@@ -260,7 +264,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # effect: ka = theta(n) * (1 + theta_pregnancy)' with
     # theta_pregnancy = +0.352, so ka in second-/third-trimester
     # pregnant women is 35.2% higher than in non-pregnant patients.
-    e_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
+    e_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352 (unitless)") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
 
     # Parasitaemia exponential effect on F. Results text 'Disease- and
     # dosage-related covariate model':
@@ -274,17 +278,17 @@ Kloprogge_2018_lumefantrine <- function() {
     # model() (see model() block). See vignette Errata regarding the
     # paper's 'natural logarithm' wording -- the 4.2 centering value
     # numerically requires log10, not natural log (ln(15,800) = 9.67).
-    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F (per log10 parasites/uL, centered at 4.2)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
+    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; per log10 parasites/uL, centered at 4.2 (unitless)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
 
     # IIV. Kloprogge 2018 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal log-normal variances are
     # recovered by omega^2 = log((CV/100)^2 + 1). Only Vc/F and F carry
     # IIV in the source model; the other structural parameters (ka, CL,
     # Q, Vp) have dashes in the IIV columns of Table 2.
-    #   Vc CV 144%  -> log(1.44^2 + 1)  = 1.12286
-    #   F  CV 70.3% -> log(0.703^2 + 1) = 0.40158
-    etalvc     ~ 1.12286  # Kloprogge 2018 Table 2: BSV on Vc/F = 144% CV (RSE 10.8%; 95% CI 115-165)
-    etalfdepot ~ 0.40158  # Kloprogge 2018 Table 2: BSV on F   = 70.3% CV (RSE 5.95%; 95% CI 65.3-75.3). Box-Cox shape parameter -0.343 NOT applied here -- see model description and vignette Errata.
+    #   Vc CV 144%  -> log(1.44^2 + 1)  = 1.12285
+    #   F  CV 70.3% -> log(0.703^2 + 1) = 0.40160
+    etalvc     ~ log(1 + 1.44^2)  # Kloprogge 2018 Table 2: BSV on Vc/F = 144% CV (RSE 10.8%; 95% CI 115-165)
+    etalfdepot ~ log(1 + 0.703^2)  # Kloprogge 2018 Table 2: BSV on F   = 70.3% CV (RSE 5.95%; 95% CI 65.3-75.3). Box-Cox shape parameter -0.343 NOT applied here -- see model description and vignette Errata.
 
     # Residual error. Kloprogge 2018 modelled the natural logarithm of
     # the lumefantrine plasma concentration with an additive error on
@@ -293,7 +297,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # variability was described using an additive error model on
     # logarithmic data'). Table 2 reports the additive log-scale SD as
     # sigma = 0.323; encoded here as propSd.
-    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
+    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
   })
 
   model({

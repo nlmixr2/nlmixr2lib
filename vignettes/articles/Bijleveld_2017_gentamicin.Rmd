@@ -70,8 +70,8 @@ below collects them in one place for review.
 | `e_wt_vc_vp` (allometric exp on Vc, Vp) | 1    (fixed) | Bijleveld 2017 Table 3 footnotes c, e |
 | `e_page_cl`  (PMA/225 d power on CL)    | 1.89 (theta_ClPMA) | Bijleveld 2017 Table 3, Final Model column |
 | IIV CL (omega^2 = log(1 + 0.331^2))     | 0.10396 (33.1% CV) | Bijleveld 2017 Table 3, IIV CL |
-| IIV Vc (omega^2 = log(1 + 0.244^2))     | 0.05784 (24.4% CV) | Bijleveld 2017 Table 3, IIV Vc |
-| Cor(IIV CL, IIV Vc) -> covariance       | 0.08 * sqrt(0.10396 * 0.05784) = 0.006204 | Bijleveld 2017 Results, "Pharmacokinetic model" paragraph |
+| IIV Vc (omega^2 = log(1 + 0.244^2))     | 0.05783 (24.4% CV) | Bijleveld 2017 Table 3, IIV Vc |
+| Cor(IIV CL, IIV Vc) -> covariance       | 0.08 * sqrt(0.10396 * 0.05783) = 0.006203 | Bijleveld 2017 Results, "Pharmacokinetic model" paragraph |
 | `expSd` (lognormal residual SD)         | 0.43 | Bijleveld 2017 Table 3, Additive error (residual variability of log-transformed data) |
 | Two-compartment IV PK ODE structure     | n/a | Bijleveld 2017 Results, "Pharmacokinetic model" (allometric 2-compartment) |
 | Log-additive (LTBS) -> lnorm residual   | n/a | Bijleveld 2017 Results, "Pharmacokinetic model"; residual variability described on log-transformed data |
@@ -89,8 +89,8 @@ age is supplied at every observation row so it advances correctly over
 the 7-day simulation window (the paper computes PMA as the sum of GA
 days and PNA days, and CL scales with PMA via the power exponent 1.89).
 
-The paper used 1,000 patients per arm; the vignette uses 300 to stay
-inside the pkgdown build time budget while keeping Monte Carlo noise
+The paper used 1,000 patients per arm; the vignette uses 300 to keep
+the render time short while keeping Monte Carlo noise
 below ~3 percentage points on each target-attainment statistic. The
 canonical covariate names in the model are `WT` (kg) and `PAGE`
 (postmenstrual age in months); the cohort table below applies the

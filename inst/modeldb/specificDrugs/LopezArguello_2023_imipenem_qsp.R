@@ -15,6 +15,28 @@ LopezArguello_2023_imipenem_qsp <- function() {
     "npbp56",
     "nperi"
   )
+  paper_specific_parameters <- c(
+    "fini_1a",
+    "fini_1b",
+    "fini_2",
+    "fini_3",
+    "fini_4",
+    "fini_5",
+    "n_pbp1a_0",
+    "n_pbp1b_0",
+    "n_pbp2_0",
+    "n_pbp3_0",
+    "n_pbp4_0",
+    "n_pbp56_0",
+    "n_peri_lysed",
+    "noise_1a",
+    "noise_1b",
+    "noise_2",
+    "noise_3",
+    "noise_4",
+    "noise_5",
+    "rate_influx_scaled"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -41,12 +63,11 @@ LopezArguello_2023_imipenem_qsp <- function() {
       notes = "When CELLS_INTACT = 1 the periplasm starts empty and fills at Rate_Influx/access; when CELLS_INTACT = 0 the influx term is zero and the periplasm is initialised to n_peri_lysed molecules per cell. Both assays were fit simultaneously.",
       source_name = "INTACT"
     ),
-    CONC_IPM_MGL = list(
+    CONC_IMIPENEM_MGL = list(
       description = "Static extracellular imipenem concentration applied in the PBP-binding assay. Scales the rate of net influx and PBP access (Eq 1: Rate_Influx/access = Rate_Influx/access,scaled x C_drug).",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- studied at 2 mg/L (2x the MIC of 1 mg/L)",
-      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events).",
+      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events). Reference: n/a -- studied at 2 mg/L (2x the MIC of 1 mg/L).",
       source_name = "C_drug"
     )
   )
@@ -66,7 +87,7 @@ LopezArguello_2023_imipenem_qsp <- function() {
         "Imipenem was the backbone drug of all five datasets and Table S1 reports a single set of",
         "imipenem acylation rate constants; dataset 1 was selected here for the nuisance",
         "parameters, which the paper does not attribute to a particular dataset for imipenem",
-        "(operator decision, task oare_PMC10269149 sidecar request-001 q2, answer A)."
+        "(the maintainers' decision)."
       ),
       "The total number of PBP molecules per cell (1,731) was borrowed from published Escherichia coli data and split across the six PBPs using the P. aeruginosa relative band intensities (Materials and Methods, Mass balance equations; Table S3)."
     )
@@ -74,24 +95,24 @@ LopezArguello_2023_imipenem_qsp <- function() {
 
   ini({
     # --- Rate of net influx and PBP access (Eq 1; intact-cell assay only) ---
-    rate_influx_scaled <- 74.5; label("Scaled rate of net influx and PBP access (drug molecules/min per mg/L)") # Table 1, imipenem: 74.5 (SE 29.0%)
-    # The studied extracellular concentration enters as the CONC_IPM_MGL covariate
+    rate_influx_scaled <- 74.5; label("Scaled rate of net influx and PBP access (molecules/min/(mg/L))") # Table 1, imipenem: 74.5 (SE 29.0%)
+    # The studied extracellular concentration enters as the CONC_IMIPENEM_MGL covariate
     # (Table 1: imipenem studied at 2 mg/L = 2x the MIC of 1 mg/L).
 
     # --- Second-order acylation rate constants (Table S1; units 1e-3 /min) ---
     # Fig. S8 lines 75-80 divide each tabulated value by 1000 to get 1/min.
-    k2_1a <- 2210;      label("Second-order acylation rate constant, PBP1a (1e-3 /min)") # Table S1, imipenem PBP1a: 2210
-    k2_1b <- 1710;      label("Second-order acylation rate constant, PBP1b (1e-3 /min)") # Table S1, imipenem PBP1b: 1710
-    k2_2 <- fixed(500); label("Second-order acylation rate constant, PBP2 (1e-3 /min)") # Table S1, imipenem PBP2: 500, footnote a (fixed after sensitivity analyses of the highest-affinity target)
-    k2_3 <- 990;        label("Second-order acylation rate constant, PBP3 (1e-3 /min)") # Table S1, imipenem PBP3: 990
-    k2_4 <- 189;        label("Second-order acylation rate constant, PBP4 (1e-3 /min)") # Table S1, imipenem PBP4: 189
-    k2_5 <- 335;        label("Second-order acylation rate constant, PBP5/6 (1e-3 /min)") # Table S1, imipenem PBP5/6: 335
+    k2_1a <- 2210;      label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, imipenem PBP1a: 2210
+    k2_1b <- 1710;      label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, imipenem PBP1b: 1710
+    k2_2 <- fixed(500); label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, imipenem PBP2: 500, footnote a (fixed after sensitivity analyses of the highest-affinity target)
+    k2_3 <- 990;        label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, imipenem PBP3: 990
+    k2_4 <- 189;        label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, imipenem PBP4: 189
+    k2_5 <- 335;        label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, imipenem PBP5/6: 335
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
-    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
+    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules at time 0, lysed-cell assay (molecules/cell)") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
 
     # --- Michaelis-Menten constant, common to all six PBPs ---
-    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (drug molecules per cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
+    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (molecules/cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
 
     # --- Nominal PBP expression: 1,731 molecules/cell split by relative band intensity ---
     n_pbp1a_0 <- fixed(153);  label("Nominal PBP1a expression (molecules/cell)") # Materials and Methods, Mass balance equations: 153 molecules for PBP1a (8.8% of all PBPs)
@@ -138,7 +159,7 @@ LopezArguello_2023_imipenem_qsp <- function() {
     #    term is present only in the intact-cell assay; in lysed cells the outer
     #    membrane is absent and the periplasmic pool is instead initialised to a
     #    vast excess of drug molecules.
-    rate_influx <- CELLS_INTACT * rate_influx_scaled * CONC_IPM_MGL
+    rate_influx <- CELLS_INTACT * rate_influx_scaled * CONC_IMIPENEM_MGL
 
     # 2. Table S1 tabulates the acylation rate constants in 1e-3 /min; Fig. S8
     #    lines 75-80 rescale them to 1/min.

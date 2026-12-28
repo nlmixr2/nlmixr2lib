@@ -77,7 +77,7 @@ table below collects them.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lr1` (R1, zero-order oral input rate) | 9.33 mg/h (fixed) | Table 1, row "R1: infusion rate of oral dose into depot compartment (mg/h)" |
+| `lr_depot` (R1, zero-order oral input rate) | 9.33 mg/h (fixed) | Table 1, row "R1: infusion rate of oral dose into depot compartment (mg/h)" |
 | `lka_oral` | 0.540 /h (fixed) | Table 1, row "Ka: oral first-order absorption rate (1/h)" |
 | `lka_im` | 0.000904 /h (%RSE 5.3) | Table 1, row "IM Ka: AOM first-order absorption rate (1/h)" |
 | `e_bmi_ka_im` | -0.975 (%RSE 11.5) | Table 1, row "IM Ka: power for (BMI/28)" |
@@ -96,8 +96,8 @@ table below collects them.
 | `etalvc` | 124.50 %CV (%RSE 15.2) | Table 1, IIV column, Vc/F row |
 | `etalka_oral` | 65.88 %CV (fixed) | Table 1, IIV column, oral Ka row |
 | `etalka_im` | 55.59 %CV (%RSE 8.2) | Table 1, IIV column, IM Ka row |
-| `propSdPhase1` | 24.23 %CV (%RSE 8.4) | Table 1, row "Phase 1 RV (%CV)" |
-| `propSdPhase3` | 28.11 %CV (%RSE 4.7) | Table 1, row "Phase 3 RV (%CV)" |
+| `propSd_Cc_phase1` | 24.23 %CV (%RSE 8.4) | Table 1, row "Phase 1 RV (%CV)" |
+| `propSd_Cc_phase3` | 28.11 %CV (%RSE 4.7) | Table 1, row "Phase 3 RV (%CV)" |
 | AOM Ka covariate equation | `0.000904 * (BMI/28)^-0.975 * (1 + 0.346 * Male)` | Table 1 footnote, "Related equations" |
 | CL/F covariate equation | `(3.71 * EM + 1.88 * PM) * (1 - 0.511 * CYP2D6) * (1 - 0.237 * CYP3A4)` | Table 1 footnote, "Related equations" |
 | Three-compartment linear disposition | n/a | Results, "Base Model Development" and "Final PopPK Model" |
@@ -138,7 +138,8 @@ paper's own AOM Ka equation is centred on -- and a geometric CV of 22%. The
 paper states only that the virtual BMI values were "log-normally distributed on
 the basis of sex to be similar to the phase 3 population" and reports the
 observed range (15-61 kg/m^2); the per-sex distribution parameters are in the
-supplement, which is not on disk. See Assumptions and deviations.
+supplement, which was not available when this model was built. See Assumptions
+and deviations.
 
 ```{r cohort}
 # `set.seed()` seeds R's RNG only. rxode2's own simulation RNG is partitioned
@@ -591,14 +592,14 @@ stopifnot(
 
 # Assumptions and deviations
 
-- **Supplement not on disk.** Wang 2022 Tables S1-S4, Figures S1-S3 and
-  Appendices S1-S2 were not available for this extraction. Nothing needed for
-  either model is in them: Table 1 gives every final popPK estimate and both
-  covariate equations, and Table 2 gives both survival parameters. Table S4
-  holds the *base* model (before the phase 3 data were added), which the final
-  model supersedes; Tables S2/S3 hold per-study covariate summaries, which is
-  why the `population` metadata reports the demographic ranges only where the
-  main text states them.
+- **Supplement not available.** Wang 2022 Tables S1-S4, Figures S1-S3 and
+  Appendices S1-S2 were not available when this model was built. Nothing
+  needed for either model is in them: Table 1 gives every final popPK estimate
+  and both covariate equations, and Table 2 gives both survival parameters.
+  Table S4 holds the *base* model (before the phase 3 data were added), which
+  the final model supersedes; Tables S2/S3 hold per-study covariate summaries,
+  which is why the `population` metadata reports the demographic ranges only
+  where the main text states them.
 
 - **Virtual-cohort BMI distribution.** Log-normal, median 28 kg/m^2, geometric
   CV 22%. The paper's own virtual population used sex-specific log-normal BMI

@@ -1,8 +1,15 @@
 Proctor_2026_durvalumab_pbpk <- function() {
   description <- "PBPK / QSP (whole-body two-pore, 15 organs, 219 ODE states). Durvalumab (anti-PD-L1) with cachexia-driven time-dependent clearance, jointly describing endogenous albumin, endogenous IgG and the dosed antibody through a shared, competable FcRn recycling pathway. The endosomal degradation rate constant of FcRn-unbound protein decays exponentially over time, reproducing the ~12% fall in durvalumab clearance seen in cancer patients whose cachexia improves on treatment. Extends the Liu 2024 translational two-pore PBPK model; only the three parameters of the kdeg(t) decay were fitted, to longitudinal serum albumin (no clinical PK was used in the fit)."
-  reference <- "Proctor JR, Wong H. Albumin Levels Are Predictive of Cachexia-Induced Time-Dependent Clearance of Therapeutic Antibodies: A Physiologically Based Pharmacokinetic Model of Durvalumab. CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70185. doi:10.1002/psp4.70185"
+  reference <- paste(
+    "Proctor JR, Wong H. Albumin Levels Are Predictive of Cachexia-Induced",
+    "Time-Dependent Clearance of Therapeutic Antibodies: A Physiologically",
+    "Based Pharmacokinetic Model of Durvalumab. CPT Pharmacometrics Syst",
+    "Pharmacol. 2026;15(2):e70185. doi:10.1002/psp4.70185.",
+    sep = " "
+  )
   vignette <- "Proctor_2026_durvalumab_cachexia"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- "plasma"
 
   # Structural equations are Appendix S1 Eq S1-S30; every physiological constant
   # and initial condition below is transcribed from the complete SimBiology model
@@ -13,6 +20,8 @@ Proctor_2026_durvalumab_pbpk <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE: every state below was checked against the
   # Appendix S3 Species sheet, which names each species and its compartment scope.
+  paper_specific_parameters <- c("lclup")
+
   compartmentData <- list(
     vp_lung = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),
     vp_heart = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),

@@ -1,6 +1,12 @@
 FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
   description <- "In vitro (SKBR3 cell line). Mechanistic ODE model of trastuzumab-induced HER2 receptor internalization with two cell-membrane phenotypes (ruffled vs flat); Model B of Fehling-Kaschek 2019, no recycling or degradation."
-  reference <- "Fehling-Kaschek M, Peckys DB, Kaschek D, Timmer J, de Jonge N. Mathematical modeling of drug-induced receptor internalization in the HER2-positive SKBR3 breast cancer cell-line. Sci Rep. 2019 Sep 5;9(1):12709. doi:10.1038/s41598-019-49019-x. PMID: 31488874; PMCID: PMC6728336."
+  reference <- paste(
+    "Fehling-Kaschek M, Peckys DB, Kaschek D, Timmer J, de Jonge N.",
+    "Mathematical modeling of drug-induced receptor internalization in the",
+    "HER2-positive SKBR3 breast cancer cell-line. Sci Rep. 2019;9(1):12709.",
+    "doi:10.1038/s41598-019-49019-x. PMID: 31481718; PMCID: PMC6722142.",
+    sep = " "
+  )
   vignette <- "FehlingKaschek_2019_trastuzumab_skbr3"
   paper_specific_compartments <- c(
     "nm_r",
@@ -20,6 +26,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     "nia_f",
     "nita_f"
   )
+  paper_specific_parameters <- c("kdiss")
 
   units <- list(
     time = "min",
@@ -149,25 +156,25 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
   ini({
     # Mechanistic rate constants. All times are minutes. Values are Model B
     # final estimates from Table 3 (right column).
-    kact_R_T0 <- 0.4;          label("Effective trastuzumab activation rate on ruffled membrane (kact_R * T0, 1/min)")  # Table 3 Model B
-    kact_F_T0 <- fixed(0.41);  label("Effective trastuzumab activation rate on flat membrane (kact_F * T0, 1/min); paper holds equal to kact_R per footnote *") # Table 3 Model B footnote *
+    kact_R_T0 <- 0.4;          label("Effective trastuzumab activation rate on ruffled membrane; kact_R * T0 (1/min)")  # Table 3 Model B
+    kact_F_T0 <- fixed(0.41);  label("Effective trastuzumab activation rate on flat membrane; kact_F * T0; paper holds equal to kact_R per footnote * (1/min)") # Table 3 Model B footnote *
     kdiss     <- 0.05;         label("Trastuzumab dissociation rate (1/min)")              # Table 3 Model B (5.0e-2 /min)
-    kon_A0    <- fixed(1.0);   label("Effective Affibody association rate (kon * A0, 1/min); non-identifiable in Model B, Model A value per footnote **") # Table 3 Model B footnote **
+    kon_a0    <- fixed(1.0);   label("Effective Affibody association rate; kon * A0; non-identifiable in Model B, Model A value per footnote ** (1/min)") # Table 3 Model B footnote **
     koff      <- 6.8e-4;       label("Affibody dissociation rate (1/min)")                  # Table 3 Model B (6.8e-4 /min)
-    kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane (kint_RT, 1/min); only lower bound identifiable") # Table 3 Model B
+    kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
     kint_F_T  <- 0.0126;       label("Internalization rate of trastuzumab-bound HER2 on flat membrane (1/min)") # Table 3 Model B
-    nf0       <- 0.62;         label("Initial fraction of receptors in flat membrane regions (NF(0), unitless)") # Table 3 Model B
-    sc        <- 535;          label("Observation scaling factor sc (arbitrary QD-fluorescence units per fractional receptor)") # Table 3 Model B
+    nf0       <- 0.62;         label("Initial fraction of receptors in flat membrane regions; NF(0) (unitless)") # Table 3 Model B
+    scale_fluorescence        <- 535;          label("Observation scaling factor sc; arbitrary QD-fluorescence units per fractional receptor (unitless)") # Table 3 Model B
 
     # Experimental-design switches: when the drug and Affibody bath are
     # available. Encoded as fixed values that the user overrides per
     # simulation via rxSolve(params = ...). Default is the standard 60 min
     # trastuzumab incubation with a 10 min Affibody pre-incubation
     # (Methods: Trastuzumab incubation and labeling of HER2).
-    drug_start_min  <- fixed(0);    label("Time trastuzumab bath turns on (min); user-overridable")
-    drug_stop_min   <- fixed(60);   label("Time trastuzumab bath turns off (min); user-overridable")
-    affib_start_min <- fixed(-10);  label("Time Affibody bath turns on (min); user-overridable. Negative value implements the 10 min pre-incubation described in Methods.")
-    affib_stop_min  <- fixed(1e6);  label("Time Affibody bath turns off (min); user-overridable. Default value keeps Affibody present indefinitely (no washout).")
+    drug_start_min  <- fixed(0);    label("Time trastuzumab bath turns on; user-overridable (min)")
+    drug_stop_min   <- fixed(60);   label("Time trastuzumab bath turns off; user-overridable (min)")
+    affib_start_min <- fixed(-10);  label("Time Affibody bath turns on; user-overridable. Negative value implements the 10 min pre-incubation described in Methods. (min)")
+    affib_stop_min  <- fixed(1e6);  label("Time Affibody bath turns off; user-overridable. Default value keeps Affibody present indefinitely (no washout) (min)")
   })
 
   model({
@@ -185,7 +192,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
 
     flux_actR <- kact_R_T0 * trast_on
     flux_actF <- kact_F_T0 * trast_on
-    flux_kon  <- kon_A0    * affib_on
+    flux_kon  <- kon_a0    * affib_on
 
     # ------------------------------------------------------------------
     # Membrane states - ruffled regions (Table 2 + Model B reductions:
@@ -247,7 +254,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # that contribute to QD fluorescence). Reproduces N_obs definition in
     # the Extended-model section ("the observed receptors on the membrane
     # thereby consist of contributions of both populations...").
-    nobs <- sc * (nma_r + nmta_r + nma_f + nmta_f)
+    nobs <- scale_fluorescence * (nma_r + nmta_r + nma_f + nmta_f)
 
     # Diagnostic outputs (not used by the paper's fit but useful for
     # mass-balance and steady-state checks in the validation vignette).

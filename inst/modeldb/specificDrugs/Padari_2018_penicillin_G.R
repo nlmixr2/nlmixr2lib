@@ -55,10 +55,10 @@ Padari_2018_penicillin_G <- function() {
     # population estimates standardised to 70 kg using fixed allometric
     # exponents 0.75 on CL/Q and 1 on Vc/Vp per the Germovsek 2017
     # recommendation cited in Materials and Methods 'PK analyses').
-    lcl <- log(13.2); label("Clearance standardised to 70 kg (L/h/70 kg)")                       # Padari 2018 Table 3: CL = 13.2 L/h/70 kg
-    lvc <- log(10.3); label("Central volume of distribution standardised to 70 kg (L/70 kg)")     # Padari 2018 Table 3: V1 = 10.3 L/70 kg
-    lq  <- log(55.6); label("Intercompartmental clearance standardised to 70 kg (L/h/70 kg)")    # Padari 2018 Table 3: Q  = 55.6 L/h/70 kg
-    lvp <- log(29.8); label("Peripheral volume of distribution standardised to 70 kg (L/70 kg)") # Padari 2018 Table 3: V2 = 29.8 L/70 kg
+    lcl <- log(13.2); label("Clearance standardised to 70 kg (L/h)")                       # Padari 2018 Table 3: CL = 13.2 L/h/70 kg
+    lvc <- log(10.3); label("Central volume of distribution standardised to 70 kg (L)")     # Padari 2018 Table 3: V1 = 10.3 L/70 kg
+    lq  <- log(55.6); label("Intercompartmental clearance standardised to 70 kg (L/h)")    # Padari 2018 Table 3: Q  = 55.6 L/h/70 kg
+    lvp <- log(29.8); label("Peripheral volume of distribution standardised to 70 kg (L)") # Padari 2018 Table 3: V2 = 29.8 L/70 kg
 
     # Allometric exponents (fixed at the canonical Germovsek 2017 /
     # Anderson-Holford small-molecule renally-eliminated-drug pattern;
@@ -75,18 +75,18 @@ Padari_2018_penicillin_G <- function() {
     # popPK cohort median (WT = 1.28 kg, PMA = 32.3 weeks) with these
     # fixed maturation parameters reproduces Padari 2018 Results
     # 'popPK analysis' (CL = 0.15 L/h, Vc = 0.19 L, Q = 2.76 L/h, Vp = 0.54 L).
-    tmat50   <- fixed(47.7); label("PMA at 50% renal maturation (weeks)")                        # Padari 2018 Methods reference 48 (Rhodin 2009)
+    tmat50   <- fixed(47.7); label("PMA at 50% renal maturation (week)")                        # Padari 2018 Methods reference 48 (Rhodin 2009)
     hill_mat <- fixed(3.4);  label("Hill coefficient for renal maturation (unitless)")           # Padari 2018 Methods reference 48 (Rhodin 2009)
 
     # Inter-individual variability. Padari 2018 Table 3 reports CV (%)
     # without an OMEGA covariance block, so the IIVs are encoded as
     # independent log-normal variances using omega^2 = log(CV^2 + 1):
-    #   CL: CV 39% -> omega^2 = log(1 + 0.39^2) = 0.14164
-    #   V1: CV 23% -> omega^2 = log(1 + 0.23^2) = 0.05154
+    #   CL: CV 39% -> omega^2 = log(1 + 0.39^2) = 0.14159
+    #   V1: CV 23% -> omega^2 = log(1 + 0.23^2) = 0.05155
     #   V2: CV 35% -> omega^2 = log(1 + 0.35^2) = 0.11556
     # Q has no CV / shrinkage entry in Table 3 and therefore no IIV.
-    etalcl ~ 0.14164  # Padari 2018 Table 3: CV 39%; eta shrinkage 2.00%
-    etalvc ~ 0.05154  # Padari 2018 Table 3: CV 23%; eta shrinkage 55.1% (V1)
+    etalcl ~ log(1 + 0.39^2)  # Padari 2018 Table 3: CV 39%; eta shrinkage 2.00%
+    etalvc ~ log(1 + 0.23^2)  # Padari 2018 Table 3: CV 23%; eta shrinkage 55.1% (V1)
     etalvp ~ 0.11556  # Padari 2018 Table 3: CV 35%; eta shrinkage 23.8% (V2)
 
     # Residual error. Padari 2018 Table 3 footnote reports a combined

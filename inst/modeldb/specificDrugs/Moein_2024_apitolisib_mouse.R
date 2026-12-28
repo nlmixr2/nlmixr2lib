@@ -18,17 +18,19 @@ Moein_2024_apitolisib_mouse <- function() {
     "tumor IIV terms were estimated in this integrated fit."
   )
   reference <- paste(
-    "Moein A, Jin JY, Wright MR, Alicke B, Wong H. Retrospective Assessment",
-    "of Translational Pharmacokinetic-Pharmacodynamic Modeling Performance:",
-    "A Case Study with Apitolisib, a Dual PI3K/mTOR Inhibitor.",
-    "Drugs R D. 2024;24(2):157-166. doi:10.1007/s40268-024-00459-5.",
-    "PMCID PMC11315854. Structural equations from Methods Eqs. 2-5;",
-    "parameter values from Tables 1 and 3; NONMEM control stream from",
-    "Supplementary Information Online Resource 2 (part I).",
-    "Companion human model: modellib('Moein_2024_apitolisib_human')."
+    "Moein A, Jin JY, Wright MR, Alicke B, Wong H. Retrospective Assessment of",
+    "Translational Pharmacokinetic-Pharmacodynamic Modeling Performance: A",
+    "Case Study with Apitolisib, a Dual PI3K/mTOR Inhibitor. Drugs R D.",
+    "2024;24(2):155-167. doi:10.1007/s40268-024-00459-5. PMCID PMC11315854.",
+    "Structural equations from Methods Eqs. 2-5; parameter values from Tables",
+    "1 and 3; NONMEM control stream from Supplementary Information Online",
+    "Resource 2 (part I). Companion human model:",
+    "modellib('Moein_2024_apitolisib_human').",
+    sep = " "
   )
   vignette <- "Moein_2024_apitolisib"
   units <- list(time = "h", dosing = "mg/kg", concentration = "ug/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 
@@ -118,9 +120,9 @@ Moein_2024_apitolisib_mouse <- function() {
     #   d(Tumor)/dt = p*Tumor - ks*Tumor
     #   ks = kmax * I^gamma2 / (ki50^gamma2 + I^gamma2),  I = 100 - %pAkt
     # ------------------------------------------------------------------
-    lp       <- log(0.0057); label("Net tumor growth rate constant p (Kg in the paper; 1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
-    lkmax     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
-    lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (% pAkt inhibition)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
+    lp       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
+    lkkill     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
+    lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (%)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
     lhill_ks  <- log(9.4);    label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 3: gamma2 = 9.4 (RSE 208.5%)
 
     # Baseline tumor volume. The authors used each mouse's OWN observed
@@ -130,7 +132,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # an estimated theta. Encoded fixed() at the reported median so the
     # model has a usable typical-value default for simulation; override per
     # subject via a tumor_vol initial-condition event.
-    lrbase_tumor <- fixed(log(173.5)); label("Median baseline tumor volume (mm^3) -- data-derived, not estimated")  # Results Sect. 3.3: median baseline tumor observation = 173.5 mm^3
+    lrbase_tumor <- fixed(log(173.5)); label("Median baseline tumor volume; data-derived, not estimated (mm^3)")  # Results Sect. 3.3: median baseline tumor observation = 173.5 mm^3
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Table 3). Reported as VARIANCES on the
@@ -142,16 +144,16 @@ Moein_2024_apitolisib_mouse <- function() {
     # values are variances and not SDs.
     # ------------------------------------------------------------------
     etalp   ~ 0.0276  # Table 3: IIV Kg variance = 0.0276 (RSE 29.6%, Variability 16.6%, shrinkage 22.6%)
-    etalkmax ~ 0.0529  # Table 3: IIV Kmax variance = 0.0529 (RSE 54.6%, Variability 23.0%, shrinkage 45.8%)
+    etalkkill ~ 0.0529  # Table 3: IIV Kmax variance = 0.0529 (RSE 54.6%, Variability 23.0%, shrinkage 45.8%)
 
     # ------------------------------------------------------------------
     # Residual error.
     # ------------------------------------------------------------------
     # PK: the mouse PK model was fitted to MEAN concentration-time profiles
     # and reported "data not shown" (Results Sect. 3.1.1); no residual-error
-    # magnitude is reported anywhere on disk. Encoded fixed(0) per the
+    # magnitude is reported in any available source. Encoded fixed(0) per the
     # unreported-RUV convention; see the vignette Errata.
-    propSd           <- fixed(0);     label("Proportional residual error on plasma apitolisib (fraction) -- not reported")
+    propSd           <- fixed(0);     label("Proportional residual error on plasma apitolisib; not reported (fraction)")
     # pAkt: estimated in the stage-2 PK-PD model (Table 1) and not
     # re-estimated in the integrated fit, hence fixed() here.
     propSd_pakt      <- fixed(0.353); label("Proportional residual error on %pAkt (fraction)")            # Table 1: proportional error = 0.353 (RSE 5.6%)
@@ -168,7 +170,7 @@ Moein_2024_apitolisib_mouse <- function() {
     kin          <- exp(lkin)
     hill_pakt    <- exp(lhill_pakt)
     p            <- exp(lp + etalp)
-    kmax         <- exp(lkmax + etalkmax)
+    kmax         <- exp(lkkill + etalkkill)
     ki50         <- exp(lki50)
     hill_ks      <- exp(lhill_ks)
     rbase_tumor  <- exp(lrbase_tumor)

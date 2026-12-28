@@ -1,6 +1,12 @@
 Abrantes_2017_moroctocog <- function() {
   description <- "Two-compartment population PK model for factor VIII activity (IU/dL) following intravenous administration of moroctocog alfa (B-domain-deleted recombinant FVIII, marketed as ReFacto, ReFacto AF and Xyntha) in patients with moderate to severe hemophilia A; pooled analysis of 754 patients across 13 clinical trials over 20 years (Abrantes 2017). The exogenous-drug component is added to a constant endogenous-baseline FVIII activity (severe-subpopulation typical value, 0.474 IU/dL; the paper's full model is a two-class mixture, see vignette deviations). Clearance and inter-compartmental clearance scale allometrically with body weight at theory-based exponent 0.75; central and peripheral volumes share an estimated allometric exponent 0.812. Clearance has a piecewise-linear age effect (increasing from birth to 1 year of age, then decreasing into adulthood; centered at 20 years), a +166% inhibitor (ADA_POS) effect, and a -34.7% study B1831090 effect. The peripheral volume is +88.4% larger in Black subjects. Bioavailability F carries multiplicative covariate effects for product (1.38x for Xyntha vs ReFacto), assay (-39.0% for OSA central, -14.6% for OSA local laboratory) following Abrantes 2017 Table 2 footnote g. Proportional residual error is 19.2% (CSA reference) and switches to 26.9% (+40.3%) for OSA-assayed samples."
-  reference <- "Abrantes JA, Nielsen EI, Korth-Bradley J, Harnisch L, Jonsson S. Elucidation of Factor VIII Activity Pharmacokinetics: A Pooled Population Analysis in Patients With Hemophilia A Treated With Moroctocog Alfa. Clin Pharmacol Ther. 2017 Jul;102(1):113-121. doi:10.1002/cpt.716. PMID:28437834."
+  reference <- paste(
+    "Abrantes JA, Nielsen EI, Korth-Bradley J, Harnisch L, Jonsson S.",
+    "Elucidation of Factor VIII Activity Pharmacokinetics: A Pooled Population",
+    "Analysis in Patients With Hemophilia A Treated With Moroctocog Alfa. Clin",
+    "Pharmacol Ther. 2017;102(6):977-988. doi:10.1002/cpt.716. PMID:28437834.",
+    sep = " "
+  )
   vignette <- "Abrantes_2017_moroctocog"
   units <- list(time = "h", dosing = "IU", concentration = "IU/dL")
 
@@ -110,14 +116,14 @@ Abrantes_2017_moroctocog <- function() {
     # clearances stay in dL/h as reported. V_ss = V1 + V2 = 24.5 + 9.23 dL
     # = 3.37 L, matching the paper's stated V_ss = 3.38 L (Discussion).
     lcl <- log(2.76)   ; label("Typical clearance CL (dL/h)")                           # Abrantes 2017 Table 2: CL = 2.76 dL/h
-    lvc <- log(24.5)   ; label("Typical central volume V1 (dL; = 2.45 L)")              # Abrantes 2017 Table 2: V1 = 2.45 L (encoded as 24.5 dL)
+    lvc <- log(24.5)   ; label("Typical central volume V1; = 2.45 L (dL)")              # Abrantes 2017 Table 2: V1 = 2.45 L (encoded as 24.5 dL)
     lq  <- log(25.1)   ; label("Typical inter-compartmental clearance Q (dL/h)")        # Abrantes 2017 Table 2: Q = 25.1 dL/h
-    lvp <- log(9.23)   ; label("Typical peripheral volume V2 (dL; = 0.923 L)")          # Abrantes 2017 Table 2: V2 = 0.923 L (encoded as 9.23 dL)
+    lvp <- log(9.23)   ; label("Typical peripheral volume V2; = 0.923 L (dL)")          # Abrantes 2017 Table 2: V2 = 0.923 L (encoded as 9.23 dL)
 
     # Bioavailability anchor (F = 1 for ReFacto/ReFacto AF + CSA central). The
     # covariate-driven F multiplier overrides this anchor for Xyntha-product
     # and OSA-assayed observations (see f_typical in model() below).
-    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor (F = 1 for ReFacto + CSA central reference)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
+    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor; F = 1 for ReFacto + CSA central reference (fraction)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
 
     # Endogenous baseline FVIII activity. The paper's full model is a two-class
     # mixture on baseline severity (severe 0.474 IU/dL at P = 0.803;
@@ -130,8 +136,8 @@ Abrantes_2017_moroctocog <- function() {
 
     # Allometric exponents. Theory-based 0.75 on CL and Q are held fixed; the
     # shared exponent 0.812 on V1 and V2 was estimated jointly.
-    e_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL (theory-based)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
-    e_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q (theory-based)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
+    e_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL; theory-based (unitless)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
+    e_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q; theory-based (unitless)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
     e_wt_vc_vp <- 0.812       ; label("Shared estimated allometric exponent of (WT/70) on V1 and V2 (unitless)")  # Abrantes 2017 Table 2: Allometric exponent for V1 and V2 = 0.812
 
     # Piecewise age-on-CL slopes (Abrantes 2017 Table 2 footnote b). Two
@@ -157,15 +163,15 @@ Abrantes_2017_moroctocog <- function() {
 
     # IIV (log-normal). omega^2 = log(1 + CV^2) for each estimated component
     # (Abrantes 2017 Table 2 IIV %CV values).
-    #   CL    IIV 30.5%  CV  -> log(1 + 0.305^2)  = 0.08894
+    #   CL    IIV 30.5%  CV  -> log(1 + 0.305^2)  = 0.08895
     #   F     IIV 13.0%  CV  -> log(1 + 0.130^2)  = 0.01676
-    #   rbase IIV 7.19%  CV  -> log(1 + 0.0719^2) = 0.005154
+    #   rbase IIV 7.19%  CV  -> log(1 + 0.0719^2) = 0.005156
     # Inter-occasion variability of 34.7% on CL and 41.0% on V2 (Table 2) and
     # IIV on the residual-activity component are NOT encoded structurally
     # here; see vignette deviations.
-    etalcl     ~ 0.08894    # Abrantes 2017 Table 2: IIV CL = 30.5% CV
+    etalcl     ~ log(1 + 0.305^2)  # Abrantes 2017 Table 2: IIV CL = 30.5% CV
     etalfdepot ~ 0.01676    # Abrantes 2017 Table 2: IIV F = 13.0% CV
-    etalrbase  ~ 0.005154   # Abrantes 2017 Table 2: IIV endogenous FVIII activity = 7.19% CV
+    etalrbase  ~ log(1 + 0.0719^2)  # Abrantes 2017 Table 2: IIV endogenous FVIII activity = 7.19% CV
 
     # Proportional residual error (CSA reference value; OSA magnitude switched
     # in the model() body via the per-observation ASSAY_OSA indicator).

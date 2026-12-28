@@ -52,7 +52,7 @@ as inline comments. The table below collects each parameter's source location.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka, 1/h) | 3.36 | Table 3 final-model column |
-| `lcl_nonren` (CLnr/F, L/h) | 15.2 | Table 3 final-model column |
+| `lcl_nonrenal` (CLnr/F, L/h) | 15.2 | Table 3 final-model column |
 | `lvc` (Vc/F, L) | 209 | Table 3 final-model column |
 | `lvp` (Vp/F, L) | 92.3 | Table 3 final-model column |
 | `lq` (Q/F, L/h) | 5.91 | Table 3 final-model column |
@@ -73,12 +73,12 @@ as inline comments. The table below collects each parameter's source location.
 | Allometric `(WT/70)^(3/4)` on Vp/F (paper-as-printed) | 0.75 | Table 3 footnote paragraph mark mark |
 | Allometric `(WT/70)^1` on Q/F (paper-as-printed) | 1.00 | Table 3 footnote paragraph mark mark |
 | IIV CL/F (omega^2 for etalcl) | 0.02196 | Table 3 final-model column ("CL/F (eta1)" = 14.9% CV; omega^2 = log(1 + 0.149^2)) |
-| IIV Vp/F (omega^2 for etalvp) | 0.24505 | Table 3 final-model column ("Vp/F (eta2)" = 52.7% CV; omega^2 = log(1 + 0.527^2)) |
-| cov(etalcl, etalvp) | 0.03133 | Table 3 final-model column ("Correlation eta1 and eta2" = 42.7%; cov = 0.427 * sqrt(0.02196 * 0.24505)) |
-| IIV tlag (omega^2 for etaltlag) | 0.29442 | Table 3 final-model column (58.5% CV) |
+| IIV Vp/F (omega^2 for etalvp) | 0.24508 | Table 3 final-model column ("Vp/F (eta2)" = 52.7% CV; omega^2 = log(1 + 0.527^2)) |
+| cov(etalcl, etalvp) | 0.03133 | Table 3 final-model column ("Correlation eta1 and eta2" = 42.7%; cov = 0.427 * sqrt(0.02196 * 0.24508)) |
+| IIV tlag (omega^2 for etaltlag) | 0.29433 | Table 3 final-model column (58.5% CV) |
 | IIV on RUV (omega^2 for etalrv; anchored by fixed `lrv = log(1)`) | 0.10516 | Table 3 final-model column ("IIV on Residual unexplained variability" = 33.3% CV) |
-| `propSdPhase1` | 0.142 | Table 3 final-model column ("Proportional residual error phase 1" = 14.2% CV) |
-| `propSdPhase3Inc` | 0.544 | Table 3 final-model column ("Incremental proportional residual error phase 3" = 54.4% CV) |
+| `propSd_phase1` | 0.142 | Table 3 final-model column ("Proportional residual error phase 1" = 14.2% CV) |
+| `propSd_phase3_inc` | 0.544 | Table 3 final-model column ("Incremental proportional residual error phase 3" = 54.4% CV) |
 | Piecewise CLcr formula | n/a | Table 3 footnote paragraph mark (Typical CL/F = CLnr/F + slope1*CLcr below 90; slope2 kicks in above 90) |
 | CLcr truncation at 150 mL/min | n/a | Methods, base model development paragraph |
 | ODE 2-cmt + depot + lag | n/a | Results, Model development -- base model (linear 2-cmt, first-order absorption preceded by tlag) |
@@ -111,7 +111,7 @@ cohort <- tibble(
   WT    = pmin(pmax(rlnorm(n_sub, log(wt_med),   wt_cv),   50), 120),
   CRCL  = pmin(pmax(rlnorm(n_sub, log(crcl_med), crcl_cv), 30), 200),
   RACE_ASIAN   = as.integer(runif(n_sub) < 0.201),
-  PGP_INH      = 0L,        # non-dose-reduced 60 mg cohort has no P-gp inhibitor coadministration
+  CONMED_PGP_INH      = 0L,        # non-dose-reduced 60 mg cohort has no P-gp inhibitor coadministration
   STUDY_HOKVTE = 1L,        # Hokusai-VTE phase 3 patient cohort
   FED          = 0L,        # overnight-fast (matches all Hokusai-VTE PK observations)
   treatment    = "60 mg QD (Hokusai-VTE)"

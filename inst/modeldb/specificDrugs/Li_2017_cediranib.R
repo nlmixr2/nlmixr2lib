@@ -73,24 +73,24 @@ Li_2017_cediranib <- function() {
     # the reference value (F = 1)" for sparse-sampling occasions; rich-sampling
     # F1 carried IOV (44.6% CV) that is dropped from this single-occasion
     # simulation library model (see vignette Assumptions and deviations).
-    lfdepot <- fixed(log(1.0)) ; label("Bioavailability into depot (F1)")                               # Li 2017 Table 2 F1 = 1 (fixed)
+    lfdepot <- fixed(log(1.0)) ; label("Bioavailability into depot; F1 (fraction)")                               # Li 2017 Table 2 F1 = 1 (fixed)
 
     # Covariate effects -- Li 2017 page 1727 final covariate equations:
     #   CL/F = 26.3 * (Age/59)^-0.409 * (WT/73)^0.517
     #   Vc/F = 489  * (WT/73)^0.65
-    e_age_cl <- -0.409 ; label("Age power exponent on CL/F (Age/59 y; unitless)")                              # Li 2017 Table 2 AGECL = -0.409
-    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F (WT/73 kg; unitless)")                      # Li 2017 Table 2 WTCL = 0.517
-    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F (WT/73 kg; unitless)")                      # Li 2017 Table 2 WTVc = 0.65
+    e_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
+    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
+    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
 
     # Inter-individual variability -- Li 2017 Table 2 reports IIV as %CV.
     # Convert to log-scale variance via omega^2 = log(CV^2 + 1):
-    #   CL/F : 53.7% CV  -> log(0.537^2 + 1) = 0.2532
-    #   Vc/F : 61.5% CV  -> log(0.615^2 + 1) = 0.3205
+    #   CL/F : 53.7% CV  -> log(0.537^2 + 1) = 0.2534
+    #   Vc/F : 61.5% CV  -> log(0.615^2 + 1) = 0.3208
     #   Ka   : 151%  CV  -> log(1.51^2  + 1) = 1.1879
     # CL/F and Vc/F are correlated (r = 0.839); Ka is independent. Off-diagonal
-    # covariance: cov(CL/F, Vc/F) = 0.839 * sqrt(0.2532) * sqrt(0.3205) = 0.2390.
-    etalcl + etalvc ~ c(0.2532,
-                        0.2390, 0.3205)                                                                        # Li 2017 Table 2 IIV CL/F 53.7%, IIV Vc/F 61.5%, correlation 0.839
+    # covariance: cov(CL/F, Vc/F) = 0.839 * sqrt(0.2534) * sqrt(0.3208) = 0.2392.
+    etalcl + etalvc ~ c(log(1 + 0.537^2),
+                        0.839 * sqrt(log(1 + 0.537^2) * log(1 + 0.615^2)), log(1 + 0.615^2))                                                                        # Li 2017 Table 2 IIV CL/F 53.7%, IIV Vc/F 61.5%, correlation 0.839
     etalka          ~ 1.1879                                                                                   # Li 2017 Table 2 IIV Ka 151%
 
     # Residual unexplained variability -- Li 2017 reports an additive error on
@@ -102,7 +102,7 @@ Li_2017_cediranib <- function() {
     # uncaptured IOV; see Discussion page 1731) is documented as a deviation
     # in the validation vignette rather than embedded as an occasion-flagged
     # mixture that this single-occasion simulation library cannot exercise.
-    propSd <- 0.265 ; label("Proportional residual error (fraction; rich-sampling estimate)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
+    propSd <- 0.265 ; label("Proportional residual error; rich-sampling estimate (fraction)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
   })
 
   model({

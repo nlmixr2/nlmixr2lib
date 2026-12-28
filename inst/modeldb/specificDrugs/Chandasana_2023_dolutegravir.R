@@ -110,21 +110,21 @@ Chandasana_2023_dolutegravir <- function() {
     #   FMAT = PMA^hill_mat / (PMA^hill_mat + tmat50^hill_mat)
     # Both parameters were held FIX at the paracetamol values of Anderson and
     # Holford (2009); neither was estimated from the dolutegravir data.
-    tmat50   <- fixed(52.2); label("Postmenstrual age at half-maximal CL/F maturation TM50 (weeks)")     # Chandasana 2023 Table 2: TM50 = 52.2 week FIX (control stream THETA(8) = 52.2 FIX)
+    tmat50   <- fixed(52.2); label("Postmenstrual age at half-maximal CL/F maturation TM50 (week)")     # Chandasana 2023 Table 2: TM50 = 52.2 week FIX (control stream THETA(8) = 52.2 FIX)
     hill_mat <- fixed(3.43); label("Hill coefficient of the CL/F enzyme-maturation function (unitless)") # Chandasana 2023 Table 2: Hill = 3.43 FIX (control stream THETA(7) = 3.43 FIX)
 
     # Formulation effect on the absorption rate constant. THETA(17) is a RATIO
     # to the film-coated tablet, not an absolute Ka: the control stream forms
     # KAFORM = THETA(17)**FORMK and KA = EXP(MU_3 + ETA(3)) * IOVKA * KAFORM,
     # so Ka for the dispersible tablet / granules is 0.854 * 2.04 = 1.74 1/h.
-    e_form_dt_ka <- log(2.04); label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value (unitless; exp = 2.04)")  # Chandasana 2023 Table 2: KA~DT and granules = 2.04 (95% CI 1.41-2.67, %RSE 15.7); covariate-relationship block: KA (DT and granules) = 1.74 (95% CI 1.20-2.28) = 0.854 x 2.04. Table S1 tabulates 1.74 (1.20-2.28).
+    e_form_dt_ka <- log(2.04); label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value; exp = 2.04 (unitless)")  # Chandasana 2023 Table 2: KA~DT and granules = 2.04 (95% CI 1.41-2.67, %RSE 15.7); covariate-relationship block: KA (DT and granules) = 1.74 (95% CI 1.20-2.28) = 0.854 x 2.04. Table S1 tabulates 1.74 (1.20-2.28).
 
     # Formulation and food effects on relative bioavailability, both
     # multiplicative ratios to the fasted film-coated tablet (F = 1 FIX), and
     # both applied independently of each other: the control stream forms
     # F1 = 1 * THETA(4)**SFLAG * THETA(9)**FFLAG.
-    e_food_fdepot    <- log(1.10); label("log relative bioavailability when dosed without regard to food, any formulation (unitless; exp = 1.10)")  # Chandasana 2023 Table 2: F, without regard to food, FCT = 1.10 (95% CI 1.03-1.17, %RSE 3.03); control stream THETA(4), not gated on formulation
-    e_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the dispersible tablet / granules versus the film-coated tablet (unitless; exp = 1.53)") # Chandasana 2023 Table 2: F, fasted DT/granules = 1.53 (95% CI 1.43-1.63, %RSE 3.26); control stream THETA(9)
+    e_food_fdepot    <- log(1.10); label("log relative bioavailability when dosed without regard to food, any formulation; exp = 1.10 (unitless)")  # Chandasana 2023 Table 2: F, without regard to food, FCT = 1.10 (95% CI 1.03-1.17, %RSE 3.03); control stream THETA(4), not gated on formulation
+    e_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the dispersible tablet / granules versus the film-coated tablet; exp = 1.53 (unitless)") # Chandasana 2023 Table 2: F, fasted DT/granules = 1.53 (95% CI 1.43-1.63, %RSE 3.26); control stream THETA(9)
 
     # IIV - a full 3x3 NONMEM $OMEGA BLOCK(3) on log-CL/F, log-V/F and log-Ka.
     # Chandasana 2023 Table 2 reports the omega^2 variances and the three

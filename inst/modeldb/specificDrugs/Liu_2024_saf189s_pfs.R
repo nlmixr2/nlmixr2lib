@@ -139,7 +139,7 @@ Liu_2024_saf189s_pfs <- function() {
     # is declared.
     # ==================================================================
 
-    e_ctrough_haz <- 0.0071 ; label("Log hazard ratio for progression or death per 1 ng/mL increase in SAF-189s steady-state trough concentration (log scale; HR 1.007)")  # Liu 2024 Table 4, PFS row: Estimate 0.0071, SE 0.0038, HR 1.007 (95% CI 1.000-1.015), p = 0.059
+    e_ctrough_haz <- 0.0071 ; label("Log hazard ratio for progression or death per 1 ng/mL increase in SAF-189s steady-state trough concentration; log scale; HR 1.007 (1/(ng/mL))")  # Liu 2024 Table 4, PFS row: Estimate 0.0071, SE 0.0038, HR 1.007 (95% CI 1.000-1.015), p = 0.059
   })
 
   model({

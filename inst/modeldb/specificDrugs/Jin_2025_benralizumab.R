@@ -5,7 +5,7 @@ Jin_2025_benralizumab <- function() {
     "Penland RC, Ding J, Lukka PB.",
     "Population pharmacokinetics and exposure-response analysis of benralizumab in",
     "Chinese adults, adolescents, and pediatric participants with severe eosinophilic asthma.",
-    "Clin Pharmacokinet. 2025;64:1233-1245. doi:10.1007/s40262-025-01538-9.",
+    "Clin Pharmacokinet. 2025;64(8):1231-1243. doi:10.1007/s40262-025-01538-9.",
     "Parameter values are the final-model estimates in Resource 10 of the electronic",
     "supplementary material. Updates the legacy model of Yan L, Wang B, Chia YL, Roskos LK.",
     "Clin Pharmacokinet. 2019;58:943-58; doi:10.1007/s40262-019-00738-4.",
@@ -405,10 +405,10 @@ Jin_2025_benralizumab <- function() {
     e_wt_cl    <- 0.849;   label("Power exponent of WT/70 on CL (unitless)")                                   # Jin 2025 Resource 10, "Beta_CL, BWGT (kg)" = 0.849 (RSE 4.03%)
     e_wt_vc    <- 0.799;   label("Power exponent of WT/70 on V2 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V2, BWGT (kg)" = 0.799 (RSE 13.2%)
     e_wt_vp    <- 0.639;   label("Power exponent of WT/70 on V3 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V3, BWGT (kg)" = 0.639 (RSE 15.4%)
-    e_asian_cl <- 0.0952;  label("Log-scale effect of Asian race on CL (unitless; +9.99% on CL)")              # Jin 2025 Resource 10, "Beta_CL, ASIAN_1" = 0.0952 (RSE 18.2%), Tvalue +9.99%
-    e_ada_cl   <- 0.762;   label("Log-scale effect of ADA positivity on CL (unitless; +114% on CL)")           # Jin 2025 Resource 10, "RCLADA" = 0.762 (RSE 1.7%), Tvalue +114%
+    e_asian_cl <- 0.0952;  label("Log-scale effect of Asian race on CL; +9.99% on CL (unitless)")              # Jin 2025 Resource 10, "Beta_CL, ASIAN_1" = 0.0952 (RSE 18.2%), Tvalue +9.99%
+    e_ada_cl   <- 0.762;   label("Log-scale effect of ADA positivity on CL; +114% on CL (unitless)")           # Jin 2025 Resource 10, "RCLADA" = 0.762 (RSE 1.7%), Tvalue +114%
 
-    e_dosehigh_fdepot <- -0.554;  label("Log-scale effect of the 200 mg dose on Fa1 (unitless; -42.5% on Fa1)")  # Jin 2025 Resource 10, "Rfa1Dose" = -0.554 (RSE 5.74%), Tvalue -42.5%
+    e_dosehigh_fdepot <- -0.554;  label("Log-scale effect of the 200 mg dose on Fa1; 42.5% on Fa1 (unitless)")  # Jin 2025 Resource 10, "Rfa1Dose" = -0.554 (RSE 5.74%), Tvalue -42.5%
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Jin 2025 Resource 10 footnote c: "Omega

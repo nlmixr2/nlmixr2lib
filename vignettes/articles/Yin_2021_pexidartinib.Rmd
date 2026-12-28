@@ -73,7 +73,7 @@ values are traced to Yin 2021 Table S2 (final longitudinal RECIST model).
 | Equation / parameter                 | Value                              | Source location                                         |
 |--------------------------------------|------------------------------------|---------------------------------------------------------|
 | `Y(t) = Y0 * (1 - Emax * (1 - exp(-kdrug*CAV)) * (1 - exp(-konset*t))) + growth*t` | (equation form)     | Yin 2021 Eq. 1 (Methods, "Exposure-response modeling of longitudinal tumor size") |
-| `lbase` (typical Y0, cm)             | log(9.36)                          | Table S2 theta1 = 9.36 (95% CI 8.04, 10.7)              |
+| `lrbase` (typical Y0, cm)             | log(9.36)                          | Table S2 theta1 = 9.36 (95% CI 8.04, 10.7)              |
 | `lkdrug` ((mg/L)^-1)                 | log(0.196)                         | Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377)      |
 | `lkonset` (1/hr)                     | log(0.000225)                      | Table S2 exp(theta8) = 0.000225 (95% CI 0.000119, 0.000425) |
 | `emax_pd` (unitless, FIXED)          | 0.999                              | Table S2 theta7 FIXED = 0.999                           |
@@ -138,7 +138,7 @@ rounding of the reference-patient covariate effects.
 
 Build a 200-subject virtual TGCT cohort with covariates drawn to match the
 pooled longitudinal-RECIST analysis population demographics (Table S1).
-Cohort size = 200/arm per the vignette-template cap.
+Cohort size = 200/arm, capped to keep the render time short.
 
 ```{r cohort}
 set.seed(20260724)
@@ -448,7 +448,7 @@ I3=[4,8), I4=[8,12), I5=[12,80) weeks).
   (Bayesian Stan) rather than ODE-form pharmacometric models; the
   parameter tables and equations are reproduced in the sections above
   for reviewer traceability. Adding them as separate `.R` files is a
-  scope-scope for a future PR if the operator wants them.
+  scope-scope for a future PR if the maintainers want them.
 
 - **Table S2 residual-error CI reported as `(0.595, 0.613)` for the
   proportional-SD point estimate of 0.365 appears to be a supplement

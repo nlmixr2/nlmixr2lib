@@ -1,6 +1,18 @@
 Harada_2025_cyanide_pbpk <- function() {
-  description <- "PBPK (semi-mechanistic, 6 states). Cyanide (CN) toxicokinetics during inhalation of hydrogen cyanide (HCN) gas, applied to forensic reconstruction of fire-related deaths (Harada et al. 2025, Forensic Toxicol). Inhaled HCN is absorbed across the alveolar membrane driven by a plasma:air partition coefficient, distributes from plasma into erythrocytes (saturable binding), liver, muscle and a lumped other-tissue compartment, and is detoxified in the liver by rhodanese-mediated transfer of sulfane sulfur from a dynamic endogenous sulfur-donor pool to give thiocyanate. States carry concentrations (umol/L), not amounts, reproducing the authors' mass-balance parameterisation. The model has no dosing events: exposure is driven entirely by the inhaled air concentration covariate CONC_HCN_PPM. Two observables are produced, whole-blood arterial CN (Carterial, the post-mortem LEFT cardiac blood proxy) and whole-blood mixed-venous CN (Cvenous, the RIGHT cardiac blood proxy); the arterial-venous gap is the paper's diagnostic signal for a brief high-concentration exposure. Structure and every parameter value are inherited from Stamyr et al. 2015 (Arch Toxicol 89:1287-1296) as transcribed in the Harada 2025 Supplemental Material 1 Python script, which is the authoritative on-disk implementation. Deterministic typical-value model: no IIV and no residual error are reported."
-  reference <- "Harada K, Tokugawa Y, Henmi K, Miyashita Y, Sakahashi Y, Nishihori T, Sakamoto Y, Yang C, Isobe Y, Sugimoto K, Nakama K, Katada R, Matsumoto H. Analysis of cyanide exposure status in fire-related deaths using a physiologically based pharmacokinetic model. Forensic Toxicol. 2025;43(2):303-312. doi:10.1007/s11419-025-00713-8. Model structure and parameters inherited from Stamyr K, Mork AK, Johanson G. Physiologically based pharmacokinetic modeling of hydrogen cyanide levels in human breath. Arch Toxicol. 2015;89:1287-1296. doi:10.1007/s00204-014-1310-y (not open access; all values used here are taken from the Harada 2025 Supplemental Material 1 Python script, which lists them explicitly)."
+  description <- "PBPK (semi-mechanistic, 6 states). Cyanide (CN) toxicokinetics during inhalation of hydrogen cyanide (HCN) gas, applied to forensic reconstruction of fire-related deaths (Harada et al. 2025, Forensic Toxicol). Inhaled HCN is absorbed across the alveolar membrane driven by a plasma:air partition coefficient, distributes from plasma into erythrocytes (saturable binding), liver, muscle and a lumped other-tissue compartment, and is detoxified in the liver by rhodanese-mediated transfer of sulfane sulfur from a dynamic endogenous sulfur-donor pool to give thiocyanate. States carry concentrations (umol/L), not amounts, reproducing the authors' mass-balance parameterisation. The model has no dosing events: exposure is driven entirely by the inhaled air concentration covariate CONC_HCN_PPM. Two observables are produced, whole-blood arterial CN (Carterial, the post-mortem LEFT cardiac blood proxy) and whole-blood mixed-venous CN (Cvenous, the RIGHT cardiac blood proxy); the arterial-venous gap is the paper's diagnostic signal for a brief high-concentration exposure. Structure and every parameter value are inherited from Stamyr et al. 2015 (Arch Toxicol 89:1287-1296) as transcribed in the Harada 2025 Supplemental Material 1 Python script, which is the implementation taken as authoritative here. Deterministic typical-value model: no IIV and no residual error are reported."
+  reference <- paste(
+    "Harada K, Tokugawa Y, Henmi K, Miyashita Y, Sakahashi Y, Nishihori T,",
+    "Sakamoto Y, Yang C, Isobe Y, Sugimoto K, Nakama K, Katada R, Matsumoto H.",
+    "Analysis of cyanide exposure status in fire-related deaths using a",
+    "physiologically based pharmacokinetic model. Forensic Toxicol.",
+    "2025;43(2):247-255. doi:10.1007/s11419-025-00713-8. Model structure and",
+    "parameters inherited from Stamyr K, Mork AK, Johanson G. Physiologically",
+    "based pharmacokinetic modeling of hydrogen cyanide levels in human",
+    "breath. Arch Toxicol. 2015;89:1287-1296. doi:10.1007/s00204-014-1310-y",
+    "(not open access; all values used here are taken from the Harada 2025",
+    "Supplemental Material 1 Python script, which lists them explicitly).",
+    sep = " "
+  )
   vignette <- "Harada_2025_cyanide_pbpk"
   units <- list(
     time = "min",
@@ -63,7 +75,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # Python script parameter block (a Springer electronic-supplementary-
     # material .docx), which names, values and unit-comments each Stamyr 2015
     # parameter explicitly. Stamyr et al. 2015 is not open access; the
-    # supplement is the on-disk authority for every number here. Nothing is
+    # supplement is the authority for every number here. Nothing is
     # estimated in this paper, so every parameter is fixed().
     #
     # NOT ENCODED: the supplement's parameter block also defines
@@ -76,14 +88,14 @@ Harada_2025_cyanide_pbpk <- function() {
     # Partition coefficients (unitless). lkp_<tissue> is the registered
     # tissue-to-plasma family; lppa is the plasma-to-AIR coefficient that
     # gates pulmonary uptake and is therefore not a member of that family.
-    lppa       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
+    lpc_plasma_air       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
     lkp_liver  <- fixed(log(5.1)); label("Liver:plasma partition coefficient (unitless)")           # Suppl. Material 1 (Php = 5.1)
     lkp_muscle <- fixed(log(2.8)); label("Muscle:plasma partition coefficient (unitless)")          # Suppl. Material 1 (Pmp = 2.8)
     lkp_other  <- fixed(log(5.4)); label("Other-tissue:plasma partition coefficient (unitless)")    # Suppl. Material 1 (Pop = 5.4)
 
     # Ventilation and blood flows (L/min). q_liver + q_muscle + q_other =
     # 1.6 + 4.9 + 4.2 = 10.7 = q_tot exactly, so the flow table closes.
-    lq_alv     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
+    lq_alveolar_ventilation     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
     lq_tot     <- fixed(log(10.7)); label("Cardiac output (L/min)")                                 # Suppl. Material 1 (Qtot = 10.7)
     lq_liver   <- fixed(log(1.6));  label("Liver blood flow (L/min)")                               # Suppl. Material 1 (Qh = 1.6)
     lq_muscle  <- fixed(log(4.9));  label("Muscle blood flow (L/min)")                              # Suppl. Material 1 (Qm = 4.9)
@@ -101,7 +113,7 @@ Harada_2025_cyanide_pbpk <- function() {
     lv_blood        <- fixed(log(4.8)); label("Whole-blood volume used to recombine plasma and erythrocyte phases (L)") # Suppl. Material 1 (Vb = 4.8)
 
     # Blood-phase split and plasma <-> erythrocyte exchange.
-    fp_blood          <- fixed(0.6);       label("Plasma fraction of whole blood (unitless); equivalently 1 - haematocrit") # Suppl. Material 1 (Fp = 0.6)
+    fp_blood          <- fixed(0.6);       label("Plasma fraction of whole blood; equivalently 1 - haematocrit (unitless)") # Suppl. Material 1 (Fp = 0.6)
     lcl_erythrocytes  <- fixed(log(65.9)); label("Plasma-erythrocyte exchange clearance (L/min)")   # Suppl. Material 1 (Cle = 65.9)
     emax_erythrocytes <- fixed(140);       label("Maximum cyanide binding capacity of erythrocytes (umol/L)") # Suppl. Material 1 (Emax = 140)
     kaff_erythrocytes <- fixed(1);         label("Erythrocyte binding affinity constant for cyanide from plasma (umol/L)") # Suppl. Material 1 (Kaff = 1)
@@ -118,7 +130,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # molar mass of HCN (27.03 g/mol), not of the CN- anion (26.02 g/mol);
     # keeping their factor is what reproduces their published numbers.
     mw_hcn      <- fixed(27); label("Molar mass used by the authors for the umol/L to ug/mL conversion (g/mol)") # Suppl. Material 1 header comment (1 umol/L = 27 ug/L)
-    ppm_per_umol <- fixed(24); label("Air-phase conversion factor (ppm per umol/L)")                # Suppl. Material 1 header comment (1 umol/L = 24 ppm)
+    ppm_per_umol <- fixed(24); label("Air-phase conversion factor (ppm/(umol/L))")                # Suppl. Material 1 header comment (1 umol/L = 24 ppm)
   })
 
   model({
@@ -127,12 +139,12 @@ Harada_2025_cyanide_pbpk <- function() {
     # they remain overridable via rxSolve(params = c(...)) for the
     # sensitivity analyses the paper's Discussion calls for.
     # ------------------------------------------------------------------
-    ppa       <- exp(lppa)
+    pc_plasma_air       <- exp(lpc_plasma_air)
     php       <- exp(lkp_liver)
     pmp       <- exp(lkp_muscle)
     pop       <- exp(lkp_other)
 
-    qalv      <- exp(lq_alv)
+    qalv      <- exp(lq_alveolar_ventilation)
     qtot      <- exp(lq_tot)
     qh        <- exp(lq_liver)
     qm        <- exp(lq_muscle)
@@ -188,7 +200,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # ------------------------------------------------------------------
 
     # Plasma: alveolar exchange + erythrocyte exchange + venous return.
-    d/dt(plasma) <- (qalv * (ca - plasma / ppa) +
+    d/dt(plasma) <- (qalv * (ca - plasma / pc_plasma_air) +
                      cle * (erythrocytes / peBind - plasma) +
                      fp * qtot * (cvPlasma - plasma)) / vp
 

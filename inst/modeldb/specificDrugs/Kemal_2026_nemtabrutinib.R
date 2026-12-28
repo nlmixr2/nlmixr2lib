@@ -1,6 +1,12 @@
 Kemal_2026_nemtabrutinib <- function() {
   description <- "Two-compartment population PK model for nemtabrutinib (oral BTK inhibitor) in adults with hematologic malignancies including CLL/SLL (Kemal 2026, full covariate model). This is the PK layer of the paper; it generates the individual average on-treatment concentration (Cavg) that drives the paper's three exposure-response models. Sister model files from the same paper: modellib('Kemal_2026_nemtabrutinib_bor') for exposure-efficacy (best overall response in CLL/SLL), and modellib('Kemal_2026_nemtabrutinib_ae') / modellib('Kemal_2026_nemtabrutinib_hypertension') for the two exposure-safety endpoints."
-  reference <- "Kemal CC, Zweers TJ, Krekels EHJ, Chatterjee MS. Population Pharmacokinetic Modeling and Exposure-Response Analyses of Nemtabrutinib in Patients With Hematologic Malignancies. CPT Pharmacometrics Syst Pharmacol. 2026;15(5). doi:10.1002/psp4.70257"
+  reference <- paste(
+    "Kemal CC, Zweers TJ, Krekels EHJ, Chatterjee MS. Population",
+    "Pharmacokinetic Modeling and Exposure-Response Analyses of Nemtabrutinib",
+    "in Patients With Hematologic Malignancies. CPT Pharmacometrics Syst",
+    "Pharmacol. 2026;15(5):e70257. doi:10.1002/psp4.70257.",
+    sep = " "
+  )
   vignette <- "Kemal_2026_nemtabrutinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -192,7 +198,7 @@ Kemal_2026_nemtabrutinib <- function() {
     lka   <- log(2.83);  label("First-order absorption rate Ka (1/h)")             # Table 2 point estimate (95% CI 2.43-3.22; RSE 7.16%)
     lq    <- log(0.681); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 2 point estimate (95% CI 0.126-1.24; RSE 41.6%)
     lvp   <- log(66.9);  label("Apparent peripheral volume Vp/F (L)")              # Table 2 point estimate (95% CI 44.2-89.6; RSE 17.3%)
-    lalag <- log(0.494); label("Absorption lag time (h)")                          # Table 2 point estimate (95% CI 0.418-0.569; RSE 7.79%)
+    ltlag <- log(0.494); label("Absorption lag time (h)")                          # Table 2 point estimate (95% CI 0.418-0.569; RSE 7.79%)
 
     # =================================================================
     # Body weight power exponents on CL and Vc. Fitted first with a
@@ -200,15 +206,15 @@ Kemal_2026_nemtabrutinib <- function() {
     # (paper Section 3.2 and NONMEM code, THETA(8) and THETA(9) FIX).
     # Reference weight 73.5 kg.
     # =================================================================
-    e_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F (unitless, ref 73.5 kg)")   # Table 2, fixed after initial WT-only fit
-    e_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F (unitless, ref 73.5 kg)")   # Table 2, fixed after initial WT-only fit
+    e_wt_cl <- fixed(0.331);  label("Body weight power exponent on CL/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
+    e_wt_vc <- fixed(0.807);  label("Body weight power exponent on Vc/F; ref 73.5 kg (unitless)")   # Table 2, fixed after initial WT-only fit
 
     # =================================================================
     # Continuous covariate power exponents (log-linear) on CL.
     # Reference values: age 68 years, albumin 41.2 g/L.
     # =================================================================
-    e_age_cl <- -0.503; label("Age power exponent on CL/F (unitless, ref 68 y)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
-    e_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F (unitless, ref 41.2 g/L)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
+    e_age_cl <- -0.503; label("Age power exponent on CL/F; ref 68 y (unitless)")           # Table 2 (95% CI -0.774 to -0.231; RSE 27.6%)
+    e_alb_cl <- -0.395; label("Baseline albumin power exponent on CL/F; ref 41.2 g/L (unitless)") # Table 2 (95% CI -0.688 to -0.101; RSE 38.0%)
 
     # =================================================================
     # Categorical covariate fractional effects on CL (multiplicative,
@@ -238,7 +244,7 @@ Kemal_2026_nemtabrutinib <- function() {
     e_dis_other_vc    <- -0.0200;  label("Disease effect on Vc/F: other heme malignancy vs CLL/SLL (fraction)") # Table 2 (95% CI -0.0598 to 0.0198; RSE 102%)
 
     # Fractional effects on bioavailability F.
-    e_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
+    e_dose_lt30_f <- -0.151;  label("Low-dose (<30 mg) effect on F: fractional shift vs >=30 mg reference (unitless)")     # Table 2 (95% CI -0.225 to -0.0777; RSE 24.8%)
     e_ppi_f       <-  0.00232; label("PPI effect on F (fraction)")                                              # Table 2 (95% CI -0.0392 to 0.0438; RSE 915%)
     e_h2ra_f      <-  0.0264;  label("H2 antagonist effect on F (fraction)")                                    # Table 2 (95% CI -0.0419 to 0.0946; RSE 132%)
     e_antacid_f   <- -0.0360;  label("Antacid effect on F (fraction)")                                          # Table 2 (95% CI -0.0873 to 0.0154; RSE 72.8%)
@@ -246,13 +252,13 @@ Kemal_2026_nemtabrutinib <- function() {
     # =================================================================
     # Inter-individual variability (log-normal). Table 2 reports CV%;
     # converted to log-scale variance via omega^2 = log(1 + CV^2).
-    #   CL/F: 39.8% CV  -> omega^2 = log(1 + 0.398^2) = 0.14710
-    #   Vc/F: 17.1% CV  -> omega^2 = log(1 + 0.171^2) = 0.02884
+    #   CL/F: 39.8% CV  -> omega^2 = log(1 + 0.398^2) = 0.14704
+    #   Vc/F: 17.1% CV  -> omega^2 = log(1 + 0.171^2) = 0.02882
     # NONMEM $OMEGA in the supplement is diagonal (no covariance
     # estimated between ETA(CL) and ETA(Vc)).
     # =================================================================
-    etalcl ~ 0.14710   # Table 2, CL/F IIV 39.8% CV (95% CI 36.1-43.3; RSE 4.60%)
-    etalvc ~ 0.02884   # Table 2, Vc/F IIV 17.1% CV (95% CI 15.1-18.8; RSE 5.56%)
+    etalcl ~ log(1 + 0.398^2)  # Table 2, CL/F IIV 39.8% CV (95% CI 36.1-43.3; RSE 4.60%)
+    etalvc ~ log(1 + 0.171^2)  # Table 2, Vc/F IIV 17.1% CV (95% CI 15.1-18.8; RSE 5.56%)
 
     # =================================================================
     # Residual error. NONMEM code:
@@ -316,7 +322,7 @@ Kemal_2026_nemtabrutinib <- function() {
     ka     <- exp(lka)
     q      <- exp(lq)
     vp     <- exp(lvp)
-    alag_d <- exp(lalag)
+    alag_d <- exp(ltlag)
     fdepot <- cov_f
 
     kel <- cl / vc

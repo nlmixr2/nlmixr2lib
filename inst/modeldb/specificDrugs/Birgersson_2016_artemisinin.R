@@ -73,7 +73,7 @@ Birgersson_2016_artemisinin <- function() {
     lcl     <- log(417)                ; label("Apparent oral clearance CL/F (L/h)")                          # Birgersson 2016 Table 2: CL/F = 417 L/h (RSE 9.32 %, 95 % CI 350-501)
     lvc     <- log(1210)               ; label("Apparent central volume of distribution V/F (L)")            # Birgersson 2016 Table 2: V/F = 1210 L (RSE 9.02 %, 95 % CI 1030-1450)
     lmtt    <- log(0.787)              ; label("Mean transit time of the absorption chain MTT (h)")          # Birgersson 2016 Table 2: MTT = 0.787 h (RSE 5.97 %, 95 % CI 0.702-0.891)
-    nn_fix  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
+    ntr  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
     lfdepot <- fixed(log(1))           ; label("Reference relative oral bioavailability F (unitless)")        # Birgersson 2016 Table 2: F (%) = 100 (fixed); structural anchor of unity allowing IIV on F to be identified
 
     # Inter-individual and inter-occasion variability (Birgersson 2016 Table 2,
@@ -85,21 +85,21 @@ Birgersson_2016_artemisinin <- function() {
     # into a library intended for clinical-trial simulation. Variances on the
     # log scale are computed as omega^2 = log(CV^2 + 1) per the paper's own
     # Table 2 footnote ('CV % = 100 * sqrt(exp(variance) - 1)').
-    #   CL/F : omega^2 = log(0.171^2 + 1) = 0.02883
-    #   MTT  : omega^2 = log(0.539^2 + 1) = 0.25530
-    #   F    : omega^2 = log(0.343^2 + 1) = 0.11122
-    etalcl     ~ 0.02883                                                                                      # Birgersson 2016 Table 2: 17.1 % IOV* on CL/F (RSE 34.3 %); encoded as IIV for single-occasion simulation
-    etalmtt    ~ 0.25530                                                                                      # Birgersson 2016 Table 2: 53.9 % IOV* on MTT  (RSE 20.3 %); encoded as IIV for single-occasion simulation
-    etalfdepot ~ 0.11122                                                                                      # Birgersson 2016 Table 2: 34.3 % IIV on F/F (RSE 52.3 %)
+    #   CL/F : omega^2 = log(0.171^2 + 1) = 0.02882
+    #   MTT  : omega^2 = log(0.539^2 + 1) = 0.25505
+    #   F    : omega^2 = log(0.343^2 + 1) = 0.11123
+    etalcl     ~ log(1 + 0.171^2)  # Birgersson 2016 Table 2: 17.1 % IOV* on CL/F (RSE 34.3 %); encoded as IIV for single-occasion simulation
+    etalmtt    ~ log(1 + 0.539^2)  # Birgersson 2016 Table 2: 53.9 % IOV* on MTT  (RSE 20.3 %); encoded as IIV for single-occasion simulation
+    etalfdepot ~ log(1 + 0.343^2)  # Birgersson 2016 Table 2: 34.3 % IIV on F/F (RSE 52.3 %)
 
     # Residual variability. The paper modeled the residual as 'an additive
     # error model on the log-transformed drug concentrations, being
     # essentially equivalent to an exponential residual error on an
     # arithmetic scale' and reports sigma = 51.6 % (CV) in Table 2, i.e.,
-    # the SD on the log scale is 0.516. Per the verification-checklist
+    # the SD on the log scale is 0.516. Per the standing
     # convention 'NONMEM additive-on-log-scale == proportional in nlmixr2
     # linear space', propSd carries the SD on the log scale directly.
-    propSd <- 0.516 ; label("Proportional residual error SD (on log scale)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
+    propSd <- 0.516 ; label("Proportional residual error SD; on log scale (fraction)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
   })
 
   model({
@@ -116,7 +116,7 @@ Birgersson_2016_artemisinin <- function() {
     # to the convention used by Birgersson 2019 artesunate). With nn_fix = 7
     # transit compartments between depot and central, the chain has
     # nn_fix + 1 = 8 first-order steps and ktr = (nn_fix + 1) / MTT.
-    ktr <- (nn_fix + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     # Elimination micro-constant from the single (central) disposition
     # compartment.
@@ -147,8 +147,8 @@ Birgersson_2016_artemisinin <- function() {
     Cc <- central / vc * 1000
 
     # Residual error. NONMEM 'additive on log scale' maps to proportional
-    # error in nlmixr2's linear space (see references/verification-checklist.md
-    # and Birgersson 2019 artesunate for the sibling convention).
+    # error in nlmixr2's linear space (see Birgersson 2019 artesunate for the
+    # sibling convention).
     Cc ~ prop(propSd)
   })
 }

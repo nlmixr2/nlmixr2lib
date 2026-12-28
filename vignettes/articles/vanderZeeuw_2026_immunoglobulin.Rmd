@@ -24,7 +24,7 @@ immunoglobulin G (IVIg, SCIg and hyaluronidase-facilitated SCIg), one of which
 also carries a pharmacodynamic layer. They were extracted together because they
 come from a single secondary source.
 
-* Article: [van der Zeeuw et al., *Clinical Pharmacokinetics* 2026;65(6):813-30](https://doi.org/10.1007/s40262-026-01641-5)
+* Article: [van der Zeeuw et al., *Clinical Pharmacokinetics* 2026;65(6):811-36](https://doi.org/10.1007/s40262-026-01641-5)
 * Supplement: <https://doi.org/10.1007/s40262-026-01641-5> (Supplementary Equations S1-S4)
 
 van der Zeeuw 2026 is a **PRISMA systematic review**. It develops no model of
@@ -37,8 +37,8 @@ publication and the review as the transcription source.
 
 **Everything in these twelve files is a transcription of a secondary source.**
 Each model should be re-verified against its primary publication before being
-relied on. The per-study re-verification notes live in
-`refharvest/vanderZeeuw_2026_PMC13272613_cited_primaries.jsonl`.
+relied on. Per-study re-verification notes are kept in the maintainers'
+records.
 
 ```{r model-list}
 ig_models <- c(
@@ -226,13 +226,13 @@ solve_typical <- function(model_name, ev_dose, times, bl_override) {
   # Sampling records: eleven of the twelve models declare a SINGLE endpoint, so
   # a bare time grid is unambiguous and rxSolve returns every model variable as
   # a column. Li 2024b declares TWO endpoints (`Cc` and `gs`); rxode2 then
-  # requires each observation row to name which ENDPOINT it belongs to, so the
-  # grid is tagged with `cmt = "Cc"` there. That is endpoint naming, not the
-  # `cmt = "<observable>"` antipattern: `Cc` is a declared endpoint of every one
-  # of these models, so no `cmt()` slot is auto-injected and no ODE state is
-  # renumbered. Both `central` and `gs` still come back as columns.
+  # requires each observation row to say which endpoint it belongs to, so the
+  # grid sits on the ODE state `central` with `dvid = 1` (Cc, the first
+  # endpoint). Both `central` and `gs` still come back as columns.
   ev <- if (nrow(mod$predDf) > 1) {
-    rxode2::et(ev_dose, times, cmt = "Cc")
+    ev_obs <- rxode2::et(ev_dose, times, cmt = "central")
+    ev_obs$dvid <- ifelse(ev_obs$evid == 0L, 1L, NA_integer_)
+    ev_obs
   } else {
     rxode2::et(ev_dose, times)
   }
@@ -615,8 +615,8 @@ of these twelve models is used for a decision.
 
 1. **Secondary-source transcription.** Every parameter comes from the review's
    Table 4 or prose, not from the primary publications. Each file's `reference`
-   field names both. Re-verification notes per study are in
-   `refharvest/vanderZeeuw_2026_PMC13272613_cited_primaries.jsonl`.
+   field names both. Re-verification notes per study are kept in the
+   maintainers' records.
 2. **IIV convention.** Read as apparent CV% and converted with
    `omega^2 = log(1 + CV^2)`. This follows the review's own stated
    harmonisation (section 2.3) rather than being assumed.
@@ -695,12 +695,13 @@ of these twelve models is used for a decision.
     80% of the maximum predicted probability increase) do not satisfy the Emax
     relation, so EC50 cannot be back-solved from them. Only the PK layer of
     that paper is packaged.
-15. **Fokkink 2022 (GBS) is deliberately not extracted here.** Its primary is
-    already queued for extraction from its own open-access full text. The
+15. **Fokkink 2022 (GBS) is deliberately not extracted here.** Its primary
+    publication is to be extracted from its own open-access full text instead. The
     review is demonstrably unreliable for that row: it swaps the model's
     volumes between Table 4 (Vc 2.87, Vp 2.65) and section 3.2.2.3 prose
     (Vc 2.65, Vp 2.87).
 16. **Lee 2024 is not yet extracted.** Its six-level disease-type covariate on
-    Vp requires minting new `DIS_<disease>` canonical columns, which is not an
-    auto-approved covariate family. All of its parameters are tabulated, so it
-    is ready to ship once those names are ratified.
+    Vp requires minting new `DIS_<disease>` canonical columns, which is not a
+    covariate family whose new members are accepted automatically. All of its
+    parameters are tabulated, so it is ready to ship once those names are
+    ratified.

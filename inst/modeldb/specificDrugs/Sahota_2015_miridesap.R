@@ -7,6 +7,7 @@ Sahota_2015_miridesap <- function() {
     dosing = "mg",
     concentration = "ng/mL (CPHPC plasma); ng/mL-equivalent for SAP (mg/L * 1000)"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -40,10 +41,10 @@ Sahota_2015_miridesap <- function() {
     ),
     DIS_AMYLOID_LOAD = list(
       description = "Whole-body amyloid load ordinal score (0 = no amyloid in healthy volunteers; 1 = small; 2 = moderate; 3 = large).",
-      units = "(categorical 0-3)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = 0,
-      notes = "Sahota 2015 Methods (Dataset production) defines the score; Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1), then adds e_amload2_vp_sap once at DIS_AMYLOID_LOAD>=2 and adds e_amload3_vp_sap again at DIS_AMYLOID_LOAD=3 to enforce monotonicity. Final model yields V4 multipliers of 1, 1, 7.39, and 33.78 for DIS_AMYLOID_LOAD 0, 1, 2, and 3 respectively (Sahota 2015 Results: V4 increased 7.4-fold and 33.78-fold in moderate and large amyloid loads relative to small/none). Baseline-only; not time-varying. Renamed from canonical AMLOAD to DIS_AMYLOID_LOAD on 2026-06-19 per the canonical-register standardization audit.",
+      notes = "Sahota 2015 Methods (Dataset production) defines the score; Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1), then adds e_amload2_vp_sap once at DIS_AMYLOID_LOAD>=2 and adds e_amload3_vp_sap again at DIS_AMYLOID_LOAD=3 to enforce monotonicity. Final model yields V4 multipliers of 1, 1, 7.39, and 33.78 for DIS_AMYLOID_LOAD 0, 1, 2, and 3 respectively (Sahota 2015 Results: V4 increased 7.4-fold and 33.78-fold in moderate and large amyloid loads relative to small/none). Baseline-only; not time-varying. Renamed from canonical AMLOAD to DIS_AMYLOID_LOAD on 2026-06-19 per the canonical-register standardization audit. Units: 0-3.",
       source_name = "AMLOAD"
     ),
     SEXF = list(
@@ -67,7 +68,7 @@ Sahota_2015_miridesap <- function() {
     disease_state = "Healthy volunteers (CPH113776; 21 male subjects) and patients with systemic amyloidosis (CPH114527; cohorts 1-4 spanning small-to-large whole-body amyloid load and normal-to-moderate-severe renal impairment per Sahota 2015 Table 1).",
     dose_range = "Sahota 2015 Methods: CPH113776 used 1 h IV infusions (5-70 mg) and 24 h IV infusion regimens (induction + maintenance, total 86-960 mg). CPH114527 used 48 h IV infusions (124.8-1440 mg) followed by one or three SC doses (10-60 mg). The model also supports SC dosing via the depot compartment with KSC and F fixed at the prior point estimates.",
     regions = NA_character_,
-    notes = "Subject count and study identifiers from Sahota 2015 Methods (Adaptive PK-PD studies). Finer demographics (precise age and weight ranges, female %) are not enumerated in the paper Table 1; Supplementary Materials S1 and S2 were not on disk for this extraction."
+    notes = "Subject count and study identifiers from Sahota 2015 Methods (Adaptive PK-PD studies). Finer demographics (precise age and weight ranges, female %) are not enumerated in the paper Table 1; Supplementary Materials S1 and S2 were not available when this model was built."
   )
 
   ini({
@@ -79,38 +80,38 @@ Sahota_2015_miridesap <- function() {
     # Parameters that the paper holds constant carry a 'fixed()' wrapper.
 
     # ---- CPHPC two-compartment PK ----------------------------------------
-    lcl  <- log(6.85)  ; label("Log CPHPC clearance at CRCL >= 80 mL/min (log L/h); CL = 6.85 L/h")   # Sahota 2015 Table 2 (clearance, footnote a)
-    lvc  <- log(16.15) ; label("Log CPHPC central volume of distribution (log L); V1 = 16.15 L")      # Sahota 2015 Table 2 (central volume V1)
-    lq   <- log(1.72)  ; label("Log CPHPC inter-compartmental clearance (log L/h); Q2 = 1.72 L/h")    # Sahota 2015 Table 2 (intercompartmental clearance Q2)
-    lvp  <- log(17.57) ; label("Log CPHPC peripheral volume (log L); V2 = 17.57 L")                   # Sahota 2015 Table 2 (peripheral volume V2)
+    lcl  <- log(6.85)  ; label("Log CPHPC clearance at CRCL >= 80 mL/min; CL = 6.85 L/h (L/h)")   # Sahota 2015 Table 2 (clearance, footnote a)
+    lvc  <- log(16.15) ; label("Log CPHPC central volume of distribution; V1 = 16.15 L (L)")      # Sahota 2015 Table 2 (central volume V1)
+    lq   <- log(1.72)  ; label("Log CPHPC inter-compartmental clearance; Q2 = 1.72 L/h (L/h)")    # Sahota 2015 Table 2 (intercompartmental clearance Q2)
+    lvp  <- log(17.57) ; label("Log CPHPC peripheral volume; V2 = 17.57 L (L)")                   # Sahota 2015 Table 2 (peripheral volume V2)
 
     # ---- CRCL effect on CPHPC CL (Sahota 2015 Eq. 1) ---------------------
-    e_crcl_cl <- 0.015 ; label("Linear slope of CRCL effect on CPHPC CL below the 80 mL/min threshold (per mL/min)")  # Sahota 2015 Table 2 (CRCL x clearance) and Eq. 1
+    e_crcl_cl <- 0.015 ; label("Linear slope of CRCL effect on CPHPC CL below the 80 mL/min threshold (1/(mL/min))")  # Sahota 2015 Table 2 (CRCL x clearance) and Eq. 1
 
     # ---- Subcutaneous depot (KSC and F fixed at prior estimates) ---------
-    lka     <- fixed(log(1.5)) ; label("Log SC absorption rate constant (log 1/h); KSC = 1.5 1/h")                  # Sahota 2015 Table 2 (KSC: 1.5 FIX); Methods
-    lfdepot <- fixed(log(1))   ; label("Log SC bioavailability (log unitless); F = 1")                              # Sahota 2015 Methods: bioavailability assumed complete for SC doses
+    lka     <- fixed(log(1.5)) ; label("Log SC absorption rate constant; KSC = 1.5 1/h (1/h)")                  # Sahota 2015 Table 2 (KSC: 1.5 FIX); Methods
+    lfdepot <- fixed(log(1))   ; label("Log SC bioavailability; F = 1 (unitless)")                              # Sahota 2015 Methods: bioavailability assumed complete for SC doses
 
     # ---- SAP turnover ---------------------------------------------------
-    lkout <- log(0.046) ; label("Log SAP elimination rate constant (log 1/h); KOUT = 0.046 1/h")    # Sahota 2015 Table 2 (KOUT)
-    lsap0 <- log(31.10) ; label("Log baseline plasma SAP concentration in males (log mg/L); SAP_BASE = 31.10 mg/L")  # Sahota 2015 Table 2 (SAP_BASE)
+    lkout <- log(0.046) ; label("Log SAP elimination rate constant; KOUT = 0.046 1/h (1/h)")    # Sahota 2015 Table 2 (KOUT)
+    lc0_sap <- log(31.10) ; label("Log baseline plasma SAP concentration in males; SAP_BASE = 31.10 mg/L (mg/L)")  # Sahota 2015 Table 2 (SAP_BASE)
 
     # ---- SAP distribution -----------------------------------------------
     # V3 = V1 by structural constraint (Sahota 2015 Methods: 'complex formation
     # assumed to occur in well stirred conditions in a common central
     # compartment (V1 = V3)'); not a separately estimated parameter.
-    lvp_sap <- log(12.15) ; label("Log SAP peripheral volume at DIS_AMYLOID_LOAD <= 1 (log L); V4 reference = 12.15 L")  # Sahota 2015 Table 2 (peripheral volume V4)
-    lq_sap  <- log(2.84)  ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0 (log L/h); Q4 reference = 2.84 L/h")  # Sahota 2015 Table 2 (intercompartmental clearance Q4)
+    lvp_sap <- log(12.15) ; label("Log SAP peripheral volume at DIS_AMYLOID_LOAD <= 1; V4 reference = 12.15 L (L)")  # Sahota 2015 Table 2 (peripheral volume V4)
+    lq_sap  <- log(2.84)  ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0; Q4 reference = 2.84 L/h (L/h)")  # Sahota 2015 Table 2 (intercompartmental clearance Q4)
 
     # ---- SAP covariate effects (Sahota 2015 Eq. 2) -----------------------
-    e_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
-    e_sexf_sap0      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
-    e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment (V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)))")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
-    e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment (large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
+    e_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present (unitless)")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
+    e_sexf_c0_sap      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
+    e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment; V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)) (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
+    e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment; large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
 
     # ---- CPHPC + free SAP <-> complex binding ----------------------------
-    lkon  <- log(1.94e6) ; label("Log SAP-CPHPC binding on-rate (log L/(mol h)); KON = 1.94e6 L/(mol h)")  # Sahota 2015 Table 2 (association rate KON)
-    lkint <- log(5.78)   ; label("Log SAP-CPHPC complex internalisation rate (log 1/h); KINT = 5.78 1/h")  # Sahota 2015 Table 2 (complex elimination KINT)
+    lkon  <- log(1.94e6) ; label("Log SAP-CPHPC binding on-rate; KON = 1.94e6 L/(mol h) (L/(mol*h))")  # Sahota 2015 Table 2 (association rate KON)
+    lkint <- log(5.78)   ; label("Log SAP-CPHPC complex internalisation rate; KINT = 5.78 1/h (1/h)")  # Sahota 2015 Table 2 (complex elimination KINT)
 
     # ---- IIV ------------------------------------------------------------
     # Paper reports BSV percent (CV%); converted to log-normal omega^2 via
@@ -122,7 +123,7 @@ Sahota_2015_miridesap <- function() {
     etalvp     ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, peripheral volume V2)
     etalka     ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, KSC)
     etalkout   ~ 0.1560          # BSV 41.09% (Sahota 2015 Table 2, KOUT)
-    etalsap0   ~ 0.0406          # BSV 20.36% (Sahota 2015 Table 2, SAP_BASE)
+    etalc0_sap   ~ 0.0406          # BSV 20.36% (Sahota 2015 Table 2, SAP_BASE)
     etalq_sap  ~ 0.2413          # BSV 52.24% (Sahota 2015 Table 2, intercompartmental clearance Q4)
     etalvp_sap ~ 0.3117          # BSV 60.48% (Sahota 2015 Table 2, peripheral volume V4)
     etalkon    ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, KON)
@@ -167,7 +168,7 @@ Sahota_2015_miridesap <- function() {
     v4_amload_factor <- 1 + e_amload2_vp_sap * amload_ge_2 + e_amload3_vp_sap * amload_ge_3
 
     # SEXF effect on SAP baseline (Eq. 2)
-    sap0_sexf_factor <- 1 + e_sexf_sap0 * SEXF
+    sap0_sexf_factor <- 1 + e_sexf_c0_sap * SEXF
 
     # ------------------------------------------------------------------
     # Individual parameters
@@ -178,7 +179,7 @@ Sahota_2015_miridesap <- function() {
     vp     <- exp(lvp     + etalvp)
     ka     <- exp(lka     + etalka)
     kout   <- exp(lkout   + etalkout)
-    sap0   <- exp(lsap0   + etalsap0)   * sap0_sexf_factor   # mg/L
+    c0_sap   <- exp(lc0_sap   + etalc0_sap)   * sap0_sexf_factor   # mg/L
     kon    <- exp(lkon    + etalkon)                          # L/(mol*h)
     kint   <- exp(lkint   + etalkint)                         # 1/h
     q_sap  <- exp(lq_sap  + etalq_sap)  * q4_amliver_factor
@@ -213,7 +214,7 @@ Sahota_2015_miridesap <- function() {
     # Results: 'At baseline, free SAP was assumed to be in equilibrium
     # between production and elimination in the central compartment.'
     # ------------------------------------------------------------------
-    sap_production <- kout * sap0 / MW_SAP
+    sap_production <- kout * c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
     # Initial conditions: total SAP starts at the per-subject baseline
@@ -221,8 +222,8 @@ Sahota_2015_miridesap <- function() {
     # baseline so the two-compartment system begins at equilibrium; the
     # complex compartment defaults to zero before dosing.
     # ------------------------------------------------------------------
-    total_target(0)      <- sap0 / MW_SAP
-    target_peripheral(0) <- sap0 / MW_SAP
+    total_target(0)      <- c0_sap / MW_SAP
+    target_peripheral(0) <- c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
     # ODE system. Compartments and units:

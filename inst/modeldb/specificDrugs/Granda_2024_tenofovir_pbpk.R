@@ -186,10 +186,10 @@ Granda_2024_tenofovir_pbpk <- function() {
     label("Unbound intrinsic secretory clearance, total over the 3 proximal-tubule subsegments (L/h)")  # Granda 2024 Table 3, median of the 27 optimized values
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
-    fup  <- fixed(0.993)
-    label("Unbound fraction in plasma")  # Granda 2024 Table 2 (footnote b) and Methods ("set as 99.3% ... for all subjects based on literature")
-    bp   <- fixed(0.55)
-    label("Blood-to-plasma concentration ratio")  # Granda 2024 Table 2 (footnote e)
+    fu  <- fixed(0.993)
+    label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote b) and Methods ("set as 99.3% ... for all subjects based on literature")
+    bpr   <- fixed(0.55)
+    label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote e)
     papp <- fixed(0.37)
     label("Apparent passive permeability (10^-6 cm/s)")  # Granda 2024 Table 2 (footnote e)
     secscalar <- fixed(0.033)
@@ -210,16 +210,16 @@ Granda_2024_tenofovir_pbpk <- function() {
     ## framework idiom for "no basic moiety" (Huang 2020 MATLAB comment:
     ## "a very low number for the pKa_base --> no ionization").
     pka_acid <- fixed(2)
-    label("Acid pKa (model-identified as fully ionized; see comment)")  # NOT reported in any on-disk source; identified by reproduction of Tables 3-4
+    label("Acid pKa; model-identified as fully ionized; see comment (unitless)")  # NOT reported in any available source; identified by reproduction of Tables 3-4
     pka_base <- fixed(1)
-    label("Base pKa (framework sentinel for no basic moiety)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
+    label("Base pKa; framework sentinel for no basic moiety (unitless)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
 
     ## ---- Framework system parameters -----------------------------------
     lvc <- fixed(log(42))
     label("Central (venous blood) volume of distribution (L)")  # Huang & Isoherranen 2020 MATLAB V_ven0 = 42 L
     fu_invitro <- fixed(1)
     label("Un-ionized fraction in the transwell donor chamber (unitless)")  # Huang & Isoherranen 2020 MATLAB In_vitro_unionization = 1 (framework default; not reported by Granda 2024, and provably immaterial here because the passive terms vanish)
-    clh <- fixed(0)
+    cl_hepatic <- fixed(0)
     label("Hepatic (non-renal) blood clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CLh = 0; Granda 2024 simulates renal clearance only
     clreabs_api <- fixed(0)
     label("Active apical reabsorption clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CL_api_reabs = 0; no active reabsorption reported for this compound
@@ -233,7 +233,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     ## a deterministic per-subject forward predictor whose inputs are all
     ## measured. Fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not estimated by the paper)")  # not reported; fixed at 0
+    label("Proportional residual error; not estimated by the paper (fraction)")  # not reported; fixed at 0
   })
 
   model({
@@ -330,8 +330,8 @@ Granda_2024_tenofovir_pbpk <- function() {
     ##    applied to basolateral uptake and to apical efflux.
     ## =====================================================================
     vc     <- exp(lvc)
-    fupbp  <- fup / bp
-    fucell <- fup
+    fupbp  <- fu / bpr
+    fucell <- fu
     clsec  <- exp(lclintsec) * secscalar / 3
 
     cb      <- central / vc                      # blood concentration (mg/L)
@@ -484,7 +484,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     ## =====================================================================
     ## 8. Systemic compartment and bladder.
     ## =====================================================================
-    d/dt(central) <- qk * (c_cd5_blood - cb) - clh * cb / bp
+    d/dt(central) <- qk * (c_cd5_blood - cb) - cl_hepatic * cb / bpr
     d/dt(urine)   <- q_urine * c_cd5_lumen
 
     ## =====================================================================
@@ -493,7 +493,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     ##    times 1000/60 to convert L/h to mL/min), which is the quantity the
     ##    paper tabulates in Tables 3 and 4.
     ## =====================================================================
-    Cc  <- cb / bp
+    Cc  <- cb / bpr
     CLr <- 1000 / 60 * q_urine * c_cd5_lumen / Cc
     Cc ~ prop(propSd)
   })

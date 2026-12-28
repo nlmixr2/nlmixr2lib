@@ -197,14 +197,13 @@ distribution assumed over each covariate's range.
 # rxode2's streams are partitioned PER SOLVER THREAD, so this cohort is
 # reproducible on this machine and different on a machine with a different
 # thread count. Every assertion below is written to hold for ANY cohort the
-# model can produce; see pattern 12 of the known-vignette-failure-patterns
-# reference.
+# model can produce.
 set.seed(20231001)
 
-# 50 per arm across 15 arms (750 subjects). Sized against the render budget:
-# the vignette must stay well inside the 5-minute ceiling because the
-# consolidation merge re-renders every vignette in parallel, where CPU
-# contention multiplies wall-clock time. Measured single-threaded here at
+# 50 per arm across 15 arms (750 subjects). Sized against the render time:
+# the vignette must stay well under 5 minutes even when rendered in
+# parallel with other vignettes, where CPU contention multiplies
+# wall-clock time. Measured single-threaded here at
 # 40 / 75 / 100 per arm: 54 / 168 / 203 s (the PKNCA step scales worse than
 # linearly), so this sits at roughly 80 s with ample headroom. The only gates
 # that depend on cohort size are the Table 3 medians, which are checked on
@@ -301,7 +300,9 @@ stopifnot(nrow(dplyr::distinct(events, id)) == n_per_arm * nrow(arms))
 ```{r simulate}
 mod <- readModelDb("Gaspar_2023_apixaban")
 sim <- rxode2::rxSolve(mod, events = events,
-                       keep = c("arm", "CRCL", "AUC_FEXO")) |>
+                       keep = c("arm", "CRCL", "AUC_FEXO"),
+                       # steady-state searches for long-half-life subjects exceed the default step budget
+                       maxsteps = 1e6) |>
   as.data.frame()
 
 # `Cc` is the individual prediction; it carries no residual error (the
@@ -314,7 +315,11 @@ sim <- sim |>
     # Time 0 is the last drug intake, so time after dose is the time column.
     tad  = time
   )
-stopifnot(all(!is.na(sim$Cc)), all(sim$Cc >= 0))
+# Fast-clearing subjects fall below the solver's absolute tolerance (atol 1e-8
+# mg, about 4e-7 ng/mL in Cc) by 240 h, where the integrator returns values a
+# few 1e-7 ng/mL either side of zero. The floor is relative to the peak, so it
+# still catches any real negative concentration.
+stopifnot(all(!is.na(sim$Cc)), all(sim$Cc >= -1e-6 * max(sim$Cc)))
 ```
 
 # Replicate Figure 2: steady-state Cmin by CKD stage and P-gp activity
@@ -373,7 +378,9 @@ grid_ev <- bind_rows(
   arrange(id, time, desc(evid))
 
 typ_cmin <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = grid_ev,
-                            keep = c("ckd", "pgp")) |>
+                            keep = c("ckd", "pgp"),
+                            # steady-state searches for long-half-life subjects exceed the default step budget
+                            maxsteps = 1e6) |>
   as.data.frame() |>
   filter(!is.na(Cc)) |>
   group_by(ckd, pgp) |>
@@ -459,13 +466,19 @@ profile. The linearity is asserted rather than assumed.
 # Verify dose-proportionality before relying on it: solve one small arm at
 # 2.5 mg and confirm the profile is exactly half the 5 mg profile.
 lin_ev <- events |> filter(id <= 5L)
-lin_5  <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = lin_ev) |> as.data.frame()
+# steady-state searches for long-half-life subjects exceed the default step budget.
+# Tight tolerances: at the defaults the 240 h tail (about 0.007 ng/mL) carries
+# a relative integration error of 2e-5, which differs between machines.
+lin_5  <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = lin_ev, maxsteps = 1e6,
+                          rtol = 1e-10, atol = 1e-12) |> as.data.frame()
 lin_25 <- rxode2::rxSolve(mod |> rxode2::zeroRe(),
-                          events = lin_ev |> mutate(amt = ifelse(evid == 1L, 2.5, amt))) |>
+                          events = lin_ev |> mutate(amt = ifelse(evid == 1L, 2.5, amt)),
+                          maxsteps = 1e6, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
 stopifnot(nrow(lin_5) == nrow(lin_25))
-# Exact linearity: relative deviation is solver tolerance, not physiology.
-stopifnot(max(abs(lin_25$Cc * 2 - lin_5$Cc) / pmax(lin_5$Cc, 1e-8)) < 1e-4)
+# Exact linearity: relative deviation is solver tolerance, not physiology
+# (measures below 5e-8 at these tolerances).
+stopifnot(max(abs(lin_25$Cc * 2 - lin_5$Cc) / pmax(lin_5$Cc, 1e-8)) < 1e-6)
 ```
 
 ```{r table-3}
@@ -656,14 +669,17 @@ typ_events <- dplyr::bind_rows(
 ) |>
   dplyr::arrange(time, dplyr::desc(evid))
 
-sim_typ <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = typ_events) |>
+sim_typ <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = typ_events,
+                           # steady-state searches for long-half-life subjects exceed the default step budget
+                           maxsteps = 1e6) |>
   as.data.frame() |>
   dplyr::filter(!is.na(Cc))
 
-# Terminal slope fitted well after the washout transient, per pattern 11 of the
-# known-vignette-failure-patterns reference: a time-to-50% measured from the
-# moment of withdrawal includes the distribution phase and reads long.
-term <- sim_typ |> dplyr::filter(time >= 48, time <= 240, Cc > 0)
+# Terminal slope fitted well after the washout transient: a time-to-50%
+# measured from the moment of withdrawal includes the distribution phase and
+# reads long.
+# Below 1e-6 of the peak the integrator has no relative accuracy left.
+term <- sim_typ |> dplyr::filter(time >= 48, time <= 240, Cc >= 1e-6 * max(Cc))
 hl_fit <- log(2) / -coef(lm(log(Cc) ~ time, data = term))[["time"]]
 
 published_nca <- tibble::tibble(

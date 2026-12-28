@@ -1,6 +1,11 @@
 deAlwis_1998_ondansetron <- function() {
   description <- "Two-compartment population PK model with zero-order intravenous-infusion input for ondansetron in pooled paediatric, young-adult, elderly, and aged subjects (de Alwis 1998). The paper uses an empirical additive linear-regression covariate model in the 1990s NONMEM tradition (Maitre 1991 three-step approach): clearance CL and inter-compartmental clearance CLd are sex-stratified with separate male and female intercepts and slopes; the central volume V1 has a body-weight slope only; the steady-state volume Vss has body-weight and age slopes; the peripheral volume Vp is derived as Vss - V1. Inter-individual variability is diagonal log-normal on CL, V1, Vss, and CLd. Proportional residual error is stratified across five paper-defined study sub-populations (young healthy volunteers 18-41 y, elderly healthy volunteers 61-75 y, aged healthy volunteers >= 75 y, paediatric cancer patients receiving chemotherapy, paediatric patients receiving general anaesthesia), switched at runtime via the canonical AGE / DIS_HEALTHY / DIS_CANCER_PED covariates."
-  reference <- "de Alwis DP, Aarons L, Palmer JL. Population pharmacokinetics of ondansetron: a covariate analysis. Br J Clin Pharmacol. 1998. doi:10.1046/j.1365-2125.1998.00756.x"
+  reference <- paste(
+    "de Alwis DP, Aarons L, Palmer JL. Population pharmacokinetics of",
+    "ondansetron: a covariate analysis. Br J Clin Pharmacol.",
+    "1998;46(2):117-125. doi:10.1046/j.1365-2125.1998.00756.x.",
+    sep = " "
+  )
   vignette <- "deAlwis_1998_ondansetron"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -137,7 +142,7 @@ deAlwis_1998_ondansetron <- function() {
     # (multiplicative error). omega^2 = log(CV^2 + 1) with CV expressed
     # as a fraction.
     #   CL:   CV 29.6%  -> log(1 + 0.296^2) = log(1.0876) = 0.0840
-    #   V1:   CV 71.1%  -> log(1 + 0.711^2) = log(1.5055) = 0.4090
+    #   V1:   CV 71.1%  -> log(1 + 0.711^2) = log(1.5055) = 0.4091
     #   Vss:  CV 36.7%  -> log(1 + 0.367^2) = log(1.1347) = 0.1264
     #   CLd:  CV 37.0%  -> log(1 + 0.370^2) = log(1.1369) = 0.1283
     # All four etas (etalcl, etalvc, etalvss, etalq) are declared in
@@ -147,7 +152,7 @@ deAlwis_1998_ondansetron <- function() {
     # lcl / lvc / lq fixed-effect parameters in ini(). The etas are
     # still log-normal multiplicative on the resulting typical values.
     etalcl  ~ 0.0840   # Table 1, Final covariate model, All data, CL CV 29.6%
-    etalvc  ~ 0.4090   # Table 1, Final covariate model, All data, V1 CV 71.1% (V1 maps onto canonical vc)
+    etalvc  ~ log(1 + 0.711^2)  # Table 1, Final covariate model, All data, V1 CV 71.1% (V1 maps onto canonical vc)
     etalvss ~ 0.1264   # Table 1, Final covariate model, All data, Vss CV 36.7% (paper-specific eta on Vss; see paper_specific_etas above)
     etalq   ~ 0.1283   # Table 1, Final covariate model, All data, CLd CV 37.0% (CLd maps onto canonical q)
 

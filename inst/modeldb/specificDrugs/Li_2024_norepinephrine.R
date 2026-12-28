@@ -36,8 +36,7 @@ Li_2024_norepinephrine <- function() {
       description = "Measured plasma concentration of co-administered propofol",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "0 (awake phase; no propofol administered)",
-      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model.",
+      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model. Reference: 0 (awake phase; no propofol administered).",
       source_name = "CPROP"
     )
   )
@@ -83,8 +82,8 @@ Li_2024_norepinephrine <- function() {
     # scale: Eq. 2 divides theta_AGE~CL by 100 explicitly, and applying the
     # same /100 to Eq. 4 reproduces the paper's own arithmetic exactly (see
     # the model() block and the vignette Errata).
-    e_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL (per 100 ug/mL, exponential)") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
-    e_age_cl                <- -0.344; label("Effect of age on CL (per 100 years, exponential)")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
+    e_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL; exponential (1/(100 ug/mL))") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
+    e_age_cl                <- -0.344; label("Effect of age on CL; exponential (1/(100 year))")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
 
     # IIV. Table 3 reports %CV; the table footnote gives the back-transform
     # omega^2 = log((CV/100)^2 + 1). IIV on Q was tested and removed

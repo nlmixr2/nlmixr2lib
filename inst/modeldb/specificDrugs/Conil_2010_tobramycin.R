@@ -1,6 +1,12 @@
 Conil_2010_tobramycin <- function() {
   description <- "Two-compartment IV population PK model for tobramycin in adult ICU patients receiving once-daily aminoglycoside therapy for nosocomial Gram-negative infections (Conil 2010); additive linear covariate effects of Cockcroft-Gault creatinine clearance and height on CL, with no IIV on Q or V2."
-  reference <- "Conil JM, Georges B, Ruiz S, Rival T, Seguin T, Cougot P, Fourcade O, Houin G, Saivin S. Tobramycin disposition in ICU patients receiving a once daily regimen: population approach and dosage simulations. Br J Clin Pharmacol. 2011;71(1):61-71. doi:10.1111/j.1365-2125.2010.03793.x"
+  reference <- paste(
+    "Conil JM, Georges B, Ruiz S, Rival T, Seguin T, Cougot P, Fourcade O,",
+    "Houin G, Saivin S. Tobramycin disposition in ICU patients receiving a",
+    "once daily regimen: population approach and dosage simulations. Br J Clin",
+    "Pharmacol. 2011;71(1):61-71. doi:10.1111/j.1365-2125.2010.03793.x.",
+    sep = " "
+  )
   vignette <- "Conil_2010_tobramycin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -67,8 +73,8 @@ Conil_2010_tobramycin <- function() {
     # Covariate effects on CL: linear-additive deviations from the reference
     # covariate values, applied to the typical (intercept) CL exp(lcl).
     # Form (Conil 2010 Table 2 equation): TVCL = THETA1 + THETA2*(COCK-94) + THETA3*(HEIG-172).
-    e_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h per mL/min)") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
-    e_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h per cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
+    e_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h/(mL/min))") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
+    e_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h/cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
 
     # Inter-individual variability (Conil 2010 Table 2, 'Final model' column).
     # Omega values are variances on the log-scale because the paper applies

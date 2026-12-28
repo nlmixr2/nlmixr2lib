@@ -78,7 +78,7 @@ Garcia_2025_garadacimab <- function() {
   )
 
   # Covariates that the source screened, and in one case RETAINED in the final
-  # model, but for which no usable point estimate is reported anywhere on disk.
+  # model, but for which no usable point estimate is reported in any available source.
   # Documentation only -- checkModelConventions() does not require these to be
   # referenced in model().
   covariatesDataExcluded <- list(
@@ -87,7 +87,7 @@ Garcia_2025_garadacimab <- function() {
       units = "POB (proportion of baseline, chromogenic S-2302 assay)",
       type = "continuous",
       reference_category = NULL,
-      notes = "RETAINED in the source's final PopPK/PD model as a power covariate on BOTH E0 and EC50, centred at 0.134 (Methods S1 PopPK/PD code: LE0PD = THETA(5)*LOG(BLPD2/0.134); LEC50PD = THETA(6)*LOG(BLPD2/0.134); missing values imputed to the 0.134 median). However, THETA(5) and THETA(6) are NOT reported: Table S6 tabulates only the four structural PD parameters, and the only rendering of the effect is the Figure S6 forest plot (EC50 only, no E0 panel), which is an image with no accompanying data table and whose x-axis anchors -- the 10th and 90th percentiles of baseline kallikrein activity -- are not tabulated in Table S3 or anywhere else on disk. The coefficients are therefore not digitisable. This model file is accordingly the REFERENCE-SUBJECT PopPK/PD model at baseline kallikrein activity = 0.134 POB, where both covariate terms are exactly zero by construction and the Table S6 structural estimates apply directly. The source's own conclusion is that this covariate is not clinically meaningful: the EC50 point estimates and 95% CIs normalised to the reference subject were almost fully contained within the 80-125% reference range (Results Section 3.4; Discussion). No canonical covariate column is proposed because the coefficient cannot be populated; note that the existing register entry PKK_BL is a DIFFERENT concept (baseline plasma prekallikrein CONCENTRATION in mg/L), not an enzymatic activity readout."
+      notes = "RETAINED in the source's final PopPK/PD model as a power covariate on BOTH E0 and EC50, centred at 0.134 (Methods S1 PopPK/PD code: LE0PD = THETA(5)*LOG(BLPD2/0.134); LEC50PD = THETA(6)*LOG(BLPD2/0.134); missing values imputed to the 0.134 median). However, THETA(5) and THETA(6) are NOT reported: Table S6 tabulates only the four structural PD parameters, and the only rendering of the effect is the Figure S6 forest plot (EC50 only, no E0 panel), which is an image with no accompanying data table and whose x-axis anchors -- the 10th and 90th percentiles of baseline kallikrein activity -- are not tabulated in Table S3 or in any other available source. The coefficients are therefore not digitisable. This model file is accordingly the REFERENCE-SUBJECT PopPK/PD model at baseline kallikrein activity = 0.134 POB, where both covariate terms are exactly zero by construction and the Table S6 structural estimates apply directly. The source's own conclusion is that this covariate is not clinically meaningful: the EC50 point estimates and 95% CIs normalised to the reference subject were almost fully contained within the 80-125% reference range (Results Section 3.4; Discussion). No canonical covariate column is proposed because the coefficient cannot be populated; note that the existing register entry PKK_BL is a DIFFERENT concept (baseline plasma prekallikrein CONCENTRATION in mg/L), not an enzymatic activity readout."
     )
   )
 
@@ -138,7 +138,7 @@ Garcia_2025_garadacimab <- function() {
     # F1 = EXPLOGITF1/(1+EXPLOGITF1), with ETA(3) added on the logit
     # scale). F1 applies to compartment 1 (the depot) only, so IV doses
     # administered into the central compartment are unaffected.
-    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability (unitless; F1 = 0.387)")  # Table S4 final model F1 = 0.387 (95% CI 0.344-0.431)
+    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability; F1 = 0.387 (unitless)")  # Table S4 final model F1 = 0.387 (95% CI 0.344-0.431)
 
     # ------------------------------------------------------------------
     # PK covariate effects -- Table S4 FINAL model column.
@@ -186,8 +186,6 @@ Garcia_2025_garadacimab <- function() {
     #   F1-CL covariance= 0.154  (Corr 0.614)
     #   F1-V2 covariance= 0.174  (Corr 0.342)
     #   IIV-F1          = 0.359  (logit scale)
-    # (comments must sit OUTSIDE the c() -- rxode2 fails to parse a trailing
-    # comment inside a multi-line omega c() block.)
     etalcl + etalvc + etalogitfdepot ~ c(
       0.175,
       0.263, 0.717,
@@ -202,7 +200,7 @@ Garcia_2025_garadacimab <- function() {
     # ------------------------------------------------------------------
     lemax <- log(0.988);  label("Maximum fractional inhibition of FXIIa-mediated kallikrein activity (unitless)") # Table S6 final model Emax = 0.988 (95% CI 0.981-0.996)
     lec50 <- log(17600);  label("Garadacimab concentration producing half-maximal inhibition (ng/mL)")            # Table S6 final model EC50 = 17600 ng/mL (95% CI 16400-18800)
-    le0   <- log(98.8);   label("Baseline FXIIa-mediated kallikrein activity (percent of baseline)")                # Table S6 final model E0 = 98.8 % of baseline (95% CI 94.9-103)
+    le0   <- log(98.8);   label("Baseline FXIIa-mediated kallikrein activity; % of baseline (%)")                # Table S6 final model E0 = 98.8 % of baseline (95% CI 94.9-103)
     lhill <- log(2.05);   label("Hill coefficient of the inhibitory sigmoid (unitless)")                         # Table S6 final model Hill coefficient = 2.05 (95% CI 1.88-2.23)
 
     # ------------------------------------------------------------------
@@ -251,7 +249,7 @@ Garcia_2025_garadacimab <- function() {
     # ------------------------------------------------------------------
     propSd            <- 0.198746; label("Proportional residual error SD on garadacimab plasma concentration (unitless)")                   # Table S5 final model proportional residual variance = 0.0395 (CV% 19.9)
     propSd_kallikrein <- 0.240208; label("Proportional residual error SD on FXIIa-mediated kallikrein activity (unitless)")                 # Table S7 final model proportional residual variance = 0.0577 (CV% 24.0)
-    addSd_kallikrein  <- 2.451530; label("Additive residual error SD on FXIIa-mediated kallikrein activity (percent of baseline)")          # Table S7 final model additive residual variance = 6.01 (SD 2.45)
+    addSd_kallikrein  <- 2.451530; label("Additive residual error SD on FXIIa-mediated kallikrein activity; % of baseline (%)")          # Table S7 final model additive residual variance = 6.01 (SD 2.45)
   })
 
   model({

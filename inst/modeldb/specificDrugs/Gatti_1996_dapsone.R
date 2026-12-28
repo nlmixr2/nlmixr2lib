@@ -85,8 +85,8 @@ Gatti_1996_dapsone <- function() {
         "0.953 1/h; the paper's simulation used Ka = 0.957 1/h",
         "(Discussion paragraph 7), with the 0.4% discrepancy attributed",
         "to rounding of theta3 from a precise estimate near 1.043 down",
-        "to 1.04 in Table 3 display. The form was confirmed by operator",
-        "sidecar response 2026-05-30 (request-001 q1=A)."
+        "to 1.04 in Table 3 display. The form was confirmed by the",
+        "maintainers on 2026-05-30."
       ),
       source_name = "Bilirubin (paper Materials and Methods Table 1)"
     )
@@ -158,8 +158,8 @@ Gatti_1996_dapsone <- function() {
     #   V/F  = theta2 + theta2*theta4*R = theta2 * (1 + theta4 * R)
     # with the SAME theta4 enforced for CL/F and V/F (dOFV 1.23, P > 0.05).
     # The bilirubin form on Ka is NOT written as an equation in the paper;
-    # operator sidecar response (2026-05-30 request-001 q1=A) selected the
-    # multiplicative / fractional form by analogy to the rifampin equation:
+    # the multiplicative / fractional form is used by analogy to the
+    # rifampin equation:
     #   Ka = theta3 * (1 + theta5 * TBILI)
     # ============================================================
     e_rif_cl_vc <- 0.696
@@ -167,40 +167,47 @@ Gatti_1996_dapsone <- function() {
     # Table 3 theta4 (= theta6 by likelihood-ratio shared-effect test):
     # 0.696 (95% CI 0.318, 1.074); 69.6% increase in CL/F and V/F
     e_tbili_ka <- -0.119
-    label("Bilirubin fractional effect on Ka (per mg/dL TBILI)")
+    label("Bilirubin fractional effect on Ka; per mg/dL TBILI (1/(mg/dL))")
     # Table 3 theta5: -0.119 (95% CI -0.08, -0.158); ~12% decrease in Ka
     # per mg/dL TBILI
 
     # ============================================================
     # Inter-individual variability -- Gatti 1996 Table 3 ('Mean' CV row)
     # and Results paragraph 1 ('interpatient variability was modeled
-    # with a constant coefficient of variation' -- standard log-normal /
-    # exponential form, so omega^2 = log(1 + CV^2)).
+    # with a constant coefficient of variation').
+    # The printed CV% is omega x 100, so omega^2 = (CV/100)^2. Table 3
+    # gives 95% CIs; the theta rows are symmetric (Wald), so the CV rows
+    # are a Wald CI on omega^2 shown on the % scale, and squared back their
+    # endpoints are symmetric about omega^2. The wide Ka row decides:
+    #   Ka 85% (45, 111): squared-CI midpoint -0.7% from 0.85^2 (inside
+    #   its rounding interval); log(1 + CV^2) gives -9.2% (outside).
+    #   CL/F 35% (20, 46): +2.7% vs 0.0%; both inside rounding.
+    # Before 2026-10 this file used log(1 + CV^2) (CL/F 0.1156, Ka
+    # 0.5438); see the vignette Errata.
     #
     # V/F IIV was significant in the basic model (19% CV) but became
     # non-significant after covariate inclusion and was dropped from
     # the final model (Results paragraph 4). No etalvc here.
     # ============================================================
-    etalcl ~ log(1 + 0.35^2)
-    # Table 3 CV(CL/F) = 35% (95% CI 20, 46); omega^2 = log(1 + 0.35^2)
-    etalka ~ log(1 + 0.85^2)
-    # Table 3 CV(Ka) = 85% (95% CI 45, 111); omega^2 = log(1 + 0.85^2)
+    etalcl ~ 0.1225
+    # Table 3 CV(CL/F) = 35% (95% CI 20, 46); omega^2 = 0.35^2
+    etalka ~ 0.7225
+    # Table 3 CV(Ka) = 85% (95% CI 45, 111); omega^2 = 0.85^2
 
     # ============================================================
     # Residual error -- form is reported (Results paragraph 1:
     # 'proportional-plus-constant-error model') but the numerical
     # magnitudes for sigma_prop and sigma_add are NOT reported anywhere
-    # in the publication. Operator sidecar response (2026-05-30
-    # request-001 q2=A modified) instructs that both be FIXED at 0 here
-    # and the gap be documented prominently in the validation vignette
+    # in the publication. Both are therefore FIXED at 0 here and the gap
+    # is documented prominently in the validation vignette
     # Errata section. Users running stochastic VPCs must supply their
     # own residual error magnitudes; the assay specs (LLOQ 0.031 mg/L,
     # HPLC RSD < 10%) provide a defensible lower bound.
     # ============================================================
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- not reported in paper)")
+    label("Proportional residual SD; 0 -- not reported in paper (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- not reported in paper)")
+    label("Additive residual SD; 0 -- not reported in paper (mg/L)")
   })
 
   model({
@@ -213,7 +220,7 @@ Gatti_1996_dapsone <- function() {
     # Individual PK parameters with multiplicative covariate effects.
     # The rifampin form matches the explicit equation in Gatti 1996
     # Results paragraph 3 (shared theta on CL/F and V/F); the
-    # bilirubin form matches by analogy per operator sidecar (q1=A).
+    # bilirubin form matches by analogy.
     # ============================================================
     cl <- exp(lcl + etalcl) * (1 + e_rif_cl_vc * CONMED_RIF)
     vc <- exp(lvc) * (1 + e_rif_cl_vc * CONMED_RIF)

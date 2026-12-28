@@ -16,13 +16,13 @@ Valke_2024_factorviii_thrombinPeak <- function() {
     sep = " "
   )
   reference <- paste(
-    "Valke LLFG, Cloesmeijer ME, Mansouritorghabeh H, Barteling W,",
-    "Blijlevens NMA, Cnossen MH, Mathot RAA, Schols SEM, van Heerde WL.",
+    "Valke LLFG, Cloesmeijer ME, Mansouritorghabeh H, Barteling W, Blijlevens",
+    "NMA, Cnossen MH, Mathot RAA, Schols SEM, van Heerde WL.",
     "Pharmacokinetic-Pharmacodynamic Modelling in Hemophilia A: Relating",
     "Thrombin and Plasmin Generation to Factor VIII Activity After",
-    "Administration of a VWF/FVIII Concentrate.",
-    "Eur J Drug Metab Pharmacokinet. 2024 Mar;49(2):191-205.",
-    "doi:10.1007/s13318-024-00876-6. PMID:38367174. PMCID:PMC10904421.",
+    "Administration of a VWF/FVIII Concentrate. Eur J Drug Metab",
+    "Pharmacokinet. 2024;49(2):191-205. doi:10.1007/s13318-024-00876-6.",
+    "PMID:38367175. PMCID:PMC10904421.",
     sep = " "
   )
   vignette <- "Valke_2024_factorviii_thrombin_plasmin"
@@ -99,8 +99,8 @@ Valke_2024_factorviii_thrombinPeak <- function() {
     # Normalized thrombin peak height, proportional-baseline Emax model
     # (Valke 2024 Supplementary Methods Eqs. 8 + 9 and the formula block
     # printed beneath Table 3).
-    le0    <- log(11.2) ; label("Baseline normalized thrombin peak height (% of normal pooled plasma)")            # Valke 2024 Table 3: Baseline effect = 11.2% of NPP (RSE 26.3%)
-    lemax  <- log(8.06) ; label("Maximal FVIII effect on normalized thrombin peak height (factor of baseline)")    # Valke 2024 Table 3: Maximal effect = 8.06 x baseline (RSE 32.6%)
+    le0    <- log(11.2) ; label("Baseline normalized thrombin peak height; % of normal pooled plasma (%)")            # Valke 2024 Table 3: Baseline effect = 11.2% of NPP (RSE 26.3%)
+    lemax  <- log(8.06) ; label("Maximal FVIII effect on normalized thrombin peak height; factor of baseline (unitless)")    # Valke 2024 Table 3: Maximal effect = 8.06 x baseline (RSE 32.6%)
     lec50  <- log(51.6) ; label("FVIII activity producing half the maximal thrombin peak height effect (IU/dL)")   # Valke 2024 Table 3: EC50 = 51.6 IU/dL (RSE 13.2%)
     lhill  <- fixed(log(1)) ; label("Hill coefficient of the thrombin peak height Emax relationship (unitless)")   # Valke 2024 Table 3: Hill coefficient = 1 FIX
 
@@ -120,7 +120,7 @@ Valke_2024_factorviii_thrombinPeak <- function() {
     propSd <- 0.250 ; label("Proportional residual SD for OSA-assayed FVIII activity (fraction)")   # Valke 2024 Table 2: Proportional error OSA = 25.0% (RSE 6.6%)
     addSd  <- 0.854 ; label("Additive residual SD for OSA-assayed FVIII activity (IU/dL)")          # Valke 2024 Table 2: Additive error OSA = 0.854 IU/dL (RSE 26.5%)
 
-    addSd_thrombinPeak <- 17.4 ; label("Additive residual SD for normalized thrombin peak height (% of normal pooled plasma)")   # Valke 2024 Table 3: Additive error = 17.4% of NPP (RSE 7.4%)
+    addSd_thrombinPeak <- 17.4 ; label("Additive residual SD for normalized thrombin peak height; % of normal pooled plasma (%)")   # Valke 2024 Table 3: Additive error = 17.4% of NPP (RSE 7.4%)
   })
 
   model({

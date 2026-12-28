@@ -104,15 +104,22 @@ The model has 6 outputs (Cc, mrna_cyp3a1, mrna_cyp3a2, prot_cyp3a1, prot_cyp3a2,
 make_events <- function(amt_mgkg = 100, dur_h = 10.47, tmax = 72, dt = 0.5,
                         id_offset = 0L, include_dose = TRUE) {
   times <- seq(0, tmax, by = dt)
-  out_names <- c("Cc", "mrna_cyp3a1", "mrna_cyp3a2",
-                 "prot_cyp3a1", "prot_cyp3a2", "EA")
-  obs <- lapply(out_names, function(nm) {
+  # Each output in `~` order, with the ODE state its observation rows name:
+  # Cc <- central / vc; the mRNA and protein outputs are states themselves.
+  # EA combines the two protein states, which are endpoints of their own (a
+  # row naming either is routed to that endpoint), so EA rows name no
+  # compartment. dvid selects the endpoint on every row.
+  out_state <- c(Cc = "central", mrna_cyp3a1 = "mrna_cyp3a1",
+                 mrna_cyp3a2 = "mrna_cyp3a2", prot_cyp3a1 = "prot_cyp3a1",
+                 prot_cyp3a2 = "prot_cyp3a2", EA = NA_character_)
+  obs <- lapply(seq_along(out_state), function(k) {
     data.frame(id   = id_offset + 1L,
                time = times,
                evid = 0,
                amt  = 0,
                rate = NA_real_,
-               cmt  = nm)
+               cmt  = out_state[[k]],
+               dvid = k)
   })
   if (include_dose && amt_mgkg > 0) {
     dose <- data.frame(id   = id_offset + 1L,

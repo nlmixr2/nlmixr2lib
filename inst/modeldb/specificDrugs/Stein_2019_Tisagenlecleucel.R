@@ -1,6 +1,13 @@
 Stein_2019_Tisagenlecleucel <- function() {
   description <- "Cellular kinetic model for tisagenlecleucel CAR-T cells in pediatric and young adult patients with relapsed or refractory B-cell acute lymphoblastic leukemia (Stein 2019). Single-infusion expansion-then-biexponential-decline analytical model: transgene levels grow exponentially at rate rho up to Tmax, after which effector cells decline at rate alpha and a fraction FB transitions to memory cells declining at rate beta."
-  reference <- "Stein AM, Grupp SA, Levine JE, et al. Tisagenlecleucel Model-Based Cellular Kinetic Analysis of Chimeric Antigen Receptor-T Cells. CPT Pharmacometrics Syst Pharmacol. 2019;8(5):285-295. doi:10.1002/psp4.12388"
+  reference <- paste(
+    "Stein AM, Grupp SA, Levine JE, Laetsch TW, Pulsipher MA, Boyer MW, August",
+    "KJ, Levine BL, Tomassian L, Shah S, Leung M, Huang PH, Awasthi R, Mueller",
+    "KT, Wood PA, June CH. Tisagenlecleucel Model-Based Cellular Kinetic",
+    "Analysis of Chimeric Antigen Receptor-T Cells. CPT Pharmacometrics Syst",
+    "Pharmacol. 2019;8(5):285-295. doi:10.1002/psp4.12388.",
+    sep = " "
+  )
   vignette <- "Stein_2019_Tisagenlecleucel"
   units <- list(
     time = "day",
@@ -15,6 +22,8 @@ Stein_2019_Tisagenlecleucel <- function() {
     # tisagenlecleucel" (Results, Covariate analysis), so the final model
     # equals the base model and exposes no covariate columns.
   )
+
+  paper_specific_parameters <- c("lfb")
 
   population <- list(
     n_subjects = 90,
@@ -38,7 +47,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # are not implemented in this model file: see vignette Assumptions and
     # deviations for the rationale.
     lfoldx <- log(3900);   label("Fold expansion of tisagenlecleucel from baseline (unitless)")    # Stein 2019 Table 1
-    ltmax  <- log(9.3);    label("Time to maximal expansion (days)")                                # Stein 2019 Table 1
+    ltmax  <- log(9.3);    label("Time to maximal expansion (day)")                                # Stein 2019 Table 1
     lcmax  <- log(24000);  label("Maximum transgene-copy level after expansion (copies/ug)")        # Stein 2019 Table 1
     lalpha <- log(0.16);   label("Rapid contraction rate constant (1/day)")                        # Stein 2019 Table 1
     lfb    <- log(0.0079); label("Fraction of transgene copies surviving from peak into slow decline (unitless)")  # Stein 2019 Table 1
@@ -57,7 +66,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # Residual error. Stein 2019 used a "constant error model in log-scale"
     # (additive on log[transgene]) which is equivalent to a proportional
     # residual error in linear space.
-    propSd <- 0.56; label("Proportional residual error (transgene copies/ug, fraction)")  # Stein 2019 Table 1 (Residual error a)
+    propSd <- 0.56; label("Proportional residual error; transgene copies/ug (fraction)")  # Stein 2019 Table 1 (Residual error a)
   })
 
   model({

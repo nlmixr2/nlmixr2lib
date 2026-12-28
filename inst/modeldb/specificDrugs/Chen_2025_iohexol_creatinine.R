@@ -16,14 +16,18 @@ Chen_2025_iohexol_creatinine <- function() {
     sep = " "
   )
   reference <- paste(
-    "Chen Z, Dong Q, Dokos C, Boland J, Fuhr U, Taubert M.",
-    "A Joint Pharmacometric Model of Iohexol and Creatinine Administered through a Meat Meal",
-    "to Assess GFR and Renal OCT2/MATE Activity.",
-    "Clin Pharmacol Ther. 2025;118(2):510-520.",
+    "Chen Z, Dong Q, Dokos C, Boland J, Fuhr U, Taubert M. A Joint",
+    "Pharmacometric Model of Iohexol and Creatinine Administered through a",
+    "Meat Meal to Assess GFR and Renal OCT2/MATE Activity. Clin Pharmacol",
+    "Ther. 2025;118(2):510-519.",
     "doi:10.1002/cpt.3612.",
     "Parameter values are taken from Table 3 and from the deposited NONMEM control stream",
     "in the Supporting Information (CPT-118-510-s001.docx), which is the authoritative source",
     "wherever the two disagree; see the validation vignette Errata.",
+    "Also presented as Chen Z, Dong Q, Dokos C, Boland J, Fuhr U, Taubert M. A",
+    "joint pharmacometric model of iohexol and creatinine administered through",
+    "a meat meal to assess GFR and renal OCT2/MATE activity. PAGE 33 (2025)",
+    "Abstr 11370 [www.page-meeting.org/?abstract=11370].",
     sep = " "
   )
   vignette <- "Chen_2025_iohexol_creatinine"
