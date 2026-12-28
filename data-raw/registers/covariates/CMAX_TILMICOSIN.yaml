@@ -1,0 +1,33 @@
+names:
+- CMAX_TILMICOSIN
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Tilmicosin peak concentration after a single dose, measured in the external-compartment
+  medium of an in-vitro dynamic (dilution) apparatus, used as the numerator of the
+  Cmax/MIC index that drives an antibacterial PK/PD-index model. Huang 2020 reports
+  it per dose group from an absorption-chamber + central-chamber peristaltic-pump
+  model of tilmicosin in porcine lung epithelial lining fluid; the PD model consumes
+  it as one time-invariant value per dose group. Units: equivalently `mg/L`. Document
+  per-model via `covariateData[[CMAX_TILMICOSIN]]$units` if a different concentration
+  unit is reported.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- printed in Huang 2020 Table 1 (`Cmax (ug/mL)`, 1.09-16.5 across
+    eight dose groups) and as the numerator of the `Cmax/MIC` index in Section 2.6
+    and Table 2.'
+  from: bullet
+example_models: Huang_2020_tilmicosin_cmaxmic.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted change in mycoplasma count reduces to the zero-exposure value
+  `e0`. Specific scope -- tilmicosin-specific. Member of the `CMAX_<DRUG>` family
+  alongside `CMAX_DOXYCYCLINE` and `CMAX_APTM`, and the Cmax twin of `AUC_TILMICOSIN`;
+  spelled out for the same reason. The absolute form plus a model `mic` parameter
+  is used because dividing the Huang 2020 Table 1 Cmax values by the reported microdilution
+  MIC of 1.6 ug/mL reproduces every Figure 5B index value (1.09 / 1.6 = 0.68 to 16.5
+  / 1.6 = 10.31). Like `CMAX_APTM` and unlike `CMAX_DOXYCYCLINE`, it is a single-dose
+  peak, so one value per dose group. Name ratified by the maintainers (PMC7350388)
+  alongside the Huang 2020 tilmicosin extraction.'
+gloss: canonical for the tilmicosin single-dose peak concentration in an in-vitro
+  dynamic model
+section: Drug exposure metrics
