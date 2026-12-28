@@ -1,0 +1,24 @@
+names:
+- CP_CLOFAZIMINE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Instantaneous plasma concentration of clofazimine (the parent molecule)
+  supplied per record as a time-varying covariate rather than computed from a coupled
+  PK model. Used as the clofazimine driver of an exposure-QTc model. Supply from an
+  upstream clofazimine population PK model (e.g. `Abdelwahab_2020_clofazimine.R` in
+  this registry) or from observed time-matched samples. Units: equivalently ug/mL.'
+source_aliases:
+- alias: CCFZ
+  note: '`CCFZ`, `CFZ` -- Abdelwahab 2026 analyte name for the clofazimine concentration
+    driver.'
+  from: bullet
+example_models: Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+notes: 'Reference: enters a sigmoid-Emax competitive-interaction term through `CP_CLOFAZIMINE_MGL
+  / ec50_clofazimine` (EC50 0.903 mg/L in Abdelwahab 2026). Set to 0 outside clofazimine
+  exposure. Specific scope; plasma matrix. Member of the `CP_<DRUG>_<UNITS>` family.
+  `Abdelwahab_2020_clofazimine.R` returns `Cc` in mg/L and can supply this column
+  directly.'
+gloss: canonical for instantaneous clofazimine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

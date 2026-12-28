@@ -1,0 +1,32 @@
+names:
+- FVC_BL
+type: continuous
+scope: specific
+units: mL
+description: 'Baseline (pre-treatment) absolute forced vital capacity, in millilitres,
+  supplied as a time-fixed input covariate column to a model whose output is the absolute
+  FVC or its change from baseline. A member of the `<MEASURE>_BL` family (`FEV1_BL`,
+  `WALK_DIST_BL`, `QTC_BL`, `HGB_BL`): the baseline of a measurement that the same
+  model predicts. In a model-based meta-analysis the value is the study ARM''s mean
+  baseline rather than an individual patient''s. Units: absolute volume in mL, e.g.
+  2768 for the Liu 2026 reference arm; convert from litres by multiplying by 1000.'
+source_aliases:
+- alias: Baseline
+  note: '`Baseline` -- Liu 2026 NONMEM `$INPUT` column of the FVCmL data set and main-text
+    Equation 2.'
+  from: bullet
+- alias: FVCmL
+  note: '`FVCmL`, `baseline FVC (mL)` -- common labels.'
+  from: bullet
+example_models: Liu_2026_ipf_fvc_placebo_mbma.R
+notes: 'Reference: entered as a power term `(FVC_BL / ref)^exponent`. Reference values
+  observed: 2768 mL (Liu 2026 main-text Equation 2 and control stream; the paper''s
+  Table 1 gives the median arm baseline as 2763 mL). Distinct from [[FVC_PCTPRED]],
+  which divides the same measurement by a reference-equation predicted value and is
+  not interconvertible without that equation. Recorded in mL rather than the litres
+  of `FEV1_BL` because IPF trials report FVC in mL; state the unit in `covariateData[[FVC_BL]]$units`
+  if a future model uses litres. Scope: specific until a second model ratifies the
+  semantics.'
+gloss: canonical for the baseline absolute forced vital capacity supplied as a covariate
+  to a model whose output is absolute FVC or its change from baseline
+section: Pulmonary / lung-disease biomarkers

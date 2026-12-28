@@ -1,0 +1,6 @@
+names:
+- weight
+role: Body weight PD output.
+example_models: Choy_2016_T2DM_WHIG.R
+gloss: canonical bare body-weight PD output
+section: PD output and regulatory states

@@ -1,0 +1,24 @@
+names:
+- DIS_SCOL_IDIO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject has idiopathic scoliosis (no underlying systemic / syndromic
+  cause; classic adolescent idiopathic scoliosis or idiopathic kyphoscoliosis), 0
+  = otherwise (subject is in either the non-idiopathic-scoliosis cohort or the reference
+  complement cohort). Time-fixed per subject. Used as a binary cohort indicator in
+  popPK / popPD models that pool an adolescent scoliosis population with another paediatric
+  surgical reference cohort and the scoliosis-aetiology effect on PK is retained as
+  a covariate.
+reference_category: 0 (not idiopathic-scoliosis; the complement reference is paper-defined
+  -- in Stricker 2015 the implicit reference cohort is the pooled infant craniofacial-reconstruction
+  cohort from the earlier Stricker 2013 BJA paper).
+example_models: Stricker_2015_aminocaproic_acid.R
+notes: Specific scope because the reference complement (infant craniofacial reconstruction
+  cohort) is paper-defined. Pairs with `DIS_SCOL_NONIDIO` in the Stricker 2015 three-level
+  surgical-cohort stratification {craniofacial reference, idiopathic scoliosis, non-idiopathic
+  scoliosis}; both = 0 selects the craniofacial reference. Distinct from `ADOLESCENT`
+  (pure age-cohort indicator independent of aetiology) and from `CHILD` (broader paediatric
+  age-cohort indicator).
+gloss: canonical for idiopathic-scoliosis aetiology indicator
+section: Disease state (cross-population indicators)

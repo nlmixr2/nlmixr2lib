@@ -61,6 +61,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     "a_elim",
     "auc_blood"
   )
+  paper_specific_parameters <- c("half_life_yr")
 
   compartmentData <- list(
     liver = list(analyte = "POP", units = "ug", specimen = "tissue", verified = TRUE),
@@ -149,19 +150,19 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     vmilk_slp   <- fixed(0.001212) ; label("Milk volume slope; postpartum (L/day/day)") # Table S2
 
     # --- Exposure and scenario knobs -------------------------------------
-    EXPOSURE      <- fixed(10)  ; label("Background oral intake; per kg body weight (ng/kg/day)")  # text: background daily exposure 10 ng/kg/day
-    CMILK         <- fixed(2)   ; label("Contaminated breast-milk concentration drunk in infancy (ug/L)") # text: milk concentration 2 ug/L
-    BF_INFANT_MO  <- fixed(0)   ; label("Breast-feeding duration in infancy; 0 = not breast-fed (month)") # text: 6-month infancy breast-feeding scenario
-    AGE_PREG_YR   <- fixed(999) ; label("Age at start of pregnancy; >=55 = no pregnancy (year)")          # text: pregnancies simulated at 20/30/35/40 y
-    GEST_WK       <- fixed(40)  ; label("Gestation length (week)")                                        # standard term gestation
-    LACT_MO       <- fixed(0)   ; label("Lactation duration after birth; 0 = no lactation (month)")       # text: 6- and 12-month lactation scenarios
+    exposure      <- fixed(10)  ; label("Background oral intake; per kg body weight (ng/kg/day)")  # text: background daily exposure 10 ng/kg/day
+    cmilk         <- fixed(2)   ; label("Contaminated breast-milk concentration drunk in infancy (ug/L)") # text: milk concentration 2 ug/L
+    bf_infant_mo  <- fixed(0)   ; label("Breast-feeding duration in infancy; 0 = not breast-fed (month)") # text: 6-month infancy breast-feeding scenario
+    age_preg_yr   <- fixed(999) ; label("Age at start of pregnancy; >=55 = no pregnancy (year)")          # text: pregnancies simulated at 20/30/35/40 y
+    gest_wk       <- fixed(40)  ; label("Gestation length (week)")                                        # standard term gestation
+    lact_mo       <- fixed(0)   ; label("Lactation duration after birth; 0 = no lactation (month)")       # text: 6- and 12-month lactation scenarios
 
     # --- Body-weight / body-height lifetime profile ----------------------
-    WT_14    <- fixed(50) ; label("Body weight at 14 years (kg)")                      # text/Figure 2: 50 kg at 14 y
-    WT_PEAK  <- fixed(70) ; label("Adult peak body weight, reached at 25 years (kg)")  # text/Figure 2: 70 kg (normal), 90 kg (overweight)
-    WT_FINAL <- fixed(70) ; label("Final body weight from 35 years (kg)")              # text/Figure 2: weight-loss drops 90->70 over 25-35 y
-    HT_ADULT <- fixed(165) ; label("Adult body height (cm)")                           # Figure 2A / Figure S2 (50th-percentile female)
-    WT_REF   <- fixed(70) ; label("Reference adult body weight for the half-life/metabolism calibration (kg)") # typical adult at which ATSDR half-lives were measured
+    wt_14    <- fixed(50) ; label("Body weight at 14 years (kg)")                      # text/Figure 2: 50 kg at 14 y
+    wt_peak  <- fixed(70) ; label("Adult peak body weight, reached at 25 years (kg)")  # text/Figure 2: 70 kg (normal), 90 kg (overweight)
+    wt_final <- fixed(70) ; label("Final body weight from 35 years (kg)")              # text/Figure 2: weight-loss drops 90->70 over 25-35 y
+    ht_adult <- fixed(165) ; label("Adult body height (cm)")                           # Figure 2A / Figure S2 (50th-percentile female)
+    wt_ref   <- fixed(70) ; label("Reference adult body weight for the half-life/metabolism calibration (kg)") # typical adult at which ATSDR half-lives were measured
 
     # =====================================================================
     # No IIV and no residual error (deterministic forward-simulation tool).
@@ -206,7 +207,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     bh <- bh + (109 - 87)  * min(1, max(0, (age - 2) / (5 - 2)))
     bh <- bh + (138 - 109) * min(1, max(0, (age - 5) / (10 - 5)))
     bh <- bh + (160 - 138) * min(1, max(0, (age - 10) / (14 - 10)))
-    bh <- bh + (HT_ADULT - 160) * min(1, max(0, (age - 14) / (18 - 14)))
+    bh <- bh + (ht_adult - 160) * min(1, max(0, (age - 14) / (18 - 14)))
 
     bw <- 3.4
     bw <- bw + (9.5 - 3.4)   * min(1, max(0, (age - 0) / (1 - 0)))
@@ -215,15 +216,15 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     bw <- bw + (26 - 18)     * min(1, max(0, (age - 5) / (8 - 5)))
     bw <- bw + (32 - 26)     * min(1, max(0, (age - 8) / (10 - 8)))
     bw <- bw + (41 - 32)     * min(1, max(0, (age - 10) / (12 - 10)))
-    bw <- bw + (WT_14 - 41)  * min(1, max(0, (age - 12) / (14 - 12)))
-    bw <- bw + (WT_PEAK - WT_14)   * min(1, max(0, (age - 14) / (25 - 14)))
-    bw <- bw + (WT_FINAL - WT_PEAK) * min(1, max(0, (age - 25) / (35 - 25)))
+    bw <- bw + (wt_14 - 41)  * min(1, max(0, (age - 12) / (14 - 12)))
+    bw <- bw + (wt_peak - wt_14)   * min(1, max(0, (age - 14) / (25 - 14)))
+    bw <- bw + (wt_final - wt_peak) * min(1, max(0, (age - 25) / (35 - 25)))
 
     # =====================================================================
     # 3. Pregnancy sub-clocks (hours since start of pregnancy / since birth).
     # =====================================================================
-    t_preg0 <- AGE_PREG_YR * 8760
-    gest_h <- GEST_WK * 168
+    t_preg0 <- age_preg_yr * 8760
+    gest_h <- gest_wk * 168
     t_birth <- t_preg0 + gest_h
     preg_on <- (time >= t_preg0) * (time < t_birth)           # pregnant now
     postp_on <- (time >= t_birth) * (time < t_birth + 4380)   # <6 months postpartum
@@ -322,8 +323,8 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     # WT_REF is the half-life-measurement reference adult and is held fixed so
     # the age-invariant intrinsic clearance does not depend on the simulated
     # body-weight scenario.
-    bw_r <- WT_REF
-    bh_r <- HT_ADULT
+    bw_r <- wt_ref
+    bh_r <- ht_adult
     s_r <- bw_r^0.5150 * bh_r^0.4220 * 234.9
     vl_r <- 0.0501 * bw_r^0.780
     vrich_r <- (2.331e-3 * 30 + 0.1253 * bw_r^0.8477 + bh_r^0.3821 - 4.725) - vl_r
@@ -370,18 +371,18 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     # 9. Exposure fluxes (ug/h).
     # =====================================================================
     # Background oral intake: EXPOSURE ng/kg/day * bw / 24 h, ng -> ug (/1000).
-    intake_oral <- EXPOSURE * bw / 24 / 1000
+    intake_oral <- exposure * bw / 24 / 1000
     # Infant breast-milk intake: milk volume (Neville, Table S2) * CMILK,
     # during the first BF_INFANT_MO months of life.
-    bf_on <- (age < BF_INFANT_MO / 12)
+    bf_on <- (age < bf_infant_mo / 12)
     vmilk_inf <- (vmilk_0 - vmilk_slp * (time / 24)) / 24      # L/h, Days_P = age in days
-    intake_milk <- vmilk_inf * CMILK * bf_on
+    intake_milk <- vmilk_inf * cmilk * bf_on
 
     # Hepatic metabolism, Eq 2: RAM = Ql * Eh * Ca.
     ram <- q_liver * eh * ca
 
     # Lactational excretion, Eqs 4-5: RAE = Qmilk * (Cmam/Pmam) * Pmilk.
-    lact_on <- (time >= t_birth) * (time < t_birth + LACT_MO * 730.5)
+    lact_on <- (time >= t_birth) * (time < t_birth + lact_mo * 730.5)
     fl_milk <- (fl_milk_0 + fl_milk_slp * days_p) / 100
     fp_milk <- (fp_milk_0 + fp_milk_slp * days_p) / 100
     fw_milk <- 1 - fl_milk - fp_milk

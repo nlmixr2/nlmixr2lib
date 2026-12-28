@@ -336,8 +336,8 @@ ranges <- tibble::tribble(
   "Pfaa", "pc_fat_air", 1400, 2200,
   "Plia", "pc_liver_air", 150, 350,
   "QspdC", "fq_slowly_perfused", 0.2, 0.35,
-  "VfaC", "fv_fat", 0.07, 0.28,
-  "VliC", "fv_liver", 0.02, 0.031,
+  "VfaC", "fvol_fat", 0.07, 0.28,
+  "VliC", "fvol_liver", 0.02, 0.031,
   "Rurine", "urprod", 0.06, 0.115,
   "CRE", "c_creat_urine", 7, 15,
   "K1", "kurine_mha", 2, 18

@@ -1,0 +1,24 @@
+names:
+- CONC_SOFOSBUVIR_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Sofosbuvir (SOF) concentration held constant in the medium of an in-vitro
+  hepatitis C virus genotype 1b replicon system (the BelloCell continuous-infusion
+  bioreactor), supplied as an exogenous covariate that drives the drug-2 term of a
+  Greco Universal Response Surface Approach (URSA) interaction model. Applied experimental
+  concentration in the in-vitro matrix; distinct from `Cc` and from the plasma `CP_<drug>`
+  PD-driver family.
+example_models: Brown_2017_sofosbuvir_ledipasvir.R
+notes: 'Reference: enters the Greco URSA effect equation as drug 2 (D2), via `D2 /
+  (EC50_D2 * (E/(1-E))^(1/H2))`; set to 0 for the LDV-monotherapy and no-treatment
+  arms, which drop the SOF term. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family; the closest sibling is `CONC_ROMIDEPSIN_NGML`, another
+  static in-vitro reporter / luciferase-assay driver. The unit token is `NGML` because
+  the experimental concentrations and the Figure 5 axis are reported in ng/mL, even
+  though `EC50_D2` is tabulated in pg/mL (57,356 pg/mL); the consuming model multiplies
+  the column by 1000 to pg/mL before the URSA solve. Pairs with `CONC_LEDIPASVIR_PGML`
+  (drug 1 in the same model).'
+gloss: canonical for static in-vitro sofosbuvir concentration driving an HCV-replicon
+  viral-dynamics drug-interaction model
+section: Drug exposure metrics

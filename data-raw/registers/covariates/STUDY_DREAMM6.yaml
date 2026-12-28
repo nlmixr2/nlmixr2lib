@@ -1,0 +1,17 @@
+names:
+- STUDY_DREAMM6
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from DREAMM-6 (NCT03544281), the open-label phase I/II dose-escalation
+  and expansion study of belantamab mafodotin with lenalidomide + dexamethasone (Arm
+  A) or bortezomib + dexamethasone (Arm B) in relapsed/refractory multiple myeloma;
+  0 = any other study. Subject-level (time-fixed); covers both arms.
+reference_category: 0 (any other study).
+example_models: Carreno_2026_belantamab_kva.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, named like `STUDY_DREAMM1`.
+  Carreno 2026 carried the DREAMM-6 effect forward from an earlier DREAMM-2/-3/-6
+  model; simulations of a new population set it to 0.
+gloss: canonical for the DREAMM-6 belantamab mafodotin phase I/II combination study
+  indicator
+section: Formulation / assay / study

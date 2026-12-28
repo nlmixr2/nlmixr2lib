@@ -1,0 +1,10 @@
+names:
+- prob_periorbital_edema
+role: Probability (0..1) that a patient experiences periorbital edema reported as
+  a treatment-emergent adverse event (grouped adverse-event terms, any grade), in
+  a static landmark exposure-safety logistic model.
+example_models: Yang_2025_axatilimab_periorbital_edema.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A class
+  effect of CSF-1R blockade (reduced tissue-macrophage clearance).
+gloss: canonical periorbital-edema probability output
+section: Paper-specific PD-endpoint output states

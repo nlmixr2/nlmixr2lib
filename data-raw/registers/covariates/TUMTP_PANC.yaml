@@ -1,0 +1,19 @@
+names:
+- TUMTP_PANC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pancreatic cancer (metastatic pancreatic adenocarcinoma), 0 = other
+  tumor types (per-source-paper reference cohort). Time-fixed per subject.
+reference_category: 0 = all other tumor types. In `Zhu_2013_ganitumab.R` the complement
+  is "other advanced solid cancers" (the pooled non-pancreatic advanced-solid-tumour
+  cohort of Studies 2 and 3).
+example_models: Zhu_2013_ganitumab.R
+notes: 'Follows the `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition pattern; a subject
+  may carry at most one `TUMTP_<GROUP>` indicator, and all-zero means the reference
+  group. Note the boundary with `TUMTP_OTHER`: papers whose analysis plan buries pancreatic
+  ductal adenocarcinoma inside a heterogeneous "other" residual bucket (e.g. `Sathe_2024_sacituzumab.R`,
+  `Sathe_2025_sacituzumab.R`) must keep using `TUMTP_OTHER` -- `TUMTP_PANC` is only
+  for analyses that resolve pancreatic cancer as its own contrast.'
+gloss: canonical for pancreatic-cancer tumor-type indicator
+section: Oncology

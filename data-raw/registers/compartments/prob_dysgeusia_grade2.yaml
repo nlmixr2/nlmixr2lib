@@ -1,0 +1,10 @@
+names:
+- prob_dysgeusia_grade2
+role: Probability (0..1) that a patient has a first dysgeusia adverse event of CTCAE
+  grade 2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified
+  sibling of `prob_dysgeusia`.
+example_models: Krishnatry_2022_molibresib_dysgeusia_grade2.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and the
+  `_grade<k>` severity suffix.
+gloss: canonical moderate-or-worse dysgeusia probability output
+section: Paper-specific PD-endpoint output states
