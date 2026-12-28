@@ -1,0 +1,10 @@
+names:
+- reservoir_rbc
+role: Red blood cell sub-compartment of the closed-loop blood reservoir of an *ex
+  vivo* bench circuit, exchanging with [[reservoir_plasma]] by permeability-limited
+  passive diffusion toward the red-cell to plasma partition ratio.
+example_models: McKnite_2026_midazolam_crrt.R
+notes: See the note on [[circuit_rbc]] for how this differs from `rbc_<analyte>`,
+  `bcc` and `erythrocytes<n>`.
+gloss: canonical ex vivo circuit blood-reservoir red-cell compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

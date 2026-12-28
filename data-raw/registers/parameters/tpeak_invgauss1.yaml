@@ -1,0 +1,17 @@
+names:
+- tpeak_invgauss1
+- dtpeak_invgauss2
+- cv_invgauss1
+- cv_invgauss2
+type: bare-pk
+role: 'Bare counterparts of `ltpeak_invgauss1`, `ldtpeak_invgauss2`, `lcv_invgauss1`
+  and `lcv_invgauss2`: the first density''s peak time (time), the delay of the second
+  density''s peak after the first (time), and the two densities'' unitless coefficients
+  of variation. Used inside `model` after exponentiation and any covariate effect.'
+source_aliases:
+- alias: T1max
+  note: '`T1max`, `dT2max`, `CV1`, `CV2` -- Leven 2020.'
+  from: bullet
+example_models: Leven_2020_roscovitine.R
+gloss: canonical bare inverse-Gaussian input-density parameters
+section: Bare structural PK parameters

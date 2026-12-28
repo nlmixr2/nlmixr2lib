@@ -4,6 +4,11 @@ vanderWalt_2025_avelumab <- function() {
   vignette <- "vanderWalt_2025_avelumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "llambda01",
+    "llambda10"
+  )
+
   compartmentData <- list(
     central = list(analyte = "avelumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "avelumab", units = "mg", specimen = "serum", verified = TRUE),

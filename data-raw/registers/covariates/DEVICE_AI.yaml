@@ -1,0 +1,19 @@
+names:
+- DEVICE_AI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's SC dose delivered via autoinjector (AI), 0 = prefilled
+  syringe (PFS). Per-subject (study-fixed) covariate flagging the SC delivery device
+  when a model carries device-specific PK effects.
+reference_category: 0 (PFS).
+example_models:
+- Yu_2022_ofatumumab.R
+- FDA_2020_ofatumumab.R
+- Diep_2026_donidalorsen.R
+notes: 'Set to 0 (PFS / vial reference) for IV subjects, since the device is undefined
+  for IV; the IV-specific effects are captured by `ROUTE_IV` instead. Scope: specific
+  because the AI / vial / PFS contrast and which parameters it affects depend on the
+  study''s device-comparison design.'
+gloss: canonical for autoinjector-vs-prefilled-syringe SC device indicator
+section: Formulation / assay / study

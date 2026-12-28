@@ -105,7 +105,7 @@ estimates). The model structure is supplementary Table S1.
 | Power-function kill rates (Eq 4), PMB-on-MIN Emax (Eq 5) | Table S1 |
 | Adaptive-resistance inhibition, beta = +1 PMB / -1 MIN (Eq 6) | Table S1 |
 | Adaptive-resistance on-rates (Eq 9), PMB-on-MIN power term (Eq 10) | Table S1 |
-| `kgrowth`, `kdeath`, `Bmax`, `Tlag` | Table 3, "Bacteria-related" block |
+| `kgrow`, `kdeath`, `Bmax`, `Tlag` | Table 3, "Bacteria-related" block |
 | `Slope1`/`Slope2`/`gamma1`/`Slope3` per drug | Table 3, "Single drug-specific" block |
 | `Emax`/`EC50`/`Slope4`/`gamma4` interaction | Table 3, "Combination-specific interaction" block |
 | ARU705 scaling factors on Slope1/Slope2/EC50 | Table 3, ARU705 columns + footnote b |
@@ -117,9 +117,9 @@ estimates). The model structure is supplementary Table S1.
 ini613 <- uis[["Olsson_2024_polymyxinB_minocycline_ARU613"]]$iniDf
 val <- function(nm) ini613$est[ini613$name == nm]
 stopifnot(
-  val("kgrowth") == 1.37,
+  val("kgrow") == 1.37,
   val("kdeath") == 0.179,
-  val("log10bmax") == 9.53,
+  val("log10_cfumax") == 9.53,
   val("tlag") == 0.304,
   val("slope1_pmb") == 0.0690,
   val("gamma1_pmb") == 1.20,

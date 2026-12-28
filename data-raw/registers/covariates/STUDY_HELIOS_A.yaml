@@ -1,0 +1,17 @@
+names:
+- STUDY_HELIOS_A
+type: binary
+scope: specific
+units: (binary)
+description: 1 = use the TTR-knockdown trajectory observed in HELIOS-A (NCT03759379),
+  the phase III trial of vutrisiran in hereditary transthyretin amyloidosis with polyneuropathy;
+  0 = use the HELIOS-B (NCT04153149, ATTR cardiomyopathy) trajectory. A scenario-level
+  selector, time-fixed.
+reference_category: 0 (HELIOS-B trajectory).
+example_models: MethvenJeknic_2026_attrcm_qsp.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. It selects which
+  trial''s observed TTR reduction drives the knockdown, not a cohort property: the
+  paper uses HELIOS-B for its main comparison (Figure 5) and HELIOS-A as a sensitivity
+  case (Figures S11-S12).'
+gloss: canonical for the HELIOS-A vutrisiran phase III study indicator
+section: Formulation / assay / study

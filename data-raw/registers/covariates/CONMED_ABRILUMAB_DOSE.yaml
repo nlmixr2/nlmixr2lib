@@ -1,0 +1,69 @@
+names:
+- CONMED_ABRILUMAB_DOSE
+- CONMED_ANDECALIXIMAB_DOSE
+- CONMED_APILIMOD_DOSE
+- CONMED_BRAZIKUMAB_DOSE
+- CONMED_CDP571_DOSE
+- CONMED_FILGOTINIB_DOSE
+- CONMED_FONTOLIZUMAB_DOSE
+- CONMED_LAQUINIMOD_DOSE
+- CONMED_NATALIZUMAB_DOSE
+- CONMED_ONERCEPT_DOSE
+- CONMED_ONTAMALIMAB_DOSE
+- CONMED_PF04236921_DOSE
+- CONMED_SEMAPIMOD_DOSE
+- CONMED_UPADACITINIB_DOSE
+- CONMED_VEDOLIZUMAB_DOSE
+- CONMED_VERCIRNON_DOSE
+type: continuous
+scope: specific
+units: mg
+description: 'One column per drug carrying the dose of that agent in a study arm,
+  and 0 for every arm not randomised to it. Arm-level, not subject-level. Well-formed
+  siblings of the biologic-DMARD block (`CONMED_ABATACEPT_DOSE, CONMED_ADALIMUMAB_DOSE,
+  ...`) and of the antipsoriatic block (`CONMED_ACITRETIN_DOSE, ...`), registered
+  separately because these agents first appear in the Crohn''s disease analysis of
+  Yu 2022. Drug classes (Yu 2022 Table 1): TNF-alpha inhibitors CDP571, onercept and
+  semapimod; integrin inhibitors natalizumab (alpha4), vedolizumab and abrilumab (alpha4beta7);
+  IL-12/23 inhibitor apilimod; IL-23 inhibitor brazikumab; IL-6 inhibitor PF-04236921;
+  MMP-9 inhibitor andecaliximab; JAK inhibitors filgotinib and upadacitinib; T-cell
+  activation inhibitor laquinimod; MAdCAM inhibitor ontamalimab (PF-00547659); IFN-gamma
+  inhibitor fontolizumab; CCR9 antagonist vercirnon. `CDP571` and `PF04236921` carry
+  the development code because neither agent has an INN; the hyphen of `PF-04236921`
+  is dropped so the column is a syntactic name. Units: per-paper; read `covariateData[[<name>]]$units`
+  and `notes`, which are authoritative -- the family deliberately does NOT fix a dose
+  metric.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` with the drug''s `FLAG` value -- Yu 2022 deposited dataset (Supplementary
+    DataSheet 1), one sheet per endpoint; the model code selects each drug''s term
+    with `(FLAG == k)`.'
+  from: bullet
+example_models:
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcdai_mbma.R
+- Yu_2022_crohns_dcrp_mbma.R
+- Yu_2022_crohns_dibdq_mbma.R
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: continuous. 0 means the arm did not receive that agent, which is
+  the value every column takes on a placebo arm. **Dose metric.** The value is the
+  dataset''s `DOSE` column, which is NOT uniformly the daily dose that Yu 2022 Methods
+  ''Data Development'' describes: weight-based regimens are mg at 70 kg (natalizumab
+  3 and 6 mg/kg = 210 and 420 mg; vedolizumab 0.5 and 2 mg/kg = 35 and 140 mg; fontolizumab
+  1, 4 and 10 mg/kg = 70, 280 and 700 mg; CDP571 10 mg/kg = 700 mg), upadacitinib
+  is mg per administration of a twice-daily regimen with the 24 mg once-daily arm
+  recorded as 12, PF-04236921 is mg per subcutaneous administration, and only vercirnon
+  (250 mg bid = 500) and andecaliximab (150 mg q2w = 75) are daily or weekly totals.
+  Only upadacitinib (graded in the CDAI-100, CDAI-70 and Delta CRP models) and PF-04236921
+  (graded in the CDAI150 and Delta CRP models) read the magnitude; every other column
+  is a STEP in which only `> 0` is read and the magnitude records the arm''s regimen
+  for provenance. The step/graded status is per MODEL, not per drug. **At most one
+  column positive per arm**; setting two makes the model add the two drug effects,
+  which it was never fitted to do.'
+gloss: canonical for the dose of a named biologic or small targeted molecule in a
+  Crohn's disease dose-response meta-analysis
+section: Formulation / assay / study

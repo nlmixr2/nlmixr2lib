@@ -1,0 +1,332 @@
+---
+title: "Intraperitoneal cisplatin (de Jong 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intraperitoneal cisplatin (de Jong 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("deJong_2023_cisplatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deJong_2023_cisplatin"))$description`
+* Article: <https://doi.org/10.1007/s00280-023-04512-z> (open access; PMC10033566)
+
+The population PK parameters are in Supplementary Table S1 and the structure
+diagram is Supplementary Fig S1 of the article's electronic supplementary
+material. The paper also reports intraperitoneal paclitaxel concentrations, but
+too few paclitaxel samples were collected for a population model, so only the
+cisplatin model is packaged.
+
+# Population
+
+Eleven women aged 35-60 years (median 50) with newly diagnosed FIGO stage III
+epithelial ovarian, fallopian tube or primary peritoneal cancer were enrolled at
+Radboud University Medical Center, Nijmegen, between January 2018 and October
+2019, after optimal or complete primary debulking surgery (Table 1). Median
+weight was 67 kg (57-116) and median Mosteller body surface area 1.76 m^2
+(1.63-2.35). Patients received the GOG-172 regimen: intravenous paclitaxel
+135 mg/m^2 over 16 h on day 1, intraperitoneal cisplatin 100 mg/m^2 on day 2
+(absolute doses 160-240 mg, infused into the peritoneal cavity in 1 L saline
+over 43-73 min) and intraperitoneal paclitaxel 60 mg/m^2 on day 8. Cisplatin
+was sampled in cycle 1 only: plasma before and 0.25, 0.5, 1, 2, 4, 8, 16 and
+24 h after the end of the intraperitoneal infusion, and peritoneal fluid once
+at the end of the infusion (six patients). The model was fitted to 147
+concentrations (6 peritoneal ultrafiltered, 71 plasma ultrafiltered, 70 plasma
+protein-bound).
+
+The same information is available programmatically via
+`readModelDb("deJong_2023_cisplatin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: peritoneal -> ultrafiltered plasma <-> peripheral; ultrafiltered -> protein-bound -> elimination | -- | Supplementary Fig S1; Results 'Pharmacokinetics of ultrafiltered cisplatin' |
+| `lka_ip` (Ka) | 0.64 1/h | Supplementary Table S1 |
+| `lv_ip` (VIP) | 2.26 L | Supplementary Table S1 |
+| `lvc` (VUF) | 27.2 L | Supplementary Table S1 |
+| `lv_bound` (VB/fbp) | 20.3 L | Supplementary Table S1 |
+| `lk12` (K24) | 0.406 1/h | Supplementary Table S1 |
+| `lk21` (K42) | 0.0263 1/h | Supplementary Table S1 |
+| `lk23` (K23) | 0.394 1/h | Supplementary Table S1 |
+| `lkel_bound` (K30) | 0.033 1/h | Supplementary Table S1 |
+| `etalka_ip` | 24.5% CV -> 0.05829 | Supplementary Table S1 |
+| `etalk12` | 35.6% CV -> 0.1193 | Supplementary Table S1 |
+| `etalk21` | 9.1% CV -> 0.00825 | Supplementary Table S1 |
+| `etalk23` | 6.4% CV -> 0.004088 | Supplementary Table S1 |
+| `etalv_bound` | 18.2% CV -> 0.03259 | Supplementary Table S1 |
+| No IIV on VIP, VUF, K30 | -- | Results 'Pharmacokinetics of ultrafiltered cisplatin' |
+| `propSd_Cip` | 0.142 | Supplementary Table S1 (epsilon peritoneal 14.2%) |
+| `propSd` | 0.292 | Supplementary Table S1 (epsilon UF plasma 29.2%) |
+| `propSd_Cbound` | 0.261 | Supplementary Table S1 (epsilon bound plasma 26.1%) |
+| Total plasma = ultrafiltered + bound | -- | Methods 'Population pharmacokinetic model' |
+| IP dose infused over the recorded infusion time | 43-73 min | Table 2 'Infusion time' |
+
+# Patients of Table 2
+
+Table 2 lists each patient's cisplatin dose and intraperitoneal infusion time
+with the individual model-predicted Cmax, Tmax and AUC0-24 h. The packaged model
+is solved below at the typical parameter values (no between-subject variability)
+for each of these eleven dose / infusion-time pairs. Time zero is the start of
+the intraperitoneal infusion, the reference the paper uses for Tmax.
+
+```{r table2}
+table2 <- tibble::tribble(
+  ~id, ~dose, ~tinf_min, ~cmax_uf, ~tmax_uf, ~auc_uf, ~cmax_tot, ~tmax_tot, ~auc_tot, ~cmax_ip,
+  1L, 180, 57, 2.0, 1.6, 9.2, 4.9, 5.0, 99.3, 62.6,
+  2L, 200, 73, 2.0, 2.9, 10.9, 3.8, 4.6, 74.0, 65.9,
+  3L, 160, 47, 2.1, 1.7, 9.0, 3.6, 3.3, 69.1, 56.6,
+  4L, 170, 50, 1.8, 2.1, 9.9, 3.9, 5.1, 78.7, 61.7,
+  5L, 170, 43, 2.3, 1.5, 9.0, 3.9, 2.1, 78.5, 55.8,
+  6L, 210, 58, 2.4, 1.8, 11.9, 4.6, 5.2, 90.2, 73.7,
+  7L, 170, 65, 1.8, 1.9, 9.0, 4.2, 5.3, 83.3, 55.6,
+  8L, 240, 53, 2.4, 1.7, 9.5, 4.0, 3.2, 77.8, 77.2,
+  9L, 170, 70, 2.3, 2.2, 11.6, 5.4, 5.4, 107.1, 51.8,
+  10L, 230, 47, 2.7, 1.7, 12.6, 4.8, 3.5, 93.5, 83.7,
+  11L, 160, 50, 1.9, 2.1, 9.3, 3.6, 5.1, 72.1, 54.5
+) |>
+  dplyr::mutate(tinf = tinf_min / 60)
+
+# Observation rows carry dvid = 2 (the plasma ultrafiltered endpoint, Cc);
+# every algebraic output (Cip, Cc, Cbound, Ctot) is returned on every row.
+obs_grid <- seq(0, 24, by = 0.02)
+build_events <- function(pts) {
+  dplyr::bind_rows(lapply(seq_len(nrow(pts)), function(k) {
+    p <- pts[k, ]
+    obs_t <- sort(unique(c(obs_grid, p$tinf)))
+    dplyr::bind_rows(
+      data.frame(
+        id = p$id, time = 0, amt = p$dose, rate = p$dose / p$tinf,
+        evid = 1L, cmt = "depot_ip", dvid = NA_integer_, tinf = p$tinf
+      ),
+      data.frame(
+        id = p$id, time = obs_t, amt = 0, rate = 0,
+        evid = 0L, cmt = NA_character_, dvid = 2L, tinf = p$tinf
+      )
+    )
+  }))
+}
+
+mod <- readModelDb("deJong_2023_cisplatin")
+mod_typical <- rxode2::zeroRe(mod)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = build_events(table2),
+  keep = "tinf",
+  returnType = "data.frame"
+)
+stopifnot(all(is.finite(sim_typ$Cc)), all(is.finite(sim_typ$Ctot)))
+```
+
+## PKNCA on the typical-value solves
+
+```{r nca-typical}
+nca_input <- dplyr::bind_rows(
+  sim_typ |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id, time, conc = Cc, analyte = "Ultrafiltered plasma"),
+  sim_typ |>
+    dplyr::filter(!is.na(Ctot)) |>
+    dplyr::transmute(id, time, conc = Ctot, analyte = "Total plasma")
+)
+dose_df <- dplyr::bind_rows(
+  table2 |> dplyr::transmute(id, time = 0, amt = dose, analyte = "Ultrafiltered plasma"),
+  table2 |> dplyr::transmute(id, time = 0, amt = dose, analyte = "Total plasma")
+)
+conc_obj <- PKNCA::PKNCAconc(nca_input, conc ~ time | analyte + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+geomean <- function(x) exp(mean(log(x)))
+sim_gm <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(analyte, PPTESTCD) |>
+  dplyr::summarise(PPORRES = geomean(PPORRES), .groups = "drop")
+
+published_gm <- tibble::tribble(
+  ~analyte, ~cmax, ~tmax, ~auclast,
+  "Ultrafiltered plasma", 2.2, 1.9, 10.1,
+  "Total plasma", 4.3, 4.3, 84.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm,
+  reference = published_gm,
+  by = "analyte",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Geometric means over the eleven Table 2 patients: typical-value",
+    "simulation (AUC over 0-24 h after the start of the infusion) vs the",
+    "geometric means of the individual predictions in de Jong 2023 Table 2.",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+The intraperitoneal ultrafiltered concentration at the end of the infusion is
+compared against the Table 2 peritoneal Cmax (geometric mean 62.8 mg/L).
+
+```{r ip-cmax}
+ip_end <- sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::filter(abs(time - tinf) < 1e-9) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, Cip_sim = Cip) |>
+  dplyr::left_join(table2 |> dplyr::select(id, Cip_table2 = cmax_ip), by = "id")
+knitr::kable(
+  ip_end |>
+    dplyr::rename(
+      "Patient" = id,
+      "Simulated Cip at end of infusion (mg/L)" = Cip_sim,
+      "Table 2 peritoneal Cmax (mg/L)" = Cip_table2
+    ),
+  digits = 1
+)
+ip_gm_sim <- geomean(ip_end$Cip_sim)
+ip_gm_sim
+
+# The comparison is deterministic (typical values against the geometric mean
+# of the paper's individual predictions), so a transcription error in a
+# volume, rate constant or the dose route shifts these well beyond 10%.
+gm_ratio <- function(a, p) abs(sim_gm$PPORRES[sim_gm$analyte == a & sim_gm$PPTESTCD == p] /
+  published_gm[[p]][published_gm$analyte == a] - 1)
+stopifnot(
+  gm_ratio("Ultrafiltered plasma", "cmax") < 0.10,
+  gm_ratio("Ultrafiltered plasma", "auclast") < 0.10,
+  gm_ratio("Total plasma", "cmax") < 0.10,
+  gm_ratio("Total plasma", "auclast") < 0.10,
+  abs(ip_gm_sim / 62.8 - 1) < 0.10
+)
+```
+
+# Replicating Figure 1
+
+Figure 1 shows the 5th, 50th and 95th percentiles of the individual predicted
+plasma ultrafiltered cisplatin concentrations against time after the end of
+the intraperitoneal infusion. The block below simulates 200 virtual patients
+with between-subject variability (no residual error), each assigned a dose and
+infusion time resampled from the eleven Table 2 patients.
+
+```{r vpc}
+rxode2::rxSetSeed(20231)
+n_sub <- 200
+vpc_pts <- table2[sample(nrow(table2), n_sub, replace = TRUE), c("dose", "tinf")] |>
+  dplyr::mutate(id = seq_len(n_sub))
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = build_events(vpc_pts),
+  keep = "tinf",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(tafter = time - tinf) |>
+  dplyr::filter(tafter >= 0)
+
+vpc_sum <- sim_vpc |>
+  dplyr::mutate(tbin = round(tafter, 1)) |>
+  dplyr::group_by(tbin) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = quantile(Cc, 0.50),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(tbin)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  labs(
+    x = "Time after end of intraperitoneal infusion (h)",
+    y = "Plasma ultrafiltered cisplatin (mg/L)",
+    caption = "Replicates Figure 1 of de Jong 2023 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+Figure 1 places the median near 2 mg/L just after the end of the infusion,
+around 0.7 mg/L at 4 h, and about 0.1 mg/L from 8 h onward. The simulated
+median sits slightly above the figure at 4 h but inside its 5th-95th
+percentile band; the figure summarises the eleven patients' post hoc
+predictions at nominal sampling times, so a small offset from a 200-patient
+simulated cohort is expected. The checks below bound the median
+loosely around the figure's values.
+
+```{r vpc-check}
+med_at <- function(t) vpc_sum$p50[which.min(abs(vpc_sum$tbin - t))]
+c(`0.5 h` = med_at(0.5), `4 h` = med_at(4), `8 h` = med_at(8), `24 h` = med_at(24))
+stopifnot(
+  med_at(0.5) > 1.5, med_at(0.5) < 2.6,
+  med_at(4) > 0.4, med_at(4) < 1.0,
+  med_at(24) > 0.03, med_at(24) < 0.2
+)
+```
+
+# Ultrafiltered and total plasma profiles
+
+Typical-value ultrafiltered, protein-bound and total plasma cisplatin for the
+median Table 2 patient (170 mg over 55 min), corresponding to the shapes in
+Supplementary Figs S2 and S3.
+
+```{r profiles}
+typ_one <- rxode2::rxSolve(
+  mod_typical,
+  events = build_events(data.frame(id = 1L, dose = 170, tinf = 55 / 60)),
+  returnType = "data.frame"
+)
+typ_one |>
+  dplyr::select(time, `Ultrafiltered` = Cc, `Protein-bound` = Cbound, `Total` = Ctot) |>
+  tidyr::pivot_longer(-time, names_to = "fraction", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = fraction)) +
+  geom_line() +
+  labs(
+    x = "Time after start of intraperitoneal infusion (h)",
+    y = "Plasma cisplatin (mg/L)",
+    colour = NULL
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Concentration units.** The paper reports all cisplatin concentrations in
+  ug/mL (= mg/L) of cisplatin and the doses in mg of cisplatin; the assay is
+  flameless atomic absorption spectroscopy. The model is packaged in these
+  units (dose mg, volume L, concentration mg/L).
+* **Dosing.** The intraperitoneal dose is a zero-order infusion into
+  `depot_ip` over each patient's recorded infusion time (Table 2, 43-73 min).
+  The paper does not state the dosing record used in NONMEM; the infusion
+  reading is supported by the end-of-infusion peritoneal concentrations, which
+  the typical-value solve reproduces (above). The saline flushes before and
+  after the cisplatin bag are not modelled.
+* **IIV variances.** Supplementary Table S1 reports IIV as a percentage for an
+  exponential model; it was converted to the log-scale variance as
+  `log(1 + CV^2)`. IIV fixed to zero by the authors (VIP, VUF, K30) is omitted.
+* **Bound compartment volume.** The protein-bound concentration uses the
+  apparent volume VB/fbp. The fraction fbp was not separately identifiable,
+  and all ultrafiltered elimination goes through K23, as in Supplementary
+  Fig S1.
+* **Comparison targets.** Table 2 reports individual (post hoc) predictions,
+  not observations. The geometric means of those predictions are compared with
+  typical-value solves, so small differences reflect the post hoc estimates of
+  the eleven patients rather than a model discrepancy. Total plasma Tmax is
+  flat-topped in the typical solve (4.6 h vs the Table 2 geometric mean 4.3 h).
+* **Paclitaxel.** Not modelled by the authors (too few samples); not packaged.
+* **Errata.** No erratum or correction was found for this article (EuropePMC
+  search, 2026-12-09).
