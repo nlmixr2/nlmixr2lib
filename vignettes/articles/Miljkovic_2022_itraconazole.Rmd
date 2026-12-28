@@ -1,0 +1,389 @@
+---
+title: "Itraconazole (Miljkovic 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Itraconazole (Miljkovic 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+mod_male_fn <- readModelDb("Miljkovic_2022_itraconazole_male")
+mod_female_fn <- readModelDb("Miljkovic_2022_itraconazole_female")
+ui_male <- rxode2::rxode(mod_male_fn)
+ui_female <- rxode2::rxode(mod_female_fn)
+```
+
+* Citation: `r ui_male$reference`
+* Male model (`Miljkovic_2022_itraconazole_male`): `r ui_male$description`
+* Female model (`Miljkovic_2022_itraconazole_female`): `r ui_female$description`
+* Article: [Front Pharmacol. 2022;13:796336](https://doi.org/10.3389/fphar.2022.796336) (open access: [PMC9240599](https://pmc.ncbi.nlm.nih.gov/articles/PMC9240599/))
+
+Miljkovic et al. (2022) analyzed plasma concentrations of itraconazole and its major circulating metabolite hydroxy-itraconazole from a three-period crossover bioequivalence study in healthy Caucasian volunteers. Non-compartmental analysis (NCA) was performed for both analytes (Tables 3 and 4), and individual one-compartment (with lag time) and two-compartment oral models were fitted to itraconazole plasma profiles in Thermo Kinetica 5.0. Because the authors fitted individual profiles and reported sex-stratified geometric mean (+/- SD) one-compartment parameter sets (Table 5), the male and female parameter sets are packaged as two companion models (`Miljkovic_2022_itraconazole_male` and `Miljkovic_2022_itraconazole_female`).
+
+# Population
+
+Thirty-eight healthy Caucasian adult volunteers (22 males and 16 females) participated in a randomized three-sequence, three-period, two-treatment, partially replicated crossover bioequivalence study comparing Sporanox and Kanazol 100 mg hard capsules of itraconazole (proven bioequivalent; Military Medical Academy, Belgrade, Serbia). Each subject received a single 100 mg oral capsule 30 min after a standardized high-fat, high-calorie meal across three periods separated by a 14-day washout, yielding 114 itraconazole concentration-time profiles (66 male profiles, 48 female profiles) with 16 venous blood samples per profile (pre-dose and 1, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 9, 12, 24, 36, and 72 h post-dose). Plasma itraconazole was assayed by validated LC-MS (calibration range 2.00-100.00 ng/mL, LLOQ 2.00 ng/mL; Supplementary Material).
+
+Baseline demographics for the combined cohort (Table 1 and Methods/Discussion):
+
+* Age: mean +/- SD 38.0 +/- 6.7 years (range 23-55 years; median 37.00, IQR 33.75-41.00 years)
+* Body weight: mean +/- SD 78.47 +/- 11.86 kg (median 77.50, IQR 68.75-90.00 kg)
+* Body height: median 177.50 cm (IQR 171.75-183.00 cm)
+* BMI: range 19-30 kg/m^2 (median 25.22, IQR 22.99-27.41 kg/m^2)
+* One-compartment fits converged for 113 of 114 profiles (66 of 66 male profiles; 47 of 48 female profiles).
+
+The same information is available programmatically via each model's `population` metadata (`rxode2::rxode(readModelDb("Miljkovic_2022_itraconazole_male"))$population` and `rxode2::rxode(readModelDb("Miljkovic_2022_itraconazole_female"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/Miljkovic_2022_itraconazole_male.R` and `inst/modeldb/specificDrugs/Miljkovic_2022_itraconazole_female.R`. The table below collects all structural parameters and equations in one place.
+
+| Model / quantity | Male value (n = 66) | Female value (n = 47) | Source location |
+|---|---|---|---|
+| `lka` (`ka`, 1/h) | `log(0.87)` (SD 5.55) | `log(0.67)` (SD 0.67) | Table 5, row `ka (h-1)` (geometric mean +/- SD) |
+| `ltlag` (`tlag`, h) | `log(2.42)` (SD 0.97) | `log(1.35)` (SD 0.89) | Table 5, row `tlag (h)` (geometric mean +/- SD) |
+| `lcl` (`Cl/F`, L/h) | `log(262.69)` (SD 229.82) | `log(301.55)` (SD 316.42) | Table 5, row `Cl/F (L/h)` (geometric mean +/- SD) |
+| `lkel` (`ke`, 1/h) | `log(0.22)` (SD 0.16) | `log(0.18)` (SD 0.19) | Table 5, rows `ke (h-1)` and `alpha` (geometric mean +/- SD) |
+| `vc = cl / kel` (`Vc/F`, L) | 1194.05 L (14.17 L/kg at 84.27 kg) | 1675.28 L (24.21 L/kg at 69.20 kg) | Derived from Table 5 `Cl/F` and `ke`; cross-checked against Table 5 `Vd/F` (14.18 L/kg men, 24.04 L/kg women) |
+| `addSd` (ng/mL) | `fixed(0)` | `fixed(0)` | Not reported (two-stage individual fits in Thermo Kinetica 5.0) |
+| `d/dt(depot) = -ka * depot`, `alag(depot) = tlag` | First-order absorption with lag time | First-order absorption with lag time | Materials and Methods, one-compartment open model with lag time |
+| `d/dt(central) = ka * depot - kel * central` | Monoexponential disposition (`Kel = alpha`) | Monoexponential disposition (`Kel = alpha`) | Materials and Methods, one-compartment formulas (`Kel = alpha`, `Cl = Dose/AUC`) |
+| `Cc = central / vc * 1000` | mg/L to ng/mL conversion (x 1000) | mg/L to ng/mL conversion (x 1000) | Units: 100 mg oral dose (Methods), plasma concentration in ng/mL (Figures 1, 3, 4; Tables 3, 5) |
+
+# Virtual cohort and simulation
+
+Both models are deterministic summaries of two-stage individual fits (no random effects and `addSd = fixed(0)`). We simulate a typical male and a typical female subject receiving a single 100 mg oral capsule of itraconazole (`evid = 1`, `cmt = "depot"`, `amt = 100`) over 0-72 h on a dense grid (0.05 h steps through 12 h, 0.25 h steps through 72 h) as well as at the exact 16 study sampling times.
+
+```{r simulate}
+study_times <- c(0, 1, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 9, 12, 24, 36, 72)
+dense_times <- sort(unique(c(seq(0, 12, by = 0.05), seq(12, 72, by = 0.25), study_times)))
+
+make_single_dose_events <- function(id_val, times) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = 100,
+    evid = 1L,
+    cmt = "depot"
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_male <- make_single_dose_events(1L, dense_times)
+ev_female <- make_single_dose_events(2L, dense_times)
+
+solve_one <- function(mod_fn, events, id_val, label_sex) {
+  out <- rxode2::rxSolve(
+    mod_fn,
+    events = events,
+    rtol = 1e-10,
+    atol = 1e-12,
+    addlKeepsCov = FALSE
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- id_val
+  }
+  out$treatment <- label_sex
+  out
+}
+
+sim_male <- solve_one(mod_male_fn, ev_male, 1L, "Men")
+sim_female <- solve_one(mod_female_fn, ev_female, 2L, "Women")
+sim_all <- dplyr::bind_rows(sim_male, sim_female)
+
+stopifnot(!anyDuplicated(sim_all[, c("id", "time")]))
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE)))
+```
+
+## Closed-form verification
+
+For a one-compartment model with first-order absorption (`ka`), elimination rate constant (`ke`), apparent volume (`Vc = Cl/ke`), and absorption lag time (`tlag`), the exact concentration after an oral dose `D` (mg) is:
+
+$$C(t) = \begin{cases} 0, & t \le t_{\text{lag}} \\ \frac{1000 D}{V_c} \frac{k_a}{k_a - k_e} \left(e^{-k_e (t - t_{\text{lag}})} - e^{-k_a (t - t_{\text{lag}})}\right), & t > t_{\text{lag}} \end{cases}$$
+
+```{r closed-form-check}
+bateman_lag <- function(t, dose_mg, ka, ke, cl, tlag) {
+  vc <- cl / ke
+  dt <- pmax(t - tlag, 0)
+  ifelse(
+    t <= tlag,
+    0,
+    (1000 * dose_mg / vc) * (ka / (ka - ke)) * (exp(-ke * dt) - exp(-ka * dt))
+  )
+}
+
+cf_check <- sim_all |>
+  dplyr::mutate(
+    Cc_exact = dplyr::if_else(
+      treatment == "Men",
+      bateman_lag(time, 100, 0.87, 0.22, 262.69, 2.42),
+      bateman_lag(time, 100, 0.67, 0.18, 301.55, 1.35)
+    ),
+    abs_err = abs(Cc - Cc_exact),
+    rel_err = dplyr::if_else(Cc_exact > 1e-3, abs_err / Cc_exact, 0)
+  )
+
+cf_summary <- cf_check |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    max_abs_err = max(abs_err),
+    max_rel_err = max(rel_err),
+    .groups = "drop"
+  )
+
+# Numeric ODE solve (rtol = 1e-10, atol = 1e-12) agrees with closed form to ~1e-9.
+stopifnot(all(cf_summary$max_rel_err < 1e-6))
+
+cf_summary |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Max abs error (ng/mL)" = max_abs_err,
+    "Max rel error (Cc > 1e-3)" = max_rel_err
+  ) |>
+  knitr::kable(
+    digits = 10,
+    caption = "Verification of ODE simulation against the exact one-compartment Bateman equation with lag time."
+  )
+```
+
+# Replicate published figures
+
+Figure 1 of Miljkovic et al. (2022) displays geometric mean (+/- SD) plasma itraconazole concentration-time curves over 0-72 h after a single 100 mg oral dose in men (n = 66 profiles) and women (n = 48 profiles). Below we plot the simulated one-compartment curves for men and women over the 0-72 h study window together with the Table 5 one-compartment calculated peak anchors (`Cmaxcalc`, `tmax calc`) and Table 3 NCA peak anchors (`Cmax`, `tmax`).
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Miljkovic 2022: simulated male vs female itraconazole
+# plasma concentration-time profiles after a single 100 mg oral dose.
+anchors_t5 <- tibble::tibble(
+  treatment = c("Men", "Women"),
+  time = c(4.85, 5.25),
+  Cc = c(48.39, 33.60),
+  source = "Table 5 (1-cmt Cmaxcalc, tmax calc)"
+)
+
+anchors_t3 <- tibble::tibble(
+  treatment = c("Men", "Women"),
+  time = c(5.29, 5.42),
+  Cc = c(59.82, 44.65),
+  source = "Table 3 (NCA Cmax, tmax)"
+)
+
+anchors <- dplyr::bind_rows(anchors_t5, anchors_t3)
+
+sim_study <- sim_all |>
+  dplyr::filter(time %in% study_times)
+
+ggplot(sim_all, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = sim_study, size = 1.6, alpha = 0.8) +
+  geom_point(
+    data = anchors,
+    aes(shape = source),
+    size = 3,
+    stroke = 1
+  ) +
+  scale_colour_manual(values = c("Men" = "#1b1b1b", "Women" = "#7f7f7f")) +
+  scale_shape_manual(values = c(
+    "Table 5 (1-cmt Cmaxcalc, tmax calc)" = 17,
+    "Table 3 (NCA Cmax, tmax)" = 4
+  )) +
+  coord_cartesian(xlim = c(0, 72), ylim = c(0, 70)) +
+  labs(
+    x = "Time (h)",
+    y = "Itraconazole plasma concentration (ng/mL)",
+    colour = "Group",
+    shape = "Published anchor",
+    title = "Figure 1 -- Simulated one-compartment itraconazole profiles by sex (100 mg oral)",
+    caption = "Replicates Figure 1 of Miljkovic 2022 with Table 3 and Table 5 peak anchors."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+Consistent with Figure 1 of Miljkovic et al. (2022), simulated male plasma itraconazole concentrations exceed female concentrations across the absorption peak and early elimination phase (3-12 h). Beyond 24 h, the one-compartment model declines rapidly (`t1/2` of 3.15 h in men and 3.85 h in women) because the individual Kinetica one-compartment fits capture the initial post-peak decay rather than the slow terminal distribution/elimination tail seen in the 24-72 h observed data (NCA terminal `t1/2` of 20.61 h in men and 19.27 h in women).
+
+```{r figure-1-semilog, fig.width = 7, fig.height = 4}
+# Diagnostic view of 0-24 h concentration-time curves on a log scale, illustrating
+# the absorption lag time and monoexponential elimination phase.
+sim_all |>
+  dplyr::filter(time <= 24, Cc >= 0.5) |>
+  ggplot(aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Men" = "#1b1b1b", "Women" = "#7f7f7f")) +
+  labs(
+    x = "Time (h)",
+    y = "Itraconazole plasma concentration (ng/mL, log scale)",
+    colour = "Group",
+    title = "Semi-logarithmic view (0-24 h) of the one-compartment profiles",
+    caption = "Illustrates the lag phase and monoexponential decay (ke = 0.22 1/h men, 0.18 1/h women)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We evaluate the simulated dense-grid profiles with PKNCA using `Cc ~ time | treatment + id` (units `ng/mL`, `h`, and `mg`). Per numerical ODE best practice, we floor any sub-tolerance negative values, drop only the numerically negligible post-peak tail (`Cc < 1e-6 * max(Cc)`) so terminal-slope regression does not follow solver noise, and guarantee a `time = 0, Cc = 0` row per subject.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0, Cc = 0 row per (id, treatment) for extravascular AUC0-inf.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- dplyr::bind_rows(
+  ev_male |> dplyr::filter(evid == 1L) |> dplyr::mutate(treatment = "Men"),
+  ev_female |> dplyr::filter(evid == 1L) |> dplyr::mutate(treatment = "Women")
+) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published one-compartment parameters (Table 5)
+
+First we compare the PKNCA parameters computed from the simulated one-compartment profiles against the published one-compartment geometric-mean values in Table 5 (`Cmaxcalc`, `tmax calc`, `AUC`, and the one-compartment half-life `ln(2) / ke`).
+
+```{r nca-compare-table5}
+published_t5 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Men",      48.39, 4.85,  380.68,      log(2) / 0.22,
+  "Women",    33.60, 5.25,  331.62,      log(2) / 0.18
+)
+
+cmp_t5 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t5,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "h*ng/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# Check exact deterministic identities against Table 5 AUC and half-life, and
+# Cmax within 15% (Jensen's inequality on individual ka/(ka-ke) shifts geomean Cmax ~9%).
+res_wide <- nca_res$result |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published_t5, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(all(abs(res_wide$aucinf.obs_sim / res_wide$aucinf.obs_ref - 1) < 0.01))
+stopifnot(all(abs(res_wide$half.life_sim / res_wide$half.life_ref - 1) < 0.01))
+stopifnot(all(abs(res_wide$cmax_sim / res_wide$cmax_ref - 1) < 0.15))
+
+knitr::kable(
+  cmp_t5,
+  caption = "Simulated one-compartment PKNCA vs. published Table 5 one-compartment geometric means. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated `AUC0-inf` (380.7 vs. 380.68 h*ng/mL in men; 331.6 vs. 331.62 h*ng/mL in women) matches Table 5 to within 0.1%, and simulated `t1/2` (3.17 vs. 3.15 h in men, +0.5%; 3.87 vs. 3.85 h in women, +0.6%) matches `ln(2)/ke` to within 1%, confirming exact mass balance (`AUC = Dose / (Cl/F)`) and elimination rate transcription. Simulated `Cmax` is within +8.7% (men) and +9.6% (women) of Table 5 `Cmaxcalc`, reflecting Jensen's inequality when substituting geometric-mean `ka` and `ke` into the nonlinear peak expression rather than averaging individual `Cmaxcalc` values.
+
+The single starred row (`*`) is female `Tmax` (simulated 4.05 h vs. Table 5 `tmax calc` 5.25 h, -22.9%). This arises from the non-additivity of geometric means across individual fits: in each individual fit `tmax = tlag + ln(ka/ke)/(ka - ke)`, and the geometric mean of a sum exceeds the sum of the geometric means (`geomean(tlag) + tmax_rel(geomean ka, ke)`). In women, `tlag` had large relative dispersion (1.35 +/- 0.89 h), pulling the geometric mean of `tlag` well below its arithmetic mean and shifting the typical-value `Tmax` earlier than the geometric mean of individual `tmax calc`.
+
+## Comparison against published non-compartmental analysis (Table 3)
+
+Miljkovic et al. (2022) explicitly compared non-compartmental analysis (Table 3) against compartmental analysis (Table 5). Comparing the simulated one-compartment model against the Table 3 NCA summaries quantifies the structural contrast reported by the authors:
+
+```{r nca-compare-table3}
+published_t3 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Men",      59.82, 5.29,  750.55,      20.61,
+  "Women",    44.65, 5.42,  579.75,      19.27
+)
+
+cmp_t3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t3,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "h*ng/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_t3,
+  caption = "Simulated one-compartment PKNCA vs. published Table 3 non-compartmental analysis (NCA) geometric means. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every starred row in the Table 3 comparison reflects the structural limitation of a one-compartment model for itraconazole documented in Miljkovic et al. (2022): observed itraconazole concentrations exhibit a prolonged terminal phase over 24-72 h (`t1/2` ~19-21 h, NCA `AUCinf` 750.55 h*ng/mL in men and 579.75 h*ng/mL in women), whereas the one-compartment fit concentrates on the 3-12 h peak and early decay (`t1/2` 3.15-3.85 h, one-compartment `AUC` 380.68 h*ng/mL in men and 331.62 h*ng/mL in women). This explains why Table 5 reports approximately twice the apparent clearance (`Cl/F` = 262.69 / 301.55 L/h) of Table 3 (`Cl/F` = 133.24 / 172.49 L/h) and why Figure 5 of Miljkovic et al. shows one-compartment `AUC` lying substantially below two-compartment `AUC`.
+
+# Assumptions and deviations
+
+* **Two-stage deterministic summary (no IIV or residual error).** Miljkovic et al. (2022) fitted each plasma profile individually in Thermo Kinetica 5.0 and reported geometric mean +/- SD summaries by sex (Table 5). Because no mixed-effects inter-individual variability (`OMEGA`) or residual-error model (`SIGMA`) was estimated, neither model includes `eta` terms, all structural parameters are wrapped in `fixed()`, and `addSd` is fixed at `0`.
+* **Sex-stratified companion files.** The authors summarized individual fits separately for men (n = 66) and women (n = 47) rather than estimating a pooled sex covariate effect; the two parameter sets are packaged as `Miljkovic_2022_itraconazole_male` and `Miljkovic_2022_itraconazole_female` sharing this validation article.
+* **Volume parameterization (`vc = cl / kel`).** Table 5 reports `Cl/F` in L/h, `ke` in 1/h, and `Vd/F` in L/kg, while Table 1 reports body weight only for the combined 38-subject cohort (not separately by sex). Parameterizing `ini()` directly on the printed `lcl` and `lkel` values and deriving `vc <- cl / kel` in `model()` avoids assuming sex-specific body weights and reproduces Table 5 `Vd/F` to within 0.7% at the sex-specific geometric mean weights implied by `Cmax / Cmaxcorr` (men: `1194.05 / 84.27 = 14.17 L/kg` vs. Table 5 `14.18 L/kg`; women: `1675.28 / 69.20 = 24.21 L/kg` vs. Table 5 `24.04 L/kg`).
+* **Unreported two-compartment model and NCA-only metabolite.** Miljkovic et al. also attempted two-compartment fits (64 of 114 profiles converged), but explicitly omitted the parameter table ("Results are not shown") and presented only correlation plots against the one-compartment `AUC` and `Cmaxcalc` (Figures 5 and 6). Hydroxy-itraconazole was analyzed by non-compartmental analysis only (Table 4). Neither is packaged.
+* **Table 5 typographical duplicate in the source.** In Table 5 of Miljkovic et al. (2022), the Men column prints `AUCcorr = 380.68 +/- 292.54`, identical to uncorrected `AUC = 380.68 +/- 292.54` (dividing by `100 mg / 84.27 kg` would give `320.8 (h)*(ng/mL)/(mg/kg)`). This printing error does not affect any model parameter.
+* **Female `Tmax` discrepancy (-22.9% vs. Table 5).** As detailed in the PKNCA validation section, substituting geometric-mean `ka`, `ke`, and `tlag` yields an earlier `Tmax` (4.05 h) than the geometric mean of individual `tmax calc` values (5.25 h) because geometric means are not additive across `tlag` and the post-lag time to peak.
+* **Lagged-dose event table convention.** Although neither model carries time-varying covariates, event tables are sorted with dose records ahead of same-time observations and solved with `addlKeepsCov = FALSE`.
+* **Literature errata check.** CrossRef and EuropePMC records for `doi:10.3389/fphar.2022.796336` were checked on 2026-12-27; no erratum or correction notice has been published.

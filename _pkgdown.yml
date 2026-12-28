@@ -8462,8 +8462,12 @@ navbar:
         href: articles/Hennig_2007_itraconazole.html
       - text: "Itraconazole (Jansen 2023)"
         href: articles/Jansen_2023_itraconazole.html
+      - text: "Itraconazole female (Miljkovic 2022)"
+        href: articles/Miljkovic_2022_itraconazole.html
       - text: "Itraconazole ivivc (Coutinho 2025)"
         href: articles/Coutinho_2025_itraconazole.html
+      - text: "Itraconazole male (Miljkovic 2022)"
+        href: articles/Miljkovic_2022_itraconazole.html
       - text: "Ivacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Ivacaftor (Vonk 2025)"
@@ -20983,6 +20987,7 @@ articles:
   - articles/Milani_2024_midazolam_invitro
   - articles/MilenkovicGrisic_2024_tumor_dynamics
   - articles/Mileva_2021_doxycycline_rabbit
+  - articles/Miljkovic_2022_itraconazole
   - articles/Miller_2016_bacteremia
   - articles/Miller_2016_gammarus_bioconcentration
   - articles/Milosheska_2016_lamotrigine

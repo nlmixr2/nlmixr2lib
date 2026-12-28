@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2022 fexuprazan and esomeprazole acid-suppression PK-PD ([doi:10.3390/ph15060709](https://doi.org/10.3390/ph15060709)) -- healthy adults.
+- Add Miljkovic 2022 itraconazole ([doi:10.3389/fphar.2022.796336](https://doi.org/10.3389/fphar.2022.796336)) -- healthy adult male and female volunteers.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
