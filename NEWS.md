@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dorey 2017 marbofloxacin time-kill PK/PD-index models ([doi:10.1186/s12917-017-1128-y](https://doi.org/10.1186/s12917-017-1128-y)) -- porcine Pasteurella multocida and Actinobacillus pleuropneumoniae field isolates in broth and pig serum.
+- Add Rubinson 2017 Bacillus anthracis protective antigen toxin-kinetic model ([doi:10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d](https://doi.org/10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d)) -- human inhalational anthrax extrapolated from rabbit and cynomolgus macaque spore-challenge studies (structure and variability from Corey 2013; registers the canonical output `protective_antigen`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

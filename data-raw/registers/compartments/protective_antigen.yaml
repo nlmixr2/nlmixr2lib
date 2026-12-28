@@ -1,9 +1,18 @@
 names:
 - protective_antigen
-role: Plasma concentration of *Bacillus anthracis* protective antigen (PA), the toxin
-  component produced by the infecting bacteria, in a toxin-kinetic model. Not a dosed drug.
-example_models: Rubinson_2017_anthrax_pa.R
-notes: Spelled out because the two-letter `PA` does not identify the analyte. An endogenous
-  toxin, so it is not named `Cc`.
-gloss: canonical anthrax protective-antigen concentration output
+role: Plasma or serum concentration of Bacillus anthracis protective antigen (PA,
+  the 83 kDa cell-binding subunit of anthrax toxin), in ng/mL (or molar equivalents
+  via 83 kDa), tracked as a single-output pathogen-toxin concentration rather than
+  a dosed drug concentration.
+source_aliases:
+- alias: PA
+  note: '`PA` -- Rubinson 2017 Table A3 and Figures 2, 3, A2; Corey 2013 Equations
+    7-10 and Tables 2-4.'
+  from: bullet
+example_models: Rubinson_2017_anthrax_protective_antigen.R
+notes: Spelled out as `protective_antigen` rather than `pa` or `pa_toxin` (ratified
+  2026-12-25) to avoid ambiguity in the shared register. Distinct from `Cc`, which
+  is reserved for dosed drug concentrations. Residual error follows the standard per-output
+  rule (`propSd_protective_antigen` or bare `propSd` for a single-output model).
+gloss: canonical Bacillus anthracis protective antigen plasma concentration output
 section: Paper-specific PD-endpoint output states
