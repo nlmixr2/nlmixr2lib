@@ -1,0 +1,10 @@
+names:
+- linrmax
+type: paper-named-param
+role: Log-transformed maximum INR increment above baseline.
+example_models:
+- Hamberg_2007_warfarin_s.R
+- Ohara_2014_warfarin_s.R
+- RodriguezFernandez_2024_warfarin.R
+gloss: canonical log-transformed maximum INR increment above baseline
+section: Paper-named mechanistic parameters

@@ -1,0 +1,37 @@
+names:
+- DIS_AD_LMCI
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline clinical diagnosis of late mild cognitive impairment (LMCI);
+  0 = otherwise. Time-fixed per subject (a baseline stratum, not a time-varying disease
+  state). One of four indicators -- `DIS_AD_LMCI`, `DIS_AD_MCI`, `DIS_AD_MILD`, `DIS_AD_DEMENTIA`
+  -- that jointly encode the baseline clinical stage along the Alzheimer's disease
+  continuum as binary contrasts against the earliest stage, early mild cognitive impairment
+  (EMCI), which is the reference level (all four indicators 0). The four-indicator
+  form (rather than an ordinal score) is required because source papers estimate a
+  separate, non-monotonic coefficient per stage.
+reference_category: 0; the reference level of the stage covariate is EMCI (early mild
+  cognitive impairment), represented by setting all four `DIS_AD_*` stage indicators
+  to 0. The four indicators are mutually exclusive.
+source_aliases:
+- alias: bDIAG
+  note: '`bDIAG` / `DIAG` (Monolix categorical baseline-diagnosis covariate) -- used
+    in `Cao_2026_lecanemab.R`; derive `DIS_AD_LMCI = as.integer(bDIAG == "LMCI")`.'
+  from: bullet
+- alias: DX_BL
+  note: '`DX_BL` (the ADNI baseline-diagnosis column, with levels `CN` / `SMC` / `EMCI`
+    / `LMCI` / `AD`).'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'Distinct from `DIS_AD`, which is a binary Alzheimer''s-patient-vs-healthy-volunteer
+  cohort flag; this family stratifies *within* an all-AD cohort by clinical stage.
+  Pooled AD datasets routinely carry more than one diagnostic vocabulary -- Cao 2026
+  merges ADNI (EMCI / LMCI / mild AD dementia) with the lecanemab Studies 201 and
+  301 (MCI / mild dementia due to AD) -- so `DIS_AD_MCI` and `DIS_AD_LMCI` coexist,
+  as do `DIS_AD_MILD` and `DIS_AD_DEMENTIA`, and the mapping from source category
+  to indicator must be documented per-model in `covariateData[[...]]$notes`. Founding
+  example: `Cao_2026_lecanemab.R`.'
+gloss: canonical for baseline late-mild-cognitive-impairment stage indicator on the
+  Alzheimer's disease continuum
+section: Disease state (cross-population indicators)

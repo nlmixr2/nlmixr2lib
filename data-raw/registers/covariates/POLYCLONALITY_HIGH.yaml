@@ -1,0 +1,21 @@
+names:
+- POLYCLONALITY_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's autologous cell-therapy infusion product (e.g. a CAR
+  T-cell product) had high polyclonality (high clonal diversity of the infused T-cell
+  population), 0 = low polyclonality. Time-fixed per subject, since it is an attribute
+  of the manufactured product rather than of the patient's later state.
+reference_category: 0 (low polyclonality of the infusion product).
+example_models: Salem_2023_CART_CAT19_immunophenotype_qsp.R
+notes: 'Product-agnostic: use it for any cell or gene therapy whose product clonal
+  diversity enters a model as a binary covariate. The high / low split is defined
+  by the source (Salem 2023 assigned it per patient from the pediatric-ALL CAT19 data
+  of Biasco et al., who related the polyclonality of the CAR+ central- and effector-memory
+  cells in the pre-infusion product to persistence), so record how the source made
+  the split when adding a model. A continuous clonal-diversity index (e.g. a Shannon
+  entropy of integration sites) would need its own continuous canonical rather than
+  reusing this indicator.'
+gloss: canonical for high-polyclonality cell-therapy infusion-product indicator
+section: Formulation / assay / study

@@ -42,8 +42,7 @@ Huang_2026_busulfan_nrm_bu3 <- function() {
       description = "Postnatal age at transplantation",
       units = "years",
       type = "continuous",
-      reference_category = "0-3 years",
-      notes = "Enters only through the Table S6 age bands 0-3 (reference), 3-6, 6-12 and > 12 years. Band edges are read as AGE < 3, 3 <= AGE < 6, 6 <= AGE <= 12 and AGE > 12; the paper does not state which band a boundary age falls in.",
+      notes = "Enters only through the Table S6 age bands 0-3 (reference), 3-6, 6-12 and > 12 years. Band edges are read as AGE < 3, 3 <= AGE < 6, 6 <= AGE <= 12 and AGE > 12; the paper does not state which band a boundary age falls in. Reference: 0-3 years.",
       source_name = "Age (years)"
     )
   )

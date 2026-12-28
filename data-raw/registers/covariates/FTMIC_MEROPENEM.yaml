@@ -1,0 +1,21 @@
+names:
+- FTMIC_MEROPENEM
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the dosing interval during which the free (unbound) meropenem
+  concentration exceeds the MIC of the challenge bacterial isolate (%fT > MIC), supplied
+  as a static exposure-index covariate to an antibacterial PK/PD-index model with
+  no structural PK component. Member of the `FTMIC_<DRUG>` family with the full generic
+  INN `MEROPENEM` (matching `CONC_MEROPENEM_MGL` and `MIC_MEROPENEM`). Because it
+  is a duration statistic already expressed relative to the MIC, it is carried whole
+  on the percent scale (0-100). Units: percent (0-100). Document per-model via `covariateData[[FTMIC_MEROPENEM]]$units`.'
+example_models: Huang_2024_pralurbactam_meropenem_ftmic.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  meropenem-specific. Member of the `FTMIC_<DRUG>` family (`FTMIC_NEMONOXACIN`, `FTMIC_AMIKACIN`,
+  `FTMIC_LINEZOLID`) on the percent (0-100) scale. In the founding model the MIC threshold
+  is the meropenem MIC in the presence of fixed 4 mg/L pralurbactam (FL058); specify
+  the MIC assay basis per model in `covariateData[[FTMIC_MEROPENEM]]$notes`.'
+gloss: canonical for the meropenem percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

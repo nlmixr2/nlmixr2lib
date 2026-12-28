@@ -1,0 +1,21 @@
+names:
+- lrmax_dopaminergic_input
+type: paper-named-param
+role: 'Log of the level `Dmax` that the dopaminergic input `dopaminergic_input` (the
+  tonic dopamine drive of a basal-ganglia network model, dimensionless) reaches at
+  saturating effect-site levodopa. A member of the `lrmax_<output>` plateau-level
+  family: the input rises from its basal value `e0` as `dopaminergic_input = e0 +
+  (rmax_dopaminergic_input - e0) * Ce^hill / (ec50^hill + Ce^hill)`. Inside `model()`
+  the bare name is `rmax_dopaminergic_input`.'
+source_aliases:
+- alias: Dmax
+  note: '`Dmax` -- Baston 2016 Table 3 and Equation 6.'
+  from: bullet
+example_models: Baston_2016_levodopa_stable1.R
+notes: Baston 2016 prints Equation 6 with `Dmax` as an increment added to `D0`, but
+  every fitted tapping curve in its Figures 7 and 8 plateaus at the Figure 6 tapping
+  frequency of `Dmax` itself, never of `D0 + Dmax`, and `Dmax > D0` in all six patients;
+  the value is therefore a level, and encoding it as `lemax` would overshoot the plateau
+  (for the founding patient, 179 instead of 168 taps/min).
+gloss: canonical log-transformed maximal level of the basal-ganglia dopaminergic input
+section: Paper-named mechanistic parameters

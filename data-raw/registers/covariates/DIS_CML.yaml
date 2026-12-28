@@ -1,0 +1,35 @@
+names:
+- DIS_CML
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic myeloid leukemia (CML), 0 = non-CML subject
+  (the complement group in a pooled analysis; a healthy volunteer in the founding
+  example). Time-fixed per subject.
+reference_category: 0 (non-CML subject; the complement group is paper-defined -- in
+  Kang 2025 it is the 23 Korean healthy male volunteers of NCT06461078 pooled with
+  the 24 Chinese CML-CP patients of NCT03722420).
+source_aliases:
+- alias: CML
+  note: '`CML` -- used in `Kang_2025_radotinib.R` (Kang 2025 equation 1 and Table
+    2 footnote a: "disease status: 0 = healthy volunteers, 1 = patients with chronic
+    myeloid leukemia").'
+  from: bullet
+example_models: Kang_2025_radotinib.R
+notes: 'CML is a myeloproliferative neoplasm driven by the BCR-ABL1 fusion gene arising
+  from the Philadelphia chromosome; it is the indication for the BCR-ABL1 tyrosine
+  kinase inhibitors (imatinib, nilotinib, radotinib, ...). Distinct from the neighbouring
+  `DIS_CMML` (chronic myelo**monocytic** leukemia, a different disease with mixed
+  MDS/MPN features) -- the two abbreviations differ by one letter and must not be
+  conflated. Also distinct from `TUMTP_LEUKEMIA`, which pools AML/ALL/CLL/CML against
+  other tumour types rather than isolating CML. Like the `DIS_AML` alias in `Vaddady_2024_quizartinib.R`,
+  the founding example''s published coefficient multiplies `(1 - DIS_CML)` rather
+  than `DIS_CML`, because the paper''s typical value is stated for the patient group;
+  check the direction against the source equation before reusing an effect size. Kang
+  2025 Discussion warns that its disease effect is confounded with ethnicity and sex
+  (all healthy volunteers Korean male, all patients Chinese of both sexes), so the
+  coefficient is not cleanly a disease effect -- record the actual complement cohort
+  in `covariateData[["DIS_CML"]]$notes`. Scope: specific because the reference complement
+  is paper-defined.'
+gloss: canonical for chronic myeloid leukemia disease-state indicator
+section: Disease state (cross-population indicators)

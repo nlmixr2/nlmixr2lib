@@ -196,11 +196,11 @@ Boak_2014_linezolid <- function() {
     # k_lag = 3 / T_lag (per-compartment rate for the lat chain, so total mean
     # transit through the three lat compartments equals T_lag).
     ltlag       <- log(69.2)   ; label("Mean absorption lag time; k_lag = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
-    ltabs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
+    lthalf_abs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
 
     # Composite total clearance CL = F_Size_CL * (CL_NR + CL_R * RF); CL_NR
     # and CL_R are reported separately in Table 2 at WT_STD = 65 kg and RF = 1.
-    lcl_nonren  <- log(4.55)   ; label("Non-renal clearance CL_NR at 65 kg (L/h)")                                     # Boak 2014 Table 2 (CL_NR)
+    lcl_nonrenal  <- log(4.55)   ; label("Non-renal clearance CL_NR at 65 kg (L/h)")                                     # Boak 2014 Table 2 (CL_NR)
     lcl_renal   <- log(2.17)   ; label("Renal clearance CL_R at 65 kg, RF = 1 (L/h)")                                  # Boak 2014 Table 2 (CL_R)
     lvc         <- log(44.3)   ; label("Central volume of distribution V at 65 kg (L)")                                # Boak 2014 Table 2 (V)
 
@@ -237,8 +237,8 @@ Boak_2014_linezolid <- function() {
     # structure; the eta is named after lcl_nonren for convention-check
     # compliance but is applied multiplicatively on (CL_NR + CL_R * RF).
     etaltlag       ~ 0.600^2  # T_lag        CV = 0.600
-    etaltabs       ~ 0.147^2  # T_abs1/2     CV = 0.147
-    etalcl_nonren  ~ 0.489^2  # CL composite CV = 0.489; single eta on composite CL
+    etalthalf_abs       ~ 0.147^2  # T_abs1/2     CV = 0.147
+    etalcl_nonrenal  ~ 0.489^2  # CL composite CV = 0.489; single eta on composite CL
     etalvc         ~ 0.036^2  # V            CV = 0.036
     etalrbase      ~ 0.651^2  # Base_PL      CV = 0.651
     etalec50       ~ 1.01^2  # IC50         CV = 1.01
@@ -270,14 +270,14 @@ Boak_2014_linezolid <- function() {
     fsize_vc <- (WT / 65)^e_wt_vc
 
     # ---- Individual PK parameters ----
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal)
-    cl <- fsize_cl * (cl_nonren + cl_renal * rf) * exp(etalcl_nonren)  # single eta on composite CL
+    cl <- fsize_cl * (cl_nonrenal + cl_renal * rf) * exp(etalcl_nonrenal)  # single eta on composite CL
     vc <- exp(lvc + etalvc) * fsize_vc
 
     # ---- Absorption rate constants (per hour) ----
     tlag_min <- exp(ltlag + etaltlag)                # minutes; total mean transit through 3 lat compartments
-    tabs_min <- exp(ltabs + etaltabs)                # minutes; absorption half-life
+    tabs_min <- exp(lthalf_abs + etalthalf_abs)                # minutes; absorption half-life
     k_lag    <- 3 * 60 / tlag_min                    # per-hour rate for each lat compartment
     ka       <- log(2) * 60 / tabs_min               # per-hour depot -> central rate
 
