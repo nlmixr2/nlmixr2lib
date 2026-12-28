@@ -1,0 +1,56 @@
+names:
+- TUM_JAK2_V617F_VAF
+type: continuous
+scope: general
+units: percent
+description: 'Variant allele frequency of the somatic *JAK2* V617F (c.1849G>T, p.Val617Phe)
+  gain-of-function point mutation in peripheral blood or bone marrow, expressed as
+  a PER CENT in 0-100. Operationally the fraction of sequenced alleles at the locus
+  carrying the variant, and biologically a proxy for the proportion of haematopoiesis
+  carried by the driver-mutant clone. The defining molecular lesion of the *JAK2*-mutant
+  myeloproliferative neoplasms -- polycythaemia vera (where over 95% of patients carry
+  it), essential thrombocythaemia and primary myelofibrosis. Unlike a germline genotype
+  this is a clone-size measurement: it varies continuously, it changes under cytoreductive
+  or interferon therapy, and its reduction is itself a recognised efficacy endpoint
+  (molecular response). Carry the value BASELINE-fixed per subject when the source
+  uses it as a predictor, and as a time-varying column (or a modelled state) only
+  when the source explicitly does so. Units: 0-100. Document per-model via `covariateData[[TUM_JAK2_V617F_VAF]]$units`,
+  and state the scale explicitly: a source reporting the 0-1 fraction needs either
+  the column multiplied by 100 or the coefficient divided by it.'
+source_aliases:
+- alias: JAK2VAF
+  note: '`JAK2VAF`, `VAF`, "mutant allele burden" -- common NONMEM / case-report-form
+    spellings in the myeloproliferative-neoplasm literature.'
+  from: bullet
+example_models:
+- Qin_2025_ropeginterferon_anemia.R
+- Qin_2025_ropeginterferon_jak2_week24.R
+- Qin_2025_ropeginterferon_jak2_week52.R
+notes: 'Reference: continuous. Typically entered UNCENTRED, in which case the model
+  intercept is the value at a burden of zero, an extrapolated anchor rather than an
+  observed state (a *JAK2*-unmutated patient does not belong to the fitted population).
+  Where a source centres on a cohort median or quartile, record the centring value
+  in the per-model `notes`. General scope -- the same assay and the same quantity
+  recur across every *JAK2*-mutant myeloproliferative-neoplasm programme, independent
+  of drug. Belongs to the `TUM_<MARKER>` somatic-tumour-genetics family rather than
+  the germline `SNP_<GENE>_RS<rsid>` family, and founds a `TUM_<GENE>_<VARIANT>_VAF`
+  sub-family for continuous somatic clone fractions. Three boundaries matter. (1)
+  **Not a `SNP_` entry.** *JAK2* V617F does have an rsid (rs77375493), so `SNP_JAK2_RS77375493`
+  would be mechanically well-formed under the auto-approve family, but every registered
+  `SNP_*` column carries a germline GENOTYPE -- an active-allele count (`SNP_ORM1_RS17650`),
+  a T-allele count (`SNP_ABCB1_RS1045642_T_COUNT`) or a carrier indicator (`SNP_ICAM1_RS1799969`).
+  A value of 61.2 under a `SNP_` name would be silently ambiguous between an allele
+  count and a per cent, in exactly the dimension that matters. (2) **Not an alias
+  of the binary `TUM_<GENE>_MUT` indicators** (`TUM_EGFR_MUT`, `TUM_TP53_MUT`, `TUM_IGHV_MUT`,
+  `TUM_ALK_MUT`), all of which are 0/1 presence calls; this is their continuous sibling,
+  and a paper reporting only mutated-versus-not should use a `TUM_JAK2_MUT` indicator
+  instead. (3) **Not `CTDNA`**, which is baseline circulating tumour DNA burden in
+  mutant molecules per mL of plasma -- a different analyte, a different assay and
+  a different unit; note that a fuzzy canonical lookup of "baseline JAK2 V617F allele
+  burden" returns `CTDNA` as a confident but wrong match. The variant token is kept
+  in the name because *JAK2* exon 12 mutations are a separate assayable abnormality
+  in polycythaemia vera (Qin 2025 Discussion notes them explicitly), so a future exon-12
+  column can register as its own sibling rather than overloading this one. Naming
+  ratified by the maintainers with this extraction.'
+gloss: canonical for JAK2 V617F somatic variant allele frequency (allele burden)
+section: Oncology

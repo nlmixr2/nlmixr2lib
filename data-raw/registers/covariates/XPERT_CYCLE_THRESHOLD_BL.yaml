@@ -1,0 +1,28 @@
+names:
+- XPERT_CYCLE_THRESHOLD_BL
+type: continuous
+scope: specific
+units: cycles
+description: 'Baseline (pre-treatment) sputum cycle threshold from the Cepheid Xpert
+  MTB/RIF real-time PCR assay for *Mycobacterium tuberculosis*. Time-fixed per subject.
+  **The scale is inverse to bacillary burden**: the cycle threshold counts the PCR
+  amplification cycles needed to cross the detection threshold, so a LOWER cycle threshold
+  means more starting template, i.e. a HIGHER sputum bacillary load, and a HIGHER
+  cycle threshold means a LOWER bacillary load.'
+example_models: Xu_2024_pyrazinamide_tbOutcome.R
+notes: 'Reference: continuous covariate centred at the population median in the founding
+  model. Reference value observed: 17.1 cycles (Xu 2024 Table E4, 6-month control
+  arm median; 25th-75th percentiles 14.9-19.6 cycles in Table E3). Because the cycle-threshold
+  scale is inverted relative to bacillary count, the sign of any coefficient on this
+  canonical reads opposite to the corresponding coefficient on a burden-scaled canonical:
+  a NEGATIVE `XPERT_CYCLE_THRESHOLD_BL` coefficient on a hazard or unfavorable-outcome
+  logit means that patients with a HIGHER bacillary load (lower Ct) have a HIGHER
+  hazard or event probability. Always state the direction explicitly in `covariateData[[XPERT_CYCLE_THRESHOLD_BL]]$notes`;
+  it is the single easiest sign error to make with this column. Specific scope; parallel
+  in spirit to `CT_TCRUZI_BASE` (pathogen-specific baseline qPCR cycle threshold)
+  and `TTP_MGIT_BASE` (inverse-scaled baseline MGIT time to positivity in days, a
+  distinct liquid-culture assay). Uses the spelled-out name with `_BL` suffix (not
+  `CT_` or `_BASE`) to avoid colliding with the computed-tomography `CT_` prefix and
+  because no paired time-varying column exists.'
+gloss: canonical for baseline sputum Xpert MTB/RIF cycle threshold
+section: Infectious disease

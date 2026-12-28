@@ -1,0 +1,9 @@
+names:
+- sa_skin
+type: paper-named-param
+role: Exposed skin surface area.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Zhu_2023_pfoa_mouse_dermal_pbpk.R
+gloss: canonical exposed skin surface area
+section: Paper-named mechanistic parameters

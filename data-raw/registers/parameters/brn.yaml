@@ -1,0 +1,15 @@
+names:
+- brn
+- nt0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  brn: number of B-cell receptors per B cell.
+  nt0: initial number of naive T cells.
+example_models:
+- Chen_2014_immunogenicity_qsp.R
+- Dasti_2025_bnt162b2_over60_qsp.R
+- Selvaggio_2021_mRNA_vaccine_QSP.R
+gloss: canonical parameters shared by the Chen 2014 and Dasti 2025 and Selvaggio 2021
+  models
+section: Parameters shared within one model lineage

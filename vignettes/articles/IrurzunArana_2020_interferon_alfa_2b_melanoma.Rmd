@@ -1,0 +1,397 @@
+---
+title: "Interferon alfa-2b melanoma biomarkers, survival and neutropenia (Irurzun-Arana 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interferon alfa-2b melanoma biomarkers, survival and neutropenia (Irurzun-Arana 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("IrurzunArana_2020_interferon_alfa_2b_ldh_os"))$reference`
+* Article: <https://doi.org/10.1038/s41598-020-63441-6>
+* Supplementary information and the authors' Simulx simulation code (`LDH_model.txt`, `Joint_model.txt`, `Friberg.txt`, `SM_simulation_codes.R`) are linked from the article page.
+
+Irurzun-Arana et al. fitted four separate models to a retrospective cohort of
+patients with resected melanoma who received adjuvant high-dose interferon
+alfa-2b (Table 3 of the paper). No interferon concentrations were measured, so
+every model is a K-PD model: the dose (in million international units, MU)
+enters a virtual compartment rather than a volume.
+
+| Model file | Endpoint | Structure |
+|---|---|---|
+| `IrurzunArana_2020_interferon_alfa_2b_ldh_os` | serum LDH (U/L) and overall survival | K-PD signal -> one transit compartment -> Emax kill of a latent tumour activity -> LDH turnover; constant OS hazard multiplied by `exp(beta * relative change in LDH)` |
+| `IrurzunArana_2020_interferon_alfa_2b_mia` | serum melanoma inhibitory activity (ng/mL) | same biomarker structure, fitted separately |
+| `IrurzunArana_2020_interferon_alfa_2b_s100b` | serum S100B (ng/mL) | same biomarker structure, fitted separately |
+| `IrurzunArana_2020_interferon_alfa_2b_anc` | absolute neutrophil count (10^9/L) | K-PD amount with first-order elimination, linear inhibition of proliferation in a Friberg myelosuppression chain |
+
+The biomarker models share Equations 12-16 of the paper:
+
+* `d/dt(depot_kpd) = -ktr * depot_kpd` (the K-PD interferon amount),
+* `d/dt(transit1) = ktr * depot_kpd - ktr * transit1` (the signal TR),
+* `d/dt(tumor) = kprol * tumor - kkill * transit1 / (a50 + transit1) * tumor`, with `tumor(0) = 1` at diagnosis,
+* `d/dt(biomarker) = kin * tumor - kout * biomarker`, with `biomarker(0) = baseline` and `kin = kout * baseline`.
+
+Survival (Equation 17): `hazard = lambda * exp(beta * (LDH - LDH0) / LDH0)`.
+
+The ANC model (Equations 5-10) is the semi-mechanistic myelosuppression
+model of Friberg et al. (2002), with mean transit time and feedback exponent
+fixed to that work's values.
+
+# Population
+
+`r rxode2::rxode(readModelDb("IrurzunArana_2020_interferon_alfa_2b_ldh_os"))$population$n_subjects`
+patients (25 men, 23 women) with histologically documented AJCC stage IIB,
+IIC or III primary cutaneous melanoma, treated with adjuvant high-dose
+interferon alfa-2b at the Clinica Universidad de Navarra (Pamplona, Spain)
+between 2004 and 2013 (Table 1). Median age at diagnosis was 50 years (range
+21-74), median body weight at the first dose 73 kg (45-108) and median body
+surface area 1.825 m^2 (1.37-2.31). Treatment followed the Kirkwood scheme:
+induction with 20 MU/m^2/day IV on 5 days a week for 4 weeks, then
+maintenance with 10 MU/m^2/day SC on 3 days a week for 48 weeks. Only 30
+patients (62%) completed induction and 21 (43%) maintenance. The data were 954
+LDH, 383 MIA and 405 S100B observations (MIA was not reported for 9 patients
+and S100B for 10), plus overall survival (median observed 270 weeks) and
+absolute neutrophil counts.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("IrurzunArana_2020_interferon_alfa_2b_ldh_os")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them. CV% values are converted to log-normal variances with
+`omega^2 = log(CV^2 + 1)`.
+
+| Model | Parameter | Value | Source location |
+|---|---|---|---|
+| LDH + OS | `lmtt` (MTT) | log(22.3) week | Table 3, LDH |
+| LDH + OS | `la50` (TR50) | fixed(log(23.7)) MU | Table 3, LDH; Results: TR50 fixed for LDH and MIA |
+| LDH + OS | `lrbase` (LDH baseline) | log(225) U/L | Table 3, LDH |
+| LDH + OS | `lp` (kprol) | log(0.0029) 1/week | Table 3, LDH |
+| LDH + OS | `lkkill` (kkill_max) | log(0.0077) 1/week | Table 3, LDH |
+| LDH + OS | `lkout` (kout) | log(0.321) 1/week | Table 3, LDH |
+| LDH + OS | `lhaz_base_os` (lambda) | log(0.00181) 1/week | Table 3, OS model |
+| LDH + OS | `e_ldhrel_os` (beta) | 1.1 | Table 3, OS model; Equation 17 |
+| LDH + OS | `etalmtt`, `etalrbase`, `etalp`, `etalkkill` | 59.8, 31.3, 58, 34 CV% | Table 3, LDH |
+| LDH + OS | `propSd` | 0.0521 | Table 3, LDH; Methods (proportional error on log data) |
+| MIA | `lmtt`, `la50` (fixed), `lrbase`, `lp`, `lkkill`, `lkout` | 33.1, 25.2, 7.53, 0.0028, 0.0058, 0.369 | Table 3, MIA |
+| MIA | `etalmtt`, `etalrbase`, `etalp`, `etalkkill` | 63.8, 45.3, 75.6, 34.6 CV% | Table 3, MIA |
+| MIA | `propSd` | 0.248 | Table 3, MIA |
+| S100B | `lmtt` (fixed), `etalmtt` (fixed) | 22.3 week, 59.8 CV% | Table 3, S100B; Results: fixed to the LDH values |
+| S100B | `la50`, `lrbase`, `lp`, `lkkill`, `lkout` | 19.9, 0.0503, 0.0023, 0.0065, 1.99 | Table 3, S100B |
+| S100B | `etalrbase`, `etalp` | 42.4, 56.2 CV% | Table 3, S100B |
+| S100B | `propSd` | 0.348 | Table 3, S100B |
+| ANC | `lmtt` (fixed), `lgamma` (fixed) | 0.52 week, 0.161 | Table 3, myelosuppression; Methods (values of Friberg 2002) |
+| ANC | `lrbase` (ANC0), `slope`, `lkel` (Ke) | 3.41 10^9/L, 0.0425, 0.389 1/week | Table 3, myelosuppression |
+| ANC | `etalrbase`, `etalkel` | 32.4, 52.4 CV% | Table 3, myelosuppression |
+| ANC | `expSd` | 0.485 | Table 3; Methods (additive error on log ANC) |
+| all biomarkers | `ktr = 3 / MTT` | -- | supplementary code `LDH_model.txt`, `Joint_model.txt` |
+| ANC | `ktr = 4 / MTT`; drug effect `slope * A / 100` | -- | Methods (n = 3); supplementary code `Friberg.txt` |
+
+# Dosing used in the simulations
+
+The authors' simulation script (`SM_simulation_codes.R`) doses a typical
+patient of 1.8 m^2 starting 16 weeks after diagnosis: 20 induction doses of
+20 x 1.8 = 36 MU every 0.2 week, then 132 maintenance doses of 10 x 1.8 = 18
+MU every 1/3 week from week 20. The same schedule is used here, with the dose
+amounts scaled for the alternative regimens of supplementary Table S1.
+
+```{r dosing}
+bsa <- 1.8
+make_events <- function(ind_mu_m2, man_mu_m2, tmax = 520, dt = 1) {
+  rxode2::et(
+    amt = ind_mu_m2 * bsa, time = seq(16, by = 0.2, length.out = 20),
+    cmt = "depot_kpd"
+  ) |>
+    rxode2::et(
+      amt = man_mu_m2 * bsa, time = seq(20, by = 1 / 3, length.out = 132),
+      cmt = "depot_kpd"
+    ) |>
+    rxode2::et(seq(0, tmax, by = dt))
+}
+regimens <- tibble::tribble(
+  ~regimen, ~ind, ~man,
+  "Standard (20 / 10 MU/m^2)", 20, 10,
+  "Regimen 2 (40 / 10 MU/m^2)", 40, 10,
+  "Regimen 3 (20 / 20 MU/m^2)", 20, 20
+)
+```
+
+# Typical-patient profiles
+
+This reproduces the output of the authors' simulation script: the
+typical-patient time courses of the three biomarkers, the latent tumour
+activity, the OS hazard and the ANC under the standard regimen.
+
+```{r typical}
+mod_ldh <- readModelDb("IrurzunArana_2020_interferon_alfa_2b_ldh_os")
+mod_mia <- readModelDb("IrurzunArana_2020_interferon_alfa_2b_mia")
+mod_s100b <- readModelDb("IrurzunArana_2020_interferon_alfa_2b_s100b")
+mod_anc <- readModelDb("IrurzunArana_2020_interferon_alfa_2b_anc")
+
+ev_typ <- make_events(20, 10, tmax = 250, dt = 0.5)
+typ_ldh <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_ldh), ev_typ))
+typ_mia <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_mia), ev_typ))
+typ_s100b <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_s100b), ev_typ))
+typ_anc <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_anc), ev_typ))
+
+typ_long <- dplyr::bind_rows(
+  data.frame(time = typ_ldh$time, panel = "LDH (U/L)", value = typ_ldh$ldh),
+  data.frame(
+    time = typ_mia$time, panel = "MIA (ng/mL)",
+    value = typ_mia$melanoma_inhibitory_activity
+  ),
+  data.frame(time = typ_s100b$time, panel = "S100B (ng/mL)", value = typ_s100b$s100b),
+  data.frame(
+    time = typ_ldh$time, panel = "Tumour activity, LDH model (relative)",
+    value = typ_ldh$tumor
+  ),
+  data.frame(time = typ_ldh$time, panel = "OS hazard (1/week)", value = typ_ldh$hazard),
+  data.frame(time = typ_anc$time, panel = "ANC (10^9/L)", value = typ_anc$ANC)
+)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 6}
+ggplot(typ_long, aes(time, value)) +
+  annotate("rect", xmin = 16, xmax = 64, ymin = -Inf, ymax = Inf, alpha = 0.15, fill = "steelblue") +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time since diagnosis (weeks)", y = NULL,
+    caption = "Shaded: treatment period. Compare the authors' supplementary simulation code and Figures 2B and 5."
+  ) +
+  theme_bw()
+```
+
+The biomarkers fall slowly during treatment and rebound once the interferon
+signal has drained from the transit compartment, as in the individual
+profiles of Figure 2B; the ANC response is much faster than the LDH response,
+as the Discussion notes for Figure 5.
+
+```{r typical-checks}
+at_week <- function(df, col, wk) {
+  v <- df[[col]][df$time == wk]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  # Initial conditions are the Table 3 baselines and TA0 = 1.
+  abs(at_week(typ_ldh, "ldh", 0) - 225) < 1e-8,
+  abs(at_week(typ_mia, "melanoma_inhibitory_activity", 0) - 7.53) < 1e-8,
+  abs(at_week(typ_s100b, "s100b", 0) - 0.0503) < 1e-10,
+  abs(at_week(typ_anc, "ANC", 0) - 3.41) < 1e-8,
+  # Before the first dose (week 16) tumour activity grows as exp(kprol * t).
+  abs(at_week(typ_ldh, "tumor", 15) - exp(0.0029 * 15)) < 1e-6,
+  # Treatment lowers LDH below its baseline by the end of maintenance.
+  at_week(typ_ldh, "ldh", 64) < 225,
+  # Neutrophils fall during induction (nadir within the induction weeks).
+  min(typ_anc$ANC[typ_anc$time >= 16 & typ_anc$time <= 24]) < 3.41
+)
+```
+
+# Supplementary Table S1: biomarker, survival and ANC outcomes
+
+Supplementary Table S1 gives the median (5th-95th percentile) of the
+relative change in LDH from baseline, the overall survival and the ANC at 1,
+2, 5 and 10 years after 1000 simulations of each regimen, with patients
+removed from the LDH summary once they had died. The packaged models are
+simulated here with 200 virtual patients per regimen. Overall survival is
+the mean of the individual survival probabilities; for the LDH summary each
+virtual patient is assigned a death time by inverting their own survival
+curve with a uniform random number.
+
+```{r cohort}
+years <- c(1, 2, 5, 10)
+weeks <- 52 * years
+n_sub <- 200
+
+# Draw each virtual patient's random effects once from the model's diagonal
+# OMEGA, so the same patients can be solved on two time grids below.
+draw_etas <- function(mod, n) {
+  ini_df <- rxode2::rxode2(mod)$iniDf
+  om <- ini_df[!is.na(ini_df$neta1) & ini_df$neta1 == ini_df$neta2, ]
+  etas <- vapply(om$est, function(v) stats::rnorm(n, 0, sqrt(v)), numeric(n))
+  colnames(etas) <- om$name
+  data.frame(id = seq_len(n), etas)
+}
+solve_cohort <- function(mod, ev_args, pars, obs_times) {
+  ev <- do.call(make_events, ev_args)
+  ev <- rxode2::et(ev, id = pars$id)
+  out <- suppressWarnings(as.data.frame(rxode2::rxSolve(mod, ev, params = pars)))
+  dplyr::filter(out, time %in% obs_times)
+}
+
+set.seed(20200504)
+pars_ldh <- draw_etas(mod_ldh, n_sub)
+pars_anc <- draw_etas(mod_anc, n_sub)
+u <- data.frame(id = seq_len(n_sub), u = stats::runif(n_sub))
+
+cohort <- lapply(seq_len(nrow(regimens)), function(i) {
+  ev_args <- list(regimens$ind[i], regimens$man[i], tmax = 520, dt = 4)
+  # Years 1-5 and year 10 are solved separately: a patient with a very fast
+  # tumour-activity growth rate reaches an LDH ratio whose exponentiated
+  # hazard overflows before year 10, and the solver then returns NA for that
+  # whole patient. Their survival at year 10 is zero.
+  early <- solve_cohort(mod_ldh, ev_args, pars_ldh, weeks[years <= 5])
+  late <- solve_cohort(mod_ldh, ev_args, pars_ldh, weeks[years == 10])
+  stopifnot(!anyNA(early$sur))
+  n_overflow <- sum(is.na(late$sur))
+  late$sur[is.na(late$sur)] <- 0
+  ldh_tab <- dplyr::bind_rows(early, late) |>
+    dplyr::left_join(u, by = "id") |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      os = 100 * mean(sur),
+      ldh_med = stats::median(ldh_rel[sur > u]),
+      ldh_lo = stats::quantile(ldh_rel[sur > u], 0.05),
+      ldh_hi = stats::quantile(ldh_rel[sur > u], 0.95),
+      .groups = "drop"
+    )
+  anc_tab <- solve_cohort(mod_anc, ev_args, pars_anc, weeks) |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      anc = stats::median(ANC),
+      anc_lo = stats::quantile(ANC, 0.05),
+      anc_hi = stats::quantile(ANC, 0.95),
+      .groups = "drop"
+    )
+  dplyr::left_join(ldh_tab, anc_tab, by = "time") |>
+    dplyr::mutate(
+      regimen = regimens$regimen[i], year = time / 52,
+      n_overflow = n_overflow
+    )
+}) |>
+  dplyr::bind_rows()
+dplyr::distinct(cohort, regimen, n_overflow)
+```
+
+`n_overflow` counts the virtual patients whose hazard overflowed before
+year 10 (counted as dead at year 10); they are patients in the upper tail of
+the proliferation-rate distribution.
+
+```{r table-s1}
+paper_s1 <- tibble::tribble(
+  ~regimen, ~year, ~p_ldh, ~p_os, ~p_anc,
+  "Standard (20 / 10 MU/m^2)", 1, "-0.127 (-0.29, 0.095)", 91.5, "2.14 (1.04, 4.07)",
+  "Standard (20 / 10 MU/m^2)", 2, "-0.242 (-0.52, 0.019)", 83.6, "3.21 (1.94, 5.36)",
+  "Standard (20 / 10 MU/m^2)", 5, "-0.062 (-0.61, 1)", 58.5, "3.17 (1.93, 5.66)",
+  "Standard (20 / 10 MU/m^2)", 10, "0.138 (-0.6, 1.79)", 29.5, "3.92 (2.37, 6.15)",
+  "Regimen 2 (40 / 10 MU/m^2)", 1, "-0.133 (-0.3, 0.088)", 91.6, "2.14 (1.03, 4.07)",
+  "Regimen 2 (40 / 10 MU/m^2)", 2, "-0.247 (-0.53, 0.018)", 83.7, "3.21 (1.94, 5.36)",
+  "Regimen 2 (40 / 10 MU/m^2)", 5, "-0.07 (-0.62, 0.99)", 58.8, "3.17 (1.93, 5.66)",
+  "Regimen 2 (40 / 10 MU/m^2)", 10, "0.129 (-0.619, 1.74)", 29.7, "3.92 (2.36, 6.14)",
+  "Regimen 3 (20 / 20 MU/m^2)", 1, "-0.132 (-0.3, 0.09)", 91.5, "1.4 (0.4, 3.27)",
+  "Regimen 3 (20 / 20 MU/m^2)", 2, "-0.266 (-0.53, 0.016)", 83.6, "3.21 (1.93, 5.36)",
+  "Regimen 3 (20 / 20 MU/m^2)", 5, "-0.1 (-0.66, 0.94)", 59.8, "3.15 (1.93, 5.66)",
+  "Regimen 3 (20 / 20 MU/m^2)", 10, "0.134 (-0.66, 1.62)", 31.5, "3.87 (2.3, 6.1)"
+)
+cmp <- dplyr::left_join(cohort, paper_s1, by = c("regimen", "year"))
+cmp |>
+  dplyr::mutate(
+    sim_ldh = sprintf("%.3f (%.2f, %.2f)", ldh_med, ldh_lo, ldh_hi),
+    sim_anc = sprintf("%.2f (%.2f, %.2f)", anc, anc_lo, anc_hi),
+    sim_os = sprintf("%.1f", os)
+  ) |>
+  dplyr::select(regimen, year, sim_ldh, p_ldh, sim_os, p_os, sim_anc, p_anc) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Year" = year,
+    "LDHrel, simulated" = sim_ldh, "LDHrel, Table S1" = p_ldh,
+    "OS %, simulated" = sim_os, "OS %, Table S1" = p_os,
+    "ANC, simulated" = sim_anc, "ANC, Table S1" = p_anc
+  ) |>
+  knitr::kable()
+```
+
+What agrees with Table S1:
+
+* **Overall survival** is within about 1.5 percentage points of the
+  published values at years 1, 2 and 5 for all three regimens, and matches
+  the 2-year and 5-year survival the paper reports from its own model
+  (84.37% and 58.33%, Results).
+* **LDH** reaches its lowest point at year 2, a fall of about 20% in the
+  median patient against 24% published, and has rebounded above baseline by
+  year 10.
+* **ANC** at one year is depressed under the standard regimen (median about
+  2.3 against 2.14 x 10^9/L published) and more so under the doubled
+  maintenance dose of Regimen 3 (about 1.6 against 1.4).
+* **Regimen 2**, which doubles the induction dose, changes almost nothing,
+  as the paper concludes.
+
+What differs:
+
+* **Ten-year survival** is lower than published (about 23% against 29.5%).
+* **LDH at one year** falls less than published (about -0.07 against
+  -0.127), and at year 5 it is slightly above baseline rather than slightly
+  below. The one-year value depends on when treatment starts, which Table S1
+  does not state. With dosing started at diagnosis or 8 weeks after it
+  instead of at week 16, the 1-year median is -0.17 or -0.12; the 5-year
+  value hardly moves.
+* **ANC after treatment.** In the model, ANC returns to its baseline (3.41 x
+  10^9/L) once the interferon has been eliminated, so the medians at 2, 5 and
+  10 years are identical. Table S1 gives 3.21, 3.17 and 3.92 x 10^9/L for the
+  same years, which the published equations cannot produce without a
+  drifting baseline or some other unstated feature of the simulation.
+
+```{r table-s1-checks}
+std <- dplyr::filter(cmp, regimen == "Standard (20 / 10 MU/m^2)")
+r3 <- dplyr::filter(cmp, regimen == "Regimen 3 (20 / 20 MU/m^2)")
+stopifnot(
+  # Overall survival at 1, 2 and 5 years within 5 percentage points.
+  all(abs(std$os[std$year <= 5] - std$p_os[std$year <= 5]) < 5),
+  # The LDH nadir is at year 2, a fall of 15-35% in the median patient.
+  std$ldh_med[std$year == 2] < -0.15, std$ldh_med[std$year == 2] > -0.35,
+  # Median ANC at 1 year within 25% of Table S1 under both maintenance doses.
+  abs(std$anc[std$year == 1] / 2.14 - 1) < 0.25,
+  abs(r3$anc[r3$year == 1] / 1.4 - 1) < 0.25
+)
+```
+
+# Assumptions and deviations
+
+* **Transit rate constant.** The Methods define `ktr = (n + 1) / MTT`; the
+  authors' simulation code uses `Ktr = 3 / MTT` for both the dosing and the
+  transit compartment, the value used here (the Figure 2B schematic shows two
+  compartments). The Discussion quotes a `ktr` of 0.039 1/week for the LDH
+  model, which matches neither `3 / 22.3 = 0.135` nor `1 / 22.3 = 0.045` 1/week;
+  the code is followed.
+* **OS parameters.** The OS model uses the Table 3 estimates (lambda =
+  0.00181 1/week, beta = 1.1). The authors' simulation script carries the
+  illustrative values 0.002 and 0.397, which are not used.
+* **Residual error.** The Methods state that the biomarker data were
+  log-transformed and fitted with a proportional error, and ANC with an
+  additive error on the log scale. The biomarker models therefore observe the
+  natural log of the biomarker (`lnldh`, `lnmelanoma_inhibitory_activity`,
+  `lns100b`) with a proportional error on that log value; ANC is observed with
+  `lnorm()` error. Table 3 labels the biomarker residual errors "(%)" while
+  printing fractions; the printed fractions are used.
+* **Tumour activity.** The unobserved tumour activity TA is the `tumor`
+  state on a relative scale (`tumor(0) = 1` at diagnosis).
+* **Units.** Time is weeks since diagnosis. Doses are absolute amounts in MU
+  (20 or 10 MU/m^2 times body surface area); TR50 ("U x 10^6" in Table 3) is
+  in MU. The ANC slope (Table 3 "U x 10^-4") multiplies the K-PD amount
+  divided by 100, as in the authors' code.
+* **Dosing schedule.** The simulations follow the authors' script: treatment
+  starts 16 weeks after diagnosis, induction doses are spread evenly (every
+  0.2 week) rather than 5 days on and 2 off, and maintenance runs 44 weeks
+  (132 doses every 1/3 week) rather than the 48 weeks of the Kirkwood scheme.
+  The start time of the Table S1 simulations is not stated.
+* **Covariates.** None of the screened covariates (Breslow thickness,
+  ulceration, age, body surface area, melanoma type, ECOG status) was retained
+  in any model; they are listed under `covariatesDataExcluded`.
+* **PFS.** The paper found no biomarker that predicted progression-free
+  survival and reports no PFS parameters, so no PFS model is packaged.
+* **No NCA.** Interferon concentrations were not measured, so there is no
+  pharmacokinetic output to analyse with PKNCA; validation is against the
+  typical-patient behaviour and supplementary Table S1.

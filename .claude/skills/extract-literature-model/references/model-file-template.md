@@ -30,7 +30,7 @@ Related references:
   #! "dose_unit"; real extractions may not.
 
   covariateData <- list(
-    #! One entry per covariate. Canonical names come from inst/references/covariate-columns.md.
+    #! One entry per covariate. Canonical names come from data-raw/registers/covariates/.
     #! If the source paper uses a different column name, set source_name and, if values must be
     #! transformed (e.g., SEXM -> SEXF), note the transformation in notes and confirm with user.
     WT = list(

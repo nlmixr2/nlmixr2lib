@@ -1,0 +1,26 @@
+names:
+- target_a
+- target_b
+role: The two free target (receptor) pools of a **generic** two-target binding model,
+  where the paper deliberately does not commit to an antigen pair and names its targets
+  only "A" and "B". `target_a` is the paper's `R_A` and `target_b` its `R_B`. Each
+  carries a concentration and, in the founding example, its own zero-order synthesis
+  and first-order degradation. Use these ONLY when the targets are genuinely unspecified;
+  when a paper names its antigens, prefer the identity-bearing forms (`target_cd3_central`,
+  `target_bonemarrow`, ...), which say what the receptor actually is.
+source_aliases:
+- alias: R_A
+  note: '`R_A`, `R_B` -- Schropp 2019 Eqs 3-4 typeset names.'
+  from: bullet
+- alias: RA
+  note: '`RA`, `RB` -- Schropp 2019 NONMEM / MONOLIX supplement notation (S4-S6, S9-S10).'
+  from: bullet
+example_models:
+- Schropp_2019_bsab_tmdd_full.R
+- Schropp_2019_bsab_tmdd_qe.R
+notes: The `_a` / `_b` suffix is a target **identity**, not a location -- which is
+  why these are enumerated here rather than folded into `targetLocationRegex`, whose
+  suffix alternation is a closed list of anatomical locations (`csf`, `isf`, `peripheral<n>`).
+  Do not read `target_a` as "target in compartment a".
+gloss: canonical generic two-target free-receptor pair
+section: Standard drug-disposition compartments

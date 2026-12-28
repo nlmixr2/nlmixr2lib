@@ -1,0 +1,51 @@
+names:
+- CP_SORAFENIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** concentration of sorafenib -- the multitargeted
+  tyrosine kinase inhibitor -- supplied directly as a covariate column rather than
+  computed from a coupled PK model. Registered for in-vitro transporter concentration-response
+  models, where the column carries the sorafenib concentration in the cell-assay buffer
+  (a Transwell donor-compartment concentration, or an incubation-medium concentration)
+  rather than a plasma concentration; the quantity and units are identical to the
+  plasma-matrix members of the family, so a single column serves both roles.
+source_aliases:
+- alias: C
+  note: '`C` (Agarwal 2011 Methods Equations 2 and 3, glossed "the concentration of
+    sorafenib in the donor compartment" for the BCRP model and "the concentration
+    of sorafenib" for the P-gp model; reported in ng/mL on the Figure 5 axis and in
+    ug/mL on the Figure 6A axis, so the ug/mL form is converted losslessly by x1000).'
+  from: bullet
+example_models:
+- Agarwal_2011_sorafenib_bcrp.R
+- Agarwal_2011_sorafenib_pgp.R
+notes: 'Reference: enters as the argument of a concentration-response expression:
+  the hyperbolic saturation term `papp_ba = emax * (1 - C / (km + C))` in the BCRP
+  model, and the Hill term `vbl_accum = e0 + (emax - e0) * C^hill / (ic50^hill + C^hill)`
+  in the P-gp model. At C = 0 the BCRP model returns its tracer-concentration maximum
+  `emax` and the P-gp model returns its baseline `e0`. Reference values observed (Agarwal
+  2011): BCRP assay donor concentrations 2 ng/mL to 30 ug/mL with apparent affinity
+  km = 3.6 ng/mL; P-gp inhibition assay concentrations 20 ng/mL to 60 ug/mL with ic50
+  = 15900 ng/mL (15.9 ug/mL). For clinical scale, sorafenib plasma concentrations
+  on the accepted 100-400 mg b.i.d. regimen are reported at 1-15 uM (Agarwal 2011
+  Discussion, citing Richly 2006 and Duran 2007). Specific scope; sorafenib-specific.
+  Follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`, `CP_FBX_NGML`,
+  `CP_GLASDEGIB_NGML`, `CP_TUVUSERTIB_NGML`), and reuses a single column across two
+  in-vitro assays on different unit scales, as `CP_TUVUSERTIB_NGML` already does for
+  a patch-clamp bath concentration. **Molecular-weight caveat, load-bearing for any
+  mass/molar conversion.** Agarwal 2011 reports both potencies in dual units -- 3.6
+  ng/mL = 5.5 nM (implying about 655 g/mol) and 15.9 ug/mL = 25 uM (implying 636 g/mol)
+  -- neither of which is the sorafenib free base at 464.8 g/mol. Both are consistent
+  with sorafenib **tosylate**, 637.0 g/mol, the salt form the authors purchased. A
+  user who converts these ng/mL values to molar units with the free-base weight will
+  disagree with every printed molar figure in the paper by about 37%. The distinct
+  existing model `Jain_2011_sorafenib.R` is an oral popPK model in patients and does
+  not use this column (it computes its own plasma concentration), so there is no collision.
+  No mouse or human sorafenib PK model in the registry drives these curves; a downstream
+  user must supply the concentration trajectory. Ratified canonically alongside the
+  Agarwal 2011 sorafenib transporter extraction, as a well-formed member of the auto-approved
+  `CP_<drug>_<units>` family.'
+gloss: canonical for instantaneous sorafenib concentration as a concentration-response
+  driver
+section: Drug exposure metrics

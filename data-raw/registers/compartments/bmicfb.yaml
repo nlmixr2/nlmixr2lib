@@ -1,0 +1,19 @@
+names:
+- bmicfb
+role: 'Change in body mass index from the arm''s or subject''s baseline, expressed
+  as a PERCENTAGE of baseline, `100 * (BMI(t) - BMI(0)) / BMI(0)`. **Sign convention:
+  NEGATIVE for BMI reduction.** In the founding models it is additionally PLACEBO-corrected:
+  the metformin-arm percentage change minus the placebo-arm percentage change of the
+  same trial (Wang 2021 Equation 2). Algebraic output (no ODE state).'
+example_models:
+- Wang_2021_metformin_obesity_mbma.R
+- Wang_2021_metformin_t1dm_mbma.R
+- Wang_2021_metformin_nafld_mbma.R
+- Wang_2021_metformin_precocity_mbma.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`) on the registered `bmi` state. A PERCENT change, as `crcfb` is; a model
+  of an absolute (kg/m^2) BMI change should register a sibling rather than overload
+  this name. Whether the value is placebo-corrected is stated in each model's `units$concentration`
+  entry, as for `fvcppcfb`.
+gloss: canonical percentage change from baseline in body mass index output
+section: Body-composition / disease-risk PD outputs
