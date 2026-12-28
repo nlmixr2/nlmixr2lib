@@ -131,10 +131,10 @@ meal_events <- function(daily_mg, ndays, obs_times) {
     arrange(time, desc(evid))
 }
 
-solve_phe <- function(events, f_pah, bl_phe = 1.18, wt = 70) {
+solve_phe <- function(events, f_pah, rbase_phe = 1.18, wt = 70) {
   rxSolve(
     mod, events,
-    params = c(f_pah = f_pah, bl_phe = bl_phe, WT = wt),
+    params = c(f_pah = f_pah, rbase_phe = rbase_phe, WT = wt),
     atol = 1e-10, rtol = 1e-10, maxsteps = 1e6,
     returnType = "data.frame"
   )
@@ -363,7 +363,7 @@ ev_d <- bind_rows(
   data.frame(time = 0, amt = 1000, evid = 1L, cmt = "gut"),
   data.frame(time = seq(0, 12, by = 0.1), amt = 0, evid = 0L, cmt = "phe")
 )
-fig3d_sim <- solve_phe(ev_d, f_pah = 1, bl_phe = 0.0604345) |>
+fig3d_sim <- solve_phe(ev_d, f_pah = 1, rbase_phe = 0.0604345) |>
   distinct(time, .keep_all = TRUE)
 
 fig3d <- fig3d_pub |>

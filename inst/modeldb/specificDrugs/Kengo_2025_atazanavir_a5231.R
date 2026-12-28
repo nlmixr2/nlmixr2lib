@@ -258,7 +258,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     label("First-order absorption rate constant from depot to central without rifampicin (1/h)")      # Table S3 ka '6 (fixed)'
     lmtt <- log(1.38)
     label("Mean transit time through the absorption transit chain (h)")                               # Table S3 MTT 1.38 (1.15-1.61), estimated; Results 3.6 'MTT was 2.5-fold [2.3-3.2] longer' than the DERIVE 0.499 h
-    lnn <- fixed(log(10))
+    lntr <- fixed(log(10))
     label("Number of absorption transit compartments in the Savic chain (unitless)")                  # Table S3 NN '10 (fixed)'
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability without rifampicin (fraction)")                              # Table S3 bioavailability '1 (fixed)'
@@ -362,7 +362,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * fdepot_rif
 
     kel <- cl / vc
@@ -404,7 +404,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     # significant figures in every regimen arm. NOTE that the chain length is
     # tied to the fixed NN = 10; lnn is fixed() for that reason, and changing
     # it would require adding or removing transit compartments to match.
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     d/dt(transit1) <- -ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

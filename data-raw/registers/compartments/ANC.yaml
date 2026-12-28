@@ -1,0 +1,15 @@
+names:
+- ANC
+- anc
+role: Absolute neutrophil count PD output. `ANC` is the standard upper-case clinical
+  abbreviation; `anc` is the lower-case sibling registered as canonical because some
+  Friberg myelosuppression models assign the circulating-pool observation to a lower-case
+  `anc <- circ` output variable (matching the all-lowercase ODE-state convention).
+example_models: Hansson_2013_sunitinib_myelosuppression.R
+notes: '`anc` added 2026-06-28 as a canonical lower-case sibling. For paired-output
+  multi-cell-type Friberg models prefer the `circ_anc` suffix form (see `circ`); the
+  bare lower-case `anc` is the single-output PD-observation form. Distinct in Type
+  from the `anc` cell-type metabolite suffix (see the Cell-type suffixes section),
+  which the runtime parser routes separately.'
+gloss: canonical absolute neutrophil count
+section: Standard clinical PD-output biomarkers

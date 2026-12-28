@@ -1,0 +1,28 @@
+names:
+- FORM_LNP_SM102
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-lipid-nanoparticle (LNP) dose was formulated with SM-102
+  as its ionizable lipid; 0 = the per-paper reference ionizable lipid (DLin-MC3-DMA
+  / MC3 in `Wang_2024_*`). Subject- / arm-level indicator selecting an entire ionizable-lipid-specific
+  parameter column. In an LNP the ionizable lipid is roughly half the particle by
+  mole and governs plasma-protein adsorption, receptor-mediated uptake, particle disassembly
+  and biodegradability, so swapping it changes the disposition parameters rather than
+  only a bioavailability factor -- which is why the indicator selects several parameters
+  at once.
+reference_category: 0 (DLin-MC3-DMA / MC3, the ionizable lipid of the first approved
+  siRNA-LNP drug patisiran and the standard against which newer lipids are benchmarked).
+  Pairs with `FORM_LNP_LIPID5` to encode the three-level MC3 / SM-102 / Lipid 5 stratification,
+  with MC3 as the reference level when both indicators are 0 -- the same derived-reference
+  pattern as `FORM_TABLET` + `FORM_CAPSULE` in `Kleideiter_2017_cebranopadol.R`.
+example_models: Wang_2024_ionizableLipid_rat_pbpk.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family, with
+  `LNP` standing for the delivery system rather than for a single INN because the
+  same ionizable lipid is used across many different RNA payloads. Distinct from the
+  small-molecule `FORM_*` dosage-form indicators (`FORM_TABLET`, `FORM_CAPSULE`),
+  which contrast presentations of one drug substance; here the indicator identifies
+  a different chemical entity within the carrier. Register a sibling `FORM_LNP_<lipid>`
+  canonical for each further ionizable lipid rather than overloading this entry.
+gloss: canonical for SM-102 ionizable-lipid RNA-lipid-nanoparticle formulation indicator
+section: Envenomation / venom source
