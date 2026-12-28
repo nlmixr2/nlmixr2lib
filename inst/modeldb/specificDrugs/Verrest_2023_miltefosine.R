@@ -35,6 +35,8 @@ Verrest_2023_miltefosine <- function() {
   # biological matrix. Amounts are mg of miltefosine, matching the trial
   # dataset's AMT column ("MF: mg", supplementary NONMEM control stream
   # $INPUT dataset description).
+  paper_specific_parameters <- c("lfred_mult")
+
   compartmentData <- list(
     depot = list(analyte = "miltefosine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "miltefosine", units = "mg", specimen = "plasma", verified = TRUE),

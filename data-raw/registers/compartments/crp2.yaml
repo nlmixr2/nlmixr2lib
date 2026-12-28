@@ -1,0 +1,6 @@
+names:
+- crp2
+role: Second CRP transit compartment.
+example_models: AitOudhia_2012_canakinumab.R
+gloss: canonical CRP second transit compartment
+section: PD biomarker chain (Ait-Oudhia 2012 IL-1beta cascade)

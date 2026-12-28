@@ -56,6 +56,14 @@ Ulaszek_2026_tafamidis_qsp <- function() {
     "complex_albumin",
     "albumin"
   )
+  paper_specific_parameters <- c(
+    "kdiss",
+    "koff1",
+    "koff2",
+    "koff_alb",
+    "kon1",
+    "kon2"
+  )
 
   compartmentData <- list(
     complex_ttr1 = list(

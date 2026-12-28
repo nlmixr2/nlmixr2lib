@@ -1,0 +1,273 @@
+---
+title: "Tapentadol (Hellinga 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tapentadol (Hellinga 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hellinga_2023_tapentadol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hellinga_2023_tapentadol"))$description`
+* Article: [iScience 2023;26(4):106520](https://doi.org/10.1016/j.isci.2023.106520)
+
+# Population
+
+Hellinga 2023 studied 24 healthy adult volunteers (12 men, 12 women; mean age
+23 years, range 19-33; mean weight 74 kg, range 57-103; body mass index
+19.1-28.7 kg/m^2) in a single-centre, randomized, double-blind study in Leiden,
+the Netherlands (Dutch Clinical Trial Register id 23681). Each subject received
+a single oral dose of immediate-release tapentadol, 100 mg (low dose) or 200 mg
+(high dose), with 12 subjects per dose. Arterial blood was sampled before
+dosing and at 1-h intervals for 7 h, and concentrations were measured by
+LC-MS/MS validated over 0.1-1900 ng/mL (STAR Methods, "Study design and
+population" and "Sample collection"). No covariates were retained in the PK
+model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hellinga_2023_tapentadol")()$population`).
+
+# Scope of this vignette
+
+The headline model of Hellinga 2023 is a physiology-based model of the
+hypercapnic ventilatory response (HCVR): a CO2-kinetics / ventilatory-control
+system with a sigmoid-Emax opioid-effect component acting on five extracted
+ventilatory biomarkers (resting ventilation, resting PCO2, the ventilatory
+recruitment threshold, the HCVR slope, and ventilation extrapolated to a PCO2
+of 55 mmHg). That layer is **not** packaged here. As described under
+*Assumptions and deviations*, the opioid concentration-effect scale reported in
+the paper cannot be reconciled with the reported plasma PK from the on-disk
+sources, and the authoritative NONMEM code is available only on request. This
+vignette therefore validates the reproducible component: the two-compartment
+tapentadol plasma PK that was the input to the pharmacodynamic analysis.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hellinga_2023_tapentadol.R`. The table
+below collects them in one place for review. All PK estimates are from the
+Results paragraph ("The PK data were analyzed with a two-compartment model...").
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V1)           | 90 L/70 kg | Results (V1 = 90 +/- 6 L/70 kg) |
+| `lvp` (V2)           | 557 L/70 kg | Results (V2 = 557 +/- 24 L/70 kg) |
+| `lcl` (CL)           | 197 L/h/70 kg | Results (CL = 197 L/h for a 70 kg individual) |
+| `lq` (CL2)           | 726 L/h | Results (CL2 = 726 +/- 34 L/h) |
+| `ld1` (input time)   | 1.2 h | Results (absorption time from intake to blood = 1.2 +/- 0.1 h) |
+| `etalcl` (IIV CL)    | 0.06 (variance) | Results (between-subject variance 0.06 +/- 0.02) |
+| `propSd`             | sqrt(0.015) | Results (residual error 0.015 +/- 0.002; NONMEM variance scale) |
+| zero-order input `dur(central)` | n/a | STAR Methods ("the zero-order infusion duration from tablet into the blood") |
+| 2-compartment ODEs   | n/a | Results ("a two-compartment model") |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use a
+virtual population matched to the two dose arms (12 subjects per dose in the
+trial; simulated here at a larger size per arm for stable VPC percentiles, well
+within the 200-per-arm cap). Between-subject variability enters through the
+exponential IIV on clearance.
+
+```{r cohort}
+set.seed(2023)
+
+# One record per dose, then an hourly observation grid plus a fine grid for the
+# concentration-time figure. Dose records target the central compartment with
+# rate = -2 so rxode2 uses the modelled zero-order input duration.
+n_per_arm <- 150L
+obs_times <- sort(unique(c(seq(0, 8, by = 0.1), 0:7)))
+
+make_arm <- function(dose_mg, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dose_rows <- data.frame(
+    id = ids, time = 0, amt = dose_mg, evid = 1L, rate = -2,
+    cmt = "central", dose_mg = dose_mg
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_times)
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$rate <- 0
+  obs_rows$cmt <- "central"
+  obs_rows <- merge(obs_rows, data.frame(id = ids, dose_mg = dose_mg), by = "id")
+  dplyr::bind_rows(dose_rows, obs_rows)
+}
+
+events <- dplyr::bind_rows(
+  make_arm(100, id_offset = 0L),
+  make_arm(200, id_offset = n_per_arm)
+) |>
+  dplyr::mutate(treatment = paste0(dose_mg, " mg")) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[events$evid == 1, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hellinga_2023_tapentadol")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "dose_mg")) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+# Replicates Figure 2 of Hellinga 2023: plasma tapentadol vs time for the
+# 100 mg (low) and 200 mg (high) oral doses, with the population typical fit.
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Tapentadol plasma concentration (ng/mL)",
+    colour = "Dose", fill = "Dose",
+    title = "Figure 2 - tapentadol plasma concentration by dose",
+    caption = "Replicates Figure 2 of Hellinga 2023 (median with 5-95% band)."
+  )
+```
+
+The simulated peak concentration is reached at the end of the 1.2-h zero-order
+input and scales linearly with dose, consistent with the published Figure 2 and
+with the immediate-release tapentadol PK literature.
+
+```{r figure-2-check}
+peak <- sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop"
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_med = median(cmax), tmax_med = median(tmax), .groups = "drop"
+  )
+peak
+
+# Structural checks on the typical behaviour (centre, not the cohort extremes):
+# - dose linearity: median Cmax(200)/Cmax(100) ~ 2
+# - Tmax sits at the end of the zero-order input (1.2 h)
+cmax_ratio <- peak$cmax_med[peak$treatment == "200 mg"] /
+  peak$cmax_med[peak$treatment == "100 mg"]
+stopifnot(
+  abs(cmax_ratio - 2) < 0.1,
+  all(abs(peak$tmax_med - 1.2) < 0.2),
+  # Absolute scale: 100 mg median Cmax is in the hundreds of ng/mL, not
+  # ones or thousands (a mis-scaled volume or unit would blow this).
+  peak$cmax_med[peak$treatment == "100 mg"] > 100,
+  peak$cmax_med[peak$treatment == "100 mg"] < 250
+)
+```
+
+# PKNCA validation
+
+The paper does not tabulate NCA parameters, so the simulated NCA below is for
+characterization rather than a published-value comparison. The dense grid
+through the 8-h window supports Cmax, Tmax and AUC; terminal half-life is
+reported for reference.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); pre-dose Cc = 0.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+suppressWarnings(nca_res <- PKNCA::pk.nca(nca_data))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_summary
+```
+
+```{r pknca-table}
+nca_summary |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 2, 1, 2),
+    caption = "Simulated NCA summary (medians) by dose. The paper reports no NCA table."
+  )
+```
+
+# Assumptions and deviations
+
+- **Only the plasma PK layer is packaged.** The paper's physiology-based
+  CO2-kinetics / ventilatory-control model and its opioid-effect (sigmoid-Emax
+  with hysteresis) component on the five HCVR biomarkers are deferred. Under the
+  paper's own effect model the effect site equilibrates with blood and C50 is a
+  steady-state concentration (Table 1 footnote), yet the reported C50 values
+  (0.08-0.81 ng/mL) are two to four orders of magnitude below the plasma
+  concentrations predicted by the packaged PK (Cmax 165-330 ng/mL). A
+  blood-equilibrated inhibitory sigmoid at those C50 values would drive every
+  ventilatory biomarker to near zero within the first hour, which contradicts
+  the measured responses in Figures 3-5. The plasma-to-effect-site scaling that
+  reconciles the two scales appears nowhere in the on-disk text, cannot be
+  back-solved (the per-hour parameter drops are shown only graphically in
+  Figure 4 and are not tabulated), and is authoritative only in the NONMEM code,
+  which the authors share on request (STAR Methods, "Data and code
+  availability"). The maintainers have queried the authors for the code and hold
+  the pharmacodynamic layer pending that reply. No correction notice was found
+  for this article as of 2026-12-11.
+- **Residual error read as a NONMEM variance.** The Results sentence reports the
+  between-subject term as a "variance" (0.06) and the residual term (0.015) in
+  the same sentence, so both are taken on the NONMEM variance scale. The
+  proportional residual SD is therefore `sqrt(0.015)` = 0.122 (about 12% CV).
+- **Inter-individual variability on clearance only.** The paper reports a single
+  between-subject variance, on CL; no IIV is applied to the volumes, the
+  intercompartmental clearance, or the input duration.
+- **Zero-order input.** Following the authors, the tablet is modelled as a
+  zero-order release straight into the central (blood) compartment over the
+  estimated 1.2-h input time, with no first-order absorption or depot
+  compartment.
+- **Simulated cohort.** The observed per-subject data are not public; the virtual
+  cohort uses 150 subjects per dose arm (the trial had 12 per arm) for stable
+  VPC percentiles, with covariate-free sampling since the PK model carried no
+  covariates.

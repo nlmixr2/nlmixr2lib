@@ -1,0 +1,10 @@
+names:
+- bupg
+role: Buprenorphine-3-glucuronide (BUP-g), the UGT1A1 / UGT1A3 / UGT2B7-formed phase-II
+  conjugate of buprenorphine, measured in plasma alongside the parent after sublingual
+  buprenorphine. Used on `central_bupg`, `vc_bupg`, `Cc_bupg` and `expSd_bupg`.
+example_models: Santiago_2020_buprenorphine.R
+notes: One composite token rather than `bup_gluc`, following the `m3g` / `sn38g` construction
+  for a named conjugate. Distinct from `norbupg`, the glucuronide of norbuprenorphine.
+gloss: canonical buprenorphine-3-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes
