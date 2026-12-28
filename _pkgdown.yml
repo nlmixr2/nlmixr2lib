@@ -8514,6 +8514,8 @@ navbar:
         href: articles/Cardilin_2019_radiation_radiosensitizer_mouse.html
       - text: "Radioiodine (Barbolosi 2017)"
         href: articles/Barbolosi_2017_radioiodine.html
+      - text: "Radioiodine pbpk (Rump 2022)"
+        href: articles/Rump_2022_radioiodine_pbpk.html
       - text: "Radiotherapy antipdl1 olaparib azd0156 mouse (Hodson 2023)"
         href: articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.html
       - text: "Radotinib (Kang 2025)"
@@ -14092,6 +14094,7 @@ articles:
   - articles/Ruhs_2012_methotrexate
   - articles/RuizMartinez_2022_nivolumab_qsp
   - articles/Ruiz_2025_thrombin_generation
+  - articles/Rump_2022_radioiodine_pbpk
   - articles/Ruppel_2017_insulin
   - articles/Rymut_2023_anti_tryptase
   - articles/Ryu_2021_hyaluronicAcid_fillers_mouse

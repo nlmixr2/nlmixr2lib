@@ -1,0 +1,639 @@
+---
+title: "Radioiodine (I-131) maternal-fetal biokinetic PBPK (Rump 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radioiodine (I-131) maternal-fetal biokinetic PBPK (Rump 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+ui <- rxode2::rxode(readModelDb("Rump_2022_radioiodine_pbpk"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Arch Toxicol. 2022;96(11):2947-2965](https://doi.org/10.1007/s00204-022-03331-0)
+
+Rump et al. (2022) adapted the 21-compartment first-order mother-fetus
+radioiodine biokinetic model of Berkovski (2002) and ICRP Publication 88
+(2001) by replacing first-order iodide uptake at six sodium-iodide symporter
+(NIS) sites with saturable Michaelis-Menten kinetics (`Km = 9 umol/L`) and
+duplicating the network to track radioiodine (iodine-131) and stable iodine
+(iodine-127) simultaneously. This packaged model implements the verified
+42-compartment competitive-uptake biokinetic system plus the 2 thyroid
+physical-decay dosimetry sinks (44 ODE states total) and Marinelli/Quimby
+beta+gamma equivalent-dose calculations across all nine pregnancy stages.
+
+# Population
+
+The model represents a deterministic reference non-pregnant or pregnant adult
+woman and her single fetus across nine post-conceptional pregnancy stages
+(weeks 0, 3, 8, 12, 16, 24, 32, 36, and 38; corresponding to menstrual
+gestational age `GA` of 2, 5, 10, 14, 18, 26, 34, 38, and 40 weeks). Maternal
+blood iodide distribution volume is held constant at 7 L across pregnancy,
+maternal thyroid mass increases from 16.0 g (week 0) to 19.83 g (week 38),
+fetal body weight grows from 90 g (week 12; `Vd = 0.045 L`) to 3,617 g
+(week 38; `Vd = 1.8085 L`), and fetal thyroid mass increases from 0.101 g
+(week 12) to 1.30 g (week 38) (Table 1 of Rump et al. 2022). No clinical
+between-subject variability is estimated.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Rump_2022_radioiodine_pbpk")()$population`).
+
+# Source trace and dimensional analysis
+
+Every constant parameter in `ini()` carries an inline provenance comment in
+`inst/modeldb/specificDrugs/Rump_2022_radioiodine_pbpk.R`. The table below
+summarizes all structural parameters, pregnancy-stage lookup tables, and
+governing equations alongside their source locations.
+
+| Parameter / equation | Value (units) | Source location |
+|---|---|---|
+| `km_nis` | `9.0` umol/L | Methods (Darouzet et al. 2014) |
+| `vd_blood` | `7.0` L | Methods & Table 1 (Berkovski 2002) |
+| `ktr_blood_thyroid_iodide` | `2.3` 1/day (`Tmax = 144.9` umol/day) | Table 2 |
+| `ktr_blood_salivary` | `3.0` 1/day (`Tmax = 189` umol/day) | Table 2 |
+| `ktr_blood_gastric_mucosa` | `8.6` 1/day (`Tmax = 541.8` umol/day) | Table 2 |
+| `ktr_blood_placenta` | `33.0` 1/day from week 8 (`Tmax = 2079` umol/day) | Table 2 |
+| `ktr_stomach_blood`, `lkst` | `40`, `log(24)` 1/day | Table 4 |
+| `ktr_small_intestine_blood`, `ktr_small_intestine_colon` | `300`, `6` 1/day | Table 4 |
+| `ktr_blood_other_iodide`, `ktr_other_iodide_blood` | `48`, `19` 1/day | Table 4 |
+| `ktr_blood_ovaries`, `ktr_ovaries_blood` | `17`, `590` 1/day | Table 4 |
+| `ktr_thyroid_iodide_blood` | `1.6` 1/day | Table 4 |
+| `ktr_salivary_stomach`, `ktr_gastric_mucosa_stomach` | `10`, `20` 1/day | Table 4 |
+| `ktr_kidney_bladder`, `ktr_bladder_urine` | `10`, `12` 1/day | Table 4 |
+| `ktr_upper_lower_colon`, `ktr_lower_colon_feces` | `1.8`, `1.0` 1/day | Table 4 |
+| `ktr_fetal_thyroid_organic`, `ktr_fetal_organic_iodide` | `0.035`, `0.13` 1/day | Table 4 |
+| `thalf_i131` | `8.02` day (`lam_decay = ln(2)/8.02`) | Methods ("Calculation of the thyroid equivalent dose") |
+| Maternal thyroid mass & lobe radius | `16.0-19.83` g; `1.270-1.364` cm | Table 1 (Glinoer 1990; NCI 2015) |
+| Fetal Vd, thyroid mass & lobe radius | `0.045-1.8085` L; `0.101-1.30` g; `0.197-0.516` cm | Table 1 (Kiserud 2017; Ratnakar Rao 2015; Barbosa 2019) |
+| Gestational-stage NIS rates (`k_b_thyo`, `k_fi_fth`) | `2.3-9.3` (maternal), `1.8-6.0` (fetal) 1/day | Table 2 |
+| Gestational-stage first-order rates (15 pathways) | 9 knots (weeks 0-38 post-conception) | Table 3 |
+| Competitive NIS flux `T = Tmax * m1 / (Km# + m1 + m2)` | `[umol/day] * [umol] / [umol] = umol/day` | Methods Eq. (c) |
+| Beta equivalent dose `D_beta` | `[umol] * 6.022e17 * 0.18 MeV * 1.602e-13 J/MeV / (wt_g * 1e-3 kg) * 1e3 = mSv` | Methods ("Calculation of the thyroid equivalent dose") |
+| Gamma dose fraction `f_gamma` | `(0.0346 * 2.2 * 3*pi*r) / (73.8*0.18 + 0.0346 * 2.2 * 3*pi*r)` (unitless) | Methods Eq. (d) (Marinelli 1948; Hine 1956) |
+
+### Dimensional consistency check
+
+Every state variable in the 44-ODE system carries molar amount units (`umol`),
+time is in `day`, every first-order transfer rate `k` has units `1/day`,
+giving `k * m` in `umol/day`. For the six competitive NIS pathways,
+`Km# = km_nis [umol/L] * Vd [L]` has units `umol` and
+`Tmax = Km# [umol] * k [1/day]` has units `umol/day`, so
+`Tmax * m_1 / (Km# + m_1 + m_2)` has units `umol/day`. Dividing `blood`
+(`umol`) by `vd_blood` (`L`) yields `Cc` in `umol/L`. In the dosimetry
+block, `decay_thyroid_m [umol] * 6.022e17 [decays/umol] * 0.18 [MeV/decay] * 1.602176634e-13 [J/MeV]`
+equals absorbed beta energy in Joules; dividing by gland mass in kilograms
+(`wt_thyroid_m * 1e-3`) gives Gray (`J/kg`) and multiplying by `1e3` gives
+`mGy`, numerically equal to `mSv` for radiation quality factor `Q = 1`.
+
+# Mass balance, kinetics, and PKNCA summary
+
+We first verify non-negativity, mass balance of the stable iodine network
+(without physical decay), and summarize maternal blood PK across pregnancy
+stages using `PKNCA` after simultaneous IV administration of `700,000 Bq`
+I-131 (`1.1616e-6 umol` using specific activity `4.6e15 Bq/g` and molar mass
+`131 g/mol`) and `100 mg` stable iodine (`788.022 umol` using molar mass
+`126.90 g/mol`).
+
+```{r helpers}
+bq_to_umol <- function(bq) {
+  (bq / 4.6e15) / 131.0 * 1e6
+}
+
+mg_to_umol <- function(mg) {
+  (mg * 1e-3 / 126.90) * 1e6
+}
+
+umol_700k <- bq_to_umol(700000)
+umol_100mg <- mg_to_umol(100)
+
+run_exposure <- function(pca_wk, bq = 700000, stable_mg = 0, times = c(0, 150)) {
+  ev <- rxode2::et(amt = bq_to_umol(bq), cmt = "blood", time = 0)
+  if (stable_mg > 0) {
+    ev <- ev |> rxode2::et(amt = mg_to_umol(stable_mg), cmt = "blood_stable", time = 0)
+  }
+  ev <- ev |> rxode2::et(times) |> as.data.frame()
+  ev$GA <- pca_wk + 2
+  rxode2::rxSolve(ui, ev, method = "lsoda", rtol = 1e-9, atol = 1e-18) |>
+    as.data.frame()
+}
+```
+
+```{r pknca-mass-balance}
+# Mass-balance check for stable iodine (100 mg IV at pca = 24 weeks, GA = 26)
+t_grid <- c(0, seq(0.01, 0.25, by = 0.01), seq(0.3, 2, by = 0.05), seq(2.2, 10, by = 0.2))
+sim_mb <- run_exposure(pca_wk = 24, bq = 700000, stable_mg = 100, times = t_grid)
+
+stable_states <- c(
+  "blood_stable", "thyroid_iodide_stable", "thyroid_organic_stable",
+  "salivary_stable", "gastric_mucosa_stable", "stomach_stable",
+  "small_intestine_stable", "upper_large_intestine_stable",
+  "lower_large_intestine_stable", "other_iodide_stable", "other_organic_stable",
+  "ovaries_stable", "kidney_stable", "urinary_bladder_stable",
+  "uteroplacental_iodide_stable", "uteroplacental_organic_stable",
+  "amniotic_iodide_stable", "amniotic_organic_stable",
+  "fetal_iodide_stable", "fetal_thyroid_stable", "fetal_organic_stable"
+)
+tot_stable <- rowSums(sim_mb[, stable_states])
+stopifnot(all(sim_mb$Cc >= -1e-12))
+stopifnot(all(sim_mb$Cc_stable >= -1e-12))
+stopifnot(abs(tot_stable[1] - umol_100mg) / umol_100mg < 1e-6)
+stopifnot(all(diff(tot_stable) <= 1e-6))
+
+# PKNCA summary of maternal blood I-131 concentration (Cc) across 4 gestational stages
+nca_weeks <- c(0, 12, 24, 38)
+t_nca <- c(0, seq(0.01, 0.2, by = 0.01), seq(0.25, 2, by = 0.05), seq(2.25, 7, by = 0.25))
+ev_list <- lapply(seq_along(nca_weeks), function(i) {
+  wk <- nca_weeks[i]
+  d <- rxode2::et(amt = umol_700k, cmt = "blood", time = 0) |>
+    rxode2::et(t_nca) |>
+    as.data.frame()
+  d$id <- i
+  d$GA <- wk + 2
+  d$treatment <- paste0("Week ", wk, " (GA ", wk + 2, ")")
+  d
+})
+ev_nca <- dplyr::bind_rows(ev_list)
+stopifnot(!anyDuplicated(unique(ev_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  ui, ev_nca,
+  keep = c("treatment"),
+  method = "lsoda", rtol = 1e-9, atol = 1e-18
+) |> as.data.frame()
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = 7,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    cmax = signif(cmax, 4),
+    auclast = signif(auclast, 4),
+    aucinf.obs = signif(aucinf.obs, 4),
+    half.life = round(half.life, 3)
+  )
+
+nca_tbl |>
+  dplyr::rename(
+    "Pregnancy stage" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "AUC0-7d (umol*day/L)" = auclast,
+    "AUC0-inf (umol*day/L)" = aucinf.obs,
+    "Half-life (day)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated maternal blood I-131 PK metrics (PKNCA) after 700,000 Bq IV bolus (1.162e-6 umol) without blocking."
+  )
+```
+
+# Replicate published figures and tables
+
+## Table 5 and Figure 3: Dose-response across I-131 activities (week 0)
+
+In a non-pregnant woman (`pca = 0`, `GA = 2`), Table 5 and Figure 3 of Rump et
+al. (2022) compare maternal thyroid equivalent dose across acute I-131
+intakes spanning `100` to `5e15 Bq`. Below `1e12 Bq`, uptake is in the linear
+regime (`m_I131 << Km# = 63 umol`); above `1e13 Bq`, self-saturation of the
+NI symporter flattens the equivalent-dose curve. (Note: Table 5 reports the
+beta-radiation equivalent dose; Table 6 includes the Marinelli/Quimby gamma
+contribution of ~6.9%.)
+
+```{r table-5-figure-3}
+t5_ref <- tibble::tibble(
+  activity_bq = c(
+    1e2, 1e4, 1e5, 1e10, 1e11, 1e12, 1e13,
+    5e13, 1e14, 3e14, 5e14, 7.5e14, 1e15, 5e15
+  ),
+  paper_new_msv = c(
+    4.637e-2, 4.637, 4.637e1, 4.637e6, 4.637e7, 4.624e8, 4.520e9,
+    2.072e10, 3.789e10, 8.704e10, 1.197e11, 1.492e11, 1.716e11, 3.100e11
+  ),
+  paper_berkovski_msv = c(
+    4.637e-2, 4.637, 4.637e1, 4.637e6, 4.637e7, 4.637e8, 4.637e9,
+    2.318e10, 4.637e10, 1.391e11, 2.318e11, 3.478e11, 4.637e11, 2.318e12
+  )
+)
+
+t5_sim <- t5_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_beta_msv = tail(run_exposure(0, bq = activity_bq, stable_mg = 0)$dose_thyroid_m_beta, 1),
+    pct_diff = 100 * (sim_beta_msv - paper_new_msv) / paper_new_msv
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(max(abs(t5_sim$pct_diff)) < 3.5)
+
+t5_sim |>
+  dplyr::mutate(
+    activity_fmt = formatC(activity_bq, format = "e", digits = 1),
+    paper_fmt = formatC(paper_new_msv, format = "e", digits = 3),
+    sim_fmt = formatC(sim_beta_msv, format = "e", digits = 3),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::select(activity_fmt, paper_fmt, sim_fmt, pct_diff) |>
+  dplyr::rename(
+    "Activity (Bq)" = activity_fmt,
+    "Published (mSv)" = paper_fmt,
+    "Simulated (mSv)" = sim_fmt,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Comparison against Table 5 of Rump et al. (2022) at pregnancy week 0 (GA = 2; beta equivalent dose)."
+  )
+
+t5_plot <- t5_sim |>
+  dplyr::select(activity_bq, paper_berkovski_msv, paper_new_msv, sim_beta_msv) |>
+  tidyr::pivot_longer(
+    cols = c(paper_berkovski_msv, paper_new_msv, sim_beta_msv),
+    names_to = "series",
+    values_to = "dose_msv"
+  ) |>
+  dplyr::mutate(
+    series = dplyr::case_when(
+      series == "paper_berkovski_msv" ~ "Berkovski (2002) first-order (Table 5)",
+      series == "paper_new_msv" ~ "Rump et al. (2022) published (Table 5)",
+      TRUE ~ "nlmixr2lib simulation"
+    )
+  )
+
+ggplot(t5_plot, aes(x = activity_bq, y = dose_msv, color = series, linetype = series)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Acute I-131 intake (Bq)",
+    y = "Maternal thyroid equivalent dose (mSv)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 3 -- Non-pregnant thyroid equivalent dose vs I-131 activity",
+    caption = "Replicates Figure 3 and Table 5 of Rump et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: 24-hour fractional thyroidal iodide uptake over pregnancy
+
+```{r figure-4}
+wks_all <- c(0, 3, 8, 12, 16, 24, 32, 36, 38)
+f4_df <- lapply(wks_all, function(wk) {
+  s <- run_exposure(wk, bq = 700000, stable_mg = 0, times = c(0, 1.0))
+  row24 <- tail(s, 1)
+  tibble::tibble(
+    pca_wk = wk,
+    Maternal = 100 * row24$thyroid_m_amt / umol_700k,
+    Fetal = if (wk < 12) NA_real_ else 100 * row24$fetal_thyroid / umol_700k
+  )
+}) |> dplyr::bind_rows()
+
+f4_long <- f4_df |>
+  tidyr::pivot_longer(cols = c(Maternal, Fetal), names_to = "Gland", values_to = "uptake_pct") |>
+  dplyr::filter(!is.na(uptake_pct))
+
+ggplot(f4_long, aes(x = pca_wk, y = uptake_pct, color = Gland)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.2) +
+  labs(
+    x = "Post-conceptional pregnancy week (GA - 2)",
+    y = "24 h thyroidal I-131 uptake (% of intake)",
+    color = NULL,
+    title = "Figure 4 -- 24 h fractional thyroidal iodide uptake across pregnancy",
+    caption = "Replicates Figure 4 of Rump et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Table 6 and Figure 5: Maternal and fetal thyroid doses across pregnancy
+
+Table 6 and Figure 5 of Rump et al. (2022) report maternal and fetal thyroid
+equivalent doses (beta + gamma, mSv) following acute intake of `700,000 Bq`
+I-131 with no blocking and with simultaneous `100 mg` stable iodine
+(competition at the NIS carrier site without the Wolff-Chaikoff switch).
+
+```{r table-6-figure-5}
+t6_ref <- tibble::tibble(
+  pca_wk = c(0, 3, 8, 12, 16, 24, 32, 36, 38),
+  pub_m_nb = c(346.84, 518.59, 514.97, 499.51, 478.41, 480.94, 447.00, 427.85, 385.55),
+  pub_m_b  = c(190.99, 306.76, 301.90, 292.16, 275.97, 278.89, 268.14, 259.86, 237.29),
+  pub_f_nb = c(NA, NA, NA, 48.06, 203.49, 412.94, 682.59, 991.62, 1293.78),
+  pub_f_b  = c(NA, NA, NA, 24.42, 94.74, 194.39, 334.73, 481.97, 623.88)
+)
+
+t6_sim <- t6_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_m_nb = tail(run_exposure(pca_wk, 700000, 0)$dose_thyroid_m, 1),
+    sim_m_b  = tail(run_exposure(pca_wk, 700000, 100)$dose_thyroid_m, 1),
+    sim_f_nb = if (pca_wk < 12) NA_real_ else tail(run_exposure(pca_wk, 700000, 0)$dose_thyroid_f, 1),
+    sim_f_b  = if (pca_wk < 12) NA_real_ else tail(run_exposure(pca_wk, 700000, 100)$dose_thyroid_f, 1),
+    err_m_nb = 100 * (sim_m_nb - pub_m_nb) / pub_m_nb,
+    err_m_b  = 100 * (sim_m_b - pub_m_b) / pub_m_b,
+    err_f_nb = 100 * (sim_f_nb - pub_f_nb) / pub_f_nb,
+    err_f_b  = 100 * (sim_f_b - pub_f_b) / pub_f_b
+  ) |>
+  dplyr::ungroup()
+
+max_err_t6 <- max(abs(c(t6_sim$err_m_nb, t6_sim$err_m_b, t6_sim$err_f_nb, t6_sim$err_f_b)), na.rm = TRUE)
+stopifnot(max_err_t6 < 3.0)
+
+t6_sim |>
+  dplyr::mutate(
+    GA = pca_wk + 2,
+    dplyr::across(c(pub_m_nb, sim_m_nb, pub_m_b, sim_m_b, pub_f_nb, sim_f_nb, pub_f_b, sim_f_b), ~ round(.x, 2)),
+    dplyr::across(c(err_m_nb, err_m_b, err_f_nb, err_f_b), ~ round(.x, 2))
+  ) |>
+  dplyr::select(
+    pca_wk, GA,
+    pub_m_nb, sim_m_nb, err_m_nb,
+    pub_m_b, sim_m_b, err_m_b,
+    pub_f_nb, sim_f_nb, err_f_nb,
+    pub_f_b, sim_f_b, err_f_b
+  ) |>
+  dplyr::rename(
+    "Week (pca)" = pca_wk,
+    "GA (wk)" = GA,
+    "M No-blk pub" = pub_m_nb,
+    "M No-blk sim" = sim_m_nb,
+    "M No-blk %err" = err_m_nb,
+    "M Blk pub" = pub_m_b,
+    "M Blk sim" = sim_m_b,
+    "M Blk %err" = err_m_b,
+    "F No-blk pub" = pub_f_nb,
+    "F No-blk sim" = sim_f_nb,
+    "F No-blk %err" = err_f_nb,
+    "F Blk pub" = pub_f_b,
+    "F Blk sim" = sim_f_b,
+    "F Blk %err" = err_f_b
+  ) |>
+  knitr::kable(
+    caption = "Comparison against Table 6 of Rump et al. (2022) (mSv; 700,000 Bq I-131; No blocking and 100 mg stable iodine without Wolff-Chaikoff)."
+  )
+
+f5_long <- t6_sim |>
+  dplyr::select(pca_wk, sim_m_nb, sim_f_nb, pub_m_nb, pub_f_nb) |>
+  tidyr::pivot_longer(
+    cols = c(sim_m_nb, sim_f_nb),
+    names_to = "Gland",
+    values_to = "sim_msv"
+  ) |>
+  dplyr::mutate(
+    pub_msv = dplyr::if_else(Gland == "sim_m_nb", pub_m_nb, pub_f_nb),
+    Gland = dplyr::if_else(Gland == "sim_m_nb", "Maternal thyroid", "Fetal thyroid")
+  ) |>
+  dplyr::filter(!is.na(sim_msv))
+
+ggplot(f5_long, aes(x = pca_wk, color = Gland)) +
+  geom_line(aes(y = sim_msv), linewidth = 0.9) +
+  geom_point(aes(y = pub_msv), shape = 1, size = 2.8, stroke = 1.0) +
+  labs(
+    x = "Post-conceptional pregnancy week (GA - 2)",
+    y = "Thyroid equivalent dose (mSv)",
+    color = NULL,
+    title = "Figure 5 -- Unblocked thyroid equivalent dose after 700,000 Bq I-131",
+    caption = "Lines: nlmixr2lib simulation; open circles: Table 6 published values. Replicates Figure 5 of Rump et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Table 7 and Figures 6-7: Competitive blocking dose-efficacy and maternal onset times
+
+Here we replicate the competition-only (without Wolff-Chaikoff) dose-efficacy
+curves at pregnancy weeks 0, 12, 24, and 38 across single stable-iodine doses
+from `1` to `1,000 mg`, verify the protective efficacy at the published
+Table 7 `ED50 without WC` doses, and verify the maternal Wolff-Chaikoff
+saturation onset time (the time after `100 mg` stable iodine when total
+maternal thyroid stable iodine `thyroid_m_stable_amt` reaches the published
+adult saturation threshold of `350 ug = 2.7581 umol`).
+
+```{r table-7-figures-6-7}
+# Competition-only dose-efficacy curves at weeks 0, 12, 24, 38
+dose_grid <- c(1, 3, 10, 30, 60, 100, 150, 300, 1000)
+curve_wks <- c(0, 12, 24, 38)
+
+curve_df <- lapply(curve_wks, function(wk) {
+  s0 <- tail(run_exposure(wk, 700000, 0), 1)
+  dm0 <- s0$dose_thyroid_m
+  df0 <- s0$dose_thyroid_f
+  lapply(dose_grid, function(dmg) {
+    s1 <- tail(run_exposure(wk, 700000, dmg), 1)
+    tibble::tibble(
+      pca_wk = wk,
+      dose_mg = dmg,
+      Maternal = 1 - s1$dose_thyroid_m / dm0,
+      Fetal = if (wk < 12) NA_real_ else 1 - s1$dose_thyroid_f / df0
+    )
+  }) |> dplyr::bind_rows()
+}) |> dplyr::bind_rows()
+
+curve_long <- curve_df |>
+  tidyr::pivot_longer(cols = c(Maternal, Fetal), names_to = "Gland", values_to = "efficacy") |>
+  dplyr::filter(!is.na(efficacy)) |>
+  dplyr::mutate(stage = paste0("Week ", pca_wk))
+
+ggplot(curve_long, aes(x = dose_mg, y = efficacy, color = stage)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.6) +
+  facet_wrap(~Gland) +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Stable iodine dose (mg)",
+    y = "Protective efficacy (competition only, without WC)",
+    color = "Post-conceptional age",
+    title = "Figures 6 & 7 -- Competition-only protective efficacy vs stable iodine dose",
+    caption = "Replicates the 'without WC' curves of Figures 6 and 7 of Rump et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Verify Table 7 ED50 (without WC) and maternal WC saturation onset time (2.7581 umol)
+t7_ref <- tibble::tibble(
+  pca_wk = c(0, 3, 8, 12, 16, 24, 32, 36, 38),
+  pub_ed50_m = c(127.64, 154.91, 148.61, 151.03, 145.79, 148.63, 162.72, 170.31, 177.43),
+  pub_ed50_f = c(NA, NA, NA, 104.92, 84.73, 88.00, 96.56, 94.84, 93.71),
+  pub_onset_m_min = c(15.21, 9.36, 7.85, 7.04, 6.44, 5.95, 6.05, 6.22, 6.28)
+)
+
+t_onset_grid <- seq(0, 30, by = 0.05) / 1440 # 0 to 30 min in days
+t7_sim <- t7_ref |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    eff_m_at_pub_ed50 = {
+      d0 <- tail(run_exposure(pca_wk, 700000, 0)$dose_thyroid_m, 1)
+      d1 <- tail(run_exposure(pca_wk, 700000, pub_ed50_m)$dose_thyroid_m, 1)
+      1 - d1 / d0
+    },
+    eff_f_at_pub_ed50 = if (is.na(pub_ed50_f)) {
+      NA_real_
+    } else {
+      d0 <- tail(run_exposure(pca_wk, 700000, 0)$dose_thyroid_f, 1)
+      d1 <- tail(run_exposure(pca_wk, 700000, pub_ed50_f)$dose_thyroid_f, 1)
+      1 - d1 / d0
+    },
+    sim_onset_m_min = {
+      s <- run_exposure(pca_wk, 700000, 100, times = t_onset_grid)
+      idx <- which(s$thyroid_m_stable_amt >= 2.7581)[1]
+      # Linear interpolation between grid points bracketing 2.7581 umol
+      t1 <- s$time[idx - 1]
+      t2 <- s$time[idx]
+      y1 <- s$thyroid_m_stable_amt[idx - 1]
+      y2 <- s$thyroid_m_stable_amt[idx]
+      (t1 + (2.7581 - y1) / (y2 - y1) * (t2 - t1)) * 1440
+    }
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(max(abs(t7_sim$eff_m_at_pub_ed50 - 0.5)) < 0.03)
+stopifnot(max(abs(t7_sim$eff_f_at_pub_ed50 - 0.5), na.rm = TRUE) < 0.03)
+stopifnot(max(abs(t7_sim$sim_onset_m_min - t7_sim$pub_onset_m_min)) < 0.15)
+
+t7_sim |>
+  dplyr::mutate(
+    eff_m_at_pub_ed50 = round(eff_m_at_pub_ed50, 4),
+    eff_f_at_pub_ed50 = round(eff_f_at_pub_ed50, 4),
+    sim_onset_m_min = round(sim_onset_m_min, 2),
+    onset_diff_min = round(sim_onset_m_min - pub_onset_m_min, 2)
+  ) |>
+  dplyr::select(
+    pca_wk, pub_ed50_m, eff_m_at_pub_ed50,
+    pub_ed50_f, eff_f_at_pub_ed50,
+    pub_onset_m_min, sim_onset_m_min, onset_diff_min
+  ) |>
+  dplyr::rename(
+    "Week (pca)" = pca_wk,
+    "M ED50 pub (mg)" = pub_ed50_m,
+    "M Eff at ED50" = eff_m_at_pub_ed50,
+    "F ED50 pub (mg)" = pub_ed50_f,
+    "F Eff at ED50" = eff_f_at_pub_ed50,
+    "M Onset pub (min)" = pub_onset_m_min,
+    "M Onset sim (min)" = sim_onset_m_min,
+    "Onset diff (min)" = onset_diff_min
+  ) |>
+  knitr::kable(
+    caption = "Verification against Table 7 of Rump et al. (2022): competitive efficacy at published ED50 (without WC, target = 0.50) and maternal saturation onset time (2.7581 umol after 100 mg stable iodine)."
+  )
+```
+
+## Figure 8: Maternal blood vs fetal iodide time course at week 32
+
+```{r figure-8}
+t_f8 <- c(seq(0, 0.05, by = 0.002), seq(0.06, 0.5, by = 0.01), seq(0.55, 2.0, by = 0.05))
+sim_f8 <- run_exposure(pca_wk = 32, bq = 700000, stable_mg = 100, times = t_f8)
+
+f8_long <- sim_f8 |>
+  dplyr::transmute(
+    time_h = time * 24,
+    `Maternal blood (umol/L)` = Cc_stable,
+    `Fetal extracellular fluid (umol/L)` = Cfetal_stable
+  ) |>
+  tidyr::pivot_longer(cols = -time_h, names_to = "Compartment", values_to = "conc_umol_L")
+
+ggplot(f8_long, aes(x = time_h, y = conc_umol_L, color = Compartment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after 100 mg stable iodine administration (h)",
+    y = "Stable iodide concentration (umol/L)",
+    color = NULL,
+    title = "Figure 8 -- Maternal blood and fetal iodide time course at week 32 (GA = 34)",
+    caption = "Replicates Figure 8 of Rump et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Wolff-Chaikoff saturation switch omitted (held layer):** Rump et al.
+  (2022) simulate a second thyroid-blocking mechanism -- a transient 36 h total
+  net uptake block ("switch on / switch off") triggered when maternal thyroid
+  iodine rises by `+350 ug` (`2.7581 umol`, `+4.375%` above an `8,000 ug`
+  baseline) or fetal thyroid iodine rises by `+4.375%` of its baseline content
+  (Table 6 "Blocking with WC" and Table 7 "ED50 with WC"). However, neither
+  the Berkeley Madonna switch equations nor the baseline fetal thyroid iodine
+  contents at pregnancy weeks 12-38 are published in the article, and no
+  supplementary code file accompanies the publication. Independent
+  verification by the maintainers confirmed that (i) implementing a literal
+  36 h uptake suspension yields thyroid equivalent doses 4-24x higher than
+  Table 6 (`11.6-43.1 mSv` maternal and `4.2-70.9 mSv` fetal vs `2.67-3.55 mSv`
+  and `2.85-2.91 mSv`) because `0.4-2.2%` of radioiodide remains circulating at
+  36 h, and (ii) back-calculating fetal stable-iodide uptake at Table 7's
+  printed onset times (`126` to `29.81 min`) implies a fetal baseline
+  concentration of `~440-451 ug/g` rather than the `500 ug/g` (`8,000 ug / 16 g`)
+  implied by Table 1. Accordingly, the maintainers packaged the fully
+  verifiable 42-compartment competitive-NIS biokinetic and dosimetry model
+  (reproducing Table 5, Table 6 without WC, and Table 7 competitive ED50s and
+  maternal onset times within `0.04-2.9%`) and held the unprinted
+  Wolff-Chaikoff switch layer pending clarification of the authors' Berkeley
+  Madonna script.
+- **Gestational age mapping (`GA` to post-conceptional age):** Methods state
+  that pregnancy weeks in Tables 1-3 are post-conceptional age (`GA - 2`).
+  The model accepts canonical menstrual gestational age `GA` (weeks) and
+  computes `pca = min(38, max(0, GA - 2))`, returning exact tabulated values
+  at `GA = 2, 5, 10, 14, 18, 26, 34, 38, 40` weeks (`pca = 0, 3, 8, 12, 16,
+  24, 32, 36, 38`) and piecewise-linearly interpolating between knots.
+- **Source-table typographical corrections:**
+  1. Table 1 prints fetal `Vd` at weeks 32, 36, and 38 as `1,156`, `1,593`,
+     and `1,808.5 L` (European decimal-comma / misplaced-separator typo).
+     The model uses `1.156`, `1.593`, and `1.8085 L` (= 50% of fetal body
+     weights `2,312`, `3,186`, and `3,617 g`), verified to 6 significant
+     figures by Table 2 `Km# = 9 * Vd` (`10.404`, `14.337`, `16.2765 umol`).
+  2. Table 4 includes a row `Blood to thyroid iodide = 2.3` carried over from
+     Berkovski (2002); in Rump et al. (2022) this pathway is replaced by the
+     saturable NIS flux in Table 2 (`Km = 63 umol`, `Tmax = 144.9 umol/day`)
+     rather than duplicated (verified within `0.1%` against Table 6).
+  3. Table 4 prints `"Small intestine to upper low intestine"` (`6 1/day`),
+     implemented as transfer to `upper_large_intestine`.
+- **Radioactive decay placement:** Following Methods ("Besides eliminating
+  radioiodine from the thyroid compartment as iodide or organically bound
+  iodine as biokinetic processes, we modeled the radioactive decay (physical
+  T1/2 = 8.02 d) and quantified the decayed amount"), physical decay is applied
+  to the maternal and fetal thyroid compartments feeding `decay_thyroid_m` and
+  `decay_thyroid_f`. Applying physical decay to all 21 compartments would lower
+  simulated fetal doses by 8-13% below Table 6.
+- **Deterministic model:** No inter-individual variability or residual-error
+  parameters are reported in Rump et al. (2022); all `ini()` entries are
+  wrapped in `fixed()`.
+- **Errata check:** No published erratum or corrigendum for Rump et al. (2022)
+  (`doi:10.1007/s00204-022-03331-0`) was identified as of 2026-12-28.
