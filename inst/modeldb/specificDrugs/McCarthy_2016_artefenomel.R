@@ -103,7 +103,7 @@ McCarthy_2016_artefenomel <- function() {
     lvc <- log(189) ; label("Apparent central volume Vc/F (L)") # Table 2 'Vc/F (L) = 189 (61-32%)'
     lvp <- log(1573) ; label("Apparent peripheral volume Vp/F (L)") # Table 2 'Vp/F (L) = 1573 (177-11%)'
     lq <- log(12.7) ; label("Apparent intercompartmental clearance Q/F (L/h)") # Table 2 'Q/F (L/h) = 12.7 (2.0-16%)'
-    e_dose_cl <- -0.55 ; label("Power exponent of dose on CL/F, reference 500 mg (unitless)") # Table 2 'Dose on CL/F = 0.55 (0.11-20%)'; footnote c 'CL/Fdose = CL/F0 x (dose/500)^-0.55'
+    cov_dose_cl <- -0.55 ; label("Power exponent of dose on CL/F, reference 500 mg (unitless)") # Table 2 'Dose on CL/F = 0.55 (0.11-20%)'; footnote c 'CL/Fdose = CL/F0 x (dose/500)^-0.55'
 
     # ---- PD: Table 3 (= Supplementary Table S6) ---------------------------
     lkgrow <- fixed(log(0.06)) ; label("First-order parasite growth rate G (1/h)") # Table 3 'G (1/h) = 0.06 (fixed)'
@@ -128,7 +128,7 @@ McCarthy_2016_artefenomel <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
     # Table 2 footnote c: CL/Fdose = CL/F0 x (dose/500)^-0.55
-    cl <- exp(lcl + etalcl) * (DOSE_ARTEFENOMEL_MG / 500)^e_dose_cl
+    cl <- exp(lcl + etalcl) * (DOSE_ARTEFENOMEL_MG / 500)^cov_dose_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
@@ -153,7 +153,10 @@ McCarthy_2016_artefenomel <- function() {
 
     # Supplementary data Equation 1:
     #   dP/dt = P x (G - D x C(t)^H / (C(t)^H + EC50^H))
-    kkill <- emax * Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    kkill <- emax * cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(parasites) <- parasites * (kgrow - kkill)
     # PARA is in parasites/uL; the paper's parasitaemia scale is parasites/mL.
     parasites(0) <- PARA * 1000

@@ -23,7 +23,7 @@ Lee_2026_triapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (nonsmoker)",
-      notes = "Results smoking equation: 'smoking status is a binary variable (0 = nonsmoker, 1 = active smoker)'. Multiplicative linear effect on CL only, CL * (1 + e_smoke_cl * SMOKE). 6 of 36 subjects were smokers (all in NCT02595879, Table 1).",
+      notes = "Results smoking equation: 'smoking status is a binary variable (0 = nonsmoker, 1 = active smoker)'. Multiplicative linear effect on CL only, CL * (1 + cov_smoke_cl * SMOKE). 6 of 36 subjects were smokers (all in NCT02595879, Table 1).",
       source_name = "SMOKE_NUM"
     )
   )
@@ -60,9 +60,9 @@ Lee_2026_triapine <- function() {
     lq <- log(12.6); label("Intercompartmental clearance Q for 70 kg (L/h)") # Table 2 Q = 12.6 L/h
     lvp <- log(65.5); label("Peripheral volume of distribution Vp for 70 kg (L)") # Table 2 Vp = 65.5 L
     logitfdepot <- qlogis(0.76); label("Logit of oral bioavailability F (unitless)") # Table 2 F = 0.76
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Covariate PK Model': fixed to 0.75 for all clearance terms
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Covariate PK Model': fixed to 1 for all volume terms
-    e_smoke_cl <- 0.38; label("Fractional increase in CL in active smokers (unitless)") # Table 2 Effect_smoker = 0.38 (95% CI 0.19-0.62)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Covariate PK Model': fixed to 0.75 for all clearance terms
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Covariate PK Model': fixed to 1 for all volume terms
+    cov_smoke_cl <- 0.38; label("Fractional increase in CL in active smokers (unitless)") # Table 2 Effect_smoker = 0.38 (95% CI 0.19-0.62)
 
     # PD: effect compartment + multiplicative sigmoid Emax on methemoglobin
     lke0 <- log(0.36); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 2 ke0 = 0.36 1/h
@@ -96,10 +96,10 @@ Lee_2026_triapine <- function() {
   model({
     # Individual PK parameters (Methods S1 @pre block)
     ktr <- exp(lktr + etalktr)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_smoke_cl * SMOKE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_smoke_cl * SMOKE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
     # Individual PD parameters (Table 2; BSV on Ebase and EC50)

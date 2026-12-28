@@ -122,7 +122,7 @@ Tan_2025_pazopanib <- function() {
     lcl <- log(0.497); label("Apparent clearance CL/F (L/h)") # Table 2 row 'CL/F (L/h)' 0.497 (RSE 7%); control stream THETA(1)
     lvc <- log(46.1); label("Apparent volume of distribution V/F (L)") # Table 2 row 'V/F (L)' 46.1 (RSE 19%); control stream THETA(2)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at the 200 mg reference dose (unitless)") # Table 2 row 'TVF1' 1 FIX; control stream THETA(6) (1) FIX
-    e_dose_fdepot <- 0.42; label("Power exponent on (200 / DOSE) for relative bioavailability (unitless)") # Table 2 row 'EXP' 0.42 (RSE 12%); control stream THETA(7)
+    cov_dose_fdepot <- 0.42; label("Power exponent on (200 / DOSE) for relative bioavailability (unitless)") # Table 2 row 'EXP' 0.42 (RSE 12%); control stream THETA(7)
 
     # Table 2 reports IIV as CV% = sqrt(omega): the control stream $OMEGA
     # finals 0.58 (V) and 0.12 (F1) give sqrt = 76.2% and 34.6%, matching the
@@ -144,7 +144,7 @@ Tan_2025_pazopanib <- function() {
 
     # Dose-nonlinear relative bioavailability (Table 2 equation row;
     # control stream F1 = THETA(6) * EXP(ETA(2)) * (200 / DOS)**THETA(7)).
-    f(depot) <- exp(lfdepot + etalfdepot) * (200 / DOSE)^e_dose_fdepot
+    f(depot) <- exp(lfdepot + etalfdepot) * (200 / DOSE)^cov_dose_fdepot
 
     # Dose in mg over V/F in L gives mg/L.
     Cc <- central / vc

@@ -70,7 +70,7 @@ collects them in one place.
 | `etalvc` variance (V/F)   | 0.02167 (14.8 % CV) | Edstein 2001 Table 3 (omega_V/F);  omega^2 = log(0.148^2 + 1) |
 | `etalka` variance (Ka)    | 0.31812 (61.2 % CV) | Edstein 2001 Table 3 (omega_Ka);   omega^2 = log(0.612^2 + 1) |
 | `cov(etalcl, etalvc)`     | 0.0265 (rho ~ 0.71-0.72) | Edstein 2001 Table 3 (cov V/F, CL/F) via $OMEGA BLOCK(2); paper Results report rho = 0.71 |
-| `propSd` (residual)       | 0.179 (17.9 % CV) | Edstein 2001 Table 3 (sigma) -- exponential error model per Methods |
+| `expSd` (residual)       | 0.179 (17.9 % CV) | Edstein 2001 Table 3 (sigma) -- exponential error model per Methods |
 | `d/dt(depot)`, `d/dt(central)` | n/a       | Methods 'Population modelling': one-compartment with first-order absorption and elimination |
 | Concentration scaling x1000 | n/a          | Dimensional analysis: dose in mg / V in L = mg/L = 1000 ng/mL (paper reports concentrations in ng/mL) |
 | Excluded -- WT, AGE on V/F; MAL on CL/F | n/a | Edstein 2001 Table 2 covariate model-development summary; Results adopt model no. 1 (no covariates) |
@@ -304,12 +304,9 @@ typical between-subject variability; no parameter tuning was applied.
   `covariatesDataExcluded` for transparency but are not used in `model()`.
 - **Residual error encoding.** Edstein 2001 Methods specifies an
   exponential error model `C_obs = C_pred * exp(eps)` with sigma^2 the log-
-  scale variance; Table 3 reports sigma = 17.9 % CV. In nlmixr2,
-  `Cc ~ prop(propSd)` encodes additive-on-log-scale (which is equivalent
-  to exponential / log-normal proportional on the linear scale for small
-  CV); propSd is therefore set to the proportional SD coefficient (0.179)
-  directly, matching the convention used in `Birgersson_2016_artemisinin`
-  and `Birgersson_2019_artesunate`.
+  scale variance; Table 3 reports sigma = 17.9 % CV, used as the log-scale SD.
+  It is encoded as log-normal (`lnorm(expSd)`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 - **Inter-individual variability translation.** The paper reports the
   random-effect magnitudes as CV % (Table 3). They are converted to the
   internal log-scale variance via the canonical formula

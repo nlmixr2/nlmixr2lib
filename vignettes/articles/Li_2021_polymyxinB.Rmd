@@ -56,12 +56,12 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 1.18 L/h | Table 4, "CL (L/h)"; %CV 4.15, bootstrap 95% CI 1.08-1.27 |
 | `lvc` (V) | 12.09 L | Table 4, "V (L)"; %CV 6.52, bootstrap 95% CI 10.71-13.67 |
-| `e_crcl_cl` | 0.14 | Table 4, "Theta CrCL"; %CV 29.35, bootstrap 95% CI 0.05-0.21 |
+| `cov_crcl_cl` | 0.14 | Table 4, "Theta CrCL"; %CV 29.35, bootstrap 95% CI 0.05-0.21 |
 | CRCL normalising constant | 22.2 mL/min | Final-model equation (Results); equals the Table 1 median |
 | `etalcl` | variance 0.0600 | Table 4, "omega^2 CL" 0.06 (shrinkage 7.16%), %CV 24.49 |
 | `etalvc` | variance 0.0430 | Table 4, "omega^2 V" 0.04 (shrinkage 40.70%), %CV 20.74 |
 | `propSd` | 0.17 | Table 4, "sigma"; bootstrap 95% CI 0.13-0.21; proportional model selected in Table 3 |
-| `cl <- exp(lcl + etalcl) * (CRCL/22.2)^e_crcl_cl` | n/a | Results: "CL (L/h) = 1.18*(CrCL/22.2)^0.14*exp(eta CL)" |
+| `cl <- exp(lcl + etalcl) * (CRCL/22.2)^cov_crcl_cl` | n/a | Results: "CL (L/h) = 1.18*(CrCL/22.2)^0.14*exp(eta CL)" |
 | `vc <- exp(lvc + etalvc)` | n/a | Results: "V (L) = 12.09*exp(eta V)" |
 | `d/dt(central) <- -kel * central` | n/a | Results: "A one-compartment PK model with first-order elimination fit the best" |
 | `Cc ~ prop(propSd)` | n/a | Results: "A proportional error model was used to evaluate the residual variability" |

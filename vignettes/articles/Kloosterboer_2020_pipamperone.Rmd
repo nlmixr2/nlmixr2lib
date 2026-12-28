@@ -59,8 +59,8 @@ str(rxode2::rxode(readModelDb("Kloosterboer_2020_pipamperone"))$population)
 | `lka` (ka) | 2 /h, fixed | Table 2 'Ka' = 2, footnote a 'Fixed'; Section 2.4.1 'fixed at 2/h' |
 | `lcl` (CL/F) | 22.1 L/h per 70 kg | Table 2 'CL/F (L/h/70 kg)' |
 | `lvc` (V/F) | 416 L per 70 kg | Table 2 'V/F (L/70 kg)' |
-| `e_wt_cl` | 0.75, fixed | Table 2 footnote b; Section 3.1.2 'fixed exponents' |
-| `e_wt_vc` | 1, fixed | Table 2 footnote b |
+| `cov_wt_cl` | 0.75, fixed | Table 2 footnote b; Section 3.1.2 'fixed exponents' |
+| `cov_wt_vc` | 1, fixed | Table 2 footnote b |
 | `etalcl` | 0.041166 (20.5% CV) | Table 2 'IPV CL' = 20.5%; `log(1 + 0.205^2)` |
 | `addSd` | 0.21 ug/L | Table 2 'Additional error' |
 | `propSd` | 0.39 | Table 2 'Proportional error' |

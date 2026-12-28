@@ -79,9 +79,9 @@ Takama_2007_darbepoetin <- function() {
     #   V1 = theta_V1 * [1 + theta_V1_WT * (WT - 54) + theta_V1_DIA * DIA]
     # All three coefficients are estimated (Table 4 reports SE and 95% CI for
     # each); none are held fixed by the paper.
-    e_wt_cl         <- 0.0195; label("Linear-deviation coefficient of (WT - 54) on CL (1/kg)")              # Takama 2007 Table 4: theta_CL_WT = 0.0195 kg^-1 (SE 0.00246; 95% CI 0.0147-0.0243)
-    e_wt_vc         <- 0.0163; label("Linear-deviation coefficient of (WT - 54) on V1 (1/kg)")              # Takama 2007 Table 4: theta_V1_WT = 0.0163 kg^-1 (SE 0.00214; 95% CI 0.0121-0.0205)
-    e_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1; fractional increment; PERIT_DIAL = 1 for PD (unitless)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
+    cov_wt_cl         <- 0.0195; label("Linear-deviation coefficient of (WT - 54) on CL (1/kg)")              # Takama 2007 Table 4: theta_CL_WT = 0.0195 kg^-1 (SE 0.00246; 95% CI 0.0147-0.0243)
+    cov_wt_vc         <- 0.0163; label("Linear-deviation coefficient of (WT - 54) on V1 (1/kg)")              # Takama 2007 Table 4: theta_V1_WT = 0.0163 kg^-1 (SE 0.00214; 95% CI 0.0121-0.0205)
+    cov_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1; fractional increment; PERIT_DIAL = 1 for PD (unitless)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
 
     # Inter-individual variability. Methods describe an exponential model
     # (CL_i = theta_CL * exp(eta_i), eta_i ~ N(0, omega^2)) with all five
@@ -115,8 +115,8 @@ Takama_2007_darbepoetin <- function() {
     # across the cohort WT range (35.5-132 kg) but can become negative for WT
     # far below the cohort, so simulation weights should stay within the
     # study range. The authors did not reparameterise to a power form.
-    cl    <- exp(lcl    + etalcl)    * (1 + e_wt_cl * (WT - wt_ref))
-    vc    <- exp(lvc    + etalvc)    * (1 + e_wt_vc * (WT - wt_ref) + e_perit_dial_vc * PERIT_DIAL)
+    cl    <- exp(lcl    + etalcl)    * (1 + cov_wt_cl * (WT - wt_ref))
+    vc    <- exp(lvc    + etalvc)    * (1 + cov_wt_vc * (WT - wt_ref) + cov_perit_dial_vc * PERIT_DIAL)
     q     <- exp(lq     + etalq)
     vp    <- exp(lvp    + etalvp)
     rbase <- exp(lrbase + etalrbase)

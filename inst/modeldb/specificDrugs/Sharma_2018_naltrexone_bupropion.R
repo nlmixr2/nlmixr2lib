@@ -119,24 +119,24 @@ Sharma_2018_naltrexone_bupropion <- function() {
 
     # ----- Covariate effects -----
     # Race effects on DSTIM (multiplicative fractional shifts; reference = White/Asian).
-    e_race_black_dstim <- 0.109 / 0.185 - 1
+    cov_race_black_dstim <- 0.109 / 0.185 - 1
     label("Multiplicative shift on DSTIM for Black race vs White/Asian reference (fraction)")
     # Sharma 2018 Table 2 DTPD column: Black DSTIM = 10.9% vs reference 18.5% -> 0.109/0.185 - 1 = -0.411 (-41.1% relative)
-    e_race_other_dstim <- 0.0973 / 0.185 - 1
+    cov_race_other_dstim <- 0.0973 / 0.185 - 1
     label("Multiplicative shift on DSTIM for 'Other' race vs White/Asian reference (fraction)")
     # Sharma 2018 Table 2 DTPD column: Other DSTIM = 9.73% vs reference 18.5% -> 0.0973/0.185 - 1 = -0.474 (-47.4% relative)
 
     # Diabetes effects (multiplicative fractional shifts; reference = nondiabetic).
-    e_t2dm_emax <- 3.74 / 4.69 - 1
+    cov_t2dm_emax <- 3.74 / 4.69 - 1
     label("Multiplicative shift on Emax for T2DM (fraction)")
     # Sharma 2018 Table 2 DTPD column: diabetic Emax = 3.74 vs nondiabetic 4.69 -> -0.2026 (-20.3% relative)
-    e_t2dm_kout <- 0.0381 / 0.0543 - 1
+    cov_t2dm_kout <- 0.0381 / 0.0543 - 1
     label("Multiplicative shift on kout for T2DM (fraction)")
     # Sharma 2018 Table 2 DTPD column: diabetic kout = 0.0381 vs nondiabetic 0.0543 -> -0.2984 (-29.8% relative)
-    e_t2dm_kpro <- 2.7 / 0.7 - 1
+    cov_t2dm_kpro <- 2.7 / 0.7 - 1
     label("Multiplicative shift on kpro for T2DM (fraction)")
     # Sharma 2018 Table 2 DTPD column: diabetic kpro = 2.7 kg/y [RSE 11%] vs FIXED nondiabetic 0.7 -> 2.857 (+286% relative). Estimated for the diabetic cohort only.
-    e_t2dm_bw0 <- 103 / 98.4 - 1
+    cov_t2dm_bw0 <- 103 / 98.4 - 1
     label("Multiplicative shift on baseline BW for T2DM (fraction)")
     # Sharma 2018 Table 2 DTPD column: diabetic baseline BW = 103 vs nondiabetic 98.4 -> +0.04675 (+4.7% relative)
 
@@ -170,18 +170,18 @@ Sharma_2018_naltrexone_bupropion <- function() {
     weeks_per_year <- 365.25 / 7   # 52.1786 weeks/year
 
     # ----- Typical-value parameters with covariate modulation (linear-fraction multiplicative) -----
-    kout_tv   <- exp(lkout)  * (1 + e_t2dm_kout * DIS_DIAB)
+    kout_tv   <- exp(lkout)  * (1 + cov_t2dm_kout * DIS_DIAB)
     krel_tv   <- exp(lkrel)
     kde_tv    <- exp(lkde)
-    dstim_tv  <- exp(ldstim) * (1 + e_race_black_dstim * RACE_BLACK) *
-                               (1 + e_race_other_dstim * RACE_OTHER)
-    emax_tv   <- exp(lemax)  * (1 + e_t2dm_emax * DIS_DIAB)
+    dstim_tv  <- exp(ldstim) * (1 + cov_race_black_dstim * RACE_BLACK) *
+                               (1 + cov_race_other_dstim * RACE_OTHER)
+    emax_tv   <- exp(lemax)  * (1 + cov_t2dm_emax * DIS_DIAB)
     et50_tv   <- exp(let50)
     ed50nal_tv <- exp(led50_nal)
     ed50bup_tv <- exp(led50_bup)
-    bw0_tv    <- exp(lbw0)   * (1 + e_t2dm_bw0 * DIS_DIAB)
+    bw0_tv    <- exp(lbw0)   * (1 + cov_t2dm_bw0 * DIS_DIAB)
     # kpro is stored in kg/year and converted to kg/week for use with the per-week time axis.
-    kpro_kgwk_tv <- exp(lkpro_kgy) * (1 + e_t2dm_kpro * DIS_DIAB) / weeks_per_year
+    kpro_kgwk_tv <- exp(lkpro_kgy) * (1 + cov_t2dm_kpro * DIS_DIAB) / weeks_per_year
 
     # ----- Individual parameters (log-normal IIV; kde and kpro carry no eta per the source) -----
     kout    <- kout_tv    * exp(etalkout)

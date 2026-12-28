@@ -140,7 +140,7 @@ Nijstad_2022_vincristine <- function() {
     lbmax <- log(0.525) ; label("Maximal beta-tubulin binding capacity Bmax at 70 kg and 18 years (mg)") # Table II 'Bmax 18yrs,70 kg (mg)' = 0.525 (95% CI 0.479-0.602)
     lkon <- fixed(log(1300)) ; label("First-order association rate constant kon (1/h)")         # Table II 'k on (/h)' = 1300 fixed; Results 'Model Development' fixed at the value with the lowest OFV
     lkoff <- log(11.5) ; label("First-order dissociation rate constant koff (1/h)")              # Table II 'k off (/h)' = 11.5 (95% CI 9.2-14.5)
-    e_age_bmax <- -0.199 ; label("Power exponent of (AGE/18) on Bmax (unitless)")              # Table II 'Age on Bmax' = -0.199 (95% CI -0.304 to -0.090)
+    cov_age_bmax <- -0.199 ; label("Power exponent of (AGE/18) on Bmax (unitless)")              # Table II 'Age on Bmax' = -0.199 (95% CI -0.304 to -0.090)
 
     # Inter-individual variability, exponential (Methods Eq. 2:
     # Pi = Ppop x exp(eta_i)). Table II prints percentages; they are read as
@@ -185,7 +185,7 @@ Nijstad_2022_vincristine <- function() {
     q <- exp(lq + etalq) * (WT / 70)^0.75
     vc <- exp(lvc + etalvc) * (WT / 70)
     vp <- exp(lvp + etalvp) * (WT / 70)
-    bmax <- exp(lbmax + iov_bmax) * (WT / 70) * (AGE / 18)^e_age_bmax
+    bmax <- exp(lbmax + iov_bmax) * (WT / 70) * (AGE / 18)^cov_age_bmax
     kon <- exp(lkon + etalkon)
     koff <- exp(lkoff + etalkoff)
 

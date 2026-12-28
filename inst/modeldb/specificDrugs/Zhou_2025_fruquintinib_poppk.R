@@ -430,18 +430,18 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    model estimated the body weight-based allometry exponents for the
     #    clearances and volumes of distribution"; fixed-allometry and
     #    matched-allometry alternatives were tested and performed worse).
-    e_wt_cl     <- 0.430 ; label("Power exponent on (WT/73) for fruquintinib CL/F (unitless)")   # Zhou 2025 Table 2 'CL/F ~ Body weight exponent = 0.430' (%RSE 12.1, 95% CI 0.328-0.532)
-    e_wt_vc     <- 0.924 ; label("Power exponent on (WT/73) for fruquintinib V/F (unitless)")    # Zhou 2025 Table 2 'V/F ~ Body weight exponent = 0.924' (%RSE 3.9, 95% CI 0.853-0.995)
-    e_wt_cl_m11 <- 1.06  ; label("Power exponent on (WT/73) for M11 CLM/f (unitless)")           # Zhou 2025 Table 2 'CLM/f ~ Body weight exponent = 1.06' (%RSE 9.0, 95% CI 0.873-1.25)
-    e_wt_vc_m11 <- 1.28  ; label("Power exponent on (WT/73) for M11 VM/f (unitless)")            # Zhou 2025 Table 2 'VM/f ~ Body weight exponent = 1.28' (%RSE 11.0, 95% CI 1.00-1.56)
+    cov_wt_cl     <- 0.430 ; label("Power exponent on (WT/73) for fruquintinib CL/F (unitless)")   # Zhou 2025 Table 2 'CL/F ~ Body weight exponent = 0.430' (%RSE 12.1, 95% CI 0.328-0.532)
+    cov_wt_vc     <- 0.924 ; label("Power exponent on (WT/73) for fruquintinib V/F (unitless)")    # Zhou 2025 Table 2 'V/F ~ Body weight exponent = 0.924' (%RSE 3.9, 95% CI 0.853-0.995)
+    cov_wt_cl_m11 <- 1.06  ; label("Power exponent on (WT/73) for M11 CLM/f (unitless)")           # Zhou 2025 Table 2 'CLM/f ~ Body weight exponent = 1.06' (%RSE 9.0, 95% CI 0.873-1.25)
+    cov_wt_vc_m11 <- 1.28  ; label("Power exponent on (WT/73) for M11 VM/f (unitless)")            # Zhou 2025 Table 2 'VM/f ~ Body weight exponent = 1.28' (%RSE 11.0, 95% CI 1.00-1.56)
 
     # -- Categorical covariate effects, both entered as FRACTIONAL CHANGES on
     #    the reference typical value, i.e. the parameter is multiplied by
     #    (1 + coefficient * indicator). This is the "proportional structure"
     #    of Methods, "Covariate Selection", and is exactly how the two effects
     #    are printed in the Results equation block.
-    e_conmed_ppi_ka  <- -0.607  ; label("Fractional change in fruquintinib Ka with concurrent PPI use (unitless)")        # Zhou 2025 Table 2 'Ka ~ PPI fractional change = -0.607' (%RSE 11.0); 2.52 * (1 - 0.607) = 0.990 1/h, matching the Discussion's "resulting in a Ka of 0.99 per h"
-    e_dis_healthy_vc <- -0.0908 ; label("Fractional change in fruquintinib V/F in healthy volunteers vs patients with cancer (unitless)") # Zhou 2025 Table 2 'V/F ~ Healthy subject fractional change = -0.0908' (%RSE 26.7, 95% CI -0.138 to -0.0434); Results restates it as "9.08% lower V/F in healthy subjects"
+    cov_conmed_ppi_ka  <- -0.607  ; label("Fractional change in fruquintinib Ka with concurrent PPI use (unitless)")        # Zhou 2025 Table 2 'Ka ~ PPI fractional change = -0.607' (%RSE 11.0); 2.52 * (1 - 0.607) = 0.990 1/h, matching the Discussion's "resulting in a Ka of 0.99 per h"
+    cov_dis_healthy_vc <- -0.0908 ; label("Fractional change in fruquintinib V/F in healthy volunteers vs patients with cancer (unitless)") # Zhou 2025 Table 2 'V/F ~ Healthy subject fractional change = -0.0908' (%RSE 26.7, 95% CI -0.138 to -0.0434); Results restates it as "9.08% lower V/F in healthy subjects"
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Methods, "Structural and Statistical Model
@@ -538,20 +538,20 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    fractional change, so CONMED_PPI = 0 recovers the typical 2.52 1/h
     #    exactly and CONMED_PPI = 1 gives 0.990 1/h. The lag time has neither
     #    a covariate nor an eta.
-    ka   <- exp(lka + etalka) * (1 + e_conmed_ppi_ka * CONMED_PPI)
+    ka   <- exp(lka + etalka) * (1 + cov_conmed_ppi_ka * CONMED_PPI)
     tlag <- exp(ltlag)
 
     # 3. Individual fruquintinib disposition parameters. Body weight enters as
     #    a power function centered at the 73 kg cohort median; health status
     #    enters V/F as a fractional change, so DIS_HEALTHY = 0 (a patient with
     #    cancer, the reference) recovers the typical value exactly.
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc *
-      (1 + e_dis_healthy_vc * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc *
+      (1 + cov_dis_healthy_vc * DIS_HEALTHY)
 
     # 4. Individual M11 disposition parameters. Body weight only.
-    cl_m11 <- exp(lcl_m11 + etalcl_m11) * (WT / 73)^e_wt_cl_m11
-    vc_m11 <- exp(lvc_m11 + etalvc_m11) * (WT / 73)^e_wt_vc_m11
+    cl_m11 <- exp(lcl_m11 + etalcl_m11) * (WT / 73)^cov_wt_cl_m11
+    vc_m11 <- exp(lvc_m11 + etalvc_m11) * (WT / 73)^cov_wt_vc_m11
 
     # 5. ODE system. Fruquintinib is one-compartment with first-order
     #    absorption and a lag; M11 is one-compartment, formed as the fraction

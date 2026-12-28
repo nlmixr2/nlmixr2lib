@@ -108,10 +108,10 @@ Toutain_2025_doxycycline_pig <- function() {
     # parameter = theta_pop * (BW / 50)^theta_BW, applied to the per-kg values
     # above. Only Cl, Cl2, Cl3 and V3 carried a significant BW effect
     # (Toutain 2025 Results 3.2); Vc and V2 did not.
-    e_wt_cl  <- fixed(0.299259388973256);  label("Power exponent on (WT/50) for per-kg plasma clearance (unitless)")            # Toutain 2025 Table 4 Cov BWCl (0.299) / Appendix S3 dClearancedBW(freeze)
-    e_wt_q   <- fixed(-0.224035667026942); label("Power exponent on (WT/50) for per-kg distributional clearance Cl2 (unitless)") # Toutain 2025 Table 4 Cov BWCl2 (-0.224) / Appendix S3 dCld2dBW(freeze)
-    e_wt_q2  <- fixed(-0.544270965800396); label("Power exponent on (WT/50) for per-kg distributional clearance Cl3 (unitless)") # Toutain 2025 Table 4 Cov BWCl3 (-0.544) / Appendix S3 dCld3dBW(freeze)
-    e_wt_vp2 <- fixed(0.375752281395802);  label("Power exponent on (WT/50) for per-kg deep peripheral volume V3 (unitless)")    # Toutain 2025 Table 4 CovBWV3 (0.376) / Appendix S3 dV3BW(freeze)
+    cov_wt_cl  <- fixed(0.299259388973256);  label("Power exponent on (WT/50) for per-kg plasma clearance (unitless)")            # Toutain 2025 Table 4 Cov BWCl (0.299) / Appendix S3 dClearancedBW(freeze)
+    cov_wt_q   <- fixed(-0.224035667026942); label("Power exponent on (WT/50) for per-kg distributional clearance Cl2 (unitless)") # Toutain 2025 Table 4 Cov BWCl2 (-0.224) / Appendix S3 dCld2dBW(freeze)
+    cov_wt_q2  <- fixed(-0.544270965800396); label("Power exponent on (WT/50) for per-kg distributional clearance Cl3 (unitless)") # Toutain 2025 Table 4 Cov BWCl3 (-0.544) / Appendix S3 dCld3dBW(freeze)
+    cov_wt_vp2 <- fixed(0.375752281395802);  label("Power exponent on (WT/50) for per-kg deep peripheral volume V3 (unitless)")    # Toutain 2025 Table 4 CovBWV3 (0.376) / Appendix S3 dV3BW(freeze)
 
     # ---- Oral absorption, one stratum per administration modality ---------
     # Toutain 2025 Table 6 and Appendix S3 blocks B-E. Every stratum carries
@@ -174,16 +174,16 @@ Toutain_2025_doxycycline_pig <- function() {
     # additive SD of sigma (the stdev rows of Table 6) plus a proportional SD
     # of CMultStdev. The IV proportional term was frozen with the other IV
     # thetas; every other residual parameter was estimated in the final run.
-    propSdIv        <- fixed(0.139034481021228); label("Proportional residual error, IV route (fraction)")                          # Toutain 2025 Table 6 IV block (0.139) / Appendix S3 tvCMultStdevIV(freeze)
-    addSdIv         <- 0.0128320457812293;       label("Additive residual error, IV route (ug/mL)")                                 # Toutain 2025 Table 6 stdev0 IV (0.013)
-    propSdFeedField <- 0.228343287097325;        label("Proportional residual error, feed under field conditions (fraction)")       # Toutain 2025 Table 6 CMultStdevOR_FEEDTLS (0.228)
-    addSdFeedField  <- 0.113176534645855;        label("Additive residual error, feed under field conditions (ug/mL)")              # Toutain 2025 Table 6 stdev1 Trial TLS (0.113)
-    propSdFeedLab   <- 0.184140074875283;        label("Proportional residual error, feed under laboratory conditions (fraction)")  # Toutain 2025 Table 6 CMultStdevOR_FEEDOTHERS (0.184)
-    addSdFeedLab    <- 0.0189106141804147;       label("Additive residual error, feed under laboratory conditions (ug/mL)")         # Toutain 2025 Table 6 stdev2 trials FEED_OTHERS (0.019)
-    propSdWater     <- 0.29328492186821;         label("Proportional residual error, solution in drinking water (fraction)")        # Toutain 2025 Table 6 CMultStdevOR_SOL_DW (0.293)
-    addSdWater      <- 0.00571571651736011;      label("Additive residual error, solution in drinking water (ug/mL)")               # Toutain 2025 Table 6 stdev4 Trials drinking water (0.006)
-    propSdTube      <- 0.274744873698196;        label("Proportional residual error, solution by stomach tube (fraction)")          # Toutain 2025 Table 6 CMultStdevOR_SOL_TUBING (0.275)
-    addSdTube       <- 0.00255318847588493;      label("Additive residual error, solution by stomach tube (ug/mL)")                 # Toutain 2025 Table 6 stdev3 trials Stomach tubing (0.003)
+    propSd_iv        <- fixed(0.139034481021228); label("Proportional residual error, IV route (fraction)")                          # Toutain 2025 Table 6 IV block (0.139) / Appendix S3 tvCMultStdevIV(freeze)
+    addSd_iv         <- 0.0128320457812293;       label("Additive residual error, IV route (ug/mL)")                                 # Toutain 2025 Table 6 stdev0 IV (0.013)
+    propSd_feed_field <- 0.228343287097325;        label("Proportional residual error, feed under field conditions (fraction)")       # Toutain 2025 Table 6 CMultStdevOR_FEEDTLS (0.228)
+    addSd_feed_field  <- 0.113176534645855;        label("Additive residual error, feed under field conditions (ug/mL)")              # Toutain 2025 Table 6 stdev1 Trial TLS (0.113)
+    propSd_feed_lab   <- 0.184140074875283;        label("Proportional residual error, feed under laboratory conditions (fraction)")  # Toutain 2025 Table 6 CMultStdevOR_FEEDOTHERS (0.184)
+    addSd_feed_lab    <- 0.0189106141804147;       label("Additive residual error, feed under laboratory conditions (ug/mL)")         # Toutain 2025 Table 6 stdev2 trials FEED_OTHERS (0.019)
+    propSd_water     <- 0.29328492186821;         label("Proportional residual error, solution in drinking water (fraction)")        # Toutain 2025 Table 6 CMultStdevOR_SOL_DW (0.293)
+    addSd_water      <- 0.00571571651736011;      label("Additive residual error, solution in drinking water (ug/mL)")               # Toutain 2025 Table 6 stdev4 Trials drinking water (0.006)
+    propSd_tube      <- 0.274744873698196;        label("Proportional residual error, solution by stomach tube (fraction)")          # Toutain 2025 Table 6 CMultStdevOR_SOL_TUBING (0.275)
+    addSd_tube       <- 0.00255318847588493;      label("Additive residual error, solution by stomach tube (ug/mL)")                 # Toutain 2025 Table 6 stdev3 trials Stomach tubing (0.003)
   })
   model({
     # Mutually exclusive administration-modality selectors. Exactly one of the
@@ -197,10 +197,10 @@ Toutain_2025_doxycycline_pig <- function() {
     sWater     <- sOral * (1 - FORM_DOX_FEED) * (1 - ROUTE_NGT)
 
     # Body-weight power model on the per-kg parameters (Equation 1).
-    cl  <- exp(lcl  + etalcl)  * (WT / 50)^e_wt_cl
-    q   <- exp(lq   + etalq)   * (WT / 50)^e_wt_q
-    q2  <- exp(lq2  + etalq2)  * (WT / 50)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * (WT / 50)^cov_wt_cl
+    q   <- exp(lq   + etalq)   * (WT / 50)^cov_wt_q
+    q2  <- exp(lq2  + etalq2)  * (WT / 50)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^cov_wt_vp2
     vc  <- exp(lvc  + etalvc)
     vp  <- exp(lvp  + etalvp)
 
@@ -241,10 +241,10 @@ Toutain_2025_doxycycline_pig <- function() {
     Cc <- central / vc
 
     # Modality-conditional additive-plus-proportional residual error.
-    propSd <- ROUTE_IV * propSdIv + sFeedField * propSdFeedField +
-      sFeedLab * propSdFeedLab + sWater * propSdWater + sTube * propSdTube
-    addSd <- ROUTE_IV * addSdIv + sFeedField * addSdFeedField +
-      sFeedLab * addSdFeedLab + sWater * addSdWater + sTube * addSdTube
+    propSd <- ROUTE_IV * propSd_iv + sFeedField * propSd_feed_field +
+      sFeedLab * propSd_feed_lab + sWater * propSd_water + sTube * propSd_tube
+    addSd <- ROUTE_IV * addSd_iv + sFeedField * addSd_feed_field +
+      sFeedLab * addSd_feed_lab + sWater * addSd_water + sTube * addSd_tube
     Cc ~ add(addSd) + prop(propSd)
   })
 }

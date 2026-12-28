@@ -91,7 +91,7 @@ entry in each model file. The tables below collect them in one place for review.
 | `lka` | `log(1.84)` 1/h | Warren 2025 Table 1, row `Ka (1/h)` |
 | `lcl` | `log(9.26)` L/h | Warren 2025 Table 1, row `CL/F (l/h)` (psoriasis reference cohort) |
 | `lvc` | `log(118)` L | Warren 2025 Table 1, row `Vc/F (l)` |
-| `e_dis_psoriasis_cl` | `1.09` | Warren 2025 Table 1, row `If other disease or missing`, plus the table footnote "For the clearance (CL/F), we applied the indicated factor and used 10.09 l/h" |
+| `cov_dis_psoriasis_cl` | `1.09` | Warren 2025 Table 1, row `If other disease or missing`, plus the table footnote "For the clearance (CL/F), we applied the indicated factor and used 10.09 l/h" |
 | `lec50` | `log(405)` ng/mL | Warren 2025 Table 2, apremilast IC50 = 881 nM (405 ng/mL) |
 | `limax` | `log(1)` | Warren 2025 Methods: the IC50 was estimated "relative to the maximum response achieved with each drug", so the fitted asymptote is 100% of the achievable inhibition |
 | `lhill` | `log(0.4209)` | Derived, not printed. Warren 2025 Methods states the IC90 was calculated from the fitted hillslope coefficient; the published IC50 / IC90 pair in Table 2 (881 nM, 163 uM) inverts exactly to `hill = ln(9) / ln(IC90 / IC50)` |
@@ -304,8 +304,8 @@ ss |>
 Steady-state NCA over the last dosing interval (Recipe 3), stratified by arm.
 
 ```{r pknca}
+stopifnot(all(is.finite(sim$Cc)))
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, treatment)
 
 # Guarantee a time = 0 row per (id, treatment); pre-dose Cc = 0 for an oral drug.

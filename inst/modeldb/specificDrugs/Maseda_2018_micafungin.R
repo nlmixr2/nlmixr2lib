@@ -214,10 +214,10 @@ Maseda_2018_micafungin <- function() {
     # equation, not estimated quantities -- Table 2 reports no estimate, SD or
     # %CV for either -- so both are encoded as fixed().
     # ------------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Power exponent on (WT/70) for CL (unitless)")
     # Results covariate equation, first term.
-    e_age_cl <- fixed(0.75)
+    cov_age_cl <- fixed(0.75)
     label("Power exponent on (AGE/60) for CL (unitless)")
     # Results covariate equation, second term. Positive, i.e. clearance rises
     # with age as printed; see covariateData$AGE and the vignette Errata.
@@ -265,7 +265,7 @@ Maseda_2018_micafungin <- function() {
     # 1. Individual PK parameters. Clearance carries the joint weight/age power
     #    covariate model from Results; the central volume and the two
     #    distribution rate constants carry no covariate.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 60)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 60)^cov_age_cl
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)

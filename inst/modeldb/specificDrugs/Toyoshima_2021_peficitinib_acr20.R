@@ -28,6 +28,12 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
     dosing = "mg (peficitinib, given to the companion PK model that supplies AUC_PEFICITINIB)",
     concentration = "prob_acr20 (probability of an ACR20 response, 0-1; not a drug concentration)"
   )
+  paper_specific_parameters <- c(
+    "lkeq",
+    "llambda01",
+    "llambda10"
+  )
+
   compartmentData <- list(
     s_noresp = list(
       analyte = "probability of being an ACR20 non-responder",
@@ -120,8 +126,8 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
     lauc50 <- log(693); label("Steady-state AUC24h giving half the maximum effect, EX50 (ng*h/mL)") # Table 4 'EX50 (ng.h/mL)' = 693 (RSE 9.0%); Equation 15
     lhill <- log(2.05); label("Hill coefficient of the AUC sigmoid (unitless)") # Table 4 'Hill coefficient' = 2.05 (RSE 22.4%)
     lkeq <- log(0.120); label("Onset rate constant of the drug effect, Keq (1/week)") # Table 4 'Keq' = 0.120 (RSE 10.6%)
-    e_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50 (unitless)") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
-    e_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin on EX50 (1/10 umol/L)") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
+    cov_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50 (unitless)") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
+    cov_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin on EX50 (1/10 umol/L)") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
 
     # IIV on lambda01, additive on the log-rate scale; Table 4 footnote
     # gives IIV as sqrt(exp(omega^2) - 1) = 239.9%.
@@ -133,8 +139,8 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
   })
   model({
     # Half-maximal AUC with baseline covariates (Equation 15).
-    auc50 <- exp(lauc50) * (SCORE_DAS28CRP / 5.3)^e_das28crp_auc50 *
-      (TBILI / 10)^e_tbili_auc50
+    auc50 <- exp(lauc50) * (SCORE_DAS28CRP / 5.3)^cov_das28crp_auc50 *
+      (TBILI / 10)^cov_tbili_auc50
     emax <- exp(lemax)
     hill <- exp(lhill)
     keq <- exp(lkeq)

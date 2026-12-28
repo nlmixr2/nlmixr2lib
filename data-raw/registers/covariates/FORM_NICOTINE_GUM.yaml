@@ -1,0 +1,19 @@
+names:
+- FORM_NICOTINE_GUM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nicotine dose on this record was given as nicotine chewing gum;
+  0 = any other nicotine product. Per-dose-occasion indicator. Sibling of `FORM_NICOTINE_CC`
+  and `FORM_NICOTINE_NNS` with the same all-zero Tobacco Heating System reference.
+reference_category: 0 (Tobacco Heating System).
+example_models: Marchand_2017_nicotine.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. The only product-type
+  indicator in the set that modifies the absorption *rate* structure as well as its
+  extent, which is why the three indicators are registered separately rather than
+  as a single categorical column. In the founding dataset every gum occasion was the
+  mentholated variant, so `FORM_NICOTINE_MENTHOL` is also 1 on those records and the
+  two menthol effects apply on top of the gum effects; a future dataset with regular-flavour
+  gum would separate them.
+gloss: canonical for the nicotine-gum product indicator
+section: COPD FEV1 meta-analysis columns

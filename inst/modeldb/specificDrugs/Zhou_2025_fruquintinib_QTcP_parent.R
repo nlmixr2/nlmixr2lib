@@ -21,12 +21,12 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     "covariance matrix, with an estimated intercept-slope correlation of",
     "-0.340, rather than the diagonal matrix of the M11 models. The",
     "model is:",
-    "DeltaQTcP = e0 + etae0 + e_on_treatment_e0 * ON_TREATMENT",
+    "DeltaQTcP = e0 + etae0 + cov_on_treatment_e0 * ON_TREATMENT",
     "+ (slope + etaslope) * CP_FRUQUINTINIB_NGML",
     "+ sum_j(e_ntime<j>_e0 * [NTIME == j])",
-    "+ e_qtc_bl_e0 * (QTC_BL - 419.3),",
+    "+ cov_qtc_bl_e0 * (QTC_BL - 419.3),",
     "with additive residual error. The placebo-corrected contrast is",
-    "mean DeltaDeltaQTcP = e_on_treatment_e0 + slope *",
+    "mean DeltaDeltaQTcP = cov_on_treatment_e0 + slope *",
     "CP_FRUQUINTINIB_NGML.",
     "PD-only model: fruquintinib plasma concentration is supplied as a",
     "time-varying covariate (ng/mL); placebo records carry 0. The source",
@@ -118,7 +118,7 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
       notes = paste(
         "Decomposed inside model() into mutually-exclusive binary",
         "indicators nt1 .. nt4 multiplied by the per-timepoint fixed",
-        "effects e_ntime1_e0 .. e_ntime4_e0. NTIME = 0 sets every",
+        "effects cov_ntime1_e0 .. cov_ntime4_e0. NTIME = 0 sets every",
         "indicator to zero and recovers the reference intercept.",
         "Source paper: 'theta_3 is the fixed effect associated with",
         "nominal time (one value estimated nonreference per nominal time",
@@ -132,7 +132,7 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
       source_name = "NTIME / NTime"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose (cycle 1 day 1) baseline population-based corrected QT interval (QTcP), treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 419.3). Set QTC_BL = 419.3 ms for the typical (mean-baseline) subject -- the centered term then collapses to 0.",
+      description = "Subject's pre-dose (cycle 1 day 1) baseline population-based corrected QT interval (QTcP), treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 419.3). Set QTC_BL = 419.3 ms for the typical (mean-baseline) subject -- the centered term then collapses to 0.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -250,22 +250,22 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     # covariatesDataExcluded above.
     # ------------------------------------------------------------------
 
-    e_on_treatment_e0 <- -5.24
+    cov_on_treatment_e0 <- -5.24
     label("Effect of active-treatment arm on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 5 'Treatment' = -5.24 (SE 1.46;
     # RSE 27.9%; 95% CI -8.12, -2.37; P = 0.0004).
 
-    e_ntime1_e0 <- -0.254
+    cov_ntime1_e0 <- -0.254
     label("Effect of the 1 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 5 'NTime=1' = -0.254 (SE 0.851;
     # RSE 335%; 95% CI -1.92, 1.41; P = 0.7655).
 
-    e_ntime2_e0 <- 1.6
+    cov_ntime2_e0 <- 1.6
     label("Effect of the 2 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 5 'NTime=2' = 1.6 (SE 0.846;
     # RSE 52.9%; 95% CI -0.0524, 3.26; P = 0.0584).
 
-    e_ntime3_e0 <- 1.6
+    cov_ntime3_e0 <- 1.6
     label("Effect of the 3 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 5 'NTime=3' = 1.6 (SE 0.846;
     # RSE 52.9%; 95% CI -0.0611, 3.25; P = 0.0598). Printed with the same
@@ -273,12 +273,12 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     # so the two coefficients are separately estimated values that agree
     # to the two significant figures the table prints.
 
-    e_ntime4_e0 <- 0.353
+    cov_ntime4_e0 <- 0.353
     label("Effect of the 4 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 5 'NTime=4' = 0.353 (SE 0.854;
     # RSE 242%; 95% CI -1.32, 2.02; P = 0.6797).
 
-    e_qtc_bl_e0 <- -0.105
+    cov_qtc_bl_e0 <- -0.105
     label("Effect of mean-centered baseline QTcP on the intercept; additive (ms/ms)")
     # Zhou 2025 Supplementary Table 5 'Baseline QTcP' = -0.105
     # (SE 0.0309; RSE 29.4%; 95% CI -0.166, -0.0442; P = 0.0008).
@@ -330,8 +330,8 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     nt3 <- (NTIME == 3)
     nt4 <- (NTIME == 4)
     ntime_effect <-
-      e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 +
-      e_ntime3_e0 * nt3 + e_ntime4_e0 * nt4
+      cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 +
+      cov_ntime3_e0 * nt3 + cov_ntime4_e0 * nt4
 
     # ==================================================================
     # 2. Mean-centered baseline QTcP (reported reference 419.3 ms).
@@ -347,9 +347,9 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     # ==================================================================
     e0_i <-
       e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
+      cov_on_treatment_e0 * ON_TREATMENT +
       ntime_effect +
-      e_qtc_bl_e0 * qtc_bl_centered
+      cov_qtc_bl_e0 * qtc_bl_centered
     slope_i <- slope + etaslope
 
     # ==================================================================

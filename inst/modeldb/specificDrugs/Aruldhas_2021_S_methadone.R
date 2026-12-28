@@ -39,6 +39,11 @@ Aruldhas_2021_S_methadone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclf",
+    "lvf"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "methadone", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "methadone", units = "mg", specimen = "plasma", verified = FALSE),
@@ -295,7 +300,7 @@ Aruldhas_2021_S_methadone <- function() {
   ini({
     # ----- Absorption (Aruldhas 2021 Table 2, S-methadone) -----
     lka              <- log(0.432);          label("Suspension first-order absorption rate constant; canonical Ka, reference formulation (1/h)")  # Aruldhas 2021 Table 2 'Ka susp (h^-1) = 0.432 (22.8)' for S-methadone
-    e_form_tablet_ka <- log(0.257 / 0.432);  label("Log-additive multiplicative shift on Ka for the tablet formulation (unitless)")               # Aruldhas 2021 Table 2 'Ka tablet (h^-1) = 0.257 (42.4)' / 'Ka susp (h^-1) = 0.432' for S-methadone; log(0.257/0.432) = -0.520 reproduces the 41% slower tablet absorption
+    cov_form_tablet_ka <- log(0.257 / 0.432);  label("Log-additive multiplicative shift on Ka for the tablet formulation (unitless)")               # Aruldhas 2021 Table 2 'Ka tablet (h^-1) = 0.257 (42.4)' / 'Ka susp (h^-1) = 0.432' for S-methadone; log(0.257/0.432) = -0.520 reproduces the 41% slower tablet absorption
 
     # ----- Parent S-methadone disposition (Aruldhas 2021 Table 2) -----
     lcl              <- log(13.0);           label("Typical S-methadone total apparent clearance CL at 70 kg, CYP2B6 activity score 1, and heterozygous rs2246709 (L/h)")  # Aruldhas 2021 Table 2 'CL (L*h^-1) = 13.0 (16.7)' for S-methadone
@@ -312,15 +317,15 @@ Aruldhas_2021_S_methadone <- function() {
     lvf              <- fixed(log(1));       label("VF scaling factor between S-methadone V2 and S-EDDP V3; V3 = V2 * VF; 1 due to metabolite unidentifiability (unitless)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
 
     # ----- Allometric exponent (fixed) -----
-    e_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on S-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on S methadone' paragraph 1: fixed to 0.75 to avoid small-cohort bias despite the estimated exponent (0.67)
+    cov_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on S-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on S methadone' paragraph 1: fixed to 0.75 to avoid small-cohort bias despite the estimated exponent (0.67)
 
     # ----- Covariate effects on V2 (linear centered-additive multiplicative form) -----
-    e_snp_orm1_rs17650_vc        <- -0.526;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on S-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = 0.526 (28.4)' with 95% CI (-0.709 to -0.173); the sign of the point estimate is treated as a Table 2 transcription typo (see implementation notes above); we use -0.526 consistent with the negative CI and the paper text
-    e_aag_vc                     <- -0.00192;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on S-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00192 (51.8)' for S-methadone; V2 = V2_typ * (1 - 0.00192 * (AAG - 94.76))
+    cov_snp_orm1_rs17650_vc        <- -0.526;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on S-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = 0.526 (28.4)' with 95% CI (-0.709 to -0.173); the sign of the point estimate is treated as a Table 2 transcription typo (see implementation notes above); we use -0.526 consistent with the negative CI and the paper text
+    cov_aag_vc                     <- -0.00192;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on S-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00192 (51.8)' for S-methadone; V2 = V2_typ * (1 - 0.00192 * (AAG - 94.76))
 
     # ----- Covariate effects on CLF (linear centered-additive multiplicative form) -----
-    e_cyp2b6_clf                 <- 0.636;        label("Linear covariate coefficient of CYP2B6 activity score on S-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.636 (25.2)' for S-methadone; CLF = CLF_typ * (1 + 0.636 * (CYP2B6 - 1))
-    e_snp_cyp3a4_rs2246709_clf   <- 1.68;         label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on S-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 1.68 (57.8)' for S-methadone; CLF = CLF_typ * (1 + 1.68 * (rs2246709 - 1)); can produce negative CLF at n_active = 0 (see implementation notes above)
+    cov_cyp2b6_clf                 <- 0.636;        label("Linear covariate coefficient of CYP2B6 activity score on S-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.636 (25.2)' for S-methadone; CLF = CLF_typ * (1 + 0.636 * (CYP2B6 - 1))
+    cov_snp_cyp3a4_rs2246709_clf   <- 1.68;         label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on S-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 1.68 (57.8)' for S-methadone; CLF = CLF_typ * (1 + 1.68 * (rs2246709 - 1)); can produce negative CLF at n_active = 0 (see implementation notes above)
 
     # ----- Between-subject variability (Aruldhas 2021 Table 2) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).
@@ -340,17 +345,17 @@ Aruldhas_2021_S_methadone <- function() {
     ref_aag <- 94.76   # ug/mL, cohort average per Aruldhas 2021 Results 'Covariate modeling on S methadone' paragraph 3
 
     # ----- Individual parameters -----
-    ka      <- exp(lka + e_form_tablet_ka * FORM_TABLET)
-    cl      <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    ka      <- exp(lka + cov_form_tablet_ka * FORM_TABLET)
+    cl      <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
     vc      <- exp(lvc + etalvc) *
-               (1 + e_snp_orm1_rs17650_vc * (SNP_ORM1_RS17650 - 1)) *
-               (1 + e_aag_vc              * (AAG - ref_aag))
+               (1 + cov_snp_orm1_rs17650_vc * (SNP_ORM1_RS17650 - 1)) *
+               (1 + cov_aag_vc              * (AAG - ref_aag))
     q       <- exp(lq)
     vp      <- exp(lvp + etalvp)
     fdepot  <- exp(lfdepot)
     clf     <- exp(lclf + etalclf) *
-               (1 + e_cyp2b6_clf               * (CYP2B6 - 1)) *
-               (1 + e_snp_cyp3a4_rs2246709_clf * (SNP_CYP3A4_RS2246709 - 1))
+               (1 + cov_cyp2b6_clf               * (CYP2B6 - 1)) *
+               (1 + cov_snp_cyp3a4_rs2246709_clf * (SNP_CYP3A4_RS2246709 - 1))
     cl_eddp <- exp(lcl_eddp + etalcl_eddp)
     vf      <- exp(lvf)
     vc_eddp <- vc * vf

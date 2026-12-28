@@ -115,9 +115,9 @@ SanchezVidaurre_2025_denosumab <- function() {
     label("Apparent volume of distribution V/F in the phase I study (L)") # Table 4, row 'V/F (L)' = 9.00 [0.8% RSE, 95% CI 8.86-9.14]
     lcl <- log(0.143)
     label("Apparent linear clearance CL/F at 70 kg (L/day)") # Table 4, row 'CL/F (L/day)' = 0.143 [2.6% RSE, 95% CI 0.136-0.150]
-    e_wt_cl <- 1.07
+    cov_wt_cl <- 1.07
     label("Power exponent on (WT/70) for CL/F (unitless)") # Table 4, row 'BW~CL' = 1.07 [9.8% RSE, 95% CI 0.864-1.28]
-    e_study_mb09c0119_vc <- -0.534
+    cov_study_mb09c0119_vc <- -0.534
     label("Effect of the phase III study on V/F, log-scale (unitless)") # Table 4, row 'Study~V' = -0.534 [33.7% RSE, 95% CI -0.887 to -0.181]; form and coding unprinted, see covariateData
 
     # Michaelis-Menten arm. Table 4 prints Km in 'ng/mL' and Vm in 'ng/day';
@@ -141,8 +141,8 @@ SanchezVidaurre_2025_denosumab <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + e_study_mb09c0119_vc * STUDY_MB09C0119 + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + cov_study_mb09c0119_vc * STUDY_MB09C0119 + etalvc)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     km <- exp(lkm)
     vmax <- exp(lvmax)
 

@@ -69,16 +69,16 @@ The table below collects them in one place.
 | `lvc`                | `log(3.12)`          | Table 2: Vc = 3.12 L (95% CI 3.03-3.21, RSE 1.44%) |
 | `lq`                 | `log(0.500)`         | Table 2: Q  = 0.500 L/day (95% CI 0.408-0.612, RSE 10.4%) |
 | `lvp`                | `log(3.95)`          | Table 2: Vp = 3.95 L (95% CI 3.52-4.44, RSE 5.93%) |
-| `e_wt_cl`            | `0.713`              | Table 2: body weight effect on CL (95% CI 0.523-0.902) |
-| `e_alb_cl`           | `-1.35`              | Table 2: albumin effect on CL (95% CI -1.67 to -1.02) |
-| `e_lymph_cl`         | `-0.0180`            | Table 2: lymphocyte count effect on CL (95% CI -0.0524 to 0.0164) |
-| `e_age_cl`           | `-0.130`             | Table 2: age effect on CL (95% CI -0.242 to -0.0185) |
-| `e_wt_vc`            | `0.659`              | Table 2: body weight effect on Vc (95% CI 0.540-0.778) |
-| `e_wt_vp`            | `fixed(1.00)`        | Table 2 + Supp Eq S2: body weight effect on Vp = 1 Fixed |
-| `e_wt_q`             | `fixed(0.75)`        | Section 3.2.2 text + Supp Eq S2: `theta_11 for Q (fixed to 0.75)`. Table 2 prints `0.50 Fixed` which contradicts the text and the supplement equation and is treated as a typographical error (see Errata). |
-| `e_liver_gvhd_cl`    | `1.05`               | Table 2: liver GvHD effect on CL (95% CI 0.834-1.26) |
-| `e_skin_gvhd_cl`     | `1.03`               | Table 2: skin GvHD effect on CL (95% CI 0.940-1.12) |
-| `e_intestine_gvhd_cl`| `1.07`               | Table 2: intestine GvHD effect on CL (95% CI 0.870-1.27) |
+| `cov_wt_cl`            | `0.713`              | Table 2: body weight effect on CL (95% CI 0.523-0.902) |
+| `cov_alb_cl`           | `-1.35`              | Table 2: albumin effect on CL (95% CI -1.67 to -1.02) |
+| `cov_lymph_cl`         | `-0.0180`            | Table 2: lymphocyte count effect on CL (95% CI -0.0524 to 0.0164) |
+| `cov_age_cl`           | `-0.130`             | Table 2: age effect on CL (95% CI -0.242 to -0.0185) |
+| `cov_wt_vc`            | `0.659`              | Table 2: body weight effect on Vc (95% CI 0.540-0.778) |
+| `cov_wt_vp`            | `fixed(1.00)`        | Table 2 + Supp Eq S2: body weight effect on Vp = 1 Fixed |
+| `cov_wt_q`             | `fixed(0.75)`        | Section 3.2.2 text + Supp Eq S2: `theta_11 for Q (fixed to 0.75)`. Table 2 prints `0.50 Fixed` which contradicts the text and the supplement equation and is treated as a typographical error (see Errata). |
+| `cov_liver_gvhd_cl`    | `1.05`               | Table 2: liver GvHD effect on CL (95% CI 0.834-1.26) |
+| `cov_skin_gvhd_cl`     | `1.03`               | Table 2: skin GvHD effect on CL (95% CI 0.940-1.12) |
+| `cov_intestine_gvhd_cl`| `1.07`               | Table 2: intestine GvHD effect on CL (95% CI 0.870-1.27) |
 | IIV `omega^2_CL`     | `0.0827`             | Table 3: CV% = 29.4, 95% CI 0.0588-0.107 |
 | IIV `omega^2_Vc`     | `0.0323`             | Table 3: CV% = 18.1, 95% CI 0.0235-0.0411 |
 | IIV `omega^2_Vp`     | `0.179`              | Table 3: CV% = 44.2, 95% CI 0.0920-0.265 |
@@ -298,10 +298,10 @@ get <- function(nm) unname(ini[nm])
 # reference-cohort percentiles).
 forest_cont <- tribble(
   ~covariate,               ~low,   ~ref,   ~high,  ~exponent,
-  "Weight (kg)",            51,     75,     105,    get("e_wt_cl"),
-  "Albumin (g/L)",          31,     40,     46,     get("e_alb_cl"),
-  "Lymphocyte (cells/uL)",  10,     100,    2000,   get("e_lymph_cl"),
-  "Age (years)",            23,     53,     67,     get("e_age_cl")
+  "Weight (kg)",            51,     75,     105,    get("cov_wt_cl"),
+  "Albumin (g/L)",          31,     40,     46,     get("cov_alb_cl"),
+  "Lymphocyte (cells/uL)",  10,     100,    2000,   get("cov_lymph_cl"),
+  "Age (years)",            23,     53,     67,     get("cov_age_cl")
 ) |>
   mutate(
     ratio_low  = (low  / ref)^exponent,
@@ -310,9 +310,9 @@ forest_cont <- tribble(
 
 forest_cat <- tribble(
   ~covariate,                    ~ratio_low, ~ratio_high,
-  "Liver aGvHD (vs none)",       1,           get("e_liver_gvhd_cl"),
-  "Skin aGvHD (vs none)",        1,           get("e_skin_gvhd_cl"),
-  "Intestinal aGvHD (vs none)",  1,           get("e_intestine_gvhd_cl")
+  "Liver aGvHD (vs none)",       1,           get("cov_liver_gvhd_cl"),
+  "Skin aGvHD (vs none)",        1,           get("cov_skin_gvhd_cl"),
+  "Intestinal aGvHD (vs none)",  1,           get("cov_intestine_gvhd_cl")
 )
 
 forest_all <- bind_rows(

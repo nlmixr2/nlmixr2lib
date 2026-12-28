@@ -67,7 +67,7 @@ The same metadata are available programmatically via `mod_am_fn()$population` an
 | `lvc     = log(134)`  (Vc/F, L)          | 134    | Table 3 (RSE 14%; bootstrap 134, 95% CI 101-174) |
 | `lka     = fixed(log(0.54))` (ka, 1/h)   | 0.54 (fixed) | Table 3 'Ka fixed at 0.54'; Methods |
 | `lfdepot = fixed(log(1))` (F1)           | 1 (fixed) | Table 3 'F1 Fixed at 1' |
-| `e_preg_f = -0.33`    (PREG effect on F) | -0.33  | Table 3 theta_PregF1 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05) |
+| `cov_preg_f = -0.33`    (PREG effect on F) | -0.33  | Table 3 theta_PregF1 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05) |
 | `etalfdepot ~ 0.35242` (var, log-scale)  | CV 65% | Table 3 BSV on F1 (RSE 50%; bootstrap 61%, 95% CI 43-77); variance = log(0.65^2 + 1) |
 | `propSd  = 0.51`      (proportional)     | CV 51% | Table 3 sigma_prop,LF (RSE 32%; bootstrap 51%, 95% CI 45-56) |
 | One-compartment LF disposition with first-order absorption | -- | Results 'A one-compartment model with first-order absorption and elimination was retained to depict LF data' |

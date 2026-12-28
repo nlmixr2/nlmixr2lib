@@ -149,13 +149,13 @@ Yao_2025_simnotrelvir_healthy <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability, fasted monotherapy (unitless)") # Table 2: F1 = 1, RSE 0 (reference)
     ltlag <- log(0.223); label("Absorption lag time (h)") # Table 2: ALAG = 0.223 h (RSE 2.0%)
 
-    e_conmed_rtv_cl <- 0.241; label("Multiplicative factor on CL with ritonavir (unitless)") # Table 2: Ritonavir-CL = 0.241 (RSE 20.6%)
-    e_dose_ka_mono <- -0.127; label("Power exponent of DOSE (mg) on Ka, simnotrelvir alone (unitless)") # Table 2: DOSE-Ka (footnote d, simnotrelvir alone) = -0.127 (RSE 25.6%)
-    e_dose_ka_rtv <- -0.138; label("Power exponent of DOSE (mg) on Ka, with ritonavir (unitless)") # Table 2: DOSE-Ka (footnote e, with ritonavir) = -0.138 (RSE 26.4%)
-    e_fed_ka <- 1.49; label("Multiplicative factor on Ka, fed vs fasted (unitless)") # Table 2: FOOD-Ka = 1.49 (RSE 3.7%)
-    e_fed_fdepot <- 1.39; label("Multiplicative factor on F, fed vs fasted (unitless)") # Table 2: FOOD-F1 = 1.39 (RSE 3.0%)
-    e_conmed_rtv_fdepot <- 1.36; label("Multiplicative factor on F, ritonavir given with the dose vs monotherapy (unitless)") # Table 2: Ritonavir-F1 (footnote g) = 1.36 (RSE 24.0%)
-    e_conmed_rtv_pre12h_fdepot <- 1.61; label("Multiplicative factor on F, ritonavir dosed 12 h before vs monotherapy (unitless)") # Table 2: Ritonavir-F1 (footnote h) = 1.61 (RSE 23.2%)
+    cov_conmed_rtv_cl <- 0.241; label("Multiplicative factor on CL with ritonavir (unitless)") # Table 2: Ritonavir-CL = 0.241 (RSE 20.6%)
+    cov_dose_ka_mono <- -0.127; label("Power exponent of DOSE (mg) on Ka, simnotrelvir alone (unitless)") # Table 2: DOSE-Ka (footnote d, simnotrelvir alone) = -0.127 (RSE 25.6%)
+    cov_dose_ka_rtv <- -0.138; label("Power exponent of DOSE (mg) on Ka, with ritonavir (unitless)") # Table 2: DOSE-Ka (footnote e, with ritonavir) = -0.138 (RSE 26.4%)
+    cov_fed_ka <- 1.49; label("Multiplicative factor on Ka, fed vs fasted (unitless)") # Table 2: FOOD-Ka = 1.49 (RSE 3.7%)
+    cov_fed_fdepot <- 1.39; label("Multiplicative factor on F, fed vs fasted (unitless)") # Table 2: FOOD-F1 = 1.39 (RSE 3.0%)
+    cov_conmed_rtv_fdepot <- 1.36; label("Multiplicative factor on F, ritonavir given with the dose vs monotherapy (unitless)") # Table 2: Ritonavir-F1 (footnote g) = 1.36 (RSE 24.0%)
+    cov_conmed_rtv_pre12h_fdepot <- 1.61; label("Multiplicative factor on F, ritonavir dosed 12 h before vs monotherapy (unitless)") # Table 2: Ritonavir-F1 (footnote h) = 1.61 (RSE 23.2%)
 
     etalcl ~ 0.07087 # Table 2: IIV CL 27.1% CV; omega^2 = log(1 + 0.271^2)
     etalvc ~ 0.52408 # Table 2: IIV V2 83.0% CV; omega^2 = log(1 + 0.830^2)
@@ -174,17 +174,17 @@ Yao_2025_simnotrelvir_healthy <- function() {
     oc2 <- (OCC == 2)
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
 
-    e_dose_ka <- e_dose_ka_mono * (1 - CONMED_RTV) + e_dose_ka_rtv * CONMED_RTV
-    ka <- exp(lka + etalka) * DOSE^e_dose_ka * e_fed_ka^FED
-    cl <- exp(lcl + etalcl) * e_conmed_rtv_cl^CONMED_RTV
+    cov_dose_ka <- cov_dose_ka_mono * (1 - CONMED_RTV) + cov_dose_ka_rtv * CONMED_RTV
+    ka <- exp(lka + etalka) * DOSE^cov_dose_ka * cov_fed_ka^FED
+    cl <- exp(lcl + etalcl) * cov_conmed_rtv_cl^CONMED_RTV
     vc <- exp(lvc + etalvc + iov_vc)
     vp <- exp(lvp)
     q <- exp(lq)
     tlag <- exp(ltlag)
     rtv_with <- CONMED_RTV * (1 - CONMED_RTV_PRE12H)
     rtv_pre <- CONMED_RTV * CONMED_RTV_PRE12H
-    fdepot <- exp(lfdepot) * e_fed_fdepot^FED * e_conmed_rtv_fdepot^rtv_with *
-      e_conmed_rtv_pre12h_fdepot^rtv_pre
+    fdepot <- exp(lfdepot) * cov_fed_fdepot^FED * cov_conmed_rtv_fdepot^rtv_with *
+      cov_conmed_rtv_pre12h_fdepot^rtv_pre
 
     kel <- cl / vc
     k12 <- q / vc

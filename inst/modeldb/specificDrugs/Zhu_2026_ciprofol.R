@@ -135,8 +135,8 @@ Zhu_2026_ciprofol <- function() {
 
     # Covariate exponents on clearance (Zhu 2026 Results, 'Population PK
     # model': CL = 1.01 * (WT/66)^0.74 * (Age/72.5)^-0.21).
-    e_wt_cl  <- 0.74;  label("Power exponent of (WT/66 kg) on CL (unitless)")       # Zhu 2026 Table 2: 'WT on CL' = 0.74 (RSE 12.42%)
-    e_age_cl <- -0.21; label("Power exponent of (AGE/72.5 years) on CL (unitless)") # Zhu 2026 Table 2: 'Age on CL' = -0.21 (RSE 8.63%)
+    cov_wt_cl  <- 0.74;  label("Power exponent of (WT/66 kg) on CL (unitless)")       # Zhu 2026 Table 2: 'WT on CL' = 0.74 (RSE 12.42%)
+    cov_age_cl <- -0.21; label("Power exponent of (AGE/72.5 years) on CL (unitless)") # Zhu 2026 Table 2: 'Age on CL' = -0.21 (RSE 8.63%)
 
     # Final PD model estimates (Zhu 2026 Table 3).
     lke0   <- log(1.09);   label("Effect-compartment equilibration rate constant, ke0 (1/min)")           # Zhu 2026 Table 3: Ke0 = 1.09 1/min (RSE 25.20%)
@@ -186,7 +186,7 @@ Zhu_2026_ciprofol <- function() {
     # concentrations and IC50 in ng/mL (1 mg/L = 1000 ng/mL).
     mgL_to_ngmL <- 1000
 
-    cl  <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * (AGE / ref_age)^e_age_cl
+    cl  <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * (AGE / ref_age)^cov_age_cl
     vc  <- exp(lvc + etalvc)
     vp  <- exp(lvp + etalvp)
     vp2 <- exp(lvp2 + etalvp2)

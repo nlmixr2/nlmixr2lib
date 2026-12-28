@@ -56,6 +56,8 @@ Chatterjee_2016_pembrolizumab <- function() {
   # Figure S1A ("only a fraction (f) of total tumor diameter is accessible
   # and/or sensitive to treatment, which permits the remaining portion
   # (1-f) to undergo unimpeded exponential growth").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)
@@ -263,7 +265,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # All values from supplementary Table S6 ("Parameter and uncertainty
     # estimates of the final covariate-containing model of tumor growth").
     # ---------------------------------------------------------------------
-    lkgrowth <- log(0.00114)
+    lkgrow <- log(0.00114)
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)")   # Table S6: k growth = 0.00114 1/day, RSE 22.7%
 
     lkdeath <- log(0.00265)
@@ -289,7 +291,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # of Covariates): P* = theta_x * (COV / median)^theta_y, matching the
     # main-article Methods equation
     #   kdeath = TVkdeath * (AUCss-6weeks / AUCtypical,ss-6weeks)^theta.
-    e_auc_kdeath <- 0.196
+    cov_auc_kdeath <- 0.196
     label("Power exponent of (AUC_PEMBRO / 7079) on kdeath (unitless)")                             # Table S6: AUC ss-6weeks on k death = 0.196, RSE 71.4%; 95% CI -0.0784 to 0.47, P = 0.54 (not significant; retained by the authors for simulation)
 
     # Categorical covariate parameterization (Supplementary Methods, Handling
@@ -300,23 +302,23 @@ Chatterjee_2016_pembrolizumab <- function() {
     # (1 + 1.74) / (1 - 0.377) = 4.40, matching the supplementary text's
     # "median k death was 4.7-fold higher in strongly PD-L1-positive versus
     # PD-L1-negative patients" (a post-hoc EBE median ratio, so approximate).
-    e_pdl1_ge50_kdeath <- 1.74
+    cov_pdl1_ge50_kdeath <- 1.74
     label("Fractional deviation of kdeath for PD-L1 TPS >= 50% vs the TPS 1%-49% reference (unitless)")   # Table S6: PD-L1_1 on k death = 1.74, RSE 33%
 
-    e_pdl1_lt1_kdeath <- -0.377
+    cov_pdl1_lt1_kdeath <- -0.377
     label("Fractional deviation of kdeath for PD-L1 TPS < 1% vs the TPS 1%-49% reference (unitless)")     # Table S6: PD-L1_2 on k death = -0.377, RSE -48.8%
 
-    e_pdl1_missing_kdeath <- 0.268
+    cov_pdl1_missing_kdeath <- 0.268
     label("Fractional deviation of kdeath for unknown PD-L1 status vs the TPS 1%-49% reference (unitless)")  # Table S6: PD-L1_3 on k death = 0.268, RSE 145% (poorly identified; see supplementary text, Final Exposure-Response Model)
 
     # Categorical covariates on the logit-normal f enter ADDITIVELY on the
     # logit scale (Supplementary Methods, Handling of Covariates): for the
     # most frequent category TVlogit(f)* = theta_x, for other categories
     # TVlogit(f)* = theta_x + theta_y. Reference = EGFR wild type.
-    e_egfr_mut_fresp <- -1.81
+    cov_egfr_mut_fresp <- -1.81
     label("Additive deviation on logit(f) for EGFR-mutant vs the EGFR wild-type reference (unitless)")     # Table S6: EGFR_1 on f = -1.81, RSE -28.3%
 
-    e_egfr_missing_fresp <- 1.66
+    cov_egfr_missing_fresp <- 1.66
     label("Additive deviation on logit(f) for unknown EGFR status vs the EGFR wild-type reference (unitless)")  # Table S6: EGFR_2 on f = 1.66, RSE 42.3%
 
     # ---------------------------------------------------------------------
@@ -341,7 +343,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # 0.337 (kdeath,f); the matrix is positive definite (eigenvalues 3.37,
     # 1.04, 0.85). kgrowth and kdeath are log-normal and f is logit-normal
     # per the main-article Methods and Supplementary Methods respectively.
-    etalkgrowth + etalkdeath + etalogitfresp ~ c(1.21,
+    etalkgrow + etalkdeath + etalogitfresp ~ c(1.21,
                                                  -0.33,  1.26,
                                                  -0.814, 0.631, 2.79)
 
@@ -373,22 +375,22 @@ Chatterjee_2016_pembrolizumab <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrowth + etalkgrowth)
+    kgrowth <- exp(lkgrow + etalkgrow)
 
     # kdeath: multiplicative fractional-deviation terms for the three
     # non-reference PD-L1 levels (only one can fire per subject), times the
     # power-form exposure effect normalized to the population-typical
     # AUCss-6weeks of 7079 mg*day/L (main-article Methods).
     kdeath <- exp(lkdeath + etalkdeath) *
-      (1 + e_pdl1_ge50_kdeath    * pdl1_ge50) *
-      (1 + e_pdl1_lt1_kdeath     * pdl1_lt1) *
-      (1 + e_pdl1_missing_kdeath * PDL1_TUM_MISSING) *
-      (AUC_PEMBRO / 7079)^e_auc_kdeath
+      (1 + cov_pdl1_ge50_kdeath    * pdl1_ge50) *
+      (1 + cov_pdl1_lt1_kdeath     * pdl1_lt1) *
+      (1 + cov_pdl1_missing_kdeath * PDL1_TUM_MISSING) *
+      (AUC_PEMBRO / 7079)^cov_auc_kdeath
 
     # f: additive covariate terms and the IIV both act on the logit scale.
     logit_fresp <- logitfresp +
-      e_egfr_mut_fresp     * egfr_mut +
-      e_egfr_missing_fresp * TUM_EGFR_MUT_MISSING +
+      cov_egfr_mut_fresp     * egfr_mut +
+      cov_egfr_missing_fresp * TUM_EGFR_MUT_MISSING +
       etalogitfresp
     fresp <- expit(logit_fresp)
 

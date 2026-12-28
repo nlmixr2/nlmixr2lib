@@ -116,15 +116,15 @@ collects them in one place for review.
 | `lhill` (g) | log(1.39) | Chan 2008 Table 4, "Structural / g" row |
 | `qka` (theta_ka dose exp) | 0.173 | Chan 2008 Table 4, "Structural / q_ka" row |
 | `thetaka1` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
-| `thetaABSEmax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
-| `thetaED50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
-| `e_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |
-| `e_race_asian_vp` | -0.637 | Chan 2008 Table 4, "Structural / V_p Race" row |
-| `e_race_asian_q` | -0.298 | Chan 2008 Table 4, "Structural / CL_ic Race" row |
-| `e_age_q` | 0.349 | Chan 2008 Table 4, "Structural / CL_ic Age" row |
+| `theta_abs_emax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
+| `theta_ed50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
+| `cov_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |
+| `cov_race_asian_vp` | -0.637 | Chan 2008 Table 4, "Structural / V_p Race" row |
+| `cov_race_asian_q` | -0.298 | Chan 2008 Table 4, "Structural / CL_ic Race" row |
+| `cov_age_q` | 0.349 | Chan 2008 Table 4, "Structural / CL_ic Age" row |
 | `absemax` (FIX) | 1 | Chan 2008 Table 4, "Structural / ABSE_max" row (FIX) |
-| `fq` (FIX) | 59.59 | Chan 2008 Table 4, "Structural / FQ (l h-1)" row (FIX) |
-| `clr` (FIX) | 12 | Chan 2008 Methods, "It was assumed that any interacting antiretroviral would have no effect on renal clearance (CL_R) and so a fixed value of 12 l h-1 was used for renal clearance" |
+| `q_liver` (FIX) | 59.59 | Chan 2008 Table 4, "Structural / FQ (l h-1)" row (FIX) |
+| `cl_renal` (FIX) | 12 | Chan 2008 Methods, "It was assumed that any interacting antiretroviral would have no effect on renal clearance (CL_R) and so a fixed value of 12 l h-1 was used for renal clearance" |
 | `pmax_res` | 0.742 | Chan 2008 Table 4, "Residual error / P_max (%)" row |
 | `tmax_res` | 0.950 | Chan 2008 Table 4, "Residual error / T_max (h)" row |
 | `k_res` | 0.403 | Chan 2008 Table 4, "Residual error / K" row |

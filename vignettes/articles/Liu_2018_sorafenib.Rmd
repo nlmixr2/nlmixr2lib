@@ -67,7 +67,7 @@ fraction, the N-oxide metabolite and the FLT3 / ERK exposure-response models.
 | `lfu` (fu) | log(0.0181) | Table 2 (1.81%) |
 | `lcl_noxsora` (CLm) | log(116) L/h | Table 2 |
 | `lvc_noxsora` (V7) | log(89.8) L | Table 2 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods, CL / CLm / V / V7 equations (reference 80 kg) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods, CL / CLm / V / V7 equations (reference 80 kg) |
 | `pot_noxsora` | 14.59 (fixed) | Methods, Cadjusted equation (in vitro FLT3-ITD potency) |
 | `lic50_flt3`, `imax_flt3` | log(69.3) ng/mL, 1 (fixed) | Table 2; Results ('Imax ... fixed to 100%') |
 | `lic50_erk`, `imax_erk` | log(85.7) ng/mL, 0.84 | Table 2 |

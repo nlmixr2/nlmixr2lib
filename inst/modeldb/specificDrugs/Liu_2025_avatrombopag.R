@@ -274,9 +274,9 @@ Liu_2025_avatrombopag <- function() {
     # heterozygote / 1 homozygote, i.e. ABCB1 = 1 - ABCB1_C1236T_HET.
     # Resulting Fa by stratum: fasting TC 1.000, fed TC 0.9347,
     # fasting non-TC 0.7280, fed non-TC 0.8397.
-    e_fed_highfat_fdepot  <- -0.0653; label("COV1: linear effect of the high-fat fed state on Fa in ABCB1 (C1236T) TC heterozygotes (fraction)")            # Table 3 'COV1 * -0.0653' (RSE 111%; bootstrap median -0.0702 [-0.3069-0.2698])
-    e_abcb1hom_fdepot     <- -0.272;  label("COV2: linear effect of ABCB1 (C1236T) homozygosity (CC or TT) on Fa under fasting (fraction)")                 # Table 3 'COV2 * -0.272' (RSE 15%; bootstrap median -0.28 [-0.47-0.01])
-    e_fed_abcb1hom_fdepot <-  0.177;  label("COV3: linear food-by-genotype interaction on Fa; high-fat fed x ABCB1 (C1236T) homozygous (fraction)")         # Table 3 'COV3 * 0.177' (RSE 56%; bootstrap median 0.186 [-0.216-0.431])
+    cov_fed_highfat_fdepot  <- -0.0653; label("COV1: linear effect of the high-fat fed state on Fa in ABCB1 (C1236T) TC heterozygotes (fraction)")            # Table 3 'COV1 * -0.0653' (RSE 111%; bootstrap median -0.0702 [-0.3069-0.2698])
+    cov_abcb1hom_fdepot     <- -0.272;  label("COV2: linear effect of ABCB1 (C1236T) homozygosity (CC or TT) on Fa under fasting (fraction)")                 # Table 3 'COV2 * -0.272' (RSE 15%; bootstrap median -0.28 [-0.47-0.01])
+    cov_fed_abcb1hom_fdepot <-  0.177;  label("COV3: linear food-by-genotype interaction on Fa; high-fat fed x ABCB1 (C1236T) homozygous (fraction)")         # Table 3 'COV3 * 0.177' (RSE 56%; bootstrap median 0.186 [-0.216-0.431])
 
     # ---- Between-subject variability (Liu 2025 Table 3, 'Between-subject variability') ----
     # Reported on the variance scale for an exponential IIV model
@@ -322,9 +322,9 @@ Liu_2025_avatrombopag <- function() {
     # heterozygote. The canonical column ABCB1_C1236T_HET has the opposite
     # orientation (1 = TC heterozygote), hence the (1 - ...) complement.
     fdepot <- exp(lfdepot) *
-      (1 + e_fed_highfat_fdepot  * FED_HIGHFAT +
-           e_abcb1hom_fdepot     * (1 - ABCB1_C1236T_HET) +
-           e_fed_abcb1hom_fdepot * FED_HIGHFAT * (1 - ABCB1_C1236T_HET))
+      (1 + cov_fed_highfat_fdepot  * FED_HIGHFAT +
+           cov_abcb1hom_fdepot     * (1 - ABCB1_C1236T_HET) +
+           cov_fed_abcb1hom_fdepot * FED_HIGHFAT * (1 - ABCB1_C1236T_HET))
 
     # 3. Micro-constants. ktr = n_transit / MTT for the nine-compartment
     #    chain (dose -> depot -> transit1 .. transit9 is nine ktr steps).

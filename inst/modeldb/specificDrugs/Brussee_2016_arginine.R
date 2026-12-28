@@ -44,8 +44,8 @@ Brussee_2016_arginine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Allometric scaling on CL (estimated exponent e_wt_cl = 2.47) and V1",
-        "(estimated exponent e_wt_vc = 0.757), normalised to the reference",
+        "Allometric scaling on CL (estimated exponent cov_wt_cl = 2.47) and V1",
+        "(estimated exponent cov_wt_vc = 0.757), normalised to the reference",
         "weight of 60 kg. Reference weight is the standardising centring value",
         "used in the paper's equations for CL_i and V1_i (Brussee 2016 Table 2",
         "footnotes a and b, in the Yeo 2008 lineage). Median observed WT in the",
@@ -59,7 +59,7 @@ Brussee_2016_arginine <- function() {
       type = "binary",
       reference_category = "0 (non-Papuan; in the Brussee 2016 cohort, mainland-Indonesian transmigrants)",
       notes = paste(
-        "Multiplicative effect on CL: CL_i = CL * (WT/60)^e_wt_cl * f^RACE_PAPUAN",
+        "Multiplicative effect on CL: CL_i = CL * (WT/60)^cov_wt_cl * f^RACE_PAPUAN",
         "with f = 1.9 (Brussee 2016 Table 2). Source paper's binary covariate is",
         "named 'Papuan' (1 = indigenous Melanesian Papuan, 0 = non-Papuan).",
         "Cohort was 86% Papuan (63 of 73 subjects); the non-Papuan reference",
@@ -112,8 +112,8 @@ Brussee_2016_arginine <- function() {
     # =====================================================================
     # PK MODEL (exogenous L-arginine)
     # Two-compartment IV model. Reference values are Brussee 2016 Table 2
-    # point estimates. Allometric exponents on CL (e_wt_cl, paper's k1) and V1
-    # (e_wt_vc, paper's k2) were estimated, not fixed (no FIX flag in Table 2).
+    # point estimates. Allometric exponents on CL (cov_wt_cl, paper's k1) and V1
+    # (cov_wt_vc, paper's k2) were estimated, not fixed (no FIX flag in Table 2).
     # Papuan-vs-non-Papuan multiplicative factor f on CL was estimated.
     # =====================================================================
     lcl     <- log(30.3)     ; label("L-arginine clearance (L/h)")                                        # Brussee 2016 Table 2 (CL = 30.3, RSE 15.4%)
@@ -122,14 +122,14 @@ Brussee_2016_arginine <- function() {
     lq      <- log(22)       ; label("L-arginine inter-compartmental clearance (L/h)")                    # Brussee 2016 Table 2 (Q = 22, RSE 18.6%)
 
     # Allometric WT scaling (estimated, not fixed at 0.75 / 1)
-    e_wt_cl <- 2.47          ; label("Allometric exponent of body weight on CL (unitless)")               # Brussee 2016 Table 2 (k1 = 2.47, RSE 21.9%)
-    e_wt_vc <- 0.757         ; label("Allometric exponent of body weight on V1 (unitless)")               # Brussee 2016 Table 2 (k2 = 0.757, RSE 70.4%)
+    cov_wt_cl <- 2.47          ; label("Allometric exponent of body weight on CL (unitless)")               # Brussee 2016 Table 2 (k1 = 2.47, RSE 21.9%)
+    cov_wt_vc <- 0.757         ; label("Allometric exponent of body weight on V1 (unitless)")               # Brussee 2016 Table 2 (k2 = 0.757, RSE 70.4%)
 
     # Papuan ethnicity effect on CL: multiplicative factor applied as
-    # e_papuan_cl^RACE_PAPUAN (same form as Goel 2016 sonidegib, Wang 2017
+    # cov_papuan_cl^RACE_PAPUAN (same form as Goel 2016 sonidegib, Wang 2017
     # benralizumab, Lu 2019 polatuzumab Asian effects). Paper's covariate is
     # named 'Papuan' (1 = Papuan, 0 = non-Papuan).
-    e_papuan_cl <- 1.9       ; label("Multiplicative Papuan-vs-non-Papuan CL ratio (unitless)")           # Brussee 2016 Table 2 (f = 1.9, RSE 16.9%)
+    cov_papuan_cl <- 1.9       ; label("Multiplicative Papuan-vs-non-Papuan CL ratio (unitless)")           # Brussee 2016 Table 2 (f = 1.9, RSE 16.9%)
 
     # =====================================================================
     # ENDOGENOUS L-ARGININE BASELINE (paper Eq. 1)
@@ -190,9 +190,9 @@ Brussee_2016_arginine <- function() {
     # ===== Individual PK parameters =====
     # WT scaling normalised to the paper's 60 kg reference. Papuan effect is a
     # multiplicative factor f = 1.9, applied to CL via the same f^RACE_PAPUAN
-    # form used in Goel 2016 sonidegib (e_race_japanese_cl^RACE_JAPANESE).
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl * e_papuan_cl^RACE_PAPUAN
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    # form used in Goel 2016 sonidegib (cov_race_japanese_cl^RACE_JAPANESE).
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl * cov_papuan_cl^RACE_PAPUAN
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

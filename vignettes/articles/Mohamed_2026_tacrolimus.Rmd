@@ -89,13 +89,13 @@ per-parameter origin is also recorded next to each `ini()` entry in
 | Proportional residual error | $C(1 + \varepsilon)$ | Eq. 6 |
 | `lcl` | log(6.9101) L/h | `$THETA` T1; Table III 6.91 |
 | `logitfdepot` | 0.59240 (F = 0.644) | `$THETA` T2; Table III 0.644 |
-| `e_cyp3a5_expr_cl` | 0.57532 | `$THETA` 3; Table III 0.575 |
-| `e_conmed_voriconazole_cl` | -0.20317 | `$THETA` 4; Table III -0.203 |
-| `e_renalimp_cl` | -0.16902 | `$THETA` 5; Table III -0.169 |
-| `e_conmed_steroid_fdepot` | -0.44743 | `$THETA` 6; Table III -0.447 |
-| `e_conmed_laxative_fdepot` | 0.52704 | `$THETA` 7; Table III 0.527 |
-| `e_gut_*_clr_cl` (3 species) | 0.020259, 0.011339, -0.034464 | `$THETA` T8-T10; Table III |
-| `e_gut_*_clr_fdepot` (10 species) | 0.11965 ... -0.072378 | `$THETA` T11-T20; Table III |
+| `cov_cyp3a5_expr_cl` | 0.57532 | `$THETA` 3; Table III 0.575 |
+| `cov_conmed_voriconazole_cl` | -0.20317 | `$THETA` 4; Table III -0.203 |
+| `cov_renalimp_cl` | -0.16902 | `$THETA` 5; Table III -0.169 |
+| `cov_conmed_steroid_fdepot` | -0.44743 | `$THETA` 6; Table III -0.447 |
+| `cov_conmed_laxative_fdepot` | 0.52704 | `$THETA` 7; Table III 0.527 |
+| `cov_gut_*_clr_cl` (3 species) | 0.020259, 0.011339, -0.034464 | `$THETA` T8-T10; Table III |
+| `cov_gut_*_clr_fdepot` (10 species) | 0.11965 ... -0.072378 | `$THETA` T11-T20; Table III |
 | CLR centring medians | -0.7839, -1.4625, -1.6278, -0.6759, -1.7002, -1.4625, -0.3043, -1.5057, -1.7002, -1.3441 | Control stream `$PRED` |
 | `etalcl` | 0.026110 | `$OMEGA`; Table III 0.0261 |
 | `etalogitfdepot` | 0.20796 | `$OMEGA`; Table III 0.208 |

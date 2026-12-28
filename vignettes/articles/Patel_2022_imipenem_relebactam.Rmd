@@ -82,12 +82,12 @@ str(rxode2::modelExtract(imi, "population"), max.level = 1)
 | `lvc` | log(11.39 L) | log(11.21 L) | Table 3 footnote c (table body 11.4 / 11.2) |
 | `lvp` | log(7.79 L) | log(6.15 L) | Table 3 footnote c |
 | `lq` | log(23.07 L/h) | log(10.93 L/h) | Table 3 footnote c (table body 23.1 / 10.9) |
-| `e_crcl_cl` | 0.48 | 0.75 | Table 3, "Covariates on CL / CrCl (power)" |
-| `e_wt_cl` | 0.29 | not in model | Table 3 (relebactam `NA`); control stream `TVCL_RL = THETA(5)` |
-| `e_habp_vabp_cl` | -0.38 | -0.43 | Table 3, "Covariates on CL / Pneumonia" |
-| `e_wt_vc` | 1.03 | 0.65 | Table 3, "Covariates on V1 / WT (power)" |
-| `e_habp_vabp_vc` | -0.39 | -0.29 | Table 3, "Covariates on V1 / Pneumonia" |
-| `e_mech_vent_vc` | +0.23 | +0.36 | Table 3, "Covariates on V1 / Ventilation"; control stream `THETA(16)`, `THETA(15)` |
+| `cov_crcl_cl` | 0.48 | 0.75 | Table 3, "Covariates on CL / CrCl (power)" |
+| `cov_wt_cl` | 0.29 | not in model | Table 3 (relebactam `NA`); control stream `TVCL_RL = THETA(5)` |
+| `cov_habp_vabp_cl` | -0.38 | -0.43 | Table 3, "Covariates on CL / Pneumonia" |
+| `cov_wt_vc` | 1.03 | 0.65 | Table 3, "Covariates on V1 / WT (power)" |
+| `cov_habp_vabp_vc` | -0.39 | -0.29 | Table 3, "Covariates on V1 / Pneumonia" |
+| `cov_mech_vent_vc` | +0.23 | +0.36 | Table 3, "Covariates on V1 / Ventilation"; control stream `THETA(16)`, `THETA(15)` |
 | CrCl / WT centring | 105.5 mL/min / 75 kg | same | Table 3 footnote c; control stream `(CRCL/105.5)`, `(WT/75)` |
 | Pneumonia reference | healthy + cIAI + cUTI | same | Table 3 footnote f; control stream `INFC2` 0/1/2 vs 3 |
 | Ventilation reference | nonventilated pneumonia | same | Table 3 footnote g; control stream `VENT2` |
@@ -175,14 +175,14 @@ print(round(theta_rel, 5))
 
 ```{r params_gate}
 need_imi <- c(
-  "lcl", "lvc", "lvp", "lq", "e_crcl_cl", "e_wt_cl", "e_habp_vabp_cl",
-  "e_wt_vc", "e_habp_vabp_vc", "e_mech_vent_vc", "propSd"
+  "lcl", "lvc", "lvp", "lq", "cov_crcl_cl", "cov_wt_cl", "cov_habp_vabp_cl",
+  "cov_wt_vc", "cov_habp_vabp_vc", "cov_mech_vent_vc", "propSd"
 )
-need_rel <- setdiff(need_imi, "e_wt_cl")
+need_rel <- setdiff(need_imi, "cov_wt_cl")
 stopifnot(
   all(need_imi %in% names(theta_imi)),
   all(need_rel %in% names(theta_rel)),
-  !("e_wt_cl" %in% names(theta_rel))
+  !("cov_wt_cl" %in% names(theta_rel))
 )
 stopifnot(
   abs(exp(theta_imi[["lcl"]]) - 12.68) < 5e-3,

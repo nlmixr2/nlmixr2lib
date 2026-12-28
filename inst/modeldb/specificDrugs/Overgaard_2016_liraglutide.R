@@ -30,7 +30,7 @@ Overgaard_2016_liraglutide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the paper's reference category",
-      notes = "Overgaard 2016 Table S1 reports the log-scale coefficient Cov.male = +0.27 (E_male = exp(0.27) = 1.310). Implemented as exp(e_male_cl * (1 - SEXF)) so SEXF = 1 (female) evaluates to 1.00 (reference) and SEXF = 0 (male) evaluates to 1.310, matching the paper's female reference. Cov.male sign inverts when the source column is SEXM: keep the canonical SEXF encoding and let the model do the inversion.",
+      notes = "Overgaard 2016 Table S1 reports the log-scale coefficient Cov.male = +0.27 (E_male = exp(0.27) = 1.310). Implemented as exp(cov_male_cl * (1 - SEXF)) so SEXF = 1 (female) evaluates to 1.00 (reference) and SEXF = 0 (male) evaluates to 1.310, matching the paper's female reference. Cov.male sign inverts when the source column is SEXM: keep the canonical SEXF encoding and let the model do the inversion.",
       source_name = "SEXM"
     ),
     AGE_GE70 = list(
@@ -120,16 +120,16 @@ Overgaard_2016_liraglutide <- function() {
     lcl <- log(0.86); label("Apparent clearance for the reference subject (L/h)") # Overgaard 2016 Online Resource Table S1 (RSE 2 %, 95 % CI 0.83-0.90). Reference: female, 100 kg, White, non-Hispanic, non-diabetic, < 70 y, on 3.0 mg once daily.
     lvc <- log(24.60); label("Apparent central volume of distribution (L)") # Overgaard 2016 Online Resource Table S1 (RSE 9 %, 95 % CI 20.3-28.8).
 
-    e_wt_cl <- 0.68; label("Body weight power exponent on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. weight" (RSE 5 %, 95 % CI 0.61-0.75); applied as (WT/100)^e_wt_cl.
-    e_male_cl <- 0.27; label("Log-scale male sex effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. male" (RSE 6 %, 95 % CI 0.24-0.30); applied as exp(e_male_cl * (1 - SEXF)); E_male = exp(0.27) = 1.310.
-    e_age_ge70_cl <- -0.10; label("Log-scale age >=70 y effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. age >=70 years" (RSE 45 %, 95 % CI -0.18 to -0.01); E_age_ge70 = exp(-0.10) = 0.905.
-    e_race_black_cl <- -0.09; label("Log-scale race-Black effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Black" (RSE 26 %, 95 % CI -0.13 to -0.04); E_black = exp(-0.09) = 0.914.
-    e_race_asian_cl <- -0.001; label("Log-scale race-Asian effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Asian" (RSE 913 %, 95 % CI -0.09 to 0.08); E_asian = exp(-0.001) approximately 0.999 (paper's own analysis finds this effect not pharmacokinetically relevant).
-    e_race_other_cl <- -0.08; label("Log-scale race-Other effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Other" (RSE 57 %, 95 % CI -0.17 to -0.01); E_other = exp(-0.08) = 0.923.
-    e_race_hispanic_cl <- 0.08; label("Log-scale ethnicity-Hispanic effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Hispanic" (RSE 26 %, 95 % CI 0.04-0.12); E_hispanic = exp(0.08) = 1.083.
-    e_dis_prediab_cl <- 0.00; label("Log-scale prediabetes effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. prediabetes" (RSE 904 %, 95 % CI -0.05 to 0.06); effectively no effect.
-    e_dis_diab_cl <- 0.18; label("Log-scale T2DM effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. diabetes" (RSE 14 %, 95 % CI 0.13-0.23); E_diab = exp(0.18) = 1.197. Confounded with Trial 2 per Sect. 3.3.5.
-    e_dose_1p8mg_cl <- 0.02; label("Log-scale 1.8 mg dose effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. 1.8 mg" (RSE 119 %, 95 % CI -0.03 to 0.08); confirms dose proportionality across the 1.8-3.0 mg range.
+    cov_wt_cl <- 0.68; label("Body weight power exponent on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. weight" (RSE 5 %, 95 % CI 0.61-0.75); applied as (WT/100)^cov_wt_cl.
+    cov_male_cl <- 0.27; label("Log-scale male sex effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. male" (RSE 6 %, 95 % CI 0.24-0.30); applied as exp(cov_male_cl * (1 - SEXF)); E_male = exp(0.27) = 1.310.
+    cov_age_ge70_cl <- -0.10; label("Log-scale age >=70 y effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. age >=70 years" (RSE 45 %, 95 % CI -0.18 to -0.01); E_age_ge70 = exp(-0.10) = 0.905.
+    cov_race_black_cl <- -0.09; label("Log-scale race-Black effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Black" (RSE 26 %, 95 % CI -0.13 to -0.04); E_black = exp(-0.09) = 0.914.
+    cov_race_asian_cl <- -0.001; label("Log-scale race-Asian effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Asian" (RSE 913 %, 95 % CI -0.09 to 0.08); E_asian = exp(-0.001) approximately 0.999 (paper's own analysis finds this effect not pharmacokinetically relevant).
+    cov_race_other_cl <- -0.08; label("Log-scale race-Other effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Other" (RSE 57 %, 95 % CI -0.17 to -0.01); E_other = exp(-0.08) = 0.923.
+    cov_race_hispanic_cl <- 0.08; label("Log-scale ethnicity-Hispanic effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. Hispanic" (RSE 26 %, 95 % CI 0.04-0.12); E_hispanic = exp(0.08) = 1.083.
+    cov_dis_prediab_cl <- 0.00; label("Log-scale prediabetes effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. prediabetes" (RSE 904 %, 95 % CI -0.05 to 0.06); effectively no effect.
+    cov_dis_diab_cl <- 0.18; label("Log-scale T2DM effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. diabetes" (RSE 14 %, 95 % CI 0.13-0.23); E_diab = exp(0.18) = 1.197. Confounded with Trial 2 per Sect. 3.3.5.
+    cov_dose_1p8mg_cl <- 0.02; label("Log-scale 1.8 mg dose effect on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. 1.8 mg" (RSE 119 %, 95 % CI -0.03 to 0.08); confirms dose proportionality across the 1.8-3.0 mg range.
 
     # IIV reported as %CV on the log-normal random effect; convert with omega^2 = log(1 + CV^2).
     etalcl ~ log(1 + 0.247^2) # Overgaard 2016 Online Resource Table S1: IIV-CL/F = 24.70 %CV (shrinkage 23.9 %).
@@ -138,17 +138,17 @@ Overgaard_2016_liraglutide <- function() {
   })
   model({
     ka <- exp(lka)
-    cl_wt <- (WT / 100)^e_wt_cl # Overgaard 2016 Table S1: power effect on CL/F, reference 100 kg per Methods Sect. 2.2.
+    cl_wt <- (WT / 100)^cov_wt_cl # Overgaard 2016 Table S1: power effect on CL/F, reference 100 kg per Methods Sect. 2.2.
     cl_covs <- exp(
-      e_male_cl       * (1 - SEXF) +   # SEXF = 1 (female) is the reference; (1 - SEXF) is the male indicator
-      e_age_ge70_cl   * AGE_GE70 +
-      e_race_black_cl * RACE_BLACK +
-      e_race_asian_cl * RACE_ASIAN +
-      e_race_other_cl * RACE_OTHER +
-      e_race_hispanic_cl * RACE_HISPANIC +
-      e_dis_prediab_cl * DIS_PREDIAB +
-      e_dis_diab_cl    * DIS_DIAB +
-      e_dose_1p8mg_cl  * DOSE_1P8MG
+      cov_male_cl       * (1 - SEXF) +   # SEXF = 1 (female) is the reference; (1 - SEXF) is the male indicator
+      cov_age_ge70_cl   * AGE_GE70 +
+      cov_race_black_cl * RACE_BLACK +
+      cov_race_asian_cl * RACE_ASIAN +
+      cov_race_other_cl * RACE_OTHER +
+      cov_race_hispanic_cl * RACE_HISPANIC +
+      cov_dis_prediab_cl * DIS_PREDIAB +
+      cov_dis_diab_cl    * DIS_DIAB +
+      cov_dose_1p8mg_cl  * DOSE_1P8MG
     ) # Overgaard 2016 Methods Sect. 2.2 CL/F equation: CL/F_i = TVCL * E_weight * E_dose * E_sex * E_age * E_ethnicity * E_disease_status * exp(eta_i). Race (E_race) is treated in the printed equation as part of the covariate list but not spelled out as a factor -- restored here from Table S1 which lists Cov. Black / Cov. Asian / Cov. Other as separate log-scale coefficients.
     cl <- exp(lcl + etalcl) * cl_wt * cl_covs
     vc <- exp(lvc + etalvc)

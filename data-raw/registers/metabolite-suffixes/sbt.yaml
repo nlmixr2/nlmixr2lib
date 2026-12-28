@@ -1,0 +1,23 @@
+names:
+- sbt
+role: Sulbactam (beta-lactamase-inhibitor beta-lactam) sibling-drug suffix, used when
+  sulbactam is co-modelled with a partner beta-lactam or beta-lactamase inhibitor
+  and is not the unsuffixed parent. Drives `central_sbt` / `peripheral1_sbt` compartments,
+  `lcl_sbt` / `lvc_sbt` / `lq_sbt` / `lvp_sbt` PK parameters, `f_renal_sbt` and the
+  `cov_<cov>_<param>_sbt` covariate-effect forms, and the `propSd_sbt` / `addSd_sbt`
+  residuals on the `Cc_sbt` sulbactam plasma concentration.
+source_aliases:
+- alias: SUL
+  note: '`SUL` -- abbreviation used in `Cammarata_2024_sulbactam_durlobactam.R` (supplement
+    Abbreviations Listing).'
+  from: bullet
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- Soto_2014_ampicillin_sulbactam.R
+notes: '`Soto_2014_ampicillin_sulbactam.R` had been using this suffix since its own
+  extraction without a register entry, so registering it also clears that model''s
+  pre-existing `central_sbt` / `peripheral1_sbt` / `propSd_sbt` convention warnings.
+  Sulbactam is a sibling drug, not a metabolite: in both source papers the two analytes
+  are dosed as a fixed-ratio combination and fitted simultaneously without interconversion.'
+gloss: canonical sulbactam sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

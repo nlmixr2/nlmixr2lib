@@ -81,8 +81,8 @@ Scholl_2018_egcg <- function() {
 
     # Covariate effects -- Table 3 EGCG rows; implementation from the S6 File
     # EGCG $PK block.
-    e_snp_slco1b1_rs4149056_cl <- -0.152; label("Fractional change in CL/F per SLCO1B1 rs4149056 C allele (unitless)") # Table 3 OATP1B1_rs4149056 = -0.152; S6 File CL = THETA(2)*(1+OATP41EFF*OATP41T)
-    e_snp_abcc2_rs717620_cc_fdepot <- 0.740; label("F1 multiplier for ABCC2 rs717620 C/C wild-type carriers (unitless)") # Table 3 MRP2_rs717620_EGCG = 0.740; S6 File IF (MRP71T.EQ.0) MRP71EFF=THETA(10)
+    cov_snp_slco1b1_rs4149056_cl <- -0.152; label("Fractional change in CL/F per SLCO1B1 rs4149056 C allele (unitless)") # Table 3 OATP1B1_rs4149056 = -0.152; S6 File CL = THETA(2)*(1+OATP41EFF*OATP41T)
+    cov_snp_abcc2_rs717620_cc_fdepot <- 0.740; label("F1 multiplier for ABCC2 rs717620 C/C wild-type carriers (unitless)") # Table 3 MRP2_rs717620_EGCG = 0.740; S6 File IF (MRP71T.EQ.0) MRP71EFF=THETA(10)
 
     # IIV -- Table 3 EGCG IIV rows (%CV). Encoded as omega^2 = (CV/100)^2,
     # the convention the paper states (Methods: the exponential-model omega
@@ -107,13 +107,13 @@ Scholl_2018_egcg <- function() {
     mrp71_cc <- 1 - SNP_ABCC2_RS717620_HET - SNP_ABCC2_RS717620_HOM
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + e_snp_slco1b1_rs4149056_cl * oatp41t)
+    cl <- exp(lcl + etalcl) * (1 + cov_snp_slco1b1_rs4149056_cl * oatp41t)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
     d1 <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * e_snp_abcc2_rs717620_cc_fdepot^mrp71_cc
+    fdepot <- exp(lfdepot + etalfdepot) * cov_snp_abcc2_rs717620_cc_fdepot^mrp71_cc
 
     kel <- cl / vc
     k12 <- q / vc

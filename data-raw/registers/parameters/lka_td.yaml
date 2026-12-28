@@ -1,0 +1,23 @@
+names:
+- lka_td
+- ka_td
+type: log-transformed-pk
+role: First-order absorption rate constant (1 / time) out of the canonical transdermal
+  depot `depot_td` into the `skin` compartment. A site-resolved member of the constant-`ka`
+  shape, named by the compartment it drains in the way `lka_gluteal` / `lka_thigh`
+  drain `depot_im_gluteal` / `depot_im_thigh` and `lka_brain` drains `depot_brain`;
+  the bare form `ka_td` is used inside `model()`.
+source_aliases:
+- alias: ka_skin
+  note: '`ka_skin` -- the symbol in the authors'' deposited mrgsolve code (Wieland
+    2026), the rate out of the stratum-corneum depot into the skin tissue compartment.'
+  from: bullet
+example_models: Wieland_2026_acetamiprid_pbpk.R
+notes: 'Distinct from `lka`, the systemic (gut-to-blood) oral absorption rate, which
+  a model with both routes carries alongside it. Ratification was required because
+  the `lka_<qualifier>` family is deliberately not self-extending (see the stratified-suffix
+  note above). Ratified by the maintainers 2026-12-24 (PMC13453981, sidecar q2 option
+  A): `td` is the compartment register''s own ratified token (`depot_td`), not a new
+  abbreviation.'
+gloss: canonical log-transformed transdermal absorption rate constant
+section: Log-transformed structural PK parameters

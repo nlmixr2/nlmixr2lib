@@ -95,8 +95,8 @@ Li_2021_voriconazole <- function() {
     lcl_noxvori <- log(4.65); label("Voriconazole N-oxide clearance CL2 (L/h)") # Li 2021 Table 2 'CL2 (L/h) 4.65'
 
     # CYP2C19 phenotype on Vmax: Vmax = 18.80 * exp(theta_CYP2C19), theta_NM = 0 FIX
-    e_cyp2c19_im_vmax <- -0.31; label("CYP2C19 IM effect on Vmax, exponential (unitless)") # Li 2021 Table 2 'theta IM -0.31' and footnote a
-    e_cyp2c19_pm_vmax <- -0.61; label("CYP2C19 PM effect on Vmax, exponential (unitless)") # Li 2021 Table 2 'theta PM -0.61' and footnote a
+    cov_cyp2c19_im_vmax <- -0.31; label("CYP2C19 IM effect on Vmax, exponential (unitless)") # Li 2021 Table 2 'theta IM -0.31' and footnote a
+    cov_cyp2c19_pm_vmax <- -0.61; label("CYP2C19 PM effect on Vmax, exponential (unitless)") # Li 2021 Table 2 'theta PM -0.61' and footnote a
 
     # IIV: Table 2 omega (%) = 100 * SD of eta; variances = (omega / 100)^2
     etalvc ~ 5.79702 # Li 2021 Table 2 'omega V1 (%) 240.77' -> 2.4077^2
@@ -119,7 +119,7 @@ Li_2021_voriconazole <- function() {
     fdepot <- exp(lfdepot)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl)
-    vmax <- exp(lvmax + e_cyp2c19_im_vmax * CYP2C19_IM + e_cyp2c19_pm_vmax * CYP2C19_PM + etalvmax)
+    vmax <- exp(lvmax + cov_cyp2c19_im_vmax * CYP2C19_IM + cov_cyp2c19_pm_vmax * CYP2C19_PM + etalvmax)
     km <- exp(lkm)
     ic50 <- exp(lic50)
     vc_noxvori <- exp(lvc_noxvori)

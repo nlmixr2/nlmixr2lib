@@ -52,7 +52,7 @@ Yang_2013_losmapimod <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; Yang 2013 Table 3 footnote c 'Sex = male as reference').",
-      notes = "Log-linear effect on CL/F: log(CL/F_female) - log(CL/F_male) = -0.238 (Yang 2013 Table 3). Encoded via lcl + e_sex_cl * SEXF so that SEXF = 0 recovers exp(3.44) = 31.19 L/h for males and SEXF = 1 recovers exp(3.44 - 0.238) = 24.60 L/h for females (paper reports 31.2 L/h for males and 24.6 L/h for females in Section 3). Sex was tested but not retained on V1, Q, V2, XKA1, or XKA2. Time-fixed at baseline.",
+      notes = "Log-linear effect on CL/F: log(CL/F_female) - log(CL/F_male) = -0.238 (Yang 2013 Table 3). Encoded via lcl + cov_sex_cl * SEXF so that SEXF = 0 recovers exp(3.44) = 31.19 L/h for males and SEXF = 1 recovers exp(3.44 - 0.238) = 24.60 L/h for females (paper reports 31.2 L/h for males and 24.6 L/h for females in Section 3). Sex was tested but not retained on V1, Q, V2, XKA1, or XKA2. Time-fixed at baseline.",
       source_name = "Sex"
     ),
     DIS_COPD = list(
@@ -121,13 +121,13 @@ Yang_2013_losmapimod <- function() {
     # log(CL/F_male) = -0.238, i.e. female CL/F = exp(-0.238) = 0.788 x
     # male CL/F. Paper reports 31.2 L/h for males and 24.6 L/h for
     # females (24.6 / 31.2 = 0.789).
-    e_sex_cl <- -0.238
+    cov_sex_cl <- -0.238
     label("Log-linear coefficient of SEXF on CL/F; female shift on log(CL/F) (unitless)")  # Yang 2013 Table 3: Sex coefficient on CL/F row = -0.238 (%RSE 34)
 
     # Age on V1: continuous power (Yang 2013 Section 2.6 Eq. 2) with
     # reference median age = 54 years (Table 3 footnote d).
     # V1 = exp(theta_pop,2) * (AGE/54)^-0.881.
-    e_age_vc <- -0.881
+    cov_age_vc <- -0.881
     label("Power exponent of (AGE/54) on V1 (unitless)")                                   # Yang 2013 Table 3: Age coefficient on V1 row = -0.881 (%RSE 40.3)
 
     # Bodyweight on ka: continuous power (Yang 2013 Section 2.6 Eq. 2)
@@ -135,7 +135,7 @@ Yang_2013_losmapimod <- function() {
     # single "Bodyweight" row in Table 3 sits within the block that
     # defines both XKA1 = exp(theta_pop,5) and XKA2 = exp(theta_pop,6),
     # so the same exponent applies to both absorption rate constants.
-    e_wt_ka <- -0.787
+    cov_wt_ka <- -0.787
     label("Power exponent of (WT/74) shared by XKA1 and XKA2 (unitless)")                  # Yang 2013 Table 3: Bodyweight coefficient in ka block = -0.787 (%RSE 28.6)
 
     # ---------------- Between-subject variability (Table 3 IIV rows) ----------------
@@ -185,12 +185,12 @@ Yang_2013_losmapimod <- function() {
     #     V1 = 34.12 L, Q = 11.25 L/h, V2 = 121.51 L,
     #     XKA1 = 0.133 h^-1, XKA2 = 0.198 h^-1.
     # ------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl + e_sex_cl * SEXF)
-    vc  <- exp(lvc + etalvc) * (AGE / ref_age)^e_age_vc
+    cl  <- exp(lcl + etalcl + cov_sex_cl * SEXF)
+    vc  <- exp(lvc + etalvc) * (AGE / ref_age)^cov_age_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + etalvp)
-    ka1 <- exp(lka1 + etalka1) * (WT / ref_wt)^e_wt_ka
-    ka2 <- exp(lka2 + etalka2) * (WT / ref_wt)^e_wt_ka
+    ka1 <- exp(lka1 + etalka1) * (WT / ref_wt)^cov_wt_ka
+    ka2 <- exp(lka2 + etalka2) * (WT / ref_wt)^cov_wt_ka
 
     # Change-point time and absorption lag (typical-value only per Table 3).
     # The published parameter name MTIME collides with an rxode2 internal

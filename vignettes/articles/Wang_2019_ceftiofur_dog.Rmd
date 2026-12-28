@@ -77,7 +77,7 @@ carries its own source comment. They are collected here for review.
 | `lvp` | 1.28 L | Table 1, "Peripheral compartment volume of distribution", RSE 12.9% |
 | `lq` | 0.16 L/h | Table 1, "Inter-compartmental clearance", RSE 13.6% |
 | `lfdepot` | 0.937 | Table 1, "Bioavailability (S.C)" = 93.7%, RSE 11.4% |
-| `e_sexf_ka` | -0.643 | Table 1, "Coefficient (Ka and sex)", RSE 20.1% |
+| `cov_sexf_ka` | -0.643 | Table 1, "Coefficient (Ka and sex)", RSE 20.1% |
 | `etalcl` | 24.0% CV | Table 1, IIV column for CL |
 | `etalvc` | 32.4% CV | Table 1, IIV column for V1 |
 | `etalvp` | 25.7% CV | Table 1, IIV column for V2 |
@@ -136,7 +136,7 @@ sc_f <- solve_tv(22, "sc", sexf = 1)
 cl_recovered <- 22 / auc_inf(iv)
 vss_recovered <- exp(ui$theta[["lvc"]]) + exp(ui$theta[["lvp"]])
 f_recovered <- auc_inf(sc_m) / auc_inf(iv)
-ka_ratio <- exp(-ui$theta[["e_sexf_ka"]])
+ka_ratio <- exp(-ui$theta[["cov_sexf_ka"]])
 
 c(CL_Lh = cl_recovered, Vss_L = vss_recovered,
   F_absolute = f_recovered, ka_male_over_female = ka_ratio, t_half_h = log(2) / lambda_z)

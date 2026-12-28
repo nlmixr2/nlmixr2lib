@@ -132,8 +132,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # Fixed physicochemical / scaling constants.
     # ---------------------------------------------------------------------
     fu       <- fixed(0.1)      ; label("Fraction unbound in plasma, fup (unitless)")                # Table 1 bedaquiline fup = 0.1, literature value from van Heeswijk 2014 (reference 27); ESM S2 fup = 0.1
-    lbp      <- fixed(log(1))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")       # Table 1 bedaquiline BP = 1 (reference 34)
-    e_wt_cl  <- fixed(0.75)     ; label("Allometric exponent on CLint and CLM2 (unitless)")          # Methods 2.2: 'a previously known allometric exponent of 0.75 for CL' (reference 20); ESM S2 (BW/70)^0.75
+    lbpr      <- fixed(log(1))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")       # Table 1 bedaquiline BP = 1 (reference 34)
+    cov_wt_cl  <- fixed(0.75)     ; label("Allometric exponent on CLint and CLM2 (unitless)")          # Methods 2.2: 'a previously known allometric exponent of 0.75 for CL' (reference 20); ESM S2 (BW/70)^0.75
     lvlef    <- fixed(log(0.0216)); label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: 'Mean volume of lesions (VF_le) was assumed to be 0.0216, calculated based on the mean total lesion volume, approximately 14 mL' (reference 19)
 
     # ---------------------------------------------------------------------
@@ -163,15 +163,15 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     ka1    <- exp(lka1 + etalka1)
     ka2    <- exp(lka2 + etalka2)
     fdepot <- exp(lfdepot)
-    clint  <- exp(lclint + etalclint) * (WT / 70)^e_wt_cl
-    cl_m2  <- exp(lcl_m2 + etalcl_m2) * (WT / 70)^e_wt_cl
+    clint  <- exp(lclint + etalclint) * (WT / 70)^cov_wt_cl
+    cl_m2  <- exp(lcl_m2 + etalcl_m2) * (WT / 70)^cov_wt_cl
     kpt    <- exp(lk_peripheral1)
     kpt_m2 <- exp(lk_peripheral1_m2)
     r_le   <- exp(lk_lesion)
     r_ul   <- exp(lk_lung)
     r_le_m2 <- exp(lk_lesion_m2)
     r_ul_m2 <- exp(lk_lung_m2)
-    bp     <- exp(lbp)
+    bpr     <- exp(lbpr)
     vlef   <- exp(lvlef)
 
     # -------------------------------------------------------------------
@@ -234,7 +234,7 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # -------------------------------------------------------------------
     # 4. Outputs, converted from mg/L to ng/mL (x1000).
     # -------------------------------------------------------------------
-    Cc           <- (blood / vbl / bp) * 1000   # bedaquiline plasma
+    Cc           <- (blood / vbl / bpr) * 1000   # bedaquiline plasma
     Cc_m2        <- (blood_m2 / vbl) * 1000     # M2 plasma
     c_liver      <- (liver / vliv) * 1000       # bedaquiline liver
     c_lesion     <- lesion * 1000               # bedaquiline lung lesion

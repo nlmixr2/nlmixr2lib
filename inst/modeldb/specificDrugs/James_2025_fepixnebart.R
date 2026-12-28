@@ -134,20 +134,20 @@ James_2025_fepixnebart <- function() {
     # Table 3 footnote b; Sect. 2.4 describes the a-priori allometric form
     # PAR_i = theta1 * (WT_i / 70)^theta2 * exp(eta_i), and Sect. 3.3 records
     # that the exponents were estimated rather than fixed at 0.75 / 1.
-    e_wt_cl <- 1.06;            label("Allometric exponent of body weight on CL (unitless)")   # James 2025 Table 3: exponent of WT on CL = 1.06
-    e_wt_q  <- 2.81;            label("Allometric exponent of body weight on Q (unitless)")    # James 2025 Table 3: exponent of WT on Q  = 2.81
-    e_wt_vc <- 0.623;           label("Allometric exponent of body weight on Vc (unitless)")   # James 2025 Table 3: exponent of WT on Vc = 0.623
-    e_wt_vp <- 1.06;            label("Allometric exponent of body weight on Vp (unitless)")   # James 2025 Table 3: exponent of WT on Vp = 1.06
+    cov_wt_cl <- 1.06;            label("Allometric exponent of body weight on CL (unitless)")   # James 2025 Table 3: exponent of WT on CL = 1.06
+    cov_wt_q  <- 2.81;            label("Allometric exponent of body weight on Q (unitless)")    # James 2025 Table 3: exponent of WT on Q  = 2.81
+    cov_wt_vc <- 0.623;           label("Allometric exponent of body weight on Vc (unitless)")   # James 2025 Table 3: exponent of WT on Vc = 0.623
+    cov_wt_vp <- 1.06;            label("Allometric exponent of body weight on Vp (unitless)")   # James 2025 Table 3: exponent of WT on Vp = 1.06
 
     # ---- Covariate effects, all additive on the log scale -----------------
     # Table 3 footnote c writes CL out in full; the 0.21 coefficient is
     # divided by (log(119) - log(65)) inside model() so that it expresses the
     # effect across the 95% percentile range of GFR rather than per log unit.
-    e_crcl_cl <- 0.21;          label("Effect of GFR on log CL across the 95% GFR percentile range (unitless)") # James 2025 Table 3 footnote c
-    e_sexf_cl <- 0.153;         label("Effect of female sex on log CL; CLSEX (unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
-    e_sexf_vc <- 0.162;         label("Effect of female sex on log Vc; VCSEX (unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
-    e_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
-    e_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
+    cov_crcl_cl <- 0.21;          label("Effect of GFR on log CL across the 95% GFR percentile range (unitless)") # James 2025 Table 3 footnote c
+    cov_sexf_cl <- 0.153;         label("Effect of female sex on log CL; CLSEX (unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
+    cov_sexf_vc <- 0.162;         label("Effect of female sex on log Vc; VCSEX (unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
+    cov_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
+    cov_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
 
     # ---- IIV -------------------------------------------------------------
     # James 2025 Table 3 reports interindividual variability as a percentage
@@ -182,19 +182,19 @@ James_2025_fepixnebart <- function() {
     # 88 is the median GFR and 65-119 mL/min/1.73 m^2 the 95% percentile
     # range of the GFR data, so the 0.21 coefficient is the log fold change
     # across that range rather than per log unit of GFR.
-    cov_cl <- e_crcl_cl * log(CRCL / 88) / (log(119) - log(65)) +
-              e_sexf_cl * SEXF
+    cov_cl <- cov_crcl_cl * log(CRCL / 88) / (log(119) - log(65)) +
+              cov_sexf_cl * SEXF
     # Table 3 footnote d:
     #   Vc = exp(log(2.42) + VCSEX + VCSTUDY + 0.623 * log(WT/70))
     # with VCSTUDY = 0 / -0.102 / 0.00735 for CLBP / DPNP / OA, so chronic
     # low back pain is the reference indication and contributes nothing.
-    cov_vc <- e_sexf_vc * SEXF + e_dpn_vc * DIS_DPN + e_oa_vc * DIS_OA
+    cov_vc <- cov_sexf_vc * SEXF + cov_dpn_vc * DIS_DPN + cov_oa_vc * DIS_OA
 
     # ---- 2. Individual parameters ----------------------------------------
-    cl    <- exp(lcl + etalcl + cov_cl) * (WT / 70)^e_wt_cl   # L/h
-    vc    <- exp(lvc + etalvc + cov_vc) * (WT / 70)^e_wt_vc   # L
-    q     <- exp(lq)                    * (WT / 70)^e_wt_q    # L/h; no IIV (Sect. 3.3)
-    vp    <- exp(lvp + etalvp)          * (WT / 70)^e_wt_vp   # L
+    cl    <- exp(lcl + etalcl + cov_cl) * (WT / 70)^cov_wt_cl   # L/h
+    vc    <- exp(lvc + etalvc + cov_vc) * (WT / 70)^cov_wt_vc   # L
+    q     <- exp(lq)                    * (WT / 70)^cov_wt_q    # L/h; no IIV (Sect. 3.3)
+    vp    <- exp(lvp + etalvp)          * (WT / 70)^cov_wt_vp   # L
     vmax  <- exp(lvmax + etalvmax)                            # mg/h
     km    <- exp(lkm   + etalkm)                              # mg/L
     ec50  <- exp(lec50 + etalec50)                            # mg/L

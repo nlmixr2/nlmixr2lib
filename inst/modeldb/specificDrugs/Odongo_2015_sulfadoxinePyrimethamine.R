@@ -252,14 +252,14 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # covariate moves toward the direction stated by the Odongo 2015
     # Table 2 footnote (pregnancy ON, age UP, albumin DOWN).
     # ============================================================
-    e_preg_cl <- 0.0284
+    cov_preg_cl <- 0.0284
     label("Sulfadoxine additive CL/F shift for pregnancy (L/h)")              # Table 2: Pregnancy-CL_b = 0.0284 (RSE 16.3%); footnote b "Increase in CL with pregnancy"
-    e_alb_cl  <- 0.013
+    cov_alb_cl  <- 0.013
     label("Sulfadoxine additive CL/F shift per g/L decrease in serum albumin (L/h)") # Table 2: Albumin-CL_a = 0.013 (RSE 11.5%); footnote a "Increase in CL with unit decrease in albumin level"
 
-    e_preg_cl_pyra <- 0.319
+    cov_preg_cl_pyra <- 0.319
     label("Pyrimethamine additive CL/F shift for pregnancy (L/h)")            # Table 2: Pregnancy-CL_b = 0.319 (RSE 15.8%); footnote b
-    e_age_cl_pyra  <- 0.016
+    cov_age_cl_pyra  <- 0.016
     label("Pyrimethamine additive CL/F shift per year of age (L/h)")          # Table 2: Age-CL = 0.016 (RSE 36.2%)
 
     # ============================================================
@@ -268,12 +268,12 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # V2 = V2_TV * exp(coef * (cov - cov_ref)), per Table 2 footnotes
     # c and d ("Exponential increase in V2 with [...] increase in [GA / WT]").
     # ============================================================
-    e_ga_vc <- 0.0093
+    cov_ga_vc <- 0.0093
     label("Sulfadoxine exponential coefficient on V2/F per week of gestational age (1/week)") # Table 2: Gestation-V2_c = 0.0093 (RSE 14.1%)
 
-    e_ga_vc_pyra <- 0.0079
+    cov_ga_vc_pyra <- 0.0079
     label("Pyrimethamine exponential coefficient on V2/F per week of gestational age (1/week)") # Table 2: Gestation-V2_c = 0.0079 (RSE 23.1%)
-    e_wt_vc_pyra <- 0.0084
+    cov_wt_vc_pyra <- 0.0084
     label("Pyrimethamine exponential coefficient on V2/F per kg of body weight (1/kg)")        # Table 2: Body weight-V2_d = 0.0084 (RSE 23.7%)
 
     # ============================================================
@@ -339,10 +339,10 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # ------------------------------------------------------------
     ka <- exp(lka + etalka)
     cl_tv <- exp(lcl) +
-             e_preg_cl * PREG +
-             e_alb_cl  * (alb_ref - ALB)
+             cov_preg_cl * PREG +
+             cov_alb_cl  * (alb_ref - ALB)
     cl <- cl_tv * exp(etalcl)
-    vc <- exp(lvc) * exp(e_ga_vc * (GA - ga_ref))
+    vc <- exp(lvc) * exp(cov_ga_vc * (GA - ga_ref))
     q  <- exp(lq + etalq)
     vp <- exp(lvp)
     alag <- exp(ltlag)
@@ -352,12 +352,12 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     # ------------------------------------------------------------
     ka_pyra <- exp(lka_pyra + etalka_pyra)
     cl_tv_pyra <- exp(lcl_pyra) +
-                  e_preg_cl_pyra * PREG +
-                  e_age_cl_pyra  * (AGE - age_ref)
+                  cov_preg_cl_pyra * PREG +
+                  cov_age_cl_pyra  * (AGE - age_ref)
     cl_pyra <- cl_tv_pyra * exp(etalcl_pyra)
     vc_pyra <- exp(lvc_pyra + etalvc_pyra) *
-               exp(e_ga_vc_pyra * (GA - ga_ref)) *
-               exp(e_wt_vc_pyra * (WT - wt_ref))
+               exp(cov_ga_vc_pyra * (GA - ga_ref)) *
+               exp(cov_wt_vc_pyra * (WT - wt_ref))
     q_pyra  <- exp(lq_pyra)
     vp_pyra <- exp(lvp_pyra + etalvp_pyra)
     alag_pyra <- exp(lalag_pyra)

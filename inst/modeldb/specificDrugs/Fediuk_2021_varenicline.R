@@ -124,16 +124,16 @@ Fediuk_2021_varenicline <- function() {
     lvc <- log(231); label("Apparent volume of distribution V/F for the reference subject (L)") # Table 3 'V/F (L)' = 231 (RSE 5.02%); Text S1 THETA(2)
 
     # Body-weight power exponents on WT/70
-    e_wt_cl <- 0.567; label("Power exponent of WT/70 on CL/F (unitless)") # Table 3 CL/F 'Body weight' = 0.567 (RSE 23.3%); Text S1 THETA(4)
-    e_wt_vc <- 0.872; label("Power exponent of WT/70 on V/F (unitless)") # Table 3 V/F 'Body weight' = 0.872 (RSE 10.3%); Text S1 THETA(5)
+    cov_wt_cl <- 0.567; label("Power exponent of WT/70 on CL/F (unitless)") # Table 3 CL/F 'Body weight' = 0.567 (RSE 23.3%); Text S1 THETA(4)
+    cov_wt_vc <- 0.872; label("Power exponent of WT/70 on V/F (unitless)") # Table 3 V/F 'Body weight' = 0.872 (RSE 10.3%); Text S1 THETA(5)
 
     # Categorical covariate effects: power-of-indicator multipliers, theta^indicator
-    e_race_black_cl <- 1.01; label("Multiplicative factor on CL/F for Black vs White race (unitless)") # Table 3 CL/F 'Black race' = 1.01 (RSE 8.59%); Text S1 THETA(6)
-    e_race_other_cl <- 1.12; label("Multiplicative factor on CL/F for Other vs White race (unitless)") # Table 3 CL/F 'Other race' = 1.12 (RSE 6.57%); Text S1 THETA(7)
-    e_sexf_cl <- 0.850; label("Multiplicative factor on CL/F for female vs male (unitless)") # Table 3 CL/F 'Female sex' = 0.850 (RSE 5.87%); Text S1 THETA(8)
-    e_race_black_vc <- 0.757; label("Multiplicative factor on V/F for Black vs White race (unitless)") # Table 3 V/F 'Black race' = 0.757 (RSE 5.46%); Text S1 THETA(9)
-    e_race_other_vc <- 0.854; label("Multiplicative factor on V/F for Other vs White race (unitless)") # Table 3 V/F 'Other race' = 0.854 (RSE 4.78%); Text S1 THETA(10)
-    e_sexf_vc <- 0.861; label("Multiplicative factor on V/F for female vs male (unitless)") # Table 3 V/F 'Female sex' = 0.861 (RSE 4.02%); Text S1 THETA(11)
+    cov_race_black_cl <- 1.01; label("Multiplicative factor on CL/F for Black vs White race (unitless)") # Table 3 CL/F 'Black race' = 1.01 (RSE 8.59%); Text S1 THETA(6)
+    cov_race_other_cl <- 1.12; label("Multiplicative factor on CL/F for Other vs White race (unitless)") # Table 3 CL/F 'Other race' = 1.12 (RSE 6.57%); Text S1 THETA(7)
+    cov_sexf_cl <- 0.850; label("Multiplicative factor on CL/F for female vs male (unitless)") # Table 3 CL/F 'Female sex' = 0.850 (RSE 5.87%); Text S1 THETA(8)
+    cov_race_black_vc <- 0.757; label("Multiplicative factor on V/F for Black vs White race (unitless)") # Table 3 V/F 'Black race' = 0.757 (RSE 5.46%); Text S1 THETA(9)
+    cov_race_other_vc <- 0.854; label("Multiplicative factor on V/F for Other vs White race (unitless)") # Table 3 V/F 'Other race' = 0.854 (RSE 4.78%); Text S1 THETA(10)
+    cov_sexf_vc <- 0.861; label("Multiplicative factor on V/F for female vs male (unitless)") # Table 3 V/F 'Female sex' = 0.861 (RSE 4.02%); Text S1 THETA(11)
 
     # IIV: full 3x3 block on CL/F, V/F, ka (exponential etas), NONMEM
     # ETA(1)/ETA(2)/ETA(3) order. Table 3 final estimates; the Text S1
@@ -159,15 +159,15 @@ Fediuk_2021_varenicline <- function() {
     # Individual parameters (Fediuk 2021 Methods covariate equations; Text S1 $PK)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      e_race_black_cl^RACE_BLACK *
-      e_race_other_cl^RACE_OTHER *
-      e_sexf_cl^SEXF
+      (WT / 70)^cov_wt_cl *
+      cov_race_black_cl^RACE_BLACK *
+      cov_race_other_cl^RACE_OTHER *
+      cov_sexf_cl^SEXF
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc *
-      e_race_black_vc^RACE_BLACK *
-      e_race_other_vc^RACE_OTHER *
-      e_sexf_vc^SEXF
+      (WT / 70)^cov_wt_vc *
+      cov_race_black_vc^RACE_BLACK *
+      cov_race_other_vc^RACE_OTHER *
+      cov_sexf_vc^SEXF
 
     kel <- cl / vc
 

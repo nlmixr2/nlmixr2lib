@@ -17,7 +17,7 @@ Chen_2015_voriconazole <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effect on CL: CL_typical = TVCL * (DBIL / 2.6)^e_dbil_cl with reference 2.6 umol/L (Chen 2015 Table 2 typical-value equation and Table 1 cohort median direct bilirubin 3.16 +/- 2.21 umol/L; the reference 2.6 is the value used inside the model equation as printed in Table 2 footnote rather than the Table 1 mean). The estimated exponent is -0.40 (95% CI -0.69 to -0.11), so a doubling of DBIL above the reference scales CL by 2^-0.40 = 0.76 (~24% decrease).",
+      notes = "Power-form effect on CL: CL_typical = TVCL * (DBIL / 2.6)^cov_dbil_cl with reference 2.6 umol/L (Chen 2015 Table 2 typical-value equation and Table 1 cohort median direct bilirubin 3.16 +/- 2.21 umol/L; the reference 2.6 is the value used inside the model equation as printed in Table 2 footnote rather than the Table 1 mean). The estimated exponent is -0.40 (95% CI -0.69 to -0.11), so a doubling of DBIL above the reference scales CL by 2^-0.40 = 0.76 (~24% decrease).",
       source_name = "DBIL"
     )
   )
@@ -54,7 +54,7 @@ Chen_2015_voriconazole <- function() {
     # decreases CL, consistent with the paper's interpretation that
     # patients with poor liver function have impaired voriconazole
     # clearance (Discussion section).
-    e_dbil_cl <- -0.40; label("Power exponent for direct bilirubin on CL (unitless)")  # Chen 2015 Table 2 final model: theta_DBIL = -0.40
+    cov_dbil_cl <- -0.40; label("Power exponent for direct bilirubin on CL (unitless)")  # Chen 2015 Table 2 final model: theta_DBIL = -0.40
 
     # IIV. Chen 2015 reports exponential IIV in NONMEM convention
     # (CL_i = TVCL * exp(eta_CL_i)) with reported approximate-CV%
@@ -81,7 +81,7 @@ Chen_2015_voriconazole <- function() {
     ref_dbil <- 2.6
 
     # Individual parameters. Power-form covariate on CL.
-    cl <- exp(lcl + etalcl) * (DBIL / ref_dbil)^e_dbil_cl
+    cl <- exp(lcl + etalcl) * (DBIL / ref_dbil)^cov_dbil_cl
     vc <- exp(lvc + etalvc)
 
     # One-compartment IV PK with first-order elimination -- linCmt()

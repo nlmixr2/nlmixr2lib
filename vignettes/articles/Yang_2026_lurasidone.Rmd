@@ -63,8 +63,8 @@ review:
 | `lka` (Ka) | 0.679 1/h, fixed | Table 3, row "Ka (h-1) 0.679,FIX"; fixed from Hu 2017 because the sparse trough design could not identify it (Sections 2.5, 3.2) |
 | `lcl` (CL/F) | 339 L/h | Table 3 (RSD 7%; bootstrap median 337, 95% CI 283-394) |
 | `lvc` (V/F) | 13600 L | Table 3 (RSD 20%; bootstrap median 13531, 95% CI 8802-19807) |
-| `e_age_cl` | 0.0125 /year | Table 3, `theta CL-AGE` (RSD 16%; bootstrap 0.0122, 95% CI 0.0062-0.0172) |
-| `e_conmed_vpa_cl` | 0.477 | Table 3, `theta CL-VPA` (RSD 29%; bootstrap 0.478, 95% CI 0.109-0.880) |
+| `cov_age_cl` | 0.0125 /year | Table 3, `theta CL-AGE` (RSD 16%; bootstrap 0.0122, 95% CI 0.0062-0.0172) |
+| `cov_conmed_vpa_cl` | 0.477 | Table 3, `theta CL-VPA` (RSD 29%; bootstrap 0.478, 95% CI 0.109-0.880) |
 | `etalcl` | 0.505 (variance) | Table 3, Random effects CL/F (RSD 20%, eta-shrinkage 19%) |
 | `etalvc` | 1.24 (variance) | Table 3, Random effects V/F (RSD 19%, eta-shrinkage 41%) |
 | `expSd` | sqrt(0.0779) = 0.2791 | Table 3, "Residual error 0.0779" (RSD 24%, eps-shrinkage 39%); exponential RUV per Section 2.5 |

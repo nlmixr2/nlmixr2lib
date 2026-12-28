@@ -1,0 +1,11 @@
+names:
+- prob_pda_failure
+role: Probability (0..1) that a patent ductus arteriosus is not resolved after a pharmacological
+  treatment course, i.e. a further course or surgical ligation is needed, in a per-course
+  logistic exposure-response model.
+example_models: Yeung_2025_indomethacin_pda.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Failure,
+  not success, is the event coded 1 (Yeung 2025 Table 2 '0 = success, 1 = failure');
+  an open ductus that needs no further treatment counts as success.
+gloss: canonical patent-ductus-arteriosus treatment-failure probability output
+section: Paper-specific PD-endpoint output states

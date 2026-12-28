@@ -172,7 +172,7 @@ Nayak_2021_rivipansel <- function() {
     # Structural parameters -- Nayak 2021 Table 3 (NONMEM estimates).
     lcl_renal <- log(1.15)
     label("Renal clearance at CRCL = 119 mL/min, non-SCD-VOC (L/h)") # Table 3: CL (renal) = 1.15 L/h (RSE 1.91%)
-    lcl_nonren <- log(0.0718)
+    lcl_nonrenal <- log(0.0718)
     label("Non-renal clearance (L/h)") # Table 3: CLn = 0.0718 L/h (RSE 22.2%)
     lvc <- log(6.75)
     label("Central volume at WT = 75 kg (L)") # Table 3: Vc = 6.75 L (RSE 2.56%)
@@ -182,13 +182,13 @@ Nayak_2021_rivipansel <- function() {
     label("Peripheral volume at WT = 75 kg (L)") # Table 3: Vp = 4.48 L (RSE 2.80%)
 
     # Covariate effects -- Table 3; forms from the ESM control stream.
-    e_study_riv201_cl <- 0.116
+    cov_study_riv201_cl <- 0.116
     label("Fractional increase in renal CL in the phase II SCD-VOC study (unitless)") # Table 3: fractional increase in CL for SCD-VOC subjects = 0.116 (RSE 50.4%)
-    e_crcl_cl_renal <- 0.477
+    cov_crcl_cl_renal <- 0.477
     label("CRCL exponent on renal CL (unitless)") # Table 3: CrCl factor exponent on CL = 0.477 (RSE 12.8%)
-    e_crcl_cl_renal_lt60 <- 0.413
+    cov_crcl_cl_renal_lt60 <- 0.413
     label("Additional CRCL exponent on renal CL when CRCL < 60 mL/min (unitless)") # Table 3: additional additive exponent at low CrCl (< 60 mL/min) = 0.413 (RSE 17.6%)
-    e_wt_vc_vp <- 0.512
+    cov_wt_vc_vp <- 0.512
     label("Body-weight exponent shared by Vc and Vp (unitless)") # Table 3: weight factor exponent on Vc = 0.512 (RSE 14.4%); stream applies it to V1 and V2
 
     # IIV -- Table 3 reports sqrt(omega^2) x 100 (footnote), so
@@ -196,7 +196,7 @@ Nayak_2021_rivipansel <- function() {
     etalcl_renal + etalvc ~ c(0.0400, 0.0333450, 0.105625) # Table 3: IIV CL 20.0 %, IIV Vc 32.5 %, correlation CL-Vc 0.513
     etalq ~ 0.061504 # Table 3: IIV Q 24.8 %
     etalvp ~ 0.050176 # Table 3: IIV Vp 22.4 %
-    etalcl_nonren ~ 0.682276 # Table 3: IIV CLn 82.6 %
+    etalcl_nonrenal ~ 0.682276 # Table 3: IIV CLn 82.6 %
 
     # Residual error. Stream: Y = IPRED + SQRT(IPRED**2 + THETA**2) * ERR,
     # so the proportional SD is sqrt(sigma) (Table 3 'sigma ... (CV%)') and
@@ -219,15 +219,15 @@ Nayak_2021_rivipansel <- function() {
     #   CLR = THETA(1) * EXP(ETA(1)) * SCLF * (CRCL3/119)**THETA(10)
     #   and, IF (CRCL3 .LT. 60), exponent THETA(10) + THETA(13).
     # The weight and age factors on CLR (THETA(8), THETA(11)) are FIX 0.
-    crcl_exponent <- e_crcl_cl_renal + e_crcl_cl_renal_lt60 * (CRCL < 60)
+    crcl_exponent <- cov_crcl_cl_renal + cov_crcl_cl_renal_lt60 * (CRCL < 60)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 119)^crcl_exponent *
-      (1 + e_study_riv201_cl * STUDY_RIV201)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl <- cl_renal + cl_nonren
+      (1 + cov_study_riv201_cl * STUDY_RIV201)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl <- cl_renal + cl_nonrenal
 
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -1,0 +1,17 @@
+names:
+- prob_flu_like_symptoms
+role: Probability (0..1) that a participant experiences study-drug-related flu-like
+  symptoms (including influenza-like illness or pyrexia) of any intensity (mild, moderate,
+  or severe) during treatment, in a static landmark exposure-safety or biomarker-safety
+  logistic regression model.
+example_models:
+- Jiang_2024_ruzotolimod_fls_auc.R
+- Jiang_2024_ruzotolimod_fls_cxcl10.R
+- Jiang_2024_ruzotolimod_fls_ifna.R
+- Jiang_2024_ruzotolimod_fls_isg15.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Any-intensity
+  sibling of `prob_flu_like_symptoms_grade2`: includes mild (grade 1) events as well
+  as moderate-or-severe (grade >= 2) events. The two endpoints overlap cumulatively
+  and must not share a name or be treated as competing risks.'
+gloss: canonical any-intensity flu-like symptoms probability output
+section: Paper-specific PD-endpoint output states

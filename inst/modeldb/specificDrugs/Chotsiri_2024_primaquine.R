@@ -116,8 +116,8 @@ Chotsiri_2024_primaquine <- function() {
     cfcap <- 0.329; label("Capillary:venous plasma conversion factor CF (unitless)")                                # Table 2 'CF (%) 32.9 (6.89% RSE)'
 
     # Allometric exponents, fixed a priori (not estimated).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods: "a fixed allometric function on all clearance (n = 0.75) ... parameters, centralized to 62.5 kg"
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")   # Methods: "... and volume (n = 1.00) parameters, centralized to 62.5 kg"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods: "a fixed allometric function on all clearance (n = 0.75) ... parameters, centralized to 62.5 kg"
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F (unitless)")   # Methods: "... and volume (n = 1.00) parameters, centralized to 62.5 kg"
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as %CV; the
@@ -157,8 +157,8 @@ Chotsiri_2024_primaquine <- function() {
     # Methods Eq. 2: theta_i = theta_TV * exp(eta_i,theta) * (BW_i/62.5)^n
     fdepot <- exp(lfdepot + etalfdepot)
     mtt    <- exp(lmtt    + etalmtt)
-    cl     <- exp(lcl     + etalcl) * (WT / 62.5)^e_wt_cl
-    vc     <- exp(lvc)              * (WT / 62.5)^e_wt_vc
+    cl     <- exp(lcl     + etalcl) * (WT / 62.5)^cov_wt_cl
+    vc     <- exp(lvc)              * (WT / 62.5)^cov_wt_vc
 
     # Transit-chain rate constant. Results: "Absorption of PQ and PQCG
     # were best described by 5 transit compartment models". The chain is

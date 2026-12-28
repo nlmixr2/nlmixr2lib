@@ -181,16 +181,16 @@ Wurthwein_2025_pegasparaginase_r2ea <- function() {
     lq  <- log(0.822); label("Intercompartmental clearance driving the de-PEGylation transit chain, for a child with BSA 1 m^2 (L/day)")   # ESM Table S9 (Qrt 0.822, RSE 2.5%; bootstrap 0.820, 95% CI 0.78-0.857)
 
     # ---- Body surface area -------------------------------------------------
-    e_bsa_vc   <- 1.57; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # ESM Table S9 (FBSA on V 1.57, RSE 1.6%; bootstrap 1.56, 95% CI 1.51-1.61)
-    e_bsa_cl_q <- 1.44; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # ESM Table S9 (FBSA on CLinitial + Qtr 1.44, RSE 1.7%; bootstrap 1.44, 95% CI 1.4-1.49)
+    cov_bsa_vc   <- 1.57; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # ESM Table S9 (FBSA on V 1.57, RSE 1.6%; bootstrap 1.56, 95% CI 1.51-1.61)
+    cov_bsa_cl_q <- 1.44; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # ESM Table S9 (FBSA on CLinitial + Qtr 1.44, RSE 1.7%; bootstrap 1.44, 95% CI 1.4-1.49)
 
     # ---- Treatment-phase fractional changes on volume ----------------------
     # V resolves only three groups: the reference first induction dose, the
     # second induction dose, and everything from protocol II day 8 onward
     # pooled into one factor. ESM Table S8 records that 'Additional changes in
     # V did not improve the fit of the data'.
-    e_piad26_vc   <- -0.175; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")                # ESM Table S9 (F(V PIAd26) -0.175, RSE 5.4%; bootstrap -0.176, 95% CI -0.195 to -0.156)
-    e_piid8m10_vc <- -0.302; label("Fractional change in V from protocol II day 8 through maintenance dose M10 (unitless)")             # ESM Table S9 (F(V PIId8 - M10) -0.302, RSE 3.3%; bootstrap -0.302, 95% CI -0.323 to -0.282)
+    cov_piad26_vc   <- -0.175; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")                # ESM Table S9 (F(V PIAd26) -0.175, RSE 5.4%; bootstrap -0.176, 95% CI -0.195 to -0.156)
+    cov_piid8m10_vc <- -0.302; label("Fractional change in V from protocol II day 8 through maintenance dose M10 (unitless)")             # ESM Table S9 (F(V PIId8 - M10) -0.302, RSE 3.3%; bootstrap -0.302, 95% CI -0.323 to -0.282)
 
     # ---- Treatment-phase fractional changes on initial clearance -----------
     # Clearance falls in three steps across the ten biweekly doses. ESM
@@ -201,19 +201,19 @@ Wurthwein_2025_pegasparaginase_r2ea <- function() {
     # after the 2nd re-induction dose and after M6. The terminal -0.601 is the
     # largest accumulation effect in the paper and corresponds to the roughly
     # steady-state activity levels seen from M7 onward.
-    e_piad26_cl        <- -0.0758; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")                      # ESM Table S9 (F(CLinitial PIAd26) -0.0758, RSE 15.6%; bootstrap -0.0762, 95% CI -0.0994 to -0.0504)
-    e_piid8piiasp22_cl <- -0.377;  label("Fractional change in CLinitial from protocol II day 8 through the experimental-arm day 22 dose (unitless)")        # ESM Table S9 (F(CLinitial PIId8-PIIASP+d22) -0.377, RSE 2.5%; bootstrap -0.377, 95% CI -0.395 to -0.359)
-    e_piiasp36m6_cl    <- -0.515;  label("Fractional change in CLinitial from the experimental-arm day 36 dose through maintenance dose M6 (unitless)")      # ESM Table S9 (F(CLinitial PIIASP+d36-M6) -0.515, RSE 2.6%; bootstrap -0.514, 95% CI -0.537 to -0.485)
-    e_m7m10_cl         <- -0.601;  label("Fractional change in CLinitial from maintenance dose M7 through M10 (unitless)")                                  # ESM Table S9 (F(CLinitial M7-M10) -0.601, RSE 2.6%; bootstrap -0.599, 95% CI -0.629 to -0.568)
+    cov_piad26_cl        <- -0.0758; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")                      # ESM Table S9 (F(CLinitial PIAd26) -0.0758, RSE 15.6%; bootstrap -0.0762, 95% CI -0.0994 to -0.0504)
+    cov_piid8piiasp22_cl <- -0.377;  label("Fractional change in CLinitial from protocol II day 8 through the experimental-arm day 22 dose (unitless)")        # ESM Table S9 (F(CLinitial PIId8-PIIASP+d22) -0.377, RSE 2.5%; bootstrap -0.377, 95% CI -0.395 to -0.359)
+    cov_piiasp36m6_cl    <- -0.515;  label("Fractional change in CLinitial from the experimental-arm day 36 dose through maintenance dose M6 (unitless)")      # ESM Table S9 (F(CLinitial PIIASP+d36-M6) -0.515, RSE 2.6%; bootstrap -0.514, 95% CI -0.537 to -0.485)
+    cov_m7m10_cl         <- -0.601;  label("Fractional change in CLinitial from maintenance dose M7 through M10 (unitless)")                                  # ESM Table S9 (F(CLinitial M7-M10) -0.601, RSE 2.6%; bootstrap -0.599, 95% CI -0.629 to -0.568)
 
     # ---- Age, sex and pre-existing anti-PEG IgM on initial clearance -------
-    e_age_cl  <- 0.0178;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S9 (F(Age > 8 years) 0.0178, RSE 18.3%; bootstrap 0.0178, 95% CI 0.011-0.0238)
-    e_sexf_cl <- -0.0651; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S9 (F(Sex) -0.0651, RSE 16.6%; bootstrap -0.0651, 95% CI -0.0866 to -0.0423)
+    cov_age_cl  <- 0.0178;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S9 (F(Age > 8 years) 0.0178, RSE 18.3%; bootstrap 0.0178, 95% CI 0.011-0.0238)
+    cov_sexf_cl <- -0.0651; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S9 (F(Sex) -0.0651, RSE 16.6%; bootstrap -0.0651, 95% CI -0.0866 to -0.0423)
 
     # Hockey stick on the LOG antibody level, active only above the cut point
     # and only on the first induction dose -- ESM Section 2.2 equation (7) and
     # Table S9 footnote (e).
-    e_abpeg_igm_cl <- 0.449; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)")  # ESM Table S9 (F(anti-PEG-IgMprior PIAd12) 0.449, RSE 14.5%; bootstrap 0.4427, 95% CI 0.3296-0.5789)
+    cov_abpeg_igm_cl <- 0.449; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)")  # ESM Table S9 (F(anti-PEG-IgMprior PIAd12) 0.449, RSE 14.5%; bootstrap 0.4427, 95% CI 0.3296-0.5789)
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential IIV; the printed percentage is the log-normal CV, so
@@ -287,29 +287,29 @@ Wurthwein_2025_pegasparaginase_r2ea <- function() {
     # ---- Body surface area -------------------------------------------------
     # Linear and centred on 0.79 m^2, renormalised to 1 at BSA = 1 m^2 so the
     # ini() values are the printed table entries unaltered.
-    fbsa_vc <- (1 + e_bsa_vc   * (BSA - 0.79)) / (1 + e_bsa_vc   * 0.21)
-    fbsa_cl <- (1 + e_bsa_cl_q * (BSA - 0.79)) / (1 + e_bsa_cl_q * 0.21)
+    fbsa_vc <- (1 + cov_bsa_vc   * (BSA - 0.79)) / (1 + cov_bsa_vc   * 0.21)
+    fbsa_cl <- (1 + cov_bsa_cl_q * (BSA - 0.79)) / (1 + cov_bsa_cl_q * 0.21)
 
     # ---- Age, sex and anti-PEG IgM on initial clearance --------------------
-    fage_cl <- 1 + e_age_cl * (AGE - 8) * (AGE > 8)
-    fsex_cl <- 1 + e_sexf_cl * SEXF
+    fage_cl <- 1 + cov_age_cl * (AGE - 8) * (AGE > 8)
+    fsex_cl <- 1 + cov_sexf_cl * SEXF
 
     # Hockey stick: no effect at or below the cut point. The stored covariate
     # is the LINEAR antibody level, so the cut point is 3.67 = exp(1.3); the
     # authors work on the log scale where it reads 1.3 ('1.3 FIX', ESM
     # Table S9 footnote (e)). Gated to the first induction dose only.
     ab_igm  <- log(ABPEG_IGM)
-    fabm_cl <- 1 + e_abpeg_igm_cl * (ab_igm - 1.3) * (ab_igm > 1.3) * occ1
+    fabm_cl <- 1 + cov_abpeg_igm_cl * (ab_igm - 1.3) * (ab_igm > 1.3) * occ1
 
     # ---- Treatment-phase factors -------------------------------------------
     # V resolves three groups; CLinitial resolves four.
-    fphase_vc <- 1 + occ2 * e_piad26_vc +
+    fphase_vc <- 1 + occ2 * cov_piad26_vc +
       (occ3 + occ4 + occ5 + occ6 + occ7 + occ8 + occ9 + occ10 + occ11 +
-         occ12) * e_piid8m10_vc
-    fphase_cl <- 1 + occ2 * e_piad26_cl +
-      (occ3 + occ4) * e_piid8piiasp22_cl +
-      (occ5 + occ6 + occ7 + occ8) * e_piiasp36m6_cl +
-      (occ9 + occ10 + occ11 + occ12) * e_m7m10_cl
+         occ12) * cov_piid8m10_vc
+    fphase_cl <- 1 + occ2 * cov_piad26_cl +
+      (occ3 + occ4) * cov_piid8piiasp22_cl +
+      (occ5 + occ6 + occ7 + occ8) * cov_piiasp36m6_cl +
+      (occ9 + occ10 + occ11 + occ12) * cov_m7m10_cl
 
     # ---- Individual parameters ---------------------------------------------
     vc <- exp(lvc + iov_vc) * fbsa_vc * fphase_vc

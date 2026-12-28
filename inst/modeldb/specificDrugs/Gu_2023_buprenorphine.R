@@ -152,7 +152,7 @@ Gu_2023_buprenorphine <- function() {
     label("Mean transit time from the first transit compartment to the absorption compartment (h)") # Table 4 'MTT, h' = 0.234
     lntr <- fixed(log(8))
     label("Number of transit compartments (unitless)") # Figure 1A 'Transit n=8'; control stream THETA(6) = 8 FIX
-    e_nswallows_fdepot <- -0.035
+    cov_nswallows_fdepot <- -0.035
     label("Linear change in relative bioavailability per additional swallow from 3; 1/swallow (1/count)") # Table 4 'The effect of NOS on F' = -0.035
 
     # Norbuprenorphine. The control stream assigns 264 to the clearance
@@ -161,7 +161,7 @@ Gu_2023_buprenorphine <- function() {
     # stream assignment is used (see the vignette for the NCA check).
     fm <- fixed(1)
     label("Fraction of buprenorphine clearance forming norbuprenorphine, 4 and 8 mg (unitless)") # control stream THETA(17) = 1 FIX; Section 3.1.1 'Fm was fixed to 1'
-    e_dose16_fm <- 1.98
+    cov_dose16_fm <- 1.98
     label("Multiplier on Fm for the 16 mg dose group (unitless)") # Table 4 'Fm increment of 16 mg' = 1.98
     lcl_norbup <- log(264)
     label("Apparent norbuprenorphine clearance CL/Fm (L/h)") # Table 4 row printed 'V C norBUP /Fm, L' = 264; control stream TVCLM = THETA(10) = 264
@@ -209,8 +209,8 @@ Gu_2023_buprenorphine <- function() {
 
     # Relative bioavailability per swallow, centred on 3 swallows as in the
     # control stream (TVSLDO = DOSE * (1 + THETA(8) * (NOS - 3))).
-    fdepot <- 1 + e_nswallows_fdepot * (NSWALLOWS - 3)
-    fm_norbup <- fm * e_dose16_fm^(DOSE_BPN_SL_MG == 16)
+    fdepot <- 1 + cov_nswallows_fdepot * (NSWALLOWS - 3)
+    fm_norbup <- fm * cov_dose16_fm^(DOSE_BPN_SL_MG == 16)
 
     kel <- cl / vc
     k12 <- q / vc

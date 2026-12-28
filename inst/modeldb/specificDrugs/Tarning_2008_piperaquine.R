@@ -16,7 +16,7 @@ Tarning_2008_piperaquine <- function() {
     "of 48 kg. The combined three-dose and four-dose Artekin regimens",
     "were pooled; no treatment-regimen effect was retained. Exponential",
     "IIV on all five disposition / absorption parameters. Residual error",
-    "is proportional in linear concentration space (the source paper fit",
+    "is lognormal (the source paper fit",
     "an additive error on natural-log-transformed concentrations).",
     sep = " "
   )
@@ -150,11 +150,11 @@ Tarning_2008_piperaquine <- function() {
     # fractional increase from median weight in the multiplicative
     # bracket {1 + theta * (WT - 48)}, with the bracket applied to both
     # CL/F and Vc/F.
-    e_wt_cl <- 0.0262
+    cov_wt_cl <- 0.0262
     label("Linear WT covariate effect on CL/F; per kg above 48 kg (1/kg)")
     # Tarning 2008 Table 2: CL/F covariate = 0.0262 (% RSE 2.9) per kg
 
-    e_wt_vc <- 0.0273
+    cov_wt_vc <- 0.0273
     label("Linear WT covariate effect on Vc/F; per kg above 48 kg (1/kg)")
     # Tarning 2008 Table 2: Vc/F covariate = 0.0273 (% RSE 11) per kg
 
@@ -192,10 +192,9 @@ Tarning_2008_piperaquine <- function() {
     # before modelling; the Discussion (page 1055) clarifies that
     # "the effective random residual error model should be considered
     # multiplicative, since the modeled data was log transformed."
-    # Table 2 reports sigma = 31.4% CV, i.e. the proportional CV in
-    # linear concentration space; mapped directly to nlmixr2 propSd.
-    propSd <- 0.314
-    label("Proportional residual SD for piperaquine plasma concentration (fraction)")
+    # Table 2 reports sigma = 31.4% CV, used as the SD on the log scale.
+    expSd <- 0.314
+    label("Residual SD on the log scale, piperaquine plasma concentration (unitless)")
     # Tarning 2008 Table 2: sigma = 31.4% CV (% RSE 29)
   })
 
@@ -204,8 +203,8 @@ Tarning_2008_piperaquine <- function() {
     # values; WT covariate effects applied multiplicatively to CL/F and
     # Vc/F in the linear (1 + theta * (WT - 48)) form (Tarning 2008
     # Table 2). Q/F, Vp/F, and ka are not covariate-adjusted.
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 48))
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 48))
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 48))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 48))
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
@@ -234,8 +233,7 @@ Tarning_2008_piperaquine <- function() {
     # concentrations reported in Methods (page 1053).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Additive residual error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

@@ -66,8 +66,8 @@ Chen_2019_cinacalcet <- function() {
     lvp <- log(19824.20); label("Apparent peripheral volume V3/F (L)") # Table 3 'V3/F' = 19824.20 L
     lq <- log(296.3); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 'Q/F' = 296.3 L/h
     ltlag <- log(0.36); label("Absorption lag time Tlag (h)") # Table 3 'Tlag' = 0.36 h
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Results (after Table 2) 'exponent fixed to 0.75 for CL'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V2/F (unitless)") # Results (after Table 2) 'and 1 for V1' (central volume per Discussion)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Results (after Table 2) 'exponent fixed to 0.75 for CL'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V2/F (unitless)") # Results (after Table 2) 'and 1 for V1' (central volume per Discussion)
 
     # Semi-mechanistic CaSR model constants -- Chen 2019 Table 2, Equation 1
     kd_ca <- fixed(1.2); label("Equilibrium dissociation constant of ionized Ca at the CaS receptor KD (mmol/L)") # Table 2 Eq. 1 'KD ... was assumed to be 1.2 mM'
@@ -114,8 +114,8 @@ Chen_2019_cinacalcet <- function() {
     # Pharmacokinetics (Chen 2019 Results / Figure 1): two compartments,
     # lagged first-order absorption, allometry on CL/F and central V/F only.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     tlag <- exp(ltlag + etaltlag)

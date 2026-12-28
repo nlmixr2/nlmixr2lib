@@ -13,6 +13,8 @@ Huh_2021_sorafenib <- function() {
   # Oral doses enter only the absorption compartment, through transit().
   dosing <- "depot"
 
+  paper_specific_parameters <- c("fent")
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "sorafenib", units = "mg", specimen = "plasma", verified = TRUE),
@@ -64,7 +66,7 @@ Huh_2021_sorafenib <- function() {
   ini({
     # Absorption: Savic transit chain (Table 2)
     lmtt <- log(3.24); label("Mean transit time of the absorption chain MTT (h)")              # Table 2: MTT = 3.24 h (RSE 5.4%)
-    lnn <- log(1.72); label("Number of transit compartments NN (unitless)")                     # Table 2: NN = 1.72 (RSE 7.3%)
+    lntr <- log(1.72); label("Number of transit compartments NN (unitless)")                     # Table 2: NN = 1.72 (RSE 7.3%)
     lka <- log(1.6); label("Absorption rate constant ka (1/h)")                                 # Table 2: ka = 1.6 1/h (RSE 16.8%)
 
     # Disposition (Table 2). Apparent values: sorafenib is oral-only and the
@@ -81,7 +83,7 @@ Huh_2021_sorafenib <- function() {
     hill <- fixed(40); label("Hill exponent of the gallbladder emptying switch Ehc (unitless)") # Results 3.3: 'The slope of the sigmoid function was set to 40'
 
     # Formulation effect on bioavailability (Table 2)
-    e_form_syo1644_fdepot <- log(1.62); label("Log relative bioavailability of SYO-1644 versus Nexavar; exp = 1.62 (unitless)") # Table 2: Relative bioavailability (SYO-1644 to Nexavar) = 1.62 (RSE 8.7%)
+    cov_form_syo1644_fdepot <- log(1.62); label("Log relative bioavailability of SYO-1644 versus Nexavar; exp = 1.62 (unitless)") # Table 2: Relative bioavailability (SYO-1644 to Nexavar) = 1.62 (RSE 8.7%)
 
     # Inter-individual variability. Table 2 reports %CV; the Results text gives
     # the corresponding variances for V and CL as 4.5% and 6.6% (0.045, 0.066),
@@ -105,7 +107,7 @@ Huh_2021_sorafenib <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
     mtt <- exp(lmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc)
@@ -116,7 +118,7 @@ Huh_2021_sorafenib <- function() {
     kel <- cl / vc
 
     # Relative bioavailability, Nexavar = 1.
-    fdepot <- exp(e_form_syo1644_fdepot * FORM_SORAFENIB_SYO1644)
+    fdepot <- exp(cov_form_syo1644_fdepot * FORM_SORAFENIB_SYO1644)
 
     # Gallbladder emptying switch, Equation 3: a Hill-40 sigmoid of time after
     # dose centred on Tgb1 until Tgb1 + 3 h, when it resets and is centred on
@@ -133,7 +135,7 @@ Huh_2021_sorafenib <- function() {
     # gallbladder returns drug to the absorption compartment (Figure 3).
     # f(depot) <- 0 suppresses the ordinary bolus so the transit input is the
     # only dose pathway; transit() carries the bioavailability itself.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot + ehc * kehc * gallbladder
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot + ehc * kehc * gallbladder
     d/dt(central) <- ka * depot - (1 - fent) * kel * central - fent * kbm * central
     d/dt(gallbladder) <- fent * kbm * central - ehc * kehc * gallbladder
     f(depot) <- 0

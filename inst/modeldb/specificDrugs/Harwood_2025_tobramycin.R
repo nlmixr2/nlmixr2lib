@@ -47,6 +47,8 @@ Harwood_2025_tobramycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     central = list(analyte = "tobramycin", units = "mg", specimen = "serum", verified = TRUE)
   )
@@ -81,9 +83,9 @@ Harwood_2025_tobramycin <- function() {
     ld1 <- log(0.801); label("Zero-order infusion duration D1 (h)") # Table 3: D1 0.801 h (RSE 10.4%)
 
     # Covariate exponents
-    e_wt_cl <- 0.663; label("Allometric exponent on (WT/70) for CL (unitless)") # Table 3: WTCL 0.663 (RSE 7.33%)
-    e_wt_vc <- 0.744; label("Allometric exponent on (WT/70) for V (unitless)") # Table 3: WTV 0.744 (RSE 9.13%)
-    e_egfr_cl <- fixed(0.4); label("Power exponent on (eGFR/127.3) for CL (unitless)") # Table 3: eGFRCL 0.4 (fixed)
+    cov_wt_cl <- 0.663; label("Allometric exponent on (WT/70) for CL (unitless)") # Table 3: WTCL 0.663 (RSE 7.33%)
+    cov_wt_vc <- 0.744; label("Allometric exponent on (WT/70) for V (unitless)") # Table 3: WTV 0.744 (RSE 9.13%)
+    cov_egfr_cl <- fixed(0.4); label("Power exponent on (eGFR/127.3) for CL (unitless)") # Table 3: eGFRCL 0.4 (fixed)
 
     # Renal maturation (Rhodin 2009 GFR parameters, fixed from the literature)
     tm50_cl <- fixed(47.7); label("Postmenstrual age at 50% GFR maturation (week)") # Supplementary Eq. 4 and Eq. 1: 47.7, from Rhodin 2009 Table 3
@@ -113,9 +115,9 @@ Harwood_2025_tobramycin <- function() {
     # Individual parameters (Supplementary Eqs. 1-3)
     cl <- exp(lcl + etalcl) *
       mf *
-      (WT / 70)^e_wt_cl *
-      (egfr / 127.3)^e_egfr_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      (egfr / 127.3)^cov_egfr_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     d1 <- exp(ld1 + etald1)
 
     kel <- cl / vc

@@ -64,11 +64,9 @@ Vezina_2010_valganciclovir <- function() {
 
     # Residual unexplained variability -- Vezina 2010 Methods ("Residual
     # unexplained variability was assumed to have a log normal distribution
-    # and was also expressed as a CV%.") and Table 2 (RUV CV% = 33.5%). The
-    # nlmixr2 prop() form Y = Cc * (1 + propSd * eps) approximates the
-    # NONMEM lognormal residual at this CV magnitude (within ~0.6%); the CV
-    # is taken as the fractional propSd.
-    propSd <- 0.335 ; label("Proportional residual error (fraction)")  # Vezina 2010 Table 2: RUV CV = 33.5%
+    # and was also expressed as a CV%.") and Table 2 (RUV CV% = 33.5%), used
+    # as the log-scale SD.
+    expSd <- 0.335; label("Residual SD on the log scale (unitless)")  # Vezina 2010 Table 2: RUV CV = 33.5%
   })
 
   model({
@@ -97,6 +95,6 @@ Vezina_2010_valganciclovir <- function() {
     # Figure 1). Multiply by 1000 to match the assay scale and the units
     # field declared above.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -69,7 +69,7 @@ Sathe_2025b_sacituzumab_orr <- function() {
     # Sathe 2025b Supplementary Table S7, ORR rows. Fitted by maximum
     # likelihood in R; binomial logit link, no random effects.
     orr_intercept <- -6.96; label("Logit of the probability of objective response at CAVG_SG = 0 (unitless)") # Sathe 2025b Table S7, ORR Intercept: -6.96 [-8.72 to -5.21], p < 0.001
-    e_cav_orr <- 0.343; label("Log-odds of objective response per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table S7, ORR Slope for CAVG_SG (per ug/mL): 0.343 [0.249-0.437], p < 0.001
+    cov_cav_orr <- 0.343; label("Log-odds of objective response per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table S7, ORR Slope for CAVG_SG (per ug/mL): 0.343 [0.249-0.437], p < 0.001
 
     # The source likelihood is Bernoulli with no residual error; rxode2
     # needs an observation declaration, so the deterministic probability
@@ -79,7 +79,7 @@ Sathe_2025b_sacituzumab_orr <- function() {
   })
 
   model({
-    logit_orr <- orr_intercept + e_cav_orr * CAV
+    logit_orr <- orr_intercept + cov_cav_orr * CAV
     prob_orr_central <- expit(logit_orr)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

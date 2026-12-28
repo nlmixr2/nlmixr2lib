@@ -68,11 +68,11 @@ str(rxode2::rxode(readModelDb("Simeoni_2024_belimumab"))$population)
 | `lvc` (V1) | log(2.728 L) | Online Resource 7: V1 = 2728 mL |
 | `lq` (Q) | log(0.487 L/day) | Online Resource 7: Q = 487 mL/day |
 | `lvp` (V2) | log(1.992 L) | Online Resource 7: V2 = 1992 mL |
-| `e_ffm_cl` (FFM exponent on CL and Q) | 0.624 | Online Resource 7 (Q row: 'See FFMBL on CL') |
-| `e_ffm_vc` (FFM exponent on V1 and V2) | 0.723 | Online Resource 7 (V2 row: 'See FFMBL on V1') |
-| `e_alb_cl` (theta1, albumin exponent) | -1.74 | Online Resource 7 |
-| `e_upcr_alb_cl` (theta2, attenuation by uPCR) | 0.0832 | Online Resource 7 |
-| `e_upcr_cl` (linear uPCR effect on CL) | 0.0663 | Online Resource 7 |
+| `cov_ffm_cl` (FFM exponent on CL and Q) | 0.624 | Online Resource 7 (Q row: 'See FFMBL on CL') |
+| `cov_ffm_vc` (FFM exponent on V1 and V2) | 0.723 | Online Resource 7 (V2 row: 'See FFMBL on V1') |
+| `cov_alb_cl` (theta1, albumin exponent) | -1.74 | Online Resource 7 |
+| `cov_upcr_alb_cl` (theta2, attenuation by uPCR) | 0.0832 | Online Resource 7 |
+| `cov_upcr_cl` (linear uPCR effect on CL) | 0.0663 | Online Resource 7 |
 | `etalcl`, `etalvc`, `etalvp` | 0.0593, 0.0322, 0.133 | Online Resource 7 (omega^2; CV 24.7%, 18.1%, 37.7%) |
 | `etapropSd` (IIV on the proportional error) | 0.346 | Online Resource 7 (omega^2 PROP; CV 64.3%) |
 | `propSd` | 0.241 | Online Resource 7 (PROP) |

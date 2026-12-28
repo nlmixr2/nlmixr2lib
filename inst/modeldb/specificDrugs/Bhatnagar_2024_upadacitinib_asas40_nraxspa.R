@@ -94,7 +94,7 @@ Bhatnagar_2024_upadacitinib_asas40_nraxspa <- function() {
     label("Logit of the probability of an ASAS40 response at week 14 on placebo (unitless)")
     # Table S4, ASAS40 Response in nr-axSpA, "Intercept": -1.17 (95% CI -1.72, -0.630). expit(-1.17) = 0.237.
 
-    e_on_treatment_logitasas40 <- 0.745
+    cov_on_treatment_logitasas40 <- 0.745
     label("Increase in the ASAS40 log-odds for upadacitinib 15 mg once daily versus placebo (unitless)")
     # Table S4, ASAS40 Response in nr-axSpA, "Active treatment": 0.745 (95% CI 0.0224, 1.47), p = 0.0433. Odds ratio exp(0.745) = 2.11.
 
@@ -111,7 +111,7 @@ Bhatnagar_2024_upadacitinib_asas40_nraxspa <- function() {
 
   model({
     # Treatment-effect logistic regression, Bhatnagar 2024 Equation 3.
-    lpasas40    <- logitasas40 + e_on_treatment_logitasas40 * ON_TREATMENT
+    lpasas40    <- logitasas40 + cov_on_treatment_logitasas40 * ON_TREATMENT
     prob_asas40 <- expit(lpasas40)
 
     prob_asas40 ~ add(addSd)

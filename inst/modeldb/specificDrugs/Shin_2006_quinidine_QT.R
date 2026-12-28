@@ -160,20 +160,20 @@ Shin_2006_quinidine_QT <- function() {
     # 'Adjusted model' row). Standard errors reported in parentheses
     # below each estimate.
     # ------------------------------------------------------------------
-    lE0 <- log(408)
+    le0 <- log(408)
     label("Baseline QTc, male reference (ms)")
     # Shin 2006 Table 3 'Adjusted model' E0 = 408 + 34*(1-SEX); SE 7.9
     # on the male reference value (408). The +34 ms additive female
     # shift is encoded as a separate covariate effect below.
 
-    lEmax <- log(136)
+    lemax <- log(136)
     label("Maximum QTc prolongation DeltaEmax, Korean reference (ms)")
     # Shin 2006 Table 3 'Adjusted model' DeltaEmax = 136*fETHN +
     # Cfemale; SE 18.7 on the Korean reference value (136). The
     # multiplicative ethnicity and additive interaction are encoded as
     # separate covariate-effect terms below.
 
-    lEC50 <- log(3.13)
+    lec50 <- log(3.13)
     label("EC50 (uM)")
     # Shin 2006 Table 3 'Adjusted model' EC50 = 3.13 uM, SE 0.71.
     # Source paper reports EC50 in uM; converted to mg/L inside model()
@@ -187,20 +187,20 @@ Shin_2006_quinidine_QT <- function() {
     # Table 3 apply to E0 / DEmax / EC50 typical values, not to the
     # covariate coefficients themselves.
     # ------------------------------------------------------------------
-    e_sexf_E0 <- fixed(34)
+    cov_sexf_E0 <- fixed(34)
     label("Additive E0 shift in females (ms)")
     # Shin 2006 Table 3 footnote and Results paragraph after Table 2:
     # E0(ms) = 408 + 34*(1-SEX) with SEX = 1 male / 0 female, so the
     # +34 ms shift applies to female subjects. Implemented here as
     # 34 * SEXF after the source-to-canonical inversion.
 
-    e_white_Emax <- fixed(0.26)
+    cov_white_Emax <- fixed(0.26)
     label("Multiplicative DeltaEmax factor in Caucasians (unitless)")
     # Shin 2006 Table 3 footnote: fETHN = 1 for Koreans, 1.26 for
     # Caucasians. Implemented here as (1 + 0.26 * RACE_WHITE) after the
     # source-to-canonical inversion (RACE_WHITE = 1 - ETHN).
 
-    e_white_sexf_Emax <- fixed(106)
+    cov_white_sexf_Emax <- fixed(106)
     label("Additive DeltaEmax interaction in Caucasian females (ms)")
     # Shin 2006 Table 3 footnote and Results paragraph after Table 2:
     # Cfemale = 106 for Caucasian female, 0 otherwise. Implemented as
@@ -213,9 +213,9 @@ Shin_2006_quinidine_QT <- function() {
     # values; the IIV is applied multiplicatively as exp(eta) around
     # the covariate-adjusted typical value in model().
     # ------------------------------------------------------------------
-    etalE0   ~ 0.004   # Shin 2006 Table 3 'Adjusted model' w^2 E0 = 0.004 (SE 0.002).
-    etalEmax ~ 0.0002  # Shin 2006 Table 3 'Adjusted model' w^2 Emax = 0.0002 (SE 0.004).
-    etalEC50 ~ 0.48    # Shin 2006 Table 3 'Adjusted model' w^2 EC50 = 0.48 (SE 0.20).
+    etale0   ~ 0.004   # Shin 2006 Table 3 'Adjusted model' w^2 E0 = 0.004 (SE 0.002).
+    etalemax ~ 0.0002  # Shin 2006 Table 3 'Adjusted model' w^2 Emax = 0.0002 (SE 0.004).
+    etalec50 ~ 0.48    # Shin 2006 Table 3 'Adjusted model' w^2 EC50 = 0.48 (SE 0.20).
 
     # ------------------------------------------------------------------
     # Residual error. Shin 2006 Methods describe a 'constant
@@ -253,8 +253,8 @@ Shin_2006_quinidine_QT <- function() {
     #    fETHN = 1 (Korean) or 1.26 (Caucasian)
     #    Cfem  = 106 (Caucasian female) or 0 (other)
     # ================================================================
-    fETHN <- 1 + e_white_Emax * RACE_WHITE
-    Cfem  <- e_white_sexf_Emax * SEXF * RACE_WHITE
+    fETHN <- 1 + cov_white_Emax * RACE_WHITE
+    Cfem  <- cov_white_sexf_Emax * SEXF * RACE_WHITE
 
     # ================================================================
     # 3. Individual PD parameters. Typical values are the
@@ -262,13 +262,13 @@ Shin_2006_quinidine_QT <- function() {
     #    multiplicatively as exp(eta) around the typical value, per the
     #    source paper's lognormal-distribution assumption.
     # ================================================================
-    E0_typ   <- exp(lE0) + e_sexf_E0 * SEXF
-    E0_ind   <- E0_typ * exp(etalE0)
+    E0_typ   <- exp(le0) + cov_sexf_E0 * SEXF
+    E0_ind   <- E0_typ * exp(etale0)
 
-    Emax_typ <- exp(lEmax) * fETHN + Cfem
-    Emax_ind <- Emax_typ * exp(etalEmax)
+    Emax_typ <- exp(lemax) * fETHN + Cfem
+    Emax_ind <- Emax_typ * exp(etalemax)
 
-    EC50_ind <- exp(lEC50 + etalEC50)
+    EC50_ind <- exp(lec50 + etalec50)
 
     # ================================================================
     # 4. Emax pharmacodynamic model

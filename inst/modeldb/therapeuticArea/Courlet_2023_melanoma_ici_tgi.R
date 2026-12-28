@@ -104,18 +104,18 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # Table 2, 'Model including clinical covariates' column.
     lrbase <- log(7.78)
     label("Typical total tumor burden at baseline TTB0 (cm^3)") # Table 2 TTB0 = 7.78 cm3 (RSE 15.6%)
-    lkgrowth <- fixed(log(0.0081))
+    lkgrow <- fixed(log(0.0081))
     label("Exponential tumor growth rate constant kgrowth (1/day)") # Table 2 kgrowth = 0.0081 day-1, Fixed (Chatterjee 2017 linear-SLD rate x 3, Supplementary Material S1)
     lkkill <- log(0.008)
     label("Tumor killing rate constant kkill shared by the three ICIs (1/day)") # Table 2 kkill = 0.008 day-1 (RSE 22.1%)
 
-    e_alb_rbase <- -5.27
+    cov_alb_rbase <- -5.27
     label("Power exponent of albumin/42 on TTB0 (unitless)") # Table 2 beta albumin = -5.27 (RSE 27.1%)
-    e_nlr_rbase <- 0.76
+    cov_nlr_rbase <- 0.76
     label("Power exponent of NLR/3.14 on TTB0 (unitless)") # Table 2 beta neutrophil-lymphocyte ratio = 0.76 (RSE 36.5%)
-    e_ecog_ge1_rbase <- 0.65
+    cov_ecog_ge1_rbase <- 0.65
     label("Exponential effect of ECOG > 0 on TTB0 (unitless)") # Table 2 beta ECOG >0 = 0.65 (RSE 46.1%)
-    e_tum_nras_mut_kgrowth <- -1.22
+    cov_tum_nras_mut_kgrowth <- -1.22
     label("Exponential effect of NRAS mutation on kgrowth (unitless)") # Table 2 beta NRAS mutated = -1.22 (RSE 44.9%)
 
     # IIV: Table 2 reports omega as a coefficient of variation (%) of a
@@ -125,7 +125,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # (Results, Model evaluation) is reproduced as the reduction in omega
     # from the base model. Diagonal omega matrix.
     etalrbase ~ log(1 + 1.23^2) # Table 2 omega TTB0 = 123%
-    etalkgrowth ~ log(1 + 0.49^2) # Table 2 omega kgrowth = 49%
+    etalkgrow ~ log(1 + 0.49^2) # Table 2 omega kgrowth = 49%
     etalkkill ~ log(1 + 1.85^2) # Table 2 omega kkill = 185%
 
     # Monolix errorModel = constant(a) on a logNormal observation
@@ -139,12 +139,12 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # kgrowth,i = 0.0081 x e^(-1.22 x NRAScat,i)
     rbase <- exp(
       lrbase +
-        e_alb_rbase * log(ALB / 42) +
-        e_nlr_rbase * log(NLR / 3.14) +
-        e_ecog_ge1_rbase * ECOG_GE1 +
+        cov_alb_rbase * log(ALB / 42) +
+        cov_nlr_rbase * log(NLR / 3.14) +
+        cov_ecog_ge1_rbase * ECOG_GE1 +
         etalrbase
     )
-    kgrowth <- exp(lkgrowth + e_tum_nras_mut_kgrowth * TUM_NRAS_MUT + etalkgrowth)
+    kgrowth <- exp(lkgrow + cov_tum_nras_mut_kgrowth * TUM_NRAS_MUT + etalkgrow)
     kkill <- exp(lkkill + etalkkill)
 
     # Supplementary Material S6: exponential growth; log-kill treatment

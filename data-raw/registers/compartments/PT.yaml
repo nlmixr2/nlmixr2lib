@@ -1,0 +1,8 @@
+names:
+- PT
+role: Prothrombin time coagulation-test PD output.
+example_models:
+- Liu_2022_dabigatran.R
+- Xu_2012_rivaroxaban.R
+gloss: canonical prothrombin time
+section: Standard clinical PD-output biomarkers

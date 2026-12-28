@@ -344,12 +344,12 @@ Liang_2026_remimazolam <- function() {
     # Theory-based allometric exponents. All six were fixed rather than
     # estimated (Methods 2.6.1 after Equation 3; Table 4 footnote), and carry
     # the FIX flag as THETA(7)-THETA(12) of the control stream.
-    e_wt_cl  <- fixed(0.75) ; label("Allometric exponent of body weight on CL (unitless)")               # Equation 3: 0.75 for CL
-    e_wt_vc  <- fixed(1)    ; label("Allometric exponent of body weight on V1 (unitless)")               # Equation 3: 1.0 for V1
-    e_wt_vp  <- fixed(1)    ; label("Allometric exponent of body weight on V2 (unitless)")               # Equation 3: 1.0 for V2
-    e_wt_q   <- fixed(0.75) ; label("Allometric exponent of body weight on Q2 (unitless)")               # Equation 3: 0.75 for Q2
-    e_wt_vp2 <- fixed(1)    ; label("Allometric exponent of body weight on V3 (unitless)")               # Equation 3: 1.0 for V3
-    e_wt_q2  <- fixed(0.75) ; label("Allometric exponent of body weight on Q3 (unitless)")               # Equation 3: 0.75 for Q3
+    cov_wt_cl  <- fixed(0.75) ; label("Allometric exponent of body weight on CL (unitless)")               # Equation 3: 0.75 for CL
+    cov_wt_vc  <- fixed(1)    ; label("Allometric exponent of body weight on V1 (unitless)")               # Equation 3: 1.0 for V1
+    cov_wt_vp  <- fixed(1)    ; label("Allometric exponent of body weight on V2 (unitless)")               # Equation 3: 1.0 for V2
+    cov_wt_q   <- fixed(0.75) ; label("Allometric exponent of body weight on Q2 (unitless)")               # Equation 3: 0.75 for Q2
+    cov_wt_vp2 <- fixed(1)    ; label("Allometric exponent of body weight on V3 (unitless)")               # Equation 3: 1.0 for V3
+    cov_wt_q2  <- fixed(0.75) ; label("Allometric exponent of body weight on Q3 (unitless)")               # Equation 3: 0.75 for Q3
 
     # Exponential IIV (Equation 4) on all six disposition parameters, with two
     # 2x2 OMEGA blocks matching $OMEGA BLOCK(2) twice then two diagonal
@@ -401,12 +401,12 @@ Liang_2026_remimazolam <- function() {
     wt_ref <- 62
 
     # Individual disposition parameters, Equation 3 combined with Equation 4.
-    cl  <- exp(lcl  + etalcl)  * (WT / wt_ref)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / wt_ref)^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * (WT / wt_ref)^e_wt_vp
-    q   <- exp(lq   + etalq)   * (WT / wt_ref)^e_wt_q
-    vp2 <- exp(lvp2 + etalvp2) * (WT / wt_ref)^e_wt_vp2
-    q2  <- exp(lq2  + etalq2)  * (WT / wt_ref)^e_wt_q2
+    cl  <- exp(lcl  + etalcl)  * (WT / wt_ref)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / wt_ref)^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * (WT / wt_ref)^cov_wt_vp
+    q   <- exp(lq   + etalq)   * (WT / wt_ref)^cov_wt_q
+    vp2 <- exp(lvp2 + etalvp2) * (WT / wt_ref)^cov_wt_vp2
+    q2  <- exp(lq2  + etalq2)  * (WT / wt_ref)^cov_wt_q2
 
     # Three-compartment linear disposition with intravenous input, written out
     # explicitly. This is the ODE form of the source model's ADVAN11 TRANS4

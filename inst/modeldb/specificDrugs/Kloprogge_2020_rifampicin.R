@@ -59,13 +59,13 @@ Kloprogge_2020_rifampicin <- function() {
     lvc <- log(31.3); label("Apparent volume of distribution V/F at 70 kg (L)")         # S1 Table 'Vc (l)' rifampicin = 31.3 (CI 23.19-39.06)
     lka <- fixed(log(0.277)); label("First-order absorption rate constant ka (1/h)")     # S1 Table 'ka (hr-1)' rifampicin = 0.277 fixed
     lmtt <- fixed(log(0.326)); label("Mean transit time MTT (h)")                        # S1 Table 'MTT (hr)' rifampicin = 0.326 fix
-    lnn <- fixed(log(1.5)); label("Number of absorption transit compartments NN (unitless)") # S1 Table 'Transit compartments (n)' rifampicin = 1.5 fix
+    lntr <- fixed(log(1.5)); label("Number of absorption transit compartments NN (unitless)") # S1 Table 'Transit compartments (n)' rifampicin = 1.5 fix
     lfdepot <- fixed(log(1)); label("Oral bioavailability F; CL/F and V/F are F-relative (fraction)") # not estimated; apparent parameters
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Sloan 2017
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)")     # Supplementary section 2 'using allometry'; exponent value from Sloan 2017
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Sloan 2017
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)")     # Supplementary section 2 'using allometry'; exponent value from Sloan 2017
 
-    e_sex_cl <- 0.183; label("Log-scale effect of male sex on CL/F; applied as (1 - SEXF) (unitless)") # S1 Table 'Cl~Male' = 0.183 (CI -0.036 to 0.385)
+    cov_sex_cl <- 0.183; label("Log-scale effect of male sex on CL/F; applied as (1 - SEXF) (unitless)") # S1 Table 'Cl~Male' = 0.183 (CI -0.036 to 0.385)
 
     # IIV: S1 Table footnote 'IIV was calculated as 100 x sqrt(e^eta - 1)',
     # so omega^2 = log(1 + CV^2). The fixed MTT value back-transforms to the
@@ -77,11 +77,11 @@ Kloprogge_2020_rifampicin <- function() {
     propSd <- 0.194; label("Proportional residual error (fraction)") # S1 Table 'Proportional residual variability (%)' rifampicin = 19.40
   })
   model({
-    cl <- exp(lcl + etalcl + e_sex_cl * (1 - SEXF)) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_sex_cl * (1 - SEXF)) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot)
 
     kel <- cl / vc
@@ -90,7 +90,7 @@ Kloprogge_2020_rifampicin <- function() {
     # NN) into a virtual depot, then first-order absorption, as in the Sloan
     # 2017 source model. f(depot) <- 0 suppresses the bolus; transit() reads
     # the dose from podo(depot).
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
     f(depot) <- 0
 

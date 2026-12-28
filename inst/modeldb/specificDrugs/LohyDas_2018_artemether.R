@@ -263,9 +263,9 @@ LohyDas_2018_artemether <- function() {
     # (Vc/F, Vp/F, V_ARM/F, and V_DHA/F).' The exponents are structural choices
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on clearances (CL_ARM/F, CL_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on volumes (V_ARM/F, V_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
@@ -305,16 +305,14 @@ LohyDas_2018_artemether <- function() {
     # 'The unexplained residual error was estimated using an additive error
     # model on the logarithmic scale for all drugs, which equates to an
     # exponential error model on an arithmetic scale. In the case of ARM and
-    # DHA, a separate additive error model was used for each analyte.' By the
-    # standing nlmixr2lib convention an additive-on-log-scale residual maps to
-    # a proportional residual in linear space, with propSd equal to the
-    # log-scale SD. Table 2 reports each as a percentage. Both are large,
+    # DHA, a separate additive error model was used for each analyte.'
+    # Table 2 reports each log-scale SD as a percentage. Both are large,
     # consistent with the erratic absorption and the 24-28% of observations
     # below the limit of quantification.
-    propSd <- 0.984
-    label("Proportional residual SD for artemether plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
-    propSd_dihydroart <- 1.13
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
+    expSd <- 0.984
+    label("Residual SD on the log scale, artemether (unitless)")  # Lohy Das 2018 Table 2: RUV (Artemether) = 98.4% (%RSE 5.54, 90% CI 92.0-108)
+    expSd_dihydroart <- 1.13
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Lohy Das 2018 Table 2: RUV (Dihydroartemisinin) = 113% (%RSE 6.01, 90% CI 109-129)
   })
 
   model({
@@ -339,10 +337,10 @@ LohyDas_2018_artemether <- function() {
     # centered on the cohort median WT = 59 kg (Lohy Das 2018 Methods; Results
     # 'Covariates'). `cl` is the PRE-INDUCED artemether clearance; the
     # time-varying induced clearance is formed below from the enzyme state.
-    cl <- exp(lcl + etalcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 59)^e_wt_cl
-    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 59)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 59)^cov_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 59)^cov_wt_vc
 
     emax <- exp(lemax)
     ec50 <- exp(lec50)
@@ -399,9 +397,8 @@ LohyDas_2018_artemether <- function() {
     # random effects carry the variability.
     f(depot) <- exp(lfdepot + etalfdepot + iov_fdepot)
 
-    # NONMEM additive-on-log-scale residual maps to nlmixr2 proportional, one
-    # per analyte.
-    Cc ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Additive residual on log-transformed concentrations, one per analyte.
+    Cc ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

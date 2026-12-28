@@ -45,8 +45,8 @@ FernandezTeruel_2025_capivasertib <- function() {
         "median, which is 65 kg (Table S1); the equations printed on p. 7 read",
         "(BBW/67) in both places, and the equation governs. Enters twice:",
         "a POWER effect on the initial apparent clearance,",
-        "CL0/F * (WT/67)^e_wt_cl, and a POWER effect on the logit-scale",
-        "first-order absorbed fraction, LogitF1 * (WT/67)^e_wt_logitffo.",
+        "CL0/F * (WT/67)^cov_wt_cl, and a POWER effect on the logit-scale",
+        "first-order absorbed fraction, LogitF1 * (WT/67)^cov_wt_logitffo.",
         "Both forms CHANGED from the 2024 parent model, where weight entered",
         "CL0/F as a linear deviation (1 + (WT - 67) * 0.00585); reading the",
         "2025 coefficient 0.302 as a per-kg linear term would be absurd.",
@@ -63,7 +63,7 @@ FernandezTeruel_2025_capivasertib <- function() {
       notes = paste(
         "Source column AGE. New in this analysis: age was NOT a covariate in",
         "the 2024 parent model. Enters CL0/F as a power term normalised to",
-        "57 years, (AGE/57)^e_age_cl, with e_age_cl negative, so apparent",
+        "57 years, (AGE/57)^cov_age_cl, with cov_age_cl negative, so apparent",
         "clearance FALLS with increasing age. 57 years is both the printed",
         "normalisation constant in the p. 7 equation and the cohort median",
         "(Table S1, range 26-87). The paper reports the resulting exposure",
@@ -114,8 +114,8 @@ FernandezTeruel_2025_capivasertib <- function() {
         "Source column DOSE. The planned twice-daily dose level, 80-800 mg",
         "(Table S1), not the daily total. Enters the maximal auto-inhibition of",
         "CL/F as a linear-deviation term centred on 480 mg,",
-        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax), applied to",
-        "the LOG-scale magnitude. Because e_dose_cl_time_emax is negative and",
+        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * cov_dose_cl_time_emax), applied to",
+        "the LOG-scale magnitude. Because cov_dose_cl_time_emax is negative and",
         "the log-scale magnitude is itself negative, the extent of",
         "auto-inhibition GROWS with dose. This encoding reproduces both of the",
         "paper's printed reductions exactly: 11.2% at 400 mg and 29.1% at",
@@ -143,7 +143,7 @@ FernandezTeruel_2025_capivasertib <- function() {
         "Fernandez Teruel 2025. Setting CONMED_PACLITAXEL = 1 therefore",
         "simulates a cross-fit approximation, NOT a 2025 estimate; every other",
         "parameter shared by the two fits was re-estimated. See the",
-        "`e_pacl_cl_time_emax` entry in ini() and the vignette Errata for the",
+        "`cov_pacl_cl_time_emax` entry in ini() and the vignette Errata for the",
         "full provenance. The reference level pools capivasertib monotherapy",
         "and capivasertib + fulvestrant, since fulvestrant was screened and",
         "not retained."
@@ -335,10 +335,10 @@ FernandezTeruel_2025_capivasertib <- function() {
     #   CL0/Fi = CL0/F * (BBW/67)^CL0_BBW * (AGE/57)^CL0_AGE * exp(eta)
     # BOTH are POWER exponents. This is a change of functional form from the
     # 2024 parent model, where weight entered CL0/F as a linear deviation.
-    e_wt_cl            <- 0.302;    label("Power exponent of (WT / 67 kg) acting on CL0/F (unitless)")                              # Fernandez Teruel 2025 Table 2: CL0_BBW = 0.302 (bootstrap median 0.334, 95% CI 0.189-0.492)
-    e_age_cl           <- -0.314;   label("Power exponent of (AGE / 57 years) acting on CL0/F (unitless)")                          # Fernandez Teruel 2025 Table 2: CL0_AGE = -0.314 (bootstrap median -0.319, 95% CI -0.476 to -0.151)
-    e_wt_logitffo      <- -1.27;    label("Power exponent of (WT / 67 kg) acting on the logit-scale first-order fraction (unitless)")  # Fernandez Teruel 2025 Table 2: F1_BBW = -1.27 (bootstrap median -1.2, 95% CI -1.62 to -0.811)
-    e_dose_cl_time_emax <- -0.00213; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")   # Fernandez Teruel 2025 Table 2: Imax_dose = -0.00213 (bootstrap median -0.00209, 95% CI -0.00253 to -0.00133)
+    cov_wt_cl            <- 0.302;    label("Power exponent of (WT / 67 kg) acting on CL0/F (unitless)")                              # Fernandez Teruel 2025 Table 2: CL0_BBW = 0.302 (bootstrap median 0.334, 95% CI 0.189-0.492)
+    cov_age_cl           <- -0.314;   label("Power exponent of (AGE / 57 years) acting on CL0/F (unitless)")                          # Fernandez Teruel 2025 Table 2: CL0_AGE = -0.314 (bootstrap median -0.319, 95% CI -0.476 to -0.151)
+    cov_wt_logitffo      <- -1.27;    label("Power exponent of (WT / 67 kg) acting on the logit-scale first-order fraction (unitless)")  # Fernandez Teruel 2025 Table 2: F1_BBW = -1.27 (bootstrap median -1.2, 95% CI -1.62 to -0.811)
+    cov_dose_cl_time_emax <- -0.00213; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")   # Fernandez Teruel 2025 Table 2: Imax_dose = -0.00213 (bootstrap median -0.00209, 95% CI -0.00253 to -0.00133)
 
     # NOT REPORTED IN THIS PAPER -- the value below is BORROWED from the 2024
     # parent model, held constant, and is the ONE parameter in this file that
@@ -371,7 +371,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     #   CL_ss/F ratio = (1 - 0.0225) / (1 - 0.1711) = 1.179   vs printed 1.20
     # (1.179 is the typical-subject value; the printed 1.20 is a median over a
     # cohort carrying IIV on Imax.)
-    e_pacl_cl_time_emax <- fixed(1.15); label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # NOT from Fernandez Teruel 2025, which reports no estimate: borrowed from the 2024 parent, Fernandez-Teruel 2024 Table 3 Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91), by decision of the maintainers (2026-09-11). See vignette Errata.
+    cov_pacl_cl_time_emax <- fixed(1.15); label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # NOT from Fernandez Teruel 2025, which reports no estimate: borrowed from the 2024 parent, Fernandez-Teruel 2024 Table 3 Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91), by decision of the maintainers (2026-09-11). See vignette Errata.
 
     # --- Between-subject variability ---------------------------------------
     # Table 2 reports every IIV in a single column headed "CV (%)", and one of
@@ -411,7 +411,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     #         (1 + exp(LogitF1 * (BBW/67)^F1_BBW + eta))
     # Note the exponent acts on the NORMALISED weight and multiplies the whole
     # logit, exactly as printed.
-    logitffo_ind <- logitffo * (WT / 67)^e_wt_logitffo + etalogitffo
+    logitffo_ind <- logitffo * (WT / 67)^cov_wt_logitffo + etalogitffo
     ffo <- expit(logitffo_ind)
 
     # Absorption lag time. Formulation selects the magnitude and the overnight
@@ -423,7 +423,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     # --- 2. Disposition ----------------------------------------------------
     # Fernandez Teruel 2025 p. 7:
     #   CL0/Fi = CL0/F * (BBW/67)^CL0_BBW * (AGE/57)^CL0_AGE * exp(eta)
-    cl_base <- exp(lcl + etalcl) * (WT / 67)^e_wt_cl * (AGE / 57)^e_age_cl
+    cl_base <- exp(lcl + etalcl) * (WT / 67)^cov_wt_cl * (AGE / 57)^cov_age_cl
     vc      <- exp(lvc + etalvc)
     vp      <- exp(lvp)
     q       <- exp(lq)
@@ -442,8 +442,8 @@ FernandezTeruel_2025_capivasertib <- function() {
     # SMALLER multiplier (0.659) and gives the LARGER inhibition (29.1%),
     # while 400 mg carries 1.170 and gives 11.2%.
     lcl_time_emax_ind <- lcl_time_emax *
-      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax) *
-      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_emax) *
+      (1 + (DOSE_CAPIVASERTIB_MG - 480) * cov_dose_cl_time_emax) *
+      (1 + CONMED_PACLITAXEL * cov_pacl_cl_time_emax) *
       exp(etalcl_time_emax)
     cl_time_max_i <- -exp(lcl_time_emax_ind)
     cl_t50        <- exp(lcl_t50)

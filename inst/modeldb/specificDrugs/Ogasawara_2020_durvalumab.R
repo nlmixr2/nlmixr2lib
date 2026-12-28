@@ -96,20 +96,20 @@ Ogasawara_2020_durvalumab <- function() {
 
     # Covariate effects on CL (continuous: power model; categorical: multiplicative)
     # From Table 3 footnote b
-    e_alb_cl   <- -1.58  ; label("Power exponent of albumin on CL (unitless)")
-    e_igg_cl   <- 0.258  ; label("Power exponent of IgG on CL (unitless)")
-    e_spdl1_cl <- 0.0617 ; label("Power exponent of soluble PD-L1 on CL (unitless)")
-    e_ldh_cl   <- 0.115  ; label("Power exponent of LDH on CL (unitless)")
-    e_wt_cl    <- 0.581  ; label("Allometric exponent of body weight on CL (unitless)")
-    e_sex_cl   <- 0.791  ; label("Multiplicative factor on CL for females (unitless)")
-    e_mdsaml_cl <- 1.26  ; label("Multiplicative factor on CL for MDS/AML (unitless)")
+    cov_alb_cl   <- -1.58  ; label("Power exponent of albumin on CL (unitless)")
+    cov_igg_cl   <- 0.258  ; label("Power exponent of IgG on CL (unitless)")
+    cov_spdl1_cl <- 0.0617 ; label("Power exponent of soluble PD-L1 on CL (unitless)")
+    cov_ldh_cl   <- 0.115  ; label("Power exponent of LDH on CL (unitless)")
+    cov_wt_cl    <- 0.581  ; label("Allometric exponent of body weight on CL (unitless)")
+    cov_sex_cl   <- 0.791  ; label("Multiplicative factor on CL for females (unitless)")
+    cov_mdsaml_cl <- 1.26  ; label("Multiplicative factor on CL for MDS/AML (unitless)")
 
     # Covariate effects on Vc
     # From Table 3 footnote c
-    e_alb_vc   <- -0.566 ; label("Power exponent of albumin on Vc (unitless)")
-    e_wt_vc    <- 0.451  ; label("Allometric exponent of body weight on Vc (unitless)")
-    e_sex_vc   <- 0.790  ; label("Multiplicative factor on Vc for females (unitless)")
-    e_mm_vc    <- 0.820  ; label("Multiplicative factor on Vc for multiple myeloma (unitless)")
+    cov_alb_vc   <- -0.566 ; label("Power exponent of albumin on Vc (unitless)")
+    cov_wt_vc    <- 0.451  ; label("Allometric exponent of body weight on Vc (unitless)")
+    cov_sex_vc   <- 0.790  ; label("Multiplicative factor on Vc for females (unitless)")
+    cov_mm_vc    <- 0.820  ; label("Multiplicative factor on Vc for multiple myeloma (unitless)")
 
     # Inter-individual variability (diagonal).  nlmixr2 `etaX ~ value` stores the
     # variance (omega^2).  For log-normal parameters the paper's %CV back-converts
@@ -130,19 +130,19 @@ Ogasawara_2020_durvalumab <- function() {
     # Equations from Table 3 footnotes b and c
 
     cl <- exp(lcl + etalcl) *
-      (ALB / 40)^e_alb_cl *
-      (IGG / 7.6)^e_igg_cl *
-      (SPDL1 / 173.8)^e_spdl1_cl *
-      (LDH / 216)^e_ldh_cl *
-      (WT / 74.7)^e_wt_cl *
-      e_sex_cl^SEXF *
-      e_mdsaml_cl^DIS_MDS_AML
+      (ALB / 40)^cov_alb_cl *
+      (IGG / 7.6)^cov_igg_cl *
+      (SPDL1 / 173.8)^cov_spdl1_cl *
+      (LDH / 216)^cov_ldh_cl *
+      (WT / 74.7)^cov_wt_cl *
+      cov_sex_cl^SEXF *
+      cov_mdsaml_cl^DIS_MDS_AML
 
     vc <- exp(lvc + etalvc) *
-      (ALB / 40)^e_alb_vc *
-      (WT / 74.7)^e_wt_vc *
-      e_sex_vc^SEXF *
-      e_mm_vc^DIS_MM
+      (ALB / 40)^cov_alb_vc *
+      (WT / 74.7)^cov_wt_vc *
+      cov_sex_vc^SEXF *
+      cov_mm_vc^DIS_MM
 
     q  <- exp(lq)
     vp <- exp(lvp)

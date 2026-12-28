@@ -73,13 +73,13 @@ str(readModelDb("Baaz_2023_panitumumab_folfox")()$population)
 | `lkdrug_folfox` (aFOLFOX) | log(2.0e-4) m^2/(mg month) | Table 1 |
 | `lkdrug_panitumumab` (aPani) | log(7.3e-3) kg/(mg month) | Table 1 |
 | `llambda` (gamma) | log(0.18) 1/month | Table 1; Methods: one gamma for both drugs |
-| `e_dsld_haz` (alpha) | 0.0041 1/mm | Table 1 |
+| `cov_dsld_haz` (alpha) | 0.0041 1/mm | Table 1 |
 | `lbase_haz` (beta) | log(0.035) 1/month | Table 1 |
 | `etalrbase`, `etalkge`, `etalkdrug_folfox`, `etallambda` | 0.76^2, 0.53^2, 0.41^2, 1.06^2 | Table 1 'BSV' column (Monolix omega = SD of eta); diagonal (Methods) |
 | `addSd` (s1) | 2.27 mm | Table 1 and footnote |
 | `propSd` (s2) | 0.15 | Table 1 and footnote |
 | `lalfa_haz` (k) | log(1.50) | Table 1 |
-| `lte_haz` (lambda) | log(36) month | Table 1 |
+| `ltime_haz` (lambda) | log(36) month | Table 1 |
 | `d/dt(tumor_size) = kg*SLD - (aFOLFOX*D_FOLFOX + aPani*D_Pani)*exp(-gamma*t)*SLD` | n/a | Methods TGI equations; Data S1 (`atot`, `ddt_SLD`) |
 | growth set to 0 when SLD > 1e6 mm | n/a | Data S1 |
 | `haz_ntp = max(alpha*dSLD/dt + beta, 0)` | n/a | Methods `h1`; Data S1 |
@@ -147,7 +147,7 @@ drop_grid <- seq(0, 48, by = 0.1)
 sim_drop <- rxode2::rxSolve(mod_drop, rxode2::et(drop_grid),
                             returnType = "data.frame")
 th_d <- rxode2::rxode(mod_drop)$theta
-sur_closed <- exp(-(sim_drop$time / exp(th_d[["lte_haz"]]))^exp(th_d[["lalfa_haz"]]))
+sur_closed <- exp(-(sim_drop$time / exp(th_d[["ltime_haz"]]))^exp(th_d[["lalfa_haz"]]))
 stopifnot(max(abs(sim_drop$sur - sur_closed)) < 1e-6)
 ```
 

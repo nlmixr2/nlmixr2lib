@@ -290,14 +290,14 @@ Mao_2012_vernakalant <- function() {
     # poor-metabolizer effect (theta7) is a main effect applied
     # regardless of subject status. All three are additive shifts on the
     # log scale, relative to the ungenotyped reference stratum.
-    e_cyp2d6_em_healthy_cl <- 0.472; label("Effect of healthy volunteer AND CYP2D6 extensive metabolizer on log-CL (unitless)")   # Mao 2012 Table II theta5 (Volunteer and EM on CL) = 0.472 +/- 0.103; Table III CL = 0.56 L/h/kg
-    e_cyp2d6_em_patient_cl <- 0.156; label("Effect of patient AND CYP2D6 extensive/ultrarapid metabolizer on log-CL (unitless)")  # Mao 2012 Table II theta6 (Patient and EM on CL) = 0.156 +/- 0.038; Table III CL = 0.41 L/h/kg for EM/URM patients
-    e_cyp2d6_pm_cl         <- -0.535; label("Effect of CYP2D6 poor metabolizer on log-CL, either subject status (unitless)")      # Mao 2012 Table II theta7 (PM on CL) = -0.535 +/- 0.061; Table III CL = 0.20 L/h/kg for PMs
-    e_age_cl               <- -0.284; label("Power exponent on (AGE / 60) for CL (unitless)")                                     # Mao 2012 Table II theta8 (Age on CL) = -0.284 +/- 0.080; covariate equation theta8 * log(Age / 60)
-    e_creat_cl             <- -0.345; label("Power exponent on (CREAT / 100 umol/L) for CL (unitless)")                           # Mao 2012 Table II theta9 (Serum creatinine on CL) = -0.345 +/- 0.083; covariate equation theta9 * log(serum creatinine / 100)
+    cov_cyp2d6_em_healthy_cl <- 0.472; label("Effect of healthy volunteer AND CYP2D6 extensive metabolizer on log-CL (unitless)")   # Mao 2012 Table II theta5 (Volunteer and EM on CL) = 0.472 +/- 0.103; Table III CL = 0.56 L/h/kg
+    cov_cyp2d6_em_patient_cl <- 0.156; label("Effect of patient AND CYP2D6 extensive/ultrarapid metabolizer on log-CL (unitless)")  # Mao 2012 Table II theta6 (Patient and EM on CL) = 0.156 +/- 0.038; Table III CL = 0.41 L/h/kg for EM/URM patients
+    cov_cyp2d6_pm_cl         <- -0.535; label("Effect of CYP2D6 poor metabolizer on log-CL, either subject status (unitless)")      # Mao 2012 Table II theta7 (PM on CL) = -0.535 +/- 0.061; Table III CL = 0.20 L/h/kg for PMs
+    cov_age_cl               <- -0.284; label("Power exponent on (AGE / 60) for CL (unitless)")                                     # Mao 2012 Table II theta8 (Age on CL) = -0.284 +/- 0.080; covariate equation theta8 * log(Age / 60)
+    cov_creat_cl             <- -0.345; label("Power exponent on (CREAT / 100 umol/L) for CL (unitless)")                           # Mao 2012 Table II theta9 (Serum creatinine on CL) = -0.345 +/- 0.083; covariate equation theta9 * log(serum creatinine / 100)
 
     # Covariate effect on intercompartmental clearance.
-    e_dis_healthy_q <- 0.676; label("Effect of healthy volunteer on log-Q (unitless)")  # Mao 2012 Table II theta10 (Volunteer on Q) = 0.676 +/- 0.185; Table III Q = 2.63 L/h/kg in volunteers
+    cov_dis_healthy_q <- 0.676; label("Effect of healthy volunteer on log-Q (unitless)")  # Mao 2012 Table II theta10 (Volunteer on Q) = 0.676 +/- 0.185; Table III Q = 2.63 L/h/kg in volunteers
 
     # Interindividual variability: a full 4x4 correlated block on CL, Vc,
     # Vp, and Q. Mao 2012 Table II lists the block COLUMN-WISE (variance
@@ -351,14 +351,14 @@ Mao_2012_vernakalant <- function() {
     #   Vp = exp(theta3 + eta_Vp)
     #   Q  = exp(theta4 + theta10*(Subject = Volunteer) + eta_Q)
     cl <- exp(lcl + etalcl +
-                e_cyp2d6_em_healthy_cl * cyp2d6_em_healthy +
-                e_cyp2d6_em_patient_cl * cyp2d6_em_patient +
-                e_cyp2d6_pm_cl * CYP2D6_PM +
-                e_age_cl * log(AGE / 60) +
-                e_creat_cl * log(CREAT / 100)) * WT
+                cov_cyp2d6_em_healthy_cl * cyp2d6_em_healthy +
+                cov_cyp2d6_em_patient_cl * cyp2d6_em_patient +
+                cov_cyp2d6_pm_cl * CYP2D6_PM +
+                cov_age_cl * log(AGE / 60) +
+                cov_creat_cl * log(CREAT / 100)) * WT
     vc <- exp(lvc + etalvc) * WT
     vp <- exp(lvp + etalvp) * WT
-    q  <- exp(lq + etalq + e_dis_healthy_q * DIS_HEALTHY) * WT
+    q  <- exp(lq + etalq + cov_dis_healthy_q * DIS_HEALTHY) * WT
 
     # 3. Micro-constants.
     kel <- cl / vc

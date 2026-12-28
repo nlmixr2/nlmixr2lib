@@ -77,8 +77,8 @@ table below collects them.
 | PK | `ltlag` | 0.495 h | Table 2, `Lag time (hour)` (RSE 0.39%) |
 | PK | `lvc` | 31.1 L | Table 2, `V d /70 kg (L)` (RSE 3.13%) |
 | PK | `lcl` | 4.5 L/h | Table 2, `CL/70 kg (L/hour)` (RSE 2.53%) |
-| PK | `e_wt_cl` | 0.75 (fixed) | Covariate analysis, "clearance (CL; exponent = 0.75)" |
-| PK | `e_wt_vc` | 1 (fixed) | Covariate analysis, "volume of distribution (V d ; exponent = 1)" |
+| PK | `cov_wt_cl` | 0.75 (fixed) | Covariate analysis, "clearance (CL; exponent = 0.75)" |
+| PK | `cov_wt_vc` | 1 (fixed) | Covariate analysis, "volume of distribution (V d ; exponent = 1)" |
 | PK | `etalka` | 2.6 | Table 2, `omega 2 k a` (CV 353%) |
 | PK | `etaltlag` | 7.09e-5 | Table 2, `omega 2 lag time` (CV 0.842%) |
 | PK | `etalvc` | 0.0101 | Table 2, `omega 2 V d / F` (CV 10.1%) |

@@ -80,13 +80,13 @@ see "Assumptions and deviations" below.
 | `lka_ec` (enteric-coated capsule) | 0.0204 1/h | Results p.302, "the enteric-coated capsules displayed much slower absorption (0.0204 hour-1)" |
 | `tlag` (absorption lag time) | `fixed(0)` | **NOT REPORTED.** Named as a model component in the Abstract, Methods p.299 and Results p.302, but no value is printed anywhere in the paper or supplement |
 | `lcl` (CL/F at CrCL 115.7 mL/min) | 176 L/h | Table 2, `CL/F = 176 * (CrCL / 115.7)^0.848` |
-| `e_crcl_cl` | 0.848 | Table 2 (same equation) |
+| `cov_crcl_cl` | 0.848 | Table 2 (same equation) |
 | `lvc` (Vc/F at 82.5 kg) | 1250 L | **BACK-SOLVED** from Table 2 `Vss/F = 2041 L` plus the three printed terminal half-lives (Results p.302-303) |
 | `lvp` (Vp/F at 82.5 kg) | 791 L | **BACK-SOLVED**; `2041 - 1250` preserves the printed Vss/F exactly |
 | `lq` (Q/F) | 78.6 L/h | **BACK-SOLVED** from the same three (CL/F, t1/2) pairs |
-| `e_wt_vc_vp` | 1.0 | Table 2, `Vss/F = 2041 * (Body Weight / 82.5)^1.0` |
-| `e_race_black_vc_vp` | 0.1916 | Results p.302-303: Vss/F 2432 L (Black) vs 2041 L reference, i.e. `2432 / 2041 - 1` |
-| `e_race_other_vc_vp` | -0.02107 | Results p.302-303: Vss/F 1998 L (Other) vs 2041 L reference, i.e. `1998 / 2041 - 1` |
+| `cov_wt_vc_vp` | 1.0 | Table 2, `Vss/F = 2041 * (Body Weight / 82.5)^1.0` |
+| `cov_race_black_vc_vp` | 0.1916 | Results p.302-303: Vss/F 2432 L (Black) vs 2041 L reference, i.e. `2432 / 2041 - 1` |
+| `cov_race_other_vc_vp` | -0.02107 | Results p.302-303: Vss/F 1998 L (Other) vs 2041 L reference, i.e. `1998 / 2041 - 1` |
 | CrCL truncation at 150 mL/min | n/a | Results, "Subject Demographics" |
 | `etalcl`, `etalvc` block | 0.238 / 0.253 / 0.414 | Supplemental Table S3 (OMEGA variance-covariance); Results p.302, "An Omega block was used for CL/F and Vc/F" |
 | `etalvp` | 0.463 | Supplemental Table S3 |

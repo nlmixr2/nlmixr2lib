@@ -136,10 +136,10 @@ Li_2025_mosunetuzumab_cr_cov <- function() {
     # ======================================================================
     logite0 <- -6.23; label("Logit of the probability of complete response at AUC0-42 = 0, beta0 (unitless)") # back-solved from Figure S3 (least squares of the six digitised curves under the printed Max CR and E90 constraints)
     emax <- 7.394; label("Maximal logit shift produced by AUC0-42 at the reference aCD20 of 0.5 ug/mL, Emax (unitless)") # back-solved: logit(0.762) - beta0, Figure S3 'Max CR = 76.2%'
-    e_acd20_emax <- -0.3363; label("Change in Emax per unit increase in the natural log of the baseline anti-CD20 concentration; logit scale (unitless)") # back-solved: (logit(0.523) - logit(0.762)) / log(12100/500), Figure S3 'Max CR = 52.3%'
+    cov_acd20_emax <- -0.3363; label("Change in Emax per unit increase in the natural log of the baseline anti-CD20 concentration; logit scale (unitless)") # back-solved: (logit(0.523) - logit(0.762)) / log(12100/500), Figure S3 'Max CR = 52.3%'
     lec50 <- log(2.346); label("AUC0-42 producing half of Emax at SPDS = 55.4 mm and aCD20 = 0.5 ug/mL, E50 (day*ug/mL)") # back-solved from the Figure S3 E90 annotations
-    e_tumsz_e50 <- 2.207; label("Power exponent of sqrt(SPD)/55.4 mm on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (SPDS 24.5 / 55.4 / 104 mm)
-    e_acd20_e50 <- 0.0061; label("Power exponent of aCD20/0.5 ug/mL on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (aCD20 500 vs 12100 ng/mL)
+    cov_tumsz_e50 <- 2.207; label("Power exponent of sqrt(SPD)/55.4 mm on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (SPDS 24.5 / 55.4 / 104 mm)
+    cov_acd20_e50 <- 0.0061; label("Power exponent of aCD20/0.5 ug/mL on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (aCD20 500 vs 12100 ng/mL)
 
     addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
@@ -151,8 +151,8 @@ Li_2025_mosunetuzumab_cr_cov <- function() {
     lacd20_rel <- log(CP_ACD20_UGML / 0.5)
     spds <- sqrt(TUMSZ)
 
-    emax_i <- emax + e_acd20_emax * lacd20_rel
-    ec50 <- exp(lec50) * (spds / 55.4)^e_tumsz_e50 * exp(e_acd20_e50 * lacd20_rel)
+    emax_i <- emax + cov_acd20_emax * lacd20_rel
+    ec50 <- exp(lec50) * (spds / 55.4)^cov_tumsz_e50 * exp(cov_acd20_e50 * lacd20_rel)
 
     logit_cr <- logite0 + emax_i * AUC_MOSUNETUZUMAB / (ec50 + AUC_MOSUNETUZUMAB)
 

@@ -64,11 +64,11 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `logitoversed` (Base) | -2.11 | Table 1 'Baseline logit probability'; baseline probability 10.8% |
-| `e_mech_vent_logitoversed` (Effect_vent) | -1.46 | Table 1 'Mechanical ventilation effect' |
+| `cov_mech_vent_logitoversed` (Effect_vent) | -1.46 | Table 1 'Mechanical ventilation effect' |
 | `lemax` (Emax, logit scale) | log(1.59) | Table 1 'Morphine Emax' |
 | `lec50` (EC50) | log(46.3) ng/mL | Table 1 'Morphine EC50' |
 | `lhill` (n) | log(100), fixed | Table 1 'Morphine Hill coefficient (n) 100 FIXED'; Supplement 2 `$THETA (100) FIX` |
-| `e_t_firstdose_logitoversed` (Effect_t0) | 8.9 | Table 1 'Time effect at t = 0 min' |
+| `cov_t_firstdose_logitoversed` (Effect_t0) | 8.9 | Table 1 'Time effect at t = 0 min' |
 | `lkdecay` (Slope_time) | log(0.0082) 1/min | Table 1 'Slopetime [min-1]' = -0.0082; Supplement 2 writes `EXP(-TSLOPE*T2)` with positive TSLOPE |
 | `etalogitoversed` | 1.15 | Table 1 IIV on baseline logit (variance) |
 | `VENT = 1 - EXT` -> `MECH_VENT` | n/a | Supplement 2 `$ERROR` |

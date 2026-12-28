@@ -77,9 +77,9 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL reference) | 1.28 L/h | Table 2, row `CLpop (L/h)`; leading constant of Equation 1 |
 | `lvc` (Vd) | 92.10 L | Table 2, row `Vpop (L)` |
-| `e_ibw_cl` | 3.20 | Table 2, row `IBW-CL`; `(IBW/61)` exponent of Equation 1 |
-| `e_crcl_cl` | 0.35 | Table 2, row `eGFR-CL`; `(eGFR/92.15)` exponent of Equation 1 |
-| `e_age_cl` | 0.012 /year | **Equation 1** (Table 2 prints 0.01 at two-decimal precision -- see Errata) |
+| `cov_ibw_cl` | 3.20 | Table 2, row `IBW-CL`; `(IBW/61)` exponent of Equation 1 |
+| `cov_crcl_cl` | 0.35 | Table 2, row `eGFR-CL`; `(eGFR/92.15)` exponent of Equation 1 |
+| `cov_age_cl` | 0.012 /year | **Equation 1** (Table 2 prints 0.01 at two-decimal precision -- see Errata) |
 | `etalcl` | 0.110003 | Table 2, `IIVCL (CV, %)` = 34.10 -> `log(1 + 0.341^2)` |
 | `etalvc` | 0.091758 | Table 2, `IIVV (CV, %)` = 31.0 -> `log(1 + 0.310^2)` |
 | `addSd` | 2.61 mg/L | Table 2, row `RUVadi (mg/L)` |

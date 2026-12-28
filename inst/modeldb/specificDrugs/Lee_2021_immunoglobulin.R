@@ -36,6 +36,8 @@ Lee_2021_immunoglobulin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bl_igg")
+
   compartmentData <- list(
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE)
   )
@@ -65,8 +67,8 @@ Lee_2021_immunoglobulin <- function() {
 
     # Allometric exponents, both estimated (van der Zeeuw 2026 section 3.2.1.3
     # reports the Vc exponent of 0.66 in prose as well as in Table 4).
-    e_wt_cl <- 0.88; label("Allometric exponent on CL (unitless)")                      # van der Zeeuw 2026 Table 4: (BW/27 kg)^0.88
-    e_wt_vc <- 0.66; label("Allometric exponent on Vc (unitless)")                      # van der Zeeuw 2026 Table 4 and section 3.2.1.3: (weight/27 kg)^0.66
+    cov_wt_cl <- 0.88; label("Allometric exponent on CL (unitless)")                      # van der Zeeuw 2026 Table 4: (BW/27 kg)^0.88
+    cov_wt_vc <- 0.66; label("Allometric exponent on Vc (unitless)")                      # van der Zeeuw 2026 Table 4 and section 3.2.1.3: (weight/27 kg)^0.66
 
     # Endogenous IgG. Unlike every other model in the review, Lee 2021 removed
     # endogenous IgG from the DATA rather than modelling it: van der Zeeuw 2026
@@ -89,8 +91,8 @@ Lee_2021_immunoglobulin <- function() {
     propSd <- 0.1023; label("Proportional residual error (fraction)")                   # van der Zeeuw 2026 Table 4: Prop = 10.23%
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 27)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 27)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 27)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 27)^cov_wt_vc
 
     kel <- cl / vc
 

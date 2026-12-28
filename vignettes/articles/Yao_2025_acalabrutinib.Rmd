@@ -82,10 +82,10 @@ table collects them.
 | `lvc_acp` (VcM/F) | log(24.3) L | Table 3 |
 | `lq_acp` (QM/F) | log(21.1) L/h | Table 3 |
 | `lvp_acp` (VpM/F) | log(90.9) L | Table 3 |
-| `e_dis_healthy_cl`, `e_dis_healthy_vp` | 0.645, -0.424 | Table 3 (HEALTHGP rows); Results "Covariates analysis result" |
-| `e_ecog_ge2_cl` | -0.128 | Table 3 (CL/F_ECOG2+) |
-| `e_conmed_ppi_fdepot` | -0.307 | Table 3 (F1_PPI) |
-| `e_race_asian_northeast_vp`, `e_race_asian_northeast_fdepot` | -0.381, 0.226 | Table 3 (EASTASIA rows); Results "Effect of race covariate" |
+| `cov_dis_healthy_cl`, `cov_dis_healthy_vp` | 0.645, -0.424 | Table 3 (HEALTHGP rows); Results "Covariates analysis result" |
+| `cov_ecog_ge2_cl` | -0.128 | Table 3 (CL/F_ECOG2+) |
+| `cov_conmed_ppi_fdepot` | -0.307 | Table 3 (F1_PPI) |
+| `cov_race_asian_northeast_vp`, `cov_race_asian_northeast_fdepot` | -0.381, 0.226 | Table 3 (EASTASIA rows); Results "Effect of race covariate" |
 | `etalcl`, `etalvc`, `etalvp` | 0.0524, 2.34, 0.121 | Table 3 BSV 23.2, 306, 35.9 (CV%) |
 | `etalcl_acp`, `etalvc_acp`, `etalq_acp`, `etalvp_acp` | 0.0173, 0.131, 0.329, 0.0824 | Table 3 BSV 13.2, 37.4, 62.4, 29.3 (CV%) |
 | `etaiov_mtt_1..4` | 0.941 | Table 3 BOV MTT 125 (CV%); four occasions (footnote a) |
@@ -96,8 +96,8 @@ table collects them.
 | Transit chain, absorption depot, `ktr = (ntr + 1) / mtt` | n/a | Figure 1 and its legend |
 | Molar formation `fm * CL/F * Cp` into ACP-5862 | n/a | Methods; MW acalabrutinib 465.5 (Methods "E-R analyses") |
 | Log-scale residual error, rich vs sparse | n/a | Methods "Pop-PK analysis" |
-| `logit_ref`, `e_auc_logit` (grade >= 2) | 1.851, 0.0003197 per ng*h/mL | Figure 6 left panel, digitised fitted line (P = 0.12) |
-| `logit_ref`, `e_auc_logit` (grade >= 3) | 0.0157, 0.0001807 per ng*h/mL | Figure 6 right panel, digitised fitted line (P = 0.051) |
+| `logit_ref`, `cov_auc_logit` (grade >= 2) | 1.851, 0.0003197 per ng*h/mL | Figure 6 left panel, digitised fitted line (P = 0.12) |
+| `logit_ref`, `cov_auc_logit` (grade >= 3) | 0.0157, 0.0001807 per ng*h/mL | Figure 6 right panel, digitised fitted line (P = 0.051) |
 
 # Simulation design
 

@@ -142,7 +142,7 @@ Bienert_2010_propofol <- function() {
     # Linear-deviation effect of systolic blood pressure on clearance,
     # CL = 2.65 * (1 - 0.00714 * (SBP - 135)) (Table 2, Results, Abstract).
     # The minus sign lives in the model equation, as printed.
-    e_sbp_cl <- 0.00714
+    cov_sbp_cl <- 0.00714
     label("Fractional decrease in clearance per mmHg of SBP above 135 (1/mmHg)") # Table 2: 0.00714 (RSE 66%)
 
     # Direct-effect inhibitory Emax model on BIS, Eq. 2:
@@ -172,7 +172,7 @@ Bienert_2010_propofol <- function() {
   model({
     # Individual parameters. Only clearance and EC50 carry IIV ('We failed
     # to estimate IIV for any other parameters', Results).
-    cl <- exp(lcl + etalcl) * (1 - e_sbp_cl * (SBP - 135))
+    cl <- exp(lcl + etalcl) * (1 - cov_sbp_cl * (SBP - 135))
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

@@ -1,5 +1,5 @@
 Rambiritch_2016_glibenclamide <- function() {
-  description <- "Two-compartment population PK model with first-order oral absorption for glibenclamide in poorly controlled South African adults with type 2 diabetes (Rambiritch 2016). All disposition parameters are apparent (CL/F, Vc/F, Vp/F, Q/F); F is not estimated. Concentration data were log-transformed prior to NONMEM fitting (LTBS), giving an effectively proportional residual error in linear space. No covariate effects were retained in the final model."
+  description <- "Two-compartment population PK model with first-order oral absorption for glibenclamide in poorly controlled South African adults with type 2 diabetes (Rambiritch 2016). All disposition parameters are apparent (CL/F, Vc/F, Vp/F, Q/F); F is not estimated. Concentration data were log-transformed prior to NONMEM fitting and the residual error is additive on the log scale. No covariate effects were retained in the final model."
   reference <- "Rambiritch V, Naidoo P, Maharaj B, Pillai G. Population pharmacokinetic modeling of glibenclamide in poorly controlled South African type 2 diabetic subjects. Clin Pharmacol (Auckl). 2016 Jul 12;8:83-92. doi:10.2147/CPAA.S102676"
   vignette <- "Rambiritch_2016_glibenclamide"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -51,10 +51,9 @@ Rambiritch_2016_glibenclamide <- function() {
     # for every individual subject, indicating omega_V3 was effectively constrained to zero in the source NONMEM run.
 
     # Residual error -- Rambiritch 2016 Methods Eq 2 and Table 3 "Residual variability"
-    # Concentration data were log-transformed prior to fitting (LTBS); the additive residual on log-scale
-    # is equivalent to a proportional residual in linear space with sigma ~= CV for small sigma.
+    # Concentration data were log-transformed prior to fitting (LTBS) with an additive residual on the log scale.
     # Reported variance = 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
-    propSd <- 0.4347; label("Proportional residual SD; LTBS-equivalent (fraction)")          # Rambiritch 2016 Table 3: residual variability variance 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
+    expSd <- 0.4347; label("Residual SD on the log scale (unitless)")          # Rambiritch 2016 Table 3: residual variability variance 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
   })
 
   model({
@@ -85,6 +84,6 @@ Rambiritch_2016_glibenclamide <- function() {
     # Multiply by 1000 to convert to ng/mL so Cc matches the assay units used in Rambiritch 2016
     # (Cmax reported in ng/mL; Table 2 columns "Cmax (ng/mL)" and "AUCinf (ng h/mL)").
     Cc <- (central / vc) * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

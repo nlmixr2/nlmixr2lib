@@ -90,11 +90,11 @@ analysis".
 | `lvp` (log Vp, L at reference) | log(2.49) | Table 1, theta4 |
 | `lka` (log ka, 1/day) | log(0.348) | Table 1, theta5 |
 | `lfdepot` (log F, fraction) | log(0.712) | Table 1, theta6 |
-| `e_alb_cl`   | -0.629 | Table 1, theta9; CL covariate equation |
-| `e_lbw_cl`   |  1.252 | Table 1, theta10; CL covariate equation |
-| `e_lbw_vc`   |  0.839 | Table 1, theta11; Vc covariate equation |
-| `e_lbw_vp`   |  0.716 | Table 1, theta12; Vp covariate equation |
-| `e_asian_cl` |  0.123 | Table 1, theta13; CL_Asian = CL * (1 + theta13) |
+| `cov_alb_cl`   | -0.629 | Table 1, theta9; CL covariate equation |
+| `cov_lbw_cl`   |  1.252 | Table 1, theta10; CL covariate equation |
+| `cov_lbw_vc`   |  0.839 | Table 1, theta11; Vc covariate equation |
+| `cov_lbw_vp`   |  0.716 | Table 1, theta12; Vp covariate equation |
+| `cov_asian_cl` |  0.123 | Table 1, theta13; CL_Asian = CL * (1 + theta13) |
 | IIV CL (CV%) | 23.5% | Table 1, IIV column |
 | IIV Vc (CV%) | 34.8% | Table 1, IIV column |
 | IIV Vp (CV%) | 25.6% | Table 1, IIV column |

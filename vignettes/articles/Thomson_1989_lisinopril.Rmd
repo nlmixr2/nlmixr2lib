@@ -59,13 +59,13 @@ collects them in one place for review.
 | `lcl` (theta1, CL/F coefficient per kg) | 0.251 L/(h*kg) | Table 3 column "theta1" (SE 0.029) |
 | `lvc` (theta2, V/F) | 36.7 L | Table 3 column "theta2" (SE 3.9) |
 | `lka` (theta3, ka) | 0.104 1/h | Table 3 column "theta3" (SE 0.006); Methods / Table 2 model 19 retained over the zero-order alternative model 20 |
-| `e_creat_cl` (theta4) | -0.887 | Table 3 column "theta4" (SE 0.108); the (CREAT/70)^theta4 power form is Table 2 model 5 / 6 / 11 |
-| `e_age_cl` (theta5) | -0.451 | Table 3 column "theta5" (SE 0.172); the (AGE/65)^theta5 power form is Table 2 model 7 / 11 |
-| `e_chf_cl` (theta6) | 0.645 | Table 3 column "theta6" (SE 0.112); CL/F multiplied by theta6^DIS_CHF per Table 2 model 11 |
+| `cov_creat_cl` (theta4) | -0.887 | Table 3 column "theta4" (SE 0.108); the (CREAT/70)^theta4 power form is Table 2 model 5 / 6 / 11 |
+| `cov_age_cl` (theta5) | -0.451 | Table 3 column "theta5" (SE 0.172); the (AGE/65)^theta5 power form is Table 2 model 7 / 11 |
+| `cov_chf_cl` (theta6) | 0.645 | Table 3 column "theta6" (SE 0.112); CL/F multiplied by theta6^DIS_CHF per Table 2 model 11 |
 | `etalcl` variance | 0.266 | Table 3 (ii) "Interindividual variability, Clearance" (SE 0.059); CV ~ sqrt(0.266) = 52 percent |
 | `etalvc` variance | 1.61 | Table 3 (ii) "Interindividual variability, Volume" (SE 0.52); CV ~ sqrt(1.61) = 127 percent |
 | `etalka` variance | 0.538 | Table 3 (ii) "Interindividual variability, ka" (SE 0.198); CV ~ sqrt(0.538) = 73 percent |
-| `propSd` (proportional residual SD) | sqrt(0.0772) = 0.278 | Table 3 (ii) "Residual variability" (SE 0.0184); log-additive in NONMEM, CV ~ 28 percent |
+| `expSd` (residual SD on the log scale) | sqrt(0.0772) = 0.278 | Table 3 (ii) "Residual variability" (SE 0.0184); log-additive in NONMEM, CV ~ 28 percent |
 | `d/dt(depot)` / `d/dt(central)` | first-order absorption + first-order elimination | Methods "steady state one-compartment open models with first-order ... absorption"; final structural model = Table 2 models 11 (CL) + 13 (V) + 19 (ka) |
 | CL/F equation | `0.251 * WT * (CREAT/70)^-0.887 * (AGE/65)^-0.451 * 0.645^DIS_CHF` | Thomson 1989 Eq. for CL/F (combining models 11, 13, 19), with the (independent) cardiac-failure multiplier per the equation immediately following Eq. for CL/F. |
 
@@ -359,15 +359,9 @@ attr(cmp, "footnote")
 
 # Assumptions and deviations
 
-- Residual error encoded as proportional (`Cc ~ prop(propSd)`) with `propSd =
-  sqrt(0.0772) = 0.278`. Thomson 1989 used the NONMEM log-additive error model
+- Residual error: Thomson 1989 used the NONMEM log-additive error model
   `log(Cobs) = log(Cpred) + epsilon` with `epsilon ~ N(0, sigma^2 = 0.0772)`,
-  which is exactly equivalent to the nlmixr2 `lnorm(expSd)` form with `expSd =
-  sqrt(sigma^2)`. The proportional small-error approximation used here matches
-  the published 28 percent residual CV and produces nearly identical simulated
-  trajectories at this variance magnitude; the lognormal form is available as
-  a drop-in alternative for users who need the exact NONMEM-equivalent
-  asymmetry.
+  carried as `Cc ~ lnorm(expSd)` with `expSd = sqrt(0.0772) = 0.278`.
 - Sex was not retained as a covariate in the final model (Thomson 1989 Table 2
   model 10, log-likelihood difference -41 versus model 9, not significant), so
   `sex_female_pct` is not modeled and was reported as missing in the

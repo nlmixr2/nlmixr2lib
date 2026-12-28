@@ -1,0 +1,47 @@
+names:
+- DIS_EMD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = extramedullary disease (plasmacytoma or plasma-cell infiltration
+  outside the bone marrow) present at baseline / screening, 0 = disease confined to
+  the bone marrow. Time-fixed per subject. An aggressive-phenotype and high-tumour-burden
+  marker in multiple myeloma and related plasma-cell malignancies; prevalence is roughly
+  15-20% at initial diagnosis and higher in relapsed/refractory populations.
+reference_category: 0 (medullary / bone-marrow-confined disease).
+source_aliases:
+- alias: MEDFL
+  note: '`MEDFL` -- used in `Collins_2023_belantamab_mprotein.R`; the same column
+    name appears in the related GSK belantamab mafodotin exposure-response analyses.'
+  from: bullet
+- alias: EMD
+  note: '`EMD`, `EMD_BL`, `EXTRAMED` -- plausible alternative NONMEM `$INPUT` forms.'
+  from: bullet
+example_models:
+- Collins_2023_belantamab_mprotein.R
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Thai_2023_isatuximab.R
+- Clements_2026_belantamab.R
+- Papathanasiou_2026_belantamab_orr.R
+- Papathanasiou_2026_belantamab_vgpr.R
+- Papathanasiou_2026_belantamab_pfs.R
+- Papathanasiou_2026_belantamab_orr_dreamm7.R
+- Papathanasiou_2026_belantamab_vgpr_dreamm7.R
+- Lon_2025_elranatamab_crr.R
+- Lon_2025_elranatamab_orr_event.R
+- Lon_2025_elranatamab_crr_event.R
+- Mu_2022_equecabtageneAutoleucel.R
+notes: 'Distinct from `DIS_MM` (active vs smoldering multiple-myeloma disease status)
+  and `DIS_SMM` (smoldering multiple myeloma), and complementary to both: a patient
+  with active multiple myeloma may or may not have extramedullary disease. Also distinct
+  from the ulcerative-colitis disease-extent canonicals `DISEXT_EP` / `DISEXT_OTHER`,
+  which describe the anatomical extent of inflammatory bowel disease rather than a
+  plasma-cell malignancy outside the marrow. Covariate-effect parameters drop the
+  `DIS_` prefix per the `DIS_CANCER` -> `cov_cancer_*` convention; use `cov_emd_<param>`.
+  Scope: specific because the concept is mechanistically bound to plasma-cell malignancies.'
+gloss: canonical for extramedullary disease indicator
+section: Disease state (cross-population indicators)

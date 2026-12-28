@@ -77,13 +77,13 @@ figure, or equation was available for transcription.
 | `lq`  (Q  at 70 kg)            | log(53.9) -> 53.9 L/h       | Abstract Results: Q  = 53.9 L/h/70 kg (RSE 11.00%) |
 | `lvc` (Vc at 70 kg)            | log(4.23) -> 4.23 L         | Abstract Results: Vc = 4.23 L/70 kg (RSE 19.62%) |
 | `lvp` (Vp at 70 kg)            | log(674)  -> 674 L          | Abstract Results: Vp = 674 L/70 kg (RSE 0.89%); see Assumptions and deviations |
-| `e_wt_cl`                      | fixed(0.75)                 | Abstract Results: "allometric size models seemed to predict changes adequately in all the pharmacokinetic parameters"; standard Anderson-Holford clearance exponent held fixed |
-| `e_wt_q`                       | fixed(0.75)                 | Abstract Results; standard Anderson-Holford clearance exponent held fixed |
-| `e_wt_vc`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
-| `e_wt_vp`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
+| `cov_wt_cl`                      | fixed(0.75)                 | Abstract Results: "allometric size models seemed to predict changes adequately in all the pharmacokinetic parameters"; standard Anderson-Holford clearance exponent held fixed |
+| `cov_wt_q`                       | fixed(0.75)                 | Abstract Results; standard Anderson-Holford clearance exponent held fixed |
+| `cov_wt_vc`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
+| `cov_wt_vp`                      | fixed(1.00)                 | Abstract Results; standard Anderson-Holford volume exponent held fixed |
 | `etalcl` variance              | log(1 + 0.755^2) = 0.45109  | Abstract Results: IIV(CL) = 75.50% CV (RSE 2.60%); log-normal CV -> log-scale variance |
 | `propSd`                       | 1.30                        | Abstract Results: residual variability = 130.0% CV (RSE 5.26%); treated as proportional |
-| Allometric model               | `(WT / 70)^e_wt_*`          | Abstract Results paragraph; standard Anderson-Holford allometric form |
+| Allometric model               | `(WT / 70)^cov_wt_*`          | Abstract Results paragraph; standard Anderson-Holford allometric form |
 | ODE `d/dt(central)`            | `-kel * central - k12 * central + k21 * peripheral1` | Standard linear two-compartment IV structure |
 | ODE `d/dt(peripheral1)`        | `k12 * central - k21 * peripheral1`                  | Standard linear two-compartment IV structure |
 
@@ -369,7 +369,7 @@ knitr::kable(
   (0.75 on clearances, 1.00 on volumes) held fixed, which is the
   near-universal default in paediatric popPK when allometric exponents
   are not estimated. If the full text shows estimated (rather than
-  theoretical-fixed) exponents, the four `e_wt_*` parameters should be
+  theoretical-fixed) exponents, the four `cov_wt_*` parameters should be
   unwrapped from `fixed()` and assigned the published estimates.
 - **IIV reported as %CV.** The abstract reports IIV(CL) as 75.50% CV. The
   packaged model converts this to a log-scale variance via the rigorous

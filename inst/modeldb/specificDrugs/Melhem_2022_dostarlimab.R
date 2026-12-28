@@ -108,19 +108,19 @@ Melhem_2022_dostarlimab <- function() {
     cl_time_hill <- 5.29;  label("Hill; sigmoid steepness coefficient (unitless)")                   # Melhem 2022 Table 3: Hill = 5.29
 
     # Allometric exponents on body weight (reference 70 kg).
-    e_wt_cl    <- 0.470;  label("Allometric exponent of WT on CL (unitless)")              # Melhem 2022 Table 3: Effect of WT on CL = 0.470
-    e_wt_vc_vp <- 0.419;  label("Shared allometric exponent of WT on Vc and Vp (unitless)") # Melhem 2022 Table 3: Effect of WT on Vc and Vp = 0.419
+    cov_wt_cl    <- 0.470;  label("Allometric exponent of WT on CL (unitless)")              # Melhem 2022 Table 3: Effect of WT on CL = 0.470
+    cov_wt_vc_vp <- 0.419;  label("Shared allometric exponent of WT on Vc and Vp (unitless)") # Melhem 2022 Table 3: Effect of WT on Vc and Vp = 0.419
 
     # Continuous covariate effects on CL (power form: (cov / ref)^theta).
-    e_age_cl <- -0.227;   label("AGE power exponent on CL, AGE/64 scaling (unitless)")        # Melhem 2022 Table 3: Effect of age on CL = -0.227
-    e_alb_cl <- -1.01;    label("ALB power exponent on CL, ALB/39 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALB on CL = -1.01
-    e_alt_cl <- -0.0585;  label("ALT power exponent on CL, ALT/18 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALT on CL = -0.0585
-    e_alb_vc <- -0.153;   label("ALB power exponent on Vc, ALB/39 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALB on Vc = -0.153
+    cov_age_cl <- -0.227;   label("AGE power exponent on CL, AGE/64 scaling (unitless)")        # Melhem 2022 Table 3: Effect of age on CL = -0.227
+    cov_alb_cl <- -1.01;    label("ALB power exponent on CL, ALB/39 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALB on CL = -1.01
+    cov_alt_cl <- -0.0585;  label("ALT power exponent on CL, ALT/18 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALT on CL = -0.0585
+    cov_alb_vc <- -0.153;   label("ALB power exponent on Vc, ALB/39 scaling (unitless)")        # Melhem 2022 Table 3: Effect of ALB on Vc = -0.153
 
     # Categorical sex effect on CL and Vc (paper codes a male indicator with
     # female as the reference; encoded here as (1 + theta * (1 - SEXF))).
-    e_sex_cl <- 0.165; label("Male fractional change on CL vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on CL = 0.165
-    e_sex_vc <- 0.162; label("Male fractional change on Vc vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on Vc = 0.162
+    cov_sex_cl <- 0.165; label("Male fractional change on CL vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on CL = 0.165
+    cov_sex_vc <- 0.162; label("Male fractional change on Vc vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on Vc = 0.162
 
     # IIV -- block on (CL, Vc) and independent exponential eta on I_max.
     # Melhem 2022 Table 3 reports the variance/covariance matrix elements:
@@ -145,20 +145,20 @@ Melhem_2022_dostarlimab <- function() {
 
   model({
     # Allometric weight scaling (reference 70 kg).
-    wt_cl    <- (WT / 70)^e_wt_cl
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl    <- (WT / 70)^cov_wt_cl
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     # Continuous covariate effects (power form, Melhem 2022 final-model
     # equations).
-    age_cl <- (AGE / 64)^e_age_cl
-    alb_cl <- (ALB / 39)^e_alb_cl
-    alt_cl <- (ALT / 18)^e_alt_cl
-    alb_vc <- (ALB / 39)^e_alb_vc
+    age_cl <- (AGE / 64)^cov_age_cl
+    alb_cl <- (ALB / 39)^cov_alb_cl
+    alt_cl <- (ALT / 18)^cov_alt_cl
+    alb_vc <- (ALB / 39)^cov_alb_vc
 
     # Sex effect: female reference (SEXF = 1 -> multiplier 1); male
     # (SEXF = 0) -> multiplier 1 + theta.
-    sex_cl <- 1 + e_sex_cl * (1 - SEXF)
-    sex_vc <- 1 + e_sex_vc * (1 - SEXF)
+    sex_cl <- 1 + cov_sex_cl * (1 - SEXF)
+    sex_vc <- 1 + cov_sex_vc * (1 - SEXF)
 
     # Time-dependent CL (Hill function of time since first dose; t in days).
     # Exponential IIV keeps every individual I_max negative.

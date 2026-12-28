@@ -69,7 +69,7 @@ Rower_2017_tacrolimus <- function() {
         "Fluconazole coadministration reduces tacrolimus apparent ",
         "elimination by 34% (Table 2 final model: ke = 0.0408 /h without ",
         "fluconazole and 0.0268 /h with fluconazole; fractional change ",
-        "-0.343, encoded as the e_azole_cl coefficient). 15 of 30 subjects ",
+        "-0.343, encoded as the cov_azole_cl coefficient). 15 of 30 subjects ",
         "in the model-building cohort received fluconazole (Table 1). The ",
         "source paper labels this indicator FLUC (fluconazole only); the ",
         "canonical register entry CONMED_AZOLE generalises across azole ",
@@ -130,9 +130,9 @@ Rower_2017_tacrolimus <- function() {
 
     # ----- Covariate exponents (Rower 2017 Table 2 final-model column) -----
     # Both exponents are estimated point estimates with reported RSE -- not fixed.
-    e_age_cl_vc <- 0.775                                                    ; label("Power exponent of AGE on CL/F and V/F (unitless)")  # Rower 2017 Table 2 "Volume: age exponent" = 0.775 (RSE 13%); applies to V only in the source (ke, V) form; appears on CL/F as well in the canonical (CL/F, V/F) form because CL/F = ke * V
-    e_crcl_cl   <- 0.850                                                    ; label("Power exponent of CRCL on CL/F (unitless)")  # Rower 2017 Table 2 "Elimination rate: creatinine clearance exponent" = 0.850 (RSE 24%); acts on ke (and hence on CL/F) only; V is not affected by CRCL
-    e_azole_cl  <- -0.343                                                   ; label("Fractional change in CL/F from concomitant azole antifungal (unitless)")  # Computed as ke_with_fluc / ke_typ - 1 = 0.0268 / 0.0408 - 1 = -0.343; Rower 2017 Table 2 final-model "Fluconazole elimination rate" 0.0268/h (RSE 5%) vs typical ke 0.0408/h; equivalent to the 34% reduction in elimination reported in Results
+    cov_age_cl_vc <- 0.775                                                    ; label("Power exponent of AGE on CL/F and V/F (unitless)")  # Rower 2017 Table 2 "Volume: age exponent" = 0.775 (RSE 13%); applies to V only in the source (ke, V) form; appears on CL/F as well in the canonical (CL/F, V/F) form because CL/F = ke * V
+    cov_crcl_cl   <- 0.850                                                    ; label("Power exponent of CRCL on CL/F (unitless)")  # Rower 2017 Table 2 "Elimination rate: creatinine clearance exponent" = 0.850 (RSE 24%); acts on ke (and hence on CL/F) only; V is not affected by CRCL
+    cov_azole_cl  <- -0.343                                                   ; label("Fractional change in CL/F from concomitant azole antifungal (unitless)")  # Computed as ke_with_fluc / ke_typ - 1 = 0.0268 / 0.0408 - 1 = -0.343; Rower 2017 Table 2 final-model "Fluconazole elimination rate" 0.0268/h (RSE 5%) vs typical ke 0.0408/h; equivalent to the 34% reduction in elimination reported in Results
 
     # ----- IIV (Rower 2017 Table 2 final-model column) -----
     # The source paper reports diagonal omegas on the (ke, V) parameterisation:
@@ -160,9 +160,9 @@ Rower_2017_tacrolimus <- function() {
     # mL/min/1.73 m^2. Methods describes the continuous-covariate equation as
     # theta_pop_star = theta_m * (COV_i / COV_median)^gamma; the fluconazole
     # categorical follows theta_pop_star = theta_pop * (1 + Delta * gamma).
-    age_eff   <- (AGE  / 5.7  )^e_age_cl_vc
-    crcl_eff  <- (CRCL / 122.4)^e_crcl_cl
-    azole_eff <- 1 + e_azole_cl * CONMED_AZOLE
+    age_eff   <- (AGE  / 5.7  )^cov_age_cl_vc
+    crcl_eff  <- (CRCL / 122.4)^cov_crcl_cl
+    azole_eff <- 1 + cov_azole_cl * CONMED_AZOLE
 
     # 2. Individual PK parameters.
     ka <- exp(lka)

@@ -68,18 +68,18 @@ Li_2025_patritumabDeruxtecan_ild <- function() {
     # Least-squares fit of 1 - (1 - h)^(182.625 / 21) to the Table 4
     # population-simulated 6-month ILD rates 2.0 / 3.7 / 4.7 / 5.8 % at
     # 3.2 / 4.8 / 5.6 / 6.4 mg/kg Q3W, with h = expit(logit_ref +
-    # e_cmax_logit * log(dose / 5.6)) (fitted 1.98 / 3.72 / 4.71 / 5.78).
+    # cov_cmax_logit * log(dose / 5.6)) (fitted 1.98 / 3.72 / 4.71 / 5.78).
     # Hold-out: the up-titration regimen predicts 5.1 % against the printed
     # 5.3 (3.1, 8.2).
     logit_ref <- -5.1907; label("Logit of the per-cycle ILD hazard at the reference anti-HER3-ac-DXd Cmax (unitless)") # back-solved from Table 4 ILD row; h = 0.0055 per cycle at 2780 ng/mL
-    e_cmax_logit <- 1.5782; label("Change in the per-cycle hazard logit per unit natural log of the cycle anti-HER3-ac-DXd Cmax (unitless)") # back-solved from Table 4 ILD row 2.0/3.7/4.7/5.8 across 3.2-6.4 mg/kg
+    cov_cmax_logit <- 1.5782; label("Change in the per-cycle hazard logit per unit natural log of the cycle anti-HER3-ac-DXd Cmax (unitless)") # back-solved from Table 4 ILD row 2.0/3.7/4.7/5.8 across 3.2-6.4 mg/kg
 
     addSd_prob_ild <- fixed(0.001); label("Placeholder additive residual SD on the cumulative event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     # 2780 ng/mL: Table S5 median Cycle 1 anti-HER3-ac-DXd Cmax at 5.6 mg/kg.
-    logit_haz_cycle <- logit_ref + e_cmax_logit * log(CMAX / 2780)
+    logit_haz_cycle <- logit_ref + cov_cmax_logit * log(CMAX / 2780)
     haz_cycle <- expit(logit_haz_cycle)
     # Discrete per-cycle hazard spread evenly over the 21-day Q3W cycle, so
     # each whole cycle multiplies survival by exactly (1 - haz_cycle).

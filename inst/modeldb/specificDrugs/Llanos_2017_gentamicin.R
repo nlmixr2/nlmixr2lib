@@ -70,11 +70,11 @@ Llanos_2017_gentamicin <- function() {
     lq  <- log(0.62); label("Intercompartmental clearance; per 70 kg reference (L/h)")               # Llanos 2017 Table 2
 
     # Covariate effect coefficients (Llanos 2017 Table 2 footer; Methods Eq. 3-4).
-    e_creat_cl  <- 0.55; label("Power exponent of CREAT_REF/CREAT on CL (unitless)")        # Llanos 2017 Table 2
-    e_ffm_cl_q  <- 0.75; label("Shared FFM/70 allometric exponent on CL (via GFRmat) and on Q (unitless)") # Llanos 2017 Methods Eq. 4
-    e_ffm_vc_vp <- 1;    label("Shared FFM/70 allometric exponent on V1 and V2 (unitless)")            # Llanos 2017 Table 2 footer
+    cov_creat_cl  <- 0.55; label("Power exponent of CREAT_REF/CREAT on CL (unitless)")        # Llanos 2017 Table 2
+    cov_ffm_cl_q  <- 0.75; label("Shared FFM/70 allometric exponent on CL (via GFRmat) and on Q (unitless)") # Llanos 2017 Methods Eq. 4
+    cov_ffm_vc_vp <- 1;    label("Shared FFM/70 allometric exponent on V1 and V2 (unitless)")            # Llanos 2017 Table 2 footer
     pma_hill    <- 3.33; label("Hill coefficient for postmenstrual-age GFR maturation (unitless)")     # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
-    pma_tm50    <- 55.4; label("Postmenstrual age at half-maximal GFR maturation (week)")             # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
+    tmat50    <- 55.4; label("Postmenstrual age at half-maximal GFR maturation (week)")             # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
     gfr_max     <- 112;  label("Asymptotic mature glomerular filtration rate; 70 kg adult (mL/min)")   # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
     gfr_ref     <- 100;  label("GFRmat reference value used to normalize CL covariate effect (mL/min)")# Llanos 2017 Table 2 footer
 
@@ -101,18 +101,18 @@ Llanos_2017_gentamicin <- function() {
     # GFR maturation function (Llanos 2017 Methods Eq. 3, after Rhodin et al. 2009).
     # FFM allometric scaling is baked into GFRmat itself; do NOT multiply CL by
     # (FFM/70)^0.75 again outside this term.
-    gfr_mat <- ((FFM / 70)^e_ffm_cl_q) *
-               (pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)) *
+    gfr_mat <- ((FFM / 70)^cov_ffm_cl_q) *
+               (pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)) *
                gfr_max
 
     # Inverse-power Scr standardization on CL (Llanos 2017 Methods).
-    scr_eff <- (CREAT_REF / CREAT)^e_creat_cl
+    scr_eff <- (CREAT_REF / CREAT)^cov_creat_cl
 
     # Individual PK parameters (Llanos 2017 Table 2 footer).
     cl <- exp(lcl + etalcl) * (gfr_mat / gfr_ref) * scr_eff
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc_vp
-    vp <- exp(lvp + etalvp) * (FFM / 70)^e_ffm_vc_vp
-    q  <- exp(lq)           * (FFM / 70)^e_ffm_cl_q
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc_vp
+    vp <- exp(lvp + etalvp) * (FFM / 70)^cov_ffm_vc_vp
+    q  <- exp(lq)           * (FFM / 70)^cov_ffm_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -75,9 +75,9 @@ here.
 | `fdepot = expit(logitfdepot + eta)` | n/a | Table 2 equation for Fi; Methods S1 (logit transform, normal IIV) |
 | `lka` | log(4.16), fixed | Table 2, ka = 4.16 1/h FIXED; Methods |
 | `lcl` | log(0.98) | Table 2, CL5kg = 0.98 L/h |
-| `e_wt_cl` | 0.92 | Table 2, k1 |
+| `cov_wt_cl` | 0.92 | Table 2, k1 |
 | `lvc` | log(8.70) | Table 2, V5kg = 8.70 L |
-| `e_wt_vc` | 1.16 | Table 2, k2 |
+| `cov_wt_vc` | 1.16 | Table 2, k2 |
 | `cl = CL5kg * (WT/5)^k1`, `vc = V5kg * (WT/5)^k2` | n/a | Table 2 equations |
 | `etalcl` | 0.65 (variance) | Table 2, omega2 CL |
 | `etalvc` | 0.40 (variance) | Table 2, omega2 V |

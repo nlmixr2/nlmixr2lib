@@ -55,7 +55,7 @@ Friedrich_2014_evacetrapib <- function() {
       notes = paste0(
         "Use case (a) of the DOSE register entry: the subject's fixed ",
         "assigned daily dose (30, 100 or 500 mg in the source study). ",
-        "Enters CL/F linearly as (1 + e_dose_cl * DOSE) with no centring ",
+        "Enters CL/F linearly as (1 + cov_dose_cl * DOSE) with no centring ",
         "(Table 1 footnote c). The supplementary NONMEM $PK names the data ",
         "item DDI; Table 1 footnote c defines it as 'the evacetrapib dose ",
         "in mg'. The less-than-proportional rise in exposure is attributed ",
@@ -72,7 +72,7 @@ Friedrich_2014_evacetrapib <- function() {
       notes = paste0(
         "Raw Cockcroft-Gault estimate in mL/min, NOT normalised to ",
         "1.73 m^2 (the paper reports CGCL in ml/minute). Enters CL/F as ",
-        "the linear centred term (1 + e_crcl_cl * (CRCL - 91.28)), 91.28 ",
+        "the linear centred term (1 + cov_crcl_cl * (CRCL - 91.28)), 91.28 ",
         "mL/min being the population median CGCL (Table 1 footnote c). The ",
         "body-weight convention inside the Cockcroft-Gault equation is not ",
         "stated. Model-predicted CL/F is about 10% lower at 50 than at ",
@@ -167,8 +167,8 @@ Friedrich_2014_evacetrapib <- function() {
     lq <- log(9.79); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 1 'Q/F' = 9.79 l/hour (%SEE 24.9); NONMEM THETA(4) 9.79
     lvp <- log(827); label("Apparent peripheral volume Vp/F (L)") # Table 1 'V3/F' = 827 l (%SEE 18); NONMEM THETA(5) 827
 
-    e_dose_cl <- 0.00105; label("Linear effect of evacetrapib dose on CL/F (1/mg)") # Table 1 'Effect of dose on CL/F' = 0.00105 (%SEE 21.6); NONMEM THETA(6); footnote c: CL/F = 15.3 * (1 + 0.00105 * DOSE) * (...)
-    e_crcl_cl <- 0.00198; label("Linear effect of CGCL on CL/F, centred at 91.28 mL/min (1/(mL/min))") # Table 1 'Effect of CGCL on CL/F' = 0.00198 (%SEE 34.1); NONMEM THETA(7); footnote c: (1 + 0.00198 * (CGCL - 91.28))
+    cov_dose_cl <- 0.00105; label("Linear effect of evacetrapib dose on CL/F (1/mg)") # Table 1 'Effect of dose on CL/F' = 0.00105 (%SEE 21.6); NONMEM THETA(6); footnote c: CL/F = 15.3 * (1 + 0.00105 * DOSE) * (...)
+    cov_crcl_cl <- 0.00198; label("Linear effect of CGCL on CL/F, centred at 91.28 mL/min (1/(mL/min))") # Table 1 'Effect of CGCL on CL/F' = 0.00198 (%SEE 34.1); NONMEM THETA(7); footnote c: (1 + 0.00198 * (CGCL - 91.28))
 
     # NONMEM $OMEGA BLOCK(2): 0.144, 0.225, 0.426. Table 1 reports these as
     # %CV via 100*sqrt(exp(OMEGA)-1): 39.4% (CL/F), 72.9% (V2/F); the same
@@ -181,7 +181,7 @@ Friedrich_2014_evacetrapib <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_dose_cl * DOSE) * (1 + e_crcl_cl * (CRCL - 91.28))
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_cl * DOSE) * (1 + cov_crcl_cl * (CRCL - 91.28))
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)

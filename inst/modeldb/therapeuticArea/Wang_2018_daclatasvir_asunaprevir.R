@@ -170,15 +170,15 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
 
     # ---- FIXED literature constants ----
-    lTmax    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
+    lhepatocyte_max    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
     ld       <- fixed(log(0.003));  label("Death rate constant of uninfected target cells d (1/day)")  # Wang 2018 Table 4: d = 0.003 /day (FIX)
-    lR0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
+    lr0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
     ldelta   <- fixed(log(0.139));  label("Loss rate constant of infected cells delta (1/day)")  # Wang 2018 Table 4: delta = 0.139 /day (FIX)
 
     # ---- Estimated VD system parameters ----
-    lc       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
+    lkel_virus       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
     lp       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
-    etalc    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
+    etalkel_virus    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
     etalp    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
 
     # ---- Effect-compartment rate constants (drug-specific) ----
@@ -231,17 +231,19 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # sigma^2 for the residuals; we interpret the table values as the
     # estimated VARIANCE of the underlying epsilon on the log-transformed-
     # observation scale (the model's Equation 2 carries the residual as
-    # additive on ln(Cobs)). Linear-space SD therefore equals sqrt(variance)
-    # and is used as the proportional-residual / additive-residual magnitude
-    # in nlmixr2's ~ prop(...) + add(...) syntax. The Table 3 ASV row carries
-    # both a sigma^2_prop AND a sigma^2_add component; we map them to a
-    # combined error model on the linear-space ASV concentration. VD
+    # additive on ln(Cobs)), so each SD is sqrt(variance). DCV is
+    # lnorm(expSd). The ASV row carries both a sigma^2_prop and a
+    # sigma^2_add component; the source gives no weight expression, and the
+    # usual log-scale SD sqrt(prop^2 + add^2 / Cc^2) is assumed, i.e.
+    # lnorm(expSd_asv) + pow(addSd_asv, -1). VD
     # residuals (Table 4) are additive on log10(viral load) per Equation 12.
     # =========================================================================
-    propSd     <- sqrt(0.422)
-    label("DCV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
-    propSd_asv <- sqrt(0.495)
-    label("ASV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
+    expSd     <- sqrt(0.422)
+    label("Residual SD on the log scale, DCV plasma concentration; sqrt of sigma^2_Prop (unitless)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
+    expSd_asv <- sqrt(0.495)
+    label("Residual SD on the log scale, ASV plasma concentration, proportional part; sqrt of sigma^2_Prop (unitless)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
+    powExp_asv <- fixed(-1)
+    label("Exponent of the additive arm of the log-scale residual SD, ASV (unitless)")
     addSd_asv  <- sqrt(0.217)
     label("ASV additive residual SD on plasma concentration; sqrt of sigma^2_Add (ug/L)")           # Wang 2018 Table 3 ASV: sigma^2_Add = 0.217
 
@@ -297,11 +299,11 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # 4. VD shared parameters - back-transform fixed and estimated VD params
     # to linear scale (all in /day after step 1's conversion).
     # =========================================================================
-    Tmax_vd   <- exp(lTmax)
+    Tmax_vd   <- exp(lhepatocyte_max)
     d_vd      <- exp(ld)
-    R0_vd     <- exp(lR0)
+    R0_vd     <- exp(lr0)
     delta_vd  <- exp(ldelta)
-    c_vd      <- exp(lc + etalc)
+    c_vd      <- exp(lkel_virus + etalkel_virus)
     p_vd      <- exp(lp + etalp)
 
     # Derived VD constants. s = d * Tmax (Wang 2018 sets s/d = Tmax = 18.5e6
@@ -449,8 +451,8 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     Cc_asv <- cc_asv_ugL
     log10_viral_load <- log10(virus + 1e-12)
 
-    Cc     ~ prop(propSd)
-    Cc_asv ~ add(addSd_asv) + prop(propSd_asv)
+    Cc     ~ lnorm(expSd)
+    Cc_asv ~ lnorm(expSd_asv) + pow(addSd_asv, powExp_asv)
     log10_viral_load ~ add(addSd_log10_viral_load)
   })
 }

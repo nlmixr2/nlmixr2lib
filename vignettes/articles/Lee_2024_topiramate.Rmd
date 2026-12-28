@@ -81,13 +81,13 @@ printed in the Results text.
 | `lcl` (theta1, CL/F intercept) | 1.45 L/h (2.80% RSE) | Table S1 theta1; bootstrap 1.45 (1.37-1.54) |
 | `lvc` (theta2, Vd/F at 62 kg) | 78.1 L (22.0% RSE) | Table S1 theta2; bootstrap 76.6 (52.3-139) |
 | `lka` (Ka) | 2 /h, fixed | Table S1 row "Ka ... Fixed at 2" |
-| `e_pht_cl` (theta6) | 1.02 L/h (24.8% RSE) | Table S1 theta6; bootstrap 1.04 (0.530-1.51) |
-| `e_cbz_cl` (theta4) | 0.703 L/h (15.4% RSE) | Table S1 theta4; bootstrap 0.701 (0.494-0.908) |
-| `e_oxc_cl` (theta5) | 0.419 L/h (21.9% RSE) | Table S1 theta5; bootstrap 0.419 (0.237-0.595) |
-| `e_pb_cl` (theta7) | 0.376 L/h (34.8% RSE) | Table S1 theta7; bootstrap 0.382 (0.149-0.652) |
-| `e_crcl_cl` (theta8) | 0.277 (42.6% RSE) | Table S1 theta8; bootstrap 0.279 (0.0501-0.515) |
-| `e_dose_tpm_cl` (theta9) | 0.193 (16.7% RSE) | Table S1 theta9; bootstrap 0.193 (0.129-0.258) |
-| `e_wt_vc` (allometric exponent on Vd/F) | 1, fixed | Table S1 Vd/F equation; Results "allometric scaling was applied with the exponent of 1" |
+| `cov_pht_cl` (theta6) | 1.02 L/h (24.8% RSE) | Table S1 theta6; bootstrap 1.04 (0.530-1.51) |
+| `cov_cbz_cl` (theta4) | 0.703 L/h (15.4% RSE) | Table S1 theta4; bootstrap 0.701 (0.494-0.908) |
+| `cov_oxc_cl` (theta5) | 0.419 L/h (21.9% RSE) | Table S1 theta5; bootstrap 0.419 (0.237-0.595) |
+| `cov_pb_cl` (theta7) | 0.376 L/h (34.8% RSE) | Table S1 theta7; bootstrap 0.382 (0.149-0.652) |
+| `cov_crcl_cl` (theta8) | 0.277 (42.6% RSE) | Table S1 theta8; bootstrap 0.279 (0.0501-0.515) |
+| `cov_dose_tpm_cl` (theta9) | 0.193 (16.7% RSE) | Table S1 theta9; bootstrap 0.193 (0.129-0.258) |
+| `cov_wt_vc` (allometric exponent on Vd/F) | 1, fixed | Table S1 Vd/F equation; Results "allometric scaling was applied with the exponent of 1" |
 | `etalcl` (IIV on CL/F) | 31.0 %CV (14.1% RSE) -> `omega^2 = log(1 + 0.310^2) = 0.0917584` | Table S1 omega CL/F; bootstrap 30.4 (18.9-38.8) |
 | `propSd` (proportional residual error) | 27.8% (6.20% RSE) -> 0.278 | Table S1 sigma prop; bootstrap 27.7 (24.0-31.0) |
 | `d/dt(depot)`, `d/dt(central)` (one compartment, first-order absorption and elimination) | n/a | Results "the previously structured one-compartment model with first-order absorption and elimination" (structure carried from Bae 2016) |

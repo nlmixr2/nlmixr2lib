@@ -23,6 +23,11 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Kim_2024_teicoplanin"))$description`
 * Article: <https://doi.org/10.3390/pharmaceutics16040499>
 * PMC record: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11053983/>
+* Conference abstract: Kim YK, Jo KM, Lee JH, Jang JH, Choe EJ, Kang G, Zang DY,
+  Lee DH. Beyond One-Size-Fits-All: Tailoring Teicoplanin Regimens for Normal
+  Renal Function Patients with Population Pharmacokinetics and Monte-Carlo
+  Simulation. PAGE 32 (2024) Abstr 11273.
+  <https://www.page-meeting.org/?abstract=11273>
 
 Kim and colleagues gave a single 200 mg intravenous dose of teicoplanin, infused
 over 30 minutes, to 12 healthy Korean adults and described the resulting plasma
@@ -63,14 +68,14 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `CL = theta1 * (CE/105.27)^theta2` | n/a | Kim 2024 Table 2, "Structural model" |
 | `lcl` (theta1) | 0.693 L/h | Kim 2024 Table 2 (RSE 2.97%; bootstrap 0.693, 95% CI 0.653-0.74) |
-| `e_crcl_cl` (theta2) | 0.785 | Kim 2024 Table 2 (RSE 16.2%; bootstrap 0.789, 95% CI 0.422-1.16) |
+| `cov_crcl_cl` (theta2) | 0.785 | Kim 2024 Table 2 (RSE 16.2%; bootstrap 0.789, 95% CI 0.422-1.16) |
 | `lvc` (theta3, V1) | 3.96 L | Kim 2024 Table 2 (RSE 8.41%; bootstrap 3.97, 95% CI 3.15-4.62) |
 | `lq` (theta4, Q2) | 4.45 L/h | Kim 2024 Table 2 (RSE 11.6%; bootstrap 4.45, 95% CI 3.63-5.86) |
 | `lvp` (theta5, V2) | 8.24 L | Kim 2024 Table 2 (RSE 8.32%; bootstrap 8.33, 95% CI 7.07-9.85) |
 | `lq2` (theta6, Q3) | 1.76 L/h | Kim 2024 Table 2 (RSE 9.7%; bootstrap 1.75, 95% CI 1.44-2.13) |
 | `V3 = theta7 * (WT/67.85)^theta8` | n/a | Kim 2024 Table 2, "Structural model" |
 | `lvp2` (theta7) | 69.8 L | Kim 2024 Table 2 (RSE 8.74%; bootstrap 69.7, 95% CI 55.8-82.6) |
-| `e_wt_vp2` (theta8) | 1.73 | Kim 2024 Table 2 (RSE 22.6%; bootstrap 1.73, 95% CI 0.67-2.44) |
+| `cov_wt_vp2` (theta8) | 1.73 | Kim 2024 Table 2 (RSE 22.6%; bootstrap 1.73, 95% CI 0.67-2.44) |
 | `etalcl` | 8.83% CV, fixed | Kim 2024 Table 2, "Interindividual variability"; superscript `f` |
 | `etalvc` | 23.8% CV, fixed | Kim 2024 Table 2; superscript `f` |
 | `etalq` | 32.7% CV | Kim 2024 Table 2 (RSE 20.2%; bootstrap 30.7, 95% CI 14.2-42.2) |

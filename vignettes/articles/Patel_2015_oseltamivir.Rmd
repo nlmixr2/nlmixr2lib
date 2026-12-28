@@ -120,7 +120,7 @@ entry in `inst/modeldb/specificDrugs/Patel_2015_oseltamivir.R`.
 | APD schedule (CCPD 8 h / CAPD 16 h) | n/a | Methods "Treatments" + Table 3 footnote (section) |
 | Renal strata for simulation | 0.289 (45% BSV), 2.50 (10% BSV) | Table 3 footnotes (pilcrow, double asterisk) |
 | Target exposures | AUC0-120 31820 ug.h/L, C120 170 ug/L | Methods "Monte Carlo simulations" (Rayner et al., ref 18) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1.0 (**not printed**) | see Assumptions below |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1.0 (**not printed**) | see Assumptions below |
 
 # Virtual cohort and simulation helpers
 
@@ -655,8 +655,8 @@ Results states that "the estimated clearances and volumes were standardized
 to a 70 kg adult human to allow for future comparison with other
 subpopulations, including extrapolation to infants and children" -- so weight
 standardization is unambiguously part of the model. The exponents themselves
-are never given. They are carried as `e_wt_cl <- fixed(0.75)` and
-`e_wt_vc <- fixed(1.0)`, the theory-based values this idiom denotes and the
+are never given. They are carried as `cov_wt_cl <- fixed(0.75)` and
+`cov_wt_vc <- fixed(1.0)`, the theory-based values this idiom denotes and the
 same pair used by `Standing_2012_oseltamivir.R` for this drug. The cohort
 spans only 60-92 kg, so within the fitted range the choice moves predictions
 by a few percent; extrapolating far outside it rests on the assumption.

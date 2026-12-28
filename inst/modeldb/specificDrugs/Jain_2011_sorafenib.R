@@ -16,6 +16,11 @@ Jain_2011_sorafenib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "fent",
+    "ltprime"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = FALSE),
@@ -131,7 +136,7 @@ Jain_2011_sorafenib <- function() {
     # "Baseline bodyweight was found to be a statistically significant
     # covariate for V/F and was modelled as a power function with the exponent
     # fixed to 1"). Reference weight 80 kg (cohort median).
-    e_wt_vc <- fixed(1.0); label("Allometric exponent on V/F (unitless)")                            # Results p. 300 ("exponent fixed to 1")
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent on V/F (unitless)")                            # Results p. 300 ("exponent fixed to 1")
 
     # Inter-individual variability. Paper-reported %CV translates to log-scale
     # variance via omega^2 = log(1 + CV^2). IIV on CL/F and V/F are reported
@@ -150,14 +155,14 @@ Jain_2011_sorafenib <- function() {
                         0.0864, 0.3866)                                                          # Table 3 IIV CL/F = 18.0%, IIV V/F = 68.7%, correlation 0.778
     etalmtt ~ log(1 + 0.619^2)  # Table 3 IIV ka = 61.9% (variance equal on the log MAT scale)
 
-    # Residual error - combined additive + proportional, as reported in
-    # equation (1) on p. 297. The paper's log-scale form
+    # Residual error on log-transformed concentrations (LTBS), equation (1)
+    # on p. 297:
     #   ln(Cij) = ln(Cij_hat) + sqrt(eps_p^2 + eps_a^2 / Cij_hat^2)
-    # is a Taylor-equivalent of linear-scale combined error
-    #   C = C_hat + N(0, sqrt(propSd^2 * C_hat^2 + addSd^2)),
-    # so the values map directly onto the nlmixr2 add() + prop() pair.
-    propSd <- 0.514;    label("Proportional residual error (fraction)")                          # Table 3 proportional residual = 51.4 %CV (CI 45.6-56%)
+    # i.e. lnorm(expSd) + pow(addSd, powExp) with powExp = -1: expSd is the
+    # proportional arm (log scale) and addSd the additive arm (mg/L).
+    expSd <- 0.514;    label("Residual SD on the log scale (unitless)")                          # Table 3 proportional residual = 51.4 %CV (CI 45.6-56%)
     addSd  <- 1.0003e-3; label("Additive residual error (mg/L)")                                  # Table 3 additive residual = 1.0003e-3 mg/L (essentially the LLOQ floor; CI 1.0001e-3 - 1.0003e-3)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")  # Equation (1): eps_a^2 / Cij_hat^2
   })
   model({
     # ---- Individual structural parameters ----
@@ -170,7 +175,7 @@ Jain_2011_sorafenib <- function() {
 
     # CL/F, V/F and the EHC parameters.
     cl     <- exp(lcl + etalcl)
-    vc     <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc     <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
     kehc   <- exp(lkehc)
     tprime <- exp(ltprime)
 
@@ -214,6 +219,6 @@ Jain_2011_sorafenib <- function() {
     # Plasma concentration. Dose in mg, vc in L, central in mg, so
     # central / vc has units of mg/L.
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

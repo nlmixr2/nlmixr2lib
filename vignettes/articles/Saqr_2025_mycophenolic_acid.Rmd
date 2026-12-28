@@ -66,8 +66,8 @@ The same information is available programmatically via
 | `dge` (emptying duration) | 0.5 h (fixed) | Supplementary File 3 (MTIME(2) = MTIME(1) + 30 min) |
 | `lkehc` (gallbladder emptying rate KGG) | 3.71 1/h (fixed) | Table 3 'K45 [fixed]'; Figure 1 legend |
 | `lkicv` (K51, gut MPAG to MPA) | 0.18 1/h | Table 3 |
-| `e_stool_community_bacteroides_uniformis_pct_frehc` | 0.19 | Table 3 'Bacterial community 1' |
-| `e_stool_community_bacteroides_vulgatus_pct_frehc` | 0.10 | Table 3 'Bacterial community 2' |
+| `cov_stool_community_bacteroides_uniformis_pct_frehc` | 0.19 | Table 3 'Bacterial community 1' |
+| `cov_stool_community_bacteroides_vulgatus_pct_frehc` | 0.10 | Table 3 'Bacterial community 2' |
 | `etalcl`, `etalcl_mpag` and covariance | CV 13.1%, 56.4%; correlation 0.536 | Table 3 |
 | `etalvc_mpag` | CV 33.1% | Table 3 |
 | `etalmtime1` | CV 173.6% | Table 3 |

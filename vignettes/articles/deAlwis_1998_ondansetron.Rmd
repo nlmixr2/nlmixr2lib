@@ -468,7 +468,7 @@ ggplot(sim_pred, aes(Cc_typ, wres, colour = cohort)) +
   in modern popPK. The structural-parameter coefficients in `ini()` carry
   paper-specific `th_<param>_<term>` names (intercepts and per-covariate
   slopes for males and females) that do not match the canonical
-  `lcl` / `lvc` / `lq` patterns or the canonical `e_<cov>_<param>` covariate-
+  `lcl` / `lvc` / `lq` patterns or the canonical `cov_<cov>_<param>` covariate-
   effect prefix; the `paper_specific_etas` metadata field declares
   `etalcl` / `etalvc` / `etalvss` / `etalq` so the convention checker
   accepts the eta names that pair with the derived typical-value parameters

@@ -58,7 +58,7 @@ table below collects them in one place for review.
 | `lka` | log(0.765) | Table 2 row (d): ka = 0.765 (SE 0.218) 1/h |
 | `ltlag` | log(0.44) | Table 2 row (d): t_tag = 0.44 (SE 0.022) h (confirmed by Abstract) |
 | `lfdepot` (F, fixed) | fixed(log(0.746)) | Table 2 row (a): F = 0.746 (SE 0.068); "fixed to 0.746" (Results, Single-Agent HCQ model) |
-| `e_conmed_mtx_vc` (V_MTX) | 1070 | Table 2 row (d): V_MTX = 1070 (SE 186) L; equation 3 |
+| `cov_conmed_mtx_vc` (V_MTX) | 1070 | Table 2 row (d): V_MTX = 1070 (SE 186) L; equation 3 |
 | Equation V_i = V + V_MTX * MTX | n/a | Equation 3 (Materials and Methods, final paragraph) |
 | Combined residual: proportional + additive | n/a | Equation 2 (Materials and Methods, Data Analysis) |
 | `etalcl` (omega^2 Cl) | 0.127 | Table 2 row (d): omega^2_Cl = 0.127 (SE 0.023) |
@@ -354,7 +354,7 @@ the paper's 43.3 h value.
   parameterises V as an additive shift on the linear scale
   (V_i = V + V_MTX * MTX, with V_MTX = 1070 L reported with SE 186 L).
   The model file preserves this form so the reported standard error
-  remains directly interpretable, encoding `e_conmed_mtx_vc` on the
+  remains directly interpretable, encoding `cov_conmed_mtx_vc` on the
   linear (litre) scale rather than as a dimensionless multiplicative
   effect on log-V. The between-subject variability `etalvc` acts on the
   total typical V (base + MTX shift), matching the NONMEM form

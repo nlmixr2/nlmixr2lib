@@ -246,8 +246,8 @@ Duan_2024_linezolid <- function() {
     # 1.185 with its RSE and confidence intervals; the printed Equation 2
     # rounds it to 1.186. The Table 4 value is used here because it is the
     # estimate column that carries the uncertainty and bootstrap summaries.
-    e_bsa_vc <- 1.066; label("Power exponent of (BSA/0.127) on Vd (unitless)")  # Duan 2024 Table 4 theta_BSA-V = 1.066 (RSE 30.750%, 95% CI 0.413-1.720; bootstrap median 1.100, 95% CI 0.311-1.915); Equation 1
-    e_bsa_cl <- 1.185; label("Power exponent of (BSA/0.127) on CL (unitless)")  # Duan 2024 Table 4 theta_BSA-CL = 1.185 (RSE 21.774%, 95% CI 0.671-1.700; bootstrap median 1.212, 95% CI 0.555-1.771); Equation 2 prints the rounded 1.186
+    cov_bsa_vc <- 1.066; label("Power exponent of (BSA/0.127) on Vd (unitless)")  # Duan 2024 Table 4 theta_BSA-V = 1.066 (RSE 30.750%, 95% CI 0.413-1.720; bootstrap median 1.100, 95% CI 0.311-1.915); Equation 1
+    cov_bsa_cl <- 1.185; label("Power exponent of (BSA/0.127) on CL (unitless)")  # Duan 2024 Table 4 theta_BSA-CL = 1.185 (RSE 21.774%, 95% CI 0.671-1.700; bootstrap median 1.212, 95% CI 0.555-1.771); Equation 2 prints the rounded 1.186
 
     # Inter-individual variability. Duan 2024 describes IIV with an
     # exponential random-effects model (Results, "Development of the
@@ -288,8 +288,8 @@ Duan_2024_linezolid <- function() {
     bsa_norm <- BSA / 0.127
 
     # Individual PK parameters, Duan 2024 Equations 1-2.
-    vc <- exp(lvc + etalvc) * bsa_norm^e_bsa_vc
-    cl <- exp(lcl + etalcl) * bsa_norm^e_bsa_cl
+    vc <- exp(lvc + etalvc) * bsa_norm^cov_bsa_vc
+    cl <- exp(lcl + etalcl) * bsa_norm^cov_bsa_cl
 
     kel <- cl / vc
 

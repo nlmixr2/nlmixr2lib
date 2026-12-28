@@ -115,10 +115,10 @@ Walker_2023_efzofitimod <- function() {
     lvp2 <- log(7.43); label("Second peripheral volume of distribution V3 (L)") # Supplementary Table S1 'V3' = 7.43 L (RSE 6.19%)
 
     # Covariate effects (power form)
-    e_tbili_cl <- -0.17; label("Power exponent of total bilirubin on CL (unitless)") # Supplementary Table S1 'BILI_CL' = -0.17 (RSE 23.02%)
-    e_crcl_cl <- 0.71; label("Power exponent of creatinine clearance on CL (unitless)") # Supplementary Table S1 'CRCL_CL' = 0.71 (RSE 20.87%)
-    e_wt_vc <- 0.77; label("Power exponent of body weight on V1 (unitless)") # Supplementary Table S1 'BWT_V1' = 0.77 (RSE 20.11%)
-    e_wt_vp <- 1.52; label("Power exponent of body weight on V2 (unitless)") # Supplementary Table S1 'BWT_V2' = 1.52 (RSE 31.87%)
+    cov_tbili_cl <- -0.17; label("Power exponent of total bilirubin on CL (unitless)") # Supplementary Table S1 'BILI_CL' = -0.17 (RSE 23.02%)
+    cov_crcl_cl <- 0.71; label("Power exponent of creatinine clearance on CL (unitless)") # Supplementary Table S1 'CRCL_CL' = 0.71 (RSE 20.87%)
+    cov_wt_vc <- 0.77; label("Power exponent of body weight on V1 (unitless)") # Supplementary Table S1 'BWT_V1' = 0.77 (RSE 20.11%)
+    cov_wt_vp <- 1.52; label("Power exponent of body weight on V2 (unitless)") # Supplementary Table S1 'BWT_V2' = 1.52 (RSE 31.87%)
 
     # Between-subject variability: Supplementary Table S1 reports the
     # omega^2 variances directly, so they enter unchanged.
@@ -139,10 +139,10 @@ Walker_2023_efzofitimod <- function() {
   model({
     # Individual parameters. Power covariate forms per Supplementary Table S1
     # ('Power of ... effect on ...'); reference values in the ini() header.
-    cl <- exp(lcl + etalcl) * (CRCL / 139)^e_crcl_cl * (TBILI / 7.9)^e_tbili_cl
-    vc <- exp(lvc + etalvc) * (WT / 82)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 139)^cov_crcl_cl * (TBILI / 7.9)^cov_tbili_cl
+    vc <- exp(lvc + etalvc) * (WT / 82)^cov_wt_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 82)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 82)^cov_wt_vp
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2 + etalvp2)
 

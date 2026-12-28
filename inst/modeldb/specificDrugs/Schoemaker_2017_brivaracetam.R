@@ -77,15 +77,15 @@ Schoemaker_2017_brivaracetam <- function() {
     # Allometric exponents on lean body weight (theoretical values held
     # fixed by the source authors per Anderson & Holford 2008; Schoemaker
     # 2017 Methods page 2).
-    e_lbm_cl <- fixed(0.750); label("Allometric LBW exponent on CL/F (unitless)")     # Schoemaker 2017 Table 1: "Allometric scaling CL/F 0.750 fixed"
-    e_lbm_vc <- fixed(1.00);  label("Allometric LBW exponent on V/F (unitless)")      # Schoemaker 2017 Table 1: "Allometric scaling V/F 1.00 fixed"
+    cov_lbm_cl <- fixed(0.750); label("Allometric LBW exponent on CL/F (unitless)")     # Schoemaker 2017 Table 1: "Allometric scaling CL/F 0.750 fixed"
+    cov_lbm_vc <- fixed(1.00);  label("Allometric LBW exponent on V/F (unitless)")      # Schoemaker 2017 Table 1: "Allometric scaling V/F 1.00 fixed"
 
     # AED coadministration effects on CL/F. Linear-additive categorical
     # parameterisation matching the PsN SCM "linear" categorical form,
     # i.e. CL = TVCL * (1 + theta * indicator) for each AED.
-    e_conmed_pb_cl  <-  0.408; label("Effect of CONMED_PB on CL/F (fraction)")               # Schoemaker 2017 Table 1: CL change with PB = +40.8% (95% CI +19.9%/+65.2%)
-    e_conmed_cbz_cl <-  0.479; label("Effect of CONMED_CBZ on CL/F (fraction)")              # Schoemaker 2017 Table 1: CL change with CBZ = +47.9% (95% CI +27.8%/+71.2%)
-    e_conmed_vpa_cl <- -0.101; label("Effect of CONMED_VPA on CL/F (fraction)")              # Schoemaker 2017 Table 1: CL change with VPA = -10.1% (95% CI -18.5%/-0.8%)
+    cov_conmed_pb_cl  <-  0.408; label("Effect of CONMED_PB on CL/F (fraction)")               # Schoemaker 2017 Table 1: CL change with PB = +40.8% (95% CI +19.9%/+65.2%)
+    cov_conmed_cbz_cl <-  0.479; label("Effect of CONMED_CBZ on CL/F (fraction)")              # Schoemaker 2017 Table 1: CL change with CBZ = +47.9% (95% CI +27.8%/+71.2%)
+    cov_conmed_vpa_cl <- -0.101; label("Effect of CONMED_VPA on CL/F (fraction)")              # Schoemaker 2017 Table 1: CL change with VPA = -10.1% (95% CI -18.5%/-0.8%)
 
     # IIV. Source paper states "Exponential models were used to describe
     # the interindividual variability ... IIV was calculated as the
@@ -116,14 +116,14 @@ Schoemaker_2017_brivaracetam <- function() {
     # effect for patients on multiple AEDs (Schoemaker 2017 caveats
     # interaction estimates for the single PB+CBZ patient, but the
     # model structure permits the product).
-    aed_cl <- (1 + e_conmed_pb_cl  * CONMED_PB) *
-              (1 + e_conmed_cbz_cl * CONMED_CBZ) *
-              (1 + e_conmed_vpa_cl * CONMED_VPA)
+    aed_cl <- (1 + cov_conmed_pb_cl  * CONMED_PB) *
+              (1 + cov_conmed_cbz_cl * CONMED_CBZ) *
+              (1 + cov_conmed_vpa_cl * CONMED_VPA)
 
     # Individual parameters.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (LBM / ref_lbm)^e_lbm_cl * aed_cl
-    vc <- exp(lvc + etalvc) * (LBM / ref_lbm)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (LBM / ref_lbm)^cov_lbm_cl * aed_cl
+    vc <- exp(lvc + etalvc) * (LBM / ref_lbm)^cov_lbm_vc
 
     # Micro-constant.
     kel <- cl / vc

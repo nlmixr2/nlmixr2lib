@@ -1,0 +1,37 @@
+names:
+- age50_kel
+type: bare-pk
+role: 'Chronological age, in years, at which half of the maximal fractional change
+  in a parameter has occurred, in the hyperbolic (Imax / Emax with hill = 1) form
+  `kel <- exp(lkel) * (1 - cov_age_kel * AGE / (age50_kel + AGE))` for a decline or
+  `... * (1 + cov_age_kel * AGE / (age50_kel + AGE))` for a rise. Log form `lage50_kel`.
+  The magnitude is the fraction `cov_age_kel` of the AGE = 0 value, carried by the ordinary
+  covariate-effect grammar, so a paper that fixes that fraction (Fra = 1) keeps the
+  `fixed()` provenance on its own line. The family is `age50_<param>[_<metab>]`: substitute
+  the parameter''s own stem for other parameters, and append a registered metabolite
+  suffix for a metabolite''s parameter (`age50_kel_hmsva`).'
+source_aliases:
+- alias: thetaAGE2
+  note: '`thetaAGE2`, `thetaAGE4` -- Ogungbenro 2019 Table 1 ("age (50%) on CLHSVAe
+    (year)" = 5.34, "age (50%) on CLDHSe (year)" = 6.3), Eqs 3-4.'
+  from: bullet
+example_models:
+- Ogungbenro_2019_simvastatin.R
+- Jamois_2025_tocilizumab_ra.R
+notes: 'Ratified by the maintainers 2026-10-02 with the Ogungbenro 2019 simvastatin
+  extraction. Distinct from [[pna50]] on three counts: `pna50` is in DAYS of postnatal
+  age, belongs to an INCREASING maturation, and is the half-point of an ABSOLUTE span
+  (`cl_matspan`) added to an intercept; `age50_<param>` is in YEARS of chronological
+  age, may describe a rise or a decline, and is the half-point of a FRACTIONAL change
+  of the AGE = 0 value. The founding paper''s finding is that the effect is not maturation,
+  so filing it under the maturation canonicals would misdescribe it. Also distinct
+  from [[cl_t50]] (a half-time on time on study) and from the gestational-age [[crcl_ega50]].
+  Several shipped models carry the bare spelling for an increasing `AGE / (AGE + age50_cl)`
+  maturation -- `age50_cl` (`Cleary_2023_risdiplam.R`, `SchaedeliStark_2024_balovaptan.R`)
+  and `age50_vc` (`Cleary_2023_risdiplam.R`, `Zhou_2021_belimumab.R`) -- which is
+  the same role with `cov_age_<param>` = 1 implicit; they are candidates to migrate
+  onto the log form. The same `<cov>50_<param>` grammar applies to any continuous
+  covariate driving a hyperbolic fractional change in a parameter: see [[vload50_cl]]
+  for plasma HIV-1 RNA.'
+gloss: canonical chronological age at half of a fractional age effect on a parameter
+section: Bare structural PK parameters

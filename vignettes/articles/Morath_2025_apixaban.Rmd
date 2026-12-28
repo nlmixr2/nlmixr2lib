@@ -89,8 +89,8 @@ form of the covariate model comes from the equation printed in the Discussion.
 | `lka` | `log(0.652)` | Table 2, `ka` = 0.652 /h (95% CI 0.338-1.345) |
 | `lcl` | `log(3.05)` | Table 2, CL/F = 3.05 L/h (95% CI 2.54-3.71) |
 | `lvc` | `log(23.7)` | Table 2, Vd/F = 23.7 L (95% CI 16.11-31.7) |
-| `e_crcl_cl` | `0.279` | Table 2, COV-CL-CrCL = 0.279 (95% CI 0.073-0.506) |
-| `e_amio_cl` | `log(0.679)` | Table 2, COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820) |
+| `cov_crcl_cl` | `0.279` | Table 2, COV-CL-CrCL = 0.279 (95% CI 0.073-0.506) |
+| `cov_amio_cl` | `log(0.679)` | Table 2, COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820) |
 | `etalcl` | `0.0829` | Table 2, IIV CL/F = 29.4 %CV; variance recovered as `log(0.294^2 + 1)` per the Table 2 footnote |
 | `propSd` | `0.314` | Table 2, Prop. RUV = 31.4 %CV (95% CI 25.8-39.3) |
 | CL/F covariate model | n/a | Discussion, printed equation `CL/F = 3.05 x (CrCL/100)^0.279 x 0.679 (for amiodarone comedication)` |

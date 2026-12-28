@@ -80,9 +80,9 @@ str(rxode2::rxode(readModelDb("Yan_2026_mirtazapine"))$population)
 | `lka` | `fixed(log(1.2))` 1/h | Methods, Base Model; Table 2 'Ka 1.2 FIX' |
 | `lcl` | `log(28.9)` L/h | Table 2; Results CL/F equation |
 | `lvc` | `log(310)` L | Table 2; Results V/F equation |
-| `e_obese_cl` | -0.294 | Table 2 'Theta CL-BMI'; Results CL/F equation |
-| `e_par_cl` | -0.269 | Table 2 'Theta CL-Paroxetine'; Results CL/F equation |
-| `e_fluvox_cl` | -0.511 | Table 2 'Theta CL-Fluvoxamine'; Results CL/F equation |
+| `cov_obese_cl` | -0.294 | Table 2 'Theta CL-BMI'; Results CL/F equation |
+| `cov_par_cl` | -0.269 | Table 2 'Theta CL-Paroxetine'; Results CL/F equation |
+| `cov_fluvox_cl` | -0.511 | Table 2 'Theta CL-Fluvoxamine'; Results CL/F equation |
 | Covariate form `(1 + theta * COV)` | multiplicative product on CL/F | Methods, Covariate Model; Results CL/F equation |
 | `etalcl` | variance 0.0613 | Table 2, IIV column for CL/F |
 | `etalvc` | variance 0.131 | Table 2, IIV column for V/F |

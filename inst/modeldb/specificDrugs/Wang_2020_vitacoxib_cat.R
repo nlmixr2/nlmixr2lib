@@ -33,7 +33,7 @@ Wang_2020_vitacoxib_cat <- function() {
         "log(V1i) = log(V1pop) + beta_V1_WT0 * WT0i + eta_V1i and the covariate is the",
         "log-normalised weight evaluated in the covariate search (Methods 'Inclusion of",
         "covariate relationships': log(bodyweight / weighted mean bodyweight)); see the",
-        "e_wt_vc comment in ini() for why the raw-weight reading is excluded.",
+        "cov_wt_vc comment in ini() for why the raw-weight reading is excluded.",
         sep = " "
       ),
       source_name = "WT0"
@@ -176,7 +176,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # structure). logit(0.20) = -1.3863.
 
     # ---- Covariate effect ----------------------------------------------------
-    e_wt_vc <- 0.41
+    cov_wt_vc <- 0.41
     label("Power exponent of body weight (normalised to 2.9 kg) on the central volume (unitless)")
     # Table 2, row 'Bodyweight effect on V1', beta_V1_WT0 = 0.41 (RSE 20.1%);
     # Equation 2: log(V1i) = log(V1pop) + beta_V1_WT0 * WT0i + eta_V1i. WT0 is
@@ -217,7 +217,7 @@ Wang_2020_vitacoxib_cat <- function() {
     # ---- Individual parameters ----------------------------------------------
     # Per-kg clearance scaled by body weight (see the lcl comment in ini()).
     cl <- exp(lcl + etalcl) * WT
-    vc <- exp(lvc + e_wt_vc * log(WT / 2.9) + etalvc)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 2.9) + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)

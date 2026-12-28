@@ -68,17 +68,17 @@ collects them in one place.
 | `lvc` (POP_V1)        | log(10.8)     | DDMODEL00000213 .mdl `parObj$STRUCTURAL$POP_V1` (Li 2006 typical V1, L)           |
 | `lq`  (POP_Q)         | log(18.6)     | DDMODEL00000213 .mdl `parObj$STRUCTURAL$POP_Q`  (Li 2006 typical Q, L/h)          |
 | `lvp` (POP_V2)        | log(12.6)     | DDMODEL00000213 .mdl `parObj$STRUCTURAL$POP_V2` (Li 2006 typical V2, L)           |
-| `e_age_cl`           | -0.34         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_CL_AGE`                              |
-| `e_crcl_cl` (FIXED)  |  0.62         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_CL_CLCR` (`fix=true`)                |
-| `e_wt_vc`            |  0.99         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_V1_WT`                               |
+| `cov_age_cl`           | -0.34         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_CL_AGE`                              |
+| `cov_crcl_cl` (FIXED)  |  0.62         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_CL_CLCR` (`fix=true`)                |
+| `cov_wt_vc`            |  0.99         | DDMODEL00000213 .mdl `parObj$STRUCTURAL$COV_V1_WT`                               |
 | `etalcl` (PPV_CL)    | 0.118 (var)   | DDMODEL00000213 .mdl `parObj$VARIABILITY$PPV_CL`                                 |
 | `etalvc` (PPV_V1)    | 0.143 (var)   | DDMODEL00000213 .mdl `parObj$VARIABILITY$PPV_V1`                                 |
 | `etalq`  (PPV_Q)     | 0.290 (var)   | DDMODEL00000213 .mdl `parObj$VARIABILITY$PPV_Q`                                  |
 | `etalvp` (PPV_V2)    | 0.102 (var)   | DDMODEL00000213 .mdl `parObj$VARIABILITY$PPV_V2`                                 |
 | `propSd` (RUV_PROP)  | 0.19          | DDMODEL00000213 .mdl `parObj$STRUCTURAL$RUV_PROP`                                |
 | `addSd`  (RUV_ADD)   | 0.47          | DDMODEL00000213 .mdl `parObj$STRUCTURAL$RUV_ADD`                                 |
-| `cl <- ... * (AGE/35)^e_age_cl * (CRCL/83)^e_crcl_cl` | n/a | DDMODEL00000213 .mdl `mdlObj$INDIVIDUAL_VARIABLES$ln(CL) = linear(...)` |
-| `vc <- ... * (WT/70)^e_wt_vc`                         | n/a | DDMODEL00000213 .mdl `mdlObj$INDIVIDUAL_VARIABLES$ln(V1) = linear(...)` |
+| `cl <- ... * (AGE/35)^cov_age_cl * (CRCL/83)^cov_crcl_cl` | n/a | DDMODEL00000213 .mdl `mdlObj$INDIVIDUAL_VARIABLES$ln(CL) = linear(...)` |
+| `vc <- ... * (WT/70)^cov_wt_vc`                         | n/a | DDMODEL00000213 .mdl `mdlObj$INDIVIDUAL_VARIABLES$ln(V1) = linear(...)` |
 | `d/dt(central)`, `d/dt(peripheral1)`                  | n/a | DDMODEL00000213 .mdl `mdlObj$MODEL_PREDICTION$DEQ`                     |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | DDMODEL00000213 NMTRAN-rendered `$ERROR`: `W = sqrt(RUV_ADD^2 + RUV_PROP^2 * IPRED^2)` |
 
@@ -321,7 +321,7 @@ knitr::kable(
   Model_Accommodations.txt explains: "Covariate effect of creatinine
   clearance (CLCR) on CL was fixed to original value from publication
   (0.62), since no information on the distribution of CLCR was given in
-  the publication." `e_crcl_cl` is therefore wrapped in `fixed(...)` in
+  the publication." `cov_crcl_cl` is therefore wrapped in `fixed(...)` in
   `ini()` and is not estimated.
 
 - **2000 mg / 0.5-h infusion rate.** The bundle's Model_Accommodations.txt

@@ -88,8 +88,8 @@ Quintairos_2021_tacrolimus <- function() {
     # Allometric exponents, fixed a priori (Methods 'Pharmacokinetic models':
     # 'Fixed allometric exponents of 0.75 and 1 were applied to flow parameters
     # and distribution volumes, respectively').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")  # Methods, Pharmacokinetic models
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Methods, Pharmacokinetic models
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")  # Methods, Pharmacokinetic models
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Methods, Pharmacokinetic models
 
     # Between-subject variability. Table 4 reports BSV as sqrt(omega) x 100:
     # CL 57.6% -> 0.576^2 = 0.3318; Q 68.9% -> 0.689^2 = 0.4747;
@@ -110,10 +110,10 @@ Quintairos_2021_tacrolimus <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

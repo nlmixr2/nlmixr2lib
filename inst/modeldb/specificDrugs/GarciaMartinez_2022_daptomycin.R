@@ -139,7 +139,7 @@ GarciaMartinez_2022_daptomycin <- function() {
     lbmax <- log(160); label("Maximal protein-binding capacity Bmax (mg/L)") # Table 2 'Bmax (mg/L)' = 160
     lkd <- log(3.56); label("Binding equilibrium dissociation constant KD (mg/L)") # Table 2 'KD (mg/L)' = 3.56 (Discussion's 'KD = 1.96' repeats the Q value)
 
-    e_crcl_cl <- 0.19; label("Power exponent of CRCL / 92.8 on unbound clearance (unitless)") # Table 2 'CrCl on CL' = 0.19; Equation 4
+    cov_crcl_cl <- 0.19; label("Power exponent of CRCL / 92.8 on unbound clearance (unitless)") # Table 2 'CrCl on CL' = 0.19; Equation 4
 
     # IIV reported as % with exponential random effects; read as omega (SD
     # of eta) x 100, so variance = (pct / 100)^2.
@@ -150,7 +150,7 @@ GarciaMartinez_2022_daptomycin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 92.8)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 92.8)^cov_crcl_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

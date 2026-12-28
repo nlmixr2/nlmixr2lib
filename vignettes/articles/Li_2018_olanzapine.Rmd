@@ -71,13 +71,13 @@ typical absorption rate constant.
 | `lq` | 8.41 L/h | Table 2, "Q/F" (RSE 13.3%) |
 | `lvp` | 168 L | Table 2, "Vp/F" (RSE 11.7%) |
 | `ltlag` | 0.877 h | Table 2, "ALAG1" (RSE 4.7%); Abstract and Results text |
-| `e_wt_vc` | 0.579 | Table 2, "WT ON Vc" (RSE 25.7%); Equations (5)-(7) |
+| `cov_wt_vc` | 0.579 | Table 2, "WT ON Vc" (RSE 25.7%); Equations (5)-(7) |
 | reference weight | 60.59 kg | printed inside Equations (5)-(7) |
-| `e_form_olz_f0_ka` | 1.89 | Table 2, "DRUG0 ON Ka" (RSE 22.0%) |
-| `e_form_olz_f0_vc` | 0.216 | Table 2, "DRUG0 ON Vc/F" (RSE 13.1%); Equation (5) prints 0.22 |
-| `e_form_olz_f1_vc` | 0.207 | Table 2, "DRUG1 ON Vc/F" (RSE 12.8%); Equation (6) prints 0.21 |
-| `e_form_olz_f0_cl` | 0.610 | Table 2, "DRUG0 ON CL/F" (RSE 6.6%); Equation (8) |
-| `e_form_olz_f1_cl` | 0.610 | Table 2, "DRUG1 ON CL/F" (RSE 5.9%); Equation (8) |
+| `cov_form_olz_f0_ka` | 1.89 | Table 2, "DRUG0 ON Ka" (RSE 22.0%) |
+| `cov_form_olz_f0_vc` | 0.216 | Table 2, "DRUG0 ON Vc/F" (RSE 13.1%); Equation (5) prints 0.22 |
+| `cov_form_olz_f1_vc` | 0.207 | Table 2, "DRUG1 ON Vc/F" (RSE 12.8%); Equation (6) prints 0.21 |
+| `cov_form_olz_f0_cl` | 0.610 | Table 2, "DRUG0 ON CL/F" (RSE 6.6%); Equation (8) |
+| `cov_form_olz_f1_cl` | 0.610 | Table 2, "DRUG1 ON CL/F" (RSE 5.9%); Equation (8) |
 | `etalka` | 88.2% | Table 2, "IIV - Ka" (RSE 24.0%) |
 | `etalcl` | 49.1% | Table 2, "IIV - CL/F" (RSE 7.4%) |
 | `etalvc` | 40.8% | Table 2, "IIV - Vc/F" (RSE 16.1%) |

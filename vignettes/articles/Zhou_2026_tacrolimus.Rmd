@@ -88,8 +88,8 @@ from the displayed equation in Results, "Population Pharmacokinetic Model".
 | `lka` (ka) | 4.5 1/h, fixed | Table S1, `Ka (h-1)` row, "4.5(fixed)"; Results: "based on reference, 18 Ka was fixed at 4.5 h-1" because only troughs were available |
 | `lvc` (V/F) | 519 L | Table S1, `V/F (L)` row (RSE 14.1%; bootstrap median 522.32, 95% CI 351.0-671.5); also printed in the Results equation |
 | `lcl` (CL/F) | 20.9 L/h | Table S1, `thetaCL/F (L/h)` row (RSE 4.8%; bootstrap median 20.73, 95% CI 18.58-23.01) |
-| `e_conmed_wuzhi_cl` | 0.731 | Table S1, `thetaWuzhi` row (RSE 7.5%); Results: "If combined with WZC, theta_WZC = 0.731; if not combined with WZC, theta_WZC = 1" |
-| `e_cyp3a5_expr_cl` | 0.768 | Table S1, `thetaCYP3A5` row (RSE 5.2%); Results: "if CYP3A5 genotype is *3*3, theta_CYP3A5 = 0.768; if CYP3A5 genotype is *1*1/*1*3, theta_CYP3A5 = 1" |
+| `cov_conmed_wuzhi_cl` | 0.731 | Table S1, `thetaWuzhi` row (RSE 7.5%); Results: "If combined with WZC, theta_WZC = 0.731; if not combined with WZC, theta_WZC = 1" |
+| `cov_cyp3a5_expr_cl` | 0.768 | Table S1, `thetaCYP3A5` row (RSE 5.2%); Results: "if CYP3A5 genotype is *3*3, theta_CYP3A5 = 0.768; if CYP3A5 genotype is *1*1/*1*3, theta_CYP3A5 = 1" |
 | `etalcl` (IIV on CL/F) | 0.285 read as the log-scale SD, encoded as variance 0.081225 | Table S1, `omegaCL/F` row (RSE 17.1%; bootstrap median 0.282, 95% CI 0.23-0.33). **Scale not stated by the source** - see "Assumptions and deviations" |
 | `propSd` | 0.204 | Table S1, `sigmaprop err(%)` row: 20.4% (RSE 10.9%; bootstrap median 20.372, 95% CI 18.16-22.65) |
 | `CL/F` covariate equation | n/a | Results, "Population Pharmacokinetic Model", displayed equation: `CL/F (L/h) = theta_CL/FC * theta_WZC * theta_CYP3A5 * e^0.285` |

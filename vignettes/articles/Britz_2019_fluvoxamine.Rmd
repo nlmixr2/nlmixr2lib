@@ -100,8 +100,8 @@ citations appear as in-file comments beside each `ini()` entry in
 | `ltlag` - absorption lag time ALAG | 2.75 h (RSE 1%) | 1.79 h (RSE 6%) | Table S11 row "ALAG (h)"; corroborated in section 4.3 prose |
 | `lvc` - apparent central volume Vc/F | 2610 L (RSE 11%) | 3030 L (RSE 12%) | Table S11 row "VCentral (l/F)"; corroborated in section 4.3 prose |
 | `lcl` - apparent clearance CL/F | 147 L/h (RSE 25%) | 133 L/h (RSE 18%) | Table S11 row "CL (l/h/F)"; corroborated in section 4.3 prose |
-| `e_cyp2d6_pm_cl` - CYP2D6 PM effect on CL/F | 0.775 (RSE 33%) | n/a | Table S11 row "CYP2D6 poor metabolism on CL" |
-| `e_smoke_cl` - smoking effect on CL/F | n/a | 1.28 (RSE 21%) | Table S11 row "Smoking on CL" |
+| `cov_cyp2d6_pm_cl` - CYP2D6 PM effect on CL/F | 0.775 (RSE 33%) | n/a | Table S11 row "CYP2D6 poor metabolism on CL" |
+| `cov_smoke_cl` - smoking effect on CL/F | n/a | 1.28 (RSE 21%) | Table S11 row "Smoking on CL" |
 | `etalvc` - IIV on Vc/F | 29 %CV (RSE 21%) -> 0.0807501 | 53 %CV (RSE 18%) -> 0.2475630 | Table S11 row "IIV VCentral (%CV)"; `omega^2 = log(1 + CV^2)` |
 | `etalcl` - IIV on CL/F | 49 %CV (RSE 17%) -> 0.2151920 | 49 %CV (RSE 22%) -> 0.2151920 | Table S11 row "IIV CL (%CV)"; `omega^2 = log(1 + CV^2)` |
 | `propSd` - proportional residual SD | 0.34 (RSE 13%) | 0.49 (RSE 18%) | Table S11 row "Proportional (%)" |
@@ -296,9 +296,9 @@ expected <- tibble::tibble(
   arm = c("CYP2D6 EM", "CYP2D6 PM", "Non-smoker", "Smoker"),
   cl = c(
     exp(p_cyp2d6[["lcl"]]),
-    exp(p_cyp2d6[["lcl"]]) * p_cyp2d6[["e_cyp2d6_pm_cl"]],
+    exp(p_cyp2d6[["lcl"]]) * p_cyp2d6[["cov_cyp2d6_pm_cl"]],
     exp(p_smoking[["lcl"]]),
-    exp(p_smoking[["lcl"]]) * p_smoking[["e_smoke_cl"]]
+    exp(p_smoking[["lcl"]]) * p_smoking[["cov_smoke_cl"]]
   ),
   vc = c(
     exp(p_cyp2d6[["lvc"]]), exp(p_cyp2d6[["lvc"]]),

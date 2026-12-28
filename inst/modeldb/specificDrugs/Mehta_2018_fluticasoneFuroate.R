@@ -107,9 +107,9 @@ Mehta_2018_fluticasoneFuroate <- function() {
     # data those coefficients came from. See the vignette 'Assumptions and
     # deviations' section.
     # -----------------------------------------------------------------------
-    e_race_asian_east_se_cl <- fixed(0); label("Log-scale effect of East Asian/Japanese/South East Asian heritage on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.2) CLRACE1 = ( 1 + THETA(7))'; no combined-dataset estimate reported in Table 1
-    e_race_black_cl <- fixed(0); label("Log-scale effect of Black/African American race on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.3) CLRACE1 = ( 1 + THETA(8))'; no combined-dataset estimate reported in Table 1
-    e_race_asian_central_arabic_amind_oth_cl <- fixed(0); label("Log-scale effect of Central Asian/White-Arabic/American Indian/other heritage on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.4) CLRACE1 = ( 1 + THETA(9))'; no combined-dataset estimate reported in Table 1
+    cov_race_asian_east_se_cl <- fixed(0); label("Log-scale effect of East Asian/Japanese/South East Asian heritage on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.2) CLRACE1 = ( 1 + THETA(7))'; no combined-dataset estimate reported in Table 1
+    cov_race_black_cl <- fixed(0); label("Log-scale effect of Black/African American race on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.3) CLRACE1 = ( 1 + THETA(8))'; no combined-dataset estimate reported in Table 1
+    cov_race_asian_central_arabic_amind_oth_cl <- fixed(0); label("Log-scale effect of Central Asian/White-Arabic/American Indian/other heritage on CL/F (unitless)") # Supplementary Table 1 '$PK IF(RACE1.EQ.4) CLRACE1 = ( 1 + THETA(9))'; no combined-dataset estimate reported in Table 1
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Supplementary Table 1 places an exponential
@@ -151,9 +151,9 @@ Mehta_2018_fluticasoneFuroate <- function() {
     # whole FULFIL PK population.
     cl <- exp(
       lcl + etalcl +
-        e_race_asian_east_se_cl * RACE_ASIAN_EAST_SE +
-        e_race_black_cl * RACE_BLACK +
-        e_race_asian_central_arabic_amind_oth_cl * RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH
+        cov_race_asian_east_se_cl * RACE_ASIAN_EAST_SE +
+        cov_race_black_cl * RACE_BLACK +
+        cov_race_asian_central_arabic_amind_oth_cl * RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH
     )
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)

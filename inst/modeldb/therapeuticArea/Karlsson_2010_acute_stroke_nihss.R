@@ -121,7 +121,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     logitp_improve              <- 0.419
     label("Logit of the probability of score improvement at a visit, at the reference age of 73 years (unitless)")
     # Supplement A NIHSS table, "PrIM (1)" = 0.419 (rel SE 0.1286; LLP 95% CI 0.31601-0.52343); source THETA(1)
-    e_age_p_improve             <- -0.0225
+    cov_age_p_improve             <- -0.0225
     label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A NIHSS table, "A1AGE (12)" = -0.0225 (rel SE 0.1969; LLP 95% CI -0.0314 to -0.01373); source THETA(12), A1AGE = THETA(12)*(AGE-73)
 
@@ -133,10 +133,10 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     logitp_notmax_dgt45         <- -2.64
     label("Logit of the probability of not reaching a fully recovered score, on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrMAX Day > 45 (15)" = -2.64 (rel SE 0.5455; LLP 95% CI -5.00496 to -0.36735); source THETA(15)
-    e_score_nihss_prev_p_notmax <- 0.474
+    cov_score_nihss_prev_p_notmax <- 0.474
     label("Change in the not-maximum logit per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "A2PNH (8)" = 0.474 (rel SE 0.3161; LLP 95% CI 0.38347-0.57751); source THETA(8), A2PNH = THETA(8)*PNH
-    e_t_prevobs_p_notmax        <- 0.0277
+    cov_t_prevobs_p_notmax        <- 0.0277
     label("Change in the not-maximum logit per day since the previous observation (1/day)")
     # Supplement A NIHSS table, "A2TLS (11)" = 0.0277 (rel SE 0.7834; LLP 95% CI -0.00613 to 0.06297 -- spans zero, retained by the authors); source THETA(11), A2TLS = THETA(11)*TLS
 
@@ -164,7 +164,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     logitimpr_dge14             <- 0.365
     label("Logit-scale relative-improvement intercept on days >= 14 since stroke (unitless)")
     # Supplement A NIHSS table, "Impr Day > 14 (16)" = 0.365 (rel SE 0.4301; LLP 95% CI 0.11472-0.61887); source THETA(16)
-    e_score_nihss_impr          <- -0.0602
+    cov_score_nihss_impr          <- -0.0602
     label("Change in the logit-scale relative improvement per NIHSS point of the baseline score (unitless)")
     # Supplement A NIHSS table, "IMBNH (10)" = -0.0602 (rel SE 0.1543; LLP 95% CI -0.0741 to -0.04633); source THETA(10), IMBNH = THETA(10)*BNH
 
@@ -175,7 +175,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     logitdecl                   <- -3.56
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A NIHSS table, "Decl (5)" = -3.56 (rel SE 0.03792; LLP 95% CI -3.71835 to -3.40546); source THETA(5), used in BOTH day branches of DE
-    e_score_nihss_prev_decl     <- 0.0765
+    cov_score_nihss_prev_decl     <- 0.0765
     label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "DEPNH (9)" = 0.0765 (rel SE 0.1065; LLP 95% CI 0.06364-0.09001); source THETA(9), DEPNH = THETA(9)*PNH
 
@@ -246,13 +246,13 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     #    change, on the logit scale (source: IM, DE -> IMZ, DEZ).
     # ------------------------------------------------------------------
     # IM = IMCOV + THETA(4) + ETA(3);  IF(DAY.GE.14) IM = IMCOV + THETA(16) + ETA(1)
-    logitimpr <- e_score_nihss_impr * SCORE_NIHSS +
+    logitimpr <- cov_score_nihss_impr * SCORE_NIHSS +
       (1 - dge14) * (logitimpr_dlt14 + etalogitimpr_dlt14) +
       dge14 * (logitimpr_dge14 + etalogitimpr_dge14)
 
     # DE = DECOV + THETA(5) + ETA(4);  IF(DAY.GE.14) DE = DECOV + THETA(5) + ETA(2)
     # The fixed effect is THETA(5) in both branches -- only the eta switches.
-    logitdecl_i <- e_score_nihss_prev_decl * SCORE_NIHSS_PREV + logitdecl +
+    logitdecl_i <- cov_score_nihss_prev_decl * SCORE_NIHSS_PREV + logitdecl +
       (1 - dge14) * etalogitdecl_dlt14 +
       dge14 * etalogitdecl_dge14
 
@@ -271,14 +271,14 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     # 4. Probability submodels (source P1, P2, P3).
     # ------------------------------------------------------------------
     # TVA1 = A1COV + THETA(1), with A1COV = THETA(12)*(AGE - 73)
-    p_improve <- expit(logitp_improve + e_age_p_improve * (AGE - 73))
+    p_improve <- expit(logitp_improve + cov_age_p_improve * (AGE - 73))
 
     # TVA2 = A2COV + THETA(2); IF(DAY.GT.45) TVA2 = A2COV + THETA(15)
     # with A2COV = THETA(8)*PNH + THETA(11)*TLS
     p_notmax <- expit(
       (1 - dgt45) * logitp_notmax + dgt45 * logitp_notmax_dgt45 +
-        e_score_nihss_prev_p_notmax * SCORE_NIHSS_PREV +
-        e_t_prevobs_p_notmax * T_PREVOBS
+        cov_score_nihss_prev_p_notmax * SCORE_NIHSS_PREV +
+        cov_t_prevobs_p_notmax * T_PREVOBS
     )
 
     # Informative dropout, PROPORTIONAL form (Karlsson 2010 Table II

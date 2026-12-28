@@ -103,15 +103,15 @@ below collect them in one place for review.
 | `lgamma` | Gamma (printed as lambda in Eq. 4) | 0.71 | Table 2 |
 | `lemax` | Emax | 48.7 % -> 0.487 fraction | Table 2 |
 | `lauc50` | AUC50 | 1.15 mg*day/L | Table 2 |
-| `e_rosi_kout_fpg` | ROTE | 0.28 | Table 2 |
-| `e_lifestyle_kin_fpg` | LEFPG | 0 (fixed) | Table 2, footnote b |
-| `e_placebo_kin_hba1c` | LEHB placebo | 0.037 | Table 2 |
-| `e_active_kin_hba1c` | LEHB factor | 0.017 | Table 2, footnote c / Eq. (2) |
+| `cov_rosi_kout_fpg` | ROTE | 0.28 | Table 2 |
+| `cov_lifestyle_kin_fpg` | LEFPG | 0 (fixed) | Table 2, footnote b |
+| `cov_placebo_kin_hba1c` | LEHB placebo | 0.037 | Table 2 |
+| `cov_active_kin_hba1c` | LEHB factor | 0.017 | Table 2, footnote c / Eq. (2) |
 | `boxcox_rbase_hba1c` | Box-Cox | 2.39 | Table 2 |
 | `etalrbase_fpg` | omega^2 BSL FPG | 0.05 | Table 2 |
 | `etalrbase_hba1c` | omega^2 BSL HbA1c | 0.01 | Table 2 |
-| `etae_lifestyle_kin_fpg` | omega^2 LEFPG | 0.04 | Table 2 |
-| `etae_placebo_kin_hba1c` | omega^2 LEHB | 0.01 | Table 2 |
+| `etacov_lifestyle_kin_fpg` | omega^2 LEFPG | 0.04 | Table 2 |
+| `etacov_placebo_kin_hba1c` | omega^2 LEHB | 0.01 | Table 2 |
 | `propSd_glucose` | Residual error FPG | 10.6 % -> 0.106 | Table 2 |
 | `propSd_hba1c` | Residual error HbA1c | 2.0 % -> 0.020 | Table 2 |
 | `lcl_ugt2b15_s1s1` | CL, `UGT2B15*1/*1` | 5.04 L/h (fixed) | Table 1 |

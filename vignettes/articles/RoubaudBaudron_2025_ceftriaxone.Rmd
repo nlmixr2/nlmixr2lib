@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `vp` | 8.29 L | Table 2 |
 | `q` | 9.14 L/h | Table 2 |
 | `lcl_int` (CL at CRCL = 0) | 0.35 L/h | Table 2 "CL"; footnote c equation |
-| `e_crcl_cl` | 0.3 L/h per unit CRCL / 59.66 | Table 2 "beta Cockcroft"; footnote c equation |
+| `cov_crcl_cl` | 0.3 L/h per unit CRCL / 59.66 | Table 2 "beta Cockcroft"; footnote c equation |
 | CRCL divisor | 59.66 mL/min | Table 2 footnote c equation |
 | `lfdepot` (SC bioavailability) | 0.99 | Results, "Ceftriaxone Concentrations" and Abstract (not tabulated) |
 | `etalka` | SD 0.56 (variance 0.3136), CV 60.86% | Table 2 random effects |

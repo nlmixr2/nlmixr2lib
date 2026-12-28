@@ -1,0 +1,40 @@
+names:
+- DOSE_LTG_MGD
+type: continuous
+scope: specific
+units: mg/d
+description: Patient's own total daily dose of lamotrigine (mg), summed across the
+  day's administrations (for a twice-daily regimen the value is the sum of both administrations)
+  and NOT normalised by body weight. Per-dose-record covariate; constant within an
+  inter-dose interval and updated when the prescriber alters the daily dose.
+source_aliases:
+- alias: DailyDose
+  note: '`DailyDose` -- used in `Damnjanovic_2023_lamotrigine.R` (Damnjanovic 2023
+    Table 2(b) `beta_Cl_DailyDose`, whose footnote defines it as the "factor for the
+    relationship between Cl and lamotrigine daily dose").'
+  from: bullet
+example_models:
+- Damnjanovic_2023_lamotrigine.R
+- Majid_2016_lamotrigine.R
+- Karanam_2025_lamotrigine.R
+notes: 'Reference: enters as an exponential-linear term on apparent clearance, `cl
+  = CL/F * exp(cov_dose_ltg_cl * DOSE_LTG_MGD)`, applied untransformed rather than centred.
+  Effect coefficient observed: `cov_dose_ltg_cl` = 0.0056 per mg/day in `Damnjanovic_2023_lamotrigine.R`,
+  i.e. a 0.56% rise in CL/F per mg/day. Must be non-negative; a value of 0 makes the
+  term unity. Named-drug member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
+  (siblings: [[DOSE_VPA_MGD]] for valproate, [[DOSE_TPM_MGD]] for topiramate, [[DOSE_VGB_MGD]]
+  for vigabatrin). Distinct from [[CONMED_LAMOTRIGINE]], the binary indicator for
+  lamotrigine as a *comedication* in a model of some other drug -- `DOSE_LTG_MGD`
+  is the modelled drug''s own dose level. Distinct also from the rxode2 / nlmixr2
+  event column `amt`, which carries the amount of each individual administration;
+  for a b.i.d. regimen `amt` is half of `DOSE_LTG_MGD`, and the two must be kept consistent
+  when simulating or the dose-dependence is silently lost. Register a further `DOSE_LTG_MGKGD`
+  sibling rather than reusing this name if a future source doses lamotrigine on a
+  per-kilogram scale. As with the valproate siblings, a self-daily-dose covariate
+  on clearance is circular in a therapeutic-drug-monitoring setting -- the daily dose
+  is the quantity such a model is meant to recommend -- so models built on it reproduce
+  a published fit rather than derive a dosing strategy. Never name a dose covariate
+  column bare `DOSE`: `rxode2::etTrans` consumes a column of that name (any casing)
+  before `model` sees it.'
+gloss: canonical for total daily lamotrigine dose
+section: Drug exposure metrics

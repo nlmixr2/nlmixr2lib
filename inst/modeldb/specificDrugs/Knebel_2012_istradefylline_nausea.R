@@ -158,7 +158,7 @@ Knebel_2012_istradefylline_nausea <- function() {
     label("Slope of the istradefylline effect on the nausea log-odds, per (ng*hr/mL) raised to the power term (unitless)")
     # Table IV Nausea: SLOP = theta1 = 0.00218 (403% SE). Table footnote: "SLOP, slope of nausea probability". Very poorly estimated; strongly aliased with the power term below.
 
-    e_auc_istra_slope <- 0.635
+    cov_auc_istra_slope <- 0.635
     label("Power exponent applied to AUC_ISTRA inside the nausea slope term (unitless)")
     # Table IV Nausea: Power = theta2 = 0.635 (68% SE). Table footnote: "power, power term". Because the exponent is below 1 the effect is concave in exposure, but it is unbounded -- unlike the sigmoid Emax used for dyskinesia and dizziness, it has no asymptote, which is the structural reason Knebel 2012 concludes "the probability of nausea is expected to continually rise as the dose is increased".
 
@@ -179,7 +179,7 @@ Knebel_2012_istradefylline_nausea <- function() {
     #   logit(p) = BNS0 + SLOP * AUC^power
     # At AUC = 0 the exposure term is 0^0.635 = 0, so the intercept is
     # recovered exactly and the placebo probability is expit(BNS0).
-    edrug <- slope * AUC_ISTRA^e_auc_istra_slope
+    edrug <- slope * AUC_ISTRA^cov_auc_istra_slope
 
     prob_nausea <- expit(logite0 + edrug)
 

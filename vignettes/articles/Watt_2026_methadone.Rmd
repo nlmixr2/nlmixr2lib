@@ -82,8 +82,8 @@ naming its source location. They are collected here for review.
 | `lvc` (V coefficient) | 5.22 L/kg | Table 2, "V (L/kg)"; %RSE 21.8; bootstrap 2.70-8.01 |
 | `lka` | 2.72 1/h, fixed | Table 2, "KA (1/h) 2.72 FIX"; Equation 6 |
 | `lfdepot` | 0.64 | Table 2, "F"; %RSE 21.8; bootstrap 0.32-1.00; Equation 7 |
-| `e_wt_cl` | 0.75, fixed | Methods, Population Pharmacokinetic Analysis ("allometric scaling - WT^0.75"); Equation 5 |
-| `e_wt_vc` | 1.0, fixed | Methods, Population Pharmacokinetic Analysis ("linear scaling - WT^1.0"); Equation 4 |
+| `cov_wt_cl` | 0.75, fixed | Methods, Population Pharmacokinetic Analysis ("allometric scaling - WT^0.75"); Equation 5 |
+| `cov_wt_vc` | 1.0, fixed | Methods, Population Pharmacokinetic Analysis ("linear scaling - WT^1.0"); Equation 4 |
 | `etalcl` variance | 0.881^2 = 0.7762 | Table 2, "CL interindividual variability (CV%)" 88.1 |
 | `etalvc` variance | 0.740^2 = 0.5476 | Table 2, "V interindividual variability (CV%)" 74.0 |
 | `etalcl` ~ `etalvc` covariance | 0.296 | Table 2, "CL ~ V interindividual variability covariance"; %RSE 34.5 |

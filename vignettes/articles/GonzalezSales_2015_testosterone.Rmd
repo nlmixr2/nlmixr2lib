@@ -67,8 +67,8 @@ location in the paper; the table below collects them in one place.
 | `Amplitude` typical value | 32.1 ng/dL | Table III (RSE 3.5%) |
 | `tmax` (clock time of peak) | 9:22 = 9.3667 h | Table III (RSE 0.4%) |
 | `tmin` (clock time of nadir) | 14:02 = 14.0333 h | Table III (RSE 0.4%) |
-| `e_age_rbase` | -0.0240 per 10 y | Table III, Age on Base = -2.40 %/10 y (RSE 24.0%) |
-| `e_semester_rbase` | 0.0809 | Table III, Season on Base = 8.09% (RSE 18.8%) |
+| `cov_age_rbase` | -0.0240 per 10 y | Table III, Age on Base = -2.40 %/10 y (RSE 24.0%) |
+| `cov_semester_rbase` | 0.0809 | Table III, Season on Base = 8.09% (RSE 18.8%) |
 | `boxcox_rbase` (Box-Cox lambda on eta_Base) | -1.93 | Table III (RSE 2.4%); Results paragraph 3 narrative ("close to a value of -2") |
 | `etalrbase` (var) | 0.0630 | Table III, eta_Base CV = 25.1%; var = 0.251^2 (Methods Statistical Model: "CV = sqrt(omega^2)") |
 | `etalamp` (var) | 0.2530 | Table III, eta_Amplitude CV = 50.3%; var = 0.503^2 |

@@ -90,7 +90,7 @@ Zhu_2019_ipatasertib_diarrhea_grade3 <- function() {
     # label of Supporting Figure S3.
     # ==================================================================
     logit_ref <- -4.56; label("Logit of the probability of grade >= 3 diarrhea at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss,event as exposure metrics', alpha = -4.56 (SE 0.689)
-    e_auc_logit <- 0.000798; label("Change in the log-odds of grade >= 3 diarrhea per 1 ng*h/mL increase in AUC_IPAT_EVT (unitless)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss,event as exposure metrics', beta = 0.000798 (SE 0.000235, P < 0.001)
+    cov_auc_logit <- 0.000798; label("Change in the log-odds of grade >= 3 diarrhea per 1 ng*h/mL increase in AUC_IPAT_EVT (unitless)") # Zhu 2019 Table S2, 'Diarrhea grade >= 3, AUC ss,event as exposure metrics', beta = 0.000798 (SE 0.000235, P < 0.001)
 
     # The source likelihood is Bernoulli, so it estimates neither a random
     # effect nor a residual variance. The small additive term below exists
@@ -100,7 +100,7 @@ Zhu_2019_ipatasertib_diarrhea_grade3 <- function() {
   })
 
   model({
-    logit_diarrhea_grade3 <- logit_ref + e_auc_logit * AUC_IPAT_EVT
+    logit_diarrhea_grade3 <- logit_ref + cov_auc_logit * AUC_IPAT_EVT
     prob_diarrhea_grade3 <- expit(logit_diarrhea_grade3)
 
     prob_diarrhea_grade3 ~ add(addSd_prob_diarrhea_grade3)

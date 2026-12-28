@@ -112,13 +112,13 @@ Hornik_2025_furosemide <- function() {
     lfdepot <- log(0.96); label("Subcutaneous bioavailability (fraction)")                             # Sect. 3.2 text; Eq. 19
 
     # Covariate effect
-    e_crcl_cl <- 0.74; label("Power exponent on (CRCL / 86) for CL (unitless)")                        # Table 1, "eGFR on CL"; Eq. 15
+    cov_crcl_cl <- 0.74; label("Power exponent on (CRCL / 86) for CL (unitless)")                        # Table 1, "eGFR on CL"; Eq. 15
 
     # Allometric size terms. Sect. 2.6 and Sect. 4 state the CL exponent was
     # held at the conventional 0.75 and the volume exponent at 1 rather than
     # estimated; neither is reported with an RSE or bootstrap interval.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT / 70) for CL and Q (unitless)")       # Eqs. 10, 12
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT / 70) for Vc and Vp (unitless)")      # Eqs. 11, 13
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT / 70) for CL and Q (unitless)")       # Eqs. 10, 12
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT / 70) for Vc and Vp (unitless)")      # Eqs. 11, 13
 
     # Inter-individual variability, exponential (Eq. 1). Table 1 reports CV%;
     # converted to the variance scale as omega^2 = log(CV^2 + 1). Table 1
@@ -139,11 +139,11 @@ Hornik_2025_furosemide <- function() {
     # Allometric scaling to the 70 kg standardized adult (Eqs. 9-13). Both
     # terms equal 1 at WT = 70 kg, where the model reduces to the published
     # adult model of Eqs. 14-19.
-    allom_cl <- (WT / 70)^e_wt_cl_q
-    allom_v  <- (WT / 70)^e_wt_vc_vp
+    allom_cl <- (WT / 70)^cov_wt_cl_q
+    allom_v  <- (WT / 70)^cov_wt_vc_vp
 
     ka <- exp(lka + etalka)                                          # Eq. 14; Ka is not weight-scaled (Eq. 9)
-    cl <- exp(lcl + etalcl) * (CRCL / 86)^e_crcl_cl * allom_cl       # Eqs. 15, 10
+    cl <- exp(lcl + etalcl) * (CRCL / 86)^cov_crcl_cl * allom_cl       # Eqs. 15, 10
     vc <- exp(lvc + etalvc) * allom_v                                # Eqs. 16, 11
     q  <- exp(lq  + etalq)  * allom_cl                               # Eqs. 17, 12
     vp <- exp(lvp + etalvp) * allom_v                                # Eqs. 18, 13

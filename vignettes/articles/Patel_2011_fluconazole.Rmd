@@ -90,7 +90,7 @@ collects them in one place for review.
 | `lvp` -> Vp = 21.9 L | 21.9 | Patel 2011 Table 2 |
 | `lq`  -> Q = 27.6 L/h | 27.6 | Patel 2011 Table 2 |
 | `ldur` -> D1 = 0.689 h | 0.689 | Patel 2011 Table 2 |
-| `e_filt_age_hi_cl_renal` -> ffCL_CVVHDF = 0.368 (multiplicative on CL_CVVHDF when FILT_AGE_HI = 1) | 0.368 | Patel 2011 Table 2 (bootstrap 95% CI 0.326-0.426); Results ("filters in use > 48 h considerably reduced the efficiency of dialysis to 37% of total fluconazole clearance"); Methods ("CVVHDF model": Delta-OBJ = -11.46) |
+| `cov_filt_age_hi_cl_renal` -> ffCL_CVVHDF = 0.368 (multiplicative on CL_CVVHDF when FILT_AGE_HI = 1) | 0.368 | Patel 2011 Table 2 (bootstrap 95% CI 0.326-0.426); Results ("filters in use > 48 h considerably reduced the efficiency of dialysis to 37% of total fluconazole clearance"); Methods ("CVVHDF model": Delta-OBJ = -11.46) |
 | Filter-age binary threshold (48 h) and the n = 1 subject above the threshold | structural | Patel 2011 Methods ("Dosing and sample collection": "With the exception of patient 4, all patients had filters in use < 48 h at the start of CVVHDF treatment") |
 | BSV CL_CVVHDF | 19.8% CV -> log(1 + 0.198^2) | Patel 2011 Table 2 |
 | BSV CL_NCVVHDF | 77.1% CV -> log(1 + 0.771^2) | Patel 2011 Table 2 |
@@ -418,7 +418,7 @@ knitr::kable(
   the homogeneity of the underlying dialysis prescription.
 - **FILT_AGE_HI is informed by n = 1 patient above the 48 h threshold.**
   Only patient 4 had a hemofilter in use > 48 h at the start of CVVHDF
-  treatment. The bootstrap 95% CI on `e_filt_age_hi_cl_renal` (0.326 to
+  treatment. The bootstrap 95% CI on `cov_filt_age_hi_cl_renal` (0.326 to
   0.426) is informed by that single subject combined with the dense
   plasma + effluent sampling over the 12 h profile. Patel 2011 Discussion
   paragraph 4 cautions that "caution must be applied, since only 1

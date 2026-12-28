@@ -360,8 +360,8 @@ Comisar_2025_zavegepant <- function() {
     # ('tested and applied to all disposition parameters', Results
     # 'Covariate analysis').
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on all clearances, reference 70 kg (unitless)")   # Comisar 2025 Methods 'Population pharmacokinetic modeling'; Table 3 Note
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on all volumes, reference 70 kg (unitless)")      # Comisar 2025 Methods 'Population pharmacokinetic modeling'; Table 3 Note
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on all clearances, reference 70 kg (unitless)")   # Comisar 2025 Methods 'Population pharmacokinetic modeling'; Table 3 Note
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on all volumes, reference 70 kg (unitless)")      # Comisar 2025 Methods 'Population pharmacokinetic modeling'; Table 3 Note
 
     # -----------------------------------------------------------------------
     # Covariate effects. Comisar 2025 Table 3 'Covariates' block reports all
@@ -372,10 +372,10 @@ Comisar_2025_zavegepant <- function() {
     # decimal fraction and used as a (1 + theta * X) multiplier, so that
     # e.g. moderate hepatic impairment gives CL * (1 - 0.439) = 0.561 * CL.
     # -----------------------------------------------------------------------
-    e_hepimp_mod_cl          <- -0.439 ; label("Effect of moderate hepatic impairment on CL (fraction)")                    # Comisar 2025 Table 3 'Moderate hepatic impairment on CL' = -43.9% (RSE 13.5%)
-    e_conmed_rif_cl          <- -0.411 ; label("Effect of concomitant rifampin on CL (fraction)")                           # Comisar 2025 Table 3 'Co-administration of rifampin on CL' = -41.1% (RSE 12.1%)
-    e_conmed_itraconazole_cl <- -0.279 ; label("Effect of concomitant itraconazole on CL, oral dosing only (fraction)")     # Comisar 2025 Table 3 'Co-administration of itraconazole on clearance when zavegepant administered orally' = -27.9% (RSE 26.3%)
-    e_fed_fdepot_oral        <- -0.509 ; label("Effect of fed state on oral bioavailability (fraction)")                    # Comisar 2025 Table 3 'Food effect on bioavailability of oral zavegepant (fed state as compared with fasted)' = -50.9% (RSE 9.8%)
+    cov_hepimp_mod_cl          <- -0.439 ; label("Effect of moderate hepatic impairment on CL (fraction)")                    # Comisar 2025 Table 3 'Moderate hepatic impairment on CL' = -43.9% (RSE 13.5%)
+    cov_conmed_rif_cl          <- -0.411 ; label("Effect of concomitant rifampin on CL (fraction)")                           # Comisar 2025 Table 3 'Co-administration of rifampin on CL' = -41.1% (RSE 12.1%)
+    cov_conmed_itraconazole_cl <- -0.279 ; label("Effect of concomitant itraconazole on CL, oral dosing only (fraction)")     # Comisar 2025 Table 3 'Co-administration of itraconazole on clearance when zavegepant administered orally' = -27.9% (RSE 26.3%)
+    cov_fed_fdepot_oral        <- -0.509 ; label("Effect of fed state on oral bioavailability (fraction)")                    # Comisar 2025 Table 3 'Food effect on bioavailability of oral zavegepant (fed state as compared with fasted)' = -50.9% (RSE 9.8%)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Comisar 2025 Table 3 column
@@ -444,7 +444,7 @@ Comisar_2025_zavegepant <- function() {
     # ---------------------------------------------------------------------
     fdepot <- exp((1 - ROUTE_ORAL) * lfdepot_intranasal +
                   ROUTE_ORAL * lfdepot_oral + etalfdepot) *
-      (1 + e_fed_fdepot_oral * FED * ROUTE_ORAL)
+      (1 + cov_fed_fdepot_oral * FED * ROUTE_ORAL)
     ka <- exp((1 - ROUTE_ORAL) * lka_intranasal +
               ROUTE_ORAL * lka_oral + etalka)
     d1 <- exp((1 - ROUTE_ORAL) * ld1_intranasal +
@@ -461,15 +461,15 @@ Comisar_2025_zavegepant <- function() {
     #    At WT = 70 kg with all indicators 0 every multiplier collapses to 1
     #    and the parameters reduce exactly to the Table 3 typical values.
     # ---------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_hepimp_mod_cl * HEPIMP_MOD) *
-      (1 + e_conmed_rif_cl * CONMED_RIF) *
-      (1 + e_conmed_itraconazole_cl * CONMED_ITRACONAZOLE * ROUTE_ORAL)
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q   <- exp(lq)   * (WT / 70)^e_wt_cl
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    q2  <- exp(lq2)  * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_hepimp_mod_cl * HEPIMP_MOD) *
+      (1 + cov_conmed_rif_cl * CONMED_RIF) *
+      (1 + cov_conmed_itraconazole_cl * CONMED_ITRACONAZOLE * ROUTE_ORAL)
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q   <- exp(lq)   * (WT / 70)^cov_wt_cl
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    q2  <- exp(lq2)  * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constants for the three-compartment system.
     kel <- cl / vc

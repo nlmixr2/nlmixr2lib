@@ -87,9 +87,9 @@ The table below collects them in one place for review.
 | `lka` (Ka)                            | `fixed(log(0.68))` (1/h)  | Wang 2019 Methods 'PPK modeling'; Table III 'Ka (h-1) 0.68 (fixed)' |
 | `lcl` (CL/F at WT = 70 kg, no spironolactone) | `log(80.7)` (L/h) | Wang 2019 Table III 'CL/F (L/h)'; Abstract |
 | `lvc` (V/F at WT = 70 kg)             | `log(2030)` (L)           | Wang 2019 Table III 'V/F (L)'; Abstract |
-| `e_wt_cl` (allometric CL/F exponent)  | `fixed(0.75)`             | Wang 2019 Methods 'Covariate model' (PWR = 0.75 for CL/F; reference 15) |
-| `e_wt_vc` (allometric V/F exponent)   | `fixed(1.0)`              | Wang 2019 Methods 'Covariate model' (PWR = 1 for V/F; reference 15) |
-| `e_conmed_spiron_cl` (spironolactone) | `-0.265`                  | Wang 2019 Table III 'theta-spirolactone'; Results equation |
+| `cov_wt_cl` (allometric CL/F exponent)  | `fixed(0.75)`             | Wang 2019 Methods 'Covariate model' (PWR = 0.75 for CL/F; reference 15) |
+| `cov_wt_vc` (allometric V/F exponent)   | `fixed(1.0)`              | Wang 2019 Methods 'Covariate model' (PWR = 1 for V/F; reference 15) |
+| `cov_conmed_spiron_cl` (spironolactone) | `-0.265`                  | Wang 2019 Table III 'theta-spirolactone'; Results equation |
 | IIV CL/F (omega = 0.446, 44.6%)       | `etalcl ~ 0.446^2 = 0.198916` | Wang 2019 Table III 'omega CL/F'; Abstract quotes it as 44.6% |
 | IIV V/F (omega = 0.531, 53.1%)        | `etalvc ~ 0.531^2 = 0.281961` | Wang 2019 Table III 'omega V/F'; Abstract quotes it as 53.1% |
 | Residual proportional                 | `propSd = 0.117` (11.7%)  | Wang 2019 Table III 'sigma1' (proportional error) |

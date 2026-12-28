@@ -27,7 +27,7 @@ Brochot_2015_darunavir <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Canonical AAG unit is g/L (100 mg/dL = 1 g/L). Paper Table 3 reports KAFF = 0.0304 dL/mg with AAG in mg/dL; converted to canonical L/g: e_aag_cl = 0.0304 * 100 = 3.04 L/g. Non-linear inverse-saturation effect on CL/F: CL/F is multiplied by 1 / (1 + e_aag_cl * AAG). Paper's pooled pediatric-cohort 5th/50th/95th percentiles were 0.564 / 0.912 / 1.57 g/L (56.4 / 91.2 / 157 mg/dL, Methods 'Simulations').",
+      notes = "Canonical AAG unit is g/L (100 mg/dL = 1 g/L). Paper Table 3 reports KAFF = 0.0304 dL/mg with AAG in mg/dL; converted to canonical L/g: cov_aag_cl = 0.0304 * 100 = 3.04 L/g. Non-linear inverse-saturation effect on CL/F: CL/F is multiplied by 1 / (1 + cov_aag_cl * AAG). Paper's pooled pediatric-cohort 5th/50th/95th percentiles were 0.564 / 0.912 / 1.57 g/L (56.4 / 91.2 / 157 mg/dL, Methods 'Simulations').",
       source_name = "AAG"
     )
   )
@@ -63,9 +63,9 @@ Brochot_2015_darunavir <- function() {
     lfdepot <- fixed(log(1.18)); label("Log relative bioavailability Frel; log(1.18) (fraction)")  # Brochot 2015 Table 3, Frel = 1.18 FIXED (formulation correction from upstream Vis 2006 abstract; NONMEM supplement $THETA(8) FIXED, applied as F1 in $PK block on depot)
 
     # Covariate effects
-    e_wt_cl  <- 0.504;         label("Allometric power exponent of body weight on CL/F (unitless)")          # Brochot 2015 Table 3, "Influence of WT on CL/F" = 0.504 (SEE 11%)
-    e_wt_vc  <- 0.774;         label("Allometric power exponent of body weight on V2/F (unitless)")          # Brochot 2015 Table 3, "Influence of WT on V2/F" = 0.774 (SEE 18%)
-    e_aag_cl <- fixed(3.04);   label("AAG effect on CL/F, e_aag_cl; (inverse-saturation form) (L/g)")  # Brochot 2015 Table 3, KAFF = 0.0304 dL/mg FIXED = 3.04 L/g in canonical g/L units; NONMEM supplement $THETA(3) FIXED
+    cov_wt_cl  <- 0.504;         label("Allometric power exponent of body weight on CL/F (unitless)")          # Brochot 2015 Table 3, "Influence of WT on CL/F" = 0.504 (SEE 11%)
+    cov_wt_vc  <- 0.774;         label("Allometric power exponent of body weight on V2/F (unitless)")          # Brochot 2015 Table 3, "Influence of WT on V2/F" = 0.774 (SEE 18%)
+    cov_aag_cl <- fixed(3.04);   label("AAG effect on CL/F, cov_aag_cl; (inverse-saturation form) (L/g)")  # Brochot 2015 Table 3, KAFF = 0.0304 dL/mg FIXED = 3.04 L/g in canonical g/L units; NONMEM supplement $THETA(3) FIXED
 
     # IIV -- OMEGA reported as %CV in Table 3; interpreted as sqrt(OMEGA)*100 (matches NONMEM $OMEGA initial estimates 0.0858/0.422/0.5)
     etalcl ~ 0.0784   # Brochot 2015 Table 3, IIV CLint/F = 28% CV -> OMEGA = 0.28^2 = 0.0784 (SEE 20%)
@@ -77,11 +77,11 @@ Brochot_2015_darunavir <- function() {
   })
   model({
     # Individual PK parameters
-    #   CL/F_i = CLint/F * 1 / (1 + KAFF * AAG_i) * (WT_i / 70)^e_wt_cl * exp(eta_cl)
-    #   V2/F_i = V2/F * (WT_i / 70)^e_wt_vc
+    #   CL/F_i = CLint/F * 1 / (1 + KAFF * AAG_i) * (WT_i / 70)^cov_wt_cl * exp(eta_cl)
+    #   V2/F_i = V2/F * (WT_i / 70)^cov_wt_vc
     # (Frel is applied as bioavailability of the depot compartment, matching NONMEM F1 = 1.18)
-    cl <- exp(lcl + etalcl) / (1 + e_aag_cl * AAG) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) / (1 + cov_aag_cl * AAG) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)

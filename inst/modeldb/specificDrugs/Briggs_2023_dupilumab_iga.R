@@ -159,23 +159,23 @@ Briggs_2023_dupilumab_iga <- function() {
     lthalf_onset <- log(19.7)
     label("Half-life of drug effect onset THFD; kout = log(2) / THFD (day)") # Table III 'Half-life for drug effect onset (day)' = 19.7 (95% CI 18.2-21.4)
 
-    e_iga_mod_rbase <- 4.39
+    cov_iga_mod_rbase <- 4.39
     label("Additive shift of the IGA <= 3 probit cutpoint for moderate baseline disease (unitless)") # Table III 'Moderate IGA baseline additive shift' = 4.39 (RSE 3.0%)
-    e_age_pmax <- 0.0550
+    cov_age_pmax <- 0.0550
     label("Power exponent of AGE/30 on Pmax (unitless)") # Table III 'Age on Pmax' = 0.0550 (RSE 21.3%)
-    e_conmed_steroid_topical_pmax <- 0.229
+    cov_conmed_steroid_topical_pmax <- 0.229
     label("Fractional change in Pmax with topical corticosteroids (unitless)") # Table III 'TCS on Pmax' = 0.229 (RSE 8.1%)
-    e_prior_systemic_immunotherapy_pmax <- -0.102
+    cov_prior_systemic_immunotherapy_pmax <- -0.102
     label("Fractional change in Pmax with prior systemic immunotherapy (unitless)") # Table III 'Prior immunotherapy on Pmax' = -0.102 (RSE 13.1%)
-    e_iga_mod_pmax <- -0.727
+    cov_iga_mod_pmax <- -0.727
     label("Fractional change in Pmax with moderate baseline disease (unitless)") # Table III 'Moderate disease severity on Pmax' = -0.727 (RSE 1.7%)
-    e_wt_slope <- -0.174
+    cov_wt_slope <- -0.174
     label("Power exponent of WT/70 on DSLP (unitless)") # Table III 'Baseline body weight on drug effect' = -0.174 (RSE 26.1%)
-    e_race_asian_slope <- -0.222
+    cov_race_asian_slope <- -0.222
     label("Fractional change in DSLP for Asian race (unitless)") # Table III 'Asian race on drug effect' = -0.222 (RSE 14.2%)
-    e_eos_slope <- -0.0776
+    cov_eos_slope <- -0.0776
     label("Power exponent of EOS/481 on DSLP (unitless)") # Table III 'Log baseline EOS on drug effect' = -0.0776 (RSE 19.3%)
-    e_tarc_slope <- -0.0938
+    cov_tarc_slope <- -0.0938
     label("Power exponent of TARC/2033.6 on DSLP (unitless)") # Table III 'Log baseline TARC on drug effect' = -0.0938 (RSE 13.4%)
 
     # IIV: additive on the probit-scale baseline cutpoint, shared by every
@@ -185,7 +185,7 @@ Briggs_2023_dupilumab_iga <- function() {
 
   model({
     # Probit-scale cutpoints (Online Resource, IGA model equations)
-    rbase_i <- rbase + e_iga_mod_rbase * IGA_MOD + etarbase
+    rbase_i <- rbase + cov_iga_mod_rbase * IGA_MOD + etarbase
     q3 <- rbase_i
     q2 <- q3 - exp(lgap_iga2)
     q1 <- q2 - exp(lgap_iga1)
@@ -193,20 +193,20 @@ Briggs_2023_dupilumab_iga <- function() {
 
     # Placebo (non-drug) time course
     pmax_i <- exp(lpmax) *
-      (AGE / 30)^e_age_pmax *
-      (1 + e_conmed_steroid_topical_pmax * CONMED_STEROID_TOPICAL) *
-      (1 + e_prior_systemic_immunotherapy_pmax * PRIOR_SYSTEMIC_IMMUNOTHERAPY) *
-      (1 + e_iga_mod_pmax * IGA_MOD)
+      (AGE / 30)^cov_age_pmax *
+      (1 + cov_conmed_steroid_topical_pmax * CONMED_STEROID_TOPICAL) *
+      (1 + cov_prior_systemic_immunotherapy_pmax * PRIOR_SYSTEMIC_IMMUNOTHERAPY) *
+      (1 + cov_iga_mod_pmax * IGA_MOD)
     et50 <- exp(let50)
     placebo <- pmax_i * time / (et50 + time)
 
     # Indirect-response drug signal. The state is the paper's R + 1, so it
     # starts at 1 and the paper's R is latent_iga - 1.
     slope_i <- slope *
-      (WT / 70)^e_wt_slope *
-      (1 + e_race_asian_slope * RACE_ASIAN) *
-      (EOS / 481)^e_eos_slope *
-      (TARC / 2033.6)^e_tarc_slope
+      (WT / 70)^cov_wt_slope *
+      (1 + cov_race_asian_slope * RACE_ASIAN) *
+      (EOS / 481)^cov_eos_slope *
+      (TARC / 2033.6)^cov_tarc_slope
     ic50 <- exp(lic50)
     thalf_onset <- exp(lthalf_onset)
     kout <- log(2) / thalf_onset

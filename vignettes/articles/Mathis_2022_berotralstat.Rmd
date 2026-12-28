@@ -71,10 +71,10 @@ Doses ranged from single doses of 10-900 mg to once-daily doses of 110-450 mg.
 | `lk31` K42 | 0.00136 1/h | Table 1 |
 | `lka` Ka | 1.12 1/h | Table 1 |
 | `ltlag` ALAG1 | 0.468 h | Table 1 |
-| `e_wt_cl` | 0.480 | Table 1; Text S2 `TVCL= THETA(1)*CWTKG**THETA(15)` |
-| `e_wt_vc` | 1.00 | Table 1; Text S2 `TVV2=THETA(2)*CWTKG**THETA(13)` |
+| `cov_wt_cl` | 0.480 | Table 1; Text S2 `TVCL= THETA(1)*CWTKG**THETA(15)` |
+| `cov_wt_vc` | 1.00 | Table 1; Text S2 `TVV2=THETA(2)*CWTKG**THETA(13)` |
 | Weight reference | 75.2 kg | Table 1 footnote; Text S2 `CWTKG =WTKG/75.2` |
-| `e_dose_f`, F1 = (Dose/300)^THETA(11) | 0.497 | Table 1; Equation 1; Text S2 `F1=1*(DOSE/CDOSE)**THETA(11)`, `CDOSE = 300` |
+| `cov_dose_f`, F1 = (Dose/300)^THETA(11) | 0.497 | Table 1; Equation 1; Text S2 `F1=1*(DOSE/CDOSE)**THETA(11)`, `CDOSE = 300` |
 | `etalcl`, `etalvc`, `etalka`, `etaltlag` block | 0.141588 ... 0.245715 | Text S2 `$OMEGA BLOCK(4)` (initial estimates) |
 | `eta_study_lcl` | 0.0817099 | Text S2 `$OMEGA` ETA(5), `$LEVEL STDY=(5[1])` (initial estimate) |
 | `addSd` | 0.483 ng/mL | Table 1; Text S2 `W=SQRT(ADDERR**2+PROPERR**2*IPRE**2)`, `$SIGMA 1 FIX` |

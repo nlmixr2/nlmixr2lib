@@ -61,21 +61,21 @@ mL/min/1.73 m^2, and baseline CRP of 14.2 mg/L.
 | `lq`  (Q/F)                         | `log(0.156)` L/day  | Table 3, Q/F row |
 | `lvmax` (Vmax)                      | `log(8.06)` mg/day  | Table 3, Vm row |
 | `lkm` (Km)                          | `log(0.939)` mg/L   | Table 3, Km row |
-| `e_wt_cl` (WT/71 exponent on CLO/F) | `0.885`          | Table 3, theta10 / WT effect on CLO/F |
-| `e_wt_vmax` (WT/71 exponent on Vmax)    | `0.516`      | Table 3, theta9 / WT effect on Vm |
-| `e_albr_vmax` (ALBR/0.78 exponent on Vmax) | `-0.844`  | Table 3, theta11 / ALBR effect on Vm |
-| `e_crcl_vmax` (CRCL/100 exponent on Vmax) | `0.212`    | Table 3, theta13 / CrCl effect on Vm |
-| `e_crp_vmax` (CRP/14.2 exponent on Vmax) | `0.0299`    | Table 3, theta12 / CRP effect on Vm |
-| `e_dp2_ka` (DP2 multiplier on Ka)   | `0.663`          | Table 3, theta15 / DP2 effect on Ka |
-| `e_ada_cl` (ADA multiplier on CLO/F) | `1.43`          | Table 3, theta14 / ADA effect on CLO/F |
-| `e_dp2_cl` (DP2 multiplier on CLO/F) | `1.30`          | Table 3, theta16 / DP2 effect on CLO/F |
-| `e_sexf_cl` (SEX multiplier on CLO/F) | `0.846`        | Table 3, theta17; SEX=1=female (maintainer-confirmed) |
+| `cov_wt_cl` (WT/71 exponent on CLO/F) | `0.885`          | Table 3, theta10 / WT effect on CLO/F |
+| `cov_wt_vmax` (WT/71 exponent on Vmax)    | `0.516`      | Table 3, theta9 / WT effect on Vm |
+| `cov_albr_vmax` (ALBR/0.78 exponent on Vmax) | `-0.844`  | Table 3, theta11 / ALBR effect on Vm |
+| `cov_crcl_vmax` (CRCL/100 exponent on Vmax) | `0.212`    | Table 3, theta13 / CrCl effect on Vm |
+| `cov_crp_vmax` (CRP/14.2 exponent on Vmax) | `0.0299`    | Table 3, theta12 / CRP effect on Vm |
+| `cov_dp2_ka` (DP2 multiplier on Ka)   | `0.663`          | Table 3, theta15 / DP2 effect on Ka |
+| `cov_ada_cl` (ADA multiplier on CLO/F) | `1.43`          | Table 3, theta14 / ADA effect on CLO/F |
+| `cov_dp2_cl` (DP2 multiplier on CLO/F) | `1.30`          | Table 3, theta16 / DP2 effect on CLO/F |
+| `cov_sexf_cl` (SEX multiplier on CLO/F) | `0.846`        | Table 3, theta17; SEX=1=female (maintainer-confirmed) |
 | `var(etalvmax)`                     | `log(0.324^2 + 1) = 0.0998` | Table 3: Vm IIV 32.4% CV |
 | `var(etalcl)`                       | `log(0.553^2 + 1) = 0.2668` | Table 3: CLO/F IIV 55.3% CV |
 | `cov(etalvmax, etalcl)`             | `-0.566 * sqrt(0.0998 * 0.2668) = -0.0924` | Table 3: Vm-CLO/F correlation -0.566 |
 | `var(etalvc)`                       | `log(0.373^2 + 1) = 0.1303` | Table 3: Vc/F IIV 37.3% CV |
 | `var(etalka)`                       | `log(0.321^2 + 1) = 0.0981` | Table 3: Ka IIV 32.1% CV |
-| `propSd`                            | `sqrt(0.395) = 0.6285` | Table 3: log-additive residual sigma^2 = 0.395 |
+| `expSd`                            | `sqrt(0.395) = 0.6285` | Table 3: log-additive residual sigma^2 = 0.395 |
 | Structure (2-cmt + first-order SC absorption + linear + MM elimination) | n/a | Methods p. 1457, Figure 2 / final-model equations |
 
 ## Parameterization notes
@@ -94,14 +94,14 @@ mL/min/1.73 m^2, and baseline CRP of 14.2 mg/L.
   off-diagonal computed as *r* times `sqrt(var_vmax * var_cl)`.
 - **Log-additive residual error.** Xu 2019 fit log-transformed concentrations
   with an additive residual error on the log scale (NONMEM log-EPS,
-  `sigma^2 = 0.395`). On the linear scale this maps to a proportional residual
-  error with `propSd = sqrt(0.395) = 0.6285`.
+  `sigma^2 = 0.395`), encoded as `lnorm(expSd)` with
+  `expSd = sqrt(0.395) = 0.6285`.
 - **SEX encoding.** Xu 2019 codes `SEX=1` for female in the final CLO/F
   equation and reports that male patients have higher CL and lower AUC0-14d.
   This gives a multiplicative effect of 0.846 when `SEXF=1` (female), which
   was maintainer-confirmed during model extraction (see the `SEXF` entry in
   `covariateData`). The canonical `SEXF` column in nlmixr2lib uses 1 = female,
-  so the effect is applied as `e_sexf_cl^SEXF`.
+  so the effect is applied as `cov_sexf_cl^SEXF`.
 - **CRCL canonical column.** Xu 2019 defines the Vm covariate term as
   `(1.73 * CrCl / BSA / 100)^theta13` where `CrCl` is in mL/min and `BSA` in
   m^2. The canonical `CRCL` column carries the precomputed

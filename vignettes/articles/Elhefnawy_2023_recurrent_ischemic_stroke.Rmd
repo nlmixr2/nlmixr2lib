@@ -93,10 +93,10 @@ Elhefnawy 2023 it came from.
 | `lh0_late_ris` | Table 3 row 2 (theta3, `>=6 months`) | 0.0016 /year, RSE 21.62% |
 | `shape_early_ris` | Table 3 row 3 (theta2, alpha `<3`) | 1.63 /year, RSE 4.81% |
 | `shape_late_ris` | Table 3 row 4 (theta4, alpha `>=3`) | 0.23 /year, RSE 20.19% |
-| `e_dis_hyperlip_ris` | Table 3 row 5 (theta5) | 0.799, aHR 2.22 (1.81-2.72), RSE 12.89% |
-| `e_dis_ihd_ris` | Table 3 row 6 (theta6) | 0.745, aHR 2.10 (1.64-2.69), RSE 16.85% |
-| `e_dis_hypert_ris` | Table 3 row 7 (theta7) | 0.711, aHR 2.03 (1.52-2.71), RSE 20.62% |
-| `e_conmed_antiplatelet_ris` | Table 3 row 8 (theta8) | -0.514, aHR 0.59 (printed "0.79-0.44"), RSE 28.41% |
+| `cov_dis_hyperlip_ris` | Table 3 row 5 (theta5) | 0.799, aHR 2.22 (1.81-2.72), RSE 12.89% |
+| `cov_dis_ihd_ris` | Table 3 row 6 (theta6) | 0.745, aHR 2.10 (1.64-2.69), RSE 16.85% |
+| `cov_dis_hypert_ris` | Table 3 row 7 (theta7) | 0.711, aHR 2.03 (1.52-2.71), RSE 20.62% |
+| `cov_conmed_antiplatelet_ris` | Table 3 row 8 (theta8) | -0.514, aHR 0.59 (printed "0.79-0.44"), RSE 28.41% |
 | `tbreak_scale_ris` | Table 2 footnote; Table 3 row labels | 0.5 year (fixed, not estimated) |
 | `tbreak_shape_ris` | Table 2 footnote; Table 3 row labels | 3 years (fixed, not estimated) |
 | `etalh0_*_ris` | Methods, "Development of the base model" | BSV stated to be estimated; **magnitude never reported** -- fixed at 0 |

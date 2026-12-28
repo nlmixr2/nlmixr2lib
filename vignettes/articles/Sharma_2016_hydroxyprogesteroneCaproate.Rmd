@@ -53,8 +53,8 @@ The table below collects them in one place.
 | `lvc` (Vmaternal/F at WT = 68 kg)     | 32 610 L        | Table 2 ("Vmaternal/F 32 610 (%RSE 7)")                              |
 | `lkmf` (kMF, maternal -> fetal)       | 0.005 1/day     | Table 2 ("kmaternal to fetal 0.005 (%RSE 39)")                       |
 | `lkfm` (kFM, fetal -> maternal)       | 0.56 1/day      | Table 2 ("kfetal to maternal 0.56 (%RSE 40)")                        |
-| `e_wt_cl` (Theta_CL-WT, power exp on WT) | 0.80         | Table 2 ("Theta_CL-WT 0.80 (%RSE 21)")                               |
-| `e_wt_vc` (Theta_Vmaternal-WT, power exp on WT) | 0.84   | Table 2 ("Theta_Vmaternal-WT 0.84 (%RSE 29)")                        |
+| `cov_wt_cl` (Theta_CL-WT, power exp on WT) | 0.80         | Table 2 ("Theta_CL-WT 0.80 (%RSE 21)")                               |
+| `cov_wt_vc` (Theta_Vmaternal-WT, power exp on WT) | 0.84   | Table 2 ("Theta_Vmaternal-WT 0.84 (%RSE 29)")                        |
 | `scale_etalvc` (Theta6, shared-eta scale on Vmaternal) | 1.90 | Table 2 ("Theta6 (Shared ETA Scale Factor) 1.90 (%RSE 24)")     |
 | `etalcl` (shared IIV CV on log(CL); also drives log(V)) | 20.0 %CV | Table 2 ("%IIV - CL 20.0 (%RSE 17)"); Methods 'Base model' shared-eta paragraph |
 | `etaiov_cl_1`, `etaiov_cl_2` (IOV on CL per occasion) | 26.5 %CV | Table 2 ("%IOV - CL (interoccasion) 26.5 (%RSE 15)")               |

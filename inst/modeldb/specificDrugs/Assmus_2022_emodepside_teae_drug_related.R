@@ -79,7 +79,7 @@ Assmus_2022_emodepside_teae_drug_related <- function() {
     # Check: S7 Table only; the paper prints no worked probabilities for this endpoint.
     logit_ref <- -2.38
     label("Logit of the probability of any drug-related TEAE at a Cmax of 0 ng/mL (unitless)") # S7 Table 'Intercept (StError)' -2.38 (0.34)
-    e_cmax_teae_drug_related <- 0.0064
+    cov_cmax_teae_drug_related <- 0.0064
     label("Log-odds of any drug-related TEAE per 1 ng/mL increase in Cmax (1/(ng/mL))") # S7 Table 'LogOdds (StError)' 0.0064 (0.0014); odds increase 0.64 (95% CI 0.37-0.92)% per ng/mL
 
     # No random effect and no residual error: Bernoulli likelihood. The tiny
@@ -91,7 +91,7 @@ Assmus_2022_emodepside_teae_drug_related <- function() {
 
   model({
     # CMAX must be supplied in ng/mL; see covariateData[['CMAX']]$notes.
-    logit_teae_drug_related <- logit_ref + e_cmax_teae_drug_related * CMAX
+    logit_teae_drug_related <- logit_ref + cov_cmax_teae_drug_related * CMAX
     prob_teae_drug_related <- expit(logit_teae_drug_related)
 
     prob_teae_drug_related ~ add(addSd_prob_teae_drug_related)

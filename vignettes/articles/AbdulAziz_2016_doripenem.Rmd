@@ -66,9 +66,9 @@ one place for review.
 | `lvc` (V1 at 70 kg)             | 15.5 L          | Table 2, final model, "V1 (liters/70 kg)"                    |
 | `lvp` (V2 at 70 kg)             | 17.7 L          | Table 2, final model, "V2 (liters/70 kg)"                    |
 | `lq`  (Q at 70 kg)              | 36.3 L/h        | Table 2, final model, "Q (liters/h/70 kg)"                   |
-| `e_wt_cl` (allometric on CL, Q) | 0.75 (fixed)    | Methods, "Allometric scaling was applied a priori"           |
-| `e_wt_vc` (allometric on V1, V2)| 1.0 (fixed)     | Methods, "Allometric scaling was applied a priori"           |
-| `e_crcl_cl` (CLCR effect on CL) | 0.014           | Table 2, final model, "theta_CLCR"; Equation 1               |
+| `cov_wt_cl` (allometric on CL, Q) | 0.75 (fixed)    | Methods, "Allometric scaling was applied a priori"           |
+| `cov_wt_vc` (allometric on V1, V2)| 1.0 (fixed)     | Methods, "Allometric scaling was applied a priori"           |
+| `cov_crcl_cl` (CLCR effect on CL) | 0.014           | Table 2, final model, "theta_CLCR"; Equation 1               |
 | `crcl_ref_cl` (CLCR centering)  | 82.5 mL/min     | Results, "normalized to the population mean value of 82.5"   |
 | `etalcl` (BSV CL = 10.4% CV)    | 0.01076         | Table 2, final model, "BSV: CL (%)"                          |
 | `etalvc` (BSV V1 = 59.7% CV)    | 0.30484         | Table 2, final model, "BSV: V1 (%)"                          |

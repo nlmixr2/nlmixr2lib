@@ -67,21 +67,21 @@ only in the Results text.
 | `lvc_glar` | 768 L | Table 2, apparent volume, glargine |
 | `lcl_glar` | 74.5 L/h | Table 2, apparent clearance, glargine |
 | `lfdepot_glar` | 1 (fixed) | Table 2, FGlar |
-| `e_dose_fdepot_glar` | -0.300 | Table 2, theta1; Supplement `F = TVF (Dose/35)^theta1` |
+| `cov_dose_fdepot_glar` | -0.300 | Table 2, theta1; Supplement `F = TVF (Dose/35)^theta1` |
 | `logitffo_glar` | logit(0.822) | Table 2, fraction first-order, glargine |
 | `ld1_glar` | 0.612 h | Table 2, duration of 0-order absorption, glargine |
-| `e_wt_vc_glar` | 0.00728 1/kg | Table 2; Supplement `Vd = TVVd [1 + theta3 (BW - 71.4)]` |
-| `lka_regu100`, `e_dose_ka_regu100` | 0.67 1/h, -0.275 | Table 2; Supplement `Ka = TVKa (Dose/10)^theta2` |
+| `cov_wt_vc_glar` | 0.00728 1/kg | Table 2; Supplement `Vd = TVVd [1 + theta3 (BW - 71.4)]` |
+| `lka_regu100`, `cov_dose_ka_regu100` | 0.67 1/h, -0.275 | Table 2; Supplement `Ka = TVKa (Dose/10)^theta2` |
 | `lka_regu500` | 0.185 1/h | Table 2 |
 | `lka_nph`, `ltlag_nph` | 0.129 1/h, 0.378 h | Table 2 |
-| `lvc_hum`, `e_wt_vc_hum` | 178 L, 1.62 | Table 2; Supplement `Vd/F = TVVd (BW/80)^theta4` |
-| `lcl_hum`, `e_dose_cl_hum` | 127 L/h, -0.282 | Table 2; Supplement `CL/F = TVCL (Dose/10)^theta6` |
+| `lvc_hum`, `cov_wt_vc_hum` | 178 L, 1.62 | Table 2; Supplement `Vd/F = TVVd (BW/80)^theta4` |
+| `lcl_hum`, `cov_dose_cl_hum` | 127 L/h, -0.282 | Table 2; Supplement `CL/F = TVCL (Dose/10)^theta6` |
 | `lka_lis`, `ltlag_lis` | 0.989 1/h, 0.265 h | Table 2 |
 | `logitffo_lis`, `ld1_lis` | logit(0.729), 1.06 h | Table 2 |
 | `lka_ilps` | 0.0365 1/h | Table 2, lispro protamine suspension |
-| `lvc_lis`, `e_wt_vc_lis` | 43.0 L, 2.48 | Table 2; Supplement `Vd/F = TVVd (BW/80)^theta5` |
+| `lvc_lis`, `cov_wt_vc_lis` | 43.0 L, 2.48 | Table 2; Supplement `Vd/F = TVVd (BW/80)^theta5` |
 | `lcl_lis` | 30.5 L/h | Table 2 |
-| `lrbase`, `e_wt_rbase` | 79.7 pmol/L, 0.739 | Table 2; Supplement `ENDO = TVENDO (BW/80)^theta7` |
+| `lrbase`, `cov_wt_rbase` | 79.7 pmol/L, 0.739 | Table 2; Supplement `ENDO = TVENDO (BW/80)^theta7` |
 | `etalvc_hum` | log(1 + 0.824^2) | Results text, IIV 82.4% on V of regular insulin |
 | `etalka_lis` | log(1 + 0.741^2) | Results text, IIV 74.1% on Ka of lispro |
 | `propSd_glar` | 0.314 | Table 2, proportional residual error, glargine |

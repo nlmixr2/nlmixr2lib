@@ -173,16 +173,16 @@ Dorofaeff_2026_piperacillin_tazobactam <- function() {
     lvc_taz <- log(28.61); label("Tazobactam volume of distribution at 70 kg (L)")             # Table 2 V_taz = 28.61 L (RSE 8.03%; bootstrap median 28.53, 95% CI 24.17-33.24)
 
     # Allometric exponents: fixed a priori (Methods, 'Population PK modeling and validation').
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent of (WT/70) on piperacillin clearance (unitless)") # Methods: fixed allometric exponent 0.75 for clearance
-    e_wt_vc     <- fixed(1);    label("Allometric exponent of (WT/70) on piperacillin volume (unitless)")    # Methods: fixed allometric exponent 1 for volume
-    e_wt_cl_taz <- fixed(0.75); label("Allometric exponent of (WT/70) on tazobactam clearance (unitless)")  # Methods: fixed allometric exponent 0.75 for clearance
-    e_wt_vc_taz <- fixed(1);    label("Allometric exponent of (WT/70) on tazobactam volume (unitless)")     # Methods: fixed allometric exponent 1 for volume
+    cov_wt_cl     <- fixed(0.75); label("Allometric exponent of (WT/70) on piperacillin clearance (unitless)") # Methods: fixed allometric exponent 0.75 for clearance
+    cov_wt_vc     <- fixed(1);    label("Allometric exponent of (WT/70) on piperacillin volume (unitless)")    # Methods: fixed allometric exponent 1 for volume
+    cov_wt_cl_taz <- fixed(0.75); label("Allometric exponent of (WT/70) on tazobactam clearance (unitless)")  # Methods: fixed allometric exponent 0.75 for clearance
+    cov_wt_vc_taz <- fixed(1);    label("Allometric exponent of (WT/70) on tazobactam volume (unitless)")     # Methods: fixed allometric exponent 1 for volume
 
     # Covariate exponents (power models; Results display equations).
-    e_crcl_cl     <- 0.65; label("Power exponent of (eGFR/117.9) on piperacillin clearance (unitless)") # Table 2 eGFR_CL_pip = 0.65 (RSE 17.4%; bootstrap median 0.65, 95% CI 0.46-0.84); the display equation prints 0.76, see vignette Errata
-    e_age_cl      <- 0.2;  label("Power exponent of (AGE/1.8) on piperacillin clearance (unitless)")    # Table 2 AGE_CL_pip = 0.2 (RSE 18.3%; bootstrap median 0.2, 95% CI 0.12-0.27)
-    e_crcl_cl_taz <- 0.69; label("Power exponent of (eGFR/117.9) on tazobactam clearance (unitless)")  # Table 2 eGFR_CL_taz = 0.69 (RSE 16.5%; bootstrap median 0.69, 95% CI 0.52-0.88)
-    e_age_cl_taz  <- 0.17; label("Power exponent of (AGE/1.8) on tazobactam clearance (unitless)")     # Table 2 AGE_CL_taz = 0.17 (RSE 19.6%; bootstrap median 0.17, 95% CI 0.095-0.25)
+    cov_crcl_cl     <- 0.65; label("Power exponent of (eGFR/117.9) on piperacillin clearance (unitless)") # Table 2 eGFR_CL_pip = 0.65 (RSE 17.4%; bootstrap median 0.65, 95% CI 0.46-0.84); the display equation prints 0.76, see vignette Errata
+    cov_age_cl      <- 0.2;  label("Power exponent of (AGE/1.8) on piperacillin clearance (unitless)")    # Table 2 AGE_CL_pip = 0.2 (RSE 18.3%; bootstrap median 0.2, 95% CI 0.12-0.27)
+    cov_crcl_cl_taz <- 0.69; label("Power exponent of (eGFR/117.9) on tazobactam clearance (unitless)")  # Table 2 eGFR_CL_taz = 0.69 (RSE 16.5%; bootstrap median 0.69, 95% CI 0.52-0.88)
+    cov_age_cl_taz  <- 0.17; label("Power exponent of (AGE/1.8) on tazobactam clearance (unitless)")     # Table 2 AGE_CL_taz = 0.17 (RSE 19.6%; bootstrap median 0.17, 95% CI 0.095-0.25)
 
     # Between-subject variability. Table 2 reports omega as SDs; variance
     # = omega^2 and covariance = r * omega1 * omega2.
@@ -202,11 +202,11 @@ Dorofaeff_2026_piperacillin_tazobactam <- function() {
     # Individual PK parameters (Results display equations):
     # CL = CLpop * (WT/70)^0.75 * (eGFR/117.9)^theta_eGFR * (AGE/1.8)^theta_AGE
     # V  = Vpop  * (WT/70)^1
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 117.9)^e_crcl_cl * (AGE / 1.8)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 117.9)^cov_crcl_cl * (AGE / 1.8)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
-    cl_taz <- exp(lcl_taz + etalcl_taz) * (WT / 70)^e_wt_cl_taz * (CRCL / 117.9)^e_crcl_cl_taz * (AGE / 1.8)^e_age_cl_taz
-    vc_taz <- exp(lvc_taz + etalvc_taz) * (WT / 70)^e_wt_vc_taz
+    cl_taz <- exp(lcl_taz + etalcl_taz) * (WT / 70)^cov_wt_cl_taz * (CRCL / 117.9)^cov_crcl_cl_taz * (AGE / 1.8)^cov_age_cl_taz
+    vc_taz <- exp(lvc_taz + etalvc_taz) * (WT / 70)^cov_wt_vc_taz
 
     kel     <- cl / vc
     kel_taz <- cl_taz / vc_taz

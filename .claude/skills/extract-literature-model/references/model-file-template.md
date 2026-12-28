@@ -5,7 +5,7 @@ Copy this skeleton into `inst/modeldb/<category>/<FirstAuthor>_<Year>_<drug>.R` 
 Related references:
 - `compartment-names.md`, `parameter-names.md` — naming rules.
 - `nonmem-translation.md` — load only when the source is a NONMEM control stream.
-- `covariate-columns.md` (in `inst/references/`) — required register of covariate column names.
+- `data-raw/registers/covariates/` — required register of covariate column names.
 - `verification-checklist.md` — run through after first pass.
 
 ```r
@@ -30,7 +30,7 @@ Related references:
   #! "dose_unit"; real extractions may not.
 
   covariateData <- list(
-    #! One entry per covariate. Canonical names come from inst/references/covariate-columns.md.
+    #! One entry per covariate. Canonical names come from data-raw/registers/covariates/.
     #! If the source paper uses a different column name, set source_name and, if values must be
     #! transformed (e.g., SEXM -> SEXF), note the transformation in notes and confirm with user.
     WT = list(
@@ -106,13 +106,13 @@ Related references:
     # If F1 was fixed to 1: lfdepot <- fixed(log(1)); label("Bioavailability (fraction)") # <source location>
 
     # Allometric / maturation parameters (if applicable)
-    # Estimated:           e_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")
-    # Fixed at canonical:  e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")
-    e_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")  # <source location>
+    # Estimated:           cov_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")
+    # Fixed at canonical:  cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")
+    cov_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")  # <source location>
 
     # Covariate effects — one per covariate/parameter combination
     # Wrap in fixed() if the paper held this coefficient constant.
-    e_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>> (<unit>)")  # <source location>
+    cov_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>> (<unit>)")  # <source location>
 
     # IIV — eta + transformed parameter name. Use a block for correlated IIV.
     # Use ~ fixed(<var>) for IIVs the paper held constant from a prior publication.
@@ -128,6 +128,10 @@ Related references:
     # Wrap in fixed() if NONMEM $SIGMA had FIX (LTBS pattern often does this).
     propSd <- <value>; label("Proportional residual error (fraction)")  # <source location>
     # addSd  <- <value>; label("Additive residual error (<units>)")     # uncomment if combined
+    # Source fitted log-transformed data (LTBS, additive on the log scale) or
+    # writes an exponential error, F*EXP(EPS): use
+    # lnorm(expSd) instead of prop(propSd); see nonmem-translation.md, "Log-transformed data".
+    # expSd  <- <value>; label("Residual SD on the log scale (unitless)")
   })
 
   model({
@@ -141,12 +145,12 @@ Related references:
 
     # 1. Derived terms
     # maturation_cl <- 1 - (1 - beta_cl) * exp(-age_term * log(2) / t50_cl)
-    # race_cl       <- 1 + e_race_black_cl * RACE_BLACK
+    # race_cl       <- 1 + cov_race_black_cl * RACE_BLACK
 
     # 2. Individual parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^e_wt_cl  # * maturation_cl * race_cl ...
-    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^cov_wt_cl  # * maturation_cl * race_cl ...
+    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^cov_wt_vc_vp
 
     # 3. Micro-constants (if using explicit ODEs)
     kel <- cl / vc
@@ -175,10 +179,10 @@ Related references:
   ```r
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / <ref_wt>)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / <ref_wt>)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / <ref_wt>)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / <ref_wt>)^cov_wt_cl
     Cc <- linCmt()
     Cc ~ prop(propSd)
   })
@@ -202,7 +206,7 @@ ini({
   lcl <- log(0.225) ; label("Clearance (L/day)")
 
   # author correspondence (J. Almquist email 2026-04-29);
-  # see tracking/operator_followups.md F12
+  # see author_queries/Almquist_2022_anifrolumab.yaml item q1
   lkdeg <- log(0.0231) ; label("Receptor degradation rate (1/day)")
 
   # operator-extracted from Figure 2 (digitised); ±10% uncertainty

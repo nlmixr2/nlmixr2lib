@@ -41,7 +41,7 @@ Yoshida_2020_crenezumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "The paper estimates a male deviation on Kdeg ('Sex (male) on Kdeg' = -0.16), shared by amyloid-beta(1-40) and (1-42). Encoded as (1 + e_sex_kdeg * (1 - SEXF)) so that the printed coefficient is used unchanged and females are the reference.",
+      notes = "The paper estimates a male deviation on Kdeg ('Sex (male) on Kdeg' = -0.16), shared by amyloid-beta(1-40) and (1-42). Encoded as (1 + cov_sex_kdeg * (1 - SEXF)) so that the printed coefficient is used unchanged and females are the reference.",
       source_name = "Sex"
     )
   )
@@ -126,13 +126,13 @@ Yoshida_2020_crenezumab <- function() {
     lvp_ab42 <- log(8.19); label("Peripheral distribution volume of amyloid-beta(1-42) (L)") # Table 2 Abeta(1-42) 'Vperiph (L)' 8.19
 
     # Covariate effects: power form on crenezumab parameters, linear form on amyloid-beta parameters (Table 2 footnote)
-    e_wt_cl <- 0.835; label("Power exponent of body weight on CLel (unitless)") # Table 2 'BWT (kg) on CLel' 0.835
-    e_wt_clint <- 0.474; label("Power exponent of body weight on CLint (unitless)") # Table 2 'BWT (kg) on CLint' 0.474
-    e_wt_vc <- 0.725; label("Power exponent of body weight on Vcent (unitless)") # Table 2 'BWT (kg) on Vcent' 0.725
-    e_age_rbase_ab40 <- 0.0037; label("Linear age effect on amyloid-beta(1-40) baseline (1/year)") # Table 2 Abeta(1-40) 'Age (year) on baseline' 0.0037
-    e_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
-    e_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
-    e_sex_kdeg <- -0.16; label("Male fractional change in Kdeg, shared by amyloid-beta(1-40) and (1-42) (unitless)") # Table 2 'Sex (male) on Kdeg' -0.16, footnote b
+    cov_wt_cl <- 0.835; label("Power exponent of body weight on CLel (unitless)") # Table 2 'BWT (kg) on CLel' 0.835
+    cov_wt_clint <- 0.474; label("Power exponent of body weight on CLint (unitless)") # Table 2 'BWT (kg) on CLint' 0.474
+    cov_wt_vc <- 0.725; label("Power exponent of body weight on Vcent (unitless)") # Table 2 'BWT (kg) on Vcent' 0.725
+    cov_age_rbase_ab40 <- 0.0037; label("Linear age effect on amyloid-beta(1-40) baseline (1/year)") # Table 2 Abeta(1-40) 'Age (year) on baseline' 0.0037
+    cov_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
+    cov_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
+    cov_sex_kdeg <- -0.16; label("Male fractional change in Kdeg, shared by amyloid-beta(1-40) and (1-42) (unitless)") # Table 2 'Sex (male) on Kdeg' -0.16, footnote b
 
     # Unit conversion for the binding terms (Kd in nM, crenezumab in mg/L)
     mw <- fixed(150000); label("Crenezumab molecular weight used for mass-to-molar conversion (g/mol)") # not printed in the paper; nominal IgG molecular weight
@@ -155,9 +155,9 @@ Yoshida_2020_crenezumab <- function() {
 
   model({
     # Crenezumab individual parameters (power covariate form, reference 72.3 kg)
-    cl <- exp(lcl + etalcl) * (WT / 72.3)^e_wt_cl
-    clint <- exp(lclint + etalclint) * (WT / 72.3)^e_wt_clint
-    vc <- exp(lvc + etalvc) * (WT / 72.3)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 72.3)^cov_wt_cl
+    clint <- exp(lclint + etalclint) * (WT / 72.3)^cov_wt_clint
+    vc <- exp(lvc + etalvc) * (WT / 72.3)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     ka <- exp(lka)
@@ -174,11 +174,11 @@ Yoshida_2020_crenezumab <- function() {
     kd_ab40 <- exp(lkd_ab40 + etalkd)
     kd_ab42 <- exp(lkd_ab42 + etalkd)
     rbase_ab40 <- exp(lrbase_ab40 + etalrbase_ab40) *
-      (1 + e_age_rbase_ab40 * (AGE - 72)) *
-      (1 + e_crcl_rbase_ab40 * (CRCL - 72.5))
+      (1 + cov_age_rbase_ab40 * (AGE - 72)) *
+      (1 + cov_crcl_rbase_ab40 * (CRCL - 72.5))
     rbase_ab42 <- exp(lrbase_ab42 + etalrbase_ab42) *
-      (1 + e_crcl_rbase_ab42 * (CRCL - 72.5))
-    sex_kdeg <- 1 + e_sex_kdeg * (1 - SEXF)
+      (1 + cov_crcl_rbase_ab42 * (CRCL - 72.5))
+    sex_kdeg <- 1 + cov_sex_kdeg * (1 - SEXF)
     kdeg_ab40 <- exp(lkdeg_ab40 + etalkdeg) * sex_kdeg
     kdeg_ab42 <- exp(lkdeg_ab42 + etalkdeg) * sex_kdeg
     q_ab40 <- exp(lq_ab40)

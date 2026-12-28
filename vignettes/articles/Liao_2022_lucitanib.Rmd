@@ -58,9 +58,9 @@ come from the NONMEM control stream of the final model in the Supplemental File
 | `lq` (Q/F, 70 kg) | log(6.23) L/h | Table 4 |
 | `lvp` (Vp/F, 70 kg) | log(69.1) L | Table 4 |
 | `ld1` (D1, capsule) | log(0.814) h | Table 4 |
-| `e_form_tablet_d1` | 0.299 | Table 4 'Effect of formulation on D1 (tablet to capsule ratio)'; control stream `TVD1 = THETA(8)*THETA(10)**FORM` |
-| `e_wt_cl` | 0.75 (fixed) | Section 2.2; Table 4; control stream `(WT/70)**0.75` on CL and Q |
-| `e_wt_vc` | 1 (fixed) | Section 2.2; Table 4; control stream `(WT/70)` on V2 and V3 |
+| `cov_form_tablet_d1` | 0.299 | Table 4 'Effect of formulation on D1 (tablet to capsule ratio)'; control stream `TVD1 = THETA(8)*THETA(10)**FORM` |
+| `cov_wt_cl` | 0.75 (fixed) | Section 2.2; Table 4; control stream `(WT/70)**0.75` on CL and Q |
+| `cov_wt_vc` | 1 (fixed) | Section 2.2; Table 4; control stream `(WT/70)` on V2 and V3 |
 | `etalcl`, `etalvc`, covariance | 0.2058, 0.2952, 0.1469 | Table 4 BSV 47.8% and 58.6%, correlation 0.596; `$OMEGA BLOCK(2)` |
 | `etald1` | 0.3084 | Table 4 BSV 60.1% |
 | `etalvp` | 0.4627 | Table 4 BSV 76.7% |

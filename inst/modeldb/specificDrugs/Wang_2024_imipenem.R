@@ -198,7 +198,7 @@ Wang_2024_imipenem <- function() {
     # CLCR was the only covariate retained after forward inclusion and
     # backward elimination (paper Results 'Population pharmacokinetic
     # modeling'; Supplementary Table S1). Estimated, not fixed.
-    e_crcl_cl <- 0.263; label("Power exponent on (CRCL/71) for CL (unitless)")  # Wang 2024 Table 2 final model: theta5 (CLCR on CL) = 0.263 (RSE 14.0%; bootstrap median 0.264, 95% CI 0.196-0.341); Equation 1 exponent
+    cov_crcl_cl <- 0.263; label("Power exponent on (CRCL/71) for CL (unitless)")  # Wang 2024 Table 2 final model: theta5 (CLCR on CL) = 0.263 (RSE 14.0%; bootstrap median 0.264, 95% CI 0.196-0.341); Equation 1 exponent
 
     # ===== Inter-individual variability (Wang 2024 Table 2) =====
     # Exponential IIV: CL_i = CL_typ * exp(eta_CL,i), eta ~ N(0, omega^2)
@@ -242,7 +242,7 @@ Wang_2024_imipenem <- function() {
     # ----- Individual PK parameters -----
     # Paper Equations 1-4. Only CL carries a covariate and an eta; Vc, Q
     # and Vp are typical values with no covariate and no IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 71)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)

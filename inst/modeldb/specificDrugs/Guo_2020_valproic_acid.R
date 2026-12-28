@@ -32,7 +32,7 @@ Guo_2020_valproic_acid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "The paper codes GNDR = 1 for male and 0 for female (Figure 4 legend) and puts the effect on the MALE group: V = 22.15 * exp(0.78) for men and 22.15 for women (equations 5-6; Table 2 row 'f GNDR-V' = 0.78). Encoded here as exp(e_sexm_vc * (1 - SEXF)) so women are the typical value, exactly as printed. 16 of 60 patients were female (Table 1).",
+      notes = "The paper codes GNDR = 1 for male and 0 for female (Figure 4 legend) and puts the effect on the MALE group: V = 22.15 * exp(0.78) for men and 22.15 for women (equations 5-6; Table 2 row 'f GNDR-V' = 0.78). Encoded here as exp(cov_sexm_vc * (1 - SEXF)) so women are the typical value, exactly as printed. 16 of 60 patients were female (Table 1).",
       source_name = "GNDR"
     )
   )
@@ -69,11 +69,11 @@ Guo_2020_valproic_acid <- function() {
 
     # Covariate effects (Table 2; minus signs confirmed from the 95% CIs,
     # -1.87 to -0.26 and -0.66 to -0.25).
-    e_alb_cl <- -1.06
+    cov_alb_cl <- -1.06
     label("Power exponent of albumin/38.7 on CL (unitless)") # Table 2: f ALB-CL = -1.06 (RSE 38.11%)
-    e_cyp2c19nonem_cl <- -0.45
+    cov_cyp2c19nonem_cl <- -0.45
     label("Log-scale effect of CYP2C19 non-extensive-metabolizer status on CL (unitless)") # Table 2: f CYP2C19-CL = -0.45 (RSE 22.46%); equation 4
-    e_sexm_vc <- 0.78
+    cov_sexm_vc <- 0.78
     label("Log-scale effect of male sex on V (unitless)") # Table 2: f GNDR-V = 0.78 (RSE 20.98%); equation 6
 
     # IIV. Table 2 reports IIV as CV% of log-normal etas (P = P_TV * exp(eta),
@@ -91,11 +91,11 @@ Guo_2020_valproic_acid <- function() {
 
     # Equations 3-4: CL = 0.64 * (ALB/38.7)^-1.06 * exp(-0.45 * nonEM) * exp(eta)
     cl <- exp(lcl + etalcl) *
-      (ALB / 38.7)^e_alb_cl *
-      exp(e_cyp2c19nonem_cl * CYP2C19_NON_EM)
+      (ALB / 38.7)^cov_alb_cl *
+      exp(cov_cyp2c19nonem_cl * CYP2C19_NON_EM)
 
     # Equations 5-6: V = 22.15 * exp(0.78 * male) * exp(eta)
-    vc <- exp(lvc + etalvc) * exp(e_sexm_vc * (1 - SEXF))
+    vc <- exp(lvc + etalvc) * exp(cov_sexm_vc * (1 - SEXF))
 
     kel <- cl / vc
 

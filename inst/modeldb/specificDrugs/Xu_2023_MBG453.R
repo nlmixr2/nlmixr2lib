@@ -18,7 +18,7 @@ Xu_2023_MBG453 <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form scaling on CL, Vc, and Vp via the paper's log-deviation form exp(beta * log(WT / WT_median)) (Xu 2023, p1657 covariate equations). The paper does not state the numerical median baseline weight; this model uses a working reference of 75 kg. Users with an alternative reference can override e_wt_*.",
+      notes = "Power-form scaling on CL, Vc, and Vp via the paper's log-deviation form exp(beta * log(WT / WT_median)) (Xu 2023, p1657 covariate equations). The paper does not state the numerical median baseline weight; this model uses a working reference of 75 kg. Users with an alternative reference can override cov_wt_*.",
       source_name = "WT0"
     ),
     DIS_AML = list(
@@ -89,18 +89,18 @@ Xu_2023_MBG453 <- function() {
     lkm  <- fixed(log(0.074));   label("Michaelis-Menten constant Km; 0.5 nM (ug/mL)")       # Xu 2023 Table 1 footnote a (FIXED)
 
     # Covariate effects (Xu 2023 Table 1 and the covariate equations on p1657).
-    # Allometric exponents on baseline weight: applied as (WT/WT_ref)^e_wt_*.
-    e_wt_cl  <- 0.743;  label("Power exponent of WT/WT_ref on CL (unitless)")                         # Xu 2023 Table 1: beta_CL,WT0
-    e_wt_vc  <- 0.77;   label("Power exponent of WT/WT_ref on Vc (unitless)")                         # Xu 2023 Table 1: beta_V,WT0
-    e_wt_vp  <- 0.597;  label("Power exponent of WT/WT_ref on Vp (unitless)")                         # Xu 2023 Table 1: beta_V2,WT0
+    # Allometric exponents on baseline weight: applied as (WT/WT_ref)^cov_wt_*.
+    cov_wt_cl  <- 0.743;  label("Power exponent of WT/WT_ref on CL (unitless)")                         # Xu 2023 Table 1: beta_CL,WT0
+    cov_wt_vc  <- 0.77;   label("Power exponent of WT/WT_ref on Vc (unitless)")                         # Xu 2023 Table 1: beta_V,WT0
+    cov_wt_vp  <- 0.597;  label("Power exponent of WT/WT_ref on Vp (unitless)")                         # Xu 2023 Table 1: beta_V2,WT0
 
     # Disease and concomitant-medication effects on CL (exponential form per the paper's
     # equation: CL_i = CLpop * exp(beta_CL,X * X_i)). The reference category is the
     # solid-tumor cohort with no spartalizumab coadministration.
-    e_dis_aml_cl       <- -0.0146; label("Exponential coefficient of DIS_AML on CL; NS p=0.801 (unitless)") # Xu 2023 Table 1: beta_CL,AML
-    e_dis_mds_cl       <- -0.149;  label("Exponential coefficient of DIS_MDS on CL; p=0.0213 (unitless)")   # Xu 2023 Table 1: beta_CL,MDS
-    e_dis_cmml_cl      <- -0.0411; label("Exponential coefficient of DIS_CMML on CL; NS p=0.76 (unitless)") # Xu 2023 Table 1: beta_CL,CMML
-    e_coadmin_spart_cl <-  0.0194; label("Exponential coefficient of CONMED_SPART on CL; NS p=0.7 (unitless)") # Xu 2023 Table 1: beta_CL,HASPDR
+    cov_dis_aml_cl       <- -0.0146; label("Exponential coefficient of DIS_AML on CL; NS p=0.801 (unitless)") # Xu 2023 Table 1: beta_CL,AML
+    cov_dis_mds_cl       <- -0.149;  label("Exponential coefficient of DIS_MDS on CL; p=0.0213 (unitless)")   # Xu 2023 Table 1: beta_CL,MDS
+    cov_dis_cmml_cl      <- -0.0411; label("Exponential coefficient of DIS_CMML on CL; NS p=0.76 (unitless)") # Xu 2023 Table 1: beta_CL,CMML
+    cov_coadmin_spart_cl <-  0.0194; label("Exponential coefficient of CONMED_SPART on CL; NS p=0.7 (unitless)") # Xu 2023 Table 1: beta_CL,HASPDR
 
     # Inter-individual variability - Xu 2023 Table 1 reports the SD (omega) of each log-normal
     # eta and the correlation between eta_V and eta_CL. Variance = omega^2; covariance =
@@ -129,13 +129,13 @@ Xu_2023_MBG453 <- function() {
     # Reference patient: WT = wt_ref, solid tumor (DIS_AML = DIS_MDS = DIS_CMML = 0),
     # no spartalizumab (CONMED_SPART = 0).
     cl <- exp(lcl + etalcl) *
-          (WT / wt_ref)^e_wt_cl *
-          exp(e_dis_aml_cl       * DIS_AML +
-              e_dis_mds_cl       * DIS_MDS +
-              e_dis_cmml_cl      * DIS_CMML +
-              e_coadmin_spart_cl * CONMED_SPART)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vp
+          (WT / wt_ref)^cov_wt_cl *
+          exp(cov_dis_aml_cl       * DIS_AML +
+              cov_dis_mds_cl       * DIS_MDS +
+              cov_dis_cmml_cl      * DIS_CMML +
+              cov_coadmin_spart_cl * CONMED_SPART)
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / wt_ref)^cov_wt_vp
     q    <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)

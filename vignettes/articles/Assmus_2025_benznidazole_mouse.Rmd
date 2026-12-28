@@ -69,25 +69,25 @@ control stream of the final PK model, published as supporting information.
 | `lcl` | `log(0.0106)` L/h | Table 2: CL/F = 10.6 mL/h (RSE 5.6%, 95% CI 9.62-11.88); S1 Code `$THETA 1` |
 | `lvc` | `log(0.0197)` L | Table 2: V_C/F = 19.7 mL (RSE 8.2%, 95% CI 17.05-23.18); S1 Code `$THETA 2` |
 | `lfdepot` | `fixed(log(1))` | Methods: "Relative bioavailability (F, fixed to unity for the population)"; S1 Code `$THETA 4` = "1 FIX" |
-| `e_wt_cl` | `fixed(0.75)` | Methods: allometric function on clearance, exponent 0.75, a priori; S1 Code `TVCL = THETA(1)*((WT/0.0194)**0.75)` |
-| `e_wt_vc` | `fixed(1.0)` | Methods: allometric function on volume, exponent 1, a priori; S1 Code `TVV2 = THETA(2)*((WT/0.0194)**1.00)` |
-| `e_dose_ka` | `-0.775` | Table 2: theta_Dose = -0.775 (RSE 13.3%, 95% CI -0.977 to -0.583); S1 Code `$THETA 5` |
+| `cov_wt_cl` | `fixed(0.75)` | Methods: allometric function on clearance, exponent 0.75, a priori; S1 Code `TVCL = THETA(1)*((WT/0.0194)**0.75)` |
+| `cov_wt_vc` | `fixed(1.0)` | Methods: allometric function on volume, exponent 1, a priori; S1 Code `TVV2 = THETA(2)*((WT/0.0194)**1.00)` |
+| `cov_dose_ka` | `-0.775` | Table 2: theta_Dose = -0.775 (RSE 13.3%, 95% CI -0.977 to -0.583); S1 Code `$THETA 5` |
 | `etalcl` | `~ 0.0298` | S1 Code `$OMEGA` IIV_CL = 0.0298; Table 2 reports the back-transform 17.4 %CV |
 | `etalvc` | `~ 0.0271` | S1 Code `$OMEGA` IIV_V2 = 0.0271; Table 2 reports the back-transform 16.6 %CV |
 | `expSd` | `sqrt(0.122)` | Table 2: sigma = 0.122 (95% CI 0.087-0.188); S1 Code `$SIGMA 0.122` (a variance) |
 | `mic` | `fixed(6.427)` ug/mL | Table 1 footnote: "T>IC90, Time above IC90 in plasma (6.427 ug/mL...)"; Methods: IC90,plasma = 24.7 uM; derivation in S1 Text |
 | `logite0_cure_auc` | `-2.170` | Table 4, AUCinf column: Intercept (SE 0.566) |
-| `e_auc_cure` | `0.0033` | Table 4, AUCinf column: LogOdds (SE 0.0006) |
+| `cov_auc_cure` | `0.0033` | Table 4, AUCinf column: LogOdds (SE 0.0006) |
 | `logite0_cure_tmic` | `-1.859` | Table 4, T>IC90 column: Intercept (SE 0.521) |
-| `e_tmic_cure` | `1.497` | Table 4, T>IC90 column: LogOdds (SE 0.289) |
+| `cov_tmic_cure` | `1.497` | Table 4, T>IC90 column: LogOdds (SE 0.289) |
 | Reference weight 0.0194 kg | n/a | Methods: allometry "centered on the median weight of mice in the satellite PK study (19.4 g)"; S1 Code `(WT/0.0194)` |
 | Reference dose 30 mg/kg | n/a | Methods: "individual doses centered on the median dose (30 mg/kg)"; S1 Code `(DOSE_PER_KG/30)` |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Results: one-compartment disposition with first-order absorption; S1 Code `ADVAN5 TRANS1`, `COMP(1)` -> `COMP(2)`, `K12 = KA`, `K20 = CL/V2` |
-| `ka <- exp(lka) * (DOSE_BZN_MGKG/30)^e_dose_ka` | n/a | Methods (power function on dose, centered on the median); S1 Code `COV1 = (DOSE_PER_KG/30)**THETA(5)`, `TVKA = THETA(3)*COV1` |
+| `ka <- exp(lka) * (DOSE_BZN_MGKG/30)^cov_dose_ka` | n/a | Methods (power function on dose, centered on the median); S1 Code `COV1 = (DOSE_PER_KG/30)**THETA(5)`, `TVKA = THETA(3)*COV1` |
 | `Cc ~ lnorm(expSd)` | n/a | Methods: "additive error on the log-transformed observed concentrations"; S1 Code `$ERROR Y = LOG(IPRED) + EPS(1)` |
 | `d/dt(auc_total) <- Cc` | n/a | Methods, "Simulation of benznidazole exposure": cumulative AUC to infinity extracted from simulated profiles |
 | `d/dt(t_above_mic) <- (Cc >= mic)/24` | n/a | Methods: "the time above the target concentration in mice (T>IC90) ... was calculated"; reported in days (Table 1) |
-| `pcure_* <- 1/(1 + exp(-(logite0_* + e_*)))` | n/a | Equation 1: `logit(p) = beta0 + beta1*x` |
+| `pcure_* <- 1/(1 + exp(-(logite0_* + cov_*)))` | n/a | Equation 1: `logit(p) = beta0 + beta1*x` |
 
 ```{r model}
 mod <- readModelDb("Assmus_2025_benznidazole_mouse")

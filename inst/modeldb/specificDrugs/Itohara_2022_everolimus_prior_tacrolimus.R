@@ -123,14 +123,14 @@ Itohara_2022_everolimus_prior_tacrolimus <- function() {
     lcl <- log(7.04); label("Apparent oral clearance CL/F for a 57-kg male, TDD 1 mg/day, eGFR 55.2, tacrolimus D/C 0.44, no fluconazole (L/h)") # Results equation: 7.04
     lvc <- log(323); label("Apparent volume of distribution Vd/F for a 57-kg patient (L)") # Results equation: 323
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/57) on CL/F (unitless)") # Results equation: (BW/57)^0.75; Methods: fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/57) on Vd/F (unitless)") # Results equation: (BW/57); Methods: fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/57) on CL/F (unitless)") # Results equation: (BW/57)^0.75; Methods: fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/57) on Vd/F (unitless)") # Results equation: (BW/57); Methods: fixed
 
-    e_dose_everolimus_cl <- 0.338; label("Power exponent of (DOSE_EVEROLIMUS_MGD / 1.0 mg/day) on CL/F (unitless)") # Results equation: (TDD/1.0)^0.338
-    e_conmed_fluconazole_cl <- 0.803; label("Multiplicative factor on CL/F with concomitant fluconazole (unitless)") # Results equation: 0.803^FLCZ
-    e_crcl_cl <- 0.293; label("Power exponent of (CRCL / 55.2) on CL/F (unitless)") # Results equation: (eGFR/55.2)^0.293
-    e_tac_dose_trough_ratio_bl_cl <- 0.230; label("Power exponent of (TAC_DOSE_TROUGH_RATIO_BL / 0.44) on CL/F (unitless)") # Results equation: (D/C Tac/0.44)^0.230
-    e_sexf_cl <- 1.23; label("Multiplicative factor on CL/F for female sex (unitless)") # Results equation: 1.23^Female
+    cov_dose_everolimus_cl <- 0.338; label("Power exponent of (DOSE_EVEROLIMUS_MGD / 1.0 mg/day) on CL/F (unitless)") # Results equation: (TDD/1.0)^0.338
+    cov_conmed_fluconazole_cl <- 0.803; label("Multiplicative factor on CL/F with concomitant fluconazole (unitless)") # Results equation: 0.803^FLCZ
+    cov_crcl_cl <- 0.293; label("Power exponent of (CRCL / 55.2) on CL/F (unitless)") # Results equation: (eGFR/55.2)^0.293
+    cov_tac_dose_trough_ratio_bl_cl <- 0.230; label("Power exponent of (TAC_DOSE_TROUGH_RATIO_BL / 0.44) on CL/F (unitless)") # Results equation: (D/C Tac/0.44)^0.230
+    cov_sexf_cl <- 1.23; label("Multiplicative factor on CL/F for female sex (unitless)") # Results equation: 1.23^Female
 
     etalcl ~ log(1 + 0.234^2)  # Results: IIV for CL/F decreased to 23.4%
 
@@ -141,13 +141,13 @@ Itohara_2022_everolimus_prior_tacrolimus <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT / 57)^e_wt_cl *
-      (DOSE_EVEROLIMUS_MGD / 1.0)^e_dose_everolimus_cl *
-      e_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
-      (CRCL / 55.2)^e_crcl_cl *
-      (TAC_DOSE_TROUGH_RATIO_BL / 0.44)^e_tac_dose_trough_ratio_bl_cl *
-      e_sexf_cl^SEXF
-    vc <- exp(lvc) * (WT / 57)^e_wt_vc
+      (WT / 57)^cov_wt_cl *
+      (DOSE_EVEROLIMUS_MGD / 1.0)^cov_dose_everolimus_cl *
+      cov_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
+      (CRCL / 55.2)^cov_crcl_cl *
+      (TAC_DOSE_TROUGH_RATIO_BL / 0.44)^cov_tac_dose_trough_ratio_bl_cl *
+      cov_sexf_cl^SEXF
+    vc <- exp(lvc) * (WT / 57)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

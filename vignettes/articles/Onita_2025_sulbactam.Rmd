@@ -78,11 +78,11 @@ naming its origin. They are collected here for review.
 | `lvc` | 4.75 L | Table S1: `thetaVcentral (L) 4.75 (7.5) 4.13-5.79` |
 | `lq` | 3.03 L/h | Table S1: `Q (L/h) = thetaQ  3.03 (11.1) 2.19-3.76` |
 | `lvp` | 4.88 L | Table S1: `Vperipheral (L) = thetaVperipheral  4.88 (10.4) 3.88-6.91` |
-| `e_wt_cl` | 0.75 (fixed) | Table S1 equation `(BWT/22.45)^0.75`; Methods: "A standard allometric scaling exponent of 0.75 was included" |
-| `e_age_cl` | 0.75 (fixed) | Table S1 equation `(AGE/8)^0.75` |
-| `e_wt_vc` | 1 (fixed) | Table S1 equation `Vcentral (L) = thetaVcentral x (BWT/22.45)`, printed with no exponent |
-| `wtref` | 22.45 kg (fixed) | Table S1 footnote a: "Median as body weight in 122 subjects" |
-| `ageref` | 8 years (fixed) | Table S1 footnote b: "Median as age in 122 subjects" |
+| `cov_wt_cl` | 0.75 (fixed) | Table S1 equation `(BWT/22.45)^0.75`; Methods: "A standard allometric scaling exponent of 0.75 was included" |
+| `cov_age_cl` | 0.75 (fixed) | Table S1 equation `(AGE/8)^0.75` |
+| `cov_wt_vc` | 1 (fixed) | Table S1 equation `Vcentral (L) = thetaVcentral x (BWT/22.45)`, printed with no exponent |
+| `wt_ref` | 22.45 kg (fixed) | Table S1 footnote a: "Median as body weight in 122 subjects" |
+| `age_ref` | 8 years (fixed) | Table S1 footnote b: "Median as age in 122 subjects" |
 | `etalcl` | 0.229 (variance) | Table S1: `etaCL 0.229 (25.1) 0.134-0.388` |
 | `etalvc` | 0.223 (variance) | Table S1: `etaVcentral 0.223 (43.1) 0.0430-0.431` |
 | `etalq` | 0.430 (variance) | Table S1: `etaQ 0.430 (28.3) 0.184-0.690` |

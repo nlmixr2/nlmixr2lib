@@ -88,16 +88,16 @@ Zhang_2022_ici_irae_mbma <- function() {
     logit_ref <- -1.2696
     label("Logit of the any-grade irAE rate for first-line anti-PD-1 monotherapy (unitless)") # Table 3, any grade, beta0 (intercept) = -1.2696 (SE 0.1255)
 
-    e_antipdl1_logit <- -0.3484
+    cov_antipdl1_logit <- -0.3484
     label("Additive logit shift for an anti-PD-L1 antibody in the regimen (unitless)") # Table 3, any grade, beta1 (on Factor_PD-L1) = -0.3484 (SE 0.1508; OR 0.7058)
 
-    e_cnorm_ctla4_logit <- 0.0013
+    cov_cnorm_ctla4_logit <- 0.0013
     label("Log-odds per unit normalized anti-CTLA-4 exposure CAV/IC50 (unitless)") # Table 3, any grade, beta2 (on C_CTLA-4) = 0.0013 (SE 0.0005; OR 1.0013)
 
-    e_line2_logit <- -0.4757
+    cov_line2_logit <- -0.4757
     label("Additive logit shift for second-line-or-later therapy (unitless)") # Table 3, any grade, beta3 (on line2+) = -0.4757 (SE 0.1444; OR 0.6215)
 
-    e_chemo_target_logit <- 0.9093
+    cov_chemo_target_logit <- 0.9093
     label("Additive logit shift for combination with chemotherapy or targeted therapy (unitless)") # Table 3, any grade, beta4 (on chemo/target) = 0.9093 (OR 2.4826; printed SE 1.2124 is a misprint, see vignette Errata)
 
     # The source is a random-effects meta-regression; the between-cohort
@@ -123,10 +123,10 @@ Zhang_2022_ici_irae_mbma <- function() {
     # logit(P) = beta0 + beta1 * Factor_PD-L1 + beta2 * C_CTLA-4
     #            + beta3 * line2+ + beta4 * chemo/target
     logit_irae <- logit_ref +
-      e_antipdl1_logit * TRT_ANTIPDL1 +
-      e_cnorm_ctla4_logit * cnorm_ctla4 +
-      e_line2_logit * line2plus +
-      e_chemo_target_logit * chemo_target
+      cov_antipdl1_logit * TRT_ANTIPDL1 +
+      cov_cnorm_ctla4_logit * cnorm_ctla4 +
+      cov_line2_logit * line2plus +
+      cov_chemo_target_logit * chemo_target
 
     prob_irae <- expit(logit_irae)
 

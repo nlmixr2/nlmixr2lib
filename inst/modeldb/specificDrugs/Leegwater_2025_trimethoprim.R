@@ -40,7 +40,7 @@ Leegwater_2025_trimethoprim <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters apparent clearance as the power function (CRCL/68)^e_crcl_cl",
+        "Enters apparent clearance as the power function (CRCL/68)^cov_crcl_cl",
         "(Table 2 footnote a: 'in case of no CRRT = 4.21 x (EGFR/68)^0.317').",
         "The normalizing value is 68 mL/min/1.73 m^2 as printed in the",
         "footnote and in the control stream ('(EGFR/68)**THETA(5)'); note",
@@ -76,7 +76,7 @@ Leegwater_2025_trimethoprim <- function() {
         "subject. 14 of the 52 trimethoprim subjects (27%) were on CRRT",
         "(Table 1).",
         "This covariate does two things at once, both taken from the control",
-        "stream: it multiplies typical clearance by e_rrt_crrt_status_cl in",
+        "stream: it multiplies typical clearance by cov_rrt_crrt_status_cl in",
         "place of (not on top of) the eGFR power term, and it selects which",
         "of the two estimated clearance etas applies to the subject.",
         sep = " "
@@ -151,8 +151,8 @@ Leegwater_2025_trimethoprim <- function() {
     # IF(rel==0) TVCL = THETA(1)*((EGFR/68)**THETA(5)) and
     # IF(rel==1) TVCL = THETA(1)*(THETA(6)**rel), so a CRRT patient's
     # clearance carries no eGFR term at all.
-    e_crcl_cl <- 0.317; label("Power exponent on (CRCL/68) for CL in patients not receiving CRRT (unitless)")        # Table 2 "eGFR on CL": 0.317, RSE 36%, bootstrap 95% CI 0.049-0.558; control stream $THETA(5) "0.317 FIX"; footnote a
-    e_rrt_crrt_status_cl <- 1.12; label("Multiplicative factor on CL for patients receiving CRRT (unitless)")        # Table 2 "CRRT on CL": 1.12, RSE 16%, bootstrap 95% CI 0.77-1.57; control stream $THETA(6) "1.12 FIX"; footnote a gives "in case of CRRT: 4.21 x 1.12"
+    cov_crcl_cl <- 0.317; label("Power exponent on (CRCL/68) for CL in patients not receiving CRRT (unitless)")        # Table 2 "eGFR on CL": 0.317, RSE 36%, bootstrap 95% CI 0.049-0.558; control stream $THETA(5) "0.317 FIX"; footnote a
+    cov_rrt_crrt_status_cl <- 1.12; label("Multiplicative factor on CL for patients receiving CRRT (unitless)")        # Table 2 "CRRT on CL": 1.12, RSE 16%, bootstrap 95% CI 0.77-1.57; control stream $THETA(6) "1.12 FIX"; footnote a gives "in case of CRRT: 4.21 x 1.12"
 
     # Between-subject variability. The supplement's $OMEGA block carries
     # variances on the log scale (CL and V both enter as TV*EXP(ETA)), and
@@ -188,15 +188,15 @@ Leegwater_2025_trimethoprim <- function() {
     # Apparent clearance. The two NONMEM IF branches are written here as an
     # arithmetic switch on the binary covariate so the expression stays
     # differentiable and avoids branch-dependent parameter binding:
-    #   RRT_CRRT_STATUS = 0 -> exp(lcl + etalcl_nocrrt) * (CRCL/68)^e_crcl_cl
-    #   RRT_CRRT_STATUS = 1 -> exp(lcl + etalcl_crrt)   * e_rrt_crrt_status_cl
+    #   RRT_CRRT_STATUS = 0 -> exp(lcl + etalcl_nocrrt) * (CRCL/68)^cov_crcl_cl
+    #   RRT_CRRT_STATUS = 1 -> exp(lcl + etalcl_crrt)   * cov_rrt_crrt_status_cl
     # The eGFR power term is multiplied by (1 - RRT_CRRT_STATUS) INSIDE the
     # sum rather than raised to it, so a CRRT subject never evaluates a
     # fractional power of a possibly-zero eGFR.
     cl <-
       exp(lcl + etalcl_nocrrt * (1 - RRT_CRRT_STATUS) + etalcl_crrt * RRT_CRRT_STATUS) *
-      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^e_crcl_cl +
-         RRT_CRRT_STATUS * e_rrt_crrt_status_cl)
+      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^cov_crcl_cl +
+         RRT_CRRT_STATUS * cov_rrt_crrt_status_cl)
 
     vc  <- exp(lvc + etalvc)
     kel <- cl / vc

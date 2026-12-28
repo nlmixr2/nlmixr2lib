@@ -47,10 +47,10 @@ comments in `inst/modeldb/specificDrugs/DeCock_2012_propyleneGlycol.R`):
 |----------------------|-------------------------|-------------------------------------------------------|
 | `lcl`                | `log(0.0849)` L/h       | Abstract; Table 2 CLp = 0.085 (rounded)               |
 | `lvc`                | `log(0.967)` L          | Abstract; Table 2 Vp = 0.97 (rounded)                 |
-| `e_wtbirth_cl`       | `1.69`                  | Table 2 parameter m (CV 10.2%)                        |
-| `e_pna_cl`           | `0.201`                 | Abstract; Table 2 parameter n = 0.20 (rounded)        |
-| `e_wt_vc`            | `1.45`                  | Table 2 parameter o (CV 10.4%)                        |
-| `e_conmedpb_vc`      | `log(1.77)`             | Table 2 parameter p (CV 12.1%; 95% CI 1.35-2.19)      |
+| `cov_wtbirth_cl`       | `1.69`                  | Table 2 parameter m (CV 10.2%)                        |
+| `cov_pna_cl`           | `0.201`                 | Abstract; Table 2 parameter n = 0.20 (rounded)        |
+| `cov_wt_vc`            | `1.45`                  | Table 2 parameter o (CV 10.4%)                        |
+| `cov_conmedpb_vc`      | `log(1.77)`             | Table 2 parameter p (CV 12.1%; 95% CI 1.35-2.19)      |
 | `etalcl`             | `~ 0.12`                | Table 2 omega^2(CL) (final-model value, CV 26.3%)     |
 | `etalvc`             | `~ 0.18`                | Table 2 omega^2(V) (final-model value, CV 25.6%)      |
 | `propSd`             | `sqrt(0.036)` (~ 0.190) | Table 2 sigma^2 (proportional residual; CV 11.8%)     |

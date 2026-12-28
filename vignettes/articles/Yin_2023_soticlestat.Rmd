@@ -94,12 +94,12 @@ for the `FIX` flags.
 | `lvc` (Vc/F) | 65.5 L | Table 2, Volume of distribution of the central compartment (Vc/F), TV |
 | `lq` (Q/F at 300 mg) | 52.6 L/h | Table 2, Intercompartmental apparent clearance (Q/F), TV |
 | `lvp` (Vp/F at 300 mg) | 356 L | Table 2, Apparent volume of distribution for the peripheral compartment (Vp/F), TV |
-| `e_dose_cl` | -0.278 | Table 2, CL/F Dose effect (exponent) |
-| `e_dose_q` | -0.554 | Table 2, Q/F Dose effect (exponent) |
-| `e_dose_vp` | -0.684 | Table 2, Vp/F Dose effect (exponent) |
-| `e_wt_cl` | 0.75 (fixed) | Paper "PopPK model": `CL/F = (Dose/300)^-0.278 * (Weight/70)^0.75 * 204 L/h` |
-| `e_wt_vc` | 1 (fixed) | Paper "PopPK model": `Vc/F = 65.5 * (Weight/70)^-1 L` -- sign corrected, see Errata |
-| `e_wt_q`, `e_wt_vp` | 0.75, 1 (fixed) | Not printed by the paper -- standard allometric exponents assumed, see Errata |
+| `cov_dose_cl` | -0.278 | Table 2, CL/F Dose effect (exponent) |
+| `cov_dose_q` | -0.554 | Table 2, Q/F Dose effect (exponent) |
+| `cov_dose_vp` | -0.684 | Table 2, Vp/F Dose effect (exponent) |
+| `cov_wt_cl` | 0.75 (fixed) | Paper "PopPK model": `CL/F = (Dose/300)^-0.278 * (Weight/70)^0.75 * 204 L/h` |
+| `cov_wt_vc` | 1 (fixed) | Paper "PopPK model": `Vc/F = 65.5 * (Weight/70)^-1 L` -- sign corrected, see Errata |
+| `cov_wt_q`, `cov_wt_vp` | 0.75, 1 (fixed) | Not printed by the paper -- standard allometric exponents assumed, see Errata |
 | `etalcl` .. `etalktr` | 0.353, 0.562, 0.418, 0.616, 0.981 (SD) | Table 2 BSV rows, squared into variances -- see "BSV scale" below |
 | `etalka` | 0 (fixed) | Table 2, ka BSV "0 Fixed"; popPK `$OMEGA 5` `0 FIX` |
 | `propSd` | 0.454 | Table 2, Residual variability Proportional (%) 45.4 |
@@ -948,9 +948,9 @@ stopifnot(
 ```
 
 **2. The published nonlinearity.** `AUC` is proportional to
-`Dose / CL = Dose^(1 - e_dose_cl) / 204`, so dose-normalised AUC must rise with
+`Dose / CL = Dose^(1 - cov_dose_cl) / 204`, so dose-normalised AUC must rise with
 dose, and the slope of `log(AUC/Dose)` on `log(Dose)` must recover
-`-e_dose_cl = 0.278`. This check goes through the simulated concentrations and
+`-cov_dose_cl = 0.278`. This check goes through the simulated concentrations and
 PKNCA rather than reading the parameter back, so it genuinely tests the encoded
 exponent.
 
@@ -1016,8 +1016,8 @@ shipped model actually does.
 ```{r wt-allometry-evidence}
 # (1) Recover the CL/F weight exponent from the published Table S3 medians
 #     alone. AUCss,24 = 2 * dose * 1000 / CL, and the model writes
-#     CL = 204 * (dose/300)^-0.278 * (wt/70)^e_wt_cl, so
-#     log(CL_implied / CL_dose_only) = e_wt_cl * log(wt/70).
+#     CL = 204 * (dose/300)^-0.278 * (wt/70)^cov_wt_cl, so
+#     log(CL_implied / CL_dose_only) = cov_wt_cl * log(wt/70).
 #
 #     This is fitted as a regression through the origin rather than solved band
 #     by band. Dividing one band's y by its own log(wt/70) is ill-conditioned
@@ -1036,9 +1036,9 @@ eWtClBackSolved <- stats::coef(eWtClFit)[[1]]
 eWtClR2 <- summary(eWtClFit)$r.squared
 
 # (2) Counterfactual for the two exponents the paper never printed: re-run the
-#     same eleven Table S3 bands with e_wt_q = e_wt_vp = 0 and compare.
+#     same eleven Table S3 bands with cov_wt_q = cov_wt_vp = 0 and compare.
 pedHighNoQV <- bind_rows(Map(
-  function(d, w) simSs(d, w, extra = c(e_wt_q = 0, e_wt_vp = 0)),
+  function(d, w) simSs(d, w, extra = c(cov_wt_q = 0, cov_wt_vp = 0)),
   tableS3$dose, tableS3$wt
 )) |>
   left_join(tableS3, by = c("wt", "dose")) |>
@@ -1046,13 +1046,13 @@ pedHighNoQV <- bind_rows(Map(
 
 allometryEvidence <- tibble::tibble(
   quantity = c(
-    "e_wt_cl recovered from Table S3 (regression over 11 bands)",
+    "cov_wt_cl recovered from Table S3 (regression over 11 bands)",
     "Max |% diff| vs Table S3, as shipped",
-    "Max |% diff| vs Table S3, with e_wt_q = e_wt_vp = 0",
+    "Max |% diff| vs Table S3, with cov_wt_q = cov_wt_vp = 0",
     "Median % diff vs Table S3, as shipped",
     "Max |% diff| vs Table S2 adult reference",
     "Lowest trough EO across Table S3 bands, as shipped (%)",
-    "Lowest trough EO across Table S3 bands, with e_wt_q = e_wt_vp = 0 (%)",
+    "Lowest trough EO across Table S3 bands, with cov_wt_q = cov_wt_vp = 0 (%)",
     "Day-21 mean 24HC change at 300 mg b.i.d. (%)"
   ),
   value = c(
@@ -1084,7 +1084,7 @@ stopifnot(
 )
 ```
 
-1. **`e_wt_cl = 0.75`** is printed by the paper and shipped as printed. It is
+1. **`cov_wt_cl = 0.75`** is printed by the paper and shipped as printed. It is
    independently corroborated by the paper's own published output: regressing
    the CL implied by each of the eleven Table S3 median `AUCss,24` values on
    `log(Weight/70)` recovers an exponent of
@@ -1092,13 +1092,13 @@ stopifnot(
    (R^2 `r sprintf("%.4f", eWtClR2)`), using no simulation from this vignette
    at all.
 
-2. **`e_wt_vc` is printed as `-1` and is shipped as `+1`.** A negative
+2. **`cov_wt_vc` is printed as `-1` and is shipped as `+1`.** A negative
    allometric exponent on a volume predicts a *larger* central volume in a
    smaller subject, which is physiologically backwards and contradicts the
    paper's own paediatric simulations. The sign is treated as a typesetting
    error, per maintainer ruling.
 
-3. **`e_wt_q = 0.75` and `e_wt_vp = 1` are not printed anywhere in the paper.**
+3. **`cov_wt_q = 0.75` and `cov_wt_vp = 1` are not printed anywhere in the paper.**
    The paper refers to "weight-based allometric scaling components" (plural) but
    prints equations only for CL/F and Vc/F. The standard allometric exponents
    are assumed so that the paediatric distribution kinetics behind Figure 5 can
@@ -1117,7 +1117,7 @@ stopifnot(
 
    **However, these keys are insensitive to the two exponents in question.**
    Steady-state AUC depends only on CL, and re-running the eleven Table S3 bands
-   with `e_wt_q = e_wt_vp = 0` gives a maximum AUC deviation of
+   with `cov_wt_q = cov_wt_vp = 0` gives a maximum AUC deviation of
    `r sprintf("%.2f%%", max(abs(pedHighNoQV$pct_diff)))` against
    `r sprintf("%.2f%%", max(abs(pedHigh$pct_diff)))` as shipped -- identical to
    two decimal places -- and a barely-changed lowest trough occupancy

@@ -178,31 +178,31 @@ Abegesah_2025_durvalumab <- function() {
     # Continuous covariates are power terms normalized to the reference values
     # printed inside the CL_cont.cov equation on page 3 (alb / 39,
     # CrCL / 85.66, LDH / 247, WT / 69.4).
-    e_alb_cl <- -0.589; label("Power exponent of baseline albumin on CL (unitless)")        # Table 4: Albumin on CL = -0.589; page 3 CL_cont.cov: (alb_i / 39)^-0.589
-    e_crcl_cl <- 0.136; label("Power exponent of creatinine clearance on CL (unitless)")    # Table 4: CrCL on CL = 0.136; page 3 CL_cont.cov: (CrCL_i / 85.66)^0.136
-    e_ldh_cl <- 0.0515; label("Power exponent of baseline LDH on CL (unitless)")            # Table 4: LDH on CL = 0.0515; page 3 CL_cont.cov: (LDH_i / 247)^0.0515
-    e_wt_cl <- 0.338; label("Power exponent of body weight on CL (unitless)")               # Table 4: Body weight on CL = 0.338; page 3 CL_cont.cov: (WT_i / 69.4)^0.338
+    cov_alb_cl <- -0.589; label("Power exponent of baseline albumin on CL (unitless)")        # Table 4: Albumin on CL = -0.589; page 3 CL_cont.cov: (alb_i / 39)^-0.589
+    cov_crcl_cl <- 0.136; label("Power exponent of creatinine clearance on CL (unitless)")    # Table 4: CrCL on CL = 0.136; page 3 CL_cont.cov: (CrCL_i / 85.66)^0.136
+    cov_ldh_cl <- 0.0515; label("Power exponent of baseline LDH on CL (unitless)")            # Table 4: LDH on CL = 0.0515; page 3 CL_cont.cov: (LDH_i / 247)^0.0515
+    cov_wt_cl <- 0.338; label("Power exponent of body weight on CL (unitless)")               # Table 4: Body weight on CL = 0.338; page 3 CL_cont.cov: (WT_i / 69.4)^0.338
 
     # Categorical covariates enter CL_cat.cov (page 3) as multiplicative
     # factors of the form (1 + theta) using the signed Table 4 estimate, with
     # the reference level contributing a factor of exactly 1.
-    e_ecog_cl <- -0.0501; label("Fractional change in CL for ECOG performance status >= 1 (fraction)") # Table 4: ECOG status on CL = -0.0501; page 3 CL_cat.cov: (1 - 0.0501)_{ECOGbin=1}
-    e_sexf_cl <- -0.161; label("Fractional change in CL for female sex (fraction)")                    # Table 4: Sex on CL = -0.161; page 3 CL_cat.cov: (1 - 0.161)_{female}
-    e_chemo_cl <- -0.163; label("Fractional change in CL for durvalumab + chemotherapy (fraction)")    # Table 4: COMB1 on CL = -0.163; page 3 CL_cat.cov: (1 - 0.163)_{comb=1}
-    e_treme_cl <- -0.0929; label("Fractional change in CL for durvalumab + tremelimumab + chemotherapy (fraction)") # Table 4: COMB2 on CL = -0.0929; page 3 CL_cat.cov: (1 - 0.0929)_{comb=2}
+    cov_ecog_cl <- -0.0501; label("Fractional change in CL for ECOG performance status >= 1 (fraction)") # Table 4: ECOG status on CL = -0.0501; page 3 CL_cat.cov: (1 - 0.0501)_{ECOGbin=1}
+    cov_sexf_cl <- -0.161; label("Fractional change in CL for female sex (fraction)")                    # Table 4: Sex on CL = -0.161; page 3 CL_cat.cov: (1 - 0.161)_{female}
+    cov_chemo_cl <- -0.163; label("Fractional change in CL for durvalumab + chemotherapy (fraction)")    # Table 4: COMB1 on CL = -0.163; page 3 CL_cat.cov: (1 - 0.163)_{comb=1}
+    cov_treme_cl <- -0.0929; label("Fractional change in CL for durvalumab + tremelimumab + chemotherapy (fraction)") # Table 4: COMB2 on CL = -0.0929; page 3 CL_cat.cov: (1 - 0.0929)_{comb=2}
 
     # Tumor-type indicators. The tumtyp = 1 sign follows the page 3 equation,
     # which prints (1 - 0.0101) where Table 4 prints +0.0101; see the
     # covariateData[[TUMTP_OTHER]] note and the vignette Errata.
-    e_tumtp_other_cl <- -0.0101; label("Fractional change in CL for the residual 'other' tumor type (fraction)") # Page 3 CL_cat.cov: (1 - 0.0101)_{tumtyp=1}; Table 4 "Tumor type 1 on CL" prints +0.0101 (RSE 185%, bootstrap 95% CI [-0.0228; 0.0466])
-    e_tumtp_bladder_cl <- 0.0698; label("Fractional change in CL for bladder urothelial carcinoma (fraction)")  # Table 4: Tumor type 2 on CL = 0.0698; page 3 CL_cat.cov: (1 + 0.0698)_{tumtyp=2}; Fig. 1 "TUM TYP Bladder" +7%
-    e_tumtp_btc_cl <- 0.166; label("Fractional change in CL for biliary tract cancer (fraction)")                 # Table 4: Tumor type 3 on CL = 0.166; page 3 CL_cat.cov: (1 + 0.166)_{tumtyp=3}; Fig. 1 "TUM TYP BTC" +16.6%
+    cov_tumtp_other_cl <- -0.0101; label("Fractional change in CL for the residual 'other' tumor type (fraction)") # Page 3 CL_cat.cov: (1 - 0.0101)_{tumtyp=1}; Table 4 "Tumor type 1 on CL" prints +0.0101 (RSE 185%, bootstrap 95% CI [-0.0228; 0.0466])
+    cov_tumtp_bladder_cl <- 0.0698; label("Fractional change in CL for bladder urothelial carcinoma (fraction)")  # Table 4: Tumor type 2 on CL = 0.0698; page 3 CL_cat.cov: (1 + 0.0698)_{tumtyp=2}; Fig. 1 "TUM TYP Bladder" +7%
+    cov_tumtp_btc_cl <- 0.166; label("Fractional change in CL for biliary tract cancer (fraction)")                 # Table 4: Tumor type 3 on CL = 0.166; page 3 CL_cat.cov: (1 + 0.166)_{tumtyp=3}; Fig. 1 "TUM TYP BTC" +16.6%
 
     # ---- Covariate effects on the central volume -------------------------
     # Page 3 Vc equation: Vc,i = 3.42 * (WT_i / 69.4)^0.515 * 1_male
     #                            * (1 - 0.140)_female
-    e_wt_vc <- 0.515; label("Power exponent of body weight on Vc (unitless)")               # Table 4: Body weight on V1 = 0.515; page 3 Vc equation: (WT_i / 69.4)^0.515
-    e_sexf_vc <- -0.140; label("Fractional change in Vc for female sex (fraction)")                    # Table 4: Sex on V1 = -0.140; page 3 Vc equation: (1 - 0.140)_{female}
+    cov_wt_vc <- 0.515; label("Power exponent of body weight on Vc (unitless)")               # Table 4: Body weight on V1 = 0.515; page 3 Vc equation: (WT_i / 69.4)^0.515
+    cov_sexf_vc <- -0.140; label("Fractional change in Vc for female sex (fraction)")                    # Table 4: Sex on V1 = -0.140; page 3 Vc equation: (1 - 0.140)_{female}
 
     # ---- Between-subject variability -------------------------------------
     # Table 4 "Interindividual variability" block. The Methods state that
@@ -250,19 +250,19 @@ Abegesah_2025_durvalumab <- function() {
     comb_chemo_only <- CONMED_CHEMO * (1 - CONMED_TREMELIMUMAB)
 
     # ---- Categorical covariate multiplier on CL (page 3, CL_cat.cov) -----
-    cl_cat_cov <- (1 + e_chemo_cl)^comb_chemo_only *
-      (1 + e_treme_cl)^CONMED_TREMELIMUMAB *
-      (1 + e_ecog_cl)^ECOG_GE1 *
-      (1 + e_sexf_cl)^SEXF *
-      (1 + e_tumtp_other_cl)^TUMTP_OTHER *
-      (1 + e_tumtp_bladder_cl)^TUMTP_BLADDER *
-      (1 + e_tumtp_btc_cl)^TUMTP_BTC
+    cl_cat_cov <- (1 + cov_chemo_cl)^comb_chemo_only *
+      (1 + cov_treme_cl)^CONMED_TREMELIMUMAB *
+      (1 + cov_ecog_cl)^ECOG_GE1 *
+      (1 + cov_sexf_cl)^SEXF *
+      (1 + cov_tumtp_other_cl)^TUMTP_OTHER *
+      (1 + cov_tumtp_bladder_cl)^TUMTP_BLADDER *
+      (1 + cov_tumtp_btc_cl)^TUMTP_BTC
 
     # ---- Continuous covariate multiplier on CL (page 3, CL_cont.cov) -----
-    cl_cont_cov <- (ALB / 39)^e_alb_cl *
-      (CRCL / 85.66)^e_crcl_cl *
-      (LDH / 247)^e_ldh_cl *
-      (WT / 69.4)^e_wt_cl
+    cl_cont_cov <- (ALB / 39)^cov_alb_cl *
+      (CRCL / 85.66)^cov_crcl_cl *
+      (LDH / 247)^cov_ldh_cl *
+      (WT / 69.4)^cov_wt_cl
 
     # ---- Time-varying clearance multiplier -------------------------------
     # cl_tv_mult(0) = 0 so cl(0) = cl_base, and
@@ -275,7 +275,7 @@ Abegesah_2025_durvalumab <- function() {
     cl_base <- exp(lcl + etalcl) * cl_cat_cov * cl_cont_cov
     cl <- cl_base * exp(cl_tv_mult)
 
-    vc <- exp(lvc + etalvc) * (WT / 69.4)^e_wt_vc * (1 + e_sexf_vc)^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 69.4)^cov_wt_vc * (1 + cov_sexf_vc)^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
 

@@ -107,7 +107,7 @@ Frade_2022_benznidazole <- function() {
     # Weight effect on clearance, Results: 'inclusion of weight normalized
     # to 72.8 kg as a covariate on clearance'. No exponent is estimated or
     # printed, so the linear-proportional exponent is a structural constant.
-    e_wt_cl <- fixed(1); label("Exponent of (WT/72.8) on clearance (unitless)") # Results paragraph 2; exponent not printed, 1 assumed
+    cov_wt_cl <- fixed(1); label("Exponent of (WT/72.8) on clearance (unitless)") # Results paragraph 2; exponent not printed, 1 assumed
 
     # NPAG estimates a non-parametric support-point distribution, not an
     # omega. The Table 2 CV% column is carried as a log-normal
@@ -125,7 +125,7 @@ Frade_2022_benznidazole <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 72.8)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 72.8)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

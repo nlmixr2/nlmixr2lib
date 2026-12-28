@@ -86,12 +86,12 @@ NONMEM code the authors published as Supplementary Method 2.
 | `lvp` (V3/F) | 989.7 L | Table 1 |
 | `lq` (Q) | 137.4 L/h | Table 1 |
 | `lka` (Ka) | 0.48 1/h | Table 1 |
-| `e_wt_vp`, reference 59.25 kg | 0.93 | Table 1 ('BWT effect on V2/F'); on V3 per the Results text and the control stream `V3 = ... * (WTKG/59.25)**THETA(10)` |
+| `cov_wt_vp`, reference 59.25 kg | 0.93 | Table 1 ('BWT effect on V2/F'); on V3 per the Results text and the control stream `V3 = ... * (WTKG/59.25)**THETA(10)` |
 | `lf13c` (FC13) | 0.22 | Table 1 |
 | `lkge` (K45) | 0.39 1/h | Table 1 |
 | `lk13c` (K56 = Kout) | 0.78 1/h | Table 1; `K56 = K60` in the control stream |
 | `lslp_kge` (SLP) | 0.0009 1/h per pg/mL | Table 1; concentration unit pg/mL from Figure 3 axes and the 30 pg/mL LLOQ |
-| `e_t10_slp`, reference 30 min | 3.57 | Table 1; control stream `(HT10/30)**THETA(11)` |
+| `cov_t10_slp`, reference 30 min | 3.57 | Table 1; control stream `(HT10/30)**THETA(11)` |
 | IIV CL, V2, V3, Q, Ka, FC13, K56, SLP | 39.1, 19.4, 32.4, 29.4, 5.0, 10.3, 22.8, 110.5 % | Table 1 |
 | IOV CL, V2, Ka (2 occasions) | 28.7, 44.8, 50.9 % | Table 1; control stream `$OMEGA BLOCK(3)` + `BLOCK(3) SAME` |
 | `propSd` / `addSd` (Cc) | 0.177 / 0.001 FIX pg/mL | Table 1; control stream `W1`, THETA(14) |

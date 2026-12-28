@@ -61,8 +61,8 @@ place for review.
 | `lvp` (V2)   | 6.857 L    | Table 3, row "V2 (L)" (%RSE 13.82); repeated in Results / Conclusions summary equation |
 | `lcl` (CL1)  | 3.263 L/h  | Table 3, row "CL1 (L/h)" (%RSE 4.198); repeated in Results / Conclusions summary equation |
 | `lq` (CL2)   | 2.859 L/h  | Table 3, row "CL2 (L/h)" (%RSE 13.93); repeated in Results / Conclusions summary equation |
-| `e_wt_vc`    | 0.911      | Table 3, row "BW on V1" (%RSE 16.51) |
-| `e_crcl_cl`  | 0.752      | Table 3, row "CLcr on CL1" (%RSE 16.55) |
+| `cov_wt_vc`    | 0.911      | Table 3, row "BW on V1" (%RSE 16.51) |
+| `cov_crcl_cl`  | 0.752      | Table 3, row "CLcr on CL1" (%RSE 16.55) |
 | Reference WT | 61.4 kg    | Table 1 median body weight; the normalizing constant in the Results summary equation `V1 = 12.77 x (BW/61.4)^0.911` |
 | Reference CRCL | 61.0 mL/min | Table 1 median creatinine clearance; the normalizing constant in `CL1 = 3.263 x [CLcr/61.0]^0.752` |
 | `etalvc`, `etalvp`, `etalcl`, `etalq` | `fixed(0)` | Methods, Base model: exponential IIV declared (`P_i = TV(P) x exp(eta_i)`); no omega value reported anywhere in the paper |
@@ -121,8 +121,8 @@ reading of the summary equation's "CLcr (L/h)" annotation would not.
 ```{r worked-example}
 ini_val <- function(nm) ui$iniDf$est[ui$iniDf$name == nm]
 
-cl_worked <- exp(ini_val("lcl")) * (60.0 / 61.0)^ini_val("e_crcl_cl")
-vc_worked <- exp(ini_val("lvc")) * (61.4 / 61.4)^ini_val("e_wt_vc")
+cl_worked <- exp(ini_val("lcl")) * (60.0 / 61.0)^ini_val("cov_crcl_cl")
+vc_worked <- exp(ini_val("lvc")) * (61.4 / 61.4)^ini_val("cov_wt_vc")
 
 worked <- tibble::tibble(
   Quantity   = c("CL1 (L/h)", "CL1 (mL/min)", "V1 (L)"),
@@ -227,8 +227,8 @@ stopifnot(dplyr::n_distinct(sim$id) == n_subj)
 chk <- sim |>
   distinct(id, WT, CRCL, cl, vc) |>
   mutate(
-    cl_expected = exp(ini_val("lcl")) * (CRCL / 61.0)^ini_val("e_crcl_cl"),
-    vc_expected = exp(ini_val("lvc")) * (WT   / 61.4)^ini_val("e_wt_vc")
+    cl_expected = exp(ini_val("lcl")) * (CRCL / 61.0)^ini_val("cov_crcl_cl"),
+    vc_expected = exp(ini_val("lvc")) * (WT   / 61.4)^ini_val("cov_wt_vc")
   )
 stopifnot(
   nrow(chk) == n_subj,
@@ -555,12 +555,12 @@ cov_grid <- bind_rows(
     Covariate = "Body weight on V1",
     x         = seq(38, 98, length.out = 100)
   ) |>
-    mutate(y = exp(ini_val("lvc")) * (x / 61.4)^ini_val("e_wt_vc")),
+    mutate(y = exp(ini_val("lvc")) * (x / 61.4)^ini_val("cov_wt_vc")),
   tibble::tibble(
     Covariate = "Creatinine clearance on CL1",
     x         = seq(21.8, 147.5, length.out = 100)
   ) |>
-    mutate(y = exp(ini_val("lcl")) * (x / 61.0)^ini_val("e_crcl_cl"))
+    mutate(y = exp(ini_val("lcl")) * (x / 61.0)^ini_val("cov_crcl_cl"))
 )
 
 ggplot(cov_grid, aes(x = x, y = y)) +
@@ -586,7 +586,7 @@ extremes <- tibble::tibble(
   CRCL     = c(21.8, 61.0, 147.5)
 ) |>
   mutate(
-    `CL1 (L/h)` = exp(ini_val("lcl")) * (CRCL / 61.0)^ini_val("e_crcl_cl"),
+    `CL1 (L/h)` = exp(ini_val("lcl")) * (CRCL / 61.0)^ini_val("cov_crcl_cl"),
     `Ratio to median` = `CL1 (L/h)` / exp(ini_val("lcl"))
   )
 knitr::kable(extremes, digits = 3)

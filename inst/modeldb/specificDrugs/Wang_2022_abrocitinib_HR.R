@@ -68,7 +68,7 @@ Wang_2022_abrocitinib_HR <- function() {
       source_name = "TRT"
     ),
     HR = list(
-      description = "Subject's pre-dose baseline heart rate for the treatment period (HR_ij0). Time-fixed within a period. Enters the intercept as the centered term e_hr_bl_e0 * (HR - 54.4); set HR = 54.4 bpm for the typical subject.",
+      description = "Subject's pre-dose baseline heart rate for the treatment period (HR_ij0). Time-fixed within a period. Enters the intercept as the centered term cov_hr_bl_e0 * (HR - 54.4); set HR = 54.4 bpm for the typical subject.",
       units = "beats/min",
       type = "continuous",
       reference_category = NULL,
@@ -134,40 +134,40 @@ Wang_2022_abrocitinib_HR <- function() {
     label("Concentration-DeltaHR slope theta1 (beats/min/(ng/mL))")
     # Table 2 'theta1: slope (bpm/[ng/mL])' = 0.0031 (90% CI 0.0024, 0.0038)
 
-    e_on_treatment_e0 <- -0.1979
+    cov_on_treatment_e0 <- -0.1979
     label("Treatment-specific intercept theta2 for the abrocitinib period (beats/min)")
     # Table 2 'theta2: treatment-specific intercept (bpm)' = -0.1979 (90% CI -0.7999, 0.4041)
 
-    e_hr_bl_e0 <- -0.1544
+    cov_hr_bl_e0 <- -0.1544
     label("Effect of centered baseline HR on the intercept, theta3 (beats/min/(beats/min))")
     # Table 2 'theta3: baseline effect' = -0.1544 (90% CI -0.2126, -0.0963)
 
     # Nominal-time intercept shifts theta_k against the 0.25 h reference.
-    e_ntime0p5_e0 <- 0.0797
+    cov_ntime0p5_e0 <- 0.0797
     label("Effect of the 0.5 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta4: time effect (0.5 h) (bpm)' = 0.0797 (90% CI -0.8296, 0.9891)
 
-    e_ntime1_e0 <- -0.299
+    cov_ntime1_e0 <- -0.299
     label("Effect of the 1 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta5: time effect (1 h) (bpm)' = -0.299 (90% CI -1.222, 0.6243)
 
-    e_ntime2_e0 <- -0.7794
+    cov_ntime2_e0 <- -0.7794
     label("Effect of the 2 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta6: time effect (2 h) (bpm)' = -0.7794 (90% CI -1.724, 0.1652)
 
-    e_ntime3_e0 <- -0.5218
+    cov_ntime3_e0 <- -0.5218
     label("Effect of the 3 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta7: time effect (3 h) (bpm)' = -0.5218 (90% CI -1.500, 0.4569)
 
-    e_ntime6_e0 <- 5.689
+    cov_ntime6_e0 <- 5.689
     label("Effect of the 6 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta8: time effect (6 h) (bpm)' = 5.689 (90% CI 4.774, 6.605)
 
-    e_ntime12_e0 <- 4.274
+    cov_ntime12_e0 <- 4.274
     label("Effect of the 12 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta9: time effect (12 h) (bpm)' = 4.274 (90% CI 3.377, 5.172)
 
-    e_ntime24_e0 <- 3.111
+    cov_ntime24_e0 <- 3.111
     label("Effect of the 24 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta10: time effect (24 h) (bpm)' = 3.111 (90% CI 2.213, 4.009)
 
@@ -198,9 +198,9 @@ Wang_2022_abrocitinib_HR <- function() {
     nt12 <- (NTIME >= 9) * (NTIME < 18)
     nt24 <- (NTIME >= 18)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 +
-      e_ntime3_e0 * nt3 + e_ntime6_e0 * nt6 + e_ntime12_e0 * nt12 +
-      e_ntime24_e0 * nt24
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 +
+      cov_ntime3_e0 * nt3 + cov_ntime6_e0 * nt6 + cov_ntime12_e0 * nt12 +
+      cov_ntime24_e0 * nt24
 
     # Baseline HR centered on the overall mean baseline; 54.4 bpm is the
     # midpoint of the reported 54.1-54.7 bpm group-mean range.
@@ -208,8 +208,8 @@ Wang_2022_abrocitinib_HR <- function() {
     hr_bl_centered <- HR - hr_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_hr_bl_e0 * hr_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_hr_bl_e0 * hr_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

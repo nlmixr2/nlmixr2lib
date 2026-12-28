@@ -101,8 +101,8 @@ Song_2013_amlodipine <- function() {
     # Covariate effects, power functions of the median-normalized value
     # (Song 2013 Equation 6).
     # ------------------------------------------------------------------
-    e_age_cl <- -0.349 ; label("Power exponent for age on CL/F (unitless)")                    # Table S4 CLAGE = -0.349 (SE 7.2% CV); main-text Eq. 9 exponent
-    e_wt_vc  <-  0.285 ; label("Power exponent for body weight on Vc/F (unitless)")            # Table S4 Vc,WTKG = 0.285 (SE 18% CV)
+    cov_age_cl <- -0.349 ; label("Power exponent for age on CL/F (unitless)")                    # Table S4 CLAGE = -0.349 (SE 7.2% CV); main-text Eq. 9 exponent
+    cov_wt_vc  <-  0.285 ; label("Power exponent for body weight on Vc/F (unitless)")            # Table S4 Vc,WTKG = 0.285 (SE 18% CV)
 
     # ------------------------------------------------------------------
     # IIV. Table S4 reports inter-subject variability as an "approximate
@@ -137,8 +137,8 @@ Song_2013_amlodipine <- function() {
 
     # ---- Individual parameters ----------------------------------------
     # Song 2013 Eq. 9: (CL/F)_i = 23.4 * (Age_i / 50.9)^-0.349.
-    cl <- exp(lcl + etalcl) * (AGE / ref_age)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / ref_age)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
     ka <- exp(lka + etalka)

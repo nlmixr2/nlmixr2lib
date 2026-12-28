@@ -345,7 +345,7 @@ cohort-median WT of 62 kg. Larger WT or extreme percentiles will shift these.
   Table 4). The canonical `DIS_HEALTHY` register
   (`inst/references/covariate-columns.md`) uses `0 = patient` as the
   reference, so the model file shifts `lcl` to the IVF-ET (patient) typical
-  37 L/h and the `e_dis_healthy_cl` coefficient `-log(0.649) = +0.4325`
+  37 L/h and the `cov_dis_healthy_cl` coefficient `-log(0.649) = +0.4325`
   restores the PM-typical 57 L/h at `DIS_HEALTHY = 1`. The mapping is
   mathematically identical to the paper's encoding.
 - **Covariate form on V/F is linear-additive on the natural scale.** Goggin

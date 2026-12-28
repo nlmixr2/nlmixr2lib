@@ -63,7 +63,7 @@ Maleki_2024_brepocitinib <- function() {
         "The source column is a male indicator (Maleki 2024 Table 3 footnote f:",
         "'SEX is 1 for male population'), so SEXF = 1 - SEX. Females are the",
         "paper's reference category -- the typical Vc/F of 88.52 L is a female",
-        "value -- so the effect is applied as exp(e_sexf_vc * (1 - SEXF)) to",
+        "value -- so the effect is applied as exp(cov_sexf_vc * (1 - SEXF)) to",
         "preserve the published female reference and the published positive",
         "coefficient. Reported as 13% higher Vc/F in males. Note that the paper's",
         "reference category was 'selected alphabetically' (Discussion), not by",
@@ -241,13 +241,13 @@ Maleki_2024_brepocitinib <- function() {
     # ==================================================================
     # Covariate effects
     # ==================================================================
-    e_wt_cl_q          <- fixed(0.75)  ; label("Allometric body-weight exponent shared by CL/F and Q/F (unitless)")   # Table 3 row 'Effect of BWT on CL/F and Q/F' = 0.75, marked Fixed
-    e_wt_vc_vp         <- fixed(1)     ; label("Allometric body-weight exponent shared by Vc/F and Vp/F (unitless)")  # Table 3 row 'Effect of BWT on Vc/F and Vp/F' = 1, marked Fixed
-    e_ast_cl           <- -0.17        ; label("Power exponent of baseline AST on CL/F, referenced to 22 U/L (unitless)") # Table 3 footnote e: (BAST / 22)^-0.17
-    e_race_asian_cl    <- -0.11        ; label("Log-scale effect of Asian race on CL/F (unitless)")                   # Table 3 footnote e: exp(-0.11 * RACE); Discussion reports ~10% slower clearance, exp(-0.11) = 0.896
-    e_sexf_vc          <- 0.12         ; label("Log-scale effect of male sex on Vc/F, applied on (1 - SEXF) (unitless)") # Table 3 footnote f: exp(0.12 * SEX) with SEX = 1 for males; Discussion reports 13% higher Vc/F, exp(0.12) = 1.128
-    e_dis_uc_ka        <- -1.16        ; label("Additive shift of ulcerative colitis on Ka (1/h)")                    # Table 3 row 'Effect of UC patients on Ka' = 1.16 with bootstrap 95% CI (-1.58, -0.68); sign taken from the CI. Footnote d's -0.61 is outside that CI and is not used
-    e_dose_high_fdepot <- 0.3          ; label("Fractional increase in relative bioavailability above 100 mg/day (unitless)") # Table 3 footnote c: F = 1 * (1 + 0.3 * D100); Discussion reports 30% higher bioavailability
+    cov_wt_cl_q          <- fixed(0.75)  ; label("Allometric body-weight exponent shared by CL/F and Q/F (unitless)")   # Table 3 row 'Effect of BWT on CL/F and Q/F' = 0.75, marked Fixed
+    cov_wt_vc_vp         <- fixed(1)     ; label("Allometric body-weight exponent shared by Vc/F and Vp/F (unitless)")  # Table 3 row 'Effect of BWT on Vc/F and Vp/F' = 1, marked Fixed
+    cov_ast_cl           <- -0.17        ; label("Power exponent of baseline AST on CL/F, referenced to 22 U/L (unitless)") # Table 3 footnote e: (BAST / 22)^-0.17
+    cov_race_asian_cl    <- -0.11        ; label("Log-scale effect of Asian race on CL/F (unitless)")                   # Table 3 footnote e: exp(-0.11 * RACE); Discussion reports ~10% slower clearance, exp(-0.11) = 0.896
+    cov_sexf_vc          <- 0.12         ; label("Log-scale effect of male sex on Vc/F, applied on (1 - SEXF) (unitless)") # Table 3 footnote f: exp(0.12 * SEX) with SEX = 1 for males; Discussion reports 13% higher Vc/F, exp(0.12) = 1.128
+    cov_dis_uc_ka        <- -1.16        ; label("Additive shift of ulcerative colitis on Ka (1/h)")                    # Table 3 row 'Effect of UC patients on Ka' = 1.16 with bootstrap 95% CI (-1.58, -0.68); sign taken from the CI. Footnote d's -0.61 is outside that CI and is not used
+    cov_dose_high_fdepot <- 0.3          ; label("Fractional increase in relative bioavailability above 100 mg/day (unitless)") # Table 3 footnote c: F = 1 * (1 + 0.3 * D100); Discussion reports 30% higher bioavailability
 
     # ==================================================================
     # Interindividual variability
@@ -263,7 +263,7 @@ Maleki_2024_brepocitinib <- function() {
     # distribution.
     #
     # The omegas below are the healthy-participant values; patients carry a
-    # multiplicative uplift on the eta magnitude (see e_dis_healthy_eta*).
+    # multiplicative uplift on the eta magnitude (see cov_dis_healthy_eta*).
     # ==================================================================
     etalcl + etalvc ~ c(
       # var(etalcl)                              # Table 3 row 'omega2 CL/F (SD)' = 0.42
@@ -276,8 +276,8 @@ Maleki_2024_brepocitinib <- function() {
 
     boxcox_cl             <- 0.26 ; label("Box-Cox shape parameter of the CL/F random effect (unitless)")   # Table 3 row 'Box-Cox transformation shape parameter on omega2 CL/F' = 0.26
     boxcox_vc             <- 5.86 ; label("Box-Cox shape parameter of the Vc/F random effect (unitless)")   # Table 3 row 'Box-Cox transformation shape parameter on omega2 Vc/F' = 5.86
-    e_dis_healthy_etalcl  <- 0.44 ; label("Fractional uplift of the CL/F IIV magnitude in patients (unitless)") # Table 3 row 'Effect of patients on omega2 CL/F' = 0.44; applied as (1 + 0.44) on (1 - DIS_HEALTHY)
-    e_dis_healthy_etalvc  <- 0.29 ; label("Fractional uplift of the Vc/F IIV magnitude in patients (unitless)") # Table 3 row 'Effect of patients on omega2 Vc/F' = 0.29; applied as (1 + 0.29) on (1 - DIS_HEALTHY)
+    cov_dis_healthy_etalcl  <- 0.44 ; label("Fractional uplift of the CL/F IIV magnitude in patients (unitless)") # Table 3 row 'Effect of patients on omega2 CL/F' = 0.44; applied as (1 + 0.44) on (1 - DIS_HEALTHY)
+    cov_dis_healthy_etalvc  <- 0.29 ; label("Fractional uplift of the Vc/F IIV magnitude in patients (unitless)") # Table 3 row 'Effect of patients on omega2 Vc/F' = 0.29; applied as (1 + 0.29) on (1 - DIS_HEALTHY)
 
     # ==================================================================
     # Residual unexplained variability
@@ -298,8 +298,8 @@ Maleki_2024_brepocitinib <- function() {
   model({
     # ---- 1. Covariate-derived multipliers ----
     # Allometry referenced to 70 kg, exponents fixed by the source.
-    allomCl <- (WT / 70.0)^e_wt_cl_q
-    allomVc <- (WT / 70.0)^e_wt_vc_vp
+    allomCl <- (WT / 70.0)^cov_wt_cl_q
+    allomVc <- (WT / 70.0)^cov_wt_vc_vp
 
     # ---- 2. Box-Cox transformed random effects ----
     # The eta magnitude itself carries the health-status covariate: Ka and
@@ -309,8 +309,8 @@ Maleki_2024_brepocitinib <- function() {
     # tabulated omegas are the healthy-participant values, so the uplift is
     # applied on the patient indicator (1 - DIS_HEALTHY). Scaling a
     # mean-zero normal deviate multiplies its SD by the same factor.
-    etalclScaled <- etalcl * (1.0 + e_dis_healthy_etalcl * (1.0 - DIS_HEALTHY))
-    etalvcScaled <- etalvc * (1.0 + e_dis_healthy_etalvc * (1.0 - DIS_HEALTHY))
+    etalclScaled <- etalcl * (1.0 + cov_dis_healthy_etalcl * (1.0 - DIS_HEALTHY))
+    etalvcScaled <- etalvc * (1.0 + cov_dis_healthy_etalvc * (1.0 - DIS_HEALTHY))
 
     # Petersson 2009 Box-Cox transformation of the random effect.
     etalclBc <- (exp(boxcox_cl * etalclScaled) - 1.0) / boxcox_cl
@@ -318,11 +318,11 @@ Maleki_2024_brepocitinib <- function() {
 
     # ---- 3. Individual parameters ----
     cl <- exp(lcl) * allomCl *
-      (AST / 22.0)^e_ast_cl *
-      exp(e_race_asian_cl * RACE_ASIAN) *
+      (AST / 22.0)^cov_ast_cl *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
       exp(etalclBc)
     vc <- exp(lvc) * allomVc *
-      exp(e_sexf_vc * (1.0 - SEXF)) *
+      exp(cov_sexf_vc * (1.0 - SEXF)) *
       exp(etalvcBc)
     q  <- exp(lq)  * allomCl
     vp <- exp(lvp) * allomVc
@@ -330,10 +330,10 @@ Maleki_2024_brepocitinib <- function() {
     # Ka carries an ADDITIVE ulcerative-colitis shift, matching the paper's
     # covariate form for normally distributed parameters and the sign of the
     # bootstrap CI on that row.
-    ka <- exp(lka) + e_dis_uc_ka * DIS_UC
+    ka <- exp(lka) + cov_dis_uc_ka * DIS_UC
 
     # Relative bioavailability and the tablet-only absorption lag.
-    fdepot <- exp(lfdepot) * (1.0 + e_dose_high_fdepot * DOSE_HIGH)
+    fdepot <- exp(lfdepot) * (1.0 + cov_dose_high_fdepot * DOSE_HIGH)
     tlag   <- exp(ltlag) * FORM_TABLET
 
     # ---- 4. Micro-constants ----

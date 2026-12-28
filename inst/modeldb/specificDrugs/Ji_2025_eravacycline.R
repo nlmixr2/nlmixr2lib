@@ -15,7 +15,11 @@ Ji_2025_eravacycline <- function() {
     "Ji X-w, Mak WY, Xue F, Yang W-y, Kuan IH-S, Xiang X-q, Li Y, Zhu X.",
     "Population pharmacokinetics and pulmonary modeling of eravacycline and the determination of",
     "microbiological breakpoint and cutoff of PK/PD. Antimicrob Agents Chemother. 2025;69(3):e01065-24.",
-    "doi:10.1128/aac.01065-24",
+    "doi:10.1128/aac.01065-24.",
+    "Also presented as Ji X, Mak W, Xiang X, Li Y, Zhu X. Population",
+    "pharmacokinetics and pharmacodynamics of eravacycline against pulmonary",
+    "infections. PAGE 31 (2023) Abstr 10320",
+    "[www.page-meeting.org/?abstract=10320].",
     sep = " "
   )
   vignette <- "Ji_2025_eravacycline"
@@ -137,7 +141,7 @@ Ji_2025_eravacycline <- function() {
     lvp2 <- log(122); label("Second peripheral volume of distribution (L)")       # Table 1: Vp2 = 122 L (RSE 15%; bootstrap 121, 109.9-134.9)
 
     # ELF:plasma unbound concentration ratio, Ratio = Cfree,ELF / Cfree,central
-    lfelf <- log(8.26); label("ELF:plasma unbound concentration ratio (unitless)")  # Table 1: Ratio = 8.26 (RSE 12%; bootstrap 8.3, 6.8-9.8); supplement eq. 12
+    lkpu_elf <- log(8.26); label("ELF:plasma unbound concentration ratio (unitless)")  # Table 1: Ratio = 8.26 (RSE 12%; bootstrap 8.3, 6.8-9.8); supplement eq. 12
 
     # Nonlinear plasma protein binding, Cu = 0.141 * Ctot^0.873 with Ctot and Cu
     # in mg/L, carried from published binding data (supplement refs 1-2) and
@@ -146,12 +150,12 @@ Ji_2025_eravacycline <- function() {
     fupow <- fixed(0.873); label("Power exponent of total concentration in the unbound-concentration relationship (unitless)")  # Supplement eq. 1 and 9: exponent 0.873
 
     # Allometric exponents (Table 1 footnote a; fixed, no uncertainty reported)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")    # Table 1 footnote a: CL = 16.3 x (WT/81.4)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)")       # Table 1 footnote a: Vc = 3.88 x (WT/81.4)
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q1 (unitless)")     # Table 1 footnote a: Q1 = 33.9 x (WT/81.4)^0.75
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp1 (unitless)")      # Table 1 footnote a: Vp1 = 39 x (WT/81.4)
-    e_wt_q2 <- fixed(0.75); label("Allometric exponent of WT on Q2 (unitless)")    # Table 1 footnote a: Q2 = 23.5 x (WT/81.4)^0.75
-    e_wt_vp2 <- fixed(1); label("Allometric exponent of WT on Vp2 (unitless)")     # Table 1 footnote a: Vp2 = 122 x (WT/81.4)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")    # Table 1 footnote a: CL = 16.3 x (WT/81.4)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)")       # Table 1 footnote a: Vc = 3.88 x (WT/81.4)
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q1 (unitless)")     # Table 1 footnote a: Q1 = 33.9 x (WT/81.4)^0.75
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp1 (unitless)")      # Table 1 footnote a: Vp1 = 39 x (WT/81.4)
+    cov_wt_q2 <- fixed(0.75); label("Allometric exponent of WT on Q2 (unitless)")    # Table 1 footnote a: Q2 = 23.5 x (WT/81.4)^0.75
+    cov_wt_vp2 <- fixed(1); label("Allometric exponent of WT on Vp2 (unitless)")     # Table 1 footnote a: Vp2 = 122 x (WT/81.4)
 
     # IIV - exponential (supplement eq. 13). Table 1 prints bare percentages,
     # read as lognormal CVs: omega^2 = log(1 + CV^2).
@@ -169,13 +173,13 @@ Ji_2025_eravacycline <- function() {
     # Reference weight: cohort median (Table 5), the normaliser of Table 1 footnote a
     wt_ref <- 81.4
 
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    q <- exp(lq) * (WT / wt_ref)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vp
-    q2 <- exp(lq2) * (WT / wt_ref)^e_wt_q2
-    vp2 <- exp(lvp2) * (WT / wt_ref)^e_wt_vp2
-    felf <- exp(lfelf)
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / wt_ref)^cov_wt_vp
+    q2 <- exp(lq2) * (WT / wt_ref)^cov_wt_q2
+    vp2 <- exp(lvp2) * (WT / wt_ref)^cov_wt_vp2
+    kpu_elf <- exp(lkpu_elf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -201,7 +205,7 @@ Ji_2025_eravacycline <- function() {
     # Unbound ELF concentration, supplement eq. 12. Observed ELF concentrations
     # are urea-corrected BAL concentrations, taken as unbound (supplement
     # 'ELF concentration determined from BAL').
-    Celf <- felf * Cu
+    Celf <- kpu_elf * Cu
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

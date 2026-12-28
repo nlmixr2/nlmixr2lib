@@ -84,8 +84,8 @@ Yuen_1995_ganciclovir <- function() {
         "0.76 for transplant patients'. The clearance equation applies the factor",
         "as (1 - T), so a transplant recipient's renal-elimination term is reduced",
         "by 76% relative to a non-transplant patient with the same weight and",
-        "creatinine clearance. Encoded here as (1 - e_tx_any_cl * TX_ANY) with",
-        "e_tx_any_cl = 0.76, so TX_ANY = 0 recovers the reference value.",
+        "creatinine clearance. Encoded here as (1 - cov_tx_any_cl * TX_ANY) with",
+        "cov_tx_any_cl = 0.76, so TX_ANY = 0 recovers the reference value.",
         "This is a transplant-vs-non-transplant contrast and therefore NOT",
         "expressible with the organ-specific TX_LIVER / TX_HEART / TX_LUNG",
         "canonicals, which partition within a transplant cohort. Yuen 1995's",
@@ -109,8 +109,8 @@ Yuen_1995_ganciclovir <- function() {
         "factor as (1 - CMV), so a retinitis patient's renal-elimination term is",
         "reduced by 41% relative to an asymptomatic urine-shedding patient with the",
         "same weight and creatinine clearance. Encoded here as",
-        "(1 - e_dis_cmv_retinitis_cl * DIS_CMV_RETINITIS) with",
-        "e_dis_cmv_retinitis_cl = 0.41, so DIS_CMV_RETINITIS = 0 recovers the",
+        "(1 - cov_dis_cmv_retinitis_cl * DIS_CMV_RETINITIS) with",
+        "cov_dis_cmv_retinitis_cl = 0.41, so DIS_CMV_RETINITIS = 0 recovers the",
         "reference value. This is a WITHIN-CMV-positive disease-presentation",
         "contrast and therefore orthogonal to DIS_CMV, which encodes",
         "transplant-recipient-with-CMV versus a non-CMV reference: every subject in",
@@ -161,7 +161,7 @@ Yuen_1995_ganciclovir <- function() {
   ini({
     # Structural PK -- Yang 2023 Table 3, Yuen et al. (1995) row. Clearance is
     # additive-linear with a non-zero intercept, so the exponentiated intercept
-    # below is the covariate-free component and e_wt_crcl_cl is an additive slope
+    # below is the covariate-free component and cov_wt_crcl_cl is an additive slope
     # (not a power exponent); the Zhou_1996_ganciclovir.R /
     # Georges_2009_ceftazidime.R pattern. Both volumes are per-kilogram
     # coefficients, so the reference subject for lvc / lvp is WT = 1 kg. Clearances
@@ -175,15 +175,15 @@ Yuen_1995_ganciclovir <- function() {
     # PRODUCT of body weight and creatinine clearance, so weight and CLcr are not
     # separable effects here. The volume coefficients above already carry their
     # weight dependence, so they need no separate exponent parameter.
-    e_wt_crcl_cl <- 0.168; label("Additive slope of WT x CLcr/100 on CL (L/h/kg/(100 mL/min))")  # Yang 2023 Table 3 (Yuen 1995): + 0.168 * BW * CLcr/100
+    cov_wt_crcl_cl <- 0.168; label("Additive slope of WT x CLcr/100 on CL (L/h/kg/(100 mL/min))")  # Yang 2023 Table 3 (Yuen 1995): + 0.168 * BW * CLcr/100
 
     # Both group effects are FRACTIONAL REDUCTIONS applied as (1 - factor), per
     # the Yang 2023 Table 3 footnotes: T = 0 for non-transplant patients and 0.76
     # for transplant patients; CMV = 0 for CMV-shedding patients and 0.41 for
     # patients with CMV retinitis. The reference subject is therefore a
     # non-transplant patient with asymptomatic CMV urine shedding.
-    e_tx_any_cl            <- 0.76; label("Fractional reduction of the renal CL term in transplant recipients; non-transplant reference (unitless)")     # Yang 2023 Table 3 footnote (Yuen 1995): T = 0.76 for transplant patients, applied as (1-T)
-    e_dis_cmv_retinitis_cl <- 0.41; label("Fractional reduction of the renal CL term in CMV-retinitis patients; CMV-shedding reference (unitless)")      # Yang 2023 Table 3 footnote (Yuen 1995): CMV = 0.41 for CMV retinitis, applied as (1-CMV)
+    cov_tx_any_cl            <- 0.76; label("Fractional reduction of the renal CL term in transplant recipients; non-transplant reference (unitless)")     # Yang 2023 Table 3 footnote (Yuen 1995): T = 0.76 for transplant patients, applied as (1-T)
+    cov_dis_cmv_retinitis_cl <- 0.41; label("Fractional reduction of the renal CL term in CMV-retinitis patients; CMV-shedding reference (unitless)")      # Yang 2023 Table 3 footnote (Yuen 1995): CMV = 0.41 for CMV retinitis, applied as (1-CMV)
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q and Vp carry no BSV in the source table.
@@ -203,9 +203,9 @@ Yuen_1995_ganciclovir <- function() {
     # additive-intercept clearance).
     cl <- (
       exp(lcl) +
-        e_wt_crcl_cl * WT * CRCL / 100 *
-        (1 - e_tx_any_cl * TX_ANY) *
-        (1 - e_dis_cmv_retinitis_cl * DIS_CMV_RETINITIS)
+        cov_wt_crcl_cl * WT * CRCL / 100 *
+        (1 - cov_tx_any_cl * TX_ANY) *
+        (1 - cov_dis_cmv_retinitis_cl * DIS_CMV_RETINITIS)
     ) * exp(etalcl)
     vc <- exp(lvc) * WT * exp(etalvc)
     vp <- exp(lvp) * WT

@@ -84,7 +84,7 @@ table below collects the same provenance for review.
 | `lka2` (ER absorption) | log(0.16) 1/h | Teuscher 2015 Table 1 |
 | `logitf1` (IR dose fraction) | qlogis(0.65) | Teuscher 2015 Table 1 |
 | `ltlag` (ER absorption lag) | log(5.75) h | Teuscher 2015 Table 1 |
-| `e_wt_cl` (body weight exponent on CL) | 1.53 | Teuscher 2015 Table 1, Eq 4 |
+| `cov_wt_cl` (body weight exponent on CL) | 1.53 | Teuscher 2015 Table 1, Eq 4 |
 | IIV variance on CL (`etalcl`) | 0.057 (shrinkage 18%) | Teuscher 2015 Table 1 |
 | IIV variance on V (`etalvc`) | 0.096 (shrinkage 29%) | Teuscher 2015 Table 1 |
 | Proportional residual error (`propSd`) | 1.94 | Teuscher 2015 Table 1 |

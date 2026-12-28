@@ -121,22 +121,22 @@ Weatherley_2018_fosdagrocorat <- function() {
     # METABOLITE-1 COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent for body weight on Metabolite-1 CL (unitless)")  # Weatherley 2018 Results page 58: 'fixed standard allometric scaling ... power 0.75 for CL and Q'
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent for body weight on Metabolite-1 V2 (unitless)")  # Weatherley 2018 Results page 58: 'fixed standard allometric scaling ... power 1.0 for V2 and V4'
 
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent for body weight on Metabolite-1 Q (unitless)")  # Weatherley 2018 Results page 58
 
-    e_wt_vp <- fixed(1.00)
+    cov_wt_vp <- fixed(1.00)
     label("Allometric exponent for body weight on Metabolite-1 V4 (unitless)")  # Weatherley 2018 Results page 58
 
-    e_sexf_cl <- -0.268
+    cov_sexf_cl <- -0.268
     label("Linear coefficient for female-vs-male on Metabolite-1 CL; 26.8% change (unitless)")  # Weatherley 2018 Table 2: -32.9 / -26.8 / -31.2 / -26.8% across the four data subsets; final 'Without BLQ or taper' column uses -26.8
 
-    e_age_cl <- -0.00633
+    cov_age_cl <- -0.00633
     label("Additive change in Metabolite-1 CL per year above the reference age of 40 (L/h/year)")  # Weatherley 2018 Table 2: -0.00627 / -0.00589 / -0.00675 / -0.00633 across subsets; final column = -0.00633
 
     # ------------------------------------------------------------------
@@ -184,10 +184,10 @@ Weatherley_2018_fosdagrocorat <- function() {
     # METABOLITE-2 COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_wt_cl_noxide <- 0.450
+    cov_wt_cl_noxide <- 0.450
     label("Estimated power exponent for body weight on Metabolite-2 CLm (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': BWT power on CLm = 0.450; Results page 59 explicitly notes 'standard allometric scaling was not utilized for Metabolite-2'
 
-    e_sexf_cl_noxide <- -0.341
+    cov_sexf_cl_noxide <- -0.341
     label("Linear coefficient for female-vs-male on Metabolite-2 CLm; 34.1% change (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': -34.1%
 
     # ------------------------------------------------------------------
@@ -227,16 +227,16 @@ Weatherley_2018_fosdagrocorat <- function() {
     # of the age-adjusted baseline. The lognormal eta on Metabolite-1
     # CL multiplies the full deterministic typical value.
 
-    cl <- (exp(lcl) + e_age_cl * (AGE - ref_age)) *
-          (1 + e_sexf_cl * SEXF) *
-          (WT / ref_wt)^e_wt_cl *
+    cl <- (exp(lcl) + cov_age_cl * (AGE - ref_age)) *
+          (1 + cov_sexf_cl * SEXF) *
+          (WT / ref_wt)^cov_wt_cl *
           exp(etalcl)
 
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
 
-    q  <- exp(lq)  * (WT / ref_wt)^e_wt_q
+    q  <- exp(lq)  * (WT / ref_wt)^cov_wt_q
 
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vp
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vp
 
     ka <- exp(lka + etalka)
 
@@ -245,8 +245,8 @@ Weatherley_2018_fosdagrocorat <- function() {
     # ------------------------------------------------------------------
 
     cl_noxide <- exp(lcl_noxide + etalcl_noxide) *
-                 (WT / ref_wt)^e_wt_cl_noxide *
-                 (1 + e_sexf_cl_noxide * SEXF)
+                 (WT / ref_wt)^cov_wt_cl_noxide *
+                 (1 + cov_sexf_cl_noxide * SEXF)
 
     vc_noxide <- exp(lvc_noxide + etalvc_noxide)
 

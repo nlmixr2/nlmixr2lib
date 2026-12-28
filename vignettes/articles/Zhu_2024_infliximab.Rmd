@@ -62,11 +62,11 @@ The same information is available programmatically via
 | One-compartment, first-order elimination | n/a | Results, "Modelling" |
 | `lcl` (CL, reference patient) | 0.45 L/day | Table S5; Eq. 4 |
 | `lvc` (V, reference patient) | 9.65 L | Table S5; Eq. 3 |
-| `e_ffm_cl` (FFM exponent on CL, reference 56.1 kg) | 0.75 (fixed) | Eq. 4 |
-| `e_ffm_vc` (FFM exponent on V, reference 56.1 kg) | 1 (fixed) | Eq. 3 |
-| `e_alb_cl` (albumin exponent on CL, reference 40 g/L) | -0.48 | Table S5; Eq. 4 |
-| `e_ada60_cl` (CL factor, ATI titre 1:60) | 1.17 | Table S5; Eq. 4 |
-| `e_ada180_cl` (CL factor, ATI titre >= 1:180) | 1.38 | Table S5; Eq. 4 |
+| `cov_ffm_cl` (FFM exponent on CL, reference 56.1 kg) | 0.75 (fixed) | Eq. 4 |
+| `cov_ffm_vc` (FFM exponent on V, reference 56.1 kg) | 1 (fixed) | Eq. 3 |
+| `cov_alb_cl` (albumin exponent on CL, reference 40 g/L) | -0.48 | Table S5; Eq. 4 |
+| `cov_ada60_cl` (CL factor, ATI titre 1:60) | 1.17 | Table S5; Eq. 4 |
+| `cov_ada180_cl` (CL factor, ATI titre >= 1:180) | 1.38 | Table S5; Eq. 4 |
 | `etalcl` (IIV on CL) | 25.1% CV, variance 0.0611 | Table S5 |
 | `propSd` | 26.6% | Table S5 |
 | `addSd` | 0.15 ug/mL | Table S5 |

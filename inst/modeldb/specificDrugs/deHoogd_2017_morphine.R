@@ -128,7 +128,7 @@ deHoogd_2017_morphine <- function() {
     label("Morphine -> M3G formation clearance (L/min)")              # Table 2 Final: CLF M3G = 0.748 L/min (no TBW covariate)
     lcl_form_m6g <- log(0.129)
     label("Morphine -> M6G formation clearance at TBW = 98.5 kg (L/min)") # Table 2 Final: CLF M6G, 98.5 kg = 0.129 L/min
-    e_wt_cl_form_m6g <- -0.329
+    cov_wt_cl_form_m6g <- -0.329
     label("TBW power exponent on CLF M6G (unitless)")                  # Table 2 Final: K = -0.329 (RSE 36%)
 
     lvc <- log(4.62)
@@ -137,7 +137,7 @@ deHoogd_2017_morphine <- function() {
     label("Morphine first peripheral volume V4M (L)")                  # Table 2 Final: V4M = 9.52 L
     lvp2 <- log(118)
     label("Morphine second peripheral volume V5M at TBW = 98.5 kg (L)") # Table 2 Final: V98.5kg = 118 L
-    e_wt_vp2 <- 0.483
+    cov_wt_vp2 <- 0.483
     label("TBW power exponent on V5M (unitless)")                      # Table 2 Final: L = 0.483 (RSE 48%)
 
     lq <- log(0.814)
@@ -160,7 +160,7 @@ deHoogd_2017_morphine <- function() {
     # ============================================================
     lktr_m3g <- log(1.68)
     label("Morphine -> M3G transit-chain rate Ktr at TBW = 98.5 kg (1/min)") # Table 2 Final: Ktr_98.5kg = 1.68 /min (n = 5 transits, MTT = 5/Ktr ~ 2.98 min at 98.5 kg)
-    e_wt_ktr_m3g <- -0.701
+    cov_wt_ktr_m3g <- -0.701
     label("TBW power exponent on Ktr (M3G transit rate) (unitless)")   # Table 2 Final: M = -0.701 (RSE 30%)
 
     # ============================================================
@@ -176,11 +176,11 @@ deHoogd_2017_morphine <- function() {
     label("M3G central volume = M6G central volume; VM3G = VM6G structural equality (L)") # Table 2 Final: VM3G = VM6G = 5.29 L
     lcl_m3g <- log(0.134)
     label("M3G elimination clearance at TBW = 98.5 kg (L/min)")        # Table 2 Final: CLE M3G_98.5kg = 0.134 L/min
-    e_wt_cl_m3g <- -1.08
+    cov_wt_cl_m3g <- -1.08
     label("TBW power exponent on M3G elimination clearance (unitless)") # Table 2 Final: N = -1.08 (RSE 22%)
     lcl_m6g <- log(0.149)
     label("M6G elimination clearance at TBW = 98.5 kg (L/min)")        # Table 2 Final: CLE M6G_98.5kg = 0.149 L/min
-    e_wt_cl_m6g <- -1.03
+    cov_wt_cl_m6g <- -1.03
     label("TBW power exponent on M6G elimination clearance (unitless)") # Table 2 Final: O = -1.03 (RSE 31%)
 
     # ============================================================
@@ -228,22 +228,22 @@ deHoogd_2017_morphine <- function() {
     # Individual structural parameters.
     # ------------------------------------------------------------
     cl_form_m3g <- exp(lcl_form_m3g + etalcl_form_m3g)
-    cl_form_m6g <- exp(lcl_form_m6g) * wt_ratio^e_wt_cl_form_m6g
+    cl_form_m6g <- exp(lcl_form_m6g) * wt_ratio^cov_wt_cl_form_m6g
     cl_nongluc  <- exp(lcl_nongluc)
 
     vc  <- exp(lvc)
     vp  <- exp(lvp)
-    vp2 <- exp(lvp2) * wt_ratio^e_wt_vp2
+    vp2 <- exp(lvp2) * wt_ratio^cov_wt_vp2
     q   <- exp(lq)
     q2  <- exp(lq2)
 
-    ktr_m3g <- exp(lktr_m3g) * wt_ratio^e_wt_ktr_m3g
+    ktr_m3g <- exp(lktr_m3g) * wt_ratio^cov_wt_ktr_m3g
     ktr_m6g <- exp(lktr_m6g + etalktr_m6g)
 
     vc_m3g <- exp(lvc_m3g + etalvc_m3g)
     vc_m6g <- vc_m3g                                   # VM3G = VM6G structural equality
-    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * wt_ratio^e_wt_cl_m3g
-    cl_m6g <- exp(lcl_m6g) * wt_ratio^e_wt_cl_m6g
+    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * wt_ratio^cov_wt_cl_m3g
+    cl_m6g <- exp(lcl_m6g) * wt_ratio^cov_wt_cl_m6g
 
     # ------------------------------------------------------------
     # Internal state quantities are mg of morphine hydrochloride

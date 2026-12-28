@@ -176,37 +176,37 @@ Wu_2025_idecabtageneVicleucel_pfs <- function() {
     # therapy and baseline sCD137 were then removed by backward
     # elimination, but the refitted final model is not printed, so the
     # full model is carried as published.
-    e_auc_idecel_haz <- -0.43; label("Log hazard ratio per doubling of AUC0-28D (unitless)") # Table S7 'Log2(AUC0-28D)' -0.43 (SE 0.056; 95% CI -0.54 to -0.32)
-    e_sexm_haz <- 0.25; label("Log hazard ratio for male vs female sex (unitless)") # Table S7 'Sex (Male vs Female)' 0.25 (SE 0.203)
-    e_emd_haz <- 0.17; label("Log hazard ratio for baseline extramedullary plasmacytoma (unitless)") # Table S7 'Baseline Extramedullary Plasmacytoma (Yes vs No)' 0.17 (SE 0.213)
-    e_ferritin_bl_haz <- 0.1; label("Log hazard ratio per doubling of baseline ferritin (unitless)") # Table S7 'Log2(Baseline Ferritin)' 0.1 (SE 0.06)
-    e_line_4l_haz <- -0.06; label("Log hazard ratio for 3 vs 2 prior MM regimens (unitless)") # Table S7 'No. of prior MM Regimens (3 vs 2)' -0.06 (SE 0.235)
-    e_line_5l_haz <- -0.38; label("Log hazard ratio for 4 vs 2 prior MM regimens (unitless)") # Table S7 'No. of prior MM Regimens (4 vs 2)' -0.38 (SE 0.275)
-    e_form_idecel_b_haz <- -0.67; label("Log hazard ratio for Formulation B vs A (unitless)") # Table S7 'Product Attributes (Formulation B vs A)' -0.67 (SE 0.278)
-    e_last_prior_corticosteroid_haz <- 1.16; label("Log hazard ratio for a corticosteroid in the last prior regimen (unitless)") # Table S7 'Last Prior Med: Steroids (Yes vs No)' 1.16 (SE 0.474)
-    e_ada_pos_haz <- -0.89; label("Log hazard ratio for post-infusion ADA positivity (unitless)") # Table S7 'Post-infusion ADA Positive (Yes vs No)' -0.89 (SE 0.22)
-    e_sbcma_haz <- 0.28; label("Log hazard ratio per doubling of baseline soluble BCMA (unitless)") # Table S7 'Log2(Baseline Soluble BCMA)' 0.28 (SE 0.081)
-    e_refractory_triple_class_haz <- 0.61; label("Log hazard ratio for triple-class refractory disease (unitless)") # Table S7 'Prior Triple Refractory (Yes vs No)' 0.61 (SE 0.216)
-    e_tnfa_haz <- 0.33; label("Log hazard ratio per doubling of baseline TNF-alpha (unitless)") # Table S7 'Log2(Baseline TNF-alpha)' 0.33 (SE 0.197)
-    e_last_prior_anticd38_haz <- -0.32; label("Log hazard ratio for an anti-CD38 antibody in the last prior regimen (unitless)") # Table S7 'Last Prior Med: Anti-CD38 Antibodies (Yes vs No)' -0.32 (SE 0.229)
-    e_scd137_haz <- 0.1; label("Log hazard ratio per doubling of baseline soluble CD137 (unitless)") # Table S7 'Log2(Baseline sCD137)' 0.1 (SE 0.159)
+    cov_auc_idecel_haz <- -0.43; label("Log hazard ratio per doubling of AUC0-28D (unitless)") # Table S7 'Log2(AUC0-28D)' -0.43 (SE 0.056; 95% CI -0.54 to -0.32)
+    cov_sexm_haz <- 0.25; label("Log hazard ratio for male vs female sex (unitless)") # Table S7 'Sex (Male vs Female)' 0.25 (SE 0.203)
+    cov_emd_haz <- 0.17; label("Log hazard ratio for baseline extramedullary plasmacytoma (unitless)") # Table S7 'Baseline Extramedullary Plasmacytoma (Yes vs No)' 0.17 (SE 0.213)
+    cov_ferritin_bl_haz <- 0.1; label("Log hazard ratio per doubling of baseline ferritin (unitless)") # Table S7 'Log2(Baseline Ferritin)' 0.1 (SE 0.06)
+    cov_line_4l_haz <- -0.06; label("Log hazard ratio for 3 vs 2 prior MM regimens (unitless)") # Table S7 'No. of prior MM Regimens (3 vs 2)' -0.06 (SE 0.235)
+    cov_line_5l_haz <- -0.38; label("Log hazard ratio for 4 vs 2 prior MM regimens (unitless)") # Table S7 'No. of prior MM Regimens (4 vs 2)' -0.38 (SE 0.275)
+    cov_form_idecel_b_haz <- -0.67; label("Log hazard ratio for Formulation B vs A (unitless)") # Table S7 'Product Attributes (Formulation B vs A)' -0.67 (SE 0.278)
+    cov_last_prior_corticosteroid_haz <- 1.16; label("Log hazard ratio for a corticosteroid in the last prior regimen (unitless)") # Table S7 'Last Prior Med: Steroids (Yes vs No)' 1.16 (SE 0.474)
+    cov_ada_pos_haz <- -0.89; label("Log hazard ratio for post-infusion ADA positivity (unitless)") # Table S7 'Post-infusion ADA Positive (Yes vs No)' -0.89 (SE 0.22)
+    cov_sbcma_haz <- 0.28; label("Log hazard ratio per doubling of baseline soluble BCMA (unitless)") # Table S7 'Log2(Baseline Soluble BCMA)' 0.28 (SE 0.081)
+    cov_refractory_triple_class_haz <- 0.61; label("Log hazard ratio for triple-class refractory disease (unitless)") # Table S7 'Prior Triple Refractory (Yes vs No)' 0.61 (SE 0.216)
+    cov_tnfa_haz <- 0.33; label("Log hazard ratio per doubling of baseline TNF-alpha (unitless)") # Table S7 'Log2(Baseline TNF-alpha)' 0.33 (SE 0.197)
+    cov_last_prior_anticd38_haz <- -0.32; label("Log hazard ratio for an anti-CD38 antibody in the last prior regimen (unitless)") # Table S7 'Last Prior Med: Anti-CD38 Antibodies (Yes vs No)' -0.32 (SE 0.229)
+    cov_scd137_haz <- 0.1; label("Log hazard ratio per doubling of baseline soluble CD137 (unitless)") # Table S7 'Log2(Baseline sCD137)' 0.1 (SE 0.159)
   })
 
   model({
-    lhr <- e_auc_idecel_haz * log2(AUC_IDECEL_DDPCR / 1.3e6) +
-      e_sexm_haz * (1 - SEXF) +
-      e_emd_haz * DIS_EMD +
-      e_ferritin_bl_haz * log2(FERRITIN_BL / 163) +
-      e_line_4l_haz * LINE_4L +
-      e_line_5l_haz * LINE_5L +
-      e_form_idecel_b_haz * FORM_IDECEL_B +
-      e_last_prior_corticosteroid_haz * LAST_PRIOR_CORTICOSTEROID +
-      e_ada_pos_haz * ADA_POS +
-      e_sbcma_haz * log2(SBCMA / 144.5) +
-      e_refractory_triple_class_haz * REFRACTORY_TRIPLE_CLASS +
-      e_tnfa_haz * log2(TNFA / 27) +
-      e_last_prior_anticd38_haz * LAST_PRIOR_ANTICD38 +
-      e_scd137_haz * log2(SCD137 / 0.105)
+    lhr <- cov_auc_idecel_haz * log2(AUC_IDECEL_DDPCR / 1.3e6) +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_emd_haz * DIS_EMD +
+      cov_ferritin_bl_haz * log2(FERRITIN_BL / 163) +
+      cov_line_4l_haz * LINE_4L +
+      cov_line_5l_haz * LINE_5L +
+      cov_form_idecel_b_haz * FORM_IDECEL_B +
+      cov_last_prior_corticosteroid_haz * LAST_PRIOR_CORTICOSTEROID +
+      cov_ada_pos_haz * ADA_POS +
+      cov_sbcma_haz * log2(SBCMA / 144.5) +
+      cov_refractory_triple_class_haz * REFRACTORY_TRIPLE_CLASS +
+      cov_tnfa_haz * log2(TNFA / 27) +
+      cov_last_prior_anticd38_haz * LAST_PRIOR_ANTICD38 +
+      cov_scd137_haz * log2(SCD137 / 0.105)
 
     hr <- exp(lhr)
   })

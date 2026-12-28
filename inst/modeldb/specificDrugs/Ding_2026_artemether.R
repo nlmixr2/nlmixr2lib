@@ -239,11 +239,11 @@ Ding_2026_artemether <- function() {
     # Ding 2026 Methods ('Covariates model'): "bodyweight was included on
     # all clearance and volume parameters using a conventional allometric
     # function with fixed exponents of 0.75 and 1.0, respectively".
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F ARM, Q/F ARM, CL/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F ARM, Vp/F ARM, Vc/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
@@ -253,7 +253,7 @@ Ding_2026_artemether <- function() {
     # occasion from 1 to 6." Discussion: "we introduced a time-dependent
     # empirical parameter on clearance to describe the time-varying
     # clearance of artemether due to autoinduction of liver enzyme."
-    e_occ_cl <- 0.551
+    cov_occ_cl <- 0.551
     label("Linear fractional increase in apparent artemether clearance per dose occasion after the first; per occasion (unitless)")
     # Ding 2026 Table 2: Time dependency on CL = 0.551 (%RSE 16.7; SIR
     # median 0.546, 95% CI 0.387-0.736)
@@ -308,19 +308,18 @@ Ding_2026_artemether <- function() {
     # unexplained variability, assumed to be normally distributed with a
     # zero mean and variance sigma^2, was modelled as an additive error on
     # log-transformed concentrations, which is approximately equivalent to
-    # an exponential residual error on an arithmetic scale." That
-    # additive-on-log-scale residual maps to a proportional residual in
-    # linear concentration space. The Table 2 footnote states "RUV is the
+    # an exponential residual error on an arithmetic scale."
+    # The Table 2 footnote states "RUV is the
     # residual error variance", so the tabulated number is a variance and
     # the SD is its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R and Hoglund_2017_piperaquine.R.
-    propSd <- sqrt(0.229)
-    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.229)
+    label("Residual SD on the log scale, artemether plasma concentration (unitless)")
     # Ding 2026 Table 2: RUV ARM = 0.229 (variance; %RSE 3.8; SIR median
     # 0.230, 95% CI 0.198-0.265; epsilon shrinkage 14.7%)
 
-    propSd_dihydroart <- sqrt(0.262)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
+    expSd_dihydroart <- sqrt(0.262)
+    label("Residual SD on the log scale, dihydroartemisinin plasma concentration (unitless)")
     # Ding 2026 Table 2: RUV DHA = 0.262 (variance; %RSE 4.0; SIR median
     # 0.261, 95% CI 0.226-0.306; epsilon shrinkage 14.3%)
   })
@@ -370,13 +369,13 @@ Ding_2026_artemether <- function() {
     # clearances (exponent 0.75) and apparent volumes (exponent 1) centred
     # on the 45 kg reference of the Table 2 footnote. Artemether clearance
     # additionally rises linearly with dose occasion.
-    cl <- exp(lcl + etalcl) * (WT / 45)^e_wt_cl * (1 + e_occ_cl * (OCC - 1))
-    vc <- exp(lvc)          * (WT / 45)^e_wt_vc
-    q  <- exp(lq)           * (WT / 45)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 45)^cov_wt_cl * (1 + cov_occ_cl * (OCC - 1))
+    vc <- exp(lvc)          * (WT / 45)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 45)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 45)^cov_wt_vc
 
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 45)^e_wt_cl
-    vc_dihydroart <- exp(lvc_dihydroart)              * (WT / 45)^e_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 45)^cov_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart)              * (WT / 45)^cov_wt_vc
 
     # Micro-rate constants (1/h).
     kel     <- cl / vc
@@ -418,9 +417,8 @@ Ding_2026_artemether <- function() {
     Cc     <- 1000 * central     / vc
     Cc_dihydroart <- 1000 * central_dihydroart / vc_dihydroart
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Additive residual error on log-transformed concentrations.
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

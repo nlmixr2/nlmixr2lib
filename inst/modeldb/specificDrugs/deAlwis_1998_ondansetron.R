@@ -105,7 +105,7 @@ deAlwis_1998_ondansetron <- function() {
     #
     # The regression coefficients below use a `th_<param>_<term>` naming
     # scheme (paper-specific linear-regression intercepts and slopes that
-    # do not map onto the canonical lcl / lvc / lq / e_<cov>_<param>
+    # do not map onto the canonical lcl / lvc / lq / cov_<cov>_<param>
     # patterns); see the Assumptions and deviations section of the
     # validation vignette.
 

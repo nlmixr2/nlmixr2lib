@@ -17,7 +17,7 @@ Kelman_1984_gentamicin_glasgow <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Glasgow I cohort range 0.8-3.7 kg. Linear-additive slope on CL (e_wt_cl = 0.057 L/h per kg) AND sole determinant of V (e_wt_vc = 0.46 L per kg). Paper Table 1 records weight at the time of gentamicin sampling.",
+      notes = "Time-varying. Glasgow I cohort range 0.8-3.7 kg. Linear-additive slope on CL (cov_wt_cl = 0.057 L/h per kg) AND sole determinant of V (cov_wt_vc = 0.46 L per kg). Paper Table 1 records weight at the time of gentamicin sampling.",
       source_name = "weight"
     ),
     PNA = list(
@@ -25,7 +25,7 @@ Kelman_1984_gentamicin_glasgow <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Glasgow I cohort range 2-120 days (approx 0.066-3.94 months). Paper Table 2 Model 1 reports theta2 = 0.00074 L/h per day-of-age; reparameterised here as e_pna_cl = 0.00074 * 30.4375 = 0.02252 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see inst/references/covariate-columns.md).",
+      notes = "Time-varying. Glasgow I cohort range 2-120 days (approx 0.066-3.94 months). Paper Table 2 Model 1 reports theta2 = 0.00074 L/h per day-of-age; reparameterised here as cov_pna_cl = 0.00074 * 30.4375 = 0.02252 L/h per month-of-PNA so the covariate column matches the canonical PNA-in-months scale (see inst/references/covariate-columns.md).",
       source_name = "age (paper reports in days; converted to canonical PNA in months for covariate column)"
     ),
     CREAT = list(
@@ -33,7 +33,7 @@ Kelman_1984_gentamicin_glasgow <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Glasgow I cohort range 39-120 umol/L. Linear-additive slope on CL (e_creat_cl = -0.00019 L/h per umol/L, paper Table 2 Model 1 theta3). The paper notes Glasgow I had no subjects with extreme creatinine values, so the magnitude of the CREAT effect is modest after adjusting for weight.",
+      notes = "Time-varying. Glasgow I cohort range 39-120 umol/L. Linear-additive slope on CL (cov_creat_cl = -0.00019 L/h per umol/L, paper Table 2 Model 1 theta3). The paper notes Glasgow I had no subjects with extreme creatinine values, so the magnitude of the CREAT effect is modest after adjusting for weight.",
       source_name = "serum creatinine"
     )
   )
@@ -55,17 +55,17 @@ Kelman_1984_gentamicin_glasgow <- function() {
     # are the primary CL / V drivers in model(); the etalcl / etalvc IIV terms then
     # apply on the derived CL / V via the canonical exp(lcl + etalcl) pattern.
     lcl <- fixed(log(1));    label("Structural log-CL anchor; CL is constructed in model() from linear slopes (L/h)")  # see model() block
-    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from e_wt_vc * WT (L)")  # see model() block
+    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from cov_wt_vc * WT (L)")  # see model() block
 
     # Linear-additive covariate slopes (Kelman 1984 Equations 4-5; Table 2 Model 1, Glasgow I).
-    # The e_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
-    # than the canonical multiplicative power-law form (cov^e_<cov>_<param>); this faithfully
+    # The cov_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
+    # than the canonical multiplicative power-law form (cov^cov_<cov>_<param>); this faithfully
     # encodes the paper's Equation 4 (CL = theta1*WT + theta2*AGE + theta3*CREAT) and
     # Equation 5 (V = theta4*WT). See vignette Assumptions and deviations for details.
-    e_wt_cl    <- 0.057;     label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 2 Model 1 (Glasgow I): theta1
-    e_pna_cl   <- 0.02252;   label("Linear slope of CL on PNA; per month-of-PNA (L/h/month)") # Kelman 1984 Table 2 Model 1 theta2 = 0.00074 L/h/day * 30.4375 day/month
-    e_creat_cl <- -0.00019;  label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 2 Model 1 (Glasgow I): theta3
-    e_wt_vc    <- 0.46;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 2 Model 1 (Glasgow I): theta4
+    cov_wt_cl    <- 0.057;     label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 2 Model 1 (Glasgow I): theta1
+    cov_pna_cl   <- 0.02252;   label("Linear slope of CL on PNA; per month-of-PNA (L/h/month)") # Kelman 1984 Table 2 Model 1 theta2 = 0.00074 L/h/day * 30.4375 day/month
+    cov_creat_cl <- -0.00019;  label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 2 Model 1 (Glasgow I): theta3
+    cov_wt_vc    <- 0.46;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 2 Model 1 (Glasgow I): theta4
 
     # Log-normal IIV on derived CL and V approximating the paper's per-slope additive
     # variances (Equation 6: theta_i,r = theta_i + eta_i,r). At typical Glasgow I covariates
@@ -87,8 +87,8 @@ Kelman_1984_gentamicin_glasgow <- function() {
 
   model({
     # Linear-additive typical CL (paper Equation 4) and V (Equation 5)
-    cl_tv <- e_wt_cl * WT + e_pna_cl * PNA + e_creat_cl * CREAT
-    v_tv  <- e_wt_vc * WT
+    cl_tv <- cov_wt_cl * WT + cov_pna_cl * PNA + cov_creat_cl * CREAT
+    v_tv  <- cov_wt_vc * WT
 
     # Log-normal IIV on derived CL and V (approximation of paper Equation 6 per-slope
     # additive IIV; see vignette Assumptions and deviations). exp(lcl) and exp(lvc)

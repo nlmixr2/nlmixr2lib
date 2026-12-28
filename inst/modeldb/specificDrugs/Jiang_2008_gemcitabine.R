@@ -235,11 +235,11 @@ Jiang_2008_gemcitabine <- function() {
     # power term centred at 1.73 m^2; the three binary indicators
     # (GEMOX, OXGEM, NSCLC) are multiplicative powers preserving the
     # source paper's symbolic form.
-    e_crcl_cl_dfdu       <-  0.48  ; label("Linear slope of (CRCL/70) on apparent dFdU clearance (unitless)")  # Jiang 2008 page 330 covariate equation
-    e_bsa_vc_dfdu        <-  0.93  ; label("Power exponent of (BSA/1.73) on apparent dFdU central volume (unitless)")  # Jiang 2008 page 330 covariate equation
-    e_gemox_vc_dfdu      <-  0.65  ; label("Multiplicative factor on V_C,dFdU/F when gemcitabine is administered before oxaliplatin (unitless)")  # Jiang 2008 page 330 covariate equation: 0.65^GEMOX
-    e_oxgem_vc_dfdu      <-  0.54  ; label("Multiplicative factor on V_C,dFdU/F when oxaliplatin is administered before gemcitabine (unitless)")  # Jiang 2008 page 330 covariate equation: 0.54^OXGEM
-    e_tumtp_nsclc_vc_dfdu <- 1.24  ; label("Multiplicative factor on V_C,dFdU/F for NSCLC patients vs other tumour types (unitless)")  # Jiang 2008 page 330 covariate equation: 1.24^NSCLC
+    cov_crcl_cl_dfdu       <-  0.48  ; label("Linear slope of (CRCL/70) on apparent dFdU clearance (unitless)")  # Jiang 2008 page 330 covariate equation
+    cov_bsa_vc_dfdu        <-  0.93  ; label("Power exponent of (BSA/1.73) on apparent dFdU central volume (unitless)")  # Jiang 2008 page 330 covariate equation
+    cov_gemox_vc_dfdu      <-  0.65  ; label("Multiplicative factor on V_C,dFdU/F when gemcitabine is administered before oxaliplatin (unitless)")  # Jiang 2008 page 330 covariate equation: 0.65^GEMOX
+    cov_oxgem_vc_dfdu      <-  0.54  ; label("Multiplicative factor on V_C,dFdU/F when oxaliplatin is administered before gemcitabine (unitless)")  # Jiang 2008 page 330 covariate equation: 0.54^OXGEM
+    cov_tumtp_nsclc_vc_dfdu <- 1.24  ; label("Multiplicative factor on V_C,dFdU/F for NSCLC patients vs other tumour types (unitless)")  # Jiang 2008 page 330 covariate equation: 1.24^NSCLC
 
     # Inter-individual variability (BSV CV% from Jiang 2008 Table 3
     # converted to log-normal omega^2 via omega^2 = log(1 + CV^2)). The
@@ -299,12 +299,12 @@ Jiang_2008_gemcitabine <- function() {
     # preserving the source equations' symbolic form (a^X with X in
     # {0,1} is the multiplier when X = 1 and 1 when X = 0).
     cl_dfdu <- exp(lcl_dfdu + etalcl_dfdu + iov_cl_dfdu) *
-                 (1 + e_crcl_cl_dfdu * CRCL / 70)
+                 (1 + cov_crcl_cl_dfdu * CRCL / 70)
     vc_dfdu <- exp(lvc_dfdu + etalvc_dfdu + iov_vc_dfdu) *
-                 (BSA / 1.73)^e_bsa_vc_dfdu *
-                 e_gemox_vc_dfdu^GEMOX *
-                 e_oxgem_vc_dfdu^OXGEM *
-                 e_tumtp_nsclc_vc_dfdu^TUMTP_NSCLC
+                 (BSA / 1.73)^cov_bsa_vc_dfdu *
+                 cov_gemox_vc_dfdu^GEMOX *
+                 cov_oxgem_vc_dfdu^OXGEM *
+                 cov_tumtp_nsclc_vc_dfdu^TUMTP_NSCLC
     q_dfdu  <- exp(lq_dfdu  + etalq_dfdu)
     vp_dfdu <- exp(lvp_dfdu + etalvp_dfdu)
 

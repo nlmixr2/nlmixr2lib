@@ -197,21 +197,21 @@ Tan_2024_cabozantinib <- function() {
     # Control stream $PK: KA1 = TVKA1*EXP(ETA(3))*EXP(ALPHA*LOG(DOS/60)),
     # i.e. ka1 = ka1_ref * (DOSE / 60)^ALPHA. The 60 mg reference is explicit
     # in the control stream. ALPHA < 0 means a higher dose absorbs more slowly.
-    e_dose_ka <- fixed(-0.5)  ; label("Dose power exponent on the fast-depot absorption rate ka1 (unitless)")      # Table 2 "Dose exponent on Ka1" = -0.5; control stream $THETA (-0.5) FIX ; DOSE exponent on Ka
+    cov_dose_ka <- fixed(-0.5)  ; label("Dose power exponent on the fast-depot absorption rate ka1 (unitless)")      # Table 2 "Dose exponent on Ka1" = -0.5; control stream $THETA (-0.5) FIX ; DOSE exponent on Ka
 
     # ---- Categorical covariate effects on CL/F ----
     # Encoded as the fractional change from the reference category:
     # CL/F = CL/F_ref * (1 + e * IND), so IND = 1 reproduces the multiplier
     # printed in Table 2. Table 2 footnote #: "Transformed estimates
     # correspond to multiplicative change from the typical PK parameter."
-    e_sexf_cl       <- fixed(-0.21) ; label("Female (vs male) fractional change on CL/F (unitless)")              # Table 2 "Female on CL/F" = 0.79 multiplier, i.e. 21% lower; control stream $THETA (0.21) FIX ; Gender, applied as GEND = 1 - THETA(12)
-    e_race_asian_cl <- fixed(-0.27) ; label("Asian (vs non-Asian) fractional change on CL/F (unitless)")          # Table 2 "Asian on CL/F" = 0.73 multiplier, i.e. 27% lower; section 2.4.1 "Asian race (27% lower CL/F)"
+    cov_sexf_cl       <- fixed(-0.21) ; label("Female (vs male) fractional change on CL/F (unitless)")              # Table 2 "Female on CL/F" = 0.79 multiplier, i.e. 21% lower; control stream $THETA (0.21) FIX ; Gender, applied as GEND = 1 - THETA(12)
+    cov_race_asian_cl <- fixed(-0.27) ; label("Asian (vs non-Asian) fractional change on CL/F (unitless)")          # Table 2 "Asian on CL/F" = 0.73 multiplier, i.e. 27% lower; section 2.4.1 "Asian race (27% lower CL/F)"
 
     # ---- Food effect (simulation assumption, not an estimate) ----
     # Section 2.6: "it was assumed that the bioavailability of the drug will
     # increase by 50% when taken with high-fat meals." Absent from both
     # control streams, which simulate fasted dosing only.
-    e_fed_highfat_f <- fixed(0.5)   ; label("High-fat meal fractional change on overall bioavailability (unitless)") # Tan 2024 section 2.6 assumed +50% bioavailability with a high-fat meal, based on the phase I food-effect study (reference 18: Cmax +41%, AUC +57%)
+    cov_fed_highfat_f <- fixed(0.5)   ; label("High-fat meal fractional change on overall bioavailability (unitless)") # Tan 2024 section 2.6 assumed +50% bioavailability with a high-fat meal, based on the phase I food-effect study (reference 18: Cmax +41%, AUC +57%)
 
     # ---- Inter-individual variability ----
     # All variances are on the log scale (exponential etas throughout the
@@ -264,8 +264,8 @@ Tan_2024_cabozantinib <- function() {
     # ---- Covariate multipliers ----
     # Reference subject: male, non-Asian, fasted. Each reference category
     # gives a multiplier of exactly 1.
-    cl_cov <- (1 + e_sexf_cl * SEXF) * (1 + e_race_asian_cl * RACE_ASIAN)
-    f_food <- 1 + e_fed_highfat_f * FED_HIGHFAT
+    cl_cov <- (1 + cov_sexf_cl * SEXF) * (1 + cov_race_asian_cl * RACE_ASIAN)
+    f_food <- 1 + cov_fed_highfat_f * FED_HIGHFAT
 
     # ---- Individual PK parameters ----
     cl <- exp(lcl + etalcl) * cl_cov
@@ -273,7 +273,7 @@ Tan_2024_cabozantinib <- function() {
     vp <- exp(lvp)
     q  <- exp(lq)
 
-    ka  <- exp(lka + etalka) * (DOSE / ref_dose)^e_dose_ka
+    ka  <- exp(lka + etalka) * (DOSE / ref_dose)^cov_dose_ka
     ka2 <- exp(lka2)
 
     tlag  <- exp(ltlag)

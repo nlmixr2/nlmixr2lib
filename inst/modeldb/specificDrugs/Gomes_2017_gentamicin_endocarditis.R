@@ -135,14 +135,14 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # the ICU-model value because the cohort held too few patients with
     # poor renal function to estimate it (Discussion); Table 3 prints its
     # SD as 0, so it carries no between-subject variability.
-    lcl_nonren <- fixed(log(0.2765))
+    lcl_nonrenal <- fixed(log(0.2765))
     label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance:
     # the slope of the renal clearance arm on CLcr (both in L/h). Carried on
     # the log scale so its log-normal between-subject variability can be
     # attached.
-    le_crcl_cl_renal <- log(0.6977)
+    lcov_crcl_cl_renal <- log(0.6977)
     label("Renal gentamicin clearance as a fraction fr of creatinine clearance (unitless)") # Table 3 'Endocarditis model' fr mean 0.698 (95% CI 0.610-0.794); S2 Data fr 0.6977
 
     # Volume coefficient per kg of fat-corrected lean body mass; the
@@ -156,7 +156,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # patients with WT > LBM (range 0.385-0.419, i.e. the 0.1 kg rounding
     # of the tabulated values). It is the 40% excess-weight correction of
     # Schwartz et al., the paper's reference 28.
-    e_wt_vd <- fixed(0.4)
+    cov_wt_vd <- fixed(0.4)
     label("Fat-distribution fraction fd weighting (WT - LBM) inside LBMc (unitless)") # back-solved from S1 Data sheet 'The Hague' LBM / LBMc / Weight columns; Methods cite reference 28 for the fat correction
 
     # IIV, log-scale variances from the S2 Data natural-scale SDs:
@@ -166,7 +166,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # ('CI table 3 by Bootstrap', column 'r', 1000 resamples) gives mean
     # 0.310 (95% CI 0.072-0.511), carried as the correlation of the two
     # log-scale effects: covariance 0.310 * sqrt(0.23348 * 0.05841).
-    etale_crcl_cl_renal + etalvd ~ c(
+    etalcov_crcl_cl_renal + etalvd ~ c(
       0.23348,
       0.036204,
       0.058414
@@ -180,7 +180,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     label("Assay SD polynomial intercept S0 (mg/L)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
     propSd <- fixed(0.0006)
     label("Assay SD polynomial linear coefficient S1 (fraction)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
-    quadSd <- fixed(0.0064)
+    quad_sd <- fixed(0.0064)
     label("Assay SD polynomial quadratic coefficient S2 (L/mg)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
   })
 
@@ -191,16 +191,16 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     ibw <- (50 - 4.5 * SEXF) + 2.3 * (HT / 2.54 - 60)
     lbm <- ibw
     if (WT < ibw) lbm <- WT
-    lbmc <- lbm + e_wt_vd * (WT - lbm)
+    lbmc <- lbm + cov_wt_vd * (WT - lbm)
 
     # Cockcroft-Gault creatinine clearance from mL/min to L/h.
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)
-    fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)
+    fr <- exp(lcov_crcl_cl_renal + etalcov_crcl_cl_renal)
     cl_renal <- fr * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Volume = Vd (L/kg LBMc) * LBMc.
     vd <- exp(lvd + etalvd)
@@ -212,7 +212,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     d/dt(central) <- -kel * central
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadSd * Cc^2
+    sdCc <- addSd + propSd * Cc + quad_sd * Cc^2
     Cc ~ add(sdCc)
   })
 }

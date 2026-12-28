@@ -65,7 +65,7 @@ Table 2.
 | `lvc` (V)   | 2.16 L | Table 2, Model 3 (Final), row `V (L)`, rse 10% |
 | `lq` (Q)    | 0.178 L/h | Table 2, Model 3 (Final), row `Q (Lh-1)`, rse 31% |
 | `lvp` (Vp)  | 8.33 L | Table 2, Model 3 (Final), row `Vp (L)`, rse 52% |
-| `e_wt_vc` (f_wt) | 0.132 | Table 2, Model 3 (Final), row `fwt`, rse 84% |
+| `cov_wt_vc` (f_wt) | 0.132 | Table 2, Model 3 (Final), row `fwt`, rse 84% |
 | `lfdepot` (F) | 1 (fixed) | Table 2, Model 3 (Final), row `F`; Methods: "F was fixed to 1 and the BSV was estimated for each patient" |
 | `etalcl` | 0.715 (SD) | Table 2, Between subject variance block, row `Cl`, rse 46% |
 | `etalvc` | 0.188 (SD) | Table 2, Between subject variance block, row `V`, rse 126% |

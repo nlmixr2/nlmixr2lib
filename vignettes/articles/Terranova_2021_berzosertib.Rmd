@@ -75,8 +75,8 @@ carries an in-file comment naming its source location.
 | Categorical form `P = theta1 * (1 + thetak * CAT)` | -- | Methods 'Covariate analysis model development' |
 | Continuous form `P = theta1 * (CON / CON_median)^theta2` | -- | Methods 'Covariate analysis model development' |
 | Centring medians WT 72.8 kg, AGE 60 y, ALB 38 g/L, PLT 274 x 10^9/L, TUMSZ 75 mm | -- | Table 2 |
-| `e_wt_*`, `e_age_*`, `e_alb_*`, `e_plt_*`, `e_tumsz_*` (15 power exponents) | see `ini()` | Back-solved from the two printed Figure 2 ratios per covariate (see below) |
-| `e_sexf_*`, `e_hepimp_*`, `e_renalimp_*`, `e_ecog0_*`, `e_tumtp_*` (21 linear effects) | printed ratio - 1 | Figure 2A-C printed ratios |
+| `cov_wt_*`, `cov_age_*`, `cov_alb_*`, `cov_plt_*`, `cov_tumsz_*` (15 power exponents) | see `ini()` | Back-solved from the two printed Figure 2 ratios per covariate (see below) |
+| `cov_sexf_*`, `cov_hepimp_*`, `cov_renalimp_*`, `cov_ecog0_*`, `cov_tumtp_*` (21 linear effects) | printed ratio - 1 | Figure 2A-C printed ratios |
 | `etalcl + etalvc + etalq + etalvp` block | variances 0.066, 0.32, 0.24, 0.047 | Table 3 (IIV and cov rows) |
 | `propSd` | 0.22 | Table 3 |
 | `addSd` | 1.73 ng/mL | Table 3 |
@@ -121,7 +121,7 @@ fig2 <- tribble(
 med <- c(wt = 72.8, age = 60, alb = 38, plt = 274, tumsz = 75)
 fig2 <- fig2 |>
   mutate(
-    model = (x / med[cov])^p[paste0("e_", cov, "_", param)],
+    model = (x / med[cov])^p[paste0("cov_", cov, "_", param)],
     abs_diff = abs(model - printed)
   )
 knitr::kable(fig2, digits = 3)
@@ -164,7 +164,7 @@ is counted as normal, as in the paper.
 ```{r sex-reference}
 freq <- c(male = 95 / 240, hepimp = 44 / 240, renalimp = 103 / 240, ecog0 = 65 / 240,
           nsclc = 48 / 240, tnbc = 33 / 240, crc = 44 / 240)
-ratio <- function(par, what) 1 + p[paste0("e_", what, "_", par)]
+ratio <- function(par, what) 1 + p[paste0("cov_", what, "_", par)]
 logshift_other <- function(par) {
   freq[["hepimp"]] * log(ratio(par, "hepimp")) +
     freq[["renalimp"]] * log(ratio(par, "renalimp")) +
@@ -191,7 +191,7 @@ stopifnot(all(abs(log(adjud$male_reference / adjud$base_model)) <
 
 The male-reference reading comes within 2-8% of the base-model estimate for all
 three parameters. The female-reference reading overshoots by 14-26%. The model
-therefore uses `SEXF` as the indicator, `(1 + e_sexf_<param> * SEXF)`, with
+therefore uses `SEXF` as the indicator, `(1 + cov_sexf_<param> * SEXF)`, with
 Table 3 describing a male.
 
 # Virtual cohort

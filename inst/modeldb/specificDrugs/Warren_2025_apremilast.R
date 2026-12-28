@@ -68,7 +68,7 @@ Warren_2025_apremilast <- function() {
     # Covariate effect -- multiplicative factor applied to CL/F when the subject is
     # NOT a psoriasis patient. Warren 2025 applied it to reach the 10.09 L/h used for
     # the atopic dermatitis simulations.
-    e_dis_psoriasis_cl <- fixed(1.09); label("Multiplicative factor on CL/F for other disease or missing disease status vs the psoriasis reference (unitless)")  # Warren 2025 Table 1 row "If other disease or missing" and table footnote
+    cov_dis_psoriasis_cl <- fixed(1.09); label("Multiplicative factor on CL/F for other disease or missing disease status vs the psoriasis reference (unitless)")  # Warren 2025 Table 1 row "If other disease or missing" and table footnote
 
     # IL-13 pharmacodynamics -- LPS-stimulated human whole blood, Warren 2025 Table 2.
     lec50 <- fixed(log(405)); label("Apremilast concentration inhibiting 50% of whole-blood IL-13 production (ng/mL)")  # Warren 2025 Table 2: 881 nM (405 ng/mL)
@@ -87,7 +87,7 @@ Warren_2025_apremilast <- function() {
     # Warren 2025 Table 1: CL/F is 9.26 L/h in psoriasis and is multiplied by 1.09 for
     # "other disease or missing". Atopic dermatitis is "other disease", so
     # DIS_PSORIASIS = 0 gives the 10.09 L/h the authors simulated with.
-    cl <- exp(lcl) * e_dis_psoriasis_cl^(1 - DIS_PSORIASIS)
+    cl <- exp(lcl) * cov_dis_psoriasis_cl^(1 - DIS_PSORIASIS)
     vc <- exp(lvc)
 
     ec50 <- exp(lec50)
@@ -108,6 +108,9 @@ Warren_2025_apremilast <- function() {
 
     # Sigmoidal Imax inhibition of LPS-stimulated whole-blood IL-13 production,
     # expressed as the fraction of the maximum achievable inhibition (0-1).
-    il13Inhibition <- imax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    il13Inhibition <- imax * cc_pos^hill / (ec50^hill + cc_pos^hill)
   })
 }

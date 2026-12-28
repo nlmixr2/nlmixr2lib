@@ -79,18 +79,18 @@ equations and functional forms are from the Supplementary Methods.
 | `limax` | 0.633 | Table 2, Emax (% inhibition) 63.3 |
 | `lec50` | 32.8 g | Table 2, EC50 |
 | `lhill` | 1.36 | Table 2, Hill coefficient |
-| `e_pot_ec50` | -1.04 | Table 2, BL covariate on EC50 |
-| `e_age_ec50` | -0.486 | Table 2, Age covariate on EC50 |
-| `e_wt_ec50` | 0.515 | Table 2, Body weight covariate on EC50 |
-| `e_crcl_ec50` | 0.316 | Table 2, eGFR covariate on EC50 |
-| `e_race_black_ec50` | -0.325 | Table 2, Black/African American covariate on EC50 |
-| `e_race_asian_ec50` | -0.134 | Table 2, Asian covariate on EC50 |
-| `e_race_other_ec50` | -0.122 | Table 2, 'Other' race covariate on EC50 |
-| `e_pot_plac` | 0.44 | Table 2, BL covariate on placebo |
-| `e_crcl_plac` | 0.0371 | Table 2, eGFR covariate on placebo |
-| `e_dis_chf_plac` | 0.00121 | Table 2, Heart failure status covariate on placebo |
-| `e_dis_diab_plac` | -0.0133 | Table 2, Diabetes status covariate on placebo |
-| `e_sexf_kout` | 0.254 | Table 2, Sex covariate on Kout |
+| `cov_pot_ec50` | -1.04 | Table 2, BL covariate on EC50 |
+| `cov_age_ec50` | -0.486 | Table 2, Age covariate on EC50 |
+| `cov_wt_ec50` | 0.515 | Table 2, Body weight covariate on EC50 |
+| `cov_crcl_ec50` | 0.316 | Table 2, eGFR covariate on EC50 |
+| `cov_race_black_ec50` | -0.325 | Table 2, Black/African American covariate on EC50 |
+| `cov_race_asian_ec50` | -0.134 | Table 2, Asian covariate on EC50 |
+| `cov_race_other_ec50` | -0.122 | Table 2, 'Other' race covariate on EC50 |
+| `cov_pot_plac` | 0.44 | Table 2, BL covariate on placebo |
+| `cov_crcl_plac` | 0.0371 | Table 2, eGFR covariate on placebo |
+| `cov_dis_chf_plac` | 0.00121 | Table 2, Heart failure status covariate on placebo |
+| `cov_dis_diab_plac` | -0.0133 | Table 2, Diabetes status covariate on placebo |
+| `cov_sexf_kout` | 0.254 | Table 2, Sex covariate on Kout |
 | `etalplac` | 0.00296 | Table 2, BPV of placebo variance (log-normal) |
 | `etalec50` | 0.171 | Table 2, BPV of EC50 variance (log-normal) |
 | `addSd` | sqrt(0.118) mmol/L | Table 2, Residual error variance; additive (Supplementary Methods) |

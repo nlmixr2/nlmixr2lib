@@ -78,7 +78,7 @@ used for the parameter-estimation typical-value computation:
 Note that the Table 13 typical-value reference for sex (female) differs from
 the Table 14 simulation reference (male). The model file encodes parameters
 with female (SEXF = 1) as the reference and applies the +17.6% male-vs-female
-CL ratio via `e_male_cl^(1 - SEXF)`; this matches the Table 13 typical-value
+CL ratio via `cov_male_cl^(1 - SEXF)`; this matches the Table 13 typical-value
 column directly and reproduces the Table 14 sex effect after the simulation
 reference is switched.
 
@@ -99,27 +99,27 @@ below collects them in one place for review.
 | `lq` (Q/F, L/h) | log(84.2) | Kleideiter 2018 Table 13 Intercompartmental clearance |
 | `lka` (Ka, 1/h) | log(0.864) | Kleideiter 2018 Table 13 Absorption rate constant Reference value |
 | `lklag` (klag, 1/h) | log(0.087) | Kleideiter 2018 Table 13 klag Reference value |
-| `e_male_cl` | 1.176 | Kleideiter 2018 Table 13 Male CL 87.4 / Female CL 74.3 |
-| `e_em_cl` | 1.109 | Kleideiter 2018 Table 13 CYP2C9 EM CL 82.4 / Reference CL 74.3 |
-| `e_pim_cl` | 0.790 | Kleideiter 2018 Table 13 CYP2C9 PIM CL 58.7 / Reference CL 74.3 |
-| `e_alt_cl` | -0.156 | Kleideiter 2018 Table 13 Effect of ALT (exponential) |
-| `e_crcl_cl` | 0.349 | Kleideiter 2018 Table 13 Effect of CrCl (exponential) |
-| `e_age_vc` | -0.446 | Kleideiter 2018 Table 13 Effect of age (exponential) on Vc |
-| `e_wt_vp` | 0.604 | Kleideiter 2018 Table 13 Effect of body weight (exponential) on Vp |
-| `e_solution_ka` | 2.813 | Kleideiter 2018 Table 13 Oral-solution Ka 2.43 / Reference Ka 0.864 |
-| `e_capsule_ka` | 2.419 | Kleideiter 2018 Table 13 Capsules Ka 2.09 / Reference Ka 0.864 |
-| `e_solution_klag` | 0.885 | Kleideiter 2018 Table 13 Oral-solution klag 0.077 / Reference klag 0.087 |
-| `e_capsule_klag` | 0.885 | Kleideiter 2018 Table 13 Capsules klag 0.077 / Reference klag 0.087 |
-| `e_solution_f` | 1.045 | Kleideiter 2018 Table 13 Bioavailability Oral solution |
-| `e_capsule_f` | 1.174 | Kleideiter 2018 Table 13 Bioavailability Capsules |
-| `e_healthy_f` | 0.837 | Kleideiter 2018 Table 13 Bioavailability Healthy volunteers |
-| `e_bun_f` | 1.801 | Kleideiter 2018 Table 13 (erratum-corrected; original Table-13 row labeled 'DPN patients') |
-| `e_dpn_f` | 1.132 | Kleideiter 2018 Table 13 (erratum-corrected; original Table-13 row labeled 'Bunionectomy patients') |
+| `cov_male_cl` | 1.176 | Kleideiter 2018 Table 13 Male CL 87.4 / Female CL 74.3 |
+| `cov_em_cl` | 1.109 | Kleideiter 2018 Table 13 CYP2C9 EM CL 82.4 / Reference CL 74.3 |
+| `cov_pim_cl` | 0.790 | Kleideiter 2018 Table 13 CYP2C9 PIM CL 58.7 / Reference CL 74.3 |
+| `cov_alt_cl` | -0.156 | Kleideiter 2018 Table 13 Effect of ALT (exponential) |
+| `cov_crcl_cl` | 0.349 | Kleideiter 2018 Table 13 Effect of CrCl (exponential) |
+| `cov_age_vc` | -0.446 | Kleideiter 2018 Table 13 Effect of age (exponential) on Vc |
+| `cov_wt_vp` | 0.604 | Kleideiter 2018 Table 13 Effect of body weight (exponential) on Vp |
+| `cov_solution_ka` | 2.813 | Kleideiter 2018 Table 13 Oral-solution Ka 2.43 / Reference Ka 0.864 |
+| `cov_capsule_ka` | 2.419 | Kleideiter 2018 Table 13 Capsules Ka 2.09 / Reference Ka 0.864 |
+| `cov_solution_klag` | 0.885 | Kleideiter 2018 Table 13 Oral-solution klag 0.077 / Reference klag 0.087 |
+| `cov_capsule_klag` | 0.885 | Kleideiter 2018 Table 13 Capsules klag 0.077 / Reference klag 0.087 |
+| `cov_solution_f` | 1.045 | Kleideiter 2018 Table 13 Bioavailability Oral solution |
+| `cov_capsule_f` | 1.174 | Kleideiter 2018 Table 13 Bioavailability Capsules |
+| `cov_healthy_f` | 0.837 | Kleideiter 2018 Table 13 Bioavailability Healthy volunteers |
+| `cov_bun_f` | 1.801 | Kleideiter 2018 Table 13 (erratum-corrected; original Table-13 row labeled 'DPN patients') |
+| `cov_dpn_f` | 1.132 | Kleideiter 2018 Table 13 (erratum-corrected; original Table-13 row labeled 'Bunionectomy patients') |
 | IIV CL (omega^2) | 0.412 (RSE 10.1%) | Kleideiter 2018 Table 13 IIV column |
 | IIV Vc (omega^2) | 0.559 (RSE 20.6%) | Kleideiter 2018 Table 13 IIV column |
 | IIV Ka (omega^2) | 0.519 (RSE 11.2%) | Kleideiter 2018 Table 13 IIV column |
 | IIV klag (omega^2) | 0.0626 (RSE 18.8%) | Kleideiter 2018 Table 13 IIV column |
-| `propSd` | 0.35 (approximated; see Assumptions) | Class-typical popPK value; Kleideiter 2018 does not report a residual-error magnitude in Table 13 or the Results narrative |
+| `expSd` | 0.35 (approximated; see Assumptions) | Class-typical popPK value; Kleideiter 2018 does not report a residual-error magnitude in Table 13 or the Results narrative |
 | Equations: 2-cmt + 2 transit + 1st-order elimination | n/a | Kleideiter 2018 Methods 2.4.1 + Results 3.2.7 |
 
 # Virtual cohort
@@ -402,10 +402,9 @@ shape. See Assumptions and deviations for details.
   common transit-time scale.
 - **Residual-error magnitude.** Kleideiter 2018 Section 2.4.1 specifies the
   residual-error model as additive on log-transformed cebranopadol
-  concentrations (equivalent to proportional residual error on the linear
-  scale in the nlmixr2 idiom), but Table 13 and the Results narrative do
+  concentrations (`lnorm()`), but Table 13 and the Results narrative do
   not report the residual-error variance estimate. The model file uses a
-  class-typical approximation `propSd = 0.35` (about 35% proportional CV
+  class-typical approximation `expSd = 0.35` (about 35% CV
   on the linear scale, a representative value for orally-dosed
   small-molecule analgesics with mixed intensive + sparse-sampling popPK
   datasets). This value affects the width of stochastic VPCs (irrelevant
@@ -417,7 +416,7 @@ shape. See Assumptions and deviations for details.
   uses male sex (the typical-patient simulation choice). The model file
   preserves the Table 13 reference - female corresponds to SEXF = 1, the
   typical-value CL is 74.3 L/h, and male is encoded as the +17.6%
-  multiplier applied via `e_male_cl^(1 - SEXF)`. This vignette's
+  multiplier applied via `cov_male_cl^(1 - SEXF)`. This vignette's
   reference-arm simulation switches to the Table 14 male reference for
   side-by-side comparison.
 - **CYP2C9 unknown-phenotype reference.** Only 38.3% of the analysis cohort

@@ -121,10 +121,10 @@ Li_2024_orin1001 <- function() {
     # covariate, per the general form in Eq. 2. The four retained effects are
     # CL/F-TBIL, CL/F-LBW, CL2/F-LBW and V2/F-LDH (Table 3 step 9 "Final model";
     # confirmed by the supplementary stepwise log, scenario cstep0323).
-    e_tbili_cl <- -0.46; label("Exponent of total bilirubin on CL/F (unitless)")  # Table 4, "TBIL on CL/F" = -0.46 (-22.51% RSE); Eq. 3
-    e_lbm_cl <- 1.11; label("Exponent of lean body weight on CL/F (unitless)")  # Table 4, "LBW on CL/F" = 1.11 (18.00% RSE); Eq. 3
-    e_lbm_q <- 2.21; label("Exponent of lean body weight on CL2/F (unitless)")  # Table 4, "LBW on CL2/F" = 2.21 (19.30% RSE); Eq. S1
-    e_ldh_vp <- 0.99; label("Exponent of lactate dehydrogenase on V2/F (unitless)")  # Table 4, "LDH on V2/F" = 0.99 (19.33% RSE); Eq. S3
+    cov_tbili_cl <- -0.46; label("Exponent of total bilirubin on CL/F (unitless)")  # Table 4, "TBIL on CL/F" = -0.46 (-22.51% RSE); Eq. 3
+    cov_lbm_cl <- 1.11; label("Exponent of lean body weight on CL/F (unitless)")  # Table 4, "LBW on CL/F" = 1.11 (18.00% RSE); Eq. 3
+    cov_lbm_q <- 2.21; label("Exponent of lean body weight on CL2/F (unitless)")  # Table 4, "LBW on CL2/F" = 2.21 (19.30% RSE); Eq. S1
+    cov_ldh_vp <- 0.99; label("Exponent of lactate dehydrogenase on V2/F (unitless)")  # Table 4, "LDH on V2/F" = 0.99 (19.33% RSE); Eq. S3
 
     # IIV - exponential model (Eq. 1). Table 4 reports the variances directly
     # (footnote a: "omega V/F, variance of inter-individual variability for
@@ -147,10 +147,10 @@ Li_2024_orin1001 <- function() {
     #    Table 1 values also quoted as the Figure 6 reference patient.
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (TBILI / 10.3)^e_tbili_cl * (LBM / 45.13)^e_lbm_cl  # Eq. 3
+    cl <- exp(lcl + etalcl) * (TBILI / 10.3)^cov_tbili_cl * (LBM / 45.13)^cov_lbm_cl  # Eq. 3
     vc <- exp(lvc + etalvc)  # Eq. S2
-    q <- exp(lq) * (LBM / 45.13)^e_lbm_q  # Eq. S1
-    vp <- exp(lvp) * (LDH / 214)^e_ldh_vp  # Eq. S3
+    q <- exp(lq) * (LBM / 45.13)^cov_lbm_q  # Eq. S1
+    vp <- exp(lvp) * (LDH / 214)^cov_ldh_vp  # Eq. S3
 
     # 2. Micro-constants
     kel <- cl / vc

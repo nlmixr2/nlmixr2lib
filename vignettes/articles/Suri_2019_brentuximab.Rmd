@@ -472,10 +472,10 @@ digitised G-CSF coefficients are:
 
 ```{r gcsf-or}
 gcsf_coef <- c(
-  "FN (ADC)"               = rxode2::rxode(mod_fna)$theta[["e_conmed_gcsf_fn"]],
-  "FN (MMAE)"              = rxode2::rxode(mod_fnm)$theta[["e_conmed_gcsf_fn"]],
-  "Grade >= 4 neutropenia" = rxode2::rxode(mod_neut)$theta[["e_conmed_gcsf_neut"]],
-  "Grade >= 3 TEAE"        = rxode2::rxode(mod_teae)$theta[["e_conmed_gcsf_teae"]]
+  "FN (ADC)"               = rxode2::rxode(mod_fna)$theta[["cov_conmed_gcsf_fn"]],
+  "FN (MMAE)"              = rxode2::rxode(mod_fnm)$theta[["cov_conmed_gcsf_fn"]],
+  "Grade >= 4 neutropenia" = rxode2::rxode(mod_neut)$theta[["cov_conmed_gcsf_neut"]],
+  "Grade >= 3 TEAE"        = rxode2::rxode(mod_teae)$theta[["cov_conmed_gcsf_teae"]]
 )
 red <- 100 * (1 - exp(gcsf_coef))
 knitr::kable(data.frame(Endpoint = names(red), `Odds reduction (%)` = red, check.names = FALSE),

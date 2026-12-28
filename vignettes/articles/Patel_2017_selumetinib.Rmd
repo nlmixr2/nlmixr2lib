@@ -416,7 +416,7 @@ covariates for the reference simulation.
   theta1 (duration of zero-order drug input in the gut, D1) and theta9
   (linear coefficient for that duration under fed condition) with the unit
   `nmol/hr`; the corrigendum corrects both to `hr`. This model file encodes
-  `ld1 = log(0.622)` and `e_fed_d1 = 4.09` as **hours**, which the
+  `ld1 = log(0.622)` and `cov_fed_d1 = 4.09` as **hours**, which the
   corrigendum confirms. (2) On page 307, in the paragraph following the
   residual-error equation, the proportional and additive residual terms are
   printed as Roman `E` and should be read as the Greek `epsilon` used in
@@ -441,14 +441,14 @@ covariates for the reference simulation.
   paper text reports ALT-on-CL and BSA-on-Fm as negative correlations
   but Patel 2017 Table 2 lists the corresponding thetas (theta14 and
   theta20) as positive magnitudes. The model encodes the sign convention
-  per the paper text: `(ALT / ref_alt)^(-e_alt_cl)` and
-  `(BSA / ref_bsa)^(-e_bsa_fm)`, with `e_alt_cl = +0.187` and
-  `e_bsa_fm = +0.908` (the Table 2 magnitudes).
+  per the paper text: `(ALT / ref_alt)^(-cov_alt_cl)` and
+  `(BSA / ref_bsa)^(-cov_bsa_fm)`, with `cov_alt_cl = +0.187` and
+  `cov_bsa_fm = +0.908` (the Table 2 magnitudes).
 
 - **Bioavailability food-effect sign.** Patel 2017 Methods describes the
   food effect as "a linear additive model" and reports theta8 = +0.117
-  in Table 2. The encoding here is `F_fed = 1 - e_fed_f * FED` with
-  `e_fed_f = +0.117` (i.e., a subtractive shift). The subtractive form
+  in Table 2. The encoding here is `F_fed = 1 - cov_fed_f * FED` with
+  `cov_fed_f = +0.117` (i.e., a subtractive shift). The subtractive form
   is the only encoding consistent with Patel 2017 Figure 4 showing
   an approximately 11% AUC0-Inf reduction under high-fat meal in adults.
 

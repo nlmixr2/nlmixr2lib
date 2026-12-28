@@ -99,11 +99,11 @@ Cai_2022_tacrolimus_mm <- function() {
     lvmax <- log(6.62); label("Maximum steady-state daily dosing rate Vm (mg/day)") # Table 4 Vm = 6.62 mg/day (RSE 5.2%)
     lkm <- log(6.46); label("Steady-state trough at half of Vm, Km, at POD 15, HCT 31%, TBIL 58.25 umol/L, CYP3A5 nonexpresser, no triazole antifungal (ng/mL)") # Table 4 Km = 6.46 ng/mL (RSE 14%)
 
-    e_pod_km <- 0.277; label("Power exponent of (POD / 15) on Km (unitless)") # Table 4 theta POD = 0.277 (RSE 22.6%)
-    e_hct_km <- 1.16; label("Power exponent of (HCT / 31) on Km (unitless)") # Table 4 theta HCT = 1.16 (RSE 22.8%)
-    e_tbili_km <- 0.286; label("Power exponent of (TBIL / 58.25) on Km (unitless)") # Table 4 theta TBIL = 0.286 (RSE 23%)
-    e_cyp3a5_expr_km <- -0.365; label("Fractional change in Km for CYP3A5 expressers (unitless)") # Table 4 theta CYP3A5*1 = -0.365 (RSE 19.4%)
-    e_conmed_azole_km <- 2.15; label("Fractional change in Km with triazole antifungal co-therapy (unitless)") # Table 4 theta VRCZ = 2.15 (RSE 42.3%)
+    cov_pod_km <- 0.277; label("Power exponent of (POD / 15) on Km (unitless)") # Table 4 theta POD = 0.277 (RSE 22.6%)
+    cov_hct_km <- 1.16; label("Power exponent of (HCT / 31) on Km (unitless)") # Table 4 theta HCT = 1.16 (RSE 22.8%)
+    cov_tbili_km <- 0.286; label("Power exponent of (TBIL / 58.25) on Km (unitless)") # Table 4 theta TBIL = 0.286 (RSE 23%)
+    cov_cyp3a5_expr_km <- -0.365; label("Fractional change in Km for CYP3A5 expressers (unitless)") # Table 4 theta CYP3A5*1 = -0.365 (RSE 19.4%)
+    cov_conmed_azole_km <- 2.15; label("Fractional change in Km with triazole antifungal co-therapy (unitless)") # Table 4 theta VRCZ = 2.15 (RSE 42.3%)
 
     # Vm carries no IIV (fixed to 0, Section 3.2.2.1). Table 4 'omega Km' = 65.3
     # percent, read as CV percent of a log-normal eta: omega^2 = log(CV^2 + 1).
@@ -116,11 +116,11 @@ Cai_2022_tacrolimus_mm <- function() {
   model({
     vmax <- exp(lvmax)
     km <- exp(lkm + etalkm) *
-      (POD / 15)^e_pod_km *
-      (HCT / 31)^e_hct_km *
-      (TBILI / 58.25)^e_tbili_km *
-      (1 + e_cyp3a5_expr_km * CYP3A5_EXPR) *
-      (1 + e_conmed_azole_km * CONMED_AZOLE)
+      (POD / 15)^cov_pod_km *
+      (HCT / 31)^cov_hct_km *
+      (TBILI / 58.25)^cov_tbili_km *
+      (1 + cov_cyp3a5_expr_km * CYP3A5_EXPR) *
+      (1 + cov_conmed_azole_km * CONMED_AZOLE)
 
     # Eq. 7 time factor: theta = POD for 0 < POD <= 10, and 10 thereafter, so
     # the factor 10 / theta inflates Km in the first postoperative days.

@@ -208,8 +208,8 @@ theta <- setNames(mod$theta, names(mod$theta))
 CL_nm <- exp(theta[["lcl"]])
 Vc    <- exp(theta[["lvc"]])
 Fora  <- exp(theta[["lfdepot"]])
-f_im  <- exp(theta[["e_im_cl"]])
-f_pm  <- exp(theta[["e_pm_cl"]])
+f_im  <- exp(theta[["cov_im_cl"]])
+f_pm  <- exp(theta[["cov_pm_cl"]])
 
 # Individual parameters returned by the solve must equal the closed form.
 par_chk <- typ_sim |>

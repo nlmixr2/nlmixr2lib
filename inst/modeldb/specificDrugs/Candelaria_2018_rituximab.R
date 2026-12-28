@@ -59,7 +59,7 @@ Candelaria_2018_rituximab <- function() {
     # finally included as the contribution to the effect was limited with an
     # exponent estimated to be 1"). BSA inclusion on V1 reduced IIV from 39%
     # to 14% (Results paragraph following Table 1).
-    e_bsa_vc <- 1.11; label("Power exponent of BSA on V1; V1 = V1_typ * (BSA/1.72)^e_bsa_vc (unitless)")           # Candelaria 2018 Table 2 V1-BSA = 1.11 (RSE 9.91%)
+    cov_bsa_vc <- 1.11; label("Power exponent of BSA on V1; V1 = V1_typ * (BSA/1.72)^cov_bsa_vc (unitless)")           # Candelaria 2018 Table 2 V1-BSA = 1.11 (RSE 9.91%)
 
     # Inter-individual variability (Candelaria 2018 Table 2 "Random-effect
     # parameters (CV, %)"). The paper's footnote (b) explicitly gives the
@@ -95,7 +95,7 @@ Candelaria_2018_rituximab <- function() {
     # of the pooled DLBCL population, Candelaria 2018 Table 1). The BSA
     # power effect is applied only to V1 per the final covariate model.
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (BSA / 1.72)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * (BSA / 1.72)^cov_bsa_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

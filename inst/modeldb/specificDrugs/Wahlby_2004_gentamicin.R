@@ -77,16 +77,16 @@ Wahlby_2004_gentamicin <- function() {
   ini({
     # Structural typical-value parameters (Wahlby 2004 Table 5, Final-Model column)
     lcl <- log(4.1);  label("Population typical CL (L/h)")                         # Table 5: theta_CL = 4.1 L/h (RSE 2.3%)
-    lvc <- log(8.63); label("Population typical V1 per unit BSA_BASE (L/m^2)")     # Table 5: theta_V1/BBSA = 8.63 L/m^2 (RSE 2.6%); enters as vc = 8.63 * BSA_BASE * (ALB/34)^e_alb_vc
+    lvc <- log(8.63); label("Population typical V1 per unit BSA_BASE (L/m^2)")     # Table 5: theta_V1/BBSA = 8.63 L/m^2 (RSE 2.6%); enters as vc = 8.63 * BSA_BASE * (ALB/34)^cov_alb_vc
     lq  <- log(1.21); label("Intercompartmental clearance Q (L/h)")                # Table 5: theta_Q = 1.21 L/h (RSE 19%)
     lvp <- log(8.12); label("Peripheral volume V2 (L)")                            # Table 5: theta_V2 = 8.12 L (RSE 16%)
 
     # Covariate effects on CL (Wahlby 2004 Eq 2 form with BCOV/DCOV split; Table 5 Final-Model column)
-    e_bcrcl_cl <- 0.0098; label("Fractional change in CL per mL/min deviation of CRCL_BASE from 71.7 (1/(mL/min))") # Table 5: theta_BCLC = 0.0098 (RSE 5.5%); centered at BCLC median = 71.7
-    e_dcrcl_cl <- 0.0068; label("Fractional change in CL per mL/min of (CRCL - CRCL_BASE) (1/(mL/min))")            # Table 5: theta_DCLC = 0.0068 (RSE 23%)
+    cov_bcrcl_cl <- 0.0098; label("Fractional change in CL per mL/min deviation of CRCL_BASE from 71.7 (1/(mL/min))") # Table 5: theta_BCLC = 0.0098 (RSE 5.5%); centered at BCLC median = 71.7
+    cov_dcrcl_cl <- 0.0068; label("Fractional change in CL per mL/min of (CRCL - CRCL_BASE) (1/(mL/min))")            # Table 5: theta_DCLC = 0.0068 (RSE 23%)
 
     # Covariate effects on V1 (Eq 5 with final-model encoding)
-    e_alb_vc <- -0.41;    label("Power exponent of (ALB / 34) on V1 (unitless)")     # Table 5 footnote a: V1 ~ [ALB/34]^theta_ALB, point estimate -0.41 (RSE 26%)
+    cov_alb_vc <- -0.41;    label("Power exponent of (ALB / 34) on V1 (unitless)")     # Table 5 footnote a: V1 ~ [ALB/34]^theta_ALB, point estimate -0.41 (RSE 26%)
 
     # Inter-individual variability (Wahlby 2004 Table 5 Final-Model column, omega^2 form)
     # Methods note exponential parameter-variability models; reported omegas are SDs of the log-eta.
@@ -109,12 +109,12 @@ Wahlby_2004_gentamicin <- function() {
 
     # Individual parameters with the Wahlby 2004 extended-covariate form on CL
     # (Eq 2): P = theta_p * [1 + theta_BCOV * (BCOV - BCOV_median) + theta_DCOV * DCOV].
-    cl <- exp(lcl + etalcl) * (1 + e_bcrcl_cl * (CRCL_BASE - 71.7) + e_dcrcl_cl * dcrcl)
+    cl <- exp(lcl + etalcl) * (1 + cov_bcrcl_cl * (CRCL_BASE - 71.7) + cov_dcrcl_cl * dcrcl)
 
-    # Central volume of distribution: V1 = (V1/BBSA) * BBSA * (ALB/34)^e_alb_vc per
+    # Central volume of distribution: V1 = (V1/BBSA) * BBSA * (ALB/34)^cov_alb_vc per
     # Wahlby 2004 Eq 5 with BSA replaced by BSA_BASE in the final-model encoding
     # (Table 5 Final-Model column). Table 5 footnote a documents the power form.
-    vc <- exp(lvc) * BSA_BASE * (ALB / 34)^e_alb_vc
+    vc <- exp(lvc) * BSA_BASE * (ALB / 34)^cov_alb_vc
 
     q  <- exp(lq + etalq)
     vp <- exp(lvp)

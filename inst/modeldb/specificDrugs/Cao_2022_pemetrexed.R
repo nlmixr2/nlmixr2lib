@@ -168,10 +168,10 @@ Cao_2022_pemetrexed <- function() {
 
     # Covariate effects (Table 2 theta_1/theta_2/theta_3; final-model equation).
     # CL = theta_CL * (CrCl/CrClMean)^theta_1 * exp(etaCL), CrClMean = 93.6.
-    e_crcl_cl <- 0.58; label("Power exponent of CRCL on clearance (unitless)")  # Table 2 theta_1 = 0.58 (RSE 26.90%)
+    cov_crcl_cl <- 0.58; label("Power exponent of CRCL on clearance (unitless)")  # Table 2 theta_1 = 0.58 (RSE 26.90%)
     # Q = theta_Q * exp(theta_2 * ERCC1_CC) * exp(theta_3 * CYP3A5_het) * exp(etaQ).
-    e_ercc1_q <- 0.83; label("ERCC1 rs3212986 C/C exponential effect on Q (unitless)")  # Table 2 theta_2 = 0.83 (RSE 29.66%)
-    e_cyp3a5_q <- 0.62; label("CYP3A5 rs776746 *1/*3 exponential effect on Q (unitless)")  # Table 2 theta_3 = 0.62 (RSE 36.45%)
+    cov_ercc1_q <- 0.83; label("ERCC1 rs3212986 C/C exponential effect on Q (unitless)")  # Table 2 theta_2 = 0.83 (RSE 29.66%)
+    cov_cyp3a5_q <- 0.62; label("CYP3A5 rs776746 *1/*3 exponential effect on Q (unitless)")  # Table 2 theta_3 = 0.62 (RSE 36.45%)
 
     # Interindividual variability. Exponential model Pi = theta * exp(eta)
     # (Methods). Table 2 'IIV(omega%)' 5.61 (CL) and 24.17 (Q) are the Phoenix
@@ -196,13 +196,13 @@ Cao_2022_pemetrexed <- function() {
   model({
     # 1. Individual PK parameters. Clearance scales with Cockcroft-Gault CrCl
     # by a power function normalised to the cohort mean 93.6 mL/min.
-    cl <- exp(lcl + etalcl) * (CRCL / 93.6)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 93.6)^cov_crcl_cl
     vc <- exp(lvc)
     # Intercompartmental clearance is raised in ERCC1 rs3212986 C/C homozygotes
     # and in CYP3A5 rs776746 *1/*3 heterozygotes (exponential effects).
     q <- exp(lq + etalq) *
-      exp(e_ercc1_q * SNP_ERCC1_RS3212986_CC) *
-      exp(e_cyp3a5_q * CYP3A5_STAR1_HET)
+      exp(cov_ercc1_q * SNP_ERCC1_RS3212986_CC) *
+      exp(cov_cyp3a5_q * CYP3A5_STAR1_HET)
     vp <- exp(lvp)
 
     # 2. Micro-constants.

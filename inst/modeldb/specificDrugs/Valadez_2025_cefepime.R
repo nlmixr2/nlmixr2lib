@@ -73,7 +73,7 @@ Valadez_2025_cefepime <- function() {
     # Valadez 2025 Table 2: CL1 = 4.45 L/h (95% CrI 3.22-5.37). Table 2
     # footnote defines CL1 as "creatinine clearance normalized clearance".
 
-    e_crcl_cl <- 0.76
+    cov_crcl_cl <- 0.76
     label("Power exponent on (CRCL / 120) for CL (unitless)")
     # Valadez 2025 Table 2: beta1 = 0.76 (95% CrI 0.52-0.92). Table 2
     # footnote: "non-linear scaling effect of clearance [i.e.,
@@ -89,7 +89,7 @@ Valadez_2025_cefepime <- function() {
     # "the median population parameter values for CL and Vd in non-ECMO
     # patients were 4.45 L/h and 16.3 L".
 
-    e_ecmo_status_vc <- 1.043
+    cov_ecmo_status_vc <- 1.043
     label("Exponential coefficient of ECMO_STATUS on central volume (unitless)")
     # Valadez 2025 Table 2: beta2 = 1.043 (95% CrI -0.40 to 1.59).
     # Enters as exp(beta2 * ECMO), NOT as (1 + beta2 * ECMO), per Eq 2
@@ -177,12 +177,12 @@ Valadez_2025_cefepime <- function() {
     wt_ref   <- 70  # kg, total body weight
 
     # Eq 1: CL = CL1 * (CrCL / 120)^beta1
-    cl <- exp(lcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl) * (CRCL / crcl_ref)^cov_crcl_cl
 
     # Eq 2: Vd = V1 * (WT / 70) * e^(beta2 * ECMO)
     # The weight term is a plain ratio (exponent exactly 1), and the ECMO
     # term is exponential rather than proportional -- see the ini() note.
-    vc <- exp(lvc) * (WT / wt_ref) * exp(e_ecmo_status_vc * ECMO_STATUS)
+    vc <- exp(lvc) * (WT / wt_ref) * exp(cov_ecmo_status_vc * ECMO_STATUS)
 
     # Distribution is parameterised as the micro-constants themselves, so
     # KCP and KPC are covariate-independent; the equivalent Q and Vp move

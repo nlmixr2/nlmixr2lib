@@ -71,10 +71,10 @@ vanderStoep_2019_treosulfan <- function() {
     # distribution of the central (V1) and peripheral compartment (V2) alpha is
     # fixed to 1.' Neither Table 2 nor the control stream reports an exponent
     # estimate; Data S4 hardcodes **0.75 and (WT/70).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 0.75 for Cl; Data S4 FSIZE=(WT/70)**0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent on (WT/70) for Q (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 0.75 for Q; Data S4 Q=THETA(3)*EXP(ETA(4))*FSIZE*FMAT re-uses the same FSIZE
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V1 (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 1 for V1; Data S4 V=TVV*EXP(ETA(2))*(WT/70)
-    e_wt_vp <- fixed(1); label("Allometric exponent on (WT/70) for V2 (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 1 for V2; Data S4 V2=THETA(4)*EXP(ETA(3))*(WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 0.75 for Cl; Data S4 FSIZE=(WT/70)**0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on (WT/70) for Q (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 0.75 for Q; Data S4 Q=THETA(3)*EXP(ETA(4))*FSIZE*FMAT re-uses the same FSIZE
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V1 (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 1 for V1; Data S4 V=TVV*EXP(ETA(2))*(WT/70)
+    cov_wt_vp <- fixed(1); label("Allometric exponent on (WT/70) for V2 (unitless)") # Methods Section 2.5 under Equation 4: alpha fixed to 1 for V2; Data S4 V2=THETA(4)*EXP(ETA(3))*(WT/70)
 
     # Sigmoid Emax maturation of clearance on postmenstrual age, Equation 5:
     #   F_mat = 1 / (1 + (PMA / TM50)^-Hill)
@@ -82,7 +82,7 @@ vanderStoep_2019_treosulfan <- function() {
     # Hill coefficient rounded to 1.2; the Data S4 control stream carries the
     # unrounded 1.22, which is used here (it reproduces the Table 3 dosing
     # recommendations slightly better -- see the vignette source-trace section).
-    pma_tm50 <- 38; label("Postmenstrual age at 50% of adult CL (week)") # Table 2 final model: TM50 = 38 weeks (RSE 19%; bootstrap median 43, 95% CI 22.2-74.4); Data S4 $THETA (0, 38) TM50
+    tmat50 <- 38; label("Postmenstrual age at 50% of adult CL (week)") # Table 2 final model: TM50 = 38 weeks (RSE 19%; bootstrap median 43, 95% CI 22.2-74.4); Data S4 $THETA (0, 38) TM50
     pma_hill <- 1.22; label("Hill coefficient of the postmenstrual-age CL maturation function (unitless)") # Data S4 $THETA (0, 1.22) Hill; Table 2 final model prints the same estimate rounded to 1.2 (RSE 34%; bootstrap median 1.1, 95% CI 0.3-3.2)
 
     # Correlated interindividual variability on all four disposition
@@ -130,10 +130,10 @@ vanderStoep_2019_treosulfan <- function() {
     ref_wt <- 70
 
     # Size scaling, Equation 4: F_size = (BW / 70 kg)^alpha.
-    size_cl <- (WT / ref_wt)^e_wt_cl
-    size_q <- (WT / ref_wt)^e_wt_q
-    size_vc <- (WT / ref_wt)^e_wt_vc
-    size_vp <- (WT / ref_wt)^e_wt_vp
+    size_cl <- (WT / ref_wt)^cov_wt_cl
+    size_q <- (WT / ref_wt)^cov_wt_q
+    size_vc <- (WT / ref_wt)^cov_wt_vc
+    size_vp <- (WT / ref_wt)^cov_wt_vp
 
     # Sigmoid Emax maturation, Equation 5, written exactly as the Data S4
     # control stream writes it (FMAT = 1/(1+(PMA/TM50)**(-HILL))). With a
@@ -143,7 +143,7 @@ vanderStoep_2019_treosulfan <- function() {
     # used for Q', and Results Section 3.3 reports 'The addition of maturation
     # of treosulfan Cl based on PMA on Cl and Q improved the model even
     # further'.
-    fmat <- 1 / (1 + (PAGE / pma_tm50)^(-pma_hill))
+    fmat <- 1 / (1 + (PAGE / tmat50)^(-pma_hill))
 
     # Decompose the integer conditioning-day column into binary indicators to
     # multiplex the three interoccasion-variability etas on log-CL. For a

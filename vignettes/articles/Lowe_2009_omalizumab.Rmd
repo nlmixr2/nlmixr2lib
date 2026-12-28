@@ -91,15 +91,15 @@ consolidates them.
 | `lvc_complex` (V_C/f at 70 kg)                                         | 6.31 L                   | log(6.31)                | Table 3 |
 | `lp_ige` (R/f, IgE production at 70 kg, 365 ng/mL IgE0)                | 1220 ug/day              | log(1220/190.07) nmol/d  | Table 3 (footnote dagger) |
 | `lkd0` (Kd at XT = ET, 365 ng/mL IgE0)                                 | 1.81 nmol/L              | log(1.81)                | Table 3 |
-| `e_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
-| `e_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
-| `e_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
-| `e_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
-| `e_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
-| `e_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
-| `e_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
-| `e_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
-| `e_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
+| `cov_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
+| `cov_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
+| `cov_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
+| `cov_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
+| `cov_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
+| `cov_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
+| `cov_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
+| `cov_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
+| `cov_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
 | `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |
 | `etalcl` + `etalvc` block (variance, covariance, variance)             | 0.162; 0.103; 0.0901     | identical                | Table 3 |
@@ -107,7 +107,7 @@ consolidates them.
 | `etalcl_complex` + `etalp_ige` block                                   | 0.0649; -0.0101; 0.0701  | identical                | Table 3 |
 | `etalvc_complex` (variance)                                            | 0.0519                   | 0.0519                   | Table 3 |
 | `etalkd0` (variance)                                                   | 0.0991                   | 0.0991                   | Table 3 |
-| `propSd` / `propSd_totalIgE` / `propSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
+| `expSd` / `expSd_totalIgE` / `expSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
 | MW(omalizumab) = 150 kDa, MW(IgE) = 190.07 kDa                         | implicit (mass-to-mole)  | 150, 190.07              | Hayashi 2007 page 552 (paper reference [22]) |
 
 # Virtual cohort
@@ -406,14 +406,9 @@ reproduced.
   190.07 kDa are inherited from the Hayashi 2007 model file (paper
   reference [22]); Lowe 2009 does not restate explicit MWs but
   acknowledges using the same Hayashi-2007 mass-to-mole conversions.
-- **Residual error written as proportional rather than exact
-  log-normal.** Lowe 2009 page 65 describes log-transform-both-sides
-  with additive residual error on the log scale. For sigma in the
-  0.24-0.26 range encountered here, Y = F * exp(eps) is well
-  approximated by Y = F * (1 + eps), so a proportional error model
-  with propSd = sqrt(sigma^2) is faithful to within third-order eps
-  terms. The exact log-normal form could be used in future revisions
-  via `lnorm()`.
+- **Residual error.** Lowe 2009 page 65 describes log-transform-both-sides
+  with additive residual error on the log scale, encoded as `lnorm()` for
+  each output with log-scale SD `sqrt(sigma^2)` from the Table 3 variances.
 - **V_E/f shared with V_X/f.** Lowe 2009 Table 3 lists "Volume,
   omalizumab and IgE, V_X/f & V_E/f" on a single row with a single
   variance estimate. The model file enforces this by setting

@@ -92,7 +92,7 @@ Ozdin_2025_dexamethasone <- function() {
       notes = paste(
         "Time-fixed per subject. Two distinct roles in this model.",
         "(1) Multiplicative power-form effect on clearance:",
-        "e_dis_healthy_cl^DIS_HEALTHY with e_dis_healthy_cl = 1 / 0.899 =",
+        "cov_dis_healthy_cl^DIS_HEALTHY with cov_dis_healthy_cl = 1 / 0.899 =",
         "1.112, i.e. healthy adults clear dexamethasone about 11 percent",
         "faster than patients with ataxia telangiectasia at the same body",
         "weight (equivalently, about 10 percent lower CL in patients, the",
@@ -286,8 +286,8 @@ Ozdin_2025_dexamethasone <- function() {
     # "FIXED" with no RSE and no bootstrap CI; Methods section 2.4 "Body
     # weight was incorporated as a fixed allometric scaling factor"). CL and
     # Q share the 0.75 exponent; V1 and V2 share the exponent of 1.
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Table 2: "Weight effect on CL/Q -> * (Weight/70)^theta", 0.75 FIXED
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent of body weight on V1 and V2 (unitless)")  # Table 2: "Weight effect on V1/V2 -> * (Weight/70)^theta", 1 FIXED
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Table 2: "Weight effect on CL/Q -> * (Weight/70)^theta", 0.75 FIXED
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent of body weight on V1 and V2 (unitless)")  # Table 2: "Weight effect on V1/V2 -> * (Weight/70)^theta", 1 FIXED
 
     # ---------------------------------------------------------------
     # Disease-status effect on clearance. The source form is
@@ -296,7 +296,7 @@ Ozdin_2025_dexamethasone <- function() {
     # Table 2 row "Patient effect on CL -> * theta_PTNT"). Re-expressed on
     # the canonical DIS_HEALTHY = 1 - PTNT orientation, the multiplier
     # becomes 1 / 0.899 = 1.112 raised to DIS_HEALTHY.
-    e_dis_healthy_cl <- 1 / 0.899; label("Multiplicative effect of healthy status on CL (unitless)")  # Table 2: theta_PTNT 0.899 (RSE 10%), reciprocal for the DIS_HEALTHY orientation
+    cov_dis_healthy_cl <- 1 / 0.899; label("Multiplicative effect of healthy status on CL (unitless)")  # Table 2: theta_PTNT 0.899 (RSE 10%), reciprocal for the DIS_HEALTHY orientation
 
     # ---------------------------------------------------------------
     # Between-subject variability, Ozdin 2025 Table 2 "Between Subject
@@ -349,10 +349,10 @@ Ozdin_2025_dexamethasone <- function() {
     #   TVV2 = THETA(4) * (WTBL/70)**1                     ; V2 = TVV2*EXP(ETA(4))
     # ETA(3) and ETA(4) sit on $OMEGA blocks fixed to 0, so Q and V2 carry
     # no between-subject variability here.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * e_dis_healthy_cl^DIS_HEALTHY
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * cov_dis_healthy_cl^DIS_HEALTHY
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants for the two-compartment central-disposition model
     # (NONMEM ADVAN3 TRANS4: central (V1) <-> peripheral (V2), elimination

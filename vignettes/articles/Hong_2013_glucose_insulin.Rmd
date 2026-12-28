@@ -61,8 +61,8 @@ The per-parameter origin is recorded in the in-file comments next to each `ini()
 | `kIE`          | 0.00291 1/min                          | Table I                                                                         |
 | `Tsec`         | 3.54 min (FIXED, lit value ref 16)     | Hong 2013 Results section                                                       |
 | `Tdur`         | 1.76 min (FIXED, lit value ref 16)     | Hong 2013 Results section                                                       |
-| `propSd_Gc`    | 10.3% (proportional in linear space)   | Table I residual error sigma_G_HGC                                              |
-| `propSd_Ic`    | 25.7% (proportional in linear space)   | Table I residual error sigma_I_HGC                                              |
+| `expSd_Gc`     | 10.3% (SD on the log scale)            | Table I residual error sigma_G_HGC                                              |
+| `expSd_Ic`     | 25.7% (SD on the log scale)            | Table I residual error sigma_I_HGC                                              |
 
 ## MTT model (Table II)
 
@@ -81,8 +81,8 @@ The per-parameter origin is recorded in the in-file comments next to each `ini()
 | `IPRG`         | 3.06                                   | Table II                                                                        |
 | `CLG / VG`     | FIXED from HGC                         | Hong 2013 Results section (carried from HGC Table I)                            |
 | `CLI / VI / kIE` | FIXED from HGC                       | Hong 2013 Results section (carried from HGC Table I)                            |
-| `propSd_Gc`    | 7.02% (proportional in linear space)   | Table II residual error sigma_G_MTT                                             |
-| `propSd_Ic`    | 30.2% (proportional in linear space)   | Table II residual error sigma_I_MTT                                             |
+| `expSd_Gc`     | 7.02% (SD on the log scale)            | Table II residual error sigma_G_MTT                                             |
+| `expSd_Ic`     | 30.2% (SD on the log scale)            | Table II residual error sigma_I_MTT                                             |
 
 ## Dimensional analysis
 
@@ -97,7 +97,7 @@ Both models use `glucose` as a state holding glucose **amount** in mg, `insulin`
 | Gaussian `ir_first`                         | mU/min                         | mU / min (Amplitude in mU, Tdur in min)                                              |
 | Linear `ir_second = gamma * t * delta_g`    | mU/min                         | mU/(min^2*(mg/L)) * min * (mg/L) = mU/min                                            |
 | `(CLI / VI) * insulin`                      | mU/min                         | (L/min / L) * mU = mU/min                                                            |
-| `kie * (insulin/VI - effect)`               | (mU/L)/min                     | (1/min) * (mU/L) = (mU/L)/min                                                        |
+| `ke0_insulin * (insulin/VI - effect)`               | (mU/L)/min                     | (1/min) * (mU/L) = (mU/L)/min                                                        |
 | MTT `absg` (Eq. 5)                          | mg/min                         | ktr (1/min) * meal dose (mg) * BIO, times the dimensionless Savic shape              |
 
 All ODE right-hand sides match their state-divided-by-time units consistently.
@@ -407,7 +407,7 @@ Glucose follows Figure 6: the median peak height and time match, and the 240-min
 - **ABSG50 fixed to 14.8 mg/min (Jauslin 2007 literature value).** Emax and ABSG50 in the MTT model were correlated and only their product was identifiable; the paper fixed ABSG50 to the Jauslin 2007 OGTT value. The paper reports a sensitivity analysis: fixing ABSG50 to 0.148 mg/min (100x lower than the literature value) does not change the fixed and random effects parameter estimates by more than 25% except for `n` (1.42 vs 0.781) and MTT (44.2 vs 62.5 min) -- so this calibration is an identifiability convention rather than a load-bearing assumption.
 - **MTT disposition parameters fixed from HGC.** The MTT model takes CLG / VG / CLI / VI / kIE at their HGC Table I point estimates per the paper's Results section: "The population parameters including CLG, VG, CLI, VI, and kIE were fixed to those estimated from the HGC model with the assumption that these disposition parameters should not markedly differ between HGC and MTT after the incretin effect had been taken into account."
 - **Per-subject GCss and ICss supplied via covariate columns.** The paper does not report a single typical-value GCss or ICss because they were treated as per-subject baselines; in the model file, FPG (= GCss) and INS_BL (= ICss) are required covariates. Default reference values 130 mg/dL and 13 mU/L are used in the simulations above but downstream users should supply per-subject baselines for population work.
-- **Log-additive residual error implemented as proportional in linear space.** The paper uses additive epsilon on log-transformed observations, which it notes "approximately corresponds to a proportional error model on nontransformed data." The model files implement the proportional-in-linear-space form per the paper's own interpretation; for downstream use cases where a strict log-normal residual is preferred, swap `~ prop(propSd_*)` for `~ lnorm(expSd_*)` with the same numeric value.
+- **Log-additive residual error.** The paper uses additive epsilon on log-transformed observations, so the model files use `~ lnorm(expSd_*)`.
 - **HGC GIR (glucose infusion rate) is a user-supplied dataset input.** The Biostator regulates GIR minute-to-minute in the actual study; in the model, GIR enters as dose / infusion records on the `glucose` compartment via the dataset. The vignette uses a constant approximate GIR of 200 mg/min for illustration; downstream users can supply any observed or simulated GIR profile.
 - **HGC Gaussian first-phase pulse is not gated by glucose elevation.** The paper's HGC insulin-secretion equation `IR_first(t) = Amplitude / (Tdur * sqrt(2*pi)) * exp(-(t - Tsec)^2 / (2 * Tdur^2))` fires at t ~= Tsec = 3.54 min regardless of whether a glucose challenge is present at t = 0. The paper implicitly treats t = 0 as the start of the HGC procedure; the model file does the same. Consequently, drug-free baseline simulations show a small transient insulin spike at ~3.5 min and a small glucose dip from baseline within the first ~10 min before returning to baseline (see the approach-to-baseline check above). Downstream users who want to skip the first-phase pulse can multiply `ir_first` by a glucose-elevation gate (`(G/VG - GCss > 0)`) or set Amplitude to zero. The MTT companion model has no first-phase pulse and therefore holds exactly at baseline under no perturbation.
 - **Meal absorption follows Eq. 5 as printed, with Stirling's approximation.** Eq. 5 divides by sqrt(2 pi) n^(n + 0.5) e^(-n), Stirling's approximation of gamma(n + 1), and BIO = 0.252 was estimated with that form. At n = 0.781 it is 0.903 of the exact gamma(1.781), so the model absorbs 1 / 0.903 = 1.108 times what rxode2's `transit()` (which uses the exact gamma) would: 27.9 g rather than 25.2 g of the 100 g dummy meal. The model writes Eq. 5 out rather than calling `transit()`, also because ABSG drives the incretin term of Eq. 7 as well as the glucose input, and `transit()` reads the dose only inside the `d/dt()` of the dosed compartment. ABSG is 0 before the first meal; a second meal replaces the first one's absorption, since the dose amount and time it reads are those of the last dose. For the typical subject the earlier meal then loses 42% of its absorption when the next comes 1 h later (two meals absorb 44.0 g rather than 55.8 g), 11% at 2 h, 5% at 2.5 h and less than 1% from 3.6 h on, so meals 4 h apart lose almost nothing (0.6%).

@@ -1,0 +1,28 @@
+names:
+- ISS_III
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline International Staging System (ISS) stage III multiple myeloma
+  (serum beta-2-microglobulin >= 5.5 mg/L), 0 = otherwise (ISS stage I or stage II).
+  Time-fixed per subject. Paired with `ISS_II`; see that entry for the full staging
+  definition and the family encoding.
+reference_category: 0; family reference level is ISS stage I (`ISS_II` = 0 and `ISS_III`
+  = 0).
+source_aliases:
+- alias: ISS
+  note: '`ISS` (ordinal categorical column with levels I / II / III, or integer 1
+    / 2 / 3) -- decompose: `ISS_III = as.integer(ISS == "III")`.'
+  from: bullet
+example_models:
+- Miao_2023_teclistamab.R
+- Gong_2025_talquetamab.R
+notes: Mutually exclusive with `ISS_II` -- see the `ISS_II` notes for why this family
+  uses level indicators rather than the cumulative `>=` encoding used by `ECOG_GE1`
+  / `ECOG_GE2`. Worse ISS stage is associated with higher teclistamab clearance and
+  therefore lower exposure (Miao 2023), the opposite direction from the usual disease-burden
+  intuition for a T-cell engager; Miao 2023 attributes the association to disease
+  status rather than target binding.
+gloss: canonical for International Staging System stage III indicator in multiple
+  myeloma
+section: Oncology

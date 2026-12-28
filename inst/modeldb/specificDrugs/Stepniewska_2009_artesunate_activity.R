@@ -157,11 +157,11 @@ Stepniewska_2009_artesunate_activity <- function() {
     label("First-order absorption rate constant (1/h)") # Table 4 Anti-malarial Activity: Ka = 4.744 (SE 2.587)
     lcl <- log(0.616)
     label("Apparent clearance of total activity per kg after the first dose; CL/F (L/kg/h)") # Table 4 Anti-malarial Activity: CL/F = 0.616 (SE 0.071), first dose period
-    e_multi_dose_cl <- 0.662
+    cov_multi_dose_cl <- 0.662
     label("Additive increase in CL/F after later doses (L/kg/h)") # Table 4 Anti-malarial Activity: 'Increase in CL/F due to the 3rd dose period' = 0.662 (SE 0.150)
     lvc <- log(2.134)
     label("Apparent volume of total activity per kg at age 32 months; V/F (L/kg)") # Table 4 Anti-malarial Activity: V/F = 2.134 (SE 0.287)
-    e_age_vc <- 0.063
+    cov_age_vc <- 0.063
     label("Additive change in V/F per month of age (L/kg/month)") # Table 4 Anti-malarial Activity: 'Effect of Age on V/F' = 0.063 (SE 0.013)
 
     # IIV is log-normal and the reported CV% is the square root of the variance
@@ -183,8 +183,8 @@ Stepniewska_2009_artesunate_activity <- function() {
     # Per-kilogram CL/F and V/F with additive covariate effects. Age enters in
     # months, centred at the median age of 32 months.
     age_months <- AGE * 12
-    clkg <- exp(lcl) + e_multi_dose_cl * MULTI_DOSE
-    vckg <- (exp(lvc) + e_age_vc * (age_months - 32)) * exp(etalvc)
+    clkg <- exp(lcl) + cov_multi_dose_cl * MULTI_DOSE
+    vckg <- (exp(lvc) + cov_age_vc * (age_months - 32)) * exp(etalvc)
 
     ka <- exp(lka)
     cl <- clkg * WT

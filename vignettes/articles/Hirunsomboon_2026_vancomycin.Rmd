@@ -60,8 +60,8 @@ collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL intercept at AGE = 0, non-adsorptive membrane) | 2.82 L/h | Table 3, `CL pop`, RSE 19.0% |
 | `lvc` (V) | 94.97 L | Table 3, `V pop`, RSE 10.5% |
-| `e_age_cl` | -0.007 1/year | Table 3, `theta CL,age`, RSE 44.0% |
-| `e_filt_adsorptive_cl` | 0.053 | Table 3, `theta CL,MM=1`, RSE 49.5% |
+| `cov_age_cl` | -0.007 1/year | Table 3, `theta CL,age`, RSE 44.0% |
+| `cov_filt_adsorptive_cl` | 0.053 | Table 3, `theta CL,MM=1`, RSE 49.5% |
 | `etalcl` | var = 0.2001^2 | Table 3, `IIV CL (%)` = 20.01, RSE 22.4% (omega x 100; bootstrap median 0.17) |
 | `etalvc` | var = 0.2163^2 | Table 3, `IIV V (%)` = 21.63, RSE 46.6% (omega x 100; bootstrap median 0.19) |
 | `propSd` | 0.26 | Table 3, `sigma (%)` = 0.26, RSE 8.60% (bootstrap median 0.26) |

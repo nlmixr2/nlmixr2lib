@@ -64,7 +64,7 @@ an in-file comment naming its origin. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL, 70 kg) | 146 mL/h | Lin 2021 Table 2 (95% CI 128.4-163.6, RSE 6.15%); Results final CL equation |
-| `e_wt_cl` | 0.863 | Lin 2021 Table 2 CL row `146 x (WT/70)^0.863`; Results final CL equation |
+| `cov_wt_cl` | 0.863 | Lin 2021 Table 2 CL row `146 x (WT/70)^0.863`; Results final CL equation |
 | `lvc` (Vd) | 3030 mL | Lin 2021 Table 2 (95% CI 2655-3405, RSE 6.32%) |
 | `lfdepot` (F, IM) | 0.365 | Lin 2021 Table 2 (95% CI 0.3074-0.4226, RSE 8.05%); Results "bioavailability at 36.5%" |
 | `lka` (ka) | 0.0348 1/h | Lin 2021 Table 2 (95% CI 0.02942-0.04018, RSE 7.89%) |

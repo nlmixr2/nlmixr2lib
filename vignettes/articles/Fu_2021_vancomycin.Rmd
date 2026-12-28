@@ -65,9 +65,9 @@ str(rxode2::rxode(readModelDb("Fu_2021_vancomycin"))$population)
 | `lvc` | log(20.5 L) | Table 3 (RSE 17.3%) |
 | `lq` | log(15.2 L/h) | Table 3 (RSE 23.4%) |
 | `lvp` | log(50 L) | Table 3 (RSE 27.2%) |
-| `e_crcl_cl` | 0.895 | Table 3, theta CLCR_CL (RSE 14.3%) |
-| `e_wt_cl`, `e_wt_q` | 0.75, held constant | Equations (6) and (8); no estimate in Table 3 |
-| `e_wt_vc`, `e_wt_vp` | 1, held constant | Equations (7) and (9); no estimate in Table 3 |
+| `cov_crcl_cl` | 0.895 | Table 3, theta CLCR_CL (RSE 14.3%) |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, held constant | Equations (6) and (8); no estimate in Table 3 |
+| `cov_wt_vc`, `cov_wt_vp` | 1, held constant | Equations (7) and (9); no estimate in Table 3 |
 | `etalcl` | 0.178^2 = 0.031684 | Table 3, eta1 = 17.8% (RSE 15%) |
 | `etalvc` | 0.33^2 = 0.1089 | Table 3, eta2 = 33% (RSE 35.8%) |
 | `etalq`, `etalvp` | 0, held constant | Equations (8)-(9) carry eta3/eta4; no magnitude reported |

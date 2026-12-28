@@ -68,10 +68,10 @@ collects them in one place.
 | `lvc`                | `log(4.62)`   | Table 2 V1 = 4.62 L (95% CI 4.34-4.93) at male reference |
 | `lvp`                | `log(8.61)`   | Table 2 V2 = 8.61 L (95% CI 7.45-9.81) |
 | `lq`                 | `log(1.02)`   | Table 2 Q = 1.02 L/day (95% CI 0.664-1.95) |
-| `e_age_cl_ss`        | `-0.00820`    | Table 2 age effect on CL1 (-0.82% per year above 60) |
-| `e_wt_cl_ss`         | `1.23`        | Table 2 weight effect on CL1 (power exponent; 95% CI 0.70-1.73 brackets allometric 0.75) |
-| `e_sexf_vc`          | `-0.214`      | Table 2 sex effect on V1 (women 21.4% lower) |
-| `e_pfs_event_cl_exp_kdes`   | `-0.822`      | Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334) |
+| `cov_age_cl_ss`        | `-0.00820`    | Table 2 age effect on CL1 (-0.82% per year above 60) |
+| `cov_wt_cl_ss`         | `1.23`        | Table 2 weight effect on CL1 (power exponent; 95% CI 0.70-1.73 brackets allometric 0.75) |
+| `cov_sexf_vc`          | `-0.214`      | Table 2 sex effect on V1 (women 21.4% lower) |
+| `cov_pfs_event_cl_exp_kdes`   | `-0.822`      | Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334) |
 | `etalcl_exp_inf`          | `0.03365`     | Table 2 IIV CL1 (CV 18.5%; log(1 + 0.185^2)) |
 | `etalcl_exp_kdes`           | `1.27874`     | Table 2 IIV KD (CV 161%; log(1 + 1.61^2); 22.7% shrinkage) |
 | `etalvc`             | `0.01337`     | Table 2 IIV V1 (CV 11.6%; log(1 + 0.116^2)) |

@@ -124,8 +124,8 @@ Truong_2025_ivacaftor <- function() {
     # the allometric rule, the power exponents for bodyweight effect were
     # fixed to 0.75 and 1 for the apparent clearance and the apparent volume
     # of distribution parameters."
-    e_wt_cl <- fixed(0.75); label("Allometric WT exponent on CL/F (unitless)")           # Truong 2025 Methods 2.4 and Results 3.2: exponent fixed to 0.75
-    e_wt_vc <- fixed(1);    label("Allometric WT exponent on V/F (unitless)")            # Truong 2025 Methods 2.4 and Results 3.2: exponent fixed to 1
+    cov_wt_cl <- fixed(0.75); label("Allometric WT exponent on CL/F (unitless)")           # Truong 2025 Methods 2.4 and Results 3.2: exponent fixed to 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric WT exponent on V/F (unitless)")            # Truong 2025 Methods 2.4 and Results 3.2: exponent fixed to 1
 
     # IIV. Truong 2025 Methods 2.4: "The between-subject variabilities (BSV)
     # were ascribed to an exponential model." The Table 2 footnote defines
@@ -155,8 +155,8 @@ Truong_2025_ivacaftor <- function() {
     # Individual parameters.
     tlag <- exp(ltlag)
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc   <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc   <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
 
     # Micro-constant.
     kel <- cl / vc

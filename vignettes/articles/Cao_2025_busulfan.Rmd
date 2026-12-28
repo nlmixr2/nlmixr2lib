@@ -98,7 +98,7 @@ below collects them.
 | `tm50_mat` | 45.0 weeks | Table 2; Text S2 `$THETA(7)` |
 | `hill_mat` | 1.11 | Table 2; Text S2 `$THETA(8)` |
 | `sdep_gsh` | 0.00259 L/mg (fixed) | Table 2; Text S2 `$THETA(9)`; value carried from Langenhorst 2020 |
-| `e_gst_sdep_gsh` | 0.28 | Table 2; Text S2 `$THETA(10)` |
+| `cov_gst_sdep_gsh` | 0.28 | Table 2; Text S2 `$THETA(10)` |
 | `etalcl` | 0.0539 | Table 2 BSV CL 23.2% (see Errata: the stream's `$OMEGA` prints 0.539) |
 | `etalvc` | 0.0244 | Table 2 BSV Vc 15.6%; Text S2 `$OMEGA` record 2 |
 | `etalvp` | 0.16 | Table 2 BSV Vp 40.0%; Text S2 `$OMEGA` record 3 |

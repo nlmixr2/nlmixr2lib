@@ -109,9 +109,9 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Absorption (Table 5, Inhaler column).
@@ -125,7 +125,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     label("Bioavailability of the oromucosally absorbed fraction (fraction)") # ESM $PK TVFBUCC = 1 with IIV; Sect. 2.3.4 'a F of 100%'
     lfdepot_oral <- fixed(log(0.395))
     label("Bioavailability of the swallowed fraction, from the oral model (fraction)") # ESM $PK ORAL_F = 0.395*EXP(ETA(6)); Table 4 F study 92NNBT005 39.5%
-    e_study_97nnin024_f <- 0.660
+    cov_study_97nnin024_f <- 0.660
     label("Fractional increase in buccal and oral bioavailability in study 97NNIN024 (fraction)") # Table 5 'F increase, Study 97NNIN024 (%)' 66.0
 
     # Time-dependent clearance change, Eq. 2 (Table 5).
@@ -180,8 +180,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Time-dependent clearance change, Eq. 2, with T the time since the
     #    first dose of the period (ESM TSSP), taken as the time after the
@@ -237,7 +237,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     #    effective input duration is F * 20 min. ESM F1 = (1-FRSW)*BUCCAL_F
     #    and F5 = FRSW*ORAL_F. Only the virtual pre-washout smoking bolus
     #    enters central.
-    f_study <- 1 + e_study_97nnin024_f * STUDY_97NNIN024
+    f_study <- 1 + cov_study_97nnin024_f * STUDY_97NNIN024
     fdepot_buccal <- exp(lfdepot_buccal + etalfdepot_buccal) * f_study
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral) * f_study
     f(depot_buccal) <- fdepot_buccal * (1 - fsw)

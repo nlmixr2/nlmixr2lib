@@ -39,6 +39,7 @@ Dabour_2026_doxorubicin <- function() {
     "transit4_gdf15",
     "gdf15"
   )
+  paper_specific_parameters <- c("lcle_doxol")
 
   covariateData <- list(
     DOSE_DOXORUBICIN_CUM_MGM2 = list(
@@ -198,8 +199,8 @@ Dabour_2026_doxorubicin <- function() {
     lkout_gdf15 <- log(1.012); label("GDF15 first-order degradation rate constant Kout (1/h)") # Dabour 2026 Table 2 K_out 1.012 h-1 (RSE 24.6%)
     lemax_gdf15 <- log(16.837); label("Maximal fractional stimulation of GDF15 production by doxorubicin Emax (unitless)") # Dabour 2026 Table 2 E_max 16.837 (RSE 11.5%)
     lec50_gdf15 <- log(0.0385); label("Doxorubicin concentration giving half-maximal GDF15 stimulation EC50 (mg/L)") # Dabour 2026 Table 2 EC50 0.0385 ug/mL (RSE 21.3%)
-    e_dose_doxorubicin_cum_mgm2_rbase_gdf15 <- 0.352; label("Power exponent of cumulative doxorubicin dose (/60 mg/m^2) on GDF15 baseline (unitless)") # Dabour 2026 Table 2 beta1 0.352 (RSE 32.8%); Equation 4
-    e_bmi_rbase_gdf15 <- 0.956; label("Power exponent of BMI (/25 kg/m^2) on GDF15 baseline (unitless)") # Dabour 2026 Table 2 beta2 0.956 (RSE 38.2%); Equation 4
+    cov_dose_doxorubicin_cum_mgm2_rbase_gdf15 <- 0.352; label("Power exponent of cumulative doxorubicin dose (/60 mg/m^2) on GDF15 baseline (unitless)") # Dabour 2026 Table 2 beta1 0.352 (RSE 32.8%); Equation 4
+    cov_bmi_rbase_gdf15 <- 0.956; label("Power exponent of BMI (/25 kg/m^2) on GDF15 baseline (unitless)") # Dabour 2026 Table 2 beta2 0.956 (RSE 38.2%); Equation 4
 
     # --- Between-subject variability; omega^2 = log(CV^2 + 1) ---
     etalcl ~ fixed(0.006915) # Liang 2016 Table 2 BSV CL_dox 8.33% CV
@@ -273,8 +274,8 @@ Dabour_2026_doxorubicin <- function() {
 
     # GDF15: kin = R0 * kout, Emax stimulation, four transit compartments
     rbase_gdf15 <- exp(lrbase_gdf15 + etalrbase_gdf15 + iov_rbase_gdf15) *
-      (DOSE_DOXORUBICIN_CUM_MGM2 / 60)^e_dose_doxorubicin_cum_mgm2_rbase_gdf15 *
-      (BMI / 25)^e_bmi_rbase_gdf15
+      (DOSE_DOXORUBICIN_CUM_MGM2 / 60)^cov_dose_doxorubicin_cum_mgm2_rbase_gdf15 *
+      (BMI / 25)^cov_bmi_rbase_gdf15
     ktr_gdf15 <- exp(lktr_gdf15)
     kout_gdf15 <- exp(lkout_gdf15 + etalkout_gdf15)
     emax_gdf15 <- exp(lemax_gdf15)

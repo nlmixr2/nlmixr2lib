@@ -59,11 +59,11 @@ review.
 | `lvp` (V2)           | 25.2 L               | Table 2, row "theta2"                                                                        |
 | `lq`  (Q)            | 0.341 L/h            | Table 2, row "theta3"                                                                        |
 | `lcl` (CL)           | 0.491 L/h            | Table 2, row "theta4"                                                                        |
-| `e_wt_vc` (fixed 1)  | 1                    | Results "allometric coefficients of 0.75 for CL and Q, 1 for V1 and V2"                      |
-| `e_wt_vp` (fixed 1)  | 1                    | Results (same sentence)                                                                      |
-| `e_wt_q`  (fixed 0.75)| 0.75                | Results (same sentence)                                                                      |
-| `e_wt_cl` (fixed 0.75)| 0.75                | Results (same sentence)                                                                      |
-| `e_crcl_cl`          | 0.606                | Table 2, row "theta5" (RF factor)                                                            |
+| `cov_wt_vc` (fixed 1)  | 1                    | Results "allometric coefficients of 0.75 for CL and Q, 1 for V1 and V2"                      |
+| `cov_wt_vp` (fixed 1)  | 1                    | Results (same sentence)                                                                      |
+| `cov_wt_q`  (fixed 0.75)| 0.75                | Results (same sentence)                                                                      |
+| `cov_wt_cl` (fixed 0.75)| 0.75                | Results (same sentence)                                                                      |
+| `cov_crcl_cl`          | 0.606                | Table 2, row "theta5" (RF factor)                                                            |
 | `etalvc` (22.2% CV)  | 0.04811              | Table 2, IIV row "V1"                                                                        |
 | `etalq`  (131.5% CV) | 1.00402              | Table 2, IIV row "Q"                                                                         |
 | `etalcl` (31.8% CV)  | 0.09633              | Table 2, IIV row "CL"                                                                        |

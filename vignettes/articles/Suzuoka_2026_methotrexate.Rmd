@@ -71,10 +71,10 @@ Final column of Table 2, which Table S1 and Eqs 11-12 repeat.
 | `lvc` (theta2) | 10.4 L | Table 2 Final; Table S1 |
 | `lq` (theta3) | 0.0714 L/h | Table 2 Final; Table S1 |
 | `lvp` (theta4) | 1.07 L | Table 2 Final; Table S1 |
-| `e_bsa_cl` (theta5) | 0.357 | Table 2 Final; Eq 11 |
-| `e_hydration_rate_bsa_cl` (theta6) | 0.107 | Table 2 Final; Eq 11 |
-| `e_age_q` (theta7) | 0.753 | Table 2 Final; Eq 12; Table 4; Table S1 footnote |
-| `e_hydration_rate_bsa_q` (theta8) | 0.176 | Table 2 Final; Eq 12; Table 4; Table S1 footnote |
+| `cov_bsa_cl` (theta5) | 0.357 | Table 2 Final; Eq 11 |
+| `cov_hydration_rate_bsa_cl` (theta6) | 0.107 | Table 2 Final; Eq 11 |
+| `cov_age_q` (theta7) | 0.753 | Table 2 Final; Eq 12; Table 4; Table S1 footnote |
+| `cov_hydration_rate_bsa_q` (theta8) | 0.176 | Table 2 Final; Eq 12; Table 4; Table S1 footnote |
 | `etalcl` | log(1 + 0.164^2) = 0.02654 | Table 2 Final, omegaCL 16.4% CV |
 | `etalvp` | log(1 + 0.140^2) = 0.01941 | Table 2 Final, omegaVp 14.0% CV |
 | `propSd` | 0.312 | Table 2 Final, sigma 31.2% CV; Results "proportional error model" |
@@ -197,14 +197,14 @@ ev_s1 <- do.call(rbind, lapply(seq_along(hydr_levels), function(i) {
 # Panel A model: Table S1 'Final model without HYDR on CL'.
 mod_a <- rxode2::ini(
   mod_typ,
-  lcl = log(3.51), lq = log(0.0720), e_bsa_cl = 0.361,
-  e_hydration_rate_bsa_cl = 0, e_age_q = 0.723, e_hydration_rate_bsa_q = 0.176
+  lcl = log(3.51), lq = log(0.0720), cov_bsa_cl = 0.361,
+  cov_hydration_rate_bsa_cl = 0, cov_age_q = 0.723, cov_hydration_rate_bsa_q = 0.176
 )
 variants <- list(
   "A as printed" = mod_a,
-  "A swapped" = rxode2::ini(mod_a, e_age_q = 0.176, e_hydration_rate_bsa_q = 0.723),
+  "A swapped" = rxode2::ini(mod_a, cov_age_q = 0.176, cov_hydration_rate_bsa_q = 0.723),
   "B as printed" = mod_typ,
-  "B swapped" = rxode2::ini(mod_typ, e_age_q = 0.176, e_hydration_rate_bsa_q = 0.753)
+  "B swapped" = rxode2::ini(mod_typ, cov_age_q = 0.176, cov_hydration_rate_bsa_q = 0.753)
 )
 sim_s1 <- dplyr::bind_rows(lapply(names(variants), function(v) {
   s <- rxode2::rxSolve(variants[[v]], ev_s1, returnType = "data.frame")
@@ -341,7 +341,7 @@ attain <- function(m) {
 mod_eta <- rxode2::zeroRe(mod, which = "sigma")
 cells$printed <- suppressWarnings(attain(mod_eta))
 cells$swapped <- suppressWarnings(attain(
-  rxode2::ini(mod_eta, e_age_q = 0.176, e_hydration_rate_bsa_q = 0.753)
+  rxode2::ini(mod_eta, cov_age_q = 0.176, cov_hydration_rate_bsa_q = 0.753)
 ))
 cells$paper <- c(91.7, 72.5, 31.2, 92.0, 73.1, 32.2, 93.8, 78.2, 40.6)
 
@@ -512,8 +512,8 @@ stopifnot(
 
 # Assumptions and deviations
 
-- **Q exponents as printed.** The packaged model uses `e_age_q = 0.753` and
-  `e_hydration_rate_bsa_q = 0.176` exactly as Table 2, Eq 12, Table 4 and the
+- **Q exponents as printed.** The packaged model uses `cov_age_q = 0.753` and
+  `cov_hydration_rate_bsa_q = 0.176` exactly as Table 2, Eq 12, Table 4 and the
   Table S1 footnote print them. The paper's own simulations behave as if the two
   exponents were swapped (see Errata); the swapped reading is shown above
   through `rxode2::ini()` overrides and can be used the same way.

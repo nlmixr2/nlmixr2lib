@@ -122,13 +122,13 @@ Liao_2020_adalimumab <- function() {
   ini({
     # Adalimumab disposition -- Table 3 and Supplemental Table S1.
     lcl <- log(0.0124); label("Clearance of unbound adalimumab CL_D in an ADA-negative 81 kg subject (L/h)") # Table 3 CL_D 0.0124 L/h (90% CI 0.0120-0.0133); S1 theta1
-    e_wt_cl <- 0.701; label("Power exponent of body weight on CL_D and CL_C (unitless)") # Table 3 'Exponent for body weight effect' 0.701 (0.648-0.730); S1 theta12 shared by CL_D and CL_C
-    e_ada_cl <- 1.38; label("Multiplicative CL_D ratio, ADA-positive to ADA-negative subjects (unitless)") # Table 3 'Ratio: ADA positive to negative subjects' 1.38 (1.25-1.43); S1 theta15^ADA
+    cov_wt_cl <- 0.701; label("Power exponent of body weight on CL_D and CL_C (unitless)") # Table 3 'Exponent for body weight effect' 0.701 (0.648-0.730); S1 theta12 shared by CL_D and CL_C
+    cov_ada_cl <- 1.38; label("Multiplicative CL_D ratio, ADA-positive to ADA-negative subjects (unitless)") # Table 3 'Ratio: ADA positive to negative subjects' 1.38 (1.25-1.43); S1 theta15^ADA
     lvc <- log(10.3); label("Distribution volume of unbound adalimumab V_D at 81 kg (L)") # Table 3 V_D 10.3 L (10.2-11.0); S1 theta2
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on V_D (unitless)") # Table 3 V_D 'Exponent for body weight effect' 1 (FIX); S1 (WT/81) without exponent
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on V_D (unitless)") # Table 3 V_D 'Exponent for body weight effect' 1 (FIX); S1 (WT/81) without exponent
     lcl_complex <- log(0.111); label("Clearance of the adalimumab-ADA complex CL_C at 81 kg (L/h)") # Table 3 CL_C 0.111 L/h (0.109-0.139); S1 theta3
     lvc_ada <- log(1.86); label("Distribution volume of unbound ADA and of the complex, V_A = V_C, at 81 kg (L)") # Table 3 'V_A and V_C' 1.86 L (1.64-2.02); S1 theta5
-    e_wt_vc_ada <- fixed(1); label("Power exponent of body weight on V_A = V_C (unitless)") # Table 3 V_A/V_C 'Exponent for body weight effect' 1 (FIX)
+    cov_wt_vc_ada <- fixed(1); label("Power exponent of body weight on V_A = V_C (unitless)") # Table 3 V_A/V_C 'Exponent for body weight effect' 1 (FIX)
     lkel_ada <- fixed(log(0.00138)); label("Elimination rate constant of unbound ADA, CL_A/V_A (1/h)") # Table 3 'CL_A/V_A' 0.00138 1/h (FIX)
     kd <- fixed(3); label("Equilibrium dissociation constant of the adalimumab-ADA complex K_d (nM)") # Table 3 K_d 3 nM (FIX)
     lka <- log(0.0221); label("First-order SC absorption rate constant K_a (1/h)") # Table 3 K_a 0.0221 1/h (0.0205-0.0233); S1 theta6
@@ -136,7 +136,7 @@ Liao_2020_adalimumab <- function() {
     # ADA kinetics -- Table 3 and Supplemental Table S1.
     lktr <- log(0.000644); label("Rate constant of the ADA transit compartments K_tr (1/h)") # Table 3 K_tr 0.000644 1/h (0.000613-0.000767); S1 theta8
     lkin_ada <- log(0.132); label("ADA production rate K_INP in an ADA-negative subject, per unit transit signal (nmol/h)") # Table 3 K_INP 0.132 1/h (0.105-0.136); S1 theta9
-    e_ada_kin_ada <- 9.45; label("Multiplicative K_INP ratio, ADA-positive to ADA-negative subjects (unitless)") # Table 3 'Ratio: ADA positive to negative subjects' 9.45 (7.34-9.97); S1 theta14^ADA
+    cov_ada_kin_ada <- 9.45; label("Multiplicative K_INP ratio, ADA-positive to ADA-negative subjects (unitless)") # Table 3 'Ratio: ADA positive to negative subjects' 9.45 (7.34-9.97); S1 theta14^ADA
 
     # IIV (Table 3 'IIV' column, read as CV% of a log-normal parameter:
     # omega^2 = log(1 + CV^2)). Correlations converted to covariances.
@@ -151,9 +151,9 @@ Liao_2020_adalimumab <- function() {
     ) # Table 3 IIV K_tr 56.7%, K_INP 24.7%; 'Correlation between eta(K_INP) and eta(K_tr)' -0.149 -> cov = -0.149 * sqrt(0.27876 * 0.05922)
 
     # Residual error: Y = F * exp(eps) for each measurement type (Methods,
-    # Stochastic model components), encoded as proportional.
-    propSd <- 0.123; label("Proportional residual SD for adalimumab concentration (fraction)") # Table 3 'Residual variability for drug concentration' 12.3%
-    propSd_log10_ada_titer <- 0.291; label("Proportional residual SD for log10 ADA titer (fraction)") # Table 3 'Residual variability for log10(ADAtiter)' 29.1%
+    # Stochastic model components).
+    expSd <- 0.123; label("Residual SD on the log scale, adalimumab concentration (unitless)") # Table 3 'Residual variability for drug concentration' 12.3%
+    expSd_log10_ada_titer <- 0.291; label("Residual SD on the log scale, log10 ADA titer (unitless)") # Table 3 'Residual variability for log10(ADAtiter)' 29.1%
   })
   model({
     # Unit constants (not printed in the paper). Adalimumab molecular weight
@@ -167,15 +167,15 @@ Liao_2020_adalimumab <- function() {
     c_pc_acp <- 251 * 1000 / mw_pc
 
     # Covariate and random effects (Supplemental Table S1)
-    cl <- exp(lcl + etalcl) * (WT / 81)^e_wt_cl * e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 81)^e_wt_vc
-    cl_complex <- exp(lcl_complex) * (WT / 81)^e_wt_cl
-    vc_ada <- exp(lvc_ada) * (WT / 81)^e_wt_vc_ada
+    cl <- exp(lcl + etalcl) * (WT / 81)^cov_wt_cl * cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 81)^cov_wt_vc
+    cl_complex <- exp(lcl_complex) * (WT / 81)^cov_wt_cl
+    vc_ada <- exp(lvc_ada) * (WT / 81)^cov_wt_vc_ada
     vc_complex <- vc_ada
     cl_ada <- exp(lkel_ada) * vc_ada
     ka <- exp(lka + etalka)
     ktr <- exp(lktr + etalktr)
-    kin_ada <- exp(lkin_ada + etalkin_ada) * e_ada_kin_ada^ADA_POS
+    kin_ada <- exp(lkin_ada + etalkin_ada) * cov_ada_kin_ada^ADA_POS
 
     # Rapid-equilibrium binding (Supplemental Table S1, Additional
     # Relationships). The complex amount X_C is the smaller root of
@@ -210,7 +210,7 @@ Liao_2020_adalimumab <- function() {
     ada_titer <- c_ada_total / c_pc_acp - c_total / (c_pc_acp + kd)
     log10_ada_titer <- log10(max(ada_titer, 1))
 
-    Cc ~ prop(propSd)
-    log10_ada_titer ~ prop(propSd_log10_ada_titer)
+    Cc ~ lnorm(expSd)
+    log10_ada_titer ~ lnorm(expSd_log10_ada_titer)
   })
 }

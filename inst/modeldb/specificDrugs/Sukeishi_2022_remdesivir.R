@@ -145,9 +145,9 @@ Sukeishi_2022_remdesivir <- function() {
     # Covariate effects (Table 2 and the Results final-model equations):
     #   CL (L/h) = 11.8 * (eGFRnon-indexed / 74.7)^1.09
     #   Vd (L)   = 382 * (1 - 0.429 * AGE>=75)
-    e_crcl_cl <- 1.09
+    cov_crcl_cl <- 1.09
     label("Power exponent for eGFR non-indexed on CL (unitless)")                  # Sukeishi 2022 Table 2: theta_eGFRnon-indexed,CL = 1.09 (RSE 10.8%; bootstrap median 1.08, 95% CI 0.833-1.37)
-    e_age_ge_75_vc <- -0.429
+    cov_age_ge_75_vc <- -0.429
     label("Fractional change in Vd for age >= 75 years (unitless)")                # Sukeishi 2022 Table 2: theta_Age>=75,V = -0.429 (RSE 21.1%; bootstrap median -0.427, 95% CI -0.578 to -0.171)
 
     # Between-subject variability: exponential model (Results 'PopPK model
@@ -171,8 +171,8 @@ Sukeishi_2022_remdesivir <- function() {
     # Age indicator (Table 2 footnote): 1 if 75 years or older, else 0.
     age_ge_75 <- 0 + (AGE >= 75)
 
-    cl <- exp(lcl + etalcl) * (egfr_abs / 74.7)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (1 + e_age_ge_75_vc * age_ge_75)
+    cl <- exp(lcl + etalcl) * (egfr_abs / 74.7)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_age_ge_75_vc * age_ge_75)
 
     kel <- cl / vc
 

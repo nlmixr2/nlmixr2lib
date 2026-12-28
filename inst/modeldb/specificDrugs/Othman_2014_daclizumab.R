@@ -27,7 +27,7 @@ Othman_2014_daclizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (100, 150, 200, or 300 mg SC dose, or any IV dose)",
-      notes = "Othman 2014 estimated two separate absolute bioavailabilities for SC administration because dose-normalized exposure at 50 mg SC was lower than at higher SC doses. F = 0.84 for the clinical 100-300 mg SC range and F = 0.57 for the 50 mg SC cohort. Encoded as a dose-record-level covariate so that `e_dose_50mg_f * DOSE_50MG` reduces bioavailability only on 50 mg SC dose events. For Phase III clinical simulations (150 mg SC every 4 weeks) leave DOSE_50MG = 0. Derived from AMT; not a column in the source dataset.",
+      notes = "Othman 2014 estimated two separate absolute bioavailabilities for SC administration because dose-normalized exposure at 50 mg SC was lower than at higher SC doses. F = 0.84 for the clinical 100-300 mg SC range and F = 0.57 for the 50 mg SC cohort. Encoded as a dose-record-level covariate so that `cov_dose_50mg_f * DOSE_50MG` reduces bioavailability only on 50 mg SC dose events. For Phase III clinical simulations (150 mg SC every 4 weeks) leave DOSE_50MG = 0. Derived from AMT; not a column in the source dataset.",
       source_name = "(derived from AMT)"
     )
   )
@@ -70,12 +70,12 @@ Othman_2014_daclizumab <- function() {
     # Allometric exponents — estimated, not fixed (Othman 2014 reported that
     # fixing to the classical 0.75 / 1.0 was statistically less favorable than
     # the estimated values).
-    e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)")    # Table 2 (SFCL = 0.54)
-    e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2 (SFV = 0.64)
+    cov_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)")    # Table 2 (SFCL = 0.54)
+    cov_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2 (SFV = 0.64)
 
     # Relative bioavailability effect for the 50 mg SC cohort (multiplicative
     # fractional change on F). Derived as F_50mg / F_100-300mg - 1 = 0.57/0.84 - 1.
-    e_dose_50mg_f <- -0.32143; label("Relative change in bioavailability for 50 mg SC vs 100-300 mg SC (fraction)")  # Table 2 (F_50mg = 57%, F_100-300mg = 84%)
+    cov_dose_50mg_f <- -0.32143; label("Relative change in bioavailability for 50 mg SC vs 100-300 mg SC (fraction)")  # Table 2 (F_50mg = 57%, F_100-300mg = 84%)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)). Values are the SC
     # cohort IIV from Table 2 because the clinical route of administration for
@@ -105,10 +105,10 @@ Othman_2014_daclizumab <- function() {
   model({
     # Individual PK parameters with allometric weight scaling (reference 70 kg)
     ka  <- exp(lka + etalka)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    q   <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    q   <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -123,7 +123,7 @@ Othman_2014_daclizumab <- function() {
     # dose directly to `central` (cmt = 2) so f(depot) and alag(depot) have no
     # effect.
     alag(depot) <- exp(ltlag)
-    f(depot)    <- exp(lfdepot) * (1 + e_dose_50mg_f * DOSE_50MG)
+    f(depot)    <- exp(lfdepot) * (1 + cov_dose_50mg_f * DOSE_50MG)
 
     # Concentration: dose in mg, volumes in L -> mg/L = ug/mL
     Cc <- central / vc

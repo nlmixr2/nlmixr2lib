@@ -8,6 +8,8 @@ Panoilia_2015_bevacizumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lbm0")
+
   compartmentData <- list(
     central = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -61,8 +63,8 @@ Panoilia_2015_bevacizumab <- function() {
     # k was "either estimated or fixed to a certain value (0.75 for clearance and 1 for volume
     # parameters)". Discussion: "the developed TMDD (binding) model did not include any covariates
     # except for body weight in all clearance and volume parameters". The shared exponents follow.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on log(WT/70) shared by CL and Q (unitless)")
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on log(WT/70) shared by V1 and V2 (unitless)")
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on log(WT/70) shared by CL and Q (unitless)")
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on log(WT/70) shared by V1 and V2 (unitless)")
 
     # IIV (exponential, log-normal). omega^2 = log(CV^2 + 1) for CV reported as % in Table 3.
     # CL CV 20%   -> omega^2 = log(1 + 0.20^2) = 0.03922
@@ -73,10 +75,10 @@ Panoilia_2015_bevacizumab <- function() {
     etalbm0 ~ log(1 + 0.24^2)
 
     # Residual error: paper Methods page 796 ("Modeling was performed on log-transformed data ...
-    # an additive error model on log-transformed data"). NONMEM additive on log scale is
-    # proportional in linear space; Table 3 reports the resulting CV % directly.
-    propSd          <- 0.28; label("Proportional residual error for total bevacizumab (fraction)")  # Table 3 row Prop. error_bev
-    propSd_freeVegf <- 0.32; label("Proportional residual error for free VEGF165 (fraction)")        # Table 3 row Prop. error_VEGF165
+    # an additive error model on log-transformed data"). Table 3 reports the
+    # residual errors as CV %.
+    expSd          <- 0.28; label("Residual SD on the log scale, total bevacizumab (unitless)")  # Table 3 row Prop. error_bev
+    expSd_freeVegf <- 0.32; label("Residual SD on the log scale, free VEGF165 (unitless)")        # Table 3 row Prop. error_VEGF165
   })
   model({
     # ---- Unit-conversion constants ----
@@ -94,10 +96,10 @@ Panoilia_2015_bevacizumab <- function() {
     nmol_per_mg_bev <- 1e6 / mw_bev
 
     # ---- Individual parameters (Panoilia 2015 Methods Eq 3 with k fixed) ----
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q    <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp   <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q    <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp   <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     kout <- exp(lkout)
     bm0  <- exp(lbm0 + etalbm0)
     kss  <- exp(lkss)
@@ -148,7 +150,7 @@ Panoilia_2015_bevacizumab <- function() {
     # Free VEGF165 in ng/L: 1 nM = MW (g/mol) ng/L.
     freeVegf <- tfree * mw_vegf165
 
-    Cc       ~ prop(propSd)
-    freeVegf ~ prop(propSd_freeVegf)
+    Cc       ~ lnorm(expSd)
+    freeVegf ~ lnorm(expSd_freeVegf)
   })
 }

@@ -72,9 +72,9 @@ comment next to each `ini()` entry in
 | `lvc` (central volume V1) | 18.94 L | Table 2 V1 row (RSE 5.94%) |
 | `lq` (intercompartmental clearance Q, reference genotype) | 0.10 L/h | Table 2 Q row (RSE 18.03%) |
 | `lvp` (peripheral volume V2) | 5.12 L | Table 2 V2 row (RSE 18.85%) |
-| `e_crcl_cl` | 0.58 | Table 2 theta_1 (RSE 26.90%); final-model equation |
-| `e_ercc1_q` | 0.83 | Table 2 theta_2 (RSE 29.66%); final-model equation |
-| `e_cyp3a5_q` | 0.62 | Table 2 theta_3 (RSE 36.45%); final-model equation |
+| `cov_crcl_cl` | 0.58 | Table 2 theta_1 (RSE 26.90%); final-model equation |
+| `cov_ercc1_q` | 0.83 | Table 2 theta_2 (RSE 29.66%); final-model equation |
+| `cov_cyp3a5_q` | 0.62 | Table 2 theta_3 (RSE 36.45%); final-model equation |
 | `var(etalcl)` | 0.0561 | Table 2 IIV(omega%) CL = 5.61, a variance x 100 (see the variance check) |
 | `var(etalq)` | 0.2417 | Table 2 IIV(omega%) Q = 24.17, a variance x 100 |
 | `propSd` | 0.2472 | Table 2 residual sigma(%) = 24.72 (RSE 14.11%) |

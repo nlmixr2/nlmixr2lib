@@ -183,10 +183,10 @@ Bardhi_2026_ampicillin_foal <- function() {
     # is how model() encodes it. Age is in HOURS in the source; see the
     # PNA covariateData note for the months conversion.
     # =================================================================
-    e_pna_cl <- 0.40
+    cov_pna_cl <- 0.40
     label("Power exponent of postnatal age on clearance (unitless)")  # Bardhi 2026 Table 2, beta_Cl_logAge = 0.40 (rse-sa 39.19%, 95% CI 0.092-0.7, Wald P = 2.56e-2)
 
-    e_pna_vp <- 1.38
+    cov_pna_vp <- 1.38
     label("Power exponent of postnatal age on peripheral volume (unitless)")  # Bardhi 2026 Table 2, beta_V2_logAge = 1.38 (rse-sa 44.8%, 95% CI 0.17-2.59, Wald P = 1.07e-2)
 
     # =================================================================
@@ -238,10 +238,10 @@ Bardhi_2026_ampicillin_foal <- function() {
 
     # 2. Individual parameters. exp(beta * log(Age/61.8)) is the power
     # form (Age/61.8)^beta of the Table 2 footnote equations.
-    cl <- exp(lcl + etalcl) * ageRatio^e_pna_cl
+    cl <- exp(lcl + etalcl) * ageRatio^cov_pna_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * ageRatio^e_pna_vp
+    vp <- exp(lvp + etalvp) * ageRatio^cov_pna_vp
 
     # 3. Micro-constants.
     kel <- cl / vc

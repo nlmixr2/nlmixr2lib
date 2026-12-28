@@ -744,7 +744,7 @@ stopifnot(
   individual is female, so the enmetazobactam peripheral volume of 5.28 L is the
   female value and males carry `exp(0.198)`. The canonical `SEXF` column codes
   female as 1, so the model term is written on `(1 - SEXF)` and the parameter is
-  named `e_sexmale_vp_enm`.
+  named `cov_sexmale_vp_enm`.
 
 * **A later "updated model" exists and is not what is encoded.** The EMA report
   (page 48) describes a re-fit in which body weight scales the central *and*

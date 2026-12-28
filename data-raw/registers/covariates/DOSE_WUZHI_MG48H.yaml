@@ -1,0 +1,31 @@
+names:
+- DOSE_WUZHI_MG48H
+type: continuous
+scope: specific
+units: mg per 48 h
+description: 'Total Wuzhi capsule dose, in mg, taken during the 48 h before the observation
+  (e.g. 11.25 mg twice daily -> 45). Per-record, time-varying: recomputed at each
+  observation from the Wuzhi dosing history. 0 = no Wuzhi capsule in the window. Wuzhi
+  capsule is the *Schisandra sphenanthera* extract described under [[CONMED_WUZHI]];
+  the mg figure is the capsule strength as reported by the source paper (11.25 mg
+  per capsule in the founding example).'
+source_aliases:
+- alias: WZ
+  note: '`WZ` / ''48h cumulative dosage of Wuzhi Capsule'' -- used in `Chen_2021b_tacrolimus.R`
+    (Chen 2021 Table 2 rows `WZ<45mg`, `WZ=45mg`, `WZ>45mg`, `WZ=0mg`).'
+  from: bullet
+example_models: Chen_2021b_tacrolimus.R
+notes: 'Reference: 0 mg (no Wuzhi capsule). In the founding model the dose is binned
+  rather than used continuously: CL/F multiplier 1 at 0 mg, 0.566 below 45 mg, 0.783
+  at exactly 45 mg, 0.598 above 45 mg. Member of the auto-approved `DOSE_<drug>_<units>`
+  family; the drug token is the product name, following [[CONMED_WUZHI]], because
+  the herbal preparation has no single INN. The `MG48H` unit token records the 48-h
+  accumulation window, which is part of the covariate''s definition: the same regimen
+  gives a different value under a 24-h window. Use [[CONMED_WUZHI]] instead when a
+  paper models only presence / absence. The founding model''s bins are non-monotone
+  (the lowest dose gives the largest CL/F reduction), which the paper attributes to
+  an inhibition-then-induction interplay; a simulation should use only the regimens
+  that populate the bins in the source data (22.5, 45, 67.5, 90 and 135 mg per 48
+  h).'
+gloss: canonical for cumulative Wuzhi capsule dose over the preceding 48 hours
+section: Drug exposure metrics

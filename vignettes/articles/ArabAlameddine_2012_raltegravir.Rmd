@@ -71,10 +71,10 @@ below collects them in one place for review.
 | `lka_neg` (ka HIV-) | 0.65 1/h | Table 2, "ka HIV-" row |
 | `lka_pos` (ka HIV+) | 0.21 1/h | Table 2, "ka HIV+" row |
 | `lfdepot` (F_HIV+ at reference covariates) | 0.75 | Table 2, "F_HIV+" row (F_HIV- fixed = 1) |
-| `e_sexf_fdepot` (theta_female on F) | 0.55 | Table 2, "theta_female" row |
-| `e_atazanavir_fdepot` (theta_ATV on F) | 0.39 | Table 2, "theta_ATV" row |
-| `e_tbili_fdepot` (theta_bilirubin on F, centred at 30 umol/L) | 0.36 | Table 2, "theta_bilirubin" row; Methods "Covariate model" paragraph |
-| `e_white_vc` (theta_race on V1)  | -0.59 | Table 2, "theta_race" row |
+| `cov_sexf_fdepot` (theta_female on F) | 0.55 | Table 2, "theta_female" row |
+| `cov_atazanavir_fdepot` (theta_ATV on F) | 0.39 | Table 2, "theta_ATV" row |
+| `cov_tbili_fdepot` (theta_bilirubin on F, centred at 30 umol/L) | 0.36 | Table 2, "theta_bilirubin" row; Methods "Covariate model" paragraph |
+| `cov_white_vc` (theta_race on V1)  | -0.59 | Table 2, "theta_race" row |
 | `etalvc` (omega V1/F, CV) | 87.4% | Table 2, "omega_k V1/F" row |
 | `etalka` (omega ka, CV, shared HIV+/HIV-) | 94.2% | Table 2, "omega_k ka" row |
 | `etalfdepot` (omega F, CV, shared HIV+/HIV-) | 86.7% | Table 2, "omega_k F" row |

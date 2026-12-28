@@ -9,7 +9,7 @@ Gao_2021_methotrexate <- function() {
     "creatinine lowers clearance through a linear term (-0.97% per umol/L",
     "above 26 umol/L). Exponential between-subject variability on CL and on",
     "the first intercompartmental clearance, and an additive-on-log-scale",
-    "residual error equivalent to a 35.4% proportional error. Identified for",
+    "residual error (SD 0.354 on the log scale). Identified for",
     "external evaluation by Wang 2023, which found this model the least",
     "biased of the six it tested (MPE 3.22% population / 1.33% individual)",
     "but still imprecise (RMSE 72.39% / 63.96%).",
@@ -237,11 +237,11 @@ Gao_2021_methotrexate <- function() {
     # implemented as a FIXED allometric function on all clearance and volume of
     # distribution parameters using exponent of 0.75 and 1.0, respectively.'
     # Fixed, not estimated -- Table 2 gives them no row, no RSE and no CI.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on all clearances (unitless)")  # Gao 2021 Table 2 footnote
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on all volumes (unitless)")     # Gao 2021 Table 2 footnote
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on all clearances (unitless)")  # Gao 2021 Table 2 footnote
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on all volumes (unitless)")     # Gao 2021 Table 2 footnote
 
     # Serum creatinine on clearance, linear.
-    e_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (1/(umol/L))")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
+    cov_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (1/(umol/L))")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
 
     # Between-subject variability, exponential (Gao 2021 Eq. 1:
     # theta_i = theta . exp(eta_i,theta)). Gao's Table 2 reports a 'CV for IIV'
@@ -274,23 +274,22 @@ Gao_2021_methotrexate <- function() {
 
     # Residual error. Gao 2021 Methods: 'The residual unexplained variability
     # ... was modeled with an additive error on the log-transformed
-    # concentrations', which is proportional error in nlmixr2's linear space.
-    # Wang 2023 Table 2 marks this row 'Prop * = 35.4%' with the footnote
+    # concentrations'. Table 2 footnote:
     # '* The exponential residual error model was used, in which the estimate
     # is approximately equal to the proportional error model.'
-    propSd <- 0.354; label("Proportional residual error (fraction)")  # Gao 2021 Table 2 'sigma 0.354' (RSE 4.3; SIR median 0.350, 95% CI 0.336-0.366)
+    expSd <- 0.354; label("Residual SD on the log scale (unitless)")  # Gao 2021 Table 2 'sigma 0.354' (RSE 4.3; SIR median 0.350, 95% CI 0.336-0.366)
   })
 
   model({
     # Individual PK parameters. Every clearance carries the 0.75 exponent and
     # every volume the 1.0 exponent on (WT/19); CL additionally carries the
     # linear serum-creatinine term.
-    cl  <- exp(lcl + etalcl) * (WT / 19)^e_wt_cl * (1 + e_creat_cl * (CREAT - 26))
-    vc  <- exp(lvc)          * (WT / 19)^e_wt_vc
-    q   <- exp(lq  + etalq)  * (WT / 19)^e_wt_cl
-    vp  <- exp(lvp)          * (WT / 19)^e_wt_vc
-    q2  <- exp(lq2)          * (WT / 19)^e_wt_cl
-    vp2 <- exp(lvp2)         * (WT / 19)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 19)^cov_wt_cl * (1 + cov_creat_cl * (CREAT - 26))
+    vc  <- exp(lvc)          * (WT / 19)^cov_wt_vc
+    q   <- exp(lq  + etalq)  * (WT / 19)^cov_wt_cl
+    vp  <- exp(lvp)          * (WT / 19)^cov_wt_vc
+    q2  <- exp(lq2)          * (WT / 19)^cov_wt_cl
+    vp2 <- exp(lvp2)         * (WT / 19)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -309,6 +308,6 @@ Gao_2021_methotrexate <- function() {
 
     # Plasma methotrexate concentration in umol/L (amounts in umol, volumes L).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -7,7 +7,7 @@ Tachibana_2025_valemetostat_QTcP <- function() {
     "DS3201-A-U102) receiving 100-700 mg once daily. The endpoint is the",
     "change from baseline in the population-specific corrected QT interval",
     "(DeltaQTcP, ms; QTcP = QT / RR^0.443): DeltaQTcP = (e0 + etae0) +",
-    "(slope + etaslope) * CP_VALEMETOSTAT_NGML + e_qtc_bl_e0 * (QTC_BL -",
+    "(slope + etaslope) * CP_VALEMETOSTAT_NGML + cov_qtc_bl_e0 * (QTC_BL -",
     "429) + eps, with intercept -0.00395 ms, slope 0.000938 ms/(ng/mL)",
     "(95% CI excludes 0) and baseline-QTcP coefficient -0.287 ms/ms.",
     "Additive, correlated random effects on the intercept (SD 5.35 ms) and",
@@ -53,7 +53,7 @@ Tachibana_2025_valemetostat_QTcP <- function() {
       source_name = "Conc_i,t (observed valemetostat concentration)"
     ),
     QTC_BL = list(
-      description = "Patient's pre-dose baseline population-specific corrected QT interval (QTcP_i,0 = QT / RR^0.443), the triplicate-averaged ECG taken pre-dose on Cycle 1 Day 1. Time-fixed per patient. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 429); set QTC_BL = 429 ms for the typical patient.",
+      description = "Patient's pre-dose baseline population-specific corrected QT interval (QTcP_i,0 = QT / RR^0.443), the triplicate-averaged ECG taken pre-dose on Cycle 1 Day 1. Time-fixed per patient. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 429); set QTC_BL = 429 ms for the typical patient.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -70,7 +70,7 @@ Tachibana_2025_valemetostat_QTcP <- function() {
       type = "binary",
       reference_category = "0 (DS3201-A-J101)",
       notes = paste(
-        "Selects the residual SD only: addSd (9.94 ms) in J101 and addSd * e_study_u102_addSd (9.94 * 1.20 = 11.93 ms) in U102 (Table 2 'SD multiplier for study U102').",
+        "Selects the residual SD only: addSd (9.94 ms) in J101 and addSd * cov_study_u102_addSd (9.94 * 1.20 = 11.93 ms) in U102 (Table 2 'SD multiplier for study U102').",
         "'Different residual standard deviations (SDs) for the two studies were found to significantly improve the fit'; study population (NHL versus leukemia) was not retained on any fixed effect (Results 'Modeling Results').",
         "Does not change the typical prediction."
       ),
@@ -166,7 +166,7 @@ Tachibana_2025_valemetostat_QTcP <- function() {
     label("Concentration-DeltaQTcP slope (ms/(ng/mL))")
     # Table 2 'Slope in concentration' = 0.000938 (SE 0.000485), 95% CI 0.0000224 to 0.00191
 
-    e_qtc_bl_e0 <- -0.287
+    cov_qtc_bl_e0 <- -0.287
     label("Effect of centered baseline QTcP on the intercept (ms/ms)")
     # Table 2 'Baseline QTcF/QTcP effect' = -0.287 (SE 0.0313), RSE 10.9%
 
@@ -184,7 +184,7 @@ Tachibana_2025_valemetostat_QTcP <- function() {
     label("Additive residual error SD on DeltaQTcP in study J101 (ms)")
     # Table 2 'SD (sigma) for study J101, ms' = 9.94 (SE 0.276)
 
-    e_study_u102_addSd <- 1.20
+    cov_study_u102_addSd <- 1.20
     label("Multiplier on the residual SD for study U102 (unitless)")
     # Table 2 'SD multiplier for study U102' = 1.20
   })
@@ -195,11 +195,11 @@ Tachibana_2025_valemetostat_QTcP <- function() {
     qtc_bl_ref <- 429
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
-    e0_i <- e0 + etae0 + e_qtc_bl_e0 * qtc_bl_centered
+    e0_i <- e0 + etae0 + cov_qtc_bl_e0 * qtc_bl_centered
     slope_i <- slope + etaslope
 
     # Study-specific residual SD
-    addSd_i <- addSd * (1 + (e_study_u102_addSd - 1) * STUDY_U102)
+    addSd_i <- addSd * (1 + (cov_study_u102_addSd - 1) * STUDY_U102)
 
     # Change from baseline in QTcP (ms)
     QTcP <- e0_i + slope_i * CP_VALEMETOSTAT_NGML

@@ -62,7 +62,7 @@ below collects them for review. All values come from Wattanakul 2016 Table 2,
 | `etalcl` (IIV CL)    | `log(1 + 0.818^2)`                    | Table 2: IIV CL = 81.8% CV (69.7% RSE) |
 | `etalq`  (IIV Q)     | `log(1 + 0.774^2)`                    | Table 2: IIV Q = 77.4% CV (44.0% RSE) |
 | `etalvp` (IIV V_P)   | `log(1 + 4.28^2)`                     | Table 2: IIV V_P = 428% CV (46.5% RSE) |
-| `propSd` (residual)  | `sqrt(0.376)`                         | Table 2: sigma (variance) = 0.376 (95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613 |
+| `expSd` (residual)  | `sqrt(0.376)`                         | Table 2: sigma (variance) = 0.376 (95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613 |
 | F_IM (anchor)        | 1                                     | Table 2: F_IM = 1 fixed; encoded as the rxode2 default `f(central) = 1` |
 | Structural form      | two-compartment + depot               | Results, Pharmacokinetics: "two-compartment disposition model"; "Zero-order absorption for IM and first-order absorption for oral administration best described the absorption phase" |
 | Residual form        | additive on log-scale                 | Methods, Population PK and PD analysis: "additive on a logarithmic scale, essentially equivalent to an exponential error on an arithmetic scale" |

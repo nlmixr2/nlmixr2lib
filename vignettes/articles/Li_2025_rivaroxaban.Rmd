@@ -57,8 +57,8 @@ The same information is available programmatically via
 | `lka` (fixed) | `log(0.821)` | Table 2 `tvKa 0.821, fixed`; Results "fixed to the reported value (0.821 h-1)" |
 | `lcl` | `log(4.501)` | Table 2 final model `tvCL (L/h) 4.501 (2.84)` |
 | `lvc` | `log(30.714)` | Table 2 final model `tvV(L) 30.714 (2.19)` |
-| `e_crcl_cl` | `0.179` | Table 2 final model `dCLdCrCL 0.179 (18.61)` |
-| `e_conmed_amio_cl` | `-0.124` | Table 2 final model `dCLamiodarone -0.124 (30.51)` |
+| `cov_crcl_cl` | `0.179` | Table 2 final model `dCLdCrCL 0.179 (18.61)` |
+| `cov_conmed_amio_cl` | `-0.124` | Table 2 final model `dCLamiodarone -0.124 (30.51)` |
 | CrCL reference 47.4 mL/min | `47.4` | Table 2 footnote: `CL (L/h) = 4.5 * (CrCL/47.4)^0.18 * exp(amiodarone * -0.12)*exp(etaCL)` |
 | `etalcl` | `0.036` | Table 2 final model `omega2 CL (%) 3.6 [21]` |
 | `etalvc` | `0.033` | Table 2 final model `omega2 V (%) 3.3 [19]` |

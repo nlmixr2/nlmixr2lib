@@ -82,9 +82,9 @@ lapply(
 | cyno | `lq` (Cl2/Bw) | log(1.2 mL/h/kg) | Table S2 |
 | cyno | `lka` (ka) | log(0.33 1/h) | Table S2 |
 | cyno | `lfdepot` (F) | log(0.26) | Table S2 (26%) |
-| cyno | `e_form_turoctocogpegol_soln5000_fdepot` | -0.32 | Table S2, "Relative effect of low SC dose volume on F" |
-| cyno | `e_dose_high_vc` | -0.49 | Table S2, "Relative effect of high IV dose on V" |
-| cyno | `e_dose_high_cl` | -0.29 | Table S2, "Relative effect of high IV dose on Cl" |
+| cyno | `cov_form_turoctocogpegol_soln5000_fdepot` | -0.32 | Table S2, "Relative effect of low SC dose volume on F" |
+| cyno | `cov_dose_high_vc` | -0.49 | Table S2, "Relative effect of high IV dose on V" |
+| cyno | `cov_dose_high_cl` | -0.29 | Table S2, "Relative effect of high IV dose on Cl" |
 | cyno | `etalka` | 0.14159 = log(1 + 0.39^2) | Table S2, IIV 39% |
 | cyno | `etalfdepot` | 0.019410 = log(1 + 0.14^2) | Table S2, IIV 14% |
 | cyno | `propSd` | 0.39 | Table S2 |

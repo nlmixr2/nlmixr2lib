@@ -56,7 +56,7 @@ KandadiMuralidharan_2022_aducanumab <- function() {
       notes = paste(
         "The source column SEXN is 1 = male, 0 = female; SEXF = 1 - SEXN.",
         "The paper's male effects enter as (1 + theta) multipliers when male,",
-        "encoded here as (1 + e_male_<param> * (1 - SEXF)); coefficient signs",
+        "encoded here as (1 + cov_male_<param> * (1 - SEXF)); coefficient signs",
         "are unchanged."
       ),
       source_name = "SEXN"
@@ -98,7 +98,7 @@ KandadiMuralidharan_2022_aducanumab <- function() {
         "Derived from the three-level APOENCAT column (0 = non-carrier,",
         "1 = one copy, 2 = two copies): APOE4_HET = as.integer(APOENCAT == 1).",
         "A non-carrier has APOE4_HET = APOE4_HOM = 0 and receives the",
-        "e_apoe4non_rbase multiplier; the indicators are mutually exclusive."
+        "cov_apoe4non_rbase multiplier; the indicators are mutually exclusive."
       ),
       source_name = "APOENCAT"
     ),
@@ -168,17 +168,17 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     lvp <- log(6.04); label("Peripheral volume of distribution V2 for the reference patient (L)") # Table 1 V2 = 6.04 L
     lq <- log(0.0194); label("Intercompartmental clearance Q (L/h)") # Table 1 Q = 0.0194 L/h
 
-    e_wt_cl <- 0.561; label("Power exponent of (WT/70.9) on CL (unitless)") # Table 1 WT on CL = 0.561
-    e_wt_vc <- 0.506; label("Power exponent of (WT/70.9) on V1 (unitless)") # Table 1 WT on V1 = 0.506
-    e_wt_vp <- 0.320; label("Power exponent of (WT/70.9) on V2 (unitless)") # Table 1 WT on V2 = 0.320
-    e_age_vp <- 0.207; label("Power exponent of (AGE/71) on V2 (unitless)") # Table 1 Age on V2 = 0.207
-    e_mmse_vp <- 0.182; label("Power exponent of (SCORE_MMSE/26) on V2 (unitless)") # Table 1 MMSEBL on V2 = 0.182
-    e_race_asian_cl <- 0.125; label("Fractional change in CL for Asian vs White + Other (unitless)") # Table 1 race Asian CL = 0.125; form (1 + theta), Model S1 CLRACEN
-    e_race_asian_vc <- -0.044; label("Fractional change in V1 for Asian vs White + Other (unitless)") # Table 1 race Asian V1 = -0.044
-    e_race_asian_vp <- -0.148; label("Fractional change in V2 for Asian vs White + Other (unitless)") # Table 1 race Asian V2 = -0.148
-    e_male_cl <- 0.134; label("Fractional change in CL for male vs female (unitless)") # Table 1 sex male CL = 0.134; form (1 + theta), Model S1 CLSEXN
-    e_male_vc <- 0.146; label("Fractional change in V1 for male vs female (unitless)") # Table 1 sex male V1 = 0.146
-    e_male_vp <- 0.129; label("Fractional change in V2 for male vs female (unitless)") # Table 1 sex male V2 = 0.129
+    cov_wt_cl <- 0.561; label("Power exponent of (WT/70.9) on CL (unitless)") # Table 1 WT on CL = 0.561
+    cov_wt_vc <- 0.506; label("Power exponent of (WT/70.9) on V1 (unitless)") # Table 1 WT on V1 = 0.506
+    cov_wt_vp <- 0.320; label("Power exponent of (WT/70.9) on V2 (unitless)") # Table 1 WT on V2 = 0.320
+    cov_age_vp <- 0.207; label("Power exponent of (AGE/71) on V2 (unitless)") # Table 1 Age on V2 = 0.207
+    cov_mmse_vp <- 0.182; label("Power exponent of (SCORE_MMSE/26) on V2 (unitless)") # Table 1 MMSEBL on V2 = 0.182
+    cov_race_asian_cl <- 0.125; label("Fractional change in CL for Asian vs White + Other (unitless)") # Table 1 race Asian CL = 0.125; form (1 + theta), Model S1 CLRACEN
+    cov_race_asian_vc <- -0.044; label("Fractional change in V1 for Asian vs White + Other (unitless)") # Table 1 race Asian V1 = -0.044
+    cov_race_asian_vp <- -0.148; label("Fractional change in V2 for Asian vs White + Other (unitless)") # Table 1 race Asian V2 = -0.148
+    cov_male_cl <- 0.134; label("Fractional change in CL for male vs female (unitless)") # Table 1 sex male CL = 0.134; form (1 + theta), Model S1 CLSEXN
+    cov_male_vc <- 0.146; label("Fractional change in V1 for male vs female (unitless)") # Table 1 sex male V1 = 0.146
+    cov_male_vp <- 0.129; label("Fractional change in V2 for male vs female (unitless)") # Table 1 sex male V2 = 0.129
 
     # Table 1 %CV = 100*sqrt(exp(omega^2) - 1) (footnote b), so
     # omega^2 = log(1 + CV^2): CL 0.216 -> 0.045600, V1 0.148 -> 0.021668,
@@ -208,12 +208,12 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     lemax <- log(0.702378); label("Maximum fold change in SUVR elimination Emax (unitless)") # Table 2 Emax = 0.702; Model S2 THETA(3)
     lec50 <- log(46.4175); label("Serum aducanumab concentration giving half-maximal stimulation EC50 (mg/L)") # Table 2 EC50 = 46.4 mg/L; Model S2 THETA(4)
 
-    e_wt_kout <- 0.413748; label("Power exponent of (WT/72) on Kout (unitless)") # Table 2 WT on Kout = 0.414; Model S2 THETA(12)
-    e_age_rbase <- 0.100713; label("Power exponent of (AGE/71) on baseline SUVR (unitless)") # Table 2 age on BL = 0.101; Model S2 THETA(7)
-    e_age_emax <- 1.94016; label("Power exponent of (AGE/71) on Emax (unitless)") # Model S2 THETA(11) EMAXAGE = 1.94016 (row absent from Table 2)
-    e_mmse_rbase <- -0.186335; label("Power exponent of (SCORE_MMSE/26) on baseline SUVR (unitless)") # Table 2 MMSEBL on BL = -0.186; Model S2 THETA(10)
-    e_apoe4non_rbase <- -0.0403713; label("Fractional change in baseline SUVR for ApoE4 non-carriers vs heterozygotes (unitless)") # Table 2 noncarrier on BL = -0.0404; Model S2 THETA(8)
-    e_apoe4hom_rbase <- 0.00895844; label("Fractional change in baseline SUVR for ApoE4 homozygotes vs heterozygotes (unitless)") # Table 2 carrier (2 copies) on BL = 0.00896; Model S2 THETA(9)
+    cov_wt_kout <- 0.413748; label("Power exponent of (WT/72) on Kout (unitless)") # Table 2 WT on Kout = 0.414; Model S2 THETA(12)
+    cov_age_rbase <- 0.100713; label("Power exponent of (AGE/71) on baseline SUVR (unitless)") # Table 2 age on BL = 0.101; Model S2 THETA(7)
+    cov_age_emax <- 1.94016; label("Power exponent of (AGE/71) on Emax (unitless)") # Model S2 THETA(11) EMAXAGE = 1.94016 (row absent from Table 2)
+    cov_mmse_rbase <- -0.186335; label("Power exponent of (SCORE_MMSE/26) on baseline SUVR (unitless)") # Table 2 MMSEBL on BL = -0.186; Model S2 THETA(10)
+    cov_apoe4non_rbase <- -0.0403713; label("Fractional change in baseline SUVR for ApoE4 non-carriers vs heterozygotes (unitless)") # Table 2 noncarrier on BL = -0.0404; Model S2 THETA(8)
+    cov_apoe4hom_rbase <- 0.00895844; label("Fractional change in baseline SUVR for ApoE4 homozygotes vs heterozygotes (unitless)") # Table 2 carrier (2 copies) on BL = 0.00896; Model S2 THETA(9)
 
     # Model S2 $OMEGA BLOCK(4), eta order Kout, Emax, BSL, EC50, banded with
     # the Kout-BSL, Kout-EC50 and Emax-EC50 covariances fixed to 0 (Results:
@@ -233,17 +233,17 @@ KandadiMuralidharan_2022_aducanumab <- function() {
   model({
     # Covariate multipliers (Model S1)
     male <- 1 - SEXF
-    cl_cov <- (WT / 70.9)^e_wt_cl *
-      (1 + e_male_cl * male) *
-      (1 + e_race_asian_cl * RACE_ASIAN)
-    vc_cov <- (WT / 70.9)^e_wt_vc *
-      (1 + e_male_vc * male) *
-      (1 + e_race_asian_vc * RACE_ASIAN)
-    vp_cov <- (WT / 70.9)^e_wt_vp *
-      (AGE / 71)^e_age_vp *
-      (SCORE_MMSE / 26)^e_mmse_vp *
-      (1 + e_male_vp * male) *
-      (1 + e_race_asian_vp * RACE_ASIAN)
+    cl_cov <- (WT / 70.9)^cov_wt_cl *
+      (1 + cov_male_cl * male) *
+      (1 + cov_race_asian_cl * RACE_ASIAN)
+    vc_cov <- (WT / 70.9)^cov_wt_vc *
+      (1 + cov_male_vc * male) *
+      (1 + cov_race_asian_vc * RACE_ASIAN)
+    vp_cov <- (WT / 70.9)^cov_wt_vp *
+      (AGE / 71)^cov_age_vp *
+      (SCORE_MMSE / 26)^cov_mmse_vp *
+      (1 + cov_male_vp * male) *
+      (1 + cov_race_asian_vp * RACE_ASIAN)
 
     cl <- exp(lcl + etalcl) * cl_cov
     vc <- exp(lvc + etalvc) * vc_cov
@@ -257,12 +257,12 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     # Covariate multipliers (Model S2). The ApoE4 heterozygote is the
     # reference genotype.
     apoe4_non <- 1 - APOE4_HET - APOE4_HOM
-    rbase_cov <- (AGE / 71)^e_age_rbase *
-      (SCORE_MMSE / 26)^e_mmse_rbase *
-      (1 + e_apoe4non_rbase * apoe4_non + e_apoe4hom_rbase * APOE4_HOM)
+    rbase_cov <- (AGE / 71)^cov_age_rbase *
+      (SCORE_MMSE / 26)^cov_mmse_rbase *
+      (1 + cov_apoe4non_rbase * apoe4_non + cov_apoe4hom_rbase * APOE4_HOM)
     rbase <- exp(lrbase + etalrbase) * rbase_cov
-    kout <- exp(lkout + etalkout) * (WT / 72)^e_wt_kout
-    emax <- exp(lemax + etalemax) * (AGE / 71)^e_age_emax
+    kout <- exp(lkout + etalkout) * (WT / 72)^cov_wt_kout
+    emax <- exp(lemax + etalemax) * (AGE / 71)^cov_age_emax
     ec50 <- exp(lec50 + etalec50)
     kin <- rbase * kout
 

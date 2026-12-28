@@ -1,0 +1,29 @@
+names:
+- DOSE_BZN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Per-administration oral benznidazole dose in mg per kg of body weight
+  (mg/kg). Carried on every record (not only dose rows) so the power covariate function
+  on the absorption rate constant can be evaluated at observation times as well. Time-varying
+  across dose levels; constant within a dose level. In a mouse study the physical
+  dose amount is individually adjusted to each animal's weight, so the mg/kg dose
+  level -- not the mg amount -- is the quantity the covariate model is written against.
+source_aliases:
+- alias: DOSE_PER_KG
+  note: '`DOSE_PER_KG` -- the S1 Code `$PK` regressor in `Assmus_2025_benznidazole_mouse.R`
+    (`COV1 = (DOSE_PER_KG/30)**THETA(5)`).'
+  from: bullet
+example_models: Assmus_2025_benznidazole_mouse.R
+notes: 'Reference: enters as a power term normalised to the median dose of the satellite
+  PK study, `(DOSE_BZN_MGKG / 30)^cov_dose_ka`. Assmus 2025 studied 10, 30 and 100 mg/kg
+  in the satellite PK cohort (reference 30 mg/kg) and 10, 20, 30, 50 and 100 mg/kg
+  per administration across the ten efficacy regimens. Specific scope until a second
+  benznidazole model ratifies the canonical. Member of the `DOSE_<DRUG>_<UNITS>` drug-self-dose
+  family alongside `DOSE_RIV_MGKG`, `DOSE_RTV_MGKG`, `DOSE_GLN_GKG`, `DOSE_PHT_MGKGD`
+  and `DOSE_VPA_MGKGD`; pattern `DOSE_<DRUG>_MGKG` (per-administration) vs `DOSE_<DRUG>_MGKGD`
+  (daily). Must NOT be named the bare `DOSE`: rxode2''s `etTrans()` consumes an event-table
+  column literally named `DOSE` (any casing) and never exposes it to `model()`, so
+  the solve fails with "The following parameter(s) are required for solving: DOSE".'
+gloss: canonical for per-administration benznidazole dose per kg body weight
+section: Drug exposure metrics

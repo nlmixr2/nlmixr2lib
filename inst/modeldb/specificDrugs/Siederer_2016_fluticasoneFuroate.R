@@ -95,9 +95,9 @@ Siederer_2016_fluticasoneFuroate <- function() {
     #   exp(5.44 + 0.0602) = 245 L/h ('244 L/h' for RACE1 = 3)
     #   exp(5.44 - 0.265)  = 177 L/h ('176 L/h' for RACE1 = 4)
     # -----------------------------------------------------------------------
-    e_race_asian_east_se_cl <- -0.211; label("Log-scale effect of East Asian/Japanese/South East Asian heritage on CL/F (unitless)") # Table 1 'RACE1 = 2 on CL/F' Ln estimate -0.211 (95% CI -0.329, -0.0930), multiplier 0.810 (95% CI 0.720, 0.911; RSE 28.5%)
-    e_race_black_cl <- 0.0602; label("Log-scale effect of Black/African American race on CL/F (unitless)") # Table 1 'RACE1 = 3 on CL/F' Ln estimate 0.0602 (95% CI -0.175, 0.295), multiplier 1.062 (95% CI 0.839, 1.343; RSE 199.0%)
-    e_race_asian_central_arabic_amind_oth_cl <- -0.265; label("Log-scale effect of Central Asian/White-Arabic/American Indian/other heritage on CL/F (unitless)") # Table 1 'RACE1 = 4 on CL/F' Ln estimate -0.265 (95% CI -0.528, -0.002), multiplier 0.767 (95% CI 0.590, 0.998; RSE 50.6%)
+    cov_race_asian_east_se_cl <- -0.211; label("Log-scale effect of East Asian/Japanese/South East Asian heritage on CL/F (unitless)") # Table 1 'RACE1 = 2 on CL/F' Ln estimate -0.211 (95% CI -0.329, -0.0930), multiplier 0.810 (95% CI 0.720, 0.911; RSE 28.5%)
+    cov_race_black_cl <- 0.0602; label("Log-scale effect of Black/African American race on CL/F (unitless)") # Table 1 'RACE1 = 3 on CL/F' Ln estimate 0.0602 (95% CI -0.175, 0.295), multiplier 1.062 (95% CI 0.839, 1.343; RSE 199.0%)
+    cov_race_asian_central_arabic_amind_oth_cl <- -0.265; label("Log-scale effect of Central Asian/White-Arabic/American Indian/other heritage on CL/F (unitless)") # Table 1 'RACE1 = 4 on CL/F' Ln estimate -0.265 (95% CI -0.528, -0.002), multiplier 0.767 (95% CI 0.590, 0.998; RSE 50.6%)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Sect. 3.1.2 states only that
@@ -129,9 +129,9 @@ Siederer_2016_fluticasoneFuroate <- function() {
     # Eq. (a). All three indicators are 0 for the White/Caucasian reference.
     cl <- exp(
       lcl + etalcl +
-        e_race_asian_east_se_cl * RACE_ASIAN_EAST_SE +
-        e_race_black_cl * RACE_BLACK +
-        e_race_asian_central_arabic_amind_oth_cl * RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH
+        cov_race_asian_east_se_cl * RACE_ASIAN_EAST_SE +
+        cov_race_black_cl * RACE_BLACK +
+        cov_race_asian_central_arabic_amind_oth_cl * RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH
     )
     ka <- exp(lka)
     vc <- exp(lvc)

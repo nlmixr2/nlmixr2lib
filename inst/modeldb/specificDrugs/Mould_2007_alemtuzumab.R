@@ -50,8 +50,8 @@ Mould_2007_alemtuzumab <- function() {
     lq    <- log(1.05); label("Intercompartmental clearance Q (L/h)")                 # Mould 2007 Table 2
     lvp   <- log(41.5); label("Peripheral volume of distribution V2 (L)")             # Mould 2007 Table 2
 
-    # Covariate effect: Vmax = TVVmax * (WBC / 10)^e_wbc_vmax (power form)
-    e_wbc_vmax <- 0.194; label("Power exponent for WBC on Vmax (unitless)")           # Mould 2007 Table 2
+    # Covariate effect: Vmax = TVVmax * (WBC / 10)^cov_wbc_vmax (power form)
+    cov_wbc_vmax <- 0.194; label("Power exponent for WBC on Vmax (unitless)")           # Mould 2007 Table 2
 
     # Inter-individual variability (simple diagonal Omega, log-normal).
     # Paper reports ISV as %CV; omega^2 = log(CV^2 + 1).
@@ -69,7 +69,7 @@ Mould_2007_alemtuzumab <- function() {
     # Individual PK parameters. Vmax has a power covariate on WBC
     # (reference 10 x 10^9/L) and is converted from ug/h to mg/h so that
     # mg-denominated dosing yields mg/L (= ug/mL) concentrations.
-    vmax <- exp(lvmax + etalvmax) * (WBC / 10)^e_wbc_vmax / 1000
+    vmax <- exp(lvmax + etalvmax) * (WBC / 10)^cov_wbc_vmax / 1000
     km   <- exp(lkm   + etalkm)   / 1000
     vc   <- exp(lvc   + etalvc)
     vp   <- exp(lvp   + etalvp)

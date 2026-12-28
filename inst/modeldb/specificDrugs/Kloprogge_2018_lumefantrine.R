@@ -112,8 +112,8 @@ Kloprogge_2018_lumefantrine <- function() {
         "skewed). Applied as an exponential",
         "effect on relative bioavailability F using a log10 transform",
         "inside the model:",
-        "F_para = exp(e_lnpc_f * (log10(max(PARA, 1)) - 4.2))",
-        "with e_lnpc_f = -0.643 per log10 unit. The centering value 4.2",
+        "F_para = exp(cov_lnpc_f * (log10(max(PARA, 1)) - 4.2))",
+        "with cov_lnpc_f = -0.643 per log10 unit. The centering value 4.2",
         "in the published equation matches log10(15,800) = 4.20 (the",
         "model-building median parasitaemia from Table 1, also stated as",
         "the centering reference in the Table 2 footnote); the paper's",
@@ -243,8 +243,8 @@ Kloprogge_2018_lumefantrine <- function() {
     # footnote: 'Clearance and volume parameters were centred on the
     # median body weight (WT) and scaled allometrically (CL and Q =
     # theta(n) * (WT/42)^(3/4); V = theta(n) * (WT/42))'.
-    e_wt_cl <- fixed(3/4) ; label("Allometric exponent on CL/F and Q/F (unitless)")        # Kloprogge 2018 Table 2 footnote (allometric scaling)
-    e_wt_vc <- fixed(1)   ; label("Allometric exponent on Vc/F and Vp/F (unitless)")        # Kloprogge 2018 Table 2 footnote (allometric scaling)
+    cov_wt_cl <- fixed(3/4) ; label("Allometric exponent on CL/F and Q/F (unitless)")        # Kloprogge 2018 Table 2 footnote (allometric scaling)
+    cov_wt_vc <- fixed(1)   ; label("Allometric exponent on Vc/F and Vp/F (unitless)")        # Kloprogge 2018 Table 2 footnote (allometric scaling)
 
     # Dose-saturable absorption (saturation of relative bioavailability).
     # Table 2 footnote: 'dose-dependent absorption was implemented as a
@@ -264,7 +264,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # effect: ka = theta(n) * (1 + theta_pregnancy)' with
     # theta_pregnancy = +0.352, so ka in second-/third-trimester
     # pregnant women is 35.2% higher than in non-pregnant patients.
-    e_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352 (unitless)") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
+    cov_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352 (unitless)") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
 
     # Parasitaemia exponential effect on F. Results text 'Disease- and
     # dosage-related covariate model':
@@ -278,7 +278,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # model() (see model() block). See vignette Errata regarding the
     # paper's 'natural logarithm' wording -- the 4.2 centering value
     # numerically requires log10, not natural log (ln(15,800) = 9.67).
-    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; per log10 parasites/uL, centered at 4.2 (unitless)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
+    cov_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; per log10 parasites/uL, centered at 4.2 (unitless)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
 
     # IIV. Kloprogge 2018 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal log-normal variances are
@@ -292,12 +292,10 @@ Kloprogge_2018_lumefantrine <- function() {
 
     # Residual error. Kloprogge 2018 modelled the natural logarithm of
     # the lumefantrine plasma concentration with an additive error on
-    # the log scale, which is equivalent to proportional error in
-    # nlmixr2's linear-concentration space (Methods: 'residual
-    # variability was described using an additive error model on
-    # logarithmic data'). Table 2 reports the additive log-scale SD as
-    # sigma = 0.323; encoded here as propSd.
-    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
+    # the log scale (Methods: 'residual variability was described using an
+    # additive error model on logarithmic data'). Table 2 reports the
+    # log-scale SD as sigma = 0.323.
+    expSd <- 0.323 ; label("Residual SD on the log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
   })
 
   model({
@@ -305,11 +303,11 @@ Kloprogge_2018_lumefantrine <- function() {
     # Pregnancy applies a proportional shift to ka (no log additivity);
     # the relevant covariates (WT, PREG, PARA, DOSE) are time-fixed
     # except DOSE which is per-dose-record (see covariateData notes).
-    ka  <- exp(lka)              * (1 + e_preg_ka * PREG)
-    cl  <- exp(lcl)              * (WT / 42)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)    * (WT / 42)^e_wt_vc
-    q   <- exp(lq)               * (WT / 42)^e_wt_cl
-    vp  <- exp(lvp)              * (WT / 42)^e_wt_vc
+    ka  <- exp(lka)              * (1 + cov_preg_ka * PREG)
+    cl  <- exp(lcl)              * (WT / 42)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)    * (WT / 42)^cov_wt_vc
+    q   <- exp(lq)               * (WT / 42)^cov_wt_cl
+    vp  <- exp(lvp)              * (WT / 42)^cov_wt_vc
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc
@@ -328,12 +326,12 @@ Kloprogge_2018_lumefantrine <- function() {
     #   2. Dose-saturable absorption: F_dose = 1 - DOSEMGKG / (dose50 +
     #      DOSEMGKG), reducing F as the per-dose mg/kg increases.
     #      DOSEMGKG = DOSE / WT (per-dose-event covariate).
-    #   3. Parasitaemia effect: F_para = exp(e_lnpc_f *
+    #   3. Parasitaemia effect: F_para = exp(cov_lnpc_f *
     #      (log10(max(PARA, 1)) - 4.2)), centered at log10(15,800) = 4.2.
     #      The max(PARA, 1) gate keeps F_para finite for PARA <= 0.
     dose_mgkg <- DOSE / WT
     fdose     <- 1 - dose_mgkg / (dose50 + dose_mgkg)
-    fpara     <- exp(e_lnpc_f * (log10(max(PARA, 1)) - 4.2))
+    fpara     <- exp(cov_lnpc_f * (log10(max(PARA, 1)) - 4.2))
     f(depot)  <- exp(lfdepot + etalfdepot) * fdose * fpara
 
     # Lumefantrine plasma concentration in ug/mL. Dose units are mg,
@@ -343,9 +341,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # to compare to those thresholds.
     Cc <- central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional in nlmixr2;
-    # see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Additive error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

@@ -152,12 +152,12 @@ Kurup_2024_DZIF10c <- function() {
     # Allometric exponents. Both were held constant rather than estimated
     # ("scaled using fixed exponents of 0.85 for clearance rates and 1 for the
     # different volumes of distribution"); the control stream hardcodes them as
-    # ACL = 0.85 and AV = 1 outside the $THETA block. e_wt_cl_q applies to all
-    # FOUR clearances (CL, Q1, Q2, CL_L) and e_wt_vc_vp to all THREE volumes
+    # ACL = 0.85 and AV = 1 outside the $THETA block. cov_wt_cl_q applies to all
+    # FOUR clearances (CL, Q1, Q2, CL_L) and cov_wt_vc_vp to all THREE volumes
     # (Vc, Vp, VL), not only to the two parameters each name lists.
-    e_wt_cl_q  <- fixed(0.85)
+    cov_wt_cl_q  <- fixed(0.85)
     label("Allometric (WT/70) exponent shared across every clearance: CL, Q1, Q2 and CL_L (unitless)")  # Methods 'Covariate analyses'; supplement eq. 11; $PK 'ACL = 0.85'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric (WT/70) exponent shared across every volume: Vc, Vp and VL (unitless)")  # Methods 'Covariate analyses'; supplement eq. 11; $PK 'AV = 1'
 
     # Inter-individual variability. The final model carries an eta on every
@@ -209,13 +209,13 @@ Kurup_2024_DZIF10c <- function() {
     # Individual parameters. Every clearance carries the 0.85 exponent and
     # every volume the 1.0 exponent, both on WT/70, for humans and macaques
     # alike (supplement eq. 11).
-    q_elf  <- exp(lq_elf + etalq_elf) * (WT / 70)^e_wt_cl_q
-    v_elf  <- exp(lv_elf + etalv_elf) * (WT / 70)^e_wt_vc_vp
-    cl_elf <- exp(lcl_elf + etalcl_elf) * (WT / 70)^e_wt_cl_q
-    cl     <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp     <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    q_elf  <- exp(lq_elf + etalq_elf) * (WT / 70)^cov_wt_cl_q
+    v_elf  <- exp(lv_elf + etalv_elf) * (WT / 70)^cov_wt_vc_vp
+    cl_elf <- exp(lcl_elf + etalcl_elf) * (WT / 70)^cov_wt_cl_q
+    cl     <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp     <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants. Note that the lung-to-central transfer uses the ELF
     # volume while the central-to-lung transfer uses the central volume, so the

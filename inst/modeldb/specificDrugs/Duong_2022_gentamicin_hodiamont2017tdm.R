@@ -68,11 +68,11 @@ Duong_2022_gentamicin_hodiamont2017tdm <- function() {
     label("Intercompartmental clearance at 70 kg (L/h)") # Table S2: thetaQ = 0.943
     lvp <- log(6.78)
     label("Peripheral volume (L)") # Table S2: thetaV2 = 6.78
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table S2 equation CL = 1.63 x (BW/70)^0.75
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q (unitless)") # Table S2 equation Q = 0.943 x (BW/70)^0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of body weight on V1 (unitless)") # Table S2 equation V1 = 8.67 x (BW/70)
 
     # IIV, Duong 2022 Table S2 as CV%; omega^2 = log(1 + CV^2). Duong 2022
@@ -90,9 +90,9 @@ Duong_2022_gentamicin_hodiamont2017tdm <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
     vp <- exp(lvp)
 
     kel <- cl / vc

@@ -100,7 +100,7 @@ Hartmann_2026_nintedanib_fvcz <- function() {
       reference_category = "0 (adult), the level the adult prior describes.",
       notes = paste(
         "Time-fixed per subject. Effect on the annual rate of change:",
-        "slope = slope_placebo + e_child_slope_placebo * CHILD, i.e. an",
+        "slope = slope_placebo + cov_child_slope_placebo * CHILD, i.e. an",
         "ADDITIVE offset in Z-score per year, mirroring the parallel FVC",
         "percent predicted control stream (Data S1) TVPLSL = PLSLCOV +",
         "TVPLSL.",
@@ -251,7 +251,7 @@ Hartmann_2026_nintedanib_fvcz <- function() {
     slope_placebo <- -0.308; label("Typical adult annual rate of change in FVC Z-score under placebo (1/year)")  # Table 3 row 'Slope' = -0.308 Z-score/year (RSE 4.71%), footnote b 'Supported by adult priors'. The Discussion quotes the adult rate as -0.309 Z-score/year
 
     # ----- Pediatric offset on the slope (released from the adult prior) -----
-    e_child_slope_placebo <- 0.133; label("Additive change in the annual rate of change in FVC Z-score for a pediatric patient (1/year)")  # Table 3 row 'Pediatric change in slope' = 0.133 Z-score/year (RSE 49.7%), footnote a 'Translating into a slope of -0.174 Z-score/year for a pediatric patient'; -0.308 + 0.133 = -0.175. Section 3.5: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
+    cov_child_slope_placebo <- 0.133; label("Additive change in the annual rate of change in FVC Z-score for a pediatric patient (1/year)")  # Table 3 row 'Pediatric change in slope' = 0.133 Z-score/year (RSE 49.7%), footnote a 'Translating into a slope of -0.174 Z-score/year for a pediatric patient'; -0.308 + 0.133 = -0.175. Section 3.5: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
 
     # ----- Emax drug effect (supported by the adult prior) -----
     emax <- 0.292; label("Maximum improvement in the annual rate of change in FVC Z-score over placebo (1/year)")  # Table 3 row 'Rate of change in FVC Z-score at maximum drug effect (Emax)' = 0.292 Z-score/year (RSE 30.7%), footnote b 'Supported by adult priors'. Section 3.5 repeats: the Emax was an improvement in the rate of decline of 0.292 Z-score/year (difference from placebo)
@@ -276,7 +276,7 @@ Hartmann_2026_nintedanib_fvcz <- function() {
     # ----- Individual annual rate of change -----
     # Additive eta in Z-score per year, so an individual slope may be
     # positive.
-    slope_i <- slope_placebo + e_child_slope_placebo * CHILD + etaslope_placebo
+    slope_i <- slope_placebo + cov_child_slope_placebo * CHILD + etaslope_placebo
 
     # ----- Emax disease-modifying drug effect -----
     # A placebo patient, or a patient during a treatment interruption,

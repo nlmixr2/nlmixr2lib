@@ -1,0 +1,30 @@
+names:
+- r134450
+role: R-134450, the first and pharmacologically inactive metabolite of the oral fructose-1,6-bisphosphatase-inhibitor
+  prodrug CS-917 (INN managlinat dialanetil). CS-917 is rapidly de-esterified by an
+  esterase to R-134450, which in turn undergoes intracellular hydrolysis in the liver
+  by phosphoramidase to the active moiety R-125338. Drives `central_r134450` / `peripheral1_r134450`,
+  the `lcl_r134450` / `lvc_r134450` / `lq_r134450` / `lvp_r134450` parameters, the
+  `cov_<cov>_<param>_r134450` covariate effects, and the `propSd_r134450` / `addSd_r134450`
+  residuals; the CS-917 parent keeps the canonical unsuffixed names.
+source_aliases:
+- alias: R134450
+  note: '`R-134450`, `R134450` -- Kastrissios 2012 Figure 1 and Table III. The paper
+    supplies no chemical or INN name for this metabolite, so the development code
+    is the only available token.'
+  from: header
+example_models: Kastrissios_2012_managlinatDialanetil_linked.R
+notes: 'Development-code suffixes were chosen over the generic numbered `m1` / `m2`
+  / `m3` family because this paper never uses an `M<n>` designation -- the numbering
+  would have been invented by the librarian -- and because the R-codes keep each compound
+  self-identifying, which matters here since the MIDDLE member of the cascade is the
+  active moiety the paper is about. Follows the established development-code precedent
+  (`gs441524`, `su12662`, `az5104`, `cdb4453`, `cns7054`, `ko739`, `m3034`, `25d3`).
+  Every clearance and volume carrying this suffix is apparent in the compound sense
+  `CL/(F * fm)`: Kastrissios 2012 p. 408 states the metabolite terms "were expressed
+  relative to the oral bioavailability of CS-917 and the fraction of CS-917 metabolized
+  to moiety of interest, neither of which were known". Because that unknown fraction
+  is absorbed into the downstream apparent volume, the inter-moiety transfer is written
+  as the FULL upstream elimination flux with no fractional multiplier.'
+gloss: canonical R-134450 managlinat dialanetil metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

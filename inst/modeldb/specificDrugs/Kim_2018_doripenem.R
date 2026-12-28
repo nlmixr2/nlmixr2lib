@@ -99,8 +99,8 @@ Kim_2018_doripenem <- function() {
     lvp <- log(3.13); label("Peripheral volume of distribution at WT = 57 kg (L)") # Table 3: VP = 3.13 L (RSE 14.7%)
 
     # Allometric exponents, fixed (Results; Table 3 footnote final-model equations).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Table 3 footnote: CL, Q x (WT/57)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc and Vp (unitless)") # Table 3 footnote: VC, VP x (WT/57)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Table 3 footnote: CL, Q x (WT/57)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc and Vp (unitless)") # Table 3 footnote: VC, VP x (WT/57)
 
     # IIV reported as CV% (Table 3); omega^2 = log(1 + CV^2).
     # CL: CV 31.6% -> 0.09518; Vc: CV 35.3% -> 0.11796;
@@ -112,10 +112,10 @@ Kim_2018_doripenem <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 57)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 57)^e_wt_vc
-    q  <- exp(lq) * (WT / 57)^e_wt_cl
-    vp <- exp(lvp) * (WT / 57)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 57)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 57)^cov_wt_vc
+    q  <- exp(lq) * (WT / 57)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 57)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

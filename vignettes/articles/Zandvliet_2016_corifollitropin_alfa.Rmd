@@ -66,19 +66,19 @@ table below collects them in one place for review.
 | `lvc` | log(19.1 L) | Table 3 theta_2 |
 | `lcl` | log(0.19 L/h) | Table 3 theta_3 |
 | `lfdepot` | log(1) FIX | Table 3 theta_6 |
-| `e_wt_cl` | 1.20 | Table 3 theta_12 |
-| `e_wt_vc` | 1.23 | Table 3 theta_13 |
-| `e_bmi_fdepot` | -0.245 | Table 3 theta_16 |
-| `e_race_asian_fdepot` | 0.843 | Table 3 theta_17 |
-| `e_race_black_fdepot` | 1.13 | Table 3 theta_18 |
+| `cov_wt_cl` | 1.20 | Table 3 theta_12 |
+| `cov_wt_vc` | 1.23 | Table 3 theta_13 |
+| `cov_bmi_fdepot` | -0.245 | Table 3 theta_16 |
+| `cov_race_asian_fdepot` | 0.843 | Table 3 theta_17 |
+| `cov_race_black_fdepot` | 1.13 | Table 3 theta_18 |
 | `lkout` (KeFSH) | log(0.0101 1/h) | Table 3 theta_4 |
 | `lrbase` (FSHbaseline) | log(6.85 IU/L) | Table 3 theta_5 |
-| `e_age_kout` | -0.815 | Table 3 theta_20 |
-| `e_race_asian_kout` | 0.697 | Table 3 theta_21 |
-| `e_wt_kout` | -0.832 | Table 3 theta_22 |
-| `e_age_rbase` | 0.423 | Table 3 theta_19 |
-| `e_study_06029_fshir` | 1.26 | Table 3 theta_14 |
-| `e_study_38825_fshir` | 1.12 | Table 3 theta_15 |
+| `cov_age_kout` | -0.815 | Table 3 theta_20 |
+| `cov_race_asian_kout` | 0.697 | Table 3 theta_21 |
+| `cov_wt_kout` | -0.832 | Table 3 theta_22 |
+| `cov_age_rbase` | 0.423 | Table 3 theta_19 |
+| `cov_study_06029_fshir` | 1.26 | Table 3 theta_14 |
+| `cov_study_38825_fshir` | 1.12 | Table 3 theta_15 |
 | `propSd` (Cc) | 0.131 | Table 3 theta_8 |
 | `propSd_FSHir` | 0.0486 | Table 3 theta_10 |
 | `addSd_FSHir` | 0.717 IU/L | Table 3 theta_11 |
@@ -397,8 +397,8 @@ knitr::kable(
   set the matching indicator to 1 on the relevant subjects.
 - The exponents on body weight, BMI, and age in the covariate-
   relationship column of Table 3 are read with the sign implied by
-  the 95% CI brackets (`e_bmi_fdepot = -0.245`, `e_age_kout = -0.815`,
-  `e_wt_kout = -0.832`). The signs are confirmed independently by the
+  the 95% CI brackets (`cov_bmi_fdepot = -0.245`, `cov_age_kout = -0.815`,
+  `cov_wt_kout = -0.832`). The signs are confirmed independently by the
   paper text: higher BMI lowers dose-normalised exposure (Results /
   Body weight and BMI paragraph), so the BMI effect on F is negative;
   the 95% CIs `-1.206, -0.425` and `-1.37, -0.23` bracket the AGE and
@@ -406,8 +406,8 @@ knitr::kable(
 - Dose units are micrograms (ug) and apparent volume is in litres (L).
   Cc = central / vc therefore has units ug/L = ng/mL directly with no
   conversion factor required.
-- The race-effect parameters `e_race_asian_fdepot = 0.843`,
-  `e_race_black_fdepot = 1.13`, and `e_race_asian_kout = 0.697` enter
+- The race-effect parameters `cov_race_asian_fdepot = 0.843`,
+  `cov_race_black_fdepot = 1.13`, and `cov_race_asian_kout = 0.697` enter
   the model as power-of-indicator factors (`X^RACE_ASIAN`,
   `X^RACE_BLACK`) so that the effect collapses to 1 when the
   indicator is 0 and to X when the indicator is 1. This reproduces

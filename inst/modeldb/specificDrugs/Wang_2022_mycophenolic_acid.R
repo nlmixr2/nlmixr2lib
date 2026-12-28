@@ -142,8 +142,8 @@ Wang_2022_mycophenolic_acid <- function() {
     lq <- log(29.53); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 'tvQ/F (L/h)' 29.53
     ltlag <- log(0.23); label("Absorption lag time (h)") # Table 3 'tvTlag (h)' 0.23
 
-    e_posttx_stable_vc <- -2.54; label("Exponential effect of the stable post-transplant state on V/F (unitless)") # Table 3 'dVdStage' -2.54
-    e_posttx_stable_cl <- -0.82; label("Exponential effect of the stable post-transplant state on CL/F (unitless)") # Table 3 'dCLdStage' -0.82
+    cov_posttx_stable_vc <- -2.54; label("Exponential effect of the stable post-transplant state on V/F (unitless)") # Table 3 'dVdStage' -2.54
+    cov_posttx_stable_cl <- -0.82; label("Exponential effect of the stable post-transplant state on CL/F (unitless)") # Table 3 'dCLdStage' -0.82
 
     # IIV: Table 3 reports the omega^2 variances of exponential random
     # effects directly. No covariances are reported, so the matrix is
@@ -162,9 +162,9 @@ Wang_2022_mycophenolic_acid <- function() {
     # Phoenix NLME exponential categorical covariate form; the stable-state
     # CL/F reproduces the Results value 10.25 L/h (23.36 x exp(-0.82) = 10.29).
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + e_posttx_stable_vc * POSTTX_STABLE + etalvc)
+    vc <- exp(lvc + cov_posttx_stable_vc * POSTTX_STABLE + etalvc)
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + e_posttx_stable_cl * POSTTX_STABLE + etalcl)
+    cl <- exp(lcl + cov_posttx_stable_cl * POSTTX_STABLE + etalcl)
     q <- exp(lq + etalq)
     tlag <- exp(ltlag + etaltlag)
 

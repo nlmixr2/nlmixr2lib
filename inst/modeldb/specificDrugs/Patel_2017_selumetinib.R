@@ -112,25 +112,25 @@ Patel_2017_selumetinib <- function() {
     # (subtractive) because food decreases bioavailability (Figure 4 sensitivity
     # analysis reports ~11% AUC0-Inf reduction in adults, matching F_fed =
     # 1 - 0.117 = 0.883).
-    e_fed_f       <- 0.117  ; label("Magnitude of food-effect bioavailability decrement; F_fed = 1 - e_fed_f * FED (unitless)") # Patel 2017 Table 2 theta8
-    e_fed_d1      <- 4.09   ; label("Food-effect additive increase in zero-order drug input duration; D1_fed = D1 + e_fed_d1 * FED (h)") # Patel 2017 Table 2 theta9
-    e_fed_tlag    <- 0.348  ; label("Food-effect additive increase in absorption lag time; ALAG1_fed = ALAG1 + e_fed_tlag * FED (h)") # Patel 2017 Table 2 theta10
+    cov_fed_f       <- 0.117  ; label("Magnitude of food-effect bioavailability decrement; F_fed = 1 - cov_fed_f * FED (unitless)") # Patel 2017 Table 2 theta8
+    cov_fed_d1      <- 4.09   ; label("Food-effect additive increase in zero-order drug input duration; D1_fed = D1 + cov_fed_d1 * FED (h)") # Patel 2017 Table 2 theta9
+    cov_fed_tlag    <- 0.348  ; label("Food-effect additive increase in absorption lag time; ALAG1_fed = ALAG1 + cov_fed_tlag * FED (h)") # Patel 2017 Table 2 theta10
 
     # Continuous-covariate power-form coefficients (magnitudes from Patel 2017
     # Table 2). Sign conventions per paper text:
-    #   - BSA on CL/F: positive correlation -> (BSA/ref)^(+e_bsa_cl)
-    #   - BSA on Vc/F: positive correlation -> (BSA/ref)^(+e_bsa_vc)
-    #   - AGE on Vc/F: positive correlation -> (AGE/ref)^(+e_age_vc)
-    #   - ALT on CL/F: negative correlation -> (ALT/ref)^(-e_alt_cl)
-    #   - BSA on Fm  : negative correlation -> (BSA/ref)^(-e_bsa_fm)
+    #   - BSA on CL/F: positive correlation -> (BSA/ref)^(+cov_bsa_cl)
+    #   - BSA on Vc/F: positive correlation -> (BSA/ref)^(+cov_bsa_vc)
+    #   - AGE on Vc/F: positive correlation -> (AGE/ref)^(+cov_age_vc)
+    #   - ALT on CL/F: negative correlation -> (ALT/ref)^(-cov_alt_cl)
+    #   - BSA on Fm  : negative correlation -> (BSA/ref)^(-cov_bsa_fm)
     # Sign direction comes from Patel 2017 Results: "All significant covariates
     # showed a positive correlation with parameters except ALT" (selumetinib)
     # and "Covariate analysis identified BSA as a significant covariate on Fm
     # with a negative correlation" (metabolite).
-    e_bsa_cl   <- 0.923 ; label("Magnitude of BSA power exponent on selumetinib CL/F (unitless)")                 # Patel 2017 Table 2 theta11
-    e_bsa_vc   <- 1.24  ; label("Magnitude of BSA power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta12
-    e_age_vc   <- 0.327 ; label("Magnitude of age power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta13
-    e_alt_cl   <- 0.187 ; label("Magnitude of ALT power exponent on selumetinib CL/F; applied with negative sign (unitless)") # Patel 2017 Table 2 theta14
+    cov_bsa_cl   <- 0.923 ; label("Magnitude of BSA power exponent on selumetinib CL/F (unitless)")                 # Patel 2017 Table 2 theta11
+    cov_bsa_vc   <- 1.24  ; label("Magnitude of BSA power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta12
+    cov_age_vc   <- 0.327 ; label("Magnitude of age power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta13
+    cov_alt_cl   <- 0.187 ; label("Magnitude of ALT power exponent on selumetinib CL/F; applied with negative sign (unitless)") # Patel 2017 Table 2 theta14
 
     # N-desmethyl-selumetinib (metabolite) population parameters from Patel 2017
     # Table 2. The metabolite central volume Vc_ndmsel is fixed equal to
@@ -147,7 +147,7 @@ Patel_2017_selumetinib <- function() {
     lvp_ndmsel  <- log(413)   ; label("Apparent N-desmethyl-selumetinib peripheral volume of distribution (L)") # Patel 2017 Table 2 theta18
 
     # N-desmethyl-selumetinib covariate effects.
-    e_bsa_fm  <- 0.908  ; label("Magnitude of BSA power exponent on Fm; applied with negative sign (unitless)") # Patel 2017 Table 2 theta20
+    cov_bsa_fm  <- 0.908  ; label("Magnitude of BSA power exponent on Fm; applied with negative sign (unitless)") # Patel 2017 Table 2 theta20
 
     # Inter-individual variability. Patel 2017 Table 2 reports omega^2 (log-scale
     # variances) directly; the correlated block structure follows from the
@@ -218,11 +218,11 @@ Patel_2017_selumetinib <- function() {
     # (per the paper text "All significant covariates showed a positive
     # correlation with parameters except ALT").
     cl <- exp(lcl + etalcl) *
-          (BSA / ref_bsa)^e_bsa_cl *
-          (ALT / ref_alt)^(-e_alt_cl)
+          (BSA / ref_bsa)^cov_bsa_cl *
+          (ALT / ref_alt)^(-cov_alt_cl)
     vc <- exp(lvc + etalvc) *
-          (BSA / ref_bsa)^e_bsa_vc *
-          (AGE / ref_age)^e_age_vc
+          (BSA / ref_bsa)^cov_bsa_vc *
+          (AGE / ref_age)^cov_age_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)
     ka <- exp(lka)
@@ -236,9 +236,9 @@ Patel_2017_selumetinib <- function() {
     # the food increment is applied to the typical-value D1 and ALAG1 in
     # additive linear form because that is how the published table 2 theta_9
     # / theta_10 coefficients are reported.
-    d1     <- exp(ld1   + etald1)   + e_fed_d1   * FED
-    tlag   <- exp(ltlag + etaltlag) + e_fed_tlag * FED
-    fdepot <- exp(lfdepot) * (1 - e_fed_f * FED)
+    d1     <- exp(ld1   + etald1)   + cov_fed_d1   * FED
+    tlag   <- exp(ltlag + etaltlag) + cov_fed_tlag * FED
+    fdepot <- exp(lfdepot) * (1 - cov_fed_f * FED)
 
     # Individual N-desmethyl-selumetinib disposition parameters. Fm > 1 is
     # accepted at face value as the published Table 2 theta15 single-dose
@@ -249,7 +249,7 @@ Patel_2017_selumetinib <- function() {
     # state value. BSA enters Fm with a negative power exponent per the paper
     # text "BSA as a significant covariate on Fm with a negative correlation".
     fm        <- exp(lfm + etalfm) *
-                 (BSA / ref_bsa)^(-e_bsa_fm)
+                 (BSA / ref_bsa)^(-cov_bsa_fm)
     cl_ndmsel  <- exp(lcl_ndmsel + etalcl_ndmsel)
     vp_ndmsel  <- exp(lvp_ndmsel)
     q_ndmsel   <- exp(lq_ndmsel)

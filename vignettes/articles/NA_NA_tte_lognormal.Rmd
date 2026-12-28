@@ -57,7 +57,7 @@ str(m()$meta$population, max.level = 1)
 | Hazard form `h(t) = val * pdf(t) / (1 - Phi(num))` | n/a | Executable_runCOMPEV1_101.mod $PK / $DES (`pdf = (1/(fac*lambda*(T+DEL)))*exp(-(num**2)/(2*lambda*lambda))`, `DADT(1) = VAL*pdf/(1-phi(num/lambda))`); BAST guiding doc Section  2.4.1 confirms log-normal selected |
 | `llambda_compev1` (sigma)        | log(1.42)  | Output_simulated_runCOMPEV1_101.res FINAL TH1 = 1.42E+00; not rescaled |
 | `lalpha_compev1` (median scale)  | log(984)   | Output_simulated_runCOMPEV1_101.res FINAL TH2 = 9.84E+02; not rescaled |
-| `e_age_compev1` (AGE coefficient)| 50.9       | Output_simulated_runCOMPEV1_101.res FINAL TH3 = 5.09E+01; rescaled by /1000, applied to `(AGE - 55)` |
+| `cov_age_compev1` (AGE coefficient)| 50.9       | Output_simulated_runCOMPEV1_101.res FINAL TH3 = 5.09E+01; rescaled by /1000, applied to `(AGE - 55)` |
 | eta on `lambda` (`OMEGA(1,1)`)     | 0 FIXED    | Output_simulated_runCOMPEV1_101.res FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |
 | Covariate-selection DeltaOFV         | -14.822    | BAST guiding doc Section  2.4.2, Table 2-4 (AGE chosen as final covariate model COMPEV1_101) |
 

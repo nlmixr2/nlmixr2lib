@@ -89,20 +89,20 @@ str(readModelDb("Papathanasiou_2021_somatropin")()$population)
 | Element | Value in model | Source location |
 |---|---|---|
 | Structure (abs -> central, K_Endo, CL/F; IGF-I indirect response) | `d/dt(depot)`, `d/dt(central)`, `d/dt(igf1)` | Figure 1; Methods 2.4; Results 3.2.1, 3.3.1 |
-| Weight covariate form, 70 kg reference | `(WT / 70)^e_wt_*` | Methods 2.6, first displayed equation |
-| Adult Emax form, 85 kg reference | `(WT / 85)^e_wt_emax_adult` | Methods 2.6, second displayed equation |
-| Child Emax form, 25 kg reference | `(WT / 25)^e_wt_emax_ped` | Methods 2.6, third displayed equation |
+| Weight covariate form, 70 kg reference | `(WT / 70)^cov_wt_*` | Methods 2.6, first displayed equation |
+| Adult Emax form, 85 kg reference | `(WT / 85)^cov_wt_emax_adult` | Methods 2.6, second displayed equation |
+| Child Emax form, 25 kg reference | `(WT / 25)^cov_wt_emax_ped` | Methods 2.6, third displayed equation |
 | Age-group switch | `(1 - CHILD)` / `CHILD` | Methods 2.6, fourth displayed equation (`adult` = 1 - `CHILD`) |
 | `lka` | log(0.122) 1/h | Table 2, Ka |
 | `lvc` | log(28.2) L | Table 2, V/F |
 | `lcl` | log(24.7) L/h | Table 2, CL/F |
 | `lc0` | log(0.188) ng/mL | Table 2, GH Base |
-| `e_wt_cl`, `e_wt_ka`, `e_wt_c0` | 0.982, -0.687, -0.991 | Table 2, theta BW rows |
+| `cov_wt_cl`, `cov_wt_ka`, `cov_wt_c0` | 0.982, -0.687, -0.991 | Table 2, theta BW rows |
 | `lkin` | log(0.949) ng/mL/h | Table 3, Kin |
 | `lkout` | log(0.0262) 1/h | Table 3, Kout |
 | `lec50` | log(2.13) ng/mL | Table 3, EC50 |
-| `lemax_adult`, `e_wt_emax_adult` | fixed(log(15.1)), fixed(0.46) | Table 3, Emax adult and theta BW Emax adult (both fixed) |
-| `lemax_ped`, `e_wt_emax_ped` | log(6.48), 1.94 | Table 3, Emax child and theta BW Emax child |
+| `lemax_adult`, `cov_wt_emax_adult` | fixed(log(15.1)), fixed(0.46) | Table 3, Emax adult and theta BW Emax adult (both fixed) |
+| `lemax_ped`, `cov_wt_emax_ped` | log(6.48), 1.94 | Table 3, Emax child and theta BW Emax child |
 | IIV Ka, V/F, CL/F, GH Base | CV 89.7%, 77.5%, 33.2%, 177% | Table 2, IIV CV column |
 | IIV Kin, Kout, Emax | CV 117%, 17.4%, 33.1% | Table 3, IIV CV column |
 | `propSd_Cc_adult`, `propSd_Cc_ped` | 0.414, 0.561 | Table 2, proportional error AGHD / GHD |
@@ -127,11 +127,11 @@ mod <- rxode2::rxode(readModelDb("Papathanasiou_2021_somatropin"))
 th <- mod$theta
 
 kin_endo <- function(wt, child) {
-  c0 <- exp(th[["lc0"]]) * (wt / 70)^th[["e_wt_c0"]]
+  c0 <- exp(th[["lc0"]]) * (wt / 70)^th[["cov_wt_c0"]]
   emax <- if (child == 1) {
-    exp(th[["lemax_ped"]]) * (wt / 25)^th[["e_wt_emax_ped"]]
+    exp(th[["lemax_ped"]]) * (wt / 25)^th[["cov_wt_emax_ped"]]
   } else {
-    exp(th[["lemax_adult"]]) * (wt / 85)^th[["e_wt_emax_adult"]]
+    exp(th[["lemax_adult"]]) * (wt / 85)^th[["cov_wt_emax_adult"]]
   }
   exp(th[["lkin"]]) + emax * c0 / (exp(th[["lec50"]]) + c0)
 }
@@ -409,7 +409,7 @@ children and adults.
 
 ```{r fig3, fig.cap = "Replicates the population line of Figure 3 of Papathanasiou 2021: dose-normalised steady-state average GH (exogenous part) against body weight."}
 wt_grid <- seq(15, 105, by = 1)
-cl_wt <- exp(th[["lcl"]]) * (wt_grid / 70)^th[["e_wt_cl"]]
+cl_wt <- exp(th[["lcl"]]) * (wt_grid / 70)^th[["cov_wt_cl"]]
 fig3 <- tibble::tibble(WT = wt_grid, cavg_per_mg = 1000 / (cl_wt * 24))
 ggplot(fig3, aes(WT, cavg_per_mg)) +
   geom_line(linewidth = 0.8) +
@@ -486,8 +486,8 @@ ordering matches the paper. No parameter is changed to match the printed value.
 # Closed-form Tmax of the exogenous one-compartment first-order-absorption
 # profile (the constant endogenous baseline does not move the peak).
 tmax_cf <- function(wt) {
-  ka <- exp(th[["lka"]]) * (wt / 70)^th[["e_wt_ka"]]
-  kel <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]] / exp(th[["lvc"]])
+  ka <- exp(th[["lka"]]) * (wt / 70)^th[["cov_wt_ka"]]
+  kel <- exp(th[["lcl"]]) * (wt / 70)^th[["cov_wt_cl"]] / exp(th[["lvc"]])
   log(ka / kel) / (ka - kel)
 }
 tmax_typ <- c(child_26kg = tmax_cf(26.1), adult_81kg = tmax_cf(80.8))
@@ -520,8 +520,8 @@ auc_typ <- as.data.frame(nca_typ) |>
   filter(PPTESTCD == "auclast") |>
   mutate(
     WT = wts[id],
-    cl = exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]],
-    c0 = exp(th[["lc0"]]) * (WT / 70)^th[["e_wt_c0"]],
+    cl = exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]],
+    c0 = exp(th[["lc0"]]) * (WT / 70)^th[["cov_wt_c0"]],
     dose = dose_typ$amt[match(id, dose_typ$id)],
     recovered_dose = (PPORRES - c0 * 24) * cl,
     pct_diff = 100 * (recovered_dose / dose - 1)

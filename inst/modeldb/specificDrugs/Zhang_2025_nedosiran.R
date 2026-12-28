@@ -99,13 +99,13 @@ Zhang_2025_nedosiran <- function() {
     # Covariate effects (Zhang 2025 Table 2 and its covariate-formula
     # footnote). Reference values BW = 70 kg, eGFR = 90 mL/min/1.73 m^2.
     # ---------------------------------------------------------------
-    e_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
-    e_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
-    e_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
-    e_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
-    e_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
-    e_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
-    e_ph1_ka1 <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
+    cov_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
+    cov_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
+    cov_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
+    cov_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
+    cov_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
+    cov_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
+    cov_ph1_ka1 <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Zhang 2025 Table 2). The paper
@@ -140,13 +140,13 @@ Zhang_2025_nedosiran <- function() {
     #    power form is the only self-consistent reading. See the
     #    vignette's Assumptions and deviations section.
     # ==================================================================
-    cl   <- exp(lcl)                 * (WT / 70)^e_wt_cl_q  * (CRCL / 90)^e_crcl_cl
-    vc   <- exp(lvc + etalvc)        * (WT / 70)^e_wt_vc_vp * (CRCL / 90)^e_crcl_vc
-    q    <- exp(lq)                  * (WT / 70)^e_wt_cl_q
-    vp   <- exp(lvp)                 * (WT / 70)^e_wt_vc_vp
-    ka1  <- exp(lka1 + etalka1)      * (WT / 70)^e_wt_ka * e_ph1_ka1^DIS_PH1
-    ka2  <- exp(lka2 + etalka2)      * (WT / 70)^e_wt_ka
-    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^e_wt_vmax
+    cl   <- exp(lcl)                 * (WT / 70)^cov_wt_cl_q  * (CRCL / 90)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc)        * (WT / 70)^cov_wt_vc_vp * (CRCL / 90)^cov_crcl_vc
+    q    <- exp(lq)                  * (WT / 70)^cov_wt_cl_q
+    vp   <- exp(lvp)                 * (WT / 70)^cov_wt_vc_vp
+    ka1  <- exp(lka1 + etalka1)      * (WT / 70)^cov_wt_ka * cov_ph1_ka1^DIS_PH1
+    ka2  <- exp(lka2 + etalka2)      * (WT / 70)^cov_wt_ka
+    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
     ffo  <- expit(logitffo + etalogitffo)
 

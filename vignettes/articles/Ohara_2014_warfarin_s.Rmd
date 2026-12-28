@@ -87,18 +87,18 @@ collected here for review. "O" = Ohara 2014, "S" = Shi 2024.
 | `lka` | `fixed(log(2))` /h | O Methods, PK paragraph: "Ka is the absorption rate constant fixed at 2 h-1" |
 | `lvc` (Vd) | `fixed(log(13.8))` L | O Methods, PK paragraph: "Vd ... of S-warfarin fixed at 13.8 L" (their ref 26) |
 | `lcl` (CL(S)) | `log(0.240)` L/h | O Table 2: 240 mL/h (95% CI 220, 260); S Table 3: 0.24 L/h |
-| `e_cyp2c9s3_cl` | 0.543 | O Table 2 (95% CI 0.374, 0.712); S Table 3 |
-| `e_bsa_cl` | 2.14 | O Table 2 (95% CI 1.12, 3.16); S Table 3 |
+| `cov_cyp2c9s3_cl` | 0.543 | O Table 2 (95% CI 0.374, 0.712); S Table 3 |
+| `cov_bsa_cl` | 2.14 | O Table 2 (95% CI 1.12, 3.16); S Table 3 |
 | CL(S) covariate equation | `0.24 * 0.543^CYP2C9*3 * (BSA/1.74)^2.14` | S Table 3 footnote b (verbatim) |
 | `lic50` | `log(0.0725)` mg/L | O Table 2 (95% CI 0.0631, 0.0819) |
 | `lkout` | `log(0.0136)` /h | O Table 2 (95% CI 0.0121, 0.0151) |
 | `limax` | `fixed(log(1))` | O Methods, PD-1 paragraph: "IMax ... assumed to be 1.0" |
-| `e_vkorc1_ic50` | 2.07 | O Table 2 (95% CI 1.58, 2.56); S Table 3 |
-| `e_cyp4f2_ic50` | 1.30 | O Table 2 (95% CI 1.07, 1.53); S Table 3 |
+| `cov_vkorc1_ic50` | 2.07 | O Table 2 (95% CI 1.58, 2.56); S Table 3 |
+| `cov_cyp4f2_ic50` | 1.30 | O Table 2 (95% CI 1.07, 1.53); S Table 3 |
 | IC50 covariate equation | `0.0725 * 2.07^VKORC1*2 * 1.30^CYP4F2*3` | S Table 3 footnote c (verbatim) |
 | `linrmax` | `fixed(log(5))` | O Table 2 row "INR Max (fixed)"; O Methods, PD-2 paragraph |
 | `llambda` | `log(3.48)` | O Table 2 (95% CI 3.30, 3.66) |
-| `e_npt0_lambda` | 0.00588 | O Table 2 (95% CI 0.00304, 0.00872) |
+| `cov_npt0_lambda` | 0.00588 | O Table 2 (95% CI 0.00304, 0.00872) |
 | lambda covariate equation | `3.48 * exp(0.00588 * (NPT0 - 119))` | S Table 3 footnote d (verbatim; 119 mg/L is the median NPT0) |
 | `kin = kout * NPT_BASE` | n/a | O Methods, PD-1 paragraph: "Kin is expressed as Kout * NPT0" |
 | `etalcl` | 0.15920 | O Table 2: omega CL(S) 39.9% -> 0.399^2 |

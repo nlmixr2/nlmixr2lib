@@ -69,8 +69,8 @@ collects them in one place for review.
 | `Cc <- central / vc` | n/a | Units metadata: dose mg, `vc` L, `Cc` mg/L |
 | `lcl` (CL) | 4.68 L/h | Table 2, "CL (L/h)" (RSE 8.38%; bootstrap 4.71, CI 3.36-6.11) |
 | `lvc` (Vd at AGE = 63.5 y) | 4.47 L | Table 2, "Vd (L)" (RSE 13.23%; bootstrap 4.55, CI 3.89-5.64) |
-| `e_age_vc` (power exponent on AGE/63.5) | 0.19 | Table 2, "theta Age,V" (RSE 35.62%; bootstrap 0.18, CI -0.04-0.35) -- **conflicts with the 0.29 printed in the Results 3.3 display equation; see the dedicated section and Errata** |
-| Figure 2 age-band central Vd values | 4.01, 4.27, 4.57, 4.86 L | Figure 2 (p. 7), **digitized off the rendered figure** -- not a published numeric table; used only as a corroborating check on `e_age_vc` |
+| `cov_age_vc` (power exponent on AGE/63.5) | 0.19 | Table 2, "theta Age,V" (RSE 35.62%; bootstrap 0.18, CI -0.04-0.35) -- **conflicts with the 0.29 printed in the Results 3.3 display equation; see the dedicated section and Errata** |
+| Figure 2 age-band central Vd values | 4.01, 4.27, 4.57, 4.86 L | Figure 2 (p. 7), **digitized off the rendered figure** -- not a published numeric table; used only as a corroborating check on `cov_age_vc` |
 | AGE centring constant | 63.5 years | Table 1 median age, 63.50 years |
 | `etalcl` (omega^2 CL) | 0.045 | Table 2, "omega^2 CL" (RSE 15.90%); restated as "4.50%" in Results 3.2 |
 | `etalvc` (omega^2 Vd) | 0.016 | Table 2, "omega^2 Vd" (RSE 43.66%); restated as "1.60%" in Results 3.2 |

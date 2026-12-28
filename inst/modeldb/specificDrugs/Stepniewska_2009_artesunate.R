@@ -151,11 +151,11 @@ Stepniewska_2009_artesunate <- function() {
     label("First-order absorption rate constant (1/h)") # Table 4 DHA: Ka = 4.271 (SE 2.091)
     lcl <- log(0.636)
     label("Apparent DHA clearance per kg after the first dose; CL/F (L/kg/h)") # Table 4 DHA: CL/F = 0.636 (SE 0.075), first dose period
-    e_multi_dose_cl <- 0.760
+    cov_multi_dose_cl <- 0.760
     label("Additive increase in CL/F after later doses (L/kg/h)") # Table 4 DHA: 'Increase in CL/F due to the 3rd dose period' = 0.760 (SE 0.160)
     lvc <- log(2.285)
     label("Apparent DHA volume per kg at age 32 months; V/F (L/kg)") # Table 4 DHA: V/F = 2.285 (SE 0.317)
-    e_age_vc <- 0.063
+    cov_age_vc <- 0.063
     label("Additive change in V/F per month of age (L/kg/month)") # Table 4 DHA: 'Effect of Age on V/F' = 0.063 (SE 0.015)
 
     # IIV is log-normal and the reported CV% is the square root of the variance
@@ -177,8 +177,8 @@ Stepniewska_2009_artesunate <- function() {
     # Per-kilogram CL/F and V/F with additive covariate effects. Age enters in
     # months, centred at the median age of 32 months.
     age_months <- AGE * 12
-    clkg <- exp(lcl) + e_multi_dose_cl * MULTI_DOSE
-    vckg <- (exp(lvc) + e_age_vc * (age_months - 32)) * exp(etalvc)
+    clkg <- exp(lcl) + cov_multi_dose_cl * MULTI_DOSE
+    vckg <- (exp(lvc) + cov_age_vc * (age_months - 32)) * exp(etalvc)
 
     ka <- exp(lka)
     cl <- clkg * WT

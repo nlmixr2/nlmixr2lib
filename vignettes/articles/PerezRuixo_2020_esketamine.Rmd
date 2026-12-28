@@ -65,8 +65,8 @@ place.
 | Equation / parameter | Value | Source location |
 |----------------------|------:|------------------|
 | `FRn` | 0.54 | Table 3, Esketamine / Absorption / Nasal dose |
-| `dose_FRn_effect` | 0.62 | Table 3 footnote: "Dose effect is the dose-dependent effect in FRn" |
-| `e_japanese_FRn` | 1.34 | Table 3, Esketamine / Absorption / Nasal dose |
+| `dose_frn_effect` | 0.62 | Table 3 footnote: "Dose effect is the dose-dependent effect in FRn" |
+| `cov_japanese_FRn` | 1.34 | Table 3, Esketamine / Absorption / Nasal dose |
 | `ka_n` (1/h) | 2.93 | Table 3 |
 | `Dsw` (h) | 0.53 | Table 3 |
 | `ka_sw` (1/h) | 1.45 | Table 3 |
@@ -79,14 +79,14 @@ place.
 | `Q2` (L/h) | 37.6 | Table 3 |
 | `Vp2` (L) | 417 | Table 3 |
 | `Qh` (L/h) | 151 | Table 3 |
-| `e_age_qh` (L/h/y) | -2.19 | Table 3 (applied only for AGE > 60) |
+| `cov_age_qh` (L/h/y) | -2.19 | Table 3 (applied only for AGE > 60) |
 | `Vh` (L) | 101 | Table 3 |
 | `kel` (1/h) | 1.11 | Table 3 |
-| `e_asian_kel` | 0.36 | Table 3 (64.0% decrease) |
+| `cov_asian_kel` | 0.36 | Table 3 (64.0% decrease) |
 | `kmet` (1/h) | 2.77 | Table 3 |
 | `Vcn/F` (L) | 70.0 | Table 3, Noresketamine / Disposition |
 | `CLn/F` (L/h) | 38.0 | Table 3 |
-| `e_asian_CLn` | 0.81 | Table 3 (19.4% decrease) |
+| `cov_asian_CLn` | 0.81 | Table 3 (19.4% decrease) |
 | `Vpn/F` (L) | 115 | Table 3 |
 | `Q3/F` (L/h) | 26.1 | Table 3 |
 | `omega(FRn)` | 70.8 (additive on logit) | Table 3 Inter-individual variability |
@@ -130,7 +130,7 @@ profiles.
 The dose effect on FRn (Table 3: 0.62 reduction factor for the second
 and subsequent 28-mg sprays of a multi-spray nasal dose) is **not**
 applied dynamically inside `model()` -- the model exposes the per-spray
-FRn and the `dose_FRn_effect` parameter, and the per-dose effective FRn
+FRn and the `dose_frn_effect` parameter, and the per-dose effective FRn
 is computed externally in this vignette by the helper below. For a dose
 of N x 28 mg, the effective per-dose FRn is
 
@@ -139,7 +139,7 @@ FRn_eff = FRn_per_spray * (1 + (N - 1) * dose_FRn_effect) / N
 ```
 
 which yields 0.54 / 0.4375 / 0.4032 for 28 / 56 / 84 mg. The override
-is applied via `params=list(logitFRn = logit(FRn_eff))` per cohort.
+is applied via `params=list(logitfrn = logit(FRn_eff))` per cohort.
 
 ```{r cohort}
 mod <- readModelDb("PerezRuixo_2020_esketamine") |> rxode2::zeroRe()
@@ -214,12 +214,12 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 # Simulation
 
 Each (stratum, dose) combination is simulated as a separate `rxSolve`
-call so the dose-specific effective `logitFRn` can be passed. Results
+call so the dose-specific effective `logitfrn` can be passed. Results
 are stacked into a single data frame for downstream plotting and NCA.
 
 ```{r simulate}
 # Extract the model's typical-value THETA vector and override only the
-# logitFRn entry per cohort. Passing a full named numeric vector via
+# logitfrn entry per cohort. Passing a full named numeric vector via
 # params= keeps every other parameter at its registered typical value;
 # rxode2 requires every theta entry to be present when params= is used.
 theta_default <- mod$theta
@@ -230,7 +230,7 @@ for (i in seq_along(events_list)) {
   dose_mg <- ev$dose_mg[1L]
   FRn_eff <- effective_FRn(dose_mg)
   params  <- theta_default
-  params[["logitFRn"]] <- logit(FRn_eff)
+  params[["logitfrn"]] <- logit(FRn_eff)
   s <- rxode2::rxSolve(
     mod, events = ev, params = params,
     keep = c("stratum", "dose_mg", "RACE_ASIAN", "RACE_JAPANESE", "AGE",
@@ -476,7 +476,7 @@ ratio is a good description of the *central tendency* for those strata.
 But **1/F_met explains the discrepancy only partially**, for two reasons:
 
 - **F_met is covariate-dependent.** `k_el` carries the Asian-race effect
-  (`e_asian_kel = 0.36`, a 64% decrease), so for Asian subjects
+  (`cov_asian_kel = 0.36`, a 64% decrease), so for Asian subjects
   `k_el = 1.11 * 0.36 = 0.40` and the algebraic `1/F_met` *falls* to
   `(0.40 + 2.77)/2.77 = 1.14`. Yet the observed over-prediction for the
   Asian strata is *higher*, ~1.44-1.56 -- i.e. the simple `1/F_met`
@@ -590,7 +590,7 @@ time with the same amount (one to `depot`, one to `depot2`); the
 
 ## 4. Dose-effect on FRn applied externally
 
-The `dose_FRn_effect = 0.62` (Table 3) reduces FRn for the second and
+The `dose_frn_effect = 0.62` (Table 3) reduces FRn for the second and
 subsequent 28-mg sprays of a multi-spray nasal dose. The committed
 model exposes this parameter in `ini()` but does NOT apply it
 dynamically -- the model represents per-spray dynamics, and the

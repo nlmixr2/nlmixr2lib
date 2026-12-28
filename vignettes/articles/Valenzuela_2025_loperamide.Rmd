@@ -77,16 +77,16 @@ exposure-response models share Equation 1.
 | `ld1` (zero-order duration D1, h) | 0.551 | 0.714 | Table 1 |
 | IIV Vc/F, F, ka (%CV) | 19.6, 43.5, 98.6 | 32.3, 20.8, 40.6 | Table 1 |
 | IOV lag, D1 (%CV) | 76.2, 72.9 | 59.3, 97.1 | Table 1, footnote a |
-| `propSd` / `propSd_m1` | 0.177 | 0.171 | Table 1, footnote b (additive on log scale) |
+| `expSd` / `expSd_m1` | 0.177 | 0.171 | Table 1, footnote b (additive on log scale) |
 | `lke0` (1/h) | 0.024 | 0.094 | Table 2 |
 | `e0` intercept (ms) | -1.76 | -1.66 | Table 2 |
 | `slope` (ms per ng/mL) | 2.91 | 0.544 | Table 2 |
-| `e_qtc_bl_e0` (ms per ms) | -0.173 | -0.155 | Table 2 |
+| `cov_qtc_bl_e0` (ms per ms) | -0.173 | -0.155 | Table 2 |
 | `etae0`, `etaslope`, `etalke0` (variances) | 17.7, 0.00001, 0.947 | 15.7, 0.143, 0.748 | Table 2 |
 | `addSd` (ms) | sqrt(42.8) | sqrt(41.7) | Table 2 |
 | Sequential zero- then first-order absorption after a lag | | | Results; Figure S3 |
 | `d/dt(effect) = ke0 * (C - effect)` | | | Methods (effect compartment, ref. 14); Figure S3 |
-| `QTcF = (e0 + eta) + (slope + eta) * Ce + e_qtc_bl_e0 * (QTC_BL - 400)` | | | Equation 1 |
+| `QTcF = (e0 + eta) + (slope + eta) * Ce + cov_qtc_bl_e0 * (QTC_BL - 400)` | | | Equation 1 |
 
 # Typical-value check against the reported ddQTcF
 
@@ -207,9 +207,9 @@ it is comparable to the paper's observation-based percentiles.
 ```{r figure-1, fig.width = 7, fig.height = 5}
 vpc_pk <- bind_rows(
   sim_p |> transmute(id, time, dose, analyte = "Loperamide", ipred = Cc,
-                     sd = rxode2::rxode(mod_p)$theta[["propSd"]]),
+                     sd = rxode2::rxode(mod_p)$theta[["expSd"]]),
   sim_m1 |> transmute(id, time, dose, analyte = "M1", ipred = Cc_m1,
-                      sd = rxode2::rxode(mod_m1)$theta[["propSd_m1"]])
+                      sd = rxode2::rxode(mod_m1)$theta[["expSd_m1"]])
 ) |>
   filter(time %in% obs_times[-1]) |> # drop the pre-dose zero for the log axis
   mutate(dv = ipred * exp(rnorm(n(), 0, sd))) |>
@@ -417,8 +417,7 @@ the early peak further (Results, Population PK Model).
   maintainers read them as standard deviations: the observed-versus-individual
   prediction panels of Figure S4 scatter by roughly +/-35% at the extremes,
   which matches a log-scale SD near 0.17 and not one near 0.42 (the square
-  root of 0.177). They are encoded as proportional SDs, the linear-scale
-  equivalent of log-scale additive error.
+  root of 0.177). They are encoded as `lnorm()` SDs.
 - **Inter-occasion variability.** rxode2's `| occ` level shares one draw per
   occasion when no subject has two or more occasions, so the IOV on the lag
   time and on D1 is expanded into two indicator-selected etas per parameter

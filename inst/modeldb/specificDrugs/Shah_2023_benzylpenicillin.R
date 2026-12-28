@@ -211,14 +211,14 @@ Shah_2023_benzylpenicillin <- function() {
     # clearance parameters were scaled to an allometric exponent of 0.75".
     # A single exponent is shared across the two clearance parameters (CL, Q)
     # and a single exponent across the two volumes (V1, V2), hence the paired
-    # e_<cov>_<param1>_<param2> canonical form.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Section 4, Materials and Methods
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Section 4, Materials and Methods
+    # cov_<cov>_<param1>_<param2> canonical form.
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Section 4, Materials and Methods
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Section 4, Materials and Methods
 
     # Covariate effect: power function of serum creatinine on clearance,
     # normalised to 70 umol/L. Shah 2023 Equation (1):
     #   CL = theta_CL * exp(eta_1) * (Creatinine / 70)^theta_creat
-    e_creat_cl <- -0.916; label("Power exponent for serum creatinine on CL (unitless)")  # Table 2, theta_CREAT = -0.916 (18% RSE); Equation (1)
+    cov_creat_cl <- -0.916; label("Power exponent for serum creatinine on CL (unitless)")  # Table 2, theta_CREAT = -0.916 (18% RSE); Equation (1)
 
     # IIV: Shah 2023 Table 2, 'Random effects', reported as %CV. Converted to
     # the log-normal variance scale with omega^2 = log(CV^2 + 1).
@@ -239,10 +239,10 @@ Shah_2023_benzylpenicillin <- function() {
   model({
     # Individual parameters. Reference weight 70 kg (Table 2 thetas are all
     # reported "/70 kg"); reference serum creatinine 70 umol/L (Equation (1)).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (CREAT / 70)^e_creat_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (CREAT / 70)^cov_creat_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants
     kel <- cl / vc

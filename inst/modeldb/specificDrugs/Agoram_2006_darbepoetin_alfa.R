@@ -134,9 +134,9 @@ Agoram_2006_darbepoetin_alfa <- function() {
 
     # Covariate effects (normalized power model; Agoram 2006 Results equations
     # 8-10 with reference values WT 70 kg, AGE 47 years).
-    e_wt_cl  <-  1.19;   label("Power exponent of (WT/70 kg) on clearance (unitless)")                 # Agoram 2006 Table 3: r1 (BWT on CL) = 1.19 (%SEP 21.9)
-    e_wt_vc  <-  0.983;  label("Power exponent of (WT/70 kg) on central volume (unitless)")            # Agoram 2006 Table 3: r2 (BWT on V1) = 0.983 (%SEP 44.9)
-    e_age_ka <- -0.951;  label("Power exponent of (AGE/47 years) on Ka (unitless)")                    # Agoram 2006 Table 3: r3 (Age on Ka) = -0.951 (%SEP 7.48)
+    cov_wt_cl  <-  1.19;   label("Power exponent of (WT/70 kg) on clearance (unitless)")                 # Agoram 2006 Table 3: r1 (BWT on CL) = 1.19 (%SEP 21.9)
+    cov_wt_vc  <-  0.983;  label("Power exponent of (WT/70 kg) on central volume (unitless)")            # Agoram 2006 Table 3: r2 (BWT on V1) = 0.983 (%SEP 44.9)
+    cov_age_ka <- -0.951;  label("Power exponent of (AGE/47 years) on Ka (unitless)")                    # Agoram 2006 Table 3: r3 (Age on Ka) = -0.951 (%SEP 7.48)
 
     # IIV - exponential / log-normal, diagonal Omega. NONMEM omega^2 reported
     # directly in Table 3 as variances on log-transformed parameters. V2, Q,
@@ -156,11 +156,11 @@ Agoram_2006_darbepoetin_alfa <- function() {
 
   model({
     # Individual PK parameters with normalized power covariate effects.
-    cl   <- exp(lcl + etalcl) * (WT  / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT  / 70)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT  / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     vp   <- exp(lvp)
     q    <- exp(lq)
-    ka   <- exp(lka + etalka) * (AGE / 47)^e_age_ka
+    ka   <- exp(lka + etalka) * (AGE / 47)^cov_age_ka
     eepo <- exp(leepo + etaleepo)
 
     # Micro-constants for the two-compartment disposition.

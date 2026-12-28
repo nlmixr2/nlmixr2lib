@@ -1,0 +1,8 @@
+names:
+- INR
+role: Coagulation test (international normalised ratio) PD output.
+example_models:
+- Falkenhagen_2023_warfarin_qsp.R
+- Lv_2017_warfarin_s.R
+gloss: canonical international normalised ratio
+section: Standard clinical PD-output biomarkers

@@ -87,12 +87,12 @@ Quintairos_2021_mycophenolic_acid <- function() {
 
     # Allometric exponents, fixed a priori (Methods 'Pharmacokinetic models';
     # control stream ECOV = (WGT/70)**0.75, DCOV = WGT/70).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")  # Methods; control stream ECOV
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Methods; control stream DCOV
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")  # Methods; control stream ECOV
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Methods; control stream DCOV
     # The ka scaling is coded in the control stream but not described in the
     # article text (Methods scales 'disposition' parameters; Table 4 prints ka
     # in 1/h). Kept as executed; see the vignette.
-    e_wt_ka <- fixed(1); label("Weight exponent on ka, as coded in the control stream (unitless)")  # control stream KA = EXP(MU_5+ETA(5)) * DCOV
+    cov_wt_ka <- fixed(1); label("Weight exponent on ka, as coded in the control stream (unitless)")  # control stream KA = EXP(MU_5+ETA(5)) * DCOV
 
     # Between-subject variability. Table 4 reports BSV as sqrt(omega) x 100:
     # CL 34.9% -> 0.349^2 = 0.1218; Vc 133.8% -> 1.338^2 = 1.790;
@@ -111,11 +111,11 @@ Quintairos_2021_mycophenolic_acid <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

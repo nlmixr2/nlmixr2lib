@@ -154,7 +154,7 @@ Brooks_2021_tacrolimus <- function() {
     # CONMED_AZOLE = 0 the factor is 1; when CONMED_AZOLE = 1 the factor is
     # theta_INH = 0.8 (20% reduction in CL, Results / Table 2 narrative
     # "estimate 20%, 95% CI 10-33%").
-    e_azole_cl <- 0.8;       label("Multiplicative effect of concomitant azole antifungal on CL; CL_typical * e_azole_cl^CONMED_AZOLE (unitless)")  # Brooks 2021 Table 2 theta_INH = 0.8 (RSE 6.97%); equivalently a 20% reduction in CL
+    cov_azole_cl <- 0.8;       label("Multiplicative effect of concomitant azole antifungal on CL; CL_typical * cov_azole_cl^CONMED_AZOLE (unitless)")  # Brooks 2021 Table 2 theta_INH = 0.8 (RSE 6.97%); equivalently a 20% reduction in CL
 
     # Structural ratio Fact: Q = Fact * CL and V2 = Fact * V. Brooks 2021
     # fixed Fact at 2.0 ("Fact was determined based on the average of several
@@ -167,8 +167,8 @@ Brooks_2021_tacrolimus <- function() {
     # Allometric weight exponents (fixed at theoretic values). Reference 70 kg.
     # Shared exponent on CL and Q (Q = Fact * CL inherits the CL scaling) and
     # on V and V2 (V2 = Fact * V inherits the V scaling).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric weight exponent on CL and Q; theoretic (unitless)")  # Brooks 2021 Results: theoretic 0.75; estimated 0.73 then fixed
-    e_wt_vc_vp <- fixed(1.00); label("Allometric weight exponent on V and V2; theoretic (unitless)")  # Brooks 2021 Results: theoretic 1.0; estimated 0.83 then fixed
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric weight exponent on CL and Q; theoretic (unitless)")  # Brooks 2021 Results: theoretic 0.75; estimated 0.73 then fixed
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric weight exponent on V and V2; theoretic (unitless)")  # Brooks 2021 Results: theoretic 1.0; estimated 0.83 then fixed
 
     # ----- Inter-individual variability (Brooks 2021 Table 2) -----
     # IIV on CL only. Reported as 26.1% CV; omega^2 = log(CV^2 + 1)
@@ -199,11 +199,11 @@ Brooks_2021_tacrolimus <- function() {
     # ----- 1. Derived covariate terms -----
     # Allometric weight scaling on all PK parameters with reference 70 kg.
     # Shared exponents: 0.75 on CL and Q; 1.0 on V and V2.
-    wt_cl_q  <- (WT / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl_q  <- (WT / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     # CYP3A4/5-inhibitor effect on CL (power-of-binary-indicator form).
-    azole_cl <- e_azole_cl^CONMED_AZOLE
+    azole_cl <- cov_azole_cl^CONMED_AZOLE
 
     # ----- 2. Individual PK parameters -----
     cl <- exp(lcl + etalcl) * wt_cl_q * azole_cl

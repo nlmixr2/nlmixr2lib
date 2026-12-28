@@ -86,10 +86,10 @@ variance and residual-error value comes from Kamal 2014 Table 3 (page 383),
 | `lvp` (parent `V3/F` at 8 kg) | 348 L | Table 3 theta5 (152-544, 28.7% RSE) |
 | `lcl_oselcarb` (`CLM/F` at 8 kg, 24 wk) | 4.75 L/h | Table 3 theta6 (4.34-5.16, 4.40% RSE) |
 | `lvc_oselcarb` (`VM/F` at 8 kg, 24 wk) | 40.2 L | Table 3 theta7 (36.6-43.8, 4.55% RSE) |
-| `e_wt_cl` (allometric exponent, all CL terms) | 0.75, `fixed()` | Table 3 footnote; Methods "Allometric scaling and covariate model development" ("fixed power coefficients of 0.75 and 1") |
-| `e_wt_vc` (allometric exponent, all V terms) | 1, `fixed()` | Table 3 footnote; same Methods paragraph |
+| `cov_wt_cl` (allometric exponent, all CL terms) | 0.75, `fixed()` | Table 3 footnote; Methods "Allometric scaling and covariate model development" ("fixed power coefficients of 0.75 and 1") |
+| `cov_wt_vc` (allometric exponent, all V terms) | 1, `fixed()` | Table 3 footnote; same Methods paragraph |
 | Reference weight | 8 kg | Table 3 footnote `(WT/8)`; Figure 2 caption ("the median body weight is 8 kg") |
-| `e_age_cl_oselcarb` (`CLM,AGE` = `VM,AGE`) | 0.33 | Table 3 theta11 (0.265-0.396, 10.1% RSE) |
+| `cov_age_cl_oselcarb` (`CLM,AGE` = `VM,AGE`) | 0.33 | Table 3 theta11 (0.265-0.396, 10.1% RSE) |
 | Reference postnatal age | 24 weeks | Table 3 footnote `(AGE/24-1)`, "AGE is subject's age in weeks" |
 | `Omega(1,1)` variance of `etalcl` | 0.154 | Table 3 (0.101-0.208, 17.6% RSE, CV 39.5%, shrinkage 7.2%) |
 | `Omega(2,1)` covariance `etalcl`-`etalvc` | 0.157 | Table 3 (0.0576-0.256, R = 0.491) |
@@ -804,7 +804,7 @@ paper draws.
   register documents for `Zhao_2018_omeprazole`.
 - **A single coefficient drives both OC parameters.** The Table 3 footnote
   states `VM,AGE = CLM,AGE`, so the model uses one parameter
-  (`e_age_cl_oselcarb`) in both the `CLM/F` and `VM/F` equations rather than
+  (`cov_age_cl_oselcarb`) in both the `CLM/F` and `VM/F` equations rather than
   two numerically identical ones. Re-fitting this model to new data will
   therefore preserve the published constraint; a user who wants to relax it
   must split the parameter explicitly.

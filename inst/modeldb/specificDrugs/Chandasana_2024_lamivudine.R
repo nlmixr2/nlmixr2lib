@@ -109,15 +109,15 @@ Chandasana_2024_lamivudine <- function() {
     # Allometric weight scaling (Chandasana 2024 Table 2 footnote; fixed
     # exponents per Methods and Results). CL/F and Q/F share the WT^0.75
     # exponent; V2/F (and V3/F, which is set equal to V2/F) uses WT^1.0.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT shared across CL/F and Q/F (unitless)")  # Chandasana 2024 Results / Table 2 footnote
-    e_wt_vc   <- fixed(1.0);  label("Allometric exponent of WT on V2/F = V3/F (unitless)")              # Chandasana 2024 Results / Table 2 footnote
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT shared across CL/F and Q/F (unitless)")  # Chandasana 2024 Results / Table 2 footnote
+    cov_wt_vc   <- fixed(1.0);  label("Allometric exponent of WT on V2/F = V3/F (unitless)")              # Chandasana 2024 Results / Table 2 footnote
 
     # Estimated covariate effects on CL/F.
-    #   CL/F: (CRCL/99)^e_crcl_cl * (theta_race)^RACE_BLACK
-    # In-file encoding: (CRCL/99)^e_crcl_cl * exp(e_race_black_cl * RACE_BLACK)
-    # with e_race_black_cl <- log(0.789) reproducing the paper's theta.
-    e_crcl_cl       <-  0.533;      label("Power exponent of eGFR on CL/F (unitless)")                                                # Chandasana 2024 Table 2: CL/F~eGFR = 0.533 (95% CI 0.336, 0.731)
-    e_race_black_cl <- log(0.789);  label("log-scale multiplier of Black/African American race on CL/F; exp(e_race_black_cl) = 0.789 (unitless)") # Chandasana 2024 Table 2: CL/F~race = 0.789 (95% CI 0.691, 0.887)
+    #   CL/F: (CRCL/99)^cov_crcl_cl * (theta_race)^RACE_BLACK
+    # In-file encoding: (CRCL/99)^cov_crcl_cl * exp(cov_race_black_cl * RACE_BLACK)
+    # with cov_race_black_cl <- log(0.789) reproducing the paper's theta.
+    cov_crcl_cl       <-  0.533;      label("Power exponent of eGFR on CL/F (unitless)")                                                # Chandasana 2024 Table 2: CL/F~eGFR = 0.533 (95% CI 0.336, 0.731)
+    cov_race_black_cl <- log(0.789);  label("log-scale multiplier of Black/African American race on CL/F; exp(cov_race_black_cl) = 0.789 (unitless)") # Chandasana 2024 Table 2: CL/F~race = 0.789 (95% CI 0.691, 0.887)
 
     # IIV -- omega^2 on the log scale per Chandasana 2024 Table 2.
     # A between-subject covariance (BSC) was reported between eta_CL and eta_V2:
@@ -144,12 +144,12 @@ Chandasana_2024_lamivudine <- function() {
     # exponents (0.75 for CL and Q, 1.0 for V) are applied inline.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT   / 70)^e_wt_cl_q *
-      (CRCL / 99)^e_crcl_cl *
-      exp(e_race_black_cl * RACE_BLACK)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT   / 70)^cov_wt_cl_q *
+      (CRCL / 99)^cov_crcl_cl *
+      exp(cov_race_black_cl * RACE_BLACK)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- vc
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc

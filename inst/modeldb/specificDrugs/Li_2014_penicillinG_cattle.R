@@ -95,9 +95,9 @@ Li_2014_penicillinG_cattle <- function() {
     # Covariate effects (Li 2014 Table 2 covariate factors). Power model:
     # P_i = P_pop * (cov/ref)^theta * exp(eta). The paper did not report the
     # normalisation value; rounded midrange values are used (WT/300 kg, AGE/1 yr).
-    e_wt_vp2      <- fixed(-0.005); label("Effect of body weight on Vp2, power exponent (unitless)")        # Li 2014 Table 2 theta_1
-    e_wt_q_liver  <- fixed( 0.008); label("Effect of body weight on Q_liver, power exponent (unitless)")    # Li 2014 Table 2 theta_2
-    e_age_vc      <- fixed(-0.011); label("Effect of age on Vc, power exponent (unitless)")                 # Li 2014 Table 2 theta_3
+    cov_wt_vp2      <- fixed(-0.005); label("Effect of body weight on Vp2, power exponent (unitless)")        # Li 2014 Table 2 theta_1
+    cov_wt_q_liver  <- fixed( 0.008); label("Effect of body weight on Q_liver, power exponent (unitless)")    # Li 2014 Table 2 theta_2
+    cov_age_vc      <- fixed(-0.011); label("Effect of age on Vc, power exponent (unitless)")                 # Li 2014 Table 2 theta_3
 
     # IIV (Li 2014 Table 2 "IIV" column). Phoenix NLME default reports omega^2
     # (variance of the random effect on log scale). Parameters listed with
@@ -133,15 +133,15 @@ Li_2014_penicillinG_cattle <- function() {
 
   model({
     # Individual parameters with IIV (where estimated) and covariate effects.
-    vc        <- exp(lvc + e_age_vc * log(AGE / 1) + etalvc)
+    vc        <- exp(lvc + cov_age_vc * log(AGE / 1) + etalvc)
     vp        <- exp(lvp + etalvp)
-    vp2       <- exp(lvp2 + e_wt_vp2 * log(WT / 300) + etalvp2)
+    vp2       <- exp(lvp2 + cov_wt_vp2 * log(WT / 300) + etalvp2)
     v_liver   <- exp(lv_liver + etalv_liver)
     v_kidney  <- exp(lv_kidney + etalv_kidney)
     cl        <- exp(lcl + etalcl)
     q         <- exp(lq + etalq)
     q2        <- exp(lq2)
-    q_liver   <- exp(lq_liver + e_wt_q_liver * log(WT / 300))
+    q_liver   <- exp(lq_liver + cov_wt_q_liver * log(WT / 300))
     q_kidney  <- exp(lq_kidney + etalq_kidney)
     ka_im_na  <- exp(lka_im_na + etalka_im_na)
     ka_im_pro <- exp(lka_im_pro + etalka_im_pro)

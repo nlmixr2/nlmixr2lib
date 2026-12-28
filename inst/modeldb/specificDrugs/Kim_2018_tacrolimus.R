@@ -19,6 +19,16 @@ Kim_2018_tacrolimus <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lehc",
+    "lk32",
+    "lk56",
+    "lk65",
+    "lk90",
+    "lmtime1",
+    "lmtime2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "plasma", verified = FALSE),
@@ -57,7 +67,7 @@ Kim_2018_tacrolimus <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CYP3A5 nonexpresser, *3/*3; 13 of 17 subjects in the Kim 2018 cohort)",
-      notes = "Time-fixed germline genotype. In the Kim 2018 healthy-volunteer cohort 4 of 17 (23.5%) subjects were expressers (Table 1). Used as a multiplicative power-form effect on tacrolimus apparent oral clearance: cl_tac = cl_typ * e_cyp3a5_cl^CYP3A5_EXPR with e_cyp3a5_cl = 1.48 in the integrated model (equation (2); Table 3). The CYP3A5 genotype was the only clinical / genetic covariate retained in the final model.",
+      notes = "Time-fixed germline genotype. In the Kim 2018 healthy-volunteer cohort 4 of 17 (23.5%) subjects were expressers (Table 1). Used as a multiplicative power-form effect on tacrolimus apparent oral clearance: cl_tac = cl_typ * cov_cyp3a5_cl^CYP3A5_EXPR with cov_cyp3a5_cl = 1.48 in the integrated model (equation (2); Table 3). The CYP3A5 genotype was the only clinical / genetic covariate retained in the final model.",
       source_name = "CYP3A5"
     )
   )
@@ -104,14 +114,14 @@ Kim_2018_tacrolimus <- function() {
     ltlag    <- log(0.59);    label("Tacrolimus absorption lag time (h)")                                 # Table 3 Lag time (integrated) = 0.59 h
 
     # CYP3A5 expresser effect on TAC CL/F (multiplicative power-of-indicator).
-    e_cyp3a5_cl <- 1.48;      label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)")          # Table 3 CYP3A5 on CL/F (integrated) = 1.48; equation (2)
+    cov_cyp3a5_cl <- 1.48;      label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)")          # Table 3 CYP3A5 on CL/F (integrated) = 1.48; equation (2)
     # TAC-MMF interaction: MPA concentration suppresses TAC CL/F via an
     # inverse-exponential relationship cl_tac = cl_typ / exp(slope * Cmpa).
     # Cmpa is in ug/mL (slope therefore has units mL/ug); verified against the
     # Discussion: a 5 ug/mL rise in MPA lowers CL/F by 13.7% (exp(-0.0294*5) =
     # 0.863). This is a structural drug-interaction parameter driven by the
     # model-internal MPA concentration, not a data covariate column.
-    e_cmpa_cl <- 0.0294;      label("Inverse-exponential interaction slope of MPA conc on TAC CL/F (mL/ug)") # Table 3 Interaction (integrated) = 0.0294; equation (2)
+    cov_cmpa_cl <- 0.0294;      label("Inverse-exponential interaction slope of MPA conc on TAC CL/F (mL/ug)") # Table 3 Interaction (integrated) = 0.0294; equation (2)
 
     # --- Mycophenolic acid (MPA) disposition: 2-compartment, first-order
     #     absorption. The dose is the administered MMF amount (mg); CL/F and
@@ -122,14 +132,14 @@ Kim_2018_tacrolimus <- function() {
     lk56     <- log(1.12);    label("MPA central->peripheral rate constant k56 (1/h)")                    # Table 3 k56 (integrated) = 1.12 1/h
     lk65     <- log(0.131);   label("MPA peripheral->central rate constant k65 (1/h)")                    # Table 3 k65 (integrated) = 0.131 1/h
     # Fraction of MPA metabolism that forms MPAG (vs AcMPAG); fixed at 0.85.
-    f_mpag   <- fixed(0.85);  label("Fraction of MPA metabolised to MPAG; fMPA (fraction)")                  # Table 3 fMPA = 0.85 (fixed)
+    fm_mpag   <- fixed(0.85);  label("Fraction of MPA metabolised to MPAG; fMPA (fraction)")                  # Table 3 fMPA = 0.85 (fixed)
 
     # --- MPAG (MPA 7-O-glucuronide): 1-compartment with enterohepatic
     #     recirculation through a gallbladder compartment.
     lvc_mpag <- log(5.83);    label("MPAG apparent volume V7/F (L)")                                      # Table 3 V7/F (integrated) = 5.83 L
     lk70     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
     lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
-    lk84     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
+    lkehc     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
     lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1; h post-dose (h)")        # Table 3 MTIME1 (integrated) = 7.96 h
     lmtime2  <- fixed(log(1.00)); label("Gallbladder emptying duration MTIME2 (h)")                # Table 3 MTIME2 = 1 h (fixed)
 
@@ -183,7 +193,7 @@ Kim_2018_tacrolimus <- function() {
     # unaffected; the min() guard only clips the rare (~0.5%) tail above 0.99
     # to keep stochastic solves numerically stable (see vignette deviations).
     ehc     <- min(exp(lehc + etalehc), 0.99)
-    k84     <- exp(lk84)
+    kehc     <- exp(lkehc)
     mtime1  <- exp(lmtime1)
     mtime2  <- exp(lmtime2)
 
@@ -199,7 +209,7 @@ Kim_2018_tacrolimus <- function() {
 
     # Tacrolimus CL/F with the CYP3A5 effect and the inverse-exponential MPA
     # interaction (Kim 2018 equation (2)). kel from CL/F and V2/F.
-    cl      <- exp(lcl + etalcl) / exp(e_cmpa_cl * Cmpa) * e_cyp3a5_cl^CYP3A5_EXPR
+    cl      <- exp(lcl + etalcl) / exp(cov_cmpa_cl * Cmpa) * cov_cyp3a5_cl^CYP3A5_EXPR
     kel     <- cl / vc
 
     # ----------------------------------------------------------------------
@@ -214,15 +224,15 @@ Kim_2018_tacrolimus <- function() {
     #   k78 = EHC * k70 / (1 - EHC)            -> MPAG -> gallbladder transport
     # ----------------------------------------------------------------------
     ke_mpa  <- cl_mpa / vc_mpa
-    k57     <- f_mpag * ke_mpa
-    k59     <- (1 - f_mpag) * ke_mpa
+    k57     <- fm_mpag * ke_mpa
+    k59     <- (1 - fm_mpag) * ke_mpa
     k78     <- ehc * k70 / (1 - ehc)
 
     # Meal-triggered gallbladder emptying window (single-dose study): the
     # gallbladder empties into the MPA absorption compartment at rate k84
     # during [MTIME1, MTIME1 + MTIME2] post-dose, completing the EHC loop.
     empty_on <- (t >= mtime1) * (t <= (mtime1 + mtime2))
-    k84_eff  <- k84 * empty_on
+    k84_eff  <- kehc * empty_on
 
     # ----------------------------------------------------------------------
     # ODE system. Compartment declaration order matches the paper's Figure 1

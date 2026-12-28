@@ -92,7 +92,7 @@ Klunder_2019_upadacitinib <- function() {
         "Multiplicative effect on CL/F: RA patients have 0.754 times the ",
         "clearance of healthy subjects (about 25% lower, giving about 33% ",
         "higher AUC; Klunder 2019 Table 3 and Discussion). Encoded on the log ",
-        "scale as e_ra_cl = log(0.754) applied as e_ra_cl * DIS_RA. The source ",
+        "scale as cov_ra_cl = log(0.754) applied as cov_ra_cl * DIS_RA. The source ",
         "control stream carries the identical polarity -- 'pref1 = 1; ",
         "IF(RA.EQ.1) pref1 = THETA(12)' with THETA(12) = 0.754 (Bhatnagar 2024 ",
         "Appendix S1) -- so the source column maps onto the canonical ",
@@ -292,19 +292,19 @@ Klunder_2019_upadacitinib <- function() {
     #   MU_1 = THETA(1) + THETA(13)*LOG(CRCL/108.70) + THETA(15)*LOG(WTKG/74)
     #   MU_2 = THETA(2) + THETA(14)*LOG(WTKG/74)
     #   pref1 = 1; IF(RA.EQ.1) pref1 = THETA(12); CL = EXP(MU_1 + ETA(1))*pref1
-    e_crcl_cl <- 0.256
+    cov_crcl_cl <- 0.256
     label("Power exponent: baseline creatinine clearance on CL/F (unitless)")
     # Table 3 'Covariate exponent of creatinine clearance on CL/F' = 0.256 (%RSE 10.0).
 
-    e_wt_cl <- 0.132
+    cov_wt_cl <- 0.132
     label("Power exponent: bodyweight on CL/F (unitless)")
     # Table 3 'Covariate exponent of weight on CL/F' = 0.132 (%RSE 28.7) -- the least precisely estimated fixed effect in the model.
 
-    e_wt_vc <- 0.804
+    cov_wt_vc <- 0.804
     label("Power exponent: bodyweight on Vc/F (unitless)")
     # Table 3 'Covariate exponent of weight on Vc/F' = 0.804 (%RSE 8.0).
 
-    e_ra_cl <- log(0.754)
+    cov_ra_cl <- log(0.754)
     label("Log ratio of CL/F in rheumatoid arthritis patients relative to healthy volunteers (unitless)")
     # Table 3 'CL/F ratio of RA patients compared with healthy subjects' = 0.754 (%RSE 1.7). Discussion: 'RA subjects were estimated to have 25% lower upadacitinib clearance (leading to 33% higher estimated upadacitinib AUC) compared with healthy subjects.'
 
@@ -399,11 +399,11 @@ Klunder_2019_upadacitinib <- function() {
     # ----------------------------------------------------------------------
     cl <- exp(
       lcl + etalcl_eff +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_wt_cl * log(WT / ref_wt) +
-        e_ra_cl * DIS_RA
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_wt_cl * log(WT / ref_wt) +
+        cov_ra_cl * DIS_RA
     )
-    vc <- exp(lvc + etalvc_eff + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_wt_vc * log(WT / ref_wt))
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)

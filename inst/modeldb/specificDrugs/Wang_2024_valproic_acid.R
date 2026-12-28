@@ -25,8 +25,7 @@ Wang_2024_valproic_acid <- function() {
       description = "Body weight",
       units = "kg",
       type = "continuous",
-      reference_category = "22 kg (the model-development cohort median; Wang 2024 Table 2)",
-      notes = "Power effect on both CL/F (exponent 0.717) and V/F (exponent 0.524), each normalised to the 22.0 kg cohort median. Cohort range 6.0-95.0 kg (Wang 2024 Table 2). The authors compared five body-weight / age scaling forms (fixed allometric, simple exponent, sigmoid maturation, body-weight-dependent exponent, age-dependent exponent; Methods Equations 6-13) and selected the SIMPLE EXPONENT model (Model II) with both exponents estimated: the two dependent-exponent models fitted better on OFV/AIC but their kmax and Hill terms had RSE > 60%, and TM50/kmax/Hill could not be estimated at all in the sigmoid maturation model. Note the estimated CL/F exponent 0.717 is close to, but was NOT fixed at, the allometric 0.75. Age is not in the final model because it correlates with body weight at r = 0.948 in this cohort (Wang 2024 Discussion).",
+      notes = "Power effect on both CL/F (exponent 0.717) and V/F (exponent 0.524), each normalised to the 22.0 kg cohort median. Cohort range 6.0-95.0 kg (Wang 2024 Table 2). The authors compared five body-weight / age scaling forms (fixed allometric, simple exponent, sigmoid maturation, body-weight-dependent exponent, age-dependent exponent; Methods Equations 6-13) and selected the SIMPLE EXPONENT model (Model II) with both exponents estimated: the two dependent-exponent models fitted better on OFV/AIC but their kmax and Hill terms had RSE > 60%, and TM50/kmax/Hill could not be estimated at all in the sigmoid maturation model. Note the estimated CL/F exponent 0.717 is close to, but was NOT fixed at, the allometric 0.75. Age is not in the final model because it correlates with body weight at r = 0.948 in this cohort (Wang 2024 Discussion). Reference: 22 kg (the model-development cohort median; Wang 2024 Table 2).",
       source_name = "BW"
     ),
     SEXF = list(
@@ -165,7 +164,7 @@ Wang_2024_valproic_acid <- function() {
     # Zhang_2024_valproic_acid.R, which fixes the identical pair).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")                                # Wang 2024 Methods Base model and Table 3 (Ka1 = 2.64, Fixed)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral syrup (unitless)") # Wang 2024 Methods Base model and Table 3 (Ka2 = 0.46, Fixed)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral syrup (unitless)") # Wang 2024 Methods Base model and Table 3 (Ka2 = 0.46, Fixed)
 
     # ----------------------------------------------------------------
     # Structural parameters, final model. Both are apparent (oral)
@@ -193,13 +192,13 @@ Wang_2024_valproic_acid <- function() {
     # NOTE the sex term is the paper's PROPORTIONAL categorical form
     # (Methods Equation 27, Pi = TV(P) * (1 + theta * COV)), NOT the
     # exponential form (Equation 28). It is therefore applied as a
-    # multiplicative (1 + e_sexf_cl * SEXF) factor in model() rather
+    # multiplicative (1 + cov_sexf_cl * SEXF) factor in model() rather
     # than folded into the log-scale sum, so the encoded value is
     # exactly the tabulated -0.0436 with no back-transformation.
     # ----------------------------------------------------------------
-    e_wt_cl   <-  0.717;   label("Power exponent on (WT/22) for CL/F (unitless)")         # Wang 2024 Table 3 "BW on CL/F" 0.717 (RSE 4%, bootstrap 95% CI [0.659, 0.775]); Equation 34
-    e_wt_vc   <-  0.524;   label("Power exponent on (WT/22) for V/F (unitless)")          # Wang 2024 Table 3 "BW on V/F" 0.524 (RSE 15%, bootstrap 95% CI [0.361, 0.686]); Equation 35
-    e_sexf_cl <- -0.0436;  label("Proportional shift on CL/F for female sex (unitless)")  # Wang 2024 Table 3 "Sex on CL/F" -0.0436 (RSE 29%, bootstrap 95% CI [-0.0685, -0.0187]); Equation 34
+    cov_wt_cl   <-  0.717;   label("Power exponent on (WT/22) for CL/F (unitless)")         # Wang 2024 Table 3 "BW on CL/F" 0.717 (RSE 4%, bootstrap 95% CI [0.659, 0.775]); Equation 34
+    cov_wt_vc   <-  0.524;   label("Power exponent on (WT/22) for V/F (unitless)")          # Wang 2024 Table 3 "BW on V/F" 0.524 (RSE 15%, bootstrap 95% CI [0.361, 0.686]); Equation 35
+    cov_sexf_cl <- -0.0436;  label("Proportional shift on CL/F for female sex (unitless)")  # Wang 2024 Table 3 "Sex on CL/F" -0.0436 (RSE 29%, bootstrap 95% CI [-0.0685, -0.0187]); Equation 34
 
     # ----------------------------------------------------------------
     # IIV. Wang 2024 Table 3 reports a single "IIV on CL/F (%)" of
@@ -266,7 +265,7 @@ Wang_2024_valproic_acid <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Oral syrup is
     #    the reference (FORM_VPA_SR = 0); both values are FIXED.
-    ka <- exp(lka + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Apparent clearance, Equation 34. The body-weight power term is
     #    written on the log scale (exponent * log(ratio)), which is
@@ -274,12 +273,12 @@ Wang_2024_valproic_acid <- function() {
     #    sex term stays OUTSIDE the exponential because the paper uses
     #    the proportional categorical model (1 - 0.0436 * Sex), not the
     #    exponential one.
-    cl <- exp(lcl + e_wt_cl * log(WT / 22) + etalcl) * (1 + e_sexf_cl * SEXF)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 22) + etalcl) * (1 + cov_sexf_cl * SEXF)
 
     # 3. Apparent volume of distribution, Equation 35. No
     #    interindividual variability (not estimable from trough-only
     #    data; see ini()).
-    vc <- exp(lvc + e_wt_vc * log(WT / 22))
+    vc <- exp(lvc + cov_wt_vc * log(WT / 22))
 
     # 4. Micro-constant
     kel <- cl / vc

@@ -58,7 +58,7 @@ table below collects them for review.
 | `lcl_t50`               | `log(23.8 * 28)` = `log(666.4)` days | Gupta 2006 Table 3 (theta_T50 in 28-day units) |
 | `lvc`                | `log(149)` L                         | Gupta 2006 Table 3 (V) |
 | `lka` (fixed)        | `log(1.9)` 1/day                     | Gupta 2006 Table 3 (Ka, FIXED at Phase I CHC mean per refs 9-10) |
-| `e_crcl_cl`          | `0.21`                               | Gupta 2006 Table 3 (theta_CLcr) |
+| `cov_crcl_cl`          | `0.21`                               | Gupta 2006 Table 3 (theta_CLcr) |
 | `etalcl` IIV         | `0.1156` (CV 35%)                    | Gupta 2006 Table 3 (omega(CV) CL0) -> `omega^2 = log(0.35^2 + 1)` |
 | `etalcl_t50` IIV        | `0.7830` (CV 109%)                   | Gupta 2006 Table 3 (omega(CV) T50) -> `omega^2 = log(1.09^2 + 1)` |
 | `etalvc` IIV         | `0.2987` (CV 59%)                    | Gupta 2006 Table 3 (omega(CV) V)   -> `omega^2 = log(0.59^2 + 1)` |

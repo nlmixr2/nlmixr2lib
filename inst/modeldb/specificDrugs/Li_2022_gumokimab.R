@@ -123,8 +123,8 @@ Li_2022_gumokimab <- function() {
     imax <- fixed(1); label("Maximum fractional inhibition of plaque formation Imax (unitless)") # Table 2 Imax = 1, Fixed
     lic50 <- log(0.52); label("Serum concentration at half-maximal inhibition IC50 (ug/mL)") # Table 2 IC50 = 0.52 ug/mL (RSE 66.4%)
     lpmax <- log(0.429); label("Maximum fractional increase of Kout by placebo PLBmax (unitless)") # Table 2 PLBmax = 0.429 (RSE 78.2%)
-    kplb <- fixed(0); label("Decay rate constant of the placebo effect Kplb (1/day)") # Table 2 Kplb = 0, Fixed
-    e_bsa_affected_pct_kout <- -0.572; label("Power exponent of (BSA affected / 31%) on Kout (unitless)") # Table 2 thetaBSA = -0.572
+    kplacebo <- fixed(0); label("Decay rate constant of the placebo effect Kplb (1/day)") # Table 2 Kplb = 0, Fixed
+    cov_bsa_affected_pct_kout <- -0.572; label("Power exponent of (BSA affected / 31%) on Kout (unitless)") # Table 2 thetaBSA = -0.572
 
     # IIV: exponential (Eq 1). Table 2 reports IIV as % with no stated
     # convention; read as omega x 100 (the SD of eta), so omega^2 =
@@ -154,13 +154,13 @@ Li_2022_gumokimab <- function() {
 
     # Individual PD parameters (Eqs 1, 7, 8)
     kin <- exp(lkin + etalkin)
-    kout <- exp(lkout + etalkout) * (BSA_AFFECTED_PCT / 31)^e_bsa_affected_pct_kout
+    kout <- exp(lkout + etalkout) * (BSA_AFFECTED_PCT / 31)^cov_bsa_affected_pct_kout
     ic50 <- exp(lic50 + etalic50)
     pmax <- exp(lpmax + etalpmax)
 
     # Placebo effect multiplies kout for every subject (Eq 8); t is time
     # since the first dose. With kplb = 0 the multiplier is 1 + pmax.
-    plb <- 1 + pmax * exp(-kplb * t)
+    plb <- 1 + pmax * exp(-kplacebo * t)
 
     Cc <- central / vc
 

@@ -244,22 +244,22 @@ concentrations (`Css,avg` ratio) of bedaquiline and M2 during ART
 co-administration versus no comedication. Because `Css,avg` is
 proportional to `F * dose / (CL * tau)` for any fixed dosing regimen, the
 relative `Css,avg` collapses analytically to `1 / (CL_with_ART / CL_alone)
-= 1 / (e_<ART>_cl)`. The simulated values match by construction; the
+= 1 / (cov_<ART>_cl)`. The simulated values match by construction; the
 purpose of the comparison below is to confirm the model values were
 loaded correctly.
 
 ```{r css-avg}
-e_lpv_cl    <- 0.347
-e_lpv_cl_m2 <- 0.578
-e_nvp_cl    <- 0.915
-e_nvp_cl_m2 <- 1.05
+cov_lpv_cl    <- 0.347
+cov_lpv_cl_m2 <- 0.578
+cov_nvp_cl    <- 0.915
+cov_nvp_cl_m2 <- 1.05
 
 css_sim <- tibble::tribble(
   ~ART,   ~analyte, ~rel_Css_avg_pct,
-  "LPV/r", "BDQ",   100 / e_lpv_cl,
-  "LPV/r", "M2",    100 / e_lpv_cl_m2,
-  "NVP",   "BDQ",   100 / e_nvp_cl,
-  "NVP",   "M2",    100 / e_nvp_cl_m2
+  "LPV/r", "BDQ",   100 / cov_lpv_cl,
+  "LPV/r", "M2",    100 / cov_lpv_cl_m2,
+  "NVP",   "BDQ",   100 / cov_nvp_cl,
+  "NVP",   "M2",    100 / cov_nvp_cl_m2
 )
 
 css_published <- tibble::tribble(

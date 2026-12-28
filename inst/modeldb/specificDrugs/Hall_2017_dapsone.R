@@ -70,12 +70,12 @@ Hall_2017_dapsone <- function() {
     # MARS hinge-function coefficients. Held FIXED at the Hall 2017 Table 2
     # values; these come from a MARS regression on individual posthoc PK
     # estimates, not from the popPK fit itself.
-    e_bf3ka_ka <- fixed(-0.062); label("MARS coef on BF3_Ka -> Ka (1/h/(kg*mg/dL))")  # Table 2 Eq. (2)
-    e_bf5ka_ka <- fixed( 0.162); label("MARS coef on BF5_Ka -> Ka (1/h/kg)")        # Table 2 Eq. (2)
-    e_bf3cl_cl <- fixed(-0.002); label("MARS coef on BF3_CL -> CL (L/h/(kg*year))")     # Table 2 Eq. (3)
-    e_bf4cl_cl <- fixed(-0.005); label("MARS coef on BF4_CL -> CL (L/h/(kg*year))")     # Table 2 Eq. (3)
-    e_bf8v_vc  <- fixed( 8.894); label("MARS coef on BF8_V -> Vc (L/kg)")           # Table 2 Eq. (4)
-    e_bf10v_vc <- fixed(-8.818); label("MARS coef on BF10_V -> Vc (L/kg)")          # Table 2 Eq. (4)
+    cov_bf3ka_ka <- fixed(-0.062); label("MARS coef on BF3_Ka -> Ka (1/h/(kg*mg/dL))")  # Table 2 Eq. (2)
+    cov_bf5ka_ka <- fixed( 0.162); label("MARS coef on BF5_Ka -> Ka (1/h/kg)")        # Table 2 Eq. (2)
+    cov_bf3cl_cl <- fixed(-0.002); label("MARS coef on BF3_CL -> CL (L/h/(kg*year))")     # Table 2 Eq. (3)
+    cov_bf4cl_cl <- fixed(-0.005); label("MARS coef on BF4_CL -> CL (L/h/(kg*year))")     # Table 2 Eq. (3)
+    cov_bf8v_vc  <- fixed( 8.894); label("MARS coef on BF8_V -> Vc (L/kg)")           # Table 2 Eq. (4)
+    cov_bf10v_vc <- fixed(-8.818); label("MARS coef on BF10_V -> Vc (L/kg)")          # Table 2 Eq. (4)
 
     # IIV: omega^2 = log(CV^2 + 1). Hall 2017 reports base 1-compartment %CVs
     # (94.7% Ka, 37.6% CL, 50.5% Vc) on p. 553 / 554 but does NOT report
@@ -104,9 +104,9 @@ Hall_2017_dapsone <- function() {
     BF10_V <- max(0, WT - 74.8)
 
     # MARS typical values (linear scale): intercept + additive hinge shifts.
-    ka_typ <- exp(lka) + e_bf3ka_ka * BF3_Ka + e_bf5ka_ka * BF5_Ka
-    cl_typ <- exp(lcl) + e_bf3cl_cl * BF3_CL + e_bf4cl_cl * BF4_CL
-    vc_typ <- exp(lvc) + e_bf8v_vc  * BF8_V  + e_bf10v_vc * BF10_V
+    ka_typ <- exp(lka) + cov_bf3ka_ka * BF3_Ka + cov_bf5ka_ka * BF5_Ka
+    cl_typ <- exp(lcl) + cov_bf3cl_cl * BF3_CL + cov_bf4cl_cl * BF4_CL
+    vc_typ <- exp(lvc) + cov_bf8v_vc  * BF8_V  + cov_bf10v_vc * BF10_V
 
     # MARS hinge extrapolation outside the cohort (WT 58-138 kg, AGE 21-77 yr,
     # BUN 7-28 mg/dL) can drive the linear-scale typical value to <= 0, which

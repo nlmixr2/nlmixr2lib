@@ -137,13 +137,13 @@ Andrews_2019_tacrolimus <- function() {
     # (Data S1), which are the values the model was actually fitted with. The
     # haematocrit centring value is converted from the paper's 0.34 L/L to the
     # canonical percent scale (34%).
-    e_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
-    e_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
-    e_age_cl <- -0.43; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 final model Age = -0.43 (RSE 19%); sign confirmed by the Results statement that younger age enhances clearance
-    e_alb_cl <- 0.43; label("Serum albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Andrews 2019 Table 2 final model Albumin = 0.43 (RSE 30%); sign confirmed by the Results statement that higher albumin enhances clearance
-    e_bsa_cl <- 0.88; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 final model BSA = 0.88 (RSE 24%); sign confirmed by the Results statement that higher BSA enhances clearance
-    e_creat_cl <- -0.14; label("Serum creatinine power exponent on CL/F, centred at 134.98 umol/L (unitless)") # Andrews 2019 Table 2 final model Creatinine = -0.14 (RSE 26%); sign confirmed by the Results statement that lower creatinine enhances clearance
-    e_hct_cl <- -0.76; label("Haematocrit power exponent on CL/F, centred at 34 percent (unitless)") # Andrews 2019 Table 2 final model Haematocrit = -0.76 (RSE 11%); sign confirmed by the Results statement that lower haematocrit enhances clearance
+    cov_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
+    cov_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
+    cov_age_cl <- -0.43; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 final model Age = -0.43 (RSE 19%); sign confirmed by the Results statement that younger age enhances clearance
+    cov_alb_cl <- 0.43; label("Serum albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Andrews 2019 Table 2 final model Albumin = 0.43 (RSE 30%); sign confirmed by the Results statement that higher albumin enhances clearance
+    cov_bsa_cl <- 0.88; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 final model BSA = 0.88 (RSE 24%); sign confirmed by the Results statement that higher BSA enhances clearance
+    cov_creat_cl <- -0.14; label("Serum creatinine power exponent on CL/F, centred at 134.98 umol/L (unitless)") # Andrews 2019 Table 2 final model Creatinine = -0.14 (RSE 26%); sign confirmed by the Results statement that lower creatinine enhances clearance
+    cov_hct_cl <- -0.76; label("Haematocrit power exponent on CL/F, centred at 34 percent (unitless)") # Andrews 2019 Table 2 final model Haematocrit = -0.76 (RSE 11%); sign confirmed by the Results statement that lower haematocrit enhances clearance
 
     # Covariate effect on V1/F. Neither this equation nor its centring value is
     # printed in the main paper: Equation (1) covers CL/F only and Table 2
@@ -151,7 +151,7 @@ Andrews_2019_tacrolimus <- function() {
     # Information Data S1 NONMEM control stream, which hardcodes
     # 'V2LBW = ((LBW/58.94)**THETA(15))' -- NONMEM ADVAN4 TRANS4 calls the
     # central compartment V2, which is the paper's V1/F.
-    e_lbm_vc <- 1.52; label("Lean body mass power exponent on V1/F, centred at 58.94 kg (unitless)") # Andrews 2019 Table 2 final model Lean bodyweight = 1.52 (RSE 20%); centring value 58.94 kg from Supporting Information Data S1 control stream
+    cov_lbm_vc <- 1.52; label("Lean body mass power exponent on V1/F, centred at 58.94 kg (unitless)") # Andrews 2019 Table 2 final model Lean bodyweight = 1.52 (RSE 20%); centring value 58.94 kg from Supporting Information Data S1 control stream
 
     # Diagonal inter-individual variability. Andrews 2019 Table 2 reports IIV
     # as %CV and documents no inter-eta correlations (the Data S1 control
@@ -185,27 +185,27 @@ Andrews_2019_tacrolimus <- function() {
     # reference multiplier is structurally exactly 1.0 and is not estimated.
     # *1/*1 and *1/*3 are pooled into the single expresser stratum, and *3/*6
     # is pooled with *3/*3 as a non-expresser.
-    f_cyp3a5 <- 1 + (e_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
+    f_cyp3a5 <- 1 + (cov_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
 
     # CYP3A4*22 carrier multiplier on CL/F, likewise parameterised as
     # CLCYP3A4 = 1 + THETA(14) in the control stream. Unknown-genotype
     # subjects are pooled with the CYP3A4*1 wild-type reference, per
     # Equation (1) and the control stream's explicit missing-data branch.
-    f_cyp3a4 <- 1 + (e_cyp3a4_22_cl - 1) * SNP_CYP3A4_RS35599367
+    f_cyp3a4 <- 1 + (cov_cyp3a4_22_cl - 1) * SNP_CYP3A4_RS35599367
 
     # Continuous covariate power terms on CL/F. Centring values are the
     # combined-cohort medians hardcoded in the Data S1 control stream; HCT is
     # on the canonical percent scale, so its reference is 34 (the paper's
     # 0.34 L/L times 100).
-    f_age <- (AGE / 55.72)^e_age_cl
-    f_alb <- (ALB / 42)^e_alb_cl
-    f_bsa <- (BSA / 1.93)^e_bsa_cl
-    f_creat <- (CREAT / 134.98)^e_creat_cl
-    f_hct <- (HCT / 34)^e_hct_cl
+    f_age <- (AGE / 55.72)^cov_age_cl
+    f_alb <- (ALB / 42)^cov_alb_cl
+    f_bsa <- (BSA / 1.93)^cov_bsa_cl
+    f_creat <- (CREAT / 134.98)^cov_creat_cl
+    f_hct <- (HCT / 34)^cov_hct_cl
 
     # The single covariate on a volume: lean body mass on apparent central
     # volume, centred at the control stream's 58.94 kg.
-    f_lbm <- (LBM / 58.94)^e_lbm_vc
+    f_lbm <- (LBM / 58.94)^cov_lbm_vc
 
     # Individual PK parameters. Andrews 2019 Equation (1) multiplies the
     # typical CL/F by all seven covariate factors.

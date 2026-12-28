@@ -10,7 +10,7 @@ Langenhorst_2020_busulfan_empirical <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Reference weight 43 kg for every size relationship (Table 2 units 'L/43 kg', 'L/h/43 kg'; Equation 2). CL uses a body-weight-dependent exponent, (WT/43)^(e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp), with the inner WT in raw kg exactly as Equation 2 prints it; V1 uses an estimated constant exponent; V2 and Q use fixed exponents of 1 and 0.75. Table 1: median 50 kg, range 3.7-130 kg.",
+      notes = "Time-fixed. Reference weight 43 kg for every size relationship (Table 2 units 'L/43 kg', 'L/h/43 kg'; Equation 2). CL uses a body-weight-dependent exponent, (WT/43)^(cov_wt_cl_bdecoef * WT^cov_wt_cl_bdeexp), with the inner WT in raw kg exactly as Equation 2 prints it; V1 uses an estimated constant exponent; V2 and Q use fixed exponents of 1 and 0.75. Table 1: median 50 kg, range 3.7-130 kg.",
       source_name = "BW"
     ),
     DAY2 = list(
@@ -18,7 +18,7 @@ Langenhorst_2020_busulfan_empirical <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (conditioning day 1)",
-      notes = "Time-varying. Gates the stepwise clearance decrement, cl * (1 - e_day2_cl * DAY2) ('A stepwise effect of time on clearance was estimated using separate values for day = 1 and day > 1', Methods). With once-daily dosing from t = 0, DAY2 = as.integer(t >= 24).",
+      notes = "Time-varying. Gates the stepwise clearance decrement, cl * (1 - cov_day2_cl * DAY2) ('A stepwise effect of time on clearance was estimated using separate values for day = 1 and day > 1', Methods). With once-daily dosing from t = 0, DAY2 = as.integer(t >= 24).",
       source_name = "(day of conditioning; no column name printed)"
     ),
     OCC = list(
@@ -68,14 +68,14 @@ Langenhorst_2020_busulfan_empirical <- function() {
     lq <- log(5.6); label("Intercompartmental clearance Q, 43 kg reference (L/h)")             # Table 2 'Q (L/h/43 kg)' = 5.6
 
     # Body-weight-dependent exponent on CL (Equation 2): exponent = l * WT^p.
-    e_wt_cl_bdecoef <- 1.03; label("Coefficient l of the body-weight-dependent CL exponent (unitless)") # Table 2 'Exponent1 CL: l' = 1.03
-    e_wt_cl_bdeexp <- -0.138; label("Power p of the body-weight-dependent CL exponent (unitless)")      # Table 2 'Exponent2 CL: p' = -0.138
-    e_wt_vc <- 0.869; label("Allometric exponent on V1 (unitless)")                                     # Table 2 'Exponent V 1' = 0.869
-    e_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")                                  # Methods: V2 scaled with a fixed exponent of 1
-    e_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")                                 # Methods: Q scaled with a fixed exponent of 0.75
+    cov_wt_cl_bdecoef <- 1.03; label("Coefficient l of the body-weight-dependent CL exponent (unitless)") # Table 2 'Exponent1 CL: l' = 1.03
+    cov_wt_cl_bdeexp <- -0.138; label("Power p of the body-weight-dependent CL exponent (unitless)")      # Table 2 'Exponent2 CL: p' = -0.138
+    cov_wt_vc <- 0.869; label("Allometric exponent on V1 (unitless)")                                     # Table 2 'Exponent V 1' = 0.869
+    cov_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")                                  # Methods: V2 scaled with a fixed exponent of 1
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")                                 # Methods: Q scaled with a fixed exponent of 0.75
 
     # Stepwise time effect on CL.
-    e_day2_cl <- 0.0676; label("Fractional decrement of CL from conditioning day 2 onwards (fraction)") # Table 2 'CLdecrement after day1 (%)' = 0.0676; Results: '7% (95% CI: 5-8%) lower than day 1'
+    cov_day2_cl <- 0.0676; label("Fractional decrement of CL from conditioning day 2 onwards (fraction)") # Table 2 'CLdecrement after day1 (%)' = 0.0676; Results: '7% (95% CI: 5-8%) lower than day 1'
 
     # Between-subject variability. Table 2 reports %CV; omega^2 = log(CV^2 + 1).
     # Covariance = correlation * sqrt(omega2_CL * omega2_V1).
@@ -108,12 +108,12 @@ Langenhorst_2020_busulfan_empirical <- function() {
     # Size relationships referenced to 43 kg; the CL exponent varies with raw
     # body weight (Equation 2).
     wt_ratio <- WT / 43
-    e_wt_cl_bde <- e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp
+    cov_wt_cl_bde <- cov_wt_cl_bdecoef * WT^cov_wt_cl_bdeexp
 
-    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^e_wt_cl_bde * (1 - e_day2_cl * DAY2)
-    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vp
-    q <- exp(lq) * wt_ratio^e_wt_q
+    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^cov_wt_cl_bde * (1 - cov_day2_cl * DAY2)
+    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vp
+    q <- exp(lq) * wt_ratio^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

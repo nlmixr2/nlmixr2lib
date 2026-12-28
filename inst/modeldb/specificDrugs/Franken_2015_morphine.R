@@ -221,14 +221,14 @@ Franken_2015_morphine <- function() {
     # (m3g / m6g) with identical values to make the source-trace
     # explicit; the paper's single estimate is the source.
     # ============================================================
-    e_crcl_cl_m3g <- 0.673
+    cov_crcl_cl_m3g <- 0.673
     label("eGFR power exponent on M3G clearance (unitless)")        # Table 2 Final: eGFR = 0.673 (RSE 16.8%); shared with M6G CL
-    e_crcl_cl_m6g <- 0.673
-    label("eGFR power exponent on M6G clearance (unitless)")        # Table 2 Final: eGFR = 0.673 (shared single estimate); identical to e_crcl_cl_m3g
-    e_alb_cl_m3g  <- 1.1
+    cov_crcl_cl_m6g <- 0.673
+    label("eGFR power exponent on M6G clearance (unitless)")        # Table 2 Final: eGFR = 0.673 (shared single estimate); identical to cov_crcl_cl_m3g
+    cov_alb_cl_m3g  <- 1.1
     label("Albumin power exponent on M3G clearance (unitless)")     # Table 2 Final: Albumin = 1.1 (RSE 23.3%); shared with M6G CL
-    e_alb_cl_m6g  <- 1.1
-    label("Albumin power exponent on M6G clearance (unitless)")     # Table 2 Final: Albumin = 1.1 (shared single estimate); identical to e_alb_cl_m3g
+    cov_alb_cl_m6g  <- 1.1
+    label("Albumin power exponent on M6G clearance (unitless)")     # Table 2 Final: Albumin = 1.1 (shared single estimate); identical to cov_alb_cl_m3g
 
     # ============================================================
     # IIV - log-normal; omega^2 = log(1 + CV^2). Reported CV% from
@@ -310,10 +310,10 @@ Franken_2015_morphine <- function() {
     # Metabolite clearances and volumes. Shared eGFR/albumin
     # covariate factors applied multiplicatively (power form).
     # ------------------------------------------------------------
-    crcl_factor_m3g <- (CRCL / egfr_ref)^e_crcl_cl_m3g
-    crcl_factor_m6g <- (CRCL / egfr_ref)^e_crcl_cl_m6g
-    alb_factor_m3g  <- (ALB  / alb_ref )^e_alb_cl_m3g
-    alb_factor_m6g  <- (ALB  / alb_ref )^e_alb_cl_m6g
+    crcl_factor_m3g <- (CRCL / egfr_ref)^cov_crcl_cl_m3g
+    crcl_factor_m6g <- (CRCL / egfr_ref)^cov_crcl_cl_m6g
+    alb_factor_m3g  <- (ALB  / alb_ref )^cov_alb_cl_m3g
+    alb_factor_m6g  <- (ALB  / alb_ref )^cov_alb_cl_m6g
     cl_m3g <- exp(lcl_m3g + etalcl_m3g) * crcl_factor_m3g * alb_factor_m3g
     cl_m6g <- exp(lcl_m6g + etalcl_m6g) * crcl_factor_m6g * alb_factor_m6g
     vc_m3g <- exp(lvc_m3g + etalvc_m3g)

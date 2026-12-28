@@ -36,7 +36,7 @@ Bihorel_2025_evinacumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (phase 1 participant reference)",
-      notes = "Time-fixed per subject. The paper states explicitly that 'HoFH is 0 for phase 1 adult participants and 1 for patients with HoFH' (Table 2 footnote), so the reference cohort here is the pooled phase 1 population rather than a healthy-volunteer cohort per se. Multiplicative effect on Vmax: the printed equation is Vmax = 3.03 * (ANGPTL3/0.0908)^0.395 * 0.75^HoFH, i.e. HoFH patients have a 25% lower target-mediated Vmax. Encoded here in the log domain as exp(e_dis_hofh_vmax * DIS_HOFH), which reproduces supplement Code 1 verbatim: EXP(DISTYPN*LOG(THETA(12))).",
+      notes = "Time-fixed per subject. The paper states explicitly that 'HoFH is 0 for phase 1 adult participants and 1 for patients with HoFH' (Table 2 footnote), so the reference cohort here is the pooled phase 1 population rather than a healthy-volunteer cohort per se. Multiplicative effect on Vmax: the printed equation is Vmax = 3.03 * (ANGPTL3/0.0908)^0.395 * 0.75^HoFH, i.e. HoFH patients have a 25% lower target-mediated Vmax. Encoded here in the log domain as exp(cov_dis_hofh_vmax * DIS_HOFH), which reproduces supplement Code 1 verbatim: EXP(DISTYPN*LOG(THETA(12))).",
       source_name = "DISTYPN"
     ),
     APHERESIS_LIPO_ACTIVE = list(
@@ -111,14 +111,14 @@ Bihorel_2025_evinacumab <- function() {
     lfdepot <- log(0.709165); label("Bioavailability after SC dosing, F1 (fraction)")               # Suppl Code 2 PKTH9 (Table 2: 0.709)
 
     # ---- PK covariate effects ----
-    e_wt_cl  <- 0.775851;  label("Allometric exponent on CL for WT/72 (unitless)")                  # Suppl Code 2 PKTH13 (Table 2: 0.776)
-    e_wt_vc  <- 0.668333;  label("Allometric exponent on Vc for WT/72 (unitless)")                  # Suppl Code 2 PKTH10 (Table 2: 0.668)
-    e_wt_q   <- 1.08198;   label("Allometric exponent on Q for WT/72 (unitless)")                   # Suppl Code 2 PKTH14 (Table 2: 1.08)
-    e_wt_vp  <- 0.986423;  label("Allometric exponent on Vp for WT/72 (unitless)")                  # Suppl Code 2 PKTH15 (Table 2: 0.986)
-    e_angptl3_vmax   <- 0.394701;  label("Power exponent on Vmax for ANGPTL3/0.0908 (unitless)")    # Suppl Code 2 PKTH11 (Table 2: 0.395)
+    cov_wt_cl  <- 0.775851;  label("Allometric exponent on CL for WT/72 (unitless)")                  # Suppl Code 2 PKTH13 (Table 2: 0.776)
+    cov_wt_vc  <- 0.668333;  label("Allometric exponent on Vc for WT/72 (unitless)")                  # Suppl Code 2 PKTH10 (Table 2: 0.668)
+    cov_wt_q   <- 1.08198;   label("Allometric exponent on Q for WT/72 (unitless)")                   # Suppl Code 2 PKTH14 (Table 2: 1.08)
+    cov_wt_vp  <- 0.986423;  label("Allometric exponent on Vp for WT/72 (unitless)")                  # Suppl Code 2 PKTH15 (Table 2: 0.986)
+    cov_angptl3_vmax   <- 0.394701;  label("Power exponent on Vmax for ANGPTL3/0.0908 (unitless)")    # Suppl Code 2 PKTH11 (Table 2: 0.395)
     # Table 2 reports the HoFH effect as the PROPORTIONAL multiplier 0.750 (a 25% lower Vmax).
     # Supplement Code 1/2 apply it as EXP(DISTYPN*LOG(THETA(12))), so the log is taken here.
-    e_dis_hofh_vmax  <- log(0.749573); label("Log proportional effect of HoFH on Vmax (unitless)")  # Suppl Code 2 PKTH12 (Table 2: 0.750)
+    cov_dis_hofh_vmax  <- log(0.749573); label("Log proportional effect of HoFH on Vmax (unitless)")  # Suppl Code 2 PKTH12 (Table 2: 0.750)
 
     # ---- Structural PD (patients with HoFH only) ----
     lrbase <- log(214);   label("Baseline LDL-C concentration, LDLC0 (mg/dL)")                      # Table 3
@@ -132,9 +132,9 @@ Bihorel_2025_evinacumab <- function() {
     lkout_apheresis <- log(8.36); label("First-order LDL-C elimination rate constant via lipoprotein apheresis (1/day)")  # Table 3
 
     # ---- PD covariate effects ----
-    e_age_rbase <- -0.320;   label("Power exponent on baseline LDL-C for AGE/43 (unitless)")        # Table 3
+    cov_age_rbase <- -0.320;   label("Power exponent on baseline LDL-C for AGE/43 (unitless)")        # Table 3
     # ADDITIVE on the logit scale, per kg, centred by SUBTRACTION at 72 kg (Code 2: CLWEIGHT = WGT-72).
-    e_wt_imax   <- -0.0186;  label("Linear effect of (WT - 72) on logit(Imax) (1/kg)")              # Table 3
+    cov_wt_imax   <- -0.0186;  label("Linear effect of (WT - 72) on logit(Imax) (1/kg)")              # Table 3
 
     # ---- IIV ----
     # Tables 2 and 3 report IIV as "% CV". The back-transform is omega^2 = log(1 + CV^2):
@@ -165,15 +165,15 @@ Bihorel_2025_evinacumab <- function() {
 
   model({
     # ---- Individual PK parameters (reference weight 72 kg; WT is time-varying) ----
-    cl   <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc
-    q    <- exp(lq)           * (WT / 72)^e_wt_q
-    vp   <- exp(lvp)          * (WT / 72)^e_wt_vp
+    cl   <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc
+    q    <- exp(lq)           * (WT / 72)^cov_wt_q
+    vp   <- exp(lvp)          * (WT / 72)^cov_wt_vp
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
     km   <- exp(lkm)
     # Vmax carries no IIV in the source model.
-    vmax <- exp(lvmax + e_dis_hofh_vmax * DIS_HOFH) * (ANGPTL3 / 0.0908)^e_angptl3_vmax
+    vmax <- exp(lvmax + cov_dis_hofh_vmax * DIS_HOFH) * (ANGPTL3 / 0.0908)^cov_angptl3_vmax
 
     Cc <- central / vc
 
@@ -196,12 +196,12 @@ Bihorel_2025_evinacumab <- function() {
     alag(depot) <- tlag
 
     # ---- Individual PD parameters (patients with HoFH; reference age 43 y, weight 72 kg) ----
-    rbase <- exp(lrbase + etalrbase) * (AGE / 43)^e_age_rbase
+    rbase <- exp(lrbase + etalrbase) * (AGE / 43)^cov_age_rbase
     kin   <- exp(lkin + etalkin)
     ic50  <- exp(lic50)
     # Kept on two lines, mirroring supplement Code 2 (LIMAX, then the inverse-logit): the
     # individual logit must be a simple additive expression for mu-referencing to be recognised.
-    limax <- logitimax + e_wt_imax * (WT - 72) + etalogitimax
+    limax <- logitimax + cov_wt_imax * (WT - 72) + etalogitimax
     imax  <- expit(limax)
     kout_apheresis <- exp(lkout_apheresis)
     # kout is derived so that the LDL-C pool sits at its individual baseline before treatment

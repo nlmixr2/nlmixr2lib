@@ -84,14 +84,14 @@ B in 41%, hepatitis C in 20% and uninfected in 37%.
 | Quantity | Value | Source |
 |---|---|---|
 | OTR intercept `logit_ref` | -1.419 (OR 0.242) | Table 2, Intercept |
-| OTR nivolumab Cavg1 slope `e_cav_nivolumab_logit` | -0.00841 per ug/mL (OR 0.9916) | Table 2, Nivolumab Cavg1 |
-| OTR ipilimumab log-Cavg1 slope `e_cav_ipilimumab_logit` | 0.3712 (OR 1.45) | Table 2, Log-transformed ipilimumab Cavg1 |
+| OTR nivolumab Cavg1 slope `cov_cav_nivolumab_logit` | -0.00841 per ug/mL (OR 0.9916) | Table 2, Nivolumab Cavg1 |
+| OTR ipilimumab log-Cavg1 slope `cov_cav_ipilimumab_logit` | 0.3712 (OR 1.45) | Table 2, Log-transformed ipilimumab Cavg1 |
 | OTR model form: linear nivolumab, log ipilimumab, no other covariate | -- | Results, "Objective tumor response" paragraph 2 |
-| OS nivolumab log-Cavg1 `e_cav_nivolumab_haz` | 0.07747 (HR 1.081) | Table 3 |
-| OS ipilimumab log-Cavg1 `e_cav_ipilimumab_haz` | -0.1539 (HR 0.8574) | Table 3 |
-| OS ECOG > 0 `e_ecog_ge1_haz` | 0.4444 (HR 1.56) | Table 3 |
-| OS baseline nivolumab CL `e_cli_haz` | 0.05068 per mL/h (HR 1.052) | Table 3 and its note |
-| OS log LDH/ULN `e_ldhr_haz` | 0.7962 (HR 2.217) | Table 3 and its note |
+| OS nivolumab log-Cavg1 `cov_cav_nivolumab_haz` | 0.07747 (HR 1.081) | Table 3 |
+| OS ipilimumab log-Cavg1 `cov_cav_ipilimumab_haz` | -0.1539 (HR 0.8574) | Table 3 |
+| OS ECOG > 0 `cov_ecog_ge1_haz` | 0.4444 (HR 1.56) | Table 3 |
+| OS baseline nivolumab CL `cov_cli_haz` | 0.05068 per mL/h (HR 1.052) | Table 3 and its note |
+| OS log LDH/ULN `cov_ldhr_haz` | 0.7962 (HR 2.217) | Table 3 and its note |
 | Cavg1 definition (first-dose time-averaged concentration) | -- | Methods, "Pharmacokinetic assessments" |
 | Arm geometric-mean Cavg1 | Table S2; Results text for ipilimumab | Table S2; Results "Nivolumab and ipilimumab exposures" |
 | Observed OTR by group | Table S2 | Table S2 |
@@ -111,13 +111,13 @@ coef_of <- function(ini, nm) ini$est[ini$name == nm]
 coef_tbl <- tibble::tribble(
   ~model, ~parameter, ~printed_ratio,
   "OTR", "logit_ref", 0.242,
-  "OTR", "e_cav_nivolumab_logit", 0.9916,
-  "OTR", "e_cav_ipilimumab_logit", 1.45,
-  "OS", "e_cav_nivolumab_haz", 1.081,
-  "OS", "e_cav_ipilimumab_haz", 0.8574,
-  "OS", "e_ecog_ge1_haz", 1.56,
-  "OS", "e_cli_haz", 1.052,
-  "OS", "e_ldhr_haz", 2.217
+  "OTR", "cov_cav_nivolumab_logit", 0.9916,
+  "OTR", "cov_cav_ipilimumab_logit", 1.45,
+  "OS", "cov_cav_nivolumab_haz", 1.081,
+  "OS", "cov_cav_ipilimumab_haz", 0.8574,
+  "OS", "cov_ecog_ge1_haz", 1.56,
+  "OS", "cov_cli_haz", 1.052,
+  "OS", "cov_ldhr_haz", 2.217
 ) |>
   mutate(
     estimate = mapply(
@@ -157,15 +157,15 @@ cancels.
 ```{r arm-ratios}
 logit_or <- function(cav_n, cav_i) {
   li <- ifelse(cav_i > 0, log(cav_i), 0)
-  coef_of(ini_orr, "e_cav_nivolumab_logit") *
+  coef_of(ini_orr, "cov_cav_nivolumab_logit") *
     cav_n +
-    coef_of(ini_orr, "e_cav_ipilimumab_logit") * li
+    coef_of(ini_orr, "cov_cav_ipilimumab_logit") * li
 }
 log_hr <- function(cav_n, cav_i) {
   li <- ifelse(cav_i > 0, log(cav_i), 0)
-  coef_of(ini_os, "e_cav_nivolumab_haz") *
+  coef_of(ini_os, "cov_cav_nivolumab_haz") *
     log(cav_n) +
-    coef_of(ini_os, "e_cav_ipilimumab_haz") * li
+    coef_of(ini_os, "cov_cav_ipilimumab_haz") * li
 }
 cav_ref <- 25
 

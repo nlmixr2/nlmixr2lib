@@ -58,7 +58,7 @@ Li_2017_brentuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Enters only on ADC V1 with a multiplicative ratio e_sexf_vc = 0.873 for females (males are the reference). Paper reports 136/314 = 43% female.",
+      notes = "Time-fixed. Enters only on ADC V1 with a multiplicative ratio cov_sexf_vc = 0.873 for females (males are the reference). Paper reports 136/314 = 43% female.",
       source_name = "SEX"
     ),
     CYCLE = list(
@@ -117,14 +117,14 @@ Li_2017_brentuximab <- function() {
     lfm <- log(0.261);    label("Log magnitude of Fm, where Fm = -exp(lfm) is the exponent in Fmc = CYCLE^Fm (unitless)") # Li 2017 Table 4: Fm = -0.261
 
     # Covariate effects on ADC -- Li 2017 Table 3.
-    e_wt_cl <- 0.698; label("Power exponent of WT on ADC CL, Q2, Q3 (unitless)") # Li 2017 Table 3: Theta_BW,CL,Q2,Q3 = 0.698
-    e_wt_vc <- 0.503; label("Power exponent of WT on ADC V1, V2, V3 (unitless)") # Li 2017 Table 3: Theta_BW,V1,V2,V3 = 0.503
-    e_sexf_vc   <- 0.873; label("Multiplicative effect of female sex on ADC V1, ratio female:male (unitless)") # Li 2017 Table 3: Theta_SEX,V1 = 0.873
+    cov_wt_cl <- 0.698; label("Power exponent of WT on ADC CL, Q2, Q3 (unitless)") # Li 2017 Table 3: Theta_BW,CL,Q2,Q3 = 0.698
+    cov_wt_vc <- 0.503; label("Power exponent of WT on ADC V1, V2, V3 (unitless)") # Li 2017 Table 3: Theta_BW,V1,V2,V3 = 0.503
+    cov_sexf_vc   <- 0.873; label("Multiplicative effect of female sex on ADC V1, ratio female:male (unitless)") # Li 2017 Table 3: Theta_SEX,V1 = 0.873
 
     # Covariate effects on MMAE -- allometric exponents fixed by the paper
     # (Li 2017 Table 4 footnotes b and c).
-    e_wt_cl_mmae <- fix(0.75); label("Power exponent of WT on MMAE CLM, Q5 (unitless)") # Li 2017 Table 4 fixed
-    e_wt_vc_mmae <- fix(1.0);  label("Power exponent of WT on MMAE V4, V5 (unitless)")  # Li 2017 Table 4 fixed
+    cov_wt_cl_mmae <- fix(0.75); label("Power exponent of WT on MMAE CLM, Q5 (unitless)") # Li 2017 Table 4 fixed
+    cov_wt_vc_mmae <- fix(1.0);  label("Power exponent of WT on MMAE V4, V5 (unitless)")  # Li 2017 Table 4 fixed
 
     # IIV (log-normal; omega^2 = log(CV^2 + 1)). CL-V1 block with correlation
     # 0.229 on the log scale per Li 2017 Table 3 (Corr(CL, V1) row).
@@ -166,19 +166,19 @@ Li_2017_brentuximab <- function() {
   model({
     # Individual PK parameters with allometric/sex adjustment. WT reference
     # is 75 kg; SEXF is 0 for males (reference) and 1 for females, so
-    # e_sexf_vc^SEXF equals 1 for males and 0.873 for females (Li 2017
+    # cov_sexf_vc^SEXF equals 1 for males and 0.873 for females (Li 2017
     # Table 3 Eq. 2).
-    cl_adc <- exp(lcl  + etalcl)  * (WT / 75)^e_wt_cl
-    v1     <- exp(lvc  + etalvc)  * (WT / 75)^e_wt_vc * e_sexf_vc^SEXF
-    q2     <- exp(lq   + etalq)   * (WT / 75)^e_wt_cl
-    v2     <- exp(lvp  + etalvp)  * (WT / 75)^e_wt_vc
-    q3     <- exp(lq2  + etalq2)  * (WT / 75)^e_wt_cl
-    v3     <- exp(lvp2 + etalvp2) * (WT / 75)^e_wt_vc
+    cl_adc <- exp(lcl  + etalcl)  * (WT / 75)^cov_wt_cl
+    v1     <- exp(lvc  + etalvc)  * (WT / 75)^cov_wt_vc * cov_sexf_vc^SEXF
+    q2     <- exp(lq   + etalq)   * (WT / 75)^cov_wt_cl
+    v2     <- exp(lvp  + etalvp)  * (WT / 75)^cov_wt_vc
+    q3     <- exp(lq2  + etalq2)  * (WT / 75)^cov_wt_cl
+    v3     <- exp(lvp2 + etalvp2) * (WT / 75)^cov_wt_vc
 
-    cl_mmae <- exp(lcl_mmae + etalcl_mmae) * (WT / 75)^e_wt_cl_mmae
-    v4      <- exp(lvc_mmae + etalvc_mmae) * (WT / 75)^e_wt_vc_mmae
-    q5      <- exp(lq_mmae)                * (WT / 75)^e_wt_cl_mmae
-    v5      <- exp(lvp_mmae)               * (WT / 75)^e_wt_vc_mmae
+    cl_mmae <- exp(lcl_mmae + etalcl_mmae) * (WT / 75)^cov_wt_cl_mmae
+    v4      <- exp(lvc_mmae + etalvc_mmae) * (WT / 75)^cov_wt_vc_mmae
+    q5      <- exp(lq_mmae)                * (WT / 75)^cov_wt_cl_mmae
+    v5      <- exp(lvp_mmae)               * (WT / 75)^cov_wt_vc_mmae
 
     beta <- exp(lbeta + etalbeta)
     fm   <- -exp(lfm + etalfm)   # Enforce sign negative (paper point estimate Fm = -0.261)

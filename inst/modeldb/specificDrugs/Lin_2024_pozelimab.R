@@ -29,7 +29,7 @@ Lin_2024_pozelimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-PNH: healthy volunteer or CHAPLE disease patient)",
-      notes = "Additive-fractional effect on Vc: Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH); PNH patients have a 34.07% larger Vc than non-PNH subjects. The supplement's Supplemental Text 1 specifies only the structural ODEs and not the categorical-covariate equation form; the additive-fractional form is assumed because Table 2's 95% CI for the estimate (0.156-0.5254) is bracketed cleanly above zero and the alternative power form theta^DIS_PNH (= 0.3407) implies an implausible 66% reduction in Vc.",
+      notes = "Additive-fractional effect on Vc: Vc = Vc_TV * (1 + cov_pnh_vc * DIS_PNH); PNH patients have a 34.07% larger Vc than non-PNH subjects. The supplement's Supplemental Text 1 specifies only the structural ODEs and not the categorical-covariate equation form; the additive-fractional form is assumed because Table 2's 95% CI for the estimate (0.156-0.5254) is bracketed cleanly above zero and the alternative power form theta^DIS_PNH (= 0.3407) implies an implausible 66% reduction in Vc.",
       source_name = "PNH (disease state, PNH versus healthy volunteer)"
     )
   )
@@ -75,17 +75,17 @@ Lin_2024_pozelimab <- function() {
     # R_tot(0) = ksyn/kdeg + theta_R0. Negative value reflects an early
     # (~1 hour post-dose) drop in observed total C5 not predicted by the
     # bare turnover steady state.
-    theta_R0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
+    theta_r0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
 
     # ---------------------------------------------------------------------------
     # Covariate effects (Lin 2024 Table 2)
     # ---------------------------------------------------------------------------
-    # Body weight on CL: power form CL = CL_TV * (WT/70)^e_wt_cl
-    # Body weight on Vc and Vp (single shared exponent): Vc = Vc_TV * (WT/70)^e_wt_vc_vp
-    # PNH on Vc: additive-fractional, Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH)
-    e_wt_cl    <- 0.9989; label("Power exponent of body weight on CL; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on CL")
-    e_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
-    e_pnh_vc   <- 0.3407; label("Additive-fractional effect of PNH disease state on Vc (unitless)")  # Lin 2024 Table 2 ("Patients with PNH on Vc")
+    # Body weight on CL: power form CL = CL_TV * (WT/70)^cov_wt_cl
+    # Body weight on Vc and Vp (single shared exponent): Vc = Vc_TV * (WT/70)^cov_wt_vc_vp
+    # PNH on Vc: additive-fractional, Vc = Vc_TV * (1 + cov_pnh_vc * DIS_PNH)
+    cov_wt_cl    <- 0.9989; label("Power exponent of body weight on CL; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on CL")
+    cov_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
+    cov_pnh_vc   <- 0.3407; label("Additive-fractional effect of PNH disease state on Vc (unitless)")  # Lin 2024 Table 2 ("Patients with PNH on Vc")
 
     # ---------------------------------------------------------------------------
     # Inter-individual variability (Lin 2024 Table 2; %CV)
@@ -104,15 +104,14 @@ Lin_2024_pozelimab <- function() {
 
     # ---------------------------------------------------------------------------
     # Residual error (Lin 2024 Table 2). Pozelimab uses a log-transformed
-    # additive error (ln(Y) = ln(C_tot) + eps), which is equivalent to
-    # proportional in linear space; total C5 uses a proportional error
+    # additive error (ln(Y) = ln(C_tot) + eps); total C5 uses a proportional error
     # directly. The paper estimated separate %CV terms for adults vs.
     # children with CHAPLE disease; this model file applies the adult
     # residual variabilities. The pediatric values (pozelimab 23.17 %CV;
     # C5 14.83 %CV) are documented in the validation vignette under
     # Assumptions and deviations.
     # ---------------------------------------------------------------------------
-    propSd     <- 0.3722; label("Proportional residual error for total pozelimab in adults (fraction)")  # Lin 2024 Table 2 ("RV for pozelimab in adults" = 37.22 %CV)
+    expSd     <- 0.3722; label("Residual SD on the log scale, total pozelimab in adults (unitless)")  # Lin 2024 Table 2 ("RV for pozelimab in adults" = 37.22 %CV)
     propSd_Rtot  <- 0.1072; label("Proportional residual error for total C5 in adults (fraction)")          # Lin 2024 Table 2 ("RV for C5 in adults"        = 10.72 %CV)
   })
 
@@ -131,9 +130,9 @@ Lin_2024_pozelimab <- function() {
     # ---------------------------------------------------------------------------
     # Individual PK parameters with covariates
     # ---------------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT/WT_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT/WT_ref)^e_wt_vc_vp * (1 + e_pnh_vc * DIS_PNH)
-    vp <- exp(lvp + etalvp) * (WT/WT_ref)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT/WT_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT/WT_ref)^cov_wt_vc_vp * (1 + cov_pnh_vc * DIS_PNH)
+    vp <- exp(lvp + etalvp) * (WT/WT_ref)^cov_wt_vc_vp
     q  <- exp(lq)
     ka <- exp(lka)
 
@@ -164,7 +163,7 @@ Lin_2024_pozelimab <- function() {
     # Initial condition for total C5 (uM) per paper R0 = ksyn/kdeg + theta_R0.
     # No drug dosing prior to t = 0, so total_target(0) = R(0) = R0.
     # ---------------------------------------------------------------------------
-    total_target(0) <- ksyn/kdeg + theta_R0
+    total_target(0) <- ksyn/kdeg + theta_r0
 
     # ---------------------------------------------------------------------------
     # Bioavailability and dose -> umol amount conversions (mg / MW_kDa = umol).
@@ -198,7 +197,7 @@ Lin_2024_pozelimab <- function() {
     # ---------------------------------------------------------------------------
     # Residual-error models
     # ---------------------------------------------------------------------------
-    Cc   ~ prop(propSd)
+    Cc   ~ lnorm(expSd)
     Rtot ~ prop(propSd_Rtot)
   })
 }

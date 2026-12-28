@@ -114,7 +114,7 @@ table below collects them.
 | `lka` | 0.275 1/h | 0.275 1/h | Suppl. Table 1 |
 | `ld1` (D1) | 0.607 h | 0.607 h | Suppl. Table 1 |
 | `ltlag` (ALAG1) | 0.189 h | 0.189 h | Suppl. Table 1 |
-| `e_bmi_cl` / `e_bmi_vc` / `e_bmi_q` / `e_bmi_vp` | 0.554 / -0.241 / 1.77 / 0.775 | same | Suppl. Table 1 |
+| `cov_bmi_cl` / `cov_bmi_vc` / `cov_bmi_q` / `cov_bmi_vp` | 0.554 / -0.241 / 1.77 / 0.775 | same | Suppl. Table 1 |
 | PK IIV (CL, Q, Vp, ka, D1, ALAG1) | 0.0387 / 0.0422 / 0.0772 / 0.0286 / 0.174 / 0.309 | same | Suppl. Table 1 |
 | `propSd` (PK proportional error) | sqrt(0.0584) | sqrt(0.0584) | Suppl. Table 1 |
 | `lgmax` (Gmax) | 317 mg/dL | 330 mg/dL | Suppl. Table 2 |
@@ -122,8 +122,8 @@ table below collects them.
 | `logitimax` (Imax) | 0.676 | 0.573 | Suppl. Table 2 |
 | `lic50` (IC50) | 5.84 nmol/L | 4.61 nmol/L | Suppl. Table 2 |
 | `logitfrac` (FRAC) | 0.995 | 0.999 | Suppl. Table 2 |
-| `e_sexf_gmax` / `e_age_gmax` | 1.13 / -0.0205 | 1.12 / -0.0554 | Suppl. Table 2 |
-| `e_sexf_imax` / `e_age_imax` | 0.901 / 0.0447 | 0.984 / -0.170 | Suppl. Table 2 |
+| `cov_sexf_gmax` / `cov_age_gmax` | 1.13 / -0.0205 | 1.12 / -0.0554 | Suppl. Table 2 |
+| `cov_sexf_imax` / `cov_age_imax` | 0.901 / 0.0447 | 0.984 / -0.170 | Suppl. Table 2 |
 | PD IIV block (Gmax, cov, FRAC) | 0.0101 / -0.0643 / 3.22 | 0.00895 / -0.0131 / 1.35 | Suppl. Table 2 |
 | `propSd_UGE` | sqrt(0.169) | sqrt(0.207) | Suppl. Table 2 |
 | Reference age | 42 years | 58 years | Suppl. Table 2 footnote |
@@ -179,6 +179,10 @@ make_rtg_events <- function(ref_age) {
     ) |>
     dplyr::mutate(
       rate = ifelse(evid == 1L, rate, 0),
+      # The infusion is given by its duration: amt / rate can land one rounding
+      # step before INF_H, and that sliver of an interval before the
+      # observation leaves the solver unable to finish.
+      dur = ifelse(evid == 1L, INF_H, 0),
       # Both models are multi-endpoint (Cc and UGE), so every observation row
       # must declare which endpoint it belongs to. dvid = 1 is Cc.
       dvid = ifelse(evid == 0L, 1L, NA_integer_),
@@ -189,7 +193,8 @@ make_rtg_events <- function(ref_age) {
       GLU = 8
     ) |>
     # A zero infusion rate is not a dose; drop the placebo dose row.
-    dplyr::filter(!(evid == 1L & rate == 0))
+    dplyr::filter(!(evid == 1L & rate == 0)) |>
+    dplyr::select(-rate)
 }
 
 rtg_events <- make_rtg_events(42)
@@ -311,11 +316,13 @@ make_fig4_events <- function(ref_age) {
     ) |>
     dplyr::mutate(
       rate = ifelse(evid == 1L, rate, 0),
+      dur = ifelse(evid == 1L, INF_H, 0),
       dvid = ifelse(evid == 0L, 1L, NA_integer_),
       AGE = ref_age, SEXF = 0, BMI = 25, CRCL = 102, BSA = 1.95,
       GLU = pg_mgdl / 18.016   # the model takes GLU in mmol/L
     ) |>
-    dplyr::filter(!(evid == 1L & rate == 0))
+    dplyr::filter(!(evid == 1L & rate == 0)) |>
+    dplyr::select(-rate)
 }
 
 fig4_events <- make_fig4_events(42)
@@ -974,8 +981,8 @@ rel_effects <- function(ui, ref_age) {
     effect = c("Gmax, age 20", "Gmax, age 60", "Gmax, female",
                "Imax, age 20", "Imax, age 60", "Imax, female"),
     relative = c(
-      (ages / ref_age)^th("e_age_gmax"), th("e_sexf_gmax"),
-      (ages / ref_age)^th("e_age_imax"), th("e_sexf_imax")
+      (ages / ref_age)^th("cov_age_gmax"), th("cov_sexf_gmax"),
+      (ages / ref_age)^th("cov_age_imax"), th("cov_sexf_imax")
     )
   )
 }
@@ -1168,7 +1175,7 @@ stopifnot(tmg_mg_min > 250, tmg_mg_min < 450)
   both 95% CIs span zero and the paper concludes that "no influence of age on
   Gmax and Imax could be identified". They are part of the reported full
   covariate model, so they are encoded rather than dropped; a user who wants the
-  paper's conclusion can set `e_age_gmax` and `e_age_imax` to zero.
+  paper's conclusion can set `cov_age_gmax` and `cov_age_imax` to zero.
 - **The excretion rate is discontinuous at the branch point** between equations
   1 and 2, by `eGFR * RTG * (1 - FRAC)`. This is a property of the published
   model, not of the encoding: the sub-threshold leak term does not vanish as

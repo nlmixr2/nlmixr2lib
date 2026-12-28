@@ -229,8 +229,8 @@ Hu_2023_voriconazole <- function() {
     #      to 1/CL.
     #   3. The paper's own simulations (Table 3, 9 mg/kg oral): median predicted
     #      trough 0.88 / 1.71 / 2.48 mg/L, ratios 1.94 and 2.82, same pattern.
-    e_im_cl <- log(0.582); label("Log-scale CL shift for CYP2C19_IM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: IM on CL = 0.582 (RSE 12%; bootstrap median 0.611, 95% CI 0.343-0.887)
-    e_pm_cl <- log(0.381); label("Log-scale CL shift for CYP2C19_PM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: PM on CL = 0.381 (RSE 14%; bootstrap median 0.387, 95% CI 0.200-0.826)
+    cov_im_cl <- log(0.582); label("Log-scale CL shift for CYP2C19_IM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: IM on CL = 0.582 (RSE 12%; bootstrap median 0.611, 95% CI 0.343-0.887)
+    cov_pm_cl <- log(0.381); label("Log-scale CL shift for CYP2C19_PM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: PM on CL = 0.381 (RSE 14%; bootstrap median 0.387, 95% CI 0.200-0.826)
 
     # Interindividual variability. Hu 2023 Methods states the exponential form
     # explicitly: "The inter-individual variability (IIV) of PK parameters was
@@ -271,7 +271,7 @@ Hu_2023_voriconazole <- function() {
     # Individual parameters. CYP2C19 normal metabolizer is the implicit
     # reference (CYP2C19_IM = CYP2C19_PM = 0).
     ka     <- exp(lka)
-    cl     <- exp(lcl + e_im_cl * CYP2C19_IM + e_pm_cl * CYP2C19_PM + etalcl)
+    cl     <- exp(lcl + cov_im_cl * CYP2C19_IM + cov_pm_cl * CYP2C19_PM + etalcl)
     vc     <- exp(lvc + etalvc)
     fdepot <- exp(lfdepot)
 

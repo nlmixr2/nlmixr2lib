@@ -26,7 +26,7 @@ Golubovic_2019_sirolimus <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on CL/F with reference age 44 years (close to the cohort mean of 43.22 years and present in the paper's final equation): cl_eff = (1 + e_age_cl * AGE / 44). Coefficient e_age_cl = -0.388 reproduces the 49 percent CL/F decrease from age 16 to age 64 reported in the Discussion.",
+      notes = "Linear-deviation effect on CL/F with reference age 44 years (close to the cohort mean of 43.22 years and present in the paper's final equation): cl_eff = (1 + cov_age_cl * AGE / 44). Coefficient cov_age_cl = -0.388 reproduces the 49 percent CL/F decrease from age 16 to age 64 reported in the Discussion.",
       source_name = "AGE"
     ),
     AST = list(
@@ -89,11 +89,11 @@ Golubovic_2019_sirolimus <- function() {
     #   CL/F = 12.2 * 0.63^AST_HIGH * (1 - 0.388 * AGE / 44)
     # with AST_HIGH = 1 when AST > 37 IU/L (0 otherwise) and AGE in years.
     # We store the AST coefficient on the log scale so the model() body can
-    # write exp(e_ast_cl * ast_high), reproducing 0.63^ast_high; the AGE
-    # coefficient is a bare linear factor used directly in (1 + e_age_cl *
+    # write exp(cov_ast_cl * ast_high), reproducing 0.63^ast_high; the AGE
+    # coefficient is a bare linear factor used directly in (1 + cov_age_cl *
     # AGE / 44).
-    e_ast_cl <- log(0.630); label("Log-effect of elevated AST (> 37 IU/L) on CL/F (unitless)")           # Table IV: theta_AST = 0.630 (-37 percent on CL/F)
-    e_age_cl <- -0.388;     label("Linear-deviation coefficient on AGE / 44 for CL/F (unitless)")        # Table IV: theta_AGE = -0.388 (-49 percent across 16 -> 64 years)
+    cov_ast_cl <- log(0.630); label("Log-effect of elevated AST (> 37 IU/L) on CL/F (unitless)")           # Table IV: theta_AST = 0.630 (-37 percent on CL/F)
+    cov_age_cl <- -0.388;     label("Linear-deviation coefficient on AGE / 44 for CL/F (unitless)")        # Table IV: theta_AGE = -0.388 (-49 percent across 16 -> 64 years)
 
     # Inter-individual variability. The Methods state "Interindividual
     # variability was evaluated by an exponential model", so each reported
@@ -127,7 +127,7 @@ Golubovic_2019_sirolimus <- function() {
     # multiplier and the AGE linear-deviation factor; the other parameters
     # have no covariate effects in the final model.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * exp(e_ast_cl * ast_high) * (1 + e_age_cl * AGE / ref_age)
+    cl <- exp(lcl + etalcl) * exp(cov_ast_cl * ast_high) * (1 + cov_age_cl * AGE / ref_age)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

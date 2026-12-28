@@ -63,8 +63,8 @@ The table below collects the entries in one place.
 | `lvc` (V2/F, central) | 406 L | Table 4, Parameter estimate column, V2 row |
 | `lq` (Q/F) | 57.3 L/h | Table 4, Parameter estimate column, Q row |
 | `lvp` (V3/F, peripheral) | 503 L | Table 4, Parameter estimate column, V3 row |
-| `e_dose_cl` (theta_DOSE) | 0.371 | Table 4, Parameter estimate column, theta_DOSE row |
-| `e_pod_cl` (theta_POD) | 0.127 | Table 4, Parameter estimate column, theta_POD row |
+| `cov_dose_cl` (theta_DOSE) | 0.371 | Table 4, Parameter estimate column, theta_DOSE row |
+| `cov_pod_cl` (theta_POD) | 0.127 | Table 4, Parameter estimate column, theta_POD row |
 | IIV CL/F (omega^2 = log(0.162^2 + 1) = 0.02591) | 16.2% CV | Table 4, Parameter estimate column, omega CL/F row |
 | IIV V2/F (omega^2 = log(1.63^2 + 1) = 1.29662) | 163% CV | Table 4, Parameter estimate column, omega V2/F row |
 | IIV Q/F (omega^2 = log(0.197^2 + 1) = 0.03807) | 19.7% CV | Table 4, Parameter estimate column, omega Q/F row |

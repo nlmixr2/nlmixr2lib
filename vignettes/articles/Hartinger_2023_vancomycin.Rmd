@@ -102,10 +102,10 @@ comment naming its source. They are collected here for review.
 | `d/dt(peritoneum)`, `d/dt(central)` | n/a | Hartinger 2023 Figure 1 schematic; Methods 2.3 step 1 ("the peritoneal cavity was considered one compartment... The exchange of vancomycin was assumed to occur only between the intraperitoneal compartment and the central (plasma) compartment. First-order CL of vancomycin from the central compartment was assumed.") |
 | `v1` (peritoneal volume) | data column, 1-2 L | Table 2 row `V1 [L]` = `FIXED *`, footnote "Fixed to the actual volume of peritoneal solution used (range 1-2 L)" |
 | `lcl` (CLp) | 0.192 L/h | Table 2 row `CLp [L/h]`, RSE 17%; bootstrap median 0.186 (0.144-0.267) |
-| `e_urine_vol_24h_cl` (theta_RESDIU) | 1.26 | Table 2 row `theta RESDIU`, RSE 31%; bootstrap median 1.36 (0.50-2.25) |
+| `cov_urine_vol_24h_cl` (theta_RESDIU) | 1.26 | Table 2 row `theta RESDIU`, RSE 31%; bootstrap median 1.36 (0.50-2.25) |
 | CL covariate equation | n/a | Table 2 header row `CLi [L/h] = CLp x ((1 + theta RESDIU) x (CRCL/6.76))^(RESDIU>500)` |
 | `lvc` (V2p) | 23.6 L | Table 2 row `V2p [L]`, RSE 78%; bootstrap median 27.2 (1.68-65.3) |
-| `e_wt_vc` (theta_BWV) | 50.9 L | Table 2 row `theta BWV`, RSE 38%; bootstrap median 45.9 (9.6-76.0) |
+| `cov_wt_vc` (theta_BWV) | 50.9 L | Table 2 row `theta BWV`, RSE 38%; bootstrap median 45.9 (9.6-76.0) |
 | V2 covariate equation | n/a | Table 2 header row `V2i [L] = V2p + theta BWV x (BW/75)` |
 | `lq` (Q) | 0.544 L/h | Table 2 row `Q [L/h]`, RSE 16%; bootstrap median 0.53 (0.40-0.76) |
 | `etalcl` | 34.2% CV | Table 2 `Inter-individual variability` / `CL (%)`, RSE 22%; converted as omega^2 = log(1 + CV^2) |

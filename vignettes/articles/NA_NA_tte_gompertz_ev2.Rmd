@@ -56,7 +56,7 @@ str(m()$meta$population, max.level = 1)
 | Hazard form `h(t) = val * lam_1 * exp(alpha_1 * t)` | n/a | Executable_runEV2_105.mod $PK / $DES (`Lam1 = Lam/1000`, `alpha1 = alpha/1000`, `DADT(1) = VAL*Lam1*exp(alpha1*T)`); BAST guiding doc Section  2.4.1 confirms Gompertz selected |
 | `llam_ev2` (Gompertz lambda)     | log(3.28)  | Output_simulated_runEV2_105.res FINAL TH1 = 3.28E+00; rescaled by /1000 inside model() |
 | `lalpha_ev2` (Gompertz alpha)    | log(4.05)  | Output_simulated_runEV2_105.res FINAL TH2 = 4.05E+00; rescaled by /1000 inside model() |
-| `e_auc_ev2` (AUC coefficient)    | 0.309      | Output_simulated_runEV2_105.res FINAL TH3 = 3.09E-01; rescaled by /1000, applied to `(AUC_BAST_FW - 3065.5)` |
+| `cov_auc_ev2` (AUC coefficient)    | 0.309      | Output_simulated_runEV2_105.res FINAL TH3 = 3.09E-01; rescaled by /1000, applied to `(AUC_BAST_FW - 3065.5)` |
 | eta on `lam` (`OMEGA(1,1)`)        | 0 FIXED    | Output_simulated_runEV2_105.res FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |
 | Covariate-selection DeltaOFV         | -9.775     | BAST guiding doc Section  2.4.2, Table 2-3 (1st-week AUC chosen as final covariate model EV2_105) |
 

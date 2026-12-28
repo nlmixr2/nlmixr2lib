@@ -143,10 +143,10 @@ Yoon_2024_bepotastine <- function() {
     # Table 2 row 'ALAG (h)' = 0.27 (RSE 5%).
 
     # Allometric body-weight exponents, held constant in the fit.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/70) for CL/F (unitless)")
     # Table 2 row 'Exponent of CL' = 0.75; Methods 2.2 equation for CL.
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on (WT/70) for V/F (unitless)")
     # Table 2 row 'Exponent of V' = 1.0; Methods 2.2 equation for V.
 
@@ -177,8 +177,8 @@ Yoon_2024_bepotastine <- function() {
   model({
     # Individual PK parameters with allometric weight scaling (Methods 2.2).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

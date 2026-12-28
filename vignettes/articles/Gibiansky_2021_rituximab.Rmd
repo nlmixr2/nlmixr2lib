@@ -72,15 +72,15 @@ NONMEM volumes and clearances in mL and mL/day are divided by 1000.
 | `lq` (Q) | log(0.420 L/day) | Table 3, theta6 (420 mL/day) |
 | `lka` (ka) | log(0.372 1/day) | Table 3, theta7 |
 | `lfdepot` (F_SC) | log(0.633) | Table 3, theta8 |
-| `e_bsa_cl_q` | 1.37 | Table 3, theta14; `(BSA/1.9)^theta14` on CL_T, CL_inf and Q (Table S5) |
-| `e_bsa_vc_vp` | 0.8 | Table 3, theta15; `(BSA/1.9)^theta15` on VC and VP (Table S5) |
-| `e_wbc_cl_exp_component` | 0.223 | Table 3, theta16; `(WBC/100)^theta16` on CL_T (Table S5) |
-| `e_tumsz_cl_exp_component` | 0.261 | Table 3, theta20; `(BSIZ/7000)^theta20` on CL_T, reference value when BSIZ <= 0 (Table S5) |
-| `e_sexf_vc` | 0.909 | Table 3, theta17; `theta17^SEXF` on VC (Table S5) |
-| `e_bmi_ka` | -1.01 | Table 3, theta18; `(BMI/27)^theta18` on ka (Table S5) |
-| `e_bmi_fdepot` | -0.465 | Table 3, theta19; `(BMI/27)^theta19` on F_SC (Table S5) |
+| `cov_bsa_cl_q` | 1.37 | Table 3, theta14; `(BSA/1.9)^theta14` on CL_T, CL_inf and Q (Table S5) |
+| `cov_bsa_vc_vp` | 0.8 | Table 3, theta15; `(BSA/1.9)^theta15` on VC and VP (Table S5) |
+| `cov_wbc_cl_exp_component` | 0.223 | Table 3, theta16; `(WBC/100)^theta16` on CL_T (Table S5) |
+| `cov_tumsz_cl_exp_component` | 0.261 | Table 3, theta20; `(BSIZ/7000)^theta20` on CL_T, reference value when BSIZ <= 0 (Table S5) |
+| `cov_sexf_vc` | 0.909 | Table 3, theta17; `theta17^SEXF` on VC (Table S5) |
+| `cov_bmi_ka` | -1.01 | Table 3, theta18; `(BMI/27)^theta18` on ka (Table S5) |
+| `cov_bmi_fdepot` | -0.465 | Table 3, theta19; `(BMI/27)^theta19` on F_SC (Table S5) |
 | `sdL`, `sdH`, `sd50` | 0.81, 0.134, 6.35 ug/mL | Table 3, theta9-theta11 |
-| `e_study_reach_ruv`, `e_study_sawyer1_ruv` | 1.42, 0.568 | Table 3, theta12-theta13 |
+| `cov_study_reach_ruv`, `cov_study_sawyer1_ruv` | 1.42, 0.568 | Table 3, theta12-theta13 |
 | `etalcl_exp_kdes`, `etalcl_exp_component` | 0.357, 0.691 | Table 3, Omega(1,1), Omega(2,2) |
 | `etalcl_exp_inf + etalvc` | 0.106, 0.0277, 0.0323 | Table 3, Omega(3,3), Omega(3,4), Omega(4,4) |
 | `etalka + etalfdepot` | 0.115, 0.0265, 0.0453 | Table 3, Omega(5,5), Omega(5,6), Omega(6,6) |
@@ -165,7 +165,7 @@ t_half_clt <- log(2) / ref_par$cl_exp_kdes
 
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdL"]] - (theta[["sdL"]] - theta[["sdH"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
 }
 knitr::kable(data.frame(
   Quantity = c(

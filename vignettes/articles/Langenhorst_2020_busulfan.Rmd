@@ -70,14 +70,14 @@ The same information is in `population` in both model files.
 | Age on S_GSH | Equation 7 | `S_GSH,i = S_GSH,pop * (1 + (AGE - 40) * slope)`, slope 0 at age <= 40 |
 | Empirical time effect | Methods; Table 2 | `CL * (1 - 0.0676)` from day 2 |
 | Semi-mechanistic `lcl`, `lvc`, `lvp`, `lq` | Table 2 | 7.61 L/h, 23.3 L, 4.73 L, 5.9 L/h (43 kg) |
-| Semi-mechanistic `e_wt_cl_bdecoef`, `e_wt_cl_bdeexp`, `e_wt_vc` | Table 2 | 1.04, -0.14, 0.863 |
-| `sdep_gsh`, `e_age_sdep_gsh` | Table 2 | 0.00259, 0.0419 per year |
+| Semi-mechanistic `cov_wt_cl_bdecoef`, `cov_wt_cl_bdeexp`, `cov_wt_vc` | Table 2 | 1.04, -0.14, 0.863 |
+| `sdep_gsh`, `cov_age_sdep_gsh` | Table 2 | 0.00259, 0.0419 per year |
 | Semi-mechanistic IIV CL / V1 / V2, correlation | Table 2 | 19.5% / 13.8% / 28.6%, 68.4% |
 | Semi-mechanistic IOV CL / V1 | Table 2 | 12.1% / 11.5% |
 | Semi-mechanistic proportional error HPLC / LC-MS | Table 2 | 9.1% / 6.6% |
 | Empirical `lcl`, `lvc`, `lvp`, `lq` | Table 2 | 7.58 L/h, 23.4 L, 4.83 L, 5.6 L/h (43 kg) |
-| Empirical `e_wt_cl_bdecoef`, `e_wt_cl_bdeexp`, `e_wt_vc` | Table 2 | 1.03, -0.138, 0.869 |
-| Empirical `e_day2_cl` | Table 2; Results | 0.0676 ('7% (95% CI: 5-8%) lower than day 1') |
+| Empirical `cov_wt_cl_bdecoef`, `cov_wt_cl_bdeexp`, `cov_wt_vc` | Table 2 | 1.03, -0.138, 0.869 |
+| Empirical `cov_day2_cl` | Table 2; Results | 0.0676 ('7% (95% CI: 5-8%) lower than day 1') |
 | Empirical IIV CL / V1 / V2, correlation | Table 2 | 19.4% / 13.8% / 27.4%, 74.9% |
 | Empirical IOV CL / V1 | Table 2 | 12.4% / 12% |
 | Empirical proportional error HPLC / LC-MS | Table 2 | 9% / 6.6% |

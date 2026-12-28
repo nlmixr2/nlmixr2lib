@@ -90,9 +90,9 @@ Majid_2016_phenobarbital <- function() {
   ini({
     # Majid 2016 Supplemental Table S7 (phenobarbital base/final model).
     lcl <- log(0.243); label("Basal phenobarbital CL/F (L/h)") # Table S7 'Phenobarbital basal clearance (L/h)' 0.243
-    e_transaminase_gt2uln_cl <- 0.24; label("Additive relative change in CL/F with AST or ALT > 2 x ULN (unitless)") # Table S7 'Effect of liver function enzymes' 0.24
-    e_conmed_lamotrigine_cl <- -0.24; label("Additive relative change in CL/F with concomitant lamotrigine (unitless)") # Table S7 'Lamotrigine effect' -0.24
-    e_conmed_oxc_cl <- -0.325; label("Additive relative change in CL/F with concomitant oxcarbazepine (unitless)") # Table S7 'Oxcarbazepine effect' -0.325
+    cov_transaminase_gt2uln_cl <- 0.24; label("Additive relative change in CL/F with AST or ALT > 2 x ULN (unitless)") # Table S7 'Effect of liver function enzymes' 0.24
+    cov_conmed_lamotrigine_cl <- -0.24; label("Additive relative change in CL/F with concomitant lamotrigine (unitless)") # Table S7 'Lamotrigine effect' -0.24
+    cov_conmed_oxc_cl <- -0.325; label("Additive relative change in CL/F with concomitant oxcarbazepine (unitless)") # Table S7 'Oxcarbazepine effect' -0.325
 
     etalcl ~ 0.281 # Table S7 'IIV' 0.281 (53.0 %CV)
     etaiov_cl_1 ~ 0.0189 # Table S7 'IOV' 0.0189 (13.7 %CV)
@@ -113,8 +113,8 @@ Majid_2016_phenobarbital <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_transaminase_gt2uln_cl * TRANSAMINASE_GT2ULN +
-      e_conmed_lamotrigine_cl * CONMED_LAMOTRIGINE + e_conmed_oxc_cl * CONMED_OXC)
+    tvcl <- exp(lcl) * (1 + cov_transaminase_gt2uln_cl * TRANSAMINASE_GT2ULN +
+      cov_conmed_lamotrigine_cl * CONMED_LAMOTRIGINE + cov_conmed_oxc_cl * CONMED_OXC)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

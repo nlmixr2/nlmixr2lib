@@ -281,14 +281,14 @@ Rolsma_2025_meropenem <- function() {
     # source's own instruction that it is 'not for use in predictions'; see
     # covariatesDataExcluded$BMI for the full rationale and the retained value.
     lcl_renal  <- log(6.44); label("Renal clearance at CLCR,LBW = 90 mL/min (L/h)")                 # Suppl Table 6B row CL_R = 6.44 L/h (RSE 26%)
-    lcl_nonren <- log(4.01); label("Non-renal clearance at WT = 61 kg, BMI < 45 kg/m^2 (L/h)")      # Suppl Table 6B row 'CL_NR for BMI <45 kg/m2' = 4.01 L/h (RSE 34%)
+    lcl_nonrenal <- log(4.01); label("Non-renal clearance at WT = 61 kg, BMI < 45 kg/m^2 (L/h)")      # Suppl Table 6B row 'CL_NR for BMI <45 kg/m2' = 4.01 L/h (RSE 34%)
     lvc        <- log(17.5); label("Central volume of distribution (L)")                            # Suppl Table 6B row V = 17.5 L (RSE 7.7%)
 
     # Allometric exponent on the non-renal clearance arm. Printed inside the
     # Supplemental Table 6B unit string 'L/h/61kg^0.75 TBW' with no row, no
     # point estimate and no RSE of its own, i.e. fixed a priori at the
     # theoretical allometric value rather than estimated.
-    e_wt_cl_nonren <- fixed(0.75); label("Allometric exponent of total body weight on non-renal clearance (unitless)")  # Suppl Table 6B unit string for CL_NR
+    cov_wt_cl_nonrenal <- fixed(0.75); label("Allometric exponent of total body weight on non-renal clearance (unitless)")  # Suppl Table 6B unit string for CL_NR
 
     # Interindividual variability. The Supplemental Methods state the IIV model
     # explicitly ('The inter-individual variability (IIV) of the PK parameters
@@ -318,8 +318,8 @@ Rolsma_2025_meropenem <- function() {
     # reference, exponent fixed at 0.75. No reported IIV. This is the
     # BMI < 45 kg/m^2 arm; the source's separate BMI 45-50 value is
     # deliberately not encoded (see covariatesDataExcluded$BMI).
-    cl_nonren <- exp(lcl_nonren) * (WT / 61)^e_wt_cl_nonren
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 61)^cov_wt_cl_nonrenal
+    cl        <- cl_renal + cl_nonrenal
 
     # Central volume: no covariate retained for meropenem.
     vc <- exp(lvc + etalvc)

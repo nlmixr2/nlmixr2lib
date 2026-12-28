@@ -87,10 +87,6 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*1 (wild-type) allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = paste(
-        "CYP2C9*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype;",
-        "relative CYP2C9 activity 1 and total CL 3.12 L/h."
-      ),
       notes = paste(
         "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per",
         "subject. Huth 2019 simulates the six clinically relevant CYP2C9",
@@ -100,7 +96,8 @@ Huth_2019_siponimod <- function() {
         "paper reports no CYP2C9 alleles beyond *1, *2 and *3, so the",
         "*5 / *6 / *8 count columns registered for the warfarin models",
         "are not carried here.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: CYP2C9*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype; relative CYP2C9 activity 1 and total CL 3.12 L/h."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -108,12 +105,12 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*2 (rs1799853) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *2 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
         "Huth 2019 Introduction: subjects with the *1/*2 genotype behave",
         "as extensive metabolizers and *2/*2 as intermediate",
         "metabolizers. Enters only through the diplotype indicators.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *2 allele); the *1/*1 diplotype is the model reference."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -121,7 +118,6 @@ Huth_2019_siponimod <- function() {
       description = "CYP2C9*3 (rs1057910) reduced-function allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "0 (no *3 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
         "Huth 2019 Introduction: *1/*3 behaves as an intermediate",
         "metabolizer and *2/*3 and *3/*3 as poor metabolizers. The",
@@ -129,7 +125,8 @@ Huth_2019_siponimod <- function() {
         "clearance arm, which is why CYP3A4 becomes the dominant",
         "elimination route in that subpopulation and why siponimod is",
         "contraindicated there.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: 0 (no *3 allele); the *1/*1 diplotype is the model reference."
       ),
       source_name = "CYP2C9 genotype"
     ),
@@ -411,7 +408,7 @@ Huth_2019_siponimod <- function() {
     # Huth 2019 Table 5 section 4. Genotype-invariant by construction:
     # CYP2C9 genotype does not alter CYP3A4 activity, and it is exactly
     # this invariance that converts the paper's per-genotype fm pairs into
-    # per-genotype total clearances (see the e_cyp2c9_* block).
+    # per-genotype total clearances (see the cov_cyp2c9_* block).
     # model() forms the residual arm as lcl minus these two, i.e.
     # 3.12 * 0.021 = 0.0655 L/h, matching the CYP2B6 + CYP2C8 + CYP2C19
     # fractions of 0.004 + 0.017 + 0.001 = 0.022 printed in the same
@@ -456,15 +453,15 @@ Huth_2019_siponimod <- function() {
     # (ii) the resulting CL_g reproduce the six Table 2 predicted AUCinf
     #     ratios to within 5 pct and the six predicted terminal
     #     half-lives to within 6 pct, over a fivefold exposure range.
-    e_cyp2c9_12_cl <- fixed(log(0.907868))
+    cov_cyp2c9_12_cl <- fixed(log(0.907868))
     label("log relative CYP2C9 clearance activity, CYP2C9*1/*2 versus *1/*1 (unitless)")
-    e_cyp2c9_13_cl <- fixed(log(0.514622))
+    cov_cyp2c9_13_cl <- fixed(log(0.514622))
     label("log relative CYP2C9 clearance activity, CYP2C9*1/*3 versus *1/*1 (unitless)")
-    e_cyp2c9_22_cl <- fixed(log(0.648275))
+    cov_cyp2c9_22_cl <- fixed(log(0.648275))
     label("log relative CYP2C9 clearance activity, CYP2C9*2/*2 versus *1/*1 (unitless)")
-    e_cyp2c9_23_cl <- fixed(log(0.390801))
+    cov_cyp2c9_23_cl <- fixed(log(0.390801))
     label("log relative CYP2C9 clearance activity, CYP2C9*2/*3 versus *1/*1 (unitless)")
-    e_cyp2c9_33_cl <- fixed(log(0.021014))
+    cov_cyp2c9_33_cl <- fixed(log(0.021014))
     label("log relative CYP2C9 clearance activity, CYP2C9*3/*3 versus *1/*1 (unitless)")
 
     # -- Perpetrator relative CYP3A4 activity -----------------------------
@@ -478,19 +475,19 @@ Huth_2019_siponimod <- function() {
     #     < erythromycin 0.312 (moderate) < fluconazole 0.339 (moderate)
     #     < fluvoxamine 0.909 (weak) < 1
     #     < efavirenz 2.870 (moderate inducer) < rifampicin 4.679 (strong).
-    e_conmed_itraconazole_cyp3a4 <- fixed(log(0.208949))
+    cov_conmed_itraconazole_cyp3a4 <- fixed(log(0.208949))
     label("log relative CYP3A4 activity with itraconazole (unitless)")
-    e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.084353))
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(log(0.084353))
     label("log relative CYP3A4 activity with ketoconazole (unitless)")
-    e_conmed_erythromycin_cyp3a4 <- fixed(log(0.312156))
+    cov_conmed_erythromycin_cyp3a4 <- fixed(log(0.312156))
     label("log relative CYP3A4 activity with erythromycin (unitless)")
-    e_conmed_fluconazole_cyp3a4 <- fixed(log(0.339165))
+    cov_conmed_fluconazole_cyp3a4 <- fixed(log(0.339165))
     label("log relative CYP3A4 activity with fluconazole (unitless)")
-    e_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.908523))
+    cov_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.908523))
     label("log relative CYP3A4 activity with fluvoxamine (unitless)")
-    e_conmed_rifampicin_cyp3a4 <- fixed(log(4.679147))
+    cov_conmed_rifampicin_cyp3a4 <- fixed(log(4.679147))
     label("log relative CYP3A4 activity with rifampicin (unitless)")
-    e_conmed_efv_cyp3a4 <- fixed(log(2.870164))
+    cov_conmed_efv_cyp3a4 <- fixed(log(2.870164))
     label("log relative CYP3A4 activity with efavirenz (unitless)")
 
     # -- Perpetrator relative CYP2C9 activity -----------------------------
@@ -501,11 +498,11 @@ Huth_2019_siponimod <- function() {
     # the efavirenz model was built as a pure CYP3A4 inducer. Holding
     # those four at 1 costs nothing: the worst AUC-ratio residual over all
     # 42 cells is 4.9 pct either way.
-    e_conmed_fluconazole_cyp2c9 <- fixed(log(0.509023))
+    cov_conmed_fluconazole_cyp2c9 <- fixed(log(0.509023))
     label("log relative CYP2C9 activity with fluconazole (unitless)")
-    e_conmed_fluvoxamine_cyp2c9 <- fixed(log(0.665362))
+    cov_conmed_fluvoxamine_cyp2c9 <- fixed(log(0.665362))
     label("log relative CYP2C9 activity with fluvoxamine (unitless)")
-    e_conmed_rifampicin_cyp2c9 <- fixed(log(2.181306))
+    cov_conmed_rifampicin_cyp2c9 <- fixed(log(2.181306))
     label("log relative CYP2C9 activity with rifampicin (unitless)")
 
     propSd <- fixed(0)
@@ -534,11 +531,11 @@ Huth_2019_siponimod <- function() {
     is_cyp2c9_33 <- (CYP2C9_S3_COUNT == 2)
 
     a2c9_geno <- exp(
-      e_cyp2c9_12_cl * is_cyp2c9_12 +
-        e_cyp2c9_13_cl * is_cyp2c9_13 +
-        e_cyp2c9_22_cl * is_cyp2c9_22 +
-        e_cyp2c9_23_cl * is_cyp2c9_23 +
-        e_cyp2c9_33_cl * is_cyp2c9_33
+      cov_cyp2c9_12_cl * is_cyp2c9_12 +
+        cov_cyp2c9_13_cl * is_cyp2c9_13 +
+        cov_cyp2c9_22_cl * is_cyp2c9_22 +
+        cov_cyp2c9_23_cl * is_cyp2c9_23 +
+        cov_cyp2c9_33_cl * is_cyp2c9_33
     )
 
     # ------------------------------------------------------------------
@@ -548,18 +545,18 @@ Huth_2019_siponimod <- function() {
     # scale so the flags are multiplicative on activity.
     # ------------------------------------------------------------------
     a3a4 <- exp(
-      e_conmed_itraconazole_cyp3a4 * CONMED_ITRACONAZOLE +
-        e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_fluvoxamine_cyp3a4 * CONMED_FLUVOXAMINE +
-        e_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
-        e_conmed_efv_cyp3a4 * CONMED_EFV
+      cov_conmed_itraconazole_cyp3a4 * CONMED_ITRACONAZOLE +
+        cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_fluvoxamine_cyp3a4 * CONMED_FLUVOXAMINE +
+        cov_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV
     )
     a2c9 <- exp(
-      e_conmed_fluconazole_cyp2c9 * CONMED_FLUCONAZOLE +
-        e_conmed_fluvoxamine_cyp2c9 * CONMED_FLUVOXAMINE +
-        e_conmed_rifampicin_cyp2c9 * CONMED_RIFAMPICIN
+      cov_conmed_fluconazole_cyp2c9 * CONMED_FLUCONAZOLE +
+        cov_conmed_fluvoxamine_cyp2c9 * CONMED_FLUVOXAMINE +
+        cov_conmed_rifampicin_cyp2c9 * CONMED_RIFAMPICIN
     )
 
     # ------------------------------------------------------------------

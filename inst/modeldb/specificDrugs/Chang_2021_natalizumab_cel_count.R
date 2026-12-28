@@ -74,12 +74,12 @@ Chang_2021_natalizumab_cel_count <- function() {
     # saturation and about 0.9 at 10%, matching exp(1.22 - 0.13 * x).
     lcel_ro0 <- 1.22
     label("Log of the mean number of Gd+ lesions at zero alpha-4 integrin saturation (lesions)")
-    e_ro_cel_count <- -0.13
+    cov_ro_cel_count <- -0.13
     label("Change in the log mean Gd+ lesion count per percentage point of trough alpha-4 integrin saturation (1/%)")
   })
 
   model({
-    lambda <- exp(lcel_ro0 + e_ro_cel_count * ROTROUGH)
+    lambda <- exp(lcel_ro0 + cov_ro_cel_count * ROTROUGH)
     cel_count <- lambda
 
     # Marginal mean number of Gd+ lesions at a visit. Negative binomial in

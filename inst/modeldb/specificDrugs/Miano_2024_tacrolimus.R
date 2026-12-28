@@ -266,18 +266,18 @@ Miano_2024_tacrolimus <- function() {
     # the same paragraph -- except that POD is printed WITHOUT a median
     # divisor; see covariateData$POD$notes for the internal check confirming
     # that the un-normalised form is the intended one.
-    e_pod_cl                  <- 0.67  ; label("Power exponent on postoperative day for CL/F (unitless)")                                # Miano 2024 Table 2 "Postoperative day" = 0.67 (95% CI 0.58-0.76)
-    e_hct_cl                  <- -1.45 ; label("Power exponent on (HCT / 33 %) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Hematocrit, %" = -1.45 (95% CI -1.84 to -1.06)
-    e_tx_lung_bilat_cl_pod13  <- 0.48  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 1-3 (unitless)")  # Miano 2024 Table 2 "Transplant type / Days 1-3" = 0.48 (95% CI 0.35-0.61)
-    e_tx_lung_bilat_cl_pod414 <- 0.82  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 4-14 (unitless)") # Miano 2024 Table 2 "Transplant type / Days 4-14" = 0.82 (95% CI 0.70-0.94)
-    e_cyp3a5_expr_cl          <- 1.78  ; label("CYP3A5 intermediate/extensive metabolizer multiplicative factor on CL/F (unitless)")                # Miano 2024 Table 2 "CYP3A5 genotype" = 1.78 (95% CI 1.44-2.12)
-    e_conmed_voriconazole_cl  <- 0.39  ; label("Concomitant voriconazole multiplicative factor on CL/F (unitless)")                                 # Miano 2024 Table 2 "Voriconazole exposure" = 0.39 (95% CI 0.32-0.47)
-    e_conmed_amio_cl          <- 0.77  ; label("Concomitant amiodarone multiplicative factor on CL/F (unitless)")                                   # Miano 2024 Table 2 "Amiodarone exposure" = 0.77 (95% CI 0.69-0.85)
-    e_wt_cl                   <- 0.40  ; label("Power exponent on (WT / 75 kg) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Covariates on CL / Weight, kg" = 0.40 (95% CI 0.11-0.69) -- estimated, not fixed at 0.75
+    cov_pod_cl                  <- 0.67  ; label("Power exponent on postoperative day for CL/F (unitless)")                                # Miano 2024 Table 2 "Postoperative day" = 0.67 (95% CI 0.58-0.76)
+    cov_hct_cl                  <- -1.45 ; label("Power exponent on (HCT / 33 %) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Hematocrit, %" = -1.45 (95% CI -1.84 to -1.06)
+    cov_tx_lung_bilat_cl_pod13  <- 0.48  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 1-3 (unitless)")  # Miano 2024 Table 2 "Transplant type / Days 1-3" = 0.48 (95% CI 0.35-0.61)
+    cov_tx_lung_bilat_cl_pod414 <- 0.82  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 4-14 (unitless)") # Miano 2024 Table 2 "Transplant type / Days 4-14" = 0.82 (95% CI 0.70-0.94)
+    cov_cyp3a5_expr_cl          <- 1.78  ; label("CYP3A5 intermediate/extensive metabolizer multiplicative factor on CL/F (unitless)")                # Miano 2024 Table 2 "CYP3A5 genotype" = 1.78 (95% CI 1.44-2.12)
+    cov_conmed_voriconazole_cl  <- 0.39  ; label("Concomitant voriconazole multiplicative factor on CL/F (unitless)")                                 # Miano 2024 Table 2 "Voriconazole exposure" = 0.39 (95% CI 0.32-0.47)
+    cov_conmed_amio_cl          <- 0.77  ; label("Concomitant amiodarone multiplicative factor on CL/F (unitless)")                                   # Miano 2024 Table 2 "Amiodarone exposure" = 0.77 (95% CI 0.69-0.85)
+    cov_wt_cl                   <- 0.40  ; label("Power exponent on (WT / 75 kg) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Covariates on CL / Weight, kg" = 0.40 (95% CI 0.11-0.69) -- estimated, not fixed at 0.75
 
     # Covariate effect on Vd/F -- Miano 2024 Results display equation:
     #   Vd (L) = 642 * (WT/75)^0.79
-    e_wt_vc                   <- 0.79  ; label("Power exponent on (WT / 75 kg) for Vd/F (unitless)")                                     # Miano 2024 Table 2 "Covariates on Vd / Weight, kg" = 0.79 (95% CI 0.41-1.18) -- estimated, not fixed at 1.0
+    cov_wt_vc                   <- 0.79  ; label("Power exponent on (WT / 75 kg) for Vd/F (unitless)")                                     # Miano 2024 Table 2 "Covariates on Vd / Weight, kg" = 0.79 (95% CI 0.41-1.18) -- estimated, not fixed at 1.0
 
     # Inter-individual variability -- Miano 2024 Table 2 "Interindividual
     # variability" rows, final-model column, taken as NONMEM OMEGA VARIANCES on
@@ -326,9 +326,9 @@ Miano_2024_tacrolimus <- function() {
     # "days 0-3 and 4-14"; either wording places the breakpoint between day 3
     # and day 4, which is where the authors' prior work found an inflection in
     # the tacrolimus concentration:dose ratio.
-    txLungBilatEffect <- e_tx_lung_bilat_cl_pod414
+    txLungBilatEffect <- cov_tx_lung_bilat_cl_pod414
     if (POD < 4) {
-      txLungBilatEffect <- e_tx_lung_bilat_cl_pod13
+      txLungBilatEffect <- cov_tx_lung_bilat_cl_pod13
     }
 
     # 2. Individual PK parameters.
@@ -336,14 +336,14 @@ Miano_2024_tacrolimus <- function() {
     # POD enters as an un-normalised power term, reproducing the Results display
     # equation verbatim. It is singular at POD = 0; see covariateData$POD$notes.
     cl <- exp(lcl + etalcl) *
-      POD^e_pod_cl *
-      (HCT / 33)^e_hct_cl *
+      POD^cov_pod_cl *
+      (HCT / 33)^cov_hct_cl *
       txLungBilatEffect^TX_LUNG_BILAT *
-      e_cyp3a5_expr_cl^CYP3A5_EXPR *
-      e_conmed_voriconazole_cl^CONMED_VORICONAZOLE *
-      e_conmed_amio_cl^CONMED_AMIO *
-      (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+      cov_cyp3a5_expr_cl^CYP3A5_EXPR *
+      cov_conmed_voriconazole_cl^CONMED_VORICONAZOLE *
+      cov_conmed_amio_cl^CONMED_AMIO *
+      (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     ka <- exp(lka)
 
     # 3. Micro-constants.

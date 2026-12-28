@@ -126,7 +126,7 @@ Yamada_2025_oxaliplatin <- function() {
     # 1 + (-0.123) = 0.877, i.e. the 12.3% decrease reported in the
     # Abstract and Discussion.
     # ------------------------------------------------------------------
-    e_zolbetuximab_vc_vp_vp2 <- -0.123; label("Fractional effect of concomitant zolbetuximab on V1, V2 and V3 (unitless)")  # Supp Table 2, V1-V3 column: -0.123 (RSE 32.0%)
+    cov_zolbetuximab_vc_vp_vp2 <- -0.123; label("Fractional effect of concomitant zolbetuximab on V1, V2 and V3 (unitless)")  # Supp Table 2, V1-V3 column: -0.123 (RSE 32.0%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Supplementary Table 2 'IIV
@@ -166,7 +166,7 @@ Yamada_2025_oxaliplatin <- function() {
     # 1. Zolbetuximab effect on the distribution volumes. A single
     #    fractional coefficient is shared by V1, V2 and V3 (Supp Table 2
     #    'V1-V3' row), so it is computed once here.
-    zolb_v <- 1 + e_zolbetuximab_vc_vp_vp2 * CONMED_ZOLBETUXIMAB
+    zolb_v <- 1 + cov_zolbetuximab_vc_vp_vp2 * CONMED_ZOLBETUXIMAB
 
     # 2. Individual parameters. etalvc is the paper's single common
     #    IIV term on V1-V3 and so appears on all three volumes.

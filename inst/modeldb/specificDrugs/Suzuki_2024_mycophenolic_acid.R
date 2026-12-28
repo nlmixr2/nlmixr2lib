@@ -171,7 +171,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # in Appendix S1. Clearances and volumes are APPARENT (per unit
     # bioavailability) and are reported at the standard TBW of 70 kg.
     # =========================================================================
-    lcl_nonren <- log(7.56)
+    lcl_nonrenal <- log(7.56)
     label("Apparent non-renal clearance CL_nonrenal/F at TBW = 70 kg (L/h)")
     # Suzuki 2024 Table 2: 7.56 L/h (%RSE 25.4; bootstrap 95% CI 5.36-13.53).
     # Appendix S1 $THETA '(0,7.56,) ; POP_CLNR L/h, Non-renal clearance'.
@@ -203,7 +203,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # -------------------------------------------------------------------------
     # Absorption: sequential zero-order (over D1, after a lag) then first-order.
     # -------------------------------------------------------------------------
-    ltabs <- log(0.0453)
+    lthalf_abs <- log(0.0453)
     label("Absorption half-life TABS; ka = ln(2)/TABS (h)")
     # Suzuki 2024 Table 2: 0.0453 h (%RSE 67.6; bootstrap 95% CI 0.0102-0.1285).
     # Appendix S1 $THETA '(0,0.0453,) ; POP_TABS h, Absorption half-life' and
@@ -234,20 +234,20 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # -------------------------------------------------------------------------
     # Covariate effects.
     # -------------------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of (WT/70) on CL/F and Q/F (unitless)")
     # Suzuki 2024 Methods 'Covariate model': "the allometric exponent (PWR) of
     # F_SIZE was fixed at 0.75 for CL/F (and Q/F)". Appendix S1
     # 'FSIZCL=(NFMCL/NFMCLSTD)**(3/4)'; Equation 8 prints the exponent 3/4 on
     # both CL/F and Q/F.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of (WT/70) on VC/F and VP/F (unitless)")
     # Suzuki 2024 Methods 'Covariate model': "... and at 1 for VC/F (and
     # VP/F)". Appendix S1 'FSIZV=(NFMV/NFMVSTD)**1'; Equation 8 prints VC/F and
     # VP/F scaled by (TBW/TBWstd) to the first power.
 
-    e_pod_fdepot <- 0.956
+    cov_pod_fdepot <- 0.956
     label("K_PTD, exponential coefficient of (POD/84) on relative bioavailability (unitless)")
     # Suzuki 2024 Table 2 'Effect of posttransplantation day on relative
     # bioavailability' = 0.956 (%RSE 26.8; bootstrap 95% CI 0.529-1.773).
@@ -286,7 +286,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Appendix S1 '$OMEGA BLOCK(1) 0.337 ; PPV_V2'. Table 2 'Apparent central
     # volume of distribution 58.1 CV%' = 100 * sqrt(0.337).
 
-    etaltabs ~ 0.534
+    etalthalf_abs ~ 0.534
     # Appendix S1 '$OMEGA BLOCK(1) 0.534 ; PPV_TABS'. Table 2 'Absorption
     # half-life 73.1 CV%' = 100 * sqrt(0.534).
 
@@ -344,14 +344,14 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Appendix S1 gate 'IF (PTD.GE.0) THEN FPTD=EXP(KPTD*PTD/84) ELSE FPTD=1':
     # for a pre-transplant record (POD < 0) the exponent is forced to 0 and
     # F_PTD becomes 1, and at POD = 0 the exponent is 0 either way.
-    f_ptd <- exp(e_pod_fdepot * POD * (POD > 0) / 84)
+    f_ptd <- exp(cov_pod_fdepot * POD * (POD > 0) / 84)
 
     # Allometric size factors. Suzuki 2024 Equation 1 with the NFM descriptor
     # of Equations 2-3; because Ffat is fixed at 1 for both clearance and
     # volume, NFM = TBW and NFM_std = 70 kg exactly, which is why Equation 8
     # is written directly in terms of TBW/TBW_std.
-    fsize_cl <- (WT / 70)^e_wt_cl_q
-    fsize_v  <- (WT / 70)^e_wt_vc_vp
+    fsize_cl <- (WT / 70)^cov_wt_cl_q
+    fsize_v  <- (WT / 70)^cov_wt_vc_vp
 
     # -----------------------------------------------------------------------
     # 2. Individual PK parameters.
@@ -360,9 +360,9 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Equation 5: CL_total/F = CL_nonrenal/F + CL_renal/F * RF. The single
     # composite eta and the size factor are applied to the SUM, per
     # Appendix S1 $PK.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal)
-    cl <- (cl_nonren + cl_renal * rf) * fsize_cl * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal * rf) * fsize_cl * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * fsize_v
     q  <- exp(lq)  * fsize_cl
@@ -370,7 +370,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
 
     # Absorption. ka is derived from the absorption half-life, which is where
     # the paper places the BSV (Appendix S1 'KA=LOG(2)/TABS').
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(lthalf_abs + etalthalf_abs)
     ka   <- log(2) / tabs
     tlag <- exp(ltlag + etaltlag)
     d1   <- exp(ld1 + etald1)

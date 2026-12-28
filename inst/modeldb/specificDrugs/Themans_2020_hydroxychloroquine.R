@@ -55,7 +55,7 @@ Themans_2020_hydroxychloroquine <- function() {
     lcl <- log(15.7); label("Apparent clearance at 80 kg (L/h)") # Table 2: CL = 15.7 L/h
     lvc <- log(860.8); label("Apparent volume of distribution (L)") # Table 2: V = 860.8 L
     lfdepot <- fixed(log(0.746)); label("Oral bioavailability; from Carmichael 2003 (fraction)") # Table 2: F = 0.746 (fixed)
-    e_wt_cl <- 1.38; label("Power exponent of body weight on clearance (unitless)") # Table 2: WT effect on CL = 1.38
+    cov_wt_cl <- 1.38; label("Power exponent of body weight on clearance (unitless)") # Table 2: WT effect on CL = 1.38
 
     etalcl ~ 0.15 # Table 2: IIV on CL (omega^2) = 0.15
     etalvc ~ 0.27 # Table 2: IIV on V (omega^2) = 0.27
@@ -65,7 +65,7 @@ Themans_2020_hydroxychloroquine <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

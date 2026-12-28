@@ -74,9 +74,9 @@ Castelli_2022_dextroamphetamine <- function() {
     #   Ka_i   = 0.070 * (WT/70)^-0.29
     # This is the most common interpretation of a "weight effect estimate"
     # in a full-covariate popPK model; see vignette Errata.
-    e_wt_cl <-  0.47  ; label("Body-weight power exponent on CL/F; WT/70 kg (unitless)") # Castelli 2022 Table 1 weight effect on CL/F = 0.47 (95% CI 0.36, 0.58)
-    e_wt_vc <-  0.53  ; label("Body-weight power exponent on V/F; WT/70 kg (unitless)")  # Castelli 2022 Table 1 weight effect on V/F = 0.53 (95% CI 0.31, 0.75)
-    e_wt_ka <- -0.29  ; label("Body-weight power exponent on Ka; WT/70 kg (unitless)")    # Castelli 2022 Table 1 weight effect on Ka = -0.29 (95% CI -0.43, -0.15)
+    cov_wt_cl <-  0.47  ; label("Body-weight power exponent on CL/F; WT/70 kg (unitless)") # Castelli 2022 Table 1 weight effect on CL/F = 0.47 (95% CI 0.36, 0.58)
+    cov_wt_vc <-  0.53  ; label("Body-weight power exponent on V/F; WT/70 kg (unitless)")  # Castelli 2022 Table 1 weight effect on V/F = 0.53 (95% CI 0.31, 0.75)
+    cov_wt_ka <- -0.29  ; label("Body-weight power exponent on Ka; WT/70 kg (unitless)")    # Castelli 2022 Table 1 weight effect on Ka = -0.29 (95% CI -0.43, -0.15)
 
     # Inter-individual variability -- Castelli 2022 Table 1 reports IIV as
     # CV%. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -105,9 +105,9 @@ Castelli_2022_dextroamphetamine <- function() {
     # V/F, and Ka. Reference subject: 70 kg adult (see Errata for the
     # rationale behind 70 kg). D1 carries IIV but no weight effect per
     # Castelli 2022 Table 1.
-    cl <- exp(lcl + etalcl) * (WT / 70) ^ e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc
-    ka <- exp(lka + etalka) * (WT / 70) ^ e_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc
+    ka <- exp(lka + etalka) * (WT / 70) ^ cov_wt_ka
     d1 <- exp(ld1 + etald1)
 
     kel <- cl / vc

@@ -7,6 +7,8 @@ Hazendonk_2016_factor_viii <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("theta_bdp")
+
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = FALSE)
@@ -90,15 +92,15 @@ Hazendonk_2016_factor_viii <- function() {
 
     # Covariate coefficients (estimated). Values encode the paper's Table 5
     # equation form; see model() for how they combine with the covariates.
-    e_age_cl   <- -0.17;  label("Power exponent of (AGE / 40) on CL (unitless)")                              # Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%)
-    e_age_vc   <- -0.09;  label("Power exponent of (AGE / 40) on V1 (unitless)")                              # Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%)
-    e_blood_cl <-  0.26;  label("Fractional effect of blood group O on CL; 1 + f * BLOOD_GROUP_O (unitless)") # Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%)
-    e_surg_cl  <- -0.07;  label("Fractional effect of major surgery on CL; 1 + f * SURG_SEV_MAJOR (unitless)") # Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%)
+    cov_age_cl   <- -0.17;  label("Power exponent of (AGE / 40) on CL (unitless)")                              # Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%)
+    cov_age_vc   <- -0.09;  label("Power exponent of (AGE / 40) on V1 (unitless)")                              # Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%)
+    cov_blood_cl <-  0.26;  label("Fractional effect of blood group O on CL; 1 + f * BLOOD_GROUP_O (unitless)") # Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%)
+    cov_surg_cl  <- -0.07;  label("Fractional effect of major surgery on CL; 1 + f * SURG_SEV_MAJOR (unitless)") # Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%)
 
     # Fixed allometric exponents (paper explicitly fixed these at theory-based
     # values; Hazendonk 2016 Structural model development and Table 3 footnote).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 68) on CL and Q (unitless)")  # Hazendonk 2016 Structural model development: "power exponents fixed at 0.75 for clearances"
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of (WT / 68) on V1 and V2 (unitless)") # Hazendonk 2016 Structural model development: "power exponents fixed at ... 1.0 for volumes of distribution"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 68) on CL and Q (unitless)")  # Hazendonk 2016 Structural model development: "power exponents fixed at 0.75 for clearances"
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of (WT / 68) on V1 and V2 (unitless)") # Hazendonk 2016 Structural model development: "power exponents fixed at ... 1.0 for volumes of distribution"
 
     # Inter-individual variability (exponential): omega^2 = CV^2 following the
     # convention of related FVIII popPK models (Chelle 2019, Nestorov 2014).
@@ -120,20 +122,20 @@ Hazendonk_2016_factor_viii <- function() {
     # The two categorical multipliers 1.26^b and 0.93^s are equivalent to
     # (1 + 0.26 * b) and (1 + (-0.07) * s) for binary indicators; the linear
     # form is used here for parameter identifiability and interpretability.
-    age_eff_cl   <- (AGE / 40) ^ e_age_cl
-    age_eff_vc   <- (AGE / 40) ^ e_age_vc
-    blood_eff_cl <- 1 + e_blood_cl * BLOOD_GROUP_O
-    surg_eff_cl  <- 1 + e_surg_cl  * SURG_SEV_MAJOR
+    age_eff_cl   <- (AGE / 40) ^ cov_age_cl
+    age_eff_vc   <- (AGE / 40) ^ cov_age_vc
+    blood_eff_cl <- 1 + cov_blood_cl * BLOOD_GROUP_O
+    surg_eff_cl  <- 1 + cov_surg_cl  * SURG_SEV_MAJOR
 
     # Allometric scaling on body weight (reference 68 kg).
     ws <- WT / 68
 
     # Individual PK parameters (Hazendonk 2016 Table 5). CL, Q scale with WT^0.75;
     # V1, V2 scale with WT^1.0. Only CL and V1 carry IIV etas.
-    cl <- exp(lcl + etalcl) * ws ^ e_wt_cl * age_eff_cl * blood_eff_cl * surg_eff_cl
-    vc <- exp(lvc + etalvc) * ws ^ e_wt_vc * age_eff_vc
-    q  <- exp(lq)           * ws ^ e_wt_cl
-    vp <- exp(lvp)          * ws ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * ws ^ cov_wt_cl * age_eff_cl * blood_eff_cl * surg_eff_cl
+    vc <- exp(lvc + etalvc) * ws ^ cov_wt_vc * age_eff_vc
+    q  <- exp(lq)           * ws ^ cov_wt_cl
+    vp <- exp(lvp)          * ws ^ cov_wt_vc
 
     # Micro-constants for the explicit two-compartment ODEs.
     kel <- cl / vc

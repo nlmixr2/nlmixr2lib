@@ -57,9 +57,9 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `lq` | 0.10 L/h | Table 2 |
 | `lvp` | 16.81 L | Table 2 |
 | `lka` (formation rate Kf) | 0.41 1/h | Table 2 |
-| `e_wt_cl_q` | 1.24 | Table 2 |
-| `e_wt_vc_vp` | 1 (not estimated) | Methods; Data S3 `LSV` |
-| `e_t_cpb_cl` | -0.47 | Table 2; footnote equation |
+| `cov_wt_cl_q` | 1.24 | Table 2 |
+| `cov_wt_vc_vp` | 1 (not estimated) | Methods; Data S3 `LSV` |
+| `cov_t_cpb_cl` | -0.47 | Table 2; footnote equation |
 | `etalcl`, `etalvc`, `etalq` | 47.2, 26.4, 32.6 %CV | Table 2 |
 | `propSd` | 42.8% | Table 2 |
 | IL-6 `limax` | 1 (fixed) | Table 3 |
@@ -70,18 +70,18 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | IL-6 `lcpbe` | 48.6 | Table 3 |
 | IL-6 `pct_cpb_noint` (PER) | 21.4% | Table 3 |
 | IL-6 `lthalf_cpb` (CPBH) | 9.08 h | Table 3 |
-| IL-6 `e_rachs1_cpbe` | 2.59 | Table 3; Results |
+| IL-6 `cov_rachs1_cpbe` | 2.59 | Table 3; Results |
 | IL-6 `etalrbase`, `etalcpbe` | 100.5, 83.6 %CV | Table 3 |
-| IL-6 `propSd_il6` | 54.1% | Table 3 |
+| IL-6 `expSd_il6` | 54.1% | Table 3 |
 | IL-10 `lsmax` | 2.28 | Table 4 |
 | IL-10 `lsc50` | 58.2 ng/mL | Table 4 |
 | IL-10 `lrbase` | 1.52 pg/mL | Table 4 |
 | IL-10 `lkout` | 0.542 1/h | Table 4 |
 | IL-10 `lhill` | 3.58 | Table 4 |
 | IL-10 `lcpbe` | 45.7 | Table 4 |
-| IL-10 `e_page_cpbe` | 14.8 | Table 4; Results |
+| IL-10 `cov_page_cpbe` | 14.8 | Table 4; Results |
 | IL-10 `etalsmax`, `etalrbase`, `etalcpbe` | 110, 64.7, 88.1 %CV | Table 4 |
-| IL-10 `propSd_il10` | 53.8% | Table 4 |
+| IL-10 `expSd_il10` | 53.8% | Table 4 |
 | PK ODEs (depot -> central <-> peripheral1) | n/a | Methods; Data S3 (`ADVAN4 TRANS4`, `KA` = Kf) |
 | CL covariate model | n/a | Table 2 footnote; Data S3 `TVCL` |
 | IL-6 ODE (partial interaction) | n/a | Eqs. 3-5; Data S2 `$DES` |
@@ -164,6 +164,12 @@ typical_auc <- function(mod, endpoint, extra) {
     )
     for (nm in names(extra)) ev[[nm]] <- extra[[nm]]
     s <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+    # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+    # output (a non-integer power of a negative value) does not; check every
+    # simulated column used below.
+    stopifnot(
+      all(is.finite(s[[endpoint]]))
+    )
     data.frame(regimen = regimens$regimen[i], auc = auc_from_cpb(s$time, s[[endpoint]]))
   })
   dplyr::bind_rows(res)
@@ -279,7 +285,12 @@ sim6 <- as.data.frame(rxode2::rxSolve(typ6, ev6,
 sim10 <- as.data.frame(rxode2::rxSolve(typ10, ev10,
   keep = c("base_id", "regimen", "PAGE", "WT"), returnType = "data.frame"
 ))
-stopifnot(!anyNA(sim6$il6), !anyNA(sim10$il10))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim6$il6)),
+  all(is.finite(sim6$cl)),
+  all(is.finite(sim10$il10))
+)
 ```
 
 # Replicate published figures
@@ -483,10 +494,14 @@ ev_pk$treatment <- "30 mg/kg x 1"
 sim_pk <- as.data.frame(rxode2::rxSolve(typ6, ev_pk,
   returnType = "data.frame", rtol = 1e-10, atol = 1e-12
 ))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_pk$Cc))
+)
 sim_pk$treatment <- "30 mg/kg x 1"
 sim_pk$id <- 1L # a single-subject solve returns no id column
 
-stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
 conc_pk <- sim_pk |>
   dplyr::mutate(time = time - t_cpb_start, conc = Cc / 1000) |>
   dplyr::filter(time >= 0) |>
@@ -572,9 +587,12 @@ stopifnot(all(abs(cl_kg$sim_median / cl_kg$published - 1) < 0.25))
   The library convention omega^2 = log(1 + CV^2) is used. For the large IL-6
   and IL-10 PD variabilities (83.6-110 %CV) the alternative reading
   omega^2 = CV^2 would give wider distributions.
-- **Residual error.** NONMEM `Y = EFF*EXP(ERR(1))` under FOCE-I is
-  linearised to a proportional error, and the paper reports it as
-  "Proportional error, %". It is encoded as `prop()` with SD = %/100.
+- **Residual error.** The IL-6 and IL-10 control streams write
+  `Y = EFF*EXP(ERR(1))`, which the paper reports as "Proportional error, %".
+  It is encoded as log-normal (`lnorm`) with SD = %/100, which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
+  The methylprednisolone concentration error `IPRED + IPRED*ERR(1)` is
+  proportional.
 - **PD driver units.** The streams use `A(2)/V2` (mg/L) inside `$DES`, while
   the paper reports IC50 and SC50 in ng/mL. The model uses the ng/mL `Cc`,
   and the typical-value check above shows this is the only reading that

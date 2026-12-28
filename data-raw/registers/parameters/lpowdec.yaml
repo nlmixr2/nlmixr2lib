@@ -1,0 +1,32 @@
+names:
+- lpowdec
+- powdec
+type: paper-named-param
+role: Slope `n` of a close-to-linear intercept-and-slope exposure-response model with
+  a declining exponent on the driving concentration, `R = Base + Slope * Cc^(1 - powdec
+  * Cc)`. Units are reciprocal concentration (1/(ng/mL) in the founding example),
+  so `powdec * Cc` is dimensionless and the exponent `1 - powdec * Cc` starts at 1
+  at zero concentration and declines as concentration rises, bending the otherwise-linear
+  response slightly sub-linear. `lpowdec` is its log, used in `ini()` when the source
+  reports an exponential typical value; the bare form `powdec` is used inside `model()`.
+  A covariate effect follows the usual two-token form `cov_<cov>_powdec`, and an exponential
+  interindividual variability is placed on the whole derived exponent `(1 - powdec
+  * Cc) * exp(etapow)` (declared via `paper_specific_etas = c("etapow")`) when the
+  source attributes the variability to the exponent rather than to `n` alone.
+source_aliases:
+- alias: 'n'
+  note: '`n` ("slope describing decline of exponent on Cp") -- Xu 2012 Table 3 and
+    Table 6, and the earlier DVT / AF rivaroxaban PK-PT models it builds on.'
+  from: bullet
+example_models: Xu_2012_rivaroxaban.R
+notes: 'Registered 2026-12-24 alongside the Xu 2012 rivaroxaban ACS extraction (operator
+  ruling on sidecar request-001). Distinct from `hill` (a sigmoid `Emax`/`EC50` exponent),
+  from `lpow_<x>` (a dimensionless constant power exponent), and from the time-course
+  curvature parameters: `powdec` modifies the exponent of the *concentration* that
+  drives the response, so a value near zero recovers the strictly linear `R = Base
+  + Slope * Cc` used by `Solms_2019_rivaroxaban.R` and `Ren_2026_rivaroxaban.R`. The
+  single bare token keeps the covariate effect `cov_crcl_powdec` a clean two-token covariate-effect
+  name.'
+gloss: canonical log-transformed slope describing a concentration-dependent decline
+  of the exponent on concentration
+section: Paper-named mechanistic parameters

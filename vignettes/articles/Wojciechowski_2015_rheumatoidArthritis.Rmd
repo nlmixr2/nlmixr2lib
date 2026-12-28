@@ -84,10 +84,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `base` | 0.472 logit-DAS28 (~5.7 natural-scale) | Wojciechowski 2015 Table 2 theta_1 = 0.472 (95% CI 0.392, 0.552) |
 | `ex1` | -1.28 logit-DAS28 | Table 2 theta_2 = -1.28 (95% CI -1.39, -1.17) |
 | `lex2` | log(0.111) /week | Table 2 theta_3 = 0.111 /week (95% CI 0.093, 0.129) |
-| `e_age_base` | 0.672 | Table 2 theta_4 = 0.672 (95% CI 0.406, 0.938) |
-| `e_conmed_steroid_base` | 0.737 | Table 2 theta_5 = 0.737 (95% CI 0.379, 1.095) |
-| `e_conmed_steroid_fu_ex1` | -0.237 | Table 2 theta_6 = -0.237 (95% CI -0.394, -0.079) |
-| `e_smoke_ex2` | -0.398 | Table 2 theta_7 = -0.398 (95% CI -0.651, -0.145) |
+| `cov_age_base` | 0.672 | Table 2 theta_4 = 0.672 (95% CI 0.406, 0.938) |
+| `cov_conmed_steroid_base` | 0.737 | Table 2 theta_5 = 0.737 (95% CI 0.379, 1.095) |
+| `cov_conmed_steroid_fu_ex1` | -0.237 | Table 2 theta_6 = -0.237 (95% CI -0.394, -0.079) |
+| `cov_smoke_ex2` | -0.398 | Table 2 theta_7 = -0.398 (95% CI -0.651, -0.145) |
 | `var(etabase)` | 0.2421 (sd 0.492) | Table 2 omega_1 SD = 0.492 (95% CI 0.348, 0.636) |
 | `var(etaex1)` | 0.5476 (sd 0.740) | Table 2 omega_2 SD = 0.740 (95% CI 0.536, 0.945) |
 | `var(etalex2)` | 0.5547 (CV 86.1%) | Table 2 omega_3 %CV = 86.1 (95% CI 42.1, 130); variance = log(0.861^2 + 1) |
@@ -436,7 +436,7 @@ All anchors agree to the precision the paper publishes.
 
 3. **Random-effect scales mix linear and log domains.** BASE and EX1 carry additive normal random effects on the parameter's natural (logit-domain) scale; EX2 carries log-normal IIV on its log scale. The 3x3 OMEGA BLOCK therefore mixes a linear-scale variance and a log-scale variance with cross-covariances between them. This is the source paper's convention and is preserved verbatim; downstream users should interpret `etalex2` as a log-scale random effect (with `var = log(CV^2 + 1)`) and `etabase` / `etaex1` as linear-scale additive random effects. The `paper_specific_etas <- c("etabase", "etaex1")` declaration accommodates the non-canonical eta naming.
 
-4. **CONMED_STEROID is route-restricted to intramuscular in the source paper, but recorded under the route-agnostic canonical name.** The paper's CSIM variable records ONLY intramuscular corticosteroid injections at clinic visits; oral or intra-articular corticosteroid administration does NOT set the column to 1. The existing `CONMED_STEROID` canonical's umbrella description ("systemic corticosteroid administration indicator") permits this route-restricted encoding as a subset; the per-model `covariateData[[CONMED_STEROID]]$notes` documents the route restriction and the source-paper column name (`CSIM`). Downstream users simulating from this model and treating CONMED_STEROID as a general acute-pulse indicator (not i.m.-specific) will preserve the right qualitative pattern but should know that the source paper's effect magnitude (`e_conmed_steroid_base = 0.737`) was estimated against an i.m.-only dataset.
+4. **CONMED_STEROID is route-restricted to intramuscular in the source paper, but recorded under the route-agnostic canonical name.** The paper's CSIM variable records ONLY intramuscular corticosteroid injections at clinic visits; oral or intra-articular corticosteroid administration does NOT set the column to 1. The existing `CONMED_STEROID` canonical's umbrella description ("systemic corticosteroid administration indicator") permits this route-restricted encoding as a subset; the per-model `covariateData[[CONMED_STEROID]]$notes` documents the route restriction and the source-paper column name (`CSIM`). Downstream users simulating from this model and treating CONMED_STEROID as a general acute-pulse indicator (not i.m.-specific) will preserve the right qualitative pattern but should know that the source paper's effect magnitude (`cov_conmed_steroid_base = 0.737`) was estimated against an i.m.-only dataset.
 
 5. **New canonical `CONMED_STEROID_FU` for the per-subject any-systemic-during-follow-up indicator.** The source paper's CSSYS variable is a per-subject time-fixed indicator equal to 1 if the patient received any systemic (i.m. or oral) corticosteroid at any time during the 60-week follow-up window, 0 otherwise. This concept did not have a canonical home in `inst/references/covariate-columns.md` (the existing `CONMED_STEROID` covers per-record acute pulses or per-subject baseline / chronic use; `PRICORT` covers strictly pre-study history). The new canonical `CONMED_STEROID_FU` was registered alongside this extraction (maintainer-approved 2026-06-19).
 

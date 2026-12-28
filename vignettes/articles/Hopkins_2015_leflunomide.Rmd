@@ -78,7 +78,7 @@ model), with bootstrap 95% CI and %RSE also captured.
 | `hran3` random-censoring hazard for 210 <= t < 314 days | 0.00068 | 0.00066, 0.00070 | 1.49 | Table 3, theta7 |
 | `hran4` random-censoring hazard for 314 <= t < 350 days | 0.00775 | 0.00762, 0.00788 | 0.87 | Table 3, theta8 |
 | `hran5` random-censoring hazard for t >= 350 days | 0.03440 | 0.03392, 0.03488 | 0.71 | Table 3, theta9 |
-| `e_cyp1a2_haz` CYP1A2 C-allele carrier hazard shift | 1.29 (unitless) | 1.24, 1.34 | 2.05 | Table 3, theta10 |
+| `cov_cyp1a2_haz` CYP1A2 C-allele carrier hazard shift | 1.29 (unitless) | 1.24, 1.34 | 2.05 | Table 3, theta10 |
 | lambda_CYP1A2 = 1 + theta10 (C-carrier hazard multiplier) | 2.29 (unitless) | 2.24, 2.34 | n/a | Discussion + Table 3 caption |
 | Time cut-offs h0(t): 50, 112, 204 days | n/a | n/a | n/a | Methods 'Structural model development'; Results 'Structural model' |
 | Time cut-offs h0ran(t): 147, 210, 314, 350 days | n/a | n/a | n/a | Methods 'Structural model development'; Results 'Structural model' |
@@ -369,9 +369,9 @@ are needed anywhere in the model body.
 * **Fixed CYP1A2 coefficient parameterisation.** The paper's
   reported "hazard multiplier for C-carriers" is 2.29 = 1 + theta10.
   This file stores the additive coefficient `theta10 = 1.29` as
-  `e_cyp1a2_haz` in `ini()` (matching the NONMEM parameterisation
+  `cov_cyp1a2_haz` in `ini()` (matching the NONMEM parameterisation
   in Table 3) and combines it inside `model()` as
-  `1 + e_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER`. The two
+  `1 + cov_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER`. The two
   representations are algebraically identical; the additive-shift
   form preserves the NONMEM `THETA(10)` value for one-to-one source
   traceability.

@@ -287,7 +287,7 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     # Talazoparib covariate effect: baseline creatinine clearance on the
     # apparent BASE clearance, as a power function. Hadigol 2026
     # equation (6): CLt0/Ft = 5.078 * (BCCL / 86.85)^0.455.
-    e_crcl_cl <- 0.455
+    cov_crcl_cl <- 0.455
     label("Power exponent for baseline creatinine clearance on talazoparib apparent base clearance CLt0/Ft (unitless)") # Table 3 row 'BCCL effect on theta CLt0/Ft' = 0.455, SE 0.051, RSE 11.111%, SIR median 0.452 [0.38, 0.523]; equation (6)
 
     # Drug-drug interaction: talazoparib is a P-gp / BCRP substrate and
@@ -300,7 +300,7 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     # in vitro studies' (Methods, Drug-Drug Interactions). Printed in
     # mL/ng, so it multiplies a concentration in ng/mL -- which is why
     # model() converts all three concentrations to ng/mL.
-    e_cenz_cl <- 6.58e-6
+    cov_cenz_cl <- 6.58e-6
     label("Linear slope of the inhibitory effect of summed enzalutamide plus N-desmethyl enzalutamide plasma concentration on talazoparib apparent clearance (mL/ng)") # Table 3 theta slope = 6.58e-6 mL/ng, SE 1.22e-6, RSE 18.514%, SIR median 6.56e-6 [4.98e-6, 8.21e-6]; equation (1). The base talazoparib model gave 7.43e-6 mL/ng, slightly reduced to this value in the final model
 
     # =====================================================================
@@ -331,13 +331,13 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     # on volume. The body-weight exponent on Vce/Fe is 3.495, far above any
     # allometric value; it is estimated, and the reported SE and SIR
     # interval both confirm the magnitude, so it is transcribed as printed.
-    e_wt_cl_enz <- 0.549
+    cov_wt_cl_enz <- 0.549
     label("Power exponent for baseline body weight on enzalutamide apparent clearance CLe/Fe (unitless)") # Table 1 row 'Body weight effect on theta CLe/Fe' = 0.549, SE 0.035, RSE 6.42%, SIR median 0.55 [0.485, 0.619]; equation (2)
-    e_age_cl_enz <- -0.003
+    cov_age_cl_enz <- -0.003
     label("Linear coefficient for age on enzalutamide apparent clearance CLe/Fe, per year from the 71-year reference (1/year)") # Table 1 row 'Age effect on theta CLe/Fe' = -0.003, SE 0.001, RSE 27.53%, SIR median -0.003 [-0.005, -0.002]; equation (2)
-    e_wt_vc_enz <- 3.495
+    cov_wt_vc_enz <- 3.495
     label("Power exponent for baseline body weight on enzalutamide apparent central volume Vce/Fe (unitless)") # Table 1 row 'Body weight effect on theta Vce/Fe' = 3.495, SE 0.279, RSE 7.99%, SIR median 3.505 [3.105, 3.904]; equation (3)
-    e_age_vc_enz <- 1.223
+    cov_age_vc_enz <- 1.223
     label("Power exponent for age on enzalutamide apparent central volume Vce/Fe (unitless)") # Table 1 row 'Age effect on theta Vce/Fe' = 1.223, SE 0.271, RSE 22.17%, SIR median 1.238 [0.647, 1.842]; equation (3)
 
     # =====================================================================
@@ -374,9 +374,9 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     # power terms, unlike the parent):
     #   CLn = 0.286  * [1 + 0.006 * (BWT - 80.1)]
     #   Vcn = 44.944 * [1 + 0.027 * (BWT - 80.1)]
-    e_wt_cl_ndmenz <- 0.006
+    cov_wt_cl_ndmenz <- 0.006
     label("Linear coefficient for baseline body weight on N-desmethyl enzalutamide clearance CLn, per kg from the 80.1 kg reference (1/kg)") # Table 2 row 'Effect of body weight theta CLn' = 0.006, SE 0.001, RSE 9.42%, SIR median 0.006 [0.005, 0.007]; equation (4)
-    e_wt_vc_ndmenz <- 0.027
+    cov_wt_vc_ndmenz <- 0.027
     label("Linear coefficient for baseline body weight on N-desmethyl enzalutamide central volume Vcn, per kg from the 80.1 kg reference (1/kg)") # Table 2 row 'Effect of body weight on theta Vcn' = 0.027, SE 0.001, RSE 2.52%, SIR median 0.027 [0.026, 0.028]; equation (5)
 
     # =====================================================================
@@ -423,8 +423,8 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     #    and (3). Body weight is a power term on both CLe/Fe and Vce/Fe;
     #    age is a LINEAR deviation on CLe/Fe but a POWER term on Vce/Fe.
     # -----------------------------------------------------------------
-    cl_enz <- exp(lcl_enz + etalcl_enz) * (WT / 80.1)^e_wt_cl_enz * (1 + e_age_cl_enz * (AGE - 71))
-    vc_enz <- exp(lvc_enz + etalvc_enz) * (WT / 80.1)^e_wt_vc_enz * (AGE / 71)^e_age_vc_enz
+    cl_enz <- exp(lcl_enz + etalcl_enz) * (WT / 80.1)^cov_wt_cl_enz * (1 + cov_age_cl_enz * (AGE - 71))
+    vc_enz <- exp(lvc_enz + etalvc_enz) * (WT / 80.1)^cov_wt_vc_enz * (AGE / 71)^cov_age_vc_enz
     vp_enz <- exp(lvp_enz)
     q_enz  <- exp(lq_enz)
     ka_enz <- exp(lka_enz)
@@ -434,8 +434,8 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     #    equations (4) and (5) -- linear body-weight deviations, not
     #    power terms.
     # -----------------------------------------------------------------
-    cl_ndmenz <- exp(lcl_ndmenz + etalcl_ndmenz) * (1 + e_wt_cl_ndmenz * (WT - 80.1))
-    vc_ndmenz <- exp(lvc_ndmenz + etalvc_ndmenz) * (1 + e_wt_vc_ndmenz * (WT - 80.1))
+    cl_ndmenz <- exp(lcl_ndmenz + etalcl_ndmenz) * (1 + cov_wt_cl_ndmenz * (WT - 80.1))
+    vc_ndmenz <- exp(lvc_ndmenz + etalvc_ndmenz) * (1 + cov_wt_vc_ndmenz * (WT - 80.1))
     vp_ndmenz <- exp(lvp_ndmenz)
     q_ndmenz  <- exp(lq_ndmenz)
 
@@ -463,8 +463,8 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     #    central_ndmenz stay 0, the bracket evaluates to exactly 1, and
     #    cl falls back to the uninhibited base clearance.
     # -----------------------------------------------------------------
-    cl0 <- exp(lcl + etalcl) * (CRCL / 86.85)^e_crcl_cl
-    cl  <- cl0 * (1 - e_cenz_cl * (Cc_enz + Cc_ndmenz))
+    cl0 <- exp(lcl + etalcl) * (CRCL / 86.85)^cov_crcl_cl
+    cl  <- cl0 * (1 - cov_cenz_cl * (Cc_enz + Cc_ndmenz))
     vc  <- exp(lvc + etalvc)
     vp  <- exp(lvp)
     q   <- exp(lq)

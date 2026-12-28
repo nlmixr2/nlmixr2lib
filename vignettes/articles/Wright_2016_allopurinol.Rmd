@@ -75,16 +75,16 @@ collects them in one place for review.
 | `lka` = log(1.09) (fixed) | Ka = 1.09 1/h | Wright 2016 Table 3 (Ka fixed both base and final columns) |
 | `lcl` = log(1.32) | CL/F_oxy = 1.32 L/h at reference | Wright 2016 Table 3 thetaCL (RSE 3.9%) |
 | `lvc` = log(41.6) | V/F_oxy = 41.6 L at reference TBW | Wright 2016 Table 3 thetaV (RSE 3.0%) |
-| `e_ffm_cl` = 0.75 (fixed) | FFM allometric exponent on CL | Wright 2016 Methods (Anderson and Holford) |
-| `e_wt_vc` = 1.0 (fixed) | TBW allometric exponent on V | Wright 2016 Methods (Anderson and Holford) |
-| `e_crcl_cl` = 0.587 | thetaRFexp | Wright 2016 Table 3 (RSE 11.7%) |
-| `e_conmed_diuretic_cl` = 0.740 | thetadiuretic | Wright 2016 Table 3 (RSE 6.4%) |
+| `cov_ffm_cl` = 0.75 (fixed) | FFM allometric exponent on CL | Wright 2016 Methods (Anderson and Holford) |
+| `cov_wt_vc` = 1.0 (fixed) | TBW allometric exponent on V | Wright 2016 Methods (Anderson and Holford) |
+| `cov_crcl_cl` = 0.587 | thetaRFexp | Wright 2016 Table 3 (RSE 11.7%) |
+| `cov_conmed_diuretic_cl` = 0.740 | thetadiuretic | Wright 2016 Table 3 (RSE 6.4%) |
 | `lemax` = log(0.409) | Emax = 0.409 | Wright 2016 Table 3 Emax (RSE 12%) |
 | `lec50` = log(83.9) | C50 = 83.9 umol/L | Wright 2016 Table 3 C50 (RSE 17.4%) |
 | `lhill` = log(1.30) | lambda (Hill) = 1.30 | Wright 2016 Table 3 lambda (RSE 11%) |
 | `lrbase` = log(0.511) | U0 = 0.511 mmol/L | Wright 2016 Table 3 U0 (RSE 2.3%) |
-| `e_crcl_rbase` = -0.119 | thetaE0_RFexp | Wright 2016 Table 3 (RSE 21.6%) |
-| `e_conmed_diuretic_rbase` = 1.14 | thetaE0_diuretic | Wright 2016 Table 3 (RSE 1.8%) |
+| `cov_crcl_rbase` = -0.119 | thetaE0_RFexp | Wright 2016 Table 3 (RSE 21.6%) |
+| `cov_conmed_diuretic_rbase` = 1.14 | thetaE0_diuretic | Wright 2016 Table 3 (RSE 1.8%) |
 | `etalcl` ~ 0.0586 | omega_CL = 24.2% | Wright 2016 Table 3 omegaCL (RSE 15.5%) |
 | `F_v_oxy` = 0.0355 (fixed) | V fractional shared-eta scaler | Wright 2016 Table 3 F_omegaV_oxy |
 | `etalka` ~ fixed(0.347) | omega_Ka = 58.9% fixed | Wright 2016 Table 3 (fixed both columns) |

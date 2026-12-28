@@ -155,10 +155,10 @@ Valkenburg_2020_morphine <- function() {
     lq <- log(0.067); label("Morphine intercompartmental clearance Q (L/min)") # Valkenburg 2016 Table 4 = 0.067 L/min
     lcl_form_m3g <- log(0.049); label("Morphine to M3G formation clearance CL1 for a 6.13 kg child (L/min)") # Valkenburg 2016 Table 4 'CL1 6.13kg' = 0.049 L/min
     lcl_form_m6g <- log(0.0051); label("Morphine to M6G formation clearance CL2 for a 6.13 kg child (L/min)") # Valkenburg 2016 Table 4 'CL2 6.13kg' = 0.0051 L/min
-    e_wt_cl_form <- 0.85; label("Body-weight exponent shared by the M3G and M6G formation clearances, EXF (unitless)") # Valkenburg 2016 Table 4 'EXF' = 0.85
+    cov_wt_cl_form <- 0.85; label("Body-weight exponent shared by the M3G and M6G formation clearances, EXF (unitless)") # Valkenburg 2016 Table 4 'EXF' = 0.85
     lcl_m3g <- log(0.0086); label("M3G elimination clearance CL3 for a 6.13 kg child (L/min)") # Valkenburg 2016 Table 4 'CL3 6.13kg' = 0.0086 L/min
     lcl_m6g <- log(0.0053); label("M6G elimination clearance CL4 for a 6.13 kg child (L/min)") # Valkenburg 2016 Table 4 'CL4 6.13kg' = 0.0053 L/min
-    e_wt_cl_metab <- 1.25; label("Body-weight exponent shared by the M3G and M6G elimination clearances, EXE (unitless)") # Valkenburg 2016 Table 4 'EXE' = 1.25
+    cov_wt_cl_metab <- 1.25; label("Body-weight exponent shared by the M3G and M6G elimination clearances, EXE (unitless)") # Valkenburg 2016 Table 4 'EXE' = 1.25
     lvc_m3g <- fixed(log(11.8 / 70)); label("M3G volume of distribution per kg body weight (L/kg)") # Valkenburg 2016 Methods 11.8 L/70 kg; Table 4 0.17 L/kg
     lvc_m6g <- fixed(log(16.6 / 70)); label("M6G volume of distribution per kg body weight (L/kg)") # Valkenburg 2016 Methods 16.6 L/70 kg; Table 4 0.24 L/kg
 
@@ -177,11 +177,11 @@ Valkenburg_2020_morphine <- function() {
     # exp(-TSLOPE * T2) with a positive TSLOPE, which is the form used here.
     # ---------------------------------------------------------------------
     logitoversed <- -2.11; label("Baseline logit of the probability of oversedation, not ventilated (unitless)") # Table 1 'Baseline logit probability (Base)' = -2.11 (RSE 12%); baseline probability 10.8%
-    e_mech_vent_logitoversed <- -1.46; label("Shift in the oversedation logit during mechanical ventilation (unitless)") # Table 1 'Mechanical ventilation effect (Effectvent)' = -1.46 (RSE 27%)
+    cov_mech_vent_logitoversed <- -1.46; label("Shift in the oversedation logit during mechanical ventilation (unitless)") # Table 1 'Mechanical ventilation effect (Effectvent)' = -1.46 (RSE 27%)
     lemax <- log(1.59); label("Maximum morphine effect on the oversedation logit, Emax (unitless)") # Table 1 'Morphine Emax' = 1.59 (RSE 27%)
     lec50 <- log(46.3); label("Morphine concentration at half the maximum effect, EC50 (ng/mL)") # Table 1 'Morphine EC50 [ng/mL]' = 46.3 (RSE 3%)
     lhill <- fixed(log(100)); label("Hill coefficient of the morphine effect, set to give a step function (unitless)") # Table 1 'Morphine Hill coefficient (n)' = 100; Supplement 2 $THETA (100) FIX
-    e_t_firstdose_logitoversed <- 8.9; label("Effect of time after the loading dose on the oversedation logit at t = 0, Effectt0 (unitless)") # Table 1 'Time effect at t = 0 min (Effectt0)' = 8.9 (RSE 27%)
+    cov_t_firstdose_logitoversed <- 8.9; label("Effect of time after the loading dose on the oversedation logit at t = 0, Effectt0 (unitless)") # Table 1 'Time effect at t = 0 min (Effectt0)' = 8.9 (RSE 27%)
     lkdecay <- log(0.0082); label("Rate constant of the exponential decline of the time effect, Slopetime (1/min)") # Table 1 'Slopetime [min-1]' = -0.0082 (RSE 23%), sign carried by exp(-kdecay * t); half-life log(2)/0.0082 = 85 min (Results)
 
     etalogitoversed ~ 1.15 # Table 1 IIV 'Baseline logit probability (omega2)' = 1.15 (RSE 62%), additive on the logit; Results 'coefficient of variation of 147%'
@@ -193,10 +193,10 @@ Valkenburg_2020_morphine <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    cl_form_m3g <- exp(lcl_form_m3g + etalcl_form_m3g) * wt_ratio^e_wt_cl_form
-    cl_form_m6g <- exp(lcl_form_m6g) * wt_ratio^e_wt_cl_form
-    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * wt_ratio^e_wt_cl_metab
-    cl_m6g <- exp(lcl_m6g) * wt_ratio^e_wt_cl_metab
+    cl_form_m3g <- exp(lcl_form_m3g + etalcl_form_m3g) * wt_ratio^cov_wt_cl_form
+    cl_form_m6g <- exp(lcl_form_m6g) * wt_ratio^cov_wt_cl_form
+    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * wt_ratio^cov_wt_cl_metab
+    cl_m6g <- exp(lcl_m6g) * wt_ratio^cov_wt_cl_metab
     vc_m3g <- exp(lvc_m3g) * WT
     vc_m6g <- exp(lvc_m6g) * WT
 
@@ -224,9 +224,9 @@ Valkenburg_2020_morphine <- function() {
 
     t_min <- T_FIRSTDOSE * 60
     logit_oversedation <- logitoversed + etalogitoversed +
-      e_mech_vent_logitoversed * MECH_VENT +
+      cov_mech_vent_logitoversed * MECH_VENT +
       emax_morphine +
-      e_t_firstdose_logitoversed * exp(-kdecay * t_min)
+      cov_t_firstdose_logitoversed * exp(-kdecay * t_min)
 
     prob_oversedation <- expit(logit_oversedation)
     p0_oversedation <- 1 - prob_oversedation

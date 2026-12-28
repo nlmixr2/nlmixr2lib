@@ -59,8 +59,8 @@ Hirai_2022_digoxin <- function() {
       reference_category = "0 (no concurrent amiodarone)",
       notes = paste0(
         "Same polarity as the source ('if amiodarone' = 1). Enters CL/F as ",
-        "the fractional factor (1 + e_amio_cl * CONMED_AMIO) with ",
-        "e_amio_cl = -0.238 (Table 3), i.e. amiodarone lowers CL/F by 23.8%. ",
+        "the fractional factor (1 + cov_amio_cl * CONMED_AMIO) with ",
+        "cov_amio_cl = -0.238 (Table 3), i.e. amiodarone lowers CL/F by 23.8%. ",
         "Amiodarone dose was not modelled (Discussion)."
       ),
       source_name = "amiodarone"
@@ -151,9 +151,9 @@ Hirai_2022_digoxin <- function() {
     lvc <- fixed(log(6.0))
     label("Apparent volume of distribution per kg body weight (L/kg)") # Hirai 2022 Table 3 'Vd/F, L/kg (fixed)' = 6.000; Methods: fixed from literature (ref. 24)
 
-    e_crcl_cl <- 0.409
+    cov_crcl_cl <- 0.409
     label("Power exponent of (CRCL/60) on CL/F (unitless)") # Hirai 2022 Table 3 'CLCR on CL/F' = 0.409 (RSE 9.491%)
-    e_amio_cl <- -0.238
+    cov_amio_cl <- -0.238
     label("Fractional change in CL/F with concurrent amiodarone (unitless)") # Hirai 2022 Table 3 'Amiodarone on CL/F' = -0.238 (RSE 3.158%)
 
     # Exponential IIV on CL/F (Methods: CL/F = tv CL/F x exp(eta)). Table 3
@@ -173,8 +173,8 @@ Hirai_2022_digoxin <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (crcl_capped / 60)^e_crcl_cl *
-      (1 + e_amio_cl * CONMED_AMIO)
+      (crcl_capped / 60)^cov_crcl_cl *
+      (1 + cov_amio_cl * CONMED_AMIO)
     vc <- exp(lvc) * WT
 
     kel <- cl / vc

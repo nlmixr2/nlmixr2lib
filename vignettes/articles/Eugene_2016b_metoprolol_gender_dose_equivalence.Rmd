@@ -623,7 +623,7 @@ model is the one validated against it above.
 - **Sex encoded with male as the reference.** Neither Table 1 nor Table 2
   publishes a covariate coefficient -- each prints a male column and a female
   column outright. The canonical `SEXF` column (1 = female, 0 = male) is used,
-  with the male value as the structural reference and each `e_sexf_*` term
+  with the male value as the structural reference and each `cov_sexf_*` term
   computed as `log(female / male)`. This is an exact re-parameterisation: the
   structural-recovery checks above confirm both published columns are returned
   verbatim. No sex-difference information is added or lost.

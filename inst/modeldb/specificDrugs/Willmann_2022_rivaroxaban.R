@@ -233,13 +233,13 @@ Willmann_2022_rivaroxaban <- function() {
     # share a single exponent per the EINSTEIN-Jr control stream
     # (Willmann 2021 supplement S2 THETA(5)); Willmann 2022 Table S2 also
     # reports a single 'Exponent to scale Vc and Vp on WGHT' row.
-    e_wt_cl    <- fixed(0.481)
+    cov_wt_cl    <- fixed(0.481)
     label("Allometric WT exponent on CL; Willmann 2021 EINSTEIN-Jr (unitless)")
     # Willmann 2022 Table S2: Exponent to scale CL on WGHT = 0.481, fixed
-    e_wt_vc_vp <- fixed(0.821)
+    cov_wt_vc_vp <- fixed(0.821)
     label("Allometric WT exponent shared across Vc and Vp; Willmann 2021 EINSTEIN-Jr (unitless)")
     # Willmann 2022 Table S2: Exponent to scale Vc and Vp on WGHT = 0.821, fixed
-    e_wt_q     <- fixed(0.761)
+    cov_wt_q     <- fixed(0.761)
     label("Allometric WT exponent on Q; Willmann 2021 EINSTEIN-Jr (unitless)")
     # Willmann 2022 Table S2: Exponent to scale Q on WGHT = 0.761, fixed
 
@@ -252,7 +252,7 @@ Willmann_2022_rivaroxaban <- function() {
     label("Log relative bioavailability F1 for post-Fontan patients aged >=5 years; reference age bin (unitless)")
     # Willmann 2022 Table S2: F1 >=5 years = 0.752 (SE 0.0818, RSE 10.9%, 95% CI 0.592-0.913)
 
-    e_age_lt5y_f1 <- log(1.20 / 0.752)
+    cov_age_lt5y_f1 <- log(1.20 / 0.752)
     label("Log-ratio shift on F1 for post-Fontan patients aged <5 years (unitless)")
     # Willmann 2022 Table S2: F1 <5 years = 1.20 (SE 0.0845, RSE 7.05%, 95% CI 1.03-1.36); shift = log(1.20/0.752) = 0.4675
 
@@ -284,10 +284,10 @@ Willmann_2022_rivaroxaban <- function() {
     # suspension formulation.
     ka <- exp(lka)
 
-    cl <- exp(lcl + etalcl)  * (WT / 82.48)^e_wt_cl
-    vc <- exp(lvc)           * (WT / 82.48)^e_wt_vc_vp
-    vp <- exp(lvp)           * (WT / 82.48)^e_wt_vc_vp
-    q  <- exp(lq)            * (WT / 82.48)^e_wt_q
+    cl <- exp(lcl + etalcl)  * (WT / 82.48)^cov_wt_cl
+    vc <- exp(lvc)           * (WT / 82.48)^cov_wt_vc_vp
+    vp <- exp(lvp)           * (WT / 82.48)^cov_wt_vc_vp
+    q  <- exp(lq)            * (WT / 82.48)^cov_wt_q
 
     # Micro-constants for the explicit 2-compartment ODE system.
     kel <- cl / vc
@@ -298,7 +298,7 @@ Willmann_2022_rivaroxaban <- function() {
     # value (F1 = 1.20); AGE >= 5 uses the reference (F1 = 0.752).
     # IIV is applied multiplicatively (log-additive) to the selected
     # typical value.
-    fdepot <- exp(lfdepot + etalfdepot + e_age_lt5y_f1 * (AGE < 5))
+    fdepot <- exp(lfdepot + etalfdepot + cov_age_lt5y_f1 * (AGE < 5))
 
     # ODE system.
     d/dt(depot)       <- -ka * depot

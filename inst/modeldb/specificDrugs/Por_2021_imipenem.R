@@ -215,15 +215,15 @@ Por_2021_imipenem <- function() {
     lvp <- fixed(log(41.23)); label("Peripheral volume of distribution at albumin 2.7 g/dL (L)") # Table 2 'Vp (L)' 41.23 fixed (footnote b, literature); Equation 13 intercept
 
     # ===== Covariate effects on CL -- Table 2 =====
-    e_rrt_crrt_status_cl <- -0.1; label("Fractional change in body clearance on CVVH (unitless)") # Table 2 'CVVH (categorical)' -0.1 (RSE 130.86%); Equation 7 form; 15.31 * 0.9 = 13.78, the Equation 11 intercept
-    e_crcl_cl <- fixed(0.46); label("Power exponent on CRCL/145.83 for CL, no-CVVH branch (unitless)") # Table 2 'CrCL (power)' 0.46 fixed (footnote c, Bhagunde 2019); Equation 10
-    e_wt_cl <- fixed(0.33); label("Power exponent on WT/99.5 for CL, no-CVVH branch (unitless)") # Table 2 'Weight no CVVH (power)' 0.33 fixed (footnote c); Equation 10
-    e_wt_cl_cvvh <- fixed(0.75); label("Power exponent on WT/99.5 for CL, CVVH branch (unitless)") # Table 2 'Weight CVVH (power)' 0.75 fixed; Equation 11
+    cov_rrt_crrt_status_cl <- -0.1; label("Fractional change in body clearance on CVVH (unitless)") # Table 2 'CVVH (categorical)' -0.1 (RSE 130.86%); Equation 7 form; 15.31 * 0.9 = 13.78, the Equation 11 intercept
+    cov_crcl_cl <- fixed(0.46); label("Power exponent on CRCL/145.83 for CL, no-CVVH branch (unitless)") # Table 2 'CrCL (power)' 0.46 fixed (footnote c, Bhagunde 2019); Equation 10
+    cov_wt_cl <- fixed(0.33); label("Power exponent on WT/99.5 for CL, no-CVVH branch (unitless)") # Table 2 'Weight no CVVH (power)' 0.33 fixed (footnote c); Equation 10
+    cov_wt_cl_cvvh <- fixed(0.75); label("Power exponent on WT/99.5 for CL, CVVH branch (unitless)") # Table 2 'Weight CVVH (power)' 0.75 fixed; Equation 11
 
     # ===== Covariate effects on volumes -- Table 2 =====
-    e_wt_vc <- fixed(0.74); label("Power exponent on WT/99.5 for Vc (unitless)") # Table 2 'Covariates on Vc, Weight (power)' 0.74 fixed (footnote c); Equation 12
-    e_alb_vc <- -1.17; label("Power exponent on albumin/2.7 g/dL for Vc (unitless)") # Table 2 'Covariates on Vc, Albumin (power)' -1.17 (RSE 42.84%); Equation 12
-    e_alb_vp <- -3.68; label("Power exponent on albumin/2.7 g/dL for Vp (unitless)") # Table 2 'Covariates on Vp, Albumin (power)' -3.68 (RSE 17%); Equation 13
+    cov_wt_vc <- fixed(0.74); label("Power exponent on WT/99.5 for Vc (unitless)") # Table 2 'Covariates on Vc, Weight (power)' 0.74 fixed (footnote c); Equation 12
+    cov_alb_vc <- -1.17; label("Power exponent on albumin/2.7 g/dL for Vc (unitless)") # Table 2 'Covariates on Vc, Albumin (power)' -1.17 (RSE 42.84%); Equation 12
+    cov_alb_vp <- -3.68; label("Power exponent on albumin/2.7 g/dL for Vp (unitless)") # Table 2 'Covariates on Vp, Albumin (power)' -3.68 (RSE 17%); Equation 13
 
     # ===== Inter-individual variability -- Table 2 prints the VARIANCES
     # omega^2 directly (eta ~ N(0, omega^2), Equation 4). No IIV on Q or
@@ -244,9 +244,9 @@ Por_2021_imipenem <- function() {
     # ----- Body clearance (Equations 10 and 11) -----
     # No CVVH: 15.31 * (CRCL/145.83)^0.46 * (WT/99.5)^0.33 * exp(eta)
     # CVVH:    15.31 * (1 - 0.1) * (WT/99.5)^0.75 * exp(eta) + CL_CVVH
-    cl_body <- exp(lcl + etalcl) * (1 + e_rrt_crrt_status_cl * RRT_CRRT_STATUS) *
-      ((1 - RRT_CRRT_STATUS) * (CRCL / 145.83)^e_crcl_cl * (WT / 99.5)^e_wt_cl +
-        RRT_CRRT_STATUS * (WT / 99.5)^e_wt_cl_cvvh)
+    cl_body <- exp(lcl + etalcl) * (1 + cov_rrt_crrt_status_cl * RRT_CRRT_STATUS) *
+      ((1 - RRT_CRRT_STATUS) * (CRCL / 145.83)^cov_crcl_cl * (WT / 99.5)^cov_wt_cl +
+        RRT_CRRT_STATUS * (WT / 99.5)^cov_wt_cl_cvvh)
     # Haemofilter clearance is a per-patient data column (0 off CVVH),
     # added after the random effect (Equation 5).
     cl_crrt <- QEFF
@@ -254,8 +254,8 @@ Por_2021_imipenem <- function() {
     # a cl/vc pair.
     cl <- cl_body + cl_crrt
 
-    vc <- exp(lvc + etalvc) * (WT / 99.5)^e_wt_vc * (alb_gdL / 2.7)^e_alb_vc
-    vp <- exp(lvp) * (alb_gdL / 2.7)^e_alb_vp
+    vc <- exp(lvc + etalvc) * (WT / 99.5)^cov_wt_vc * (alb_gdL / 2.7)^cov_alb_vc
+    vp <- exp(lvp) * (alb_gdL / 2.7)^cov_alb_vp
     q <- exp(lq)
 
     kel <- cl / vc

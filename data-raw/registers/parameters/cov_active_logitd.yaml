@@ -1,0 +1,15 @@
+names:
+- cov_active_logitd
+type: paper-named-param
+role: Additive shift on `logitd_low` applied when the subject receives any active
+  dose (`DOSE > 0`), with no further dependence on dose level.
+source_aliases:
+- alias: beta2
+  note: '`beta2` (Jakobsson 2026 ''Constant'' dose-response, `beta(x) = beta 1(x >
+    0)`, supplement Table S4).'
+  from: bullet
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). `active` is the indicator
+  derived in `model()` from the dose covariate, not an input column.
+gloss: canonical constant shift on logit(d) for any active dose
+section: Paper-named mechanistic parameters

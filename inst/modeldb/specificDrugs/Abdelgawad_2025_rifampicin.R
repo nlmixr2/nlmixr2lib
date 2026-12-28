@@ -59,6 +59,8 @@ Abdelgawad_2025_rifampicin <- function() {
   # the CSF prediction as CE = A(5) with no volume division. Its units are
   # therefore mg/L, not mg. This matches the sibling LASER-TBM linezolid model
   # `Abdelgawad_2024_linezolid.R` (issue #482).
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",
@@ -384,9 +386,9 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Duration of the intravenous infusion into the central compartment (h)")                                        # Table 2 footnote g "The infusion duration is 1 hour according to the protocol"; control stream D2 = DUR*EXP(BSVD2) with the protocol DUR column
 
     # ----- Fixed hepatic physiology (Table 2 footnote a) -------------------
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver volume VH at the reference fat-free mass of 56.1 kg (L)")                                                # Table 2 footnote a "Hepatic volume of distribution ... fixed to 1 L"; control stream $THETA 1 FIX ; 8 VH
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at the reference fat-free mass of 56.1 kg (L/h)")                                        # Table 2 footnote a "hepatic intercompartmental clearance ... fixed to ... 90 L/h"; control stream $THETA 90 FIX ; 9 QH
     fub <- fixed(0.2)
     label("Fraction of rifampicin unbound in blood, fu (unitless)")                                                       # Table 2 footnote a "fraction unbound ... fixed to ... 0.2"
@@ -407,13 +409,13 @@ Abdelgawad_2025_rifampicin <- function() {
     # high-dose / standard-dose ratio is 46.1/33.1 = 1.39 at day 3 but
     # 70.2/41.4 = 1.70 at day 28, so no 2 x 2 multiplicative form reproduces
     # all four.
-    lclint_max_std_d3 <- log(33.1219 / 0.2)
+    lclint_hepatic_max_std_d3 <- log(33.1219 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, standard dose at the day-3 visit, at the reference fat-free mass of 46 kg (L/h)")   # Table 2 CLint,max*fu standard dose visit 1 = 33.1 L/h (25.2-42.9), / fu 0.2 = 165.6 L/h; control stream $THETA (0,33.1219,1000) ; 15 CL_Day3_Std
-    lclint_max_std_d28 <- log(41.411 / 0.2)
+    lclint_hepatic_max_std_d28 <- log(41.411 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, standard dose at the day-28 visit, at the reference fat-free mass of 46 kg (L/h)")  # Table 2 CLint,max*fu standard dose visit 2 = 41.4 L/h (28.0-58.3), / fu 0.2 = 207.1 L/h; control stream $THETA (0,41.411,1000) ; 17 CL_Day28_Std
-    lclint_max_high_d3 <- log(46.1064 / 0.2)
+    lclint_hepatic_max_high_d3 <- log(46.1064 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, high dose at the day-3 visit, at the reference fat-free mass of 46 kg (L/h)")       # Table 2 CLint,max*fu high dose visit 1 = 46.1 L/h (34.2-62.3), / fu 0.2 = 230.5 L/h; control stream $THETA (0,46.1064,1000) ; 14 CL_Day3_High
-    lclint_max_high_d28 <- log(70.2333 / 0.2)
+    lclint_hepatic_max_high_d28 <- log(70.2333 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, high dose at the day-28 visit, at the reference fat-free mass of 46 kg (L/h)")      # Table 2 CLint,max*fu high dose visit 2 = 70.2 L/h (51.0-95.5), / fu 0.2 = 351.2 L/h; control stream $THETA (0,70.2333,1000) ; 16 CL_Day28_High
 
     # ----- CSF effect compartment -----------------------------------------
@@ -424,7 +426,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # log(2) / 3.19641 h = 0.216845 1/h.
     lke0 <- log(log(2) / 3.19641)
     label("Plasma-to-CSF equilibration rate constant ke0; equivalent to the reported equilibration half-life of 3.20 h (1/h)")  # Table 2 "Equilibration half-life to CSF, HL plasma-CSF, h: 3.20 (2.06-4.93)"; control stream $THETA (0,3.19641,10) ; 18 EQHR --> KE0
-    lppc <- log(0.059288)
+    lkp_csf <- log(0.059288)
     label("Pseudo-partition coefficient PPC, the steady-state ratio of total CSF to total plasma rifampicin (fraction)")        # Table 2 "Pseudo-partition coefficient to CSF, PPC plasma-CSF: 0.0593 (0.0544-0.0672)"; control stream $THETA (0,0.059288,1) ; 19 PPC
 
     # ----- Allometric exponents, fixed a priori ---------------------------
@@ -432,17 +434,17 @@ Abdelgawad_2025_rifampicin <- function() {
     # disposition parameters via the fixed power exponents of 0.75 for
     # clearance parameters and 1 for volume parameters". Hardcoded in the
     # control stream $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75)
+    cov_ffm_clint_max <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")            # control stream ALLMCL_FFM = (FFM/TVFFM)**0.75 with TVFFM = 46
-    e_ffm_q <- fixed(0.75)
+    cov_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")                    # control stream TVQ = THETA(11)*ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")                    # control stream ALLMV_FFM = (FFM/TVFFM) with TVFFM = 46
-    e_ffm_vp <- fixed(1)
+    cov_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")                   # control stream TVV2 = THETA(12)*ALLMV_FFM
-    e_ffm_qh <- fixed(0.75)
+    cov_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")                   # control stream ALLMCL_H_FFM = (FFM/56.1)**0.75
-    e_ffm_vh <- fixed(1)
+    cov_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")                   # control stream ALLMV_H_FFM = (FFM/56.1)
 
     # =======================================================================
@@ -543,21 +545,21 @@ Abdelgawad_2025_rifampicin <- function() {
     #     in play: 46 kg (the dataset median carried by the control stream as
     #     TVFFM) for the estimated disposition parameters and 56.1 kg for the
     #     fixed hepatic physiology.
-    allm_cl <- (FFM / 46)^e_ffm_clint_max
-    allm_q  <- (FFM / 46)^e_ffm_q
-    allm_v  <- (FFM / 46)^e_ffm_vc
-    allm_vp <- (FFM / 46)^e_ffm_vp
-    allm_qh <- (FFM / 56.1)^e_ffm_qh
-    allm_vh <- (FFM / 56.1)^e_ffm_vh
+    allm_cl <- (FFM / 46)^cov_ffm_clint_max
+    allm_q  <- (FFM / 46)^cov_ffm_q
+    allm_v  <- (FFM / 46)^cov_ffm_vc
+    allm_vp <- (FFM / 46)^cov_ffm_vp
+    allm_qh <- (FFM / 56.1)^cov_ffm_q_liver
+    allm_vh <- (FFM / 56.1)^cov_ffm_v_liver
 
     # --- 3. Dose-group and visit selection of the typical CLint,max. -------
     #     The four control-stream branches, written as mutually exclusive
     #     indicator products so the solver sees no discontinuity in code path.
     lclint_max_tv <-
-      (1 - DOSE_HIGH) * (1 - DAY28) * lclint_max_std_d3 +
-      (1 - DOSE_HIGH) * DAY28       * lclint_max_std_d28 +
-      DOSE_HIGH       * (1 - DAY28) * lclint_max_high_d3 +
-      DOSE_HIGH       * DAY28       * lclint_max_high_d28
+      (1 - DOSE_HIGH) * (1 - DAY28) * lclint_hepatic_max_std_d3 +
+      (1 - DOSE_HIGH) * DAY28       * lclint_hepatic_max_std_d28 +
+      DOSE_HIGH       * (1 - DAY28) * lclint_hepatic_max_high_d3 +
+      DOSE_HIGH       * DAY28       * lclint_hepatic_max_high_d28
 
     # --- 4. Individual parameters. -----------------------------------------
     clint_max <- exp(lclint_max_tv + etalclint_max) * allm_cl
@@ -568,11 +570,11 @@ Abdelgawad_2025_rifampicin <- function() {
     mtt    <- exp(lmtt + iov_mtt)
     ntr    <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
-    qh     <- exp(lqh) * allm_qh
-    vh     <- exp(lvh) * allm_vh
+    q_liver     <- exp(lq_liver) * allm_qh
+    v_liver     <- exp(lv_liver) * allm_vh
     km     <- exp(lkm)
     ke0    <- exp(lke0)
-    ppc    <- exp(lppc)
+    kp_csf    <- exp(lkp_csf)
 
     # Maximal elimination rate, mg/h. Control stream $PK:
     # VMAX = CL*EXP(LOGKM), where its CL variable is the CLint,max * fu
@@ -592,14 +594,14 @@ Abdelgawad_2025_rifampicin <- function() {
     #     dose. The control stream guards the division with IF (CH>0), a
     #     no-op because every term it feeds is multiplied by a liver amount;
     #     the smooth form is used here so the solver sees no discontinuity.
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + qh)
+    eh      <- (clint * fub) / (clint * fub + q_liver)
     fh      <- 1 - eh
 
-    k30 <- qh * eh / vh   # liver -> eliminated
-    k32 <- qh * fh / vh   # liver -> central (the fraction escaping extraction)
-    k23 <- qh / vc        # central -> liver (recirculation with hepatic blood flow)
+    k30 <- q_liver * eh / v_liver   # liver -> eliminated
+    k32 <- q_liver * fh / v_liver   # liver -> central (the fraction escaping extraction)
+    k23 <- q_liver / vc        # central -> liver (recirculation with hepatic blood flow)
     k24 <- q / vc         # central -> peripheral
     k42 <- q / vp         # peripheral -> central
 
@@ -623,7 +625,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # compartment is assumed to have negligible volume and negligible mass
     # transfer with plasma (supplementary "Effect compartment modelling for
     # CSF"), and $ERROR reads the CSF prediction as CE = A(5) directly.
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # F1 = 0 in the control stream: the oral dose event must not deposit a
     # bolus into the absorption compartment because transit() already feeds

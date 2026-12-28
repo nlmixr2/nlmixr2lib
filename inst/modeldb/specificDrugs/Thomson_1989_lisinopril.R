@@ -76,9 +76,9 @@ Thomson_1989_lisinopril <- function() {
     # are estimated; the cardiac-failure factor is a multiplicative scalar raised to the
     # binary DIS_CHF indicator (encoded as theta6^DIS_CHF so DIS_CHF = 0 leaves CL/F
     # unchanged and DIS_CHF = 1 multiplies CL/F by 0.645).
-    e_creat_cl <- -0.887; label("Power exponent of (CREAT/70) on CL/F (unitless)")   # Thomson 1989 Table 3: theta4 = -0.887 (SE 0.108)
-    e_age_cl   <- -0.451; label("Power exponent of (AGE/65) on CL/F (unitless)")     # Thomson 1989 Table 3: theta5 = -0.451 (SE 0.172)
-    e_chf_cl   <-  0.645; label("Multiplicative factor on CL/F when DIS_CHF = 1 (unitless)")   # Thomson 1989 Table 3: theta6 = 0.645 (SE 0.112)
+    cov_creat_cl <- -0.887; label("Power exponent of (CREAT/70) on CL/F (unitless)")   # Thomson 1989 Table 3: theta4 = -0.887 (SE 0.108)
+    cov_age_cl   <- -0.451; label("Power exponent of (AGE/65) on CL/F (unitless)")     # Thomson 1989 Table 3: theta5 = -0.451 (SE 0.172)
+    cov_chf_cl   <-  0.645; label("Multiplicative factor on CL/F when DIS_CHF = 1 (unitless)")   # Thomson 1989 Table 3: theta6 = 0.645 (SE 0.112)
 
     # Inter-individual variability. Thomson 1989 reports "log-additive" IIV, i.e. P_i =
     # P_typ * exp(eta_i), eta_i ~ N(0, omega^2). The values below are the omega^2 variances
@@ -90,14 +90,10 @@ Thomson_1989_lisinopril <- function() {
     etalka ~ 0.538   # Thomson 1989 Table 3 (ii): omega^2_ka = 0.538 (SE 0.198); CV ~ 73%
 
     # Residual error. Thomson 1989 used a NONMEM log-additive error model:
-    # log(Cobs) = log(Cpred) + epsilon, epsilon ~ N(0, sigma^2 = 0.0772). For small sigma
-    # this maps directly to a linear-space proportional residual with propSd = sqrt(sigma^2)
-    # (CV ~ 28%, matching the paper's reported residual CV of 28%). The lognormal form
-    # `Cc ~ lnorm(expSd)` with expSd = sqrt(0.0772) is an alternative exact mapping; the
-    # proportional form is preferred here for consistency with the rest of the library and
-    # because the variance is small enough that the two forms produce indistinguishable
-    # simulations.
-    propSd <- sqrt(0.0772); label("Proportional residual SD (fraction)")   # Thomson 1989 Table 3 (ii): sigma^2 = 0.0772 (SE 0.0184); CV ~ 28%
+    # log(Cobs) = log(Cpred) + epsilon, epsilon ~ N(0, sigma^2 = 0.0772), so
+    # the SD on the log scale is sqrt(sigma^2); the paper reports this as a
+    # residual CV of 28%.
+    expSd <- sqrt(0.0772); label("Residual SD on the log scale (unitless)")   # Thomson 1989 Table 3 (ii): sigma^2 = 0.0772 (SE 0.0184); CV ~ 28%
   })
 
   model({
@@ -108,9 +104,9 @@ Thomson_1989_lisinopril <- function() {
     # clearance in L/h. V/F is the population mean without retained covariates (Table 2
     # models 13-18 found no significant covariate effect on volume).
     cl <- exp(lcl + etalcl) * WT *
-            (CREAT / 70)^e_creat_cl *
-            (AGE   / 65)^e_age_cl *
-            e_chf_cl^DIS_CHF
+            (CREAT / 70)^cov_creat_cl *
+            (AGE   / 65)^cov_age_cl *
+            cov_chf_cl^DIS_CHF
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
 
@@ -128,6 +124,6 @@ Thomson_1989_lisinopril <- function() {
     # Thomson 1989 Figure 2b).
     Cc <- (central / vc) * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

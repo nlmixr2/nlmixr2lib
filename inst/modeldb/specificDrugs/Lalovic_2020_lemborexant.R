@@ -241,16 +241,16 @@ Lalovic_2020_lemborexant <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1, fasted reference (unitless)") # Table 2 lists only the food effect on F1, so F1 = 1 in the fasted state (structural anchor)
 
     # --- Covariate effects on CL/F (Table 2; power and categorical forms per the Table 2 footnote) ---
-    e_bmi_cl <- -0.428; label("Power exponent of BMI on CL/F, referenced to 25 kg/m^2 (unitless)") # Table 2 'CL/F, BMI' = -0.428
-    e_alp_cl <- -0.118; label("Power exponent of ALP on CL/F, referenced to 71 U/L (unitless)") # Table 2 'CL/F,ALP' = -0.118
-    e_age_gt65_cl <- 0.739; label("Multiplicative factor on CL/F for the elderly, age > 65 years (unitless)") # Table 2 'CL/F, elderly' = 0.739
+    cov_bmi_cl <- -0.428; label("Power exponent of BMI on CL/F, referenced to 25 kg/m^2 (unitless)") # Table 2 'CL/F, BMI' = -0.428
+    cov_alp_cl <- -0.118; label("Power exponent of ALP on CL/F, referenced to 71 U/L (unitless)") # Table 2 'CL/F,ALP' = -0.118
+    cov_age_gt65_cl <- 0.739; label("Multiplicative factor on CL/F for the elderly, age > 65 years (unitless)") # Table 2 'CL/F, elderly' = 0.739
 
     # --- Covariate effects on absorption (Table 2; all FIXED) ------------------
-    e_form_tablet_d1 <- fixed(0.254); label("Multiplicative factor on D1 for the tablet versus the capsule (unitless)") # Table 2 'D1, tablet' = 0.254, Fixed; 0.467 * 0.254 = 0.119 h, the '0.118 hours' of the Results
-    e_dosetime_evening_d1 <- fixed(2.33); label("Multiplicative factor on D1 for bedtime (nighttime) dosing (unitless)") # Table 2 'D1, nighttime dosing' = 2.33, Fixed
-    e_form_tablet_ka <- fixed(1.12); label("Multiplicative factor on ka for the tablet versus the capsule (unitless)") # Table 2 'Ka, tablet' = 1.12, Fixed
-    e_fed_highfat_ka <- fixed(0.695); label("Multiplicative factor on ka for dosing with a high-fat meal (unitless)") # Table 2 'Ka, food' = 0.695, Fixed
-    e_fed_highfat_fdepot <- fixed(1.21); label("Multiplicative factor on relative bioavailability F1 for dosing with a high-fat meal (unitless)") # Table 2 'F1, food' = 1.21, Fixed
+    cov_form_tablet_d1 <- fixed(0.254); label("Multiplicative factor on D1 for the tablet versus the capsule (unitless)") # Table 2 'D1, tablet' = 0.254, Fixed; 0.467 * 0.254 = 0.119 h, the '0.118 hours' of the Results
+    cov_dosetime_evening_d1 <- fixed(2.33); label("Multiplicative factor on D1 for bedtime (nighttime) dosing (unitless)") # Table 2 'D1, nighttime dosing' = 2.33, Fixed
+    cov_form_tablet_ka <- fixed(1.12); label("Multiplicative factor on ka for the tablet versus the capsule (unitless)") # Table 2 'Ka, tablet' = 1.12, Fixed
+    cov_fed_highfat_ka <- fixed(0.695); label("Multiplicative factor on ka for dosing with a high-fat meal (unitless)") # Table 2 'Ka, food' = 0.695, Fixed
+    cov_fed_highfat_fdepot <- fixed(1.21); label("Multiplicative factor on relative bioavailability F1 for dosing with a high-fat meal (unitless)") # Table 2 'F1, food' = 1.21, Fixed
 
     # --- Inter-individual variability (Table 2, diagonal) ----------------------
     # Table 2 reports IIV as %CV and its abbreviation list defines 'CV, square
@@ -277,9 +277,9 @@ Lalovic_2020_lemborexant <- function() {
     # Continuous covariates as power terms and dichotomous covariates as
     # theta^covariate (Table 2 footnote).
     cl <- exp(lcl + etalcl) *
-      (BMI / 25)^e_bmi_cl *
-      (ALP / 71)^e_alp_cl *
-      e_age_gt65_cl^AGE_GT65
+      (BMI / 25)^cov_bmi_cl *
+      (ALP / 71)^cov_alp_cl *
+      cov_age_gt65_cl^AGE_GT65
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
@@ -287,13 +287,13 @@ Lalovic_2020_lemborexant <- function() {
     vp2 <- exp(lvp2 + etalvp2)
 
     ka <- exp(lka + etalka) *
-      e_form_tablet_ka^FORM_TABLET *
-      e_fed_highfat_ka^FED_HIGHFAT
+      cov_form_tablet_ka^FORM_TABLET *
+      cov_fed_highfat_ka^FED_HIGHFAT
     d1 <- exp(ld1 + etald1) *
-      e_form_tablet_d1^FORM_TABLET *
-      e_dosetime_evening_d1^DOSETIME_EVENING
+      cov_form_tablet_d1^FORM_TABLET *
+      cov_dosetime_evening_d1^DOSETIME_EVENING
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * e_fed_highfat_fdepot^FED_HIGHFAT
+    fdepot <- exp(lfdepot + etalfdepot) * cov_fed_highfat_fdepot^FED_HIGHFAT
 
     # 2. Micro-constants ------------------------------------------------------------
     kel <- cl / vc

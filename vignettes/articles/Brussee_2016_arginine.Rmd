@@ -66,9 +66,9 @@ collects the provenance in one place for review.
 | `lvc` (V1)                                  | `log(26.6)` L            | Brussee 2016 Table 2, V1 |
 | `lvp` (V2)                                  | `log(80.1)` L            | Brussee 2016 Table 2, V2 |
 | `lq`  (Q)                                   | `log(22)` L/h            | Brussee 2016 Table 2, Q |
-| `e_wt_cl` (allometric WT exponent on CL)    | `2.47`                   | Brussee 2016 Table 2, k1 |
-| `e_wt_vc` (allometric WT exponent on V1)    | `0.757`                  | Brussee 2016 Table 2, k2 |
-| `e_papuan_cl` (Papuan multiplicative on CL) | `1.9`                    | Brussee 2016 Table 2, f |
+| `cov_wt_cl` (allometric WT exponent on CL)    | `2.47`                   | Brussee 2016 Table 2, k1 |
+| `cov_wt_vc` (allometric WT exponent on V1)    | `0.757`                  | Brussee 2016 Table 2, k2 |
+| `cov_papuan_cl` (Papuan multiplicative on CL) | `1.9`                    | Brussee 2016 Table 2, f |
 | `lrbase_arg` (Arg_0)                        | `log(6.07)` mg/L         | Brussee 2016 Table 2, Arg_0 |
 | `theta_t1` (recovery 1st order)             | `0.0365` mg/L/h          | Brussee 2016 Table 2, theta_t1 |
 | `theta_t2` (recovery 2nd order)             | `-3.48e-5` mg/L/h^2      | Brussee 2016 Table 2, theta_t2 |

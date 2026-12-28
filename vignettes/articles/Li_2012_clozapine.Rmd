@@ -59,10 +59,10 @@ them in one place for review.
 | `kf` (fraction cloz to norcloz, fixed) | 0.66 | Methods Results paragraph 1; Table 2: KF = 0.66 (Fixed) |
 | `lcl_norcloz` (CLM, L/h, female nonsmoker reference) | log(32.7) | Table 2: CLM = 32.7 (RSE 5.6%) |
 | `lvc_norcloz` (VM, L) | log(624) | Table 2: VM = 624 (RSE 5.5%) |
-| `e_smoke_cl` (smoking effect on cloz CL) | 0.45 | Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%); Results sentence "Smoking was associated with increases in the clearance of clozapine ... of 45%" |
-| `e_sex_cl` (male-sex effect on cloz CL) | 0.208 | Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%); Results sentence "The clearance of clozapine ... 20.8% ... greater ... in males" |
-| `e_smoke_cl_norcloz` (smoking on CLM) | 0.543 | Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%) |
-| `e_sex_cl_norcloz` (male-sex on CLM) | 0.242 | Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%) |
+| `cov_smoke_cl` (smoking effect on cloz CL) | 0.45 | Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%); Results sentence "Smoking was associated with increases in the clearance of clozapine ... of 45%" |
+| `cov_sex_cl` (male-sex effect on cloz CL) | 0.208 | Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%); Results sentence "The clearance of clozapine ... 20.8% ... greater ... in males" |
+| `cov_smoke_cl_norcloz` (smoking on CLM) | 0.543 | Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%) |
+| `cov_sex_cl_norcloz` (male-sex on CLM) | 0.242 | Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%) |
 | `etalcl` (IIV on log CL) | log(0.429^2 + 1) = 0.169 | Table 2: CL/F IIV CV% = 42.9 (lognormal omega^2 = log(CV^2 + 1)) |
 | `etalvc` (IIV on log V) | log(0.657^2 + 1) = 0.359 | Table 2: V/F IIV CV% = 65.7 |
 | `etalcl_norcloz` (IIV on log CLM) | log(0.421^2 + 1) = 0.163 | Table 2: CLM IIV CV% = 42.1 |
@@ -387,7 +387,7 @@ canonical 200 mg BID schedule.
   `SEXF` (1 female, 0 male). The model file applies the male-sex
   effect via `(1 - SEXF)` to preserve Li 2012's female-nonsmoker
   reference category. The covariate-effect parameter names
-  `e_sex_cl` / `e_sex_cl_norcloz` denote the male-indicator
+  `cov_sex_cl` / `cov_sex_cl_norcloz` denote the male-indicator
   coefficient in the source, not a female-indicator coefficient on
   the canonical SEXF.
 - **AGE and WT were screened but not retained** in the final model

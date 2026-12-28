@@ -101,12 +101,12 @@ Bayoumy_2025_thioguanine <- function() {
     # Allometric exponents, both fixed at the canonical values (Results 3.3:
     # "Estimating both exponents was not better than fixing to 0.75 and 1.0,
     # respectively. Therefore, the exponents were fixed in the final model.")
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")  # ESM 1 $THETA 6: (0, 0.75) FIX "; 6 WT on CL"
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent of WT on V/F (unitless)")   # ESM 1 $THETA 5: (0, 1.0) FIX "; 5 WT on V"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")  # ESM 1 $THETA 6: (0, 0.75) FIX "; 6 WT on CL"
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent of WT on V/F (unitless)")   # ESM 1 $THETA 5: (0, 1.0) FIX "; 5 WT on V"
 
     # Concomitant aminosalicylate effect on CL/F, power form on the binary
     # indicator: CL/F * 1.58165^CONMED_AMINO (58% higher CL/F on 5-ASA).
-    e_conmed_amino_cl <- 1.58165; label("Concomitant aminosalicylate multiplier on CL/F, power form CL/F * 1.58165^CONMED_AMINO (unitless)")  # ESM 1 $THETA 7: (0, 1.58165) "; 7 USE of 5-ASA on CL"; Results 3.3 "58% higher CL", RSE 15%
+    cov_conmed_amino_cl <- 1.58165; label("Concomitant aminosalicylate multiplier on CL/F, power form CL/F * 1.58165^CONMED_AMINO (unitless)")  # ESM 1 $THETA 7: (0, 1.58165) "; 7 USE of 5-ASA on CL"; Results 3.3 "58% higher CL", RSE 15%
 
     # ---------------------------------------------------------------------
     # Between-subject variability (omega^2 on the log scale).
@@ -132,16 +132,16 @@ Bayoumy_2025_thioguanine <- function() {
     etalvc + etalcl ~ c(0.271878,
                         0.119927, 0.150194)  # ESM 1 $OMEGA BLOCK(2): omega^2 V = 0.271878, cov = 0.119927, omega^2 CL = 0.150194
     etalka ~ fixed(1)                        # ESM 1 $OMEGA 1 FIX '; BSV Ka'; Results 3.2: BSV on Ka was unidentifiable (>250%) and held at 100%
-    etapropSd ~ 0.244129                     # ESM 1 $OMEGA 0.244129 '; eps' -> ETA(4), the BSV on the residual-error magnitude; sqrt = 0.494 (49% CV), Table 2 'BSV 49%'
+    etaexpSd ~ 0.244129                     # ESM 1 $OMEGA 0.244129 '; eps' -> ETA(4), the BSV on the residual-error magnitude; sqrt = 0.494 (49% CV), Table 2 'BSV 49%'
 
     # ---------------------------------------------------------------------
     # Residual error. ESM 1 $ERROR uses log-transform-both-sides with
     #   PROP = THETA(4)*EXP(ETA(4));  W = PROP;  Y = LOG(F) + W*EPS(1)
-    # and $SIGMA 1 FIX, i.e. a per-subject proportional error whose magnitude
-    # is 0.145424 * exp(etapropSd). Results 3.2 states this log-transformed
-    # error model is "equivalent to a proportional error model".
+    # and $SIGMA 1 FIX, i.e. additive error on log(concentration) with a
+    # per-subject SD of 0.145424 * exp(etaexpSd). Results 3.2 calls it
+    # "equivalent to a proportional error model".
     # ---------------------------------------------------------------------
-    propSd <- 0.145424; label("Proportional residual error scale, typical 14.5% before the BSV on residual-error magnitude (fraction)")  # ESM 1 $THETA 4: (0, 0.145424) "; 4 prop error"; Table 2 "Residual error magnitude 14.5%"
+    expSd <- 0.145424; label("Residual SD on the log scale, typical value before the BSV on residual-error magnitude (unitless)")  # ESM 1 $THETA 4: (0, 0.145424) "; 4 prop error"; Table 2 "Residual error magnitude 14.5%"
   })
 
   model({
@@ -150,8 +150,8 @@ Bayoumy_2025_thioguanine <- function() {
     # 5-ASA effect is a power of the binary indicator, exactly as
     # ESM 1 $PK writes LOG(THETA(7))*USEASA inside the log-scale MU.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_conmed_amino_cl^CONMED_AMINO
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_conmed_amino_cl^CONMED_AMINO
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -168,9 +168,9 @@ Bayoumy_2025_thioguanine <- function() {
     # (= pmol per 200 uL of blood; Methods 2.3).
     Cc <- central / vc
 
-    # Per-subject proportional residual error: the paper estimates BSV on the
+    # Per-subject log-scale residual SD: the paper estimates BSV on the
     # residual-error magnitude itself (ETA(4) in ESM 1 $ERROR).
-    propSd_i <- propSd * exp(etapropSd)
-    Cc ~ prop(propSd_i)
+    expSd_i <- expSd * exp(etaexpSd)
+    Cc ~ lnorm(expSd_i)
   })
 }

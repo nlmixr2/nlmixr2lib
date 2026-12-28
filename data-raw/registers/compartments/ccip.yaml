@@ -1,0 +1,9 @@
+names:
+- ccip
+role: Ciprofloxacin bath / medium concentration state (mg/L) in hollow-fiber infection-model
+  time-kill PD; dosed by the user, drives the Emax ciprofloxacin killing term, and
+  lowers the effective meropenem KC50 through the mechanistic-synergy term. Paired
+  with `cmem`.
+example_models: Rees_2018_meropenem_ciprofloxacin.R
+gloss: canonical ciprofloxacin bath-concentration state
+section: Bare drug-state PK compartments (combination antibiotic / TB)

@@ -76,14 +76,14 @@ error.
 
 | Parameter | Ceftolozane | Tazobactam | Source location |
 |---|---|---|---|
-| `lcl_nonren` (intercept) | 0.86 L/h (SD 0.69, CV 80%) | 6.9 L/h (SD 5.6, CV 81%) | Table 2, "Intercept" row |
+| `lcl_nonrenal` (intercept) | 0.86 L/h (SD 0.69, CV 80%) | 6.9 L/h (SD 5.6, CV 81%) | Table 2, "Intercept" row |
 | `lcl_renal` (slope) | 6.0 L/h (SD 3.3, CV 54%) | 17.5 L/h (SD 6.9, CV 40%) | Table 2, "Slope" row |
 | `lvc` | 20.4 L (SD 3.7, CV 18%) | 32.4 L (SD 10, CV 31%) | Table 2, "V (liters)" row; also Abstract |
 | `lk12` (Kcp) | 0.46 /h (SD 0.74, CV 159%) | 2.96 /h (SD 8.69, CV 293%) | Table 2, "Kcp (h-1)" row |
 | `lk21` (Kpc) | 0.39 /h (SD 0.37, CV 94%) | 26.5 /h (SD 8.4, CV 32%) | Table 2, "Kpc (h-1)" row |
 | derived CL for the study population | 7.2 L/h (SD 3.2, CV 45%) | 25.4 L/h (SD 9.4, CV 37%) | Table 2, "CL (liters/h)" row, footnote "Value calculated for the study population" |
-| `e_wt_vc` | `fixed(1)` | `fixed(0.75)` | Results: "V 1 = V * WT/80" and "V 1 = V * [WT/80] 0.75" |
-| CL covariate equation | `cl_nonren + cl_renal * CRCL/100` | same form | Results: "CL = intercept + slope * CL CRurinary" (the /100 is derived; see below) |
+| `cov_wt_vc` | `fixed(1)` | `fixed(0.75)` | Results: "V 1 = V * WT/80" and "V 1 = V * [WT/80] 0.75" |
+| CL covariate equation | `cl_nonrenal + cl_renal * CRCL/100` | same form | Results: "CL = intercept + slope * CL CRurinary" (the /100 is derived; see below) |
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, linear | same | Methods, "Population PK modeling": one- and two-compartment base models with first-order elimination; Results select two compartments (LLR 723 vs 795) |
 | `propSd`, `addSd` | `fixed(0)` | `fixed(0)` | NOT REPORTED -- see Errata |
 | IIV variances | `log(CV^2 + 1)` per row above | same | Table 2, "CV (%)" column |

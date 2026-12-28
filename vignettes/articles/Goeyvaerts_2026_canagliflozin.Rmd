@@ -65,8 +65,8 @@ collected here for review.
 | `lk21` (k32, peripheral to central) | log(0.0856) 1/h, fixed | Table 2 |
 | `ltlag_nonencap` / `ltlag_overencap` | log(0.147) / log(0.262) h, fixed | Table 2 |
 | `ld1` (zero-order input duration) | log(0.604) h, fixed | Table 2 |
-| `e_wt_vc` | 0.583, fixed; reference 75.8 kg | Table 2 and footnote b |
-| `e_dose_cana_mgd_kel` | -0.0631, fixed; reference 100 mg | Table 2 and footnote c |
+| `cov_wt_vc` | 0.583, fixed; reference 75.8 kg | Table 2 and footnote b |
+| `cov_dose_cana_mgd_kel` | -0.0631, fixed; reference 100 mg | Table 2 and footnote c |
 | `etalvc`, `etalkel`, `etalka`, `etalk21`, `etaltlag` | 14.6, 23.1, 188, 36.2, 93.6 CV%, fixed | Table 2 (omega^2 = log(1 + CV^2)) |
 | `expSd_Cc_phase1` / `expSd_Cc_phase3` | 0.227 / 1.14 | Table 2 |
 | `lrbase_ins_pbo`, `lrbase_ins_cana`, `lrbase_noins_pbo`, `lrbase_noins_cana` | log(8.50), log(7.82), log(7.91), log(7.22) % | Table 4 |

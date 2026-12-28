@@ -90,11 +90,11 @@ Wei_2022_mycophenolic_acid <- function() {
     lvp <- fixed(log(269)); label("Apparent peripheral volume Vp/F (L)") # Equation 4 and Table 3 Vp/F = 269 L, fixed
     lq <- log(15.4); label("Apparent intercompartmental clearance Q/F at 7.5 kg (L/h)") # Equation 5 and Table 3 Q/F = 15.4 L/h
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 1 exponent 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # Equation 5 exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Equation 3 (WT/7.5) linear
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent of body weight on Ka (unitless)") # Equation 2 exponent -0.25
-    e_dose_cl <- 0.452; label("Power exponent of MMF dose per kg on CL/F (unitless)") # Equation 1 and Table 3 theta_DOSE = 0.452
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 1 exponent 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # Equation 5 exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Equation 3 (WT/7.5) linear
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent of body weight on Ka (unitless)") # Equation 2 exponent -0.25
+    cov_dose_cl <- 0.452; label("Power exponent of MMF dose per kg on CL/F (unitless)") # Equation 1 and Table 3 theta_DOSE = 0.452
 
     etalcl ~ 0.06 # Equation 1 exp(eta) variance 0.06; Table 3 IIV CL/F 24.5 percent = sqrt(0.06)
     etalq ~ 1.39 # Equation 5 exp(eta) variance 1.39; Table 3 IIV Q/F 117.9 percent = sqrt(1.39)
@@ -105,11 +105,11 @@ Wei_2022_mycophenolic_acid <- function() {
   model({
     wt_ratio <- WT / 7.5
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * (DOSE_MMF_MGKG / 11.16)^e_dose_cl
-    ka <- exp(lka) * wt_ratio^e_wt_ka
-    vc <- exp(lvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * (DOSE_MMF_MGKG / 11.16)^cov_dose_cl
+    ka <- exp(lka) * wt_ratio^cov_wt_ka
+    vc <- exp(lvc) * wt_ratio^cov_wt_vc
     vp <- exp(lvp)
-    q <- exp(lq + etalq) * wt_ratio^e_wt_q
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

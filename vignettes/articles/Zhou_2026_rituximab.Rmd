@@ -50,7 +50,7 @@ The same information is available programmatically via
 | `lvc` (V1) | 8.12 L | Table 2; Eq 6 |
 | `lq` (Q) | 0.0213 L/h | Table 2; Eq 7 |
 | `lvp` (V2) | 29.2 L | Table 2; Eq 8 |
-| `e_alb_glob_ratio_cl` | -1.49 | Table 2 'A/G Ratio'; Eq 5 |
+| `cov_alb_glob_ratio_cl` | -1.49 | Table 2 'A/G Ratio'; Eq 5 |
 | A/G reference 1.55 | 1.55 | Eq 5 (= Table 1 cohort mean) |
 | `etalcl` | log(1 + 0.362^2) | Table 2 'IIV of CL (%)' 36.2; IIV on CL only (Results) |
 | `propSd` | 0.316 | Table 2 'RV (%)' 31.6; proportional error (Methods) |
@@ -66,7 +66,7 @@ clearance at the cohort A/G quartiles follows from Eq 5.
 mod <- readModelDb("Zhou_2026_rituximab")
 pars <- rxode2::rxode(mod)$theta
 
-cl_at <- function(ag) exp(pars[["lcl"]]) * (ag / 1.55)^pars[["e_alb_glob_ratio_cl"]]
+cl_at <- function(ag) exp(pars[["lcl"]]) * (ag / 1.55)^pars[["cov_alb_glob_ratio_cl"]]
 vss <- exp(pars[["lvc"]]) + exp(pars[["lvp"]])
 
 cl_tab <- tibble(

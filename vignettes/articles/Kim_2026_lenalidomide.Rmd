@@ -56,9 +56,9 @@ The same information is available programmatically via
 | `lq` | log(8.05) L/h | Table 3 theta-Q/F |
 | `lvp` | log(21.2) L | Table 3 theta-V2/F |
 | `lfu` | log(0.614) | Table 3 theta-Fu = 61.4% |
-| `e_crcl_cl` | 0.0131 | Table 3 theta-CLeGFR |
-| `e_bsa_cl` | 1.1 | Table 3 theta-CLBSA |
-| `e_bsa_vc` | 1.16 | Table 3 theta-V1BSA |
+| `cov_crcl_cl` | 0.0131 | Table 3 theta-CLeGFR |
+| `cov_bsa_cl` | 1.1 | Table 3 theta-CLBSA |
+| `cov_bsa_vc` | 1.16 | Table 3 theta-V1BSA |
 | `etalcl` | 0.189^2 | Table 3 omega CL/F = 18.9% |
 | `etalvc` | 0.308^2 | Table 3 omega V1/F = 30.8% |
 | `propSd`, `addSd` | 0.126, 2.19 ng/mL | Table 3 sigma total-proportional / total-additive |
@@ -384,7 +384,7 @@ paper_long <- bind_rows(lapply(names(paper_pta), function(s) {
 lo <- 1615.5
 hi <- 2692.5
 bsa_ref <- 1.64
-e_bsa <- th[["e_bsa_cl"]]
+e_bsa <- th[["cov_bsa_cl"]]
 pta_sim <- pta_par |>
   tidyr::crossing(dose = pta_doses) |>
   mutate(

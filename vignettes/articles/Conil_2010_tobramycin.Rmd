@@ -80,8 +80,8 @@ Table 2 "Final model (n = 49)" column.
 | Parameter / equation                                                  | Value      | Source location |
 |-----------------------------------------------------------------------|------------|-----------------|
 | `lcl` (CL intercept at typical covariates)                            | log(3.83)  | Table 2 row "CL (l h-1)" Theta 1; Final model |
-| `e_crcl_cl` (CL slope per (CRCL - 94 mL/min))                         | 0.020      | Table 2 row "CL (l h-1)" Theta 2; Final model |
-| `e_ht_cl`   (CL slope per (HT - 172 cm))                              | 0.052      | Table 2 row "CL (l h-1)" Theta 3; Final model |
+| `cov_crcl_cl` (CL slope per (CRCL - 94 mL/min))                         | 0.020      | Table 2 row "CL (l h-1)" Theta 2; Final model |
+| `cov_ht_cl`   (CL slope per (HT - 172 cm))                              | 0.052      | Table 2 row "CL (l h-1)" Theta 3; Final model |
 | `lvc` (V1)                                                            | log(25.5)  | Table 2 row "V1 (l)"     Theta 4; Final model |
 | `lq`  (Q)                                                             | log(4.74)  | Table 2 row "Q  (l h-1)" Theta 5; Final model |
 | `lvp` (V2)                                                            | log(30.6)  | Table 2 row "V2 (l)"     Theta 6; Final model |
@@ -399,7 +399,7 @@ knitr::kable(
   mL/min, THETA(3) = 0.052 L/h per cm. This is a linear-additive
   deviation from the population reference covariates 94 mL/min and
   172 cm. The packaged model encodes the equation verbatim:
-  `cl <- (exp(lcl) + e_crcl_cl * (CRCL - 94) + e_ht_cl * (HT - 172)) *
+  `cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 94) + cov_ht_cl * (HT - 172)) *
   exp(etalcl)`, with `lcl = log(3.83)` so that `exp(lcl)` recovers the
   3.83 L/h intercept. The exponential IIV multiplier `exp(etalcl)` is
   applied outside the additive covariate term, matching the paper's
@@ -429,7 +429,7 @@ knitr::kable(
   and `notes` field document the raw / non-BSA-normalized status.
   Reference 94 mL/min (population median, Conil 2010 Methods
   "Simulation and dosage regimen propositions") is paper-derived; do
-  NOT compare the magnitude of `e_crcl_cl = 0.020 L/h per mL/min`
+  NOT compare the magnitude of `cov_crcl_cl = 0.020 L/h per mL/min`
   against the BSA-normalized reference values (80, 90, or 100
   mL/min/1.73 m^2) listed in the canonical entry -- the units differ.
 

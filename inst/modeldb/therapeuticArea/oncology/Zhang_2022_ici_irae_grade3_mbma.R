@@ -96,22 +96,22 @@ Zhang_2022_ici_irae_grade3_mbma <- function() {
     logit_ref <- -3.1445
     label("Logit of the grade >= 3 irAE rate for first-line anti-PD-1 monotherapy (unitless)") # Table 3, grade >= 3, beta0 (intercept) = -3.1445 (SE 0.1271)
 
-    e_antipdl1_logit <- -0.6271
+    cov_antipdl1_logit <- -0.6271
     label("Additive logit shift for an anti-PD-L1 antibody in the regimen (unitless)") # Table 3, grade >= 3, beta1 (on Factor_PD-L1) = -0.6271 (SE 0.1651; OR 0.5341)
 
-    e_cnorm_ctla4_logit <- 0.0014
+    cov_cnorm_ctla4_logit <- 0.0014
     label("Log-odds per unit normalized anti-CTLA-4 exposure CAV/IC50 without an anti-PD-1 antibody (unitless)") # Table 3, grade >= 3, beta2 (on C_CTLA-4) = 0.0014 (SE 0.0004; OR 1.0014)
 
-    e_cnorm_ctla4_antipd1_logit <- 0.0176
+    cov_cnorm_ctla4_antipd1_logit <- 0.0176
     label("Additional log-odds per unit normalized anti-CTLA-4 exposure when an anti-PD-1 antibody is co-administered (unitless)") # Table 3, grade >= 3, beta3 (on Factor_PD-1 * C_CTLA-4) = 0.0176 (SE 0.0058; OR 1.0178)
 
-    e_antipdl1_antictla4_logit <- 1.3525
+    cov_antipdl1_antictla4_logit <- 1.3525
     label("Additive logit shift for anti-CTLA-4 + anti-PD-L1 combination (unitless)") # Table 3, grade >= 3, beta4 (on Factor_PD-L1 * Factor_CTLA-4) = 1.3525 (SE 0.3430; OR 3.8671)
 
-    e_line2_logit <- -0.6285
+    cov_line2_logit <- -0.6285
     label("Additive logit shift for second-line-or-later therapy (unitless)") # Table 3, grade >= 3, beta5 (on line2+) = -0.6285 (SE 0.1502; OR 0.5334)
 
-    e_chemo_target_logit <- 0.8790
+    cov_chemo_target_logit <- 0.8790
     label("Additive logit shift for combination with chemotherapy or targeted therapy (unitless)") # Table 3, grade >= 3, beta6 (on chemo/target) = 0.8790 (SE 0.1583; OR 2.4085)
 
     # The source is a random-effects meta-regression; the between-cohort
@@ -144,12 +144,12 @@ Zhang_2022_ici_irae_grade3_mbma <- function() {
     #            + beta4 * Factor_PD-L1 * Factor_CTLA-4
     #            + beta5 * line2+ + beta6 * chemo/target
     logit_irae_grade3 <- logit_ref +
-      e_antipdl1_logit * TRT_ANTIPDL1 +
-      e_cnorm_ctla4_logit * cnorm_ctla4 +
-      e_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1 +
-      e_antipdl1_antictla4_logit * TRT_ANTIPDL1 * antictla4 +
-      e_line2_logit * line2plus +
-      e_chemo_target_logit * chemo_target
+      cov_antipdl1_logit * TRT_ANTIPDL1 +
+      cov_cnorm_ctla4_logit * cnorm_ctla4 +
+      cov_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1 +
+      cov_antipdl1_antictla4_logit * TRT_ANTIPDL1 * antictla4 +
+      cov_line2_logit * line2plus +
+      cov_chemo_target_logit * chemo_target
 
     prob_irae_grade3 <- expit(logit_irae_grade3)
 

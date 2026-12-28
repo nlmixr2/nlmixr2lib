@@ -203,10 +203,10 @@ e <- function(model, nm) {
   ini$est[match(nm, ini$name)]
 }
 
-cyp3a5 <- e(mod_final, "e_cyp3a5_expr_cl")
-cyp3a4 <- e(mod_final, "e_cyp3a4_22_cl")
-age_ex <- e(mod_final, "e_age_cl")
-bsa_ex <- e(mod_final, "e_bsa_cl")
+cyp3a5 <- e(mod_final, "cov_cyp3a5_expr_cl")
+cyp3a4 <- e(mod_final, "cov_cyp3a4_22_cl")
+age_ex <- e(mod_final, "cov_age_cl")
+bsa_ex <- e(mod_final, "cov_bsa_cl")
 
 # Two kinds of check, which must not be conflated.
 #
@@ -340,11 +340,11 @@ paper's equation exactly.
 ```{r starting-dose-algorithm}
 cl_start <- function(age, bsa, cyp3a5_expr, cyp3a4_22) {
   tv <- exp(e(mod_start, "lcl"))
-  f5 <- 1 + (e(mod_start, "e_cyp3a5_expr_cl") - 1) * cyp3a5_expr
-  f4 <- 1 + (e(mod_start, "e_cyp3a4_22_cl") - 1) * cyp3a4_22
+  f5 <- 1 + (e(mod_start, "cov_cyp3a5_expr_cl") - 1) * cyp3a5_expr
+  f4 <- 1 + (e(mod_start, "cov_cyp3a4_22_cl") - 1) * cyp3a4_22
   tv * f5 * f4 *
-    (age / 55.72)^e(mod_start, "e_age_cl") *
-    (bsa / 1.93)^e(mod_start, "e_bsa_cl")
+    (age / 55.72)^e(mod_start, "cov_age_cl") *
+    (bsa / 1.93)^e(mod_start, "cov_bsa_cl")
 }
 
 # Dose for a target AUC0-12h, on a twice-daily schedule.

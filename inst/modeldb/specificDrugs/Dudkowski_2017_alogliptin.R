@@ -76,9 +76,9 @@ Dudkowski_2017_alogliptin <- function() {
     label("Apparent intercompartmental clearance Q/F, 70 kg (L/h)") # Suppl. Table 1 'Q/F' = 11.7 (%SEM 21.3)
 
     # Allometric exponents, fixed (Methods equation: b = 0.75 for CL/F, b = 1 for volume)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (unitless)") # Methods, PK/PD modeling: 'b = 0.75 for CL/F'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V2/F and V3/F (unitless)") # Methods, PK/PD modeling: 'b = 1 for Vz/F'
 
     # PD: sigmoid Emax on DPP-4 inhibition (%), driven by plasma alogliptin (ng/mL)
@@ -113,10 +113,10 @@ Dudkowski_2017_alogliptin <- function() {
   model({
     # Typical values switch between adult (CHILD = 0) and pediatric (CHILD = 1) estimates
     ka <- exp(lka * (1 - CHILD) + lka_ped * CHILD)
-    cl <- exp(lcl * (1 - CHILD) + lcl_ped * CHILD + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl * (1 - CHILD) + lcl_ped * CHILD + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
     ec50 <- exp(lec50 * (1 - CHILD) + lec50_ped * CHILD + etalec50)
     hill <- exp(lhill)
 

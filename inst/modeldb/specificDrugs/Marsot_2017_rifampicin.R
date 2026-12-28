@@ -57,8 +57,8 @@ Marsot_2017_rifampicin <- function() {
         "a multiplicative theta: CL/F = 5.1 L/h with fusidic acid,",
         "13.7 L/h without; V/F = 23.8 L with, 61.1 L without.",
         "The model encodes this as multiplicative effects",
-        "e_conmed_fusidic_cl = log(5.1 / 13.7) and",
-        "e_conmed_fusidic_vc = log(23.8 / 61.1) applied on the log",
+        "cov_conmed_fusidic_cl = log(5.1 / 13.7) and",
+        "cov_conmed_fusidic_vc = log(23.8 / 61.1) applied on the log",
         "scale so the CONMED_FUSIDIC = 0 reference recovers the",
         "13.7 L/h and 61.1 L typical values entered as lcl and",
         "lvc. Fusidic acid coadministration frequency in the",
@@ -149,7 +149,7 @@ Marsot_2017_rifampicin <- function() {
     # V/F typical values entered here are the reference category
     # 'without fusidic acid' values; the effect of fusidic acid
     # coadministration is applied as the multiplicative
-    # e_conmed_fusidic_cl / e_conmed_fusidic_vc log-scale offsets
+    # cov_conmed_fusidic_cl / cov_conmed_fusidic_vc log-scale offsets
     # below so that CONMED_FUSIDIC = 0 recovers Table 2's
     # 'Without fusidic acid' values (13.7 L/h and 61.1 L).
     # ============================================================
@@ -180,11 +180,11 @@ Marsot_2017_rifampicin <- function() {
     #   V/F  with fusidic acid    = 23.8 L
     #   V/F  without fusidic acid = 61.1 L    (reference)
     # Encoded here as log-scale offsets so that
-    #   exp(lcl + e_conmed_fusidic_cl) = 13.7 * exp(log(5.1/13.7)) = 5.1
-    #   exp(lvc + e_conmed_fusidic_vc) = 61.1 * exp(log(23.8/61.1)) = 23.8
+    #   exp(lcl + cov_conmed_fusidic_cl) = 13.7 * exp(log(5.1/13.7)) = 5.1
+    #   exp(lvc + cov_conmed_fusidic_vc) = 61.1 * exp(log(23.8/61.1)) = 23.8
     # ============================================================
-    e_conmed_fusidic_cl <- log(5.1 / 13.7);   label("Power-form effect of CONMED_FUSIDIC on CL/F; log with/without ratio (unitless)")   # Marsot 2017 Table 2 CL/F 'With' 5.1 vs 'Without' 13.7
-    e_conmed_fusidic_vc <- log(23.8 / 61.1);  label("Power-form effect of CONMED_FUSIDIC on V/F; log with/without ratio (unitless)")   # Marsot 2017 Table 2 V/F  'With' 23.8 vs 'Without' 61.1
+    cov_conmed_fusidic_cl <- log(5.1 / 13.7);   label("Power-form effect of CONMED_FUSIDIC on CL/F; log with/without ratio (unitless)")   # Marsot 2017 Table 2 CL/F 'With' 5.1 vs 'Without' 13.7
+    cov_conmed_fusidic_vc <- log(23.8 / 61.1);  label("Power-form effect of CONMED_FUSIDIC on V/F; log with/without ratio (unitless)")   # Marsot 2017 Table 2 V/F  'With' 23.8 vs 'Without' 61.1
 
     # ============================================================
     # Inter-individual variability (natural-log-scale variance,
@@ -234,8 +234,8 @@ Marsot_2017_rifampicin <- function() {
     # multiplies the typical CL/F by 5.1/13.7 and the typical
     # V/F by 23.8/61.1, exactly reproducing Table 2's stratified
     # typical values.
-    cl <- exp(lcl + e_conmed_fusidic_cl * CONMED_FUSIDIC + etalcl)
-    vc <- exp(lvc + e_conmed_fusidic_vc * CONMED_FUSIDIC + etalvc)
+    cl <- exp(lcl + cov_conmed_fusidic_cl * CONMED_FUSIDIC + etalcl)
+    vc <- exp(lvc + cov_conmed_fusidic_vc * CONMED_FUSIDIC + etalvc)
     ka <- exp(lka)
 
     # Micro-constant

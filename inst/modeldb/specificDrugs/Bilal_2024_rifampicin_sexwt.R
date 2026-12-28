@@ -172,11 +172,11 @@ Bilal_2024_rifampicin_sexwt <- function() {
 
     # Covariate effects. The sex coefficients are on the log scale (Monolix
     # categorical covariate on a log-normal parameter).
-    e_sexm_vc <- 0.190
+    cov_sexm_vc <- 0.190
     label("Log-scale effect of male sex on V/F (unitless)") # Table 3 'beta sex on V/F' = 0.190 (RSE 24.6%)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of body weight on V/F (unitless)") # Table 3 'beta BW on V/F' = 1.00 (Fixed)
-    e_sexm_vmax <- 0.420
+    cov_sexm_vmax <- 0.420
     label("Log-scale effect of male sex on Vmax/F (unitless)") # Table 3 'beta sex on Vmax/F' = 0.420 (RSE 20.3%)
 
     # Monolix reports random effects as omega, the SD of the log-normal eta;
@@ -221,8 +221,8 @@ Bilal_2024_rifampicin_sexwt <- function() {
     # cohort mean weight (see covariateData).
     tlag <- exp(ltlag + iov_tlag)
     d1 <- exp(ld1 + iov_d1)
-    vc <- exp(lvc + e_sexm_vc * (1 - SEXF) + iov_vc) * (WT / 72.6)^e_wt_vc
-    vmax <- exp(lvmax + e_sexm_vmax * (1 - SEXF) + etalvmax + iov_vmax)
+    vc <- exp(lvc + cov_sexm_vc * (1 - SEXF) + iov_vc) * (WT / 72.6)^cov_wt_vc
+    vmax <- exp(lvmax + cov_sexm_vmax * (1 - SEXF) + etalvmax + iov_vmax)
     km <- exp(lkm)
 
     # Figure 1: one compartment with Michaelis-Menten elimination

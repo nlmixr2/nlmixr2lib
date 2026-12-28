@@ -67,8 +67,8 @@ element of each model, e.g.
 | Structure: CL/F = CrCl (L/h) x (Cl/F)' | n/a | Equation (2) |
 | `lka_int` (CrCl) | log(0.564) 1/h | Table A3, ka |
 | `lkel` (CrCl) | log(0.128) 1/h | Table A3, K |
-| `e_crcl_cl` (CrCl) | 17.4 | Table A3, Cl/F'; Results 'Pharmacokinetics and kidney function' |
-| `etae_crcl_cl`, `etaka` (CrCl) | var 60.9961, 0.0961; cov 1.912669 | Table A3, sd(Cl/F') 7.81, sd(ka) 0.31 1/h, cor 0.79 |
+| `cov_crcl_cl` (CrCl) | 17.4 | Table A3, Cl/F'; Results 'Pharmacokinetics and kidney function' |
+| `etacov_crcl_cl`, `etaka` (CrCl) | var 60.9961, 0.0961; cov 1.912669 | Table A3, sd(Cl/F') 7.81, sd(ka) 0.31 1/h, cor 0.79 |
 | `addSd` (CrCl) | 0.099 mg/L | Table A3, Resid. SE printed 0.99 with 95% CI (0.08, 0.12) |
 | `CRCL` | mL/min, converted to L/h in `model()` | Methods 'Other measures'; Table A1 adjusted-body-weight column |
 

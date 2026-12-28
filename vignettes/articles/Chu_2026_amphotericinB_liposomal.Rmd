@@ -64,15 +64,15 @@ The same information is available programmatically via
 | `lkout_mps` | log(0.018) 1/h | Table 2 |
 | `lbmax_mps` | log(10) mg at 45 kg, fixed | Table 2; Results |
 | `lbmax_mps_disease` | log(16) mg per log10 unit | Table 2 |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_bmax_mps` | 0.75, 1, 1 (fixed) | Table 2 footnote a; Results |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_bmax_mps` | 0.75, 1, 1 (fixed) | Table 2 footnote a; Results |
 | `lcl_miltefosine` | log(0.086) L/h at FFM 40 kg | Table 2; Supplementary Results S1 |
 | `lvc_miltefosine` | log(20) L at FFM 40 kg | Table 2 |
 | `lq_miltefosine` | log(0.0012) L/h | Table 2 |
 | `lvp_miltefosine` | log(1.9) L at FFM 40 kg | Table 2 |
 | `lka_miltefosine` | log(0.225) 1/h, fixed | Table 2 footnote d; Supplementary Methods S3 |
 | `lfdepot_miltefosine` | log(1), fixed | Supplementary Methods S3 |
-| `e_dose_mf_cum_mgkg_fdepot` | -0.13, fixed | Table 2 footnote d; Supplementary Results S1 |
-| `e_ffm_cl_miltefosine`, `e_ffm_vc_vp_miltefosine` | 0.75, 1 (fixed) | Table 2 footnote c; Supplementary Methods S3 |
+| `cov_dose_mf_cum_mgkg_fdepot` | -0.13, fixed | Table 2 footnote d; Supplementary Results S1 |
+| `cov_ffm_cl_miltefosine`, `cov_ffm_vc_vp_miltefosine` | 0.75, 1 (fixed) | Table 2 footnote c; Supplementary Methods S3 |
 | `lslope_amphotericinb` | log(1.6e-4) 1/(mg h) | Table 2 |
 | `lslope_miltefosine` | log(4.9e-5) L/(mg h) | Table 2 |
 | `lrbase` | log(4.7) log10 units | Table 2 |

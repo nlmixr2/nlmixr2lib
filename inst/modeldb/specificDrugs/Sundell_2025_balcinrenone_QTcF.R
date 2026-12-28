@@ -76,7 +76,7 @@ Sundell_2025_balcinrenone_QTcF <- function() {
       source_name = "TRT_j / TRTID"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (QTcF_ijl=0). Time-fixed. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
+      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (QTcF_ijl=0). Time-fixed. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -140,7 +140,7 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     label("Intercept theta0 on DeltaQTcF: placebo, pre-dose, mean baseline (ms)")
     # Table S1 'theta0 (intercept)' = -0.267 (95% CI -2.283, 1.750)
 
-    e_on_treatment_e0 <- 0.359
+    cov_on_treatment_e0 <- 0.359
     label("Treatment-specific intercept theta1 for the balcinrenone arm (ms)")
     # Table S1 'theta1 (active arm)' = 0.359 (95% CI -1.648, 2.366), reference 'Placebo arm'
 
@@ -149,55 +149,55 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     # Table S1 'theta2 (slope concentration)' = -0.003 (95% CI -0.181, 0.176); Abstract 'ms/umol/L'
 
     # Nominal-time intercept shifts theta3 against the 'Time = 0' reference.
-    e_ntime0p5_e0 <- -2.908
+    cov_ntime0p5_e0 <- -2.908
     label("Effect of the 0.5 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 0.5)' = -2.908 (95% CI -4.579, -1.238)
 
-    e_ntime1_e0 <- -0.822
+    cov_ntime1_e0 <- -0.822
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 1)' = -0.822 (95% CI -2.503, 0.858)
 
-    e_ntime2_e0 <- -0.644
+    cov_ntime2_e0 <- -0.644
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 2)' = -0.644 (95% CI -2.315, 1.028)
 
-    e_ntime3_e0 <- -0.671
+    cov_ntime3_e0 <- -0.671
     label("Effect of the 3 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 3)' = -0.671 (95% CI -2.341, 1.000)
 
-    e_ntime3p5_e0 <- 0.585
+    cov_ntime3p5_e0 <- 0.585
     label("Effect of the 3.5 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 3.5)' = 0.585 (95% CI -2.315, 3.484); fractionated arms only
 
-    e_ntime4_e0 <- 1.228
+    cov_ntime4_e0 <- 1.228
     label("Effect of the 4 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 4)' = 1.228 (95% CI -0.454, 2.911)
 
-    e_ntime6_e0 <- -0.658
+    cov_ntime6_e0 <- -0.658
     label("Effect of the 6 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 6)' = -0.658 (95% CI -2.271, 0.954)
 
-    e_ntime8_e0 <- -2.997
+    cov_ntime8_e0 <- -2.997
     label("Effect of the 8 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 8)' = -2.997 (95% CI -4.611, -1.383)
 
-    e_ntime12_e0 <- -1.475
+    cov_ntime12_e0 <- -1.475
     label("Effect of the 12 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 12)' = -1.475 (95% CI -3.153, 0.203)
 
-    e_ntime24_e0 <- -2.011
+    cov_ntime24_e0 <- -2.011
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 24)' = -2.011 (95% CI -3.730, -0.292)
 
-    e_ntime36_e0 <- -1.774
+    cov_ntime36_e0 <- -1.774
     label("Effect of the 36 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 36)' = -1.774 (95% CI -3.505, -0.044)
 
-    e_ntime48_e0 <- -2.128
+    cov_ntime48_e0 <- -2.128
     label("Effect of the 48 h nominal time point on the intercept (ms)")
     # Table S1 'theta3 (time = 48)' = -2.128 (95% CI -3.920, -0.336)
 
-    e_qtc_bl_e0 <- -0.052
+    cov_qtc_bl_e0 <- -0.052
     label("Effect of centered baseline QTcF on the intercept, theta4 (ms/ms)")
     # Table S1 'theta4 (BQTcF-mean BQTcF)' = -0.052 (95% CI -0.108, 0.003)
 
@@ -230,10 +230,10 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     nt36 <- (NTIME >= 30) * (NTIME < 42)
     nt48 <- (NTIME >= 42)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 +
-      e_ntime3_e0 * nt3 + e_ntime3p5_e0 * nt3p5 + e_ntime4_e0 * nt4 +
-      e_ntime6_e0 * nt6 + e_ntime8_e0 * nt8 + e_ntime12_e0 * nt12 +
-      e_ntime24_e0 * nt24 + e_ntime36_e0 * nt36 + e_ntime48_e0 * nt48
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 +
+      cov_ntime3_e0 * nt3 + cov_ntime3p5_e0 * nt3p5 + cov_ntime4_e0 * nt4 +
+      cov_ntime6_e0 * nt6 + cov_ntime8_e0 * nt8 + cov_ntime12_e0 * nt12 +
+      cov_ntime24_e0 * nt24 + cov_ntime36_e0 * nt36 + cov_ntime48_e0 * nt48
 
     # Baseline QTcF centered on the overall mean baseline, which the paper
     # does not print; 400 ms is the rounded standard (see covariateData).
@@ -241,8 +241,8 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

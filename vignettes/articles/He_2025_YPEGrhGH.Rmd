@@ -87,10 +87,10 @@ equations".
 | `lq` | `log(0.05575)` L/h | Table 3, `CL2/F` (RSE 10.15%) |
 | `lvmax` | `log(80.13)` ug/h | Table 3, `Vmax` (RSE 7.82%) |
 | `lkm` | `log(70.08)` ug/L | Table 3, `Km` (RSE 13.78%) |
-| `e_age_ka` | `-0.6957` | Table 3, `AGE on Ka` (RSE 28.49%) |
-| `e_age_vc` | `1.470` | Table 3, `AGE on V1/F` (RSE 24.69%) |
-| `e_age_vmax` | `0.7989` | Table 3, `AGE on Vmax` (RSE 18.37%) |
-| `e_wt_vmax` | `2.202` | Table 3, `WEIGHT on Vmax` (RSE 18.05%) |
+| `cov_age_ka` | `-0.6957` | Table 3, `AGE on Ka` (RSE 28.49%) |
+| `cov_age_vc` | `1.470` | Table 3, `AGE on V1/F` (RSE 24.69%) |
+| `cov_age_vmax` | `0.7989` | Table 3, `AGE on Vmax` (RSE 18.37%) |
+| `cov_wt_vmax` | `2.202` | Table 3, `WEIGHT on Vmax` (RSE 18.05%) |
 | AGE centred at 35.5 years | n/a | Supplement, PopPK model equations: `Ka = 0.01086 x (AGE/35.5)^-0.6957` |
 | WEIGHT centred at 70 kg | n/a | Supplement, PopPK model equations: `Vmax = 80.13 x (AGE/35.5)^0.7989 x (WEIGHT/70)^2.202` |
 | Covariate functional form (power model) | n/a | Equation 1: `theta_i = theta_TV x (Cov_i / Cov_median)^theta_x` |

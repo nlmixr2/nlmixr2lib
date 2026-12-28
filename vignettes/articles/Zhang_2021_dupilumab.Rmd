@@ -65,12 +65,12 @@ albumin, 111 mL/min/1.73 m^2 creatinine clearance, and ADA-negative.
 | `lvmax` (Vmax, MM elimination)        | `log(1.39)` mg/L/day | Table 3, Vmax row |
 | `lkm` (Km, Michaelis constant)        | `log(2.08)` mg/L     | Table 3, Km row |
 | `lfdepot` (Fsc, SC bioavailability)   | `log(0.609)`         | Table 3, Fsc row |
-| `e_wt_kel` (WT/78 exponent on Ke)     | `0.222`              | Table 3, weight effect on Ke |
-| `e_wt_vc` (WT/78 exponent on V2)      | `0.667`              | Table 3, weight effect on V2 |
-| `e_wt_vmax` (WT/78 exponent on Vmax)  | `0.224`              | Table 3, weight effect on Vmax |
-| `e_alb_vc` (ALB/44 exponent on V2)    | `-0.484`             | Table 3, albumin effect on V2 |
-| `e_crcl_kel` (CRCL/111 exponent on Ke)| `0.217`              | Table 3, CLCRN effect on Ke |
-| `e_ada_kel` (ADA effect on Ke)        | `0.191`              | Table 3, proportional ADA effect on Ke |
+| `cov_wt_kel` (WT/78 exponent on Ke)     | `0.222`              | Table 3, weight effect on Ke |
+| `cov_wt_vc` (WT/78 exponent on V2)      | `0.667`              | Table 3, weight effect on V2 |
+| `cov_wt_vmax` (WT/78 exponent on Vmax)  | `0.224`              | Table 3, weight effect on Vmax |
+| `cov_alb_vc` (ALB/44 exponent on V2)    | `-0.484`             | Table 3, albumin effect on V2 |
+| `cov_crcl_kel` (CRCL/111 exponent on Ke)| `0.217`              | Table 3, CLCRN effect on Ke |
+| `cov_ada_kel` (ADA effect on Ke)        | `0.191`              | Table 3, proportional ADA effect on Ke |
 | `var(etalkel)`                        | `0.0385` (CV ~19.6%) | Table 3, Ke IIV |
 | `var(etalvc)`                         | `0.00834` (CV ~9.13%)| Table 3, V2 IIV |
 | `var(etalvmax)`                       | `0.0589` (CV ~24.3%) | Table 3, Vmax IIV |

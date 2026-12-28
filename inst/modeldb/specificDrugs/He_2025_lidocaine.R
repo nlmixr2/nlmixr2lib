@@ -41,7 +41,7 @@ He_2025_lidocaine <- function() {
 
   covariateData <- list(
     TUMSZ = list(
-      description = "Preoperative liver tumour size, measured by imaging as the largest lesion diameter. Enters lidocaine clearance as a power term (TUMSZ / 50 mm)^e_tumsz_cl with a negative exponent, so clearance falls as tumour size rises; the authors read this as an indirect surrogate for the remaining functional liver mass (Discussion, p. 6266).",
+      description = "Preoperative liver tumour size, measured by imaging as the largest lesion diameter. Enters lidocaine clearance as a power term (TUMSZ / 50 mm)^cov_tumsz_cl with a negative exponent, so clearance falls as tumour size rises; the authors read this as an indirect surrogate for the remaining functional liver mass (Discussion, p. 6266).",
       units = "mm",
       type = "continuous",
       reference_category = NULL,
@@ -57,7 +57,7 @@ He_2025_lidocaine <- function() {
       source_name = "DOSE"
     ),
     WT = list(
-      description = "Total body weight at baseline. Enters the lidocaine-to-MEGX fraction metabolised as a power term (WT / 60 kg)^e_wt_cl_fm_megx with a negative exponent.",
+      description = "Total body weight at baseline. Enters the lidocaine-to-MEGX fraction metabolised as a power term (WT / 60 kg)^cov_wt_cl_fm_megx with a negative exponent.",
       units = "kg",
       type = "continuous",
       reference_category = NULL,
@@ -220,15 +220,15 @@ He_2025_lidocaine <- function() {
     # total body weight mean 60.32 kg, rounded to the 60 kg the authors
     # themselves use for their 'typical' simulated individual; total dose
     # 86.07 + 57.97 * 3.90 = 312 mg). See vignette Errata.
-    e_tumsz_cl <- -0.382
+    cov_tumsz_cl <- -0.382
     label("Power exponent on (TUMSZ / 50 mm) for lidocaine clearance (unitless)")  # Table 2 row 'The effect of SIZE on CL' = -0.382 (95% CI -0.717, -0.047; RSE 44.8%)
-    e_dose_fm_megx <- 0.669
+    cov_dose_fm_megx <- 0.669
     label("Power exponent on (DOSE_LIDOCAINE_MG / 312 mg) for the lidocaine-to-MEGX fraction metabolised (unitless)")  # Table 2 row 'The effect of DOSE on CL FM' = 0.669 (95% CI 0.161, 1.177; RSE 38.7%)
-    e_wt_fm_megx <- -1.09
+    cov_wt_fm_megx <- -1.09
     label("Power exponent on (WT / 60 kg) for the lidocaine-to-MEGX fraction metabolised (unitless)")  # Table 2 row 'The effect of TBW on CL FM' = -1.09 (95% CI -2.66, 0.48; RSE 73.5%)
-    e_dose_vp <- 1.27
+    cov_dose_vp <- 1.27
     label("Power exponent on (DOSE_LIDOCAINE_MG / 312 mg) for the lidocaine peripheral volume (unitless)")  # Table 2 row 'The effect of DOSE on V2' = 1.27 (95% CI 0.315, 2.225; RSE 38.3%)
-    e_dose_cl_gx <- 1
+    cov_dose_cl_gx <- 1
     label("Power exponent on (DOSE_LIDOCAINE_MG / 312 mg) for GX clearance (unitless)")  # Table 2 row 'The effect of DOSE on CLG' = 1 (95% CI -0.196, 2.196; RSE 61%)
 
     # ------------------------------------------------------------------
@@ -283,22 +283,22 @@ He_2025_lidocaine <- function() {
   model({
     # 1. Individual parameters. Power covariate models on the normalised
     #    covariates; exponential (log-normal) inter-individual variability.
-    cl <- exp(lcl + e_tumsz_cl * log(TUMSZ / 50) + etalcl)
+    cl <- exp(lcl + cov_tumsz_cl * log(TUMSZ / 50) + etalcl)
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + e_dose_vp * log(DOSE_LIDOCAINE_MG / 312) + etalvp)
+    vp <- exp(lvp + cov_dose_vp * log(DOSE_LIDOCAINE_MG / 312) + etalvp)
     q  <- exp(lq + etalq)
 
     # Fraction of lidocaine clearance routed to MEGX, and fraction of
     # MEGX clearance routed to GX. fm_gx carries neither covariates nor
     # IIV in the source.
-    fm_megx <- exp(lfm_megx + e_dose_fm_megx * log(DOSE_LIDOCAINE_MG / 312) +
-                     e_wt_fm_megx * log(WT / 60) + etalfm_megx)
+    fm_megx <- exp(lfm_megx + cov_dose_fm_megx * log(DOSE_LIDOCAINE_MG / 312) +
+                     cov_wt_fm_megx * log(WT / 60) + etalfm_megx)
     fm_gx   <- exp(lfm_gx)
 
     # Metabolite elimination clearances. cl_megx carries no covariates
     # and no IIV in the source.
     cl_megx <- exp(lcl_megx)
-    cl_gx   <- exp(lcl_gx + e_dose_cl_gx * log(DOSE_LIDOCAINE_MG / 312) + etalcl_gx)
+    cl_gx   <- exp(lcl_gx + cov_dose_cl_gx * log(DOSE_LIDOCAINE_MG / 312) + etalcl_gx)
 
     # 2. Micro-constants.
     kel     <- cl / vc

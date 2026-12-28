@@ -66,7 +66,7 @@ The same information is available programmatically, for example
 |---|---|---|
 | Two-compartment PK, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Eq. 1 (ADVAN3 TRANS4) |
 | `lcl` (CL at SBP = 135 mmHg) | 2.65 L/min | Table 2, 'PK model with covariate'; Abstract |
-| `e_sbp_cl` | 0.00714 per mmHg, `CL = 2.65 * (1 - 0.00714 * (SBP - 135))` | Table 2; Results; Abstract |
+| `cov_sbp_cl` | 0.00714 per mmHg, `CL = 2.65 * (1 - 0.00714 * (SBP - 135))` | Table 2; Results; Abstract |
 | `lvc` | 27.7 L | Table 2 |
 | `lq` (CLD) | 2.73 L/min | Table 2 |
 | `lvp` (VT) | 801 L | Table 2 |

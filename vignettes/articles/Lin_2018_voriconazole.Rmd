@@ -74,12 +74,12 @@ The table below collects the entries in one place.
 | `lcl` (CL for EM/UM reference) | 6.41 L/h | Derived: Table 3 theta_CL * exp(theta_3) = 2.88 * exp(0.80) |
 | `lvc` (V at WT = 56.1 kg) | 169.27 L | Table 3 final model: theta_V |
 | `lfdepot` (F at POD <= 30 days) | 0.58 (58%) | Table 3 final model: theta_F |
-| `e_wt_vc` (WT power exponent on V) | 1.30 | Table 3 final model: theta_1 |
-| `e_im_cl` (IM vs EM/UM shift on CL) | -0.35 | Derived: Table 3 theta_2 - theta_3 = 0.45 - 0.80 |
-| `e_pm_cl` (PM vs EM/UM shift on CL) | -0.80 | Derived: Table 3 -theta_3 |
-| `e_pot2_fdepot` (POD 30-180 d shift on F) | 0.43 | Table 3 final model: theta_4 |
-| `e_pot3_fdepot` (POD 180-365 d shift on F) | 0.57 | Table 3 final model: theta_5 |
-| `e_pot4_fdepot` (POD > 365 d shift on F) | 0.57 | Table 3 final model: theta_6 |
+| `cov_wt_vc` (WT power exponent on V) | 1.30 | Table 3 final model: theta_1 |
+| `cov_im_cl` (IM vs EM/UM shift on CL) | -0.35 | Derived: Table 3 theta_2 - theta_3 = 0.45 - 0.80 |
+| `cov_pm_cl` (PM vs EM/UM shift on CL) | -0.80 | Derived: Table 3 -theta_3 |
+| `cov_pot2_fdepot` (POD 30-180 d shift on F) | 0.43 | Table 3 final model: theta_4 |
+| `cov_pot3_fdepot` (POD 180-365 d shift on F) | 0.57 | Table 3 final model: theta_5 |
+| `cov_pot4_fdepot` (POD > 365 d shift on F) | 0.57 | Table 3 final model: theta_6 |
 | IIV V (CV%)  | 39% | Table 3 omega_V and Discussion paragraph |
 | IIV CL (CV%) | 42% | Table 3 omega_CL and Discussion paragraph |
 | IIV F (CV%)  | 22% | Table 3 omega_F and Discussion paragraph |
@@ -361,7 +361,7 @@ ggplot(day5_trough_po, aes(POD, Cc, colour = phenotype)) +
   implicitly at exp(0)). The model file is reparameterized to use the
   canonical CYP2C19_IM / CYP2C19_PM indicators with EM/UM as the implicit
   reference (both indicators = 0). The reparameterized values
-  (`lcl = log(6.41)`, `e_im_cl = -0.35`, `e_pm_cl = -0.80`) reproduce
+  (`lcl = log(6.41)`, `cov_im_cl = -0.35`, `cov_pm_cl = -0.80`) reproduce
   Lin 2018's per-phenotype CL exactly; this is a documentation-style change
   rather than a numerical-fit change.
 - **POD month boundaries translated to integer days.** Lin 2018 categorizes

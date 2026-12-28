@@ -1,0 +1,10 @@
+names:
+- k12
+type: bare-pk
+role: First-order distribution rate constant from central to `peripheral1` (1 / time).
+  Used in rate-constant-parameterised 2- and 3-compartment models.
+example_models:
+- Hooper_2025_iohexol.R
+- Parkinson_2025_balcinrenone.R
+gloss: canonical bare central-to-first-peripheral rate constant
+section: Bare structural PK parameters

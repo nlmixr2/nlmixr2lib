@@ -53,8 +53,8 @@ MilenkovicGrisic_2024_bintrafuspAlfa_nsclc <- function() {
     lkse   <- log(0.0368) ; label("Typical exponential tumor-shrinkage rate constant ks (1/week)") # Table 2 bintrafusp alfa: ks (week-1) = 0.0368, RSE 12.8; Results text 0.0368
     lp     <- log(0.728)  ; label("Typical linear tumor-growth rate constant kg (mm/week)")        # Table 2 bintrafusp alfa: kg (mm/week) = 0.728, RSE 17.9; Results text 0.728
 
-    e_crp_rbase    <-  0.125 ; label("Power exponent of CRP on BTS (unitless)")                                 # Table 2 bintrafusp alfa: Effect of CRP on baseline TS = 0.125, RSE 23.8
-    e_lymphpct_p   <- -0.623 ; label("Power exponent of lymphocytes as a percentage of leukocytes on kg (unitless)") # Table 2 bintrafusp alfa: Effect of lymphocyte as percentage of total leukocytes on kg = -0.623, RSE 43.7
+    cov_crp_rbase    <-  0.125 ; label("Power exponent of CRP on BTS (unitless)")                                 # Table 2 bintrafusp alfa: Effect of CRP on baseline TS = 0.125, RSE 23.8
+    cov_lymphpct_p   <- -0.623 ; label("Power exponent of lymphocytes as a percentage of leukocytes on kg (unitless)") # Table 2 bintrafusp alfa: Effect of lymphocyte as percentage of total leukocytes on kg = -0.623, RSE 43.7
 
     # IIV: Table 2 reports %CV; omega^2 = log(1 + CV^2). Off-diagonals are
     # corr * sqrt(omega_i^2 * omega_j^2) from the Table 2 correlations.
@@ -72,9 +72,9 @@ MilenkovicGrisic_2024_bintrafuspAlfa_nsclc <- function() {
   model({
     # Power covariate effects with maintainers' reference values (CRP 10 mg/L,
     # lymphocytes 20 percent of leukocytes).
-    rbase <- exp(lrbase + etalrbase) * (CRP / 10)^e_crp_rbase
+    rbase <- exp(lrbase + etalrbase) * (CRP / 10)^cov_crp_rbase
     kse <- exp(lkse + etalkse)
-    p <- exp(lp + etalp) * (LYMPH_PCT / 20)^e_lymphpct_p
+    p <- exp(lp + etalp) * (LYMPH_PCT / 20)^cov_lymphpct_p
 
     # Milenkovic-Grisic 2024 Eq 1: TS(t) = BTS * exp(-ks * t) + kg * t, with t
     # in weeks from the first bintrafusp alfa dose.

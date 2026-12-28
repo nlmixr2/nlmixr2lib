@@ -33,6 +33,8 @@ Patel_2011_fluconazole <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
@@ -123,10 +125,10 @@ Patel_2011_fluconazole <- function() {
     #   lcl_nonren <- log(CL_NCVVHDF) = log(1.01)  (Table 2)
     # The typicals are anchored to the fresh-filter case (FILT_AGE_HI = 0);
     # the > 48 h filter case is applied as a multiplicative reduction on
-    # the lcl_renal arm via e_filt_age_hi_cl_renal in model().
+    # the lcl_renal arm via cov_filt_age_hi_cl_renal in model().
     # -----------------------------------------------------------------------
     lcl_renal  <- log(1.66); label("Typical CL_CVVHDF (dialysis-route fluconazole CL) at FILT_AGE_HI = 0 (L/h)")  # Patel 2011 Table 2: CL_CVVHDF = 1.66 L/h
-    lcl_nonren <- log(1.01); label("Typical CL_NCVVHDF (non-CVVHDF fluconazole CL) (L/h)")                          # Patel 2011 Table 2: CL_NCVVHDF = 1.01 L/h
+    lcl_nonrenal <- log(1.01); label("Typical CL_NCVVHDF (non-CVVHDF fluconazole CL) (L/h)")                          # Patel 2011 Table 2: CL_NCVVHDF = 1.01 L/h
     lvc        <- log(31.7); label("Typical central volume of distribution Vc (L)")                                  # Patel 2011 Table 2: Vc = 31.7 L
     lvp        <- log(21.9); label("Typical peripheral volume of distribution Vp (L)")                               # Patel 2011 Table 2: Vp = 21.9 L
     lq         <- log(27.6); label("Typical inter-compartmental clearance Q (L/h)")                                  # Patel 2011 Table 2: Q = 27.6 L/h
@@ -137,14 +139,14 @@ Patel_2011_fluconazole <- function() {
     #
     # ffCL_CVVHDF = 0.368 (Patel 2011 Table 2): multiplicative factor on the
     # CVVHDF clearance arm when the hemofilter has been in use for more than
-    # 48 h. Encoded as e_filt_age_hi_cl_renal^FILT_AGE_HI in model() so that
+    # 48 h. Encoded as cov_filt_age_hi_cl_renal^FILT_AGE_HI in model() so that
     # FILT_AGE_HI = 0 (fresh filter) gives multiplier 1 and FILT_AGE_HI = 1
     # (> 48 h filter) gives multiplier 0.368 (Patel 2011 Discussion: filters
     # in use > 48 h reduced CVVHDF efficiency to 37 percent of total
     # fluconazole clearance). The effect is estimated (not fixed); the
     # bootstrap 95 percent CI is 0.326-0.426 (Patel 2011 Table 2).
     # -----------------------------------------------------------------------
-    e_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1; filter > 48 h (unitless)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
+    cov_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1; filter > 48 h (unitless)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Patel 2011 Table 2, %CV column.
@@ -169,7 +171,7 @@ Patel_2011_fluconazole <- function() {
     # that none of the parameters were poorly estimated").
     # -----------------------------------------------------------------------
     etalcl_renal  ~ log(1 + 0.198^2)  # Patel 2011 Table 2: BSV CL_CVVHDF = 19.8 % CV
-    etalcl_nonren ~ log(1 + 0.771^2)  # Patel 2011 Table 2: BSV CL_NCVVHDF = 77.1 % CV
+    etalcl_nonrenal ~ log(1 + 0.771^2)  # Patel 2011 Table 2: BSV CL_NCVVHDF = 77.1 % CV
     etalvc        ~ log(1 + 0.229^2)  # Patel 2011 Table 2: BSV Vc = 22.9 % CV
     etaldur       ~ log(1 + 0.230^2)  # Patel 2011 Table 2: BSV D1 = 23.0 % CV
 
@@ -211,14 +213,14 @@ Patel_2011_fluconazole <- function() {
     # Individual PK parameters.
     #
     # CL_CVVHDF carries lognormal IIV and a multiplicative reduction when
-    # FILT_AGE_HI = 1 (e_filt_age_hi_cl_renal^FILT_AGE_HI evaluates to 1
+    # FILT_AGE_HI = 1 (cov_filt_age_hi_cl_renal^FILT_AGE_HI evaluates to 1
     # when FILT_AGE_HI = 0 and to 0.368 when FILT_AGE_HI = 1; this is the
     # same power-encoding precedent used by Goti 2018 vancomycin for
     # 0.7^RRT_HEMODIAL_STATUS and 0.5^RRT_HEMODIAL_STATUS).
     # -------------------------------------------------------------------
-    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * e_filt_age_hi_cl_renal^FILT_AGE_HI
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl        <- cl_renal + cl_nonren
+    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * cov_filt_age_hi_cl_renal^FILT_AGE_HI
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl        <- cl_renal + cl_nonrenal
     vc        <- exp(lvc + etalvc)
     vp        <- exp(lvp)
     q         <- exp(lq)

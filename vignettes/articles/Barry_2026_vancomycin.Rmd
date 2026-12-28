@@ -1,0 +1,329 @@
+---
+title: "Vancomycin in cystic fibrosis (Barry 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in cystic fibrosis (Barry 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Barry 2026 analysed intravenous vancomycin in persons with cystic fibrosis
+treated for an acute pulmonary exacerbation. Two models were built in sequence
+and both are packaged:
+
+1. **`Barry_2026_vancomycin`** -- a one-compartment population PK model
+   (NONMEM, Table 3 and the Supplement 1 control stream). Clearance scales
+   with Cockcroft-Gault creatinine clearance and carries between-subject and
+   inter-occasion variability. A second state, `auc_central`, integrates the
+   serum concentration exactly as the control stream does, giving the
+   cumulative AUC over a dosing occasion.
+2. **`Barry_2026_vancomycin_aki`** -- a mixed-effects logistic regression
+   (Table 4) for the RIFLE 'Risk' kidney-injury criterion at 24-h evaluation
+   points, driven by `log2` of the occasion's cumulative AUC
+   (`AUC_VANCOMYCIN_CUM`) and by whether the occasion is the patient's second
+   or later one.
+
+* Citation: `r readModelDb("Barry_2026_vancomycin")()$reference`
+* Article: <https://doi.org/10.1002/ppul.71748>
+* PubMed Central open access: <https://pmc.ncbi.nlm.nih.gov/articles/PMC13406165/>
+
+```{r load-models}
+mod_pk <- readModelDb("Barry_2026_vancomycin")
+mod_aki <- readModelDb("Barry_2026_vancomycin_aki")
+```
+
+# Population
+
+The analysis used retrospective records from the Minnesota Cystic Fibrosis
+Center (January 2011 to June 2020): 52 patients aged 12 years or older with an
+MRSA-positive culture, 103 dosing occasions (a new occasion after more than
+14 days without vancomycin; 1 to 9 per patient) and 590 serum concentrations,
+mostly troughs (Results 'Study Data', Tables 1-2). Patients were 48% female,
+aged 15.8-73.8 years (median 32.5) and weighed 39-102 kg (median 65); the
+Cockcroft-Gault creatinine clearance had a median of 108.2 mL/min
+(18.8-251.3). The mean daily dose was 2000 mg (500-6000 mg), given about
+every 12 h for inpatients. Sixteen patients (19 occasions) met the RIFLE
+'Risk' criterion at least once.
+
+```{r population, eval = FALSE}
+str(mod_pk()$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | one compartment, IV; `d/dt(auc_central) = Cc` | Results; Supplement 1 `$DES` |
+| `lcl` | log(5.06 L/h) | Table 3 |
+| `lvc` | log(92.7 L) | Table 3 |
+| `cov_crcl_cl` | 1.04, `CL = TVCL * (CRCL/114.13)^1.04` | Table 3; Equation 1; Supplement 1 `$PK` (centring value) |
+| `etalcl` | log(0.269^2 + 1) = 0.0699 | Table 3 (26.9 %CV) |
+| `etalvc` | log(0.671^2 + 1) = 0.3717 | Table 3 (67.1 %CV) |
+| `etaiov_lcl` | log(0.185^2 + 1) = 0.0337, per occasion | Table 3 (18.5 %CV); Supplement 1 `$OMEGA BLOCK(1) SAME` |
+| `propSd`, `addSd` | 0.187, 2.6 mg/L; independent epsilons | Table 3; Supplement 1 `$ERROR` |
+| `logit_ref` | -11.9 | Table 4 'Intercept' |
+| `cov_auc_logit` | 0.282 per doubling of AUCcum | Table 4 'Log2(AUCcum)' |
+| `cov_occ_logit` | 3.89 for occasion >= 2 | Table 4 'OCC >= 2' |
+| `etalogit_ref` | variance 22.7 | Table 4 random effect 'ID' |
+| `etaiov_logit_ref` | variance 6.27, per occasion | Table 4 random effect 'OCC:ID' |
+| `addSd_prob_aki` | fixed 0.001 | Not from source (Bernoulli likelihood); see Assumptions |
+
+# Check 1 -- typical-value PK against closed forms
+
+The typical patient (creatinine clearance 114.13 mL/min, all random effects
+zero) receives 1000 mg every 12 h as a 1-h infusion for 7 days, one regimen
+consistent with the Table 2 averages. A one-compartment infusion has closed
+forms for the steady-state trough and for the AUC over one dosing interval
+(`Dose / CL`), so the solve is checked against them. Both sides use the same
+parameters, so the bound is tight.
+
+```{r pk-typical}
+dose <- 1000
+tau <- 12
+tinf <- 1
+n_dose <- 14
+crcl_ref <- 114.13
+
+obs_times <- sort(unique(c(seq(0, n_dose * tau, by = 0.5), (1:n_dose) * tau)))
+ev_pk <- rbind(
+  data.frame(
+    id = 1L, time = (seq_len(n_dose) - 1) * tau, evid = 1L, amt = dose,
+    rate = dose / tinf, cmt = "central"
+  ),
+  data.frame(
+    id = 1L, time = obs_times, evid = 0L, amt = 0, rate = 0, cmt = "central"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::mutate(CRCL = crcl_ref, OCC = 1L)
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk), events = ev_pk, returnType = "data.frame"
+)
+
+cl_typ <- 5.06
+v_typ <- 92.7
+k <- cl_typ / v_typ
+trough_ss <- (dose / tinf / cl_typ) * (1 - exp(-k * tinf)) *
+  exp(-k * (tau - tinf)) / (1 - exp(-k * tau))
+
+last <- (n_dose - 1) * tau
+sim_trough <- sim_typ$Cc[sim_typ$time == last][1]
+auc_last <- diff(sim_typ$auc_central[sim_typ$time %in% c(last, last + tau)])
+
+data.frame(
+  quantity = c("Trough before the last dose (mg/L)", "AUC over the last interval (mg*h/L)"),
+  simulated = round(c(sim_trough, auc_last), 3),
+  closed_form = round(c(trough_ss, dose / cl_typ), 3)
+)
+
+stopifnot(
+  abs(sim_trough / trough_ss - 1) < 0.01,
+  abs(auc_last / (dose / cl_typ) - 1) < 0.001
+)
+```
+
+```{r pk-typical-plot, fig.cap = "Typical-value serum concentration for 1000 mg every 12 h (1-h infusion) at creatinine clearance 114.13 mL/min."}
+ggplot(sim_typ, aes(time / 24, Cc)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Vancomycin (mg/L)") +
+  theme_bw()
+```
+
+## Creatinine clearance and clearance
+
+Equation 1 is a power function centred at 114.13 mL/min. At steady state the
+daily AUC is the daily dose divided by the individual clearance.
+
+```{r crcl-effect}
+crcl_grid <- c(30, 60, 90, 114.13, 150, 200)
+ev_crcl <- dplyr::bind_rows(lapply(seq_along(crcl_grid), function(i) {
+  dplyr::mutate(ev_pk, id = i, CRCL = crcl_grid[i])
+}))
+sim_crcl <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk), events = ev_crcl, returnType = "data.frame",
+  keep = "CRCL"
+)
+auc24 <- sim_crcl |>
+  dplyr::group_by(id, CRCL) |>
+  dplyr::summarise(
+    auc_day7 = auc_central[time == n_dose * tau][1] - auc_central[time == (n_dose - 2) * tau][1],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    expected = 2 * dose / (cl_typ * (CRCL / crcl_ref)^1.04),
+    pct_diff = 100 * (auc_day7 / expected - 1)
+  )
+knitr::kable(auc24, digits = 2)
+stopifnot(all(abs(auc24$pct_diff) < 0.5))
+```
+
+# Check 2 -- PKNCA on the typical-value profile
+
+The paper reports no NCA, so PKNCA is checked against the same closed form
+(`AUCtau = Dose / CL`) over the last dosing interval and against the
+`auc_central` integral.
+
+```{r pknca}
+conc <- sim_typ |>
+  dplyr::filter(!is.na(Cc), time >= last, time <= last + tau) |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::mutate(id = 1L, treatment = "1000 mg q12h")
+doses <- ev_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "1000 mg q12h")
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = last, end = last + tau, auclast = TRUE, cmax = TRUE, cmin = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+knitr::kable(nca_res[, c("treatment", "PPTESTCD", "PPORRES")], digits = 3)
+
+auclast <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast"]
+stopifnot(abs(auclast / (dose / cl_typ) - 1) < 0.01)
+```
+
+# Check 3 -- the exposure-response coefficients
+
+The Results restate the Table 4 coefficients as odds ratios: the odds rise by
+32.6% (95% CI 11.0%-58.4%) per doubling of AUCcum, and are about 48 times
+higher (95% CI 3-816) on a second or later occasion.
+
+```{r er-coefficients}
+th <- mod_aki()$theta
+ors <- c(
+  or_doubling = exp(th[["cov_auc_logit"]]),
+  or_doubling_lo = exp(0.104),
+  or_doubling_hi = exp(0.460),
+  or_occ = exp(th[["cov_occ_logit"]]),
+  or_occ_lo = exp(1.07),
+  or_occ_hi = exp(6.71)
+)
+round(ors, 3)
+stopifnot(
+  abs(ors[["or_doubling"]] - 1.326) < 0.001,
+  abs(ors[["or_doubling_lo"]] - 1.110) < 0.001,
+  abs(ors[["or_doubling_hi"]] - 1.584) < 0.001,
+  # 'about 48' and '3-816' are rounded in the text.
+  abs(ors[["or_occ"]] / 48 - 1) < 0.03,
+  abs(ors[["or_occ_hi"]] / 816 - 1) < 0.01
+)
+```
+
+The packaged model evaluated with zero random intercepts reproduces the printed
+linear predictor.
+
+```{r er-typical}
+grid <- expand.grid(log2_auc = seq(6, 16, by = 0.5), OCC = c(1L, 2L))
+ev_er <- data.frame(
+  id = seq_len(nrow(grid)), time = 0, evid = 0L,
+  AUC_VANCOMYCIN_CUM = 2^grid$log2_auc, OCC = grid$OCC
+)
+sim_er <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_aki), events = ev_er, returnType = "data.frame",
+  keep = c("AUC_VANCOMYCIN_CUM", "OCC")
+)
+expected <- plogis(-11.9 + 0.282 * grid$log2_auc + 3.89 * (grid$OCC >= 2))
+stopifnot(max(abs(sim_er$prob_aki - expected)) < 1e-10)
+```
+
+# Check 4 -- chaining the two models
+
+The cumulative AUC that drives the logistic model is `auc_central` of the PK
+model, read at 24-h points from the start of the occasion. For the typical
+patient on 1000 mg every 12 h, the AUC accumulates by about
+`r round(2 * dose / cl_typ)` mg*h/L per day. Figure 3 of the paper shows median
+`log2(AUCcum)` of about 12.6 (about 6,200 mg*h/L) for occasions without the
+event, which this regimen reaches after about two weeks; the median occasion
+lasted 10.7 days.
+
+```{r chain}
+ev_long <- {
+  nd <- 2 * 21
+  ot <- seq(24, nd * tau, by = 24)
+  rbind(
+    data.frame(id = 1L, time = (seq_len(nd) - 1) * tau, evid = 1L, amt = dose,
+               rate = dose / tinf, cmt = "central"),
+    data.frame(id = 1L, time = ot, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(CRCL = crcl_ref, OCC = 1L)
+}
+auc_days <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk), events = ev_long, returnType = "data.frame"
+) |>
+  dplyr::filter(time %% 24 == 0, time > 0) |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::select(time, auc_central)
+
+ev_chain <- dplyr::bind_rows(lapply(1:2, function(o) {
+  data.frame(
+    id = o, time = auc_days$time, evid = 0L,
+    AUC_VANCOMYCIN_CUM = auc_days$auc_central, OCC = o
+  )
+}))
+sim_chain <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_aki), events = ev_chain, returnType = "data.frame",
+  keep = c("OCC", "AUC_VANCOMYCIN_CUM")
+)
+
+# The day-14 cumulative AUC equals 14 days of 2000 mg / CL to within the
+# first day's accumulation, which is below steady state.
+auc14 <- auc_days$auc_central[auc_days$time == 14 * 24]
+stopifnot(auc14 < 14 * 2 * dose / cl_typ, auc14 > 13 * 2 * dose / cl_typ)
+```
+
+```{r chain-plot, fig.cap = "Typical-value (random intercepts zero) probability of meeting the RIFLE 'Risk' criterion against day of the occasion, for 1000 mg every 12 h at creatinine clearance 114.13 mL/min. The patient-level random intercepts (variances 22.7 and 6.27 on the logit scale) are large, so individual probabilities spread widely around these curves."}
+ggplot(sim_chain, aes(time / 24, prob_aki, colour = factor(OCC, labels = c("First occasion", "Second or later")))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Day of occasion", y = "Probability (log scale)", colour = NULL) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Infusion duration.** The paper does not state it; the simulations use a
+  1-h infusion. The dosing regimen is illustrative, chosen from the Table 2
+  averages, not a regimen from the paper.
+* **Table 3 versus the control stream.** The Supplement 1 `$THETA` values
+  (5.04 L/h, 95.1 L, 1.04) are near-final values from a run before the
+  reported one; the Table 3 estimates are used.
+* **Variability scale.** Table 3 prints %CV; the variances use
+  `omega^2 = log(CV^2 + 1)`. The control stream `$OMEGA` values
+  (0.0694, 0.365, 0.0339) are close to this reading.
+* **Volume.** The Discussion quotes a volume of 99.8 L/70 kg, but the final
+  model (Table 3, control stream) has no weight effect on volume; the Table 3
+  value of 92.7 L is used.
+* **Centring value.** Equation 1 calls 114.13 mL/min the creatinine-clearance
+  median, while Table 1 prints a per-patient median of 108.2 mL/min; 114.13 is
+  taken from the control stream.
+* **Cumulative AUC per occasion.** `auc_central` integrates from the start of
+  the simulation. Barry 2026 uses the AUC of the current occasion only, so each
+  occasion must be simulated separately (or the state reset) before its value
+  is passed to `Barry_2026_vancomycin_aki` as `AUC_VANCOMYCIN_CUM`.
+* **Occasion random effects.** Both models use the rxode2 `| OCC` nesting for
+  the occasion-level random effects (the control stream's nine
+  `$OMEGA BLOCK(1) SAME` etas; Table 4's `OCC:ID` intercept).
+* **Residual error of the logistic model.** The source is a Bernoulli
+  likelihood with no residual term. A fixed additive SD of 0.001 on
+  `prob_aki` is a placeholder so the model can be simulated with nlmixr2; it
+  is not a paper value.
+* **Models not packaged.** Supplement 3 prints the alternative
+  exposure-response fits on AUC24 (two definitions), AUCnorm and cumulative
+  dose, none retained by the paper; Supplement 4 is a sensitivity analysis
+  with volume fixed to 37.7 L. Only the final models are packaged.

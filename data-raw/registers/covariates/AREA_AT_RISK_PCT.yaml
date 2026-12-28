@@ -1,0 +1,29 @@
+names:
+- AREA_AT_RISK_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Myocardial area at risk of an acute myocardial infarction: the circumferential
+  extent of abnormally contracting segments (ACS) on biplane left ventriculography
+  at the index angiography, in percent of the left-ventricular circumference. Time-fixed
+  per subject. Units: percent of the left-ventricular circumference with abnormally
+  contracting segments, e.g. 35; not a 0-1 fraction.'
+source_aliases:
+- alias: AAR
+  note: '`AAR` -- Ternant 2017 Methods ''Covariates'' (''continuous covariate: AAR
+    (% ACS)''); no value transformation.'
+  from: bullet
+example_models:
+- Ternant_2017_ck.R
+- Ternant_2017_ctni.R
+- Ternant_2017_ckmb.R
+notes: 'Reference: enters the founding models as an uncentred exponential term, `BTOT
+  = BTOT0 * exp(cov_aar_btot * AREA_AT_RISK_PCT)`, so the tabulated BTOT is the value
+  at an area at risk of 0. Ternant 2017 cohort median 34.8% (IQR 27.0-46.5) for CK
+  and cTnI and 37.4% (IQR 30.5-45.7) for CK-MB (Table 1). General scope. Spelled out
+  rather than abbreviated, with `AAR` kept as the source alias. Other modalities (SPECT
+  perfusion defect, CMR T2 oedema) report the area at risk as a percentage of left-ventricular
+  mass rather than circumference; record the modality in the model''s covariate notes,
+  because the two scales are not interchangeable.'
+gloss: canonical for myocardial area at risk
+section: Vital signs

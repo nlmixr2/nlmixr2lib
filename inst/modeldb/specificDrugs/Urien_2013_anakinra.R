@@ -110,8 +110,8 @@ Urien_2013_anakinra <- function() {
     # canonical 0.75/1.0). Urien 2013 Discussion explicitly retains the
     # estimated exponents because anakinra is a 153 amino acid peptide
     # whose values diverged from the theoretical allometric defaults.
-    e_wt_cl <- 0.47;        label("Allometric exponent on CL/F (unitless)")                                  # Urien 2013 Table 1: beta_CL = 0.47 (RSE 14%)
-    e_wt_vc <- 0.76;        label("Allometric exponent on V/F (unitless)")                                   # Urien 2013 Table 1: beta_V = 0.76 (RSE 16%)
+    cov_wt_cl <- 0.47;        label("Allometric exponent on CL/F (unitless)")                                  # Urien 2013 Table 1: beta_CL = 0.47 (RSE 14%)
+    cov_wt_vc <- 0.76;        label("Allometric exponent on V/F (unitless)")                                   # Urien 2013 Table 1: beta_V = 0.76 (RSE 16%)
 
     # Inter-individual variability. Monolix v3.2 reports omega (SD of the
     # log-normal random effect) in its "Parameter estimates" column;
@@ -137,8 +137,8 @@ Urien_2013_anakinra <- function() {
     # Allometric body-weight scaling (reference 70 kg). Estimated
     # exponents per Table 1 (final model retained the paper-fitted
     # values rather than the canonical 3/4 and 1).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     # Disposition. SC dose enters the depot; first-order absorption into

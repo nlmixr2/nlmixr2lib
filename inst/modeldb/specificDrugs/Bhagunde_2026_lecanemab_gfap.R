@@ -262,14 +262,14 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     lvp <- fixed(log(2.00));   label("Lecanemab peripheral volume at the reference subject (L)")  # Majid 2024 Table 1: V2 = 2.00 L (RSE 4.09%)
     lq  <- fixed(log(0.00718)); label("Lecanemab intercompartmental clearance (L/h)")              # Majid 2024 Table 1: Q = 0.00718 L/h (RSE 4.23%)
 
-    e_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1
-    e_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1
-    e_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
-    e_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1
-    e_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1
-    e_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
-    e_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
-    e_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
+    cov_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1
+    cov_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1
+    cov_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
+    cov_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1
+    cov_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1
+    cov_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
+    cov_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
+    cov_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
 
     # ---------------------------------------------------------------- #
     # Layer 2 -- brain amyloid plaque (amyloid PET) turnover model.     #
@@ -282,8 +282,8 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     lkout_plaque      <- fixed(log(0.0572));  label("First-order amyloid plaque elimination rate constant (1/year)")  # Bhagunde 2026 CPT:PSP Table 1: Kout = 0.0572 /year (RSE 24.4%), t1/2 = 12.1 years
     lslope_plaque     <- fixed(log(0.154));   label("Linear slope of the lecanemab-concentration effect on plaque elimination (1/(ug/mL))")  # Bhagunde 2026 CPT:PSP Table 1: Drug effect (DESLP) = 0.154 (RSE 23.7%)
 
-    e_apoe4_carrier_logitrbase_plaque <- fixed(0.629); label("Ratio applied to the logit-scale baseline plaque for APOE4 carriers, e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: APOE4 carrier on baseline amyloid PET (ratio) = 0.629 (RSE 6.36%)
-    e_age_slope_plaque                <- fixed(3.10);  label("Power exponent for age on DESLP, (AGE/72)^e (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: Age on drug effect = 3.10 (RSE 7.82%)
+    cov_apoe4_carrier_logitrbase_plaque <- fixed(0.629); label("Ratio applied to the logit-scale baseline plaque for APOE4 carriers, e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: APOE4 carrier on baseline amyloid PET (ratio) = 0.629 (RSE 6.36%)
+    cov_age_slope_plaque                <- fixed(3.10);  label("Power exponent for age on DESLP, (AGE/72)^e (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: Age on drug effect = 3.10 (RSE 7.82%)
 
     # ---------------------------------------------------------------- #
     # Layer 3 -- plasma GFAP indirect response with disease progression #
@@ -294,10 +294,10 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production; SLP, unitless in (0,1) (unitless)")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
     lprog  <- log(0.0307); label("Linear disease-progression drift on GFAP production (1/year)")            # Bhagunde 2026 Table 1: DP = 0.0307 /year (RSE 0.279%)
 
-    e_age_rbase          <- 1.03;  label("Power exponent for age on baseline GFAP, (AGE/72)^e (unitless)")                    # Bhagunde 2026 Table 1: Age on baseline GFAP (power) = 1.03 (RSE 12.1%)
-    e_wt_rbase           <- -0.66; label("Power exponent for body weight on baseline GFAP, (WT/72)^e (unitless)")             # Bhagunde 2026 Table 1: Weight on baseline GFAP (power) = -0.66 (RSE 10.2%)
-    e_mmse_rbase         <- -0.63; label("Power exponent for baseline MMSE on baseline GFAP, (SCORE_MMSE/26)^e (unitless)")   # Bhagunde 2026 Table 1: Baseline MMSE on baseline GFAP (power) = -0.63 (RSE 25.8%)
-    e_study_lec201_rbase <- 0.388; label("Log-linear effect of Study 201 enrolment on baseline GFAP, exp(e * STUDY_LEC201) (unitless)")  # Bhagunde 2026 Table 1: Study 201 on baseline GFAP = 0.388 (RSE 9.01%), assay batch effect per Section 3.2.3
+    cov_age_rbase          <- 1.03;  label("Power exponent for age on baseline GFAP, (AGE/72)^e (unitless)")                    # Bhagunde 2026 Table 1: Age on baseline GFAP (power) = 1.03 (RSE 12.1%)
+    cov_wt_rbase           <- -0.66; label("Power exponent for body weight on baseline GFAP, (WT/72)^e (unitless)")             # Bhagunde 2026 Table 1: Weight on baseline GFAP (power) = -0.66 (RSE 10.2%)
+    cov_mmse_rbase         <- -0.63; label("Power exponent for baseline MMSE on baseline GFAP, (SCORE_MMSE/26)^e (unitless)")   # Bhagunde 2026 Table 1: Baseline MMSE on baseline GFAP (power) = -0.63 (RSE 25.8%)
+    cov_study_lec201_rbase <- 0.388; label("Log-linear effect of Study 201 enrolment on baseline GFAP, exp(e * STUDY_LEC201) (unitless)")  # Bhagunde 2026 Table 1: Study 201 on baseline GFAP = 0.388 (RSE 9.01%), assay batch effect per Section 3.2.3
 
     # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
     # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK
@@ -326,11 +326,11 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     plaque_max    <- 250    # Centiloid; Bhagunde 2026 CPT:PSP: "250 represents the maximum possible amyloid plaque"
 
     # --- Layer 1: individual lecanemab PK (Majid 2024 Table 1 equations)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * (ALB / alb_ref)^e_alb_cl *
-      e_sexf_cl^SEXF * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc * e_sexf_vc^SEXF *
-      e_race_japanese_vc^RACE_JAPANESE
-    vp <- exp(lvp + etalvp) * e_race_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * (ALB / alb_ref)^cov_alb_cl *
+      cov_sexf_cl^SEXF * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc * cov_sexf_vc^SEXF *
+      cov_race_japanese_vc^RACE_JAPANESE
+    vp <- exp(lvp + etalvp) * cov_race_japanese_vp^RACE_JAPANESE
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -347,10 +347,10 @@ Bhagunde_2026_lecanemab_gfap <- function() {
 
     # --- Layer 2: brain amyloid plaque turnover
     # BSL = 250 * exp(phi) / (1 + exp(phi)); phi = TVphi * COV
-    phi_plaque   <- logitrbase_plaque * e_apoe4_carrier_logitrbase_plaque^APOE4_CARRIER
+    phi_plaque   <- logitrbase_plaque * cov_apoe4_carrier_logitrbase_plaque^APOE4_CARRIER
     rbase_plaque <- plaque_max * expit(phi_plaque)
     kout_plaque  <- exp(lkout_plaque) / hrs_per_year
-    slope_plaque <- exp(lslope_plaque) * (AGE / age_ref)^e_age_slope_plaque
+    slope_plaque <- exp(lslope_plaque) * (AGE / age_ref)^cov_age_slope_plaque
     kin_plaque   <- rbase_plaque * kout_plaque   # kin = BSL * kout
 
     d/dt(plaque) <- kin_plaque - kout_plaque * (1 + slope_plaque * Cc) * plaque
@@ -361,10 +361,10 @@ Bhagunde_2026_lecanemab_gfap <- function() {
 
     # --- Layer 3: plasma GFAP indirect response with disease progression
     rbase <- exp(lrbase + etalrbase) *
-      (AGE / age_ref)^e_age_rbase *
-      (WT / wt_ref)^e_wt_rbase *
-      (SCORE_MMSE / mmse_ref)^e_mmse_rbase *
-      exp(e_study_lec201_rbase * STUDY_LEC201)
+      (AGE / age_ref)^cov_age_rbase *
+      (WT / wt_ref)^cov_wt_rbase *
+      (SCORE_MMSE / mmse_ref)^cov_mmse_rbase *
+      exp(cov_study_lec201_rbase * STUDY_LEC201)
     kin  <- exp(lkin + etalkin)
     kout <- kin / rbase   # Bhagunde 2026: "KinG = BGFAP * KoutG (at baseline)"
     # Kept on its own line so rxode2 recognises the mu-referenced expression

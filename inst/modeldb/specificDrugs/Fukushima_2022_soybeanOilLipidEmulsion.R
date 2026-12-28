@@ -20,7 +20,7 @@ Fukushima_2022_soybeanOilLipidEmulsion <- function() {
       notes = paste(
         "Measured at the ~6:00 AM routine blood draw on the day of administration,",
         "before the infusion; held constant per subject (baseline, not time-varying).",
-        "Power effect on Kel, (TRIG / 94)^e_trig_kel, centred on the cohort median",
+        "Power effect on Kel, (TRIG / 94)^cov_trig_kel, centred on the cohort median",
         "94 mg/dL (Table 4 note). Also sets the initial plasma TG amount,",
         "central(0) = TRIG * vc (see the vignette for how this was established).",
         "Patients with baseline TG > 300 mg/dL were excluded (Methods, Patients)."
@@ -34,7 +34,7 @@ Fukushima_2022_soybeanOilLipidEmulsion <- function() {
       reference_category = NULL,
       notes = paste(
         "Baseline body weight. Scales the fixed plasma volume (0.422 dL/kg) and enters",
-        "Kel as a power effect (WT / 55.8)^e_wt_kel centred on the cohort median",
+        "Kel as a power effect (WT / 55.8)^cov_wt_kel centred on the cohort median",
         "55.8 kg (Table 4 note)."
       ),
       source_name = "body weight"
@@ -104,8 +104,8 @@ Fukushima_2022_soybeanOilLipidEmulsion <- function() {
     lkin <- log(5709); label("Zero-order endogenous TG production rate EndVLDL (mg/h)") # Table 4 theta1 = 5709 mg/h (RSE 11.4%)
     lkel <- log(2.51); label("First-order TG elimination rate constant at median TRIG and WT (1/h)") # Table 4 theta2 = 2.51 1/h (RSE 10.3%)
 
-    e_trig_kel <- -0.833; label("Power exponent of baseline TG (TRIG/94) on kel (unitless)") # Table 4 theta3 = -0.833 (RSE 14.9%)
-    e_wt_kel <- -1.27; label("Power exponent of body weight (WT/55.8) on kel (unitless)") # Table 4 theta4 = -1.27 (RSE 20.0%)
+    cov_trig_kel <- -0.833; label("Power exponent of baseline TG (TRIG/94) on kel (unitless)") # Table 4 theta3 = -0.833 (RSE 14.9%)
+    cov_wt_kel <- -1.27; label("Power exponent of body weight (WT/55.8) on kel (unitless)") # Table 4 theta4 = -1.27 (RSE 20.0%)
 
     etalkel ~ 0.187489 # Table 4 omega Kel = 43.3%, read as the SD of eta (0.433^2); see vignette
 
@@ -116,7 +116,7 @@ Fukushima_2022_soybeanOilLipidEmulsion <- function() {
     # Table 3 model 9 and Supplementary Model Selection)
     vc <- exp(lvc) * WT
     kin <- exp(lkin)
-    kel <- exp(lkel + etalkel) * (TRIG / 94)^e_trig_kel * (WT / 55.8)^e_wt_kel
+    kel <- exp(lkel + etalkel) * (TRIG / 94)^cov_trig_kel * (WT / 55.8)^cov_wt_kel
 
     # Eq 1: dA/dt = EndVLDL - A x Kel + InfRate. InfRate is the lipid
     # emulsion infusion, given as a zero-order infusion (rate) into central

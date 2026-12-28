@@ -62,7 +62,7 @@ the supplement was not required.
 | `lvc` (V1) | 82 L | Table 2, row `V 1 (L)`; RSE 33%, bootstrap median 83, 95% CI 28-169 |
 | `lq` (Q) | 26 L/h | Table 2, row `Q (L/h)`; RSE 16%, bootstrap median 26, 95% CI 5-124 |
 | `lvp` (V2) | 100 L | Table 2, row `V 2 (L)`; RSE 27%, bootstrap median 101, 95% CI 14-377 |
-| `e_wt_cl` (theta BW) | 0.66 | Table 2, row `theta BW`; RSE 38%, bootstrap median 0.69, 95% CI 0.22-1.40 |
+| `cov_wt_cl` (theta BW) | 0.66 | Table 2, row `theta BW`; RSE 38%, bootstrap median 0.69, 95% CI 0.22-1.40 |
 | `etalcl` | 0.109392 | Table 2, row `omega CL` = 34 CV%; footnote b gives CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(0.34^2 + 1) |
 | `etalvc` | 1.838961 | Table 2, row `omega V 1 (CV%)` = 230; same footnote b conversion, omega^2 = log(2.30^2 + 1) |
 | `propSd` | 0.13 | Table 2, row `sigma prop (%)` = 13; RSE 8.8%, bootstrap median 13, 95% CI 11-15 |

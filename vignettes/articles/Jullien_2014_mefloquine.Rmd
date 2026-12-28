@@ -40,8 +40,8 @@ The same information is in the model's `population` metadata.
 | `lvc = log(271)` (Vc/F, L) | 271 | Table 2, final model |
 | `lq = log(1.43)` (Q/F, L/h) | 1.43 | Table 2, final model |
 | `lvp = log(344)` (Vp/F, L) | 344 | Table 2, final model |
-| `e_wt_vc` | 0.87 | Table 2, final model (theta BW,Vc) |
-| `e_wt_vp` | 2.41 | Table 2, final model (theta BW,Vp) |
+| `cov_wt_vc` | 0.87 | Table 2, final model (theta BW,Vc) |
+| `cov_wt_vp` | 2.41 | Table 2, final model (theta BW,Vp) |
 | `etalka ~ 0.562` | omega^2 | Table 2, final model |
 | `etalcl ~ 0.0894` | omega^2 | Table 2, final model |
 | `etalvc ~ 0.0453` | omega^2 | Table 2, final model |
@@ -134,8 +134,8 @@ half_life_days <- function(wt, cl, vc, q, vp) {
 iv <- mod$theta
 fig4 <- data.frame(WT = seq(40, 70, by = 1)) |>
   dplyr::mutate(
-    vc = exp(iv[["lvc"]]) * (WT / 53)^iv[["e_wt_vc"]],
-    vp = exp(iv[["lvp"]]) * (WT / 53)^iv[["e_wt_vp"]],
+    vc = exp(iv[["lvc"]]) * (WT / 53)^iv[["cov_wt_vc"]],
+    vp = exp(iv[["lvp"]]) * (WT / 53)^iv[["cov_wt_vp"]],
     thalf = half_life_days(WT, exp(iv[["lcl"]]), vc, exp(iv[["lq"]]), vp)
   )
 

@@ -167,23 +167,23 @@ Smit_2022_moxidectin <- function() {
 
     # Allometric exponents, all fixed (Table 2 'WT on ...' rows = FIX;
     # MLXTRAN beta_*_logtWT method=FIXED).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # Table 2: WT on CL/F = 0.75 FIX.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1/F (unitless)")
     # Table 2: WT on V1/F = 1 FIX.
 
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)")
     # Table 2: WT on Q/F = 0.75 FIX.
 
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on V2/F (unitless)")
     # Table 2: WT on V2/F = 1 FIX.
 
-    e_age_vc <- -0.422
+    cov_age_vc <- -0.422
     label("Power exponent of age on V1/F (unitless)")
     # Results 3.2: 'estimated exponent of -0.422 (95% CI -0.674 to -0.197)'.
     # Table 2 prints the same estimate rounded to -0.42 (RSE 30%). The
@@ -228,10 +228,10 @@ Smit_2022_moxidectin <- function() {
     # Individual parameters (MLXTRAN [INDIVIDUAL] block; all logNormal).
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc * (AGE / ageref)^e_age_vc
-    q <- exp(lq + etalq) * (WT / wtref)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / wtref)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc * (AGE / ageref)^cov_age_vc
+    q <- exp(lq + etalq) * (WT / wtref)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / wtref)^cov_wt_vp
 
     # Micro-constants (MLXTRAN model text: k10 = CL/V1, k12 = Q/V1, k21 = Q/V2).
     kel <- cl / vc

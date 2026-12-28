@@ -61,7 +61,7 @@ str(rxode2::rxode(readModelDb("Gupta_2021_brigatinib"))$population)
 | `lvp2` (V3/F) | log(78.5) L | Table 3 |
 | `lntr` (number of transit compartments) | fixed(log(2.35)) | Table 3 and footnote c; Section 3.2 |
 | `lmtt` (mean transit time) | log(0.9) h | Table 3 |
-| `e_alb_cl` | 0.661 | Table 3, `x (albumin/38)^0.661`; Figure 1a |
+| `cov_alb_cl` | 0.661 | Table 3, `x (albumin/38)^0.661`; Figure 1a |
 | `etalcl`, `etalvc` | 0.484^2, 0.556^2 | Table 3 (IIV = sqrt(omega^2) x 100%, footnote a) |
 | CL/F-V1/F covariance | 0.228 | Table 3 |
 | `etalvp` | 0.952^2 | Table 3 (IIV on V2/F) |
@@ -230,7 +230,7 @@ typical Cav at albumin 36 g/L combined with the log-normal CL/F IIV gives the
 percentiles directly.
 
 ```{r cav-check}
-cl_36 <- exp(theta[["lcl"]]) * (36 / 38)^theta[["e_alb_cl"]]
+cl_36 <- exp(theta[["lcl"]]) * (36 / 38)^theta[["cov_alb_cl"]]
 cav_typ <- 180 / (cl_36 * 24) * 1000
 sd_cl <- sqrt(omega["etalcl", "etalcl"])
 cav_tab <- data.frame(

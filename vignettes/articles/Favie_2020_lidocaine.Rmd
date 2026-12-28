@@ -52,11 +52,11 @@ LLQ 0.2 mg/L for both analytes. PMA spanned 25 to 42.7 weeks (Discussion).
 | `lvc` | log(9.32) L | Table 4, Lidocaine V |
 | `lcl_megx` | log(1.51) L/h | Table 4, MEGX Cl |
 | `lvc_megx` | log(15.8) L | Table 4, MEGX V |
-| `e_wt_cl`, `e_wt_cl_megx` | fixed 0.75, reference 3.5 kg | Methods 2.4; Table 4 equations and footnote c |
-| `e_wt_vc`, `e_wt_vc_megx` | fixed 1, reference 3.5 kg | Methods 2.4; Table 4 equations |
-| `e_page_cl` | 0.0069 per day about PMA 280 days | Table 4 'PMA on Cl, %/d' = 0.690; equation `(1 + 0.0069 * (PMA - 280))` |
-| `e_page_cl_megx` | 0.0035 per day about PMA 280 days | Table 4 'PMA on Cl, %/d' MEGX = 0.350; equation `(1 + 0.0035 * (PMA - 280))` |
-| `e_bodytemp_cl` | 0.0726 per degC about 36.5 degC | Table 4 'TEMP on Cl' = 7.26 %/degC; equation `(1 + 0.0726 * (TEMP - 36.5))`; MEGX 'NA' |
+| `cov_wt_cl`, `cov_wt_cl_megx` | fixed 0.75, reference 3.5 kg | Methods 2.4; Table 4 equations and footnote c |
+| `cov_wt_vc`, `cov_wt_vc_megx` | fixed 1, reference 3.5 kg | Methods 2.4; Table 4 equations |
+| `cov_page_cl` | 0.0069 per day about PMA 280 days | Table 4 'PMA on Cl, %/d' = 0.690; equation `(1 + 0.0069 * (PMA - 280))` |
+| `cov_page_cl_megx` | 0.0035 per day about PMA 280 days | Table 4 'PMA on Cl, %/d' MEGX = 0.350; equation `(1 + 0.0035 * (PMA - 280))` |
+| `cov_bodytemp_cl` | 0.0726 per degC about 36.5 degC | Table 4 'TEMP on Cl' = 7.26 %/degC; equation `(1 + 0.0726 * (TEMP - 36.5))`; MEGX 'NA' |
 | BODYTEMP profile | 33.5 degC during TH, rewarming 0.4 degC/h, 36.5 degC otherwise | Table 4 footnote d |
 | `etalcl`, `etalvc` | 0.231, 0.0673 | Table 4 IIV Lidocaine (RSD 48.1%, 25.9% = sqrt of variance) |
 | `etalcl_megx`, `etalvc_megx` | 0.237, 0.478 | Table 4 IIV MEGX (RSD 48.7%, 69.1%) |

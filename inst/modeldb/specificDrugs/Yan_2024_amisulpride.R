@@ -161,7 +161,7 @@ Yan_2024_amisulpride <- function() {
     # median model used by both amisulpride studies this model was built
     # from (Yan 2024 Table 3, models M1 and M5).
     # ====================================================================
-    e_crcl_cl <- 0.364; label("Power exponent of estimated creatinine clearance on apparent clearance; CL/F ~ (CRCL/114.42)^e_crcl_cl (unitless)")  # Yan 2024 Table 5: eCLcr on CL/F = 0.364, RSE 19 percent, bootstrap median 0.36 (95% CI 0.223-0.495)
+    cov_crcl_cl <- 0.364; label("Power exponent of estimated creatinine clearance on apparent clearance; CL/F ~ (CRCL/114.42)^cov_crcl_cl (unitless)")  # Yan 2024 Table 5: eCLcr on CL/F = 0.364, RSE 19 percent, bootstrap median 0.36 (95% CI 0.223-0.495)
 
     # ====================================================================
     # Inter-individual variability (Yan 2024 Table 5, row 'Interindividual
@@ -228,7 +228,7 @@ Yan_2024_amisulpride <- function() {
     # centred on the Table 1 cohort-median eCLcr (see ini()).
     # ====================================================================
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 114.42)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 114.42)^cov_crcl_cl
     vc <- exp(lvc)
 
     # ====================================================================

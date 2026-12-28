@@ -180,8 +180,8 @@ Pfaffendorf_2026_clindamycin <- function() {
     # control stream hardcodes 0.75 and 1 rather than estimating them,
     # so neither appears in Table 2 and both are fixed here.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")                 # Methods 'Covariate model building'; S3 $PK (WGT/29.05)**0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                  # Methods 'Covariate model building'; S3 $PK (WGT/29.05)**1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")                 # Methods 'Covariate model building'; S3 $PK (WGT/29.05)**0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                  # Methods 'Covariate model building'; S3 $PK (WGT/29.05)**1
 
     # ------------------------------------------------------------------
     # Inter-individual variability. S3 declares $OMEGA BLOCK(2) over the
@@ -249,8 +249,8 @@ Pfaffendorf_2026_clindamycin <- function() {
     #    disposition parameters; clearance additionally carries the
     #    occasion-specific IOV eta. Neither CL/F nor V/F carries an IIV
     #    eta (see the ini() note on the '0 FIX' omegas).
-    cl <- exp(lcl + iov_cl) * (WT / 29.05)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 29.05)^e_wt_vc
+    cl <- exp(lcl + iov_cl) * (WT / 29.05)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 29.05)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

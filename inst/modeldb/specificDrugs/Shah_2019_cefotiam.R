@@ -189,7 +189,7 @@ Shah_2019_cefotiam <- function() {
     lcl_renal <- log(23.7911)
     label("Unbound renal clearance CL_R,u at LBM = 53 kg (L/h)")
     # Supplement Madonna listing Mean_CLR = 23.7911; Table 4 row 'Unbound renal clearance' = 23.8 L/h (SE 6.9%)
-    lcl_nonren <- log(10.9943)
+    lcl_nonrenal <- log(10.9943)
     label("Unbound non-renal clearance CL_NR,u at LBM = 53 kg (L/h)")
     # Supplement Madonna listing Mean_CLNR = 10.9943; Table 4 row 'Unbound nonrenal clearance' = 11.0 L/h (SE 7.0%)
     lvc <- log(15.5927)
@@ -217,10 +217,10 @@ Shah_2019_cefotiam <- function() {
     # Reproduced verbatim by the supplement Madonna listing as
     # FWTCL = (LBM/53)**0.75 and FWTV = (LBM/53).
     # ------------------------------------------------------------------------
-    e_lbm_cl_q <- fixed(0.75)
+    cov_lbm_cl_q <- fixed(0.75)
     label("Allometric (LBM) exponent on CL_R,u, CL_NR,u, CLd_shallow,u, CLd_deep,u (unitless)")
     # Shah 2019 Equation 2 and Section 2.6.3 (exponent fixed, not estimated)
-    e_lbm_vc_vp <- fixed(1.00)
+    cov_lbm_vc_vp <- fixed(1.00)
     label("Allometric (LBM) exponent on V1u, V2u, V3u (unitless)")
     # Shah 2019 Equation 1 and Section 2.6.3 (exponent fixed, not estimated)
 
@@ -263,7 +263,7 @@ Shah_2019_cefotiam <- function() {
     # rounding is quoted in each trailing comment.
     # ------------------------------------------------------------------------
     etalcl_renal ~ 0.0559564 # Madonna CV_CLR = 0.236551; Table 4 BSV(CLr,u) = 0.237 (SE 52.7%) -> 0.236551^2
-    etalcl_nonren ~ 0.0561837 # Madonna CV_CLNR = 0.237031; Table 4 BSV(CLnr,u) = 0.237 (SE 50.2%) -> 0.237031^2
+    etalcl_nonrenal ~ 0.0561837 # Madonna CV_CLNR = 0.237031; Table 4 BSV(CLnr,u) = 0.237 (SE 50.2%) -> 0.237031^2
     etalvc ~ 0.0358917 # Madonna CV_V1 = 0.189451; Table 4 BSV(V1u) = 0.189 (SE 74.0%) -> 0.189451^2
     etalvp ~ 0.0656651 # Madonna CV_V2 = 0.256252; Table 4 BSV(V2u) = 0.256 (SE 88.2%) -> 0.256252^2
     etalvp2 ~ 0.2033234 # Madonna CV_V3 = 0.450914; Table 4 BSV(V3u) = 0.451 (SE 131%) -> 0.450914^2
@@ -317,13 +317,13 @@ Shah_2019_cefotiam <- function() {
     # unbound fractions were estimated. The same form applies to every
     # clearance and, with the volume exponent, to every volume.
     # ---------------------------------------------------------------------
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (LBM / lbm_ref)^e_lbm_cl_q
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (LBM / lbm_ref)^e_lbm_cl_q
-    q <- exp(lq + etalq) * (LBM / lbm_ref)^e_lbm_cl_q
-    q2 <- exp(lq2 + etalq2) * (LBM / lbm_ref)^e_lbm_cl_q
-    vc <- exp(lvc + etalvc) * (LBM / lbm_ref)^e_lbm_vc_vp
-    vp <- exp(lvp + etalvp) * (LBM / lbm_ref)^e_lbm_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (LBM / lbm_ref)^e_lbm_vc_vp
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (LBM / lbm_ref)^cov_lbm_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (LBM / lbm_ref)^cov_lbm_cl_q
+    q <- exp(lq + etalq) * (LBM / lbm_ref)^cov_lbm_cl_q
+    q2 <- exp(lq2 + etalq2) * (LBM / lbm_ref)^cov_lbm_cl_q
+    vc <- exp(lvc + etalvc) * (LBM / lbm_ref)^cov_lbm_vc_vp
+    vp <- exp(lvp + etalvp) * (LBM / lbm_ref)^cov_lbm_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (LBM / lbm_ref)^cov_lbm_vc_vp
 
     # ---------------------------------------------------------------------
     # Unbound fraction: the four-way cohort-by-sex selector. This reproduces
@@ -346,7 +346,7 @@ Shah_2019_cefotiam <- function() {
     # Micro-constants.
     # ---------------------------------------------------------------------
     kel_renal <- cl_renal / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     k12 <- q / vc
     k21 <- q / vp
     k13 <- q2 / vc

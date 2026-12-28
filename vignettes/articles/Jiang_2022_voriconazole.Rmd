@@ -73,7 +73,7 @@ comment naming its source location. They are collected here for review.
 | `lcl` | 4.34 L/h | Table 2, final model "CL (L/h)" (RSE 18.6%); Eq. 6 |
 | `lvc` | 97.4 L | Table 2, final model "V (L)" (RSE 7.1%); Eq. 7 |
 | `lfdepot` | 0.951 | Table 2, final model "F1 (%)" (RSE 20.5%); Eq. 9 |
-| `e_crp_cl` | -0.135 | Table 2, final model "CRP on CL" (RSE 65.1%); Eq. 6 |
+| `cov_crp_cl` | -0.135 | Table 2, final model "CRP on CL" (RSE 65.1%); Eq. 6 |
 | `etalcl` | omega^2 = 1.01 (100.5%) | Eq. 6 exponent; Table 2 "IIV_CL (%)" |
 | `etalvc` | omega^2 = 0.0973 (31.2%) | Eq. 7 exponent; Table 2 "IIV_V (%)" |
 | `propSd` | 0.071 | Table 2, final model "RSV_CV (%)" |

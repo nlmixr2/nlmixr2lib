@@ -119,9 +119,9 @@ Redhi_2026_berzosertib_human <- function() {
     lvp <- log(167.3)
     label("Unbound peripheral volume Vp per kg (L/kg)") # Table S6: V p = 167.3 L/kg (RSE 9.7%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of weight on CL and Q (unitless)") # S1 section 1.12: exponent 0.75 fixed on Cl and Q
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of weight on Vc and Vp (unitless)") # S1 section 1.12: exponent 1 fixed on V c and V p
 
     # Parasitemia PD transferred from the mouse fit (Table 1), driven by the
@@ -149,10 +149,10 @@ Redhi_2026_berzosertib_human <- function() {
 
   model({
     # Allometric scaling on absolute parameters, centred on 72.4 kg.
-    cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(e_wt_cl - 1)
-    vc <- exp(lvc + etalvc) * WT * (WT / 72.4)^(e_wt_vc - 1)
-    q <- exp(lq + etalq) * WT * (WT / 72.4)^(e_wt_cl - 1)
-    vp <- exp(lvp + etalvp) * WT * (WT / 72.4)^(e_wt_vc - 1)
+    cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(cov_wt_cl - 1)
+    vc <- exp(lvc + etalvc) * WT * (WT / 72.4)^(cov_wt_vc - 1)
+    q <- exp(lq + etalq) * WT * (WT / 72.4)^(cov_wt_cl - 1)
+    vp <- exp(lvp + etalvp) * WT * (WT / 72.4)^(cov_wt_vc - 1)
 
     kel <- cl / vc
     k12 <- q / vc

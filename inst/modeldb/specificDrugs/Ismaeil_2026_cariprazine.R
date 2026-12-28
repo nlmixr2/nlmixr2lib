@@ -101,27 +101,27 @@ Ismaeil_2026_cariprazine <- function() {
     label("First-order absorption rate constant, Ka (1/h)") # Table 3 'ka, 1/h (fixed) 0.352'
     lcl <- fixed(log(21.5))
     label("Cariprazine apparent clearance CL/F for a 79 kg White patient (L/h)") # Table 3 'CL/F, L/h (fixed) 21.5'
-    e_wt_cl <- 0.0977
+    cov_wt_cl <- 0.0977
     label("Power exponent of WT/79 on cariprazine CL/F (unitless)") # Table 3 'Power of CL/F for weight 0.0977' (RSE 73.4%)
-    e_black_cl <- fixed(-0.0907)
+    cov_black_cl <- fixed(-0.0907)
     label("Proportional shift on cariprazine CL/F for Black race (fraction)") # Table 3 'CL/F prop shift for race = Black (fixed) -0.0907'
-    e_asian_cl <- fixed(-0.178)
+    cov_asian_cl <- fixed(-0.178)
     label("Proportional shift on cariprazine CL/F for Asian (non-Japanese) race (fraction)") # Table 3 'race = Asian (fixed) -0.178'
-    e_japanese_cl <- fixed(-0.111)
+    cov_japanese_cl <- fixed(-0.111)
     label("Proportional shift on cariprazine CL/F for Japanese race (fraction)") # Table 3 'race = Japanese (fixed) -0.111'
     lvc <- fixed(log(266))
     label("Cariprazine apparent central volume Vc/F for a 79 kg patient after the second and later doses (L)") # Table 3 'Vc/F, L (fixed) 266'
-    e_fd_vc <- fixed(2.84)
+    cov_fd_vc <- fixed(2.84)
     label("Proportional shift on cariprazine Vc/F after the first dose (fraction)") # Table 3 'Vc/F prop shift for 1st dose (fixed) 2.84'
-    e_wt_vc <- 0.998
+    cov_wt_vc <- 0.998
     label("Power exponent of WT/79 on cariprazine Vc/F (unitless)") # Table 3 'Power of Vc/F for weight 0.998' (RSE 28.6%)
     lq <- fixed(log(0.431))
     label("Cariprazine apparent first distribution clearance Q3/F (L/h)") # Table 3 'Q3/F, L (fixed) 0.431' (unit printed as L; L/h per Periclou 2021)
-    e_fd_q <- fixed(39.4)
+    cov_fd_q <- fixed(39.4)
     label("Proportional shift on cariprazine Q3/F after the first dose (fraction)") # Table 3 'Q3/F prop shift for 1st dose (fixed) 39.4'
     lvp <- fixed(log(149))
     label("Cariprazine apparent first peripheral volume Vp1/F (L)") # Table 3 'Vp1/F, L (fixed) 149'
-    e_fd_vp <- fixed(2.61)
+    cov_fd_vp <- fixed(2.61)
     label("Proportional shift on cariprazine Vp1/F after the first dose (fraction)") # Table 3 'Vp1/F prop. shift for 1st dose (fixed) 2.61'
     lq2 <- fixed(log(100))
     label("Cariprazine apparent second distribution clearance Q4/F (L/h)") # Table 3 'Q4/F, L/h (fixed) 100'
@@ -131,49 +131,49 @@ Ismaeil_2026_cariprazine <- function() {
     # DCAR (Table 4)
     lcl_dcar <- fixed(log(77.3))
     label("DCAR apparent clearance CL/F for a 79 kg White male (L/h)") # Table 4 'CL/F, L/h (fixed) 77.3'
-    e_wt_cl_dcar <- 0.0697
+    cov_wt_cl_dcar <- 0.0697
     label("Power exponent of WT/79 on DCAR CL/F (unitless)") # Table 4 'Power of CL/F for weight (in kg) 0.0697' (RSE 121%)
-    e_black_cl_dcar <- fixed(0.249)
+    cov_black_cl_dcar <- fixed(0.249)
     label("Proportional shift on DCAR CL/F for Black race (fraction)") # Table 4 'race = Black (fixed) 0.249'
-    e_asian_cl_dcar <- fixed(-0.0861)
+    cov_asian_cl_dcar <- fixed(-0.0861)
     label("Proportional shift on DCAR CL/F for Asian (non-Japanese) race (fraction)") # Table 4 'race = Asian (fixed) -0.0861'
-    e_japanese_cl_dcar <- fixed(-0.145)
+    cov_japanese_cl_dcar <- fixed(-0.145)
     label("Proportional shift on DCAR CL/F for Japanese race (fraction)") # Table 4 'race = Japanese (fixed) -0.145'
-    e_sexf_cl_dcar <- fixed(-0.160)
+    cov_sexf_cl_dcar <- fixed(-0.160)
     label("Proportional shift on DCAR CL/F for female sex (fraction)") # Table 4 'sex = female (fixed) -0.160'
     lvc_dcar <- fixed(log(128))
     label("DCAR apparent central volume Vc/F for a 79 kg patient after the second and later doses (L)") # Table 4 'Vc/F, L (fixed) 128'
-    e_fd_vc_dcar <- fixed(1.27)
+    cov_fd_vc_dcar <- fixed(1.27)
     label("Proportional shift on DCAR Vc/F after the first dose (fraction)") # Table 4 'Vc/F proportional shift for 1st dose (fixed) 1.27'
-    e_wt_vc_dcar <- 0.284
+    cov_wt_vc_dcar <- 0.284
     label("Power exponent of WT/79 on DCAR Vc/F (unitless)") # Table 4 'Power of Vc/F for weight (in kg) 0.284' (RSE 174%)
     lq_dcar <- fixed(log(78.5))
     label("DCAR apparent distribution clearance Q3/F (L/h)") # Table 4 'Q3/F, L/h (fixed) 78.5'
     lvp_dcar <- fixed(log(347))
     label("DCAR apparent peripheral volume Vp/F after the second and later doses (L)") # Table 4 'Vp/F, L (fixed) 347'
-    e_fd_vp_dcar <- fixed(0.535)
+    cov_fd_vp_dcar <- fixed(0.535)
     label("Proportional shift on DCAR Vp/F after the first dose (fraction)") # Table 4 'Vp/F proportional shift for 1st dose (fixed) 0.535'
 
     # DDCAR (Table 5)
     lcl_ddcar <- fixed(log(9.24))
     label("DDCAR apparent clearance CL/F for a 79 kg White patient (L/h)") # Table 5 'CL/F, L/h (fixed) 9.24'
-    e_wt_cl_ddcar <- 0.511
+    cov_wt_cl_ddcar <- 0.511
     label("Power exponent of WT/79 on DDCAR CL/F (unitless)") # Table 5 'Power of CL/F for weight (in kg) 0.511' (RSE 20.1%)
-    e_black_cl_ddcar <- fixed(0.547)
+    cov_black_cl_ddcar <- fixed(0.547)
     label("Proportional shift on DDCAR CL/F for Black race (fraction)") # Table 5 'CL/F proportional shift for race = Black (fixed) 0.547'
-    e_asian_cl_ddcar <- fixed(-0.194)
+    cov_asian_cl_ddcar <- fixed(-0.194)
     label("Proportional shift on DDCAR CL/F for Asian (non-Japanese) race (fraction)") # Table 5 'race = Asian (fixed) -0.194'
-    e_japanese_cl_ddcar <- fixed(-0.156)
+    cov_japanese_cl_ddcar <- fixed(-0.156)
     label("Proportional shift on DDCAR CL/F for Japanese race (fraction)") # Table 5 'race = Japanese (fixed) -0.156'
     lvc_ddcar <- fixed(log(1310))
     label("DDCAR apparent central volume Vc/F for a 79 kg White patient (L)") # Table 5 'Vc/F, L (fixed) 1310'
-    e_wt_vc_ddcar <- 0.244
+    cov_wt_vc_ddcar <- 0.244
     label("Power exponent of WT/79 on DDCAR Vc/F (unitless)") # Table 5 'Power of Vc/F for weight (in kg) 0.244' (RSE 54.7%)
-    e_black_vc_ddcar <- fixed(0.676)
+    cov_black_vc_ddcar <- fixed(0.676)
     label("Proportional shift on DDCAR Vc/F for Black race (fraction)") # Table 5 'Vc/F proportional shift for race = Black (fixed) 0.676'
-    e_asian_vc_ddcar <- fixed(-0.240)
+    cov_asian_vc_ddcar <- fixed(-0.240)
     label("Proportional shift on DDCAR Vc/F for Asian (non-Japanese) race (fraction)") # Table 5 'race = Asian (fixed) -0.240'
-    e_japanese_vc_ddcar <- fixed(0.0888)
+    cov_japanese_vc_ddcar <- fixed(0.0888)
     label("Proportional shift on DDCAR Vc/F for Japanese race (fraction)") # Table 5 'race = Japanese (fixed) 0.0888'
     lq_ddcar <- fixed(log(0.386))
     label("DDCAR apparent distribution clearance Q3/F (L/h)") # Table 5 'Q3/F, L/h (fixed) 0.386'
@@ -220,38 +220,38 @@ Ismaeil_2026_cariprazine <- function() {
     d1 <- exp(ld1)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_black_cl * RACE_BLACK) *
-      (1 + e_asian_cl * RACE_ASIAN) *
-      (1 + e_japanese_cl * RACE_JAPANESE) *
-      wtn^e_wt_cl
-    vc <- exp(lvc + etalvc) * wtn^e_wt_vc * (1 + e_fd_vc * fd)
-    q <- exp(lq) * (1 + e_fd_q * fd)
-    vp <- exp(lvp) * (1 + e_fd_vp * fd)
+      (1 + cov_black_cl * RACE_BLACK) *
+      (1 + cov_asian_cl * RACE_ASIAN) *
+      (1 + cov_japanese_cl * RACE_JAPANESE) *
+      wtn^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wtn^cov_wt_vc * (1 + cov_fd_vc * fd)
+    q <- exp(lq) * (1 + cov_fd_q * fd)
+    vp <- exp(lvp) * (1 + cov_fd_vp * fd)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 
     # DCAR
     cl_dcar <- exp(lcl_dcar + etalcl_dcar) *
-      (1 + e_black_cl_dcar * RACE_BLACK) *
-      (1 + e_asian_cl_dcar * RACE_ASIAN) *
-      (1 + e_japanese_cl_dcar * RACE_JAPANESE) *
-      (1 + e_sexf_cl_dcar * SEXF) *
-      wtn^e_wt_cl_dcar
-    vc_dcar <- exp(lvc_dcar + etalvc_dcar) * wtn^e_wt_vc_dcar * (1 + e_fd_vc_dcar * fd)
+      (1 + cov_black_cl_dcar * RACE_BLACK) *
+      (1 + cov_asian_cl_dcar * RACE_ASIAN) *
+      (1 + cov_japanese_cl_dcar * RACE_JAPANESE) *
+      (1 + cov_sexf_cl_dcar * SEXF) *
+      wtn^cov_wt_cl_dcar
+    vc_dcar <- exp(lvc_dcar + etalvc_dcar) * wtn^cov_wt_vc_dcar * (1 + cov_fd_vc_dcar * fd)
     q_dcar <- exp(lq_dcar)
-    vp_dcar <- exp(lvp_dcar) * (1 + e_fd_vp_dcar * fd)
+    vp_dcar <- exp(lvp_dcar) * (1 + cov_fd_vp_dcar * fd)
 
     # DDCAR
     cl_ddcar <- exp(lcl_ddcar + etalcl_ddcar) *
-      (1 + e_black_cl_ddcar * RACE_BLACK) *
-      (1 + e_asian_cl_ddcar * RACE_ASIAN) *
-      (1 + e_japanese_cl_ddcar * RACE_JAPANESE) *
-      wtn^e_wt_cl_ddcar
+      (1 + cov_black_cl_ddcar * RACE_BLACK) *
+      (1 + cov_asian_cl_ddcar * RACE_ASIAN) *
+      (1 + cov_japanese_cl_ddcar * RACE_JAPANESE) *
+      wtn^cov_wt_cl_ddcar
     vc_ddcar <- exp(lvc_ddcar + etalvc_ddcar) *
-      (1 + e_black_vc_ddcar * RACE_BLACK) *
-      (1 + e_asian_vc_ddcar * RACE_ASIAN) *
-      (1 + e_japanese_vc_ddcar * RACE_JAPANESE) *
-      wtn^e_wt_vc_ddcar
+      (1 + cov_black_vc_ddcar * RACE_BLACK) *
+      (1 + cov_asian_vc_ddcar * RACE_ASIAN) *
+      (1 + cov_japanese_vc_ddcar * RACE_JAPANESE) *
+      wtn^cov_wt_vc_ddcar
     q_ddcar <- exp(lq_ddcar)
     vp_ddcar <- exp(lvp_ddcar)
     ktr <- exp(lktr)

@@ -87,7 +87,7 @@ and body weight are not reported.
 | Emax model with exponential baseline IIV and additive Emax IIV | Methods, 'C-QTc model development' (equation 3) |
 | Combined residual error `sqrt(theta_pro^2 F^2 + theta_add^2)` | Methods, 'C-QTc model development' (equation 5) |
 | Sex coding (1 = women) | Methods, 'C-QTc model development' |
-| `lrbase`, `e_sexf_rbase`, `emax`, `lec50` | Table 1 (per-analyte column) |
+| `lrbase`, `cov_sexf_rbase`, `emax`, `lec50` | Table 1 (per-analyte column) |
 | `etalrbase`, `etaemax` (omega^2) | Table 1 rows 'IIV on baseline' and 'IIV on Emax' |
 | `propSd`, `addSd` | Table 1 rows 'RV-proportional' and 'RV-additive' |
 | Bootstrap 95% CI of Emax (used for the figure bands) | Results text and Figures 3-4 |
@@ -113,7 +113,7 @@ built <- dplyr::bind_rows(lapply(names(uis), function(a) {
   tibble::tibble(
     analyte = a,
     rbase = exp(th[["lrbase"]]),
-    sexf = th[["e_sexf_rbase"]],
+    sexf = th[["cov_sexf_rbase"]],
     emax = th[["emax"]],
     ec50 = exp(th[["lec50"]]),
     om_base = ui$omega["etalrbase", "etalrbase"],

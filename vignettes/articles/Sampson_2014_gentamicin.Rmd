@@ -81,9 +81,9 @@ collects them in one place for review.
 |---|---|---|
 | `lcl` (log CL at BW=3.3 kg, SCR=1 mg/dL) | log(0.111) | Sampson 2014 page 585 (Frymoyer 2013 final model) |
 | `lvc` (log V at BW=3.3 kg) | log(1.56) | Sampson 2014 page 585 (Frymoyer 2013 final model) |
-| `e_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Sampson 2014 page 585: `(BW/3.3)^0.75` (theoretical allometry) |
-| `e_wt_vc` (linear exponent on V) | 1 (fixed) | Sampson 2014 page 585: `V = 1.56 * (BW/3.3)` |
-| `e_creat_cl` (power exponent of `(1/CREAT)` on CL) | 0.566 | Sampson 2014 page 585: `(1/SCR(mg/dL))^0.566` |
+| `cov_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Sampson 2014 page 585: `(BW/3.3)^0.75` (theoretical allometry) |
+| `cov_wt_vc` (linear exponent on V) | 1 (fixed) | Sampson 2014 page 585: `V = 1.56 * (BW/3.3)` |
+| `cov_creat_cl` (power exponent of `(1/CREAT)` on CL) | 0.566 | Sampson 2014 page 585: `(1/SCR(mg/dL))^0.566` |
 | IIV CL (omega^2 = log(1 + 0.161^2)) | 0.025591 (16.1% CV) | Sampson 2014 page 585: "estimate of inter-individual variability in CL was 16.1%" |
 | `propSd` (proportional residual SD) | 0.162 | Sampson 2014 page 585: "residual variability (proportional error model) was 16.2%" |
 | One-compartment IV PK ODE structure | n/a | Sampson 2014 page 585: "Gentamicin PK was characterized with a one-compartment model" |
@@ -382,7 +382,7 @@ knitr::kable(
   covariate as `(1/SCR(mg/dL))^0.566` with no explicit reference
   divisor; mathematically this is equivalent to a power covariate
   centred at SCR = 1 mg/dL. The packaged model encodes the equation
-  verbatim as `(1/CREAT)^e_creat_cl` where `CREAT` is in mg/dL.
+  verbatim as `(1/CREAT)^cov_creat_cl` where `CREAT` is in mg/dL.
 - **Infusion duration set by the event table.** The model does not
   hard-code an infusion duration. The vignette uses
   `rate = amt / 0.5` to deliver each dose over 30 minutes per the

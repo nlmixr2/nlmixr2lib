@@ -34,6 +34,8 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     concentration = "ng/L (total and unbound LNG in serum); SHBG in nmol/L; residual device content in mg"
   )
 
+  paper_specific_parameters <- c("lri")
+
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),
@@ -132,8 +134,8 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     lri         <- fixed(log(0.232))     ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
 
     # Body-weight power exponents.
-    e_wt_cl         <-  0.823  ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl (unitless)")                 # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
-    e_wt_rbase_shbg <- -0.950  ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg (unitless)") # Table S2, final comprehensive model, C_WGHT,SBL = -0.950 (-1.04 to -0.863)
+    cov_wt_cl         <-  0.823  ; label("Body-weight power exponent on clearance, (WT/66)^cov_wt_cl (unitless)")                 # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
+    cov_wt_rbase_shbg <- -0.950  ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^cov_wt_rbase_shbg (unitless)") # Table S2, final comprehensive model, C_WGHT,SBL = -0.950 (-1.04 to -0.863)
 
     # Inter-individual variability; diagonals inverted from the reported
     # CV(%) via log(1 + CV^2) per Table S2 footnote d, off-diagonal
@@ -167,7 +169,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     t1  <- exp(lt1)
 
     vc <- exp(lvc)
-    cl <- exp(lcl + e_wt_cl * log(WT / wtRef) + etalcl)
+    cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + etalcl)
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -177,7 +179,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
 
     tau        <- exp(ltau)
     ri         <- exp(lri)
-    rbase_shbg <- exp(lrbase_shbg + e_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
+    rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
 

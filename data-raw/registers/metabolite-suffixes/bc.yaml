@@ -1,0 +1,19 @@
+names:
+- bc
+role: Residual blood cells within the named tissue (the paper's "tissue blood cells",
+  TC), or a blood compartment's blood-cell space. Perfused at the compartment's blood-cell
+  flow and exchanging only with `<organ>_plasma`. Echoes the existing `bcc` (central
+  blood cells) and the `bc_<organ>` prefix form in `pbpkSubCompartmentRegex`.
+source_aliases:
+- alias: TC
+  note: '`TC`, `tc`, `rbc_<organ>`, `RBC`.'
+  from: header
+- alias: tc
+  note: '`TC`, `tc`, `rbc_<organ>`, `RBC`.'
+  from: header
+- alias: RBC
+  note: '`TC`, `tc`, `rbc_<organ>`, `RBC`.'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical residual-blood-cell subcompartment suffix
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

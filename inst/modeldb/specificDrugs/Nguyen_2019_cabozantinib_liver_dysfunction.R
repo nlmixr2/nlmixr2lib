@@ -15,6 +15,8 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot1", "central")
 
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot1 = list(analyte = "cabozantinib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "cabozantinib", units = "mg", specimen = "plasma", verified = TRUE),
@@ -212,8 +214,8 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     label("Overall relative oral bioavailability at the tablet reference (unitless)") # Nguyen 2019 Table 3 col 2 reports only 'Capsule on overall relative oral availability'; tablet is the reference formulation
 
     # ---- Dose-dependent Ka power exponent ----
-    e_dose_ka <- 0.564
-    label("Power exponent for dose on Ka, applied as (DOSE / 60 mg)^e_dose_ka (unitless)") # Nguyen 2019 Table 3 col 2 'Dose-dependent Ka' = 0.564 (90% CI 0.138, 0.989)
+    cov_dose_ka <- 0.564
+    label("Power exponent for dose on Ka, applied as (DOSE / 60 mg)^cov_dose_ka (unitless)") # Nguyen 2019 Table 3 col 2 'Dose-dependent Ka' = 0.564 (90% CI 0.138, 0.989)
 
     # ---- Categorical covariate effects ----
     # Table 3 footnote c: 'For categorical covariates (eg, capsule),
@@ -222,79 +224,79 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     # factor^indicator, so an indicator of 0 contributes 1.
 
     # Formulation effects (capsule vs tablet reference)
-    e_form_capsule_ka <- 0.528
+    cov_form_capsule_ka <- 0.528
     label("Capsule (vs tablet) multiplicative factor on Ka (unitless)") # Nguyen 2019 Table 3 col 2 'Capsule on Ka' = 0.528 (90% CI 0.28, 0.994)
-    e_form_capsule_f <- 0.841
+    cov_form_capsule_f <- 0.841
     label("Capsule (vs tablet) multiplicative factor on overall relative oral bioavailability (unitless)") # Nguyen 2019 Table 3 col 2 'Capsule on overall relative oral availability' = 0.841 (90% CI 0.824, 0.859)
 
     # Sex effects (female vs male reference)
-    e_sexf_cl <- 0.762
+    cov_sexf_cl <- 0.762
     label("Female (vs male) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Female on CL/F' = 0.762 (90% CI 0.715, 0.811)
-    e_sexf_vc <- 1.08
+    cov_sexf_vc <- 1.08
     label("Female (vs male) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Female on Vc/F' = 1.08 (90% CI 0.952, 1.22)
 
     # Race effects (Black / Asian / Other vs White reference)
-    e_race_black_cl <- 1.18
+    cov_race_black_cl <- 1.18
     label("Race Black (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Black on CL/F' = 1.18 (90% CI 1.04, 1.33)
-    e_race_black_vc <- 1.07
+    cov_race_black_vc <- 1.07
     label("Race Black (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Black on Vc/F' = 1.07 (90% CI 0.789, 1.44)
-    e_race_asian_cl <- 0.934
+    cov_race_asian_cl <- 0.934
     label("Race Asian (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Asian on CL/F' = 0.934 (90% CI 0.868, 1)
-    e_race_asian_vc <- 0.739
+    cov_race_asian_vc <- 0.739
     label("Race Asian (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Asian on Vc/F' = 0.739 (90% CI 0.595, 0.918)
-    e_race_other_cl <- 1.02
+    cov_race_other_cl <- 1.02
     label("Race Other (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Other race on CL/F' = 1.02 (90% CI 0.9, 1.16)
-    e_race_other_vc <- 0.965
+    cov_race_other_vc <- 0.965
     label("Race Other (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Other Race on Vc/F' = 0.965 (90% CI 0.681, 1.37)
 
     # Tumor-type effects (HCC / RCC / CRPC / MTC / GB / Other vs healthy-volunteer reference)
-    e_hcc_cl <- 0.82
+    cov_hcc_cl <- 0.82
     label("Hepatocellular carcinoma (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'HCC on CL/F' = 0.82 (90% CI 0.738, 0.912)
-    e_hcc_vc <- 0.81
+    cov_hcc_vc <- 0.81
     label("Hepatocellular carcinoma (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'HCC on Vc/F' = 0.81 (90% CI 0.652, 1.01)
-    e_rcc_cl <- 0.862
+    cov_rcc_cl <- 0.862
     label("RCC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'RCC on CL/F' = 0.862 (90% CI 0.778, 0.956)
-    e_rcc_vc <- 0.711
+    cov_rcc_vc <- 0.711
     label("RCC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'RCC on Vc/F' = 0.711 (90% CI 0.454, 1.11)
-    e_hrpc_cl <- 0.968
+    cov_hrpc_cl <- 0.968
     label("CRPC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'CRPC on CL/F' = 0.968 (90% CI 0.874, 1.07)
-    e_hrpc_vc <- 0.721
+    cov_hrpc_vc <- 0.721
     label("CRPC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'CRPC on Vc/F' = 0.721 (90% CI 0.583, 0.891)
-    e_mtc_cl <- 1.88
+    cov_mtc_cl <- 1.88
     label("MTC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'MTC on CL/F' = 1.88 (90% CI 1.69, 2.08)
-    e_mtc_vc <- 0.912
+    cov_mtc_vc <- 0.912
     label("MTC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'MTC on Vc/F' = 0.912 (90% CI 0.769, 1.08)
-    e_glio_cl <- 1.2
+    cov_glio_cl <- 1.2
     label("Glioblastoma multiforme (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'GB on CL/F' = 1.2 (90% CI 1, 1.44)
-    e_glio_vc <- 0.448
+    cov_glio_vc <- 0.448
     label("Glioblastoma multiforme (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'GB on Vc/F' = 0.448 (90% CI 0.304, 0.659)
-    e_oth_cl <- 1.14
+    cov_oth_cl <- 1.14
     label("Other malignancies (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Other malignancies on CL/F' = 1.14 (90% CI 0.971, 1.35)
-    e_oth_vc <- 0.749
+    cov_oth_vc <- 0.749
     label("Other malignancies (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Other malignancies on Vc/F' = 0.749 (90% CI 0.583, 0.962)
 
     # ---- NCI-ODWG liver-dysfunction effects ----
     # The four parameters that define this model. HEPIMP_MILD and
     # HEPIMP_MODSEV are mutually exclusive; both zero is the
     # normal-hepatic-function reference.
-    e_hepimp_mild_cl <- 1.12
+    cov_hepimp_mild_cl <- 1.12
     label("Mild hepatic impairment (NCI-ODWG, vs normal) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Mild liver dysfunction on CL/F' = 1.12 (90% CI 1.06, 1.18)
-    e_hepimp_mild_vc <- 1.04
+    cov_hepimp_mild_vc <- 1.04
     label("Mild hepatic impairment (NCI-ODWG, vs normal) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Mild liver dysfunction on Vc/F' = 1.04 (90% CI 0.904, 1.2)
-    e_hepimp_modsev_cl <- 0.978
+    cov_hepimp_modsev_cl <- 0.978
     label("Moderate or severe hepatic impairment (NCI-ODWG, vs normal) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 2 'Moderate and severe liver dysfunction on CL/F' = 0.978 (90% CI 0.781, 1.22)
-    e_hepimp_modsev_vc <- 1.06
+    cov_hepimp_modsev_vc <- 1.06
     label("Moderate or severe hepatic impairment (NCI-ODWG, vs normal) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 2 'Moderate and severe liver dysfunction on Vc/F' = 1.06 (90% CI 0.658, 1.71)
 
     # ---- Continuous covariate effects (power exponents, untransformed) ----
-    e_age_cl <- -0.16
-    label("Power exponent for age on CL/F, applied as (AGE / 64 y)^e_age_cl (unitless)") # Nguyen 2019 Table 3 col 2 'Age on CL/F' = -0.16 (90% CI -0.266, -0.0539)
-    e_age_vc <- 0.077
-    label("Power exponent for age on Vc/F, applied as (AGE / 64 y)^e_age_vc (unitless)") # Nguyen 2019 Table 3 col 2 'Age on Vc/F' = 0.077 (90% CI -0.136, 0.29)
-    e_wt_cl <- -0.0209
-    label("Power exponent for body weight on CL/F, applied as (WT / 78 kg)^e_wt_cl (unitless)") # Nguyen 2019 Table 3 col 2 'Weight on CL/F' = -0.0209 (90% CI -0.128, 0.0863)
-    e_wt_vc <- 1.2
-    label("Power exponent for body weight on Vc/F, applied as (WT / 78 kg)^e_wt_vc (unitless)") # Nguyen 2019 Table 3 col 2 'Weight on Vc/F' = 1.2 (90% CI 0.934, 1.46)
+    cov_age_cl <- -0.16
+    label("Power exponent for age on CL/F, applied as (AGE / 64 y)^cov_age_cl (unitless)") # Nguyen 2019 Table 3 col 2 'Age on CL/F' = -0.16 (90% CI -0.266, -0.0539)
+    cov_age_vc <- 0.077
+    label("Power exponent for age on Vc/F, applied as (AGE / 64 y)^cov_age_vc (unitless)") # Nguyen 2019 Table 3 col 2 'Age on Vc/F' = 0.077 (90% CI -0.136, 0.29)
+    cov_wt_cl <- -0.0209
+    label("Power exponent for body weight on CL/F, applied as (WT / 78 kg)^cov_wt_cl (unitless)") # Nguyen 2019 Table 3 col 2 'Weight on CL/F' = -0.0209 (90% CI -0.128, 0.0863)
+    cov_wt_vc <- 1.2
+    label("Power exponent for body weight on Vc/F, applied as (WT / 78 kg)^cov_wt_vc (unitless)") # Nguyen 2019 Table 3 col 2 'Weight on Vc/F' = 1.2 (90% CI 0.934, 1.46)
 
     # ---- Inter-individual variability ----
     # Nguyen 2019 Table 3 col 2 'Variance' block. The table footnote defines
@@ -309,10 +311,9 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
 
     # ---- Residual error ----
     # Methods: 'The residual variability was modeled using the log-transformed
-    # additive-error model', which is equivalent to a proportional residual in
-    # the linear concentration space nlmixr2 works in. sqrt(0.127) = 0.35637.
-    propSd <- 0.35637
-    label("Proportional residual error; sqrt of the log-scale additive variance (fraction)") # Nguyen 2019 Table 3 col 2 sigma^2 = 0.127 (90% CI 0.123, 0.131)
+    # additive-error model' (lognormal residual).
+    expSd <- 0.35637
+    label("Residual SD on the log scale (unitless)") # Nguyen 2019 Table 3 col 2 sigma^2 = 0.127 (90% CI 0.123, 0.131)
   })
 
   model({
@@ -324,50 +325,50 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     # ---- Categorical covariate multipliers ----
     # Applied as factor^indicator so that an indicator of 0 contributes a
     # multiplier of exactly 1 (Table 3 footnote c).
-    cl_sex <- e_sexf_cl^SEXF
-    vc_sex <- e_sexf_vc^SEXF
+    cl_sex <- cov_sexf_cl^SEXF
+    vc_sex <- cov_sexf_vc^SEXF
 
-    cl_race <- e_race_black_cl^RACE_BLACK *
-      e_race_asian_cl^RACE_ASIAN *
-      e_race_other_cl^RACE_OTHER
-    vc_race <- e_race_black_vc^RACE_BLACK *
-      e_race_asian_vc^RACE_ASIAN *
-      e_race_other_vc^RACE_OTHER
+    cl_race <- cov_race_black_cl^RACE_BLACK *
+      cov_race_asian_cl^RACE_ASIAN *
+      cov_race_other_cl^RACE_OTHER
+    vc_race <- cov_race_black_vc^RACE_BLACK *
+      cov_race_asian_vc^RACE_ASIAN *
+      cov_race_other_vc^RACE_OTHER
 
-    cl_tumtp <- e_hcc_cl^TUMTP_HCC *
-      e_rcc_cl^TUMTP_RCC *
-      e_hrpc_cl^TUMTP_HRPC *
-      e_mtc_cl^TUMTP_MTC *
-      e_glio_cl^TUMTP_GLIO *
-      e_oth_cl^TUMTP_OTHER
-    vc_tumtp <- e_hcc_vc^TUMTP_HCC *
-      e_rcc_vc^TUMTP_RCC *
-      e_hrpc_vc^TUMTP_HRPC *
-      e_mtc_vc^TUMTP_MTC *
-      e_glio_vc^TUMTP_GLIO *
-      e_oth_vc^TUMTP_OTHER
+    cl_tumtp <- cov_hcc_cl^TUMTP_HCC *
+      cov_rcc_cl^TUMTP_RCC *
+      cov_hrpc_cl^TUMTP_HRPC *
+      cov_mtc_cl^TUMTP_MTC *
+      cov_glio_cl^TUMTP_GLIO *
+      cov_oth_cl^TUMTP_OTHER
+    vc_tumtp <- cov_hcc_vc^TUMTP_HCC *
+      cov_rcc_vc^TUMTP_RCC *
+      cov_hrpc_vc^TUMTP_HRPC *
+      cov_mtc_vc^TUMTP_MTC *
+      cov_glio_vc^TUMTP_GLIO *
+      cov_oth_vc^TUMTP_OTHER
 
     # Liver dysfunction per NCI-ODWG; both indicators zero gives the
     # normal-hepatic-function reference multiplier of 1.
-    cl_hepimp <- e_hepimp_mild_cl^HEPIMP_MILD *
-      e_hepimp_modsev_cl^HEPIMP_MODSEV
-    vc_hepimp <- e_hepimp_mild_vc^HEPIMP_MILD *
-      e_hepimp_modsev_vc^HEPIMP_MODSEV
+    cl_hepimp <- cov_hepimp_mild_cl^HEPIMP_MILD *
+      cov_hepimp_modsev_cl^HEPIMP_MODSEV
+    vc_hepimp <- cov_hepimp_mild_vc^HEPIMP_MILD *
+      cov_hepimp_modsev_vc^HEPIMP_MODSEV
 
-    ka_form <- e_form_capsule_ka^FORM_CAPSULE
-    f_form <- e_form_capsule_f^FORM_CAPSULE
+    ka_form <- cov_form_capsule_ka^FORM_CAPSULE
+    f_form <- cov_form_capsule_f^FORM_CAPSULE
 
     # ---- Individual PK parameters ----
     ka <- exp(lka + etalka) *
-      (DOSE / ref_dose)^e_dose_ka *
+      (DOSE / ref_dose)^cov_dose_ka *
       ka_form
     cl <- exp(lcl + etalcl) *
-      (AGE / ref_age)^e_age_cl *
-      (WT / ref_wt)^e_wt_cl *
+      (AGE / ref_age)^cov_age_cl *
+      (WT / ref_wt)^cov_wt_cl *
       cl_sex * cl_race * cl_tumtp * cl_hepimp
     vc <- exp(lvc + etalvc) *
-      (AGE / ref_age)^e_age_vc *
-      (WT / ref_wt)^e_wt_vc *
+      (AGE / ref_age)^cov_age_vc *
+      (WT / ref_wt)^cov_wt_vc *
       vc_sex * vc_race * vc_tumtp * vc_hepimp
     q <- exp(lq)
     vp <- exp(lvp)
@@ -403,6 +404,6 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     # central is in mg and vc in L, giving mg/L; the factor 1000 converts to
     # ng/mL, the unit of the 0.5 ng/mL assay lower limit of quantification.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

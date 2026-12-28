@@ -1,0 +1,25 @@
+names:
+- AUC_POLYMYXINB
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Individual steady-state 24 h area under the plasma concentration-time
+  curve of TOTAL polymyxin B (the sum of polymyxin B1 and B2), used as the time-fixed
+  exposure driver of a polymyxin B exposure-nephrotoxicity model.
+example_models: Wang_2023_polymyxinB_aki.R
+notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + cov_wbc_logit
+  * WBC + cov_auc_logit * AUC_POLYMYXINB`), odds ratio 1.040 per ug*h/mL in Wang 2023.
+  Observed mean +/- SD 91.9 +/- 30.1 ug*h/mL in 55 critically ill adults on q12h intravenous
+  polymyxin B. Specific scope; polymyxin B-specific, spelled out as a member of the
+  `AUC_<DRUG>` family (`AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`). Record the AUC estimator
+  per model, because polymyxin B AUCs in the literature come from several. In the
+  founding model it is NOT a popPK empirical-Bayes value but a two-sample estimate
+  by the one-compartment first-order (Pai 2014) equation from the measured end-of-infusion
+  peak and the concentration 6 h after the start of a q12h dose (the `CMID_INTERVAL`
+  sample), doubled from 12 h to 24 h; the deposited Wang 2023 values reproduce with
+  a 5 h gap between the two samples for every subject. That estimator runs about 7
+  percent below the three-point trapezoidal AUC in the same patients (91.9 against
+  99.1 ug*h/mL), so a popPK AUC supplied in its place shifts the predicted risk slightly
+  upward.'
+gloss: canonical for steady-state daily AUC(0-24) of polymyxin B
+section: Drug exposure metrics

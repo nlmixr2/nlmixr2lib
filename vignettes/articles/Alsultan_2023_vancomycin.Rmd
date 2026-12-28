@@ -73,11 +73,11 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (fully mature CL at 0.93 kg, Scr 0.6 mg/dL) | `log(0.09)` L/h | Table 3 row "Cl (L/hr)" = 0.09, RSE 11%; leading coefficient of the Results Cl equation |
 | `lvc` (V at 0.93 kg) | `log(0.81)` L | Table 3 row "V (L)" = 0.81, RSE 6.6%; leading coefficient of the Results V equation |
-| `e_wt_cl` | `fixed(0.75)` | Methods "Covariates" and Results: "the exponents for the effect of weight on V and Cl were fixed at 1 and 0.75" |
-| `e_wt_vc` | `fixed(1)` | Methods "Covariates" and Results (same sentence) |
-| `pma_tm50` | 26.3 weeks | Table 3 row "TMA 50 (weeks)" = 26.3, RSE 7% |
+| `cov_wt_cl` | `fixed(0.75)` | Methods "Covariates" and Results: "the exponents for the effect of weight on V and Cl were fixed at 1 and 0.75" |
+| `cov_wt_vc` | `fixed(1)` | Methods "Covariates" and Results (same sentence) |
+| `tmat50` | 26.3 weeks | Table 3 row "TMA 50 (weeks)" = 26.3, RSE 7% |
 | `pma_hill` | 4.42 | Table 3 row "Hill coefficient for clearance" = 4.42, RSE 19% |
-| `e_creat_cl` | 0.48 | Table 3 row "Exponent of Scr on Cl" = 0.48, RSE 19%; the Results Cl equation prints it on the reciprocal ratio `(0.6 / Scr)` |
+| `cov_creat_cl` | 0.48 | Table 3 row "Exponent of Scr on Cl" = 0.48, RSE 19%; the Results Cl equation prints it on the reciprocal ratio `(0.6 / Scr)` |
 | `etalcl` | 0.075478 | Table 3 row "IIV Cl" = 28%, RSE 11%; `log(1 + 0.28^2)` |
 | `etalvc` | 0.056002 | Table 3 row "IIV V" = 24%, RSE 26%; `log(1 + 0.24^2)` |
 | `propSd` | 0.3 | Table 3 row "Residual variability b" = 0.3, RSE 9.9%; footnote b defines b as the proportional error |

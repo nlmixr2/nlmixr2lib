@@ -98,10 +98,10 @@ Osawa_2018_daclatasvir <- function() {
     # with BBWTref 56 kg, BCRCLref 86.48 mL/min, SEXref male, TXref
     # asunaprevir (the DUAL regimen).
     # =========================================================================
-    e_crcl_base_cl <- 0.235; label("Power exponent of baseline creatinine clearance on CL/F, normalised to 86.48 mL/min (unitless)") # Table 2 daclatasvir theta10 = 0.235 (RSE 19.7%, bootstrap 95% CI 0.142-0.333)
-    e_sexf_cl <- -0.110; label("Exponential effect of female sex on CL/F, male reference (unitless)") # Table 2 daclatasvir theta6 = -0.110 (RSE 24.9%, bootstrap 95% CI -0.197 to -0.053)
-    e_conmed_pegifn_rbv_cl <- -0.122; label("Exponential effect of the peginterferon/ribavirin backbone on CL/F, DUAL-regimen reference (unitless)") # Table 2 daclatasvir theta8 = -0.122 (RSE 27.5%, bootstrap 95% CI -0.189 to 0.132 as printed)
-    e_wt_base_vc <- 0.605; label("Power exponent of baseline body weight on V/F, normalised to 56 kg (unitless)") # Table 2 daclatasvir theta14 = 0.605 (RSE 16.3%, bootstrap 95% CI 0.405-0.974)
+    cov_crcl_base_cl <- 0.235; label("Power exponent of baseline creatinine clearance on CL/F, normalised to 86.48 mL/min (unitless)") # Table 2 daclatasvir theta10 = 0.235 (RSE 19.7%, bootstrap 95% CI 0.142-0.333)
+    cov_sexf_cl <- -0.110; label("Exponential effect of female sex on CL/F, male reference (unitless)") # Table 2 daclatasvir theta6 = -0.110 (RSE 24.9%, bootstrap 95% CI -0.197 to -0.053)
+    cov_conmed_pegifn_rbv_cl <- -0.122; label("Exponential effect of the peginterferon/ribavirin backbone on CL/F, DUAL-regimen reference (unitless)") # Table 2 daclatasvir theta8 = -0.122 (RSE 27.5%, bootstrap 95% CI -0.189 to 0.132 as printed)
+    cov_wt_base_vc <- 0.605; label("Power exponent of baseline body weight on V/F, normalised to 56 kg (unitless)") # Table 2 daclatasvir theta14 = 0.605 (RSE 16.3%, bootstrap 95% CI 0.405-0.974)
 
     # =========================================================================
     # Inter-individual variability -- Osawa 2018 Table 2 'Random effects'.
@@ -143,9 +143,9 @@ Osawa_2018_daclatasvir <- function() {
     # stated in the sentence immediately following them.
     # -----------------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (CRCL_BASE / 86.48)^e_crcl_base_cl *
-      exp(e_sexf_cl * SEXF + e_conmed_pegifn_rbv_cl * CONMED_PEGIFN_RBV)
-    vc <- exp(lvc + etalvc) * (WT_BASE / 56)^e_wt_base_vc
+      (CRCL_BASE / 86.48)^cov_crcl_base_cl *
+      exp(cov_sexf_cl * SEXF + cov_conmed_pegifn_rbv_cl * CONMED_PEGIFN_RBV)
+    vc <- exp(lvc + etalvc) * (WT_BASE / 56)^cov_wt_base_vc
     ka <- exp(lka + etalka)
 
     # -----------------------------------------------------------------------

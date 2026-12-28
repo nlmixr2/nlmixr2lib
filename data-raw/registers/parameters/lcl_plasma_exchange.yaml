@@ -1,0 +1,28 @@
+names:
+- lcl_plasma_exchange
+type: log-transformed-pk
+role: 'Extracorporeal clearance arm active during a therapeutic plasma exchange (plasmapheresis)
+  session, gated by the time-varying `APHERESIS_PLASMA_ACTIVE` covariate and paired
+  with the canonical intrinsic body-CL parameter `lcl`. Express total clearance as
+  a single assignment to `cl`: under the REPLACEMENT rule (when the source reports
+  the total clearance while PE runs), `cl <- (1 - APHERESIS_PLASMA_ACTIVE) * <intrinsic
+  arm> + APHERESIS_PLASMA_ACTIVE * cl_plasma_exchange`; under the ADDITIVE rule (when
+  the source reports an incremental PE clearance), `cl <- <intrinsic arm> + APHERESIS_PLASMA_ACTIVE
+  * cl_plasma_exchange`. Do NOT route the gated total through a separate `cl_total`
+  variable; see `tests/testthat/test-modeldb-active-gate.R`. Bare counterpart inside
+  `model()`: `cl_plasma_exchange`.'
+source_aliases:
+- alias: CL_PLEX
+  note: '`CL_PLEX`, `CL_TPE`, `CL_PPH` -- variant abbreviations in adjacent plasma-exchange
+    PK literature.'
+  from: bullet
+example_models:
+- FDA_2011_eculizumab.R
+- FDA_2011_eculizumab_prospective.R
+notes: Ratified by the maintainers 2026-12-25; `plasma_exchange` is registered in
+  `R/conventions.R::clComponents` so covariate effects on this arm classify as `cov_<cov>_cl_plasma_exchange`.
+  Spelled out in full (matching `lcl_hemodialysis` and `lclmax_hemoadsorption`) rather
+  than abbreviated to `lcl_pe`, and distinct from lipoprotein apheresis (`lkout_apheresis`
+  / `APHERESIS_LIPO_ACTIVE`).
+gloss: canonical log-transformed therapeutic-plasma-exchange clearance arm
+section: Log-transformed structural PK parameters

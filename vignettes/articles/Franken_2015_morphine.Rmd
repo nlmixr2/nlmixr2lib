@@ -64,8 +64,8 @@ collects them in one place.
 | `fm_m6g` (Fm2) | 0.10 (FIXED) | Methods 2.3.1 (literature [21-23]) |
 | `ttd_d` (TTD peak drop in CL) | 17.6 L/h | Table 2 Final |
 | `ttd_rate` (TTD first-order rate) | 0.13 1/day | Table 2 Final |
-| `e_crcl_cl_m3g` = `e_crcl_cl_m6g` (eGFR exponent) | 0.673 | Table 2 Final (shared coefficient) |
-| `e_alb_cl_m3g` = `e_alb_cl_m6g` (albumin exponent) | 1.1 | Table 2 Final (shared coefficient) |
+| `cov_crcl_cl_m3g` = `cov_crcl_cl_m6g` (eGFR exponent) | 0.673 | Table 2 Final (shared coefficient) |
+| `cov_alb_cl_m3g` = `cov_alb_cl_m6g` (albumin exponent) | 1.1 | Table 2 Final (shared coefficient) |
 | `etalfdepot` (BSV on F) | 37.8% CV | Table 2 Final |
 | `etalcl` (BSV on morphine CL) | 53.4% CV | Table 2 Final |
 | `etalcl_m3g`, `etalcl_m6g` | 29.3% / 34.3% CV, rho = 1 | Table 2 Final + Section 3.1 |
@@ -437,8 +437,8 @@ knitr::kable(as.data.frame(summary(nca_m6g)),
   coefficient (0.673) and a single albumin coefficient (1.1) applied to
   both metabolite clearances. The packaged model duplicates the
   coefficient onto the metabolite-suffixed names
-  (`e_crcl_cl_m3g` = `e_crcl_cl_m6g` = 0.673; `e_alb_cl_m3g` =
-  `e_alb_cl_m6g` = 1.1) so that the source-trace is explicit at the
+  (`cov_crcl_cl_m3g` = `cov_crcl_cl_m6g` = 0.673; `cov_alb_cl_m3g` =
+  `cov_alb_cl_m6g` = 1.1) so that the source-trace is explicit at the
   metabolite level. The nlmixr2lib convention does not currently have a
   syntactic form for "single estimate shared across metabolite suffixes",
   so the duplication is the cleanest available encoding.

@@ -20,7 +20,7 @@ Cosson_2021_linvencorvir <- function() {
       units = "mg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on plasma clearance normalised to 200 mg: cl = theta_CL * (DOSE_LINVENCORVIR_MG / 200)^e_dose_cl. Source column TRT; the control stream computes NDOS = DOSE / (200 * BIO) with DOSE = TRT * BIO, so the bioavailability cancels and only the nominal dose enters. Constant within a treatment arm. In a data frame passed to rxSolve() place this column AFTER the event columns (id, time, evid, amt, cmt), because rxode2 can drop a dose-named covariate that precedes amt.",
+      notes = "Power effect on plasma clearance normalised to 200 mg: cl = theta_CL * (DOSE_LINVENCORVIR_MG / 200)^cov_dose_cl. Source column TRT; the control stream computes NDOS = DOSE / (200 * BIO) with DOSE = TRT * BIO, so the bioavailability cancels and only the nominal dose enters. Constant within a treatment arm. In a data frame passed to rxSolve() place this column AFTER the event columns (id, time, evid, amt, cmt), because rxode2 can drop a dose-named covariate that precedes amt.",
       source_name = "TRT"
     ),
     FED = list(
@@ -28,7 +28,7 @@ Cosson_2021_linvencorvir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Multiplies bioavailability by e_fasted_fdepot when fasted (BIO = 1*FOOD + THETA(8)*(1 - FOOD)) and adds e_fed_mtt to the mean transit time when fed (MTT = THETA(11) + FOOD*THETA(13)).",
+      notes = "Multiplies bioavailability by cov_fasted_fdepot when fasted (BIO = 1*FOOD + THETA(8)*(1 - FOOD)) and adds cov_fed_mtt to the mean transit time when fed (MTT = THETA(11) + FOOD*THETA(13)).",
       source_name = "FOOD"
     ),
     RACE_ASIAN = list(
@@ -93,16 +93,16 @@ Cosson_2021_linvencorvir <- function() {
     lntr <- log(7.24); label("Number of transit compartments N; non-integer (unitless)") # Cosson 2021 Table 1: theta12 N = 7.24, RSE 15.2%
 
     # Dose and food effects.
-    e_dose_cl <- -0.684; label("Power exponent of (dose/200 mg) on plasma clearance (unitless)") # Cosson 2021 Table 1: theta9 Dose (mg) on CL = -0.684, RSE 8.35%
-    e_fasted_fdepot <- 0.439; label("Relative bioavailability fasted vs fed (fraction)") # Cosson 2021 Table 1: theta8 rel BA in fasted state = 0.439, RSE 2.42%
-    e_fed_mtt <- 0.805; label("Additive increase in MTT when fed (h)") # Cosson 2021 Table 1: theta13 Food on MTT = 0.805 h, RSE 7.45%
+    cov_dose_cl <- -0.684; label("Power exponent of (dose/200 mg) on plasma clearance (unitless)") # Cosson 2021 Table 1: theta9 Dose (mg) on CL = -0.684, RSE 8.35%
+    cov_fasted_fdepot <- 0.439; label("Relative bioavailability fasted vs fed (fraction)") # Cosson 2021 Table 1: theta8 rel BA in fasted state = 0.439, RSE 2.42%
+    cov_fed_mtt <- 0.805; label("Additive increase in MTT when fed (h)") # Cosson 2021 Table 1: theta13 Food on MTT = 0.805 h, RSE 7.45%
 
     # Ethnicity and sex effects (multiplicative, theta^indicator).
-    e_race_asian_vmax_uptake <- 0.699; label("Asian vs non-Asian multiplier on Vm (unitless)") # Cosson 2021 Table 1: theta14 Asian on Vm = 0.699, RSE 20.0%
-    e_race_asian_cl <- 0.460; label("Asian vs non-Asian multiplier on CL (unitless)") # Cosson 2021 Table 1: theta15 Asian on CL = 0.460, RSE 20.0%
-    e_race_asian_vc <- 0.619; label("Asian vs non-Asian multiplier on V3 = V4 (unitless)") # Cosson 2021 Table 1: theta16 Asian on V3 = 0.619, RSE 13.7%
-    e_race_asian_k_m5_form <- 1.62; label("Asian vs non-Asian multiplier on KFM (unitless)") # Cosson 2021 Table 1: theta17 Asian on KFM = 1.62, RSE 16.5%
-    e_sexf_cl <- 0.369; label("Female vs male multiplier on CL (unitless)") # Cosson 2021 Table 1: theta19 Gender on CL = 0.369, RSE 24.1%
+    cov_race_asian_vmax_uptake <- 0.699; label("Asian vs non-Asian multiplier on Vm (unitless)") # Cosson 2021 Table 1: theta14 Asian on Vm = 0.699, RSE 20.0%
+    cov_race_asian_cl <- 0.460; label("Asian vs non-Asian multiplier on CL (unitless)") # Cosson 2021 Table 1: theta15 Asian on CL = 0.460, RSE 20.0%
+    cov_race_asian_vc <- 0.619; label("Asian vs non-Asian multiplier on V3 = V4 (unitless)") # Cosson 2021 Table 1: theta16 Asian on V3 = 0.619, RSE 13.7%
+    cov_race_asian_k_m5_form <- 1.62; label("Asian vs non-Asian multiplier on KFM (unitless)") # Cosson 2021 Table 1: theta17 Asian on KFM = 1.62, RSE 16.5%
+    cov_sexf_cl <- 0.369; label("Female vs male multiplier on CL (unitless)") # Cosson 2021 Table 1: theta19 Gender on CL = 0.369, RSE 24.1%
 
     # Between-subject variability: exponential, diagonal. The control stream's
     # ETA(11) on K32 is 0 FIX, so K32 carries no eta.
@@ -135,18 +135,18 @@ Cosson_2021_linvencorvir <- function() {
     mw_m5 <- 498.58
 
     # Individual parameters (control stream $PK, Run71).
-    fdepot <- FED + e_fasted_fdepot * (1 - FED)
-    vmax_uptake <- exp(lvmax_uptake + etalvmax_uptake) * e_race_asian_vmax_uptake^RACE_ASIAN
+    fdepot <- FED + cov_fasted_fdepot * (1 - FED)
+    vmax_uptake <- exp(lvmax_uptake + etalvmax_uptake) * cov_race_asian_vmax_uptake^RACE_ASIAN
     km_uptake <- exp(lkm_uptake + etalkm_uptake)
-    cl <- exp(lcl + etalcl) * (DOSE_LINVENCORVIR_MG / 200)^e_dose_cl * e_race_asian_cl^RACE_ASIAN * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * e_race_asian_vc^RACE_ASIAN
+    cl <- exp(lcl + etalcl) * (DOSE_LINVENCORVIR_MG / 200)^cov_dose_cl * cov_race_asian_cl^RACE_ASIAN * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * cov_race_asian_vc^RACE_ASIAN
     k_liver_central <- exp(lk_liver_central + etalk_liver_central)
     k_central_liver <- exp(lk_central_liver)
-    k_m5_form <- exp(lk_m5_form + etalk_m5_form) * e_race_asian_k_m5_form^RACE_ASIAN
+    k_m5_form <- exp(lk_m5_form + etalk_m5_form) * cov_race_asian_k_m5_form^RACE_ASIAN
     cl_m5 <- exp(lcl_m5 + etalcl_m5)
     vc_m5 <- vc
     ka <- exp(lka + etalka)
-    mtt <- (exp(lmtt) + e_fed_mtt * FED) * exp(etalmtt)
+    mtt <- (exp(lmtt) + cov_fed_mtt * FED) * exp(etalmtt)
     ntr <- exp(lntr + etalntr)
 
     kel <- cl / vc

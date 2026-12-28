@@ -165,26 +165,26 @@ Tsuji_2017_linezolid <- function() {
   ini({
     # PK structural parameters - reference 70 kg, age 69 years (cohort median),
     # CrCl 100 mL/min/70 kg. All values from Tsuji 2017 Table 2 (final model column).
-    lcl_nonren <- log(1.86);  label("Non-renal CL at 70 kg, age 69 (L/h)")          # Tsuji 2017 Table 2 (CL_nonrenal)
+    lcl_nonrenal <- log(1.86);  label("Non-renal CL at 70 kg, age 69 (L/h)")          # Tsuji 2017 Table 2 (CL_nonrenal)
     lcl_renal  <- log(1.44);  label("Renal CL at 70 kg, age 69, RF=1 (L/h)")        # Tsuji 2017 Table 2 (CL_renal)
     lvc        <- log(22.9);  label("Central volume at 70 kg (L)")                  # Tsuji 2017 Table 2 (VC)
     lvp        <- log(24.7);  label("Peripheral volume at 70 kg (L)")               # Tsuji 2017 Table 2 (VP)
     lq         <- log(10.9);  label("Inter-compartmental CL at 70 kg (L/h)")        # Tsuji 2017 Table 2 (Q)
-    ltabs      <- log(3.61);  label("Absorption half-life; ka = ln(2)/Tabs (h)")    # Tsuji 2017 Table 2 (Tabs)
+    lthalf_abs      <- log(3.61);  label("Absorption half-life; ka = ln(2)/Tabs (h)")    # Tsuji 2017 Table 2 (Tabs)
     logitfdepot <- log(0.922 / (1 - 0.922));
     label("Logit-transformed oral bioavailability; F = 0.922 (unitless)")                     # Tsuji 2017 Table 2 (F)
     logitfu     <- log(0.823 / (1 - 0.823));
     label("Logit-transformed fraction unbound; FU = 0.823; 18% protein binding (unitless)")   # Tsuji 2017 Table 2 (FU)
 
     # Covariate effects on PK
-    e_age_cl_nonren <- -0.021;
+    cov_age_cl_nonren <- -0.021;
     label("KAGECL: linear slope of non-renal CL on (AGE - 69), per year (1/year)")           # Tsuji 2017 Table 2 (KAGECL)
 
     # Fixed allometric exponents per Tsuji 2017 Methods Equation 3 ("PWR fixed
     # to 0.75 for CL and Q, and 1 for VC and VP"); also fixed for the
     # 70 kg standardisation of CrCl inside RF.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Tsuji 2017 Methods Equation 3
-    e_wt_vc_vp <- fixed(1.00); label("Allometric exponent on VC and VP (unitless)") # Tsuji 2017 Methods Equation 3
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Tsuji 2017 Methods Equation 3
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric exponent on VC and VP (unitless)") # Tsuji 2017 Methods Equation 3
 
     # PD structural parameters (Friberg-style turnover; Tsuji 2017 Table 2).
     lmtt     <- log(113);     label("Mean transit time MTT; Ntr = 3, Ktr = 4/MTT (h)") # Tsuji 2017 Table 2 (MTT)
@@ -204,7 +204,7 @@ Tsuji_2017_linezolid <- function() {
     # name pairs with lcl_nonren for convention-check compliance but does
     # not represent an IIV specific to the non-renal arm. See vignette
     # Assumptions and deviations.
-    etalcl_nonren ~ 0.1362  # Tsuji 2017 Table 2 (BSV CL  = 0.369; omega^2 = 0.369^2)
+    etalcl_nonrenal ~ 0.1362  # Tsuji 2017 Table 2 (BSV CL  = 0.369; omega^2 = 0.369^2)
     etalvc     ~ 2.0192  # Tsuji 2017 Table 2 (BSV VC  = 1.421; omega^2 = 1.421^2; high IIV reflects critically ill cohort)
     etalvp     ~ 0.0025  # Tsuji 2017 Table 2 (BSV VP  = 0.050; omega^2 = 0.050^2)
     etalq      ~ 3.3197  # Tsuji 2017 Table 2 (BSV Q   = 1.822; omega^2 = 1.822^2)
@@ -227,26 +227,26 @@ Tsuji_2017_linezolid <- function() {
 
   model({
     # ---- Size factor (allometric on weight, reference 70 kg) ----
-    fsize_cl <- (WT / 70)^e_wt_cl_q
-    fsize_vc <- (WT / 70)^e_wt_vc_vp
+    fsize_cl <- (WT / 70)^cov_wt_cl_q
+    fsize_vc <- (WT / 70)^cov_wt_vc_vp
 
     # ---- Age effect on non-renal CL (linear fractional change about 69 y) ----
-    fage_cl <- 1 + e_age_cl_nonren * (AGE - 69)
+    fage_cl <- 1 + cov_age_cl_nonren * (AGE - 69)
 
     # ---- Renal function ratio (size-standardised CrCl normalised to 100 mL/min/70 kg) ----
-    crcl_70 <- CRCL * (70 / WT)^e_wt_cl_q
+    crcl_70 <- CRCL * (70 / WT)^cov_wt_cl_q
     rf      <- crcl_70 / 100
 
     # ---- Individual PK parameters ----
-    cl_nonren_i <- exp(lcl_nonren) * fage_cl
+    cl_nonren_i <- exp(lcl_nonrenal) * fage_cl
     cl_renal_i  <- exp(lcl_renal)  * rf
-    cl <- (cl_nonren_i + cl_renal_i) * fsize_cl * exp(etalcl_nonren)
+    cl <- (cl_nonren_i + cl_renal_i) * fsize_cl * exp(etalcl_nonrenal)
 
     vc <- exp(lvc + etalvc) * fsize_vc
     vp <- exp(lvp + etalvp) * fsize_vc
     q  <- exp(lq  + etalq)  * fsize_cl
 
-    tabs <- exp(ltabs)
+    tabs <- exp(lthalf_abs)
     ka   <- log(2) / tabs                        # ka = ln(2) / Tabs per Tsuji 2017 Methods
     fdepot <- expit(logitfdepot)        # back-transform bioavailability
     fu     <- expit(logitfu)            # back-transform fraction unbound

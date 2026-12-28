@@ -197,7 +197,7 @@ Voller_2019_midazolam <- function() {
     # bootstrap 1.67 (95%CI 0.406-2.47). Results: clearance was best predicted
     # by actual body weight using a power function (p < .001, -116 points in
     # objective function value).
-    e_wt_cl <- 1.69
+    cov_wt_cl <- 1.69
     label("Power exponent of (WT / 1.12 kg) on clearance (unitless)")
 
     # Exponent on central volume, FIXED at 1 (linear). Table 2 prints the
@@ -207,7 +207,7 @@ Voller_2019_midazolam <- function() {
     # for comparison. This led to an equally good fit (+0.2 points in OFV) and
     # was therefore carried forward.' Encoded as fixed(1) to preserve the fact
     # that the linear form is a modelling choice, not an estimate.
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Linear-form exponent of (WT / 1.12 kg) on central volume (unitless)")
 
     # Interindividual variability. Table 2 reports both etas as percentages:
@@ -260,8 +260,8 @@ Voller_2019_midazolam <- function() {
     # footnote:
     #   CL_i = CL_p * (WT_i / 1.12)^theta_WT   with theta_WT = 1.69 estimated
     #   V_i  = V_p  * (WT_i / 1.12)            i.e. exponent fixed at 1
-    cl <- exp(lcl + etalcl) * (WT / 1.12)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 1.12)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1.12)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 1.12)^cov_wt_vc
 
     kel <- cl / vc
 

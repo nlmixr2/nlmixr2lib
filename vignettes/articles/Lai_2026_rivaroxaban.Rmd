@@ -74,9 +74,9 @@ collects them in one place for review.
 | `lka` (fixed) | `log(0.821)` | Methods 2.3 ("the absorption rate constant (Ka) was fixed at 0.821 h-1 according to literature findings [8]"); Table 2 row `Ka (h-1) 0.82 (fixed)` |
 | `lcl` | `log(6.13)` | Table 2, final model `CL/F (L/h) 6.13 (6.21)`; corroborated in the Abstract |
 | `lvc` | `log(45.57)` | Table 2, final model `V/F (L) 45.57 (6.21)`; corroborated in the Abstract |
-| `e_crcl_cl` | `0.64` | Table 2, final model `CrCl on CL/F 0.64 (19.78)`; power form named in Results 3.3.2 |
-| `e_conmed_cyp3a4_pgp_inh_cl` | `-0.38` | Table 2, final model `CYP3A4/P-gp inhibitors on CL/F -0.38 (5.44)`; proportional-shift form named in Results 3.3.2 |
-| `e_ffm_vc` | `0.01` | Table 2, final model `LBW on V/F 0.01 (41.37)`; proportional-shift form named in Results 3.3.1 |
+| `cov_crcl_cl` | `0.64` | Table 2, final model `CrCl on CL/F 0.64 (19.78)`; power form named in Results 3.3.2 |
+| `cov_conmed_cyp3a4_pgp_inh_cl` | `-0.38` | Table 2, final model `CYP3A4/P-gp inhibitors on CL/F -0.38 (5.44)`; proportional-shift form named in Results 3.3.2 |
+| `cov_ffm_vc` | `0.01` | Table 2, final model `LBW on V/F 0.01 (41.37)`; proportional-shift form named in Results 3.3.1 |
 | CrCL reference (54 mL/min) | `54` | Discussion ("An increase in CrCL from the median (54 mL/min) to the maximum (133 mL/min)") |
 | LBW reference (48 kg) | `48` | Discussion ("Increasing LBW from the median (48 kg) to the maximum (81.6 kg)") |
 | `etalcl` | `0.345123` | Table 2, final model `omega_CL 0.59 (7.67)`, `CV (%) 64.20`; `omega^2 = log(CV^2 + 1)` |
@@ -101,7 +101,7 @@ The exponential reading of the categorical shift is not a guess -- it is pinned
 arithmetically by the paper's own Discussion. `exp(-0.38) = 0.684`, i.e. a
 **31.6%** reduction, and the Discussion states "Concurrent use of CYP3A4/P-gp
 inhibitors reduced CL/F by 32%". The competing linear reading `(1 + beta)` would
-give 38% and does not match. The `e_ffm_vc` sign and the `e_crcl_cl` power form
+give 38% and does not match. The `cov_ffm_vc` sign and the `cov_crcl_cl` power form
 follow the same Monolix parameterisation.
 
 Centering is likewise forced by internal consistency: with the references above,

@@ -23,6 +23,12 @@ Hayato_2022_lecanemab_suvr <- function() {
     "CPT Pharmacometrics Syst Pharmacol 11(12):1578-1591.",
     "doi:10.1002/psp4.12862.",
     "PK driver: modellib('Hayato_2022_lecanemab') (same paper).",
+    "Also presented as Hayato S, Takenaka O, Sreerama Reddy SH, Reyderman L,",
+    "Koyama A, Swanson C, Yasuda S, Hussein Z. Population pharmacokinetics and",
+    "exposure-response analyses of amyloid PET SUVr and plasma biomarkers",
+    "Abeta42/40 ratio and p-tau181 for lecanemab in subjects with early",
+    "Alzheimer's disease. PAGE 30 (2022) Abstr 9960",
+    "[www.page-meeting.org/?abstract=9960].",
     sep = " "
   )
   vignette <- "Hayato_2022_lecanemab"
@@ -166,22 +172,22 @@ Hayato_2022_lecanemab_suvr <- function() {
     lq <- fixed(log(0.0349)); label("Lecanemab intercompartmental clearance (L/h)") # Table 1 Q = 0.0349 L/h
     lvp <- fixed(log(2.19)); label("Lecanemab peripheral volume for the reference subject (L)") # Table 1 V2 = 2.19 L
     lfcentral <- fixed(log(1)); label("Relative bioavailability for Process A (unitless)") # Model S1 $PK 'F1=1'
-    e_processb_f <- fixed(0.998); label("Relative bioavailability for Process B vs Process A (unitless)") # Table 1 'F for process B' = 0.998
-    e_wt_cl <- fixed(0.403); label("Power exponent on (WT/73.7 kg) for CL (unitless)") # Table 1
-    e_alb_cl <- fixed(-0.243); label("Power exponent on (ALB/42.9 g/L) for CL (unitless)") # Table 1
-    e_female_cl <- fixed(0.792); label("CL ratio for females vs males (unitless)") # Table 1
-    e_ada_cl <- fixed(1.09); label("CL ratio for ADA-positive vs ADA-negative (unitless)") # Table 1
-    e_wt_vc <- fixed(0.606); label("Power exponent on (WT/73.7 kg) for V1 (unitless)") # Table 1
-    e_female_vc <- fixed(0.893); label("V1 ratio for females vs males (unitless)") # Table 1
-    e_japanese_vp <- fixed(0.455); label("V2 ratio for Japanese vs non-Japanese (unitless)") # Table 1
+    cov_processb_f <- fixed(0.998); label("Relative bioavailability for Process B vs Process A (unitless)") # Table 1 'F for process B' = 0.998
+    cov_wt_cl <- fixed(0.403); label("Power exponent on (WT/73.7 kg) for CL (unitless)") # Table 1
+    cov_alb_cl <- fixed(-0.243); label("Power exponent on (ALB/42.9 g/L) for CL (unitless)") # Table 1
+    cov_female_cl <- fixed(0.792); label("CL ratio for females vs males (unitless)") # Table 1
+    cov_ada_cl <- fixed(1.09); label("CL ratio for ADA-positive vs ADA-negative (unitless)") # Table 1
+    cov_wt_vc <- fixed(0.606); label("Power exponent on (WT/73.7 kg) for V1 (unitless)") # Table 1
+    cov_female_vc <- fixed(0.893); label("V1 ratio for females vs males (unitless)") # Table 1
+    cov_japanese_vp <- fixed(0.455); label("V2 ratio for Japanese vs non-Japanese (unitless)") # Table 1
 
     # Amyloid PET SUVr indirect-response model (Table 2; Model S2)
     lrbase <- log(1.34); label("Baseline SUVr for an APOE4 non-carrier (unitless)") # Table 2 'Baseline SUVr' = 1.34 (%RSE 0.873)
     lkin <- log(0.232); label("Zero-order SUVr production rate Kin (1/year)") # Table 2 'Kin (1/year)' = 0.232 (%RSE 11.1); Model S2 'KIN = (THETA(2)/8760)'
     lemax <- log(1.54); label("Maximum fold-stimulation of SUVr loss Emax at age 72 (unitless)") # Table 2 Emax = 1.54 (%RSE 11.8)
     lec50 <- log(75.0); label("Serum lecanemab concentration giving half of Emax (ug/mL)") # Table 2 EC50 = 75.0 ug/mL (%RSE 19.6)
-    e_apoe4_carrier_rbase <- 1.04; label("Baseline SUVr ratio for APOE4 carriers vs non-carriers, applied as ratio^APOE4_CARRIER (unitless)") # Table 2 'APOE4 carrier ~ baseline' = 1.04 (%RSE 1.04)
-    e_age_emax <- 1.58; label("Power exponent on (AGE/72) for Emax (unitless)") # Table 2 'Age ~ Emax (exponent)' = 1.58 (%RSE 20.9)
+    cov_apoe4_carrier_rbase <- 1.04; label("Baseline SUVr ratio for APOE4 carriers vs non-carriers, applied as ratio^APOE4_CARRIER (unitless)") # Table 2 'APOE4 carrier ~ baseline' = 1.04 (%RSE 1.04)
+    cov_age_emax <- 1.58; label("Power exponent on (AGE/72) for Emax (unitless)") # Table 2 'Age ~ Emax (exponent)' = 1.58 (%RSE 20.9)
 
     # Lecanemab PK IIV, fixed at the Hayato_2022_lecanemab estimates (Table 1;
     # CV% = sqrt(variance) x 100, so omega^2 = (CV/100)^2).
@@ -204,10 +210,10 @@ Hayato_2022_lecanemab_suvr <- function() {
     hrs_per_year <- 8760 # Model S2 'KIN = (THETA(2)/8760)': 365 d x 24 h
 
     # Lecanemab PK driver (Hayato 2022 Table 1 equations)
-    cl <- exp(lcl + etalcl) * (WT / 73.7)^e_wt_cl * (ALB / 42.9)^e_alb_cl *
-      e_female_cl^SEXF * e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 73.7)^e_wt_vc * e_female_vc^SEXF
-    vp <- exp(lvp + etalvp) * e_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / 73.7)^cov_wt_cl * (ALB / 42.9)^cov_alb_cl *
+      cov_female_cl^SEXF * cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 73.7)^cov_wt_vc * cov_female_vc^SEXF
+    vp <- exp(lvp + etalvp) * cov_japanese_vp^RACE_JAPANESE
     q <- exp(lq)
 
     kel <- cl / vc
@@ -215,17 +221,17 @@ Hayato_2022_lecanemab_suvr <- function() {
     k21 <- q / vp
 
     # Individual SUVr parameters (Table 2 equations; Model S2 $PK)
-    rbase <- exp(lrbase + etalrbase) * e_apoe4_carrier_rbase^APOE4_CARRIER
+    rbase <- exp(lrbase + etalrbase) * cov_apoe4_carrier_rbase^APOE4_CARRIER
     kin <- exp(lkin) / hrs_per_year
     kout <- kin / rbase
-    emax <- exp(lemax + etalemax) * (AGE / 72)^e_age_emax
+    emax <- exp(lemax + etalemax) * (AGE / 72)^cov_age_emax
     ec50 <- exp(lec50)
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Model S1 $PK: 'F1=1; IF (FORM.EQ.1) F1=THETA(11)*EXP(ETA(4))'
-    fprocessb <- exp(lfcentral + etalfcentral) * e_processb_f
+    fprocessb <- exp(lfcentral + etalfcentral) * cov_processb_f
     f(central) <- (1 - FORM_LEC_PROCESSB) + FORM_LEC_PROCESSB * fprocessb
 
     Cc <- central / vc

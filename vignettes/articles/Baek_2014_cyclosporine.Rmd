@@ -65,24 +65,24 @@ below collects them.
 | `F1 = 1` (POD 2), `D3F1` (POD 3), `D3F1 * D7F1` (POD 7); `D7F1 = T7F1 * (age/41.2)^EAGF` | n/a | Table 3 |
 | `lkel` (k) | 0.254 1/h | Table 3 |
 | `lvc` (COV2) | 142 L | Table 3 |
-| `e_wt_vc` (EWTV) | 0.689 | Table 3 |
-| `e_age_vc` (EAGV) | -0.227 | Table 3 |
+| `cov_wt_vc` (EWTV) | 0.689 | Table 3 |
+| `cov_age_vc` (EAGV) | -0.227 | Table 3 |
 | `lvp` (V3) | 236 L | Table 3 |
 | `lq` (Q) | 24.9 L/h | Table 3 |
 | `lka` (INKA) | 1.09 1/h | Table 3 |
-| `e_pod3_ka` (D3KA) | 4.56 | Table 3 |
-| `e_pod7_ka` (D7KA) | 1, fixed | Table 3 and footnote a |
+| `cov_pod3_ka` (D3KA) | 4.56 | Table 3 |
+| `cov_pod7_ka` (D7KA) | 1, fixed | Table 3 and footnote a |
 | `ltlag` (INLA) | 0.811 h | Table 3 |
-| `e_pod3_tlag` (D3LA) | 1.15 | Table 3 |
+| `cov_pod3_tlag` (D3LA) | 1.15 | Table 3 |
 | `lfdepot` (F1 on POD 2) | 1, fixed | Table 3 |
-| `e_pod3_fdepot` (D3F1) | 1.09 | Table 3 |
-| `e_pod7_fdepot` (T7F1) | 0.807 | Table 3 |
-| `e_age_pod7_fdepot` (EAGF) | -0.293 | Table 3 |
+| `cov_pod3_fdepot` (D3F1) | 1.09 | Table 3 |
+| `cov_pod7_fdepot` (T7F1) | 0.807 | Table 3 |
+| `cov_age_pod7_fdepot` (EAGF) | -0.293 | Table 3 |
 | `etalvc`, `etalvp` | 13.4%, 67.1% CV; correlation 0.523 | Table 3 |
 | `etalq` | 35.4% CV | Table 3 |
-| `etalka`, `etae_pod3_ka` | 136%, 174% CV; correlation -0.571 | Table 3 |
-| `etae_pod7_ka` | 268% CV | Table 3 |
-| `etae_pod3_fdepot`, `etae_pod7_fdepot` | 12.8%, 21.2% CV | Table 3 |
+| `etalka`, `etacov_pod3_ka` | 136%, 174% CV; correlation -0.571 | Table 3 |
+| `etacov_pod7_ka` | 268% CV | Table 3 |
+| `etacov_pod3_fdepot`, `etacov_pod7_fdepot` | 12.8%, 21.2% CV | Table 3 |
 | `propSd` | 0.23 | Table 3 |
 
 # Virtual cohort

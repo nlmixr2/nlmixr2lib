@@ -65,7 +65,7 @@ Masters_2021_glasdegib_QTcF <- function() {
       source_name = "JTRT"
     ),
     QTC_BL = list(
-      description = "Subject's period-specific pre-dose baseline Fridericia-corrected QT interval (QTcF_ij0). Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
+      description = "Subject's period-specific pre-dose baseline Fridericia-corrected QT interval (QTcF_ij0). Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -127,44 +127,44 @@ Masters_2021_glasdegib_QTcF <- function() {
     # The two rows agree to four significant figures; 0.005 would give 7.48
     # and 14.02 ms instead of the printed 7.34 and 13.72 ms.
 
-    e_on_treatment_e0 <- 1.791
+    cov_on_treatment_e0 <- 1.791
     label("Treatment-specific intercept theta_TRT for glasdegib (ms)")
     # Table S2 'JTRT1' = 1.791 (SE 0.497; 95% CI 0.815 to 2.766)
 
-    e_qtc_bl_e0 <- -0.126
+    cov_qtc_bl_e0 <- -0.126
     label("Effect of centered baseline QTcF on the intercept, gamma (ms/ms)")
     # Table S2 'CENTBQTF' = -0.126 (SE 0.023; 95% CI -0.171 to -0.081)
 
     # Nominal-time intercept shifts beta_0k against the 0 h reference.
-    e_ntime0p5_e0 <- -1.011
+    cov_ntime0p5_e0 <- -1.011
     label("Effect of the 0.5 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD0.5' = -1.011 (95% CI -2.419 to 0.396)
 
-    e_ntime1_e0 <- -2.136
+    cov_ntime1_e0 <- -2.136
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD1' = -2.136 (95% CI -3.639 to -0.633)
 
-    e_ntime1p5_e0 <- -0.776
+    cov_ntime1p5_e0 <- -0.776
     label("Effect of the 1.5 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD1.5' = -0.776 (95% CI -2.309 to 0.757)
 
-    e_ntime2_e0 <- -0.739
+    cov_ntime2_e0 <- -0.739
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD2' = -0.739 (95% CI -2.291 to 0.813)
 
-    e_ntime3_e0 <- 0.487
+    cov_ntime3_e0 <- 0.487
     label("Effect of the 3 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD3' = 0.487 (95% CI -1.059 to 2.033)
 
-    e_ntime4_e0 <- 1.752
+    cov_ntime4_e0 <- 1.752
     label("Effect of the 4 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD4' = 1.752 (95% CI 0.219 to 3.286)
 
-    e_ntime6_e0 <- -1.970
+    cov_ntime6_e0 <- -1.970
     label("Effect of the 6 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD6' = -1.970 (95% CI -3.443 to -0.497)
 
-    e_ntime24_e0 <- 2.810
+    cov_ntime24_e0 <- 2.810
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table S2 'NTPD24' = 2.810 (95% CI 1.415 to 4.206)
 
@@ -192,17 +192,17 @@ Masters_2021_glasdegib_QTcF <- function() {
     nt6 <- (NTIME >= 5) * (NTIME < 15)
     nt24 <- (NTIME >= 15)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime1p5_e0 * nt1p5 +
-      e_ntime2_e0 * nt2 + e_ntime3_e0 * nt3 + e_ntime4_e0 * nt4 +
-      e_ntime6_e0 * nt6 + e_ntime24_e0 * nt24
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime1p5_e0 * nt1p5 +
+      cov_ntime2_e0 * nt2 + cov_ntime3_e0 * nt3 + cov_ntime4_e0 * nt4 +
+      cov_ntime6_e0 * nt6 + cov_ntime24_e0 * nt24
 
     # Baseline QTcF centered on the (unreported) overall mean; 400 ms used.
     qtc_bl_ref <- 400
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

@@ -85,8 +85,8 @@ Patel_2025_radamts13 <- function() {
     # Table 1 prints the exponents as literal superscripts (0.75 and 1.0) with
     # no RSE, bootstrap median or CI, which is the table's signal for a fixed
     # parameter.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearance and intercompartmental clearance (unitless)")  # Table 1, "x (WT/68.7)^0.75" rows on Clearance and Peripheral clearance
-    e_wt_vc  <- fixed(1.0);  label("Allometric exponent on central and peripheral volume (unitless)")               # Table 1, "x (WT/68.7)^1.0" rows on both volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearance and intercompartmental clearance (unitless)")  # Table 1, "x (WT/68.7)^0.75" rows on Clearance and Peripheral clearance
+    cov_wt_vc  <- fixed(1.0);  label("Allometric exponent on central and peripheral volume (unitless)")               # Table 1, "x (WT/68.7)^1.0" rows on both volumes
 
     # ---- Treatment-type effect on relative ADAMTS13 activity ----
     # Table 1 prints this block as a multiplier on "Relative ADAMTS13
@@ -94,8 +94,8 @@ Patel_2025_radamts13 <- function() {
     # the two PBT categories. The estimated thetas are therefore fractional
     # reductions; the bootstrap medians are reported as the signed quantities
     # (-0.374 and -0.915), confirming the sign convention used here.
-    e_trt_pbt  <- -0.390; label("Fractional change in relative ADAMTS13 activity for plasma / S-D-treated plasma vs rADAMTS13 (unitless)")   # Table 1, "x (1-0.390) if PBT" (RSE 6.14%; bootstrap median -0.374, 95% CI -0.427 to -0.270)
-    e_trt_pdvw <- -0.933; label("Fractional change in relative ADAMTS13 activity for pdFVIII:VWF concentrates vs rADAMTS13 (unitless)")      # Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%; bootstrap median -0.915, 95% CI -0.986 to -0.828)
+    cov_trt_pbt  <- -0.390; label("Fractional change in relative ADAMTS13 activity for plasma / S-D-treated plasma vs rADAMTS13 (unitless)")   # Table 1, "x (1-0.390) if PBT" (RSE 6.14%; bootstrap median -0.374, 95% CI -0.427 to -0.270)
+    cov_trt_pdvw <- -0.933; label("Fractional change in relative ADAMTS13 activity for pdFVIII:VWF concentrates vs rADAMTS13 (unitless)")      # Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%; bootstrap median -0.915, 95% CI -0.986 to -0.828)
 
     # ---- Inter-individual variability ----
     # Table 1 reports IIV as a percent coefficient of variation, with the
@@ -127,13 +127,13 @@ Patel_2025_radamts13 <- function() {
     #    mutually exclusive, so the product form below is identical to the
     #    additive-indicator form; the product is written to mirror the
     #    table's printed "x (1 - theta)" structure.
-    frel <- (1 + e_trt_pbt * TRT_PBT) * (1 + e_trt_pdvw * TRT_PDFVIII_VWF)
+    frel <- (1 + cov_trt_pbt * TRT_PBT) * (1 + cov_trt_pdvw * TRT_PDFVIII_VWF)
 
     # 2. Individual parameters, allometrically scaled to the 68.7 kg reference.
-    cl <- exp(lcl + etalcl) * (WT / 68.7)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68.7)^e_wt_vc
-    q  <- exp(lq)           * (WT / 68.7)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 68.7)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68.7)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68.7)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 68.7)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 68.7)^cov_wt_vc
 
     # 3. Micro-constants.
     kel <- cl / vc

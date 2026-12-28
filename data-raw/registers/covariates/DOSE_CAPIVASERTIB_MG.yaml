@@ -1,0 +1,32 @@
+names:
+- DOSE_CAPIVASERTIB_MG
+type: continuous
+scope: specific
+units: mg
+description: Planned dose of capivasertib (a pan-AKT inhibitor) carried on each dose
+  record, in milligrams of a single administration and NOT the daily total -- every
+  patient in the Fernandez-Teruel 2024 analysis dosed twice daily, so a 400 mg b.i.d.
+  patient carries 400, not 800. Time-fixed per patient in the pooled phase I / II
+  dataset, where the planned dose level ranges over 80, 160, 240, 320, 360, 400, 480,
+  560, 600, 640 and 800 mg (Fernandez-Teruel 2024 Table 2).
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the covariate column name in Fernandez-Teruel 2024 equation (f).'
+  from: bullet
+example_models:
+- FernandezTeruel_2024_capivasertib.R
+- FernandezTeruel_2025_capivasertib.R
+notes: 'Reference: used as a linear-deviation term centred on 480 mg, `(1 + (DOSE_CAPIVASERTIB_MG
+  - 480) * cov_dose_cl_time_emax)`. The 480 mg centring constant is printed literally
+  in the paper''s covariate equation (f) and is also the modal planned dose of the
+  pooled cohort (175 of 441 patients, 39.7%). A drug-specific member of the auto-approved
+  `DOSE_<drug>_<units>` family, required here rather than the general `DOSE` canonical
+  for the same solve-path reason as `DOSE_TBPPI_MG`, `DOSE_TAK071_MG` and `DOSE_UTRELOXASTAT_MG`:
+  rxode2''s event-table translator (`etTrans`) consumes a column literally named `DOSE`
+  and never exposes it to `model`. Unlike those three, the effect here is on a time-dependent-clearance
+  parameter rather than on absorption or bioavailability, so the column drives the
+  *shape of the CL/F time course* rather than the extent of absorption; the paper
+  found capivasertib exposure to be dose-proportional over 80-480 mg and more than
+  proportional beyond 480 mg purely as a consequence of this term.'
+gloss: canonical for administered capivasertib dose level
+section: Drug exposure metrics

@@ -89,15 +89,15 @@ parameters with their standard errors, and are the primary source used here.
 | `lvc` (Vc, L) | 4.92 | 4.29 | Table S2 / S3 row `Vc (L)`; Table 2 |
 | `lq` (Q, L/h) | 0.00165 | 0.0294 | Table S2 / S3 row `Q (L/h)`; Table 2 |
 | `lvp` (Vp, L) | 0.129 | 0.593 | Table S2 / S3 row `Vp (L)`; Table 2 |
-| `e_bsa_cl` | 1.01 | 0.829 | Table S2 / S3 row `BSA_CL` |
-| `e_bsa_vc` | 1.22 | 1.12 | Table S2 / S3 row `BSA_Vc` (Table 2 prints 1.21 for cytarabine) |
-| `e_bsa_q` (fixed) | 1.00 | 1.00 | Table S2 / S3 row `BSA_Q`, SE column reads `fixed` |
-| `e_bsa_vp` (fixed) | 1.00 | 1.00 | Table S2 / S3 row `BSA_Vp`, SE column reads `fixed` |
-| `e_tbili_cl` | 0.197 | 0.0829 | Table S2 / S3 row `BILI_CL` |
-| `e_form_cpx351_frozen_cl` | not retained | -0.275 | Table S3 row `Form_CL` |
-| `e_form_cpx351_frozen_vc` | not retained | -0.221 | Table S3 row `Form_Vc` |
-| `e_form_cpx351_frozen_q` | not retained | -0.551 | Table S3 row `Form_Q` |
-| `e_form_cpx351_frozen_vp` | not retained | -0.686 | Table S3 row `Form_Vp` |
+| `cov_bsa_cl` | 1.01 | 0.829 | Table S2 / S3 row `BSA_CL` |
+| `cov_bsa_vc` | 1.22 | 1.12 | Table S2 / S3 row `BSA_Vc` (Table 2 prints 1.21 for cytarabine) |
+| `cov_bsa_q` (fixed) | 1.00 | 1.00 | Table S2 / S3 row `BSA_Q`, SE column reads `fixed` |
+| `cov_bsa_vp` (fixed) | 1.00 | 1.00 | Table S2 / S3 row `BSA_Vp`, SE column reads `fixed` |
+| `cov_tbili_cl` | 0.197 | 0.0829 | Table S2 / S3 row `BILI_CL` |
+| `cov_form_cpx351_frozen_cl` | not retained | -0.275 | Table S3 row `Form_CL` |
+| `cov_form_cpx351_frozen_vc` | not retained | -0.221 | Table S3 row `Form_Vc` |
+| `cov_form_cpx351_frozen_q` | not retained | -0.551 | Table S3 row `Form_Q` |
+| `cov_form_cpx351_frozen_vp` | not retained | -0.686 | Table S3 row `Form_Vp` |
 | `etalcl` (omega^2) | 0.316 (61.0%) | 0.218 (49.3%) | Table S2 / S3 row `BSV_CL`; Table 2 BSV% column |
 | `etalvc` (omega^2) | 0.0592 (24.7%) | 0.0547 (23.7%) | Table S2 / S3 row `BSV_Vc` |
 | `etalq` (omega^2) | not estimated | 0.392 (69.3%) | Table S3 row `BSV_Q`; Table 2 footnote for cytarabine |
@@ -964,7 +964,7 @@ tibble::tibble(
   Table S2 carries no corresponding rows, so the final cytarabine model has
   three random effects (CL, Vc and the residual magnitude). No eta is invented
   for the other two parameters.
-- **`e_bsa_vc` for cytarabine is 1.22, not the 1.21 printed in Table 2.**
+- **`cov_bsa_vc` for cytarabine is 1.22, not the 1.21 printed in Table 2.**
   Table S2 reports 1.22 with SE 0.186 and a 95% CI of 0.850-1.58, whose
   midpoint is 1.215; both printed figures are roundings of the same estimate.
   The supplement value is used because it carries the uncertainty that

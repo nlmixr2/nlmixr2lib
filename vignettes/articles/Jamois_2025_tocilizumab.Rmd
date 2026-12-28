@@ -87,20 +87,20 @@ S5 and agree with them to the printed precision.
 | `lcl`, `lvc`, `lvp`, `lq` | 0.211 L/day, 3.36 L, 3.29 L, 0.392 L/day (fixed) | same (estimated) | Table S1 theta1-4; Table S6 |
 | `lvmax`, `lkm` | 2.31 mg/L/day, 0.414 ug/mL | same | Table S1 theta5-6 |
 | `lka`, `lfdepot` | 0.209 1/day, F = 0.710 | same | Table S1 theta7-8 |
-| `e_wt_cl`, `e_wt_vc` | 0.502, 0.750 | same | Table S1 theta9-10 |
-| `e_hdlc_cl` | -0.252 | same | Table S1 theta11 |
-| `e_alb_vc`, `e_tpro_vc` | 0 (removed) | -0.526, 0.562 | Table S1 theta12-13; Table S5 / S6 fix them to 0 |
-| `e_crcl_vmax`, `e_age_ka` | 0.357, -0.354 | same | Table S1 theta14-15 |
-| `e_study_25220_28117_ka` | log(0.807) | same | Table S1 theta16 |
-| `e_sc_inj_group3_lfdepot` | 0.692 | same | Table S1 theta17 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.502, 0.750 | same | Table S1 theta9-10 |
+| `cov_hdlc_cl` | -0.252 | same | Table S1 theta11 |
+| `cov_alb_vc`, `cov_tpro_vc` | 0 (removed) | -0.526, 0.562 | Table S1 theta12-13; Table S5 / S6 fix them to 0 |
+| `cov_crcl_vmax`, `cov_age_ka` | 0.357, -0.354 | same | Table S1 theta14-15 |
+| `cov_study_25220_28117_ka` | log(0.807) | same | Table S1 theta16 |
+| `cov_sc_inj_group3_lfdepot` | 0.692 | same | Table S1 theta17 |
 | `sdL`, `sdH`, `sd50` | 0.999, 0.117, 2.19 ug/mL | same | Table S1 theta18-20 |
-| `e_age_cl`, `thalf_age_cl`, `age50_fdepot` | 0.262, 2.44 y, 12.0 y | same | Table S1 theta21-23 |
+| `cov_age_cl`, `thalf_age_cl`, `age50_fdepot` | 0.262, 2.44 y, 12.0 y | same | Table S1 theta21-23 |
 | `lrbase_target` | 29.4 ng/mL | 47.6 ng/mL | Table S5 / Table S1 theta24 |
 | `lkint`, `lkdeg`, `lkss` | 0.0731, 1.34 1/day, 0.241 ug/mL | same | Table S1 theta25-27 |
-| `e_base_kint`, `e_base_kdeg`, `e_wt_kdeg` | 0.193, -0.528, -0.0781 | same | Table S1 theta28-30 |
-| `e_crs_grade_ge2_cl` | log(1.60) | -- | Table S5 theta31 |
-| `e_crs_vc` (VC and VP) | log(1.15) | -- | Table S5 theta32 |
-| `e_crs_q`, `e_crs_kint`, `e_crs_kdeg` | log(3.59), log(2.09), log(1.76) | -- | Table S5 theta33-35 |
+| `cov_base_kint`, `cov_base_kdeg`, `cov_wt_kdeg` | 0.193, -0.528, -0.0781 | same | Table S1 theta28-30 |
+| `cov_crs_grade_ge2_cl` | log(1.60) | -- | Table S5 theta31 |
+| `cov_crs_vc` (VC and VP) | log(1.15) | -- | Table S5 theta32 |
+| `cov_crs_q`, `cov_crs_kint`, `cov_crs_kdeg` | log(3.59), log(2.09), log(1.76) | -- | Table S5 theta33-35 |
 | IIV | CL 0.291, VC = VP 0.0681 (shared eta); ka, F, sBASE, kdeg and the two residual-magnitude etas fixed from Table S1 | full Table S1 block, incl. VC-VP covariance 0.0345 | Tables S1, S5, S6 `$OMEGA` |
 | Residual error | log-scale; tocilizumab SD `(SDL - (SDL - SDH) C / (SD50 + C)) exp(eta13)`; sIL-6R SD `sqrt(0.015) exp(eta14)` | same | Table S6 `$ERROR`, `$SIGMA` |
 | ODEs, QSS bound target, `BASE` logic, CRCL truncation [15, 150] | | | Table S6 `$PK`, `$DES` |

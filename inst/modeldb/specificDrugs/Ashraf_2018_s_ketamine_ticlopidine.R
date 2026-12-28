@@ -104,6 +104,8 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_hepatic_artery_hepatic_flow")
+
   compartmentData <- list(
     depot = list(analyte = "S-ketamine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "S-ketamine", units = "mg", specimen = "plasma", verified = TRUE),
@@ -199,7 +201,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     lclint_gut <- log(1.19)
     label("S-ketamine intrinsic gut-wall clearance CLint,GW (L/h)") # Table 2, CL INT,GW,SK = 1.19 L/h (RSE 39.5%; the 1:253 gut-to-liver ratio quoted in Results)
 
-    clperm <- fixed(4.1)
+    ps_gut_mucosa <- fixed(4.1)
     label("S-ketamine gut-mucosal permeability clearance CLp for the QGUT model (L/h)") # $THETA 9 = 4.1 FIX; derived in Suppl. S2 from PAMPA Papp 1.49e-6 cm/s -> Peff,man 1.74e-4 cm/s x 0.66 m2 = 1.15 cm3/s = 4.1 L/h
 
     dur_iv <- fixed(0.03333)
@@ -253,13 +255,13 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     fu_tic <- fixed(0.02)
     label("Ticlopidine fraction unbound in plasma (unitless)") # Table 1, f u,TIC = 0.02 (Ito 1992)
 
-    bp <- fixed(0.50)
+    bpr <- fixed(0.50)
     label("S-ketamine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 0.50 for S-ketamine (Launiainen 2014)
 
-    bp_snk <- fixed(1)
+    bpr_snk <- fixed(1)
     label("Norketamine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 1 for norketamine (Yang 2007)
 
-    bp_tic <- fixed(1)
+    bpr_tic <- fixed(1)
     label("Ticlopidine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 1 for ticlopidine (Yang 2007)
 
     fu_gut <- fixed(1)
@@ -273,15 +275,15 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
 
     # ---------------- Physiological parameters (Table 1) ----------------
     qh_coef <- fixed(3.75)
-    label("Hepatic blood flow coefficient in QH = qh_coef * WT^e_wt_qh (L/h/kg^0.75)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
+    label("Hepatic blood flow coefficient in QH = qh_coef * WT^cov_wt_qh (L/h/kg^0.75)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
 
-    e_wt_qh <- fixed(0.75)
+    cov_wt_qh <- fixed(0.75)
     label("Allometric exponent of body weight on hepatic blood flow (unitless)") # Table 1, Q H = 3.75 * WTKG^0.75 (Brown 1997)
 
     fq_portal <- fixed(0.75)
     label("Portal-vein blood flow as a fraction of hepatic blood flow (unitless)") # Table 1, Q PV = 0.75 * Q H (Williams 1989)
 
-    fq_hepatic_artery <- fixed(0.25)
+    f_hepatic_artery_hepatic_flow <- fixed(0.25)
     label("Hepatic-artery blood flow as a fraction of hepatic blood flow (unitless)") # Table 1, Q HA = 0.25 * Q H (Williams 1989)
 
     fq_intestinal <- fixed(0.40)
@@ -293,13 +295,13 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     fq_villous <- fixed(0.60)
     label("Villous blood flow as a fraction of mucosal blood flow (unitless)") # Table 1, Q VI = 0.60 * Q MU (Yang 2007)
 
-    vgut <- fixed(1)
+    v_gut <- fixed(1)
     label("Gut-wall volume (L)") # Table 1, V GW = 1 L
 
-    vportal <- fixed(1)
+    v_portal_vein <- fixed(1)
     label("Portal-vein volume (L)") # Table 1, V PV = 1 L
 
-    vliver <- fixed(1)
+    v_liver <- fixed(1)
     label("Liver volume (L)") # Table 1, V H = 1 L
 
     # ---------------- CYP2B6 interaction constants ----------------------
@@ -355,18 +357,18 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # 1. Physiological blood flows and volumes (Ashraf 2018 Table 1;
     #    control stream $PK "Physiological parameters")
     # =================================================================
-    qh <- qh_coef * WT^e_wt_qh
+    qh <- qh_coef * WT^cov_wt_qh
     qpv <- fq_portal * qh
-    qha <- fq_hepatic_artery * qh
+    qha <- f_hepatic_artery_hepatic_flow * qh
     qint <- fq_intestinal * qh
     qmu <- fq_mucosal * qint
     qvi <- fq_villous * qmu
 
     # Unbound fractions in BLOOD, fu,b = fu,plasma / (blood:plasma ratio)
     # (control stream KFUB / NKFUB / TFUB).
-    fub <- fu / bp
-    fub_snk <- fu_snk / bp_snk
-    fub_tic <- fu_tic / bp_tic
+    fub <- fu / bpr
+    fub_snk <- fu_snk / bpr_snk
+    fub_tic <- fu_tic / bpr_tic
 
     # =================================================================
     # 2. Individual parameters
@@ -403,7 +405,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     #    umol/L while IPV is computed in mg/L; the model is transcribed
     #    exactly as deposited (see vignette Errata).
     # =================================================================
-    ipv <- fub_tic * (portal_tic / vportal + ka_tic * DOSE_TICLOPIDINE_MG / qh)
+    ipv <- fub_tic * (portal_tic / v_portal_vein + ka_tic * DOSE_TICLOPIDINE_MG / qh)
     ah <- 1 / (1 + ipv / kirev_2b6) # reversible (competitive) component
     bh <- kdeg_2b6 / (kdeg_2b6 + kinact_2b6 * ipv / (ki_2b6 + ipv)) # time-dependent component
     zeta <- ah * bh * fm_cyp2b6 + (1 - fm_cyp2b6) # fCL'int,H
@@ -414,7 +416,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # 4. Well-stirred extraction at the gut wall and the liver
     # =================================================================
     # S-ketamine gut wall, with the QGUT permeability model
-    qgut <- qvi * clperm / (qvi + clperm)
+    qgut <- qvi * ps_gut_mucosa / (qvi + ps_gut_mucosa)
     fgut <- qgut / (qgut + clint_gut * fu_gut)
 
     # S-ketamine liver, using the (possibly inhibited) intrinsic clearance
@@ -447,12 +449,12 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # 6. S-ketamine: quasi-steady-state gut wall / portal vein / liver
     #    (Suppl. S2 S-ketamine equations; control stream $DES)
     # =================================================================
-    a_gut <- ka * depot / (qvi / vgut)
-    a_portal <- ((qvi / vgut) * fgut * a_gut + (qpv / vc) * central) / (qpv / vportal)
-    a_liver <- ((qha / vc) * central + (qpv / vportal) * a_portal) / (qh / vliver)
+    a_gut <- ka * depot / (qvi / v_gut)
+    a_portal <- ((qvi / v_gut) * fgut * a_gut + (qpv / vc) * central) / (qpv / v_portal_vein)
+    a_liver <- ((qha / vc) * central + (qpv / v_portal_vein) * a_portal) / (qh / v_liver)
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- fliver * (qh / vliver) * a_liver -
+    d/dt(central) <- fliver * (qh / v_liver) * a_liver -
       (qha / vc) * central - (qpv / vc) * central -
       k23 * central + k32 * peripheral1 -
       k24 * central + k42 * peripheral2
@@ -465,11 +467,11 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     #    liver enters the metabolite model directly (Fmet = 1)
     # =================================================================
     a_gut_snk <- (1 - fgut) * a_gut
-    a_portal_snk <- ((qvi / vgut) * a_gut_snk * fgut_snk + (qpv / vc_snk) * central_snk) / (qpv / vportal)
-    a_liver_snk <- ((qha / vc_snk) * central_snk + (qpv / vportal) * a_portal_snk +
-      (qh / vliver) * eliver * a_liver) / (qh / vliver)
+    a_portal_snk <- ((qvi / v_gut) * a_gut_snk * fgut_snk + (qpv / vc_snk) * central_snk) / (qpv / v_portal_vein)
+    a_liver_snk <- ((qha / vc_snk) * central_snk + (qpv / v_portal_vein) * a_portal_snk +
+      (qh / v_liver) * eliver * a_liver) / (qh / v_liver)
 
-    d/dt(central_snk) <- fliver_snk * (qh / vliver) * a_liver_snk -
+    d/dt(central_snk) <- fliver_snk * (qh / v_liver) * a_liver_snk -
       (qpv / vc_snk) * central_snk - (qha / vc_snk) * central_snk -
       k56 * central_snk + k65 * peripheral1_snk
     d/dt(peripheral1_snk) <- k56 * central_snk - k65 * peripheral1_snk
@@ -485,12 +487,12 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     d/dt(transit3_tic) <- ktr_tic * transit2_tic - ktr_tic * transit3_tic
     d/dt(transit4_tic) <- ktr_tic * transit3_tic - ktr_tic * transit4_tic
     d/dt(gut_tic) <- ktr_tic * transit4_tic -
-      (qvi / vgut) * egut_tic * gut_tic - (qvi / vgut) * fgut_tic * gut_tic
-    d/dt(portal_tic) <- (qvi / vgut) * fgut_tic * gut_tic +
-      (qpv / vc_tic) * central_tic - (qpv / vportal) * portal_tic
-    d/dt(liver_tic) <- (qpv / vportal) * portal_tic + (qha / vc_tic) * central_tic -
-      eliver_tic * (qh / vliver) * liver_tic - fliver_tic * (qh / vliver) * liver_tic
-    d/dt(central_tic) <- fliver_tic * (qh / vliver) * liver_tic -
+      (qvi / v_gut) * egut_tic * gut_tic - (qvi / v_gut) * fgut_tic * gut_tic
+    d/dt(portal_tic) <- (qvi / v_gut) * fgut_tic * gut_tic +
+      (qpv / vc_tic) * central_tic - (qpv / v_portal_vein) * portal_tic
+    d/dt(liver_tic) <- (qpv / v_portal_vein) * portal_tic + (qha / vc_tic) * central_tic -
+      eliver_tic * (qh / v_liver) * liver_tic - fliver_tic * (qh / v_liver) * liver_tic
+    d/dt(central_tic) <- fliver_tic * (qh / v_liver) * liver_tic -
       (qpv / vc_tic) * central_tic - (qha / vc_tic) * central_tic -
       k1112 * central_tic + k1211 * peripheral1_tic
     d/dt(peripheral1_tic) <- k1112 * central_tic - k1211 * peripheral1_tic

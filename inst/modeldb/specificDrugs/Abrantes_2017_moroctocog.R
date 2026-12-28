@@ -136,30 +136,30 @@ Abrantes_2017_moroctocog <- function() {
 
     # Allometric exponents. Theory-based 0.75 on CL and Q are held fixed; the
     # shared exponent 0.812 on V1 and V2 was estimated jointly.
-    e_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL; theory-based (unitless)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
-    e_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q; theory-based (unitless)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
-    e_wt_vc_vp <- 0.812       ; label("Shared estimated allometric exponent of (WT/70) on V1 and V2 (unitless)")  # Abrantes 2017 Table 2: Allometric exponent for V1 and V2 = 0.812
+    cov_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL; theory-based (unitless)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
+    cov_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q; theory-based (unitless)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
+    cov_wt_vc_vp <- 0.812       ; label("Shared estimated allometric exponent of (WT/70) on V1 and V2 (unitless)")  # Abrantes 2017 Table 2: Allometric exponent for V1 and V2 = 0.812
 
     # Piecewise age-on-CL slopes (Abrantes 2017 Table 2 footnote b). Two
     # pieces meet at AGE = 1 yr; AGE reference (where age_eff_cl = 1) is
     # AGE = 20 yr.
-    e_age_below1_cl <- 0.149    ; label("Slope of (AGE - 1) on age-on-CL factor below 1 year of age (1/year)")  # Abrantes 2017 Table 2: Age on CL up to 1 year old = 0.149
-    e_age_above1_cl <- -0.00678 ; label("Slope of (AGE - 20) on age-on-CL factor above 1 year of age (1/year)") # Abrantes 2017 Table 2: Age on CL above 1 year old = -0.00678
+    cov_age_below1_cl <- 0.149    ; label("Slope of (AGE - 1) on age-on-CL factor below 1 year of age (1/year)")  # Abrantes 2017 Table 2: Age on CL up to 1 year old = 0.149
+    cov_age_above1_cl <- -0.00678 ; label("Slope of (AGE - 20) on age-on-CL factor above 1 year of age (1/year)") # Abrantes 2017 Table 2: Age on CL above 1 year old = -0.00678
 
     # Inhibitor + study effects on CL (Abrantes 2017 Table 2 footnote b).
-    e_ada_pos_cl        <- 1.66   ; label("Fractional change in CL when FVIII-inhibitor positive (unitless)")     # Abrantes 2017 Table 2: Inhibitor status on CL = +166% if positive
-    e_study_b1831090_cl <- -0.347 ; label("Fractional change in CL for study B1831090 cohort (unitless)")         # Abrantes 2017 Table 2: Study effect on CL = -34.7% if B1831090
+    cov_ada_pos_cl        <- 1.66   ; label("Fractional change in CL when FVIII-inhibitor positive (unitless)")     # Abrantes 2017 Table 2: Inhibitor status on CL = +166% if positive
+    cov_study_b1831090_cl <- -0.347 ; label("Fractional change in CL for study B1831090 cohort (unitless)")         # Abrantes 2017 Table 2: Study effect on CL = -34.7% if B1831090
 
     # Race-on-V2 effect (Abrantes 2017 Table 2 footnote e).
-    e_race_black_vp <- 0.884 ; label("Fractional change in V2 in Black-race subjects (unitless)")  # Abrantes 2017 Table 2: Race on V2 = +88.4% if Black
+    cov_race_black_vp <- 0.884 ; label("Fractional change in V2 in Black-race subjects (unitless)")  # Abrantes 2017 Table 2: Race on V2 = +88.4% if Black
 
     # F covariate effects (Abrantes 2017 Table 2 footnote g).
-    e_form_xyntha_f     <- 0.380  ; label("Fractional change in F for Xyntha (vs ReFacto/ReFacto AF) (unitless)")          # Abrantes 2017 Table 2 footnote g: F = 1 * 1.38^PROD => +38.0% if Xyntha
-    e_assay_osa_f       <- -0.390 ; label("Fractional change in F for OSA central-laboratory measurement (unitless)")      # Abrantes 2017 Table 2: Activity bias = -39.0% if OSA
-    e_assay_osa_local_f <- -0.146 ; label("Fractional change in F for OSA local-laboratory measurement (unitless)")        # Abrantes 2017 Table 2: Activity bias = -14.6% if OSA local
+    cov_form_xyntha_f     <- 0.380  ; label("Fractional change in F for Xyntha (vs ReFacto/ReFacto AF) (unitless)")          # Abrantes 2017 Table 2 footnote g: F = 1 * 1.38^PROD => +38.0% if Xyntha
+    cov_assay_osa_f       <- -0.390 ; label("Fractional change in F for OSA central-laboratory measurement (unitless)")      # Abrantes 2017 Table 2: Activity bias = -39.0% if OSA
+    cov_assay_osa_local_f <- -0.146 ; label("Fractional change in F for OSA local-laboratory measurement (unitless)")        # Abrantes 2017 Table 2: Activity bias = -14.6% if OSA local
 
     # Residual-error magnitude effect (Abrantes 2017 Table 2).
-    e_assay_osa_propsd <- 0.403 ; label("Fractional increase in proportional residual SD when OSA-assayed (unitless)")  # Abrantes 2017 Table 2: Assay on residual error = +40.3% CV% if OSA
+    cov_assay_osa_propsd <- 0.403 ; label("Fractional increase in proportional residual SD when OSA-assayed (unitless)")  # Abrantes 2017 Table 2: Assay on residual error = +40.3% CV% if OSA
 
     # IIV (log-normal). omega^2 = log(1 + CV^2) for each estimated component
     # (Abrantes 2017 Table 2 IIV %CV values).
@@ -180,31 +180,31 @@ Abrantes_2017_moroctocog <- function() {
 
   model({
     # Allometric weight scaling at WT = 70 kg reference.
-    wt_cl    <- (WT / 70) ^ e_wt_cl
-    wt_q     <- (WT / 70) ^ e_wt_q
-    wt_vc_vp <- (WT / 70) ^ e_wt_vc_vp
+    wt_cl    <- (WT / 70) ^ cov_wt_cl
+    wt_q     <- (WT / 70) ^ cov_wt_q
+    wt_vc_vp <- (WT / 70) ^ cov_wt_vc_vp
 
     # Piecewise age effect on CL (Abrantes 2017 Table 2 footnote b). Pieces
     # meet at AGE = 1 yr; the AGE = 20-year reference defines age_eff_cl = 1.
     #   AGE <= 1: age_eff = 1 + 0.149 * (AGE - 1) - (20 - 1) * (-0.00678)
     #                     = 1.1288 + 0.149 * (AGE - 1)
     #   AGE >  1: age_eff = 1 + (-0.00678) * (AGE - 20)
-    age_eff_below1 <- 1 + e_age_below1_cl * (AGE - 1) - (20 - 1) * e_age_above1_cl
-    age_eff_above1 <- 1 + e_age_above1_cl * (AGE - 20)
+    age_eff_below1 <- 1 + cov_age_below1_cl * (AGE - 1) - (20 - 1) * cov_age_above1_cl
+    age_eff_above1 <- 1 + cov_age_above1_cl * (AGE - 20)
     age_eff_cl <- (AGE < 1) * age_eff_below1 + (AGE >= 1) * age_eff_above1
 
     # Categorical / binary covariate multipliers.
-    inh_eff_cl   <- 1 + e_ada_pos_cl        * ADA_POS
-    study_eff_cl <- 1 + e_study_b1831090_cl * STUDY_B1831090
-    race_eff_vp  <- 1 + e_race_black_vp     * RACE_BLACK
+    inh_eff_cl   <- 1 + cov_ada_pos_cl        * ADA_POS
+    study_eff_cl <- 1 + cov_study_b1831090_cl * STUDY_B1831090
+    race_eff_vp  <- 1 + cov_race_black_vp     * RACE_BLACK
 
     # F multiplier (covariate-driven). Abrantes 2017 Table 2 footnote g:
     #   F = 1 * 1.38^PROD * (1 - 0.390 * METH1) * (1 - 0.146 * METH2)
     # Since FORM_XYNTHA / ASSAY_OSA / ASSAY_OSA_LOCAL are binary, the
     # 1.38^FORM_XYNTHA factor is equivalent to (1 + 0.38 * FORM_XYNTHA).
-    f_typical <- (1 + e_form_xyntha_f     * FORM_XYNTHA)    *
-                 (1 + e_assay_osa_f       * ASSAY_OSA)      *
-                 (1 + e_assay_osa_local_f * ASSAY_OSA_LOCAL)
+    f_typical <- (1 + cov_form_xyntha_f     * FORM_XYNTHA)    *
+                 (1 + cov_assay_osa_f       * ASSAY_OSA)      *
+                 (1 + cov_assay_osa_local_f * ASSAY_OSA_LOCAL)
 
     # Individual PK parameters with the Abrantes 2017 covariate equations.
     cl     <- exp(lcl + etalcl) * wt_cl * age_eff_cl * inh_eff_cl * study_eff_cl
@@ -234,7 +234,7 @@ Abrantes_2017_moroctocog <- function() {
     # Per-observation proportional residual SD: OSA-assayed observations have
     # +40.3% magnitude relative to the CSA reference. Switched via the
     # ASSAY_OSA indicator (Andrews 2017 tacrolimus precedent).
-    propSd_eff <- propSd * (1 + e_assay_osa_propsd * ASSAY_OSA)
+    propSd_eff <- propSd * (1 + cov_assay_osa_propsd * ASSAY_OSA)
     Cc ~ prop(propSd_eff)
   })
 }

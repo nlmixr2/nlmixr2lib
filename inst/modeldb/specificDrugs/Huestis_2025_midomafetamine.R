@@ -126,12 +126,12 @@ Huestis_2025_midomafetamine <- function() {
     # MDMA covariate effects. Continuous effects are power functions of WT/70
     # (Methods Equation 3); categorical effects are proportional, (1 + theta * X)
     # (Methods Equation 4).
-    e_wt_cl <- 1.03; label("Power exponent of body weight on MDMA CL/F (unitless)") # Table 2 'Body weight effect on CL/F' = 1.03 (RSE 17.2%)
-    e_wt_vc <- 0.885; label("Power exponent of body weight on MDMA V2/F (unitless)") # Table 2 'Body weight effect on V2/F' = 0.885 (RSE 13.1%)
-    e_study_mpkf_cl <- -0.36; label("Proportional change in MDMA CL/F for study MPKF vs NIDA (fraction)") # Table 2 'Study effect on CL/F' = -0.36 (RSE 16.40%)
-    e_study_mpkf_vc <- -0.263; label("Proportional change in MDMA V2/F for study MPKF vs NIDA (fraction)") # Table 2 'Study effect on V2/F' = -0.263 (RSE 14.40%)
-    e_fed_highfat_ka <- -0.484; label("Proportional change in MDMA ka after a high-fat meal vs light breakfast (fraction)") # Table 2 'Fed status effect on ka' = -0.484 (RSE 18.6%)
-    e_fasted_ka <- 1.93; label("Proportional change in MDMA ka when fasted vs light breakfast (fraction)") # Table 2 'Fasted status effect on ka' = 1.93 (RSE 72.3%)
+    cov_wt_cl <- 1.03; label("Power exponent of body weight on MDMA CL/F (unitless)") # Table 2 'Body weight effect on CL/F' = 1.03 (RSE 17.2%)
+    cov_wt_vc <- 0.885; label("Power exponent of body weight on MDMA V2/F (unitless)") # Table 2 'Body weight effect on V2/F' = 0.885 (RSE 13.1%)
+    cov_study_mpkf_cl <- -0.36; label("Proportional change in MDMA CL/F for study MPKF vs NIDA (fraction)") # Table 2 'Study effect on CL/F' = -0.36 (RSE 16.40%)
+    cov_study_mpkf_vc <- -0.263; label("Proportional change in MDMA V2/F for study MPKF vs NIDA (fraction)") # Table 2 'Study effect on V2/F' = -0.263 (RSE 14.40%)
+    cov_fed_highfat_ka <- -0.484; label("Proportional change in MDMA ka after a high-fat meal vs light breakfast (fraction)") # Table 2 'Fed status effect on ka' = -0.484 (RSE 18.6%)
+    cov_fasted_ka <- 1.93; label("Proportional change in MDMA ka when fasted vs light breakfast (fraction)") # Table 2 'Fasted status effect on ka' = 1.93 (RSE 72.3%)
 
     # Fraction of MDMA clearance forming MDA, held fixed.
     fm <- fixed(0.1); label("Fraction of MDMA clearance converted to MDA (fraction)") # Table 2 'fmet' = 0.1 FIXED
@@ -144,9 +144,9 @@ Huestis_2025_midomafetamine <- function() {
     lvp_tenamfetamine <- log(213); label("Apparent peripheral volume of MDA V4 in males (L)") # Table 2 MDA 'V4 (L)' = 213 (RSE 7.66%)
 
     # MDA covariate effects.
-    e_wt_cl_tenamfetamine <- 0.580; label("Power exponent of body weight on MDA CLM (unitless)") # Table 2 'Body weight effect on CLM' = 0.580 (RSE 26.2%)
-    e_wt_q_tenamfetamine <- 1.00; label("Power exponent of body weight on MDA QM (unitless)") # Table 2 'Body weight effect on QM' = 1.00 (RSE 29.8%)
-    e_sexf_vp_tenamfetamine <- -0.181; label("Proportional change in MDA V4 for females vs males (fraction)") # Table 2 'Sex effect on V4' = -0.181 (RSE 38%)
+    cov_wt_cl_tenamfetamine <- 0.580; label("Power exponent of body weight on MDA CLM (unitless)") # Table 2 'Body weight effect on CLM' = 0.580 (RSE 26.2%)
+    cov_wt_q_tenamfetamine <- 1.00; label("Power exponent of body weight on MDA QM (unitless)") # Table 2 'Body weight effect on QM' = 1.00 (RSE 29.8%)
+    cov_sexf_vp_tenamfetamine <- -0.181; label("Proportional change in MDA V4 for females vs males (fraction)") # Table 2 'Sex effect on V4' = -0.181 (RSE 38%)
 
     # IIV. Table 2 prints %CV = sqrt(omega^2) * 100 (Methods, below Equation 1),
     # so omega^2 = (CV/100)^2; covariances = r * sd_i * sd_j with the r values
@@ -173,17 +173,17 @@ Huestis_2025_midomafetamine <- function() {
 
   model({
     # MDMA individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_study_mpkf_cl * STUDY_MPKF)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_study_mpkf_vc * STUDY_MPKF)
-    ka <- exp(lka + etalka) * (1 + e_fed_highfat_ka * FED_HIGHFAT) * (1 + e_fasted_ka * (1 - FED))
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_study_mpkf_cl * STUDY_MPKF)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_study_mpkf_vc * STUDY_MPKF)
+    ka <- exp(lka + etalka) * (1 + cov_fed_highfat_ka * FED_HIGHFAT) * (1 + cov_fasted_ka * (1 - FED))
     tlag <- exp(ltlag)
     d1 <- exp(ld1 + etald1)
 
     # MDA individual parameters
-    cl_tenamfetamine <- exp(lcl_tenamfetamine + etalcl_tenamfetamine) * (WT / 70)^e_wt_cl_tenamfetamine
+    cl_tenamfetamine <- exp(lcl_tenamfetamine + etalcl_tenamfetamine) * (WT / 70)^cov_wt_cl_tenamfetamine
     vc_tenamfetamine <- exp(lvc_tenamfetamine)
-    q_tenamfetamine <- exp(lq_tenamfetamine + etalq_tenamfetamine) * (WT / 70)^e_wt_q_tenamfetamine
-    vp_tenamfetamine <- exp(lvp_tenamfetamine + etalvp_tenamfetamine) * (1 + e_sexf_vp_tenamfetamine * SEXF)
+    q_tenamfetamine <- exp(lq_tenamfetamine + etalq_tenamfetamine) * (WT / 70)^cov_wt_q_tenamfetamine
+    vp_tenamfetamine <- exp(lvp_tenamfetamine + etalvp_tenamfetamine) * (1 + cov_sexf_vp_tenamfetamine * SEXF)
 
     kel <- cl / vc
     kel_tenamfetamine <- cl_tenamfetamine / vc_tenamfetamine

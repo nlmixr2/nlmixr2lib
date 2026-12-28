@@ -236,12 +236,12 @@ Sunkaraneni_2018_eslicarbazepine <- function() {
     lcl <- log(1.69) ; label("Apparent clearance for a 33 kg subject without levetiracetam or phenobarbital-like AEDs (L/h)")  # Table 3, 'CL' 1.69 L/h, 2.92 %SEM; CL equation
     lvc <- log(32.8) ; label("Apparent volume of distribution for a 33 kg subject (L)")  # Table 3, 'V' 32.8 L, 4.78 %SEM; V equation
 
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 33 kg) on clearance (unitless)")  # CL equation and Discussion, exponent fixed at 0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of (WT / 33 kg) on volume (unitless)")  # V equation and Discussion, exponent fixed at 1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 33 kg) on clearance (unitless)")  # CL equation and Discussion, exponent fixed at 0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of (WT / 33 kg) on volume (unitless)")  # V equation and Discussion, exponent fixed at 1
 
-    e_conmed_lev_cl <- -0.176 ; label("Proportional shift in clearance with concomitant levetiracetam (fraction)")  # Table 3, 'CL: proportional shift for levetiracetam use' -0.176, 25.6 %SEM
-    e_pblike_cl <- 0.626 ; label("Proportional shift in clearance with phenobarbital-like AEDs (fraction)")  # Table 3, 'CL: proportional shift for use of phenobarbital-like AEDs' 0.626, 18.8 %SEM
-    e_conmed_cbz_fdepot <- 0.679 ; label("Relative bioavailability during concomitant carbamazepine use (fraction)")  # Table 3, 'F1: relative bioavailability during carbamazepine use' 0.679, 6.76 %SEM
+    cov_conmed_lev_cl <- -0.176 ; label("Proportional shift in clearance with concomitant levetiracetam (fraction)")  # Table 3, 'CL: proportional shift for levetiracetam use' -0.176, 25.6 %SEM
+    cov_pblike_cl <- 0.626 ; label("Proportional shift in clearance with phenobarbital-like AEDs (fraction)")  # Table 3, 'CL: proportional shift for use of phenobarbital-like AEDs' 0.626, 18.8 %SEM
+    cov_conmed_cbz_fdepot <- 0.679 ; label("Relative bioavailability during concomitant carbamazepine use (fraction)")  # Table 3, 'F1: relative bioavailability during carbamazepine use' 0.679, 6.76 %SEM
 
     # IIV printed as %CV; variance on the log scale omega^2 = log(CV^2 + 1).
     # One KA eta shared by both formulations ('variance assumed to be the
@@ -262,10 +262,10 @@ Sunkaraneni_2018_eslicarbazepine <- function() {
     pblike <- 1 - (1 - CONMED_PB) * (1 - CONMED_PHT) * (1 - CONMED_PRM)
 
     ka <- exp(lka_tablet * FORM_TABLET + lka_susp * (1 - FORM_TABLET) + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 33)^e_wt_cl *
-      (1 + e_conmed_lev_cl * CONMED_LEV) *
-      (1 + e_pblike_cl * pblike)
-    vc <- exp(lvc + etalvc) * (WT / 33)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 33)^cov_wt_cl *
+      (1 + cov_conmed_lev_cl * CONMED_LEV) *
+      (1 + cov_pblike_cl * pblike)
+    vc <- exp(lvc + etalvc) * (WT / 33)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -273,7 +273,7 @@ Sunkaraneni_2018_eslicarbazepine <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     # F1 = 0.679 with carbamazepine, 1 without.
-    f(depot) <- 1 + (e_conmed_cbz_fdepot - 1) * CONMED_CBZ
+    f(depot) <- 1 + (cov_conmed_cbz_fdepot - 1) * CONMED_CBZ
 
     # Dose in mg and vc in L give mg/L (ug/mL); x1000 gives the ng/mL scale of
     # the residual-error model (footnote a, F range 100-50,000).

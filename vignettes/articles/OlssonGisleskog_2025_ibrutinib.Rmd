@@ -80,18 +80,18 @@ Results section quotes a change relative to them.
 | `lq` (Q/F) | 1128 L/h (%SEM 10.9) | Table 2, row `Q/F (L/h)` |
 | `lvp` (V3/F) | 6673 L (%SEM 8.30) | Table 2, row `V3/F (L)` |
 | `lka` (ka) | 0.719 1/h (%SEM 14.1) | Table 2, row `k a (h-1)` |
-| `lalag` (ALAG1) | 0.167 h (%SEM 21.38) | Table 2, row `ALAG1 (h)` |
+| `ltlag` (ALAG1) | 0.167 h (%SEM 21.38) | Table 2, row `ALAG1 (h)` |
 | `ld1` (D1, not fed) | 2.45 h (%SEM 6.11) | Table 2, row `D1 fast/mod fast (h)` |
 | `ld1fed` (D1, fed) | 3.29 h FIX | Table 2, row `D1 fed (h)` |
 | `lfdepot` (F1 reference) | 1 FIX | Table 2, row `F1 mod fast/fed (fixed)` |
-| `e_fasted_strict_fdepot` | 0.666 FIX | Table 2, row `F1 fast` |
-| `e_conmed_cyp3a4_inh_fdepot` | 1.59 FIX | Table 2, row `Effect of CYP3A inhibitors (ratio)`; restated as "a 59% increase in bioavailability" in Discussion para 8 |
-| `e_age_fdepot` | 0.699 FIX | Table 2, row `Effect of age (power)`. **Centering value 65 y is not reported** -- back-solved; see Errata |
+| `cov_fasted_strict_fdepot` | 0.666 FIX | Table 2, row `F1 fast` |
+| `cov_conmed_cyp3a4_inh_fdepot` | 1.59 FIX | Table 2, row `Effect of CYP3A inhibitors (ratio)`; restated as "a 59% increase in bioavailability" in Discussion para 8 |
+| `cov_age_fdepot` | 0.699 FIX | Table 2, row `Effect of age (power)`. **Centering value 65 y is not reported** -- back-solved; see Errata |
 | Both covariate effects held FIX in the final model | n/a | Results 3.1: re-estimation "led to minimization terminated due to rounding errors" |
 | `etalvc` | 133.4 %CV (%SEM 10.41) | Table 2, final `V2/F` BSV column; shrinkage 39% per Table 2 note |
 | `etalq` | 55.02 %CV (%SEM 14.45) | Table 2, final `Q/F` BSV column; shrinkage 65% |
 | `etalvp` | 27.74 %CV (%SEM 14.07) | Table 2, final `V3/F` BSV column; shrinkage 66% |
-| `etalalag` | 68.04 %CV (%SEM 12.62) | Table 2, final `ALAG1` BSV column; shrinkage 67% |
+| `etaltlag` | 68.04 %CV (%SEM 12.62) | Table 2, final `ALAG1` BSV column; shrinkage 67% |
 | `etalfdepot` | 65.64 %CV (%SEM 5.37) | Table 2, final `F1 mod fast/fed` BSV column; shrinkage 97% |
 | No BSV on CL/F, ka or D1 | n/a | Table 2 final BSV column is a dash for all three; the Table 2 shrinkage note lists shrinkage for V2, Q, V3, ALAG1 and F1 only |
 | Lognormal BSV; `omega^2 = log(1 + CV^2)` | n/a | Methods 2.2 ("lognormal error model"); the exact-vs-approximate reading is settled empirically in the Errata |

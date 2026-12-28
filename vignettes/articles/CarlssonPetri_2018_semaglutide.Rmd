@@ -46,19 +46,19 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lka` = log(0.0286) (1/h, FIXED) | 0.0286 | Table S2 / S3, ka row; Methods "The semaglutide absorption rate constant (ka) was set to 0.0286 h-1 based on data from clinical pharmacology trials with richly sampled PK profiles" |
 | `lcl` = log(0.0478) (L/h, reference subject) | 0.0478 | Table S3, CL/F row (95% CI 0.0468-0.0488, RSE 1.06%) |
 | `lvc` = log(12.2) (L, reference subject) | 12.2 | Table S3, V/F row (95% CI 12.1-12.4, RSE 0.487%) |
-| `e_wt_cl` (BW power exponent on CL/F) | 0.774 | Table S3, Body weight row (95% CI 0.724-0.823, RSE 3.27%) |
-| `e_sexm_cl` (male-vs-female CL/F ratio) | 1.04 | Table S3, Sex - male row (95% CI 1.02-1.06) |
-| `e_age_65_74_cl` (age 65-74 vs <65 CL/F ratio) | 0.988 | Table S3, Age 65-74 years row (95% CI 0.966-1.01) |
-| `e_age_ge_75_cl` (age >=75 vs <65 CL/F ratio) | 0.961 | Table S3, Age >74 years row (95% CI 0.916-1.01) |
-| `e_dose_low_cl` (0.5 vs 1.0 mg maintenance CL/F ratio; FIXED) | 1.00 | Table S3, Maintenance dose 0.5 mg row (95% CI 0.984-1.02); interpreted by paper as dose proportionality |
-| `e_race_black_cl` (Black-vs-White CL/F ratio) | 0.974 | Table S3, Race - black row (95% CI 0.912-1.04) |
-| `e_race_asian_cl` (Asian-vs-White CL/F ratio) | 0.989 | Table S3, Race - Asian row (95% CI 0.965-1.01) |
-| `e_hisp_cl` (Hispanic-vs-non-Hispanic CL/F ratio) | 1.06 | Table S3, Ethnicity - Hispanic or Latino row (95% CI 1.03-1.10) |
-| `e_site_thigh_cl` (thigh-vs-abdomen CL/F ratio) | 1.04 | Table S3, Injection site - thigh row (95% CI 0.993-1.08) |
-| `e_site_arm_cl` (upper-arm-vs-abdomen CL/F ratio) | 1.08 | Table S3, Injection site - upper arm row (95% CI 1.03-1.12) |
-| `e_renal_mild_cl` (mild-vs-normal CL/F ratio) | 0.948 | Table S3, Renal - Mild impairment row (95% CI 0.930-0.965) |
-| `e_renal_mod_cl` (moderate-vs-normal CL/F ratio) | 0.955 | Table S3, Renal - Moderate impairment row (95% CI 0.900-1.01) |
-| `e_renal_sev_cl` (severe-vs-normal CL/F ratio) | 0.920 | Table S3, Renal - Severe impairment row (95% CI 0.846-0.995) |
+| `cov_wt_cl` (BW power exponent on CL/F) | 0.774 | Table S3, Body weight row (95% CI 0.724-0.823, RSE 3.27%) |
+| `cov_sexm_cl` (male-vs-female CL/F ratio) | 1.04 | Table S3, Sex - male row (95% CI 1.02-1.06) |
+| `cov_age_65_74_cl` (age 65-74 vs <65 CL/F ratio) | 0.988 | Table S3, Age 65-74 years row (95% CI 0.966-1.01) |
+| `cov_age_ge_75_cl` (age >=75 vs <65 CL/F ratio) | 0.961 | Table S3, Age >74 years row (95% CI 0.916-1.01) |
+| `cov_dose_low_cl` (0.5 vs 1.0 mg maintenance CL/F ratio; FIXED) | 1.00 | Table S3, Maintenance dose 0.5 mg row (95% CI 0.984-1.02); interpreted by paper as dose proportionality |
+| `cov_race_black_cl` (Black-vs-White CL/F ratio) | 0.974 | Table S3, Race - black row (95% CI 0.912-1.04) |
+| `cov_race_asian_cl` (Asian-vs-White CL/F ratio) | 0.989 | Table S3, Race - Asian row (95% CI 0.965-1.01) |
+| `cov_hisp_cl` (Hispanic-vs-non-Hispanic CL/F ratio) | 1.06 | Table S3, Ethnicity - Hispanic or Latino row (95% CI 1.03-1.10) |
+| `cov_site_thigh_cl` (thigh-vs-abdomen CL/F ratio) | 1.04 | Table S3, Injection site - thigh row (95% CI 0.993-1.08) |
+| `cov_site_arm_cl` (upper-arm-vs-abdomen CL/F ratio) | 1.08 | Table S3, Injection site - upper arm row (95% CI 1.03-1.12) |
+| `cov_renal_mild_cl` (mild-vs-normal CL/F ratio) | 0.948 | Table S3, Renal - Mild impairment row (95% CI 0.930-0.965) |
+| `cov_renal_mod_cl` (moderate-vs-normal CL/F ratio) | 0.955 | Table S3, Renal - Moderate impairment row (95% CI 0.900-1.01) |
+| `cov_renal_sev_cl` (severe-vs-normal CL/F ratio) | 0.920 | Table S3, Renal - Severe impairment row (95% CI 0.846-0.995) |
 | IIV CL/F = 12.9% CV -> omega^2 = log(1 + 0.129^2) | 0.01651 | Table S3, IIV column for CL/F (shrinkage 25%) |
 | IIV V/F = 37.3% CV -> omega^2 = log(1 + 0.373^2) | 0.13030 | Table S3, IIV column for V/F (shrinkage 58.1%) |
 | `propSd` (proportional residual error on untransformed conc) | 0.238 | Table S3, Proportional residual error row (23.8% CV, shrinkage 8.0%); Methods "The model was estimated on un-transformed concentration values, and a proportional error model was used" |

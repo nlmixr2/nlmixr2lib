@@ -88,10 +88,10 @@ Allard_2020_factorviii <- function() {
     # Covariate effects. Signs of the age and Elocta coefficients are those of the
     # Table 2 footnote equation and bootstrap intervals (CLi = CLpop x (Age/30)^-0.214
     # x (weight/64)^0.75 x e^-0.394).
-    e_wt_cl <- fixed(0.75); label("Power exponent of WT on CL (unitless)") # Allard 2020 Table 2: beta Weight on Cl = 0.75 FIX
-    e_age_cl <- -0.214; label("Power exponent of AGE on CL (unitless)") # Allard 2020 Table 2: beta Age = -0.214 (RSE 21.1%)
-    e_form_fviii_fc_cl <- -0.394; label("Log-scale shift in CL for Elocta vs standard half-life FVIII (unitless)") # Allard 2020 Table 2: beta EHL = -0.394 (RSE 10.1%)
-    e_wt_vc <- 0.827; label("Power exponent of WT on V1 (unitless)") # Allard 2020 Table 2: beta Weight on V1 = 0.827 (RSE 4.75%)
+    cov_wt_cl <- fixed(0.75); label("Power exponent of WT on CL (unitless)") # Allard 2020 Table 2: beta Weight on Cl = 0.75 FIX
+    cov_age_cl <- -0.214; label("Power exponent of AGE on CL (unitless)") # Allard 2020 Table 2: beta Age = -0.214 (RSE 21.1%)
+    cov_form_fviii_fc_cl <- -0.394; label("Log-scale shift in CL for Elocta vs standard half-life FVIII (unitless)") # Allard 2020 Table 2: beta EHL = -0.394 (RSE 10.1%)
+    cov_wt_vc <- 0.827; label("Power exponent of WT on V1 (unitless)") # Allard 2020 Table 2: beta Weight on V1 = 0.827 (RSE 4.75%)
 
     # Between-subject variability. Monolix reports omega as the SD of the random
     # effect; variances are the squares. Q carries no random effect.
@@ -108,9 +108,9 @@ Allard_2020_factorviii <- function() {
   })
   model({
     # Individual parameters (Allard 2020 Eqs. 1-2 and Table 2 footnote)
-    cl <- exp(lcl + etalcl + e_form_fviii_fc_cl * FORM_FVIII_FC) *
-      (WT / 64)^e_wt_cl * (AGE / 30)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 64)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_form_fviii_fc_cl * FORM_FVIII_FC) *
+      (WT / 64)^cov_wt_cl * (AGE / 30)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 64)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

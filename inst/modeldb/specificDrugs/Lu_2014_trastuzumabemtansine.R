@@ -96,13 +96,13 @@ Lu_2014_trastuzumabemtansine <- function() {
     # reference values (70 kg, ECD 25 ng/mL, ALB 41 g/L, TMBD 9 cm = 90 mm,
     # AST 27 U/L). TBL enters linearly on the log-CL scale with reference 0
     # (no prior trastuzumab).
-    e_wt_cl    <-  0.49;   label("Power exponent of WT on CL (unitless)")                           # Lu 2014 Table 1, theta6
-    e_wt_vc    <-  0.596;  label("Power exponent of WT on Vc (unitless)")                           # Lu 2014 Table 1, theta5
-    e_ecd_cl   <-  0.035;  label("Power exponent of HER2_ECD on CL (unitless)")                     # Lu 2014 Table 1, theta7
-    e_alb_cl   <- -0.423;  label("Power exponent of ALB on CL (unitless)")                          # Lu 2014 Table 1, theta8
-    e_tumsz_cl <-  0.052;  label("Power exponent of TUMSZ on CL (unitless)")                        # Lu 2014 Table 1, theta9
-    e_trast_cl <- -0.002;  label("Linear coefficient of TRAST_BL on log-CL (1/(ug/mL))")            # Lu 2014 Table 1, theta10
-    e_ast_cl   <-  0.071;  label("Power exponent of AST on CL (unitless)")                          # Lu 2014 Table 1, theta11
+    cov_wt_cl    <-  0.49;   label("Power exponent of WT on CL (unitless)")                           # Lu 2014 Table 1, theta6
+    cov_wt_vc    <-  0.596;  label("Power exponent of WT on Vc (unitless)")                           # Lu 2014 Table 1, theta5
+    cov_ecd_cl   <-  0.035;  label("Power exponent of HER2_ECD on CL (unitless)")                     # Lu 2014 Table 1, theta7
+    cov_alb_cl   <- -0.423;  label("Power exponent of ALB on CL (unitless)")                          # Lu 2014 Table 1, theta8
+    cov_tumsz_cl <-  0.052;  label("Power exponent of TUMSZ on CL (unitless)")                        # Lu 2014 Table 1, theta9
+    cov_trast_cl <- -0.002;  label("Linear coefficient of TRAST_BL on log-CL (1/(ug/mL))")            # Lu 2014 Table 1, theta10
+    cov_ast_cl   <-  0.071;  label("Power exponent of AST on CL (unitless)")                          # Lu 2014 Table 1, theta11
 
     # Inter-individual variability. Lu 2014 Table 1 reports the NONMEM IIV as
     # %CV on log-normal parameters with Var(eta) = log(CV^2 + 1). The CL-Vc
@@ -125,17 +125,17 @@ Lu_2014_trastuzumabemtansine <- function() {
     # TUMSZ 90 mm (9 cm), TRAST_BL 0 ug/mL, AST 27 U/L. Power effects act on
     # log-transformed continuous covariates in NONMEM, which translate to
     # (COV / ref)^exponent in linear space. TBL is linear on the log-CL scale,
-    # i.e. exp(e_trast_cl * TRAST_BL) in linear space.
+    # i.e. exp(cov_trast_cl * TRAST_BL) in linear space.
     cl <- exp(lcl + etalcl) *
-      (WT       /   70)^e_wt_cl *
-      (HER2_ECD /   25)^e_ecd_cl *
-      (ALB      /   41)^e_alb_cl *
-      (TUMSZ    /   90)^e_tumsz_cl *
-      (AST      /   27)^e_ast_cl *
-      exp(e_trast_cl * TRAST_BL)
+      (WT       /   70)^cov_wt_cl *
+      (HER2_ECD /   25)^cov_ecd_cl *
+      (ALB      /   41)^cov_alb_cl *
+      (TUMSZ    /   90)^cov_tumsz_cl *
+      (AST      /   27)^cov_ast_cl *
+      exp(cov_trast_cl * TRAST_BL)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_vc
 
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

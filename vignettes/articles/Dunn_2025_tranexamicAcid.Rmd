@@ -56,8 +56,8 @@ below collects them in one place.
 | `lka_im` (Ka_IM)       | 2.31 1/h              | Dunn 2025 Table 2 |
 | `lfdepot_oral` (F_oral) | 0.56                 | Dunn 2025 Table 2 |
 | `llag_oral` (Tlag_oral) | 0.16 h               | Dunn 2025 Table 2 |
-| `e_wt_cl_q` (WT on CL, Q)   | 0.89             | Dunn 2025 Results / Table 2 |
-| `e_wt_vc_vp` (WT on Vc, Vp) | 0.44             | Dunn 2025 Results / Table 2 |
+| `cov_wt_cl_q` (WT on CL, Q)   | 0.89             | Dunn 2025 Results / Table 2 |
+| `cov_wt_vc_vp` (WT on Vc, Vp) | 0.44             | Dunn 2025 Results / Table 2 |
 | `etalcl` (BSV CL)            | 32.4% CV        | Dunn 2025 Table 2 |
 | `etalvc` (BSV Vc)            | 59.5% CV        | Dunn 2025 Table 2 |
 | `etalvp` (BSV Vp)            | 46.4% CV        | Dunn 2025 Table 2 |

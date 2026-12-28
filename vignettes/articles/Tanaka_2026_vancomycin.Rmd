@@ -69,12 +69,12 @@ Table III and supplement Table S3.
 | `lcl` | log(6.50) L/h | Table III theta_CL = 6.50 (RSE 5.0%); Results "6.50 L/h/70 kg" |
 | `ltmat50` | log(49.1) weeks | Table III theta_TM50 = 49.1 weeks (RSE 8.5%) |
 | `hill_mat` | 2.17 | Table III theta_Hill = 2.17 (RSE 14.7%) |
-| `e_crcl_cl` | 0.423 | Table III theta_eGFR = 0.423 (RSE 27.7%) |
-| `e_bodytemp_febrile_cl` | 1.27 | Table III theta_BT38 = 1.27 (RSE 3.8%); Results "CL increased by 27%" |
+| `cov_crcl_cl` | 0.423 | Table III theta_eGFR = 0.423 (RSE 27.7%) |
+| `cov_bodytemp_febrile_cl` | 1.27 | Table III theta_BT38 = 1.27 (RSE 3.8%); Results "CL increased by 27%" |
 | `lvc` | log(39.9) L, held constant | Table III Vc = 39.9 L/70 kg, no RSE; Methods: taken from Le 2013 and Kloprogge 2019 |
 | `lq` | log(3.85) L/h, held constant | Table III Q = 3.85 L/h/70 kg, no RSE; same Methods paragraph |
 | `lvp` | log(37.8) L, held constant | Table III Vp = 37.8 L/70 kg, no RSE; same Methods paragraph |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (held constant) | Methods "Covariate Analysis" allometric equations; control stream `(BBWT/70)**0.75` and `(BBWT/70)` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (held constant) | Methods "Covariate Analysis" allometric equations; control stream `(BBWT/70)**0.75` and `(BBWT/70)` |
 | Rhodin renal maturation | `PAGE^3.4 / (47.7^3.4 + PAGE^3.4)` | Methods "Covariate Analysis"; Table III equation; control stream `Fmat_egfr` |
 | eGFR reference | 114.1 mL/min/1.73 m^2 (at full maturity) | Results CL equation and Table III equation; control stream `Fmat_egfr*114.1` |
 | Febrile threshold | daily maximum >= 38 degC -> 1 | Table II and Table III footnotes |

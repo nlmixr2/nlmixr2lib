@@ -62,12 +62,12 @@ below collects them for reviewer audit.
 | `lka` (Ka MARS intercept, 1/h) | log(3.967) | Table 2, Eq. (2) intercept |
 | `lcl` (CL MARS intercept, L/h) | log(2.048) | Table 2, Eq. (3) intercept |
 | `lvc` (Vc MARS intercept, L) | log(36.648) | Table 2, Eq. (4) intercept |
-| `e_bf3ka_ka` (coef on BF3_Ka) | -0.062 | Table 2, Eq. (2) BF3 term |
-| `e_bf5ka_ka` (coef on BF5_Ka) | +0.162 | Table 2, Eq. (2) BF5 term |
-| `e_bf3cl_cl` (coef on BF3_CL) | -0.002 | Table 2, Eq. (3) BF3 term |
-| `e_bf4cl_cl` (coef on BF4_CL) | -0.005 | Table 2, Eq. (3) BF4 term |
-| `e_bf8v_vc`  (coef on BF8_V)  | +8.894 | Table 2, Eq. (4) BF8 term |
-| `e_bf10v_vc` (coef on BF10_V) | -8.818 | Table 2, Eq. (4) BF10 term |
+| `cov_bf3ka_ka` (coef on BF3_Ka) | -0.062 | Table 2, Eq. (2) BF3 term |
+| `cov_bf5ka_ka` (coef on BF5_Ka) | +0.162 | Table 2, Eq. (2) BF5 term |
+| `cov_bf3cl_cl` (coef on BF3_CL) | -0.002 | Table 2, Eq. (3) BF3 term |
+| `cov_bf4cl_cl` (coef on BF4_CL) | -0.005 | Table 2, Eq. (3) BF4 term |
+| `cov_bf8v_vc`  (coef on BF8_V)  | +8.894 | Table 2, Eq. (4) BF8 term |
+| `cov_bf10v_vc` (coef on BF10_V) | -8.818 | Table 2, Eq. (4) BF10 term |
 | Hinge BF1_Ka = max(0, BUN - 7) | structural | Table 2, BF1 definition |
 | Hinge BF3_Ka = max(0, 63.7 - WT) * BF1_Ka | structural | Table 2, BF3 definition (Ka row) |
 | Hinge BF5_Ka = max(0, 74.8 - WT) | structural | Table 2, BF5 definition (Ka row) |

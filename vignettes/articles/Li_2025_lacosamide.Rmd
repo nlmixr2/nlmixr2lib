@@ -95,10 +95,10 @@ review:
 | `lka` (ka, /h) | `fixed(log(2.45))` | `fixed(log(2.45))` | Table 2 "Ka 2.45 (fixed)"; Methods "Base model" -- fixed from the paper's reference 15 because trough-only data could not identify it |
 | `lcl` (CL/F, L/h) | `log(1.51)` | `log(1.7)` | Table 2 "CL/F (L/h)", RSE 3.4% / 4.7%; Results Eq. 1 / Eq. 3 |
 | `lvc` (V/F, L) | `log(23.7)` | `log(26.4)` | Table 2 "V/F (L)", RSE 12.1% / 13.4%; Results Eq. 2 / Eq. 4 |
-| `e_wt_cl` | `0.294` | `0.319` | Table 2 "CL-BW", RSE 14.1% / 13.3%; Table 2 "Covariate model structure" footnote; Results Eq. 1 / Eq. 3 |
+| `cov_wt_cl` | `0.294` | `0.319` | Table 2 "CL-BW", RSE 14.1% / 13.3%; Table 2 "Covariate model structure" footnote; Results Eq. 1 / Eq. 3 |
 | Body-weight reference | 30 kg | 30 kg | Table 2 footnote `(BW/30)`; Table 1 median BW 30 kg; Supplementary Eq. 13 defines the normaliser as the cohort median |
-| `e_snp_cyp2c19_rs12769205_ga_cl` | -- | `0.879` | Table 2 "CL-rs12769205\*GA", RSE 4.0% |
-| `e_snp_cyp2c19_rs12769205_gg_cl` | -- | `0.736` | Table 2 "CL-rs12769205\*GG", RSE 5.5%; Discussion "26.4% reduction in CL/F (i.e., 0.736 x wild-type)" |
+| `cov_snp_cyp2c19_rs12769205_ga_cl` | -- | `0.879` | Table 2 "CL-rs12769205\*GA", RSE 4.0% |
+| `cov_snp_cyp2c19_rs12769205_gg_cl` | -- | `0.736` | Table 2 "CL-rs12769205\*GG", RSE 5.5%; Discussion "26.4% reduction in CL/F (i.e., 0.736 x wild-type)" |
 | `etalcl` (IIV on CL/F) | `0.0324` | `0.024336` | Table 2 "IIV in CL/F, %CV" = 18.0 / 15.6; exponential form per Supplementary Tables S4/S5 ("Eq.1 & Eq.7") |
 | IIV on V/F | none | none | Supplementary S.4.4: "the IIV for Vd/F was not informative enough to be estimated and then was excluded from the model" |
 | `propSd` | `0.174` | `0.174` | Table 2 "Proportional error, %CV" = 17.4; variance 0.0301 quoted in Results "Model evaluation" |

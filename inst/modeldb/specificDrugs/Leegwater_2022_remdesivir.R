@@ -158,7 +158,7 @@ Leegwater_2022_remdesivir <- function() {
     # GS-441524 (metabolite). Table 2 and $THETA(3), $THETA(4), $THETA(7).
     lcl_gs441524 <- log(27.6); label("GS-441524 clearance at eGFR 94 mL/min/1.73 m^2 (L/h)")                        # Table 2 GS-441524 'CL (L/h)' 27.6, RSE 17%, bootstrap median 28.1 (95% CI 20.7-38.9); Supplement 2 $THETA(3) 27.6
     lvc_gs441524 <- log(1060); label("GS-441524 volume of distribution (L)")                                            # Table 2 GS-441524 'V (L)' 1,060, RSE 11%, bootstrap median 1,062 (95% CI 834-1,270); Supplement 2 $THETA(4) 1060
-    e_crcl_cl_gs441524 <- 1.76; label("Power exponent on (CRCL/94) for GS-441524 clearance (unitless)")              # Table 2 'eGFR on CL' 1.76, RSE 22%, bootstrap median 1.68 (95% CI 0.31-2.91); Supplement 2 $THETA(7) 1.76, (GFR/94)**THETA(7)
+    cov_crcl_cl_gs441524 <- 1.76; label("Power exponent on (CRCL/94) for GS-441524 clearance (unitless)")              # Table 2 'eGFR on CL' 1.76, RSE 22%, bootstrap median 1.68 (95% CI 0.31-2.91); Supplement 2 $THETA(7) 1.76, (GFR/94)**THETA(7)
 
     # Between-subject variability. Every parameter enters as TV*EXP(ETA),
     # and the Table 2 percentages are sqrt(omega^2) of the $OMEGA block:
@@ -183,7 +183,7 @@ Leegwater_2022_remdesivir <- function() {
     cl_met <- exp(lcl_met + etalcl_met) # CLtoM
     cl_nonmet <- cl_met / clrat_gs441524 # CL = 0.1 * CLtoM
     vc <- exp(lvc + etalvc) # V1
-    cl_gs441524 <- exp(lcl_gs441524 + etalcl_gs441524) * (CRCL / 94)^e_crcl_cl_gs441524 # CLm
+    cl_gs441524 <- exp(lcl_gs441524 + etalcl_gs441524) * (CRCL / 94)^cov_crcl_cl_gs441524 # CLm
     vc_gs441524 <- exp(lvc_gs441524 + etalvc_gs441524) # V2
 
     # ADVAN5 rate constants: K10 = CL/V1, K12 = CLtoM/V1, K20 = CLm/V2.

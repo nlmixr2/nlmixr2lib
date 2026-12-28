@@ -100,7 +100,7 @@ Hallik_2020_dobutamine <- function() {
     # median BW with power coefficient of 0.75'; Equation 1 prints the 0.75 as a
     # literal and Table 2 gives it no estimate, so it is fixed. V scales
     # linearly (Equation 2 has no exponent).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75; Discussion 4.1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75; Discussion 4.1
 
     # Maturation of CL with postmenstrual age (Equation 1). Methods: 'PMA50
     # and Hill's coefficient for the maturation function of dobutamine CL were
@@ -129,7 +129,7 @@ Hallik_2020_dobutamine <- function() {
     hill_mat <- exp(lhill_mat)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
 
-    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.618)^e_wt_cl * fmat
+    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.618)^cov_wt_cl * fmat
     vc <- exp(lvc + vc_eta_scale * etalcl) * (WT_BIRTH / 1.618)
 
     kel <- cl / vc

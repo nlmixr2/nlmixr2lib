@@ -34,6 +34,12 @@ Zhao_2025_paracetamol <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "umol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),
@@ -195,14 +201,14 @@ Zhao_2025_paracetamol <- function() {
     lcle_cysmer <- log(3.72) ; label("Apparent oxidative-metabolite elimination clearance CL_ox/F at 70 kg, bilirubin 6 umol/L (L/h)") # Table 2 CL_ox/F final 3.72 L/h/70 kg (bootstrap median 3.65, 95% CI 2.94-4.80)
 
     # Allometric exponents, both fixed by the authors -----------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on every clearance (unitless)") # Table 2 caption and Results section 3.2: "The allometric theory-based exponent (EXP) was fixed at 0.75 for clearance (CL) parameters and 1 for V d"
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT / 70) on every volume (unitless)")    # Table 2 caption and Results section 3.2, same sentence
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on every clearance (unitless)") # Table 2 caption and Results section 3.2: "The allometric theory-based exponent (EXP) was fixed at 0.75 for clearance (CL) parameters and 1 for V d"
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT / 70) on every volume (unitless)")    # Table 2 caption and Results section 3.2, same sentence
 
     # Covariate effects ----------------------------------------------------
-    e_dis_healthy_vc   <- 1 / 1.58 ; label("Multiplicative factor on V_pcm/F for healthy controls; DIS_HEALTHY = 1 (unitless)") # Table 2 "Covariate effect on V_pcm/F -- Disease" final 1.58 (bootstrap median 1.62, 95% CI 1.20-2.30) with the healthy controls as the paper's reference; abstract quotes the same effect as "58% (95% CI 20%-130%) increase". Written as 1 / 1.58 = 0.633 so that the canonical DIS_HEALTHY = 1 state restores the printed healthy-control typical V_pcm/F of 63.5 L/70 kg
-    e_myo_cl           <- -1.10  ; label("Power exponent of (MYO / 25) on CL_p/F (unitless)")                             # Table 2 "Covariate effect on CL_p/F -- Myoglobin (mean 25 ng/mL)" final 1.10, bootstrap median 1.14, bootstrap 95% CI printed as "3.07-0.49". The minus signs are lost in the typeset table (the CI is printed in descending order, which is only possible for a negative interval), and Results section 3.3 states the correlation is negative; the sign is confirmed numerically by supplementary Table S3, where the paracetamol half-life rises monotonically from 2.20 h at MYO = 15 ng/mL to 3.69 h at MYO = 70 ng/mL
-    e_tbili_cl_sulf    <- 0.18   ; label("Power exponent of (TBILI / 6) on CL_ps/F (unitless)")                           # Table 2 "Covariate effect on CL_ps/F -- Bilirubin (mean 6 umol/L)" final 0.18 (bootstrap median 0.16, 95% CI -0.02 to 0.39); positive correlation per Results section 3.3
-    e_tbili_cle_cysmer <- -0.177 ; label("Power exponent of (TBILI / 6) on CL_ox/F (unitless)")                           # Table 2 "Covariate effect on CL_ox/F -- Bilirubin (mean 6 umol/L)" final 0.177, bootstrap median 0.176, bootstrap 95% CI printed as "0.45-0.03" (descending, hence negative). Results section 3.3 states the correlation is negative and the Discussion adds "a decrease in bilirubin could ... increase CL_ox/F"; confirmed numerically by supplementary Table S3, where the oxidative-metabolite half-life rises from 3.18 h at 3 umol/L to 4.19 h at 24 umol/L
+    cov_dis_healthy_vc   <- 1 / 1.58 ; label("Multiplicative factor on V_pcm/F for healthy controls; DIS_HEALTHY = 1 (unitless)") # Table 2 "Covariate effect on V_pcm/F -- Disease" final 1.58 (bootstrap median 1.62, 95% CI 1.20-2.30) with the healthy controls as the paper's reference; abstract quotes the same effect as "58% (95% CI 20%-130%) increase". Written as 1 / 1.58 = 0.633 so that the canonical DIS_HEALTHY = 1 state restores the printed healthy-control typical V_pcm/F of 63.5 L/70 kg
+    cov_myo_cl           <- -1.10  ; label("Power exponent of (MYO / 25) on CL_p/F (unitless)")                             # Table 2 "Covariate effect on CL_p/F -- Myoglobin (mean 25 ng/mL)" final 1.10, bootstrap median 1.14, bootstrap 95% CI printed as "3.07-0.49". The minus signs are lost in the typeset table (the CI is printed in descending order, which is only possible for a negative interval), and Results section 3.3 states the correlation is negative; the sign is confirmed numerically by supplementary Table S3, where the paracetamol half-life rises monotonically from 2.20 h at MYO = 15 ng/mL to 3.69 h at MYO = 70 ng/mL
+    cov_tbili_cl_sulf    <- 0.18   ; label("Power exponent of (TBILI / 6) on CL_ps/F (unitless)")                           # Table 2 "Covariate effect on CL_ps/F -- Bilirubin (mean 6 umol/L)" final 0.18 (bootstrap median 0.16, 95% CI -0.02 to 0.39); positive correlation per Results section 3.3
+    cov_tbili_cle_cysmer <- -0.177 ; label("Power exponent of (TBILI / 6) on CL_ox/F (unitless)")                           # Table 2 "Covariate effect on CL_ox/F -- Bilirubin (mean 6 umol/L)" final 0.177, bootstrap median 0.176, bootstrap 95% CI printed as "0.45-0.03" (descending, hence negative). Results section 3.3 states the correlation is negative and the Discussion adds "a decrease in bilirubin could ... increase CL_ox/F"; confirmed numerically by supplementary Table S3, where the oxidative-metabolite half-life rises from 3.18 h at 3 umol/L to 4.19 h at 24 umol/L
 
     # Between-subject variability. Zhao 2025 Table 2 reports a "BSV (%)"
     # block; the supplementary Methods state BSV was added "using an
@@ -245,8 +251,8 @@ Zhao_2025_paracetamol <- function() {
     # multiplier is 1 for DIS_HEALTHY = 0 (the canonical patient reference)
     # and 1 / 1.58 for DIS_HEALTHY = 1, recovering the paper's printed
     # healthy-control V_pcm/F of 63.5 L/70 kg.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc *
-      (1 + (e_dis_healthy_vc - 1) * DIS_HEALTHY)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc *
+      (1 + (cov_dis_healthy_vc - 1) * DIS_HEALTHY)
 
     # Metabolite volumes. Zhao 2025 Methods section 2.2: "The volume of
     # distribution (V d ) for all paracetamol metabolites cannot be
@@ -259,13 +265,13 @@ Zhao_2025_paracetamol <- function() {
     # Clearances. Every clearance carries the fixed 0.75 allometric exponent
     # on (WT / 70). The three retained continuous covariate effects use the
     # median-normalised power model of supplementary Eq. 2.
-    cl         <- exp(lcl         + etalcl)         * (WT / 70)^e_wt_cl * (MYO / 25)^e_myo_cl
-    cl_gluc    <- exp(lcl_gluc    + etalcl_gluc)    * (WT / 70)^e_wt_cl
-    cl_sulf    <- exp(lcl_sulf    + etalcl_sulf)    * (WT / 70)^e_wt_cl * (TBILI / 6)^e_tbili_cl_sulf
-    cl_cysmer  <- exp(lcl_cysmer)                   * (WT / 70)^e_wt_cl
-    cle_gluc   <- exp(lcle_gluc)                    * (WT / 70)^e_wt_cl
-    cle_sulf   <- exp(lcle_sulf)                    * (WT / 70)^e_wt_cl
-    cle_cysmer <- exp(lcle_cysmer + etalcle_cysmer) * (WT / 70)^e_wt_cl * (TBILI / 6)^e_tbili_cle_cysmer
+    cl         <- exp(lcl         + etalcl)         * (WT / 70)^cov_wt_cl * (MYO / 25)^cov_myo_cl
+    cl_gluc    <- exp(lcl_gluc    + etalcl_gluc)    * (WT / 70)^cov_wt_cl
+    cl_sulf    <- exp(lcl_sulf    + etalcl_sulf)    * (WT / 70)^cov_wt_cl * (TBILI / 6)^cov_tbili_cl_sulf
+    cl_cysmer  <- exp(lcl_cysmer)                   * (WT / 70)^cov_wt_cl
+    cle_gluc   <- exp(lcle_gluc)                    * (WT / 70)^cov_wt_cl
+    cle_sulf   <- exp(lcle_sulf)                    * (WT / 70)^cov_wt_cl
+    cle_cysmer <- exp(lcle_cysmer + etalcle_cysmer) * (WT / 70)^cov_wt_cl * (TBILI / 6)^cov_tbili_cle_cysmer
 
     # Micro-constants. Formation rates are partial paracetamol clearances
     # divided by the paracetamol volume; metabolite elimination rates are the

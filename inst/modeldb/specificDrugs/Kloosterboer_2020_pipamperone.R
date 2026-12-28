@@ -100,8 +100,8 @@ Kloosterboer_2020_pipamperone <- function() {
     lka <- fixed(log(2)); label("Absorption rate constant (1/h)") # Table 2, 'Ka' = 2, footnote a 'Fixed'; Section 2.4.1 'fixed at 2/h, based on the previous literature [21]' (Table 2 prints the unit as 'L/h', a typo for 1/h)
     lcl <- log(22.1); label("Apparent clearance CL/F for a 70 kg patient (L/h)") # Table 2, 'CL/F (L/h/70 kg)' = 22.1 (RSE 12%)
     lvc <- log(416); label("Apparent volume of distribution V/F for a 70 kg patient (L)") # Table 2, 'V/F (L/70 kg)' = 416 (RSE 32%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote b, 'exponent ... 0.75 for CL'; Section 3.1.2 'fixed exponents'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote b, 'exponent 1 for V'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote b, 'exponent ... 0.75 for CL'; Section 3.1.2 'fixed exponents'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote b, 'exponent 1 for V'
 
     etalcl ~ log(1 + 0.205^2)  # Table 2, 'IPV CL' = 20.5% (shrinkage 34%)
 
@@ -115,8 +115,8 @@ Kloosterboer_2020_pipamperone <- function() {
   model({
     # Individual PK parameters; allometric scaling on body weight (70 kg reference)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

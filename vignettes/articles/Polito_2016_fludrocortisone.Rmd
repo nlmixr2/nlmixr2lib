@@ -60,8 +60,8 @@ collects them in one place for review.
 | `lvc` (V/F)                         | 78 L           | Table 2 row "V F-1 (l)" (RSE 28 %)                                               |
 | `lcl` (CL/F at SAPS II = 53)        | 40 L/h         | Table 2 row "CL F-1 (l h-1)" (RSE 15 %)                                          |
 | `ltlag` (Tlag at SAPS II = 53)      | 0.65 h         | Table 2 row "T lag (h)" (RSE 34 %)                                               |
-| `e_saps_ii_cl`                      | 0.019          | Table 2 row "beta_(CL F-1 ~ SAPSII)" (RSE 35 %, p = 0.004)                       |
-| `e_saps_ii_tlag`                    | 0.036          | Table 2 row "beta_(T lag ~ SAPSII)" (RSE 39 %, p = 0.037)                        |
+| `cov_saps_ii_cl`                      | 0.019          | Table 2 row "beta_(CL F-1 ~ SAPSII)" (RSE 35 %, p = 0.004)                       |
+| `cov_saps_ii_tlag`                    | 0.036          | Table 2 row "beta_(T lag ~ SAPSII)" (RSE 39 %, p = 0.037)                        |
 | `etalka` variance                   | 0.42^2 = 0.1764 | Table 2 row "omega_k a (%)" = 42 (RSE 36 %); MONOLIX omega = SD on log scale     |
 | `etalvc` variance                   | 0.75^2 = 0.5625 | Table 2 row "omega_V F-1 (%)" = 75 (RSE 23 %)                                    |
 | `etalcl` variance                   | 0.49^2 = 0.2401 | Table 2 row "omega_CL F-1 (%)" = 49 (RSE 23 %)                                   |

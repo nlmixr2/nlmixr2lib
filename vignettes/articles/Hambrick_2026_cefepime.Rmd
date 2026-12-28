@@ -68,15 +68,15 @@ carry an asterisk in Table 2 and are the Morales Junior 2025 final estimates.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `cl <- exp(lcl + etalcl + iov_cl + e_urine_ngal_cl * (URINE_NGAL >= 500)) * (WT/70)^0.75 * (CRCL/147.6)^e_crcl_cl` | n/a | Table 2 CL equation `CL = CLpop x (WT/70)^0.75 x (eGFR/147.6)^beta x e^(beta_NGAL x NGAL(1 or 0)) x e^etaCl`; threshold 500 ng/mL from Results ("Modelling uNGAL as a binary variable using a threshold of 500 ng/mL yielded the greatest reduction in the OFV") |
+| `cl <- exp(lcl + etalcl + iov_cl + cov_urine_ngal_cl * (URINE_NGAL >= 500)) * (WT/70)^0.75 * (CRCL/147.6)^cov_crcl_cl` | n/a | Table 2 CL equation `CL = CLpop x (WT/70)^0.75 x (eGFR/147.6)^beta x e^(beta_NGAL x NGAL(1 or 0)) x e^etaCl`; threshold 500 ng/mL from Results ("Modelling uNGAL as a binary variable using a threshold of 500 ng/mL yielded the greatest reduction in the OFV") |
 | `lcl` | `log(6.38)`, held | Table 2, CLpop 6.38* |
-| `e_wt_cl_q` | 0.75, held | Table 2 CL and Q equations |
-| `e_crcl_cl` | 0.40 | Table 2, beta eGFR 0.40 (RSE 25.5%; bootstrap 0.22-0.54) |
-| `e_urine_ngal_cl` | -0.42 | Table 2, beta NGAL -0.42 (RSE 36.9%; bootstrap -0.76 to -0.13) |
+| `cov_wt_cl_q` | 0.75, held | Table 2 CL and Q equations |
+| `cov_crcl_cl` | 0.40 | Table 2, beta eGFR 0.40 (RSE 25.5%; bootstrap 0.22-0.54) |
+| `cov_urine_ngal_cl` | -0.42 | Table 2, beta NGAL -0.42 (RSE 36.9%; bootstrap -0.76 to -0.13) |
 | `vc <- exp(lvc + etalvc + iov_vc) * (WT/70) * exp(0.026 * CUM_FLUID_BAL_PCT)` | n/a | Table 2 V1 equation (exponential fluid-balance form as printed in Morales Junior 2025 Table 2) |
 | `lvc` | `log(15)`, held | Table 2, V1pop 15* |
-| `e_wt_vc_vp` | 1, held | Table 2 V1 and V2 equations (bare `(WT/70)`) |
-| `e_cum_fluid_bal_pct_vc` | 0.026, held | Table 2, beta Cum%FB 0.026* |
+| `cov_wt_vc_vp` | 1, held | Table 2 V1 and V2 equations (bare `(WT/70)`) |
+| `cov_cum_fluid_bal_pct_vc` | 0.026, held | Table 2, beta Cum%FB 0.026* |
 | `lq`, `q <- exp(lq) * (WT/70)^0.75` | `log(3.65)`, held | Table 2, Qpop 3.65* and Q equation |
 | `lvp`, `vp <- exp(lvp) * (WT/70)` | `log(8.91)`, held | Table 2, V2pop 8.91* and V2 equation |
 | `etalcl` | 0.1355452 (38.1% CV), held | Table 2, IIV CL 38.1%*; footnote CV = sqrt(e^omega^2 - 1) x 100 |

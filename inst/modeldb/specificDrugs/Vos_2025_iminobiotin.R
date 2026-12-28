@@ -30,7 +30,7 @@ Vos_2025_iminobiotin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (admission eGFR; clinical-laboratory creatinine-based MDRD estimate per standard Dutch hospital practice). Power-form effect on CL with reference 90 mL/min/1.73 m^2: cl = exp(lcl) * (1 + e_alteplase_cl * CONMED_ALTEPLASE) * (CRCL / 90)^e_crcl_cl. Vos 2025 Supplemental Table S8 reports the covariate as 'COVeGFR0 CL' (baseline eGFR effect on CL) with estimate 0.817 (17.2% RSE). The eGFR reference value of 90 mL/min/1.73 m^2 is the canonical adult reference (the maintainers chose this reference because the paper does not state it explicitly).",
+      notes = "Time-fixed per subject (admission eGFR; clinical-laboratory creatinine-based MDRD estimate per standard Dutch hospital practice). Power-form effect on CL with reference 90 mL/min/1.73 m^2: cl = exp(lcl) * (1 + cov_alteplase_cl * CONMED_ALTEPLASE) * (CRCL / 90)^cov_crcl_cl. Vos 2025 Supplemental Table S8 reports the covariate as 'COVeGFR0 CL' (baseline eGFR effect on CL) with estimate 0.817 (17.2% RSE). The eGFR reference value of 90 mL/min/1.73 m^2 is the canonical adult reference (the maintainers chose this reference because the paper does not state it explicitly).",
       source_name = "eGFR0"
     ),
     CONMED_ALTEPLASE = list(
@@ -77,11 +77,11 @@ Vos_2025_iminobiotin <- function() {
     # Concomitant intravenous alteplase (IVT) effect on CL: multiplicative
     # increase from TVCL = 9.29 (no-IVT) to TVCL = 15.3 (with IVT), i.e.
     # +(15.3/9.29 - 1) = +0.6469 fractional change in CL.
-    e_alteplase_cl <- 0.6469;  label("Fractional change in CL with concomitant alteplase (unitless)")  # Vos 2025 Supplemental Table S8: derived from "CL (L/h) + IVT" 15.3 vs no-IVT 9.29, i.e. 15.3/9.29 - 1
+    cov_alteplase_cl <- 0.6469;  label("Fractional change in CL with concomitant alteplase (unitless)")  # Vos 2025 Supplemental Table S8: derived from "CL (L/h) + IVT" 15.3 vs no-IVT 9.29, i.e. 15.3/9.29 - 1
 
     # Baseline eGFR allometric power exponent on CL (Vos 2025 Supplemental
     # Table S8: "COVeGFR0 CL"). Reference eGFR = 90 mL/min/1.73 m^2.
-    e_crcl_cl <- 0.817;        label("Power-law exponent of (CRCL/90) on CL (unitless)")              # Vos 2025 Supplemental Table S8: "COVeGFR0 CL" = 0.817 (RSE 17.2%)
+    cov_crcl_cl <- 0.817;        label("Power-law exponent of (CRCL/90) on CL (unitless)")              # Vos 2025 Supplemental Table S8: "COVeGFR0 CL" = 0.817 (RSE 17.2%)
 
     # Inter-individual variability on CL only (Vc, Q, Vp are fixed therefore
     # have no IIV; ETA Vcentral reported as a dash in Vos 2025 Supplemental
@@ -99,10 +99,10 @@ Vos_2025_iminobiotin <- function() {
   model({
     # Concomitant alteplase fractional multiplier on CL (binary; 1 + 0.6469
     # when CONMED_ALTEPLASE = 1).
-    alteplase_eff_cl <- 1 + e_alteplase_cl * CONMED_ALTEPLASE
+    alteplase_eff_cl <- 1 + cov_alteplase_cl * CONMED_ALTEPLASE
 
     # Power-law eGFR effect on CL at reference 90 mL/min/1.73 m^2.
-    crcl_eff_cl <- (CRCL / 90)^e_crcl_cl
+    crcl_eff_cl <- (CRCL / 90)^cov_crcl_cl
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * alteplase_eff_cl * crcl_eff_cl

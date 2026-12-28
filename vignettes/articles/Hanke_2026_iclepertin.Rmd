@@ -91,14 +91,14 @@ knitr::kable(pop_table(mod_pd$population), caption = "Hemoglobin model populatio
 | `lvp` | log(86.2) L | Table S2, V3/F |
 | `ltlag` | log(0.233) h | Table S2, ALAG |
 | `lfdepot` | log(1), fixed | reference level implied by the dose-level F1 factors in Table S2 |
-| `e_wt_cl`, `e_wt_vc` | 0.164, 0.864 | Table S2, CL WT, V2 WT |
-| `e_wt_q`, `e_wt_vp` | 0.75, 1.00 (fixed) | Table S2, Q WT, V3 WT ("Fixed") |
-| `e_age_cl` | -1.64 | Table S2, CL AGE |
-| `e_race_black_cl`, `e_race_asian_cl`, `e_race_other_cl` | 1.35, 1.00, 0.963 | Table S2, CL BLACK / ASIAN / OTHER |
-| `e_smoke_cl` | 1.02 | Table S2, CL SMOKE |
-| `e_fed_ka`, `e_fed_fdepot` | 1.68, 1.15 | Table S2, KA FED, F FED |
-| `e_dis_healthy_ka` | 2.31 | Table S2, KA DIAG |
-| `e_dose_10mg_fdepot`, `e_dose_25mg_fdepot` | 0.931, 0.823 | Table S2, F1-10mg, F1-25mg |
+| `cov_wt_cl`, `cov_wt_vc` | 0.164, 0.864 | Table S2, CL WT, V2 WT |
+| `cov_wt_q`, `cov_wt_vp` | 0.75, 1.00 (fixed) | Table S2, Q WT, V3 WT ("Fixed") |
+| `cov_age_cl` | -1.64 | Table S2, CL AGE |
+| `cov_race_black_cl`, `cov_race_asian_cl`, `cov_race_other_cl` | 1.35, 1.00, 0.963 | Table S2, CL BLACK / ASIAN / OTHER |
+| `cov_smoke_cl` | 1.02 | Table S2, CL SMOKE |
+| `cov_fed_ka`, `cov_fed_fdepot` | 1.68, 1.15 | Table S2, KA FED, F FED |
+| `cov_dis_healthy_ka` | 2.31 | Table S2, KA DIAG |
+| `cov_dose_10mg_fdepot`, `cov_dose_25mg_fdepot` | 0.931, 0.823 | Table S2, F1-10mg, F1-25mg |
 | `etalcl + etalvc + etalka` | 0.242; -0.0371, 0.118; -0.171, 0.227, 1.03 | Table S2 variances and covariances |
 | `propSd` | sqrt(0.0919) = 0.30315 | Table S2, sigma^2 PROP (30.3% CV) |
 | Structure | two compartments, lagged first-order absorption | Table S2 parameter set |
@@ -113,8 +113,8 @@ knitr::kable(pop_table(mod_pd$population), caption = "Hemoglobin model populatio
 | `lemax` | log(0.552) | Table 2 |
 | `lauc50` | log(43500) nmol*h/L | Table 2 |
 | `fb` | -1.41 | Table 2 |
-| `e_age_kin_mch`, `e_bmi_kin_mch`, `e_race_black_kin_mch` | 0.0235, -0.0583, 0.948 | Table 2; control stream THETA(15), (12), (10) |
-| `e_sexm_kin_rbc`, `e_age_kin_rbc`, `e_bmi_kin_rbc`, `e_race_asian_kin_rbc`, `e_alt_kin_rbc` | 1.07, -0.0592, 0.0451, 0.970, 0.0169 | Table 2; control stream THETA(7), (11), (13), (14), (16) |
+| `cov_age_kin_mch`, `cov_bmi_kin_mch`, `cov_race_black_kin_mch` | 0.0235, -0.0583, 0.948 | Table 2; control stream THETA(15), (12), (10) |
+| `cov_sexm_kin_rbc`, `cov_age_kin_rbc`, `cov_bmi_kin_rbc`, `cov_race_asian_kin_rbc`, `cov_alt_kin_rbc` | 1.07, -0.0592, 0.0451, 0.970, 0.0169 | Table 2; control stream THETA(7), (11), (13), (14), (16) |
 | `etalkin_mch`, `etalkin_rbc`, `etalauc50`, `etafb` | log(1 + CV^2) of 5.76, 7.49, 83.0, 79.7 % | Table 2 (CV% footnote) |
 | `addSd_MCH`, `addSd_RBC` | 0.522 pg, 0.159 10^12/L | Table 2; control stream THETA(8), THETA(9) with $SIGMA 1 FIX |
 | `ktr = 4 / lifespan` | n/a | Results "Final model"; control stream $PK |

@@ -65,7 +65,7 @@ one place for review.
 | `CL/F`                         | 0.697 L/h/kg         | Table 1, Infected (RSE 2%) |
 | `Q/F`                          | 0.0089 L/h/kg        | Table 1, Infected (RSE 6%) |
 | IIV on CL/F                    | 13.2% CV             | Table 1, Infected (RSE 24%) |
-| Plasma RUV (LTBS proportional) | 60.0% CV             | Table 1, Infected (RSE 8%) |
+| Plasma RUV (LTBS, lognormal)   | 60.0% CV             | Table 1, Infected (RSE 8%) |
 | Bacterial natural growth: logistic | structure        | Methods 'Bacterial growth kinetic model', Eq. 2 |
 | `K_gs`                         | 0.0357 1/h (FIXED)   | Table 2 (RSE 4%) |
 | `log_10 N_max`                 | 6.11 (FIXED)         | Table 2 (RSE 1%) |

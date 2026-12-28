@@ -90,9 +90,9 @@ Luo_2016_efavirenz <- function() {
     #   P_TV = P1 * (R / R_ref)^P2
     # with R = WT and R_ref = 20 kg.
     # =========================================================================
-    e_wt_cl <- 0.57;  label("Power exponent of (WT / 20) on pediatric CL/F (unitless)")  # Luo 2016 Table 3 final 'CL_ped,WT = 0.57 +/- 0.107'
-    e_wt_vc <- 1.35;  label("Power exponent of (WT / 20) on pediatric Vc/F (unitless)")  # Luo 2016 Table 3 final 'V_C ped,WT = 1.35 +/- 0.152'
-    e_wt_ka <- 0.768; label("Power exponent of (WT / 20) on pediatric Ka (unitless)")    # Luo 2016 Table 3 final 'K_a ped,WT = 0.768 +/- 0.0844'
+    cov_wt_cl <- 0.57;  label("Power exponent of (WT / 20) on pediatric CL/F (unitless)")  # Luo 2016 Table 3 final 'CL_ped,WT = 0.57 +/- 0.107'
+    cov_wt_vc <- 1.35;  label("Power exponent of (WT / 20) on pediatric Vc/F (unitless)")  # Luo 2016 Table 3 final 'V_C ped,WT = 1.35 +/- 0.152'
+    cov_wt_ka <- 0.768; label("Power exponent of (WT / 20) on pediatric Ka (unitless)")    # Luo 2016 Table 3 final 'K_a ped,WT = 0.768 +/- 0.0844'
 
     # =========================================================================
     # Inter-individual variability (variances, pediatric values from Luo 2016
@@ -128,9 +128,9 @@ Luo_2016_efavirenz <- function() {
   model({
     # 1. Individual PK parameters with body-weight power covariates
     #    (reference WT = 20 kg per the Luo 2016 pediatric reference subject)
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc
-    ka <- exp(lka + etalka) * (WT / 20)^e_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc
+    ka <- exp(lka + etalka) * (WT / 20)^cov_wt_ka
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

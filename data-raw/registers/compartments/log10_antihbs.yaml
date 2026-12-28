@@ -1,0 +1,9 @@
+names:
+- log10_antihbs
+role: Log10-transformed serum antibody concentration against hepatitis B surface antigen
+  (anti-HBs, mIU/mL), the observed output of a vaccine-response model.
+example_models: Luo_2026_hepatitisBVaccine.R
+notes: Kept on the log10 scale the source modelled, like `log10_viral_load`; `10^log10_antihbs`
+  gives mIU/mL.
+gloss: canonical log10 anti-HBs concentration output
+section: Standard clinical PD-output biomarkers

@@ -31,7 +31,7 @@ Kim_2015_valsartan <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR in raw mL/min (NOT BSA-normalized). Stored under canonical CRCL per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 125.5 mL/min (Kim 2015 cohort mean; Table 1). Power-law effect on CL: (CRCL / 125.5)^e_crcl_cl.",
+      notes = "Source column CLCR in raw mL/min (NOT BSA-normalized). Stored under canonical CRCL per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 125.5 mL/min (Kim 2015 cohort mean; Table 1). Power-law effect on CL: (CRCL / 125.5)^cov_crcl_cl.",
       source_name = "CLCR"
     )
   )
@@ -63,11 +63,11 @@ Kim_2015_valsartan <- function() {
     lvp  <- log(17.4);  label("Apparent peripheral volume of distribution for a 70 kg adult (L)")           # Kim 2015 Methods, Eq. 1 + parameter list page 32 (THETA(5))
 
     # Allometric exponents -- fixed at canonical values in Kim 2015 Eq. 1 (no uncertainty reported)
-    e_wt_cl_q  <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")  # Kim 2015 Eq. 1, page 32 (literal **0.75)
-    e_wt_vc_vp <- fixed(1);     label("Allometric exponent on V1 and V2 (unitless)") # Kim 2015 Eq. 1, page 32 (linear WT/70)
+    cov_wt_cl_q  <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")  # Kim 2015 Eq. 1, page 32 (literal **0.75)
+    cov_wt_vc_vp <- fixed(1);     label("Allometric exponent on V1 and V2 (unitless)") # Kim 2015 Eq. 1, page 32 (linear WT/70)
 
     # Covariate effect: CRCL power-law on CL
-    e_crcl_cl <- 0.793; label("CRCL power-law exponent on CL (unitless)")  # Kim 2015 Methods page 32 (THETA(6) estimated value, P = 0.0048)
+    cov_crcl_cl <- 0.793; label("CRCL power-law exponent on CL (unitless)")  # Kim 2015 Methods page 32 (THETA(6) estimated value, P = 0.0048)
 
     # IIV on CL and V1 with off-diagonal covariance (Kim 2015 page 32:
     # omega^2_11 = 0.139 (CV 37.3%), omega^2_22 = 0.269 (CV 51.9%),
@@ -85,10 +85,10 @@ Kim_2015_valsartan <- function() {
   model({
     # Individual PK parameters with allometric weight scaling (reference 70 kg)
     # and CRCL power-law on CL (reference 125.5 mL/min).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * (CRCL / 125.5)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * (CRCL / 125.5)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     d1 <- exp(ld1)
 
     # Micro-constants

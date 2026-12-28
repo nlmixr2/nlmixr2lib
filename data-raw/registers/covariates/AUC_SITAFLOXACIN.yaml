@@ -1,0 +1,23 @@
+names:
+- AUC_SITAFLOXACIN
+type: continuous
+scope: specific
+units: mg*h/L
+description: Individual steady-state area under the serum concentration-time curve
+  of TOTAL sitafloxacin over 24 h of twice-daily dosing (twice the dosing-interval
+  AUC), supplied as the time-fixed exposure numerator of an fAUC0-24/MIC exposure-response
+  model that has no PK ODE of its own.
+example_models: Tanigawara_2013_sitafloxacin_eradication_faucmic.R
+notes: 'Reference: the consuming model multiplies it by the fixed unbound fraction
+  0.388 and divides by the per-strain `MIC` column, then enters the ratio per 10 units
+  into the logit (`logit_ref + cov_faucmic_eradication * fu * AUC_SITAFLOXACIN / MIC
+  / 10`). Founding-paper means 9.38 mg*h/L at 50 mg and 17.16 mg*h/L at 100 mg twice
+  daily (Results). Specific scope; sitafloxacin-specific, spelled out as a member
+  of the `AUC_<DRUG>` family (`AUC_GARENOXACIN`, `AUC_NEMONOXACIN`). The absolute-AUC
+  form plus the general `MIC` column follows the `AUCMIC_TYLO` rule, because the founding
+  paper reports each strain''s MIC (Table 3). In the founding model the value is the
+  Bayesian individual estimate from the companion popPK model `Tanigawara_2013_sitafloxacin.R`,
+  i.e. daily dose / CL/F; regenerate it from that model for simulation. Its peak-concentration
+  twin is `CMAX_SITAFLOXACIN`.'
+gloss: canonical for steady-state daily AUC(0-24) of sitafloxacin
+section: Drug exposure metrics

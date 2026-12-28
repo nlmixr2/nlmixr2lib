@@ -84,16 +84,16 @@ here.
 | `cl` | n/a | Fig. 2, equation 1d numerator: `Cli + Cr_cl * Cls` |
 | `vc` | n/a | Fig. 2, equation 1d denominator: `Vi + Wt * Vs` |
 | `Cc` | n/a | Fig. 2 legend: X1 in mg, Vc in L, concentrations in mg/L |
-| `lcl_nonren` | `log(3.83)` | Table 3, `Cli` mean 3.83 [median 2.79] +/- 3.35 |
-| `e_crcl_cl_renal` | `0.11` | Table 3, `Cls` mean 0.11 [0.10] +/- 0.07 |
+| `lcl_nonrenal` | `log(3.83)` | Table 3, `Cli` mean 3.83 [median 2.79] +/- 3.35 |
+| `cov_crcl_cl_renal` | `0.11` | Table 3, `Cls` mean 0.11 [0.10] +/- 0.07 |
 | `lvc` | `log(4.54)` | Table 3, `Vi` mean 4.54 [1.83] +/- 4.43 |
-| `e_wt_vc` | `0.12` | Table 3, `Vs` mean 0.12 [0.06] +/- 0.12 |
+| `cov_wt_vc` | `0.12` | Table 3, `Vs` mean 0.12 [0.06] +/- 0.12 |
 | `lk12` | `log(6.74)` | Table 3, `kcp` mean 6.74 [0.85] +/- 11.38 |
 | `lk21` | `log(9.14)` | Table 3, `kpc` mean 9.14 [1.65] +/- 13.13 |
-| `etalcl_nonren` | `0.568181` | Table 3, `Cli`: `log(1 + (3.35/3.83)^2)` |
-| `etae_crcl_cl_renal` | `0.340008` | Table 3, `Cls`: `log(1 + (0.07/0.11)^2)` |
+| `etalcl_nonrenal` | `0.568181` | Table 3, `Cli`: `log(1 + (3.35/3.83)^2)` |
+| `etacov_crcl_cl_renal` | `0.340008` | Table 3, `Cls`: `log(1 + (0.07/0.11)^2)` |
 | `etalvc` | `0.668921` | Table 3, `Vi`: `log(1 + (4.43/4.54)^2)` |
-| `etae_wt_vc` | `0.693147` | Table 3, `Vs`: `log(1 + (0.12/0.12)^2)` |
+| `etacov_wt_vc` | `0.693147` | Table 3, `Vs`: `log(1 + (0.12/0.12)^2)` |
 | `etalk12` | `1.348277` | Table 3, `kcp`: `log(1 + (11.38/6.74)^2)` |
 | `etalk21` | `1.119609` | Table 3, `kpc`: `log(1 + (13.13/9.14)^2)` |
 | `addSd`, `propSd` | `1.04`, `0.14` | Materials and Methods, "Development of a population pharmacokinetic model": assay error polynomial `SD = 1.04 + (0.14 x C)` |
@@ -271,8 +271,8 @@ ev_rob <- bind_rows(
 
 ui_median <- rxode2::ini(
   ui_typ,
-  lcl_nonren = log(paper_median$cli), e_crcl_cl_renal = paper_median$cls,
-  lvc = log(paper_median$vi), e_wt_vc = paper_median$vs,
+  lcl_nonrenal = log(paper_median$cli), cov_crcl_cl_renal = paper_median$cls,
+  lvc = log(paper_median$vi), cov_wt_vc = paper_median$vs,
   lk12 = log(paper_median$kcp), lk21 = log(paper_median$kpc)
 )
 

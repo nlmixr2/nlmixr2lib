@@ -50,9 +50,9 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter                                  | Source value                       | Source location                                          |
 |----------------------------------------------------|------------------------------------|----------------------------------------------------------|
 | `lec50` -> typical Ce50 at AGE = 43 (ug/mL)        | log(1.15)                          | Table 2 'Final' row: Ce50 = 1.15 - 0.0128 * (AGE - 43)   |
-| `e_age_ec50` -> additive AGE slope on Ce50         | -0.0128 ug/mL per year             | Table 2 'Final' row Ce50 column                          |
+| `cov_age_ec50` -> additive AGE slope on Ce50         | -0.0128 ug/mL per year             | Table 2 'Final' row Ce50 column                          |
 | `lhill` -> typical lambda at AGE = 43              | log(9.69)                          | Table 2 'Final' row: lambda = 9.69 - 0.141 * (AGE - 43)  |
-| `e_age_hill` -> additive AGE slope on lambda       | -0.141 per year                    | Table 2 'Final' row lambda column                        |
+| `cov_age_hill` -> additive AGE slope on lambda       | -0.141 per year                    | Table 2 'Final' row lambda column                        |
 | `etalec50` (variance on log Ce50)                  | 0.0654 = log(1 + 0.26^2)           | Table 2 'Final' row %CV(Ce50) = 26.0                     |
 | `addSd_prob_roc` (placeholder additive residual)   | 0.05 (NOT from source)             | n/a -- see 'Assumptions and deviations'                  |
 | Sigmoid Emax equation                              | `P(ROC) = Ce50^lambda / (Ce50^lambda + Ce^lambda)` | Methods: 'sigmoidal Emax model' applied to ROC binary outcome (formula image not text-decoded in PDF; reconstructed by consistency with reported 25/50/75-year predictions) |

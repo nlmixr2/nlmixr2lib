@@ -124,7 +124,7 @@ MedellinGaribay_2020_methotrexate <- function() {
     # Covariate effect. Only clearance carries a power exponent; the central
     # volume is linear in weight by the published model form and so needs no
     # exponent parameter.
-    e_bsa_cl <- 0.62; label("Power exponent of body surface area on CL (unitless)")  # Wang 2023 Table 2 and primary abstract: exponent in '6.5 x BSA^0.62'
+    cov_bsa_cl <- 0.62; label("Power exponent of body surface area on CL (unitless)")  # Wang 2023 Table 2 and primary abstract: exponent in '6.5 x BSA^0.62'
 
     # Between-subject variability, exponential. Wang 2023 Table 2 reports these
     # as CV percentages in its 'IIV (%)' column; converted with the log-normal
@@ -141,7 +141,7 @@ MedellinGaribay_2020_methotrexate <- function() {
   model({
     # Individual PK parameters. Both covariate terms are un-normalised: cl is
     # clearance per (m^2)^0.62 and vc is volume per kg.
-    cl <- exp(lcl + etalcl) * BSA^e_bsa_cl
+    cl <- exp(lcl + etalcl) * BSA^cov_bsa_cl
     vc <- exp(lvc + etalvc) * WT
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)

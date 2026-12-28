@@ -93,10 +93,10 @@ Nichols_2016_tazobactam <- function() {
     lvc       <- log(5.54); label("Typical V (L)")                          # Nichols 2016 Table 2: theta2 = 5.54 L (%SE 8.9)
 
     # Multiplicative female-sex effect on CL (Nichols 2016 Table 2)
-    e_sexf_cl <- -0.285;    label("Multiplicative effect of female sex on CL (fraction)")  # Nichols 2016 Table 2: theta3 = -0.285 (%SE 20.9); Results: females have slower CL
+    cov_sexf_cl <- -0.285;    label("Multiplicative effect of female sex on CL (fraction)")  # Nichols 2016 Table 2: theta3 = -0.285 (%SE 20.9); Results: females have slower CL
 
     # Linear-additive WT effect on CL (Nichols 2016 Table 2)
-    e_wt_cl   <- 0.0676;    label("Linear-additive effect of WT on CL (L/h/kg)")  # Nichols 2016 Table 2: theta4 = 0.0676 (%SE 38.6)
+    cov_wt_cl   <- 0.0676;    label("Linear-additive effect of WT on CL (L/h/kg)")  # Nichols 2016 Table 2: theta4 = 0.0676 (%SE 38.6)
 
     # Reference covariate values (Nichols 2016 Results final-model paragraph)
     bw_ref    <- 18;        label("Reference body weight; cohort centering value (kg)")
@@ -119,7 +119,7 @@ Nichols_2016_tazobactam <- function() {
     # per the NONMEM exponential-eta convention used throughout the paper.
     # No IIV on V (paper: omega_V dropped after addition did not significantly
     # decrease OFV; estimate had %SE > 100% and shrinkage > 30%).
-    cl <- (exp(lcl) * (1 + e_sexf_cl * SEXF) + e_wt_cl * (WT - bw_ref)) * exp(etalcl)
+    cl <- (exp(lcl) * (1 + cov_sexf_cl * SEXF) + cov_wt_cl * (WT - bw_ref)) * exp(etalcl)
     vc <- exp(lvc)
 
     # ----- Micro-constants -----

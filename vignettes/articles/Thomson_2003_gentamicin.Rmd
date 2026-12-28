@@ -54,9 +54,9 @@ them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (theta1, L/h/kg) | 0.0913 | Thomson 2003 Table 4, "CL = theta1 * wt * [(age + 1)/11]^theta2", q1 row (RSE 4.2%) |
-| `e_pna_cl` (theta2) | 0.130 | Thomson 2003 Table 4, q2 row (RSE 24%) |
+| `cov_pna_cl` (theta2) | 0.130 | Thomson 2003 Table 4, q2 row (RSE 24%) |
 | `lvc` (theta3, L)   | 2.02  | Thomson 2003 Table 4, "V = theta3 * [1 + theta4 * (wt - 3)]", q3 row (RSE 4.0%) |
-| `e_wt_vc` (theta4)  | 0.277 | Thomson 2003 Table 4, q4 row (RSE 11%) |
+| `cov_wt_vc` (theta4)  | 0.277 | Thomson 2003 Table 4, q4 row (RSE 11%) |
 | `etalcl` (IIV CL, %CV) | 42% | Thomson 2003 Table 4, IIV column on q1 (RSE 12%) |
 | `etalvc` (IIV V, %CV)  | 40% | Thomson 2003 Table 4, IIV column on q3 (RSE 15%) |
 | `addSd` (mg/L, FIXED)  | 0.0001 | Thomson 2003 Table 4, "Residual error (mg/L)" row; fixed to a negligible value because FOCE achieved perfect agreement with sparse sampling (Thomson 2003 Results "Pharmacokinetic analysis", para. 5) |

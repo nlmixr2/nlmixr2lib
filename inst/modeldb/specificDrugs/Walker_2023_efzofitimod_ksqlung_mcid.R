@@ -60,8 +60,8 @@ Walker_2023_efzofitimod_ksqlung_mcid <- function() {
 
   ini({
     logite0 <- 6.38; label("Logit intercept of the KSQ-Lung-responder probability (unitless)") # Supplementary Equation A.5 '6.38'
-    e_cav_logit <- 0.000219; label("Log-odds of KSQ-Lung response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.5 '0.000219 x AUC'
-    e_ksq_lung_bl_logit <- -0.15; label("Log-odds of KSQ-Lung response per baseline KSQ-Lung point; logit per point (unitless)") # Supplementary Equation A.5 '-0.15 x Baseline KSQL Score (point)'
+    cov_cav_logit <- 0.000219; label("Log-odds of KSQ-Lung response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.5 '0.000219 x AUC'
+    cov_ksq_lung_bl_logit <- -0.15; label("Log-odds of KSQ-Lung response per baseline KSQ-Lung point; logit per point (unitless)") # Supplementary Equation A.5 '-0.15 x Baseline KSQL Score (point)'
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -72,7 +72,7 @@ Walker_2023_efzofitimod_ksqlung_mcid <- function() {
   model({
     # Supplementary Equation A.5. Both predictors are uncentred, so
     # logite0 is the logit at zero exposure and a baseline score of 0.
-    logit_ksqlung_mcid <- logite0 + e_cav_logit * CAV + e_ksq_lung_bl_logit * KSQ_LUNG_BL
+    logit_ksqlung_mcid <- logite0 + cov_cav_logit * CAV + cov_ksq_lung_bl_logit * KSQ_LUNG_BL
     prob_ksqlung_mcid <- expit(logit_ksqlung_mcid)
     prob_ksqlung_mcid ~ add(addSd_prob_ksqlung_mcid)
   })

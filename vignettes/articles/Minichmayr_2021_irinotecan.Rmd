@@ -61,7 +61,7 @@ For its trial simulations the paper draws BSA from a normal distribution
 |---|---|---|
 | `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | 31.6 L/h, 68.6 L, 114 L/h, 67.2 L, 9.89 L/h, 127 L | Table I |
 | `lcl_sn38` (wild type) | 1040 L/h | Table I |
-| `e_ugt1a1pm_cl_sn38` | -0.357 (fixed) | Methods; Table I `CLSN-38_PM` 668.7 L/h "calc." |
+| `cov_ugt1a1pm_cl_sn38` | -0.357 (fixed) | Methods; Table I `CLSN-38_PM` 668.7 L/h "calc." |
 | `lq_sn38`, `lq_sn38_pm` | 1690, 1290 L/h | Table I (Q5WT, Q5PM) |
 | `lvc_sn38`, `lvp_sn38` | 411 L, 60,000 L | Table I (V4, V5) |
 | `lcl_sn38g`, `lvc_sn38g`, `lq_sn38g`, `lvp_sn38g` | 77 L/h, 52.1 L, 18 L/h, 60.2 L | Table I (CLSN-38G, V6, Q7, V7) |
@@ -500,7 +500,7 @@ stopifnot(
 * **Poor-metaboliser SN-38 clearance.** Table I prints 668.7 L/h as
   calculated, from 1040 L/h and the fixed 35.7% reduction taken from the
   earlier UGT1A1 model. The model encodes the reduction as the fixed
-  fractional effect `e_ugt1a1pm_cl_sn38 = -0.357`.
+  fractional effect `cov_ugt1a1pm_cl_sn38 = -0.357`.
 * **IIV scale.** Table I gives IIV as %CV without stating the conversion. The
   model uses `omega^2 = log(CV^2 + 1)`. V1, V2, V3 and Q5 have no random
   effect of their own: each uses the random effect of a clearance multiplied

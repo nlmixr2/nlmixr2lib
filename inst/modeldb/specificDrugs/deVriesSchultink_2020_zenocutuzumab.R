@@ -87,9 +87,9 @@ deVriesSchultink_2020_zenocutuzumab <- function() {
     # the maximum non-linear clearance capacity Vmax (TUM_SLD). All three
     # enter as power effects of the form (COV / median(COV))^exponent
     # per the continuous-covariate equation in Section 2.3.3.
-    e_ffm_cl     <- 1.19;  label("Power exponent of FFM on linear CL (unitless)")            # de Vries Schultink 2020 Table 2 (FFM on CL)
-    e_ffm_vc     <- 0.71;  label("Power exponent of FFM on central volume V1 (unitless)")    # de Vries Schultink 2020 Table 2 (FFM on V1)
-    e_tumsld_vmax <- 0.447; label("Power exponent of sum of longest diameters of target lesions on Vmax (unitless)") # de Vries Schultink 2020 Table 2 (SoL on Vmax)
+    cov_ffm_cl     <- 1.19;  label("Power exponent of FFM on linear CL (unitless)")            # de Vries Schultink 2020 Table 2 (FFM on CL)
+    cov_ffm_vc     <- 0.71;  label("Power exponent of FFM on central volume V1 (unitless)")    # de Vries Schultink 2020 Table 2 (FFM on V1)
+    cov_tumsld_vmax <- 0.447; label("Power exponent of sum of longest diameters of target lesions on Vmax (unitless)") # de Vries Schultink 2020 Table 2 (SoL on Vmax)
 
     # Inter-individual variability. de Vries Schultink 2020 Table 2 reports
     # omega as %CV on log-normal parameters; convert via
@@ -118,11 +118,11 @@ deVriesSchultink_2020_zenocutuzumab <- function() {
     # Vmax (de Vries Schultink 2020 final covariate model, Table 2 and
     # Results Section 3.2). Reference values are the population medians:
     # FFM 43.1 kg, TUM_SLD 70.0 mm.
-    cl   <- exp(lcl   + etalcl)   * (FFM     / 43.1)^e_ffm_cl
-    vc   <- exp(lvc   + etalvc)   * (FFM     / 43.1)^e_ffm_vc
+    cl   <- exp(lcl   + etalcl)   * (FFM     / 43.1)^cov_ffm_cl
+    vc   <- exp(lvc   + etalvc)   * (FFM     / 43.1)^cov_ffm_vc
     q    <- exp(lq)
     vp   <- exp(lvp)
-    vmax <- exp(lvmax + etalvmax) * (TUM_SLD / 70.0)^e_tumsld_vmax
+    vmax <- exp(lvmax + etalvmax) * (TUM_SLD / 70.0)^cov_tumsld_vmax
     km   <- exp(lkm)
 
     kel <- cl / vc

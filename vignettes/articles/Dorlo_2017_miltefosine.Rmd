@@ -59,8 +59,8 @@ collects them in one place.
 | `lvp` (Vp/F at FFM 53 kg) | 2.25 L | Table 2 'Peripheral volume of distribution, V_p/F (L)' = 2.25 (RSE 14.1%) |
 | `lfdepot` | log(1) FIXED | Table 2 'F (%, at end of treatment): 100 fixed' |
 | `lfred_mult` | log(0.257) | Table 2 'Reduction in F at baseline' = -74.3% (RSE 4.68%) -> multiplier 1 - 0.743 = 0.257 |
-| `e_ffm_cl_q` | 0.75 FIXED | Table 2 footnote b: 'allometrically scaled (power exponents of 0.75 and 1, respectively) based on fat-free mass' |
-| `e_ffm_vc_vp` | 1.0 FIXED | Table 2 footnote b: same |
+| `cov_ffm_cl_q` | 0.75 FIXED | Table 2 footnote b: 'allometrically scaled (power exponents of 0.75 and 1, respectively) based on fat-free mass' |
+| `cov_ffm_vc_vp` | 1.0 FIXED | Table 2 footnote b: same |
 | `tlowf` predicate | 7 days mono / 1 day combo | Table 2 footnote d: duration of reduction in F was '>0 to <=7 days for the monotherapy regimen and from >0 to <=1 day for the combination therapy regimen' |
 | Two-compartment ODE structure | n/a | Results 'Pharmacokinetics of miltefosine' paragraph 1; base structural model from Dorlo 2008 [ref 11] |
 | `etalka` | log(1 + 0.680^2) = 0.379 | Table 2 BSV 'Absorption rate, k_a' = 68.0% CV (RSE 24.5%) |

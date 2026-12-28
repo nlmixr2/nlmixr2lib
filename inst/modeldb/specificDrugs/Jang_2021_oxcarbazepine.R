@@ -78,8 +78,8 @@ Jang_2021_oxcarbazepine <- function() {
     lvc <- log(59.0); label("Apparent volume of distribution V/F of MHD at 66 kg (L)") # Jang 2021 Table 2 theta3 = 59.0 (4.5% RSE)
     lka <- log(0.34); label("First-order absorption rate constant ka (1/h)") # Jang 2021 Table 2 ka = 0.34 (9.7% RSE)
 
-    e_wt_cl <- 0.67; label("Power exponent of body weight on CL/F (unitless)") # Jang 2021 Table 2 theta2 = 0.67 (14.2% RSE)
-    e_wt_vc <- 0.96; label("Power exponent of body weight on V/F (unitless)") # Jang 2021 Table 2 theta4 = 0.96 (18.1% RSE)
+    cov_wt_cl <- 0.67; label("Power exponent of body weight on CL/F (unitless)") # Jang 2021 Table 2 theta2 = 0.67 (14.2% RSE)
+    cov_wt_vc <- 0.96; label("Power exponent of body weight on V/F (unitless)") # Jang 2021 Table 2 theta4 = 0.96 (18.1% RSE)
 
     # IIV reported as %CV of an exponential model; omega^2 = log(1 + CV^2).
     # The control stream carries ETA(1) on CL, ETA(2) on V with $OMEGA '0 FIX'
@@ -98,8 +98,8 @@ Jang_2021_oxcarbazepine <- function() {
   model({
     ref_wt <- 66
 
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

@@ -1,0 +1,21 @@
+names:
+- ASSAY_VWF_RISTOCETIN_COFACTOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = von Willebrand factor activity measured by the ristocetin cofactor
+  platelet-agglutination assay (VWF:RCo); 0 = measured by an assay of binding to the
+  platelet glycoprotein Ib receptor (the GPIb-binding-site monoclonal-antibody assay
+  VWF:Ab, or the gain-of-function GPIb assay VWF:GPIbM). Per-observation (per-row)
+  binary indicator.
+reference_category: 0 (VWF:Ab or VWF:GPIbM).
+example_models: Bukkems_2021_vwfFviii_humateP.R
+notes: Specific scope because the contrast is a VWF-domain bioanalytical one. The
+  pairing in the founding model only switches the residual error; a model that also
+  estimates a systematic bias between the assay classes applies it as a `cov_assay_vwf_ristocetin_cofactor_<param>`
+  effect. Distinct from `ASSAY_OSA`, which is the one-stage vs chromogenic contrast
+  for factor VIII activity. The matching stratum levels are `rco` and `gpib` (parameter-names.md,
+  assay stratum levels).
+gloss: canonical for ristocetin cofactor (VWF:RCo) vs GPIb-binding assay indicator
+  for von Willebrand factor activity
+section: Formulation / assay / study

@@ -83,8 +83,8 @@ daCosta_2020_magnesiumSulfate <- function() {
     lvc <- log(13.3); label("Volume of distribution for the reference subject (L)") # Table 3, V_pop = 13.3
 
     # Covariate coefficients (Monolix beta, log-linear): Table 3.
-    e_creat_cl <- -0.0814; label("Exponential coefficient of serum creatinine on CL (1/(mg/dL))") # Table 3, Beta_CL_creatinine_mg_dL = -0.0814
-    e_wt_vc <- 0.0752; label("Exponential coefficient of body weight on V (1/kg)") # Table 3, Beta_V_Weith_kg = +0.0752
+    cov_creat_cl <- -0.0814; label("Exponential coefficient of serum creatinine on CL (1/(mg/dL))") # Table 3, Beta_CL_creatinine_mg_dL = -0.0814
+    cov_wt_vc <- 0.0752; label("Exponential coefficient of body weight on V (1/kg)") # Table 3, Beta_V_Weith_kg = +0.0752
 
     # Random effects: Monolix reports omega as the SD of the log-normal eta, so
     # the variance is omega^2. Table 3 'Omega_V' = 0.404 and 'Omega_CL' = 0.015.
@@ -99,8 +99,8 @@ daCosta_2020_magnesiumSulfate <- function() {
   model({
     # Individual parameters (Results equations, centred on the Table 1 cohort
     # means; see covariateData notes).
-    cl <- exp(lcl + etalcl + e_creat_cl * (CREAT - 0.7))
-    vc <- exp(lvc + etalvc + e_wt_vc * (WT - 79.2))
+    cl <- exp(lcl + etalcl + cov_creat_cl * (CREAT - 0.7))
+    vc <- exp(lvc + etalvc + cov_wt_vc * (WT - 79.2))
     kel <- cl / vc
 
     # One-compartment model with first-order elimination (Methods 2.4); IV

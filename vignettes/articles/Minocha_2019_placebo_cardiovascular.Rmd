@@ -91,11 +91,11 @@ Table S1 of the 2020 corrigendum.
 |---------|-----------|------|-----|-----|--------|
 | Model structure | Eq. 9 | Eq. 10 | Eq. 11 | Eq. 12 | Eqs. 2-8; heart-rate code in Data S1 |
 | `rbase` (male, White, 30 y, 70 kg) | 60.7 bpm | 400 ms | 123 mmHg | 78.3 mmHg | Table 2 |
-| `e_sexf_rbase` | 6.8 | 14.7 | -8.3 | -4.7 | Table 2 |
-| `e_race_black_rbase` | NS | -3.4 | 3.8 | 2.1 | Table 2 |
-| `e_race_asian_rbase` | NS | NS | NS | -1.5 | Table 2 |
-| `e_age_rbase` (power, /30 y) | NS | 0.031 | NS | 0.08 | Table 2 |
-| `e_wt_rbase` (power, /70 kg) | NS | NS | 0.09 | NS | Table 2 |
+| `cov_sexf_rbase` | 6.8 | 14.7 | -8.3 | -4.7 | Table 2 |
+| `cov_race_black_rbase` | NS | -3.4 | 3.8 | 2.1 | Table 2 |
+| `cov_race_asian_rbase` | NS | NS | NS | -1.5 | Table 2 |
+| `cov_age_rbase` (power, /30 y) | NS | 0.031 | NS | 0.08 | Table 2 |
+| `cov_wt_rbase` (power, /70 kg) | NS | NS | 0.09 | NS | Table 2 |
 | `amp_24h`, `acrophase_24h` | 2.2, 17.6 h | 2.6, 2.2 h | 1.0, 19.3 h | 1.6, 2.3 h | Table 2 |
 | `amp_12h`, `acrophase_12h` | 0.5, 0 (held) | 2.0, 3.6 h | -- | -- | Table 2; Data S1 `PHI12 0 FIX` |
 | `amp_6h`, `acrophase_6h` | 2.7, 2.8 h | 1.2, 1.7 h | -- | -- | Table 2 |

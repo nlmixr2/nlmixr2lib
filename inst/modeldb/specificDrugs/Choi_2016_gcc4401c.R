@@ -146,13 +146,13 @@ Choi_2016_gcc4401c <- function() {
     label("Absorption lag time, ALAG1 (h)") # Table 2(a) ALAG1 = 0.20 (RSE 11.1%; 95% CI 0.16-0.24)
     lvc <- log(55.7)
     label("Central volume of distribution in a 75 kg subject, Vc (L)") # Table 2(a) Vc = 55.7 (RSE 5.8%; 95% CI 49.4-62.0)
-    e_wt_vc <- 0.67
+    cov_wt_vc <- 0.67
     label("Power exponent of body weight on Vc, normalised to 75 kg (unitless)") # Table 2(a) 'H for WT and Vc' = 0.67 (RSE 50.2%); Eq. 5
     lvp <- log(27.8)
     label("Peripheral volume of distribution, Vp (L)") # Table 2(a) Vp = 27.8 (RSE 7.0%; 95% CI 24.0-31.6)
     lq <- log(2.99)
     label("Inter-compartmental clearance, Q (L/h)") # Table 2(a) Q = 2.99 (RSE 4.8%; 95% CI 2.71-3.27)
-    lcl_nonren <- log(11.2)
+    lcl_nonrenal <- log(11.2)
     label("Non-renal clearance, CLNR (L/h)") # Table 2(a) CLNR = 11.2 (RSE 3.8%; 95% CI 10.4-12.0)
     lcl_renal <- log(0.78)
     label("Baseline renal clearance before saturation, BCLR (L/h)") # Table 2(a) CLR = 0.78 (RSE 9.7%; 95% CI 0.63-0.93)
@@ -160,7 +160,7 @@ Choi_2016_gcc4401c <- function() {
     label("Maximum fractional inhibition of renal clearance, IMAX (unitless)") # Table 2(a) IMAX = 0.88 (RSE 7.5%; 95% CI 0.75-1.00); NONMEM bound (0, 0.9, 1)
     lic50 <- log(166.0)
     label("Plasma concentration at half-maximal inhibition of renal clearance, IC50 (ng/mL)") # Table 2(a) IC50 = 166.0 (RSE 37.1%; 95% CI 45.3-286.7)
-    e_study_smad_vc <- 0.82
+    cov_study_smad_vc <- 0.82
     label("Ratio of measured plasma concentration in the S&MAD study to the SAD study; equivalently the apparent Vc is divided by this factor in the S&MAD study (unitless)") # Table 2(a) 'Assay' = 0.82 (RSE 4.6%; 95% CI 0.74-0.89); Eqs. 7-8
 
     # ---- PK inter-individual variability (Table 2(a); variances on the
@@ -171,7 +171,7 @@ Choi_2016_gcc4401c <- function() {
     etalka ~ 0.97 # Table 2(a) 'IIV Ka' = 0.97 (CV 128.0%; RSE 35.2%)
     etalvc ~ 0.09 # Table 2(a) 'IIV Vc' = 0.09 (CV 30.5%; RSE 39.9%)
     etalvp ~ 0.11 # Table 2(a) 'IIV Vp' = 0.11 (CV 33.8%; RSE 26.2%)
-    etalcl_nonren ~ 0.046 # Table 2(a) 'IIV CLNR' = 0.046 (CV 21.7%; RSE 30.4%)
+    etalcl_nonrenal ~ 0.046 # Table 2(a) 'IIV CLNR' = 0.046 (CV 21.7%; RSE 30.4%)
     etalcl_renal ~ 0.052 # Table 2(a) 'IIV CLR' = 0.052 (CV 23.2%; RSE 68.8%)
 
     # ---- Combined IIV + IOV on D1 and ALAG1, seven occasions. The paper
@@ -389,10 +389,10 @@ Choi_2016_gcc4401c <- function() {
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + iov_d1)
     tlag <- exp(ltlag + iov_tlag)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc # Eq. 5
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc # Eq. 5
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal)
     imax <- expit(logitimax)
     ic50 <- exp(lic50)
@@ -400,7 +400,7 @@ Choi_2016_gcc4401c <- function() {
     # Study-specific concentration scaling. The control stream sets
     # S2 = Vc/1000 and, for the S&MAD study, S2 = (Vc/1000)/0.82, i.e. the
     # predicted concentration is multiplied by 0.82 (Eqs. 7-8).
-    assay_smad <- 1 - STUDY_SMAD * (1 - e_study_smad_vc)
+    assay_smad <- 1 - STUDY_SMAD * (1 - cov_study_smad_vc)
 
     # =====================================================================
     # 3. Micro-constants and the saturable renal elimination. `Cc` is
@@ -410,7 +410,7 @@ Choi_2016_gcc4401c <- function() {
     # =====================================================================
     Cc <- 1000 * central / vc * assay_smad # ng/mL (dose in mg, vc in L)
     cl_renal_eff <- cl_renal * (1 - imax * Cc / (Cc + ic50)) # Eq. 6
-    k20 <- cl_nonren / vc
+    k20 <- cl_nonrenal / vc
     k24 <- cl_renal_eff / vc
     k12 <- q / vc
     k21 <- q / vp

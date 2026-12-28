@@ -115,7 +115,7 @@ t_half_typ <- log(2) * exp(th[["lvc"]]) / exp(th[["lcl"]])
 # Discussion: 'typical subjects of 0.38 and 80 years of age ... are expected to
 # have V/F values ... (137 L and 26.0 L, respectively) relative to a typical
 # subject of 34 years of age (33.9 L)'.
-v_age <- exp(th[["lvc"]]) * (c(0.38, 80, 34) / 34)^th[["e_age_vc"]]
+v_age <- exp(th[["lvc"]]) * (c(0.38, 80, 34) / 34)^th[["cov_age_vc"]]
 checks <- data.frame(
   quantity = c("Typical t1/2 (h)", "Vc/F at 0.38 years (L)", "Vc/F at 80 years (L)", "Vc/F at 34 years (L)"),
   model = c(t_half_typ, v_age),

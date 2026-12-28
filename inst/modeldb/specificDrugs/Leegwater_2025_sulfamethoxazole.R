@@ -35,7 +35,7 @@ Leegwater_2025_sulfamethoxazole <- function() {
     "sulfamethoxazole NONMEM control stream reproduced in the Supplement",
     "('Supplement NONMEM code', ADVAN5 TRANS1). The control stream also",
     "corrects a transcription error in the Table 3 footnote -- see the",
-    "e_rrt_crrt_status_cl comment below and the vignette Errata.",
+    "cov_rrt_crrt_status_cl comment below and the vignette Errata.",
     sep = " "
   )
   vignette <- "Leegwater_2025_cotrimoxazole"
@@ -160,8 +160,8 @@ Leegwater_2025_sulfamethoxazole <- function() {
     # multiplicative layers: control stream $PK evaluates
     # IF(rel==0) TVCL = THETA(1)*((EGFR/68)**THETA(11)) and
     # IF(rel==1) TVCL = THETA(1)*THETA(12).
-    e_crcl_cl <- 0.27; label("Power exponent on (CRCL/68) for sulfamethoxazole CL in patients not receiving CRRT (unitless)") # Table 3 "eGFR on CL": 0.27, RSE 20%, bootstrap 95% CI 0.16-0.38; control stream $THETA(11) "0.27 FIX"
-    e_rrt_crrt_status_cl <- 2.2; label("Multiplicative factor on sulfamethoxazole CL for patients receiving CRRT (unitless)") # Table 3 "CRRT on CL": 2.2, RSE 10%, bootstrap 95% CI 1.8-2.6; control stream $THETA(12) "2.2 FIX". The Table 3 footnote prints the CRRT branch as "1.34 x 2.2", which is a transcription error: 1.34 is the METABOLITE's typical clearance. The control stream multiplies THETA(1) = 0.97, the Results state CRRT clearance is "2.2 times higher" than at the median eGFR, and Table 4's "200% for sulfamethoxazole" dose requirement is 0.97*2.2/0.978 = 2.2-fold, not the 3.0-fold that 1.34*2.2 would give.
+    cov_crcl_cl <- 0.27; label("Power exponent on (CRCL/68) for sulfamethoxazole CL in patients not receiving CRRT (unitless)") # Table 3 "eGFR on CL": 0.27, RSE 20%, bootstrap 95% CI 0.16-0.38; control stream $THETA(11) "0.27 FIX"
+    cov_rrt_crrt_status_cl <- 2.2; label("Multiplicative factor on sulfamethoxazole CL for patients receiving CRRT (unitless)") # Table 3 "CRRT on CL": 2.2, RSE 10%, bootstrap 95% CI 1.8-2.6; control stream $THETA(12) "2.2 FIX". The Table 3 footnote prints the CRRT branch as "1.34 x 2.2", which is a transcription error: 1.34 is the METABOLITE's typical clearance. The control stream multiplies THETA(1) = 0.97, the Results state CRRT clearance is "2.2 times higher" than at the median eGFR, and Table 4's "200% for sulfamethoxazole" dose requirement is 0.97*2.2/0.978 = 2.2-fold, not the 3.0-fold that 1.34*2.2 would give.
 
     # N-acetyl sulfamethoxazole (metabolite) parameters. The "_nasmx" suffix
     # is registered as a metabolite-suffix entry in
@@ -169,8 +169,8 @@ Leegwater_2025_sulfamethoxazole <- function() {
     clrat_nasmx <- fixed(0.4); label("N-acetyl sulfamethoxazole formation clearance as a multiple of sulfamethoxazole CL (unitless)") # Table 3 "Conversion parent metabolite: 0.4 x CL"; control stream "K23 = 0.4*CL/V2". Methods: "No urine concentrations were available for sulfamethoxazole or N-acetyl sulfamethoxazole; therefore, 40% of the total sulfamethoxazole clearance was estimated to be converted to N-acetyl sulfamethoxazole" (citing Kucers' the Use of Antibiotics, ref. 19). Deliberately NOT named fm_nasmx: K23 sits alongside K20 rather than inside it, so 0.4 is the formation clearance relative to the ELIMINATION clearance, and the implied share of TOTAL clearance is 0.4/1.4 = 0.286. See the vignette Errata.
     lcl_nasmx <- log(1.34); label("Apparent N-acetyl sulfamethoxazole clearance at eGFR 68 mL/min/1.73 m^2 without CRRT (L/h)") # Table 3: 1.34 L/h, RSE 4%, bootstrap 95% CI 1.21-1.43; control stream $THETA(4) "1.34 FIX"
     lvc_nasmx <- log(3.98); label("Apparent N-acetyl sulfamethoxazole central volume of distribution (L)")              # Table 3: 3.98 L, RSE 24%, bootstrap 95% CI 1.55-6.33; control stream $THETA(7) "3.98 FIX"
-    e_crcl_cl_nasmx <- 0.797; label("Power exponent on (CRCL/68) for N-acetyl sulfamethoxazole CL in patients not receiving CRRT (unitless)") # Table 3 "eGFR on CL" (metabolite block): 0.797, RSE 7%, bootstrap 95% CI 0.65-0.92; control stream $THETA(10) "0.797 FIX"
-    e_rrt_crrt_status_cl_nasmx <- 0.683; label("Multiplicative factor on N-acetyl sulfamethoxazole CL for patients receiving CRRT (unitless)") # Table 3 "CRRT on CL" (metabolite block): 0.683, RSE 11%, bootstrap 95% CI 0.54-0.86; control stream $THETA(13) "0.683 FIX"; footnote a "in case of CRRT: 1.34 x 0.683"
+    cov_crcl_cl_nasmx <- 0.797; label("Power exponent on (CRCL/68) for N-acetyl sulfamethoxazole CL in patients not receiving CRRT (unitless)") # Table 3 "eGFR on CL" (metabolite block): 0.797, RSE 7%, bootstrap 95% CI 0.65-0.92; control stream $THETA(10) "0.797 FIX"
+    cov_rrt_crrt_status_cl_nasmx <- 0.683; label("Multiplicative factor on N-acetyl sulfamethoxazole CL for patients receiving CRRT (unitless)") # Table 3 "CRRT on CL" (metabolite block): 0.683, RSE 11%, bootstrap 95% CI 0.54-0.86; control stream $THETA(13) "0.683 FIX"; footnote a "in case of CRRT: 1.34 x 0.683"
 
     # Between-subject variability. The supplement's $OMEGA block carries
     # variances on the log scale (every parameter enters as TV*EXP(ETA)) and
@@ -206,11 +206,11 @@ Leegwater_2025_sulfamethoxazole <- function() {
     #   RRT_CRRT_STATUS = 0 -> typical value * (CRCL/68)^exponent
     #   RRT_CRRT_STATUS = 1 -> typical value * CRRT factor
     cl <- exp(lcl + etalcl) *
-      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^e_crcl_cl +
-         RRT_CRRT_STATUS * e_rrt_crrt_status_cl)
+      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^cov_crcl_cl +
+         RRT_CRRT_STATUS * cov_rrt_crrt_status_cl)
     cl_nasmx <- exp(lcl_nasmx + etalcl_nasmx) *
-      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^e_crcl_cl_nasmx +
-         RRT_CRRT_STATUS * e_rrt_crrt_status_cl_nasmx)
+      ((1 - RRT_CRRT_STATUS) * (CRCL / ref_crcl)^cov_crcl_cl_nasmx +
+         RRT_CRRT_STATUS * cov_rrt_crrt_status_cl_nasmx)
 
     vc       <- exp(lvc + etalvc)
     vc_nasmx <- exp(lvc_nasmx)

@@ -158,8 +158,8 @@ Cheng_2020_sirolimus <- function() {
     # 0.7521/h according to relevant literature'; Table 3 prints 0.75 with RSE 0.
     lka <- fixed(log(0.7521)); label("First-order absorption rate constant Ka (1/h)") # Methods: Ka = 0.7521/h (Table 3: 0.75, RSE 0)
 
-    e_tbili_cl <- -0.32; label("Power exponent of total bilirubin on CL/F (unitless)") # Table 3: f CL-TBIL = -0.32 (RSE 31.12%)
-    e_wt_cl <- 0.50; label("Power exponent of body weight on CL/F (unitless)") # Table 3: f CL-WT = 0.50 (RSE 18.28%)
+    cov_tbili_cl <- -0.32; label("Power exponent of total bilirubin on CL/F (unitless)") # Table 3: f CL-TBIL = -0.32 (RSE 31.12%)
+    cov_wt_cl <- 0.50; label("Power exponent of body weight on CL/F (unitless)") # Table 3: f CL-WT = 0.50 (RSE 18.28%)
 
     # Abstract: 'Inter-individual variabilities for CL/F and V/F were 3.53%
     # and 7.27%'. Table 3 prints no omega rows. Read as the Phoenix omega
@@ -180,7 +180,7 @@ Cheng_2020_sirolimus <- function() {
 
     # CL/F = 5.63 * (TBIL/11.29)^-0.32 * (WT/28.50)^0.5 * exp(eta_CL)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (TBILI / ref_tbili)^e_tbili_cl * (WT / ref_wt)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (TBILI / ref_tbili)^cov_tbili_cl * (WT / ref_wt)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

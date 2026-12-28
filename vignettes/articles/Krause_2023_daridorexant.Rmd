@@ -58,17 +58,17 @@ step 4 and the Table 2 note) and carry `fixed()` in the model file.
 | Covariate forms: `theta * (cov/ref)^beta` (continuous), `theta * exp(beta)` (categorical) | -- | Methods, Model development equations |
 | References: age 30 y, fat mass 20 kg, lean body weight 55 kg, ALP 60 U/L, dose 50 mg, light meal / uncontrolled, evening dosing | -- | Table 2 footnote |
 | `lfdepot` F | 0.41 (fixed) | Table 2 'F' |
-| `e_dose_fdepot` | -0.47 (fixed) | Table 2 'Dose' |
+| `cov_dose_fdepot` | -0.47 (fixed) | Table 2 'Dose' |
 | `ltlag` | 0.41 h (fixed) | Table 2 't lag (h)' |
-| `e_fasted_tlag`, `e_fed_highfat_tlag` | -0.51, 0.62 (fixed) | Table 2 'Food: fasted / fed on t lag' |
+| `cov_fasted_tlag`, `cov_fed_highfat_tlag` | -0.51, 0.62 (fixed) | Table 2 'Food: fasted / fed on t lag' |
 | `lka` | 1.05 1/h (fixed) | Table 2 'k a (1/h)' |
-| `e_fasted_ka`, `e_fed_highfat_ka`, `e_morning_ka` | 0.09, -1.19, 1.05 (fixed) | Table 2 food and 'Morning administration on k a' rows |
-| `lvc`, `e_ffm_vc` | 14.6 L (fixed), 0.49 | Table 2 'V c', 'Lean body weight on V c' |
-| `lvp`, `e_fm_vp` | 13.7 L (fixed), 0.47 | Table 2 'V p', 'Fat mass on V p' |
-| `lq`, `e_fm_q` | 3.58 L/h (fixed), 1.47 | Table 2 'Q', 'Fat mass on Q' |
+| `cov_fasted_ka`, `cov_fed_highfat_ka`, `cov_morning_ka` | 0.09, -1.19, 1.05 (fixed) | Table 2 food and 'Morning administration on k a' rows |
+| `lvc`, `cov_ffm_vc` | 14.6 L (fixed), 0.49 | Table 2 'V c', 'Lean body weight on V c' |
+| `lvp`, `cov_fm_vp` | 13.7 L (fixed), 0.47 | Table 2 'V p', 'Fat mass on V p' |
+| `lq`, `cov_fm_q` | 3.58 L/h (fixed), 1.47 | Table 2 'Q', 'Fat mass on Q' |
 | `lvmax` | 6.94 mg/h (fixed) | Table 2 'V m (mg/h)' |
 | `lkm` | 2.36 ug/mL (fixed) | Table 2 'K m (ug/ml)' |
-| `e_age_km`, `e_alp_km`, `e_ffm_km` | 0.30, 0.34, -0.20 | Table 2 'Age / ALP / Lean body weight on K m' |
+| `cov_age_km`, `cov_alp_km`, `cov_ffm_km` | 0.30, 0.34, -0.20 | Table 2 'Age / ALP / Lean body weight on K m' |
 | IIV SD on F, tlag, ka, Vc, Vp, Q, Vm, Km | 0.42, 0.26, 0.59, 0.17, 0.23, 0.50, 0.09, 0.36 (fixed; variance = SD^2) | Table 2 'SD(.)' rows |
 | IOV SD on F, tlag, ka | 0.20, 0.42, 0.66 (fixed; variance = SD^2) | Table 2 'IOV(.)' rows |
 | `addSd`, `propSd` | 17.59 ng/mL, 0.16 | Table 2 'Additive error', 'Multiplicative error' |

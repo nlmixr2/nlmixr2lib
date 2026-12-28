@@ -60,7 +60,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lcl`                | `log(19.3)` | Del Frari 2018 Table 5: CL/F = 19.3 L/h at WT = 6.3 kg (95% CI 15.4-23.2, RSE 10.3%) |
 | `lvc`                | `log(122)`  | Del Frari 2018 Table 5: V/F = 122 L (95% CI 104-140, RSE 7.32%); no covariate retained |
 | `lka`                | `log(0.993)`| Del Frari 2018 Table 5: Ka = 0.993 1/h (95% CI 0.558-1.43, RSE 22.4%) |
-| `e_wt_cl`            | `fixed(0.75)` | Del Frari 2018 Results 3.4: allometric exponent on CL/F fixed to 0.75 on AIC grounds; reference WT = 6.3 kg per Equation 5 |
+| `cov_wt_cl`            | `fixed(0.75)` | Del Frari 2018 Results 3.4: allometric exponent on CL/F fixed to 0.75 on AIC grounds; reference WT = 6.3 kg per Equation 5 |
 | `etalcl`             | `0.195` | Del Frari 2018 Table 5: omega^2 on CL = 0.195 (44.2% CV; 95% CI 0.0492-0.341, RSE 38.2%) |
 | `etalka`             | `1.75`  | Del Frari 2018 Table 5: omega^2 on Ka = 1.75 (132% CV; 95% CI 0.370-3.13, RSE 40.2%) |
 | `propSd`             | `sqrt(0.0953) = 0.309` | Del Frari 2018 Table 5: proportional sigma^2 = 0.0953 (30.9% CV; 95% CI 0.0675-0.123, RSE 14.9%) |
@@ -212,17 +212,17 @@ at 7.65 kg (Group 2, D84). The packaged model uses the published
 CL/F = 19.3 L/h at the pooled reference weight 6.3 kg with a fixed
 allometric exponent of 0.75 on body weight. The table below reproduces
 the per-group typical clearance directly from the model's `lcl` and
-`e_wt_cl` parameters.
+`cov_wt_cl` parameters.
 
 ```{r typical-cl}
 ini_vals <- mod$ini
 
-cl_typical <- function(wt, lcl_val, e_wt_val, ref_wt = 6.3) {
-  exp(lcl_val) * (wt / ref_wt) ^ e_wt_val
+cl_typical <- function(wt, lcl_val, cov_wt_val, ref_wt = 6.3) {
+  exp(lcl_val) * (wt / ref_wt) ^ cov_wt_val
 }
 
 lcl_value  <- ini_vals$est[ini_vals$name == "lcl"]
-ewt_value  <- ini_vals$est[ini_vals$name == "e_wt_cl"]
+ewt_value  <- ini_vals$est[ini_vals$name == "cov_wt_cl"]
 
 typical_cl_tbl <- tibble::tribble(
   ~group,     ~wt_kg, ~published_cl_Lh,
@@ -475,7 +475,7 @@ knitr::kable(
   and the paragraph immediately below it define the allometric
   reference as 6.3 kg (the median weight in the pooled population
   from D1 to D84). The same value is hard-coded in the model file's
-  `(WT / 6.3)^e_wt_cl` expression.
+  `(WT / 6.3)^cov_wt_cl` expression.
 - **Allometric exponent fixed at 0.75.** Del Frari 2018 Results
   Section 3.4 paragraph 2 reports that the fixed-0.75 exponent yielded
   a lower AIC than the estimated-exponent variant; the packaged model
@@ -489,7 +489,7 @@ knitr::kable(
   parameterisation; V/F is a fixed-effect-only parameter.
 - **No covariate effect on V/F.** Del Frari 2018 Section 3.4
   paragraph 3 tested but did not retain a weight effect on V/F. The
-  packaged model has no `(WT / 6.3)^e_wt_vc` scaling on the volume of
+  packaged model has no `(WT / 6.3)^cov_wt_vc` scaling on the volume of
   distribution.
 - **Cohort N for Figure 7 reproduction.** Del Frari 2018 used 1000
   replicates of the n = 22 cohort (~22,000 trajectories per regimen);

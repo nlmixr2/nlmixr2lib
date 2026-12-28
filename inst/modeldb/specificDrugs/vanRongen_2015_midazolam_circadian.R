@@ -213,7 +213,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     label("Midazolam clearance mesor CLmesor (L/min)")                          # Table 2 CLmesor = 0.379 L/min (RSE 4.8%); bootstrap 0.380 (0.344-0.417)
     amp_cl <- 0.027
     label("Amplitude of the 24-hour cosine on clearance (L/min)")               # Table 2 Amp = 0.027 L/min (RSE 14.8%); bootstrap 0.028 (0.017-0.039)
-    acrophase_cl <- 1130
+    tacro_cl <- 1130
     label("Acrophase of the 24-hour cosine on clearance; min after midnight (min)")  # Table 2 Acrophase = 1,130 min (RSE 2.9%); bootstrap 1,130.2 (1,005.3-1,204.7); 1130 min = 18:50, the peak time quoted in Results and Figure 4
 
     # ---- Disposition ----
@@ -240,7 +240,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     label("Absorption and transit rate constant Ka = Ktr (1/min)")              # Table 2 'Ka = Ktr' = 0.053 1/min (RSE 5.8%); bootstrap 0.053 (0.048-0.061)
 
     # Multiplicative factor applied to Ka = Ktr when the oral dose is given at
-    # 14:00. Named by the e_<cov>_<param> covariate-effect convention against
+    # 14:00. Named by the cov_<cov>_<param> covariate-effect convention against
     # TCLOCK, the wall-clock covariate that gates it. Estimated as a fraction,
     # not a log-scale increment, so it is carried linearly and the effect is
     # written as a factor rather than an exponent in model(). A cosine on Ka
@@ -249,7 +249,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # was very sensitive to initial estimates and did not significantly improve
     # the objective function, so the multiplication-factor form below is the
     # one the paper selected.
-    e_tclock_ka <- 1.41
+    cov_tclock_ka <- 1.41
     label("Factor on Ka = Ktr when the oral dose is given at 14:00 (unitless)") # Table 2 'Fraction Ka at 14:00' = 1.41 (RSE 4.7%); bootstrap 1.41 (1.07-1.78)
 
     # ---- Oral bioavailability: 24-hour cosine, additive on the natural scale ----
@@ -317,7 +317,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # terms so neither component can be mistaken for the total quantity the
     # ODE consumes, per the parameter-names.md naming rule.
     amp_cl_t <- amp_cl *
-      cos(2 * 3.141592653589793 * (clockTime - acrophase_cl) / 1440)
+      cos(2 * 3.141592653589793 * (clockTime - tacro_cl) / 1440)
     amp_fdepot_t <- amp_fdepot *
       cos(2 * 3.141592653589793 * (clockTime - acrophase_fdepot) / 1440)
 
@@ -359,7 +359,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # Ka and Ktr are one estimated quantity (Table 2 row 'Ka = Ktr'), so the
     # 14:00 factor scales the shared constant and both absorption steps speed
     # up together. See the vignette Assumptions section.
-    ka <- exp(lka + etalka) * (1 + (e_tclock_ka - 1) * is1400)
+    ka <- exp(lka + etalka) * (1 + (cov_tclock_ka - 1) * is1400)
     ktr <- ka
 
     # ---- 4. Micro-constants ----

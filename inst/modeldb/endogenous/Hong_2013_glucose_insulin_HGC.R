@@ -44,6 +44,13 @@ Hong_2013_glucose_insulin_HGC <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lvg",
+    "lvi"
+  )
+
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
     insulin = list(analyte = "Insulin", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -108,7 +115,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
     lcli       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
     lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
-    lkie       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
+    lke0_insulin       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
     ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec; lit value (min)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
     ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur; lit value (min)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
 
@@ -125,7 +132,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     etalamplitude ~ 1.97^2      # Amplitude IIV 197% CV -> var = 3.88
     etalcli       ~ 0.857^2     # CLI IIV 85.7% CV  -> var = 0.734
     etalvi        ~ 0.776^2     # VI  IIV 77.6% CV  -> var = 0.602
-    etalkie       ~ 0.902^2     # kIE IIV 90.2% CV  -> var = 0.814
+    etalke0_insulin       ~ 0.902^2     # kIE IIV 90.2% CV  -> var = 0.814
 
     # ---------------------------------------------------------------------
     # Inter-occasion variability (Table I "IOV" column). Hong 2013 reports
@@ -147,13 +154,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # ---------------------------------------------------------------------
     # Residual error (Table I "Residual proportional error" column).
     # Hong 2013 fits an additive error on log-transformed observations,
-    # which the paper notes "approximately corresponds to a proportional
-    # error model on nontransformed data". We implement it as proportional
-    # in linear space, matching the paper's interpretation. Separate
-    # parameters per output.
+    # i.e. a lognormal residual. Separate parameters per output.
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.103                  ; label("Proportional residual SD on HGC glucose concentration (fraction)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
-    propSd_Ic <- 0.257                  ; label("Proportional residual SD on HGC insulin concentration (fraction)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
+    expSd_Gc <- 0.103                  ; label("Residual SD on the log scale, HGC glucose concentration (unitless)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
+    expSd_Ic <- 0.257                  ; label("Residual SD on the log scale, HGC insulin concentration (unitless)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
   })
 
   model({
@@ -175,7 +179,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     amplitude <- exp(lamplitude + etalamplitude)
     cli       <- exp(lcli       + etalcli)
     vi        <- exp(lvi        + etalvi)
-    kie       <- exp(lkie       + etalkie)
+    ke0_insulin       <- exp(lke0_insulin       + etalke0_insulin)
     tsec      <- exp(ltsec)
     tdur      <- exp(ltdur)
 
@@ -221,7 +225,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # GIR profile.
     d/dt(glucose) <- gp - (clg / vg) * glucose - (clgi_hgc / vg) * glucose * effect
     d/dt(insulin) <- ir_base + ir_first + ir_second - (cli / vi) * insulin
-    d/dt(effect)  <- kie * (insulin / vi - effect)
+    d/dt(effect)  <- ke0_insulin * (insulin / vi - effect)
 
     # Initial conditions at steady state. Glucose amount G_ss = GCss *
     # VG; insulin amount I_ss = ICss * VI; effect-compartment insulin
@@ -236,7 +240,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

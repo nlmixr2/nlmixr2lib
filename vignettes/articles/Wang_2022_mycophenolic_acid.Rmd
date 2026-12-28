@@ -65,8 +65,8 @@ steady-state profile per patient (pre-dose plus mainly 0.5, 1, 1.5, 2, 3, 4, 6,
 | `lcl` (CL/F, early stage) | 23.36 L/h | Table 3 `tvCL/F` |
 | `lq` (Q/F) | 29.53 L/h | Table 3 `tvQ/F` |
 | `ltlag` (Tlag) | 0.23 h | Table 3 `tvTlag` |
-| `e_posttx_stable_vc` | -2.54 | Table 3 `dVdStage` |
-| `e_posttx_stable_cl` | -0.82 | Table 3 `dCLdStage` |
+| `cov_posttx_stable_vc` | -2.54 | Table 3 `dVdStage` |
+| `cov_posttx_stable_cl` | -0.82 | Table 3 `dCLdStage` |
 | Stage coding (0 = early, 1 = stable) and exponential form | -- | Methods 'Population Pharmacokinetics Modeling'; Results CL/F 10.25 L/h in the stable state |
 | IIV variances (omega^2) | V 1.03, CL 0.20, ka 0.34, V2 1.72, Q 0.98, Tlag 0.74 | Table 3 |
 | `propSd` | 0.37 | Table 3 `stdev0`; Methods proportional form `Cobs = Cpred x (1 + eps)` |
@@ -120,8 +120,8 @@ th <- setNames(ini_df$est, ini_df$name)
 stage_tab <- data.frame(
   Quantity = c("CL/F, early (L/h)", "CL/F, stable (L/h)", "V/F, early (L)", "V/F, stable (L)"),
   Model = c(
-    exp(th[["lcl"]]), exp(th[["lcl"]] + th[["e_posttx_stable_cl"]]),
-    exp(th[["lvc"]]), exp(th[["lvc"]] + th[["e_posttx_stable_vc"]])
+    exp(th[["lcl"]]), exp(th[["lcl"]] + th[["cov_posttx_stable_cl"]]),
+    exp(th[["lvc"]]), exp(th[["lvc"]] + th[["cov_posttx_stable_vc"]])
   ),
   Published = c(23.36, 10.25, 78.07, 16.24)
 ) |>
@@ -157,7 +157,7 @@ ss_check <- dplyr::bind_rows(lapply(0:1, function(stage) {
   s <- typ(stage, 1000, t0 + seq(0, tau, by = 0.005), n_doses = 61)
   data.frame(
     stage = stage, auc_tau = trap(s$time, s$Cc),
-    dose_over_cl = 1000 / exp(th[["lcl"]] + stage * th[["e_posttx_stable_cl"]])
+    dose_over_cl = 1000 / exp(th[["lcl"]] + stage * th[["cov_posttx_stable_cl"]])
   )
 })) |>
   dplyr::mutate(rel_diff = auc_tau / dose_over_cl - 1)

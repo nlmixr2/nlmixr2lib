@@ -135,7 +135,7 @@ Stringer_2013_sipoglitazar_mixture <- function() {
     lka <- log(2.15);  label("First-order absorption rate constant from the depot (1/h)") # Suppl. Table A1: ka1 = 2.15 1/h (RSE 6.19%)
     ld1 <- log(0.637); label("Duration of the zero-order input into the depot (h)")       # Suppl. Table A1: D1 = 0.637 h (RSE 3.69%)
 
-    e_ffm_vc <- 0.00556; label("Linear effect of (FFM - 50 kg) on the central volume (1/kg)") # Suppl. Table A1: FFM on central volume of distribution = 0.00556 (RSE 16.5%)
+    cov_ffm_vc <- 0.00556; label("Linear effect of (FFM - 50 kg) on the central volume (1/kg)") # Suppl. Table A1: FFM on central volume of distribution = 0.00556 (RSE 16.5%)
 
     # IIV, log-normal. omega^2 = log(CV^2 + 1) from the Table A1
     # "IIV (%, CV%)" column.
@@ -154,7 +154,7 @@ Stringer_2013_sipoglitazar_mixture <- function() {
     lclPop <- lcl_em * (1 - UGT2B15_IM - UGT2B15_PM) +
       lcl_im * UGT2B15_IM +
       lcl_pm * UGT2B15_PM
-    ffmVc <- 1 + e_ffm_vc * (FFM - 50)
+    ffmVc <- 1 + cov_ffm_vc * (FFM - 50)
 
     # 2. Individual parameters.
     cl <- exp(lclPop + etalcl)

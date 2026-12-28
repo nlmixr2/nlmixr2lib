@@ -236,9 +236,9 @@ LohyDas_2018_lumefantrine <- function() {
     # (Vc/F, Vp/F, V_ARM/F, and V_DHA/F).' The exponents are structural choices
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on clearances (CL/F, Q/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on volumes (Vc/F, Vp/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
@@ -275,12 +275,10 @@ LohyDas_2018_lumefantrine <- function() {
     # Residual error. Lohy Das 2018 Methods, 'Population pharmacokinetics':
     # 'The unexplained residual error was estimated using an additive error
     # model on the logarithmic scale for all drugs, which equates to an
-    # exponential error model on an arithmetic scale.' By the standing
-    # nlmixr2lib convention an additive-on-log-scale residual maps to a
-    # proportional residual in linear space, with propSd equal to the
-    # log-scale SD. Table 2 reports it as a percentage.
-    propSd <- 0.487
-    label("Proportional residual SD for lumefantrine plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV = 48.7% (%RSE 4.82, 90% CI 45.8-53.5)
+    # exponential error model on an arithmetic scale.' Table 2 reports the
+    # log-scale SD as a percentage.
+    expSd <- 0.487
+    label("Residual SD on the log scale, lumefantrine (unitless)")  # Lohy Das 2018 Table 2: RUV = 48.7% (%RSE 4.82, 90% CI 45.8-53.5)
   })
 
   model({
@@ -304,10 +302,10 @@ LohyDas_2018_lumefantrine <- function() {
     # clearances (exponent 0.75) and both apparent volumes (exponent 1),
     # centered on the cohort median WT = 59 kg (Lohy Das 2018 Methods; Results
     # 'Covariates'). CL/F, Q/F and Vp/F carry no between-subject random effect.
-    cl <- exp(lcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc
-    q <- exp(lq) * (WT / 59)^e_wt_cl
-    vp <- exp(lvp) * (WT / 59)^e_wt_vc
+    cl <- exp(lcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc
+    q <- exp(lq) * (WT / 59)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 59)^cov_wt_vc
 
     # Mean transit time carries both between-subject and between-occasion
     # random effects. Transit-chain rate constant in the Savic (2007)
@@ -350,7 +348,7 @@ LohyDas_2018_lumefantrine <- function() {
     # Plasma concentration in nmol/L (dose in nmol, volume in L).
     Cc <- central / vc
 
-    # NONMEM additive-on-log-scale residual maps to nlmixr2 proportional.
-    Cc ~ prop(propSd)
+    # Additive residual on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

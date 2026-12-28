@@ -66,13 +66,13 @@ about 10-79 kg), 53.4% female, 93.2% White and 6.8% Asian (Table 2).
 | Structure | one compartment, first-order absorption and elimination | Results, paragraph after Table 2 |
 | `lcl` | CL/F = 1.69 L/h at 33 kg | Table 3 and CL equation |
 | `lvc` | V/F = 32.8 L at 33 kg | Table 3 and V equation |
-| `e_wt_cl` | 0.75, fixed | CL equation; Discussion |
-| `e_wt_vc` | 1, fixed | V equation; Discussion |
-| `e_conmed_lev_cl` | -0.176 (CL multiplied by 1 - 0.176 LEVEF) | Table 3 and CL equation |
-| `e_pblike_cl` | 0.626 (CL multiplied by 1 + 0.626 PHENLF) | Table 3 and CL equation |
+| `cov_wt_cl` | 0.75, fixed | CL equation; Discussion |
+| `cov_wt_vc` | 1, fixed | V equation; Discussion |
+| `cov_conmed_lev_cl` | -0.176 (CL multiplied by 1 - 0.176 LEVEF) | Table 3 and CL equation |
+| `cov_pblike_cl` | 0.626 (CL multiplied by 1 + 0.626 PHENLF) | Table 3 and CL equation |
 | `lka_tablet` | KAT = 0.895 1/h, fixed | Table 3; Discussion (fixed from study 202) |
 | `lka_susp` | KAO = 4.18 1/h, fixed | Table 3; Discussion |
-| `e_conmed_cbz_fdepot` | F1 = 0.679 with carbamazepine | Table 3 |
+| `cov_conmed_cbz_fdepot` | F1 = 0.679 with carbamazepine | Table 3 |
 | `etalcl` | 25.0 %CV, variance log(1 + 0.25^2) = 0.0606 | Table 3 |
 | `etalvc` | 13.2 %CV, variance 0.0173 | Table 3 |
 | `etalka` | 83.8 %CV, fixed, variance 0.532; one eta shared by both formulations | Table 3; Results text |

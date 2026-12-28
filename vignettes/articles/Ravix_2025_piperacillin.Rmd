@@ -61,8 +61,8 @@ Hill 3.38, EC50 61.6) and confirms the equation forms.
 | `lvc` (V1, 27.6 kg) | log(8.40) L | Table 3, thetaV1 |
 | `lq` (Q, 27.6 kg) | log(0.63) L/h | Table 3, thetaQ |
 | `lvp` (V2, 27.6 kg) | log(2.00) L | Table 3, thetaV2 |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Methods, Model building; File S1 $THETA 5 and 7 FIX |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods, Model building; File S1 $THETA 6 and 8 FIX |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Methods, Model building; File S1 $THETA 5 and 7 FIX |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Methods, Model building; File S1 $THETA 6 and 8 FIX |
 | `etalclmax` | 0.31^2 | Table 3, IIVCL 31% CV; scale from File S1 $OMEGA 0.0955 |
 | `propSd_intermittent` | 0.63 | Table 3, sigmaIntermittent 63%; File S1 $SIGMA 0.393 |
 | `propSd_continuous` | 0.44 | Table 3, sigmacontinuous 44%; File S1 $SIGMA 0.19 |

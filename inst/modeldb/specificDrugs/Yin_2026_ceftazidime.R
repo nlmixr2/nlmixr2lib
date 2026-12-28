@@ -185,8 +185,8 @@ Yin_2026_ceftazidime <- function() {
     # distribution (V) were scaled allometrically based on WT, with exponents
     # of 0.75 for CL and 1 for V". Neither exponent appears in Table 2, i.e.
     # neither carries an RSE or a bootstrap interval -- both were held fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods 'PopPK modeling', equation 1: (WT / 70 kg)^0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")   # Methods 'PopPK modeling', equation 2: (WT / 70 kg)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods 'PopPK modeling', equation 1: (WT / 70 kg)^0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")   # Methods 'PopPK modeling', equation 2: (WT / 70 kg)^1
 
     # ===== Renal maturation on CL (fixed to Rhodin 2009 literature values) =
     # Yin 2026 equation 1 carries the Hill sigmoid
@@ -226,12 +226,9 @@ Yin_2026_ceftazidime <- function() {
     # (%)" and its footnote a explains why: "An exponential error model
     # (additive error model in the log-transformed domain) was used to
     # characterize the residual unexplained variability, which approximates to
-    # a proportional error in the normal domain." The value is therefore
-    # encoded as nlmixr2's linear-space proportional error, matching both the
-    # units the paper reports it in and the interpretation the paper's own
-    # footnote assigns to it. See the vignette Errata for the (small)
-    # numerical difference from a strict lnorm() encoding at this CV.
-    propSd <- 0.223; label("Proportional residual error (fraction)")  # Table 2: proportional error = 22.3% (RSE 45%, shrinkage 31.6%; bootstrap 22.2%, 95% CI 13.1-32.1)
+    # a proportional error in the normal domain." The reported percentage is
+    # used as the log-scale SD of a lognormal residual.
+    expSd <- 0.223; label("Residual SD on the log scale (unitless)") # Table 2: proportional error = 22.3% (RSE 45%, shrinkage 31.6%; bootstrap 22.2%, 95% CI 13.1-32.1)
   })
 
   model({
@@ -246,8 +243,8 @@ Yin_2026_ceftazidime <- function() {
     # Yin 2026 equation 1: CL  = TVCL * (WT / 70 kg)^0.75 * fmat * exp(etaCL)
     # Yin 2026 equation 2: V   = TVV  * (WT / 70 kg)^1            * exp(etaV)
     # PMA acts on CL only; V carries size scaling alone.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # ----- 3. Micro-constants -------------------------------------------
     kel <- cl / vc
@@ -269,6 +266,6 @@ Yin_2026_ceftazidime <- function() {
     # conversion is not reproducible here and is deliberately NOT encoded in
     # the model. See the vignette Errata.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -70,9 +70,9 @@ The same information is available programmatically via
 | `lcl` (CL off CVVH) | log(3.42) L/h | Appendix C `THETA(2)`; Table 2 |
 | `lcl_cvvh` (CL on CVVH) | log(2.9) L/h | Appendix C `THETA(4)`; Table 2 |
 | `lvc` (V) | log(46.8) L | Appendix C `THETA(3)`; Table 2 |
-| `e_crcl_cl` | 0.772 | Appendix C `THETA(5)`; Table 2 and footnote a |
-| `e_heme_malig_cl` | 1.57 | Appendix C `THETA(6)`; Table 2 |
-| `e_trauma_cl` | 1.99 | Appendix C `THETA(7)`; Table 2 |
+| `cov_crcl_cl` | 0.772 | Appendix C `THETA(5)`; Table 2 and footnote a |
+| `cov_heme_malig_cl` | 1.57 | Appendix C `THETA(6)`; Table 2 |
+| `cov_trauma_cl` | 1.99 | Appendix C `THETA(7)`; Table 2 |
 | `etalcl` | 0.122 (36.0% CV) | Appendix C `$OMEGA` 1; Table 2 |
 | `etalvc` | 0.721 (102.8% CV) | Appendix C `$OMEGA` 2; Table 2 |
 | `expSd` | 0.281 | Appendix C `THETA(1)`, `$SIGMA 1 FIX`; Table 2 'Proportional error' |

@@ -91,8 +91,8 @@ Leeds_2013_tecovirimat_cyno <- function() {
     # to an external allometry reference and printed without uncertainty in
     # Table 1, so encoded as structural rather than estimated.
     # ---------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")     # Results 'NHP POP PK model development'; Table 1 NHP CL/F and Q/F formulae
-    e_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F with body weight (unitless)")    # Results 'NHP POP PK model development'; Table 1 NHP Vc/F and Vp/F formulae
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")     # Results 'NHP POP PK model development'; Table 1 NHP CL/F and Q/F formulae
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F with body weight (unitless)")    # Results 'NHP POP PK model development'; Table 1 NHP Vc/F and Vp/F formulae
 
     # ---------------------------------------------------------------------
     # Infection-status effects. Table 1 prints the Infected and Uninfected
@@ -101,8 +101,8 @@ Leeds_2013_tecovirimat_cyno <- function() {
     # weight terms are identical in the two rows, so the ratio is exactly
     # the infection effect.
     # ---------------------------------------------------------------------
-    e_dis_infect_active_ka <- log(0.868 / 0.586) ; label("Log-additive effect of active MPXV infection on Ka (unitless)")   # Table 1 row 'Ka (h-1)': Infected 0.868 vs Uninfected 0.586 (48.1% higher Ka when infected)
-    e_dis_infect_active_cl <- log(2.809 / 2.827) ; label("Log-additive effect of active MPXV infection on CL/F (unitless)") # Table 1 row 'CL/F (liters/h)': Infected 2.809 vs Uninfected 2.827 (0.6% lower CL/F when infected)
+    cov_dis_infect_active_ka <- log(0.868 / 0.586) ; label("Log-additive effect of active MPXV infection on Ka (unitless)")   # Table 1 row 'Ka (h-1)': Infected 0.868 vs Uninfected 0.586 (48.1% higher Ka when infected)
+    cov_dis_infect_active_cl <- log(2.809 / 2.827) ; label("Log-additive effect of active MPXV infection on CL/F (unitless)") # Table 1 row 'CL/F (liters/h)': Infected 2.809 vs Uninfected 2.827 (0.6% lower CL/F when infected)
 
     # ---------------------------------------------------------------------
     # Weight-adjusted dose-level effects, as power functions normalised to
@@ -110,9 +110,9 @@ Leeds_2013_tecovirimat_cyno <- function() {
     # of wt on Q/F and Vp/F and weight-adjusted dose on Ka, CL/F, and Vc/F').
     # Reported as estimates with no FIX signal, so left estimated.
     # ---------------------------------------------------------------------
-    e_dose_tecovirimat_mgkg_ka <- 0.160 ; label("Power exponent on (dose / 10 mg/kg) for Ka (unitless)")    # Table 1 row 'Ka (h-1)': (dose/10)^0.160, both infection statuses
-    e_dose_tecovirimat_mgkg_cl <- 0.093 ; label("Power exponent on (dose / 10 mg/kg) for CL/F (unitless)")  # Table 1 row 'CL/F (liters/h)': (dose/10)^0.093, both infection statuses
-    e_dose_tecovirimat_mgkg_vc <- 0.623 ; label("Power exponent on (dose / 10 mg/kg) for Vc/F (unitless)")  # Table 1 row 'Vc/F (liters)': (dose/10)^0.623
+    cov_dose_tecovirimat_mgkg_ka <- 0.160 ; label("Power exponent on (dose / 10 mg/kg) for Ka (unitless)")    # Table 1 row 'Ka (h-1)': (dose/10)^0.160, both infection statuses
+    cov_dose_tecovirimat_mgkg_cl <- 0.093 ; label("Power exponent on (dose / 10 mg/kg) for CL/F (unitless)")  # Table 1 row 'CL/F (liters/h)': (dose/10)^0.093, both infection statuses
+    cov_dose_tecovirimat_mgkg_vc <- 0.623 ; label("Power exponent on (dose / 10 mg/kg) for Vc/F (unitless)")  # Table 1 row 'Vc/F (liters)': (dose/10)^0.623
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Table 1 column 'IIV (%)' gives one
@@ -174,14 +174,14 @@ Leeds_2013_tecovirimat_cyno <- function() {
     # Individual PK parameters. Allometric weight terms are normalised to
     # the 3.105 kg median weight and the dose terms to 10 mg/kg, exactly as
     # Table 1 prints them.
-    ka <- exp(lka + e_dis_infect_active_ka * DIS_INFECT_ACTIVE + etalka + iov_ka) *
-      (DOSE_TECOVIRIMAT_MGKG / 10)^e_dose_tecovirimat_mgkg_ka
-    cl <- exp(lcl + e_dis_infect_active_cl * DIS_INFECT_ACTIVE + etalcl + iov_cl) *
-      (WT / 3.105)^e_wt_cl_q * (DOSE_TECOVIRIMAT_MGKG / 10)^e_dose_tecovirimat_mgkg_cl
-    vc <- exp(lvc + etalvc) * (WT / 3.105)^e_wt_vc_vp *
-      (DOSE_TECOVIRIMAT_MGKG / 10)^e_dose_tecovirimat_mgkg_vc
-    q  <- exp(lq + etalq) * (WT / 3.105)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 3.105)^e_wt_vc_vp
+    ka <- exp(lka + cov_dis_infect_active_ka * DIS_INFECT_ACTIVE + etalka + iov_ka) *
+      (DOSE_TECOVIRIMAT_MGKG / 10)^cov_dose_tecovirimat_mgkg_ka
+    cl <- exp(lcl + cov_dis_infect_active_cl * DIS_INFECT_ACTIVE + etalcl + iov_cl) *
+      (WT / 3.105)^cov_wt_cl_q * (DOSE_TECOVIRIMAT_MGKG / 10)^cov_dose_tecovirimat_mgkg_cl
+    vc <- exp(lvc + etalvc) * (WT / 3.105)^cov_wt_vc_vp *
+      (DOSE_TECOVIRIMAT_MGKG / 10)^cov_dose_tecovirimat_mgkg_vc
+    q  <- exp(lq + etalq) * (WT / 3.105)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 3.105)^cov_wt_vc_vp
 
     tlag <- exp(ltlag)
 

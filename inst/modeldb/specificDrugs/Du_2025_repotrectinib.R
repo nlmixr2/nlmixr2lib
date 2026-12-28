@@ -100,7 +100,7 @@ Du_2025_repotrectinib <- function() {
         "`IF (AGE2.LT.18) CLMAX = TVCLMAX*(AGE2/18)**THETA(25)`, so 18 years",
         "is both the reference age and a hard knee -- the effect is clamped",
         "for every adult rather than extrapolated. The model file encodes the",
-        "clamp as `(min(AGE, 18) / 18)^e_age_cl_time_max`, which is",
+        "clamp as `(min(AGE, 18) / 18)^cov_age_cl_time_max`, which is",
         "algebraically identical to the two-branch IF and avoids an indicator",
         "product. Estimate -0.292 (RSE 9.2%, Table 2 CLMAXAGE), so younger",
         "subjects autoinduce MORE. Du 2025 Results section 3.2 and the",
@@ -131,8 +131,8 @@ Du_2025_repotrectinib <- function() {
         "value transformation is needed. Time-fixed per subject. THREE",
         "distinct roles in this model.",
         "(1) Multiplicative LINEAR-deviation effect on central volume:",
-        "`vc * (1 + e_dis_healthy_vc * DIS_HEALTHY)` with",
-        "e_dis_healthy_vc = -0.854, i.e. healthy volunteers have a central",
+        "`vc * (1 + cov_dis_healthy_vc * DIS_HEALTHY)` with",
+        "cov_dis_healthy_vc = -0.854, i.e. healthy volunteers have a central",
         "volume 14.6% of the patient value (19.8 -> 2.89 L). The form is",
         "linear, NOT the exponential `exp(theta * X)` of Du 2025 Equation (2):",
         "supplement Data S3 writes `IF(HV.EQ.1) V2HV = (1 + THETA(20))` and",
@@ -380,31 +380,31 @@ Du_2025_repotrectinib <- function() {
     lq  <- log(4.98);  label("Intercompartmental clearance (L/h)")                 # Table 2: Q = 4.98 (RSE 6.5%)
 
     # Absorption rate constant: one typical value per prandial level.
-    lkaFasted    <- log(0.0541); label("Absorption rate constant, fasted (1/h)")           # Table 2: KAFASTED = 0.0541 (RSE 3.8%)
-    lkaFed       <- log(0.124);  label("Absorption rate constant, fed (1/h)")              # Table 2: KAFED = 0.124 (RSE 3.8%)
-    lkaModFasted <- log(0.141);  label("Absorption rate constant, modified fasted (1/h)")  # Table 2: KAMODIFIED = 0.141 (RSE 5.8%)
-    lkaUnknown   <- log(0.193);  label("Absorption rate constant, unknown prandial state (1/h)")  # Table 2: KAUnknown = 0.193 (RSE 3.6%)
+    lka_fasted    <- log(0.0541); label("Absorption rate constant, fasted (1/h)")           # Table 2: KAFASTED = 0.0541 (RSE 3.8%)
+    lka_fed       <- log(0.124);  label("Absorption rate constant, fed (1/h)")              # Table 2: KAFED = 0.124 (RSE 3.8%)
+    lka_mod_fasted <- log(0.141);  label("Absorption rate constant, modified fasted (1/h)")  # Table 2: KAMODIFIED = 0.141 (RSE 5.8%)
+    lka_unknown   <- log(0.193);  label("Absorption rate constant, unknown prandial state (1/h)")  # Table 2: KAUnknown = 0.193 (RSE 3.6%)
 
     # Bioavailability: one typical value per prandial level, carried on the
     # LOGIT scale because Data S3 adds the IIV there
     # (LGT_TVF1 = LOG(TVF1/(1-TVF1)); F1 = 1/(1+EXP(-(LGT_TVF1 + ETA(6))))).
     # Table 2 prints the natural-scale values reproduced in each comment.
-    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
-    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
-    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
-    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
+    logitfdepot_fasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
+    logitfdepot_fed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
+    logitfdepot_mod_fasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
+    logitfdepot_unknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
 
     ltlag <- log(0.421); label("Absorption lag time (h)")                          # Table 2: ALAG1 = 0.421 (RSE 1.7%)
 
     # Allometric scaling about a 70 kg reference. ESTIMATED in Stage II
     # (they were FIXED at 0.75 / 1 in the Stage I model, Data S2).
-    e_wt_cl <- 0.477; label("Allometric exponent of body weight on CL and Q (unitless)")    # Table 2: CLQWT = 0.477 (RSE 14.3%)
-    e_wt_vc <- 0.962; label("Allometric exponent of body weight on Vc and Vp (unitless)")   # Table 2: VCVPWT = 0.962 (RSE 5.4%)
+    cov_wt_cl <- 0.477; label("Allometric exponent of body weight on CL and Q (unitless)")    # Table 2: CLQWT = 0.477 (RSE 14.3%)
+    cov_wt_vc <- 0.962; label("Allometric exponent of body weight on Vc and Vp (unitless)")   # Table 2: VCVPWT = 0.962 (RSE 5.4%)
 
     # Cohort effect on central volume. LINEAR deviation (1 + theta), per
     # Data S3 `IF(HV.EQ.1) V2HV = (1 + THETA(20))`; patients are the
     # reference, so healthy volunteers get vc * (1 - 0.854) = 0.146 * vc.
-    e_dis_healthy_vc <- -0.854; label("Linear-deviation effect of healthy-volunteer status on Vc (unitless)")  # Table 2: VCPOP = -0.854 (RSE 2.6%)
+    cov_dis_healthy_vc <- -0.854; label("Linear-deviation effect of healthy-volunteer status on Vc (unitless)")  # Table 2: VCPOP = -0.854 (RSE 2.6%)
 
     # Empirical autoinduction of clearance. The induction is an Emax function
     # of the held pre-dose (trough) concentration MULTIPLIED by a hyperbolic
@@ -422,7 +422,7 @@ Du_2025_repotrectinib <- function() {
     cl_conc_hill <- fixed(1); label("Hill coefficient on trough concentration in the induction term (unitless)")  # Table 2: GAMMA = 1 FIX
     lcl_t50       <- log(47.2);     label("log time since first dose giving half-maximal induction (h)")      # Table 2: TC50 = 47.2 (RSE 22.6%)
 
-    e_age_cl_time_max <- -0.292; label("Power exponent of age (clamped at 18 y) on the maximum induction exponent (unitless)")  # Table 2: CLMAXAGE = -0.292 (RSE 9.2%)
+    cov_age_cl_time_max <- -0.292; label("Power exponent of age (clamped at 18 y) on the maximum induction exponent (unitless)")  # Table 2: CLMAXAGE = -0.292 (RSE 9.2%)
 
     # Between-subject variability. Table 2 reports these as VARIANCES: the
     # column is headed "omega^2" and the values match the $OMEGA diagonal of
@@ -465,23 +465,23 @@ Du_2025_repotrectinib <- function() {
     isFasted    <- (1 - FED) * (1 - FED_MISSING) * FASTED_STRICT
 
     lkaSel <-
-      lkaFasted * isFasted +
-      lkaFed * isFed +
-      lkaModFasted * isModFasted +
-      lkaUnknown * isUnknown
+      lka_fasted * isFasted +
+      lka_fed * isFed +
+      lka_mod_fasted * isModFasted +
+      lka_unknown * isUnknown
 
     logitfdepotSel <-
-      logitfdepotFasted * isFasted +
-      logitfdepotFed * isFed +
-      logitfdepotModFasted * isModFasted +
-      logitfdepotUnknown * isUnknown
+      logitfdepot_fasted * isFasted +
+      logitfdepot_fed * isFed +
+      logitfdepot_mod_fasted * isModFasted +
+      logitfdepot_unknown * isUnknown
 
     # ---------------------------------------------------------------
     # 2. Empirical trough-driven autoinduction of clearance
     #    (Du 2025 Equations (4) and (5)).
     #
     #   CLMAX_i   = cl_time_max                              , age >= 18
-    #             = cl_time_max * (AGE/18)^e_age_cl_time_max , age <  18
+    #             = cl_time_max * (AGE/18)^cov_age_cl_time_max , age <  18
     #   induction = CLMAX_i * CONC^g/(EC50^g + CONC^g) * TIME/(TC50 + TIME)
     #   TVCL      = CL_baseline * exp(induction)
     #
@@ -492,7 +492,7 @@ Du_2025_repotrectinib <- function() {
     cl_ec50      <- exp(lcl_ec50)
     cl_t50       <- exp(lcl_t50)
 
-    clTimeMaxInd <- cl_time_max * (min(AGE, 18) / 18)^e_age_cl_time_max
+    clTimeMaxInd <- cl_time_max * (min(AGE, 18) / 18)^cov_age_cl_time_max
 
     indConc <- ctroughHold^cl_conc_hill /
       (cl_ec50^cl_conc_hill + ctroughHold^cl_conc_hill)
@@ -522,11 +522,11 @@ Du_2025_repotrectinib <- function() {
     # ---------------------------------------------------------------
     etalclSel <- etalclHv * DIS_HEALTHY + etalclPt * (1 - DIS_HEALTHY)
 
-    wtCl <- (WT / 70)^e_wt_cl
-    wtV  <- (WT / 70)^e_wt_vc
+    wtCl <- (WT / 70)^cov_wt_cl
+    wtV  <- (WT / 70)^cov_wt_vc
 
     cl <- exp(lcl + etalclSel + induction) * wtCl
-    vc <- exp(lvc + etalvc) * (1 + e_dis_healthy_vc * DIS_HEALTHY) * wtV
+    vc <- exp(lvc + etalvc) * (1 + cov_dis_healthy_vc * DIS_HEALTHY) * wtV
     vp <- exp(lvp) * wtV
     q  <- exp(lq + etalq) * wtCl
     ka <- exp(lkaSel + etalka)

@@ -79,10 +79,10 @@ the Results section.
 |-------------|---------------|----------------------------------------------------------------------------------------------|
 | `lcl`       | log(2.58)     | Table 3: TV(CL/F) = 2.58 L/h (at WT = 27 kg, no NVP, female or age <= 12 yr)                 |
 | `lvc`       | log(24.6)     | Table 3: TV(V/F) = 24.6 L (at WT = 27 kg)                                                    |
-| `e_wt_cl`   | 0.46          | Table 3: allometric exponent theta_BW on CL/F                                                |
-| `e_wt_vc`   | 0.72          | Table 3: allometric exponent theta_BW on V/F                                                 |
-| `e_nvp_cl`  | log(1.34)     | Table 3 / final submodel: theta_nevirapine = 1.34 multiplier on CL/F                         |
-| `e_sexf_cl` | log(1.39)     | Table 3 / final submodel: theta_SEX = 1.39 multiplier on CL/F when AGE > 12 yr (male only)   |
+| `cov_wt_cl`   | 0.46          | Table 3: allometric exponent theta_BW on CL/F                                                |
+| `cov_wt_vc`   | 0.72          | Table 3: allometric exponent theta_BW on V/F                                                 |
+| `cov_nvp_cl`  | log(1.34)     | Table 3 / final submodel: theta_nevirapine = 1.34 multiplier on CL/F                         |
+| `cov_sexf_cl` | log(1.39)     | Table 3 / final submodel: theta_SEX = 1.39 multiplier on CL/F when AGE > 12 yr (male only)   |
 | `etalcl`    | var = 0.0957  | Table 3: omega^2(CL/F) = 0.0957 (log-scale variance of exponential IIV)                      |
 | `etalvc`    | var = 0.180   | Table 3: omega^2(V/F) = 0.180                                                                |
 | cov         | 0.131         | Table 3: cov(CL,V) = 0.131 (off-diagonal of the eta block)                                   |
@@ -478,8 +478,8 @@ documented so reviewers can reconcile the model with the source.
    `S = 0` for girls. The canonical `SEXF` column inverts this (1 = female,
    0 = male) per the nlmixr2lib `inst/references/covariate-columns.md`
    register. The published `1.39^S` multiplier is preserved as
-   `exp(e_sexf_cl * (1 - SEXF) * (AGE > 12))` inside `model()`, with
-   `e_sexf_cl = log(1.39)`. The effect direction (boys > girls) and the
+   `exp(cov_sexf_cl * (1 - SEXF) * (AGE > 12))` inside `model()`, with
+   `cov_sexf_cl = log(1.39)`. The effect direction (boys > girls) and the
    magnitude (39%) are unchanged.
 6. **CONMED_NVP newly registered.** The `CONMED_NVP` indicator column was
    added with this model to the canonical-covariate register as the nevirapine

@@ -27,7 +27,7 @@ Jonsson_2016_tanezumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) -- NOTE this is the SOURCE PAPER's reference, the inverse of the canonical",
-      notes = "The source paper's reference subject is FEMALE: Equations 3 and 4 both read 'CLGENDER = 1 if female or 1 + theta if male', and the Table 2 footnote states the CL and V1 estimates are for a female. To keep the canonical 1 = female orientation while preserving the verbatim published coefficients, the effects are applied as (1 + e_sexf_cl * (1 - SEXF)) and (1 + e_sexf_vc * (1 - SEXF)) -- the same construction used by Bajaj_2017_nivolumab.R and Wada_2023_sparsentan.R. Men have 14.3% higher CL and 17.5% higher V1 than women (Table 3, rows 'Gender on CL' and 'Gender on V1').",
+      notes = "The source paper's reference subject is FEMALE: Equations 3 and 4 both read 'CLGENDER = 1 if female or 1 + theta if male', and the Table 2 footnote states the CL and V1 estimates are for a female. To keep the canonical 1 = female orientation while preserving the verbatim published coefficients, the effects are applied as (1 + cov_sexf_cl * (1 - SEXF)) and (1 + cov_sexf_vc * (1 - SEXF)) -- the same construction used by Bajaj_2017_nivolumab.R and Wada_2023_sparsentan.R. Men have 14.3% higher CL and 17.5% higher V1 than women (Table 3, rows 'Gender on CL' and 'Gender on V1').",
       source_name = "GENDER"
     ),
     DOSE_HIGH = list(
@@ -35,7 +35,7 @@ Jonsson_2016_tanezumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (the 10 mg arm) -- NOTE this is the SOURCE PAPER's reference, the inverse of the canonical",
-      notes = "Time-fixed per subject: the four phase 3 trials are parallel-group designs in which each patient stayed on one dose level for the whole study. Equation 3 reads 'CLDOSE = 1 if dose = 10 mg or 1 + theta12 if dose = 2.5 or 5 mg', so the source reference cohort is the HIGHEST dose, the inverse of this canonical's reference category. The effect is therefore applied as (1 + e_dose_high_cl * (1 - DOSE_HIGH)) to preserve the verbatim +0.0669 coefficient. Clearance is 6.69% higher in the 2.5 and 5 mg arms than in the 10 mg arm (Table 3, row 'Dose on CL'), and the Discussion is explicit that this step is over and above the concentration-dependent saturable pathway already in the structural model. The 2.5 and 5 mg arms share one level; the paper reports no separate estimate for them.",
+      notes = "Time-fixed per subject: the four phase 3 trials are parallel-group designs in which each patient stayed on one dose level for the whole study. Equation 3 reads 'CLDOSE = 1 if dose = 10 mg or 1 + theta12 if dose = 2.5 or 5 mg', so the source reference cohort is the HIGHEST dose, the inverse of this canonical's reference category. The effect is therefore applied as (1 + cov_dose_high_cl * (1 - DOSE_HIGH)) to preserve the verbatim +0.0669 coefficient. Clearance is 6.69% higher in the 2.5 and 5 mg arms than in the 10 mg arm (Table 3, row 'Dose on CL'), and the Discussion is explicit that this step is over and above the concentration-dependent saturable pathway already in the structural model. The 2.5 and 5 mg arms share one level; the paper reports no separate estimate for them.",
       source_name = "DOSE"
     ),
     MIX_LARGE_PROPRUV = list(
@@ -114,19 +114,19 @@ Jonsson_2016_tanezumab <- function() {
     # ---- Covariate effects ----
     # Body size: separate estimated power exponents on WT/84.7 for CL, V1 and V2
     # (Equations 3, 4 and 5; theta8, theta9 and theta10).
-    e_wt_cl   <- 0.77;    label("Power exponent on CL for WT/84.7 (unitless)")                # Table 2 row 'WT on CL' = 0.77 (95% CI 0.682, 0.858); Table 3: 10% change in WT gives 8% change in CL
-    e_wt_vc   <- 0.554;   label("Power exponent on V1 for WT/84.7 (unitless)")                # Table 2 row 'WT on V1' = 0.554 (95% CI 0.489, 0.62); Table 3: 10% change in WT gives 5% change in V1
-    e_wt_vp   <- 0.302;   label("Power exponent on V2 for WT/84.7 (unitless)")                # Table 2 row 'WT on V2' = 0.302 (95% CI 0.15, 0.454); Table 3: 10% change in WT gives 3% change in V2
+    cov_wt_cl   <- 0.77;    label("Power exponent on CL for WT/84.7 (unitless)")                # Table 2 row 'WT on CL' = 0.77 (95% CI 0.682, 0.858); Table 3: 10% change in WT gives 8% change in CL
+    cov_wt_vc   <- 0.554;   label("Power exponent on V1 for WT/84.7 (unitless)")                # Table 2 row 'WT on V1' = 0.554 (95% CI 0.489, 0.62); Table 3: 10% change in WT gives 5% change in V1
+    cov_wt_vp   <- 0.302;   label("Power exponent on V2 for WT/84.7 (unitless)")                # Table 2 row 'WT on V2' = 0.302 (95% CI 0.15, 0.454); Table 3: 10% change in WT gives 3% change in V2
     # Renal function: power exponent on the 150 mL/min-capped Cockcroft-Gault CLcr,
     # centred at 93.5 mL/min (Equation 3, theta11).
-    e_crcl_cl <- 0.108;   label("Power exponent on CL for capped CRCL/93.5 (unitless)")       # Table 2 row 'CL cr on CL' = 0.108 (95% CI 0.0738, 0.141); Table 3: 10% change in CLcr gives 1% change in CL
+    cov_crcl_cl <- 0.108;   label("Power exponent on CL for capped CRCL/93.5 (unitless)")       # Table 2 row 'CL cr on CL' = 0.108 (95% CI 0.0738, 0.141); Table 3: 10% change in CLcr gives 1% change in CL
     # Categorical effects are printed as fractional differences from the reference
     # category: ParCov = 1 for the common category, 1 + theta otherwise (Equation 1).
     # Both reference categories here are the INVERSE of the canonical column's reference,
     # so each effect is applied against (1 - covariate) in model().
-    e_dose_high_cl <- 0.0669; label("Fractional increase in CL for the 2.5 and 5 mg arms relative to the 10 mg arm (unitless)") # Table 2 row 'Dose on CL' = 0.0669 (95% CI 0.0346, 0.0992); Table 3: CL is 7% higher with 2.5 and 5 mg
-    e_sexf_cl      <- 0.143;  label("Fractional increase in CL for males relative to females (unitless)")                       # Table 2 row 'Gender on CL' = 0.143 (95% CI 0.106, 0.181); Table 3: males have 14% higher CL
-    e_sexf_vc      <- 0.175;  label("Fractional increase in V1 for males relative to females (unitless)")                       # Table 2 row 'Gender on V1' = 0.175 (95% CI 0.143, 0.208); Table 3: males have 18% higher V1
+    cov_dose_high_cl <- 0.0669; label("Fractional increase in CL for the 2.5 and 5 mg arms relative to the 10 mg arm (unitless)") # Table 2 row 'Dose on CL' = 0.0669 (95% CI 0.0346, 0.0992); Table 3: CL is 7% higher with 2.5 and 5 mg
+    cov_sexf_cl      <- 0.143;  label("Fractional increase in CL for males relative to females (unitless)")                       # Table 2 row 'Gender on CL' = 0.143 (95% CI 0.106, 0.181); Table 3: males have 14% higher CL
+    cov_sexf_vc      <- 0.175;  label("Fractional increase in V1 for males relative to females (unitless)")                       # Table 2 row 'Gender on V1' = 0.175 (95% CI 0.143, 0.208); Table 3: males have 18% higher V1
 
     # ---- Inter-individual variability ----
     # Methods, PK analysis paragraph, and the Table 2 footnote both define the reported
@@ -160,16 +160,16 @@ Jonsson_2016_tanezumab <- function() {
     # ---- Individual PK parameters (reference: female, 84.7 kg, CLcr 93.5 mL/min, 10 mg) ----
     # Equation 3: TVCL = theta1 * CL_WT * CL_CLCR * CL_DOSE * CL_GENDER.
     cl   <- exp(lcl + etalcl) *
-            (WT / 84.7)^e_wt_cl *
-            (crclCapped / 93.5)^e_crcl_cl *
-            (1 + e_dose_high_cl * (1 - DOSE_HIGH)) *
-            (1 + e_sexf_cl * (1 - SEXF))
+            (WT / 84.7)^cov_wt_cl *
+            (crclCapped / 93.5)^cov_crcl_cl *
+            (1 + cov_dose_high_cl * (1 - DOSE_HIGH)) *
+            (1 + cov_sexf_cl * (1 - SEXF))
     # Equation 4: TVV1 = theta2 * V1_WT * V1_GENDER.
     vc   <- exp(lvc + etalvc) *
-            (WT / 84.7)^e_wt_vc *
-            (1 + e_sexf_vc * (1 - SEXF))
+            (WT / 84.7)^cov_wt_vc *
+            (1 + cov_sexf_vc * (1 - SEXF))
     # Equation 5: TVV2 = theta4 * V2_WT. Q carries no covariate.
-    vp   <- exp(lvp + etalvp) * (WT / 84.7)^e_wt_vp
+    vp   <- exp(lvp + etalvp) * (WT / 84.7)^cov_wt_vp
     q    <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)

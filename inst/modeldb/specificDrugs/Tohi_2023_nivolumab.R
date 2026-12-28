@@ -100,8 +100,8 @@ Tohi_2023_nivolumab <- function() {
 
     # Covariate effects on CL, power form (cov / median)^theta (Methods
     # continuous-covariate equation and the Results final CL equation).
-    e_alb_cl <- -1.48; label("Power exponent of serum albumin on CL (unitless)") # Table 2: theta for albumin = -1.48 (RSE 33%)
-    e_crcl_cl <- 0.411; label("Power exponent of eGFR on CL (unitless)") # Table 2: theta for eGFR = 0.411 (RSE 23%)
+    cov_alb_cl <- -1.48; label("Power exponent of serum albumin on CL (unitless)") # Table 2: theta for albumin = -1.48 (RSE 33%)
+    cov_crcl_cl <- 0.411; label("Power exponent of eGFR on CL (unitless)") # Table 2: theta for eGFR = 0.411 (RSE 23%)
 
     # Time-varying CL, sigmoid Emax in time since the first dose. All three
     # parameters were taken from Osawa 2019 (source reference 12) and held
@@ -129,8 +129,8 @@ Tohi_2023_nivolumab <- function() {
     cl_t50 <- exp(lcl_t50)
     cl_time <- exp(cl_time_max * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
     cl <- exp(lcl + etalcl) *
-      (alb_gdL / 3.6)^e_alb_cl *
-      (CRCL / 70)^e_crcl_cl *
+      (alb_gdL / 3.6)^cov_alb_cl *
+      (CRCL / 70)^cov_crcl_cl *
       cl_time
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)

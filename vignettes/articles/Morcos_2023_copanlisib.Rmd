@@ -80,14 +80,14 @@ comment naming its source. They are collected here for review.
 | `lvp` (V2) | 508 L | Table 2, `V2` (RSE 2.54%) |
 | `lq2` (Q3) | 7.34 L/h | Table 2, `Q3` (RSE 6.96%) |
 | `lvp2` (V3) | 522 L | Table 2, `V3` (RSE 4.26%) |
-| `e_conmed_rifampicin_cl` | 1.91 | Table 2 `Theta RIFCL`; Results "increased CL by 191%" |
-| `e_conmed_itraconazole_cl` | -0.361 | Table 2 `Theta ITRACL`; Results "decreased CL by 36.1%" |
-| `e_study_chronos3_cl` | -0.184 | Table 2 `Theta 17067CL`; Results "18.4% lower CL" |
-| `e_sexf_cl` | -0.167 | Table 2 `Theta SEXCL`; Results "females had 16.7% lower CL" |
-| `e_hepimp_cl` | -0.192 | Table 2 `Theta NCICL`; Results "19.2% lower CL" |
-| `e_region_japan_cl` | -0.204 | Table 2 `Theta JAPCL`; Results "Japan had 20.4% lower CL" |
-| `e_sexf_vc` | -0.429 | Table 2 `Theta SEXV1`; Results "females had 42.9% lower V1" |
-| `e_conmed_rifampicin_vc` | 1.08 | Table 2 `Theta RIFV1`; Results "rifampin increased V1 by 108%" |
+| `cov_conmed_rifampicin_cl` | 1.91 | Table 2 `Theta RIFCL`; Results "increased CL by 191%" |
+| `cov_conmed_itraconazole_cl` | -0.361 | Table 2 `Theta ITRACL`; Results "decreased CL by 36.1%" |
+| `cov_study_chronos3_cl` | -0.184 | Table 2 `Theta 17067CL`; Results "18.4% lower CL" |
+| `cov_sexf_cl` | -0.167 | Table 2 `Theta SEXCL`; Results "females had 16.7% lower CL" |
+| `cov_hepimp_cl` | -0.192 | Table 2 `Theta NCICL`; Results "19.2% lower CL" |
+| `cov_region_japan_cl` | -0.204 | Table 2 `Theta JAPCL`; Results "Japan had 20.4% lower CL" |
+| `cov_sexf_vc` | -0.429 | Table 2 `Theta SEXV1`; Results "females had 42.9% lower V1" |
+| `cov_conmed_rifampicin_vc` | 1.08 | Table 2 `Theta RIFV1`; Results "rifampin increased V1 by 108%" |
 | `etalcl` variance | 0.124 | Table 2 OMEGA on `CL pop` (CV 36.3%, shrinkage 22.5%) |
 | `etalvc` variance | 0.846 | Table 2 OMEGA on `V1 pop` (CV 115%, shrinkage 27.3%) |
 | `expSd_Cc_early` | sqrt(5.10) = 2.2583 | Table 2 SIGMA, "first 20 min of an infusion" (CV 1280%) |

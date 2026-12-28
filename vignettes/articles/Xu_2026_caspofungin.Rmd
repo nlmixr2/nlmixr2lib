@@ -97,9 +97,9 @@ collected here for review.
 | `lvc` (V1 at BSA 0.79 m^2, no ECMO) | 2.22 L | Table 2, row `V1, L` (RSE 41%; bootstrap 2.10 [0.58-3.38]) |
 | `lq` (Q at BSA 0.79 m^2) | 1.01 L/h | Table 2, row `Q, L/h` (RSE 57%; bootstrap 0.95 [0.25-3.47]) |
 | `lvp` (V2 at BSA 0.79 m^2) | 1.63 L | Table 2, row `V2, L` (RSE 30%; bootstrap 1.89 [1.20-4.29]) |
-| `e_bsa_cl_q` | 0.66 (fixed) | Table 2, row `BSA_CL` = `0.66 FIX`; Table S6 column header `power_CL/Q`; Abstract |
-| `e_bsa_vc_vp` | 1 (fixed) | Table 2, row `BSA_V` = `1 FIX`; Table S6 column header `power_V1/V2`; Abstract |
-| `e_ecmo_status_vc` | 18.2 | Table 2, row `ECMO_V1` (RSE 62%; bootstrap 17.8 [4.00-298.30]). 18.2-**fold** per the Discussion |
+| `cov_bsa_cl_q` | 0.66 (fixed) | Table 2, row `BSA_CL` = `0.66 FIX`; Table S6 column header `power_CL/Q`; Abstract |
+| `cov_bsa_vc_vp` | 1 (fixed) | Table 2, row `BSA_V` = `1 FIX`; Table S6 column header `power_V1/V2`; Abstract |
+| `cov_ecmo_status_vc` | 18.2 | Table 2, row `ECMO_V1` (RSE 62%; bootstrap 17.8 [4.00-298.30]). 18.2-**fold** per the Discussion |
 | Reference BSA | 0.79 m^2 | Results, "scaled to a 0.79 m 2 individual"; confirmed three ways in the Discussion (see below) |
 | `etalcl` variance | 0.507^2 = 0.257049 | Table 2, IIV CL = 50.7% (RSE 24%, SHR 4%) |
 | `etalvc` variance | 0.91^2 = 0.828100 | Table 2, IIV V1 = 91% (RSE 24%, SHR 7%) |
@@ -117,9 +117,9 @@ collected here for review.
 | `lvc` (V1 at WT 70 kg) | 11.8 L | Table S2 (RSE 15%; SIR 12.18 [9.66-15.17]); `$THETA` line 2 |
 | `lq` (Q at WT 70 kg, AST 52.5 U/L) | 0.512 L/h | Table S2 (RSE 23%; SIR 0.55 [0.32-0.81]); `$THETA` line 3 |
 | `lvp` (V2 at WT 70 kg) | 19.2 L | Table S2 (RSE 41%; SIR 19.36 [9.98-28.62]); `$THETA` line 4 |
-| `e_wt_cl_q` | 0.75 (fixed) | Table S2, `The effect of weight on CL` / `on Q` = `0.75 FIX`; `$PK`: `(WT/70)**0.75` |
-| `e_wt_vc_vp` | 1 (fixed) | Table S2, `The effect of weight on V 1` / `on V 2` = `1 FIX`; `$PK`: `(WT/70)**1` |
-| `e_ast_q` | 0.898 | Table S2, `The effect of AST on Q` (RSE 16%; SIR 0.875 [0.655-1.075]); `$PK`: `(AST/52.5)**0.898` |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table S2, `The effect of weight on CL` / `on Q` = `0.75 FIX`; `$PK`: `(WT/70)**0.75` |
+| `cov_wt_vc_vp` | 1 (fixed) | Table S2, `The effect of weight on V 1` / `on V 2` = `1 FIX`; `$PK`: `(WT/70)**1` |
+| `cov_ast_q` | 0.898 | Table S2, `The effect of AST on Q` (RSE 16%; SIR 0.875 [0.655-1.075]); `$PK`: `(AST/52.5)**0.898` |
 | Reference WT / AST | 70 kg / 52.5 U/L | Table S2 footnote equations and `$PK`; 52.5 U/L is the subset median AST (Table S1, and Fig. S3 caption) |
 | `etalcl` variance | 0.415 | Control stream `$OMEGA BLOCK(2)`: `0.415 ; IIV_CL` (Table S2 prints 64.4%) |
 | `etalvc` variance | 0.253 | `$OMEGA BLOCK(2)`: `0.253 ; IIV_V1` (Table S2 prints 50.3%) |

@@ -83,16 +83,16 @@ collects them in one place for review.
 | `lvc` -> V2/F                | 197 L         | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
 | `lq` -> Q/F                  | 55.0 L/h      | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
 | `lvp` -> V3/F                | 297 L         | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
-| `e_ffm_cl_q` (FFM exp on CL/Q) | 0.75 fixed  | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
-| `e_ffm_vc_vp` (FFM exp on V2/V3) | 1.00 fixed | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
-| `e_hct_cl` (HCT exp on CL/F) | -0.84         | Kirubakaran 2022 Table 3 final-model HCT effect on CL/F       |
+| `cov_ffm_cl_q` (FFM exp on CL/Q) | 0.75 fixed  | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
+| `cov_ffm_vc_vp` (FFM exp on V2/V3) | 1.00 fixed | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
+| `cov_hct_cl` (HCT exp on CL/F) | -0.84         | Kirubakaran 2022 Table 3 final-model HCT effect on CL/F       |
 | FFM reference                | 57 kg         | Kirubakaran 2022 Section 3.3.3 (Sikma 2017 cohort median, retained for parameter coherence) |
 | HCT reference                | 0.34          | Kirubakaran 2022 Section 3.3.3 final-model equations          |
 | F (bioavailability)          | 1.0 fixed     | Kirubakaran 2022 Methods 2.5.1 ("oral bioavailability fixed to one") |
 | `etalcl` (BSV without azole) | 61.0% CV      | Kirubakaran 2022 Table 3 final-model BSV CL/F (without azole) |
 | `etalcl_azole` (BSV with azole) | 89.5% CV   | Kirubakaran 2022 Table 3 final-model BSV CL/F (with azole)    |
 | BOV (all parameters)         | 0 fixed       | Kirubakaran 2022 Methods 2.5.1 / Table 3 final-model column   |
-| `propSd` (proportional RUV)  | 0.41          | Kirubakaran 2022 Table 3 final-model proportional RUV (LTBS)  |
+| `expSd` (log-scale RUV)  | 0.41          | Kirubakaran 2022 Table 3 final-model proportional RUV (LTBS)  |
 | ODE: 2-cmt + first-order absorption | n/a    | Kirubakaran 2022 Section 2.5.1 / 3.3.3                        |
 | AZOLE 1-week post-cessation lag | n/a        | Kirubakaran 2022 Section 3.3.3 ("a 'lag time' of 1 week was added ... post discontinuation of the azole antifungal to allow for the tacrolimus apparent clearance to stabilize") |
 
@@ -369,13 +369,11 @@ ug/L per mg). No tuning was performed.
   to accommodate the long elimination half-life of itraconazole. Users
   building input data for this model should preserve the same
   forward-fill rule on the AZOLE indicator.
-- **LTBS proportional residual error.** Kirubakaran 2022 reports a
+- **LTBS residual error.** Kirubakaran 2022 reports a
   log-transform-both-sides proportional RUV of 41% (Methods 2.5.1
-  "log transformation both sides proportional"; Table 3 column 3). Per
-  the nlmixr2lib convention, NONMEM
-  `Y = LOG(F) + EPS(1)` maps to `Cc ~ prop(propSd)` with
-  `propSd` numerically equal to the reported CV, hence
-  `propSd = 0.41`.
+  "log transformation both sides proportional"; Table 3 column 3). One
+  residual term on log-transformed data is `Cc ~ lnorm(expSd)`, with
+  `expSd` numerically equal to the reported CV, hence `expSd = 0.41`.
 - **Bioavailability fixed.** F = 1 was fixed by the source paper
   (Methods 2.5.1) because almost all observed concentrations were
   pre-dose troughs (Section 3.2), which cannot identify F separately

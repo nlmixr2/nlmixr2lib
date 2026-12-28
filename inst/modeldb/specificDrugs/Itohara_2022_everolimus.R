@@ -186,13 +186,13 @@ Itohara_2022_everolimus <- function() {
     lcl <- log(6.89); label("Apparent oral clearance CL/F for a 57-kg male, TDD 1 mg/day, eGFR 55.2, no fluconazole (L/h)") # Table 2 theta1 = 6.89 L/h (RSE 4.63%)
     lvc <- log(312); label("Apparent volume of distribution Vd/F for a 57-kg patient (L)") # Table 2 theta6 = 312 L (RSE 9.65%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/57) on CL/F (unitless)") # Table 2 equation; Methods: fixed at 0.75 from literature ref. 14
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/57) on Vd/F (unitless)") # Table 2 equation; Methods: fixed at 1 from literature ref. 14
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/57) on CL/F (unitless)") # Table 2 equation; Methods: fixed at 0.75 from literature ref. 14
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/57) on Vd/F (unitless)") # Table 2 equation; Methods: fixed at 1 from literature ref. 14
 
-    e_dose_everolimus_cl <- 0.310; label("Power exponent of (DOSE_EVEROLIMUS_MGD / 1.0 mg/day) on CL/F (unitless)") # Table 2 theta2 (TDM effect) = 0.310 (RSE 15.6%)
-    e_conmed_fluconazole_cl <- 0.823; label("Multiplicative factor on CL/F with concomitant fluconazole (unitless)") # Table 2 theta3 = 0.823 (RSE 5.13%)
-    e_crcl_cl <- 0.258; label("Power exponent of (CRCL / 55.2) on CL/F (unitless)") # Table 2 theta4 = 0.258 (RSE 24.7%)
-    e_sexf_cl <- 1.23; label("Multiplicative factor on CL/F for female sex (unitless)") # Table 2 theta5 = 1.23 (RSE 6.24%)
+    cov_dose_everolimus_cl <- 0.310; label("Power exponent of (DOSE_EVEROLIMUS_MGD / 1.0 mg/day) on CL/F (unitless)") # Table 2 theta2 (TDM effect) = 0.310 (RSE 15.6%)
+    cov_conmed_fluconazole_cl <- 0.823; label("Multiplicative factor on CL/F with concomitant fluconazole (unitless)") # Table 2 theta3 = 0.823 (RSE 5.13%)
+    cov_crcl_cl <- 0.258; label("Power exponent of (CRCL / 55.2) on CL/F (unitless)") # Table 2 theta4 = 0.258 (RSE 24.7%)
+    cov_sexf_cl <- 1.23; label("Multiplicative factor on CL/F for female sex (unitless)") # Table 2 theta5 = 1.23 (RSE 6.24%)
 
     # IIV on CL/F only; IIV on Vd/F was dropped for 49% shrinkage (Results).
     etalcl ~ log(1 + 0.271^2)  # Table 2 'IIV for CL' 27.1 CV%
@@ -204,12 +204,12 @@ Itohara_2022_everolimus <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT / 57)^e_wt_cl *
-      (DOSE_EVEROLIMUS_MGD / 1.0)^e_dose_everolimus_cl *
-      e_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
-      (CRCL / 55.2)^e_crcl_cl *
-      e_sexf_cl^SEXF
-    vc <- exp(lvc) * (WT / 57)^e_wt_vc
+      (WT / 57)^cov_wt_cl *
+      (DOSE_EVEROLIMUS_MGD / 1.0)^cov_dose_everolimus_cl *
+      cov_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
+      (CRCL / 55.2)^cov_crcl_cl *
+      cov_sexf_cl^SEXF
+    vc <- exp(lvc) * (WT / 57)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

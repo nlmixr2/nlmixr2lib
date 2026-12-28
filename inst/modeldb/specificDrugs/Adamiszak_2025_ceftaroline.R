@@ -199,31 +199,31 @@ Adamiszak_2025_ceftaroline <- function() {
     # from the PDF layout; the article's HTML table is mis-rendered).
     lcl <- log(11.23)
     label("Clearance from the central compartment at CrCL 159 mL/min/1.73 m^2, Cl (L/h)") # Table 2 'Cl (L/h)' 11.23 (RSE 5.7%)
-    e_crcl_cl <- 0.68
+    cov_crcl_cl <- 0.68
     label("Power exponent of CrCL/159 on clearance (unitless)") # Table 2 'ClCr on Cl' 0.68 (RSE 16.1%)
 
     lvc <- log(20.04)
     label("Central (pre-filter) volume without CRRT, VCentral (L)") # Table 2 'VCentral (L)' 20.04 (RSE 4.1%)
-    e_cvvhd_vc <- 0.47
+    cov_cvvhd_vc <- 0.47
     label("Log-scale CVVHD effect on the central volume (unitless)") # Table 2 'CVVHD on VCentral' 0.47 (RSE 18.2%)
-    e_cvvhdf_vc <- -0.42
+    cov_cvvhdf_vc <- -0.42
     label("Log-scale CVVHDF effect on the central volume (unitless)") # Table 2 'CVVHDF on VCentral' -0.42 (RSE 21.3%)
 
     lq <- log(8.80)
     label("Intercompartmental clearance without CRRT, Q (L/h)") # Table 2 'Q (L/h)' 8.80 (RSE 20.7%)
-    e_crrt_q <- 0.99
+    cov_crrt_q <- 0.99
     label("Log-scale any-CRRT effect on Q (unitless)") # Table 2 'CRRT on Q' 0.99 (RSE 26.6%)
 
     lvp <- log(16.85)
     label("Peripheral volume without CRRT, VPeripheral (L)") # Table 2 'VPeripheral (L)' 16.85 (RSE 10.5%)
-    e_crrt_vp <- 0.99
+    cov_crrt_vp <- 0.99
     label("Log-scale any-CRRT effect on the peripheral volume (unitless)") # Table 2 'CRRT on VPeripheral' 0.99 (RSE 30.5%)
 
-    lvfilter <- log(2.69)
+    lv_filter <- log(2.69)
     label("CRRT filter (blood-side) compartment volume, VCRRT (L)") # Table 2 'VCRRT (L)' 2.69 (RSE 42.3%)
-    lvpostfilter <- log(1.15)
+    lv_postfilter <- log(1.15)
     label("CRRT post-filter compartment volume, VPost-filter (L)") # Table 2 'VPost-filter (L)' 1.15 (RSE 3.5%)
-    lvdialysate <- log(0.60)
+    lv_dialysate <- log(0.60)
     label("CRRT effluent compartment volume, VEffluent (L)") # Table 2 'VEffluent (L)' 0.60 (RSE 6.1%)
 
     # Random effects -- Table 2 reports each as %CV; converted to log-normal
@@ -256,13 +256,13 @@ Adamiszak_2025_ceftaroline <- function() {
 
     # Individual parameters (Methods 4.2: continuous covariates as
     # (COV / median)^theta, categorical as exp(theta)).
-    cl <- exp(lcl + iov_cl) * (CRCL / 159)^e_crcl_cl
-    vc <- exp(lvc + e_cvvhd_vc * RRT_CVVHD_STATUS + e_cvvhdf_vc * RRT_CVVHDF_STATUS + etalvc)
-    q <- exp(lq + e_crrt_q * crrt + etalq)
-    vp <- exp(lvp + e_crrt_vp * crrt + etalvp)
-    vfilter <- exp(lvfilter)
-    vpostfilter <- exp(lvpostfilter)
-    vdialysate <- exp(lvdialysate)
+    cl <- exp(lcl + iov_cl) * (CRCL / 159)^cov_crcl_cl
+    vc <- exp(lvc + cov_cvvhd_vc * RRT_CVVHD_STATUS + cov_cvvhdf_vc * RRT_CVVHDF_STATUS + etalvc)
+    q <- exp(lq + cov_crrt_q * crrt + etalq)
+    vp <- exp(lvp + cov_crrt_vp * crrt + etalvp)
+    v_filter <- exp(lv_filter)
+    v_postfilter <- exp(lv_postfilter)
+    v_dialysate <- exp(lv_dialysate)
 
     # Circuit flows in L/h: BFR is charted in mL/min, the effluent flow in mL/h.
     qb <- BFR * 60 / 1000
@@ -274,10 +274,10 @@ Adamiszak_2025_ceftaroline <- function() {
     k12 <- q / vc
     k21 <- q / vp
     k_central_filter <- qb / vc # mlxtran k13
-    k_postfilter_central <- qb / vpostfilter # mlxtran k41
-    k_filter_postfilter <- qb / vfilter # mlxtran k34
-    k_filter_dialysate <- qeff / vfilter # mlxtran k35
-    k_dialysate_out <- qeff / vdialysate # mlxtran kelcrrt
+    k_postfilter_central <- qb / v_postfilter # mlxtran k41
+    k_filter_postfilter <- qb / v_filter # mlxtran k34
+    k_filter_dialysate <- qeff / v_filter # mlxtran k35
+    k_dialysate_out <- qeff / v_dialysate # mlxtran kelcrrt
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 +
       RRT_CRRT_ACTIVE * (-k_central_filter * central + k_postfilter_central * circuit_postfilter)
@@ -290,8 +290,8 @@ Adamiszak_2025_ceftaroline <- function() {
       (k_filter_dialysate * circuit_plasma - k_dialysate_out * circuit_dialysate)
 
     Cc <- central / vc
-    Cpostfilter <- circuit_postfilter / vpostfilter
-    Ceffluent <- circuit_dialysate / vdialysate
+    Cpostfilter <- circuit_postfilter / v_postfilter
+    Ceffluent <- circuit_dialysate / v_dialysate
 
     Cc ~ prop(propSd)
     Cpostfilter ~ prop(propSd_Cpostfilter)

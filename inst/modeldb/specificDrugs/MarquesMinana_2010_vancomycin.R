@@ -132,8 +132,8 @@ MarquesMinana_2010_vancomycin <- function() {
     lvc <- log(0.572);   label("Log V_d per kg (L/kg)")                      # Marques-Minana 2010 Table 3: theta3 = 0.572  (95% CI 0.505, 0.639)
 
     # ===== Covariate effects (Marques-Minana 2010 Table 3 final model) =====
-    e_amx_cl <- 0.650;   label("Multiplicative increase in CL with amoxicillin-clavulanic acid (unitless)") # Table 3: theta2 = 0.650 (95% CI 0.391, 0.909)
-    e_spi_vc <- 0.344;   label("Fractional decrease in V_d with spironolactone (unitless)")                 # Table 3: theta4 = 0.344 (95% CI 0.242, 0.446)
+    cov_amx_cl <- 0.650;   label("Multiplicative increase in CL with amoxicillin-clavulanic acid (unitless)") # Table 3: theta2 = 0.650 (95% CI 0.391, 0.909)
+    cov_spi_vc <- 0.344;   label("Fractional decrease in V_d with spironolactone (unitless)")                 # Table 3: theta4 = 0.344 (95% CI 0.242, 0.446)
 
     # ===== Inter-individual variability (Marques-Minana 2010 Table 3 final model) =====
     # The paper explicitly selected an additive interindividual error model in
@@ -177,8 +177,8 @@ MarquesMinana_2010_vancomycin <- function() {
     # but the etas are added linearly OUTSIDE the exp() to preserve the
     # paper's additive form -- not the more common multiplicative form
     # exp(lcl + etalcl) that maps log-scale etas back to lognormal IIV.
-    cl <- exp(lcl) * pma_wk * WT * (1 + e_amx_cl * CONMED_AMOXCLAV) + etalcl
-    vc <- exp(lvc) * WT             * (1 - e_spi_vc * CONMED_SPIRON) + etalvc
+    cl <- exp(lcl) * pma_wk * WT * (1 + cov_amx_cl * CONMED_AMOXCLAV) + etalcl
+    vc <- exp(lvc) * WT             * (1 - cov_spi_vc * CONMED_SPIRON) + etalvc
 
     # ----- Micro-constant -----
     kel <- cl / vc

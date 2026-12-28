@@ -65,8 +65,8 @@ pointing at its origin. They are collected here for review.
 | `lvc` = log(82.5) | 82.5 L | Table 3 `TVVC` (RSE 23%; bootstrap 79.9, 95% CI 54.5-115.9); Eq. 9 |
 | `lq` = log(0.178) | 0.178 L/h | Table 3 `TVQ` (RSE 31%; bootstrap 0.171, 95% CI 0.106-0.285); Eq. 10 |
 | `lvp` = log(5.72) | 5.72 L | Table 3 `TVVP` (RSE 35%; bootstrap 5.42, 95% CI 3.1-10.5); Eq. 11 |
-| `e_creat_cl` | -0.192 | Table 3 `theta SCr` (RSE 31%; bootstrap -0.201, 95% CI -0.32 to -0.08); Eq. 8 `CL = 14.8 x (SCr/0.58)^-0.192` |
-| `e_bsa_vc` | 0.301 | Table 3 `theta BSA` (RSE 36%; bootstrap 0.298, 95% CI 0.025-0.481); Eq. 9 `Vc = 82.5 x (BSA/1.45)^0.301` |
+| `cov_creat_cl` | -0.192 | Table 3 `theta SCr` (RSE 31%; bootstrap -0.201, 95% CI -0.32 to -0.08); Eq. 8 `CL = 14.8 x (SCr/0.58)^-0.192` |
+| `cov_bsa_vc` | 0.301 | Table 3 `theta BSA` (RSE 36%; bootstrap 0.298, 95% CI 0.025-0.481); Eq. 9 `Vc = 82.5 x (BSA/1.45)^0.301` |
 | SCr reference 0.58 mg/dL | 0.58 | Table 2 cohort median SCr; Methods 2.3 ("normalized by their respective medians") |
 | BSA reference 1.45 m^2 | 1.45 | Table 2 cohort median BSA (Haycock); Methods 2.3 |
 | `etalcl` variance | 0.0391 | Eq. 8 exponential term `e^(0.0391 + 0.0228)`; Table 3 omega BSV CL = 19.8% (RSE 16%) |

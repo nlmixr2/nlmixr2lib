@@ -115,7 +115,7 @@ Goel_2016_Sonidegib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted at dosing). In Goel 2016 the healthy-volunteer fasted-arm effect on F is derived from DIS_HEALTHY = 1 AND FED = 0 (overnight fast in studies A1102 / A2114); patient records typically have FED = 1 (2 h post light meal); the high-fat-meal arm uses FED = 1 AND FED_HIGHFAT = 1.",
-      notes = "Per-dose-record indicator. The Goel 2016 e_healthy_fast_f effect on F is applied via (DIS_HEALTHY * (1 - FED)) rather than the retired composite HV_FAST column; HV_FAST was removed from the canonical register on 2026-05-11.",
+      notes = "Per-dose-record indicator. The Goel 2016 cov_healthy_fast_f effect on F is applied via (DIS_HEALTHY * (1 - FED)) rather than the retired composite HV_FAST column; HV_FAST was removed from the canonical register on 2026-05-11.",
       source_name = "Fed / HV.Fasting"
     ),
     DOSE = list(
@@ -168,35 +168,35 @@ Goel_2016_Sonidegib <- function() {
     ltlag <- log(0.474); label("Absorption lag time (h)")                                              # Goel 2016 Table 2 full-model theta19
 
     # Covariate effects on CL/F (Goel 2016 Table 2 full model thetas 2-10)
-    e_age_cl       <- -0.375; label("Power exponent of AGE on CL/F; reference 58 y (unitless)")              # Goel 2016 Table 2 theta2
-    e_wt_cl        <- -0.093; label("Power exponent of WT on CL/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta3
-    e_sexf_cl      <-  0.846; label("Multiplicative female-vs-male CL/F ratio (applied as ratio^SEXF) (unitless)")      # Goel 2016 Table 2 theta4
-    e_crcl_cl      <- -0.043; label("Power exponent of CRCL on CL/F; reference 93.3 mL/min (unitless)")      # Goel 2016 Table 2 theta5
-    e_alb_cl       <- -1.44;  label("Power exponent of ALB on CL/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta6
-    e_alt_cl       <-  0.120; label("Power exponent of ULN-normalized ALT on CL/F; reference 0.42 (unitless)") # Goel 2016 Table 2 theta7
-    e_tbili_cl     <-  0.064; label("Power exponent of ULN-normalized TBILI on CL/F; reference 0.38 (unitless)") # Goel 2016 Table 2 theta8
-    e_race_japanese_cl <- 0.905; label("Multiplicative Japanese-vs-Western CL/F ratio (applied as ratio^RACE_JAPANESE) (unitless)") # Goel 2016 Table 2 theta9
-    e_healthy_cl    <-  2.96;  label("Multiplicative HV-vs-patient CL/F ratio (applied as ratio^DIS_HEALTHY) (unitless)")     # Goel 2016 Table 2 theta10
+    cov_age_cl       <- -0.375; label("Power exponent of AGE on CL/F; reference 58 y (unitless)")              # Goel 2016 Table 2 theta2
+    cov_wt_cl        <- -0.093; label("Power exponent of WT on CL/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta3
+    cov_sexf_cl      <-  0.846; label("Multiplicative female-vs-male CL/F ratio (applied as ratio^SEXF) (unitless)")      # Goel 2016 Table 2 theta4
+    cov_crcl_cl      <- -0.043; label("Power exponent of CRCL on CL/F; reference 93.3 mL/min (unitless)")      # Goel 2016 Table 2 theta5
+    cov_alb_cl       <- -1.44;  label("Power exponent of ALB on CL/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta6
+    cov_alt_cl       <-  0.120; label("Power exponent of ULN-normalized ALT on CL/F; reference 0.42 (unitless)") # Goel 2016 Table 2 theta7
+    cov_tbili_cl     <-  0.064; label("Power exponent of ULN-normalized TBILI on CL/F; reference 0.38 (unitless)") # Goel 2016 Table 2 theta8
+    cov_race_japanese_cl <- 0.905; label("Multiplicative Japanese-vs-Western CL/F ratio (applied as ratio^RACE_JAPANESE) (unitless)") # Goel 2016 Table 2 theta9
+    cov_healthy_cl    <-  2.96;  label("Multiplicative HV-vs-patient CL/F ratio (applied as ratio^DIS_HEALTHY) (unitless)")     # Goel 2016 Table 2 theta10
 
     # Covariate effects on Vc/F (Goel 2016 Table 2 full model thetas 12-13)
-    e_wt_vc        <-  0.731; label("Power exponent of WT on Vc/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta12
-    e_alb_vc       <- -2.33;  label("Power exponent of ALB on Vc/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta13
+    cov_wt_vc        <-  0.731; label("Power exponent of WT on Vc/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta12
+    cov_alb_vc       <- -2.33;  label("Power exponent of ALB on Vc/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta13
 
     # Covariate effects on Vp/F (Goel 2016 Table 2 full model theta16; the WT effect on Vp/F
     # is fixed equal to the WT effect on Vc/F per the paper, so no separate parameter)
-    e_alb_vp       <- -0.087; label("Power exponent of ALB on Vp/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta16
+    cov_alb_vp       <- -0.087; label("Power exponent of ALB on Vp/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta16
 
     # Covariate effects on Ka (Goel 2016 Table 2 full model theta18)
-    e_fed_highfat_ka <-  1.01;  label("Multiplicative high-fat-meal Ka ratio (applied as ratio^FED_HIGHFAT) (unitless)")    # Goel 2016 Table 2 theta18
+    cov_fed_highfat_ka <-  1.01;  label("Multiplicative high-fat-meal Ka ratio (applied as ratio^FED_HIGHFAT) (unitless)")    # Goel 2016 Table 2 theta18
 
     # Covariate effects on F (Goel 2016 Table 2 full model thetas 20-25; the structural F is
     # fixed at 1 at the reference covariate set, with covariate-driven multiplicative shifts)
-    e_conmed_h2ra_f         <-  0.996; label("Multiplicative significant-CONMED_H2RA F ratio (applied as ratio^CONMED_H2RA) (unitless)")            # Goel 2016 Table 2 theta20
-    e_conmed_ppi_f          <-  0.696; label("Multiplicative significant-CONMED_PPI F ratio (applied as ratio^CONMED_PPI) (unitless)")              # Goel 2016 Table 2 theta21
-    e_healthy_fast_f      <-  0.855; label("Multiplicative healthy-fasted F ratio; applied as ratio^(DIS_HEALTHY * (1 - FED)) (unitless)")  # Goel 2016 Table 2 theta22
-    e_fed_highfat_f    <-  5.74;  label("Multiplicative high-fat-meal F ratio (applied as ratio^FED_HIGHFAT) (unitless)")          # Goel 2016 Table 2 theta23
-    e_dose_f         <- -0.342; label("Power exponent of DOSE on F; reference 100 mg (unitless)")                   # Goel 2016 Table 2 theta24
-    e_multi_dose_pt_f <- 1.16;  label("Multiplicative multi-dose-phase F ratio (applied as ratio^MULTI_DOSE_PT) (unitless)")   # Goel 2016 Table 2 theta25
+    cov_conmed_h2ra_f         <-  0.996; label("Multiplicative significant-CONMED_H2RA F ratio (applied as ratio^CONMED_H2RA) (unitless)")            # Goel 2016 Table 2 theta20
+    cov_conmed_ppi_f          <-  0.696; label("Multiplicative significant-CONMED_PPI F ratio (applied as ratio^CONMED_PPI) (unitless)")              # Goel 2016 Table 2 theta21
+    cov_healthy_fast_f      <-  0.855; label("Multiplicative healthy-fasted F ratio; applied as ratio^(DIS_HEALTHY * (1 - FED)) (unitless)")  # Goel 2016 Table 2 theta22
+    cov_fed_highfat_f    <-  5.74;  label("Multiplicative high-fat-meal F ratio (applied as ratio^FED_HIGHFAT) (unitless)")          # Goel 2016 Table 2 theta23
+    cov_dose_f         <- -0.342; label("Power exponent of DOSE on F; reference 100 mg (unitless)")                   # Goel 2016 Table 2 theta24
+    cov_multi_dose_pt_f <- 1.16;  label("Multiplicative multi-dose-phase F ratio (applied as ratio^MULTI_DOSE_PT) (unitless)")   # Goel 2016 Table 2 theta25
 
     # Inter-individual variability. Goel 2016 Table 2 reports IIV as %CV; the stored
     # log-normal variance follows omega^2 = log(CV^2 + 1).
@@ -220,31 +220,31 @@ Goel_2016_Sonidegib <- function() {
     # theta^cov_di). The reference covariate values appear inside this block as numeric
     # constants matching the ini() reference set.
     ka <- exp(lka + etalka) *
-      e_fed_highfat_ka^FED_HIGHFAT
+      cov_fed_highfat_ka^FED_HIGHFAT
     cl <- exp(lcl + etalcl) *
-      (AGE / 58)^e_age_cl *
-      (WT / 73)^e_wt_cl *
-      e_sexf_cl^SEXF *
-      (CRCL / 93.3)^e_crcl_cl *
-      (ALB / 43)^e_alb_cl *
-      (ALT / 0.42)^e_alt_cl *
-      (TBILI / 0.38)^e_tbili_cl *
-      e_race_japanese_cl^RACE_JAPANESE *
-      e_healthy_cl^DIS_HEALTHY
+      (AGE / 58)^cov_age_cl *
+      (WT / 73)^cov_wt_cl *
+      cov_sexf_cl^SEXF *
+      (CRCL / 93.3)^cov_crcl_cl *
+      (ALB / 43)^cov_alb_cl *
+      (ALT / 0.42)^cov_alt_cl *
+      (TBILI / 0.38)^cov_tbili_cl *
+      cov_race_japanese_cl^RACE_JAPANESE *
+      cov_healthy_cl^DIS_HEALTHY
     vc <- exp(lvc + etalvc) *
-      (WT / 73)^e_wt_vc *
-      (ALB / 43)^e_alb_vc
+      (WT / 73)^cov_wt_vc *
+      (ALB / 43)^cov_alb_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp) *
-      (WT / 73)^e_wt_vc *
-      (ALB / 43)^e_alb_vp
+      (WT / 73)^cov_wt_vc *
+      (ALB / 43)^cov_alb_vp
     tlag_depot <- exp(ltlag)
-    fdepot <- e_conmed_h2ra_f^CONMED_H2RA *
-      e_conmed_ppi_f^CONMED_PPI *
-      e_healthy_fast_f^(DIS_HEALTHY * (1 - FED)) *
-      e_fed_highfat_f^FED_HIGHFAT *
-      (DOSE / 100)^e_dose_f *
-      e_multi_dose_pt_f^MULTI_DOSE_PT
+    fdepot <- cov_conmed_h2ra_f^CONMED_H2RA *
+      cov_conmed_ppi_f^CONMED_PPI *
+      cov_healthy_fast_f^(DIS_HEALTHY * (1 - FED)) *
+      cov_fed_highfat_f^FED_HIGHFAT *
+      (DOSE / 100)^cov_dose_f *
+      cov_multi_dose_pt_f^MULTI_DOSE_PT
 
     # Micro-constants for the explicit two-compartment ODE system.
     kel <- cl / vc

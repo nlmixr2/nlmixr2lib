@@ -65,9 +65,9 @@ those transformed values unchanged.
 | `lvc_metab` | 4.36 (V_M/F = 78.3 L) | Table 4, VM/F (log) |
 | `probitfm_dose300` | 0.375 (fm = 0.646) | Table 4, FRAC300 mg (probit) |
 | `probitfm_dose450` | 0.363 (fm = 0.642) | Table 4, FRAC450 mg (probit) |
-| `e_wt_cl` | 0.679 | Table 4, Effect of weight |
-| `e_sexf_vc` | 2.95 | Table 4, Effect of sex |
-| `e_dis_ra_fdepot` | 0.216 | Table 4, Relative increase in bioavailability in RA patients |
+| `cov_wt_cl` | 0.679 | Table 4, Effect of weight |
+| `cov_sexf_vc` | 2.95 | Table 4, Effect of sex |
+| `cov_dis_ra_fdepot` | 0.216 | Table 4, Relative increase in bioavailability in RA patients |
 | `etalcl`, `etalvc`, `etalcl_metab`, `etalvc_metab` | 0.102, 2.55, 0.0444, 0.0418 | Table 4, BSV variance column |
 | `propSd`, `propSd_metab` | sqrt(0.337), sqrt(0.0726) | Table 4, sigma2 P,prop and M,prop |
 | `rbase`, `etarbase` | 22.3 %, 117 %^2 (normal) | Table 5, pSTAT1BL |

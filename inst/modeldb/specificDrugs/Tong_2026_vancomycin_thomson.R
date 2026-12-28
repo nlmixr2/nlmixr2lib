@@ -122,7 +122,7 @@ Tong_2026_vancomycin_thomson <- function() {
     # function of creatinine clearance centred at 66 mL/min:
     #   TVCL = THETA(1) * (1 + THETA(3) * (CRCLcapped - 66))
     # so the coefficient is a fractional change in CL per mL/min of CrCL.
-    e_crcl_cl <- fixed(0.0154); label("Fractional change in CL per mL/min of CRCL above 66 mL/min (1/(mL/min))")
+    cov_crcl_cl <- fixed(0.0154); label("Fractional change in CL per mL/min of CRCL above 66 mL/min (1/(mL/min))")
     # $THETA(3) 0.0154 FIX (TH_CRCL); Table S1 slope in "(1 + 0.0154 * (CRCLi-66))"
     crcl_ref  <- fixed(66);     label("Centring value for the linear CRCL effect on CL (mL/min)")
     # Hardcoded 66 in TVCL = THETA(1) * (1 + TH_CRCL * (CRCLcapped - 66))
@@ -174,7 +174,7 @@ Tong_2026_vancomycin_thomson <- function() {
 
     # 2. Individual PK parameters. Note the linear (not power) CRCL effect and
     #    that both volumes are per-kg coefficients multiplied by WT directly.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (crcl_capped - crcl_ref))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (crcl_capped - crcl_ref))
     vc <- exp(lvc + etalvc) * WT
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp) * WT

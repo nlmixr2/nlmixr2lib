@@ -109,8 +109,8 @@ CTCAE v4.03; their incidences are in Table 3.
 
 # Source trace
 
-Every logistic model is `logit(p) = logit_ref + e_auc_logit * AUC`, and every
-Cox model is `hr = exp(e_auc_haz * AUC)`, with the exposure entering linearly
+Every logistic model is `logit(p) = logit_ref + cov_auc_logit * AUC`, and every
+Cox model is `hr = exp(cov_auc_haz * AUC)`, with the exposure entering linearly
 and uncentred. The table below reads the coefficients back out of the
 packaged models.
 
@@ -140,7 +140,7 @@ trace <- er_models |>
   dplyr::mutate(
     is_cox = grepl("_pfs", model),
     intercept = if (is_cox) NA_real_ else coef_of(model, "logit_ref"),
-    slope = if (is_cox) coef_of(model, "e_auc_haz") else coef_of(model, "e_auc_logit"),
+    slope = if (is_cox) coef_of(model, "cov_auc_haz") else coef_of(model, "cov_auc_logit"),
     ratio = exp(slope),
     slope_source = if (is.na(printed_ratio)) {
       paste(figure, "fitted curve (vector paths)")
@@ -458,7 +458,7 @@ which the model gives 0.83.
 
 ```{r iorr-check}
 p_iorr <- er_eval(mods$Gupta_2022_brigatinib_iorr, "prob_icorr", "AUC_BRIG_SCAN", c(10.1, 44.6))
-b_iorr <- coef_of("Gupta_2022_brigatinib_iorr", "e_auc_logit")
+b_iorr <- coef_of("Gupta_2022_brigatinib_iorr", "cov_auc_logit")
 a_iorr <- coef_of("Gupta_2022_brigatinib_iorr", "logit_ref")
 auc_at_083 <- (qlogis(0.83) - a_iorr) / b_iorr
 tibble::tibble(

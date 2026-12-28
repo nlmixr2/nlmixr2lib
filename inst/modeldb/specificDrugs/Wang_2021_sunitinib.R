@@ -129,9 +129,9 @@ Wang_2021_sunitinib <- function() {
 
     # BSA power exponents -- Results 3.2 printed final equations (Table 3
     # rounds the CL/F exponent to 0.73).
-    e_bsa_cl <- 0.733
+    cov_bsa_cl <- 0.733
     label("Power exponent of BSA/1.44 on CL/F (unitless)") # Results 3.2 CL/F = 24 l/h * (BSA/1.44)^0.733; Table 3 theta9 0.73 (RSE 25.6%)
-    e_bsa_vc <- 1.46
+    cov_bsa_vc <- 1.46
     label("Power exponent of BSA/1.44 on Vc/F (unitless)") # Results 3.2 Vc/F = 1030 l * (BSA/1.44)^1.46; Table 3 theta8 1.46 (RSE 19.9%)
 
     # IIV -- Table 3 omega rows reported as %; variances via
@@ -149,8 +149,8 @@ Wang_2021_sunitinib <- function() {
 
   model({
     # Individual parameters (theta_i = theta * exp(eta_i), Methods 2.3)
-    cl <- exp(lcl + etalcl) * (BSA / 1.44)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.44)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 1.44)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.44)^cov_bsa_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     vp <- exp(lvp)

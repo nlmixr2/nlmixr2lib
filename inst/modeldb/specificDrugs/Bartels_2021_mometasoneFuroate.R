@@ -103,18 +103,18 @@ Bartels_2021_mometasoneFuroate <- function() {
     # Covariate effects: Table 5 MF column. Continuous covariates are power
     # functions of WT / 75 kg and FEV1 / 2 L (Sect. 2.4 Eq. 1); categorical
     # ones are exp(theta * indicator) (Sect. 2.4 Eq. 2).
-    e_wt_cl <- 0.34; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 MF 'Body weight on CL/F' 0.34 (RSE 28%)
-    e_wt_vc <- 0.33; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 MF 'Body weight on Vc/F' 0.33 (RSE 27%)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 MF 'Body weight on Q/F' 0.75 (fixed)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 MF 'Body weight on Vp/F' 1 (fixed)
-    e_fev1_cl <- -0.17; label("Power exponent of (FEV1/2) on CL/F (unitless)") # Table 5 MF 'Baseline FEV1 on CL/F' -0.17 (RSE 38%)
-    e_fev1_vc <- -0.23; label("Power exponent of (FEV1/2) on Vc/F (unitless)") # Table 5 MF 'Baseline FEV1 on Vc/F' -0.23 (RSE 27%)
-    e_study_iridium_vc <- 0.19; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 MF 'Study effect on Vc/F in IRIDIUM' 0.19 (RSE 30%)
-    e_form_mf_indglymf_vc <- -0.32; label("Log-scale effect of the IND/GLY/MF formulation on Vc/F (unitless)") # Table 5 MF 'IND/GLY/MF on Vc/F' -0.32 (RSE 19%)
+    cov_wt_cl <- 0.34; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 MF 'Body weight on CL/F' 0.34 (RSE 28%)
+    cov_wt_vc <- 0.33; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 MF 'Body weight on Vc/F' 0.33 (RSE 27%)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 MF 'Body weight on Q/F' 0.75 (fixed)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 MF 'Body weight on Vp/F' 1 (fixed)
+    cov_fev1_cl <- -0.17; label("Power exponent of (FEV1/2) on CL/F (unitless)") # Table 5 MF 'Baseline FEV1 on CL/F' -0.17 (RSE 38%)
+    cov_fev1_vc <- -0.23; label("Power exponent of (FEV1/2) on Vc/F (unitless)") # Table 5 MF 'Baseline FEV1 on Vc/F' -0.23 (RSE 27%)
+    cov_study_iridium_vc <- 0.19; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 MF 'Study effect on Vc/F in IRIDIUM' 0.19 (RSE 30%)
+    cov_form_mf_indglymf_vc <- -0.32; label("Log-scale effect of the IND/GLY/MF formulation on Vc/F (unitless)") # Table 5 MF 'IND/GLY/MF on Vc/F' -0.32 (RSE 19%)
     # Sect. 2.3 fixed factor 0.5 for IND/GLY/MF, applied as a dose divisor, so
     # the relative bioavailability multiplier is 1 / 0.5 = 2.
-    e_form_mf_indglymf_f <- fixed(2); label("Relative bioavailability of MF in IND/GLY/MF versus IND/MF, from the fixed dose-normalisation factor 0.5 (unitless)") # Sect. 2.3 text: fixed multiplicative factor 0.5 as part of IND/GLY/MF FDC (1.0 for IND/MF or Breezhaler)
-    e_form_mf_medium_f <- 0.18; label("Log-scale effect of the medium-dose MF strength on relative bioavailability (unitless)") # Table 5 MF 'IND/MF and IND/GLY/MF medium-dose MF on F' 0.18 (RSE 19%)
+    cov_form_mf_indglymf_f <- fixed(2); label("Relative bioavailability of MF in IND/GLY/MF versus IND/MF, from the fixed dose-normalisation factor 0.5 (unitless)") # Sect. 2.3 text: fixed multiplicative factor 0.5 as part of IND/GLY/MF FDC (1.0 for IND/MF or Breezhaler)
+    cov_form_mf_medium_f <- 0.18; label("Log-scale effect of the medium-dose MF strength on relative bioavailability (unitless)") # Table 5 MF 'IND/MF and IND/GLY/MF medium-dose MF on F' 0.18 (RSE 19%)
 
     # Between-subject variability: Table 5 reports SDs of the random effects.
     # Variances are SD^2; the CL/F-Vc/F covariance is r * SD_CL * SD_Vc
@@ -133,17 +133,17 @@ Bartels_2021_mometasoneFuroate <- function() {
   model({
     # Individual parameters (Sect. 2.4 Eqs. 1-2; multiplicative exponential BSV,
     # Sect. 2.3).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl * (FEV1 / 2)^e_fev1_cl
-    vc <- exp(lvc + etalvc + e_study_iridium_vc * STUDY_IRIDIUM + e_form_mf_indglymf_vc * FORM_MF_INDGLYMF) *
-      (WT / 75)^e_wt_vc * (FEV1 / 2)^e_fev1_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl * (FEV1 / 2)^cov_fev1_cl
+    vc <- exp(lvc + etalvc + cov_study_iridium_vc * STUDY_IRIDIUM + cov_form_mf_indglymf_vc * FORM_MF_INDGLYMF) *
+      (WT / 75)^cov_wt_vc * (FEV1 / 2)^cov_fev1_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
     ffo <- expit(logitffo + etalogitffo)
 
     # Relative bioavailability of the nominal MF dose (Sect. 2.3; Table 5).
-    frel <- e_form_mf_indglymf_f^FORM_MF_INDGLYMF * exp(e_form_mf_medium_f * FORM_MF_MEDIUM)
+    frel <- cov_form_mf_indglymf_f^FORM_MF_INDGLYMF * exp(cov_form_mf_medium_f * FORM_MF_MEDIUM)
 
     kel <- cl / vc
     k12 <- q / vc

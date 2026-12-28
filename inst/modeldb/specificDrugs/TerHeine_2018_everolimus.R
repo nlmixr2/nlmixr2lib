@@ -196,7 +196,7 @@ TerHeine_2018_everolimus <- function() {
     lq <- log(85.7)
     label("Apparent inter-compartmental clearance Q at FFM = 57.2 kg (L/h)")
     # Table 2 Final: Q = 85.7 L/h (95% CI 80.3 - 91.5)
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at FFM = 57.2 kg (L/h)")
     # Table 2 Final: QH = 90 L/h (FIXED; Methods 'Structural model development')
 
@@ -213,17 +213,17 @@ TerHeine_2018_everolimus <- function() {
     # exponents; canonical 0.75 on flows and 1.0 on volumes is the
     # convention used in the well-stirred liver / FFM scaling literature
     # the paper references).
-    e_ffm_flow <- fixed(0.75)
+    cov_ffm_flow <- fixed(0.75)
     label("Allometric exponent on Q, QH (unitless)")
-    e_ffm_volume <- fixed(1.0)
+    cov_ffm_volume <- fixed(1.0)
     label("Allometric exponent on VC, VP (unitless)")
 
     # Prednisolone covariate effect on CLint (Methods 'Covariate
     # analysis'; Table 2 Final 'Increase in CLint due high dose
     # prednisolone'). Applied multiplicatively as
-    # (1 + e_pred_dose_high_cl_int * pred_high) where pred_high = 1
+    # (1 + cov_pred_dose_high_cl_int * pred_high) where pred_high = 1
     # when PRED_DOSE >= 20 mg/day, else 0.
-    e_pred_dose_high_cl_int <- 0.31
+    cov_pred_dose_high_cl_int <- 0.31
     label("Fractional increase in CLint for PRED_DOSE >= 20 mg/day (unitless)")
     # Table 2 Final: +31% (95% CI 9.10 - 55.8)
 
@@ -250,11 +250,10 @@ TerHeine_2018_everolimus <- function() {
     # Residual error -- Table 2 Final 'Residual variability', CV 17.9%.
     # Methods 'Statistics' state 'The residual error was modelled with
     # an additive error on the log scale, thus approximating a
-    # proportional error' -- this maps directly onto nlmixr2's prop()
-    # error on the linear scale.
+    # proportional error'.
     # ============================================================
-    propSd <- 0.179
-    label("Proportional residual error (fraction)")
+    expSd <- 0.179
+    label("Residual SD on the log scale (unitless)")
     # Table 2 Final residual variability = 17.9% (95% CI 17.0 - 18.7%)
   })
 
@@ -268,11 +267,11 @@ TerHeine_2018_everolimus <- function() {
     pred_high <- (PRED_DOSE >= 20)
     mat <- exp(lmat + etalmat)
     cl_int <- exp(lcl_int + etalcl_int) *
-              (1 + e_pred_dose_high_cl_int * pred_high)
-    vc <- exp(lvc + etalvc) * (FFM / 57.2)^e_ffm_volume
-    vp <- exp(lvp) * (FFM / 57.2)^e_ffm_volume
-    q  <- exp(lq) * (FFM / 57.2)^e_ffm_flow
-    qh <- exp(lqh) * (FFM / 57.2)^e_ffm_flow
+              (1 + cov_pred_dose_high_cl_int * pred_high)
+    vc <- exp(lvc + etalvc) * (FFM / 57.2)^cov_ffm_volume
+    vp <- exp(lvp) * (FFM / 57.2)^cov_ffm_volume
+    q  <- exp(lq) * (FFM / 57.2)^cov_ffm_flow
+    q_liver <- exp(lq_liver) * (FFM / 57.2)^cov_ffm_flow
     fu <- exp(lfu)
 
     # Transit-compartment rate constant (Methods Equation 2). The
@@ -286,7 +285,7 @@ TerHeine_2018_everolimus <- function() {
     #   EH  = fu * CLint / (QHP + fu * CLint)   hepatic extraction
     #   CLH = QHP * EH                          systemic plasma CL
     #   F   = 1 - EH                            oral bioavailability
-    qhp <- qh * (1 - HCT)
+    qhp <- q_liver * (1 - HCT)
     eh  <- fu * cl_int / (qhp + fu * cl_int)
     cl_h <- qhp * eh
     fdepot <- 1 - eh
@@ -339,6 +338,6 @@ TerHeine_2018_everolimus <- function() {
     Crb <- 964 * Cc / (92 + Cc) + 0.153 * Cc
     Cwb <- HCT * Crb + (1 - HCT) * Cc
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

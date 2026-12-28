@@ -81,15 +81,15 @@ Baverel_2015_tralokinumab <- function() {
     # reference weight 73 kg). Fixed to canonical mAb values per the paper's
     # Methods and Results: "fixed to prior knowledge (0.75 for CL and Q, and 1
     # for Vc and Vp) ... the choice of final model was to keep fixed exponents".
-    e_wt_cl_q   <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")        # Table 3 row 'Effect of body weight' fixed per Methods
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on Vc and Vp (unitless)")       # Table 3 row 'Effect of body weight' fixed per Methods
+    cov_wt_cl_q   <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")        # Table 3 row 'Effect of body weight' fixed per Methods
+    cov_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on Vc and Vp (unitless)")       # Table 3 row 'Effect of body weight' fixed per Methods
 
     # Categorical adolescent effect on CL. Baverel 2015 Equation 7 parameterises
     # this as an additive shift, with Table 3 reporting "CL decrease, %
     # (adolescent) = 15%". Encoded multiplicatively here (CL_adolescent =
-    # CL_adult * (1 + e_adolescent_cl * ADOLESCENT)) which matches the table:
+    # CL_adult * (1 + cov_adolescent_cl * ADOLESCENT)) which matches the table:
     # 204 * (1 - 0.15) = 173.4 mL/day, vs Table 3 adolescent CL of 173 mL/day.
-    e_adolescent_cl <- -0.15;  label("Fractional decrease in CL for adolescents vs adults (unitless)")  # Table 3 'CL decrease, % (adolescent)' 15%
+    cov_adolescent_cl <- -0.15;  label("Fractional decrease in CL for adolescents vs adults (unitless)")  # Table 3 'CL decrease, % (adolescent)' 15%
 
     # IIV. Baverel 2015 Table 3 ("Interindividual variance in CV %") prints
     # the point estimate ("Mean") of each between-subject CV% with its RSE
@@ -131,10 +131,10 @@ Baverel_2015_tralokinumab <- function() {
     # Individual disposition parameters with allometric body-weight scaling
     # (Equation 5, reference weight 73 kg) and the adolescent categorical effect
     # on CL (Equation 7, multiplicatively reparameterised as documented in ini()).
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl_q  * (1 + e_adolescent_cl * ADOLESCENT)
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 73)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 73)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl_q  * (1 + cov_adolescent_cl * ADOLESCENT)
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 73)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 73)^cov_wt_cl_q
 
     # Absorption parameters. The logit transform of Fr keeps individual values in
     # (0, 1); 1-fr is the zero-order share. fdepot is the SC bioavailability that

@@ -380,11 +380,11 @@ Willmann_2024_elinzanetant <- function() {
 
     # ---- Covariate effects on absorption (Willmann 2024 Data S1) ----
     # Ka, ALAG and F are each multiplied by (1 + <indicator> * <coefficient>).
-    e_fed_highfat_ka         <- -0.911 ; label("Proportional change in Ka with a high-fat breakfast (fraction)")                 # Table 2 KaFED2 = -0.911 (RSE 0.409%, 95% CI -0.919 to -0.904); a 91% decrease
-    e_form_elz_hardgel_ka    <- -0.264 ; label("Proportional change in Ka with the hard gel capsule (fraction)")                 # Table 2 KaFORM3 = -0.264 (RSE 14.6%, 95% CI -0.340 to -0.189); a 26% decrease
-    e_fed_highfat_tlag       <-  0.545 ; label("Proportional change in the absorption lag time with a high-fat breakfast (fraction)")  # Table 2 ALFED2 = 0.545 (RSE 2.91%, 95% CI 0.514-0.576); a 55% increase
-    e_form_elz_hardgel_tlag  <-  0.548 ; label("Proportional change in the absorption lag time with the hard gel capsule (fraction)")  # Table 2 ALFORM3 = 0.548 (RSE 0.880%, 95% CI 0.539-0.558); a 55% increase
-    e_fed_highfat_fdepot     <- -0.227 ; label("Proportional change in oral bioavailability with a high-fat breakfast (fraction)")     # Table 2 FFED2 = -0.227 (RSE 8.59%, 95% CI -0.265 to -0.189); a 23% decrease
+    cov_fed_highfat_ka         <- -0.911 ; label("Proportional change in Ka with a high-fat breakfast (fraction)")                 # Table 2 KaFED2 = -0.911 (RSE 0.409%, 95% CI -0.919 to -0.904); a 91% decrease
+    cov_form_elz_hardgel_ka    <- -0.264 ; label("Proportional change in Ka with the hard gel capsule (fraction)")                 # Table 2 KaFORM3 = -0.264 (RSE 14.6%, 95% CI -0.340 to -0.189); a 26% decrease
+    cov_fed_highfat_tlag       <-  0.545 ; label("Proportional change in the absorption lag time with a high-fat breakfast (fraction)")  # Table 2 ALFED2 = 0.545 (RSE 2.91%, 95% CI 0.514-0.576); a 55% increase
+    cov_form_elz_hardgel_tlag  <-  0.548 ; label("Proportional change in the absorption lag time with the hard gel capsule (fraction)")  # Table 2 ALFORM3 = 0.548 (RSE 0.880%, 95% CI 0.539-0.558); a 55% increase
+    cov_fed_highfat_fdepot     <- -0.227 ; label("Proportional change in oral bioavailability with a high-fat breakfast (fraction)")     # Table 2 FFED2 = -0.227 (RSE 8.59%, 95% CI -0.265 to -0.189); a 23% decrease
 
     # ---- M30/34 (primary metabolite, two-compartment) ----
     lcl_m3034   <- log(4.14) ; label("M30/34 linear clearance to M18/21 at the mid-point of the circadian variation (L/h)")  # Table 2 CL3034pop = 4.14 (RSE 5.44%, 95% CI 3.70-4.58)
@@ -503,12 +503,12 @@ Willmann_2024_elinzanetant <- function() {
     q  <- exp(lq)
 
     ka <- exp(lka + etalka) *
-      (1 + e_fed_highfat_ka * FED_HIGHFAT) *
-      (1 + e_form_elz_hardgel_ka * FORM_ELZ_HARDGEL)
+      (1 + cov_fed_highfat_ka * FED_HIGHFAT) *
+      (1 + cov_form_elz_hardgel_ka * FORM_ELZ_HARDGEL)
     tlag <- exp(ltlag + etaltlag) *
-      (1 + e_fed_highfat_tlag * FED_HIGHFAT) *
-      (1 + e_form_elz_hardgel_tlag * FORM_ELZ_HARDGEL)
-    fdepot <- exp(lfdepot) * (1 + e_fed_highfat_fdepot * FED_HIGHFAT)
+      (1 + cov_fed_highfat_tlag * FED_HIGHFAT) *
+      (1 + cov_form_elz_hardgel_tlag * FORM_ELZ_HARDGEL)
+    fdepot <- exp(lfdepot) * (1 + cov_fed_highfat_fdepot * FED_HIGHFAT)
 
     # The three metabolite clearances share eta2; their Vmax terms carry no IIV.
     cl_m3034   <- exp(lcl_m3034 + etalcl_met) * circ_met

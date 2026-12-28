@@ -34,7 +34,7 @@ Rozman_2017_rituximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Rozman 2017 anchors the typical-value central volume V1 = 4.62 L to the male reference; women have 21.4% lower V1 (Rozman 2017 Results, Table 2 theta = -0.214). Applied via (1 + e_sexf_vc * SEXF) = (1 - 0.214) for females, (1) for males.",
+      notes = "Rozman 2017 anchors the typical-value central volume V1 = 4.62 L to the male reference; women have 21.4% lower V1 (Rozman 2017 Results, Table 2 theta = -0.214). Applied via (1 + cov_sexf_vc * SEXF) = (1 - 0.214) for females, (1) for males.",
       source_name = "SEX"
     ),
     PFS_EVENT = list(
@@ -81,13 +81,13 @@ Rozman_2017_rituximab <- function() {
 
     # ---- Covariate effects (Rozman 2017 Table 2) ----
     # AGE on CL1 -- linear centered at 60 years; -0.82% per year above 60.
-    e_age_cl_ss    <- -0.00820; label("Linear age effect on CL1; per year above 60; cl_exp_inf = cl_ss_typ * (1 + e_age_cl_ss * (AGE - 60)) (1/year)")  # Rozman 2017 Table 2 age effect on CL1
+    cov_age_cl_ss    <- -0.00820; label("Linear age effect on CL1; per year above 60; cl_exp_inf = cl_ss_typ * (1 + cov_age_cl_ss * (AGE - 60)) (1/year)")  # Rozman 2017 Table 2 age effect on CL1
     # WT on CL1 -- power / allometric-like, reference 70 kg.
-    e_wt_cl_ss     <- 1.23;     label("Power exponent of (WT/70) on CL1; cl_exp_inf = cl_ss_typ * (WT/70)^e_wt_cl_ss (unitless)")               # Rozman 2017 Table 2 weight effect on CL1 (95% CI 0.70-1.73, brackets allometric 0.75)
+    cov_wt_cl_ss     <- 1.23;     label("Power exponent of (WT/70) on CL1; cl_exp_inf = cl_ss_typ * (WT/70)^cov_wt_cl_ss (unitless)")               # Rozman 2017 Table 2 weight effect on CL1 (95% CI 0.70-1.73, brackets allometric 0.75)
     # SEXF on V1 -- proportional multiplier for females; male reference.
-    e_sexf_vc      <- -0.214;   label("Proportional effect of SEXF on V1; vc = vc_typ_male * (1 + e_sexf_vc * SEXF) (fraction)")           # Rozman 2017 Table 2 sex effect on V1 (women 21.4% lower V1)
+    cov_sexf_vc      <- -0.214;   label("Proportional effect of SEXF on V1; vc = vc_typ_male * (1 + cov_sexf_vc * SEXF) (fraction)")           # Rozman 2017 Table 2 sex effect on V1 (women 21.4% lower V1)
     # PFS_EVENT on KD -- proportional multiplier for progressors; no-progression reference.
-    e_pfs_event_cl_exp_kdes <- -0.822; label("Proportional effect of PFS_EVENT on KD; cl_exp_kdes = kdes_typ * (1 + e_pfs_event_cl_exp_kdes * PFS_EVENT) (fraction)")  # Rozman 2017 Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334)
+    cov_pfs_event_cl_exp_kdes <- -0.822; label("Proportional effect of PFS_EVENT on KD; cl_exp_kdes = kdes_typ * (1 + cov_pfs_event_cl_exp_kdes * PFS_EVENT) (fraction)")  # Rozman 2017 Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334)
 
     # ---- Inter-individual variability (Rozman 2017 Table 2, IIV as CV%) ----
     # Log-normal variance transform: omega^2 = log(1 + CV^2).
@@ -107,12 +107,12 @@ Rozman_2017_rituximab <- function() {
     # "Covariate model", Results paragraph reporting "0.82% decrease per year above 60 years").
     # Weight enters as a power / allometric-like factor with reference 70 kg (Equation 3 in
     # Rozman 2017; the 95% CI on the exponent brackets the theoretical allometric 0.75).
-    sf_wt_cl_exp_inf  <- (WT / 70)^e_wt_cl_ss
-    sf_age_cl_exp_inf <- 1 + e_age_cl_ss * (AGE - 60)
+    sf_wt_cl_exp_inf  <- (WT / 70)^cov_wt_cl_ss
+    sf_age_cl_exp_inf <- 1 + cov_age_cl_ss * (AGE - 60)
     cl_exp_inf   <- exp(lcl_exp_inf   + etalcl_exp_inf) * sf_wt_cl_exp_inf * sf_age_cl_exp_inf
     cl_exp_component <- exp(lcl_exp_component)
-    cl_exp_kdes    <- exp(lcl_exp_kdes    + etalcl_exp_kdes)  * (1 + e_pfs_event_cl_exp_kdes * PFS_EVENT)
-    vc      <- exp(lvc      + etalvc)    * (1 + e_sexf_vc * SEXF)
+    cl_exp_kdes    <- exp(lcl_exp_kdes    + etalcl_exp_kdes)  * (1 + cov_pfs_event_cl_exp_kdes * PFS_EVENT)
+    vc      <- exp(lvc      + etalvc)    * (1 + cov_sexf_vc * SEXF)
     vp      <- exp(lvp)
     q       <- exp(lq)
 

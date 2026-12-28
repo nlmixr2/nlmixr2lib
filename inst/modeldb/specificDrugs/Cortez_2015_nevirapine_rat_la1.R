@@ -112,11 +112,11 @@ Cortez_2015_nevirapine_rat_la1 <- function() {
     # rate, 1 on volumes, and 0.75 on clearance (19)." These are nominal
     # (imposed) values with no reported uncertainty, hence fixed().
     # ------------------------------------------------------------------
-    e_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent on Vc (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_vp <- fixed(1)     ; label("Allometric exponent on Vp (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on CL (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_q  <- fixed(0.75)  ; label("Allometric exponent on CLp (unitless)")                          # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_vc <- fixed(1)     ; label("Allometric exponent on Vc (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_vp <- fixed(1)     ; label("Allometric exponent on Vp (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_cl <- fixed(0.75)  ; label("Allometric exponent on CL (unitless)")                           # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_q  <- fixed(0.75)  ; label("Allometric exponent on CLp (unitless)")                          # Cortez 2015 Methods 'Structural PK model buildup'
 
     # ------------------------------------------------------------------
     # No IIV. Cortez 2015 Methods 'Population PK model development':
@@ -144,11 +144,11 @@ Cortez_2015_nevirapine_rat_la1 <- function() {
     # 1. Individual parameters. Allometric scaling on body weight with
     # the nominal exponents, referenced to the 0.33 kg study mean.
     # ------------------------------------------------------------------
-    ka <- exp(lka) * (WT / 0.33)^e_wt_ka
-    vc <- exp(lvc) * (WT / 0.33)^e_wt_vc
-    vp <- exp(lvp) * (WT / 0.33)^e_wt_vp
-    cl <- exp(lcl) * (WT / 0.33)^e_wt_cl
-    q  <- exp(lq)  * (WT / 0.33)^e_wt_q
+    ka <- exp(lka) * (WT / 0.33)^cov_wt_ka
+    vc <- exp(lvc) * (WT / 0.33)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 0.33)^cov_wt_vp
+    cl <- exp(lcl) * (WT / 0.33)^cov_wt_cl
+    q  <- exp(lq)  * (WT / 0.33)^cov_wt_q
 
     # ------------------------------------------------------------------
     # 2. Micro-constants.

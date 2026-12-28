@@ -114,8 +114,8 @@ Connarn_2023_idecabtageneVicleucel_cr <- function() {
     # Uncentred, so the intercept is the logit at AUC0-28 = 1 day*copies/ug
     # with M-protein <= 10 g/L.
     logit_ref <- -9.81; label("Complete-response logit at log(AUC0-28) = 0 and baseline serum M-protein <= 10 g/L (unitless)") # Figure 3b table Intercept -9.81 (31.6 %RSE)
-    e_auc_idecel_logit <- 0.67; label("Slope of the complete-response logit per unit natural log of AUC0-28 in day*copies/ug (unitless)") # Figure 3b table Slope 0.67 (31.0 %RSE)
-    e_mcprot_gt10_logit <- -1.68; label("Shift in the complete-response logit for baseline serum M-protein above 10 g/L vs at or below (unitless)") # Figure 3b table 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' -1.68 (26.6 %RSE)
+    cov_auc_idecel_logit <- 0.67; label("Slope of the complete-response logit per unit natural log of AUC0-28 in day*copies/ug (unitless)") # Figure 3b table Slope 0.67 (31.0 %RSE)
+    cov_mcprot_gt10_logit <- -1.68; label("Shift in the complete-response logit for baseline serum M-protein above 10 g/L vs at or below (unitless)") # Figure 3b table 'Baseline serum M protein level (> 10 g/L vs <= 10 g/L)' -1.68 (26.6 %RSE)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
@@ -127,8 +127,8 @@ Connarn_2023_idecabtageneVicleucel_cr <- function() {
     mcprot_gt10 <- 0
     if (MCPROT > 10) mcprot_gt10 <- 1
 
-    logit_cr_central <- logit_ref + e_auc_idecel_logit * log(AUC_IDECEL) +
-      e_mcprot_gt10_logit * mcprot_gt10
+    logit_cr_central <- logit_ref + cov_auc_idecel_logit * log(AUC_IDECEL) +
+      cov_mcprot_gt10_logit * mcprot_gt10
 
     prob_cr_central <- expit(logit_cr_central)
 

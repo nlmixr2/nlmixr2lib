@@ -18,7 +18,7 @@ Dirks_2008_cetuximab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline only. Enters as an additive linear-deviation term on Vmax: Vmax = TVVmax * (1 + e_ibw_vmax * (IBW - 64)) with reference 64 kg (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). The paper does not identify which Devine-family IBW variant was used by the source dataset; if only WT and HT are available the user must compute IBW externally with a chosen formula and record that choice.",
+      notes = "Baseline only. Enters as an additive linear-deviation term on Vmax: Vmax = TVVmax * (1 + cov_ibw_vmax * (IBW - 64)) with reference 64 kg (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). The paper does not identify which Devine-family IBW variant was used by the source dataset; if only WT and HT are available the user must compute IBW externally with a chosen formula and record that choice.",
       source_name = "IBW"
     ),
     WBC = list(
@@ -26,7 +26,7 @@ Dirks_2008_cetuximab <- function() {
       units = "10^9 cells/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline only. Enters as an additive linear-deviation term on Vmax: Vmax = TVVmax * (1 + e_wbc_vmax * (WBC - 6.8)) with reference 6.8 x 10^9/L (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). Interpreted mechanistically as a surrogate for EGFR-bearing leukocyte burden (lymphocytes, monocytes, macrophages, neutrophils all express EGFR); a 10^9/L rise in WBC increases Vmax by 2.2 percent.",
+      notes = "Baseline only. Enters as an additive linear-deviation term on Vmax: Vmax = TVVmax * (1 + cov_wbc_vmax * (WBC - 6.8)) with reference 6.8 x 10^9/L (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). Interpreted mechanistically as a surrogate for EGFR-bearing leukocyte burden (lymphocytes, monocytes, macrophages, neutrophils all express EGFR); a 10^9/L rise in WBC increases Vmax by 2.2 percent.",
       source_name = "WBC"
     ),
     WT = list(
@@ -34,7 +34,7 @@ Dirks_2008_cetuximab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline only. Enters as an additive linear-deviation term on V1: V1 = TVV1 * (1 + e_wt_v1 * (WT - 60)) with reference 60 kg (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). WGT in the NONMEM control stream (Appendix A) maps to WT here.",
+      notes = "Baseline only. Enters as an additive linear-deviation term on V1: V1 = TVV1 * (1 + cov_wt_v1 * (WT - 60)) with reference 60 kg (Dirks 2008 Table 3-2 in thesis Chapter 3, p. 53). WGT in the NONMEM control stream (Appendix A) maps to WT here.",
       source_name = "WGT"
     )
   )
@@ -69,9 +69,9 @@ Dirks_2008_cetuximab <- function() {
     # covariates as parameterised in Dirks 2008 Table 3-2:
     #   Vmax = theta1 * (1 + theta2 * (IBW - 64) + theta3 * (WBC - 6.8))
     #   V1   = theta5 * (1 + theta6 * (WT  - 60))
-    e_ibw_vmax <- 0.0108; label("Additive linear-deviation coefficient of (IBW - 64) on Vmax (1/kg)")            # Dirks 2008 Table 3-2: theta2 = 0.0108, 90% CI 0.0077-0.0139
-    e_wbc_vmax <- 0.0216; label("Additive linear-deviation coefficient of (WBC - 6.8) on Vmax (1/(10^9 cells/L))") # Dirks 2008 Table 3-2: theta3 = 0.0216, 90% CI 0.0169-0.0296
-    e_wt_v1    <- 0.0083; label("Additive linear-deviation coefficient of (WT - 60) on V1 (1/kg)")               # Dirks 2008 Table 3-2: theta6 = 0.0083, 90% CI 0.0057-0.0115
+    cov_ibw_vmax <- 0.0108; label("Additive linear-deviation coefficient of (IBW - 64) on Vmax (1/kg)")            # Dirks 2008 Table 3-2: theta2 = 0.0108, 90% CI 0.0077-0.0139
+    cov_wbc_vmax <- 0.0216; label("Additive linear-deviation coefficient of (WBC - 6.8) on Vmax (1/(10^9 cells/L))") # Dirks 2008 Table 3-2: theta3 = 0.0216, 90% CI 0.0169-0.0296
+    cov_wt_v1    <- 0.0083; label("Additive linear-deviation coefficient of (WT - 60) on V1 (1/kg)")               # Dirks 2008 Table 3-2: theta6 = 0.0083, 90% CI 0.0057-0.0115
 
     # Inter-individual variability (Dirks 2008 Table 3-2, diagonal Omega).
     # The paper reports BSV as an approximate %CV = sqrt(omega^2) x 100
@@ -90,8 +90,8 @@ Dirks_2008_cetuximab <- function() {
     etalvp   ~ 0.318      # Dirks 2008 Appendix A OMEGA(3,3) = 3.18E-01; Table 3-2: omega(V2)   56.4% CV, 90% CI 18.0-72.8
     etalq    ~ 0.944      # Dirks 2008 Appendix A OMEGA(4,4) = 9.44E-01; Table 3-2: omega(Q)    97.2% CV, 90% CI 40.2-133
 
-    # Residual error. Dirks 2008 fit a log-additive residual (equivalent
-    # to a proportional error in linear space) separately for each study
+    # Residual error. Dirks 2008 fit a log-additive residual separately
+    # for each study
     # (Study A: 14.6% CV; Study B: 21.2% CV; Table 3-2 and p. 61). Only
     # one residual is exported here because the library model has no
     # STDY covariate; the Study A value (14.6%) is used because study A
@@ -99,7 +99,7 @@ Dirks_2008_cetuximab <- function() {
     # vs 4 per patient in Study B, so it is more informative for the
     # per-observation residual). Study B is documented in the vignette
     # source-trace and in Assumptions and deviations.
-    propSd <- 0.146; label("Proportional residual error (fraction)") # Dirks 2008 Table 3-2: Study A 14.6% CV; Study B 21.2% CV not encoded
+    expSd <- 0.146; label("Residual SD on the log scale (unitless)") # Dirks 2008 Table 3-2: Study A 14.6% CV; Study B 21.2% CV not encoded
   })
   model({
     # Individual PK parameters with covariate effects (Dirks 2008 final
@@ -110,10 +110,10 @@ Dirks_2008_cetuximab <- function() {
     #   V2   = 2.43
     #   Q    = 0.103
     vmax <- exp(lvmax + etalvmax) *
-              (1 + e_ibw_vmax * (IBW - 64) + e_wbc_vmax * (WBC - 6.8))
+              (1 + cov_ibw_vmax * (IBW - 64) + cov_wbc_vmax * (WBC - 6.8))
     km   <- exp(lkm   + etalkm)
     vc   <- exp(lvc   + etalvc) *
-              (1 + e_wt_v1 * (WT - 60))
+              (1 + cov_wt_v1 * (WT - 60))
     vp   <- exp(lvp   + etalvp)
     q    <- exp(lq    + etalq)
 
@@ -133,6 +133,6 @@ Dirks_2008_cetuximab <- function() {
     d/dt(peripheral1) <-  (q / vc) * central -
                           (q / vp) * peripheral1
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -11,6 +11,7 @@ Zhang_2023_brazikumab_il22 <- function() {
   # silently introduced. Candidate for promotion to a canonical sibling of
   # `das28` in a future naming audit.
   paper_specific_compartments <- c("cdai")
+  paper_specific_parameters <- c("lthalfrec")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -204,9 +205,9 @@ Zhang_2023_brazikumab_il22 <- function() {
     ltlag   <- fixed(log(0.0296));  label("SC absorption lag time (day)")                   # Table 2: Tlag = 0.0296 d
     lfdepot <- fixed(log(0.88));    label("SC bioavailability (fraction)")                     # Table 2: F = 0.88
 
-    e_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2 footnote a
-    e_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL (unitless)")                   # Table 2 footnote a
-    e_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference (unitless)")         # Table 2 footnote b
+    cov_alb_cl         <- fixed(-1.32);  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2 footnote a
+    cov_dis_healthy_cl <- fixed(-0.362); label("Healthy-participant fractional change in CL (unitless)")                   # Table 2 footnote a
+    cov_male_vc        <- fixed(0.214);  label("Male fractional change in Vc vs. the female reference (unitless)")         # Table 2 footnote b
 
     # ---- PD layer: indirect response on CDAI ----------------------------------
     lrbase    <- log(318);  label("Baseline CDAI score (unitless)")                     # Table 2 IL-22 column: baseline CDAI = 318 (RSE 3%)
@@ -254,9 +255,9 @@ Zhang_2023_brazikumab_il22 <- function() {
 
   model({
     # 1. Covariate-effect terms (PK layer).
-    alb_cl <- (ALB / 39)^e_alb_cl
-    dis_cl <- 1 + e_dis_healthy_cl * DIS_HEALTHY
-    sex_vc <- 1 + e_male_vc * (1 - SEXF)
+    alb_cl <- (ALB / 39)^cov_alb_cl
+    dis_cl <- 1 + cov_dis_healthy_cl * DIS_HEALTHY
+    sex_vc <- 1 + cov_male_vc * (1 - SEXF)
 
     # 2. Individual PK parameters and micro-constants.
     cl  <- exp(lcl) * alb_cl * dis_cl

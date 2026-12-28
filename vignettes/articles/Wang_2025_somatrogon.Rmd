@@ -86,8 +86,8 @@ understates them; all three were confirmed against the Stan model file shipped
 as **Data S5**.
 
 **1. The allometric exponents are estimated and shared pairwise.** A single
-exponent `e_wt_cl_q` = 1.258 applies to both CL/F and Q/F, and a single
-`e_wt_vc_vp` = 1.341 applies to both Vc/F and Vp/F -- exactly as Table 5 labels
+exponent `cov_wt_cl_q` = 1.258 applies to both CL/F and Q/F, and a single
+`cov_wt_vc_vp` = 1.341 applies to both Vc/F and Vp/F -- exactly as Table 5 labels
 its rows ("Weight effect on CL/F and Q/F", "Weight effect on Vc/F and Vp/F") and
 as Data S5 applies `thetaWT1` and `thetaWT2`. Neither is fixed at the 0.75/1
 allometric convention, and both exceed it substantially.
@@ -142,9 +142,9 @@ three.
 | `lvp` | 2.303 L | Table 5, `Vp/R (L)` [sic; `Vp/F` per the table's own abbreviation list] (90% CrI 1.568, 3.125) |
 | `lka` | 0.178 1/h | Table 5, `Ka (1/h)` (90% CrI 0.11, 0.309) |
 | `ltlag` | 1.116 h | Table 5, `Lag time (h)` (90% CrI 0.282, 1.625) |
-| `e_wt_cl_q` | 1.258 | Table 5, `Weight effect on CL/F and Q/F` (90% CrI 0.83, 1.715) |
-| `e_wt_vc_vp` | 1.341 | Table 5, `Weight effect on Vc/F and Vp/F` (90% CrI 0.722, 2.004) |
-| `e_ada_cl` | -0.111 | Table 5, `ADAT effect on CL/F` (90% CrI -0.267, 0.063) |
+| `cov_wt_cl_q` | 1.258 | Table 5, `Weight effect on CL/F and Q/F` (90% CrI 0.83, 1.715) |
+| `cov_wt_vc_vp` | 1.341 | Table 5, `Weight effect on Vc/F and Vp/F` (90% CrI 0.722, 2.004) |
+| `cov_ada_cl` | -0.111 | Table 5, `ADAT effect on CL/F` (90% CrI -0.267, 0.063) |
 | `expSd` | 0.691 | Table 5, `Residual Deviance sigma` (90% CrI 0.655, 0.728) |
 | 4x4 IIV block | see model file | Table 5, the ten `Variance on` / `Covariance on` rows |
 | Reference weight 15 kg | n/a | **Data S3** NONMEM control stream, `CLBWT = ((WT/15)**THETA(9))` |
@@ -205,20 +205,20 @@ auc15 <- trap(s15)
 cl15 <- 0.478                      # CL/F at the 15 kg reference, ADA-negative
 identity_auc <- auc15 / (0.66 * 15 / cl15)
 
-# (b) Allometry: CL(W)/CL(15) must equal (W/15)^e_wt_cl_q.
+# (b) Allometry: CL(W)/CL(15) must equal (W/15)^cov_wt_cl_q.
 allo <- vapply(c(10, 20, 26.3), function(w) {
   cl_w <- 0.66 * w / trap(solve_typ(mod, make_ev(w, 0)))
   (cl_w / cl15) / (w / 15)^1.258
 }, numeric(1))
 
-# (c) ADA effect: AUC(ADA+)/AUC(ADA-) must equal 1/(1 + e_ada_cl).
+# (c) ADA effect: AUC(ADA+)/AUC(ADA-) must equal 1/(1 + cov_ada_cl).
 ada_ratio <- trap(solve_typ(mod, make_ev(15, 1))) / auc15
 identity_ada <- ada_ratio / (1 / (1 - 0.111))
 
 data.frame(
   check = c("AUCinf / (Dose/CL)", "allometric ratio (10 kg)",
             "allometric ratio (20 kg)", "allometric ratio (26.3 kg)",
-            "ADA AUC ratio / 1/(1+e_ada_cl)"),
+            "ADA AUC ratio / 1/(1+cov_ada_cl)"),
   value = c(identity_auc, allo, identity_ada)
 ) |>
   knitr::kable(digits = 6, caption = "Each must be 1 to solver precision.")
@@ -276,7 +276,7 @@ simulated through the identical structural model.
 
 ```{r prior-sets}
 param_sets <- tibble::tribble(
-  ~set,                     ~lcl,  ~lq,   ~lvc,   ~lvp,  ~lka,  ~ltlag, ~e_wt_cl_q, ~e_wt_vc_vp, ~e_ada_cl, ~expSd,
+  ~set,                     ~lcl,  ~lq,   ~lvc,   ~lvp,  ~lka,  ~ltlag, ~cov_wt_cl_q, ~cov_wt_vc_vp, ~cov_ada_cl, ~expSd,
   "Uniform (packaged)",     0.478, 0.065,  6.805, 2.303, 0.178, 1.116,  1.258,      1.341,       -0.111,    0.691,
   "Moderate informative",   0.489, 0.063,  7.563, 2.252, 0.194, 1.002,  1.265,      1.354,       -0.115,    0.692,
   "Very informative",       0.524, 0.052,  9.952, 2.042, 0.256, 0.784,  1.324,      1.448,       -0.117,    0.694,
@@ -288,8 +288,8 @@ with_set <- function(p) {
     mod,
     lcl = log(p$lcl), lq = log(p$lq), lvc = log(p$lvc), lvp = log(p$lvp),
     lka = log(p$lka), ltlag = log(p$ltlag),
-    e_wt_cl_q = p$e_wt_cl_q, e_wt_vc_vp = p$e_wt_vc_vp,
-    e_ada_cl = p$e_ada_cl, expSd = p$expSd
+    cov_wt_cl_q = p$cov_wt_cl_q, cov_wt_vc_vp = p$cov_wt_vc_vp,
+    cov_ada_cl = p$cov_ada_cl, expSd = p$expSd
   )
 }
 
@@ -596,7 +596,7 @@ not of the encoding. Contributing factors:
 * The popPK CL/F is estimated across all dose levels and the whole first year of
   weekly dosing, whereas the cited NCA is a single-dose result from one dose
   cohort whose mean weight is not reported. Exposure is strongly weight
-  dependent here, and *inversely* so for Cmax: because `e_wt_vc_vp` (1.341)
+  dependent here, and *inversely* so for Cmax: because `cov_wt_vc_vp` (1.341)
   exceeds 1, `Dose/Vc` falls as weight rises, so a lighter-than-median cohort
   would give a higher Cmax than the 15 kg reference simulated here.
 * The published AUCinf includes terminal extrapolation, and the published

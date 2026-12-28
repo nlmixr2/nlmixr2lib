@@ -92,14 +92,14 @@ section 3.2.
 | `lvc` (typical V1) | `log(20.1)` | Table 2 PK Parameter row V1 (L) = 20.1 (RSE 12.9%); Eq. 7 |
 | `lq` (typical Q) | `log(3.12)` | Table 2 PK Parameter row Q (L/h) = 3.12 (RSE 10.9%); Eq. 8 |
 | `lvp` (typical V2) | `log(101)` | Table 2 PK Parameter row V2 (L) = 101 (RSE 12.7%); Eq. 9 |
-| `e_crcl_cl` (power exponent on GFR) | `0.437` | Table 2 row theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6 |
+| `cov_crcl_cl` (power exponent on GFR) | `0.437` | Table 2 row theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6 |
 | GFR centering constant | `71.88 mL/min/1.73 m^2` | Eq. 6 prints `CL = 1.03 * (GFR/71.88)^0.437 * e^0.29`; Table 1 gives the same population median rounded to 71.9 |
 | `etalcl ~ 0.290` | `0.539^2` | Table 2 IIV row CL = 53.9% (RSE 10.1%); Eq. 6 prints `e^0.29` |
 | `etalvc ~ 0.368` | `0.607^2` | Table 2 IIV row V1 = 60.7% (RSE 23.9%); Eq. 7 prints `e^0.37` |
 | `etalq ~ 0.295` | `0.543^2` | Table 2 IIV row Q = 54.3% (RSE 15.5%); Eq. 8 prints `e^0.29` |
 | `etalvp ~ 0.103` | `0.321^2` | Table 2 IIV row V2 = 32.1% (RSE 16.0%); Eq. 9 prints `e^0.10` |
 | `propSd <- 0.174` | `0.174` (= 17.4%) | Table 2 Residual error row Proportional error = 17.4% |
-| `cl <- exp(lcl + etalcl) * (CRCL/71.88)^e_crcl_cl` | n/a | Eq. 6 |
+| `cl <- exp(lcl + etalcl) * (CRCL/71.88)^cov_crcl_cl` | n/a | Eq. 6 |
 | `d/dt(central) <- -kel*central - k12*central + k21*peripheral1` | n/a | Results 3.2: "a two-compartment model with proportional residual best described the data ... the ADVAN3, TRANS4 subroutines were selected" |
 | `d/dt(peripheral1) <- k12*central - k21*peripheral1` | n/a | Results 3.2: same |
 | `Cc ~ prop(propSd)` | n/a | Eq. 5: `C_ij = C_pred,ij * (1 + eps_prop,ij)` |

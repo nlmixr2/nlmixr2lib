@@ -81,21 +81,21 @@ Table S2.
 | `lvc` (V1) | log(2.59 L) | Table S1, theta4 |
 | `lvp` (V2) | log(1.47 L) | Table S1, theta5 |
 | `lq` (Q) | log(1.32 L/day) | Table S1, theta6 |
-| `e_wt_cl_exp_inf`, `e_wt_vc`, `e_wt_vp` | 0.721, 0.437, 0.776 | Table S1, theta7-theta9; `(WT/75)^theta` (Table S2) |
-| `e_conmed_chop_cl_exp_kdes` | log(0.285) | Table S1, theta10 (CHOP or CVP) |
-| `e_conmed_bendamustine_cl_exp_kdes` | log(0.466) | Table S1, theta11 |
-| `e_conmed_fc_cl_exp_kdes` | log(2.88) | Table S1, theta12 |
-| `e_mzl_cl_exp_component`, `e_cll_cl_exp_component`, `e_mcl_cl_exp_component` | log(1.4), log(2.28), log(2.98) | Table S1, theta13-theta15 |
-| `e_tumsz_cl_exp_component` | 0.345 | Table S1, theta16; `(BSIZ/3000)^theta` (Table S2) |
-| `e_sex_cl_exp_component` | log(1.48) | Table S1, theta17 (male vs female) |
-| `e_sll_cl_exp_inf`, `e_cll_cl_exp_inf`, `e_mcl_cl_exp_inf` | log(1.38), log(1.45), log(2.04) | Table S1, theta18-theta20; on CL_inf per Table S2 |
-| `e_tumsz_cl_exp_inf` | 0.0596 | Table S1, theta21; `(BSIZ/3000)^theta` |
-| `e_sex_cl_exp_inf` | log(1.18) | Table S1, theta22 |
-| `e_age_cl_exp_inf` | -0.211 | Table S1, theta23; `(AGE/65)^theta` |
-| `e_alb_cl_exp_inf` | -0.493 | Table S1, theta24; `(ALB/40)^theta` |
-| `e_sex_vc` | log(1.19) | Table S1, theta25 |
+| `cov_wt_cl_exp_inf`, `cov_wt_vc`, `cov_wt_vp` | 0.721, 0.437, 0.776 | Table S1, theta7-theta9; `(WT/75)^theta` (Table S2) |
+| `cov_conmed_chop_cl_exp_kdes` | log(0.285) | Table S1, theta10 (CHOP or CVP) |
+| `cov_conmed_bendamustine_cl_exp_kdes` | log(0.466) | Table S1, theta11 |
+| `cov_conmed_fc_cl_exp_kdes` | log(2.88) | Table S1, theta12 |
+| `cov_mzl_cl_exp_component`, `cov_cll_cl_exp_component`, `cov_mcl_cl_exp_component` | log(1.4), log(2.28), log(2.98) | Table S1, theta13-theta15 |
+| `cov_tumsz_cl_exp_component` | 0.345 | Table S1, theta16; `(BSIZ/3000)^theta` (Table S2) |
+| `cov_sex_cl_exp_component` | log(1.48) | Table S1, theta17 (male vs female) |
+| `cov_sll_cl_exp_inf`, `cov_cll_cl_exp_inf`, `cov_mcl_cl_exp_inf` | log(1.38), log(1.45), log(2.04) | Table S1, theta18-theta20; on CL_inf per Table S2 |
+| `cov_tumsz_cl_exp_inf` | 0.0596 | Table S1, theta21; `(BSIZ/3000)^theta` |
+| `cov_sex_cl_exp_inf` | log(1.18) | Table S1, theta22 |
+| `cov_age_cl_exp_inf` | -0.211 | Table S1, theta23; `(AGE/65)^theta` |
+| `cov_alb_cl_exp_inf` | -0.493 | Table S1, theta24; `(ALB/40)^theta` |
+| `cov_sex_vc` | log(1.19) | Table S1, theta25 |
 | `sdL`, `sdH`, `sd50` | 1.59, 0.121, 7.55 ug/mL | Table S1, theta26-theta28 |
-| `e_ada_cl_exp_component`, `e_ada_cl_exp_kdes` | log(3.09), log(1.74) | Table S1, theta29-theta30 |
+| `cov_ada_cl_exp_component`, `cov_ada_cl_exp_kdes` | log(3.09), log(1.74) | Table S1, theta29-theta30 |
 | `etalcl_exp_kdes`, `etalcl_exp_component`, `etalcl_exp_inf` | 0.821, 1.09, 0.163 | Table S1, Omega(1,1)-Omega(3,3) |
 | `etalvc`, `etalvp`, `etalq` | 0.0355, 0.143, 0.997 | Table S1, Omega(4,4)-Omega(6,6) |
 | `etaRUV` | 0.191 | Table S1, Omega(7,7) 'EPS', IIV on the residual SD |
@@ -215,7 +215,7 @@ between them at `sd50` = 7.55 ug/mL.
 ```{r residual}
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdL"]] - (theta[["sdL"]] - theta[["sdH"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
 }
 knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(0.00405, 7.55, 100, 500),

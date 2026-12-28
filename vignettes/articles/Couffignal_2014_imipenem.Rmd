@@ -76,9 +76,9 @@ them in one place for review.
 | `lvc` (V1 at WT=77, ALB=18)     | 20.4 L         | Table 2, final-model column, "V1 (l)" |
 | `lq`  (Q)                       | 12.2 L/h       | Table 2, final-model column, "Q (l h-1)" |
 | `lvp` (V2)                      | 9.8 L          | Table 2, final-model column, "V2 (l)" |
-| `e_crcl_cl` (CRCL/86.4)^beta on CL | 0.2         | Table 2, final-model column, "beta CrCL4h" |
-| `e_wt_vc`   (WT/77)^beta on V1  | 1.3            | Table 2, final-model column, "beta Weight" |
-| `e_alb_vc`  (ALB/18)^beta on V1 | -1.1           | Table 2, final-model column, "beta Serum albumin" |
+| `cov_crcl_cl` (CRCL/86.4)^beta on CL | 0.2         | Table 2, final-model column, "beta CrCL4h" |
+| `cov_wt_vc`   (WT/77)^beta on V1  | 1.3            | Table 2, final-model column, "beta Weight" |
+| `cov_alb_vc`  (ALB/18)^beta on V1 | -1.1           | Table 2, final-model column, "beta Serum albumin" |
 | `etalcl` variance (omega_CL=0.38) | 0.1444       | Table 2, final-model column, "omega CL (%)" |
 | `etalvc` variance (omega_V1=0.31) | 0.0961       | Table 2, final-model column, "omega V1 (%)" |
 | eta_CL/eta_V1 covariance (r=0.51) | 0.0601       | Table 2, final-model column, "Correlation eta_CL/eta_V1" |

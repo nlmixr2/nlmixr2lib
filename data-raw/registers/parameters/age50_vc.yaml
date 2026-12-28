@@ -1,0 +1,10 @@
+names:
+- age50_vc
+type: paper-named-param
+role: Chronological age at half-maximal maturation of central volume.
+example_models:
+- Cleary_2023_risdiplam.R
+- Wu_2025_belimumab.R
+- Zhou_2021_belimumab.R
+gloss: canonical chronological age at half-maximal maturation of central volume
+section: Paper-named mechanistic parameters

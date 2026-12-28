@@ -108,7 +108,7 @@ Zhu_2026_denosumab_kn012 <- function() {
     label("Michaelis-Menten constant Km (ug/mL)")  # Supplementary Table 4, row 'Km, ug/mL' = 0.0549 [RSE 5.8%, 95% CI 0.0487-0.0611]
 
     # ---- Covariate effect.
-    e_wt_cl <- 1.34
+    cov_wt_cl <- 1.34
     label("Power exponent on (WT/55.5) for linear clearance (unitless)")  # Supplementary Table 4, row 'Weight on CL' = 1.34 [RSE 13.0%, 95% CI 0.999-1.68]; footnote 'CL=CL_TV(WT/55.5)^1.34'
 
     # ---- Inter-individual variability.
@@ -129,7 +129,7 @@ Zhu_2026_denosumab_kn012 <- function() {
     # Individual parameters. Body weight enters linear clearance only, as the
     # normalised power term printed in the Supplementary Table 4 footnote.
     # Inter-individual variability was estimated on CL and Vmax only.
-    cl <- exp(lcl + etalcl) * (WT / 55.5)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 55.5)^cov_wt_cl
     vc <- exp(lvc)
     ka <- exp(lka)
     vmax <- exp(lvmax + etalvmax)

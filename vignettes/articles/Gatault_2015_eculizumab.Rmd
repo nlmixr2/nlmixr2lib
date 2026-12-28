@@ -56,7 +56,7 @@ The same information is available programmatically via
 | `lcl` | log(0.18 L/day) at 63 kg | Results, 'Eculizumab clearance' (RSE 7%) |
 | `lvmax` | log(5.0 mg/day) | Results (printed '5.0 mg/L/day', RSE 4%); unit read as an amount rate, see Assumptions |
 | `lkm` | log(1.1 ug/mL) | Results (printed '1.1 mg/L', RSE 33%) |
-| `e_wt_cl` | 2.5 | Results: 'beta_WT = 2.5, p<0.0001'; covariate model in Methods, 'Pharmacokinetic study' |
+| `cov_wt_cl` | 2.5 | Results: 'beta_WT = 2.5, p<0.0001'; covariate model in Methods, 'Pharmacokinetic study' |
 | Reference weight | 63 kg | Median of the Table 2 weights; Results call 63 kg 'medium-weight' |
 | `etalvc` | 0.150^2 = 0.0225 | Results: IIV SD of V 15.0% |
 | `etalcl` | 0.146^2 = 0.021316 | Results: IIV SD of CL 14.6% |

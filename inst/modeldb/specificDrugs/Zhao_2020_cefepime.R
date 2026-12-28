@@ -124,15 +124,15 @@ Zhao_2020_cefepime <- function() {
     # weight into the basic model (allometric coefficients of 0.75 for CL, 1
     # for V)" -- fixed a priori, not estimated, and correspondingly absent
     # from the Table 3 theta list.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Zhao 2020 Results, Covariate Analysis (fixed a priori)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Zhao 2020 Results, Covariate Analysis (fixed a priori)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Zhao 2020 Results, Covariate Analysis (fixed a priori)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Zhao 2020 Results, Covariate Analysis (fixed a priori)
 
     # Covariate effects on CL (Zhao 2020 Table 3).
-    e_page_cl  <- 1.16; label("Power exponent on (PMA / 40 weeks) for CL (unitless)")   # Zhao 2020 Table 3: theta_3 = 1.16, RSE 49.5% (bootstrap 1.21 [0.283-2.042])
+    cov_page_cl  <- 1.16; label("Power exponent on (PMA / 40 weeks) for CL (unitless)")   # Zhao 2020 Table 3: theta_3 = 1.16, RSE 49.5% (bootstrap 1.21 [0.283-2.042])
     # NEGATIVE by construction: Table 3 gives RF = 1/(CREA/28.5)^theta_4 with
     # theta_4 = +0.218, so the exponent applied to the ratio is -0.218. See
     # covariateData$CREAT$notes for the Gotta 2025 sign erratum.
-    e_creat_cl <- -0.218; label("Power exponent on (CREAT / 28.5 umol/L) for CL (unitless)") # Zhao 2020 Table 3: theta_4 = 0.218 inside RF = 1/(CREA/28.5)^theta_4, RSE 45.4% (bootstrap 0.238 [0.068-0.363])
+    cov_creat_cl <- -0.218; label("Power exponent on (CREAT / 28.5 umol/L) for CL (unitless)") # Zhao 2020 Table 3: theta_4 = 0.218 inside RF = 1/(CREA/28.5)^theta_4, RSE 45.4% (bootstrap 0.238 [0.068-0.363])
 
     # Reference (centring) covariate values -- structural constants of the
     # published equations, not estimated quantities.
@@ -171,15 +171,15 @@ Zhao_2020_cefepime <- function() {
     pma_wk <- PAGE * 4.35
 
     # Allometric size on CL and Vc.
-    wt_cl_factor <- (WT / wt_ref)^e_wt_cl
-    wt_vc_factor <- (WT / wt_ref)^e_wt_vc
+    wt_cl_factor <- (WT / wt_ref)^cov_wt_cl
+    wt_vc_factor <- (WT / wt_ref)^cov_wt_vc
 
     # F_age = (PMA / 40)^1.16 (Zhao 2020 Table 3).
-    page_cl_factor <- (pma_wk / page_ref)^e_page_cl
+    page_cl_factor <- (pma_wk / page_ref)^cov_page_cl
 
     # RF = 1 / (CREAT / 28.5)^0.218 = (CREAT / 28.5)^-0.218 (Zhao 2020
     # Table 3). Clearance falls as serum creatinine rises.
-    creat_cl_factor <- (CREAT / creat_ref)^e_creat_cl
+    creat_cl_factor <- (CREAT / creat_ref)^cov_creat_cl
 
     # ----- Individual PK parameters -----
     cl <- exp(lcl + etalcl) * wt_cl_factor * page_cl_factor * creat_cl_factor

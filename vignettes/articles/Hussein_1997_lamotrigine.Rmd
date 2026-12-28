@@ -61,13 +61,13 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | Structural form: one-compartment with first-order absorption and elimination | n/a | Hussein 1997 Methods 'Pharmacokinetic analyses', p. 458 |
 | Auto-induction equation TVCL = theta_CL - theta_CL^TIME1 * exp(-theta_CL^TIME2 * TIME) | n/a | Hussein 1997 Results 'Population pharmacokinetics', equation listed on p. 459 |
-| Final CL_o equation TVCL = theta_CL * (1 + RACE * theta_ASIANS_CL) * (1 - (theta_CL^TIME1/theta_CL) * exp(-theta_CL^TIME2 * TIME))    factored equivalently as `(cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + e_race_asian_cl * RACE_ASIAN)` | n/a | Hussein 1997 Table 4 'Structural models' block, p. 464 |
+| Final CL_o equation TVCL = theta_CL * (1 + RACE * theta_ASIANS_CL) * (1 - (theta_CL^TIME1/theta_CL) * exp(-theta_CL^TIME2 * TIME))    factored equivalently as `(cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + cov_race_asian_cl * RACE_ASIAN)` | n/a | Hussein 1997 Table 4 'Structural models' block, p. 464 |
 | `lcl_ss` -> exp = 2.28 L/h | 2.28 | Table 4 row 'Oral clearance (CL_o)' theta_CL, p. 464 |
 | `lcl_time` -> exp = 0.338 L/h | 0.338 | Table 4 row 'Effect of duration of therapy on CL_o' theta_CL^TIME1, p. 464 |
 | `lkdes` -> exp = 0.119 /week | 0.119 | Table 4 row 'Effect of duration of therapy on CL_o' theta_CL^TIME2, p. 464 |
 | `lvc` -> exp = 77.4 L | 77.4 | Table 4 row 'Apparent volume of distribution (V/F)' theta_V, p. 464 |
 | `lka` -> exp = 3.18 /h | 3.18 | Table 4 row 'First-order absorption rate constant (K_a)' theta_Ka, p. 464 |
-| `e_race_asian_cl` (Asian effect on CL_o) | -0.287 | Table 4 row 'Effect of Asians on CL_o' theta_CL^ASIANS, p. 464 |
+| `cov_race_asian_cl` (Asian effect on CL_o) | -0.287 | Table 4 row 'Effect of Asians on CL_o' theta_CL^ASIANS, p. 464 |
 | `etalcl` IIV (CV 32.1%; omega^2 = log(1+0.321^2) = 0.0981) | 0.0981 | Table 4 row 'CV for interpatient variability in CL_o', p. 464 |
 | `etalvc` IIV (CV 33.6%; omega^2 = log(1+0.336^2) = 0.1070) | 0.1070 | Table 4 row 'CV for interpatient variability in V/F', p. 464 |
 | `propSd` (CV 20.8%) | 0.208 | Table 4 row 'CV for residual variability' sigma^2, p. 464 |

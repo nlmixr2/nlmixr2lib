@@ -119,10 +119,10 @@ Sayadi_2026_dalbavancin <- function() {
     # Covariate power exponents -- Sayadi 2026 Table 4. The volume
     # exponents were fixed to 1 (Results, Structural model and covariates;
     # Table 4 footnote).
-    e_crcl_cl <- 0.22; label("Power exponent of eGFR on CL (unitless)") # Sayadi 2026 Table 4: beta eGFR,CL = 0.22 (RSE 19.92%)
-    e_wt_cl <- 0.61; label("Power exponent of body weight on CL (unitless)") # Sayadi 2026 Table 4: beta WT,CL = 0.61 (RSE 12.67%)
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on V1 (unitless)") # Sayadi 2026 Table 4: beta WT,V1 = 1, footnote 'fixed to 1.0'
-    e_wt_vp <- fixed(1); label("Power exponent of body weight on V2 (unitless)") # Sayadi 2026 Table 4: beta WT,V2 = 1, footnote 'fixed to 1.0'
+    cov_crcl_cl <- 0.22; label("Power exponent of eGFR on CL (unitless)") # Sayadi 2026 Table 4: beta eGFR,CL = 0.22 (RSE 19.92%)
+    cov_wt_cl <- 0.61; label("Power exponent of body weight on CL (unitless)") # Sayadi 2026 Table 4: beta WT,CL = 0.61 (RSE 12.67%)
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on V1 (unitless)") # Sayadi 2026 Table 4: beta WT,V1 = 1, footnote 'fixed to 1.0'
+    cov_wt_vp <- fixed(1); label("Power exponent of body weight on V2 (unitless)") # Sayadi 2026 Table 4: beta WT,V2 = 1, footnote 'fixed to 1.0'
 
     # Plasma unbound fraction, not estimated: the paper converts total to
     # unbound concentration with fu = 0.07 for its fAUC24/MIC target
@@ -143,10 +143,10 @@ Sayadi_2026_dalbavancin <- function() {
   model({
     # Individual parameters. Continuous covariates enter as power functions
     # centred on the cohort medians (Table 2: WT 79 kg, eGFR 75).
-    cl <- exp(lcl + etalcl) * (CRCL / 75)^e_crcl_cl * (WT / 79)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 79)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 75)^cov_crcl_cl * (WT / 79)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 79)^cov_wt_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 79)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 79)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

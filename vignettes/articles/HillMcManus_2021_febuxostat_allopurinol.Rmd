@@ -67,14 +67,14 @@ Health 2018 supplement.
 | `lcl_febx` | log(49.3) dL/h | Supplement Table 3 (CL_F) |
 | `lka_febx` | log(13.7) 1/h | Supplement Table 3 (KA_F) |
 | `lvc_febx`, `lvp_febx`, `lq_febx` | log(322) dL, log(222) dL, log(55.7) dL/h | Supplement Table 3 |
-| `e_crcl_cl_febx`, `e_wt_cl_febx` | 0.142, 0.155 | Supplement Table 3 (theta_CRCL, theta_WT) |
+| `cov_crcl_cl_febx`, `cov_wt_cl_febx` | 0.142, 0.155 | Supplement Table 3 (theta_CRCL, theta_WT) |
 | Febuxostat CL/F equation | `(CL_F + CRCL * theta_CRCL + WT * theta_WT) * exp(eta)` | Supplement equation beneath Table 3 |
 | `lcl_oxy`, `lvc_oxy`, `lka_oxy` | log(13.2) dL/h, log(416) dL, log(1.09) 1/h | Supplement Table 2 |
-| `e_crcl_cl_oxy`, `e_wt_cl_oxy` | 0.587 (CRCL_ref 100), 0.74 (WT_ref 70 kg) | Supplement Table 2 |
+| `cov_crcl_cl_oxy`, `cov_wt_cl_oxy` | 0.587 (CRCL_ref 100), 0.74 (WT_ref 70 kg) | Supplement Table 2 |
 | Oxypurinol V/F equation | `VC_A * (WT / 70)` | Supplement equation beneath Table 2 |
-| `bx`, `vx`, `clx` | 8.94 mg, 333 dL, 10.6 dL/h | VH 2018 Supplementary Table 7 |
+| `bx`, `vx`, `cl_renal_x` | 8.94 mg, 333 dL, 10.6 dL/h | VH 2018 Supplementary Table 7 |
 | `lvua`, `etalvua` | log(154) dL, omega 0.1 | Supplement Table 1 (mu_VUA, omega_VUA) |
-| `clua`, `bua_ref` | 4.11 dL/h, 703 mg | VH 2018 Supplementary Table 7 |
+| `cl_renal_ua`, `bua_ref` | 4.11 dL/h, 703 mg | VH 2018 Supplementary Table 7 |
 | `imax_oxy`, `lic50_1_oxy`, `lic50_2_oxy`, `lhill_oxy` | 0.7231, log(0.0129), log(1.5068), log(1.3652) | Supplement Table 4 |
 | `emax_febx`, `lec50_febx` | 3, log(0.001) mg/dL | Supplement Table 5 |
 | `imax_febx`, `lic50_1_febx`, `lic50_2_febx` | 1, log(0.0011), log(0.132) mg/dL | Supplement Table 5 |

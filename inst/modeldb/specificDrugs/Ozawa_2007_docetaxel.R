@@ -42,7 +42,7 @@ Ozawa_2007_docetaxel <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Multiplicative power-form effect on the drug-effect slope: SLOPE = theta_SLOPE * (AAG / 0.94)^e_aag_slope (Ozawa 2007 Equation 11). Reference value 0.94 g/L (= 94 mg/dL) is the population-median constant used inside the published NONMEM control stream (Appendix I, `AGPm = 94`); Table 1 reports the cohort median as 90 mg/dL but the model fit was carried out with AGPm = 94. Source NM-TRAN column `AGP1` (Appendix I $INPUT) is reported in mg/dL; conversion to canonical g/L is `AAG_g_per_L = AGP_mg_per_dL / 100`. Cohort range 0.51-2.41 g/L (Table 1 `51-241 mg/dL`). Time-fixed per subject.",
+      notes = "Multiplicative power-form effect on the drug-effect slope: SLOPE = theta_SLOPE * (AAG / 0.94)^cov_aag_slope (Ozawa 2007 Equation 11). Reference value 0.94 g/L (= 94 mg/dL) is the population-median constant used inside the published NONMEM control stream (Appendix I, `AGPm = 94`); Table 1 reports the cohort median as 90 mg/dL but the model fit was carried out with AGPm = 94. Source NM-TRAN column `AGP1` (Appendix I $INPUT) is reported in mg/dL; conversion to canonical g/L is `AAG_g_per_L = AGP_mg_per_dL / 100`. Cohort range 0.51-2.41 g/L (Table 1 `51-241 mg/dL`). Time-fixed per subject.",
       source_name = "AGP1"
     ),
     NEUT = list(
@@ -101,7 +101,7 @@ Ozawa_2007_docetaxel <- function() {
     lgamma1     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
     lmit        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
     lip0        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
-    e_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
+    cov_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
 
     # PD IIV (Table 3). Reported as CV%; converted to log-eta variance via log(1 + CV^2).
     # Appendix I $OMEGA fixes ETA(3) on gamma1 and ETA(4) on MIT to 0, so no IIV on those.
@@ -144,7 +144,7 @@ Ozawa_2007_docetaxel <- function() {
     # AGP covariate effect on SLOPE (Equation 11). The published model normalises by AGPm = 94 mg/dL
     # (= 0.94 g/L) per Appendix I; Table 1 reports the cohort median as 90 mg/dL, but the fit was
     # carried out with AGPm = 94 -- value 0.94 g/L is therefore the source-of-truth here.
-    slope <- exp(lslope + etalslope) * (AAG / 0.94)^e_aag_slope
+    slope <- exp(lslope + etalslope) * (AAG / 0.94)^cov_aag_slope
 
     # KTR = (n + 1) / MTT with n = 3 transits (Appendix I `KTR = 4/MTT`; Methods text)
     ktr <- 4 / mtt

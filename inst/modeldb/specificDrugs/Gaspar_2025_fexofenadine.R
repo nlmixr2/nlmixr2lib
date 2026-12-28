@@ -65,7 +65,7 @@ Gaspar_2025_fexofenadine <- function() {
         "'CLcr_m, the median value of CLcr in the population' (77.2), while ",
         "Methods Eq. 1 defines Cov_weight as a 'typical value' and names ",
         "'CLcr (100 mL/min)'. This model uses the Table 3 footnote (77.2) -- ",
-        "see the model file comment on `e_crcl_cl` for the full rationale."
+        "see the model file comment on `cov_crcl_cl` for the full rationale."
       ),
       source_name = "CLcr"
     ),
@@ -358,7 +358,7 @@ Gaspar_2025_fexofenadine <- function() {
     # Gaspar 2025 Table 3: CL = 116 L/h (RSE 4.1%); bootstrap median 116
     # (95% CI 110-122). The covariate-free base model gave CL/F = 114.64 L/h
     # (RSE 3.99%, Results 3.2), which the centred covariate model reproduces
-    # to 1.2% -- see the `e_crcl_cl` comment on the centring choice.
+    # to 1.2% -- see the `cov_crcl_cl` comment on the centring choice.
 
     lvc <- log(12)
     label("Apparent central volume of distribution V1/F (L)")
@@ -387,7 +387,7 @@ Gaspar_2025_fexofenadine <- function() {
     # population, and eta_CL the interindividual variability of CL. PGP_i = 1
     # if individual i is taking a Pgp inhibitor and 0 otherwise."
     # ========================================================================
-    e_crcl_cl <- 0.33
+    cov_crcl_cl <- 0.33
     label("Power exponent on (CRCL / 77.2) for CL/F (unitless)")
     # Gaspar 2025 Table 3: beta CLcr = 0.33 (RSE 25.9%); bootstrap median 0.32
     # (95% CI 0.22-0.42). The Table 3 footnote quotes 0.32 (the bootstrap
@@ -408,7 +408,7 @@ Gaspar_2025_fexofenadine <- function() {
     # 77.2 and 4.8% with 100 (see the validation vignette), because the
     # divisor largely cancels in a between-subject ratio.
 
-    e_age_cl <- -0.59
+    cov_age_cl <- -0.59
     label("Power exponent on (AGE / 71) for CL/F (unitless)")
     # Gaspar 2025 Table 3 footnote: "The coefficients beta CLcr, beta AGE and
     # beta PGP quantify the impact of CLcr, AGE and Pgp on clearance, with
@@ -437,7 +437,7 @@ Gaspar_2025_fexofenadine <- function() {
     # so the choice is auditable and reversible. -0.17 is treated as a
     # transcription error in the Table 3 body.
 
-    e_conmed_pgp_inh_cl <- -0.38
+    cov_conmed_pgp_inh_cl <- -0.38
     label("Log-additive effect of concomitant Pgp-inhibitor use on CL/F (unitless)")
     # Gaspar 2025 Table 3: beta Pgp = -0.38 (RSE 24.2%); bootstrap median
     # -0.39 (95% CI -0.50 to -0.28). The Table 3 footnote quotes -0.39 (the
@@ -479,9 +479,9 @@ Gaspar_2025_fexofenadine <- function() {
     #    mL/min/1.73 m^2 and AGE_m = 71 years.
     # ----------------------------------------------------------------------
     cl <- exp(lcl + etalcl
-              + e_crcl_cl * log(CRCL / 77.2)
-              + e_age_cl * log(AGE / 71)
-              + e_conmed_pgp_inh_cl * CONMED_PGP_INH)
+              + cov_crcl_cl * log(CRCL / 77.2)
+              + cov_age_cl * log(AGE / 71)
+              + cov_conmed_pgp_inh_cl * CONMED_PGP_INH)
 
     # ----------------------------------------------------------------------
     # 2. Remaining individual parameters. No IIV was retained on any of

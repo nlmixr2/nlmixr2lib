@@ -187,7 +187,7 @@ Cendros_2025_enflicoxib <- function() {
     # the metabolite's input is cl_met / vc * central. This is the
     # lcl_met / lcl_nonmet canonical decomposition (cf. Lehr_2010_tesofensine.R).
     lcl_met      <- log(0.520)         ; label("Log apparent enflicoxib biotransformation clearance CL2/F to the pyrazol metabolite at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL2/F = theta6 * (WGT/9.9)^0.75, theta6 = 0.520 L/hr; footnote dagger "apparent clearance of irreversible biotransformation to pyrazol metabolite (CL2/F)"
-    lcl_nonmet   <- log(0.193)         ; label("Log apparent enflicoxib clearance CL1/F through elimination pathways other than pyrazol-metabolite formation at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL1/F = theta5 * (WGT/9.9)^0.75, theta5 = 0.193 L/hr; footnote dagger "apparent clearance to other elimination pathways (CL1/F)"
+    lcl_other   <- log(0.193)         ; label("Log apparent enflicoxib clearance CL1/F through elimination pathways other than pyrazol-metabolite formation at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL1/F = theta5 * (WGT/9.9)^0.75, theta5 = 0.193 L/hr; footnote dagger "apparent clearance to other elimination pathways (CL1/F)"
 
     # --- Pyrazol metabolite disposition ---
     # VM/F carries the SAME theta (theta4 = 6.59 L) as the parent V/F.
@@ -206,8 +206,8 @@ Cendros_2025_enflicoxib <- function() {
     lcl_pyrazol  <- log(0.111)         ; label("Log apparent pyrazol metabolite elimination clearance CLM/F at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (pyrazol metabolite), Elimination: CLM/F = theta7 * (WGT/9.9)^0.75, theta7 = 0.111 L/hr
 
     # --- Allometric exponents (fixed a priori, not estimated) ---
-    e_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
-    e_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
+    cov_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
+    cov_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Cendros 2025 reports IIV as a percent
@@ -229,15 +229,12 @@ Cendros_2025_enflicoxib <- function() {
 
     # ------------------------------------------------------------------
     # Residual error. Cendros 2025 Methods gives the residual model as
-    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale),
-    # which is proportional error on the linear concentration scale in
-    # nlmixr2, and reports its magnitude as a percent CV in the Table 1
-    # "Residual variability" rows. The CV is carried directly as the
-    # proportional SD (for these magnitudes the log-scale SD differs by
-    # <3%: sqrt(log(1 + 0.34^2)) = 0.331 and sqrt(log(1 + 0.20^2)) = 0.198).
+    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale)
+    # and reports its magnitude as a percent CV in the Table 1 "Residual
+    # variability" rows. The CV is used directly as the log-scale SD.
     # ------------------------------------------------------------------
-    propSd         <- 0.34    ; label("Proportional residual error on enflicoxib plasma concentration (fraction)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
-    propSd_pyrazol <- 0.20    ; label("Proportional residual error on pyrazol metabolite plasma concentration (fraction)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
+    expSd         <- 0.34    ; label("Residual SD on the log scale, enflicoxib (unitless)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
+    expSd_pyrazol <- 0.20    ; label("Residual SD on the log scale, pyrazol metabolite (unitless)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
   })
 
   model({
@@ -246,8 +243,8 @@ Cendros_2025_enflicoxib <- function() {
     # Beagle population in which the parameters were estimated
     # (Cendros 2025: P_POP = theta1 * (WGT / median(WGT))^theta2, and every
     # Table 1 row spells the term out as (WGT/9.9)).
-    allo_cl_factor <- (WT / 9.9)^e_wt_cl
-    allom_v  <- (WT / 9.9)^e_wt_vc
+    allo_cl_factor <- (WT / 9.9)^cov_wt_cl
+    allom_v  <- (WT / 9.9)^cov_wt_vc
 
     # --- Individual enflicoxib (parent) parameters ---
     fdepot     <- exp(lfdepot + etalfdepot)
@@ -257,7 +254,7 @@ Cendros_2025_enflicoxib <- function() {
     vp         <- exp(lvp) * allom_v
     q          <- exp(lq) * allo_cl_factor
     cl_met     <- exp(lcl_met + etalcl_met) * allo_cl_factor
-    cl_nonmet  <- exp(lcl_nonmet) * allo_cl_factor
+    cl_other  <- exp(lcl_other) * allo_cl_factor
 
     # --- Individual pyrazol metabolite parameters ---
     vc_pyrazol  <- exp(lvc_pyrazol) * allom_v
@@ -276,7 +273,7 @@ Cendros_2025_enflicoxib <- function() {
     # only the cl_met arm feeds the metabolite.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot -
-                          (cl_met + cl_nonmet) / vc * central -
+                          (cl_met + cl_other) / vc * central -
                           q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
 
@@ -303,7 +300,7 @@ Cendros_2025_enflicoxib <- function() {
     Cc         <- central         / vc         * 1000
     Cc_pyrazol <- central_pyrazol / vc_pyrazol * 1000
 
-    Cc         ~ prop(propSd)
-    Cc_pyrazol ~ prop(propSd_pyrazol)
+    Cc         ~ lnorm(expSd)
+    Cc_pyrazol ~ lnorm(expSd_pyrazol)
   })
 }

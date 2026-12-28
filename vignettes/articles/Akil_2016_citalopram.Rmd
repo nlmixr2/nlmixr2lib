@@ -72,18 +72,18 @@ collects them in one place for review.
 | 50/50 racemic split of the capsule dose | 0.5 | Akil 2016 Discussion ("citalopram is administered as 50/50 racemic mixture") |
 | `lka` | 1 /h (fixed) | Table 3, `Ka, h-1` = 1 (Fixed), both blocks |
 | `lcl_r_enant` | 13 L/h | Table 3, `CL Rp /F for male, L/h` |
-| `e_sexf_cl_r_enant` | 9.05 / 13 | Table 3, `CL Rp /F for female, L/h` = 9.05 |
+| `cov_sexf_cl_r_enant` | 9.05 / 13 | Table 3, `CL Rp /F for female, L/h` = 9.05 |
 | `lvc_r_enant` | 1830 L | Table 3, R block `V/F, L` |
 | `lcl_dcit_r_enant` | 24.4 L/h | Table 3, `CL Rm /F, L/h` |
 | `lcl_s_enant` | 22.1 L/h | Table 3, `CL Sp /F for EM/RM, L/h` |
-| `e_cyp2c19_im_cl_s_enant`, `e_cyp2c19_pm_cl_s_enant` | 16.3 / 22.1 | Table 3, `CL Sp /F for IM/PM, L/h` = 16.3 |
-| `e_cyp2c19_missing_cl_s_enant` | 16.8 / 22.1 | Table 3, `CL Sp /F for Missing, L/h` = 16.8 |
+| `cov_cyp2c19_im_cl_s_enant`, `cov_cyp2c19_pm_cl_s_enant` | 16.3 / 22.1 | Table 3, `CL Sp /F for IM/PM, L/h` = 16.3 |
+| `cov_cyp2c19_missing_cl_s_enant` | 16.8 / 22.1 | Table 3, `CL Sp /F for Missing, L/h` = 16.8 |
 | `lvc_s_enant` | 1390 L | Table 3, S block `V/F, L` |
 | `lcl_dcit_s_enant` | 38.8 L/h | Table 3, `CL Sm /F, L/h` |
-| `e_age_cl_r_enant` | -0.822 | Results, `CLRp/F = CL0/F x (Age/60)^-0.822` |
-| `e_age_cl_s_enant` | -1.33 | Results, `CLSp/F = CL0/F x (Age/60)^-1.33` |
-| `e_wt_cl_s_enant` | 0.75 | Results, `CLSp/F = CL0/F x (WT/70)^0.75` |
-| `e_wt_cl_dcit_r_enant`, `e_wt_cl_dcit_s_enant` | 0.75 | Results, `CLm/F = CL0/F x (WT/70)^0.75` |
+| `cov_age_cl_r_enant` | -0.822 | Results, `CLRp/F = CL0/F x (Age/60)^-0.822` |
+| `cov_age_cl_s_enant` | -1.33 | Results, `CLSp/F = CL0/F x (Age/60)^-1.33` |
+| `cov_wt_cl_s_enant` | 0.75 | Results, `CLSp/F = CL0/F x (WT/70)^0.75` |
+| `cov_wt_cl_dcit_r_enant`, `cov_wt_cl_dcit_s_enant` | 0.75 | Results, `CLm/F = CL0/F x (WT/70)^0.75` |
 | Age centring 60 y; weight centring 70 kg | n/a | Methods, "Final model" |
 | `etalcl_r_enant`, `etalvc_r_enant`, `etalcl_dcit_r_enant` | 26.38, 166.73, 30.61 % CV | Table 3, R block omega rows |
 | `etalcl_s_enant` + `etalvc_s_enant` block | 38.34, 47.1, 75.37 % | Table 3, S block omega rows |

@@ -218,8 +218,8 @@ Lee_2019_tramadol <- function() {
     # multiplicatively as (1 - theta * G), exactly as printed in Lee 2019
     # Results 'Covariate analysis'.
     # -----------------------------------------------------------------------
-    e_cyp2d6_star10_hom_cl <- 0.351; label("Fractional reduction in CL/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CL/F, CYP2D6*10/*10' = 0.351 (RSE 81.4%; bootstrap median 0.34, 95% CI 0.191-0.498); Results equation 'CL/F = 16.9 (1 - 0.351 G)'
-    e_cyp2d6_star10_hom_cl_form_m1 <- 0.528; label("Fractional reduction in CLPM/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CLPM/F, CYP2D6*10/*10' = 0.528 (RSE 34.1%; bootstrap median 0.52, 95% CI 0.439-0.610); Results equation 'CLPM/F = 4.11 (1 - 0.528 G)'
+    cov_cyp2d6_star10_hom_cl <- 0.351; label("Fractional reduction in CL/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CL/F, CYP2D6*10/*10' = 0.351 (RSE 81.4%; bootstrap median 0.34, 95% CI 0.191-0.498); Results equation 'CL/F = 16.9 (1 - 0.351 G)'
+    cov_cyp2d6_star10_hom_cl_form_m1 <- 0.528; label("Fractional reduction in CLPM/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CLPM/F, CYP2D6*10/*10' = 0.528 (RSE 34.1%; bootstrap median 0.52, 95% CI 0.439-0.610); Results equation 'CLPM/F = 4.11 (1 - 0.528 G)'
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Lee 2019 Methods states the exponential
@@ -264,10 +264,10 @@ Lee_2019_tramadol <- function() {
     # Lee 2019 Results 'Covariate analysis':
     #   CL/F   = 16.9 * (1 - 0.351 * G_CYP2D6*10/*10)
     #   CLPM/F = 4.11 * (1 - 0.528 * G_CYP2D6*10/*10)
-    cl <- exp(lcl + etalcl) * (1 - e_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
+    cl <- exp(lcl + etalcl) * (1 - cov_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
     vc <- exp(lvc + etalvc)
     cl_form_m1 <- exp(lcl_form_m1 + etalcl_form_m1) *
-      (1 - e_cyp2d6_star10_hom_cl_form_m1 * CYP2D6_STAR10_HOM)
+      (1 - cov_cyp2d6_star10_hom_cl_form_m1 * CYP2D6_STAR10_HOM)
     cl_m1 <- exp(lcl_m1)
     vc_m1 <- exp(lvc_m1)
 

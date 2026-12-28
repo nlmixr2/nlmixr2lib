@@ -105,10 +105,10 @@ why the model below has no etas.
 | `lvc` | 854.88 L | Table 1: (Vd 21.4 - V_SAC 11) L/kg x 82.2 kg |
 | `lvp` | 904.2 L | Table 1, Optimized parameters: V_SAC 11 L/kg x 82.2 kg |
 | `lq` | 90 L/h | Table 1, Optimized parameters: Q_SAC = 90 L/h |
-| `e_wt_vc_vp` | 1 | Structural: Table 1 reports both volumes in L/kg |
+| `cov_wt_vc_vp` | 1 | Structural: Table 1 reports both volumes in L/kg |
 | 82.2 kg reference weight | 82.2 kg | **Not printed.** Back-solved from the predicted terminal half-life of 39.9 h (Table 4) |
-| `e_conmed_rtv_fdepot` | 1.3783 | **Back-solved** from Table 4, Menon row (Cmax ratio 1.42, AUC ratio 2.28) |
-| `e_conmed_rtv_cl` | 0.6045 | **Back-solved** from the same pair |
+| `cov_conmed_rtv_fdepot` | 1.3783 | **Back-solved** from Table 4, Menon row (Cmax ratio 1.42, AUC ratio 2.28) |
+| `cov_conmed_rtv_cl` | 0.6045 | **Back-solved** from the same pair |
 | `le0` | 148.84 mmHg | Figure S2 Lua script `Po`; Table 3 prints 148.8 |
 | `lamp` | 8.245 mmHg | Figure S2 Lua script `A`; Table 3 prints 8.25 |
 | `lfcirc` | 1.76 1/day | Table 3, circadian frequency |

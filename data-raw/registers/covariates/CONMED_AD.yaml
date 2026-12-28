@@ -1,0 +1,38 @@
+names:
+- CONMED_AD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is on concomitant Alzheimer's-symptomatic medication (typically
+  a cholinesterase inhibitor and/or memantine) at the observation, 0 = not on such
+  medication. Time-fixed in the Conrado 2014 source dataset (one indicator per subject)
+  and treated as such here; future models that need a time-varying form may register
+  a successor canonical or document time-varying use in `covariateData[[CONMED_AD]]$notes`.
+reference_category: 1 (on concomitant Alzheimer's-symptomatic medication) in the Conrado
+  2014 model -- the source paper labels CONMED_AD = 1 as the "most common" category
+  and centres the slope-effect coefficient on this group, so the multiplicative factor
+  on disease-progression slope is `1` for `CONMED_AD = 1` and `1 + cov_sl_conmed_ad_off`
+  for `CONMED_AD = 0`. The non-standard "most-common-as-reference" convention is preserved
+  from the source for traceability; future Alzheimer's models that adopt the more
+  common "off-treatment as reference" convention should register a successor canonical
+  (`CONMED_AD_TREATED`) rather than overloading this one.
+source_aliases:
+- alias: COMED2
+  note: '`COMED2` -- used in `Conrado_2014_alzheimer.R` (DDMORE Foundation Model Repository
+    entry DDMODEL00000290). The `2` suffix in the source distinguishes this binary
+    from upstream `COMED` and `PRIMCOMED` columns (free-text concomitant-medication
+    entries) in the same NONMEM input dataset; the binary `COMED2` flag is what enters
+    the model.'
+  from: bullet
+example_models:
+- Conrado_2014_alzheimer.R
+- Samtani_2015_bapineuzumab_adascog.R
+notes: The source `.mod` does not specify the symptomatic-medication class beyond
+  the binary flag; the Conrado 2014 publication context (CAMD ADAS-Cog disease-progression
+  dataset, 2014) makes cholinesterase-inhibitor / memantine the dominant interpretation.
+  Treating `CONMED_AD = 1` as the reference category is unusual relative to the rest
+  of the `CONMED_*` family (`CONMED_PARA`, `CONMED_NSAID`, `CONMED_AZA`, etc.) which
+  all use 0 = not-on as reference; the inversion is preserved here only because the
+  source paper's coefficient was estimated with the "most common = 1" convention.
+gloss: canonical for concomitant Alzheimer's-symptomatic medication
+section: Concomitant / prior medication

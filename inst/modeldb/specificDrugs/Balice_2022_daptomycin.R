@@ -158,8 +158,8 @@ Balice_2022_daptomycin <- function() {
     lcl_int <- log(0.636); label("Intercept of the additive-linear CL equation: typical CL at CRCL = 63.35 mL/min (L/h)") # Table 3 theta1 Cl = 0.636 L/h (RSE 6%)
     lvc <- log(10.925); label("Typical volume of distribution at SEXF = 0.309 (L)") # Table 3 theta2 V = 10.925 L (RSE 4%)
 
-    e_crcl_cl <- 0.109; label("Additive CL change per 100 mL/min of CRCL (L/h)") # Table 3 theta5 kCrCl = 0.109 (RSE 164%); Eq 1
-    e_sexf_vc <- -2.524; label("Sex coefficient on V, entering as -theta6 x (SEXF - 0.309) (L)") # Table 3 theta6 kSex = -2.524 (RSE 37%); Eq 2
+    cov_crcl_cl <- 0.109; label("Additive CL change per 100 mL/min of CRCL (L/h)") # Table 3 theta5 kCrCl = 0.109 (RSE 164%); Eq 1
+    cov_sexf_vc <- -2.524; label("Sex coefficient on V, entering as -theta6 x (SEXF - 0.309) (L)") # Table 3 theta6 kSex = -2.524 (RSE 37%); Eq 2
 
     # Additive (L/h) between-subject variability on CL (Eq 1 '+ eta').
     # Table 3 'IIV Cl' = 0.027 is the NONMEM OMEGA variance, (L/h)^2
@@ -172,16 +172,16 @@ Balice_2022_daptomycin <- function() {
     # IPRED < 80 mg/L and SD = theta7 x IPRED at or above 80 mg/L.
     addSd <- 3.805; label("Additive residual SD component, IPRED < 80 mg/L (mg/L)") # Table 3 theta3 = 3.805 mg/L (RSE 42%)
     propSd <- 0.296; label("Proportional residual SD component, IPRED < 80 mg/L (fraction)") # Table 3 theta4 = 0.296 (RSE 14%)
-    propSdHigh <- -0.546; label("Proportional residual SD, IPRED >= 80 mg/L; sign immaterial (fraction)") # Table 3 theta7 'Error Slope for Higher iPRED' = -0.546 (RSE 49%)
+    propSd_high <- -0.546; label("Proportional residual SD, IPRED >= 80 mg/L; sign immaterial (fraction)") # Table 3 theta7 'Error Slope for Higher iPRED' = -0.546 (RSE 49%)
   })
   model({
     crcl_ref <- 63.35 # mL/min, Eq 1 centring value
     sexf_ref <- 0.309 # Eq 2 centring value (29/94 female, Table 1)
 
     # Eq 1: additive-linear CL with an additive random effect (L/h)
-    cl <- exp(lcl_int) + e_crcl_cl * (CRCL - crcl_ref) / 100 + etacl
+    cl <- exp(lcl_int) + cov_crcl_cl * (CRCL - crcl_ref) / 100 + etacl
     # Eq 2: V = theta2 - theta6 x (Sex - 0.309)
-    vc <- exp(lvc) - e_sexf_vc * (SEXF - sexf_ref)
+    vc <- exp(lvc) - cov_sexf_vc * (SEXF - sexf_ref)
 
     kel <- cl / vc
     d/dt(central) <- -kel * central
@@ -191,7 +191,7 @@ Balice_2022_daptomycin <- function() {
 
     # Piecewise residual SD: intercept-plus-slope below 80 mg/L, purely
     # proportional (theta7, applied as its absolute value) at or above.
-    sdCc <- (addSd + propSd * Cc) * (Cc < 80) + abs(propSdHigh) * Cc * (Cc >= 80)
+    sdCc <- (addSd + propSd * Cc) * (Cc < 80) + abs(propSd_high) * Cc * (Cc >= 80)
     Cc ~ add(sdCc)
   })
 }

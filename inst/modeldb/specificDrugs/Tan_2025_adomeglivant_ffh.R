@@ -117,8 +117,8 @@ Tan_2025_adomeglivant_ffh <- function() {
     lka <- log(0.385); label("First-order absorption rate constant KA (1/h)") # Table S2 KA = 0.385
     lcl <- log(0.283); label("Apparent clearance CL/F at 70 kg (L/h)") # Table S2 CL/F = 0.283
     lvc <- log(24.3); label("Apparent volume V/F at 70 kg (L)") # Table S2 V/F = 24.3
-    e_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
-    e_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
+    cov_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
+    cov_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
 
     # ---- Disease progression, logit scale per year (Table S4) ----
     # Table S4 footnote c: negative values indicate improvement, positive deterioration.
@@ -134,7 +134,7 @@ Tan_2025_adomeglivant_ffh <- function() {
     # ---- HbA1c turnover (Table S4) ----
     lkin_hba1c <- log(0.000906); label("HbA1c input rate constant KINH per unit FPG (%/h/(mmol/L))") # Table S4 KINH = 0.000906
     lkout_hba1c <- log(0.000955); label("First-order HbA1c loss rate constant KOUTH at baseline FPG 8.2 mmol/L (1/h)") # Table S4 KOUTH = 0.000955
-    e_fpg_kout_hba1c <- 0.0563; label("Linear baseline-FPG coefficient on KOUTH, (1 + e * (FPG - 8.2)) (L/mmol)") # Table S4 footnote e = 0.0563
+    cov_fpg_kout_hba1c <- 0.0563; label("Linear baseline-FPG coefficient on KOUTH, (1 + e * (FPG - 8.2)) (L/mmol)") # Table S4 footnote e = 0.0563
 
     # ---- IIV ----
     # Table S2 footnote b: CV% = 100 * sqrt(exp(OMEGA) - 1), so OMEGA = log(1 + CV^2).
@@ -159,8 +159,8 @@ Tan_2025_adomeglivant_ffh <- function() {
   model({
     # ---- PK ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * exp(e_wt_cl * (WT - 70))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(cov_wt_cl * (WT - 70))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
@@ -197,7 +197,7 @@ Tan_2025_adomeglivant_ffh <- function() {
 
     # ---- HbA1c (indirect response driven by FPG) ----
     kin_hba1c <- exp(lkin_hba1c)
-    kout_hba1c <- exp(lkout_hba1c + etalkout_hba1c) * (1 + e_fpg_kout_hba1c * (FPG - 8.2))
+    kout_hba1c <- exp(lkout_hba1c + etalkout_hba1c) * (1 + cov_fpg_kout_hba1c * (FPG - 8.2))
     Hba1c(0) <- kin_hba1c * FPG / kout_hba1c
     d/dt(Hba1c) <- kin_hba1c * fpg - kout_hba1c * Hba1c
 

@@ -77,8 +77,8 @@ Ting_2014_tobramycin_inhaled <- function() {
     # Covariate effects on apparent central volume Vd/F (Ting 2014 Results,
     # power-form equation just before Table 2):
     #   Vd/F = 85.1 * (BMI / 18.8)^0.624 * (FEV1% / 62.1)^-0.303
-    e_bmi_vc  <-  0.624; label("Power exponent of (BMI/18.8) on Vd/F (unitless)")        # Ting 2014 Table 2: BMI on Vd/F = 0.624
-    e_fev1_vc <- -0.303; label("Power exponent of (FEV1_PCTPRED/62.1) on Vd/F (unitless)")  # Ting 2014 Table 2: FEV1% on Vd/F = -0.303
+    cov_bmi_vc  <-  0.624; label("Power exponent of (BMI/18.8) on Vd/F (unitless)")        # Ting 2014 Table 2: BMI on Vd/F = 0.624
+    cov_fev1_vc <- -0.303; label("Power exponent of (FEV1_PCTPRED/62.1) on Vd/F (unitless)")  # Ting 2014 Table 2: FEV1% on Vd/F = -0.303
 
     # Inter-individual variability (Ting 2014 Table 2 reports IIV as
     # variance on log-transformed parameters). CL and Vc are correlated;
@@ -108,7 +108,7 @@ Ting_2014_tobramycin_inhaled <- function() {
     # statistically significant covariates in the final model.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (BMI / 18.8)^e_bmi_vc * (FEV1_PCTPRED / 62.1)^e_fev1_vc
+    vc <- exp(lvc + etalvc) * (BMI / 18.8)^cov_bmi_vc * (FEV1_PCTPRED / 62.1)^cov_fev1_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

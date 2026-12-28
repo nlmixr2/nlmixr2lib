@@ -84,7 +84,7 @@ Upton_2025_cycloserine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Exponential effect on clearance, exp(e_age_cl * (AGE - 37)),",
+        "Exponential effect on clearance, exp(cov_age_cl * (AGE - 37)),",
         "used by the authors as a proxy for age-related decline in renal",
         "function because serum creatinine was missing (Results and",
         "Discussion). The centring value 37 years is the control stream's",
@@ -207,11 +207,11 @@ Upton_2025_cycloserine <- function() {
     label("Oral bioavailability (fraction)")                                     # Table S3 F 1 Fixed; S1 $THETA 4 (1) FIX
 
     # --- Covariate effects.
-    e_age_cl <- -0.0145
+    cov_age_cl <- -0.0145
     label("Exponential effect of age on clearance (1/year)")                     # Table S3 'Effect of age on CL (exponent)' -0.0145 (-0.0231 to -0.00622); Results -0.0145 1/year
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)")        # Supplement S2 'exponents ... fixed to 0.75 and 1'; S1 ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume (unitless)")   # Supplement S2; S1 ALLMV_FFM = (FFM/TVFFM)
 
     # --- CSF effect-compartment parameters (second, CSF estimation step).
@@ -220,7 +220,7 @@ Upton_2025_cycloserine <- function() {
     # ke0 = log(2) / 4.65 = 0.149 1/h, the S1 CSF $THETA 4 value.
     lke0 <- log(log(2) / 4.65)
     label("Plasma-to-CSF equilibration rate constant (1/h)")                     # Table S3 t1/2 Plasma-CSF 4.65 h (2.78-7.70); S1 CSF $THETA 4 KE0_CSF = 0.149
-    lppc <- log(0.690)
+    lkp_csf <- log(0.690)
     label("CSF-to-plasma pseudo-partition coefficient (fraction)")               # Table S3 PPC CSF-Plasma 0.690 (0.621-0.759); S1 CSF $THETA 3 = 0.692
 
     # --- Between-subject and between-occasion variability. The S1 $OMEGA
@@ -270,14 +270,14 @@ Upton_2025_cycloserine <- function() {
 
     # 2. Individual parameters. S1: TVCL = THETA(1)*ALLMCL_FFM*
     # EXP(THETA(9)*(AGE-37)), TVV = THETA(2)*ALLMV_FFM, TVFFM = 37.21.
-    cl <- exp(lcl + etalcl) * (FFM / 37.21)^e_ffm_cl * exp(e_age_cl * (AGE - 37))
-    vc <- exp(lvc) * (FFM / 37.21)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 37.21)^cov_ffm_cl * exp(cov_age_cl * (AGE - 37))
+    vc <- exp(lvc) * (FFM / 37.21)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
     kel <- cl / vc
 
     # 3. ODE system. The S1 $DES computes the Savic transit input
@@ -289,7 +289,7 @@ Upton_2025_cycloserine <- function() {
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
     f(depot) <- 0
 
     # 4. Observations. Doses are cycloserine-equivalent mg, so Cc and Ccsf

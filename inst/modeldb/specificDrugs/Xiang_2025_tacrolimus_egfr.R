@@ -113,9 +113,9 @@ Xiang_2025_tacrolimus_egfr <- function() {
     lvc <- fixed(log(2248)); label("Apparent volume of distribution V/F (L)")           # Xiang 2025 Eq. 5 and Table 2: V/F = 2248 L
     lcl <- fixed(log(33.7)); label("Apparent clearance CL/F at POD 34 d, CYP3A5 expresser, no Wuzhi capsule (L/h)")  # Xiang 2025 Eq. 6 and Table 2: CL/F = 33.7 L/h
 
-    e_pod_cl          <- fixed(0.109);  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                  # Xiang 2025 Table 2: POD on CL/F = 0.109
-    e_conmed_wuzhi_cl <- fixed(-0.211); label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                    # Xiang 2025 Table 2: WZ on CL/F = -0.211
-    e_cyp3a5_expr_cl  <- fixed(-0.381); label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381
+    cov_pod_cl          <- fixed(0.109);  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                  # Xiang 2025 Table 2: POD on CL/F = 0.109
+    cov_conmed_wuzhi_cl <- fixed(-0.211); label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                    # Xiang 2025 Table 2: WZ on CL/F = -0.211
+    cov_cyp3a5_expr_cl  <- fixed(-0.381); label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381
 
     # -------------------------------------------------------------------------
     # Estimated glomerular filtration rate. Xiang 2025 Eq. 3:
@@ -140,8 +140,8 @@ Xiang_2025_tacrolimus_egfr <- function() {
     lrbase_egfr      <- log(52.3);      label("Stable post-transplant baseline eGFR0, at age 38 years and hemoglobin 111 g/L (mL/min/1.73 m^2)")  # Xiang 2025 Eq. 8 and Table 2: eGFR0 = 52.3 mL/min/1.73 m^2 (RSE 2.8%; bootstrap median 52.0, 95% CI 42.6-61.2)
     limax            <- fixed(log(30)); label("Maximum tacrolimus-attributable reduction in eGFR, Imax (mL/min/1.73 m^2)")                         # Xiang 2025 Table 2: Imax = 30 mL/min/1.73 m^2 FIX; anchored at the stage-4 chronic-kidney-disease threshold, not estimated
     lic50            <- fixed(log(10)); label("Tacrolimus concentration producing half of Imax, IC50 (ng/mL)")                                     # Xiang 2025 Table 2: IC50 = 10 ng/mL FIX; anchored at the published trough above which nephrotoxicity incidence rises steeply, not estimated
-    e_age_rbase_egfr <- -0.403;         label("Power exponent of (AGE / 38 years) on eGFR0 (unitless)")                                            # Xiang 2025 Eq. 8 and Table 2: Age on eGFR0 = -0.403 (RSE 14.8%; bootstrap 95% CI -0.525 to -0.254)
-    e_hgb_rbase_egfr <- 0.254;          label("Power exponent of (HGB / 111 g/L) on eGFR0 (unitless)")                                             # Xiang 2025 Eq. 8 and Table 2: HB on eGFR0 = 0.254 (RSE 4.9%; bootstrap 95% CI 0.132-0.417)
+    cov_age_rbase_egfr <- -0.403;         label("Power exponent of (AGE / 38 years) on eGFR0 (unitless)")                                            # Xiang 2025 Eq. 8 and Table 2: Age on eGFR0 = -0.403 (RSE 14.8%; bootstrap 95% CI -0.525 to -0.254)
+    cov_hgb_rbase_egfr <- 0.254;          label("Power exponent of (HGB / 111 g/L) on eGFR0 (unitless)")                                             # Xiang 2025 Eq. 8 and Table 2: HB on eGFR0 = 0.254 (RSE 4.9%; bootstrap 95% CI 0.132-0.417)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability. The PK IIVs are carried over fixed from the
@@ -175,9 +175,9 @@ Xiang_2025_tacrolimus_egfr <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl) *
-      (POD / 34)^e_pod_cl *
-      exp(e_conmed_wuzhi_cl * CONMED_WUZHI) *
-      exp(e_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
+      (POD / 34)^cov_pod_cl *
+      exp(cov_conmed_wuzhi_cl * CONMED_WUZHI) *
+      exp(cov_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
 
     kel <- cl / vc
 
@@ -191,8 +191,8 @@ Xiang_2025_tacrolimus_egfr <- function() {
     # Individual stable post-transplant baseline eGFR, Xiang 2025 Eq. 8.
     # -----------------------------------------------------------------------
     rbase_egfr <- exp(lrbase_egfr + etalrbase_egfr) *
-      (AGE / 38)^e_age_rbase_egfr *
-      (HGB / 111)^e_hgb_rbase_egfr
+      (AGE / 38)^cov_age_rbase_egfr *
+      (HGB / 111)^cov_hgb_rbase_egfr
 
     imax <- exp(limax)
     ic50 <- exp(lic50)

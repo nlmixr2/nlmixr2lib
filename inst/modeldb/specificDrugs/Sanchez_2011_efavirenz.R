@@ -75,10 +75,10 @@ Sanchez_2011_efavirenz <- function() {
     # GGT enters linearly-additive on the intercept; the three polymorphism factors enter
     # multiplicatively (raised to a 0/1 indicator power so the factor is applied only when the
     # corresponding genotype indicator equals 1).
-    e_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h/(U/L))")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
-    e_cyp2b6_6het_cl  <-  0.602   ; label("Multiplicative factor on CL/F for CYP2B6*6 heterozygotes (unitless)") # Sanchez 2011 Table 4 theta_4 = 0.602 (RSE 7.83%); G/T heterozygotes have ~40% lower CL/F than wild-type
-    e_cyp2b6_6hom_cl  <-  0.354   ; label("Multiplicative factor on CL/F for CYP2B6*6 homozygotes (unitless)")   # Sanchez 2011 Table 4 theta_5 = 0.354 (RSE 15.61%); T/T homozygotes have ~65% lower CL/F than wild-type
-    e_abcc4_1497ct_cl <-  0.793   ; label("Multiplicative factor on CL/F for ABCC4 (MRP4) 1497C>T carriers (unitless)") # Sanchez 2011 Table 4 theta_6 = 0.793 (RSE 12.52%); carriers have ~21% lower CL/F than 1497CC wild-type
+    cov_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h/(U/L))")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
+    cov_cyp2b6_6het_cl  <-  0.602   ; label("Multiplicative factor on CL/F for CYP2B6*6 heterozygotes (unitless)") # Sanchez 2011 Table 4 theta_4 = 0.602 (RSE 7.83%); G/T heterozygotes have ~40% lower CL/F than wild-type
+    cov_cyp2b6_6hom_cl  <-  0.354   ; label("Multiplicative factor on CL/F for CYP2B6*6 homozygotes (unitless)")   # Sanchez 2011 Table 4 theta_5 = 0.354 (RSE 15.61%); T/T homozygotes have ~65% lower CL/F than wild-type
+    cov_abcc4_1497ct_cl <-  0.793   ; label("Multiplicative factor on CL/F for ABCC4 (MRP4) 1497C>T carriers (unitless)") # Sanchez 2011 Table 4 theta_6 = 0.793 (RSE 12.52%); carriers have ~21% lower CL/F than 1497CC wild-type
 
     # ---- IIV (diagonal omega; proportional / log-normal errors per Methods paragraph 1) ----
     # Sanchez 2011 Results 'final model adopted for CL/F' paragraph and Table 4:
@@ -104,10 +104,10 @@ Sanchez_2011_efavirenz <- function() {
     #    multiplicative genotype factors raised to their 0/1 indicator powers
     #    (so each factor reduces to 1 when the indicator = 0).
     #    Reproduces Sanchez 2011 Table 4 / final-model equation literally.
-    tvcl <- (exp(lcl) + e_ggt_cl * GGT) *
-            e_cyp2b6_6het_cl^het_6 *
-            e_cyp2b6_6hom_cl^hom_6 *
-            e_abcc4_1497ct_cl^SNP_ABCC4_1497CT_CARRIER
+    tvcl <- (exp(lcl) + cov_ggt_cl * GGT) *
+            cov_cyp2b6_6het_cl^het_6 *
+            cov_cyp2b6_6hom_cl^hom_6 *
+            cov_abcc4_1497ct_cl^SNP_ABCC4_1497CT_CARRIER
 
     # 3. Individual PK parameters
     ka <- exp(lka)

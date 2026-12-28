@@ -93,7 +93,7 @@ Panetta_2024_palbociclib_anc <- function() {
     lvc   <- log(653); label("V/F: apparent oral volume per BSA (L/m^2)")              # Table 2, AST column: V/F = 653 L/m^2
     lcl   <- log(36.5 * 24); label("CL/F: apparent oral clearance per BSA (L/day/m^2)") # Table 2, AST column: CL/F = 36.5 L/h/m^2 = 876 L/day/m^2
 
-    e_ast_cl <- -0.3; label("Exponent of the (AST / 25 U/L) power effect on CL/F (unitless)")  # Table 2, AST column: AST on CL/F = -0.3 (RSE 39.3%); p = 0.0066
+    cov_ast_cl <- -0.3; label("Exponent of the (AST / 25 U/L) power effect on CL/F (unitless)")  # Table 2, AST column: AST on CL/F = -0.3 (RSE 39.3%); p = 0.0066
 
     # =========================================================================
     # NEUTROPHIL PD LAYER. Panetta 2024 Table 3A.
@@ -209,7 +209,7 @@ Panetta_2024_palbociclib_anc <- function() {
     tlag <- exp(ltlag + etaltlag)
     ka   <- exp(lka + etalka)
     vc   <- exp(lvc + etalvc)
-    cl   <- exp(lcl + etalcl + iov_cl) * (AST / 25)^e_ast_cl
+    cl   <- exp(lcl + etalcl + iov_cl) * (AST / 25)^cov_ast_cl
 
     rbase <- exp(lrbase + etalrbase)
     kin   <- exp(lkin + etalkin + iov_kin)

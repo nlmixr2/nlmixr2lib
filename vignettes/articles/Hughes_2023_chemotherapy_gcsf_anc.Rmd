@@ -78,17 +78,17 @@ model uses those digits.
 |----------------------|-------|-----------------|
 | `lkel` (CLchemo / V) | 5 / 50 = 0.1 1/h, fixed | Table 2; Appendix S2 THETA(1), THETA(2) |
 | `lvc` (V, shared by chemotherapy and G-CSF) | 50 L, fixed | Table 2; Appendix S2 `$PK` comment 'GCSF V fixed to same as chemo V' |
-| `lka`, `e_peg_ka` | 0.123 1/h; x 0.1528455 for pegfilgrastim, fixed | Table 2; Appendix S2 `KSC = 0.123 * (0.1528455 ** PEG)` |
-| `lcl`, `e_peg_cl` | 13.3 L/h; x 0.258 for pegfilgrastim, fixed | Table 2; Appendix S2 THETA(19) |
-| `lfdepot`, `e_peg_fdepot` | 1; x 0.646 for pegfilgrastim, fixed | Table 2; Appendix S2 `F7 = 0.646 ** PEG` |
+| `lka`, `cov_peg_ka` | 0.123 1/h; x 0.1528455 for pegfilgrastim, fixed | Table 2; Appendix S2 `KSC = 0.123 * (0.1528455 ** PEG)` |
+| `lcl`, `cov_peg_cl` | 13.3 L/h; x 0.258 for pegfilgrastim, fixed | Table 2; Appendix S2 THETA(19) |
+| `lfdepot`, `cov_peg_fdepot` | 1; x 0.646 for pegfilgrastim, fixed | Table 2; Appendix S2 `F7 = 0.646 ** PEG` |
 | `lslope` | 106.682 | Appendix S2 THETA(3); Table 2 SLOPE = 107 |
 | `lmtt` | 126.246 h | Appendix S2 THETA(4); Table 2 MTT = 126 h |
 | `lgamma` | 0.16, fixed | Table 2 (Kloft 2006 mean); Appendix S2 THETA(5) |
 | `lstm1` (ST1) | 0.960093 | Appendix S2 THETA(20); Table 2 ST1 = 0.960 |
 | `lstm2` (ST2) | 0.701233 | Appendix S2 THETA(21); Table 2 ST2 = 0.701 |
-| `e_age_slope` | 0.751727 on (AGE / 57.2) | Appendix S2 THETA(27); Table 2 Sage |
-| `e_age_stm1` | 0.160139 on (AGE / 57.2) | Appendix S2 THETA(28); Table 2 Page |
-| `e_alb_mtt` | 0.325695 on (ALB / 4.1 g/dL) | Appendix S2 THETA(29); Table 2 Malb |
+| `cov_age_slope` | 0.751727 on (AGE / 57.2) | Appendix S2 THETA(27); Table 2 Sage |
+| `cov_age_stm1` | 0.160139 on (AGE / 57.2) | Appendix S2 THETA(28); Table 2 Page |
+| `cov_alb_mtt` | 0.325695 on (ALB / 4.1 g/dL) | Appendix S2 THETA(29); Table 2 Malb |
 | Regimen effects on SLOPE | 0.26865-1.74323 | Appendix S2 THETA(6, 7, 9-14, 16); Table 2 Sdrug 0.269-1.74; Figure 2b |
 | Regimen effects on MTT | 0.457641-1.88982 | Appendix S2 THETA(22-25); Table 2 Mdrug 0.458-1.89; Figure 2b |
 | `etalslope`, `etalmtt`, `etalstm1` | 0.608128, 0.108427, 0.00997778 | Appendix S2 `$OMEGA`; Table 2 omega 78.0%, 32.9%, 9.99% |
@@ -113,10 +113,10 @@ mod <- readModelDb("Hughes_2023_chemotherapy_gcsf_anc")
 ui <- rxode2::rxode(mod)
 th <- ui$theta
 
-reg_tab <- tibble::tibble(par = names(th)[grepl("^e_trt_", names(th))]) |>
+reg_tab <- tibble::tibble(par = names(th)[grepl("^cov_trt_", names(th))]) |>
   mutate(
     parameter = ifelse(grepl("_slope$", par), "SLOPE", "MTT"),
-    regimen = sub("^e_trt_(.*)_(slope|mtt)$", "\\1", par),
+    regimen = sub("^cov_trt_(.*)_(slope|mtt)$", "\\1", par),
     multiplier = exp(unname(th[par]))
   )
 

@@ -109,12 +109,12 @@ Le_2025_meropenem <- function() {
     # Size scaling. Methods: weight was applied in the base model "with
     # allometric scaling of 0.75 for CLMERO and isometric for VMERO"; the
     # exponents carry no estimate in Table 2, so they are fixed.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Table 2 footnote: (Wt/70)^0.75 on CL and Q
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Table 2 footnote: (Wt/70) on V1 and V2
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Table 2 footnote: (Wt/70)^0.75 on CL and Q
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Table 2 footnote: (Wt/70) on V1 and V2
 
     # Covariate effects (estimated).
-    e_cysc_vc <- 0.449; label("Linear slope of (CYSC/0.45) on the central volume (unitless)") # Table 2 thetaV1-SCys = 0.449 (SE 0.428); footnote V1 = thetaV1 * (Wt/70) * (1 + thetaV1-SCYS * SCys/0.45)
-    e_crcl_cl <- 0.169; label("Power exponent of (CRCL/140) on clearance (unitless)") # Table 2 thetaCL-eGFR-MS = 0.169 (SE 0.0967); footnote CL = thetaCL * (Wt/70)^0.75 * (eGFR/140)^thetaCL-eGFR-MS
+    cov_cysc_vc <- 0.449; label("Linear slope of (CYSC/0.45) on the central volume (unitless)") # Table 2 thetaV1-SCys = 0.449 (SE 0.428); footnote V1 = thetaV1 * (Wt/70) * (1 + thetaV1-SCYS * SCys/0.45)
+    cov_crcl_cl <- 0.169; label("Power exponent of (CRCL/140) on clearance (unitless)") # Table 2 thetaCL-eGFR-MS = 0.169 (SE 0.0967); footnote CL = thetaCL * (Wt/70)^0.75 * (eGFR/140)^thetaCL-eGFR-MS
 
     # Between-subject variability. Table 2 prints the raw NONMEM OMEGA
     # (variances): the bootstrap 95% CI relative width of the eta V1/V2 row,
@@ -139,11 +139,11 @@ Le_2025_meropenem <- function() {
     #   V2 = thetaV2 * (Wt/70)
     #   CL = thetaCL * (Wt/70)^0.75 * (eGFR/140)^thetaCL-eGFR-MS
     #   Q  = thetaQ  * (Wt/70)^0.75
-    cysc_vc <- 1 + e_cysc_vc * CYSC / 0.45
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * cysc_vc
-    vp <- exp(lvp + etalvc) * (WT / 70)^e_wt_vc_vp
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (CRCL / 140)^e_crcl_cl
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cysc_vc <- 1 + cov_cysc_vc * CYSC / 0.45
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * cysc_vc
+    vp <- exp(lvp + etalvc) * (WT / 70)^cov_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (CRCL / 140)^cov_crcl_cl
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

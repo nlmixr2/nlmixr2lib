@@ -63,11 +63,11 @@ available programmatically via
 | `lvp` (Vp) | 2.71 L | Table 2; Results text |
 | `lvmax` (Vmax) | 2.80 mg/day | Table 2 (printed as ug/day; see "Units of Vmax") |
 | `lkm` (Km) | 4.45 ug/mL | Table 2; Results text |
-| `e_wt_cl` | 0.695, reference 64 kg | Table 2 (theta7); Equation 7 |
-| `e_alb_cl` | -0.657, reference 38 g/L | Table 2 (theta9); Equation 7 |
-| `e_conmed_chemo_cl` | -0.200 | Table 2 (theta10); Equation 7 |
-| `e_wt_vc` | 0.369, reference 64 kg | Table 2 (theta8); Equation 8 |
-| `e_sexf_vc` | -0.164 | Table 2 (theta11); Equation 8 |
+| `cov_wt_cl` | 0.695, reference 64 kg | Table 2 (theta7); Equation 7 |
+| `cov_alb_cl` | -0.657, reference 38 g/L | Table 2 (theta9); Equation 7 |
+| `cov_conmed_chemo_cl` | -0.200 | Table 2 (theta10); Equation 7 |
+| `cov_wt_vc` | 0.369, reference 64 kg | Table 2 (theta8); Equation 8 |
+| `cov_sexf_vc` | -0.164 | Table 2 (theta11); Equation 8 |
 | `etalcl`, `etalvc` variances | 0.0854, 0.0221 | Results text; Table 2 (29.2%, 14.9%) |
 | CL-Vc covariance | 0.0128 | Table 2 |
 | `etalvp` variance | 0.604^2 | Table 2, 60.4% |
@@ -94,11 +94,11 @@ statements check the equation forms and the reference values directly.
 ```{r covariate-arithmetic}
 th <- ui$theta
 cl_of <- function(WT = 64, ALB = 38, CHEMO = 0) {
-  exp(th[["lcl"]] + th[["e_wt_cl"]] * log(WT / 64) + th[["e_alb_cl"]] * log(ALB / 38) +
-    th[["e_conmed_chemo_cl"]] * CHEMO)
+  exp(th[["lcl"]] + th[["cov_wt_cl"]] * log(WT / 64) + th[["cov_alb_cl"]] * log(ALB / 38) +
+    th[["cov_conmed_chemo_cl"]] * CHEMO)
 }
 vc_of <- function(WT = 64, SEXF = 0) {
-  exp(th[["lvc"]] + th[["e_wt_vc"]] * log(WT / 64) + th[["e_sexf_vc"]] * SEXF)
+  exp(th[["lvc"]] + th[["cov_wt_vc"]] * log(WT / 64) + th[["cov_sexf_vc"]] * SEXF)
 }
 arith <- tibble::tribble(
   ~statement, ~paper, ~model,

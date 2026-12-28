@@ -66,11 +66,11 @@ below collects them in one place for review.
 | `lq` (Q = K21*V2)    | log(108.79) L/h   | Computed from K21 = 0.946, V2 = 115 (Table 2) |
 | `lq2` (Q2 = K31*V3)  | log(54.144) L/h   | Computed from K31 = 0.141, V3 = 384 (Table 2) |
 | `lq3` (Q3 = K41*V4)  | log(13.580) L/h   | Computed from K41 = 0.0229, V4 = 593 (Table 2) |
-| `e_crcl_cl`          | 0.134             | Table 2 (CLCR on CL) and explicit CL formula p.1610 |
-| `e_bsa_cl`           | 0.542             | Table 2 (BSA on CL) and explicit CL formula p.1610 |
-| `e_pldh_cl`          | 0.865             | Table 2 (PLDH on CL) and explicit CL formula p.1610 |
-| `e_wt_vp2`           | 0.498             | Table 2 (WT on V3) |
-| `e_wt_vp3`           | 0.650             | Table 2 (WT on V4) |
+| `cov_crcl_cl`          | 0.134             | Table 2 (CLCR on CL) and explicit CL formula p.1610 |
+| `cov_bsa_cl`           | 0.542             | Table 2 (BSA on CL) and explicit CL formula p.1610 |
+| `cov_pldh_cl`          | 0.865             | Table 2 (PLDH on CL) and explicit CL formula p.1610 |
+| `cov_wt_vp2`           | 0.498             | Table 2 (WT on V3) |
+| `cov_wt_vp3`           | 0.650             | Table 2 (WT on V4) |
 | IIV variances        | log(CV^2 + 1)     | Table 2 CV% values via the standard log-normal mapping |
 | IIV corr(CL,V4)      | 0.726             | Table 2 (correlation block) |
 | IIV corr(V,V2)       | 0.644             | Table 2 (correlation block) |

@@ -102,14 +102,14 @@ log transform.
 | `lkkill` (KDEATH) | 0.00019 1/(nM*day) | Table 2 |
 | `lp` (KGR) | 0.00319 1/day | Table 2 |
 | `lkpout` (KDIFF) | 4.45 1/day | Table 2 |
-| `e_alb_cl` | -0.879 | Table 2; reference 38 g/L from control stream |
-| `e_sbcma_cl` | 0.258 | Table 2; reference 72.85 ng/mL from control stream |
-| `e_sexf_cl` | -0.126 | Table 2; form (1 + theta) from control stream |
-| `e_wt_cl` | 0.488 | Table 2; reference 74.65 kg from control stream |
-| `e_sbcma_kkill` | 0.318 | Table 2 |
-| `e_sexf_vc` | -0.136 | Table 2 |
-| `e_wt_vc` | 0.506 | Table 2 |
-| `e_dis_emd_kkill` | -0.684 | Table 2 |
+| `cov_alb_cl` | -0.879 | Table 2; reference 38 g/L from control stream |
+| `cov_sbcma_cl` | 0.258 | Table 2; reference 72.85 ng/mL from control stream |
+| `cov_sexf_cl` | -0.126 | Table 2; form (1 + theta) from control stream |
+| `cov_wt_cl` | 0.488 | Table 2; reference 74.65 kg from control stream |
+| `cov_sbcma_kkill` | 0.318 | Table 2 |
+| `cov_sexf_vc` | -0.136 | Table 2 |
+| `cov_wt_vc` | 0.506 | Table 2 |
+| `cov_dis_emd_kkill` | -0.684 | Table 2 |
 | `etalcl`, `etalvc`, `etalvp`, `etalkkill`, `etalp` | 0.152, 0.063, 1.038, 1.028, 2.385 | Table 2 BSV CV% 40.5, 25.5, 135, 134, 314, as log(1 + CV^2) |
 | `etalq`, `etalkdeg`, `etalkd`, `etalkpout` | 0.0225 (fixed) | Control stream `$OMEGA` (FIX) |
 | `expSd_sbcma_free`, `expSd_sbcma_complex`, `expSd`, `expSd_mprotein_obs` | sqrt of 0.424, 0.609, 0.131, 0.108 | Table 2 residual variances (additive on log scale) |

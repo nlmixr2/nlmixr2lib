@@ -1,0 +1,375 @@
+---
+title: "Tenofovir diphosphate in dried blood spots (Mugwanya 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenofovir diphosphate in dried blood spots (Mugwanya 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mugwanya_2025_tenofovir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Mugwanya_2025_tenofovir"))$description`
+* Article: <https://doi.org/10.1371/journal.pmed.1004732> (open access; PMC12435667)
+
+Mugwanya 2025 is a randomized directly observed dosing study of oral
+emtricitabine/tenofovir disoproxil fumarate (F/TDF, Truvada 200/300 mg) PrEP in
+Kenyan cisgender women. Its population PK analysis is a one-compartment
+nonlinear mixed-effects model of tenofovir diphosphate (TFV-DP) in dried blood
+spots (DBS): TFV-DP rises towards a steady-state asymptote that is proportional
+to the number of doses per week and declines with a first-order half-life after
+dosing stops. The fitted asymptotes define DBS adherence benchmarks for women.
+
+# Population
+
+Fifty-four healthy women without HIV, aged 18-30 years (median 22, IQR 20-25),
+were randomized 1:1:1 to one F/TDF tablet on 2 (Monday, Tuesday), 4 (Monday,
+Tuesday, Thursday, Friday) or 7 days per week for 8 weeks at KEMRI Thika, Kenya
+(NCT05057858). Median weight was 57 kg (IQR 53.0-65.5), hematocrit 41% and
+Cockcroft-Gault creatinine clearance 132 mL/min (Table 1). DBS were sampled at
+day 4, then weekly through week 8, and at two washout visits 1-8 weeks after
+the last dose. 1790 of 1792 expected doses were directly observed. Fifty-three
+women contributed DBS data to the population PK model (Table 4 footnote).
+
+The same information is available programmatically via
+`readModelDb("Mugwanya_2025_tenofovir")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order loss, `Css = dose rate / CL` | n/a | Methods (Statistical analysis): "one-compartment nonlinear mixed effects population pharmacokinetic model"; protocol (S2 File): `Ct = Css (1 - exp(-k t))` and `Css = (dose rate)/CL` |
+| `lcl` | `log(300 / 1457)` = 0.2059 (mg/day)/(fmol/punch) | Table 4: asymptote 1457 fmol/punch at 7 doses/week (832 at 4, 416 at 2; all 208 per weekly dose) |
+| `lkel` | `log(log(2) / 17.5)` = 0.0396 1/day | Results and Figure 5: half-life 17.5 days (95% CI 16.7-18.4) |
+| `etalcl` | 0.1201 (CV 35.7%) | Table 4 quartiles 1106-1808, 631-1033, 316-516 (half-IQR / (0.6745 x median) = 0.357 in every arm) |
+| `propSd` | `fixed(0)` | Not reported (Table 4 footnote) |
+| `Cc = central / vc` | fmol/punch (70:30 extraction) | Methods (Procedures) |
+
+# Virtual cohorts
+
+Two event tables are used: the study design (8 weeks of dosing followed by an
+8-week washout) and a 40-week dosing course that reaches steady state (16
+half-lives) before a 10-week washout. Each arm has 200 virtual women. Day 0 is a
+Monday. Observation times are offset from the integer dose times so every
+sample is unambiguously before or after a dose.
+
+```{r cohort}
+dose_days <- list("2 doses/week" = c(0, 1), "4 doses/week" = c(0, 1, 3, 4), "7 doses/week" = 0:6)
+dpw <- c("2 doses/week" = 2, "4 doses/week" = 4, "7 doses/week" = 7)
+
+make_cohort <- function(n, arm, weeks, obs_times, id_offset = 0L) {
+  d_times <- as.vector(outer(dose_days[[arm]], 7 * (seq_len(weeks) - 1), "+"))
+  ids <- id_offset + seq_len(n)
+  doses <- expand.grid(id = ids, time = d_times) |>
+    mutate(evid = 1L, amt = 300, cmt = "central")
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(arm = arm) |>
+    arrange(id, time, desc(evid))
+}
+
+arms <- names(dose_days)
+n_arm <- 200L
+
+study_obs <- sort(unique(c(0, seq(0.5, 111.5, by = 1), 4, 56)))
+events_study <- bind_rows(lapply(seq_along(arms), function(i) {
+  make_cohort(n_arm, arms[i], weeks = 8, obs_times = study_obs, id_offset = (i - 1L) * n_arm)
+}))
+
+ss_week <- c(273, 280) + 0.125
+ss_obs <- sort(unique(c(0, seq(0.5, 349.5, by = 1), seq(ss_week[1], ss_week[2], by = 0.25),
+                        seq(280.125, 350.125, by = 1))))
+events_ss <- bind_rows(lapply(seq_along(arms), function(i) {
+  make_cohort(n_arm, arms[i], weeks = 40, obs_times = ss_obs, id_offset = (i - 1L) * n_arm)
+}))
+
+stopifnot(
+  !anyDuplicated(unique(events_study[, c("id", "time", "evid")])),
+  !anyDuplicated(unique(events_ss[, c("id", "time", "evid")]))
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Mugwanya_2025_tenofovir")
+mod_typ <- rxode2::zeroRe(mod)
+
+rxode2::rxSetSeed(20251)
+sim_study <- rxode2::rxSolve(mod, events = events_study, keep = "arm") |> as.data.frame()
+sim_ss <- rxode2::rxSolve(mod, events = events_ss, keep = "arm") |> as.data.frame()
+
+one_per_arm <- events_ss |> group_by(arm) |> filter(id == min(id)) |> ungroup()
+typ_ss <- rxode2::rxSolve(mod_typ, events = one_per_arm, keep = "arm") |> as.data.frame()
+one_per_arm_study <- events_study |> group_by(arm) |> filter(id == min(id)) |> ungroup()
+typ_study <- rxode2::rxSolve(mod_typ, events = one_per_arm_study, keep = "arm") |> as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 3: accumulation during directly observed dosing
+
+Figure 3 shows the population-mean fit of the dosing-phase model. Below, the
+packaged model's typical profile with dosing continued to day 100 (solid) is
+compared with the constant-input form `Css (1 - exp(-k t))` used by the authors,
+evaluated with the Table 4 asymptotes and the printed 17.5-day half-life
+(dashed), and with points the maintainers read off the solid curves of
+Figure 3 (crosses). The points are shown for comparison only; nothing was fitted
+to them.
+
+```{r figure-3}
+events_fig3 <- bind_rows(lapply(seq_along(arms), function(i) {
+  make_cohort(1L, arms[i], weeks = 15, obs_times = seq(0.5, 100.5, by = 0.5), id_offset = i - 1L)
+}))
+typ_fig3 <- rxode2::rxSolve(mod_typ, events = events_fig3, keep = "arm") |> as.data.frame()
+
+kel <- log(2) / 17.5
+css_tab4 <- c("2 doses/week" = 416, "4 doses/week" = 832, "7 doses/week" = 1457)
+analytic <- expand.grid(time = seq(0, 100, by = 1), arm = arms, stringsAsFactors = FALSE) |>
+  mutate(Cc = css_tab4[arm] * (1 - exp(-kel * time)))
+
+fig3_digitised <- tibble::tribble(
+  ~arm, ~time, ~Cc,
+  "7 doses/week", 20, 904, "7 doses/week", 40, 1244, "7 doses/week", 60, 1375, "7 doses/week", 99, 1445,
+  "4 doses/week", 20, 517, "4 doses/week", 40, 712, "4 doses/week", 60, 787, "4 doses/week", 99, 825,
+  "2 doses/week", 20, 258, "2 doses/week", 40, 356, "2 doses/week", 60, 394, "2 doses/week", 99, 414
+)
+
+ggplot(typ_fig3, aes(time, Cc, colour = arm)) +
+  geom_line() +
+  geom_line(data = analytic, linetype = "dashed") +
+  geom_point(data = fig3_digitised, shape = 4, size = 3) +
+  labs(x = "Study day", y = "TFV-DP in DBS (fmol/punch)", colour = NULL,
+       caption = "Replicates Figure 3 of Mugwanya 2025 (typical values).")
+```
+
+```{r figure-3-table}
+fig3_digitised |>
+  mutate(analytic_17.5d = css_tab4[arm] * (1 - exp(-kel * time)),
+         pct_diff = round(100 * (analytic_17.5d / Cc - 1), 1),
+         analytic_17.5d = round(analytic_17.5d)) |>
+  dplyr::rename("Arm" = arm, "Day" = time, "Figure 3 (digitised)" = Cc,
+                "Css (1 - exp(-k t)), t1/2 17.5 d" = analytic_17.5d, "% difference" = pct_diff) |>
+  knitr::kable(caption = "Figure 3 mean curve versus the printed half-life.")
+```
+
+The printed 17.5-day half-life rises more slowly than the Figure 3 curves: the
+packaged model is about 12% lower at day 20, 7% lower at day 40, 4% lower at
+day 60 and 1-1.5% lower at day 99. The Figure 3 curves correspond to a half-life near 14 days, which the
+paper does not print (see Assumptions and deviations).
+
+## Week 8 concentrations against Table 2
+
+```{r week8}
+wk8 <- sim_study |>
+  filter(abs(time - 56) < 1e-6) |>
+  group_by(arm) |>
+  summarise(sim_median = median(Cc), sim_q25 = quantile(Cc, 0.25), sim_q75 = quantile(Cc, 0.75),
+            .groups = "drop")
+obs_wk8 <- tibble::tribble(
+  ~arm, ~obs_median, ~obs_q25, ~obs_q75,
+  "2 doses/week", 359, 266, 464,
+  "4 doses/week", 749, 596, 923,
+  "7 doses/week", 1389, 1151, 1551
+)
+wk8_cmp <- left_join(wk8, obs_wk8, by = "arm") |>
+  mutate(pct_diff_median = 100 * (sim_median / obs_median - 1))
+wk8_cmp |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename("Arm" = arm, "Simulated median" = sim_median, "Simulated Q1" = sim_q25,
+                "Simulated Q3" = sim_q75, "Observed median" = obs_median, "Observed Q1" = obs_q25,
+                "Observed Q3" = obs_q75, "% difference (median)" = pct_diff_median) |>
+  knitr::kable(caption = "Day 56 simulated versus observed week 8 DBS TFV-DP (Table 2, fmol/punch).")
+
+stopifnot(all(abs(wk8_cmp$pct_diff_median) < 20))
+```
+
+```{r vpc-study}
+sim_study |>
+  group_by(arm, time) |>
+  summarise(q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_pointrange(data = obs_wk8, aes(x = 56, y = obs_median, ymin = obs_q25, ymax = obs_q75),
+                  inherit.aes = FALSE) +
+  geom_vline(xintercept = 56, linetype = "dotted") +
+  labs(x = "Study day", y = "TFV-DP in DBS (fmol/punch)", colour = NULL, fill = NULL,
+       caption = paste("Median and 90% interval of 200 virtual women per arm; 8 weeks of dosing then washout.",
+                       "Black: observed week 8 median and IQR (Table 2).", sep = "\n"))
+```
+
+## Figure 5: washout decay
+
+```{r figure-5}
+typ_study |>
+  filter(time >= 56) |>
+  mutate(washout_day = time - 56) |>
+  ggplot(aes(washout_day, Cc, colour = arm)) +
+  geom_line() +
+  labs(x = "Washout day", y = "TFV-DP in DBS (fmol/punch)", colour = NULL,
+       caption = "Replicates Figure 5 of Mugwanya 2025 (typical values; half-life 17.5 days).")
+```
+
+# PKNCA validation
+
+Steady-state average concentration over the last dosing week of the 40-week
+course (`cav`) is the model's counterpart of the Table 4 asymptote, and the
+washout half-life is the counterpart of the 17.5-day estimate.
+
+```{r pknca}
+run_nca <- function(sim, events) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    select(id, time, Cc, arm)
+  conc <- bind_rows(conc, conc |> distinct(id, arm) |> mutate(time = 0, Cc = 0)) |>
+    distinct(id, arm, time, .keep_all = TRUE) |>
+    arrange(id, arm, time)
+  doses <- events |>
+    filter(evid == 1) |>
+    select(id, time, amt, arm)
+  intervals <- data.frame(
+    start = c(ss_week[1], 280.125),
+    end = c(ss_week[2], 350.125),
+    cav = c(TRUE, FALSE),
+    half.life = c(FALSE, TRUE)
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | arm + id),
+    PKNCA::PKNCAdose(doses, amt ~ time | arm + id),
+    intervals = intervals
+  ))
+}
+
+nca_sim <- run_nca(sim_ss, events_ss)
+nca_typ <- run_nca(typ_ss, one_per_arm)
+```
+
+## Comparison against published estimates
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm, ~cav, ~half.life,
+  "2 doses/week", 416, 17.5,
+  "4 doses/week", 832, 17.5,
+  "7 doses/week", 1457, 17.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = published,
+  by = "arm",
+  units = c(cav = "fmol/punch", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (200 women per arm) versus Table 4 asymptotes and the Figure 5 half-life. * differs by >20%.")
+```
+
+```{r nca-assert}
+res_sim <- as.data.frame(nca_sim$result)
+res_typ <- as.data.frame(nca_typ$result)
+
+typ_check <- res_typ |>
+  filter(PPTESTCD %in% c("cav", "half.life")) |>
+  select(arm, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(cav_expected = 1457 / 7 * dpw[arm],
+         pct_cav = 100 * (cav / cav_expected - 1),
+         pct_half_life = 100 * (half.life / 17.5 - 1))
+knitr::kable(typ_check |> mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+               dplyr::rename("Arm" = arm, "Typical cav" = cav, "Typical half-life (day)" = half.life,
+                             "Expected cav (208.1 x doses/week)" = cav_expected,
+                             "% difference (cav)" = pct_cav, "% difference (half-life)" = pct_half_life),
+             caption = "Typical-value steady state: the time-averaged bolus profile equals the asymptote.")
+
+quartiles <- res_sim |>
+  filter(PPTESTCD == "cav") |>
+  select(id, arm, cav = PPORRES) |>
+  group_by(arm) |>
+  summarise(q25 = quantile(cav, 0.25), q50 = median(cav), q75 = quantile(cav, 0.75), .groups = "drop") |>
+  left_join(tibble::tribble(
+    ~arm, ~tab4_q25, ~tab4_q50, ~tab4_q75,
+    "2 doses/week", 316, 416, 516,
+    "4 doses/week", 631, 832, 1033,
+    "7 doses/week", 1106, 1457, 1808
+  ), by = "arm")
+knitr::kable(quartiles |> mutate(across(where(is.numeric), round)) |>
+               dplyr::rename("Arm" = arm, "Simulated Q1" = q25, "Simulated median" = q50,
+                             "Simulated Q3" = q75, "Table 4 Q1" = tab4_q25, "Table 4 median" = tab4_q50,
+                             "Table 4 Q3" = tab4_q75),
+             caption = "Distribution of the steady-state asymptote (fmol/punch).")
+
+stopifnot(
+  # Same parameters on both sides: pure numerical error.
+  all(abs(typ_check$pct_cav) < 1),
+  all(abs(typ_check$pct_half_life) < 1),
+  # Simulated cohort centre and quartiles against Table 4.
+  all(abs(quartiles$q50 / quartiles$tab4_q50 - 1) < 0.10),
+  all(abs(quartiles$q25 / quartiles$tab4_q25 - 1) < 0.15),
+  all(abs(quartiles$q75 / quartiles$tab4_q75 - 1) < 0.15)
+)
+```
+
+## Adherence benchmarks
+
+The rounded 25th percentiles of the fitted asymptotes give the DBS benchmarks
+(70:30 extraction). Multiplying by the paper's 50:50 / 70:30 extraction ratio of
+1.27 (95% CI 1.25-1.28) gives the updated benchmarks of Figure 6.
+
+```{r benchmarks}
+quartiles |>
+  transmute(arm, `Table 4 Q1 (70:30)` = tab4_q25, `Simulated Q1 (70:30)` = round(q25),
+            `Simulated Q1 x 1.27 (50:50)` = round(1.27 * q25)) |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(caption = "Figure 6 benchmarks: 350 / 700 / 1250 fmol/punch (70:30) and 450 / 900 / 1600 (50:50).")
+```
+
+# Assumptions and deviations
+
+- **Doses are boluses, the paper's model is constant input.** The authors fitted
+  `Ct = Css (1 - exp(-k t))`, which treats each regimen as a constant dosing
+  rate. The packaged model gives each 300 mg TDF tablet as a bolus into the
+  single DBS compartment, so the Monday-Tuesday 2-dose schedule produces a
+  weekly saw-tooth around the authors' curve. The time-averaged steady state is
+  identical (`Css = dose rate / CL`, checked above), and real adherence patterns
+  can be simulated directly from dosing records.
+- **The accumulation-phase rate constant is not printed.** The Methods describe
+  one model estimating both the asymptotes and the half-life, but the Table 4
+  footnote says the asymptotes came from the dosing-phase data and the Figure 5
+  caption says the 17.5-day half-life came from the washout data. Only the
+  washout half-life is printed; the packaged model uses it for both phases.
+  The Figure 3 curves rise faster, as if the half-life were about 14 days (see
+  the Figure 3 table above); the maintainers did not fit that value, and the
+  question has been put to the authors.
+- **Log-normal instead of normal between-subject variability.** Table 4 says
+  the asymptote quartiles come from a normal random effect; they give a CV of
+  35.7% in every arm. A normal random effect with that CV makes the asymptote
+  negative for about 0.3% of subjects, so the packaged model uses a log-normal
+  random effect on CL with the same CV (`omega^2 = log(1 + 0.357^2)`). The
+  median is unchanged and the quartiles shift by 2-4% (table above). No
+  variability on the half-life was reported, so none is included.
+- **Residual error is not reported**; `propSd` is fixed to 0.
+- **Concentrations are 70:30 extraction values**, the method of the original
+  DOT-DBS benchmarks. For laboratories reporting 50:50 extraction, multiply
+  `Cc` by 1.27 (Results, S2 Fig).
+- **Dose units.** The amount state is in mg of TDF; `vc` converts it to
+  fmol/punch of TFV-DP. Emtricitabine triphosphate was not modelled by the
+  authors (DBS FTC-TP was mostly unquantifiable) and PBMC TFV-DP was summarised
+  descriptively only, so neither is included.
+- **Covariates.** Age, weight, hematocrit and creatinine clearance were tested
+  in a separate b-spline regression (S1 Table) and none was retained; they are
+  listed in `covariatesDataExcluded`.
+- Table 1 prints the 2-dose arm BMI median as "221.9", an evident typesetting
+  error for 21.9; it is not used by the model.
+- No correction notice for the article was found in Europe PMC on 2026-12-22.

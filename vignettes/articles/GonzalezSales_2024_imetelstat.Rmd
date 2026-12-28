@@ -70,7 +70,7 @@ registered MYF3001 myelofibrosis dose is 9.4 mg/kg once every 3 weeks.
 Baseline spleen volume was available only from patients with myelofibrosis
 (Study MYF2001) per Results, 'Patient characteristics at baseline'; the
 MF-cohort median spleen volume of 3010 cm^3 (Figure 4 caption) is the
-covariate-effect anchor for the `SPLV` power term on `Bmax`. The 374 of 4375
+covariate-effect anchor for the `ORGVOL_SPLEEN` power term on `Bmax`. The 374 of 4375
 plasma observations (8.55%) below the limit of quantification were handled by
 the Beal 2001 M3 method.
 
@@ -112,7 +112,7 @@ NONMEM supplement control stream (`PSP4-13-1264-s001.txt`).
 | IIV CL / Vc (BLOCK 2x2)          | var 0.189 / 0.0655   | Table 2 'IIV on CL' (43.7% CV) / 'IIV on Vc' (25.7% CV); supplement S1 $OMEGA BLOCK |
 | Correlation r(CL,Vc)             | 0.545 (cov 0.0602)   | Table 2, row 'Correlation between ETA on CL and Vc'                                 |
 | IIV Bmax (diagonal)              | var 0.181            | Table 2 'IIV on Bmax' (45.8% CV); supplement S1 $OMEGA line 196                     |
-| Proportional residual error      | 0.218                | Table 2 'Residual variability' (21.8% CV)                                           |
+| Log-scale residual SD            | 0.2155               | Table 2 'Residual variability' (21.8% CV; `sqrt(log(1 + 0.218^2))`)                 |
 | ODE system                       | n/a (structure)      | Supplement S1 `$DES` block (lines 133-138)                                          |
 | Time-on-CL functional form       | T50 / (T50 + t)      | Supplement S1 lines 107-108, 122 (`TIME_CL = TIME/(TIME+T50)`)                      |
 | Spleen-on-Bmax MF gating         | gated to MF subjects | Supplement S1 lines 76-80 (`IF(STDY.EQ.6) ... SPLEFF_BMAX = (SPLV0/3010)^THETA(9)`) |
@@ -157,7 +157,7 @@ make_imetelstat_cohort <- function(n,
     SEXF   = sexf,
     DIS_MF = as.integer(is_mf),
     DIS_MM = 0L,
-    SPLV   = if (is_mf) 3010 else 3010,  # SPLV is gated by DIS_MF in the model
+    ORGVOL_SPLEEN   = if (is_mf) 3010 else 3010,  # SPLV is gated by DIS_MF in the model
     DOSE   = amt_umol,
     amt_umol = amt_umol
   )
@@ -195,7 +195,7 @@ make_imetelstat_cohort <- function(n,
   bind_rows(dose_df, obs_df) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     dplyr::select(id, time, evid, amt, cmt, rate,
-                  WT, SEXF, DIS_MF, DIS_MM, SPLV, DOSE)
+                  WT, SEXF, DIS_MF, DIS_MM, ORGVOL_SPLEEN, DOSE)
 }
 
 lrmds_events <- make_imetelstat_cohort(
@@ -298,7 +298,7 @@ build_sex_events <- function(sexf_value, id_value) {
   ev$SEXF   <- sexf_value
   ev$DIS_MF <- 0L
   ev$DIS_MM <- 0L
-  ev$SPLV   <- 3010
+  ev$ORGVOL_SPLEEN   <- 3010
   ev$DOSE   <- dose_umol_sex
   ev$id     <- id_value
   ev$sex    <- ifelse(sexf_value == 1L, "Female", "Male")
@@ -430,9 +430,9 @@ knitr::kable(
 - **IIV on residual variability dropped.** Gonzalez-Sales 2024 Table 2
   reports a between-subject variability on the residual error standard
   deviation (omega^2 = 0.302 on log(W); CV ~54.6%) in addition to the typical
-  proportional CV of 21.8%. The marginal residual variance therefore exceeds
+  residual CV of 21.8%. The marginal residual variance therefore exceeds
   the typical value. This implementation collapses the residual to a single
-  proportional error `propSd = 0.218` (matching the typical-value CV) and does
+  lognormal error `expSd = 0.2155` (matching the typical-value CV) and does
   not estimate per-subject residual scales. Downstream simulations
   consequently understate the residual spread slightly; for typical-value
   predictions and PKNCA validation against geometric-mean exposures this is

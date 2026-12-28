@@ -101,14 +101,14 @@ Zhou_1996_ganciclovir <- function() {
     # Structural PK -- Yang 2023 Table 3, Zhou et al. (1996) row. Both CL and Vc
     # are additive-linear in a covariate with a non-zero intercept, so the
     # exponentiated intercepts below are the covariate-free components and the
-    # e_* parameters are additive slopes (not power exponents). Clearance in L/h,
+    # cov_* parameters are additive slopes (not power exponents). Clearance in L/h,
     # volume in L. IV-only model, so no absorption parameters.
     lcl <- log(0.262); label("Covariate-free intercept of clearance (L/h)")               # Yang 2023 Table 3 (Zhou 1996): CL = 0.262 + (0.00271 * ASCC)
     lvc <- log(0.627); label("Covariate-free intercept of central volume (L)")            # Yang 2023 Table 3 (Zhou 1996): Vc = 0.627 + (0.437 * BW)
 
     # Additive-linear covariate slopes.
-    e_crcl_cl <- 0.00271; label("Additive slope of ASCC on CL (L/h/(mL/min/1.73 m^2))")  # Yang 2023 Table 3 (Zhou 1996): + 0.00271 * ASCC
-    e_wt_vc   <- 0.437  ; label("Additive slope of WT on Vc (L/kg)")                   # Yang 2023 Table 3 (Zhou 1996): + 0.437 * BW
+    cov_crcl_cl <- 0.00271; label("Additive slope of ASCC on CL (L/h/(mL/min/1.73 m^2))")  # Yang 2023 Table 3 (Zhou 1996): + 0.00271 * ASCC
+    cov_wt_vc   <- 0.437  ; label("Additive slope of WT on Vc (L/kg)")                   # Yang 2023 Table 3 (Zhou 1996): + 0.437 * BW
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so the diagonal variances are (BSV% / 100)^2: CL 35.4% -> 0.354^2 = 0.125316,
@@ -134,8 +134,8 @@ Zhou_1996_ganciclovir <- function() {
     # Additive-linear covariate models with exponential between-subject variability
     # applied to the assembled typical value (the Georges_2009_ceftazidime.R
     # pattern for additive-intercept clearance).
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
-    vc <- (exp(lvc) + e_wt_vc   * WT)   * exp(etalvc)
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
+    vc <- (exp(lvc) + cov_wt_vc   * WT)   * exp(etalvc)
 
     kel <- cl / vc
 

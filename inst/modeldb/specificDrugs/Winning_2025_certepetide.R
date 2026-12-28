@@ -151,7 +151,7 @@ Winning_2025_certepetide <- function() {
     lvc        <- log(5.87); label("Central volume of distribution Vc at WT = 70 kg (L)")             # Table 1 theta_Vc = 5.87 L (95% CI 5.23, 6.51)
     lvp        <- log(10.3); label("Peripheral volume of distribution Vp at WT = 70 kg (L)")          # Table 1 theta_Vp = 10.3 L (95% CI 9.51, 11.1)
     lq         <- log(24.9); label("Intercompartmental clearance Q (L/h)")                            # Table 1 theta_Q = 24.9 L/h (95% CI 21.7, 28.2)
-    lcl_nonren <- log(2.56); label("Non-renal clearance CL_NR, independent of CrCL (L/h)")            # Table 1 theta_CLNR = 2.56 L/h (95% CI 1.41, 3.71)
+    lcl_nonrenal <- log(2.56); label("Non-renal clearance CL_NR, independent of CrCL (L/h)")            # Table 1 theta_CLNR = 2.56 L/h (95% CI 1.41, 3.71)
     lcl_renal  <- log(4.32); label("Renal clearance CL_R at CrCL = 90 mL/min (L/h)")                  # Table 1 theta_CLR = 4.32 L/h (95% CI 3.22, 5.42)
 
     # -------------------------------------------------------------------
@@ -160,8 +160,8 @@ Winning_2025_certepetide <- function() {
     # the final model carries renal function on CL instead (Results,
     # Pharmacokinetic Model).
     # -------------------------------------------------------------------
-    e_wt_vc <- 0.933; label("Power exponent on (WT / 70) for Vc (unitless)")                          # Table 1 theta_WT-Vc = 0.933 (95% CI 0.602, 1.26)
-    e_wt_vp <- 0.879; label("Power exponent on (WT / 70) for Vp (unitless)")                          # Table 1 theta_WT-Vp = 0.879 (95% CI 0.558, 1.20)
+    cov_wt_vc <- 0.933; label("Power exponent on (WT / 70) for Vc (unitless)")                          # Table 1 theta_WT-Vc = 0.933 (95% CI 0.602, 1.26)
+    cov_wt_vp <- 0.879; label("Power exponent on (WT / 70) for Vp (unitless)")                          # Table 1 theta_WT-Vp = 0.879 (95% CI 0.558, 1.20)
 
     # -------------------------------------------------------------------
     # Interindividual variability. Log-normal per Equation (1),
@@ -210,10 +210,10 @@ Winning_2025_certepetide <- function() {
     #
     # Q carries no covariate effect and no IIV (Table 1).
     # -------------------------------------------------------------------
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
-    cl <- (exp(lcl_nonren) + exp(lcl_renal) * (CRCL / 90)) * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * (CRCL / 90)) * exp(etalcl)
 
     # -------------------------------------------------------------------
     # 2. Micro-constants.

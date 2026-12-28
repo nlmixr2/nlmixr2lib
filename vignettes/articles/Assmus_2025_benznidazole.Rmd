@@ -72,19 +72,19 @@ source location. The table below collects them.
 | `lcl` (CL/F) | 1.30 L/h | Table 2 |
 | `lvc` (V/F) | 31.6 L | Table 2 |
 | `lfdepot` (F) | 1, fixed | Table 2; Methods, popPK analysis (i) |
-| `e_wt_cl` | 0.75, fixed | Methods, popPK analysis (i) |
-| `e_wt_vc` | 1.0, fixed | Methods, popPK analysis (i) |
+| `cov_wt_cl` | 0.75, fixed | Methods, popPK analysis (i) |
+| `cov_wt_vc` | 1.0, fixed | Methods, popPK analysis (i) |
 | Reference weight | 65 kg | Methods, popPK analysis (i); Table 1 median |
-| `e_conmed_fosravuconazole_cl` | +17.7 % | Table 2 |
-| `e_sexf_fdepot` | -12.9 % (men vs women) | Table 2 |
+| `cov_conmed_fosravuconazole_cl` | +17.7 % | Table 2 |
+| `cov_sexf_fdepot` | -12.9 % (men vs women) | Table 2 |
 | `etalmtt` | 61.6 % CV | Table 2 |
 | `etalcl` | 18.9 % CV | Table 2 |
 | `etalfdepot` | 10.2 % CV | Table 2 |
 | `expSd` | `sqrt(0.076)` | Table 2 (variance of residual error) |
 | `d/dt(auc_central) <- Cc` (AUCinf) | n/a | Methods, Definition of exposure metrics |
 | `logit(p) = b0 + b1 * x + b2 * Ct` | n/a | Equation 2 |
-| `e_auc_logit` | `log(0.9995)` | Table 3, mITT incl. placebo, AUCinf column |
-| `e_ct_tcruzi_base_logit` | `log(0.9021)` | Table 3, same column |
+| `cov_auc_logit` | `log(0.9995)` | Table 3, mITT incl. placebo, AUCinf column |
+| `cov_ct_tcruzi_base_logit` | `log(0.9021)` | Table 3, same column |
 | `b0_qpcr` | 3.496 | **Not published** -- digitised from Fig 8a; see Assumptions |
 | Median baseline Ct | 37.7 cycles | Table 1 (PK/PD mITT column) |
 | IC90 in DBS | 7.61 mg/L (29.3 uM) | Methods, Definition of exposure metrics |
@@ -796,7 +796,7 @@ tibble::tribble(
 - **Sex reference category.** The register canonical `SEXF` uses 0 (male) as its
   reference, but Assmus 2025 reports typical values for a *female* subject. The
   published -12.9 % male effect is therefore applied as
-  `(1 + e_sexf_fdepot * (1 - SEXF))` so the Table 2 structural estimates stay
+  `(1 + cov_sexf_fdepot * (1 - SEXF))` so the Table 2 structural estimates stay
   verbatim -- the same construction used by `Bajaj_2017_nivolumab.R`,
   `Wada_2023_sparsentan.R` and `Birgersson_2019_artesunate.R`.
 - **Covariate distributions are assumed.** Body weight is drawn from a normal

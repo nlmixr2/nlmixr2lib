@@ -72,7 +72,7 @@ Bian_2024_lefamulin_original_ppb <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear (non-power) proportional shift on CL:",
-        "CL = [1 + e_alb_cl * (ALB_gdL - 4.1)] * clphase * theta1 (Bian 2024",
+        "CL = [1 + cov_alb_cl * (ALB_gdL - 4.1)] * clphase * theta1 (Bian 2024",
         "Equation 1). The structural coefficient was calibrated in g/dL, so",
         "model() applies the inline SI-to-US conversion alb_gdL <- ALB * 0.1",
         "required by the covariate register's ALB Units note (same construction",
@@ -92,7 +92,7 @@ Bian_2024_lefamulin_original_ppb <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear proportional shift on the first peripheral volume:",
-        "Vp1 = theta4 * vp1phase * (1 + e_wt_vp * (WT - 78)) (Bian 2024",
+        "Vp1 = theta4 * vp1phase * (1 + cov_wt_vp * (WT - 78)) (Bian 2024",
         "Equation 4). Reference 78 kg is the pooled model-building cohort",
         "median weight (Supplementary Table S5, Total column; range",
         "31-174.6 kg). Supplementary Table S1 prints the row 'The effect of",
@@ -257,9 +257,9 @@ Bian_2024_lefamulin_original_ppb <- function() {
     # annotations "(1/hr)" on theta17 and theta19 are inconsistent with
     # the printed equations; per the standing rule the equation wins.
     # ================================================================
-    e_fed_ka     <- 0.0541; label("Fed-state multiplier on ka (unitless)")                     # theta19 Kafed, Table S1
-    e_fed_ka2    <- 0.445;  label("Fed-state multiplier on ka2 (unitless)")                    # theta17 Ka2fed, Table S1
-    e_fed_fdepot <- 0.763;  label("Fed-state multiplier on total oral bioavailability (unitless)") # theta18 Ftot,fed, Table S1
+    cov_fed_ka     <- 0.0541; label("Fed-state multiplier on ka (unitless)")                     # theta19 Kafed, Table S1
+    cov_fed_ka2    <- 0.445;  label("Fed-state multiplier on ka2 (unitless)")                    # theta17 Ka2fed, Table S1
+    cov_fed_fdepot <- 0.763;  label("Fed-state multiplier on total oral bioavailability (unitless)") # theta18 Ftot,fed, Table S1
 
     # ================================================================
     # Covariate effects. Table S1 prints these rows as the MULTIPLIER
@@ -281,14 +281,14 @@ Bian_2024_lefamulin_original_ppb <- function() {
     #      pneumonia") matches the 1.766 Phase 1 CL multiplier.
     # Phase 3 is the reference stratum (all multipliers 1).
     # ================================================================
-    e_alb_cl    <- 0.214; label("Additive effect of albumin on CL, per g/dL above 4.1 g/dL (1/(g/dL))") # theta20; Table S1 prints 1 + theta20 = 1.214
-    e_phase1_cl <- 0.766; label("Proportional shift in CL for Phase 1 subjects (unitless)")   # theta22; Table S1 prints 1 + theta22 = 1.766
-    e_phase2_cl <- 0.827; label("Proportional shift in CL for Phase 2 subjects (unitless)")   # theta21; Table S1 prints 1 + theta21 = 1.827
-    e_phase1_q  <- 1.12;  label("Proportional shift in CLd1 for Phase 1 subjects (unitless)") # theta24; Table S1 prints 1 + theta24 = 2.12
-    e_phase2_q  <- 0.44;  label("Proportional shift in CLd1 for Phase 2 subjects (unitless)") # theta23; Table S1 prints 1 + theta23 = 1.44
-    e_phase1_vp <- 1.75;  label("Proportional shift in Vp1 for Phase 1 subjects (unitless)")  # theta26; Table S1 prints 1 + theta26 = 2.75
-    e_phase2_vp <- 0.985; label("Proportional shift in Vp1 for Phase 2 subjects (unitless)")  # theta25; Table S1 prints 1 + theta25 = 1.985
-    e_wt_vp     <- 0.0129; label("Additive effect of body weight on Vp1, per kg above 78 kg (1/kg)") # theta27; Table S1 prints 1 + theta27 = 1.0129
+    cov_alb_cl    <- 0.214; label("Additive effect of albumin on CL, per g/dL above 4.1 g/dL (1/(g/dL))") # theta20; Table S1 prints 1 + theta20 = 1.214
+    cov_phase1_cl <- 0.766; label("Proportional shift in CL for Phase 1 subjects (unitless)")   # theta22; Table S1 prints 1 + theta22 = 1.766
+    cov_phase2_cl <- 0.827; label("Proportional shift in CL for Phase 2 subjects (unitless)")   # theta21; Table S1 prints 1 + theta21 = 1.827
+    cov_phase1_q  <- 1.12;  label("Proportional shift in CLd1 for Phase 1 subjects (unitless)") # theta24; Table S1 prints 1 + theta24 = 2.12
+    cov_phase2_q  <- 0.44;  label("Proportional shift in CLd1 for Phase 2 subjects (unitless)") # theta23; Table S1 prints 1 + theta23 = 1.44
+    cov_phase1_vp <- 1.75;  label("Proportional shift in Vp1 for Phase 1 subjects (unitless)")  # theta26; Table S1 prints 1 + theta26 = 2.75
+    cov_phase2_vp <- 0.985; label("Proportional shift in Vp1 for Phase 2 subjects (unitless)")  # theta25; Table S1 prints 1 + theta25 = 1.985
+    cov_wt_vp     <- 0.0129; label("Additive effect of body weight on Vp1, per kg above 78 kg (1/kg)") # theta27; Table S1 prints 1 + theta27 = 1.0129
 
     # ================================================================
     # Epithelial lining fluid effect compartment. Bian 2024 Methods:
@@ -351,12 +351,12 @@ Bian_2024_lefamulin_original_ppb <- function() {
 
     # Study-phase multipliers. Phase 3 is the reference stratum, so
     # both indicators 0 gives a multiplier of 1 (Equations 1, 3, 4).
-    clphase <- 1 + e_phase1_cl * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_cl * STUDY_LEFAMULIN_PHASE2
-    qphase  <- 1 + e_phase1_q  * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_q  * STUDY_LEFAMULIN_PHASE2
-    vpphase <- 1 + e_phase1_vp * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_vp * STUDY_LEFAMULIN_PHASE2
+    clphase <- 1 + cov_phase1_cl * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_cl * STUDY_LEFAMULIN_PHASE2
+    qphase  <- 1 + cov_phase1_q  * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_q  * STUDY_LEFAMULIN_PHASE2
+    vpphase <- 1 + cov_phase1_vp * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_vp * STUDY_LEFAMULIN_PHASE2
 
     # ---- Individual PK parameters ---------------------------------
     # Equations 1-6. Equations 3 and 4 as printed omit theta3 and
@@ -364,17 +364,17 @@ Bian_2024_lefamulin_original_ppb <- function() {
     # them as CLd1 = 40.6 L/hr and Vp1 = 249 L, and the units of the
     # printed left-hand sides confirm the omission is a typesetting
     # slip (a bare multiplier cannot have units of L/hr or L).
-    cl  <- exp(lcl + etalcl) * (1 + e_alb_cl * (alb_gdL - 4.1)) * clphase
+    cl  <- exp(lcl + etalcl) * (1 + cov_alb_cl * (alb_gdL - 4.1)) * clphase
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq + etalq) * qphase
-    vp  <- exp(lvp + etalvp) * vpphase * (1 + e_wt_vp * (WT - 78))
+    vp  <- exp(lvp + etalvp) * vpphase * (1 + cov_wt_vp * (WT - 78))
     q2  <- exp(lq2)
     vp2 <- exp(lvp2)
 
     # Absorption rate constants with the multiplicative food effect
     # (Equations 7-8; FAST = 1 - FED, FEDD = FED).
-    ka   <- exp(lka + etalka)   * (1 - FED + e_fed_ka  * FED)
-    ka2  <- exp(lka2 + etalka2) * (1 - FED + e_fed_ka2 * FED)
+    ka   <- exp(lka + etalka)   * (1 - FED + cov_fed_ka  * FED)
+    ka2  <- exp(lka2 + etalka2) * (1 - FED + cov_fed_ka2 * FED)
     tlag <- exp(ltlag)
 
     # Oral bioavailability. Equation 9 applies the food effect on the
@@ -383,7 +383,7 @@ Bian_2024_lefamulin_original_ppb <- function() {
     # same for the delayed-route fraction, whose typical value is
     # already carried on the logit scale in ini().
     fdepot_typ <- expit(logitfdepot)
-    bio        <- fdepot_typ * (1 - FED + e_fed_fdepot * FED)
+    bio        <- fdepot_typ * (1 - FED + cov_fed_fdepot * FED)
     fpo        <- log(bio / (1 - bio))
     fdepot     <- expit(fpo + etalogitfdepot)
     frac       <- expit(logitfrac + etalogitfrac)

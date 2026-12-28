@@ -61,15 +61,15 @@ them for review.
 | Two-compartment structure, first-order elimination | n/a | Results, "PPK model development" (AIC 8242.914 two-compartment vs 9325.681 one-compartment) |
 | 30-minute IV infusion, q12h | n/a | Methods, "Patient inclusion, drug administration and sample collection" |
 | `lcl` (CL intercept) | 3.09 L/h | Table 2, "CL (L/h)"; final-model equation `CL (L/h) = 3.09+(CCr/77) x 3.28` |
-| `e_crcl_cl` | 3.28 L/h per (CCr/77) | Table 2, `theta CLCR-CL` |
+| `cov_crcl_cl` | 3.28 L/h per (CCr/77) | Table 2, `theta CLCR-CL` |
 | `lvc` (V1 at 61 kg) | 32.1 L | Table 2, "V1 (L)"; final-model equation `V1 (L) = 32.1x(BW/61)^1.95` |
-| `e_wt_vc` | 1.95 | Table 2, `theta BW-V1` |
+| `cov_wt_vc` | 1.95 | Table 2, `theta BW-V1` |
 | `lq` (Q at reference liver chemistry) | 39.7 L/h | Table 2, "Q (L/h)"; final-model equation `Q (L/h) = 39.7x(logGGT/1.7)^0.956 x (logTBIL/1.2)^-0.912` |
-| `e_ggt_q` | 0.956 | Table 2, `theta GGT-Q` |
-| `e_tbili_q` | -0.912 | Table 2, `theta TBIL-Q` |
+| `cov_ggt_q` | 0.956 | Table 2, `theta GGT-Q` |
+| `cov_tbili_q` | -0.912 | Table 2, `theta TBIL-Q` |
 | `lvp` (V2 at 61 kg, reference albumin) | 113 L | Table 2, "V2 (L)"; final-model equation `V2 (L) = 113x(BW/61)^1.61 x (logALB/1.4)^4.52` |
-| `e_wt_vp` | 1.61 | Table 2, `theta BW-V2` |
-| `e_alb_vp` | 4.52 | Table 2, `theta ALB-V2` |
+| `cov_wt_vp` | 1.61 | Table 2, `theta BW-V2` |
+| `cov_alb_vp` | 4.52 | Table 2, `theta ALB-V2` |
 | Linear covariate form `theta_pop + theta_cov * cov/cov_median` | n/a | Methods Eq. 1 (used for CCr on CL) |
 | Power covariate form `theta_pop * (cov/cov_median)^theta_cov` | n/a | Methods Eq. 3 (used for the four remaining effects) |
 | `etalcl` | 27.0% CV | Table 2, `omega CL (%)` |

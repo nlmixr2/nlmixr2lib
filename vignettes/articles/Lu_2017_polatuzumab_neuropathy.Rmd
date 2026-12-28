@@ -74,18 +74,18 @@ upstream Lu 2019 PK-side values are documented in
 | alpha (1/(hour * ng/mL))                              | 2.26e-6 (RSE 49.2%)    | Lu 2017 Table 1, alpha row                                                      |
 | beta (Weibull shape)                                  | 1.37 (RSE 15.1%)       | Lu 2017 Table 1, beta row                                                       |
 | k1e (1/hour)                                          | 3.60e-4 (RSE 73.8%)    | Lu 2017 Table 1, k_1e row                                                       |
-| `e_age_haz` (1/year, centered at 65)                  | -2.55e-3 (SE 0.0120)   | Lu 2017 Table 1, THETA(4) row                                                   |
-| `e_wt_haz` (1/kg, centered at 80)                     |  0.0219  (SE 0.0111)   | Lu 2017 Table 1, THETA(5) row                                                   |
-| `e_sexf_haz` (female indicator)                       |  0.296   (SE 0.373)    | Lu 2017 Table 1, THETA(6) row                                                   |
-| `e_bl_pn_gr1_haz` (active grade 1 PN at baseline)     | -0.222   (SE 0.324)    | Lu 2017 Table 1, THETA(7) row                                                   |
-| `e_prior_radiation_haz` (prior radiotherapy)          | -7.94e-3 (SE 0.319)    | Lu 2017 Table 1, THETA(8) row                                                   |
-| `e_prior_vinca_haz` (prior vinca alkaloid)            | -0.102   (SE 0.469)    | Lu 2017 Table 1, THETA(9) row                                                   |
-| `e_prior_platin_haz` (prior platinum)                 |  0.159   (SE 0.345)    | Lu 2017 Table 1, THETA(10) row                                                  |
-| `e_conmed_ritux_haz` (rituximab combination)          | -0.577   (SE 0.325)    | Lu 2017 Table 1, THETA(11) row                                                  |
-| `e_tumtp_dlbcl_haz` (DLBCL vs FL)                     | -0.0697  (SE 0.365)    | Lu 2017 Table 1, THETA(12) row                                                  |
-| `e_tumtp_other_nhl_haz` (otherNonFL vs FL)            |  0.688   (SE 0.758)    | Lu 2017 Table 1, THETA(13) row                                                  |
-| `e_tumsz_haz` (log(TUMSZ/3000) scaling)               |  0.169   (SE 0.178)    | Lu 2017 Table 1, THETA(14) row                                                  |
-| `e_alb_haz` (1/(g/L), centered at 39)                 |  0.0582  (SE 0.0362)   | Lu 2017 Table 1, THETA(15) row                                                  |
+| `cov_age_haz` (1/year, centered at 65)                  | -2.55e-3 (SE 0.0120)   | Lu 2017 Table 1, THETA(4) row                                                   |
+| `cov_wt_haz` (1/kg, centered at 80)                     |  0.0219  (SE 0.0111)   | Lu 2017 Table 1, THETA(5) row                                                   |
+| `cov_sexf_haz` (female indicator)                       |  0.296   (SE 0.373)    | Lu 2017 Table 1, THETA(6) row                                                   |
+| `cov_bl_pn_gr1_haz` (active grade 1 PN at baseline)     | -0.222   (SE 0.324)    | Lu 2017 Table 1, THETA(7) row                                                   |
+| `cov_prior_radiation_haz` (prior radiotherapy)          | -7.94e-3 (SE 0.319)    | Lu 2017 Table 1, THETA(8) row                                                   |
+| `cov_prior_vinca_haz` (prior vinca alkaloid)            | -0.102   (SE 0.469)    | Lu 2017 Table 1, THETA(9) row                                                   |
+| `cov_prior_platin_haz` (prior platinum)                 |  0.159   (SE 0.345)    | Lu 2017 Table 1, THETA(10) row                                                  |
+| `cov_conmed_ritux_haz` (rituximab combination)          | -0.577   (SE 0.325)    | Lu 2017 Table 1, THETA(11) row                                                  |
+| `cov_tumtp_dlbcl_haz` (DLBCL vs FL)                     | -0.0697  (SE 0.365)    | Lu 2017 Table 1, THETA(12) row                                                  |
+| `cov_tumtp_other_nhl_haz` (otherNonFL vs FL)            |  0.688   (SE 0.758)    | Lu 2017 Table 1, THETA(13) row                                                  |
+| `cov_tumsz_haz` (log(TUMSZ/3000) scaling)               |  0.169   (SE 0.178)    | Lu 2017 Table 1, THETA(14) row                                                  |
+| `cov_alb_haz` (1/(g/L), centered at 39)                 |  0.0582  (SE 0.0362)   | Lu 2017 Table 1, THETA(15) row                                                  |
 | Covariate centering 65 y / 80 kg / 39 g/L / 3000 mm^2 | (anchors)              | Lu 2017 Eq. 2 (the explicit `(age - 65)`, `(bodyWeight - 80)`, `(albumin - 39)`, `log(baseTumorSum / 3000)` terms) |
 
 # Virtual cohort
@@ -379,7 +379,7 @@ stopifnot(incidence_at_168$incidence[incidence_at_168$arm == "WT = 80 kg"] >
   events per patient (one observed PN onset, or right-censoring) preclude
   estimating IIV on PD. The model file therefore records the TTE PD
   parameters as typical-value-only (no `eta*` terms on `lalpha_haz`,
-  `lbeta_haz`, `lk1e_haz`, or any of the `e_*_haz` covariate effects). The
+  `lbeta_haz`, `lk1e_haz`, or any of the `cov_*_haz` covariate effects). The
   PK side retains the Lu 2019 acMMAE IIVs.
 * **CONMED_RITUX double-duty.** The Lu 2017 paper's `rituximab` covariate
   and the Lu 2019 PK-side `COMBO_RG` (anti-CD20 = rituximab OR

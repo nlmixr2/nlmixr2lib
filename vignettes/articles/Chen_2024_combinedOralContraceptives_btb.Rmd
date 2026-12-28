@@ -137,8 +137,8 @@ tibble::tribble(
   "alpha (initial decline, 1/mo)",  exp(getpar("lalpha_btb")),                 "0.922",    "Table 2, fixed effects",
   "B (second-phase intercept)",     exp(getpar("lb_btb")),                     "0.0134",   "Table 2, fixed effects",
   "beta (slow decline, 1/mo)",      exp(getpar("lbeta_btb")),                  "0.0524",   "Table 2, fixed effects",
-  "EE-dose exponent on B",          getpar("e_dose_ee_ug_b"),                  "-2.45",    "Table 2, 'EE dose on B'",
-  "Progestin-dose exponent on alpha", getpar("e_dose_progestin_umol_alpha"),   "0.576",    "Table 2, 'Progestin dose by MW on alpha'",
+  "EE-dose exponent on B",          getpar("cov_dose_ee_ug_b"),                  "-2.45",    "Table 2, 'EE dose on B'",
+  "Progestin-dose exponent on alpha", getpar("cov_dose_progestin_umol_alpha"),   "0.576",    "Table 2, 'Progestin dose by MW on alpha'",
   "ISV-A (log-scale variance)",     getpar("eta_isv_a"),                       "0.824",    "Table 2, random effects",
   "ISV-alpha (log-scale variance)", getpar("eta_isv_alpha"),                   "0.959",    "Table 2, random effects",
   "ISV-B (log-scale variance)",     getpar("eta_isv_b"),                       "0.223",    "Table 2, random effects",
@@ -162,8 +162,8 @@ stopifnot(
   isTRUE(all.equal(exp(getpar("lalpha_btb")), 0.922,  tolerance = 1e-6)),
   isTRUE(all.equal(exp(getpar("lb_btb")),     0.0134, tolerance = 1e-6)),
   isTRUE(all.equal(exp(getpar("lbeta_btb")),  0.0524, tolerance = 1e-6)),
-  isTRUE(all.equal(getpar("e_dose_ee_ug_b"),             -2.45, tolerance = 1e-9)),
-  isTRUE(all.equal(getpar("e_dose_progestin_umol_alpha"), 0.576, tolerance = 1e-9))
+  isTRUE(all.equal(getpar("cov_dose_ee_ug_b"),             -2.45, tolerance = 1e-9)),
+  isTRUE(all.equal(getpar("cov_dose_progestin_umol_alpha"), 0.576, tolerance = 1e-9))
 )
 ```
 

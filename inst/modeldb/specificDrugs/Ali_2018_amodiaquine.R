@@ -93,8 +93,8 @@ Ali_2018_amodiaquine <- function() {
     lvp2_deaq <- log(5580);  label("Apparent desethylamodiaquine second peripheral volume Vp2_DEAQ/F at WT = 50 kg (L)")         # Table 3
 
     # Allometric exponents (fixed at canonical values 0.75 / 1.0).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL_AQ, Q_AQ, CL_DEAQ, Q1_DEAQ, Q2_DEAQ (unitless)")  # Methods, 'Effect of body size and age'
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc_AQ, Vp_AQ, Vc_DEAQ, Vp1_DEAQ, Vp2_DEAQ (unitless)")  # Methods, 'Effect of body size and age'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL_AQ, Q_AQ, CL_DEAQ, Q1_DEAQ, Q2_DEAQ (unitless)")  # Methods, 'Effect of body size and age'
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc_AQ, Vp_AQ, Vc_DEAQ, Vp1_DEAQ, Vp2_DEAQ (unitless)")  # Methods, 'Effect of body size and age'
 
     # Maturation parameters (estimated under weakly informative NONMEM priors;
     # Hill-type sigmoidal in postmenstrual age from conception).
@@ -104,7 +104,7 @@ Ali_2018_amodiaquine <- function() {
     hill_deaq  <- 3.22; label("Hill exponent for DEAQ clearance maturation (unitless)")                # Table 3
 
     # First-dose bioavailability reduction; applied via (CYCLE == 1).
-    e_cycle1_fdepot <- -0.224; label("Fractional change in F on the first daily dose, applied multiplicatively as (1 + e_cycle1_fdepot * (CYCLE == 1)); -0.224 = 22.4% lower F on day 1 (unitless)")  # Table 3
+    cov_cycle1_fdepot <- -0.224; label("Fractional change in F on the first daily dose, applied multiplicatively as (1 + cov_cycle1_fdepot * (CYCLE == 1)); -0.224 = 22.4% lower F on day 1 (unitless)")  # Table 3
 
     # Between-subject variability (BSV) on log-scale parameters. The paper
     # reports BSV as approximate CV%; convert via omega^2 = log(CV^2 + 1).
@@ -150,17 +150,17 @@ Ali_2018_amodiaquine <- function() {
     mtt <- exp(lmtt)
     ktr <- 3 / mtt   # NN = 2 transit compartments fixed; KTR = (NN + 1) / MTT
 
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl * matAQ
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
-    q  <- exp(lq)           * (WT / 50)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 50)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl * matAQ
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 50)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 50)^cov_wt_vc
 
-    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 50)^e_wt_cl * matDEAQ
-    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 50)^e_wt_vc
-    q_deaq   <- exp(lq_deaq)   * (WT / 50)^e_wt_cl
-    vp_deaq  <- exp(lvp_deaq)  * (WT / 50)^e_wt_vc
-    q2_deaq  <- exp(lq2_deaq)  * (WT / 50)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq) * (WT / 50)^e_wt_vc
+    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 50)^cov_wt_cl * matDEAQ
+    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 50)^cov_wt_vc
+    q_deaq   <- exp(lq_deaq)   * (WT / 50)^cov_wt_cl
+    vp_deaq  <- exp(lvp_deaq)  * (WT / 50)^cov_wt_vc
+    q2_deaq  <- exp(lq2_deaq)  * (WT / 50)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq) * (WT / 50)^cov_wt_vc
 
     # Micro-rate constants for the ODE system (1/h).
     kel_aq   <- cl       / vc
@@ -204,7 +204,7 @@ Ali_2018_amodiaquine <- function() {
     # (per Ali 2018 Table 3 "F  1 Fixed"). The first-day effect drops F
     # to 1 + (-0.224) = 0.776 when CYCLE = 1; doses with CYCLE >= 2 keep
     # the reference value.
-    f(depot) <- exp(lfdepot) * (1 + e_cycle1_fdepot * (CYCLE == 1))
+    f(depot) <- exp(lfdepot) * (1 + cov_cycle1_fdepot * (CYCLE == 1))
 
     # Plasma observations in ng/mL: amount (mg) divided by volume (L)
     # gives mg/L = 10^3 ng/mL; multiply by 1000.

@@ -74,9 +74,9 @@ for the DDI predictions (Table II).
 | `eh` | 0.004 | Section III.B; Table II `Ep` |
 | `eh_sn38` | 0.084 | Section III.B; Table II `Em` |
 | `fm` | 1 (fixed) | Table I/II; Section III.B |
-| `e_conmed_simvastatin_eh` | 0.5 (fixed) | Table II: `Ep` 0.002 with simvastatin vs 0.004 without; Section III.C |
+| `cov_conmed_simvastatin_eh` | 0.5 (fixed) | Table II: `Ep` 0.002 with simvastatin vs 0.004 without; Section III.C |
 | `viability_ref` | 0.512 (fixed) | Eq. 7 intercept |
-| `e_auc_sn38` | -0.086 (fixed) | Eq. 7 slope |
+| `cov_auc_sn38` | -0.086 (fixed) | Eq. 7 slope |
 | Dose: `X0 * Vd` into `central` | 9.35 ng/uL | Table I/II `X0`; CPT-11 15 uM (Section II.E) |
 | Medium exchange every 24 h | -- | Sections II.E and II.F |
 

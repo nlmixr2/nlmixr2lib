@@ -52,9 +52,9 @@ The same information is stored in the model's `population` metadata.
 | Structure | one-compartment, IV input, first-order elimination | Methods, "Population Pharmacokinetic Modeling" |
 | `lcl` | log(2.08 L/h) | Table 2 final model, CL |
 | `lvc` | log(63.2 L) | Table 2 final model, V |
-| `e_crcl_cl` | 0.698 | Table 2, theta_1 (GFR on CL) |
-| `e_wt_cl` | 1.07 | Table 2, theta_2 (WT on CL) |
-| `e_wt_vc` | 0.934 | Table 2, theta_3 (WT on V) |
+| `cov_crcl_cl` | 0.698 | Table 2, theta_1 (GFR on CL) |
+| `cov_wt_cl` | 1.07 | Table 2, theta_2 (WT on CL) |
+| `cov_wt_vc` | 0.934 | Table 2, theta_3 (WT on V) |
 | CL equation | `2.08 * (WT/59.95)^1.07 * (GFR/36.67)^0.698` | Results, "Assessment of Covariates and Evaluation of Models" |
 | V equation | `63.2 * (WT/59.95)^0.934` | Results, same section |
 | `etalcl` | log(0.215^2 + 1) = 0.04519 | Table 2, omega_1 = 21.5% (CV reading; see below) |

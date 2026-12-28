@@ -134,13 +134,13 @@ figure by the maintainers.
 ```{r fig3, fig.width = 7.5, fig.height = 6}
 th3 <- rxode2::rxode(readModelDb("Chua_2023_mirikizumab_phase3"))$theta
 cl_h <- function(WT = 70.7, ALB = 45) {
-  exp(th3[["lcl"]]) / 24 * (WT / 70.7)^th3[["e_wt_cl_q"]] *
-    (ALB / 45)^th3[["e_alb_cl"]]
+  exp(th3[["lcl"]]) / 24 * (WT / 70.7)^th3[["cov_wt_cl_q"]] *
+    (ALB / 45)^th3[["cov_alb_cl"]]
 }
-vc_l <- function(WT) exp(th3[["lvc"]]) * (WT / 70.7)^th3[["e_wt_vc_vp"]]
-vp_l <- function(WT) exp(th3[["lvp"]]) * (WT / 70.7)^th3[["e_wt_vc_vp"]]
+vc_l <- function(WT) exp(th3[["lvc"]]) * (WT / 70.7)^th3[["cov_wt_vc_vp"]]
+vp_l <- function(WT) exp(th3[["lvp"]]) * (WT / 70.7)^th3[["cov_wt_vc_vp"]]
 f_pct <- function(BMI) {
-  100 * plogis(th3[["logitfdepot"]] + th3[["e_bmi_fdepot"]] * (BMI - 25))
+  100 * plogis(th3[["logitfdepot"]] + th3[["cov_bmi_fdepot"]] * (BMI - 25))
 }
 
 curves <- bind_rows(

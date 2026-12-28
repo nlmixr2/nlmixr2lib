@@ -1,0 +1,13 @@
+names:
+- ketamine
+role: 'Ketamine as one of several co-administered drugs in a multi-drug model in which
+  no single agent is the parent: its depot, plasma and peripheral states (`depot_ketamine`,
+  `central_ketamine`, `peripheral1_ketamine`), its effect compartment (`effect_ketamine`),
+  its concentration (`Cc_ketamine`) and its parameters (`lcl_ketamine`, `lvc_ketamine`,
+  `lke0_ketamine`, `lslope_ketamine`). Standalone ketamine models keep the bare canonical
+  names.'
+example_models: Goulooze_2021_iatrogenicWithdrawal.R
+notes: Full INN, following the `fentanyl` / `midazolam` precedent. Racemic ketamine;
+  the S-enantiomer and its metabolites have their own tokens (`snk`, `shnk`, `nk`).
+gloss: canonical ketamine sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

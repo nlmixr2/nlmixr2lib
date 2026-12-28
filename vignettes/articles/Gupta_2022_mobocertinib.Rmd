@@ -105,10 +105,10 @@ figure than the log-scale "Estimate" column.
 | `lvp_ap32960` | 1090 L | Table 3 |
 | `lcl_ap32914` (CL/F, patients) | 124 L/h | Table 3 |
 | `lvc_ap32914` | 30.6 L | Table 3 |
-| `e_healthy_vc` | 0.787 | Table 3; control stream `V2HV = 1 + THETA(18)` |
-| `e_healthy_cl` | 0.900 | Table 3; control stream `CLHV = 1 + THETA(15)` |
-| `e_healthy_cl_ap32960` | 0.738 | Table 3; control stream `CLM60HV = 1 + THETA(17)` |
-| `e_healthy_cl_ap32914` | 0.909 | Table 3; control stream `CLM14HV = 1 + THETA(16)` |
+| `cov_healthy_vc` | 0.787 | Table 3; control stream `V2HV = 1 + THETA(18)` |
+| `cov_healthy_cl` | 0.900 | Table 3; control stream `CLHV = 1 + THETA(15)` |
+| `cov_healthy_cl_ap32960` | 0.738 | Table 3; control stream `CLM60HV = 1 + THETA(17)` |
+| `cov_healthy_cl_ap32914` | 0.909 | Table 3; control stream `CLM14HV = 1 + THETA(16)` |
 | `lkenz` | 0.00392 /h | Table 3 |
 | `lec50` | 213 nM = 0.213 umol/L | Table 3 |
 | `lemax` | 0.781 | Table 3 |

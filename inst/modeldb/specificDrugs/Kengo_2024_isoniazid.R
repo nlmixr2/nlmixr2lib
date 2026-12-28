@@ -189,14 +189,14 @@ Kengo_2024_isoniazid <- function() {
     label("Pre-hepatic bioavailability (fraction)")                                        # Table 2 'Bioavailability, F' 1 (fixed), footnotes b and d
 
     # Well-stirred liver constants, fixed (Table 2 footnote f).
-    lqh <- fixed(log(72.4))
+    lq_liver <- fixed(log(72.4))
     label("Hepatic plasma flow at FFM 42 kg (L/h)")                                        # Table 2 'Hepatic blood flow rate, QH' 72.4 (fixed), footnote f
     fu <- fixed(0.95)
     label("Unbound fraction of isoniazid in plasma (fraction)")                            # Table 2 'Unbound fraction, fu (%)' 95 (fixed), footnote f
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearances and hepatic flow (unitless)") # Methods 'fixed exponents of 0.75 and 1'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volumes (unitless)")                    # Methods 'fixed exponents of 0.75 and 1'
 
     # Table 2 footnote g: %CV = sqrt(omega^2) * 100, so each variance below
@@ -246,11 +246,11 @@ Kengo_2024_isoniazid <- function() {
     nat2_int <- (1 - NAT2_SLOW) * (1 - NAT2_RAPID)
     lclint_typ <- NAT2_SLOW * lclint_slow + nat2_int * lclint_int + NAT2_RAPID * lclint_rapid
 
-    clint <- exp(lclint_typ + etalclint + bvv_clint) * (FFM / 42)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
-    qh <- exp(lqh) * (FFM / 42)^e_ffm_cl
+    clint <- exp(lclint_typ + etalclint + bvv_clint) * (FFM / 42)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
+    q_liver <- exp(lq_liver) * (FFM / 42)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
@@ -262,9 +262,9 @@ Kengo_2024_isoniazid <- function() {
     # the same group's isoniazid control streams use (EH, FH = 1 - EH and
     # K20 = QH * EH / V; see Calderin_2025_isoniazid.R). Kengo 2024 reports
     # no liver volume.
-    eh <- (clint * fu) / (clint * fu + qh)
+    eh <- (clint * fu) / (clint * fu + q_liver)
     fh <- 1 - eh
-    kel <- qh * eh / vc
+    kel <- q_liver * eh / vc
     k12 <- q / vc
     k21 <- q / vp
 

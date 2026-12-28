@@ -67,22 +67,22 @@ tribble(
   "Time course", "tcourse, mrsscfb, fvcppcfb", "Eq. 8", "CFB(t) = Emax * t / (ET50 + t)",
   "Residual error", "addSd_<output> / sqrt(N_ARM)", "Eq. 9", "eps ~ N(0, sigma^2 / N)",
   "Random effects on Emax", "eta_study_*, eta_arm_* / sqrt(N_ARM)", "Eq. 10", "BSV ~ N(0, omega^2); BTAV ~ N(0, gamma^2 / N)",
-  "Treatment effects", "e_trt_<drug>_emax_<endpoint> * TRT_<DRUG>", "Eq. 11", "Emaxpop + sum(beta_TRT) + BSV + BTAV",
+  "Treatment effects", "cov_trt_<drug>_emax_<endpoint> * TRT_<DRUG>", "Eq. 11", "Emaxpop + sum(beta_TRT) + BSV + BTAV",
   "Comparator mRSS Emax", "emax_mrss", "Table 1", "-5.29 points (RSE 22.2%)",
-  "Abatacept, mRSS", "e_trt_abatacept_emax_mrss", "Table 1", "-5.41 (RSE 44.6%)",
-  "Baricitinib, mRSS", "e_trt_baricitinib_emax_mrss", "Table 1", "-13.87 (RSE 35.4%)",
-  "Guselkumab, mRSS", "e_trt_guselkumab_emax_mrss", "Table 1", "-23.55 (RSE 16.7%)",
-  "Inebilizumab, mRSS", "e_trt_inebilizumab_emax_mrss", "Table 1", "-13.45 (RSE 38.0%)",
-  "Rituximab, mRSS", "e_trt_rituximab_emax_mrss", "Table 1", "-8.03 (RSE 26.3%)",
-  "Tofacitinib, mRSS", "e_trt_tofacitinib_emax_mrss", "Table 1", "-14.35 (RSE 18.4%)",
+  "Abatacept, mRSS", "cov_trt_abatacept_emax_mrss", "Table 1", "-5.41 (RSE 44.6%)",
+  "Baricitinib, mRSS", "cov_trt_baricitinib_emax_mrss", "Table 1", "-13.87 (RSE 35.4%)",
+  "Guselkumab, mRSS", "cov_trt_guselkumab_emax_mrss", "Table 1", "-23.55 (RSE 16.7%)",
+  "Inebilizumab, mRSS", "cov_trt_inebilizumab_emax_mrss", "Table 1", "-13.45 (RSE 38.0%)",
+  "Rituximab, mRSS", "cov_trt_rituximab_emax_mrss", "Table 1", "-8.03 (RSE 26.3%)",
+  "Tofacitinib, mRSS", "cov_trt_tofacitinib_emax_mrss", "Table 1", "-14.35 (RSE 18.4%)",
   "BSV, mRSS Emax", "eta_study_emax_mrss", "Table 1", "SD 4.53 (RSE 19.6%)",
   "BTAV, mRSS Emax", "eta_arm_emax_mrss", "Table 1", "SD 10.23 (RSE 28.7%)",
   "Residual, mRSS", "addSd_mrsscfb", "Table 1", "SD 4.12 (RSE 10.0%)",
   "Comparator FVC Emax", "emax_fvc", "Table 1", "-2.29 % predicted (RSE 35.3%)",
-  "Nintedanib, FVC", "e_trt_nintedanib_emax_fvc", "Table 1", "2.06 (RSE 45.5%)",
-  "Rituximab, FVC", "e_trt_rituximab_emax_fvc", "Table 1", "9.81 (RSE 20.1%)",
-  "Tocilizumab, FVC", "e_trt_tocilizumab_emax_fvc", "Table 1", "4.49 (RSE 31.7%)",
-  "Belimumab, FVC", "e_trt_belimumab_emax_fvc", "Table 1", "10.38 (RSE 43.0%)",
+  "Nintedanib, FVC", "cov_trt_nintedanib_emax_fvc", "Table 1", "2.06 (RSE 45.5%)",
+  "Rituximab, FVC", "cov_trt_rituximab_emax_fvc", "Table 1", "9.81 (RSE 20.1%)",
+  "Tocilizumab, FVC", "cov_trt_tocilizumab_emax_fvc", "Table 1", "4.49 (RSE 31.7%)",
+  "Belimumab, FVC", "cov_trt_belimumab_emax_fvc", "Table 1", "10.38 (RSE 43.0%)",
   "BSV, FVC Emax", "eta_study_emax_fvc", "Table 1", "SD 1.97 (RSE 38.0%)",
   "BTAV, FVC Emax", "eta_arm_emax_fvc", "Table 1", "SD 9.94 (RSE 30.1%)",
   "Residual, FVC", "addSd_fvcppcfb", "Table 1", "SD 4.42 (RSE 12.0%)",
@@ -98,17 +98,17 @@ cannot pass silently. Table 1 labels every random effect and residual as a
 ```{r check-ini}
 published <- c(
   emax_mrss = -5.29,
-  e_trt_abatacept_emax_mrss = -5.41,
-  e_trt_baricitinib_emax_mrss = -13.87,
-  e_trt_guselkumab_emax_mrss = -23.55,
-  e_trt_inebilizumab_emax_mrss = -13.45,
-  e_trt_rituximab_emax_mrss = -8.03,
-  e_trt_tofacitinib_emax_mrss = -14.35,
+  cov_trt_abatacept_emax_mrss = -5.41,
+  cov_trt_baricitinib_emax_mrss = -13.87,
+  cov_trt_guselkumab_emax_mrss = -23.55,
+  cov_trt_inebilizumab_emax_mrss = -13.45,
+  cov_trt_rituximab_emax_mrss = -8.03,
+  cov_trt_tofacitinib_emax_mrss = -14.35,
   emax_fvc = -2.29,
-  e_trt_nintedanib_emax_fvc = 2.06,
-  e_trt_rituximab_emax_fvc = 9.81,
-  e_trt_tocilizumab_emax_fvc = 4.49,
-  e_trt_belimumab_emax_fvc = 10.38,
+  cov_trt_nintedanib_emax_fvc = 2.06,
+  cov_trt_rituximab_emax_fvc = 9.81,
+  cov_trt_tocilizumab_emax_fvc = 4.49,
+  cov_trt_belimumab_emax_fvc = 10.38,
   let50 = log(27.49),
   addSd_mrsscfb = 4.12,
   addSd_fvcppcfb = 4.42
@@ -219,18 +219,18 @@ closed <- as.data.frame(sim_cf) |>
   mutate(
     f = time / (exp(p[["let50"]]) + time),
     emax_mrss_ref = p[["emax_mrss"]] +
-      p[["e_trt_abatacept_emax_mrss"]] * TRT_ABATACEPT +
-      p[["e_trt_baricitinib_emax_mrss"]] * TRT_BARICITINIB +
-      p[["e_trt_guselkumab_emax_mrss"]] * TRT_GUSELKUMAB +
-      p[["e_trt_inebilizumab_emax_mrss"]] * TRT_INEBILIZUMAB +
-      p[["e_trt_rituximab_emax_mrss"]] * TRT_RITUXIMAB +
-      p[["e_trt_tofacitinib_emax_mrss"]] * TRT_TOFACITINIB +
+      p[["cov_trt_abatacept_emax_mrss"]] * TRT_ABATACEPT +
+      p[["cov_trt_baricitinib_emax_mrss"]] * TRT_BARICITINIB +
+      p[["cov_trt_guselkumab_emax_mrss"]] * TRT_GUSELKUMAB +
+      p[["cov_trt_inebilizumab_emax_mrss"]] * TRT_INEBILIZUMAB +
+      p[["cov_trt_rituximab_emax_mrss"]] * TRT_RITUXIMAB +
+      p[["cov_trt_tofacitinib_emax_mrss"]] * TRT_TOFACITINIB +
       eta_study_emax_mrss + eta_arm_emax_mrss / sqrt(N_ARM),
     emax_fvc_ref = p[["emax_fvc"]] +
-      p[["e_trt_belimumab_emax_fvc"]] * TRT_BELIMUMAB +
-      p[["e_trt_nintedanib_emax_fvc"]] * TRT_NINTEDANIB +
-      p[["e_trt_rituximab_emax_fvc"]] * TRT_RITUXIMAB +
-      p[["e_trt_tocilizumab_emax_fvc"]] * TRT_TOCILIZUMAB +
+      p[["cov_trt_belimumab_emax_fvc"]] * TRT_BELIMUMAB +
+      p[["cov_trt_nintedanib_emax_fvc"]] * TRT_NINTEDANIB +
+      p[["cov_trt_rituximab_emax_fvc"]] * TRT_RITUXIMAB +
+      p[["cov_trt_tocilizumab_emax_fvc"]] * TRT_TOCILIZUMAB +
       eta_study_emax_fvc + eta_arm_emax_fvc / sqrt(N_ARM)
   )
 

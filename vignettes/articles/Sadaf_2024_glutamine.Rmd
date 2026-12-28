@@ -89,10 +89,10 @@ correspondence.
 | `lka` | `log(0.91)` 1/h | Table 2, `KA` = 0.91 (RSE 6.4%; bootstrap 0.78-0.99) |
 | `lcl` | `log(78.5)` L/h per 70 kg | Table 2, `theta1` = 78.5 (RSE 7.6%; bootstrap 67.1-91.2) |
 | `lvc` | `log(52.3)` L per 70 kg | Table 2, `theta3` = 52.3 (RSE 19.5%; bootstrap 30.9-69.9) |
-| `e_wt_cl` | `fixed(0.75)` | Eq. 3 ("power is the coefficient set at 0.75 for CL/F"); printed as a literal exponent in the Table 2 `CLi` equation |
-| `e_wt_vc` | `fixed(1)` | Eq. 3 ("... and 1 for V/F"); printed as a literal exponent in the Table 2 `Vi` equation |
-| `e_gln_bl_cl` | `-0.96` | Table 2, `theta2` (RSE 19.8%; bootstrap -1.3 to -0.4) |
-| `e_dose_gln_gkg_vc` | `0.27` | Table 2, `theta4` (RSE 45.0%; bootstrap 0.09-0.60) |
+| `cov_wt_cl` | `fixed(0.75)` | Eq. 3 ("power is the coefficient set at 0.75 for CL/F"); printed as a literal exponent in the Table 2 `CLi` equation |
+| `cov_wt_vc` | `fixed(1)` | Eq. 3 ("... and 1 for V/F"); printed as a literal exponent in the Table 2 `Vi` equation |
+| `cov_gln_bl_cl` | `-0.96` | Table 2, `theta2` (RSE 19.8%; bootstrap -1.3 to -0.4) |
+| `cov_dose_gln_gkg_vc` | `0.27` | Table 2, `theta4` (RSE 45.0%; bootstrap 0.09-0.60) |
 | `etalcl` | `fixed(0)` | Table 2, "Inter-patient variability (variance)", IIV CL = "Fixed to 0" |
 | `etalvc` | `0.078` (variance) | Table 2, IIV V (RSE 19.7%; bootstrap 0.004-0.226) |
 | `etalka` | `fixed(0)` | Table 2, IIV Ka = "Fixed to 0" |

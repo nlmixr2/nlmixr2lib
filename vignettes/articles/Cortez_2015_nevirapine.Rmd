@@ -140,7 +140,7 @@ its source location. They are collected here for review.
 | rat LA-2 | structure | 1-cmt, linear absorption, saturable elimination | Discussion: "a one-compartment model with linear absorption and saturable elimination adequately described the study 2 formulation" |
 | both rat | `lfdepot` (F) | 1 (fixed) | Discussion: F assumed 100% for both formulations |
 | both rat | residual error form `y = yhat*(1+eps1) + eps2` | n/a | Methods equation 2 |
-| all | `e_wt_ka` / `e_wt_vc` / `e_wt_vp` / `e_wt_cl` / `e_wt_q` | -0.25 / 1 / 1 / 0.75 / 0.75 (fixed) | Methods, "Structural PK model buildup": "The nominal covariate effect was -0.25 on absorption rate, 1 on volumes, and 0.75 on clearance (19)." |
+| all | `cov_wt_ka` / `cov_wt_vc` / `cov_wt_vp` / `cov_wt_cl` / `cov_wt_q` | -0.25 / 1 / 1 / 0.75 / 0.75 (fixed) | Methods, "Structural PK model buildup": "The nominal covariate effect was -0.25 on absorption rate, 1 on volumes, and 0.75 on clearance (19)." |
 | all | allometric form `theta_i = theta_typ * (Cov_i/Cov_ref)^theta_eff` | n/a | Methods, "Structural PK model buildup" |
 | all | reference weights 0.33 / 0.21 kg | study 1 / study 2 mean weight | Methods "Animals" and Table 2 header |
 | human | `lvc` (V/F) | 20.0 L | Methods, "Human simulations" |
@@ -289,11 +289,11 @@ scaled_params <- function(m, wt) {
   has <- function(nm) nm %in% ui$iniDf$name
   pow <- function(nm) if (has(nm)) (wt / ref)^ui$theta[[nm]] else 1
   list(
-    ka = exp(ui$theta[["lka"]]) * pow("e_wt_ka"),
-    vc = exp(ui$theta[["lvc"]]) * pow("e_wt_vc"),
-    cl = exp(ui$theta[["lcl"]]) * pow("e_wt_cl"),
-    vp = if (has("lvp")) exp(ui$theta[["lvp"]]) * pow("e_wt_vp") else NA_real_,
-    q  = if (has("lq"))  exp(ui$theta[["lq"]])  * pow("e_wt_q")  else NA_real_
+    ka = exp(ui$theta[["lka"]]) * pow("cov_wt_ka"),
+    vc = exp(ui$theta[["lvc"]]) * pow("cov_wt_vc"),
+    cl = exp(ui$theta[["lcl"]]) * pow("cov_wt_cl"),
+    vp = if (has("lvp")) exp(ui$theta[["lvp"]]) * pow("cov_wt_vp") else NA_real_,
+    q  = if (has("lq"))  exp(ui$theta[["lq"]])  * pow("cov_wt_q")  else NA_real_
   )
 }
 

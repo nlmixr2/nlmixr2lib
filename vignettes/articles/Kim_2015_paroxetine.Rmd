@@ -60,12 +60,12 @@ The table below collects them in one place.
 | `lka` (Ka, fixed)    | log(0.908 /h) | Kim 2015 Table 2 (fixed to Venkatakrishnan 2005) |
 | `lvc` (Vd/F, fixed)  | log(1020 L)   | Kim 2015 Table 2 (fixed to 17 L/kg x 60 kg from literature) |
 | `lcl` (CL/F at DOSE=25, AGE=71) | log(13.1 L/h) | Kim 2015 Table 2, estimate (RSE 5.9%) |
-| `e_dose_cl` (dose exponent on CL) | -0.363 | Kim 2015 Table 2 (RSE 34.4%) |
-| `e_age_cl` (age exponent on CL)   | -0.702 | Kim 2015 Table 2 (RSE 30.1%) |
+| `cov_dose_cl` (dose exponent on CL) | -0.363 | Kim 2015 Table 2 (RSE 34.4%) |
+| `cov_age_cl` (age exponent on CL)   | -0.702 | Kim 2015 Table 2 (RSE 30.1%) |
 | IIV CL/F (CV%) | 40.2% (omega^2 = 0.1616) | Kim 2015 Table 2 (RSE 13.4%) |
 | Residual error (log-additive) | sigma = 0.642 | Kim 2015 Table 2 (RSE 7.6%) |
 | 1-compartment, first-order absorption | n/a | Kim 2015 Methods, "Population pharmacokinetic model" |
-| `CL = CL_pop * (DOSE/25)^e_dose_cl * (AGE/71)^e_age_cl` | n/a | Kim 2015 Methods, power covariate form |
+| `CL = CL_pop * (DOSE/25)^cov_dose_cl * (AGE/71)^cov_age_cl` | n/a | Kim 2015 Methods, power covariate form |
 | `Cc = 1000 * central / vc` (mg/L -> ug/L) | n/a | Kim 2015 Table 1 footnote (concentration unit ug/L) |
 
 # Errata

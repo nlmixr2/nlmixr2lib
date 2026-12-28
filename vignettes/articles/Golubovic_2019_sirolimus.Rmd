@@ -77,8 +77,8 @@ The table below collects the same information in one place for review.
 | `lvp` (Vp/F, L) | 609 | Table IV: Vp/F = 609 L |
 | `lq` (Q/F, L/h) | 5.07 | Table IV: Q/F = 5.07 L/h |
 | `lka` (ka, 1/h; prior-fixed) | 2.19 | Table IV: ka = 2.19 1/h (SE 4.79e-5, bootstrap 2.19-2.19) |
-| `e_ast_cl` (log of AST>37 effect on CL/F) | log(0.630) | Table IV: theta_AST = 0.630 (-37 percent on CL/F when AST > 37) |
-| `e_age_cl` (linear coefficient on AGE/44 for CL/F) | -0.388 | Table IV: theta_AGE = -0.388 |
+| `cov_ast_cl` (log of AST>37 effect on CL/F) | log(0.630) | Table IV: theta_AST = 0.630 (-37 percent on CL/F when AST > 37) |
+| `cov_age_cl` (linear coefficient on AGE/44 for CL/F) | -0.388 | Table IV: theta_AGE = -0.388 |
 | `etalcl` (omega^2 on CL/F) | 0.0547 | Table IV: omega^2 CL/F = 0.0547 |
 | `etalvc` (omega^2 on Vc/F) | 0.306 | Table IV: omega^2 Vc/F = 0.306 |
 | `etalvp` (omega^2 on Vp/F) | 0.0657 | Table IV: omega^2 Vp/F = 0.0657 |

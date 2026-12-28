@@ -44,24 +44,21 @@ Kunarajah_2017_doxorubicin <- function() {
       description = "Body surface area at the analysed dose. Enters as a linear factor `1 + (BSA - 1.8) * 0.465` applied identically to every clearance and volume parameter (CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm) in the doxorubicin-doxorubicinol popPK model.",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a -- linearised around BSA = 1.8 m^2 (the typical-adult reference used by the source NM-TRAN .ctl). The paper does not specify a BSA computation formula; in the validation vignette the Mosteller formula is used.",
-      notes = "Time-fixed per subject in the source dataset. Children in the cohort had BSA well below 1.8 m^2, so the linear factor evaluates to less than 1 across the population (paediatric typical CL / V are smaller than the adult-reference parameter values).",
+      notes = "Time-fixed per subject in the source dataset. Children in the cohort had BSA well below 1.8 m^2, so the linear factor evaluates to less than 1 across the population (paediatric typical CL / V are smaller than the adult-reference parameter values). Reference: n/a -- linearised around BSA = 1.8 m^2 (the typical-adult reference used by the source NM-TRAN .ctl). The paper does not specify a BSA computation formula; in the validation vignette the Mosteller formula is used.",
       source_name = "BSA"
     ),
     AGE = list(
       description = "Subject age at the analysed dose. Enters as an additional power factor `1 + (AGE/8.4)^0.736` on doxorubicin total clearance (CL only); does not modify any volume or doxorubicinol parameter.",
       units = "years",
       type = "continuous",
-      reference_category = "n/a -- normalised by AGE / 8.4 (years).",
-      notes = "The 8.4-year reference and the 0.736 exponent were carried over from the Kontny 2013 / Voller 2015 doxorubicin maturation literature (FIXED in the Kunarajah 2017 fit, .ctl THETA(9) FIX) rather than estimated from the Kunarajah 2017 cohort.",
+      notes = "The 8.4-year reference and the 0.736 exponent were carried over from the Kontny 2013 / Voller 2015 doxorubicin maturation literature (FIXED in the Kunarajah 2017 fit, .ctl THETA(9) FIX) rather than estimated from the Kunarajah 2017 cohort. Reference: n/a -- normalised by AGE / 8.4 (years).",
       source_name = "AGE"
     ),
     PRIOR_ANTHRACYCLINE_DOSE = list(
       description = "Cumulative prior anthracycline dose received before the first dose analysed in the current cycle, expressed in doxorubicin-equivalent body-surface-area-normalised mg/m^2. Enters as a linear shift `1 + 0.00308 * (PRIOR_ANTHRACYCLINE_DOSE - 90)` on the typical baseline cardiac troponin I (cTnI) before the next dose; does not modify any PK parameter.",
       units = "mg/m^2",
       type = "continuous",
-      reference_category = "n/a -- linearised around the cohort median 90 mg/m^2.",
-      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `inst/references/covariate-columns.md` for the canonical entry.",
+      notes = "Time-fixed per subject for the modelled cycle (the running cumulative anthracycline dose at the first observed dose; further doses received during the modelled window are accounted for through the PK and the Emax stimulation, not through this baseline shift). Cohort range 0-225 mg/m^2 (six anthracycline-naive patients with PRIOR_ANTHRACYCLINE_DOSE = 0; eleven previously-exposed patients with median prior dose 100 mg/m^2). See `inst/references/covariate-columns.md` for the canonical entry. Reference: n/a -- linearised around the cohort median 90 mg/m^2.",
       source_name = "PCAMT"
     )
   )
@@ -95,31 +92,31 @@ Kunarajah_2017_doxorubicin <- function() {
     lvp       <- fixed(log(3810))  ; label("Doxorubicin peripheral1 volume Vp at BSA = 1.8 m^2; paper V2 (L)")  # Table 2 FIX (THETA(6))
     lq2       <- fixed(log(65.1))  ; label("Doxorubicin inter-compartmental clearance Q2 to peripheral2 at BSA = 1.8 m^2; paper Q3 (L/h)") # Table 2 FIX (THETA(7))
     lvp2      <- fixed(log(705))   ; label("Doxorubicin peripheral2 volume Vp2 at BSA = 1.8 m^2; paper V3 (L)") # Table 2 FIX (THETA(8))
-    lqm       <- fixed(log(32.1))  ; label("Formation clearance Qm doxorubicin -> doxorubicinol at BSA = 1.8 m^2 (L/h)") # Table 2 FIX (THETA(13))
+    lcl_form       <- fixed(log(32.1))  ; label("Formation clearance Qm doxorubicin -> doxorubicinol at BSA = 1.8 m^2 (L/h)") # Table 2 FIX (THETA(13))
 
     # Doxorubicinol disposition (single central compartment).
     lcl_doxol <- log(19.9)  ; label("Doxorubicinol elimination clearance CLm at BSA = 1.8 m^2 (L/h)")           # Table 2 (estimated; THETA(11))
     lvc_doxol <- log(508)   ; label("Doxorubicinol central volume V4 at BSA = 1.8 m^2 (L)")                     # Table 2 (estimated; THETA(12))
 
     # Covariate effect coefficients. Both FIXED in this analysis.
-    e_age_cl    <- fixed(0.736)   ; label("Age-on-CL exponent in `1 + (AGE/8.4)^e_age_cl` (unitless)")          # Table 2 FIX (THETA(9))
-    e_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * e_bsa_clvc`; shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm (1/m^2)") # Table 2 FIX (THETA(10))
+    cov_age_cl    <- fixed(0.736)   ; label("Age-on-CL exponent in `1 + (AGE/8.4)^cov_age_cl` (unitless)")          # Table 2 FIX (THETA(9))
+    cov_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * cov_bsa_clvc`; shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm (1/m^2)") # Table 2 FIX (THETA(10))
 
     # Cardiac troponin I (cTnI) turnover sub-model.
     lkdeg       <- log(0.6)   ; label("cTnI first-order degradation rate constant kdeg (1/h)")                 # Table 2 (estimated; THETA(16))
     lemax       <- log(0.15)  ; label("Maximum drug-driven fractional increase in cTnI synthesis rate (unitless)") # Table 2 (estimated; THETA(19))
     lec50       <- log(11.8)  ; label("Combined doxorubicin + doxorubicinol plasma concentration giving half-maximal cTnI synthesis stimulation (ug/L)") # Table 2 (estimated; THETA(20))
-    lbl_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
-    e_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
+    lrbase_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
+    cov_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + cov_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
 
     # IIV. Doxorubicin CL and doxorubicinol CL share a 2x2 NONMEM
     # $OMEGA BLOCK; QM, Q3 (q2 here), V3 (vp2 here), and the cTnI
     # baseline carry independent diagonal $OMEGA blocks.
     etalcl + etalcl_doxol ~ c(0.0344, 0.0523, 0.116)   # NONMEM $OMEGA BLOCK(2): var(CL), cov(CL,CLm), var(CLm)
-    etalqm     ~ 0.11      # NONMEM $OMEGA 0.11   ; BSV QM       (var on log scale, ~33% CV)
+    etalcl_form     ~ 0.11      # NONMEM $OMEGA 0.11   ; BSV QM       (var on log scale, ~33% CV)
     etalq2     ~ 0.0497    # NONMEM $OMEGA 0.0497 ; BSV Q3       (~22% CV; Q3 -> q2 in nlmixr2 convention)
     etalvp2    ~ 0.0241    # NONMEM $OMEGA 0.0241 ; BSV V3       (~16% CV; V3 -> vp2)
-    etalbl_ctni ~ 0.0607   # NONMEM $OMEGA 0.0607 ; BSV TBASE    (~25% CV)
+    etalrbase_ctni ~ 0.0607   # NONMEM $OMEGA 0.0607 ; BSV TBASE    (~25% CV)
 
     # Residual error. Doxorubicin and doxorubicinol use combined
     # additive + proportional; cTnI uses proportional only. NONMEM
@@ -139,9 +136,9 @@ Kunarajah_2017_doxorubicin <- function() {
     # volume parameter (Table 2 footnote: "Same parameterisation for
     # all other clearance and distribution parameters in the model").
     # The age factor applies only to total doxorubicin CL.
-    fbsacl <- 1 + (BSA - 1.8) * e_bsa_clvc
-    fage   <- 1 + (AGE / 8.4)^e_age_cl
-    fpcamt <- 1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)
+    fbsacl <- 1 + (BSA - 1.8) * cov_bsa_clvc
+    fage   <- 1 + (AGE / 8.4)^cov_age_cl
+    fpcamt <- 1 + cov_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)
 
     # Doxorubicin individual parameters.
     cl  <- exp(lcl  + etalcl)  * fbsacl * fage
@@ -150,7 +147,7 @@ Kunarajah_2017_doxorubicin <- function() {
     vp  <- exp(lvp)            * fbsacl
     q2  <- exp(lq2  + etalq2)  * fbsacl
     vp2 <- exp(lvp2 + etalvp2) * fbsacl
-    qm  <- exp(lqm  + etalqm)  * fbsacl
+    cl_form  <- exp(lcl_form  + etalcl_form)  * fbsacl
 
     # Doxorubicinol individual parameters.
     cl_doxol <- exp(lcl_doxol + etalcl_doxol) * fbsacl
@@ -160,7 +157,7 @@ Kunarajah_2017_doxorubicin <- function() {
     kdeg    <- exp(lkdeg)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
-    bl_ctni <- exp(lbl_ctni + etalbl_ctni) * fpcamt
+    bl_ctni <- exp(lrbase_ctni + etalrbase_ctni) * fpcamt
     ksyn    <- bl_ctni * kdeg
 
     # Doxorubicin: 3-compartment IV disposition. The total clearance
@@ -175,7 +172,7 @@ Kunarajah_2017_doxorubicin <- function() {
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
 
     # Doxorubicinol: 1-compartment fed by qm * central / vc.
-    d/dt(central_doxol) <- qm / vc * central -
+    d/dt(central_doxol) <- cl_form / vc * central -
                            cl_doxol / vc_doxol * central_doxol
 
     # Plasma concentrations in ug/L. The compartmental amounts central

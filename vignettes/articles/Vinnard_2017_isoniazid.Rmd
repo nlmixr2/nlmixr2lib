@@ -82,9 +82,9 @@ for review.
 | `lvp` | `log(17.54)` | Table 2: V2 = 17.54 L (RSE 16.29%) |
 | `lq` | `log(11.61)` | Table 2: Q = 11.61 L/h (RSE 34.06%) |
 | `ltlag` | `log(0.25)` | Table 2: Tlag = 0.25 h (RSE 11.67%) |
-| `e_nat2_int_cl` | `0.63` | Table 2: Theta(Intermediate NAT2) = 0.63 (RSE 30.62%), 95% CI 0.30 to 1.06 |
-| `e_nat2_rapid_cl` | `1.65` | Table 2: Theta(Rapid NAT2) = 1.65 (RSE 18.22%), 95% CI 1.14 to 2.25 |
-| `e_cd8_cd38dr_pct_cl` | `-0.31` | Table 2: Theta(%CD38 + HLA-DR + \|CD8) = -0.31 (RSE 40.06%), 95% CI -0.57 to -0.07 |
+| `cov_nat2_int_cl` | `0.63` | Table 2: Theta(Intermediate NAT2) = 0.63 (RSE 30.62%), 95% CI 0.30 to 1.06 |
+| `cov_nat2_rapid_cl` | `1.65` | Table 2: Theta(Rapid NAT2) = 1.65 (RSE 18.22%), 95% CI 1.14 to 2.25 |
+| `cov_cd8_cd38dr_pct_cl` | `-0.31` | Table 2: Theta(%CD38 + HLA-DR + \|CD8) = -0.31 (RSE 40.06%), 95% CI -0.57 to -0.07 |
 | `etalcl` | `0.08237` | Table 2: BSV-CL 29.3% CV; omega^2 = log(1 + 0.293^2) |
 | `etalvc` | `1.07858` | Table 2: BSV-V 139.3% CV; omega^2 = log(1 + 1.393^2) |
 | `etaltlag` | `0.00937` | Table 2: BSV-Tlag 9.7% CV; omega^2 = log(1 + 0.097^2) |

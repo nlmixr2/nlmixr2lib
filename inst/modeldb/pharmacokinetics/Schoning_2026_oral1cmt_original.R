@@ -64,7 +64,7 @@ Schoning_2026_oral1cmt_original <- function() {
       reference_category = NULL,
       notes = paste(
         "The only covariate carried in the PK model. Enters central volume as",
-        "(WT/70)^e_wt_vc. The 70 kg reference is NOT stated in the paper text",
+        "(WT/70)^cov_wt_vc. The 70 kg reference is NOT stated in the paper text",
         "or Table 1; it is read from the deposited RsSimulx [COVARIATE] block,",
         "which defines logWT = log(WT) - log(70), and is assumed to have been",
         "kept for the fitted models.",
@@ -134,7 +134,7 @@ Schoning_2026_oral1cmt_original <- function() {
     lvc <- log(16.26); label("Central volume of distribution (L)")  # Table 1 Original: 16.26 [bootstrap 15.88, 9.04-20.54]
     lcl <- log(5.01); label("Clearance (L/h)")                     # Table 1 Original: 5.01 [bootstrap 5.05, 4.65-5.48]
 
-    e_wt_vc <- 0.65; label("Coefficient of log body weight on central volume (unitless)")  # Table 1 Original: 0.65 [bootstrap 0.71, -0.2-1.71]
+    cov_wt_vc <- 0.65; label("Coefficient of log body weight on central volume (unitless)")  # Table 1 Original: 0.65 [bootstrap 0.71, -0.2-1.71]
 
     # Monolix reports lognormal IIV as sd on the log scale, so the variance
     # below is the square of the Table 1 value.
@@ -148,7 +148,7 @@ Schoning_2026_oral1cmt_original <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc  # deposit: logWT = log(WT) - log(70)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc  # deposit: logWT = log(WT) - log(70)
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 

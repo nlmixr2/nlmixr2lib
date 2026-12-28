@@ -240,7 +240,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lclmax <- -4.43
     label("Maximum 25(OH)D3 clearance rate constant at 30 kg (h^-1)")  # Muhamad 2025 Table 2: est. in natural log -4.43, SE 0.0787, %RSE 1.78; linear 0.0119 (95% CI 0.0102, 0.0139) h^-1
-    lkp_adipose_25d3 <- 1.54
+    lpc_adipose_25d3 <- 1.54
     label("25(OH)D3 fat-mass:venous-blood partition coefficient Kp25fm (unitless)")  # Muhamad 2025 Table 2: est. in natural log 1.54, SE 0.136, %RSE 8.8; linear 4.66 (95% CI 3.6, 6.11)
 
     # ---------------------------------------------------------------
@@ -252,11 +252,11 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lka <- fixed(log(0.19))
     label("Vitamin D3 first-order absorption rate constant (h^-1)")  # Muhamad 2025 Table S4: Ka = 0.19 h^-1
-    lmclh <- fixed(log(0.222))
+    lcl_hepatic <- fixed(log(0.222))
     label("Vitamin D3 hepatic clearance after repeated dosing (L/h)")  # Muhamad 2025 Table S4: MCLH = 0.222 (see vignette Errata on the unit label)
-    lkp_liver <- fixed(log(1))
+    lpc_liver <- fixed(log(1))
     label("Vitamin D3 liver:venous-blood partition coefficient Kpl (unitless)")  # Muhamad 2025 Table S4: Kpl = 1
-    lkp_other <- fixed(log(0.09))
+    lpc_other <- fixed(log(0.09))
     label("Vitamin D3 rest-of-body:venous-blood partition coefficient Kprb (unitless)")  # Muhamad 2025 Table S4: Kprb = 0.09
 
     # ---------------------------------------------------------------
@@ -265,9 +265,9 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # fixing C50 and gamma at the adult values", because separating all
     # three needs data at more than one dose level.
     # ---------------------------------------------------------------
-    lkp_liver_25d3 <- fixed(log(1))
+    lpc_liver_25d3 <- fixed(log(1))
     label("25(OH)D3 liver:venous-blood partition coefficient Kp25l (unitless)")  # Muhamad 2025 Table S4: Kp25l = 1
-    lkp_other_25d3 <- fixed(log(4))
+    lpc_other_25d3 <- fixed(log(4))
     label("25(OH)D3 lean-mass:venous-blood partition coefficient Kp25lm (unitless)")  # Muhamad 2025 Section 3.1 and Table S6 model 9d: Kp25lm FIXED = 4, the optimum of the Figure S7 objective-function scan over 1, 2, 3, 4, 6, 8
     lc50 <- fixed(log(86.3))
     label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L; Table S6 model 9d lists C50 as FIXED
@@ -281,7 +281,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # serum 25(OH)D (CLMAX) was proportional to WT^0.75"; the exponent
     # carries no standard error anywhere in the paper.
     # ---------------------------------------------------------------
-    e_wt_clmax <- fixed(0.75)
+    cov_wt_clmax <- fixed(0.75)
     label("Allometric exponent of body weight on CLmax (unitless)")  # Muhamad 2025 Section 2.3 and Table S5 (models 3-11): CLmax x (WTcur/30)^0.75
 
     # ---------------------------------------------------------------
@@ -335,12 +335,12 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # 2. INDIVIDUAL PARAMETERS
     # =================================================================
     ka              <- exp(lka)
-    mclh            <- exp(lmclh)
-    kp_liver        <- exp(lkp_liver)
-    kp_other        <- exp(lkp_other)
-    kp_liver_25d3   <- exp(lkp_liver_25d3)
-    kp_adipose_25d3 <- exp(lkp_adipose_25d3)
-    kp_other_25d3   <- exp(lkp_other_25d3)
+    cl_hepatic            <- exp(lcl_hepatic)
+    pc_liver        <- exp(lpc_liver)
+    pc_other        <- exp(lpc_other)
+    pc_liver_25d3   <- exp(lpc_liver_25d3)
+    pc_adipose_25d3 <- exp(lpc_adipose_25d3)
+    pc_other_25d3   <- exp(lpc_other_25d3)
     c50             <- exp(lc50)
     hill            <- exp(lhill)
 
@@ -351,7 +351,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     v_arterial <- v_arterial_ref * WT / 30
 
     # Table S5 (models 3-10): CLmax = exp(TCLmax + etaCLmax) * (WTcur/30)^0.75.
-    clmax <- exp(lclmax + etalclmax) * (WT / 30)^e_wt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 30)^cov_wt_clmax
 
     # =================================================================
     # 3. BODY COMPOSITION from the BMI-for-age Z-score
@@ -404,15 +404,15 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     cven_vd  <- venous / v_venous
     aart_vd  <- cven_vd * q_co * v_arterial / (q_liver + q_other)
     cart_vd  <- aart_vd / v_arterial
-    aother_vd <- aart_vd * kp_other * v_other_ref * (WT / 30) / v_arterial
-    cliver_vd <- liver / (v_liver * kp_liver)
+    aother_vd <- aart_vd * pc_other * v_other_ref * (WT / 30) / v_arterial
+    cliver_vd <- liver / (v_liver * pc_liver)
 
     d/dt(depot)  <- -ka * depot
     d/dt(venous) <- q_liver * cliver_vd +
-      q_other * aother_vd / (v_other_ref * (WT / 30) * kp_other) -
+      q_other * aother_vd / (v_other_ref * (WT / 30) * pc_other) -
       q_co * cven_vd
     d/dt(liver)  <- -q_liver * cliver_vd + q_liver * aart_vd / v_arterial -
-      mclh * cliver_vd + endog + ka * depot
+      cl_hepatic * cliver_vd + endog + ka * depot
 
     # =================================================================
     # 6. 25(OH)D3 - Muhamad 2025 Figure S3 (models 9 and 10). Vitamin D3
@@ -421,9 +421,9 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     #    clearance, which increases with 25(OH)D3 and so makes exposure
     #    less than proportional to dose (Section 4.4).
     # =================================================================
-    c25_liver    <- liver_25d3    / (v_liver   * kp_liver_25d3)
-    c25_adipose  <- adipose_25d3  / (v_adipose * kp_adipose_25d3)
-    c25_lean     <- other_25d3    / (v_lean    * kp_other_25d3)
+    c25_liver    <- liver_25d3    / (v_liver   * pc_liver_25d3)
+    c25_adipose  <- adipose_25d3  / (v_adipose * pc_adipose_25d3)
+    c25_lean     <- other_25d3    / (v_lean    * pc_other_25d3)
     c25_venous   <- venous_25d3   / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
@@ -432,7 +432,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     d/dt(venous_25d3) <- q_liver * c25_liver + q_adipose * c25_adipose +
       q_lean * c25_lean - q_co * c25_venous
     d/dt(liver_25d3) <- -q_liver * c25_liver + q_liver * c25_arterial +
-      mclh * cliver_vd * fm_25d3 - clr_25d3
+      cl_hepatic * cliver_vd * fm_25d3 - clr_25d3
     d/dt(adipose_25d3) <- q_adipose * c25_arterial - q_adipose * c25_adipose
     d/dt(other_25d3)   <- q_lean * c25_arterial - q_lean * c25_lean
     d/dt(arterial_25d3) <- q_co * c25_venous - q_liver * c25_arterial -
@@ -446,12 +446,12 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     #    the steady state that ENDOG sustains.
     # =================================================================
     depot(0)         <- 0
-    venous(0)        <- endog * v_venous / mclh
-    liver(0)         <- endog * v_liver / mclh * kp_liver
+    venous(0)        <- endog * v_venous / cl_hepatic
+    liver(0)         <- endog * v_liver / cl_hepatic * pc_liver
     venous_25d3(0)   <- D25OH_BL * v_venous
-    liver_25d3(0)    <- D25OH_BL * v_liver * kp_liver_25d3
-    adipose_25d3(0)  <- D25OH_BL * v_adipose * kp_adipose_25d3
-    other_25d3(0)    <- D25OH_BL * v_lean * kp_other_25d3
+    liver_25d3(0)    <- D25OH_BL * v_liver * pc_liver_25d3
+    adipose_25d3(0)  <- D25OH_BL * v_adipose * pc_adipose_25d3
+    other_25d3(0)    <- D25OH_BL * v_lean * pc_other_25d3
     arterial_25d3(0) <- D25OH_BL * v_arterial
 
     # =================================================================

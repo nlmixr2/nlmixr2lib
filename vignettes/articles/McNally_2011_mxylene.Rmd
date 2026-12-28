@@ -86,7 +86,7 @@ this paper. Figure 2 shows two of those volunteers.
 | Body mass | covariate `WT` | 75 kg | Table 1, BW |
 | Cardiac output | `qc_per_kg` | 12 L/h/kg^0.75 | Table 1, QCC |
 | Respiratory rate | `qp_per_kg` | 12 L/h/kg^0.75 | Table 1, QPC |
-| Allometric exponent | `e_wt_flow` | 0.75 | Table 1 units; CSL `CAE`, `RAE` |
+| Allometric exponent | `cov_wt_flow` | 0.75 | Table 1 units; CSL `CAE`, `RAE` |
 | Fractional flows rpd / spd / fat / liver | `fq_*` | 0.48 / 0.22 / 0.05 / 0.25 | Table 1, QrpdC, QspdC, QfaC, QliC |
 | Fractional masses rpd / spd / fat / liver | `fv_*` | 0.09 / 0.604 / 0.19 / 0.0257 | Table 1, VrpdC, VspdC, VfaC, VliC |
 | Blood:air PC | `pc_blood_air` | 19 | Table 1, Pba |
@@ -336,8 +336,8 @@ ranges <- tibble::tribble(
   "Pfaa", "pc_fat_air", 1400, 2200,
   "Plia", "pc_liver_air", 150, 350,
   "QspdC", "fq_slowly_perfused", 0.2, 0.35,
-  "VfaC", "fv_fat", 0.07, 0.28,
-  "VliC", "fv_liver", 0.02, 0.031,
+  "VfaC", "fvol_fat", 0.07, 0.28,
+  "VliC", "fvol_liver", 0.02, 0.031,
   "Rurine", "urprod", 0.06, 0.115,
   "CRE", "c_creat_urine", 7, 15,
   "K1", "kurine_mha", 2, 18

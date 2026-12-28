@@ -67,19 +67,19 @@ table below collects them in one place.
 | `lcl`                | log(35.5 L/h)               | Urien 2004 Table 4 row CL                                    |
 | `lq`                 | log(8.64 L/h)               | Urien 2004 Table 4 row Q                                     |
 | `lvp`                | log(12.0 L)                 | Urien 2004 Table 4 row V2                                    |
-| `e_bsa_vc`           | +1.60                       | Urien 2004 Table 4 row V1, theta_BSA                         |
-| `e_bsa_cl`           | +0.83                       | Urien 2004 Table 4 row CL, theta_BSA                         |
-| `e_crcl_cl`          | +0.36                       | Urien 2004 Table 4 row CL, theta_CLCr                        |
+| `cov_bsa_vc`           | +1.60                       | Urien 2004 Table 4 row V1, theta_BSA                         |
+| `cov_bsa_cl`           | +0.83                       | Urien 2004 Table 4 row CL, theta_BSA                         |
+| `cov_crcl_cl`          | +0.36                       | Urien 2004 Table 4 row CL, theta_CLCr                        |
 | `lfmVm`              | log(0.017 1/L)              | Urien 2004 Table 5 row fm/Vm                                 |
-| `lclm0Vm`            | log(0.014 1/h)              | Urien 2004 Table 5 row CLm0/Vm                               |
-| `e_dose_fmVm`        | -0.48                       | Urien 2004 Table 5 row fm/Vm, theta_DOSEm-2                  |
-| `e_tpro_fmVm`        | +1.33                       | Urien 2004 Table 5 row fm/Vm, theta_PROT                     |
-| `e_bsa_fmVm`         | -0.83 FIXED                 | Urien 2004 Table 5 row fm/Vm, theta_BSA (fixed)              |
-| `e_crcl_fmVm`        | -0.36 FIXED                 | Urien 2004 Table 5 row fm/Vm, theta_CLCr (fixed)             |
+| `lclm0_vm`            | log(0.014 1/h)              | Urien 2004 Table 5 row CLm0/Vm                               |
+| `cov_dose_fmVm`        | -0.48                       | Urien 2004 Table 5 row fm/Vm, theta_DOSEm-2                  |
+| `cov_tpro_fmVm`        | +1.33                       | Urien 2004 Table 5 row fm/Vm, theta_PROT                     |
+| `cov_bsa_fmVm`         | -0.83 FIXED                 | Urien 2004 Table 5 row fm/Vm, theta_BSA (fixed)              |
+| `cov_crcl_fmVm`        | -0.36 FIXED                 | Urien 2004 Table 5 row fm/Vm, theta_CLCr (fixed)             |
 | `etalvc`             | omega^2 = log(1+0.234^2)    | Urien 2004 Table 4 row ISV(V1) = 23.4% CV                    |
 | `etalcl`             | omega^2 = log(1+0.149^2)    | Urien 2004 Table 4 row ISV(CL) = 14.9% CV                    |
-| `etalfmVm`           | omega^2 = log(1+0.214^2)    | Urien 2004 Table 5 row ISV(fm/Vm) = 21.4% CV                 |
-| `etalclm0Vm`         | omega^2 = log(1+0.318^2)    | Urien 2004 Table 5 row ISV(CLm/Vm) = 31.8% CV                |
+| `etalfm_vm`           | omega^2 = log(1+0.214^2)    | Urien 2004 Table 5 row ISV(fm/Vm) = 21.4% CV                 |
+| `etalclm0_vm`         | omega^2 = log(1+0.318^2)    | Urien 2004 Table 5 row ISV(CLm/Vm) = 31.8% CV                |
 | `addSd`              | 0.116 ug/mL                 | Urien 2004 Table 4 Res. Error = 116 ug/L (unbound)           |
 | `addSd_Cc_total`     | 0.103 ug/mL                 | Urien 2004 Table 5 Res. Error = 103 ug/L (total)             |
 | ODE central          | n/a                         | Urien 2004 Figure 1 (unbound compartment 1)                  |
@@ -88,8 +88,8 @@ table below collects them in one place.
 
 The bound-formation flux `(fm/Vm) * CL * Cc` deserves a closer look. The paper
 estimates the BSA and creatinine-clearance exponents on `fm/Vm` as the
-negatives of the corresponding exponents on CL (`e_bsa_fmVm = -e_bsa_cl`,
-`e_crcl_fmVm = -e_crcl_cl`) so that the product `(fm/Vm) * CL` is net BSA-
+negatives of the corresponding exponents on CL (`cov_bsa_fmVm = -cov_bsa_cl`,
+`cov_crcl_fmVm = -cov_crcl_cl`) so that the product `(fm/Vm) * CL` is net BSA-
 and CLCr-neutral. Only the dose-per-area and total-protein exponents
 contribute substantively to the bound-formation flux.
 

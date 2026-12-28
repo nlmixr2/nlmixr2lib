@@ -59,13 +59,13 @@ The same information is available programmatically via
 | `ltlag` | log(0.34 h) | Table 1 'tlag' |
 | `lka` | log(0.14 1/h) | Table 1 'ka' |
 | `lcl` | log(10.16 L/h) | Table 1 'CL/F' |
-| `e_crcl_cl` | 1.34 | Table 1 'logt (eGFR/84.85) on CL/F' |
+| `cov_crcl_cl` | 1.34 | Table 1 'logt (eGFR/84.85) on CL/F' |
 | eGFR reference | 84.8532 mL/min/1.73 m^2 | Methods (84.85); Supplementary Data 2 `log(EGFR_CKD/84.8532)` |
 | `lvc` | log(18.16 L) | Table 1 'V1/F' |
 | `lq` | log(6.58 L/h) | Table 1 'Q' |
 | `lvp` | log(357.67 L) | Table 1 'V2/F' (no IIV; Supplementary Data 2 `no-variability`) |
 | `lk1e` | log(0.53 1/h) | Table 1 'ke1' |
-| `e_snp_oct2_k1e` | -2.44 | Table 1 'OCT2 on ke1'; Methods: `theta_pop * exp(beta * covariate)`, GG = 0, GT = 1 |
+| `cov_snp_oct2_k1e` | -2.44 | Table 1 'OCT2 on ke1'; Methods: `theta_pop * exp(beta * covariate)`, GG = 0, GT = 1 |
 | `lke0` | log(1 1/h), fixed | Table 1 'ke2' (fixed) |
 | `logite0` | logit(7.31 / 10.1) | Table 1 'E0'; Supplementary Data 2 `E0 = {distribution=logitNormal, max=10.1}` |
 | `lic50` | log(0.26311 mg/L), fixed | Table 1 'IC50' = 263.11 ng/mL (fixed) |

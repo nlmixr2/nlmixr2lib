@@ -85,23 +85,23 @@ are from Zou 2022 Table 2 "Estimate" column.
 | `lq` (Q/F)                                  | log(12.4) -> 12.4 L/h          | Table 2, %RSE 34.2                                       |
 | `lvp` (Vp/F)                                | log(1470) -> 1470 L            | Table 2, %RSE 26.7                                       |
 | `lkenz` (kENZ)                              | log(0.00304) -> 0.00304 1/h    | Table 2, %RSE 6.56; log(2)/kENZ ~ 228 h CYP3A4 half-life |
-| `ls` (S)                                    | log(0.0111) -> 0.0111 1/(ng/mL)| Table 2, %RSE 18.1                                       |
+| `lslope_enzyme_induction` (S)                                    | log(0.0111) -> 0.0111 1/(ng/mL)| Table 2, %RSE 18.1                                       |
 | `lcl_ast5902` (Clm/(F*Fm))                  | log(119) -> 119 L/h            | Table 2, %RSE 3.56                                       |
 | `lvc_ast5902` (Vcm/(F*Fm))                  | log(291) -> 291 L              | Table 2, %RSE 9.27                                       |
-| `lk67`                                      | log(0.952) -> 0.952 1/h        | Table 2, %RSE 17.5                                       |
-| `lk76`                                      | log(0.0542) -> 0.0542 1/h      | Table 2, %RSE 9.20                                       |
-| `e_alp_cl_base`                             | fixed(-0.505)                  | Table 2 theta_CLbase/F,ALP; equation below Table 2       |
-| `e_alp_cl_ast5902`                          | fixed(-0.278)                  | Table 2 theta_CLm/(F*Fm),ALP; equation below Table 2     |
-| `e_wt_cl_ast5902`                           | fixed(0.622)                   | Table 2 theta_CLm/(F*Fm),body weight; equation below Table 2 |
-| `e_fed_f`                                   | fixed(0.224)                   | Table 2 theta_F,food; equation below Table 2             |
-| `e_fed_fm`                                  | fixed(-0.335)                  | Table 2 theta_Fm,food; equation below Table 2            |
+| `lk12_ast5902`                                      | log(0.952) -> 0.952 1/h        | Table 2, %RSE 17.5                                       |
+| `lk21_ast5902`                                      | log(0.0542) -> 0.0542 1/h      | Table 2, %RSE 9.20                                       |
+| `cov_alp_cl_base`                             | fixed(-0.505)                  | Table 2 theta_CLbase/F,ALP; equation below Table 2       |
+| `cov_alp_cl_ast5902`                          | fixed(-0.278)                  | Table 2 theta_CLm/(F*Fm),ALP; equation below Table 2     |
+| `cov_wt_cl_ast5902`                           | fixed(0.622)                   | Table 2 theta_CLm/(F*Fm),body weight; equation below Table 2 |
+| `cov_fed_f`                                   | fixed(0.224)                   | Table 2 theta_F,food; equation below Table 2             |
+| `cov_fed_fm`                                  | fixed(-0.335)                  | Table 2 theta_Fm,food; equation below Table 2            |
 | `etalcl` variance                           | 0.0780                         | Table 2 omega^2 CL/F, shrinkage 3.47%                    |
 | `etalvc` variance                           | 0.144                          | Table 2 omega^2 Vc/F, shrinkage 3.39%                    |
 | `etalka` variance                           | 0.161                          | Table 2 omega^2 ka, shrinkage 1.11%                      |
 | `etalcl_ast5902` variance                   | 0.0485                         | Table 2 omega^2 Clm/(F*Fm), shrinkage 3.25%              |
 | `etalvc_ast5902` variance                   | 0.0970                         | Table 2 omega^2 Vcm/(F*Fm), shrinkage 11.4%              |
-| `propSd` (parent)                           | 0.336                          | Table 2 delta_ADD_ERR = 33.6% CV                         |
-| `propSd_ast5902` (metabolite)               | 0.275                          | Table 2 delta_ADD_ERR_AST5902 = 27.5% CV                 |
+| `expSd` (parent)                           | 0.336                          | Table 2 delta_ADD_ERR = 33.6% CV                         |
+| `expSd_ast5902` (metabolite)               | 0.275                          | Table 2 delta_ADD_ERR_AST5902 = 27.5% CV                 |
 | ALP median (reference)                      | 77.2 U/L                       | Table 1 baseline demographics                             |
 | Body weight median (reference)              | 65 kg                          | Table 1 baseline demographics                             |
 | ODE `d/dt(depot)`                           | `-ka * depot`                  | Methods "Structural model building" para 1               |
@@ -555,14 +555,12 @@ knitr::kable(
 - **Residual error implementation.** Zou 2022 fit an additive residual error
   on log-transformed data; Table 2 reports each `delta` as a coefficient of
   variation (33.6% parent, 27.5% metabolite). The packaged model encodes
-  these as proportional residuals on the linear-scale plasma concentration
-  (`Cc ~ prop(propSd)` and `Cc_ast5902 ~ prop(propSd_ast5902)`), which is
-  the equivalent linear-space representation of the paper's log-scale
-  additive form for small residual SDs. For larger SDs an additive-on-log
-  or lognormal parameterisation would be a closer match.
+  these as lognormal residuals (`Cc ~ lnorm(expSd)` and
+  `Cc_ast5902 ~ lnorm(expSd_ast5902)`), with each `delta` used as the SD on
+  the log scale.
 - **Covariate coefficient fixing.** The five covariate exponents
-  (`e_alp_cl_base`, `e_alp_cl_ast5902`, `e_wt_cl_ast5902`, `e_fed_f`,
-  `e_fed_fm`) are encoded as `fixed()` in the packaged model. Zou 2022
+  (`cov_alp_cl_base`, `cov_alp_cl_ast5902`, `cov_wt_cl_ast5902`, `cov_fed_f`,
+  `cov_fed_fm`) are encoded as `fixed()` in the packaged model. Zou 2022
   reports their point estimates with %RSE and bootstrap 95% CIs (Table 2)
   but does not report IIV on any of them, so they enter the model as
   typical-value structural quantities rather than as random-effect-carrying
@@ -571,7 +569,7 @@ knitr::kable(
   is `CLm_TV = 119 * (ALP/77.2)^(-0.278) * (WT/65)^0.622`. The packaged
   model applies these both to the typical value and to the individual
   parameter via the multiplicative form
-  `exp(lcl_ast5902 + etalcl_ast5902) * (ALP/77.2)^e_alp_cl_ast5902 * (WT/65)^e_wt_cl_ast5902`,
+  `exp(lcl_ast5902 + etalcl_ast5902) * (ALP/77.2)^cov_alp_cl_ast5902 * (WT/65)^cov_wt_cl_ast5902`,
   which matches the paper's power-model expression exactly.
 - **ALP sensitivity to two outliers.** Zou 2022 Discussion paragraph 3
   reports that the ALP covariate significance is driven by two subjects
@@ -579,8 +577,8 @@ knitr::kable(
   these two subjects rendered ALP non-significant on parent CL/F (p = 0.03
   vs 0.61). The packaged model retains the ALP covariate as-published
   because the primary paper's final model includes it; users needing a
-  covariate-simplified version can set `e_alp_cl_base` and
-  `e_alp_cl_ast5902` to 0 in a modified copy of the model file.
+  covariate-simplified version can set `cov_alp_cl_base` and
+  `cov_alp_cl_ast5902` to 0 in a modified copy of the model file.
 - **FED vs FED_HIGHFAT canonicalisation.** The Study 004 food-effect arm
   used an FDA-style high-fat, high-calorie breakfast (Methods "Study
   design" paragraph 3). Because the effect coefficient quantifies the

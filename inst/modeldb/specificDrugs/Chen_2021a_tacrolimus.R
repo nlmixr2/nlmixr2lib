@@ -276,10 +276,10 @@ Chen_2021a_tacrolimus <- function() {
     lcl <- log(35.4); label("Apparent oral clearance CL/F at 70 kg without voriconazole (L/h)")  # Table 2 CL/F = 35.4 L/h, SE 12.2%; equation 6
     lvc <- log(5970); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 2 V/F = 59.7 (x10^2 L), SE 25.1%; equation 7 prints 5970
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation 3: power = 0.75 for CL/F (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation 3: power = 1 for V/F (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation 3: power = 0.75 for CL/F (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation 3: power = 1 for V/F (fixed)
 
-    e_conmed_voriconazole_cl <- -0.612; label("Fractional change in CL/F with voriconazole (unitless)")  # Table 2 theta VRC = -0.612, SE 12.9%; equation 6
+    cov_conmed_voriconazole_cl <- -0.612; label("Fractional change in CL/F with voriconazole (unitless)")  # Table 2 theta VRC = -0.612, SE 12.9%; equation 6
 
     # Table 2 omega rows are the SD of eta (variance = omega^2). Their SEs
     # (15.2% and 14.9%) are below the sqrt(2/34) = 24.3% floor that any
@@ -295,9 +295,9 @@ Chen_2021a_tacrolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_voriconazole_cl * CONMED_VORICONAZOLE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_voriconazole_cl * CONMED_VORICONAZOLE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

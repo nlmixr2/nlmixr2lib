@@ -85,8 +85,8 @@ knitr::kable(
     "h2 = 0.0005 /day",               "lh2_haz = fixed(log(0.0005))",                "p. 3; Data S2 $THETA 7 `AMP2`",
     "kh2 = 0.01 /day",                "lkh2_haz = fixed(log(0.01))",                 "Data S2 $THETA 8 `HK2` -- p. 3 mislabels it `kh1`; see Errata",
     "hcensor = 0.001 /day",           "lhcens_haz = fixed(log(0.001))",              "p. 3",
-    "beta1 = 0.3",                    "e_simcov_ti_haz = fixed(0.3)",                "p. 3; Data S1/S2 $THETA 1; Tables 1-2 footnote",
-    "beta2 = 0.05",                   "e_simcov_tv_haz = fixed(0.05)",               "p. 3; Data S1/S2 $THETA 2; Tables 1-2 footnote",
+    "beta1 = 0.3",                    "cov_simcov_ti_haz = fixed(0.3)",                "p. 3; Data S1/S2 $THETA 1; Tables 1-2 footnote",
+    "beta2 = 0.05",                   "cov_simcov_tv_haz = fixed(0.05)",               "p. 3; Data S1/S2 $THETA 2; Tables 1-2 footnote",
     "Imax = 2",                       "limax = fixed(log(2))",                       "p. 3; Table 2 footnote",
     "IC50 = 8 mg/L",                  "lic50 = fixed(log(8))",                       "p. 3; Table 2 footnote"
   )

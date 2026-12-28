@@ -101,7 +101,7 @@ collects them in one place for review.
 | `lcl_m3` | 0.783 L/h | Kong 2025 Table 2, `CLM/(F*FM)` (RSE 9.1%) |
 | `lq_m3` | 23.4 L/h | Kong 2025 Table 2, `QM/(F*FM)` (RSE 12.8%) |
 | `lvp_m3` | 92.9 L | Kong 2025 Table 2, `V9/(F*FM)` (RSE 7.7%) |
-| `e_alp_cl_m3` | 0.44 | Kong 2025 Table 2, `ALP on CLM` (RSE 33.2%) |
+| `cov_alp_cl_m3` | 0.44 | Kong 2025 Table 2, `ALP on CLM` (RSE 33.2%) |
 | ALP reference (80 U/L) | n/a | Not reported; derived from Kong 2025 Table 1 cohort medians (see below) |
 | IIV on CL/F, Vc/F, Q1/F, Q2/F, ka, CL_M3, FM | 0.40, 1.07, 0.386, 0.941, 0.996, 0.399, 0.465 | Kong 2025 Table 2, `Omega / IIV` column (squared here; see below) |
 | Exponential BSV | n/a | Kong 2025 Methods 2.3, eqs. 1 |

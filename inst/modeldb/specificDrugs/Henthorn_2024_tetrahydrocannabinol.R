@@ -12,6 +12,11 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     "delta-9-tetrahydrocannabinol and an active and inactive metabolite",
     "following controlled smoked cannabis administration. Br J Clin Pharmacol.",
     "2020;86:611-619 (reference 22 of Henthorn 2024; see the Table 3 footnote).",
+    "Also presented as Henthorn TK, Wang GS, Dooley G, Brooks-Russell A,",
+    "Wrobel J, Limbacher S, Kosnett M. Dose Estimation Utility in a Population",
+    "Pharmacokinetic Analysis of Inhaled Delta9-Tetrahydrocannabinol (THC)",
+    "Cannabis Market Products in Occasional and Daily Users. PAGE 32 (2024)",
+    "Abstr 10789 [www.page-meeting.org/?abstract=10789].",
     sep = " "
   )
   vignette <- "Henthorn_2024_tetrahydrocannabinol"
@@ -170,7 +175,7 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     # of this as "an approximate 5-fold difference" is loose;
     # exp(1.79) = 5.99.
     # ---------------------------------------------------------------
-    e_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi; log scale (unitless)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
+    cov_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi; log scale (unitless)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
 
     # ---------------------------------------------------------------
     # Between-subject variability. Henthorn 2024 equation (1):
@@ -212,7 +217,7 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     # CANNABIS_DAILY = 0 (occasional) reproduces the Table 3 typical
     # value Fi = 0.12; CANNABIS_DAILY = 1 gives 0.12 * exp(1.79) =
     # 0.719, i.e. 10.78 mg of the nominal 15 mg dose.
-    fdepot <- exp(lfdepot + e_cannabis_daily_fdepot * CANNABIS_DAILY + etalfdepot)
+    fdepot <- exp(lfdepot + cov_cannabis_daily_fdepot * CANNABIS_DAILY + etalfdepot)
 
     # ---------------------------------------------------------------
     # 2. Micro-constants (1/min).

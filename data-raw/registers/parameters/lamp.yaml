@@ -1,0 +1,13 @@
+names:
+- lamp
+- amp
+type: paper-named-param
+role: Amplitude of a circadian cosine oscillation. `lamp` is the log-transformed form
+  used in `ini()`, `amp` the value on the natural scale.
+example_models:
+- AnlikerOrt_2023_ACT10146470.R
+- GonzalezSales_2015_testosterone.R
+- Jung_2026_pcab_mbma.R
+gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
+  bare
+section: Paper-named mechanistic parameters

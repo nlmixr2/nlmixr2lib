@@ -73,20 +73,20 @@ values are traced to Yin 2021 Table S2 (final longitudinal RECIST model).
 | Equation / parameter                 | Value                              | Source location                                         |
 |--------------------------------------|------------------------------------|---------------------------------------------------------|
 | `Y(t) = Y0 * (1 - Emax * (1 - exp(-kdrug*CAV)) * (1 - exp(-konset*t))) + growth*t` | (equation form)     | Yin 2021 Eq. 1 (Methods, "Exposure-response modeling of longitudinal tumor size") |
-| `lbase` (typical Y0, cm)             | log(9.36)                          | Table S2 theta1 = 9.36 (95% CI 8.04, 10.7)              |
+| `lrbase` (typical Y0, cm)             | log(9.36)                          | Table S2 theta1 = 9.36 (95% CI 8.04, 10.7)              |
 | `lkdrug` ((mg/L)^-1)                 | log(0.196)                         | Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377)      |
 | `lkonset` (1/hr)                     | log(0.000225)                      | Table S2 exp(theta8) = 0.000225 (95% CI 0.000119, 0.000425) |
 | `emax_pd` (unitless, FIXED)          | 0.999                              | Table S2 theta7 FIXED = 0.999                           |
 | `growth_pd` (cm/hr, FIXED)           | 0                                  | Table S2 theta2 FIXED = 0 cm/yr                         |
-| `e_ext_base` (multiplier on Y0)      | log(0.692)                         | Table S2 exp(theta3) = 0.692 (95% CI 0.418, 1.15)       |
-| `e_size_base` (multiplier on Y0)     | log(0.581)                         | Table S2 exp(theta4) = 0.581 (95% CI 0.441, 0.767)      |
-| `e_age_base` (per year, rel 44)      | log(1.01)                          | Table S2 exp(theta5) = 1.01 (95% CI 1.00, 1.02)         |
-| `e_ext_kdrug`                        | log(0.527)                         | Table S2 exp(theta9) = 0.527 (95% CI 0.101, 2.75)       |
-| `e_size_kdrug`                       | log(2.14)                          | Table S2 exp(theta10) = 2.14 (95% CI 0.886, 5.19)       |
-| `e_age_kdrug`                        | log(0.918)                         | Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958)     |
-| `e_ext_konset`                       | log(7.82)                          | Table S2 exp(theta13) = 7.82 (95% CI 0.741, 82.4)       |
-| `e_size_konset`                      | log(1.82)                          | Table S2 exp(theta14) = 1.82 (95% CI 0.772, 4.28)       |
-| `e_age_konset`                       | log(1.01)                          | Table S2 exp(theta15) = 1.01 (95% CI 0.980, 1.05)       |
+| `cov_ext_base` (multiplier on Y0)      | log(0.692)                         | Table S2 exp(theta3) = 0.692 (95% CI 0.418, 1.15)       |
+| `cov_size_base` (multiplier on Y0)     | log(0.581)                         | Table S2 exp(theta4) = 0.581 (95% CI 0.441, 0.767)      |
+| `cov_age_base` (per year, rel 44)      | log(1.01)                          | Table S2 exp(theta5) = 1.01 (95% CI 1.00, 1.02)         |
+| `cov_ext_kdrug`                        | log(0.527)                         | Table S2 exp(theta9) = 0.527 (95% CI 0.101, 2.75)       |
+| `cov_size_kdrug`                       | log(2.14)                          | Table S2 exp(theta10) = 2.14 (95% CI 0.886, 5.19)       |
+| `cov_age_kdrug`                        | log(0.918)                         | Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958)     |
+| `cov_ext_konset`                       | log(7.82)                          | Table S2 exp(theta13) = 7.82 (95% CI 0.741, 82.4)       |
+| `cov_size_konset`                      | log(1.82)                          | Table S2 exp(theta14) = 1.82 (95% CI 0.772, 4.28)       |
+| `cov_age_konset`                       | log(1.01)                          | Table S2 exp(theta15) = 1.01 (95% CI 0.980, 1.05)       |
 | IIV block on (etalbase, etalkdrug, etalkonset) | var 0.410, 2.22, 2.18; cov -0.161, -0.157, 0.925 | Table S2 Omega block rows 1-6                           |
 | `propSd` (power-error SD)            | 0.365                              | Table S2 Residual SD (proportional) = 0.365             |
 | `powExp` (power-error exponent)      | 0.550                              | Table S2 power parameter residuals = 0.550              |

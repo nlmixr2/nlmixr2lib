@@ -55,8 +55,8 @@ review.
 |---------------------------|-----------------|---------------------------------------------------|
 | `lcl` (CL)                | 2.829 L/h       | Eq 16 / Table 3, row "CL (L/h)" (final model)     |
 | `lvc` (V)                 | 52.14 L         | Eq 17 / Table 3, row "V (L)" (final model)        |
-| `e_crcl_cl` (theta_CLcr)  | 0.00842         | Eq 16 / Table 3, row "theta Clcr_CL"              |
-| `e_age_cl` (theta_Age)    | 0.08143         | Eq 16 + Abstract + Results text                   |
+| `cov_crcl_cl` (theta_CLcr)  | 0.00842         | Eq 16 / Table 3, row "theta Clcr_CL"              |
+| `cov_age_cl` (theta_Age)    | 0.08143         | Eq 16 + Abstract + Results text                   |
 | `etalcl` (var 0.1051)     | 0.1051          | Results text ("variances of 0.1051 and 0.083")    |
 | `etalvc` (var 0.083)      | 0.083           | Results text ("variances of 0.1051 and 0.083")    |
 | `propSd` (26.79% CV)      | 0.2679          | Table 3, row "CV (%)" (final model)               |

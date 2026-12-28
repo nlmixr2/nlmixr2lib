@@ -163,15 +163,15 @@ deWit_2016_everolimus <- function() {
     # 'theta TTT on F').
     lfdepot <- fixed(log(1))
     label("Reference bioavailability F (unitless)")          # Methods 'Base model' paragraph 3: F was fixed at 1 because absolute bioavailability is unknown
-    e_abcb1_hap_ttt_fdepot <- 0.792
+    cov_abcb1_hap_ttt_fdepot <- 0.792
     label("Multiplicative effect of ABCB1 TTT carrier status on F (unitless)") # Table 2 Final: theta TTT on F = 0.792 (RSE 6.5%) -- 20.8% lower F in TTT carriers
 
     # Allometric exponents fixed to the canonical Anderson and Holford
     # values (paper cites [12] for the allometric form but does not
     # restate the exponents); reference weight 70 kg.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F (unitless)")               # Methods 'Base model': allometric scaling per Anderson and Holford [12]; canonical 0.75 on CL
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on V1/F (unitless)")               # Methods 'Base model': allometric scaling per Anderson and Holford [12]; canonical 1.0 on V
 
     # ============================================================
@@ -221,8 +221,8 @@ deWit_2016_everolimus <- function() {
     # Holford theory-based exponents 0.75 / 1.0).
     # ------------------------------------------------------------
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 
@@ -234,7 +234,7 @@ deWit_2016_everolimus <- function() {
     # term swaps in the occasion-1 vs occasion-2 eta via oc1/oc2.
     # ------------------------------------------------------------
     fdepot <- exp(lfdepot) *
-              e_abcb1_hap_ttt_fdepot^ABCB1_HAP_TTT *
+              cov_abcb1_hap_ttt_fdepot^ABCB1_HAP_TTT *
               exp(iov_fdepot)
 
     # ------------------------------------------------------------

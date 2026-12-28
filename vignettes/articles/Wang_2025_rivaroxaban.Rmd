@@ -94,8 +94,8 @@ comment naming its source location. They are collected here for review.
 | `lcl` = `log(5.64)` | 5.64 L/h | Table 5 CL/F estimate (RSE 5.49%); Equation 7; Discussion "5.64 L/h for CL/F" |
 | `lvc` = `log(41.7)` | 41.7 L | Table 5 V/F estimate (RSE 7.58%); Equation 8; Discussion "41.7 L for V/F" |
 | Covariate form `P = P_typ * (Cov/Cov_median)^theta * exp(eta)` | n/a | Methods Equation 6 |
-| `e_astalt_cl` | -0.074 | Table 5 `fCL/F-AST/ALT` (RSE -14.74%); Equation 7 exponent |
-| `e_astalt_vc` | 0.213 | Table 5 `fV/F-AST/ALT` (RSE 15.87%); Equation 8 exponent |
+| `cov_astalt_cl` | -0.074 | Table 5 `fCL/F-AST/ALT` (RSE -14.74%); Equation 7 exponent |
+| `cov_astalt_vc` | 0.213 | Table 5 `fV/F-AST/ALT` (RSE 15.87%); Equation 8 exponent |
 | AST/ALT normalizing median | 1.188 | Results, sentence following Equations 7 and 8 |
 | `etalcl` = 0.113322 | IIV CV 34.64% | Table 5 IIV(CV%) for CL/F; converted by `omega^2 = log(CV^2 + 1)` |
 | `etalvc` = 0.038493 | IIV CV 19.81% | Table 5 IIV(CV%) for V/F; converted by `omega^2 = log(CV^2 + 1)` |

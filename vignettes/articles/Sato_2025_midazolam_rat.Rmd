@@ -55,7 +55,7 @@ The same information is available programmatically via
 | `lvc` (V1, sham) | log(0.22 L) | Table 3, theta V1 (RSE 41.2%) |
 | `lvp` (V2) | log(0.49 L) | Table 3, theta V2 (RSE 34.4%) |
 | `lq` (Q) | log(0.29 L/h) | Table 3, theta Q (RSE 20.5%) |
-| `e_ecmo_status_vc` | 3.02 | Table 3, dic (ECMO) (RSE 41.7%); assigned to V1 by the Results text and the Discussion ('an increase in V1 (0.66 vs. 0.22 L)') |
+| `cov_ecmo_status_vc` | 3.02 | Table 3, dic (ECMO) (RSE 41.7%); assigned to V1 by the Results text and the Discussion ('an increase in V1 (0.66 vs. 0.22 L)') |
 | `etalcl` | 0.617 = log(0.924^2 + 1) | Table 3, omega CL = 92.4 CV% |
 | `etalvc` | 0.216 = log(0.491^2 + 1) | Table 3, omega V1 = 49.1 CV% |
 | `propSd` | 0.395 | Table 3, proportional residual = 39.5% |

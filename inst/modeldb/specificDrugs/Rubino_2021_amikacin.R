@@ -112,7 +112,7 @@ Rubino_2021_amikacin <- function() {
     lvc <- log(272.6); label("Apparent central volume Vc/F (L)") # Table 2: Vc/F = 272.6 L (11.41 %SEM)
     lka <- log(1.866); label("First-order absorption rate constant from lung to serum ka (1/h)") # Table 2: ka = 1.866 1/h (24.86 %SEM)
     lcl_renal <- log(1.931); label("Renal clearance CLr for a 51 kg patient (L/h)") # Table 2: 'CLr coefficient' = 1.931 L/h (14.29 %SEM); footnote: population mean value for CLr in a patient weighing 51 kg
-    e_wt_cl_renal <- fixed(0.75); label("Allometric exponent of body weight on CLr (unitless)") # Table 2: 'CLr WTKG power' = 0.75, no %SEM (fixed)
+    cov_wt_cl_renal <- fixed(0.75); label("Allometric exponent of body weight on CLr (unitless)") # Table 2: 'CLr WTKG power' = 0.75, no %SEM (fixed)
 
     # Inter-individual variability: Table 2 'Inter-individual variability (%CV)'.
     # Exponential (log-normal) IIV (Methods section 2.3); diagonal, no
@@ -133,7 +133,7 @@ Rubino_2021_amikacin <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 51)^e_wt_cl_renal
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 51)^cov_wt_cl_renal
 
     kel <- cl / vc
 

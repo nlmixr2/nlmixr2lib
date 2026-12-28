@@ -58,7 +58,7 @@ Wang_2020_lanadelumab_conmed_analgesic <- function() {
     # fit must.
     logit_ref <- 0.0006
     label("Logit of the probability of analgesic use at zero lanadelumab exposure (unitless)") # figure-derived: Figure S42 fitted curve, p = 0.500 at AUC 0
-    e_auc_logit <- -0.001435
+    cov_auc_logit <- -0.001435
     label("Log-odds of analgesic use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless)") # figure-derived: Figure S42 fitted curve, p = 0.192 at AUC 1000 and 0.054 at AUC 2000
 
     # The source likelihood is Bernoulli; this placeholder exists only so
@@ -68,7 +68,7 @@ Wang_2020_lanadelumab_conmed_analgesic <- function() {
   })
 
   model({
-    logit_conmed_analgesic <- logit_ref + e_auc_logit * AUC_LANADELUMAB_SS
+    logit_conmed_analgesic <- logit_ref + cov_auc_logit * AUC_LANADELUMAB_SS
     prob_conmed_analgesic <- expit(logit_conmed_analgesic)
     prob_conmed_analgesic ~ add(addSd_prob_conmed_analgesic)
   })

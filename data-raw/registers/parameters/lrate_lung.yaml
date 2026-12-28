@@ -1,0 +1,27 @@
+names:
+- lrate_lung
+- lrate_lesion
+- lrate_lesion_outer
+- lrate_lesion_inner
+- lrate_caseum
+- lrate_caseum_outer
+- lrate_caseum_inner
+type: log-transformed-pk
+role: Log of the first-order equilibration or penetration rate constant (1 / time)
+  governing drug transfer into a non-depleting tuberculosis lung, cellular lesion,
+  or caseum compartment (for example `d/dt(lesion) <- rate_lesion * (kp_lesion * Cc
+  - lesion)`). The bare counterparts inside `model()` are `rate_<cmt>`, registered
+  below.
+example_models:
+- Karakitsios_2024_rifampicin_rabbit_pbpk.R
+- Karakitsios_2024_rifampicin_human_fromRabbit_pbpk.R
+- Karakitsios_2024_moxifloxacin_rabbit_pbpk.R
+- Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk.R
+- Karakitsios_2024_pyrazinamide_mouse_pbpk.R
+- Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk.R
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_linezolid_combination.R
+notes: Ratified 2026-12-19. Pairs with the `lkp_<cmt>` equilibrium penetration ratios
+  for site-of-action lesion models.
+gloss: canonical log-transformed plasma-to-site penetration rate constants
+section: Log-transformed structural PK parameters

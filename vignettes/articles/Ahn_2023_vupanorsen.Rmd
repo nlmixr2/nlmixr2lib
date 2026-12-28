@@ -86,21 +86,21 @@ naming its source location. They are collected here for review.
 | `lvc` | 318 L | Table 2, "Vc/F (L)" |
 | `lq` | 8.49 L/h | Table 2, "Q/F (L/h)" |
 | `lvp` | 12,100 L | Table 2, "Vp/F (L)" |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods "Base PK model" ("fixed allometry constants") |
-| `e_race_asian_cl` | 0.700 | Table 2, "Asian on CL/F" |
-| `e_sexf_cl` | 0.820 | Table 2, "Female on CL/F" |
-| `e_ada_pos_cl` | 0.379 | Table 2, "ADAP on CL/F" |
-| `e_dose_160mg_q` | 0.570 | Table 2, "Dose 160 mg on Q/F" |
-| `e_race_asian_vc` | 0.519 | Table 2, "Asian on Vc/F" |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods "Base PK model" ("fixed allometry constants") |
+| `cov_race_asian_cl` | 0.700 | Table 2, "Asian on CL/F" |
+| `cov_sexf_cl` | 0.820 | Table 2, "Female on CL/F" |
+| `cov_ada_pos_cl` | 0.379 | Table 2, "ADAP on CL/F" |
+| `cov_dose_160mg_q` | 0.570 | Table 2, "Dose 160 mg on Q/F" |
+| `cov_race_asian_vc` | 0.519 | Table 2, "Asian on Vc/F" |
 | PK IIV (variances) | 0.318, 0.445, 0.410, 0.0883, 0.709 | Table 2, "IIV Ka / CL/F / Vc/F / Q/F / Vp/F" |
 | PK residual error | prop 0.128 / add 0.00397 (phase I); prop 0.228 / add 0.00119 (phase II), all variances | Table 2, "RUV ..."; Equation 2; Methods "Base PK model" |
 | Indirect-response PD system | `dPD/dt = Kin*(1 - Imax*C3^g/((IC50*FP)^g + C3^g)) - Kout*PD` | Equations 3 and 16 |
 | `Kin` | `FB_Patients * Baseline_i * Kout` | Equation 17 |
 | `lrbase_angptl3 / _tg / _nonhdlc` | 105 ng/mL, 186 mg/dL, 175 mg/dL | Table 3, "Baseline ..." |
 | `lec50_angptl3 / _tg / _nonhdlc` | 0.929, 0.741, 6.10 ng/mL | Table 3, "IC50 ..." |
-| `e_study_phase2_ec50_*` | 3.60, 5.13, 3.87 | Table 3, "Phase II factor for ... IC50" |
-| `e_study_phase2a_rbase_*` | 0.978, 1.46, 0.840 | Table 3, "Phase IIa factor ... baseline" |
-| `e_study_phase2b_rbase_*` | 0.897, 1.17, 0.768 | Table 3, "Phase IIb factor ... baseline" |
+| `cov_study_phase2_ec50_*` | 3.60, 5.13, 3.87 | Table 3, "Phase II factor for ... IC50" |
+| `cov_study_phase2a_rbase_*` | 0.978, 1.46, 0.840 | Table 3, "Phase IIa factor ... baseline" |
+| `cov_study_phase2b_rbase_*` | 0.897, 1.17, 0.768 | Table 3, "Phase IIb factor ... baseline" |
 | `limax_*` (fixed) | 1, 0.815, 0.690 | Table 3 footnote |
 | `lkout_*` (fixed) | 0.0134, 0.0107, 0.0072 /h | Table 3 footnote |
 | `lhill_angptl3` (fixed) | 1 | Equation 3 text ("fixed to 1 for ANGPTL3") |

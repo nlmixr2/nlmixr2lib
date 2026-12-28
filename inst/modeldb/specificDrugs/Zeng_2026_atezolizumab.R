@@ -124,16 +124,16 @@ Zeng_2026_atezolizumab <- function() {
     # Covariate effects on CL. WT, ALB and TUMSZ enter as power terms; ADA
     # status enters as a multiplicative factor raised to the 0/1 indicator,
     # exactly as the control stream parameterizes it.
-    e_wt_cl    <- fixed(0.668);  label("Power exponent of WT on CL (unitless)")                          # Zeng 2026 Supplement, NONMEM $THETA(7)
-    e_alb_cl   <- fixed(-0.901); label("Power exponent of ALB on CL (unitless)")                         # Zeng 2026 Supplement, NONMEM $THETA(8)
-    e_tumsz_cl <- fixed(0.116);  label("Power exponent of TUMSZ on CL (unitless)")                       # Zeng 2026 Supplement, NONMEM $THETA(9)
-    e_ada_cl   <- fixed(1.158);  label("Multiplicative factor of ADA-positive status on CL (unitless)")  # Zeng 2026 Supplement, NONMEM $THETA(10)
+    cov_wt_cl    <- fixed(0.668);  label("Power exponent of WT on CL (unitless)")                          # Zeng 2026 Supplement, NONMEM $THETA(7)
+    cov_alb_cl   <- fixed(-0.901); label("Power exponent of ALB on CL (unitless)")                         # Zeng 2026 Supplement, NONMEM $THETA(8)
+    cov_tumsz_cl <- fixed(0.116);  label("Power exponent of TUMSZ on CL (unitless)")                       # Zeng 2026 Supplement, NONMEM $THETA(9)
+    cov_ada_cl   <- fixed(1.158);  label("Multiplicative factor of ADA-positive status on CL (unitless)")  # Zeng 2026 Supplement, NONMEM $THETA(10)
 
     # Covariate effects on the volumes.
-    e_wt_vc   <- fixed(0.533);  label("Power exponent of WT on Vc (unitless)")                           # Zeng 2026 Supplement, NONMEM $THETA(11)
-    e_alb_vc  <- fixed(-0.345); label("Power exponent of ALB on Vc (unitless)")                          # Zeng 2026 Supplement, NONMEM $THETA(12)
-    e_sexf_vc <- fixed(0.896);  label("Multiplicative factor of female sex on Vc (unitless)")            # Zeng 2026 Supplement, NONMEM $THETA(13)
-    e_sexf_vp <- fixed(0.707);  label("Multiplicative factor of female sex on Vp (unitless)")            # Zeng 2026 Supplement, NONMEM $THETA(14)
+    cov_wt_vc   <- fixed(0.533);  label("Power exponent of WT on Vc (unitless)")                           # Zeng 2026 Supplement, NONMEM $THETA(11)
+    cov_alb_vc  <- fixed(-0.345); label("Power exponent of ALB on Vc (unitless)")                          # Zeng 2026 Supplement, NONMEM $THETA(12)
+    cov_sexf_vc <- fixed(0.896);  label("Multiplicative factor of female sex on Vc (unitless)")            # Zeng 2026 Supplement, NONMEM $THETA(13)
+    cov_sexf_vp <- fixed(0.707);  label("Multiplicative factor of female sex on Vp (unitless)")            # Zeng 2026 Supplement, NONMEM $THETA(14)
 
     # IIV, all FIXED. The four $OMEGA entries are variances on the log scale
     # and are exact squares of the standard deviations the FDA review reports:
@@ -155,17 +155,17 @@ Zeng_2026_atezolizumab <- function() {
     # Individual parameters (Zeng 2026 Supplement, NONMEM $PK). Reference
     # covariates: WT 77 kg, ALB 40 g/L, TUMSZ 63 mm, male, ADA-negative.
     cl_base <- exp(lcl + etalcl) *
-      (WT    / 77)^e_wt_cl *
-      (ALB   / 40)^e_alb_cl *
-      (TUMSZ / 63)^e_tumsz_cl *
-      e_ada_cl^ADA_POS
+      (WT    / 77)^cov_wt_cl *
+      (ALB   / 40)^cov_alb_cl *
+      (TUMSZ / 63)^cov_tumsz_cl *
+      cov_ada_cl^ADA_POS
 
     vc <- exp(lvc + etalvc) *
-      (WT  / 77)^e_wt_vc *
-      (ALB / 40)^e_alb_vc *
-      e_sexf_vc^SEXF
+      (WT  / 77)^cov_wt_vc *
+      (ALB / 40)^cov_alb_vc *
+      cov_sexf_vc^SEXF
 
-    vp <- exp(lvp + etalvp) * e_sexf_vp^SEXF
+    vp <- exp(lvp + etalvp) * cov_sexf_vp^SEXF
     q  <- exp(lq)
 
     # Time-varying clearance. IIV enters multiplicatively on the signed

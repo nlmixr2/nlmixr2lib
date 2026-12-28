@@ -196,17 +196,17 @@ Franken_2017_midazolam <- function() {
 
     # ================================================================
     # Covariate effects (power form per Methods Eq. 1).
-    #   midazolam CL = CL_pop * (ALB / 25)^e_alb_cl
-    #   1-OH-MG CL  = CL_pop * (CRCL / 104)^e_crcl_cl_1ohmg
+    #   midazolam CL = CL_pop * (ALB / 25)^cov_alb_cl
+    #   1-OH-MG CL  = CL_pop * (CRCL / 104)^cov_crcl_cl_1ohmg
     # Verified against Discussion 'Simulations' section:
     #   ALB=35 -> CL = 8.42 * (35/25)^1.08 = 12.10 L/h (paper: "12.1")
     #   ALB=15 -> CL = 8.42 * (15/25)^1.08 =  4.87 L/h (paper: "4.8")
     #   eGFR=90  -> 1OH-MG CL = 5.10 * (90/104)^0.53 = 4.73 (paper: "4.7")
     #   eGFR=50  -> 1OH-MG CL = 5.10 * (50/104)^0.53 = 3.50 (paper: "3.5")
     # ================================================================
-    e_alb_cl <- 1.08
+    cov_alb_cl <- 1.08
     label("Albumin power exponent on midazolam CL (unitless)")       # Table 2 Final: Albumin covariate effect on midazolam clearance = 1.08 (RSE 21.2%)
-    e_crcl_cl_1ohmg <- 0.53
+    cov_crcl_cl_1ohmg <- 0.53
     label("eGFR power exponent on 1-OH-MG CL (unitless)")            # Table 2 Final: eGFR covariate effect on 1-OH-MG clearance = 0.53 (RSE 20.7%)
 
     # ================================================================
@@ -284,7 +284,7 @@ Franken_2017_midazolam <- function() {
     # Individual structural parameters with covariate effects.
     # Midazolam CL: ALB power-form on the typical CL.
     # ------------------------------------------------------------
-    alb_factor <- (ALB / alb_ref)^e_alb_cl
+    alb_factor <- (ALB / alb_ref)^cov_alb_cl
     cl <- exp(lcl + etalcl) * alb_factor
     vc <- exp(lvc + etalvc)
 
@@ -296,7 +296,7 @@ Franken_2017_midazolam <- function() {
     vc_1ohm <- vc
 
     # 1-OH-MG: CL with eGFR power-form covariate; V independent.
-    crcl_factor_1ohmg <- (CRCL / crcl_ref)^e_crcl_cl_1ohmg
+    crcl_factor_1ohmg <- (CRCL / crcl_ref)^cov_crcl_cl_1ohmg
     cl_1ohmg <- exp(lcl_1ohmg + etalcl_1ohmg) * crcl_factor_1ohmg
     vc_1ohmg <- exp(lvc_1ohmg)
 

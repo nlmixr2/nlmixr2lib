@@ -139,7 +139,7 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 
 | Parameter | Table 1 value | Model entry |
 |---|---|---|
-| kgrowth | 1.10 /h (fixed) | `lkgrowth` |
+| kgrowth | 1.10 /h (fixed) | `lkgrow` |
 | kdeath | 0.179 /h (fixed) | `lkdeath` |
 | Bmax vitro / vivo | 9.86 log10 CFU/mL / 9.08 log10 CFU/g (fixed) | `lbmax`, `lbmax_thigh` |
 | RES vitro / vivo | 0.877 / 0.555 log10 | `addSd_log_cfu_invitro`, `addSd_log_cfu_thigh` |
@@ -153,7 +153,7 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | Emax vitro | 2.99 /h | `lemax` |
 | RatioEmax | 0.0796 | `lratio_emax_thigh` |
 | beta vitro / vivo | 1 (fixed) / 0.182 | `lec50`, `lec50_thigh` |
-| gamma | 0.185 | `e_mic_ec50` |
+| gamma | 0.185 | `cov_mic_ec50` |
 | Hill | 0.515 | `lhill` |
 | kon | 0.556 mL/(ug h) | `lkon` |
 | koff | 0.0139 /h (fixed) | `lkoff` |
@@ -512,7 +512,7 @@ loaded only for consistency with the other articles.
   these with `rxSolve(params = ...)`, per id where needed.
 * **beta is carried as the EC50 at an MIC of 1 mg/L** (`lec50`,
   `lec50_thigh`), as in the Saporta 2024 models, and `gamma` as
-  `e_mic_ec50`. The feedback exponent 0.149 is printed in Supplementary text 1
+  `cov_mic_ec50`. The feedback exponent 0.149 is printed in Supplementary text 1
   rather than Table 1 and is fixed.
 * **Units of P/N.** P is in CFU/g of thigh and the neutrophil count in
   cells/mL; the ratio is used as printed (P/N50 = 114 CFU/N).

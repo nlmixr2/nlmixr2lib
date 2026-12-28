@@ -96,19 +96,19 @@ Zuo_2020_zanamivir <- function() {
 
     # Creatinine-clearance hinge on CL: flat at 1 above the knot, linear below.
     lcrcl_hinge <- log(97.0); label("Creatinine clearance knot of the piecewise-linear CL relationship (mL/min)") # Zuo 2020 Table 2 final model: CL ~ CrCL (inflection point) = 97.0 mL/minute (RSE 2%)
-    e_crcl_cl <- 0.00929; label("Slope of the fractional CL change per unit CrCL below the knot (min/mL)") # Zuo 2020 Table 2 final model: CL ~ CrCL (slope) = 0.00929 minute/mL (RSE 7%); Results prose quotes the full-model value 0.00923
+    cov_crcl_cl <- 0.00929; label("Slope of the fractional CL change per unit CrCL below the knot (min/mL)") # Zuo 2020 Table 2 final model: CL ~ CrCL (slope) = 0.00929 minute/mL (RSE 7%); Results prose quotes the full-model value 0.00923
 
     # Hospitalized-patient (FLU) effects.
-    e_flu_cl <- 0.756; label("Multiplicative effect of being a hospitalized influenza patient on CL (unitless)") # Zuo 2020 Table 2 final model: CL ~ FLU = 0.756 (RSE 4%)
-    e_flu_etalcl <- 3.10; label("Multiplicative scaling of the CL random effect in hospitalized influenza patients (unitless)") # Zuo 2020 Table 2 final model: IIV (CL) ~ FLU = 3.10 (RSE 11%)
+    cov_flu_cl <- 0.756; label("Multiplicative effect of being a hospitalized influenza patient on CL (unitless)") # Zuo 2020 Table 2 final model: CL ~ FLU = 0.756 (RSE 4%)
+    cov_flu_etalcl <- 3.10; label("Multiplicative scaling of the CL random effect in hospitalized influenza patients (unitless)") # Zuo 2020 Table 2 final model: IIV (CL) ~ FLU = 3.10 (RSE 11%)
 
     # Weight and study effects on distribution.
-    e_wt_vc_vp <- 0.711; label("Power exponent of body weight on V1 and V2, reference 70 kg (unitless)") # Zuo 2020 Table 2 final model: V1/V2 ~ WT = 0.711 (RSE 4%)
-    e_wt_q <- 0.658; label("Power exponent of body weight on Q, reference 70 kg (unitless)") # Zuo 2020 Table 2 final model: Q ~ WT = 0.658 (RSE 9%)
-    e_study_nai114346_vc_vp <- 0.729; label("Multiplicative effect of study NAI114346 on V1 and V2 (unitless)") # Zuo 2020 Table 2 final model: V1/V2 ~ Study (NAI114346) = 0.729 (RSE 2%)
+    cov_wt_vc_vp <- 0.711; label("Power exponent of body weight on V1 and V2, reference 70 kg (unitless)") # Zuo 2020 Table 2 final model: V1/V2 ~ WT = 0.711 (RSE 4%)
+    cov_wt_q <- 0.658; label("Power exponent of body weight on Q, reference 70 kg (unitless)") # Zuo 2020 Table 2 final model: Q ~ WT = 0.658 (RSE 9%)
+    cov_study_nai114346_vc_vp <- 0.729; label("Multiplicative effect of study NAI114346 on V1 and V2 (unitless)") # Zuo 2020 Table 2 final model: V1/V2 ~ Study (NAI114346) = 0.729 (RSE 2%)
 
     # IIV: variances from CV% via omega^2 = log(CV^2 + 1).
-    etalcl ~ 0.034372 # Zuo 2020 Table 2 final model: IIV CL = 18.7 CV% (healthy reference; scaled by e_flu_etalcl in patients)
+    etalcl ~ 0.034372 # Zuo 2020 Table 2 final model: IIV CL = 18.7 CV% (healthy reference; scaled by cov_flu_etalcl in patients)
     etalvc ~ 0.114313 # Zuo 2020 Table 2 final model: IIV V1 = 34.8 CV%
 
     # Combined residual error.
@@ -121,15 +121,15 @@ Zuo_2020_zanamivir <- function() {
     # Piecewise-linear CrCL effect (Results: 1 + (CrCL - 97) x slope below 97).
     crcl_hinge <- exp(lcrcl_hinge)
     crcl_eff <- min(CRCL, crcl_hinge)
-    f_crcl <- 1 + e_crcl_cl * (crcl_eff - crcl_hinge)
+    f_crcl <- 1 + cov_crcl_cl * (crcl_eff - crcl_hinge)
 
     # CL random effect is scaled by 3.10 in hospitalized patients.
-    eta_cl_scale <- 1 + (e_flu_etalcl - 1) * flu
+    eta_cl_scale <- 1 + (cov_flu_etalcl - 1) * flu
 
-    cl <- exp(lcl + etalcl * eta_cl_scale) * f_crcl * e_flu_cl^flu
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * e_study_nai114346_vc_vp^STUDY_NAI114346
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp * e_study_nai114346_vc_vp^STUDY_NAI114346
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl * eta_cl_scale) * f_crcl * cov_flu_cl^flu
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * cov_study_nai114346_vc_vp^STUDY_NAI114346
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp * cov_study_nai114346_vc_vp^STUDY_NAI114346
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

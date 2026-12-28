@@ -109,10 +109,10 @@ collects them in one place.
 | `lq`  (Q, L/h)             | log(0.160)  | Hazendonk 2016 Table 4: Q = 160 mL/h/68 kg (RSE 20%) |
 | `lvp` (V2, L)              | log(1.900)  | Hazendonk 2016 Table 4: V2 = 1900 mL/68 kg (RSE 11%) |
 | `theta_bdp` (BDP fractional under-prediction) | 0.34 | Hazendonk 2016 Table 4: theta B-domain deleted product = 0.34 (RSE 13%) |
-| `e_age_cl` (power on CL)   | -0.17       | Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%) |
-| `e_age_vc` (power on V1)   | -0.09       | Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%) |
-| `e_blood_cl` (linear on CL) | 0.26       | Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%) |
-| `e_surg_cl` (linear on CL) | -0.07       | Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%) |
+| `cov_age_cl` (power on CL)   | -0.17       | Hazendonk 2016 Table 4: theta5 CL-Age = -0.17 (RSE 22%) |
+| `cov_age_vc` (power on V1)   | -0.09       | Hazendonk 2016 Table 4: theta8 V1-Age = -0.09 (RSE 28%) |
+| `cov_blood_cl` (linear on CL) | 0.26       | Hazendonk 2016 Table 4: theta6 CL-Blood group O = 26% (RSE 7%) |
+| `cov_surg_cl` (linear on CL) | -0.07       | Hazendonk 2016 Table 4: theta7 CL-Major surgery = -7% (RSE 6%) |
 | `allo_cl` (fixed exponent on CL, Q) | 0.75 | Hazendonk 2016 Structural model development: "power exponents fixed at 0.75 for clearances" |
 | `allo_vc` (fixed exponent on V1, V2) | 1.00 | Hazendonk 2016 Structural model development: "1.0 for volumes of distribution" |
 | IIV `etalcl`               | omega^2 = 0.37^2 = 0.1369 | Hazendonk 2016 Table 4: IIV CL = 37% (RSE 14%) |

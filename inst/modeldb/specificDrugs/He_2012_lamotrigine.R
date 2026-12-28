@@ -85,17 +85,17 @@ He_2012_lamotrigine <- function() {
     # Allometric exponents on total body weight. CL exponent estimated;
     # Vc exponent fixed at 1.0 (linear scaling per the paper's stated
     # Vd formula Vd = 16.7 * (TBW/27.87)).
-    e_wt_cl <- 0.635;       label("Allometric TBW exponent on CL/F (unitless)")              # He 2012 Table 3 final model: theta2 = 0.635 (RSE 7.91%)
-    e_wt_vc <- fixed(1.0);  label("Allometric TBW exponent on V/F (unitless)")        # He 2012 Results, page 1420: "It was intended to be a fixed allometric covariate model such as Vd(L) = 16.7 * (WT/27.87)"
+    cov_wt_cl <- 0.635;       label("Allometric TBW exponent on CL/F (unitless)")              # He 2012 Table 3 final model: theta2 = 0.635 (RSE 7.91%)
+    cov_wt_vc <- fixed(1.0);  label("Allometric TBW exponent on V/F (unitless)")        # He 2012 Results, page 1420: "It was intended to be a fixed allometric covariate model such as Vd(L) = 16.7 * (WT/27.87)"
 
     # AED-coadministration effects on apparent oral clearance.
     # Exponential categorical form: cl *= exp(theta * indicator) for each
     # concomitant AED, matching the NONMEM final regression model
     # CL = theta1 * (TBW/27.87)^theta2 * exp(theta3*VPA) * exp(theta4*CBZ) * exp(theta5*PB)
     # printed by He 2012 in the Results paragraph 2.
-    e_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
-    e_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
-    e_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F; exponential (unitless)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
+    cov_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
+    cov_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
+    cov_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F; exponential (unitless)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
 
     # Interindividual variability. He 2012 Methods (page 1418) describes
     # the IIV model as CL_j = CL_pop * exp(eta_j), where eta has mean
@@ -125,14 +125,14 @@ He_2012_lamotrigine <- function() {
     # product of indicator-specific exponentials; the paper's Table 5
     # "LTG + VPA + (PB or CBZ)" row reflects this multiplicative
     # cancellation (the inducer and VPA effects approximately balance).
-    aed_cl <- exp(e_conmed_vpa_cl * CONMED_VPA) *
-              exp(e_conmed_cbz_cl * CONMED_CBZ) *
-              exp(e_conmed_pb_cl  * CONMED_PB)
+    aed_cl <- exp(cov_conmed_vpa_cl * CONMED_VPA) *
+              exp(cov_conmed_cbz_cl * CONMED_CBZ) *
+              exp(cov_conmed_pb_cl  * CONMED_PB)
 
     # Individual parameters.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * aed_cl
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * aed_cl
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
 
     # Micro-constant.
     kel <- cl / vc

@@ -74,7 +74,7 @@ Kong_2025_midazolam <- function() {
     lvp <- log(333); label("Apparent peripheral volume Vp/F (L)") # Table 3 MDZ Vp/F 333 (RSE 25.6%)
     lq <- log(34.7); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 MDZ Q/F 34.7 (RSE 15.5%)
 
-    e_renalimp_esrd_cl <- 0.94; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISMDZ on CL/F' 0.94 (RSE 52.1%); Eq. 3 (1 + DIS_MDZ)
+    cov_renalimp_esrd_cl <- 0.94; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISMDZ on CL/F' 0.94 (RSE 52.1%); Eq. 3 (1 + DIS_MDZ)
 
     etalcl ~ log(1 + 0.379^2) # Table 3 MDZ CL/F IIV 37.9% (RSE 27.3%); omega^2 = log(1 + CV^2)
     etalvc ~ log(1 + 0.421^2) # Table 3 MDZ Vc/F IIV 42.1% (RSE 43.2%); omega^2 = log(1 + CV^2)
@@ -83,7 +83,7 @@ Kong_2025_midazolam <- function() {
   })
   model({
     # Eq. 3: CL/F = TVCL x e^eta x (1 + DIS_MDZ)
-    esrd_cl <- 1 + e_renalimp_esrd_cl * RENALIMP_ESRD
+    esrd_cl <- 1 + cov_renalimp_esrd_cl * RENALIMP_ESRD
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * esrd_cl

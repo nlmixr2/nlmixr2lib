@@ -123,13 +123,13 @@ restatement of it (see Errata).
 | `lvc` | 21.4 L at 1000 mg/day | Ogusu 2014 Eq 6; Table 2 "Vd/F" |
 | `lcl` | 0.559 L/h at 1000 mg/day | Ogusu 2014 Eq 7; Table 2 "CL/F" |
 | `ltlag` | 3.00 h | Ogusu 2014 Eq 8; Table 2 "ALAG (h) 3.00 (Fixed)" |
-| `e_dose_vc` | 1.52 | Ogusu 2014 Eq 6; Table 2 "Dose on Vd/F" |
-| `e_dose_cl` | 0.596 | Ogusu 2014 Eq 7; Table 2 "Dose on CL/F" |
-| `e_sexf_cl` | 0.917 | Ogusu 2014 Eq 7; Table 2 "Gender on CL/F" |
-| `e_cbz_cl` | 1.19 | Ogusu 2014 Eq 7; Table 2 "CBZ on CL/F" |
-| `e_pb_cl` | 1.12 | Ogusu 2014 Eq 7; Table 2 "PB on CL/F" |
-| `e_pht_cl` | 1.43 | Ogusu 2014 Eq 7; Table 2 "PHT on CL/F" |
-| `e_clb_cl` | 0.906 | Ogusu 2014 Eq 7; Table 2 "CLB on CL/F" |
+| `cov_dose_vc` | 1.52 | Ogusu 2014 Eq 6; Table 2 "Dose on Vd/F" |
+| `cov_dose_cl` | 0.596 | Ogusu 2014 Eq 7; Table 2 "Dose on CL/F" |
+| `cov_sexf_cl` | 0.917 | Ogusu 2014 Eq 7; Table 2 "Gender on CL/F" |
+| `cov_cbz_cl` | 1.19 | Ogusu 2014 Eq 7; Table 2 "CBZ on CL/F" |
+| `cov_pb_cl` | 1.12 | Ogusu 2014 Eq 7; Table 2 "PB on CL/F" |
+| `cov_pht_cl` | 1.43 | Ogusu 2014 Eq 7; Table 2 "PHT on CL/F" |
+| `cov_clb_cl` | 0.906 | Ogusu 2014 Eq 7; Table 2 "CLB on CL/F" |
 | `etalka` | 7.77e-7 | Ogusu 2014 Table 2 "omega^2 on Ka" |
 | `etalvc` | 1.83e-7 | Ogusu 2014 Table 2 "omega^2 on Vd/F" |
 | `etalcl` | 0.0587 | Ogusu 2014 Table 2 "omega^2 on CL/F" |
@@ -142,29 +142,29 @@ restatement of it (see Errata).
 |---|---|---|
 | **Eq 6 (all ages)** | | |
 | `logit_ref` | 6.09 | Nakashima 2015 Table 3 Intercept (Eq 6 prints 6.1) |
-| `e_age_logit` | 0.98 per year | Nakashima 2015 Table 3 "Age (years)"; Eq 6's `(Age/10)` is falsified by Table 4 |
-| `e_cbz_logit` | -1.75 | Nakashima 2015 Table 3 Intercept block "CBZ" |
-| `e_czp_logit` | -1.18 | Nakashima 2015 Table 3 Intercept block "CZP" |
-| `e_snp_scn1a_rs3812718_ga_logit` | -5.87 | Nakashima 2015 Table 3 Intercept block "SCN1A G/A genotype" |
-| `e_snp_scn1a_rs3812718_aa_logit` | -4.88 | Nakashima 2015 Table 3 Intercept block "SCN1A A/A genotype" |
-| `e_ctrough_logit` | -13.5 per 100 ug/mL | Nakashima 2015 Table 3 Slope (Eq 6 prints 13.3; Table 4 selects -13.5) |
-| `e_partial_slope` | +2.41 | Nakashima 2015 Table 3 Slope block "Partial seizure" |
-| `e_pht_slope` | -3.62 | Nakashima 2015 Table 3 Slope block "PHT" |
-| `e_tpm_slope` | -1.73 | Nakashima 2015 Table 3 Slope block "TPM" |
-| `e_snp_scn1a_rs3812718_ga_slope` | +10.1 | Nakashima 2015 Table 3 Slope block "SCN1A G/A genotype" |
-| `e_snp_scn1a_rs3812718_aa_slope` | +9.48 | Nakashima 2015 Table 3 Slope block "SCN1A A/A genotype" |
+| `cov_age_logit` | 0.98 per year | Nakashima 2015 Table 3 "Age (years)"; Eq 6's `(Age/10)` is falsified by Table 4 |
+| `cov_cbz_logit` | -1.75 | Nakashima 2015 Table 3 Intercept block "CBZ" |
+| `cov_czp_logit` | -1.18 | Nakashima 2015 Table 3 Intercept block "CZP" |
+| `cov_snp_scn1a_rs3812718_ga_logit` | -5.87 | Nakashima 2015 Table 3 Intercept block "SCN1A G/A genotype" |
+| `cov_snp_scn1a_rs3812718_aa_logit` | -4.88 | Nakashima 2015 Table 3 Intercept block "SCN1A A/A genotype" |
+| `cov_ctrough_logit` | -13.5 per 100 ug/mL | Nakashima 2015 Table 3 Slope (Eq 6 prints 13.3; Table 4 selects -13.5) |
+| `cov_partial_slope` | +2.41 | Nakashima 2015 Table 3 Slope block "Partial seizure" |
+| `cov_pht_slope` | -3.62 | Nakashima 2015 Table 3 Slope block "PHT" |
+| `cov_tpm_slope` | -1.73 | Nakashima 2015 Table 3 Slope block "TPM" |
+| `cov_snp_scn1a_rs3812718_ga_slope` | +10.1 | Nakashima 2015 Table 3 Slope block "SCN1A G/A genotype" |
+| `cov_snp_scn1a_rs3812718_aa_slope` | +9.48 | Nakashima 2015 Table 3 Slope block "SCN1A A/A genotype" |
 | `etalogit_ref` | 11.3 | Nakashima 2015 Table 3 "Individual random effect" |
 | **Eq 7 (<= 18 y)** | | |
-| `logit_ref` / `e_cbz_logit` / `e_pb_logit` | 7.73 / -4.88 / -1.93 | Nakashima 2015 Eq 7 (no parameter table exists) |
+| `logit_ref` / `cov_cbz_logit` / `cov_pb_logit` | 7.73 / -4.88 / -1.93 | Nakashima 2015 Eq 7 (no parameter table exists) |
 | SCN1A G/A, A/A on intercept | -4.75 / -4.30 | Nakashima 2015 Eq 7 |
-| `e_ctrough_logit` | -10.9 per 100 ug/mL | Nakashima 2015 Eq 7 slope group |
-| `e_cbz_slope` / `e_pht_slope` | +4.73 / -3.86 | Nakashima 2015 Eq 7 slope group |
+| `cov_ctrough_logit` | -10.9 per 100 ug/mL | Nakashima 2015 Eq 7 slope group |
+| `cov_cbz_slope` / `cov_pht_slope` | +4.73 / -3.86 | Nakashima 2015 Eq 7 slope group |
 | SCN1A G/A, A/A on slope | +7.62 / +7.60 | Nakashima 2015 Eq 7 slope group |
 | `etalogit_ref` | 11.5 | Nakashima 2015 Results, paragraph after Eq 8 |
 | **Eq 8 (>= 19 y)** | | |
-| `logit_ref` / `e_czp_logit` | 10.3 / -2.56 | Nakashima 2015 Eq 8 (no parameter table exists) |
+| `logit_ref` / `cov_czp_logit` | 10.3 / -2.56 | Nakashima 2015 Eq 8 (no parameter table exists) |
 | SCN1A G/A on intercept | -9.88 | Nakashima 2015 Eq 8 |
-| `e_snp_scn1a_rs3812718_aa_slope` | -14.3 per 100 ug/mL | Nakashima 2015 Eq 8; the only concentration-dependent term as printed |
+| `cov_snp_scn1a_rs3812718_aa_slope` | -14.3 per 100 ug/mL | Nakashima 2015 Eq 8; the only concentration-dependent term as printed |
 | `etalogit_ref` | 9.71 | Nakashima 2015 Results, paragraph after Eq 8 |
 | Logistic transform | n/a | Nakashima 2015 Eq 3 (`Pr = e^logit / (1 + e^logit)`) |
 | Linear-in-trough logit | n/a | Nakashima 2015 Eq 4 |

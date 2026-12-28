@@ -69,8 +69,8 @@ Pfaffendorf_2026_fosmidomycin <- function() {
         "reports mean (SD) 37.1 (1.06) degC and median [min, max]",
         "36.8 [35.4, 39.0] degC. Applied as a POWER effect on apparent",
         "clearance centered at the cohort mean 37.1 degC:",
-        "CL_i = CL_TV * (WGT/29.05)^0.75 * (BODYTEMP/37.1)^e_bodytemp_cl",
-        "with e_bodytemp_cl = 6.68. This is a power form, unlike the",
+        "CL_i = CL_TV * (WGT/29.05)^0.75 * (BODYTEMP/37.1)^cov_bodytemp_cl",
+        "with cov_bodytemp_cl = 6.68. This is a power form, unlike the",
         "exponential-deviation form used by Kloprogge_2014_quinine.R and",
         "Kloprogge_2013_lumefantrine.R for the same canonical covariate;",
         "the functional form follows the source control stream",
@@ -173,14 +173,14 @@ Pfaffendorf_2026_fosmidomycin <- function() {
     # control stream hardcodes 0.75 and 1 rather than estimating them,
     # so neither appears in Table 2 and both are fixed here.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")                 # Methods 'Covariate model building'; S2 $PK ((WGT/29.05)**0.75)
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                  # Methods 'Covariate model building'; S2 $PK (WGT/29.05)**1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")                 # Methods 'Covariate model building'; S2 $PK ((WGT/29.05)**0.75)
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                  # Methods 'Covariate model building'; S2 $PK (WGT/29.05)**1
 
     # ------------------------------------------------------------------
     # Covariate effect. Body temperature enters CL/F as a power term,
     # NOT as an exponential deviation; see covariateData[[BODYTEMP]].
     # ------------------------------------------------------------------
-    e_bodytemp_cl <- 6.68 ; label("Power exponent for body temperature on CL/F (unitless)")  # Table 2 theta_TEMP = 6.68 [3.6, 9.7]; S2 $THETA (-100, 6.68, 100000) ;6_CLBT1
+    cov_bodytemp_cl <- 6.68 ; label("Power exponent for body temperature on CL/F (unitless)")  # Table 2 theta_TEMP = 6.68 [3.6, 9.7]; S2 $THETA (-100, 6.68, 100000) ;6_CLBT1
 
     # ------------------------------------------------------------------
     # Inter-individual variability. S2 $OMEGA holds the log-normal
@@ -215,8 +215,8 @@ Pfaffendorf_2026_fosmidomycin <- function() {
     #    disposition parameters; body temperature as a power term on
     #    apparent clearance. Neither CL/F nor V/F carries an eta (see
     #    the ini() note on the '0 FIX' omegas).
-    cl <- exp(lcl) * (WT / 29.05)^e_wt_cl * (BODYTEMP / 37.1)^e_bodytemp_cl
-    vc <- exp(lvc) * (WT / 29.05)^e_wt_vc
+    cl <- exp(lcl) * (WT / 29.05)^cov_wt_cl * (BODYTEMP / 37.1)^cov_bodytemp_cl
+    vc <- exp(lvc) * (WT / 29.05)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

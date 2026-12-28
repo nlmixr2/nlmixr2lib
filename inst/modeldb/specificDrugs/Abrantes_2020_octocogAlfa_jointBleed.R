@@ -146,8 +146,8 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
     lvc <- log(30.3); label("Central volume of distribution at LBW 51.1 kg (dL)") # Abrantes 2020 Table 2 'V1, dL' = 30.3 (RSE 1.72%)
     lq <- log(1.69); label("Intercompartmental clearance (dL/h)") # Abrantes 2020 Table 2 'Q, dL/h' = 1.69 (RSE 23.0%)
     lvp <- log(6.29); label("Peripheral volume of distribution (dL)") # Abrantes 2020 Table 2 'V2, dL' = 6.29 (RSE 8.79%)
-    e_lbm_cl <- 0.646; label("Power exponent of lean body weight on CL, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on CL' = 0.646 (RSE 10.0%); 2019 Suppl. eq. 1 prints 0.65
-    e_lbm_vc <- 0.958; label("Power exponent of lean body weight on V1, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on V1' = 0.958 (RSE 3.13%); 2019 Suppl. eq. 2 prints 0.96
+    cov_lbm_cl <- 0.646; label("Power exponent of lean body weight on CL, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on CL' = 0.646 (RSE 10.0%); 2019 Suppl. eq. 1 prints 0.65
+    cov_lbm_vc <- 0.958; label("Power exponent of lean body weight on V1, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on V1' = 0.958 (RSE 3.13%); 2019 Suppl. eq. 2 prints 0.96
 
     # IIV variances (Abrantes 2019 Supplemental Text); Abrantes 2020 Table 2
     # reports %CV = 100 * sqrt(omega^2).
@@ -168,7 +168,7 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
     # ------------------------------------------------------------------
     llam05_haz <- log(1.65); label("Joint spontaneous bleeding hazard at FVIII 0.5 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 3 'lambda 0.5 IU/dL, year-1' = 1.65 (RSE 23.8%)
     llam20_haz <- log(0.386); label("Joint spontaneous bleeding hazard at FVIII 20 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 3 'lambda 20 IU/dL, year-1' = 0.386 (RSE 22.9%)
-    gam_haz <- -0.706; label("Gompertz shape factor of the bleeding hazard (1/year)") # Abrantes 2020 Table 3 'gamma, year-1' = -0.706 (RSE 27.6%)
+    gomp_haz <- -0.706; label("Gompertz shape factor of the bleeding hazard (1/year)") # Abrantes 2020 Table 3 'gamma, year-1' = -0.706 (RSE 27.6%)
 
     # The source models the logits of P(moderate or severe) = b1 + eta and
     # P(severe) = b1 + b2 + eta. Stored in the library's cumulative-from-
@@ -186,8 +186,8 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
 
   model({
     # --- PK ---------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (LBM / 51.1)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (LBM / 51.1)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (LBM / 51.1)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (LBM / 51.1)^cov_lbm_vc
     q <- exp(lq)
     vp <- exp(lvp)
 
@@ -210,7 +210,7 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
 
     # Model time is hours from study start; the Gompertz term uses years.
     t_year <- t / 8760
-    hazard_year <- lam_haz * exp(gam_haz * (t_year - 1)) * (1 - Cc / (Cc + ic50)) * exp(etalhaz)
+    hazard_year <- lam_haz * exp(gomp_haz * (t_year - 1)) * (1 - Cc / (Cc + ic50)) * exp(etalhaz)
     hazard <- hazard_year / 8760
 
     d/dt(cumhaz) <- hazard

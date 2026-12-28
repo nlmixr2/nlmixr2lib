@@ -98,8 +98,8 @@ here for review.
 | `lkout_tumor` (k51) | 0.00902 1/h (RSE 11.4%) | Table 2 |
 | `lkin_other` (k16) | 1.05 1/h (RSE 15.3%) | Table 2 |
 | `lkout_other` (k61) | 0.744 1/h (RSE 7.9%) | Table 2 |
-| `e_tum_vol_kin_tumor` | 0.705 (RSE 12.3%) | Table 2, "Structural effects Tumor volume on k15" |
-| `e_crcl_kel` | fixed at 1 | Methods, "Structural effects" (CRCL added a priori on k10, linear, complete renal elimination) |
+| `cov_tum_vol_kin_tumor` | 0.705 (RSE 12.3%) | Table 2, "Structural effects Tumor volume on k15" |
+| `cov_crcl_kel` | fixed at 1 | Methods, "Structural effects" (CRCL added a priori on k10, linear, complete renal elimination) |
 | `cal_slope_spect` (beta) | fixed at 0.828 | Results, "Blood compartment" |
 | `cal_int_spect` (alpha) | fixed at 6.27 MBq/L | Results, "Blood compartment" |
 | `cal_bias_blood` (gamma) | fixed at 0.273 MBq/L | Results, "Blood compartment" |
@@ -520,7 +520,7 @@ close the gap.
   clearance was added on k10 *a priori* using a linear function under an
   assumption of complete renal elimination, and Table 2 reports no coefficient.
   That is consistent with a slope of exactly 1 -- k10 in direct proportion to
-  CRCL -- so `e_crcl_kel` is `fixed(1)`. No centering value is given, so the
+  CRCL -- so `cov_crcl_kel` is `fixed(1)`. No centering value is given, so the
   Table 1 population median of 87.9 mL/min is used; that choice makes the
   Table 2 estimate of 0.288 1/h the typical value for the cohort, as intended.
   CRCL is the raw Cockcroft-Gault value in mL/min, *not* normalised to body

@@ -375,7 +375,7 @@ The Results Section 3.2 narrative states that FFM explained 8.4% of
 IIV in CL and 5.6% of IIV in V1, with sex differences in PK fully
 absorbed by sex-specific FFM. Tumor burden (sum of longest diameters of
 target lesions) explained 4.7% of IIV in Vmax. The packaged exponents
-(`e_ffm_cl = 1.19`, `e_ffm_vc = 0.71`, `e_tumsld_vmax = 0.447`)
+(`cov_ffm_cl = 1.19`, `cov_ffm_vc = 0.71`, `cov_tumsld_vmax = 0.447`)
 reproduce the typical-subject scaling factors:
 
 ```{r sensitivity}

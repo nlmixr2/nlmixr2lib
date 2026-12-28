@@ -189,8 +189,8 @@ Polaskova_2024_vancomycin <- function() {
     lcl <- log(1.32); label("Clearance at eGFR = 0 and LBM = 0 (L/h)")                # Table 2, CL_pop = 1.32 L/h (R.S.E. 19.3%; bootstrap median 1.27, 95% CI 1.24-1.31)
 
     # Covariate effects on CL -- exponential, uncentered.
-    e_crcl_cl <- 0.61; label("Exponential eGFR effect on CL (1/(mL/s/1.73 m^2))")     # Table 2, beta_CL_eGFR = 0.61 (R.S.E. 11.8%; bootstrap median 0.61, 95% CI 0.60-0.63)
-    e_lbm_cl <- 0.011; label("Exponential lean-body-mass effect on CL (1/kg)")      # Table 2, beta_CL_LBM = 0.011 (R.S.E. 21.6%; bootstrap median 0.011, 95% CI 0.0108-0.0113)
+    cov_crcl_cl <- 0.61; label("Exponential eGFR effect on CL (1/(mL/s/1.73 m^2))")     # Table 2, beta_CL_eGFR = 0.61 (R.S.E. 11.8%; bootstrap median 0.61, 95% CI 0.60-0.63)
+    cov_lbm_cl <- 0.011; label("Exponential lean-body-mass effect on CL (1/kg)")      # Table 2, beta_CL_LBM = 0.011 (R.S.E. 21.6%; bootstrap median 0.011, 95% CI 0.0108-0.0113)
 
     # IIV. Table 2 reports these under "Standard deviation of the random
     # effects" and the table footnote defines Omega as "standard deviation of
@@ -216,7 +216,7 @@ Polaskova_2024_vancomycin <- function() {
     #   Vd = Vd_pop
     #   CL = CL_pop * exp(beta_CL_eGFR * eGFR) * exp(beta_CL_LBM * LBM)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * eGFRsi) * exp(e_lbm_cl * LBM)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * eGFRsi) * exp(cov_lbm_cl * LBM)
 
     kel <- cl / vc
 

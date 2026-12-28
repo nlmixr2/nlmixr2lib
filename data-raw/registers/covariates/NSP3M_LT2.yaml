@@ -1,0 +1,28 @@
+names:
+- NSP3M_LT2
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the subject reported fewer than 2 seizures in the
+  3 months before trial start (baseline period). 1 = <2 baseline seizures (the low-severity
+  bin), 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (2-6 baseline seizures per the Lindauer 2017 NSP3M decomposition;
+  the reference bin). Subjects in the 7-50 or >50 bins have `NSP3M_LT2 = 0` and are
+  identified by `NSP3M_7_50 = 1` or `NSP3M_GT50 = 1` instead.
+source_aliases:
+- alias: NSP3M
+  note: '`NSP3M` (categorical, the <2 bin) -- used in `Lindauer_2017_lacosamide_seizure.R`
+    (Lindauer 2017 Section 2.5 splits NSP3M into four categories: <2, 2-6, 7-50, >50,
+    with 2-6 as reference; the low-severity bin is registered here as `NSP3M_LT2`).'
+  from: bullet
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: 'Specific scope because the concept is tied to the pre-trial-seizure-count
+  decomposition used in the SP0993 / N01061 monotherapy epilepsy trials (Lindauer
+  2017 references Abrantes et al. for the two-Weibull-sub-model approach with NSP3M-derived
+  binary categories). Sibling canonicals `NSP3M_7_50` and `NSP3M_GT50` complete the
+  4-level decomposition. Data assemblers must enforce mutual exclusivity: at most
+  one of {`NSP3M_LT2`, `NSP3M_7_50`, `NSP3M_GT50`} is 1 for each subject; if all three
+  are 0 the subject belongs to the reference 2-6 bin. The covariate-effect parameter
+  form is `cov_nsp3m_lt2_<param>` (drops `_LT2` structure into the coefficient name).'
+gloss: canonical for baseline seizure count fewer than 2 in the previous 3 months
+section: Epilepsy baseline seizure-severity indicators

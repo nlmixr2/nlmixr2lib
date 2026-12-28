@@ -92,7 +92,7 @@ Sidamo_2022_moxifloxacin <- function() {
     # Power exponent of BMI on V/F (Methods Equation 1). Not reported:
     # Table 2 prints one value for the 'BMI (Kg.m2)' row, 17.8, read here as
     # the centring value COVmean; see the vignette Assumptions.
-    e_bmi_vc <- fixed(0); label("Power exponent of (BMI/17.8) on V/F; unreported in source (unitless)")
+    cov_bmi_vc <- fixed(0); label("Power exponent of (BMI/17.8) on V/F; unreported in source (unitless)")
 
     # IIV: Table 2 '%CV (Shrinkage, %)' column, converted to log-normal
     # variances omega^2 = log(1 + CV^2) (Methods Equation 3, exponential IIV).
@@ -108,7 +108,7 @@ Sidamo_2022_moxifloxacin <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (BMI / 17.8)^e_bmi_vc
+    vc <- exp(lvc + etalvc) * (BMI / 17.8)^cov_bmi_vc
     cl <- exp(lcl + etalcl)
 
     kel <- cl / vc

@@ -297,9 +297,9 @@ cat(sprintf("Model disposition half-lives: alpha %.1f h, beta %.1f h.\n",
 
 The five enzyme pools each obey
 
-$$\frac{dE}{dt} = k_{deg}\left(1 + e_{max}\frac{C}{EC_{50}+C} - E\right),\qquad E(0)=1$$
+$$\frac{dE}{dt} = k_{deg}\left(1 + cov_{max}\frac{C}{EC_{50}+C} - E\right),\qquad E(0)=1$$
 
-with $E$ the activity relative to the untreated baseline. $e_{max}$ is the
+with $E$ the activity relative to the untreated baseline. $cov_{max}$ is the
 Simcyp $Ind_{max}$ minus one: positive for the CYP1A2 net induction, negative for
 the four suppressed isoenzymes.
 

@@ -67,10 +67,10 @@ table collects them.
 | `lvp` (Vp/F) | log(51.7 L) | Table 3 |
 | `ltlag` (lag time) | log(0.207 h) | Table 3 |
 | `lfdepot` (F1, reference) | fixed(log(1)) | Table 3 'F1 1.00 (fix)' |
-| `e_wt_vc` | 0.160 | Table 3; footnote c `Vc/F = 279 * (WT/76)^0.160` |
-| `e_slco1b1_521_het_fdepot` | 0.421 | Table 3 'Intermediate transporter on F1'; footnote d F1 = 1.42 |
-| `e_slco1b1_521_hom_fdepot` | 0.963 | Table 3 'Poor transporter on F1'; footnote d F1 = 1.96 |
-| `e_slco1b1_521_missing_fdepot` | 0.101 | Table 3 'Missing transporter on F1'; footnote d F1 = 1.10 |
+| `cov_wt_vc` | 0.160 | Table 3; footnote c `Vc/F = 279 * (WT/76)^0.160` |
+| `cov_slco1b1_521_het_fdepot` | 0.421 | Table 3 'Intermediate transporter on F1'; footnote d F1 = 1.42 |
+| `cov_slco1b1_521_hom_fdepot` | 0.963 | Table 3 'Poor transporter on F1'; footnote d F1 = 1.96 |
+| `cov_slco1b1_521_missing_fdepot` | 0.101 | Table 3 'Missing transporter on F1'; footnote d F1 = 1.10 |
 | `etalcl` | 0.198 (46.8% CV) | Table 3, footnote b |
 | `etalvc` | 0.208 (48.1% CV) | Table 3, footnote b |
 | `propSd_Cc_phase1` | sqrt(0.145) | Table 3 'Proportional error (phase I studies)', a variance |

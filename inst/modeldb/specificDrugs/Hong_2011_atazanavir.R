@@ -34,7 +34,7 @@ Hong_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Hong 2011 Table 3 reports 104 of 227 subjects female (45.8%). Multiplicative linear-deviation effect on CL/F: cl *= (1 + e_sexf_cl * SEXF) with e_sexf_cl = -0.115 (Table 4), i.e. CL/F is 11.5% lower in females than males. Source paper categorical encoding was Sex (female), which directly maps to canonical SEXF without inversion.",
+      notes = "Hong 2011 Table 3 reports 104 of 227 subjects female (45.8%). Multiplicative linear-deviation effect on CL/F: cl *= (1 + cov_sexf_cl * SEXF) with cov_sexf_cl = -0.115 (Table 4), i.e. CL/F is 11.5% lower in females than males. Source paper categorical encoding was Sex (female), which directly maps to canonical SEXF without inversion.",
       source_name = "Sex (female)"
     ),
     REGION_AFRICA = list(
@@ -42,7 +42,7 @@ Hong_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (pooled North America + Europe study sites)",
-      notes = "Hong 2011 Table 3 reports 91 of 227 subjects from African study sites; the remaining 136 are from North America (n = 127) and Europe (n = 9), pooled as the reference. Multiplicative linear-deviation effect on CL/F: cl *= (1 + e_region_africa_cl * REGION_AFRICA) with e_region_africa_cl = 0.145 (Table 4), i.e. CL/F is 14.5% higher at African sites than at the pooled North America / Europe reference.",
+      notes = "Hong 2011 Table 3 reports 91 of 227 subjects from African study sites; the remaining 136 are from North America (n = 127) and Europe (n = 9), pooled as the reference. Multiplicative linear-deviation effect on CL/F: cl *= (1 + cov_region_africa_cl * REGION_AFRICA) with cov_region_africa_cl = 0.145 (Table 4), i.e. CL/F is 14.5% higher at African sites than at the pooled North America / Europe reference.",
       source_name = "Region (Africa)"
     ),
     CONMED_RTV = list(
@@ -50,7 +50,7 @@ Hong_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (unboosted atazanavir regimen)",
-      notes = "Hong 2011 Table 3 reports 117 of 227 subjects (52%) on RTV (typically 100 mg QD adult, body-surface-area-scaled in pediatrics). Multiplicative linear-deviation effects: cl *= (1 + e_rtv_cl * CONMED_RTV) with e_rtv_cl = -0.409 (Table 4 -- 40.9% reduction in CL/F when RTV is coadministered, matching paper abstract); fdepot *= (1 + e_rtv_frel * CONMED_RTV) with e_rtv_frel = 1.32 (Table 4 -- 132% higher relative bioavailability with RTV).",
+      notes = "Hong 2011 Table 3 reports 117 of 227 subjects (52%) on RTV (typically 100 mg QD adult, body-surface-area-scaled in pediatrics). Multiplicative linear-deviation effects: cl *= (1 + cov_rtv_cl * CONMED_RTV) with cov_rtv_cl = -0.409 (Table 4 -- 40.9% reduction in CL/F when RTV is coadministered, matching paper abstract); fdepot *= (1 + cov_rtv_frel * CONMED_RTV) with cov_rtv_frel = 1.32 (Table 4 -- 132% higher relative bioavailability with RTV).",
       source_name = "RTV comedication"
     ),
     FORM_POWDER = list(
@@ -58,7 +58,7 @@ Hong_2011_atazanavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (atazanavir capsule reference)",
-      notes = "Hong 2011 Table 3 reports 64 of 227 subjects (28%) on the pediatric powder formulation (all in PACTG1020 groups 1, 2, 5, 6); the remaining 163 are on capsules (Hong 2011 Table 2 stratification). Multiplicative linear-deviation effect on relative bioavailability: fdepot *= (1 + e_form_powder_frel * FORM_POWDER) with e_form_powder_frel = -0.355 (Table 4 -- 35.5% lower bioavailability for the powder relative to the capsule reference).",
+      notes = "Hong 2011 Table 3 reports 64 of 227 subjects (28%) on the pediatric powder formulation (all in PACTG1020 groups 1, 2, 5, 6); the remaining 163 are on capsules (Hong 2011 Table 2 stratification). Multiplicative linear-deviation effect on relative bioavailability: fdepot *= (1 + cov_form_powder_frel * FORM_POWDER) with cov_form_powder_frel = -0.355 (Table 4 -- 35.5% lower bioavailability for the powder relative to the capsule reference).",
       source_name = "Formulation (powder)"
     )
   )
@@ -91,16 +91,16 @@ Hong_2011_atazanavir <- function() {
     lfdepot   <- fixed(log(1));  label("Reference relative bioavailability for atazanavir capsule alone (unitless)") # Table 4: F_rel = 1 (structural anchor; capsule-alone reference)
 
     # Continuous covariate power exponents (theta_TV * (x/x_REF)^e form)
-    e_age_ka            <- -0.822;  label("Age power exponent on ka; reference 18 yr (unitless)")                                   # Table 4: Age ~ K_a = -0.822 +/- 0.139
-    e_wt_vc             <- 0.706;   label("Body weight power exponent on V/F; reference 70 kg (unitless)")                          # Table 4: Body wt ~ V/F = 0.706 +/- 0.082
-    e_wt_cl             <- 0.600;   label("Body weight power exponent on CL/F; reference 70 kg (unitless)")                         # Table 4: Body wt ~ CL/F = 0.600 +/- 0.083
+    cov_age_ka            <- -0.822;  label("Age power exponent on ka; reference 18 yr (unitless)")                                   # Table 4: Age ~ K_a = -0.822 +/- 0.139
+    cov_wt_vc             <- 0.706;   label("Body weight power exponent on V/F; reference 70 kg (unitless)")                          # Table 4: Body wt ~ V/F = 0.706 +/- 0.082
+    cov_wt_cl             <- 0.600;   label("Body weight power exponent on CL/F; reference 70 kg (unitless)")                         # Table 4: Body wt ~ CL/F = 0.600 +/- 0.083
 
     # Categorical / binary covariate effects (theta_TV * (1 + e * x) linear-deviation form)
-    e_region_africa_cl  <- 0.145;   label("Region (Africa) fractional shift on CL/F; vs pooled North America + Europe reference (unitless)")  # Table 4: Region (Africa) ~ CL/F = 0.145 +/- 0.045
-    e_sexf_cl           <- -0.115;  label("Female sex fractional shift on CL/F; vs male reference (unitless)")                                # Table 4: Sex (female) ~ CL/F = -0.115 +/- 0.035
-    e_rtv_cl            <- -0.409;  label("Concomitant ritonavir fractional shift on CL/F; vs no-RTV reference (unitless)")                   # Table 4: Comedication (with RTV) ~ CL/F = -0.409 +/- 0.026
-    e_form_powder_frel  <- -0.355;  label("Powder formulation fractional shift on Frel; vs capsule reference (unitless)")                     # Table 4: Formulation (powder) ~ F_rel = -0.355 +/- 0.100
-    e_rtv_frel          <- 1.32;    label("Concomitant ritonavir fractional shift on Frel; vs no-RTV reference (unitless)")                    # Table 4: Comedication (with RTV) ~ F_rel = 1.32 +/- 0.24
+    cov_region_africa_cl  <- 0.145;   label("Region (Africa) fractional shift on CL/F; vs pooled North America + Europe reference (unitless)")  # Table 4: Region (Africa) ~ CL/F = 0.145 +/- 0.045
+    cov_sexf_cl           <- -0.115;  label("Female sex fractional shift on CL/F; vs male reference (unitless)")                                # Table 4: Sex (female) ~ CL/F = -0.115 +/- 0.035
+    cov_rtv_cl            <- -0.409;  label("Concomitant ritonavir fractional shift on CL/F; vs no-RTV reference (unitless)")                   # Table 4: Comedication (with RTV) ~ CL/F = -0.409 +/- 0.026
+    cov_form_powder_frel  <- -0.355;  label("Powder formulation fractional shift on Frel; vs capsule reference (unitless)")                     # Table 4: Formulation (powder) ~ F_rel = -0.355 +/- 0.100
+    cov_rtv_frel          <- 1.32;    label("Concomitant ritonavir fractional shift on Frel; vs no-RTV reference (unitless)")                    # Table 4: Comedication (with RTV) ~ F_rel = 1.32 +/- 0.24
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for log-normal IIV).
     # Hong 2011 Table 4 reports IIV on ka, ke, and V/F in the source parameterisation;
@@ -121,28 +121,28 @@ Hong_2011_atazanavir <- function() {
     # require a single residual SD per output; the value below is the ATV + RTV CV%
     # (the regimen used in the recommended pediatric doses targeted by this paper). The
     # ATV-alone residual CV% (55.2%) is documented in the vignette Errata.
-    propSd                <- 0.353;  label("Proportional residual error at ATV + RTV regimen (fraction)")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
+    expSd                <- 0.353;  label("Residual SD on the log scale, ATV + RTV regimen (unitless)")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
   })
 
   model({
     # Individual PK parameters
     # ka: age-power scaling with reference age 18 yr (Table 4 footnote, Materials and Methods page 5747)
-    ka <- exp(lka + etalka) * (AGE / 18)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 18)^cov_age_ka
 
     # CL/F: weight-power scaling plus three multiplicative categorical effects (Africa, female, RTV)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-          (1 + e_region_africa_cl * REGION_AFRICA) *
-          (1 + e_sexf_cl          * SEXF) *
-          (1 + e_rtv_cl           * CONMED_RTV)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+          (1 + cov_region_africa_cl * REGION_AFRICA) *
+          (1 + cov_sexf_cl          * SEXF) *
+          (1 + cov_rtv_cl           * CONMED_RTV)
 
     # V/F: weight-power scaling (no categorical covariates in the final model)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # Relative bioavailability: capsule + no-RTV anchor at 1, multiplicative shifts for
     # powder (-35.5%) and concomitant RTV (+132%).
     fdepot <- exp(lfdepot) *
-              (1 + e_form_powder_frel * FORM_POWDER) *
-              (1 + e_rtv_frel         * CONMED_RTV)
+              (1 + cov_form_powder_frel * FORM_POWDER) *
+              (1 + cov_rtv_frel         * CONMED_RTV)
 
     # Absorption lag time
     tlag <- exp(ltlag)
@@ -163,6 +163,6 @@ Hong_2011_atazanavir <- function() {
     # 2011 Methods page 5747 reports: "ATV plasma concentration was determined ... HPLC-MS/MS"
     # and Table 4 lists C_0 values in ng/mL).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

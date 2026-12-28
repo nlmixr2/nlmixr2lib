@@ -1,0 +1,24 @@
+names:
+- TRT_CEFOTAXIME
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = subject randomized to cefotaxime
+  (1 g IV every 8 h for 3 days as 30-min infusions in the CEREMI trial); 0 = reference
+  arm (ceftriaxone 1 g IV once daily for 3 days as 30-min infusions). Subject-level
+  (time-fixed).'
+reference_category: 0 (ceftriaxone arm).
+source_aliases:
+- alias: CTX
+  note: '`CTX` -- Guk 2022 (doi:10.1002/psp4.12806) Table S1 covariate effect `beta_{ke,CTX}`
+    (1.57, RSE 28.70%) on the apparent gut antibiotic elimination rate `ke`.'
+  from: bullet
+example_models:
+- Guk_2022_ceftriaxone_cefotaxime_gnb_qsp.R
+- Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp.R
+notes: 'Well-formed member of the `TRT_<INN>` family established by `TRT_EPHEDRINE`,
+  `TRT_CANAGLIFLOZIN`, `TRT_RIFAMPICIN`, and `TRT_REMDESIVIR`. Paired with `T_TRT`
+  (end of the last antibiotic infusion relative to first dose, in days: 2.0208 day
+  for ceftriaxone q24h x 3 days, 2.6875 day for cefotaxime q8h x 3 days).'
+gloss: canonical for cefotaxime treatment-arm indicator
+section: In-vitro signaling-network perturbation inputs

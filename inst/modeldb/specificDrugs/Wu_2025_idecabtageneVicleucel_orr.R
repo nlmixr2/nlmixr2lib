@@ -115,11 +115,11 @@ Wu_2025_idecabtageneVicleucel_orr <- function() {
     lemax <- log(7.654); label("Natural log of the maximal increase in the overall-response logit (unitless)") # Table S8 Emax 7.654 (95% CI on the log scale 1.9 to 2.17)
     lec50 <- log(11.551); label("Natural log of the log(AUC0-28D) at half-maximal effect, AUC0-28D in day*copies/ug (unitless)") # Table S8 EC50 11.551 (95% CI on the log scale 2.41 to 2.48)
     lhill <- log(34.006); label("Natural log of the Hill coefficient on log(AUC0-28D) (unitless)") # Table S8 'Hill slope' 34.006 (95% CI on the log scale 1.86 to 5.2)
-    e_sexm_logit <- 0.121; label("Shift in the overall-response logit for male vs female sex (unitless)") # Table S8 'Sex (Male vs Female)' 0.121 (SE 0.468)
-    e_form_idecel_b_logit <- -0.19; label("Shift in the overall-response logit for Formulation B vs A (unitless)") # Table S8 'Product Attributes (Formulation B vs A)' -0.19 (SE 0.52)
-    e_line_4l_logit <- 0.03; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (3 vs 2)' 0.03 (SE 0.537)
-    e_line_5l_logit <- -0.005; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (4 vs 2)' -0.005 (SE 0.554)
-    e_emd_logit <- -1.343; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless)") # Table S8 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.343 (SE 0.483)
+    cov_sexm_logit <- 0.121; label("Shift in the overall-response logit for male vs female sex (unitless)") # Table S8 'Sex (Male vs Female)' 0.121 (SE 0.468)
+    cov_form_idecel_b_logit <- -0.19; label("Shift in the overall-response logit for Formulation B vs A (unitless)") # Table S8 'Product Attributes (Formulation B vs A)' -0.19 (SE 0.52)
+    cov_line_4l_logit <- 0.03; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (3 vs 2)' 0.03 (SE 0.537)
+    cov_line_5l_logit <- -0.005; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (4 vs 2)' -0.005 (SE 0.554)
+    cov_emd_logit <- -1.343; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless)") # Table S8 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.343 (SE 0.483)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
@@ -140,11 +140,11 @@ Wu_2025_idecabtageneVicleucel_orr <- function() {
     fdrug <- expit(hill * (log(lnauc) - lec50))
 
     logit_orr_central <- logite0 + emax * fdrug +
-      e_sexm_logit * (1 - SEXF) +
-      e_form_idecel_b_logit * FORM_IDECEL_B +
-      e_line_4l_logit * LINE_4L +
-      e_line_5l_logit * LINE_5L +
-      e_emd_logit * DIS_EMD
+      cov_sexm_logit * (1 - SEXF) +
+      cov_form_idecel_b_logit * FORM_IDECEL_B +
+      cov_line_4l_logit * LINE_4L +
+      cov_line_5l_logit * LINE_5L +
+      cov_emd_logit * DIS_EMD
 
     prob_orr_central <- expit(logit_orr_central)
 

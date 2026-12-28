@@ -146,13 +146,13 @@ Francke_2025_tacrolimus <- function() {
     # centring constants are hard-coded in model() below with the same source
     # citations, matching Supplementary Data S3 $PK.
     # ---------------------------------------------------------------------
-    e_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
-    e_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
-    e_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F; vs the CYP3A4*1/*1 reference (unitless)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
-    e_hct_cl          <- -0.51  ; label("Hematocrit power exponent on CL/F, centred at 0.33 L/L (unitless)")      # Table 2 final model: Hematocrit (L/L) = -0.51 (RSE 10%; bootstrap -0.51, 95% CI -0.61 to -0.41); Supplementary Data S3 THETA(14)
-    e_age_cl          <- -0.309 ; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 final model: Age (years) = -0.309 (RSE 13%; bootstrap -0.308, 95% CI -0.385 to -0.323); Supplementary Data S3 THETA(15)
-    e_creat_cl        <- -0.0905; label("Serum creatinine power exponent on CL/F, centred at 147 umol/L (unitless)") # Table 2 final model: Creatinine (umol/L) = -0.0905 (RSE 21%; bootstrap -0.0915, 95% CI -0.1285 to -0.0525); Supplementary Data S3 THETA(16)
-    e_ht_cl           <- 1.17   ; label("Height power exponent on CL/F, centred at 170 cm (unitless)")            # Table 2 final model: Height = 1.17 (RSE 18%; bootstrap 1.19, 95% CI 0.75-1.60); Supplementary Data S3 THETA(17). The Table 2 row label "(m 2)" is a typo -- the control stream centres at 170 and the Discussion states "height (in cm)".
+    cov_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
+    cov_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
+    cov_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F; vs the CYP3A4*1/*1 reference (unitless)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
+    cov_hct_cl          <- -0.51  ; label("Hematocrit power exponent on CL/F, centred at 0.33 L/L (unitless)")      # Table 2 final model: Hematocrit (L/L) = -0.51 (RSE 10%; bootstrap -0.51, 95% CI -0.61 to -0.41); Supplementary Data S3 THETA(14)
+    cov_age_cl          <- -0.309 ; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 final model: Age (years) = -0.309 (RSE 13%; bootstrap -0.308, 95% CI -0.385 to -0.323); Supplementary Data S3 THETA(15)
+    cov_creat_cl        <- -0.0905; label("Serum creatinine power exponent on CL/F, centred at 147 umol/L (unitless)") # Table 2 final model: Creatinine (umol/L) = -0.0905 (RSE 21%; bootstrap -0.0915, 95% CI -0.1285 to -0.0525); Supplementary Data S3 THETA(16)
+    cov_ht_cl           <- 1.17   ; label("Height power exponent on CL/F, centred at 170 cm (unitless)")            # Table 2 final model: Height = 1.17 (RSE 18%; bootstrap 1.19, 95% CI 0.75-1.60); Supplementary Data S3 THETA(17). The Table 2 row label "(m 2)" is a typo -- the control stream centres at 170 and the Discussion states "height (in cm)".
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Supplementary Data S3 uses $OMEGA BLOCK(3)
@@ -208,11 +208,11 @@ Francke_2025_tacrolimus <- function() {
     # Five magnitudes, selected by transplant centre x bioanalytical method
     # (STUDY_TACRO_FRANCKE, see covariateData).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
-    expSdRotterdamLeidenLcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
-    expSdBarcelonaImmuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay (unitless)")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
-    expSdBrusselsImmuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay (unitless)")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
+    expSd_rotterdam_immuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
+    expSd_rotterdam_leiden_lcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
+    expSd_barcelona_immuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay (unitless)")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
+    expSd_barcelona_lcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
+    expSd_brussels_immuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay (unitless)")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
   })
 
   model({
@@ -224,19 +224,19 @@ Francke_2025_tacrolimus <- function() {
     # with *3/*3 as the implicit reference. Recipients with an unknown or
     # "Other" genotype are handled at the data-coding layer (see
     # covariateData$CYP3A5_STAR1_HET$notes), not here.
-    f_cyp3a5 <- 1 + (e_cyp3a5_het_cl - 1) * CYP3A5_STAR1_HET +
-                    (e_cyp3a5_hom_cl - 1) * CYP3A5_STAR1_HOM
+    f_cyp3a5 <- 1 + (cov_cyp3a5_het_cl - 1) * CYP3A5_STAR1_HET +
+                    (cov_cyp3a5_hom_cl - 1) * CYP3A5_STAR1_HOM
 
     # CYP3A4*22 carriage, dominant model against the CYP3A4*1/*1 reference.
-    f_cyp3a4 <- 1 + (e_cyp3a4s22_cl - 1) * SNP_CYP3A4_RS35599367
+    f_cyp3a4 <- 1 + (cov_cyp3a4s22_cl - 1) * SNP_CYP3A4_RS35599367
 
     # Median-normalised power effects (Eq 1). Centring constants are the
     # dataset medians hard-coded in Supplementary Data S3 $PK: 0.33 L/L,
     # 57.5 years, 147 umol/L, and 170 cm.
-    f_hct   <- (HCT   / 0.33) ^ e_hct_cl
-    f_age   <- (AGE   / 57.5) ^ e_age_cl
-    f_creat <- (CREAT / 147)  ^ e_creat_cl
-    f_ht    <- (HT    / 170)  ^ e_ht_cl
+    f_hct   <- (HCT   / 0.33) ^ cov_hct_cl
+    f_age   <- (AGE   / 57.5) ^ cov_age_cl
+    f_creat <- (CREAT / 147)  ^ cov_creat_cl
+    f_ht    <- (HT    / 170)  ^ cov_ht_cl
 
     # 2. Individual parameters. Bioavailability F was FIXED to 1 (Section
     #    2.2.1), so CL, Q, V1, and V2 are apparent (/F) quantities throughout.
@@ -272,11 +272,11 @@ Francke_2025_tacrolimus <- function() {
     # observation by the centre x assay stratum. Codes 1-2 share one estimate
     # and codes 3-4 share another, per the $ERROR block.
     w_indiv <-
-      expSdRotterdamImmuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
-      expSdRotterdamLeidenLcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
-      expSdBarcelonaImmuno     * (STUDY_TACRO_FRANCKE == 5) +
-      expSdBarcelonaLcms       * (STUDY_TACRO_FRANCKE == 6) +
-      expSdBrusselsImmuno      * (STUDY_TACRO_FRANCKE == 7)
+      expSd_rotterdam_immuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
+      expSd_rotterdam_leiden_lcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
+      expSd_barcelona_immuno     * (STUDY_TACRO_FRANCKE == 5) +
+      expSd_barcelona_lcms       * (STUDY_TACRO_FRANCKE == 6) +
+      expSd_brussels_immuno      * (STUDY_TACRO_FRANCKE == 7)
 
     Cc ~ lnorm(w_indiv)
   })

@@ -132,12 +132,12 @@ Rose_2016b_follitropin_delta <- function() {
     # of baseline progesterone on FSHbl; InhBef is the inhibin B level giving
     # 50% inhibition of endogenous FSH production.
     lrbase <- log(0.162); label("Endogenous FSH baseline concentration FSHbl at PROG_BASE = 1 ug/L (ug/L)") # Table 2: FSHbl 0.162 ug/L (RSE 9.1%)
-    e_prog_base_rbase <- -0.246; label("Power exponent of baseline progesterone on FSHbl (unitless)") # Table 2: Progblef -0.246 (RSE 34.7%)
+    cov_prog_base_rbase <- -0.246; label("Power exponent of baseline progesterone on FSHbl (unitless)") # Table 2: Progblef -0.246 (RSE 34.7%)
     lec50_inhibinb <- log(100); label("Inhibin B level giving half-maximal inhibition of endogenous FSH production (pg/mL)") # Table 2: InhBef 100 (RSE 37.2%)
 
     # Allometric exponents, held at the canonical allometric values (Section 3).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Section 3: power exponent fixed to 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V/F (unitless)") # Section 3: power exponent fixed to 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Section 3: power exponent fixed to 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V/F (unitless)") # Section 3: power exponent fixed to 1
 
     # IIV, Table 2 'IIV CV%', converted with omega^2 = log(CV^2 + 1). The
     # CL/F - V/F covariance is reported as positive and significant (Table 3,
@@ -154,15 +154,15 @@ Rose_2016b_follitropin_delta <- function() {
   })
   model({
     # Individual parameters; allometric WT scaling with reference 65 kg.
-    cl <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
     ktr <- exp(lktr + etalktr)
     ka <- exp(lka)
     kel <- cl / vc
 
     # Endogenous FSH baseline: un-normalised power function of baseline
     # progesterone in ug/L (Figure 2 curve passes FSHbl at Prog = 1 ug/L).
-    rbase <- exp(lrbase + etalrbase) * PROG_BASE^e_prog_base_rbase
+    rbase <- exp(lrbase + etalrbase) * PROG_BASE^cov_prog_base_rbase
     ec50_inhibinb <- exp(lec50_inhibinb)
 
     # Zero-order endogenous FSH input back-calculated from the pre-dose

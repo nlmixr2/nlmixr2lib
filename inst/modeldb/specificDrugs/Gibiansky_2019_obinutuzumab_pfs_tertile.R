@@ -72,10 +72,10 @@ Gibiansky_2019_obinutuzumab_pfs_tertile <- function() {
     # (Cmean tertiles)'. Log-hazard scale, reference = bendamustine-only
     # arm without bone-marrow involvement. The same HRs are printed in
     # Figure 3.
-    e_cav_low_haz <- -0.9956; label("Log hazard ratio for progression or death in the low Cmean tertile (141-313 ug/mL) versus bendamustine alone (unitless)") # Table 2 'Low tertile of Cmean': beta -0.9956, SE 0.2603, HR 0.3695 (0.2219 to 0.6154)
-    e_cav_mid_haz <- -0.8062; label("Log hazard ratio for progression or death in the middle Cmean tertile (313-400 ug/mL) versus bendamustine alone (unitless)") # Table 2 'Middle tertile of Cmean': beta -0.8062, SE 0.2565, HR 0.4466 (0.2701 to 0.7383)
-    e_cav_high_haz <- -1.194; label("Log hazard ratio for progression or death in the high Cmean tertile (400-794 ug/mL) versus bendamustine alone (unitless)") # Table 2 'High tertile of Cmean': beta -1.194, SE 0.2711, HR 0.3031 (0.1782 to 0.5156)
-    e_bone_marrow_involvement_haz <- 0.564; label("Log hazard ratio for progression or death with bone-marrow involvement at baseline (unitless)") # Table 2 tertile model 'Bone marrow involvement at baseline, yes vs no': beta 0.564, SE 0.1703, HR 1.758
+    cov_cav_low_haz <- -0.9956; label("Log hazard ratio for progression or death in the low Cmean tertile (141-313 ug/mL) versus bendamustine alone (unitless)") # Table 2 'Low tertile of Cmean': beta -0.9956, SE 0.2603, HR 0.3695 (0.2219 to 0.6154)
+    cov_cav_mid_haz <- -0.8062; label("Log hazard ratio for progression or death in the middle Cmean tertile (313-400 ug/mL) versus bendamustine alone (unitless)") # Table 2 'Middle tertile of Cmean': beta -0.8062, SE 0.2565, HR 0.4466 (0.2701 to 0.7383)
+    cov_cav_high_haz <- -1.194; label("Log hazard ratio for progression or death in the high Cmean tertile (400-794 ug/mL) versus bendamustine alone (unitless)") # Table 2 'High tertile of Cmean': beta -1.194, SE 0.2711, HR 0.3031 (0.1782 to 0.5156)
+    cov_bone_marrow_involvement_haz <- 0.564; label("Log hazard ratio for progression or death with bone-marrow involvement at baseline (unitless)") # Table 2 tertile model 'Bone marrow involvement at baseline, yes vs no': beta 0.564, SE 0.1703, HR 1.758
   })
 
   model({
@@ -85,8 +85,8 @@ Gibiansky_2019_obinutuzumab_pfs_tertile <- function() {
     cav_mid <- (CAV >= 313) * (CAV < 400)
     cav_high <- (CAV >= 400)
 
-    lhr <- e_cav_low_haz * cav_low + e_cav_mid_haz * cav_mid + e_cav_high_haz * cav_high +
-      e_bone_marrow_involvement_haz * DIS_BONE_MARROW_INVOLVEMENT
+    lhr <- cov_cav_low_haz * cav_low + cov_cav_mid_haz * cav_mid + cov_cav_high_haz * cav_high +
+      cov_bone_marrow_involvement_haz * DIS_BONE_MARROW_INVOLVEMENT
     hr <- exp(lhr)
   })
 }

@@ -109,11 +109,11 @@ Li_2025_epcoritamab <- function() {
     lkint <- log(0.0278); label("Internalization rate constant of the drug-target complex kint (1/day)") # Table 2: kint = 0.0278 1/day (RSE 9.31%)
 
     # Covariate effects (Table 2; supplementary Fig. S1 covariate model)
-    e_wt_cl <- 0.875; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 2: effect of weight on CL/F = 0.875 (RSE 10.7%)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 2: effect of weight on Q/F = 0.75 (fixed)
-    e_wt_vc <- 0.603; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 2: effect of weight on Vc/F = 0.603 (RSE 16.6%)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 2: effect of weight on Vp/F = 1 (fixed)
-    e_age_ka <- -0.503; label("Power exponent of (AGE/65) on ka (unitless)") # Table 2: effect of age on ka = -0.503 (RSE 33.0%)
+    cov_wt_cl <- 0.875; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 2: effect of weight on CL/F = 0.875 (RSE 10.7%)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 2: effect of weight on Q/F = 0.75 (fixed)
+    cov_wt_vc <- 0.603; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 2: effect of weight on Vc/F = 0.603 (RSE 16.6%)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 2: effect of weight on Vp/F = 1 (fixed)
+    cov_age_ka <- -0.503; label("Power exponent of (AGE/65) on ka (unitless)") # Table 2: effect of age on ka = -0.503 (RSE 33.0%)
 
     # IIV: Table 2 reports CV%; omega^2 = log(1 + CV^2)
     etalcl ~ 0.063959 # Table 2: IIV CL/F CV 25.7%
@@ -136,11 +136,11 @@ Li_2025_epcoritamab <- function() {
     # equation for Q omits exp(eta2), but Table 2 reports an estimated IIV on
     # Q/F (CV 87.0%, shrinkage 30.0%) and Fig. S1 / S3 define eta2 as the
     # random effect of Q, so it is included here.
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
-    ka <- exp(lka + etalka) * (AGE / 65)^e_age_ka
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
+    ka <- exp(lka + etalka) * (AGE / 65)^cov_age_ka
     rbase_target <- exp(lrbase_target + etalrbase_target)
     kss <- exp(lkss + etalkss)
     kint <- exp(lkint + etalkint)

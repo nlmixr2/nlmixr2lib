@@ -232,13 +232,13 @@ Gupta_2022_mobocertinib <- function() {
     # ------------------------------------------------------------------
     # Healthy-volunteer effects, linear relative form (1 + theta * HV).
     # ------------------------------------------------------------------
-    e_healthy_vc <- 0.787
+    cov_healthy_vc <- 0.787
     label("Linear relative effect of healthy-volunteer status on mobocertinib Vc/F (unitless)") # Table 3 'HV on Vc mobo/F' 0.787; control stream THETA(18)
-    e_healthy_cl <- 0.900
+    cov_healthy_cl <- 0.900
     label("Linear relative effect of healthy-volunteer status on mobocertinib CL/F (unitless)") # Table 3 'HV on CL mobo/F' 0.900; control stream THETA(15)
-    e_healthy_cl_ap32960 <- 0.738
+    cov_healthy_cl_ap32960 <- 0.738
     label("Linear relative effect of healthy-volunteer status on AP32960 CL/F (unitless)") # Table 3 'HV on CL AP32960/F' 0.738; control stream THETA(17)
-    e_healthy_cl_ap32914 <- 0.909
+    cov_healthy_cl_ap32914 <- 0.909
     label("Linear relative effect of healthy-volunteer status on AP32914 CL/F (unitless)") # Table 3 'HV on CL AP32914/F' 0.909; control stream THETA(16)
 
     # ------------------------------------------------------------------
@@ -288,24 +288,24 @@ Gupta_2022_mobocertinib <- function() {
 
   model({
     # Healthy-volunteer covariate terms (control stream $PK)
-    cov_healthy_vc <- 1 + e_healthy_vc * DIS_HEALTHY
-    cov_healthy_cl <- 1 + e_healthy_cl * DIS_HEALTHY
-    cov_healthy_cl_ap32960 <- 1 + e_healthy_cl_ap32960 * DIS_HEALTHY
-    cov_healthy_cl_ap32914 <- 1 + e_healthy_cl_ap32914 * DIS_HEALTHY
+    mult_healthy_vc <- 1 + cov_healthy_vc * DIS_HEALTHY
+    mult_healthy_cl <- 1 + cov_healthy_cl * DIS_HEALTHY
+    mult_healthy_cl_ap32960 <- 1 + cov_healthy_cl_ap32960 * DIS_HEALTHY
+    mult_healthy_cl_ap32914 <- 1 + cov_healthy_cl_ap32914 * DIS_HEALTHY
 
     # Individual parameters
     ka <- exp(lka + etalka)
     ktr <- ka
-    vc <- exp(lvc + etalvc) * cov_healthy_vc
-    cl <- exp(lcl + etalcl) * cov_healthy_cl
+    vc <- exp(lvc + etalvc) * mult_healthy_vc
+    cl <- exp(lcl + etalcl) * mult_healthy_cl
     q <- exp(lq)
     vp <- exp(lvp)
 
-    cl_ap32960 <- exp(lcl_ap32960 + etalcl_ap32960) * cov_healthy_cl_ap32960
+    cl_ap32960 <- exp(lcl_ap32960 + etalcl_ap32960) * mult_healthy_cl_ap32960
     vc_ap32960 <- exp(lvc_ap32960)
     q_ap32960 <- exp(lq_ap32960)
     vp_ap32960 <- exp(lvp_ap32960)
-    cl_ap32914 <- exp(lcl_ap32914 + etalcl_ap32914) * cov_healthy_cl_ap32914
+    cl_ap32914 <- exp(lcl_ap32914 + etalcl_ap32914) * mult_healthy_cl_ap32914
     vc_ap32914 <- exp(lvc_ap32914)
 
     kenz <- exp(lkenz)

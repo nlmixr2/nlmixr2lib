@@ -146,11 +146,11 @@ Morita_2026_pemetrexed <- function() {
     ltnadir_anc <- log(1.39)
     label("Time of the ANC nadir and start of recovery, B (week)") # Table S7 Step 2 'B' = 1.39; Equation 9
 
-    e_bun_curv_decline <- -0.975
+    cov_bun_curv_decline <- -0.975
     label("Power exponent of BUN/15.2 on the decline curvature (unitless)") # Table S7 Step 2 'BUN' = -0.975; Equation 7
-    e_ras_curv_recovery <- 0.0451
+    cov_ras_curv_recovery <- 0.0451
     label("Multiplier on the recovery curvature with a concomitant RAS inhibitor (unitless)") # Table S7 Step 2 'RAS inhibitor' = 0.0451; Equation 8
-    e_auc_tnadir_anc <- 1.44
+    cov_auc_tnadir_anc <- 1.44
     label("Multiplier on the nadir time when pemetrexed AUC0-24 > 175 ug*h/mL (unitless)") # Table S7 Step 2 'AUC0-24' = 1.44; Equation 9
 
     # Table S7 reports omega as the SD of eta (Results 3.3: eta has variance omega^2);
@@ -168,10 +168,10 @@ Morita_2026_pemetrexed <- function() {
     auc_gt175 <- 0
     if (AUC_PEMETREXED > 175) auc_gt175 <- 1
     curv_decline <- exp(lcurv_decline + etalcurv_decline) *
-      (BUN / 15.2)^e_bun_curv_decline
+      (BUN / 15.2)^cov_bun_curv_decline
     curv_recovery <- exp(lcurv_recovery + etalcurv_recovery) *
-      e_ras_curv_recovery^CONMED_RAS_INHIBITOR
-    tnadir_anc <- exp(ltnadir_anc + etaltnadir_anc) * e_auc_tnadir_anc^auc_gt175
+      cov_ras_curv_recovery^CONMED_RAS_INHIBITOR
+    tnadir_anc <- exp(ltnadir_anc + etaltnadir_anc) * cov_auc_tnadir_anc^auc_gt175
 
     # Both parabolas share the vertex (tnadir_anc, anc_nadir), so the decline starts
     # at NEUT at time 0 and the two branches meet at the nadir (Text S1 N1, N2).

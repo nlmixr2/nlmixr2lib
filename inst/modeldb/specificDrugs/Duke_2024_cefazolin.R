@@ -101,7 +101,7 @@ Duke_2024_cefazolin <- function() {
     # exponent is hard-coded in the Table S3 model file rather than
     # reported as an estimated parameter in Table 3, so it is encoded as
     # fixed().
-    e_t_hemodial_init_cl <- fixed(0.28)
+    cov_t_hemodial_init_cl <- fixed(0.28)
     label("Inverse-power exponent of months on haemodialysis on interdialytic CL (unitless)")
     # Duke 2024 Table S3 secondary variables: CL=CLnHD*(59/TOH)**0.28;
     # same form printed in Results ('When dialysis is off'). Equivalent to
@@ -176,7 +176,7 @@ Duke_2024_cefazolin <- function() {
     toh_ref <- 59
 
     # Individual parameters.
-    cl              <- exp(lcl + etalcl) * (toh_ref / T_HEMODIAL_INIT)^e_t_hemodial_init_cl
+    cl              <- exp(lcl + etalcl) * (toh_ref / T_HEMODIAL_INIT)^cov_t_hemodial_init_cl
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis)
     vc              <- exp(lvc + etalvc)
     k1              <- exp(lk1 + etalk1)

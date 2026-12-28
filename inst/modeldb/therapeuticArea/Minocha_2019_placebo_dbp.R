@@ -81,10 +81,10 @@ Minocha_2019_placebo_dbp <- function() {
   ini({
     # Baseline at midnight for a 30-year-old White male (Eq. 12, Table 2).
     rbase <- 78.3; label("Typical midnight baseline diastolic pressure for a 30-year-old White male (mmHg)") # Table 2, 'Baseline for males' = 78.3 (95% CI 76.9, 80.2)
-    e_age_rbase <- 0.08; label("Power exponent of age (normalised to 30 years) on the typical baseline (unitless)") # Table 2, 'Exponent for age; power model (normalized to 30 years)' = 0.08 (0.07, 1.0); the printed upper bound 1.0 is presumably 0.10
-    e_sexf_rbase <- -4.7; label("Additive shift of the baseline for females (mmHg)") # Table 2, 'Additive factor for female baseline' = -4.7 (-5.7, -3.9)
-    e_race_black_rbase <- 2.1; label("Additive shift of the baseline for Black subjects (mmHg)") # Table 2, 'Additive factor for black race' = 2.1 (1.5, 2.9)
-    e_race_asian_rbase <- -1.5; label("Additive shift of the baseline for Asian subjects (mmHg)") # Table 2, 'Additive factor for Asian race' = -1.5 (-1.0, -2.1)
+    cov_age_rbase <- 0.08; label("Power exponent of age (normalised to 30 years) on the typical baseline (unitless)") # Table 2, 'Exponent for age; power model (normalized to 30 years)' = 0.08 (0.07, 1.0); the printed upper bound 1.0 is presumably 0.10
+    cov_sexf_rbase <- -4.7; label("Additive shift of the baseline for females (mmHg)") # Table 2, 'Additive factor for female baseline' = -4.7 (-5.7, -3.9)
+    cov_race_black_rbase <- 2.1; label("Additive shift of the baseline for Black subjects (mmHg)") # Table 2, 'Additive factor for black race' = 2.1 (1.5, 2.9)
+    cov_race_asian_rbase <- -1.5; label("Additive shift of the baseline for Asian subjects (mmHg)") # Table 2, 'Additive factor for Asian race' = -1.5 (-1.0, -2.1)
 
     # Circadian cosine AMP * cos(2 * 3.14 * (t - PS) / 24) (Eq. 4).
     amp_24h <- 1.6; label("Amplitude of the 24-h cosine (mmHg)") # Table 2, '24 hours circadian amplitude' = 1.6 (1.4, 1.9)
@@ -106,8 +106,8 @@ Minocha_2019_placebo_dbp <- function() {
   model({
     # Individual baseline (Eq. 12): the power term scales only the typical
     # value; the categorical shifts and eta are additive (Eq. 3).
-    rbase_i <- rbase * (AGE / 30)^e_age_rbase + e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK + e_race_asian_rbase * RACE_ASIAN +
+    rbase_i <- rbase * (AGE / 30)^cov_age_rbase + cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK + cov_race_asian_rbase * RACE_ASIAN +
       etarbase
 
     amp_24h_i <- amp_24h + etaamp_24h

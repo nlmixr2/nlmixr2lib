@@ -68,7 +68,7 @@ Biesdorf_2026_cofetuzumabPelidotin_rash_grade2 <- function() {
     # model 4.68 / 5.96 / 8.05 / 10.79% against printed 4.78 / 6.11 / 8.28 / 11.1%; the gap closes inside the rounding interval of the 2-significant-figure slope (0.175 gives 8.57% at 13.5 ug/mL).
     # ==================================================================
     logit_ref <- -4.73; label("Logit of the grade 2 or worse rash probability at zero conjugate Cavg (unitless)") # Table S5 Rash 'Intercept' -4.73, RSE 13.1, p < 0.001
-    e_cav_logit <- 0.17; label("Log-odds of grade 2 or worse rash per ug/mL of conjugate Cavg (1/(ug/mL))") # Table S5 Rash 'Slope' 0.17, RSE 18.1, p < 0.001
+    cov_cav_logit <- 0.17; label("Log-odds of grade 2 or worse rash per ug/mL of conjugate Cavg (1/(ug/mL))") # Table S5 Rash 'Slope' 0.17, RSE 18.1, p < 0.001
 
     # The source likelihood is Bernoulli; rxode2 needs an observation
     # declaration, so the probability carries a placeholder residual.
@@ -76,7 +76,7 @@ Biesdorf_2026_cofetuzumabPelidotin_rash_grade2 <- function() {
   })
 
   model({
-    logit_rash_grade2 <- logit_ref + e_cav_logit * CAV
+    logit_rash_grade2 <- logit_ref + cov_cav_logit * CAV
     prob_rash_grade2 <- expit(logit_rash_grade2)
 
     prob_rash_grade2 ~ add(addSd_prob_rash_grade2)

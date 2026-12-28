@@ -101,19 +101,19 @@ metadata, e.g. `rxode2::rxode(readModelDb("Shulgin_2020_ici_trae34_mbma"))$popul
 | Model 4 equation | n/a | Methods, "Statistical analysis", Model 4 |
 | `cnorm_ctla4 <- CAV / IC50_CTLA4` | n/a | Supplemental Methods, "Pharmacokinetic models" |
 | trAE `logit_ref` ($\beta_0$) | -1.44 | Supplemental Table 1, trAE Model 4 row |
-| trAE `e_cnorm_ctla4_logit` ($\beta_1$) | 0.0015 | Supplemental Table 1; main text Results |
-| trAE `e_cnorm_ctla4_antipd1_logit` ($\beta_3$) | 0.011 | Supplemental Table 1 ($\beta_1 + \beta_3$ = 0.0124 in main text Results) |
+| trAE `cov_cnorm_ctla4_logit` ($\beta_1$) | 0.0015 | Supplemental Table 1; main text Results |
+| trAE `cov_cnorm_ctla4_antipd1_logit` ($\beta_3$) | 0.011 | Supplemental Table 1 ($\beta_1 + \beta_3$ = 0.0124 in main text Results) |
 | GI `logit_ref` | -3.4 | Supplemental Table 1, GI Model 4 row |
-| GI `e_cnorm_ctla4_logit` | 0.003 | Supplemental Table 1, GI Model 4 row |
-| GI `e_cnorm_ctla4_antipd1_logit` | 0.01 | Supplemental Table 1, GI Model 4 row |
+| GI `cov_cnorm_ctla4_logit` | 0.003 | Supplemental Table 1, GI Model 4 row |
+| GI `cov_cnorm_ctla4_antipd1_logit` | 0.01 | Supplemental Table 1, GI Model 4 row |
 | hepatic `logit_ref` | -3.6 | Supplemental Table 1, hepatic Model 4 row |
-| hepatic `e_cnorm_ctla4_logit` | 0.002 | Supplemental Table 1, hepatic Model 4 row |
-| hepatic `e_cnorm_ctla4_antipd1_logit` | 0.014 | Supplemental Table 1 prints 0.0014; see Errata |
+| hepatic `cov_cnorm_ctla4_logit` | 0.002 | Supplemental Table 1, hepatic Model 4 row |
+| hepatic `cov_cnorm_ctla4_antipd1_logit` | 0.014 | Supplemental Table 1 prints 0.0014; see Errata |
 | covariate `logit_ref` | -1.53 | Supplemental Table 3, row 7 |
-| covariate `e_cnorm_ctla4_logit` | 0.004 | Supplemental Table 3, row 7 |
-| covariate `e_cnorm_ctla4_antipd1_logit` | 0.01 | Supplemental Table 3, row 7 |
-| covariate `e_chemo_antipd1_logit` ($\beta_5$) | 1.1 | Supplemental Table 3, row 7 |
-| covariate `e_cnorm_ctla4_line2_logit` ($\beta_6$) | -0.003 | Supplemental Table 3, row 7 |
+| covariate `cov_cnorm_ctla4_logit` | 0.004 | Supplemental Table 3, row 7 |
+| covariate `cov_cnorm_ctla4_antipd1_logit` | 0.01 | Supplemental Table 3, row 7 |
+| covariate `cov_chemo_antipd1_logit` ($\beta_5$) | 1.1 | Supplemental Table 3, row 7 |
+| covariate `cov_cnorm_ctla4_line2_logit` ($\beta_6$) | -0.003 | Supplemental Table 3, row 7 |
 | `addSd_prob_*` | 0.001 (fixed) | not from source; see Assumptions |
 | PK parameters and IC50 values used below | see table | Supplemental Methods table |
 
@@ -317,8 +317,8 @@ stopifnot(
 )
 # Main text Results: the CTLA-4 slope rises from 0.0015 to 0.0124 with an
 # anti-PD-1 antibody; the table's beta1 + beta3 reproduces this within rounding.
-stopifnot(abs(coefs$trae[["e_cnorm_ctla4_logit"]] +
-  coefs$trae[["e_cnorm_ctla4_antipd1_logit"]] - 0.0124) < 0.0006)
+stopifnot(abs(coefs$trae[["cov_cnorm_ctla4_logit"]] +
+  coefs$trae[["cov_cnorm_ctla4_antipd1_logit"]] - 0.0124) < 0.0006)
 ```
 
 # Replicating Figure 3

@@ -67,11 +67,11 @@ Chen_2020_luspatercept <- function() {
     # Covariate exponents - Chen 2020 Table 2 and the final-model covariate
     # equations in Results: CL/F = 0.469 * (WT/70)^0.769 * (AGE/72)^-0.534 *
     # (ALB/44)^-1.17 and V1/F = 9.22 * (WT/70)^0.877 * (ALB/44)^-0.610.
-    e_wt_cl  <-  0.769;  label("Power exponent of (WT/70 kg) on CL/F (unitless)")              # Chen 2020 Table 2: Weight on CL/F = 0.769
-    e_age_cl <- -0.534;  label("Power exponent of (AGE/72 yr) on CL/F (unitless)")             # Chen 2020 Table 2: Age on CL/F = -0.534
-    e_alb_cl <- -1.17;   label("Power exponent of (ALB/44 g/L) on CL/F (unitless)")            # Chen 2020 Table 2: Albumin on CL/F = -1.17
-    e_wt_vc  <-  0.877;  label("Power exponent of (WT/70 kg) on V1/F (unitless)")              # Chen 2020 Table 2: Weight on V1/F = 0.877
-    e_alb_vc <- -0.610;  label("Power exponent of (ALB/44 g/L) on V1/F (unitless)")            # Chen 2020 Table 2: Albumin on V1/F = -0.610
+    cov_wt_cl  <-  0.769;  label("Power exponent of (WT/70 kg) on CL/F (unitless)")              # Chen 2020 Table 2: Weight on CL/F = 0.769
+    cov_age_cl <- -0.534;  label("Power exponent of (AGE/72 yr) on CL/F (unitless)")             # Chen 2020 Table 2: Age on CL/F = -0.534
+    cov_alb_cl <- -1.17;   label("Power exponent of (ALB/44 g/L) on CL/F (unitless)")            # Chen 2020 Table 2: Albumin on CL/F = -1.17
+    cov_wt_vc  <-  0.877;  label("Power exponent of (WT/70 kg) on V1/F (unitless)")              # Chen 2020 Table 2: Weight on V1/F = 0.877
+    cov_alb_vc <- -0.610;  label("Power exponent of (ALB/44 g/L) on V1/F (unitless)")            # Chen 2020 Table 2: Albumin on V1/F = -0.610
 
     # Inter-individual variability - Chen 2020 Table 2 reports IIV as the
     # square root of omega^2 expressed as a percentage (NONMEM exponential
@@ -85,10 +85,9 @@ Chen_2020_luspatercept <- function() {
 
     # Residual error - Chen 2020 Table 2 reports 22.4% for "Residual
     # variability". Methods state luspatercept concentrations were natural-
-    # log-transformed prior to analysis with an additive error model, which
-    # is equivalent to a proportional error in linear space; the reported
-    # 22.4% is sigma on the log scale (= proportional SD in nlmixr2).
-    propSd <- 0.224; label("Proportional residual error (fraction)")                            # Chen 2020 Table 2: residual = 22.4% (log-additive)
+    # log-transformed prior to analysis with an additive error model; the
+    # reported 22.4% is the SD on the log scale.
+    expSd <- 0.224; label("Residual SD on the log scale (unitless)")                            # Chen 2020 Table 2: residual = 22.4% (log-additive)
   })
 
   model({
@@ -99,12 +98,12 @@ Chen_2020_luspatercept <- function() {
     # (Weight/70)^0.877 * (Albumin/44)^-0.610'). Reference subject: 70 kg,
     # 72 years, 44 g/L baseline albumin.
     cl <- exp(lcl + etalcl) *
-          (WT  / 70)^e_wt_cl *
-          (AGE / 72)^e_age_cl *
-          (ALB / 44)^e_alb_cl
+          (WT  / 70)^cov_wt_cl *
+          (AGE / 72)^cov_age_cl *
+          (ALB / 44)^cov_alb_cl
     vc <- exp(lvc + etalvc) *
-          (WT  / 70)^e_wt_vc *
-          (ALB / 44)^e_alb_vc
+          (WT  / 70)^cov_wt_vc *
+          (ALB / 44)^cov_alb_vc
     ka <- exp(lka)
 
     # One-compartment SC model with first-order absorption and first-order
@@ -122,6 +121,6 @@ Chen_2020_luspatercept <- function() {
     # 0.05-0.6 ug/mL. Steady-state mean AUC_ss values predicted for the
     # 1.0-1.75 mg/kg dose range are 151-264 day*ug/mL per Results.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

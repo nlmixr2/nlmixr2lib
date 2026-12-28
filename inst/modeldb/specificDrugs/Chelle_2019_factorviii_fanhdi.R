@@ -33,7 +33,7 @@ Chelle_2019_factorviii_fanhdi <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Piecewise-linear effect on CL only (Chelle 2019 Eq. 5): for AGE <= 25 years the typical CL is independent of age; for AGE > 25 years the typical CL scales as (1 + e_age_cl * (AGE - 25)/25) with e_age_cl = -0.302, so older patients have lower CL. Reference 25 years is the derivation-cohort median (Chelle 2019 Table 1). The paper used age as a surrogate for von Willebrand factor (vWF) protection of FVIII activity, since vWF data were unavailable for many subjects (Chelle 2019 Discussion).",
+      notes = "Piecewise-linear effect on CL only (Chelle 2019 Eq. 5): for AGE <= 25 years the typical CL is independent of age; for AGE > 25 years the typical CL scales as (1 + cov_age_cl * (AGE - 25)/25) with cov_age_cl = -0.302, so older patients have lower CL. Reference 25 years is the derivation-cohort median (Chelle 2019 Table 1). The paper used age as a surrogate for von Willebrand factor (vWF) protection of FVIII activity, since vWF data were unavailable for many subjects (Chelle 2019 Discussion).",
       source_name = "AGE"
     )
   )
@@ -72,10 +72,10 @@ Chelle_2019_factorviii_fanhdi <- function() {
     # Covariate effects: power form for FFM on CL, V1, V2 (Chelle 2019 Eq. 5
     # and Eq. 2: TVPi = Ppop * (covi / covmed)^theta_cov); linear piecewise
     # form for AGE on CL above the median age of 25 years.
-    e_ffm_cl <-  0.701; label("Power exponent of FFM on CL (unitless)")  # Chelle 2019 Table 2: FFM effect on CL = 0.701 (12.0% RSE; 95% CI 0.527-0.872)
-    e_ffm_vc <-  0.726; label("Power exponent of FFM on V1 (unitless)")  # Chelle 2019 Table 2: FFM effect on V1 = 0.726 (13.0% RSE; 95% CI 0.542-0.903)
-    e_ffm_vp <-  0.842; label("Power exponent of FFM on V2 (unitless)")  # Chelle 2019 Table 2: FFM effect on V2 = 0.842 (72.7% RSE; 95% CI 0.365-3.976; the wide CI reflects sparse posterior identification, kept on physiological grounds per Discussion)
-    e_age_cl <- -0.302; label("Linear coefficient of (AGE - 25)/25 on CL above age 25 (unitless)") # Chelle 2019 Table 2: AGE effect on CL = -0.302 (19.1% RSE; 95% CI -0.407 to -0.167)
+    cov_ffm_cl <-  0.701; label("Power exponent of FFM on CL (unitless)")  # Chelle 2019 Table 2: FFM effect on CL = 0.701 (12.0% RSE; 95% CI 0.527-0.872)
+    cov_ffm_vc <-  0.726; label("Power exponent of FFM on V1 (unitless)")  # Chelle 2019 Table 2: FFM effect on V1 = 0.726 (13.0% RSE; 95% CI 0.542-0.903)
+    cov_ffm_vp <-  0.842; label("Power exponent of FFM on V2 (unitless)")  # Chelle 2019 Table 2: FFM effect on V2 = 0.842 (72.7% RSE; 95% CI 0.365-3.976; the wide CI reflects sparse posterior identification, kept on physiological grounds per Discussion)
+    cov_age_cl <- -0.302; label("Linear coefficient of (AGE - 25)/25 on CL above age 25 (unitless)") # Chelle 2019 Table 2: AGE effect on CL = -0.302 (19.1% RSE; 95% CI -0.407 to -0.167)
 
     # Inter-individual variability: BLOCK(2) on CL and V1 (Chelle 2019 Eq. 5
     # and Table 2). The paper reports BSV as "CV: coefficient of variation
@@ -99,17 +99,17 @@ Chelle_2019_factorviii_fanhdi <- function() {
     propSd <- 0.205; label("Proportional residual error (fraction)") # Chelle 2019 Table 2: CV of proportional RUV = 0.205 (8.23% RSE; 95% CI 0.169-0.232)
   })
   model({
-    # Piecewise-linear AGE term on CL: (1 + e_age_cl * max(0, AGE - 25)/25).
-    # The factor equals 1 for AGE <= 25 (no effect) and (1 + e_age_cl *
-    # (AGE - 25)/25) for AGE > 25. Negative e_age_cl drives CL down with age.
+    # Piecewise-linear AGE term on CL: (1 + cov_age_cl * max(0, AGE - 25)/25).
+    # The factor equals 1 for AGE <= 25 (no effect) and (1 + cov_age_cl *
+    # (AGE - 25)/25) for AGE > 25. Negative cov_age_cl drives CL down with age.
     age_dev_pos <- (AGE - 25) * (AGE > 25)
-    age_eff_cl  <- 1 + e_age_cl * age_dev_pos / 25
+    age_eff_cl  <- 1 + cov_age_cl * age_dev_pos / 25
 
     # Individual PK parameters with covariate effects (Chelle 2019 Eq. 5).
-    cl <- exp(lcl + etalcl) * (FFM / 50.5)^e_ffm_cl * age_eff_cl
-    vc <- exp(lvc + etalvc) * (FFM / 50.5)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 50.5)^cov_ffm_cl * age_eff_cl
+    vc <- exp(lvc + etalvc) * (FFM / 50.5)^cov_ffm_vc
     q  <- exp(lq)
-    vp <- exp(lvp) * (FFM / 50.5)^e_ffm_vp
+    vp <- exp(lvp) * (FFM / 50.5)^cov_ffm_vp
 
     # Micro-constants for the explicit two-compartment ODEs.
     kel <- cl / vc

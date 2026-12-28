@@ -56,7 +56,7 @@ parameter origins in one place for reviewer convenience.
 | `Ka` (`lka`)         | 0.41 1/h | Chae 2012 Table 2 (RSE 2.43%) |
 | `CL/F` (`lcl`)       | 52.6 L/h | Chae 2012 Table 2 (RSE 4.18%); covariate equation p.819 |
 | `V/F` (`lvc`)        | 113 L    | Chae 2012 Table 2 (RSE 56.6%) |
-| CL/F covariate `(CRCL/106.5)^0.782` (`e_crcl_cl`) | 0.782; ref 106.5 mL/min | Chae 2012 p.819 final-PK structural equation |
+| CL/F covariate `(CRCL/106.5)^0.782` (`cov_crcl_cl`) | 0.782; ref 106.5 mL/min | Chae 2012 p.819 final-PK structural equation |
 | Mean transit time `tau` (`ltau`) | 0.50 h | Chae 2012 Table 2 (RSE 2.97%) |
 | `Emax` (`lemax`)     | 19.8 (% effect) | Chae 2012 Table 2 (RSE 3.17%) |
 | `EC50` (`lec50`)     | 3.68 ug/mL | Chae 2012 Table 2 (RSE 3.89%) |

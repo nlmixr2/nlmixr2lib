@@ -86,7 +86,7 @@ Ibrahim_2025_ibrutinib_bp <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline value). Enters the SYSTOLIC mean transit time in power form",
-        "mtt_sbp = exp(lmtt_sbp + etalmtt_sbp + e_age_mtt_sbp * log(AGE / 70)), equivalently",
+        "mtt_sbp = exp(lmtt_sbp + etalmtt_sbp + cov_age_mtt_sbp * log(AGE / 70)), equivalently",
         "MTT_sBP = 53.6 * (AGE / 70)^-3.87. Older patients reach the ibrutinib-elevated sBP steady state faster.",
         "There is no age effect on the diastolic mean transit time (Ibrahim 2025 Table 2).",
         "REFERENCE AGE. The authors' RxODE code (Data S1, PSP-2025-0220-s02.docx) writes the term UNCENTERED, as",
@@ -158,7 +158,7 @@ Ibrahim_2025_ibrutinib_bp <- function() {
     label("Log daily AUC(0-24) giving 50% of the maximum blood-pressure stimulation, shared by sBP and dBP (h*ng/mL)")  # Table 2 AUC50,BP = 62.3 (95% CI 20.7-188)
 
     # --- covariate effect ----------------------------------------------
-    e_age_mtt_sbp <- -3.87
+    cov_age_mtt_sbp <- -3.87
     label("Power coefficient of baseline age (referenced to 70 years) on the systolic mean transit time (unitless)")  # Table 2 'Coefficient of baseline age effect on MTTsBP' = -3.87 (95% CI -7.07 to -0.664); centred at 70 y, see covariateData$AGE
 
     ntransit_bp <- fixed(2)
@@ -196,7 +196,7 @@ Ibrahim_2025_ibrutinib_bp <- function() {
     sbpbase <- exp(lrbase_sbp + etalrbase_sbp)
     dbpbase <- exp(lrbase_dbp + etalrbase_dbp)
 
-    mtt_sbp <- exp(lmtt_sbp + etalmtt_sbp + e_age_mtt_sbp * log(AGE / 70))
+    mtt_sbp <- exp(lmtt_sbp + etalmtt_sbp + cov_age_mtt_sbp * log(AGE / 70))
     mtt_dbp <- exp(lmtt_dbp)
 
     # Shared maximum effect and shared potency, with a single shared random

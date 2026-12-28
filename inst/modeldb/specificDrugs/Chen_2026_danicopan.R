@@ -264,22 +264,22 @@ Chen_2026_danicopan <- function() {
     # Relative bioavailability: 1 for the reference tablet, standard meal and
     # 200 mg dose (F equation and Table 2 abbreviations).
     lfdepot <- fixed(log(1)); label("Relative bioavailability, tablet with standard meal at 200 mg (fraction)") # F equation leading factor 1 (reference)
-    e_form_danicopan_lfc_fdepot <- 1.29; label("Relative bioavailability of the liquid-filled capsule vs tablet (unitless)") # Table 2 'F of LFC relative to tablet' = 1.29
-    e_dose_fdepot <- -0.232; label("Power exponent of (DOSE/200) on relative bioavailability (unitless)") # Table 2 'Dose on F' = -0.232
+    cov_form_danicopan_lfc_fdepot <- 1.29; label("Relative bioavailability of the liquid-filled capsule vs tablet (unitless)") # Table 2 'F of LFC relative to tablet' = 1.29
+    cov_dose_fdepot <- -0.232; label("Power exponent of (DOSE/200) on relative bioavailability (unitless)") # Table 2 'Dose on F' = -0.232
 
     # Food effects (fasted = 1 - FED; high-fat = FED_HIGHFAT).
-    e_fasted_fdepot <- -0.143; label("Fasted effect on relative bioavailability, exponential coefficient (unitless)") # Table 2 'Fasted on F' = -0.143
-    e_fed_highfat_fdepot <- 0.101; label("High-fat-meal effect on relative bioavailability, exponential coefficient (unitless)") # Table 2 'High-fat meal on F' = 0.101
-    e_fasted_d1 <- 0.0787; label("Fasted effect on D1, exponential coefficient (unitless)") # Table 2 'Fasted on D1' = 0.0787
-    e_fed_highfat_d1 <- fixed(-0.661); label("High-fat-meal effect on D1, exponential coefficient (unitless)") # Table 2 'High-fat meal on D1' = -0.661, held at the food-study value
-    e_fasted_ka <- 30.9; label("Fasted additive increment in ka (1/h)") # Table 2 'Fasted on Ka' = 30.9; Ka equation '+ 30.9 if FAST'
-    e_fed_highfat_ka <- fixed(1.09); label("High-fat-meal effect on ka, exponential coefficient (unitless)") # Table 2 'High-fat meal on Ka' = 1.09, held at the food-study value; Ka equation 'x e^(1.09 if HIFAT)'
+    cov_fasted_fdepot <- -0.143; label("Fasted effect on relative bioavailability, exponential coefficient (unitless)") # Table 2 'Fasted on F' = -0.143
+    cov_fed_highfat_fdepot <- 0.101; label("High-fat-meal effect on relative bioavailability, exponential coefficient (unitless)") # Table 2 'High-fat meal on F' = 0.101
+    cov_fasted_d1 <- 0.0787; label("Fasted effect on D1, exponential coefficient (unitless)") # Table 2 'Fasted on D1' = 0.0787
+    cov_fed_highfat_d1 <- fixed(-0.661); label("High-fat-meal effect on D1, exponential coefficient (unitless)") # Table 2 'High-fat meal on D1' = -0.661, held at the food-study value
+    cov_fasted_ka <- 30.9; label("Fasted additive increment in ka (1/h)") # Table 2 'Fasted on Ka' = 30.9; Ka equation '+ 30.9 if FAST'
+    cov_fed_highfat_ka <- fixed(1.09); label("High-fat-meal effect on ka, exponential coefficient (unitless)") # Table 2 'High-fat meal on Ka' = 1.09, held at the food-study value; Ka equation 'x e^(1.09 if HIFAT)'
 
     # Covariates on disposition.
-    e_wt_cl_q <- 0.645; label("Body-weight exponent on CL/F and Q/F (unitless)") # Table 2 'Weight exponent on CL/F and Q/F' = 0.645
-    e_wt_vc_vp <- 0.876; label("Body-weight exponent on Vc/F and Vp/F (unitless)") # Table 2 'Weight exponent on Vc/F and Vp/F' = 0.876
-    e_sexf_cl <- -0.221; label("Female-sex fractional change in CL/F (fraction)") # Table 2 'Female sex on CL/F' = -0.221
-    e_renalimp_sev_cl <- -0.433; label("Severe-renal-impairment fractional change in CL/F (fraction)") # Table 2 'RI on CL/F' = -0.433
+    cov_wt_cl_q <- 0.645; label("Body-weight exponent on CL/F and Q/F (unitless)") # Table 2 'Weight exponent on CL/F and Q/F' = 0.645
+    cov_wt_vc_vp <- 0.876; label("Body-weight exponent on Vc/F and Vp/F (unitless)") # Table 2 'Weight exponent on Vc/F and Vp/F' = 0.876
+    cov_sexf_cl <- -0.221; label("Female-sex fractional change in CL/F (fraction)") # Table 2 'Female sex on CL/F' = -0.221
+    cov_renalimp_sev_cl <- -0.433; label("Severe-renal-impairment fractional change in CL/F (fraction)") # Table 2 'RI on CL/F' = -0.433
 
     # IIV -- Table 2 variances (BSV = 100 * sqrt(exp(omega^2) - 1)).
     etalcl + etalvc ~ c(0.0634, 0.0774, 0.412) # Table 2 omega2 CL/F 0.0634 (25.6%), covariance CL/F x Vc/F 0.0774, omega2 Vc/F 0.412 (71.4%)
@@ -296,8 +296,8 @@ Chen_2026_danicopan <- function() {
     e0 <- 29.1; label("Baseline AP activity for a 69 kg non-East-Asian patient (%)") # Table 4 AP0 = 29.1 %
     lic50 <- log(12); label("Danicopan concentration giving half-maximal AP inhibition (ng/mL)") # Table 4 IC50 = 12.0 ng/mL
     lrmax_alternative_pathway_activity <- log(3.05); label("AP activity reached at full inhibition (%)") # Table 4 Imax = 3.05 %; AP equation AP0 - (AP0 - 3.05) * C / (12 + C)
-    e_wt_e0 <- 1.29; label("Body-weight exponent on baseline AP activity (unitless)") # Table 4 'Weight on AP0' = 1.29
-    e_region_eastasia_e0 <- -0.46; label("East-Asian fractional change in baseline AP activity (fraction)") # Table 4 'East Asian on AP0' = -0.460
+    cov_wt_e0 <- 1.29; label("Body-weight exponent on baseline AP activity (unitless)") # Table 4 'Weight on AP0' = 1.29
+    cov_region_eastasia_e0 <- -0.46; label("East-Asian fractional change in baseline AP activity (fraction)") # Table 4 'East Asian on AP0' = -0.460
 
     etae0 ~ 91.1 # Table 4 omega2 BASE 91.1, additive IIV (SD 9.5 AP percentage units)
     etalic50 ~ 5.26 # Table 4 omega2 IC50 5.26, exponential IIV
@@ -311,20 +311,20 @@ Chen_2026_danicopan <- function() {
     tablet <- 1 - FORM_DANICOPAN_LFC
 
     # Disposition (PK equations).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q *
-      (1 + e_sexf_cl * SEXF) * (1 + e_renalimp_sev_cl * RENALIMP_SEV)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 75)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q *
+      (1 + cov_sexf_cl * SEXF) * (1 + cov_renalimp_sev_cl * RENALIMP_SEV)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 75)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp
 
     # Absorption (Ka, D1, F and Tlag equations).
-    ka <- (exp(lka) * tablet + exp(lka_lfc) * FORM_DANICOPAN_LFC + e_fasted_ka * fasted) *
-      exp(e_fed_highfat_ka * FED_HIGHFAT) * exp(etalka)
+    ka <- (exp(lka) * tablet + exp(lka_lfc) * FORM_DANICOPAN_LFC + cov_fasted_ka * fasted) *
+      exp(cov_fed_highfat_ka * FED_HIGHFAT) * exp(etalka)
     d1 <- (exp(ld1) * tablet + exp(ld1_lfc) * FORM_DANICOPAN_LFC) *
-      exp(e_fasted_d1 * fasted) * exp(e_fed_highfat_d1 * FED_HIGHFAT)
-    fdepot <- exp(lfdepot) * e_form_danicopan_lfc_fdepot^FORM_DANICOPAN_LFC *
-      (DOSE / 200)^e_dose_fdepot *
-      exp(e_fasted_fdepot * fasted) * exp(e_fed_highfat_fdepot * FED_HIGHFAT)
+      exp(cov_fasted_d1 * fasted) * exp(cov_fed_highfat_d1 * FED_HIGHFAT)
+    fdepot <- exp(lfdepot) * cov_form_danicopan_lfc_fdepot^FORM_DANICOPAN_LFC *
+      (DOSE / 200)^cov_dose_fdepot *
+      exp(cov_fasted_fdepot * fasted) * exp(cov_fed_highfat_fdepot * FED_HIGHFAT)
     tlag <- exp(ltlag) * tablet * FED * (1 - FED_HIGHFAT) +
       exp(ltlag_highfat) * tablet * FED_HIGHFAT
 
@@ -347,7 +347,7 @@ Chen_2026_danicopan <- function() {
 
     # Direct inhibitory Emax model of AP activity (%), with an additive
     # random effect on the covariate-scaled baseline.
-    ap_base <- e0 * (WT / 69)^e_wt_e0 * (1 + e_region_eastasia_e0 * REGION_EASTASIA) + etae0
+    ap_base <- e0 * (WT / 69)^cov_wt_e0 * (1 + cov_region_eastasia_e0 * REGION_EASTASIA) + etae0
     ic50 <- exp(lic50 + etalic50)
     rmax_alternative_pathway_activity <- exp(lrmax_alternative_pathway_activity)
     alternative_pathway_activity <- ap_base -

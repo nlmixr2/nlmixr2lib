@@ -1,0 +1,9 @@
+names:
+- kss
+type: paper-named-param
+role: Steady-state binding parameter in quasi-steady-state TMDD approximations (concentration).
+example_models:
+- Almquist_2022_anifrolumab.R
+- Li_2021_daratumumab_qsstmdd.R
+gloss: canonical steady-state dissociation parameter
+section: Paper-named mechanistic parameters

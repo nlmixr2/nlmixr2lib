@@ -157,7 +157,7 @@ vanRongen_2017_midazolam <- function() {
     label("Clearance in obese adolescents at TBW = 104.7 kg (L/min)")        # Table 2 final CL_104.7 kg = 0.71 L/min (RSE 7%)
 
     # TBW power exponent on CL in obese adolescents.
-    e_wt_cl_adol <- 1.2
+    cov_wt_cl_adol <- 1.2
     label("Power exponent of (WT / 104.7) on CL in obese adolescents (unitless)")       # Table 2 final W = 1.2 (RSE 31%)
 
     # Clearance for morbidly obese adult cohort (no TBW dependency in Final
@@ -191,7 +191,7 @@ vanRongen_2017_midazolam <- function() {
     # TBW power exponent on Vp in morbidly obese adults only (not applied
     # to adolescents; "Nor for TBW and peripheral volume of distribution of
     # midazolam in the obese adolescents (p > 0.05)" per Results 3.2).
-    e_wt_vp_adult <- 3.3
+    cov_wt_vp_adult <- 3.3
     label("Power exponent of (WT / 141.8) on Vp in morbidly obese adults (unitless)")   # Table 2 final X = 3.3 (RSE 33%)
 
     # Inter-compartmental clearance (shared across cohorts).
@@ -227,20 +227,20 @@ vanRongen_2017_midazolam <- function() {
   model({
     # Cohort-specific typical CL. ADOLESCENT == 1 selects the obese-
     # adolescent parametrisation with reference 104.7 kg and estimated TBW
-    # power exponent W = e_wt_cl_adol; ADOLESCENT == 0 selects the
+    # power exponent W = cov_wt_cl_adol; ADOLESCENT == 0 selects the
     # morbidly-obese-adult constant CL with no WT dependence (van Rongen
     # 2017 Table 2 Final model). The same eta is applied to both branches
     # to retain a single IIV omega for CL across the pooled cohort
     # (matching the paper's single CL row in the IIV section of Table 2).
-    cl_typ_adol  <- exp(lcl_adol)  * (WT / 104.7)^e_wt_cl_adol
+    cl_typ_adol  <- exp(lcl_adol)  * (WT / 104.7)^cov_wt_cl_adol
     cl_typ_adult <- exp(lcl_adult)
     cl_typ       <- ADOLESCENT * cl_typ_adol + (1 - ADOLESCENT) * cl_typ_adult
     cl           <- cl_typ * exp(etalcl_adol)
 
     # Cohort-specific typical Vp. Adolescents have no TBW dependence; adults
-    # carry the (WT / 141.8)^X = (WT / 141.8)^e_wt_vp_adult power. Both
+    # carry the (WT / 141.8)^X = (WT / 141.8)^cov_wt_vp_adult power. Both
     # branches share the same reference value V_141.8 kg = 172 L (Table 2).
-    vp_typ <- exp(lvp) * (WT / 141.8)^(e_wt_vp_adult * (1 - ADOLESCENT))
+    vp_typ <- exp(lvp) * (WT / 141.8)^(cov_wt_vp_adult * (1 - ADOLESCENT))
     vp     <- vp_typ * exp(etalvp)
 
     # Shared parameters across cohorts.

@@ -75,9 +75,9 @@ The table below collects them for review.
 | GFR equation form (Eq. 4 with covariates) | n/a | Wu 2024 Table II header equation and Eq. 3 / Eq. 4 |
 | `lgfrbirth` = `log(1.26)` (TVGFRbirth, mL/min, reference WT_BIRTH = 1.75 kg) | 1.26 | Table II row 1 |
 | `lgfrmax` = `log(8.98)` (TVGFRmax, mL/min, reference WT = 1.75 kg) | 8.98 | Table II row 2 |
-| `e_wt_gfrmax` = 0.738 (fCW, allometric exponent of WT on GFRmax) | 0.738 | Table II row 3 |
+| `cov_wt_gfrmax` = 0.738 (fCW, allometric exponent of WT on GFRmax) | 0.738 | Table II row 3 |
 | `lpna50` = `log(34)` (TVPNA50, days, reference GA = 34 weeks) | 34 | Table II row 4 |
-| `e_ga_pna50` = -3.61 (power exponent of (GA/34) on PNA50) | -3.61 | Table II row 5 |
+| `cov_ga_pna50` = -3.61 (power exponent of (GA/34) on PNA50) | -3.61 | Table II row 5 |
 | `lhill` = `log(1.03)` (gamma, Hill coefficient on PNA) | 1.03 | Table II row 6 |
 | `etalgfrbirth` ~ 0.0923 | 31.1% CV | Table II IIV column row 1 (omega^2 = log(1 + 0.311^2)) |
 | `etalgfrmax` ~ 0.0285 | 17.0% CV | Table II IIV column row 2 (omega^2 = log(1 + 0.17^2)) |

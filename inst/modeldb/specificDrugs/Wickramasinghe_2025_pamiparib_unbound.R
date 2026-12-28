@@ -22,7 +22,7 @@ Wickramasinghe_2025_pamiparib_unbound <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters the unbound-referenced apparent volume through an UNCENTERED exponential effect Vu/F = theta2 * exp(e_crcl_vc * CRCL), so exp(lvc) is the extrapolated Vu/F at CRCL = 0 rather than a typical value. Table 2 footnote gives the population median post-operative creatinine clearance as 111.5 mL/min, at which the typical Vu/F is 1060 L; Table 1 reports the post-operative creatinine clearance median as 111 mL/min (range 59-169). Section 2.2.2 states that continuous covariates were centered on their medians, but the Table 2 footnote equation and the reported theta2 = 402 L are only mutually consistent in the uncentered form, so the uncentered form is encoded here. Eligibility required eGFR >= 30 mL/min/1.73 m^2 (CKD-EPI) and either serum creatinine <= 1.5 x ULN or creatinine clearance >= 60 mL/min, so the cohort excludes moderate-to-severe renal impairment.",
+      notes = "Time-fixed per subject. Enters the unbound-referenced apparent volume through an UNCENTERED exponential effect Vu/F = theta2 * exp(cov_crcl_vc * CRCL), so exp(lvc) is the extrapolated Vu/F at CRCL = 0 rather than a typical value. Table 2 footnote gives the population median post-operative creatinine clearance as 111.5 mL/min, at which the typical Vu/F is 1060 L; Table 1 reports the post-operative creatinine clearance median as 111 mL/min (range 59-169). Section 2.2.2 states that continuous covariates were centered on their medians, but the Table 2 footnote equation and the reported theta2 = 402 L are only mutually consistent in the uncentered form, so the uncentered form is encoded here. Eligibility required eGFR >= 30 mL/min/1.73 m^2 (CKD-EPI) and either serum creatinine <= 1.5 x ULN or creatinine clearance >= 60 mL/min, so the cohort excludes moderate-to-severe renal impairment.",
       source_name = "PCC"
     ),
     AGE = list(
@@ -30,7 +30,7 @@ Wickramasinghe_2025_pamiparib_unbound <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters the unbound-referenced apparent clearance through an UNCENTERED exponential effect CLu/F = theta3 * exp(e_age_cl * AGE), so exp(lcl) is the extrapolated CLu/F at age 0 rather than a typical value. Table 2 footnote gives the population median age as 60 years, at which the typical CLu/F is 62.5 L/h. Table 1 reports age median 60 years (range 31-80); eligibility required age > 18 years.",
+      notes = "Time-fixed per subject. Enters the unbound-referenced apparent clearance through an UNCENTERED exponential effect CLu/F = theta3 * exp(cov_age_cl * AGE), so exp(lcl) is the extrapolated CLu/F at age 0 rather than a typical value. Table 2 footnote gives the population median age as 60 years, at which the typical CLu/F is 62.5 L/h. Table 1 reports age median 60 years (range 31-80); eligibility required age > 18 years.",
       source_name = "Age"
     )
   )
@@ -81,8 +81,8 @@ Wickramasinghe_2025_pamiparib_unbound <- function() {
     # Check: 402 * exp(0.0087 * 111.5) = 1060.4 L   (Table 2 TV_V/F  = 1060)
     #        163 * exp(-0.016 * 60)    =   62.4 L/h (Table 2 TV_CL/F =   62.5)
     # ============================================================
-    e_crcl_vc <- 0.0087; label("Exponential effect of post-operative creatinine clearance on Vu/F (1/(mL/min))")  # Table 2, Unbound Pamiparib final model, beta1 (PCC on V/F) = 0.0087 (RSE 26%); Table 3 bootstrap mean 0.0083 (95% CI 0.0027-0.014)
-    e_age_cl  <- -0.016; label("Exponential effect of age on CLu/F (1/year)")                                   # Table 2, Unbound Pamiparib final model, beta2 (Age on CL/F) = -0.016 (RSE 38%); Table 3 bootstrap mean -0.016 (95% CI -0.032 to -0.0053)
+    cov_crcl_vc <- 0.0087; label("Exponential effect of post-operative creatinine clearance on Vu/F (1/(mL/min))")  # Table 2, Unbound Pamiparib final model, beta1 (PCC on V/F) = 0.0087 (RSE 26%); Table 3 bootstrap mean 0.0083 (95% CI 0.0027-0.014)
+    cov_age_cl  <- -0.016; label("Exponential effect of age on CLu/F (1/year)")                                   # Table 2, Unbound Pamiparib final model, beta2 (Age on CL/F) = -0.016 (RSE 38%); Table 3 bootstrap mean -0.016 (95% CI -0.032 to -0.0053)
 
     # ============================================================
     # Inter-individual variability. Table 3 reports the log-scale
@@ -106,7 +106,9 @@ Wickramasinghe_2025_pamiparib_unbound <- function() {
     # reported NOWHERE in the paper. Carrying zero here records
     # that the authors declared a combined error structure while
     # making clear that no sigma was published; zero does NOT mean
-    # the authors estimated zero residual variability. See the
+    # the authors estimated zero residual variability. The paper says
+    # all concentration data were log-transformed but does not state
+    # whether f, and so a and b, are on the log scale. See the
     # vignette Errata.
     # ============================================================
     addSd     <- fixed(0); label("Additive residual SD on total plasma Cc; not reported by the source (mg/L)")           # Section 2.2.1 Equation (1): combined error g = a + b*f; a not reported
@@ -120,8 +122,8 @@ Wickramasinghe_2025_pamiparib_unbound <- function() {
     # vc and cl are referenced to the UNBOUND concentration in this
     # parameterisation.
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc + e_crcl_vc * CRCL)
-    cl <- exp(lcl + etalcl + e_age_cl * AGE)
+    vc <- exp(lvc + etalvc + cov_crcl_vc * CRCL)
+    cl <- exp(lcl + etalcl + cov_age_cl * AGE)
     fu <- exp(lfu + etalfu)
 
     kel <- cl / vc

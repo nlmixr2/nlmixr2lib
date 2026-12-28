@@ -65,13 +65,13 @@ tribble(
   "Logit data transform", "logit_qol_ghs", "Eq. 2 and Suppl. Codes A 'pred = logit(Q)*sqrt(NOC)'", "trans(y) = sqrt(N) logit(y/100)",
   "Residual error", "addSd / sqrt(N_ARM)", "Eq. 3; Table S1 'Additive residual error (a)'", "eps ~ N(0, sigma^2 / N); a = 1.1",
   "E0 random effects", "eta_study_e0, eta_arm_e0", "Eq. 4; Suppl. Codes A 'tE0RE = tE0 + etaBSVE0 + etaBTAVE0/sqrt(NOC)'", "logit(E0) + BSV + BTAV/sqrt(N)",
-  "Treatment covariate", "e_trt_emax, e_trt_slp", "Eq. 5; Suppl. Codes B [INDIVIDUAL] coefficient={0, beta_*_TRT_Placebo}", "exponential on the parameter's own scale",
+  "Treatment covariate", "cov_trt_emax, cov_trt_slp", "Eq. 5; Suppl. Codes B [INDIVIDUAL] coefficient={0, beta_*_TRT_Placebo}", "exponential on the parameter's own scale",
   "Baseline QoL E0", "logite0", "Table S1 'Baseline QoL score (E0)'", "0.656 (RSE 5.16%)",
   "Maximal toxicity Emax", "logitemax", "Table S1 'Maximal toxicity reducing QoL (Emax)'", "0.0268 (RSE 36.2%)",
   "Toxicity rate Kp", "lkel", "Table S1 'Toxicity offset rate (Kp, 1/week)'", "0.0705 /week (RSE 30.4%)",
   "Improvement rate SLP", "lslp", "Table S1 'QoL improvement rate (SLP, 1/week)'", "9.98e-4 /week (RSE 24.1%)",
-  "Control effect on Emax", "e_trt_emax", "Table S1 'Effect of control arm on Emax'", "-0.758 (RSE 32.6%)",
-  "Control effect on SLP", "e_trt_slp", "Table S1 'Effect of control arm on SLP'", "-1.4 (RSE 32.2%)",
+  "Control effect on Emax", "cov_trt_emax", "Table S1 'Effect of control arm on Emax'", "-0.758 (RSE 32.6%)",
+  "Control effect on SLP", "cov_trt_slp", "Table S1 'Effect of control arm on SLP'", "-1.4 (RSE 32.2%)",
   "BSV on Emax", "eta_study_emax", "Table S1 'Standard deviation of BSVEmax'", "SD 0.783 (shrinkage 17.3%)",
   "BSV on E0", "eta_study_e0", "Table S1 'Standard deviation of BSVE0'", "SD 0.667 (shrinkage 29.9%)",
   "BTAV on E0", "eta_arm_e0", "Table S1 'Standard deviation of BTAE0'", "SD 0.867 (shrinkage 20%)",
@@ -90,8 +90,8 @@ published <- c(
   logitemax  = log(0.0268 / (1 - 0.0268)),
   lkel       = log(0.0705),
   lslp       = log(9.98e-4),
-  e_trt_emax = -0.758,
-  e_trt_slp  = -1.4,
+  cov_trt_emax = -0.758,
+  cov_trt_slp  = -1.4,
   addSd      = 1.1
 )
 stopifnot(
@@ -124,7 +124,7 @@ stopifnot(0.94 * 0.001 > 5.44e-4, 0.94 * 0.001 < 1.498e-3)
 
 The model file works directly on the `1/week` scale. A constant factor shifts
 `log(SLP)` without changing its log-scale standard deviation or its log-scale
-covariate coefficient, so `eta_arm_slp` and `e_trt_slp` are untouched by the
+covariate coefficient, so `eta_arm_slp` and `cov_trt_slp` are untouched by the
 change of scale.
 
 # Structural model
@@ -218,10 +218,10 @@ stopifnot(
   max(abs(closed$e0Arm - plogis(published[["logite0"]] + closed$eta_study_e0 +
                                   closed$eta_arm_e0 / sqrt(closed$N_ARM)))) < 1e-12,
   max(abs(closed$emaxArm - plogis(published[["logitemax"]] +
-                                    published[["e_trt_emax"]] * closed$TRT +
+                                    published[["cov_trt_emax"]] * closed$TRT +
                                     closed$eta_study_emax))) < 1e-12,
   max(abs(closed$slp - exp(published[["lslp"]] +
-                             published[["e_trt_slp"]] * closed$TRT +
+                             published[["cov_trt_slp"]] * closed$TRT +
                              closed$eta_arm_slp))) < 1e-12,
   max(abs(closed$kel - 0.0705)) < 1e-12
 )

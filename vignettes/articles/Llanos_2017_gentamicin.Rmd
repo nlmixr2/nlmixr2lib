@@ -67,11 +67,11 @@ below collects them in one place for review.
 | `lvc` (V1, L per 70 kg) | log(21.6) | Table 2, Final model column |
 | `lvp` (V2, L per 70 kg) | log(13.8) | Table 2, Final model column |
 | `lq`  (Q,  L/h per 70 kg) | log(0.62) | Table 2, Final model column |
-| `e_creat_cl` (theta_Scr) | 0.55 | Table 2, "Covariate model theta_Scr" row |
-| `e_ffm_cl_q` (FFM allometric exponent on CL via GFRmat and on Q) | 0.75 | Methods Eq. 4 (also appears in Table 2 footer Q term and Eq. 3 GFRmat term) |
-| `e_ffm_vc_vp` (FFM linear exponent on V1, V2) | 1 | Table 2 footer (V1 and V2 multipliers `(FFM/70)` with no exponent) |
+| `cov_creat_cl` (theta_Scr) | 0.55 | Table 2, "Covariate model theta_Scr" row |
+| `cov_ffm_cl_q` (FFM allometric exponent on CL via GFRmat and on Q) | 0.75 | Methods Eq. 4 (also appears in Table 2 footer Q term and Eq. 3 GFRmat term) |
+| `cov_ffm_vc_vp` (FFM linear exponent on V1, V2) | 1 | Table 2 footer (V1 and V2 multipliers `(FFM/70)` with no exponent) |
 | `pma_hill` (Hill coefficient) | 3.33 | Methods Eq. 3 (Rhodin et al. 2009) |
-| `pma_tm50` (PMA at half-maximal GFR maturation, weeks) | 55.4 | Methods Eq. 3 (Rhodin et al. 2009) |
+| `tmat50` (PMA at half-maximal GFR maturation, weeks) | 55.4 | Methods Eq. 3 (Rhodin et al. 2009) |
 | `gfr_max` (asymptotic mature GFR, mL/min) | 112 | Methods Eq. 3 (Rhodin et al. 2009) |
 | `gfr_ref` (CL covariate normalizer, mL/min) | 100 | Table 2 footer CL equation |
 | BSV CL (CV%) | 16.0 | Table 2, Final model BSV column |

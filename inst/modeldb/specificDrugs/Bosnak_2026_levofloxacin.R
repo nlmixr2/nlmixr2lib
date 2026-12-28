@@ -198,8 +198,8 @@ Bosnak_2026_levofloxacin <- function() {
     # Covariate effects. Supplementary S2 code: Monolix 'covariate=logtCRCL'
     # and 'covariate=logtWT' on log-normal parameters, i.e. power functions of
     # the median-normalised covariate; Table 3 'Structural model equations'.
-    e_crcl_cl <- 0.81; label("Power exponent of CRCL/94 on CL/F (unitless)") # Table 3 'Effect of CRCL on CL/F' = 0.81 (RSE 9.46%; bootstrap median 0.84, 95% CI 0.69-1.01)
-    e_wt_vc <- fixed(1); label("Power exponent of WT/66.6 on V/F (unitless)") # Table 3 'Effect of WT on V/F' = 1 (fixed)
+    cov_crcl_cl <- 0.81; label("Power exponent of CRCL/94 on CL/F (unitless)") # Table 3 'Effect of CRCL on CL/F' = 0.81 (RSE 9.46%; bootstrap median 0.84, 95% CI 0.69-1.01)
+    cov_wt_vc <- fixed(1); label("Power exponent of WT/66.6 on V/F (unitless)") # Table 3 'Effect of WT on V/F' = 1 (fixed)
 
     # Between-subject variability. Table 3 prints Monolix C.V.(%) values; for
     # log-normal parameters Monolix computes CV = sqrt(exp(omega^2) - 1), so
@@ -221,8 +221,8 @@ Bosnak_2026_levofloxacin <- function() {
     # 1. Individual parameters (Table 3 'Structural model equations':
     #    V/F = 97.57 x (WT/66.6); CL/F = 4.77 x (CRCL/94)^0.81).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 94)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 66.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 94)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 66.6)^cov_wt_vc
 
     # 2. Micro-constant.
     kel <- cl / vc

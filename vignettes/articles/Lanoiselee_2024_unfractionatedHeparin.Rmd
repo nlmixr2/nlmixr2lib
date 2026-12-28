@@ -57,12 +57,12 @@ The same information is available programmatically via
 | `CL = theta1 (SCr/115)^theta2 (CRP/100)^theta3` | n/a | Table 2; Section 3.3 MD equation |
 | `V = theta4 exp(theta5 Indic) (BW/80)^theta6 (CRP/110)^theta7` | n/a | Table 2 (CRP/110); Section 3.3 LD equation (exponential Indic term) |
 | `lcl` | log(3.41 L/h) | Table 2 theta1 |
-| `e_creat_cl` | -0.237 | Table 2 theta2 |
-| `e_crp_cl` | 0.258 | Table 2 theta3 |
+| `cov_creat_cl` | -0.237 | Table 2 theta2 |
+| `cov_crp_cl` | 0.258 | Table 2 theta3 |
 | `lvc` | log(8.65 L) | Table 2 theta4 |
-| `e_ecmo_ind_postcardiotomy_vc` | 0.647 | Table 2 theta5 |
-| `e_wt_vc` | 1 (fixed) | Table 2 theta6 |
-| `e_crp_vc` | 0.191 | Table 2 theta7 |
+| `cov_ecmo_ind_postcardiotomy_vc` | 0.647 | Table 2 theta5 |
+| `cov_wt_vc` | 1 (fixed) | Table 2 theta6 |
+| `cov_crp_vc` | 0.191 | Table 2 theta7 |
 | `etalcl` | 0.52^2 = 0.2704 | Table 2 Omega CL (SD) |
 | `etalvc` | 0.75^2 = 0.5625 | Table 2 Omega V (SD) |
 | `addSd` | 0.07 IU/mL | Table 2 additive residual variability (SD) |
@@ -84,12 +84,12 @@ ini_df <- rxode2::rxode(mod)$iniDf
 ini_vals <- setNames(ini_df$est, ini_df$name)
 
 typ_cl <- function(creat, crp) {
-  exp(ini_vals[["lcl"]]) * (creat / 115)^ini_vals[["e_creat_cl"]] *
-    (crp / 100)^ini_vals[["e_crp_cl"]]
+  exp(ini_vals[["lcl"]]) * (creat / 115)^ini_vals[["cov_creat_cl"]] *
+    (crp / 100)^ini_vals[["cov_crp_cl"]]
 }
 typ_v <- function(wt, crp, postcard) {
-  exp(ini_vals[["lvc"]] + ini_vals[["e_ecmo_ind_postcardiotomy_vc"]] * postcard) *
-    (wt / 80)^ini_vals[["e_wt_vc"]] * (crp / 110)^ini_vals[["e_crp_vc"]]
+  exp(ini_vals[["lvc"]] + ini_vals[["cov_ecmo_ind_postcardiotomy_vc"]] * postcard) *
+    (wt / 80)^ini_vals[["cov_wt_vc"]] * (crp / 110)^ini_vals[["cov_crp_vc"]]
 }
 
 target <- 500 # IU/L = 0.5 IU/mL

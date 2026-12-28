@@ -295,11 +295,11 @@ Lyauk_2016_methylphenidate <- function() {
     # exponent is shared by CL/F and Q/F, the other by the two volumes, so
     # each is encoded once under the registered shared-exponent name.
     # ---------------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F and Q/F (unitless)")
     # Table 1 rows 'Weight exponent on CL/F (fixed)' = 0.75 and 'Weight exponent on Q/F (fixed)' = 0.75; control stream `TVCL = THETA(1)*CLCOV*(WT/70)**0.75` and `Q=THETA(5)*(WT/70)**0.75`
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on Vdcentral/F and Vdperipheral/F (unitless)")
     # Table 1 rows 'Weight exponent on Vdcentral/F (fixed)' = 1 and 'Weight exponent on Vdperipheral/F (fixed)' = 1; control stream `TVV2 = THETA(2)*(WT/70)` and `V3=THETA(6)*(WT/70)`
 
@@ -310,35 +310,35 @@ Lyauk_2016_methylphenidate <- function() {
     # stream. The genetic effects multiply each other on CL/F; sex acts on
     # MTT alone.
     # ---------------------------------------------------------------------
-    e_sexf_mtt <- 0.925
+    cov_sexf_mtt <- 0.925
     label("Proportional change in MTT for female sex (fraction)")
     # Table 1 theta 8 'Female gender on MTT' = 0.925, RSE 44.3%; bootstrap 0.852, 95% CI 0.297-1.831. Results equation MTT = theta1 * (1 + Gender * theta8)
 
-    e_snp_ces1_rs71647871_cl <- -0.587
+    cov_snp_ces1_rs71647871_cl <- -0.587
     label("Proportional change in CL/F for CES1 rs71647871 GA carriers (fraction)")
     # Table 1 theta 9 'rs71647871 (GA) on CL/F' = -0.587, RSE 6.9%; bootstrap -0.585, 95% CI -0.677 to -0.473
 
-    e_snp_ces1_rs71647871_missing_cl <- -0.157
+    cov_snp_ces1_rs71647871_missing_cl <- -0.157
     label("Proportional change in CL/F for subjects with an undetermined CES1 rs71647871 genotype (fraction)")
     # Table 1 theta 10 'Missing data rs71647871 on CL/F' = -0.157, RSE 46.9%; bootstrap -0.161, 95% CI -0.330 to -0.00164
 
-    e_ces1_hapa2_het_cl <- -0.182
+    cov_ces1_hapa2_het_cl <- -0.182
     label("Proportional change in CL/F for carriers of one CES1A2 copy (fraction)")
     # Table 1 theta 11 'One CES1A2 on CL/F' = -0.182, RSE 31.9%; bootstrap -0.184, 95% CI -0.307 to -0.0475
 
-    e_ces1_hapa2_hom_cl <- -0.410
+    cov_ces1_hapa2_hom_cl <- -0.410
     label("Proportional change in CL/F for carriers of two CES1A2 copies (fraction)")
     # Table 1 theta 12 'Two CES1A2 on CL/F' = -0.410, RSE 22.5%; bootstrap -0.408, 95% CI -0.583 to -0.192
 
-    e_ces1_hapa2_missing_cl <- -0.535
+    cov_ces1_hapa2_missing_cl <- -0.535
     label("Proportional change in CL/F for subjects with an undetermined CES1A2 diplotype (fraction)")
     # Table 1 theta 13 'Missing data CES1A diplotype on CL/F' = -0.535, RSE 9.0%; bootstrap -0.535, 95% CI -0.663 to -0.440
 
-    e_snp_ces1_rs115629050_cl <- -0.403
+    cov_snp_ces1_rs115629050_cl <- -0.403
     label("Proportional change in CL/F for CES1 rs115629050 TG carriers (fraction)")
     # Table 1 theta 14 'rs115629050 (TG) on CL/F' = -0.403, RSE 26.1%; bootstrap -0.399, 95% CI -0.714 to -0.180
 
-    e_snp_ces1_rs115629050_missing_cl <- 0.090
+    cov_snp_ces1_rs115629050_missing_cl <- 0.090
     label("Proportional change in CL/F for subjects with an undetermined CES1 rs115629050 genotype (fraction)")
     # Table 1 theta 15 'Missing data rs115629050 on CL/F' = 0.090, RSE 79.6%; bootstrap 0.0913, 95% CI -0.0623 to 0.262 (the only covariate coefficient whose CI spans zero)
 
@@ -405,16 +405,16 @@ Lyauk_2016_methylphenidate <- function() {
     # fully genotyped subject all three indicators are 0 and the product
     # collapses to the printed equation exactly.
     # -------------------------------------------------------------------
-    mttcov <- 1 + e_sexf_mtt * SEXF
+    mttcov <- 1 + cov_sexf_mtt * SEXF
 
     clcov <-
-      (1 + e_snp_ces1_rs71647871_cl * SNP_CES1_RS71647871) *
-      (1 + e_snp_ces1_rs71647871_missing_cl * SNP_CES1_RS71647871_MISSING) *
-      (1 + e_ces1_hapa2_het_cl * CES1_HAPA2_HET) *
-      (1 + e_ces1_hapa2_hom_cl * CES1_HAPA2_HOM) *
-      (1 + e_ces1_hapa2_missing_cl * CES1_HAPA2_MISSING) *
-      (1 + e_snp_ces1_rs115629050_cl * SNP_CES1_RS115629050) *
-      (1 + e_snp_ces1_rs115629050_missing_cl * SNP_CES1_RS115629050_MISSING)
+      (1 + cov_snp_ces1_rs71647871_cl * SNP_CES1_RS71647871) *
+      (1 + cov_snp_ces1_rs71647871_missing_cl * SNP_CES1_RS71647871_MISSING) *
+      (1 + cov_ces1_hapa2_het_cl * CES1_HAPA2_HET) *
+      (1 + cov_ces1_hapa2_hom_cl * CES1_HAPA2_HOM) *
+      (1 + cov_ces1_hapa2_missing_cl * CES1_HAPA2_MISSING) *
+      (1 + cov_snp_ces1_rs115629050_cl * SNP_CES1_RS115629050) *
+      (1 + cov_snp_ces1_rs115629050_missing_cl * SNP_CES1_RS115629050_MISSING)
 
     # -------------------------------------------------------------------
     # 2. Individual parameters. IIV is carried by CL/F, Vdcentral/F and MTT
@@ -423,10 +423,10 @@ Lyauk_2016_methylphenidate <- function() {
     # V2 and ETA(3) to MTT, with `KA = THETA(3)`, `Q=THETA(5)*...` and
     # `V3=THETA(6)*...` carrying none).
     # -------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * clcov * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * clcov * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka)
     mtt <- exp(lmtt + etalmtt) * mttcov
     ntr <- exp(lntr)

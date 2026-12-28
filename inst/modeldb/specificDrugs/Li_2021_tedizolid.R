@@ -210,11 +210,11 @@ Li_2021_tedizolid <- function() {
     label("Log of clearance for a 77.3 kg healthy participant (L/h)")
     # Table 1 'CL (liter/h)' = 5.39 (RSE 6.98%)
 
-    e_wt_cl <- 0.408
+    cov_wt_cl <- 0.408
     label("Power exponent of body weight on CL and Q (unitless)")
     # Table 1 CL 'wt (power model)' = 0.408 (RSE 10.2%); Q 'wt (power model)' = 'Same as for CL'
 
-    e_csssi_cl <- 0.220
+    cov_csssi_cl <- 0.220
     label("Fractional change in CL with ABSSSI (unitless)")
     # Table 1 CL 'Infection (%) (linear model)' = 22.0 (RSE 39.3%)
 
@@ -222,15 +222,15 @@ Li_2021_tedizolid <- function() {
     label("Log of central volume for a 77.3 kg healthy nondiabetic participant (L)")
     # Table 1 'Vc (liter)' = 58.5 (RSE 3.36%)
 
-    e_wt_vc <- 0.903
+    cov_wt_vc <- 0.903
     label("Power exponent of body weight on Vc (unitless)")
     # Table 1 Vc 'wt (power model)' = 0.903 (RSE 3.53%)
 
-    e_csssi_vc <- 0.0987
+    cov_csssi_vc <- 0.0987
     label("Fractional change in Vc with ABSSSI (unitless)")
     # Table 1 Vc 'Infection (%) (linear model)' = 9.87 (RSE 37.4%)
 
-    e_dis_diab_vc <- -0.143
+    cov_dis_diab_vc <- -0.143
     label("Fractional change in Vc with diabetes (unitless)")
     # Table 1 Vc 'Diabetes (%) (linear model)' = -14.3 (RSE 22.2%); the PDF minus sign renders as '2' (bootstrap -14.0, 95% CI -18.6 to -9.49)
 
@@ -242,7 +242,7 @@ Li_2021_tedizolid <- function() {
     label("Log of peripheral volume for a 77.3 kg participant (L)")
     # Table 1 'Vp (L)' = 15.6 (RSE 2.41%)
 
-    e_wt_vp <- 0.678
+    cov_wt_vp <- 0.678
     label("Power exponent of body weight on Vp (unitless)")
     # Table 1 Vp 'wt (power model)' = 0.678 (RSE 6.87%)
 
@@ -261,11 +261,11 @@ Li_2021_tedizolid <- function() {
     label("Log-scale residual SD, non-phase 3 trials (fraction)")
     # Table 1 'RV for non-phase 3 trials (%)' = 12.3 (RSE 1.36%)
 
-    e_study_phase3_expsd <- 4.92
+    cov_study_phase3_expsd <- 4.92
     label("Fold increase of the residual SD in study 104 and the phase 3 trials (unitless)")
     # Table 1 'RV for study 104 and phase 3 trials (fold)' = 4.92 (RSE 4.63%)
 
-    e_route_oral_expsd <- 2.01
+    cov_route_oral_expsd <- 2.01
     label("Fold increase of the residual SD for records after oral dosing (unitless)")
     # Table 1 'RV for oral data (fold)' = 2.01 (RSE 5.22%)
   })
@@ -278,13 +278,13 @@ Li_2021_tedizolid <- function() {
     #   Vpi = TVVp * (WT/77.3)^thetaWT-Vp * exp(etaVpi)
     # Q carries the CL weight exponent ('Same as for CL') and no IIV.
     wt_ratio <- WT / 77.3
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * (1 + e_csssi_cl * DIS_CSSSI)
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * (1 + cov_csssi_cl * DIS_CSSSI)
     vc <- exp(lvc + etalvc) *
-      wt_ratio^e_wt_vc *
-      (1 + e_csssi_vc * DIS_CSSSI) *
-      (1 + e_dis_diab_vc * DIS_DIAB)
-    q <- exp(lq) * wt_ratio^e_wt_cl
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vp
+      wt_ratio^cov_wt_vc *
+      (1 + cov_csssi_vc * DIS_CSSSI) *
+      (1 + cov_dis_diab_vc * DIS_DIAB)
+    q <- exp(lq) * wt_ratio^cov_wt_cl
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vp
 
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
@@ -315,8 +315,8 @@ Li_2021_tedizolid <- function() {
     Cc <- central / vc
 
     expSdCc <- expSd *
-      e_study_phase3_expsd^STUDY_PHASE3 *
-      e_route_oral_expsd^ROUTE_ORAL
+      cov_study_phase3_expsd^STUDY_PHASE3 *
+      cov_route_oral_expsd^ROUTE_ORAL
     Cc ~ lnorm(expSdCc)
   })
 }

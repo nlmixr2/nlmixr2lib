@@ -131,9 +131,9 @@ the Errata section below.
 data.frame(
   Parameter = c(
     "lcl", "lvc", "lq", "lvp", "lka", "logitfdepot",
-    "e_wt_cl", "e_crcl_cl", "e_sex_cl", "e_ecog_ge1_cl",
-    "e_tumtp_gastric_cl", "e_tumtp_hodgkin_classical_cl",
-    "e_wt_vc", "e_sex_vc", "e_sex_fdepot", "e_ecog_ge1_fdepot",
+    "cov_wt_cl", "cov_crcl_cl", "cov_sex_cl", "cov_ecog_ge1_cl",
+    "cov_tumtp_gastric_cl", "cov_tumtp_hodgkin_classical_cl",
+    "cov_wt_vc", "cov_sex_vc", "cov_sex_fdepot", "cov_ecog_ge1_fdepot",
     "cl_time_max", "cl_t50", "cl_time_hill",
     "etalcl, etalvc (block)", "etalvp", "etacl_time_max",
     "etalka, etalogitfdepot (block)", "propSd",

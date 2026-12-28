@@ -92,12 +92,12 @@ str(ui_crs$population)
 | `ksyn`, `total_target(0)` | `CLsBCMA * BLsBCMA`; `BLsBCMA * Vc,sBCMA` | Not printed; drug-free steady state (see Assumptions) |
 | Molecular weight | 148 kDa (sBCMA 5.4 kDa) | Section 2.2 |
 | `lcl` | log(0.324) L/day | Table 2; Section 3.3 equation |
-| `e_sexf_cl` | -0.492 (linear, female) | Table 2; Section 3.3 equation |
+| `cov_sexf_cl` | -0.492 (linear, female) | Table 2; Section 3.3 equation |
 | `lvc` | log(4.777) L | Table 2 |
-| `e_wt_vc` | 1.017, reference 71.45 kg | Table 2; Section 3.3 equation |
+| `cov_wt_vc` | 1.017, reference 71.45 kg | Table 2; Section 3.3 equation |
 | `lvp`, `lq` | log(2.83) L, log(0.225) L/day | Table 2 |
 | `lka` | log(0.287) 1/day | Table 2 |
-| `e_age_ka` | -1.459, reference 66 years | Table 2; Section 3.3 equation |
+| `cov_age_ka` | -1.459, reference 66 years | Table 2; Section 3.3 equation |
 | `lfdepot` | log(0.562) | Table 2 |
 | `lcl_target`, `lvc_target` | log(0.273) L/day, log(15.418) L | Table 2 |
 | `lrbase_target` | log(6.914) nM | Table 2 (BLsBCMA) |
@@ -106,8 +106,8 @@ str(ui_crs$population)
 | IIV variances | `(CV/100)^2` of the Table 2 'CV (%)' column | Table 2 (scale verified below) |
 | Residual SDs | free drug 0.347, total drug 0.422, free sBCMA 0.518, total sBCMA 0.347 | Table 2 |
 | `logit_ref` (CRS) | -7.65 | ESM Table S2 |
-| `e_tum_burden_high_logit` | 1.14 (OR 3.11) | ESM Table S2 |
-| `e_ctrough_logit` | 1.35 (OR 3.86) per unit of natural log(Ctrough, ng/mL) | ESM Table S2 |
+| `cov_tum_burden_high_logit` | 1.14 (OR 3.11) | ESM Table S2 |
+| `cov_ctrough_logit` | 1.35 (OR 3.86) per unit of natural log(Ctrough, ng/mL) | ESM Table S2 |
 
 ## IIV scale: `CV% = 100 * sqrt(omega^2)`
 
@@ -183,8 +183,8 @@ or_consistent <- function(est, or, digits = 2) {
 }
 ini_crs <- ui_crs$theta
 stopifnot(
-  or_consistent(ini_crs[["e_ctrough_logit"]], 3.86),
-  or_consistent(ini_crs[["e_tum_burden_high_logit"]], 3.11),
+  or_consistent(ini_crs[["cov_ctrough_logit"]], 3.86),
+  or_consistent(ini_crs[["cov_tum_burden_high_logit"]], 3.11),
   # 95% CI of the odds ratios equal exp() of the coefficient CIs
   abs(exp(0.869) - 2.38) < 0.01, abs(exp(1.88) - 6.55) < 0.01,
   abs(exp(0.335) - 1.40) < 0.01, abs(exp(1.97) - 7.17) < 0.01

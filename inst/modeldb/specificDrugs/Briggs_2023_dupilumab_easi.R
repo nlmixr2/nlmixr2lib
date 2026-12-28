@@ -143,25 +143,25 @@ Briggs_2023_dupilumab_easi <- function() {
     lthalf_onset <- log(13.7)
     label("Half-life of drug effect onset; kout = log(2) / half-life (day)") # Table II 'Half-life for drug effect onset (day)' = 13.7 (95% CI 12.9-14.7)
 
-    e_conmed_steroid_topical_rbase <- -0.0218
+    cov_conmed_steroid_topical_rbase <- -0.0218
     label("Fractional change in the transformed-scale baseline with topical corticosteroids (unitless)") # Table II 'TCS on baseline' = -0.0218 (RSE 27.9%)
-    e_prior_systemic_immunotherapy_rbase <- 0.0233
+    cov_prior_systemic_immunotherapy_rbase <- 0.0233
     label("Fractional change in the transformed-scale baseline with prior systemic immunotherapy (unitless)") # Table II 'Prior immunotherapy on baseline' = 0.0233 (RSE 27.5%)
-    e_age_rbase <- -0.0372
+    cov_age_rbase <- -0.0372
     label("Power exponent of AGE/30 on the transformed-scale baseline (unitless)") # Table II 'Age on baseline' = -0.0372 (RSE 13.4%)
-    e_eos_rbase <- 0.0173
+    cov_eos_rbase <- 0.0173
     label("Power exponent of EOS/481 on the transformed-scale baseline (unitless)") # Table II 'Log baseline eosinophil count on baseline' = 0.0173 (RSE 15.6%)
-    e_tarc_rbase <- 0.0508
+    cov_tarc_rbase <- 0.0508
     label("Power exponent of TARC/2033.6 on the transformed-scale baseline (unitless)") # Table II 'Log baseline TARC on baseline' = 0.0508 (RSE 4.4%)
-    e_conmed_steroid_topical_pmax <- 0.232
+    cov_conmed_steroid_topical_pmax <- 0.232
     label("Fractional change in Pmax with topical corticosteroids (unitless)") # Table II 'TCS on Pmax' = 0.232 (RSE 16.9%)
-    e_prior_systemic_immunotherapy_pmax <- -0.166
+    cov_prior_systemic_immunotherapy_pmax <- -0.166
     label("Fractional change in Pmax with prior systemic immunotherapy (unitless)") # Table II 'Prior immunotherapy on Pmax' = -0.166 (RSE 18.2%)
-    e_wt_imax <- -0.185
+    cov_wt_imax <- -0.185
     label("Power exponent of WT/70 on Imax (unitless)") # Table II 'Baseline body weight on drug effect' = -0.185 (RSE 23.3%)
-    e_race_asian_imax <- -0.374
+    cov_race_asian_imax <- -0.374
     label("Fractional change in Imax for Asian race (unitless)") # Table II 'Asian race on drug effect' = -0.374 (RSE 8.3%)
-    e_eos_imax <- -0.0570
+    cov_eos_imax <- -0.0570
     label("Power exponent of EOS/481 on Imax (unitless)") # Table II 'Log baseline EOS on drug effect' = -0.0570 (RSE 29.3%)
 
     # IIV: exponential on the transformed-scale baseline, additive on Pmax
@@ -183,17 +183,17 @@ Briggs_2023_dupilumab_easi <- function() {
     # Baseline on the transformed scale with exponential IIV; covariate
     # functional forms and centring values reproduce Figure 3.
     rbase_t <- (exp(lrbase) + 1)^lambda *
-      (1 + e_conmed_steroid_topical_rbase * CONMED_STEROID_TOPICAL) *
-      (1 + e_prior_systemic_immunotherapy_rbase * PRIOR_SYSTEMIC_IMMUNOTHERAPY) *
-      (AGE / 30)^e_age_rbase *
-      (EOS / 481)^e_eos_rbase *
-      (TARC / 2033.6)^e_tarc_rbase *
+      (1 + cov_conmed_steroid_topical_rbase * CONMED_STEROID_TOPICAL) *
+      (1 + cov_prior_systemic_immunotherapy_rbase * PRIOR_SYSTEMIC_IMMUNOTHERAPY) *
+      (AGE / 30)^cov_age_rbase *
+      (EOS / 481)^cov_eos_rbase *
+      (TARC / 2033.6)^cov_tarc_rbase *
       exp(etalrbase)
 
     # Placebo (non-drug) time course with additive IIV on Pmax
     pmax_i <- pmax *
-      (1 + e_conmed_steroid_topical_pmax * CONMED_STEROID_TOPICAL) *
-      (1 + e_prior_systemic_immunotherapy_pmax * PRIOR_SYSTEMIC_IMMUNOTHERAPY) +
+      (1 + cov_conmed_steroid_topical_pmax * CONMED_STEROID_TOPICAL) *
+      (1 + cov_prior_systemic_immunotherapy_pmax * PRIOR_SYSTEMIC_IMMUNOTHERAPY) +
       etapmax
     et50 <- exp(let50)
     placebo <- pmax_i * time / (et50 + time)
@@ -201,9 +201,9 @@ Briggs_2023_dupilumab_easi <- function() {
     # Indirect response with Imax inhibition of kin. The state is the
     # paper's R divided by BASE, so it starts at 1 and kin = kout.
     imax <- exp(limax) *
-      (WT / 70)^e_wt_imax *
-      (1 + e_race_asian_imax * RACE_ASIAN) *
-      (EOS / 481)^e_eos_imax
+      (WT / 70)^cov_wt_imax *
+      (1 + cov_race_asian_imax * RACE_ASIAN) *
+      (EOS / 481)^cov_eos_imax
     ic50 <- exp(lic50)
     thalf_onset <- exp(lthalf_onset)
     kout <- log(2) / thalf_onset

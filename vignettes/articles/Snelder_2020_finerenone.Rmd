@@ -235,7 +235,7 @@ mod_pk_typ <- rxode2::zeroRe(mod_pk)
 mod_pk_artsdn <- mod_pk_typ |>
   rxode2::ini(
     lka = log(11.4), lcl = log(36.9), lvc = log(125), lq = log(0.415),
-    e_wt_vc = 0.516, e_crcl_cl = 0.126
+    cov_wt_vc = 0.516, cov_crcl_cl = 0.126
   )
 
 ss_metrics <- function(model, wt, crcl) {

@@ -1,0 +1,8 @@
+names:
+- RBC
+role: Red blood cell count PD output.
+example_models:
+- Cao_2025_ferricCarboxymaltose_rat.R
+- Rognas_2025_bitopertin.R
+gloss: canonical red blood cell count
+section: Standard clinical PD-output biomarkers

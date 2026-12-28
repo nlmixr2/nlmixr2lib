@@ -87,7 +87,7 @@ Ramharter_2019_mefloquine <- function() {
         "Acts multiplicatively on the relative oral bioavailability of",
         "both parent enantiomer depots (paper Table 2: SPLIT = 1.05; 90% CI",
         "1.01-1.16). Encoded in the model as a +5% bioavailability",
-        "increment when REGIMEN_SPLIT = 1 (i.e. e_regimen_split_fdepot =",
+        "increment when REGIMEN_SPLIT = 1 (i.e. cov_regimen_split_fdepot =",
         "0.05). The paper attributes the effect to saturation of",
         "intestinal / hepatic uptake processes after the single high dose",
         "and concludes the magnitude 'may have only limited clinical",
@@ -213,11 +213,11 @@ Ramharter_2019_mefloquine <- function() {
     # allometrically centered around the median body weight of 55 kg with an
     # estimated exponent of 1.33, where an increased body weight resulted in
     # increased volumes of distribution"); applied identically to both
-    # central volumes via cov_wt_vc in model(). The split-dose effect is
+    # central volumes via mult_wt_vc in model(). The split-dose effect is
     # multiplicative on the relative bioavailability of both parent depots.
     # =========================================================================
-    e_wt_vc                  <- 1.33   ; label("Body-weight allometric exponent shared across the central volumes of (+)-MQ and (-)-MQ; reference 55 kg (unitless)")  # Ramharter 2019 Table 2: WTexponent = 1.33 (90% CI 0.42-2.48)
-    e_regimen_split_fdepot   <- 0.05   ; label("Proportional bioavailability increase under the split-dose IPTp regimen; +5% when REGIMEN_SPLIT = 1 (unitless)")        # Ramharter 2019 Table 2: SPLIT = 1.05 (90% CI 1.01-1.16), encoded as (1 + 0.05 * REGIMEN_SPLIT)
+    cov_wt_vc                  <- 1.33   ; label("Body-weight allometric exponent shared across the central volumes of (+)-MQ and (-)-MQ; reference 55 kg (unitless)")  # Ramharter 2019 Table 2: WTexponent = 1.33 (90% CI 0.42-2.48)
+    cov_regimen_split_fdepot   <- 0.05   ; label("Proportional bioavailability increase under the split-dose IPTp regimen; +5% when REGIMEN_SPLIT = 1 (unitless)")        # Ramharter 2019 Table 2: SPLIT = 1.05 (90% CI 1.01-1.16), encoded as (1 + 0.05 * REGIMEN_SPLIT)
 
     # =========================================================================
     # IIV. The paper estimated ONE eta on Vc shared across (+)-MQ and (-)-MQ
@@ -257,12 +257,12 @@ Ramharter_2019_mefloquine <- function() {
     # 1. Reference body weight (paper Methods: cohort median 55 kg) and
     #    covariate factors. The body-weight allometric scaling acts on the
     #    central volume of BOTH parent enantiomers via the shared exponent
-    #    e_wt_vc; the split-dose effect is a binary +5% bioavailability
+    #    cov_wt_vc; the split-dose effect is a binary +5% bioavailability
     #    increment applied to BOTH parent depots when REGIMEN_SPLIT = 1.
     # -----------------------------------------------------------------------
     wt_ref       <- 55
-    cov_wt_vc    <- (WT / wt_ref) ^ e_wt_vc
-    cov_split_f  <- 1 + e_regimen_split_fdepot * REGIMEN_SPLIT
+    mult_wt_vc    <- (WT / wt_ref) ^ cov_wt_vc
+    cov_split_f  <- 1 + cov_regimen_split_fdepot * REGIMEN_SPLIT
 
     # -----------------------------------------------------------------------
     # 2. Individual PK parameters. Shared etas across enantiomers are
@@ -272,13 +272,13 @@ Ramharter_2019_mefloquine <- function() {
     #    CL_MQ. etalcl_cmq is independent.
     # -----------------------------------------------------------------------
     ka_r   <- exp(lka_r)
-    vc_r   <- exp(lvc_r + etalvc_r) * cov_wt_vc
+    vc_r   <- exp(lvc_r + etalvc_r) * mult_wt_vc
     q_r    <- exp(lq_r)
     vp_r   <- exp(lvp_r)
     cl_r   <- exp(lcl_r + etalcl_r)
 
     ka_s   <- exp(lka_s)
-    vc_s   <- exp(lvc_s + etalvc_s) * cov_wt_vc
+    vc_s   <- exp(lvc_s + etalvc_s) * mult_wt_vc
     q_s    <- exp(lq_s)
     vp_s   <- exp(lvp_s)
     cl_s   <- exp(lcl_s + etalcl_s)

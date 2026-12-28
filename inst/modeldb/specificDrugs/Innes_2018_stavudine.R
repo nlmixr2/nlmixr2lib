@@ -122,8 +122,8 @@ Innes_2018_stavudine <- function() {
 
     lfdepot <- fixed(log(1)); label("Relative bioavailability of a typical patient (fraction)")                             # Innes 2018 Table 2 'F 1 (fixed)'
 
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL and Q (unitless)")                           # Innes 2018 Methods: 'fixed coefficients of 3/4 and 1 was applied to all clearance (CL, Q) and volume of distribution (Vc, Vp) parameters'
-    e_ffm_vc  <- fixed(1);    label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")                         # Innes 2018 Methods, same sentence
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL and Q (unitless)")                           # Innes 2018 Methods: 'fixed coefficients of 3/4 and 1 was applied to all clearance (CL, Q) and volume of distribution (Vc, Vp) parameters'
+    cov_ffm_vc  <- fixed(1);    label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")                         # Innes 2018 Methods, same sentence
 
     etalcl ~ 0.092416  # Innes 2018 Table 2 'IIV CL (%CV) 30.4 (21)', approximate CV = omega, so omega^2 = 0.304^2
 
@@ -142,8 +142,8 @@ Innes_2018_stavudine <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
 
-    ffm_cl <- (FFM / 47.2)^e_ffm_cl
-    ffm_v <- (FFM / 47.2)^e_ffm_vc
+    ffm_cl <- (FFM / 47.2)^cov_ffm_cl
+    ffm_v <- (FFM / 47.2)^cov_ffm_vc
 
     cl <- exp(lcl + etalcl) * ffm_cl
     vc <- exp(lvc) * ffm_v

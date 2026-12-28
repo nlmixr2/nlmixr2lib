@@ -61,7 +61,7 @@ Temmerman_2021_enrofloxacin_chicken <- function() {
     ld1 <- log(0.054); label("Duration of the zero-order IV input, IV delay (h)") # Table 1 step 1, tvIV_delay = 0.054 h
     logitfdepot <- 1.313; label("Logit of oral bioavailability F (unitless)") # Table 1 step 1, logit(tvF) = 1.313 (footnote: invlogit = 0.788)
     water_intake <- 193.9; label("Typical daily water uptake Drink at the mean drinking-water dose (mL/kg/day)") # Table 1 step 2, tvDrink = 193.9 mL/kg/24 h
-    e_dose_water_intake <- -1.849; label("Change in water uptake per unit drinking-water dose, dVddose; mL/kg/24h per mg/kg/24h (mL/mg)") # Table 1 step 2, dVddose = -1.849
+    cov_dose_water_intake <- -1.849; label("Change in water uptake per unit drinking-water dose, dVddose; mL/kg/24h per mg/kg/24h (mL/mg)") # Table 1 step 2, dVddose = -1.849
 
     # Table 2 OMEGA block (variances on the diagonal, covariances below)
     etalcl + etalvc + etalka ~ c(
@@ -85,7 +85,7 @@ Temmerman_2021_enrofloxacin_chicken <- function() {
     # Eq. 2: F = invlogit(logit(tvF)), no BSV
     fpo <- expit(logitfdepot)
     # Eq. 6: Drink = tvDrink + (dose - 10.5) * dVddose + eta (additive)
-    drink <- water_intake + (DOSE_ENROFLOXACIN_MGKG - 10.5) * e_dose_water_intake + etawater_intake
+    drink <- water_intake + (DOSE_ENROFLOXACIN_MGKG - 10.5) * cov_dose_water_intake + etawater_intake
     # Eq. 5: drinking-water bioavailability F * Drink
     fdepot <- fpo * (1 - FORM_ENROFLOXACIN_WATER) + fpo * drink * FORM_ENROFLOXACIN_WATER
 

@@ -1,0 +1,31 @@
+names:
+- KDIGO_AKI_3
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject is in Kidney Disease: Improving Global Outcomes (KDIGO)
+  acute-kidney-injury stage 3 (serum creatinine >= 3.0 x baseline or >= 4.0 mg/dL,
+  initiation of renal replacement therapy, or urine output < 0.3 mL/kg/h for >= 24
+  h or anuria for >= 12 h) at the time of the modelled dose; 0 = otherwise. Member
+  of the mutually-exclusive `KDIGO_AKI_1` / `KDIGO_AKI_2` / `KDIGO_AKI_3` level-indicator
+  trio that decomposes the ordinal KDIGO AKI stage 0-3; all three = 0 selects the
+  stage-0 (no AKI) reference. Level indicators, not cumulative `>=` thresholds, following
+  the `ISS_II` / `ISS_III` and `DIS_CHF_NYHA2` / `_NYHA3` / `_NYHA4` precedents, so
+  a paper that estimates one coefficient per stage maps one-to-one.'
+reference_category: 0 (KDIGO stage 0, when `KDIGO_AKI_1`, `KDIGO_AKI_2` and `KDIGO_AKI_3`
+  are all 0).
+source_aliases:
+- alias: KDIGO
+  note: '`KDIGO` -- the single ordinal 0-3 column of `Pressiat_2022_amikacin.R` (Pressiat
+    2022 Table 3 row ''KDIGO stage 3/CL''); `KDIGO_AKI_3 = (KDIGO == 3)`.'
+  from: bullet
+example_models:
+- Pressiat_2022_amikacin.R
+- Wattanakul_2026_paracetamol_creatinine.R
+notes: Mutually exclusive with `KDIGO_AKI_1`, `KDIGO_AKI_2`. The `_AKI_` token disambiguates
+  this ACUTE staging from the KDIGO CHRONIC-kidney-disease G/A staging (see `UACR`).
+  Distinct from `DIS_ARF`, a single binary acute-renal-failure flag that would collapse
+  the three stage-specific coefficients, and from the chronic `RENALIMP_*` severity
+  bands defined on creatinine clearance. The covariate-effect parameter form is `cov_kdigo_aki_3_<param>`.
+gloss: canonical for KDIGO acute-kidney-injury stage 3 indicator
+section: Disease severity scores

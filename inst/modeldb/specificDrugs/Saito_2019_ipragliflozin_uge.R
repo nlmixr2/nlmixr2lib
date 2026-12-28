@@ -98,9 +98,9 @@ Saito_2019_ipragliflozin_uge <- function() {
     label("Emax at FPG 100 mg/dL and GFR 90 mL/min when FAC <= 18000 (g/24 h)") # Table 2 'Emax (g/24 h): FAC <= 18 000' = 72.3; Equation 2
     lemax_hifac <- log(107)
     label("Constant Emax when FAC = FPG x GFR > 18000 (g/24 h)") # Table 2 'Emax (g/24 h): FAC > 18 000' = 107; Equation 3
-    e_fpg_emax <- 1.37
+    cov_fpg_emax <- 1.37
     label("Power exponent of FPG (mg/dL, ref 100) on Emax (unitless)") # Table 2 'FPG effect on Emax' = 1.37; Equation 2
-    e_crcl_emax <- 0.623
+    cov_crcl_emax <- 0.623
     label("Power exponent of GFR (mL/min, ref 90) on Emax (unitless)") # Table 2 'GFR effect on Emax' = 0.623; Equation 2
 
     addSd <- 0.352
@@ -112,7 +112,7 @@ Saito_2019_ipragliflozin_uge <- function() {
     # FAC threshold 18000 (mg/dL x mL/min) preset from the exploratory plots
     # (Saito 2019 Results 'Exploratory assessment of PD'), not estimated.
     fac <- FPG * CRCL
-    emax_lofac <- exp(lemax) * (FPG / 100)^e_fpg_emax * (CRCL / 90)^e_crcl_emax
+    emax_lofac <- exp(lemax) * (FPG / 100)^cov_fpg_emax * (CRCL / 90)^cov_crcl_emax
     emax <- emax_lofac
     if (fac > 18000) {
       emax <- exp(lemax_hifac)

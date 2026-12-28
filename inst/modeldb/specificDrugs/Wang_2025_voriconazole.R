@@ -195,17 +195,17 @@ Wang_2025_voriconazole <- function() {
     # rather than one supplying what the other omits. Both negative signs
     # also match the Discussion, which reads clearance as falling with
     # rising inflammation and rising transaminase.
-    e_plt_cl  <-  0.248; label("Exponent of (PLT / 121 x 10^9/L) on clearance (unitless)")  # Wang 2025 Table 2, theta3 PLT on CL 0.248 (RSE 32.7%, bootstrap median 0.235, 95% CI 0.043-0.404); same value in the Section 3.2 equation
-    e_crp_cl  <- -0.183; label("Exponent of (CRP / 55.23 mg/L) on clearance (unitless)")    # Wang 2025 Table 2, theta4 CRP on CL -0.183 (RSE 18.2%, bootstrap median -0.181, 95% CI -0.258 to -0.113); same value in the Section 3.2 equation
-    e_ggt_cl  <-  0.292; label("Exponent of (GGT / 68.72 U/L) on clearance (unitless)")     # Wang 2025 Table 2, theta5 GGT on CL 0.292 (RSE 20.4%, bootstrap median 0.288, 95% CI 0.177-0.442); the Section 3.2 equation prints 0.2928
-    e_ast_cl  <- -0.227; label("Exponent of (AST / 29.91 U/L) on clearance (unitless)")     # Wang 2025 Table 2, theta7 AST on CL -0.227 (RSE 34.2%, bootstrap median -0.224, 95% CI -0.419 to -0.078); same value in the Section 3.2 equation
+    cov_plt_cl  <-  0.248; label("Exponent of (PLT / 121 x 10^9/L) on clearance (unitless)")  # Wang 2025 Table 2, theta3 PLT on CL 0.248 (RSE 32.7%, bootstrap median 0.235, 95% CI 0.043-0.404); same value in the Section 3.2 equation
+    cov_crp_cl  <- -0.183; label("Exponent of (CRP / 55.23 mg/L) on clearance (unitless)")    # Wang 2025 Table 2, theta4 CRP on CL -0.183 (RSE 18.2%, bootstrap median -0.181, 95% CI -0.258 to -0.113); same value in the Section 3.2 equation
+    cov_ggt_cl  <-  0.292; label("Exponent of (GGT / 68.72 U/L) on clearance (unitless)")     # Wang 2025 Table 2, theta5 GGT on CL 0.292 (RSE 20.4%, bootstrap median 0.288, 95% CI 0.177-0.442); the Section 3.2 equation prints 0.2928
+    cov_ast_cl  <- -0.227; label("Exponent of (AST / 29.91 U/L) on clearance (unitless)")     # Wang 2025 Table 2, theta7 AST on CL -0.227 (RSE 34.2%, bootstrap median -0.224, 95% CI -0.419 to -0.078); same value in the Section 3.2 equation
     # CRRT enters as the fractional-change form theta1 * (1 + theta2) that
     # Wang 2025 Section 2.4.2 declares for categorical covariates, so the
     # stored coefficient is theta6 = 0.617 itself and the model block
     # applies (1 + 0.617 * CRRT). Section 3.2 writes out the resulting
     # 1.617 multiplier on the CRRT = 1 branch, which is the arithmetic
     # check on this encoding: 1 + 0.617 = 1.617.
-    e_crrt_cl <-  0.617; label("Fractional increase in clearance while continuous renal replacement therapy is in use (unitless)") # Wang 2025 Table 2, theta6 CRRT on CL 0.617 (RSE 31.9%, bootstrap median 0.57, 95% CI 0.232-1.105); Section 3.2 equation multiplier 1.617
+    cov_crrt_cl <-  0.617; label("Fractional increase in clearance while continuous renal replacement therapy is in use (unitless)") # Wang 2025 Table 2, theta6 CRRT on CL 0.617 (RSE 31.9%, bootstrap median 0.57, 95% CI 0.232-1.105); Section 3.2 equation multiplier 1.617
 
     # IIV. Wang 2025 Section 2.4.1 specifies exponential interindividual
     # variability. Table 2 heads the block "Interindividual variability"
@@ -244,11 +244,11 @@ Wang_2025_voriconazole <- function() {
     # covariates keep the paper's power form on a median-normalised ratio;
     # CRRT keeps the paper's declared categorical fractional-change form.
     cl <- exp(lcl + etalcl) *
-      (PLT / 121)^e_plt_cl *
-      (CRP / 55.23)^e_crp_cl *
-      (GGT / 68.72)^e_ggt_cl *
-      (AST / 29.91)^e_ast_cl *
-      (1 + e_crrt_cl * RRT_CRRT_STATUS)
+      (PLT / 121)^cov_plt_cl *
+      (CRP / 55.23)^cov_crp_cl *
+      (GGT / 68.72)^cov_ggt_cl *
+      (AST / 29.91)^cov_ast_cl *
+      (1 + cov_crrt_cl * RRT_CRRT_STATUS)
 
     vc <- exp(lvc)
 

@@ -87,7 +87,7 @@ below for review.
 |---|---|---|
 | `lka` (ka) | 0.769 /h | Table 2 row "k a" |
 | `lcl` (SDOX non-metabolic CL/F per 70 kg, nonpregnant) | 0.0379 L/h | Table 2 row "CL/F SDOX" |
-| `e_preg_cl` (additive pregnancy effect on CL/F) | +0.0181 L/h/70 kg | Table 2 row "Pregnancy on CL/F SDOX" |
+| `cov_preg_cl` (additive pregnancy effect on CL/F) | +0.0181 L/h/70 kg | Table 2 row "Pregnancy on CL/F SDOX" |
 | `lvc` (SDOX Vc/F per 70 kg) | 15.8 L | Table 2 row "V_C/F SDOX" |
 | `lq` (SDOX Q/F per 70 kg) | 0.0052 L/h | Table 2 row "CL_Q/F" |
 | `lvp` (SDOX Vp/F per 70 kg) | 1.11 L | Table 2 row "V_P/F SDOX" |
@@ -111,11 +111,11 @@ below for review.
 |---|---|---|
 | `lka` (ka) | 1.84 /h | Table 4 row "k a" |
 | `lcl` (CL/F per 70 kg, nonpregnant) | 0.87 L/h | Table 4 row "CL/F" |
-| `e_preg_cl` (pregnancy additive on CL/F) | +0.439 L/h/70 kg | Table 4 row "Pregnancy on CL/F" |
+| `cov_preg_cl` (pregnancy additive on CL/F) | +0.439 L/h/70 kg | Table 4 row "Pregnancy on CL/F" |
 | `lvc` (Vc/F per 70 kg, nonpregnant) | 146 L | Table 4 row "V_C/F" |
-| `e_preg_vc` (pregnancy additive on Vc/F) | +76 L/70 kg | Table 4 row "Pregnancy on V_C/F" |
+| `cov_preg_vc` (pregnancy additive on Vc/F) | +76 L/70 kg | Table 4 row "Pregnancy on V_C/F" |
 | `lvp` (Vp/F per 70 kg, nonpregnant) | 76.8 L | Table 4 row "V_P/F" |
-| `e_preg_vp` (pregnancy additive on Vp/F) | +98 L/70 kg | Table 4 row "Pregnancy on V_P/F" |
+| `cov_preg_vp` (pregnancy additive on Vp/F) | +98 L/70 kg | Table 4 row "Pregnancy on V_P/F" |
 | `lq` (Q/F per 70 kg) | 0.51 L/h | Table 4 row "Q/F" |
 | `lfdepot` (PYR F) | 1 (FIXED) | Methods "Population pharmacokinetic analysis": all V and CL relative to bioavailability |
 | Allometric exponents | 1 (V), 0.75 (CL/Q) | Methods (same convention as SDOX) |
@@ -386,7 +386,7 @@ metabolite CL through the structural 10x).
 
 - **Pregnancy effect parameterisation.** The model encodes the published
   pregnancy effects as **additive** terms on the typical-value parameters
-  (`TVCL = exp(lcl) + e_preg_cl * PREG`, and analogously on Vc/F and Vp/F
+  (`TVCL = exp(lcl) + cov_preg_cl * PREG`, and analogously on Vc/F and Vp/F
   for PYR). This matches the verbatim Table 2 / Table 4 reporting units
   (L/h/70 kg, L/70 kg). The log-normal eta multiplies the
   pregnancy-conditional typical value, matching the NONMEM idiom

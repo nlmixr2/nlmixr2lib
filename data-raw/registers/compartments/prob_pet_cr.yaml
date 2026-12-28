@@ -1,0 +1,16 @@
+names:
+- prob_pet_cr
+role: Probability (0..1) that a lymphoma patient achieves complete metabolic response
+  assessed by positron emission tomography-computed tomography (PET-CT) at the end-of-treatment
+  visit, in a static landmark exposure-efficacy logistic model.
+example_models:
+- Samineni_2022_venetoclax_petcr.R
+- Samineni_2022_venetoclax_petcr_bcl2_fish.R
+- Samineni_2022_venetoclax_petcr_bcl2_ihc.R
+notes: A probability output in `[0, 1]`. Patients without an end-of-treatment assessment
+  count as non-responders in the founding source, so the endpoint is closer to an
+  intention-to-treat response rate than to a response among the assessed. Distinct
+  from `prob_orr_central` / `prob_orr_investigator` (overall response, partial or
+  complete) and from `prob_chr` (haematologic response).
+gloss: canonical PET-CT complete-response probability output
+section: Paper-specific PD-endpoint output states

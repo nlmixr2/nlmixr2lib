@@ -1,0 +1,11 @@
+names:
+- sd_ratio_fdepot_occ1
+type: paper-named-param
+role: Ratio of occasion-1 to reference bioavailability inter-occasion variability
+  standard deviation.
+example_models:
+- Tsirizani_2025_ritonavir.R
+- vanderLaan_2023_levofloxacin.R
+gloss: canonical ratio of occasion-1 to reference bioavailability inter-occasion variability
+  standard deviation
+section: Paper-named mechanistic parameters

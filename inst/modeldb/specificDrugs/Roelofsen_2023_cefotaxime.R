@@ -186,8 +186,8 @@ Roelofsen_2023_cefotaxime <- function() {
     # Sect. 2.6 confirms the form ("Continuous covariates were normalized to
     # the population median and implemented by use of an exponential model").
     # Both are estimated, not fixed, so neither is wrapped in fixed().
-    e_crcl_cl <- 0.477; label("Power exponent on (CRCL/57) for CL (unitless)")  # Roelofsen 2023 Table 2 final model: "Covariate eGFR on CL" 0.477 (RSE 15.7%); Sect. 3.2 equation
-    e_alb_cl  <- 0.640; label("Power exponent on (ALB/26) for CL (unitless)")   # Roelofsen 2023 Table 2 final model: "Covariate albumin concentration on CL" 0.640 (RSE 24.8%); Sect. 3.2 equation prints 0.64
+    cov_crcl_cl <- 0.477; label("Power exponent on (CRCL/57) for CL (unitless)")  # Roelofsen 2023 Table 2 final model: "Covariate eGFR on CL" 0.477 (RSE 15.7%); Sect. 3.2 equation
+    cov_alb_cl  <- 0.640; label("Power exponent on (ALB/26) for CL (unitless)")   # Roelofsen 2023 Table 2 final model: "Covariate albumin concentration on CL" 0.640 (RSE 24.8%); Sect. 3.2 equation prints 0.64
 
     # Between-subject variability, final model (Roelofsen 2023 Table 2,
     # reported as a percentage). The supplementary control stream (S1)
@@ -230,7 +230,7 @@ Roelofsen_2023_cefotaxime <- function() {
     #   CL = 7.08 * (eGFR/57)^0.477 * (albumin/26)^0.64
     # V1, V2 and Q carry no covariate effects (Sect. 3.2: "No other
     # significant covariates were found").
-    cl <- exp(lcl + etalcl) * (CRCL / 57)^e_crcl_cl * (ALB / 26)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 57)^cov_crcl_cl * (ALB / 26)^cov_alb_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp)

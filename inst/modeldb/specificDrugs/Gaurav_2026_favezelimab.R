@@ -50,7 +50,7 @@ Gaurav_2026_favezelimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in this library's encoding; the source estimates the effect for MALE relative to female",
-      notes = "The Table 1 footnote equations carry exp(0.2 * [SEX = Male]) on CL and exp(0.26 * [SEX = Male]) on Vc, and the Results typical-value sentence (male, 71 kg: CL 0.023 L/h = 0.0195 * exp(0.200)) confirms the effect applies to males. Encoded as exp(e_male_cl * (1 - SEXF)) so that SEXF = 1 (female) returns the Table 1 typical value. Consistent with the Figure 1 forest plot, where females have higher exposure (GMR 1.39).",
+      notes = "The Table 1 footnote equations carry exp(0.2 * [SEX = Male]) on CL and exp(0.26 * [SEX = Male]) on Vc, and the Results typical-value sentence (male, 71 kg: CL 0.023 L/h = 0.0195 * exp(0.200)) confirms the effect applies to males. Encoded as exp(cov_male_cl * (1 - SEXF)) so that SEXF = 1 (female) returns the Table 1 typical value. Consistent with the Figure 1 forest plot, where females have higher exposure (GMR 1.39).",
       source_name = "SEX"
     ),
     RACE_ASIAN = list(
@@ -135,24 +135,24 @@ Gaurav_2026_favezelimab <- function() {
     # ---- Covariate effects on CL -------------------------------------------
     # Continuous covariates: power model (cov / median)^theta.
     # Categorical covariates: exponential model exp(theta * indicator).
-    e_wt_cl <- 0.599; label("Power exponent of body weight on CL (unitless)") # Table 1 'Body weight effect on CL' 0.599
-    e_alb_cl <- -1.11; label("Power exponent of albumin on CL (unitless)") # Table 1 'Albumin effect on CL' -1.11
-    e_age_cl <- -0.115; label("Power exponent of age on CL (unitless)") # Table 1 'Age effect on CL' -0.115
-    e_male_cl <- 0.200; label("Exponential effect of male sex on CL (unitless)") # Table 1 'Sex effect on CL' 0.200
-    e_race_asian_cl <- -0.245; label("Exponential effect of Asian race on CL (unitless)") # Table 1 'Asian race effect on CL' -0.245
-    e_ecog_ge1_cl <- 0.0742; label("Exponential effect of ECOG >= 1 on CL (unitless)") # Table 1 'ECOG Effect on CL' 0.0742
-    e_hepimp_cl <- 0.0461; label("Exponential effect of hepatic impairment on CL (unitless)") # Table 1 'Hepatic impairment effect on CL' 0.0461
-    e_renalimp_cl <- -0.0926; label("Exponential effect of renal impairment on CL (unitless)") # Table 1 'Renal impairment effect on CL' -0.0926
-    e_ada_pos_cl <- 1.11; label("Multiplicative factor on linear CL when ADA-positive (unitless)") # Table 1 'ADA Effect on CL' 1.11
+    cov_wt_cl <- 0.599; label("Power exponent of body weight on CL (unitless)") # Table 1 'Body weight effect on CL' 0.599
+    cov_alb_cl <- -1.11; label("Power exponent of albumin on CL (unitless)") # Table 1 'Albumin effect on CL' -1.11
+    cov_age_cl <- -0.115; label("Power exponent of age on CL (unitless)") # Table 1 'Age effect on CL' -0.115
+    cov_male_cl <- 0.200; label("Exponential effect of male sex on CL (unitless)") # Table 1 'Sex effect on CL' 0.200
+    cov_race_asian_cl <- -0.245; label("Exponential effect of Asian race on CL (unitless)") # Table 1 'Asian race effect on CL' -0.245
+    cov_ecog_ge1_cl <- 0.0742; label("Exponential effect of ECOG >= 1 on CL (unitless)") # Table 1 'ECOG Effect on CL' 0.0742
+    cov_hepimp_cl <- 0.0461; label("Exponential effect of hepatic impairment on CL (unitless)") # Table 1 'Hepatic impairment effect on CL' 0.0461
+    cov_renalimp_cl <- -0.0926; label("Exponential effect of renal impairment on CL (unitless)") # Table 1 'Renal impairment effect on CL' -0.0926
+    cov_ada_pos_cl <- 1.11; label("Multiplicative factor on linear CL when ADA-positive (unitless)") # Table 1 'ADA Effect on CL' 1.11
 
     # ---- Covariate effects on Vc -------------------------------------------
-    e_wt_vc <- 0.353; label("Power exponent of body weight on Vc (unitless)") # Table 1 'Body weight effect on Vc' 0.353
-    e_alb_vc <- -0.116; label("Power exponent of albumin on Vc (unitless)") # Table 1 'Albumin effect on Vc' -0.116
-    e_male_vc <- 0.255; label("Exponential effect of male sex on Vc (unitless)") # Table 1 'Sex effect on Vc' 0.255
-    e_race_asian_vc <- -0.0974; label("Exponential effect of Asian race on Vc (unitless)") # Table 1 'Asian race effect on Vc' -0.0974
-    e_ecog_ge1_vc <- -0.0031; label("Exponential effect of ECOG >= 1 on Vc (unitless)") # Table 1 'ECOG effect on Vc' -0.0031
-    e_hepimp_vc <- 0.0123; label("Exponential effect of hepatic impairment on Vc (unitless)") # Table 1 'Hepatic impairment effect on Vc' 0.0123
-    e_renalimp_vc <- -0.0184; label("Exponential effect of renal impairment on Vc (unitless)") # Table 1 'Renal impairment effect on Vc' -0.0184
+    cov_wt_vc <- 0.353; label("Power exponent of body weight on Vc (unitless)") # Table 1 'Body weight effect on Vc' 0.353
+    cov_alb_vc <- -0.116; label("Power exponent of albumin on Vc (unitless)") # Table 1 'Albumin effect on Vc' -0.116
+    cov_male_vc <- 0.255; label("Exponential effect of male sex on Vc (unitless)") # Table 1 'Sex effect on Vc' 0.255
+    cov_race_asian_vc <- -0.0974; label("Exponential effect of Asian race on Vc (unitless)") # Table 1 'Asian race effect on Vc' -0.0974
+    cov_ecog_ge1_vc <- -0.0031; label("Exponential effect of ECOG >= 1 on Vc (unitless)") # Table 1 'ECOG effect on Vc' -0.0031
+    cov_hepimp_vc <- 0.0123; label("Exponential effect of hepatic impairment on Vc (unitless)") # Table 1 'Hepatic impairment effect on Vc' 0.0123
+    cov_renalimp_vc <- -0.0184; label("Exponential effect of renal impairment on Vc (unitless)") # Table 1 'Renal impairment effect on Vc' -0.0184
 
     # ---- Between-subject variability ---------------------------------------
     # Table 1 reports SDs omega_CL = 0.409 and omega_Vc = 0.184 and the
@@ -170,23 +170,23 @@ Gaurav_2026_favezelimab <- function() {
     # The source reference category for sex is FEMALE (the effect is
     # estimated for males), so male = 1 - SEXF.
     cl <- exp(lcl + etalcl) *
-      (WT / 71)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (AGE / 59)^e_age_cl *
-      exp(e_male_cl * (1 - SEXF)) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_hepimp_cl * HEPIMP) *
-      exp(e_renalimp_cl * RENALIMP) *
-      e_ada_pos_cl^ADA_POS
+      (WT / 71)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (AGE / 59)^cov_age_cl *
+      exp(cov_male_cl * (1 - SEXF)) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_hepimp_cl * HEPIMP) *
+      exp(cov_renalimp_cl * RENALIMP) *
+      cov_ada_pos_cl^ADA_POS
     vc <- exp(lvc + etalvc) *
-      (WT / 71)^e_wt_vc *
-      (ALB / 40)^e_alb_vc *
-      exp(e_male_vc * (1 - SEXF)) *
-      exp(e_race_asian_vc * RACE_ASIAN) *
-      exp(e_ecog_ge1_vc * ECOG_GE1) *
-      exp(e_hepimp_vc * HEPIMP) *
-      exp(e_renalimp_vc * RENALIMP)
+      (WT / 71)^cov_wt_vc *
+      (ALB / 40)^cov_alb_vc *
+      exp(cov_male_vc * (1 - SEXF)) *
+      exp(cov_race_asian_vc * RACE_ASIAN) *
+      exp(cov_ecog_ge1_vc * ECOG_GE1) *
+      exp(cov_hepimp_vc * HEPIMP) *
+      exp(cov_renalimp_vc * RENALIMP)
     q <- exp(lq)
     vp <- exp(lvp)
     vmax <- exp(lvmax)

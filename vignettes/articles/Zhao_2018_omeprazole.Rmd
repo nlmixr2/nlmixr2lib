@@ -65,15 +65,15 @@ place for review.
 |----------------------|-------|-----------------|
 | Structural model: 1-cmt omeprazole + 1-cmt 5-OH-OMZ + 1-cmt OMZ-sulfone | n/a | Zhao 2018 Figure 1 and Results paragraph 2 |
 | `lka` (Ka at ABCB1 C/C reference) | log(0.0497) 1/h | Table 2 row "Ka = theta1 x F_ABCB1": theta1 = 0.0497 1/h, RSE 29.4% |
-| `e_abcb1_c3435t_het_ka` | 1.86 | Table 2 row "F_ABCB1 HET": 1.86, RSE 44.4% |
-| `e_abcb1_c3435t_mut_ka` | 6.93 | Table 2 row "F_ABCB1 MUT": 6.93, RSE 44.6% |
+| `cov_abcb1_c3435t_het_ka` | 1.86 | Table 2 row "F_ABCB1 HET": 1.86, RSE 44.4% |
+| `cov_abcb1_c3435t_mut_ka` | 6.93 | Table 2 row "F_ABCB1 MUT": 6.93, RSE 44.6% |
 | `lvc` (V1/F of omeprazole) | log(0.513) L | Table 2 row "V1/F": 0.513 L, RSE 25.2% |
 | `lvc_5oh` (V2/F of 5-OH-OMZ, fixed) | fixed(log(1)) L | Table 2 row "V2/F": 1 L FIX |
 | `lvc_sfn` (V3/F of OMZ-sulfone, fixed) | fixed(log(1)) L | Table 2 row "V3/F": 1 L FIX |
 | `lkmet_5oh` (CLOMZ-M1 reference theta2) | log(0.658) L/h | Table 2 row "theta2": 0.658 L/h, RSE 21.4% |
-| `e_cyp2c19_im_kmet_5oh` | 0.449 | Table 2 row "F_CYP2C19 IM": 0.449, RSE 25.6% |
-| `e_cyp2c19_pm_kmet_5oh` | 0.125 | Table 2 row "F_CYP2C19 PM": 0.125, RSE 44.5% |
-| `e_pna_kmet_5oh` | 0.472 | Table 2 row "F_PNA = (PNA / 38)^theta3": theta3 = 0.472, RSE 29.2% |
+| `cov_cyp2c19_im_kmet_5oh` | 0.449 | Table 2 row "F_CYP2C19 IM": 0.449, RSE 25.6% |
+| `cov_cyp2c19_pm_kmet_5oh` | 0.125 | Table 2 row "F_CYP2C19 PM": 0.125, RSE 44.5% |
+| `cov_pna_kmet_5oh` | 0.472 | Table 2 row "F_PNA = (PNA / 38)^theta3": theta3 = 0.472, RSE 29.2% |
 | `lkmet_sfn` (CLOMZ-M2) | log(0.140) L/h | Table 2 row "CL_OMZ-M2": 0.140 L/h, RSE 8.4% |
 | `lcl_5oh` (CLM1/F of 5-OH-OMZ) | log(0.846) L/h | Table 2 row "CL_M1/F": 0.846 L/h, RSE 18.4% |
 | `lcl_sfn` (CLM2/F of OMZ-sulfone) | log(0.130) L/h | Table 2 row "CL_M2/F": 0.130 L/h, RSE 27.3% |
@@ -455,7 +455,7 @@ knitr::kable(
 
 - **Postnatal-age unit conversion.** Zhao 2018 expresses postnatal age
   (PNA) in days throughout; the nlmixr2lib canonical PNA column is in
-  months. The model file's `f_pna = (PNA / pna_ref_months)^e_pna_kmet_5oh`
+  months. The model file's `f_pna = (PNA / pna_ref_months)^cov_pna_kmet_5oh`
   uses `pna_ref_months = 38 / 30.4375 = 1.249 months` so that the
   dynamic relationship is identical to the paper's
   `(PNA_days / 38)^0.472`. The simulated cohort's `PNA` column is

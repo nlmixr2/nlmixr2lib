@@ -85,18 +85,18 @@ Li_2025_patritumabDeruxtecan_dose_reduction <- function() {
     # Least-squares fit of 1 - (1 - h)^(182.625 / 21) to the Table 4
     # population-simulated 6-month rates 13 / 20 / 23 / 26 % at
     # 3.2 / 4.8 / 5.6 / 6.4 mg/kg Q3W, with h = expit(logit_ref +
-    # e_cmax_logit * log(dose / 5.6)) (fitted 13.1 / 19.8 / 23.0 / 26.1).
+    # cov_cmax_logit * log(dose / 5.6)) (fitted 13.1 / 19.8 / 23.0 / 26.1).
     # Hold-out FAILS: the up-titration regimen predicts 24.0 % against the
     # printed 20 (16, 24).
     logit_ref <- -3.4901; label("Logit of the per-cycle dose-reduction hazard at the reference DXd Cmax (unitless)") # back-solved from Table 4 dose-reduction row; h = 0.0296 per cycle at 24.2 ng/mL
-    e_cmax_logit <- 1.1172; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cmax (unitless)") # back-solved from Table 4 dose-reduction row 13/20/23/26 across 3.2-6.4 mg/kg
+    cov_cmax_logit <- 1.1172; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cmax (unitless)") # back-solved from Table 4 dose-reduction row 13/20/23/26 across 3.2-6.4 mg/kg
 
     addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the cumulative event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     # 24.2 ng/mL: Table S5 median Cycle 1 DXd Cmax at 5.6 mg/kg Q3W.
-    logit_haz_cycle <- logit_ref + e_cmax_logit * log(CMAX / 24.2)
+    logit_haz_cycle <- logit_ref + cov_cmax_logit * log(CMAX / 24.2)
     haz_cycle <- expit(logit_haz_cycle)
     # Discrete per-cycle hazard spread evenly over the 21-day Q3W cycle, so
     # each whole cycle multiplies survival by exactly (1 - haz_cycle).
