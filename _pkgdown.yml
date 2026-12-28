@@ -736,6 +736,8 @@ navbar:
         href: articles/Muller_2009_amoxicillin.html
       - text: "Amoxicillin (Shrivastava 2025)"
         href: articles/Shrivastava_2025_sulbactam_durlobactam.html
+      - text: "Amoxicillin (Smit 2022)"
+        href: articles/Smit_2022_amoxicillin.html
       - text: "Amoxicillin (Tang 2019)"
         href: articles/Tang_2019_amoxicillin.html
       - text: "Amoxicillin (Wolie 2026)"
@@ -22249,6 +22251,7 @@ articles:
   - articles/Smit_2020_gentamicin
   - articles/Smit_2020_vancomycin
   - articles/Smit_2021_vancomycin
+  - articles/Smit_2022_amoxicillin
   - articles/Smit_2022_moxidectin
   - articles/Smith_2017_clindamycin
   - articles/Smith_2022_pah_competitive_metabolism
