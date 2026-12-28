@@ -1,27 +1,37 @@
-names:
-- MAP
+names: MAP
 type: continuous
 scope: general
 units: mmHg
-description: 'Subject mean arterial blood pressure, in mmHg. May be time-varying when
-  serial intra- or post-operative or intensive-monitoring values are recorded; document
-  baseline-vs-time-varying status in `covariateData[[MAP]]$notes` per model. The un-anchored
-  sibling of `MAP_PRESURG` and `MAP_BL`: use those when the source anchors the value
-  to the pre-surgery set-point or to the start of treatment, and this column when
-  the value is the one in force at each record.'
+description: 'Subject mean arterial blood pressure, in mmHg, at the time of the record.
+  May be time-varying when serial intra- or post-operative, intensive-monitoring,
+  or haemodilution values are recorded (the way `SBP` is); document how it was measured
+  (invasive vs oscillometric) and baseline-vs-time-varying status in `covariateData[[MAP]]$notes`
+  per model. The un-anchored sibling of `MAP_PRESURG` and `MAP_BL`: use those when
+  the source anchors the value to the pre-surgery set-point or to the start of treatment,
+  and this column when the value is the one in force at each record.'
 source_aliases:
 - alias: MAP
   note: '`MAP` -- Busse 2022 Table 1 (time-varying; per-patient medians summarised
     separately over the intra-anaesthetic and the post-anaesthetic period) and Table
     2 row `MAP_CLnonfilt`; same orientation, no value transformation.'
   from: bullet
-example_models: Busse_2022_meropenem.R
+- alias: MAP
+  note: '`MAP` -- source-paper column name; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Busse_2022_meropenem.R
+- Yiew_2020_crystalloidColloid_cat.R
+- Yiew_2020_hypertonicSaline_cat.R
+- Yiew_2020_tetrastarch_cat.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MAP - ref))` or power
   scaling `(MAP / ref)^exponent`. Reference values observed: 75 mmHg (Busse 2022,
-  close to the 75.4 mmHg cohort median of per-patient medians). General scope because
-  mean arterial pressure is a universally applicable vital sign. Sibling of `HR`,
-  `SBP` and `DBP`. The corresponding model *output* state of haemodynamic PD models
-  is `map` in `compartment-names.md` -- this column is an input, not a prediction,
-  and a model that predicts `map` must not also read a `MAP` column.'
+  close to the 75.4 mmHg cohort median of per-patient medians); 84 mmHg (Yiew 2020
+  cats, mean of all measurements over the study). General scope because mean arterial
+  pressure is a universally applicable vital sign. Sibling of `HR`, `SBP` and `DBP`.
+  The pre-treatment anchors are the separate columns `MAP_BL` (at treatment start)
+  and `MAP_PRESURG` (before an anaesthetic / surgical intervention). The corresponding
+  model *output* state of haemodynamic PD models is `map` in `compartment-names.md`
+  -- this column is an input, not a prediction, and a model that predicts `map` must
+  not also read a `MAP` column.'
 gloss: canonical for mean arterial blood pressure
 section: Vital signs
