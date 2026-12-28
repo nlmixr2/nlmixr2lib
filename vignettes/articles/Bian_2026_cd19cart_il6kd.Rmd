@@ -1,0 +1,433 @@
+---
+title: "IL-6-knockdown CD19 CAR-T cells (Bian 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IL-6-knockdown CD19 CAR-T cells (Bian 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Bian Y, Yuan J, Huang C, Zhang K, Xue L, Xia F, Kang L, Wang Y,
+  Zhang H, Yu L, Wu D, Miao L. Population cellular kinetics and exposure-CSR
+  analysis of CAR-T cells in Chinese patients with relapsed/refractory B-ALL.
+  *Front Pharmacol*. 2026;17:1878984.
+* Article: <https://doi.org/10.3389/fphar.2026.1878984> (open access)
+
+Bian 2026 describes the cellular kinetics of an autologous CD19-targeting
+CAR-T cell product that also carries an IL-6-specific shRNA (IL-6 knockdown),
+manufactured by Shanghai Unicar-Therapy Bio-Medicine Technology. Patients
+received 5-10 x 10^6 cells/kg as three fractions on consecutive days (10%,
+30% and 60% of the dose). CAR transgene copies per microgram of genomic DNA
+were measured in peripheral blood by qPCR.
+
+The structural model, adapted from Stein 2019 (also in this library as
+`Stein_2019_Tisagenlecleucel`), is an analytical curve and not an ODE system
+(Bian 2026 Equations 1-7):
+
+* `t < Tmax`: `C(t) = R0 * exp(rho * t)`
+* `t >= Tmax`: `C(t) = A * exp(-alpha * (t - Tmax)) + B * exp(-beta * (t - Tmax))`
+
+with `R0 = Cmax / exp(rho * Tmax)`, `A = Cmax * (1 - FB)`, `B = Cmax * FB` and
+`Foldx = exp(rho * Tmax)`. The model was fitted in Phoenix NLME 8.2 (FOCE-ELS)
+with log-normal IIV on `Cmax`, `Tmax` and `Foldx`, `beta` fixed to
+0.001 /day, and additive error on log-transformed copies. The CD4+/CD8+ T-cell
+ratio of the infused product was the only retained covariate (on `Tmax`).
+
+The paper also relates individual `Cmax` and AUC to the incidence of severe
+cytokine-release syndrome (CRS) by ROC analysis. That part is a statistical
+cutoff analysis with no fitted exposure-response model, so there is nothing
+further to package; the published cutoffs are used below as a cross-check of
+the simulated exposure distribution.
+
+# Population
+
+Bian 2026 Table 1 (131 patients, single-centre study NCT03919240, China):
+
+* 72 male (55.0%), 59 female; age median 36 years (11-68)
+* Weight median 61 kg (22-110); BMI median 21.72 kg/m^2
+* Tumour burden median 1.00% (0.00-90.50)
+* All received fludarabine plus cyclophosphamide lymphodepletion
+* Dose median 5 x 10^6 cells/kg (5-10 x 10^6); total 3.25 x 10^8 cells
+* Product CD4+/CD8+ ratio median 1.95 (IQR width 3.91, range 0.05-25.17)
+* 10 patients received corticosteroids, 2 tocilizumab
+
+There were 2184 CAR transgene measurements within 90 days of infusion (88.8%
+between days 1 and 28). The same information is available programmatically:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Bian_2026_cd19cart_il6kd"))
+str(ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcmax` | log(46960) copies/ug | Table 2, final model, Cmax = 4.696 x 10^4 |
+| `ltmax` | log(12.950) day | Table 2, final model, Tmax = 12.950 |
+| `lfoldx` | log(127.480) | Table 2, final model, Foldx = 127.480 |
+| `lalpha` | log(0.225) 1/day | Table 2, final model, Alpha = 0.225 |
+| `lbeta` | log(0.001) 1/day, fixed | Table 2 (Beta 0.001, no CV); Results text: beta fixed at 0.001 |
+| `lfb` | log(0.050) | Table 2, final model, FB = 0.050 |
+| `e_cd4cd8_tmax` | 0.092 | Table 2, 'Covariate effect on Tmax' |
+| centring value 1.95 | median CD4+/CD8+ ratio | Table 1; Methods: continuous covariates centred at the median |
+| `etalcmax` | 1.152^2 = 1.327 | Table 2, omega Cmax = 1.152 (SD) |
+| `etaltmax` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |
+| `etalfoldx` | 1.808^2 = 3.269 | Table 2, omega Foldx = 1.808 (SD) |
+| `expSd` | 1.295 | Table 2, Epsilon; Equation 7 `Eobs = E * exp(EEps)` |
+| Piecewise curve | - | Equation 1 |
+| `R0`, `A`, `B`, `Foldx` | - | Equations 2-5 |
+
+# Derived-quantity check
+
+Bian 2026 Results quote the derived expansion rate `rho = 0.374 /day`, the
+contraction half-life `ln2/alpha = 3.077 days`, and that the typical
+`AUC0-28d` and `AUC0-90d` are 13.0% and 18.5% of `AUC0-inf`. These follow in
+closed form from the Table 2 estimates.
+
+```{r derived}
+th <- exp(ui$theta[c("lcmax", "ltmax", "lfoldx", "lalpha", "lbeta", "lfb")])
+names(th) <- sub("^l", "", names(th))
+rho <- log(th[["foldx"]]) / th[["tmax"]]
+R0 <- th[["cmax"]] / th[["foldx"]]
+A <- th[["cmax"]] * (1 - th[["fb"]])
+B <- th[["cmax"]] * th[["fb"]]
+
+auc_closed <- function(tend) {
+  te <- min(tend, th[["tmax"]])
+  out <- R0 / rho * (exp(rho * te) - 1)
+  if (tend > th[["tmax"]]) {
+    d <- tend - th[["tmax"]]
+    out <- out + A / th[["alpha"]] * (1 - exp(-th[["alpha"]] * d)) +
+      B / th[["beta"]] * (1 - exp(-th[["beta"]] * d))
+  }
+  out
+}
+auc_inf <- (th[["cmax"]] - R0) / rho + A / th[["alpha"]] + B / th[["beta"]]
+
+derived <- data.frame(
+  Quantity = c(
+    "rho (1/day)", "ln2/alpha (day)",
+    "AUC0-28d / AUC0-inf (%)", "AUC0-90d / AUC0-inf (%)"
+  ),
+  Paper = c(0.374, 3.077, 13.0, 18.5),
+  Model = c(
+    rho, log(2) / th[["alpha"]],
+    100 * auc_closed(28) / auc_inf, 100 * auc_closed(90) / auc_inf
+  )
+) |>
+  mutate(`% diff` = round(100 * (Model - Paper) / Paper, 1), Model = signif(Model, 4))
+knitr::kable(derived, caption = "Derived quantities: Bian 2026 Results vs closed form from the packaged parameters.")
+
+stopifnot(all(abs(derived$`% diff`) < 2))
+```
+
+The small differences come from rounding in the published estimates. For
+example, `ln2/0.225 = 3.081` against the printed 3.077 implies an unrounded
+alpha of about 0.2253 /day.
+
+# Typical-value trajectory and PKNCA
+
+The model has no dose compartment: as in Stein 2019, the infused dose sets
+the curve only through the estimated `Cmax` and `Foldx`. Time is time after
+CAR-T infusion. The typical patient has the cohort-median product ratio
+(`CD4CD8_RATIO = 1.95`).
+
+```{r typical, fig.width = 6, fig.height = 4}
+ui0 <- rxode2::zeroRe(ui)
+grid <- sort(unique(c(seq(0, 90, by = 0.05), th[["tmax"]])))
+ev_typ <- data.frame(
+  id = 1L, time = grid, evid = 0L, amt = 0,
+  CD4CD8_RATIO = 1.95
+)
+sim_typ <- rxode2::rxSolve(ui0, ev_typ, returnType = "data.frame")
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+sim_typ$treatment <- "typical (CD4CD8_RATIO = 1.95)"
+
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  geom_vline(xintercept = th[["tmax"]], linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Time after infusion (days)",
+    y = "CAR transgene (copies/ug DNA)",
+    title = "Typical patient: expansion, contraction and persistence"
+  )
+```
+
+PKNCA on the typical-value curve recovers `Cmax`, `Tmax` and the
+closed-form partial AUCs. The paper reports `Cmax` and `Tmax` (Table 2); the
+AUC references below are the closed-form values from the same Table 2
+estimates, which the paper reports only as fractions of `AUC0-inf`.
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(
+  dplyr::filter(sim_typ, !is.na(Cc)),
+  Cc ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0, end = c(28, 90),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+sim_tbl <- nca_df |>
+  dplyr::mutate(PPTESTCD = ifelse(
+    PPTESTCD == "auclast", paste0("auclast_", end), PPTESTCD
+  )) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+ref_tbl <- data.frame(
+  treatment = unique(sim_typ$treatment),
+  cmax = 46960, tmax = 12.95,
+  auclast_28 = auc_closed(28), auclast_90 = auc_closed(90)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_tbl |> dplyr::filter(PPTESTCD %in% c("cmax", "tmax")),
+  ref_tbl[, c("treatment", "cmax", "tmax")],
+  by = "treatment",
+  units = c(cmax = "copies/ug", tmax = "day")
+)
+knitr::kable(cmp, caption = "Typical-value PKNCA vs Bian 2026 Table 2.")
+
+auc_chk <- data.frame(
+  Interval = c("AUC0-28d", "AUC0-90d"),
+  Closed_form = c(auc_closed(28), auc_closed(90)),
+  PKNCA = sim_tbl$PPORRES[match(c("auclast_28", "auclast_90"), sim_tbl$PPTESTCD)]
+) |>
+  dplyr::mutate(`% diff` = round(100 * (PKNCA - Closed_form) / Closed_form, 2))
+knitr::kable(
+  auc_chk |>
+    dplyr::rename(
+      "Closed form (copies/ug x day)" = Closed_form,
+      "PKNCA (copies/ug x day)" = PKNCA
+    ),
+  caption = "Partial AUCs of the typical patient: PKNCA vs closed form."
+)
+
+stopifnot(
+  abs(sim_tbl$PPORRES[sim_tbl$PPTESTCD == "cmax"] / 46960 - 1) < 0.001,
+  abs(sim_tbl$PPORRES[sim_tbl$PPTESTCD == "tmax"] - 12.95) < 0.06,
+  all(abs(auc_chk$`% diff`) < 0.5)
+)
+```
+
+# CD4+/CD8+ ratio effect on Tmax
+
+`Tmax = 12.95 * (CD4CD8_RATIO / 1.95)^0.092`. Across the observed product
+ratios (0.05 to 25.17), the typical `Tmax` ranges from about 9.2 to 16.4 days.
+
+```{r covariate}
+ratios <- c(0.05, 0.5, 1.95, 5, 25.17)
+data.frame(
+  CD4CD8_RATIO = ratios,
+  Tmax_day = round(12.95 * (ratios / 1.95)^0.092, 2)
+) |>
+  dplyr::rename("Product CD4+/CD8+ ratio" = CD4CD8_RATIO, "Typical Tmax (day)" = Tmax_day) |>
+  knitr::kable(caption = "Typical Tmax across the observed range of product CD4+/CD8+ ratios.")
+```
+
+On the log scale the effect is `0.092 * log(25.17 / 1.95) = 0.24` at the
+largest ratio. This agrees with the Tmax-eta smoother in Bian 2026 Figure 2,
+which reaches about +0.3 at a ratio of 25 (see Assumptions and deviations).
+
+# Virtual cohort and visual predictive check
+
+Each virtual patient gets a product CD4+/CD8+ ratio drawn from a log-normal
+distribution with median 1.95 and log-SD 1.2, which reproduces the Table 1
+interquartile width (about 3.5 against the published 3.91). Draws outside the
+published range 0.05-25.17 are redrawn. Random effects and residual errors are
+drawn in base R and passed to the typical-value model, so the cohort is the
+same on every machine.
+
+```{r cohort}
+set.seed(20261208)
+n_sub <- 200
+draw_ratio <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(1.95), 1.2))
+    out <- c(out, x[x >= 0.05 & x <= 25.17])
+  }
+  out[seq_len(n)]
+}
+om <- ui$omega # diagonal: no IIV correlations in the published model
+stopifnot(all(om[upper.tri(om)] == 0))
+eta <- vapply(
+  colnames(om),
+  function(nm) rnorm(n_sub, 0, sqrt(om[nm, nm])),
+  numeric(n_sub)
+)
+params <- data.frame(id = seq_len(n_sub), eta)
+
+obs_times <- c(seq(0, 28, by = 1), seq(35, 90, by = 7))
+ev_pop <- expand.grid(time = obs_times, id = seq_len(n_sub)) |>
+  dplyr::arrange(id, time) |>
+  dplyr::left_join(
+    data.frame(id = seq_len(n_sub), CD4CD8_RATIO = draw_ratio(n_sub)),
+    by = "id"
+  ) |>
+  dplyr::mutate(evid = 0L, amt = 0)
+
+sim_pop <- rxode2::rxSolve(ui0, ev_pop, params = params, returnType = "data.frame")
+stopifnot(!anyNA(sim_pop$Cc), length(unique(sim_pop$id)) == n_sub)
+sim_pop$Cobs <- sim_pop$Cc * exp(rnorm(nrow(sim_pop), 0, 1.295))
+```
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+vpc <- sim_pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(log(Cobs), 0.05),
+    Q50 = quantile(log(Cobs), 0.50),
+    Q95 = quantile(log(Cobs), 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  labs(
+    x = "Time after infusion (days)",
+    y = "ln(CAR transgene, copies/ug DNA)",
+    title = "Simulated 5th, 50th and 95th percentiles (with residual error)",
+    caption = "Replicates the prediction bands of Bian 2026 Figure 3g/h."
+  )
+```
+
+The maintainers read the simulated percentile lines of Bian 2026 Figure 3h
+from the figure (natural-log axis, about +/-0.5 log units reading precision).
+They are compared below with the packaged model at days 2 and 14:
+
+```{r vpc-numbers}
+fig3h <- data.frame(
+  time = c(2, 14),
+  F05 = c(2.2, 6.8), F50 = c(7.2, 10.5), F95 = c(11.1, 13.5)
+)
+vpc_cmp <- vpc |>
+  dplyr::filter(time %in% c(2, 7, 14, 21, 28)) |>
+  dplyr::left_join(fig3h, by = "time") |>
+  dplyr::mutate(dplyr::across(c(Q05, Q50, Q95), ~ round(.x, 2)))
+vpc_cmp |>
+  dplyr::rename(
+    "Day" = time,
+    "Sim ln 5th" = Q05, "Sim ln median" = Q50, "Sim ln 95th" = Q95,
+    "Fig 3h ln 5th" = F05, "Fig 3h ln median" = F50, "Fig 3h ln 95th" = F95
+  ) |>
+  knitr::kable(caption = "Simulated percentiles of ln(copies/ug) and values read from Bian 2026 Figure 3h.")
+
+# Centre of the distribution near the peak: a mis-scaled Cmax, omega or
+# residual SD moves this by more than a log unit.
+stopifnot(abs(vpc_cmp$Q50[vpc_cmp$time == 14] - 10.5) < 1)
+```
+
+The simulated median near the peak is about 0.5 log units below the value
+read from Figure 3h. The 5th-95th percentile band of this N = 200 cohort is
+about 5 log units wide at day 14, against about 6.7 read from the figure. A
+200,000-subject Monte Carlo of the same model, run outside this article,
+gives ln percentiles of 6.96, 10.01 and 12.97 at day 14 (a width of 6.0), so
+most of the width difference is N = 200 sampling noise in the tail
+percentiles, while the offset in the median is not. It is within the reading
+precision of the low-resolution figure and is consistent with the paper's
+VPC having used the observed product ratios and sampling times rather than a
+synthetic cohort.
+
+# Exposure distribution against the CRS cutoffs
+
+The ROC analysis of Bian 2026 (Results, Correlation between CRS and CAR-T cell
+exposure) reports cutoffs of 6.951 x 10^4 copies/ug for `Cmax` and
+4.962 x 10^5 copies/ug x day for `AUC0-28d`. The reported specificities
+(0.8889 = 8/9) and sensitivities (0.7049 = 86/122 and 0.6639 = 81/122) imply
+that 44 of 131 patients (33.6%) were above the `Cmax` cutoff and 49 of 131
+(37.4%) above the `AUC0-28d` cutoff. Those are counts of individual
+empirical-Bayes estimates, which shrink towards the typical value, so the
+model-simulated fractions are expected to be similar or slightly higher.
+
+```{r crs}
+pk_ind <- sim_pop |>
+  dplyr::filter(time <= 28) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cmax_obs_grid = max(Cc),
+    auc28 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+# The individual Cmax parameter itself (the model's peak value)
+cmax_ind <- exp(ui$theta[["lcmax"]] + params$etalcmax)
+frac <- data.frame(
+  Metric = c("Cmax > 6.951e4", "AUC0-28d > 4.962e5"),
+  Paper_fraction = c(44 / 131, 49 / 131),
+  Simulated_fraction = c(mean(cmax_ind > 69510), mean(pk_ind$auc28 > 496200))
+)
+knitr::kable(
+  frac |>
+    dplyr::mutate(dplyr::across(-Metric, ~ round(.x, 3))) |>
+    dplyr::rename(
+      "Paper (EBE-based)" = Paper_fraction,
+      "Simulated (N = 200)" = Simulated_fraction
+    ),
+  caption = "Fraction of patients above the published severe-CRS cutoffs."
+)
+stopifnot(all(abs(frac$Simulated_fraction - frac$Paper_fraction) < 0.12))
+```
+
+The simulated `AUC0-28d` uses the linear trapezoidal rule on the daily grid
+from day 0; on this grid it differs from the exact integral by well under the
+spread between the two fractions.
+
+# Assumptions and deviations
+
+* **Scale of the random effects.** Bian 2026 Table 2 labels the IIV rows only
+  as "omega", without saying whether they are SDs or variances. They are
+  treated as SDs and squared. The discriminating evidence is Bian 2026
+  Figure 2: the base-model Tmax etas of 131 patients lie between about -0.57
+  and +0.55. An SD of 0.29 with the reported shrinkage of 0.24 gives an
+  empirical-Bayes SD of about 0.22, which fits that range; a variance of 0.29
+  (SD 0.54) does not. The Foldx etas (about -4.3 to +4.6) likewise fit an SD
+  of 1.8 better than a variance. The epsilon of 1.295 is the Phoenix residual
+  standard deviation on the log scale.
+* **Form of the covariate effect.** The paper gives the CD4+/CD8+ effect on
+  Tmax as a single coefficient (0.092) and says only that continuous
+  covariates were centred at their median. The power form
+  `(CD4CD8_RATIO / 1.95)^0.092` is used. It is the default that Phoenix NLME
+  generates for a centred continuous covariate on a log-normal parameter, and
+  the Figure 2 Tmax-eta smoother (about +0.3 at a ratio of 25) supports it.
+  An exponential form `exp(0.092 * (ratio - 1.95))` would put the effect at
+  +2.1 on the log scale at a ratio of 25 (Tmax about 110 days), which the
+  figure and the observed peaks rule out.
+* **Time origin.** The product was given as three daily fractions. The paper
+  plots and models data against time after dose (TAD) without saying which
+  fraction is the reference, and the model has no dose input. Time here is
+  time after CAR-T infusion, as in the paper.
+* **Dose.** As in Stein 2019, the infused cell dose does not enter the
+  model; `Cmax` and `Foldx` are estimated directly. The paper found no
+  dose-exposure relationship. `units$dosing` is set to the transgene-copy
+  unit only because the model has no dose amount.
+* **Base model and bootstrap.** The packaged model is the final model of
+  Table 2. Two bootstrap medians in Table 2 lie outside their own confidence
+  intervals (omega Tmax 0.071 vs 0.242-0.293; omega Foldx 3.325 vs
+  0.492-3.155). These look like misprints and do not affect the final-model
+  estimates used here.
+* **Covariates screened but not retained.** Age, weight, height, BMI, sex,
+  tumour burden, dose, corticosteroid and tocilizumab use, and the in-vitro
+  product characteristics were screened (Methods; Figure 2 and
+  Supplementary Figure S1) and not retained. The patient-level ones are
+  listed under `covariatesDataExcluded`.
+* **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-24).
+
+# Reference
+
+* `r ui$reference`

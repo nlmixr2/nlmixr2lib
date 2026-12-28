@@ -1,0 +1,26 @@
+names:
+- RRT_HEMODIAL_WEIGHT_LOSS
+type: continuous
+scope: general
+units: kg
+description: Pre-dialysis minus post-dialysis body weight of an intermittent-hemodialysis
+  session, the net fluid removed by ultrafiltration expressed as weight. 0 for subjects
+  not on hemodialysis. Per session; constant within a single-session analysis window.
+source_aliases:
+- alias: WLO
+  note: '`WLO` -- Plock 2014 ("Body weight loss due to haemodialysis (WLO, obtained
+    from pre- and post-dialysis weight assessment, zero for all non-haemodialysis
+    subjects)").'
+  from: bullet
+example_models: Plock_2014_ferumoxytol.R
+notes: 'Reference: enters as a linear centred effect; the founding example centres
+  at 0 kg (the median over a pooled cohort in which non-dialysed subjects carry 0).
+  Family-conforming member of the `RRT_<MODALITY>_<KIND>` shape with a spelled-out
+  measured quantity as the kind, like `RRT_CRRT_EFFLUENT_FLOW` and `RRT_PERIT_DIAL_FILL_VOLUME`.
+  Distinct from `WT` (body weight itself) and from an interdialytic weight gain, which
+  is accumulated between sessions rather than removed during one; the two are equal
+  only at a steady weekly fluid balance. Distinct from the structural ultrafiltration
+  rate `qpfr` (a model parameter in L/h), although a session''s weight loss divided
+  by its duration estimates that rate.'
+gloss: canonical for body weight lost during a hemodialysis session
+section: Renal-replacement-therapy (RRT) family -- section-header policy

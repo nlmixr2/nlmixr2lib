@@ -1,0 +1,25 @@
+names:
+- greco_alpha
+type: paper-named-param
+role: 'Signed dimensionless drug-drug interaction parameter (`alpha`) of the Greco
+  Universal Response Surface Approach (URSA) two-drug interaction equation (Greco
+  et al. 1995, Pharmacol Rev 47:331-385): `1 = D1/(EC50,1 * x^(1/m1)) + D2/(EC50,2
+  * x^(1/m2)) + greco_alpha * D1 * D2 / (EC50,1 * EC50,2 * x^(1/(2*m1) + 1/(2*m2)))`,
+  where `x = (Econ - E)/E` for inhibitory surfaces. `greco_alpha > 0` denotes synergy
+  (95% CI excluding 0), `greco_alpha = 0` denotes Loewe additivity (or 95% CI crossing
+  0), and `greco_alpha < 0` denotes antagonism. Kept on the natural (untransformed)
+  scale because it is signed.'
+source_aliases:
+- alias: alpha
+  note: '`alpha` -- Greco 1995 Eq. 14; Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: bullet
+example_models:
+- Franco_2023_uv4b_eidd1931_beta.R
+- Franco_2023_uv4b_eidd1931_omicron.R
+- Franco_2023_uv4b_eidd1931_delta.R
+notes: Ratified by the maintainers 2026-12-19 (PMC10224493). Uses the model-family
+  prefix `greco_` following the `gomp_alpha_<bm>` precedent so that the parameter
+  cannot collide with the log-transformed hybrid distribution rate constant `lalpha`
+  (`alpha`).
+gloss: canonical signed Greco URSA drug-drug interaction parameter
+section: Neural-ODE (NODE) network parameters

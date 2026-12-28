@@ -20,7 +20,7 @@ EudyByrne_2021_buprenorphine <- function() {
     concentration = "MOTHER NAS score (observation, unitless integer scale); ng/mL (buprenorphine input covariate)"
   )
 
-  depends <- c("Cbuprenorphine", "PNA")
+  depends <- c("CP_BUPRENORPHINE_NGML", "PNA")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -36,7 +36,7 @@ EudyByrne_2021_buprenorphine <- function() {
   )
 
   covariateData <- list(
-    Cbuprenorphine = list(
+    CP_BUPRENORPHINE_NGML = list(
       description = "Buprenorphine plasma concentration (central compartment) driving the drug effect in the indirect-response NAS-score PD model. Time-varying; carried in the event-table `covariates` block.",
       units = "ng/mL",
       type = "continuous",
@@ -168,7 +168,7 @@ EudyByrne_2021_buprenorphine <- function() {
     # The "+ 1" makes EFFECTdrug = 1 at C2 = 0 so d/dt(nows) reduces to
     # kin*(1+nowst) - kout*nows (drug-free indirect-response baseline).
     # -------------------------------------------------------------------
-    effect_drug <- 1 + emax * Cbuprenorphine / (ec50 + Cbuprenorphine)
+    effect_drug <- 1 + emax * CP_BUPRENORPHINE_NGML / (ec50 + CP_BUPRENORPHINE_NGML)
 
     # -------------------------------------------------------------------
     # ODE for the MOTHER NAS score. Time unit = hours (matches Kin/Kout).

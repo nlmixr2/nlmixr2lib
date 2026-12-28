@@ -1,0 +1,25 @@
+names:
+- dge
+type: paper-named-param
+role: Duration (time units) of the post-prandial window during which a `gallbladder`
+  compartment empties, i.e. the width of the gate opened at each `tmeal<n>` and closed
+  at `tmeal<n> + dge`. Carried on the LINEAR scale, so a held-constant value is written
+  `dge <- fixed(0.5)`.
+source_aliases:
+- alias: DGE
+  note: '`DGE` -- Keunecke 2020 Table 1 / 2 / 3 row label ("duration of gallbladder
+    emptying").'
+  from: bullet
+example_models:
+- Keunecke_2020_regorafenib_phase1.R
+- Keunecke_2020_regorafenib_phase3.R
+- An_2025_rosuvastatin_ezetimibe.R
+- Saqr_2025_mycophenolic_acid.R
+notes: 'Distinct from a `dur()` / infusion-duration construct: `dge` does not describe
+  a zero-order input of a dose, it parameterises a time gate on an internal recirculation
+  flux. Paired with `tmeal1` / `tmeal2` / `tmeal3` and `kehc`; the three names are
+  only meaningful together. `Kim_2018_tacrolimus.R` carries the same quantity as `lmtime2`
+  on the log scale for a single post-dose window -- see the note under `tmeal1` for
+  why that name was not reused.'
+gloss: canonical duration of gallbladder emptying
+section: Paper-named mechanistic parameters

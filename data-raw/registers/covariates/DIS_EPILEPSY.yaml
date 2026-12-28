@@ -1,0 +1,27 @@
+names:
+- DIS_EPILEPSY
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant is an epilepsy patient; 0 = participant is not (the non-epilepsy
+  reference cohort of the pooled analysis). Time-fixed per subject (a primary disease-state
+  stratifier, not a comorbidity flag). Use it in pooled analyses that mix an epilepsy
+  cohort with healthy volunteers or with a different patient cohort, where the epilepsy
+  stratum carries its own disposition effect.
+reference_category: 0 (not epilepsy). Record in `covariateData[[DIS_EPILEPSY]]$reference_category`
+  which cohort the reference level is in a given model, because it differs between
+  pooled analyses.
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- van Rij 2005 Methods, Model 2: "PROT is 0 for depression and 1
+    for epilepsy" (same orientation as the canonical).'
+  from: bullet
+example_models: vanRij_2005_flumazenil.R
+notes: 'Distinct from `SEIZURE_LOCUS_PARTIAL`, which separates partial from generalized
+  seizures *within* an epilepsy cohort, and from `SEIZURE_ACUTE` and `DIS_POSTSE_KAINATE`,
+  which are preclinical seizure-state flags. Also distinct from `CONMED_AED`: an epilepsy
+  patient need not be on antiepileptic comedication, and van Rij 2005 explicitly rejected
+  comedication as the mechanism of its disease effect. When a model needs both, carry
+  both columns.'
+gloss: canonical for epilepsy patient indicator
+section: Comorbidities

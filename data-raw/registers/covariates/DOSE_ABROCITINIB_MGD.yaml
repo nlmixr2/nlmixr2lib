@@ -1,0 +1,20 @@
+names:
+- DOSE_ABROCITINIB_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily abrocitinib dose of the subject's regimen, in mg/day (for
+  example 400 for 200 mg twice daily). Constant within a regimen.
+source_aliases:
+- alias: DOSR
+  note: '`DOSR` -- Wojciechowski 2022 Online Resource 2 (`Randomized total daily dose
+    (mg)`).'
+  from: bullet
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: 'Reference: 200 mg/day, the reference of the clearance power term. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family (sibling of `DOSE_LOR_MGD`). Distinct
+  from [[DOSE_ABROCITINIB_MG]], the per-administration amount.'
+gloss: canonical for the randomized total daily abrocitinib dose
+section: Drug exposure metrics

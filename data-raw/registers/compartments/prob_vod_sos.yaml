@@ -1,0 +1,18 @@
+names:
+- prob_vod_sos
+role: Probability (0..1) that a patient develops hepatic veno-occlusive disease /
+  sinusoidal obstruction syndrome (VOD/SOS, any severity, adjudicated by the Hepatic
+  Event Adjudication Board in Chen 2021) in a static landmark logistic exposure-safety
+  model.
+source_aliases:
+- alias: P
+  note: '`P` (VOD/SOS HEAB-Assessed Probability) -- Chen 2021 Results, Table 3, and
+    Figure 1c.'
+  from: header
+example_models: Chen_2021_inotuzumabOzogamicin_vod_sos.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`).
+  Distinct from continuous liver-function laboratory states (`ALT`, `TBILI`) or composite
+  hepatic AE clusters (`prob_hepatic_imae_grade34`). The source likelihood is Bernoulli,
+  so the model carries a fixed placeholder additive residual.
+gloss: canonical hepatic VOD/SOS probability output
+section: MBMA placebo / drug arm output compartments

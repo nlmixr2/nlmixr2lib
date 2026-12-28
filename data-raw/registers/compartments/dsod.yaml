@@ -1,0 +1,18 @@
+names:
+- dsod
+role: Change from baseline in serum (or plasma) sodium concentration, in mmol/L, output
+  by an exposure-response model fitted directly on the difference rather than on the
+  absolute concentration. Negative values are a fall in sodium (the hyponatraemia
+  direction).
+example_models: Gidal_2018_eslicarbazepine_serum_sodium.R
+notes: 'Registered as a change-from-baseline output rather than reusing an absolute-sodium
+  state name because the source equation has NO intercept: it predicts the difference
+  and is silent about the level, so a model that reported an absolute concentration
+  would be asserting something the paper does not. The `d` prefix reads "delta". Distinct
+  from the covariate column `SOD`, which is the measured BASELINE serum sodium a user
+  supplies (see `inst/references/covariate-columns.md`); the two coexist in the founding
+  model, where `SOD` is used only to reconstitute the absolute value and carries no
+  estimated coefficient. mmol/L and mEq/L are numerically identical for the monovalent
+  sodium ion.'
+gloss: canonical change-from-baseline serum sodium PD output
+section: Paper-specific PD-endpoint output states

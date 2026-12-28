@@ -15,7 +15,7 @@ Wen_2016_enrofloxacin_MIC2p0 <- function() {
     concentration = "log10 CFU/mL (observation); ug/mL (drug covariate)"
   )
 
-  depends <- c("Cenrofloxacin")
+  depends <- c("CONC_ENROFLOXACIN_MGL")
   paper_specific_compartments <- c("bact")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -32,7 +32,7 @@ Wen_2016_enrofloxacin_MIC2p0 <- function() {
   )
 
   covariateData <- list(
-    Cenrofloxacin = list(
+    CONC_ENROFLOXACIN_MGL = list(
       description = "Enrofloxacin concentration in the broth",
       units = "ug/mL",
       type = "continuous",
@@ -105,7 +105,7 @@ Wen_2016_enrofloxacin_MIC2p0 <- function() {
 
     # Wen 2016 Eq (1): rate of change of log10(CFU/mL) under constant
     # enrofloxacin exposure Cenrofloxacin.
-    growth_rate <- e0 - emax * Cenrofloxacin^hill / (ec50^hill + Cenrofloxacin^hill)
+    growth_rate <- e0 - emax * CONC_ENROFLOXACIN_MGL^hill / (ec50^hill + CONC_ENROFLOXACIN_MGL^hill)
 
     # Linear-space first-order growth on CFU/mL. d(log10 N)/dt =
     # growth_rate implies d(N)/dt = ln(10) * growth_rate * N at constant

@@ -246,8 +246,8 @@ Yamamoto_2023_tominersen <- function() {
     # fixed to 1 (Table 2), so neither carries a parameter.
     # ------------------------------------------------------------------
     lcl_csf <- log(0.0176577)   ; label("CSF clearance CL_CSF; unidirectional CSF-to-plasma transfer (L/h)")   # Table 2 CL_CSF 0.0177 L/h (RSE 7.96%); Appendix S1 $THETA(3) 0.0176577 FIX
-    lvcsf   <- log(0.0436042)   ; label("Central CSF volume V1_CSF (L)")                                       # Table 2 V1,CSF 0.0436 L (RSE 33.1%); Appendix S1 $THETA(4) 0.0436042 FIX
-    lqcsf   <- log(0.00982466)  ; label("CSF inter-compartmental clearance Q2_CSF; csf <-> cns_tissue1 (L/h)")  # Table 2 Q2,CSF 0.00982 L/h (RSE 27.3%); Appendix S1 $THETA(5) 0.00982466 FIX
+    lv_csf   <- log(0.0436042)   ; label("Central CSF volume V1_CSF (L)")                                       # Table 2 V1,CSF 0.0436 L (RSE 33.1%); Appendix S1 $THETA(4) 0.0436042 FIX
+    lq_csf_cns_tissue   <- log(0.00982466)  ; label("CSF inter-compartmental clearance Q2_CSF; csf <-> cns_tissue1 (L/h)")  # Table 2 Q2,CSF 0.00982 L/h (RSE 27.3%); Appendix S1 $THETA(5) 0.00982466 FIX
     lvcns   <- log(0.0517384)   ; label("First peripheral CSF (CNS-tissue) volume V2_CSF (L)")                  # Table 2 V2,CSF 0.0517 L (RSE 11.8%); Appendix S1 $THETA(6) 0.0517384 FIX
     lqcsf2  <- log(1.20953e-05) ; label("CSF inter-compartmental clearance Q3_CSF; csf <-> cns_tissue2 (L/h)")  # Table 2 Q3,CSF 0.0000121 L/h (RSE 15.7%); Appendix S1 $THETA(7) 1.20953E-05 FIX
     lvcns2  <- log(0.0117556)   ; label("Second peripheral CSF (CNS-tissue) volume V3_CSF (L)")                 # Table 2 V3,CSF 0.0118 L (RSE 15.8%); Appendix S1 $THETA(8) 0.0117556 FIX
@@ -306,8 +306,8 @@ Yamamoto_2023_tominersen <- function() {
     # no IIV row for them), so no eta is defined for those parameters.
     # ------------------------------------------------------------------
     etalcl_csf ~ 0.0273094 # Table 2 IIV on CL_CSF 16.5% (RSE 3.22%, shrinkage 6.65%); Appendix S1 $OMEGA(2) 0.0273094 FIX
-    etalvcsf   ~ 0.312055  # Table 2 IIV on V1,CSF 55.9% (RSE 41.6%, shrinkage 88.4%); Appendix S1 $OMEGA(3) 0.312055 FIX
-    etalqcsf   ~ 0.199008  # Table 2 IIV on Q2,CSF 44.6% (RSE 51.2%, shrinkage 88.7%); Appendix S1 $OMEGA(4) 0.199008 FIX
+    etalv_csf   ~ 0.312055  # Table 2 IIV on V1,CSF 55.9% (RSE 41.6%, shrinkage 88.4%); Appendix S1 $OMEGA(3) 0.312055 FIX
+    etalq_csf_cns_tissue   ~ 0.199008  # Table 2 IIV on Q2,CSF 44.6% (RSE 51.2%, shrinkage 88.7%); Appendix S1 $OMEGA(4) 0.199008 FIX
     etalcl     ~ 0.082944  # Table 2 IIV on CL_plasma 28.8% (RSE 2.84%, shrinkage 21.9%) -> 0.288^2; Appendix S1 $OMEGA(8) initial 0.090009
     etalq      ~ 5.7121    # Table 2 IIV on Q2,plasma 239% (RSE 6.35%, shrinkage 35.0%) -> 2.39^2; Appendix S1 $OMEGA(10) initial 5.82967
     etalvp     ~ 0.416025  # Table 2 IIV on V2,plasma 64.5% (RSE 9.33%, shrinkage 52.0%) -> 0.645^2; Appendix S1 $OMEGA(11) initial 0.425571
@@ -354,8 +354,8 @@ Yamamoto_2023_tominersen <- function() {
 
     # ---- 2. Individual parameters -------------------------------------
     cl_csf <- exp(lcl_csf + etalcl_csf) * cov_tpcsf_cl_csf * cov_age_cl_csf * cov_ada_cl_csf
-    vcsf   <- exp(lvcsf + etalvcsf)
-    qcsf   <- exp(lqcsf + etalqcsf)
+    v_csf   <- exp(lv_csf + etalv_csf)
+    q_csf_cns_tissue   <- exp(lq_csf_cns_tissue + etalq_csf_cns_tissue)
     vcns   <- exp(lvcns)
     qcsf2  <- exp(lqcsf2)
     vcns2  <- exp(lvcns2)
@@ -371,10 +371,10 @@ Yamamoto_2023_tominersen <- function() {
     # Reproduces the control stream's K14 / K12 / K21 / K13 / K31 (CSF) and
     # K40 / K45 / K54 / K46 / K64 (plasma). K14 is the one-way CSF-to-plasma
     # transfer; there is no return path from plasma to CSF.
-    k14 <- cl_csf / vcsf
-    k12 <- qcsf   / vcsf
-    k21 <- qcsf   / vcns
-    k13 <- qcsf2  / vcsf
+    k14 <- cl_csf / v_csf
+    k12 <- q_csf_cns_tissue   / v_csf
+    k21 <- q_csf_cns_tissue   / vcns
+    k13 <- qcsf2  / v_csf
     k31 <- qcsf2  / vcns2
 
     k40 <- cl / vc
@@ -400,7 +400,7 @@ Yamamoto_2023_tominersen <- function() {
     # Reproduces the control stream's `S1 = VC1/1000` and `S4 = V1/1000`
     # scaling: an amount in mg divided by a volume in L gives mg/L, and
     # dividing the volume by 1000 converts that to ug/L = ng/mL.
-    Ccsf <- csf     / (vcsf / 1000)
+    Ccsf <- csf     / (v_csf / 1000)
     Cc   <- central / (vc / 1000)
 
     # ---- 6. Residual error -------------------------------------------

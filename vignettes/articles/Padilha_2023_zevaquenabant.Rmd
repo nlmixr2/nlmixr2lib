@@ -1,0 +1,325 @@
+---
+title: "Zevaquenabant / S-MRI-1867 cross-species PBPK-derived disposition (Padilha 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zevaquenabant / S-MRI-1867 cross-species PBPK-derived disposition (Padilha 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Padilha_2023_zevaquenabant_human"))$reference`
+* Article: <https://doi.org/10.1016/j.biopha.2023.115178>
+
+Padilha 2023 characterised the ADME and preclinical pharmacokinetics of
+zevaquenabant (development code S-MRI-1867; also INV-101), a dual cannabinoid
+receptor 1 / inducible nitric oxide synthase inhibitor being developed for
+Hermansky-Pudlak syndrome pulmonary fibrosis. The authors built a whole-body
+physiologically based pharmacokinetic (PBPK) model in GastroPlus 9.5, verified
+it against intravenous and oral profiles in mouse, rat, dog and monkey, and
+scaled it to human physiology to inform first-in-human dose selection.
+
+The GastroPlus whole-body structure -- its ODEs, organ volumes, blood flows,
+tissue-to-plasma partition coefficients, ACAT oral-absorption geometry and
+dissolution parameters -- is not written out in the paper (those inputs live in
+Supplementary Tables 1-3, which were not available), so it is not reproduced
+here. What the paper *does* publish, in Table 5, is a complete reduced
+disposition summary for every species: systemic plasma clearance (CLp),
+steady-state volume of distribution (Vdss) and terminal half-life. Those triples
+are mono-exponential -- `ln2 * Vdss / CLp` recovers the published half-life to
+within 1.4 % on every species row -- so the plasma-level behaviour of the
+whole-body model is a one-compartment intravenous disposition. This package
+encodes that reduced disposition, one file per species.
+
+```{r models}
+species_tab <- tibble::tribble(
+  ~species,   ~model,                                ~WT,     ~dose_mg,
+  "Mouse",    "Padilha_2023_zevaquenabant_mouse",    0.0235,  5 * 0.0235,
+  "Rat",      "Padilha_2023_zevaquenabant_rat",      0.315,   2 * 0.315,
+  "Dog",      "Padilha_2023_zevaquenabant_dog",      7.5,     2 * 7.5,
+  "Monkey",   "Padilha_2023_zevaquenabant_monkey",   3.5,     2 * 3.5,
+  "Human",    "Padilha_2023_zevaquenabant_human",    65,      250
+)
+knitr::kable(species_tab, caption = "Species files, reference body weight (kg) and the IV dose simulated below (mg).")
+```
+
+The mouse, rat, dog and monkey doses are the single intravenous doses of Table 2
+(5, 2, 2 and 2 mg/kg); the human row simulates a 250 mg intravenous dose at the
+65 kg sensitivity-analysis weight (the human clinical doses are oral, but the
+ACAT absorption model is platform-internal, so only the predicted disposition is
+reproducible).
+
+# Population
+
+```{r population, results = "asis"}
+for (m in species_tab$model) {
+  p <- readModelDb(m)()$population
+  cat("**", p$species, "** -- ", p$disease_state, "; ", p$dose_range, ".\n\n", sep = "")
+}
+```
+
+# Source trace
+
+Every encoded value is the Table 5 distribution/elimination summary; the Table 2
+observed non-compartmental parameters are the validation target.
+
+```{r source-trace, echo = FALSE}
+src <- tibble::tribble(
+  ~Species, ~Quantity,                               ~Value,  ~Source,
+  "Mouse",  "CLp (mL/min/kg)",                        15.33,   "Table 5",
+  "Mouse",  "Vdss (L/kg)",                            2.96,    "Table 5",
+  "Rat",    "CLp (mL/min/kg)",                        9.67,    "Table 5",
+  "Rat",    "Vdss (L/kg)",                            4.48,    "Table 5",
+  "Dog",    "CLp (mL/min/kg)",                        2.85,    "Table 5",
+  "Dog",    "Vdss (L/kg)",                            1.34,    "Table 5",
+  "Monkey", "CLp (mL/min/kg)",                        2.37,    "Table 5",
+  "Monkey", "Vdss (L/kg)",                            2.54,    "Table 5",
+  "Human",  "CLp (mL/min/kg)",                        0.62,    "Table 5",
+  "Human",  "Vdss (L/kg)",                            1.68,    "Table 5"
+)
+knitr::kable(src, caption = "Source trace: all structural values are Table 5 of Padilha 2023.")
+```
+
+# The reduced disposition is mono-exponential
+
+Before simulating, confirm the one-compartment reduction is faithful to the
+paper's own summary: `ln2 * Vdss / CLp` must recover the Table 5 half-life.
+
+```{r identity}
+tab5 <- tibble::tibble(
+  species = c("Mouse", "Rat", "Dog", "Monkey", "Human"),
+  CLp_mLminkg = c(15.33, 9.67, 2.85, 2.37, 0.62),
+  Vdss_Lkg = c(2.96, 4.48, 1.34, 2.54, 1.68),
+  t12_pub = c(2.2, 5.4, 5.4, 12.4, 31.2)
+) |>
+  dplyr::mutate(
+    CLp_Lhkg = CLp_mLminkg * 0.06,
+    t12_identity = log(2) * Vdss_Lkg / CLp_Lhkg,
+    pct_error = 100 * (t12_identity - t12_pub) / t12_pub
+  )
+
+tab5 |>
+  dplyr::select(species, t12_pub, t12_identity, pct_error) |>
+  dplyr::rename(
+    "Species" = species,
+    "Published t1/2 (h)" = t12_pub,
+    "ln2*Vdss/CLp (h)" = t12_identity,
+    "Error (%)" = pct_error
+  ) |>
+  knitr::kable(digits = 2, caption = "The one-compartment half-life identity recovers every Table 5 half-life.")
+
+# Structural: the identity closes only in the correct units and ties CLp to
+# Vdss; a mis-transcribed value breaks it by tens of percent.
+stopifnot(max(abs(tab5$pct_error)) < 1.5)
+```
+
+# Typical-value intravenous disposition
+
+Simulate a single intravenous bolus for each species at its reference weight.
+The models carry no interindividual variability and no residual error, so a
+single typical-value solve is deterministic.
+
+```{r simulate}
+grid_for <- function(t12) {
+  # Dense grid out to ~7 half-lives so NCA can estimate lambda_z cleanly.
+  tmax <- 7 * t12
+  sort(unique(c(
+    seq(0, t12, length.out = 12),
+    seq(t12, tmax, length.out = 24)
+  )))
+}
+
+sim_one <- function(model, WT, dose_mg, t12) {
+  mod <- readModelDb(model)
+  times <- grid_for(t12)
+  ev <- rxode2::et(amt = dose_mg, cmt = "central") |>
+    rxode2::et(times)
+  # Materialize to a data.frame before adding the covariate column; assigning a
+  # column to an rxEt object is silently dropped by rxode2.
+  ev <- as.data.frame(ev)
+  ev$WT <- WT
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$model <- model
+  s
+}
+
+sim <- do.call(rbind, lapply(seq_len(nrow(species_tab)), function(i) {
+  r <- species_tab[i, ]
+  t12 <- tab5$t12_pub[i]
+  out <- sim_one(r$model, r$WT, r$dose_mg, t12)
+  out$species <- r$species
+  out
+}))
+
+stopifnot(nrow(sim) > 0, !anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+```{r profile-figure, fig.cap = "Predicted intravenous plasma disposition of zevaquenabant across species (semilog). Related to the IV arms of Figure 5 of Padilha 2023."}
+ggplot(
+  dplyr::filter(sim, Cc > 0),
+  aes(time, Cc * 1000, colour = species)
+) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)", colour = "Species") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Run non-compartmental analysis on the simulated intravenous profiles and confirm
+that the recovered clearance, volume and half-life reproduce the encoded Table 5
+values. Because the two sides share the same parameters, agreement should be
+tight (numerical / lambda_z estimation error only).
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = species, time = time, conc = Cc)
+
+dose_df <- species_tab |>
+  dplyr::transmute(id = species, time = 0, dose = dose_mg)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | id, route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE
+)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+res <- as.data.frame(nca)
+
+nca_wide <- res |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Translate NCA output (dose mg, conc mg/L, so CL in L/h and Vz in L) back to the
+# per-kg units of Table 5.
+check <- nca_wide |>
+  dplyr::left_join(species_tab, by = c("id" = "species")) |>
+  dplyr::left_join(
+    dplyr::rename(tab5, id = species), by = "id"
+  ) |>
+  dplyr::mutate(
+    CLp_sim_mLminkg = cl.obs / WT / 0.06,
+    Vz_sim_Lkg = vz.obs / WT,
+    t12_sim = half.life
+  )
+
+check |>
+  dplyr::select(id, CLp_sim_mLminkg, CLp_mLminkg, Vz_sim_Lkg, Vdss_Lkg, t12_sim, t12_pub) |>
+  dplyr::rename(
+    "Species" = id,
+    "CLp sim (mL/min/kg)" = CLp_sim_mLminkg,
+    "CLp Table 5" = CLp_mLminkg,
+    "Vz sim (L/kg)" = Vz_sim_Lkg,
+    "Vdss Table 5" = Vdss_Lkg,
+    "t1/2 sim (h)" = t12_sim,
+    "t1/2 Table 5" = t12_pub
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated NCA reproduces the encoded Table 5 disposition.")
+
+# The recovered clearance and volume are the model inputs, so they must match
+# Table 5 to well within 1%; half-life is estimated from lambda_z and is held to
+# 2%.
+stopifnot(
+  all(abs(check$CLp_sim_mLminkg / check$CLp_mLminkg - 1) < 0.01),
+  all(abs(check$Vz_sim_Lkg / check$Vdss_Lkg - 1) < 0.02),
+  all(abs(check$t12_sim / check$t12_pub - 1) < 0.02)
+)
+```
+
+# Comparison against the published non-compartmental analysis
+
+The PBPK model (Table 5) and the observed non-compartmental parameters (Table 2)
+are the paper's own cross-validation. The authors' acceptance criterion was a
+fold error within 2. The four preclinical species have observed IV data at the
+simulated dose; the human row is a forward prediction with no observed data.
+
+```{r obs-compare}
+obs <- tibble::tribble(
+  ~id,      ~CLp_obs, ~Vdss_obs, ~AUC_obs_nghmL,
+  "Mouse",  12.0,     2.4,       6920,
+  "Rat",    12.1,     4.2,       2790,
+  "Dog",    3.8,      2.0,       9010,
+  "Monkey", 1.9,      2.3,       18462
+)
+
+obs_cmp <- obs |>
+  dplyr::left_join(dplyr::rename(tab5, id = species), by = "id") |>
+  dplyr::mutate(
+    CL_fold = CLp_mLminkg / CLp_obs,
+    Vdss_fold = Vdss_Lkg / Vdss_obs
+  )
+
+obs_cmp |>
+  dplyr::select(id, CLp_mLminkg, CLp_obs, CL_fold, Vdss_Lkg, Vdss_obs, Vdss_fold) |>
+  dplyr::rename(
+    "Species" = id,
+    "CLp model (Table 5)" = CLp_mLminkg,
+    "CLp obs (Table 2)" = CLp_obs,
+    "CL fold" = CL_fold,
+    "Vdss model (Table 5)" = Vdss_Lkg,
+    "Vdss obs (Table 2)" = Vdss_obs,
+    "Vdss fold" = Vdss_fold
+  ) |>
+  knitr::kable(digits = 3, caption = "PBPK model vs observed NCA (Padilha 2023 Table 5 vs Table 2).")
+
+# The paper's own acceptance criterion: model and observation agree within a
+# fold error of 2 on every preclinical species.
+stopifnot(
+  all(obs_cmp$CL_fold > 0.5 & obs_cmp$CL_fold < 2),
+  all(obs_cmp$Vdss_fold > 0.5 & obs_cmp$Vdss_fold < 2)
+)
+```
+
+# Assumptions and deviations
+
+* **Only the plasma-level disposition is reproducible.** The paper's deliverable
+  is a GastroPlus 9.5 whole-body PBPK model (ACAT oral absorption,
+  perfusion-limited tissue distribution, a permeability-limited brain with active
+  efflux, IVIVE-scaled hepatic clearance). Its ODEs, organ volumes, blood flows,
+  tissue partition coefficients and dissolution parameters live in Supplementary
+  Tables 1-3, which were not available; none of that structure is encoded. Each
+  file encodes only the reduced one-compartment intravenous disposition that the
+  model's own Table 5 summary (CLp, Vdss, half-life) implies.
+
+* **One compartment, so Vdss is used as the central volume.** The reduction is
+  mono-exponential (the half-life identity above), so steady-state volume equals
+  central volume. A multi-exponential plasma decline is therefore not captured;
+  the encoded model reproduces exposure (AUC), terminal half-life and the
+  steady-state volume, but not any early distribution phase.
+
+* **Oral absorption is not encoded.** The clinical and preclinical oral arms were
+  simulated with the GastroPlus ACAT model and fitted dissolution parameters,
+  which are platform-internal and unpublished. Predicted oral bioavailability was
+  21-60 % across preclinical species and 35-55 % in the human projection; a user
+  wanting an oral profile must add an absorption model.
+
+* **Human parameters are a forward prediction.** The human CLp, Vdss and
+  half-life (Table 5) come from scaling the preclinical model to human
+  physiology; the paper reports no observed human PK (the Phase I study
+  NCT04531150 is cited but not analysed here).
+
+* **No interindividual variability and no residual error were reported.** All
+  etas are omitted and both residual-error terms are `fixed(0)`. Preclinical IV
+  parameters in Table 2 carry an SD, but no variance model for the PBPK output is
+  given, so none is invented.
+
+* **Mouse Table 5 value is a single representative.** Table 5 gives one mouse CLp
+  / Vdss; Table 2 reports two IV doses (5 and 10 mg/kg) whose NCA values bracket
+  the Table 5 value. The 5 mg/kg dose is simulated here.
+```

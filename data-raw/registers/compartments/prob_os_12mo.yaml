@@ -1,0 +1,11 @@
+names:
+- prob_os_12mo
+role: Probability (0..1) that a patient is alive at 12 months, evaluated from a proportional-hazards
+  model as `exp(-H0(12) * hr)`. The overall-survival sibling of `prob_pfs_12mo`.
+example_models: Sathe_2025b_sacituzumab_os.R
+notes: See `prob_pfs_12mo` for the landmark-only caveat. Every patient alive and progression-free
+  at 12 months is alive, so for one population the overall-survival probability is
+  at least the progression-free one; models fitted separately are not constrained
+  to keep that order across all covariate settings.
+gloss: canonical 12-month overall-survival landmark probability output
+section: MBMA placebo / drug arm output compartments

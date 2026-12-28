@@ -1,0 +1,18 @@
+names:
+- CONMED_CLODRONATE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal was pretreated with liposome-encapsulated clodronate (clodrosome)
+  to deplete phagocytic macrophages before the modelled dose, 0 = not pretreated.
+  Per-subject (per-group) covariate.
+reference_category: 0 (saline, intact macrophages).
+example_models: Liu_2014_ironOxideNanoparticle_mouse.R
+notes: 'Member of the auto-approved `CONMED_<INN>` family. The pretreatment is the
+  clodronate liposome, not free clodronate: free bisphosphonate is not taken up by
+  macrophages and does not deplete them, so do not reuse this column for systemic
+  clodronate therapy. Distinct from `CONMED_PHOSPHATIDYLCHOLINE`, the blank-liposome
+  blockade pretreatment, which saturates macrophage uptake without reducing macrophage
+  number.'
+gloss: canonical for clodronate-liposome macrophage-depletion pretreatment indicator
+section: Pregnancy / hormonal status

@@ -1,0 +1,15 @@
+names:
+- ln50_dig
+- ln50_phag
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ln50_dig: log-transformed neutrophil concentration giving half-maximal bacterial
+    digestion rate.
+  ln50_phag: log-transformed neutrophil concentration giving half-maximal bacterial
+    phagocytosis rate.
+example_models:
+- Thorsted_2023_neutrophil_invitro.R
+- vandeKreeke_2026_antibiotic_immune_bacteremia.R
+gloss: canonical parameters shared by the Thorsted 2023 and vandeKreeke 2026 models
+section: Parameters shared within one model lineage
