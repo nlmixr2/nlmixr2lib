@@ -1,0 +1,17 @@
+names:
+- STUDY_CUSI2016
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to the Cusi et al. 2016 randomised placebo-controlled
+  trial of long-term pioglitazone in patients with NASH and prediabetes or type 2
+  diabetes (Ann Intern Med 2016;165:305-315), either arm; 0 = untreated natural history
+  (observational paired-biopsy cohorts). Subject-level (time-fixed).
+reference_category: 0 (natural history).
+example_models: Meyer_2023_nafld_fibrosis.R
+notes: Auto-approved member of the `STUDY_<id>` family. The id names the publication
+  because the trial has no protocol number in the source. The paper gives each pioglitazone
+  trial its own alpha set and reports only the Cusi 2016 one; a model packaging the
+  Belfort 2006 or Aithal 2008 alphas would register its own `STUDY_<id>` member.
+gloss: canonical for the Cusi 2016 pioglitazone NASH trial indicator
+section: In-vitro signaling-network perturbation inputs
