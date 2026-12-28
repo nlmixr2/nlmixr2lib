@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Svensson 2022 one-compartment sequential-absorption SCM+ simulation model ([doi:10.1002/psp4.12838](https://doi.org/10.1002/psp4.12838)) -- hypothetical orally administered CYP2D6 substrate simulated in pooled Phase I and Phase III cohorts (registers the covariate `FORM_ORAL1CMT_FORM2`).
+- Add Przedborski 2022 venetoclax + tedizolid AML apoptosis and ISR QSP ([doi:10.1371/journal.pcbi.1010439](https://doi.org/10.1371/journal.pcbi.1010439)) -- in vitro MOLM-13 R2 venetoclax-resistant acute myeloid leukemia cells.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
