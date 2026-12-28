@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eaton 2022 dabigatran effect-compartment and turnover PK/PD models for activated clotting time and reaction time ([doi:10.1111/pan.14511](https://doi.org/10.1111/pan.14511)) -- preclinical New Zealand White rabbits.
+- Add Ho 2022 morphine ([doi:10.1002/jcph.2105](https://doi.org/10.1002/jcph.2105)) -- ex vivo human term placental cotyledon perfusion.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
