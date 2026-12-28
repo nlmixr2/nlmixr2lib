@@ -4090,6 +4090,10 @@ navbar:
         href: articles/Luu_2001_d4_siloxane.html
       - text: "D4 rat (Luu 2001)"
         href: articles/Luu_2001_d4_siloxane.html
+      - text: "DP47IgG rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
+      - text: "DP47TCB rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
       - text: "DPDFT rat (Li 2012)"
         href: articles/Li_2012_DPDFT.html
       - text: "DRL17822 (Goulooze 2020)"
@@ -5300,8 +5304,8 @@ navbar:
         href: articles/Goyal_2022_eCD4Ig_shiv_remission.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
-      - text: "EGF mouse (Sadeghipour 2020)"
-        href: articles/Sadeghipour_2020_fluorescence_guided_surgery.html
+      - text: "EGFRvIIITCB rat pbpk (VanDeVyver 2022)"
+        href: articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
       - text: "Ec (Hodges 2023)"
         href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Ec human pbpk (Law 2017)"
@@ -22672,6 +22676,7 @@ articles:
   - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
   - articles/VanDeVyver_2022_cibisatamab_ceacam5tcb
+  - articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk
   - articles/VanDenBerg_2025_rifampicin
   - articles/VanScoy_2021_gepotidacin
   - articles/VanWart_2004_garenoxacin

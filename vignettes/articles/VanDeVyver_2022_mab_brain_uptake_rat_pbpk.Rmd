@@ -1,0 +1,579 @@
+---
+title: "EGFRvIII-TCB, DP47-IgG, and DP47-TCB brain uptake in rats (Van De Vyver 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{EGFRvIII-TCB, DP47-IgG, and DP47-TCB brain uptake in rats (Van De Vyver 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-models, include = FALSE}
+ui_egfr <- rxode2::rxode(readModelDb("VanDeVyver_2022_EGFRvIIITCB_rat_pbpk"))
+ui_igg <- rxode2::rxode(readModelDb("VanDeVyver_2022_DP47IgG_rat_pbpk"))
+ui_tcb <- rxode2::rxode(readModelDb("VanDeVyver_2022_DP47TCB_rat_pbpk"))
+```
+
+# Model and source
+
+This paper developed a 13-ODE reduced brain physiologically-based pharmacokinetic
+(rPBPK) model in adult male Wistar rats and fitted it independently to three
+non-targeting monoclonal antibodies: EGFRvIII-TCB (RO7428731, 2+1 T-cell
+bispecific, MW 195 kDa), DP47-IgG (human IgG1 PG-LALA, MW 143 kDa), and
+DP47-TCB (2+1 T-cell bispecific, MW 195 kDa). The package registers one model
+file per compound:
+
+* `VanDeVyver_2022_EGFRvIIITCB_rat_pbpk`: `r ui_egfr$description`
+* `VanDeVyver_2022_DP47IgG_rat_pbpk`: `r ui_igg$description`
+* `VanDeVyver_2022_DP47TCB_rat_pbpk`: `r ui_tcb$description`
+* Citation: `r ui_egfr$reference`
+* Article: [Front Pharmacol 2022;13:958543](https://doi.org/10.3389/fphar.2022.958543)
+* Open-access full text: [PMC9465605](https://pmc.ncbi.nlm.nih.gov/articles/PMC9465605/)
+
+# Population
+
+A total of 25 healthy adult male Wistar rats (Crl:WI, body weight 272-336 g;
+Methods Section 2.3.1) were cannulated for serial sampling over 48 h in jugular
+vein serum, cisterna magna cerebrospinal fluid (CSF), and prefrontal-cortex
+interstitial fluid (ISF) via large-pore push-pull microdialysis (in vitro
+recovery 14% for EGFRvIII-TCB and 10% for DP47-IgG and DP47-TCB; Methods
+Section 2.2). None of the three antibodies cross-react with rat targets, so
+disposition is free of target-mediated drug disposition (TMDD).
+
+* **EGFRvIII-TCB** (`n = 15` rats; Methods Section 2.5.3): 15 mg/kg IV (tail
+  vein, 5 mL/kg), 3 mg/kg ICV, or 1 mg/kg ICV (right lateral ventricle, 3 uL/min
+  at 20 mg/mL; `n = 5` per group).
+* **DP47-IgG** (`n = 5` rats; Methods Section 2.5.3): 15 mg/kg IV.
+* **DP47-TCB** (`n = 5` rats; Methods Section 2.5.3): 15 mg/kg IV.
+
+Blood and CSF were sampled at -0.5, 0.5, 1, 3, 4.5, 6, 12, 24, and 48 h
+post-dose; ISF microdialysates were collected in 30-min intervals over 0-8 h
+and 4-h intervals over 8-48 h. The rat plasma volume (`0.0067 L`) was derived
+from Mandikian et al. (2018) assuming a mean body weight of 310 g and
+hematocrit of 0.45 (Methods Section 2.5.2).
+
+The same metadata is available programmatically from each model's `population`
+slot (e.g., `rxode2::rxode(readModelDb("VanDeVyver_2022_EGFRvIIITCB_rat_pbpk"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in the trailing comments inside `ini()`
+in each model file under `inst/modeldb/specificDrugs/`. The table below collects
+every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lkdeg` (EGFRvIII-TCB / DP47-IgG / DP47-TCB) | `log(82.4)` / `log(27.3)` / `log(7.76)` (1/h) | Table 3 (CV 57.5%, 152%, 410%); Stage 1 IV serum fit |
+| `logitsigma_bbb` (EGFRvIII-TCB / DP47-IgG / DP47-TCB) | logit of 0.9853 / 0.9919 / 0.9946 | Table 3 (CV 23.99%, 0.0657%, 0.0304%); logit-transformed |
+| `logitsigma_bcsfb` (EGFRvIII-TCB / DP47-IgG / DP47-TCB) | logit of 0.9767 / 0.9865 / 0.9855 | Table 3 (CV 29.11%, 0.2027%, 0.1013%); logit-transformed |
+| `logitsigma_csf_isf` (EGFRvIII-TCB) | logit of 0.9994 (estimated) | Table 3 (CV 7.044%); logit-transformed |
+| `logitsigma_csf_isf` (DP47-IgG / DP47-TCB) | logit of 0.9994 (fixed) | Methods Section 2.5.3 and Results Section 3.4 |
+| `v_plasma` | 0.0067 L | Table 1 (`Plasma`); Mandikian et al. (2018), 310 g rat, Hct 0.45 |
+| `v_tissue_v`, `v_tissue_e`, `v_tissue_i`, `v_lymph` | 0.0079, 0.0013, 0.0483, 0.0011 L | Table 1 (`TissueVasc`, `TissueEndo`, `TissueISF`, `Lymph`); Chang (2019) / Bloomingdale (2021) |
+| `v_brain_v`, `v_brain_i` | 5.02e-5, 4.1e-4 L | Table 1 (`BrainVasc`, `BrainISF`); Chang (2019) |
+| `v_lv`, `v_tfv`, `v_cm`, `v_sas` | 5e-5, 5e-5, 1.7e-5, 1.8e-4 L | Table 1 (`LV`, `TFV`, `CM`, `SAS`); Chang (2019) |
+| `qt`, `qb`, `lt`, `lb`, `qb_csf`, `qb_isf` | 2.88, 0.0653, 0.0058, 1.62e-4, 1.32e-4, 3.0e-5 L/h | Table 1 (`Qt`, `Qb`, `Lt`, `Lb`, `QBCSF`, `QBISF`); Chang (2019) / Bloomingdale (2021) |
+| `k_clupt`, `fr`, `fcrn_ss`, `kon_fcrn`, `koff_fcrn` | 0.55 1/h, 0.715, 49800 nM, 0.8 1/nM/h, 144 1/h | Table 1 (`kCLupT`, `FR`, `FcRnSS`, `kon,FcRn`, `Koff,FcRn`); units verified against Chang (2019) & Bloomingdale (2021) |
+| `sigma_tv`, `sigma_tl`, `sigma_bisf`, `sigma_csf` | 0.9212, 0.2, 0.2, 0.2 | Table 1 (`sigma_TV`, `sigma_TL`, `sigma_BISF`, `sigma_CSF`) |
+| `f_lv` | `v_lv / (v_lv + v_tfv)` = 0.5 | Chang (2019) Eq. 9 note; Methods Section 2.5.2 |
+| `clup_t` | `k_clupt * v_tissue_e` | Bloomingdale (2021) Eq. 6 |
+| Systemic / tissue ODEs (7 states) | `central`, `tissue_vasc`, `tissue_endo_u`, `tissue_endo_b`, `tissue_fcrn`, `tissue_isf`, `lymph` | Figure 3; Bloomingdale (2021) Fig. 2 Eqs. 1-5, 13-14 |
+| Brain / CSF ODEs (6 states) | `brain_vascular`, `brain_isf`, `brain_csf_lv`, `brain_csf_tfv`, `brain_csf_cm`, `brain_csf_sas` | Figure 3; Chang (2019) Eqs. 4, 7, 11-14 with brain endosomes removed and `1 - sigma_csf_isf` applied to CSF-ISF transfer |
+| `propSd`, `addSd_Ccsf`, `addSd_Cisf` | `fixed(0)` | Methods Section 2.5.3 names proportional (serum) and constant (CSF, ISF) error models without publishing numerical magnitudes |
+
+# Virtual cohort and simulation
+
+Because the paper performed naive-pooled estimation without inter-individual
+variability and did not publish numerical residual-error standard deviations,
+the rPBPK model is deterministic. Below we simulate a reference 310 g adult
+male Wistar rat (the reference weight used to derive `v_plasma = 0.0067 L` in
+Methods Section 2.5.2) across all five experimental arms:
+
+* EGFRvIII-TCB (MW = 195 kDa): 15 mg/kg IV (23.85 nmol), 3 mg/kg ICV
+  (4.77 nmol), 1 mg/kg ICV (1.59 nmol);
+* DP47-IgG (MW = 143 kDa): 15 mg/kg IV (32.52 nmol);
+* DP47-TCB (MW = 195 kDa): 15 mg/kg IV (23.85 nmol).
+
+Doses are converted from mg/kg to nmol via `dose_nmol = dose_mgkg * 0.310 / mw_kda * 1000`.
+IV doses enter `central` and ICV doses enter `brain_csf_lv`. Observation records
+carry `cmt = "central"` so rxode2 returns all three algebraic observables
+(`Cc`, `Ccsf`, `Cisf`) at every sampling time without compartment renumbering.
+
+```{r simulate}
+bw_ref_kg <- 0.310
+t_grid <- sort(unique(c(0, 0.05, 0.1, 0.25, seq(0.5, 48, by = 0.25))))
+
+make_arm_events <- function(id_val, dose_mgkg, mw_kda, cmt_dose, treatment) {
+  amt_nmol <- dose_mgkg * bw_ref_kg / mw_kda * 1000
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = amt_nmol,
+    evid = 1L,
+    cmt = cmt_dose,
+    dvid = NA_integer_,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_egfr <- dplyr::bind_rows(
+  make_arm_events(1L, 15, 195, "central", "EGFRvIII-TCB 15 mg/kg IV"),
+  make_arm_events(2L, 3, 195, "brain_csf_lv", "EGFRvIII-TCB 3 mg/kg ICV"),
+  make_arm_events(3L, 1, 195, "brain_csf_lv", "EGFRvIII-TCB 1 mg/kg ICV")
+)
+stopifnot(!anyDuplicated(unique(ev_egfr[, c("id", "time", "evid")])))
+
+ev_igg <- make_arm_events(4L, 15, 143, "central", "DP47-IgG 15 mg/kg IV")
+ev_tcb <- make_arm_events(5L, 15, 195, "central", "DP47-TCB 15 mg/kg IV")
+
+solve_arm <- function(mod, ev) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("treatment"),
+    method = "liblsoda",
+    atol = 1e-10,
+    rtol = 1e-8,
+    useLinCmt = FALSE
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- unique(ev$id)
+  }
+  out
+}
+
+sim_egfr <- solve_arm(ui_egfr, ev_egfr)
+sim_igg <- solve_arm(ui_igg, ev_igg)
+sim_tcb <- solve_arm(ui_tcb, ev_tcb)
+
+sim_all <- dplyr::bind_rows(sim_egfr, sim_igg, sim_tcb)
+
+# Structural integrity checks: non-negativity and exact FcRn mass conservation
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$Ccsf)),
+  all(is.finite(sim_all$Cisf)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(sim_all$Ccsf >= -1e-6 * max(sim_all$Ccsf)),
+  all(sim_all$Cisf >= -1e-6 * max(sim_all$Cisf))
+)
+
+fcrn_total <- sim_all$tissue_fcrn + sim_all$tissue_endo_b
+fcrn_expected <- 49800 * 0.0013
+stopifnot(max(abs(fcrn_total / fcrn_expected - 1)) < 1e-6)
+```
+
+# Replicate published figures
+
+## Figure 4: EGFRvIII-TCB PK in serum, CSF, and brain ISF after IV and ICV dosing
+
+```{r figure-4, fig.width = 9, fig.height = 7.5}
+fig4_df <- sim_egfr |>
+  dplyr::select(time, treatment, Serum = Cc, CSF = Ccsf, ISF = Cisf) |>
+  tidyr::pivot_longer(
+    cols = c("Serum", "CSF", "ISF"),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "EGFRvIII-TCB 15 mg/kg IV",
+        "EGFRvIII-TCB 3 mg/kg ICV",
+        "EGFRvIII-TCB 1 mg/kg ICV"
+      )
+    ),
+    compartment = factor(compartment, levels = c("Serum", "CSF", "ISF"))
+  ) |>
+  dplyr::filter(conc > 1e-3)
+
+ggplot(fig4_df, aes(x = time, y = conc, color = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(treatment ~ compartment, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48)) +
+  scale_color_manual(values = c(Serum = "#1f77b4", CSF = "#ff7f0e", ISF = "#2ca02c")) +
+  labs(
+    x = "Time (h)",
+    y = "EGFRvIII-TCB concentration (nM)",
+    title = "Figure 4 -- rPBPK predictions for EGFRvIII-TCB after IV and ICV dosing",
+    caption = "Replicates Figure 4A-I of Van De Vyver et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 5: Relative contribution of serum (BBB) and CSF pathways to brain ISF exposure
+
+Following Methods Section 2.5.4 (Eqs. 4-6), we integrate the serum-to-ISF flux
+`(1 - sigma_bbb) * QBISF * Cc` and the CSF-to-ISF flux
+`(1 - sigma_csf_isf) * QBISF * C_SAS` over 0-48 h for EGFRvIII-TCB after
+15 mg/kg IV and 3 mg/kg ICV dosing, and scale each pathway's share by the
+predicted ISF/serum exposure percentage `AUC_ISF / (AUC_Serum + AUC_ISF) * 100%`.
+
+```{r figure-5, fig.width = 6, fig.height = 4.5}
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+cumtrapz <- function(x, y) c(0, cumsum(diff(x) * (head(y, -1) + tail(y, -1)) / 2))
+
+sig_bbb_egfr <- 0.9853
+sig_csf_isf_egfr <- 0.9994
+qb_isf_val <- 3.0e-5
+v_sas_val <- 1.8e-4
+
+pathway_tbl <- sim_egfr |>
+  dplyr::filter(treatment %in% c("EGFRvIII-TCB 15 mg/kg IV", "EGFRvIII-TCB 3 mg/kg ICV")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    route = ifelse(grepl("IV$", dplyr::first(treatment)), "IV", "ICV"),
+    auc_serum = trapz(time, Cc),
+    auc_isf = trapz(time, Cisf),
+    isf_serum_pct = 100 * auc_isf / (auc_serum + auc_isf),
+    cum_ser = list(cumtrapz(time, (1 - sig_bbb_egfr) * qb_isf_val * Cc)),
+    cum_csf = list(cumtrapz(time, (1 - sig_csf_isf_egfr) * qb_isf_val * (brain_csf_sas / v_sas_val))),
+    auc_cum_ser = trapz(time, unlist(cum_ser)),
+    auc_cum_csf = trapz(time, unlist(cum_csf)),
+    frac_ser_auc = auc_cum_ser / (auc_cum_ser + auc_cum_csf),
+    frac_csf_auc = auc_cum_csf / (auc_cum_ser + auc_cum_csf),
+    frac_ser_end = tail(unlist(cum_ser), 1) / (tail(unlist(cum_ser), 1) + tail(unlist(cum_csf), 1)),
+    .groups = "drop"
+  )
+
+# Confirm IV BBB dominance (>99%) and modest ICV CSF contribution
+stopifnot(
+  pathway_tbl$frac_ser_auc[pathway_tbl$route == "IV"] > 0.99,
+  pathway_tbl$frac_ser_auc[pathway_tbl$route == "ICV"] > 0.65,
+  pathway_tbl$frac_ser_auc[pathway_tbl$route == "ICV"] < 0.85
+)
+
+fig5_df <- pathway_tbl |>
+  dplyr::transmute(
+    route = factor(route, levels = c("ICV", "IV")),
+    Serum = isf_serum_pct * frac_ser_auc,
+    CSF = isf_serum_pct * frac_csf_auc
+  ) |>
+  tidyr::pivot_longer(cols = c("CSF", "Serum"), names_to = "pathway", values_to = "exposure_pct") |>
+  dplyr::mutate(pathway = factor(pathway, levels = c("CSF", "Serum")))
+
+ggplot(fig5_df, aes(x = route, y = exposure_pct, fill = pathway)) +
+  geom_col(width = 0.5) +
+  scale_fill_manual(values = c(CSF = "#e66101", Serum = "#008080")) +
+  scale_y_continuous(limits = c(0, 2.2)) +
+  labs(
+    x = NULL,
+    y = "Exposure fraction (% of serum)",
+    fill = "Pathway contribution",
+    title = "Figure 5 -- Relative contribution of CSF and serum pathways to brain ISF",
+    caption = "Replicates Figure 5 of Van De Vyver et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: DP47-IgG and DP47-TCB PK after 15 mg/kg IV dosing
+
+```{r figure-6, fig.width = 9, fig.height = 5.5}
+fig6_df <- dplyr::bind_rows(sim_igg, sim_tcb) |>
+  dplyr::select(time, treatment, Serum = Cc, CSF = Ccsf, ISF = Cisf) |>
+  tidyr::pivot_longer(
+    cols = c("Serum", "CSF", "ISF"),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("DP47-IgG 15 mg/kg IV", "DP47-TCB 15 mg/kg IV")),
+    compartment = factor(compartment, levels = c("Serum", "CSF", "ISF"))
+  ) |>
+  dplyr::filter(conc > 1e-3)
+
+ggplot(fig6_df, aes(x = time, y = conc, color = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(treatment ~ compartment, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48)) +
+  scale_color_manual(values = c(Serum = "#1f77b4", CSF = "#ff7f0e", ISF = "#2ca02c")) +
+  labs(
+    x = "Time (h)",
+    y = "Antibody concentration (nM)",
+    title = "Figure 6 -- rPBPK predictions for DP47-IgG and DP47-TCB (15 mg/kg IV)",
+    caption = "Replicates Figure 6A-F of Van De Vyver et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+We compute 0-48 h non-compartmental exposures (`auclast`) for serum (`Cc`),
+cisterna magna CSF (`Ccsf`), and brain ISF (`Cisf`) across all five arms with
+PKNCA (linear trapezoidal integration matching Methods Section 2.5.1).
+
+```{r pknca}
+dose_all <- dplyr::bind_rows(ev_egfr, ev_igg, ev_tcb) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+run_pknca_output <- function(sim_df, col_name) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(.data[[col_name]])) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      Cc = pmax(.data[[col_name]], 0),
+      treatment = treatment
+    )
+  # Guarantee a time = 0 anchor row per (id, treatment)
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "nM",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_all,
+    amt ~ time | treatment + id,
+    doseu = "nmol"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 48,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(
+    PKNCA::PKNCAdata(
+      conc_obj,
+      dose_obj,
+      intervals = intervals,
+      options = list(auc.method = "linear")
+    )
+  )
+}
+
+nca_serum <- run_pknca_output(sim_all, "Cc")
+nca_csf <- run_pknca_output(sim_all, "Ccsf")
+nca_isf <- run_pknca_output(sim_all, "Cisf")
+```
+
+## Comparison against published NCA
+
+Below we compare the simulated 0-48 h AUC values from the packaged rPBPK models
+against the observed rat NCA means reported in Van De Vyver et al. (2022)
+Table 2 using `nlmixr2lib::ncaComparisonTable()`. Because the paper also
+reports exact rPBPK prediction errors (`PE% = (AUC_pred - AUC_obs) / AUC_obs * 100%`)
+for EGFRvIII-TCB in Supplementary Table S1, we pair both comparisons below.
+
+```{r nca_compare}
+ref_serum <- tibble::tribble(
+  ~treatment,                 ~auclast,
+  "EGFRvIII-TCB 15 mg/kg IV",  46618,
+  "EGFRvIII-TCB 3 mg/kg ICV",  10862,
+  "EGFRvIII-TCB 1 mg/kg ICV",   2794,
+  "DP47-IgG 15 mg/kg IV",      85906,
+  "DP47-TCB 15 mg/kg IV",      77149
+)
+
+ref_csf <- tibble::tribble(
+  ~treatment,                 ~auclast,
+  "EGFRvIII-TCB 15 mg/kg IV",    345,
+  "EGFRvIII-TCB 3 mg/kg ICV",  22495,
+  "EGFRvIII-TCB 1 mg/kg ICV",   5402,
+  "DP47-IgG 15 mg/kg IV",        674,
+  "DP47-TCB 15 mg/kg IV",        676
+)
+
+ref_isf <- tibble::tribble(
+  ~treatment,                 ~auclast,
+  "EGFRvIII-TCB 15 mg/kg IV",    555,
+  "EGFRvIII-TCB 3 mg/kg ICV",    150,
+  "EGFRvIII-TCB 1 mg/kg ICV",     64,
+  "DP47-IgG 15 mg/kg IV",        465,
+  "DP47-TCB 15 mg/kg IV",        251
+)
+
+cmp_serum <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_serum,
+  reference = ref_serum,
+  by = "treatment",
+  units = c(auclast = "nM*h"),
+  tolerance_pct = 20
+)
+
+cmp_csf <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_csf,
+  reference = ref_csf,
+  by = "treatment",
+  units = c(auclast = "nM*h"),
+  tolerance_pct = 20
+)
+
+cmp_isf <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_isf,
+  reference = ref_isf,
+  by = "treatment",
+  units = c(auclast = "nM*h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_serum,
+  caption = "Serum AUC0-48h: simulated rPBPK vs. observed rat NCA (Van De Vyver 2022 Table 2). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_csf,
+  caption = "CSF AUC0-48h: simulated rPBPK vs. observed rat NCA (Van De Vyver 2022 Table 2). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_isf,
+  caption = "Brain ISF AUC0-48h: simulated rPBPK vs. observed rat NCA (Van De Vyver 2022 Table 2). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Several rows in the observed-vs-simulated tables carry a `*` flag because the
+published rPBPK model itself exhibits those exact prediction errors against the
+observed rat data (for example, EGFRvIII-TCB IV CSF overprediction of +133.2%
+and ICV 1 mg/kg CSF overprediction of +84.5% in Supplementary Table S1, and
+underprediction of DP47-IgG / DP47-TCB early serum concentrations visible in
+Figure 6A and 6D). To verify model implementation fidelity directly against the
+authors' own rPBPK simulations, the table below compares our simulated PE% for
+EGFRvIII-TCB against the authors' published rPBPK PE% in Supplementary Table S1.
+
+```{r supp-s1-compare}
+extract_auc <- function(nca_obj, compartment_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::transmute(
+      treatment = treatment,
+      compartment = compartment_label,
+      sim_auc = PPORRES
+    )
+}
+
+sim_auc_egfr <- dplyr::bind_rows(
+  extract_auc(nca_serum, "Serum"),
+  extract_auc(nca_csf, "CSF"),
+  extract_auc(nca_isf, "ISF")
+) |>
+  dplyr::filter(grepl("^EGFRvIII-TCB", treatment))
+
+pub_s1 <- tibble::tribble(
+  ~treatment,                 ~compartment, ~obs_auc, ~pub_pe_pct,
+  "EGFRvIII-TCB 15 mg/kg IV",  "Serum",      46618,    -3.3,
+  "EGFRvIII-TCB 15 mg/kg IV",  "CSF",          345,   133.2,
+  "EGFRvIII-TCB 15 mg/kg IV",  "ISF",          555,    11.5,
+  "EGFRvIII-TCB 3 mg/kg ICV",  "Serum",      10862,   -19.2,
+  "EGFRvIII-TCB 3 mg/kg ICV",  "CSF",        22495,    32.9,
+  "EGFRvIII-TCB 3 mg/kg ICV",  "ISF",          150,    -4.4,
+  "EGFRvIII-TCB 1 mg/kg ICV",  "Serum",       2794,     4.8,
+  "EGFRvIII-TCB 1 mg/kg ICV",  "CSF",         5402,    84.5,
+  "EGFRvIII-TCB 1 mg/kg ICV",  "ISF",           64,   -25.5
+)
+
+s1_cmp <- pub_s1 |>
+  dplyr::left_join(sim_auc_egfr, by = c("treatment", "compartment")) |>
+  dplyr::mutate(
+    sim_pe_pct = round((sim_auc - obs_auc) / obs_auc * 100, 1),
+    sim_auc = round(sim_auc, 1),
+    pub_pred_auc = round(obs_auc * (1 + pub_pe_pct / 100), 1),
+    pred_ratio = round(sim_auc / pub_pred_auc, 3)
+  )
+
+# Confirm our rPBPK predictions match the authors' Supplementary Table S1
+# predicted AUCs within 12% across all 9 dosing-arm x compartment combinations.
+stopifnot(all(abs(s1_cmp$pred_ratio - 1) < 0.12))
+
+s1_cmp |>
+  dplyr::select(treatment, compartment, obs_auc, pub_pred_auc, sim_auc, pub_pe_pct, sim_pe_pct) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Compartment" = compartment,
+    "Observed AUC0-48h (nM*h)" = obs_auc,
+    "Published rPBPK AUC (nM*h)" = pub_pred_auc,
+    "Simulated AUC (nM*h)" = sim_auc,
+    "Published PE (%)" = pub_pe_pct,
+    "Simulated PE (%)" = sim_pe_pct
+  ) |>
+  knitr::kable(
+    caption = "EGFRvIII-TCB rPBPK prediction errors: simulated vs. Van De Vyver et al. (2022) Supplementary Table S1.",
+    align = c("l", "l", "r", "r", "r", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **ODE reconstruction from cited upstream models.** Van De Vyver et al. (2022)
+  present the 13-compartment reduced brain PBPK structure graphically in
+  Figure 3 and state in Methods Section 2.5.2-2.5.3 that the systemic and
+  peripheral tissue sub-model follows Bloomingdale et al. (2021) while the
+  four-compartment CSF cascade and brain ISF follow Chang et al. (2019) with
+  brain endosomal compartments removed and `(1 - sigma_CSF_ISF)` applied to
+  CSF-ISF convective exchange. The complete 13-ODE system was reconstructed
+  from Figure 3 together with Bloomingdale et al. (2021) Fig. 2 (Eqs. 1-5,
+  13-14) and Chang et al. (2019) Eqs. 4, 7, and 11-14 (including the ventricular
+  split fraction `f_lv = V_LV / (V_LV + V_TFV) = 0.5`). Simulated trajectories
+  reproduce Figures 4, 5, and 6 visually and match all nine published
+  Supplementary Table S1 predicted AUCs within 12%.
+- **Typographic units in Table 1.** Table 1 prints `FcRnSS = 49,800 nM/L` and
+  `kon,FcRn = 0.8 nM/h`. Cross-checking against the cited sources Chang et al.
+  (2019) and Bloomingdale et al. (2021) Table 1 (`FcRn = 4.98e-5 M = 49,800 nM`,
+  `konFcRn = 8.00e8 1/M/h = 0.8 1/nM/h`) confirms that the numerical values are
+  correct and the units are `nM` and `1/nM/h`, respectively.
+- **Residual error magnitudes.** Methods Section 2.5.3 states that a
+  proportional error model was used for serum (Stage 1) and a constant
+  (additive) error model for CSF and brain ISF (Stage 2), but numerical error
+  estimates are not reported in the article or supplement. The three error
+  parameters (`propSd`, `addSd_Ccsf`, `addSd_Cisf`) are therefore encoded as
+  `fixed(0)`.
+- **Naive-pooled deterministic fit.** No inter-individual variability (`eta`)
+  was estimated; all simulations represent typical-value rat predictions.
+- **Body weight and dose unit conversion.** All states hold molar amounts in
+  `nmol` so both IV (`central`) and ICV (`brain_csf_lv`) dosing use the same
+  molar dose unit without route-specific scaling factors. Vignette simulations
+  convert mg/kg doses to nmol using the paper's 310 g reference rat body weight
+  (Methods Section 2.5.2) and compound molecular weights (195 kDa for
+  EGFRvIII-TCB and DP47-TCB; 143 kDa for DP47-IgG). Small (~8-10%) differences
+  in EGFRvIII-TCB serum `PE%` relative to Supplementary Table S1 likely reflect
+  individual-group mean rat weights (range 272-336 g) or differences between
+  the arithmetic mean of individual AUCs (Table 2) and the AUC of the mean
+  profile used in Table S1.
+- **Pathway analysis (Figure 5).** Using the Section 2.5.4 AUC-of-cumulative-flux
+  formula, the simulated ICV total ISF/serum bar is 1.67% with 71.2% from serum
+  and 28.8% from CSF, closely matching the bar heights plotted in Figure 5
+  (~1.69% total, ~1.20% serum / ~0.49% CSF; the prose in Results Section 3.3
+  cites 77.6% serum / 22.4% CSF, whereas end-of-interval cumulative amounts give
+  81.1% / 18.9%).
+- **Errata check.** No erratum or corrigendum was identified in the Frontiers
+  in Pharmacology article record or PubMed/PMC metadata as of 2026-12-27.

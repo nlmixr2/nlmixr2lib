@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jadhav 2022 bempedoic acid and statin combination LDL-C dose-response models ([doi:10.1093/ehjcvp/pvab064](https://doi.org/10.1093/ehjcvp/pvab064)) -- adults with dyslipidemia, hypercholesterolemia, heterozygous familial hypercholesterolemia, or type 2 diabetes mellitus (plus healthy volunteers).
+- Add Van De Vyver 2022 EGFRvIII-TCB, DP47-IgG and DP47-TCB reduced brain PBPK models ([doi:10.3389/fphar.2022.958543](https://doi.org/10.3389/fphar.2022.958543)) -- adult male Wistar rats dosed intravenously and intracerebroventricularly with serial serum, cisterna magna CSF and prefrontal-cortex ISF microdialysis sampling.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
