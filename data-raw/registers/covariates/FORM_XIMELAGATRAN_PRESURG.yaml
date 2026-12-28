@@ -1,0 +1,18 @@
+names:
+- FORM_XIMELAGATRAN_PRESURG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the ximelagatran arm gave ximelagatran in combination with subcutaneous
+  melagatran STARTED BEFORE surgery; 0 = ximelagatran administered alone (the model
+  reference).
+reference_category: 0 (ximelagatran administered alone).
+example_models: Mandema_2011_anticoagulants_mbma.R
+notes: 'Study-arm-level regimen indicator, not a subject-level covariate, and inert
+  when `CONMED_XIMELAGATRAN_DOSE` is 0. Sibling of `FORM_FLV_BID_XR` and `FORM_LOV_BID_XR`
+  under the `FORM_<drug>_<regimen>` family pattern: like those, it encodes a regimen
+  that the source modelled as an ED50 RATIO on an existing drug rather than as a separate
+  dose column. Mandema 2011 justifies the split as "a statistically significant difference
+  in potency between these two treatments (P < 0.001)".'
+gloss: canonical for ximelagatran pre-surgery melagatran regimen indicator
+section: Formulation / assay / study

@@ -143,7 +143,7 @@ trace_tab <- tibble::tribble(
   "ziprasidone", "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source",
   "zoniporide",  "lvc",         "119.0 L",   "Table 1: Vss 1.70 L/kg; 1.70 * 70 kg",
   "zoniporide",  "lcl_renal",   "16.2 L/h",  "Table 1 'CLRenal (L/h)': 16.2",
-  "zoniporide",  "lcl_nonren",  "79.15 L/h", "Table 1: CLiv 95.35 [5.7] minus CLRenal 16.2",
+  "zoniporide",  "lcl_nonrenal",  "79.15 L/h", "Table 1: CLiv 95.35 [5.7] minus CLRenal 16.2",
   "zoniporide",  "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source"
 )
 knitr::kable(trace_tab, caption = "Source trace for every fixed parameter.")
@@ -212,7 +212,7 @@ stopifnot(
   isTRUE(all.equal(exp(uis[["Izat_2025_zoniporide"]]$theta[["lvc"]]), 119.0,
                    tolerance = 1e-5)),
   isTRUE(all.equal(exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_renal"]]) +
-                     exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_nonren"]]),
+                     exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_nonrenal"]]),
                    95.35, tolerance = 1e-4))
 )
 cat("All 7 model parameters reproduce Izat 2025 Table 1 arithmetic.\n")

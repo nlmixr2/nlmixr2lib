@@ -1,0 +1,23 @@
+names:
+- CONMED_NITROPRUSSIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = intravenous sodium nitroprusside (SNP) co-infused with the modelled
+  drug, 0 = placebo. Per-occasion (time-fixed within a visit) covariate.
+reference_category: 0 (placebo).
+source_aliases:
+- alias: SNP
+  note: '`SNP` -- Kamp 2020 Methods and Table 1 (i.v. sodium nitroprusside 0.5 ug/kg/min
+    on two of four visits).'
+  from: bullet
+example_models: Kamp_2020_ketamine.R
+notes: 'Member of the auto-approved `CONMED_<INN>` family; the drug token matches
+  the shipped `Barrett_2015_nitroprusside.R` spelling. Deliberately distinct from
+  the genetic `SNP_<GENE>_RS<rsid>` family: here `SNP` is the drug sodium nitroprusside,
+  not a single-nucleotide polymorphism, which is why the column is spelled out as
+  `CONMED_NITROPRUSSIDE`. A model of nitroprusside''s own pharmacokinetics or pharmacodynamics
+  (`Barrett_2015_nitroprusside.R`) carries it as the dosed drug rather than as this
+  indicator.'
+gloss: canonical for concomitant intravenous sodium nitroprusside indicator
+section: Pregnancy / hormonal status

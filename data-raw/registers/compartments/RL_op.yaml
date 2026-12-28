@@ -1,0 +1,8 @@
+names:
+- RL_op
+role: Fraction of the mu-opioid receptor pool bound by the opioid agonist (0..1);
+  follows the multi-ligand competitive binding ODE and is the CAR output piped into
+  the respiratory-physiology layer.
+example_models: Mann_2022_mu_receptor_binding.R
+gloss: canonical mu-opioid agonist receptor-occupancy fraction
+section: Mann 2022 respiratory / cerebrovascular physiology states

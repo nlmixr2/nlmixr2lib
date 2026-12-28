@@ -1,0 +1,74 @@
+names:
+- DOSE_HIGH
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is in the source paper's highest-dose cohort (numerical threshold
+  documented per model in `covariateData[[DOSE_HIGH]]$notes`); 0 = subject is in any
+  lower-dose cohort. Time-fixed per subject in escalating-cohort or parallel-dose
+  designs where each animal / subject remained on a single dose level for the full
+  study and the paper detected a step-function shift in a PK parameter (typically
+  apparent oral clearance or bioavailability) that was significant enough to warrant
+  a separate typical-value estimate for the highest cohort alone.
+reference_category: 0 (any dose cohort below the paper-defined highest-dose threshold).
+example_models:
+- Viberg_2012_AZD6088_rat.R
+- Maleki_2024_brepocitinib.R
+- Kastrissios_2006_apricoxib.R
+- Rohatagi_2008_apricoxib.R
+- Hughes_2022_brepocitinib.R
+- DiDeo_2025_tideglusib_healthy.R
+- DiDeo_2025_tideglusib_dm1.R
+- Koele_2025_btz043.R
+- Jin_2025_benralizumab.R
+- Abdelgawad_2025_rifampicin.R
+- Jonsson_2016_tanezumab.R
+- Francis_2019_rifapentine.R
+- Chan_2017_ipf_fvc_mbma.R
+- Yamamoto_2017_morphine_rat_pbpk.R
+- Marier_2021_teduglutide.R
+- Marier_2021_teduglutide_ppsv.R
+- Ahmed_2020_cyclophosphamide.R
+- Kim_2020_CKD_519.R
+- Rode_2018_turoctocogAlfaPegol_cyno.R
+- Valenzuela_2025_loperamide_QTcF_parent.R
+- Valenzuela_2025_loperamide_QTcF_M1.R
+- Purohit_2023_ritlecitinib.R
+- Liu_2023_bintrafuspAlfa_multistate_dose.R
+- Stemkens_2024_clofazimine.R
+- Fidler_2018_olopatadine.R
+- Dolder_2017_lysergide.R
+- Dolder_2017_lysergide_anydrugeffect.R
+- Dolder_2017_lysergide_gooddrugeffect.R
+- Dolder_2017_lysergide_baddrugeffect.R
+- Dolder_2017_lysergide_hr.R
+- Dolder_2017_lysergide_bodytemp.R
+- Dolder_2017_lysergide_dbp.R
+- Dolder_2017_lysergide_sbp.R
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+- Calderin_2026_sorfequiline.R
+- Nakamura_2026_migraine_mbma.R
+- Sun_2005_efalizumab.R
+- Kumar_2026_csx1004_squirrelmonkey.R
+- Saleh_2021_morphine_rat_pbpk.R
+- Zheng_2021_CSL112.R
+- Jariyapamornkoon_2023_fosfomycin_oral_dog.R
+notes: 'Abstract-form sibling of the numerically-explicit `DOSE_<N>MG` family (`DOSE_50MG`,
+  `DOSE_70MG`, `DOSE_130MG`, `DOSE_260MG`, `DOSE_400MG`) and of the drug-suffixed
+  `DOSE_HIGH_EFL` (Jansson 2008 eflornithine >= 3000 mg/kg indicator): `DOSE_HIGH`
+  names the abstract "in the highest cohort" role without fixing the mg-threshold
+  in the canonical name, and each model''s `covariateData[[DOSE_HIGH]]$notes` documents
+  the per-paper dose value that maps to `DOSE_HIGH = 1`. Distinct from the continuous
+  `COHDOSE` (mg/kg per-subject dose cohort) and `DOSE` (per-record administered dose
+  level, mg) canonicals, which are numeric rather than binary; use `DOSE_HIGH` when
+  the source paper reports a step-function switch in a PK parameter at the top of
+  the dose range (Viberg 2012 pattern: single distinct THETA for the highest cohort,
+  all other cohorts share the standard THETA), use `COHDOSE` when the source reports
+  a power-form or continuous covariate effect across all cohorts, and use `DOSE_HIGH_EFL`
+  (or a similar drug-suffixed sibling) when the numerical threshold is enshrined in
+  the canonical name. Scope: general since a second model registered under the same
+  abstract semantics (Fidler 2018, where the switch acts on a PD covariate effect
+  rather than a PK parameter); the numerical highest-dose value still differs per
+  paper and is recorded in each model''s notes.'
+gloss: canonical for highest-dose-cohort binary indicator
+section: Formulation / assay / study

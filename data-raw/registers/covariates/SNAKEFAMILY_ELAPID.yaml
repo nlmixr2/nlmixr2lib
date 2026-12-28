@@ -1,0 +1,24 @@
+names:
+- SNAKEFAMILY_ELAPID
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of the snake-family origin of the venom bolus delivered
+  by a single bite event. `1` = bite from a snake of the family Elapidae (front-fanged
+  elapids -- cobras, kraits, mambas, sea snakes, Australian terrestrial elapids such
+  as taipans / brown snakes / death adders); `0` = bite from a snake of the family
+  Viperidae (true vipers and pit vipers, including `Bothrops`, `Crotalus`, `Daboia
+  / Vipera russelli`, `Vipera aspis / berus / ammodytes`, `Bitis`, `Hypnale`, `Cerastes`).
+  The covariate is a per-bite-event property of the dose source (the snake), not a
+  property of the patient; in a dataset of envenomed patients each subject's row(s)
+  carry one value across the entire follow-up.
+reference_category: 0 (healthy opioid-naive).
+example_models:
+- Mann_2022_respiratory_physiology.R
+- Sanhajariya_2018_snake_venom.R
+notes: 'Scope: specific because the two parameter sets are tied to the Mann 2022 chronic-vs-naive
+  opioid pharmacology calibration. A future model that captures a graded tolerance
+  (e.g., a continuous "tolerance index") rather than a two-class binary should register
+  a separate continuous canonical.'
+gloss: canonical for snake-family categorical indicator of venom source
+section: Envenomation / venom source

@@ -1,0 +1,26 @@
+names:
+- DOSE_ESL_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily oral dose of the antiepileptic prodrug eslicarbazepine acetate
+  (ESL) in milligrams, supplied as a data column so a dose-level effect can be evaluated
+  inside `model` independently of the dose records. In the registering models the
+  value is specifically the STARTING daily dose during the first week of the titration
+  period, which is not the same thing as the randomised maintenance dose -- patients
+  randomised to 800 or 1,200 mg titrated up from 400 or 800 mg over two weeks.
+example_models:
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Gidal_2018_eslicarbazepine_headache.R
+- Gidal_2018_eslicarbazepine_somnolence.R
+notes: 'Reference: 0 mg/day (placebo). Values observed: 0, 400 and 800 mg/day as a
+  starting dose; the randomised maintenance doses in the same trials were 400, 800
+  and 1,200 mg/day. Member of the `DOSE_<drug>_<units>` family. The distinction between
+  starting and maintenance dose is load-bearing and must be restated in `covariateData[[DOSE_ESL_MGD]]$notes`
+  by any model reusing this column: the practical conclusion of the founding paper
+  is that starting at 400 rather than 800 mg improves the risk-benefit profile, which
+  is a statement about the titration schedule and not about the maintenance dose.
+  A model that needs the maintenance dose instead should say so explicitly rather
+  than reusing the column silently.'
+gloss: canonical for total daily eslicarbazepine acetate dose
+section: Drug exposure metrics

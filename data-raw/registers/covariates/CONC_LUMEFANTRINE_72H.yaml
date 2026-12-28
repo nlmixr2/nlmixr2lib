@@ -1,0 +1,31 @@
+names:
+- CONC_LUMEFANTRINE_72H
+type: continuous
+scope: specific
+units: ng/mL
+description: Individual capillary whole-blood concentration of lumefantrine at the
+  fixed 72 h (day 3) landmark after the first of the six twice-daily artemether-lumefantrine
+  doses, carried as a per-episode exposure metric. Sibling of [[CONC_LUMEFANTRINE_168H]]
+  in the `CONC_<ANALYTE>_<LANDMARK>` family form documented under [[CONC_SOTRO_168H]].
+  This landmark sits near the peak of the lumefantrine profile rather than on its
+  terminal decline, which is why it is roughly an order of magnitude larger than the
+  day 7 value and why the two are not interchangeable.
+example_models: Tchaparian_2016_lumefantrine_recurrence.R
+notes: 'Reference: enters on a continuous natural-log scale, referenced in the founding
+  model to the observed median of 2777 ng/mL carried as a `fixed()` parameter. Reference
+  values observed (Tchaparian 2016): measured median 2777 ng/mL (IQR 1672-4760, n
+  = 187). Nominal landmark counted from the first dose; Tchaparian 2016 Methods give
+  it as "day 3 (12 hours after the last dose)" and the last dose is at 60 h. The Supplement
+  reports the ACTUAL median recorded collection time as 2.86 days (IQR 2.80-2.93),
+  about 69 h. Same capillary-whole-blood matrix caveat as the day 7 sibling -- see
+  [[CONC_LUMEFANTRINE_168H]] Notes; do not substitute a plasma value. Unlike the day
+  7 sibling this landmark is NOT dichotomised in the founding source: the paper reports
+  it only per one-unit change in natural log concentration, and no threshold analysis
+  for it is published. The reason the column exists at all is the founding paper''s
+  headline comparison, that a one-log-unit rise in day 3 concentration cuts the 28-day
+  recurrence hazard by 49% against only 20% for day 7, which the authors advance as
+  a case for sampling at the earlier and logistically easier day. Ratified 2026-09-21
+  alongside the Tchaparian 2016 lumefantrine extraction.'
+gloss: canonical for the individual capillary whole-blood lumefantrine concentration
+  at the 72-hour (day 3) landmark from an upstream population PK fit
+section: Drug exposure metrics

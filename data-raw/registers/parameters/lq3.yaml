@@ -1,0 +1,12 @@
+names:
+- lq3
+type: log-transformed-pk
+role: Inter-compartmental clearance between central and third peripheral compartment
+  (volume / time) in 4-compartment models.
+example_models:
+- Schmitt_2018_vinflunine.R
+- Li_2017_brentuximab.R
+- Weatherley_2009_maraviroc_iv.R
+notes: Pairs with `peripheral3` and `lvp3`.
+gloss: canonical log-transformed third inter-compartmental clearance
+section: Log-transformed structural PK parameters

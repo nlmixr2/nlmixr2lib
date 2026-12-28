@@ -11,6 +11,14 @@ Ngo_2020_HL2351 <- function() {
   # `depot` share the "administration site" specimen because both sit at the
   # subcutaneous injection region; the specimen vocabulary has no finer term
   # for the absorption/lymphatic space.
+  paper_specific_parameters <- c(
+    "lc_il1r_t",
+    "lkdeg2",
+    "lkrec",
+    "lkss2",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
     abs_site = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
