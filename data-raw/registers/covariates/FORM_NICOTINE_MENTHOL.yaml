@@ -1,0 +1,40 @@
+names:
+- FORM_NICOTINE_MENTHOL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the nicotine product used on this record was its mentholated variant;
+  0 = the regular, non-mentholated variant. Per-dose-occasion indicator, and deliberately
+  orthogonal to the product-type indicators: mentholated heated-tobacco sticks, mentholated
+  cigarettes and mentholated gum all carry a 1 alongside whichever product indicator
+  applies.'
+reference_category: 0 (regular, non-mentholated variant).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the integer study column of the Choi 2016 NONMEM `$INPUT` (deposited
+    control stream PSP4-5-532-s008), where `STUDY = 1` is the SAD trial and `STUDY
+    = 2` the S&MAD trial; `STUDY_SMAD = as.integer(STUDY == 2)`.'
+  from: bullet
+example_models:
+- Choi_2016_gcc4401c.R
+- Marchand_2017_nicotine.R
+notes: Carries four distinct effects in the founding model, which is why it is a single
+  indicator rather than a residual-error stratum. (i) **Apparent central volume /
+  assay accuracy.** The control stream sets `S2 = V2/1000` and, for `STUDY.EQ.2`,
+  `S2 = (V2/1000)/THETA(10)` with `THETA(10) = 0.82` -- so predicted plasma concentrations
+  in the S&MAD study are 18% lower than in the SAD study for the same amount. The
+  paper attributes this to the two trials using different bioanalytical laboratories
+  (Choi 2016 Eqs. 7-8 and Table 2 footnote d, and `Delta`MOFV -21.037 for its inclusion).
+  Because the scaling divides the volume, it is encoded as `e_study_smad_vc` rather
+  than as a separate assay parameter. (ii) The sigmoidicity `gamma` of the coagulation-factor-X
+  PD model (1.07 SAD versus 0.60 S&MAD, Table 3a). (iii) The EC50 of both prothrombin-time
+  PD models (426 versus 1350 ng/mL for INR, Table 3d; 563 versus 1450 ng/mL for seconds,
+  Table 3e). (iv) The Emax of the aPTT PD model (16.9 versus 20.4 s, Table 3f). The
+  paper notes the PD differences "might be partially ascribed to study difference"
+  without identifying a mechanism. The companion rivaroxaban model `Choi_2016_rivaroxaban.R`
+  does not carry this covariate because that arm ran only in the S&MAD study. Do not
+  reuse this name for an unrelated trial's single-and-multiple-ascending-dose cohort
+  -- `SMAD` here is the Choi 2016 trial's own label, and a new paper needs its own
+  `STUDY_<id>` member.
+gloss: canonical for the mentholated nicotine-product variant indicator
+section: COPD FEV1 meta-analysis columns

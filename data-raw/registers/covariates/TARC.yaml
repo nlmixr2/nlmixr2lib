@@ -1,0 +1,25 @@
+names:
+- TARC
+type: continuous
+scope: general
+units: pg/mL
+description: Serum thymus and activation-regulated chemokine (TARC, gene symbol CCL17),
+  a type-2 inflammation biomarker that correlates with atopic dermatitis severity.
+  Usually the baseline (pre-first-dose) value.
+source_aliases:
+- alias: CCL17
+  note: '`CCL17` -- the systematic chemokine name.'
+  from: bullet
+example_models:
+- Briggs_2023_dupilumab_easi.R
+- Briggs_2023_dupilumab_iga.R
+notes: 'Reference: used with power scaling `(TARC / ref)^exponent` (equivalently a
+  coefficient on `log(TARC / ref)`). Reference value observed: 2033.6 pg/mL (Briggs
+  2023, median of the pooled children + adolescent + adult atopic-dermatitis dataset;
+  observed range of means 3511-6625 pg/mL by age group with a heavy right tail). Canonical
+  name follows the plain-name baseline convention of `EOS` / `FENO` / `SCORE_EASI`;
+  baseline-vs-time-varying status is documented in `covariateData[[TARC]]$notes`.
+  `Zhang_2025_dupilumab_fev1.R` lists the same name in `covariatesDataExcluded` (screened
+  on the asthma FEV1 Emax and not retained).'
+gloss: canonical for serum thymus and activation-regulated chemokine (TARC / CCL17)
+section: Inflammation markers

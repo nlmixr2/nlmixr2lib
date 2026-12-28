@@ -254,7 +254,7 @@ Jeong_2022_torsemide_pbpk <- function() {
     # ----------------------------------------------------------------
     fu <- fixed(0.05)
     label("Unbound fraction in plasma or serum Fr (unitless)") # Table S2 'Fr' = 0.05 (Literature; human serum albumin equilibrium dialysis)
-    krbc <- fixed(0.28)
+    kp_rbc <- fixed(0.28)
     label("Plasma-to-blood-cell partition ratio Pr (unitless)") # Table S2 'Pr' = 0.28 (Literature; measured in rat blood)
 
     # ----------------------------------------------------------------
@@ -396,7 +396,7 @@ Jeong_2022_torsemide_pbpk <- function() {
     fr <- 1 / (1 + (1 - fu) * (protein / 50.34) / fu)
     # Plasma-to-blood-cell ratio scaled by the healthy / cirrhosis
     # hematocrit ratio, Section 2.6.2.
-    pr <- krbc * 43 / hct
+    pr <- kp_rbc * 43 / hct
     fp <- fr * pr
 
     # Partition coefficients. Cirrhosis values are the Simcyp predictions

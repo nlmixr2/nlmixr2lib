@@ -58,6 +58,8 @@ Ankrom_2016_apixaban_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lki")
+
   population <- list(
     species = "rat (Sprague-Dawley, male)",
     n_subjects = 50L,

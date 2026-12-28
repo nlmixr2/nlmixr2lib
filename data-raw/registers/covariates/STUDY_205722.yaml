@@ -1,0 +1,16 @@
+names:
+- STUDY_205722
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of GSK Study 205722 (NCT03287310; randomised, placebo-controlled,
+  single ascending SC depemokimab doses of 2-300 mg in adults with mild-to-moderate
+  asthma in the UK and Germany), 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (in the founding model, the SWIFT-1/-2 Phase III studies within
+  the asthma participant population).
+example_models: Thorsted_2026_depemokimab.R
+notes: Member of the `STUDY_<id>` auto-approve family. The same study is the "FTiH"
+  data of `Zecchin_2026_depemokimab.R`, whose PK layer carries these Thorsted 2026
+  effects evaluated at the study population rather than as a column.
+gloss: canonical for the depemokimab first-time-in-human asthma Study 205722 indicator
+section: Formulation / assay / study

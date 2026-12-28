@@ -1,0 +1,43 @@
+names:
+- RENALIMP_ESRD
+type: binary
+scope: general
+units: (binary)
+description: 1 = end-stage renal disease (ESRD), 0 = any renal function above ESRD.
+  Fourth and most severe member of the `RENALIMP_*` binary renal-function family,
+  for source papers that carry ESRD as its own discrete covariate rather than letting
+  continuous `CRCL` extrapolate into the anuric range. The threshold that defines
+  ESRD is paper-specific and must be documented in per-model `covariateData[[RENALIMP_ESRD]]$notes`;
+  a common scheme (used by Xie 2025 and mirrored in FDA / EMA renal-impairment labeling
+  guidance) is CrCL < 15 mL/min.
+reference_category: 0 (any renal function above ESRD; typically paired with `RENALIMP_MILD`
+  / `RENALIMP_MOD` / `RENALIMP_SEV` so the set of indicators is mutually exclusive
+  and normal renal function is the shared reference).
+source_aliases:
+- alias: ESRD
+  note: '`ESRD` -- used in `Xie_2025_aztreonam_avibactam.R` (Table S3 row `ESRD on
+    CL_AVI`).'
+  from: bullet
+example_models:
+- Xie_2025_aztreonam_avibactam.R
+- Kong_2025_pitavastatin.R
+- Kong_2025_dabigatran.R
+- Kong_2025_midazolam.R
+- Eleveld_2025_remimazolam.R
+notes: Sister canonical to `RENALIMP_MILD`, `RENALIMP_MOD` and `RENALIMP_SEV`, completing
+  the four-level family; general scope for the same reason those carry it, namely
+  that the renal-impairment strata have a standard regulatory definition any future
+  model can reuse. **Two traps worth documenting per model.** First, an ESRD indicator
+  commonly *replaces* rather than multiplies the continuous `CRCL` relationship --
+  Das 2024 prints its avibactam power arm as applying when "nCrCL < 80 mL/min **and
+  not ESRD**", and multiplying the two in Xie 2025 would give a physiologically impossible
+  ~0.7% of reference clearance instead of 7.7%. Second, papers routinely define the
+  ESRD stratum on **raw** CrCL (mL/min) while the model's continuous renal covariate
+  is the **BSA-normalized** `CRCL` (mL/min/1.73 m^2), so the column is generally *not*
+  derivable from `CRCL` by a threshold; supply it from the raw value. Distinct from
+  `RRT_HEMODIAL_STATUS` / `RRT_HEMODIAL_ACTIVE`, which record dialysis treatment rather
+  than the underlying renal-function stratum -- a model may carry both, and Xie 2025
+  makes them mutually exclusive because dialysis patients take a separate absolute
+  clearance.
+gloss: canonical for end-stage renal disease indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -202,7 +202,7 @@ they confirm that Table 2 has been read correctly.
 ```{r sourceTrace, echo = FALSE}
 data.frame(
   Item = c(
-    "lka", "ltlag", "lvc", "lk12", "lk21", "lcl_nonren", "lcl_renal",
+    "lka", "ltlag", "lvc", "lk12", "lk21", "lcl_nonrenal", "lcl_renal",
     "lfdepot", "propSd",
     "d/dt(depot)", "d/dt(central)", "d/dt(peripheral1)",
     "f(depot)", "alag(depot)", "Cc"
