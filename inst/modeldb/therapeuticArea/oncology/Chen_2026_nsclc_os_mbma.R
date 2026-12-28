@@ -83,7 +83,6 @@ Chen_2026_nsclc_os_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the enrolled cohort with an ECOG performance status of 1 at baseline.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no ECOG-1 patients). The model's reference arm is PS_ECOG_1_PCT = PS_ECOG_2_PCT = PS_ECOG_3_PCT = 0, i.e. an all-ECOG-0 arm.",
       source_name = "PS1 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.1' (Chen 2026 Tables S5 and S6); 'ECOG PS 1 (%)' (Chen 2026 Table 2)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100), not a fraction -- the model divides by 100 internally, matching ECOGEFF = COVECOG1*PS1/100 in the source control stream.",
@@ -93,14 +92,14 @@ Chen_2026_nsclc_os_mbma <- function() {
         "PS_ECOG_0_PCT, PS_ECOG_1_PCT, PS_ECOG_2_PCT and PS_ECOG_3_PCT sum to 100 within an arm, so supplying all four is redundant; the model consumes only PS 1, 2 and 3 and treats ECOG 0 as the reference level.",
         "Distinct from the per-subject binaries ECOG_GE1 / ECOG_GE2, which are individual-level indicators. Family member of PS_ECOG_0_PCT (founding example Franzese 2026).",
         "Chen 2026 Methods 2.2 notes that 30 of the ECOG PS percentages in the database were IMPUTED -- first by mapping Karnofsky Performance Scores where available, otherwise by splitting composite ECOG categories with a logistic regression calibrated on studies with similar entry criteria.",
-        sep = " "
+        sep = " ",
+        "Reference: 0% (no ECOG-1 patients). The model's reference arm is PS_ECOG_1_PCT = PS_ECOG_2_PCT = PS_ECOG_3_PCT = 0, i.e. an all-ECOG-0 arm."
       )
     ),
     PS_ECOG_2_PCT = list(
       description = "Study-arm-level percentage (0-100) of the enrolled cohort with an ECOG performance status of 2 at baseline.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no ECOG-2 patients); ECOG 0 is the model's reference performance-status level.",
       source_name = "PS2 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.2' (Chen 2026 Tables S5 and S6)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100).",
@@ -109,20 +108,21 @@ Chen_2026_nsclc_os_mbma <- function() {
         "Pooled across ECOG 2 and 3, the median across the 41 analysis arms is 28.8% (range 0.0-100.0; Chen 2026 Table 2).",
         "The pooled ECOG-2/3 percentage is the single most load-bearing covariate in the paper: the IPSOS control arm is 87.4% ECOG 2 or 3 (76.8% + 10.6%), against a database median of 28.8%, which is why adjusting for performance status moves the IPSOS-versus-historical hazard ratio from 0.812 (Model 007a, unadjusted) to 0.531 (Model 010, adjusted).",
         "See PS_ECOG_1_PCT for the imputation caveat, which applies equally here.",
-        sep = " "
+        sep = " ",
+        "Reference: 0% (no ECOG-2 patients); ECOG 0 is the model's reference performance-status level."
       )
     ),
     PS_ECOG_3_PCT = list(
       description = "Study-arm-level percentage (0-100) of the enrolled cohort with an ECOG performance status of 3 at baseline.",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no ECOG-3 patients); ECOG 0 is the model's reference performance-status level.",
       source_name = "PS3 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.3' (Chen 2026 Tables S5 and S6)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100).",
         "Shares the coefficient e_ecog23 with PS_ECOG_2_PCT -- see the PS_ECOG_2_PCT notes for why the two are pooled and why they are nevertheless carried as separate columns.",
         "ECOG 3 is rare in this database: it is non-zero in only four of the 41 arms (Chen 2026 Table S6), the largest being the IPSOS trial arms (10.6% in the control arm).",
-        sep = " "
+        sep = " ",
+        "Reference: 0% (no ECOG-3 patients); ECOG 0 is the model's reference performance-status level."
       )
     ),
     TRT_IPSOS_CONTROL = list(

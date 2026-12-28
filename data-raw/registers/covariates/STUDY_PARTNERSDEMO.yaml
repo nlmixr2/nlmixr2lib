@@ -1,0 +1,27 @@
+names:
+- STUDY_PARTNERSDEMO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Partners Demonstration Project, the open-label TDF/FTC
+  pre-exposure prophylaxis study in HIV-serodiscordant couples in Kenya and Uganda
+  (sparse plasma sampling, MEMS-recorded dosing, women who became pregnant while on
+  PrEP); 0 = record from the other study of the pooled analysis.
+reference_category: 0 (in Scott 2023, the Coleman et al. intensive steady-state study
+  of 12 non-pregnant women under directly observed therapy).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` with 1 = Coleman et al., 2 = Partners Demonstration Project (Scott
+    2023 Methods residual-error equation) -- derive `STUDY_PARTNERSDEMO = STUDY -
+    1`.'
+  from: bullet
+example_models:
+- Scott_2023_tenofovir.R
+- Scott_2023_emtricitabine.R
+notes: Well-formed member of the `STUDY_<id>` family. The large Partners proportional
+  error (71.2% for tenofovir, 85.4% for emtricitabine) reflects sparse sampling and
+  unobserved, MEMS-inferred dosing, not an assay difference -- both studies used the
+  same LC-MS/MS laboratory.
+gloss: canonical for the Partners Demonstration Project (TDF/FTC PrEP, Kenya and Uganda)
+  indicator
+section: Formulation / assay / study

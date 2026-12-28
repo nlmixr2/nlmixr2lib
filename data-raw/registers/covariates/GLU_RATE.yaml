@@ -1,0 +1,27 @@
+names:
+- GLU_RATE
+type: continuous
+scope: specific
+units: mg/dL/min
+description: Rate of change of plasma glucose concentration, dG/dt, supplied as a
+  time-varying *regressor* (forcing function) to an oral C-peptide or insulin-secretion
+  minimal model, where the positive part of dG/dt drives dynamic (first-phase) secretion.
+  It is a derivative of the measured glucose profile, NOT a glucose infusion rate
+  (an exogenous IV glucose delivery rate is a dose, not this column).
+source_aliases:
+- alias: DERG
+  note: '`DERG` (and the code''s interpolated `LDER`) -- Liu 2026 Source Data C-peptide
+    model dataset and Supplementary Appendix B.6 control stream. In that dataset DERG
+    is 0 at time 0, the central difference of the glucose samples at interior times
+    and the backward difference at the last (240-min) sample.'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: 'Reference: time-varying regressor. Supplied as data because the source supplied
+  it as data; a model that differentiates an interpolated `GLU` internally does not
+  need this column. Distinct from `GLU` (the glucose level itself) and from any glucose
+  infusion-rate dose.'
+gloss: canonical for rate of change of plasma glucose (dG/dt) regressor
+section: Drug exposure metrics

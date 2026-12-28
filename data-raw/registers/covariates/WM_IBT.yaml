@@ -1,0 +1,28 @@
+names:
+- WM_IBT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the subject is enrolled in a study arm with weight
+  management and intensive behavioural treatment (e.g., the STEP-trial-family lifestyle-intervention
+  protocols described in Wadden 2021 / Garvey 2022 / Rubino 2022). Used in QSP body-composition
+  models to gate a body-weight-dependent activity effect on the exercise component
+  of physical activity energy expenditure. Subjects in arms without an explicit weight-management
+  + IBT protocol carry WM_IBT = 0.
+reference_category: 0 (no weight management + intensive behavioural treatment).
+source_aliases:
+- alias: IFLAG
+  note: '`IFLAG` -- used in `Bosch_2024_glp1ra_bodyweight.R` (Bosch 2024 supplement
+    S10 IFLAG > 0 gates the activity effect).'
+  from: bullet
+example_models: Bosch_2024_glp1ra_bodyweight.R
+notes: Specific scope because the canonical name is tied to body-composition QSP modelling
+  where the activity effect is empirically estimated for IBT-instrumented arms. Future
+  extractions of similar lifestyle-intervention-aware body-composition or weight-loss-trajectory
+  models may reuse this canonical; mark the per-paper IBT-intensity definition in
+  `covariateData[[WM_IBT]]$notes` so users can distinguish "weekly clinic counselling
+  + diary review" intensity (STEP 3) from "minimal-counselling -500 kcal/d" intensity
+  (STEP 5 / STEP 8).
+gloss: canonical for weight-management + intensive-behavioural-treatment intervention
+  indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

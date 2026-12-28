@@ -79,8 +79,7 @@ Hartinger_2023_vancomycin <- function() {
       description = "Residual diuresis, total 24-hour urine volume",
       units = "mL/24h",
       type = "continuous",
-      reference_category = "n/a -- used as the binary preserved-diuresis gate (URINE_VOL_24H > 500)",
-      notes = "Hartinger 2023 Methods 'Covariate analysis' defines the categorical covariate as 'Preserved diuresis (yes = over 500 mL urine daily or no = less than 500 mL urine daily)'; Table 2 calls the resulting indicator RESDIU>500. Cohort: 31/41 (75.6%) with preserved diuresis > 500 mL/day, 10/41 (24.4%) oliguric < 500 mL/day; median residual diuresis 1000 mL/day (IQR 350-1450) per Table 1. The indicator is the EXPONENT on the whole bracket ((1 + theta_RESDIU) * (CRCL/6.76)), so it simultaneously switches on the 2.26-fold clearance increase and the eGFR ratio. The 500 mL/24h threshold is the preserved-diuresis cutoff already named in this register entry's reference-category note; Huppe 2023 uses the same column at the 100 mL/24h anuria cutoff instead.",
+      notes = "Hartinger 2023 Methods 'Covariate analysis' defines the categorical covariate as 'Preserved diuresis (yes = over 500 mL urine daily or no = less than 500 mL urine daily)'; Table 2 calls the resulting indicator RESDIU>500. Cohort: 31/41 (75.6%) with preserved diuresis > 500 mL/day, 10/41 (24.4%) oliguric < 500 mL/day; median residual diuresis 1000 mL/day (IQR 350-1450) per Table 1. The indicator is the EXPONENT on the whole bracket ((1 + theta_RESDIU) * (CRCL/6.76)), so it simultaneously switches on the 2.26-fold clearance increase and the eGFR ratio. The 500 mL/24h threshold is the preserved-diuresis cutoff already named in this register entry's reference-category note; Huppe 2023 uses the same column at the 100 mL/24h anuria cutoff instead. Reference: n/a -- used as the binary preserved-diuresis gate (URINE_VOL_24H > 500).",
       source_name = "RESDIU"
     ),
     RRT_PERIT_DIAL_FILL_VOLUME = list(

@@ -1,0 +1,50 @@
+names:
+- treg_ctla4_50
+- treg_ctla4_tot
+- treg_max
+- ve_t
+- vol_a_e
+- vol_a_s
+- vol_cell
+- vol_mcell
+- vol_syn_m_c
+- vol_syn_t_apc
+- vol_syn_t_c1
+- vol_tcell
+- vol_tcesyn_t0_c1
+- vol_tcesyn_t1_c1
+- vol_v_e
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  treg_ctla4_50: CTLA-4 occupancy for half-maximal regulatory T-cell inactivation
+    by macrophages.
+  treg_ctla4_tot: total number of CTLA-4 molecules per regulatory T cell.
+  treg_max: maximal FoxP3-positive regulatory T-cell density in the tumour.
+  ve_t: void fraction of a tumour.
+  vol_a_e: APC endosomal compartment surface area.
+  vol_a_s: APC plasma-membrane surface area.
+  vol_cell: average volume of a cancer cell.
+  vol_mcell: volume of a single macrophage cell.
+  vol_syn_m_c: capacity of the macrophage-cancer-cell synapse compartment.
+  vol_syn_t_apc: T-cell and APC immunological synapse surface area.
+  vol_syn_t_c1: T-cell and cancer-cell immunological synapse surface area.
+  vol_tcell: average volume of a single T cell.
+  vol_tcesyn_t0_c1: TCE synapse area between regulatory T cell and cancer cell.
+  vol_tcesyn_t1_c1: TCE synapse area between effector T cell and cancer cell.
+  vol_v_e: APC endosomal compartment volume.
+example_models:
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 13 of 13
+section: Parameters shared within one model lineage

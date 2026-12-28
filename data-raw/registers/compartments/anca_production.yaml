@@ -1,0 +1,29 @@
+names:
+- anca_production
+- anca_blood
+role: The two states of the Bensalem 2020 / RAVE antineutrophil-cytoplasmic-antibody
+  (ANCA) model. `anca_production` is the deep (latent) ANCA production pool; `anca_blood`
+  is the circulating, measured serum ANCA titre, both in U/mL. ANCA moves `anca_production
+  -> anca_blood` by a first-order transit (`ktr = kprod = krem = 1/MTT`) and the circulating
+  pool exerts a power-law negative feedback on production. B-cell-depleting therapy
+  inhibits production in the deep compartment; `anca_blood` is the observed PD endpoint
+  (serological remission cutoff 20 U/mL).
+source_aliases:
+- alias: ANCAprod
+  note: '`ANCAprod`, `ANCA in the deep (production) compartment` -- Pasquiers 2025
+    Fig. 1 and Supplement S2 (`anca_production`).'
+  from: bullet
+- alias: ANCAblood
+  note: '`ANCAblood`, `ANCA in the blood (circulating) compartment` -- Pasquiers 2025
+    (`anca_blood`).'
+  from: bullet
+example_models: Pasquiers_2025_rituximab.R
+notes: '`_blood` is an established location suffix in this register (`a_blood`, `ret_imm_blood`,
+  `ret_mat_blood`), marking the circulating/observed pool. `_prod` is not an established
+  suffix, so the production pool is spelled out as `anca_production` (maintainers''
+  ruling). The pair is distinct from the single-state `antipla2r` autoantibody decline:
+  this is a two-compartment turnover with feedback, not an empirical mono-exponential.
+  The bare analyte stem `anca` is left for a future single-pool ANCA model; the two-state
+  model marks its compartments by role.'
+gloss: canonical two-compartment ANCA production-and-circulation PD states
+section: Lab values and endogenous biomarker compartments

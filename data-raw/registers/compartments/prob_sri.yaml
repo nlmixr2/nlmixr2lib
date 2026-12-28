@@ -1,0 +1,17 @@
+names:
+- prob_sri
+role: Probability (0..1) that a patient with systemic lupus erythematosus is an SLE
+  Responder Index (SRI-4) responder at a single landmark assessment (Week 52 in the
+  founding model). SRI response is the composite of a >= 4-point SELENA-SLEDAI reduction,
+  no new BILAG A or more than one new BILAG B organ score, and no worsening (< 0.3-point
+  increase) in the physician's global assessment.
+example_models:
+- Wu_2025_belimumab_sri.R
+- Chia_2022_anifrolumab_sri4.R
+- Chia_2022_anifrolumab_sri4_ifngshigh.R
+notes: A probability, not a measured score; carries a placeholder additive residual
+  because the source likelihood is Bernoulli. Distinct from the disease-activity score
+  `SCORE_SLEDAI` (a covariate) and from other SLE response composites (`prob_bicla`,
+  LLDAS), which take their own `prob_<endpoint>` names.
+gloss: canonical landmark SLE Responder Index response probability output
+section: MBMA placebo / drug arm output compartments

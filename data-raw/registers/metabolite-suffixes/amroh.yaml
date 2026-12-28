@@ -1,0 +1,21 @@
+names:
+- amroh
+role: Amrubicinol, the active C-13 alcohol metabolite of the anthracycline amrubicin
+  (formed by carbonyl reductase). Used in parent + metabolite popPK/PD models of amrubicin
+  (`central_amroh`, `lcl_amroh`, `lvc_amroh`, `Cc_amroh`, `propSd_amroh`).
+source_aliases:
+- alias: AMROH
+  note: '`AMROH` (Makino 2019 / 2026), `m` subscript (`CLm`, `Vm`).'
+  from: header
+- alias: m
+  note: '`AMROH` (Makino 2019 / 2026), `m` subscript (`CLm`, `Vm`).'
+  from: header
+- alias: CLm
+  note: '`AMROH` (Makino 2019 / 2026), `m` subscript (`CLm`, `Vm`).'
+  from: header
+- alias: Vm
+  note: '`AMROH` (Makino 2019 / 2026), `m` subscript (`CLm`, `Vm`).'
+  from: header
+example_models: Makino_2026_amrubicin.R
+gloss: canonical amrubicinol suffix
+section: Metabolite / sibling-drug / payload suffixes

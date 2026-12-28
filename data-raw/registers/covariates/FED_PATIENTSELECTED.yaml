@@ -1,0 +1,38 @@
+names:
+- FED_PATIENTSELECTED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral dose was taken with a meal the participant chose themselves
+  under protocol dietary instruction (rather than a protocol-supplied standardised
+  test meal); 0 = any other prandial state. Completes the `FED_*` meal-type family
+  for the outpatient / real-world stratum that later-phase trials use, where the protocol
+  prescribes a *dietary pattern* -- typically a therapeutic-lifestyle-change or equivalent
+  low-fat diet -- but does not standardise the individual meal. The distinguishing
+  feature is that the fat and calorie content is only nominally controlled, so the
+  stratum's bioavailability effect is an average over whatever participants actually
+  ate and is not interchangeable with a standardised low-fat-meal effect.
+reference_category: 0 (not a patient-selected meal). As with `FED_HIGHFAT` and `FED_LOWFAT`,
+  the indicators are mutually exclusive per dose record and all are 0 under fasting,
+  so the fasted state is the model's prandial reference and is derived inside `model()`
+  as the complement rather than carried as a fourth column. Document the protocol's
+  dietary instruction verbatim in `covariateData[[FED_PATIENTSELECTED]]$notes`, since
+  what participants were told to eat is protocol-defined.
+source_aliases:
+- alias: I_PB
+  note: '`I_PB` -- Krishna 2011 Eq. 5 indicator variable ("patient-selected meal");
+    same orientation as the canonical.'
+  from: bullet
+example_models: Krishna_2011_anacetrapib.R
+notes: 'Distinct from `FED` (generic fed-vs-fasted), `FED_LOWFAT` (a protocol-supplied
+  standardised low-fat test meal) and `FED_HIGHFAT` (a protocol-supplied standardised
+  high-fat test meal). The register''s `FED_LOWFAT` notes anticipate this family growing
+  and flag that no `FED_MODERATE` sibling has been ratified; `FED_PATIENTSELECTED`
+  is orthogonal to a fat-content axis, because it names *who chose the meal*, not
+  how much fat it contained. That is why it is specific rather than general scope:
+  the effect size is a property of one trial''s dietary-counselling protocol and its
+  participants'' adherence, not of a reproducible meal definition. A paper that both
+  prescribes a diet AND standardises the meal should use the fat-content indicator,
+  not this one.'
+gloss: canonical for patient-selected-meal-at-dosing indicator
+section: Formulation / assay / study

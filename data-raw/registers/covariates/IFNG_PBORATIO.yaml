@@ -1,0 +1,26 @@
+names:
+- IFNG_PBORATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Study-arm-level ratio of the vaccine arm''s interferon-gamma (IFN-gamma)
+  response to the concurrent placebo arm''s response, on the original (untransformed)
+  scale, measured at the post-vaccination timepoint the source nominates. A cell-mediated-immunity
+  (CMI) readout, typically an ELISpot or intracellular-cytokine-staining summary rather
+  than a serum concentration. Unit-free by construction. Not an individual-level measurement.
+  Units: fold.'
+example_models: Kashihara_2026_rsvVaccine_snaCmi_mbma.R
+notes: 'Reference: continuous. `1` is the null (equal response in the vaccine and
+  placebo arms, which zeroes any natural-log-transformed term); must be strictly positive.
+  **Not an alias of `IFNG`**, which is an absolute total serum interferon-gamma concentration
+  in pg/mL used for target-mediated-disposition scaling in anti-IFN-gamma antibody
+  models. The two differ in every respect that matters to a user: unit-free ratio
+  vs pg/mL, arm-level vs per-subject, control-referenced vs absolute, and functional
+  T-cell readout vs circulating cytokine burden. A model must not silently substitute
+  one for the other. In the founding paper only four of seven trials had an observed
+  value (VANIR 3.5, D4420C00005 9.0, CYPRESS 12.8, RENOIR 20.6) and the rest were
+  multiply imputed, so the calibrated span is roughly 3.5-20.6. The companion CD4+
+  T-cell CMI marker was collected in the same trials but excluded from the analysis
+  for sparsity (two trials), so no `CD4_RATIO` sibling is registered yet.'
+gloss: canonical for placebo-corrected vaccine-induced interferon-gamma response
+section: Vaccine immunogenicity (placebo-corrected `_RATIO` family)
