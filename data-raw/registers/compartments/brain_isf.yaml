@@ -1,0 +1,11 @@
+names:
+- brain_isf
+role: Antibody amount in the brain parenchymal interstitial fluid (volume `v_brain_i`);
+  fed by BBB ECF convection and BBB FcRn recycling, exchanges with `csf` at the brain-ECF
+  flow, and is the site of neuronal-TfR binding. The whole-brain homogenate observation
+  `Cbrain` is computed from this plus the BBB/BCSFB endosomal pools.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK brain parenchymal interstitial fluid
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

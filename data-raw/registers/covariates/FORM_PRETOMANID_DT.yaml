@@ -1,0 +1,25 @@
+names:
+- FORM_PRETOMANID_DT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pretomanid given as the pediatric dispersible tablet (10 mg or 50
+  mg strengths, dispersed in water before administration); 0 = pretomanid given as
+  the marketed adult 200 mg tablet.
+reference_category: 1 (dispersible tablet) is the typical-value reference for KA in
+  the founding model; the 0 level carries the multiplicative marketed-formulation
+  effect.
+source_aliases:
+- alias: DTF
+  note: '`DTF` -- Zou 2022 ESM Section C `$INPUT` column (0/1), with `MF = 1 - DTF`
+    formed in `$PK`.'
+  from: bullet
+example_models: Zou_2022_pretomanid.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` family and mirrors `FORM_DELAMANID_DT`
+  and `FORM_DTG_DT`. The polarity matches the source column (1 = dispersible tablet)
+  even though the paper's reference level for KA is the dispersible tablet; the model
+  converts to the marketed-formulation indicator internally. In the founding study
+  the 200 mg dispersible-tablet dose was given as 4 x 50 mg tablets, all with a high-fat
+  meal.
+gloss: canonical for the pretomanid pediatric dispersible-tablet formulation indicator
+section: Formulation / assay / study

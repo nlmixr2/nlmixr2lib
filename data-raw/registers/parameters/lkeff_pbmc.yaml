@@ -1,0 +1,21 @@
+names:
+- lkeff_pbmc
+- keff_pbmc
+type: paper-named-param
+role: First-order rate constant (1 / time) for loss of drug or active metabolite from
+  the intracellular PBMC pool (`pbmc_<analyte>`), lumping efflux back to plasma, intracellular
+  dephosphorylation or catabolism, and cell turnover into a single rate. Enters as
+  the `- keff_pbmc * pbmc_<analyte>` term of the PBMC ODE. A pool has only one loss
+  term, so this name stays bare even when the pool has two named influxes.
+example_models:
+- Yu_2026_tenofovir.R
+- Yu_2026_emtricitabine.R
+- Tang_2026_zidovudine.R
+notes: 'The PBMC parallel of `lkeff_rbc`, and lumped in the same sense: `log(2) /
+  keff_pbmc` is an intracellular residence half-life rather than a pure membrane-transport
+  property. Yu 2026 quotes a PBMC tenofovir-diphosphate half-life of 60 h against
+  `log(2) / 0.0127 = 54.6 h`, because the published figure is an effective half-life
+  read from the simulated concentration-time profile rather than `log(2) / k`.'
+gloss: canonical first-order efflux / elimination rate constant out of the PBMC analyte
+  pool
+section: Paper-named mechanistic parameters

@@ -1,0 +1,19 @@
+names:
+- prob_gi_mild_or_worse
+role: Probability of a treatment-emergent adverse event in the gastrointestinal-disorders
+  system organ class of MILD or greater severity -- i.e. the probability of any reported
+  GI event, the least strict of the cumulative severity thresholds. Landmark safety
+  endpoint, one binary record per subject.
+example_models:
+- Kubota_2018_naldemedine_gi_mild_phase2b.R
+- Kubota_2018_naldemedine_gi_mild_phase3.R
+notes: The three `prob_gi_*` endpoints are CUMULATIVE thresholds on one severity scale,
+  not disjoint categories, so `prob_gi_mild_or_worse >= prob_gi_moderate_or_worse
+  >= prob_gi_severe` by construction. They are nonetheless fitted as INDEPENDENT logistic
+  regressions in the founding paper -- each threshold gets its own freely estimated
+  intercept and slope, with no proportional-odds constraint linking them. Do not read
+  the set as an ordinal model, and do not difference two of them to obtain a per-category
+  probability without checking that the ordering actually holds at the exposure of
+  interest.
+gloss: canonical mild-or-worse gastrointestinal-disorder probability output
+section: Survival / dropout cumulative-hazard compartments

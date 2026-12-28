@@ -1,0 +1,16 @@
+names:
+- NLR
+type: continuous
+scope: general
+units: (ratio)
+description: Ratio of absolute neutrophil count to absolute lymphocyte count from
+  a complete blood count with differential. Used as a peripheral inflammation marker.
+  May be reported as baseline only or as a time-varying covariate.
+example_models: Lin_2024_casirivimab.R
+notes: 'Reference: used with power scaling `(NLR / ref)^exponent` or exponential effects.
+  Reference values observed: 2.11 (Lin 2024, median in pooled COVID-19 + non-infected
+  cohort). Document baseline-vs-time-varying status in `covariateData[[NLR]]$notes`.
+  Although it derives from `WBC` differential counts, register it as its own canonical
+  because the ratio (not the absolute counts) is what the model uses.'
+gloss: canonical for neutrophil-to-lymphocyte ratio
+section: Hematology

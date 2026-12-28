@@ -1,0 +1,24 @@
+names:
+- lv_rbc
+type: log-transformed-pk
+role: 'Apparent volume of an `rbc_<analyte>` red-cell compartment that is carried
+  as an AMOUNT, used to convert it to the red-cell contribution to the whole-blood
+  concentration: `Cblood <- rbc_<analyte> / v_rbc + central / vc`. The `_rbc` token
+  follows the rule of the sibling `vmax_rbc` / `km_rbc` / `keff_rbc` entries: it marks
+  the destination pool, and no analyte suffix is carried because each model file holds
+  a single drug arm.'
+source_aliases:
+- alias: Vb
+  note: '`Vb` -- Liu 2020 Table 4 ("Blood compartment volume of distribution"; Figure
+    2 legend "red blood cell volume of distribution"), `Vb/F`.'
+  from: bullet
+example_models: Liu_2020_hydroxychloroquine_monkey.R
+notes: 'A well-formed member of the documented `lv_<compartment>` family (`lv_elf`,
+  `lv_lung`). Not needed when the red-cell state is already in concentration units,
+  as in `Gebhard_2023_methotrexate.R` and `Yu_2026_tenofovir.R`. It is an apparent,
+  fitted volume, not a physiological red-cell volume: in the founding example 2.68
+  L is several times a 4 kg macaque''s whole blood volume, because the fit absorbs
+  the unknown red-cell partitioning. Distinct from `satovrbc`, which is an exchange
+  area per unit red-cell volume.'
+gloss: canonical log-transformed apparent red-cell compartment volume
+section: Paper-named mechanistic parameters

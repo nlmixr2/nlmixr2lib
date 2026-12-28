@@ -1,0 +1,13 @@
+names:
+- fdepot_exp_inf
+type: bare-pk
+role: The value a time-varying relative bioavailability approaches after long treatment,
+  in `fdepot(t) = fdepot_exp_inf + fdepot_exp_component * exp(-fdepot_exp_kdes * t)`
+  (unitless). Log-scale form `lfdepot_exp_inf` when the source estimates it as a typical
+  value; IIV is `etalfdepot_exp_inf`.
+example_models: Tate_2018_abemaciclib.R
+notes: The bioavailability counterpart of `cl_exp_inf`; maintainers' ruling 2026-09-21.
+  The value at the first dose is the ordinary `fdepot` / `lfdepot`, and the difference
+  between the two is `fdepot_exp_component`.
+gloss: canonical bare steady-state asymptote of a time-varying relative bioavailability
+section: Bare structural PK parameters

@@ -1,0 +1,20 @@
+names:
+- CONMED_OSIMERTINIB
+type: binary
+scope: general
+units: (binary)
+description: 1 = osimertinib coadministered with the modelled drug, 0 = the modelled
+  drug without osimertinib (monotherapy, or with placebo).
+reference_category: 0 (no osimertinib).
+source_aliases:
+- alias: COMB
+  note: '`COMB` -- Shahraz 2026 (savolitinib monotherapy = 0, savolitinib plus osimertinib
+    80 mg once daily = 1; Data S1 equation for CL/F, Figure 2 label `W_Osimertinib`).'
+  from: bullet
+example_models: Shahraz_2026_savolitinib.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Osimertinib here is a combination-therapy
+  partner (both drugs dosed continuously), not a single perpetrator dose; record per
+  model whether the indicator is subject-level or time-varying. Distinct from `AUC_OSIMERTINIB`
+  (the osimertinib exposure itself).
+gloss: canonical for concomitant osimertinib coadministration indicator
+section: Concomitant / prior medication

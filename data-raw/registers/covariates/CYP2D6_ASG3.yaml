@@ -1,0 +1,20 @@
+names:
+- CYP2D6_ASG3
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject''s CYP2D6 activity score is 2 or higher (2-3 in the founding
+  source: extensive metabolizers with activity score 2 plus ultrarapid metabolizers);
+  0 = otherwise. Time-fixed per subject (germline genotype). Paired with `CYP2D6_ASG2`;
+  both 0 is the G1 reference (activity score 0-0.5).'
+reference_category: 0 together with `CYP2D6_ASG2 = 0` (group G1, activity score 0-0.5).
+source_aliases:
+- alias: CYP
+  note: '`CYP` = 3 -- Healy 2025 control-stream dataset column `CYP`. `CYP2D6_ASG3
+    = (CYP == 3)`.'
+  from: bullet
+example_models: Healy_2025_tramadol.R
+notes: See `CYP2D6_ASG2` for the grouping definition and how it differs from the phenotype-class
+  indicators.
+gloss: canonical for CYP2D6 activity-score group 3 indicator, AS 2-3
+section: Concomitant / prior medication

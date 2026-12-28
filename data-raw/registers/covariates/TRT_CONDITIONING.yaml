@@ -1,0 +1,27 @@
+names:
+- TRT_CONDITIONING
+type: binary
+scope: general
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = randomized to a cardioprotective
+  conditioning arm given around reperfusion of an acute myocardial infarction (ischemic
+  postconditioning, pharmacological postconditioning with cyclosporine A, or remote
+  ischemic perconditioning with or without local postconditioning); 0 = control arm
+  (reperfusion alone). Time-fixed per subject.'
+reference_category: 0 (control arm).
+source_aliases:
+- alias: ARM
+  note: '`ARM` -- Ternant 2017 Methods ''Covariates'' (''study arm was coded as 0
+    (reference, control arm) or 1 (conditioned arm)''); no value transformation. For
+    RIPOST-MI the RIPer and RIPer + IPost arms were merged into 1.'
+  from: bullet
+example_models:
+- Ternant_2017_ck.R
+- Ternant_2017_ctni.R
+- Ternant_2017_ckmb.R
+notes: 'General scope. A non-drug member of the `TRT_` treatment-arm family, like
+  `TRT_RADIOTHERAPY`: the indicator pools several conditioning procedures under one
+  class, so it is named for the class rather than one procedure or drug. A model that
+  separates the procedures would need per-procedure indicators instead.'
+gloss: canonical for cardioprotective conditioning-arm indicator
+section: Formulation / assay / study

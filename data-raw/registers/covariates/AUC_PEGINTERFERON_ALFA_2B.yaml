@@ -1,0 +1,24 @@
+names:
+- AUC_PEGINTERFERON_ALFA_2B
+type: continuous
+scope: specific
+units: pg*h/mL
+description: 'Area under the serum peginterferon alfa-2b concentration-time curve
+  over the once-weekly (168 h) subcutaneous dosing interval at steady state (AUCtau),
+  supplied as a static exposure column to an exposure-response model that carries
+  no PK compartments. Units: Document per-model via `covariateData[[AUC_PEGINTERFERON_ALFA_2B]]$units`.
+  Must be on the same scale as the `auc50` of the consuming model.'
+source_aliases:
+- alias: AUCtau
+  note: '`AUCtau`, `Mean AUC(tau)` -- Daud 2011 notation (Methods, Table 3, Fig. 2).'
+  from: bullet
+example_models: Daud_2011_peginterferon_alfa_2b_anc_auc.R
+notes: 'Reference: enters through an inhibitory Imax term `(rbase - imax) * AUC /
+  (auc50 + AUC)`; set to 0 for no drug. Daud 2011 dose-group means: 462,000 (6 ug/kg/week,
+  week 8) and 235,000 (3 ug/kg/week, week 12) pg*h/mL in melanoma. Member of the `AUC_<DRUG>`
+  family, spelled out because the drug name has no established short form in the register.
+  The assay measures pegylated plus free interferon (Daud 2011 supplementary Methods),
+  so the AUC is of that total. Compute it as dose / (CL/F) at steady state from `modellib(''Daud_2011_peginterferon_alfa_2b'')`
+  (CL/F = kel * V/F), or by integrating `Cc` over one 168 h interval at steady state.'
+gloss: canonical for steady-state weekly AUCtau of peginterferon alfa-2b
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

@@ -29,6 +29,13 @@ Jung_2023_HL2351 <- function() {
   vignette <- "Jung_2023_fractal_kinetics"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
+  paper_specific_parameters <- c(
+    "lc_il1r_t",
+    "lkrec",
+    "lkss2",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
     abs_site = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),

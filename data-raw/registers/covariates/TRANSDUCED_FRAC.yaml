@@ -1,0 +1,15 @@
+names:
+- TRANSDUCED_FRAC
+type: continuous
+scope: specific
+units: (fraction)
+description: Fraction of hepatocytes transduced by AAV at treatment (Table S2 initially_transduced_cells,
+  10-70%, as a fraction).
+source_aliases:
+- alias: initially_transduced_cells
+  note: '`initially_transduced_cells` -- spelling in `Li_2026_etranacogene.R`.'
+  from: bullet
+example_models: Li_2026_etranacogene.R
+notes: 'Reference: continuous; the reference is read from the model equations'
+gloss: canonical for fraction of hepatocytes transduced by the vector
+section: Tissue protein abundance (`<TISSUE>_<PROTEIN>_ABUNDANCE` family)

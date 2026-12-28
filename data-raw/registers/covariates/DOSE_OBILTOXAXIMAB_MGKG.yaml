@@ -1,0 +1,31 @@
+names:
+- DOSE_OBILTOXAXIMAB_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Per-subject obiltoxaximab dose level, in mg/kg of body weight, carried
+  as a covariate so a dose-response model can consume it directly. Constant per subject
+  in single-dose trigger-to-treat designs. Set to 0 for placebo subjects, which reduces
+  a dose-response term to its untreated baseline.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Nagy_2017_obiltoxaximab_survival.R` (Nagy 2017 Results,
+    "Animal survival modeling"; dose levels 0 / 1 / 4 / 8 / 16 / 32 mg/kg i.v. across
+    rabbit Study 2 and macaque Studies 2-5 per Table 1).'
+  from: bullet
+example_models: Nagy_2017_obiltoxaximab_survival.R
+notes: 'Reference: drives the Emax dose-response on the logit cure fraction, `Emax
+  * DOSE_OBILTOXAXIMAB_MGKG / (ED50 + DOSE_OBILTOXAXIMAB_MGKG)`, with ED50 = 1.64
+  mg/kg in the founding example. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family
+  (siblings: `DOSE_EMPA_MGD`, `DOSE_LOR_MGD`, `DOSE_SEMAGLUTIDE_MG`, `DOSE_PHT_MGKGD`).
+  The `_MGKG` token records that obiltoxaximab is dosed per kilogram of body weight
+  rather than as a flat dose, which is load-bearing here: the whole animal-to-human
+  translation argument rests on the same 16 mg/kg per-kg dose producing comparable
+  Cmax and superior AUC in humans versus animals. Distinct from the rxode2/nlmixr2
+  event column `amt` -- this is a per-subject covariate carrying the assigned dose
+  LEVEL for a model that has no PK compartment, whereas `amt` carries an administered
+  amount at a dose event. The companion population PK model `Nagy_2017_obiltoxaximab.R`
+  does not use this covariate; it takes the dose through the ordinary event table
+  in mg.'
+gloss: canonical for administered obiltoxaximab dose level in mg/kg
+section: Drug exposure metrics

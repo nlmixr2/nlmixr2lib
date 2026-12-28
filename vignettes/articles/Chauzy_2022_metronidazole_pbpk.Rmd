@@ -57,12 +57,12 @@ collects them in one place.
 | `fd` | 0.86 (fixed) | Table 1, footnote b |
 | `ps_ecf` (PS_ECF) | 6.4 L/h (fixed) | Table 1, footnote c; Methods 4.2 (Simcyp prediction) |
 | `ps_csf` (PS_CSF) | 3.2 L/h (fixed) | Table 1, footnote d (half of PS_ECF) |
-| `co` | 312 L/h | Table 4 |
+| `qc` | 312 L/h | Table 4 |
 | `q_brain` | 42 L/h | Table 4 |
 | `q_bulk` | 0.0105 L/h | Table 4 |
-| `q_sink_physio` | 0.024 L/h | Table 4 |
+| `q_csf_sink_physiological` | 0.024 L/h | Table 4 |
 | `v_blood` | 5.85 L | Table 4 |
-| `v_brain_vasc` | 0.0637 L | Table 4 |
+| `v_brain_vascular` | 0.0637 L | Table 4 |
 | `v_ecf` | 0.24 L | Table 4 |
 | `v_csf` | 0.130 L | Table 4 |
 | `bpr` (B/P) | 0.82 | Table 4 (PK-Sim prediction) |

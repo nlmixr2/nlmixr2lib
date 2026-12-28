@@ -1,0 +1,644 @@
+---
+title: "Linezolid (Garcia-Prats 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Garcia-Prats 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("GarciaPrats_2019_linezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("GarciaPrats_2019_linezolid"))$description`
+* Article: [PLoS Med 2019;16(4):e1002789](https://doi.org/10.1371/journal.pmed.1002789)
+* Open-access full text: [PMC6490911](https://pmc.ncbi.nlm.nih.gov/articles/PMC6490911/)
+
+# Population
+
+The population pharmacokinetic model was developed from 48 children routinely
+treated for probable or confirmed multidrug-resistant tuberculosis (MDR-TB)
+across two prospective observational studies conducted at a single site in Cape
+Town, South Africa: MDRPK1 (2011-2015, n = 9, all multiple-dose) and MDRPK2
+(2016-2018, n = 39: 8 multiple-dose and 31 single-dose). Baseline demographics
+are reported in Table 1 of Garcia-Prats et al. (2019), with individual-level
+records in S1 Data and S2 Data:
+
+* Age: median 4.6 years (mean 5.9 years; range 0.6-15.3 years; no infants
+  <6 months of age were enrolled).
+* Weight: range 7.15-57.6 kg (median 14.55 kg at the first PK sampling
+  occasion).
+* Sex: 24 male (50.0%) and 24 female (50.0%).
+* Ethnicity: 25 Black (52.1%) and 23 Mixed race (47.9%).
+* Clinical characteristics: 3 children (6.3%) were HIV-infected and 9 (18.8%)
+  had a weight-for-age z-score (WAZ) < -2.
+* Administration and formulation on PK sampling days: 36 oral (75.0%) and 12
+  via nasogastric tube (25.0%); 33 received the 20 mg/mL oral suspension
+  (68.8%), 10 crushed 600 mg tablets mixed in water (20.8%), and 5 whole 600 mg
+  tablets (10.4%).
+* Dosing and sampling: routine doses were 10 mg/kg twice daily (<10 years) or
+  10 mg/kg once daily (>=10 years), maximum 600 mg/day. Intensive plasma
+  sampling yielded 196 quantifiable linezolid concentrations across 54 PK
+  occasions (5 children contributed 2-3 occasions); no concentrations were
+  below the 0.100 mg/L lower limit of quantitation.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("GarciaPrats_2019_linezolid")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/GarciaPrats_2019_linezolid.R`. The
+table below summarizes every model parameter and structural equation alongside
+its source location in Garcia-Prats et al. (2019).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`theta_Ka`, additive absorption offset) | `log(0.77)` (`0.77 1/h`, RSE 25%) | Table 2: `Ka (h^-1) = theta_Ka + (CL/V)` |
+| `lcl` (`theta_CL`, apparent clearance at 70 kg) | `log(4.73)` (`4.73 L/h`, RSE 8%) | Table 2: `CL/F (L/h) = theta_CL * (WT/70)^0.75` |
+| `lvc` (`theta_V`, apparent volume at 70 kg) | `log(54.8)` (`54.8 L`, RSE 8%) | Table 2: `V/F (L) = theta_V * (WT/70)` |
+| `e_wt_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Table 2 and Results ("Pharmacokinetic model") |
+| `e_wt_vc` (allometric exponent on V/F) | `fixed(1)` | Table 2 and Results ("Pharmacokinetic model") |
+| `etalcl` (IIV variance on log CL/F) | `log(1 + 0.37^2) = 0.1283` (37% CV, RSE 16%) | Table 2: `BSV_CL/F (%) = 37`; Methods (exponential BSV) |
+| `etalvc` (IIV variance on log V/F) | `log(1 + 0.32^2) = 0.0975` (32% CV, RSE 23%) | Table 2: `BSV_V/F (%) = 32`; Methods (exponential BSV) |
+| `addSd` (additive residual error SD) | `0.78 mg/L` (RSE 91%) | Table 2: `Additive error (mg/L) = 0.78` |
+| `propSd` (proportional residual error SD) | `0.25` (25%, RSE 30%) | Table 2: `Proportional error (%) = 25` |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | n/a | Table 2; Methods ("Population pharmacokinetic model") |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | n/a | Table 2; Methods ("Population pharmacokinetic model") |
+| `kel <- cl / vc` | n/a | One-compartment disposition (Results "Pharmacokinetic model") |
+| `ka <- exp(lka) + kel` | n/a | Table 2; Results (constrained `Ka > CL/V` to prevent flip-flop) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | One-compartment oral model (Results "Pharmacokinetic model") |
+| `Cc <- central / vc` | n/a | Plasma concentration in `mg/L` (`mg / L`) |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Table 2; Methods (combined additive + proportional error) |
+
+# Deterministic verification
+
+Before stochastic cohort simulations, we verify the typical-value model
+(`rxode2::zeroRe()`) against closed-form one-compartment identities across
+representative pediatric and reference body weights (5, 14.55, 35, and 70 kg):
+`AUC0-inf = Dose / (CL/F)`, elimination half-life `t1/2 = log(2) * V / CL`, and
+the flip-flop guard `ka = 0.77 + kel > kel`.
+
+```{r deterministic-check}
+mod <- readModelDb("GarciaPrats_2019_linezolid")
+mod_typ <- mod |> rxode2::zeroRe()
+
+wt_grid <- c(5, 14.55, 35, 70)
+dose_grid <- c(80, 150, 400, 600)
+obs_times_det <- sort(unique(c(0, seq(0.25, 12, by = 0.25), seq(14, 72, by = 2))))
+
+ev_det <- dplyr::bind_rows(lapply(seq_along(wt_grid), function(i) {
+  dose_row <- tibble::tibble(
+    id = i, time = 0, amt = dose_grid[i], evid = 1L, cmt = "depot", WT = wt_grid[i]
+  )
+  obs_rows <- tibble::tibble(
+    id = i, time = obs_times_det, amt = NA_real_, evid = 0L, cmt = "central", WT = wt_grid[i]
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_det <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_det,
+  keep = "WT",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_det$Cc >= -1e-6 * max(sim_det$Cc, na.rm = TRUE), na.rm = TRUE))
+
+det_check <- tibble::tibble(
+  id = seq_along(wt_grid),
+  WT = wt_grid,
+  Dose_mg = dose_grid,
+  CL_L_h = 4.73 * (wt_grid / 70)^0.75,
+  V_L = 54.8 * (wt_grid / 70),
+  kel_1_h = CL_L_h / V_L,
+  ka_1_h = 0.77 + kel_1_h,
+  t_half_h = log(2) / kel_1_h,
+  AUCinf_analytic = Dose_mg / CL_L_h
+)
+
+# Verify rxSolve reproduces the exact closed-form 1-cmt Bateman curve
+sim_det_join <- sim_det |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::left_join(det_check, by = c("id", "WT")) |>
+  dplyr::mutate(
+    Cc_analytic = (Dose_mg / V_L) * (ka_1_h / (ka_1_h - kel_1_h)) *
+      (exp(-kel_1_h * time) - exp(-ka_1_h * time)),
+    abs_err = abs(Cc - Cc_analytic)
+  )
+
+max_rel_err <- max(sim_det_join$abs_err) / max(sim_det_join$Cc_analytic)
+stopifnot(max_rel_err < 1e-7)
+stopifnot(all(det_check$ka_1_h > det_check$kel_1_h))
+
+det_check |>
+  dplyr::select(WT, Dose_mg, CL_L_h, V_L, ka_1_h, t_half_h, AUCinf_analytic) |>
+  dplyr::mutate(dplyr::across(-c(WT, Dose_mg), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Weight (kg)"         = WT,
+    "Dose (mg)"           = Dose_mg,
+    "CL/F (L/h)"          = CL_L_h,
+    "V/F (L)"             = V_L,
+    "ka (1/h)"            = ka_1_h,
+    "t1/2 (h)"            = t_half_h,
+    "AUC0-inf (mg*h/L)"   = AUCinf_analytic
+  ) |>
+  knitr::kable(caption = "Typical-value PK parameters across pediatric and reference body weights.")
+```
+
+# Virtual cohort
+
+We construct two self-contained virtual pediatric cohorts (keeping each stratum
+well within 200 subjects per arm and using disjoint subject IDs across arms):
+
+1. **Study-like pediatric cohort (Table 3 and Figure 1 replication):** Five age
+   x daily-dose strata mirroring Table 3 of Garcia-Prats et al. (2019) (80
+   virtual children per stratum, 400 total), with weights drawn uniformly across
+   the age-appropriate pediatric ranges observed in the cohort (`8.5-21.5 kg`
+   for children `<10 years`; `31-52 kg` for children `>=10 years`) and daily
+   regimens matching each Table 3 stratum (`8.5 mg/kg QD`, `6.5 mg/kg BID` = `13 mg/kg/day`,
+   `10 mg/kg BID` = `20 mg/kg/day`, `7.5 mg/kg QD`, and `10.5 mg/kg QD`).
+   Steady state is reached over 7 days (`168 h`, >15 pediatric half-lives), and
+   the final 24-hour interval (`144-168 h`) is densely sampled for PKNCA and
+   VPC evaluation.
+2. **Weight-banded dosing cohort (Table 4 and Figure 2 replication):** Virtual
+   children spanning integer body weights from `5` to `56 kg` (15 virtual
+   children per 1-kg weight bin; <=180 per weight band) simulated at steady
+   state under each of the three dosing strategies in Table 4:
+   (a) formulation-independent optimal QD doses (`5-56 kg`),
+   (b) `20 mg/mL` oral suspension QD doses (`5-15 kg`), and
+   (c) `600 mg` tablet in 1/4-tablet increments (`5-56 kg`, including `150 mg`
+   every other day for `5-6 kg`).
+
+```{r cohort}
+set.seed(20190430)
+
+# Helper to build a steady-state multi-dose cohort with dense final-interval sampling.
+# Each call accepts an explicit `id_offset` so bind_rows() never collides on subject IDs.
+make_ss_cohort <- function(n, wt_min, wt_max, mg_kg_dose, ii, n_days,
+                           treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = stats::runif(n, min = wt_min, max = wt_max),
+    treatment = treatment
+  ) |>
+    dplyr::mutate(amt_dose = round(WT * mg_kg_dose, 2))
+
+  dose_times <- seq(0, n_days * 24 - ii, by = ii)
+  start_ss   <- (n_days - 1) * 24
+  obs_rel    <- sort(unique(c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12,
+                              12.5, 13, 14, 16, 18, 20, 24)))
+  obs_times  <- start_ss + obs_rel
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = amt_dose, evid = 1L, cmt = "depot") |>
+    dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central") |>
+    dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 80L
+n_days_t3 <- 7L
+start_ss_t3 <- (n_days_t3 - 1L) * 24
+
+events_t3 <- dplyr::bind_rows(
+  make_ss_cohort(n_per_arm,  8.5, 21.5,  8.5, 24, n_days_t3,
+                 "<10 y, <10 mg/kg",     id_offset = 0L),
+  make_ss_cohort(n_per_arm,  8.0, 22.0,  6.5, 12, n_days_t3,
+                 "<10 y, 10 to <20 mg/kg", id_offset = n_per_arm),
+  make_ss_cohort(n_per_arm,  8.0, 16.0, 10.0, 12, n_days_t3,
+                 "<10 y, >=20 mg/kg",    id_offset = 2L * n_per_arm),
+  make_ss_cohort(n_per_arm, 31.0, 48.0,  7.5, 24, n_days_t3,
+                 ">=10 y, <10 mg/kg",    id_offset = 3L * n_per_arm),
+  make_ss_cohort(n_per_arm, 31.0, 52.0, 10.5, 24, n_days_t3,
+                 ">=10 y, 10-20 mg/kg",  id_offset = 4L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events_t3[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_t3 <- rxode2::rxSolve(
+  mod,
+  events = events_t3,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_t3$Cc >= -1e-6 * max(sim_t3$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 1 -- Visual predictive check
+
+Figure 1 of Garcia-Prats et al. (2019) plots observed plasma linezolid
+concentrations and model-predicted 5th, 50th, and 95th percentiles over 0-14 h
+post-dose across the combined pediatric cohort. Below we plot the simulated
+median and 5th-95th percentile prediction band (including both IIV and combined
+residual variability via `ipred` vs `sim`, as well as population `Cc`
+percentiles) over 0-14 h after the steady-state dose for the once-daily strata (`<10 y, <10 mg/kg`, `>=10 y, <10 mg/kg`, and
+`>=10 y, 10-20 mg/kg`, representing ~8-10.5 mg/kg per dose).
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Garcia-Prats 2019: VPC of plasma linezolid vs time after dose.
+vpc_df <- sim_t3 |>
+  dplyr::filter(
+    treatment %in% c("<10 y, <10 mg/kg", ">=10 y, <10 mg/kg", ">=10 y, 10-20 mg/kg"),
+    time >= start_ss_t3,
+    time <= start_ss_t3 + 14
+  ) |>
+  dplyr::mutate(tad = time - start_ss_t3) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey75", alpha = 0.45) +
+  geom_line(linewidth = 0.9, colour = "steelblue4") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Linezolid plasma concentration (mg/L)",
+    title = "Simulated concentration-time profile (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 1 of Garcia-Prats et al. (2019) over 0-14 h post-dose."
+  ) +
+  theme_bw()
+```
+
+The simulated median peaks near ~9-10 mg/L between 1 and 4 h post-dose and
+declines to ~3-4 mg/L by 10 h post-dose, with the 5th-95th percentile spanning
+approximately 1-20 mg/L, closely matching the visual predictive check in Figure
+1 of Garcia-Prats et al. (2019).
+
+## Figure 2 -- Simulated exposures for weight-banded dosing (Table 4)
+
+Figure 2 of Garcia-Prats et al. (2019) displays boxplots of simulated
+steady-state `AUC0-24ss` versus integer body weight (`5` to `56 kg`) for the
+three weight-banded dosing schedules in Table 4 relative to the adult 600 mg QD
+target exposure (`110 mg/L*h`, derived in S4 Table from LINCL-001 and NiX-TB).
+We simulate each schedule to steady state and compute `AUC0-24ss` via PKNCA.
+
+```{r figure-2, fig.width = 8, fig.height = 8}
+# Replicates Figure 2A, 2B, 2C of Garcia-Prats 2019: simulated AUC0-24ss vs weight (5-56 kg).
+assign_table4_doses <- function(wt, strategy) {
+  if (strategy == "A: Formulation-independent") {
+    dose <- dplyr::case_when(
+      wt < 7  ~ 80,
+      wt < 10 ~ 120,
+      wt < 16 ~ 150,
+      wt < 24 ~ 220,
+      wt < 31 ~ 280,
+      wt < 35 ~ 300,
+      wt <= 44 ~ 400,
+      TRUE    ~ 600
+    )
+    tau_h <- rep(24, length(wt))
+    band <- dplyr::case_when(
+      wt < 7  ~ "5 to <7 kg",
+      wt < 10 ~ "7 to <10 kg",
+      wt < 16 ~ "10 to <16 kg",
+      wt < 24 ~ "16 to <24 kg",
+      wt < 31 ~ "24 to <31 kg",
+      wt < 35 ~ "31 to <35 kg",
+      wt <= 44 ~ "35 to <44 kg",
+      TRUE    ~ ">44 kg"
+    )
+  } else if (strategy == "B: 20 mg/mL suspension") {
+    dose <- dplyr::case_when(
+      wt < 7  ~ 80,
+      wt < 10 ~ 120,
+      TRUE    ~ 160
+    )
+    tau_h <- rep(24, length(wt))
+    band <- dplyr::case_when(
+      wt < 7  ~ "5 to <7 kg",
+      wt < 10 ~ "7 to <10 kg",
+      TRUE    ~ "10 to <16 kg"
+    )
+  } else {
+    dose <- dplyr::case_when(
+      wt < 7  ~ 150,
+      wt < 16 ~ 150,
+      wt < 35 ~ 300,
+      wt <= 44 ~ 450,
+      TRUE    ~ 600
+    )
+    tau_h <- ifelse(wt < 7, 48, 24)
+    band <- dplyr::case_when(
+      wt < 7  ~ "5 to <7 kg",
+      wt < 10 ~ "7 to <10 kg",
+      wt < 16 ~ "10 to <16 kg",
+      wt < 24 ~ "16 to <24 kg",
+      wt < 31 ~ "24 to <31 kg",
+      wt < 35 ~ "31 to <35 kg",
+      wt <= 44 ~ "35 to <44 kg",
+      TRUE    ~ ">44 kg"
+    )
+  }
+  dose_label <- ifelse(tau_h == 48, paste0(dose, " Q2D"), paste0(dose, " QD"))
+  tibble::tibble(dose = dose, tau_h = tau_h, weight_band = band, dose_label = dose_label)
+}
+
+build_fig2_events <- function(wt_vec, strategy, n_per_kg = 15L, id_offset = 0L) {
+  meta <- assign_table4_doses(wt_vec, strategy)
+  subj <- tibble::tibble(
+    WT          = rep(wt_vec, each = n_per_kg),
+    dose        = rep(meta$dose, each = n_per_kg),
+    tau_h          = rep(meta$tau_h, each = n_per_kg),
+    weight_band = rep(meta$weight_band, each = n_per_kg),
+    dose_label  = rep(meta$dose_label, each = n_per_kg),
+    strategy    = strategy
+  ) |>
+    dplyr::mutate(id = id_offset + dplyr::row_number())
+
+  # Simulate 8 days (192 h): QD interval [144, 168] h; Q2D interval [144, 192] h
+  obs_rel_24 <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+  obs_rel_48 <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24, 30, 36, 42, 48)
+
+  subj_qd  <- subj |> dplyr::filter(tau_h == 24)
+  subj_q2d <- subj |> dplyr::filter(tau_h == 48)
+
+  parts <- list()
+  if (nrow(subj_qd) > 0L) {
+    d_qd <- subj_qd |>
+      tidyr::crossing(time = seq(0, 144, by = 24)) |>
+      dplyr::mutate(amt = dose, evid = 1L, cmt = "depot")
+    o_qd <- subj_qd |>
+      tidyr::crossing(time = 144 + obs_rel_24) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+    parts <- c(parts, list(d_qd, o_qd))
+  }
+  if (nrow(subj_q2d) > 0L) {
+    d_q2d <- subj_q2d |>
+      tidyr::crossing(time = seq(0, 144, by = 48)) |>
+      dplyr::mutate(amt = dose, evid = 1L, cmt = "depot")
+    o_q2d <- subj_q2d |>
+      tidyr::crossing(time = 144 + obs_rel_48) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+    parts <- c(parts, list(d_q2d, o_q2d))
+  }
+
+  dplyr::bind_rows(parts) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, tau_h, strategy, weight_band, dose_label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_kg <- 15L
+ev_f2a <- build_fig2_events(5:56, "A: Formulation-independent", n_per_kg = n_per_kg, id_offset = 0L)
+ev_f2b <- build_fig2_events(5:15, "B: 20 mg/mL suspension",     n_per_kg = n_per_kg, id_offset = max(ev_f2a$id))
+ev_f2c <- build_fig2_events(5:56, "C: 600 mg tablet (1/4-tab)", n_per_kg = n_per_kg, id_offset = max(ev_f2b$id))
+
+ev_f2 <- dplyr::bind_rows(ev_f2a, ev_f2b, ev_f2c)
+stopifnot(!anyDuplicated(unique(ev_f2[, c("id", "time", "evid")])))
+
+sim_f2 <- rxode2::rxSolve(
+  mod,
+  events = ev_f2,
+  keep   = c("WT", "tau_h", "strategy", "weight_band", "dose_label"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_f2$Cc >= -1e-6 * max(sim_f2$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Compute steady-state AUC over one dosing interval via PKNCA (divided by 2 for Q2D -> daily AUC0-24ss)
+f2_conc <- sim_f2 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, strategy, WT, tau_h, weight_band, dose_label)
+
+f2_dose <- ev_f2 |>
+  dplyr::filter(evid == 1L, time == 144) |>
+  dplyr::select(id, time, amt, strategy, WT, tau_h, weight_band, dose_label)
+
+f2_intervals <- tibble::tibble(
+  tau_h      = c(24, 48),
+  start   = c(144, 144),
+  end     = c(168, 192),
+  auclast = TRUE
+)
+
+f2_nca_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(f2_conc, Cc ~ time | strategy + tau_h + weight_band + dose_label + WT + id,
+                   concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(f2_dose, amt ~ time | strategy + tau_h + weight_band + dose_label + WT + id,
+                   doseu = "mg"),
+  intervals = f2_intervals
+)
+f2_nca_res <- PKNCA::pk.nca(f2_nca_data)
+
+f2_auc <- as.data.frame(f2_nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(auc0_24ss = ifelse(tau_h == 48, PPORRES / 2, PPORRES))
+
+ggplot(f2_auc, aes(x = factor(WT), y = auc0_24ss, fill = dose_label)) +
+  geom_boxplot(outlier.size = 0.7, linewidth = 0.35) +
+  geom_hline(yintercept = 110, linetype = "dashed", colour = "red3", linewidth = 0.7) +
+  facet_wrap(~ strategy, ncol = 1, scales = "free_x") +
+  scale_x_discrete(breaks = as.character(seq(5, 56, by = 3))) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Steady-state linezolid AUC0-24ss (mg*h/L)",
+    fill = "Dose (mg)",
+    title = "Simulated linezolid exposures under Table 4 weight-banded dosing",
+    caption = "Replicates Figure 2 of Garcia-Prats et al. (2019). Red dashed line: adult target AUC0-24ss = 110 mg*h/L."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Across all eight weight bands of the formulation-independent schedule (Panel A),
+the simulated median `AUC0-24ss` tracks the `110 mg*h/L` adult target closely
+(ranging from ~100 to ~175 mg*h/L, with the step up above 44 kg at the 600 mg
+QD cap matching Figure 2A of Garcia-Prats et al. 2019).
+
+```{r table-4-summary}
+band_levels <- c(
+  "5 to <7 kg", "7 to <10 kg", "10 to <16 kg", "16 to <24 kg",
+  "24 to <31 kg", "31 to <35 kg", "35 to <44 kg", ">44 kg"
+)
+
+f2_band_summary <- f2_auc |>
+  dplyr::filter(strategy == "A: Formulation-independent") |>
+  dplyr::mutate(weight_band = factor(weight_band, levels = band_levels)) |>
+  dplyr::group_by(weight_band, dose_label) |>
+  dplyr::summarise(
+    med_auc = stats::median(auc0_24ss, na.rm = TRUE),
+    q05_auc = stats::quantile(auc0_24ss, 0.05, na.rm = TRUE),
+    q95_auc = stats::quantile(auc0_24ss, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Model-true medians across the 5-44 kg bands sit within 95-145 mg*h/L around the 110 mg*h/L target;
+# >44 kg uses 600 mg QD (model-true median ~150-175 mg*h/L). Loose bounds accommodate thread-count RNG differences.
+below44 <- f2_band_summary |> dplyr::filter(weight_band != ">44 kg")
+stopifnot(all(below44$med_auc > 80 & below44$med_auc < 175))
+
+f2_band_summary |>
+  dplyr::mutate(dplyr::across(c(med_auc, q05_auc, q95_auc), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Weight band"                      = weight_band,
+    "Optimal QD dose"                  = dose_label,
+    "Median AUC0-24ss (mg*h/L)"        = med_auc,
+    "5th percentile (mg*h/L)"          = q05_auc,
+    "95th percentile (mg*h/L)"         = q95_auc
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state AUC0-24ss across Table 4 formulation-independent weight bands (adult target = 110 mg*h/L)."
+  )
+```
+
+# PKNCA validation
+
+We compute steady-state `AUC0-24ss` (`auclast` over `[144, 168]` h) and `Cmax`
+(`cmax`) across the five age x daily-dose strata of the virtual study cohort
+using `PKNCA`. The concentration frame retains only `!is.na(Cc)` and preserves
+the interval-start observation at `time = 144 h` (no `time > 0` or `Cc > 0`
+filters), avoiding missing-anchor warnings.
+
+```{r pknca}
+sim_t3_nca <- sim_t3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure an explicit observation at start_ss_t3 exists for every (id, treatment)
+stopifnot(all(
+  sim_t3_nca |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::summarise(has_start = any(time == start_ss_t3), .groups = "drop") |>
+    dplyr::pull(has_start)
+))
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_t3_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_t3 |>
+  dplyr::filter(evid == 1L, time >= start_ss_t3, time < start_ss_t3 + 24) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_t3 <- data.frame(
+  start   = start_ss_t3,
+  end     = start_ss_t3 + 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE,
+  cmin    = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_t3)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 3 of Garcia-Prats et al. (2019) reports median calculated `AUC0-24ss`
+(mg*h/L) and `Cmax` (mg/L) stratified by age (`<10` vs `>=10` years) and daily
+dose (`<10`, `10 to <20`, `>=20` mg/kg). The table below compares our
+PKNCA-derived medians from the virtual study cohort directly against Table 3
+using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_t3 <- tibble::tribble(
+  ~treatment,                ~auclast, ~cmax,
+  "<10 y, <10 mg/kg",         78.5,     7.35,
+  "<10 y, 10 to <20 mg/kg",  127.52,   10.1,
+  "<10 y, >=20 mg/kg",       189.8,    11.193,
+  ">=10 y, <10 mg/kg",        98.9,     7.306,
+  ">=10 y, 10-20 mg/kg",     113.7,    11.175
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_t3,
+  by            = "treatment",
+  params        = c("auclast", "cmax"),
+  units         = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published steady-state NCA (Table 3 of Garcia-Prats et al. 2019). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All five simulated steady-state `AUC0-24ss` medians agree with Table 3 within
+14% (`-2.1%` to `+13.1%`), and four of five `Cmax` medians agree within 20%.
+In the `<10 y, 10 to <20 mg/kg` stratum, simulated `Cmax` is slightly more than
+20% below Table 3 (flagged with `*`) because the virtual arm applies a uniform
+twice-daily schedule (`6.5 mg/kg BID`), which lowers peak-to-trough swing
+compared with the paper's clinical cell pooling both once-daily (~10-12 mg/kg
+QD) and split twice-daily doses while matching `AUC0-24ss` within 1%. Smaller
+differences across the remaining cells likewise reflect Table 3 summarizing
+individual empirical Bayes exposures from 48 clinically heterogeneous children
+(4 to 16 children per cell, 31 single-dose and 17 multiple-dose).
+
+# Assumptions and deviations
+
+* **IIV variance conversion:** Table 2 reports exponential between-subject
+  variability as `%CV` (`37%` on `CL/F`, `32%` on `V/F`). In `ini()`, these are
+  converted to log-normal variances via `omega^2 = log(1 + CV^2)` (`0.1283` and
+  `0.0975`, respectively).
+* **Flip-flop guard (`ka = theta_ka + CL/V`):** Table 2 specifies
+  `Ka (h^-1) = theta_Ka + (CL/V)` with `theta_Ka = 0.77 1/h` to constrain
+  absorption to be faster than elimination during estimation. In `model()`,
+  `kel <- cl / vc` uses each individual's allometrically scaled and IIV-adjusted
+  `cl` and `vc`, guaranteeing `ka > kel` for every simulated subject.
+* **Fixed allometric exponents:** Table 2 and the Results text fix the weight
+  allometric exponents at `0.75` for `CL/F` and `1` for `V/F` referenced to
+  `70 kg` (no RSE reported); both are encoded with `fixed()` in `ini()`.
+* **Adult target reference model (S4 Table):** The paper cites an adult
+  linezolid target `AUC0-24ss` of `110 mg*h/L` after `600 mg` once daily
+  derived from two external adult TB trials (LINCL-001 and NiX-TB; S4 Table).
+  That external adult parameter set is a target reference rather than a model
+  developed in this study and is therefore not packaged as a separate model
+  file.
+* **Age lower bound:** As emphasized in the paper's Discussion, no children
+  younger than 6 months of age were enrolled (`0.6-15.3 years`), and no
+  postnatal maturation function was estimated; extrapolating this model to
+  neonates or infants <6 months of age should be done with caution.
+* **Erratum check:** No erratum or correction notice is attached to the PMC
+  JATS full-text XML record for `10.1371/journal.pmed.1002789` as of
+  2026-12-25.

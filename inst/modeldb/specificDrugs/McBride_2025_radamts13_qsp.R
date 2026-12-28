@@ -182,6 +182,7 @@ McBride_2025_radamts13_qsp <- function() {
     "ve_hb_platelet_coag",
     "radam"
   )
+  paper_specific_parameters <- c("k_ag")
 
   ini({
     # ------------------------------------------------------------------
