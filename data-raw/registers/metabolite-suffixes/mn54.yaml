@@ -1,0 +1,25 @@
+names:
+- mn54
+role: 'Manganese-54 radiolabelled form of the analyte, administered as a carrier-free
+  tracer alongside the endogenous / unlabelled pool so that whole-body retention and
+  route-specific clearance can be followed without perturbing total body burden. Not
+  a metabolite: the labelled species is chemically identical to the parent and carries
+  its own full set of compartments. The labelled and unlabelled forms share every
+  disposition parameter AND compete for the same saturable binding sites, so the free-site
+  term is computed from the sum of both bound pools (`bmax - bound_<organ> - bound_<organ>_mn54`)
+  and the two systems are genuinely coupled rather than separable.'
+source_aliases:
+- alias: X
+  note: '`X`-prefixed states (`XAL`, `XABRST`, `XBMNLIV`, ...) -- Campbell 2023 supplement
+    code, which prefixes every tracer state with `X`.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+notes: 'The radiotracer sibling of `c13`, whose entry anticipated this extension ("a
+  future `d<n>` or `c14` sibling should be registered separately"). Kept nuclide-specific
+  rather than a generic `tracer` suffix so that a study dosing two labels can name
+  its arms apart. Suffix position is last, after any sub-compartment prefix: `bound_liver_mn54`,
+  `bone_vas_mn54`.'
+gloss: canonical [54Mn] radiotracer analyte suffix
+section: Metabolite / sibling-drug / payload suffixes

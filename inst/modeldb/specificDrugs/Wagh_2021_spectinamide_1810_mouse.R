@@ -113,7 +113,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # stores their natural-log forms so the bare bmax and rbase used in
     # model() are the linear-scale carrying capacity and initial CFU.
     # =========================================================================
-    lkgs    <- fixed(log(0.0357))
+    lkgrow_susceptible    <- fixed(log(0.0357))
     label("Net bacterial growth rate K_gs; from natural-growth fit (1/h)")
     # Wagh 2021 Table 2: K_gs = 0.0357 1/h (RSE 4%), corresponding to a
     # bacterial doubling time of log(2)/K_gs = 19.4 h (the paper reports a
@@ -210,7 +210,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     q  <- exp(lq)
 
     # Fixed bacterial-growth and drug-effect parameters back-transformed.
-    kgs      <- exp(lkgs)
+    kgrow_susceptible      <- exp(lkgrow_susceptible)
     bmax     <- exp(lbmax)
     rbase    <- exp(lrbase)
     killmax_base <- exp(lkillmax)
@@ -280,7 +280,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     #    fitted by the natural-growth model (Wagh 2021 Table 2,
     #    log_CFU_initial = 1.77 on log10 scale = 58.9 CFU per lung).
     # -----------------------------------------------------------------------
-    d/dt(bacteria) <- kgs * (1 - bacteria / bmax) * bacteria - kill_rate * bacteria
+    d/dt(bacteria) <- kgrow_susceptible * (1 - bacteria / bmax) * bacteria - kill_rate * bacteria
 
     bacteria(0) <- rbase
 

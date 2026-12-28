@@ -75,10 +75,10 @@ mg/kg. We reproduce it algebraically (Figure 2 of the paper).
 ```{r figure-2}
 f1max <- 1.25
 f1min <- 0.59
-d50   <- 14.4 / 82.48
+fdepot_dose50   <- 14.4 / 82.48
 
 dw_grid <- seq(0.05, 0.6, length.out = 200)
-f1_grid <- f1min + (f1max - f1min) * exp(-log(2) / d50 * dw_grid)
+f1_grid <- f1min + (f1max - f1min) * exp(-log(2) / fdepot_dose50 * dw_grid)
 
 f1_df <- data.frame(dw = dw_grid, f1 = f1_grid)
 

@@ -98,11 +98,11 @@ CL/F by B:P therefore gives `fu,B x CLint` directly, and the plasma fraction
 unbound cancels:
 
 ```{r reduction}
-bp <- 0.605
-qh <- 90
+bpr <- 0.605
+q_liver <- 90
 reduce <- function(clpo) {
-  clint_b <- clpo / bp
-  fh <- qh / (qh + clint_b)
+  clint_b <- clpo / bpr
+  fh <- q_liver / (q_liver + clint_b)
   c(CLpo = clpo, fH = fh, CL = fh * clpo)
 }
 knitr::kable(
@@ -325,9 +325,9 @@ clint_3a4 <- 0.438 * 137 * 39.8 * 1648 * 60 / 1e6 # uL/min/pmol -> L/h
 clint_hlm <- 25.7 * 39.8 * 1648 * 60 / 1e6        # uL/min/mg   -> L/h
 clint <- clint_3a4 + clint_hlm
 fub <- fup / bp_t
-cl_h_plasma <- bp_t * qh * fub * clint / (qh + fub * clint)
+cl_h_plasma <- bp_t * q_liver * fub * clint / (q_liver + fub * clint)
 c(CLint_L_h = clint, fm_CYP3A4 = clint_3a4 / clint,
-  CL_plasma_L_h = cl_h_plasma, fH = qh / (qh + fub * clint))
+  CL_plasma_L_h = cl_h_plasma, fH = q_liver / (q_liver + fub * clint))
 ```
 
 The 70% CYP3A4 share and the 10 L/h clearance both come back. The
@@ -340,7 +340,7 @@ reach the paper's predicted peak:
 ```{r trazodone-falsifier}
 ka_t <- 1.60
 v_t <- 1.0 * 73
-f_t <- 0.98 * qh / (qh + fub * clint)
+f_t <- 0.98 * q_liver / (q_liver + fub * clint)
 k_t <- cl_h_plasma / v_t
 tmax_t <- log(ka_t / k_t) / (ka_t - k_t)
 cmax_t <- f_t * 30 / v_t * ka_t / (ka_t - k_t) *

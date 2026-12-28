@@ -1,0 +1,32 @@
+names:
+- lmat_invgauss
+- lcv_invgauss
+type: log-transformed-pk
+role: Log of the mean absorption time `MAT` (time) and of the unitless coefficient
+  of variation `CV` of a SINGLE inverse-Gaussian absorption input density, `IG(t)
+  = Dose * F * sqrt(MAT / (2 * pi * CV^2 * t^3)) * exp(-(t - MAT)^2 / (2 * CV^2 *
+  MAT * t))`, where `CV^2` is the density's relative variance of absorption time.
+  Bare counterparts inside `model` are `mat_invgauss` / `cv_invgauss`.
+source_aliases:
+- alias: MAT
+  note: '`MAT`, `CV` -- Ollier 2015 Table II; `MAT`, `CV` -- Doodnaught 2017 Results
+    (subcutaneous input).'
+  from: bullet
+example_models:
+- Ollier_2015_dabigatran.R
+- Doodnaught_2017_buprenorphine_cat.R
+notes: The unnumbered `_invgauss` suffix marks a SINGLE inverse-Gaussian input, as
+  opposed to the numbered `lcv_invgauss1` / `lcv_invgauss2` (and `ltpeak_invgauss1`
+  / `ldtpeak_invgauss2`), which parameterise a weighted SUM of two inverse-Gaussian
+  densities and therefore need an index. `lmat_invgauss` parameterises the input directly
+  by its mean absorption time, whereas the numbered family parameterises each density
+  by its PEAK time (`ltpeak_invgauss<n>`) because that is where the source papers
+  put the random effects; the two are related by `MAT = tpeak / (sqrt(1 + 9/4 * CV^4)
+  - 3/2 * CV^2)` but are not interchangeable once a random effect or covariate acts
+  on one of them. Distinct from `lmat` / `lmtt`, which are the mean absorption / transit
+  times of TRANSIT-chain absorption models, not of an inverse-Gaussian density. Ratified
+  by the maintainers alongside the Ollier 2015 dabigatran extraction (sidecar request-001,
+  q2 option A), documenting names already shipped by `Doodnaught_2017_buprenorphine_cat.R`.
+gloss: canonical log-transformed mean absorption time and coefficient of variation
+  of a single inverse-Gaussian input density
+section: Log-transformed structural PK parameters

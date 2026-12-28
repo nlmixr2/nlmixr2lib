@@ -1,0 +1,20 @@
+names:
+- UGT2B7_372GG
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is homozygous for the variant guanine at nucleotide 372 of
+  the UGT2B7 coding sequence; 0 = otherwise (372AA homozygote or 372AG heterozygote).
+  Encoded by the UGT2B7 372A>G single-nucleotide polymorphism (rs28365063). Time-fixed
+  per subject (germline genotype).
+reference_category: '0 (any non-G/G genotype: 372AA or 372AG). The reference used
+  in effect estimation is the 372AA homozygous wild-type stratum, encoded when all
+  three UGT2B7_372* indicators equal 0.'
+example_models: Milosheska_2016_lamotrigine.R
+notes: Companion canonical to `UGT2B7_372AA` and `UGT2B7_372AG`. The magnitude of
+  the GG effect is by far the largest single-variant effect on lamotrigine apparent
+  clearance identified in Milosheska 2016; the GG homozygote frequency in the paper's
+  Slovenian cohort was 2.0% (2 of 99 subjects), so per-model `covariateData[[UGT2B7_372GG]]$notes`
+  should record the small-N caveat.
+gloss: canonical for UGT2B7 372A>G (rs28365063) homozygous G/G genotype indicator
+section: Concomitant / prior medication

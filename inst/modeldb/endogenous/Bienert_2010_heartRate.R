@@ -35,7 +35,8 @@ Bienert_2010_heartRate <- function() {
         "local clock hour of each heart-rate record. The dark period of the",
         "unit was 20:00-08:00 (Figure 3 shading)."
       ),
-      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)"
+      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)",
+      no_reference = "Clock time for a 24-hour cosine rhythm; the rhythm has an acrophase, not a reference value."
     )
   )
 

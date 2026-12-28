@@ -1,0 +1,33 @@
+names:
+- DTYPE_AGGREGATED
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record is an AGGREGATED-data observation (one arm-mean endpoint
+  value read from a published trial report), 0 = the record is an INDIVIDUAL-patient
+  observation (one subject's value). Marks which of the two evidence types a row carries
+  when both are fitted in one model.
+reference_category: 0 (individual-patient record).
+source_aliases:
+- alias: DTYPE
+  note: '`DTYPE` -- the `$INPUT` column in the Yang 2026 combined control stream,
+    coded 1 = aggregated and 2 = individual; re-coded to a 0/1 binary for the canonical
+    column so it reads as an ordinary indicator.'
+  from: bullet
+example_models:
+- Yang_2026_copd_fev1_adipd_mbma.R
+- Courlet_2022_salbutamol_mbma.R
+notes: Distinguishes the two evidence types WITHIN one data set; it is not a study-design
+  descriptor and says nothing about randomization or blinding. A combined-evidence
+  model typically uses it in three places at once -- the parameter-mean transformation
+  (an arm mean of a log-normally distributed parameter is not log-normal, so an aggregated
+  record needs the normal approximation of the central limit theorem to avoid aggregation
+  bias), the residual-error model (an arm mean of N patients is far less noisy than
+  one patient), and the random-effect structure (subject-level etas are meaningless
+  on an arm mean). Pairs with `N_ARM`, which supplies the N those transformations
+  need. Register a separate canonical rather than overloading this one if a future
+  model needs more than two evidence types (for example reconstructed individual data
+  as a third level).
+gloss: canonical for the aggregated-vs-individual record-type indicator in a combined
+  AD + IPD meta-analysis
+section: COPD FEV1 meta-analysis columns

@@ -1,0 +1,21 @@
+names:
+- DIS_HYPERT_PERCENT
+type: continuous
+scope: specific
+units: '%'
+description: Study- or trial-level percentage (0-100) of the enrolled cohort carrying
+  a hypertension diagnosis at baseline. Continuous covariate scaled in percent (not
+  fraction). The aggregate counterpart of the individual-level binary `DIS_HYPERT`.
+source_aliases:
+- alias: Hypertension
+  note: '`Hypertension` -- Volkova 2023 Table 1 covariate label.'
+  from: bullet
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'Reference: 0% (no hypertensive patients enrolled). MBMA study-arm / trial-level
+  covariate. Family precedent: `DIS_CHD_PERCENT` (Vargo 2014). Distinct from the per-subject
+  binary `DIS_HYPERT` (an individual medical-history flag) and from continuous `SBP`
+  / `DBP` blood-pressure measurements. The percent-vs-fraction scale is load-bearing
+  because the coefficient is a per-percentage-point slope; confirm it against a published
+  contrast before use.'
+gloss: canonical for hypertension cohort prevalence percentage
+section: Formulation / assay / study

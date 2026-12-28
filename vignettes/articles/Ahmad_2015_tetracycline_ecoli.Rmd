@@ -1,0 +1,379 @@
+---
+title: "Tetracycline against porcine E. coli (Ahmad 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tetracycline against porcine E. coli (Ahmad 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Ahmad 2015 grew 50 randomly selected porcine commensal *Escherichia coli*
+strains over a wide range of tetracycline concentrations and summarised each
+optical-density growth curve into a net growth rate. The net growth rate was
+then related to the tetracycline concentration by a three-parameter sigmoid
+Emax model. The paper reports no numeric parameter table: the three parameters
+(maximum net growth rate, EC50, and the Hill coefficient) are shown only as
+per-MIC-group means with 95% confidence intervals in Figure 3, and the
+sub-MIC net growth rates in Figure 2b. All numbers used here were digitised by
+the maintainers from those figures.
+
+The paper's headline findings are that (i) the maximum net growth rate does not
+differ between susceptible and resistant strains, (ii) EC50 rises linearly with
+the strain MIC on a log-log scale, and (iii) the Hill coefficient is larger for
+resistant than for susceptible strains. The first two are shared across all
+strains, so the two packaged files differ only in the Hill coefficient.
+
+| Model file | Strains | Hill coefficient (gamma) | Source |
+|---|---|---|---|
+| `Ahmad_2015_tetracycline_ecoli_susceptible` | MIC < 16 ug/mL (n = 33) | ~2.3 | Figure 3c (green) |
+| `Ahmad_2015_tetracycline_ecoli_resistant` | MIC >= 16 ug/mL (n = 17) | ~7.9 | Figure 3c (red) |
+
+* Citation: `r rxode2::rxode(readModelDb("Ahmad_2015_tetracycline_ecoli_susceptible"))$reference`
+* Article: <https://doi.org/10.1186/s13028-015-0169-0> (PMCID: PMC4657295, open access)
+
+```{r descriptions, results = "asis"}
+for (stem in c("Ahmad_2015_tetracycline_ecoli_susceptible",
+               "Ahmad_2015_tetracycline_ecoli_resistant")) {
+  cat("**`", stem, "`** -- ",
+      rxode2::rxode(readModelDb(stem))$description, "\n\n", sep = "")
+}
+```
+
+There is no structural PK model: the experiments used static tetracycline
+concentrations in broth, so the concentration enters as the covariate
+`CONC_TETRACYCLINE_MGL` and the strain MIC as the covariate `MIC`. There is no
+PKNCA section in this vignette because no drug concentration-time profile is
+simulated.
+
+# Population
+
+The pharmacodynamic "population" is 50 porcine commensal *E. coli* isolates
+obtained in 2010 from 160 healthy pigs at slaughter in Danish herds (DANMAP),
+of which 50 were randomly selected and considered representative of the Danish
+pig population. Seventeen (34%) were tetracycline-resistant (MIC >= 16 ug/mL)
+and 33 were susceptible. Growth curves were measured in a BioScreen C
+(optical density at 600 nm every 5 min, 18 h at 37 C, continuous shaking) in
+Cation-Adjusted Mueller-Hinton 2 broth at about 5 x 10^4 CFU/mL, in biological
+triplicate. Susceptible isolates were grown in two-fold tetracycline dilutions
+from 0.03 to 8 ug/ml and resistant isolates from 0.5 to 128 ug/ml, each with a
+drug-free control. The exponential phase below OD = 0.1 was fitted for the net
+growth rate (Equation 1), then the growth-rate-versus-concentration relation
+was fitted per strain by the sigmoid Emax model (Equation 2) using `nls()`.
+
+# The equations
+
+Equation 1 (exponential growth of the OD): `Y_t = lambda * exp(mu * t) + beta`,
+where `mu` is the per-strain, per-concentration net growth rate. Equation 2
+(sigmoid Emax relating `mu` to the concentration `c`):
+
+`alpha(c) = alphamax - alphamax * (c/EC50)^gamma / (1 + (c/EC50)^gamma)`
+
+which simplifies to `alpha(c) = alphamax / (1 + (c/EC50)^gamma)`. The packaged
+models write this simplified form, integrate an exponential-growth count
+`d/dt(cfu) = alpha * cfu` (the OD being taken proportional to CFU, per the
+paper's linearity assumption below OD 0.1), and observe `log_cfu = log10(cfu)`.
+The net growth rate `alpha` is available as an intermediate in the solve output.
+
+# Source trace
+
+| Item | Value(s) | Source |
+|---|---|---|
+| Equation 1, OD growth `Y_t = lambda e^(mu t) + beta` | -- | Equation 1 |
+| Equation 2, sigmoid Emax `alpha(c)` | -- | Equation 2 |
+| `lkgrowth` (alphamax) | log(1.85) | Figure 3b (digitised); no S/R difference (P = 0.97) |
+| `lec50` (EC50 at MIC = 1 ug/mL) | log(0.493) | Figure 3d (digitised); log-log intercept |
+| `e_mic_ec50` (log-log slope) | 1.001 | Figure 3d (digitised); R^2 = 0.99 |
+| `lhill` susceptible / resistant | log(2.3) / log(7.9) | Figure 3c (digitised); P < 0.00001 |
+| `cfu0` | fixed(5e4) | Methods (Growth curves): inoculum ~5 x 10^4 CFU/mL |
+| `addSd_log_cfu` | fixed(0) | not reported (per-strain nls fits, figure-only means) |
+
+```{r digitised}
+# Values digitised by the maintainers from Ahmad 2015 Figure 3 (axis-calibrated
+# pixel readings). Figure 3d is a log-axis EC50; Figures 3b/3c are linear.
+fig3 <- tibble::tibble(
+  mic   = c(0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512),
+  # Figure 3d, EC50 (ug/mL)
+  ec50  = c(0.131, 0.180, 0.449, 1.118, 2.028, 3.397,
+            10.738, 17.987, 44.808, 66.634, 111.621, 179.705),
+  # Figure 3b, maximum net growth rate alphamax (1/h)
+  amax  = c(1.840, 1.823, 1.927, 2.031, 1.955, 1.879,
+            1.802, 1.771, 1.830, 1.879, 1.875, 1.868),
+  # Figure 3c, Hill coefficient gamma
+  gamma = c(2.0, 2.0, 5.1, 8.2, 7.2, 6.1,
+            13.7, 6.3, 6.5, 8.4, 6.2, 4.1),
+  resistant = mic >= 16
+)
+
+# Figure 2b, net growth rate (1/h) at sub-MIC fractions, by susceptibility.
+fig2b <- tibble::tribble(
+  ~resistant, ~frac,  ~alpha,
+  FALSE,      1 / 8,  1.57,
+  FALSE,      1 / 4,  1.33,
+  FALSE,      1 / 2,  0.88,
+  TRUE,       1 / 8,  1.84,
+  TRUE,       1 / 4,  1.80,
+  TRUE,       1 / 2,  1.64
+)
+```
+
+# Validation
+
+The packaged models are solved directly; every check reads `rxSolve()` output
+rather than a copy of the equation.
+
+```{r solve-helper}
+# Read each packaged model once (compiling it is the expensive step) and reuse
+# the object for every check below.
+sus <- "Ahmad_2015_tetracycline_ecoli_susceptible"
+res <- "Ahmad_2015_tetracycline_ecoli_resistant"
+msus <- readModelDb(sus)
+mres <- readModelDb(res)
+
+# Solve a (pre-read) model at a set of (MIC, concentration) points in a single
+# rxSolve call and return the net growth rate alpha and log_cfu at t = 1 h
+# (alpha is constant in time, so the time only scales log_cfu). The MIC may be a
+# scalar (recycled) or one value per concentration.
+solve_pd <- function(mod, mic, conc, t = 1) {
+  ev <- data.frame(
+    id = seq_along(conc), time = t, evid = 0, amt = NA_real_,
+    MIC = mic, CONC_TETRACYCLINE_MGL = conc
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(conc), !anyNA(out$alpha), !anyNA(out$log_cfu))
+  out
+}
+```
+
+## Gate 1: the Emax definition (tight)
+
+By construction `alpha(0) = alphamax` and `alpha(EC50) = alphamax / 2`. The
+EC50 at a given MIC is `exp(lec50) * MIC^e_mic_ec50`; solving the model at that
+concentration must return exactly half the drug-free rate.
+
+```{r gate-1}
+amax_ref <- 1.85
+ec50_at <- function(mic) 0.493 * mic^1.001
+
+g1 <- bind_rows(
+  solve_pd(msus, mic = 4, conc = c(0, ec50_at(4))) |> mutate(model = "susceptible"),
+  solve_pd(mres, mic = 64, conc = c(0, ec50_at(64))) |> mutate(model = "resistant")
+)
+# alpha at zero drug equals alphamax; alpha at EC50 equals alphamax/2.
+stopifnot(
+  max(abs(g1$alpha[g1$CONC_TETRACYCLINE_MGL == 0] - amax_ref)) < 1e-6,
+  max(abs(g1$alpha[g1$CONC_TETRACYCLINE_MGL > 0] - amax_ref / 2)) < 1e-6
+)
+```
+
+## Gate 2: EC50 rises with MIC on a log-log line (Figure 3d)
+
+The packaged EC50 is `0.493 * MIC^1.001`; the digitised Figure 3d points are the
+twelve per-MIC-group EC50 values. The model reproduces them within digitisation
+scatter, and a log-log regression of the digitised points recovers the paper's
+reported slope (~1) and R^2 (~0.99).
+
+```{r gate-2}
+# The file encodes EC50 = exp(lec50) * MIC^e_mic_ec50 = 0.493 * MIC^1.001.
+model_ec50 <- ec50_at(fig3$mic)
+
+# Independent confirmation that the file's half-max really sits at model_ec50:
+# solve all twelve MICs at conc = model_ec50 in one call and confirm the net
+# growth rate is exactly alphamax/2 there (one rxSolve, not a root-find).
+half_chk <- solve_pd(msus, mic = fig3$mic, conc = model_ec50)
+stopifnot(max(abs(half_chk$alpha - amax_ref / 2)) < 1e-6)
+
+cmp <- fig3 |>
+  mutate(model_ec50 = model_ec50,
+         pct_diff = 100 * (model_ec50 - ec50) / ec50)
+
+cmp |>
+  select(mic, ec50, model_ec50, pct_diff) |>
+  mutate(across(c(ec50, model_ec50), \(x) round(x, 3)),
+         pct_diff = round(pct_diff, 1)) |>
+  rename("MIC (ug/mL)" = mic, "Digitised EC50 (ug/mL)" = ec50,
+         "Model EC50 (ug/mL)" = model_ec50, "% difference" = pct_diff) |>
+  knitr::kable()
+
+# The paper's own regression, recovered from the digitised points.
+ll <- lm(log10(ec50) ~ log10(mic), data = fig3)
+stopifnot(
+  abs(coef(ll)[["log10(mic)"]] - 1) < 0.05,   # slope ~ 1
+  summary(ll)$r.squared > 0.98,               # R^2 ~ 0.99 (paper)
+  # Model line tracks the digitised points: robust central agreement.
+  median(abs(cmp$pct_diff)) < 15,
+  quantile(abs(cmp$pct_diff), 0.9) < 45
+)
+```
+
+## Gate 3: maximum net growth rate, no susceptible/resistant difference (Figure 3b)
+
+```{r gate-3}
+# Both files share alphamax, and it sits inside the digitised Figure 3b range.
+sus_amax <- solve_pd(msus, mic = 1, conc = 0)$alpha
+res_amax <- solve_pd(mres, mic = 1, conc = 0)$alpha
+stopifnot(
+  abs(sus_amax - res_amax) < 1e-8,                      # no S/R difference (P = 0.97)
+  sus_amax >= min(fig3$amax), sus_amax <= max(fig3$amax)
+)
+```
+
+## Gate 4: the Hill coefficient is larger for resistant strains (Figure 3c)
+
+```{r gate-4}
+# Recover gamma from each file by the slope of the sigmoid at its EC50.
+# Simpler: compare the packaged hill values via a known concentration ratio.
+# alpha(EC50*r) / alphamax = 1 / (1 + r^gamma); solve for gamma.
+gamma_of <- function(mod, mic) {
+  r <- 2
+  a <- solve_pd(mod, mic = mic, conc = r * ec50_at(mic))$alpha
+  frac <- (amax_ref / a) - 1          # = r^gamma
+  log(frac) / log(r)
+}
+gamma_sus <- gamma_of(msus, 1)
+gamma_res <- gamma_of(mres, 64)
+stopifnot(
+  gamma_res > gamma_sus,                               # P < 0.00001
+  abs(gamma_sus - 2.3) < 0.05, abs(gamma_res - 7.9) < 0.05
+)
+```
+
+## Gate 5: sub-MIC net growth rates (Figure 2b)
+
+Figure 2b shows the net growth rate at 1/8, 1/4 and 1/2 of each strain's MIC,
+separately for susceptible and resistant strains. Because EC50 is proportional
+to MIC, the model's sub-MIC rate depends only on the fraction, not on the MIC
+itself, so one curve per susceptibility group covers every strain.
+
+```{r gate-5}
+# Model rate at each sub-MIC fraction (any MIC gives the same fractional rate).
+sub <- fig2b |>
+  rowwise() |>
+  mutate(model_alpha = {
+    mod <- if (resistant) mres else msus
+    mic0 <- if (resistant) 64 else 1
+    solve_pd(mod, mic = mic0, conc = frac * mic0)$alpha
+  }) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model_alpha - alpha) / alpha)
+
+sub |>
+  mutate(group = ifelse(resistant, "resistant", "susceptible"),
+         frac = c("1/8", "1/4", "1/2")[match(frac, c(1 / 8, 1 / 4, 1 / 2))]) |>
+  select(group, frac, alpha, model_alpha, pct_diff) |>
+  mutate(across(c(alpha, model_alpha), \(x) round(x, 2)), pct_diff = round(pct_diff, 1)) |>
+  rename("Group" = group, "Fraction of MIC" = frac,
+         "Figure 2b alpha (1/h)" = alpha, "Model alpha (1/h)" = model_alpha,
+         "% difference" = pct_diff) |>
+  knitr::kable()
+
+# Susceptible strains reproduce Figure 2b across all three fractions.
+sus_rows <- sub |> filter(!resistant)
+stopifnot(max(abs(sus_rows$pct_diff)) < 20)
+
+# Resistant strains reproduce Figure 2b at 1/8 and 1/4 MIC; the 1/2-MIC point
+# (right at EC50) is over-inhibited by the grouped-mean model -- see the
+# Assumptions section. Gate only the two points that the grouped model fits.
+res_rows <- sub |> filter(resistant, frac < 0.5)
+stopifnot(max(abs(res_rows$pct_diff)) < 10)
+```
+
+# Growth curves (Figure 1)
+
+Figure 1 shows exponential growth curves at a range of concentrations for a
+single susceptible strain (MIC = 0.5 ug/mL), cut off at OD = 0.1. With a
+constant net growth rate the packaged model integrates `cfu0 * exp(alpha * t)`,
+so `log10(cfu)` rises linearly at `alpha / ln(10)` per hour; higher
+concentrations flatten the slope.
+
+```{r figure-1, fig.cap = "Model growth curves (log10 CFU, proportional to OD) for a susceptible strain with MIC = 0.5 ug/mL at a range of tetracycline concentrations, in the format of Figure 1 of Ahmad 2015."}
+times <- seq(0, 10, by = 0.1)
+concs <- c(0, 0.0625, 0.125, 0.25, 0.5)
+gc <- lapply(concs, function(cc) {
+  ev <- data.frame(id = 1, time = times, evid = 0, amt = NA_real_,
+                   MIC = 0.5, CONC_TETRACYCLINE_MGL = cc)
+  out <- rxode2::rxSolve(msus, ev, returnType = "data.frame")
+  data.frame(time = times, log_cfu = out$log_cfu, conc = cc)
+}) |> bind_rows() |>
+  mutate(conc = factor(conc, levels = concs,
+                       labels = paste0(concs, " ug/mL")))
+
+ggplot(gc, aes(time, log_cfu, colour = conc)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "log10 CFU/mL (proportional to OD)",
+       colour = "Tetracycline") +
+  theme_bw()
+```
+
+# Concentration-effect curves (Figure 2b / Figure 3)
+
+```{r conc-effect, fig.cap = "Net growth rate against tetracycline concentration, as a fraction of the strain MIC, for the susceptible (gamma ~2.3) and resistant (gamma ~7.9) models, with the digitised Figure 2b points overlaid."}
+fr <- seq(0, 1.2, by = 0.01)
+curve_df <- bind_rows(
+  tibble::tibble(group = "susceptible",
+                 frac = fr,
+                 alpha = solve_pd(msus, mic = 1, conc = fr * 1)$alpha),
+  tibble::tibble(group = "resistant",
+                 frac = fr,
+                 alpha = solve_pd(mres, mic = 64, conc = fr * 64)$alpha)
+)
+pts <- fig2b |> mutate(group = ifelse(resistant, "resistant", "susceptible"))
+
+ggplot(curve_df, aes(frac, alpha, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = pts, aes(frac, alpha, colour = group), size = 2.5) +
+  labs(x = "Tetracycline concentration (fraction of MIC)",
+       y = "Net growth rate (1/h)", colour = "Strains") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **All parameter values are digitised from figures.** Ahmad 2015 reports no
+  numeric parameter table. `alphamax` (Figure 3b), the EC50-MIC log-log line
+  (Figure 3d) and the Hill coefficients (Figure 3c) were read from
+  axis-calibrated pixel positions by the maintainers, so they carry
+  digitisation uncertainty. The digitised log-log regression recovered a slope
+  of `r round(coef(lm(log10(ec50) ~ log10(mic), data = fig3))[["log10(mic)"]], 3)`
+  and R^2 of
+  `r round(summary(lm(log10(ec50) ~ log10(mic), data = fig3))$r.squared, 3)`,
+  matching the paper's reported "linear on a log-log scale, R^2 = 0.99".
+* **The Hill coefficients are group means with wide spread.** The susceptible
+  value (~2.3) is the n-weighted mean of the per-MIC-group means (2.0-8.2, most
+  strains at the low-MIC end near 2.0); the resistant value (~7.9) is the
+  n-weighted mean of 4.1-13.7. The authors explicitly caution that the
+  resistant Hill coefficient is uncertain because there were few data points
+  near EC50 at high MIC. A user modelling a specific strain may override `lhill`.
+* **EC50 is shared between the two files.** Figure 3d reports one log-log line
+  across all strains, so both files use `EC50 = 0.493 * MIC^1.001`. The two
+  files differ only in the Hill coefficient, which is the paper's headline
+  susceptible-versus-resistant difference (P < 0.00001).
+* **Resistant strains at 1/2 MIC (Gate 5).** With the shared EC50 line, 1/2 MIC
+  sits essentially at EC50, so the grouped-mean model predicts ~alphamax/2 there
+  for both groups, whereas Figure 2b shows resistant strains still growing at
+  ~1.64 /h. This is a residual inconsistency between Figure 3d (one EC50-MIC
+  line for all strains) and Figure 2b (resistant strains barely inhibited at
+  sub-MIC): it would require the resistant EC50/MIC ratio to exceed ~0.5, which
+  the single reported log-log line does not resolve. The parameters are taken
+  from Figure 3 (the source of the model parameters) and are not tuned to
+  Figure 2b; the discrepancy is flagged rather than fitted away. The resistant
+  model reproduces Figure 2b at 1/8 and 1/4 MIC.
+* **No PK, no variability, no residual error.** The experiments used static
+  broth concentrations, so there is no PK model and the concentration is a
+  covariate. The figure-only group means carry no estimated variance components,
+  so there are no eta parameters and the residual SD is fixed at zero for
+  typical-value simulation.
+* **OD taken proportional to CFU.** The paper assumes a linear OD-to-CFU
+  relation below OD 0.1 (the fitted exponential-growth window); the packaged
+  `cfu` state and `cfu0` (5 x 10^4 CFU/mL inoculum) inherit that assumption, and
+  the net growth rate `alpha` is the quantity actually validated against the
+  figures.

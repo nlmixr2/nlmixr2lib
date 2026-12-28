@@ -1,0 +1,28 @@
+names:
+- VASCACC_AVF2N
+type: binary
+scope: general
+units: (binary)
+description: 1 = the haemodialysis session was performed through an arteriovenous
+  fistula cannulated in a DOUBLE-needle setup (separate arterial-draw and venous-return
+  needles, so there is no single-needle recirculation); 0 = any other access type.
+  Per-subject (or per-session) indicator describing how the patient is cannulated
+  for extracorporeal therapy; see the sister entry `VASCACC_AVF1N` for the family
+  rationale and the distinction from the circuit-flow and therapy-presence covariates.
+reference_category: 0 (tunnelled dialysis catheter, TDC), shared with `VASCACC_AVF1N`;
+  both indicators 0 selects the TDC reference level.
+source_aliases:
+- alias: CVC0SN1DN2
+  note: '`CVC0SN1DN2` (three-level integer selector, level 2; decompose to binary
+    indicators) -- used in `Kong_2025_piperacillin_tazobactam.R`.'
+  from: bullet
+example_models: Kong_2025_piperacillin_tazobactam.R
+notes: 'Sister canonical to `VASCACC_AVF1N`; the two are mutually exclusive (a subject
+  with both set to 1 is invalid). Kong 2025 found the access-type effect statistically
+  significant but clinically limited (Discussion: "the difference in extraction ratio
+  between the vascular access types were limited and therefore not expected to be
+  clinically relevant"), and the analogous access-type effect on the PIPERACILLIN
+  extraction ratio did NOT survive backward elimination (dOFV +11.26), so piperacillin
+  keeps a single 64.0% extraction ratio.'
+gloss: canonical for double-needle arteriovenous-fistula vascular-access indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy
