@@ -1,0 +1,15 @@
+names:
+- STUDY_GIRAFFE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from GIRAFFE (905-CL-075, NCT01262391), the richly sampled
+  single-ascending-dose trial of solifenacin suspension in children and adolescents
+  with overactive bladder; 0 = record from the LION phase III trial (905-CL-076).
+  Time-fixed per subject.
+reference_category: 0 (LION trial).
+example_models: Tannenbaum_2020_solifenacin_oab.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family.
+gloss: canonical for the GIRAFFE solifenacin single-ascending-dose pediatric OAB study
+  indicator
+section: In-vitro signaling-network perturbation inputs

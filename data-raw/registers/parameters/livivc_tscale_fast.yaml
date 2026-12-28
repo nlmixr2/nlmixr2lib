@@ -1,0 +1,22 @@
+names:
+- livivc_tscale_fast
+- livivc_tscale_medium
+- livivc_tscale_slow
+type: log-transformed-pk
+role: One `livivc_tscale` per formulation, in an IVIVC that carries several formulations
+  at once and picks one with `FORM_<drug>_<formulation>` indicators; inside `model()`
+  the selected value is assembled into the bare `ivivc_tscale`. Follows the formulation-suffix
+  form of the `lra_<formulation>` entry.
+source_aliases:
+- alias: Sf
+  note: '`Sf` -- Coutinho 2025 Eqs. 8-10 and Table V (''Regression Sf''), the dissolution
+    scaling factor that multiplies the dissolution rate coefficient `kd`.'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24 with the Coutinho 2025 extraction. A
+  multiplier on the rate coefficient of an autonomous dissolution ODE (`dM/dt = -Sf
+  * kd * g(M)`) is the same as evaluating the in vitro dissolution on the clock `Sf
+  * t`, so it is the Levy time-scaling factor `b2` with `b3 = 1` and takes this name
+  rather than a separate `sf_diss` family.
+gloss: canonical formulation-suffixed IVIVC time-scaling factors
+section: Log-transformed structural PK parameters

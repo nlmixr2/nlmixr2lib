@@ -1,0 +1,25 @@
+names:
+- LYMPHOCYTOSIS_PROLONGED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = prolonged hyperlymphocytosis (pHL) on a BTK inhibitor, the absolute
+  lymphocyte count (ALC) at month 3 of treatment larger than at month 0; 0 = transient
+  hyperlymphocytosis (tHL), ALC at month 3 lower than at month 0. Subject-level (time-fixed).
+reference_category: 0 (transient hyperlymphocytosis, tHL).
+source_aliases:
+- alias: c_i
+  note: '`c_i` -- Cadot 2024 S1 File Modeling Section 2.2.2 (`c_i = 1` if patient
+    i is in the pHL group, 0 if in the tHL group).'
+  from: bullet
+- alias: pHL
+  note: '`pHL` / `tHL` -- group labels.'
+  from: bullet
+example_models: Cadot_2024_ibrutinib_cll.R
+notes: The classification is defined by the on-treatment response itself (month-3
+  ALC), so it is a post-baseline grouping, not a pre-treatment predictor; record the
+  defining rule in each model's `covariateData[[LYMPHOCYTOSIS_PROLONGED]]$notes`.
+  Cadot 2024 adopts the cut-off of earlier ibrutinib clinical reports. Patterned on
+  `ESA_HYPORESPONDER` (a paper-defined response-class indicator).
+gloss: canonical for ibrutinib-induced prolonged-hyperlymphocytosis group indicator
+section: Drug exposure metrics

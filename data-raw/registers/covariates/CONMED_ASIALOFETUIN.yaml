@@ -1,0 +1,19 @@
+names:
+- CONMED_ASIALOFETUIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal received asialofetuin before the modelled dose to saturate
+  the hepatic asialoglycoprotein receptor (ASGPR), 0 = not pretreated. Per-subject
+  (per-group) covariate.
+reference_category: 0 (no asialofetuin; ASGPR available).
+example_models: SteenLouws_2019_il410fp_rat.R
+notes: 'Member of the auto-approved `CONMED_<INN>` family, named for the competing
+  glycoprotein ligand (asialofetuin has no INN). Mechanistically parallel to the `CONMED_CLODRONATE`
+  / `CONMED_PHOSPHATIDYLCHOLINE` hepatic-uptake blockade pretreatments: it blocks
+  a clearance receptor rather than carrying its own PK. Distinct from `FORM_IL410FP_HIGHSA`,
+  which encodes the dosed protein''s own sialylation (the property that determines
+  whether the ASGPR recognises it); the two covariates act through the same receptor
+  but one is the ligand property and the other a competitive block.'
+gloss: canonical for asialofetuin ASGPR-blockade pretreatment indicator
+section: Pregnancy / hormonal status

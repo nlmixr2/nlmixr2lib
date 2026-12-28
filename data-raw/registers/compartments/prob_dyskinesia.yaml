@@ -1,0 +1,18 @@
+names:
+- prob_dyskinesia
+role: Probability that a patient reports aggravation of dyskinesia as a treatment-emergent
+  adverse event at any point during a study. A per-subject binary outcome modelled
+  by logistic regression on drug exposure, not a time-to-event or per-visit incidence.
+example_models: Knebel_2012_istradefylline_dyskinesia.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
+  the `prob_<endpoint>` output-naming shape founded by `prob_roc` and extended by
+  `prob_scc`. Distinct from `sur` (a survival probability derived from a cumulative
+  hazard) and from `prob_scc` (a state-occupancy probability in a multistate model):
+  this endpoint has no time dimension at all -- it is the probability of the event
+  having occurred at some point over the whole study, so it is constant in `time`
+  for a given exposure. The founding model exposes it with a small placeholder additive
+  residual so the nlmixr2 likelihood machinery accepts the forward-simulation model;
+  the source analysis maximises a Bernoulli likelihood on the observed 0/1 indicator
+  and has no observation-error model.'
+gloss: canonical dyskinesia adverse-event probability output
+section: Paper-specific PD-endpoint output states

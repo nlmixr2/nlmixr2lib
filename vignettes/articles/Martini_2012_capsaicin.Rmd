@@ -1,0 +1,319 @@
+---
+title: "Capsaicin 8% patch (Martini 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Capsaicin 8% patch (Martini 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Martini_2012_capsaicin"))$reference`
+* Article: <https://doi.org/10.2147/JPR.S30406> (open access)
+
+`r rxode2::rxode(readModelDb("Martini_2012_capsaicin"))$description`
+
+Martini et al. (2012) fitted a pharmacodynamic model, with no PK component,
+to the weekly average numerical pain rating score (NPRS, 0 = no pain to
+10 = worst possible pain) of 91 patients with painful diabetic peripheral
+neuropathy over the 12 weeks after a single application of the capsaicin
+8% patch (NGX-4010, Qutenza). The drug effect follows a Bateman function of
+time since application (Eq 1), scaled by a magnitude `alpha` that may be
+negative (a worsening of pain, Eq 2-3). A NONMEM `$MIX` mixture on the onset
+rate constant, the offset rate constant and `alpha` separates four response
+groups (Table 2):
+
+| Subgroup | Behaviour | konset (1/week) | koffset (1/week) | alpha |
+|---|---|---|---|---|
+| 1 (n = 3) | worsening of pain | 0.76 | 0 | -0.2 |
+| 2 (n = 28) | no response | 0 | 0 | 0 |
+| 3 (n = 29) | transient response, slow return to baseline | 0.76 | 0.09 | 0.79 |
+| 4 (n = 31) | sustained response | 0.76 | 0 | 0.79 |
+
+# Population
+
+Ninety-one adults with neuropathic pain in both feet secondary to type 1
+or type 2 diabetes for at least 3 months and a baseline NPRS of 3 or greater
+were analysed (NCT00082316; randomised, open-label, multicentre). Mean age
+was 58.7 (SD 11.2) years, 30.8% were 65 or older, 42.9% were women, mean
+body weight was 97.7 (SD 22.9) kg and mean height 172.5 (SD 9.8) cm; 75.8%
+were White, 11.0% African American, 9.9% Hispanic and 3.3% other (Table 1).
+After 60 minutes of topical lidocaine 4%, up to four 20 x 14 cm capsaicin
+8% (640 ug/cm^2) patches were applied for 60-90 minutes. The daily 24-hour
+average NPRS was averaged by week, without imputation; 13 patients who
+terminated early are included. The same information is available
+programmatically via `readModelDb("Martini_2012_capsaicin")()$population`.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Drug effect `bateman` | konset / (konset - koffset) * (exp(-koffset t) - exp(-konset t)) | Eq 1 |
+| `score` (NPRS) | NPRS0 * (1 - alpha * Effect) | Eq 2 |
+| Additive IIV on alpha, NPRS0, konset; log-normal on koffset | -- | Eq 3 and text after it |
+| Additive residual error | NPRS_obs = NPRS_pred + eps | Eq 4 |
+| Four-class mixture on konset, koffset, alpha | -- | Methods "Mixture model"; Table 2 |
+| `e0` | 6.0 | Table 2, NPRS0 (all subgroups) |
+| `konset` | 0.76 1/week | Table 2, subgroups 1, 3, 4 |
+| `lkoffset_mix3` | log(0.09) 1/week | Table 2, subgroup 3 |
+| `imax` | 0.79 | Table 2, alpha, subgroups 3 and 4 |
+| `imax_mix1` | -0.2 | Table 2, alpha, subgroup 1 |
+| Subgroup 2 konset = alpha = 0, no random effect | 0 | Table 2 ('0 +/- NE'); Results "Speed of onset" |
+| `p_cohort1`, `p_cohort2`, `p_cohort3` | 3/91, 28/91, 29/91 | Results "Description of the four subgroups" (classified sizes) |
+| `etae0` | 2.04 | Table 2, NPRS0 IIV (24% CV) |
+| `etakonset` | 0.20 | Table 2, konset IIV (58% CV) |
+| `etalkoffset_mix3` | 1.30 | Table 2, koffset IIV (114% CV) |
+| `etaimax` | 0.20 | Table 2, alpha IIV (57% CV; 232% in subgroup 1) |
+| `addSd` | sqrt(0.51) | Table 2, additive residual error |
+
+The printed %CVs confirm that the IIV column holds variances:
+sqrt(2.04) / 6.0 = 24%, sqrt(0.20) / 0.76 = 59%, sqrt(0.20) / 0.79 = 57%,
+sqrt(0.20) / 0.2 = 224% (printed 232%, consistent with an unrounded alpha
+near -0.19) and, for the log-normal koffset eta, sqrt(1.30) = 114%.
+
+# Model set-up
+
+```{r model}
+mod <- readModelDb("Martini_2012_capsaicin")
+ui <- rxode2::rxode(mod)
+modTyp <- rxode2::zeroRe(ui)
+```
+
+The model has no compartments and no dosing: the patch is applied at
+time 0 and every record is an observation of `score` at a time in weeks.
+The `mixest` data column (1-4) pins a subject to a subgroup; without it,
+`mix()` draws the subgroup with the probabilities `p_cohort1` to
+`p_cohort3`.
+
+```{r events}
+weeks <- seq(0, 12, by = 0.25)
+nPerGroup <- 200
+events <- expand.grid(time = weeks, id = seq_len(4 * nPerGroup)) |>
+  dplyr::mutate(
+    evid = 0,
+    mixest = (id - 1) %/% nPerGroup + 1
+  ) |>
+  dplyr::select(id, time, evid, mixest) |>
+  dplyr::arrange(id, time)
+
+# The subgroup is attached to the solved output by id; the solve reads
+# `mixest` from the event table but does not return it.
+subgroupOf <- dplyr::distinct(events, id, mixest)
+addSubgroup <- function(x) {
+  x |>
+    dplyr::mutate(id = as.integer(as.character(id))) |>
+    dplyr::left_join(subgroupOf, by = "id")
+}
+```
+
+# Typical-value time courses
+
+The typical subgroup profiles have closed forms. The onset half-life is
+ln(2) / konset = 0.91 weeks and the offset half-life is ln(2) / koffset =
+7.7 weeks (the paper prints 7.8), and the subgroup-3 nadir falls at
+ln(konset / koffset) / (konset - koffset) weeks (Results: "a nadir ...
+between weeks 3 and 4").
+
+```{r typical}
+typEvents <- events |> dplyr::filter(id %in% (0:3 * nPerGroup + 1))
+typ <- rxode2::rxSolve(modTyp, typEvents, returnType = "data.frame") |>
+  addSubgroup()
+
+konset <- 0.76
+koffset <- 0.09
+closedForm <- function(t, kon, koff, alpha) {
+  eff <- if (kon == 0) 0 * t else kon / (kon - koff) * (exp(-koff * t) - exp(-kon * t))
+  6.0 * (1 - alpha * eff)
+}
+typ <- typ |>
+  dplyr::mutate(
+    ref = dplyr::case_when(
+      mixest == 1 ~ closedForm(time, konset, 0, -0.2),
+      mixest == 2 ~ closedForm(time, 0, 0, 0),
+      mixest == 3 ~ closedForm(time, konset, koffset, 0.79),
+      mixest == 4 ~ closedForm(time, konset, 0, 0.79)
+    )
+  )
+
+tNadir <- log(konset / koffset) / (konset - koffset)
+grp3 <- typ |> dplyr::filter(mixest == 3)
+stopifnot(
+  # The solve evaluates Eq 1-2 directly, so only floating-point error
+  # separates it from the closed form.
+  max(abs(typ$score - typ$ref)) < 1e-8,
+  abs(log(2) / konset - 0.91) < 0.005,
+  abs(log(2) / koffset - 7.8) < 0.1,
+  tNadir > 3, tNadir < 4,
+  abs(grp3$time[which.min(grp3$score)] - tNadir) <= 0.125
+)
+tNadir
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4}
+ggplot(typ, aes(time, score, colour = factor(mixest))) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 12, 2)) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(x = "Time after patch application (weeks)", y = "NPRS",
+       colour = "Subgroup",
+       title = "Typical NPRS time course per mixture subgroup")
+```
+
+# Replicate Figure 1B-E and Table 3
+
+Figure 1B-E shows the observed mean NPRS (+/- SEM) in each classified
+subgroup and Table 3 the mean percentage reduction from baseline at weeks
+4 and 12. The stochastic simulation below draws 200 virtual patients per
+subgroup (all random effects, no residual error) and summarises the
+individual percentage reduction from each patient's own baseline. Table 3
+summarises observed means over patients classified after the fit, so the
+comparison is approximate; the simulated median is used because the
+additive konset eta lets about 4.5% of patients draw a negative konset, for
+which Eq 1 grows exponentially (see Assumptions and deviations).
+
+```{r vpc-sim}
+rxode2::rxSetSeed(20120315)
+sim <- rxode2::rxSolve(ui, events, returnType = "data.frame") |>
+  addSubgroup()
+base <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(id, base = e0_i)
+sim <- sim |>
+  dplyr::left_join(base, by = "id") |>
+  dplyr::mutate(pctRed = 100 * (base - ipredSim) / base)
+
+negKonset <- sim |>
+  dplyr::filter(time == 0, mixest != 2) |>
+  dplyr::summarise(frac = mean(konset_i < 0))
+negKonset
+```
+
+```{r fig1, fig.width = 8, fig.height = 6}
+table3 <- data.frame(
+  mixest = rep(1:4, each = 2),
+  time = rep(c(4, 12), 4),
+  obs = c(-34.7, -28.0, 0.01, -5.62, 42.5, 15.6, 61.7, 69.7)
+)
+band <- sim |>
+  dplyr::group_by(mixest, time) |>
+  dplyr::summarise(
+    med = median(pctRed),
+    lo = quantile(pctRed, 0.25),
+    hi = quantile(pctRed, 0.75),
+    .groups = "drop"
+  )
+ggplot(band, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  geom_point(data = table3, aes(time, obs), colour = "darkorange", size = 2.5) +
+  facet_wrap(~mixest, labeller = label_both) +
+  scale_x_continuous(breaks = seq(0, 12, 2)) +
+  labs(x = "Time after patch application (weeks)",
+       y = "Reduction in NPRS from baseline (%)",
+       title = "Simulated median and interquartile range per subgroup",
+       caption = "Replicates Figure 1B-E of Martini 2012; orange points are Table 3 observed means.")
+```
+
+```{r table3}
+cmp <- sim |>
+  dplyr::filter(time %in% c(4, 12)) |>
+  dplyr::group_by(mixest, time) |>
+  dplyr::summarise(sim_median = median(pctRed), .groups = "drop") |>
+  dplyr::left_join(table3, by = c("mixest", "time")) |>
+  dplyr::mutate(diff = sim_median - obs)
+cmp |>
+  dplyr::rename(
+    "Subgroup" = mixest,
+    "Week" = time,
+    "Simulated median reduction (%)" = sim_median,
+    "Table 3 observed mean reduction (%)" = obs,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Responding subgroups (3 and 4): a mis-transcribed alpha, konset or
+  # koffset moves the median by tens of points.
+  all(abs(cmp$diff[cmp$mixest %in% 3:4]) < 15),
+  # Non-responders carry no drug effect at all.
+  all(cmp$sim_median[cmp$mixest == 2] == 0)
+)
+```
+
+Subgroups 3 and 4 match Table 3 to within a few percentage points at weeks
+4 and 12. The typical subgroup-1 patient (n = 3) worsens by about 20%
+(alpha = -0.2), with a wide spread between patients (the alpha IIV is 232%
+CV in this subgroup), less than the 28-35% observed in its three patients;
+the typical value is what the paper estimates, and the paper itself
+cautions that this group is too small to be robust (Discussion).
+
+# Mixture draw
+
+Without a `mixest` column, `mix()` assigns subgroups at random with the
+classified proportions. The realised frequencies of a 400-patient draw are:
+
+```{r mix-draw}
+rxode2::rxSetSeed(1)
+drawEvents <- data.frame(id = rep(1:400, each = 2), time = rep(c(0, 12), 400),
+                         evid = 0)
+draw <- rxode2::rxSolve(ui, drawEvents, returnType = "data.frame") |>
+  dplyr::filter(time == 0)
+freq <- c(
+  subgroup2 = mean(draw$konset_i == 0),
+  subgroup3 = mean(draw$koffset_i > 0)
+)
+round(rbind(simulated = freq, expected = c(28, 29) / 91), 3)
+stopifnot(all(abs(freq - c(28, 29) / 91) < 0.08))
+```
+
+# PKNCA validation
+
+The model has no drug concentration: the effect is a function of time
+since patch application only, so there is nothing for a non-compartmental
+analysis to summarise. In place of PKNCA, the closed-form checks of the
+typical-value section above pin the structure (Eq 1-2 solved exactly, the
+onset and offset half-lives, and the subgroup-3 nadir time), and the
+Table 3 comparison pins the magnitude.
+
+# Assumptions and deviations
+
+* **Mixing probabilities.** Table 2 does not report the estimated `$MIX`
+  probabilities. `p_cohort1` to `p_cohort3` are set to the classified
+  subgroup sizes 3, 28 and 29 of 91 (Results), subgroup 4 (31 of 91)
+  taking the remainder. These are posterior classifications, not the
+  estimated population probabilities, and are not marked fixed.
+* **Subgroup 2.** Table 2 prints konset and alpha as '0 +/- NE' for
+  subgroup 2, and the Results state the onset rate constant was assumed to
+  be 0 because "this subgroup has no kinetics of action". The model
+  therefore gives subgroup 2 no drug effect at all: the shared etas on
+  konset and alpha are not applied there, and the subgroup keeps only the
+  baseline IIV and residual error. Applying the etas on top of 0 would let
+  half of subgroup 2 draw a negative konset and an exploding NPRS.
+* **koffset IIV.** The log-normal koffset eta is estimated where koffset is
+  non-zero, subgroup 3, and is named `etalkoffset_mix3`.
+* **Negative konset in subgroups 1, 3 and 4.** konset carries the additive
+  normal IIV the paper specifies (variance 0.20 around 0.76), so about 4.5%
+  of simulated patients draw konset < 0; for them Eq 1 grows as
+  exp(|konset| t) and the predicted NPRS leaves the 0-10 scale. Likewise
+  an individual alpha above 1 predicts a negative NPRS. The model is kept
+  as published; summarise stochastic simulations with medians or
+  quantiles, or censor the score to 0-10 downstream.
+* **Residual error.** Table 2 'Additive residual error 0.51' is read as
+  the variance of Eq 4, like the variances beside it in the same table;
+  `addSd = sqrt(0.51) = 0.71` NPRS units.
+* **Time origin.** Time is weeks after patch application; the model has no
+  dose record. Baseline NPRS (week 0) is `e0` with its IIV.
+* **Figures 2 and 3** (individual fits and goodness-of-fit plots) need the
+  observed patient data, which are not published, and are not replicated.
+* **Errata.** No erratum or correction was found on Europe PMC (checked
+  2026-12-24). No supplementary material accompanies the article.

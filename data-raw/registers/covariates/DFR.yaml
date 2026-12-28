@@ -1,0 +1,18 @@
+names:
+- DFR
+type: continuous
+scope: general
+units: mL/min
+description: Instantaneous dialysate flow rate through the extracorporeal circuit
+  during an active dialysis session. Time-varying within subject; meaningful only
+  when `RRT_HEMODIAL_ACTIVE = 1`.
+example_models:
+- Liesenfeld_2013_dabigatran.R
+- Tikiso_2023_linezolid.R
+notes: 'Reference: enters the Michaels equation together with `BFR`. The ratification
+  source fixed DFR at 700 mL/min throughout (Liesenfeld 2013 Methods, Study Design)
+  and additionally simulated 500 mL/min (Methods, Simulations). Pairs with `RRT_HEMODIAL_ACTIVE`
+  and `BFR`.'
+gloss: canonical for dialysate flow rate through the extracorporeal circuit during
+  dialysis
+section: Renal-replacement-therapy (RRT) family -- section-header policy

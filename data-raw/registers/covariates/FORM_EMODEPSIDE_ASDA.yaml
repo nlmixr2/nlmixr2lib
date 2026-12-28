@@ -1,0 +1,26 @@
+names:
+- FORM_EMODEPSIDE_ASDA
+- FORM_EMODEPSIDE_ASDB
+type: binary
+scope: specific
+units: (binary)
+description: Emodepside formulation indicators against the oral liquid service formulation
+  (LSF) solution reference. `FORM_EMODEPSIDE_ASDA` = 1 for the amorphous-solid-dispersion
+  (ASD) tablet A (hypromellose acetate succinate polymer); `FORM_EMODEPSIDE_ASDB`
+  = 1 for ASD-tablet B (copovidone polymer). Mutually exclusive; both 0 selects the
+  1 mg/mL LSF solution. Per-dose-record indicators.
+reference_category: 0 for both (LSF solution).
+source_aliases:
+- alias: FORM2
+  note: '`FORM2` -- the Assmus 2022 S1 Code NONMEM column, coded 1 = LSF solution,
+    3 = ASD-tablet A, 4 = ASD-tablet B (code 2, the crystalline tablet X, was excluded
+    from the analysis). `FORM_EMODEPSIDE_ASDA = (FORM2 == 3)`, `FORM_EMODEPSIDE_ASDB
+    = (FORM2 == 4)`.'
+  from: bullet
+example_models: Assmus_2022_emodepside.R
+notes: Members of the `FORM_<drug>_<formulation>` family. Specific scope because the
+  contrasts are particular to the emodepside formulations developed by Bayer / DNDi.
+  ASD-tablet B is the formulation carried into phase II. Distinct from the generic
+  `FORM_TABLET` / `FORM_SOLUTION`, which would not separate the two tablet variants.
+gloss: canonical for the emodepside amorphous-solid-dispersion tablet A / B indicators
+section: Formulation / assay / study
