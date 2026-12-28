@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lee 2022 IDP-73152 interspecies whole-body PBPK ([doi:10.3390/pharmaceutics14061157](https://doi.org/10.3390/pharmaceutics14061157)) -- mouse, rat, beagle dog and human (forward oral prediction).
+- Add Lee 2022 donepezil IR/SR tablets with an extended DoE-IVIVC model ([doi:10.3390/pharmaceutics14061226](https://doi.org/10.3390/pharmaceutics14061226)) -- beagle dogs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
