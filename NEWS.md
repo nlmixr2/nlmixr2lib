@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wallenburg 2022 piperacillin + tazobactam in plasma and urine ([doi:10.1007/s40262-022-01113-6](https://doi.org/10.1007/s40262-022-01113-6)) -- critically ill adults in the intensive care unit.
+- Add Gouda 2022 molnupiravir ([doi:10.1016/j.jchromb.2022.123363](https://doi.org/10.1016/j.jchromb.2022.123363)) -- healthy Egyptian adult male volunteers.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

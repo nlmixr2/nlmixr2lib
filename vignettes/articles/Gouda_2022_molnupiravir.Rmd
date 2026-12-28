@@ -1,0 +1,631 @@
+---
+title: "Molnupiravir (Gouda 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Molnupiravir (Gouda 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gouda_2022_molnupiravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gouda_2022_molnupiravir"))$description`
+* Article: [J Chromatogr B Analyt Technol Biomed Life Sci 2022;1206:123363](https://doi.org/10.1016/j.jchromb.2022.123363)
+* Full text: [PMC9254459](https://pmc.ncbi.nlm.nih.gov/articles/PMC9254459/)
+
+Molnupiravir (MOL) is an oral prodrug that is rapidly hydrolyzed during
+absorption and first-pass metabolism to its circulating active nucleoside
+metabolite, beta-D-N4-hydroxycytidine (NHC). Gouda et al. (2022) developed a
+validated LC-MS/MS assay for plasma NHC (calibration range 20.0 to
+10,000.0 ng/mL) and built a population pharmacokinetic model of plasma NHC
+following a single oral 800 mg molnupiravir tablet in healthy Egyptian adults.
+
+# Population
+
+Twelve healthy adult Egyptian male volunteers were enrolled and completed the
+single-dose study at Zi-Diligence Biocenter, Egypt (Supplementary Table S2).
+Inclusion criteria were age 18-50 years, BMI 18.5-30.0 kg/m^2, and normal
+physical examination, ECG, vital signs, and laboratory tests. Baseline
+characteristics (mean +/- SD) from Supplementary Table S2 were:
+
+* Age: 33 +/- 6.1 years
+* Height: 172 +/- 5.4 cm
+* Body weight: 81.5 +/- 11.60 kg
+* BMI: 27.5 +/- 3.0 kg/m^2
+* Sex: 12/12 male (0% female)
+* Race: 12/12 White (100%)
+* Smoking: 5/12 smokers (41.7%)
+* Renal and hepatic laboratory markers: serum creatinine 0.77 +/- 0.07 mg/dL,
+  ALT 28.2 +/- 7.7 IU/L, AST 27.9 +/- 5.9 IU/L, ALP 81.1 +/- 28.8 IU/L,
+  total bilirubin 0.42 +/- 0.31 mg/dL, total plasma protein 6.8 +/- 0.21 g/dL
+  (printed as mg/dL in Table S2).
+
+Each participant received a single fasted oral 800 mg molnupiravir tablet
+(Eva Pharma, Egypt, Batch 2107414) with 240 mL water after an overnight 10 h
+fast, with fasting continued for 4.5 h post-dose. Blood samples were collected
+at 0, 0.25, 0.50, 1.00, 1.50, 2.00, 2.50, 3.00, 4.00, 6.00, 9.00, and 12.00 h
+post-dose, yielding 132 post-dose observations of which 15 (11.4%) were below
+the 20 ng/mL LLOQ (4 at 0.25 h, 2 at 9 h, and 9 at 12 h) and handled using
+Beal's M3 censoring method in MonolixSuite 2020R1 (SAEM).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Gouda_2022_molnupiravir"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Gouda_2022_molnupiravir.R`
+carries an inline provenance comment. The table below consolidates the full
+source trace for all parameters and structural equations.
+
+| Equation / parameter | Encoded value | Source location |
+|----------------------|---------------|-----------------|
+| `lktr` (`Ktr`) | `log(14.4)` (14.4 1/h, RSE 29.2%) | Table 4, row `Ktr` |
+| `lmtt` (`MTT`) | `log(0.5)` (0.5 h, RSE 12.3%) | Table 4, row `MTT` |
+| `lka` (`Ka`) | `log(2.3)` (2.3 1/h, RSE 24.4%) | Table 4, row `Ka` |
+| `lcl` (`CL/F` at 70 kg) | `log(75.2)` (75.2 L/h, RSE 4.3%) | Table 4, row `CL/F` (rounded to 75 in Eq. 1) |
+| `lvc` (`Vd/F` at 70 kg) | `log(118.1)` (118.1 L, RSE 5.3%) | Table 4, row `Vd/F` (rounded to 118 in Eq. 2) |
+| `e_wt_cl` | `fixed(0.75)` | Table 4, row `WT power exponent on CL/F` (`0.75*`); Eq. 1 |
+| `e_wt_vc` | `fixed(1)` | Table 4, row `WT power exponent on Vd/F` (`1*`); Eq. 2 |
+| `etalktr` | `log(1 + 0.65^2)` (65% RSD, RSE 37.2%) | Table 4, row `BSV on Ktr`; Section 2.9.1 |
+| `etalmtt` | `log(1 + 0.35^2)` (35% RSD, RSE 27%) | Table 4, row `BSV on MTT`; Section 2.9.1 |
+| `etalka` | `log(1 + 0.65^2)` (65% RSD, RSE 29.1%) | Table 4, row `BSV on Ka`; Section 2.9.1 |
+| `etalcl` | `log(1 + 0.14^2)` (14% RSD, RSE 25.3%) | Table 4, row `BSV on CL/F`; Section 2.9.1 |
+| `etalvc` | `log(1 + 0.15^2)` (15% RSD, RSE 33.3%) | Table 4, row `BSV on Vd/F`; Section 2.9.1 |
+| `propSd` | `0.19` (19%, RSE 8.7%) | Table 4, row `Proportional error` |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Allometric clearance scaling | Equation (1); Table 4 footnote b |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Allometric volume scaling | Equation (2); Table 4 footnote b |
+| `nn <- mtt * ktr - 1` | Transit-compartment count (`MTT = (n + 1) / Ktr`) | Figure 5 caption |
+| `chain <- podo(depot) * (1 - gammap(nn + 1, ktr * tad_depot))` | Analytic Savic transit chain (Monolix `Ktr`/`MTT` form) | Section 3.3; Figure 5 |
+| `d/dt(depot) <- -ka * abs_cmt` | Unabsorbed drug outflow to central | Section 3.3; Figure 5 |
+| `d/dt(central) <- ka * abs_cmt - kel * central` | One-compartment linear disposition | Section 3.3; Figure 5 |
+| `Cc <- 1000 * central / vc` | Unit conversion (`mg/L` to `ng/mL`) | Section 2.8 (800 mg dose); Section 3.3 (ng/mL) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Two
+virtual cohorts of 200 adults each are constructed with disjoint subject IDs:
+
+1. **Single 800 mg (study cohort)** (`id = 1..200`): approximates the 12-male
+   Egyptian clinical study (Table S2), with body weight drawn from a log-normal
+   distribution with mean 81.5 kg and SD 11.60 kg (CV 14.23%), receiving a
+   single 800 mg oral dose and sampled densely through 12 h (including all 12
+   protocol sampling times).
+2. **800 mg q12h x 5 d (Day 5)** (`id = 201..400`): follows Section 2.9.4 of
+   Gouda et al. (2022), with body weight drawn from a log-normal distribution
+   with mean 81.5 kg and CV 25%, receiving 800 mg every 12 h for 5 days (10
+   doses; `t = 0, 12, ..., 108` h) and sampled densely over Day 1 (0-12 h) and
+   Day 5 (108-120 h).
+
+```{r cohort}
+set.seed(20220815)
+
+n_per_arm <- 200L
+
+sample_lognormal_wt <- function(n, mean_wt, cv_wt) {
+  sdlog <- sqrt(log(1 + cv_wt^2))
+  meanlog <- log(mean_wt) - 0.5 * sdlog^2
+  rlnorm(n, meanlog = meanlog, sdlog = sdlog)
+}
+
+make_single_dose_cohort <- function(n, mean_wt, cv_wt, treatment_label, id_offset = 0L) {
+  study_times <- c(0, 0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 9.0, 12.0)
+  obs_times <- sort(unique(c(study_times, seq(0, 12, by = 0.25))))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_lognormal_wt(n, mean_wt = mean_wt, cv_wt = cv_wt),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 800,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_q12h_cohort <- function(n, mean_wt, cv_wt, treatment_label, id_offset = 0L) {
+  dose_times <- seq(0, 108, by = 12)
+  obs_times <- sort(unique(c(
+    seq(0, 12, by = 0.25),
+    seq(24, 96, by = 12),
+    seq(108, 120, by = 0.25)
+  )))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_lognormal_wt(n, mean_wt = mean_wt, cv_wt = cv_wt),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = 800,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_single <- make_single_dose_cohort(
+  n = n_per_arm,
+  mean_wt = 81.5,
+  cv_wt = 11.60 / 81.5,
+  treatment_label = "Single 800 mg (study cohort)",
+  id_offset = 0L
+)
+
+events_q12h <- make_q12h_cohort(
+  n = n_per_arm,
+  mean_wt = 81.5,
+  cv_wt = 0.25,
+  treatment_label = "800 mg q12h x 5 d (Day 5)",
+  id_offset = n_per_arm
+)
+
+events <- dplyr::bind_rows(events_single, events_q12h)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate both stochastic cohorts with between-subject variability (without
+residual error on `Cc`, which is used for clean NCA and percentile comparisons)
+and a deterministic typical-value profile (`rxode2::zeroRe()`) for 70 kg and
+81.5 kg adults to verify closed-form PK identities.
+
+```{r simulate}
+mod <- readModelDb("Gouda_2022_molnupiravir")
+
+# Stochastic population simulation across both arms
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+
+# Deterministic typical-value simulation (70 kg reference and 81.5 kg study mean)
+mod_typical <- mod |> rxode2::zeroRe()
+typ_times <- sort(unique(c(seq(0, 12, by = 0.05), 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 9, 12)))
+
+typ_subj <- tibble::tibble(
+  id = c(1L, 2L),
+  WT = c(70, 81.5),
+  profile = c("70 kg reference", "81.5 kg study mean")
+)
+
+ev_typ <- dplyr::bind_rows(
+  typ_subj |> dplyr::mutate(time = 0, amt = 800, evid = 1L, cmt = "depot"),
+  typ_subj |> tidyr::crossing(time = typ_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = c("profile", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+# Verify deterministic terminal half-life and Dose/CL identity at 70 kg and 81.5 kg
+typ_check <- sim_typ |>
+  dplyr::group_by(profile, WT) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    t_half_analytic = log(2) * (118.1 * (unique(WT) / 70)) / (75.2 * (unique(WT) / 70)^0.75),
+    auc_analytic = 800000 / (75.2 * (unique(WT) / 70)^0.75),
+    .groups = "drop"
+  )
+
+# Terminal half-life at 70 kg is log(2) * 118.1 / 75.2 = 1.089 h (paper: 1.1 h)
+stopifnot(abs(typ_check$t_half_analytic[typ_check$WT == 70] - 1.1) < 0.02)
+
+typ_check |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 2),
+    t_half_analytic = round(t_half_analytic, 2),
+    auc_analytic = round(auc_analytic, 1)
+  ) |>
+  dplyr::rename(
+    "Typical adult" = profile,
+    "Weight (kg)" = WT,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Half-life (h)" = t_half_analytic,
+    "Dose / (CL/F) (ng*h/mL)" = auc_analytic
+  ) |>
+  knitr::kable(
+    caption = "Deterministic typical-value PK metrics following a single 800 mg oral molnupiravir tablet."
+  )
+```
+
+# Replicate published figures
+
+## Figure 4: Mean plasma NHC concentration-time profile
+
+Figure 4 of Gouda et al. (2022) displays the mean (+/- SD) plasma NHC
+concentration-time curve on a semi-logarithmic scale across the 11 post-dose
+sampling times (0.25 to 12 h) after a single oral 800 mg molnupiravir tablet.
+The simulated mean +/- SD across the virtual study cohort closely reproduces
+the observed peak near 3,640 ng/mL at 1.5 h and the mono-exponential decline
+falling below the 20 ng/mL LLOQ by 12 h.
+
+```{r figure-4}
+# Replicates Figure 4 of Gouda 2022: mean (+/- SD) plasma NHC profile (log-scale)
+study_times_post <- c(0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 9.0, 12.0)
+
+fig4_df <- sim |>
+  dplyr::filter(
+    treatment == "Single 800 mg (study cohort)",
+    time %in% study_times_post
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc = sd(Cc),
+    lower_cc = pmax(mean_cc - sd_cc, 1),
+    upper_cc = mean_cc + sd_cc,
+    .groups = "drop"
+  )
+
+typ_81 <- sim_typ |>
+  dplyr::filter(profile == "81.5 kg study mean", time >= 0.25)
+
+ggplot(fig4_df, aes(x = time, y = mean_cc)) +
+  geom_hline(yintercept = 20, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = lower_cc, ymax = upper_cc), width = 0.2, colour = "#2c3e50") +
+  geom_line(colour = "#c0392b", linewidth = 0.9) +
+  geom_point(colour = "#c0392b", size = 2.4, shape = 18) +
+  geom_line(
+    data = typ_81,
+    aes(x = time, y = Cc),
+    linetype = "dotted",
+    colour = "black",
+    linewidth = 0.7
+  ) +
+  scale_y_log10(
+    limits = c(1, 10000),
+    breaks = c(1, 10, 100, 1000, 10000)
+  ) +
+  scale_x_continuous(limits = c(0, 12.5), breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "NHC plasma concentration (ng/mL)",
+    title = "Figure 4 -- Simulated mean (+/- SD) plasma NHC concentration after 800 mg MOL",
+    subtitle = "Red curve: virtual cohort mean (+/- SD); dotted line: typical 81.5 kg adult; dashed grey: LLOQ (20 ng/mL)",
+    caption = "Replicates Figure 4 of Gouda et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 8: Visual predictive check (0.25 to 12 h)
+
+Figure 8 of Gouda et al. (2022) shows the prediction-corrected visual
+predictive check across 0.25 to 12 h (y-axis 0.1 to 9,000 ng/mL). Below is the
+corresponding 5th-50th-95th percentile VPC band generated from the virtual
+single-dose study cohort.
+
+```{r figure-8}
+# Replicates Figure 8 of Gouda 2022: 5th, 50th, and 95th percentile VPC (0.25-12 h)
+fig8_df <- sim |>
+  dplyr::filter(
+    treatment == "Single 800 mg (study cohort)",
+    time >= 0.25
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig8_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), fill = "#5d8aa8", alpha = 0.28) +
+  geom_line(aes(y = Q50), colour = "#1b365d", linewidth = 0.9) +
+  geom_line(aes(y = pmax(Q05, 0.1)), colour = "#1b365d", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q95), colour = "#1b365d", linetype = "dashed", linewidth = 0.6) +
+  geom_hline(yintercept = 20, linetype = "dotted", colour = "grey45") +
+  scale_y_log10(
+    limits = c(0.1, 10000),
+    breaks = c(0.1, 1, 10, 100, 1000, 10000)
+  ) +
+  scale_x_continuous(limits = c(0, 12), breaks = seq(0, 12, by = 1)) +
+  labs(
+    x = "Time (h)",
+    y = "Simulated NHC concentration (ng/mL)",
+    title = "Figure 8 -- Simulated 5th, 50th, and 95th percentile VPC (800 mg single dose)",
+    subtitle = "Shaded band: 5th-95th prediction interval; solid line: median; dotted line: LLOQ (20 ng/mL)",
+    caption = "Replicates Figure 8 of Gouda et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Five-day 800 mg q12h regimen (Section 3.3.2)
+
+Gouda et al. (2022) simulated the approved COVID-19 regimen of 800 mg every 12 h
+for 5 days and concluded that NHC is completely eliminated prior to each
+subsequent dose with no drug accumulation. Plotting Day 1 (0-12 h) beside Day 5
+(108-120 h, plotted as time after the 10th dose) confirms virtually identical
+concentration-time profiles.
+
+```{r figure-q12h}
+q12h_compare <- sim |>
+  dplyr::filter(treatment == "800 mg q12h x 5 d (Day 5)") |>
+  dplyr::mutate(
+    day_window = dplyr::case_when(
+      time <= 12 ~ "Day 1 (0-12 h)",
+      time >= 108 ~ "Day 5 (108-120 h)",
+      TRUE ~ NA_character_
+    ),
+    tad = dplyr::if_else(day_window == "Day 5 (108-120 h)", time - 108, time)
+  ) |>
+  dplyr::filter(!is.na(day_window), tad >= 0.25) |>
+  dplyr::group_by(day_window, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(q12h_compare, aes(x = tad, y = Q50, colour = day_window, fill = day_window)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.1, 10000), breaks = c(0.1, 1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Simulated NHC concentration (ng/mL)",
+    colour = "Dosing window",
+    fill = "Dosing window",
+    title = "800 mg q12h x 5 days: Day 1 vs Day 5 concentration-time profiles",
+    subtitle = "Overlapping median and 5th-95th intervals confirm negligible accumulation (Section 3.3.2)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` using `treatment` as the
+first grouping variable (`Cc ~ time | treatment + id`). Pre-dose `time = 0`
+observations are guaranteed defensively and tiny numerical-solver undershoots
+are floored to zero prior to PKNCA.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 row per (id, treatment) for extravascular AUC0-* anchoring
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Drop numerically-zero post-peak tail only so lambda.z does not chase solver noise
+sim_nca <- sim_nca |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  treatment = c("Single 800 mg (study cohort)", "800 mg q12h x 5 d (Day 5)"),
+  start = c(0, 108),
+  end = c(Inf, 120),
+  cmax = c(TRUE, TRUE),
+  tmax = c(TRUE, TRUE),
+  auclast = c(TRUE, TRUE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE),
+  stringsAsFactors = FALSE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Accumulation ratio on the 800 mg q12h arm (Day 5 [108, 120] vs Day 1 [0, 12])
+conc_q12h <- PKNCA::PKNCAconc(
+  sim_nca |> dplyr::filter(treatment == "800 mg q12h x 5 d (Day 5)"),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_q12h <- PKNCA::PKNCAdose(
+  dose_df |> dplyr::filter(treatment == "800 mg q12h x 5 d (Day 5)"),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_acc <- data.frame(
+  start = c(0, 108),
+  end = c(12, 120),
+  cmax = TRUE,
+  auclast = TRUE
+)
+nca_acc <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_q12h, dose_q12h, intervals = intervals_acc))
+
+acc_summary <- as.data.frame(nca_acc$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::mutate(window = dplyr::if_else(start == 0, "day1", "day5")) |>
+  dplyr::select(id, PPTESTCD, window, PPORRES) |>
+  tidyr::pivot_wider(names_from = window, values_from = PPORRES) |>
+  dplyr::mutate(ratio = day5 / day1) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    median_ratio = median(ratio, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Zero-accumulation check: both Cmax and AUC0-12 ratios should sit tightly near 1.00
+stopifnot(all(abs(acc_summary$median_ratio - 1) < 0.02))
+```
+
+## Comparison against published NCA
+
+Gouda et al. (2022) report an observed single-dose mean Cmax of 3,640.43 +/- 39.26
+ng/mL at Tmax = 1.5 h in the 12 healthy male volunteers, a model-derived
+half-life of 1.1 h (Section 3.3), and simulated 800 mg q12h geometric mean Cmax
+of 3,827 ng/mL and AUC0-12 of 9,320 ng*h/mL (Section 3.3.2, which included an
+external -33% female Vd/F shift on 50% of virtual subjects).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                     ~cmax,    ~tmax, ~auclast, ~half.life,
+  "Single 800 mg (study cohort)", 3640.43,  1.5,   NA_real_, 1.1,
+  "800 mg q12h x 5 d (Day 5)",    3827.0,   NA_real_, 9320.0, NA_real_
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# Check all published comparisons stay well within the 20% validation tolerance
+# across solver thread counts (typical male Cmax sits ~4-10% below the paper's
+# mixed-sex simulation because the external -33% female Vd/F factor is excluded)
+has_ref <- grepl("[0-9]", cmp$`% diff`)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`[has_ref]))
+stopifnot(
+  length(pct_vals) == 5L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 20)
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (PKNCA median) vs. published NHC NCA metrics. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All five published reference metrics agree well within the 20% tolerance with no
+flagged discrepancies. On the 800 mg q12h Day 5 arm, the all-male fitted model
+produces an `AUC0-12` closely matching the paper's 9,320 ng*h/mL and a `Cmax`
+that sits modestly lower than the paper's 3,827 ng/mL because Gouda et al.
+(2022) applied an external -33% female `Vd/F` shift (raising female Cmax) to
+half of their virtual cohort in Section 2.9.4. The median Day 5 to Day 1
+accumulation ratio is `r sprintf("%.4f", acc_summary$median_ratio[acc_summary$PPTESTCD == "auclast"])`
+for `AUC0-12` and `r sprintf("%.4f", acc_summary$median_ratio[acc_summary$PPTESTCD == "cmax"])`
+for `Cmax`, confirming complete washout between 12-hour doses.
+
+# Assumptions and deviations
+
+* **Unrounded Table 4 estimates used over rounded equations:** Table 4 reports
+  `CL/F = 75.2 L/h` (per 70 kg, RSE 4.3%) and `Vd/F = 118.1 L` (per 70 kg,
+  RSE 5.3%), whereas Equations (1) and (2), Table 4 footnote b, and Section 3.3
+  prose round these to `75` and `118`. The model uses the unrounded Table 4
+  estimates (`75.2` and `118.1`).
+* **Direct molnupiravir-mass dosing to NHC plasma concentrations:** Gouda et al.
+  (2022) modeled the 800 mg molnupiravir tablet dose directly against plasma
+  NHC concentrations in ng/mL without converting doses to molar NHC
+  equivalents. Consequently, `CL/F` and `Vd/F` absorb both oral bioavailability
+  and the NHC-to-molnupiravir molar mass ratio (259.2 / 329.31 = 0.787), and
+  `Cc = 1000 * central / vc` converts `mg/L` (`ug/mL`) directly to `ng/mL`.
+* **Integrated cumulative-gamma transit absorption:** Monolix parameterises the
+  Savic transit chain by `Ktr` and `MTT` with `nn = MTT * Ktr - 1` (typical
+  value `0.5 * 14.4 - 1 = 6.2`; Figure 5 depicts 6 transit compartments).
+  Because Table 4 estimates independent IIV on both `Ktr` (65% RSD) and `MTT`
+  (35% RSD), individual random-effect draws can produce `MTT * Ktr < 1`
+  (`nn < 0`). The packaged model writes the mathematically equivalent
+  integrated cumulative-gamma form using `gammap(nn + 1, ktr * tad_depot)`,
+  where `nn + 1 = MTT * Ktr > 0` strictly, preventing numerical singularities
+  at `t = 0` when `nn < 0`. Because `MTT` (0.5 h) is much shorter than the
+  12 h dosing interval, residual transit-chain mass at the next dose is
+  negligible (`< 1e-9`).
+* **Log-normal BSV conversion:** Section 2.9.1 specifies log-normal IIV and
+  Table 4 reports magnitudes as `RSD%`. Each variance in `ini()` is encoded via
+  the exact log-normal relation `omega^2 = log(1 + RSD^2)`.
+* **External sex effect excluded from the fitted model:** All 12 volunteers in
+  the study were male, so sex could not be estimated and is absent from Table 4
+  and Equations (1)-(2). In Section 2.9.4, Gouda et al. (2022) borrowed an
+  external `-0.33 * SEX` proportional shift on `Vd/F` from the EMA assessment
+  report (Ref. 4) for their 1:1 male:female virtual dosing simulation. That
+  external covariate is not included in `Gouda_2022_molnupiravir`, which
+  reproduces the fitted model as reported in Table 4.
+* **Table S2 unit typo on total plasma protein:** Supplementary Table S2 lists
+  baseline total plasma protein as `6.8 (0.21) mg/dL`, an apparent unit typo
+  for `g/dL` (68 g/L). Total plasma protein was not retained in the final model
+  (Table S3, delta OFV = -3).
+* **Covariate interpolation and virtual weights:** Body weight is held constant
+  within each subject over the 12 h and 5-day simulation horizons
+  (`covsInterpolation = "locf"`). Because Table S2 reports mean and SD without
+  min-max bounds, study-cohort weights were sampled from a log-normal
+  distribution matching mean 81.5 kg and SD 11.60 kg.
+* **Errata check:** No published erratum or corrigendum was found in PMC9254459
+  as of 2026-12-27.

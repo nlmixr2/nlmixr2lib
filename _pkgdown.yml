@@ -10558,6 +10558,8 @@ navbar:
         href: articles/Krishnatry_2022_molibresib_adverse_events.html
       - text: "Molnupiravir (Bihorel 2023)"
         href: articles/Bihorel_2023_molnupiravir.html
+      - text: "Molnupiravir (Gouda 2022)"
+        href: articles/Gouda_2022_molnupiravir.html
       - text: "Molnupiravir covid19 (Esmaeili 2025)"
         href: articles/Esmaeili_2025_molnupiravir_covid19.html
       - text: "Momelotinib (Rich 2026)"
@@ -19483,7 +19485,7 @@ articles:
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
   - articles/Gottipati_2017_parkinson_irt
   - articles/Gotz_2025_fosfomycin
-  - articles/Goudie_2015_insulinAspart
+  - articles/Gouda_2022_molnupiravir
   - articles/Goulooze_2020_DRL17822
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
