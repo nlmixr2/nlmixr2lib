@@ -1,0 +1,44 @@
+names:
+- transit_fast1
+- transit_fast2
+- transit_fast3
+- transit_fast4
+- transit_fast5
+- transit_slow1
+- transit_slow2
+- transit_slow3
+- transit_slow4
+- transit_slow5
+- transit_slow6
+- transit_slow7
+- transit_slow8
+- transit_slow9
+- transit_slow10
+role: Two parallel transit-compartment absorption chains that carry complementary
+  fractions of the same oral dose to `central` at different speeds, used to reproduce
+  double-peak concentration profiles. `transit_fast<n>` is fed by `depot` and carries
+  the fraction `fa1` with the short mean transit time; `transit_slow<n>` is fed by
+  `depot2` and carries `1 - fa1` with the long one. Each stage is a mass transfer
+  `d/dt(transit_fast1) = ktr1 * (depot - transit_fast1)`, so the states carry amounts;
+  the terminal member of each chain empties into `central` at its chain's `ktr`.
+example_models:
+- Senek_2018_levodopa_carbidopa.R
+- Lee_2020_leuprolide_lucrin_rat.R
+- Lee_2020_leuprolide_ol1_rat.R
+- Lee_2020_leuprolide_ol2_rat.R
+- Lee_2020_leuprolide_ol3_rat.R
+- Lee_2020_leuprolide_ol4_rat.R
+- Lee_2020_leuprolide_ol5_rat.R
+notes: 'The absorption analogue of the `effect_slow<n>` / `effect_fast<n>` families
+  above: the same `_slow` / `_fast` qualifier on the `transit` prefix of `compartmentRegex`,
+  chosen over splitting one `transit<n>` numbering between two chains because both
+  chains are the same kind of state, distinguished only by their rate constant. Arbitrary
+  chain lengths validate through the regex; the heading enumerates the lengths the
+  founding model uses. Unlike the effect families, these are dose-transporting chains
+  fed by a dosing compartment, so the mean transit time from the dosing compartment
+  to `central` is `(n + 1) / ktr` for `n` transit states. Use plain `transit<n>` when
+  a model has a single absorption chain, and `depot` / `depot2` (not `depot_fast`
+  / `depot_slow`) for the two dosing compartments, per the parallel-absorption depot
+  convention.'
+gloss: canonical dual-rate parallel transit-absorption chain families
+section: Standard drug-disposition compartments

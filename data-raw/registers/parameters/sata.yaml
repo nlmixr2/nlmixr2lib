@@ -1,0 +1,13 @@
+names:
+- sata
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  sata: transitional airway surface area.
+example_models:
+- Moreau_2024_nicotine_pbpk.R
+- Rostami_2022_nicotine_pbpk.R
+- Salehi_2025_nicotine_pbpk.R
+gloss: canonical transitional airway surface area, Moreau 2024 and Rostami 2022 and
+  Salehi 2025 models
+section: Parameters shared within one model lineage

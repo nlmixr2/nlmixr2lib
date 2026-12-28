@@ -204,7 +204,10 @@ Na_2025_hosu53_dog <- function() {
     imax  <- exp(limax)
 
     kin_dho <- rbase * kout
-    inh_dho <- imax * Cc^hill / (Cc^hill + ic50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    inh_dho <- imax * cc_pos^hill / (cc_pos^hill + ic50^hill)
 
     dho(0)    <- rbase
     d/dt(dho) <- kin_dho - kout * (1 - inh_dho) * dho

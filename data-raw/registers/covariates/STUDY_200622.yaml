@@ -1,0 +1,20 @@
+names:
+- STUDY_200622
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of GSK Study 200622 (mepolizumab 300 mg SC Q4W vs placebo
+  in HES; Roufosse 2020), 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (all other studies of the mepolizumab population PK/PD meta-analysis).
+source_aliases:
+- alias: theta200622
+  note: '`theta200622` -- the ''Mepolizumab (Study 200622) HES KRO'' multiplier in
+    Zecchin 2026 Table 2.'
+  from: bullet
+example_models: Zecchin_2026_depemokimab.R
+notes: Member of the `STUDY_<id>` auto-approve family. The founding paper's depemokimab
+  HES predictions (Figure 4) are reproduced only with this indicator set to 1, because
+  Study 200622 is the HES reference trial they are compared with.
+gloss: canonical for the mepolizumab Phase III hypereosinophilic syndrome Study 200622
+  indicator
+section: Formulation / assay / study

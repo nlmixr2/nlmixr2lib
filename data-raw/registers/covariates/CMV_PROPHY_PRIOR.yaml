@@ -1,0 +1,24 @@
+names:
+- CMV_PROPHY_PRIOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received antiviral prophylaxis against cytomegalovirus
+  before the current treatment course, 0 = no prior CMV prophylaxis. Prophylaxis (e.g.
+  letermovir, valganciclovir or high-dose valaciclovir after transplant) suppresses
+  early CMV replication and so selects a subject whose infection emerged despite,
+  or after, preventive therapy.
+reference_category: 0 (no prior CMV prophylaxis).
+example_models:
+- Sun_2025_maribavir_nausea.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+notes: 'Only 22 of 238 subjects (9.2%) were positive in the founding cohort, and the
+  fitted odds ratio has a confidence interval spanning more than two orders of magnitude,
+  so the effect size should be treated as poorly determined even though the p-value
+  is nominally significant. The specific prophylactic agent is NOT recorded by the
+  source, so this column cannot be decomposed by drug; a paper that does report the
+  agent should use the `CONMED_<INN>` family instead of, or in addition to, this composite.
+  **Distinct from `DIS_CMV`** (the disease-state indicator marking a transplant recipient
+  with CMV infection) and from `TX_HCT`. Scope: specific.'
+gloss: canonical for prior CMV prophylaxis indicator
+section: Infectious disease

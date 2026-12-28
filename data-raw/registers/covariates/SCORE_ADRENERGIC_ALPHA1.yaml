@@ -1,0 +1,24 @@
+names:
+- SCORE_ADRENERGIC_ALPHA1
+type: continuous
+scope: specific
+units: (score)
+description: 'Strength with which the vasoactive drug given during an experiment stimulates
+  alpha1-adrenergic receptors, as an activity code assigned per drug (Hahn 2026 Table
+  1): 0 = no effect, +3 = strong. A continuous covariate on the same activity-code
+  scale as [[SCORE_ADRENERGIC_BETA1]]. Time-fixed per experiment. Units: activity-code
+  points.'
+source_aliases:
+- alias: Alpha1
+  note: '`Alpha1` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File
+    1; same activity-code quantity, no value transformation.'
+  from: bullet
+example_models: Hahn_2026_crystalloid_sheep.R
+notes: 'Reference: continuous; entered as a centred linear deviation `(SCORE_ADRENERGIC_ALPHA1
+  - ref)`. Reference value observed: 0.94 (Hahn 2026 all-experiment mean, Table 3).
+  Member of the `SCORE_<instrument>` family; see [[SCORE_ADRENERGIC_BETA1]] for the
+  shared activity-code scheme and the rationale for scoring receptor stimulation strength
+  rather than naming the specific drug. Scope specific until a second paper ratifies
+  the column.'
+gloss: canonical for alpha1-adrenergic receptor stimulation strength
+section: Critical-illness severity

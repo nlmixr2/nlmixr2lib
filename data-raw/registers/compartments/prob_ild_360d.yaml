@@ -1,0 +1,11 @@
+names:
+- prob_ild_360d
+role: Probability (0..1) that a patient has had a first interstitial lung disease
+  (ILD) event by day 360 of treatment, evaluated from a proportional-hazards model
+  as `1 - exp(-H0(360) * hr)`.
+example_models: Yin_2021b_trastuzumabDeruxtecan_ild.R
+notes: The 360-day counterpart of `prob_ild_100d`; see that entry. Valid at day 360
+  only.
+gloss: canonical 360-day cumulative interstitial-lung-disease landmark probability
+  output
+section: MBMA placebo / drug arm output compartments

@@ -1,0 +1,18 @@
+names:
+- csf
+role: Cerebrospinal-fluid physiologic compartment used by mechanistic mAb / TMDD models
+  with multiple body-fluid distribution volumes, and the CSF compartment of compartmental
+  CNS-distribution models.
+source_aliases:
+- alias: A5
+  note: '`A5` -- Chiang 2024 Eqs. 1-5 (''A5 - CSF'', cisterna-magna CSF, `VCSF` fixed
+    at 0.25 mL).'
+  from: bullet
+example_models:
+- PerezRuixo_2025_posdinemab.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+- Kane_2021_fosfomycin.R
+- Kane_2021_fosfomycin_adult.R
+gloss: canonical cerebrospinal-fluid compartment
+section: Semi-physiological organ states
