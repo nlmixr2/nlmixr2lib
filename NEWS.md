@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Przedborski 2022 venetoclax + tedizolid AML apoptosis and ISR QSP ([doi:10.1371/journal.pcbi.1010439](https://doi.org/10.1371/journal.pcbi.1010439)) -- in vitro MOLM-13 R2 venetoclax-resistant acute myeloid leukemia cells.
+- Add Silva 2022 levetiracetam ([doi:10.3390/biomedicines10092127](https://doi.org/10.3390/biomedicines10092127)) -- Portuguese adults with refractory epilepsy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
