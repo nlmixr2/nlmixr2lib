@@ -1,0 +1,30 @@
+names:
+- CONC_VORICONAZOLE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) voriconazole concentration in the culture medium
+  of an in-vitro antifungal concentration-effect experiment, supplied as an exogenous
+  covariate. Applied experimental concentration in the in-vitro matrix; distinct from
+  a state-derived plasma concentration (`Cc`) and from `CONC_VORI_NGML`, which is
+  an in-vivo whole-blood or plasma voriconazole concentration in ng/mL driving a drug-drug-interaction
+  term on a victim drug.
+source_aliases:
+- alias: Ce
+  note: '`Ce` -- Wang 2018 formulas 1 and 2 and Figures 2-3 ("extracellular concentration"
+    of voriconazole outside the infected A549 cells).'
+  from: bullet
+example_models:
+- Wang_2018_voriconazole_AF293.R
+- Wang_2018_voriconazole_AF26.R
+- Wang_2018_voriconazole_pooled.R
+notes: 'Reference: set to 0 for drug-free wells, where the sigmoid term vanishes and
+  the effect equals its zero-drug value. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family, with the full INN spelled out. The extracellular medium
+  is the in-vitro stand-in for epithelial lining fluid: Wang 2018 chose the tested
+  range from ELF concentrations in transplant patients and, for its clinical Monte
+  Carlo step, sets Ce = plasma concentration x R_ELF/plasma (11.5). Supply that product,
+  not a plasma concentration, when applying the founding models to patients.'
+gloss: canonical for static in-vitro voriconazole concentration driving an antifungal
+  PD model
+section: Drug exposure metrics

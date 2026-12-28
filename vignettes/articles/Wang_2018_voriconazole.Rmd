@@ -1,0 +1,403 @@
+---
+title: "Voriconazole against intracellular Aspergillus fumigatus (Wang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole against intracellular Aspergillus fumigatus (Wang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Wang 2018 infected A549 human pulmonary epithelial cells with *Aspergillus
+fumigatus* conidia, killed the conidia left outside the cells with nystatin, and
+then incubated the infected cells for 24 h with voriconazole at a fixed
+extracellular concentration (Ce, 0.0155-64 mg/L). The endpoint is the number of
+intracellular colony-forming units (cfu) after 24 h relative to the initial
+intracellular inoculum. The paper fits that endpoint three ways, and all three
+fits are packaged, one file each, sharing this vignette:
+
+| Model file | Strains | Driver | Endpoint | Fit | Source |
+|---|---|---|---|---|---|
+| `Wang_2018_voriconazole_AF293` | AF293 (MIC 0.19 mg/L) | Ce (mg/L) | change in log10 cfu | sigmoid, slope fixed at 1, R^2 0.9813 | Table 1 |
+| `Wang_2018_voriconazole_AF26`  | AF26 (MIC 0.064 mg/L) | Ce (mg/L) | change in log10 cfu | sigmoid, slope fixed at 1, R^2 0.9828 | Table 1 |
+| `Wang_2018_voriconazole_pooled` | both | Ce/MIC | % of initial inoculum | inhibitory sigmoid Emax, H = 1.1, R^2 0.9738 | Figure 3a |
+
+The pooled Ce/MIC model is the paper's "cellular PK/PD model": its 50%-survival
+point, Ce/MIC = 35.53, is the breakpoint the paper carries into a Monte Carlo
+simulation of oral voriconazole regimens.
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2018_voriconazole_pooled"))$reference`
+* Article: <https://doi.org/10.1186/s12967-018-1533-4> (PMCID: PMC5992762, open access)
+* Erratum check: PubMed (PMID 29880050) and Crossref list no erratum or correction
+  for this article as of 2026-12-25.
+
+```{r stems}
+stems <- c(
+  AF293 = "Wang_2018_voriconazole_AF293",
+  AF26 = "Wang_2018_voriconazole_AF26",
+  pooled = "Wang_2018_voriconazole_pooled"
+)
+mods <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
+# Strain MICs, Results 'Minimum inhibitory concentrations'.
+mic <- c(AF293 = 0.19, AF26 = 0.064)
+```
+
+```{r descriptions, results = "asis"}
+for (nm in names(stems)) {
+  cat("**`", stems[[nm]], "`** -- ", mods[[nm]]$description, "\n\n", sep = "")
+}
+```
+
+# Population
+
+There are no subjects: this is an in-vitro cell model. A549 cells (Shanghai
+Institute of Cell Biology) were seeded at 5 x 10^5 cells per well in six-well
+plates, exposed to conidia at a 1:5 cell:conidia ratio for 3 h at 37 C, washed
+three times, and treated with nystatin for 3 h to kill adherent conidia. The
+initial intracellular inoculum was 1-2 x 10^5 cfu/mL per plate. After 24 h of
+voriconazole the cells were lysed with 0.5% Triton X-100 and the released
+conidia counted on Sabouraud dextrose agar in duplicate. Every point is the mean
+of three independent experiments.
+
+Two strains were used: the reference strain AF293 (Fungal Genetics Stock Center)
+and the clinical isolate AF26 (The First Affiliated Hospital of Xi'an Jiaotong
+University), with voriconazole E-test MICs of 0.19 and 0.064 mg/L. LDH release
+stayed below 11.5% across the whole concentration range, so voriconazole did not
+damage the host cells. The tested range was chosen to match voriconazole
+concentrations in the epithelial lining fluid (ELF) of transplant patients.
+
+# Source trace
+
+| Quantity | Value | Model file(s) | Source location |
+|---|---|---|---|
+| Per-strain equation | `dlog10cfu = Emin + (Emax - Emin) * Ce / (EC50 + Ce)` | AF293, AF26 | Methods 'Cellular pharmacodynamics of voriconazole' ("sigmoid model having a slope of -1"); Table 1 footnote c |
+| `e0` (Emin) | 0.21 / 0.20 log10 cfu | AF293 / AF26 | Table 1 |
+| `emax` (Emin - Emax) | 1.00 / 1.04 log10 cfu | AF293 / AF26 | Table 1, Emax = -0.79 / -0.84 |
+| `ec50` | 7.05 / 2.11 mg/L | AF293 / AF26 | Table 1 |
+| `hill` | 1 (fixed) | AF293, AF26 | Methods; Table 1 footnote c |
+| Pooled equation | `E = Emin - (Emin - Emax) * (Ce/MIC)^H / (E50^H + (Ce/MIC)^H)` | pooled | Methods formula 1 |
+| `e0` (Emin) | 159.4 % | pooled | Figure 3a caption equation |
+| `emax` (Emin - Emax) | 143.4 % | pooled | Figure 3a caption equation |
+| `ec50` (E50) | 12.2 (Ce/MIC) | pooled | Figure 3a caption equation |
+| `hill` (H) | 1.1 | pooled | Figure 3a caption; Results ("a slope of 1.10") |
+| `log10_cfu0` | 5.176 (1.5 x 10^5 cfu/mL, fixed) | all | Results 'Cellular pharmacodynamics ... AF293 and AF26' (1-2 x 10^5 cfu/mL) |
+| `addSd` | 0 (fixed) | all | not reported (R^2 only) |
+| MIC | 0.19 / 0.064 mg/L | covariate (pooled) | Results 'Minimum inhibitory concentrations' |
+| R_ELF/plasma | 11.5 (used only in this vignette) | -- | Methods formula 2 |
+
+# Simulation
+
+Each model is solved at a fixed observation time of 24 h over a dense grid of
+extracellular concentrations. The models have no random effects, so every row
+is the typical value.
+
+```{r solve-helper}
+# Solve one packaged model at a vector of concentrations. Returns the grid with
+# the model's log_cfu prediction appended, keyed by concentration.
+solve_conc <- function(stem, conc, mic_value = NULL) {
+  ev <- data.frame(id = seq_along(conc), time = 24, evid = 0, amt = NA_real_,
+                   CONC_VORICONAZOLE_MGL = conc)
+  if (!is.null(mic_value)) ev$MIC <- mic_value
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(conc), !anyNA(out$log_cfu))
+  tibble(conc = conc, log_cfu = out$log_cfu)
+}
+
+log10_cfu0 <- 5.176
+conc_grid <- 10^seq(log10(0.005), log10(500), length.out = 400)
+
+strain_pred <- bind_rows(
+  solve_conc(stems[["AF293"]], conc_grid) |> mutate(strain = "AF293"),
+  solve_conc(stems[["AF26"]], conc_grid) |> mutate(strain = "AF26")
+) |>
+  mutate(dlog10cfu = log_cfu - log10_cfu0, ce_mic = conc / mic[strain])
+
+# The pooled model is driven by Ce/MIC alone; solve it with MIC = 1 so that the
+# concentration column IS Ce/MIC.
+cemic_grid <- 10^seq(log10(0.01), log10(5000), length.out = 2000)
+pooled_pred <- solve_conc(stems[["pooled"]], cemic_grid, mic_value = 1) |>
+  rename(ce_mic = conc) |>
+  mutate(pct = 100 * 10^(log_cfu - log10_cfu0))
+```
+
+# Replicate published figures
+
+## Figure 2a and 2b: per-strain fits
+
+```{r fig2a, fig.cap = "Replicates Figure 2a of Wang 2018: change in intracellular log10 cfu after 24 h against log10 extracellular voriconazole concentration."}
+ggplot(strain_pred |> filter(conc >= 0.0155, conc <= 64),
+       aes(log10(conc), dlog10cfu, linetype = strain)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  coord_cartesian(ylim = c(-1, 0.5)) +
+  labs(x = "lg Ce (mg/L)", y = "Change in log10 cfu from 0 h (24 h)",
+       linetype = "Strain") +
+  theme_bw()
+```
+
+```{r fig2b, fig.cap = "Replicates Figure 2b of Wang 2018: the same fits plotted against log10 Ce/MIC; the two strains nearly overlap."}
+ggplot(strain_pred |> filter(conc >= 0.0155, conc <= 64),
+       aes(log10(ce_mic), dlog10cfu, linetype = strain)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  coord_cartesian(ylim = c(-1, 0.5)) +
+  labs(x = "lg Ce/MIC", y = "Change in log10 cfu from 0 h (24 h)",
+       linetype = "Strain") +
+  theme_bw()
+```
+
+## Figure 3a and 3b: pooled Ce/MIC model
+
+```{r fig3a, fig.cap = "Replicates Figure 3a of Wang 2018: intracellular burden after 24 h as a percentage of the initial inoculum against Ce/MIC (log axis)."}
+ggplot(pooled_pred |> filter(ce_mic >= 0.05, ce_mic <= 1000), aes(ce_mic, pct)) +
+  geom_line() +
+  scale_x_log10(breaks = c(0.05, 0.5, 5, 50, 500)) +
+  coord_cartesian(ylim = c(0, 180)) +
+  labs(x = "Ce/MIC", y = "% initial intracellular inoculum") +
+  theme_bw()
+```
+
+```{r fig3b, fig.cap = "Replicates Figure 3b of Wang 2018: the same curve on a linear Ce/MIC axis, 0-320."}
+ggplot(pooled_pred |> filter(ce_mic <= 320), aes(ce_mic, pct)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 320), ylim = c(0, 160)) +
+  labs(x = "Ce/MIC", y = "% initial intracellular inoculum") +
+  theme_bw()
+```
+
+# Validation against the published derived values
+
+These models are static concentration-effect curves with no time course and no
+dosing, so there is no concentration-time profile for PKNCA to summarise and no
+NCA section here. Instead, every derived number the paper prints from the
+fitted curves is recomputed from the packaged models. None of these numbers
+appears in `ini()`, so each one tests the parameters independently. Both sides
+are deterministic, so the tolerances only absorb the rounding of the printed
+values.
+
+```{r invert-helper}
+# Invert a monotone decreasing prediction by interpolation on the log-x grid.
+invert <- function(x, y, target) {
+  ord <- order(y)
+  10^stats::approx(y[ord], log10(x[ord]), xout = target)$y
+}
+```
+
+## Per-strain static concentration and EC50 in multiples of MIC
+
+Table 1 reports the static concentration Cs (no net change in intracellular
+cfu, read graphically) and the EC50 expressed as a multiple of the MIC.
+
+```{r gate-strain}
+tab1 <- tibble::tribble(
+  ~strain, ~cs_pub, ~cs_mic_pub, ~ec50_pub, ~ec50_mic_pub,
+  "AF293", 1.86,    9.69,        7.05,      36.71,
+  "AF26",  0.52,    8.32,        2.11,      32.93
+)
+strain_chk <- tab1 |>
+  rowwise() |>
+  mutate(
+    cs_model = {
+      d <- strain_pred[strain_pred$strain == strain, ]
+      invert(d$conc, d$dlog10cfu, 0)
+    },
+    cs_mic_model = cs_model / mic[[strain]],
+    ec50_mic_model = ec50_pub / mic[[strain]]
+  ) |>
+  ungroup() |>
+  mutate(
+    cs_pct_diff = 100 * (cs_model / cs_pub - 1),
+    ec50_mic_pct_diff = 100 * (ec50_mic_model / ec50_mic_pub - 1)
+  )
+
+strain_chk |>
+  transmute(
+    Strain = strain,
+    `Cs published (mg/L)` = cs_pub,
+    `Cs model (mg/L)` = signif(cs_model, 4),
+    `Cs diff (%)` = round(cs_pct_diff, 1),
+    `Cs/MIC published` = cs_mic_pub,
+    `Cs/MIC model` = signif(cs_mic_model, 4),
+    `EC50/MIC published` = ec50_mic_pub,
+    `EC50/MIC model` = signif(ec50_mic_model, 4),
+    `EC50/MIC diff (%)` = round(ec50_mic_pct_diff, 1)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(strain_chk$cs_pct_diff) < 5),
+  all(abs(strain_chk$ec50_mic_pct_diff) < 2)
+)
+```
+
+AF293's Cs reproduces to 1%. AF26's is 3% low: Table 1 says Cs was "determined
+by graphical interpolation", so the printed values are read off a plot. The
+printed Cs/MIC values are not gated: they are not the printed Cs divided by the
+MIC (1.86 / 0.19 = 9.79, not 9.69; 0.52 / 0.064 = 8.13, not 8.32), so they were
+read separately from the Figure 2b plot.
+
+## Pooled model: breakpoints and plateaus
+
+The Results give the Ce/MIC values at which 100, 80, 50 and 20% of the initial
+intracellular inoculum survives, and the plateaus as an 84.01% suppression and a
+59.36% increase.
+
+```{r gate-pooled}
+bp <- tibble(
+  pct_surviving = c(100, 80, 50, 20),
+  cemic_pub = c(8.93, 14.9, 35.53, 311.30)
+) |>
+  mutate(
+    cemic_model = invert(pooled_pred$ce_mic, pooled_pred$pct, pct_surviving),
+    pct_diff = 100 * (cemic_model / cemic_pub - 1)
+  )
+
+bp |>
+  dplyr::rename(
+    "% surviving" = pct_surviving,
+    "Ce/MIC published" = cemic_pub,
+    "Ce/MIC model" = cemic_model,
+    "Difference (%)" = pct_diff
+  ) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  knitr::kable()
+
+ends <- solve_conc(stems[["pooled"]], c(0, 1e9), mic_value = 1) |>
+  mutate(pct = 100 * 10^(log_cfu - log10_cfu0))
+plateau <- c(increase = ends$pct[1] - 100, suppression = 100 - ends$pct[2])
+plateau
+
+stopifnot(
+  all(abs(bp$pct_diff) < 2),
+  abs(plateau[["increase"]] - 59.36) < 0.1,
+  abs(plateau[["suppression"]] - 84.01) < 0.1
+)
+```
+
+The 20%-survival point is 1.1% below the published 311.30: that point sits on
+the flat tail of the curve, where the rounding of E50 = 12.2 in the printed
+equation is amplified.
+
+## Consistency between the pooled and per-strain models
+
+On the log10 cfu scale, the pooled plateaus should fall where the per-strain
+plateaus do: about +0.2 log10 cfu at zero drug and -0.79 to -0.84 at saturation
+(Results).
+
+```{r gate-consistency}
+pooled_log <- ends$log_cfu - log10_cfu0
+strain_ends <- bind_rows(
+  solve_conc(stems[["AF293"]], c(0, 1e9)) |> mutate(strain = "AF293"),
+  solve_conc(stems[["AF26"]], c(0, 1e9)) |> mutate(strain = "AF26")
+) |>
+  mutate(dlog10cfu = log_cfu - log10_cfu0, level = rep(c("zero drug", "saturating"), 2))
+
+tibble(
+  Level = c("zero drug", "saturating"),
+  `Pooled (log10 cfu)` = round(pooled_log, 3),
+  `AF293 (log10 cfu)` = round(strain_ends$dlog10cfu[strain_ends$strain == "AF293"], 3),
+  `AF26 (log10 cfu)` = round(strain_ends$dlog10cfu[strain_ends$strain == "AF26"], 3)
+) |>
+  knitr::kable()
+
+stopifnot(
+  pooled_log[1] > 0.19, pooled_log[1] < 0.22,
+  pooled_log[2] > -0.85, pooled_log[2] < -0.78
+)
+```
+
+## Clinical targets
+
+The Discussion turns the breakpoint into exposure targets: with the EUCAST
+MIC90 of 0.5 mg/L, Ce/MIC = 35.53 needs an ELF concentration of 17.77 mg/L,
+which at the mean ELF-to-plasma ratio of 11.5 (Methods formula 2) is a plasma
+concentration of 1.55 mg/L.
+
+```{r gate-targets}
+bp50 <- bp$cemic_model[bp$pct_surviving == 50]
+targets <- tibble(
+  Matrix = c("ELF", "plasma"),
+  published = c(17.77, 1.55),
+  model = c(bp50 * 0.5, bp50 * 0.5 / 11.5)
+) |>
+  mutate(pct_diff = 100 * (model / published - 1))
+
+targets |>
+  dplyr::rename("Published (mg/L)" = published, "Model (mg/L)" = model,
+                "Difference (%)" = pct_diff) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  knitr::kable()
+
+stopifnot(all(abs(targets$pct_diff) < 2))
+
+# The packaged model, driven by plasma x R_ELF/plasma at MIC 0.5 mg/L, puts the
+# burden at 50% of the initial inoculum at the published plasma target.
+at_target <- solve_conc(stems[["pooled"]], 1.55 * 11.5, mic_value = 0.5) |>
+  mutate(pct = 100 * 10^(log_cfu - log10_cfu0))
+stopifnot(abs(at_target$pct - 50) < 1)
+```
+
+# Assumptions and deviations
+
+* **Three fits, three files.** The per-strain Table 1 fits and the pooled
+  Figure 3a fit are separate regressions on different scales (change in log10
+  cfu against Ce, and percentage of the initial inoculum against Ce/MIC), so
+  each is packaged as its own model.
+* **Parameter roles.** The paper names its plateaus Emin (effect at infinitely
+  low concentration, the growth plateau) and Emax (effect at infinitely high
+  concentration, the kill plateau). The packaged models use the canonical `e0`
+  for the paper's Emin and the canonical increment `emax` for Emin - Emax. For
+  the per-strain models that increment (1.00 and 1.04 log10 cfu) is computed
+  from the two Table 1 plateaus; for the pooled model it is printed directly
+  (143.4) in the Figure 3a equation.
+* **Pooled parameters from the Figure 3a equation.** The Results give the
+  pooled plateaus to two decimals (59.36% increase, 84.01% suppression), which
+  agree with the Figure 3a equation (159.4, 143.4) to its rounding. The
+  equation's values are packaged so that all four parameters come from one
+  printed fit; E50 = 12.2 and H = 1.1 are printed only there.
+* **Common output scale.** All three models report `log_cfu`, the intracellular
+  log10 cfu/mL after 24 h. This needs the initial inoculum, which the paper
+  gives as a range (1-2 x 10^5 cfu/mL per plate); the midpoint 1.5 x 10^5
+  (`log10_cfu0` = 5.176) is used and fixed. The Discussion corroborates it: the
+  15.99% that survives at the plateau is "about 4.4 lg cfu", which implies an
+  initial 10^5.2 cfu/mL. Set `log10_cfu0` to the inoculum being simulated; it
+  shifts `log_cfu` but does not change the change from baseline (per-strain) or
+  the percentage (pooled).
+* **No residual error, no variability.** The paper reports R^2 only, so `addSd`
+  is fixed at 0 and the models simulate typical values.
+* **Ce in patients.** In the paper's clinical step, Ce is the ELF concentration,
+  plasma concentration x R_ELF/plasma (11.5 +/- 6.9, from two published studies
+  of 20 samples). Supply that product as `CONC_VORICONAZOLE_MGL` when applying
+  the pooled model to patients.
+* **Monte Carlo simulation (Table 2) not reproduced.** The probability of
+  target attainment and cumulative fraction of response for 100, 200 and
+  300 mg twice daily come from simulating plasma concentrations with the
+  authors' earlier voriconazole population PK model (Wang 2014, J Antimicrob
+  Chemother 69:463-470), which is not in the library and whose parameters this
+  paper does not print. Table 2 is therefore not reproduced here.
+* **Galactomannan (Figure 1) not modelled.** The paper fitted sigmoid curves to
+  the galactomannan index but states that it did not calculate pharmacodynamic
+  parameters from them, and prints none.
+
+## Errata in the source
+
+* **Discussion percentages do not reproduce Table 1 for AF293.** The
+  Discussion says 78.20% (AF293) and 85.57% (AF26) of intracellular conidia
+  were suppressed, and that at very low Ce the inoculum increased by 63.63% and
+  51.28%. From Table 1, 10^-0.84 = 14.45% surviving reproduces the AF26 85.57%,
+  but 10^-0.79 = 16.2% surviving is an 83.8% suppression for AF293, not 78.20%,
+  and 10^0.21 and 10^0.20 are increases of 62.2% and 58.5%, not 63.63% and
+  51.28%. Table 1 is internally consistent (its plateaus and EC50 reproduce the
+  separately read static concentration, above), so the packaged models follow
+  Table 1.
+* **Cumulative fraction of response for 100 mg twice daily.** The Results text
+  says 85.85%; Table 2 says 84.45%. This does not affect the packaged models.

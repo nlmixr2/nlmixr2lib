@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sloan-Lancaster 2017 LY3045697 aldosterone synthase inhibitor population PK and basal / stimulated aldosterone + serum potassium concentration-response models ([doi:10.1177/1470320317717883](https://doi.org/10.1177/1470320317717883)) -- healthy volunteers (registers the covariates `CP_LY3045697_NGML` and `TRT_SPIRONOLACTONE`).
+- Add Wang 2018 voriconazole intracellular antifungal effect ([doi:10.1186/s12967-018-1533-4](https://doi.org/10.1186/s12967-018-1533-4)) -- in vitro, A549 pulmonary epithelial cells infected with Aspergillus fumigatus.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

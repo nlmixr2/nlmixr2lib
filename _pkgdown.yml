@@ -16748,6 +16748,10 @@ navbar:
         href: articles/Yusuff_2026_voriconazole.html
       - text: "Voriconazole (Zakria 2026)"
         href: articles/Zakria_2026_voriconazole.html
+      - text: "Voriconazole AF26 (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
+      - text: "Voriconazole AF293 (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
       - text: "Voriconazole cypinhibition (Schulz 2022)"
         href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "Voriconazole him (Schulz 2022)"
@@ -16760,6 +16764,8 @@ navbar:
         href: articles/Parsley_2019_voriconazole_penguin.html
       - text: "Voriconazole penguin mm (Parsley 2019)"
         href: articles/Parsley_2019_voriconazole_penguin.html
+      - text: "Voriconazole pooled (Wang 2018)"
+        href: articles/Wang_2018_voriconazole.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
       - text: "Voriconazole rcyp2c19 (Schulz 2022)"
@@ -21661,6 +21667,7 @@ articles:
   - articles/Wang_2017_benralizumab
   - articles/Wang_2018_alzheimer_progression
   - articles/Wang_2018_daclatasvir_asunaprevir
+  - articles/Wang_2018_voriconazole
   - articles/Wang_2019_ceftiofur_dog
   - articles/Wang_2019_cpx351
   - articles/Wang_2019_cyclosporin
