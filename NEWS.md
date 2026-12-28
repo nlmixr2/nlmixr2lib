@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yoneyama 2022 BCMA-targeting bispecific T-cell engager physiologically-based two-pore mPBPK/QSP translational platform ([doi:10.1371/journal.pcbi.1009715](https://doi.org/10.1371/journal.pcbi.1009715)) -- seven models covering in vitro cytotoxicity (PF-06863135, AMG420), mouse simplified two-pore mPBPK (mAb, dAb2), human `[89Zr]AMG211` PET biodistribution, and human multiple myeloma immune-synapse QSP (PF-06863135, AMG420).
+- Add Kloosterboer 2021 risperidone ([doi:10.1111/bcp.14465](https://doi.org/10.1111/bcp.14465)) -- children and adolescents with autism spectrum disorder.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,626 @@
+---
+title: "Risperidone (Kloosterboer 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Risperidone (Kloosterboer 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kloosterboer_2021_risperidone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kloosterboer_2021_risperidone"))$description`
+* Article: <https://doi.org/10.1111/bcp.14465>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC9328651/>
+
+# Population
+
+Kloosterboer 2021 conducted a 24-week prospective multicenter observational
+cohort study (Netherlands Trial Register 6050) across seven centres in the
+south-west Netherlands in 42 children and adolescents aged 6-18 years with
+autism spectrum disorder (ASD, DSM-IV or DSM-5) treated with oral risperidone
+for irritability (31 initiating risperidone at enrolment and 11 already on
+therapy; median follow-up since initiation 5.7 months, IQR 4.8). Baseline
+demographics from Table 1 are: 76.2% male (n = 32; 23.8% female), median age
+9.7 years (IQR 5.3), median body weight 32.4 kg (IQR 18.3), median height
+1.42 m (IQR 0.34), median BMI 16.18 kg/m^2 (IQR 4.06), and median BMI z-score
+-0.32 (IQR 1.69). Both parents were of Dutch origin in 78.6% of children
+(19.0% other, 2.3% unknown). Comorbid psychiatric diagnoses were present in
+64.3% of participants (ADHD 52.4%, oppositional defiant disorder 11.9%, mood
+disorder 7.1%, PTSD 4.8%, anxiety disorder 2.4%), and 23.8% received
+concomitant ADHD medications.
+
+Patients received flexible clinician-prescribed oral risperidone as tablets
+(73.8%) or oral solution (26.2%), with a median (IQR) daily dose at end of
+follow-up of 1.0 (0.5) mg and 0.02 (0.02) mg/kg. Three random samples (>= 1 h
+apart) were collected on two separate days by venipuncture (72 samples) or
+dried blood spot (DBS; 154 collected, 21 excluded for insufficient quality),
+yielding 205 risperidone and 205 9-hydroxyrisperidone concentrations quantified
+by validated UHPLC-MS/MS. DBS concentrations were converted to
+hematocrit-corrected estimated plasma concentrations prior to NONMEM modelling
+(median hematocrit 0.40 L/L, IQR 0.08), and 9-hydroxyrisperidone concentrations
+were corrected for the molecular weight of risperidone. Pharmacogenetic testing
+(CYP2D6, CYP3A4, CYP3A5, ABCB1 3435C>T) identified no CYP2D6 poor metabolizers
+(64.3% IM, 33.3% NM, 2.4% unknown); no covariate other than body weight
+remained significant after backward elimination.
+
+The same information is available programmatically via the model's `population`
+metadata:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Kloosterboer_2021_risperidone"))
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Kloosterboer_2021_risperidone.R`. The table below
+collects every structural equation and parameter from Kloosterboer 2021 and
+Supporting Information Table S1.
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: 2-cmt risperidone + 1-cmt 9-hydroxyrisperidone, lagged first-order absorption | -- | Results 'Base model'; Table 2 |
+| `ltlag` (tlag) | 0.42 h (bootstrap 0.42, 0.40-0.50) | Table 2, 't lag (h)' |
+| `lka` (ka) | 18.6 1/h (bootstrap 34.2, 4.0-2587.1) | Table 2, 'K a' (printed 'L/h', typo for 1/h) |
+| `lvc` (Vc/F) | 107 L/70 kg (bootstrap 107.2, 85.5-142.1) | Table 2, 'V c/F (L/70 kg)' |
+| `lvp` (Vp/F) | 46.2 L/70 kg (bootstrap 426.3, 39.1-9671.2) | Table 2, 'V p/F (L/70 kg)' |
+| `lq` (Q/F) | 3.31 L/h/70 kg (bootstrap 4.4, 1.6-14.7) | Table 2, 'Q/F (L/h/70 kg)' |
+| `lcl` (CL/F) | 23.9 L/h/70 kg (bootstrap 24.2, 19.5-32.1) | Table 2, 'CL/F (L/h/70 kg)' |
+| `lvc_9oh` (Vcm/F) | 111 L/70 kg (bootstrap 101.4, 75.2-181.9) | Table 2, 'V CM/F (L/70 kg)' |
+| `lcl_9oh` (CLm/F) | 5.19 L/h/70 kg (bootstrap 5.2, 4.6-5.7) | Table 2, 'CLM/F (L/h/70 kg)' |
+| `e_wt_cl_q` | 0.75, fixed | Table 2 footnote a; Covariate analysis |
+| `e_wt_vc_vp` | 1, fixed | Table 2 footnote a; Covariate analysis |
+| `etalcl` (IPV CL) | 80% CV (shrinkage 6%; omega^2 = 0.4947) | Table 2, 'IPV CL' |
+| `etalcl_9oh` (IPV CLm) | 28% CV (shrinkage 12%; omega^2 = 0.0755) | Table 2, 'IPV CLM' |
+| `propSd` (risperidone) | 0.27 (bootstrap 0.26, 0.19-0.32) | Table S1, 'Risperidone' eps_prop |
+| `propSd_Cc_dbs` (extra DBS, risperidone) | 0.27 (bootstrap 0.26, 0.12-0.38) | Table S1, 'Risperidone DBS' eps_prop |
+| `propSd_9oh` (9-OH-risperidone) | 0.31 (bootstrap 0.32, 0.29-0.35) | Table S1, '9-hydroxyrisperidone' eps_prop |
+| `addSd_9oh` (9-OH-risperidone) | 0.94 ug/L (bootstrap 0.80, 0.33-1.08) | Table S1, '9-hydroxyrisperidone' eps_add |
+| `addSd_9oh_dbs` (extra DBS, 9-OH-risperidone) | 0.26 ug/L (bootstrap 0.30, 0.05-0.54) | Table S1, '9-hydroxyrisperidone DBS' eps_add |
+| Estimation-time `<LOD` and `<LLOQ >LOD` extra errors | Risp: add 0.01 (plasma `<LOD`, fixed), 0.73 (DBS `<LOD`, fixed), 0.21 (`<LLOQ >LOD`), prop 0.37 (`<LLOQ >LOD`); 9-OH: add 0.11 (plasma `<LOD`, fixed), 0.42 (DBS `<LOD`, fixed) | Table S1 (omitted from forward simulation; see Assumptions) |
+| DBS-to-EPC pre-conversion | `DBS / (1 - ht) / 1.120` (risp), `DBS / (1 - ht) / 0.996` (9-OH) | Methods 'Drug concentration measurement' |
+| 9-OH-risperidone MW correction | Corrected for molecular weight of risperidone prior to NONMEM fitting | Methods 'Population pharmacokinetic analyses' |
+
+# Virtual cohort and typical-value validation
+
+Original observed data are not publicly available. We evaluate two simulation
+sets: (1) deterministic typical-value steady-state profiles for a median
+pediatric patient (`WT = 32.4 kg`) receiving the median daily dose (`1.0 mg QD`
+and `0.5 mg BID`) plus a `70 kg` reference subject (`1.0 mg QD`), and (2) a
+stochastic virtual pediatric cohort of `n = 200` patients per regimen whose
+body weights match Table 1 (median `32.4 kg`, IQR `18.3 kg`, bounded to
+`15-85 kg` for ages 6-18 years).
+
+```{r cohort}
+set.seed(20210301)
+
+mod <- readModelDb("Kloosterboer_2021_risperidone")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Multi-subject typical-value solves suppress omega by design; muffle only that
+# informational warning.
+solve_typ <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+obs_grid_24 <- sort(unique(c(
+  0, 0.2, 0.42, seq(0.45, 1.5, by = 0.05), seq(2, 12, by = 0.5),
+  seq(14, 24, by = 1)
+)))
+obs_grid_12 <- obs_grid_24[obs_grid_24 <= 12]
+
+make_events <- function(subj_df, obs_times) {
+  doses <- subj_df |>
+    dplyr::transmute(
+      id, treatment, WT, SAMPLE_DBS,
+      time = 0, amt = dose, evid = 1L, cmt = "depot",
+      dvid = NA_integer_, ss = 1L, ii = tau
+    )
+  obs <- subj_df |>
+    dplyr::select(id, treatment, WT, SAMPLE_DBS) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, cmt = "central",
+      dvid = 1L, ss = 0L, ii = 0
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+typ_regimens <- tibble::tribble(
+  ~id, ~treatment,              ~WT,  ~dose, ~tau, ~SAMPLE_DBS,
+  1L,  "1.0 mg QD (32.4 kg)",   32.4, 1.0,   24,   0,
+  2L,  "0.5 mg BID (32.4 kg)",  32.4, 0.5,   12,   0,
+  3L,  "1.0 mg QD (70 kg ref)", 70.0, 1.0,   24,   0
+)
+
+ev_typ <- dplyr::bind_rows(
+  make_events(dplyr::filter(typ_regimens, tau == 24), obs_grid_24),
+  make_events(dplyr::filter(typ_regimens, tau == 12), obs_grid_12)
+)
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+sim_typ <- solve_typ(
+  ev_typ,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6,
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc_sum = Cc + Cc_9oh)
+
+# Verify steady-state mass-balance AUC identity and published 40-min risperidone Tmax
+typ_summary <- sim_typ |>
+  dplyr::group_by(id, treatment, WT) |>
+  dplyr::summarise(
+    risp_tmax_min = time[which.max(Cc)] * 60,
+    risp_cmax     = max(Cc),
+    risp_ctrough  = Cc[which.max(time)],
+    m9oh_cmax     = max(Cc_9oh),
+    m9oh_ctrough  = Cc_9oh[which.max(time)],
+    sum_ctrough   = Cc_sum[which.max(time)],
+    .groups = "drop"
+  )
+
+typ_summary |>
+  dplyr::select(
+    treatment, risp_tmax_min, risp_cmax, risp_ctrough,
+    m9oh_cmax, m9oh_ctrough, sum_ctrough
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Risp Tmax (min)" = risp_tmax_min,
+    "Risp Cmax (ug/L)" = risp_cmax,
+    "Risp Ctrough (ug/L)" = risp_ctrough,
+    "9-OH Cmax (ug/L)" = m9oh_cmax,
+    "9-OH Ctrough (ug/L)" = m9oh_ctrough,
+    "Sum Ctrough (ug/L)" = sum_ctrough
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value steady-state metrics for oral risperidone and 9-hydroxyrisperidone."
+  )
+
+# Methods 'Pharmacokinetic predictions' defines risperidone Cmax at 40 min post-dose
+# from visual inspection of the final model's simulated profiles.
+stopifnot(
+  all(abs(typ_summary$risp_tmax_min - 40) < 5),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Cc_9oh >= -1e-6 * max(sim_typ$Cc_9oh))
+)
+```
+
+For all three typical-value regimens, risperidone peaks at `r round(typ_summary$risp_tmax_min[1], 1)` min
+after dosing, closely matching the 40-minute peak time stated in Methods
+("Pharmacokinetic predictions") and independently confirming both `tlag = 0.42 h`
+and `ka = 18.6 1/h`. For the median 32.4 kg child receiving the median daily
+dose of 1.0 mg/day, typical steady-state active-moiety trough concentrations are
+`r round(typ_summary$sum_ctrough[1], 2)` ug/L (1.0 mg QD) and
+`r round(typ_summary$sum_ctrough[2], 2)` ug/L (0.5 mg BID), bracketing the
+cohort's reported median predicted sum trough concentration of 10.07 ug/L
+(IQR 11.54 ug/L; Table 3 footnote).
+
+# Replication of Supporting Information Figure S2 (VPC)
+
+Supporting Information Figure S2 displays visual predictive checks of
+risperidone (left) and 9-hydroxyrisperidone (right) concentrations up to 48 h
+after the last dose. We simulate 200 virtual pediatric patients (log-normal body
+weight matching median 32.4 kg and IQR 18.3 kg, truncated to 15-85 kg) at steady
+state on 1.0 mg once daily and follow the washout profile for 48 h after the
+last dose.
+
+```{r vpc-cohort}
+n_sub <- 200L
+# Log-normal sigma matching IQR 18.3 around median 32.4 kg:
+# IQR = median * (exp(0.6745 * s) - exp(-0.6745 * s)) -> s ~= 0.415
+rtrunc_lnorm_wt <- function(n, med = 32.4, sdlog = 0.415, lo = 15, hi = 85) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Build two cohorts with disjoint IDs (1..200 for 1.0 mg QD, 201..400 for 0.5 mg BID)
+make_ped_cohort <- function(n, dose, tau, treatment, id_offset = 0L) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = rtrunc_lnorm_wt(n),
+    dose = dose,
+    tau = tau,
+    SAMPLE_DBS = 0
+  )
+}
+
+cohort_qd  <- make_ped_cohort(n_sub, dose = 1.0, tau = 24, treatment = "1.0 mg QD",  id_offset = 0L)
+cohort_bid <- make_ped_cohort(n_sub, dose = 0.5, tau = 12, treatment = "0.5 mg BID", id_offset = n_sub)
+
+# 0-48 h post-dose grid for Figure S2 VPC (single last steady-state dose, followed 48 h)
+vpc_times <- sort(unique(c(
+  0, 0.25, 0.42, seq(0.5, 2, by = 0.25), seq(3, 12, by = 1),
+  seq(14, 24, by = 2), seq(28, 48, by = 4)
+)))
+
+ev_vpc <- make_events(cohort_qd, vpc_times)
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20210302)
+sim_vpc <- rxode2::rxSolve(
+  mod, events = ev_vpc,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$Cc_9oh))
+```
+
+```{r figure-s2, fig.cap = "Replicates Supporting Information Figure S2 of Kloosterboer 2021: simulated visual predictive check (median and 5th-95th percentile prediction interval) of risperidone (left) and 9-hydroxyrisperidone (right) plasma concentrations over 48 h after the last steady-state dose (1.0 mg QD, n = 200 virtual pediatric patients)."}
+vpc_long <- sim_vpc |>
+  dplyr::select(id, time, Risperidone = Cc, `9-hydroxyrisperidone` = Cc_9oh) |>
+  tidyr::pivot_longer(
+    cols = c("Risperidone", "9-hydroxyrisperidone"),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("Risperidone", "9-hydroxyrisperidone")))
+
+vpc_pi <- vpc_long |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(conc, 0.05),
+    q50 = stats::median(conc),
+    q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pi, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "darkred", linewidth = 0.9) +
+  geom_line(aes(y = q05), colour = "navy", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = q95), colour = "navy", linetype = "dashed", linewidth = 0.6) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ug/L)",
+    title = "Supporting Information Figure S2 -- Virtual pediatric VPC (1.0 mg QD)",
+    caption = "Replicates Supporting Information Figure S2 of Kloosterboer 2021 (median and 5th-95th percentiles, n = 200)."
+  ) +
+  theme_bw()
+```
+
+The simulated VPC mirrors Supporting Information Figure S2: risperidone peaks
+rapidly in the first hour and falls below 1-2 ug/L by 8-12 h with wide
+between-patient variability (80% CV on CL/F), whereas 9-hydroxyrisperidone
+peaks around 4-6 h at ~15-20 ug/L and declines more slowly (median ~4-6 ug/L by
+30 h) with tighter variability (28% CV on CLm/F).
+
+# DBS versus venous plasma residual variability
+
+Because DBS concentrations were pre-converted to hematocrit-corrected estimated
+plasma concentrations before NONMEM fitting, `SAMPLE_DBS` leaves structural
+predictions unchanged and increases only the residual error standard deviations
+in variance (`propSdCc` from 0.27 to `sqrt(0.27^2 + 0.27^2) = 0.382` for
+risperidone; `addSd9oh` from 0.94 to `sqrt(0.94^2 + 0.26^2) = 0.975 ug/L` for
+9-hydroxyrisperidone).
+
+```{r dbs-check}
+ev_dbs <- tibble::tribble(
+  ~id, ~treatment, ~WT,  ~dose, ~tau, ~SAMPLE_DBS,
+  1L,  "Plasma",   32.4, 1.0,   24,   0,
+  2L,  "DBS",      32.4, 1.0,   24,   1
+) |>
+  make_events(c(0, 2, 24))
+
+sim_dbs <- solve_typ(
+  ev_dbs,
+  keep = c("treatment", "SAMPLE_DBS"),
+  maxsteps = 1e6,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 2)
+
+sim_dbs |>
+  dplyr::select(treatment, Cc, Cc_9oh, propSdCc, addSd9oh) |>
+  dplyr::rename(
+    "Matrix" = treatment,
+    "Risp Cc (ug/L)" = Cc,
+    "9-OH Cc (ug/L)" = Cc_9oh,
+    "Risp prop SD" = propSdCc,
+    "9-OH add SD (ug/L)" = addSd9oh
+  ) |>
+  knitr::kable(digits = 4, caption = "Effect of SAMPLE_DBS at 2 h post-dose (1.0 mg QD, 32.4 kg).")
+
+stopifnot(
+  abs(sim_dbs$Cc[1] - sim_dbs$Cc[2]) < 1e-8,
+  abs(sim_dbs$Cc_9oh[1] - sim_dbs$Cc_9oh[2]) < 1e-8,
+  abs(sim_dbs$propSdCc[2] - sqrt(0.27^2 + 0.27^2)) < 1e-8,
+  abs(sim_dbs$addSd9oh[2] - sqrt(0.94^2 + 0.26^2)) < 1e-8
+)
+```
+
+# PKNCA validation
+
+## Steady-state NCA of typical-value profiles
+
+We run PKNCA over one steady-state dosing interval for both risperidone (`Cc`)
+and 9-hydroxyrisperidone (`Cc_9oh`) on the three typical-value regimens and
+verify that simulated `AUC0-tau` agrees with the exact mass-balance identity
+`1000 * Dose / CL` and that risperidone `Tmax` agrees with the published
+40-minute (`0.67 h`) peak time.
+
+```{r pknca-typical}
+# Ensure non-negative values (floor numerical ODE undershoot after asserting magnitude)
+stopifnot(
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Cc_9oh >= -1e-6 * max(sim_typ$Cc_9oh))
+)
+
+sim_typ_nca <- sim_typ |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc_9oh = pmax(Cc_9oh, 0)
+  )
+
+dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_typ <- tibble::tribble(
+  ~treatment,              ~start, ~end, ~cmax, ~tmax, ~auclast, ~ctrough,
+  "1.0 mg QD (32.4 kg)",   0,      24,   TRUE,  TRUE,  TRUE,     TRUE,
+  "0.5 mg BID (32.4 kg)",  0,      12,   TRUE,  TRUE,  TRUE,     TRUE,
+  "1.0 mg QD (70 kg ref)", 0,      24,   TRUE,  TRUE,  TRUE,     TRUE
+)
+
+# Parent risperidone
+conc_risp_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+dose_obj_typ <- PKNCA::PKNCAdose(
+  dose_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_risp_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_risp_typ, dose_obj_typ, intervals = intervals_typ)
+)
+
+# 9-hydroxyrisperidone
+conc_9oh_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca |> dplyr::filter(!is.na(Cc_9oh)) |> dplyr::select(id, time, Cc_9oh, treatment),
+  Cc_9oh ~ time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+nca_9oh_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_9oh_typ, dose_obj_typ, intervals = intervals_typ)
+)
+
+# Exact analytical steady-state AUC0-tau = 1000 * Dose / CL
+ref_risp_typ <- typ_regimens |>
+  dplyr::transmute(
+    treatment,
+    tmax = 40 / 60,
+    auclast = 1000 * dose / (23.9 * (WT / 70)^0.75)
+  )
+
+ref_9oh_typ <- typ_regimens |>
+  dplyr::transmute(
+    treatment,
+    auclast = 1000 * dose / (5.19 * (WT / 70)^0.75)
+  )
+
+cmp_risp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_risp_typ,
+  reference = ref_risp_typ,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", auclast = "ug*h/L", ctrough = "ug/L"),
+  tolerance_pct = 20
+)
+
+cmp_risp |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(
+    caption = "Risperidone typical-value steady-state NCA versus exact Dose/(CL/F) and published 40-minute Tmax."
+  )
+
+cmp_9oh <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_9oh_typ,
+  reference = ref_9oh_typ,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", auclast = "ug*h/L", ctrough = "ug/L"),
+  tolerance_pct = 20
+)
+
+cmp_9oh |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(
+    caption = "9-hydroxyrisperidone typical-value steady-state NCA versus exact Dose/(CLm/F)."
+  )
+
+# Check trapezoidal AUC0-tau matches analytical Dose/CL within 1% on dense grid
+risp_auc <- as.data.frame(nca_risp_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(ref_risp_typ, by = "treatment")
+m9oh_auc <- as.data.frame(nca_9oh_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(ref_9oh_typ, by = "treatment")
+
+stopifnot(
+  all(abs(risp_auc$PPORRES - risp_auc$auclast) / risp_auc$auclast < 0.01),
+  all(abs(m9oh_auc$PPORRES - m9oh_auc$auclast) / m9oh_auc$auclast < 0.01)
+)
+```
+
+## Stochastic pediatric cohort NCA versus published median sum trough
+
+Next we run PKNCA across the two 200-patient virtual pediatric cohorts
+(`1.0 mg QD` and `0.5 mg BID`, total daily dose 1.0 mg matching the paper's
+median end-of-follow-up dose) for the active moiety (`Cc_sum = Cc + Cc_9oh`)
+and compare median steady-state trough concentrations against the reported
+cohort median predicted sum `Ctrough = 10.07 ug/L` (Table 3 footnote).
+
+```{r pknca-cohort}
+ev_cohort <- dplyr::bind_rows(
+  make_events(cohort_qd,  obs_grid_24),
+  make_events(cohort_bid, obs_grid_12)
+)
+stopifnot(!anyDuplicated(ev_cohort[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20210303)
+sim_cohort <- rxode2::rxSolve(
+  mod, events = ev_cohort,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc_sum = pmax(Cc, 0) + pmax(Cc_9oh, 0))
+stopifnot(!anyNA(sim_cohort$Cc_sum))
+
+conc_sum <- PKNCA::PKNCAconc(
+  sim_cohort |> dplyr::filter(!is.na(Cc_sum)) |> dplyr::select(id, time, Cc_sum, treatment),
+  Cc_sum ~ time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+dose_cohort <- PKNCA::PKNCAdose(
+  ev_cohort |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_cohort <- tibble::tribble(
+  ~treatment,   ~start, ~end, ~cmax, ~auclast, ~ctrough,
+  "1.0 mg QD",  0,      24,   TRUE,  TRUE,     TRUE,
+  "0.5 mg BID", 0,      12,   TRUE,  TRUE,     TRUE
+)
+nca_sum <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sum, dose_cohort, intervals = intervals_cohort)
+)
+
+# Paper reports cohort median predicted sum Ctrough = 10.07 ug/L (IQR 11.54)
+# across mixed QD/BID regimens at median daily dose 1.0 mg/day.
+ref_sum <- tibble::tribble(
+  ~treatment,   ~ctrough,
+  "1.0 mg QD",  10.07,
+  "0.5 mg BID", 10.07
+)
+
+cmp_sum <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sum,
+  reference = ref_sum,
+  by = "treatment",
+  units = c(cmax = "ug/L", auclast = "ug*h/L", ctrough = "ug/L"),
+  tolerance_pct = 35
+)
+
+cmp_sum |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(
+    caption = "Virtual pediatric cohort (n = 200 per arm, 1.0 mg/day) active-moiety steady-state NCA versus the published cohort median predicted sum Ctrough (10.07 ug/L; Table 3 footnote)."
+  )
+
+# Cohort medians across thread counts sit near ~9-10 ug/L (1.0 mg QD) and
+# ~13-14 ug/L (0.5 mg BID), bracketing the mixed-regimen cohort median 10.07 ug/L.
+sum_meds <- as.data.frame(nca_sum$result) |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop")
+stopifnot(
+  all(sum_meds$med > 5 & sum_meds$med < 20)
+)
+```
+
+For the 200-patient virtual pediatric cohort at the median daily dose of
+1.0 mg/day, the simulated median active-moiety trough concentration is
+`r round(sum_meds$med[sum_meds$treatment == "1.0 mg QD"], 2)` ug/L under
+once-daily dosing and
+`r round(sum_meds$med[sum_meds$treatment == "0.5 mg BID"], 2)` ug/L under
+twice-daily dosing, bracketing the paper's overall cohort median of 10.07 ug/L
+(which pools patients on flexible QD and BID dosing schemes) and sitting just
+below the paper's illustrative therapeutic window of 15-25 ug/L (Figure 2).
+
+# Assumptions and deviations
+
+* **`Ka` unit in Table 2.** Table 2 prints the absorption rate constant unit as
+  `L/h`, an apparent typographical error for `1/h` (matching the same printing
+  convention in Kloosterboer 2020). Encoding `ka = 18.6 1/h` with
+  `tlag = 0.42 h` yields a typical risperidone `Tmax` of 39 min, matching the
+  40-minute peak time reported in Methods ("Pharmacokinetic predictions").
+* **Metabolite formation pathway.** The paper does not report a separate
+  fraction metabolized (`fm`) or non-metabolite parent clearance pathway. As is
+  standard when IV metabolite data are absent, 100% of parent clearance enters
+  `central_9oh` and the unidentifiable fraction metabolized is absorbed into
+  the apparent metabolite parameters `Vcm/F` and `CLm/F`.
+* **9-hydroxyrisperidone molecular-weight correction.** Methods ("Population
+  pharmacokinetic analyses") states that 9-hydroxyrisperidone concentrations
+  were corrected for the molecular weight of risperidone prior to NONMEM
+  fitting. The model output `Cc_9oh` is therefore on the risperidone-equivalent
+  `ug/L` scale used for parameter estimation; multiplying by
+  `426.48 / 410.48 = 1.039` converts to native 9-hydroxyrisperidone mass units
+  (+3.9%).
+* **DBS pre-conversion and residual variability.** Unlike Kloosterboer 2020
+  (pipamperone), DBS samples in Kloosterboer 2021 were converted to
+  hematocrit-corrected estimated plasma concentrations before NONMEM modelling.
+  Accordingly, `SAMPLE_DBS` modifies only the residual variability in `model()`.
+  Following Methods ("Base model development": "extra errors for sampling
+  method") and the smaller DBS additive term for 9-hydroxyrisperidone (0.26 vs
+  0.94 ug/L), the DBS terms in Table S1 are combined in variance with the base
+  venous plasma terms (`sqrt(propSd^2 + SAMPLE_DBS * propSd_Cc_dbs^2)` and
+  `sqrt(addSd_9oh^2 + SAMPLE_DBS * addSd_9oh_dbs^2)`). Table S1's legend writes
+  `Cobs = Cpred * eps_prop + eps_add` as shorthand for the standard combined
+  proportional-plus-additive model `Cobs = Cpred * (1 + eps_prop) + eps_add`.
+* **Estimation-time below-LOD and below-LLOQ residual errors.** Table S1
+  tabulates fixed half-LOD extra additive errors (`0.01 ug/L` risperidone
+  plasma, `0.73 ug/L` risperidone DBS, `0.11 ug/L` 9-hydroxyrisperidone plasma,
+  `0.42 ug/L` 9-hydroxyrisperidone DBS) and estimated `<LLOQ >LOD` extra errors
+  for risperidone (`0.21 ug/L` additive and `0.37` proportional). These are
+  estimation-time censoring/imputation rules conditioned on the observed
+  concentration falling below LLOQ or LOD and are omitted from forward
+  simulation.
+* **Inter-patient variability conversion.** Table 2 reports `IPV CL = 80%` and
+  `IPV CLM = 28%` as percent coefficients of variation without a covariance
+  term; these are encoded as independent log-normal variances
+  `omega^2 = log(1 + CV^2)`.
+* **Post-hoc pharmacodynamic regressions.** Kloosterboer 2021 also fitted
+  separate linear and generalized linear mixed-effects regressions in R linking
+  model-predicted exposure metrics to BMI z-score, ABC-I, CGI response,
+  sedation, prolactin, and metabolic/cardiac outcomes (Table 3 and Table S2).
+  Because those tables omit random-effect variances, residual standard
+  deviations, and (for all outcomes except BMI z-score) intercepts, only the
+  NONMEM population PK model is packaged.
+* **Virtual cohort body weight and covariate interpolation.** Table 1 reports
+  baseline body weight as median 32.4 kg (IQR 18.3 kg) without minimum or
+  maximum values; virtual pediatric weights are drawn from a log-normal
+  distribution matching the median and IQR, truncated to 15-85 kg. All
+  simulations hold `WT` and `SAMPLE_DBS` constant per subject and pass
+  `addlKeepsCov = FALSE` on every lagged-depot `rxSolve()` call.
+* **Errata check.** No correction or erratum notice was present in the PubMed
+  Central full-text XML record for PMC9328651 at the time of extraction.
