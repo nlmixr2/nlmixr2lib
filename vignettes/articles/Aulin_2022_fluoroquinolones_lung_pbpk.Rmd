@@ -1,0 +1,802 @@
+---
+title: "Ciprofloxacin, grepafloxacin and levofloxacin lung PBPK (Aulin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin, grepafloxacin and levofloxacin lung PBPK (Aulin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+mod_names <- c(
+  "Aulin_2022_ciprofloxacin_pbpk",
+  "Aulin_2022_ciprofloxacin_qspr_pbpk",
+  "Aulin_2022_grepafloxacin_pbpk",
+  "Aulin_2022_grepafloxacin_qspr_pbpk",
+  "Aulin_2022_levofloxacin_pbpk",
+  "Aulin_2022_levofloxacin_qspr_pbpk"
+)
+uis <- setNames(lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm))), mod_names)
+```
+
+* Citation: `r uis[["Aulin_2022_ciprofloxacin_pbpk"]]$reference`
+* Article: [Clin Pharmacokinet 2022;61(12):1735-1748](https://doi.org/10.1007/s40262-022-01186-3)
+* Overview: Aulin et al. (2022) developed a minimal physiologically based
+  pharmacokinetic (PBPK) lung framework comprising a systemic blood reservoir,
+  a residual peripheral body compartment, and a six-zone lower respiratory
+  tract (right and left upper, middle and lower zones) under three lung
+  sub-model approaches: (1) a general passive permeability-limited model, (2) a
+  drug-specific (active + passive) permeability-limited model informed by in
+  vitro Calu-3 alveolar epithelial and rat alveolar macrophage (AM) transport
+  data, and (3) a quantitative structure-property relationship (QSPR)-informed
+  perfusion-limited model. The framework was applied to three fluoroquinolone
+  antibiotics -- ciprofloxacin, grepafloxacin and levofloxacin -- and used to
+  explore drug-property and pathophysiological determinants of pulmonary
+  target-site exposure in epithelial lining fluid (ELF) and alveolar
+  macrophages (AMs).
+
+Six model files are packaged in `nlmixr2lib`, matching the three clinical
+fluoroquinolone studies and the two distinct ODE structures published in the
+authors' R/nlmixr supplementary code (permeability-limited models expose the
+binary switches `active_elf_on` and `active_macrophage_on`, defaulting to `1`
+for the best-performing drug-specific model and set to `0` to reproduce the
+general passive model):
+
+| Model name | Drug | Route | Lung sub-model | ODE states |
+|---|---|---|---|---|
+| `Aulin_2022_ciprofloxacin_pbpk` | Ciprofloxacin | Oral (PO) | Permeability-limited (drug-specific; set switches to 0 for passive) | 33 |
+| `Aulin_2022_ciprofloxacin_qspr_pbpk` | Ciprofloxacin | Oral (PO) | QSPR-informed perfusion-limited | 21 |
+| `Aulin_2022_grepafloxacin_pbpk` | Grepafloxacin | Oral (PO) | Permeability-limited (drug-specific; set switches to 0 for passive) | 33 |
+| `Aulin_2022_grepafloxacin_qspr_pbpk` | Grepafloxacin | Oral (PO) | QSPR-informed perfusion-limited | 21 |
+| `Aulin_2022_levofloxacin_pbpk` | Levofloxacin | IV infusion | Permeability-limited (drug-specific; set switches to 0 for passive) | 32 |
+| `Aulin_2022_levofloxacin_qspr_pbpk` | Levofloxacin | IV infusion | QSPR-informed perfusion-limited | 20 |
+
+# Population
+
+Clinical plasma/serum, ELF and AM steady-state concentration data were taken
+from three published bronchoalveolar lavage studies summarized in Electronic
+Supplementary Material 1 Table S3:
+
+1. **Ciprofloxacin** (Gotfried et al. 2000): 12 healthy adult volunteers
+   (6 male, 6 female; mean age 31.2 +/- 6.7 years; mean body weight
+   77.3 +/- 12.5 kg), dosed 500 mg PO every 12 h (9 doses in the authors'
+   execution scripts; 4 subjects per bronchoalveolar lavage sampling time point).
+2. **Grepafloxacin** (Cook et al. 1995): 24 adult patients undergoing
+   bronchoscopy (13 male, 11 female; mean age 57 years, range 27-75 years;
+   mean body weight 71 kg, range 45.0-107.5 kg), dosed 400 mg PO once daily
+   for 5 days (5-7 subjects per sampling time point).
+3. **Levofloxacin** (Rodvold et al. 2003): 12 healthy adult volunteers
+   (5 male, 7 female; mean age 31.2 +/- 10.5 years; mean body weight
+   78.5 +/- 12.0 kg), dosed 500 mg IV as a 60-min infusion once daily for
+   5 days (4 subjects per sampling time point).
+
+The same metadata are stored programmatically on each model's `$population`
+list (for example `rxode2::rxode(readModelDb("Aulin_2022_ciprofloxacin_pbpk"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside each
+model file under `inst/modeldb/specificDrugs/`. The tables below consolidate
+every equation, physiological parameter, drug-specific input, and fitted
+empirical systemic PK estimate.
+
+## Structural equations
+
+| Equation / component | Description | Source location |
+|---|---|---|
+| `d/dt(blood)`, `d/dt(other)`, `d/dt(depot)` | Systemic blood reservoir, residual peripheral tissue and optional oral depot | Main text Eqs. 1-2; ESM 2 `minimal_PBPK_lung_1CMT_model_fit.R` and `minimal_PBPK_lung_1CMT_QSAR_fit.R` |
+| `log10(P_TM) = 0.939 * logP - 6.210` | Passive transmembrane permeability (`cm/s`, halved for double cell barriers) | Main text Eq. 3; ESM 2 `minimal_PBPK_lung_1CMT_model_fit.R` |
+| `NF = NF_acidic * NF_basic` | Henderson-Hasselbalch compartment neutral fraction | Main text Eqs. 4-6; ESM 2 `minimal_PBPK_lung_1CMT_model_fit.R` |
+| `log10(D_aq) = -4.113 - 0.4609 * log10(MW)` | Aqueous diffusivity coefficient (`cm^2/s`) | Main text Eq. 7 (`-4.11`); ESM 2 `minimal_PBPK_lung_1CMT_model_fit.R` (`-4.113`) |
+| `mol_radius = k * T / (6 * pi * eta * D_aq)` | Stokes-Einstein molecular radius (`nm`) for pore sieving | Main text Eq. 8; ESM 2 `radius_function.R` |
+| 6-zone permeability-limited lung ODEs | Five serial states per zone (`blood`, `interstitium`, `elf`, `am_cytosol`, `am_lysosome`) | Main text Fig. 2B; ESM 2 `minimal_PBPK_lung_1CMT_model_fit.R` |
+| 6-zone QSPR perfusion-limited lung ODEs | Three serial states per zone (`blood`, `elf`, `am`) driven by `EPR` and `MER` | Main text Fig. 2B; ESM 2 `minimal_PBPK_lung_1CMT_QSAR_fit.R` |
+
+## Physiological system parameters (shared across all models)
+
+| Parameter | Value | Units | Source location |
+|---|---|---|---|
+| `qc` | `389.988` (`108.33 * 3600 / 1000`) | L/h | ESM 2 scripts (Table 1 rounds to `390 L/h`) |
+| `f_q_upper`, `f_q_middle`, `f_q_lower` | `0.116`, `0.297`, `0.587` | fraction | Main text Table 1; ESM 2 scripts |
+| `f_q_left`, `f_q_right` | `0.46`, `0.54` | fraction | Main text Table 1; ESM 2 scripts |
+| `fvol_blood` (`Dbl`) | `0.0771` (`0.0514 + 0.0257`) | L/kg | Main text Table 1; ESM 2 scripts |
+| `fvol_lung` (`Dlung`) | `0.0076` | L/kg | Main text Table 1; ESM 2 scripts |
+| `f_lrt` | `0.8333` | fraction | ESM 2 scripts (Table 1 rounds to `0.833`) |
+| `v_pbr_tot` (`VPBR`) | `0.089` | L | Main text Table 1 (`89e-3 L`); ESM 2 scripts |
+| `f_interstitium` | `0.2` | fraction | Main text Table 1; ESM 2 scripts |
+| `v_elf_total` (`VELF`) | `0.025` | L | Main text Table 1 (`25 mL`); ESM 2 scripts |
+| `n_macrophage_elf` (`A_M_F`) | `2e10` | cells/L | ESM 2 scripts (`2 * 10^6 * 10^4`; see Errata regarding Table 1 misprint) |
+| `v_macrophage` (`VAM`) | `2.42e-12` | L/cell | Main text Table 1; ESM 2 scripts |
+| `v_lysosome` (`VLys`) | `1.66e-16` | L | ESM 2 scripts (`16.6e-14 * 1e-3`; Table 1 prints `0.0166e-15`) |
+| `f_cytosol`, `f_lysosome` | `0.87`, `0.093` | fraction | Main text Table 1; ESM 2 scripts |
+| `split_vol_u`, `split_vol_m`, `split_vol_l` | `0.25`, `0.36`, `0.39` | fraction | Main text Table 1; ESM 2 scripts |
+| `split_vol_right`, `split_vol_left` | `0.5341`, `0.4659` | fraction | ESM 2 scripts (Table 1 rounds to `0.534`, `0.466`) |
+| `sa_alveolar`, `sa_capillary` | `13000`, `11700` | dm^2 | Main text Table 1; ESM 2 scripts |
+| `sa_lysosome` (`LSA`) | `1.46e-10` | dm^2 | Main text Table 1 (`14.6e-11`); ESM 2 scripts (`14.6e-9 * 1e-2`) |
+| `th_endothelium`, `th_pneumocyte` | `0.48e-5`, `0.36e-5` | dm | ESM 2 scripts (Table 1 prints `0.46e-5`, `0.3e-5`) |
+| `protein_macrophage` (`ProAM`) | `107e-9` | mg/cell | Main text Table 1; ESM 2 scripts |
+| `ph_blood`, `ph_interstitium`, `ph_elf`, `ph_cytosol`, `ph_lys` | `7.4`, `7.4`, `6.6`, `7.2`, `4.75` | unitless | Main text Table 1; ESM 2 scripts |
+| `pore_radius_small`, `pore_radius_large` | `0.32`, `11.56` | nm | Main text Table 1 (`0.32e-8`, `11.56e-8 dm`); ESM 2 scripts |
+| `pa_small`, `pa_large`, `f_pores_endo` | `3.03e-3`, `7.90e-7`, `2e-3` | fraction | Main text Table 1 & Methods; ESM 2 scripts |
+
+## Drug-specific and fitted empirical parameters
+
+| Parameter | Ciprofloxacin | Grepafloxacin | Levofloxacin | Units | Source location |
+|---|---|---|---|---|---|
+| `ka` (`exp(lka)`) | `10.3` | `0.153` | n/a (IV) | 1/h | ESM 1 Table S4 |
+| `cl` (`exp(lcl)`) | `33.1` | `12.5` | `9.11` | L/h | ESM 1 Table S4 |
+| `pc_other` (`exp(lpc_other)`) | `2.65` | `0.802` | `1.01` | unitless | ESM 1 Table S4 |
+| `propSd` | `0.256` | `0.384` | `0.297` | fraction | ESM 1 Table S4 |
+| `mw` | `331.3415` | `359.3947` | `361.3675` | g/mol | ESM 2 scripts (Table S3 rounds to 2 decimals) |
+| `logp` | `0.28` | `0.724` | `-0.431` | unitless | ESM 2 scripts (Table S3 rounds to 2 decimals) |
+| `pka1` (acidic) | `5.76` | `5.88` | `5.45` | unitless | ESM 1 Table S3; ESM 2 scripts |
+| `pka2` (basic) | `8.68` | `8.77` | `6.2` | unitless | ESM 1 Table S3; ESM 2 scripts |
+| `bpr` | `0.7` | `1.332` | `1` | unitless | ESM 2 scripts (Table S3 rounds grepafloxacin to `1.33`) |
+| `fu` | `0.65` | `0.5` | `0.69` | fraction | ESM 1 Table S3; ESM 2 scripts |
+| `papp_elf_influx` | `3.6972e-4` | `4.248e-3` | `2.232e-3` | dm/h | ESM 2 scripts (`1.027`, `11.8`, `6.2` x `1e-7 * 3600`; Table S3 `cm/s`) |
+| `papp_elf_efflux` | `1.5516e-4` | `1.116e-3` | `8.64e-4` | dm/h | ESM 2 scripts (`0.431`, `3.1`, `2.4` x `1e-7 * 3600`; Table S3 `cm/s`) |
+| `cl_macrophage_influx` | `1.464e-4` | `1.71e-3` | `2.466e-4` | L/h/mg | ESM 2 scripts (`2.44`, `28.5`, `4.11` x `1e-6 * 60`; Table S3 `L/min/mg`) |
+| `cl_macrophage_efflux` | `1.2e-5` | `4.02e-5` | `4.62e-5` | L/h/mg | ESM 2 scripts (`0.2`, `0.67`, `0.77` x `1e-6 * 60`; Table S3 `L/min/mg`) |
+| `log_epr_qspr` | `1.529783` | `1.692847` | `1.471077` | unitless | ESM 2 `E_FitSummary_ELFP.csv` (Results rounds to `1.53`, `1.69`, `1.47`) |
+| `log_mer_qspr` | `0.840743` | `1.093159` | `1.212387` | unitless | ESM 2 `E_FitSummary_ACELF.csv` (Results rounds to `0.84`, `1.09`, `1.21`) |
+
+# Virtual cohort and simulation
+
+Because Aulin et al. (2022) fitted naively pooled plasma data without
+inter-individual variability, the model predictions in Figure 4 are
+deterministic typical-value profiles evaluated at each study's reported mean
+body weight. We also simulate a small virtual weight cohort (`n = 20` per
+drug, drawn from the Table S3 weight distributions) to verify numerical
+stability across clinical body weights.
+
+```{r simulate-fluoroquinolones}
+# Dense steady-state sampling grid covering 96-120 h (day 5 of therapy)
+obs_times <- sort(unique(c(
+  seq(0, 96, by = 6),
+  seq(96, 97, by = 0.02),
+  seq(97, 99, by = 0.1),
+  seq(99, 120, by = 0.25)
+)))
+
+make_study_events <- function(drug, wt, amt, cmt_dose, ii, addl, rate = 0, id = 1L) {
+  dose_times <- seq(0, by = ii, length.out = addl + 1L)
+  doses <- tibble(
+    id = id,
+    time = dose_times,
+    amt = amt,
+    rate = rate,
+    evid = 1L,
+    cmt = cmt_dose,
+    WT = wt,
+    drug = drug
+  )
+  obs <- tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    rate = 0,
+    evid = 0L,
+    cmt = "blood",
+    WT = wt,
+    drug = drug
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_cipro <- make_study_events("Ciprofloxacin", 77.3, 500, "depot", ii = 12, addl = 8)
+ev_grepa <- make_study_events("Grepafloxacin", 71.0, 400, "depot", ii = 24, addl = 4)
+ev_levo  <- make_study_events("Levofloxacin",  78.5, 500, "blood", ii = 24, addl = 4, rate = 500)
+
+run_three_variants <- function(drug_label, perm_name, qspr_name, ev) {
+  mod_perm <- readModelDb(perm_name)
+  mod_qspr <- readModelDb(qspr_name)
+
+  # 1. Drug-specific permeability-limited (default: active_elf_on = 1, active_macrophage_on = 1)
+  sim_active <- rxode2::rxSolve(mod_perm, events = ev, keep = c("WT", "drug"),
+                                rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  if (is.null(sim_active$id)) sim_active$id <- 1L
+  sim_active$model_variant <- "Drug-specific"
+
+  # 2. General passive permeability-limited (switches set to 0)
+  mod_passive <- mod_perm |> rxode2::ini(active_elf_on = 0, active_macrophage_on = 0)
+  sim_passive <- rxode2::rxSolve(mod_passive, events = ev, keep = c("WT", "drug"),
+                                 rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  if (is.null(sim_passive$id)) sim_passive$id <- 1L
+  sim_passive$model_variant <- "Passive"
+
+  # 3. QSPR-informed perfusion-limited
+  sim_qspr <- rxode2::rxSolve(mod_qspr, events = ev, keep = c("WT", "drug"),
+                              rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  if (is.null(sim_qspr$id)) sim_qspr$id <- 1L
+  sim_qspr$model_variant <- "QSPR"
+
+  cols <- c("id", "time", "WT", "drug", "model_variant", "Cc", "Celf", "Calveolar_macrophage")
+  out <- dplyr::bind_rows(sim_active[, cols], sim_passive[, cols], sim_qspr[, cols])
+  stopifnot(
+    !anyNA(out$Cc),
+    !anyNA(out$Celf),
+    !anyNA(out$Calveolar_macrophage),
+    all(out$Cc >= -1e-6 * max(out$Cc)),
+    all(out$Celf >= -1e-6 * max(out$Celf)),
+    all(out$Calveolar_macrophage >= -1e-6 * max(out$Calveolar_macrophage))
+  )
+  out
+}
+
+sim_all <- dplyr::bind_rows(
+  run_three_variants("Ciprofloxacin", "Aulin_2022_ciprofloxacin_pbpk", "Aulin_2022_ciprofloxacin_qspr_pbpk", ev_cipro),
+  run_three_variants("Grepafloxacin", "Aulin_2022_grepafloxacin_pbpk", "Aulin_2022_grepafloxacin_qspr_pbpk", ev_grepa),
+  run_three_variants("Levofloxacin",  "Aulin_2022_levofloxacin_pbpk",  "Aulin_2022_levofloxacin_qspr_pbpk",  ev_levo)
+)
+
+# Virtual weight cohort check (n = 20 per drug, disjoint IDs)
+set.seed(20220401)
+make_wt_cohort <- function(n, wt_mean, wt_sd, wt_min, wt_max, drug, amt, cmt_dose, ii, addl, rate = 0, id_offset = 0L) {
+  wts <- pmin(pmax(rnorm(n, wt_mean, wt_sd), wt_min), wt_max)
+  dplyr::bind_rows(lapply(seq_len(n), function(k) {
+    make_study_events(drug, wts[k], amt, cmt_dose, ii, addl, rate = rate, id = id_offset + k)
+  }))
+}
+
+ev_vc_cipro <- make_wt_cohort(20L, 77.3, 12.5, 50, 110, "Ciprofloxacin", 500, "depot", 12, 8, id_offset = 0L)
+ev_vc_grepa <- make_wt_cohort(20L, 71.0, 14.0, 45, 107.5, "Grepafloxacin", 400, "depot", 24, 4, id_offset = 20L)
+ev_vc_levo  <- make_wt_cohort(20L, 78.5, 12.0, 50, 110, "Levofloxacin", 500, "blood", 24, 4, rate = 500, id_offset = 40L)
+stopifnot(
+  !anyDuplicated(unique(dplyr::bind_rows(ev_vc_cipro, ev_vc_grepa, ev_vc_levo)[, c("id", "time", "evid")]))
+)
+
+vc_cipro <- rxode2::rxSolve(readModelDb("Aulin_2022_ciprofloxacin_pbpk"), events = ev_vc_cipro, keep = c("WT", "drug")) |> as.data.frame()
+vc_grepa <- rxode2::rxSolve(readModelDb("Aulin_2022_grepafloxacin_pbpk"), events = ev_vc_grepa, keep = c("WT", "drug")) |> as.data.frame()
+vc_levo  <- rxode2::rxSolve(readModelDb("Aulin_2022_levofloxacin_pbpk"),  events = ev_vc_levo,  keep = c("WT", "drug")) |> as.data.frame()
+stopifnot(
+  !anyNA(vc_cipro$Cc), !anyNA(vc_grepa$Cc), !anyNA(vc_levo$Cc),
+  !anyNA(vc_cipro$Celf), !anyNA(vc_grepa$Celf), !anyNA(vc_levo$Celf),
+  !anyNA(vc_cipro$Calveolar_macrophage), !anyNA(vc_grepa$Calveolar_macrophage), !anyNA(vc_levo$Calveolar_macrophage)
+)
+```
+
+# Replicate published figures
+
+## Figure 4: Steady-state fluoroquinolone profiles in plasma, ELF and AMs
+
+```{r figure-4}
+# Replicates Figure 4 of Aulin et al. (2022): steady-state plasma, ELF and AM
+# profiles for ciprofloxacin, grepafloxacin and levofloxacin across the three
+# lung sub-model variants (96-120 h).
+fig4_df <- sim_all |>
+  dplyr::filter(time >= 96) |>
+  dplyr::select(time, drug, model_variant, Plasma = Cc, ELF = Celf, AM = Calveolar_macrophage) |>
+  tidyr::pivot_longer(cols = c(Plasma, ELF, AM), names_to = "compartment", values_to = "conc") |>
+  dplyr::mutate(
+    compartment = factor(compartment, levels = c("Plasma", "ELF", "AM")),
+    model_variant = factor(model_variant, levels = c("Passive", "Drug-specific", "QSPR"))
+  )
+
+ggplot(fig4_df, aes(x = time, y = conc, colour = model_variant, linetype = model_variant)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(drug ~ compartment, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Passive" = "#707070", "Drug-specific" = "#2ca02c", "QSPR" = "#7b3294")) +
+  scale_linetype_manual(values = c("Passive" = "solid", "Drug-specific" = "dashed", "QSPR" = "dotted")) +
+  labs(
+    x = "Time after start of treatment (h)",
+    y = "Concentration (mg/L)",
+    colour = "Lung sub-model",
+    linetype = "Lung sub-model",
+    title = "Figure 4 -- Steady-state fluoroquinolone PK in plasma, ELF and AMs",
+    caption = "Replicates Figure 4 of Aulin et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As reported in Aulin et al. (2022), all three lung sub-models yield virtually
+identical plasma concentration-time profiles for each drug, while the general
+passive model substantially under-predicts AM concentrations relative to the
+drug-specific and QSPR-informed models.
+
+We also confirm the authors' finding that drug concentrations show negligible
+spatial heterogeneity across the six lung zones:
+
+```{r zone-homogeneity}
+sim_zones <- rxode2::rxSolve(
+  readModelDb("Aulin_2022_levofloxacin_pbpk"),
+  events = ev_levo,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 100)
+
+v_elf_lrt <- 0.025 * 0.8333
+c_elf_zones <- c(
+  RU = sim_zones$lung_ru_elf / (v_elf_lrt * 0.25 * 0.5341),
+  RM = sim_zones$lung_rm_elf / (v_elf_lrt * 0.36 * 0.5341),
+  RL = sim_zones$lung_rl_elf / (v_elf_lrt * 0.39 * 0.5341),
+  LU = sim_zones$lung_lu_elf / (v_elf_lrt * 0.25 * 0.4659),
+  LM = sim_zones$lung_lm_elf / (v_elf_lrt * 0.36 * 0.4659),
+  LL = sim_zones$lung_ll_elf / (v_elf_lrt * 0.39 * 0.4659)
+)
+zone_rel_spread <- (max(c_elf_zones) - min(c_elf_zones)) / mean(c_elf_zones)
+stopifnot(zone_rel_spread < 0.01)
+```
+
+At 4 h post-dose on day 5 (`t = 100 h`), the relative spread in ELF levofloxacin
+concentration across all six lung zones is `r sprintf("%.4f%%", 100 * zone_rel_spread)`.
+
+## Figure 6: Lysosomal trapping in alveolar macrophages
+
+Using the passive permeability-limited model (`active_elf_on = 0`,
+`active_macrophage_on = 0`) parameterized for nine hypothetical antimicrobials
+(acid: `pka1 = 3, pka2 = -100`; neutral: `pka1 = 100, pka2 = -100`; base:
+`pka1 = 100, pka2 = 9`; `logP in {-4, 0, 4}`, `MW = 300 g/mol`, `CL = 10 L/h`,
+`pc_other = 1`, `bpr = 1`, `fu = 1`, `WT = 70 kg`, 500 mg IV 1-h infusion q24h
+for 14 days, `pH_ELF = 6.9` matching `FIG6_7_S4.R`), we replicate Figure 6 of
+Aulin et al. (2022).
+
+```{r figure-6}
+# Replicates Figure 6 of Aulin et al. (2022): total AM vs cytosolic vs lysosomal
+# concentrations across acidic, neutral and basic hypothetical drugs.
+base_iv_mod <- readModelDb("Aulin_2022_levofloxacin_pbpk") |>
+  rxode2::ini(
+    lcl = log(10),
+    lpc_other = log(1),
+    mw = 300,
+    bpr = 1,
+    fu = 1,
+    active_elf_on = 0,
+    active_macrophage_on = 0,
+    ph_elf = 6.9
+  )
+
+ev_hyp <- dplyr::bind_rows(
+  tibble(id = 1L, time = seq(0, 13 * 24, by = 24), amt = 500, rate = 500, evid = 1L, cmt = "blood", WT = 70),
+  tibble(id = 1L, time = seq(288, 312, by = 0.5), amt = NA_real_, rate = 0, evid = 0L, cmt = "blood", WT = 70)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+hyp_grid <- tidyr::crossing(
+  tibble(
+    mol_type = c("Acid", "Neutral", "Base"),
+    pka1 = c(3, 100, 100),
+    pka2 = c(-100, -100, 9)
+  ),
+  logp = c(-4, 0, 4)
+)
+
+fig6_list <- lapply(seq_len(nrow(hyp_grid)), function(i) {
+  row <- hyp_grid[i, ]
+  m_i <- base_iv_mod |> rxode2::ini(logp = row$logp, pka1 = row$pka1, pka2 = row$pka2)
+  s_i <- rxode2::rxSolve(m_i, events = ev_hyp, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+  stopifnot(!anyNA(s_i$Calveolar_macrophage), !anyNA(s_i$Calveolar_macrophage_cytosol))
+  s_i |>
+    dplyr::mutate(
+      tad = time - 288,
+      mol_type = row$mol_type,
+      logp_label = paste0("logP = ", row$logp)
+    ) |>
+    dplyr::select(
+      tad, mol_type, logp_label,
+      `Total AM` = Calveolar_macrophage,
+      `AM cytosol` = Calveolar_macrophage_cytosol,
+      `AM lysosome` = Calveolar_macrophage_lysosome
+    )
+})
+
+fig6_df <- dplyr::bind_rows(fig6_list) |>
+  tidyr::pivot_longer(
+    cols = c(`Total AM`, `AM cytosol`, `AM lysosome`),
+    names_to = "subcompartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    mol_type = factor(mol_type, levels = c("Acid", "Neutral", "Base")),
+    logp_label = factor(logp_label, levels = c("logP = -4", "logP = 0", "logP = 4"))
+  )
+
+# Confirm lysosomal trapping: for lipophilic bases (logP = 4), total AM
+# concentration exceeds cytosolic concentration by > 10-fold, whereas for
+# lipophilic acids and neutral compounds total AM closely tracks cytosol.
+trap_check <- dplyr::bind_rows(fig6_list) |>
+  dplyr::filter(logp_label == "logP = 4", tad == 12) |>
+  dplyr::mutate(ratio_total_to_cyto = `Total AM` / `AM cytosol`)
+base_ratio <- trap_check$ratio_total_to_cyto[trap_check$mol_type == "Base"]
+acid_ratio <- trap_check$ratio_total_to_cyto[trap_check$mol_type == "Acid"]
+neut_ratio <- trap_check$ratio_total_to_cyto[trap_check$mol_type == "Neutral"]
+stopifnot(base_ratio > 10, abs(acid_ratio - 1) < 0.15, abs(neut_ratio - 1) < 0.15)
+
+ggplot(fig6_df, aes(x = tad, y = conc, colour = subcompartment, linetype = subcompartment)) +
+  geom_line(linewidth = 0.85) +
+  facet_grid(mol_type ~ logp_label, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Concentration (mg/L)",
+    colour = "Macrophage space",
+    linetype = "Macrophage space",
+    title = "Figure 6 -- Alveolar macrophage sub-compartment PK and lysosomal trapping",
+    caption = "Replicates Figure 6 of Aulin et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+For the lipophilic basic compound (`logP = 4`), lysosomal sequestration drives
+a `r sprintf("%.1f", base_ratio)`-fold excess of total AM homogenate
+concentration over cytosolic concentration at mid-interval, whereas the acidic
+(`r sprintf("%.2f", acid_ratio)`-fold) and neutral (`r sprintf("%.2f", neut_ratio)`-fold)
+compounds show close agreement between total AM and cytosolic concentrations.
+
+## Figure 7: Pathophysiological sensitivity analysis
+
+Varying ELF pH (`5.5, 6.0, 6.5` vs base `6.9`), interstitial pH (`6.0, 6.5, 7.0`
+vs base `7.4`) and small tight-junction pore radius (`0.40, 0.50, 0.60 nm` vs
+base `0.32 nm`) for lipophilic (`logP = 4`, `MW = 300 g/mol`, Stokes-Einstein
+radius `0.57 nm`) acidic, neutral and basic drugs replicates the directional
+shifts reported in Figure 7 of Aulin et al. (2022).
+
+```{r figure-7}
+# Replicates key panels of Figure 7 of Aulin et al. (2022): log2 steady-state
+# 24-h AUC shifts under infection-related pathophysiological changes (logP = 4).
+patho_scenarios <- tibble::tribble(
+  ~scenario_group, ~scenario_val, ~ph_elf, ~ph_interstitium, ~pore_radius_small,
+  "Base",            "Base",       6.9,    7.4,              0.32,
+  "ELF pH",          "5.5",        5.5,    7.4,              0.32,
+  "ELF pH",          "6.0",        6.0,    7.4,              0.32,
+  "ELF pH",          "6.5",        6.5,    7.4,              0.32,
+  "Interstitium pH", "6.0",        6.9,    6.0,              0.32,
+  "Interstitium pH", "6.5",        6.9,    6.5,              0.32,
+  "Interstitium pH", "7.0",        6.9,    7.0,              0.32,
+  "Small pore (nm)", "0.40",       6.9,    7.4,              0.40,
+  "Small pore (nm)", "0.50",       6.9,    7.4,              0.50,
+  "Small pore (nm)", "0.60",       6.9,    7.4,              0.60
+)
+
+mol_types_fig7 <- tibble(
+  mol_type = c("Acid", "Neutral", "Base"),
+  pka1 = c(3, 100, 100),
+  pka2 = c(-100, -100, 9)
+)
+
+fig7_rows <- list()
+for (j in seq_len(nrow(mol_types_fig7))) {
+  mt <- mol_types_fig7[j, ]
+  for (k in seq_len(nrow(patho_scenarios))) {
+    sc <- patho_scenarios[k, ]
+    m_jk <- base_iv_mod |>
+      rxode2::ini(
+        logp = 4,
+        pka1 = mt$pka1,
+        pka2 = mt$pka2,
+        ph_elf = sc$ph_elf,
+        ph_interstitium = sc$ph_interstitium,
+        pore_radius_small = sc$pore_radius_small
+      )
+    s_jk <- rxode2::rxSolve(m_jk, events = ev_hyp, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+    stopifnot(!anyNA(s_jk$Celf), !anyNA(s_jk$Calveolar_macrophage))
+    # Compute 24-h steady-state AUC via PKNCA for ELF and AM
+    ev_d_jk <- data.frame(id = 1L, time = 288, amt = 500, grp = "g")
+    s_elf <- data.frame(id = 1L, time = s_jk$time, Cc = s_jk$Celf, grp = "g")
+    s_am  <- data.frame(id = 1L, time = s_jk$time, Cc = s_jk$Calveolar_macrophage, grp = "g")
+    ivl   <- data.frame(start = 288, end = 312, auclast = TRUE)
+    auc_elf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+      PKNCA::PKNCAconc(s_elf, Cc ~ time | grp + id, concu = "mg/L", timeu = "h"),
+      PKNCA::PKNCAdose(ev_d_jk, amt ~ time | grp + id, doseu = "mg"),
+      intervals = ivl
+    ))$result$PPORRES
+    auc_am <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+      PKNCA::PKNCAconc(s_am, Cc ~ time | grp + id, concu = "mg/L", timeu = "h"),
+      PKNCA::PKNCAdose(ev_d_jk, amt ~ time | grp + id, doseu = "mg"),
+      intervals = ivl
+    ))$result$PPORRES
+    fig7_rows[[length(fig7_rows) + 1L]] <- tibble(
+      mol_type = mt$mol_type,
+      scenario_group = sc$scenario_group,
+      scenario_val = sc$scenario_val,
+      auc_elf = auc_elf,
+      auc_am = auc_am
+    )
+  }
+}
+
+fig7_raw <- dplyr::bind_rows(fig7_rows)
+fig7_base <- fig7_raw |>
+  dplyr::filter(scenario_group == "Base") |>
+  dplyr::select(mol_type, base_elf = auc_elf, base_am = auc_am)
+
+fig7_l2r <- fig7_raw |>
+  dplyr::filter(scenario_group != "Base") |>
+  dplyr::left_join(fig7_base, by = "mol_type") |>
+  dplyr::mutate(
+    ELF = log2(auc_elf / base_elf),
+    AM = log2(auc_am / base_am)
+  ) |>
+  tidyr::pivot_longer(cols = c(ELF, AM), names_to = "site", values_to = "l2r_auc")
+
+# Confirm paper's mechanistic conclusions for lipophilic drugs (logP = 4):
+# (1) Neutral drugs are unaffected by pH or pore-size shifts;
+# (2) Lowering ELF pH to 5.5 decreases ELF AUC for acids and increases ELF AUC for bases;
+# (3) Lowering interstitial pH to 6.0 increases AM AUC for acids and decreases AM AUC for bases;
+# (4) Opening small pores to 0.60 nm (> 0.57 nm radius) relieves pH trapping in opposite directions.
+neut_max_shift <- max(abs(fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Neutral"]))
+acid_elfph_elf <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Acid" & fig7_l2r$scenario_group == "ELF pH" & fig7_l2r$scenario_val == "5.5" & fig7_l2r$site == "ELF"]
+base_elfph_elf <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Base" & fig7_l2r$scenario_group == "ELF pH" & fig7_l2r$scenario_val == "5.5" & fig7_l2r$site == "ELF"]
+acid_intph_am  <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Acid" & fig7_l2r$scenario_group == "Interstitium pH" & fig7_l2r$scenario_val == "6.0" & fig7_l2r$site == "AM"]
+base_intph_am  <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Base" & fig7_l2r$scenario_group == "Interstitium pH" & fig7_l2r$scenario_val == "6.0" & fig7_l2r$site == "AM"]
+acid_pore_elf  <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Acid" & fig7_l2r$scenario_group == "Small pore (nm)" & fig7_l2r$scenario_val == "0.60" & fig7_l2r$site == "ELF"]
+base_pore_elf  <- fig7_l2r$l2r_auc[fig7_l2r$mol_type == "Base" & fig7_l2r$scenario_group == "Small pore (nm)" & fig7_l2r$scenario_val == "0.60" & fig7_l2r$site == "ELF"]
+stopifnot(
+  neut_max_shift < 0.05,
+  acid_elfph_elf < -3.0, base_elfph_elf > 3.0,
+  acid_intph_am > 2.0, base_intph_am < -2.0,
+  acid_pore_elf > 0.5, base_pore_elf < -1.0
+)
+
+ggplot(fig7_l2r, aes(x = scenario_val, y = mol_type, fill = l2r_auc)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", l2r_auc)), size = 3) +
+  facet_grid(site ~ scenario_group, scales = "free_x") +
+  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0) +
+  labs(
+    x = "Pathophysiological parameter value",
+    y = "Compound type (logP = 4, MW = 300 g/mol)",
+    fill = "log2 AUC ratio",
+    title = "Figure 7 -- Effect of lung pathophysiology on steady-state ELF and AM AUC",
+    caption = "Replicates Figure 7 of Aulin et al. (2022) for logP = 4."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis (NCA) is performed with `PKNCA` over
+the final dosing interval starting at `t = 96 h` (`96-108 h` for ciprofloxacin
+q12h; `96-120 h` for grepafloxacin and levofloxacin q24h) across all three
+fluoroquinolones, all three lung sub-model variants, and all three anatomical
+compartments (plasma `Cc`, ELF `Celf`, and AM `Calveolar_macrophage`).
+
+```{r pknca}
+# Prepare steady-state concentration and dose tables with treatment grouping
+build_nca_for_site <- function(sim_df, conc_col, site_label) {
+  sim_site <- sim_df |>
+    dplyr::mutate(
+      treatment = paste(drug, model_variant, sep = " | "),
+      Cc = .data[[conc_col]]
+    ) |>
+    dplyr::select(id, time, Cc, treatment, drug, model_variant)
+
+  stopifnot(
+    !anyNA(sim_site$Cc),
+    all(sim_site$Cc >= -1e-6 * max(sim_site$Cc))
+  )
+  sim_site <- sim_site |>
+    dplyr::mutate(Cc = pmax(Cc, 0))
+
+  doses_ss <- dplyr::bind_rows(
+    ev_cipro |> dplyr::filter(evid == 1, time == 96) |> dplyr::select(id, time, amt, drug),
+    ev_grepa |> dplyr::filter(evid == 1, time == 96) |> dplyr::select(id, time, amt, drug),
+    ev_levo  |> dplyr::filter(evid == 1, time == 96) |> dplyr::select(id, time, amt, drug)
+  ) |>
+    tidyr::crossing(model_variant = c("Passive", "Drug-specific", "QSPR")) |>
+    dplyr::mutate(treatment = paste(drug, model_variant, sep = " | ")) |>
+    dplyr::select(id, time, amt, treatment)
+
+  intervals_ss <- tibble::tibble(
+    treatment = unique(doses_ss$treatment)
+  ) |>
+    dplyr::mutate(
+      start = 96,
+      end = ifelse(grepl("^Ciprofloxacin", treatment), 108, 120),
+      cmax = TRUE,
+      tmax = TRUE,
+      auclast = TRUE,
+      cav = TRUE
+    )
+
+  conc_obj <- PKNCA::PKNCAconc(sim_site, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(doses_ss, amt ~ time | treatment + id, doseu = "mg")
+  nca_res  <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+
+  as.data.frame(nca_res$result) |>
+    dplyr::mutate(site = site_label)
+}
+
+nca_plasma <- build_nca_for_site(sim_all, "Cc", "Plasma")
+nca_elf    <- build_nca_for_site(sim_all, "Celf", "ELF")
+nca_am     <- build_nca_for_site(sim_all, "Calveolar_macrophage", "AM")
+
+nca_wide <- dplyr::bind_rows(nca_plasma, nca_elf, nca_am) |>
+  dplyr::select(treatment, site, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  tidyr::separate(treatment, into = c("Drug", "Model"), sep = " \\| ") |>
+  dplyr::mutate(
+    site = factor(site, levels = c("Plasma", "ELF", "AM")),
+    Model = factor(Model, levels = c("Passive", "Drug-specific", "QSPR"))
+  ) |>
+  dplyr::arrange(Drug, site, Model)
+
+nca_wide |>
+  dplyr::select(Drug, site, Model, cmax, tmax, auclast, cav) |>
+  dplyr::mutate(
+    cmax = round(cmax, 3),
+    tmax = round(tmax - 96, 2),
+    auclast = round(auclast, 2),
+    cav = round(cav, 3)
+  ) |>
+  dplyr::rename(
+    "Site" = site,
+    "Lung sub-model" = Model,
+    "Cmax,ss (mg/L)" = cmax,
+    "Tmax,ss (h post-dose)" = tmax,
+    "AUC0-tau,ss (mg*h/L)" = auclast,
+    "Cavg,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA exposure metrics over the final dosing interval (96-108 h for ciprofloxacin q12h; 96-120 h for grepafloxacin and levofloxacin q24h)."
+  )
+```
+
+## Analytic clearance and steady-state penetration checks
+
+Aulin et al. (2022) did not publish a clinical NCA table; instead, they
+evaluated lung predictions by root mean-squared error (RMSE) on log
+concentrations against digitized clinical observations (Results and Figure S2)
+and reported QSPR-predicted penetration ratios. As quantitative verification of
+mass balance, units consistency, and steady-state partitioning, we check two
+exact identities:
+
+1. **Systemic plasma clearance identity**: with linear elimination from whole
+   blood at clearance `CL` and `Cc = Cblood / bpr`, steady-state plasma
+   `AUC0-tau,ss` equals `Dose / (CL * bpr)` (within the small residual transient
+   remaining on day 5).
+2. **Pulmonary AUC penetration ratios**: steady-state `AUC_ELF / AUC_Plasma`
+   and `AUC_AM / AUC_ELF` across the three sub-models confirm the expected
+   ordering (`Passive << Drug-specific ~ QSPR`) and match the QSPR equilibrium
+   relations `AUC_ELF / AUC_Plasma = fu * bpr^2 * exp(log_epr_qspr)` and
+   `AUC_AM / AUC_ELF = exp(log_mer_qspr)` (reflecting the `fu * bpr` blood
+   driving term in the authors' QSPR code).
+
+```{r identity-checks}
+cl_theory <- tibble::tribble(
+  ~Drug,           ~dose_mg, ~cl_lh, ~bpr,  ~fu,  ~log_epr,         ~log_mer,
+  "Ciprofloxacin", 500,      33.1,   0.7,   0.65, 1.52978332479065, 0.840742933767165,
+  "Grepafloxacin", 400,      12.5,   1.332, 0.5,  1.69284726138377, 1.09315885199944,
+  "Levofloxacin",  500,      9.11,   1.0,   0.69, 1.47107697077462, 1.21238706023192
+) |>
+  dplyr::mutate(
+    auc_plasma_theory = dose_mg / (cl_lh * bpr),
+    qspr_elf_plasma_theory = fu * bpr^2 * exp(log_epr),
+    qspr_am_elf_theory = exp(log_mer)
+  )
+
+auc_ratios <- nca_wide |>
+  dplyr::select(Drug, Model, site, auclast) |>
+  tidyr::pivot_wider(names_from = site, values_from = auclast) |>
+  dplyr::left_join(cl_theory, by = "Drug") |>
+  dplyr::mutate(
+    plasma_rel_err_pct = 100 * (Plasma - auc_plasma_theory) / auc_plasma_theory,
+    elf_to_plasma = ELF / Plasma,
+    am_to_elf = AM / ELF
+  )
+
+# Systemic AUC0-tau matches Dose / (CL * bpr) within 2% for all 9 drug x model runs
+stopifnot(max(abs(auc_ratios$plasma_rel_err_pct)) < 2.0)
+
+# QSPR AUC ratios match analytical steady-state partition ratios within 1%
+qspr_check <- auc_ratios |> dplyr::filter(Model == "QSPR")
+stopifnot(
+  max(abs(qspr_check$elf_to_plasma / qspr_check$qspr_elf_plasma_theory - 1)) < 0.01,
+  max(abs(qspr_check$am_to_elf / qspr_check$qspr_am_elf_theory - 1)) < 0.01
+)
+
+auc_ratios |>
+  dplyr::select(Drug, Model, Plasma, auc_plasma_theory, plasma_rel_err_pct, elf_to_plasma, am_to_elf) |>
+  dplyr::mutate(
+    Plasma = round(Plasma, 2),
+    auc_plasma_theory = round(auc_plasma_theory, 2),
+    plasma_rel_err_pct = round(plasma_rel_err_pct, 2),
+    elf_to_plasma = round(elf_to_plasma, 2),
+    am_to_elf = round(am_to_elf, 2)
+  ) |>
+  dplyr::rename(
+    "Lung sub-model" = Model,
+    "Simulated plasma AUC0-tau (mg*h/L)" = Plasma,
+    "Dose / (CL * bpr) (mg*h/L)" = auc_plasma_theory,
+    "Plasma diff (%)" = plasma_rel_err_pct,
+    "ELF:Plasma AUC ratio" = elf_to_plasma,
+    "AM:ELF AUC ratio" = am_to_elf
+  ) |>
+  knitr::kable(
+    caption = "Mass-balance check on steady-state plasma AUC0-tau and simulated pulmonary penetration ratios."
+  )
+```
+
+# Assumptions and deviations
+
+- **Published code vs. printed text and tables**: Aulin et al. (2022)
+  published the full R/nlmixr/RxODE model scripts as Electronic Supplementary
+  Material 2 (`minimal_PBPK_lung_1CMT_model_fit.R`,
+  `minimal_PBPK_lung_1CMT_QSAR_fit.R`, `minimal_PBPK_1CMT_model_sim.R`, and
+  per-drug execution scripts). Where the printed text or summary tables differ
+  from the authors' published code, the packaged models follow the code that
+  generated the published fits and Figure 4, with one mass-balance correction
+  noted below:
+  1. *Capillary unbound driving concentration*: In both
+     `minimal_PBPK_lung_1CMT_model_fit.R` and
+     `minimal_PBPK_lung_1CMT_QSAR_fit.R`, drug exchange out of each pulmonary
+     capillary compartment uses `(A_cap / V_cap) * fup * BP` rather than
+     `(A_cap / V_cap) * fup / BP` (even though `Cplasma = Cblood / BP`). The
+     packaged models retain `fu * bpr` so that simulated ELF and AM profiles
+     reproduce Figure 4 and the published RMSE values (for example,
+     ciprofloxacin passive ELF RMSE 0.98, levofloxacin active AM RMSE 0.60 and
+     QSPR AM RMSE 0.58).
+  2. *Macrophage number concentration in ELF*: Table 1 misprints
+     `NAM,F = 1.99 x 10^13 cells/L` (which would imply a 1.2 L macrophage
+     volume). The authors' code uses `A_M_F = 2 * 10^6 * 10^4 = 2 x 10^10`
+     cells/L, yielding a total AM volume of approximately 1.2 mL in 25 mL ELF
+     (matching Methods text `~1.2 mL`). The code value (`2e10 cells/L`) is used.
+  3. *Left-upper lung zone volume fraction*: In
+     `minimal_PBPK_lung_1CMT_model_fit.R`, the left-upper zone volumes and
+     surface areas accidentally reference `Split_vol_UR` instead of
+     `Split_vol_UL` (whereas `minimal_PBPK_lung_1CMT_QSAR_fit.R` correctly uses
+     `Split_vol_UL`). The packaged permeability-limited models use
+     `split_vol_ul` so the six lung zone volume fractions sum to `1.0000`.
+     Because zone volumes and surface areas scale identically, this correction
+     changes predicted plasma, ELF and AM concentrations and RMSEs by less than
+     0.01%.
+  4. *Precision and minor constant differences between tables and code*:
+     `qc = 389.988 L/h` (`108.33 * 3600 / 1000`; Table 1 rounds to `390`),
+     `f_lrt = 0.8333` (Table 1 rounds to `0.833`),
+     `split_vol_right = 0.5341` / `split_vol_left = 0.4659` (Table 1 rounds to
+     `0.534` / `0.466`), `th_endothelium = 0.48e-5 dm` and
+     `th_pneumocyte = 0.36e-5 dm` (Table 1 prints `0.46e-5` and `0.3e-5`),
+     `v_lysosome = 1.66e-16 L` (`16.6e-14 * 1e-3`; Table 1 prints
+     `0.0166e-15`), `daq` intercept `-4.113` (Eq. 7 prints `-4.11`), and
+     `t_pd_f = t_pd * (1 - pa_small + pa_large)` (prose states total area minus
+     pores; the `+ pa_large` term differs by `1.6e-6`). Drug-specific
+     physicochemical and QSPR values use the full precision from the authors'
+     execution scripts and CSV files (`MW`, `LogP`, `BP`, `Papp`,
+     `log_epr_qspr`, `log_mer_qspr`).
+  5. *Final dose time in Table S3 vs. execution scripts*: Table S3 lists the
+     last dose time as `108 h` for ciprofloxacin and `120 h` for levofloxacin,
+     whereas the authors' execution scripts and Figure 4 administer the final
+     steady-state dose at `96 h` (`ndose = 9` q12h for ciprofloxacin; `dur = 5`
+     days q24h for levofloxacin and grepafloxacin) and plot `96-120 h`. This
+     vignette follows the execution scripts and Figure 4.
+- **Combining drug-specific and passive permeability-limited variants**: In the
+  authors' codebase, the passive and drug-specific permeability-limited models
+  are one ODE system controlled by `ACTIVE_F_ON` and `ACTIVE_AM_ON`. Each
+  packaged `Aulin_2022_<drug>_pbpk` model mirrors that design, defaulting to
+  the best-performing drug-specific configuration (`active_elf_on = 1`,
+  `active_macrophage_on = 1`) and reproducing the passive model when both flags
+  are set to `0`.
+- **Levofloxacin IV route**: Because levofloxacin was administered
+  intravenously (Table S3; Table S4 reports `Ka = -`), the packaged
+  levofloxacin models dose directly into `blood` and omit the unused oral
+  `depot` compartment and `lka` parameter.
+- **No inter-individual variability**: Systemic PK parameters were estimated
+  from naively pooled plasma concentrations without random effects, so no IIV
+  `eta` terms are included in `ini()`.
+- **Errata check**: No correction or erratum notice was attached to PMC JATS
+  XML version 2 (`PMC9676785.2`) as of 2026-12-28.
