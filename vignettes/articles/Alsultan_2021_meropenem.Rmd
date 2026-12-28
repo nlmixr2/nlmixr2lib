@@ -1,0 +1,901 @@
+---
+title: "Meropenem (Alsultan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Alsultan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Alsultan_2021_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Alsultan_2021_meropenem"))$description`
+* Article: [Saudi Pharm J. 2021;29(11):1272-1277](https://doi.org/10.1016/j.jsps.2021.09.017)
+* Open-access full text (PubMed Central): <https://pmc.ncbi.nlm.nih.gov/articles/PMC8596159/>
+
+No supplementary material accompanies this article, and no errata or corrigenda
+were identified on CrossRef or Europe PMC as of 2026-12-28. Every structural
+equation and parameter value comes from the main text and Table 3.
+
+Alsultan 2021 reports the first population pharmacokinetic evaluation of
+meropenem in critically ill adults in Saudi Arabia. Standard intermittent
+30-minute infusions frequently produced subtherapeutic trough concentrations:
+only 46% of patients achieved the PKPD target of a free trough concentration at
+least four times the EUCAST breakpoint MIC (`4 x 2 ug/mL = 8 ug/mL`). Augmented
+renal clearance (`CrCl > 130 mL/min`, present in 42% of the cohort) and an
+expanded volume of distribution (`30 L` for a 70 kg adult) were the primary
+drivers of target-attainment failure, motivating extended or continuous
+infusions in this ICU population.
+
+# Population
+
+The prospective observational study enrolled 43 critically ill adults
+(`> 18 years`) admitted to the medical (n = 17, 40%) and surgical (n = 26, 60%)
+intensive care units of King Khalid University Hospital, Riyadh, Saudi Arabia,
+between July 2019 and March 2020 (Alsultan 2021 Table 1). Mean age was 49 years
+(SD 19; median 49, IQR 33.5-64.5), mean body weight was 71 kg (SD 21; median 74,
+IQR 50.5-84), and 24 patients were male (printed as 55%; 19/43 = 44.2% female).
+Renal function spanned a wide range: mean Cockcroft-Gault creatinine clearance
+was 139 mL/min (SD 118; median 95, IQR 48.5-216), with 18 patients (42%)
+exhibiting augmented renal clearance (`CrCl > 130 mL/min`) and 5 patients (11%)
+receiving continuous renal replacement therapy (CRRT). Mean serum albumin was
+24 g/L (SD 6.5; median 25, IQR 19.3-28), and 12 patients (28%) met Sepsis-3
+criteria for septic shock. Patients with beta-lactam allergy, pregnancy or
+breastfeeding, burn injuries, cystic fibrosis, or inappropriate sample timing
+were excluded.
+
+Meropenem was administered as intravenous infusions of 0.5 g, 1 g, or 2 g
+adjusted by Cockcroft-Gault eGFR; 41 patients (95%) received 30-minute
+short-term infusions ("bolus dosing") and 2 patients (5%) received 3-hour
+extended infusions. Two plasma samples were targeted per patient (~1 h after
+end of infusion and ~30 min before the next dose), yielding 83 plasma
+concentrations quantified by validated UPLC (linear range 0.5-100 ug/mL,
+precision < 15%). Nineteen patients had culture-confirmed meropenem-susceptible
+or -targeted pathogens (Table 2), most commonly *Pseudomonas aeruginosa*
+(n = 9), *Escherichia coli* (n = 3), and *Acinetobacter baumannii* (n = 3).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Alsultan_2021_meropenem")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Alsultan_2021_meropenem.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at CrCl 100 mL/min) | `log(6.4)` L/h | Table 3 body (`Cl (L/hr)` = 6.4, RSE 9.38%) and Results prose; footnote prints 6.29 (see Assumptions) |
+| `lvc` (V at 70 kg) | `log(30)` L | Table 3 body (`V (L)` = 30, RSE 11.4%) and Results prose; footnote prints 30.29 (see Assumptions) |
+| `e_crcl_cl` (CrCl exponent on CL) | `fixed(0.3)` | Table 3 footnote `Cl = 6.29 *(CrCl/100) ^0.3`; no RSE reported (see Assumptions) |
+| `e_wt_vc` (weight exponent on V) | `fixed(1)` | Table 3 footnote `V = 30.29 *(Weight/70)`; implicit linear scaling, no RSE reported |
+| `etalcl` (IIV variance on CL) | `log(1 + 0.48^2) = 0.2073` | Table 3 (`Cl CV%` = 48%, RSE 14.6%), log-normal variance `log(1 + CV^2)` |
+| `etalvc` (IIV variance on V) | `log(1 + 0.156^2) = 0.0240` | Table 3 (`V CV%` = 15.6%, RSE 44%), log-normal variance `log(1 + CV^2)` |
+| `propSd`, `addSd` (residual error) | `fixed(0)`, `fixed(0)` | Not reported in the source (neither form nor magnitude published; see Assumptions) |
+| One-compartment IV linear elimination | `d/dt(central) = -(cl/vc) * central` | Methods ("Secondary outcome: Pharmacokinetic analysis"), fitted in Monolix Suite 2020R1 |
+| CL covariate form | `CL = CL_ref * (CrCl / 100)^0.3` | Table 3 footnote and Results ("mean Cl for a patient with a CrCl of 100 was 6.4 L/h") |
+| V covariate form | `V = V_ref * (Weight / 70)` | Table 3 footnote and Results ("mean V for a 70 kg individual was 30 L") |
+| PKPD target | Free trough >= 8 ug/mL (`4 x MIC`, MIC = 2 ug/mL) | Methods ("Primary outcome and statistical analysis", EUCAST 2021 breakpoint) |
+| Observed trough summary | Mean 8.5 (SD 8) ug/mL; range <0.5-39 ug/mL | Results ("Primary outcome: Attainment of target PKPD") and Fig. 1 |
+| Observed target attainment | Overall 46% (20/43); non-ARC 64% (16/25); ARC 22% (4/18) | Results ("Primary outcome: Attainment of target PKPD"), chi-square p = 0.016 |
+| Cl vs CrCl correlation | r = 0.6 | Fig. 3 caption |
+
+```{r model-summary}
+mod <- readModelDb("Alsultan_2021_meropenem")
+ui  <- rxode2::rxode(mod)
+
+ui$iniDf |>
+  dplyr::filter(!is.na(ntheta)) |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Estimate"  = est,
+    "Fixed"     = fix,
+    "Label"     = label
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Packaged `ini()` fixed-effect parameters (log-scale entries shown as stored)."
+  )
+```
+
+## Deterministic equation check
+
+Before running stochastic simulations, verify that the packaged model with
+random effects zeroed (`rxode2::zeroRe()`) reproduces the exact structural
+covariate equations across the studied weight and creatinine clearance domain,
+and quantify the small offset between the Table 3 body coefficients (`6.4` and
+`30`) and the Table 3 footnote coefficients (`6.29` and `30.29`).
+
+```{r encoding-check}
+mod_typ <- rxode2::zeroRe(mod)
+
+cov_grid <- tidyr::expand_grid(
+  CRCL = c(30, 60, 100, 130, 200, 300),
+  WT   = c(50, 70, 90, 110)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_grid <- cov_grid |>
+  dplyr::mutate(
+    time = 0, amt = 1000, dur = 0.5, evid = 1L, cmt = "central"
+  )
+
+sim_grid <- rxode2::rxSolve(
+  mod_typ, events = ev_grid, keep = c("CRCL", "WT"),
+  returnType = "data.frame"
+) |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::mutate(
+    cl_table    = 6.4  * (CRCL / 100)^0.3,
+    vc_table    = 30   * (WT / 70),
+    cl_footnote = 6.29 * (CRCL / 100)^0.3,
+    vc_footnote = 30.29 * (WT / 70),
+    cl_pct_diff = 100 * (cl / cl_table - 1),
+    vc_pct_diff = 100 * (vc / vc_table - 1),
+    t_half_h    = log(2) * vc / cl
+  )
+
+stopifnot(
+  nrow(sim_grid) == nrow(cov_grid),
+  !anyNA(sim_grid$cl),
+  !anyNA(sim_grid$vc),
+  max(abs(sim_grid$cl_pct_diff)) < 1e-8,
+  max(abs(sim_grid$vc_pct_diff)) < 1e-8
+)
+
+ref_row <- sim_grid |> dplyr::filter(CRCL == 100, WT == 70)
+stopifnot(nrow(ref_row) == 1L)
+
+cat(sprintf(
+  "Reference patient (70 kg, CrCl 100 mL/min): CL = %.2f L/h (footnote 6.29, %+.2f%%), V = %.2f L (footnote 30.29, %+.2f%%), t1/2 = %.2f h.\n",
+  ref_row$cl, 100 * (ref_row$cl / ref_row$cl_footnote - 1),
+  ref_row$vc, 100 * (ref_row$vc / ref_row$vc_footnote - 1),
+  ref_row$t_half_h
+))
+cat(sprintf(
+  "Encoding check over %d covariate pairs: max |%% diff| CL = %.2g%%, V = %.2g%%.\n",
+  nrow(sim_grid), max(abs(sim_grid$cl_pct_diff)), max(abs(sim_grid$vc_pct_diff))
+))
+```
+
+# Virtual cohort
+
+Original patient-level covariate data and individual eGFR-adjusted dose
+assignments are not publicly available. A virtual cohort of `n = 150`
+critically ill adults (below the 200-per-arm cap) is generated by stratified
+(Latin-hypercube) sampling from truncated distributions calibrated to Table 1:
+body weight from a truncated normal distribution (mean 71 kg, SD 21 kg, bounds
+40-130 kg) and Cockcroft-Gault creatinine clearance from a right-skewed
+truncated log-normal distribution calibrated to reproduce the published median
+(95 mL/min), wide IQR (48.5-216 mL/min), mean (~139 mL/min), and augmented
+renal clearance prevalence (~42% with `CrCl > 130 mL/min`).
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for the covariate draws below. rxode2's eta RNG
+# streams are partitioned per solver thread, so downstream stochastic checks
+# are written to hold across solver thread counts.
+set.seed(20211101)
+
+n_subj <- 150L
+stopifnot(n_subj <= 200L)
+
+# Stratified quantile draws from truncated normal and log-normal distributions
+# keep the virtual cohort's marginals tightly anchored to Table 1.
+rtrunc_norm_lhs <- function(n, mean, sd, lo, hi) {
+  p <- (seq_len(n) - 0.5) / n
+  a <- stats::pnorm(lo, mean, sd)
+  b <- stats::pnorm(hi, mean, sd)
+  sample(stats::qnorm(a + p * (b - a), mean, sd))
+}
+
+rtrunc_lnorm_lhs <- function(n, meanlog, sdlog, lo, hi) {
+  p <- (seq_len(n) - 0.5) / n
+  a <- stats::plnorm(lo, meanlog, sdlog)
+  b <- stats::plnorm(hi, meanlog, sdlog)
+  sample(stats::qlnorm(a + p * (b - a), meanlog, sdlog))
+}
+
+cohort <- tibble::tibble(
+  id   = seq_len(n_subj),
+  WT   = round(rtrunc_norm_lhs(n_subj, mean = 71, sd = 21, lo = 40, hi = 130), 1),
+  # Calibrated to Table 1: median 95, IQR 48.5-216, mean 139 mL/min, 42% > 130.
+  CRCL = round(rtrunc_lnorm_lhs(n_subj, meanlog = log(102), sdlog = 0.95, lo = 20, hi = 450), 1)
+) |>
+  dplyr::mutate(
+    arc_status = ifelse(CRCL > 130, "ARC (CrCl > 130 mL/min)", "Non-ARC (CrCl <= 130 mL/min)")
+  )
+
+cohort_summary <- tibble::tribble(
+  ~Characteristic,                ~`Alsultan 2021 Table 1`, ~`Virtual cohort (n = 150)`,
+  "Weight (kg), mean (SD)",       "71 (21)",                sprintf("%.1f (%.1f)", mean(cohort$WT), stats::sd(cohort$WT)),
+  "Weight (kg), median (IQR)",    "74 (50.5-84)",           sprintf("%.1f (%.1f-%.1f)", stats::median(cohort$WT), stats::quantile(cohort$WT, 0.25), stats::quantile(cohort$WT, 0.75)),
+  "CrCl (mL/min), mean (SD)",     "139 (118)",              sprintf("%.1f (%.1f)", mean(cohort$CRCL), stats::sd(cohort$CRCL)),
+  "CrCl (mL/min), median (IQR)",  "95 (48.5-216)",          sprintf("%.1f (%.1f-%.1f)", stats::median(cohort$CRCL), stats::quantile(cohort$CRCL, 0.25), stats::quantile(cohort$CRCL, 0.75)),
+  "ARC (CrCl > 130 mL/min), %",   "42%",                    sprintf("%.1f%%", 100 * mean(cohort$CRCL > 130))
+)
+
+knitr::kable(
+  cohort_summary,
+  caption = "Virtual ICU cohort compared with Alsultan 2021 Table 1 baseline demographics."
+)
+
+# Confirm the virtual cohort represents both ARC and non-ARC subgroups faithfully.
+stopifnot(
+  abs(mean(cohort$WT) - 71) < 6,
+  abs(stats::median(cohort$CRCL) - 95) < 15,
+  mean(cohort$CRCL > 130) > 0.30,
+  mean(cohort$CRCL > 130) < 0.55
+)
+```
+
+# Simulation
+
+Alsultan 2021 administered intravenous meropenem at 0.5 g, 1 g, or 2 g over
+0.5 h (95% of patients) or 3 h (5% of patients), adjusted by Cockcroft-Gault
+eGFR, and concluded that extended infusions or higher doses are needed for
+patients with ARC. Four steady-state q8h regimens are simulated across the same
+150-patient ICU cohort (with disjoint subject IDs across arms):
+
+1. `0.5 g q8h (0.5 h)` -- low-dose short-term infusion
+2. `1 g q8h (0.5 h)` -- standard ICU short-term infusion
+3. `1 g q8h (3 h EI)` -- 3-hour extended infusion
+4. `2 g q8h (0.5 h)` -- high-dose short-term infusion
+
+The observation grid resolves both infusion ends (`0.5 h` and `3 h`), the
+study's nominal peak sampling time (`1.5 h` for a 0.5 h infusion), the study's
+trough sampling time (`7.5 h`, i.e., 30 min before the next dose), and the end
+of the dosing interval (`8.0 h`). A dense single-dose arm (`1 g` over `0.5 h`,
+followed for 24 h) is also simulated for terminal half-life and `AUC0-inf`
+verification.
+
+```{r simulate}
+tau <- 8
+obs_ss <- sort(unique(c(seq(0, tau, by = 0.25), 0.1, 0.5, 1.5, 3, 7.5, tau)))
+
+regimen_spec <- tibble::tribble(
+  ~regimen,             ~dose_mg, ~inf_h, ~id_offset,
+  "0.5 g q8h (0.5 h)",       500,    0.5,         0L,
+  "1 g q8h (0.5 h)",        1000,    0.5,       200L,
+  "1 g q8h (3 h EI)",       1000,    3.0,       400L,
+  "2 g q8h (0.5 h)",        2000,    0.5,       600L
+)
+
+make_ss_arm <- function(cohort_df, dose_mg, inf_h, label, id_offset) {
+  covs <- cohort_df |>
+    dplyr::mutate(
+      id      = id + id_offset,
+      regimen = label
+    ) |>
+    dplyr::select(id, regimen, arc_status, WT, CRCL)
+
+  doses <- covs |>
+    dplyr::mutate(
+      time = 0, amt = dose_mg, dur = inf_h,
+      evid = 1L, cmt = "central", ii = tau, ss = 1L
+    )
+  obs <- covs |>
+    tidyr::crossing(time = obs_ss) |>
+    dplyr::mutate(
+      amt = NA_real_, dur = NA_real_,
+      evid = 0L, cmt = "central", ii = 0, ss = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(lapply(seq_len(nrow(regimen_spec)), function(i) {
+  r <- regimen_spec[i, ]
+  make_ss_arm(cohort, r$dose_mg, r$inf_h, r$regimen, r$id_offset)
+}))
+stopifnot(!anyDuplicated(events_ss[, c("id", "time", "evid")]))
+
+sim_ss <- rxode2::rxSolve(
+  mod, events = events_ss,
+  keep = c("regimen", "arc_status", "WT", "CRCL"),
+  returnType = "data.frame",
+  rtol = 1e-8, atol = 1e-10, ssRtol = 1e-8, ssAtol = 1e-10,
+  maxsteps = 1e6
+)
+stopifnot(
+  nrow(sim_ss) > 0L,
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)),
+  dplyr::n_distinct(sim_ss$id) == nrow(regimen_spec) * n_subj
+)
+
+# Single-dose arm (1 g over 0.5 h, 0-24 h) for AUC0-inf and half-life NCA.
+obs_sd <- sort(unique(c(seq(0, 24, by = 0.25), 0.1, 0.5, 1.5)))
+events_sd <- dplyr::bind_rows(
+  cohort |>
+    dplyr::mutate(
+      regimen = "1 g single dose (0.5 h)",
+      time = 0, amt = 1000, dur = 0.5, evid = 1L, cmt = "central"
+    ),
+  cohort |>
+    tidyr::crossing(time = obs_sd) |>
+    dplyr::mutate(
+      regimen = "1 g single dose (0.5 h)",
+      amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+
+sim_sd <- rxode2::rxSolve(
+  mod, events = events_sd,
+  keep = c("regimen", "arc_status", "WT", "CRCL"),
+  returnType = "data.frame",
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+)
+stopifnot(
+  nrow(sim_sd) > 0L,
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+## Steady-state verification
+
+Verify that `ss = 1` matches an explicit 72-hour q8h multi-dose run-in
+(more than 15 half-lives even at low CrCl and high body weight) on the
+deterministic model across the corners of the covariate domain.
+
+```{r ss-check}
+corners <- tidyr::expand_grid(
+  CRCL = c(30, 100, 300),
+  WT   = c(50, 70, 110)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), arc_status = "check")
+
+ev_corner_ss <- make_ss_arm(corners, 1000, 0.5, "ss", 0L)
+sim_corner_ss <- rxode2::rxSolve(
+  mod_typ, events = ev_corner_ss, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+)
+
+runin_h <- 72
+ev_corner_long <- dplyr::bind_rows(
+  corners |>
+    tidyr::crossing(time = seq(0, runin_h, by = tau)) |>
+    dplyr::mutate(amt = 1000, dur = 0.5, evid = 1L, cmt = "central"),
+  corners |>
+    tidyr::crossing(time = runin_h + obs_ss) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_corner_long <- rxode2::rxSolve(
+  mod_typ, events = ev_corner_long, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+)
+
+ss_cmp <- sim_corner_ss |>
+  dplyr::select(id, time, Cc_ss = Cc) |>
+  dplyr::inner_join(
+    sim_corner_long |>
+      dplyr::mutate(time = round(time - runin_h, 6)) |>
+      dplyr::select(id, time, Cc_long = Cc),
+    by = c("id", "time")
+  ) |>
+  dplyr::mutate(rel_err = abs(Cc_ss - Cc_long) / pmax(Cc_long, 1e-6))
+
+cat(sprintf(
+  "ss = 1 vs 72 h explicit run-in across %d covariate corners: max relative error = %.4f%%\n",
+  nrow(corners), 100 * max(ss_cmp$rel_err)
+))
+stopifnot(nrow(ss_cmp) == nrow(corners) * length(obs_ss), max(ss_cmp$rel_err) < 0.005)
+```
+
+# Replicate published figures
+
+## Figure 1 -- trough concentrations by ARC status and target attainment
+
+Figure 1 of Alsultan 2021 shows a boxplot of meropenem trough concentrations
+(sampled 30 minutes before the next dose) stratified by augmented renal
+clearance status (`CrCl > 130 mL/min` vs `CrCl <= 130 mL/min`). Observed
+patient concentrations are not publicly available; the plot below reproduces
+the figure's structure using the simulated steady-state troughs at `time = 7.5 h`
+(30 minutes before the next q8h dose) across the four regimens, with the dashed
+line marking the `8 ug/mL` (`4 x MIC`) PKPD target.
+
+```{r figure-1}
+# Replicates the structure of Figure 1 of Alsultan 2021: trough concentrations
+# (~30 min pre-dose, time = 7.5 h for q8h dosing) stratified by ARC status.
+troughs <- sim_ss |>
+  dplyr::filter(time == 7.5) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = regimen_spec$regimen)
+  )
+
+ggplot(troughs, aes(x = arc_status, y = Cc, fill = arc_status)) +
+  geom_boxplot(alpha = 0.65, outlier.alpha = 0.4) +
+  geom_hline(yintercept = 8, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~regimen, scales = "free_y") +
+  labs(
+    x       = NULL,
+    y       = "Meropenem trough concentration at 7.5 h (ug/mL)",
+    title   = "Figure 1 - Simulated meropenem trough concentrations by ARC status",
+    caption = paste(
+      "Replicates the structure of Figure 1 of Alsultan 2021 (observed data not available).",
+      "Dashed line: PKPD target of 8 ug/mL (4 x MIC at MIC = 2 ug/mL)."
+    )
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    axis.text.x     = element_text(size = 8)
+  )
+```
+
+```{r pta-table}
+# Target attainment (trough at 7.5 h >= 8 ug/mL = 4 x MIC at MIC = 2 ug/mL).
+# Meropenem plasma protein binding is ~2%, so total plasma concentration is
+# nearly identical to free concentration (as assumed in Alsultan 2021).
+pta_by_arc <- troughs |>
+  dplyr::group_by(regimen, arc_status) |>
+  dplyr::summarise(
+    n            = dplyr::n(),
+    mean_trough  = mean(Cc),
+    sd_trough    = stats::sd(Cc),
+    med_trough   = stats::median(Cc),
+    pta_pct      = 100 * mean(Cc >= 8),
+    .groups      = "drop"
+  )
+
+pta_overall <- troughs |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    arc_status   = "Overall",
+    n            = dplyr::n(),
+    mean_trough  = mean(Cc),
+    sd_trough    = stats::sd(Cc),
+    med_trough   = stats::median(Cc),
+    pta_pct      = 100 * mean(Cc >= 8),
+    .groups      = "drop"
+  )
+
+pta_tbl <- dplyr::bind_rows(pta_overall, pta_by_arc) |>
+  dplyr::arrange(regimen, factor(arc_status, levels = c("Overall", "Non-ARC (CrCl <= 130 mL/min)", "ARC (CrCl > 130 mL/min)")))
+
+pta_tbl |>
+  dplyr::mutate(
+    `Mean (SD) trough (ug/mL)` = sprintf("%.2f (%.2f)", mean_trough, sd_trough),
+    `Median trough (ug/mL)`    = round(med_trough, 2),
+    `PTA >= 8 ug/mL (%)`       = round(pta_pct, 1)
+  ) |>
+  dplyr::select(regimen, arc_status, n, `Mean (SD) trough (ug/mL)`, `Median trough (ug/mL)`, `PTA >= 8 ug/mL (%)`) |>
+  dplyr::rename(
+    "Regimen"    = regimen,
+    "Subgroup"   = arc_status,
+    "N"          = n
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated steady-state trough concentrations (30 min pre-dose) and PKPD",
+      "target attainment (>= 8 ug/mL). Alsultan 2021 observed a pooled trough of",
+      "8.5 +/- 8 ug/mL across mixed eGFR-adjusted doses, with target attainment",
+      "of 46% overall, 64% in non-ARC, and 22% in ARC patients."
+    )
+  )
+
+# Qualitative clinical findings of Alsultan 2021:
+# 1) Under standard 1 g q8h (0.5 h), ARC reduces trough concentrations and PTA
+#    relative to non-ARC (paper: 22% vs 64%).
+# 2) Extending the 1 g q8h infusion to 3 h or doubling the dose to 2 g q8h
+#    substantially improves ARC target attainment (paper Conclusion).
+get_pta <- function(reg, sub) {
+  v <- pta_tbl$pta_pct[as.character(pta_tbl$regimen) == reg & pta_tbl$arc_status == sub]
+  stopifnot(length(v) == 1L)
+  v
+}
+get_med <- function(reg, sub) {
+  v <- pta_tbl$med_trough[as.character(pta_tbl$regimen) == reg & pta_tbl$arc_status == sub]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+stopifnot(
+  get_med("1 g q8h (0.5 h)", "ARC (CrCl > 130 mL/min)") <
+    get_med("1 g q8h (0.5 h)", "Non-ARC (CrCl <= 130 mL/min)"),
+  get_pta("1 g q8h (3 h EI)", "ARC (CrCl > 130 mL/min)") >
+    get_pta("1 g q8h (0.5 h)", "ARC (CrCl > 130 mL/min)"),
+  get_pta("2 g q8h (0.5 h)", "ARC (CrCl > 130 mL/min)") >
+    get_pta("1 g q8h (0.5 h)", "ARC (CrCl > 130 mL/min)")
+)
+```
+
+Under standard `1 g q8h (0.5 h)` dosing, simulated trough concentrations and
+target attainment reproduce the clinical pattern reported by Alsultan 2021:
+patients with ARC have markedly lower troughs and lower target attainment than
+patients without ARC, while switching to a 3-hour extended infusion (`1 g q8h
+(3 h EI)`) or escalating to `2 g q8h (0.5 h)` substantially raises trough
+exposure and target attainment. Note that the observed cohort's overall trough
+mean (8.5 +/- 8 ug/mL) pooled patients receiving eGFR-adjusted doses of 0.5 g,
+1 g, and 2 g, so individual single-regimen cohorts are not expected to match
+the pooled mean identically.
+
+## Figure 3 -- meropenem clearance versus creatinine clearance
+
+Figure 3 of Alsultan 2021 plots individual meropenem clearance (`Cl`) against
+creatinine clearance (`CrCl`), reporting a positive correlation (r = 0.6).
+The plot below overlays the simulated individual clearances from the standard
+`1 g q8h (0.5 h)` arm on the typical-value power curve (`6.4 * (CrCl/100)^0.3`)
+and the Table 3 footnote curve (`6.29 * (CrCl/100)^0.3`).
+
+```{r figure-3}
+# Replicates Figure 3 of Alsultan 2021: individual Cl vs CrCl.
+cl_df <- sim_ss |>
+  dplyr::filter(regimen == "1 g q8h (0.5 h)") |>
+  dplyr::distinct(id, CRCL, cl, arc_status)
+
+r_sim <- stats::cor(cl_df$CRCL, cl_df$cl)
+cat(sprintf("Simulated Pearson correlation between individual CL and CrCl: r = %.2f (Alsultan 2021 Fig. 3 reports r = 0.6).\n", r_sim))
+
+curve_df <- tibble::tibble(
+  CRCL        = seq(min(cl_df$CRCL), max(cl_df$CRCL), length.out = 200),
+  `Table 3 body (6.4)`      = 6.4  * (CRCL / 100)^0.3,
+  `Table 3 footnote (6.29)` = 6.29 * (CRCL / 100)^0.3
+) |>
+  tidyr::pivot_longer(-CRCL, names_to = "Curve", values_to = "cl_typ")
+
+ggplot(cl_df, aes(x = CRCL, y = cl)) +
+  geom_point(aes(colour = arc_status), alpha = 0.6, size = 1.8) +
+  geom_line(data = curve_df, aes(x = CRCL, y = cl_typ, linetype = Curve),
+            colour = "black", linewidth = 0.8) +
+  labs(
+    x        = "Creatinine clearance, CrCl (mL/min)",
+    y        = "Meropenem clearance, CL (L/h)",
+    colour   = NULL,
+    linetype = NULL,
+    title    = sprintf("Figure 3 - Individual meropenem clearance vs. CrCl (simulated r = %.2f)", r_sim),
+    caption  = "Replicates Figure 3 of Alsultan 2021 (published r = 0.6). Curves show Table 3 body (6.4) and footnote (6.29) power laws."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# With 48% CV on CL and exponent 0.3 over a wide ICU CrCl range, the population
+# correlation sits near 0.4-0.6; assert a conservative positive correlation that
+# holds across solver thread counts and still fails if the CrCl exponent is flipped.
+stopifnot(r_sim > 0.20, r_sim < 0.85)
+```
+
+## Steady-state concentration-time profiles
+
+Simulated 5th, 50th, and 95th percentile plasma meropenem profiles over one
+steady-state q8h dosing interval illustrate how both renal clearance (ARC vs.
+non-ARC) and infusion duration (`0.5 h` vs. `3 h`) govern time above the
+`8 ug/mL` (`4 x MIC`) target. Because residual unexplained variability was not
+reported in Alsultan 2021 and is encoded as `fixed(0)`, these ribbons reflect
+covariate and inter-individual variability only.
+
+```{r figure-profiles}
+sim_ss |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimen_spec$regimen)) |>
+  dplyr::group_by(regimen, arc_status, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50, colour = arc_status, fill = arc_status)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 8, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~regimen, scales = "free_y") +
+  labs(
+    x       = "Time after dose at steady state (h)",
+    y       = "Plasma meropenem concentration (ug/mL)",
+    colour  = NULL,
+    fill    = NULL,
+    title   = "Steady-state meropenem concentration-time profiles by regimen and ARC status",
+    caption = "Median and 5th-95th percentiles across 150 simulated ICU patients per arm (no residual error). Dashed line: 8 ug/mL (4 x MIC)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on both the steady-state
+regimens (`[0, 8]` h, grouped by `regimen + id`) and the single-dose `1 g`
+infusion (`[0, Inf]`, grouped by `regimen + id`).
+
+```{r pknca-ss}
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+sim_nca_ss <- sim_ss |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen)
+
+# Guarantee a time = 0 row per (id, regimen) so PKNCA anchors AUC0-tau cleanly.
+stopifnot(all(
+  sim_nca_ss |>
+    dplyr::group_by(id, regimen) |>
+    dplyr::summarise(has_t0 = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has_t0)
+))
+
+dose_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca_ss), Cc ~ time | regimen + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_ss), amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = tau,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  cl.last = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss))
+nca_ss_tbl <- as.data.frame(nca_ss$result)
+stopifnot(
+  nrow(nca_ss_tbl) > 0L,
+  !anyNA(nca_ss_tbl$PPORRES)
+)
+
+nca_ss_summary <- nca_ss_tbl |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q05 = stats::quantile(PPORRES, 0.05),
+    q95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(regimen, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimen_spec$regimen)) |>
+  dplyr::arrange(regimen) |>
+  dplyr::select(regimen, cmax, tmax, cmin, auclast, cav, cl.last) |>
+  dplyr::rename(
+    "Regimen"                = regimen,
+    "Cmax (ug/mL)"           = cmax,
+    "Tmax (h)"               = tmax,
+    "Cmin (ug/mL)"           = cmin,
+    "AUC0-8 (ug*h/mL)"       = auclast,
+    "Cavg (ug/mL)"           = cav,
+    "CLss (L/h)"             = cl.last
+  )
+
+knitr::kable(
+  nca_ss_summary,
+  caption = "Steady-state PKNCA summary by regimen: median (5th-95th percentile) across 150 simulated ICU patients."
+)
+```
+
+```{r pknca-sd}
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# Floor numerical noise and trim only the post-peak tail below 1e-6 * Cmax.
+sim_nca_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee time = 0 with Cc = 0 (pre-infusion).
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca_sd), Cc ~ time | regimen + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_sd), amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+nca_sd_tbl <- as.data.frame(nca_sd$result)
+stopifnot(
+  nrow(nca_sd_tbl) > 0L,
+  !anyNA(nca_sd_tbl$PPORRES)
+)
+
+nca_sd_tbl |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "lambda.z")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    Median = stats::median(PPORRES),
+    Q05    = stats::quantile(PPORRES, 0.05),
+    Q95    = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = vapply(PPTESTCD, nlmixr2lib::ncaParamLabel, character(1))
+  ) |>
+  dplyr::select(regimen, Parameter, Median, Q05, Q95) |>
+  dplyr::rename(
+    "Regimen"         = regimen,
+    "NCA parameter"   = Parameter,
+    "5th percentile"  = Q05,
+    "95th percentile" = Q95
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Single-dose PKNCA summary (1 g IV over 0.5 h) across 150 simulated ICU patients."
+  )
+```
+
+## Closed-form mass-balance and half-life checks
+
+For a linear one-compartment model, every individual subject satisfies two
+exact identities: steady-state `AUC0-tau = Dose / CL` and single-dose
+`t1/2 = log(2) * V / CL` with `AUC0-inf = Dose / CL`. Verifying PKNCA against
+each subject's realised `cl` and `vc` tests unit consistency (`mg / L = ug/mL`),
+infusion event tables, steady-state convergence, and trapezoidal integration.
+
+```{r closed-form-gates}
+# Steady-state mass balance: PKNCA cl.last (= Dose / AUC0-tau) vs realised cl
+cl_ss_realised <- sim_ss |>
+  dplyr::distinct(id, regimen, cl, vc)
+
+ss_gate <- nca_ss_tbl |>
+  dplyr::filter(PPTESTCD == "cl.last") |>
+  dplyr::select(id, regimen, cl_nca = PPORRES) |>
+  dplyr::inner_join(cl_ss_realised, by = c("id", "regimen")) |>
+  dplyr::mutate(pct_diff = 100 * (cl_nca / cl - 1))
+
+# Single-dose half-life and AUC0-inf checks
+sd_realised <- sim_sd |>
+  dplyr::distinct(id, regimen, cl, vc) |>
+  dplyr::mutate(
+    thalf_exact  = log(2) * vc / cl,
+    aucinf_exact = 1000 / cl
+  )
+
+sd_gate <- nca_sd_tbl |>
+  dplyr::filter(PPTESTCD %in% c("half.life", "aucinf.obs")) |>
+  dplyr::select(id, regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(sd_realised, by = c("id", "regimen")) |>
+  dplyr::mutate(
+    thalf_pct  = 100 * (half.life / thalf_exact - 1),
+    aucinf_pct = 100 * (aucinf.obs / aucinf_exact - 1)
+  )
+
+gate_tbl <- tibble::tribble(
+  ~Check,                                      ~Subjects, ~`Max |% diff|`,
+  "Steady-state CL (Dose / AUC0-8 vs model CL)", nrow(ss_gate), round(max(abs(ss_gate$pct_diff)), 3),
+  "Single-dose half-life (PKNCA vs log(2)*V/CL)", nrow(sd_gate), round(max(abs(sd_gate$thalf_pct)), 3),
+  "Single-dose AUC0-inf (PKNCA vs Dose/CL)",      nrow(sd_gate), round(max(abs(sd_gate$aucinf_pct)), 3)
+)
+
+knitr::kable(
+  gate_tbl,
+  caption = "Closed-form verification of PKNCA estimates against individual model parameters."
+)
+
+# Deterministic identities evaluated on the 0.25-h grid; residual is pure
+# trapezoidal discretisation error (measured ~0.2% max across all subjects).
+stopifnot(
+  nrow(ss_gate) == nrow(regimen_spec) * n_subj,
+  nrow(sd_gate) == n_subj,
+  max(abs(ss_gate$pct_diff)) < 1.0,
+  max(abs(sd_gate$thalf_pct)) < 1.0,
+  max(abs(sd_gate$aucinf_pct)) < 1.0
+)
+```
+
+## Comparison against published NCA
+
+Alsultan 2021 does not report a non-compartmental analysis table (`Cmax`,
+`AUC`, or half-life). The only published concentration summary is the pooled
+trough concentration across all 43 patients receiving mixed eGFR-adjusted doses
+of 0.5 g, 1 g, or 2 g: mean 8.5 (SD 8) ug/mL, range <0.5 to 39 ug/mL (Results
+and Figure 1). As shown in the target-attainment table above, the simulated
+steady-state troughs for `1 g q8h (0.5 h)` and `2 g q8h (0.5 h)` bracket this
+observed clinical benchmark cleanly, and the simulated typical terminal
+half-life for a reference patient (70 kg, CrCl 100 mL/min) is `3.25 h`
+(`log(2) * 30 / 6.4`), consistent with the paper's noted expanded volume of
+distribution (`30 L`) in critically ill ICU patients.
+
+# Assumptions and deviations
+
+## Errata, internal inconsistencies, and unreported parameters in the source
+
+- **Unreported residual unexplained variability (`propSd <- fixed(0)`,
+  `addSd <- fixed(0)`).** Neither the structural form (proportional, additive,
+  or combined) nor any parameter estimate for residual unexplained variability
+  is reported in Alsultan 2021 (Methods notes only UPLC assay precision < 15%
+  over 0.5-100 ug/mL). Rather than inventing a value, the maintainers encoded
+  both `propSd` and `addSd` as `fixed(0)` in `Cc ~ prop(propSd) + add(addSd)`.
+  Simulations from this model therefore carry structural and inter-individual
+  variability only and are residual-error-free.
+- **Table 3 body versus Table 3 footnotes (`CL = 6.4` vs `6.29 L/h`;
+  `V = 30` vs `30.29 L`).** Table 3's parameter rows (which carry RSE%) and the
+  Results text report `Cl = 6.4 L/h` (RSE 9.38%) for a patient with
+  `CrCl = 100 mL/min` and `V = 30 L` (RSE 11.4%) for a 70 kg patient, whereas
+  the footnotes directly below Table 3 print `Cl = 6.29 *(CrCl/100) ^0.3`
+  (-1.7%) and `V = 30.29 *(Weight/70)` (+1.0%, which rounds to 30). The
+  packaged model follows the Table 3 body rows (`lcl = log(6.4)`,
+  `lvc = log(30)`) paired with the footnote covariate scaling terms; the
+  discrepancy is recorded as an open author query for the corresponding author
+  (`absultan@ksu.edu.sa`).
+- **Fixed covariate exponents (`e_crcl_cl <- fixed(0.3)`,
+  `e_wt_vc <- fixed(1)`).** Neither covariate exponent in the Table 3 footnotes
+  carries a reported RSE or SE (unlike `Cl` and `V`, both of which report
+  RSE%), and the text does not explicitly state whether `0.3` was fixed or
+  estimated. Both exponents are therefore wrapped in `fixed()`; whether the
+  non-canonical `0.3` exponent on `CrCl` was actually estimated without
+  reported uncertainty is recorded as an open author query. Simulation
+  predictions are unaffected.
+- **Inter-individual variability conversion.** Table 3 reports IIV as `CV%`
+  (`48%` on CL, `15.6%` on V). These are converted to log-normal variances via
+  `omega^2 = log(1 + CV^2)` (`0.2073` and `0.0240`), with no CL-V covariance
+  reported.
+- **Results versus Discussion covariate remark.** The Results section reports a
+  non-significant negative correlation between `V` and bilirubin, whereas the
+  Discussion reports a non-significant negative correlation between `V` and
+  albumin. Neither covariate entered the final model; both are documented in
+  `covariatesDataExcluded`.
+- **No supplements or errata.** CrossRef and Europe PMC checks on 2026-12-28
+  confirmed no supplementary material and no published errata or corrigenda.
+
+## Simulation and cohort assumptions
+
+- **Protein binding.** The paper evaluates free trough concentrations against
+  `4 x MIC = 8 ug/mL` while assaying total plasma meropenem. Meropenem plasma
+  protein binding is negligible (~2%), so total plasma concentration (`Cc`) is
+  compared directly against the `8 ug/mL` target, matching the authors'
+  analysis.
+- **Virtual cohort and dosing regimens.** Individual patient demographics and
+  per-patient eGFR-adjusted doses (0.5 g, 1 g, or 2 g) are not published.
+  Weight and Cockcroft-Gault CrCl are sampled independently from truncated
+  distributions matched to Table 1 summary statistics, and fixed q8h regimens
+  spanning the reported doses and infusion durations (0.5 h and 3 h) are
+  evaluated across the cohort.
+- **Raw Cockcroft-Gault CrCl under `CRCL`.** Following existing nlmixr2lib
+  precedents, raw (non-BSA-normalized) Cockcroft-Gault creatinine clearance in
+  `mL/min` is supplied via the canonical `CRCL` column.
