@@ -1,0 +1,268 @@
+---
+title: "Mucociliary clearance and liquid absorption in cystic fibrosis (Markovetz 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mucociliary clearance and liquid absorption in cystic fibrosis (Markovetz 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Markovetz_2014_mucociliaryClearance"))$meta$reference`
+* Description: `r rxode2::rxode2(readModelDb("Markovetz_2014_mucociliaryClearance"))$meta$description`
+* Article: [PLoS One 9(11):e111972 (2014)](https://doi.org/10.1371/journal.pone.0111972) (open access, PMC4226497)
+
+Markovetz 2014 is a physiologically-motivated compartment model of how two
+inhaled radiolabelled probes clear from the cystic-fibrosis (CF) airway. A
+particle probe, Technetium-99m sulfur colloid (Tc-SC, ~300 nm), is cleared only
+by mucociliary clearance (MCC); a small-molecule probe, Indium-111 DTPA
+(~500 Da), is cleared by both MCC and absorption into the bloodstream. Fitting
+the same structure to the clearance curves of four subject groups, the authors
+show that CF reduces the fraction of large airway with functional cilia (FFCA)
+and raises peripheral-lung liquid absorption, and that inhaled hypertonic saline
+(HS) rescues both toward non-CF levels.
+
+This is a deterministic mechanistic model: parameters were fit by nonlinear
+least-squares (MATLAB `lsqnonlin`) separately per group, and the model carries
+no between-subject random effects and no residual-error model.
+
+# Biological context and population
+
+The clearance data come from the functional-imaging cohort of Locke 2014
+(reference [10] in the paper): adult CF (n = 12), pediatric CF (n = 9), and
+non-CF controls (n = 9). Of the adults with CF, 11 performed both a 7%
+hypertonic-saline testing day and an isotonic-saline (IS) testing day; control
+and pediatric subjects performed a single IS day. Both probes were co-delivered
+by nebuliser with an airway-targeting breathing pattern, and their clearance was
+followed for 80 minutes by dynamic planar scintigraphy over whole, central, and
+peripheral lung zones.
+
+```{r population}
+pop <- rxode2::rxode2(readModelDb("Markovetz_2014_mucociliaryClearance"))$meta$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1))) |>
+  knitr::kable(caption = "Population metadata recorded with the model.")
+```
+
+# Model structure
+
+The lung is divided into (Figure 2 of the paper):
+
+* **distal** (`D`) -- the distal lung (small/intermediate airways and alveoli),
+  cleared only by absorption into blood at rate `kdb`.
+* **largeFunc** (`LF`) and **largeNonfunc** (`LN`) -- the functional-MCC and
+  non-functional-MCC sub-compartments of the large airway, split by the fraction
+  `ffca`. Both absorb into blood at rate `klb`; only `LF` additionally clears to
+  the trachea by MCC at rate `klt`.
+* **trachea** (`T`) -- receives the MCC flux from `LF`.
+* **blood** (`B`) -- receives all absorbed probe.
+
+MCC from the distal lung (D to L) is neglected over the 80-minute window (the
+authors' selected model; it is practically unidentifiable on this timescale).
+The ODE system (Equations 1-5) is
+
+```
+d/dt(distal)       = -kdb*distal
+d/dt(largeNonfunc) = -klb*largeNonfunc
+d/dt(largeFunc)    = -klb*largeFunc - klt*largeFunc
+d/dt(trachea)      =  klt*largeFunc
+d/dt(blood)        =  kdb*distal + klb*(largeNonfunc + largeFunc)
+```
+
+The two probes share deposition, `klt`, and `ffca`; the particle probe (Tc-SC)
+is obtained by setting `klb = kdb = 0`, so it clears only by MCC. Amounts are
+normalised radioactivity counts (fraction of the deposited dose), and the two
+observables are percentages of the initial lung counts:
+
+* `lungRetention = 100 * (distal + largeNonfunc + largeFunc) / (dep_central + dep_peripheral)`
+* `absorption    = 100 * blood / (dep_central + dep_peripheral)`
+
+# Source trace
+
+| Quantity | Symbol | Source |
+| --- | --- | --- |
+| ODE system | Eqs. 1-5 (`D`, `LN`, `LF`, `T`, `B`) | Model Equations; Figure 2 schematic |
+| MCC rate constant | `klt` | Table 3, column 1 (per group) |
+| Distal absorption rate | `kdb` | Table 3, column 2 (per group) |
+| Large-airway absorption rate | `klb` | Figure 7D (per group; graphical only) |
+| Functional-cilia fraction | `ffca` | Figure 7B (per group; graphical only) |
+| Trachea deposition | `dep_trachea` | 10% of inhaled dose (Sakagami, ref [15]) |
+| Central/peripheral deposition split | `dep_central`, `dep_peripheral` | Table S1 first-frame central/whole count ratio (~0.48) |
+
+Units: `klt`, `klb`, `kdb` are first-order rate constants in 1/min; `ffca` and
+the deposition fractions are dimensionless; the state amounts are normalised
+counts; time is minutes. Every ODE term therefore has units of
+(normalised counts)/min, consistent with `d/dt(state)`.
+
+# Group parameter sets
+
+`klt` and `kdb` are the exact Table 3 point estimates; `klb` and `ffca` are
+digitised from Figure 7 (reported graphically only). The model defaults are the
+non-CF group.
+
+```{r groups}
+groups <- tibble::tribble(
+  ~Group,                 ~klt,    ~kdb,    ~klb,    ~ffca,
+  "Non-CF (NCF)",         0.0450,  0.0071,  0.0024,  0.75,
+  "CF isotonic (CF IS)",  0.0349,  0.0181,  0.0187,  0.53,
+  "CF hypertonic (CF HS)",0.0393,  0.0105,  0.0182,  1.00,
+  "Pediatric CF (CFP)",   0.0481,  0.0157,  0.0190,  0.53
+)
+knitr::kable(
+  groups,
+  caption = "Per-group parameters (Table 3 for klt/kdb; Figure 7 for klb/ffca)."
+)
+```
+
+# Validation
+
+```{r model-handle}
+mod <- readModelDb("Markovetz_2014_mucociliaryClearance")
+tgrid <- seq(0, 80, by = 1)
+ev <- rxode2::et(tgrid)
+
+# Helper: solve one group for one probe. probe = "tcsc" zeroes absorption.
+solve_group <- function(g, probe = c("dtpa", "tcsc")) {
+  probe <- match.arg(probe)
+  p <- c(klt = g$klt, klb = g$klb, kdb = g$kdb, ffca = g$ffca)
+  if (probe == "tcsc") p[c("klb", "kdb")] <- 0
+  rxode2::rxSolve(mod, ev, params = p, returnType = "data.frame")
+}
+```
+
+## 1. Mass balance (known-answer)
+
+No probe is created or destroyed: the five states must sum to the total
+deposited dose (`dep_central + dep_peripheral + dep_trachea = 1.11`) at every
+time, for either probe.
+
+```{r mass-balance}
+dep_total <- 0.48 + 0.52 + 0.11
+for (probe in c("dtpa", "tcsc")) {
+  for (i in seq_len(nrow(groups))) {
+    s <- solve_group(groups[i, ], probe)
+    tot <- with(s, distal + largeNonfunc + largeFunc + trachea + blood)
+    stopifnot(all(abs(tot - dep_total) < 1e-8))
+  }
+}
+cat("Mass balance holds (total =", dep_total, "normalised counts) for all groups and both probes.\n")
+```
+
+## 2. Closed-form Tc-SC retention (known-answer)
+
+For the particle probe `klb = kdb = 0`, so `distal` and `largeNonfunc` are
+constant and `largeFunc` decays as `ffca*dep_central*exp(-klt*t)`. The ODE
+solution must match the closed form to solver precision.
+
+```{r closed-form}
+dep_central <- 0.48; dep_peripheral <- 0.52
+max_err <- 0
+for (i in seq_len(nrow(groups))) {
+  g <- groups[i, ]
+  s <- solve_group(g, "tcsc")
+  lung0 <- dep_central + dep_peripheral
+  analytic <- 100 * (dep_peripheral + (1 - g$ffca) * dep_central +
+                       g$ffca * dep_central * exp(-g$klt * tgrid)) / lung0
+  max_err <- max(max_err, max(abs(s$lungRetention - analytic)))
+}
+# Pure solver error on a 0-100 scale (rtol ~1e-6 gives ~1e-4 absolute here).
+stopifnot(max_err < 1e-3)
+cat("Max |ODE - closed form| Tc-SC retention =", signif(max_err, 3), "%\n")
+```
+
+## 3. Tc-SC retention vs Figure 3
+
+The particle-probe retention curves reproduce the whole-lung Tc-SC retention of
+Figure 3. The 80-minute retention is compared against the values read from the
+published figure. This check exercises `klt`, `ffca`, and the deposition split.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Markovetz 2014: whole-lung Tc-SC retention (MCC only)."}
+fig3_t80 <- c("Non-CF (NCF)" = 68, "CF isotonic (CF IS)" = 77,
+              "CF hypertonic (CF HS)" = 55, "Pediatric CF (CFP)" = 78)
+ret <- lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  data.frame(time = tgrid, Group = g$Group,
+             retention = solve_group(g, "tcsc")$lungRetention)
+})
+ret <- do.call(rbind, ret)
+
+sim_t80 <- vapply(names(fig3_t80), function(gr)
+  ret$retention[ret$Group == gr & ret$time == 80], numeric(1))
+# Digitisation tolerance: within 6 percentage points of the published figure.
+stopifnot(all(abs(sim_t80 - fig3_t80) < 6))
+cat("Tc-SC retention at 80 min (sim vs figure):\n")
+print(round(rbind(simulated = sim_t80, figure = fig3_t80), 1))
+
+ggplot(ret, aes(time, retention, colour = Group)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (min)", y = "Tc-SC retention (% of initial lung)") +
+  theme_bw()
+```
+
+## 4. DTPA absorption dynamics (Figure 4)
+
+With the small-molecule probe, probe reaches the bloodstream. The absorption
+*ordering* the paper reports is reproduced: the CF groups absorb more than non-CF,
+and hypertonic saline lowers peripheral (`kdb`) absorption relative to isotonic
+saline.
+
+```{r fig4, fig.cap = "DTPA absorption dynamics (cf. Figure 4 of Markovetz 2014). Absolute magnitudes depend on the per-subject deposition split; the group ordering is the reproducible structural prediction."}
+abs_df <- lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  data.frame(time = tgrid, Group = g$Group,
+             absorption = solve_group(g, "dtpa")$absorption)
+})
+abs_df <- do.call(rbind, abs_df)
+
+abs_t80 <- vapply(groups$Group, function(gr)
+  abs_df$absorption[abs_df$Group == gr & abs_df$time == 80], numeric(1))
+# Structural ordering: both CF arms absorb more than non-CF; HS kdb < IS kdb.
+stopifnot(abs_t80[["CF isotonic (CF IS)"]] > abs_t80[["Non-CF (NCF)"]])
+stopifnot(abs_t80[["Pediatric CF (CFP)"]] > abs_t80[["Non-CF (NCF)"]])
+stopifnot(groups$kdb[groups$Group == "CF hypertonic (CF HS)"] <
+          groups$kdb[groups$Group == "CF isotonic (CF IS)"])
+
+ggplot(abs_df, aes(time, absorption, colour = Group)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (min)", y = "DTPA absorbed into blood (% of initial lung)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Deposition is a model input, not a fitted parameter.** The central,
+  peripheral, and tracheal deposition fractions are per-subject imaging data in
+  the original fit (counts in the first scintigraphy frame). The packaged model
+  uses representative values: 10% of the inhaled dose to the trachea (Sakagami,
+  ref [15]) and a central/peripheral split of 0.48/0.52 from the mean
+  first-frame central-to-whole-lung count ratio in Table S1. Users with
+  subject-level deposition can override `dep_central`, `dep_peripheral`, and
+  `dep_trachea`.
+* **`klb` and `ffca` are digitised from Figure 7** (panels D and B); they are
+  reported graphically only, with no numeric table. `klt` and `kdb` are the
+  exact Table 3 point estimates.
+* **DTPA absorption magnitude is reproduced only qualitatively.** The Tc-SC
+  retention curves are reproduced quantitatively (Validation 3), which fixes
+  `klt`, `ffca`, and the deposition split. Under that same deposition split the
+  absorbed fraction predicted by the reported `klb`/`kdb` is larger than the
+  absorption shown in Figure 4; the two published curves cannot be reconciled
+  under a single deposition split, and the figure's "absorption" (the Tc-SC
+  minus In-DTPA clearance difference) carries imaging-normalisation details that
+  depend on the per-subject data of ref [10], which is not reported here.
+  Parameters were taken as published and **not** tuned to match the absorption
+  figure; only the group ordering is asserted.
+* **No random effects or residual error.** Parameters were fit per group by
+  least-squares, so the model is deterministic by construction.
+* **Trachea deposit is inert** in the ODEs (the model has no clearance route
+  from the trachea), so `dep_trachea` does not affect the lung observables.
+```

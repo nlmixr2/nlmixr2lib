@@ -1,0 +1,18 @@
+names:
+- 5fuh2
+role: 5-fluoro-5,6-dihydrouracil (5FUH2, also written 5-FUH2 or DHFU), the first catabolite
+  of 5-fluorouracil, formed by dihydropyrimidine dehydrogenase (DPD). It lies between
+  5-FU ([[5fu]]) and alpha-fluoro-beta-alanine ([[fbal]]) in the catabolic cascade.
+  Use it as the compartment suffix (`central_5fuh2`), the observation suffix (`Cc_5fuh2`)
+  and the parameter suffix (`lcl_5fuh2`, `lvc_5fuh2`) when a model carries plasma
+  5FUH2 as its own species.
+source_aliases:
+- alias: 5FUH2
+  note: '`5FUH2`, `5-FUH2`, `DHFU`.'
+  from: header
+- alias: DHFU
+  note: '`5FUH2`, `5-FUH2`, `DHFU`.'
+  from: header
+example_models: Arshad_2020_fluorouracil.R
+gloss: canonical 5-fluoro-5,6-dihydrouracil metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

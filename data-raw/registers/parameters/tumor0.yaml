@@ -1,0 +1,10 @@
+names:
+- tumor0
+type: paper-named-param
+role: Initial tumour-cell count or concentration.
+example_models:
+- Jenner_2026_MVBiTE_human_qsp.R
+- Salem_2023_CART_CAT19_invitro_qsp.R
+- Singh_2021_idecabtageneVicleucel_human.R
+gloss: canonical initial tumour-cell count or concentration
+section: Paper-named mechanistic parameters

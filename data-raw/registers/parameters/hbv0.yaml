@@ -1,0 +1,26 @@
+names:
+- hbv0
+- klv_pl_hbv
+- klytic_nk
+- koff_anti_hbs
+- kon_anti_hbs
+- kpl_lv_dc
+- kpl_lv_nk
+- kprol_treg
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  hbv0: initial hepatitis B virus inoculum concentration.
+  klv_pl_hbv: hepatitis B virus distribution rate constant from liver to plasma.
+  klytic_nk: natural-killer-cell cytopathic lysis rate on hepatocytes.
+  koff_anti_hbs: dissociation rate constant of anti-HBs immune complexes.
+  kon_anti_hbs: association rate constant of anti-HBs with HBV or subviral particles.
+  kpl_lv_dc: dendritic-cell distribution rate constant from plasma to liver.
+  kpl_lv_nk: natural-killer-cell distribution rate constant from plasma to liver.
+  kprol_treg: proliferation rate constant of regulatory T cells.
+example_models:
+- AsinPrieto_2021_hepatitisB_qsp.R
+- BoivinChampeaux_2026_hepatitisB_qsp.R
+gloss: canonical parameters shared by the AsinPrieto 2021 and BoivinChampeaux 2026
+  models
+section: Parameters shared within one model lineage

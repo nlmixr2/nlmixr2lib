@@ -103,10 +103,10 @@ next to each `ini()` entry of `inst/modeldb/ddmore/Dao_2020_sultiame.R`):
 | `lbtot`              | log(97.1)  | `Output_real_*.lst` FINAL THETA TH 5 = 9.71E+01 (BTOT, total RBC binding capacity, mg) |
 | `lkoff`              | log(0.796) | `Output_real_*.lst` FINAL THETA TH 6 = 7.96E-01 (KOFF, dissociation rate, 1/h) |
 | `lka`                | log(1) FIXED | `Output_real_*.lst` FINAL THETA TH 7 = 1.00E+00; .mod $THETA line `1 FIX` |
-| `lqren`              | log(0.247) | `Output_real_*.lst` FINAL THETA TH 8 = 2.47E-01 (QREN, renal extraction fraction; bounded 0--1 in source $THETA) |
+| `le_renal`              | log(0.247) | `Output_real_*.lst` FINAL THETA TH 8 = 2.47E-01 (QREN, renal extraction fraction; bounded 0--1 in source $THETA) |
 | `etalcl`             | 0.0761 (var) | `Output_real_*.lst` FINAL OMEGA(1,1) = 7.61E-02 (IIV CL) |
 | `etalvc`             | 0.00858 (var) | `Output_real_*.lst` FINAL OMEGA(2,2) = 8.58E-03 (IIV V2 in source = lvc here) |
-| `etalqren`           | 0.0995 (var) | `Output_real_*.lst` FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN; ETA3 attached to QREN per .mod $PK ordering) |
+| `etale_renal`           | 0.0995 (var) | `Output_real_*.lst` FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN; ETA3 attached to QREN per .mod $PK ordering) |
 | `etalbtot`           | 0.0145 (var) | `Output_real_*.lst` FINAL OMEGA(4,4) = 1.45E-02 (IIV BTOT; ETA4 attached to BTOT per .mod $PK ordering) |
 | `propSd` (plasma)    | 0.567       | `Output_real_*.lst` FINAL THETA TH 9  = 5.67E-01 (Prop.RE plasma SD; $SIGMA = 1 FIX so THETA acts as SD) |
 | `propSd_Crbc`        | 0.263       | `Output_real_*.lst` FINAL THETA TH 11 = 2.63E-01 (Prop.RE eryth SD) |

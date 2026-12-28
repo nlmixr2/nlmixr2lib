@@ -121,7 +121,7 @@ Lee_2011_parkinson_progression <- function() {
     # are signed linear parameters, not log-transformed positive
     # parameters.
 
-    beta0  <- 0.73       ; label("Placebo natural disease-progression slope; UPDRS units (1/month)")
+    slope_time  <- 0.73       ; label("Placebo natural disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_0 (placebo effect on slope)' = 0.73 (posterior SD 0.09). Source column header '/week' is a typo for '/month'; see header note.
 
     beta1  <- -0.30      ; label("Active-drug additional effect on disease-progression slope; UPDRS units (1/month)")
@@ -167,7 +167,7 @@ Lee_2011_parkinson_progression <- function() {
     # active-drug shift (beta1 / gamma1) toggled by ON_TREATMENT, and
     # an additive per-subject random effect (etaslope / etasymeff) on
     # the linear scale.
-    slope  <- beta0  + beta1  * ON_TREATMENT + etaslope
+    slope  <- slope_time  + beta1  * ON_TREATMENT + etaslope
     symeff <- gamma0 + gamma1 * ON_TREATMENT + etasymeff
     ke0    <- exp(lke0)
 

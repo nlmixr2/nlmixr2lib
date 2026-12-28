@@ -156,6 +156,12 @@ sim  <- rxode2::rxSolve(
   keep = c("WT", "dose_mgkg", "route", "treatment"),
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cc))
+)
 
 # Multi-output filter: the output CMT is the endpoint slot picked by dvid,
 # numbered after the four ODE states: CMT 5 = Cc (dvid 1), CMT 6 = crp (dvid 2).
@@ -176,9 +182,9 @@ reproduces the same dose-proportional spread and the slower SC peak.
 sim_cc |>
   dplyr::group_by(treatment, time) |>
   dplyr::summarise(
-    q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, q50)) +
@@ -206,6 +212,11 @@ sim_typical <- rxode2::rxSolve(
   keep = c("WT", "dose_mgkg", "route", "treatment"),
   returnType = "data.frame"
 )
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typical$effect)),
+  all(is.finite(sim_typical$crp))
+)
 sim_typical_cc  <- sim_typical |> dplyr::filter(CMT == 5)
 sim_typical_crp <- sim_typical |> dplyr::filter(CMT == 6)
 
@@ -216,7 +227,7 @@ typical_eff <- sim_typical |>
 typical_pd <- typical_eff |>
   dplyr::inner_join(sim_typical_crp |> dplyr::select(id, time, crp),
                     by = c("id", "time")) |>
-  dplyr::filter(effect > 0)
+  dplyr::filter(effect > 0)  # positive values only, for the log x-axis
 
 typical_pd |>
   ggplot(aes(effect, crp, colour = treatment)) +
@@ -264,6 +275,10 @@ dr_sim <- rxode2::rxSolve(
   keep = c("WT", "dose_mgkg", "treatment"),
   returnType = "data.frame"
 )
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(dr_sim$crp))
+)
 dr_pd <- dr_sim |>
   dplyr::filter(CMT == 6, time == 28) |>
   dplyr::mutate(pct_change_crp = (crp / 3.32 - 1) * 100)
@@ -290,7 +305,6 @@ than a side-by-side comparison with published numbers.
 
 ```{r pknca}
 sim_nca <- sim_cc |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, treatment)
 conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
 

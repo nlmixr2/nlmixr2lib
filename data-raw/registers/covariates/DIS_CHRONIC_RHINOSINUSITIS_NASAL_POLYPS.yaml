@@ -1,0 +1,22 @@
+names:
+- DIS_CHRONIC_RHINOSINUSITIS_NASAL_POLYPS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic rhinosinusitis with nasal polyps (CRSwNP), 0
+  = not. Time-fixed per subject.
+reference_category: 0 (per-model complement group).
+source_aliases:
+- alias: hasCRSwNP
+  note: '`hasCRSwNP` -- used in `Zecchin_2026_depemokimab.R` (Zecchin 2026 Table 2).'
+  from: bullet
+- alias: CRSwNP
+  note: '`CRSwNP` -- the clinical abbreviation.'
+  from: bullet
+example_models:
+- Zecchin_2026_depemokimab.R
+- Thorsted_2026_depemokimab.R
+notes: Spelled out rather than the `CRSWNP` abbreviation, following the spelled-out
+  rule for multiword `DIS_` tokens (cf. `DIS_DILATED_CARDIOMYOPATHY`).
+gloss: canonical for chronic rhinosinusitis with nasal polyps disease-state indicator
+section: Disease state (cross-population indicators)

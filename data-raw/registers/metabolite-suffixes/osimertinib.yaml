@@ -1,0 +1,25 @@
+names:
+- osimertinib
+role: Osimertinib drug-name suffix for the non-parent arm of chemotherapy + osimertinib
+  combination models, covering its full PK cascade (`depot_osimertinib`, `central_osimertinib`,
+  `peripheral1_osimertinib`), the associated PK parameters (`lka_osimertinib`, `lkel_osimertinib`,
+  `lk12_osimertinib`, `lk21_osimertinib`, `lvc_osimertinib`, `lvp_osimertinib`) and
+  the PD parameters of the osimertinib-driven effect (`limax_osimertinib`, `lec50_osimertinib`,
+  `lgamma_osimertinib`), plus the multi-output observation `Cc_osimertinib`.
+source_aliases:
+- alias: OSI
+  note: '`OSI`, `AZD9291` (development code).'
+  from: header
+- alias: AZD9291
+  note: '`OSI`, `AZD9291` (development code).'
+  from: header
+example_models: Hu_2026_pemetrexed_osimertinib_mouse_qsp.R
+notes: 'Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `ethinylestradiol` for whole co-administered agents: semantic clarity
+  wins over abbreviation when the suffix names an entire sibling drug rather than
+  a metabolite. Distinct from `az5104`, the registered suffix for osimertinib''s active
+  N-desmethyl metabolite; a joint osimertinib-plus-AZ5104 popPK model (`Brown_2017_osimertinib.R`)
+  keeps bare canonical names for osimertinib because osimertinib is the parent there
+  and uses `az5104` for the metabolite arm.'
+gloss: canonical osimertinib sibling-drug suffix
+section: K-PD virtual drug compartments

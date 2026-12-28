@@ -128,7 +128,7 @@ NAVG   <- 6.02214076e14          # molecule per nmol
 MW_aCD47 <- 7.8e7                # mg/mole, schedule_dosing.m:179
 MW_aPDL1 <- 1.49e8               # mg/mole, schedule_dosing.m:170
 WT       <- 80                   # kg
-GAM_C    <- 0.58                 # gamma_C_aCD47, Table 1
+GAM_C    <- 0.58                 # gamma_c_acd47, Table 1
 V_C      <- 5                    # L, Table 1
 
 # tumour volume at the 3.7 cm pre-treatment diameter of Table S2

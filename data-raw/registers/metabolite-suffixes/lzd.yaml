@@ -1,0 +1,8 @@
+names:
+- lzd
+role: Linezolid drug suffix in combination antibiotic models.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+notes: Same token as the bare `lzd` drug-state compartment; both Types co-exist for
+  the same canonical name.
+gloss: canonical linezolid drug suffix
+section: Antibiotic combination drug suffixes

@@ -1,0 +1,23 @@
+names:
+- mps
+role: The mononuclear phagocyte system (MPS, historically the reticuloendothelial
+  system) modelled as a single lumped phagocytic organ, in practice liver plus spleen.
+  Used in nanoparticle and other colloid-disposition models where the two macrophage-rich
+  organs are not resolved separately and share one volume, one unbound fraction and
+  one excretion rate. The separate organ canonicals `liver` and `spleen` stay available
+  for models that do resolve them; `mps` is the lumped system, not a synonym for either.
+source_aliases:
+- alias: MPS
+  note: '`MPS` -- Parrot 2025 Figure 1 and Equations 1-2 ("MPS (comprising the liver
+    and spleen)").'
+  from: bullet
+example_models:
+- Parrot_2025_silica_meso_mouse.R
+- Parrot_2025_silica_cdots_human.R
+- Chu_2026_amphotericinB_liposomal.R
+notes: Promoted to a canonical on its second independent adoption (maintainers' ruling
+  2026-12-24, in answer to the Parrot 2025 naming sidecar). MPS is the field's standard
+  term for this lumped phagocytic pool, not an ad-hoc abbreviation, so it is registered
+  as its own compartment rather than as a paper-specific state.
+gloss: canonical mononuclear phagocyte system compartment
+section: Paper-specific PD-endpoint output states

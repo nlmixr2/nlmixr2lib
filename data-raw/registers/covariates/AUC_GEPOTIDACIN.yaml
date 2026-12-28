@@ -1,0 +1,37 @@
+names:
+- AUC_GEPOTIDACIN
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Gepotidacin free-drug area under the concentration-time curve over 0-24
+  h (fAUC0-24), supplied as a static exposure column to an exposure-response model
+  that has no PK ODE of its own. In the founding VanScoy 2021 models it is the 0-24
+  h gepotidacin AUC in the protein-free cation-adjusted Mueller-Hinton II broth of
+  a one-compartment in vitro infection model, simulating human free-drug profiles
+  (assuming 33% plasma protein binding, fu = 0.67); each model divides it by the isolate
+  broth-microdilution `MIC` covariate to form the free-drug AUC/MIC ratio. Units:
+  equivalently `ug*h/mL`. Document per-model via `covariateData[[AUC_GEPOTIDACIN]]$units`
+  if a different exposure unit or matrix (such as total plasma AUC) is reported.'
+example_models:
+- VanScoy_2021_gepotidacin_Ecoli_NCTC13441_dosefrac.R
+- VanScoy_2021_gepotidacin_Ecoli_NCTC13441.R
+- VanScoy_2021_gepotidacin_Ecoli_ALL.R
+- VanScoy_2021_gepotidacin_Ecoli_ATCC25922.R
+- VanScoy_2021_gepotidacin_Ecoli_IR5_3257.R
+- VanScoy_2021_gepotidacin_Ecoli_pooled.R
+notes: 'Reference: set to 0 for drug-free growth control records so the sigmoid term
+  `emax * X^hill / (X^hill + ec50^hill)` vanishes and the predicted 24 h change in
+  log10 CFU/mL reduces to `e0`. Specific scope -- gepotidacin-specific, tied to a
+  0-24 h interval-AUC convention; full INN spelled out, as in `AUC_AMIKACIN`, `AUC_ETHAMBUTOL`,
+  `AUC_LINEZOLID` and `AUC_NEMONOXACIN`. Split (absolute free-drug AUC plus the registered
+  `MIC` covariate) rather than the ratio form `AUCMIC_<DRUG>`, following the `AUCMIC_TYLO`
+  and `AUC_NEMONOXACIN` register rule: VanScoy 2021 Table 1 prints every challenge
+  isolate''s CLSI broth-microdilution MIC (2, 4, 1 and 4 mg/L), and dividing the Figure
+  4 free-drug AUCs for *E. coli* NCTC 13441 (9.7 to 811 mg*h/L) by its 2 mg/L broth
+  MIC reproduces all ten Figure 5 free-drug AUC/MIC ratios (4.85 to 406) to the printed
+  decimal. To drive the founding models from a human total plasma AUC0-24, multiply
+  by the unbound fraction (fu = 0.67, assuming 33% plasma protein binding per VanScoy
+  2021 Methods). Name ratified by the maintainers alongside the VanScoy 2021 extraction.'
+gloss: canonical for 0-24 h gepotidacin free-drug AUC as the numerator of a free-drug
+  AUC0-24/MIC PK/PD index
+section: Drug exposure metrics
