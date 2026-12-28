@@ -1,5 +1,4 @@
-names:
-- MEAN_ARTERIAL_PRESSURE
+names: MEAN_ARTERIAL_PRESSURE
 type: continuous
 scope: general
 units: mmHg
@@ -14,6 +13,7 @@ source_aliases:
   note: '`MAP` -- the near-universal clinical abbreviation; same orientation, no value
     transformation.'
   from: bullet
+example_models: Hahn_2020_ringerLactate.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRESSURE
   - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. General scope
   because mean arterial pressure is a universally applicable vital sign. Sibling of

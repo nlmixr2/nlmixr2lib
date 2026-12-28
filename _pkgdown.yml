@@ -13258,6 +13258,8 @@ navbar:
         href: articles/Jansen_2026_rimteravimab.html
       - text: "RingerAcetate (Hahn 2016)"
         href: articles/Hahn_2016_ringerAcetate.html
+      - text: "RingerLactate (Hahn 2020)"
+        href: articles/Hahn_2020_ringerLactate.html
       - text: "Ringers (Hahn 2025)"
         href: articles/Hahn_2025_ringers.html
       - text: "Riociguat (Michalickova 2020)"
@@ -18881,6 +18883,7 @@ articles:
   - articles/Hadjigeorgiou_2026_abscopal_mouse_qsp
   - articles/Hahn_2016_ringerAcetate
   - articles/Hahn_2019_sufentanil
+  - articles/Hahn_2020_ringerLactate
   - articles/Hahn_2021_piperacillin_tazobactam
   - articles/Hahn_2024_crystalloid
   - articles/Hahn_2025_ringers
