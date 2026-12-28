@@ -1,0 +1,465 @@
+---
+title: "Tamoxifen and six metabolites (Puszkiel 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tamoxifen and six metabolites (Puszkiel 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Puszkiel_2021_tamoxifen"))$reference`
+* Article: <https://doi.org/10.1002/cpt.2077>
+
+Puszkiel and colleagues built a joint parent-metabolite population PK model for
+oral tamoxifen (TAM) and its six major metabolites from the PHACS study
+(NCT01127295): 928 women with adjuvant breast cancer taking tamoxifen 20 mg once
+daily, 27,433 sparse steady-state plasma concentrations sampled roughly 24 h
+post-dose every six months over three years. The model quantifies how CYP2D6
+phenotype, CYP3A4\*22, CYP2C19\*2, CYP2B6\*6/\*6, concomitant CYP2D6 inhibitors,
+age and body weight shift tamoxifen metabolism, and in particular the formation
+of the active metabolite endoxifen (ENDO).
+
+Two model files are packaged, matching the two columns of the paper's Table 2:
+
+* `Puszkiel_2021_tamoxifen` --- the retained final model, with the
+  N-desmethyltamoxifen-to-endoxifen rate constant stratified by CYP2D6
+  **phenotype** (PM / IM / NM / UM / missing).
+* `Puszkiel_2021_tamoxifen_diplotype` --- the alternative final model, with that
+  same rate constant stratified by CYP2D6 **diplotype** (seven classes). All
+  other structural parameters, including the tamoxifen-to-4-hydroxytamoxifen
+  phenotype effect and the CYP2D6-inhibitor effects, keep the phenotype coding,
+  exactly as the paper reports.
+
+## Structure
+
+The model is a linear, **molar** seven-compartment system with first-order oral
+absorption into tamoxifen (Figure 1 of the paper):
+
+* Tamoxifen is eliminated **only** by four parallel first-order conversions ---
+  to N-desmethyltamoxifen (NDT), 4-hydroxytamoxifen (4-OHTAM),
+  4'-hydroxytamoxifen (4'-OHTAM) and tamoxifen N-oxide (NOX-TAM) --- so the sum
+  of those four rate constants times the shared volume is the apparent oral
+  clearance of tamoxifen.
+* NDT converts to endoxifen (ENDO, the CYP2D6-mediated step) and to
+  Z'-endoxifen (Z'-ENDO), and is also eliminated.
+* 4-OHTAM converts to ENDO (its only elimination route). ENDO, Z'-ENDO, 4'-OHTAM
+  and NOX-TAM each have their own first-order elimination.
+* The volumes of distribution of all six metabolites were not identifiable and
+  were **fixed to the tamoxifen volume** `V_TAM`, as the authors state. Every
+  reported concentration is therefore amount / `V_TAM` in nmol/L, and the model
+  carries the system in molar amounts: the 20 mg daily dose is converted to
+  53,834 nmol using the tamoxifen base molecular weight 371.52 g/mol.
+
+```{r modellib}
+mod <- rxode2::rxode2(readModelDb("Puszkiel_2021_tamoxifen"))
+mod$state
+```
+
+# Population
+
+```{r population}
+pop <- readModelDb("Puszkiel_2021_tamoxifen")()$population
+str(pop)
+```
+
+The PHACS cohort (Table 1) was 928 women, median age 48 years (range 25-84),
+median body weight 64 kg (range 40-131). CYP2D6 phenotype: ultrarapid 32 (3.7%),
+normal 730 (83.3%), intermediate 75 (8.6%), poor 39 (4.4%), missing 52.
+Concomitant CYP2D6 inhibitors were recorded at 253 of the follow-up visits in
+126 patients.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Table 2 of the paper
+(phenotype column). The table below collects the structural rate constants and
+the key covariate effects.
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| `lka` (ka) | 0.90 1/h (fixed) | Table 2 |
+| `lvc` (V_TAM) | 1,380 L | Table 2 |
+| `lkmet_ndmtam` (k_TAM/NDT) | 5.20e-3 1/h | Table 2 |
+| `lkmet_ohtam` (k_TAM/4-OHTAM) | 3.72e-5 1/h | Table 2 |
+| `lkmet_ohtamp` (k_TAM/4'-OHTAM) | 6.16e-8 1/h | Table 2 |
+| `lkmet_noxtam` (k_TAM/NOX-TAM) | 2.48e-7 1/h | Table 2 |
+| `lkmet_ndmtam_endox_nm` (k_NDT/ENDO, NM) | 5.42e-4 1/h | Table 2 |
+| `lkmet_ndmtam_endox_um` / `_im` / `_pm` | 6.87e-4 / 2.86e-4 / 0.88e-4 1/h | Table 2 |
+| `lkmet_ndmtam_zendox` (k_NDT/Z'-ENDO) | 4.08e-7 1/h | Table 2 |
+| `lkmet_ohtam_endox` (k_4-OHTAM/ENDO) | 1.81e-3 1/h | Table 2 |
+| `lkel_ndmtam` (k_e,NDT) | 2.46e-3 1/h | Table 2 |
+| `lkel_endox` (k_e,ENDO) | 7.93e-3 1/h | Table 2 |
+| `lkel_ohtamp` (k_e,4'-OHTAM) | 2.01e-6 1/h (fixed) | Table 2 |
+| `lkel_noxtam` (k_e,NOX-TAM) | 1.77e-6 1/h (fixed) | Table 2 |
+| `lkel_zendox` (k_e,Z'-ENDO) | 1.08e-5 1/h (fixed) | Table 2 |
+| CYP3A4\*22 on k_TAM/NDT, k_e,NDT | 0.773, 0.812 | Table 2 |
+| CYP2D6 IM/PM on k_TAM/4-OHTAM | 0.768 | Table 2 |
+| CYP2C19\*2 on k_TAM/4-OHTAM | 0.866 | Table 2 |
+| CYP2B6\*6/\*6 on k_TAM/NOX-TAM | 0.766 | Table 2 |
+| weak/moderate, potent CYP2D6 inhibitor on k_NDT/ENDO | 0.680, 0.434 | Table 2 |
+| age on k_TAM/NDT, k_TAM/4-OHTAM, k_TAM/NOX-TAM, k_NDT/ENDO | -0.298, -0.547, -0.296, -0.480 | Table 2 |
+| body weight on k_e,NDT | 0.245 | Table 2 |
+
+# A typical-value helper
+
+All checks below use the typical-value model (`zeroRe`) with the median-covariate
+reference patient (NM phenotype, no variant alleles, no inhibitor, age 48, 64 kg)
+unless stated. Because the system is linear and slow (every half-life exceeds
+several days), daily dosing produces almost no intra-day fluctuation, so the
+24-hour trough is an excellent proxy for the steady-state exposure the paper
+reports.
+
+```{r helper}
+modz <- rxode2::zeroRe(mod)
+
+base_cov <- list(
+  AGE = 48, WT = 64,
+  CYP2D6_UM = 0, CYP2D6_IM = 0, CYP2D6_PM = 0, CYP2D6_MISSING = 0,
+  SNP_CYP3A4_RS35599367 = 0, CYP2C19_S2_CARRIER = 0, CYP2B6_STAR6_HOM = 0,
+  CONMED_CYP2D6_INH_WEAKMOD = 0, CONMED_CYP2D6_INH_POTENT = 0
+)
+outputs <- c("Cc", "Cc_ndmtam", "Cc_ohtam", "Cc_endox",
+             "Cc_zendox", "Cc_ohtamp", "Cc_noxtam")
+
+# steady-state trough concentrations for one covariate set, molar units (nmol/L)
+ss_trough <- function(model, ov = list(), dose = 20, maxSS = 200L) {
+  cv <- as.data.frame(utils::modifyList(base_cov, ov))
+  ev <- rxode2::et(amt = dose, ii = 24, ss = 1L, cmt = "depot") |>
+    rxode2::et(24)
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  s <- suppressWarnings(
+    rxode2::rxSolve(model, ev, params = cv, maxSS = maxSS,
+                    returnType = "data.frame")
+  )
+  unlist(s[s$time == 24, outputs])
+}
+```
+
+# Closed-form steady state (structural gate)
+
+Because the model is a linear first-order chain, its steady-state concentrations
+have an exact closed form: at steady state the average formation flux into each
+species equals its average elimination flux. This gives a reference the ODE
+solver must reproduce, and that we can compare directly against the paper's
+VPC (Figure 2) medians and the reported ENDO trough of 37 nM. The rate constants
+are read from the packaged model so the check cannot drift from the `ini()`.
+
+```{r closed-form}
+th <- mod$theta
+k <- function(nm) exp(th[[nm]])
+dose_nmol <- 20e6 / 371.52                      # 20 mg tamoxifen -> nmol
+V <- k("lvc")
+R <- dose_nmol / 24                             # average input rate (nmol/h)
+
+k_tam_total <- k("lkmet_ndmtam") + k("lkmet_ohtam") +
+  k("lkmet_ohtamp") + k("lkmet_noxtam")
+A_tam <- R / k_tam_total
+A_ndt <- k("lkmet_ndmtam") * A_tam /
+  (k("lkmet_ndmtam_endox_nm") + k("lkmet_ndmtam_zendox") + k("lkel_ndmtam"))
+A_oh <- k("lkmet_ohtam") * A_tam / k("lkmet_ohtam_endox")
+A_endo <- (k("lkmet_ndmtam_endox_nm") * A_ndt +
+           k("lkmet_ohtam_endox") * A_oh) / k("lkel_endox")
+A_z <- k("lkmet_ndmtam_zendox") * A_ndt / k("lkel_zendox")
+A_ohp <- k("lkmet_ohtamp") * A_tam / k("lkel_ohtamp")
+A_nox <- k("lkmet_noxtam") * A_tam / k("lkel_noxtam")
+
+closed_form <- c(TAM = A_tam, NDT = A_ndt, `4-OHTAM` = A_oh, ENDO = A_endo,
+                 `Z'-ENDO` = A_z, `4'-OHTAM` = A_ohp, `NOX-TAM` = A_nox) / V
+
+# the oral clearance of tamoxifen the paper quotes (7.2 L/h)
+cl_tam <- V * k_tam_total
+
+cf_tab <- data.frame(
+  Compound = names(closed_form),
+  `Closed form (nmol/L)` = round(as.numeric(closed_form), 2),
+  `Figure 2 observed median (approx nmol/L)` =
+    c("~300", "~500-550", "~5-6", "~30-40", "~15-20", "~9-10", "~20-50"),
+  check.names = FALSE
+)
+cf_tab |> knitr::kable()
+
+cat(sprintf("Apparent oral clearance of tamoxifen: %.2f L/h (paper 7.2 L/h)\n",
+            cl_tam))
+stopifnot(abs(cl_tam - 7.2) < 0.2)
+# ENDO reference trough brackets the paper's reported 37-40 nM
+stopifnot(closed_form[["ENDO"]] > 30, closed_form[["ENDO"]] < 45)
+```
+
+The closed-form concentrations fall inside the observed VPC envelopes for all
+seven compounds, and the tamoxifen clearance (`r sprintf("%.2f", cl_tam)` L/h)
+matches the paper's 7.2 L/h. As the authors note, NOX-TAM sits at the high end
+of the observed median because its concentrations in fact decline over time, a
+feature the model does not capture; this is the only compound the paper flags as
+overestimated, and it is not an active metabolite.
+
+# Dynamic steady-state solve
+
+The dynamic `ss = 1` solve reproduces the closed form for the four
+rapidly-equilibrating compounds (tamoxifen, NDT, 4-OHTAM, ENDO), whose
+elimination half-lives are hours to days.
+
+```{r ss-fast}
+tv <- ss_trough(modz)
+fast <- c("Cc", "Cc_ndmtam", "Cc_ohtam", "Cc_endox")
+cmp <- data.frame(
+  Compound = c("TAM", "NDT", "4-OHTAM", "ENDO"),
+  `ss=1 solve` = round(as.numeric(tv[fast]), 2),
+  `Closed form` = round(as.numeric(closed_form[c("TAM", "NDT", "4-OHTAM", "ENDO")]), 2),
+  check.names = FALSE
+)
+cmp$`Rel. diff (%)` <- round(100 * (cmp$`ss=1 solve` / cmp$`Closed form` - 1), 1)
+cmp |> knitr::kable()
+
+# trough sits just below the average because of the small daily fluctuation
+stopifnot(all(abs(cmp$`Rel. diff (%)`) < 10))
+```
+
+The three remaining metabolites --- Z'-ENDO, 4'-OHTAM and NOX-TAM --- have
+elimination half-lives of months to decades (`k_e` of 1.08e-5, 2.01e-6 and
+1.77e-6 1/h). Their steady state is only reached after many years of continuous
+dosing, so a short `ss = 1` solve under-reports them and the closed form above is
+the correct reference; see Assumptions and deviations.
+
+# Single-dose NCA (PKNCA)
+
+The paper reports no NCA parameters --- its sampling is a single sparse trough
+every six months --- but it does report the apparent oral clearance of tamoxifen
+(7.2 L/h). A single-dose simulation passed through PKNCA recovers it as
+dose / AUC(inf), an independent check of the tamoxifen disposition.
+
+```{r pknca}
+ev_sd <- rxode2::et(amt = 20, cmt = "depot") |>
+  rxode2::et(seq(0, 1500, by = 2))
+ev_sd <- as.data.frame(ev_sd)
+ev_sd$dvid <- ifelse(ev_sd$evid == 0, 1L, NA_integer_)
+sd <- rxode2::rxSolve(modz, ev_sd, params = as.data.frame(base_cov),
+                      returnType = "data.frame")
+sd$id <- 1L
+conc <- sd |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, dose = dose_nmol), dose ~ time | id
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf,
+                         cmax = TRUE, tmax = TRUE, half.life = TRUE,
+                         aucinf.obs = TRUE, cl.obs = TRUE)
+))
+nca_res <- as.data.frame(nca$result)
+
+nca_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "cl.obs")) |>
+  dplyr::transmute(
+    `NCA parameter` = dplyr::recode(PPTESTCD,
+      cmax = "Cmax (nmol/L)", tmax = "Tmax (h)",
+      half.life = "t-half (h)", cl.obs = "CL/F (L/h)"),
+    Simulated = signif(PPORRES, 4)
+  ) |>
+  knitr::kable()
+
+cl_nca <- nca_res$PPORRES[nca_res$PPTESTCD == "cl.obs"]
+stopifnot(abs(cl_nca - 7.2) < 0.3)
+```
+
+# Endoxifen by CYP2D6 phenotype and co-medication (Figure 3)
+
+Steady-state trough endoxifen by CYP2D6 phenotype (reference: no variant
+alleles, no inhibitor). The paper reports median reductions of 77% (PM) and 38%
+(IM) and a 25% increase (UM) relative to NM; the typical-value reductions below
+are of the same magnitude.
+
+```{r phenotype}
+phen <- rbind(
+  data.frame(Phenotype = "NM", ss_endo = ss_trough(modz)[["Cc_endox"]]),
+  data.frame(Phenotype = "UM", ss_endo = ss_trough(modz, list(CYP2D6_UM = 1))[["Cc_endox"]]),
+  data.frame(Phenotype = "IM", ss_endo = ss_trough(modz, list(CYP2D6_IM = 1))[["Cc_endox"]]),
+  data.frame(Phenotype = "PM", ss_endo = ss_trough(modz, list(CYP2D6_PM = 1))[["Cc_endox"]])
+)
+nm_endo <- phen$ss_endo[phen$Phenotype == "NM"]
+phen$`Change vs NM (%)` <- round(100 * (phen$ss_endo / nm_endo - 1))
+phen$ss_endo <- round(phen$ss_endo, 2)
+names(phen)[2] <- "ENDO trough (nmol/L)"
+phen |> knitr::kable()
+
+# ordering NM/UM higher than IM higher than PM; magnitudes near the paper's
+stopifnot(phen$`Change vs NM (%)`[phen$Phenotype == "PM"] < -60)
+stopifnot(phen$`Change vs NM (%)`[phen$Phenotype == "IM"] < -25)
+stopifnot(phen$`Change vs NM (%)`[phen$Phenotype == "UM"] > 10)
+```
+
+CYP2D6 inhibitors reduce endoxifen in NM (and UM) patients. The paper reports a
+23% (weak/moderate) and 47% (potent) median reduction in NM.
+
+```{r inhibitor}
+inh <- data.frame(
+  Inhibitor = c("none", "weak/moderate", "potent"),
+  ENDO = c(
+    ss_trough(modz)[["Cc_endox"]],
+    ss_trough(modz, list(CONMED_CYP2D6_INH_WEAKMOD = 1))[["Cc_endox"]],
+    ss_trough(modz, list(CONMED_CYP2D6_INH_POTENT = 1))[["Cc_endox"]]
+  )
+)
+inh$`Change vs none (%)` <- round(100 * (inh$ENDO / inh$ENDO[1] - 1))
+inh$ENDO <- round(inh$ENDO, 2)
+names(inh)[2] <- "ENDO trough (nmol/L)"
+inh |> knitr::kable()
+
+stopifnot(inh$`Change vs none (%)`[2] < -15, inh$`Change vs none (%)`[3] < -40)
+```
+
+# Dose-adjustment simulations (Figure 4)
+
+A stochastic cohort reproduces the paper's headline dose-adjustment result: the
+fraction of IM and PM patients reaching the 16 nM endoxifen target at alternative
+doses. Cohorts of 200 per arm, common random numbers.
+
+```{r dose-adjust}
+frac_target <- function(model, ov, dose, n = 200, target = 16) {
+  cv <- data.frame(id = seq_len(n), utils::modifyList(base_cov, ov))
+  dd <- transform(cv, time = 0, amt = dose, ii = 24, ss = 1L,
+                  evid = 1L, cmt = "depot", dvid = NA_integer_)
+  ob <- transform(cv, time = 24, amt = NA, ii = 0, ss = 0L,
+                  evid = 0L, cmt = NA_character_, dvid = 1L)
+  d <- rbind(dd, ob)
+  d <- d[order(d$id, d$time, -d$evid), ]
+  rxode2::rxSetSeed(42)
+  s <- suppressWarnings(rxode2::rxSolve(model, d, maxSS = 200L,
+                                        returnType = "data.frame"))
+  e <- s$Cc_endox[!is.na(s$Cc_endox)]
+  100 * mean(e >= target)
+}
+
+da <- data.frame(
+  Phenotype = c("IM", "IM", "PM", "PM", "PM", "PM"),
+  `Dose (mg/day)` = c(20, 40, 20, 40, 60, 80),
+  check.names = FALSE
+)
+da$`Reaching 16 nM (%)` <- round(mapply(function(ph, ds) {
+  frac_target(mod, list(CYP2D6_IM = as.integer(ph == "IM"),
+                        CYP2D6_PM = as.integer(ph == "PM")), ds)
+}, da$Phenotype, da$`Dose (mg/day)`))
+da |> knitr::kable()
+
+# paper Figure 4a: IM 74 -> 97; PM 14 -> 54 -> 81 -> 92. Allow for cohort spread.
+im <- da$`Reaching 16 nM (%)`[da$Phenotype == "IM"]
+pm <- da$`Reaching 16 nM (%)`[da$Phenotype == "PM"]
+stopifnot(im[2] > im[1], all(diff(pm) > 0))
+stopifnot(abs(im[2] - 97) < 10, abs(pm[1] - 14) < 12, abs(pm[4] - 92) < 10)
+```
+
+The dose-increase ladder matches the paper: IM patients move from
+`r im[1]`% to `r im[2]`% reaching the target when the dose doubles to 40 mg/day,
+and PM patients climb from `r pm[1]`% at 20 mg/day to `r pm[4]`% at 80 mg/day.
+
+# CYP2D6 diplotype model (Figure S2)
+
+The diplotype model stratifies the NDT-to-endoxifen rate constant into seven
+classes. The paper notes that patients all classified as IM phenotype in fact
+split by diplotype: IM/PM and IM/IM reach the 16 nM target far less often than
+NM/PM at the standard 20 mg/day dose (39% and 48% versus 84%).
+
+```{r diplotype}
+mod_d <- rxode2::rxode2(readModelDb("Puszkiel_2021_tamoxifen_diplotype"))
+
+base_dip <- list(
+  AGE = 48, WT = 64,
+  CYP2D6_IM = 0, CYP2D6_PM = 0, CYP2D6_MISSING = 0,
+  CYP2D6_DIP_UMLIKE = 0, CYP2D6_DIP_NM_IM = 0, CYP2D6_DIP_NM_PM = 0,
+  CYP2D6_DIP_IM_IM = 0, CYP2D6_DIP_IM_PM = 0, CYP2D6_DIP_PM_PM = 0,
+  SNP_CYP3A4_RS35599367 = 0, CYP2C19_S2_CARRIER = 0, CYP2B6_STAR6_HOM = 0,
+  CONMED_CYP2D6_INH_WEAKMOD = 0, CONMED_CYP2D6_INH_POTENT = 0
+)
+frac_dip <- function(dipcol, dose = 20, n = 200) {
+  ov <- base_dip
+  ov[[dipcol]] <- 1
+  cv <- data.frame(id = seq_len(n), ov)
+  dd <- transform(cv, time = 0, amt = dose, ii = 24, ss = 1L,
+                  evid = 1L, cmt = "depot", dvid = NA_integer_)
+  ob <- transform(cv, time = 24, amt = NA, ii = 0, ss = 0L,
+                  evid = 0L, cmt = NA_character_, dvid = 1L)
+  d <- rbind(dd, ob)
+  d <- d[order(d$id, d$time, -d$evid), ]
+  rxode2::rxSetSeed(42)
+  s <- suppressWarnings(rxode2::rxSolve(mod_d, d, maxSS = 200L,
+                                        returnType = "data.frame"))
+  e <- s$Cc_endox[!is.na(s$Cc_endox)]
+  100 * mean(e >= 16)
+}
+
+dip <- data.frame(
+  Diplotype = c("NM/PM", "IM/PM", "IM/IM"),
+  `Reaching 16 nM at 20 mg/day (%)` = round(c(
+    frac_dip("CYP2D6_DIP_NM_PM"),
+    frac_dip("CYP2D6_DIP_IM_PM"),
+    frac_dip("CYP2D6_DIP_IM_IM")
+  )),
+  check.names = FALSE
+)
+dip |> knitr::kable()
+
+# paper Figure S2: NM/PM ~84%, IM/PM ~39%, IM/IM ~48%
+v <- dip$`Reaching 16 nM at 20 mg/day (%)`
+stopifnot(v[1] > 70, v[2] < 55, v[3] < 60, v[1] > v[3], v[3] > v[2] - 20)
+```
+
+The NM/PM diplotype --- which the paper argues should be assigned NM rather than
+IM phenotype --- reaches the target at 20 mg/day (`r v[1]`%) as readily as a
+normal metabolizer, whereas the IM/PM and IM/IM diplotypes do not, supporting a
+40 mg/day dose for them.
+
+# Assumptions and deviations
+
+* **Supplementary Material S1 was not available** (paywalled). It holds the
+  CYP2D6 genotype-to-phenotype classification rules (Caudle et al.), the
+  univariate covariate-screening table (Table S1), the goodness-of-fit plots
+  (Figure S1) and the diplotype dose-adjustment figure (Figure S2). All
+  structural rate constants, volumes, IIVs, residual errors and covariate
+  coefficients used here are in Figure 1 and Table 2 of the main paper, and the
+  packaged model reproduces the paper's reported clearance, VPC medians and
+  dose-adjustment fractions, so S1 was not needed to build the model.
+* **Molar model.** The system is carried in nmol; the 20 mg daily dose is
+  converted to 53,834 nmol with the tamoxifen base molecular weight 371.52
+  g/mol. Every metabolite volume is fixed to `V_TAM`, so each concentration is
+  the compartment amount divided by `V_TAM`.
+* **Slow metabolites.** Z'-ENDO, 4'-OHTAM and NOX-TAM have elimination
+  half-lives of months to decades, so they reach steady state only after years
+  of dosing. A short `ss = 1` solve under-reports them; their steady state is
+  validated here against the exact closed-form linear solution instead. The
+  active metabolites that drive the paper's conclusions (ENDO, and the parent
+  and NDT that form it) equilibrate within days and are validated by the dynamic
+  solve.
+* **NOX-TAM is overestimated**, as the authors state: its concentrations decline
+  over time, which the model cannot represent. It is not an active metabolite.
+* **CYP2D6-inhibitor effects apply only to NM and UM phenotype patients**, as in
+  the paper: the effect is gated off for IM, PM and missing-phenotype patients.
+* **Typical-value reductions versus reported medians.** The phenotype and
+  inhibitor percentages above are typical-value (reference patient) changes; the
+  paper quotes medians of a stochastic cohort, which differ by a few percentage
+  points because of the log-normal IIV. The dose-adjustment fractions are from a
+  stochastic cohort and are compared directly.
+* **Diplotype model carries both codings.** The diplotype model stratifies only
+  the NDT-to-endoxifen rate constant by diplotype; the 4-OHTAM effect and the
+  CYP2D6-inhibitor gate keep the phenotype indicators (`CYP2D6_IM` / `CYP2D6_PM`),
+  exactly as the paper reports. The Figure S2 simulations above vary only the
+  diplotype columns (phenotype set to NM), which leaves the minor 4-OHTAM route
+  at its NM value; in a real dataset the phenotype and diplotype columns, both
+  derived from the same genotype, should be set consistently.
+* **Missing genotype.** 52 patients had a missing CYP2D6 phenotype and 11 a
+  missing CYP3A4\*22 genotype; the paper fits a separate missing-phenotype
+  estimate for CYP2D6 (carried here as `CYP2D6_MISSING`) but does not state how
+  the 11 missing CYP3A4\*22 patients were coded.
+```

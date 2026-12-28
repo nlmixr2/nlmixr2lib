@@ -1,0 +1,18 @@
+names:
+- lf_vol_cysmer
+- lf_vol_gluc
+- lf_vol_sulf
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lf_vol_cysmer: log-transformed oxidative-metabolite volume as a fraction of parent
+    central volume.
+  lf_vol_gluc: log-transformed glucuronide-metabolite volume as a fraction of parent
+    central volume.
+  lf_vol_sulf: log-transformed sulfate-metabolite volume as a fraction of parent central
+    volume.
+example_models:
+- Wu_2023_paracetamol.R
+- Wu_2025_paracetamol.R
+gloss: canonical parameters shared by the Wu 2023 and Wu 2025 models
+section: Parameters shared within one model lineage

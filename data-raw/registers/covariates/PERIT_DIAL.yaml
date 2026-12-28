@@ -1,0 +1,55 @@
+names:
+- PERIT_DIAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was undergoing chronic peritoneal dialysis (PD) during
+  the modeled period; 0 = not on peritoneal dialysis. Treatment-status flag rather
+  than a measured renal-function value; used as a multiplicative covariate on PK parameters
+  that change between dialysis modalities (typically central volume Vc -- chronic
+  peritoneal dialysis is associated with higher extracellular fluid volume than intermittent
+  hemodialysis, so plasma volume markers are larger in PD subjects). Per-subject indicator
+  in the source data; typically time-fixed at the subject level (chronic dialysis
+  modality is a months-to-years-stable patient characteristic, not a per-session attribute).
+reference_category: 0 (not on peritoneal dialysis). In a chronic-dialysis cohort comparing
+  PD vs HD modalities, the reference category corresponds to the HD subjects; `PERIT_DIAL
+  = 1` selects the PD subgroup.
+source_aliases:
+- alias: DIA
+  note: '`DIA` -- used in `Takama_2007_darbepoetin.R` (dialysis-modality indicator:
+    `DIA = 0` for hemodialysis, `DIA = 1` for peritoneal dialysis; maps directly onto
+    `PERIT_DIAL` with no value transformation). Takama 2007 Table 4 and Methods describe
+    the covariate equation `V1 = theta_V1 * [1 + theta_V1_WT * (WT - 54) + theta_V1_DIA
+    * DIA]` where `theta_V1_DIA = 0.170` increments V1 by +17% in PD subjects relative
+    to HD subjects.'
+  from: bullet
+- alias: DIT2
+  note: '`DIT2` -- used in `Knebel_2008_epoetinDelta.R` (the second of two dialysis-modality
+    switches in a three-level covariate; `DIT2 = 1` selects the peritoneal-dialysis
+    stratum, with predialysis rather than hemodialysis as the reference -- see the
+    Notes below).'
+  from: bullet
+example_models:
+- Takama_2007_darbepoetin.R
+- Knebel_2008_epoetinDelta.R
+- Mahar_2025_daprodustat.R
+notes: Distinct from `RRT_HEMODIAL_STATUS` (intermittent-hemodialysis IHD indicator;
+  `RRT_HEMODIAL_STATUS = 1` selects HD subjects) and from `RRT_CRRT_STATUS` (continuous
+  / extended RRT indicator). When a cohort spans three modalities (predialysis / HD
+  / PD) and the paper takes predialysis as the reference, `PERIT_DIAL` and `RRT_HEMODIAL_STATUS`
+  are both used, are no longer anti-correlated, and are both 0 for the predialysis
+  stratum; see the three-level paragraph in the `RRT_HEMODIAL_STATUS` Notes. In a
+  chronic-dialysis cohort where every subject is on either HD or PD, `RRT_HEMODIAL_STATUS`
+  and `PERIT_DIAL` are perfectly anti-correlated (`PERIT_DIAL = 1 - RRT_HEMODIAL_STATUS`);
+  the choice of which to use as the covariate is dictated by which modality the source
+  paper treats as the reference category. Takama 2007 took HD as the reference and
+  reports a +17% effect on V1 for PD, so `PERIT_DIAL` is the natural canonical for
+  that paper (V1 increases when `PERIT_DIAL = 1`). Anticipated in the `RRT_HEMODIAL_STATUS`
+  register-entry notes ("would warrant its own canonical (`RRT_PERIT_DIAL_STATUS`,
+  `RRT_CRRT_STATUS`) if a future paper retains them as covariates") and ratified canonically
+  on 2026-06-12 alongside the Takama 2007 darbepoetin alfa extraction. Future audit
+  may rename this to `RRT_PERIT_DIAL_STATUS` for consistency with the RRT_<modality>_<kind>
+  family; left unchanged for now to avoid disturbing the Takama 2007 ingestion before
+  broader peritoneal-dialysis coverage in the registry.
+gloss: canonical for peritoneal-dialysis treatment-status indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

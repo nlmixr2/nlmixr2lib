@@ -1,0 +1,29 @@
+names:
+- PLATINUM_RESISTANT
+type: binary
+scope: general
+units: (binary)
+description: 1 = platinum-resistant relapse (disease progression < 6 months after
+  the last platinum dose); 0 = platinum-sensitive relapse (progression >= 6 months
+  after the last platinum dose in any prior line). Time-fixed per subject, assessed
+  at study entry.
+reference_category: 0 (platinum-sensitive relapse), when the effect is coded as a
+  resistant-vs-sensitive offset. A model that estimates a separate typical value in
+  each stratum selects between them with this column and has no reference category.
+source_aliases:
+- alias: PRR
+  note: '`PRR` / `PSR`, `Cohort` (Carrot 2025 BOLD: ''Cohort = PRR'' / ''Cohort =
+    PSR'' in Supplementary Material S1) -- used in `Carrot_2025_ovarianCancer_ca125.R`
+    and `Carrot_2025_ovarianCancer_ca125_tgi.R`.'
+  from: bullet
+example_models:
+- Carrot_2025_ovarianCancer_ca125.R
+- Carrot_2025_ovarianCancer_ca125_tgi.R
+notes: The standard GCIG platinum-sensitivity classification of recurrent ovarian
+  cancer, with the 6-month platinum-free-interval cutoff. Distinct from `PRIOR_PLATIN`
+  (any prior platinum exposure) and `CONMED_PLATIN` (concomitant platinum), which
+  encode exposure rather than the progression-interval classification. A study that
+  uses a finer split (platinum-refractory, partially platinum-sensitive 6-12 months)
+  needs its own indicators rather than overloading this binary column.
+gloss: canonical for platinum-resistant vs platinum-sensitive relapse status
+section: Concomitant / prior medication

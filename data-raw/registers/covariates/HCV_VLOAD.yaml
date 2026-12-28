@@ -1,0 +1,33 @@
+names:
+- HCV_VLOAD
+type: continuous
+scope: general
+units: IU/mL
+description: 'Baseline (pre-treatment) hepatitis C virus RNA concentration in serum
+  or plasma, measured by a quantitative nucleic-acid assay. Carried as the CONTINUOUS
+  concentration even when a model consumes it only in dichotomized form, so that one
+  column can serve several thresholds and so that the threshold stays visible in `model()`
+  rather than being baked into the dataset. Units: the WHO-standardized reporting
+  unit for HCV RNA since the 1997 first WHO international standard, NIBSC code 96/790.
+  Papers reporting copies/mL use an assay-specific conversion of roughly 1 IU ~ 2.7
+  copies for the older bDNA and RT-PCR assays; document the assay and any conversion
+  per model in `covariateData[[HCV_VLOAD]]$units` and `$notes`.'
+example_models:
+- Riggs_2012_albinterferon.R
+- Riggs_2012_albinterferon_svr_gt1.R
+- Riggs_2012_albinterferon_svr_gt23.R
+notes: 'Reference: supplied as a subject-level baseline concentration. Threshold values
+  observed: 800,000 IU/mL (Riggs 2012 popPK, the conventional "high viral load" cut-point
+  in chronic-HCV interferon trials) and 400,000 IU/mL (Riggs 2012 SVR exposure-response,
+  the lower cut-point of a three-level categorization). Distinct from `HCV_POS`, which
+  is a binary HCV-coinfection indicator used when HCV status is a comorbidity of the
+  modelled population rather than the treated disease. Populate with the continuous
+  concentration and binarize inside `model()` (`hcvHigh <- (HCV_VLOAD >= 800000)`),
+  the same pattern the `ALP` entry prescribes for above-ULN indicators; a pre-binarized
+  dataset column silently loses the threshold. For subjects below the assay limit
+  of quantitation, record the LOQ value and document the convention per model, as
+  `SARS_VLOAD` and `HEV_VLOAD` require. Note that the reporting SCALE differs across
+  the `<VIRUS>_VLOAD` family -- `SARS_VLOAD` is log10 copies/mL while `HEV_VLOAD`
+  and `HCV_VLOAD` are linear IU/mL -- so never carry a log10 value in this column.'
+gloss: canonical for hepatitis C virus baseline viral load
+section: Infectious disease

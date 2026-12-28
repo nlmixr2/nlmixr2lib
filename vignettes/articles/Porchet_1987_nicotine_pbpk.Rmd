@@ -62,8 +62,8 @@ str(readModelDb("Porchet_1987_nicotine_human_pbpk")()$population)
 | Three-compartment mammillary structure, elimination from arterial blood | n/a | n/a | Figure 1; Methods, Pharmacokinetic analysis |
 | Apparent volume = physical volume x partition coefficient; `k_ij` = blood flow / apparent volume of `i`; `k10` = CL / V1 | n/a | n/a | Methods, Pharmacokinetic analysis |
 | `lcl` (total clearance) | 55 ml/min (fitted) | 1,300 ml/min (dose / venous AUC) | Table II; Methods |
-| `lkp_brain` (PCbrain) | 0.779 (fitted) | 0.779 (fixed, from rabbit) | Table II; Methods |
-| `lkp_other` (PCperiph) | 0.729 (fitted) | 1.44 (fitted) | Table II |
+| `lpc_brain` (PCbrain) | 0.779 (fitted) | 0.779 (fixed, from rabbit) | Table II; Methods |
+| `lpc_other` (PCperiph) | 0.729 (fitted) | 1.44 (fitted) | Table II |
 | `lvc` (total blood volume) | 225 ml | 5,600 ml | Table I |
 | `lv_other` (peripheral tissue volume) | 3,587 ml | 68,600 ml | Table I |
 | `lv_brain` (brain volume) | 13 ml | 1,400 ml | Table I |
@@ -83,8 +83,8 @@ parameterisation end to end.
 ```{r table2}
 micro <- function(name) {
   p <- exp(rxode2::rxode(readModelDb(name))$theta)
-  vapp_other <- p[["lv_other"]] * p[["lkp_other"]]
-  vapp_brain <- p[["lv_brain"]] * p[["lkp_brain"]]
+  vapp_other <- p[["lv_other"]] * p[["lpc_other"]]
+  vapp_brain <- p[["lv_brain"]] * p[["lpc_brain"]]
   c(
     k12 = p[["lq_other"]] / p[["lvc"]],
     k21 = p[["lq_other"]] / vapp_other,

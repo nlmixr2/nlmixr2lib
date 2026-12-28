@@ -1,0 +1,25 @@
+names:
+- TRT_PDFVIII_VWF
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the infusion is a plasma-derived
+  factor VIII / von Willebrand factor concentrate (pdFVIII:VWF), 0 = it is not. These
+  concentrates are given in congenital thrombotic thrombocytopenic purpura (cTTP)
+  and in von Willebrand disease as a source of VWF and, incidentally, of the ADAMTS13
+  that co-purifies with it; the ADAMTS13 content is far lower per administered unit
+  than in either plasma or a recombinant product.'
+reference_category: 0. Reference differs by model and must be documented per model
+  -- in `Patel_2025_radamts13.R` the reference is rADAMTS13 and this indicator is
+  mutually exclusive with `TRT_PBT`.
+example_models:
+- Patel_2025_radamts13.R
+- Leebeek_2024_vonicogAlfa.R
+- Leebeek_2024_vonicogAlfa_bleed.R
+notes: 'Specific scope. Per-dose-record, for the same crossover reason given under
+  `TRT_PBT`; mutually exclusive with it. Orthogonal to `VWF` (a measured plasma von
+  Willebrand factor concentration used as a covariate on FVIII clearance) and to `FVIIIRECENT`
+  (a measured FVIII:C activity) -- this canonical identifies which *product was administered*,
+  not a measured analyte concentration. Founding example: Patel 2025.'
+gloss: canonical for plasma-derived FVIII/VWF concentrate treatment-arm indicator
+section: Formulation / assay / study

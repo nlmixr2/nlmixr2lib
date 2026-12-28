@@ -1,0 +1,34 @@
+names:
+- SPECIES_PIG
+type: binary
+scope: general
+scope_qualifier: the pig and minipig are recurring non-rodent translational species
+  for oral absorption and dermal work, and the pig is also a major food animal in
+  residue-depletion pharmacokinetics.
+units: (binary)
+description: 1 = the subject is a domestic pig (*Sus scrofa domesticus*), including
+  minipigs; 0 = the subject belongs to another species in the same model. Time-fixed
+  per subject. A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT`
+  for the family conventions.
+reference_category: 0 (not a pig; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "pig" / "swine" / "minipig") -- decomposed
+    into a binary indicator. Used in `Cheng_2026_levamisole_2cm.R` / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+- Jeong_2021_metformin_mpbpk.R
+notes: Like `SPECIES_CHICKEN`, this indicator selects both a species-specific clearance
+  and a species-specific distribution parameter in the founding example, because pigs
+  showed a tissue-to-plasma partition coefficient roughly four times the pooled cross-species
+  value despite unremarkable plasma protein binding. Minipigs are recorded under this
+  indicator rather than a separate canonical; Cheng 2026 notes that minipig distribution
+  behaviour is not well characterised, so a future model that needs to separate minipig
+  from domestic pig should register `SPECIES_MINIPIG` and document why the split is
+  load-bearing.
+gloss: canonical for domestic pig species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

@@ -1,0 +1,37 @@
+names: FPG
+type: continuous
+scope: general
+units: mmol/L
+description: 'Fasting plasma glucose concentration at baseline (or time-varying baseline-style
+  observation; document per-model). Distinct from `GLU` (time-varying plasma glucose
+  regressor input for mechanistic glucose-kinetics models). Units: or mg/dL -- 1 mmol/L
+  glucose is approximately 18.02 mg/dL. Document per-model via `covariateData[[FPG]]$units`.'
+source_aliases:
+- alias: FPG
+  note: '`FPG` (mg/dL) -- Saito 2019; used in `Saito_2019_ipragliflozin_uge.R` as
+    the power term `(FPG / 100)^1.37` on the urinary-glucose-excretion Emax and in
+    the threshold `FPG x CRCL <= 18000` (mg/dL x mL/min) above which Emax is constant.'
+  from: bullet
+- alias: BSCORE_GLU0
+  note: '`BSCORE_GLU0` -- used in `Morales_2023_type1Diabetes.R` (Monolix dataset
+    column; 0-min OGTT glucose at the derived baseline, mg/dL).'
+  from: bullet
+example_models:
+- Retlich_2015_linagliptin.R
+- Morales_2023_type1Diabetes.R
+- Eser_2021_infliximab.R
+- Liu_2026_empagliflozin_glucose.R
+- Liu_2026_dorzagliatinEmpagliflozin_glucose.R
+- Liu_2026_dorzagliatin_glucose.R
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+- Aziz_2025_T2DM_egfr.R
+- Ye_2021_koumine_rat.R
+notes: 'Reference: used with linear-deviation form `1 + theta * (FPG - ref)`. Reference
+  values observed: 8.90 mmol/L (Retlich 2015 popPK/PD linagliptin median fasting glucose
+  at baseline). Glycemic-control covariate (baseline FPG); routinely reported alongside
+  HbA1c in T2DM populations. Distinct from `GLU` which is a time-varying within-subject
+  glucose regressor for mechanistic glucose-kinetics models (Bizzotto 2016).'
+gloss: canonical for baseline fasting plasma glucose
+section: Drug exposure metrics

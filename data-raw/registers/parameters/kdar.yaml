@@ -1,0 +1,23 @@
+names:
+- kdar
+type: paper-named-param
+role: First-order rate constant (1 / time) of the empirical ADC drug-to-antibody ratio
+  `dar <- mdar * exp(-kdar * tad())`, which resets to the drug-product value `mdar`
+  at every dose and declines with the time after the most recent dose. The ratio scales
+  the payload released per unit of ADC eliminated, so the payload input is `kel *
+  central * dar`. Log-transform prefix `lkdar`; IIV partner `etalkdar`.
+source_aliases:
+- alias: beta
+  note: '`beta` -- Gibiansky 2022 Table 2 theta12, in the floored form `dar <- 1 +
+    dar0 * exp(-kdar * tad)`; `Gibiansky_2022_tisotumab.R`, renamed from `lbeta` (the
+    terminal-phase hybrid rate constant) 2026-12-01.'
+  from: bullet
+example_models: Rathi_2021_belantamab.R
+notes: Not `kdec`. In the same Rathi 2021 model `kdec` (0.059 /day) is the loss of
+  ADC to naked antibody, a flux out of a circulating pool, whereas `kdar` is the decay
+  constant of a multiplier on the payload input that resets at each dose and does
+  not move mass between states. Use `kdec` when the model tracks per-molecule deconjugation
+  as a transfer between states, and `kdar` when the model collapses the DAR distribution
+  into one empirical, dose-reset ratio.
+gloss: canonical decline rate of an empirical time-varying drug-to-antibody ratio
+section: Paper-named mechanistic parameters

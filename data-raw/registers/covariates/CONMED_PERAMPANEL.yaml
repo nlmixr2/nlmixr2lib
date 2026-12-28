@@ -1,0 +1,14 @@
+names:
+- CONMED_PERAMPANEL
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking perampanel (any dose) at the PK observation, 0
+  = placebo or before the first perampanel dose. Time-varying across a titration design.
+reference_category: 0 (no perampanel).
+example_models: Majid_2016_oxcarbazepine.R
+notes: Member of the auto-approved `CONMED_<INN>` family. Use [[DOSE_PERAMPANEL_MGD]]
+  instead when the effect scales with the perampanel dose, and [[CP_PERAMPANEL_NGML]]
+  when it scales with the perampanel concentration.
+gloss: canonical for concomitant perampanel coadministration indicator
+section: Concomitant / prior medication

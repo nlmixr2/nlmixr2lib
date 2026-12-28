@@ -1,0 +1,27 @@
+names:
+- STUDY_EXP23
+type: binary
+scope: specific
+units: (binary)
+description: '1 = animal from efficacy experiment two or three of the Daryani 2016
+  orthotopic ependymoma mouse 5-fluorouracil studies (experiment two: 3- or 5-day
+  subcutaneous infusions every 3 weeks; experiment three: weekly intravenous bolus
+  at two dose levels); 0 = efficacy experiment one (weekly 75 mg/kg intravenous bolus)
+  and the PK-only animals. Per-animal (study-fixed) binary indicator.'
+reference_category: 0 (experiment one).
+source_aliases:
+- alias: EXPER
+  note: '`EXPER` -- Daryani 2016 Supplementary Material 9 PK-PD control stream `$INPUT`
+    column (values 1, 2, 3), decoded as `IF(EXPER.GT.1) E23 = 1`.'
+  from: bullet
+- alias: E23
+  note: '`E23` -- the derived indicator in the same control stream.'
+  from: bullet
+example_models:
+- Daryani_2016_fluorouracil_mouse.R
+- Daryani_2016_fluorouracil_scaled_adult.R
+notes: Member of the `STUDY_<id>` auto-approve family. The growth rate differs between
+  experiments because the control animals of experiment one grew more slowly than
+  those of experiments two and three; it is a cohort effect, not a treatment effect.
+gloss: canonical for the Daryani 2016 mouse efficacy experiment two-or-three indicator
+section: In-vitro signaling-network perturbation inputs

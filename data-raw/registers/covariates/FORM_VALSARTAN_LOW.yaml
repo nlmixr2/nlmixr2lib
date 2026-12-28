@@ -1,0 +1,18 @@
+names:
+- FORM_VALSARTAN_LOW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = generic candidate 'VALS_BE/HCTZ_Low' 320/25 mg tablet (37 mg sorbitol),
+  0 = otherwise
+reference_category: 0 (Co-Diovan Forte reference tablet when both FORM_VALSARTAN_*
+  indicators are 0) 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW =
+  FORM_VALSARTAN_SUPRA = 0`).
+example_models:
+- GonzalezAlvarez_2024_valsartan.R
+- GonzalezAlvarez_2024_valsartan_gis.R
+notes: Selects the VALS_BE/HCTZ_Low column of Table 7 (Peff, gastric emptying half-life,
+  tcut, kpre_s, Zs, Zd, Zj). Member of the `FORM_<drug>_<formulation>` family, with
+  sibling `FORM_VALSARTAN_SUPRA`;
+gloss: canonical for 1 = generic candidate 'VALS_BE/HCTZ_Low' 320/25 mg tablet
+section: Formulation / assay / study
