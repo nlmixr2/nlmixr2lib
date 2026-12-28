@@ -3432,6 +3432,14 @@ navbar:
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Ciprofloxacin pbpk (Sadiq 2017)"
         href: articles/Sadiq_2017_ciprofloxacin.html
+      - text: "Ciprofloxacin phage li qsp (RodriguezGonzalez 2020)"
+        href: articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.html
+      - text: "Ciprofloxacin phage partial qsp (RodriguezGonzalez 2020)"
+        href: articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.html
+      - text: "Ciprofloxacin phage ps qsp (RodriguezGonzalez 2020)"
+        href: articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.html
+      - text: "Ciprofloxacin phage qsp (RodriguezGonzalez 2020)"
+        href: articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.html
       - text: "Ciprofloxacin piglet (Nguyen 2014)"
         href: articles/Nguyen_2014_ciprofloxacin_piglet.html
       - text: "Ciprofloxacin plasma dog (Mag 2026)"
@@ -20857,6 +20865,7 @@ articles:
   - articles/Rodrigues_2017_oxcarbazepine
   - articles/RodriguezFernandez_2024_secukinumab
   - articles/RodriguezFernandez_2024_warfarin
+  - articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp
   - articles/Roelofsen_2023_cefotaxime
   - articles/Roepcke_2018_tak_079
   - articles/Roepcke_2023_rezafungin

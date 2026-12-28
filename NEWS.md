@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gupta 2019 mepolizumab ([doi:10.1002/ppul.24508](https://doi.org/10.1002/ppul.24508)) -- children aged 6 to 11 years with severe eosinophilic asthma (Study 200363 Part A, with Vc, full-precision Table 2.4 estimates, and fixed adult 13-study meta-analysis distribution parameters sourced from EMA/CHMP/547698/2018 and EMA/CHMP/672504/2015 rev. 1).
+- Add Rodriguez-Gonzalez 2020 ciprofloxacin + bacteriophage QSP combination therapy models ([doi:10.1128/mSystems.00756-19](https://doi.org/10.1128/mSystems.00756-19)) -- murine Pseudomonas aeruginosa pneumonia model.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
