@@ -1548,6 +1548,8 @@ navbar:
         href: articles/Retout_2026_baloxavir.html
       - text: "Bamlanivimab etesevimab (Chigutsa 2021)"
         href: articles/Chigutsa_2021_bamlanivimab_etesevimab.html
+      - text: "Bamlanivimab etesevimab (Ernest 2022)"
+        href: articles/Ernest_2022_bamlanivimab_etesevimab.html
       - text: "Bamlanivimab innate qsp (Phan 2024)"
         href: articles/Phan_2024_bamlanivimab_resistance.html
       - text: "Bamlanivimab proliferation qsp (Phan 2024)"
@@ -18968,6 +18970,7 @@ articles:
   - articles/Engbers_2020_ibuprofen
   - articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse
   - articles/Erameh_2026_lassa_fever
+  - articles/Ernest_2022_bamlanivimab_etesevimab
   - articles/Ernest_2023_tuberculosis_eba
   - articles/Ernest_2026_tuberculosis_lesion_penetration
   - articles/Eser_2021_infliximab

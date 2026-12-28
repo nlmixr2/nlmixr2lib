@@ -2,7 +2,7 @@
 
 # development version
 
-- Add James 2022 dexmedetomidine ([doi:10.1111/bcp.15194](https://doi.org/10.1111/bcp.15194)) -- children aged 0-22 years after congenital heart surgery.
+- Add Ernest 2022 bamlanivimab and etesevimab COVID-19 symptom resolution ([doi:10.1002/psp4.12784](https://doi.org/10.1002/psp4.12784)) -- outpatients with mild-to-moderate COVID-19 (BLAZE-1 phase II; registers `<symptom>_severity` ordinal symptom-severity observations and `prob_<symptom>_severity*` outputs).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

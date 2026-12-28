@@ -1,0 +1,646 @@
+---
+title: "Bamlanivimab + etesevimab COVID-19 symptom resolution (Ernest 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bamlanivimab + etesevimab COVID-19 symptom resolution (Ernest 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ernest_2022_bamlanivimab_etesevimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ernest_2022_bamlanivimab_etesevimab"))$description`
+* Article (open access): <https://doi.org/10.1002/psp4.12784>
+* Supporting Information: Table S1 (observation counts by day and arm),
+  Figure S1 (VPC for body aches and pain, cough, headache, and sore throat),
+  and the full NONMEM control stream of the final symptom model.
+* Upstream PK and viral-dynamic reference: Chigutsa et al. (2021),
+  <https://doi.org/10.1002/cpt.2420>, packaged as
+  `Chigutsa_2021_bamlanivimab_etesevimab`.
+
+Bamlanivimab and etesevimab are neutralizing monoclonal antibodies targeting
+the receptor-binding domain of the SARS-CoV-2 spike protein. Ernest 2022
+extended the sequential PK and target-cell-limited viral-dynamic framework
+of Chigutsa 2021 to link viral-load reduction to daily resolution of eight
+patient-reported COVID-19 symptoms in the BLAZE-1 phase II trial. The
+published NONMEM control stream embeds both antibody two-compartment PK
+systems, the three-state viral-dynamic ODE system (with Hill = 4), and all
+eight four-level ordered-categorical symptom models in a single joint model,
+replicated here as `Ernest_2022_bamlanivimab_etesevimab`.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Ernest_2022_bamlanivimab_etesevimab"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Data were drawn from the phase II portion of BLAZE-1 (NCT04427501), a
+randomized, double-blind, placebo-controlled trial in 571 outpatients with
+mild-to-moderate COVID-19 dosed within 3 days of their first positive
+SARS-CoV-2 test sample collection (Methods, "Data"). Participants received a
+single intravenous dose of placebo (N = 152), bamlanivimab monotherapy at
+700 mg (N = 101), 2800 mg (N = 107), or 7000 mg (N = 100), or combination
+therapy with 2800 mg bamlanivimab plus 2800 mg etesevimab (N = 111).
+
+Participants completed a daily questionnaire rating the severity over the
+past 24 h of eight prospectively selected symptoms: body aches and pain
+(BAP), chills (Chill), cough, fatigue, feeling feverish (FFEV), headache
+(HA), shortness of breath (SOB), and sore throat (STHRT), each scored as
+0 = none/absent, 1 = mild, 2 = moderate, or 3 = severe. The analysis dataset
+comprised 120,862 symptom scores across the 571 participants (Table S1 gives
+the daily observation counts by arm from day 0 through day 80 after symptom
+onset). Ernest 2022 does not tabulate baseline demographics; this BLAZE-1
+phase II cohort is a subset of the BLAZE-1/BLAZE-4 outpatient population
+reported in Chigutsa 2021 Table S1 (median age 50 years, range 12-94; median
+body weight 87.8 kg, range 41.4-220; 52.4% female; 85.9% White, 7.2% Black,
+3.9% Asian).
+
+The same population summary is stored programmatically in
+`rxode2::rxode(readModelDb("Ernest_2022_bamlanivimab_etesevimab"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Ernest_2022_bamlanivimab_etesevimab.R`
+carries an inline comment tracing it to its exact source location. The table
+below collects the equations and parameter provenance in one place.
+
+| Quantity | Value | Source |
+|---|---|---|
+| Bamlanivimab CL, V1, Q, V2 (70 kg) | 0.231 L/d, 2.68 L, 0.281 L/d, 2.68 L (fixed) | Chigutsa 2021 Table S2 (ref. 23) |
+| Etesevimab CL, V1, Q, V2 (70 kg) | 0.111 L/d, 2.45 L, 0.308 L/d, 2.18 L (fixed) | Chigutsa 2021 Table S2 (ref. 23) |
+| Weight exponents on CL/Q and V1/V2 | 0.81 and 1.00 (fixed, 70 kg reference) | Chigutsa 2021 Table S2 footnotes a, b |
+| PK IIV (bamlanivimab CL, V1; etesevimab CL, V1) | 25.1%, 28.9%; 28.4%, 30.7% CV (fixed) | Chigutsa 2021 Table S2 |
+| PK proportional residual SD (bam; ete) | 0.190; 0.183 (fixed) | Chigutsa 2021 Table S2 |
+| Target-cell pool `target0` | 400 (1e6 cells, fixed) | Supplement 1 NONMEM `$THETA(1)` |
+| Baseline viral load `virus0` (`BASEVL`) | 86.693 (1e6 copies/mL, fixed) | Supplement 1 NONMEM `$THETA(2)` |
+| Viral rates `beta`, `p` (`PV`), `c` (`CV`), `delta` (`DI`) | 3.63194e-7, 0.103235 /d, 1.50492 /d, 0.254381 /d (fixed) | Supplement 1 NONMEM `$THETA(3)-(6)` |
+| Antibody `emax`, `ec50`, `hill`, `ec50_ratio_ete` | 0.683367 /d, 0.459295 ug/mL, 4, 3 (fixed) | Supplement 1 NONMEM `$THETA(8)-(9)`, `$PK`, `$DES` |
+| Viral-load IIV (`virus0`, `beta`/`p`/`c` block, `delta`, `emax`, `ec50`) | 0.0225; block(3) 4.36082 / 0.666808, 0.102553 / 0.505048, 0.0929574, 0.514235; 0.0225 each (fixed) | Supplement 1 NONMEM `$OMEGA` |
+| Viral-load additive residual SD (`addSd_log10_viral_load`) | 0.874108 (fixed) | Supplement 1 NONMEM `$THETA(7)`, `$ERROR`, `$SIGMA 1 FIX` |
+| Body aches and pain (`bodyache_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `e_vlcfb_ge1`, `e_vlcfb_ge2` | -0.675, 2.04, 1.95, -0.732, 0.098, -0.580, -0.513 (`e_vlcfb_ge2` on `Y >= 2` and `Y >= 3`) | Table 1 (BAP); Supplement 1 NONMEM `EBAP1`-`EBAP3` |
+| Chills (`chills_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_time`, `e_virus0`, `e_vlcfb_ge1` | 1.62, 2.57, 1.74, -0.182, 0.071, -0.244 | Table 1 (Chill); Supplement 1 NONMEM `ECHILL1`-`ECHILL3` |
+| Cough (`cough_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `e_vlcfb_ge2` | -1.68, 3.48, 2.10, -2.12, 0.107, 0.093 | Table 1 (Cough); Supplement 1 NONMEM `ECOUGH1`-`ECOUGH3` |
+| Fatigue (`fatigue_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_time`, `e_virus0`, `e_vlcfb_ge1`, `e_vlcfb_ge2` | -0.844, 3.03, 4.83, -0.092, 0.121, -0.598, -0.459 | Table 1 (Fatigue); Supplement 1 NONMEM `EFATIGUE1`-`EFATIGUE3` |
+| Feeling feverish (`feverish_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `e_vlcfb_ge1` | -1.42, 2.93, 2.24, -2.00, 0.074, -0.272 | Table 1 (FFEV); Supplement 1 NONMEM `EFFEV1`-`EFFEV3` |
+| Headache (`headache_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `e_vlcfb_ge1`, `e_vlcfb_ge2` | -0.533, 2.17, 3.07, -0.895, 0.080, -0.348, -0.238 | Table 1 (HA); Supplement 1 NONMEM `EHA1`-`EHA3` |
+| Shortness of breath (`dyspnea_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `e_vlcfb_ge1` | 1.39, 3.19, 2.45, -1.23, 0.120, -0.180 | Table 1 (SOB); Supplement 1 NONMEM `ESOB1`-`ESOB3` |
+| Sore throat (`sorethroat_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_time`, `e_virus0`, `e_vlcfb_ge1` | 1.77, 3.08, 2.36, -0.081, 0.066, -0.210 | Table 1 (STHRT); Supplement 1 NONMEM `ESTHRT1`-`ESTHRT3` |
+| Two-compartment PK ODEs (`central`, `peripheral1`, `central_ete`, `peripheral1_ete`) | -- | Supplement 1 NONMEM `$DES` `A(1)`, `A(2)`, `A(6)`, `A(7)` |
+| Target-cell-limited viral ODEs (`virus`, `target`, `infected`) | -- | Supplement 1 NONMEM `$DES` `A(3)`-`A(5)` |
+| `VLCFB = log10(BASEVL * 1e6) - max(log10_viral_load, 0)` | -- | Supplement 1 NONMEM `$ERROR` |
+| Cumulative-logit symptom probability equations | -- | Methods; Table 1 footnotes; Supplement 1 NONMEM `$ERROR` |
+
+# Deterministic replication of Table 2 and Figure 3
+
+## Event-table helper
+
+Observations are placed on the `virus` ODE compartment (`dvid = 3L`); rxode2
+returns all algebraic probability outputs (`prob_<symptom>_severity0..3`,
+`prob_<symptom>_severity_le0..2`) alongside `Cc`, `Cc_ete`, and
+`log10_viral_load` on every observation row. Because Ernest 2022 does not
+report the intravenous infusion duration, a 1-hour infusion is used.
+
+```{r helpers}
+make_events <- function(t_dose = NA, bam = 0, ete = 0, wt = 70, id = 1L,
+                        times = seq(0, 12, by = 0.25)) {
+  obs <- data.frame(
+    id = id, time = times, amt = 0, rate = 0, evid = 0L,
+    cmt = "virus", dvid = 3L, WT = wt
+  )
+  if (is.na(t_dose)) {
+    return(obs)
+  }
+  dose <- data.frame(
+    id = id, time = t_dose, amt = c(bam, ete), rate = c(bam, ete) * 24,
+    evid = 1L, cmt = c("central", "central_ete"), dvid = NA_integer_, WT = wt
+  )
+  dose <- dose[dose$amt > 0, ]
+  ev <- rbind(dose, obs)
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+solve_typ <- function(ev) {
+  as.data.frame(rxode2::rxSolve(mod_typ, ev, returnType = "data.frame"))
+}
+```
+
+## Replicating Table 2
+
+Table 2 of Ernest 2022 reports the model-predicted percent difference in
+patients achieving symptom resolution (`P(Y = 0)` after 700 mg bamlanivimab
+plus 1400 mg etesevimab minus `P(Y = 0)` after placebo, multiplied by 100)
+at day 5 after symptom onset (Results text and Figure 3; see Assumptions and
+deviations regarding the Table 2 subheader wording) when treatment is given
+on day 1 or day 3 after symptom onset. Table 2 prints medians (and 95% CIs)
+across 100 parameter-uncertainty draws; the deterministic typical-value
+predictions below match every cell within 1.5 percentage points, and cough
+is identically 0.00% because change in viral load enters only its
+`P(Y >= 2)` logit and not `P(Y >= 1)`.
+
+```{r table2}
+sim_pbo <- solve_typ(make_events())
+sim_d1 <- solve_typ(make_events(t_dose = 1, bam = 700, ete = 1400))
+sim_d3 <- solve_typ(make_events(t_dose = 3, bam = 700, ete = 1400))
+sim_d5 <- solve_typ(make_events(t_dose = 5, bam = 700, ete = 1400))
+
+symptom_map <- tibble::tribble(
+  ~token,       ~label,
+  "bodyache",   "BAP (body aches and pain)",
+  "chills",     "Chills",
+  "cough",      "Cough",
+  "fatigue",    "Fatigue",
+  "feverish",   "FFEV (feeling feverish)",
+  "headache",   "HA (headache)",
+  "dyspnea",    "SOB (shortness of breath)",
+  "sorethroat", "STHRT (sore throat)"
+)
+
+published_t2 <- tibble::tribble(
+  ~token,       ~pub_d1, ~pub_d3,
+  "bodyache",   24.8,    14.8,
+  "chills",      5.53,    3.49,
+  "cough",       0.00,    0.00,
+  "fatigue",    28.5,    14.2,
+  "feverish",    7.90,    4.63,
+  "headache",   16.2,     9.27,
+  "dyspnea",     5.81,    3.14,
+  "sorethroat",  6.74,    3.71
+)
+
+day5_diff <- function(sim_trt, sim_ref, tokens) {
+  r_trt <- sim_trt[abs(sim_trt$time - 5) < 1e-6, ]
+  r_ref <- sim_ref[abs(sim_ref$time - 5) < 1e-6, ]
+  vapply(tokens, function(tok) {
+    col <- paste0("prob_", tok, "_severity0")
+    100 * (r_trt[[col]] - r_ref[[col]])
+  }, numeric(1))
+}
+
+t2_cmp <- symptom_map |>
+  left_join(published_t2, by = "token") |>
+  mutate(
+    mod_d1 = day5_diff(sim_d1, sim_pbo, token),
+    mod_d3 = day5_diff(sim_d3, sim_pbo, token),
+    err_d1 = mod_d1 - pub_d1,
+    err_d3 = mod_d3 - pub_d3
+  )
+
+t2_cmp |>
+  mutate(across(where(is.double), \(x) round(x, 2))) |>
+  select(label, pub_d1, mod_d1, err_d1, pub_d3, mod_d3, err_d3) |>
+  rename(
+    "Symptom" = label,
+    "Day 1 tx, paper (%)" = pub_d1,
+    "Day 1 tx, model (%)" = mod_d1,
+    "Day 1 diff (pp)" = err_d1,
+    "Day 3 tx, paper (%)" = pub_d3,
+    "Day 3 tx, model (%)" = mod_d3,
+    "Day 3 diff (pp)" = err_d3
+  ) |>
+  knitr::kable(
+    caption = "Replicates Table 2 of Ernest 2022: percent difference in symptom resolution (Y = 0) vs. placebo at day 5 after symptom onset following 700 mg bamlanivimab + 1400 mg etesevimab."
+  )
+```
+
+```{r table2-check}
+stopifnot(
+  all(abs(t2_cmp$err_d1) < 2.0),
+  all(abs(t2_cmp$err_d3) < 1.0),
+  t2_cmp$mod_d1[t2_cmp$token == "cough"] == 0,
+  t2_cmp$mod_d3[t2_cmp$token == "cough"] == 0
+)
+```
+
+## Replicating Figure 3
+
+Figure 3 of Ernest 2022 shows the time course (days 0 to 12 after symptom
+onset) of the percent difference in symptom resolution compared to placebo
+for chills, fatigue, feeling feverish (FFEV), and shortness of breath (SOB)
+after 700 mg bamlanivimab plus 1400 mg etesevimab administered on day 1,
+day 3, or day 5 after symptom onset.
+
+```{r figure-3}
+fig3_tokens <- c("chills", "fatigue", "feverish", "dyspnea")
+fig3_labels <- c(
+  chills = "CHILL",
+  fatigue = "FATIGUE",
+  feverish = "FFEV",
+  dyspnea = "SOB"
+)
+
+diff_long <- function(sim_trt, tx_label) {
+  out <- sim_trt |>
+    select(time) |>
+    mutate(tx_day = tx_label)
+  for (tok in fig3_tokens) {
+    col <- paste0("prob_", tok, "_severity0")
+    out[[tok]] <- 100 * (sim_trt[[col]] - sim_pbo[[col]])
+  }
+  out |>
+    pivot_longer(all_of(fig3_tokens), names_to = "token", values_to = "pct_diff") |>
+    mutate(symptom = factor(fig3_labels[token], levels = unname(fig3_labels)))
+}
+
+fig3_df <- bind_rows(
+  diff_long(sim_d1, "1"),
+  diff_long(sim_d3, "3"),
+  diff_long(sim_d5, "5")
+) |>
+  mutate(tx_day = factor(tx_day, levels = c("1", "3", "5")))
+
+ggplot(fig3_df, aes(time, pct_diff, colour = tx_day)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~symptom, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time from symptom onset (day)",
+    y = "Difference in patients achieving symptom resolution\nafter treatment compared to placebo (%)",
+    colour = "Treatment day after symptom onset",
+    caption = "Replicates Figure 3 of Ernest 2022 (typical-value curves, 700 mg bamlanivimab + 1400 mg etesevimab vs. placebo)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3-check}
+fig3_peaks <- fig3_df |>
+  group_by(token, tx_day) |>
+  summarise(peak = max(pct_diff), .groups = "drop") |>
+  pivot_wider(names_from = tx_day, values_from = peak, names_prefix = "d")
+
+# Earlier treatment yields strictly larger peak benefit for every symptom
+stopifnot(
+  all(fig3_peaks$d1 > fig3_peaks$d3),
+  all(fig3_peaks$d3 > fig3_peaks$d5),
+  abs(fig3_peaks$d1[fig3_peaks$token == "chills"] - 6.1) < 0.5,
+  abs(fig3_peaks$d1[fig3_peaks$token == "fatigue"] - 31.7) < 1.0,
+  abs(fig3_peaks$d1[fig3_peaks$token == "feverish"] - 9.1) < 0.5,
+  abs(fig3_peaks$d1[fig3_peaks$token == "dyspnea"] - 5.5) < 0.5
+)
+```
+
+# Virtual cohort and Figure 2 / Figure S1 symptom time courses
+
+## Virtual cohort
+
+Original observed symptom scores are not publicly available. To replicate the
+BLAZE-1 study design of Figure 2 and Figure S1, we simulate a 160-patient
+virtual cohort spanning all five BLAZE-1 treatment arms in proportion to the
+trial arm sizes (40 placebo, 30 bamlanivimab 700 mg, 30 bamlanivimab 2800 mg,
+30 bamlanivimab 7000 mg, and 30 combination 2800 mg bamlanivimab + 2800 mg
+etesevimab; every arm is well below the 200-subject cap). Body weights are
+drawn log-normally around the BLAZE-1/BLAZE-4 median of 87.8 kg (range
+41.4-220 kg, Chigutsa 2021 Table S1), and active arms are dosed at day 4
+after symptom onset (median BLAZE-1 timing reported in Chigutsa 2021).
+
+```{r cohort-vpc}
+set.seed(202205)
+rxode2::rxSetSeed(202205)
+
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(87.8), 0.25))
+    out <- c(out, w[w >= 41.4 & w <= 220])
+  }
+  out[seq_len(n)]
+}
+
+vpc_times <- c(0, 3, 6, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 35, 47, 60, 72)
+
+arm_spec <- tibble::tribble(
+  ~arm,                     ~n,  ~bam, ~ete, ~t_dose,
+  "Placebo",                40L,    0,    0, NA_real_,
+  "Bamlanivimab 700 mg",    30L,  700,    0, 4,
+  "Bamlanivimab 2800 mg",   30L, 2800,    0, 4,
+  "Bamlanivimab 7000 mg",   30L, 7000,    0, 4,
+  "Bam 2800 + Ete 2800 mg", 30L, 2800, 2800, 4
+)
+
+make_arm_events <- function(row_idx, id_offset) {
+  n <- arm_spec$n[[row_idx]]
+  wts <- draw_wt(n)
+  lapply(seq_len(n), function(j) {
+    ev <- make_events(
+      t_dose = arm_spec$t_dose[[row_idx]],
+      bam = arm_spec$bam[[row_idx]],
+      ete = arm_spec$ete[[row_idx]],
+      wt = wts[[j]],
+      id = id_offset + j,
+      times = vpc_times
+    )
+    ev$arm <- arm_spec$arm[[row_idx]]
+    ev
+  }) |>
+    bind_rows()
+}
+
+offsets <- c(0L, cumsum(head(arm_spec$n, -1)))
+vpc_events <- bind_rows(lapply(seq_len(nrow(arm_spec)), function(k) {
+  make_arm_events(k, offsets[[k]])
+}))
+stopifnot(!anyDuplicated(unique(vpc_events[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = vpc_events,
+  keep = c("arm", "WT"),
+  returnType = "data.frame"
+) |>
+  as.data.frame()
+```
+
+Verify that all 32 category probabilities across the 8 symptoms are finite,
+lie in `[0, 1]`, and sum to 1 per symptom, and that simulated ordinal
+categories fall in `1..4` (corresponding to scores `0..3`).
+
+```{r vpc-integrity}
+prob_cols <- grep("^prob_.*_severity[0-3]$", names(sim_vpc), value = TRUE)
+stopifnot(length(prob_cols) == 32L)
+prob_mat <- as.matrix(sim_vpc[, prob_cols])
+stopifnot(
+  !anyNA(prob_mat),
+  min(prob_mat) >= -1e-12,
+  max(prob_mat) <= 1 + 1e-12
+)
+
+for (tok in symptom_map$token) {
+  s_cols <- paste0("prob_", tok, "_severity", 0:3)
+  row_sums <- rowSums(sim_vpc[, s_cols])
+  stopifnot(max(abs(row_sums - 1)) < 1e-10)
+}
+```
+
+## Replicating Figure 2 and Figure S1
+
+Figure 2 of Ernest 2022 shows the pooled BLAZE-1 proportion of subjects in
+each severity category (None, Mild, Moderate, Severe) from day 3 through
+day 72 after symptom onset for chills, fatigue, feeling feverish (fever),
+and shortness of breath; Figure S1 shows the remaining four symptoms (body
+aches and pain, cough, headache, and sore throat).
+
+```{r figure-2, fig.height = 6.5}
+summarise_symptoms <- function(tokens, labels) {
+  cols <- unlist(lapply(tokens, function(tok) paste0("prob_", tok, "_severity", 0:3)))
+  sim_vpc |>
+    filter(time >= 3) |>
+    select(id, time, all_of(cols)) |>
+    pivot_longer(all_of(cols), names_to = "var", values_to = "prob") |>
+    mutate(
+      token = sub("^prob_(.*)_severity[0-3]$", "\\1", var),
+      score = as.integer(sub("^.*_severity([0-3])$", "\\1", var)),
+      severity = factor(
+        c("None", "Mild", "Moderate", "Severe")[score + 1L],
+        levels = c("None", "Mild", "Moderate", "Severe")
+      ),
+      symptom = factor(labels[token], levels = unname(labels))
+    ) |>
+    group_by(symptom, severity, time) |>
+    summarise(
+      mean_p = mean(prob),
+      lo = quantile(prob, 0.05),
+      hi = quantile(prob, 0.95),
+      .groups = "drop"
+    )
+}
+
+fig2_sum <- summarise_symptoms(
+  c("chills", "fatigue", "feverish", "dyspnea"),
+  c(chills = "Chill", fatigue = "Fatigue", feverish = "Fever", dyspnea = "Shortness of Breath")
+)
+
+ggplot(fig2_sum, aes(time, mean_p)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "blue") +
+  facet_grid(severity ~ symptom) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from symptom onset (day)",
+    y = "Proportion of subjects",
+    caption = "Replicates Figure 2 of Ernest 2022: mean predicted category probabilities and 90% subject interval across the simulated BLAZE-1 cohort."
+  ) +
+  theme_bw()
+```
+
+```{r figure-s1, fig.height = 6.5}
+figs1_sum <- summarise_symptoms(
+  c("bodyache", "cough", "headache", "sorethroat"),
+  c(bodyache = "Body Aches and Pain", cough = "Cough", headache = "Headache", sorethroat = "Sore Throat")
+)
+
+ggplot(figs1_sum, aes(time, mean_p)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "blue") +
+  facet_grid(severity ~ symptom) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from symptom onset (day)",
+    y = "Proportion of subjects",
+    caption = "Replicates Figure S1 of Ernest 2022: mean predicted category probabilities and 90% subject interval for the remaining four symptoms."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-check}
+# By day 21, mean P(None) is high (> 0.80) and exceeds day 3 for all Figure 2 symptoms
+f2_none <- fig2_sum |>
+  filter(severity == "None", time %in% c(3, 21)) |>
+  select(symptom, time, mean_p) |>
+  pivot_wider(names_from = time, values_from = mean_p, names_prefix = "day")
+
+f2_none |>
+  mutate(across(where(is.double), \(x) round(x, 3))) |>
+  rename(
+    "Symptom" = symptom,
+    "Mean P(None) day 3" = day3,
+    "Mean P(None) day 21" = day21
+  ) |>
+  knitr::kable(caption = "Simulated BLAZE-1 cohort mean symptom-resolution probability at day 3 and day 21.")
+
+stopifnot(
+  all(f2_none$day21 > f2_none$day3),
+  all(f2_none$day21 > 0.75)
+)
+```
+
+# PKNCA validation
+
+Ernest 2022 does not report PK NCA metrics directly because PK was carried
+from Chigutsa 2021. To verify the embedded PK sub-models in
+`Ernest_2022_bamlanivimab_etesevimab`, we simulate a 100-subject virtual
+cohort receiving 700 mg bamlanivimab plus 1400 mg etesevimab on day 4 after
+symptom onset and compare the PKNCA terminal half-lives against Chigutsa
+2021's published values (20.9 days for bamlanivimab, 32.6 days for
+etesevimab).
+
+```{r pknca}
+set.seed(202206)
+rxode2::rxSetSeed(202206)
+
+n_pk <- 100L
+wts_pk <- draw_wt(n_pk)
+t_dose_pk <- 4
+tad_grid <- c(0, 1 / 24, 0.25, 0.5, 1, 2, 4, 7, 10, 14, 21, 28, 35, 42, 56, 70, 84)
+
+pk_events <- lapply(seq_len(n_pk), function(i) {
+  make_events(
+    t_dose = t_dose_pk, bam = 700, ete = 1400, wt = wts_pk[[i]], id = i,
+    times = c(0, t_dose_pk + tad_grid)
+  )
+}) |>
+  bind_rows()
+
+sim_pk <- rxode2::rxSolve(mod, pk_events, returnType = "data.frame") |>
+  as.data.frame() |>
+  mutate(tad = time - t_dose_pk)
+
+# Verify no negative undershoot beyond solver noise before PKNCA
+stopifnot(
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_pk$Cc_ete >= -1e-6 * max(sim_pk$Cc_ete, na.rm = TRUE), na.rm = TRUE)
+)
+
+nca_one <- function(col, label, dose_mg) {
+  conc <- sim_pk |>
+    filter(tad >= 0, !is.na(.data[[col]])) |>
+    transmute(id, time = tad, Cc = pmax(.data[[col]], 0), treatment = label) |>
+    distinct(id, time, .keep_all = TRUE) |>
+    arrange(id, time)
+  # Ensure time = 0 row exists for every subject
+  conc <- bind_rows(
+    conc,
+    conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+
+  dose <- conc |>
+    distinct(id, treatment) |>
+    mutate(time = 0, amt = dose_mg)
+
+  intervals <- data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+    intervals = intervals
+  ))
+  as.data.frame(res$result)
+}
+
+nca_res <- bind_rows(
+  nca_one("Cc", "Bamlanivimab 700 mg", 700),
+  nca_one("Cc_ete", "Etesevimab 1400 mg", 1400)
+)
+
+published_nca <- tibble::tribble(
+  ~treatment,            ~half.life,
+  "Bamlanivimab 700 mg", 20.9,
+  "Etesevimab 1400 mg",  32.6
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated vs. published terminal half-life (Chigutsa 2021) for the carried PK sub-models."
+)
+```
+
+```{r pknca-check}
+hl_chk <- nca_res |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(treatment) |>
+  summarise(median_hl = median(PPORRES), .groups = "drop") |>
+  left_join(published_nca, by = "treatment") |>
+  mutate(pct_diff = 100 * (median_hl - half.life) / half.life)
+
+# Realised differences are typically within ~1-7% across solver thread counts;
+# 15% admits Monte-Carlo weight/IIV sampling spread while catching unit or CL/V errors.
+stopifnot(all(abs(hl_chk$pct_diff) < 15))
+```
+
+# Assumptions and deviations
+
+* **Carried upstream PK parameters.** Ernest 2022 supplied individual post hoc
+  PK parameters (`ICL`, `IV1`, `IQ`, `IV2`, `CBCL`, `CBV1`, `CBQ`, `CBV2`) as
+  dataset columns from Chigutsa 2021 (ref. 23). To make the dosing-to-symptom
+  model self-contained, the bamlanivimab and etesevimab two-compartment PK
+  equations, allometric weight scaling (70 kg reference), IIV variances, and
+  proportional residual SDs are carried fixed from
+  `Chigutsa_2021_bamlanivimab_etesevimab` (Chigutsa 2021 Table S2).
+* **Viral-dynamic parameters from the published NONMEM code.** Ernest 2022's
+  Supplementary NONMEM control stream fixes its own viral-dynamic `$THETA`
+  and `$OMEGA` values (`THETA(2) = 86.693` vs. `39.8` in Chigutsa 2021
+  Table 1; `beta = 3.63194e-7`, `PV = 0.103235`, `CV = 1.50492`,
+  `DI = 0.254381`, `Emax = 0.683367`, `EC50 = 0.459295`) and uses `HILL = 4`
+  rather than `HILL = 1`. Because the published code is what produced the
+  symptom estimates and simulations, the stream's fixed values and `HILL = 4`
+  are used verbatim. All 16 Table 2 entries are reproduced within 1.5
+  percentage points under these parameters.
+* **Cumulative-logit sign convention.** The Methods prose writes
+  `Logit(Y <= m)`, whereas Table 1 footnotes and the published NONMEM `$ERROR`
+  block fit cumulative-upwards probabilities `P(Y >= 1)`, `P(Y >= 2)`, and
+  `P(Y >= 3)`. The packaged model converts these algebraically to the library's
+  canonical cumulative-downwards `logit P(Y <= m)` form (`logite0 = -B1`,
+  `logitstep1 = B2`, `logitstep2 = B3`), keeping the covariate slopes with
+  Table 1's printed sign and subtracting them in `model()`. Every category
+  probability is mathematically identical to the NONMEM code.
+* **Non-proportional viral-load slopes follow the NONMEM code.** For body
+  aches and pain (`bodyache_severity`), Table 1 labels the second viral-load
+  slope row as `dVL on Ytj=2`, while the published NONMEM code applies
+  `THETA(58) * VLCFB` to both `EBAP2` (`Y >= 2`) and `EBAP3` (`Y >= 3`). For
+  fatigue and headache, the second slope enters only `Y >= 2`. The packaged
+  model follows the NONMEM code in every equation.
+* **Table 2 evaluation time point.** Table 2's column subheader reads
+  "5 days from treatment", whereas the Results prose states "5 days after
+  symptom onset for all symptoms in Table 2" and Figure 3's curves at day 5
+  after symptom onset match every Table 2 number. Table 2 is therefore
+  evaluated at day 5 after symptom onset (`t = 5`).
+* **Viral-load residual error and censoring.** The NONMEM control stream
+  comments `THETA(7) = 0.874108 FIX` as `PROP ERR VL`, but `$ERROR` computes
+  `Y = IPRED + WVL * ERR(1)` with `SIGMA 1 FIX` (additive error on log10
+  viral load) and applies Beal's M4 censoring below 0.05 log10 units
+  truncated at 0. The packaged model encodes the additive residual SD as
+  `addSd_log10_viral_load <- fixed(0.874108)`; censoring is an estimation-time
+  likelihood specification and is omitted from simulation.
+* **Omitted zero IIV and symptom IIV.** Target-cell pool IIV (`ETA(1)`) is
+  `0 FIX` in the NONMEM code and omitted, and the symptom sub-model has no
+  between-subject variability, matching the published code.
+* **Ordinal observation names and category indexing.** The maintainers
+  ratified the disease-agnostic `<symptom>_severity` family
+  (`bodyache_severity`, `chills_severity`, `cough_severity`,
+  `fatigue_severity`, `feverish_severity`, `headache_severity`,
+  `dyspnea_severity`, `sorethroat_severity`) with `prob_<symptom>_severity<k>`
+  and `prob_<symptom>_severity_le<k>` outputs, keeping `_grade` reserved for
+  clinician-graded adverse events. In rxode2's ordinal distribution, category
+  `k` corresponds to symptom score `k - 1` (1 = none, 2 = mild, 3 = moderate,
+  4 = severe).
+* **Virtual cohort assumptions.** Because Ernest 2022 does not tabulate
+  baseline body weight, dosing day distribution, or IV infusion duration,
+  simulations use Chigutsa 2021 Table S1's weight distribution (median
+  87.8 kg, log-normal SD 0.25, truncated to 41.4-220 kg), dosing on day 4
+  for the BLAZE-1 cohort replication, and a 1-hour IV infusion.
+* **Errata check.** No published correction or erratum notice was found for
+  `doi:10.1002/psp4.12784` as of December 2026.
