@@ -1,0 +1,17 @@
+names:
+- logitfdepot_depot2
+type: log-transformed-pk
+role: Logit-scale encoding of the bioavailability fraction of a second parallel depot
+  compartment `depot2` (bounded in (0, 1) with additive logit-scale IIV `etalogitfdepot_depot2`),
+  parallel to `logitfdepot` for `depot` and `lka_depot2` / `lktr_depot2` for rates
+  out of `depot2`.
+source_aliases:
+- alias: Ftab
+  note: '`Ftab`, `F2`, `TVF2` -- Chen 2023 Table 2 (`Ftab = 0.588 (fixed)`, logit
+    IIV variance `0.553`) and mmc1.docx NONMEM control stream (`THETA(8)`).'
+  from: bullet
+example_models: Chen_2023_posaconazole.R
+notes: Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Named for the compartment
+  it scales (`depot2`), matching `lka_depot2` and `lktr_depot2`.
+gloss: canonical logit-transformed bioavailability of a second parallel depot
+section: Paper-named mechanistic parameters

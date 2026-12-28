@@ -1,0 +1,19 @@
+names:
+- lkout_bcell_periph_ratio
+- kout_bcell_periph_ratio
+type: paper-named-param
+role: Log of the factor by which the individual circulating B-cell removal rate `kout`
+  is multiplied to give the turnover rate of the extra-circulatory `bcell_periph`
+  pool, `kout_bcell_periph <- exp(lkout_bcell_periph_ratio) * kout` (unitless). Used
+  when the source estimates the peripheral rate as a fraction of the circulating one
+  rather than as a free rate, so the IIV and covariate effects on `kout` carry through
+  to `kout_bcell_periph`. Same `<param>_ratio` construction as `lvp_ratio`.
+example_models: Dimelow_2023_belimumab.R
+notes: 'The derived `kout_bcell_periph` follows the `kout_<compartment>` family, read
+  as the rate of leaving the suffixed pool. In the founding model this flux is not
+  mass-balanced into `bcell`: the circulating input is `kout * rbase * stim * bcell_periph`.
+  Use a free `lkout_bcell_periph` instead whenever the source estimates the peripheral
+  rate as its own parameter. Ratified 2026-11-06 with the Dimelow 2023 extraction.'
+gloss: canonical log-transformed ratio of the peripheral B-cell pool turnover rate
+  to the circulating removal rate
+section: Paper-named mechanistic parameters

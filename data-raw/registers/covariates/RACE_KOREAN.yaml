@@ -1,0 +1,27 @@
+names:
+- RACE_KOREAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = Korean heritage (subject self-identifies as Korean or is enrolled
+  at a Korean-population stratum of a multiregional trial), 0 = non-Korean. Used when
+  Korean subjects form a distinct subgroup whose PK differs from the Caucasian / Black
+  / non-Korean Asian reference (e.g., Schmid 2017 nintedanib showed Korean patients
+  have ~22% lower F1 than the Caucasian reference).
+reference_category: 0 (non-Korean; document the paper-specific reference race composition
+  per-model in the covariate's notes).
+example_models:
+- Schmid_2017_nintedanib.R
+- vandenBerg_2021_finerenone.R
+- Jayanti_2026_pyrazinamide.R
+- Usman_2022_valproic_acid.R
+notes: Parallels the established `RACE_CHINESE` / `RACE_JAPANESE` entries -- individual
+  East Asian nationality indicators when the source paper distinguishes them as distinct
+  subgroups rather than pooling under `RACE_ASIAN_NORTHEAST`. Korean is the third
+  NE-Asian individual nationality canonical alongside Chinese and Japanese; together
+  they exhaust the `RACE_ASIAN_NORTHEAST` composite (Chinese + Japanese + Korean)
+  so a model that uses all three individual indicators can omit `RACE_ASIAN_NORTHEAST`
+  without information loss. Distinct from `RACE_ASIAN_NORTHEAST` (composite) and from
+  `RACE_ASIAN_OTH` (within-Asian-population sub-indicator).
+gloss: canonical for Korean-heritage race indicator
+section: Race / ethnicity

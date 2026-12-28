@@ -1,0 +1,19 @@
+names:
+- lk_vitreous_aqueous_humour
+type: log-transformed-pk
+role: First-order elimination / transfer rate constant (1/time) moving drug from the
+  `vitreous` compartment into the `aqueous_humour` compartment in a catenary ocular
+  PK model (`d/dt(vitreous) = -k_vitreous_aqueous_humour * vitreous`). The bare form
+  `k_vitreous_aqueous_humour` is used inside `model()`.
+source_aliases:
+- alias: kVH
+  note: '`kVH`, `KVH` -- Diack 2024 Equations 1-2, Figure 1, and Table 3 (''elimination
+    rate constant for VH'', 0.0929 1/day).'
+  from: bullet
+example_models: Diack_2024_faricimab.R
+notes: Member of the directional `lk_<from>_<to>` family (`lk_lnode_central`, `lk_lung_central`,
+  `k_central_elf`, `k_central_csf`). Kept as a first-order rate constant rather than
+  converted to a clearance (`lq_vitreous`) when the source paper estimates the catenary
+  transfer rate directly.
+gloss: canonical log-transformed vitreous-to-aqueous-humour transfer rate constant
+section: Paper-named mechanistic parameters

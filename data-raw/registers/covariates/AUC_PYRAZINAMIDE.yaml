@@ -1,0 +1,23 @@
+names:
+- AUC_PYRAZINAMIDE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed) steady-state pyrazinamide plasma area under
+  the concentration-time curve over the 0-24 h once-daily dosing interval (AUCss),
+  derived from the population PK model as `F * DOSE / CL` and supplied as a static
+  exposure column to sequentially fitted exposure-response models that carry no PK
+  compartments. Units: Document per-model via `covariateData[[AUC_PYRAZINAMIDE]]$units`.'
+example_models:
+- Xu_2024_pyrazinamide_tbOutcome.R
+- Xu_2024_pyrazinamide_teae_grade3_control.R
+- Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin.R
+notes: 'Reference: continuous exposure regressor. Reference values observed in TBTC
+  Study 31 / ACTG A5349 (Xu 2024 Table E4): 6-month control arm median 323 mg*h/L
+  (range 165-1053), 4-month rifapentine-moxifloxacin arm median 327 mg*h/L (range
+  165-951); therapeutic-window upper anchors 355 and 349 mg*h/L. Specific scope; member
+  of the `AUC_<DRUG>` family (full INN, steady state stated in the definition without
+  an `_SS` token). Computed from `modellib(''Xu_2024_pyrazinamide'')` as individual
+  `fdepot * DOSE / cl` (with `DOSE` in mg and `cl` in L/h, giving mg*h/L).'
+gloss: canonical for steady-state dosing-interval AUC of pyrazinamide
+section: Drug exposure metrics

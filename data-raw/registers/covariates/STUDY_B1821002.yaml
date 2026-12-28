@@ -1,0 +1,30 @@
+names:
+- STUDY_B1821002
+- STUDY_B1821010
+- STUDY_B1821034
+- STUDY_B1821036
+- STUDY_C037
+type: binary
+scope: specific
+units: (binary)
+description: Study indicators from the Wojciechowski 2025 pooled factor IX activity
+  analysis (eight nonacog alfa studies plus three fidanacogene elaparvovec studies).
+  `STUDY_B1821002` = nonacog alfa study B1821002 (NCT00364182); `STUDY_B1821010` =
+  B1821010 (NCT01335061); `STUDY_B1821034` = B1821034 (previously untreated patients);
+  `STUDY_B1821036` = B1821036 (NCT00093171); `STUDY_C037` = any of the pooled fidanacogene
+  elaparvovec studies C0371002 (NCT03861273), C0371003 (NCT03307980) and C0371005
+  (NCT02484092). All 0 = one of the other nonacog alfa studies (B1821031, B1821032,
+  B1821035, B1821038). Per-subject and time-fixed; mutually exclusive.
+reference_category: 0 (B1821031, B1821032, B1821035 or B1821038).
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- Wojciechowski 2025 ESM control stream run57.mod (`PROT` = 1002,
+    1010, 1034, 1036; the C037 studies are coded 10051003 and 371002).'
+  from: bullet
+example_models: Wojciechowski_2025_fidanacogeneElaparvovec.R
+notes: The study effects absorb assay and enrollment differences between historical
+  nonacog alfa studies (Wojciechowski 2025 Results, Structural Model). Simulations
+  of the gene-therapy setting set `STUDY_C037 = 1` (only the residual SD depends on
+  it) and the four B1821 indicators to 0.
+gloss: canonical for the Wojciechowski 2025 pooled FIX-activity study indicators
+section: Formulation / assay / study

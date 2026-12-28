@@ -1,0 +1,21 @@
+names:
+- CONMED_AMOXCLAV
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant amoxicillin-clavulanic acid coadministration indicator
+reference_category: 0 (no concomitant amoxicillin-clavulanic acid)
+source_aliases:
+- alias: AMX
+  note: '`AMX` -- source spelling in `MarquesMinana_2010_vancomycin.R`; no value transformation.'
+  from: bullet
+example_models: MarquesMinana_2010_vancomycin.R
+notes: 'Time-fixed per subject''s vancomycin course. Marques-Minana 2010 Table 3 theta2
+  = 0.650: multiplicative deviation on CL when amoxicillin-clavulanic acid is coadministered
+  (+65% CL vs no coadministration). Mechanistic rationale (Discussion): amoxicillin
+  is a substrate of the renal peptide transporters hPepT1 / hPepT2 (Li et al. 2006);
+  since vancomycin undergoes tubular reabsorption, amoxicillin may competitively inhibit
+  that reabsorption and thereby increase vancomycin renal clearance. Population prevalence
+  not tabulated in the paper (one of 21 co-administered drugs evaluated).'
+gloss: canonical for concomitant amoxicillin-clavulanic acid coadministration indicator
+section: Pregnancy / hormonal status

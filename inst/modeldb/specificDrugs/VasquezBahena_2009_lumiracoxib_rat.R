@@ -68,7 +68,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # multiplicative factor (Ide 2009 pravastatin pattern in this package).
     lfrel      <- fixed(log(1)) ; label("Relative-bioavailability anchor F0; the dose-dependent reduction is applied separately (unitless)")  # paired with etalfrel; Table 1 IIV row
     limax_frel <- log(0.67)     ; label("Maximum fractional reduction in relative bioavailability IMAX (unitless)") # Table 1: IMAX = 0.67 (RSE 6%)
-    ld50_frel  <- log(4.3)      ; label("Dose eliciting half-maximal reduction in Frel D50 (mg/kg)")                     # Table 1: D50 = 4.3 mg/kg (RSE 43%)
+    lfdepot_dose50  <- log(4.3)      ; label("Dose eliciting half-maximal reduction in Frel D50 (mg/kg)")                     # Table 1: D50 = 4.3 mg/kg (RSE 43%)
 
     # ------------------------------------------------------------------
     # PD structural parameters -- final population estimates from Table 3
@@ -125,8 +125,8 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # Dose-dependent relative bioavailability with exponential IIV anchored
     # by lfrel (fixed at log(1)) and a derived dose-dependent reduction.
     imax_frel <- exp(limax_frel)
-    d50_frel  <- exp(ld50_frel)
-    frel      <- exp(lfrel + etalfrel) * (1 - imax_frel * DOSE / (d50_frel + DOSE))
+    fdepot_dose50  <- exp(lfdepot_dose50)
+    frel      <- exp(lfrel + etalfrel) * (1 - imax_frel * DOSE / (fdepot_dose50 + DOSE))
 
     # ------------------------------------------------------------------
     # Individual PD parameters

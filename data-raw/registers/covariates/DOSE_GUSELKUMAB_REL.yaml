@@ -1,0 +1,33 @@
+names:
+- DOSE_GUSELKUMAB_REL
+- DOSE_TOFACITINIB_REL
+- DOSE_SECUKINUMAB_REL
+- DOSE_DEUCRAVACITINIB_REL
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Dimensionless dose intensity of a study arm: the arm''s maintenance
+  dose per unit time divided by that of a reference regimen, so the reference regimen
+  is 1 and doubling the dose or halving the interval is 2. Trial-arm-level regressor
+  of a dose-response MBMA; 0 on arms that did not receive the drug. Founding reference
+  regimens: guselkumab 100 mg every 8 weeks, tofacitinib 5 mg twice daily, secukinumab
+  300 mg every 4 weeks, deucravacitinib 6 mg once daily.'
+source_aliases:
+- alias: reldose
+  note: '`reldose` -- Javidi 2026 Data S1 nlme code (''normalized dose'', normalised
+    ''by the approved dose or the most frequent tested dose for each compound'').'
+  from: bullet
+example_models: Javidi_2026_psoriaticDisease_bridging_mbma.R
+notes: 'Reference: continuous; 1 = the reference regimen, which each consuming model
+  states in its `covariateData` notes. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family with `REL` as the units token for a dose ratio, by analogy with `RENALFUNC_REL`
+  and `DBP_REL`. The founding paper does not print its reference regimens; the maintainers
+  recovered them from the paper''s own typical-value figures and projections (Javidi
+  2026 Supporting Information Figure S6 plateaus and Table S4), and a model using
+  this column must state its reference regimen, because the same arm has a different
+  value under a different reference. Loading doses are ignored in the founding model
+  (the FUTURE 1 10 mg/kg intravenous loading arms take the value of their 150 mg maintenance
+  regimen). Distinct from `DOSE_SECUKINUMAB_MGWK` (absolute average weekly dose over
+  12 weeks) and from `CONMED_SECUKINUMAB_DOSE` (mg per maintenance injection).'
+gloss: canonical for study-arm dose intensity relative to a stated reference regimen
+section: Drug exposure metrics

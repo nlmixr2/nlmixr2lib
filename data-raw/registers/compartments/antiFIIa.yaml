@@ -1,0 +1,17 @@
+names:
+- antiFIIa
+role: Anti-factor IIa (anti-thrombin) chromogenic activity PD output for direct thrombin
+  inhibitors, reported as drug-equivalent concentration (ng/mL) read off an assay
+  calibration curve. Carried as an algebraic observable in direct-effect models.
+example_models:
+- Liu_2022_dabigatran.R
+- Liu_2022_dabigatran_healthy.R
+notes: '**Mixed case is deliberate**, for the same reason as `aPTT` and `dTT`: `F`
+  and the roman numeral `IIa` are the published coagulation-factor notation (activated
+  factor II), so do not normalise to `antifiia` or `ANTI_FIIA`. Sibling of `antiFXa`.
+  An ACTIVITY assay, not a clotting time, so it is not interconvertible with `aPTT`
+  / `PT` / `ECT` / `dTT` / `TT`; and although its unit is a concentration, it is an
+  assay-calibrated drug equivalent with its own baseline and slope, so it must not
+  be pooled with the PK observable `Cc`. Founding example: `Liu_2022_dabigatran.R`.'
+gloss: canonical anti-factor IIa activity
+section: Standard clinical PD-output biomarkers

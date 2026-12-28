@@ -73,13 +73,13 @@ collects them in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lvc` (V0) | 11.172 L (95% CI 9.40, 12.50) | Table 2, row `V0 (L)` |
-| `lkel_nonren` (KeIntcpt) | 0.506 1/h (95% CI 0.33, 0.71) | Table 2, row `KeIntcpt` |
+| `lkel_nonrenal` (KeIntcpt) | 0.506 1/h (95% CI 0.33, 0.71) | Table 2, row `KeIntcpt` |
 | `lkel_renal` (Ke0) | 0.236 1/h (95% CI 0.11, 0.40) | Table 2, row `Ke0` |
 | `lk12` (KCP) | 1.716 1/h (95% CI 1.02, 3.11) | Table 2, row `KCP`; direction from the ESM definitions |
 | `lk21` (KPC) | 1.502 1/h (95% CI 1.35, 1.90) | Table 2, row `KPC`; direction from the ESM definitions |
 | `e_wt_vc` | 1 (structural constant) | ESM equation 3; Table 1 final row `V0 * (WT/70)` |
 | `e_wt_kel` | -0.25 (structural constant) | ESM equation 4; Methods, "Pharmacokinetic Models" ("raised to the negative 0.25th power") |
-| `etalvc`, `etalkel_nonren`, `etalkel_renal`, `etalk12`, `etalk21` | 0.0501, 0.301, 1.028, 0.388, 0.313 | Table 2 `CV (%)` column (22.66, 59.24, 133.95, 68.82, 60.63) via `log(CV^2 + 1)` |
+| `etalvc`, `etalkel_nonrenal`, `etalkel_renal`, `etalk12`, `etalk21` | 0.0501, 0.301, 1.028, 0.388, 0.313 | Table 2 `CV (%)` column (22.66, 59.24, 133.95, 68.82, 60.63) via `log(CV^2 + 1)` |
 | `addSd`, `propSd` | 0.5 mg/L, 0.15 | Methods, "Pharmacokinetic Models" (`SD = C0 + C1 * Y`, C0 = 0.5, C1 = 0.15) |
 | Two-compartment ODEs | n/a | ESM equations 1-2 |
 | `Vc = V0 * (WT/70)` | n/a | ESM equation 3; Table 1 final row |
@@ -112,10 +112,10 @@ th <- rxode2::rxode(readModelDb("Liu_2020_cefepime"))$theta
 om <- diag(rxode2::rxode(readModelDb("Liu_2020_cefepime"))$omega)
 stopifnot(
   # The packaged typical values are the Table 2 medians.
-  all(abs(exp(th[c("lvc", "lkel_nonren", "lkel_renal", "lk12", "lk21")]) -
+  all(abs(exp(th[c("lvc", "lkel_nonrenal", "lkel_renal", "lk12", "lk21")]) -
     tab$median) < 1e-9),
   # The packaged omegas are log(CV^2 + 1) of the Table 2 CV%.
-  all(abs(om[c("etalvc", "etalkel_nonren", "etalkel_renal", "etalk12", "etalk21")] -
+  all(abs(om[c("etalvc", "etalkel_nonrenal", "etalkel_renal", "etalk12", "etalk21")] -
     tab$omega2) < 1e-6)
 )
 
@@ -336,7 +336,7 @@ al., whose 12 adults are in the evaluation set; that value is included.
 ```{r typical-cl}
 typical_cl <- function(wt, crcl) {
   vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
-  kel <- (exp(th[["lkel_nonren"]]) + exp(th[["lkel_renal"]]) * crcl / 120) *
+  kel <- (exp(th[["lkel_nonrenal"]]) + exp(th[["lkel_renal"]]) * crcl / 120) *
     (wt / 70)^th[["e_wt_kel"]]
   kel * vc
 }
@@ -586,6 +586,6 @@ regimen is just under 90% already at 0.25 mg/L, against between 0.25 and
 - **Sample count.** The Results report 683 concentrations; the Abstract
   reports 604. The model metadata records 683.
 - **Canonical names.** The paper's `KeIntcpt` and `Ke0` are encoded as
-  `lkel_nonren` and `lkel_renal`, registered with this model. The paper symbol
+  `lkel_nonrenal` and `lkel_renal`, registered with this model. The paper symbol
   `Ke0` is not carried over because `lke0` is the registered name for the
   effect-compartment equilibration rate constant, an unrelated quantity.
