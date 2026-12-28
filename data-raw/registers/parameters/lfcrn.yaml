@@ -1,0 +1,12 @@
+names:
+- lfcrn
+- fcrn
+type: paper-named-param
+role: Endosomal FcRn concentration. `lfcrn` is the log-transformed form used in `ini()`,
+  `fcrn` the value on the natural scale.
+example_models:
+- Bloomingdale_2021_mab_brain_mpbpk_human.R
+- Campanile_2026_pembrolizumab_mouse_pbpk.R
+- Chang_2019_mAb_brain_human_pbpk.R
+gloss: canonical endosomal FcRn concentration, log-transformed and bare
+section: Paper-named mechanistic parameters

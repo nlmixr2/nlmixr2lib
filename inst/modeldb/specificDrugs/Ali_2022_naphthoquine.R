@@ -113,7 +113,7 @@ Ali_2022_naphthoquine <- function() {
     label("First-order absorption rate constant from the absorption compartment (1/h)") # Table 2 'Ka (1/h)' = 0.108 (0.0797-0.136)
     lmtt <- log(1.23)
     label("Absorption mean transit time (h)") # Table 2 'MTT (h)' = 1.23 (0.91-1.723)
-    lnn <- log(5.42)
+    lntr <- log(5.42)
     label("Number of absorption transit compartments; non-integer (unitless)") # Table 2 'NN' = 5.42 (3.56-8.01)
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (unitless)") # Table 2 'F' = 1.00 fixed; Methods 'Relative bioavailability (F) was fixed to 1'
@@ -148,7 +148,7 @@ Ali_2022_naphthoquine <- function() {
     vp <- exp(lvp) * (WT / 55)^e_wt_vc
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     kel <- cl / vc
@@ -159,7 +159,7 @@ Ali_2022_naphthoquine <- function() {
     # dose passes through nn transit compartments (ktr = (nn + 1) / mtt inside
     # transit()) into the absorption compartment, which empties into central
     # at the separately estimated rate ka (Figure 1).
-    d / dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d / dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d / dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d / dt(peripheral1) <- k12 * central - k21 * peripheral1
     f(depot) <- 0

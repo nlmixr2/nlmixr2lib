@@ -1,0 +1,28 @@
+names:
+- FORM_IG_HYALURONIDASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subcutaneous immunoglobulin dose was given as hyaluronidase-facilitated
+  subcutaneous immunoglobulin (fSCIg, e.g. HyQvia), in which recombinant human hyaluronidase
+  is co-administered to depolymerise subcutaneous hyaluronan, increase dispersion
+  and permit infusion volumes up to about 600 mL at a single site; 0 = the dose was
+  given as conventional unfacilitated subcutaneous immunoglobulin (SCIg). Per-occasion,
+  since a single patient may receive both products across a study. Applies to subcutaneous
+  doses only and is undefined for intravenous doses, whose bioavailability is 1 by
+  definition.
+reference_category: 0 (unfacilitated SCIg).
+example_models: Li_2022_immunoglobulin.R
+notes: 'Member of the auto-approved `FORM_<drug>_<formulation>` drug-product-version
+  family. The effect is specifically on bioavailability, not on the absorption rate
+  constant: in the only reviewed model that carries fSCIg data, product type was the
+  sole covariate any model retained on F (van der Zeeuw 2026 section 3.2.1.2). Expressing
+  the fSCIg bioavailability relative to IVIg gives approximately 92%, consistent with
+  the roughly 93% AUC-based figure reported elsewhere in the literature, whereas unfacilitated
+  SCIg sits in the 65-74% band. Use `FORM_IG_HYALURONIDASE` rather than a route column:
+  the intravenous-versus-subcutaneous distinction is already carried by which compartment
+  receives the dose (`central` versus `depot`), so this column encodes only the within-subcutaneous
+  product contrast.'
+gloss: canonical for hyaluronidase-facilitated subcutaneous immunoglobulin (fSCIg)
+  product indicator
+section: Formulation / assay / study

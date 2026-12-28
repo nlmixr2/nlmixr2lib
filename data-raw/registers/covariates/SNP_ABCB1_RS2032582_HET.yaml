@@ -1,0 +1,18 @@
+names:
+- SNP_ABCB1_RS2032582_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous 2677G/T stratum of the
+  *ABCB1* rs2032582 single-nucleotide polymorphism (c.2677G>T/A; exon 21; Ala893Ser;
+  encodes P-glycoprotein / MDR1). 1 = subject is heterozygous 2677G/T; 0 = otherwise
+  (GG wild-type, TT homozygous variant, or A-allele genotypes). Time-fixed per subject
+  (germline genotype).
+reference_category: 0 (2677G/G wild-type when paired with `SNP_ABCB1_RS2032582_HOM
+  = 0`).
+example_models: Babaev_2025b_losartan.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, paired with `SNP_ABCB1_RS2032582_HOM`
+  as anticipated under that entry. Composed inside `model()` with `SNP_ABCB1_RS1045642_HET`
+  rather than minting a merged two-locus covariate name.
+gloss: canonical for ABCB1 / MDR1 2677G>T/A (rs2032582) heterozygous 2677GT indicator
+section: Pharmacogenomic SNPs

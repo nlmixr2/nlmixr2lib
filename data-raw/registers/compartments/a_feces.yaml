@@ -1,0 +1,19 @@
+names:
+- a_feces
+role: Cumulative amount of drug excreted in faeces, integrating the faecal excretion
+  rate (`d/dt(a_feces) <- r_feces`). A terminal bookkeeping sink with no feedback
+  into the dynamics, carried so that a published mass balance can be checked and so
+  that the faecally-eliminated fraction is available as an output. Not an anatomical
+  compartment.
+source_aliases:
+- alias: Af
+  note: '`Af` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(Af)
+    = Rf; Af amount of the drug in the feces (mg)`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Sits on the same `a_<role>` amount namespace as the other sink accumulators
+  `a_urine` and `a_metabolized`. Distinct from `a_large_intestine`, which holds drug
+  still in the gut lumen and can still transit onward, whereas this state only ever
+  increases.
+gloss: canonical PBPK faecal excretion sink
+section: PBPK organ-amount compartments (a_<organ> namespace)

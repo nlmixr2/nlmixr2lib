@@ -1,0 +1,23 @@
+names:
+- DOSE_IDECEL_MCELLS
+type: continuous
+scope: specific
+units: 10^6 CAR+ T cells
+description: Actual infused dose of the BCMA-directed CAR T-cell product idecabtagene
+  vicleucel (ide-cel), as the number of viable CAR+ T cells in millions (10^6). Time-fixed
+  per subject (single infusion). Supplied as a covariate column to static dose-exposure
+  and dose-response regressions; it is NOT an `amt`.
+example_models:
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+notes: 'Reference: enters linearly. Uncentred in the Wu 2025 linear and logistic regressions
+  (the intercept is the zero-dose value); referenced to 450 x 10^6 in the packaged
+  Cox relative-hazard model. Member of the auto-approved `DOSE_<drug>_<units>` family;
+  `MCELLS` = millions of cells. KarMMa-3 target range 150-450 x 10^6 (up to 540 permitted);
+  the approved range is 300-510 x 10^6.'
+gloss: canonical for the actual infused idecabtagene vicleucel dose in millions of
+  CAR+ T cells
+section: Drug exposure metrics

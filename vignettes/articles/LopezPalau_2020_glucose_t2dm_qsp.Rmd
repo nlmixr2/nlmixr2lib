@@ -1,0 +1,552 @@
+---
+title: "Blood glucose dynamics in type 2 diabetes mellitus QSP model (Lopez-Palau 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blood glucose dynamics in type 2 diabetes mellitus QSP model (Lopez-Palau 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("LopezPalau_2020_glucose_t2dm_qsp"))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1038/s41598-020-69629-0>
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC7391357/>
+
+Lopez-Palau and Olais-Govea (2020) developed a 28-ODE physiology-based
+pharmacokinetic-pharmacodynamic (PB-PKPD / QSP) model of blood glucose,
+insulin, glucagon, and incretin dynamics in type 2 diabetes mellitus (T2DM).
+The structural backbone is the Alverhag and Martin (2006) extension of the
+Sorensen (1985) whole-body physiological model, organized into four coupled
+subsystems:
+
+1. **Glucose subsystem (9 ODEs):** brain vascular (`g_bv`) and interstitial
+   (`g_bi`), heart and lungs (`g_h`), liver (`g_l`), kidneys (`g_k`),
+   peripheral vascular (`g_pv`) and interstitial (`g_pi`), gut (`g_g`), and
+   pancreas (`g_pn`) concentrations in mg/dL.
+2. **Insulin subsystem (8 ODEs):** brain (`i_b`), heart and lungs (`i_h`),
+   liver (`i_l`), kidneys (`i_k`), peripheral vascular (`i_pv`) and
+   interstitial (`i_pi`), gut (`i_g`), and pancreas (`i_pn`) concentrations in
+   mU/L.
+3. **Glucagon and incretins subsystem (3 ODEs):** normalized whole-body
+   glucagon (`gamma_n`, unitless), plasma incretins above basal (`omega`,
+   pmol/L), and gut incretins above basal (`omega_g`, pmol).
+4. **Delayed metabolic effects, pancreatic secretion, and gastric emptying
+   (8 ODEs):** delayed insulin effects on hepatic glucose production
+   (`m_hgp_i`) and uptake (`m_hgu_i`), glucagon counter-regulation (`f2_hgp`),
+   Grodsky-Sorensen pancreatic insulin provision (`p_pir`), inhibitory entity
+   (`i_pir`), labile insulin pool (`q_pir`), stomach glucose (`g_s`, mg), and
+   intestinal glucose absorption rate (`r_oga`, mg/min).
+
+To emulate T2DM pathophysiology (peripheral insulin resistance, excessive
+hepatic glucose production, and impaired first/second-phase pancreatic insulin
+secretion), the authors fitted four isolated-effect curves (`M_PGU^I`,
+`M_HGP^G`, `M_HGP^I_inf`, `M_HGP^Gamma0`) by static least squares against
+published clamp/infusion studies (Main Text Table 3) and six pancreatic
+insulin-release parameters (`eta_36`, `eta_39`, `eta_40`, `eta_42`, `eta_44`,
+`eta_45`) by dynamic least squares against an oral glucose tolerance test
+(Main Text Table 4).
+
+## Clinical inputs and outputs
+
+* **Fasting baseline:** set via `g_pv_b` (mg/dL) and `i_pv_b` (mU/L) in
+  `ini()` (defaults: `176` mg/dL and `11.2` mU/L from Mari 2008). All other
+  organ fasting concentrations and `r_pir_b` are derived algebraically inside
+  `model()`.
+* **Oral glucose tolerance test (OGTT):** set `ogc0` to the oral glucose dose
+  in mg (e.g., `50000` for 50 g, `70000` for 70 g, `75000` for 75 g; default
+  `0` for fasting / IV tests).
+* **Intravenous glucose infusion (PGIGI):** dose into `g_h` with `amt` in mg
+  and `dur` in min; `f(g_h) <- 1 / v_h_g` converts the infusion rate (mg/min)
+  into `r_IVG / V_H^G` (mg/(dL*min)).
+* **Exogenous intravenous insulin infusion:** dose into `i_h` with `amt` in mU
+  and `dur` in min; `f(i_h) <- 1 / v_h_i` converts the infusion rate (mU/min)
+  into `r_IVI / V_H^I` (mU/(L*min)).
+* **Primary outputs:** `glucose_pv` (`g_pv`, mg/dL) and `insulin_pv` (`i_pv`,
+  mU/L), matching forearm venous/vascular sampling in the clinical trials.
+
+# Population
+
+The model was calibrated and validated on aggregated mean data from adult
+patients with T2DM and no other significant medical history across 19 clinical
+publications:
+
+* **Static isolated-effect fits (Main Text Table 2, 16 studies):** 5 studies
+  for `M_PGU^I` (n = 53 total), 4 studies for `M_HGP^G` (n = 37), 7 studies for
+  `M_HGP^I_inf` (n = 100), and 2 studies for `M_HGP^Gamma0` (n = 18); DeFronzo
+  (1985, n = 9) and Baron (1987, n = 10) contributed to two panels each (189
+  distinct T2DM patients).
+* **Dynamic pancreatic-release fit (Main Text Methods, Figure 2):** DeFronzo et
+  al. (1985), n = 9 T2DM subjects receiving 1 g/kg (~70 g) oral glucose.
+* **Independent clinical validations (Main Text Figures 3 and 4):** Carpentier
+  et al. (2000), n = 7 T2DM subjects undergoing a 270-min programmed graded
+  intravenous glucose infusion (PGIGI; fasting glucose 157.5 mg/dL, insulin
+  13.02 mU/L); Firth et al. (1986), n = 13 T2DM subjects undergoing a 50 g OGTT
+  (fasting glucose 185 mg/dL, insulin 14 mU/L); and Mari et al. (2008), n = 46
+  T2DM subjects undergoing a 75 g OGTT (fasting glucose 176 mg/dL, insulin
+  11.2 mU/L).
+
+The underlying physiological volumes and blood flows represent a standard 70 kg
+adult (Alverhag and Martin 2006 / Sorensen 1985, Supplement Table S IV). The
+same population metadata are stored in
+`readModelDb("LopezPalau_2020_glucose_t2dm_qsp")()$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter in
+`inst/modeldb/endogenous/LopezPalau_2020_glucose_t2dm_qsp.R` carries an inline
+source-location comment. The table below collects the equation and parameter
+provenance across the main article and Supplementary Information.
+
+| Element / parameter block | Values / count | Source location |
+|---|---|---|
+| State vector (28 ODE states) | `x_1` through `x_28` | Main Text Eq. (1), p. 2 |
+| Glucose subsystem ODEs (`g_bv`..`g_pn`) | 9 ODEs | Supplement Table S I, p. 4 |
+| Insulin subsystem ODEs (`i_b`..`i_pn`) | 8 ODEs | Supplement Table S II, p. 4 |
+| Glucagon & incretins ODEs (`gamma_n`, `omega`, `omega_g`) | 3 ODEs | Supplement Table S III, p. 5 |
+| Delayed hepatic effects (`m_hgp_i`, `m_hgu_i`, `f2_hgp`) | 3 ODEs | Supplement Eqs. (S5)-(S7), pp. 3-4 |
+| Pancreatic insulin release (`p_pir`, `i_pir`, `q_pir`) | 3 ODEs | Supplement Eqs. (S12)-(S16), p. 5 |
+| Gastric emptying & oral absorption (`g_s`, `r_oga`, `ogc_s`) | 2 ODEs + pulse | Supplement Eqs. (S9)-(S11), p. 4 |
+| Kidney glucose excretion (`r_kge`) | Piecewise tanh / linear | Supplement Eq. (S8), p. 4 |
+| Hemodynamic parameters (`pi`: volumes, flows, extraction fractions, time constants) | 46 fixed values | Supplement Table S IV (upper), p. 6 |
+| Unaltered metabolic parameters (`eta`: basal rates, `M_HGU`, `r_KGE`, `M_PGR`, incretins, fixed `r_PIR`) | 38 fixed values | Supplement Table S IV (lower), p. 6 |
+| T2DM static fit (`M_PGU^I`, `M_HGP^G`, `M_HGP^I_inf`, `M_HGP^Gamma0`) | 15 estimated + 1 structural zero | Main Text Table 3, p. 4 |
+| T2DM dynamic fit (`eta_36`, `eta_39`, `eta_40`, `eta_42`, `eta_44`, `eta_45`) | 6 estimated values | Main Text Table 4, p. 5 |
+| Clinical validation test baselines & doses | Carpentier, Firth, Mari | Main Text Methods, p. 3 |
+
+## Dimensional analysis
+
+Every ODE right-hand side and intermediate flux satisfies strict dimensional
+consistency in minutes:
+
+| Subsystem / term | Expression | Term units | State derivative units |
+|---|---|---|---|
+| Glucose transport (`Q^G * G / V^G`) | `(dL/min) * (mg/dL) / dL` | `mg/(dL*min)` | `d(mg/dL)/dt` |
+| Glucose transcapillary diffusion (`(V_I^G / T^G) * dG / V^G`) | `(dL/min) * (mg/dL) / dL` | `mg/(dL*min)` | `d(mg/dL)/dt` |
+| Glucose metabolic sources/sinks (`r_met / V^G`) | `(mg/min) / dL` | `mg/(dL*min)` | `d(mg/dL)/dt` |
+| IV glucose infusion (`f(g_h) * rate`) | `(1/dL) * (mg/min)` | `mg/(dL*min)` | `d(mg/dL)/dt` |
+| Insulin transport (`Q^I * I / V^I`) | `(L/min) * (mU/L) / L` | `mU/(L*min)` | `d(mU/L)/dt` |
+| Peripheral insulin clearance (`r_pic`) | `(mU/L) / ((1/(L/min)) - (min/L))` | `mU/min` | `r_pic / V_PI^I = mU/(L*min)` |
+| Glucagon dynamics (`r_mgamc * (r_pgr_n - gamma_n) / v_gam`) | `(mL/min) * (unitless) / mL` | `1/min` | `d(unitless)/dt` |
+| Gut incretins (`om_gut_gain * ogc_s - omega_g / t_om`) | `(pmol/mg)*(mg/min) - pmol/min` | `pmol/min` | `d(pmol)/dt` |
+| Plasma incretins (`(r_gwr - r_momc * omega) / v_om`) | `(pmol/min - (L/min)*(pmol/L)) / L` | `pmol/(L*min)` | `d(pmol/L)/dt` |
+| Stomach glucose (`ogc_s - g_s / t_ge`) | `mg/min - mg/min` | `mg/min` | `d(mg)/dt` |
+| Intestinal absorption rate (`g_s / (t_a * t_ge) - r_oga / t_a`) | `mg/min^2 - (mg/min)/min` | `mg/min^2` | `d(mg/min)/dt` |
+| Delayed modifiers (`m_hgp_i`, `m_hgu_i`, `f2_hgp`) | `(unitless) / min` | `1/min` | `d(unitless)/dt` |
+| Pancreatic release states (`p_pir`, `i_pir`, `q_pir`) | `(1/min) * (unitless)` | `1/min` | `d(unitless)/dt` |
+
+# Mass-balance, steady-state, and perturbation-recovery checks
+
+## Symbolic mass-balance and hemodynamic flow check
+
+At fasting steady state, organ blood flows must close around the heart-and-lungs
+and hepatic-portal junctions, basal glucose sinks must sum to basal hepatic
+glucose production (`r_hgp_b = 155 mg/min`), and the algebraic pancreatic
+insulin secretion rate `r_pir_b` must match the Supplement p. 5 formula and the
+healthy nominal entry `eta_34 = 18.69 mU/min` at `I_PV^B = 13 mU/L`.
+
+```{r mass-balance}
+th <- mod$theta
+
+# 1. Vascular flow conservation
+q_g_body <- th["q_b_g"] + th["q_l_g"] + th["q_k_g"] + th["q_p_g"]
+q_g_liver <- th["q_a_g"] + th["q_g_g"] + th["q_pn_g"]
+q_i_body <- th["q_b_i"] + th["q_l_i"] + th["q_k_i"] + th["q_p_i"]
+q_i_liver <- th["q_a_i"] + th["q_g_i"] + th["q_pn_i"]
+
+# 2. Basal glucose sink/source mass balance (ignoring negligible renal loss at euglycaemia)
+basal_glucose_sinks <- th["r_bgu"] + th["r_rbcu"] + th["r_ggu"] + th["r_pgu_b"] + th["r_hgu_b"]
+basal_glucose_source <- th["r_hgp_b"]
+
+# 3. Healthy basal pancreatic insulin release at I_PV^B = 13 mU/L (Supplement p. 5)
+i_h_healthy <- 13 / (1 - th["f_pic"])
+r_pir_b_formula <- i_h_healthy * (
+  th["q_h_i"] / (1 - th["f_lic"]) - th["q_a_i"] - th["q_g_i"] -
+    (1 - th["f_pic"]) / (1 - th["f_lic"]) * th["q_p_i"] -
+    th["q_b_i"] / (1 - th["f_lic"]) -
+    th["q_k_i"] * (1 - th["f_kic"]) / (1 - th["f_lic"]) -
+    th["q_pn_i"]
+)
+
+balance_tbl <- tibble::tribble(
+  ~Check, ~Computed, ~Target,
+  "Glucose systemic flow Q_B+Q_L+Q_K+Q_P vs Q_H (dL/min)", unname(q_g_body), unname(th["q_h_g"]),
+  "Glucose hepatic inflow Q_A+Q_G+Q_PN vs Q_L (dL/min)", unname(q_g_liver), unname(th["q_l_g"]),
+  "Insulin systemic flow Q_B+Q_L+Q_K+Q_P vs Q_H (L/min)", unname(q_i_body), unname(th["q_h_i"]),
+  "Insulin hepatic inflow Q_A+Q_G+Q_PN vs Q_L (L/min)", unname(q_i_liver), unname(th["q_l_i"]),
+  "Basal glucose sinks vs r_HGP^B (mg/min)", unname(basal_glucose_sinks), unname(basal_glucose_source),
+  "Healthy basal r_PIR^B at I_PV=13 mU/L vs eta_34 (mU/min)", unname(r_pir_b_formula), 18.69
+)
+
+knitr::kable(balance_tbl, digits = 4,
+             caption = "Mass-balance and vascular flow closure checks.")
+
+stopifnot(
+  abs(q_g_body - th["q_h_g"]) < 1e-12,
+  abs(q_g_liver - th["q_l_g"]) < 1e-12,
+  abs(q_i_body - th["q_h_i"]) < 1e-12,
+  abs(q_i_liver - th["q_l_i"]) < 1e-12,
+  abs(basal_glucose_sinks - basal_glucose_source) < 1e-12,
+  abs(r_pir_b_formula - 18.69) < 0.02
+)
+```
+
+## Healthy nominal steady-state hold and perturbation recovery
+
+Replacing the 22 T2DM-fitted parameters with the unaltered healthy nominal
+values from Supplement Table S IV recovers the Alverhag and Martin (2006)
+healthy model (`G_PV^B = 90 mg/dL`, `I_PV^B = 13 mU/L`). With no glucose
+input, the 28-ODE system holds the healthy baseline within `< 0.5%` over
+500 min (the residual `~0.07 mg/dL` reflects Sorensen's rounded hyperbolic
+tangent coefficients giving `M(1) = 0.993-1.028`). Displacing arterial glucose
+at `t = 0` via an IV bolus (`+50%` hyperglycemic perturbation) or an IV insulin
+bolus (`-40%` hypoglycemic dip) returns smoothly to the healthy fasting
+attractor.
+
+```{r healthy-ss-recovery, fig.cap = "Healthy nominal model (Table S IV): fasting steady-state hold at 90 mg/dL and recovery from hyperglycemic (15 g IV glucose bolus) and hypoglycemic (1.5 U IV insulin bolus) perturbations."}
+mod_healthy <- mod |>
+  ini(
+    g_pv_b = 90, i_pv_b = 13, ogc0 = 0,
+    m_pgu_i_a = 7.03, m_pgu_i_b = 6.52, m_pgu_i_c = 0.338, m_pgu_i_d = -5.82,
+    m_hgp_g_a = 1.42, m_hgp_g_b = -1.41, m_hgp_g_c = 0.62, m_hgp_g_d = -0.497,
+    m_hgp_i_a = 1.21, m_hgp_i_b = -1.14, m_hgp_i_c = 1.66, m_hgp_i_d = -0.89,
+    m_hgp_gam_a = 0, m_hgp_gam_b = 2.7, m_hgp_gam_c = 0.39, m_hgp_gam_d = 0,
+    pir_beta1 = 3.27, pir_beta2 = 3.02, pir_beta3 = 1.11,
+    pir_k = 0.00794, pir_gamma = 0.575, pir_m1 = 0.00797
+  )
+
+ev_ss <- et(seq(0, 500, by = 2))
+ev_high <- et(time = 0, amt = 15000, dur = 5, cmt = "g_h") |> et(seq(0, 500, by = 2))
+ev_low <- et(time = 0, amt = 1500, dur = 5, cmt = "i_h") |> et(seq(0, 500, by = 2))
+
+s_ss <- rxode2::rxSolve(mod_healthy, ev_ss, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |> mutate(Scenario = "Fasting baseline (hold)")
+s_high <- rxode2::rxSolve(mod_healthy, ev_high, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |> mutate(Scenario = "Hyperglycemic bolus (+15 g IV glucose)")
+s_low <- rxode2::rxSolve(mod_healthy, ev_low, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |> mutate(Scenario = "Hypoglycemic bolus (+1.5 U IV insulin)")
+
+df_rec <- bind_rows(s_ss, s_high, s_low)
+
+ggplot(df_rec, aes(time, glucose_pv, colour = Scenario)) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)",
+    y = "Peripheral vascular glucose (mg/dL)",
+    title = "Healthy model: steady-state hold and perturbation recovery"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Deterministic checks: baseline holds within 0.5% and perturbations return within 0.5 mg/dL
+stopifnot(
+  max(abs(s_ss$glucose_pv - 90)) < 0.5,
+  abs(tail(s_high$glucose_pv, 1) - tail(s_ss$glucose_pv, 1)) < 0.5,
+  abs(tail(s_low$glucose_pv, 1) - tail(s_ss$glucose_pv, 1)) < 0.5
+)
+```
+
+In the T2DM parameterisation (Tables 3 and 4), the isolated-effect curves do
+not pass through `(1, 1)` because the authors normalized them to the healthy
+basal metabolic rates `r^B` (Main Text Results and Discussion). Initializing
+the delayed states at `(m_hgp_i = 1, m_hgu_i = 1, gamma_n = 1, f2_hgp = 0)`
+reproduces the small `+1.5 mg/dL` initial transient over `t = 0-30 min` seen in
+Figure 3 during the unstimulated basal sampling window (`r_IVG = 0`).
+
+# Replicate published figures
+
+## Figure 1: Fitted T2DM isolated-effect curves
+
+```{r figure-1, fig.height = 5.5, fig.cap = "Replicates Figure 1 of Lopez-Palau and Olais-Govea (2020): fitted T2DM isolated-effect curves (solid crimson) compared with the healthy Alverhag and Martin (2006) baseline curves (dashed grey)."}
+eval_M <- function(x, a, b, c, d) a + b * tanh(c * (x + d))
+
+fig1_df <- bind_rows(
+  tibble(
+    panel = "(a) M_PGU^I vs normalized peripheral interstitial insulin (x15^N)",
+    x = seq(0, 12, length.out = 200),
+    T2DM = eval_M(x, th["m_pgu_i_a"], th["m_pgu_i_b"], th["m_pgu_i_c"], th["m_pgu_i_d"]),
+    Healthy = eval_M(x, 7.03, 6.52, 0.338, -5.82)
+  ),
+  tibble(
+    panel = "(b) M_HGP^G vs normalized liver glucose (x4^N)",
+    x = seq(0, 6, length.out = 200),
+    T2DM = eval_M(x, th["m_hgp_g_a"], th["m_hgp_g_b"], th["m_hgp_g_c"], th["m_hgp_g_d"]),
+    Healthy = eval_M(x, 1.42, -1.41, 0.62, -0.497)
+  ),
+  tibble(
+    panel = "(c) M_HGP^I_inf vs normalized liver insulin (x12^N)",
+    x = seq(0, 30, length.out = 200),
+    T2DM = eval_M(x, th["m_hgp_i_a"], th["m_hgp_i_b"], th["m_hgp_i_c"], th["m_hgp_i_d"]),
+    Healthy = eval_M(x, 1.21, -1.14, 1.66, -0.89)
+  ),
+  tibble(
+    panel = "(d) M_HGP^Gamma0 vs normalized glucagon (x18^N)",
+    x = seq(0, 6, length.out = 200),
+    T2DM = eval_M(x, th["m_hgp_gam_a"], th["m_hgp_gam_b"], th["m_hgp_gam_c"], th["m_hgp_gam_d"]),
+    Healthy = eval_M(x, 0, 2.7, 0.39, 0)
+  )
+) |>
+  pivot_longer(c(T2DM, Healthy), names_to = "Model", values_to = "Effect")
+
+ggplot(fig1_df, aes(x, Effect, colour = Model, linetype = Model)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, scales = "free", ncol = 2) +
+  scale_colour_manual(values = c(T2DM = "firebrick", Healthy = "grey45")) +
+  scale_linetype_manual(values = c(T2DM = "solid", Healthy = "dashed")) +
+  labs(x = "Normalized solute concentration", y = "Isolated metabolic effect") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Verify key Figure 1 curve anchors at normalized basal x^N = 1
+m_pgu_1 <- eval_M(1, th["m_pgu_i_a"], th["m_pgu_i_b"], th["m_pgu_i_c"], th["m_pgu_i_d"])
+m_hgp_g_1 <- eval_M(1, th["m_hgp_g_a"], th["m_hgp_g_b"], th["m_hgp_g_c"], th["m_hgp_g_d"])
+m_hgp_i_1 <- eval_M(1, th["m_hgp_i_a"], th["m_hgp_i_b"], th["m_hgp_i_c"], th["m_hgp_i_d"])
+m_hgp_gam_1 <- eval_M(1, th["m_hgp_gam_a"], th["m_hgp_gam_b"], th["m_hgp_gam_c"], th["m_hgp_gam_d"])
+stopifnot(
+  abs(m_pgu_1 - 0.964) < 0.01,
+  abs(m_hgp_g_1 - 1.479) < 0.01,
+  abs(m_hgp_i_1 - 0.520) < 0.01,
+  abs(m_hgp_gam_1 - 0.850) < 0.01
+)
+```
+
+## Figure 2: Dynamic pancreatic-release fit (DeFronzo 1985, 70 g OGTT)
+
+Figure 2 of the paper shows peripheral vascular glucose and insulin during a
+70 g OGTT in T2DM patients (DeFronzo et al. 1985; `G_PV(0) = 149 mg/dL`,
+`I_PV(0) = 25 mU/L`).
+
+```{r figure-2, fig.height = 5.5, fig.cap = "Replicates Figure 2 of Lopez-Palau and Olais-Govea (2020): simulated peripheral vascular glucose and insulin concentrations during a 70 g OGTT (DeFronzo et al. 1985 baseline)."}
+ev_180 <- et(seq(0, 180, by = 1))
+mod_fig2 <- mod |> ini(g_pv_b = 149, i_pv_b = 25, ogc0 = 70000)
+sim_fig2 <- rxode2::rxSolve(mod_fig2, ev_180, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+fig2_long <- sim_fig2 |>
+  select(time, glucose_pv, insulin_pv) |>
+  pivot_longer(-time, names_to = "Variable", values_to = "Value") |>
+  mutate(Variable = recode(
+    Variable,
+    glucose_pv = "Peripheral vascular glucose (mg/dL)",
+    insulin_pv = "Peripheral vascular insulin (mU/L)"
+  ))
+
+ggplot(fig2_long, aes(time, Value)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  facet_wrap(~Variable, scales = "free_y", ncol = 1) +
+  labs(x = "Time (min)", y = NULL,
+       title = "Figure 2 -- 70 g OGTT (DeFronzo et al. 1985 scenario)") +
+  theme_bw()
+
+# Glucose peaks near 75 min (~259 mg/dL vs ~278 mg/dL in Fig 2) and stays > 190 mg/dL at 180 min
+stopifnot(
+  max(sim_fig2$glucose_pv) > 250,
+  max(sim_fig2$glucose_pv) < 285,
+  sim_fig2$time[which.max(sim_fig2$glucose_pv)] >= 65,
+  sim_fig2$time[which.max(sim_fig2$glucose_pv)] <= 85
+)
+```
+
+## Figure 3: Programmed graded intravenous glucose infusion (Carpentier 2000 PGIGI)
+
+In the Carpentier et al. (2000) PGIGI validation (`G_PV^B = 157.5 mg/dL`,
+`I_PV^B = 13.02 mU/L`, `ogc0 = 0`), a 30-min unstimulated basal period is
+followed by six 40-min intravenous glucose infusion steps of 1, 2, 3, 4, 6, and
+8 mg/(kg*min) (85 kg cohort mean weight -> 85, 170, 255, 340, 510, and
+680 mg/min delivered into `g_h`).
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Lopez-Palau and Olais-Govea (2020): peripheral vascular glucose concentration during the 270-min Carpentier et al. (2000) PGIGI test."}
+bw_carpentier <- 85
+steps_mg_kg_min <- c(1, 2, 3, 4, 6, 8)
+t_starts <- c(30, 70, 110, 150, 190, 230)
+
+ev_pgigi <- et(seq(0, 270, by = 1))
+for (k in seq_along(steps_mg_kg_min)) {
+  rate_mg_min <- steps_mg_kg_min[k] * bw_carpentier
+  ev_pgigi <- ev_pgigi |>
+    et(time = t_starts[k], amt = rate_mg_min * 40, dur = 40, cmt = "g_h")
+}
+
+mod_fig3 <- mod |> ini(g_pv_b = 157.5, i_pv_b = 13.02, ogc0 = 0)
+sim_fig3 <- rxode2::rxSolve(mod_fig3, ev_pgigi, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+# Reference points read visually from the solid simulation curve of Figure 3
+fig3_ref <- tibble::tribble(
+  ~time, ~fig3_curve,
+  0, 157.5,
+  30, 156.5,
+  70, 169.0,
+  110, 193.0,
+  150, 223.0,
+  190, 251.0,
+  230, 295.0,
+  270, 341.0
+) |>
+  left_join(sim_fig3 |> select(time, sim_glucose = glucose_pv), by = "time") |>
+  mutate(diff_mg_dl = sim_glucose - fig3_curve)
+
+ggplot(sim_fig3, aes(time, glucose_pv)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_point(data = fig3_ref, aes(time, fig3_curve), colour = "black", size = 2.2) +
+  coord_cartesian(ylim = c(100, 400)) +
+  labs(
+    x = "Time (min)",
+    y = "Peripheral vascular glucose (mg/dL)",
+    title = "Figure 3 -- Carpentier et al. (2000) PGIGI test",
+    caption = "Line: packaged model simulation; points: reference values read from Figure 3 curve."
+  ) +
+  theme_bw()
+
+fig3_ref |>
+  rename(
+    "Time (min)" = time,
+    "Figure 3 curve (mg/dL)" = fig3_curve,
+    "Simulated (mg/dL)" = sim_glucose,
+    "Difference (mg/dL)" = diff_mg_dl
+  ) |>
+  knitr::kable(digits = 1, caption = "Comparison against Figure 3 (Carpentier 2000 PGIGI).")
+
+stopifnot(max(abs(fig3_ref$diff_mg_dl)) < 3.0)
+```
+
+## Figure 4: 50 g and 75 g OGTT validations (Firth 1986 and Mari 2008)
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Lopez-Palau and Olais-Govea (2020): peripheral vascular glucose during the 50 g OGTT (Firth et al. 1986, solid) and 75 g OGTT (Mari et al. 2008, dashed)."}
+mod_50 <- mod |> ini(g_pv_b = 185, i_pv_b = 14, ogc0 = 50000)
+mod_75 <- mod |> ini(g_pv_b = 176, i_pv_b = 11.2, ogc0 = 75000)
+
+sim_50 <- rxode2::rxSolve(mod_50, ev_180, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |> mutate(Test = "50 g OGTT (Firth 1986)")
+sim_75 <- rxode2::rxSolve(mod_75, ev_180, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |> mutate(Test = "75 g OGTT (Mari 2008)")
+
+sim_fig4 <- bind_rows(sim_50, sim_75)
+
+fig4_ref <- tibble::tribble(
+  ~Test, ~time, ~fig4_curve,
+  "50 g OGTT (Firth 1986)", 0, 185,
+  "50 g OGTT (Firth 1986)", 30, 223,
+  "50 g OGTT (Firth 1986)", 60, 268,
+  "50 g OGTT (Firth 1986)", 90, 280,
+  "50 g OGTT (Firth 1986)", 120, 272,
+  "50 g OGTT (Firth 1986)", 180, 240,
+  "75 g OGTT (Mari 2008)", 0, 176,
+  "75 g OGTT (Mari 2008)", 30, 229,
+  "75 g OGTT (Mari 2008)", 60, 293,
+  "75 g OGTT (Mari 2008)", 90, 310,
+  "75 g OGTT (Mari 2008)", 120, 293,
+  "75 g OGTT (Mari 2008)", 180, 245
+) |>
+  left_join(sim_fig4 |> select(Test, time, sim_glucose = glucose_pv), by = c("Test", "time")) |>
+  mutate(diff_mg_dl = sim_glucose - fig4_curve)
+
+ggplot(sim_fig4, aes(time, glucose_pv, linetype = Test)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_point(data = fig4_ref, aes(time, fig4_curve, shape = Test), colour = "black", size = 2.2) +
+  geom_hline(yintercept = 140, linetype = "dotted", colour = "grey45") +
+  coord_cartesian(ylim = c(100, 400)) +
+  scale_linetype_manual(values = c("50 g OGTT (Firth 1986)" = "solid", "75 g OGTT (Mari 2008)" = "dashed")) +
+  labs(
+    x = "Time (min)",
+    y = "Peripheral vascular glucose (mg/dL)",
+    title = "Figure 4 -- 50 g and 75 g OGTT validations",
+    caption = "Lines: packaged model simulations; points: reference values read from Figure 4 curves."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+fig4_ref |>
+  rename(
+    "OGTT scenario" = Test,
+    "Time (min)" = time,
+    "Figure 4 curve (mg/dL)" = fig4_curve,
+    "Simulated (mg/dL)" = sim_glucose,
+    "Difference (mg/dL)" = diff_mg_dl
+  ) |>
+  knitr::kable(digits = 1, caption = "Comparison against Figure 4 (Firth 50 g and Mari 75 g OGTT).")
+
+# Both curves match Figure 4 within 5 mg/dL and exceed the WHO 2-h 140 mg/dL threshold
+stopifnot(
+  max(abs(fig4_ref$diff_mg_dl)) < 5.0,
+  sim_75$glucose_pv[sim_75$time == 120] >= 140
+)
+```
+
+# Assumptions and deviations
+
+Several typographical discrepancies in the published Supplement and captions
+were identified by dimensional analysis and verified numerically against
+Figures 1, 3, and 4:
+
+* **Swapped hepatic isolated-effect parameter tuples (Supplement p. 3):**
+  Supplement Section I.A lists the parameter vectors for `M_HGP^I_inf` and
+  `M_HGP^Gamma0` as `{0, eta_2, eta_3, 0}` and
+  `{eta_54, -eta_55, eta_56, -eta_57}`, respectively. Checking `M(1) = 1`
+  against Table S IV and comparing with Main Text Table 3 confirms those two
+  tuples are swapped: `M_HGP^I_inf` corresponds to `{eta_54, -eta_55, eta_56,
+  -eta_57}` (replaced by `[0.3240, -0.2020, 0.7625, -3.6977]` in T2DM) and
+  `M_HGP^Gamma0` corresponds to `{0, eta_2, eta_3, 0}` (replaced by
+  `[0, 1.495, 0.6773, -0.0469]` in T2DM). The packaged model uses the
+  biologically and Table-3-consistent assignment.
+* **Sign of `eta_58` in `r_KGE` (Supplement Eq. S8):** Eq. (S8) prints
+  `eta_58 + eta_59 * G_K` for `G_K >= 460 mg/dL`. Using `-eta_58 + eta_59 *
+  G_K` (`-330 + 0.872 * G_K`, Sorensen 1985) makes `r_KGE` continuous at
+  `G_K = 460 mg/dL` (`71.0` vs `71.12 mg/min`), whereas `+330` produces an
+  unphysical `+660 mg/min` jump. The continuous form `-eta_58 + eta_59 * G_K`
+  is used.
+* **Missing numerator exponent in `X` (Supplement p. 5):** Supplement p. 5
+  prints `X = G_H / (eta_37^eta_36 + eta_38 * G_H^eta_39)`, omitting the
+  Sorensen / Alverhag-Martin exponent `eta_36` on the numerator `G_H`. Without
+  the numerator exponent, `X ~ 1e-5` and `r_PIR` diverges to `> 1e5 mU/L`
+  during an OGTT; restoring `G_H^eta_36` reproduces Figures 3 and 4 within
+  `1-4 mg/dL`.
+* **Meal onset parameter in `OGC_s` (Supplement Eq. S10):** Eq. (S10) prints
+  `(t - eta_66)` inside the ramp terms while Table S IV tabulates both
+  `eta_66 = 4` (meal duration) and an otherwise unused `eta_67 = 0` (meal
+  start time). Using `t - eta_67` (onset at `t = 0` with duration `eta_66 = 4`
+  min) matches the rising phase of Figure 4 at `t = 15-30 min` within
+  `1-2 mg/dL`, whereas shifting by `eta_66 = 4` min under-predicts by
+  `8-10 mg/dL`.
+* **PGIGI infusion units (Main Text Methods, p. 3):** The text describes the
+  Carpentier et al. (2000) PGIGI steps as `1, 2, 3, 4, 6, 8 mg/(dL*min)`,
+  whereas Table S I requires `r_IVG` in `mg/min` and Carpentier et al. (2000)
+  infused `mg/(kg*min)`. Multiplying the step values by the T2DM cohort mean
+  body weight (`85 kg`) converts the steps to `85-680 mg/min` and reproduces
+  Figure 3 within `2 mg/dL` across all 270 min.
+* **Figure 4 caption:** The Figure 4 caption refers to "25 g and 75 g-OGTT"
+  with reversed citation attribution ("Mari et al., and Firth et al."), whereas
+  Main Text Methods and Results correctly specify 50 g OGTT (Firth et al.
+  1986; `G_PV^B = 185 mg/dL`, `I_PV^B = 14 mU/L`) and 75 g OGTT (Mari et al.
+  2008; `G_PV^B = 176 mg/dL`, `I_PV^B = 11.2 mU/L`). Simulating 50 g and 75 g
+  reproduces Figure 4 within `1-4 mg/dL`.
+* **Figure 2 (DeFronzo 1985) baseline:** Main Text Methods does not tabulate
+  separate multi-day fasting means (`x^B`) versus time-zero values (`x_0`) for
+  DeFronzo et al. (1985). Setting `g_pv_b = 149 mg/dL`, `i_pv_b = 25 mU/L`,
+  and `ogc0 = 70000 mg` matches the Figure 2 glucose peak time (`~75 min`) and
+  reproduces peak glucose within ~7% (`259` vs `~278 mg/dL`), while simulated
+  peak insulin is higher (`71` vs `~51 mU/L`) and lacks the rapid `t = 0-7 min`
+  step from `25` to `33 mU/L` seen in Figure 2b.
+* **Deterministic QSP model; no PKNCA:** The paper reports no inter-individual
+  or residual variability distributions and no drug pharmacokinetic dosing;
+  validation therefore follows the endogenous / mechanistic QSP checks (mass
+  balance, dimensional analysis, healthy steady-state hold and perturbation
+  recovery, and published clinical test curve replications) rather than PKNCA.
+* **Errata check:** No published erratum or corrigendum was identified in the
+  article metadata as of 2026-12-25.

@@ -1,0 +1,30 @@
+names:
+- REGION_ASIAPACIFIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in the Asia Pacific region, 0 = study site outside it.
+  Geographical study-site region indicator for multi-regional trials that report a
+  three-way North America / Europe / Asia Pacific split.
+reference_category: 0 (non-Asia-Pacific study sites; the specific reference set varies
+  per model -- in Sun 2025 the reference is North America, with Europe carried by
+  its own `REGION_EUROPE` indicator).
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+- Sun_2025_maribavir_dysgeusia.R
+- Sun_2025_maribavir_anemia.R
+notes: 'Broader than `REGION_JAPAN` and `REGION_EASTASIA`, which it therefore does
+  NOT alias: Asia Pacific as a trial-operations region conventionally spans East Asia,
+  South-East Asia and Oceania, so a subject enrolled in Australia has `REGION_ASIAPACIFIC
+  = 1` and `REGION_EASTASIA = 0`. Distinct from `RACE_ASIAN` (subject ancestry): Sun
+  2025 Table S2 records 41 subjects enrolled in Asia Pacific but 31 of Asian race,
+  so the two columns disagree for at least ten subjects in the founding cohort alone
+  -- a concrete reminder that region and ancestry are not interchangeable. Where a
+  paper''s three-way split has North America rather than the US as the reference,
+  the reference arm is "both `REGION_EUROPE` and `REGION_ASIAPACIFIC` equal 0" and
+  no separate North America indicator is registered. Scope: specific until a second
+  model ratifies the name; at that point consider promoting to `general` alongside
+  the rest of the `REGION_*` family.'
+gloss: canonical for Asia Pacific study-site indicator
+section: Geographic / enrollment-country indicators

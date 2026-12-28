@@ -1,0 +1,6 @@
+names:
+- bldeg
+role: Blood-pool LNP degradation reservoir in mRNA-LNP PBPK.
+example_models: Parhiz_2024_mRNALNP.R
+gloss: canonical blood-pool LNP degradation reservoir
+section: Whole-body blood / lymph compartments

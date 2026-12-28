@@ -1,0 +1,36 @@
+names:
+- SNP_ABCG2_RS2231142_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ABCG2* (BCRP) rs2231142 variant
+  alleles reported on the G>T strand convention: 0 = GG wild-type homozygote, 1 =
+  GT heterozygote, 2 = TT variant homozygote. Equivalently 0 = 421C/C, 1 = 421C/A,
+  2 = 421A/A on the dbSNP c.421C>A reference orientation. Time-invariant (germline
+  genotype). *ABCG2* encodes breast cancer resistance protein, the efflux transporter
+  that limits substrate absorption and facilitates renal and biliary excretion; the
+  Q141K variant impairs plasma-membrane localisation and function. The count form
+  carries the full three-genotype information in one column, so `model()` can derive
+  a per-allele slope, a carrier indicator, or -- as in the founding example -- a term
+  in a multi-SNP additive group score. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: rs2231142
+  note: '`rs2231142` genotype string (`"GG"` / `"GT"` / `"TT"`): derive the count
+    as the number of T alleles in the diplotype.'
+  from: bullet
+example_models: Wei_2025_methotrexate_genotype.R
+notes: 'Reference: (continuous). A count of 0 (GG / 421C/C wild-type homozygote) is
+  the natural reference. Auto-approved member of the `SNP_<GENE>_RS<rsid>_<allele>_COUNT`
+  family, following the `SNP_ABCB1_RS1045642_T_COUNT`, `SNP_CYP2B6_RS3745274_T_COUNT`
+  and `SNP_CYP4F2_RS2108622_T_COUNT` precedents. Composable with the binary siblings
+  `SNP_ABCG2_RS2231142_HOM` (recoverable as `== 2`) and `SNP_ABCG2_RS2231142_HET`
+  (recoverable as `== 1`); the count is the more general encoding and should be preferred
+  when the source resolves all three genotypes or needs an additive allele dose. **Strand
+  orientation:** papers report this SNP either as c.421C>A (dbSNP reference, variant
+  allele A) or as G>T on the opposite strand (variant allele T); these are the same
+  variant, so always map the paper''s genotype labels onto the variant-allele count
+  before assigning values -- see the `SNP_ABCG2_RS2231142_HOM` Notes for the full
+  mapping. Direction of effect in the founding paper: the T (variant) allele is associated
+  with REDUCED methotrexate clearance, consistent with impaired BCRP-mediated efflux.'
+gloss: canonical for ABCG2 rs2231142 (Q141K) variant T-allele count
+section: Pharmacogenomic SNPs
