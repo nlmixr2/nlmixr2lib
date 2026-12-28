@@ -1,0 +1,14 @@
+names:
+- Cbreath_volt
+role: Uncalibrated breath reading -- the ion-mobility-spectrometer peak height in
+  volt -- for the same exhaled drug that `Cbreath` reports in calibrated ppb. Algebraic
+  output, not an ODE state.
+example_models:
+- Kreuer_2014_propofol_lungdelay.R
+- Kreuer_2014_propofol_lungcmt.R
+notes: The ppb and volt readings differ by the spectrometer's non-linear calibration
+  curve, which is why the source fits a separate polynomial to each; the volt coefficients
+  are `cal_slope_breathv` / `cal_slope_breathv_quad`. The `_volt` suffix names the
+  instrument unit; another instrument's raw signal would take its own unit suffix.
+gloss: canonical raw ion-mobility-spectrometer breath signal output
+section: Paper-specific PD-endpoint output states

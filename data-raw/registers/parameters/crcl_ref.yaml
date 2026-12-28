@@ -1,0 +1,10 @@
+names:
+- crcl_ref
+type: paper-named-param
+role: Reference creatinine clearance or glomerular filtration rate.
+example_models:
+- HernandezLozano_2025_apramycin_human.R
+- Kim_2016_piperacillin.R
+- Lee_2025_piperacillin.R
+gloss: canonical reference creatinine clearance or glomerular filtration rate
+section: Paper-named mechanistic parameters

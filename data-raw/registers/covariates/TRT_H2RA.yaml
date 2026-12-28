@@ -1,0 +1,29 @@
+names:
+- TRT_H2RA
+- TRT_PCAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm drug-class indicators for gastric-acid suppression:
+  `TRT_H2RA` = 1 when the arm received a histamine H2-receptor antagonist (famotidine,
+  nizatidine, ranitidine, ...); `TRT_PCAB` = 1 when the arm received a potassium-competitive
+  acid blocker (vonoprazan, tegoprazan, ...). Mutually exclusive; both 0 on a proton
+  pump inhibitor or placebo arm.'
+reference_category: 0 (proton pump inhibitor or placebo arm).
+source_aliases:
+- alias: CLASS
+  note: '`CLASS` -- Howden 2025 NONMEM `$INPUT` column: `CLASS = 3` -> `TRT_H2RA =
+    1`, `CLASS = 5` -> `TRT_PCAB = 1`; the other levels (PPI, placebo) map to both
+    0.'
+  from: bullet
+- alias: H2RA
+  note: '`H2RA`, `P-CAB` -- Howden 2025 Table 1 drug-class labels.'
+  from: bullet
+example_models: Howden_2025_antisecretory_mbma.R
+notes: 'Specific scope. Class-level members of the `TRT_` family, following `TRT_ANTIPD1`
+  and the IgA-nephropathy class indicators: the source pools several agents under
+  each class, so no `TRT_<INN>` indicator applies. No PPI indicator is registered
+  because PPI is the reference class in the founding model; a source that needs one
+  should register `TRT_PPI` as a sibling here.'
+gloss: canonical for antisecretory drug-class treatment-arm indicators
+section: Formulation / assay / study

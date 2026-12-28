@@ -1,0 +1,19 @@
+names:
+- FORM_ISONIAZID_ADULT_FDC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = isoniazid given as the McLeod's Pharmaceuticals adult fixed-dose
+  combination tablet (rifampicin/isoniazid/pyrazinamide 150/75/400 mg or rifampicin/isoniazid
+  150/75 mg); 0 = any other isoniazid formulation (paediatric fixed-dose combinations
+  or single-drug isoniazid). Per-dose (or per-subject) binary indicator.
+reference_category: 0 (all other isoniazid formulations pooled).
+example_models: Galileya_2023_isoniazid.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Distinct from
+  the generic `FORM_FDC`, which contrasts any fixed-dose combination with single-drug
+  tablets; here the contrast is one manufacturer's adult combination against the paediatric
+  combinations and single-drug products. Used by 23 SHINE children weighing 25 kg
+  or more (Galileya 2023 Table 2).
+gloss: canonical for the McLeod's adult fixed-dose combination as the isoniazid formulation
+  indicator
+section: Formulation / assay / study

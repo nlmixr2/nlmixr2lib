@@ -1,0 +1,19 @@
+names:
+- CONMED_N803
+type: categorical
+scope: specific
+units: (binary)
+description: 1 = the animal received N-803 (nogapendekin alfa, an IL-15 superagonist)
+  alongside the modelled drug and RhmAbs, 0 = not. Per-animal (per-cohort) indicator.
+reference_category: 0 (no N-803).
+source_aliases:
+- alias: Group
+  note: '`Group` -- Phan 2026 deposited Monolix project (see `CONMED_RHMAB`); 1 only
+    for the `RhmAb-AZD5582 N803` cohort.'
+  from: bullet
+example_models: Phan_2026_azd5582_qsp.R
+notes: Member of the auto-approved `CONMED_<INN>` family (dev-code token N-803 in
+  place of an INN). Present only in combination with `CONMED_RHMAB`; see that entry
+  for how the paper's 3-level treatment-group covariate was decomposed.
+gloss: canonical for N-803 (IL-15 superagonist) co-treatment indicator
+section: Pregnancy / hormonal status

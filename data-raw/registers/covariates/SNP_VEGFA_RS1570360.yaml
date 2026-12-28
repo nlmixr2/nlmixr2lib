@@ -1,0 +1,27 @@
+names:
+- SNP_VEGFA_RS1570360
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *VEGFA* rs1570360 single-nucleotide
+  polymorphism (-1154 G > A; promoter region). 1 = at least one mutant (A) allele
+  present; 0 = homozygous wild-type (GG).
+reference_category: 0 (homozygous wild-type).
+source_aliases:
+- alias: cat1
+  note: '`cat1` -- Papachristos 2020 (used as the first categorical indicator in the
+    inter-compartmental clearance equation of the PK model; no formal column name
+    in the narrative).'
+  from: bullet
+example_models:
+- Papachristos_2020_bevacizumab_pk.R
+- Karatza_2022_bevacizumab_os_uniform_lrt.R
+- Karatza_2022_bevacizumab_os_uniform_lasso.R
+- Karatza_2022_bevacizumab_os_cox_lasso.R
+notes: 'Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC
+  cohort: 33%. The covariate is significant in the standalone PK model but does not
+  appear in the binding QSS or PK/PD models because in those models the inter-compartmental
+  clearance covariate effects are absorbed into the rs699947 effect on Q (PK/PD) or
+  into the K_ss / BM0 effects (QSS).'
+gloss: canonical for VEGF-A rs1570360 mutant indicator
+section: Pharmacogenomic SNPs

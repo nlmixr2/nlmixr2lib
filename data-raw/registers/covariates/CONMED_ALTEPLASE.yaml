@@ -1,0 +1,36 @@
+names:
+- CONMED_ALTEPLASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received concomitant intravenous alteplase (recombinant tissue
+  plasminogen activator, r-tPA; intravenous thrombolysis, IVT) before or concurrent
+  with the index PK measurement window, 0 = no concomitant alteplase. Time-fixed at
+  the index event in stroke / reperfusion contexts where IVT is administered in the
+  emergency window prior to endovascular thrombectomy. Distinct from the broader /
+  class-level "any thrombolytic" indicator (which would also include tenecteplase,
+  reteplase, urokinase, streptokinase); the canonical name is drug-specific because
+  the published popPK literature ties the covariate to alteplase pharmacokinetics
+  directly rather than to the broader tissue-plasminogen-activator class.
+reference_category: 0 (no concomitant alteplase / IVT).
+source_aliases:
+- alias: IVT
+  note: '`IVT` -- intravenous thrombolysis indicator; used in `Vos_2025_iminobiotin.R`
+    (Vos 2025 Supplemental Table S8 uses "IVT" interchangeably with "alteplase" because
+    the Dutch standard-of-care thrombolytic for LVO stroke in 2022-2023 was alteplase
+    exclusively; the same column form `IVT = 0/1` would translate to `CONMED_ALTEPLASE`
+    in any nlmixr2lib reuse).'
+  from: bullet
+example_models: Vos_2025_iminobiotin.R
+notes: 'General scope because alteplase is the dominant thrombolytic agent in acute
+  ischemic stroke worldwide (with tenecteplase emerging as the principal alternative);
+  future popPK models that combine concomitant tenecteplase as a covariate should
+  register a sibling `CONMED_TENECTEPLASE` canonical rather than reusing this one
+  (the two agents differ in plasmin-generation kinetics, fibrin specificity, and elimination
+  half-life and so should not be pooled). The Vos 2025 mechanism for the +65% CL effect
+  on 2-iminobiotin is not firmly established: the paper''s Discussion explicitly rules
+  out plasmin-mediated cleavage (2-IB is a small molecule, not a peptide like nerinetide),
+  so the indicator captures an empirical exposure shift rather than a defined biochemical
+  mechanism.'
+gloss: canonical for concomitant intravenous alteplase (r-tPA) coadministration indicator
+section: Concomitant / prior medication

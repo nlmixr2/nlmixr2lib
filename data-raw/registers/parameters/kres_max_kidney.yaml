@@ -1,0 +1,22 @@
+names:
+- kres_max_kidney
+- kres_max_liver
+- kres_max_lung
+- kres_max_other
+- kres_max_spleen
+- kres_max_tumor
+type: paper-named-param
+role: Maximum phagocytic or endocytic uptake rate constant, by tissue.
+name_notes:
+  kres_max_kidney: kidney maximum phagocytic or endocytic uptake rate constant.
+  kres_max_liver: liver maximum phagocytic or endocytic uptake rate constant.
+  kres_max_lung: lung maximum phagocytic or endocytic uptake rate constant.
+  kres_max_other: rest-of-body maximum phagocytic or endocytic uptake rate constant.
+  kres_max_spleen: spleen maximum phagocytic or endocytic uptake rate constant.
+  kres_max_tumor: tumour maximum cellular uptake rate constant.
+example_models:
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+- Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+gloss: canonical maximum phagocytic or endocytic uptake rate constant, by tissue
+section: Paper-named mechanistic parameters

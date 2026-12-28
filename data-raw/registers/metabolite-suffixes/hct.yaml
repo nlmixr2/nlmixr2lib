@@ -1,0 +1,13 @@
+names:
+- hct
+role: 'Hematocrit cell-type suffix for the proliferating pool and maturation chain
+  of a Friberg-style chain whose circulating output is hematocrit: `prol_hct`, `transit1_hct`...
+  `transitN_hct`.'
+example_models: Tosca_2024_givinostat.R
+notes: 'The terminal circulating pool of the chain is the registered `hct` compartment
+  itself, not `circ_hct`: hematocrit is a volume fraction rather than a cell count,
+  so it keeps its own name (see the `hct` compartment entry). The chain states carry
+  the same 0-1 fraction scale as `hct`, because a Friberg chain starts every pool
+  at the circulating baseline.'
+gloss: canonical hematocrit cell-type suffix
+section: Cell-type suffixes (Friberg multi-cell-type chains)

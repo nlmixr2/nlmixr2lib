@@ -1,0 +1,27 @@
+names:
+- DIS_HEFH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study arm enrolled patients with heterozygous familial hypercholesterolemia
+  (HeFH), 0 = non-HeFH cohort (the model reference).
+reference_category: 0 (non-HeFH arm).
+source_aliases:
+- alias: HEFH
+  note: '`HEFH` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_HEFH` form rename.'
+  from: header
+- alias: DIS_HEFH
+  note: '`HEFH` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_HEFH` form rename.'
+  from: header
+example_models:
+- Vargo_2014_statins_ezetimibe_mbma.R
+- Kuchimanchi_2018_evolocumab_ldlc.R
+- Jadhav_2023_bempedoicAcid_ldlc.R
+- Yan_2023_tafolecimab.R
+notes: Specific scope because the HeFH-cohort effect on statin response is paper-specific.
+  Sibling of `DIS_HOFH` (homozygous form, Pu_2021_evinacumab) and the broader `DIS_<indication>`
+  family.
+gloss: canonical for heterozygous familial hypercholesterolemia cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,24 @@
+names:
+- prob_lor
+role: Probability (0..1) of clinical loss of responsiveness (LOR; absence of eye opening,
+  head nodding, or other responsive behavior to mild shoulder prodding and verbal
+  command) during induction of general anesthesia, modelled as a function of anesthetic
+  effect-site concentration (e.g., probit `pnorm(slope * (effect - ec50))` or sigmoid
+  Emax).
+source_aliases:
+- alias: PLOR
+  note: '`PLOR`, `P_LOR`, "Probability of LOR" -- Kim 2010 Results, Figure 3, and
+    Table 4.'
+  from: header
+- alias: P_LOR
+  note: '`PLOR`, `P_LOR`, "Probability of LOR" -- Kim 2010 Results, Figure 3, and
+    Table 4.'
+  from: header
+example_models: Kim_2010_propofol.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_roc` (`Koo_2012_propofol.R`), which models recovery of consciousness
+  during emergence from anesthesia (decreasing with increasing propofol effect-site
+  concentration), whereas `prob_lor` models loss of responsiveness during induction
+  (increasing with effect-site concentration).
+gloss: canonical loss-of-responsiveness probability output
+section: MBMA placebo / drug arm output compartments

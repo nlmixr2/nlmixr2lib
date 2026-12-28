@@ -1,0 +1,30 @@
+names:
+- enterocyte
+role: Intestinal epithelial (enterocyte) compartment sitting between the intestinal
+  lumen (`intestine` or `gut_lumen`) and either the systemic circulation (`central`)
+  or the faecal path. Covers both (a) mucosal sequestration / turnover pools in nutrient
+  and trace-metal PBPK models where uptake from `gut_lumen` returns to `gut_lumen_lower`
+  by epithelial sloughing, and (b) mechanistic oral-absorption enterocyte pools that
+  mediate bidirectional P-glycoprotein (ABCB1) efflux back to `intestine` alongside
+  portal absorption onward into `central`.
+source_aliases:
+- alias: AGE
+  note: '`AGE` / `FENT` / `KENT` -- Campbell 2023 supplement code notation ("amount
+    of Mn in enterocytes").'
+  from: bullet
+- alias: Enterocyte
+  note: '`Enterocyte` / `losartan_ent` / `[Lent]` -- Babaev 2025 Figure 2, Supplementary
+    Table S2, and BioModels `MODEL2504020001`.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+- Babaev_2025b_losartan.R
+notes: Distinct from `presystemic`, which is defined around pre-systemic first-pass
+  metabolism splitting absorbed drug into intact parent and pre-systemically formed
+  metabolite; `enterocyte` carries unchanged substance in the intestinal epithelium
+  (either sequestered for sloughing as in Campbell 2023, or undergoing bidirectional
+  ABCB1 efflux to `intestine` and absorption to `central` without enterocyte metabolism
+  as in Babaev 2025).
+gloss: canonical intestinal epithelial compartment
+section: Paper-specific PD-endpoint output states

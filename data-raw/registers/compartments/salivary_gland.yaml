@@ -1,0 +1,16 @@
+names:
+- salivary_gland
+role: Bare salivary-gland tissue compartment; the lumped state representing all major
+  salivary glands (parotid and submandibular) in semi-physiologic distribution / dosimetry
+  models. Snake-cased on the multi-word-organ pattern already used by `small_intestine`
+  / `large_intestine` / `renal_cortex`, and singular (one lumped state, not one per
+  gland) on the pattern used by `kidney` for both kidneys.
+example_models: Siebinga_2023_lu177psma617.R
+notes: The salivary glands are the dose-limiting organ for PSMA-targeted radioligand
+  therapy (and a target of interest for any drug or radiotracer with salivary uptake),
+  so the state generalises beyond one paper and warrants a canonical rather than a
+  `paper_specific_compartments` declaration. In Siebinga 2023 this is the only compartment
+  with saturable (capacity-limited) uptake, parameterised by a maximum binding capacity
+  `bmax`; the canonical name carries no commitment to saturable vs first-order kinetics.
+gloss: canonical bare salivary-gland compartment
+section: Paper-specific PD-endpoint output states
