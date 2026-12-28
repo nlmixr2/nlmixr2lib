@@ -67,9 +67,43 @@ Load this reference only when the source paper supplies a NONMEM control stream 
 | `Y = F + EPS(1)` | `Cc ~ add(addSd)` |
 | `Y = F * (1 + EPS(1))` | `Cc ~ prop(propSd)` |
 | `Y = F * (1 + EPS(1)) + EPS(2)` | `Cc ~ prop(propSd) + add(addSd)` |
-| `Y = LOG(F) + EPS(1)` (log-transform-both-sides) | `Cc ~ prop(propSd)` (NONMEM "additive on log scale" ≡ proportional in linear space) — **or** `Cc ~ lnorm(expSd)` when the paper reports the residual as the log-normal SD directly. |
+| `Y = LOG(F) + EPS(1)` (`DV` log-transformed; "additive on the log scale", LTBS) | `Cc ~ lnorm(expSd)`, with `expSd = sqrt(SIGMA)` and `DV` on its original scale. Never `prop()`; see "Log-transformed data" below. |
+| `Y = LOG(F) + W*EPS(1)`, `$SIGMA 1 FIX` | Choose the form from how the source defines `W`; see "Log-transformed data" below. |
 | Conditional `IF (CMT.EQ.1) Y = … ELSE Y = …` (multi-output) | per-output residual lines: `Cc_<metab> ~ prop(propSd_<metab>)` etc. |
 | `IPRED=F`, `IRES=DV-IPRED`, `IWRES=IRES/W` | not needed — derived in `model()` only when the vignette consumes them; otherwise omit. |
+
+### Log-transformed data
+
+`log(DV) ~ N(log(F), sigma^2)` is a lognormal distribution, which is what
+`lnorm()` fits and simulates. `prop()` is a normal distribution with SD
+`propSd * F`: it has a different likelihood, a different spread once the SD is
+above about 0.3, and it simulates negative concentrations. Papers often call
+the log-additive error "approximately proportional" or report it as a %CV;
+that wording does not change the model that was fitted.
+
+When the source defines a log-scale weight `W`, match it exactly:
+
+| `W` in the source (SD of `log(DV)`) | nlmixr2 |
+|---|---|
+| `W = a` | `Cc ~ lnorm(expSd)` |
+| `W = SQRT(a**2 + (b/F)**2)` (the usual "combined error on log-transformed data"; `a` is the proportional part, `b` the additive part in concentration units) | `Cc ~ lnorm(expSd) + pow(addSd, powExp)`, with `powExp <- fixed(-1)` |
+| `W = SQRT(a**2 + (b*F)**2)` (error that grows with concentration on the log scale) | `Cc ~ lnorm(expSd) + prop(propSd)` |
+| `W = a + b*F` | `Cc ~ lnorm(expSd) + prop(propSd) + combined1()` |
+| `W = SQRT(a**2 + (b*LOG(F))**2)` | `Cc ~ lnorm(expSd) + propT(propSd)` |
+| `W = b*F` | `Cc ~ lnorm(NA) + prop(propSd)` |
+| `W = b*LOG(F)` (Monolix proportional error with a lognormal observation) | `Cc ~ lnorm(NA) + propT(propSd)` |
+
+- `lnorm(expSd) + add(addSd)` is not a combined model: `lnorm()` already is the
+  additive term on the log scale.
+- An observation that is itself a log (`lnalt ~ ...`, `log10_vl ~ ...`) keeps
+  the error of that output, usually `add()`; do not wrap it in `lnorm()` again.
+- A residual reported in log10 units is converted to natural-log units:
+  `expSd <- 0.2 * log(10)`.
+- Check the reported number: an SD on the log scale is used as is, a `$SIGMA`
+  variance needs `sqrt()`, and a %CV computed as `sqrt(exp(sigma^2) - 1)` needs
+  `sqrt(log(CV^2 + 1))`.
+- A covariate, an eta or a different endpoint on the log scale says nothing
+  about the residual error. Quote the source sentence that does.
 
 ## Scale factors and bioavailability
 

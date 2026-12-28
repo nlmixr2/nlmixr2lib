@@ -304,7 +304,7 @@ unchanged. Then re-read the source independently and walk through
 `references/verification-checklist.md`. Common pitfalls:
 
 - NONMEM THETA log-vs-linear reporting and `omega² = log(CV² + 1)` for log-normal variance.
-- NONMEM "additive on log-scale" ≡ proportional in nlmixr2's linear space.
+- NONMEM "additive on log-scale" (LTBS, `Y = LOG(F) + EPS(1)`) is `lnorm(expSd)`, never `prop()`; a combined log-scale `W` has its own form (`references/nonmem-translation.md`, "Log-transformed data").
 - Reference weight / age for allometric and maturation terms (70 kg? 5 kg? 40 weeks PMA?).
 - Reference category for categorical effects after composite-group renames.
 - Bioavailability target compartment.

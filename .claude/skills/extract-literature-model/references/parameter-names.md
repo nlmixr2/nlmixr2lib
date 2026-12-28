@@ -1050,7 +1050,7 @@ When the paper *does* report variability or residual error for an endogenous mod
 
 For multi-output models, the per-output form is `<errorname>_<output>` (parameter name first, output suffix second): `propSd_Ccsf`, `addSd_tumorSize`, `expSd_TotalTau`. The parent observation `Cc` uses the bare suffix-free form (`propSd`, `addSd`, `expSd`).
 
-Note in a comment when the source reports log-additive error (NONMEM `EPS(1)` on log-transformed observation); that often maps to either `propSd` (linear-space proportional) or `expSd` (log-normal lnorm), depending on how the residual is interpreted.
+When the source reports log-additive error (NONMEM `Y = LOG(F) + EPS(1)` on log-transformed observations), the parameter is `expSd` with `~ lnorm(expSd)`, not `propSd`. A combined error on log-transformed data, `W = SQRT(a**2 + (b/F)**2)`, is `~ lnorm(expSd) + pow(addSd, powExp)` with `powExp <- fixed(-1)`; see "Log-transformed data" in `nonmem-translation.md`.
 
 ## Covariate column names
 
