@@ -1,0 +1,290 @@
+---
+title: "Cannabidiol nose-to-brain PK, intranasal and intravenous (Eydelman 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cannabidiol nose-to-brain PK, intranasal and intravenous (Eydelman 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: [Pharmaceuticals (Basel) 2026;19(3):456](https://doi.org/10.3390/ph19030456)
+* Intranasal model: `Eydelman_2026_cannabidiol_intranasal_rat`
+* Intravenous model: `Eydelman_2026_cannabidiol_iv_rat`
+
+Eydelman and colleagues delivered cannabidiol (CBD) loaded in divanillin-crosslinked
+starch nanoparticles (CBD-SNPs) intranasally to rats and sampled plasma and brain at
+single destructive timepoints. They built a compartmental "nose-to-brain" model
+(Figure 1 and the Theoretical Section) in which the absorbed fraction of the nasal
+dose splits into two parallel first-order inputs: one into the systemic central
+compartment (`Ka1`) and one directly into a brain compartment (`Ka2`). Central and
+brain exchange bidirectionally (`K12(IN)` / `K21(IN)`), and the drug is eliminated
+only from the central compartment (`K10`).
+
+The companion intravenous arm (same 100 ug CBD dose, given as an IV bolus) was fit to a
+standard two-compartment model in which the brain is the outer (peripheral) compartment
+(Section 2). That arm supplies the elimination rate constant and central volume reused by
+the intranasal model, and it is packaged here as a second model so the intravenous plasma
+and brain-reference profiles can be reproduced as well.
+
+Both models are packaged. This paper therefore contributes two model files and this single
+vignette.
+
+```{r model-meta}
+mod_in <- readModelDb("Eydelman_2026_cannabidiol_intranasal_rat")
+mod_iv <- readModelDb("Eydelman_2026_cannabidiol_iv_rat")
+```
+
+# Population
+
+Single-dose study in male Sprague-Dawley rats (250-300 g), healthy, performed in Israel
+(Section 3.5). Each animal provided a single plasma (and brain) timepoint; 6-12 animals
+were used per timepoint per route (Section 2, Section 3.11). The intranasal dose was
+100 ug CBD (0.39 +/- 0.04 mg/kg), applied as 20 uL per nostril into both nostrils; the
+intravenous arm used the same 100 ug dose (0.36 +/- 0.01 mg/kg) in 5% ethanol / 0.75%
+Tween-80 saline given into the tail vein. Parameters are naive-pooled PKSolver compartmental
+fits (Section 3.10) to the per-timepoint mean plasma concentrations, so the models carry no
+between-animal variability and no reported residual-error magnitude.
+
+The same information is available programmatically via
+`readModelDb("Eydelman_2026_cannabidiol_intranasal_rat")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in
+the two model files under `inst/modeldb/specificDrugs/`. All intranasal structural values
+come from Eydelman 2026 Table 2, "IN Plasma" column, except `K10` and `V1`, which come from
+the "IV Plasma" column (the intranasal model reuses the IV-derived elimination constant and
+central volume). The intravenous model takes its four structural values from the "IV Plasma"
+column.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| IN | `lfdepot` (F)             | 0.479      | Table 2, IN, row "F" (47.9%) |
+| IN | `lka` (Ka1)               | 0.0489/min | Table 2, IN, row "Ka1" (44% of F*D) |
+| IN | `lka_brain` (Ka2)         | 0.0623/min | Table 2, IN, row "Ka2" (56% of F*D) |
+| IN | `lk_central_brain` (K12)  | 0.0697/min | Table 2, IN, row "K12(IN)" |
+| IN | `lk_brain_central` (K21)  | 0.0107/min | Table 2, IN, row "K21(IN)" |
+| IN | `lkel` (K10)              | 0.0275/min | Table 2, IV, row "K10" (applied to IN model) |
+| IN | `lvc` (V1)                | 276 mL     | Table 2, IV, row "V1" (applied to IN model) |
+| IV | `lkel` (K10)              | 0.0275/min | Table 2, IV, row "K10" |
+| IV | `lk_central_brain` (K12)  | 0.0897/min | Table 2, IV, row "K12" |
+| IV | `lk_brain_central` (K21)  | 0.0146/min | Table 2, IV, row "K21" |
+| IV | `lvc` (V1)                | 276 mL     | Table 2, IV, row "V1" |
+| IN | `d/dt(depot)` / `d/dt(brain)` / `d/dt(central)` | n/a | Equations 1, 5, 9; `Cc` is Equation 15 |
+| IV | `d/dt(central)` / `d/dt(brain)` | n/a | Standard two-compartment IV disposition (Section 2) |
+
+Note on `Ka2`: the running text (Section 2) prints the direct-brain absorption constant
+as "0.623 min-1", but the tabulated value is 0.0623 min-1. The table value is internally
+consistent (`Ka1 + Ka2 = Ka = 0.1112` and `Ka2/Ka = 0.56`), so 0.0623 is used and the
+text figure is read as a typographical slip of the decimal point.
+
+# Intravenous reference arm
+
+Both models are typical-value models (no between-animal variability), so each "cohort" is a
+single deterministic profile at the studied 100 ug dose. The IV dose is a bolus into
+`central`.
+
+```{r iv-sim}
+dose_ng <- 100000 # 100 ug CBD, expressed in ng
+
+ev_iv <- rxode2::et(amt = dose_ng, cmt = "central") |>
+  rxode2::et(seq(0, 120, by = 0.5)) |>
+  as.data.frame()
+ev_iv$id <- 1L
+ev_iv$treatment <- "IV"
+
+sim_iv <- rxode2::rxSolve(mod_iv, events = ev_iv, keep = "treatment") |> as.data.frame()
+sim_iv$id <- 1L
+```
+
+## Replicate Figure 2 - intravenous plasma profile
+
+```{r figure-2}
+# IV plasma means (ng/mL) digitised by the maintainers from Figure 2.
+fig2_obs <- tibble::tribble(
+  ~time, ~Cc,
+  5, 206, 10, 115, 15, 95, 20, 46, 30, 33, 40, 31, 45, 33, 60, 30, 90, 22, 120, 22
+)
+
+ggplot(sim_iv, aes(time, Cc)) +
+  geom_line(linewidth = 1, colour = "#1f3b73") +
+  geom_point(data = fig2_obs, colour = "#1f78b4", size = 2) +
+  labs(
+    x = "Time (min)", y = "CBD plasma level (ng/mL)",
+    title = "Figure 2 - intravenous CBD plasma profile",
+    caption = "Line: packaged IV model. Points: IV plasma means digitised from Figure 2 of Eydelman 2026."
+  )
+```
+
+The IV model reproduces the measured plasma means closely across the whole window (for
+example 206 ng/mL at 5 min and ~22 ng/mL at 120 min); the back-extrapolated t = 0
+concentration is `dose / V1` = `r round(dose_ng / 276)` ng/mL.
+
+# Intranasal nose-to-brain arm
+
+```{r in-sim}
+ev_in <- rxode2::et(amt = dose_ng, cmt = "depot") |>
+  rxode2::et(seq(0, 120, by = 0.5)) |>
+  as.data.frame()
+ev_in$id <- 1L
+ev_in$treatment <- "IN"
+
+sim_in <- rxode2::rxSolve(mod_in, events = ev_in, keep = "treatment") |> as.data.frame()
+sim_in$id <- 1L
+```
+
+## Replicate Figure 3 - intranasal plasma profile
+
+Figure 3 overlays the experimental mean plasma CBD concentrations against the profile
+predicted from the fitted model (Equation 15).
+
+```{r figure-3}
+# IN plasma means (ng/mL) digitised by the maintainers from Figure 3.
+fig3_obs <- tibble::tribble(
+  ~time, ~Cc,
+  0, 0, 5, 29, 10, 30, 15, 45, 20, 31, 30, 19, 45, 19, 60, 17.5, 90, 14.5, 120, 12.5
+)
+
+ggplot(sim_in, aes(time, Cc)) +
+  geom_line(linewidth = 1, colour = "#b3561d") +
+  geom_point(data = fig3_obs, colour = "#e07b39", size = 2) +
+  labs(
+    x = "Time (min)", y = "CBD plasma level (ng/mL)",
+    title = "Figure 3 - intranasal CBD plasma profile",
+    caption = "Line: packaged IN model. Points: experimental means digitised from Figure 3 of Eydelman 2026."
+  )
+```
+
+The intranasal model reproduces the published predicted plasma curve: a peak near 34 ng/mL
+at about 11 min followed by a slow terminal decline to roughly 12 ng/mL at 120 min,
+consistent with the reported intranasal plasma tmax of 10-15 min (Section 2).
+
+# Brain compartment (structural output)
+
+In both models the `brain` compartment is identified from the *plasma* kinetics: its
+exchange constants are reconstructed from the plasma hybrid rate constants and `K10`
+(Section 2), not fitted to the measured brain-tissue data. Consequently the brain amount
+each model predicts is a mathematical peripheral pool and does **not** reproduce the
+independently measured brain-tissue profile of Figure 4 (which peaks near 5 min for IV and
+10 min for IN). It is exposed as an amount (`Abrain`) for completeness only.
+
+```{r brain-amount}
+dplyr::bind_rows(
+  dplyr::transmute(sim_iv, time, Abrain, route = "IV"),
+  dplyr::transmute(sim_in, time, Abrain, route = "IN")
+) |>
+  ggplot(aes(time, Abrain / 1000, colour = route)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "CBD brain-compartment amount (ug)",
+    title = "Model brain-compartment amount (structural)",
+    caption = "Structural peripheral pool identified from plasma; not the measured brain tissue of Figure 4."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of each simulated plasma profile, compared against the
+areas under the curve the paper reports (Table 2: IV AUC0-inf = 13185.3 and
+IN AUC0-inf = 6844.3 ng*min/mL, both computed by the authors from the observed mean plasma
+data; their ratio, dose-normalised, is the reported 47.9% bioavailability).
+
+```{r pknca}
+run_nca <- function(sim, events, label) {
+  sn <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, treatment)
+  sn <- dplyr::bind_rows(
+    sn,
+    sn |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(sn, Cc ~ time | treatment + id)
+  dose_df <- events |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  intervals <- data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, auclast = TRUE, half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_iv <- run_nca(sim_iv, ev_iv, "IV")
+nca_in <- run_nca(sim_in, ev_in, "IN")
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs,
+  "IV",       13185.3,
+  "IN",       6844.3
+)
+
+# Pool the two single-group NCA results into one comparison table.
+cmp <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_iv, reference = dplyr::filter(published, treatment == "IV"),
+    by = "treatment",
+    units = c(aucinf.obs = "ng*min/mL"), tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_in, reference = dplyr::filter(published, treatment == "IN"),
+    by = "treatment",
+    units = c(aucinf.obs = "ng*min/mL"), tolerance_pct = 20
+  )
+)
+
+cmp |>
+  knitr::kable(
+    caption = "Simulated vs. published AUC0-inf by route. * differs from reference by >20%.",
+    align = c("l", "l", "r", "r", "r")
+  )
+```
+
+The simulated intravenous AUC matches the published value almost exactly (13175 vs
+13185.3 ng*min/mL), and the simulated intranasal AUC is within ~9% of the published value
+(about 6200 vs 6844.3 ng*min/mL). The small intranasal shortfall reflects that the
+published value is a trapezoidal integral of the observed mean concentrations whereas the
+simulated value is the integral of the fitted model, plus rounding in the published rate
+constants; it is not tuned. The dose-normalised ratio of the two reported AUCs is the
+paper's 47.9% intranasal bioavailability.
+
+# Assumptions and deviations
+
+- **No reported variability or residual error.** Both models' parameters are naive-pooled
+  PKSolver fits to per-timepoint mean concentrations, with no between-animal variability and
+  no published residual-error magnitude. They are therefore typical-value models and the
+  proportional residual error is set to 0 (`propSd <- fixed(0)`).
+- **Intranasal model reuses `K10` and `V1` from the intravenous fit.** The intranasal model
+  holds the elimination rate constant and central volume at the values the authors derived
+  from the intravenous arm (Table 2, "IV Plasma" column); they are not re-estimated for the
+  intranasal data and are held fixed in that model. The packaged intravenous model carries
+  the same two values as its own estimated parameters.
+- **`Ka2` text-vs-table discrepancy.** The direct nose-to-brain absorption constant is
+  printed as "0.623 min-1" in the running text but tabulated as 0.0623 min-1; the table
+  value is used because it is internally consistent with the reported total absorption
+  constant and the 44%/56% split (see the Source trace note).
+- **Brain compartment is a plasma-identified structural pool, not the measured brain
+  tissue.** In both models the brain exchange constants are reconstructed from the plasma
+  profile, so the predicted brain amount does not quantitatively reproduce the measured
+  brain-tissue concentrations of Figure 4. No brain volume is reported, so the brain output
+  is exposed as an amount rather than as a validated concentration.
+- **Figure 2 and Figure 3 observed means digitised by the maintainers** from the published
+  figures; the original per-animal data are not available. As of the date of this write-up
+  no correction notice has been published for the article.

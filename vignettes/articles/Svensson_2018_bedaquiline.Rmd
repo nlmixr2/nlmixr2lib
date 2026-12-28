@@ -48,7 +48,7 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | Parameter / equation | Value | Source |
 |---|---|---|
 | `lmat` (mean absorption time) | log(2.63) | Table 2 "MAT (h) = 2.63" (RSE 5.0%) |
-| `nn_fix` (transit compartments) | fixed(4) | Table 2 "NN = 4.00" (RSE 10.9%); held as integer 4 in this ODE chain |
+| `ntr` (transit compartments) | fixed(4) | Table 2 "NN = 4.00" (RSE 10.9%); held as integer 4 in this ODE chain |
 | `lcl` (CL/F, BDQ) | log(5.67) | Table 2 "CL_BDQ/F = 5.67 L/h" (RSE 10.1%) |
 | `lvc` (Vc/F, BDQ) | log(130) | Table 2 "V_BDQ/F = 130 L" (RSE 6.1%) |
 | `lq` (Q1/F, BDQ) | log(6.33) | Table 2 "Q_BDQ,1/F = 6.33 L/h" (RSE 9.6%) |

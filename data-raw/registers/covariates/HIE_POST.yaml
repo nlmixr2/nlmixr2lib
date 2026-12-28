@@ -1,0 +1,45 @@
+names:
+- HIE_POST
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has undergone a hypoxic-ischemic (HI) event and is in the
+  post-insult state (sustained cerebral injury and / or multi-organ stress that alters
+  drug disposition); 0 = no HI event. Time-varying within a subject as the indicator
+  flips from 0 to 1 at the documented HI insult time and remains 1 thereafter for
+  the modeled observation window. Common in neonatal-encephalopathy / perinatal-asphyxia
+  popPK studies (and potentially in adult cardiac-arrest / traumatic-arrest popPK
+  studies) where the HI event causes persistent reductions in hepatic and renal drug
+  clearance via CYP450 / UGT pathway impairment, decreased cardiac output, and multi-organ
+  dysfunction. The exact definition of "post-HI state" (e.g., calculated from a continuous
+  severity score thresholded to binary, or simply set to 1 from the documented insult
+  time onward) is paper-specific; document per-model in `covariateData[[HIE_POST]]$notes`.
+  Used as a binary state indicator on PK parameters (most commonly CL).
+reference_category: 0 (no HI event; pre-insult or never-insulted).
+source_aliases:
+- alias: AED
+  note: '`AED` -- used in `Ezzati_2014_dexmedetomidine_piglet.R` (the paper defines
+    `AED` as "acute energy depletion", computed by the time integral of beta-nucleotide-triphosphate
+    (NTP) peak-area changes during hypoxia-ischemia; in the final model the AED severity
+    score is used as a binary 0 / 1 state flag for whether the subject experienced
+    the HI insult, NOT as a continuous covariate -- 9 piglets had AED = 1 throughout
+    dosing and 1 control piglet had AED = 0). NOTE: the paper''s `AED` column-name
+    encodes a calculated NTP-integral severity score that the model dichotomises to
+    a 0 / 1 state flag; downstream users assembling event tables should set `HIE_POST
+    = 1` from the HI insult time onward for all HI-exposed subjects.'
+  from: bullet
+example_models: Ezzati_2014_dexmedetomidine_piglet.R
+notes: General scope because hypoxic-ischemic injury is a recurring exposure across
+  neonatal-encephalopathy, perinatal-asphyxia, and potentially adult cardiac-arrest
+  popPK studies. Distinct from `BURN_RECENT` (acute hypermetabolic phase indicator
+  with different physiology and a time-windowed threshold) and from `DIS_*` disease-state
+  indicators (which describe chronic conditions rather than acute insult states).
+  Distinct from `ORG_FAIL_COUNT` (integer organ-failure count) and `MORTRISK_HIGH`
+  (mortality risk score) -- HIE_POST is a binary state flag for a specific insult
+  exposure, not a downstream severity or outcome score. Future papers that report
+  a continuous HI severity score (e.g., AED integral, Sarnat staging, MRI biomarker)
+  could either (a) re-use `HIE_POST` as a binary derived from the continuous score,
+  or (b) register a sibling continuous canonical (e.g., `HIE_SEVERITY`) -- the maintainers
+  decide per paper.
+gloss: canonical for post hypoxic-ischemic event indicator
+section: Critical-illness severity

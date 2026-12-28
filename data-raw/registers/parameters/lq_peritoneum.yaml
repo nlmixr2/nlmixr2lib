@@ -1,0 +1,21 @@
+names:
+- lq_peritoneum
+type: log-transformed-pk
+role: Bidirectional inter-compartmental distribution clearance between `central` and
+  `peritoneum` (volume / time). Member of the `lq_<destination>` family (`lq_milk`,
+  `lq_elf`, `lq_vitreous`); bare form `q_peritoneum` is used inside `model()`, yielding
+  transfer micro-constants `q_peritoneum / vc` (central to peritoneum) and `q_peritoneum
+  / v_peritoneum` (peritoneum to central).
+source_aliases:
+- alias: Q
+  note: '`Q`, `Qpop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("intercompartmental
+    clearance", 20 L/h for tazobactam).'
+  from: header
+- alias: Qpop
+  note: '`Q`, `Qpop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("intercompartmental
+    clearance", 20 L/h for tazobactam).'
+  from: header
+example_models: Carrie_2024_tazobactam.R
+notes: Distinct from `lq` / `lq2`, which name exchange with generic peripheral compartments.
+gloss: canonical log-transformed central-to-peritoneum inter-compartmental clearance
+section: Paper-named mechanistic parameters

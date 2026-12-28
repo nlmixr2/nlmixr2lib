@@ -1,0 +1,30 @@
+names:
+- STUDY_DINO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the DINO study (Drug dosage Improvement in NeOnates;
+  NCT02421068, MEC-2014-067, NL47409.078.14), the prospective multicentre study of
+  preterm neonates in four Dutch level III NICUs (Erasmus MC-Sophia, Maxima Medical
+  Center, Maastricht UMC, Radboud UMC) with opportunistic scavenge sampling and LC-MS/MS
+  bioanalysis; 0 = record from the other dataset pooled into the same analysis. Per-record
+  (study-fixed) binary indicator.
+reference_category: 0 (the non-DINO dataset of the pooled analysis; for `Wu_2022_fentanyl.R`
+  the Helsinki continuous-infusion dataset of Saarenmaa 2000).
+source_aliases:
+- alias: ASY
+  note: '`ASY` -- the Wu 2022 ESM control stream column "Dataset identification. 0
+    for dataset 1 and 1 for dataset 2", where dataset 2 is DINO. Same orientation
+    as the canonical, no value transformation.'
+  from: bullet
+example_models:
+- Wu_2022_fentanyl.R
+- Wu_2023_paracetamol.R
+notes: 'The indicator identifies the study, not the assay: in `Wu_2022_fentanyl.R`
+  the two datasets also differ in bioanalysis (DINO LC-MS/MS vs Helsinki radioimmunoassay),
+  sampling route and BLOQ handling, and the paper attributes the residual split to
+  the dataset. Use `RIA_ASSAY` / `IMMUNOASSAY` instead when a paper attributes a residual
+  split specifically to the analytical method. The DINO cohort also underlies `Voller_2019_midazolam.R`,
+  which retains no study term.'
+gloss: canonical for the DINO neonatal dosing study cohort indicator
+section: Formulation / assay / study

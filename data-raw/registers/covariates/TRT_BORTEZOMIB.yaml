@@ -1,0 +1,70 @@
+names:
+- TRT_BORTEZOMIB
+- TRT_CARFILZOMIB
+- TRT_DARATUMUMAB
+- TRT_DARATUMUMAB_HYALURONIDASE
+- TRT_ELRANATAMAB
+- TRT_ISATUXIMAB
+- TRT_IXAZOMIB
+- TRT_LENALIDOMIDE
+- TRT_POMALIDOMIDE
+- TRT_TECLISTAMAB
+- TRT_BORTEZOMIB_DARATUMUMAB
+- TRT_BORTEZOMIB_LENALIDOMIDE
+- TRT_BORTEZOMIB_POMALIDOMIDE
+- TRT_BORTEZOMIB_THALIDOMIDE
+- TRT_CARFILZOMIB_DARATUMUMAB
+- TRT_CARFILZOMIB_ISATUXIMAB
+- TRT_CARFILZOMIB_LENALIDOMIDE
+- TRT_CARFILZOMIB_SELINEXOR
+- TRT_DARATUMUMAB_LENALIDOMIDE
+- TRT_DARATUMUMAB_POMALIDOMIDE
+- TRT_ISATUXIMAB_POMALIDOMIDE
+- TRT_IXAZOMIB_POMALIDOMIDE
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary study-arm regimen indicators for relapsed/refractory
+  multiple myeloma (RRMM) trials: 1 = the trial arm received the named regimen, 0
+  = otherwise. A single-INN name means that agent without another regimen-defining
+  agent; a joined name is the combination (proteasome inhibitors bortezomib, carfilzomib
+  and ixazomib; immunomodulatory imides lenalidomide, pomalidomide and thalidomide;
+  anti-CD38 antibodies daratumumab and isatuximab; anti-BCMA T-cell engagers elranatamab
+  and teclistamab; the exportin-1 inhibitor selinexor). `TRT_DARATUMUMAB_HYALURONIDASE`
+  is subcutaneous daratumumab co-formulated with recombinant human hyaluronidase PH20
+  (rHuPH20), kept apart from intravenous `TRT_DARATUMUMAB`. Background dexamethasone
+  is not part of the regimen definition. A property of the published trial arm in
+  a model-based meta-analysis (MBMA), not of an individual patient.'
+reference_category: 0. Exactly one indicator is 1 per arm; the founding models have
+  no placebo or reference regimen, so all indicators 0 returns only a reference intercept
+  with no clinical meaning.
+source_aliases:
+- alias: trt_reg
+  note: '`trt_reg` -- the Shah 2026 Monolix regimen code (Supporting Information model
+    code); each code is one indicator, mapped in each model''s `covariateData[[...]]$source_name`.
+    The source writes combinations with the agents in clinical order (''daratumumab+bortezomib'',
+    ''selinexor+carfilzomib'', ''daratumumab+rHuPH20'').'
+  from: bullet
+example_models:
+- Shah_2026_rrmm_neutropenia_mbma.R
+- Shah_2026_rrmm_orr_mbma.R
+- Cheng_2022_pomalidomide_mm003_mprotein.R
+- Cheng_2022_pomalidomide_mm007_mprotein.R
+- Cheng_2022_lenalidomide_mm009_mprotein.R
+notes: 'Specific scope. Members of the `TRT_<INN>` MBMA arm-indicator family (maintainers''
+  ruling of 2026-09-12; see `TRT_BENRALIZUMAB`), with combination regimens joined
+  by underscores in alphabetical INN order on the `TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN`
+  precedent: each combination is one indicator because the source estimates a separate
+  effect for it, not the sum of single-agent effects, so a daratumumab + pomalidomide
+  arm has `TRT_DARATUMUMAB_POMALIDOMIDE = 1` and `TRT_DARATUMUMAB = TRT_POMALIDOMIDE
+  = 0`. `HYALURONIDASE` names the rHuPH20 co-formulation partner, which carries no
+  anti-myeloma effect of its own. Distinct from the `COMBO_LEN_DEX` / `COMBO_POM_DEX`
+  / `COMBO_BELAMAF` indicators, which flag a backbone co-administered with some other
+  modelled drug in a popPK model; here the regimen itself is the modelled treatment.
+  The same indicators also serve as per-subject randomised-arm flags in an individual-level
+  model (Cheng 2022): there each one is a property of the subject''s arm, the control
+  arm carries all indicators 0 when its regimen is dexamethasone alone, and `TRT_BORTEZOMIB_POMALIDOMIDE`
+  was added for the pomalidomide + bortezomib + dexamethasone arm of CC-4047-MM-007,
+  whose control arm is `TRT_BORTEZOMIB`.'
+gloss: canonical for relapsed/refractory multiple-myeloma regimen indicators
+section: Formulation / assay / study

@@ -1,0 +1,39 @@
+names:
+- RENAL_ARC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject meets the study's definition of augmented renal clearance
+  (ARC), a supraphysiologic glomerular filtration rate seen in younger, less comorbid
+  critically ill and infected patients; 0 = not augmented. Counterpart at the opposite
+  pole of the `RENALIMP_*` family, for source papers that carry ARC as its own discrete
+  covariate rather than letting the continuous `CRCL` relationship extrapolate into
+  the supranormal range. ARC is conventionally established from a **measured** clearance
+  (a timed urine collection), not from a Cockcroft-Gault or MDRD estimate, so the
+  column is generally **not** derivable from `CRCL` by a threshold and must be supplied
+  from the measured value; the threshold and the assay must both be documented in
+  per-model `covariateData[[RENAL_ARC]]$notes`.
+reference_category: 0 (renal function not augmented). Where a source paper records
+  the flag in only one contributing study, every subject outside that study takes
+  the reference level, which must be stated per model.
+source_aliases:
+- alias: ARC
+  note: '`ARC` -- data-set column name in the Li 2019 avibactam NONMEM control stream
+    (supplementary Data S1, `CLCLCR` block); used in `Li_2019_avibactam.R`.'
+  from: bullet
+example_models: Li_2019_avibactam.R
+notes: 'Scope `specific` until a second model ratifies it. **Deliberately NOT folded
+  into `CRCL`**, and deliberately not expressed as a `RENALIMP_*` level: the `RENALIMP_*`
+  family partitions *reduced* renal function into severity strata that share one reference,
+  whereas ARC is a separate binary flag that coexists with the continuous renal covariate
+  and modifies how that covariate acts rather than replacing it. **Distinct from a
+  high `CRCL` value.** The two are not interchangeable even when a paper''s ARC threshold
+  is expressed in mL/min, because ARC is established by a measured clearance while
+  `CRCL` normally holds an estimate; a subject can have an estimated `CRCL` above
+  the ARC threshold without being flagged, and a flagged subject''s estimated `CRCL`
+  can fall below it. Where a source paper''s ARC flag interacts with the `CRCL` relationship
+  (as in the founding model, where it both rescales one arm and gates the other),
+  encode both behaviours -- a model that reproduces only the rescaling will silently
+  mis-predict ARC subjects at low estimated clearance.'
+gloss: canonical for augmented-renal-clearance indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,38 @@
+names:
+- STRAIN_SHR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species rat-strain indicator: 1 = subject is a spontaneously
+  hypertensive rat (SHR), 0 = subject is a normotensive Wistar-Kyoto (WKY) rat. The
+  WKY strain is the generally accepted normotensive control strain for the SHR, so
+  the two form a natural hypertensive / normotensive contrast within one species.
+  Used when a preclinical analysis pools both strains and estimates strain-specific
+  baseline values for the quantities the model turns over.'
+reference_category: 0 (normotensive WKY rat in Snelder 2014; other reference strains
+  permitted for future extractions provided the per-paper reference is documented
+  in `covariateData[[STRAIN_SHR]]$notes`).
+source_aliases:
+- alias: Strain
+  note: '`Strain` -- the Table 1 study-overview column in Snelder 2014, whose levels
+    are the literal strings `SHR` and `WKY`.'
+  from: bullet
+example_models: Snelder_2014_cardiovascular_rat.R
+notes: 'Member of the `STRAIN_<GROUP>` family established by `STRAIN_C57BI6`, which
+  explicitly invites parallel canonicals for additional strains; this is the family''s
+  first **rat** member, the two existing ones (`STRAIN_C57BI6`, `STRAIN_NUDE`) being
+  mouse strains. The family is species-agnostic by construction -- it is the within-species
+  strain that is named, not the species -- so no species qualifier is added to the
+  name; a future model needing to distinguish, say, a mouse SHR-analogue would register
+  its own member. **The indicator gates baselines, not mechanism.** In the founding
+  example the strain difference in feedback strength that the paper reports (feedback
+  about twofold higher in WKY than in SHR) is NOT a strain term: feedback is a power
+  function of the individual baseline MAP, so the strain effect on feedback emerges
+  from the lower WKY baseline rather than from this column. A model that used `STRAIN_SHR`
+  to switch a mechanism directly would be doing something the founding example deliberately
+  avoided, and should say so in its covariate notes. Distinct from `DIS_HYPERT`, which
+  is a human medical-history comorbidity flag: `STRAIN_SHR` identifies a genetic line
+  whose hypertension is one of several correlated phenotypes, and it is time-fixed
+  by genotype rather than by clinical history.'
+gloss: canonical for spontaneously-hypertensive-rat strain indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

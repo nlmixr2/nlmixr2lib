@@ -1,0 +1,21 @@
+names:
+- STUDY_25220_28117
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from either of the tocilizumab subcutaneous studies NA25220
+  or 28117; 0 = any other study. Subject-level (time-fixed).
+reference_category: 0 (all other studies).
+source_aliases:
+- alias: STUD
+  note: '`STUD` (`ST2 = 1 if STUD = 25220 or 28117`) -- Jamois 2025 Table S6; Table
+    S1 labels the effect ''ka, NA25220''.'
+  from: bullet
+example_models:
+- Jamois_2025_tocilizumab_ra.R
+- Jamois_2025_tocilizumab_crs.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; one indicator
+  covers two studies because the model gives them a single shared effect, as `STUDY_DORZA_EARLY`
+  does.
+gloss: canonical for the tocilizumab SC studies NA25220 / 28117 indicator
+section: Formulation / assay / study
