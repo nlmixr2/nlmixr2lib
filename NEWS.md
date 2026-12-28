@@ -11,6 +11,17 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- The bacterial and tumour growth rate is now named with the registered
+  `kgrow` / `lkgrow` family in every model that used the unregistered
+  `kgrowth` spelling (36 models, including the Nielsen time-kill family,
+  Chatterjee and Courlet TGI models and Zazo 2024). Simulation output columns
+  `kgrowth`, `kgrowth1`, `kgrowth2` and `kgrowthmax` are now `kgrow`,
+  `kgrow_resting` and (Azzariti 2023) `kgrow` / `kgrow_eff`, and covariate
+  effects such as `e_braf_mut_kgrowth` are now `e_braf_mut_kgrow`; equations
+  and values are unchanged. `Gu_2025_rivaroxaban` documents its screened serum
+  calcium as `CALCIUM`, and `AitOudhia_2016_sunitinib` now describes its
+  `tumor` state as tumour volume (mm^3) rather than an amount of sunitinib.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
