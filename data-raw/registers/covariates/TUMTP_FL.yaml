@@ -1,0 +1,23 @@
+names:
+- TUMTP_FL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = follicular lymphoma (FL), 0 = other tumor types. Time-fixed per subject.
+  FL is the most common indolent non-Hodgkin lymphoma (NHL) subtype, derived from
+  germinal-center B cells and characterized by the t(14;18) BCL2-IGH translocation
+  in most cases.
+reference_category: 0 = all other tumor types (in Lu 2017 the implicit reference is
+  the union of DLBCL and other non-FL NHL when paired with `TUMTP_DLBCL = 0` and `TUMTP_OTHER_NHL
+  = 0`; the Lu 2017 covariate model uses FL itself as the reference category, so the
+  indicator does not appear explicitly in `model` -- both `TUMTP_DLBCL` and `TUMTP_OTHER_NHL`
+  are 0 for FL patients).
+example_models:
+- Lu_2017_polatuzumab_neuropathy.R
+- BravoPadros_2026_odronextamab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_BCL` (a broader pooled-residual indolent-B-cell-lymphoma
+  indicator in Gibiansky 2014 that lumps FL with other indolent histologies); use
+  `TUMTP_FL` when the source paper names follicular lymphoma in isolation.
+gloss: canonical for follicular lymphoma indicator
+section: Oncology

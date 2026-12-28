@@ -1,0 +1,29 @@
+names:
+- FORM_ELZ_HARDGEL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral elinzanetant dose was given as the hard-gelatin capsule;
+  0 = the dose was given as the soft-gel capsule, as the aqueous oral suspension,
+  or intravenously. Per-dose-record indicator distinguishing the hard gel capsule
+  used in the early phase I food-effect study and in the RELENT-1 proof-of-mechanism
+  study from the soft-gel capsule that was carried into the phase III programme.
+reference_category: 0 (soft-gel capsule, aqueous suspension and intravenous solution
+  pooled; source `FORM` levels 1, 2 and 4).
+source_aliases:
+- alias: FORM3
+  note: '`FORM3` -- used in `Willmann_2024_elinzanetant.R`. Willmann 2024 Data S1
+    defines `FORM3 = 1 when FORM = 3, else 0`, where the source data file''s `FORM`
+    column codes the formulation and level 3 is the hard gel capsule.'
+  from: bullet
+example_models: Willmann_2024_elinzanetant.R
+notes: 'Scope: specific because the reference level pools three elinzanetant-protocol
+  formulations rather than expressing a general pharmaceutical contrast. Distinct
+  from `FORM_CAPSULE` (capsule vs non-capsule oral liquid), which cannot express this
+  comparison because both the test and the reference formulation here are capsules
+  -- the contrast is hard-gelatin shell versus soft-gel shell. If a later extraction
+  needs the same hard-gel-versus-soft-gel contrast for a different drug, promote a
+  general `FORM_HARDGEL` canonical and record this entry as an alias rather than adding
+  a second drug-specific name.'
+gloss: canonical for the elinzanetant hard-gelatin capsule formulation indicator
+section: Occasion / period (IOV)

@@ -1,0 +1,485 @@
+---
+title: "Infliximab in perianal fistulizing Crohn's disease (Mulders 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab in perianal fistulizing Crohn's disease (Mulders 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mulders_2026_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Mulders_2026_infliximab"))$description`
+* Article: [doi:10.1093/ecco-jcc/jjag151](https://doi.org/10.1093/ecco-jcc/jjag151)
+  (open access; PMC13692796)
+
+ATLANTIC was a prospective single-centre cohort (Amsterdam UMC) of adults
+with Crohn's disease starting standard intravenous infliximab induction
+(5 mg/kg at weeks 0, 2 and 6). Mulders et al. fitted a two-compartment
+population PK model with linear elimination in NONMEM 7.5 to the
+induction-phase concentrations (weeks 0-14) and found that severe,
+progressive perianal fistulizing disease (TOpClass 2c-i, 2c-ii or 4)
+increases infliximab clearance by 23%, on top of the effects of body
+weight, serum albumin and anti-drug antibodies.
+
+# Population
+
+The analysis included 148 patients (intention-to-treat; Table 1): 62 with
+perianal fistulizing Crohn's disease (PFCD) and 86 with luminal Crohn's
+disease only (LCD). Median age was 31 [IQR 22-46] years (PFCD) and 34
+[25-49] years (LCD); 50% and 63% were female; median body weight 69
+[60-78] and 72 [63-81] kg; baseline serum albumin 41 [38-44] g/L in both
+groups. Among PFCD patients, 25% were TOpClass 1 or 2a, 48% TOpClass 2b
+and 27% (n = 17) TOpClass 2c-i, 2c-ii or 4. Concomitant immunomodulators
+or methotrexate were used by 66% (PFCD) and 83% (LCD). The covariate model
+was fitted to 398 induction-phase samples (387 troughs, 11 intermediate
+levels), 11% of them below the 0.03 ug/mL LLOQ and handled with the M3
+method.
+
+The same information is available programmatically via
+`readModelDb("Mulders_2026_infliximab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg, albumin 44 g/L, no ADA, no severe fistula) | 0.324 L/day | Table 2; Results 3.2 |
+| `lvc` (Vc, 70 kg) | 4.35 L | Table 2 (footnote equation prints 4.44) |
+| `lvp` (Vp, 70 kg) | 1.63 L | Table 2 (footnote equation prints 1.62) |
+| `lq` (Q, 70 kg) | 0.140 L/day | Table 2 (footnote equation prints 0.147) |
+| `e_wt_cl` | 0.465 | Table 2 |
+| `e_alb_cl` | -0.931 | Table 2 |
+| `e_ada_cl` | 4.19 (multiplicative, `4.19^ADA_POS`) | Table 2 and footnote equation |
+| `e_dis_perianal_fistula_sev_cl` | 1.23 (multiplicative) | Table 2 and footnote equation |
+| `e_wt_vc`, `e_wt_vp`, `e_wt_q` | 0.385, 1.08, 1.26 (fixed) | Table 2 (`#`, fixed to Hanzel 2021) |
+| `etalcl` | 28.0% CV, omega^2 = log(1 + 0.28^2) = 0.0755 | Table 2 |
+| `addSd` | 0.603 mg/L | Table 2 |
+| `propSd` | 0.295 | Table 2 |
+| `CL = CL_typ (ALB/44)^-0.931 (WT/70)^0.465 4.19^ADA 1.23^fistula` | n/a | Table 2 footnote |
+| `Vc, Vp, Q = typ (WT/70)^exponent` | n/a | Table 2 footnote |
+| Two-compartment, linear elimination, IIV on CL only, combined error | n/a | Methods 2.4 |
+
+# Covariate column naming
+
+| Source covariate | Canonical column |
+|------------------|------------------|
+| body weight (kg, time-dependent) | `WT` |
+| serum albumin (g/L, time-dependent) | `ALB` |
+| anti-drug antibodies, presence (time-dependent) | `ADA_POS` |
+| fistula disease activity (1 = TOpClass 2c-i, 2c-ii or 4) | `DIS_PERIANAL_FISTULA_SEV` |
+
+Luminal-only patients and PFCD patients with TOpClass 1, 2a or 2b all have
+`DIS_PERIANAL_FISTULA_SEV = 0`.
+
+# Covariate effects reported in the Results
+
+Section 3.2 restates the covariate model as percentage changes in
+clearance. These are reproduced deterministically from the packaged model
+by solving it for one record per covariate combination and reading the
+individual `cl`.
+
+```{r covariate-effects}
+mod <- rxode2::rxode(readModelDb("Mulders_2026_infliximab"))
+mod_typ <- rxode2::zeroRe(mod)
+
+cov_grid <- tibble::tribble(
+  ~label,                       ~WT, ~ALB, ~ADA_POS, ~DIS_PERIANAL_FISTULA_SEV,
+  "reference",                   70,   44,        0,                         0,
+  "albumin 22 g/L",              70,   22,        0,                         0,
+  "weight 44 kg",                44,   44,        0,                         0,
+  "weight 125 kg",              125,   44,        0,                         0,
+  "ADA present",                 70,   44,        1,                         0,
+  "severe perianal fistula",     70,   44,        0,                         1
+) |>
+  mutate(id = row_number(), time = 0, evid = 0, cmt = "central", amt = 0)
+
+cl_tab <- rxSolve(mod_typ, cov_grid, keep = "label", returnType = "data.frame") |>
+  select(label, cl)
+cl_of <- function(lbl) cl_tab$cl[cl_tab$label == lbl]
+
+effects <- tibble::tibble(
+  Effect = c(
+    "Typical CL (L/day)",
+    "Albumin 44 -> 22 g/L",
+    "Weight 44 -> 125 kg",
+    "ADA present",
+    "Progressive perianal fistula"
+  ),
+  Paper = c("0.324", "+91%", "+63%", "+319%", "+23%"),
+  Model = c(
+    sprintf("%.3f", cl_of("reference")),
+    sprintf("%+.0f%%", 100 * (cl_of("albumin 22 g/L") / cl_of("reference") - 1)),
+    sprintf("%+.0f%%", 100 * (cl_of("weight 125 kg") / cl_of("weight 44 kg") - 1)),
+    sprintf("%+.0f%%", 100 * (cl_of("ADA present") / cl_of("reference") - 1)),
+    sprintf("%+.0f%%", 100 * (cl_of("severe perianal fistula") / cl_of("reference") - 1))
+  )
+)
+knitr::kable(effects, caption = "Covariate effects on CL: Mulders 2026 Results 3.2 vs the packaged model.")
+
+stopifnot(
+  abs(cl_of("reference") - 0.324) < 1e-6,
+  abs(cl_of("albumin 22 g/L") / cl_of("reference") - 1.91) < 0.005,
+  abs(cl_of("weight 125 kg") / cl_of("weight 44 kg") - 1.63) < 0.005,
+  abs(cl_of("ADA present") / cl_of("reference") - 4.19) < 1e-6,
+  abs(cl_of("severe perianal fistula") / cl_of("reference") - 1.23) < 1e-6
+)
+```
+
+All five statements in the Results are reproduced to the printed precision.
+
+# Typical-value induction troughs
+
+The standard induction regimen is 5 mg/kg at weeks 0, 2 and 6, with
+troughs drawn before the week 2 and week 6 infusions and at week 14. A
+typical 70 kg patient at the cohort's median baseline albumin (41 g/L), ADA
+negative, is solved with and without severe perianal disease. The infusion
+duration is not stated in the paper; 2 hours is assumed.
+
+```{r typical-troughs}
+dose_days <- c(0, 14, 42)
+trough_days <- c(14, 42, 98)
+inf_dur <- 2 / 24
+
+make_typical <- function(id, sev, wt = 70, alb = 41) {
+  doses <- tibble(
+    id = id, time = dose_days, evid = 1, amt = 5 * wt,
+    dur = inf_dur, cmt = "central"
+  )
+  obs <- tibble(
+    id = id, time = trough_days, evid = 0, amt = 0,
+    dur = 0, cmt = "central"
+  )
+  bind_rows(doses, obs) |>
+    mutate(WT = wt, ALB = alb, ADA_POS = 0, DIS_PERIANAL_FISTULA_SEV = sev) |>
+    arrange(time, desc(evid))
+}
+
+ev_typ <- bind_rows(make_typical(1L, 0), make_typical(2L, 1))
+typ <- rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+  mutate(
+    week = time / 7,
+    group = ifelse(id == 1, "No severe perianal disease", "Severe perianal disease")
+  )
+
+# Medians read from Figure 2 (weeks 2 and 6) and Results 3.3 (week 14).
+observed_median <- tibble::tribble(
+  ~week, ~LCD, ~PFCD,
+  2,      22,   20.5,
+  6,      15,   11.5,
+  14,     4.8,  2.9
+)
+
+typ_wide <- typ |>
+  select(week, group, Cc) |>
+  pivot_wider(names_from = group, values_from = Cc) |>
+  left_join(observed_median, by = "week")
+
+typ_wide |>
+  rename(
+    "Week" = week,
+    "Model: no severe perianal disease (ug/mL)" = `No severe perianal disease`,
+    "Model: severe perianal disease (ug/mL)" = `Severe perianal disease`,
+    "Observed median LCD (ug/mL)" = LCD,
+    "Observed median PFCD (ug/mL)" = PFCD
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value troughs (70 kg, albumin 41 g/L, ADA negative) vs observed medians.")
+
+# The typical patient without severe perianal disease should sit near the LCD
+# median at weeks 2 and 6 (before ADA formation and maintenance changes).
+ratio_lcd <- typ_wide$`No severe perianal disease`[1:2] / typ_wide$LCD[1:2]
+stopifnot(all(ratio_lcd > 0.75 & ratio_lcd < 1.33))
+```
+
+The typical patient without severe perianal disease lands close to the
+observed LCD medians at weeks 2 and 6, and somewhat below them at week 14.
+The severe-disease typical patient falls below the PFCD medians, as
+expected, because the PFCD medians pool all TOpClass categories and only
+27% of PFCD patients are in the severe category.
+
+## Sensitivity to the footnote-equation structural values
+
+Table 2 and the equations printed beneath it disagree on the typical
+volumes and intercompartmental clearance (Vc 4.35 vs 4.44 L, Vp 1.63 vs
+1.62 L, Q 0.140 vs 0.147 L/day); CL (0.324 L/day) agrees. The packaged
+model uses the Table 2 estimates. The difference changes the induction
+troughs by a few percent:
+
+```{r footnote-sensitivity}
+typ_alt <- rxSolve(
+  mod_typ, ev_typ,
+  params = c(lvc = log(4.44), lvp = log(1.62), lq = log(0.147)),
+  returnType = "data.frame"
+)
+pct_diff <- 100 * (typ_alt$Cc / typ$Cc - 1)
+tibble(
+  Week = typ$week,
+  Group = typ$group,
+  "Table 2 values (ug/mL)" = typ$Cc,
+  "Footnote values (ug/mL)" = typ_alt$Cc,
+  "Difference (%)" = pct_diff
+) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(pct_diff) < 10))
+```
+
+# Virtual cohort
+
+Two arms of 200 virtual patients approximate the Table 1 demographics.
+Weight is log-normal around the arm median with the Table 1 IQR, redrawn
+into the 44-125 kg range quoted in the Results; baseline albumin is normal
+(median 41 g/L, IQR 38-44), redrawn into 22-54 g/L. In the PFCD arm 27%
+of patients (17/62 in Table 1) have severe perianal disease. All patients
+are ADA negative: ADAs were only measured when a trough was below
+1 ug/mL and the median time to ADA development was 20 weeks, beyond most
+of the induction window. Covariates are held at their baseline values.
+
+```{r cohort}
+set.seed(20261023)
+n_arm <- 200L
+
+draw_in_band <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- draw(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_arm <- function(arm, wt_median, wt_iqr, n_sev, id_offset) {
+  sdlog <- log(wt_iqr[2] / wt_iqr[1]) / 1.349
+  tibble(
+    id = id_offset + seq_len(n_arm),
+    arm = arm,
+    WT = draw_in_band(n_arm, function(n) rlnorm(n, log(wt_median), sdlog), 44, 125),
+    ALB = draw_in_band(n_arm, function(n) rnorm(n, 41, 6 / 1.349), 22, 54),
+    ADA_POS = 0,
+    DIS_PERIANAL_FISTULA_SEV = as.numeric(seq_len(n_arm) <= n_sev)
+  )
+}
+
+cohort <- bind_rows(
+  make_arm("LCD", 72, c(63, 81), 0L, 0L),
+  make_arm("PFCD", 69, c(60, 78), round(n_arm * 17 / 62), n_arm)
+)
+
+obs_grid <- sort(unique(c(seq(0, 98, by = 1), dose_days + inf_dur, trough_days)))
+
+events <- bind_rows(
+  cohort |> crossing(time = dose_days) |>
+    mutate(evid = 1, amt = 5 * WT, dur = inf_dur),
+  cohort |> crossing(time = obs_grid) |>
+    mutate(evid = 0, amt = 0, dur = 0)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxSolve(mod, events, keep = "arm", returnType = "data.frame")
+```
+
+## Replicates Figure 2: induction troughs by phenotype
+
+```{r fig3, fig.width = 7, fig.height = 4}
+troughs <- sim |>
+  filter(time %in% trough_days) |>
+  mutate(week = factor(paste("Week", time / 7), levels = paste("Week", c(2, 6, 14))))
+
+ggplot(troughs, aes(arm, Cc)) +
+  geom_jitter(width = 0.2, alpha = 0.3, size = 0.8) +
+  stat_summary(fun = median, geom = "crossbar", width = 0.5, colour = "steelblue") +
+  facet_wrap(~week, scales = "free_y") +
+  labs(
+    x = NULL, y = "Infliximab trough (ug/mL)",
+    title = "Simulated induction troughs (replicates Figure 2 of Mulders 2026)",
+    caption = "Bars: simulated median. 200 virtual patients per arm."
+  ) +
+  theme_bw()
+```
+
+```{r trough-table}
+sim_summary <- troughs |>
+  group_by(week, arm) |>
+  summarise(
+    sim_median = median(Cc),
+    sim_q25 = quantile(Cc, 0.25),
+    sim_q75 = quantile(Cc, 0.75),
+    .groups = "drop"
+  )
+sim_summary |>
+  rename(
+    "Week" = week, "Arm" = arm, "Simulated median" = sim_median,
+    "Simulated Q1" = sim_q25, "Simulated Q3" = sim_q75
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated trough medians and IQR (ug/mL).")
+```
+
+At week 14 the paper reports observed medians of 2.9 [IQR 1.1-5.5] ug/mL
+(PFCD) and 4.8 [1.9-6.6] ug/mL (LCD). The simulated medians reproduce the
+order of magnitude and the direction of the difference. The simulated gap
+between arms is smaller than the observed one because the model attributes
+a clearance increase only to the severe TOpClass subgroup; the Discussion
+notes that the clearance difference across the whole PFCD cohort did not
+reach statistical significance.
+
+## Target attainment (Figure 3)
+
+```{r target-attainment}
+targets <- tibble::tribble(
+  ~time, ~arm,   ~target, ~paper_pct,
+  14,    "LCD",  20,      62,
+  14,    "PFCD", 20,      54,
+  42,    "LCD",  15,      51,
+  42,    "PFCD", 15,      33,
+  98,    "LCD",  5,       46,
+  98,    "PFCD", 10,      9
+)
+attain <- troughs |>
+  inner_join(targets, by = c("time", "arm")) |>
+  group_by(week, arm, target, paper_pct) |>
+  summarise(sim_pct = 100 * mean(Cc >= target), .groups = "drop")
+attain |>
+  rename(
+    "Week" = week, "Arm" = arm, "Target (ug/mL)" = target,
+    "Observed (%)" = paper_pct, "Simulated (%)" = sim_pct
+  ) |>
+  knitr::kable(digits = 0, caption = "Proportion reaching the trough target: Figure 3 / Results 3.3 vs simulation.")
+```
+
+The observed week 2 percentages are read from Figure 3; the week 6 and
+week 14 values are stated in Results 3.3. The simulated cohort carries no
+anti-drug antibodies, no time-varying albumin and no dose intensification,
+so it reproduces the overall pattern (falling attainment from week 2 to
+week 14, lower attainment in PFCD) rather than the exact percentages. The
+largest gap is week 14 in LCD; the simulation omits the additional week 10
+infusion that 15% of LCD (and 21% of PFCD) patients received, which raises
+week 14 troughs.
+
+## Individual clearance by phenotype (Figure 1)
+
+```{r fig2, fig.width = 6, fig.height = 4}
+cl_ind <- sim |>
+  filter(time == 0) |>
+  select(id, arm, cl) |>
+  left_join(cohort |> select(id, DIS_PERIANAL_FISTULA_SEV), by = "id") |>
+  mutate(group = case_when(
+    arm == "LCD" ~ "Luminal CD",
+    DIS_PERIANAL_FISTULA_SEV == 1 ~ "TOpClass >= 2c",
+    TRUE ~ "TOpClass 1-2b"
+  ))
+
+ggplot(cl_ind, aes(group, cl)) +
+  geom_violin(fill = "grey85") +
+  stat_summary(fun = median, geom = "point", colour = "firebrick", size = 2) +
+  labs(
+    x = NULL, y = "Individual clearance (L/day)",
+    title = "Simulated individual CL (compare Figure 1 of Mulders 2026)"
+  ) +
+  theme_bw()
+
+cl_ind |>
+  group_by(group) |>
+  summarise(median_cl = median(cl), .groups = "drop") |>
+  rename("Group" = group, "Simulated median CL (L/day)" = median_cl) |>
+  knitr::kable(digits = 3)
+```
+
+Figure 1 shows post-hoc clearance medians of about 0.35 L/day (luminal CD
+and TOpClass 2b), about 0.42 L/day (TOpClass 1 or 2a) and about 0.45 L/day
+(TOpClass >= 2c). Those post-hoc values include the effects of each
+patient's observed albumin and ADA status, which the virtual cohort does
+not reproduce.
+
+# PKNCA validation
+
+PKNCA is run over the first dosing interval (day 0 to the week 2 trough)
+for each arm. The paper reports no NCA, so the table documents the
+packaged model's single-dose behaviour rather than comparing against a
+published value.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), time <= 14) |>
+  select(id, time, Cc, arm)
+
+dose_df <- events |>
+  filter(evid == 1, time == 0) |>
+  select(id, time, amt, dur, arm)
+
+conc_obj <- PKNCAconc(sim_nca, Cc ~ time | arm + id, concu = "mg/L", timeu = "day")
+dose_obj <- PKNCAdose(dose_df, amt ~ time | arm + id, doseu = "mg", route = "intravascular", duration = "dur")
+
+intervals <- data.frame(start = 0, end = 14, cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(summary(nca_res), caption = "First-interval NCA (day 0-14) after 5 mg/kg IV, by arm.")
+```
+
+```{r nca-check}
+nca_tab <- as.data.frame(nca_res)
+auc_by_arm <- nca_tab |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+# Higher clearance in the severe subgroup must lower the PFCD arm's exposure.
+stopifnot(auc_by_arm$med[auc_by_arm$arm == "PFCD"] < auc_by_arm$med[auc_by_arm$arm == "LCD"] * 1.05)
+```
+
+# Assumptions and deviations
+
+* **Structural values: Table 2 vs footnote equation.** Table 2 reports
+  Vc 4.35 L, Vp 1.63 L and Q 0.140 L/day with RSEs and bootstrap
+  intervals; the equations printed beneath Table 2 give 4.44 L, 1.62 L and
+  0.147 L/day. The packaged model uses the Table 2 estimates, which are the
+  values reported with precision and bootstrap intervals; the sensitivity
+  section above shows that the alternative changes induction troughs by
+  only a few percent. Table 2 also labels Vc and Vp in "L/day"; they are
+  volumes in L.
+* **Fixed parameters.** Methods 2.4 states that Q and Vp were fixed to the
+  values of Hanzel 2021. Table 2, however, reports RSEs and bootstrap
+  intervals for Vp and Q, marks only the weight exponents on Vc, Vp and Q
+  as fixed (`#`), and its Vp and Q values (1.63 L, 0.140 L/day) differ from
+  Hanzel 2021's (1.93 L, 0.598 L/day); the three exponents (0.385, 1.08,
+  1.26) match Hanzel 2021 exactly. The packaged model follows Table 2:
+  the weight exponents on Vc, Vp and Q are `fixed()` and Vp and Q are
+  treated as estimated.
+* **IIV.** Only IIV on CL was modelled (Methods 2.4). The 28.0% is read as
+  a CV of a log-normal distribution and converted with
+  omega^2 = log(1 + CV^2).
+* **Residual error.** Combined additive (0.603 mg/L) and proportional
+  (0.295) error, encoded as `add(addSd) + prop(propSd)`. The M3 method for
+  BLQ samples is an estimation feature and has no simulation counterpart.
+* **Infusion duration.** Not reported; 2 hours assumed in the simulations.
+* **Dosing.** The virtual cohort receives only the standard 5 mg/kg at
+  weeks 0, 2 and 6; the intensified induction (10 mg/kg, 1-2%) and extra
+  week 10 infusions (15-21%) seen in the study are not simulated.
+* **Time-varying covariates.** Weight, albumin and ADA status were
+  time-dependent in the analysis (Supplementary Table S1). The virtual
+  cohort holds each at its baseline value and sets ADA negative throughout.
+* **Covariate distributions.** Weight and albumin distributions are
+  approximated from Table 1 medians and IQRs; the albumin band (22-54 g/L)
+  is assumed, using the lower value cited in the Results.
+* **Observed values from figures.** Week 2 and week 6 trough medians and
+  week 2 target-attainment percentages were read from Figures 2 and 3 by
+  the maintainers and are approximate.
+* **Data window.** The covariate model was estimated on induction-phase
+  data (weeks 0-14). Use beyond week 14 extrapolates beyond the data that
+  informed the covariate effects.
+* **New covariate.** `DIS_PERIANAL_FISTULA_SEV` was registered for the
+  TOpClass >= 2c indicator.
