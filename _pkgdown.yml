@@ -10096,6 +10096,8 @@ navbar:
         href: articles/Beredaki_2024_micafungin.html
       - text: "Micafungin serum inoc1e4 (Beredaki 2024)"
         href: articles/Beredaki_2024_micafungin.html
+      - text: "Microplastic (MohamedNor 2021)"
+        href: articles/MohamedNor_2021_microplastic.html
       - text: "Midazolam (Bardol 2025)"
         href: articles/Bardol_2025_clonidine_midazolam_sedation.html
       - text: "Midazolam (Brill 2014)"
@@ -20550,6 +20552,7 @@ articles:
   - articles/Moes_2016_tacrolimus
   - articles/Moes_2022_tocilizumab
   - articles/Moffett_2017_antithrombin
+  - articles/MohamedNor_2021_microplastic
   - articles/Mohamed_2012_colistin
   - articles/Mohamed_2012_gentamicin
   - articles/Mohamed_2013_procainamide

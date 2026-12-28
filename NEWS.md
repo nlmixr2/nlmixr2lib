@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Burgert 2021 artefenomel (OZ439) and MMV390048 (MMV048) exponential within-host malaria PK/PD models ([doi:10.1128/AAC.01539-20](https://doi.org/10.1128/AAC.01539-20)) -- malaria-naive adults in *P. falciparum* (3D7) volunteer infection studies.
+- Add Mohamed Nor 2021 microplastic lifetime accumulation ([doi:10.1021/acs.est.0c07384](https://doi.org/10.1021/acs.est.0c07384)) -- mechanistic gut-and-tissue toxicokinetic mass balance for the general human population (children and adults).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
