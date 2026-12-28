@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kloosterboer 2021 risperidone ([doi:10.1111/bcp.14465](https://doi.org/10.1111/bcp.14465)) -- children and adolescents with autism spectrum disorder.
+- Add Cruz-Loya 2022 levothyroxine and liothyronine thyroid hormone regulation QSP (p-THYROSIM) ([doi:10.3389/fendo.2022.888429](https://doi.org/10.3389/fendo.2022.888429)) -- healthy euthyroid volunteers and hypothyroid / thyroidectomized adults across sex and BMI.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
