@@ -1280,10 +1280,16 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Atrasentan (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
+      - text: "Atrasentan bnp (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
       - text: "Atrasentan hf edema (Koomen 2021)"
         href: articles/Koomen_2021_atrasentan.html
       - text: "Atrasentan kidney (Koomen 2021)"
         href: articles/Koomen_2021_atrasentan.html
+      - text: "Atrasentan uacr (Koomen 2021b)"
+        href: articles/Koomen_2021b_atrasentan.html
       - text: "Atrazine human pbpk (Campbell 2016)"
         href: articles/Campbell_2016_atrazine.html
       - text: "Atrazine rat pbpk (Campbell 2016)"
@@ -19734,6 +19740,7 @@ articles:
   - articles/Koomen_2020_aleglitazar
   - articles/Koomen_2020_dapagliflozin
   - articles/Koomen_2021_atrasentan
+  - articles/Koomen_2021b_atrasentan
   - articles/Koomen_2023_tacrolimus
   - articles/Koopman_2023_factorix
   - articles/Koopman_2025_albutrepenonacogAlfa

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Delage 2021 [177Lu]Lu-1C1m-Fc anti-TEM-1 antibody ([doi:10.3390/pharmaceutics13010096](https://doi.org/10.3390/pharmaceutics13010096)) -- preclinical mouse whole-body biodistribution of a radiolabelled fusion protein antibody.
+- Add Koomen 2021 atrasentan PK and UACR / BNP exposure-response ([doi:10.1111/dom.14252](https://doi.org/10.1111/dom.14252)) -- adults with type 2 diabetes and chronic kidney disease (SONAR enrichment period).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

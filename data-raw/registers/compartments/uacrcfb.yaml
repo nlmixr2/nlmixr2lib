@@ -1,16 +1,21 @@
-names:
-- uacrcfb
+names: uacrcfb
 role: 'Percentage change in the urine albumin-to-creatinine ratio from the patient''s
-  own pre-treatment value, `100 * (UACR(t) / UACR(0) - 1)`, used as an albuminuria
-  endpoint by exposure-response models of kidney-protective drugs. Signed: a NEGATIVE
-  value is a fall in albuminuria, i.e. treatment benefit. Algebraic output in the
-  founding model (no ODE state).'
-example_models: vanderAartvanderBeek_2021_dapagliflozin_uacr.R
-notes: Formed by the library-wide `<state>cfb` convention on the registered `uacr`
-  state, and a PERCENT change like `crcfb`, because albuminuria changes are analysed
-  on the log-ratio scale. A model of an absolute (mg/g) change should register a sibling
-  rather than overload this name. Distinct from the `uacr` state (the modelled level)
-  and from the `UACR` baseline covariate.
+  own pre-treatment value, `100 * (UACR(t) / UACR(0) - 1)` = `100 * (UACR(t) - UACR(0))
+  / UACR(0)`, used as an albuminuria (kidney-protection surrogate) endpoint by exposure-response
+  models of kidney-protective drugs. Signed: a NEGATIVE value is a fall in albuminuria,
+  i.e. treatment benefit. Algebraic output in the founding models (no ODE state).
+  The landmark of the change (for example the end of a 6-week run-in) must be stated
+  in each model''s `description`.'
+example_models:
+- vanderAartvanderBeek_2021_dapagliflozin_uacr.R
+- Koomen_2021b_atrasentan_uacr.R
+notes: Formed by the library-wide `<state>cfb` convention (see `crcfb`, `bcvacfb`)
+  on the registered `uacr` state, and a PERCENT change because albuminuria changes
+  are analysed on the log-ratio scale. A model of an absolute (mg/g) change, log-scale
+  change, or fractional change should register a sibling rather than overload this
+  name. Distinct from the `uacr` / `uacrObs` state (the modelled absolute level in
+  mg/g), from the `UACR` baseline covariate, and from relative-change INPUT covariate
+  columns supplied to downstream outcome models.
 gloss: canonical percentage change from baseline in urine albumin-to-creatinine ratio
   output
 section: Depression-severity clinical scores
