@@ -5197,11 +5197,11 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Description:** 1 = subject's baseline 21-gene type I IFN signature score is at or above the paper-specified high/low cut-off, 0 = below cut-off.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** 0 (low).
 - **Source aliases:**
   - `GRNUM` -- used in `Volkova_2025_SLE_ifn_qsp.R` (Volkova 2025 Monolix code; INVERTED, 1 = IFNGS-low, so `BGENE21_HIGH = 1 - GRNUM`).
-- **Example models:** `Almquist_2022_anifrolumab.R` (binary high-IFN indicator on CL); `Volkova_2025_SLE_ifn_qsp.R` (cut-off 2.75 on baseline 21-gene IFNGS from the bimodal MUSE distribution; the IFNGS synthesis rate constant is multiplied by `exp(-1.57 * (1 - BGENE21_HIGH))`, i.e. 4.8-fold lower in IFNGS-low patients). `Almquist_2026_anifrolumab.R` (lupus nephritis; source column `IFNHIGH`, same direction; CL multiplied by `0.781^(1 - BGENE21_HIGH)`).
+- **Example models:** `Almquist_2022_anifrolumab.R` (binary high-IFN indicator on CL); `Volkova_2025_SLE_ifn_qsp.R` (cut-off 2.75 on baseline 21-gene IFNGS from the bimodal MUSE distribution; the IFNGS synthesis rate constant is multiplied by `exp(-1.57 * (1 - BGENE21_HIGH))`, i.e. 4.8-fold lower in IFNGS-low patients); `Almquist_2026_anifrolumab.R` (lupus nephritis; source column `IFNHIGH`, same direction; CL multiplied by `0.781^(1 - BGENE21_HIGH)`); `Chia_2022_anifrolumab.R` (pooled TULIP-1/TULIP-2 SLE PK/PD model; inherits the Almquist 2022 PK backbone).
 - **Notes:** Pair with continuous `BGENE21` when the paper reports both. The high/low cut-off is paper-specific (commonly the population median) and must be documented in `covariateData[[BGENE21_HIGH]]$notes` for every model that uses this covariate. The maintainers chose `BGENE21_HIGH` (not `IFNGS_HIGH`) so the link to the existing `BGENE21` register entry is explicit while the binary nature stays visible in the column name.
 
 ### IFNA_MAX (**canonical for per-subject maximum serum interferon-alpha concentration**)
