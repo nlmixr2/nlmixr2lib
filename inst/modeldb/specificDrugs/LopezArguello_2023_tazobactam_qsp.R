@@ -15,6 +15,28 @@ LopezArguello_2023_tazobactam_qsp <- function() {
     "npbp56",
     "nperi"
   )
+  paper_specific_parameters <- c(
+    "fini_1a",
+    "fini_1b",
+    "fini_2",
+    "fini_3",
+    "fini_4",
+    "fini_5",
+    "n_pbp1a_0",
+    "n_pbp1b_0",
+    "n_pbp2_0",
+    "n_pbp3_0",
+    "n_pbp4_0",
+    "n_pbp56_0",
+    "n_peri_lysed",
+    "noise_1a",
+    "noise_1b",
+    "noise_2",
+    "noise_3",
+    "noise_4",
+    "noise_5",
+    "rate_influx_scaled"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -80,8 +102,7 @@ LopezArguello_2023_tazobactam_qsp <- function() {
       description = "Static extracellular tazobactam concentration applied in the PBP-binding assay. Scales the rate of net influx and PBP access (Eq 1: Rate_Influx/access = Rate_Influx/access,scaled x C_drug).",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- studied at 4 mg/L (a fixed concentration within the clinically relevant range; MIC not determined for beta-lactamase inhibitors)",
-      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events).",
+      notes = "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'. Held static for the 60-min assay (no dosing events). Reference: n/a -- studied at 4 mg/L (a fixed concentration within the clinically relevant range; MIC not determined for beta-lactamase inhibitors).",
       source_name = "C_drug"
     )
   )

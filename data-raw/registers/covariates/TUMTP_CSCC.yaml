@@ -1,0 +1,20 @@
+names:
+- TUMTP_CSCC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = cutaneous squamous cell carcinoma (CSCC; metastatic or locally advanced),
+  0 = other tumor types.
+reference_category: 0 = all other tumor types (in Nguyen 2022 the reference is NSCLC,
+  with miscellaneous advanced solid tumors sharing the reference CL).
+source_aliases:
+- alias: TUMTYPN
+  note: '`TUMTYPN` (integer-coded tumor type; level 1 = CSCC in the Nguyen 2022 control
+    stream) -- decompose into `TUMTP_CSCC = as.integer(TUMTYPN == 1)`.'
+  from: bullet
+example_models: Nguyen_2022_cemiplimab.R
+notes: 'Follows the `TUMTP_<type>` decomposition pattern. Distinct from `TUMTP_NSCLC_SQUAM`
+  (squamous NSCLC histology) and `TUMTP_ESCC` (oesophageal squamous cell carcinoma):
+  the CSCC primary is cutaneous.'
+gloss: canonical for cutaneous-squamous-cell-carcinoma tumor-type indicator
+section: Oncology

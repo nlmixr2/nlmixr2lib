@@ -1,0 +1,18 @@
+names:
+- ae_count
+role: 'Ordinal score of how many distinct side effects a patient reports at a visit,
+  truncated at a paper-specific maximum (Widmer 2008: 0, 1, 2, or 3 or more), modelled
+  as a cumulative-logit (proportional-odds) endpoint `ae_count ~ c(p0, ..., p<K-1>)`,
+  whose simulated category `k` is a count of `k - 1` and whose unlisted last category
+  is the truncation level.'
+example_models:
+- Widmer_2008_imatinib_ae_cml.R
+- Widmer_2008_imatinib_ae_gist.R
+notes: 'A count of different side effects, not a severity grade: one grade-3 event
+  scores 1 and three grade-1 events score 3. It stands in for CTCAE grading where
+  grading was not recorded, so it is not interchangeable with the severity-graded
+  outputs (`prob_teae_grade3`, `prob_teae_grade2`) or with the action-graded `teae_dosemod`.
+  Record the truncation level per model; a source that truncates elsewhere uses the
+  same name with a different number of listed probabilities.'
+gloss: canonical ordinal count-of-side-effects score output
+section: Paper-specific PD-endpoint output states

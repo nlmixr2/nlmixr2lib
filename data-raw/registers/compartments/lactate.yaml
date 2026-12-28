@@ -1,0 +1,7 @@
+names:
+- lactate
+role: Endogenous plasma lactate produced at the rate of glucose elimination and first-order
+  eliminated. State holds a concentration (mmol/L).
+example_models: Oualha_2014_epinephrine.R
+gloss: canonical plasma lactate
+section: Endogenous metabolic species

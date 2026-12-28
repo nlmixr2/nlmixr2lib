@@ -9,6 +9,8 @@ Mo_2014_azd1208_mouse <- function() {
   vignette <- "Mo_2014_lifespan_tgi"
   units <- list(time = "day", dosing = "mg/kg", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("lkin0")
+
   compartmentData <- list(
     depot = list(analyte = "AZD1208", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "AZD1208", units = "mg/kg", specimen = "plasma", verified = TRUE),

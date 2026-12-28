@@ -1,0 +1,20 @@
+names:
+- OOC1
+- OOC2
+- OOC3
+- OOC4
+type: binary
+scope: specific
+units: (binary)
+description: Mutually exclusive occasion indicators for a crossover / multi-period
+  design. Exactly one is 1 per observation.
+example_models:
+- Xie_2019_agomelatine.R
+- Salinger_2019_pretomanid.R
+notes: Renamed from the source file's lower-case `ooc1..ooc4` on 2026-09-09, when
+  the ALL-CAPS convention became machine-enforced; the source spellings are recorded
+  in `Xie_2019_agomelatine.R`'s `source_name` fields. This remains the already-decomposed
+  legacy form -- new models should prefer the integer-valued `OCC` canonical above
+  and decompose into binary indicators inside `model`.
+gloss: canonical for mutually-exclusive crossover occasion indicators
+section: Occasion / period (IOV)

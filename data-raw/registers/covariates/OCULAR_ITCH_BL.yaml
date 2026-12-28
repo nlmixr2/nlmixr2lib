@@ -1,0 +1,21 @@
+names:
+- OCULAR_ITCH_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Baseline ocular itching score of one eye at the screening conjunctival
+  allergen challenge (CAC): the mean of every itching score recorded for that eye
+  at the screening challenge(s), each rated 0-4 in 0.5-unit steps at 3, 5 and 7 min
+  after the allergen instillation. Per-eye and time-fixed; a surrogate of the patient''s
+  allergen (histamine) sensitivity. Units: 0-4.'
+example_models: Fidler_2018_olopatadine.R
+notes: 'Reference: paper-specific centring value; record it per model (the median
+  2.8 in the founding model). Follows the `<X>_BL` baseline pattern (`SPGA_BL`, `C3_BL`).
+  Distinct from the outcome itself, the ordinal `ocular_itch` endpoint (see `compartment-names.md`),
+  and from `SCORE_PPNRS`, which is the 0-10 skin peak-pruritus numeric rating scale.
+  A model whose eyes are scored separately carries one value per eye; supply the column
+  per record of that eye. A baseline CAC conjunctival-redness score is a different
+  concept and needs its own entry.'
+gloss: canonical for baseline conjunctival-allergen-challenge ocular itching score
+  of the eye
+section: Disease severity scores

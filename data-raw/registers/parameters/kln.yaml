@@ -1,0 +1,12 @@
+names:
+- kln
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kln: maximal influx rate of naive effector T cells into the tumour.
+example_models:
+- Yamada_2025_oncolyticVirus_mouse_qsp.R
+- vandenMaagdenberg_2025_a2ar_tme_qsp.R
+gloss: canonical maximal influx rate of naive effector T cells into the tumour, Yamada
+  2025 and vandenMaagdenberg 2025 models
+section: Parameters shared within one model lineage

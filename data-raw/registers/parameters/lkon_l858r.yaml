@@ -1,0 +1,12 @@
+names:
+- lkon_l858r
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkon_l858r: log-transformed association rate constant for binding to EGFR L858R.
+example_models:
+- Liang_2024_osimertinib_qsp.R
+- Liang_2024b_osimertinib_qsp.R
+gloss: canonical log-transformed association rate constant for binding to EGFR L858R,
+  Liang 2024 and Liang 2024b models
+section: Parameters shared within one model lineage

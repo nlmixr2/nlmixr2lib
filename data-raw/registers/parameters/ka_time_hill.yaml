@@ -1,0 +1,19 @@
+names:
+- ka_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent of the Hill-type time-dependent absorption rate described
+  under [[ka_t50]]. Log form `lka_time_hill`.
+scale: 'As for [[cl_time_hill]] (maintainers'' ruling 2026-12-01): bare `ka_time_hill`
+  in `ini()` when the source estimated the coefficient itself, fixed it, or does not
+  say; `lka_time_hill` (with `ka_time_hill <- exp(lka_time_hill)` in `model()`) only
+  where the source estimated its logarithm.'
+source_aliases:
+- alias: gamma
+  note: '`gamma` -- Alhadab 2020 Table 2 (''shape factor'').'
+  from: bullet
+example_models: Alhadab_2020_venetoclax_ritonavir.R
+notes: Follows [[cl_time_hill]] and [[ec50_time_hill]]. Distinct from `gam1`, the
+  Weibull-absorption shape, which raises the product `ra * tad` inside an exponential
+  rather than `tad` inside a Hill ratio.
+gloss: canonical Hill coefficient of a sigmoidal-in-time absorption rate
+section: Bare structural PK parameters
