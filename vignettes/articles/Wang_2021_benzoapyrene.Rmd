@@ -1,0 +1,661 @@
+---
+title: "Benzo[a]pyrene and 3-OHBaP rat PBK (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzo[a]pyrene and 3-OHBaP rat PBK (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2021_benzoapyrene_rat_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2021_benzoapyrene_rat_pbpk"))$description`
+* Article: [Arch Toxicol 2021;95(10):3323-3340](https://doi.org/10.1007/s00204-021-03128-7) ([PMC8448719](https://pmc.ncbi.nlm.nih.gov/articles/PMC8448719/))
+* Supplements: Supplementary Material 1 (complete Berkeley Madonna PBK model
+  code) and Supplementary Material 2 (Figure S1, repeated-dose 3-OHBaP blood
+  concentration predictions), available at the DOI above.
+
+This is a whole-body, flow-limited physiologically based kinetic (PBK) model in
+rats for **benzo[a]pyrene (BaP)** and its developmentally toxic active
+metabolite **3-hydroxybenzo[a]pyrene (3-OHBaP)**. The parent sub-model includes
+venous blood, arterial blood, lung, fat, liver, rapidly perfused tissue, slowly
+perfused tissue, trachea (intratracheal route), stomach, a seven-compartment
+intestinal transit and absorption chain (Zhang et al. 2018), colon, and faeces.
+The coupled 3-OHBaP sub-model omits the gastrointestinal absorption chain and
+splits venous and arterial blood into unbound (`fub = 0.007`) and
+protein-bound (`1 - fub`) pools so that highly lipophilic 3-OHBaP is retained
+in blood rather than over-partitioning into fat. Hepatic oxidation of BaP and
+hepatic sulfation and glucuronidation of 3-OHBaP follow Michaelis-Menten
+kinetics derived in vitro from male Sprague-Dawley rat liver microsomes and S9
+fractions.
+
+# Population
+
+No in vivo population parameter fitting was performed: the model is a
+deterministic in vitro-in silico rat PBK model. Hepatic metabolic parameters
+(`Vmax`, `Km`) were measured in triplicate using pooled male Sprague-Dawley
+(SD) rat liver microsomes and S9 fractions (Tables 4 and 5); parallel lung
+microsome and S9 incubations showed pulmonary metabolism was < 0.04% of hepatic
+rates and was omitted. Rat physiological volume and blood-flow fractions come
+from Brown et al. (1997) via Crowell et al. (2011) at a reference body weight
+of `0.245 kg` (`245 g`), the median across the two male SD rat kinetic
+evaluation studies (Table 1 and Table 2: Marie et al. 2010, 260-290 g, single
+10 mg/kg IV; Moreau and Bouchard 2015, 200-250 g, single 10 mg/kg IV,
+intratracheal, and oral). Reverse-dosimetry predictions were compared with
+female F-344 (Archibong et al. 2002) and SD (Bui et al. 1986) rat developmental
+toxicity studies (Table 3).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Wang_2021_benzoapyrene_rat_pbpk")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file trailing comment pointing to its source
+in `inst/modeldb/specificDrugs/Wang_2021_benzoapyrene_rat_pbpk.R`. The table
+below summarizes every parameter and ODE block together with its units.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `BW` | `0.245` | `kg` | Table 1; Supp 1 (`BW = 0.245`) |
+| `VFc`, `VLc`, `VLuc`, `VABc`, `VVBc`, `VRc`, `VSc` | `0.065`, `0.037`, `0.005`, `0.0257`, `0.0514`, `0.2159`, `0.6` | `unitless` | Table 1; Supp 1 (sum = 1.0000) |
+| `QC = 15 * BW^0.74` | `5.295` at `0.245 kg` | `L/h` | Supp 1 (`{L/hr}`; Table 1 misprints `mL/s`) |
+| `QFc`, `QLc`, `QLuc`, `QRc`, `QSc` | `0.07`, `0.183`, `1`, `0.4`, `0.347` | `unitless` | Table 1; Supp 1 (systemic sum = 1.000) |
+| `PappCaco2` | `-5.42` | `unitless` (`log10 cm/s`) | Supp 1 (`3.8e-6 cm/s`, Goth-Goldstein 1999) |
+| `Papp = 10^(0.6836*PappCaco2 - 0.5579)*3600/10` | `0.0196` | `dm/h` | Methods; Supp 1 (Sun et al. 2002) |
+| `Vin`, `SAin`, `kin` | `0.0012`, `0.134`, `4.17` | `L`, `dm^2`, `1/h` | Supp 1 (7-cmt GI tract, Zhang et al. 2018) |
+| `lkst`, `lkfec`, `lkbile`, `lkbile_3oh`, `kt` | `log(1)`, `log(0.27)`, `log(1)`, `log(1)`, `1` | `1/h` | Supp 1 (`ka`, `kfe`, `Kb`, `Kc`, `kt`) |
+| BaP partitions `PFBaP`, `PLBaP`, `PLuBaP`, `PRBaP`, `PSBaP` | `496.38`, `13.31`, `13.31`, `13.31`, `6.99` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
+| 3-OHBaP partitions `PF3OHBaP`, `PL3OHBaP`, `PLu3OHBaP`, `PR3OHBaP`, `PS3OHBaP` | `401`, `12.24`, `12.24`, `12.24`, `6.43` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
+| `fub3OHBAP` | `0.007` | `fraction` | Table 1; Supp 1 (Lobell & Sivarajah 2003) |
+| `MPL`, `MSL` | `45`, `125` | `mg/g` | Methods; Supp 1 (Houston & Galetin 2008) |
+| `VMax1c`, `Km1` (BaP -> 3-OHBaP) | `0.16`, `34` | `nmol/min/mg`, `umol/L` | Table 5; Supp 1 |
+| `VMax2c`, `Km2` (BaP -> other) | `0.13`, `17` | `nmol/min/mg`, `umol/L` | Table 5; Supp 1 |
+| `VMax3c`, `Km3` (3-OHBaP sulfation) | `0.48`, `17` | `nmol/min/mg`, `umol/L` | Table 5; Supp 1 |
+| `Vmax4c`, `Km4` (3-OHBaP glucuronidation) | `5.7`, `10` | `nmol/min/mg`, `umol/L` | Table 5; Supp 1 |
+| Parent BaP ODEs (`trachea`, `stomach`, `int1`..`int7`, `colon`, `feces`, tissues, `venous`, `arterial`) | `d/dt(state)` in `umol/h` | `umol/h` | Fig. 1; Supp 1 |
+| 3-OHBaP ODEs (`feces_3oh`, tissues, `venous_3oh`, `venous_bound_3oh`, `arterial_3oh`, `arterial_bound_3oh`) | `d/dt(state)` in `umol/h` | `umol/h` | Fig. 1; Supp 1 |
+| Observations `Cc`, `Cc_3oh` | `Cvb_bap + Cab_bap`; `Cvb_3oh + Cvbp_3oh + Cab_3oh + Cabp_3oh` | `umol/L` (`uM`) | Supp 1 (`CBBaPtot`, `CB3OHBaPtot`) |
+
+**Dimensional analysis.** Every ODE state carries an amount in `umol` and time
+is in `h`, so every derivative has units `umol/h`:
+
+* Tissue perfusion terms: `Q [L/h] * (Cab [umol/L] - CV [umol/L]) = umol/h`.
+* Intestinal absorption terms: `Papp [dm/h] * SAin [dm^2] = kabin [dm^3/h = L/h]`;
+  `kabin [L/h] * Cin [umol/L] = umol/h`.
+* Scaled hepatic `Vmax`: `VMaxc [nmol/(min*mg)] * (1/1000 [umol/nmol]) * (60 [min/h]) * MPL [mg/g] * (VL [kg] * 1000 [g/kg]) = umol/h`.
+* Michaelis-Menten terms: `VMax [umol/h] * CVL [umol/L] / (Km [umol/L] + CVL [umol/L]) = umol/h`.
+* First-order transfer and biliary excretion terms: `k [1/h] * A [umol] = umol/h`.
+* Protein-binding split in 3-OHBaP blood: `fub3OHBAP + (1 - fub3OHBAP) = 1` (unitless),
+  so the sum of free and bound blood derivatives conserves mass exactly.
+
+# Virtual cohort
+
+Because the model is deterministic (no inter-individual variability or residual
+error), each exposure route is represented by a single typical `0.245 kg` rat.
+A BaP dose of `10 mg/kg bw` corresponds to `10 * 0.245 * 1000 / 252.31 = 9.7103 umol`
+(BaP molecular weight `252.31 g/mol`, Table 1). Dosing targets `venous` for
+intravenous administration, `trachea` for intratracheal administration, and
+`stomach` for oral administration; observation rows use the ODE state name
+`venous`.
+
+```{r cohort}
+bw_ref <- 0.245 # kg (Table 1)
+mw_bap <- 252.31 # g/mol (Table 1)
+
+dose_bap_umol <- function(mg_per_kg, bw = bw_ref) {
+  mg_per_kg * bw * 1000 / mw_bap
+}
+
+make_route_events <- function(id, treatment, cmt_dose, dose_mgkg, times,
+                              ii = NULL, addl = NULL) {
+  amt_umol <- dose_bap_umol(dose_mgkg)
+  dose_row <- tibble::tibble(
+    id = as.integer(id),
+    time = 0,
+    evid = 1L,
+    amt = amt_umol,
+    cmt = cmt_dose,
+    ii = if (is.null(ii)) 0 else ii,
+    addl = if (is.null(addl)) 0L else as.integer(addl),
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = as.integer(id),
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "venous",
+    ii = 0,
+    addl = 0L,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+times_single <- sort(unique(c(
+  0, 0.05, 0.1, 0.25, 0.5,
+  seq(0, 80, by = 0.05)
+)))
+
+events_single <- dplyr::bind_rows(
+  make_route_events(1L, "Intravenous", "venous", 10, times_single),
+  make_route_events(2L, "Intratracheal", "trachea", 10, times_single),
+  make_route_events(3L, "Oral", "stomach", 10, times_single)
+)
+stopifnot(!anyDuplicated(unique(events_single[, c("id", "time", "evid")])))
+
+# Repeated daily dosing (10 mg/kg/day for 20 days; steady state by ~day 15)
+times_repeat <- seq(0, 20 * 24, by = 0.25)
+events_repeat <- dplyr::bind_rows(
+  make_route_events(11L, "Intravenous", "venous", 10, times_repeat, ii = 24, addl = 19L),
+  make_route_events(12L, "Intratracheal", "trachea", 10, times_repeat, ii = 24, addl = 19L),
+  make_route_events(13L, "Oral", "stomach", 10, times_repeat, ii = 24, addl = 19L)
+)
+stopifnot(!anyDuplicated(unique(events_repeat[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Wang_2021_benzoapyrene_rat_pbpk"))
+
+sim_single <- rxode2::rxSolve(
+  mod,
+  events = events_single,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+sim_repeat <- rxode2::rxSolve(
+  mod,
+  events = events_repeat,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+route_levels <- c("Intravenous", "Intratracheal", "Oral")
+sim_single$treatment <- factor(sim_single$treatment, levels = route_levels)
+sim_repeat$treatment <- factor(sim_repeat$treatment, levels = route_levels)
+
+# Verify no solver failures or material negative undershoots
+stopifnot(
+  !anyNA(sim_single$Cc),
+  !anyNA(sim_single$Cc_3oh),
+  all(sim_single$Cc >= -1e-6 * max(sim_single$Cc)),
+  all(sim_single$Cc_3oh >= -1e-6 * max(sim_single$Cc_3oh))
+)
+```
+
+# Replicate published figures
+
+## Figure 5 -- BaP blood concentrations after 10 mg/kg BaP
+
+In the deposited Berkeley Madonna code, intravenous doses pass through a rapid
+needle compartment (`ANe`, `kd = 1e6 /h`), so blood concentration is `0` at
+`t = 0` and peaks immediately after injection; by `t = 0.25 h` direct venous
+bolus dosing and `ANe` dosing are indistinguishable (`8.13 uM`), matching the
+~8.2 uM plotted peak in Figure 5a. Plotting from `t >= 0.25 h` for IV shows the
+same vertical scale as Figure 5a (`0-10 uM`), while intratracheal (`5.27 uM`)
+and oral (`3.87 uM`) panels are plotted from `t = 0`.
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 of Wang 2021: predicted blood BaP concentrations upon
+# single 10 mg/kg (a) intravenous, (b) intratracheal, and (c) oral dosing.
+fig5_df <- sim_single |>
+  dplyr::filter(!(treatment == "Intravenous" & time < 0.25))
+
+ggplot(fig5_df, aes(time, Cc, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = c("black", "grey45", "black")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration of BaP (uM)",
+    title = "Figure 5 - Predicted BaP blood concentrations (10 mg/kg single dose)",
+    caption = "Replicates Figure 5a-c of Wang et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 6 -- 3-OHBaP blood concentrations after 10 mg/kg BaP
+
+```{r figure-6, fig.height = 6.5}
+# Replicates Figure 6 of Wang 2021: predicted blood 3-OHBaP concentrations upon
+# single 10 mg/kg (a) intravenous, (b) intratracheal, and (c) oral dosing.
+ggplot(sim_single, aes(time, Cc_3oh, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = c("black", "grey45", "black")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration of 3-OHBaP (uM)",
+    title = "Figure 6 - Predicted 3-OHBaP blood concentrations (10 mg/kg single dose)",
+    caption = "Replicates Figure 6a-c of Wang et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure S1 -- Repeated daily exposure to 10 mg/kg/day BaP
+
+Wang et al. (2021) report that steady state of 3-OHBaP blood concentration is
+reached after approximately 15 daily doses for all three routes, with
+steady-state `Cmax` values 1.7, 1.7, and 1.4 times the single-dose `Cmax` for
+intravenous, intratracheal, and oral exposure, respectively.
+
+```{r figure-s1, fig.height = 6.5}
+# Replicates Figure S1 of Wang 2021 (Supplementary Material 2): repeated daily
+# dosing of 10 mg/kg/day BaP for 20 days.
+ggplot(sim_repeat, aes(time / 24, Cc_3oh, color = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = c("black", "grey45", "black")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  labs(
+    x = "Time (days)",
+    y = "Blood concentration of 3-OHBaP (uM)",
+    title = "Figure S1 - Predicted 3-OHBaP blood concentrations on repeated 10 mg/kg/day BaP",
+    caption = "Replicates Figure S1a-c of Wang et al. (2021) Supplementary Material 2."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 7 -- Local sensitivity analysis for 3-OHBaP Cmax
+
+Each parameter `P` is increased by 10% (`P' = 1.1 * P`) and the normalized
+sensitivity coefficient `SC = (C' - C) / (P' - P) * (P / C)` is computed for
+the predicted 3-OHBaP blood `Cmax` after a single 10 mg/kg BaP dose. When
+perturbing a systemic blood-flow fraction (`QFc`, `QLc`, `QRc`, `QSc`), the
+remaining systemic flow fractions are scaled proportionally so total systemic
+blood flow remains `1`, matching the Methods specification.
+
+```{r figure-7, fig.height = 5.5}
+# Replicates Figure 7 of Wang 2021: sensitivity coefficients with |SC| >= 0.1.
+p_base <- mod$theta
+sys_q <- c("QFc", "QLc", "QRc", "QSc")
+sens_params <- c(
+  "VLc", "VABc", "VVBc", "VRc", "VSc",
+  "QFc", "QLc", "Vin", "SAin", "kin",
+  "PLBaP", "PRBaP", "PSBaP", "PS3OHBaP",
+  "MPL", "VMax1c", "Km1", "VMax2c", "Km2",
+  "MSL", "Vmax4c", "Km4", "kt", "lkst", "lkbile", "fub3OHBAP"
+)
+# Map log-scale ini() names to their natural-scale labels used in Fig. 7
+param_labels <- c(
+  lkst = "ka",
+  lkbile = "kb"
+)
+
+t_sens <- seq(0, 24, by = 0.05)
+ev_sens <- list(
+  Intravenous = make_route_events(1L, "Intravenous", "venous", 10, t_sens),
+  Intratracheal = make_route_events(2L, "Intratracheal", "trachea", 10, t_sens),
+  Oral = make_route_events(3L, "Oral", "stomach", 10, t_sens)
+)
+
+cmax_for <- function(ev, par_vec) {
+  max(rxode2::rxSolve(mod, ev, params = par_vec, rtol = 1e-8, atol = 1e-10)$Cc_3oh)
+}
+
+base_cmax <- vapply(ev_sens, cmax_for, numeric(1), par_vec = p_base)
+
+sens_rows <- list()
+for (nm in sens_params) {
+  p_pert <- p_base
+  if (nm %in% c("lkst", "lkbile")) {
+    # +10% on natural-scale rate constant
+    p_pert[[nm]] <- log(exp(p_base[[nm]]) * 1.1)
+  } else {
+    p_pert[[nm]] <- p_base[[nm]] * 1.1
+  }
+  if (nm %in% sys_q) {
+    others <- setdiff(sys_q, nm)
+    rem_target <- 1 - p_pert[[nm]]
+    p_pert[others] <- p_base[others] * (rem_target / sum(p_base[others]))
+  }
+  lbl <- if (nm %in% names(param_labels)) param_labels[[nm]] else nm
+  for (rt in names(ev_sens)) {
+    c_new <- cmax_for(ev_sens[[rt]], p_pert)
+    sc <- (c_new - base_cmax[[rt]]) / (0.1 * base_cmax[[rt]])
+    sens_rows[[length(sens_rows) + 1L]] <- tibble::tibble(
+      parameter = lbl,
+      treatment = rt,
+      SC = sc
+    )
+  }
+}
+
+sens_df <- dplyr::bind_rows(sens_rows) |>
+  dplyr::group_by(parameter) |>
+  dplyr::filter(any(abs(SC) >= 0.1)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("Intravenous", "Intratracheal", "Oral")),
+    parameter = factor(parameter, levels = unique(parameter))
+  )
+
+ggplot(sens_df, aes(parameter, SC, fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65, color = "black", linewidth = 0.25) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  scale_fill_manual(values = c("grey60", "white", "grey15")) +
+  labs(
+    x = "Parameter",
+    y = "Sensitivity coefficient (SC)",
+    fill = "Route",
+    title = "Figure 7 - Sensitivity coefficients for 3-OHBaP Cmax (10 mg/kg BaP)",
+    caption = "Replicates Figure 7 of Wang et al. (2021); parameters with |SC| >= 0.1 shown."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## Reverse dosimetry basis (Figure 8)
+
+Wang et al. (2021) translate the in vitro mouse embryonic stem cell test (EST)
+concentration-response curve for 3-OHBaP (Kamelia et al. 2020) into oral BaP
+doses by matching unbound 3-OHBaP concentrations (`C_in_vivo = C_in_vitro * 0.5`,
+reflecting the 2-fold protein ratio between EST medium and rat plasma) and
+inverting the PBK oral dose-to-`Cmax` curve below.
+
+```{r reverse-dosimetry}
+dose_grid <- c(0.1, 0.5, 1, 2, 5, 10, 20, 40, 67, 100)
+rd_single <- vapply(dose_grid, function(d) {
+  ev <- make_route_events(1L, "Oral", "stomach", d, seq(0, 24, by = 0.1))
+  max(rxode2::rxSolve(mod, ev, rtol = 1e-8, atol = 1e-10)$Cc_3oh)
+}, numeric(1))
+
+rd_repeat <- vapply(dose_grid, function(d) {
+  ev <- make_route_events(1L, "Oral", "stomach", d, seq(14 * 24, 15 * 24, by = 0.25),
+                          ii = 24, addl = 14L)
+  max(rxode2::rxSolve(mod, ev, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6)$Cc_3oh)
+}, numeric(1))
+
+rd_df <- tibble::tibble(
+  dose_mgkg = rep(dose_grid, 2),
+  cmax_3oh = c(rd_single, rd_repeat),
+  regimen = factor(rep(c("Single oral dose", "Repeated oral dose (day 15)"),
+                       each = length(dose_grid)))
+)
+
+ggplot(rd_df, aes(dose_mgkg, cmax_3oh, color = regimen, linetype = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Oral BaP dose (mg/kg bw)",
+    y = "Predicted 3-OHBaP blood Cmax (uM)",
+    color = NULL,
+    linetype = NULL,
+    title = "PBK oral dose-to-Cmax mapping used for reverse dosimetry (Figure 8 basis)",
+    caption = "Illustrates the single- and repeated-dose reverse-dosimetry transfer curves of Wang et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the single-dose `10 mg/kg`
+(`9.7103 umol`) 3-OHBaP and BaP profiles over `0-80 h`, stratified by route of
+administration.
+
+```{r pknca}
+# 3-OHBaP NCA across routes (0-80 h). Filter only on !is.na() so time = 0 is
+# retained (3-OHBaP starts at 0 for all three routes).
+sim_nca_3oh <- sim_single |>
+  dplyr::filter(!is.na(Cc_3oh)) |>
+  dplyr::mutate(Cc_3oh = pmax(Cc_3oh, 0)) |>
+  dplyr::select(id, time, Cc_3oh, treatment)
+
+sim_nca_3oh <- dplyr::bind_rows(
+  sim_nca_3oh,
+  sim_nca_3oh |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_3oh = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_single |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = factor(treatment, levels = route_levels)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_3oh <- PKNCA::PKNCAconc(
+  sim_nca_3oh,
+  Cc_3oh ~ time | treatment + id,
+  concu = "uM",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+intervals_80 <- data.frame(
+  start = 0,
+  end = 80,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_3oh <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_3oh, dose_obj, intervals = intervals_80))
+
+# Parent BaP NCA across routes (0-80 h)
+sim_nca_bap <- sim_single |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_bap <- PKNCA::PKNCAconc(
+  sim_nca_bap,
+  Cc ~ time | treatment + id,
+  concu = "uM",
+  timeu = "h"
+)
+nca_bap <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_bap, dose_obj, intervals = intervals_80))
+
+nca_bap_tbl <- as.data.frame(nca_bap$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  tidyr::pivot_wider(id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, half.life)
+
+nca_bap_tbl |>
+  dplyr::rename(
+    "Route" = treatment,
+    "BaP Cmax (uM)" = cmax,
+    "BaP Tmax (h)" = tmax,
+    "BaP AUC0-80h (uM*h)" = auclast,
+    "BaP terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA summary for parent BaP (10 mg/kg single dose; IV Cmax at t=0 is bolus into VVB).")
+```
+
+## Comparison against published NCA
+
+Table 6 of Wang et al. (2021) reports the PBK-model-predicted `Cmax` of 3-OHBaP
+in rat blood after single `10 mg/kg bw` intravenous (`0.68 uM`), intratracheal
+(`0.65 uM`), and oral (`0.96 uM`) BaP administration. The table below compares
+the PKNCA-computed `Cmax` from the packaged model directly against those
+published predictions using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published_table6 <- tibble::tribble(
+  ~treatment, ~cmax,
+  "Intravenous", 0.68,
+  "Intratracheal", 0.65,
+  "Oral", 0.96
+)
+
+cmp_table6 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_3oh,
+  reference = published_table6,
+  by = "treatment",
+  params = "cmax",
+  units = c(cmax = "uM"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_table6,
+  caption = "Simulated vs. published 3-OHBaP Cmax (Table 6 of Wang et al. 2021, 10 mg/kg BaP). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic structural verification against Table 6 (all within 2%)
+sim_cmax_3oh <- as.data.frame(nca_3oh$result) |>
+  dplyr::filter(PPTESTCD == "cmax")
+stopifnot(nrow(sim_cmax_3oh) == 3L)
+cmax_check <- dplyr::left_join(published_table6, sim_cmax_3oh, by = "treatment")
+stopifnot(all(abs(cmax_check$PPORRES - cmax_check$cmax) / cmax_check$cmax < 0.02))
+```
+
+## Repeated-dose accumulation and mass balance
+
+We additionally verify the two remaining quantitative checks reported in the
+paper: (1) the day-15 repeated-dose accumulation ratios for 3-OHBaP `Cmax`
+(`1.7`, `1.7`, and `1.4` for IV, intratracheal, and oral dosing) and (2) exact
+mass conservation across all BaP and 3-OHBaP ODE compartments.
+
+```{r accum-and-massbalance}
+accum_tbl <- sim_single |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmax_single = max(Cc_3oh), .groups = "drop") |>
+  dplyr::left_join(
+    sim_repeat |>
+      dplyr::filter(time >= 14 * 24, time <= 15 * 24) |>
+      dplyr::group_by(treatment) |>
+      dplyr::summarise(cmax_day15 = max(Cc_3oh), .groups = "drop"),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    sim_ratio = cmax_day15 / cmax_single,
+    pub_ratio = c(1.7, 1.7, 1.4)
+  )
+
+accum_tbl |>
+  dplyr::rename(
+    "Route" = treatment,
+    "Single-dose Cmax (uM)" = cmax_single,
+    "Day-15 Cmax (uM)" = cmax_day15,
+    "Simulated ratio" = sim_ratio,
+    "Published ratio" = pub_ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "3-OHBaP Cmax accumulation after 15 daily 10 mg/kg doses (Results text, Wang et al. 2021).")
+
+stopifnot(all(abs(accum_tbl$sim_ratio - accum_tbl$pub_ratio) < 0.05))
+
+# Mass-balance verification across all three routes (0-80 h)
+bap_states <- c(
+  "trachea", "stomach", "int1", "int2", "int3", "int4", "int5", "int6",
+  "int7", "colon", "feces", "liver", "a_met_3oh", "a_met_other", "adipose",
+  "rapidly_perfused", "slowly_perfused", "lung", "venous", "arterial"
+)
+oh_states <- c(
+  "feces_3oh", "liver_3oh", "a_sulf_3oh", "a_gluc_3oh", "adipose_3oh",
+  "rapidly_perfused_3oh", "slowly_perfused_3oh", "lung_3oh", "venous_3oh",
+  "venous_bound_3oh", "arterial_3oh", "arterial_bound_3oh"
+)
+dose_10 <- dose_bap_umol(10)
+
+mb_tbl <- sim_single |>
+  dplyr::mutate(
+    bap_tot = rowSums(dplyr::pick(dplyr::all_of(bap_states))),
+    oh_tot = rowSums(dplyr::pick(dplyr::all_of(oh_states))),
+    bap_rel_err = abs(bap_tot - dose_10) / dose_10,
+    oh_rel_err = abs(oh_tot - a_met_3oh) / pmax(a_met_3oh, 1e-12)
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    max_bap_rel_err = max(bap_rel_err),
+    max_oh_rel_err = max(oh_rel_err[time > 0]),
+    .groups = "drop"
+  )
+
+mb_tbl |>
+  dplyr::rename(
+    "Route" = treatment,
+    "Max BaP relative error" = max_bap_rel_err,
+    "Max 3-OHBaP relative error" = max_oh_rel_err
+  ) |>
+  knitr::kable(digits = 12, caption = "Mass-balance closure for parent BaP and 3-OHBaP over 0-80 h.")
+
+stopifnot(
+  all(mb_tbl$max_bap_rel_err < 1e-8),
+  all(mb_tbl$max_oh_rel_err < 1e-8)
+)
+```
+
+# Assumptions and deviations
+
+- **Total blood concentration definition (`CBBaPtot` and `CB3OHBaPtot`).** In
+  Supplementary Material 1, the authors define `CBBaPtot = CVBBAP + CABBAP` and
+  `CB3OHBaPtot = CVB3OHBAP + CVBP3OHBAP + CAB3OHBAP + CABP3OHBAP`, adding the
+  venous and arterial concentrations directly rather than volume-averaging
+  `(AVB + AAB) / (VVB + VAB)`. Because this definition produces the published
+  predictions in Table 6 (`0.68`, `0.65`, `0.96 uM`) and Figures 5 and 6, the
+  packaged model preserves it for `Cc` and `Cc_3oh` and also exposes the
+  individual compartment concentrations (`Cvb_bap`, `Cab_bap`, `Cvb_3oh`,
+  `Cvbp_3oh`, `Cab_3oh`, `Cabp_3oh`) as derived outputs.
+- **Cardiac output unit in Table 1 vs. Supplementary Material 1.** Table 1
+  prints `QC = 15 * BW^0.74` with units `(mL/s)`, whereas Supplementary
+  Material 1 specifies `{L/hr}` (`5.30 L/h` at `0.245 kg`). The deposited
+  code's `L/h` unit is used.
+- **Intravenous dosing compartment.** Supplementary Material 1 introduces a
+  needle compartment `ANe` (`kd = 1e6 /h`) to pair with Berkeley Madonna's
+  `pulse()` dosing statement. The packaged model doses intravenous boluses
+  directly into `venous`, avoiding a `-1e6 /h` stiffness eigenvalue while
+  yielding identical blood concentrations for all `t >= 0.01 h`.
+- **3-OHBaP faecal sink equation.** Supplementary Material 1 writes
+  `A3OHFe' = kfe * Aco + Kc * AL3OHBAP`, carrying over `+ kfe * Aco`
+  (unabsorbed parent BaP leaving the colon) from the parent `AFe'` line even
+  though Figure 1 and the text specify that stomach, intestines, and colon
+  apply only to BaP. Because `A3OHFe` is a terminal sink with no feedback to
+  any concentration state, the packaged model writes
+  `d/dt(feces_3oh) <- kbile_3oh * liver_3oh`, matching Figure 1 and restoring
+  exact 3-OHBaP mass balance on oral dosing without changing any concentration.
+- **Swapped `fub, in vitro` and `fub, in vivo` labels in Results text.** The
+  Methods section notes that EST assay medium protein (15%) is twice rat plasma
+  protein (7.5%), so `fub, in vitro` is half of `fub, in vivo` (`0.0035` vs.
+  `0.007`, Table 1). A sentence in Results swaps those two labels; the PBK
+  model uses `fub3OHBAP = 0.007` per Table 1 and Supplementary Material 1.
+- **Table 5 scaled `Vmax` rounding.** Supplementary Material 1 uses the
+  unscaled values from Table 5 (`VMax1c = 0.16`, `VMax2c = 0.13`,
+  `VMax3c = 0.48`, `Vmax4c = 5.7 nmol/min/mg`) scaled dynamically by
+  `VL = VLc * BW`. At `BW = 0.245 kg` (`VL = 9.065 g`), `VMax1` equals
+  `3.92 umol/h/liver` (Table 5 prints `4.1 umol/h/liver`, reflecting unrounded
+  Table 4 `162.2 pmol/min/mg` and rounded `9.1 g` liver). The deposited code
+  parameterization governs.
+- **EST concentration-response curve (Figure 8).** The in vitro EST
+  concentration-response data for 3-OHBaP originate from Kamelia et al. (2020)
+  and are not tabulated in Wang et al. (2021). The packaged model implements
+  the complete rat PBK model and this vignette shows the PBK oral dose-to-Cmax
+  transfer curves underlying the reverse dosimetry.
+- **Unused diagnostic integrators.** Supplementary Material 1 defines cumulative
+  colon-entry (`ACco`) and blood-AUC (`AUC*`) integrators that are not reported
+  in the article; they are omitted here in favor of `PKNCA`.
+- **Deterministic model.** Wang et al. (2021) is an in vitro-in silico PBK
+  model with no population fitting, IIV, or residual error.
+- **Literature check.** No erratum or correction notice was identified in the
+  source metadata on disk as of 2026-12-26.

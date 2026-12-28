@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jang 2021 propofol pediatric University of Michigan Sedation Scale (UMSS) exposure-response model ([doi:10.1186/s12871-021-01446-y](https://doi.org/10.1186/s12871-021-01446-y)) -- children aged 3-6 years undergoing general anesthesia (extends the `prob_umss*` documentation in `compartment-names.md` to include `prob_umss4` and `prob_umss_ge4`).
+- Add Wang 2021 benzo[a]pyrene and 3-OHBaP rat PBK model ([doi:10.1007/s00204-021-03128-7](https://doi.org/10.1007/s00204-021-03128-7)) -- deterministic whole-body in vitro-in silico rat PBK model with intravenous, intratracheal and oral dosing.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
