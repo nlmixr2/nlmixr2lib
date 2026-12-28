@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2022 tecovirimat IV and combined oral + IV population PK models ([NDA 208627 SUPPL-7](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/208627Orig1s007.pdf)) -- healthy adult subjects (sponsor IV-only, sponsor combined, and FDA modified combined fits).
+- Add FDA 2019 glecaprevir and pibrentasvir ([NDA 209394 SUPPL-6 OCP Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/209394S6%20mavyret%20clinpharm%20prea.pdf)) -- adolescents aged 12 to <18 years with chronic HCV infection (FDA review team independent two-compartment analysis of Study M16-123 / DORA Part 1).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

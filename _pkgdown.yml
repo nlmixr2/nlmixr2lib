@@ -6894,6 +6894,8 @@ navbar:
         href: articles/Fostvedt_2021_glasdegib.html
       - text: "Glasdegib healthy (Lin 2020)"
         href: articles/Lin_2020_glasdegib.html
+      - text: "Glecaprevir (FDA 2019)"
+        href: articles/FDA_2019_glecaprevir_pibrentasvir.html
       - text: "Glecaprevir (Thakre 2026)"
         href: articles/Thakre_2026_glecaprevir_pibrentasvir.html
       - text: "Glenzocimab (Renaud 2020)"
@@ -11770,6 +11772,8 @@ navbar:
         href: articles/White_2025_phosphatidylethanol.html
       - text: "Phosphocreatine (He 2020)"
         href: articles/He_2020_phosphocreatine.html
+      - text: "Pibrentasvir (FDA 2019)"
+        href: articles/FDA_2019_glecaprevir_pibrentasvir.html
       - text: "Pibrentasvir (Thakre 2026)"
         href: articles/Thakre_2026_glecaprevir_pibrentasvir.html
       - text: "Pictilisib (Lu 2017)"
@@ -18219,6 +18223,7 @@ articles:
   - articles/FDA_2018_etravirine
   - articles/FDA_2018_fosaprepitant
   - articles/FDA_2018_sargramostim
+  - articles/FDA_2019_glecaprevir_pibrentasvir
   - articles/FDA_2019_lamotrigine
   - articles/FDA_2019_liraglutide
   - articles/FDA_2019_teduglutide
