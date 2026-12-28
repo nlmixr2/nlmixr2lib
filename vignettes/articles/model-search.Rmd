@@ -59,8 +59,8 @@ and the covariates are described on the
 # The page holds no data. Its script, pkgdown/assets/model-search.js, is copied
 # to the site root by pkgdown and reads the index that
 # nlmixr2lib:::.writeModelSearchIndex() writes into the built site. The script
-# element is created at run time because rmarkdown resolves a literal
-# `<script src>` as a file beside this document.
+# element is created at run time, so that no renderer looks for, copies or
+# embeds a file that exists only in the built site.
 ui <- r"--(
 <style>
 #model-search-controls { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 1em 0 0.5em; }
