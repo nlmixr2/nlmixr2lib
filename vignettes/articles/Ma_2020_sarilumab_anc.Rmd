@@ -87,7 +87,7 @@ The table below collects them in one place for review.
 | `cov_dp2_cl` (DP2 multiplier on CLO/F) | 1.30 | Xu 2019 Table 3 |
 | `cov_sexf_cl` (SEX multiplier on CLO/F, female = 1) | 0.846 | Xu 2019 Table 3 |
 | PK IIV (CV% on Vm, CLO, Vc, Ka; block Vm/CLO r = -0.566) | 32.4 / 55.3 / 37.3 / 32.1 | Xu 2019 Table 3 |
-| PK residual error (log-scale variance -> proportional) | sigma^2 = 0.395 -> propSd ~ 0.629 | Xu 2019 Table 3 |
+| PK residual error (log-scale variance) | sigma^2 = 0.395 -> expSd ~ 0.629 | Xu 2019 Table 3 |
 | PD structure (indirect response, stim on Kout) | Eff = Emax*C^gamma/(EC50^gamma+C^gamma); dANC/dt = Kin - Kout*(1+Eff)*ANC | Ma 2020 Fig. 1 + Methods |
 | Baseline ANC BASE (10^9/L) | 5.38 | Ma 2020 Table 4 |
 | Emax (unitless) | 1.50 | Ma 2020 Table 4 |
