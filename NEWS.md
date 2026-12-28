@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ekstrand 2022 trimethoprim and sulfadiazine ([doi:10.1002/vms3.763](https://doi.org/10.1002/vms3.763)) -- healthy 3-day-old Standardbred neonatal foals after repeated intravenous bolus administration.
+- Add Marco-Arino 2022 remifentanil pupillary reflex dilation and Markov reflex movement PD models ([doi:10.1002/psp4.12729](https://doi.org/10.1002/psp4.12729)) -- adult women undergoing gynecologic surgery under propofol-remifentanil general anesthesia (registers `nociceptor_activation`, `pupil_diameter`, `movement_grade`, `STIM_TETANIC_NORM`, `pdv0`-`pdv3`, and `lthres_pupil_diameter`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

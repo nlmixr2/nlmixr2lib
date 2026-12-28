@@ -1,0 +1,22 @@
+names:
+- pdv0
+- pdv1
+- pdv2
+- pdv3
+type_qualifier: previous observation
+role: Subgroup of a Markov transition parameter (such as a proportional-odds cumulative
+  logit `logite0` or threshold increment `logitstep<m>`) estimated separately for
+  each value of the immediately preceding observed state `PDV` (`0`, `1`, `2`, `3`).
+source_aliases:
+- alias: '0'
+  note: '`prior SBM = 0` / `prior SBM != 0` (Al-Huniti 2016 Table S4); transition-state
+    subscripts `0`, `1,1`, `2,2`, `3,3` (Marco-Arino 2022 Table 2 and Supplementary
+    material 3).'
+  from: header
+example_models:
+- AlHuniti_2016_naloxegol_sbm.R
+- MarcoArino_2022_remifentanil_movement.R
+notes: Ratified 2026-12-07. Pairs with the `PDV` covariate column in `covariate-columns.md`.
+  Extend with `pdv4`, ... if a higher-state Markov model requires further strata.
+gloss: Markov previous-observation stratum levels
+section: Stratum-suffixed parameters
