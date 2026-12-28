@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goudie 2015 insulin aspart ([doi:10.1002/sim.6536](https://doi.org/10.1002/sim.6536)) -- pregnant women with type 1 diabetes on insulin pump therapy.
+- Add Navid 2013 acetaminophen whole-body PBPK with NAPQI/glutathione hepatotoxicity ([doi:10.1186/2193-9616-1-14](https://doi.org/10.1186/2193-9616-1-14)) -- deterministic reference-adult human model with chronic-use, alcohol, and fasting scenarios.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
