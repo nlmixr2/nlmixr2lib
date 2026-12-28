@@ -1,0 +1,33 @@
+names:
+- SPECIES_CHICKEN
+type: binary
+scope: general
+scope_qualifier: the chicken is the most-studied avian species in veterinary pharmacokinetics
+  and in food-animal residue-depletion work, so cross-species extractions are expected
+  to reuse this indicator.
+units: (binary)
+description: 1 = the subject is a domestic chicken (*Gallus gallus domesticus*); 0
+  = the subject belongs to another species in the same model. Time-fixed per subject.
+  An avian member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for
+  the family conventions.
+reference_category: 0 (not a chicken; in a model whose reference species is human,
+  all `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "chicken" / "broiler breeder" / "prelay
+    hen") -- decomposed into a binary indicator. Used in `Cheng_2026_levamisole_2cm.R`
+    / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+notes: 'In the founding example this indicator does double duty: it selects both a
+  species-specific clearance and a species-specific distribution parameter (Kp), because
+  chickens showed markedly higher tissue partitioning than the pooled cross-species
+  value. A model that needs to distinguish laying stage (prelay versus peak production,
+  whose reported bioavailabilities differ 61 percent versus 88 percent in Cheng 2026
+  Supplemental Table S9) should register a separate physiological-state covariate
+  rather than splitting this species indicator. Pairs with `SPECIES_DUCK`.'
+gloss: canonical for domestic chicken species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

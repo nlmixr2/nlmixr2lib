@@ -5,6 +5,7 @@ Fauchet_2015_lopinavir_placental <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_compartments <- c("fetal", "amniotic")
+  paper_specific_parameters <- c("lk1f")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

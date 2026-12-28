@@ -1,0 +1,25 @@
+names:
+- REGION_ETHIOPIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Ethiopia, 0 = otherwise. Country-level enrollment
+  indicator for analyses that pool an Ethiopian cohort with cohorts from other countries.
+reference_category: 0 (non-Ethiopian subjects; the reference set varies per model
+  -- in Verrest 2021 it is the Indian trial population, with Kenya and Sudan coded
+  by `REGION_KENYA` / `REGION_SUDAN`).
+source_aliases:
+- alias: CNTRY
+  note: '`CNTRY` = 3 (Verrest 2021 control stream; 1 = Kenya, 2 = Sudan, 3 = Ethiopia,
+    4 = India).'
+  from: header
+example_models: Verrest_2021_paromomycin.R
+notes: 'Specific scope, following the `REGION_KENYA` / `REGION_TANZANIA` pattern.
+  In Verrest 2021 the country, the trial (NCT00255567 for all three African countries)
+  and the sites coincide only partly: the Ethiopian effect separates Ethiopia from
+  the Kenyan and Sudanese sites of the same trial, and the authors could not attribute
+  it to a physiological covariate (they list product storage, sample handling and
+  injection site as possible explanations), so the indicator carries any site-level
+  difference, not geography as such.'
+gloss: canonical for Ethiopia study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

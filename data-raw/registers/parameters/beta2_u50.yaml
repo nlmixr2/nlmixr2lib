@@ -1,0 +1,9 @@
+names:
+- beta2_u50
+type: paper-named-param
+role: Minto interaction coefficient on normalised potency.
+example_models:
+- Colin_2025_remimazolam_umss.R
+- Zhou_2021_remimazolam_moaas.R
+gloss: canonical Minto interaction coefficient on normalised potency
+section: Paper-named mechanistic parameters

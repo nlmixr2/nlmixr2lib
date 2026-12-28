@@ -1,0 +1,478 @@
+---
+title: "Tacrolimus (Faelens 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Faelens 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Faelens et al. (2022) built a population PK model of oral tacrolimus in the
+first 14 days after kidney transplantation and used it to simulate
+model-informed precision dosing (MIPD) against the physicians' own dose
+adaptations. Table 1 of the paper reports three fitted models, all packaged
+here:
+
+| Model in nlmixr2lib | Paper's name | Role in the paper |
+|---|---|---|
+| `Faelens_2022_tacrolimus` | Base model | The model used for every MIPD simulation and the power calculation |
+| `Faelens_2022_tacrolimus_covariates` | Full model | End of the stepwise covariate search (hematocrit and weight on CL/F, weight on V/F); better fit but no better predictive performance |
+| `Faelens_2022_tacrolimus_hematocrit` | Joint model | Hematocrit-standardised concentration plus a model of the hematocrit time course |
+
+```{r model-load}
+mod_base <- readModelDb("Faelens_2022_tacrolimus")
+mod_full <- readModelDb("Faelens_2022_tacrolimus_covariates")
+mod_joint <- readModelDb("Faelens_2022_tacrolimus_hematocrit")
+ui_base <- rxode2::rxode2(mod_base)
+ui_full <- rxode2::rxode2(mod_full)
+ui_joint <- rxode2::rxode2(mod_joint)
+```
+
+* Citation: `r ui_base$reference`
+* Description (base model): `r ui_base$description`
+* Article: <https://doi.org/10.1002/psp4.12758> (open access, with the
+  Monolix model files and the R simulation code as supplements)
+
+# Population
+
+The models were fitted to a retrospective cohort of 315 de novo adult kidney
+allograft recipients transplanted between 2004 and 2014 at UZ Leuven,
+Belgium (the cohort of Vanhove et al., Br J Clin Pharmacol 2017). The data
+were routine whole-blood tacrolimus troughs on days 0-14 after
+transplantation under standard of care, with physicians adapting the dose of
+Prograft (twice daily) or Advagraf (once daily) to a target trough of
+12-15 ng/mL. The paper itself does not tabulate demographics; it reports a
+weight range of 33.5-125 kg (Discussion), and the deposited covariate model
+normalises age at 56.2 years, hematocrit at 28.5% and weight at 70 kg.
+CYP3A5 genotype was not considered because it is not measured routinely.
+
+```{r population}
+str(ui_base$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption | -- | Methods 'Model development'; deposited `model_baseOral.R` |
+| ka (all models) | 4.5 1/h, fixed | Table 1 |
+| Time-dependent CL/F | `CL0 * (1 - exp(log(0.5) / T50 * t))` | Eq. 4; deposited `model_baseOral.R`, `model_fullOral.R` |
+| Time origin of `t` (base, full) | midnight on the day of transplantation | Supplementary data-management note; deposited code and simulated dataset |
+| Base: V/F, CL0/F, T50 | 767 L, 27.6 L/h, 26.4 h | Table 1, base model |
+| Base: IIV V, CL0, T50; corr V-CL0 | 62.8%, 55.7%, 117%; 0.671 | Table 1, base model |
+| Base: proportional error | 0.187 | Table 1, base model |
+| Full: V/F, CL0/F, T50 | 760 L, 27.2 L/h, 25.7 h | Table 1, full model; Table S1 round 3 |
+| Full: hematocrit on CL0/F | `(HCT / 28.5)^-0.461` | Table 1; Eq. 6; deposited `model_fullOral.R` (normaliser) |
+| Full: weight on CL0/F and V/F | `(WT / 70)^0.571`, `(WT / 70)^0.536` | Table 1; deposited `model_fullOral.R` |
+| Full: IIV V, CL0, T50; corr V-CL0 | 60.6%, 52.9%, 123%; 0.68 | Table 1, full model |
+| Full: proportional error | 0.185 | Table 1, full model |
+| Joint: V/F, CL0/F, T50 | 562 L, 17.8 L/h, 19.5 h | Table 1, joint model |
+| Joint: whole blood from standardised concentration | `Cc = Cstd * hct / 0.45` | Eqs. 1-2 (binding term removed, Results); supplementary Monolix model |
+| Joint: hematocrit time course | `hct = base - Emax * TSFD / (ET50 + TSFD)` | Eq. 3; supplementary Monolix model |
+| Joint: hct baseline, Emax, ET50 | 0.467, 0.188, 1.23 h | Table 1, joint model |
+| Joint: IIV V, CL0, T50, hct baseline, Emax, ET50 | 57.4%, 53.8%, 136%, 7.56%, 5.7%, 710% | Table 1, joint model |
+| Joint: correlations | V-CL0 0.715; ET50-base -0.69; T50-base -0.375; T50-ET50 0.5 | Table 1, joint model |
+| Joint: proportional error on Cc | 0.183 | Table 1, joint model |
+| Joint: error on hematocrit | not reported; fixed to 0 | -- (see Assumptions) |
+| IIV scale | variance = `log(1 + CV)^2` | Table 1 footnote ('CV% = exp(omega) - 1'); deposited code |
+
+# Gate 1: reproduction of the authors' deposited simulation
+
+The supplementary `dataset` archive holds a 400-subject dataset that the
+authors simulated with their RxODE implementation of the base model
+(`simulate.R`, `model_baseOral.R`): each subject's individual T50, CL(t) and V,
+the full dosing history (a 14 mg loading dose at 12:00 on the day of
+transplantation, then rule-of-three adaptations every 12 h) and the
+error-free predicted troughs. The first three subjects are reproduced below;
+the individual CL0/F is back-solved from the deposited CL(t) and T50 (it is
+constant within each subject to machine precision), and the deposited
+prediction is `A1 / V1 * 1000`.
+
+```{r gate1-data}
+# Generated from the supplementary dataset archive (regimen.csv, observed.csv),
+# subjects 1-3; values rounded to 8 significant digits.
+deposited_regimen <- data.frame(
+  id = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+  time = c(12, 32.1, 44.1, 56.1, 68.1, 80.1, 92.1, 104.1, 116.1, 128.1, 140.1, 152.1, 164.1, 176.1, 188.1, 200.1, 212.1, 224.1, 236.1, 248.1, 260.1, 272.1, 284.1, 296.1, 308.1, 320.1, 332.1, 344.1, 356.1, 368.1, 12, 32.1, 44.1, 56.1, 68.1, 80.1, 92.1, 104.1, 116.1, 128.1, 140.1, 152.1, 164.1, 176.1, 188.1, 200.1, 212.1, 224.1, 236.1, 248.1, 260.1, 272.1, 284.1, 296.1, 308.1, 320.1, 332.1, 344.1, 356.1, 368.1, 12, 32.1, 44.1, 56.1, 68.1, 80.1, 92.1, 104.1, 116.1, 128.1, 140.1, 152.1, 164.1, 176.1, 188.1, 200.1, 212.1, 224.1, 236.1, 248.1, 260.1, 272.1, 284.1, 296.1, 308.1, 320.1, 332.1, 344.1, 356.1, 368.1),
+  amt = c(14, 7, 5, 5, 3, 3, 2.5, 2.5, 4.5, 4.5, 10, 10, 8.5, 8.5, 6, 6, 4, 4, 3, 3, 3, 3, 4.5, 4.5, 6.5, 6.5, 5, 5, 4.5, 4.5, 14, 7, 5.5, 5.5, 4, 4, 3, 3, 3.5, 3.5, 5.5, 5.5, 5.5, 5.5, 6.5, 6.5, 7.5, 7.5, 5.5, 5.5, 5.5, 5.5, 8, 8, 11, 11, 6, 6, 3.5, 3.5, 14, 7, 8, 8, 5.5, 5.5, 3.5, 3.5, 2.5, 2.5, 2.5, 2.5, 6, 6, 7.5, 7.5, 6.5, 6.5, 4.5, 4.5, 3, 3, 3, 3, 4.5, 4.5, 6.5, 6.5, 8, 8)
+)
+deposited_params <- data.frame(
+  id = c(1, 2, 3),
+  T50 = c(17.852921, 34.220869, 22.9668),
+  CL0 = c(24.472043, 27.40124, 26.514631),
+  V1 = c(494.71079, 570.24664, 982.84279)
+)
+deposited_ipred <- data.frame(
+  id = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+  time = c(32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320, 344, 32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320, 344, 32, 56, 80, 104, 128, 152, 176, 200, 224, 248, 272, 296, 320, 344),
+  Cwb = c(16.271584, 17.824291, 12.867757, 8.8812548, 9.465241, 17.105165, 21.159018, 18.59983, 13.975418, 10.174368, 8.3874623, 9.543862, 13.105454, 13.743447, 17.492098, 21.940442, 17.952538, 12.715739, 10.037929, 11.162344, 12.49917, 13.79551, 15.690824, 14.783946, 13.321695, 15.340583, 20.37724, 18.63957, 11.030488, 17.714668, 18.989025, 16.074243, 12.370819, 9.7566743, 10.942896, 14.54435, 16.482096, 15.46635, 12.742419, 10.509241, 10.453591, 12.715025)
+)
+```
+
+The individual etas are expressed relative to the Table 1 base-model typical
+values (the deposited code used slightly different typical values; see
+Assumptions), so the comparison tests the structure, the time origin and the
+unit scaling rather than the typical values.
+
+```{r gate1-solve}
+theta_base <- ui_base$theta
+params_g1 <- deposited_params |>
+  mutate(
+    etalcl = log(CL0) - theta_base[["lcl"]],
+    etalvc = log(V1) - theta_base[["lvc"]],
+    etalcl_t50 = log(T50) - theta_base[["lcl_t50"]]
+  ) |>
+  select(id, etalcl, etalvc, etalcl_t50)
+
+ev_g1 <- bind_rows(
+  deposited_regimen |>
+    filter(amt > 0) |>
+    mutate(evid = 1L, cmt = "depot"),
+  deposited_ipred |>
+    transmute(id, time, amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_g1 <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_base, "sigma"),
+  events = ev_g1,
+  params = params_g1,
+  returnType = "data.frame",
+  rtol = 1e-10,
+  atol = 1e-12
+)
+
+g1 <- deposited_ipred |>
+  inner_join(sim_g1 |> select(id, time, Cc), by = c("id", "time")) |>
+  mutate(rel_diff = Cc / Cwb - 1)
+knitr::kable(
+  g1 |>
+    group_by(id) |>
+    summarise(n = n(), max_abs_rel_diff = format(max(abs(rel_diff)), digits = 3)),
+  caption = "Packaged base model vs the deposited RxODE predictions."
+)
+stopifnot(
+  nrow(g1) == nrow(deposited_ipred),
+  # 8-significant-digit rounding of the embedded values bounds the
+  # difference at ~1e-8; the full 400-subject, 5600-trough deposited set
+  # agrees to 1.6e-9 at these tolerances.
+  max(abs(g1$rel_diff)) < 1e-6
+)
+```
+
+# Gate 2: the paper's theoretical upper limit of target attainment
+
+The paper derives the best achievable probability of target attainment from
+the proportional residual error alone (Methods, Eq. 9 and the limit that
+follows): a target of 13.5 ng/mL and a window of 12-15 ng/mL allow a
+prediction error between -10% and +12.5%, and with the base-model error the
+probability that `N(0, sigma)` falls in that window is quoted as 45.2%.
+
+```{r gate2}
+sigma_base <- ui_base$theta[["propSd"]]
+pta_limit <- pnorm(0.125 / sigma_base) - pnorm(-0.10 / sigma_base)
+round(100 * pta_limit, 1)
+stopifnot(abs(100 * pta_limit - 45.2) < 0.05)
+```
+
+# Gate 3: time-dependent clearance
+
+Equation 4 makes CL/F zero at the time origin and half of CL0/F at `t = T50`.
+A typical-value solve of each model reproduces this. For the joint model the
+clock is the time since the first dose (`tafd()`), so the check is offset by
+the first-dose time.
+
+```{r gate3}
+ev_g3 <- rxode2::et(amt = 14, time = 12, cmt = "depot") |>
+  rxode2::et(seq(12.5, 120, by = 0.5), cmt = "central") |>
+  as.data.frame() |>
+  mutate(WT = 70, HCT = 28.5)
+
+typ_base <- rxode2::rxSolve(rxode2::zeroRe(ui_base), events = ev_g3, returnType = "data.frame")
+typ_full <- rxode2::rxSolve(rxode2::zeroRe(ui_full), events = ev_g3, returnType = "data.frame")
+# The joint model has two endpoints (Cc and hct); dvid = 1 routes the
+# observation rows to Cc, and hct is returned as a column at the same rows.
+typ_joint <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_joint),
+  events = ev_g3 |> mutate(dvid = 1L),
+  returnType = "data.frame"
+)
+
+cl_at <- function(sim, tt) sim$cl[which.min(abs(sim$time - tt))]
+g3 <- data.frame(
+  model = c("base", "full", "joint"),
+  T50 = c(26.4, 25.7, 19.5),
+  cl_at_T50 = c(cl_at(typ_base, 26.5), cl_at(typ_full, 25.5), cl_at(typ_joint, 12 + 19.5)),
+  CL0 = c(27.6, 27.2, 17.8)
+)
+g3$ratio <- g3$cl_at_T50 / g3$CL0
+knitr::kable(g3, digits = 3)
+# base and full are read at the nearest grid point (26.5 h and 25.5 h), so
+# their ratio is 0.5 to within ~0.3%; the joint model's T50 lands on the grid.
+stopifnot(
+  abs(g3$ratio[3] - 0.5) < 1e-6,
+  all(abs(g3$ratio - 0.5) < 0.005)
+)
+```
+
+# Gate 4: the joint model's hematocrit and whole-blood concentration
+
+With the typical values, hematocrit starts at 0.467 at the first dose, halves
+its fall by 1.23 h, and approaches 0.467 - 0.188 = 0.279; the whole-blood
+concentration is the standardised concentration scaled by `hct / 0.45`.
+
+```{r gate4}
+h <- typ_joint |>
+  filter(time %in% c(12.5, 13.5, 120)) |>
+  select(time, hct, Cstd, Cc)
+knitr::kable(h, digits = 4)
+tsfd <- h$time - 12
+hct_closed <- 0.467 - 0.188 * tsfd / (1.23 + tsfd)
+stopifnot(
+  max(abs(h$hct - hct_closed)) < 1e-10,
+  max(abs(typ_joint$Cc - typ_joint$Cstd * typ_joint$hct / 0.45)) < 1e-8
+)
+```
+
+# Gate 5: covariate effects of the full model
+
+```{r gate5}
+cl_mult <- function(wt, hct) (hct / 28.5)^-0.461 * (wt / 70)^0.571
+data.frame(
+  scenario = c("reference", "WT 33.5 kg", "WT 125 kg", "HCT 22%", "HCT 36%"),
+  CL0_multiplier = c(cl_mult(70, 28.5), cl_mult(33.5, 28.5), cl_mult(125, 28.5), cl_mult(70, 22), cl_mult(70, 36))
+) |>
+  knitr::kable(digits = 3)
+
+# The Discussion quotes a weight exponent of 0.348 that gives 77% and 122% of
+# the reference clearance at 33.5 and 125 kg; that arithmetic holds for 0.348
+# but not for the Table 1 exponent 0.571 packaged here (see Assumptions).
+stopifnot(
+  abs((33.5 / 70)^0.348 - 0.77) < 0.005,
+  abs((125 / 70)^0.348 - 1.22) < 0.005,
+  identical(ui_full$theta[["e_wt_cl"]], 0.571)
+)
+```
+
+# Typical-value profiles of the three models
+
+A fixed Prograft regimen like the one in the deposited simulation code: a
+14 mg loading dose at 12:00 on the day of transplantation, then 7 mg every
+12 h from 08:06 the next morning through day 14. The physicians in the study
+adapted every dose, so these are profiles under an unadapted regimen, not a
+replication of the observed data.
+
+```{r regimen}
+dose_times <- c(12, seq(32.1, 344.1, by = 12))
+dose_amts <- c(14, rep(7, length(dose_times) - 1))
+obs_times <- sort(unique(c(seq(0, 356, by = 0.5), dose_times)))
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = dose_times, amt = dose_amts, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid)) |>
+  mutate(WT = 70, HCT = 28.5)
+
+typ <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(ui_base), events = ev_typ, returnType = "data.frame") |>
+    mutate(model = "base"),
+  rxode2::rxSolve(rxode2::zeroRe(ui_full), events = ev_typ, returnType = "data.frame") |>
+    mutate(model = "full (WT 70 kg, HCT 28.5%)"),
+  rxode2::rxSolve(rxode2::zeroRe(ui_joint), events = ev_typ |> mutate(dvid = 1L), returnType = "data.frame") |>
+    mutate(model = "joint")
+)
+
+ggplot(typ, aes(time / 24, Cc, colour = model)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 12, ymax = 15, alpha = 0.2, fill = "darkgreen") +
+  geom_line() +
+  labs(
+    x = "Days after transplantation",
+    y = "Whole-blood tacrolimus (ng/mL)",
+    colour = NULL,
+    caption = "Shaded: 12-15 ng/mL target window."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Stochastic troughs under the fixed regimen
+
+Two hundred virtual patients from the base model, with troughs at 08:00 each
+day as in the source data (cf. Figure 2b of the paper, which shows the
+observed troughs under physician dosing).
+
+```{r vpc}
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+n_sub <- 200
+trough_times <- 24 * (1:14) + 8
+ev_vpc <- bind_rows(
+  tidyr::crossing(id = seq_len(n_sub), data.frame(time = dose_times, amt = dose_amts)) |>
+    mutate(evid = 1L, cmt = "depot"),
+  tidyr::crossing(id = seq_len(n_sub), time = trough_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- rxode2::rxSolve(ui_base, events = ev_vpc, returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$Cc))
+
+vpc_sum <- sim_vpc |>
+  mutate(day = (time - 8) / 24) |>
+  group_by(day) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    in_target = mean(sim >= 12 & sim <= 15),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(day)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 12, ymax = 15, alpha = 0.2, fill = "darkgreen") +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  labs(
+    x = "Day after transplantation (08:00 trough)",
+    y = "Whole-blood tacrolimus trough (ng/mL)",
+    caption = "Median and 90% prediction interval, base model, unadapted 7 mg q12h."
+  ) +
+  theme_bw()
+
+knitr::kable(vpc_sum, digits = 2)
+```
+
+Under this fixed regimen the median trough rises from about 12 ng/mL on day
+1 to about 20 ng/mL on days 3-4, while clearance is still maturing, and then
+settles towards the steady state set by CL0/F. With the large between-subject
+variability, only about 10-20% of simulated troughs fall inside the 12-15
+ng/mL window on any day, well below the 45.2% the paper derives as the limit
+for MIPD (Gate 2). This is why the paper evaluates individualised, Bayesian
+dose adaptation rather than any fixed regimen.
+
+By day 14 the clearance of the typical base-model patient has reached CL0/F
+(T50 is 26.4 h), so the day-14 trough of the typical-value profile must equal
+the closed-form steady-state trough of a one-compartment model with
+first-order absorption at CL0/F. The trough is read 11.9 h after the dose at
+332.1 h.
+
+```{r ss-check}
+ka <- 4.5
+k <- 27.6 / 767
+tau <- 12
+t_after <- 344 - 332.1
+css_trough <- 7 / 767 * 1000 * ka / (ka - k) *
+  (exp(-k * t_after) / (1 - exp(-k * tau)) - exp(-ka * t_after) / (1 - exp(-ka * tau)))
+typ_d14 <- typ |> filter(model == "base", time == 344) |> pull(Cc)
+c(closed_form = css_trough, packaged = typ_d14)
+# CL(t) is within 2^-(320 / 26.4) = 2e-4 of CL0/F after day 13, and the
+# early low-clearance excess has decayed by exp(-k * 300) = 2e-5.
+stopifnot(abs(typ_d14 / css_trough - 1) < 1e-3)
+```
+
+# PKNCA
+
+The paper reports no non-compartmental results (the data are troughs only).
+NCA on the typical-value profiles summarises each model's exposure over the
+first 12-h maintenance interval (day 1) and the last one (day 14).
+
+```{r pknca}
+conc_nca <- typ |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L) |>
+  select(model, id, time, Cc)
+dose_nca <- tidyr::crossing(
+  model = unique(typ$model),
+  data.frame(id = 1L, time = dose_times, amt = dose_amts)
+)
+
+o_conc <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | model + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | model + id)
+intervals <- data.frame(
+  start = c(32.1, 332.1),
+  end = c(44.1, 344.1),
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast")) |>
+  mutate(interval = ifelse(start < 100, "Day 1 (32.1-44.1 h)", "Day 14 (332.1-344.1 h)")) |>
+  select(model, interval, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  arrange(model, interval)
+
+nca_tab |>
+  dplyr::rename(
+    Model = model,
+    Interval = interval,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "AUC0-12 (h*ng/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Three models packaged.** Table 1 reports three fits. The paper used the
+  base model for all MIPD simulations because the covariates did not improve
+  predictive performance, so the base model is the default
+  (`Faelens_2022_tacrolimus`); the full covariate model and the joint
+  hematocrit model are packaged alongside it.
+* **Time origin.** In the base and full models, `t` is the time since
+  midnight on the day of transplantation: the supplementary data-management
+  note defines the dataset time that way, the Monolix models use the dataset
+  time `t`, and the deposited RxODE code uses `time` on the same scale (Gate 1
+  reproduces it exactly). The Monolix run names contain 'TSFD', but the
+  deposited model text does not use a time-since-first-dose column. The joint
+  model explicitly uses `TSFD = t - FirstDose`, implemented with rxode2's
+  `tafd()`. Before the first dose the time since first dose is set to 0, so
+  the predicted hematocrit there is the baseline and CL/F is 0.
+* **Typical values from Table 1, not from the deposited code.** The
+  deposited `model_baseOral.R` carries V 760 L, T50 25.4 h, IIV 61.2% /
+  56.1% / 127% and correlation 0.692, which differ from the Table 1 base
+  model (767 L, 26.4 h, 62.8% / 55.7% / 117%, 0.671). The Table 1 values are
+  the reported final estimates and are used here. The deposited full-model
+  code matches Table 1. Its MPC variant uses a proportional error of 0.186
+  rather than 0.187.
+* **Weight exponent on CL.** Table 1, Table S1 (round 3) and the deposited
+  code give 0.571. The Discussion quotes 0.348 and derives 77% and 122% of
+  the reference clearance at 33.5 and 125 kg, which is consistent with 0.348
+  but not with 0.571 (0.656 and 1.39). The Table 1 value is packaged. The
+  Results text also lists age on CL as a significant covariate; Table S1 shows
+  age was dropped once weight on V/F entered, and the full model in Table 1
+  has no age effect.
+* **Correlation of V and CL0 in the base model.** Results quote rho = 0.681
+  for an intermediate model; the Table 1 base model value 0.671 is used.
+* **Hematocrit scale.** The source carries hematocrit as a fraction and the
+  deposited code rescales it (`Hc * 100 / 28.5`). The full model's `HCT`
+  column is the canonical percent scale with reference 28.5, which is the
+  same formula. The joint model's `hct` output is a fraction (Table 1 prints
+  the unit as '%', but the values 0.467 and 0.188 are fractions).
+* **Joint model residual error on hematocrit.** The Monolix model estimated a
+  proportional error on hematocrit (`b1`), but its value is not reported in
+  Table 1 or the supplements. It is fixed to 0 here, so simulated hematocrit
+  carries between-subject but no residual variability.
+* **Joint model concentration-dependent binding.** Eq. 2 was dropped during
+  model building (Results, dOFV 0.14), so the whole-blood concentration is
+  `Cstd * hct / 0.45`, as in the Monolix model text.
+* **MIPD procedure.** The model-predictive-control estimation (re-centring
+  the prior on the previous day's individual estimates) is an estimation
+  method, not part of the model, and is not reproduced here.

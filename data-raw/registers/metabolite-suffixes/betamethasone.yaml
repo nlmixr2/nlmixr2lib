@@ -1,0 +1,19 @@
+names:
+- betamethasone
+role: Betamethasone drug-name suffix, the sibling of `dexamethasone`, covering its
+  compartments (`depot_im_betamethasone`, `central_betamethasone`, `peripheral1_betamethasone`,
+  `peripheral2_betamethasone`, plus the paper-specific acetate depot and maternal-fetal
+  states), its parameters (`lcl_betamethasone`, `lcl_placenta_betamethasone`, `lka_im_betamethasone`,
+  `lka_im_acetate_betamethasone`, `lfdepot_im_acetate_betamethasone`), its outputs
+  (`Cc_betamethasone`, `Cfetal_betamethasone`) and their residual SDs.
+source_aliases:
+- alias: BET
+  note: '`BET`, `BET-P`, `BET-PA` -- Krzyzanski 2023 subscripts and regimen labels
+    (BET-PA is the 1:1 phosphate/acetate IM product).'
+  from: bullet
+example_models: Krzyzanski_2023_corticosteroids_mpbpk.R
+notes: The acetate ester released slowly from the IM injection site is modelled as
+  a separate depot (`depot_im_acetate_betamethasone`) of the same analyte rather than
+  as a metabolite, so it takes no suffix of its own.
+gloss: canonical betamethasone sibling-drug suffix
+section: Corticosteroid sibling-drug suffixes

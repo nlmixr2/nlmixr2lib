@@ -1,0 +1,9 @@
+names:
+- dcit_s_enant
+role: S-desmethylcitalopram (S-DCT, desmethylescitalopram), the S-enantiomer of the
+  primary N-demethylated metabolite of citalopram.
+example_models: Akil_2016_citalopram.R
+notes: Companion to `dcit_r_enant`; see that entry for why the enantiomer label is
+  folded into a single composite token.
+gloss: canonical S-desmethylcitalopram suffix
+section: Metabolite / sibling-drug / payload suffixes

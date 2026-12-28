@@ -1,0 +1,27 @@
+names:
+- SCORE_EASI
+type: continuous
+scope: general
+units: (score)
+description: Eczema Area and Severity Index score (atopic-dermatitis severity composite;
+  bounded continuous, scale 0-72 with higher values = more severe disease).
+source_aliases:
+- alias: EASI
+  note: '`EASI` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: BEASI
+  note: '`BEASI` (baseline SCORE_EASI) -- used in `Tiraboschi_2025_amlitelimab.R`.'
+  from: bullet
+example_models:
+- Tiraboschi_2025_amlitelimab.R
+- Serrano_2026_atopicDermatitis_placebo_mbma.R
+notes: 'Reference: healthy volunteers have SCORE_EASI = 0. Effect enters as an additive
+  term in models that pool AD patients with HV (e.g., `Tiraboschi_2025_amlitelimab.R`).
+  When used as a time-invariant baseline covariate (`BEASI`), document in `covariateData[[SCORE_EASI]]$notes`.
+  In MBMA models the column carries an ARM MEAN rather than a subject value; record
+  the grain and any centering constant in the per-model notes, as `Serrano_2026_atopicDermatitis_placebo_mbma.R`
+  does. Canonical name is `SCORE_EASI` without the `B` prefix to match the `AGE` /
+  `WT` / `ALB` pattern where baseline vs time-varying status is recorded in notes
+  rather than the column name.'
+gloss: canonical for Eczema Area and Severity Index
+section: Disease severity scores

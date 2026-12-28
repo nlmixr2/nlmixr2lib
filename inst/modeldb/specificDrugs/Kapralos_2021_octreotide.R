@@ -34,6 +34,8 @@ Kapralos_2021_octreotide <- function() {
   # the dose amount through podo(depot).
   dosing <- c("depot")
 
+  paper_specific_parameters <- c("logitfburst")
+
   compartmentData <- list(
     depot = list(analyte = "octreotide", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "octreotide", units = "mg", specimen = "serum", verified = TRUE)
