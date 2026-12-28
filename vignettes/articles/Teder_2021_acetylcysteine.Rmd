@@ -1,0 +1,349 @@
+---
+title: "N-acetylcysteine (Teder 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{N-acetylcysteine (Teder 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Teder_2021_acetylcysteine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Teder_2021_acetylcysteine"))$description`
+* Article: <https://doi.org/10.3390/medicina57111218> (open access, PMC8620940)
+
+Teder 2021 measured total plasma N-acetylcysteine (NAC) in intensive care
+unit (ICU) patients who received 600 mg as an intravenous (IV) bolus on study
+day 1 and 600 mg enterally (nasogastric tube or by mouth) 24 h later. The IV
+and enteral data were fitted simultaneously in NONMEM 7.4 with a
+three-compartment model and first-order absorption without lag time; oral
+bioavailability was estimated on the logit scale.
+
+# Population
+
+Fifty-nine patients of the 2nd Intensive Care Unit of Tartu University
+Hospital (Estonia) were enrolled between September 2012 and January 2017 and
+54 were analysed (Results 3.1): 18 with established pneumonia (lung group),
+19 with isolated acute brain injury (brain group; 18 traumatic, one ischaemic
+stroke) and 17 with abdominal sepsis (gut group). Table 1 gives group medians
+of age 61-71 years, weight 76-80 kg, height 169-175 cm and APACHE II
+19-22; 39 patients were male and 15 female. The gut group had more IV and
+less enteral fluid and higher gastrointestinal failure scores; the brain group
+had higher albumin and lower urea (Table 2).
+
+The same information is available programmatically via
+`readModelDb("Teder_2021_acetylcysteine")()$population`.
+
+# Source trace
+
+Every value is from Teder 2021 Table 4 unless stated otherwise.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 3 compartments, first-order absorption, no lag | -- | Results 3.5; Methods 2.5 |
+| `lvc` (V0) | log(11.80) L | Table 4 |
+| `lcl` (CL0) | log(3.57) L/h | Table 4 |
+| `lka` (KA0) | log(0.33) 1/h | Table 4 |
+| `logitfdepot` (F) | -2.03 (bioavailability 11.6%) | Table 4, footnote b; Results 3.5 |
+| `lvp` (V20) | log(12.0) L | Table 4 |
+| `lq` (Q20) | log(4.60) L/h | Table 4 |
+| `lvp2` (V3) | log(8.62) L | Table 4 |
+| `lq2` (Q3) | log(43.8) L/h | Table 4 |
+| `e_tbi_vc`, `e_tbi_cl`, `e_tbi_ka`, `e_tbi_vp`, `e_tbi_q` (Theta1-Theta5) | 1.59, 1.99, 2.63, 2.07, 2.16 | Table 4 (`P = P0 * Theta^brain`) |
+| IIV on V, CL, KA, V2, Q2, V3, Q3 | 56.3, 56.8, 110, 66.9, 63.2, 52.1, 55.2 (`sqrt(omega) * 100`) | Table 4, footnote a |
+| IIV on logit F | 46.1 (`sqrt(omega) * 100`, an SD on the logit scale) | Table 4, footnote a |
+| `propSd_Cc_iv`, `addSd_Cc_iv` | 0.034, 0.3 mg/L | Table 4 residual variability |
+| `propSd_Cc_oral`, `addSd_Cc_oral` | 0.082, 0.07 mg/L | Table 4 residual variability |
+| `fdepot = expit(logitfdepot + eta)` | -- | Methods 2.5 |
+
+# Virtual cohort
+
+Each simulated patient receives the study's two doses: 600 mg IV at time 0
+and 600 mg into the enteral depot at 24 h. Only the brain group
+(`DIS_TBI = 1`) differs in the model, so the lung and gut groups are simulated
+as one arm of 140 patients and the brain group as an arm of 70, close to the
+study's 35:19 split.
+Samples follow the protocol (Methods 2.3) plus a denser grid for plotting.
+`ROUTE_ORAL` marks the observations after the enteral dose, which select the
+oral residual error.
+
+```{r cohort}
+mod <- readModelDb("Teder_2021_acetylcysteine")
+
+arms <- tibble::tibble(
+  group = c("Lung / gut", "Brain"),
+  DIS_TBI = c(0L, 1L),
+  n = c(140L, 70L)
+)
+
+iv_samples <- c(0, 10, 20, 40, 60, 90, 120, 180, 240, 300) / 60
+po_samples <- c(0, 20, 40, 60, 90, 120, 150, 180, 210, 240, 270, 300, 360, 420, 480) / 60
+obs_times <- sort(unique(c(
+  iv_samples, seq(0, 24, by = 0.25),
+  24 + po_samples, 24 + seq(0, 8, by = 0.25)
+)))
+
+make_subject <- function(id, group, DIS_TBI) {
+  doses <- data.frame(
+    id = id, time = c(0, 24), evid = 1L, amt = 600,
+    cmt = c("central", "depot"), ROUTE_ORAL = c(0L, 1L)
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0,
+    cmt = "central", ROUTE_ORAL = as.integer(obs_times >= 24)
+  )
+  out <- rbind(doses, obs)
+  out$group <- group
+  out$DIS_TBI <- DIS_TBI
+  out
+}
+
+arm_of_id <- rep(seq_len(nrow(arms)), arms$n)
+events <- do.call(rbind, lapply(seq_along(arm_of_id), function(i) {
+  arm <- arms[arm_of_id[i], ]
+  make_subject(i, arm$group, arm$DIS_TBI)
+}))
+events <- events[order(events$id, events$time, -events$evid), ]
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20211108)
+sim <- rxode2::rxSolve(mod, events, keep = c("group", "DIS_TBI")) |>
+  as.data.frame()
+
+typ_events <- rbind(make_subject(1, "Lung / gut (typical)", 0L), make_subject(2, "Brain (typical)", 1L))
+typ_events <- typ_events[order(typ_events$id, typ_events$time, -typ_events$evid), ]
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, keep = c("group", "DIS_TBI")) |>
+  as.data.frame()
+```
+
+## Typical profiles by group
+
+The day-2 pre-dose concentration (about 1.4 mg/L for the lung and gut groups)
+is the remainder of the day-1 IV dose; Figure 1B of the paper shows the same
+non-zero start of the oral profiles.
+
+```{r typical-profiles}
+ggplot(typ, aes(time, Cc, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  geom_vline(xintercept = 24, linetype = "dotted") +
+  labs(
+    x = "Time after the IV dose (h)", y = "Total NAC (mg/L)", colour = NULL,
+    title = "Typical total NAC: 600 mg IV at 0 h, 600 mg enteral at 24 h"
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 1
+
+Figure 1 of Teder 2021 is a prediction-corrected VPC (median and 2.5th /
+97.5th percentiles) of the oral data (0-8 h after the enteral dose) and the IV
+data (0-6 h). The plot below shows the simulated percentiles of the
+concentrations with residual error (`sim`), pooled across both arms,
+without prediction correction.
+
+```{r figure-1, fig.height = 4}
+vpc <- sim |>
+  filter(time <= 6 | (time >= 24 & time <= 32)) |>
+  mutate(
+    panel = ifelse(time >= 24, "B: enteral (oral) data", "A: intravenous data"),
+    tad = ifelse(time >= 24, time - 24, time)
+  ) |>
+  group_by(panel, tad) |>
+  summarise(
+    p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.2) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p025), linetype = "dashed") +
+  geom_line(aes(y = p975), linetype = "dashed") +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Time after dose (h)", y = "Total NAC (mg/L)",
+    caption = "Replicates Figure 1 of Teder 2021 (simulated median and 95% interval)."
+  ) +
+  theme_bw()
+```
+
+The shapes match Figure 1. The simulated oral median starts from a non-zero
+pre-dose level (about 0.9 mg/L, the remainder of the IV dose), peaks at about
+2.1 mg/L 1-1.5 h after the dose and falls slowly to about 1.3 mg/L at 8 h,
+with a wide upper band driven by the 110% IIV on ka and the logit-scale IIV on
+F. The simulated IV median falls from about 25 mg/L at 10 min to about
+7 mg/L at 5 h. Both medians sit somewhat below the prediction-corrected
+medians of Figure 1 (about 1.5, 2.4 and 1.6 mg/L orally; about 9 mg/L at
+5 h after IV), which are corrected to the population prediction rather than
+summarising raw simulated concentrations.
+
+## Oral bioavailability
+
+```{r bioavailability}
+f_ind <- sim |>
+  distinct(id, group, fdepot)
+f_tab <- f_ind |>
+  summarise(
+    `Median F (%)` = 100 * median(fdepot),
+    `2.5th percentile (%)` = 100 * quantile(fdepot, 0.025),
+    `97.5th percentile (%)` = 100 * quantile(fdepot, 0.975)
+  )
+knitr::kable(f_tab, digits = 1, caption = "Simulated individual oral bioavailability (the paper reports a typical 11.6%, 95% CI 6.3-16.9%).")
+
+stopifnot(abs(100 * expit(-2.03) - 11.6) < 0.05)
+```
+
+The typical bioavailability, `expit(-2.03)` = 11.6%, is the paper's value;
+the interval above is the between-patient spread, which the paper's 95%
+confidence interval (on the typical value) does not describe.
+
+# PKNCA validation
+
+Teder 2021 Table 3 reports per-group medians of the observed Cmax and
+trapezoidal AUC over the protocol samples (0-5 h after the IV dose, 0-8 h
+after the enteral dose). The simulation is sampled at the same times. The
+first IV sample was taken before the bolus, so its concentration is set to
+zero (after the 24 h wash-out); the enteral profile keeps its non-zero
+pre-dose concentration, as the observed data did.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    period = ifelse(time >= 24, "Enteral", "IV"),
+    tad = ifelse(time >= 24, time - 24, time)
+  ) |>
+  filter(
+    (period == "IV" & round(tad, 6) %in% round(iv_samples, 6)) |
+      (period == "Enteral" & round(tad, 6) %in% round(po_samples, 6))
+  ) |>
+  mutate(Cc = ifelse(period == "IV" & tad == 0, 0, Cc)) |>
+  distinct(id, group, period, tad, .keep_all = TRUE) |>
+  select(id, group, period, tad, Cc)
+
+nca_dose <- events |>
+  filter(evid == 1) |>
+  mutate(period = ifelse(time >= 24, "Enteral", "IV"), tad = 0) |>
+  select(id, group, period, tad, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | group + period + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ tad | group + period + id)
+intervals <- data.frame(
+  period = c("IV", "Enteral"),
+  start = 0,
+  end = c(5, 8),
+  cmax = TRUE,
+  tmax = c(FALSE, TRUE),
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 3 reports the lung and gut groups separately; both are compared with
+the single simulated lung / gut arm.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~group, ~period, ~cmax, ~tmax, ~auclast,
+  "Lung", "IV", 37.7, NA, 79,
+  "Brain", "IV", 23.6, NA, 53,
+  "Gut", "IV", 40.0, NA, 98,
+  "Lung", "Enteral", 2.7, 2.0, 18,
+  "Brain", "Enteral", 1.9, 1.5, 9,
+  "Gut", "Enteral", 2.8, 1.0, 17
+)
+
+nca_long <- as.data.frame(nca_res) |>
+  select(group, period, id, PPTESTCD, PPORRES)
+sim_by_group <- bind_rows(
+  nca_long |> filter(group == "Brain"),
+  nca_long |> filter(group == "Lung / gut") |> mutate(group = "Lung"),
+  nca_long |> filter(group == "Lung / gut") |> mutate(group = "Gut")
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_by_group,
+  reference = published,
+  by = c("group", "period"),
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs. published (Table 3 median) NCA; AUC is over 0-5 h after the IV dose and 0-8 h after the enteral dose. * differs from reference by >20%.")
+```
+
+```{r nca-assert}
+auc_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(group, period) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+# Centre checks only: brain AUC must sit well below the pooled lung/gut AUC
+# for both routes, as in Table 3; a mis-coded brain factor reverses this.
+brain_ratio <- auc_med |>
+  group_by(period) |>
+  summarise(r = med[group == "Brain"] / med[group == "Lung / gut"])
+stopifnot(all(brain_ratio$r < 0.8))
+```
+
+For the enteral dose the simulated medians match Table 3: Cmax about
+2.9 mg/L and AUC over 0-8 h about 18 mg*h/L for the lung / gut arm against
+observed 2.7-2.8 mg/L and 17-18 mg*h/L, and about 1.6 mg/L and 7 mg*h/L for
+the brain arm against 1.9 mg/L and 9 mg*h/L. The brain group's lower exposure
+after both routes is reproduced (simulated brain / lung-gut AUC ratio about
+0.5 IV and 0.4 enteral).
+
+After the IV dose the simulated medians are lower than observed: Cmax at the
+10-min sample about 29 mg/L against 38-40 mg/L, and AUC over 0-5 h about
+69 mg*h/L against 79 (lung) and 98 (gut), and 36 against 53 mg*h/L for the
+brain group. The typical-value (no IIV) prediction is closer, 31 mg/L at
+10 min and 78 mg*h/L for lung / gut and 45 mg*h/L for brain, and Figure 2A of
+the paper shows observed IV concentrations well above the population
+prediction at the high end. The paper's estimates were not changed to close
+this gap. The observed tmax medians in Table 3 come from the protocol's 30-min
+sampling in 17-19 patients per group and differ between the lung and gut
+groups by an hour, a difference the model does not predict.
+
+# Assumptions and deviations
+
+- **Residual error read as standard deviations.** Table 4 gives the residual
+  terms as "proportional (%)" and "additive (mg/L)" without saying whether
+  they are SDs or variances. They are encoded as SDs (3.4% and 0.3 mg/L IV;
+  8.2% and 0.07 mg/L oral). Figure 2C and 2D of the paper show individual
+  predictions within about 1 mg/L of observations at 40 mg/L, consistent with
+  an SD of 3.4% and not with the 18% SD a variance of 0.034 would imply.
+- **IIV variances.** Table 4 footnote a defines the IIV entries as
+  `sqrt(OMEGA) * 100`, so each variance is `(value / 100)^2` (not
+  `log(1 + CV^2)`). For F the footnote calls the same quantity a standard
+  deviation; it is read as the logit-scale SD x 100 (0.461), since an SD of
+  46.1 on the logit scale would make every individual F 0 or 1.
+- **Combined error form.** The additive and proportional terms are combined
+  with nlmixr2's default (variances add), the usual reading of two separate
+  NONMEM epsilons.
+- **Brain group mapped to `DIS_TBI`.** The covariate is "whether the patient
+  had a brain injury or not"; 18 of 19 brain-group patients had a traumatic
+  brain injury and one an ischaemic stroke. `DIS_TBI = 0` pools the pneumonia
+  and abdominal sepsis groups, which the paper found not to differ.
+- **Compartment initialisation.** For patients with unknown NAC dosing
+  history, the authors initialised the central compartment at the pre-dose
+  concentration. That is a fitting device and is not part of the packaged
+  model; simulations here start from zero with a 24 h wash-out.
+- **Concentrations below the LLOQ** (0.13 mg/L) were fitted as LLOQ/2 in the
+  paper; this affects estimation only.
+- **No published model code or supplement.** The article has no supplementary
+  material; no correction notice was found as of 2026-12-26.

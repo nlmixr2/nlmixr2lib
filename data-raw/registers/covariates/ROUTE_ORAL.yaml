@@ -1,5 +1,4 @@
-names:
-- ROUTE_ORAL
+names: ROUTE_ORAL
 type: binary
 scope: specific
 units: (binary)
@@ -54,6 +53,7 @@ example_models:
 - Othman_2014_levodopa.R
 - Wolie_2026_amoxicillin.R
 - Kane_2021_fosfomycin.R
+- Teder_2021_acetylcysteine.R
 notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
   dosing-event `cmt` column that names the target compartment. Complementary to `ROUTE_IV`
   (IV-vs-SC), `ROUTE_IP` (IP-vs-non-IP), `ROUTE_SC` (SC-vs-IM), `ROUTE_NGT` (NGT-vs-oral)

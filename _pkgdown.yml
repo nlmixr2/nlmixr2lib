@@ -270,6 +270,8 @@ navbar:
         href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Acetamiprid hazteca (vonAu 2026)"
         href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Acetylcysteine (Teder 2021)"
+        href: articles/Teder_2021_acetylcysteine.html
       - text: "Aciclovir (DAgate 2024)"
         href: articles/DAgate_2024_aciclovir.html
       - text: "Acotiamide rat pbpk (Yoshii 2016)"
@@ -22018,7 +22020,7 @@ articles:
   - articles/Taylor_2021_navtemadlin_QTcF
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
-  - articles/TeBrake_2021_rifampicin_tolerability
+  - articles/Teder_2021_acetylcysteine
   - articles/Teixeira_2026_meloxicam_dog
   - articles/TeixeiradaSilva_2022_valproic_acid
   - articles/Temmerman_2021_enrofloxacin_chicken
