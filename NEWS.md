@@ -46,7 +46,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Kandeel 2021 acepromazine ([doi:10.3389/fvets.2021.725841](https://doi.org/10.3389/fvets.2021.725841)) -- healthy adult female Arabian camels given a single 0.1 mg/kg intravenous dose.
+- Add Hesse 2021 circadian core-clock QSP models ([doi:10.1016/j.csbj.2021.08.051](https://doi.org/10.1016/j.csbj.2021.08.051)) -- mouse liver and the SW480 and SW620 colorectal cancer cell lines.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
