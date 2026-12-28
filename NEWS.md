@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liu 2021 enrofloxacin ([doi:10.1186/s12917-021-02908-8](https://doi.org/10.1186/s12917-021-02908-8)) -- neutropenic mice with Escherichia coli thigh infection.
+- Add Budithi 2021 FOLFIRI colon cancer QSP ([doi:10.3390/cancers13112632](https://doi.org/10.3390/cancers13112632)) -- human colon adenocarcinoma tumor-immune microenvironment, five immune clusters.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

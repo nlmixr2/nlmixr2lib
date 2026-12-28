@@ -1,0 +1,421 @@
+---
+title: "FOLFIRI colon cancer QSP (Budithi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{FOLFIRI colon cancer QSP (Budithi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Budithi_2021_folfiri_colon_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3390/cancers13112632>
+* Backbone model (immune/cancer network and its parameters): <https://doi.org/10.3390/jcm9123947>
+* Deposited code: <https://github.com/ShahriyariLab/Data-driven-mathematical-model-of-FOLFIRI-treatment-for-colon-cancer>
+
+`r ui$description`
+
+This is a deterministic quantitative systems pharmacology model: there is no
+inter-individual variability and no residual-error model, and the drug states
+carry non-dimensional concentrations rather than measured plasma levels, so
+PKNCA is not the right validation target. The vignette instead holds the
+untreated system at its steady state, then reproduces the paper's published
+whole-system dynamics under FOLFIRI and its treatment-combination comparison,
+checking the packaged model against the authors' own deposited trajectories.
+
+# Population
+
+The model was calibrated to 329 colon adenocarcinoma (TCGA COAD) primary
+tumors. RSEM-normalised RNA-seq expression was deconvolved into 22 immune-cell
+fractions with CIBERSORTx and K-means clustered into five immune patterns
+(Kirshtein 2020, Figure 2). The dynamical model is solved per cluster: the mean
+immune-cell fractions of a cluster determine its whole parameter set.
+
+```{r population}
+str(ui$population)
+```
+
+Cluster 3 has the highest regulatory-T / helper-T ratio and responds best to
+FOLFIRI; cluster 2 has the lowest ratio and is the most resistant. Treatment
+data (Table 3) are the average prescribed FOLFIRI regimen: median per-cycle
+doses of 770 mg 5-FU, 725 mg leucovorin and 300 mg irinotecan, median 12 cycles
+of 14 days.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file comment, and the model-file header
+documents the provenance in full. The numeric parameter values are the
+non-dimensional values produced by the authors' deposited code
+(`qspmodel.py` / `folfiri_qspmodel.py`): the 63 immune/cancer backbone
+parameters by inverting each cluster's untreated steady-state balance, and the
+16 FOLFIRI parameters from the Appendix A assumptions. The defaults in the
+model file are cluster 1; the other four clusters are supplied below.
+
+## Equations
+
+The 17 ODEs are transcribed from Budithi 2021 Appendix A (the non-dimensional
+system A18-A25 together with the Kirshtein 2020 backbone equations), verified
+against the deposited right-hand side.
+
+| Model line | Source | Content |
+|---|---|---|
+| `d/dt(Tn)` | Eq A1 / 19 | Naive T-cells; source and consumption by helper/cytotoxic/regulatory activation (5-FU adds dendritic-cell activation terms) |
+| `d/dt(Th)`, `d/dt(Tc)` | Eq A2-A3 / 17-18 | Helper and cytotoxic T-cells, with 5-FU-driven dendritic-cell activation |
+| `d/dt(Tr)` | Eq A4 / 20 | Regulatory T-cells, depleted by irinotecan (`del_TrIr`) |
+| `d/dt(Dn)`, `d/dt(D)` | Eq A5-A6 | Naive and activated dendritic cells |
+| `d/dt(M)` | Eq A7 | Macrophages (logistic toward capacity M0) |
+| `d/dt(C)` | Eq A8 / 15 | Cancer cells; FOLFIRI cytotoxic terms |
+| `d/dt(N)` | Eq A9 / 16 | Necrotic cells (fraction of dying cancer) |
+| `d/dt(mu1)`, `d/dt(mu2)` | Eq A11-A12 | Carcinogenic and immunosuppressive cytokine groups |
+| `d/dt(H)`, `d/dt(Ig)`, `d/dt(Gb)` | Eq A10, A13-A14 | HMGB1, IFN-gamma, TGF-beta |
+| `d/dt(FU)` | Eq A15 / 21 | 5-FU: elimination, dendritic-cell use, cancer-kill consumption |
+| `d/dt(IR)` | Eq A16 / 23 | Irinotecan: elimination, cancer-kill and Treg-depletion consumption |
+| `d/dt(LV)` | Eq A17 / 22 | Leucovorin: elimination and combined 5-FU/leucovorin cancer-kill |
+
+## Units
+
+Every cell and cytokine state is non-dimensional (scaled by its untreated
+steady-state value, so the untreated steady state is 1). Drug states are
+non-dimensional concentrations scaled by (daily median dose) / (drug decay
+rate). Time is in days.
+
+| Quantity | Units |
+|---|---|
+| time | day |
+| `Tn`, `Th`, `Tc`, `Tr`, `Dn`, `D`, `M`, `C`, `N`, `mu1`, `mu2`, `H`, `Ig`, `Gb` | dimensionless (fraction of steady state) |
+| `FU`, `IR`, `LV` | dimensionless (scaled drug concentration) |
+| `lam_*`, `del_*`, `A_*` rate constants | 1/day |
+| `alp_*`, `M0`, `C0` | dimensionless |
+
+## Cluster parameter sets
+
+The five clusters' non-dimensional parameter vectors, from the deposited code.
+Cluster 1 is the model-file default.
+
+```{r cluster-params}
+cluster_params <- read.csv(text = "param,cluster1,cluster2,cluster3,cluster4,cluster5
+lam_ThD,2.139920192,2.761934091,2.316340136,1.761316827,2.017887374
+lam_ThM,0.03917145411,0.0433714919,0.07893308744,0.03423470785,0.1146164796
+lam_Thmu1,0.01187095404,0.01933189479,0.05051600843,0.006614607071,0.02608332973
+lam_TcTh,3.250252642,4.429468002,3.608684168,2.337739246,3.539955517
+lam_TcD,0.6005301101,0.5350463526,0.6899756943,0.8297042768,0.2539249862
+lam_TrTh,0.8289795471,0.8925962726,0.7104779122,0.6682050954,0.646335478
+lam_Trmu2,0.05112031367,0.0430896853,0.1455795845,0.01989118897,0.02689806769
+lam_TrGb,0.06412036917,0.06199021103,0.2427104956,0.04129587719,0.08447371268
+lam_DH,0.2613429523,0.2540992178,0.267487709,0.2053103238,0.2525263132
+lam_DC,0.1012876201,0.1099840622,0.09627462984,0.1461878114,0.0994061468
+lam_Mmu2,0.00060388579,0.0004091790999,0.0004035731877,0.001068774683,0.000224877268
+lam_MIg,0.0005453601471,0.0004464727942,3.544929707e-05,0.0005512942817,0.0002489060677
+lam_MTh,0.02448190028,0.02119020694,0.004923936222,0.08975842144,0.0135089775
+lam_C,0.005332312393,0.003759583081,0.007832717494,0.005353472246,0.005515029523
+lam_Cmu1,0.003645252564,0.00565277642,0.001314275959,0.00253210255,0.00255356547
+alp_NC,1.5,1.5,1.5,1.5,1.5
+lam_mu1Th,0.09515448363,0.1584763269,0.05174565856,0.04888352091,0.08051976012
+lam_mu1M,0.9686657121,0.9047949597,1.014776685,1.015018056,0.9874500442
+lam_mu1D,0.0061798043,0.006728713448,0.003477656111,0.006098422906,0.002030195698
+lam_mu2M,3.685556427,3.186870323,3.212734073,3.77371697,3.714038104
+lam_mu2D,0.1881021877,0.1895990862,0.08808073298,0.1813857152,0.0610884508
+lam_mu2Tr,0.7463413855,1.243530591,1.319185194,0.664897315,0.8448734452
+lam_HN,56.64504095,56.82449461,57.49392323,56.71982709,56.50428579
+lam_HM,1.460266769,1.009593481,0.8681651629,1.512951377,1.627112524
+lam_HTh,0.2868913984,0.3536639208,0.08853923971,0.1457282259,0.2653596725
+lam_HTc,0.1599456608,0.3152741138,0.0711331118,0.1882086318,0.11817335
+lam_HTr,0.1478552215,0.1969738727,0.1782392509,0.1332846788,0.1850686673
+lam_IgTh,8.897986792,6.85799579,6.405253461,4.618127956,9.801138943
+lam_IgTc,19.84297034,24.45427331,20.58412121,23.85732863,17.45907224
+lam_IgM,4.52904287,1.957730895,6.280625328,4.79454341,6.009788819
+lam_GbM,414.9672973,358.9400422,353.7473216,424.2505987,406.5235734
+lam_GbTr,84.03270273,140.0599578,145.2526784,74.74940125,92.47642658
+del_Tn,0.00094951,0.00094951,0.00094951,0.00094951,0.00094951
+del_Thmu2,0.4291090099,0.4377531359,0.4264242647,0.1113085015,0.2364060837
+del_ThTr,1.530853591,2.155884342,1.788364967,1.459857641,1.691181099
+del_Th,0.231,0.231,0.231,0.231,0.231
+del_Tcmu2,0.7541915932,0.7693842994,0.74947295,0.1956331239,0.4155016016
+del_TcTr,2.690591159,3.789130055,3.143186912,2.565810398,2.972378902
+del_Tc,0.406,0.406,0.406,0.406,0.406
+del_Trmu1,0.7132202299,0.7666761689,0.8677679924,0.4983921616,0.5267072584
+del_Tr,0.231,0.231,0.231,0.231,0.231
+del_DH,0.03357714495,0.03188279906,0.0355629007,0.01935954976,0.0291046553
+del_DC,0.05205342743,0.05520048088,0.05119943812,0.05513858545,0.04582780466
+del_D,0.277,0.277,0.277,0.277,0.277
+del_M,0.02,0.02,0.02,0.02,0.02
+del_CGb,0.0009159953623,0.0007101148592,0.001858998419,0.0003950614442,0.001313054297
+del_CIg,0.0006595069226,0.0005385925794,9.794364487e-05,9.815581305e-05,0.0004627773688
+del_CTc,0.002127022129,0.00293652774,0.001408487706,0.002659742489,0.001441384077
+del_C,0.0007862580643,0.0005209445724,0.001208066956,0.0007898276515,0.0008170817536
+del_N,0.006733173718,0.007059269626,0.00686024509,0.005914181094,0.006051446245
+del_mu1,1.07,1.07,1.07,1.07,1.07
+del_mu2,4.62,4.62,4.62,4.62,4.62
+del_H,58.7,58.7,58.7,58.7,58.7
+del_Ig,33.27,33.27,33.27,33.27,33.27
+del_Gb,499,499,499,499,499
+A_Tn,1.500587989,4.126822916,1.2182652,1.17846129,1.614969934
+A_Dn,1.026387849,2.117182169,359.4087675,1.835335801,1.143549495
+M0,1.780300648,1.907199858,4.729284727,1.218869888,2.430332695
+C0,2,2,2,2,2
+alp_TnTh,0.3108415595,0.5285571411,0.1500763919,0.1794975595,0.3687865339
+alp_TnTc,0.173298185,0.4711828786,0.1205725371,0.2318218716,0.1642327176
+alp_TnTr,0.1601984161,0.2943810236,0.3021203227,0.1641704921,0.2572012231
+alp_DnD,1.973939205,4.96671907,987.1725747,4.378334042,2.379561236
+lam_ThD5fu,0.01932269027,0.02493924641,0.02091569731,0.01590404149,0.01822077891
+lam_TcD5fu,0.005422565457,0.004831271272,0.0062302261,0.007491923676,0.002292848994
+del_C5fuIg,0.0001786531298,0.0001458987718,2.653184993e-05,2.658932394e-05,0.0001253612699
+del_5fuM,3.616603317e-06,1.751303679e-06,3.201494322e-06,3.981934875e-06,3.696127034e-06
+alp_5fu,8470.663786,12531.47808,5966.2654,9091.366911,8381.987902
+del_5fuD,9.878676501e-07,5.576226598e-07,4.697491276e-07,1.024318497e-06,3.253619418e-07
+del_5fu,71.3,71.3,71.3,71.3,71.3
+del_C5fu,0.00141992408,0.0009407874794,0.002181679831,0.001426370491,0.001475589389
+del_C5fuLV,0.0005361692488,0.0003552452722,0.0008238113945,0.0005386034406,0.0005571887017
+alp_IrC,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868
+alp_IrTr,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868
+del_CIr,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512
+del_TrIr,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512
+del_Ir,1.45,1.45,1.45,1.45,1.45
+del_LV,2.56,2.56,2.56,2.56,2.56
+alp_LV,314.1191946,474.0979425,204.441276,312.6995484,302.2693248",
+  stringsAsFactors = FALSE)
+
+cluster_vec <- function(k) {
+  setNames(cluster_params[[paste0("cluster", k)]], cluster_params$param)
+}
+```
+
+# FOLFIRI treatment regimen
+
+The regimen is encoded as repeating infusion events. Each 14-day cycle starts
+with a 1 h irinotecan infusion, then a 1 h leucovorin infusion, then a 46 h
+5-FU infusion (Numerical Methods section). Each drug enters its own state as a
+zero-order infusion whose non-dimensional height is
+(cycle length / infusion duration) * (drug decay rate), matching the
+step-function input the authors solve.
+
+```{r regimen}
+cycle_time <- 14 # days
+n_cycles <- 12 # Table 3 median
+drug_delta <- c(FU = 71.3, IR = 1.45, LV = 2.56) # Appendix A decay rates (1/day)
+dur <- c(FU = 2 - 2 / 24, IR = 1 / 24, LV = 1 / 24) # infusion durations (days)
+val <- (cycle_time / dur) * drug_delta # non-dimensional infusion heights
+
+# Build the FOLFIRI event table for a chosen subset of drugs.
+folfiri_events <- function(drugs = c("FU", "IR", "LV"), obs_times) {
+  ev <- rxode2::et()
+  for (n in seq_len(n_cycles) - 1L) {
+    t0 <- n * cycle_time
+    if ("IR" %in% drugs) {
+      ev <- rxode2::et(ev, amt = val[["IR"]] * dur[["IR"]], rate = val[["IR"]], time = t0, cmt = "IR")
+    }
+    if ("LV" %in% drugs) {
+      ev <- rxode2::et(ev, amt = val[["LV"]] * dur[["LV"]], rate = val[["LV"]], time = t0 + 1 / 24, cmt = "LV")
+    }
+    if ("FU" %in% drugs) {
+      ev <- rxode2::et(ev, amt = val[["FU"]] * dur[["FU"]], rate = val[["FU"]], time = t0 + 2 / 24, cmt = "FU")
+    }
+  }
+  rxode2::et(ev, obs_times)
+}
+
+obs_times <- seq(0, 2000, by = 1) # days
+# The solution is converged at these tolerances (identical at atol 1e-10 / 1e-12).
+solve_cluster <- function(k, drugs = c("FU", "IR", "LV"), times = obs_times) {
+  rxode2::rxSolve(
+    ui, folfiri_events(drugs, times), params = cluster_vec(k),
+    atol = 1e-9, rtol = 1e-8, method = "lsoda", maxsteps = 500000, addDosing = FALSE
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(cluster = factor(k))
+}
+```
+
+# Untreated steady-state hold
+
+With no drug administered, every cell and cytokine state should hold at its
+non-dimensional steady state of 1 indefinitely (that is how the system was
+non-dimensionalised). This confirms the backbone transcription and the
+parameter derivation.
+
+```{r steady-state}
+untreated <- rxode2::rxSolve(
+  ui, rxode2::et(seq(0, 2000, by = 5)), params = cluster_vec(1),
+  atol = 1e-10, rtol = 1e-8, method = "lsoda", maxsteps = 500000
+) |> as.data.frame()
+
+cell_states <- c("Tn", "Th", "Tc", "Tr", "Dn", "D", "M", "C", "N",
+                 "mu1", "mu2", "H", "Ig", "Gb")
+max_drift <- max(abs(as.matrix(untreated[, cell_states]) - 1))
+cat(sprintf("Maximum drift of any cell/cytokine state from 1: %.2e\n", max_drift))
+```
+
+```{r steady-state-assert}
+# Deterministic solve: this is a numerical-identity check, asserted tightly.
+stopifnot(max_drift < 1e-4)
+```
+
+# Figure 3 -- whole-system dynamics under FOLFIRI
+
+Starting each cluster at its untreated steady state, FOLFIRI is given for 12
+cycles (168 days) and the system is followed for ~5.5 years. Cancer declines
+sharply during treatment and then recurs. Cluster 3 drives cancer closest to
+zero; cluster 2 is resistant and recovers to near its pre-treatment level.
+
+```{r figure-3, fig.height = 4.5}
+sims <- dplyr::bind_rows(lapply(1:5, solve_cluster))
+
+ggplot(sims, aes(time, C, colour = cluster)) +
+  geom_line(linewidth = 0.6) +
+  geom_vline(xintercept = n_cycles * cycle_time, linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (day)", y = "Cancer cells (fraction of steady state)",
+       colour = "Immune cluster",
+       title = "Figure 3 -- cancer dynamics under FOLFIRI",
+       caption = paste("Replicates the cancer-cell panel of Figure 3 of Budithi 2021.",
+                       "Dashed line marks end of treatment (day 168)."))
+```
+
+The paper's reported behaviour is reproduced quantitatively against the
+authors' own deposited trajectories: the cancer nadir during treatment, and the
+cancer level at the last time each deposited trajectory provides (the deposited
+clusters 1-2 run to day 2000, clusters 3-5 to day 500).
+
+```{r figure-3-validation}
+deposited <- tibble::tibble(
+  cluster = factor(1:5),
+  ref_time = c(2000, 2000, 500, 500, 500),
+  `Deposited nadir` = c(0.00664, 0.04737, 0.00026, 0.00589, 0.00482),
+  `Deposited at ref time` = c(0.9552, 0.9965, 0.0012, 0.0226, 0.0187)
+)
+simsummary <- sims |>
+  dplyr::group_by(cluster) |>
+  dplyr::summarise(
+    `Simulated nadir` = min(C[time <= n_cycles * cycle_time]),
+    .groups = "drop"
+  )
+ref_level <- deposited |>
+  dplyr::rowwise() |>
+  dplyr::mutate(`Simulated at ref time` =
+    sims$C[sims$cluster == cluster][which.min(abs(sims$time[sims$cluster == cluster] - ref_time))]) |>
+  dplyr::ungroup()
+cmp <- ref_level |>
+  dplyr::left_join(simsummary, by = "cluster") |>
+  dplyr::select(cluster, ref_time, `Deposited nadir`, `Simulated nadir`,
+                `Deposited at ref time`, `Simulated at ref time`)
+cmp |>
+  dplyr::rename("Immune cluster" = cluster, "Ref time (day)" = ref_time) |>
+  knitr::kable(digits = 5,
+    caption = "Packaged model vs. the authors' deposited cancer trajectories.")
+```
+
+```{r figure-3-assert}
+# Deterministic reproduction of the authors' own deposited output: tight bounds.
+# The rxode2 solution is converged (identical at atol 1e-10 and 1e-12); the
+# residual (<~0.01) is the solver-setting difference versus the authors' SciPy
+# solve_ivp with event detection and a non-negativity clamp, not a transcription
+# error.
+stopifnot(
+  all(abs(cmp$`Simulated nadir` - cmp$`Deposited nadir`) < 0.02),
+  all(abs(cmp$`Simulated at ref time` - cmp$`Deposited at ref time`) < 0.02),
+  # Headline finding: cluster 2 is the most resistant during treatment (highest
+  # cancer nadir), cluster 3 the best responder (lowest).
+  which.max(cmp$`Simulated nadir`) == 2L,
+  which.min(cmp$`Simulated nadir`) == 3L,
+  # Every cluster's cancer is driven well below baseline during treatment.
+  all(cmp$`Simulated nadir` < 0.1)
+)
+```
+
+# Figure 4 -- treatment-combination comparison
+
+Isolating each drug's contribution for cluster 3: 5-FU alone, 5-FU + leucovorin,
+5-FU + irinotecan, and the full FOLFIRI regimen. Leucovorin adds a small further
+cancer-kill to 5-FU; irinotecan produces the large additional effect (it is
+assumed ~40% efficient at killing cancer and also depletes regulatory T-cells).
+
+```{r figure-4, fig.height = 4.5}
+combos <- list(
+  "5-FU" = "FU",
+  "5-FU + LV" = c("FU", "LV"),
+  "5-FU + IR" = c("FU", "IR"),
+  "FOLFIRI (all)" = c("FU", "IR", "LV")
+)
+combo_times <- seq(0, 800, by = 1)
+combo_sims <- dplyr::bind_rows(lapply(names(combos), function(nm) {
+  solve_cluster(3, combos[[nm]], times = combo_times) |>
+    dplyr::mutate(regimen = factor(nm, levels = names(combos)))
+}))
+
+ggplot(combo_sims, aes(time, C, colour = regimen)) +
+  geom_line(linewidth = 0.6) +
+  labs(x = "Time (day)", y = "Cancer cells (fraction of steady state)",
+       colour = "Regimen",
+       title = "Figure 4 -- drug-combination comparison (cluster 3)",
+       caption = "Replicates the cancer-cell panels of Figure 4 of Budithi 2021.")
+```
+
+```{r figure-4-assert}
+summ <- combo_sims |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(nadir = min(C[time <= n_cycles * cycle_time]),
+                   day800 = C[which.min(abs(time - 800))], .groups = "drop")
+get <- function(r, col) summ[[col]][summ$regimen == r]
+stopifnot(
+  # Leucovorin deepens the 5-FU nadir only slightly.
+  get("5-FU + LV", "nadir") <= get("5-FU", "nadir") + 1e-6,
+  # Irinotecan is the big additional effect: full FOLFIRI and 5-FU + IR drive
+  # cancer far lower than 5-FU +/- leucovorin.
+  get("FOLFIRI (all)", "nadir") < get("5-FU + LV", "nadir"),
+  get("5-FU + IR", "nadir") < get("5-FU + LV", "nadir"),
+  # and slow recurrence, so cancer at day 800 is lower with irinotecan.
+  get("FOLFIRI (all)", "day800") < get("5-FU + LV", "day800")
+)
+```
+
+# Assumptions and deviations
+
+* **Numeric parameter values come from the authors' deposited code, not from a
+  printed table.** Budithi 2021 prints the drug half-lives, dose data and the
+  Appendix A parameter *assumptions*, but not the 63 backbone parameter values,
+  which Kirshtein 2020 derives by inverting each cluster's untreated
+  steady-state balance. The deposited code
+  (`qspmodel.py::parameters_from_assumptions`, `folfiri_qspmodel.py`) is the
+  authoritative source and is re-run here on each cluster's mean immune-cell
+  fractions; the values are rounded to 10 significant figures. Because they are
+  derived rather than tabulated, the source-trace tool reports "no supporting
+  number in paper" for most `ini()` entries -- expected for this model.
+* **The model is solved in non-dimensional form**, exactly as the authors solve
+  it. Every cell/cytokine state is scaled by its untreated steady-state value
+  (so the untreated steady state is 1), and drug states by (daily median dose) /
+  (drug decay rate). Converting the drug states back to mg requires multiplying
+  by that factor, as the deposited plotting code does.
+* **Defaults are cluster 1**, the deposited code's own default parameter vector
+  and the largest validation cohort. The other four clusters are supplied in the
+  vignette and selected with `params = cluster_vec(k)`.
+* **FOLFIRI enters as infusion dosing events.** The authors add a time-dependent
+  step function (the `Ainj` terms of Eqs A15-A17) to the drug derivatives; this
+  is encoded here as zero-order infusions into the FU, IR and LV states with the
+  same rectangular height and duration, which reproduces their trajectories.
+* **No IIV and no residual-error model.** The source is deterministic: it
+  calibrates to population-level immune-cell fractions and validates against
+  tumor status at follow-up, and reports neither between-subject variance nor a
+  residual-error magnitude. No variance components were invented.
+* **Reproduction tolerance.** The packaged model reproduces the authors'
+  deposited cancer trajectories within ~0.01 (non-dimensional). The residual is
+  a solver-setting difference (their SciPy `solve_ivp` with event detection and
+  a non-negativity clamp versus rxode2 `lsoda`), not a transcription difference;
+  the untreated steady state holds to solver precision.
+* **Scope.** The packaged model is the dynamical system of Budithi 2021. The
+  paper's downstream analyses that are not part of the ODE model -- the ROC-curve
+  validation against patient tumor status (Figure 6), the per-patient dose-
+  variation study (Figure 7) and the sensitivity analysis (Figures 8-10) -- are
+  not reproduced here; they are post-processing of the same model's output.
