@@ -1,0 +1,15 @@
+names:
+- prob_weight_gain
+role: Probability (0..1) that a patient experiences a treatment-emergent weight-gain
+  adverse event at or above a stated CTCAE severity grade, in a static landmark exposure-safety
+  logistic model.
+example_models: Chen_2021_lorlatinib_weight_gain.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  CTCAE severity threshold is NOT part of the name, because it varies by paper --
+  the founding model uses grade >= 2 while its three sibling endpoints in the same
+  paper use grade >= 3, since weight gain rarely reaches grade 3. Record the threshold
+  in the model''s `description` and `units$concentration`. Distinct from a modelled
+  body-weight state in a longitudinal weight-change model: this is a threshold-crossing
+  probability, not a weight.'
+gloss: canonical treatment-emergent weight-gain probability output
+section: Paper-specific PD-endpoint output states

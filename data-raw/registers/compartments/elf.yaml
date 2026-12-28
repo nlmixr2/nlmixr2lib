@@ -1,0 +1,24 @@
+names:
+- elf
+role: 'Epithelial lining fluid of the lung airspace: the apical aqueous layer that
+  inhaled or intratracheally instilled drug is deposited into before it distributes
+  into the lung tissue and reaches the systemic circulation. Carries its own physiological
+  volume and its own unbound fraction `fu_elf` (typically derived from plasma `fu`
+  and the plasma/ELF albumin ratio), and exchanges with the lung''s `lung_cellular`
+  and `lung_extracellular` pools.'
+source_aliases:
+- alias: ELF
+  note: '`ELF` -- Parmar 2023 Figure 2, Table 2 (`V ELF`, `fu ELF`) and supplement
+    equations S22-S26.'
+  from: header
+example_models: Parmar_2023_spectinamide_1599_mouse_pbpk.R
+notes: 'A physiological airspace compartment, not an absorption depot: the inhaled
+  or intratracheal dose lands in a separate `depot2` and reaches `elf` by first-order
+  absorption with its own bioavailability, exactly as an oral dose reaches `central`
+  from `depot`. Whole-lung concentration includes the ELF amount (Parmar 2023 supplement
+  S26). Related but distinct from `isf` (generic interstitial fluid) and from the
+  `brain_csf*` namespace; a future inhalation model that resolves regional airway
+  ELF should register `elf_<region>` names rather than overload the bare `elf` --
+  see `elf_lrt` and `elf_trachea` below, the first members of that family.'
+gloss: canonical epithelial-lining-fluid compartment
+section: Epithelial lining fluid

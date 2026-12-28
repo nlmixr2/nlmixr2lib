@@ -1,0 +1,31 @@
+names:
+- AUC_BEDAQUILINE_M2
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Area under the plasma concentration-time curve over 0-24 h of N-desmethyl
+  bedaquiline (M2), the main metabolite of bedaquiline, at day 14 of treatment, i.e.
+  at the end of the 400 mg once-daily loading phase. Per-subject and time-fixed. Koele
+  2025 derived it by non-compartmental analysis of the day-14 PK sampling of the SUDOCU
+  and PanACEA DECODE trials and carried it into a QTc model as an exposure covariate
+  on the on-treatment QTc increase. Units: Document per model via `covariateData[[AUC_BEDAQUILINE_M2]]$units`.'
+source_aliases:
+- alias: AUCM2
+  note: '`AUCM2` -- Koele 2025 Text S1 data item.'
+  from: bullet
+example_models:
+- Koele_2025_bedaquiline_QTcTBT.R
+- Koele_2025_bedaquiline_QTcF.R
+notes: 'Reference: continuous, entering **linearly and centred at the 10.54 mg*h/L
+  cohort median**, `e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54)`. Reference
+  values observed: Koele 2025 Tables S5 and S6 give arm medians of 10.1-12.4 mg*h/L
+  (overall range 0.622-23.5). Member of the `AUC_<DRUG>` family; the metabolite is
+  spelled as a `_M2` suffix on the parent INN because M2 has no INN of its own and
+  the paper names it only as bedaquiline''s M2. The averaging window and timing are
+  part of the meaning: this is a single dosing-day AUC at day 14 during daily loading,
+  not a steady-state average over the later thrice-weekly maintenance phase. Koele
+  2025 imputes a missing value to the median, which zeroes the covariate term. The
+  paper notes that M2 exposure may stand in for the QT-prolonging delamanid metabolite
+  DM-6705, whose concentrations were not measured.'
+gloss: canonical for day-14 AUC0-24 of the bedaquiline metabolite M2
+section: Drug exposure metrics

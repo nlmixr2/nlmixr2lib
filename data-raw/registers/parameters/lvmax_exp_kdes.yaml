@@ -1,0 +1,27 @@
+names:
+- lvmax_exp_kdes
+type: log-transformed-pk
+role: Log-scale first-order rate constant at which a Michaelis-Menten maximum elimination
+  rate decays multiplicatively toward zero, in the form `vmax(t) = vmax * exp(-vmax_exp_kdes
+  * t)` consumed as `vmax(t) * Cc / (km + Cc)` (1 / time). `log(2) / vmax_exp_kdes`
+  is the half-life of the saturable pathway.
+source_aliases:
+- alias: lambda1
+  note: '`lambda1` -- used in `Ferl_2018_mosunetuzumab_cyno.R`, `Ferl_2018_mosunetuzumab_cyno_covariates.R`,
+    `Ferl_2018_mosunetuzumab_human.R` (paper `V_max(t) = V_max^0 * exp(-lambda1 *
+    t)`).'
+  from: bullet
+example_models:
+- Ferl_2018_mosunetuzumab_cyno.R
+- Ferl_2018_mosunetuzumab_cyno_covariates.R
+- Ferl_2018_mosunetuzumab_human.R
+notes: Third member of the `_exp_kdes` role-token family after `cl_exp_kdes` and `kel_exp_kdes`,
+  ratified by the maintainers 2026-09-22. Distinct from `kel_exp_kdes`, which relaxes
+  a rate *constant* toward a non-zero asymptote; here a maximum *rate* (amount / time)
+  falls to zero, so the model needs no `_inf` / `_component` split and keeps the bare
+  `vmax` as the value at t = 0. A model can carry `cl_exp_kdes` and `vmax_exp_kdes`
+  together, as the founding example does, which is why the two decay constants must
+  not share a name.
+gloss: canonical log-transformed decay-rate constant of a time-varying Michaelis-Menten
+  Vmax
+section: Log-transformed structural PK parameters

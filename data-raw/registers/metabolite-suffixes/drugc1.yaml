@@ -1,0 +1,16 @@
+names:
+- drugc1
+role: Drug-name suffix for the undisclosed Nerviano Medical Sciences Aurora kinase
+  inhibitor that Terranova 2013 and Rocchetti 2009 call Drug C1, used for its PK cascade
+  and tumor-effect parameters in two-drug tumor-growth-inhibition models (`central_drugc1`,
+  `peripheral1_drugc1`, `lvc_drugc1`, `lkel_drugc1`, `lk12_drugc1`, `lk21_drugc1`,
+  `ldrug_slope_drugc1`, `ldamage_transit_drugc1`, `Cc_drugc1`).
+example_models:
+- Terranova_2013_drugC1_gemcitabine_mouse.R
+- Terranova_2013_drugC1_cisplatin_mouse.R
+notes: The source codes the compound and discloses no INN or development code, so
+  the suffix is the source's own code, lowercased. Replace it with the INN if the
+  compound is identified. `drugc2`, `drugc4` and `drugc5` are its siblings from the
+  same paper; the paper has no Drug C3.
+gloss: canonical Terranova 2013 coded compound Drug C1 suffix
+section: K-PD virtual drug compartments

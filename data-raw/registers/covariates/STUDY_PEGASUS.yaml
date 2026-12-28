@@ -1,0 +1,25 @@
+names:
+- STUDY_PEGASUS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the PEGASUS-TIMI 54 platelet function substudy (ticagrelor
+  60 or 90 mg twice daily in patients with a myocardial infarction 1-3 years before
+  enrolment; NCT01225562), 0 = patient from the comparator study pooled into the analysis.
+  Per-subject (study-fixed) binary indicator.
+reference_category: 0 (the per-paper comparator pooled study; ONSET/OFFSET, stable
+  coronary artery disease, in Astrand 2019).
+source_aliases:
+- alias: PEGASUS
+  note: '`PEGASUS` / `prior MI` -- Astrand 2019 Table 2 labels one study-specific
+    row ''PRU baseline PEGASUS'' and the other ''Absorption lag time prior MI''; study
+    and patient population coincide in that pooled analysis.'
+  from: bullet
+example_models: Astrand_2019_ticagrelor.R
+notes: Sibling of the other `STUDY_<id>` members. Because the PEGASUS-TIMI 54 substudy
+  is the only source of prior-MI patients in Astrand 2019, the indicator is confounded
+  with the patient population (prior MI versus stable CAD); it is named for the study
+  because that is the sampling unit. Scoped specific because the reference category
+  is the paper's own pooled-study set.
+gloss: canonical for the PEGASUS-TIMI 54 platelet function substudy indicator
+section: Formulation / assay / study

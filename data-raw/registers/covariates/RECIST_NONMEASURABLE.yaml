@@ -1,0 +1,26 @@
+names:
+- RECIST_NONMEASURABLE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the patient has no RECIST-measurable target lesion
+  at baseline, 1 = non-measurable disease only (in metastatic breast cancer typically
+  bone-only disease), 0 = at least one measurable target lesion, so tumor-size (sum
+  of longest diameters) data exist. Time-fixed per subject.
+reference_category: 0 (measurable disease).
+source_aliases:
+- alias: NO_MEASR
+  note: '`NO_MEASR` -- Chigutsa 2026 (doi:10.1002/cpt.70212) Data S1 control stream
+    (`IF(NO_MEASR.EQ.1) HBASE=THETA(2)*COV*ECOV ; NO MEASUREABLE DISEASE`); Results:
+    ''The remaining 186 patients had "non-measurable" disease (bone metastases) and
+    were included in the PFS analysis''.'
+  from: bullet
+example_models: Chigutsa_2026_abemaciclib.R
+notes: Orientation follows the source (1 = non-measurable); a model whose source codes
+  measurable disease as 1 uses `1 - RECIST_NONMEASURABLE`. Names the RECIST measurability
+  status rather than the anatomical phenotype, so it also covers non-measurable disease
+  that is not bone-only. Distinct from `MET_BONE`-style site indicators (presence
+  of bone metastases, which a patient with measurable visceral disease may also have)
+  and from the `RESP_*` response indicators.
+gloss: canonical for non-measurable (no RECIST target lesion) disease indicator
+section: Oncology

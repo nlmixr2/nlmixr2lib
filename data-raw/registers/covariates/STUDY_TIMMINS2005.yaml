@@ -1,0 +1,20 @@
+names:
+- STUDY_TIMMINS2005
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject belongs to study I of Turk 2023, the Timmins et al. 2005
+  steady-state bioavailability study of a once-daily metformin extended-release tablet
+  (16 healthy volunteers, fed, ER 500-2000 mg once daily and IR 1000 mg twice daily);
+  0 = the Boehringer Ingelheim phase I studies II-V pooled in the same analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (phase I studies II-V).
+example_models: Turk_2023_metformin.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The study has
+  no protocol number in the source, so the id names the publication (Timmins P et
+  al., Clin Pharmacokinet 2005), following `STUDY_BAUER2018RIF`. Its stratum level
+  is `timmins2005` (`ld1_timmins2005`, `propSd_Cc_timmins2005`); the complementary
+  studies use the pooled-phase level `phase1`, the paper's own label for them.
+gloss: canonical for the Timmins 2005 metformin extended-release steady-state bioavailability
+  study indicator
+section: Formulation / assay / study

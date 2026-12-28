@@ -1,0 +1,317 @@
+---
+title: "Abatacept (Balevic 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abatacept (Balevic 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Balevic_2024_abatacept"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Balevic_2024_abatacept"))$description`
+* Article: <https://doi.org/10.1001/jamanetworkopen.2024.7615>
+  (open access; PMC11046337). Supplement 2 holds the eMethods, eResults and
+  the base-model eTable.
+
+Balevic et al. analysed serum abatacept concentrations from the abatacept arm
+of the ACTIV-1 IM randomized trial in adults hospitalized with COVID-19. Each
+patient received one 10 mg/kg intravenous infusion over about 30 minutes,
+capped at 1000 mg. The final model is a two-compartment model with linear
+elimination, body weight (70 kg reference) on CL and V1, IIV on CL only, and a
+multiplicative (proportional) residual error. Individual exposures from the
+model (AUC over 28 days, Cmax, Cmin) were then related to 28-day mortality,
+time to recovery and a composite safety outcome, and two dosing regimens were
+simulated.
+
+# Population
+
+The PK analysis included 395 patients with 848 serum samples (median 2 per
+patient, range 1-4), drawn on day 1 within 24 h of the infusion, on day 8 and
+on day 29 (Balevic 2024 Results and Supplement 2 eMethods). Median age was 55
+years (range 19-89) and median weight 91 kg (range 38.6-243.6); 36.7% were
+women. Self-reported race was 60.5% White, 12.2% Black, 3.8% Asian, 1.3%
+American Indian or Alaska Native, 16.2% other and 6.1% unknown; 41.3% were
+Hispanic or Latino. Median BMI was 31.1 and 57.8% were obese. At baseline 8.6%
+were on invasive ventilation or ECMO, 33.2% on non-invasive ventilation or
+high-flow oxygen, 53.7% on supplemental oxygen and 4.6% on no oxygen; 86.1%
+received dexamethasone (Table 1). The median dose was 10 mg/kg (range
+4.1-12.9), or 910 mg (range 386-1000).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, linear elimination, IV infusion | Results, Final Population Pharmacokinetic Model |
+| Covariate equations | `CL = tvCL (WT/70)^dClwt exp(eta)`, `V1 = tvV1 (WT/70)^dVwt`, `V2 = tvV2`, `Q = tvQ` | Methods, Pharmacokinetic Model Development and Simulations |
+| `lcl` | log(0.031 L/h) at 70 kg | Table 2 |
+| `lvc` | log(4.40 L) at 70 kg | Table 2 |
+| `lq` | log(0.031 L/h) | Table 2 |
+| `lvp` | log(4.49 L) | Table 2 |
+| `e_wt_cl` | 0.62 | Table 2 |
+| `e_wt_vc` | 0.50 | Table 2 |
+| `etalcl` | 0.10291 = 0.3208^2 (32.08 %CV) | Table 2; %CV = 100 sqrt(omega^2), Supplement 2 eMethods |
+| `propSd` | 0.2766 | Table 2 ('Multiplicative error (%)' 27.66); error form Supplement 2 eMethods Eq. 3 |
+| Infusion | 10 mg/kg over ~30 min, max 1000 mg | Methods, Study Design |
+| High-dose regimen | <60 kg 1000 mg; 60-100 kg 1250 mg; >100 kg 1500 mg | Table 3; Supplement 2 eMethods, Dosage Simulations |
+
+# Virtual cohort
+
+The paper gives the weight median and range but no spread. Weight is drawn
+log-normally around the 91 kg median, and a draw outside the observed
+38.6-243.6 kg range is redrawn (not clamped, so the band edges do not pile
+up). The same 200 patients receive both regimens of Table 3.
+
+```{r cohort}
+set.seed(20240425)
+rxode2::rxSetSeed(20240425)
+
+n_sub <- 200L
+
+draw_weight <- function(n, median = 91, sdlog = 0.25, lo = 38.6, hi = 243.6) {
+  wt <- stats::rlnorm(n, log(median), sdlog)
+  bad <- wt < lo | wt > hi
+  while (any(bad)) {
+    wt[bad] <- stats::rlnorm(sum(bad), log(median), sdlog)
+    bad <- wt < lo | wt > hi
+  }
+  wt
+}
+
+cohort <- tibble::tibble(id = seq_len(n_sub), WT = draw_weight(n_sub))
+
+dose_activ <- function(wt) pmin(10 * wt, 1000)
+dose_high <- function(wt) dplyr::case_when(wt < 60 ~ 1000, wt <= 100 ~ 1250, TRUE ~ 1500)
+
+obs_times <- sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 8, 12, seq(24, 672, by = 6))))
+
+make_events <- function(cohort, dose_fun, treatment, id_offset) {
+  doses <- cohort |>
+    dplyr::mutate(
+      id = id + id_offset, time = 0, amt = dose_fun(WT), rate = amt / 0.5,
+      evid = 1L, cmt = "central"
+    )
+  obs <- cohort |>
+    dplyr::mutate(id = id + id_offset) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(treatment = treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_events(cohort, dose_activ, "ACTIV-1 IM (10 mg/kg, max 1000 mg)", 0L),
+  make_events(cohort, dose_high, "High dose (1000/1250/1500 mg)", n_sub)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+summary(cohort$WT)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Balevic_2024_abatacept")
+
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "WT"), returnType = "data.frame")
+# Individual predictions: residual error is not part of the exposure metrics,
+# matching the paper's use of model-projected concentrations.
+sim <- sim |> dplyr::mutate(Cc = ipredSim)
+```
+
+## Structural check: AUC to infinity equals Dose / CL
+
+The model is linear, so the AUC to infinity of a typical patient must equal
+dose over clearance. This compares the solved profile against that closed
+form; both sides use the same parameters, so the bound is tight.
+
+```{r closed_form}
+tv <- rxode2::zeroRe(mod)
+tv_events <- data.frame(
+  id = 1L, time = c(0, seq(0, 6000, by = 1)), amt = c(910, rep(0, 6001)),
+  rate = c(910 / 0.5, rep(0, 6001)), evid = c(1L, rep(0L, 6001)),
+  cmt = "central", WT = 91
+)
+tv_sim <- rxode2::rxSolve(tv, tv_events, returnType = "data.frame")
+auc_num <- sum(diff(tv_sim$time) * (head(tv_sim$Cc, -1) + tail(tv_sim$Cc, -1)) / 2)
+cl_91 <- 0.031 * (91 / 70)^0.62
+auc_closed <- 910 / cl_91
+c(numeric = auc_num, closed_form = auc_closed)
+stopifnot(abs(auc_num / auc_closed - 1) < 0.005)
+```
+
+# Replicate published figures
+
+## Concentration-time profile (compare Supplement 2 eFigures 7 and 8)
+
+```{r profile, fig.width = 7, fig.height = 4.5}
+# The pre-dose row (Cc = 0) is left off the log-scale plot.
+profile_rows <- sim[sim$time != 0, ]
+profile_rows |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 292, linetype = "dashed") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (day)", y = "Abatacept (mg/L)",
+    caption = "Median and 5th-95th percentiles of individual predictions; dashed line = mean Cmax in healthy volunteers (292 mg/L)."
+  )
+```
+
+## Target attainment by body weight (replicates Supplement 2 eFigure 6)
+
+```{r auc_weight, fig.width = 7, fig.height = 4.5}
+auc28 <- sim |>
+  dplyr::group_by(id, treatment, WT) |>
+  dplyr::summarise(
+    auc28 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+
+ggplot(auc28, aes(WT, auc28)) +
+  geom_point(colour = "grey60") +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "black") +
+  geom_hline(yintercept = 19400, colour = "blue") +
+  geom_hline(yintercept = 21428, colour = "red") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Body weight (kg)", y = "AUC0-28 (mg*h/L)",
+    caption = "Blue: 19 400 mg*h/L recovery inflection point; red: 21 428 mg*h/L survivor median."
+  )
+
+auc28 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(`Below 19 400 mg*h/L (%)` = round(100 * mean(auc28 < 19400), 1)) |>
+  dplyr::rename(Regimen = treatment) |>
+  knitr::kable(caption = "Simulated share of patients below the AUC0-28 target. Balevic 2024 reports 30.6% (ACTIV-1 IM) and 3.0% (high dose).")
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 672,
+  auclast = TRUE, cmax = TRUE, clast.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published exposures
+
+Table 3 of Balevic 2024 gives the median of the individual exposures for each
+regimen, over 28 days (672 h). Cmin is the concentration at day 28.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                            ~auclast, ~cmax, ~clast.obs,
+  "ACTIV-1 IM (10 mg/kg, max 1000 mg)",   21185,  172.9,   6.9,
+  "High dose (1000/1250/1500 mg)",        32285,  259.4,  10.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", clast.obs = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published median exposures over 28 days. * differs by more than 20%.")
+```
+
+```{r nca_assert}
+nca_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "clast.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(
+    tidyr::pivot_longer(published, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim / ref - 1))
+nca_med
+# Medians of a cohort: a mis-transcribed clearance, volume, exponent or dose
+# rule moves these by tens of percent. Cmax has no random effect (no IIV on V1)
+# and AUC scales with 1/CL; the day-28 concentration falls exponentially with
+# CL, so its cohort median moves most with the CL draws and gets a wider bound.
+tol <- c(auclast = 12, cmax = 12, clast.obs = 25)
+stopifnot(all(abs(nca_med$pct_diff) < tol[nca_med$PPTESTCD]))
+```
+
+The published values are medians of each patient's post hoc estimates with
+actual weights; the simulation draws weight and the CL random effect instead,
+so its medians depend on the assumed weight spread (see Assumptions). The
+published interquartile ranges (for example 18 662-23 534 mg*h/L for the
+ACTIV-1 IM AUC) are expected to be narrower than simulated ones, because post
+hoc estimates from sparse sampling shrink towards the typical value while the
+simulation draws the full 32% CV on CL. The share of patients below the AUC
+target therefore need not match the published 30.6% and 3.0% exactly, and is
+shown for comparison only.
+
+# Assumptions and deviations
+
+- **Weight distribution.** Only the median (91 kg) and range (38.6-243.6 kg)
+  are reported. Weight is drawn log-normally (log-SD 0.25) and redrawn outside
+  the range. Exposure depends on weight, so the cohort medians depend on this
+  choice.
+- **Infusion duration.** The paper states "approximately 30 minutes"; 0.5 h is
+  used.
+- **Cmin.** Taken as the concentration at day 28 (672 h), the end of the
+  paper's 28-day simulation window.
+- **IIV variance.** Supplement 2 eMethods defines %CV as 100 times the square
+  root of the variance, so the 32.08% in Table 2 is converted as
+  0.3208^2 = 0.10291 rather than with log(CV^2 + 1).
+- **Residual error.** Phoenix's multiplicative error,
+  `Cobs = Cpred (1 + eps)`, is the nlmixr2 proportional error with
+  `propSd = 0.2766`.
+- **Models not packaged.** The base model (Supplement 2 eTable) is superseded
+  by the final model. The full covariate model with disease severity, weight
+  and BMI on CL and weight and BMI on V1 was set aside by the authors in favour
+  of the reduced (final) model, and its estimates are not printed.
+- **Exposure-response models not packaged.** Mortality and the composite
+  safety outcome were analysed by logistic regression and time to recovery by
+  a Fine-Gray model, each adjusted for age, sex and baseline disease severity.
+  Only odds ratios and hazard ratios per 5000 mg*h/L of AUC0-28 are reported
+  (mortality OR 0.52; safety OR 0.46; recovery HR 2.63 below and 1.10 above
+  19 400 mg*h/L). The intercepts, baseline hazards and the other covariate
+  coefficients are not reported, so these models cannot be reproduced as
+  probabilities.
+- No erratum or correction notice was found for this article as of
+  2026-12-09.

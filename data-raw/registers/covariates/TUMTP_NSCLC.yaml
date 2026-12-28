@@ -1,0 +1,23 @@
+names:
+- TUMTP_NSCLC
+type: binary
+scope: general
+units: (binary)
+description: 1 = non-small cell lung cancer (NSCLC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (in Ahamadi 2017 the implicit reference
+  is melanoma, with the rare "other" cancer type pooled into the reference).
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `melanoma`, `NSCLC`, `other`)
+    -- decompose into `TUMTP_NSCLC = as.integer(TUMTP == "NSCLC")`.'
+  from: bullet
+example_models:
+- Ahamadi_2017_pembrolizumab.R
+- Aoyama_2012_sepantronium.R
+- FDA_2024_trastuzumabDeruxtecan_pk.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Scope: general because NSCLC is a high-frequency tumor-type contrast (with
+  melanoma or "other" reference) across PD-1 / PD-L1 / chemotherapy popPK analyses,
+  and is likely to recur in future extractions.'
+gloss: canonical for non-small-cell-lung-cancer tumor-type indicator
+section: Oncology

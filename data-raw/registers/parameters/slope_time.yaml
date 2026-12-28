@@ -1,0 +1,35 @@
+names:
+- slope_time
+- lslope_time
+type: paper-named-param
+role: Rate of change of an endpoint per unit time in a model whose prediction is linear
+  in time, `E(t) = rbase + slope_time * t`, in endpoint units per time unit. It is
+  the whole time course of the endpoint, with no drug-concentration term and no separate
+  placebo arm; it differs from `slope_placebo` (the placebo component of a model that
+  also has a drug-effect term) and from `slope_drug` (effect per unit concentration).
+  Kept on the bare scale (`slope_time`) when individual slopes can take either sign,
+  which goes with an additive eta (`etaslope_time`); log-transformed (`lslope_time`,
+  bare `slope_time` inside `model()`) when the slope is positive with a log-normal
+  eta. Mixture classes take the `_mix<n>` stratum suffix (`slope_time_mix1`, `lslope_time_mix2`),
+  combined with `mix()` and `p_cohort1`. It is also the fixed-effect coefficient on
+  time in a linear (mixed-effects) model of a longitudinal outcome, `y = e0 + ...
+  + slope_time * t` (outcome units / time), on the bare untransformed scale with an
+  additive random effect `etaslope_time`, as for the random-slope term of an `lme(y
+  ~ time, random = ~ time | id)` fit.
+source_aliases:
+- alias: time
+  note: '`time` -- the time coefficient of the JMbayes2 longitudinal sub-model, Lin
+    2024 Supplementary Figure S7.'
+  from: bullet
+example_models:
+- Yang_2026_tuberculosis_alt.R
+- Yang_2026_tuberculosis_ast.R
+- Lin_2024_alectinib.R
+notes: Distinct from the plain `slope` / `lslope`, which is the steepness of a logistic
+  exposure-response sigmoid, from the piecewise tumour slopes `slope_shrink` / `slope_regrow`,
+  and from `cl_time_slope` (a fractional change in clearance per unit time, the time-varying
+  clearance component). Use it when time itself is the regressor and the slope describes
+  the outcome's drift, not a drug effect (`slope_placebo` and `slope_drug` multiply
+  a placebo driver or a drug concentration).
+gloss: canonical linear-in-time slope of an endpoint trajectory
+section: Paper-named mechanistic parameters

@@ -18,6 +18,12 @@ Mian_2019_acetaminophen <- function() {
   # 'Population PK Analysis and Internal Validation'), so every metabolite
   # state holds acetaminophen-equivalent mass and the parent-to-metabolite
   # transfer is 1:1 on a mass basis.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "acetaminophen", units = "mg", specimen = "plasma", verified = TRUE),
     central_sulf = list(

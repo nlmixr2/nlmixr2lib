@@ -1,0 +1,30 @@
+names:
+- TUM_VOL_TOTAL
+type: continuous
+scope: general
+units: mL
+description: Total tumor volume summed over ALL identified lesions, delineated on
+  clinical functional imaging (PET/CT, SPECT/CT) rather than by caliper. Represents
+  whole-body tumor burden as a volume. The founding example uses semi-automatic threshold
+  segmentation at 50% SUVmax on `[68Ga]Ga-HA-DOTATATE` PET/CT. Per-subject baseline
+  measurement, held constant per individual.
+example_models:
+- Siebinga_2023_ga68hadotatate.R
+- Siebinga_2023_lu177hadotatate.R
+- MuellerSchoell_2021_axicabtageneCiloleucel_qsp.R
+notes: 'Reference: the founding example uses it uncentred in an exponential tumor-sink
+  term, `kin_spleen = kin_spleen_pop * exp(0.4 * (-TUM_VOL_TOTAL / 1000))`, with the
+  volume converted to litres. Population median observed: 283 mL (Siebinga 2023 EJNMMI
+  Phys Table 1, range 22.4-644). Distinct from `TUM_VOL` (preclinical caliper volume
+  in mm^3, whose own notes redirect clinical models elsewhere) and from `TUMSZ` /
+  `TUM_SLD` (both LENGTHS in mm, not volumes). Distinct from its sibling `TUM_VOL_TARGET`,
+  which covers only the segmented target-lesion subset; the distinction is load-bearing
+  whenever a model uses both, because the whole-burden volume and the modelled-compartment
+  volume drive different effects with different coefficients. Canonical unit is mL
+  because clinical functional imaging reports volumes in mL; when a source reports
+  cm^3 the values are numerically identical, and when a source reports mm^3 divide
+  by 1000 on ingestion. Note that `Siebinga_2023_lu177psma617.R` pre-dates this entry
+  and carries its clinical total tumor volume in `TUM_VOL` (converted to mm^3); new
+  clinical extractions should use `TUM_VOL_TOTAL`.'
+gloss: canonical for total clinical imaging-segmented tumor volume over all lesions
+section: Oncology
