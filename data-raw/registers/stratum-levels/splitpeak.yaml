@@ -1,0 +1,12 @@
+names:
+- splitpeak
+type_qualifier: absorption shape
+role: Subgroup of an absorption parameter estimated separately in subjects whose observed
+  profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
+example_models: Jaber_2021_hydrocortisone.R
+notes: 'The maintainers ratified the authors'' parameterisation for the founding model,
+  in which the reference shape keeps the bare name, rather than the symmetric form
+  used by the other stratifiers: the bare `lka` belongs to the first-order shape and
+  the bare `lktr` to the Erlang shape, so no single level names the complement.'
+gloss: absorption-shape stratum level
+section: Stratum-suffixed parameters

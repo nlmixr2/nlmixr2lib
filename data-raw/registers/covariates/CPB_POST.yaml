@@ -1,0 +1,38 @@
+names:
+- CPB_POST
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation or dosing record falls after separation from the
+  cardiopulmonary bypass circuit, i.e. the postoperative period; 0 = pre-CPB, during
+  the CPB phase proper, or during rewarming. Time-varying within subject. Mutually
+  exclusive with `CPB_ON` and `CPB_REWARM`, so the three indicators partition the
+  perioperative record and `CPB_ON + CPB_REWARM + CPB_POST == 0` identifies the pre-CPB
+  reference window. Captures the disposition changes that persist *after* the circuit
+  is removed and that are therefore not attributable to the circuit itself -- most
+  commonly renal impairment from CPB-associated acute kidney injury and ischemia-reperfusion,
+  altered hemodynamics after cardiac stunning, and residual hemodilution from intra-operative
+  fluid support. Register this indicator only when a paper retains a distinct post-CPB
+  effect; in its absence the post-CPB phase collapses onto the pre-CPB reference (see
+  `CPB_ON`).
+reference_category: 0 (pre-CPB; the phase before commencement of bypass, when `CPB_ON`
+  and `CPB_REWARM` are also 0).
+example_models: Chu_2024_allopurinol.R
+notes: 'General scope for the same reason as `CPB_ON` and `CPB_REWARM`: the postoperative
+  window is a routine time-varying stratum in any popPK study spanning open-heart
+  surgery. The three phase indicators are designed to compose -- an effect confined
+  to the bypass run uses `CPB_ON + CPB_REWARM`, an effect confined to the postoperative
+  window uses `CPB_POST`, and a paper that resolves neither sub-phase simply sets
+  `CPB_ON = 1` for the whole run with `CPB_REWARM = 0`, which leaves the summed window
+  unchanged. Distinct from `T_CPB` (time-fixed total bypass duration in minutes, a
+  per-subject scalar) and from `INTRAOP` (the active-surgery window, which by construction
+  excludes the postoperative period this indicator names). Distinct also from `ICU_ADM_POSTSURG`,
+  a time-fixed admission-etiology flag rather than a within-subject phase window.
+  Where a paper''s postoperative effect is mechanistically a renal-function effect,
+  prefer this phase indicator over a substituted renal covariate unless the paper
+  actually fitted a measured renal marker -- `Chu_2024_allopurinol.R` reports no creatinine
+  or eGFR covariate, and encoding the drop in oxypurinol clearance as a renal-function
+  term would attribute to measured data an effect the model estimated from the phase
+  alone.'
+gloss: canonical for post-cardiopulmonary-bypass (postoperative) period indicator
+section: Surgical history / disease state

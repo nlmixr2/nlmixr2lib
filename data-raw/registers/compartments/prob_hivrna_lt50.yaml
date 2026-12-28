@@ -1,0 +1,18 @@
+names:
+- prob_hivrna_lt50
+role: Probability (0..1) that a person living with HIV-1 has a plasma HIV-RNA level
+  below 50 copies/mL -- the standard regulatory definition of virologic suppression
+  -- at a stated landmark visit, in a static logistic exposure-efficacy model.
+example_models:
+- Han_2024_ainuovirine_virologic_ctrough.R
+- Han_2024_ainuovirine_virologic_auctau.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, with
+  the threshold carried in the name in the manner of `prob_seizure50` and `prob_asas20`.
+  The **50 copies/mL** threshold is load-bearing and is what the name pins: HIV trials
+  also report suppression at 200 and 400 copies/mL, and a model fitted to a different
+  threshold is a different endpoint and should register a sibling canonical (`prob_hivrna_lt200`,
+  ...) rather than overload this one. The name carries no commitment to a particular
+  landmark visit -- week 48 in the founding models -- which belongs in the per-model
+  `description` and `population$n_observations`.'
+gloss: canonical HIV-1 virologic-suppression probability output
+section: Paper-specific PD-endpoint output states

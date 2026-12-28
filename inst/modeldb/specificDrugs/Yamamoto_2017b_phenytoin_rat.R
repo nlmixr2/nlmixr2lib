@@ -78,18 +78,18 @@ Yamamoto_2017b_phenytoin_rat <- function() {
     lvp <- log(5320); label("Peripheral volume V_PER1 (mL)") # Table III VPER1 5320 (RSE 7.80%)
 
     # ---- Brain distribution (Table III) ----
-    lclin <- log(0.00340); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table III QPL_ECF 0.00340 (RSE 13.7%)
+    lcl_plasma_brain_ecf <- log(0.00340); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table III QPL_ECF 0.00340 (RSE 13.7%)
     lq_diff <- log(0.0133); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0133 (RSE 13.0%)
 
     # P-gp inhibition, Eq. 3: P = P_PAT * (1 + theta * CONMED_TARIQUIDAR)
-    e_conmed_tariquidar_clin <- 0.355; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 0.355 (RSE 25.1%), footnote b GF120918 or tariquidar
+    e_conmed_tariquidar_cl_plasma_brain_ecf <- 0.355; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 0.355 (RSE 25.1%), footnote b GF120918 or tariquidar
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
-    v_brain_csf_lv <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
-    v_brain_csf_tfv <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
-    v_brain_csf_cm <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
-    v_brain_csf_sas <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
+    v_lateral_ventricle <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
+    v_third_fourth_ventricle <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
+    v_cisterna_magna <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
+    v_subarachnoid_space <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
 
     # ---- Residual error (Table III; proportional, Eq. 7) ----
     propSd <- 0.444; label("Proportional residual SD, plasma (fraction)") # Table III sigma_plasma 0.444 (RSE 8.40%)
@@ -101,22 +101,22 @@ Yamamoto_2017b_phenytoin_rat <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    clin <- exp(lclin) * (1 + e_conmed_tariquidar_clin * CONMED_TARIQUIDAR)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + e_conmed_tariquidar_cl_plasma_brain_ecf * CONMED_TARIQUIDAR)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc
     C_ECF <- brain_ecf / v_brain_ecf
-    C_LV <- brain_csf_lv / v_brain_csf_lv
-    C_TFV <- brain_csf_tfv / v_brain_csf_tfv
-    C_CM <- brain_csf_cm / v_brain_csf_cm
-    C_SAS <- brain_csf_sas / v_brain_csf_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     d/dt(central) <- -cl * C_PL - q * C_PL + q / vp * peripheral1 -
-      clin * C_PL + q_diff * C_SAS
+      cl_plasma_brain_ecf * C_PL + q_diff * C_SAS
     d/dt(peripheral1) <- q * C_PL - q / vp * peripheral1
 
     # Brain ECF and CSF compartments in series (Fig. 2)
-    d/dt(brain_ecf) <- clin * C_PL - q_diff * C_ECF
+    d/dt(brain_ecf) <- cl_plasma_brain_ecf * C_PL - q_diff * C_ECF
     d/dt(brain_csf_lv) <- q_diff * C_ECF - q_diff * C_LV
     d/dt(brain_csf_tfv) <- q_diff * C_LV - q_diff * C_TFV
     d/dt(brain_csf_cm) <- q_diff * C_TFV - q_diff * C_CM

@@ -1,0 +1,35 @@
+names:
+- CONMED_CSA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving cyclosporine (CsA) as the concomitant calcineurin
+  inhibitor at the PK observation; 0 = no concomitant cyclosporine (in mycophenolate
+  mofetil studies the typical alternative comparator is tacrolimus). Cyclosporine
+  inhibits the MRP2 (ABCC2) biliary efflux transporter, which decreases biliary excretion
+  of MPAG into the gut lumen and therefore decreases enterohepatic recirculation (EHC)
+  of mycophenolic acid; cyclosporine also displaces mycophenolic acid from plasma
+  protein binding sites. Time-varying when cyclosporine starts / stops within the
+  observation window; time-fixed when the source paper analyses subjects randomized
+  to one CNI regimen for the entire study window (e.g., de Winter 2009).
+reference_category: 0 (no concomitant cyclosporine; in MPA studies the reference is
+  typically a tacrolimus-based regimen).
+source_aliases:
+- alias: CsA
+  note: '`CsA` -- used in de Winter 2009 (binary indicator on the MPAG-to-gallbladder
+    transport rate constant k57 to encode cyclosporine inhibition of MRP2-mediated
+    biliary efflux); the canonical column is `CONMED_CSA` with the same value semantics.'
+  from: bullet
+example_models: deWinter_2009_mycophenolic_acid.R
+notes: 'Distinct from a generic concomitant-immunosuppressant indicator: this canonical
+  is specifically cyclosporine vs another CNI / no CNI. In renal-transplant popPK
+  studies that randomise patients between cyclosporine and tacrolimus immunosuppression
+  (the de Winter 2009 design), `CONMED_CSA = 1` and `CONMED_TAC` (if registered later
+  for tacrolimus-as-perpetrator effects) would be mutually exclusive at the patient
+  level. Cyclosporine and tacrolimus differ in their effect on MPA pharmacokinetics:
+  cyclosporine inhibits MRP2 (decreasing EHC of MPAG -> MPA) while tacrolimus does
+  not, so co-administered MPA exposure is typically lower under cyclosporine than
+  under tacrolimus for the same MMF dose. Data assemblers can derive `CONMED_CSA =
+  as.integer(cni_drug == "cyclosporine")` from a raw `CNI_DRUG` text column.'
+gloss: canonical for concomitant cyclosporine (CsA) coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,22 @@
+names:
+- lcurv_decline
+- lcurv_recovery
+type: paper-named-param
+role: 'Log-transformed curvatures (output units per time^2) of an empirical response
+  that falls along one parabola from its baseline to a nadir at `tnadir_anc` and recovers
+  along a second parabola sharing the same vertex: `y = curv_decline * (t - tnadir_anc)^2
+  + base - curv_decline * tnadir_anc^2` for `t < tnadir_anc`, and the same with `curv_recovery`
+  afterwards. Inside `model()` the bare names are `curv_decline` and `curv_recovery`.'
+source_aliases:
+- alias: A1
+  note: '`A1`, `A2` -- Morita 2026 Equations 2-9 ("slopes" of neutrophil decline and
+    recovery).'
+  from: bullet
+example_models: Morita_2026_pemetrexed.R
+notes: 'Ratified by the maintainers 2026-11-20 (PMC13516902). Distinct from a turnover
+  `kout` or a linear slope: the parabola''s depth at the nadir is `curv_decline *
+  tnadir_anc^2`, so the two curvatures are not rates and their magnitudes are not
+  comparable to first-order constants. Pairs with `ltnadir_anc`.'
+gloss: canonical log-transformed curvatures of a piecewise-quadratic decline-and-recovery
+  time course
+section: Paper-named mechanistic parameters

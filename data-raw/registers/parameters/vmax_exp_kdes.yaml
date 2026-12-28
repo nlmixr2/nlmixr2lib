@@ -1,0 +1,14 @@
+names:
+- vmax_exp_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lvmax_exp_kdes`: the first-order rate constant
+  at which a Michaelis-Menten Vmax decays toward zero, `vmax(t) = vmax * exp(-vmax_exp_kdes
+  * t)` (1 / time).'
+source_aliases:
+- alias: lambda1
+  note: '`lambda1` -- used in `Ferl_2018_mosunetuzumab_cyno.R`.'
+  from: bullet
+example_models: Ferl_2018_mosunetuzumab_cyno.R
+notes: Bare counterpart of `lvmax_exp_kdes`; see that entry for the functional form.
+gloss: canonical bare decay-rate constant of a time-varying Michaelis-Menten Vmax
+section: Bare structural PK parameters

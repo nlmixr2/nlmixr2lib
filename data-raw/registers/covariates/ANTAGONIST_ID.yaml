@@ -1,0 +1,22 @@
+names:
+- ANTAGONIST_ID
+type: categorical
+scope: specific
+units: (categorical)
+description: Integer 1..13 selecting which ligand from the Mann 2022 Supplement 1
+  Table S2 (1..12) or the Laffont 2024 Supplementary Table S3 scaling-derived extension
+  (13 = nalmefene) occupies the antagonist slot of the multi-ligand competitive mu-opioid-receptor
+  binding model at simulation time. Uses the same integer-to-ligand mapping as `OPIOID_ID`.
+  Mann 2022 itself uses only naloxone (10) as the antagonist; Laffont 2024 / Laffont
+  2025 add nalmefene (13) as the second commercially-relevant intranasal antagonist
+  option. The wider 1..13 range is retained so downstream tasks can flip slots without
+  code changes (e.g., partial-agonist buprenorphine `2` in the antagonist slot to
+  model receptor occupancy without full agonist effect).
+reference_category: n/a (every value selects a distinct ligand parameter set).
+example_models: Mann_2022_mu_receptor_binding.R
+notes: 'Scope: specific. Same row-order semantics as `OPIOID_ID` (Mann 2022 Table
+  S2 rows 1..12 verbatim; Laffont 2024 Supp Table S3 nalmefene at row 13). Out-of-range
+  values zero the antagonist slot rates safely.'
+gloss: canonical for opioid-antagonist ligand selector in the Mann 2022 mu-receptor
+  binding panel
+section: Receptor-binding ligand selection and pharmacological-chain inputs
