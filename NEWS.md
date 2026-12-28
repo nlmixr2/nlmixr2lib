@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lootens 2022 aflatoxin B1 in vitro microsomal (HLM) and recombinant CYP3A4 / CYP1A2 substrate-depletion and well-stirred IVIVE models ([doi:10.3389/fmicb.2022.988083](https://doi.org/10.3389/fmicb.2022.988083)) -- pooled human liver microsomes (150 donors), CYP3A4 Supersomes, and CYP1A2 EasyCYP bactosomes.
+- Add Kassir 2022 etrolizumab induction and maintenance exposure-response models for clinical remission and endoscopic improvement across HIBISCUS I/II, HICKORY, and LAUREL ([doi:10.1002/psp4.12840](https://doi.org/10.1002/psp4.12840)) -- TNF-naive and TNF-experienced adults with moderately-to-severely active ulcerative colitis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

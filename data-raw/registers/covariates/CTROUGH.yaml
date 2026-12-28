@@ -158,9 +158,14 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
-- Soenen_2022_secukinumab_pasi_le2.R
-- Soenen_2022_secukinumab_pasi90.R
-- Soenen_2022_secukinumab_pasi_le2_or_pasi90.R
+- Kassir_2022_etrolizumab_hibiscus_induction_clinrem.R
+- Kassir_2022_etrolizumab_hibiscus_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_induction_clinrem.R
+- Kassir_2022_etrolizumab_hickory_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_maintenance_clinrem.R
+- Kassir_2022_etrolizumab_hickory_maintenance_endoimp.R
+- Kassir_2022_etrolizumab_laurel_maintenance_clinrem.R
+- Kassir_2022_etrolizumab_laurel_maintenance_endoimp.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
