@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhu 2022 alphaO-conotoxin GeXIVA[1,2] intramuscular population PK and rat analgesic PK-PD models ([doi:10.3390/pharmaceutics14091789](https://doi.org/10.3390/pharmaceutics14091789)) -- Sprague-Dawley rats (healthy and oxaliplatin-induced neuropathic pain) and beagle dogs with 70 kg human allometric projection.
+- Add Chen 2022 sirolimus ([doi:10.3389/fphar.2022.919487](https://doi.org/10.3389/fphar.2022.919487)) -- Chinese children with PIK3CD mutation-related immunodeficiency disease.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
