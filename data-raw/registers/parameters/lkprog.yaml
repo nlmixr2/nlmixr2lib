@@ -1,0 +1,30 @@
+names:
+- lkprog
+- kprog
+type: paper-named-param
+role: First-order rate constant (1 / time) that sets how fast a disease-progression
+  trajectory moves through its course, in the time units of the model's disease clock
+  (time since onset, age, or study time). In a sigmoid trajectory it is the steepness
+  of the transition; in a linear one it is the slope. Log form `lkprog` carries the
+  `ini()` typical value and the exponential IIV `etalkprog` when the rate is constrained
+  positive; covariate effects are `e_<cov>_kprog`. The bare `kprog` is the `ini()`
+  name when the source estimates a signed rate or gives it an additive random effect.
+source_aliases:
+- alias: k
+  note: '`k`, `mu_k`, `alpha` -- Hendrickx 2024 Eq. 3 and Table II (`k`), Zenodo code
+    `growth.log_param` (`alpha`).'
+  from: bullet
+- alias: kprog
+  note: '`kprog`, `DP` slope -- Mahar 2025 Table 2 and Lee 2024 (bare, signed forms).'
+  from: bullet
+example_models:
+- Hendrickx_2024_arsacs_sara.R
+- Mahar_2025_daprodustat.R
+- Lee_2024_lserine.R
+notes: 'Distinct from `kgrow` (the multiplication rate of a proliferating cell, tumour,
+  parasite or bacterial pool) and from `lalpha` (the PK distribution-phase hybrid
+  rate constant), both of which the founding paper''s notation (`k`, `alpha`) could
+  be confused with. Pairs with `lt50max` in a sigmoid: `t50max` places the transition
+  on the disease clock and `kprog` sets its steepness.'
+gloss: canonical disease-progression rate constant
+section: Paper-named mechanistic parameters

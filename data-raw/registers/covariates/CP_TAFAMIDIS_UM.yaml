@@ -1,0 +1,38 @@
+names:
+- CP_TAFAMIDIS_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous total (bound plus unbound) plasma concentration of tafamidis
+  (transthyretin kinetic stabiliser) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in mechanistic binding
+  / turnover models in which tafamidis binds the two thyroxine sites of transthyretin
+  (TTR) and plasma albumin, and the free drug is derived by subtracting the drug held
+  in each complex from this total. Units: equivalent to uM; tafamidis free-acid molecular
+  weight 308.12 g/mol, so 1 uM = 308.12 ng/mL.'
+source_aliases:
+- alias: xin
+  note: '`xin` (Simcyp Lua custom-PD input in the Ulaszek 2026 supplement; uM).'
+  from: bullet
+- alias: Ctotal
+  note: '`Ctotal` (Ulaszek 2026 Eq 11).'
+  from: bullet
+example_models: Ulaszek_2026_tafamidis_qsp.R
+notes: 'Reference: enters the free-drug mass balance `ctaf = CP_TAFAMIDIS_UM - (complex_ttr1
+  + 2 * complex_ttr2 + complex_albumin)`, which drives every binding term. Set to
+  0 for drug-free records, at which the model holds its baseline TTR turnover. Reference
+  values observed: after 80 mg tafamidis meglumine once daily the Ulaszek 2026 virtual-population
+  profiles reach a mean steady-state Cmax of about 31 uM and a mean trough of about
+  21 uM (supplementary workbook), and Table 2 of the same paper predicts a day-7 mean
+  Cmax of 9160 ng/mL (29.7 uM). Specific scope; tafamidis-specific. Follows the `CP_<drug>_<units>`
+  precedent, as the `CP_MGL` entry''s Notes direct for a new drug. The column carries
+  TOTAL plasma drug; supplying an unbound concentration would understate binding by
+  about 125-fold (fraction unbound 0.008, Ulaszek 2026 Table A1). Doses are commonly
+  quoted as tafamidis meglumine (molecular weight 503.33 g/mol); the 80 mg meglumine
+  regimen delivers 48.8 mg tafamidis, and the concentration in this column is of tafamidis
+  itself. The founding paper''s Simcyp PBPK model is not reproducible from published
+  sources, so users supply the trajectory externally (the per-subject Simcyp profiles
+  ship with the model''s article).'
+gloss: canonical for instantaneous total tafamidis plasma concentration as a time-varying
+  TTR-binding driver
+section: Drug exposure metrics

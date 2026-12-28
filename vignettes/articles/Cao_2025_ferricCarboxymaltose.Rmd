@@ -128,7 +128,7 @@ back-calculated baseline. Because the amplification factors (`2^MCFU`,
 | `kin_hspc` | x10^12 cells/L/h |
 | `kdiff_ery`, `kdiff_mk`, `1/t_ep`, `nchain/t_mp` | 1/h |
 | `cf * (nchain/t_mp) * mk10` | x10^12 cells/L/h |
-| `kin_hb = rbase_hb / t_rbc` | (g/dL)/h |
+| `kin_hb = rbase_hb / mtt_rbc` | (g/dL)/h |
 
 The single non-obvious conversion is `mgL_to_ugdL = 100`: amounts are mg/kg and
 volumes L/kg, so `amount/volume` is mg/L, and 1 mg/L = 100 ug/dL. This factor
@@ -249,7 +249,7 @@ flux <- tibble::tibble(
            s0$cf * (10 / s0$t_mp) * s0$mk10,
            s0$kin_hb),
   `Out` = c(s0$bfue / s0$t_ep,
-            s0$rbc / s0$t_rbc,
+            s0$rbc / s0$mtt_rbc,
             (10 / s0$t_mp) * s0$mk1,
             (10 / s0$t_plt) * s0$plt1,
             s0$kout_hb * s0$hb)

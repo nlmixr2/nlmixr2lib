@@ -1,0 +1,47 @@
+names:
+- STO2
+type: continuous
+scope: general
+units: '%'
+description: 'Regional tissue (as opposed to arterial or venous) oxygen saturation,
+  the fraction of haemoglobin in the microvasculature of a named tissue bed that is
+  oxygen-saturated, expressed as a percent. Measured non-invasively by near-infrared
+  spectroscopy (NIRS), which is the *instrument*; `STO2` names the *quantity*, on
+  the same principle that a drug concentration is not named after the assay that measures
+  it. Used in trauma / critical-care popPK analyses as a marker of peripheral perfusion
+  and shock severity: a falling tissue oxygen saturation signals inadequate microvascular
+  oxygen delivery even while arterial saturation and blood pressure remain near normal.
+  Document the tissue bed (skeletal muscle, cerebral, somatic / renal) and whether
+  the value is an admission reading, a nadir, or time-varying in each model''s `covariateData[[STO2]]$notes`
+  -- these are materially different quantities and are not interchangeable. Units:
+  percent of haemoglobin saturated; 0-100.'
+source_aliases:
+- alias: NIRS
+  note: '`NIRS` -- the instrument abbreviation, used as the column label in Stitt
+    2026 Table 1 / Table 2 and Equation 1. Same orientation, no value transformation.'
+  from: bullet
+- alias: SmO2
+  note: '`SmO2` -- skeletal-muscle oxygen saturation, the sports-physiology and trauma-monitoring
+    spelling.'
+  from: bullet
+example_models: Stitt_2026_tranexamicAcid.R
+notes: 'Reference: used with power scaling `(STO2 / ref)^exponent` or linear-deviation
+  forms. Reference values observed: 88 % (Stitt 2026; median admission skeletal-muscle
+  NIRS StO2 in the TAMPITI adult severe-trauma cohort). The canonical names the measured
+  quantity rather than the measurement modality, consistent with the analyte-naming
+  style of `IL6`, `CRP` and `HGB`; `NIRS` is retained as a source alias so paper tables
+  and NONMEM control streams using the instrument abbreviation resolve without value
+  transformation. This opens a clean family alongside future `SPO2` (peripheral pulse-oximetry
+  saturation) and `SAO2` (arterial blood-gas saturation) entries, which are *different*
+  quantities measured at different sites and must be registered separately rather
+  than aliased onto this one. General scope because tissue oxygen saturation is a
+  routine critical-care measurement expected to recur across trauma, sepsis, cardiac-surgery
+  and ECMO popPK models. **Tissue-bed and summary-statistic mismatches are a real
+  hazard, not a theoretical one:** Stitt 2026 pairs an adult reference of 88 % (median
+  value *at admission*) with a paediatric virtual-cohort range of 51-80 % taken from
+  the literature as the median *lowest recorded* value, and the paper itself flags
+  (Discussion, S262) that the two are not the same quantity and that the mismatch
+  inflates the extrapolated paediatric clearance. Any model reusing this column must
+  record which of the three -- admission, nadir, or time-varying -- its values are.'
+gloss: canonical for tissue oxygen saturation
+section: Vital signs

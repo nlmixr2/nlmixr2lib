@@ -1,0 +1,14 @@
+names:
+- k0_elimination
+type: bare-pk
+role: 'Bare counterpart of `lk0_elimination`: a constant-rate (zero-order) elimination
+  from the central compartment (amount / time), used as `d/dt(central) <- ... - k0_elimination`.'
+source_aliases:
+- alias: K0
+  note: '`K0`, `k0` (Grisic 2020).'
+  from: header
+- alias: k0
+  note: '`K0`, `k0` (Grisic 2020).'
+  from: header
+gloss: canonical bare zero-order elimination rate
+section: Bare structural PK parameters

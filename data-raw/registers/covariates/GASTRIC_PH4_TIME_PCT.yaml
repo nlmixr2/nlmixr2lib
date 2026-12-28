@@ -1,0 +1,25 @@
+names:
+- GASTRIC_PH4_TIME_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Mean percentage of a 24 h period during which intragastric pH exceeds
+  4 (the pH > 4 holding-time ratio, HTR), measured by continuous 24 h intragastric
+  pH-metry at steady state of an antisecretory regimen. The pharmacodynamic exposure
+  metric of acid suppression. Holding time in hours = `GASTRIC_PH4_TIME_PCT / 100
+  * 24`.
+source_aliases:
+- alias: PH4
+  note: '`PH4` -- Howden 2025 NONMEM `$INPUT` column.'
+  from: bullet
+example_models: Howden_2025_antisecretory_mbma.R
+notes: 'Reference: continuous, 0-100. Spelled out (location, threshold, time, percent)
+  rather than `PH4` or `HTR`, which are ambiguous between intragastric and intra-esophageal
+  pH and between percent and hours. A pH-metry endpoint at a different threshold registers
+  its own `GASTRIC_PH<n>_TIME_PCT` sibling; an intra-esophageal acid-exposure time
+  is a different quantity and must not reuse this name. In Howden 2025 the value is
+  regimen-level (measured in healthy volunteers, not in the trial patients), so it
+  is identical for every arm of one drug and dose.'
+gloss: canonical for the percentage of a 24-hour period with intragastric pH above
+  4
+section: Formulation / assay / study

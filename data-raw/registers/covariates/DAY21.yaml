@@ -1,0 +1,39 @@
+names:
+- DAY21
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the observation was collected
+  at the day-21 visit of the treatment cycle, 0 = the observation was collected at
+  the day-1 (first-dose) visit of the same cycle. Time-varying within subject -- gates
+  a step change in a typical-value model parameter between the first dose of a cycle
+  and the end-of-dosing (steady-state) visit of that cycle.'
+reference_category: 0 (day 1 of the cycle).
+source_aliases:
+- alias: visit
+  note: '`visit` -- Zhou 2025 writes the term as `theta_4 * Visit_k` in the printed
+    C-QTc equation, where "`theta_4` is the fixed effect associated with cycle 1 day
+    21 (taking cycle 1 day 1 as the reference visit)" and `k` indexes the visit (cycle
+    1 day 1 or cycle 1 day 21); the parameter tables label the row `Cycle 1 day 21
+    visit`.'
+  from: bullet
+example_models:
+- Zhou_2025_fruquintinib_QTcP_M11.R
+- Zhou_2025_fruquintinib_QTcF_M11.R
+notes: 'Specific scope because the day-21 cutoff is the source study''s dosing-schedule
+  landmark -- fruquintinib is given on days 1-21 of a 28-day cycle, so day 21 is the
+  last dosing day of the cycle rather than a mechanistic threshold. Distinct from
+  `CYCLE` (a dose-number counter across cycles, not a within-cycle binary landmark):
+  a multi-cycle study would carry both, `CYCLE` identifying which cycle and `DAY21`
+  identifying the within-cycle visit. Distinct from `OCC` and `ooc<n>`, which decompose
+  multi-occasion sampling for inter-occasion variability and carry per-occasion `eta`
+  slots rather than a typical-value step. Also distinct from `NTIME`, which resolves
+  the within-day nominal hour after dose: in the founding models the two are orthogonal
+  and both appear, `DAY21` selecting the visit and `NTIME` the hour within it. Data
+  assemblers can derive `DAY21 = as.integer(day_within_cycle >= 21)` -- or, for a
+  study that samples only the two landmark visits, directly from the visit label.
+  Not every model that tests the term retains it: `Zhou_2025_fruquintinib_QTcP_parent.R`
+  documents it in `covariatesDataExcluded` because the source authors dropped it from
+  that fit (95% CI included 0; likelihood-ratio-test p = 0.1318).'
+gloss: canonical for day-21-of-cycle landmark indicator
+section: Occasion / period (IOV)

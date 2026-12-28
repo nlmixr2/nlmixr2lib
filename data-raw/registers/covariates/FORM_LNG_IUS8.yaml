@@ -1,0 +1,31 @@
+names:
+- FORM_LNG_IUS8
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled device is the levonorgestrel-releasing intrauterine
+  system 8 (LNG-IUS 8, marketed as Jaydess and as Skyla), 0 = one of the sibling intrauterine
+  systems. Mutually exclusive with `FORM_LNG_IUS20` and `FORM_LNG_IUS12`.
+reference_category: not a reference level; one of a mutually-exclusive selector set
+  (see `FORM_LNG_IUS20`).
+source_aliases:
+- alias: FORM_LNG_IUS20
+  note: 'not a data column in the source publication (see `FORM_LNG_IUS20`). Product-name
+    aliases: `Jaydess`, `Skyla`, `LNG-IUS 13.5 mg`, `LNG-IUS 8`.'
+  from: header
+- alias: Jaydess
+  note: 'not a data column in the source publication (see `FORM_LNG_IUS20`). Product-name
+    aliases: `Jaydess`, `Skyla`, `LNG-IUS 13.5 mg`, `LNG-IUS 8`.'
+  from: header
+- alias: Skyla
+  note: 'not a data column in the source publication (see `FORM_LNG_IUS20`). Product-name
+    aliases: `Jaydess`, `Skyla`, `LNG-IUS 13.5 mg`, `LNG-IUS 8`.'
+  from: header
+example_models: Reinecke_2018_levonorgestrel_iusRelease.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. The
+  device numeral in the product name is the nominal in-vivo release rate in ug/day,
+  not the reservoir loading (LNG-IUS 8 is loaded with 13.5 mg), so do not read a dose
+  from the canonical name. See `FORM_LNG_IUS20` for the family rationale.
+gloss: canonical for the levonorgestrel-releasing intrauterine system 8 (Jaydess/Skyla)
+  device indicator
+section: Formulation / assay / study

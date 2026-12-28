@@ -89,13 +89,13 @@ dog 8.5 kg, human 70 kg).
 |---|---|---|---|---|
 | Organ volumes, blood flows, `Kt:p`, radii `r1-r3`, transit `k0-k5` | Table 1 | Table 1 | Table 1 | Table 1 |
 | `fu` | 0.32 | 0.17 | 0.15 | Methods, `Kt:p` scaling paragraph |
-| `bp` (Rb) | 0.91 | 0.91 | 0.91 | Methods, Eq 2 text |
+| `bpr` (Rb) | 0.91 | 0.91 | 0.91 | Methods, Eq 2 text |
 | `vmax` (nmol/min/mg) | 1.50 | 0.16 | 0.24 | Results, microsomal M-I formation |
 | `km` (uM) | 12.94 | 90.97 | 13.60 | Results, microsomal M-I formation |
 | `pbsf` (mg protein/body) | 409.92 | 16592.7 | 82472 | Methods, Eq 4 text |
 | `cl_other` (mL/min) | 25 | 150 | 616 | Methods, Eq 5 text; Results |
 | `ps_stomach` (mL/min) | 0.6 (fitted) | 6.37 | 26.17 | Results; Eq 14 |
-| `v_vp_stomach` / `v_ev_stomach` (mL) | 0.2 / 0.9 | 4.6 / 19.4 | 25.6 / 134.4 | Methods, Eqs 12-13 text |
+| `v_stomach_vascular` / `v_stomach_extravascular` (mL) | 0.2 / 0.9 | 4.6 / 19.4 | 25.6 / 134.4 | Methods, Eqs 12-13 text |
 | `peff` (cm/min) | 0.002 | 0.008 | 0.008 | Methods, Eqs 18-19 text; Results |
 | `kd` (1/min) | 0.00246 | 0.00246 | 0.00246 | Methods, Eq 22 text (dissociation t1/2 4.7 h) |
 | `ki` (uM) | 0.035 | 0.035 | 0.035 | Methods, Eq 21 text (KI = 35 nM) |

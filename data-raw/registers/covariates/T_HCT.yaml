@@ -1,0 +1,26 @@
+names:
+- T_HCT
+type: continuous
+scope: specific
+units: h
+description: 'Time elapsed between the current haematopoietic cell transplant and
+  the start of the modelled drug treatment. A per-subject scalar, not a time-varying
+  clock: it locates the treatment course relative to the transplant, so it is a proxy
+  for how far into post-transplant immune reconstitution the subject was when treatment
+  began.'
+example_models: Sun_2025_maribavir_cmv_clearance_wk16.R
+notes: 'Reference: enters as an uncentred linear regressor. Sun 2025 estimates the
+  coefficient **per day**, so a model divides the canonical hours by 24 at the call
+  site, exactly as `T_FIRSTDOSE` prescribes for its own per-day coefficients. Carried
+  in hours to match the `units$time = "h"` convention of the PK models this family
+  sits beside, so a published per-day coefficient is recovered by dividing by 24 at
+  the call site rather than by storing days in the column -- the same convention `T_FIRSTDOSE`
+  documents. **Distinct from `T_FIRSTDOSE`** (time since the first dose of the modelled
+  drug, a within-course clock that runs forward during the analysis) and from `T_ENTRY`
+  (a study-entry offset on a shared integration axis): `T_HCT` is a fixed pre-treatment
+  interval measured backwards from treatment start to an event that happened before
+  the analysis window opened. Member of the auto-approved `T_<event>` family. Scope:
+  specific; meaningful only in transplant cohorts.'
+gloss: canonical for time from the current haematopoietic cell transplant to the start
+  of the modelled treatment
+section: Disease / treatment history
