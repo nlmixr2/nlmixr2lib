@@ -2184,6 +2184,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 )
 
 # Symbols in the arguments of every `prop()` / `propF()` call of an expression.
+# Beside `lnorm()`, `prop()` is a part of the log-scale SD and is left out.
 .propArgSymbols <- function(e, acc = character(0)) {
   if (!is.call(e)) {
     return(acc)
@@ -2219,7 +2220,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (is.null(ini) || !all(c("name", "label") %in% names(ini)) || !length(exprs)) {
     return(issues)
   }
-  inProp <- unlist(lapply(exprs, .propArgSymbols))
+  isLnorm <- vapply(exprs, function(e) "lnorm" %in% all.names(e), NA)
+  inProp <- unlist(lapply(exprs[!isLnorm], .propArgSymbols))
   bad <- which(
     ini$name %in%
       .followDefinitions(inProp, exprs) &

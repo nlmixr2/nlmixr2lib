@@ -4504,6 +4504,24 @@ test_that("a log-scale residual SD is accepted in lnorm() and propT()", {
   expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
 })
 
+test_that("prop() beside lnorm() is part of the log-scale SD", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      expSd <- 0.3; label("Residual SD on the log scale (unitless)")
+      propSd <- 0.1; label("Residual SD on the log scale per unit concentration (L/mg)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ lnorm(expSd) + prop(propSd)
+    })
+  }
+  expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
+})
+
 test_that("a plain proportional residual SD, labelled or not, is not reported", {
   mod <- function() {
     ini({
