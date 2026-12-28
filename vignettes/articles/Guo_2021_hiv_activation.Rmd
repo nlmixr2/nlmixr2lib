@@ -1,0 +1,661 @@
+---
+title: "HIV dynamics structured by infected-cell activation status (Guo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV dynamics structured by infected-cell activation status (Guo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Guo_2021_hiv_activation"))$reference`
+* Article: <https://doi.org/10.1007/s00285-021-01604-3> (open access, PMC8049625)
+
+Guo, Qiu, Shen and Rong (2021) model HIV infection under antiretroviral therapy
+(ART) with the infected CD4+ T cells structured continuously by their
+activation status `x` in `[0, 1]`: `x = 0` is a completely latent cell and
+`x = 1` a fully activated, maximally productive one. The status matters in two
+ways. More activated cells produce more virus, and they transfer more virions
+to a neighbouring cell during cell-to-cell transmission, so ART is less able to
+block every transmitted virion: the efficacy against cell-to-cell transmission
+`eps(y)` falls as the status `y` of the transmitting cell rises. Infected cells
+also switch randomly between statuses.
+
+The paper is mathematical: it proves existence and global stability of the
+infection-free and infected equilibria and then illustrates the dynamics
+numerically. It contributes two packaged models:
+
+| Model file | Paper | What it is |
+|---|---|---|
+| `Guo_2021_hiv_activation` | Model (1), Figure 1 | Status-structured model; every infected cell transmits and produces virus according to its status. |
+| `Guo_2021_hiv_activation_latent` | Models (13) and (14), Figures 2-3 | Statuses below 1/2 are latent (no production, no transmission); latent cells are activated by antigen at rate `r` and proliferate homeostatically (Eq. 14). `p = 0` gives model (13). |
+
+```{r models}
+mod1 <- readModelDb("Guo_2021_hiv_activation")
+modL <- readModelDb("Guo_2021_hiv_activation_latent")
+ui1 <- rxode2::rxode2(mod1)
+uiL <- rxode2::rxode2(modL)
+```
+
+# Population
+
+There is no study population. The model was not fitted to data: the
+uninfected-cell, viral and infection parameters are literature values
+(Table 1), and the status functions `beta(x)`, `gamma(y, x)`, `alpha(x)`,
+`eta(y)` and `eps(y)` are the example forms the authors chose in Section 5.1.
+The values describe an adult with HIV-1 infection (uninfected CD4+ T-cell
+level `10^6` cells/mL in the absence of infection). The model's `population`
+metadata records the same information
+(`readModelDb("Guo_2021_hiv_activation")()$population`).
+
+# Equations
+
+Model (1) of the paper, with `H` uninfected CD4+ T cells, `I(t, x)` the density
+of infected cells over status and `V` free virus:
+
+* `dH/dt = lambda - c H - H int_0^1 (1 - eps(y)) k1 I(t, y) dy - (1 - xi) k2 H V`
+* `dI/dt(t, x) = beta(x) [H int_0^1 (1 - eps(y)) k1 I(t, y) dy + (1 - xi) k2 H V]
+  + int_0^1 gamma(y, x) I(t, y) dy - delta(x) I(t, x) - alpha(x) I(t, x)`
+* `dV/dt = int_0^1 eta(y) I(t, y) dy - d V`
+
+with `delta(x) = int_0^1 gamma(x, y) dy` (the balance condition), and the
+Section 5.1-5.2 forms
+
+* `beta(x) = B(x) / int_0^1 B(x) dx`, `B` the normal density with location
+  `beta1 = 0.8` and scale `r1 = 0.2` (Eq. 11);
+* `gamma(y, x) = exp(-(y - x)^2 / (2 r2^2)) / (sqrt(2 pi) r2)`, `r2 = 0.1`
+  (Eq. 12);
+* `alpha(x) = 1.001 - 0.001^x` (so `alpha(0) = 0.001`/day and `alpha(1) = 1`/day);
+* `eta(y) = 200 (11^y - 1)` (so `eta(0) = 0` and `eta(1) = 2000` virions/cell/day);
+* `eps(y) = exp(-a y)` or `eps(y) = max(1 - b y, 0)`.
+
+Model (13) restricts the transmission and production integrals to
+`[1/2, 1]`, and adds the antigen-driven activation `- r I(t, x)` for
+`x < 1/2` and `+ r I(t, x - 1/2)` for `x >= 1/2`. Model (14) adds the logistic
+proliferation `+ p I(t, x) (1 - I(t, x) / Imax)` to the latent statuses.
+
+## Discretisation
+
+rxode2 solves ordinary differential equations, so the status variable is
+discretised by the method of lines: 20 equal bins of width `h = 0.05`, with
+midpoints `x_i = 0.025, 0.075, ..., 0.975`. State `infected<i>` is the cell
+concentration in bin `i` (the integral of `I(t, x)` over the bin, cells/mL).
+Each integral becomes a midpoint sum over bins. Two choices keep the discrete
+system faithful to the continuous one:
+
+* the newborn-status weights `beta(x_i) h` are normalised over the bins, so new
+  infections are conserved exactly;
+* switching is written as `sum_j gamma(x_j, x_i) h (I_j - I_i)`, which is the
+  inflow minus the outflow `delta(x_i) I_i` with the balance condition applied
+  on the same grid, so switching conserves cells exactly.
+
+Bin 10 ends exactly at `x = 1/2`, so the latent / productive split of models
+(13)-(14) falls on a bin edge, and activation moves cells from bin `i` to bin
+`i + 10`.
+
+The base-R functions below build the same discretisation as matrices for any
+number of bins. They give the basic reproduction number and the infected
+equilibrium in closed form, which lets the vignette (i) check the packaged
+rxode2 models against an independent implementation and (ii) show how the
+results depend on the number of bins.
+
+```{r helpers}
+# Discretised status grid with n bins (midpoint rule), as in the model files.
+guoGrid <- function(n, beta1 = 0.8, r1 = 0.2, r2 = 0.1, alphaLat = 0.001,
+                    pvir = 2000) {
+  h <- 1 / n
+  x <- (seq_len(n) - 0.5) * h
+  bn <- exp(-(x - beta1)^2 / (2 * r1^2))
+  # sw[j, i]: switch rate (1/day) from bin j to bin i
+  sw <- outer(x, x, function(y, z) exp(-(y - z)^2 / (2 * r2^2))) * h /
+    (sqrt(2 * pi) * r2)
+  list(
+    n = n, h = h, x = x, bw = bn / sum(bn), sw = sw, delta = rowSums(sw),
+    alpha = (1 + alphaLat) - alphaLat^x, prod = pvir / 10 * (11^x - 1)
+  )
+}
+
+# Transition matrix of the infected bins (switching and death).
+guoTransition <- function(g) t(g$sw) - diag(g$delta + g$alpha)
+
+# Basic reproduction number as the spectral radius of the next-generation
+# matrix (cell-free route blocked, xi = 1, as in all of the paper's
+# simulations). `active` marks the bins that transmit (all bins for model (1),
+# x > 1/2 for model (13)).
+guoR0 <- function(g, eps, active, kcell, h0) {
+  k <- g$bw %*% t(kcell * h0 * (1 - eps) * active) %*% solve(-guoTransition(g))
+  max(Re(eigen(k, only.values = TRUE)$values))
+}
+
+# Infected equilibrium (closed form; xi = 1, no activation, no proliferation):
+# the uninfected level is H0 / R0 and the infected profile is the
+# next-generation eigenvector, scaled by the target-cell balance.
+guoEquilibrium <- function(g, eps, active, par) {
+  h0 <- par$lambda / par$kdeath
+  r0 <- guoR0(g, eps, active, par$kcell, h0)
+  if (r0 <= 1) {
+    return(list(R0 = r0, target = h0, infected = rep(0, g$n), virus = 0))
+  }
+  target <- h0 / r0
+  shape <- solve(-guoTransition(g), g$bw)
+  scale <- (par$lambda - par$kdeath * target) /
+    (target * par$kcell * sum((1 - eps) * active * shape))
+  infected <- scale * shape
+  list(
+    R0 = r0, target = target, infected = infected,
+    virus = sum(g$prod * active * infected) / par$kel_virus
+  )
+}
+
+guoThreshold <- function(g, epsFun, active, par, lower, upper) {
+  h0 <- par$lambda / par$kdeath
+  stats::uniroot(
+    function(a) guoR0(g, epsFun(g$x, a), active, par$kcell, h0) - 1,
+    c(lower, upper), tol = 1e-12
+  )$root
+}
+
+epsExp <- function(x, a) exp(-a * x)
+epsLin <- function(x, b) pmax(1 - b * x, 0)
+
+# Parameter values read from the packaged model, so the helpers cannot drift
+# from it.
+th <- setNames(ui1$iniDf$est, ui1$iniDf$name)
+par <- list(
+  lambda = exp(th[["llambda"]]), kdeath = exp(th[["lkdeath"]]),
+  kel_virus = exp(th[["lkel_virus"]]), kcell = exp(th[["lkcell"]])
+)
+g20 <- guoGrid(20)
+allBins <- rep(1, 20)
+prodBins <- as.numeric(g20$x > 0.5)
+```
+
+# Source trace
+
+Every value is `fixed()` in the model files, because none was estimated.
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `llambda` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
+| `lkdeath` (`c`) | `log(0.01)` 1/day | Table 1 (Perelson et al. 1993) |
+| `lkel_virus` (`d`) | `log(23)` 1/day | Table 1 (Rong and Perelson 2009b) |
+| `lkfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
+| `lkcell` (`k1`) | `log(2e-6)` mL/cells/day | Table 1 (Wang et al. 2017b) |
+| `lpvir` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
+| `alpha_lat` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
+| `beta1`, `r1` | 0.8, 0.2 | Section 5.1, Eq. 11 |
+| `r2` | 0.1 | Section 5.1, Eq. 12; Table 1 |
+| `eps_free` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
+| `a_eps` (`a`), model (1) | 1 | Section 5.2 sweeps `a` over 0-3 (Figure 1); 1 is an illustrative default |
+| `b_eps` (`b`), model (1) | 1 | Section 5.2 sweeps `b` over 0-3 (Figure 1); 1 is an illustrative default |
+| `eps_linear` | 0 | Selects the exponential (0) or linear (1) `eps(y)` of Section 5.2 |
+| `a_eps` (`a`), models (13)-(14) | 0.2 | Section 5.4, Figure 3 (0.1 also shown) |
+| `p` | 1 1/day | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
+| `llatmax` (`Imax`) | `log(64)` cells/mL | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
+| `kact` (`r`) | 0 1/day | Section 5.3: 0 outside activation; 0.3 (Figure 2) or 0.2 (Figure 3) during it |
+| Model equations | | Eq. 1, Eq. 13, Eq. 14; Section 5.1 functional forms |
+
+# Check against an independent implementation
+
+The packaged model (1) is solved to steady state from a single seeded infected
+cell and compared with the closed-form equilibrium of the matrix
+implementation above, for both forms of `eps(y)`. The two share the same
+parameters and grid, so any difference is numerical error and the tolerance
+is tight.
+
+```{r independent-check}
+solveTo <- function(ui, params, inits, tEnd) {
+  as.data.frame(rxode2::rxSolve(
+    ui, rxode2::et(c(0, tEnd)), params = params, inits = inits,
+    atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+  ))
+}
+infCols <- paste0("infected", 1:20)
+
+chk <- bind_rows(lapply(c(exponential = 0, linear = 1), function(lin) {
+  sim <- solveTo(ui1, c(eps_linear = lin), c(infected16 = 1), 20000)
+  last <- sim[nrow(sim), ]
+  epsFun <- if (lin == 0) epsExp else epsLin
+  eq <- guoEquilibrium(g20, epsFun(g20$x, 1), allBins, par)
+  data.frame(
+    form = if (lin == 0) "exp(-y)" else "max(1 - y, 0)",
+    R0 = eq$R0,
+    target_rxode2 = last$target, target_matrix = eq$target,
+    virus_rxode2 = last$virus, virus_matrix = eq$virus,
+    infected_rxode2 = last$infected_total, infected_matrix = sum(eq$infected)
+  )
+}))
+knitr::kable(chk, digits = c(0, 4, 1, 1, 2, 2, 3, 3))
+stopifnot(
+  abs(chk$virus_rxode2 / chk$virus_matrix - 1) < 1e-6,
+  abs(chk$target_rxode2 / chk$target_matrix - 1) < 1e-6,
+  abs(chk$infected_rxode2 / chk$infected_matrix - 1) < 1e-6
+)
+```
+
+# Number of status bins
+
+The paper does not say how it discretised the status variable. The table
+below shows the model (1) thresholds and equilibrium viral load, and the
+model (13) threshold, for 10 to 160 bins.
+
+```{r mesh}
+mesh <- bind_rows(lapply(c(10, 20, 40, 80, 160), function(n) {
+  g <- guoGrid(n)
+  all <- rep(1, n)
+  prod <- as.numeric(g$x > 0.5)
+  data.frame(
+    bins = n,
+    threshold_a = guoThreshold(g, epsExp, all, par, 0.1, 3),
+    threshold_b = guoThreshold(g, epsLin, all, par, 0.1, 3),
+    log10_virus_a1 = log10(guoEquilibrium(g, epsExp(g$x, 1), all, par)$virus),
+    log10_virus_b1 = log10(guoEquilibrium(g, epsLin(g$x, 1), all, par)$virus),
+    threshold_a_model13 = guoThreshold(g, epsExp, prod, par, 0.5, 3)
+  )
+}))
+knitr::kable(mesh, digits = c(0, 5, 5, 4, 4, 5))
+ref <- mesh[mesh$bins == 160, ]
+m20 <- mesh[mesh$bins == 20, ]
+stopifnot(
+  abs(m20$threshold_a - ref$threshold_a) < 1e-3,
+  abs(m20$threshold_b - ref$threshold_b) < 1e-3,
+  abs(m20$log10_virus_a1 - ref$log10_virus_a1) < 0.01,
+  abs(m20$log10_virus_b1 - ref$log10_virus_b1) < 0.01
+)
+```
+
+Twenty bins reproduce the 160-bin model (1) results to within `10^-3` in the
+thresholds and 0.01 log10 in the viral load. The model (13) threshold
+converges more slowly, because the production and transmission integrals stop
+abruptly at `x = 1/2`; it moves by about 0.001 between 20 and 160 bins. That
+difference matters only in the near-threshold scenario of Figure 2 (below).
+
+# Replicate Figure 1: basic reproduction number and viral load
+
+Figure 1 shows how `R0` and the steady-state viral load of model (1) depend on
+the decay constant `a` (exponential `eps`) or `b` (linear `eps`) when ART
+blocks cell-free infection completely (`xi = 1`).
+
+```{r figure1}
+# Red for the linear and blue for the exponential form, as in the paper.
+formColours <- c("eps(y) = max(1 - by, 0)" = "red", "eps(y) = exp(-ay)" = "blue")
+fig1Point <- function(k) {
+  eqE <- guoEquilibrium(g20, epsExp(g20$x, k), allBins, par)
+  eqL <- guoEquilibrium(g20, epsLin(g20$x, k), allBins, par)
+  data.frame(
+    k = k,
+    form = c("eps(y) = max(1 - by, 0)", "eps(y) = exp(-ay)"),
+    R0 = c(eqL$R0, eqE$R0),
+    virus = c(eqL$virus, eqE$virus)
+  )
+}
+# Panel a over 0-3; panel b on a finer grid that resolves the steep rise just
+# above each threshold.
+fig1 <- bind_rows(lapply(seq(0, 3, by = 0.01), fig1Point))
+fig1b <- bind_rows(lapply(seq(0.6, 1, by = 0.001), fig1Point))
+
+ggplot(fig1, aes(k, R0, colour = form)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_colour_manual(values = formColours) +
+  labs(x = "a or b", y = "R0", colour = NULL,
+       title = "Figure 1a: R0 against the efficacy decay constant") +
+  theme_bw() + theme(legend.position = "bottom")
+
+fig1b |>
+  filter(virus > 0) |>
+  ggplot(aes(k, log10(virus), colour = form)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = log10(50), linetype = "dashed") +
+  scale_colour_manual(values = formColours) +
+  coord_cartesian(xlim = c(0.6, 1), ylim = c(0, 6)) +
+  labs(x = "a or b", y = "log10 RNA copies/mL", colour = NULL,
+       title = "Figure 1b: equilibrium viral load (dashed: detection limit)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+The values the paper shows, read from Figure 1 by the maintainers, against
+the packaged model (20 bins):
+
+```{r figure1-table}
+r0at <- function(form, k) fig1$R0[fig1$form == form & abs(fig1$k - k) < 1e-9]
+vat <- function(form, k) log10(fig1$virus[fig1$form == form & abs(fig1$k - k) < 1e-9])
+fig1cmp <- data.frame(
+  quantity = c(
+    "Threshold a (R0 = 1)", "Threshold b (R0 = 1)",
+    "R0 at a = 3", "R0 at b = 3",
+    "log10 viral load at a = 0.99", "log10 viral load at b = 0.99"
+  ),
+  paper = c(0.95, 0.68, 1.76, 2.02, 4.1, 5.17),
+  model = c(
+    m20$threshold_a, m20$threshold_b,
+    r0at("eps(y) = exp(-ay)", 3), r0at("eps(y) = max(1 - by, 0)", 3),
+    vat("eps(y) = exp(-ay)", 0.99), vat("eps(y) = max(1 - by, 0)", 0.99)
+  )
+)
+knitr::kable(fig1cmp, digits = 3)
+stopifnot(
+  abs(fig1cmp$model[1:2] - fig1cmp$paper[1:2]) < 0.02,
+  abs(fig1cmp$model[3:4] - fig1cmp$paper[3:4]) < 0.05,
+  abs(fig1cmp$model[5:6] - fig1cmp$paper[5:6]) < 0.1,
+  # Figure 1a starts at R0 = 0 when ART blocks every route (a = b = 0)
+  all(abs(fig1$R0[fig1$k == 0]) < 1e-12)
+)
+```
+
+All six agree within the precision of reading the figure. At `a = b = 0` ART
+blocks every route and `R0 = 0`, as in Figure 1a.
+
+# Replicate Figure 2: antigenic activation in model (13)
+
+Figure 2 uses model (13), i.e. `Guo_2021_hiv_activation_latent` with `p = 0`,
+started at the infected equilibrium and exposed to antigen (r = 0.3/day, the packaged `kact`)
+from day 50 to day 55. The paper chooses `a = 1.05687`, which puts the
+equilibrium viral load at 43 copies/mL, just below the detection limit, and
+`a = 1.05686` (40 copies/mL).
+
+That scenario sits right at the infection threshold: a change of `10^-5` in
+`a` moves the viral load by 3 copies/mL. The paper's values imply a threshold
+of about 1.0567 in its discretisation, while the packaged 20-bin model has its
+threshold at `r round(m20$threshold_a_model13, 5)` (and 1.0605 with 160 bins;
+see the table above). At `a = 1.05687` the packaged model is therefore below
+threshold and has no infected equilibrium. To reproduce the scenario the
+paper defines, the maintainers solved for the `a` that gives the stated
+equilibrium viral loads of 43 and 40 copies/mL in the packaged model; these
+differ from the paper's values by about 0.003.
+
+```{r figure2-equilibria}
+eqL <- function(a) guoEquilibrium(g20, epsExp(g20$x, a), prodBins, par)
+aCrit <- m20$threshold_a_model13
+aFor <- function(vl) {
+  stats::uniroot(function(a) eqL(a)$virus - vl,
+                 c(aCrit + 1e-10, aCrit + 0.01), tol = 1e-14)$root
+}
+fig2a <- data.frame(paper_a = c(1.05687, 1.05686), virus = c(43, 40))
+fig2a$model_a <- vapply(fig2a$virus, aFor, numeric(1))
+fig2a$latent <- vapply(fig2a$model_a, function(a) sum(eqL(a)$infected[1:10]), numeric(1))
+fig2a$productive <- vapply(fig2a$model_a, function(a) sum(eqL(a)$infected[11:20]), numeric(1))
+knitr::kable(fig2a, digits = c(5, 0, 5, 4, 4))
+```
+
+```{r figure2-simulate}
+# The model sets target(0) to the infection-free level lambda / c, and
+# rxode2 lets a model-defined initial condition take precedence over `inits`,
+# so a solve that must start from another state sets every state with a
+# state-replacement event (evid = 5) at time 0 instead.
+stateNames <- c("target", infCols, "virus")
+solveFrom <- function(ui, params, state, duration, dt) {
+  ev <- rbind(
+    data.frame(id = 1, time = 0, evid = 5, cmt = names(state), amt = unname(state)),
+    data.frame(id = 1, time = seq(0, duration, by = dt), evid = 0, cmt = "virus", amt = 0)
+  )
+  as.data.frame(rxode2::rxSolve(ui, ev, params = params,
+                                atol = 1e-10, rtol = 1e-10, maxsteps = 1e6))
+}
+
+# One segment of constant activation rate, on the episode's clock. rxode2
+# integrates from time 0, so each segment is solved from 0 and shifted.
+runSegment <- function(ui, params, state, t0, t1, k, phase, dt) {
+  out <- solveFrom(ui, c(params, kact = k), state, t1 - t0, dt)
+  out$time <- out$time + t0
+  out$phase <- phase
+  out
+}
+
+# Three segments (before, during and after activation), each restarted from
+# the end state of the previous one so that the step change in r is resolved
+# exactly.
+runEpisode <- function(ui, params, state, tOn, tOff, tEnd, kOn, dt = 0.25) {
+  s1 <- runSegment(ui, params, state, 0, tOn, 0, "Before activation", dt)
+  s2 <- runSegment(ui, params, unlist(s1[nrow(s1), stateNames]), tOn, tOff, kOn,
+                   "Activation", dt)
+  s3 <- runSegment(ui, params, unlist(s2[nrow(s2), stateNames]), tOff, tEnd, 0,
+                   "After activation", dt)
+  bind_rows(s1, s2, s3)
+}
+
+equilibriumInits <- function(eq) {
+  c(target = eq$target, setNames(eq$infected, infCols), virus = eq$virus)
+}
+
+fig2 <- bind_rows(lapply(seq_len(nrow(fig2a)), function(i) {
+  a <- fig2a$model_a[i]
+  sim <- runEpisode(uiL, c(a_eps = a, p = 0), equilibriumInits(eqL(a)),
+                    50, 55, 400, 0.3)
+  sim$scenario <- sprintf("VL0 = %g (paper a = %.5f)", fig2a$virus[i], fig2a$paper_a[i])
+  sim
+}))
+```
+
+Figure 2d plots the ratio of the two sources that replenish the latent pool:
+new latent infections by cell-to-cell transmission, and the net switching of
+infected cells into the latent statuses.
+
+```{r figure2-ratio}
+# Net switching into bin i: sum_j sw[j, i] (I_j - I_i)
+latentSources <- function(sim, g, a, kcell) {
+  inf <- as.matrix(sim[, infCols])
+  eps <- epsExp(g$x, a)
+  active <- as.numeric(g$x > 0.5)
+  cellToCell <- kcell * sim$target * as.vector(inf %*% ((1 - eps) * active)) *
+    sum(g$bw[g$x < 0.5])
+  netSwitch <- inf %*% g$sw - sweep(inf, 2, g$delta, `*`)
+  list(cellToCell = cellToCell, switch = rowSums(netSwitch[, g$x < 0.5, drop = FALSE]))
+}
+fig2 <- fig2 |>
+  group_by(scenario) |>
+  group_modify(function(d, key) {
+    a <- fig2a$model_a[match(sub("^VL0 = ([0-9]+).*$", "\\1", key$scenario), fig2a$virus)]
+    src <- latentSources(d, g20, a, par$kcell)
+    d$ratio <- src$cellToCell / src$switch
+    d
+  }) |>
+  ungroup()
+
+fig2long <- fig2 |>
+  transmute(time, scenario, phase,
+            `a: log10 RNA copies/mL` = log10(virus),
+            `b: latent cells/mL` = latent_cells,
+            `c: productive cells/mL` = productive_cells,
+            `d: cell-to-cell : switching` = ratio) |>
+  pivot_longer(-c(time, scenario, phase))
+ggplot(fig2long, aes(time, value, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Days", y = NULL, colour = NULL,
+       title = "Figure 2: antigen activation (r = 0.3/day, days 50-55), model (13)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+```{r figure2-table}
+at <- function(d, t) d[which.min(abs(d$time - t)), ]
+fig2cmp <- bind_rows(lapply(split(fig2, fig2$scenario), function(d) {
+  data.frame(
+    scenario = d$scenario[1],
+    latent_before = at(d, 25)$latent_cells,
+    productive_before = at(d, 25)$productive_cells,
+    log10_virus_day100 = log10(at(d, 100)$virus),
+    latent_day100 = at(d, 100)$latent_cells,
+    productive_day100 = at(d, 100)$productive_cells,
+    ratio_before = at(d, 25)$ratio,
+    ratio_min = min(d$ratio)
+  )
+}))
+fig2paper <- data.frame(
+  scenario = c("paper, VL0 = 40", "paper, VL0 = 43"),
+  latent_before = c(0.104, 0.111), productive_before = c(0.81, 0.865),
+  log10_virus_day100 = c(1.669, 1.698), latent_day100 = c(0.120, 0.128),
+  productive_day100 = c(0.94, 1.00), ratio_before = 3.23, ratio_min = 2.87
+)
+knitr::kable(bind_rows(fig2paper, fig2cmp), digits = 3)
+```
+
+The paper's values are read from Figure 2 by the maintainers. Once the
+pre-activation viral load is matched, the latent and productive pools, the
+post-activation plateau and the cell-to-cell : switching ratio follow from the
+model structure, and they reproduce the figure.
+
+```{r figure2-assert}
+f40 <- fig2cmp[grepl("VL0 = 40", fig2cmp$scenario), ]
+f43 <- fig2cmp[grepl("VL0 = 43", fig2cmp$scenario), ]
+stopifnot(
+  abs(f40$latent_before / 0.104 - 1) < 0.15,
+  abs(f43$latent_before / 0.111 - 1) < 0.15,
+  abs(f40$productive_before / 0.81 - 1) < 0.15,
+  abs(f43$productive_before / 0.865 - 1) < 0.15,
+  abs(f40$log10_virus_day100 - 1.669) < 0.05,
+  abs(f43$log10_virus_day100 - 1.698) < 0.05,
+  abs(f43$ratio_before / 3.23 - 1) < 0.15
+)
+```
+
+# Replicate Figure 3: homeostatic proliferation in model (14)
+
+Figure 3 uses the packaged defaults of `Guo_2021_hiv_activation_latent`
+(`p = 1`/day, `Imax = 64` cells/mL) with `a = 0.2` and `a = 0.1`, and an
+antigen episode with r = 0.2/day from day 50 to day 53. The paper reports
+pre-activation viral loads of 8.7 and 7.1 copies/mL. Logistic proliferation
+makes the equilibrium nonlinear, so the starting state is found by solving the
+packaged model to steady state from a small latent pool.
+
+```{r figure3}
+seedLatent <- setNames(rep(0.5, 10), paste0("infected", 1:10))
+fig3 <- bind_rows(lapply(c(0.2, 0.1), function(a) {
+  ss <- solveTo(uiL, c(a_eps = a), seedLatent, 6000)
+  init <- unlist(ss[nrow(ss), stateNames])
+  sim <- runEpisode(uiL, c(a_eps = a), init, 50, 53, 100, 0.2, dt = 0.05)
+  # Figure 3d: homeostatic proliferation : cell-to-cell transmission into the
+  # latent pool
+  inf <- as.matrix(sim[, paste0("infected", 1:10)])
+  prolif <- rowSums(1 * inf * (1 - inf / (64 * g20$h)))
+  eps <- epsExp(g20$x, a)
+  cellToCell <- par$kcell * sim$target *
+    as.vector(as.matrix(sim[, infCols]) %*% ((1 - eps) * prodBins)) *
+    sum(g20$bw[1:10])
+  sim$ratio <- prolif / cellToCell
+  sim$a <- paste("a =", a)
+  sim
+}))
+
+fig3 |>
+  transmute(time, a,
+            `a: log10 RNA copies/mL` = log10(virus),
+            `b: latent cells/mL` = latent_cells,
+            `c: productive cells/mL` = productive_cells,
+            `d: proliferation : cell-to-cell` = ratio) |>
+  pivot_longer(-c(time, a)) |>
+  ggplot(aes(time, value, colour = a)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Days", y = NULL, colour = NULL,
+       title = "Figure 3: antigen activation (r = 0.2/day, days 50-53), model (14)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+```{r figure3-table}
+fig3cmp <- bind_rows(lapply(split(fig3, fig3$a), function(d) {
+  data.frame(
+    a = d$a[1],
+    virus_before = at(d, 25)$virus,
+    latent_before = at(d, 25)$latent_cells,
+    productive_before = at(d, 25)$productive_cells,
+    log10_virus_peak = max(log10(d$virus)),
+    latent_min = min(d$latent_cells),
+    ratio_before = at(d, 25)$ratio,
+    virus_day100 = at(d, 100)$virus
+  )
+}))
+fig3paper <- data.frame(
+  a = c("paper, a = 0.1", "paper, a = 0.2"),
+  virus_before = c(7.1, 8.7), latent_before = 9.95,
+  productive_before = c(0.24, 0.27), log10_virus_peak = c(1.88, 1.85),
+  latent_min = 7.25, ratio_before = c(2550, 1130), virus_day100 = c(7.1, 8.7)
+)
+knitr::kable(bind_rows(fig3paper, fig3cmp), digits = 3)
+
+f02 <- fig3cmp[fig3cmp$a == "a = 0.2", ]
+f01 <- fig3cmp[fig3cmp$a == "a = 0.1", ]
+stopifnot(
+  # Section 5.4 text: equilibrium viral loads 8.7 and 7.1 copies/mL
+  abs(f02$virus_before / 8.7 - 1) < 0.05,
+  abs(f01$virus_before / 7.1 - 1) < 0.05,
+  # Figure 3b-c (read from the figure)
+  abs(f02$latent_before / 9.95 - 1) < 0.10,
+  abs(f02$productive_before / 0.27 - 1) < 0.10,
+  abs(f01$productive_before / 0.24 - 1) < 0.10,
+  # Viral blips above the 50 copies/mL detection limit in both cases
+  f02$log10_virus_peak > log10(50), f01$log10_virus_peak > log10(50),
+  # Return to the pre-activation level after the episode
+  abs(f02$virus_day100 / f02$virus_before - 1) < 0.05,
+  abs(f01$virus_day100 / f01$virus_before - 1) < 0.05,
+  # Figure 3d ratio before activation
+  abs(f02$ratio_before / 1130 - 1) < 0.15,
+  abs(f01$ratio_before / 2550 - 1) < 0.15
+)
+```
+
+The packaged model reproduces the text-reported equilibrium viral loads within
+about 1%, the latent and productive pools within the precision of reading the
+figure, viral blips above the detection limit in both cases, and the
+recovery of the latent reservoir after the episode.
+
+# Assumptions and deviations
+
+* **Discretisation.** The paper's model is an integro-differential system in a
+  continuous status variable, and the paper does not say how it was solved
+  numerically. The packaged models use 20 equal status bins (method of
+  lines, midpoint rule), with the newborn weights normalised and the switch
+  outflow computed on the same grid so that both processes conserve cells.
+  The bin-count table above shows that 20 bins reproduce the converged model
+  (1) results to within `10^-3` in the thresholds.
+* **Model (13) threshold and the Figure 2 values of `a`.** Model (13) is so
+  close to its threshold in Figure 2 that the paper's `a = 1.05687` gives no
+  infected equilibrium in the packaged model (threshold 1.0594 with 20 bins,
+  1.0605 converged; the paper's values imply about 1.0567). The figure is
+  reproduced at the `a` that gives the paper's stated equilibrium viral loads
+  of 43 and 40 copies/mL. The packaged default of `a_eps` (0.2, Figure 3) is
+  unaffected.
+* **Definition of `R0` in Figure 1.** The paper defines `R0` as the spectral
+  radius of its operator `L` (Eq. 2), which includes the status-switching
+  integral. The vignette computes the spectral radius of the next-generation
+  matrix instead, in which switching is part of the transition rather than of
+  new infection. Both cross 1 at the same `a` or `b`, but only the
+  next-generation form gives `R0 = 0` at `a = b = 0`, as Figure 1a shows, so
+  that is the form the figure plots.
+* **Default decay constants of model (1).** The paper sweeps `a` and `b`
+  rather than choosing one value; the packaged default of 1 lies inside the
+  swept range and gives a persistent infection. Override `a_eps`, `b_eps` and
+  `eps_linear` for other scenarios.
+* **`alpha(x)` and `eta(y)`.** The printed forms `alpha(x) = 1.001 - 0.001^x`
+  and `eta(y) = 200 (11^y - 1)` are encoded as
+  `(1 + alpha_lat) - alpha_lat^x` and `pvir / 10 (11^y - 1)` so that the
+  latent death rate `alpha(0)` and the maximum production rate `eta(1)` are
+  named parameters; with the default values they are identical to the printed
+  functions.
+* **Antigenic activation.** The paper's `r` switches on and off at fixed times.
+  The packaged `kact` is a constant that defaults to 0; the vignette simulates
+  an episode in three segments, restarting each from the end state of the
+  previous one.
+* **Starting from a non-default state.** Both models start uninfected, with
+  `target(0) = lambda / c` and no infected cells or virus. rxode2 gives that
+  model-defined initial condition precedence over `inits`, so to start from
+  another state (an equilibrium, or the end of a previous segment) set the
+  states with state-replacement records (`evid = 5`, `amt` = the value) at
+  time 0, as `solveFrom()` above does.
+* **Figure values.** Except for the viral loads quoted in the text (43, 40,
+  8.7 and 7.1 copies/mL), the paper's values in the comparison tables were
+  read from Figures 1-3 by the maintainers.
+* **No IIV, no residual error.** The paper is deterministic and fits no data.
+* **Not a NCA validation.** The model has no drug dosing, so the validation
+  uses the closed-form equilibrium, the paper's figures and the bin-count
+  convergence study instead of PKNCA.
