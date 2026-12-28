@@ -940,6 +940,8 @@ navbar:
         href: articles/Koue_2007_aripiprazole.html
       - text: "Aripiprazole (Wang 2022)"
         href: articles/Wang_2022_aripiprazole.html
+      - text: "Aripiprazole (Xin 2022)"
+        href: articles/Xin_2022_aripiprazole.html
       - text: "Aripiprazole (Zhang 2024)"
         href: articles/Zhang_2024_aripiprazole.html
       - text: "Aripiprazole lauroxil (Hard 2017)"
@@ -21620,6 +21622,7 @@ articles:
   - articles/Xie_2025_aztreonam_avibactam
   - articles/Xie_2025_midazolam
   - articles/Xin_2021_teprotumumab
+  - articles/Xin_2022_aripiprazole
   - articles/Xiong_2021_infliximab
   - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib

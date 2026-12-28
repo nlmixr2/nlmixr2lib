@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Xin 2022 aripiprazole and dehydroaripiprazole ([doi:10.3389/fphar.2022.1048498](https://doi.org/10.3389/fphar.2022.1048498)) -- Chinese pediatric patients with tic disorders.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
