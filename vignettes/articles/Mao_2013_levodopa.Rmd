@@ -1,0 +1,520 @@
+---
+title: "Levodopa motor response and dyskinesia with IPX066 and IR carbidopa-levodopa (Mao 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa motor response and dyskinesia with IPX066 and IR carbidopa-levodopa (Mao 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Pin the thread count as well as the seed: rxode2 draws random effects in
+# parallel, so the simulated cohort otherwise depends on the core count.
+rxode2::setRxThreads(1L)
+rxode2::rxSetSeed(20130523)
+set.seed(20130523)
+```
+
+# Model and source
+
+* Citation: Mao Z, Hsu A, Gupta S, Modi NB. Population pharmacodynamics of
+  IPX066: an oral extended-release capsule formulation of carbidopa-levodopa,
+  and immediate-release carbidopa-levodopa in patients with advanced
+  Parkinson's disease. J Clin Pharmacol. 2013;53(5):523-531.
+* Article: <https://doi.org/10.1002/jcph.63> (open access:
+  <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3798100/>)
+
+Mao 2013 fitted three separate pharmacodynamic models of levodopa (LD) in 27
+patients with advanced Parkinson's disease who received both IPX066
+(extended-release carbidopa-levodopa capsules) and immediate-release (IR)
+carbidopa-levodopa in a crossover study. Each model links the plasma LD
+concentration to an effect site through its own equilibration rate constant
+`keo` (Equation 1). The three models are packaged as separate files:
+
+| Model | Endpoint | Drug-effect form |
+|-------|----------|------------------|
+| `Mao_2013_levodopa_tapping` | Finger tapping rate (taps/min) | Sigmoid Emax added to the observed baseline (Equation 2) |
+| `Mao_2013_levodopa_updrs3` | UPDRS Part III score | Sigmoid Imax, a fractional reduction of the estimated baseline (Equation 3) |
+| `Mao_2013_levodopa_dyskinesia` | Investigator rating: 1 off/asleep, 2 on without dyskinesia, 3 on with non-troublesome dyskinesia, 4 on with troublesome dyskinesia | Proportional-odds cumulative logit with a sigmoid Emax term (Equations 4 and 5) |
+
+The paper fitted the PD models to the **observed** plasma LD concentrations and
+did not publish a PK model, so none of the three files has a PK component. The
+LD concentration is a required time-varying input column, `CP_LEVODOPA_NGML`
+(ng/mL). The paper found no effect of formulation or study day on the
+concentration-effect relationship, so one set of parameters serves IPX066 and
+IR carbidopa-levodopa alike.
+
+```{r models}
+mod_tap <- readModelDb("Mao_2013_levodopa_tapping")
+mod_upd <- readModelDb("Mao_2013_levodopa_updrs3")
+mod_dys <- readModelDb("Mao_2013_levodopa_dyskinesia")
+```
+
+# Population
+
+Twenty-seven subjects with advanced idiopathic Parkinson's disease and motor
+fluctuations enrolled in and completed the open-label, randomised, two-period
+crossover Phase 2 study (Hauser et al. 2011, Mov Disord 26:2246-2252). They
+were predominantly male (78%) and white (89%), and 85% were at Hoehn and Yahr
+stage 2 or 3 (Mao 2013 Results). Each period lasted 8 days: IR
+carbidopa-levodopa at the patient's prestudy regimen, or IPX066 about every
+6 hours at a dose taken from a conversion table. Mean daily LD doses were
+3054.4 mg with IPX066 and 816.7 mg with IR carbidopa-levodopa. Tapping and
+investigator ratings were recorded every 30 min on Day 1 (single dose) and at
+least hourly on Day 8 (multiple dosing). Mao 2013 does not tabulate
+demographics; it refers to Hauser 2011 for them.
+
+```{r population}
+str(mod_tap()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries a comment in its model file naming its source. The
+table below collects them.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| all | `d/dt(effect) <- ke0 * (CP_LEVODOPA_NGML - effect)` | n/a | Equation (1) |
+| tapping | `tapping <- TAPPING_RATE_BL + emax * ce^hill / (ec50^hill + ce^hill)` | n/a | Equation (2) |
+| tapping | `lemax` | log(93.7) taps/min | Table 1, Tapping Emax |
+| tapping | `lec50` | log(1590) ng/mL | Table 1, Tapping EC50 |
+| tapping | `lke0` | log(1.17) 1/h | Table 1, Tapping keo |
+| tapping | `lhill` | log(1.53) | Table 1, Tapping gamma |
+| tapping | `etalemax`, `etalke0`, `etalhill` | 0.832^2, 0.653^2, 1.13^2 | Table 1, omega log(Emax) 83.2%, log(keo) 65.3%, log(gamma) 113% |
+| updrs3 | `updrs3 <- e0 * (1 - imax * ce^hill / (ec50^hill + ce^hill))` | n/a | Equation (3), drug term as a reduction (see Assumptions) |
+| updrs3 | `le0` | log(31.8) | Table 1, UPDRS Part III E0 |
+| updrs3 | `limax` | log(0.63) | Table 1, Emax (% change from baseline) 63 |
+| updrs3 | `lec50` | log(812) ng/mL | Table 1, UPDRS EC50 |
+| updrs3 | `lke0` | log(1.80) 1/h | Table 1, UPDRS keo |
+| updrs3 | `lhill` | log(2.5) | Table 1, UPDRS gamma |
+| updrs3 | `etale0`, `etalimax`, `etalec50`, `etalke0`, `etalhill` | 0.193^2, 0.555^2, 1.01^2, 0.903^2, 0.856^2 | Table 1, omega E0 19.3%, log(Emax) 55.5%, log(EC50) 101%, log(keo) 90.3%, log(gamma) 85.6% |
+| dyskinesia | cumulative logits and category probabilities | n/a | Equations (4) and (5) |
+| dyskinesia | `logite0` | 3.91 (= -beta2) | Table 2, beta2 = -3.91 |
+| dyskinesia | `logitstep1` | 2.48 (= -beta3) | Table 2, beta3 = -2.48 |
+| dyskinesia | `logitstep2` | 3.14 (= -beta4) | Table 2, beta4 = -3.14 |
+| dyskinesia | `lemax` | log(7.32) | Table 2, Emax |
+| dyskinesia | `lec50` | log(601) ng/mL | Table 2, EC50 |
+| dyskinesia | `lke0` | log(1.55) 1/h | Table 2, keo |
+| dyskinesia | `lhill` | log(2.1) | Table 2, gamma |
+| dyskinesia | `etalogitstep1`, `etalemax` | 0.96^2, 0.52^2 | Table 2, omega(beta3) 0.96, omega(log(Emax)) 0.52 |
+| tapping, updrs3 | `propSd` | 0 (fixed) | Methods: proportional residual error; magnitude not reported |
+
+# Checks that need no concentration input
+
+## Equilibration half-lives
+
+The Results quote the effect-site equilibration half-life `log(2) / keo` for
+each endpoint.
+
+```{r halflife}
+keo <- c(
+  tapping = exp(mod_tap()$theta[["lke0"]]),
+  updrs3 = exp(mod_upd()$theta[["lke0"]]),
+  dyskinesia = exp(mod_dys()$theta[["lke0"]])
+)
+hl <- tibble(
+  Endpoint = names(keo),
+  `keo (1/h)` = unname(keo),
+  `log(2)/keo (h)` = log(2) / unname(keo),
+  `Paper (h)` = c(0.59, 0.39, 0.45)
+)
+knitr::kable(hl, digits = 3)
+# The paper rounds to two decimals.
+stopifnot(all(abs(hl$`log(2)/keo (h)` - hl$`Paper (h)`) < 0.0051))
+```
+
+## Effect compartment and steady state at a constant concentration
+
+Holding the plasma LD concentration constant makes the effect-site
+concentration rise as `C * (1 - exp(-keo * t))` and, once equilibrated, puts
+each model at its closed-form value. With the concentration held at each
+model's EC50 the drug term is exactly half its maximum. These solves use the
+typical values and an illustrative tapping baseline of 160 taps/min.
+
+```{r steady-state}
+tap_bl <- 160
+const_events <- function(conc, times) {
+  data.frame(
+    id = 1L, time = times, evid = 0L, amt = 0, cmt = "effect",
+    CP_LEVODOPA_NGML = conc, TAPPING_RATE_BL = tap_bl
+  )
+}
+solve_typ <- function(mod, events) {
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod), events = events, covsInterpolation = "locf",
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+  )
+}
+th_tap <- mod_tap()$theta
+th_upd <- mod_upd()$theta
+th_dys <- mod_dys()$theta
+
+ec50_tap <- exp(th_tap[["lec50"]])
+ec50_upd <- exp(th_upd[["lec50"]])
+ec50_dys <- exp(th_dys[["lec50"]])
+
+s_tap <- solve_typ(mod_tap, const_events(ec50_tap, c(0, log(2) / keo[["tapping"]], 48)))
+s_upd <- solve_typ(mod_upd, const_events(ec50_upd, c(0, log(2) / keo[["updrs3"]], 48)))
+s_dys <- solve_typ(mod_dys, const_events(ec50_dys, c(0, log(2) / keo[["dyskinesia"]], 48)))
+
+expit <- function(x) 1 / (1 + exp(-x))
+d_half <- exp(th_dys[["lemax"]]) / 2
+p_le1 <- expit(th_dys[["logite0"]] - d_half)
+p_le2 <- expit(th_dys[["logite0"]] + th_dys[["logitstep1"]] - d_half)
+p_le3 <- expit(th_dys[["logite0"]] + th_dys[["logitstep1"]] + th_dys[["logitstep2"]] - d_half)
+
+ss <- tibble(
+  Quantity = c(
+    "tapping effect site at its half-life / EC50",
+    "updrs3 effect site at its half-life / EC50",
+    "dyskinesia effect site at its half-life / EC50",
+    "tapping at steady state (taps/min)",
+    "updrs3 at steady state",
+    "P(off) at steady state",
+    "P(on without dyskinesia) at steady state",
+    "P(on, troublesome dyskinesia) at steady state"
+  ),
+  Simulated = c(
+    s_tap$effect[2] / ec50_tap, s_upd$effect[2] / ec50_upd, s_dys$effect[2] / ec50_dys,
+    s_tap$tapping[3], s_upd$updrs3[3], s_dys$prob_off[3],
+    s_dys$prob_on_nodyskinesia[3], s_dys$prob_on_dyskinesia_troublesome[3]
+  ),
+  `Closed form` = c(
+    0.5, 0.5, 0.5,
+    tap_bl + exp(th_tap[["lemax"]]) / 2,
+    exp(th_upd[["le0"]]) * (1 - exp(th_upd[["limax"]]) / 2),
+    p_le1, p_le2 - p_le1, 1 - p_le3
+  )
+)
+knitr::kable(ss, digits = 5)
+# Same parameters on both sides, so the difference is solver error only.
+stopifnot(all(abs(ss$Simulated / ss$`Closed form` - 1) < 1e-5))
+```
+
+## Concentration that marks the UPDRS "ON" threshold
+
+Table 3 of the paper defines "ON" as a change of at least 15% from baseline.
+For UPDRS Part III the baseline cancels, so the threshold is a fixed
+effect-site concentration, `EC50 * (0.15 / (Imax - 0.15))^(1 / gamma)`.
+
+```{r updrs-threshold}
+imax_upd <- exp(th_upd[["limax"]])
+hill_upd <- exp(th_upd[["lhill"]])
+ce_on_upd <- ec50_upd * (0.15 / (imax_upd - 0.15))^(1 / hill_upd)
+s_on <- solve_typ(mod_upd, const_events(ce_on_upd, c(0, 48)))
+stopifnot(abs(s_on$updrs3[2] / exp(th_upd[["le0"]]) - 0.85) < 1e-6)
+```
+
+A typical patient's UPDRS Part III score is at least 15% below baseline
+whenever the effect-site LD concentration exceeds
+`r signif(ce_on_upd, 3)` ng/mL. Table 3's UPDRS onset and duration
+therefore depend only on the LD concentration profile, while the tapping onset
+and duration also depend on each patient's baseline tapping rate.
+
+## Concentration-effect relationship of the investigator rating
+
+Supplementary Figure 3 of the paper plots the probability of each rating
+against the effect-site LD concentration. The typical-value curve is below.
+
+```{r dyskinesia-ce, fig.cap = "Typical-value probability of each investigator rating against the effect-site levodopa concentration (cf. Supplementary Figure 3 of Mao 2013)."}
+ce_grid <- seq(0, 4000, by = 25)
+dys_ce <- lapply(ce_grid, function(cc) {
+  solve_typ(mod_dys, const_events(cc, c(0, 48)))[2, ]
+}) |>
+  bind_rows() |>
+  mutate(ce = effect) |>
+  select(ce, starts_with("prob_")) |>
+  pivot_longer(-ce, names_to = "rating", values_to = "p") |>
+  mutate(rating = factor(
+    rating,
+    levels = c(
+      "prob_off", "prob_on_nodyskinesia",
+      "prob_on_dyskinesia_nontroublesome", "prob_on_dyskinesia_troublesome"
+    ),
+    labels = c("1 off/asleep", "2 on, no dyskinesia", "3 on, non-troublesome", "4 on, troublesome")
+  ))
+ggplot(dys_ce, aes(ce, p, colour = rating)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Effect-site levodopa (ng/mL)", y = "Probability", colour = "Rating")
+```
+
+```{r dyskinesia-ce-check}
+p_at <- function(cc, r) dys_ce$p[dys_ce$ce == cc & dys_ce$rating == r]
+stopifnot(
+  # Without drug almost every rating is 'off' (Figure 3 pre-dose bars).
+  p_at(0, "1 off/asleep") > 0.95,
+  # At the highest concentrations 'on' dominates and troublesome dyskinesia
+  # stays a minority, as the Discussion says for the asymptote.
+  p_at(4000, "1 off/asleep") < 0.05,
+  p_at(4000, "4 on, troublesome") < 0.2
+)
+```
+
+# Simulation driven by an immediate-release LD profile
+
+The paper's LD concentrations are not public, and no IPX066 PK model is
+packaged in nlmixr2lib. To show the three models working together over time,
+the plasma LD input below is the typical-value profile of a single 200 mg LD /
+50 mg carbidopa dose from the Senek 2018 levodopa-carbidopa microtablet model
+(`Senek_2018_levodopa_carbidopa`) for a patient with Parkinson's disease. This
+is an immediate-release input from another study, so the comparison with the
+paper's IR results is illustrative only. There is no IPX066 counterpart.
+
+```{r ir-profile}
+mod_pk <- readModelDb("Senek_2018_levodopa_carbidopa")
+ld_dose <- 200
+pk_events <- bind_rows(
+  data.frame(
+    id = 1L, time = 0,
+    cmt = c("depot", "depot2", "depot_carbidopa", "depot2_carbidopa"),
+    amt = c(ld_dose, ld_dose, ld_dose / 4, ld_dose / 4), evid = 1L, dvid = NA_integer_
+  ),
+  data.frame(id = 1L, time = seq(0, 10 * 60, by = 5), cmt = "central", amt = 0, evid = 0L, dvid = 1L)
+) |>
+  mutate(WT = 75, AGE = 65, SEXF = 0, DIS_PD_HY = 2.5, DIS_HEALTHY = 0, DOSE_CARBIDOPA_MG = ld_dose / 4)
+ir <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk), events = pk_events,
+  returnType = "data.frame", useLinCmt = FALSE
+) |>
+  transmute(time = time / 60, CP_LEVODOPA_NGML = Cc * 1000) # min -> h, ug/mL -> ng/mL
+```
+
+## NCA of the LD input (PKNCA)
+
+```{r ir-nca}
+ir_conc <- ir |>
+  filter(!is.na(CP_LEVODOPA_NGML)) |>
+  mutate(id = 1L, treatment = "IR CD-LD 200 mg")
+ir_dose <- data.frame(id = 1L, treatment = "IR CD-LD 200 mg", time = 0, dose = ld_dose)
+nca_ir <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ir_conc, CP_LEVODOPA_NGML ~ time | treatment + id),
+  PKNCA::PKNCAdose(ir_dose, dose ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 10, cmax = TRUE, tmax = TRUE)
+))
+ref_ir <- data.frame(treatment = "IR CD-LD 200 mg", PPTESTCD = "cmax", PPORRES = 2360)
+nlmixr2lib::ncaComparisonTable(
+  nca_ir, ref_ir,
+  by = "treatment", params = c("cmax", "tmax"),
+  units = c(cmax = "ng/mL", tmax = "h")
+) |>
+  knitr::kable()
+```
+
+The reference Cmax is the mean peak LD concentration after IR
+carbidopa-levodopa that Mao 2013 quotes from Hauser 2011. The Senek 2018
+microtablet profile reaches its peak sooner: half of its Cmax is reached at
+`r with(ir, min(time[CP_LEVODOPA_NGML >= max(CP_LEVODOPA_NGML) / 2]))` h and
+the concentration stays above half of Cmax for
+`r with(ir, signif(sum(CP_LEVODOPA_NGML >= max(CP_LEVODOPA_NGML) / 2) * 5 / 60, 2))` h,
+against 0.76-0.78 h and 1.4 h quoted for the study's IR tablets. This
+narrower input is expected to give shorter effects than those in Table 3.
+
+## Typical-value time courses
+
+```{r ir-pd}
+pd_events <- ir |>
+  mutate(id = 1L, evid = 0L, amt = 0, cmt = "effect", TAPPING_RATE_BL = tap_bl)
+solve_lin <- function(mod, events, ...) {
+  rxode2::rxSolve(mod, events = events, covsInterpolation = "linear", returnType = "data.frame", ...)
+}
+typ_tap <- solve_lin(rxode2::zeroRe(mod_tap), pd_events)
+typ_upd <- solve_lin(rxode2::zeroRe(mod_upd), pd_events)
+typ_dys <- solve_lin(rxode2::zeroRe(mod_dys), pd_events)
+
+on_window <- function(time, is_on) {
+  i <- which(is_on)
+  if (length(i) == 0L) {
+    return(c(onset = NA_real_, duration = 0))
+  }
+  c(onset = time[min(i)], duration = time[max(i)] - time[min(i)])
+}
+w_tap <- on_window(typ_tap$time, typ_tap$tapping >= 1.15 * tap_bl)
+w_upd <- on_window(typ_upd$time, typ_upd$updrs3 <= 0.85 * exp(th_upd[["le0"]]))
+table3 <- tibble(
+  Endpoint = c("Tapping", "UPDRS Part III"),
+  `Onset, simulated (h)` = c(w_tap[["onset"]], w_upd[["onset"]]),
+  `Onset, Table 3 IR (h)` = c(0.36, 0.46),
+  `Duration, simulated (h)` = c(w_tap[["duration"]], w_upd[["duration"]]),
+  `Duration, Table 3 IR (h)` = c(5.6, 4.5)
+)
+knitr::kable(table3, digits = 2)
+# The narrower input profile shortens both effects relative to Table 3.
+stopifnot(all(table3$`Duration, simulated (h)` < table3$`Duration, Table 3 IR (h)`))
+```
+
+The simulated onsets and durations come from one typical patient, an
+illustrative tapping baseline of `r tap_bl` taps/min and an input profile from
+another study, so they do not reproduce Table 3. Both durations are shorter
+than in Table 3, as the narrower input profile leads one to expect. The UPDRS
+onset does not depend on the baseline and is close to Table 3. The tapping
+onset depends on the baseline: at `r tap_bl` taps/min a 15% rise needs
+`r 0.15 * tap_bl` taps/min of drug effect, and patients with lower baselines
+switch "ON" sooner. The paper's values are estimates over its patients'
+observed profiles and baselines.
+
+```{r ir-pd-plot, fig.cap = "Typical-value tapping rate and UPDRS Part III score after the illustrative 200 mg IR levodopa input (cf. the IR CD-LD Day 1 panels of Figures 1 and 2 of Mao 2013)."}
+bind_rows(
+  typ_tap |> transmute(time, value = tapping, panel = "Tapping rate (taps/min)"),
+  typ_upd |> transmute(time, value = updrs3, panel = "UPDRS Part III score"),
+  ir |> transmute(time, value = CP_LEVODOPA_NGML, panel = "Plasma levodopa (ng/mL)")
+) |>
+  ggplot(aes(time, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, scales = "free_y", ncol = 1) +
+  labs(x = "Time after dose (h)", y = NULL)
+```
+
+## Investigator rating over time (Figure 3)
+
+Figure 3 of the paper stacks the observed proportion of each rating at each
+assessment and overlays the model's predicted cumulative probabilities. Below
+are the typical-value probabilities for the illustrative IR input and the
+mean probabilities over 200 virtual patients who share that input but draw
+their own random effects.
+
+```{r ir-dyskinesia}
+n_vp <- 200L
+vp_events <- pd_events[rep(seq_len(nrow(pd_events)), n_vp), ] |>
+  mutate(id = rep(seq_len(n_vp), each = nrow(pd_events)))
+sim_dys <- solve_lin(mod_dys, vp_events)
+prob_cols <- c(
+  "prob_off", "prob_on_nodyskinesia",
+  "prob_on_dyskinesia_nontroublesome", "prob_on_dyskinesia_troublesome"
+)
+rating_labels <- c("1 off/asleep", "2 on, no dyskinesia", "3 on, non-troublesome", "4 on, troublesome")
+dys_time <- bind_rows(
+  typ_dys |> select(time, all_of(prob_cols)) |> mutate(summary = "Typical value"),
+  sim_dys |>
+    group_by(time) |>
+    summarise(across(all_of(prob_cols), mean), .groups = "drop") |>
+    mutate(summary = "Mean over 200 virtual patients")
+) |>
+  pivot_longer(all_of(prob_cols), names_to = "rating", values_to = "p") |>
+  mutate(rating = factor(rating, levels = rev(prob_cols), labels = rev(rating_labels)))
+```
+
+```{r ir-dyskinesia-plot, fig.cap = "Probability of each investigator rating after the illustrative 200 mg IR levodopa input (cf. the IR CD-LD Day 1 panel of Figure 3 of Mao 2013)."}
+ggplot(dys_time, aes(time, p, fill = rating)) +
+  geom_area() +
+  facet_wrap(~summary) +
+  scale_fill_grey(start = 0.2, end = 0.95) +
+  labs(x = "Time after dose (h)", y = "Probability", fill = "Rating")
+```
+
+```{r ir-dyskinesia-table}
+dys_peak <- dys_time |>
+  filter(abs(time - 1) < 1e-6) |>
+  select(summary, rating, p) |>
+  pivot_wider(names_from = rating, values_from = p)
+knitr::kable(dys_peak, digits = 2, caption = "Probabilities 1 h after the illustrative IR dose.")
+stopifnot(
+  # Before the dose nearly every typical rating is 'off', as in Figure 3.
+  typ_dys$prob_off[typ_dys$time == 0] > 0.95,
+  # The dose turns most typical patients 'on' at the effect-site peak.
+  min(typ_dys$prob_off) < 0.3
+)
+```
+
+In the typical patient, troublesome dyskinesia stays rare. Figure 3's
+predicted lines follow the same pattern: at the IR peak most patients are "on"
+and a minority have dyskinesia. The mean over virtual patients has more
+troublesome dyskinesia than the typical patient. A patient whose Emax is in
+the upper tail of the reported log-normal IIV (omega 0.52 on a typical Emax of
+7.32 logit units) crosses the troublesome-dyskinesia threshold at moderate
+concentrations. The model and Figure 3 are compared on the typical value for
+this reason.
+
+# Assumptions and deviations
+
+* **PD-only models; concentration as input.** Mao 2013 drove the biophase with
+  the observed plasma LD concentrations (Equation 1) and published no PK
+  model, so the concentration is a required covariate, `CP_LEVODOPA_NGML`
+  (ng/mL). The Senek 2018 IR input used in this vignette is from a different
+  study and formulation and only illustrates the models. Senek 2018 reports
+  concentrations in ug/mL, which were multiplied by 1000 here.
+* **Tapping baseline is data.** Equation (2) uses "the observed baseline
+  tapping rate for the i-th subject", so the tapping model takes it as the
+  covariate `TAPPING_RATE_BL` and Table 1 has no tapping E0. In Figure 1 one
+  subject's IPX066 and IR Day 1 profiles start from different baselines, so a
+  per-period baseline is the natural reading. The value 160 taps/min used here
+  is read from the IR Day 1 pre-dose point of subject 10207 in Figure 1.
+* **UPDRS Part III drug term as a reduction.** Equation (3) prints
+  `E0 * [1 + Emax * ...]`, but Table 1 gives Emax as a positive 63 "% change
+  from baseline", and the Results describe "the maximum reduction in UPDRS
+  Part III score from baseline" in "the inhibitory sigmoid Emax model". The
+  model encodes `e0 * (1 - imax * ...)` with `imax = 0.63`, which reproduces
+  the falling scores of Figure 2.
+* **IIV scale.** Table 1 gives each IIV as "omega log(parameter) (%)", and
+  Equation 6 defines omega as "the square root of the variance". The
+  percentages are therefore read as omega x 100, giving variance =
+  (value / 100)^2. Reading them instead as CV% with `log(1 + CV^2)` would give
+  smaller variances (0.52 instead of 0.69 for the
+  tapping Emax). Table 2 gives omegas as plain standard deviations, which are
+  squared.
+* **IIV on the UPDRS Imax.** Exponential IIV on a fractional maximum of 0.63
+  with omega 0.555 gives about 20% of simulated patients an Imax above 1, and
+  their predicted score falls below 0 at saturating concentrations. The
+  source does not bound it, so the model does not either.
+* **Dyskinesia thresholds.** Equation (4) prints the sum of the thresholds
+  with limits `k = 2` to `4`. Read literally, every rating level would get the
+  same intercept, and with beta3 = -2.48 above beta2 = -3.91 the cumulative
+  probabilities would be out of order. The model uses the cumulative reading
+  of the Mandema-Stanski method the paper cites: the logit of P(rating >= k)
+  is beta2 + ... + betak plus the drug term. With this reading the typical
+  patient's probabilities follow the pattern of Figure 3: nearly all ratings
+  are "off" before the dose, and at the peak most patients are "on", a large
+  minority have dyskinesia, and few have troublesome dyskinesia. beta1 = 1
+  (fixed) is not used because P(rating >= 1) = 1.
+* **Sign convention of the dyskinesia thresholds.** The library writes
+  proportional-odds models as logit P(rating <= m), so the thresholds are
+  stored as `logite0 = -beta2`, `logitstep1 = -beta3` and
+  `logitstep2 = -beta4`, and the drug term enters with a minus sign. The
+  probabilities are identical to the paper's parameterisation.
+* **Random effect of the dyskinesia model.** Table 2 places one random effect
+  on beta3 (omega 0.96) and one on log(Emax) (omega 0.52). Equation (4) shows a
+  single generic `eta_i` added to the logit and omits the Emax random effect,
+  so the table is taken as the specific statement of the final model. The
+  beta3 random effect therefore enters the thresholds of ratings 3 and 4 but
+  not that of rating 2. Because the effect is symmetric about zero, the sign
+  flip of the previous item does not change its distribution. With
+  omega = 0.96, about 0.5% of simulated patients have beta3 + eta above 0, so
+  the thresholds of ratings 2 and 3 cross and `prob_on_nodyskinesia` is
+  negative for them. The source does not constrain this.
+* **Residual error.** The Methods state that residual error was proportional
+  for tapping and UPDRS Part III but report no magnitude, so `propSd` is fixed
+  at 0. Simulations from these two models carry between-subject variability
+  only.
+* **Values that differ within the paper.** The table values are used
+  throughout: tapping EC50 1590 ng/mL (the abstract prints 1530), dyskinesia
+  EC50 601 ng/mL (Results text 604, abstract 600), and the tapping keo of
+  1.17 1/h (the Discussion quotes 1.80, the UPDRS value). The abstract rounds
+  the dyskinesia equilibration half-life to 0.4 h; Table 2's keo gives 0.45 h,
+  matching the Results.
+* **Covariates screened but not retained.** Formulation (IPX066 vs IR), study
+  day (Day 1 vs Day 8) and Hoehn and Yahr stage (tapping and UPDRS only) were
+  examined and are not in the final models. They are listed in each model's
+  `covariatesDataExcluded`.
+* **Observation names.** `tapping`, `updrs3` and `onoff_dyskinesia_cat` are
+  the first models of these endpoints in nlmixr2lib, so they are declared as
+  paper-specific outputs and `checkModelConventions()` reports each as a
+  non-canonical observation (a warning). A second model of the same endpoint
+  is the trigger to register the name. The category probabilities
+  (`prob_off`, `prob_on_nodyskinesia`, `prob_on_dyskinesia_nontroublesome`,
+  `prob_on_dyskinesia_troublesome`) follow the registered `prob_<endpoint>`
+  form.
+* **External validation not reproduced.** Supplementary Figure 4 validates the
+  tapping model against a separate IPX054 study using that study's observed
+  concentrations, which are not available.
+* **Erratum check.** No erratum or correction to Mao 2013 was found in
+  EuropePMC or PubMed (checked 2026-12-24).

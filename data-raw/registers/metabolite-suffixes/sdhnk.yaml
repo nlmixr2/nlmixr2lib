@@ -1,0 +1,11 @@
+names:
+- sdhnk
+role: 'S-dehydronorketamine, the dehydrogenation product of S-norketamine (and so
+  a secondary metabolite of S-ketamine). The `s` prefix follows `snk`: the enantiomer
+  is part of the analyte''s identity because the S- and R-enantiomers have different
+  kinetics.'
+example_models: Kamp_2020_ketamine.R
+notes: DHNK was modelled with a single disposition compartment (its central volume
+  set equal to the ketamine central volume) and no peripheral compartment.
+gloss: canonical S-dehydronorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

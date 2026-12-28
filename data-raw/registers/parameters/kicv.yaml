@@ -1,0 +1,39 @@
+names:
+- kicv
+type: paper-named-param
+role: First-order rate constant for interconversion of a metabolite back to the species
+  it was formed from (1 / time). That upstream species is usually the parent drug
+  -- the founding acyl-glucuronide case, where gut microbial / brush-border beta-glucuronidases
+  hydrolyse a biliary-excreted conjugate back to the parent aglycone, which is then
+  reabsorbed into systemic circulation, the single rate constant subsuming both the
+  hydrolysis and the reabsorption step because oral PK data cannot separate them.
+  It may equally be an upstream *metabolite*, when a paper models a reversible step
+  between two metabolites neither of which is the parent. In the metabolite-to-metabolite
+  case take the `<canonical>_<metabolite-suffix>` form and let the suffix name the
+  species the rate constant **forms**, so that the forward and reverse constants of
+  a reversible pair read unambiguously as `kmet_<downstream>` and `kicv_<upstream>`.
+source_aliases:
+- alias: k_int
+  note: '`k_int` -- Hamren 2008 paper notation (the paper writes `kint` for interconversion;
+    this naming clashes with the canonical `kint` for TMDD complex internalisation,
+    so the canonical here is `kicv` to preserve semantic disambiguation).'
+  from: bullet
+example_models:
+- Hamren_2008_tesaglitazar.R
+- Bertin_2026_levosimendan.R
+- Tang_2026_zidovudine.R
+- Saqr_2025_mycophenolic_acid.R
+notes: The canonical name `kicv` was chosen specifically to disambiguate from the
+  TMDD `kint` canonical -- the two mechanisms (drug-target complex internalisation
+  vs. interconversion via gut hydrolysis) are semantically distinct, and reusing the
+  same name with paper-specific meaning would create a latent reader-confusion failure
+  mode. Paper-numbered alternatives (`k57`, `k72`-style as in deWinter 2009 MPA /
+  MPAG) are discouraged for new extractions because the numbering is non-portable
+  across papers; prefer the role-based `kbm` / `kicv` pair for any future interconversion
+  popPK model. The Role was widened from "back to its parent drug" to "back to the
+  species it was formed from" on 2026-09-11 with the Bertin 2026 extraction, whose
+  reversible OR-1855 / OR-1896 acetylation is the first metabolite-to-metabolite instance;
+  the mechanism is the same reverse-metabolism concept, so it extends this canonical
+  rather than earning a new one.
+gloss: canonical interconversion rate constant for reverse-metabolism
+section: Paper-named mechanistic parameters

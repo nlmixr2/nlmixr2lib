@@ -1,0 +1,6 @@
+names:
+- gudca
+role: Glycine-conjugated UDCA (GUDCA) conjugate-pool suffix. Sibling suffix of `udca`.
+example_models: Zuo_2016_UDCA.R
+gloss: canonical glycine-conjugated UDCA suffix
+section: Miscellaneous metabolite suffixes

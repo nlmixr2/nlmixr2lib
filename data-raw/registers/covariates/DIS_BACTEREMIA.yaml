@@ -1,0 +1,20 @@
+names:
+- DIS_BACTEREMIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's index infection is bacteremia (bloodstream infection),
+  0 = otherwise. Member of the mutually exclusive `DIS_<infection>` cohort-indicator
+  set. Whether bacteremia secondary to another focus counts as bacteremia or as the
+  primary focus is protocol-specific and must be documented per model.
+reference_category: 0 (no bacteremia; shared all-zero reference documented per model).
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- VanWart_2025_telavancin.R
+- Larson_2026_sulbactam_durlobactam_pediatric_allometry.R
+- Trang_2019_plazomicin.R
+- Kawaguchi_2021_cefiderocol.R
+notes: Scope `specific` until a second model ratifies it; sibling to `DIS_HABP` /
+  `DIS_VABP` / `DIS_CUTI` / `DIS_AP` / `DIS_CSSSI`.
+gloss: canonical for bacteremia / bloodstream-infection infection-type indicator
+section: Disease state (cross-population indicators)

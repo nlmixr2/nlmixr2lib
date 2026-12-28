@@ -1,0 +1,12 @@
+names:
+- sa_mucosa
+type: paper-named-param
+role: Net surface area of a mucosa (cm^2) available for exchange, multiplying every
+  per-area flux of a mucosal diffusion model. The in vivo sibling of the device areas
+  `sainsert` and `safilter`.
+example_models: Gao_2013_tenofovir_vaginal_gel.R
+notes: Registered 2026-12-26. Distinct from `sainsert`, which is the membrane area
+  of a transwell insert in vitro; the two play the same role in their models and must
+  not share a name.
+gloss: canonical mucosal net surface area
+section: Paper-named mechanistic parameters

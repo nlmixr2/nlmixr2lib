@@ -1,0 +1,18 @@
+names:
+- STUDY_TOMORROW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the TOMORROW phase II trial (NCT00514683; Richeldi
+  2011 NEJM), the BI 1199.30 protocol that evaluated nintedanib 50 mg QD, 50 mg BID,
+  100 mg BID, or 150 mg BID vs placebo over 52 weeks in idiopathic pulmonary fibrosis
+  (IPF); 0 = subject from any other study in the Schmid 2017 nintedanib pooled-PK
+  analysis (NSCLC phase II, LUME-Lung 1, or LUME-Lung 2). Used as a per-subject categorical
+  indicator for the trial-effect covariate on nintedanib first-order absorption rate
+  ka.
+reference_category: 0 (non-TOMORROW; in Schmid 2017 the trial-effect reference for
+  ka is the LUME-Lung 1 + LUME-Lung 2 phase III NSCLC pair).
+example_models: Schmid_2017_nintedanib.R
+notes: Specific scope because the trial-effect grouping is paper-specific.
+gloss: canonical for TOMORROW (1199.30) IPF phase II study indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

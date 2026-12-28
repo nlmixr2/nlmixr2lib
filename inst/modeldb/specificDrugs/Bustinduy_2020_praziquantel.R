@@ -117,7 +117,7 @@ Bustinduy_2020_praziquantel <- function() {
     # Table 2, 'Kcb (h-1)' mean = 18.750 (median 19.301, SD 9.387, CV 50.067%)
     lk_milk_central <- log(17.816); label("Transfer rate constant breast milk -> central, Kbc (1/h)")
     # Table 2, 'Kbc (h-1)' mean = 17.816 (median 17.077, SD 7.845, CV 44.031%)
-    lvmilk <- log(612.130); label("Apparent volume of the breast-milk compartment, Vb/F (L)")
+    lv_milk <- log(612.130); label("Apparent volume of the breast-milk compartment, Vb/F (L)")
     # Table 2, 'Vb/F (liter)' mean = 612.130 (median 563.802, SD 395.661, CV 64.637%)
 
     ltlag <- log(0.772); label("Absorption lag time (h)")
@@ -142,7 +142,7 @@ Bustinduy_2020_praziquantel <- function() {
     etalk21 ~ 0.305131 # Table 2 Kpc CV 59.733% -> log(0.59733^2 + 1)
     etalk_central_milk ~ 0.223680 # Table 2 Kcb CV 50.067% -> log(0.50067^2 + 1)
     etalk_milk_central ~ 0.177203 # Table 2 Kbc CV 44.031% -> log(0.44031^2 + 1)
-    etalvmilk ~ 0.349102 # Table 2 Vb/F CV 64.637% -> log(0.64637^2 + 1)
+    etalv_milk ~ 0.349102 # Table 2 Vb/F CV 64.637% -> log(0.64637^2 + 1)
     etaltlag ~ 0.087293 # Table 2 Lag CV 30.202% -> log(0.30202^2 + 1)
 
     # ------------------------------------------------------------------------
@@ -167,7 +167,7 @@ Bustinduy_2020_praziquantel <- function() {
     k21 <- exp(lk21 + etalk21)
     k_central_milk <- exp(lk_central_milk + etalk_central_milk)
     k_milk_central <- exp(lk_milk_central + etalk_milk_central)
-    vmilk <- exp(lvmilk + etalvmilk)
+    v_milk <- exp(lv_milk + etalv_milk)
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc
@@ -196,7 +196,7 @@ Bustinduy_2020_praziquantel <- function() {
     #    output is the central amount X(2) / Vc (vignette Errata).
     #    Y(2) = X(4) / Vb is the breast-milk concentration.
     Cc <- central / vc
-    Cmilk <- milk / vmilk
+    Cmilk <- milk / v_milk
 
     Cc ~ add(addSd) + prop(propSd)
     Cmilk ~ add(addSd_Cmilk) + prop(propSd_Cmilk)

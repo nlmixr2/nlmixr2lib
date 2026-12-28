@@ -1,0 +1,353 @@
+---
+title: "Sodium ferric gluconate complex (FDA 2001)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sodium ferric gluconate complex (FDA 2001)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2001_sodiumFerricGluconate")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA NDA 20-955/S-003 (Ferrlecit, 2001)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2001/020955_S003_FERRLECIT_AP.pdf)
+
+This population pharmacokinetic model was fitted by the **sponsor** (R&D
+Laboratories; report "R&D Ferrlecit Pharmacokinetic Modeling Report",
+Protocol FER9801, by H. Kimko, December 11, 2000) with NONMEM (FOCE with
+interaction). It was reviewed by the FDA Office of Clinical Pharmacology and
+Biopharmaceutics (S. I. Al-Fayoumi, reviewer; S. Doddapaneni, team leader;
+signed January 31, 2001), who found the analysis acceptable and used it to
+revise the Clinical Pharmacology section of the Ferrlecit label. The FDA did not
+refit the model. The sponsor report is reproduced as Attachment 1 of the review;
+its NONMEM appendices are among the pages withheld from the public document.
+
+Drug-bound iron (DBI, the sodium ferric gluconate complex in serum) and
+transferrin-bound iron (TBI) were fitted simultaneously. The structure (review
+Figure 1) has four compartments:
+
+* `central` -- drug-bound iron in serum (V1), cleared linearly into the RES (CL1);
+* `res` -- the reticuloendothelial system (VRES), which releases iron to
+  transferrin with Michaelis-Menten kinetics (Vmax, Km on the RES iron
+  concentration);
+* `transferrin` -- transferrin-bound iron (VTBI), cleared linearly to storage (CLT);
+* `storage` -- red blood cells and ferritin, returning iron to the RES with a
+  negligible clearance CLS fixed to 1e-6 L/h.
+
+Study FER9801 was published by Seligman et al. (Pharmacotherapy
+2004;24:574-583), whose abstract reports non-compartmental results. No other
+sodium ferric gluconate model is in `nlmixr2lib`; the nearest iron models,
+`Fan_2025_iron_ferriccarboxymaltose_human_pbpk` and
+`Cao_2025_ferricCarboxymaltose_rat`, describe a different iron product and
+structure.
+
+# Population
+
+Fourteen healthy, iron-deficient adult volunteers (men and women) were enrolled
+in, and completed, the single-centre open-label randomized dose-ranging study
+FER9801 (Attachment 1, Section 3.1). Each subject was first randomized to a
+slow regimen (A: 62.5 mg over 30 min, or B: 125 mg over 60 min) and then
+re-randomized to a rapid regimen (C: 62.5 mg over 4 min, or D: 125 mg over
+7 min). Doses are milligrams of elemental iron. Blood was sampled through 72 h
+after the end of infusion. One occasion of subject 4 (Regimen C) was excluded
+as erratic (Section 3.2). Covariate histograms (Figure 2) show ages of about
+20-45 years, body weights of about 60-90 kg, heights of about 160-185 cm, BMI of
+about 20-32 kg/m^2 and serum albumin of about 3.1-4.1 g/dL. Age, sex, weight,
+height, BMI, ferritin, blood urea nitrogen and albumin were screened by stepwise
+forward/backward search and none was retained (Section 4.3); the final model
+has no covariates.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("FDA_2001_sodiumFerricGluconate"))$population`.
+
+# Source trace
+
+All estimates come from review Table 1 (PDF page 118, page 5 of the review),
+which matches Attachment 1, Table 2 (PDF page 134) value for value.
+
+| Element | Value | Source |
+|---|---|---|
+| Structure (4 compartments, linear CL1 and CLT, Michaelis-Menten RES to transferrin, CLS return) | -- | Review Figure 1 (PDF p. 115); Attachment 1, Section 4.1 and Discussion |
+| `lcl` (CL1) | 3.76 L/h | Table 1 |
+| `lvc` (V1) | 6.30 L | Table 1 |
+| `lvmax` (Vmax) | 9.11 mg/h | Table 1 |
+| `lkm` (Km) | 3.85 mg/L | Table 1 |
+| `lv_res` (VRES) | 14.6 L | Table 1 |
+| `lcl_transferrin` (CLT) | 1.84 L/h | Table 1 |
+| `lcl_storage` (CLS) | 0.000001, fixed | Table 1; Attachment 1, Discussion |
+| `lv_transferrin` (VTBI) | 3.04 L | Table 1 |
+| `lrbase` (TBI0) | 0.78 mg/L | Table 1 |
+| `etalcl` | 30% CV -> 0.0862 | Table 1 (cvCL1) |
+| `etalcl_transferrin` | 35% CV -> 0.1156 | Table 1 (cvCLT) |
+| `etalv_transferrin` | 17% CV -> 0.0285 | Table 1 (cvVTBI) |
+| `etalrbase` | 40% CV -> 0.1484 | Table 1 (CvTBI0) |
+| `addSd` (Dadd) | 0.60 mg/L | Table 1 |
+| `propSd` (Dpro) | 21% -> 0.21 | Table 1 |
+| `addSd_Ctbi` (Tadd) | 0.34 mg/L | Table 1 |
+| IIV form `theta_i = theta * exp(eta_i)` | -- | Attachment 1, Section 3.3.3.1 |
+| Residual form `obs = pred * (1 + eps_p) + eps_a` | -- | Attachment 1, Section 3.3.3.2 |
+
+Outputs: `Cc` is drug-bound iron (mg/L) and `Ctbi` is transferrin-bound iron
+(mg/L), the endogenous baseline plus the dose-derived part.
+
+# Virtual cohort and simulation
+
+The four study regimens are simulated with 100 virtual subjects each. The
+model has no covariates, so the cohort needs only the dosing records. Because
+both outputs are algebraic error-model endpoints, observation records carry
+`dvid = 1` and rxode2 returns both `Cc` and `Ctbi` at every observation time.
+
+```{r cohort}
+regimens <- tibble::tribble(
+  ~regimen, ~amt, ~dur_min,
+  "A: 62.5 mg / 30 min", 62.5, 30,
+  "B: 125 mg / 60 min", 125, 60,
+  "C: 62.5 mg / 4 min", 62.5, 4,
+  "D: 125 mg / 7 min", 125, 7
+) |>
+  mutate(dur = dur_min / 60, regimen = factor(regimen, levels = regimen))
+
+obs_times <- sort(unique(c(0, seq(0.05, 2, by = 0.05), seq(2.25, 12, by = 0.25), seq(12.5, 72, by = 0.5))))
+
+make_events <- function(reg, n_per, id_offset) {
+  ids <- id_offset + seq_len(n_per)
+  dose <- data.frame(
+    id = ids, time = 0, amt = reg$amt, rate = reg$amt / reg$dur,
+    evid = 1L, cmt = "central", dvid = NA_integer_
+  )
+  obs <- expand.grid(id = ids, time = reg$dur + obs_times)
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0L
+  obs$cmt <- NA_character_
+  obs$dvid <- 1L
+  out <- rbind(dose, obs[, names(dose)])
+  out$regimen <- reg$regimen
+  out$inf_dur <- reg$dur
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+n_per <- 100
+events <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(regimens[i, ], n_per, (i - 1) * n_per)
+}))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(2001)
+sim <- rxode2::rxSolve(mod, events, keep = c("regimen", "inf_dur"), returnType = "data.frame") |>
+  mutate(tpost = time - inf_dur)
+
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events |> filter(id %in% c(1, 101, 201, 301)),
+  keep = c("regimen", "inf_dur"), returnType = "data.frame"
+) |>
+  mutate(tpost = time - inf_dur)
+```
+
+# Replicate published figures
+
+The review plots observed mean concentrations against time after the end of
+infusion. Figure 2 of the review shows total serum iron (DBI + TBI), Figure 3
+shows TBI and Figure 4 shows DBI. The panels below show the simulated median and
+90% prediction interval with the typical-value curve.
+
+```{r fig-total, fig.cap = "Simulated total serum iron (drug-bound + transferrin-bound) by regimen. Compare with review Figure 2 (PDF p. 116)."}
+sim_sum <- sim |>
+  mutate(total = Cc + Ctbi) |>
+  pivot_longer(c(Cc, Ctbi, total), names_to = "output", values_to = "conc") |>
+  group_by(regimen, tpost, output) |>
+  summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+typ_long <- typ |>
+  mutate(total = Cc + Ctbi) |>
+  pivot_longer(c(Cc, Ctbi, total), names_to = "output", values_to = "conc")
+
+ggplot(filter(sim_sum, output == "total", tpost <= 25), aes(tpost, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_line(data = filter(typ_long, output == "total", tpost <= 25), aes(y = conc), linetype = 2) +
+  facet_wrap(~regimen) +
+  labs(x = "Time after end of infusion (h)", y = "Total iron (mg/L)")
+```
+
+```{r fig-tbi, fig.cap = "Simulated transferrin-bound iron by regimen. Compare with review Figure 3 (PDF p. 116): observed means rise from about 0.9-1 mg/L to peaks of about 3.5-3.7 mg/L (125 mg) and 2.7-3.6 mg/L (62.5 mg) at about 4-8 h, and return towards baseline by about 40 h."}
+ggplot(filter(sim_sum, output == "Ctbi"), aes(tpost, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_line(data = filter(typ_long, output == "Ctbi"), aes(y = conc), linetype = 2) +
+  facet_wrap(~regimen) +
+  labs(x = "Time after end of infusion (h)", y = "TBI (mg/L)")
+```
+
+```{r fig-dbi, fig.cap = "Simulated drug-bound iron by regimen. Compare with review Figure 4."}
+ggplot(filter(sim_sum, output == "Cc", tpost <= 12), aes(tpost, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_line(data = filter(typ_long, output == "Cc", tpost <= 12), aes(y = conc), linetype = 2) +
+  facet_wrap(~regimen) +
+  labs(x = "Time after end of infusion (h)", y = "DBI (mg/L)")
+```
+
+The typical TBI peaks are compared with the observed means read from review
+Figure 3 (approximate, read by eye from the plot):
+
+```{r tbi-peaks}
+tbi_peak <- typ |>
+  group_by(regimen) |>
+  summarise(
+    `Typical DBI Cmax (mg/L)` = max(Cc),
+    `Typical TBI peak (mg/L)` = max(Ctbi),
+    `Time of TBI peak after end of infusion (h)` = tpost[which.max(Ctbi)],
+    `Typical TBI at 48 h after end of infusion (mg/L)` = Ctbi[which.min(abs(tpost - 48))],
+    .groups = "drop"
+  ) |>
+  rename(Regimen = regimen)
+knitr::kable(tbi_peak, digits = 2)
+```
+
+# Mass balance and iron delivery to transferrin
+
+The states hold dose-derived iron only, so their sum must equal the dose at
+every time after the infusion ends (the storage-to-RES return is negligible and
+conserves mass). The label states that "approximately 80% of drug bound iron
+was delivered to transferrin ... within 24 hours"; because storage receives iron
+only from transferrin, the amount in `transferrin` + `storage` is the cumulative
+delivery.
+
+```{r mass-balance}
+mb <- typ |>
+  left_join(regimens |> select(regimen, amt), by = "regimen") |>
+  mutate(
+    total_amt = central + res + transferrin + storage,
+    delivered = (transferrin + storage) / amt
+  )
+stopifnot(all(abs(mb$total_amt - mb$amt) < 1e-3))
+
+delivered_24 <- mb |>
+  filter(abs(tpost - 24) < 1e-8) |>
+  select(Regimen = regimen, `Fraction of dose delivered to transferrin by 24 h` = delivered)
+knitr::kable(delivered_24, digits = 3)
+stopifnot(all(delivered_24[[2]] > 0.75 & delivered_24[[2]] < 0.95))
+```
+
+# PKNCA validation of drug-bound iron
+
+NCA is run on simulated drug-bound iron from the start of infusion to 24 h,
+by which time DBI has fallen to a negligible level (more than 15 half-lives).
+A time-zero record is added for every subject (DBI is zero before the dose).
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc), time <= 24) |>
+  select(id, time, Cc, regimen)
+conc0 <- conc |>
+  distinct(id, regimen) |>
+  mutate(time = 0, Cc = 0)
+conc <- bind_rows(conc0, conc) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCAconc(conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | regimen + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The label (review Attachment 2) reports the observed NCA: Cmax 19.0 mg/L for
+125 mg over 7 min; terminal half-life 0.85 h (62.5 mg over 4 min) to 1.45 h
+(125 mg over 7 min); AUC 17.5 mg*h/L (62.5 mg) to 35.5 mg*h/L (125 mg) with no
+significant variation by infusion rate; total clearance 3.02 to 5.35 L/h.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen, ~cmax, ~aucinf.obs, ~half.life,
+  "A: 62.5 mg / 30 min", NA, 17.5, NA,
+  "B: 125 mg / 60 min", NA, 35.5, NA,
+  "C: 62.5 mg / 4 min", NA, 17.5, 0.85,
+  "D: 125 mg / 7 min", 19.0, 35.5, 1.45
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs published NCA of drug-bound iron. * differs from reference by >20%.")
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "cl.obs") |>
+  group_by(regimen) |>
+  summarise(median_cl = median(PPORRES, na.rm = TRUE), .groups = "drop")
+stopifnot(all(nca_tab$median_cl > 3.02 & nca_tab$median_cl < 5.35))
+
+cmax_d <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "cmax", regimen == "D: 125 mg / 7 min")
+stopifnot(abs(median(cmax_d$PPORRES, na.rm = TRUE) / 19.0 - 1) < 0.15)
+```
+
+Cmax for Regimen D and the AUCs agree with the label. The model's drug-bound
+iron kinetics are linear (the only exit from `central` is CL1), so its terminal
+half-life does not depend on dose or rate; the typical value is
+log(2) x V1 / CL1 = `r signif(log(2) * 6.30 / 3.76, 3)` h, between the two
+NCA extremes the label reports for single regimens. Differences of more than
+20% in the half-life rows reflect that range in the observed per-regimen NCA,
+not a transcription error.
+
+# Assumptions and deviations
+
+* **Endogenous TBI as an additive baseline.** The review does not print the
+  model code (the NONMEM appendices are withheld). The compartments here carry
+  dose-derived iron only, and the TBI observation is `TBI0 + transferrin / VTBI`.
+  Because transferrin-bound iron leaves its compartment linearly (CLT), this is
+  identical for the observed TBI to a turnover form with an endogenous input
+  `CLT x TBI0` and `transferrin(0) = TBI0 x VTBI`. The RES Michaelis-Menten term
+  is applied to dose-derived RES iron; whether the sponsor included an
+  endogenous RES pool in the saturable term is not stated.
+* **Storage volume and CLS.** The storage volume was not estimated (Attachment 1,
+  Section 4.1). The storage-to-RES return is written as `CLS x storage` (per unit
+  amount). With CLS fixed at 1e-6 the term has no visible effect.
+* **Proportional residual error applies to DBI only.** Table 1 prints one
+  proportional term with symbol Dpro, which the report's list of abbreviations
+  defines as the proportional error for DBI; Tpro (proportional error for TBI)
+  is defined there but absent from the final table, so TBI carries additive
+  error only.
+* **IIV conversion.** The CV% values are converted with
+  omega^2 = log(1 + CV^2), assuming the report gives the exact log-normal CV;
+  the alternative convention CV = sqrt(omega^2) changes the variances by less
+  than 9%.
+* **Blood loss by sampling** was included in the sponsor's fit (iron removed in
+  each sample, calculated from hematocrit, Figure 1 and Discussion). It cannot
+  be reproduced without the per-subject sampling volumes and hematocrit and is
+  not included here; the volumes sampled (about 5-15 mL per sample) are small
+  relative to the dose-derived iron.
+* **Renal excretion** (<2% of the dose) and direct transfer of drug-bound iron
+  to transferrin were not in the final model (review Figure 1 and Discussion).
+  The review text quotes 0.1 L/h and the report 1e-6 L/h for the direct
+  transfer from a separate exploratory run; neither value is part of the final
+  model.

@@ -273,11 +273,12 @@ about 20 mg/L (Sect. 3.5).
 
 ```{r figure-2, fig.height = 4}
 # Replicates Figure 2 of Dimelow 2018 (cohort A dose only, as in the paper).
+stopifnot(all(is.finite(sim_cef$Cc)), all(is.finite(sim_avi$Cc)), all(is.finite(sim_cef$Celf)), all(is.finite(sim_avi$Celf)))
 fig2 <- dplyr::bind_rows(
   sim_cef |> filter(cohort == "A: ceftazidime 2000 mg") |> mutate(drug = "a  Ceftazidime"),
   sim_avi |> filter(cohort == "A: avibactam 500 mg")    |> mutate(drug = "b  Avibactam")
 ) |>
-  filter(!is.na(Cc), Cc > 0) |>
+  filter(Cc > 0) |>
   group_by(drug) |>
   mutate(cp_bin = cut(Cc, breaks = 10^seq(-2, 2.6, by = 0.1), labels = FALSE)) |>
   group_by(drug, cp_bin) |>
@@ -313,7 +314,7 @@ fig3 <- dplyr::bind_rows(
   sim_cef |> filter(cohort == "A: ceftazidime 2000 mg") |> mutate(drug = "a  Ceftazidime"),
   sim_avi |> filter(cohort == "A: avibactam 500 mg")    |> mutate(drug = "b  Avibactam")
 ) |>
-  filter(time >= t_last, !is.na(Celf)) |>
+  filter(time >= t_last) |>
   mutate(tad = time - t_last) |>
   group_by(drug, tad) |>
   summarise(

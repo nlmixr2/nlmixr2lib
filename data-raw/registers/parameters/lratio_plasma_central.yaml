@@ -1,0 +1,20 @@
+names:
+- lratio_plasma_central
+type: log-transformed-pk
+role: Log of the fitted, unitless ratio that converts the concentration of a central
+  compartment fitted to dried-blood-spot (capillary whole-blood) data into a venous
+  plasma concentration, `Cc_plasma <- ratio_plasma_central * Cc`, with no separate
+  plasma state. May carry IIV (`etalratio_plasma_central`). The bare counterpart inside
+  `model` is `ratio_plasma_central`.
+example_models: Mukap_2025_amoxicillin.R
+notes: 'Member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`:
+  numerator `plasma` (the `plasma` suffix of the paired `Cc_plasma` output), denominator
+  the `central` compartment, whose matrix here is whole blood. Use it when a paper
+  fits the PK model to DBS or whole blood and maps a secondary plasma sample through
+  an estimated scale factor. A model that fits plasma and derives a DBS or whole-blood
+  output would use the reverse orientation, `lratio_<blood-matrix>_central`. Distinct
+  from a mechanistic blood-to-plasma ratio derived from haematocrit and red-cell partitioning,
+  which is a physiologic constant rather than an estimated scale factor.'
+gloss: canonical log-transformed plasma:central concentration ratio, central = dried-blood-spot
+  / whole blood
+section: Log-transformed structural PK parameters
