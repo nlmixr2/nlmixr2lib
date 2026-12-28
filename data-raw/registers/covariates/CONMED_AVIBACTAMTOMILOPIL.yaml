@@ -1,0 +1,17 @@
+names:
+- CONMED_AVIBACTAMTOMILOPIL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the oral avibactam prodrug avibactam tomilopil is co-administered
+  with the modelled dose, 0 = the modelled drug is given without it. Varies by dosing
+  occasion in crossover designs. The multi-word INN is run together, as for other
+  spelled-out canonical tokens.
+reference_category: model-specific; document it per model. In `Sahasrabudhe_2026_ceftibuten_avibactam.R`
+  the reference is 1 (co-administration), and the paper's 'ceftibuten alone' effect
+  enters as `(1 - CONMED_AVIBACTAMTOMILOPIL)`.
+example_models: Sahasrabudhe_2026_ceftibuten_avibactam.R
+notes: Named-drug member of the `CONMED_<INN>` family. Not used by the paper's simulation
+  model, which dropped the effect (Table S13).
+gloss: canonical for avibactam tomilopil co-administration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

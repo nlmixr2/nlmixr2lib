@@ -245,7 +245,7 @@ With `IAUC50 = 28.4` h*ng/mL (Table 1) these exposures imply the following
 steady-state Btk occupancies, which bracket the 2023 reported values:
 
 ```{r occupancy-by-dose}
-iauc50_2025 <- exp(th("liauc50_pbtk"))
+iauc50_2025 <- exp(th("lauc50_pbtk"))
 tibble::tibble(
   `Dose (mg/day)` = c(420, 280, 140),
   `AUC(0-24) (h*ng/mL)` = aucFor(c(420, 280, 140)),

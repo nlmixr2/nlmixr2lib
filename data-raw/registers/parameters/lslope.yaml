@@ -1,0 +1,40 @@
+names:
+- lslope
+- slope
+type: paper-named-param
+role: 'Log of the steepness `k` (per unit of the driving exposure) of a four-parameter
+  LOGISTIC sigmoid in an exposure metric `x`, `response = e0 + emax / (1 + exp(-exp(lslope)
+  * (x - auc50)))`. Inside `model()` the bare name is `slope = exp(lslope)`. Units
+  are the reciprocal of the exposure''s units. Paired with `e0` (the low-exposure
+  asymptote), a signed `emax` (the increment to the high-exposure asymptote) and `lauc50`
+  / `lec50` (the midpoint), each suffixed by the output when one model carries several
+  curves: `lslope_<output>`, `e0_<output>`, `emax_<output>`, `lauc50_<output>`.'
+source_aliases:
+- alias: log_slope
+  note: '`log_slope` -- Watson 2019 supplement Stan code (`exp(log_slope)*(dose-ed50)`);
+    `k` in Watson 2019 Methods Eq. 1, "explored in log space to improve convergence".'
+  from: bullet
+example_models:
+- Watson_2019_fexinidazole.R
+- Guan_2020_oxitriptan.R
+notes: 'The logistic form is linear in `x` inside the exponential, which is NOT the
+  Hill sigmoid `x^hill / (x^hill + x50^hill)` -- use `hill` / `lhill` for that. The
+  two give different curves for the same midpoint and must not be converted by renaming.
+  The bare `lslope` family was earlier declined (see the `lsstim_<driver>_<target>`
+  entry) as a name for an indirect-response coefficient because the register also
+  uses `slope` for linear concentration-response lines (`lslope0` / `lslope_inf` in
+  `Liesenfeld_2006_dabigatran_ECT.R`) and drug-specific linear kill / effect slopes
+  (`lslope_<drug>`, e.g. `lslope_carboplatin`, `lslope_amphotericinb`); the maintainers
+  ratified it here (2026-11-25) because it is the source''s own parameter. The suffix
+  disambiguates: a drug suffix marks a linear drug-effect slope, an OUTPUT suffix
+  (`lslope_nadir_neutrophil_count`) marks this logistic steepness. Note that `e0`
+  is the asymptote as `x -> -Inf`, not the value at zero exposure, though the two
+  coincide whenever `exp(lslope) * auc50` is large (above about 5). **Linear-slope
+  reading:** the bare name also covers the single linear drug-effect slope of a model
+  with no placebo-slope partner, as the `slope_placebo, slope_drug` entry prescribes
+  (`E = e0 + slope * C`). The model equation tells the two readings apart: `slope`
+  multiplies the exposure directly in the linear form and sits inside `exp()` in the
+  logistic one. The maintainers ratified the linear reading on 2026-12-07 with the
+  Guan 2020 extraction.'
+gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
+section: Paper-named mechanistic parameters

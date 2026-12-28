@@ -1,0 +1,33 @@
+names:
+- kirrev
+type: paper-named-param
+role: Second-order rate constant of an irreversible, drug-driven loss of a target
+  pool or cell population, entering as `kirrev * Cc * <state>`, with units of 1 /
+  (concentration * time) so that `kirrev * Cc` is a first-order rate. The log-transformed
+  `lkirrev` form carries the `ini()` typical value. Covers irreversible covalent target
+  binding and drug-mediated cell depletion; the `label()` must state the units, which
+  follow the concentration units of the model.
+source_aliases:
+- alias: kirrev
+  note: '`kirrev` -- Papasouliotis 2022 Table 3, irreversible BTK binding (mL/ng/h).'
+  from: bullet
+- alias: kdeg
+  note: '`kdeg` -- Serkland 2026 Eq. 12 and Table 2, ocrelizumab-dependent CD19+ B-lymphocyte
+    elimination (L/(day*mg)); the paper''s symbol is not the first-order `kdeg`.'
+  from: bullet
+- alias: kdeg
+  note: '`kdeg` -- Le Tilly 2021 Table 2, trastuzumab-HER2 binding and degradation
+    (1/nmol/day), removing drug and latent target together; `LeTilly_2021_trastuzumab.R`,
+    renamed from `lkdeg` 2026-12-01.'
+  from: bullet
+- alias: KINT
+  note: '`KINT`, `KINT_REF` -- Ide 2020 Table 2 and Ide 2022 Table S2, second-order
+    target-mediated elimination of elotuzumab (mL/ug/day); `Ide_2020_elotuzumab.R`,
+    `Ide_2022_elotuzumab.R`, renamed from `lkint` 2026-12-01 (the first-order `kint`
+    is complex internalisation).'
+  from: bullet
+example_models:
+- Papasouliotis_2022_evobrutinib.R
+- Serkland_2026_ocrelizumab.R
+gloss: canonical second-order irreversible drug-dependent loss rate constant
+section: Paper-named mechanistic parameters

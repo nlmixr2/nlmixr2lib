@@ -87,7 +87,7 @@ naming its source location. The table below collects them.
 | `fub` | 0.855 fixed | Table 2 row `Fraction unbound in blood (f UB)`; Table S1 row 1; control stream THETA(7) `0.855 FIX` |
 | `fug` | 1 fixed | Table S1 row `Fraction of drug unbound in the gut wall (f UG)`; control stream `FUG= 1` |
 | `lclperm` | 3.79 L/min fixed | Table 2 row `CL perm`; Table S1 `CL_perm = P_app * A` with P_app 31.6e-6 cm/s, A 200 m^2; control stream THETA(9) `3.79 FIX` |
-| `lvh`, `lvpv`, `lvgw` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
+| `lv_liver`, `lv_portal_vein`, `lv_gut_wall` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
 | `lvc_gluc`, `e_wt_vc_gluc` | 26.8 L at TBW 130.9 kg; exponent 0.485 | Table 2 rows `V PCM-GLU, TBW130.9 kg` and `S`; control stream THETA(10), THETA(18) |
 | `lvc_sulf`, `lvp_sulf` | 5.66 L each, fixed | Table 2 row `V PCM-SUL, central = V PCM,peripheral`; Table S1; control stream THETA(11) `5.66 FIX`, `V8=V4` |
 | `lq_sulf` | 0.695 L/min | Table 2 row `Q(L, min^-1)`; control stream THETA(13) |

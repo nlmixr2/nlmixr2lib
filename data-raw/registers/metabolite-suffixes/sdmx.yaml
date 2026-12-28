@@ -1,0 +1,17 @@
+names:
+- sdmx
+role: Sulfadimethoxine (long-acting sulfonamide) sibling-drug suffix, used when sulfadimethoxine
+  is co-modelled with trimethoprim as the unsuffixed parent. Drives `depot_sdmx` /
+  `central_sdmx` / `peripheral1_sdmx` compartments, the `lka_sdmx` / `lfdepot_sdmx`
+  / `lcl_sdmx` / `lvc_sdmx` / `lq_sdmx` / `lvp_sdmx` PK parameters, and the `expSd_sdmx`
+  residual on the `Cc_sdmx` plasma concentration.
+source_aliases:
+- alias: SDMX
+  note: '`SDMX` -- abbreviation used throughout `Boulanger_2025_trimethoprim_sulfonamides_pig.R`.'
+  from: bullet
+example_models: Boulanger_2025_trimethoprim_sulfonamides_pig.R
+notes: Sulfadimethoxine is the longest-acting of the three sulfonamides in that paper
+  (CL 0.015 L/h/kg, terminal half-life 14.8 h) and is the one whose accumulation on
+  daily dosing drives the declining TMP:S ratio.
+gloss: canonical sulfadimethoxine sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

@@ -511,7 +511,7 @@ draw_er <- function(n) {
 om <- mod_er$omega
 pop <- data.frame(subj = seq_len(n_er), draw_er(n_er))
 pop$etabsl <- rnorm(n_er, 0, sqrt(om["etabsl", "etabsl"]))
-pop$etabsl_hcap <- rnorm(n_er, 0, sqrt(om["etabsl_hcap", "etabsl_hcap"]))
+pop$etarbase_hcap <- rnorm(n_er, 0, sqrt(om["etarbase_hcap", "etarbase_hcap"]))
 pop$etapmax <- rnorm(n_er, 0, sqrt(om["etapmax", "etapmax"]))
 
 # Individual clesacostat CL/F and F from the clesacostat model, with its own

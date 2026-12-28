@@ -147,7 +147,7 @@ Yu_2022_ofatumumab <- function() {
     lec50    <- log(0.0057);   label("Population free-drug concentration producing 50% of Emax EC50 (mg/L)")                # Yu 2022 Table 3
     lhill   <- log(2.81);     label("Hill / sigmoidicity parameter for the lysis stimulatory function (unitless)")         # Yu 2022 Table 3
     lkout    <- log(0.0124);   label("Population B cell elimination rate kout (1/day)")                                     # Yu 2022 Table 3
-    lqb      <- fixed(log(0.78));     label("Inter-B-cell-compartment flow QB (L/day)")                              # Yu 2022 Table 3 (fixed; no IIV reported)
+    lq_b_cell      <- fixed(log(0.78));     label("Inter-B-cell-compartment flow QB (L/day)")                              # Yu 2022 Table 3 (fixed; no IIV reported)
     lvb      <- log(3.7);      label("Peripheral B cell compartment volume Vb (L)")                                         # Yu 2022 Table 3
 
     # ---- Covariate effects (Yu 2022 Table 3 + covariate equations) -----------
@@ -254,7 +254,7 @@ Yu_2022_ofatumumab <- function() {
     ec50     <- exp(lec50     + etalec50)
     hill    <- exp(lhill    + etalhill)
     kout     <- exp(lkout     + etalkout)     * (WT / 70)^e_wt_kout  * exp(e_mirror_kout * STUDY_MIRROR)
-    qb       <- exp(lqb)
+    q_b_cell       <- exp(lq_b_cell)
     vb       <- exp(lvb       + etalvb)
 
     # ---- TMDD-QSS algebra (Yu 2022 Eq. 'Lc = ...') --------------------------
@@ -317,8 +317,8 @@ Yu_2022_ofatumumab <- function() {
     # where the non-integer Hill power is NaN.
     lc_pos   <- max(lc, 0)
     stim     <- emax * lc_pos^hill / (ec50^hill + lc_pos^hill)
-    d/dt(bcell)         <- kin - kout * (1 + stim) * bcell - (qb / vc) * bcell + (qb / vb) * bcell_periph
-    d/dt(bcell_periph)  <-                                    (qb / vc) * bcell - (qb / vb) * bcell_periph
+    d/dt(bcell)         <- kin - kout * (1 + stim) * bcell - (q_b_cell / vc) * bcell + (q_b_cell / vb) * bcell_periph
+    d/dt(bcell_periph)  <-                                    (q_b_cell / vc) * bcell - (q_b_cell / vb) * bcell_periph
 
     # ---- Initial conditions -----------------------------------------------
     # Drug compartments start empty; receptor at baseline R0; B cells at B0

@@ -269,7 +269,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_gsis     <- fixed(log(155))    ; label("Glucose Km for insulin secretion Km_GSIS (mg/dL)")                     # Table S3 Km_GSIS = 155 / 193.75 / 221.42857 / 310
     lvmax_gsps   <- fixed(log(0.2))    ; label("Maximum glucose-stimulated proinsulin secretion Vmax_GSPS (nmol/min)") # Table S3 Vmax_GSPS = 0.2 / 0.32 / 0.175 / 0.142857
     lkm_gsps     <- fixed(log(350))    ; label("Glucose Km for proinsulin secretion Km_GSPS (mg/dL)")                  # Table S3 Km_GSPS = 350 / 437.5 / 500 / 700
-    ln_gsps      <- fixed(log(4.5))    ; label("Hill exponent for proinsulin secretion n_GSPS (unitless)")             # Table S3 n_GSPS = 4.5 / 4 / 4.3 / 4.2
+    lhill_gsps      <- fixed(log(4.5))    ; label("Hill exponent for proinsulin secretion n_GSPS (unitless)")             # Table S3 n_GSPS = 4.5 / 4 / 4.3 / 4.2
 
     # --- Incretin (GLP-1) axis -------------------------------------------
     lvmax_incr   <- fixed(log(5))      ; label("Maximum incretin amplification of secretion Vmax_Incretin (unitless)") # Table S3 Vmax_Incretin
@@ -335,7 +335,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     km_gsis     <- exp(lkm_gsis)
     vmax_gsps   <- exp(lvmax_gsps)
     km_gsps     <- exp(lkm_gsps)
-    n_gsps      <- exp(ln_gsps)
+    hill_gsps      <- exp(lhill_gsps)
     vmax_incr   <- exp(lvmax_incr)
     km_incr     <- exp(lkm_incr)
     basal_glp   <- exp(lbasal_glp)
@@ -413,7 +413,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # ===================================================================
     incretin  <- vmax_incr * glp1 / (km_incr + glp1)                                      # Table S2 Incretin
     gsis      <- vmax_gsis * conc_glucose^4 / (km_gsis^4 + conc_glucose^4)                # Table S2 GSIS (Hill exponent hardcoded to 4 in the source)
-    gsps      <- vmax_gsps * conc_glucose^n_gsps / (km_gsps^n_gsps + conc_glucose^n_gsps) # Table S2 GSPS
+    gsps      <- vmax_gsps * conc_glucose^hill_gsps / (km_gsps^hill_gsps + conc_glucose^hill_gsps) # Table S2 GSPS
     insulin_secr    <- gsis * incretin                                                    # Table S2 InsulinSecretion
     proinsulin_secr <- gsps * incretin                                                    # Table S2 ProinsulinSecretion
     ins_per_to_pl   <- insulin_per * q_insulin / vp_insulin -

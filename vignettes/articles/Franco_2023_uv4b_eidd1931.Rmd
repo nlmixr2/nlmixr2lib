@@ -1,0 +1,560 @@
+---
+title: "UV-4B + EIDD-1931 (molnupiravir) against SARS-CoV-2 variants (Franco 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{UV-4B + EIDD-1931 (molnupiravir) against SARS-CoV-2 variants (Franco 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Franco 2023 evaluated the in-vitro antiviral activity of the host-targeting
+iminosugar UV-4B (endoplasmic reticulum alpha-glucosidase I/II inhibitor) in
+combination with EIDD-1931 (beta-D-N4-hydroxycytidine, the main circulating
+active metabolite of molnupiravir) against three SARS-CoV-2 variants (beta,
+omicron BA.2, and delta) in ACE2-transfected A549 human lung cells. For each
+variant, the authors fitted the Greco Universal Response Surface Approach
+(URSA) drug-drug interaction model to day-3 infectious viral burden
+(`log10 PFU/mL`) across a 6 x 6 factorial concentration grid in the ID module
+of ADAPT5, reporting all three complete parameter sets in Table 2. All three
+fits are packaged, one file per variant, sharing this vignette.
+
+| Model file | SARS-CoV-2 variant | Concentration grid (ug/mL) | Published r^2 | alpha (95% CI) | Interaction |
+|---|---|---|---|---|---|
+| `Franco_2023_uv4b_eidd1931_beta` | Beta | UV-4B 0-9; EIDD-1931 0-0.5 | 0.936 | 18.08 (-2.705 to 38.86) | Additive (trend toward synergy) |
+| `Franco_2023_uv4b_eidd1931_omicron` | Omicron BA.2 | UV-4B 0-9; EIDD-1931 0-0.5 | 0.941 | 25.54 (-12.13 to 63.21) | Additive (trend toward synergy) |
+| `Franco_2023_uv4b_eidd1931_delta` | Delta | UV-4B 0-27; EIDD-1931 0-1 | 0.983 | 2.576 (0.919 to 4.233) | Synergistic |
+
+* Citation: `r rxode2::rxode(readModelDb("Franco_2023_uv4b_eidd1931_delta"))$reference`
+* Article: <https://doi.org/10.3390/v15051175> (PMCID: PMC10224493, open access, CC BY 4.0)
+
+```{r stems}
+fits <- tibble::tribble(
+  ~variant,       ~stem,                                ~r2_pub, ~lod, ~blq_plot,
+  "Beta",         "Franco_2023_uv4b_eidd1931_beta",     0.936,   2.0,  1.7,
+  "Omicron BA.2", "Franco_2023_uv4b_eidd1931_omicron",  0.941,   1.0,  0.7,
+  "Delta",        "Franco_2023_uv4b_eidd1931_delta",    0.983,   1.0,  0.7
+)
+```
+
+```{r descriptions, results = "asis"}
+cat("**`Franco_2023_uv4b_eidd1931_delta`** -- ",
+    rxode2::rxode(readModelDb("Franco_2023_uv4b_eidd1931_delta"))$description,
+    "\n\n", sep = "")
+```
+
+There is no PK component and no time-course ODE in Franco 2023: static drug
+concentrations were applied to 6-well cell-culture plates and viral supernatant
+was harvested once on day 3. Exposure therefore enters as the exogenous
+covariates `CONC_UV4B_MGL` and `CONC_EIDD1931_MGL` (1 mg/L = 1 ug/mL), and
+there is no PKNCA section in this vignette.
+
+# Population
+
+The experimental system is an in-vitro human lung epithelial cell line,
+ACE2-transfected A549 (ACE2-A549) cells seeded into 6-well plates in DMEM with
+10% FBS and 1% penicillin-streptomycin at 37 C and 5% CO2 (Section 2.1-2.2).
+Cells were infected for 1 h with one of three SARS-CoV-2 isolates, washed twice
+with warm PBS, and incubated for 3 days with static concentrations of UV-4B,
+EIDD-1931, or both:
+
+* **Beta** (`hCoV-19/South Africa/KRISP-EC-K005321/2020`, BEI Resources): MOI
+  0.0075; UV-4B 0, 0.11, 0.33, 1, 3, 9 ug/mL x EIDD-1931 0, 0.03125, 0.0625,
+  0.125, 0.25, 0.5 ug/mL; Vero E6 plaque assay, LOD 100 PFU/mL
+  (2.0 log10 PFU/mL).
+* **Omicron BA.2** (lineage BA.2, strain `MDL-1217`, UTMB): MOI 0.05; same
+  6 x 6 concentration grid as beta; Vero E6-TMPRSS2-T2A-ACE2 undiluted plaque
+  assay, LOD 10 PFU/mL (1.0 log10 PFU/mL).
+* **Delta** (lineage B.1.617.2, strain `GNL-1205`, UTMB): MOI 0.01; UV-4B 0,
+  0.33, 1, 3, 9, 27 ug/mL x EIDD-1931 0, 0.0625, 0.125, 0.25, 0.5, 1 ug/mL;
+  Vero E6 undiluted plaque assay, LOD 10 PFU/mL (1.0 log10 PFU/mL).
+
+Viral supernatant was sampled on day 3 (peak control titer) in duplicate per
+regimen (36 regimens per variant). WST-1 cell proliferation assays in
+uninfected ACE2-A549 cells showed >=86% viability across all monotherapy and
+combination regimens (CC50 > 27 ug/mL for UV-4B and > 1 ug/mL for EIDD-1931;
+Table 1 and Figure 2).
+
+```{r population}
+p <- rxode2::rxode(readModelDb("Franco_2023_uv4b_eidd1931_delta"))$population
+str(p[c("species", "n_subjects", "organism", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every parameter value and its exact origin are also recorded as inline comments
+in each model file under `inst/modeldb/specificDrugs/`. The table below
+collects them in one place for audit.
+
+| Equation / parameter | Beta | Omicron BA.2 | Delta | Source location |
+|---|---|---|---|---|
+| Inhibitory Greco URSA equation | -- | -- | -- | Section 2.4 Eq. 1 (inhibitory sign `((Econ - E)/E)^(1/m)` for positive `m`; see below) |
+| `CONC_UV4B_MGL` (`D1`, mg/L = ug/mL) | 0-9 | 0-9 | 0-27 | Section 2.2, Section 2.4 Eq. 1, Figure 1 |
+| `CONC_EIDD1931_MGL` (`D2`, mg/L = ug/mL) | 0-0.5 | 0-0.5 | 0-1 | Section 2.2, Section 2.4 Eq. 1, Figure 1 |
+| `le0` (`Econ`, log10 PFU/mL) | `log(5.575)` | `log(3.131)` | `log(6.478)` | Table 2, row `Econ` |
+| `lec50_uv4b` (`EC50, D1`, ug/mL) | `log(0.714)` | `log(3.081)` | `log(3.105)` | Table 2, row `EC50, D1` |
+| `lec50_eidd1931` (`EC50, D2`, ug/mL) | `log(0.067)` | `log(2.385)` | `log(0.478)` | Table 2, row `EC50, D2` |
+| `hill_uv4b` (`m1`, unitless) | `1.358` | `0.445` | `0.947` | Table 2, row `m1` (natural scale) |
+| `hill_eidd1931` (`m2`, unitless) | `0.745` | `0.28` | `1.447` | Table 2, row `m2` (natural scale) |
+| `greco_alpha` (`alpha`, unitless) | `18.08` | `25.54` | `2.576` | Table 2, row `alpha (95% C.I.)` |
+| `addSd` (log10 PFU/mL) | `fixed(0)` | `fixed(0)` | `fixed(0)` | Not reported in Franco 2023 (Table 2 gives `r^2` and 95% CI of `alpha` only) |
+
+# The implicit Greco URSA equation and its rxode2 encoding
+
+Section 2.4 Equation 1 prints the Greco URSA model as:
+
+$$1 = \frac{D_1}{EC_{50,1}\left(\frac{E}{E_{\text{con}} - E}\right)^{1/m_1}} + \frac{D_2}{EC_{50,2}\left(\frac{E}{E_{\text{con}} - E}\right)^{1/m_2}} + \frac{\alpha D_1 D_2}{EC_{50,1} EC_{50,2}\left(\frac{E}{E_{\text{con}} - E}\right)^{\frac{1}{2m_1} + \frac{1}{2m_2}}}$$
+
+In Greco et al. (1995), this form takes **negative** Hill constants (`m < 0`)
+for an inhibitory effect where viral burden `E` falls from `Econ` toward `0` as
+drug concentration rises; Franco 2023 prints positive `m1` and `m2` in Table 2.
+With positive `m1` and `m2`, the inhibitory form is algebraically identical to
+inverting the inner ratio to `x = (Econ - E) / E`:
+
+$$1 = \frac{a_1}{x^{1/m_1}} + \frac{a_2}{x^{1/m_2}} + \frac{\alpha a_1 a_2}{x^{\frac{1}{2m_1} + \frac{1}{2m_2}}}, \qquad a_1 = \frac{D_1}{EC_{50,1}}, \quad a_2 = \frac{D_2}{EC_{50,2}}, \quad E = \frac{E_{\text{con}}}{1 + x}.$$
+
+Setting `u = log(x)` gives `E = Econ / (1 + exp(u))` and turns the implicit
+equation into `h(u) = log(g(u)) = 0` where:
+
+$$g(u) = a_1 e^{-u / m_1} + a_2 e^{-u / m_2} + \alpha a_1 a_2 e^{-u\left(\frac{1}{2m_1} + \frac{1}{2m_2}\right)}.$$
+
+For all `a1 > 0`, `a2 > 0`, `m1 > 0`, `m2 > 0`, and `alpha >= 0`, `h(u)` is
+strictly decreasing and globally convex with a unique root `u*`. Starting from
+the closed-form lower bound `u0 = max(m1 * log(a1), m2 * log(a2), log(alpha * a1 * a2) / (1/(2*m1) + 1/(2*m2)))`
+where `0 < h(u0) <= log(3)`, six unrolled Newton-Raphson iterations
+`u <- u - g(u) * log(g(u)) / g'(u)` inside `model()` converge monotonically
+and quadratically to machine precision without ODEs or loops. Exact closed-form
+branches handle `D1 = 0` and/or `D2 = 0`.
+
+## Validation gate 1: numerical accuracy and structural identities
+
+We verify that the packaged `rxode2` models satisfy the exact Greco equation
+and match an independent `stats::uniroot()` reference across a broad
+two-dimensional grid spanning `[0, 1000]^2` ug/mL, and satisfy exact boundary
+and monotherapy identities (`E(0, 0) = Econ`, `E(EC50,1, 0) = Econ/2`,
+`E(0, EC50,2) = Econ/2`, and monotone decline with either drug).
+
+```{r solver-helper}
+# Solve one packaged Franco 2023 model at paired (d1, d2) vectors.
+# Handles the single-subject case where rxSolve() omits the `id` column.
+solve_greco <- function(stem, d1, d2, alpha_override = NULL) {
+  stopifnot(length(d1) == length(d2), length(d1) >= 1L)
+  mod <- readModelDb(stem)
+  if (!is.null(alpha_override)) {
+    mod <- rxode2::rxode(mod) |> rxode2::ini(greco_alpha = alpha_override)
+  }
+  ev <- data.frame(
+    id = seq_along(d1),
+    time = 3,
+    evid = 0L,
+    amt = NA_real_,
+    CONC_UV4B_MGL = d1,
+    CONC_EIDD1931_MGL = d2
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(d1), !anyNA(out$log10_viral_load))
+  if (is.null(out$id)) {
+    return(out$log10_viral_load)
+  }
+  idx <- match(seq_along(d1), out$id)
+  stopifnot(!anyNA(idx))
+  out$log10_viral_load[idx]
+}
+
+# Independent reference solver using stats::uniroot()
+greco_uniroot <- function(d1, d2, econ, ec50_1, ec50_2, m1, m2, alpha) {
+  vapply(seq_along(d1), function(i) {
+    if (d1[i] <= 0 && d2[i] <= 0) return(econ)
+    if (d2[i] <= 0) return(econ / (1 + (d1[i] / ec50_1)^m1))
+    if (d1[i] <= 0) return(econ / (1 + (d2[i] / ec50_2)^m2))
+    a1 <- d1[i] / ec50_1
+    a2 <- d2[i] / ec50_2
+    p1 <- 1 / m1
+    p2 <- 1 / m2
+    p3 <- 0.5 * (p1 + p2)
+    f <- function(u) {
+      log(a1 * exp(-p1 * u) + a2 * exp(-p2 * u) + alpha * a1 * a2 * exp(-p3 * u))
+    }
+    u0 <- max(m1 * log(a1), m2 * log(a2), log(max(alpha, 1e-300) * a1 * a2) / p3)
+    u_star <- uniroot(f, c(u0 - 1, u0 + max(m1, m2) * log(3) + 1), tol = 1e-14)$root
+    econ / (1 + exp(u_star))
+  }, numeric(1))
+}
+```
+
+```{r numeric-gate}
+grid_wide <- expand.grid(
+  d1 = c(0, 1e-4, 0.01, 0.11, 0.33, 1, 3, 27, 1000),
+  d2 = c(0, 1e-4, 0.01, 0.03125, 0.125, 0.5, 1, 10, 1000)
+)
+
+num_checks <- lapply(seq_len(nrow(fits)), function(i) {
+  stem <- fits$stem[i]
+  ui <- rxode2::rxode(readModelDb(stem))
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  econ   <- exp(th[["le0"]])
+  ec50_1 <- exp(th[["lec50_uv4b"]])
+  ec50_2 <- exp(th[["lec50_eidd1931"]])
+  m1     <- th[["hill_uv4b"]]
+  m2     <- th[["hill_eidd1931"]]
+  alpha  <- th[["greco_alpha"]]
+
+  pred_rx  <- solve_greco(stem, grid_wide$d1, grid_wide$d2)
+  pred_ref <- greco_uniroot(grid_wide$d1, grid_wide$d2, econ, ec50_1, ec50_2, m1, m2, alpha)
+  max_err  <- max(abs(pred_rx - pred_ref))
+
+  # Evaluate the Greco equation residual directly on all positive-dose pairs
+  pos <- grid_wide$d1 > 0 & grid_wide$d2 > 0 & pred_rx > 1e-12 & pred_rx < econ
+  x   <- (econ - pred_rx[pos]) / pred_rx[pos]
+  res <- (grid_wide$d1[pos] / (ec50_1 * x^(1 / m1))) +
+         (grid_wide$d2[pos] / (ec50_2 * x^(1 / m2))) +
+         (alpha * grid_wide$d1[pos] * grid_wide$d2[pos] /
+            (ec50_1 * ec50_2 * x^(0.5 / m1 + 0.5 / m2))) - 1
+  max_res <- max(abs(res))
+
+  # Exact structural identities
+  e_zero  <- solve_greco(stem, 0, 0)
+  e_half1 <- solve_greco(stem, ec50_1, 0)
+  e_half2 <- solve_greco(stem, 0, ec50_2)
+
+  # Synergy strictly beats Loewe additivity (alpha = 0) at every positive pair
+  pos_all <- grid_wide$d1 > 0 & grid_wide$d2 > 0
+  pred_add <- solve_greco(stem, grid_wide$d1[pos_all], grid_wide$d2[pos_all], alpha_override = 0)
+  syn_ok   <- all(pred_rx[pos_all] < pred_add)
+
+  # Monotonicity along every row and column of the 9 x 9 grid
+  mat <- matrix(pred_rx, nrow = 9, ncol = 9)
+  mono_d1 <- all(apply(mat, 2, function(col) all(diff(col) <= 1e-12)))
+  mono_d2 <- all(apply(mat, 1, function(row) all(diff(row) <= 1e-12)))
+
+  tibble(
+    variant  = fits$variant[i],
+    max_err  = max_err,
+    max_res  = max_res,
+    id_zero  = abs(e_zero - econ),
+    id_half1 = abs(e_half1 - econ / 2),
+    id_half2 = abs(e_half2 - econ / 2),
+    synergy_below_additive = syn_ok,
+    monotone = mono_d1 && mono_d2
+  )
+}) |> bind_rows()
+
+num_checks |>
+  mutate(across(c(max_err, max_res, id_zero, id_half1, id_half2), \(x) signif(x, 3))) |>
+  rename(
+    "Variant"                  = variant,
+    "Max |rxSolve - uniroot|"  = max_err,
+    "Max |Greco residual|"     = max_res,
+    "|E(0,0) - Econ|"          = id_zero,
+    "|E(EC50,1, 0) - Econ/2|"  = id_half1,
+    "|E(0, EC50,2) - Econ/2|"  = id_half2,
+    "alpha > 0 < additive"     = synergy_below_additive,
+    "Monotone decreasing"      = monotone
+  ) |>
+  knitr::kable(caption = "Numerical accuracy and structural identity checks for the 6-step unrolled Newton-Raphson rxode2 encoding across an 81-point grid on [0, 1000]^2 ug/mL.")
+
+# GATE 1: solver matches uniroot and satisfies Greco equation to < 1e-10,
+# obeys exact monotherapy identities, is monotone decreasing, and shows
+# stronger suppression than Loewe additivity (alpha = 0) at every positive pair.
+stopifnot(all(num_checks$max_err  < 1e-10))
+stopifnot(all(num_checks$max_res  < 1e-10))
+stopifnot(all(num_checks$id_zero  < 1e-12))
+stopifnot(all(num_checks$id_half1 < 1e-12))
+stopifnot(all(num_checks$id_half2 < 1e-12))
+stopifnot(all(num_checks$synergy_below_additive))
+stopifnot(all(num_checks$monotone))
+```
+
+# Replicating Figure 1 (combination antiviral activity)
+
+Figure 1 of Franco 2023 plots observed day-3 viral burden (`log10 PFU/mL`,
+mean of two independent samples) across the 6 x 6 factorial concentration grid
+for each variant. Below we transcribe the approximate Figure 1A-C points (read
+from the published panels and anchored to the exact values quoted in Section
+3.2 prose) and compare them against predictions from the three packaged models.
+
+```{r figure1-data}
+# Approximate observed day-3 mean viral burden (log10 PFU/mL) read from
+# Franco 2023 Figure 1A-C and anchored to the values quoted in Section 3.2.
+# Points below LOD (2.0 for beta; 1.0 for omicron and delta) are plotted in
+# Figure 1 at ~0.3 log10 below LOD (half the linear LOD: 1.7 and 0.7).
+make_fig1_df <- function(variant, d1_levels, d2_levels, mat_byrow) {
+  expand.grid(d1 = d1_levels, d2 = d2_levels) |>
+    as_tibble() |>
+    mutate(variant = variant, obs = as.numeric(t(mat_byrow)))
+}
+
+d1_bo <- c(0, 0.11, 0.33, 1, 3, 9)
+d2_bo <- c(0, 0.03125, 0.0625, 0.125, 0.25, 0.5)
+d1_d  <- c(0, 0.33, 1, 3, 9, 27)
+d2_d  <- c(0, 0.0625, 0.125, 0.25, 0.5, 1)
+
+fig1_obs <- bind_rows(
+  make_fig1_df("Beta", d1_bo, d2_bo, matrix(c(
+    5.4, 5.5, 5.0, 4.7, 3.3, 2.1,
+    5.3, 5.4, 5.0, 4.1, 2.7, 1.7,
+    5.3, 5.2, 4.7, 3.9, 2.6, 1.7,
+    5.1, 4.9, 4.5, 3.5, 1.7, 1.7,
+    4.4, 4.4, 3.7, 2.4, 1.7, 1.7,
+    3.2, 3.4, 2.5, 1.7, 1.7, 1.7
+  ), nrow = 6, byrow = TRUE)),
+  make_fig1_df("Omicron BA.2", d1_bo, d2_bo, matrix(c(
+    3.5, 3.1, 2.8, 1.8, 0.7, 0.7,
+    2.8, 2.4, 2.2, 1.3, 0.7, 0.7,
+    2.8, 2.4, 2.2, 1.0, 0.7, 0.7,
+    2.4, 1.9, 1.7, 0.9, 0.7, 0.7,
+    2.1, 1.7, 1.4, 0.7, 0.7, 0.7,
+    1.3, 1.2, 0.7, 0.7, 0.7, 0.7
+  ), nrow = 6, byrow = TRUE)),
+  make_fig1_df("Delta", d1_d, d2_d, matrix(c(
+    6.3, 5.9, 4.7, 3.2, 2.1, 0.8,
+    6.1, 5.6, 4.4, 2.5, 0.7, 0.7,
+    5.6, 4.7, 3.8, 1.8, 0.7, 0.7,
+    4.7, 4.0, 2.9, 1.6, 0.7, 0.7,
+    3.3, 2.3, 1.7, 0.7, 0.7, 0.7,
+    1.6, 1.3, 0.9, 0.7, 0.7, 0.7
+  ), nrow = 6, byrow = TRUE))
+) |>
+  left_join(fits, by = "variant") |>
+  group_by(variant, stem) |>
+  mutate(pred = solve_greco(first(stem), d1, d2)) |>
+  ungroup() |>
+  mutate(
+    variant = factor(variant, levels = c("Beta", "Omicron BA.2", "Delta")),
+    d1_lab  = factor(as.character(d1), levels = c("0", "0.11", "0.33", "1", "3", "9", "27")),
+    d2_lab  = factor(paste0(d2, " ug/mL"),
+                     levels = paste0(c(0, 0.03125, 0.0625, 0.125, 0.25, 0.5, 1), " ug/mL"))
+  )
+```
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Franco 2023 (day-3 SARS-CoV-2 viral burden across the 6 x 6 UV-4B x EIDD-1931 concentration grids). Solid lines: predictions from the packaged Greco URSA models using verbatim Table 2 parameters; points: approximate observations read from Figure 1A-C; horizontal dashed lines: plaque assay LOD (2.0 log10 PFU/mL for beta, 1.0 log10 PFU/mL for omicron BA.2 and delta)."}
+ggplot(fig1_obs, aes(x = d1_lab, group = d2_lab, colour = d2_lab)) +
+  geom_hline(aes(yintercept = lod), linetype = "dashed", colour = "grey50") +
+  geom_line(aes(y = pred), linewidth = 0.8) +
+  geom_point(aes(y = obs), size = 1.8, alpha = 0.85) +
+  facet_wrap(~ variant, scales = "free_x", ncol = 3) +
+  labs(
+    x = "UV-4B (ug/mL)",
+    y = "Viral burden (log10 PFU/mL)",
+    colour = "[EIDD-1931]",
+    title = "Figure 1 -- Packaged Greco URSA predictions vs Figure 1A-C observations",
+    caption = "Lines: packaged Table 2 models; points: approximate Figure 1A-C data; dashed line: assay LOD."
+  ) +
+  coord_cartesian(ylim = c(0, 7)) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Validation gate 2: goodness of fit against Figure 1A-C
+
+```{r gof-gate}
+gof <- fig1_obs |>
+  group_by(variant, r2_pub) |>
+  summarise(
+    rmse = sqrt(mean((obs - pred)^2)),
+    r2_recomputed = 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2),
+    cor2 = cor(obs, pred)^2,
+    max_abs_above_lod = max(abs(obs[obs >= lod] - pred[obs >= lod])),
+    .groups = "drop"
+  )
+
+gof |>
+  mutate(across(c(rmse, r2_recomputed, cor2, max_abs_above_lod), \(x) round(x, 3))) |>
+  rename(
+    "Variant"                         = variant,
+    "Published r^2 (Table 2)"         = r2_pub,
+    "Recomputed R^2 (vs Fig 1)"       = r2_recomputed,
+    "Squared cor r^2 (vs Fig 1)"      = cor2,
+    "RMSE (log10 PFU/mL)"             = rmse,
+    "Max |obs - pred| above LOD"      = max_abs_above_lod
+  ) |>
+  knitr::kable(caption = "Goodness of fit of the verbatim Table 2 packaged models against approximate Figure 1A-C observations. Delta reproduces Figure 1C tightly; Beta and Omicron BA.2 exhibit large and moderate discrepancies documented in Errata.")
+
+# GATE 2a: Delta reproduces Figure 1C tightly (measured R^2 = 0.979,
+# cor^2 = 0.982 vs published r^2 = 0.983; max residual above LOD = 0.39).
+delta_gof <- gof |> filter(variant == "Delta")
+stopifnot(nrow(delta_gof) == 1L)
+stopifnot(delta_gof$r2_recomputed > 0.95)
+stopifnot(delta_gof$cor2 > 0.96)
+stopifnot(delta_gof$max_abs_above_lod < 0.50)
+
+# GATE 2b: Check the exact Delta combination call-out in Section 3.2 prose:
+# "0.25 ug/mL EIDD-1931 + 1 ug/mL UV-4B inhibited viral replication by
+# approximately 3.5 log10 PFU/mL relative to the no treatment control, while
+# monotherapy at these concentrations suppressed titers by 1.7 and 1.6 log10
+# PFU/mL, respectively."
+delta_prose <- tibble(
+  regimen = c("Control", "UV-4B 1 ug/mL", "EIDD-1931 0.25 ug/mL", "Combination (1 + 0.25)"),
+  d1 = c(0, 1, 0, 1),
+  d2 = c(0, 0, 0.25, 0.25),
+  pub_drop = c(0, 1.6, 1.7, 3.5)
+) |>
+  mutate(
+    pred_vl = solve_greco("Franco_2023_uv4b_eidd1931_delta", d1, d2),
+    pred_drop = pred_vl[1] - pred_vl
+  )
+
+delta_prose |>
+  mutate(across(c(pred_vl, pred_drop), \(x) round(x, 2))) |>
+  rename(
+    "Delta regimen"                 = regimen,
+    "UV-4B (ug/mL)"                 = d1,
+    "EIDD-1931 (ug/mL)"             = d2,
+    "Predicted viral load (log10)"  = pred_vl,
+    "Predicted drop vs control"     = pred_drop,
+    "Published drop (Section 3.2)"  = pub_drop
+  ) |>
+  knitr::kable(caption = "Delta variant: packaged Greco URSA predictions vs the monotherapy and combination reductions quoted in Section 3.2 prose.")
+
+stopifnot(max(abs(delta_prose$pred_drop - delta_prose$pub_drop)) < 0.30)
+```
+
+For the **Delta** variant, the packaged model reproduces Figure 1C to the
+precision of visual reading (`R^2 = 0.979`, `cor^2 = 0.982` against the
+published `r^2 = 0.983`) and matches the Section 3.2 monotherapy and
+combination reductions (`1.65`, `1.82`, and `3.71 log10 PFU/mL` against the
+reported `1.6`, `1.7`, and `3.5 log10 PFU/mL`). For **Beta** and
+**Omicron BA.2**, the verbatim Table 2 parameters do not reproduce Figure 1A
+and 1B; these discrepancies are documented in detail under Errata below.
+
+## Visualizing the two-dimensional Delta response surface
+
+```{r figure-surface, fig.cap = "Predicted day-3 SARS-CoV-2 delta viral burden surface across continuous UV-4B and EIDD-1931 concentrations (left) and the synergistic gain over Loewe additivity (right, E_additive - E_synergistic > 0)."}
+surf_grid <- expand.grid(
+  d1 = seq(0, 27, length.out = 60),
+  d2 = seq(0, 1, length.out = 60)
+) |>
+  as_tibble() |>
+  mutate(
+    pred_syn = solve_greco("Franco_2023_uv4b_eidd1931_delta", d1, d2),
+    pred_add = solve_greco("Franco_2023_uv4b_eidd1931_delta", d1, d2, alpha_override = 0),
+    synergy_gain = pred_add - pred_syn
+  )
+
+surf_long <- surf_grid |>
+  select(d1, d2, "Predicted viral load (log10 PFU/mL)" = pred_syn,
+         "Synergy gain vs alpha = 0 (log10 PFU/mL)" = synergy_gain) |>
+  pivot_longer(-c(d1, d2), names_to = "panel", values_to = "value")
+
+ggplot(surf_long, aes(d1, d2, fill = value)) +
+  geom_raster() +
+  facet_wrap(~ panel, ncol = 2) +
+  scale_fill_viridis_c(option = "C") +
+  labs(x = "UV-4B (ug/mL)", y = "EIDD-1931 (ug/mL)", fill = "log10 PFU/mL",
+       title = "Delta variant Greco URSA response surface and synergy gain") +
+  theme_bw()
+```
+
+# Monotherapy EC50 summary (Table 1, not packaged)
+
+In addition to the combination Greco URSA fits of Table 2, Section 2.3 and
+Table 1 of Franco 2023 report monotherapy `EC50` values obtained by fitting an
+inhibitory sigmoid Emax model in GraphPad Prism 7.02 to the 3-day area under
+the viral-burden time curve (`AUC_VB`) against static drug concentration
+(UV-4B 0-142.36 ug/mL; EIDD-1931 0-5 ug/mL). Because only `EC50` and `CC50`
+are printed (no baseline `E0`, no `Emax`, no Hill slope, and no monotherapy
+`AUC_VB` curve figure), these six monotherapy fits cannot be reconstructed and
+are not packaged as model files. Table 1 is transcribed below for provenance.
+
+```{r table1}
+tab1 <- tibble::tribble(
+  ~variant,       ~uv4b_ec50,             ~eidd_ec50,             ~uv4b_cc50, ~eidd_cc50,
+  "Beta",         "0.876 [0.718-1.084]",  "0.217 [0.142-0.323]",  ">27",      ">1",
+  "Delta",        "1.600 [0.927-2.790]",  "0.506 [0.483-0.531]",  ">27",      ">1",
+  "Omicron BA.2", "0.507 [0.490-0.522]",  "0.080 [0.290-0.383]*", ">27",      ">1"
+)
+tab1 |>
+  rename(
+    "SARS-CoV-2 variant"         = variant,
+    "UV-4B EC50 [95% CI] (ug/mL)" = uv4b_ec50,
+    "EIDD-1931 EC50 [95% CI] (ug/mL)" = eidd_ec50,
+    "UV-4B CC50 (ug/mL)"         = uv4b_cc50,
+    "EIDD-1931 CC50 (ug/mL)"     = eidd_cc50
+  ) |>
+  knitr::kable(caption = "Franco 2023 Table 1 transcribed verbatim (*point estimate lies outside the printed 95% CI; see Errata).")
+```
+
+# Assumptions and deviations
+
+* **No PK layer and no PKNCA section.** Franco 2023 applied static
+  concentrations of UV-4B and EIDD-1931 in vitro and sampled viral supernatant
+  once on day 3. No pharmacokinetic model was fitted or published, so drug
+  concentrations enter via the exogenous covariates `CONC_UV4B_MGL` and
+  `CONC_EIDD1931_MGL` (mg/L = ug/mL), and PKNCA validation does not apply.
+* **Deterministic typical-value models.** Franco 2023 Table 2 reports point
+  estimates, `r^2`, and the 95% CI of `alpha` only, with no between-experiment
+  random effects and no residual standard deviation. None of the three files
+  carries `eta` terms, and `addSd` is held at `0` (`fixed(0)`).
+* **Algebraic Newton-Raphson encoding of the implicit Greco equation.** Because
+  `rxode2` does not have a built-in implicit root-finder, each model solves
+  `h(u) = log(g(u)) = 0` inside `model()` via six unrolled Newton-Raphson
+  iterations from a guaranteed lower bound `u0`, with exact closed-form
+  branches whenever either drug concentration is zero. Gate 1 confirms that
+  this reaches `< 1e-10` agreement with `stats::uniroot()` across
+  `[0, 1000]^2` ug/mL for all three published parameter sets (`greco_alpha > 0`).
+  If a downstream user perturbs `greco_alpha` to strongly negative values
+  (antagonism), `g(u)` can become non-positive near `u0` and a custom root
+  solver should be used instead.
+* **All three Table 2 variants packaged verbatim.** Following the paper's
+  structure, beta, omicron BA.2, and delta are packaged as three separate files
+  with verbatim Table 2 parameters (no tuning or silent rescaling), despite the
+  Beta and Omicron Table 2-vs-Figure 1 discrepancies documented below.
+* **Table 1 monotherapy models omitted.** Only `EC50` is reported for the six
+  GraphPad Prism `AUC_VB` monotherapy fits; baseline `E0`, `Emax`, and Hill
+  slopes are unreported anywhere in the article, and no supplementary material
+  exists.
+
+## Errata
+
+* **Equation 1 sign convention.** Section 2.4 Equation 1 prints
+  `(E / (Econ - E))^(1/m)` (Greco 1995 Eq. 14, which uses `m < 0` for
+  inhibition) while Table 2 prints positive `m1` and `m2` values. Using
+  positive `m` literally in `(E / (Econ - E))^(1/m)` would predict viral burden
+  *increasing* from `0` to `Econ` with rising drug concentration. Using the
+  inhibitory form `((Econ - E) / E)^(1/m)` with the positive Table 2 `m` values
+  (equivalently negating `m` in Eq. 1) reproduces Delta Figure 1C with
+  `R^2 = 0.979` (`cor^2 = 0.982` vs published `r^2 = 0.983`).
+* **Beta variant: severe discrepancy between Table 2 and Figure 1A.**
+  Evaluating the inhibitory Greco equation with the verbatim Beta Table 2
+  parameters (`Econ = 5.575`, `EC50,D1 = 0.714 ug/mL`, `EC50,D2 = 0.067 ug/mL`,
+  `m1 = 1.358`, `m2 = 0.745`, `alpha = 18.08`) gives `R^2 = -2.82`
+  (`cor^2 = 0.515` vs published `r^2 = 0.936`) against Figure 1A and Section
+  3.2 prose: for example, at 3 ug/mL UV-4B monotherapy the model predicts
+  `0.69 log10 PFU/mL` where Section 3.2 reports a 2.1 log10 drop from 5.4 to
+  `3.3 log10 PFU/mL`; at 0.5 ug/mL EIDD-1931 monotherapy it predicts `1.02`
+  against `3.2 log10 PFU/mL`; and at 0.33 ug/mL UV-4B + 0.5 ug/mL EIDD-1931 it
+  predicts `0.10` against `2.5 log10 PFU/mL`. As a diagnostic observation only,
+  interpreting the printed Beta `EC50` values as `log10(ug/mL)`
+  (`10^0.714 = 5.18 ug/mL`, `10^0.067 = 1.17 ug/mL`) raises agreement against
+  Figure 1A to `R^2 = 0.89` (`0.97` when floored at the plotted BLQ value 1.7);
+  however, Table 2 labels the units `ug/mL` identically to Delta, so
+  `Franco_2023_uv4b_eidd1931_beta.R` retains the printed Table 2 values
+  verbatim without adjustment.
+* **Omicron BA.2 variant: moderate discrepancy between Table 2 and Figure 1B.**
+  Evaluating the verbatim Omicron BA.2 Table 2 parameters (`Econ = 3.131`,
+  `EC50,D1 = 3.081 ug/mL`, `EC50,D2 = 2.385 ug/mL`, `m1 = 0.445`, `m2 = 0.28`,
+  `alpha = 25.54`) gives `R^2 = 0.665` (`cor^2 = 0.859` vs published
+  `r^2 = 0.941`) against Figure 1B, under-predicting the untreated control
+  (`3.13` vs `3.5 log10 PFU/mL`) and over-predicting viral load at higher
+  concentrations (for example `1.57` vs `0.7 log10 PFU/mL` at 3 ug/mL UV-4B
+  monotherapy, and `1.90` vs `1.3 log10 PFU/mL` at 0.5 ug/mL EIDD-1931
+  monotherapy). Sixteen of the 36 regimens in Figure 1B fell below the
+  `1.0 log10 PFU/mL` assay LOD, and the tabulated `EC50,D2 = 2.385 ug/mL` is
+  4.8-fold above the highest EIDD-1931 concentration tested (`0.5 ug/mL`). The
+  packaged file retains the verbatim Table 2 estimates.
+* **Table 1 Omicron BA.2 EIDD-1931 confidence interval.** Table 1 prints
+  `0.080 [0.290-0.383] ug/mL`, in which the point estimate lies outside its own
+  95% confidence interval.
+* **Published corrections.** A Europe PMC check (2026-12-09) found no published
+  erratum or corrigendum to Franco 2023.

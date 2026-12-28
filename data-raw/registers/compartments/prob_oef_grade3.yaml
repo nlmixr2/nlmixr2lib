@@ -1,0 +1,12 @@
+names:
+- prob_oef_grade3
+role: Probability (0..1) that a patient has an ophthalmic exam finding of grade >=
+  3 on the Keratopathy and Visual Acuity (KVA) scale, the belantamab mafodotin protocol
+  scale that grades each eye on both a corneal examination finding and the change
+  in best-corrected visual acuity and takes the worse of the two, in a static landmark
+  exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_oef_grade3.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. See `prob_oef_grade2`.
+gloss: canonical grade >= 3 ophthalmic-exam-finding (KVA scale) probability output
+section: Paper-specific PD-endpoint output states

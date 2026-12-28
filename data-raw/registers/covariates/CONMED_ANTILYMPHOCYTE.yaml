@@ -1,0 +1,25 @@
+names:
+- CONMED_ANTILYMPHOCYTE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received an antilymphocyte agent (a class-level composite
+  covering anti-thymocyte globulin, antilymphocyte globulin, alemtuzumab and equivalent
+  lymphocyte-depleting antibodies) at any point recorded by the source analysis, 0
+  = no antilymphocyte agent recorded. Class-level composite in the spirit of `CONMED_IMMUNOMOD`
+  and `CONMED_STEROID`, used when the source reports exposure to the class rather
+  than to a named agent.
+reference_category: 0 (no antilymphocyte agent use).
+example_models: Sun_2025_maribavir_thrombocytopenia.R
+notes: '**Overlaps with, but is not the same column as, the `HCT_TCD_*` set.** `HCT_TCD_ALEMTUZUMAB`
+  / `HCT_TCD_ATG` record the graft T-cell-depletion PROTOCOL for the current transplant
+  -- a property of how the transplant was prepared -- whereas `CONMED_ANTILYMPHOCYTE`
+  records antilymphocyte drug exposure as a concomitant-medication fact. Sun 2025
+  reports both, with different denominators (108 of 238 subjects, 45.4%, for antilymphocyte
+  use, against 83 of 238 across the in-vivo `HCT_TCD_*` levels), and fits them in
+  different endpoint models -- so they must not be aliased even though they are strongly
+  correlated. The composite cannot be decomposed to named agents from the source,
+  which reports only the class; a paper naming the agent should use `CONMED_<INN>`
+  (e.g. `CONMED_ALEMTUZUMAB`) instead. Scope: specific.'
+gloss: canonical for antilymphocyte agent use indicator
+section: Concomitant / prior medication

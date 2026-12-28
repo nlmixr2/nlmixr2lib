@@ -1,0 +1,27 @@
+names:
+- BLOOD_GROUP_O
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject has ABO blood group O (either O-positive or O-negative Rh
+  subtype); 0 = subject has ABO blood group A, B, or AB (non-O). Time-fixed per subject.
+  Enters factor VIII (FVIII) and von Willebrand factor (VWF) population PK models
+  as a surrogate for baseline VWF plasma concentration: blood group O individuals
+  have ~25% lower circulating VWF than non-O individuals due to accelerated VWF clearance
+  by the ASGR / CLEC4M receptor system (VWF''s ABH glycan antigens are recognized
+  differently by clearance receptors depending on the ABO glycosyltransferase phenotype).
+  Because VWF binds and stabilizes circulating FVIII, lower VWF in blood group O individuals
+  translates to faster FVIII clearance.'
+reference_category: '0 (non-O ABO blood group: A, B, or AB).'
+example_models: Hazendonk_2016_factor_viii.R
+notes: 'General scope because ABO blood group is a universally recorded clinical variable
+  that recurs in FVIII / VWF / VWF-related-protein PK models (Hazendonk 2016 Discussion
+  cites the well-established 25% lower baseline VWF in blood group O as the mechanism;
+  also documented in Gill 1987, Miller 1985). The canonical is orthogonal to `VWF`
+  (the actual plasma VWF concentration): when both are available, papers typically
+  retain VWF and drop BLOOD_GROUP_O because VWF captures the effect more directly
+  (e.g., Nestorov 2014 uses VWF directly; Hazendonk 2016 uses BLOOD_GROUP_O because
+  VWF measurements were only available for ~50% of the cohort). Founding example:
+  Hazendonk 2016.'
+gloss: canonical for ABO blood group O indicator
+section: Demographics

@@ -1,0 +1,39 @@
+names:
+- FORM_CRYSTALLOID_SALINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = 0.9% isotonic saline (NaCl) infused, 0 = buffered Ringer's crystalloid
+  solution (Ringer's acetate or Ringer's lactate, which share identical volume kinetics).
+  Subject-level (infusion-fixed) binary indicator, one value per infusion. The two
+  Ringer's variants are pooled, a previous analysis having shown the acetate/lactate
+  choice to have negligible influence on fluid kinetics. Captures the known difference
+  in fluid handling between saline and balanced crystalloid (saline reduces the urinary
+  output) within a volume-kinetic model.
+reference_category: 0 (Ringer's acetate or Ringer's lactate).
+source_aliases:
+- alias: NacL11
+  note: '`NacL11` -- Hahn 2024 Supplementary Material Section 7 (`dKedNacL11 = -1.2740473`
+    on `k10`).'
+  from: bullet
+- alias: Rac_0_Rlack_1_NaCl_2
+  note: '`Rac_0_Rlack_1_NaCl_2` -- used in `Hahn_2025_ringers.R`; although the column
+    name suggests a three-level coding (0 = Ringer''s acetate, 1 = Ringer''s lactate,
+    2 = saline), in the delivered Hahn 2025 dataset the 15 saline experiments carry
+    value 1 and both Ringer''s variants carry 0, and the Supplementary File 1 program
+    code tests `(Rac_0_Rlack_1_NaCl_2 == 1)` for the saline effect. Derive the indicator
+    as `FORM_CRYSTALLOID_SALINE = (Rac_0_Rlack_1_NaCl_2 == 1)` for this dataset.'
+  from: bullet
+example_models:
+- Hahn_2024_crystalloid_1000_2000mL.R
+- Hahn_2025_ringers.R
+notes: Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family,
+  with the infused crystalloid solution as the "drug" of a volume-kinetic model and
+  the saline-vs-Ringer's choice as its formulation. Distinct from `CONMED_IV_FLUIDS`
+  (a binary prophylactic-hydration co-medication indicator that carries no fluid identity)
+  and from the volume canonicals `DOSE_CRYSTALLOID_ML`, `PFA` and `FLUID_IN_24H` (which
+  carry amounts, not fluid type). Specific scope until a second volume-kinetic model
+  ratifies the name.
+gloss: canonical for the 0.9% isotonic saline versus Ringer's crystalloid solution
+  indicator
+section: Formulation / assay / study

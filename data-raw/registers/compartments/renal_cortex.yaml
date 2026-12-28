@@ -1,0 +1,9 @@
+names:
+- renal_cortex
+role: Renal-cortex accumulation compartment used by aminoglycoside nephrotoxicity
+  models. Tracks drug amount sequestered in the renal cortex via saturable uptake
+  from central plus first-order tubular reabsorption back out (Rougier 2003 / Croes
+  2011 mechanism).
+example_models: LlanosPaez_2017_gentamicin.R
+gloss: canonical renal-cortex accumulation compartment
+section: Semi-physiological organ states
