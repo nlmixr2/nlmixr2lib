@@ -3,17 +3,17 @@
 # development version
 
 - Models whose source fitted log-transformed data with additive residual error
-  now use `lnorm(expSd)` instead of `prop(propSd)`. NONMEM's
-  `Y = LOG(F) + EPS(1)` is log-normal in linear space, not proportional: it
-  cannot simulate negative concentrations and its spread is wider when the SD is
-  large. An exponential error without an additive term (`Y = F * EXP(EPS(1))`)
-  is encoded the same way. About 300 models change, including the ones that motivated the review
-  (such as `BuilBruna_2015_lanreotide`, `Chan_2023_nirmatrelvir` and
+  now use `lnorm(expSd)` instead of `prop(propSd)`. NONMEM's `Y = LOG(F) +
+  EPS(1)` is log-normal in linear space, not proportional: it cannot simulate
+  negative concentrations and its spread is wider when the SD is large. An
+  exponential error without an additive term (`Y = F * EXP(EPS(1))`) is encoded
+  the same way. About 300 models change, including the ones that motivated the
+  review (such as `BuilBruna_2015_lanreotide`, `Chan_2023_nirmatrelvir` and
   `Nguyen_2019_cabozantinib`). The estimates themselves are unchanged, but the
   residual parameters are renamed from `propSd*` to `expSd*`, so code that names
   them needs updating. Where the log-scale error combined a proportional and an
-  additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed at
-  -1. `checkModelConventions()` now reports a residual SD that is labelled as
+  additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed
+  at -1. `checkModelConventions()` now reports a residual SD that is labelled as
   being on the log scale but used in `prop()`.
 
 - The naming registers are now package data. `compartmentRegister`,
