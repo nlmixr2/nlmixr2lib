@@ -16,6 +16,8 @@
 # After the parallel pass, call pkgdown::build_site_github_pages(lazy = TRUE,
 # clean = FALSE) so pkgdown handles the non-article sections (reference, news,
 # search, ...) and skips already-rendered articles via its mtime lazy check.
+# The model search index is then written into the site and the size of every
+# file checked against what GitHub will accept.
 #
 # The PKGDOWN_WORKERS env var is the single managed knob. Blank => use
 # parallel::detectCores(); a positive integer overrides (e.g. to cap memory).
@@ -331,11 +333,29 @@ if (sharded) {
 
 log_line("Building non-article sections (reference, news, sitemap, ...)")
 t1 <- Sys.time()
+# pkgdown's search index (search.json) is one file, which the navbar search box
+# downloads whole and GitHub refuses over 100 MB. pkgdown indexes every section
+# of every page, and the model articles alone are more than that, so they are
+# left out here; .writeModelSearchIndex() then adds one short record per
+# article, and writes the index the model search page reads
+# (docs/model-search/).
 pkgdown::build_site_github_pages(
   new_process = FALSE,
   install     = FALSE,
   clean       = FALSE,
-  lazy        = TRUE
+  lazy        = TRUE,
+  override    = list(search = list(exclude = nlmixr2lib:::.modelSearchExcludedPaths(".")))
 )
+nlmixr2lib:::.writeModelSearchIndex(pkg$dst_path, ".", url = pkg$meta$url)
+# What the covariate-columns page leaves out of each entry, one file per entry,
+# fetched when a reader opens it (docs/register/covariates/).
+nlmixr2lib:::.writeRegisterDetails(pkg$dst_path)
+site_mb <- nlmixr2lib:::.assertSiteFileSizes(pkg$dst_path)
+log_line("Site size: ", round(site_mb), " MB")
+# The pages a reader waits longest for. An article far above the rest is
+# usually one chunk printing a warning per simulated subject.
+pages <- nlmixr2lib:::.siteFileSizes(pkg$dst_path)
+pages <- utils::head(pages[grepl("[.]html$", pages$file), ], 20L)
+log_line("Largest pages:\n", paste0(sprintf("  %6.2f MB  %s", pages$mb, pages$file), collapse = "\n"))
 log_line("Wrap-up build finished in ", format(Sys.time() - t1))
 log_line("Total pkgdown build time: ", format(Sys.time() - t0))

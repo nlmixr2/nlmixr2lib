@@ -1,0 +1,107 @@
+---
+title: "Search models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Search models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Type any combination of drug, author, year or keyword. Every word must match
+(case-insensitive), and each word is looked for in the drug names, model names,
+first author, year, full citation, description and studied population. Narrow a
+word to one field with a prefix:
+
+| Example                | Finds                                                   |
+|------------------------|---------------------------------------------------------|
+| `abacavir`             | every abacavir model                                    |
+| `zhao 2012`            | papers by Zhao from 2012                                |
+| `author:Stein`         | papers with Stein anywhere in the author list           |
+| `drug:adalimumab`      | only the drug and model names are searched              |
+| `year:2020-2024 mab`   | 2020-2024 papers mentioning "mab"                       |
+| `pediatric vancomycin` | vancomycin models whose description mentions pediatrics |
+
+A model can also be found by what it contains. These prefixes search the
+library's naming registers, so a term matches a concept's name, its meaning or
+a spelling a source paper used for it:
+
+| Example                       | Finds                                                      |
+|-------------------------------|------------------------------------------------------------|
+| `cov:WT`                      | models with body weight as a covariate                     |
+| `cov:"renal function"`        | models with any covariate described as renal function      |
+| `cov:albumin vancomycin`      | vancomycin models with an albumin covariate                |
+| `param:vmax`                  | models with a `vmax` parameter (saturable elimination)     |
+| `cmt:transit1`                | models with a transit absorption compartment               |
+| `level:child`                 | models with a parameter estimated separately in children   |
+| `metab:m1`                    | models that carry the metabolite M1                        |
+| `specimen:CSF`                | models with a cerebrospinal-fluid compartment              |
+| `species:rat`                 | models fitted to rat data                                  |
+
+A name typed exactly (`cov:WT`) means that one concept; anything else matches
+every concept whose name or description has words starting with what you typed
+(`cov:weight` covers body weight, birth weight and lean body weight). As you
+type a plain word, the page offers the concepts it could mean; choosing one
+turns the word into a prefixed term.
+
+The search is shareable: the page address updates to `?q=<your search>` as you
+type. The full table is also on the [List of models](list-of-models.html) page,
+and the covariates are described on the
+[Covariate columns](covariate-columns.html) page.
+
+```{r search-ui, echo = FALSE, results = "asis"}
+# Emitted as a pandoc RAW block so pandoc does not reparse the HTML or CSS as
+# markdown (see list-of-models.Rmd for how that goes wrong on `$` and `_`).
+#
+# The page holds no data. Its script, pkgdown/assets/model-search.js, is copied
+# to the site root by pkgdown and reads the index that
+# nlmixr2lib:::.writeModelSearchIndex() writes into the built site. The script
+# element is created at run time, so that no renderer looks for, copies or
+# embeds a file that exists only in the built site.
+ui <- r"--(
+<style>
+#model-search-controls { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 1em 0 0.5em; }
+#model-search-q { flex: 1 1 20em; }
+#model-search-controls select, #model-search-controls input[type=number] { width: auto; }
+#model-search-suggest { margin: 0 0 0.5em; }
+#model-search-suggest .ms-n { color: #6c757d; font-size: 0.85em; }
+#model-search-results td { vertical-align: top; }
+#model-search-results td.ms-desc { font-size: 0.9em; }
+#model-search-results .ms-models, #model-search-results .ms-facets { font-size: 0.8em; color: #6c757d; }
+</style>
+<div id="model-search-controls">
+  <input id="model-search-q" class="form-control" type="search"
+         placeholder="Search by drug, author, year or keyword, e.g. abacavir zhao 2012 or cov:WT"
+         aria-label="Search models" autocomplete="off">
+  <select id="model-search-cat" class="form-select" aria-label="Model group">
+    <option value="">All groups</option>
+    <option value="specificDrugs" selected>Specific drugs</option>
+    <option value="ddmore">DDMoRe</option>
+    <option value="other">General</option>
+  </select>
+  <input id="model-search-from" class="form-control" type="number" min="1900" max="2100"
+         placeholder="Year from" aria-label="Year from">
+  <input id="model-search-to" class="form-control" type="number" min="1900" max="2100"
+         placeholder="Year to" aria-label="Year to">
+</div>
+<p id="model-search-suggest" aria-label="Concepts matching your search" hidden></p>
+<p id="model-search-count" aria-live="polite"></p>
+<table id="model-search-results" class="table table-sm table-striped">
+  <thead><tr><th>Drug(s)</th><th>Author</th><th>Year</th><th>Description</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p><button id="model-search-more" class="btn btn-outline-secondary btn-sm" type="button" hidden>Show all results</button></p>
+<noscript><p>The model search needs JavaScript. The <a href="list-of-models.html">List of models</a> page works without it.</p></noscript>
+<script>
+(function () {
+  var s = document.createElement("script");
+  s.src = "../model-search.js";
+  document.body.appendChild(s);
+})();
+</script>
+)--"
+knitr::raw_block(ui, "html")
+```

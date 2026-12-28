@@ -193,15 +193,19 @@ utils::globalVariables(c(
 # compiled object rather than `cat`-ing inst/references/covariate-columns.md
 # is what lets the markdown stop shipping: the page no longer depends on an
 # 7.66 MB file being installed beside the package.
-.registerAsMarkdown <- function(reg, labels) {
-  stems <- unique(vapply(
-    reg$order,
-    function(nm) as.character(reg$entries[[nm]][["names"]])[[1]],
-    character(1)
-  ))
+#
+# `detail = FALSE` leaves out what is long and rarely read -- the notes, where
+# each source alias came from, and the example models -- and lists the alias
+# spellings on one line. Those three are most of a register's text, and the
+# website serves them per entry instead (.writeRegisterDetails()). `idPrefix`
+# gives each entry's heading the id `<idPrefix><first name>`, which is how the
+# page's script, and a link from elsewhere, finds an entry.
+.registerAsMarkdown <- function(reg, labels, detail = TRUE, idPrefix = NULL) {
+  checkmate::assertFlag(detail)
+  checkmate::assertString(idPrefix, null.ok = TRUE)
   out <- character()
   section <- NA_character_
-  for (stem in stems) {
+  for (stem in .registerStems(reg)) {
     e <- reg$entries[[stem]]
     sec <- e[["section"]] %||% NA_character_
     if (!identical(sec, section) && !is.na(sec)) {
@@ -210,7 +214,12 @@ utils::globalVariables(c(
     }
     heading <- paste(as.character(e[["names"]]), collapse = ", ")
     if (!is.null(e[["gloss"]])) {
-      heading <- sprintf("%s (**%s**)", heading, e[["gloss"]])
+      # A star in the gloss (the allele `CYP2C19*2`) would end the emphasis
+      # early, and pandoc then reads the id below as text.
+      heading <- sprintf("%s (**%s**)", heading, gsub("*", "\\*", e[["gloss"]], fixed = TRUE))
+    }
+    if (!is.null(idPrefix)) {
+      heading <- sprintf("%s {#%s%s}", heading, idPrefix, stem)
     }
     out <- c(out, paste0("### ", heading))
     if (!is.null(e[["type"]])) {
@@ -240,13 +249,16 @@ utils::globalVariables(c(
       out <- c(out, sprintf("- **%s:** %s", labels[[fld]], v))
     }
     al <- e[["source_aliases"]]
-    if (length(al)) {
+    if (length(al) && detail) {
       out <- c(out, "- **Source aliases:**")
       for (a in al) {
         out <- c(out, paste0("  - ", a[["note"]]))
       }
+    } else if (length(al)) {
+      spellings <- unique(.entryAliases(e))
+      out <- c(out, paste0("- **Source aliases:** ", paste(sprintf("`%s`", spellings), collapse = ", ")))
     }
-    if (length(e[["example_models"]])) {
+    if (length(e[["example_models"]]) && detail) {
       out <- c(
         out,
         paste0(
@@ -255,10 +267,79 @@ utils::globalVariables(c(
         )
       )
     }
-    if (!is.null(e[["notes"]])) {
+    if (!is.null(e[["notes"]]) && detail) {
       out <- c(out, paste0("- **Notes:** ", e[["notes"]]))
     }
     out <- c(out, "")
   }
   out
+}
+
+# The first name of each entry of a register, in listing order: one per YAML
+# file, since buildYamlDb() requires a file to be named for its first name.
+.registerStems <- function(reg) {
+  unique(vapply(
+    reg$order,
+    function(nm) as.character(reg$entries[[nm]][["names"]])[[1]],
+    character(1)
+  ))
+}
+
+# What .registerAsMarkdown(detail = FALSE) leaves out of an entry, in the shape
+# the website's register page reads (pkgdown/assets/register-details.js).
+# `articles` maps a model name to its article, for the example models that
+# have one.
+.registerDetail <- function(entry, articles = character()) {
+  out <- list(names = I(as.character(entry[["names"]])))
+  if (!is.null(entry[["notes"]])) {
+    out$notes <- entry[["notes"]]
+  }
+  notes <- vapply(entry[["source_aliases"]] %||% list(), function(a) a[["note"]] %||% a[["alias"]], character(1))
+  if (length(notes) > 0L) {
+    out$aliases <- I(notes)
+  }
+  models <- .entryExampleModels(entry)
+  if (length(models) > 0L) {
+    out$models <- lapply(models, function(m) {
+      article <- articles[m]
+      if (is.na(article)) list(n = m) else list(n = m, v = unname(article))
+    })
+  }
+  out
+}
+
+# Write one JSON file per entry of a register into a built site, under
+# register/<name>/, holding the entry's notes, source aliases and example
+# models. The register page fetches an entry's file when a reader asks for it.
+.writeRegisterDetails <- function(
+  siteDir,
+  reg = .registerData("covariateRegister"),
+  name = "covariates",
+  modeldb = .packageData("modeldb")
+) {
+  checkmate::assertDirectoryExists(siteDir)
+  checkmate::assertString(name, pattern = "^[a-z-]+$")
+  stems <- .registerStems(reg)
+  if (length(stems) == 0L) {
+    stop("the register has no entries to write", call. = FALSE)
+  }
+  # A file per entry needs names that stay distinct on a file system that
+  # ignores case.
+  clash <- stems[duplicated(tolower(stems)) | duplicated(tolower(stems), fromLast = TRUE)]
+  if (length(clash) > 0L) {
+    stop("register entries differ only by case: ", paste(clash, collapse = ", "), call. = FALSE)
+  }
+  hasArticle <- !is.na(modeldb$vignette)
+  articles <- stats::setNames(modeldb$vignette[hasArticle], modeldb$name[hasArticle])
+  outDir <- file.path(siteDir, "register", name)
+  dir.create(outDir, recursive = TRUE, showWarnings = FALSE)
+  unlink(list.files(outDir, pattern = "[.]json$", full.names = TRUE))
+  for (stem in stems) {
+    .searchJsonWrite(
+      .searchJson(.registerDetail(reg$entries[[stem]], articles)),
+      file.path(outDir, paste0(stem, ".json"))
+    )
+  }
+  message("Register details: ", length(stems), " entries written to ", outDir)
+  invisible(file.path(outDir, paste0(stems, ".json")))
 }

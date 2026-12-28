@@ -1102,18 +1102,25 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # "DDMoRe:" so the parameterless entries are clearly attributable
 # wherever the label appears (vignette title, list-of-models name
 # column, navbar dropdown).
+# The author and year of a file named `Author_Year_drug.R` (the year may carry
+# a letter, `2025b`), or NULL for any other name: a generic template, or a
+# DDMoRe model filed as `NA_NA_drug.R`.
+.modelFileAuthorYear <- function(filename) {
+  parts <- strsplit(tools::file_path_sans_ext(basename(filename)), "_", fixed = TRUE)[[1]]
+  if (length(parts) >= 3 && grepl("^[0-9]{4}[a-z]?$", parts[2]) && parts[1] != "NA") {
+    return(c(author = parts[1], year = parts[2]))
+  }
+  NULL
+}
+
 .parseModelLabel <- function(filename) {
   base <- tools::file_path_sans_ext(basename(filename))
   parts <- strsplit(base, "_", fixed = TRUE)[[1]]
-  if (
-    length(parts) >= 3 &&
-      grepl("^[0-9]{4}[a-z]?$", parts[2]) &&
-      parts[1] != "NA" &&
-      parts[2] != "NA"
-  ) {
+  authorYear <- .modelFileAuthorYear(filename)
+  if (!is.null(authorYear)) {
     drug <- paste(parts[-(1:2)], collapse = " ")
     drug <- paste0(toupper(substr(drug, 1, 1)), substr(drug, 2, nchar(drug)))
-    return(sprintf("%s (%s %s)", drug, parts[1], parts[2]))
+    return(sprintf("%s (%s %s)", drug, authorYear[["author"]], authorYear[["year"]]))
   }
   if (length(parts) >= 3 && parts[1] == "NA" && parts[2] == "NA") {
     return(sprintf("DDMoRe: %s", paste(parts[-(1:2)], collapse = " ")))
@@ -1143,8 +1150,12 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # regions are managed:
 #
 #   * `# AUTOGEN:specific_drugs:BEGIN` / `:END` -- the menu items under
-#     `navbar.components.specific_drugs.menu`. One entry per specificDrugs/
-#     model with a vignette.
+#     `navbar.components.specific_drugs.menu`: a link to the model search page
+#     and one to the list of models. pkgdown writes the navbar into every page
+#     of the site, so an entry per model would put the whole registry into
+#     each page; the search page reaches the same articles. Without
+#     `vignettes/articles/model-search.Rmd` there is no search page to link,
+#     and the menu lists one entry per specificDrugs/ model with a vignette.
 #   * `# AUTOGEN:ddmore:BEGIN` / `:END` -- the menu items under
 #     `navbar.components.ddmore.menu`. One entry per ddmore/ model with a
 #     vignette.
@@ -1229,7 +1240,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
       "- title: internal",
       paste(
         "  desc: Drug-specific validation vignettes. They are reached from the",
-        "Specific drug models and DDMoRe models navbar dropdowns; this group",
+        "model search page and the DDMoRe models navbar dropdown; this group",
         "hides them from the main Articles index."
       ),
       "  contents:",
@@ -1238,8 +1249,19 @@ addFileToModelDb <- function(dir, file, modeldb) {
     )
   }
 
+  # With a model search page, the specific-drugs menu is that page and the
+  # list of models; see the header comment for why it no longer lists models.
+  specLines <- buildMenuLines(spec)
+  if (file.exists(file.path(vignDir, "articles", "model-search.Rmd"))) {
+    specLines <- c(
+      '- text: "Search models"',
+      "  href: articles/model-search.html",
+      if ("list-of-models" %in% topNames) c('- text: "List of all models"', "  href: articles/list-of-models.html")
+    )
+  }
+
   ymlLines <- readLines(ymlPath, encoding = "UTF-8", warn = FALSE)
-  result <- .replaceAutogen(ymlLines, "specific_drugs", buildMenuLines(spec))
+  result <- .replaceAutogen(ymlLines, "specific_drugs", specLines)
   result <- .replaceAutogen(result, "ddmore", buildMenuLines(ddmo))
   result <- .replaceAutogen(result, "articles", articlesLines)
 
