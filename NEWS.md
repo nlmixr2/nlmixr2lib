@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Karatza 2022 bevacizumab progression-free and overall survival models (parametric Weibull / uniform TTE and LASSO Cox; [doi:10.1002/psp4.12848](https://doi.org/10.1002/psp4.12848)) -- adults with metastatic colorectal cancer on bevacizumab-based chemotherapy.
+- Add Valenzuela 2022 ponesimod exposure-response count models for relapses and combined unique active MRI lesions (`Valenzuela_2022_ponesimod_arr`, `Valenzuela_2022_ponesimod_cual`; [doi:10.1002/psp4.12778](https://doi.org/10.1002/psp4.12778)) -- adults with relapsing multiple sclerosis on ponesimod or teriflunomide (OPTIMUM).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
