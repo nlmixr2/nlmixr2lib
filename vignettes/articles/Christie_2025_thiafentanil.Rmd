@@ -1,0 +1,407 @@
+---
+title: "Thiafentanil in goats (Christie 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thiafentanil in goats (Christie 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Models and source
+
+Christie et al. (2025) characterised the pharmacokinetics of thiafentanil, an
+opioid used for the chemical immobilisation of wildlife, after single
+intravenous (IV) and intramuscular (IM) doses of 90 ug/kg in goats
+(*Capra hircus*). Both one- and two-compartment candidate models were fitted
+simultaneously to the pooled IV and IM data with a Bayesian (Stan) approach;
+the two-compartment model was preferred by the widely applicable information
+criterion (WAIC) but the one-compartment model is retained "for completeness".
+Both are packaged here, pointing to this single article:
+
+* Two-compartment (preferred): `Christie_2025_thiafentanil_2cmt`
+* One-compartment: `Christie_2025_thiafentanil_1cmt`
+
+```{r model-meta}
+mod2 <- rxode2::rxode2(readModelDb("Christie_2025_thiafentanil_2cmt"))
+mod1 <- rxode2::rxode2(readModelDb("Christie_2025_thiafentanil_1cmt"))
+```
+
+* Citation: `r mod2$reference`
+* Article: <https://doi.org/10.1111/jvp.13507>
+
+Both models share the same structure for the two administration routes: an IV
+dose enters `central` directly, while an IM dose enters a first-order
+absorption `depot` and carries a logistic-normal bioavailability `F`. The model
+is parameterised **per kilogram of body weight** (clearances in mL/min/kg,
+volumes in mL/kg), so a dose expressed in ng/kg (90 ug/kg = 90000 ng/kg)
+produces a concentration in ng/mL; time is in minutes.
+
+# Population
+
+The data come from 10 healthy adult goats (2 female, 8 male) housed at a
+wildlife research facility in South Africa (Christie 2025, Methods). Each
+animal received thiafentanil 90 ug/kg both IV (bolus) and IM (left vastus
+lateralis) in a crossover design with a 14-day washout. The median body weight
+was 22.0 kg (range 18.3-26.1) at the IV event and 22.8 kg (range 20.0-27.0) at
+the IM event. The final data set contained 198 complete observations and 51
+left-censored observations (LOQ 7.00 ng/mL) from 10 IM subject-occasions (8
+full-scale males plus 2 pilot females) and 8 IV subject-occasions. Plasma
+samples were drawn to 120 min post-dose and assayed by LC-MS/MS.
+
+The same information is available programmatically via
+`readModelDb("Christie_2025_thiafentanil_2cmt")()$population`.
+
+# Source trace
+
+Every parameter in the two model files carries an inline source-location
+comment. The tables below collect them in one place. All values are the
+posterior median (50% column) of Table 1.
+
+**Two-compartment model (Table 1, two-compartment column):**
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl_P) | 29.0 mL/min/kg | Table 1, 2-cmt, Cl_P row, 50% |
+| `lq` (Cl_Q) | 44.6 mL/min/kg | Table 1, 2-cmt, Cl_Q row, 50% |
+| `lvc` (V_C) | 89.9 mL/kg | Table 1, 2-cmt, V_C row, 50% |
+| `lvp` (V_P) | 588 mL/kg | Table 1, 2-cmt, V_P row, 50% |
+| `lka` (ka) | 0.058 1/min | Table 1, 2-cmt, ka row, 50% |
+| `logitfdepot` (F) | 0.677 (logit 0.740) | Table 1, 2-cmt, F row, 50% |
+| `etalcl` BSV SD | 0.139 | Table 1, 2-cmt, Cl_P between-subject 50% |
+| `etalq` BSV SD | 0.166 | Table 1, 2-cmt, Cl_Q between-subject 50% |
+| `etalvc` BSV SD | 0.777 | Table 1, 2-cmt, V_C between-subject 50% |
+| `etalvp` BSV SD | 0.170 | Table 1, 2-cmt, V_P between-subject 50% |
+| `etalka` BSV SD | 0.158 | Table 1, 2-cmt, ka between-subject 50% |
+| `etalogitfdepot` BSV SD | 0.638 | Table 1, 2-cmt, F between-subject 50% |
+| `propSd` (b) | 0.258 | Table 1, 2-cmt, residual b row, 50% |
+
+**One-compartment model (Table 1, one-compartment column):**
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl_P) | 39.3 mL/min/kg | Table 1, 1-cmt, Cl_P row, 50% |
+| `lvc` (V) | 1458 mL/kg | Table 1, 1-cmt, V row, 50% |
+| `lka` (ka) | 0.484 1/min | Table 1, 1-cmt, ka row, 50% |
+| `logitfdepot` (F) | 0.936 (logit 2.683) | Table 1, 1-cmt, F row, 50% |
+| `etalcl` BSV SD | 0.239 | Table 1, 1-cmt, Cl_P between-subject 50% |
+| `etalvc` BSV SD | 0.298 | Table 1, 1-cmt, V between-subject 50% |
+| `etalka` BSV SD | 0.977 | Table 1, 1-cmt, ka between-subject 50% |
+| `etalogitfdepot` BSV SD | 1.64 | Table 1, 1-cmt, F between-subject 50% |
+| `propSd` (b) | 0.284 | Table 1, 1-cmt, residual b row, 50% |
+
+Christie 2025 reports between-subject variation as the standard deviation on
+the linear-predictor scale (log scale for the lognormal parameters, logit scale
+for bioavailability). The model files store these as variances
+(`eta ~ SD^2`). The published Stan code (supplement, `thiafentanil_model_2cmp.stan`
+and `thiafentanil_model_1cmp.stan`) confirms the first-order absorption + IV/IM
+structure, the lognormal priors for all parameters other than F, the
+logistic-normal (`inv_logit`) treatment of F, and the diagonal (independent)
+between-subject random effects reproduced here.
+
+# Virtual cohort
+
+There are no covariates in either model, so a virtual cohort is simply a set of
+draws from the between-subject random effects. 100 subjects per route (IV and
+IM) are simulated for each model. Each subject receives a single 90 ug/kg dose
+(90000 ng/kg into the per-kilogram reference subject).
+
+```{r cohort}
+rxode2::rxSetSeed(20250319)
+set.seed(20250319)
+
+n_per_arm <- 100L
+dose_ngkg <- 90000
+
+study_times <- c(0, 3, 5, 7, 10, 15, 20, 30, 40, 45, 50, 60, 75, 90, 120)
+
+make_events <- function(route_cmt, arm, id_offset) {
+  dose <- tibble(
+    id = id_offset + seq_len(n_per_arm),
+    time = 0, amt = dose_ngkg, evid = 1L, cmt = route_cmt, arm = arm
+  )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n_per_arm),
+    time = study_times
+  ) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, arm = arm)
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_events("central", "IV", 0L),
+  make_events("depot", "IM", n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events$id)))
+```
+
+# Simulation
+
+```{r simulate}
+simulate_model <- function(mod) {
+  rxode2::rxSolve(mod, events = events, keep = "arm") |>
+    as.data.frame()
+}
+
+sim2 <- simulate_model(mod2)
+sim1 <- simulate_model(mod1)
+
+# Typical-value (zero random effect) profiles for the structural checks.
+mod2_typ <- rxode2::zeroRe(mod2)
+mod1_typ <- rxode2::zeroRe(mod1)
+```
+
+# Replicate Figure 2 (predicted concentration-time profiles)
+
+Christie 2025 Figure 2 plots the observed concentrations and the posterior-mean
+predicted thiafentanil concentration-time relationship for the IV and IM routes
+under each model, on a log10 concentration scale. The panels below reproduce the
+predicted relationship: the solid line is the simulated population median and
+the shaded band the simulated 5th-95th percentile envelope across the virtual
+cohort, by route, for each model.
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Christie 2025: predicted thiafentanil plasma concentration over time for the IV and IM routes under the one- and two-compartment models. Solid line is the simulated population median; shaded band is the simulated 5th-95th percentile. Concentration is on a log10 scale; the dashed line marks the LOQ of 7 ng/mL."}
+band <- function(sim, model_label) {
+  sim |>
+    filter(!is.na(Cc), time > 0) |>
+    group_by(arm, time) |>
+    summarise(
+      Q05 = quantile(Cc, 0.05),
+      Q50 = quantile(Cc, 0.50),
+      Q95 = quantile(Cc, 0.95),
+      .groups = "drop"
+    ) |>
+    mutate(model = model_label)
+}
+
+fig2 <- bind_rows(
+  band(sim2, "Two-compartment"),
+  band(sim1, "One-compartment")
+)
+
+ggplot(fig2, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 7, linetype = "dashed", colour = "tomato") +
+  facet_grid(model ~ arm) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 2000)) +
+  labs(
+    x = "Time (minutes)",
+    y = "Thiafentanil concentration (ng/mL)",
+    caption = "Replicates Figure 2 of Christie 2025. Dashed line: LOQ 7 ng/mL."
+  )
+```
+
+# Structural validation (closed-form gates)
+
+Two identities validate the structural implementation against the published
+parameters, using the deterministic typical-value (zero-random-effect) solve so
+the comparison is pure numerical error (a tight bound is appropriate).
+
+**IV total exposure equals dose / clearance.** For an IV bolus the area under
+the curve to infinity equals `dose / CL` exactly for a linear model. A dense
+typical-value solve reproduces `dose / CL` for both models.
+
+```{r gate-auc}
+dense_t <- seq(0, 3000, by = 0.25)
+
+typ_auc <- function(mod_typ, cmt) {
+  ev <- rxode2::et(amt = dose_ngkg, cmt = cmt) |> rxode2::et(dense_t)
+  s <- rxode2::rxSolve(mod_typ, ev) |> as.data.frame()
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+
+auc_iv_2 <- typ_auc(mod2_typ, "central")
+auc_iv_1 <- typ_auc(mod1_typ, "central")
+
+# CL in mL/min/kg; dose/CL in ng*min/mL.
+cl2 <- 29.0
+cl1 <- 39.3
+
+stopifnot(
+  abs(auc_iv_2 / (dose_ngkg / cl2) - 1) < 0.02,
+  abs(auc_iv_1 / (dose_ngkg / cl1) - 1) < 0.02
+)
+
+tibble(
+  model = c("Two-compartment", "One-compartment"),
+  `Simulated IV AUC0-inf (ng*min/mL)` = round(c(auc_iv_2, auc_iv_1), 1),
+  `dose / CL (ng*min/mL)` = round(c(dose_ngkg / cl2, dose_ngkg / cl1), 1)
+) |>
+  knitr::kable(caption = "IV AUC0-inf reproduces dose / CL for both models.")
+```
+
+**IM/IV exposure ratio equals bioavailability.** For a linear model the ratio
+of IM to IV total exposure equals `F` exactly, independent of the absorption
+rate. The typical-value solves recover the published `F` (0.677 for the
+two-compartment model, 0.936 for the one-compartment model).
+
+```{r gate-f}
+auc_im_2 <- typ_auc(mod2_typ, "depot")
+auc_im_1 <- typ_auc(mod1_typ, "depot")
+
+f2 <- 0.677
+f1 <- 0.936
+
+f_ratio_2 <- auc_im_2 / auc_iv_2
+f_ratio_1 <- auc_im_1 / auc_iv_1
+
+stopifnot(
+  abs(f_ratio_2 - f2) / f2 < 0.02,
+  abs(f_ratio_1 - f1) / f1 < 0.02
+)
+
+tibble(
+  model = c("Two-compartment", "One-compartment"),
+  `Simulated AUC(IM) / AUC(IV)` = round(c(f_ratio_2, f_ratio_1), 3),
+  `Published F` = c(f2, f1)
+) |>
+  knitr::kable(caption = "IM/IV exposure ratio reproduces the published bioavailability F.")
+```
+
+# PKNCA validation
+
+PKNCA computes exposure metrics from the simulated concentration-time profiles,
+grouped by administration route (`arm`), over the study sampling window with a
+terminal extrapolation to infinity. The IM `arm` yields apparent clearance
+(CL/F).
+
+```{r pknca}
+run_nca <- function(sim) {
+  conc_df <- sim |>
+    filter(!is.na(Cc)) |>
+    group_by(id, time, arm) |>
+    summarise(Cc = max(Cc), .groups = "drop") |>
+    arrange(id, time)
+
+  dose_df <- events |>
+    filter(evid == 1L) |>
+    mutate(arm = factor(arm)) |>
+    select(id, time, amt, arm)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id,
+    concu = "ng/mL", timeu = "min")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, doseu = "ng")
+
+  intervals <- data.frame(
+    start = 0, end = Inf,
+    auclast = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE, mrt.obs = TRUE
+  )
+  suppressWarnings(
+    PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  )
+}
+
+nca2 <- run_nca(sim2)
+knitr::kable(
+  summary(nca2),
+  caption = "Simulated thiafentanil NCA by route, two-compartment model."
+)
+```
+
+## Comparison against the published NCA
+
+Christie 2025 reports a noncompartmental analysis in Table 2 (per subject) and
+Table 3 (route summaries). The reference medians below are computed directly
+from the Table 2 per-subject values, attributed to each route.
+
+Note (errata): Table 3's **IV and IM row labels are transposed** relative to
+Table 2. Recomputing the medians from the Table 2 per-subject rows gives, for
+the true IV subjects, AUClast 1565.5, AUCinf 1767, t1/2 22.8 min, MRT 35.0 min,
+CL 49.7 mL/min/kg; and for the true IM subjects, AUClast 1452.5, AUCinf 1896,
+t1/2 19.3 min, MRT 39.9 min, CL/F 47.8 mL/min/kg. Table 3 assigns these two sets
+to the opposite routes. The comparison below uses the Table 2-derived,
+correctly-attributed medians.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm, ~auclast, ~aucinf.obs, ~half.life, ~mrt.obs, ~cl.obs,
+  "IV", 1565.5, 1767, 22.8, 35.0, 49.7,
+  "IM", 1452.5, 1896, 19.3, 39.9, 47.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca2,
+  reference = published,
+  by = "arm",
+  params = c("auclast", "aucinf.obs", "half.life", "mrt.obs", "cl.obs"),
+  units = c(
+    auclast = "ng*min/mL", aucinf.obs = "ng*min/mL",
+    half.life = "min", mrt.obs = "min", cl.obs = "mL/min/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Two-compartment simulated NCA vs Table 2-derived published NCA. * marks rows differing by >20%."
+)
+```
+
+The clearance and total-exposure rows are expected to be starred: the
+compartmental model's total AUC (dose / CL = 90000 / 29.0 = 3103 ng*min/mL for
+IV) is larger than the observed-data NCA exposure (1767) because the model
+resolves a fast distribution phase and a slow terminal phase that the
+120-minute observed-data NCA window cannot, so model-based clearance
+(29 mL/min/kg) is lower than NCA clearance (~50 mL/min/kg). Christie 2025
+discusses exactly this: the preference for the two-compartment model is "driven
+by a very fast distribution phase, represented by only a handful of
+observations", and the model-based and NCA-based clearances differ for the same
+reason. These rows are a documented structural feature, not a sign to tune the
+model.
+
+# Assumptions and deviations
+
+- **Two candidate models, both packaged.** Christie 2025 fitted one- and
+  two-compartment models simultaneously to the pooled IV and IM data and
+  preferred the two-compartment model by WAIC, retaining the one-compartment
+  model "for completeness". Both are packaged
+  (`Christie_2025_thiafentanil_2cmt`, `Christie_2025_thiafentanil_1cmt`), per
+  the library policy of reproducing the authors' structure. Use the
+  two-compartment model unless there is a specific reason to prefer the simpler
+  fit.
+- **Per-kilogram parameterisation.** The authors fitted clearances in
+  mL/min/kg and volumes in mL/kg, with doses in ng/kg (supplement
+  `thiafentanil_modelling_final.R`). The packaged models keep this per-kilogram
+  basis: simulate a single 1-unit reference subject with the dose in ng/kg
+  (90 ug/kg = 90000 ng/kg) and read the concentration directly in ng/mL. No
+  body-weight covariate is needed because the parameters are already
+  weight-normalised.
+- **Logistic-normal bioavailability.** F was modelled on the logit scale with a
+  logistic-normal population distribution (`inv_logit` in the Stan code), so the
+  model files use `logitfdepot` with `f(depot) <- expit(...)` and the
+  between-subject variation is on the logit scale. This keeps F bounded in
+  (0, 1) under the large between-subject variation the paper reports (logit-scale
+  SD 0.638 for the two-compartment model, 1.64 for the one-compartment model).
+- **Between-subject variation stored as variances.** Table 1 reports the
+  posterior-median between-subject standard deviation on the linear-predictor
+  scale; the model files square these to variances for the `eta ~ var`
+  convention. All random effects are independent (diagonal), matching the
+  non-centered, uncorrelated parameterisation in the Stan code.
+- **Point estimates are posterior medians.** The structural and
+  between-subject values are the 50% posterior quantiles (Table 1). The 5% and
+  95% columns (90% credible intervals) are not encoded; the credible interval
+  for the two-compartment central volume in particular is wide (37.1-339 mL/kg).
+- **Left-censoring not reproduced.** The original fit treated observations below
+  the 7.00 ng/mL LOQ as left-censored. The packaged simulation does not censor;
+  the LOQ is shown only as a reference line in the Figure 2 replication.
+- **Residual error.** The paper reports a single proportional residual standard
+  deviation `b` per model (0.258 two-compartment, 0.284 one-compartment), which
+  is encoded as `propSd`.
+- **Table 3 route labels transposed.** As noted above, Table 3's IV and IM
+  summary rows are swapped relative to the Table 2 per-subject data; the
+  comparison uses the Table 2-derived medians. This affects only the descriptive
+  NCA comparison, not the packaged model, whose values come from Table 1.

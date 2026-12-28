@@ -38,6 +38,12 @@ Liu_2026_sunitinib_multistate <- function() {
     "s_disc_other",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk15",
+    "lk46",
+    "lscale12",
+    "lshape12"
+  )
 
   units <- list(
     time = "week",

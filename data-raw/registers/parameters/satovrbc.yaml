@@ -1,0 +1,16 @@
+names:
+- satovrbc
+type: paper-named-param
+role: Effective plasma / red-cell exchange surface area per unit red-cell volume (inverse
+  length). Multiplied by the haematocrit and the compartment volume it gives the exchange
+  surface area for `permrbc`.
+source_aliases:
+- alias: A_to_V_bc
+  note: '`A_to_V_bc`, `Surface/Volume ratio (blood cells)`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Platform implementations fold a fixed accessibility factor into this constant
+  (Open Systems Pharmacology multiplies the geometric surface-to-volume ratio by 0.6);
+  record whether the registered value is the geometric ratio or the effective one.
+gloss: canonical red-cell exchange area per unit red-cell volume
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

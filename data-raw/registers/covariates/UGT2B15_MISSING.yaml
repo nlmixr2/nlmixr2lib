@@ -1,0 +1,24 @@
+names:
+- UGT2B15_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose UGT2B15 genotype was not measured
+  / not available. 1 = UGT2B15 genotype missing; 0 = UGT2B15 genotype known (in which
+  case `UGT2B15_STAR2_HET` and `UGT2B15_STAR2_HOM` together identify the diplotype,
+  and both being 0 means *1/*1). When `UGT2B15_MISSING == 1` both star-allele indicators
+  must be 0 so the diplotype-indicator products correctly evaluate to zero for the
+  missing-genotype subject.
+reference_category: 0 (UGT2B15 genotype known)
+example_models: Stringer_2014_sipoglitazar.R
+notes: Follows the `CYP2C9_MISSING` (Lane 2011 warfarin) missing-genotype-stratum
+  precedent, and behind it `ADA_MISSING` and `HEPIMP_MOD_OR_MISSING`. Use this canonical
+  only when the source paper explicitly handles the ungenotyped subgroup as its own
+  stratum -- if the paper instead imputes missing genotype as wild-type, set the star-allele
+  indicators to the wild-type pattern and do not carry a missing indicator. Note that
+  Stringer 2014 states it used "an average clearance value for the population" for
+  this stratum but does not print the number, so a consuming model must derive it
+  (Stringer 2014 derives 3.21 L/h as the genotype-frequency-weighted mean of the Table
+  1 clearances) and record the derivation in its vignette.
+gloss: canonical for UGT2B15 genotype-missing indicator
+section: Pharmacogenomic SNPs

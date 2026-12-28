@@ -1,0 +1,10 @@
+names:
+- m3034
+role: M30/M34, the second primary metabolite of elinzanetant and the largest metabolic
+  route (fraction of parent clearance fixed at 0.6), itself converted onward to M18/21.
+  M30 and M34 are interconverting stereoisomers that cannot be separated analytically,
+  so every measurement refers to the mixture of both; the suffix drops the slash to
+  stay a valid name token.
+example_models: Willmann_2024_elinzanetant.R
+gloss: canonical elinzanetant M30/34 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

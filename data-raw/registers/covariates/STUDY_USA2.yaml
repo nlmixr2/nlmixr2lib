@@ -1,0 +1,21 @@
+names:
+- STUDY_USA2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the 6 USA2 horses (Wilson 2022 dataset) given
+  a single intravenous dose of potassium benzylpenicillin together with gentamicin
+  6.6 mg/kg; 0 = any other cohort pooled in the same meta-analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (the other cohorts; in the founding model the French cohort,
+  `Nationcode = 0`).
+source_aliases:
+- alias: Nationcode
+  note: '`Nationcode` (''source of dataset'', level 4) -- Lallemand 2023 Supplementary
+    Data 2 Phoenix model; `STUDY_USA2 = as.integer(Nationcode == 4)`.'
+  from: bullet
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Intravenous data
+  only. Mutually exclusive with the other four Lallemand 2023 `STUDY_*` indicators.
+gloss: canonical for the USA2 benzylpenicillin horse cohort indicator
+section: Formulation / assay / study

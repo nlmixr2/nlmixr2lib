@@ -1,0 +1,23 @@
+names:
+- MUSCLE_MASS_TRUNK
+type: continuous
+scope: specific
+units: kg
+description: Skeletal-muscle mass of the trunk segment measured by segmental bioimpedance
+  analysis. Time-fixed at baseline unless the source paper states otherwise. A regional
+  muscle measure; whole-body muscle mass would take the reserved name `MUSCLE_MASS`.
+source_aliases:
+- alias: MBDMSLAMT
+  note: '`MBDMSLAMT` -- Wassef 2026 Table S1 / Table S2 column name (Tanita MC-780
+    trunk-segment muscle mass).'
+  from: bullet
+example_models: Wassef_2026_cefazolin.R
+notes: 'Reference: the founding example enters it uncentred as `exp(beta * MUSCLE_MASS_TRUNK)`.
+  Cohort mean observed: 35.67 kg (Wassef 2026, Table S1; the printed median of 25.4
+  kg lies outside both dose-group medians, 32.7 and 41.2 kg, and is a misprint). See
+  `FFM_TRUNK` for the collinearity warning: the two must be supplied as a measured
+  pair. Tanita "muscle mass" includes smooth muscle and body water within muscle,
+  so it is not interchangeable with a DEXA appendicular lean mass. Specific scope
+  until a second paper uses it.'
+gloss: canonical for abdominal-trunk segmental muscle mass
+section: Demographics

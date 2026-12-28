@@ -1,0 +1,27 @@
+names:
+- STUDY_PHASE4
+type: binary
+scope: general
+units: (binary)
+description: 1 = record from a phase IV (post-approval) study in the pooled analysis,
+  0 = record from an earlier-phase study. Per-record (study-fixed) binary indicator.
+  Sibling of `STUDY_PHASE2` and `STUDY_PHASE3` for analyses that pool intensively
+  sampled phase I PK studies with a sparsely sampled post-approval efficacy/safety
+  study and stratify a model component by that split.
+reference_category: 0 (the pooled earlier-phase studies; in the founding model, the
+  two phase I PK studies).
+source_aliases:
+- alias: IND
+  note: '`IND` / `PROT` -- Fediuk 2021 Text S1 `$ERROR`, `IND = 0; IF(PROT.EQ.1073)
+    IND = 1`, where `PROT` is the Pfizer protocol number and 1073 is the phase 4 study
+    NCT01312909. Derive `STUDY_PHASE4 = as.integer(PROT == 1073)`.'
+  from: bullet
+example_models: Fediuk_2021_varenicline.R
+notes: Completes the `STUDY_PHASE<n>` development-phase stratum family with `STUDY_PHASE2`
+  and `STUDY_PHASE3`. As with its siblings, prefer a trial-named `STUDY_<id>` indicator
+  when the source estimates a genuinely per-trial effect, and use this one only when
+  the source stratifies by phase. A model using this column should state in `covariateData[[STUDY_PHASE4]]$notes`
+  which value to set when simulating, since in the founding model the choice changes
+  only the residual error and not the typical-value prediction.
+gloss: canonical for pooled phase IV study-stratum indicator
+section: Formulation / assay / study

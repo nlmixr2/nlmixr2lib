@@ -1,0 +1,28 @@
+names:
+- CP_M18_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of M18 (LSN3106728), one
+  of the three pharmacologically active abemaciclib metabolites, supplied directly
+  as a time-varying covariate column. Free driving concentration is `CP_M18_NGML *
+  fu_m18` in-model.
+source_aliases:
+- alias: M18
+  note: '`M18` (Zhang 2025 Table 1 column header and throughout the Methods) -- used
+    in `Zhang_2025_abemaciclib_qsp.R`.'
+  from: bullet
+example_models: Zhang_2025_abemaciclib_qsp.R
+notes: 'Reference: enters the same association limb as `CP_ABE_NGML`, with M18''s
+  own Kd (1.2 nM for CDK4, 2.7 nM for CDK6), fraction unbound (0.046) and CSF-to-plasma
+  ratio (assumed 1.0). Set to 0 to study the parent alone. Reference value observed:
+  Zhang 2025 Introduction (ref 14) reports M18 as contributing 5% of the total plasma
+  mass in vivo, the smallest of the three metabolites. Specific scope; plasma matrix
+  only (see `CP_ABE_NGML`). M18 is the analyte for which no CSF data existed: Zhang
+  2025 Methods 2.1 states that "as no data were available for M18, KCSF,p was assumed
+  to be 1.0 for this metabolite", which makes it the only analyte whose CSF free concentration
+  equals its plasma free concentration and therefore the one whose CSF contribution
+  is most uncertain.'
+gloss: canonical for instantaneous abemaciclib metabolite M18 plasma concentration
+  as a time-varying target-engagement driver
+section: Drug exposure metrics
