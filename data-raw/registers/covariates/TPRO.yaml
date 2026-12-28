@@ -1,0 +1,30 @@
+names:
+- TPRO
+type: continuous
+scope: general
+units: g/L
+description: 'Total serum protein concentration (sum of albumin + globulins; baseline
+  or time-varying). Units: SI; canonical as of 2026-06-19. US-convention papers report
+  in g/dL; convert via `TPRO_gL = TPRO_gdL * 10` on data ingestion. Models calibrated
+  to g/dL must apply an inline conversion in `model` (e.g., `tpro_gdL <- TPRO * 0.1`).
+  1 g/dL = 10 g/L.'
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- Frey 2010 abbreviation in the final-model equation.'
+  from: bullet
+- alias: TP
+  note: '`TP` -- common clinical-chemistry abbreviation.'
+  from: bullet
+example_models:
+- Frey_2010_tocilizumab.R
+- Hahn_2019_sufentanil.R
+- Jeong_2020_tiropramide.R
+notes: 'Reference: used with power scaling `(TPRO / ref)^exponent`. Reference value
+  observed: 74 g/L (Frey 2010 pooled-cohort median). Distinct from `ALB` (serum albumin,
+  the largest single component of total protein). Frey 2010 retains both `TPRO` and
+  `ALB` on V1 as separate covariates with opposite signs (TPRO negative, ALB positive)
+  and notes there is no clear mechanistic explanation; the joint effect may reflect
+  serum-volume modifications. `TPRO` ratified canonically on 2026-04-28 alongside
+  the Frey 2010 extraction.'
+gloss: canonical for total serum protein
+section: Renal-replacement-therapy (RRT) family -- section-header policy

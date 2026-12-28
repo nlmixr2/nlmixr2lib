@@ -1,0 +1,20 @@
+names:
+- cytosorb
+- oxiris
+type_qualifier: device configuration
+role: 'Subgroup of an extracorporeal-circuit parameter estimated separately for each
+  whole circuit configuration a paper studied: a CRRT hemofilter with a CytoSorb hemoadsorption
+  cartridge in series (`cytosorb`, selected by `HEMOADSORB_ACTIVE` = 1) and the oXiris
+  set, which is both the CRRT hemofilter and the adsorber with no cartridge (`oxiris`,
+  selected by `FILT_ADSORPTIVE` = 1). The value is the overall removal by that configuration
+  (filtration, dialysis and adsorption together), not the increment the adsorptive
+  device adds.'
+example_models: Spiric_2026_amikacin.R
+notes: Ratified 2026-12-24 (PMC13708431). Vendor names are the levels because each
+  level is a whole circuit configuration rather than a membrane material or device
+  class; a model that compares device classes (any sorbent cartridge vs any adsorptive
+  membrane) uses the covariates `HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` as effects
+  instead. A further configuration of the same kind (another named cartridge or adsorptive
+  set) joins this entry.
+gloss: device-configuration stratum levels
+section: Stratum-suffixed parameters

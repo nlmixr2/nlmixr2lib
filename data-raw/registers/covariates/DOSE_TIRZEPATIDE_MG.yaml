@@ -1,0 +1,16 @@
+names:
+- DOSE_TIRZEPATIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned tirzepatide (a GLP-1/GIP dual agonist) dose in mg per once-weekly
+  subcutaneous injection; 0 when the arm/subject did not receive tirzepatide. Units:
+  per once-weekly injection.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive tirzepatide". Consumed as `(DOSE_TIRZEPATIDE_MG
+  > 0)` in the founding model, selecting the flat tirzepatide Emax of -12.9 kg. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family, and is the sibling canonical that
+  the `DOSE_SEMAGLUTIDE_MG` Notes anticipated by name. Founded alongside the Guo 2025
+  GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned tirzepatide dose
+section: Drug exposure metrics

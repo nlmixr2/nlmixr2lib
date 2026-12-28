@@ -1,0 +1,29 @@
+names:
+- CONC_CEFTAROLINE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Applied ceftaroline concentration in the medium of an in-vitro time-kill
+  experiment, supplied as an exogenous covariate that drives the sigmoidal Emax bacterial-kill
+  function. Distinct from a state-derived plasma concentration (`Cc`) and from the
+  `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental concentration
+  in the in-vitro matrix. Here the value is the INITIAL well concentration: ceftaroline
+  degrades in vitro, so the drug state is initialised at this value and declines by
+  a fitted zero-order rate (`dC/dt = kdeg * CONC_CEFTAROLINE_MGL`, with `CONC_CEFTAROLINE_MGL
+  = C(0)`).'
+source_aliases:
+- alias: C
+  note: '`C` (van Os 2024 Supplementary material, Equations in vitro PD model, drug-effect
+    and degradation equations).'
+  from: header
+example_models: vanOs_2024_ceftaroline_pd.R
+notes: 'Reference: continuous. Sets both the drug-state initial condition and the
+  constant zero-order degradation rate. Specific scope because the value is bound
+  to ceftaroline and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_MEROPENEM_MGL`, `CONC_CEFTAZIDIME_MGL`,
+  `CONC_VANCOMYCIN_MGL`). Unlike the static siblings, this drug decays zero-order,
+  so the covariate is the initial applied concentration rather than a time-invariant
+  one.'
+gloss: canonical for in-vitro ceftaroline concentration driving an antibacterial PD
+  model
+section: Drug exposure metrics

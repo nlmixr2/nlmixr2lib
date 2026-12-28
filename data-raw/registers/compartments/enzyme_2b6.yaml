@@ -1,0 +1,11 @@
+names:
+- enzyme_2b6
+role: Parallel CYP2B6 enzyme pool for autoinduction popPK models in which a drug induces
+  CYP2B6 alongside other isoenzymes; the relative enzyme amount drives time-varying
+  CL of the CYP2B6-mediated arm. Extension of the single-`enzyme` Wicha form to a
+  CYP-isoenzyme-resolved pair.
+example_models: Heathman_2024_efavirenz.R
+notes: 'Initial condition `enzyme_2b6(0) <- 1` (relative to baseline). Founding example:
+  `Heathman_2024_efavirenz.R` (efavirenz autoinduction of both CYP2B6 and CYP2A6).'
+gloss: canonical CYP2B6 enzyme pool
+section: Enzyme-induction reservoirs

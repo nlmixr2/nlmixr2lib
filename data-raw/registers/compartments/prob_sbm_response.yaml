@@ -1,0 +1,20 @@
+names:
+- prob_sbm_response
+role: 'Probability (0..1) that a patient with opioid-induced constipation has a responder
+  WEEK: at least 3 spontaneous bowel movements (SBMs; bowel movements without rescue
+  laxative in the previous 24 hours) in that week and at least 1 SBM per week more
+  than baseline. Evaluated per week in a longitudinal mixed-effects logistic regression;
+  the subject-level responder status used as a trial endpoint (responder weeks in
+  at least 3 of 4, or 9 of 12, treatment weeks) is derived from it by simulation and
+  is not itself the output.'
+source_aliases:
+- alias: P
+  note: '`P` -- Al-Huniti 2017 Methods, logit(P) = E0 + alpha * Dose + eta.'
+  from: header
+example_models: AlHuniti_2017_naloxegol.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily
+  SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli,
+  so the model carries a fixed placeholder additive residual.
+gloss: canonical weekly spontaneous-bowel-movement response probability output
+section: MBMA placebo / drug arm output compartments

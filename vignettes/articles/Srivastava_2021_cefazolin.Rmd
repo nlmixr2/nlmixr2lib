@@ -1,0 +1,537 @@
+---
+title: "Cefazolin-avibactam for drug-resistant tuberculosis (Srivastava 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefazolin-avibactam for drug-resistant tuberculosis (Srivastava 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Srivastava 2021 repurposed cefazolin, combined with the beta-lactamase
+inhibitor avibactam, for multidrug-resistant tuberculosis in children. The
+paper measured cefazolin MICs, ran a static concentration-effect study and a
+28-day intracellular hollow fiber system model of tuberculosis (HFS-TB), and
+then used Monte Carlo experiments in three paediatric age groups to choose a
+dose. It contributes four models to nlmixr2lib:
+
+* `Srivastava_2021_cefazolin`: the paediatric two-compartment PK prior of the
+  Monte Carlo experiments (Table 1), with per-kilogram parameters for children
+  under 3 years, 3-5 years and 12-15 years.
+* `Srivastava_2021_cefazolin_hfs`: the per-sampling-day inhibitory sigmoid
+  Emax fits of intracellular bacterial burden against %T>MIC in the HFS-TB
+  (Figure 4A, Table 3).
+* `Srivastava_2021_cefazolin_static` and
+  `Srivastava_2021_cefazolin_avibactam_static`: the day-7 static
+  concentration-effect curves of cefazolin alone and with 15 mg/L avibactam
+  (Figure 1).
+
+* Citation: `r rxode2::rxode(readModelDb("Srivastava_2021_cefazolin"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.776969> (open access, PMC8569112)
+
+```{r load-models}
+mod_pk <- readModelDb("Srivastava_2021_cefazolin")
+mod_hfs <- readModelDb("Srivastava_2021_cefazolin_hfs")
+mod_static <- readModelDb("Srivastava_2021_cefazolin_static")
+mod_static_avi <- readModelDb("Srivastava_2021_cefazolin_avibactam_static")
+```
+
+# Population
+
+* **PK prior.** Not a fitted cohort. The authors entered the Table 1 medians
+  and %CVs into subroutine PRIOR of ADAPT 5 and simulated 10,000 virtual
+  children in each of three age groups: under 3 years (disseminated TB), 3-5
+  years, and teenagers (12-15 years in Figure 5E). The values come from two
+  published paediatric cefazolin population PK analyses (De Cock 2017, children
+  undergoing cardiac surgery; Salvador 2021, critically ill children with
+  *Staphylococcus aureus* infection). No weight distribution is reported.
+* **Hollow fiber system.** Twelve HFS-TB units with *M. tuberculosis* H37Ra
+  inside THP-1 monocytes, treated for 28 days with cefazolin exposures from 0
+  to 100% T>MIC (once or twice daily, mimicking a 2-h human half-life) and a
+  constant 15 mg/L avibactam. The H37Ra cefazolin MIC was 64 mg/L alone and
+  2 mg/L with avibactam.
+* **Static study.** H37Ra in Middlebrook 7H9 broth with cefazolin 0 and 2-256
+  mg/L, with or without 15 mg/L avibactam, in triplicate for 7 days.
+
+The same information is stored in each model's `population` metadata.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| PK structure | two compartments, 30-min IV infusion, per-kg parameters | Methods 'Monte Carlo Simulations for Dose Finding'; Table 1 units |
+| CL, Q, Vc, Vp, under 3 years | 0.25 L/h/kg, 0.87 L/h/kg, 0.31 L/kg, 0.38 L/kg | Table 1, input medians |
+| CL, Q, Vc, Vp, 3-5 years | 0.23, 0.81, 0.29, 0.35 | Table 1, simulated medians (input blank) |
+| CL, Q, teenagers | 0.14, 0.47 | Table 1, input medians |
+| Vc, Vp, teenagers | 0.17, 0.21 | Table 1, simulated medians (input blank) |
+| IIV CL, Q, Vc, Vp | 33.5%, 33.5%, 31.8%, 48.2% CV | Table 1, input %CV (Q: see Assumptions) |
+| Unbound fraction at low concentration | 15% | Results 'The Relationship Between Cefazolin Serum and Intrapulmonary Concentrations' |
+| PK/PD target | EC80 = 46.76% T>MIC | Abstract; Results |
+| HFS Emax structure | E = E0 - Emax x T^H / (T^H + EC50^H) | Methods 'Pharmacokinetics/Pharmacodynamics Analysis' |
+| HFS per-day E0, Emax, EC50, H | see model file | digitised from Figure 4A; day 14 EC50 and H from Table 3 means |
+| HFS across-day EC50, H | 38.9 +/- 2.98; 7.53 +/- 1.72 | Table 3 |
+| Static Emax, EC50, with avibactam | 5.49 log10 CFU/mL, 6.44 mg/L | Results 'Cefazolin-Avibactam MIC Distribution' |
+| Static EC50, alone | 202.3 mg/L | same |
+| Static E0 and H (both); Emax (alone) | see model files | digitised from Figure 1 |
+| MIC distribution of 17 clinical strains | 2 mg/L: 11; 4 mg/L: 3; 8 mg/L: 3 | Table 2 |
+
+# Paediatric PK prior
+
+## Table 1 back-check
+
+The PK model is linear in body weight (every parameter is per kilogram and
+the dose is per kilogram), so concentrations do not depend on the weight
+chosen. The variabilities are log-normal, so the median of each parameter is
+its typical value and its CV is `sqrt(exp(omega^2) - 1)`. Both are compared
+with the 'Observed in 10,000 subject simulations' columns of Table 1.
+
+```{r table1-check}
+pk_ini <- rxode2::rxode2(mod_pk)$iniDf
+theta <- setNames(pk_ini$est, pk_ini$name)
+groups <- c("under 3 years", "3-5 years", "teenagers")
+grp_key <- c("", "3to5y", "12to15y")
+typ <- function(p, g) {
+  e <- if (g == "") 0 else theta[[paste0("e_age_", g, "_", p)]]
+  exp(theta[[paste0("l", p)]] + e)
+}
+cv_pct <- function(p) 100 * sqrt(exp(theta[[paste0("etal", p)]]) - 1)
+table1_obs <- data.frame(
+  group = rep(groups, each = 4), parameter = rep(c("cl", "q", "vc", "vp"), 3),
+  median_obs = c(0.25, 0.87, 0.31, 0.38, 0.23, 0.81, 0.29, 0.35, 0.14, 0.47, 0.17, 0.21),
+  cv_obs = c(33.5, 33.09, 31.66, 48.49, 33.36, 33.56, 31.65, 49.05, 33.19, 33.13, 31.66, 48.72)
+)
+table1_chk <- table1_obs |>
+  rowwise() |>
+  mutate(
+    median_model = typ(parameter, grp_key[match(group, groups)]),
+    cv_model = cv_pct(parameter)
+  ) |>
+  ungroup()
+table1_chk |>
+  dplyr::rename(
+    "Age group" = group, "Parameter (per kg)" = parameter,
+    "Median, Table 1 simulated" = median_obs, "Median, model" = median_model,
+    "%CV, Table 1 simulated" = cv_obs, "%CV, model" = cv_model
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(abs(table1_chk$median_model / table1_chk$median_obs - 1) < 1e-6),
+  all(abs(table1_chk$cv_model - table1_chk$cv_obs) < 1)
+)
+```
+
+## Virtual cohort and simulation
+
+Each age group receives 100 or 200 mg/kg as a 30-min infusion once (Q24h) or
+twice (Q12h) daily for 7 days, 200 children per arm. Weights are nominal
+(12, 17 and 50 kg) because they do not change the concentrations. Total serum
+concentrations are recorded hourly and every 0.1 h on day 7.
+
+```{r pk-sim}
+n_per_arm <- 200
+arms <- expand.grid(
+  group = groups, dose = c(100, 200), ii = c(24, 12),
+  stringsAsFactors = FALSE
+) |>
+  mutate(
+    arm = seq_len(n()),
+    AGE = c(2, 4, 13)[match(group, groups)],
+    WT = c(12, 17, 50)[match(group, groups)],
+    regimen = paste0(dose, " mg/kg Q", ii, "h")
+  )
+obs_times <- sort(unique(c(seq(0, 144, by = 1), seq(144, 168, by = 0.1))))
+make_arm <- function(a) {
+  ids <- (a$arm - 1) * n_per_arm + seq_len(n_per_arm)
+  dose_rows <- expand.grid(id = ids, time = seq(0, 168 - a$ii, by = a$ii)) |>
+    mutate(amt = a$dose * a$WT, dur = 0.5, evid = 1L)
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, dur = 0, evid = 0L)
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      cmt = "central", AGE = a$AGE, WT = a$WT,
+      group = a$group, regimen = a$regimen
+    )
+}
+pk_events <- bind_rows(lapply(split(arms, arms$arm), make_arm)) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(20211105)
+pk_sim <- rxode2::rxSolve(mod_pk, events = pk_events, keep = c("group", "regimen"), returnType = "data.frame")
+stopifnot(!anyNA(pk_sim$Cc))
+```
+
+## Replicating Figure 5A, 5C and 5E
+
+```{r fig5-profiles, fig.height = 6}
+pk_sim |>
+  dplyr::filter(regimen %in% c("100 mg/kg Q24h", "100 mg/kg Q12h"), time <= 168) |>
+  group_by(group, regimen, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(group = factor(group, levels = groups)) |>
+  ggplot(aes(time, med, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~group, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(
+    x = "Time (h)", y = "Total serum cefazolin (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 5A, 5C and 5E of Srivastava 2021 (median and 90% interval)."
+  ) +
+  theme_bw()
+```
+
+The packaged prior gives a typical concentration 1 h after the start of a
+100 mg/kg infusion of about 98, 107 and 177 mg/L in the three groups; the
+first plotted points in Figure 5A, 5C and 5E, read by eye, sit near 95, 100
+and 175 mg/L,
+and the teenage curves are higher because their Vc per kilogram is lower.
+
+## NCA with PKNCA
+
+Steady-state NCA over the last dosing interval of day 7.
+
+```{r pk-nca}
+nca_conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc), time >= 144) |>
+  mutate(treatment = paste(group, regimen, sep = ", ")) |>
+  select(id, time, Cc, treatment)
+nca_dose <- pk_events |>
+  dplyr::filter(evid == 1, time >= 144) |>
+  mutate(treatment = paste(group, regimen, sep = ", ")) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- bind_rows(
+  data.frame(start = 144, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE, treatment = unique(nca_conc$treatment[grepl("Q24h", nca_conc$treatment)])),
+  data.frame(start = 156, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE, treatment = unique(nca_conc$treatment[grepl("Q12h", nca_conc$treatment)]))
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  select(treatment, cmax, cmin, auclast) |>
+  dplyr::rename(
+    "Age group, regimen" = treatment, "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin, "AUCtau (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA of total serum cefazolin (simulated).")
+```
+
+Srivastava 2021 reports no NCA for the paediatric simulations; dose-normalised
+AUCtau equals 1 / (CL per kg) for this linear model, 4.0, 4.3 and 7.1 mg*h/L
+per mg/kg in the three groups.
+
+## Probability of target attainment
+
+The target is the HFS-TB EC80, unbound concentration above the MIC for 46.76%
+of the dosing interval, evaluated over day 7. The authors converted total to
+unbound concentration with a concentration-dependent binding relation that the
+paper does not print (unbound 15% at low and 48% at high concentration), and
+in children 3 years and older they also applied a concentration-dependent lung
+penetration. This check uses a constant unbound fraction of 0.15, so it should
+land at or below the published PTA.
+
+```{r pta}
+fu <- 0.15
+target <- 46.76
+mics <- c(1, 2, 4, 8, 16)
+pta <- pk_sim |>
+  dplyr::filter(time >= 144, time < 168) |>
+  group_by(group, regimen, id) |>
+  summarise(
+    ftmic = list(vapply(mics, function(m) 100 * mean(fu * Cc > m), numeric(1))),
+    .groups = "drop"
+  ) |>
+  mutate(ftmic = lapply(ftmic, function(v) setNames(v, paste0("MIC", mics)))) |>
+  tidyr::unnest_wider(ftmic) |>
+  group_by(group, regimen) |>
+  summarise(across(starts_with("MIC"), ~ mean(.x >= target)), .groups = "drop")
+
+# Figure 5B (under 3 years), digitised by the maintainers.
+fig5b <- data.frame(
+  group = "under 3 years",
+  regimen = c("100 mg/kg Q24h", "100 mg/kg Q12h", "200 mg/kg Q24h", "200 mg/kg Q12h"),
+  MIC1 = c(0.31, 0.92, 0.52, 0.98), MIC2 = c(0.12, 0.79, 0.31, 0.93),
+  MIC4 = c(0.02, 0.48, 0.12, 0.79), MIC8 = c(0, 0.10, 0.02, 0.48), MIC16 = c(0, 0, 0, 0.10)
+)
+pta_cmp <- pta |>
+  dplyr::filter(group == "under 3 years") |>
+  pivot_longer(starts_with("MIC"), names_to = "mic", values_to = "model") |>
+  left_join(pivot_longer(fig5b, starts_with("MIC"), names_to = "mic", values_to = "published"),
+    by = c("group", "regimen", "mic")
+  )
+pta_cmp |>
+  mutate(mic = sub("MIC", "", mic)) |>
+  dplyr::rename(
+    "Regimen" = regimen, "MIC (mg/L)" = mic,
+    "PTA, model (fu 0.15)" = model, "PTA, Figure 5B" = published
+  ) |>
+  select(-group) |>
+  knitr::kable(digits = 2, caption = "Children under 3 years: PTA from the packaged prior against Figure 5B.")
+stopifnot(median(abs(pta_cmp$model - pta_cmp$published)) < 0.06)
+```
+
+For children under 3 years the packaged prior with a constant 15% unbound
+fraction tracks Figure 5B across all four regimens; the published values are
+a little higher at the larger MICs, as expected when the unbound fraction
+rises with concentration.
+
+The cumulative fraction of response (CFR) is the PTA weighted by the Table 2
+MIC distribution of the 17 clinical strains. Weighting the Figure 5B and 5D
+PTAs this way returns the published CFRs in the Results to within about three
+percentage points (the PTAs were read from the figure), which confirms how
+they were computed; the table sets them beside the CFRs of the
+packaged prior.
+
+```{r cfr}
+mic_freq <- c(MIC1 = 0, MIC2 = 11, MIC4 = 3, MIC8 = 3, MIC16 = 0) / 17
+cfr_published <- data.frame(
+  group = rep(groups, each = 4),
+  regimen = rep(c("100 mg/kg Q24h", "100 mg/kg Q12h", "200 mg/kg Q24h", "200 mg/kg Q12h"), 3),
+  cfr_published = c(8.46, 61.39, 25.01, 82.63, 9.70, 84.07, 25.08, 94.45, 17.20, 76.13, 34.82, 91.03)
+)
+cfr <- pta |>
+  rowwise() |>
+  mutate(cfr_model = 100 * sum(c_across(starts_with("MIC")) * mic_freq[c("MIC1", "MIC2", "MIC4", "MIC8", "MIC16")])) |>
+  ungroup() |>
+  select(group, regimen, cfr_model) |>
+  left_join(cfr_published, by = c("group", "regimen")) |>
+  mutate(group = factor(group, levels = groups)) |>
+  arrange(group, regimen)
+cfr |>
+  dplyr::rename(
+    "Age group" = group, "Regimen" = regimen,
+    "CFR %, model (fu 0.15, serum)" = cfr_model, "CFR %, Srivastava 2021" = cfr_published
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+For teenagers the packaged prior with a constant 15% unbound fraction in serum
+returns the published CFRs within about one percentage point, although the
+Methods say lung penetration was applied in this group. Under 3 years the
+model's CFRs are 2-8 points lower, the unbound-fraction simplification above.
+For 3-5 years the once-daily regimens agree within 2.5 points but the
+twice-daily ones are 15-28 points lower: Figure 5D shows a twice-daily PTA
+curve that a linear model with the once-daily curve's unbound fraction cannot
+produce, which points to the lung-penetration step (see Assumptions). The 3-5
+year rows are therefore for orientation only.
+
+```{r cfr-check}
+cfr_teen <- dplyr::filter(cfr, group == "teenagers")
+stopifnot(median(abs(cfr_teen$cfr_model - cfr_teen$cfr_published)) < 4)
+```
+
+# Hollow fiber exposure-response
+
+## Table 3 back-check
+
+Table 3 prints only the across-day summary of the six per-day EC50 and Hill
+estimates. The per-day values packaged here were digitised from Figure 4A
+(day 14 from the Table 3 means; see Assumptions). Their summary statistics are
+compared with Table 3, and the EC80 implied by the mean EC50 and mean Hill
+coefficient, EC50 x 4^(1/H), is compared with the published target.
+
+```{r hfs-table3}
+hfs_ini <- rxode2::rxode2(mod_hfs)$iniDf
+th <- setNames(hfs_ini$est, hfs_ini$name)
+days <- c(3, 7, 10, 14, 21, 28)
+ec50 <- exp(th[paste0("lec50_d", days)])
+hill <- th[paste0("hill_d", days)]
+summ <- function(x) {
+  m <- mean(x)
+  s <- sd(x)
+  se <- s / sqrt(length(x))
+  tq <- qt(0.975, length(x) - 1)
+  c(mean = m, sd = s, sem = se, lo = m - tq * se, hi = m + tq * se, cv = 100 * s / m)
+}
+table3 <- data.frame(
+  statistic = c("Mean", "SD", "SEM", "Lower 95% CI", "Upper 95% CI", "CV (%)"),
+  ec50_table3 = c(38.9, 2.98, 1.22, 35.8, 42.0, 7.65),
+  ec50_model = summ(ec50),
+  hill_table3 = c(7.53, 1.72, 0.703, 5.72, 9.34, 22.9),
+  hill_model = summ(hill)
+)
+table3 |>
+  dplyr::rename(
+    "Statistic" = statistic, "%TMIC EC50, Table 3" = ec50_table3,
+    "%TMIC EC50, packaged" = ec50_model, "%TMIC H, Table 3" = hill_table3,
+    "%TMIC H, packaged" = hill_model
+  ) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+ec80_means <- mean(ec50) * 4^(1 / mean(hill))
+ec80_means
+stopifnot(
+  abs(mean(ec50) - 38.9) < 0.05, abs(mean(hill) - 7.53) < 0.01,
+  abs(sd(ec50) / 2.98 - 1) < 0.05, abs(sd(hill) / 1.72 - 1) < 0.05,
+  abs(ec80_means - 46.76) < 0.05
+)
+```
+
+## Replicating Figure 4A
+
+```{r fig4a}
+solve_quiet <- function(model, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events = events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+tmic_grid <- seq(0, 100, by = 0.5)
+hfs_events <- expand.grid(FTMIC_CEFAZOLIN = tmic_grid, time = days) |>
+  mutate(id = seq_len(n()), evid = 0L, amt = 0)
+hfs_sim <- solve_quiet(mod_hfs, hfs_events)
+hfs_sim$FTMIC_CEFAZOLIN <- hfs_events$FTMIC_CEFAZOLIN[match(hfs_sim$id, hfs_events$id)]
+stopifnot(nrow(hfs_sim) == nrow(hfs_events))
+
+# Points read from Figure 4A at the tested exposures (0, 38, 40, 46 and 100%).
+ggplot(hfs_sim, aes(FTMIC_CEFAZOLIN, log_cfu, colour = factor(time))) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Cefazolin %T>MIC", y = "M. tuberculosis log10 CFU/mL", colour = "Day",
+    caption = "Replicates Figure 4A of Srivastava 2021."
+  ) +
+  theme_bw()
+```
+
+Day 28 untreated burden is 7.39 log10 CFU/mL against 7.42 reported for the
+non-treated controls in the Results.
+
+# Static concentration-effect (Figure 1)
+
+```{r fig1}
+conc_grid <- c(0, 2^seq(1, 8, by = 0.05))
+static_events <- data.frame(
+  id = seq_along(conc_grid), time = 7, evid = 0L, amt = 0,
+  CONC_CEFAZOLIN_MGL = conc_grid
+)
+solve_static <- function(events) {
+  out <- bind_rows(
+    solve_quiet(mod_static, events) |> mutate(arm = "Cefazolin alone"),
+    solve_quiet(mod_static_avi, events) |> mutate(arm = "Cefazolin + avibactam 15 mg/L")
+  )
+  out$CONC_CEFAZOLIN_MGL <- events$CONC_CEFAZOLIN_MGL[match(out$id, events$id)]
+  out
+}
+static_sim <- solve_static(static_events)
+
+# Mean burdens read from Figure 1 by the maintainers.
+fig1_pts <- data.frame(
+  arm = rep(c("Cefazolin alone", "Cefazolin + avibactam 15 mg/L"), each = 9),
+  CONC_CEFAZOLIN_MGL = rep(c(0, 2, 4, 8, 16, 32, 64, 128, 256), 2),
+  log_cfu = c(5.47, 5.0, 4.6, 4.6, 4.58, 4.33, 3.62, 3.17, 2.47, 5.47, 4.05, 3.83, 2.22, 1.57, 1.12, 0.33, 0, 0)
+)
+ggplot(static_sim, aes(CONC_CEFAZOLIN_MGL, log_cfu, colour = arm)) +
+  geom_line() +
+  geom_point(data = fig1_pts) +
+  labs(
+    x = "Cefazolin concentration (mg/L)", y = "M. tuberculosis log10 CFU/mL", colour = NULL,
+    caption = "Replicates Figure 1 of Srivastava 2021 (points: means read from the figure)."
+  ) +
+  theme_bw()
+
+pts_conc <- c(2, 4, 8, 16, 32, 64, 128, 256)
+pts_events <- data.frame(id = seq_along(pts_conc), time = 7, evid = 0L, amt = 0, CONC_CEFAZOLIN_MGL = pts_conc)
+static_chk <- fig1_pts |>
+  dplyr::filter(CONC_CEFAZOLIN_MGL > 0) |>
+  left_join(
+    solve_static(pts_events) |> select(arm, CONC_CEFAZOLIN_MGL, pred = log_cfu),
+    by = c("arm", "CONC_CEFAZOLIN_MGL")
+  )
+static_chk |>
+  dplyr::rename(
+    "Arm" = arm, "Cefazolin (mg/L)" = CONC_CEFAZOLIN_MGL,
+    "log10 CFU/mL, Figure 1" = log_cfu, "log10 CFU/mL, model" = pred
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(!anyNA(static_chk$pred), median(abs(static_chk$pred - static_chk$log_cfu)) < 0.25)
+```
+
+The Results quote Emax = 3.01 log10 CFU/mL for cefazolin alone. That is the
+observed kill from the drug-free control (5.47) to 256 mg/L (2.47), not the
+asymptote of the fitted curve: with EC50 = 202.3 mg/L, 256 mg/L gives at most
+about 56% of the asymptotic effect for any Hill coefficient, so the curve's
+asymptote must be larger. The packaged model keeps the printed EC50 and takes
+the asymptote from the drawn curve (5.42).
+
+# Assumptions and deviations
+
+* **PK prior values left blank in Table 1.** The 'In domain of input' column
+  leaves all four 3-5-year medians and the teenage Vc and Vp blank. Those come
+  from the 'Observed in 10,000 subject simulations' column, which equals the
+  input medians wherever both are printed.
+* **Q variability.** Table 1 prints an input %CV of 36.6 for Q in the 3-5-year
+  and teenage groups and 33.50 under 3 years, but the 10,000-subject
+  simulations returned 33.56% and 33.13% in those two groups (33.09% under 3
+  years). A 36.6% input would return about 36.6% in 10,000 subjects, so 33.5%
+  is used for Q in every group.
+* **Log-normal variability and no covariance.** The %CVs are read as CVs of
+  log-normal distributions (omega^2 = log(1 + CV^2)). The paper says the
+  prior's covariance was entered but does not print it, so the random effects
+  are independent.
+* **Weight and age.** Table 1 gives per-kilogram values for each age group, so
+  each parameter is the group value times weight; the Methods mention 3/4-power
+  fractal scaling, which the per-group values embody. Age selects the group
+  (under 3, 3 to under 6, 12 to under 16 years). The paper did not simulate 6-11
+  years or adults, so the model returns NaN there rather than extrapolating.
+* **Protein binding and lung penetration are not encoded.** The model predicts
+  total serum concentration. The paper's concentration-dependent binding
+  (unbound 15% at low, 48% at high concentration) and the pleural-penetration
+  regression it used for teenagers (pleural concentration = 64.67 x
+  penetration ratio + 0.04789) are not specified completely enough to encode.
+* **Figure 5F.** The teenage PTA panel (Figure 5F) is identical point for point
+  to the under-3-year panel (Figure 5B), while the teenage CFRs in the Results
+  differ, so Figure 5F appears to be a duplicated panel; it is not used.
+* **HFS per-day parameters digitised.** Srivastava 2021 prints only the
+  across-day mean, SD, SEM, CI and CV of the %T>MIC EC50 and Hill coefficient
+  (Table 3), not the per-day fits. The maintainers fitted each day's curve in
+  Figure 4A by least squares to its pixels. The day-14 curve is almost entirely
+  hidden behind others; its E0 is read from the visible upper plateau, its
+  lower plateau is the day-10 curve it lies under, and its EC50 and Hill
+  coefficient are the values that make the six-day means equal Table 3. Those
+  values reproduce the visible day-14 pixels within 0.04 log10 CFU/mL, and the
+  resulting SDs match Table 3 within 1.5%. The day-21 lower plateau lies under
+  the day-3 curve and was extrapolated by the fit.
+* **Other exposure indices not packaged.** Table 3 also summarises AUC0-24/MIC
+  and Cmax/MIC fits, but their per-day EC50s vary widely (CV 61% and 76%) and
+  their curves do not reach a lower plateau within the tested range, so they
+  cannot be rebuilt from Figure 4B and 4C; the paper retained %T>MIC.
+* **Static curves digitised.** E0 and the Hill coefficient of both static
+  curves, and the asymptotic Emax of cefazolin alone, are not printed and were
+  digitised from Figure 1 with the printed EC50 (and, with avibactam, Emax)
+  held fixed. With avibactam the lower plateau is 5.40 - 5.49 = -0.09 log10
+  CFU/mL, that is, sterilisation.
+* **Hollow fiber PK not packaged.** The one-compartment model of the HFS-TB
+  central compartment (half-life 3.21 h, V 6.54 L, CL 1.26 L/h) has
+  first-order input whose rate constant, and the infused amounts, are not
+  reported.
+* **Adult serum and pleural fits not packaged.** Table 4 lists two-compartment
+  fits to the Cole and Pung 1977 data (1 g cefazolin intravenously in nine
+  patients). Those parameters do not reproduce the data they were fitted to:
+  the serum set gives about 117 mg/L 1 h after a 1 g bolus against a reported
+  mean of 65.65 mg/L, and the pleural set, with nearly the same clearance and
+  volumes, cannot give the 5-fold lower pleural concentrations (12.45 mg/L)
+  without an unreported penetration factor.
+* **Time-to-positivity.** The MGIT time-to-positivity readout (Supplementary
+  Figure S2) was not fitted in the paper and has no model.
+* **No residual error.** None of the fits report a residual SD; `propSd` and
+  `addSd` are fixed at 0, so the models are for typical-value (and, for the PK
+  prior, between-subject) simulation.

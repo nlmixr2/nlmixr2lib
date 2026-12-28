@@ -1,0 +1,27 @@
+names:
+- CYP2C9_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C9 intermediate metabolizer (heterozygous carrier
+  of one reduced-function allele, e.g. `*1/*3`), as labelled by the source paper;
+  0 = any other CYP2C9 phenotype, or phenotype not specified. Time-fixed per subject
+  (germline genotype-derived phenotype).
+reference_category: 0. Used with `CYP2C9_EM` and `CYP2C9_PM` as three mutually exclusive
+  indicators; the stratum with all three = 0 is paper-defined and must be documented
+  in the per-model `covariateData` notes.
+source_aliases:
+- alias: IM
+  note: '`IM` -- Jeong 2022 PBPK-PD (Pharmaceutics 14:2720) Section 2.6.1 "intermediate-metabolizers
+    (such as *1*3; IM)"; Table 1 rows `Vmax,IM` / `Km,IM`.'
+  from: bullet
+example_models: Jeong_2022_torsemide_pbpk.R
+notes: 'Completes the EM / IM / PM label axis begun by `CYP2C9_EM`, mirroring the
+  `CYP2C19_IM` / `CYP2D6_IM` siblings. A phenotype label, not an activity score: use
+  the `CYP2C9_IM_AS15` / `CYP2C9_PM_IM_AS10` pair when the source stratifies on the
+  CPIC activity score, and `CYP2C9_PM_IM` when it pools PM with IM. Do not mix the
+  label, activity-score and pooled axes in one model. Binary indicators rather than
+  `CYP2C9_S3_COUNT` because the source assigns each phenotype its own Vmax and Km
+  rather than an allele-dosage function.'
+gloss: canonical for CYP2C9 intermediate-metabolizer phenotype indicator
+section: Concomitant / prior medication

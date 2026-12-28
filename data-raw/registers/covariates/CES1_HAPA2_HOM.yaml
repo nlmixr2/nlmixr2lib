@@ -1,0 +1,27 @@
+names:
+- CES1_HAPA2_HOM
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a subject carries two copies of the hybrid gene
+  *CES1A2*, i.e. the `CES1A1-CES1A2 / CES1A1-CES1A2` diplotype in which both *CES1*
+  haplotypes are the *CES1A2*-bearing form. 1 = two *CES1A2* copies; 0 = otherwise
+  (the union of the zero-copy and one-copy groups; the paired indicator `CES1_HAPA2_HET`
+  flags the one-copy group). Time-fixed per subject.
+reference_category: 0 (`CES1A1-CES1P1 / CES1A1-CES1P1`, no *CES1A2* copy, when both
+  `CES1_HAPA2_HET` and `CES1_HAPA2_HOM` are 0).
+source_aliases:
+- alias: NCOP
+  note: '`NCOP` -- used in `Lyauk_2016_methylphenidate.R` (combined *CES1A1* + *CES1A2*
+    copy number). Convert on ingestion with `CES1_HAPA2_HOM = as.integer(NCOP == 4)`.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Paired with `CES1_HAPA2_HET` to encode the three-level *CES1A2* diplotype
+  with the no-copy group as the implicit reference (both indicators 0). See `CES1_HAPA2_HET`
+  Notes for the family rationale and the boundaries against `PFMDR1_CN*` and `SNP_<GENE>_<RSID>`.
+  Rest on a small stratum: only 5 of 121 successfully genotyped subjects in the founding
+  cohort carried two copies (Lyauk 2016 Supplementary Table S2), and the paper''s
+  own large-population simulation assumes a 2.5% frequency of the two-copy diplotype
+  against 21.5% for one copy in a Caucasian population.'
+gloss: canonical for the CES1A2-bearing haplotype homozygote indicator
+section: COPD FEV1 meta-analysis columns

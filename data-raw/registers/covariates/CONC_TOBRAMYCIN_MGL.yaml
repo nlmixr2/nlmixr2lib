@@ -1,0 +1,35 @@
+names:
+- CONC_TOBRAMYCIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Constant tobramycin concentration in the medium supplied to an in-vitro
+  bacterial experiment (for a flow cell, the bulk concentration flowing over the biofilm
+  while the supply is on), supplied as an exogenous covariate. Applied experimental
+  concentration in the in-vitro matrix; distinct from `Cc`.
+source_aliases:
+- alias: C0
+  note: '`C0`, `C0t` (Roychowdhury 2023 Eqs. 1-2 and Figure 8A, bulk concentration
+    in ug/mL); `Ctob` in `Landersdorfer_2018_imipenem_tobramycin.R`.'
+  from: header
+- alias: C0t
+  note: '`C0`, `C0t` (Roychowdhury 2023 Eqs. 1-2 and Figure 8A, bulk concentration
+    in ug/mL); `Ctob` in `Landersdorfer_2018_imipenem_tobramycin.R`.'
+  from: header
+- alias: Ctob
+  note: '`C0`, `C0t` (Roychowdhury 2023 Eqs. 1-2 and Figure 8A, bulk concentration
+    in ug/mL); `Ctob` in `Landersdorfer_2018_imipenem_tobramycin.R`.'
+  from: header
+example_models:
+- Roychowdhury_2023_tobramycin.R
+- Roychowdhury_2023_tobramycin_colistin.R
+- Landersdorfer_2018_imipenem_tobramycin.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_AMIKACIN_MGL`, `CONC_STREPTOMYCIN_MGL`,
+  `CONC_COLISTIN_MGL`). In the founding models the value is the concentration while
+  the supply is on; when the supply stops is carried separately by `T_EXPOSURE_TOBRAMYCIN`,
+  not by setting this column to 0, because the post-exposure drug flux depends on
+  the concentration that was supplied.'
+gloss: canonical for static in-vitro tobramycin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics
