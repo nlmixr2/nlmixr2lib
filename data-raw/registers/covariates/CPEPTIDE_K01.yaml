@@ -1,0 +1,22 @@
+names:
+- CPEPTIDE_K01
+type: continuous
+scope: specific
+units: 1/min
+description: Per-subject first-order elimination rate constant of C-peptide from the
+  central compartment of the two-compartment C-peptide kinetic model, normally computed
+  from the Van Cauter 1992 population regression (age, body surface area, health status)
+  and supplied as data rather than estimated.
+source_aliases:
+- alias: K01
+  note: '`K01` -- Liu 2026 Source Data C-peptide model dataset (the paper''s Ke_cp).'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: Parameter-valued data column, like the per-subject `CPEPTIDE_K12` / `CPEPTIDE_K21`.
+  A model that derives the Van Cauter constants internally from `AGE`, `BSA` and health
+  status (as `Larizza_2018_cpeptideKinetics_M0.R` does) does not need these columns.
+gloss: canonical for per-subject C-peptide elimination rate constant
+section: Drug exposure metrics

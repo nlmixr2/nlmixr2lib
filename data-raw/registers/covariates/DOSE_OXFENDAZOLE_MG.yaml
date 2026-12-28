@@ -1,0 +1,23 @@
+names:
+- DOSE_OXFENDAZOLE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Per-dose-record administered oral oxfendazole dose, in mg. It is the
+  dose of the current administration, not the daily dose: a twice-daily regimen of
+  50 mg carries 50 on each record.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Assmus 2026 NONMEM `$INPUT` column (''Dose (mg)''), read in `$PK`
+    as `COV = (DOSE/34.7)**(-0.541)`.'
+  from: bullet
+example_models: Assmus_2026_oxfendazole.R
+notes: 'Reference: enters as the power term `(DOSE_OXFENDAZOLE_MG / 34.7)^-0.541`
+  on relative bioavailability, with the 34.7 mg reference dose and the exponent both
+  fixed from an earlier oral-suspension single-ascending-dose study. Auto-approved
+  member of the `DOSE_<drug>_<units>` family. Must not be named `DOSE`: a covariate
+  column literally named `DOSE` is consumed by rxode2''s event translation and never
+  reaches `model()`. The founding model is on the molar scale, so `amt` is in nmol
+  and this column carries the same dose in mg (nmol = mg * 1e6 / 315.35 for oxfendazole).'
+gloss: canonical for the administered oxfendazole dose of a dosing record, in milligrams
+section: Molecule-level physicochemical / developability attributes

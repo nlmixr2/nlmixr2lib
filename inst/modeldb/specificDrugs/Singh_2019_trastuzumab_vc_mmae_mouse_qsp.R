@@ -211,14 +211,14 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lvp_mmae <- fixed(log(0.523)); label("MMAE peripheral volume V2Drug (L/kg)") # Table 1: 0.523 [11]
 
     # ---- Tumor distribution (Table 1, literature [18-20]) ----
-    rcap <- fixed(8.0); label("Tumor capillary radius RCap (um)") # Table 1: 8.0
-    rkrogh <- fixed(75.0); label("Krogh radius, mean inter-capillary distance RKrogh (um)") # Table 1: 75.0
+    r_capillary <- fixed(8.0); label("Tumor capillary radius RCap (um)") # Table 1: 8.0
+    r_krogh <- fixed(75.0); label("Krogh radius, mean inter-capillary distance RKrogh (um)") # Table 1: 75.0
     perm <- fixed(334); label("Vascular permeability of T-vc-MMAE PADC (um/day)") # Table 1: 334
     perm_mmae <- fixed(21000); label("Vascular permeability of MMAE PDrug (um/day)") # Table 1: 21000
     dif <- fixed(0.022); label("Diffusivity of T-vc-MMAE DADC (cm^2/day)") # Table 1: 0.022
     dif_mmae <- fixed(0.25); label("Diffusivity of MMAE DDrug (cm^2/day)") # Table 1: 0.25
-    eps <- fixed(0.24); label("Tumor void fraction for T-vc-MMAE epsilonADC (unitless)") # Table 1: 0.24
-    eps_mmae <- fixed(0.44); label("Tumor void fraction for MMAE epsilonDrug (unitless)") # Table 1: 0.44
+    void_frac <- fixed(0.24); label("Tumor void fraction for T-vc-MMAE epsilonADC (unitless)") # Table 1: 0.24
+    void_frac_mmae <- fixed(0.44); label("Tumor void fraction for MMAE epsilonDrug (unitless)") # Table 1: 0.44
 
     # ---- Single-cell disposition (Table 1, fixed from refs [11,14]; per hour) ----
     kon <- fixed(0.03); label("ADC-HER2 association rate KonADC (1/nM/h)") # Table 1: 0.03 [14]
@@ -240,14 +240,14 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # ---- Tumor growth and tubulin-occupancy-driven kill (estimated from TGI) ----
     ldt_n87 <- log(13.5); label("Doubling time of N87 tumors DTN87 (day)") # Table 1: 13.5 (11.4%)
     ldt_mcf7 <- log(10.6); label("Doubling time of GFP-MCF7 tumors DTMCF7 (day)") # Table 1: 10.6 (18.7%)
-    lkmax <- log(1.03); label("Maximum kill rate Kmax (1/day)") # Table 1: 1.03 (31.3%)
+    lkkill <- log(1.03); label("Maximum kill rate Kmax (1/day)") # Table 1: 1.03 (31.3%)
     lkc50 <- log(96.8); label("Tubulin occupancy giving half-maximal kill KC50 (%)") # Table 1: 96.8 (13.2%)
     ltau <- log(2.03); label("Transit time of the death chain tau (day)") # Table 1: 2.03
     lhill <- log(15.02); label("Sigmoidicity of the occupancy-kill relationship gamma (unitless)") # Table 1: 15.02 (38.6%)
 
     # Between-mouse variability (Monolix log-normal; Table 1 reports the omega
     # as a percentage with its RSE in parentheses).
-    etalkmax ~ 0.01032 # Table 1: IIVKmax 10.16 (47%) -> omega 0.1016, omega^2 = 0.01032
+    etalkkill ~ 0.01032 # Table 1: IIVKmax 10.16 (47%) -> omega 0.1016, omega^2 = 0.01032
     etaltau ~ 0.03764 # Table 1: IIVtau 19.4 (32%) -> omega 0.194, omega^2 = 0.03764
 
     # Residual error magnitudes are not reported (Eq 24 gives only the ADAPT
@@ -293,7 +293,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # ---- tumor growth and kill parameters ----
     kg <- 0.693 / dt_tumor # Eq (15); also the intracellular dilution rate
-    kmax <- exp(lkmax + etalkmax)
+    kmax <- exp(lkkill + etalkkill)
     kc50 <- exp(lkc50)
     tau <- exp(ltau + etaltau)
     hill <- exp(lhill)
@@ -307,22 +307,22 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     nc_tumor <- tv_mm3 * 1e5
 
     # ---- vascular (2 P Rcap / Rkrogh^2, um) + surface (6 D / R^2, cm) exchange, 1/day ----
-    kx_adc <- 2 * perm * rcap / rkrogh^2 + 6 * dif / rtumor^2
-    kx_mmae <- 2 * perm_mmae * rcap / rkrogh^2 + 6 * dif_mmae / rtumor^2
+    kx_adc <- 2 * perm * r_capillary / r_krogh^2 + 6 * dif / rtumor^2
+    kx_mmae <- 2 * perm_mmae * r_capillary / r_krogh^2 + 6 * dif_mmae / rtumor^2
 
     c_adc <- central / vc # nM
-    ex_adc <- (c_adc - adc_ex_tumor / eps) * kx_adc # nM/day over tumor volume
-    c_mmae_tumor_ex <- mmae_ex_tumor / (tv * eps_mmae) # nM in tumor interstitium
+    ex_adc <- (c_adc - adc_ex_tumor / void_frac) * kx_adc # nM/day over tumor volume
+    c_mmae_tumor_ex <- mmae_ex_tumor / (tv * void_frac_mmae) # nM in tumor interstitium
     ex_mmae <- (mmae_central - c_mmae_tumor_ex) * kx_mmae # nM/day over tumor volume
 
     # HER2 binding per cell (molecules/cell/day), Eqs (8)/(10)
-    bind_adc <- kon_d * adc_ex_tumor / eps * (ag_ex - adc_bound_cell) -
+    bind_adc <- kon_d * adc_ex_tumor / void_frac * (ag_ex - adc_bound_cell) -
       koff_d * adc_bound_cell
     # Tubulin binding per cell (molecules/cell/day), Eqs (12)/(13)
     bind_tub <- kon_tub_cell * mmae_free_cell * (tub_tot_cell - mmae_tub_cell) -
       koff_tub_d * mmae_tub_cell
     # MMAE influx into one cell (molecules/cell/day), Eq (12)
-    influx_cell <- kin_d * (vcell / (tv * eps_mmae)) * (mmae_ex_tumor / sf)
+    influx_cell <- kin_d * (vcell / (tv * void_frac_mmae)) * (mmae_ex_tumor / sf)
     # Cells leaving the last death-transit compartment (cells/day), Eqs (22)-(23)
     death_cells <- tumor4 / tau * 1e5
 

@@ -1,0 +1,20 @@
+names:
+- depot_td_personalcare
+role: Skin-surface reservoir holding chemical deposited on the skin from personal
+  care products (PCPs), the second parallel dermal source in an aggregate dermal-exposure
+  model. Same mechanism as `depot_td_thermalpaper` (zero-order input over the uptake
+  period, first-order penetration into `a_skin`) but with the PCP-specific absorbed
+  fraction and penetration half-life.
+source_aliases:
+- alias: SSD2
+  note: '`SSD2` -- Karrer 2018 (deposited deSolve code, "Skin surface depot PCPs").'
+  from: bullet
+example_models:
+- Karrer_2018_bisphenolA_pbpk.R
+- Karrer_2018_bisphenolS_pbpk.R
+- Karrer_2018_bisphenolF_pbpk.R
+- Karrer_2018_bisphenolAF_pbpk.R
+notes: See `depot_td_thermalpaper`. Spelled-out source qualifier (`personalcare`,
+  not `pcp`) per the maintainers' standing preference to spell canonical tokens out.
+gloss: canonical transdermal skin-surface depot, personal-care-product source
+section: Depot dosing-route compartments

@@ -1,0 +1,20 @@
+names:
+- ASSAY_LAB_INDIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = drug concentrations quantified at the National Institute for Research
+  in Tuberculosis (NIRT) laboratory in Chennai, India; 0 = quantified at the University
+  of Cape Town Division of Clinical Pharmacology laboratory. Per-sample indicator.
+reference_category: 0 (University of Cape Town laboratory).
+example_models:
+- Galileya_2023_rifampicin.R
+- Galileya_2023_pyrazinamide.R
+notes: 'Member of the `ASSAY_LAB_<site>` family founded by `ASSAY_LAB_INTERTEK`. A
+  bioanalytical-site effect, not a patient property: simulations of new patients set
+  it to 0. In Galileya 2023 the India-assayed samples are those of the SHINE India
+  sites (about 5% of all samples); three participants were assayed in both laboratories
+  to support the comparison (Methods).'
+gloss: canonical for the India (NIRT, Chennai) vs University of Cape Town bioanalytical
+  laboratory indicator
+section: Formulation / assay / study

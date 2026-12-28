@@ -1,0 +1,35 @@
+names:
+- FORM_CEFQUINOME_LA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subcutaneous cefquinome dose is the long-acting in situ-forming
+  gel (poloxamer P407 25% with 2% carboxymethylcellulose, 20% cefquinome sulphate);
+  0 = the conventional subcutaneous solution. Per dose (occasion-level in a crossover);
+  it has no effect on intravenous doses.
+reference_category: 0 (conventional subcutaneous solution; the source's Monolix category
+  `FORMULATION_G_A_B` pooled the IV and conventional SC periods).
+source_aliases:
+- alias: FORMULATION
+  note: '`FORMULATION` category `G_C` -- Carceles-Rodriguez 2026 Tables S1/S2 (`beta_ka_tFORMULATION_G_C`,
+    `beta_gamma_tFORMULATION_G_C`); `SC-LA` / `SC-P407-CMC` -- text.'
+  from: header
+- alias: G_C
+  note: '`FORMULATION` category `G_C` -- Carceles-Rodriguez 2026 Tables S1/S2 (`beta_ka_tFORMULATION_G_C`,
+    `beta_gamma_tFORMULATION_G_C`); `SC-LA` / `SC-P407-CMC` -- text.'
+  from: header
+- alias: beta_ka_tFORMULATION_G_C
+  note: '`FORMULATION` category `G_C` -- Carceles-Rodriguez 2026 Tables S1/S2 (`beta_ka_tFORMULATION_G_C`,
+    `beta_gamma_tFORMULATION_G_C`); `SC-LA` / `SC-P407-CMC` -- text.'
+  from: header
+- alias: beta_gamma_tFORMULATION_G_C
+  note: '`FORMULATION` category `G_C` -- Carceles-Rodriguez 2026 Tables S1/S2 (`beta_ka_tFORMULATION_G_C`,
+    `beta_gamma_tFORMULATION_G_C`); `SC-LA` / `SC-P407-CMC` -- text.'
+  from: header
+example_models:
+- CarcelesRodriguez_2026_cefquinome_sheep.R
+- CarcelesRodriguez_2026_cefquinome_goat.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Set
+  it on the long-acting dose record and on the observations of that occasion.
+gloss: canonical for the long-acting subcutaneous cefquinome gel formulation indicator
+section: Formulation / assay / study

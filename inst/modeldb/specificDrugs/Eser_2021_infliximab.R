@@ -60,7 +60,8 @@ Eser_2021_infliximab <- function() {
       description = "Anti-drug antibody titer (time-varying)",
       units = "(reciprocal dilution)",
       type = "continuous",
-      reference_category = "0 (ADA-negative)",
+      negative_value = 0,
+      reference_category = NULL,
       notes = paste0(
         "Linear-titer zero-encoding convention: ADA-negative records carry ",
         "0, so the (1 + ADA_TITER)^0.304 factor on CL is 1. The supplement ",

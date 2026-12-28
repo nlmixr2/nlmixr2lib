@@ -1,0 +1,12 @@
+names:
+- prob_gi_imae_grade34
+role: Expected proportion (0..1) of a trial cohort experiencing a grade 3/4 immune-mediated
+  adverse event of the gastrointestinal organ class (for example colitis and diarrhoea),
+  output by a study-level logit meta-regression.
+example_models: Shulgin_2020_ici_gi_imae34_mbma.R
+notes: Immune-mediated (imAE), not merely treatment-related; distinct from the naldemedine
+  `prob_gi_*` severity-threshold family, which are individual-level landmark probabilities
+  of any gastrointestinal-disorder event. Subset of `prob_trae_grade34`.
+gloss: canonical cohort grade 3/4 gastrointestinal immune-mediated adverse-event proportion
+  output
+section: Survival / dropout cumulative-hazard compartments
