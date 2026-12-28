@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Levionnois 2022 dexmedetomidine ([doi:10.1111/jvp.13063](https://doi.org/10.1111/jvp.13063)) -- healthy Beagle dogs given IV dexmedetomidine alone or as racemic medetomidine.
+- Add Sitaruno 2022 vancomycin ([doi:10.1002/jcph.2070](https://doi.org/10.1002/jcph.2070)) -- critically ill Thai adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
