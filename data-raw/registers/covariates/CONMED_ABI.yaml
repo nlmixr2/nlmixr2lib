@@ -1,0 +1,30 @@
+names:
+- CONMED_ABI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is coadministered abiraterone acetate (oral CYP17A1 inhibitor
+  used in metastatic castration-resistant prostate cancer; also a clinically relevant
+  CYP2D6 / CYP2C8 inhibitor) at the PK observation, 0 = no abiraterone. Per-subject
+  in Yoshida 2021 because abiraterone coadministration was a study-design factor (every
+  patient in study GO27983 received 1000 mg abiraterone QD with prednisone / prednisolone
+  5 mg BID; six of 21 patients in JO29655 received abiraterone in stage 2; the other
+  three studies enrolled no abiraterone arms).
+reference_category: 0 (no concomitant abiraterone).
+source_aliases:
+- alias: ABIRATER
+  note: '`ABIRATER` -- used in `Yoshida_2021_ipatasertib.R` (Yoshida 2021 NONMEM control
+    stream variable name; same per-subject 0/1 orientation).'
+  from: bullet
+example_models: Yoshida_2021_ipatasertib.R
+notes: Specific scope until a second model legitimately ratifies abiraterone as a
+  covariate; promote to general once that happens. Distinct from `CONMED_AZOLE` (CYP3A4
+  inhibitor used for fungal indications) and from `CONMED_STEROID` (the prednisone
+  / prednisolone component that is always co-administered with abiraterone in mCRPC);
+  when a model explicitly separates abiraterone vs the steroid backbone, use both
+  covariates. Yoshida 2021 also reports that the precise mechanism of the abiraterone-on-ipatasertib
+  effect is unknown (the standard CYP3A4 / CYP2C8 / CYP2D6 routes were ruled out by
+  in-vitro and DDI studies), so the indicator captures the empirical exposure shift
+  rather than a defined enzyme-inhibition mechanism.
+gloss: canonical for concomitant abiraterone coadministration indicator
+section: Concomitant / prior medication

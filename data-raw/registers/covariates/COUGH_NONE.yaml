@@ -1,0 +1,15 @@
+names:
+- COUGH_NONE
+type: binary
+scope: specific
+units: (binary)
+description: No cough before treatment (1 = no cough, 0 = productive or non-productive
+  cough)
+reference_category: 0 (productive cough, the most common level)
+example_models:
+- Gewitz_2021_rifampicin_ttp.R
+- Gewitz_2021_rifapentine_ttp.R
+notes: 'Table 2 ''Time shift: productive cough, No cough'' multiplies the time to
+  half-maximum by 0.560.'
+gloss: canonical for absence of cough before tuberculosis treatment
+section: Infectious disease

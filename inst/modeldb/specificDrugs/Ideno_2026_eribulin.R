@@ -30,6 +30,8 @@ Ideno_2026_eribulin <- function() {
   # and Cc is scaled by 1000 to the same ng/mL. The effect compartment holds a
   # concentration (DADT(4) = KEO*(C1 - CE)), and the five Friberg states hold
   # neutrophil counts (cells/uL here; 10^3/uL in the source).
+  paper_specific_parameters <- c("lkprol")
+
   compartmentData <- list(
     central = list(analyte = "eribulin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "eribulin", units = "mg", specimen = "tissue", verified = TRUE),

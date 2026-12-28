@@ -1,0 +1,613 @@
+---
+title: "Heart rate in drug-resistant tuberculosis on bedaquiline (Vongjarudech 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Heart rate in drug-resistant tuberculosis on bedaquiline (Vongjarudech 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vongjarudech_2025_bedaquiline_hr"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vongjarudech_2025_bedaquiline_hr"))$description`
+* Article: <https://doi.org/10.1016/j.ijantimicag.2025.107460> (open access; PMC12107617)
+* Supplement: Supplementary data S1-S10 (ECG schedule, model equations, the
+  final NONMEM control stream, alternative and validation estimates, and a
+  worked QTcTBT table), at the same address.
+
+Tachycardia accompanies active tuberculosis and fades as the disease responds
+to treatment. Vongjarudech 2025 modelled that heart-rate (HR) normalisation in
+the two bedaquiline phase IIb trials, TMC207-C208 (bedaquiline or placebo) and
+TMC207-C209 (bedaquiline), and used the estimated half-life of the recovery,
+Tprog = 7.74 weeks, to build a time-varying QT correction factor for
+tuberculosis patients (QTcTBT) that moves from Olliaro's pre-treatment exponent
+0.4081 to Fridericia's 0.33 as heart rate recovers. The packaged model is the
+final HR model of Table 2; the correction factor is reproduced from its
+recovery rate below.
+
+The HR model has no PK part. The bedaquiline metabolite M2 enters as a
+time-varying concentration covariate: the authors supplied the individual M2
+concentration predicted at each ECG by the Svensson 2016 population PK model,
+which is in this package as `Svensson_2016_bedaquiline` and is used for that
+purpose in the simulations below.
+
+# Population
+
+`r readModelDb("Vongjarudech_2025_bedaquiline_hr")()$population$n_subjects`
+adults with drug-resistant pulmonary tuberculosis contributed 18,657 HR
+observations (Vongjarudech 2025 Table 1 and Results): 105 on placebo and 102 on
+bedaquiline in C208, and 233 on bedaquiline in C209, each with a background
+MDR-TB regimen. 65% were male; median age was 33 years (18-68) and median
+baseline weight 55 kg (30-113). Race was 35.7% Black, 23.9% Asian, 18.4%
+White, 6.4% Hispanic or Latino and 15.7% other. Half had MDR-TB, 17.3% pre-XDR
+and 10.2% XDR-TB; 9.3% were HIV-positive and 69.3% had lung cavitation. Median
+baseline albumin was 35 g/L (15-49) and median baseline MGIT time to positivity
+230.5 h (56-1008). ECGs were taken at about 08:00 before the dose and 5 h after
+it, in single or triplicate (Supplement S1). The external validation cohorts
+(A5343 DELIBERATE, n = 84; PROBeX, n = 170) re-estimated only the baseline,
+recovered HR, Tprog and residual error (Supplement S5) and are not part of the
+packaged model.
+
+```{r population}
+str(readModelDb("Vongjarudech_2025_bedaquiline_hr")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+`$THETA` and `$OMEGA` values printed in Supplement S3 are initial estimates
+(for example `TVBASEHR` 81.9 against the Table 2 estimate 78.2), so the typical
+values, IIV and correlations all come from Table 2; the structure, covariate
+reference values and constants come from Supplement S3.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lrbase` | log(78.2) beats/min | Table 2, 'Baseline HR (bpm)' |
+| `lrmin_hr` | log(73.1) beats/min | Table 2, 'Recovered HR (bpm)' |
+| `lk_recovery_hr` | log(log(2) / (7.74 * 168)) 1/h | Table 2, 'Tprog (weeks)' = 7.74; S3 `KPROG = LOG(2)/TPROG` |
+| `lamp1`, `tacro1` | log(6.2) beats/min, 15.7 h | Table 2, 'Amplitude 24 h', 'Peak time 24 h' |
+| `lamp2`, `tacro2` | log(1.65) beats/min, 10.1 h | Table 2, 'Amplitude 12 h', 'Peak time 12 h' |
+| `boxcox_lamp1` | -0.77 | Table 2, 'Box-Cox shape for IIV amplitudes'; S3 `ETAB3` |
+| `lemax` | log(0.179) | Table 2, 'Emax (fraction)' |
+| `lec50` | log(2600) ng/mL | Table 2, 'E50 (ng/mL)' |
+| `e_ttp_rbase` | -0.05 | Table 2; S2 Eq. F; S3 `COVMGIT = (MGIT/230.5)**THETA(10)` |
+| `e_age_rmin_hr` | 0.08 | Table 2; S2 Eq. G; S3 `COVAGE = (AGE/33)**THETA(11)` |
+| `e_wt_hr` | -0.2 | Table 2; S2 Eq. E; S3 `COVWT = (DBDWT/56)**THETA(12)` |
+| `e_alb_hr` | -0.22 | Table 2; S2 Eq. E; S3 `COVALB = (ALBB/35)**THETA(13)` |
+| `e_study_c209_hr` | 0.047 | Table 2; S3 `IF(STUDYNM.EQ.209) COVSTUDY = THETA(15)`; Figure 1 |
+| `etalrbase`, `etalrmin_hr`, `etalamp1` | 15%, 15.4%, 95.3% CV; r = 0.41, -0.26, -0.421 | Table 2 IIV column and footnote |
+| `etalec50` | 883.4% CV | Table 2 IIV column |
+| `propSd`, `addSd` | 0.084, 2.7 beats/min | Table 2 residual error; S3 `$SIGMA` |
+| `eta_re_prop`, `eta_re_add` | 23.6%, 38.5% CV; r = 0.38 | Table 2 residual-error rows and footnote; S3 `ETA(5)`, `ETA(6)` |
+| Time-on-treatment effect | closed form | Eq. 2; S2 Eq. A; S3 `$DES` `DADT(1) = KPROG*SSHR - KPROG*A(1)`, `A_0(1) = BASEHR` |
+| Circadian rhythm | 24-h + 12-h cosines | Eq. 3; S2 Eq. B; S3 `DIUR24`, `DIUR12`, `PI = 22/7` |
+| M2 effect | Emax | Eq. 5; S2 Eq. C; S3 `M2EF` |
+| Composite HR | product form | S2 Eqs. D-E; S3 `HR = (A(1) + DIUR) * (1-M2EF) * (COVWT) * (COVALB) * (1+COVSTUDY)` |
+| Residual error | proportional + additive, each with an eta | S3 `Y = IPRED*(1+EPS(1)*EXP(ETA(5))) + EPS(n)*EXP(ETA(6))` |
+
+Table 2 prints IIV as %CV = sqrt(exp(omega^2) - 1) (the Supplement S4 footnote
+gives the square root), so each variance is log(1 + CV^2); the S3 initial
+values (for example `OM 4 EC50 M2` 4.57, i.e. 976% CV, against 883.4% in
+Table 2) are consistent with that form and not with CV = sqrt(omega^2).
+
+# Typical-value checks
+
+The reference subject of Figure 1 is in C208, 33 years old, 56 kg, with
+albumin 35 g/L and MGIT time to positivity 230.5 h (9.604 days). All checks in
+this section are deterministic solves with the random effects removed.
+
+```{r reference-subject}
+mod <- readModelDb("Vongjarudech_2025_bedaquiline_hr")
+mod_typ <- rxode2::zeroRe(mod)
+
+ref_cov <- data.frame(
+  AGE = 33, WT = 56, ALB = 35, TTP_MGIT_BASE = 230.5 / 24, STUDY_C209 = 0,
+  CP_BEDAQUILINE_M2_NGML = 0
+)
+
+# Observation-only event table: one row per (time, clock time, covariate set).
+# The model has no ODE state, so every record is an evid = 0 observation and
+# every output is computed algebraically from that record's covariates. Grids
+# that vary a covariate at a fixed time put each row in its own subject, so no
+# two records of one subject share a time.
+make_obs <- function(time, tclock, cov = ref_cov, id = 1L) {
+  # A one-row `cov` applies to every record; otherwise `cov` has one row per record.
+  if (nrow(cov) == 1L) cov <- cov[rep(1L, length(time)), , drop = FALSE]
+  stopifnot(nrow(cov) == length(time))
+  data.frame(id = id, time = time, evid = 0L, TCLOCK = tclock) |>
+    dplyr::bind_cols(cov)
+}
+```
+
+## Recovery of heart rate on treatment
+
+```{r recovery}
+wk <- seq(0, 36, by = 0.5)
+sim_rec <- rxode2::rxSolve(mod_typ, events = make_obs(wk * 168, tclock = 12)) |>
+  as.data.frame()
+
+# Closed form from the printed Table 2 values, for the same subject.
+hr_closed <- 73.1 + (78.2 - 73.1) * exp(-log(2) * wk / 7.74)
+stopifnot(
+  # Same parameters on both sides: the only difference is floating point.
+  max(abs(sim_rec$hr_disease - hr_closed)) < 1e-8,
+  # Tprog is the half-life: halfway between 78.2 and 73.1 at 7.74 weeks.
+  abs(approx(wk, sim_rec$hr_disease, xout = 7.74)$y - (78.2 + 73.1) / 2) < 1e-3
+)
+
+ggplot(sim_rec, aes(time / 168, hr_disease)) +
+  geom_line() +
+  geom_hline(yintercept = c(78.2, 73.1), linetype = 2) +
+  geom_vline(xintercept = 7.74, linetype = 3) +
+  labs(
+    x = "Weeks after the start of treatment",
+    y = "Heart rate without circadian rhythm (beats/min)",
+    caption = "Typical subject; dashed lines: baseline 78.2 and recovered 73.1 beats/min; dotted: Tprog 7.74 weeks."
+  )
+```
+
+## Circadian rhythm
+
+The Results state that the combined 24-h and 12-h cycle peaks at about
+2.25 pm (read here as 14.25 h, the decimal-hour notation of Table 2) with an
+amplitude of 4.8 beats/min. The Table 2 estimates put the peak of the sum at
+13.66 h (13:40) with 4.86 beats/min; the top of the curve is flat, and at
+14.25 h the model is 4.82 beats/min, within 0.04 of the peak, so the paper's
+"approximately" covers both readings of the time.
+
+```{r circadian}
+clock <- seq(0, 24, by = 0.01)
+sim_circ <- rxode2::rxSolve(mod_typ, events = make_obs(rep(0, length(clock)), tclock = clock, id = seq_along(clock))) |>
+  as.data.frame() |>
+  dplyr::mutate(TCLOCK = clock)
+
+circ_peak <- sim_circ[which.max(sim_circ$circ), c("TCLOCK", "circ")]
+circ_at_1425 <- sim_circ$circ[which.min(abs(sim_circ$TCLOCK - 14.25))]
+circ_peak
+circ_at_1425
+stopifnot(
+  # Amplitude: 4.86 beats/min against the paper's 4.8.
+  abs(circ_peak$circ - 4.8) < 0.1,
+  # The peak is flat: the paper's 14.25 h lies within 0.05 beats/min of it.
+  circ_peak$circ - circ_at_1425 < 0.05,
+  abs(circ_peak$TCLOCK - 14.25) < 1
+)
+
+ggplot(sim_circ, aes(TCLOCK, circ)) +
+  geom_line() +
+  geom_point(data = circ_peak, colour = "red") +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(
+    x = "Clock time (h)", y = "Circadian component (beats/min)",
+    caption = "Typical subject; red point: the peak reported in the Results (about 14.25 h, 4.8 beats/min)."
+  )
+```
+
+## M2 effect
+
+The Results state that an M2 concentration of 300 ng/mL (close to the
+observed mean at week 2) lowers heart rate by 2% (95% CI 1-3%), "equivalent
+to a 1.6 bpm reduction from a 78.2 bpm baseline".
+
+```{r m2-effect}
+m2_grid <- c(0, 300, 1000, 2600, 10000)
+cov_m2 <- ref_cov[rep(1, length(m2_grid)), ]
+cov_m2$CP_BEDAQUILINE_M2_NGML <- m2_grid
+sim_m2 <- rxode2::rxSolve(
+  mod_typ,
+  events = make_obs(rep(0, length(m2_grid)), tclock = 12, cov = cov_m2, id = seq_along(m2_grid))
+) |>
+  as.data.frame() |>
+  dplyr::mutate(M2 = m2_grid)
+
+sim_m2 |>
+  dplyr::transmute(
+    `M2 (ng/mL)` = M2,
+    `HR decrease (%)` = round(100 * m2_effect, 2),
+    `Decrease from 78.2 beats/min` = round(78.2 * m2_effect, 2)
+  ) |>
+  knitr::kable(caption = "M2 effect on heart rate for the typical subject.")
+
+eff_300 <- sim_m2$m2_effect[sim_m2$M2 == 300]
+stopifnot(
+  round(100 * eff_300) == 2,
+  # At EC50 the effect is half of Emax.
+  abs(sim_m2$m2_effect[sim_m2$M2 == 2600] - 0.179 / 2) < 1e-10
+)
+```
+
+The model gives 1.85% at 300 ng/mL, which rounds to the paper's 2%, and a
+`r round(78.2 * eff_300, 2)` beats/min reduction from 78.2; the paper's
+1.6 beats/min is 2% of 78.2, i.e. the rounded percentage applied to the
+baseline.
+
+## Covariate effects (Figure 1)
+
+Figure 1 plots each covariate effect at the observed extremes relative to the
+reference subject: on the baseline HR for MGIT time to positivity, on the
+recovered HR for age, and on the composite HR for weight, albumin and study.
+The figure values below were read off the plot by the maintainers.
+
+```{r figure-1}
+forest <- tibble::tribble(
+  ~covariate,        ~value,  ~output,        ~figure,
+  "TTP_MGIT_BASE",   56,      "rbase",        1.070,
+  "TTP_MGIT_BASE",   1008,    "rbase",        0.878,
+  "AGE",             18,      "rmin_hr",      0.952,
+  "AGE",             68,      "rmin_hr",      1.061,
+  "WT",              30,      "composite",    1.136,
+  "WT",              119,     "composite",    0.857,
+  "ALB",             15,      "composite",    1.203,
+  "ALB",             49,      "composite",    0.930,
+  "STUDY_C209",      1,       "composite",    1.047
+)
+
+cov_forest <- ref_cov[rep(1, nrow(forest) + 1), ]
+for (i in seq_len(nrow(forest))) {
+  # TTP is supplied in days; Figure 1 labels it in hours.
+  v <- if (forest$covariate[i] == "TTP_MGIT_BASE") forest$value[i] / 24 else forest$value[i]
+  cov_forest[[forest$covariate[i]]][i + 1] <- v
+}
+sim_forest <- rxode2::rxSolve(
+  mod_typ,
+  events = make_obs(rep(0, nrow(cov_forest)), tclock = 12, cov = cov_forest, id = seq_len(nrow(cov_forest)))
+) |>
+  as.data.frame()
+
+# Composite multiplier = hr / (hr_disease + circ), the product of the weight,
+# albumin and study factors (M2 is zero here).
+composite <- sim_forest$hr / (sim_forest$hr_disease + sim_forest$circ)
+forest$model <- vapply(seq_len(nrow(forest)), function(i) {
+  out <- forest$output[i]
+  x <- if (out == "composite") composite else sim_forest[[out]]
+  x[i + 1] / x[1]
+}, numeric(1))
+
+forest |>
+  dplyr::mutate(model = round(model, 3), difference = round(model - figure, 3)) |>
+  dplyr::rename(
+    Covariate = covariate, Value = value, `Applies to` = output,
+    `Figure 1` = figure, Model = model, Difference = difference
+  ) |>
+  knitr::kable(caption = "Covariate ratios relative to the reference subject (Figure 1).")
+
+# The 1008-h time-to-positivity point is excluded: see Assumptions and deviations.
+chk <- forest[!(forest$covariate == "TTP_MGIT_BASE" & forest$value == 1008), ]
+stopifnot(max(abs(chk$model - chk$figure)) < 0.01)
+```
+
+Eight of the nine plotted points agree with the model to within 0.01. The
+remaining one, baseline time to positivity of 1008 h, is plotted at about 0.88,
+whereas the printed exponent gives (1008 / 230.5)^-0.05 = 0.929; the 56-h point
+on the same exponent agrees (1.073 against about 1.07), so the plotted 1008-h
+value is not reproducible from Table 2 or Supplement S3 and is recorded below.
+
+# Time-varying QT correction factor (Figure 3 and Supplement S10)
+
+The paper's correction factor is
+CF(t) = 0.4081 - 0.0781 * (1 - exp(-log(2) * t / 7.74)), t in weeks after the
+start of treatment (Eq. 6), applied as QTcTBT = QT / RR^CF(t). It takes the
+recovery rate of the HR model, so it is computed here from the packaged
+`lk_recovery_hr`. Supplement S10 tabulates CF(t) and two worked QTc examples
+weekly to week 36.
+
+```{r cf-s10}
+k_rec <- exp(rxode2::rxode2(mod)$theta[["lk_recovery_hr"]]) # 1/h
+cf_fun <- function(week) 0.4081 - 0.0781 * (1 - exp(-k_rec * 168 * week))
+qtc <- function(qt, hr, cf) qt / (60 / hr)^cf
+
+# Supplement S10, spliced from the source table.
+s10 <- tibble::tribble(
+  ~week, ~cf, ~qtcf_400_80, ~qtctbt_400_80, ~qtcf_450_100, ~qtctbt_450_100,
+  0, 0.4081, 440, 450, 533, 554,
+  1, 0.4014, 440, 449, 533, 552,
+  2, 0.3953, 440, 448, 533, 551,
+  3, 0.3897, 440, 447, 533, 549,
+  4, 0.3846, 440, 447, 533, 548,
+  5, 0.3799, 440, 446, 533, 546,
+  6, 0.3756, 440, 446, 533, 545,
+  7, 0.3717, 440, 445, 533, 544,
+  8, 0.3682, 440, 445, 533, 543,
+  9, 0.3649, 440, 444, 533, 542,
+  10, 0.3619, 440, 444, 533, 541,
+  11, 0.3592, 440, 444, 533, 541,
+  12, 0.3567, 440, 443, 533, 540,
+  13, 0.3544, 440, 443, 533, 539,
+  14, 0.3523, 440, 443, 533, 539,
+  15, 0.3504, 440, 442, 533, 538,
+  16, 0.3486, 440, 442, 533, 538,
+  17, 0.347, 440, 442, 533, 537,
+  18, 0.3456, 440, 442, 533, 537,
+  19, 0.3442, 440, 442, 533, 537,
+  20, 0.343, 440, 441, 533, 536,
+  21, 0.3419, 440, 441, 533, 536,
+  22, 0.3409, 440, 441, 533, 536,
+  23, 0.34, 440, 441, 533, 535,
+  24, 0.3391, 440, 441, 533, 535,
+  25, 0.3383, 440, 441, 533, 535,
+  26, 0.3376, 440, 441, 533, 535,
+  27, 0.337, 440, 441, 533, 535,
+  28, 0.3364, 440, 441, 533, 534,
+  29, 0.3358, 440, 441, 533, 534,
+  30, 0.3353, 440, 441, 533, 534,
+  31, 0.3349, 440, 440, 533, 534,
+  32, 0.3344, 440, 440, 533, 534,
+  33, 0.3341, 440, 440, 533, 534,
+  34, 0.3337, 440, 440, 533, 534,
+  35, 0.3334, 440, 440, 533, 534,
+  36, 0.3331, 440, 440, 533, 533
+)
+
+s10_model <- s10 |>
+  dplyr::transmute(
+    week,
+    cf_paper = cf,
+    cf_model = cf_fun(week),
+    qtctbt_400_80_model = round(qtc(400, 80, cf_model)),
+    qtctbt_450_100_model = round(qtc(450, 100, cf_model)),
+    qtcf_400_80_model = round(qtc(400, 80, 0.33)),
+    qtcf_450_100_model = round(qtc(450, 100, 0.33))
+  )
+
+stopifnot(
+  # The table prints CF to 4 decimals.
+  max(abs(s10_model$cf_model - s10$cf)) <= 5e-5 + 1e-12,
+  all(s10_model$qtctbt_400_80_model == s10$qtctbt_400_80),
+  all(s10_model$qtctbt_450_100_model == s10$qtctbt_450_100),
+  all(s10_model$qtcf_400_80_model == s10$qtcf_400_80),
+  all(s10_model$qtcf_450_100_model == s10$qtcf_450_100)
+)
+
+s10_model |>
+  dplyr::filter(week %in% c(0, 1, 2, 4, 8, 12, 16, 24, 36)) |>
+  dplyr::mutate(cf_model = round(cf_model, 4)) |>
+  dplyr::select(week, cf_paper, cf_model, qtctbt_400_80_model, qtctbt_450_100_model) |>
+  dplyr::rename(
+    Week = week, `CF (S10)` = cf_paper, `CF (model)` = cf_model,
+    `QTcTBT, QT 400 ms, HR 80` = qtctbt_400_80_model,
+    `QTcTBT, QT 450 ms, HR 100` = qtctbt_450_100_model
+  ) |>
+  knitr::kable(caption = "Correction factor and worked QTcTBT examples (Supplement S10); all 37 rows match.")
+```
+
+```{r figure-3}
+# Replicates Figure 3: CF(t) for Tprog = 7.74 weeks (C208 + C209), its 95% CI
+# (5.17-10.27 weeks), and the validation-cohort estimates (Supplement S5).
+cf_tprog <- function(week, tprog) 0.4081 - 0.0781 * (1 - exp(-log(2) * pmax(week, 0) / tprog))
+wk_grid <- seq(-4, 50, by = 0.25)
+cf_curves <- tidyr::expand_grid(
+  week = wk_grid,
+  tprog = c(`C208 + C209 (7.74)` = 7.74, `A5343 (8.51)` = 8.51, `PROBeX (9.46)` = 9.46)
+) |>
+  dplyr::mutate(
+    source = rep(c("C208 + C209 (7.74)", "A5343 (8.51)", "PROBeX (9.46)"), times = length(wk_grid)),
+    cf = cf_tprog(week, tprog)
+  )
+cf_band <- data.frame(
+  week = wk_grid,
+  lo = cf_tprog(wk_grid, 5.17),
+  hi = cf_tprog(wk_grid, 10.27)
+)
+
+ggplot() +
+  geom_ribbon(data = cf_band, aes(week, ymin = lo, ymax = hi), fill = "pink", alpha = 0.6) +
+  geom_line(data = cf_curves, aes(week, cf, colour = source)) +
+  geom_hline(yintercept = c(0.4081, 0.33)) +
+  labs(
+    x = "Time after treatment start (weeks)", y = "Correction factor", colour = "Tprog (weeks)",
+    caption = "Replicates Figure 3 of Vongjarudech 2025; band: Tprog 95% CI 5.17-10.27 weeks."
+  )
+```
+
+# Simulated cohort (Figure 2A)
+
+Figure 2A is a VPC of the development data, C208 and C209, by week. The
+virtual cohort below follows the Table 1 arm sizes and covariate medians and
+ranges. ECGs are simulated weekly from day 1 to week 24 at 08:00 and 13:00
+(before the dose and 5 h after it, Supplement S1), with treatment starting at
+08:00 on day 1.
+
+The M2 concentrations of the bedaquiline subjects come from a typical-value
+solve of `Svensson_2016_bedaquiline` (the PK model the authors used) for the
+standard regimen of 400 mg once daily for 2 weeks and then 200 mg three times
+weekly, for a 56-kg, 33-year-old non-Black subject with albumin 3.5 g/dL (that
+model's albumin is in g/dL).
+
+```{r m2-trajectory}
+ecg_hours <- sort(c(seq(0, 24 * 168, by = 168), seq(0, 24 * 168, by = 168) + 5))
+
+dose_times <- c(
+  seq(0, 13 * 24, by = 24),                                   # 400 mg daily, weeks 1-2
+  as.vector(outer(c(0, 48, 96), 14 * 24 + 168 * (0:21), "+")) # 200 mg Mon/Wed/Fri, weeks 3-24
+)
+pk_events <- dplyr::bind_rows(
+  data.frame(time = dose_times, evid = 1L, cmt = "depot",
+             amt = ifelse(dose_times < 14 * 24, 400, 200)),
+  # Two-endpoint model (Cc, Cc_m2): observation rows carry dvid 1 (Cc); both
+  # outputs are returned on every row.
+  data.frame(time = ecg_hours, evid = 0L, cmt = "central", amt = 0, dvid = 1L)
+) |>
+  dplyr::mutate(id = 1L, WT = 56, ALB = 3.5, AGE = 33, RACE_BLACK = 0) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+pk_typ <- rxode2::zeroRe(readModelDb("Svensson_2016_bedaquiline"))
+m2_traj <- rxode2::rxSolve(pk_typ, events = pk_events) |>
+  as.data.frame() |>
+  dplyr::transmute(time, M2_ngml = Cc_m2 * 1000)
+
+m2_wk2 <- m2_traj$M2_ngml[m2_traj$time %in% c(2 * 168, 2 * 168 + 5)]
+m2_wk2
+```
+
+The typical M2 concentration at the week-2 ECGs is
+`r round(min(m2_wk2))`-`r round(max(m2_wk2))` ng/mL, of the same order as the
+"close to the observed mean at week 2" value of 300 ng/mL the paper quotes.
+
+```{r cohort}
+rxode2::rxSetSeed(20251208)
+set.seed(20251208)
+
+# Draw from a log-normal with the given median, rejecting and redrawing values
+# outside the observed range so the range is a definition, not a clamp.
+rlnorm_range <- function(n, median, sdlog, lo, hi) {
+  x <- rlnorm(n, log(median), sdlog)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rlnorm(sum(bad), log(median), sdlog)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+# Arm sizes in proportion to Table 1 (105 / 102 / 233 of 440), 200 subjects.
+arms <- tibble::tibble(
+  arm = c("C208 placebo", "C208 bedaquiline", "C209 bedaquiline"),
+  n = c(48L, 46L, 106L),
+  STUDY_C209 = c(0, 0, 1),
+  bdq = c(FALSE, TRUE, TRUE)
+)
+
+subj <- arms |>
+  tidyr::uncount(n) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    AGE = rlnorm_range(dplyr::n(), 33, 0.30, 18, 68),
+    WT = rlnorm_range(dplyr::n(), 55, 0.20, 30, 113),
+    ALB = rlnorm_range(dplyr::n(), 35, 0.20, 15, 49),
+    TTP_MGIT_BASE = rlnorm_range(dplyr::n(), 230.5, 0.70, 56, 1008) / 24
+  )
+
+events <- tidyr::expand_grid(id = subj$id, time = ecg_hours) |>
+  dplyr::left_join(subj, by = "id") |>
+  dplyr::left_join(m2_traj, by = "time") |>
+  dplyr::mutate(
+    evid = 0L,
+    TCLOCK = (8 + time) %% 24,
+    CP_BEDAQUILINE_M2_NGML = ifelse(bdq, M2_ngml, 0)
+  ) |>
+  dplyr::select(id, time, evid, TCLOCK, AGE, WT, ALB, TTP_MGIT_BASE,
+                STUDY_C209, CP_BEDAQUILINE_M2_NGML, arm) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::mutate(week = round(time / 168))
+
+vpc <- sim |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(week)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "red") +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  coord_cartesian(ylim = c(40, 160)) +
+  labs(
+    x = "Weeks", y = "Heart rate (bpm)",
+    caption = "Simulated median and 2.5th-97.5th percentiles, 200 subjects; compare Figure 2A of Vongjarudech 2025."
+  )
+```
+
+Figure 2A shows a median of about 82 beats/min at the start of treatment and
+about 76 beats/min at week 24, with 2.5th and 97.5th percentiles of about 55
+and 120 beats/min at the start. The simulated medians are compared with those
+read-off values on the centre of the distribution only, since the tails of a
+200-subject cohort vary between machines.
+
+```{r vpc-check}
+med0 <- vpc$p50[vpc$week == 0]
+med24 <- vpc$p50[vpc$week == 24]
+c(week0 = med0, week24 = med24)
+stopifnot(
+  abs(med0 - 82) < 5,
+  abs(med24 - 76) < 5,
+  # The recovery shows as a fall in the median of more than 2 beats/min.
+  med0 - med24 > 2
+)
+```
+
+# Assumptions and deviations
+
+- **Table 2 rather than the S3 control stream for every value.** The
+  `$THETA` / `$OMEGA` records in Supplement S3 differ from Table 2 (for
+  example `TVBASEHR` 81.9 vs 78.2, `TVTPROG` 1246 h = 7.42 weeks vs 7.74 weeks,
+  `EC50 M2` 2529 vs 2600 ng/mL) and are initial estimates; the `$SIGMA`
+  values do reproduce Table 2 (sqrt(0.00711) = 0.084, sqrt(7.46) = 2.73).
+- **Time-on-treatment effect as a closed form.** S3 integrates
+  `DADT(1) = KPROG*SSHR - KPROG*A(1)` from `A(1) = BASEHR`; the packaged model
+  uses its exact solution (Eq. 2 / S2 Eq. A) with `t` the time after the
+  start of treatment, so no ODE state is needed. Records before treatment
+  (`t < 0`, such as the day -1 ECGs) extrapolate the exponential backwards by a
+  negligible amount (0.07 beats/min one day before treatment for the typical
+  subject); set `t = 0` for pre-treatment records to reproduce the baseline
+  exactly.
+- **pi = 22/7.** The authors' control stream evaluates the cosines with
+  `PI = 22/7`, and the acrophases were estimated with it, so the model uses
+  the same constant. It shifts the cosines by less than 0.002 rad.
+- **One eta on both circadian amplitudes.** As in S3, a single Box-Cox
+  transformed eta multiplies both the 24-h and 12-h amplitudes; it is named
+  after the first amplitude (`etalamp1`, `boxcox_lamp1`).
+- **Residual error.** S3 uses one proportional epsilon and three additive
+  epsilons with a common variance, one per triplicate replicate (`REPL` 1-3).
+  Without an `L2` data item those are independent across records, so a
+  single reading has a proportional plus an additive error, each scaled by its
+  own eta; the model encodes this as `combined2`. Each residual magnitude is
+  log-normal across subjects with the Table 2 CVs and correlation.
+- **Study indicator.** The source column is `STUDYNM` (208 or 209) with C208 as
+  the reference; the model uses `STUDY_C209` (1 = C209). Table 2, Figure 1 and
+  S3 all give a 4.7% higher composite HR in C209; the sentence in the Results
+  that C209 had "typically lower HR" contradicts all three and is not used.
+- **Albumin units.** Table 1 heads the albumin rows 'mg/dl', but the values
+  (median 35, range 15-49) and the Figure 1 labels are g/L; the reference is
+  35 g/L. Albumin is the baseline value, held constant per subject.
+- **Time to positivity units.** The register column `TTP_MGIT_BASE` is in days;
+  the source column is in hours with the 230.5-h median as reference, so the
+  model multiplies by 24.
+- **Missing covariates.** S3 imputes a missing MGIT TTP, weight or albumin to
+  the median (230.5 h, 56 kg, 35 g/L) and a missing M2 concentration to 0;
+  supply those values for subjects without the covariate.
+- **Figure 1, 1008-h time-to-positivity point.** The figure shows about 0.88,
+  but the printed exponent -0.05 with reference 230.5 h gives 0.929 (an
+  exponent of about -0.088 would be needed). The other eight plotted points,
+  including the 56-h point on the same exponent, agree with the model within
+  0.01, so the point is excluded from the check and the printed exponent is
+  kept.
+- **Circadian peak time.** The sum of the two Table 2 cosines peaks at
+  13.66 h (13:40) with 4.86 beats/min, against "approximately at 2.25 pm"
+  and 4.8 beats/min in the Results. The curve is within 0.04 beats/min of its
+  peak over that interval, so the check above tests the amplitude and that
+  14.25 h lies on the flat top rather than the exact clock time.
+- **Virtual cohort.** Covariates are drawn from log-normal distributions with
+  the Table 1 medians and redrawn outside the Table 1 ranges; their spreads
+  are not reported and were chosen by the maintainers. Weight is held at its
+  baseline value (the model uses time-varying weight). Bedaquiline subjects
+  share the typical M2 trajectory of `Svensson_2016_bedaquiline`; the paper
+  used individual predictions from that model. ECGs are simulated at two clock
+  times each week rather than on the exact Supplement S1 schedule.
+- **Not packaged.** The model without the M2 effect (Supplement S4, an
+  alternative assumption) and the re-estimated baseline, recovered HR, Tprog and
+  residual error in the A5343 and PROBeX validation data (Supplement S5) are
+  not separate models; the S5 Tprog values are used only in the Figure 3
+  replicate.
+- **Literature check.** No erratum or correction notice was found on
+  EuropePMC (checked 2026-12-24). A commentary (Keikha 2025,
+  doi:10.1016/j.ijantimicag.2025.107510) and the authors' reply
+  (doi:10.1016/j.ijantimicag.2025.107539) were published; neither is a
+  correction notice.

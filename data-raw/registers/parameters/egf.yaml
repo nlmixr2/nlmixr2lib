@@ -1,0 +1,9 @@
+names:
+- egf
+type: paper-named-param
+role: Epidermal growth factor concentration.
+example_models:
+- Hu_2026_trametinib_qsp.R
+- Krippendorff_2012_zalutumumab_cyno.R
+gloss: canonical epidermal growth factor concentration
+section: Paper-named mechanistic parameters

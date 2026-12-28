@@ -1,0 +1,37 @@
+names:
+- MIX_ELEV_IL6
+type: binary
+scope: general
+units: (binary)
+description: 'Per (subject, chemotherapy cycle) latent mixture-model class indicator:
+  1 = this cycle has an elevated IL-6 production surge (the IL-6 surge function g_IL6(t)
+  is active and adds the relative-surge term `(1 + g_IL6(t))` to the IL-6 production
+  rate); 0 = no elevated IL-6 production in this cycle (the surge function is zeroed
+  and IL-6 follows its baseline turnover only). Not a measured clinical covariate
+  -- the gate implements the NONMEM `$MIXTURE` block frequency that the Netterberg
+  2018 model estimated from the data. Time-fixed within a single chemotherapy cycle;
+  redrawn independently between cycles 1 and 4 in the paper''s cohort.'
+reference_category: 0 (no elevated IL-6 production this cycle; the complement of the
+  surge-active subpopulation).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Netterberg 2018 estimation
+    run; the binary indicator is `MIX_ELEV_IL6 = as.integer(elevation-active component)`.
+    The paper reports 16 subpopulations across the 2 cycles x 2 biomarkers indicator
+    combinations, but the marginal IL-6-elevation probability per cycle is a single
+    value (Table 2 Pelevation,IL-6 = 63.4 %, RSE 10 %).'
+  from: header
+example_models:
+- Netterberg_2018_breast_cancer_FN_biomarkers.R
+- Netterberg_2018_breast_cancer_FN_tte_preFN.R
+- Netterberg_2018_breast_cancer_FN_tte_atFN.R
+notes: General scope because acute-phase biomarker surge mixtures recur in cytotoxic-chemotherapy
+  IL-6 / CRP turnover models (any future paper modelling a Friberg-style IL-6 surge
+  with a NONMEM mixture-component frequency should reuse this canonical). For typical-value
+  simulation set `MIX_ELEV_IL6 = 1` (the dominant 63.4 % per-cycle phenotype); for
+  population simulation, draw `MIX_ELEV_IL6 ~ Bernoulli(0.634)` per (subject, cycle).
+  The companion `MIX_ELEV_CRP` indicator gates the CRP surge function in the same
+  model.
+gloss: 'canonical for binary cycle-level mixture-model class indicator: elevated-IL-6-production-surge
+  active vs no-surge subpopulation'
+section: Occasion / period (IOV)

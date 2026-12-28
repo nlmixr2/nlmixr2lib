@@ -1,0 +1,34 @@
+names:
+- STUDY_AMES
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase I AMES study (NCT02968914), which compared
+  benralizumab PK exposure after administration by accessorized prefilled syringe
+  versus autoinjector in 180 healthy volunteers given a single 30 mg subcutaneous
+  dose, 0 = subject enrolled in any of the other studies of the pooled analysis.
+reference_category: 0 (any of the other 11 studies in the Jin 2025 pooled analysis).
+source_aliases:
+- alias: STUDYN
+  note: '`STUDYN` -- the numeric study identifier column (Jin 2025 Resource 1); the
+    indicator is derived from it.'
+  from: bullet
+- alias: Fa1S30
+  note: '`Fa1S30`, `FaslS30`, `AMES` -- the parameter-name and footnote spellings
+    Jin 2025 Resource 10 uses for the study-specific bioavailability (the `FaslS30`
+    spelling in the Resource 10 row label is a typo for `Fa1S30`, which the same table''s
+    footnote uses).'
+  from: bullet
+example_models: Jin_2025_benralizumab.R
+notes: 'Sibling of `STUDY_MICP220`. This stratum exists for a diagnostic reason worth
+  preserving: external validation of the legacy model under-predicted the AMES concentrations,
+  and Jin 2025 Results 3.2 tested injection site (`ILOC`), healthy status and an AMES
+  study effect on Fa1, CL and V2 before concluding that ''the model featuring an effect
+  of AMES on Fa1 performed best''. The injection-site and healthy-status alternatives
+  were rejected -- the healthy-status effect improved AMES but degraded the other
+  healthy-volunteer study -- so the study indicator is deliberately narrower than
+  the physiological covariates it displaced, and must not be re-interpreted as a healthy-volunteer
+  or injection-device effect.'
+gloss: canonical for the benralizumab AMES autoinjector-versus-prefilled-syringe study
+  indicator
+section: Formulation / assay / study

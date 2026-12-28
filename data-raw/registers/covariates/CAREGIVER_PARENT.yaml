@@ -1,0 +1,19 @@
+names:
+- CAREGIVER_PARENT
+type: binary
+scope: general
+units: (binary)
+description: 1 = the paediatric or adolescent participant's primary caregiver is a
+  parent; 0 = otherwise. One of a set of mutually exclusive caregiver indicators (`CAREGIVER_PARENT`
+  / `CAREGIVER_AUNT_UNCLE` / `CAREGIVER_SIBLING`); all 0 is the model's reference
+  caregiver (a grandparent in Ngara 2020).
+reference_category: 0 (reference caregiver, when the other `CAREGIVER_` indicators
+  are also 0; record which caregiver the model treats as reference).
+example_models: Ngara_2020_atazanavir.R
+notes: A caregiver-structure proxy for adherence support in paediatric HIV care. A
+  paper using a different reference caregiver may reuse this family; a paper with
+  another caregiver level registers a further `CAREGIVER_<ROLE>` member. Spelled-out
+  names, following the standing preference for new canonicals. Ratified by the maintainers
+  with the Ngara 2020 extraction.
+gloss: canonical for parent-as-primary-caregiver indicator
+section: Lifestyle / medical history

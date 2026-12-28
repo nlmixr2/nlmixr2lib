@@ -127,7 +127,7 @@ Trang_2021_meropenem <- function() {
     # CL = (CLNR * (1 + shift * RGRP) + CLR,max * eGFR^h / (eGFR50^h + eGFR^h))
     #      * (WT/80)^0.75 * (AGE/58)^theta_age
     # (functional form from the FDA review Equation 1; see covariateData).
-    lcl_nonren <- log(3.85)
+    lcl_nonrenal <- log(3.85)
     label("Nonrenal clearance at eGFR > 30 mL/min/1.73 m^2, 80 kg, 58 years (L/h)") # Table 2, 'CL NR' = 3.85 L/h (%SEM 0.70)
     lcl_renal_max <- log(6.58)
     label("Maximal renal clearance, 80 kg, 58 years (L/h)") # Table 2, 'CL R,max' = 6.58 L/h (%SEM 3.20)
@@ -155,7 +155,7 @@ Trang_2021_meropenem <- function() {
     # Covariate effects.
     e_age_cl <- -0.526
     label("Power exponent of age on CL (unitless)") # Table 2, 'Power coefficient of age on CL' = -0.526 (%SEM 16.7)
-    e_rgrp_cl_nonren <- -0.650
+    e_rgrp_cl_nonrenal <- -0.650
     label("Proportional shift in nonrenal CL for eGFR <= 30 mL/min/1.73 m^2 (fraction)") # Table 2, 'Proportional shift with renal group on CL NR' = -0.650 (%SEM 10.1)
 
     # IIV. Table 2 reports %CV; omega^2 = log(CV^2 + 1). The final model
@@ -189,13 +189,13 @@ Trang_2021_meropenem <- function() {
     crcl50 <- exp(lcrcl50)
 
     # Nonrenal and renal clearance arms at the reference weight and age.
-    cl_nonren <- exp(lcl_nonren) * (1 + e_rgrp_cl_nonren * rgrp)
+    cl_nonrenal <- exp(lcl_nonrenal) * (1 + e_rgrp_cl_nonrenal * rgrp)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
-    frac_renal <- cl_renal / (cl_nonren + cl_renal)
+    frac_renal <- cl_renal / (cl_nonrenal + cl_renal)
 
     # 2. Individual PK parameters. Weight and age scale total CL; the
     #    renal fraction is carried unchanged into the urine arm.
-    cl <- (cl_nonren + cl_renal) * (WT / 80)^e_wt_cl * (AGE / 58)^e_age_cl *
+    cl <- (cl_nonrenal + cl_renal) * (WT / 80)^e_wt_cl * (AGE / 58)^e_age_cl *
       exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
     q <- exp(lq + etalq) * (WT / 80)^e_wt_q

@@ -1,0 +1,442 @@
+---
+title: "Dexmedetomidine in rats on ECMO (Sato 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine in rats on ECMO (Sato 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sato_2025_dexmedetomidine_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sato_2025_dexmedetomidine_rat"))$description`
+* Article: <https://doi.org/10.7759/cureus.82165> (open access; PMC12079145)
+
+Sato et al. evaluated dexmedetomidine (DEX) disposition in an in vitro
+heparin-coated polyvinyl chloride circuit (15 mL rat plasma, 10 ug bolus, no
+oxygenator; ~85% recovery over 24 h) and in an in vivo rat veno-arterial
+extracorporeal membrane oxygenation (ECMO) experiment. Six anaesthetised,
+mechanically ventilated male Sprague-Dawley rats received a single 20 ug/kg
+intravenous bolus of dexmedetomidine; three were placed on ECMO 2 min after
+dosing and three sham-operated rats served as controls. Plasma
+dexmedetomidine concentrations over 180 min were fitted with a
+two-compartment population PK model in NONMEM 7.5.1. ECMO was the only
+covariate evaluated and was retained as a multiplicative reduction on
+clearance (`0.29`-fold, corresponding to roughly 71% lower clearance on
+ECMO; the paper text states 75% lower).
+
+# Population
+
+Six adult male Sprague-Dawley rats (14-16 weeks old, 400-450 g) were divided
+evenly into an ECMO group (n = 3) and a sham-operated control group (n = 3)
+under isoflurane anaesthesia and mechanical ventilation (Methods, Anesthesia,
+surgical preparation, and ECMO; Experimental design). The veno-arterial ECMO
+circuit drained the right external jugular vein and returned blood through
+the left common carotid artery via a polypropylene membrane oxygenator
+(0.033 m^2) and roller pump primed with 7 mL saline and 1 mL (1000 IU)
+heparin, targeting 60-70 mL/kg/min flow. Baseline and during-ECMO
+haemodynamic variables (PaO2, PaCO2, blood pressure, heart rate, pH, and
+haemoglobin) are reported in Table 1 of the article. Forty-eight plasma
+samples were collected across eight time points: 2 min after the 20 ug/kg
+bolus (before ECMO initiation) and at 5, 15, 30, 45, 60, 120, and 180 min
+after ECMO initiation (Figure 1; Results, Pharmacokinetic analysis).
+
+The same information is available programmatically via
+`readModelDb("Sato_2025_dexmedetomidine_rat")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in
+`inst/modeldb/specificDrugs/Sato_2025_dexmedetomidine_rat.R`. The table below
+collects all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, sham) | log(1.15 L/h) | Table 3, theta CL Sham = 1.15 L/hr (RSE 54.0%) |
+| `lvc` (V1) | log(0.93 L) | Table 3, theta V1 = 0.93 L (RSE 22.8%) |
+| `lvp` (V2) | log(2.33 L) | Table 3, theta V2 = 2.33 L (RSE 20.8%) |
+| `lq` (Q) | log(5.32 L/h) | Table 3, theta Q = 5.32 L/hr (RSE 15.4%) |
+| `e_ecmo_status_cl` | 0.29 | Table 3, ECMO = 0.29 (RSE 262.9%); Table 3 also reports theta CL ECMO = 0.34 L/hr (RSE 201.8%), vs 1.15 * 0.29 = 0.3335 L/h |
+| `etalcl` | 0.035464 = log(0.19^2 + 1) | Table 3, omega CL = 19.0 CV% (RSE 71.8%) |
+| `etalvc` | 0.000676 = log(0.026^2 + 1) | Table 3, omega V1 = 2.6 CV% (RSE 65.6%) |
+| `addSd` | 0.15 ng/mL | Table 3, Additive = 0.15 ng/mL (RSE 53.2%) |
+| `propSd` | 0.129 | Table 3, Proportional = 12.9% (RSE 74.1%) |
+| IIV model `theta_i = theta * exp(eta_i)` | n/a | Methods, Pharmacokinetics analysis, first equation |
+| Covariate model `theta_i = theta_pop * dic^ECMO * exp(eta_i)` | n/a | Methods, Pharmacokinetics analysis, third equation (see Assumptions) |
+| Residual model `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods, Pharmacokinetics analysis, second equation and Table 3 (see Assumptions) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Two-compartment model with V1, V2, CL, Q (Methods, Pharmacokinetics analysis) |
+
+# Virtual cohort
+
+Individual observed concentrations are not published. Two virtual arms of
+200 rats each (ECMO and sham) receive a single 20 ug/kg intravenous bolus.
+Body weight is drawn uniformly from the reported 400-450 g range and is used
+only to convert the weight-based dose to ug: the model's volumes and
+clearances are absolute values for rats of that size, not per-kilogram
+parameters.
+
+```{r cohort}
+# Observation grid spans 0-3 h (matching the 0-180 min study window) and
+# includes every blood-sampling time from Figure 1.
+obs_times <- sort(unique(c(seq(0, 3, by = 1 / 12), c(2, 5, 15, 30, 45) / 60)))
+
+make_arm <- function(n, ecmo, dose_ugkg, id_offset = 0L) {
+  rats <- tibble(
+    id = id_offset + seq_len(n),
+    WT = runif(n, 0.400, 0.450),
+    ECMO_STATUS = ecmo,
+    group = if (ecmo == 1) "ECMO" else "Sham",
+    amt = dose_ugkg * WT
+  )
+  doses <- rats |> mutate(time = 0, evid = 1L, cmt = "central")
+  obs <- tidyr::expand_grid(rats |> select(-amt), time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+set.seed(82165)
+rxode2::rxSetSeed(82165)
+events <- bind_rows(
+  make_arm(200, ecmo = 1, dose_ugkg = 20, id_offset = 0L),
+  make_arm(200, ecmo = 0, dose_ugkg = 20, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Sato_2025_dexmedetomidine_rat")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("group", "WT")) |>
+  as.data.frame()
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 3 and Figure 5: concentration profiles and visual predictive check
+
+Figure 3 of Sato 2025 shows the observed mean +/- SD plasma concentrations
+in the ECMO (n = 3) and sham (n = 3) groups, and Figure 5 shows a pooled
+visual predictive check with the 10th, 50th, and 90th simulated percentiles.
+In the stratified plot below, the shaded ribbons show the 10th-90th and
+25th-75th percentiles of 200 simulated rats per arm (including residual
+error via `sim`, plus `Cc` structural percentiles) overlaid with the group
+means digitised from Figure 3 by the maintainers (approximate, to printed
+axis resolution).
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+fig3_means <- tibble::tribble(
+  ~group, ~time_min, ~Cc,
+  "ECMO",   2,  6.4,
+  "ECMO",   5,  4.6,
+  "ECMO",  15,  4.0,
+  "ECMO",  30,  3.5,
+  "ECMO",  45,  3.5,
+  "ECMO",  60,  3.5,
+  "ECMO", 120,  2.9,
+  "ECMO", 180,  3.0,
+  "Sham",   2, 14.0,
+  "Sham",   5,  7.7,
+  "Sham",  15,  3.8,
+  "Sham",  30,  2.5,
+  "Sham",  45,  2.1,
+  "Sham",  60,  1.6,
+  "Sham", 120,  1.05,
+  "Sham", 180,  1.0
+) |>
+  mutate(time = time_min / 60)
+
+vpc_by_group <- sim |>
+  group_by(group, time) |>
+  summarise(
+    Q10 = quantile(Cc, 0.10),
+    Q25 = quantile(Cc, 0.25),
+    Q50 = quantile(Cc, 0.50),
+    Q75 = quantile(Cc, 0.75),
+    Q90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(vpc_by_group, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.15) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), alpha = 0.30) +
+  geom_line() +
+  geom_point(data = fig3_means, aes(time, Cc), shape = 1, size = 2) +
+  facet_wrap(~group) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma dexmedetomidine (ng/mL)",
+    caption = "Replicates Figure 3 of Sato 2025 (20 ug/kg IV bolus; 10th-90th and 25th-75th simulated percentiles vs digitised group means)."
+  )
+```
+
+In the sham arm, simulated concentrations follow the observed decline from
+15 to 180 min closely (e.g., 1.52 ng/mL median vs 1.6 ng/mL observed at 1 h,
+and 0.81 ng/mL vs 1.0 ng/mL at 3 h), while the observed 2-min mean
+(14.0 ng/mL) sits above the shared central-volume prediction (~7.3 ng/mL at
+2 min) because the final model uses a single V1 (0.93 L) for both groups
+without an ECMO volume effect. In the ECMO arm, the shared V1 puts the 2-min
+prediction near the observed 6.4 ng/mL, and the 0.29-fold clearance
+multiplier reproduces the sustained concentration plateau through 3 h
+(simulated median ~1.8 ng/mL vs observed ~3.0 ng/mL at 3 h).
+
+```{r figure-5, fig.width = 6.5, fig.height = 4}
+# Pooled 10th, 50th, and 90th percentiles across the 1:1 ECMO:sham cohort,
+# matching the layout of Figure 5 in Sato 2025 (sampled from 5 min to 3 h).
+vpc_pooled <- sim |>
+  filter(time >= 2 / 60) |>
+  group_by(time) |>
+  summarise(
+    Q10 = quantile(sim, 0.10),
+    Q50 = quantile(sim, 0.50),
+    Q90 = quantile(sim, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pooled, aes(time, Q50)) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q10), linetype = "dashed") +
+  geom_line(aes(y = Q90), linetype = "dashed") +
+  geom_point(
+    data = fig3_means,
+    aes(time, Cc, shape = group),
+    size = 2
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma dexmedetomidine (ng/mL)",
+    shape = "Observed mean",
+    caption = "Replicates Figure 5 of Sato 2025 (pooled 10th, 50th, and 90th simulated percentiles with residual variability)."
+  )
+```
+
+## Typical-value structural verification
+
+```{r typical-check}
+# Deterministic solve for a typical 425 g rat (dose = 8.5 ug) over 0-100 h
+# (>14 ECMO terminal half-lives) to verify exact initial concentrations and
+# dose/CL mass balance under numeric integration.
+grid_typ <- sort(unique(c(seq(0, 1, by = 0.01), seq(1, 10, by = 0.05), seq(10, 100, by = 0.25))))
+ev_typ <- tibble(
+  id = c(1L, 2L),
+  ECMO_STATUS = c(0, 1),
+  group = c("Sham", "ECMO"),
+  amt = 20 * 0.425
+)
+ev_typ_full <- bind_rows(
+  ev_typ |> mutate(time = 0, evid = 1L, cmt = "central"),
+  tidyr::expand_grid(ev_typ |> select(-amt), time = grid_typ) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ_full,
+  keep = c("group"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+c0_typ <- sim_typ |> filter(time == 0)
+stopifnot(max(abs(c0_typ$Cc / (8.5 / 0.93) - 1)) < 1e-6)
+
+auc_typ <- sim_typ |>
+  group_by(group) |>
+  summarise(
+    auc_num = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl_true = ifelse(group == "Sham", 1.15, 1.15 * 0.29),
+    auc_exact = 8.5 / cl_true,
+    rel_err = abs(auc_num / auc_exact - 1)
+  )
+# Numeric trapezoid error + tail beyond 100 h (<0.01% of AUCinf) is <0.005.
+stopifnot(all(auc_typ$rel_err < 0.01))
+```
+
+# PKNCA validation
+
+Table 2 of Sato 2025 reports noncompartmental parameters derived from the
+0-180 min profiles of the ECMO (n = 3) and sham (n = 3) rats. The same
+analysis is run below on the 200 simulated rats per group.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+# Every subject has a time-zero observation (post-bolus C0 = amt / V1).
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == 0))
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | group + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | group + id,
+  route = "intravascular",
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = c(3, Inf),
+  auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE),
+  mrt.iv.obs = c(FALSE, TRUE),
+  cl.obs = c(FALSE, TRUE),
+  vss.iv.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 2 reports AUC0-180 min in `ng/mL*min`, MRT and t1/2 in `min`, CLtot in
+`L/h`, and Vdss in `L/kg`. To match the model's `h` and absolute `L` units,
+the Table 2 AUCs, MRTs, and half-lives are divided by 60, and Vdss is
+multiplied by the 0.425 kg midpoint of the reported 400-450 g rat weights.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~group, ~auclast,    ~mrt.iv.obs,   ~half.life,    ~cl.obs, ~vss.iv.obs,
+  "ECMO", 485.2 / 60, 1703.4 / 60,   1186.6 / 60,    0.20,    5.63 * 0.425,
+  "Sham", 367.0 / 60,  165.8 / 60,    141.4 / 60,    1.59,    5.62 * 0.425
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(
+    auclast = "ng*h/mL",
+    mrt.iv.obs = "h",
+    half.life = "h",
+    cl.obs = "L/h",
+    vss.iv.obs = "L"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published (mean, Table 2) NCA over 0-3 h. * differs from reference by >20%."
+)
+```
+
+The PKNCA helper labels clearance as `CL/F`; because the dose is intravenous,
+`F = 1`. In the sham arm, simulated MRT (2.78 h vs 2.76 h, +0.4%) and
+terminal half-life (2.15 h vs 2.36 h, -8.8%) closely match Table 2, and in
+the ECMO arm simulated AUC0-3h (7.16 vs 8.09 ng*h/mL, -11.5%) is also within
+20%. The starred discrepancies reflect differences already present between
+the paper's noncompartmental analysis (Table 2) and its NONMEM population PK
+fit (Table 3), not transcription errors:
+
+* **Clearance.** The Discussion explicitly contrasts the two estimates:
+  0.34 vs 1.15 L/h by NONMEM versus 0.20 vs 1.59 L/h by noncompartmental
+  analysis. The simulated PKNCA medians (0.341 and 1.17 L/h) recover the
+  Table 3 NONMEM parameters directly.
+* **ECMO half-life and MRT.** Table 2 reports ECMO t1/2 = 1186.6 +/- 995.7
+  min (19.8 +/- 16.6 h) and MRT = 1703.4 +/- 1438.8 min (28.4 +/- 24.0 h)
+  across three rats whose mean concentrations changed very little between 1
+  and 3 h (Figure 3), yielding extreme extrapolation uncertainty. Under the
+  Table 3 NONMEM parameters, the exact terminal half-life is 7.00 h and MRT
+  is 9.78 h, matching the simulated medians (6.82 h and 9.52 h).
+* **Sham AUC0-3h.** Simulated sham AUC0-3h (4.81 ng*h/mL) is 21% below
+  Table 2 (6.12 ng*h/mL) primarily because the single pooled V1 (0.93 L)
+  predicts a lower 2-min peak (~7.3 ng/mL) than the observed sham 2-min mean
+  (~14.0 ng/mL in Figure 3).
+* **Vss.** The Table 3 structural volumes sum to V1 + V2 = 3.26 L in both
+  groups (matching simulated PKNCA 3.25 and 3.24 L), compared with the
+  Table 2 NCA estimate of 5.62-5.63 L/kg (2.39 L at 425 g).
+
+```{r nca-gate}
+# Cohort-level regression guards: bounds are set well outside Monte Carlo
+# variability across seeds/thread counts (model IIV on CL is 19% CV over
+# n = 200/arm, so median SE is ~1.5%) while still catching unit, dose-basis,
+# or covariate-direction errors.
+nca_df <- as.data.frame(nca_res)
+cl_med <- nca_df |>
+  filter(PPTESTCD == "cl.obs") |>
+  group_by(group) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+auc_med <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(group) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+cl_sham <- cl_med$med[cl_med$group == "Sham"]
+cl_ecmo <- cl_med$med[cl_med$group == "ECMO"]
+auc_sham <- auc_med$med[auc_med$group == "Sham"]
+auc_ecmo <- auc_med$med[auc_med$group == "ECMO"]
+
+stopifnot(
+  length(cl_sham) == 1L, length(cl_ecmo) == 1L,
+  abs(cl_sham / 1.15 - 1) < 0.15,
+  abs(cl_ecmo / (1.15 * 0.29) - 1) < 0.15,
+  auc_ecmo / auc_sham > 1.25,
+  auc_ecmo / auc_sham < 1.75
+)
+```
+
+# Assumptions and deviations
+
+* **Covariate equation and ECMO clearance value.** Methods prints the
+  dichotomous covariate equation as `theta_i = theta_pop * dic * exp(eta_i)`
+  with `dic` in `{0, 1}`, which would zero out clearance in sham rats. The
+  model encodes the standard power-of-indicator reading
+  `cl = exp(lcl + etalcl) * e_ecmo_status_cl^ECMO_STATUS` with
+  `lcl = log(1.15)` and `e_ecmo_status_cl = 0.29` (both taken verbatim from
+  Table 3). This yields a typical ECMO clearance of `1.15 * 0.29 = 0.3335`
+  L/h, differing by 1.9% from the rounded `0.34` L/h also printed in Table 3
+  (`theta_CL_ECMO`), and corresponds to a 71% clearance reduction (the
+  abstract and Results prose state 75% lower).
+* **Residual error model.** One Results sentence states that the best-fitting
+  model had "a proportional error", whereas Methods prints a combined
+  proportional-and-additive error formula (with a typographical `*` instead
+  of `+` before the additive term) and Table 3 reports estimated final values
+  with %RSE for both terms (`Additive = 0.15 ng/mL`, RSE 53.2%;
+  `Proportional = 12.9%`, RSE 74.1%). Following Table 3, both additive and
+  proportional error terms are encoded (`Cc ~ add(addSd) + prop(propSd)`).
+* **IIV scale.** Table 3 reports inter-individual variability as CV% without
+  stating the conversion formula; the standard log-normal variance relation
+  `omega^2 = log(CV^2 + 1)` is used (`0.035464` for CL, `0.000676` for V1).
+  Using the small-variance approximation `omega^2 = CV^2` would give
+  `0.0361` and `0.000676`, a negligible difference.
+* **Timing of ECMO.** Dexmedetomidine was administered 2 min before ECMO
+  initiation and the first sample (2 min) was collected pre-ECMO, but the
+  paper models ECMO as a constant subject-level indicator; this
+  implementation does the same.
+* **Dose basis.** Table 3 parameters are absolute (`L`, `L/h`) for 400-450 g
+  rats rather than per-kilogram. Virtual rats are dosed at `20 ug/kg * WT`
+  with `WT ~ Uniform(0.400, 0.450)` kg, matching the concentration scale of
+  Figures 3-5 and the AUCs in Table 2.
+* **Digitised Figure 3 means** were read from the printed figure by the
+  maintainers for visual overlay only; no model parameter depends on them.
+* **In vitro circuit experiment.** The paper also reports dexmedetomidine
+  recovery in an in vitro PVC circuit without an oxygenator (Figure 2; ~85%
+  recovery over 24 h); no compartmental model was fitted to those in vitro
+  data, so only the in vivo rat population PK model is packaged.
+* No erratum, corrigendum, or retraction notice was present in the PMC
+  JATS record (last PMC update 2026-11-28; checked 2026-12-21).

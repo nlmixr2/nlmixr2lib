@@ -1,0 +1,8 @@
+names:
+- tmax_abs
+type: bare-pk
+role: Bare counterpart of `ltmax_abs`. Maximum rate of saturable Michaelis-Menten
+  absorption from depot / absorption compartment into central (amount / time).
+example_models: Jansson_2008_eflornithine_rat.R
+gloss: canonical bare saturable absorption Vmax
+section: Bare structural PK parameters

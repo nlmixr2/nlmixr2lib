@@ -1,0 +1,18 @@
+names:
+- prob_ild
+role: Probability (0..1) that a patient experiences interstitial lung disease or an
+  ILD-like event (pneumonitis, acute interstitial pneumonitis, alveolitis, diffuse
+  alveolar damage, idiopathic pulmonary fibrosis, pulmonary toxicity, pulmonary fibrosis
+  and related terms) during treatment, in a static landmark exposure-safety logistic
+  model.
+example_models:
+- Johnson_2024_osimertinib_ild_osimertinib.R
+- Johnson_2024_osimertinib_ild_az5104.R
+- Li_2025_patritumabDeruxtecan_ild.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The endpoint
+  is a GROUPED adverse-event definition, any grade, investigator-reported -- not a
+  radiological score or a measured lung-function state (cf. `fvcpp`), so it must not
+  be read as the probability of a lung-function decline.
+gloss: canonical interstitial-lung-disease adverse-event probability output
+section: MBMA placebo / drug arm output compartments

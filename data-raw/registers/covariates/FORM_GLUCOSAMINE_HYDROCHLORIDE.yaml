@@ -1,0 +1,22 @@
+names:
+- FORM_GLUCOSAMINE_HYDROCHLORIDE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = glucosamine hydrochloride, 0 = crystalline glucosamine sulfate.
+reference_category: 0 (crystalline glucosamine sulfate).
+source_aliases:
+- alias: formulation
+  note: '`formulation` -- the Soheili 2026 MATLAB simulator argument, `''HCl''` ->
+    1, `''sulfate''` -> 0 (`simulate_glucosamine.m`); `GH` / `GS` in the paper''s
+    tables.'
+  from: bullet
+example_models: Soheili_2026_glucosamine.R
+notes: Member of the `FORM_<drug>_<formulation>` family; the salt name is spelled
+  out (alias `HCl`). The two-fold bioavailability difference it encodes in the founding
+  model is an assumption the source itself questions, and the source's Table 7 repeats
+  its predictions with equal bioavailability. Ignored when `DOSE_GLUCOSAMINE_MGD`
+  is 0.
+gloss: canonical for the glucosamine hydrochloride vs crystalline glucosamine sulfate
+  salt-form indicator
+section: Formulation / assay / study

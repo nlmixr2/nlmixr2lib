@@ -1,0 +1,22 @@
+names:
+- OGTT_GLU_RATIO_BL
+type: continuous
+scope: general
+units: (unitless)
+description: Ratio of the 2-h (120-min) to the fasting (0-min) plasma glucose of a
+  standard oral glucose tolerance test (OGTT) at baseline, GLU120 / GLU0. A unitless
+  index of post-load glucose excursion. Time-fixed per subject.
+source_aliases:
+- alias: BSCORE_GLURATIO
+  note: '`BSCORE_GLURATIO` / `GLUratio` -- used in `Morales_2023_type1Diabetes.R`
+    (Monolix dataset column and in-text name).'
+  from: bullet
+example_models: Morales_2023_type1Diabetes.R
+notes: 'Reference: used with a power form `(OGTT_GLU_RATIO_BL / ref)^exponent`. Reference
+  value observed: 1.25818 (Morales 2023 weighted mean, Supplementary S2). The fasting
+  component on its own is `FPG`; a model using both carries the 2-h value implicitly
+  as `FPG * OGTT_GLU_RATIO_BL`. The longitudinal 2-h glucose output is the compartment-register
+  entry `glucose_2h`, not a covariate. A difference-form index (GLU120 - GLU0) would
+  need a separate canonical.'
+gloss: canonical for baseline ratio of 2-h to fasting OGTT plasma glucose
+section: Cardiometabolic / target biomarkers
