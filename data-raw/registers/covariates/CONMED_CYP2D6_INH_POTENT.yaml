@@ -1,0 +1,19 @@
+names:
+- CONMED_CYP2D6_INH_POTENT
+type: binary
+scope: general
+units: (binary)
+description: 1 = record with concomitant coadministration of a potent (strong) CYP2D6
+  inhibitor, 0 = otherwise. Time-varying per record. Strength-stratified companion
+  of `CONMED_CYP2D6_INH`.
+reference_category: 0 (no potent CYP2D6 inhibitor; the record may carry a weak or
+  moderate one).
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: '"Potent" is the source''s word for the FDA "strong" tier; it is kept because
+  the source''s tiering is a summed score, not the FDA AUC-ratio classification. Mutually
+  exclusive with `CONMED_CYP2D6_INH_WEAKMOD`.'
+gloss: canonical for concomitant potent (strong) CYP2D6 inhibitor coadministration
+  indicator
+section: Concomitant / prior medication

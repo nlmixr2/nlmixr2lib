@@ -1,0 +1,20 @@
+names:
+- prob_motor_block
+role: Probability (0..1) that a patient receiving regional local-anesthetic nerve
+  blockade exhibits motor nerve block (defined clinically in the founding study as
+  impairment of plantar/dorsiflexion of the ankle relative to complete foot movement)
+  at time `t`, driven by an effect-compartment sigmoidal Emax relationship with Emax
+  fixed at 1.
+source_aliases:
+- alias: Probability
+  note: '`Probability` (Motor Block) -- Sessler 2025 Exposure-Response Analysis, Table
+    S2 and Figure S4.'
+  from: header
+example_models: Sessler_2025_bupivacaine_motor_block.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_sensory_block`, which tracks loss of pinprick sensation along the nerve
+  distribution with a faster effect-compartment equilibration rate. The source likelihood
+  is binary/Bernoulli, so the model carries a fixed placeholder additive residual
+  (`addSd_prob_motor_block`).
+gloss: canonical motor nerve block probability output
+section: MBMA placebo / drug arm output compartments

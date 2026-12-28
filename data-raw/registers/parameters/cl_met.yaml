@@ -1,0 +1,8 @@
+names:
+- cl_met
+type: bare-pk
+role: Bare counterpart of `lcl_met`. Metabolite-formation component (parent-to-metabolite
+  mass flux) of an additive metabolic + non-metabolic clearance decomposition.
+example_models: Lehr_2010_tesofensine.R
+gloss: canonical bare metabolic-formation clearance arm
+section: Bare structural PK parameters

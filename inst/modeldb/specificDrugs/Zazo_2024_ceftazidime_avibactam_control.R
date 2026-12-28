@@ -117,7 +117,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     lhill      <- log(2.60);    label("Hill coefficient of the sigmoidal ceftazidime kill function (unitless)")       # Table 6 gamma: 2.60 [34.23]
 
     # Delay functions, Eq 8. delta1 is reported without a CV.
-    ldelta1 <- fixed(log(4.23e-2)); label("Exponential delay constant retarding growth of the active population (1/h)")  # Table 6 delta1: printed "4.23 E2 (fixed)"; negative exponent -- see erratum note above
+    lk_growth_delay <- fixed(log(4.23e-2)); label("Exponential delay constant retarding growth of the active population (1/h)")  # Table 6 delta1: printed "4.23 E2 (fixed)"; negative exponent -- see erratum note above
     ldelta2 <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
 
     # Active -> resting conversion, Eqs 5 and 7. Reported without a CV.
@@ -201,7 +201,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     alpha     <- exp(lalpha + etalalpha)
     beta      <- exp(lbeta + etalbeta)
     hill      <- exp(lhill + etalhill)
-    delta1    <- exp(ldelta1)
+    k_growth_delay    <- exp(lk_growth_delay)
     delta2    <- exp(ldelta2 + etaldelta2)
     kconv     <- exp(lkconv)
     degmax    <- exp(ldegmax + etaldegmax)
@@ -224,7 +224,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # ---- 5. Delay functions (Eq 8) ----
     # I = 1 in the absence of ceftazidime (the drug-free growth control);
     # otherwise I ramps up from 0 as 1 - exp(-delta_i * t).
-    i1 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-delta1 * t))
+    i1 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-k_growth_delay * t))
     i2 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-delta2 * t))
 
     # ---- 6. Bacterial populations (Eqs 5 and 7) ----

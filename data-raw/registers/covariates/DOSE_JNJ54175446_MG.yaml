@@ -1,0 +1,21 @@
+names:
+- DOSE_JNJ54175446_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram JNJ-54175446 dose of the regimen (per administration), carried
+  as a covariate because relative bioavailability falls exponentially with the dose
+  level. Set it to the dose record's `amt` (mg); constant within a single-dose or
+  once-daily regimen.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Xu 2020 Eq. 1 and File S1 NONMEM `$PK` (`F1=EXP(-Beta*(DOSE/150))*(1-FK0)*FNURT`).'
+  from: bullet
+example_models: Xu_2020_jnj54175446.R
+notes: 'Reference: 150 mg, the normalisation dose of `exp(-beta * DOSE / 150)` (which
+  equals exp(-0.178), not 1, at 150 mg). Member of the `DOSE_<drug>_<units>` family;
+  the development code is written without its hyphen. Read from a column rather than
+  `podo()` because each administration includes a zero-order infusion record, on which
+  `podo()` returns a rate.'
+gloss: canonical for the administered JNJ-54175446 oral dose in milligrams
+section: Drug exposure metrics

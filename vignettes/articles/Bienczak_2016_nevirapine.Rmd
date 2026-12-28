@@ -41,10 +41,10 @@ Every `ini()` parameter in `inst/modeldb/specificDrugs/Bienczak_2016_nevirapine.
 | `lvc` (typical `Vc` at 14.5 kg) | `log(21.92)` | Table 3 row `VC (L) = 21.92 (20.24-26.23)` |
 | `lmtt` (typical mean transit time through the NTRANS chain) | `log(0.56)` | Table 3 row `MTT (h) = 0.56 (0.49-0.70)` |
 | `lka` (typical absorption rate from last transit into central) | `log(0.84)` | Table 3 row `Ka (1/h) = 0.84 (0.67-1.12)` |
-| `nn_fix` (number of transit compartments) | `3` (fixed) | Table 3 row `NTRANS (number) = 3 (fixed)` + Methods 'Structural model' paragraph 2 |
+| `ntr` (number of transit compartments) | `3` (fixed) | Table 3 row `NTRANS (number) = 3 (fixed)` + Methods 'Structural model' paragraph 2 |
 | `fu_fix` (nevirapine fraction unbound) | `0.40` (fixed) | Methods 'Structural model' paragraph 1 (ref 41) |
-| `lqh_70` (hepatic plasma flow at 70 kg) | `log(50)` (fixed) | Methods 'Structural model' paragraph 1 (ref 42) |
-| `lvh_70` (liver volume at 70 kg) | `log(1)` (fixed) | Methods 'Structural model' paragraph 1 (ref 40); not used in the algebraic well-stirred extraction |
+| `lq_liver_70` (hepatic plasma flow at 70 kg) | `log(50)` (fixed) | Methods 'Structural model' paragraph 1 (ref 42) |
+| `lv_liver_70` (liver volume at 70 kg) | `log(1)` (fixed) | Methods 'Structural model' paragraph 1 (ref 40); not used in the algebraic well-stirred extraction |
 | `e_wt_cl` (allometric exponent on CLint and QH) | `0.75` (fixed) | Methods 'Covariate effects' paragraph 1 (Anderson and Holford, ref 43) |
 | `e_wt_vc` (allometric exponent on Vc and VH) | `1.0` (fixed) | Methods 'Covariate effects' paragraph 1 |
 | `lfpreh_old` (FpreH older-child reference) | `log(1)` (fixed) | Table 3 row `FpreH older children = 1 (fixed)` |
