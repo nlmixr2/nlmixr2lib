@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kristensen and Agerso 2022 basal insulin treat-to-target dose-response methodology simulation models (`Kristensen_2022_basalInsulin_linear`, `Kristensen_2022_basalInsulin_nonlinear`, `Kristensen_2022_basalInsulin_linear_progression`, and `Kristensen_2022_basalInsulin_nonlinear_progression`, [doi:10.1002/psp4.12863](https://doi.org/10.1002/psp4.12863)) -- four algebraic mixed-effects simulation variants (linear vs. hyperbolic Emax, with vs. without linear disease progression) calibrated to insulin degludec trial NN1250-3579 summary anchors for overcoming the titration paradox.
+- Add Diezi 2023 oral ethosuximide two-compartment population PK model (`Diezi_2023_ethosuximide`, doi:10.1002/prp2.1032) -- healthy adult volunteers comparing lipid multiparticulate (LMP) granule formulations (granules A and B) with reference Zarontin syrup, with formulation-specific absorption rate constants and BSVs and linear body-weight scaling on central volume.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
