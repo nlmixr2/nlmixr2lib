@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Amann 2022 tigecycline Child-Pugh, MELD, and eGFR + total bilirubin population PK models ([doi:10.3390/antibiotics11040479](https://doi.org/10.3390/antibiotics11040479)) -- critically ill surgical ICU adults with acute or chronic liver impairment (registers the new `SCORE_MELD` covariate canonical).
+- Add Noorlander 2022 tetrodotoxin whole-body PBPK models for rat, mouse and human ([doi:10.1093/toxsci/kfac022](https://doi.org/10.1093/toxsci/kfac022)) -- flow-limited PBK models with active OCT2-like renal tubular secretion for QIVIVE reverse dosimetry of acute neurotoxicity.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

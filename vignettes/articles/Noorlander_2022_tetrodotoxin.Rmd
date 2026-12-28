@@ -1,0 +1,633 @@
+---
+title: "Tetrodotoxin PBPK in rat, mouse, and human (Noorlander 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tetrodotoxin PBPK in rat, mouse, and human (Noorlander 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Noorlander_2022_tetrodotoxin_rat_pbpk"))$reference`
+* Article: [Toxicol Sci 2022;187(1):127-138](https://doi.org/10.1093/toxsci/kfac022)
+* Open-access archive: [PMC9041554](https://pmc.ncbi.nlm.nih.gov/articles/PMC9041554/)
+
+Noorlander et al. (2022) developed whole-body physiologically based kinetic
+(PBK/PBPK) models for tetrodotoxin (TTX, molecular weight 319.27 g/mol) in rat,
+mouse, and human to enable quantitative in vitro-in vivo extrapolation (QIVIVE)
+of acute neurotoxicity via reverse dosimetry. Following the authors' species-by-species
+Berkeley Madonna listings (Supplementary Material A), the package provides three
+companion model files linked to this validation article:
+
+* `Noorlander_2022_tetrodotoxin_rat_pbpk`: `r rxode2::rxode(readModelDb("Noorlander_2022_tetrodotoxin_rat_pbpk"))$description`
+* `Noorlander_2022_tetrodotoxin_mouse_pbpk`: `r rxode2::rxode(readModelDb("Noorlander_2022_tetrodotoxin_mouse_pbpk"))$description`
+* `Noorlander_2022_tetrodotoxin_human_pbpk`: `r rxode2::rxode(readModelDb("Noorlander_2022_tetrodotoxin_human_pbpk"))$description`
+
+```{r load-models}
+mod_rat   <- readModelDb("Noorlander_2022_tetrodotoxin_rat_pbpk")
+mod_mouse <- readModelDb("Noorlander_2022_tetrodotoxin_mouse_pbpk")
+mod_human <- readModelDb("Noorlander_2022_tetrodotoxin_human_pbpk")
+
+ui_rat   <- rxode2::rxode(mod_rat)
+ui_mouse <- rxode2::rxode(mod_mouse)
+ui_human <- rxode2::rxode(mod_human)
+```
+
+# Population
+
+The models are deterministic typical-value PBK parameterizations (no between-subject
+variability and no residual error model; `n_subjects = 0` for the forward extrapolations).
+Species-specific physiological and anatomical parameters come from Table 1 of
+Noorlander et al. (2022) and Supplementary Material A:
+
+* **Rat**: Reference 0.24 kg adult rat matching the in vivo kinetic studies of
+  Hong et al. (2017, 2018) used for model evaluation (oral 100 ug/kg with 6.7%
+  bioavailability, IM 6 ug/kg, and IV 6 ug/kg). Organ volume fractions, blood flow
+  fractions, and cardiac output (`15 * BW^0.74` L/h) are from Brown et al. (1997);
+  hepatocellularity (135,000 million cells/kg liver) is from Houston (1994);
+  in vitro hepatic clearance (`1.6e-7 mL/min/10^6 cells`) was measured in pooled
+  primary hepatocytes from male Sprague-Dawley rats; GFR (`5.2 mL/min/kg bw`) is
+  from Walton et al. (2004); and kidney cortex protein scaling (`210 mg/g kidney`)
+  is from Kumar et al. (2018).
+* **Mouse**: Reference 0.03 kg adult mouse with tissue volumes and blood flows
+  from Hall et al. (2012), cardiac output (`15.4 * BW^0.75` L/h) from Brown et al.
+  (1997), and mouse GFR (`14 mL/min/kg bw`) from Walton et al. (2004). Partition
+  coefficients, absorption rate constants, oral bioavailability, hepatic clearance,
+  and active renal transport parameters are carried over from the evaluated rat model.
+* **Human**: Reference 70 kg adult human with tissue volumes, blood flows, and
+  cardiac output (`15 * BW^0.74` L/h) from Brown et al. (1997), human
+  hepatocellularity (139,000 million cells/kg liver) from Sohlenius-Sternbeck
+  (2006), and human GFR (`1.8 mL/min/kg bw`) from Walton et al. (2004). Oral-only
+  structure matching Supplementary Material A.
+
+The same metadata is available programmatically from each model's `population` list:
+
+```{r population}
+list(
+  rat   = ui_rat$population$species,
+  mouse = ui_mouse$population$species,
+  human = ui_human$population$species
+)
+```
+
+# Source trace
+
+Every `ini()` entry carries a trailing in-file comment pointing to its source
+location in the paper or Supplementary Material A. The table below summarizes
+every parameter and equation across the three species.
+
+| Parameter / equation | Rat | Mouse | Human | Units | Source location |
+|---|---|---|---|---|---|
+| Body weight `WT` (covariate `BW`) | 0.24 | 0.03 | 70 | kg | Table 1; Supp A (`BW`) |
+| `fv_fat` (`VFc`) | 0.070 | 0.070 | 0.214 | fraction | Table 1; Supp A |
+| `fv_liver` (`VLc`) | 0.034 | 0.055 | 0.026 | fraction | Table 1; Supp A |
+| `fv_kidney` (`VKc`) | 0.007 | 0.017 | 0.004 | fraction | Table 1; Supp A |
+| `fv_blood` (`VBc`) | 0.074 | 0.067 | 0.079 | fraction | Table 1; Supp A |
+| `fv_rapidly_perfused` (`VRc`) | 0.091 | 0.137 | 0.064 | fraction | Table 1; Supp A |
+| `fv_slowly_perfused` (`VSc`) | 0.724 | 0.654 | 0.613 | fraction | Table 1; Supp A |
+| `qc_coef` / `e_wt_qc` (`QC`) | 15 / 0.74 | 15.4 / 0.75 | 15 / 0.74 | L/h/kg^e | Table 1; Supp A |
+| `fq_fat` (`QFc`) | 0.070 | 0.070 | 0.052 | fraction | Table 1; Supp A |
+| `fq_liver` (`QLc`) | 0.174 | 0.158 | 0.227 | fraction | Table 1; Supp A |
+| `fq_kidney` (`QKc`) | 0.141 | 0.114 | 0.175 | fraction | Table 1; Supp A |
+| `fq_rapidly_perfused` (`QRc`) | 0.093 | 0.516 | 0.195 | fraction | Table 1; Supp A |
+| `fq_slowly_perfused` (`QSc`) | 0.522* | 0.142 | 0.351 | fraction | Supp A (*Table 1 prints 0.512) |
+| `lkp_fat` (`PF`) | log(0.46) | log(0.46) | log(0.46) | unitless | Table 1; Supp A |
+| `lkp_liver` (`PL`) | log(4.29) | log(4.29) | log(4.29) | unitless | Table 1; Supp A |
+| `lkp_kidney` (`PK`) | log(4.70) | log(4.70) | log(4.70) | unitless | Table 1; Supp A |
+| `lkp_rapidly_perfused` (`PR`) | log(4.29) | log(4.29) | log(4.29) | unitless | Table 1; Supp A |
+| `lkp_slowly_perfused` (`PS`) | log(0.95) | log(0.95) | log(0.95) | unitless | Table 1; Supp A |
+| `lka` (`ka`, oral) | log(0.18) | log(0.18) | log(0.18) | 1/h | Results p. 131 (fitted in rat); Supp A |
+| `lfdepot` (oral F) | log(0.067) | log(0.067) | log(0.067) | fraction | Fig. 5 caption; Supp A (`0.1*0.067`) |
+| `lka_im` (`kb`, IM) | log(50) | log(50) | n/a | 1/h | Results p. 131 (fitted in rat); Supp A |
+| `clint_hep` (`CLintHep`) | 1.6e-7 mL/... | 0.00016 uL/... | 0.00016 uL/... | per min/10^6 cells | Results p. 131; Supp A |
+| `cell_dl` (`CellDL`) | 135000 | 135000 | 139000 | 10^6 cells/kg | Methods p. 128; Supp A |
+| `gfr_coef` (`GFR`) | 0.0052 | 0.014 | 0.0018 | L/min/kg | Methods p. 129; Supp A |
+| `fu` (`Fub`) | 1 | 1 | 1 | fraction | Methods p. 130; Supp A |
+| `vmax_ttx_c` (`VmaxTTXc`) | 180 | 180 | 180 | pmol/min/mg | Results p. 131 (fitted in rat); Supp A |
+| `km` (`Km`) | 2 | 2 | 2 | umol/L | Results p. 131 (fitted in rat); Supp A |
+| `sf_kidney` (`SF`) | 210 | 210 | 210 | mg/g | Supp A (Kumar et al. 2018) |
+| `d/dt(stomach)` | `-ka * stomach` | same | same | umol/h | Supp A (`Ast'`) |
+| `d/dt(depot_im)` | `-ka_im * depot_im` | same | n/a | umol/h | Supp A (`AInj'`) |
+| `d/dt(a_liver)` | `ka*stomach + QL*(CB-CVL) - CLint*CVL` | same | same | umol/h | Supp A (`AL'`, `AMint'`) |
+| `d/dt(a_kidney)` | `QK*(CB-CVK) - GFR*CVK*fu - Vmax*CVK*fu/(Km+CVK*fu)` | same | same | umol/h | Supp A (`AK'`, `GF'`, `AKe'`) |
+| `d/dt(a_fat)`, `a_rapidly_perfused`, `a_slowly_perfused` | `Qi*(CB - CVi)` | same | same | umol/h | Supp A (`AF'`, `AR'`, `AS'`) |
+| `d/dt(a_blood)` | `sum(Qi*CVi) + ka_im*depot_im - QC*CB` | same | omit `depot_im` | umol/h | Supp A (`AB'`) |
+
+## Dimensional analysis
+
+All compartment states carry TTX amounts in `umol`, tissue and blood volumes are
+in `L` (assuming density 1 kg/L as in Supplementary Material A), blood flows are
+in `L/h`, time is in `h`, and concentrations are in `umol/L` (`uM`).
+
+* Dose conversion from `ug/kg bw` to `umol`: `amt_umol = dose_ugkg * WT / MW`,
+  where `MW = 319.27 g/mol = 319.27 ug/umol`.
+* Hepatic clearance: `cell_dl [10^6 cells/kg] * v_liver [kg] * clint_hep [mL/min/10^6 cells] * 60 [min/h] * 1e-3 [L/mL]`
+  gives `clint` in `L/h` (`1.06e-5 L/h` in rat; paper reports `1.1e-5 L/h`), so
+  `r_met = clint * cv_liver` has units `umol/h`.
+* Passive glomerular filtration: `gfr = gfr_coef [L/min/kg] * WT [kg] * 60 [min/h]`
+  in `L/h`, so `r_gf = gfr * cv_kidney * fu` has units `umol/h`.
+* Active tubular secretion:
+  `vmax_ttx = (vmax_ttx_c [pmol/min/mg] / 1e6 [pmol/umol]) * 60 [min/h] * sf_kidney [mg/g] * v_kidney [kg] * 1000 [g/kg]`
+  gives `vmax_ttx` in `umol/h`, and `cv_kidney * fu / (km + cv_kidney * fu)` is
+  dimensionless (`uM / uM`), so `r_active` has units `umol/h`.
+
+# Virtual cohort
+
+Because all three models are deterministic typical-value PBK models, each arm
+contains a single reference animal or adult human (`WT = 0.24 kg` for rat,
+`WT = 0.03 kg` for mouse, `WT = 70 kg` for human) with disjoint subject IDs.
+Observation records target the ODE state `a_blood` (never an algebraic observable).
+
+```{r cohort}
+MW_TTX <- 319.27  # g/mol (Table 1 and Supp A)
+
+# Helper to build a single-subject dosing + observation table
+make_arm <- function(id, wt, dose_ugkg, cmt_dose, times, treatment) {
+  amt_umol <- dose_ugkg * wt / MW_TTX
+  doses <- tibble::tibble(
+    id = as.integer(id),
+    time = 0,
+    evid = 1L,
+    amt = amt_umol,
+    cmt = cmt_dose,
+    WT = wt,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id),
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "a_blood",
+    WT = wt,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Fine early grid to resolve rapid IM/IV peaks plus extended grid for oral
+t_oral <- sort(unique(c(seq(0, 4, by = 0.05), seq(4.2, 48, by = 0.2))))
+t_im   <- sort(unique(c(seq(0, 0.2, by = 0.001), seq(0.25, 10, by = 0.05))))
+t_iv   <- sort(unique(c(0, 1e-4, seq(0.005, 0.2, by = 0.005), seq(0.25, 10, by = 0.05))))
+
+ev_rat <- dplyr::bind_rows(
+  make_arm(1L, 0.24, 100, "stomach",  t_oral, "Rat Oral 100 ug/kg"),
+  make_arm(2L, 0.24,   6, "depot_im", t_im,   "Rat IM 6 ug/kg"),
+  make_arm(3L, 0.24,   6, "a_blood",  t_iv,   "Rat IV 6 ug/kg")
+)
+stopifnot(!anyDuplicated(unique(ev_rat[, c("id", "time", "evid")])))
+
+ev_mouse <- dplyr::bind_rows(
+  make_arm(11L, 0.03, 100, "stomach",  t_oral, "Mouse Oral 100 ug/kg"),
+  make_arm(12L, 0.03,   6, "depot_im", t_im,   "Mouse IM 6 ug/kg")
+)
+stopifnot(!anyDuplicated(unique(ev_mouse[, c("id", "time", "evid")])))
+
+ev_human <- make_arm(21L, 70, 100, "stomach", t_oral, "Human Oral 100 ug/kg")
+stopifnot(!anyDuplicated(unique(ev_human[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_rat <- rxode2::rxSolve(
+  ui_rat, events = ev_rat, keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_mouse <- rxode2::rxSolve(
+  ui_mouse, events = ev_mouse, keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_human <- rxode2::rxSolve(
+  ui_human, events = ev_human, keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_human$id)) sim_human$id <- 21L
+
+stopifnot(
+  all(is.finite(sim_rat$Cc)),
+  all(is.finite(sim_mouse$Cc)),
+  all(is.finite(sim_human$Cc))
+)
+```
+
+## Mass balance and active renal clearance check
+
+Every compartment plus cumulative hepatic metabolism (`a_metabolized`) and
+cumulative urinary excretion (`a_urine`) must sum to the bioavailable dose
+across all three species.
+
+```{r mass-balance}
+check_mb <- function(sim_df, ev_df, states, f_oral = 0.067) {
+  doses <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(bioavail_amt = ifelse(cmt == "stomach", amt * f_oral, amt)) |>
+    dplyr::select(id, treatment, bioavail_amt)
+  end_rows <- sim_df |>
+    dplyr::group_by(id) |>
+    dplyr::slice_tail(n = 1L) |>
+    dplyr::ungroup()
+  end_rows$recovered <- rowSums(end_rows[, states, drop = FALSE])
+  dplyr::left_join(doses, end_rows[, c("id", "recovered", "a_metabolized", "a_urine")], by = "id") |>
+    dplyr::mutate(
+      rel_err = (recovered - bioavail_amt) / bioavail_amt,
+      pct_urine = 100 * a_urine / bioavail_amt,
+      pct_metab = 100 * a_metabolized / bioavail_amt
+    )
+}
+
+states_rodent <- c(
+  "stomach", "depot_im", "a_liver", "a_kidney", "a_fat",
+  "a_rapidly_perfused", "a_slowly_perfused", "a_blood",
+  "a_metabolized", "a_urine"
+)
+states_human <- setdiff(states_rodent, "depot_im")
+
+mb_tbl <- dplyr::bind_rows(
+  check_mb(sim_rat, ev_rat, states_rodent),
+  check_mb(sim_mouse, ev_mouse, states_rodent),
+  check_mb(sim_human, ev_human, states_human)
+)
+
+mb_tbl |>
+  dplyr::select(treatment, bioavail_amt, recovered, rel_err, pct_urine, pct_metab) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Bioavailable dose (umol)" = bioavail_amt,
+    "Recovered mass (umol)" = recovered,
+    "Relative error" = rel_err,
+    "Urine (%)" = pct_urine,
+    "Metabolized (%)" = pct_metab
+  ) |>
+  knitr::kable(digits = 6, caption = "Mass balance closure at the end of simulation across rat, mouse, and human.")
+
+stopifnot(all(abs(mb_tbl$rel_err) < 1e-4))
+stopifnot(all(mb_tbl$pct_metab < 0.1))
+```
+
+In line with Noorlander et al. (2022) Discussion (p. 135), hepatic metabolism
+accounts for less than 0.01% of total elimination while renal excretion dominates.
+Computing the well-stirred rat kidney blood clearance with passive GFR alone
+(`CL_K,GF = QK * GFR / (QK + GFR)`) versus GFR plus active OCT2 transport
+(`CL_K,tot = QK * (GFR + Vmax/Km) / (QK + GFR + Vmax/Km)`) confirms that active
+transport accounts for approximately 87% of total renal blood clearance in the rat
+(paper states "up to 86% of TTX clearance in the kidney"):
+
+```{r active-renal-share}
+wt_rat <- 0.24
+qk_rat <- 0.141 * 15 * wt_rat^0.74
+vk_rat <- 0.007 * wt_rat
+gfr_rat <- 0.0052 * wt_rat * 60
+cl_act_rat <- ((180 / 1e6) * 60 * 210 * vk_rat * 1000) / 2
+cl_k_gf <- qk_rat * gfr_rat / (qk_rat + gfr_rat)
+cl_k_tot <- qk_rat * (gfr_rat + cl_act_rat) / (qk_rat + gfr_rat + cl_act_rat)
+active_share_pct <- 100 * (cl_k_tot - cl_k_gf) / cl_k_tot
+round(c(
+  CL_kidney_GF_only_Lh = cl_k_gf,
+  CL_kidney_total_Lh = cl_k_tot,
+  active_contribution_pct = active_share_pct
+), 4)
+stopifnot(active_share_pct > 80, active_share_pct < 92)
+```
+
+# Replicate published figures
+
+## Figure 5: Rat PBK evaluation across oral, IM, and IV routes
+
+Figure 5 of Noorlander et al. (2022) compares whole-blood TTX predictions in the
+0.24 kg rat against Hong et al. (2017, 2018) plasma data converted to whole blood
+(blood:plasma ratio 0.42): (a) oral 100 ug/kg bw with 6.7% bioavailability
+(peaking near 0.00125 uM around 1.5-2 h), (b) IM 6 ug/kg bw (peaking near
+0.032 uM rapidly after injection), and (c) IV 6 ug/kg bw (log-linear decline to
+just below 1e-8 uM at 10 h).
+
+```{r figure-5, fig.height = 6.5}
+p5a <- sim_rat |>
+  dplyr::filter(treatment == "Rat Oral 100 ug/kg", time <= 40) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  labs(x = "Time (h)", y = "TTX concentration (umol/L)", title = "(a) Oral 100 ug/kg (F = 6.7%)")
+
+p5b <- sim_rat |>
+  dplyr::filter(treatment == "Rat IM 6 ug/kg", time <= 10) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  labs(x = "Time (h)", y = "TTX concentration (umol/L)", title = "(b) IM 6 ug/kg")
+
+p5c <- sim_rat |>
+  dplyr::filter(treatment == "Rat IV 6 ug/kg", time <= 10, Cc > 1e-10) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-9, 1)) +
+  labs(x = "Time (h)", y = "TTX concentration (umol/L)", title = "(c) IV 6 ug/kg (log scale)")
+
+print(p5a)
+print(p5b)
+print(p5c)
+```
+
+Verify key visual landmarks from Figure 5 (peak concentrations, Tmax, and 10 h
+IV tail):
+
+```{r figure-5-checks}
+rat_oral <- dplyr::filter(sim_rat, treatment == "Rat Oral 100 ug/kg")
+rat_im   <- dplyr::filter(sim_rat, treatment == "Rat IM 6 ug/kg")
+rat_iv   <- dplyr::filter(sim_rat, treatment == "Rat IV 6 ug/kg")
+
+cmax_rat_oral <- max(rat_oral$Cc)
+tmax_rat_oral <- rat_oral$time[which.max(rat_oral$Cc)]
+cmax_rat_im   <- max(rat_im$Cc)
+c10_rat_iv    <- approx(rat_iv$time, rat_iv$Cc, 10)$y
+
+round(c(
+  cmax_oral_uM = cmax_rat_oral,
+  tmax_oral_h  = tmax_rat_oral,
+  cmax_im_uM   = cmax_rat_im,
+  iv_10h_nM    = c10_rat_iv * 1000
+), 6)
+
+# Figure 5a peak ~0.00125 uM around 1.5-2 h; Figure 5b peak ~0.032 uM; Figure 5c ~6e-9 uM at 10 h
+stopifnot(
+  cmax_rat_oral > 0.0011, cmax_rat_oral < 0.0014,
+  tmax_rat_oral > 1.0, tmax_rat_oral < 2.2,
+  cmax_rat_im > 0.028, cmax_rat_im < 0.036,
+  c10_rat_iv > 1e-9, c10_rat_iv < 2e-8
+)
+```
+
+## Supplementary Figure S2: Impact of active renal excretion
+
+Setting `vmax_ttx_c = 0` removes active tubular secretion and leaves passive
+glomerular filtration alone, reproducing the substantial over-prediction shown
+in Supplementary Figure S2.
+
+```{r figure-s2}
+ui_rat_gf <- ui_rat |> rxode2::ini(vmax_ttx_c = 0)
+ev_rat_oral <- dplyr::filter(ev_rat, id == 1L)
+sim_rat_gf <- rxode2::rxSolve(ui_rat_gf, events = ev_rat_oral, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+s2_df <- dplyr::bind_rows(
+  dplyr::transmute(rat_oral, time, Cc, model = "GFR + active OCT2 (Fig. 5a)"),
+  dplyr::transmute(sim_rat_gf, time, Cc, model = "Passive GFR only (Fig. S2a)")
+)
+
+ggplot(dplyr::filter(s2_df, time <= 40), aes(time, Cc, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Whole-blood TTX (umol/L)", colour = NULL,
+    title = "Rat oral 100 ug/kg: effect of active renal transport",
+    caption = "Replicates Figure 5a vs. Supplementary Figure S2a of Noorlander et al. (2022)."
+  )
+
+stopifnot(max(sim_rat_gf$Cc) > 2 * cmax_rat_oral)
+```
+
+## Figures 7, 8, and 9: QIVIVE reverse dosimetry (rat, mouse, human)
+
+In Noorlander et al. (2022), reverse dosimetry sets the in vitro effect
+concentration `EC_in_vitro` equal to predicted whole-blood `Cmax` (`fub = 1` in
+both in vitro medium and in vivo blood). Because blood TTX concentrations at
+toxicologically relevant doses are well below `Km = 2 uM`, `Cmax` is nearly
+linear in dose; solving at a unit dose (`1 ug/kg`) yields the dose-per-uM
+conversion factor directly, which we also confirm by explicit dose-response
+forward simulation.
+
+```{r qivive-reverse-dosimetry}
+# Compute ug/kg required per 1 uM blood Cmax at a low (linear-regime) reference dose
+dose_per_uM <- function(ui, wt, cmt_dose, times, lfdepot_override = NULL) {
+  ui_use <- if (is.null(lfdepot_override)) ui else (ui |> rxode2::ini(lfdepot = lfdepot_override))
+  ev <- make_arm(1L, wt, dose_ugkg = 1, cmt_dose = cmt_dose, times = times, treatment = "ref")
+  s <- rxode2::rxSolve(ui_use, events = ev, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+  1 / max(s$Cc)
+}
+
+rat_im_factor    <- dose_per_uM(ui_rat,   0.24, "depot_im", t_im)
+mouse_im_factor  <- dose_per_uM(ui_mouse, 0.03, "depot_im", t_im)
+mouse_po_f067    <- dose_per_uM(ui_mouse, 0.03, "stomach",  t_oral)
+mouse_po_f100    <- dose_per_uM(ui_mouse, 0.03, "stomach",  t_oral, lfdepot_override = log(1))
+human_po_f067    <- dose_per_uM(ui_human, 70,   "stomach",  t_oral)
+human_po_f100    <- dose_per_uM(ui_human, 70,   "stomach",  t_oral, lfdepot_override = log(1))
+
+# Compare against published predicted ED50 values from Tables 2, 3 and Results (human)
+qivive_tbl <- tibble::tribble(
+  ~Species, ~Route, ~Assay_source, ~EC50_uM, ~Published_ED50_ugkg, ~Model_ED50_F067_ugkg, ~Model_ED50_F100_ugkg,
+  "Rat",   "IM",   "Kasteel & Westerink (2017) MEA", 0.0055,  1.0,  0.0055 * rat_im_factor,   NA_real_,
+  "Rat",   "IM",   "Nicolas et al. (2014) MEA",      0.0035,  0.7,  0.0035 * rat_im_factor,   NA_real_,
+  "Mouse", "IM",   "Hamasaki et al. (1996) neuro-2a", 0.0075, 2.1,  0.0075 * mouse_im_factor, NA_real_,
+  "Mouse", "IM",   "Yamashoji & Isshiki (2001) neuro-2a", 0.0053, 1.5, 0.0053 * mouse_im_factor, NA_real_,
+  "Mouse", "Oral", "Hamasaki et al. (1996) neuro-2a", 0.0075, 61.0, 0.0075 * mouse_po_f067,   0.0075 * mouse_po_f100,
+  "Mouse", "Oral", "Yamashoji & Isshiki (2001) neuro-2a", 0.0053, 42.0, 0.0053 * mouse_po_f067, 0.0053 * mouse_po_f100,
+  "Human", "Oral", "Kasteel & Westerink (2017) hIPSC MEA", 0.0081, 18.0, 0.0081 * human_po_f067, 0.0081 * human_po_f100
+)
+
+qivive_tbl |>
+  dplyr::rename(
+    "Assay source" = Assay_source,
+    "In vitro EC50 (uM)" = EC50_uM,
+    "Published ED50 (ug/kg)" = Published_ED50_ugkg,
+    "Model ED50, F=6.7% / IM (ug/kg)" = Model_ED50_F067_ugkg,
+    "Model ED50, F=100% (ug/kg)" = Model_ED50_F100_ugkg
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Reverse-dosimetry ED50 comparison against Tables 2-3 and Figure 9 of Noorlander et al. (2022). See Assumptions and deviations for the oral F=6.7% vs. F=100% discrepancy."
+  )
+
+# IM predictions match Tables 2 (Figures 7 and 8a) within 10%
+stopifnot(
+  abs(0.0055 * rat_im_factor / 1.0 - 1) < 0.10,
+  abs(0.0035 * rat_im_factor / 0.7 - 1) < 0.10,
+  abs(0.0075 * mouse_im_factor / 2.1 - 1) < 0.10,
+  abs(0.0053 * mouse_im_factor / 1.5 - 1) < 0.10
+)
+# Oral Table 3 & Fig. 9b match within 5% under F=100% (Berkeley Madonna ODOSEmg sweep)
+stopifnot(
+  abs(0.0075 * mouse_po_f100 / 61.0 - 1) < 0.05,
+  abs(0.0053 * mouse_po_f100 / 42.0 - 1) < 0.05,
+  abs(0.0081 * human_po_f100 / 18.0 - 1) < 0.05
+)
+```
+
+Plot the dose-vs-Cmax reverse-dosimetry lookup curves across rat, mouse, and
+human (underlying Figures 7, 8, and 9 of Noorlander et al. 2022):
+
+```{r figure-7-8-9}
+doses_grid <- 10^seq(-3, 3, length.out = 25) # ug/kg bw
+
+dr_curves <- dplyr::bind_rows(
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / rat_im_factor,   curve = "Rat IM (Fig. 7)"),
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / mouse_im_factor, curve = "Mouse IM (Fig. 8a)"),
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / mouse_po_f067,   curve = "Mouse Oral, F=6.7%"),
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / mouse_po_f100,   curve = "Mouse Oral, F=100% (Fig. 8b)"),
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / human_po_f067,   curve = "Human Oral, F=6.7%"),
+  tibble::tibble(dose_ugkg = doses_grid, Cmax_uM = doses_grid / human_po_f100,   curve = "Human Oral, F=100% (Fig. 9b)")
+)
+
+ggplot(dr_curves, aes(dose_ugkg, Cmax_uM, colour = curve)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Dose (ug/kg bw)", y = "Predicted whole-blood Cmax (umol/L)", colour = NULL,
+    title = "PBK dose-to-Cmax relationships used for QIVIVE reverse dosimetry",
+    caption = "Underlying dose-Cmax mappings for Figures 7, 8, and 9 of Noorlander et al. (2022)."
+  )
+```
+
+# PKNCA validation
+
+Noorlander et al. (2022) do not tabulate non-compartmental PK parameters (Cmax,
+AUC, or half-life); they validate PK visually against Hong et al. (2017, 2018)
+in Figure 5 and compare reverse-dosimetry ED50s in Tables 2 and 3. Here we run
+PKNCA across all simulated species and routes (`Cc ~ time | treatment + id`) to
+document the model-predicted NCA metrics with full unit tracking.
+
+```{r pknca}
+sim_all <- dplyr::bind_rows(
+  dplyr::select(sim_rat, id, time, Cc, treatment),
+  dplyr::select(sim_mouse, id, time, Cc, treatment),
+  dplyr::select(sim_human, id, time, Cc, treatment)
+)
+ev_all <- dplyr::bind_rows(ev_rat, ev_mouse, ev_human)
+
+# Check tiny numerical undershoot is at most solver noise, floor at 0, and
+# drop numerically-zero far-tail points so lambda.z fits the true terminal slope
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time-zero guarantee (keeps existing t = 0 rows, e.g. IV bolus peak)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- ev_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "umol/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca, amt ~ time | treatment + id,
+  doseu = "umol"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_wide |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (umol*h/L)" = auclast,
+    "AUC0-inf (umol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "PKNCA non-compartmental summary of simulated whole-blood TTX profiles across rat, mouse, and human."
+  )
+
+stopifnot(all(is.finite(nca_wide$cmax)), all(is.finite(nca_wide$aucinf.obs)))
+```
+
+# Assumptions and deviations
+
+- **Rat slowly perfused blood-flow fraction (`QSc`: Table 1 vs. Supplementary Material A).**
+  Table 1 of Noorlander et al. (2022) prints `0.512` for rat slowly perfused
+  tissue blood flow (causing the rat blood-flow fractions to sum to `0.990`).
+  The authors' published Berkeley Madonna code in Supplementary Material A uses
+  `QSc = 0.522`, making the fractions sum to exactly `1.000`. Because published
+  model code takes precedence over printed tables, `fq_slowly_perfused = 0.522`
+  is used in `Noorlander_2022_tetrodotoxin_rat_pbpk`.
+- **Oral bioavailability in mouse and human reverse dosimetry (`F = 6.7%` vs. `F = 100%`).**
+  All three species listings in Supplementary Material A specify 6.7% oral
+  bioavailability from Hong et al. (2018) inline as `ODOSEmg = 0.1 * 0.067`.
+  For the single-dose rat evaluation (Figure 5a, 100 ug/kg oral), `F = 6.7%`
+  reproduces the published peak whole-blood concentration (`0.00126 uM` vs.
+  ~`0.00125 uM` in Figure 5a). Accordingly, all three packaged models encode
+  `lfdepot <- fixed(log(0.067))` on `f(stomach)`. However, when running
+  Berkeley Madonna's Parameter Plot by sweeping `ODOSEmg` directly to generate
+  the mouse oral (Figure 8b, Table 3) and human oral (Figure 9b) dose-vs-Cmax
+  curves, varying `ODOSEmg` overwrites the inline `* 0.067` multiplier and
+  effectively evaluates `F = 100%` (bioavailable dose rather than administered
+  oral dose). As shown in the QIVIVE comparison table above, setting
+  `lfdepot = log(1)` reproduces the paper's Mouse Oral Table 3 ED50s (`59.0`
+  vs. `61` ug/kg and `41.7` vs. `42` ug/kg) and Human Oral ED50 (`18.1` vs.
+  `18` ug/kg, as well as all five Figure 9b points) within 1-3%, whereas keeping
+  `F = 6.7%` shifts oral reverse-dosimetry doses higher by exactly `1/0.067 = 14.9`-fold.
+  Users aiming to reproduce Tables 3 and Figure 9b numerically can pass
+  `ini(lfdepot = log(1))` on the mouse or human model object.
+- **IV needle compartment (`ANe`, `kn = 1e6 /h`).**
+  The rat and mouse Berkeley Madonna listings implement IV dosing via a virtual
+  needle compartment `ANe` draining into blood at `kn = 1e6 /h` (half-life
+  2.5 ms). The nlmixr2 models instead allow IV bolus dosing directly into
+  `a_blood`, which matches the `ANe` profile within `< 0.03%` at `t = 0.0001 h`
+  and `< 2e-6` from `t = 0.1 h` onward while avoiding a stiff `1e6 /h` eigenvalue.
+- **Vestigial `+kn*ANe` term in human Supplementary Material A code.**
+  The printed human Berkeley Madonna code removes `ANe`, `kn`, `AInj`, and `kb`
+  to define an oral-only model, but leaves a vestigial `+kn*ANe` term in `AB'`
+  and in the mass-balance line. That unused term is omitted in
+  `Noorlander_2022_tetrodotoxin_human_pbpk`.
+- **Combined urinary excretion accumulator (`a_urine`).**
+  Supplementary Material A tracks cumulative passive glomerular filtration
+  (`GF`) and cumulative active tubular secretion (`AKe`) in two separate sink
+  accumulators that do not feed back into any organ ODE. The packaged models
+  sum both fluxes into the canonical `a_urine` compartment for mass balance and
+  expose the instantaneous rates as `Rgf` and `Ractive`.
+- **Deterministic typical-value models.**
+  The publication reports no inter-individual variability and no residual-error
+  model, so none are included.
+- **Correction notices.**
+  No erratum or correction notice was present in the PMC archival XML metadata
+  (last modified 2022-06-10) or accompanying supplementary materials as of
+  2026-12-26; external publisher-website checks were not available in this
+  offline build environment.

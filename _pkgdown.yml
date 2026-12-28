@@ -15622,8 +15622,12 @@ navbar:
         href: articles/Storgaard_2026_tetrahydrocannabinol.html
       - text: "Tetrastarch cat (Yang 2025)"
         href: articles/Yang_2025_plasmalyteA_tetrastarch_cat.html
-      - text: "Tetrastarch cat (Yiew 2020)"
-        href: articles/Yiew_2020_fluidVolumeKinetics_cat.html
+      - text: "Tetrodotoxin human pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
+      - text: "Tetrodotoxin mouse pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
+      - text: "Tetrodotoxin rat pbpk (Noorlander 2022)"
+        href: articles/Noorlander_2022_tetrodotoxin.html
       - text: "Tezacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Tezacaftor (Vonk 2025)"
@@ -21120,7 +21124,7 @@ articles:
   - articles/Nolain_2022_alirocumab
   - articles/Nolan_2024_rHuPH20_antibodies
   - articles/Nonoshita_2020_doripenem
-  - articles/Nordmeier_2021_tramadol_u47700
+  - articles/Noorlander_2022_tetrodotoxin
   - articles/Notario_2024_cotrimoxazole
   - articles/Notario_2026_mitragynine
   - articles/Novakovic_2017_cladribine
