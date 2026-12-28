@@ -33,6 +33,8 @@ Saqr_2025_mycophenolic_acid <- function() {
   # in mg MMF enters `central` unchanged, the 0.87 / 0.13 metabolic split and
   # the MPAG -> MPA reconversion conserve moles, and each concentration is
   # converted to mg/L of its own analyte with its molecular weight in model().
+  paper_specific_parameters <- c("lmtime1")
+
   compartmentData <- list(
     central = list(
       analyte = "mycophenolic acid (MPA)",

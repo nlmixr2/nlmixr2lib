@@ -1,0 +1,46 @@
+names:
+- bile_transit
+role: Catenary chain of bile-duct sub-compartments imposing a fixed transport **delay**
+  between hepatic biliary secretion and arrival of drug in the gut lumen, in the Bischoff
+  et al. (1971) / Harrison and Gibaldi (1977) enterohepatic-recycling form. Numbered
+  members `bile_transit1`, `bile_transit2`, ... are in series and each holds an **amount**.
+  With a per-sub-compartment mean residence time `mtt_bile`, `d/dt(bile_transit1)
+  <- ram - bile_transit1 / mtt_bile` and `d/dt(bile_transit_j) <- (bile_transit_(j-1)
+  - bile_transit_j) / mtt_bile`, where `ram` is the hepatic biliary secretion rate;
+  the flux delivered downstream to `gut_lumen` is `bile_transit_n / mtt_bile`. The
+  total delay imposed by the chain is `n * mtt_bile`, so the chain length and the
+  per-compartment residence time are not separately identifiable from a plasma profile
+  alone and both are taken from the source. Chain length is the paper's; 3 is common.
+source_aliases:
+- alias: R_1
+  note: '`R_1` / `R_2` / `R_3` -- bile-duct sub-compartment states of Law et al. (2017)
+    Appendix eq A5, written there on the rate scale (`Rt * dR_j/dt = R_(j-1) - R_j`).'
+  from: bullet
+example_models:
+- Law_2017_egcg_human_pbpk.R
+- Law_2017_egc_human_pbpk.R
+- Law_2017_ec_human_pbpk.R
+- Law_2017_egcg_rat_pbpk.R
+- Law_2017_ecg_rat_pbpk.R
+- Law_2017_ec_rat_pbpk.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+- Hopkins_2015_leflunomide_pbpk.R
+notes: '`bile_transit<n>` is a blessed chain prefix in `compartmentRegex`; the bare
+  `bile_transit` is reserved for a model that lumps the whole bile-duct delay into
+  one state. Distinct from `a_bile`, which is a **cumulative record** of biliary output
+  and is a sink rather than a delay -- a model needing both a delay chain and a cumulative
+  biliary total can carry both. Distinct from `gallbladder`, which is a storage organ
+  with **gated** emptying producing a discrete secondary peak, rather than a continuously-draining
+  delay. Do **not** use the bare absorption-chain prefix `transit<n>` for this role:
+  a model with enterohepatic recycling normally also carries an oral absorption chain
+  or `depot`, and the two would collide. The paired parameter is `lmtt_bile` (see
+  `parameter-names.md`); the downstream luminal state is `gut_lumen`, from which drug
+  either returns to the perfused `gut` tissue at `kreab` or leaves by faecal transit.
+  Registered by the maintainers'' ruling 2026-09-21 (PMC5464336) rather than left
+  in `paper_specific_compartments`, because an n-sub-compartment bile-duct delay is
+  a recurring literature idiom (Bischoff 1971; Harrison and Gibaldi 1977; Ploeger
+  2000 glycyrrhizic acid) that a future enterohepatic-recycling extraction will hit
+  again.'
+gloss: canonical bile-duct transit chain
+section: Enterohepatic recirculation

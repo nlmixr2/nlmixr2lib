@@ -1,0 +1,552 @@
+---
+title: "EGFR-ERK signaling pathway with EGFR, BRaf, and MEK inhibitors (Huang 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{EGFR-ERK signaling pathway with EGFR, BRaf, and MEK inhibitors (Huang 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 96
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+model_name <- "Huang_2017_egfr_erk_qsp"
+mod_fun <- readModelDb(model_name)
+mod <- rxode2::rxode2(mod_fun)
+meta <- mod_fun()
+```
+
+* Citation: `r meta$reference`
+* Article: <https://doi.org/10.1038/srep40752> (open access: <https://pmc.ncbi.nlm.nih.gov/articles/PMC5244366/>)
+* Supplementary Information (Supplementary Tables S1a-S1c and Supplementary Figures S1-S7) is distributed alongside the article on Scientific Reports / PubMed Central.
+
+Huang et al. (2017) constructed a mass-action quantitative systems pharmacology (QSP) model of the epidermal growth factor receptor (EGFR)-ERK signaling pathway targeted by single-agent and pairwise combinations of EGFR, BRaf, and MEK kinase inhibitors. Extending the Hornberg et al. (2005) surface and endosomal EGFR-MAPK cascade, the model incorporates the ERK-CDC25C-EGFR negative feedback loop, BRaf-CRaf heterodimer bypass signaling (including drug-bound BRaf transactivation of CRaf), and reversible mass-action binding of three representative inhibitors: `Drug1` (MEK inhibitor), `Drug2` (EGFR inhibitor), and `Drug3` (BRaf inhibitor). The model predicts single-agent target inhibition (`IC50`), anti-proliferative potency (`GI50`, defined as 90% reduction of the 2-hour integrated doubly phosphorylated ERK signal `ppERK = ERK-PP + ERKi-PP`), and Chou-Talalay combination indices (`CI`) and isobolograms for pairwise drug combinations.
+
+```{r structure}
+tibble::tibble(
+  quantity = c(
+    "Pathway molecular species (Table S1a)",
+    "Bookkeeping 2-hour AUC integral states",
+    "Total ODE states",
+    "Elementary reactions (Table S1c)",
+    "ini() parameters (4 inputs + 16 initial abundances + 119 active rate constants)"
+  ),
+  count = c(126L, 4L, length(mod$state), 190L, length(mod$theta))
+) |>
+  dplyr::rename("Model component" = quantity, "Count" = count) |>
+  knitr::kable()
+```
+
+# Population
+
+```{r population}
+str(meta$population)
+```
+
+This is a purely mechanistic, deterministic *in silico* cellular signaling model without clinical subject cohorts, between-subject variability, or residual error. Signaling rate constants and initial protein abundances (in molecules/cell) derive from Hornberg et al. (2005) and related EGFR-ERK literature. Drug-target dissociation rates (`kd401`, `kd402`, `kd403`) were fixed to `0.01 1/s`, and association rates (`k401`, `k402`, `k403`) were calibrated so that each inhibitor achieves a representative potent `IC50` (`10 nM` for EGFR, `30 nM` for BRaf, and `15 nM` for MEK). Model predictions were benchmarked by the authors against published growth-inhibition `GI50` and drug-combination `CI` measurements across NSCLC, melanoma, thyroid, gastric, colon, and pancreatic cancer cell lines.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing comment pointing to its row in Supplementary Table S1a or S1b, and every elementary reaction rate `v1`-`v190` in `model()` cites its corresponding row in Supplementary Table S1c. The table below summarizes the provenance of all model elements.
+
+| Model element | Source location |
+|---|---|
+| 126 molecular species, initial concentrations, `Input` flags, and `ERK-PP` readout flags | Supplementary Table S1a (pp. 2-4 of Supplementary Information) |
+| 119 active kinetic rate constants (`k1`-`k403`, `kd1`-`kd403`, `kadd1`-`kdadd4`, `k288`, `kd288`) | Supplementary Table S1b (pp. 5-7 of Supplementary Information); 4 unused zero rows (`k0`, `kd0`, `k63`, `kd16`) omitted |
+| 190 elementary mass-action reactions (`v1`-`v190`) | Supplementary Table S1c (pp. 8-16 of Supplementary Information) and Main Text Eq. (1)-(2) |
+| Drug-target binding calibration (`koff = 0.01 1/s`, `IC50 = 10, 30, 15 nM` for EGFR, BRaf, MEK) | Main Text, Methods ("Drug targeting") and Supplementary Figures S5-S7 |
+| Definition of `IC50` (50% reduction of 0-2 h integrated free target) and `GI50` (90% reduction of 0-2 h integrated `ppERK`) | Main Text, Methods ("Definition of IC50 and GI50 values") |
+| Loewe additivity and Chou-Talalay combination index (`CI`) over 8 equally spaced `GI50`-normalized combinations | Main Text, Methods ("Computation of the combination index and isobolograms") and Eqs. (3)-(5) |
+| Drug-free signaling validation (`ERK-PP`, `Ras-GTP`, PP2A, MKP3) | Main Text Results and Supplementary Figures S1-S4 |
+| Single-agent `GI50` and pairwise `CI` benchmarks (`EGFR = 19 nM`, `BRaf = 113 nM`, `MEK = 29 nM`; `CI = 0.4579, 0.6927, 0.8746`) | Main Text Results and Figures 2, 3, and 4 |
+
+## Dimensional analysis
+
+Time is in seconds (`s`). Extracellular clamped inputs (`egf`, `drug1`, `drug2`, `drug3`) are in molar (`M`), and all 122 intracellular molecular species are in `molecules/cell`. Every elementary reaction rate `v_j` has units of `molecules/cell/s`:
+
+| Reaction order / form | Forward rate constant unit | Reverse rate constant unit | Examples in Table S1c |
+|---|---|---|---|
+| Zero-order synthesis (`0 -> P` or `A <- 0`) | `molecules/cell/s` (`k13`) | `molecules/cell/s` (`k200`, `kd60`, `kd61`) | `R4-R9`, `R10-R23`, `R156` |
+| Unimolecular (`A <-> P` or `A -> 0`) | `1/s` | `1/s` | `R10-R23`, `R41-R48`, `R148` |
+| Bimolecular intracellular (`A + B <-> P`) | `cell/(molecules*s)` | `1/s` | `R24-R39`, `R147`, `R149-R190` |
+| Bimolecular extracellular input + target (`A + Input <-> P`) | `1/(M*s)` (`k1`, `k401`, `k402`, `k403`) | `1/s` (`kd1`, `kd401`, `kd402`, `kd403`) | `R1-R3`, `R146` |
+| Running 2-hour AUC integrals (`d/dt(auc_*) <- X`) | n/a | n/a | Output units: `molecules*s/cell` |
+
+## Complete parameter table
+
+All 139 `ini()` parameters are listed below (back-transformed for `lk13` and `lk21`).
+
+```{r param-table}
+ini_df <- mod$iniDf
+ini_df |>
+  dplyr::transmute(
+    parameter = name,
+    value = ifelse(name %in% c("lk13", "lk21"), signif(exp(est), 5), signif(est, 5)),
+    scale = ifelse(name %in% c("lk13", "lk21"), "log (shown linear)", "linear"),
+    fixed = fix,
+    description = label
+  ) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Value" = value,
+    "Scale" = scale,
+    "Fixed" = fixed,
+    "Description (units)" = description
+  ) |>
+  knitr::kable()
+```
+
+# Mechanistic checks
+
+## Unstimulated pathway (`EGF = 0`)
+
+Without extracellular EGF stimulation (`egf0 = 0`), no receptor dimerization or downstream MAPK phosphorylation occurs, so `ppERK` remains identically zero over the entire 2-hour window. Surface `EGFR` relaxes from its initial `50,000 molecules/cell` toward its basal constitutive turnover balance between zero-order synthesis (`k13 = 2.17 molecules/cell/s`) and constitutive internalization/degradation (`k6`, `kd6`, `k60`).
+
+```{r unstimulated-check}
+theta0 <- as.data.frame(as.list(mod$theta))
+ev_rest <- rxode2::et(c(0, 1800, 3600, 7200), cmt = "erk_pp")
+p_rest <- theta0
+p_rest$egf0 <- 0
+sim_rest <- rxode2::rxSolve(
+  mod, ev_rest,
+  params = p_rest, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+)
+
+tibble::tibble(
+  quantity = c(
+    "Max ppERK over 0-7200 s at EGF = 0 (molecules/cell)",
+    "2-hour AUC of ppERK at EGF = 0 (molecules*s/cell)",
+    "Surface EGFR at t = 0 (molecules/cell)",
+    "Surface EGFR at t = 7200 s (molecules/cell)"
+  ),
+  value = c(
+    max(sim_rest$ppERK),
+    sim_rest$auc_pperk[sim_rest$time == 7200],
+    sim_rest$egfr[sim_rest$time == 0],
+    sim_rest$egfr[sim_rest$time == 7200]
+  )
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated value" = value) |>
+  knitr::kable(digits = 4)
+
+stopifnot(
+  # Measured ~4e-23 (LSODA solver noise at atol = 1e-12); 1e-6 catches any
+  # non-zero spontaneous activation while tolerating numeric integrator floor.
+  max(abs(sim_rest$ppERK)) < 1e-6,
+  abs(sim_rest$auc_pperk[sim_rest$time == 7200]) < 1e-6
+)
+```
+
+## Mass conservation of closed intracellular pools
+
+In the drug-free stimulated network (`8 nM EGF`), nine intracellular protein families participate only in binding, phosphorylation, translocation, or catalytic complex formation without synthesis or degradation: `ERK`, `MEK`, `Phosphatase1`, `PP2A` (`phosphatase2`), `MKP3` (`phosphatase3`), `CDC25C`, `BRaf`, `CRaf`, and `Prot` (internalization adaptor). Their summed abundances across all complexes must be strictly conserved. (Surface/internalized `EGFR`, `EGF`, `GAP`, `Grb2`, `Sos`, `Ras`, and `Shc` have explicit basal synthesis and degradation terms in Table S1c and are open pools.)
+
+```{r mass-conservation}
+ev_cons <- rxode2::et(c(0, 60, 160, 600, 1800, 3600, 7200), cmt = "erk_pp")
+sim_cons <- rxode2::rxSolve(
+  mod, ev_cons,
+  params = theta0, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+)
+
+pathway_states <- setdiff(mod$state, c("auc_pperk", "auc_egfr", "auc_braf", "auc_mek"))
+pools <- tibble::tribble(
+  ~pool, ~pattern, ~expected,
+  "ERK", "erk", 2.21e7,
+  "MEK", "mek", 2.10e7,
+  "Phosphatase1", "phosphatase1", 4.00e4,
+  "PP2A (phosphatase2)", "phosphatase2", 4.00e4,
+  "MKP3 (phosphatase3)", "phosphatase3", 1.00e7,
+  "CDC25C", "cdc25c", 2.21e7,
+  "BRaf", "braf", 4.00e4,
+  "CRaf", "craf", 4.00e3,
+  "Prot", "prot", 8.10e4
+)
+
+cons_tbl <- pools |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    n_species = length(grep(pattern, pathway_states, value = TRUE)),
+    max_rel_err = {
+      cols <- grep(pattern, pathway_states, value = TRUE)
+      tot <- rowSums(sim_cons[, cols, drop = FALSE])
+      max(abs(tot / expected - 1))
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(pool, n_species, expected, max_rel_err)
+
+cons_tbl |>
+  dplyr::rename(
+    "Conserved pool" = pool,
+    "Species count" = n_species,
+    "Initial total (molecules/cell)" = expected,
+    "Max relative error (0-7200 s)" = max_rel_err
+  ) |>
+  knitr::kable(digits = 15)
+
+stopifnot(max(cons_tbl$max_rel_err) < 1e-10)
+```
+
+# Drug-free signaling dynamics (Supplementary Figures S1-S4)
+
+```{r sim-drug-free}
+ev_tc <- rxode2::et(c(seq(0, 600, by = 10), seq(620, 8000, by = 20)), cmt = "erk_pp")
+sim_base <- rxode2::rxSolve(
+  mod, ev_tc,
+  params = theta0, returnType = "data.frame",
+  rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE
+)
+
+peak_erk <- max(sim_base$ppERK)
+t_peak_erk <- sim_base$time[which.max(sim_base$ppERK)]
+peak_ras <- max(sim_base$ras_gtp)
+t_peak_ras <- sim_base$time[which.max(sim_base$ras_gtp)]
+
+tibble::tibble(
+  readout = c("Active ERK (ERK-PP + ERKi-PP)", "Active Ras-GTP"),
+  simulated_peak = c(peak_erk, peak_ras),
+  simulated_tpeak_s = c(t_peak_erk, t_peak_ras),
+  published_benchmark = c("~8.3e6 molecules/cell within 5 min (Fig. S1)", "~14,400 molecules/cell at ~2 min (Fig. S2)")
+) |>
+  dplyr::rename(
+    "Readout" = readout,
+    "Simulated peak (molecules/cell)" = simulated_peak,
+    "Simulated peak time (s)" = simulated_tpeak_s,
+    "Published benchmark" = published_benchmark
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  peak_erk > 8.0e6 && peak_erk < 8.6e6,
+  t_peak_erk <= 300,
+  sim_base$ppERK[sim_base$time == 7200] < 0.01 * peak_erk,
+  peak_ras > 13500 && peak_ras < 15500,
+  t_peak_ras <= 180
+)
+```
+
+```{r fig-s1-s2, fig.cap = "Replicates Supplementary Figures S1 and S2 of Huang 2017: drug-free time courses of active ERK (ERK-PP + ERKi-PP) and surface Ras-GTP under 8 nM EGF stimulation."}
+df_s12 <- dplyr::bind_rows(
+  tibble::tibble(time = sim_base$time, value = sim_base$ppERK / 1e6, panel = "A: Active ERK (10^6 molecules/cell; Fig. S1)"),
+  tibble::tibble(time = sim_base$time, value = sim_base$ras_gtp, panel = "B: Active Ras-GTP (molecules/cell; Fig. S2)")
+)
+
+ggplot(df_s12, aes(time, value)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (s)", y = "Abundance") +
+  theme_bw()
+```
+
+Next, we reproduce the phosphatase regulation sweeps of Supplementary Figures S3 (`PP2A` / `phosphatase2` from `3e4` to `6e4` molecules/cell) and S4 (`MKP3` / `phosphatase3` from `9e6` to `1.5e7` molecules/cell).
+
+```{r fig-s3-s4, fig.cap = "Replicates Supplementary Figures S3 and S4 of Huang 2017: regulation of active ERK dynamics by PP2A (duration control) and MKP3 (amplitude and duration control) at 8 nM EGF."}
+pp2a_vals <- c(3e4, 4e4, 5e4, 6e4)
+mkp3_vals <- c(9e6, 1e7, 1.2e7, 1.5e7)
+
+p_phosph <- dplyr::bind_rows(
+  lapply(seq_along(pp2a_vals), function(i) {
+    d <- theta0
+    d$phosphatase2_0 <- pp2a_vals[i]
+    d$id <- i
+    d
+  }),
+  lapply(seq_along(mkp3_vals), function(i) {
+    d <- theta0
+    d$phosphatase3_0 <- mkp3_vals[i]
+    d$id <- length(pp2a_vals) + i
+    d
+  })
+)
+
+sim_phosph <- rxode2::rxSolve(
+  mod, ev_tc,
+  params = p_phosph, returnType = "data.frame",
+  rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE
+)
+if (!"id" %in% names(sim_phosph)) sim_phosph$id <- sim_phosph$sim.id
+
+phosph_meta <- tibble::tibble(
+  id = seq_len(length(pp2a_vals) + length(mkp3_vals)),
+  panel = c(
+    rep("A: PP2A sweep (Fig. S3)", length(pp2a_vals)),
+    rep("B: MKP3 sweep (Fig. S4)", length(mkp3_vals))
+  ),
+  level = c(
+    c("PP2A = 3e4", "PP2A = 4e4 (control)", "PP2A = 5e4", "PP2A = 6e4"),
+    c("MKP3 = 9e6", "MKP3 = 1e7 (control)", "MKP3 = 1.2e7", "MKP3 = 1.5e7")
+  )
+)
+
+df_phosph <- sim_phosph |>
+  dplyr::left_join(phosph_meta, by = "id")
+
+ggplot(df_phosph, aes(time, ppERK / 1e6, colour = level)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel) +
+  labs(x = "Time (s)", y = "Active ERK (10^6 molecules/cell)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 4))
+
+# Confirm qualitative and quantitative sensitivity conclusions
+pp2a_peaks <- df_phosph |>
+  dplyr::filter(panel == "A: PP2A sweep (Fig. S3)") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(peak = max(ppERK), auc = auc_pperk[time == 7200], .groups = "drop")
+mkp3_peaks <- df_phosph |>
+  dplyr::filter(panel == "B: MKP3 sweep (Fig. S4)") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(peak = max(ppERK), auc = auc_pperk[time == 7200], .groups = "drop")
+
+stopifnot(
+  # PP2A: minimal change in peak (< 10%), large drop in 2-h AUC (> 50%)
+  abs(pp2a_peaks$peak[4] / pp2a_peaks$peak[1] - 1) < 0.10,
+  pp2a_peaks$auc[4] < 0.50 * pp2a_peaks$auc[1],
+  # MKP3: large drop in both peak (> 50%) and 2-h AUC
+  mkp3_peaks$peak[4] < 0.50 * mkp3_peaks$peak[1],
+  abs(mkp3_peaks$peak[1] / 9.3e6 - 1) < 0.05,
+  abs(mkp3_peaks$peak[4] / 3.5e6 - 1) < 0.05
+)
+```
+
+# Single-agent dose-response curves (Figure 2 and Supplementary Figures S5-S7)
+
+Each inhibitor is evaluated over a log-spaced grid from `0.001 nM` to `10 uM` (`1e-12` to `1e-5 M`) for 2 hours (`7200 s`) at `8 nM EGF`. Target inhibition is the percentage reduction in 2-hour integrated free target (`auc_egfr`, `auc_braf`, `auc_mek`), and anti-proliferative effect is the percentage reduction in 2-hour integrated `ppERK` (`auc_pperk`).
+
+```{r single-drug-sim}
+ev_2h <- rxode2::et(c(0, 7200), cmt = "erk_pp")
+
+solve_2h <- function(p_df) {
+  s <- rxode2::rxSolve(
+    mod, ev_2h,
+    params = p_df, returnType = "data.frame",
+    rtol = 1e-8, atol = 1e-10, useLinCmt = FALSE
+  )
+  if (!"id" %in% names(s)) s$id <- if ("sim.id" %in% names(s)) s$sim.id else 1L
+  s <- s[s$time == 7200, ]
+  s[match(p_df$id, s$id), ]
+}
+
+base_2h <- solve_2h(transform(theta0, id = 1L))
+a0_erk <- base_2h$auc_pperk
+a0_egfr <- base_2h$auc_egfr
+a0_braf <- base_2h$auc_braf
+a0_mek <- base_2h$auc_mek
+
+dose_nM <- 10^seq(-3, 4, length.out = 57)
+n_d <- length(dose_nM)
+
+p_single <- dplyr::bind_rows(
+  transform(theta0[rep(1, n_d), ], drug2_0 = dose_nM * 1e-9, id = seq_len(n_d)),
+  transform(theta0[rep(1, n_d), ], drug3_0 = dose_nM * 1e-9, id = n_d + seq_len(n_d)),
+  transform(theta0[rep(1, n_d), ], drug1_0 = dose_nM * 1e-9, id = 2L * n_d + seq_len(n_d))
+)
+
+s_single <- solve_2h(p_single)
+
+dr_df <- tibble::tibble(
+  drug = rep(c("EGFR inhibitor (Drug2)", "BRaf inhibitor (Drug3)", "MEK inhibitor (Drug1)"), each = n_d),
+  dose_nM = rep(dose_nM, 3L),
+  target_inh_pct = c(
+    100 * (1 - s_single$auc_egfr[seq_len(n_d)] / a0_egfr),
+    100 * (1 - s_single$auc_braf[n_d + seq_len(n_d)] / a0_braf),
+    100 * (1 - s_single$auc_mek[2L * n_d + seq_len(n_d)] / a0_mek)
+  ),
+  pperk_remaining_pct = 100 * (s_single$auc_pperk / a0_erk),
+  pperk_inh_pct = 100 * (1 - s_single$auc_pperk / a0_erk)
+)
+
+find_crossing <- function(x, y, target) {
+  idx <- which(diff(sign(y - target)) != 0)[1]
+  f <- (target - y[idx]) / (y[idx + 1] - y[idx])
+  10^(log10(x[idx]) + f * (log10(x[idx + 1]) - log10(x[idx])))
+}
+
+# Refine exact single-agent GI50 values by vectorized bisection (3 drugs in parallel)
+bisect_gi50 <- function(cols, lo, hi, n_iter = 16L) {
+  for (iter in seq_len(n_iter)) {
+    mid <- 0.5 * (lo + hi)
+    p_df <- theta0[rep(1, length(cols)), ]
+    for (k in seq_along(cols)) p_df[[cols[k]]][k] <- mid[k] * 1e-9
+    p_df$id <- seq_along(cols)
+    inh <- 1 - solve_2h(p_df)$auc_pperk / a0_erk
+    hi <- ifelse(inh >= 0.90, mid, hi)
+    lo <- ifelse(inh < 0.90, mid, lo)
+  }
+  0.5 * (lo + hi)
+}
+
+gi50_exact <- bisect_gi50(
+  cols = c("drug2_0", "drug3_0", "drug1_0"),
+  lo = c(5, 30, 5),
+  hi = c(50, 300, 80)
+)
+names(gi50_exact) <- c("EGFR", "BRaf", "MEK")
+
+ic50_est <- dr_df |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(ic50_nM = find_crossing(dose_nM, target_inh_pct, 50), .groups = "drop")
+
+single_cmp <- tibble::tibble(
+  inhibitor = c("EGFR inhibitor (Drug2)", "BRaf inhibitor (Drug3)", "MEK inhibitor (Drug1)"),
+  sim_ic50 = ic50_est$ic50_nM[match(c("EGFR inhibitor (Drug2)", "BRaf inhibitor (Drug3)", "MEK inhibitor (Drug1)"), ic50_est$drug)],
+  pub_ic50 = c(10, 30, 15),
+  sim_gi50 = unname(gi50_exact[c("EGFR", "BRaf", "MEK")]),
+  pub_gi50 = c(19, 113, 29)
+)
+
+single_cmp |>
+  dplyr::rename(
+    "Inhibitor" = inhibitor,
+    "Simulated IC50 (nM)" = sim_ic50,
+    "Published IC50 (nM)" = pub_ic50,
+    "Simulated GI50 (nM)" = sim_gi50,
+    "Published GI50 (nM)" = pub_gi50
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(single_cmp$sim_gi50[1] - 19) < 0.5,
+  abs(single_cmp$sim_gi50[2] - 113) < 1.5,
+  abs(single_cmp$sim_gi50[3] - 29) < 0.5,
+  abs(single_cmp$sim_ic50[2] - 30) < 2.0,
+  abs(single_cmp$sim_ic50[3] - 15) < 1.0
+)
+```
+
+```{r fig-2, fig.cap = "Replicates Figure 2 of Huang 2017: anti-proliferative dose-response curves (remaining integrated ppERK as a percentage of drug-free control; GI50 corresponds to 10% remaining, i.e. 90% inhibition) for single-agent EGFR, BRaf, and MEK inhibitors."}
+ggplot(dr_df, aes(dose_nM, pperk_remaining_pct)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  facet_wrap(~drug) +
+  labs(
+    x = "Drug concentration (nM)",
+    y = "Remaining 2-h integrated ppERK (% of control)"
+  ) +
+  theme_bw()
+```
+
+```{r fig-s5-s7, fig.cap = "Replicates Supplementary Figures S5-S7 of Huang 2017: target inhibition dose-effect curves (% reduction of 2-hour integrated free target) for EGFR, BRaf, and MEK inhibitors."}
+ggplot(dr_df, aes(dose_nM, target_inh_pct)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  facet_wrap(~drug) +
+  labs(
+    x = "Drug concentration (nM)",
+    y = "Free target inhibition (%)"
+  ) +
+  theme_bw()
+```
+
+# Pairwise drug combination isobolograms and CI (Figures 3 and 4)
+
+Following the Methods section of Huang et al. (2017), each drug pair is evaluated at eight `GI50`-normalized concentrations of the first drug (`0/7, 1/7, ..., 7/7`), finding for each interior point the `GI50`-normalized concentration of the second drug that yields 90% reduction of 2-hour integrated `ppERK`. The combination index is `CI = (D)_1 / GI50_1 + (D)_2 / GI50_2`, and the reported pair `CI` is the minimum across the eight points. All 18 interior points across the three drug pairs are solved simultaneously by vectorized bisection.
+
+```{r fig-3-4-sim}
+pairs <- tibble::tribble(
+  ~pair, ~colA, ~giA, ~colB, ~giB, ~pub_ci,
+  "EGFR + MEK (Fig. 3)", "drug2_0", gi50_exact[["EGFR"]], "drug1_0", gi50_exact[["MEK"]], 0.4579,
+  "EGFR + BRaf (Fig. 4A)", "drug2_0", gi50_exact[["EGFR"]], "drug3_0", gi50_exact[["BRaf"]], 0.6927,
+  "MEK + BRaf (Fig. 4B)", "drug1_0", gi50_exact[["MEK"]], "drug3_0", gi50_exact[["BRaf"]], 0.8746
+)
+
+fracs_interior <- (1:6) / 7
+grid_int <- tidyr::crossing(pair_idx = seq_len(nrow(pairs)), k = seq_along(fracs_interior)) |>
+  dplyr::mutate(
+    fracA = fracs_interior[k],
+    lo = 0.0,
+    hi = 1.2
+  )
+
+for (iter in seq_len(14L)) {
+  mid <- 0.5 * (grid_int$lo + grid_int$hi)
+  p_df <- theta0[rep(1, nrow(grid_int)), ]
+  for (r in seq_len(nrow(grid_int))) {
+    pr <- pairs[grid_int$pair_idx[r], ]
+    p_df[[pr$colA]][r] <- grid_int$fracA[r] * pr$giA * 1e-9
+    p_df[[pr$colB]][r] <- mid[r] * pr$giB * 1e-9
+  }
+  p_df$id <- seq_len(nrow(grid_int))
+  inh <- 1 - solve_2h(p_df)$auc_pperk / a0_erk
+  grid_int$hi <- ifelse(inh >= 0.90, mid, grid_int$hi)
+  grid_int$lo <- ifelse(inh < 0.90, mid, grid_int$lo)
+}
+grid_int$fracB <- 0.5 * (grid_int$lo + grid_int$hi)
+
+iso_df <- dplyr::bind_rows(
+  tibble::tibble(pair_idx = seq_len(nrow(pairs)), fracA = 0, fracB = 1),
+  grid_int |> dplyr::select(pair_idx, fracA, fracB),
+  tibble::tibble(pair_idx = seq_len(nrow(pairs)), fracA = 1, fracB = 0)
+) |>
+  dplyr::mutate(
+    pair = pairs$pair[pair_idx],
+    ci = fracA + fracB
+  ) |>
+  dplyr::arrange(pair_idx, fracA)
+
+ci_summary <- iso_df |>
+  dplyr::group_by(pair_idx, pair) |>
+  dplyr::summarise(sim_ci = min(ci), .groups = "drop") |>
+  dplyr::mutate(
+    pub_ci = pairs$pub_ci[pair_idx],
+    abs_diff = abs(sim_ci - pub_ci)
+  ) |>
+  dplyr::select(pair, sim_ci, pub_ci, abs_diff)
+
+ci_summary |>
+  dplyr::rename(
+    "Drug combination" = pair,
+    "Simulated min CI" = sim_ci,
+    "Published min CI" = pub_ci,
+    "Absolute difference" = abs_diff
+  ) |>
+  knitr::kable(digits = 4)
+
+stopifnot(
+  all(ci_summary$sim_ci < 1),
+  max(ci_summary$abs_diff) < 0.005
+)
+```
+
+```{r fig-3-4-plot, fig.cap = "Replicates Figures 3, 4A, and 4B of Huang 2017: GI50-normalized isobolograms for EGFR+MEK (CI = 0.4579), EGFR+BRaf (CI = 0.6927), and MEK+BRaf (CI = 0.8746) combinations. Dashed diagonals indicate Loewe additivity (CI = 1)."}
+ggplot(iso_df, aes(fracA, fracB)) +
+  geom_abline(slope = -1, intercept = 1, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~pair) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  labs(
+    x = "First inhibitor (GI50-normalized concentration)",
+    y = "Second inhibitor (GI50-normalized concentration)"
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Clamped extracellular inputs.** Supplementary Table S1a flags `EGF`, `Drug1`, `Drug2`, and `Drug3` with `Input = 1` and molar concentrations (`8.00E-09 M` for EGF), while all 122 intracellular species are in `molecules/cell`. In `model()`, these four inputs are held constant (`d/dt = 0`) and initialized from the unfixed scenario parameters `egf0`, `drug1_0`, `drug2_0`, and `drug3_0` (which may also be dosed at `t = 0`).
+- **Continuous 2-hour AUC integrals and EGFR `IC50`.** Four bookkeeping integral states (`auc_pperk`, `auc_egfr`, `auc_braf`, `auc_mek`) integrate the continuous ODE trajectories over `0-7200 s`. This reproduces all three single-agent `GI50` values (`19.1`, `112.3`, `29.1 nM` vs. `19`, `113`, `29 nM`) and all three combination indices (`0.4579`, `0.6927`, `0.8746`) to four decimal places. For free `EGFR`, continuous integration yields `IC50 = 8.1 nM` versus `10 nM` in Supplementary Figure S5 because free `EGFR` drops within milliseconds of `Drug2` binding (`k402 = 2.3392e9 1/(M*s)`), making discrete trapezoid integration sensitive to the initial output step size.
+- **Unused zero-valued rows in Table S1b.** Four parameters listed in Supplementary Table S1b (`k0`, `kd0`, `k63`, `kd16`, all `0.00E+00`) do not appear in any of the 190 reactions of Table S1c and are omitted from `ini()`.
+- **Log-scale storage of `k13` and `k21`.** Table S1b parameters `k13` (zero-order EGFR synthesis) and `k21` (Ras-GDP exchange catalysis) share names with canonical two-compartment PK micro-constants and are therefore stored on the log scale (`lk13`, `lk21`) and back-transformed inside `model()`.
+- **Fixed vs. unfixed parameters.** The four scenario concentrations (`egf0`, `drug1_0`, `drug2_0`, `drug3_0`) and the three drug-target association constants calibrated by Huang et al. (`k401`, `k402`, `k403`) are left unfixed; the 16 baseline intracellular abundances and 116 literature/fixed kinetic constants are wrapped in `fixed()`.
+- **Farnesyltransferase inhibitor (FTI) extension omitted.** Main Text Figure 5 additionally reports predicted isobolograms for an FTI combined with MEK or BRaf inhibitors (`CI = 0.742` and `0.7798`), described qualitatively as inhibiting Ras-GDP to Ras-GTP transformation at `IC50 = 10 nM`. Because neither the FTI species, its reaction stoichiometry, nor its `kon`/`koff` constants are tabulated in the article or Supplementary Table S1, the FTI extension is not encoded.
+- **Supplementary Figure S3 baseline amplitude.** In the paper's Supplementary Figure S3, the control (`PP2A = 4e4`) curve peaks near `3.5e6` molecules/cell (matching the `MKP3 = 1.5e7` trace of Supplementary Figure S4), whereas Table S1a specifies `phosphatase3 = 1.00E+07` (`peak = 8.29e6`, matching Supplementary Figure S1 and the `MKP3 = 1e7` control of Supplementary Figure S4). The packaged model uses the tabulated Table S1a baseline (`1.00E+07`), which preserves the reported PP2A behavior (minimal peak change, large duration reduction).
+- **Table S1c reaction R127 transcribed verbatim.** Reaction `R127` (`BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP`, `k29`/`kd29`) is encoded verbatim as printed in Supplementary Table S1c (p. 13).
+- **Errata check.** The PMC JATS XML record (`PMC5244366.1`, *Sci. Rep.* 7:40752) carries no correction or erratum notice as of 2026-12-25.

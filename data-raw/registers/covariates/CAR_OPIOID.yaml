@@ -1,0 +1,29 @@
+names:
+- CAR_OPIOID
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Time-varying fraction (0..1) of mu-opioid receptors bound by an opioid
+  agonist. The Mann 2022 respiratory-physiology layer consumes this as a data covariate
+  to drive opioid-induced reductions in wakefulness drive (W - Wmax * CAR^P3) and
+  in chemoreflex drives (factor 1 - CAR^P1). In the composed Mann 2022 chain, this
+  is the `RL_op` output of `Mann_2022_mu_receptor_binding.R`; in standalone physiology-only
+  use, the user supplies CAR_OPIOID as a time-varying data column. Units: 0..1.'
+source_aliases:
+- alias: RL_op
+  note: '`RL_op` / `CAR` (binding-model output name).'
+  from: header
+- alias: CAR
+  note: '`RL_op` / `CAR` (binding-model output name).'
+  from: header
+example_models:
+- Mann_2022_respiratory_physiology.R
+- Chakravartula_2024_fentanyl_pediatric.R
+notes: 'Reference: ; 0 = no receptor occupancy = baseline ventilation. Scope: specific
+  because the semantics are anchored to mu-opioid receptor occupancy in the Mann 2022
+  translational chain. Future opioid-pharmacology models that consume a different
+  receptor-occupancy concept (e.g., kappa-opioid or delta-opioid) should register
+  a separately named canonical with the receptor subtype in the name (e.g., `CAR_KAPPA`).'
+gloss: canonical for time-varying fraction of mu-opioid receptors bound by an agonist
+  input to the Mann 2022 physiology layer
+section: Envenomation / venom source

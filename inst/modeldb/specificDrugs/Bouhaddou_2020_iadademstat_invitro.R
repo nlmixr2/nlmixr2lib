@@ -17,6 +17,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
   # and the proliferating / quiescent cell pools of the epigenetic switch
   # (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("roc", "lsd1b", "grp", "prolif", "quiesc")
+  paper_specific_parameters <- c("ki")
 
   dosing <- "roc"
 

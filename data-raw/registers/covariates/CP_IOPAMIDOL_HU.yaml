@@ -1,0 +1,25 @@
+names:
+- CP_IOPAMIDOL_HU
+type: continuous
+scope: specific
+units: HU
+description: 'Increase in CT attenuation above the pre-contrast baseline in an abdominal-aorta
+  region of interest during dynamic contrast-enhanced CT after an intravenous bolus
+  of the iodinated contrast agent iopamidol, supplied directly as a time-varying covariate
+  column (the measured arterial input function) rather than computed from a coupled
+  PK model. CT enhancement is linear in iodine concentration, so the column is used
+  as a concentration surrogate. Units: Hounsfield units above the pre-contrast baseline
+  of the same region of interest.'
+example_models: Jiang_2019_iopamidol.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_IOPAMIDOL_HU)`,
+  so rxode2 interpolates linearly between scans; 0 before contrast arrival. Specific
+  scope; iopamidol-specific. Follows the `CP_<DRUG>_<UNITS>` precedent, extended to
+  a CT-number unit for an imaging contrast agent. **The matrix is arterial whole blood,
+  not plasma**, as for `CP_ERLOTINIB_KBQML`: the `CP_` stem is kept for the input-function
+  family, and the founding model performs the blood-to-plasma conversion itself, so
+  supply the raw aortic enhancement, not a haematocrit-corrected value. Subtract the
+  pre-contrast baseline of the same region of interest; raw CT numbers on scanners
+  that store an offset (for example +1024) must not be supplied directly.'
+gloss: canonical for the aortic whole-blood CT enhancement after an iopamidol bolus,
+  as the arterial input function of a renal DCE-CT tracer-kinetic model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

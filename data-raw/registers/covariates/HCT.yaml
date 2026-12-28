@@ -1,0 +1,40 @@
+names:
+- HCT
+type: continuous
+scope: general
+units: '%'
+description: 'Hematocrit -- packed red blood cell volume fraction (baseline or time-varying).
+  Units: volume fraction times 100. Document per-model via `covariateData[[HCT]]$units`.'
+example_models:
+- Nestorov_2014_factorviii.R
+- Zhou_2025_tacrolimus.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+- Koomen_2023_tacrolimus.R
+- Standing_2018_metronidazole.R
+- Rotarescu_2025_tacrolimus.R
+- OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+- Tikiso_2023_linezolid.R
+notes: 'Reference: used with power scaling `(HCT / ref)^exponent`. Reference values
+  observed: 45 % (Nestorov 2014, study-population median for severe hemophilia A adults).
+  Higher HCT (more red-cell volume) leaves a smaller plasma fraction within total
+  body volume; for plasma-restricted distribution (e.g., factor VIII activity, which
+  circulates in plasma) the central volume of distribution decreases as HCT rises,
+  so the exponent is negative. Document baseline-vs-time-varying status in `covariateData[[HCT]]$notes`.
+  Distinct from `HGB` (mass concentration of hemoglobin); the two correlate but enter
+  different mechanistic relationships. **Two distinct mechanisms put HCT on different
+  parameters with the same negative sign.** (a) On *volume*, via the plasma-fraction
+  argument above (Nestorov 2014 factor VIII). (b) On *apparent clearance of an erythrocyte-partitioned
+  drug*: tacrolimus is extensively bound to red blood cells, so whole-blood clearance
+  falls as HCT rises because a larger share of the measured whole-blood drug is sequestered
+  in erythrocytes and unavailable to hepatic metabolism. Because the assay measures
+  whole blood, the negative exponent on CL/F is an artefact-free consequence of the
+  partitioning, not a change in intrinsic clearance (Zhou 2025 Discussion: ''Recipients
+  with low levels of HCT have more free tacrolimus in the plasma, resulting in a corresponding
+  increase in clearance''). The exponent magnitude is reproducible across independent
+  lung-transplant cohorts: -0.71 (Zhou 2025) versus -0.868 (Cai et al., cited in Zhou
+  2025 Discussion). Because the effect enters as a *ratio* `(HCT / ref)^exponent`,
+  a model that mistakenly mixes the percent and fraction scales between the column
+  and the reference is off by a factor of `100^exponent` -- a 24-fold error at exponent
+  -0.71 -- so the scale of both must be checked together, not separately.'
+gloss: canonical for hematocrit
+section: Hematology

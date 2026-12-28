@@ -1,0 +1,32 @@
+names:
+- APOE4_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level APOE-epsilon4 allele count: 0 = non-carrier,
+  1 = heterozygous (one epsilon4 allele), 2 = homozygous (two epsilon4 alleles). Time-invariant
+  (germline genotype). Models in the Alzheimer''s-disease-progression literature treat
+  the 0 / 1 / 2 count as a continuous effect on baseline cognitive score and / or
+  disease-progression slope, with the population-mean carrier-allele count used as
+  the centring value (e.g., 0.72 in the Conrado 2014 CAMD cohort). Units: 0 / 1 /
+  2 alleles per subject; population-mean centring value documented per-model.'
+source_aliases:
+- alias: APOE4C
+  note: '`APOE4C` -- used directly in `Conrado_2014_alzheimer.R`. The "C" suffix in
+    the source distinguishes the cleaned continuous APOE-epsilon4 count column (0
+    / 1 / 2 with `unknown` recoded to the population mean) from the upstream raw `APOE4`
+    column (0 = non-carrier, 1 = heterozygous, 2 = homozygous, 3 = unknown).'
+  from: bullet
+example_models: Conrado_2014_alzheimer.R
+notes: 'Reference: (continuous). Models centre on the dataset / population mean APOE-epsilon4
+  count; document the centring value per-model in `covariateData[[APOE4_COUNT]]$notes`.
+  APOE-epsilon4 carrier status is the strongest established genetic risk factor for
+  late-onset Alzheimer''s disease; the allele-count form (rather than a binary carrier
+  indicator) is preferred when the source paper distinguishes heterozygous from homozygous
+  carriers. Future models that report only a binary carrier indicator (any-epsilon4
+  vs none) should register a separate canonical (`APOE4_CARRIER`) rather than overloading
+  `APOE4_COUNT`. The `unknown` category (often recorded as `APOE4 = 3` in CDISC datasets)
+  is conventionally recoded by the source paper to the population-mean count to avoid
+  dropping subjects; document the recoding rule used per-model.'
+gloss: canonical for APOE-epsilon4 allele count
+section: Concomitant / prior medication

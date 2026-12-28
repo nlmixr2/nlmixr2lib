@@ -41,7 +41,7 @@ line by line.
 
 * Oral dose -> `stomach` -> (first-order `kst`) -> `depot` (small-intestinal
   contents) -> absorbed straight into `a_liver` at `ka`, or lost to `a_feces`
-  at `kfec`.
+  at `kfeces`.
 * Liver, kidney, muscle, fat and rest of body (`a_remainder`) are perfused in
   parallel from arterial blood and drain to venous blood. The lung
   (`a_pulmonary`) is in series between venous and arterial blood.
@@ -82,7 +82,7 @@ table collects them.
 |---|---|---|
 | `lkst` (Kst) | log(2) /h | Table S2 (model value 2.0; Lin 2016 value 1.0, re-calibrated by hand); code `Kst = 2` |
 | `lka` (Ka) | log(0.55) /h | Table S2; code `Ka = 0.55` |
-| `lkfec` (Kfeces) | log(0.01) /h | Table S2; code `Kfeces = 0.01` |
+| `lkfeces` (Kfeces) | log(0.01) /h | Table S2; code `Kfeces = 0.01` |
 | `lkp_liver`, `lkp_kidney`, `lkp_muscle`, `lkp_fat`, `lkp_lung` | log(4.3, 5.5, 3, 0.53, 4.3) | Table S2; code `PL`, `PK`, `PM`, `PF`, `PLu` |
 | `lkp_remainder` (Prest) | log(8) | code `Prest = 8` (not in Table S2) |
 | `fu` | 0.54 | Table S2 `PB = 0.46`; code `CAfree = CA*(1-PB)` |
@@ -402,9 +402,9 @@ nsc_peak <- function(model, output, param_values) {
   out
 }
 nsc <- rbind(
-  "Amount (as published), Ka 0.25" = nsc_peak(mod_asrun, "depot", list(lka = 0.25, lkfec = 0.01, lkst = 2)),
-  "Concentration, Ka 0.25" = nsc_peak(mod_asrun, "Cintestine", list(lka = 0.25, lkfec = 0.01, lkst = 2)),
-  "Amount, printed Ka 0.55" = nsc_peak(mod_typ, "depot", list(lka = 0.55, lkfec = 0.01, lkst = 2)),
+  "Amount (as published), Ka 0.25" = nsc_peak(mod_asrun, "depot", list(lka = 0.25, lkfeces = 0.01, lkst = 2)),
+  "Concentration, Ka 0.25" = nsc_peak(mod_asrun, "Cintestine", list(lka = 0.25, lkfeces = 0.01, lkst = 2)),
+  "Amount, printed Ka 0.55" = nsc_peak(mod_typ, "depot", list(lka = 0.55, lkfeces = 0.01, lkst = 2)),
   "Published (Figure 9)" = c(1.0, -4.9, -0.2, -0.1)
 )
 colnames(nsc) <- c("BW", "Ka", "Kfeces", "Kst")

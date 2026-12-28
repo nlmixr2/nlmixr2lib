@@ -1,0 +1,17 @@
+names:
+- TUM_BCL2_IHC_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = tumour BCL-2 protein expression high by immunohistochemistry (IHC
+  2+ or 3+, the "BCL-2 IHC positive" call), 0 = IHC 0 or 1+. Time-fixed per subject,
+  assessed on the diagnostic biopsy.
+reference_category: 0 (BCL-2 IHC low, scores 0/1+).
+example_models: Samineni_2022_venetoclax_petcr_bcl2_ihc.R
+notes: 'Member of the `TUM_<marker>_<status>` family. A protein-expression call, distinct
+  from `TUM_BCL2_FISH_POS` (a BCL2 gene translocation by FISH): the two overlap but
+  are not the same patients, and a "double expressor" or "double hit" lymphoma is
+  a further combination. The IHC cut-off is assay- and protocol-specific, which is
+  why the scope is specific; record it per model.'
+gloss: canonical for tumour BCL-2 protein high-expression indicator by immunohistochemistry
+section: Oncology

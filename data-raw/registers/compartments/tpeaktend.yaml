@@ -1,0 +1,35 @@
+names:
+- tpeaktend
+role: 'Global Tpeak-Tend interval -- the late-repolarization segment of the electrocardiogram
+  from the global peak of the T wave to the end of the T wave (tangent method, vector-magnitude
+  lead), uncorrected for heart rate -- in milliseconds, as a model PD output. Used
+  as the observation variable in concentration-effect models that separate late from
+  early ventricular repolarisation: both pure hERG potassium channel block and multichannel
+  block prolong Tpeak-Tend, so it complements `jtpeakc` in characterising the ion-channel
+  signature of a drug. In the founding examples it is a placebo-corrected change from
+  baseline (DeltaDelta), the semantic recorded in each model''s `units$concentration`
+  field.'
+source_aliases:
+- alias: Tpe
+  note: '`Tpeak-Tend`, `Tp-Te`, `Tpe` -- translate to `tpeaktend`.'
+  from: header
+- alias: tpeaktend
+  note: '`Tpeak-Tend`, `Tp-Te`, `Tpe` -- translate to `tpeaktend`.'
+  from: header
+example_models:
+- Johannesen_2014_dofetilide_TpeakTend.R
+- Johannesen_2014_quinidine_TpeakTend.R
+- Johannesen_2014_ranolazine_TpeakTend.R
+notes: Lowercase bare name, ratified by the maintainers (operator sidecar `manacq_Johannesen_2014_clpt_2014_155`,
+  q3, 2026-12-24) to match the absolute ECG-interval PD-output family `pr` / `qrs`
+  / `rr` rather than the mixed-case `QTc` family. As for `jtpeakc`, the bare interval
+  name is reused as the observation name when the founding models observe a placebo-corrected
+  change from baseline (DeltaDelta); the per-model `units` field records which semantic
+  applies. Unlike `QTc`/`QTcF` and `jtpeakc`, Tpeak-Tend is NOT corrected for heart
+  rate (minimal rate dependency at resting heart rates, per a pooled analysis of 34
+  thorough-QT studies). A change-from-baseline-named sibling would be `tpeaktendcfb`,
+  but the founding set uses the bare name per the `QTc`-family precedent. Residual
+  error follows the standard per-output rule (`addSd` for a single-output model, `addSd_tpeaktend`
+  when multi-output). Distinct from `jtpeakc` (early repolarisation).
+gloss: canonical late-repolarization interval PD output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,17 @@
+names:
+- perminsert
+type: paper-named-param
+role: 'Diffusive permeability (length / time) of the porous transwell insert membrane
+  that carries a cell monolayer, acting at the basal face between the monolayer and
+  the basolateral medium: flux = `perminsert * sainsert * (C_basal / kp_monolayer
+  - Cbasolateral)`. The device sibling of `permrbc`.'
+source_aliases:
+- alias: P0
+  note: '`P0` -- Tarnoki-Zach 2023 Table 3 and Equation 21 (mm/h).'
+  from: header
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: Measured from a cell-free insert, so it is device- and drug-specific but not
+  cell-specific. Carry it in the units the paper prints and convert to the model's
+  flow units in `model()`, recording the conversion in a comment.
+gloss: canonical transwell insert-membrane permeability
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

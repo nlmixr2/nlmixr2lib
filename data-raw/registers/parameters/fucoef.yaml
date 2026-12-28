@@ -1,0 +1,15 @@
+names:
+- fucoef
+- fupow
+type: paper-named-param
+role: 'Two-parameter description of plasma protein binding in which the unbound concentration
+  is a power function of the total concentration:'
+example_models: Ji_2025_eravacycline.R
+notes: 'Distinct from `fumin` / `fumax` / `cup50`, a saturable Emax form in which
+  fu RISES with concentration toward an upper asymptote; from the scalar `fu`, which
+  is concentration-invariant; and from `lfuA` / `lkfu` / `lfuB` and `lbfu`, which
+  make fu vary with TIME rather than concentration. The power law is dimensionally
+  tied to the concentration units of the source: re-expressing a model in other units
+  requires converting `Cc` before the power is taken, not rescaling `fucoef` alone.'
+gloss: canonical power-law concentration-dependent unbound concentration
+section: Paper-named mechanistic parameters
