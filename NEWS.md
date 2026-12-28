@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ballard 2021 MK-2075 (NaV1.7 inhibitor) translational preclinical-to-human PK and PK/PD models across rat, dog, mouse tail flick, rhesus thermode, rhesus fMRI olfaction, and projected human dosing ([doi:10.3389/fphar.2021.786078](https://doi.org/10.3389/fphar.2021.786078)) -- preclinical laboratory animals and projected first-in-human postoperative-pain regimen (ratifies `tail_flick_latency`, `heat_response_score`, `olfaction_inhibition`, and `CONC_MK2075_UM`).
+- Add Balevic 2022 hydroxychloroquine ([doi:10.1136/lupus-2021-000602](https://doi.org/10.1136/lupus-2021-000602)) -- pregnant and postpartum women with systemic lupus erythematosus.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
