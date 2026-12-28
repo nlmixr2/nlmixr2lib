@@ -3966,6 +3966,8 @@ navbar:
         href: articles/Liu_2022_dabigatran.html
       - text: "Dabigatran (Ollier 2015)"
         href: articles/Ollier_2015_dabigatran.html
+      - text: "Dabigatran (Roshammar 2021)"
+        href: articles/Roshammar_2021_dabigatran.html
       - text: "Dabigatran (Yang 2024)"
         href: articles/Yang_2024_dabigatran.html
       - text: "Dabigatran ECT (Liesenfeld 2006)"
@@ -21236,6 +21238,7 @@ articles:
   - articles/Rose_2016_follitropin_delta
   - articles/Rose_2016b_follitropin_delta
   - articles/Rosenborg_2025_fluticasone_salmeterol
+  - articles/Roshammar_2021_dabigatran
   - articles/RoshanNS_2024_vancomycin
   - articles/Rossouw_2026_metformin_first_line_tb_drugs
   - articles/Rostami_2022_nicotine_pbpk

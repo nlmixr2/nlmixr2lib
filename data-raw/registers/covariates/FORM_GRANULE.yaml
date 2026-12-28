@@ -1,5 +1,4 @@
-names:
-- FORM_GRANULE
+names: FORM_GRANULE
 type: binary
 scope: general
 units: (binary)
@@ -30,6 +29,7 @@ example_models:
 - Thakre_2026_glecaprevir.R
 - Thakre_2026_pibrentasvir.R
 - Webb_2016_azilsartan.R
+- Roshammar_2021_dabigatran.R
 notes: 'The "pediatric granule" dosage form is a regulated granules- or sachets-for-oral-suspension
   product reconstituted with water or food, distinct from the bedside-improvised `FORM_SUSPENSION`
   (Svensson 2018: tablets crushed-and-suspended) and from `FORM_TABLET` / `FORM_SOLUTION`

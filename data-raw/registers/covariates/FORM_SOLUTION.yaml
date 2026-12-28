@@ -1,5 +1,4 @@
-names:
-- FORM_SOLUTION
+names: FORM_SOLUTION
 type: binary
 scope: specific
 units: (binary)
@@ -42,6 +41,7 @@ example_models:
 - FDA_2010_alfuzosin.R
 - Costa_2026_lamivudine.R
 - Kang_2026_abacavir.R
+- Roshammar_2021_dabigatran.R
 notes: Scoped specific because the complement reference category is paper-defined.
   Third member of the oral solid-dosage `FORM_*` family alongside `FORM_TABLET` (tablet
   vs solution) and `FORM_CAPSULE` (capsule vs per-paper comparator); register prose
