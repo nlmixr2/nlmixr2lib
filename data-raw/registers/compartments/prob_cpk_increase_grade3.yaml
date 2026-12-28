@@ -1,0 +1,12 @@
+names:
+- prob_cpk_increase_grade3
+role: Probability (0..1) that a patient experiences a grade >= 3 adverse event of
+  increased blood creatine phosphokinase (CPK) under CTCAE v4.03, all causality, in
+  a static landmark exposure-safety logistic model.
+example_models: Gupta_2022_brigatinib_cpk_grade3.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  Increased CPK is among the most common adverse events of brigatinib; in Gupta 2022
+  it was not exposure-related (P = 0.255).
+gloss: canonical grade >= 3 creatine-phosphokinase-increase probability output
+section: Paper-specific PD-endpoint output states

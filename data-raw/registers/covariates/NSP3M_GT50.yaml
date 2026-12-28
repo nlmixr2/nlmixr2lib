@@ -1,0 +1,20 @@
+names:
+- NSP3M_GT50
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the subject reported more than 50 seizures in the
+  3 months before trial start (baseline period). 1 = >50 baseline seizures (the highest-severity
+  bin), 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (2-6 baseline seizures per the Lindauer 2017 NSP3M decomposition;
+  the reference bin).
+source_aliases:
+- alias: NSP3M
+  note: '`NSP3M` (categorical, the >50 bin) -- used in `Lindauer_2017_lacosamide_seizure.R`.'
+  from: bullet
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: Specific scope. Sibling of `NSP3M_LT2` and `NSP3M_7_50` in the 4-level NSP3M
+  decomposition; see `NSP3M_LT2` notes for the mutual-exclusivity rule and covariate-effect
+  naming.
+gloss: canonical for baseline seizure count greater than 50 in the previous 3 months
+section: Epilepsy baseline seizure-severity indicators

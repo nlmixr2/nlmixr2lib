@@ -1,0 +1,17 @@
+names:
+- lq_milk
+type: log-transformed-pk
+role: 'Apparent inter-compartmental clearance between a central compartment and its
+  paired `milk` compartment in a lactation-transfer model (volume / time). Extends
+  the existing `lq` family with a destination token, on the same principle as the
+  `kin_<compartment>` / `kout_<compartment>` family: the canonical bare `lq` / `lq2`
+  mean exchange with `peripheral1` / `peripheral2` specifically, so reusing them for
+  a breast-milk compartment would silently mislead. The bare form `q_milk` is used
+  inside `model`.'
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+notes: Metabolite forms take the standard suffix (`lq_milk_<metab>`) when a paper
+  estimates the parent and metabolite transfer clearances separately.
+gloss: canonical log-transformed central-to-breast-milk inter-compartmental clearance
+section: Paper-named mechanistic parameters

@@ -1,0 +1,19 @@
+names:
+- lq_csf
+type: log-transformed-pk
+role: Log of the distribution clearance between `central` and `csf` (volume / time).
+  Not the bulk flow of CSF, which is `q_csf`.
+source_aliases:
+- alias: QCSF
+  note: '`QCSF`, `Q2`.'
+  from: header
+- alias: Q2
+  note: '`QCSF`, `Q2`.'
+  from: header
+example_models:
+- Busker_2022_temozolomide.R
+- Kane_2021_fosfomycin.R
+- Kumta_2025_piperacillin.R
+gloss: canonical log-transformed inter-compartmental clearance between central and
+  CSF
+section: Log-transformed structural PK parameters

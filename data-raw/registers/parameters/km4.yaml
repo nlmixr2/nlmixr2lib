@@ -1,0 +1,38 @@
+names:
+- km4
+- koff_akt
+- koff_erk
+- koff_pi3k
+- kon_akt
+- kon_erk
+- kon_pi3k
+- ks2
+- ks3
+- n3
+- n4
+- umax
+- w1
+- w2
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  km4: Hill constant for lapatinib-induced degradation of HER2/HER2.
+  koff_akt: AKT dephosphorylation rate constant in a HER2-signalling tumour model.
+  koff_erk: ERK dephosphorylation rate constant in a HER2-signalling tumour model.
+  koff_pi3k: PI3K dephosphorylation rate constant in a HER2-signalling tumour model.
+  kon_akt: AKT phosphorylation rate constant in a HER2-signalling tumour model.
+  kon_erk: ERK phosphorylation rate constant in a HER2-signalling tumour model.
+  kon_pi3k: PI3K phosphorylation rate constant in a HER2-signalling tumour model.
+  ks2: HER2 synthesis rate in a HER2-signalling tumour model.
+  ks3: maximum HER3 synthesis rate in a HER2-signalling tumour model.
+  n3: Hill coefficient for lapatinib inhibition of HER2/HER2 phosphorylation.
+  n4: Hill coefficient for lapatinib-induced degradation of HER2/HER2.
+  umax: maximum tumour proliferation rate in a HER2-signalling tumour model.
+  w1: activation weight of phospho-EGF:EGFR/HER2 on PI3K in a HER2-signalling model.
+  w2: activation weight of phospho-HER2/HER2 on PI3K in a HER2-signalling model.
+example_models:
+- Hu_2026_trametinib_qsp.R
+- Zhou_2024_HER2breastCancer_qsp.R
+gloss: canonical parameters shared by the Hu 2026 and Zhou 2024 models, part 2 of
+  2
+section: Parameters shared within one model lineage

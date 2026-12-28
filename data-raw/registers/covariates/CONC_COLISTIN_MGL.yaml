@@ -1,0 +1,66 @@
+names:
+- CONC_COLISTIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) colistin concentration applied to the medium
+  of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives
+  bacterial kill (and, in combination models, a pharmacodynamic interaction on a partner
+  drug). Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>`
+  plasma-PD-driver family: this is an applied experimental concentration in the in-vitro
+  matrix. Expressed as colistin base activity as prepared from colistin sulfate, not
+  as colistin methanesulfonate (CMS).'
+source_aliases:
+- alias: CONC_CST_MGL
+  note: '`CONC_CST_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `CST_CONC` (Aubry 2023, 2025 NONMEM `$INPUT`, Supplementary Codes; `CST` is the
+    American Society for Microbiology abbreviation for colistin and the papers'' notation);
+    `Ccolistin` in `Bulitta_2010_colistin_PAO1.R`.'
+  from: header
+- alias: CST_CONC
+  note: '`CONC_CST_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `CST_CONC` (Aubry 2023, 2025 NONMEM `$INPUT`, Supplementary Codes; `CST` is the
+    American Society for Microbiology abbreviation for colistin and the papers'' notation);
+    `Ccolistin` in `Bulitta_2010_colistin_PAO1.R`.'
+  from: header
+- alias: CST
+  note: '`CONC_CST_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `CST_CONC` (Aubry 2023, 2025 NONMEM `$INPUT`, Supplementary Codes; `CST` is the
+    American Society for Microbiology abbreviation for colistin and the papers'' notation);
+    `Ccolistin` in `Bulitta_2010_colistin_PAO1.R`.'
+  from: header
+- alias: Ccolistin
+  note: '`CONC_CST_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `CST_CONC` (Aubry 2023, 2025 NONMEM `$INPUT`, Supplementary Codes; `CST` is the
+    American Society for Microbiology abbreviation for colistin and the papers'' notation);
+    `Ccolistin` in `Bulitta_2010_colistin_PAO1.R`.'
+  from: header
+example_models:
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1295.R
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1584.R
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA864.R
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+- Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect.R
+- Phee_2019_colistin_fusidicAcid.R
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+- Roychowdhury_2023_colistin.R
+- Roychowdhury_2023_tobramycin_colistin.R
+- Bulitta_2010_colistin_PAO1.R
+- Bulitta_2010_colistin_URMC1.R
+- Bulitta_2010_colistin_URMC2.R
+notes: 'Reference: 0 mg/L is the drug-free growth control. Aubry 2023 studied 0.03-8
+  mg/L across four *Klebsiella pneumoniae* isolates (colistin MICs 0.125-0.25 mg/L);
+  Aubry 2025 studied 0.06-8 mg/L against isolate NARA864. Specific scope because the
+  value is bound to colistin and to the in-vitro assay design. Member of the in-vitro
+  applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_CEFTAZIDIME_MGL`,
+  `CONC_AVIBACTAM_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_MEROPENEM_MGL`, `CONC_FOSFOMYCIN_MGL`).
+  Like every member of the family it spells the drug out rather than using the American
+  Society for Microbiology abbreviation; parameter and compartment names keep the
+  `col` drug suffix. The founding models assume the concentration constant over the
+  30-h experiment and carry it without a PK ODE state; their adaptive-resistance rate
+  switches on only while the concentration is above zero. In the Aubry 2025 clinical-concentration
+  simulation the covariate is instead driven time-varying by a plasma PK profile.'
+gloss: canonical for static in-vitro colistin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

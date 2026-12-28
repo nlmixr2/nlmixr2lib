@@ -1,0 +1,19 @@
+names:
+- RESP_VGPR_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Study-arm-level rate of very good partial response or better in multiple
+  myeloma: the percentage (0-100) of the arm''s evaluable patients whose best response
+  was a VGPR or a complete response (CR + VGPR). One value per trial arm, used as
+  a predictor of an arm-level outcome in a model-based meta-analysis. Continuous and
+  scaled in percent, not as a fraction.'
+example_models: Teng_2018_rrmm_pfs_vgpr_mbma.R
+notes: 'Reference: continuous. A deeper-response cut of the same best-response categorical
+  that `RESP_ORR_PCT` cuts at PR, so `RESP_VGPR_PCT <= RESP_ORR_PCT` always holds
+  for one arm; the two are not interchangeable because each published coefficient
+  is defined on one cut. Myeloma-specific: VGPR is an IMWG / EBMT multiple-myeloma
+  response category with no RECIST equivalent. The percent scale is load-bearing for
+  the same reason as `RESP_ORR_PCT`.'
+gloss: canonical for study-arm very-good-partial-response-or-better rate as a percentage
+section: Oncology

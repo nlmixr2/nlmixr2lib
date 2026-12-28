@@ -1,0 +1,33 @@
+names:
+- CYP2C9_IM_AS15
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C9 intermediate metabolizer whose CPIC genotype-predicted
+  activity score (AS) is 1.5 -- i.e. one normal-function allele plus one *decreased*-function
+  allele, canonically `*1/*2`; 0 = any other CYP2C9 phenotype. Time-fixed per subject
+  (germline genotype-derived phenotype). Pairs with `CYP2C9_PM_IM_AS10` as two mutually-exclusive
+  binary indicators; both 0 identifies the extensive-metabolizer reference stratum
+  (AS 2.0, `*1/*1` and `*1/*9`).
+reference_category: 0. When paired with `CYP2C9_PM_IM_AS10`, both indicators = 0 is
+  the extensive-metabolizer (AS 2.0) reference stratum, `CYP2C9_IM_AS15 = 1` is the
+  AS-1.5 stratum, and `CYP2C9_PM_IM_AS10 = 1` is the AS-1.0 stratum.
+example_models:
+- Chen_2024_noscapine.R
+- Kleideiter_2017_cebranopadol.R
+notes: 'This pair resolves CYP2C9 phenotype on the **activity-score** axis rather
+  than the bare PM / IM label, because that is the axis on which the source model
+  stratifies and because the two axes do not coincide: CPIC assigns AS 1.0 to *both*
+  `*1/*3` (an intermediate metabolizer) and `*3/*3` (a poor metabolizer), which is
+  why the AS-1.0 stratum is named `PM_IM` rather than `PM`. Distinct from the pooled
+  `CYP2C9_PM_IM` canonical, whose 1-level is the **union** of the AS-1.5 and AS-1.0
+  strata; a paper that resolves the activity score should use this pair, and a paper
+  that does not should use `CYP2C9_EM` / `CYP2C9_PM_IM`. Do not mix the two pairs
+  in one model. A continuous activity-score covariate is **not** a substitute: in
+  Chen 2024 the clearance ratios (531/958 = 0.554, 343/958 = 0.358) are not proportional
+  to the activity-score ratios (0.75, 0.50), so discrete indicators are required to
+  reproduce the published typical values. Extend to further strata as `CYP2C9_<PHENOTYPE>_AS<score>`
+  (e.g. `CYP2C9_PM_AS00`) if a future cohort resolves them.'
+gloss: canonical for CYP2C9 intermediate-metabolizer, CPIC activity score 1.5, phenotype
+  indicator
+section: Concomitant / prior medication

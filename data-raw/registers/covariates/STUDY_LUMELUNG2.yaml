@@ -1,0 +1,16 @@
+names:
+- STUDY_LUMELUNG2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in LUME-Lung 2 (NCT00806819; Hanna 2016 Lung Cancer
+  102:65-73; BI 1199.14 protocol), the phase III trial of nintedanib 200 mg BID +
+  pemetrexed 500 mg/m^2 vs placebo + pemetrexed in second-line non-squamous NSCLC;
+  0 = subject from any other study in the Schmid 2017 pooled-PK analysis (TOMORROW
+  IPF phase II, NSCLC phase II, or LUME-Lung 1). Used as a per-subject categorical
+  indicator paired with `STUDY_NSCLC_NIN_PH2` for the F1 trial-group effect.
+reference_category: 0 (non-LUME-Lung-2).
+example_models: Schmid_2017_nintedanib.R
+notes: Specific scope.
+gloss: canonical for LUME-Lung 2 (nintedanib + pemetrexed NSCLC phase III) study indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

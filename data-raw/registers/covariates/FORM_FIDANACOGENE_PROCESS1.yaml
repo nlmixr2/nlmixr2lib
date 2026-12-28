@@ -1,0 +1,27 @@
+names:
+- FORM_FIDANACOGENE_PROCESS1
+- FORM_FIDANACOGENE_PROCESS2
+type: binary
+scope: specific
+units: (binary)
+description: Decomposed indicators of the manufacturing process of the administered
+  fidanacogene elaparvovec (AAV gene therapy) lot. `FORM_FIDANACOGENE_PROCESS1` =
+  1 for process 1 material, `FORM_FIDANACOGENE_PROCESS2` = 1 for process 2 material;
+  both 0 for process 3, the commercial process. Per-subject and time-fixed, because
+  the gene therapy is given once. Mutually exclusive.
+reference_category: 0 (process 3, commercial manufacturing process).
+source_aliases:
+- alias: CSGRPN
+  note: '`CSGRPN` -- Wojciechowski 2025 ESM control stream run57.mod (`CSGRPN` = 1,
+    2, 3 for processes 1-3; 0 for observations not associated with gene therapy);
+    `FORM_FIDANACOGENE_PROCESS1 = as.integer(CSGRPN == 1)`, `FORM_FIDANACOGENE_PROCESS2
+    = as.integer(CSGRPN == 2)`.'
+  from: bullet
+example_models: Wojciechowski_2025_fidanacogeneElaparvovec.R
+notes: A manufacturing-process comparability indicator in the same family as `FORM_LEC_PROCESSB`.
+  The drug token is spelled out (`FIDANACOGENE`) rather than abbreviated. Set both
+  to 0 to simulate the commercial product. Processes 1 and 2 shorten the time to peak
+  FIX activity (19.1% and 30.5% earlier) without changing the 15-year AUC (Wojciechowski
+  2025 Results).
+gloss: canonical for fidanacogene elaparvovec manufacturing-process indicators
+section: Formulation / assay / study

@@ -1,0 +1,27 @@
+names:
+- CONMED_IFNALPHA
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient coadministered systemic interferon alpha (any subtype; recombinant
+  IFN-alpha-2a, IFN-alpha-2b, or pegylated IFN-alpha) during the observation interval,
+  0 = no concomitant IFN-alpha. Time-fixed when the source paper analyses cohorts
+  whose IFN-alpha exposure is unchanged across the analysis window (per-trial protocol);
+  time-varying when IFN-alpha cycling on/off is recorded at the observation level.
+reference_category: 0 (no concomitant IFN-alpha).
+source_aliases:
+- alias: IFNa
+  note: '`IFNa` -- used in `Han_2016_bevacizumab.R` (Han 2016 Table 3 categorical
+    indicator on bevacizumab CL; the 102 IFN-alpha-coadministered patients were enrolled
+    in renal cell carcinoma study BO17705 per Han 2016 Table 1 and Table 2 row ''Concomitant
+    treatment'').'
+  from: bullet
+example_models: Han_2016_bevacizumab.R
+notes: Sibling canonical to `CONMED_IFNB1A` (interferon beta-1a) under the `CONMED_<INN>`
+  family; the existing CONMED_IFNB1A entry explicitly anticipated this `CONMED_IFNALPHA`
+  name for the alpha-interferon species. Per-paper alpha-subtype detail (IFN-alpha-2a
+  vs -2b vs pegylated) is documented in `covariateData[[CONMED_IFNALPHA]]$notes` where
+  available; pooled here because the source paper (Han 2016) does not separately enumerate
+  subtypes. Distinct from `CONMED_IFNB1A`/`CONMED_IFNB1B` (beta-interferon species).
+gloss: canonical for concomitant interferon alpha coadministration indicator
+section: Concomitant / prior medication

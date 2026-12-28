@@ -1,0 +1,10 @@
+names:
+- dur_iv
+type: paper-named-param
+role: Duration of an intravenous input.
+example_models:
+- AlSallami_2016_unfractionatedHeparin.R
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+gloss: canonical duration of an intravenous input
+section: Paper-named mechanistic parameters

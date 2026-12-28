@@ -1,0 +1,21 @@
+names:
+- thrombocytopenia_count
+role: Count of thrombocytopenia events accumulated over a prophylaxis period, used
+  as the observation variable of a count-outcome exposure-response model. The state
+  holds the mean count `lambda` at each observation row (an algebraic product of a
+  baseline count and a drug effect -- no ODE); the observation model is `thrombocytopenia_count
+  ~ pois(lambda)`. Thrombocytopenia is defined by the source paper as a platelet count
+  decreased by at least 25% from baseline or an absolute platelet count below 150,000/uL.
+example_models: Patel_2025_radamts13_count_thrombocytopenia.R
+notes: Member of the per-interval event-count PD-output family; siblings are `seizure_count`,
+  `hae_attacks`, `ms_headache_days`, `migraine_days`, `cel_count`, `ldh_elevation_count`,
+  and `score`. Unlike `seizure_count`, which is a **daily** rate that a longer-interval
+  model is expected to scale by `NDAYS`, the counts here are fitted directly per prophylaxis
+  period (roughly 6 months) because that is the interval the source paper's Poisson
+  model was estimated on; there is no daily rate to scale. Distinct from `cumhaz`
+  in `Patel_2025_radamts13_rtte_thrombocytopenia.R`, which models the *timing* of
+  the same clinical events via a repeated time-to-event hazard rather than a per-period
+  count -- the two are separate analyses of the same endpoint in the same paper and
+  are deliberately not unified.
+gloss: canonical per-period thrombocytopenia-event-count PD output
+section: Paper-specific PD-endpoint output states
