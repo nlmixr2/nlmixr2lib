@@ -1,0 +1,699 @@
+---
+title: "Vancomycin (Stockmann 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Stockmann 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Stockmann_2013_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Stockmann_2013_vancomycin"))$description`
+* Article: <https://doi.org/10.1002/phar.1320>
+
+# Population
+
+Stockmann et al. (2013) retrospectively pooled routine therapeutic drug
+monitoring (TDM) data from 67 children (< 18 years) with cystic fibrosis (CF)
+treated with intermittent intravenous vancomycin for acute pulmonary
+exacerbations between 2005 and 2010 across two United States pediatric CF
+centers: Cardinal Glennon Children's Medical Center (St. Louis, MO; n = 43,
+337 serum concentrations) and Intermountain Primary Children's Medical Center
+(Salt Lake City, UT; n = 24, 149 serum concentrations), totaling 227 unique
+hospitalizations and 486 vancomycin serum concentrations (Table 1 and Results,
+p. 1291).
+
+Across the combined cohort (Table 1, p. 1291; Abstract, p. 1288; Results,
+p. 1291), median age was 13.9 years (IQR 8-17 years; mean 12.1 +/- 5.3 years),
+40 of 67 patients (60%) were female, median body weight was 41.2 kg (IQR
+25.5-56.8 kg; mean 40.6 +/- 19.5 kg), and median height was 150 cm (IQR
+118.5-159.5 cm). Race/ethnicity and serum creatinine summary statistics were
+not tabulated in Table 1.
+
+All patients received 60-minute intravenous infusions of vancomycin at doses of
+15-20 mg/kg administered 2, 3, or 4 times/day (combined mean 17.4 +/- 4.4 mg/kg;
+17.9 +/- 4.5 mg/kg at Cardinal Glennon and 16.5 +/- 4.2 mg/kg at Primary
+Children's) for a typical duration of 10-14 days, with TDM dose adjustments for
+peaks < 20 mg/L or > 40 mg/L and troughs > 20 mg/L (Methods, p. 1289). Serum
+samples were collected before and after the third or fourth dose within 30
+minutes pre-dose (trough) and 30 minutes after the end of the 60-minute
+infusion (peak), and assayed via Abbott AxSYM fluorescence polarization
+immunoassay (LLOQ 2.0 mg/L, ULOQ 100.0 mg/L; Methods, p. 1289). Across the
+pooled cohort, observed mean peak concentration was 25.4 +/- 11.0 mg/L, mean
+trough concentration was 10.1 +/- 3.8 mg/L (reported as 10.3 +/- 3.8 mg/L in
+the Abstract), and mean AUC24 was 282.5 +/- 816.9 mg*h/L (Results, p. 1291).
+
+The same information is available programmatically via the model's `population`
+metadata:
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Stockmann_2013_vancomycin"))$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded in `inst/modeldb/specificDrugs/Stockmann_2013_vancomycin.R`
+and collected below for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(5.57)` | Table 2 (p. 1292): Clearance (Cl) = 5.57 L/hr/70 kg (RSE 4.24%, 95% CI 5.11-6.03) |
+| `lvc` | `log(44.1)` | Table 2 (p. 1292): Volume of distribution (Vd) = 44.1 L/70 kg (RSE 6.53%, 95% CI 38.5-49.7) |
+| `e_wt_cl` | `fixed(0.75)` | Methods, Covariate Analysis (p. 1290) and Equation 4: allometric exponent fixed to 0.75 for clearance |
+| `e_wt_vc` | `fixed(1)` | Methods, Covariate Analysis (p. 1290): allometric exponent fixed to 1 for Vd |
+| `etalcl` | `0.07` | Table 2 (p. 1292): BSV (omega) variance on Cl = 0.07 (RSE 35.5%, CV 26.9%, 95% CI 0.02-0.12); Equation 1 (p. 1290) |
+| `etalvc` | `0.16` | Table 2 (p. 1292): BSV (omega) variance on Vd = 0.16 (RSE 47.5%, CV 39.9%, 95% CI 0.01-0.31); Equation 1 (p. 1290) |
+| `propSd` | `0.2828` | Table 2 (p. 1292): RUV proportional variance = 0.08 (RSE 18.2%, %CV column 0.29) -> SD = sqrt(0.08) = 0.2828; Equation 2 (p. 1290) |
+| `addSd` | `3.507` | Table 2 (p. 1292): RUV additive variance = 12.3 (mg/L)^2 (RSE 30.8%, %CV column 351 = 100*sqrt(12.3)) -> SD = sqrt(12.3) = 3.507 mg/L; Equation 2 (p. 1290) |
+| `cl` equation | `exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Equations 1 and 4 (p. 1290) |
+| `vc` equation | `exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Equation 1 and Covariate Analysis prose (p. 1290) |
+| `d/dt(central)` | `-kel * central` | Methods, Pharmacokinetic Analysis (p. 1290): one-compartment model with first-order elimination and 60-min IV infusion |
+| `Cc` and error | `central / vc`, `add(addSd) + prop(propSd)` | Equation 2 (p. 1290): combined proportional + additive residual error on serum concentration |
+
+# Structural verification and closed-form steady-state check
+
+Before stochastic simulation, confirm that the compiled model reproduces
+Equations 1 and 4 and the exact one-compartment steady-state 1-h IV infusion
+formulas at both the 70-kg adult reference weight and the cohort median weight
+(41.2 kg, Table 1).
+
+```{r structural}
+mod <- readModelDb("Stockmann_2013_vancomycin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Verify adult 70-kg reference and pediatric CF median weight (41.2 kg)
+wt_checks <- c(70.0, 41.2)
+cl_eq <- 5.57 * (wt_checks / 70)^0.75
+vc_eq <- 44.1 * (wt_checks / 70)^1
+
+# Typical 41.2-kg child receiving the mean dose (17.4 mg/kg) as a 1-h infusion
+# at steady state under q12h (2x/day) and q8h (3x/day) schedules.
+typ_specs <- tibble(
+  id = c(1L, 2L, 3L),
+  WT = c(70.0, 41.2, 41.2),
+  tau = c(12, 12, 8),
+  treatment = c(
+    "Typical 70 kg, 17.4 mg/kg q12h",
+    "Typical 41.2 kg, 17.4 mg/kg q12h",
+    "Typical 41.2 kg, 17.4 mg/kg q8h"
+  )
+) |>
+  mutate(amt_mg = 17.4 * WT)
+
+typ_dosing <- typ_specs |>
+  transmute(
+    id, time = 0, amt = amt_mg, evid = 1L, cmt = "central",
+    dur = 1, ii = tau, ss = 1L, addl = 24 / tau - 1,
+    WT, tau, amt_mg, treatment
+  )
+
+typ_obs <- typ_specs |>
+  tidyr::crossing(time = seq(0, 24, by = 0.05)) |>
+  mutate(
+    amt = NA_real_, evid = 0L, cmt = "central",
+    dur = NA_real_, ii = 0, ss = 0L, addl = 0
+  )
+
+typ_events <- bind_rows(typ_dosing, typ_obs) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events = typ_events,
+  keep = c("WT", "tau", "amt_mg", "treatment"),
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+typ_params <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  group_by(id, treatment, WT, tau, amt_mg) |>
+  summarise(
+    cl_mod = first(cl),
+    vc_mod = first(vc),
+    cmax_ode = max(Cc),
+    cpeak30_ode = Cc[which.min(abs(time - 1.5))],
+    ctrough_ode = Cc[which.min(abs(time - 24))],
+    auc24_ode = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl_analytic = 5.57 * (WT / 70)^0.75,
+    vc_analytic = 44.1 * (WT / 70)^1,
+    kel = cl_analytic / vc_analytic,
+    thalf = log(2) / kel,
+    cmax_cf = (amt_mg / (1 * cl_analytic)) *
+      (1 - exp(-kel * 1)) / (1 - exp(-kel * tau)),
+    cpeak30_cf = cmax_cf * exp(-kel * 0.5),
+    ctrough_cf = cmax_cf * exp(-kel * (tau - 1)),
+    auc24_cf = (amt_mg * (24 / tau)) / cl_analytic
+  )
+
+stopifnot(
+  isTRUE(all.equal(typ_params$cl_mod, typ_params$cl_analytic, tolerance = 1e-8)),
+  isTRUE(all.equal(typ_params$vc_mod, typ_params$vc_analytic, tolerance = 1e-8)),
+  max(abs(100 * (typ_params$cmax_ode - typ_params$cmax_cf) / typ_params$cmax_cf)) < 0.1,
+  max(abs(100 * (typ_params$ctrough_ode - typ_params$ctrough_cf) / typ_params$ctrough_cf)) < 0.1,
+  max(abs(100 * (typ_params$auc24_ode - typ_params$auc24_cf) / typ_params$auc24_cf)) < 0.1
+)
+
+typ_params |>
+  select(
+    treatment, cl_mod, vc_mod, thalf,
+    cmax_ode, cpeak30_ode, ctrough_ode, auc24_ode
+  ) |>
+  rename(
+    "Typical profile" = treatment,
+    "CL (L/h)" = cl_mod,
+    "Vd (L)" = vc_mod,
+    "t1/2 (h)" = thalf,
+    "Cmax,ss (mg/L)" = cmax_ode,
+    "Peak +30 min (mg/L)" = cpeak30_ode,
+    "Trough (mg/L)" = ctrough_ode,
+    "AUC24 (mg*h/L)" = auc24_ode
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value parameters and steady-state 1-h IV infusion exposure from the ODE solve."
+  )
+```
+
+At 70 kg, `Vd / WT = 44.1 / 70 = 0.63 L/kg` and `CL / WT = 5.57 / 70 = 0.0796 L/h/kg`
+(~0.08 L/h/kg), reproducing both weight-normalized summary values reported in
+the Discussion (p. 1294). Every steady-state concentration and 24-h AUC agrees
+with the analytical one-compartment infusion solution to within 0.1%.
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. To reflect the
+pediatric CF population of Stockmann et al. (2013) (Table 1: weight median
+41.2 kg, IQR 25.5-56.8 kg, mean 40.6 +/- 19.5 kg), we draw a virtual cohort of
+200 children per regimen across the three intermittent dosing frequencies
+described in Methods (p. 1289): 17.4 mg/kg infused over 60 minutes every 12 h
+(2x/day), every 8 h (3x/day), and every 6 h (4x/day) for 48 hours.
+
+```{r cohort}
+# set.seed() seeds R's RNG for covariate sampling. rxode2's internal RNG is
+# partitioned per solver thread, so downstream assertions on simulated cohorts
+# are written to hold across solver thread counts.
+set.seed(20131219)
+rxode2::rxSetSeed(20131219)
+
+n_per_arm <- 200L
+
+# Draw body weights approximating Table 1 (median 41.2 kg, IQR 25.5-56.8 kg,
+# mean 40.6 +/- 19.5 kg), bounded to a plausible pediatric CF range (10-85 kg).
+draw_cf_weights <- function(n) {
+  w <- rnorm(n, mean = 41.2, sd = 20.5)
+  pmin(pmax(w, 10), 85)
+}
+
+make_cohort <- function(n, tau_h, treatment_label, id_offset = 0L) {
+  wt <- draw_cf_weights(n)
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    amt_mg = 17.4 * wt,
+    tau = tau_h,
+    treatment = treatment_label
+  )
+
+  # Multiple 1-h IV infusions from t = 0 through 48 h (evid = 1 into "central")
+  n_addl <- as.integer(48 / tau_h - 1)
+  doses <- subj |>
+    transmute(
+      id, time = 0, amt = amt_mg, evid = 1L, cmt = "central",
+      dur = 1, ii = tau_h, addl = n_addl,
+      WT, amt_mg, tau, treatment
+    )
+
+  # Dense observation grid 0-48 h on ODE state "central" (includes time = 0)
+  obs <- subj |>
+    tidyr::crossing(time = seq(0, 48, by = 0.25)) |>
+    mutate(
+      amt = NA_real_, evid = 0L, cmt = "central",
+      dur = NA_real_, ii = 0, addl = 0L
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_per_arm, 12, "17.4 mg/kg q12h (2x/day)", id_offset = 0L),
+  make_cohort(n_per_arm,  8, "17.4 mg/kg q8h (3x/day)",  id_offset = n_per_arm),
+  make_cohort(n_per_arm,  6, "17.4 mg/kg q6h (4x/day)",  id_offset = 2L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+# Check virtual cohort weight distribution against Table 1
+wt_subj <- events |>
+  filter(evid == 1) |>
+  distinct(id, WT)
+
+tibble(
+  Metric = c("Mean (kg)", "SD (kg)", "Median (kg)", "25th percentile (kg)", "75th percentile (kg)"),
+  `Virtual cohort` = c(
+    mean(wt_subj$WT),
+    sd(wt_subj$WT),
+    median(wt_subj$WT),
+    unname(quantile(wt_subj$WT, 0.25)),
+    unname(quantile(wt_subj$WT, 0.75))
+  ),
+  `Stockmann 2013 (Table 1 / Results)` = c(40.6, 19.5, 41.2, 25.5, 56.8)
+) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort body-weight distribution vs. Stockmann 2013.")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("treatment", "WT", "amt_mg", "tau"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_obs <- sim |>
+  filter(!is.na(Cc))
+
+stopifnot(
+  nrow(sim_obs) > 0,
+  all(sim_obs$Cc >= -1e-6 * max(sim_obs$Cc, na.rm = TRUE))
+)
+sim_obs <- sim_obs |>
+  mutate(Cc = pmax(Cc, 0))
+
+# Also simulate a single 17.4 mg/kg 1-h IV infusion (0-48 h) across a 200-child
+# cohort to evaluate single-dose half-life and AUC0-inf via PKNCA.
+sd_wt <- draw_cf_weights(n_per_arm)
+sd_subj <- tibble(
+  id = seq_len(n_per_arm),
+  WT = sd_wt,
+  amt_mg = 17.4 * sd_wt,
+  treatment = "17.4 mg/kg single dose"
+)
+sd_doses <- sd_subj |>
+  transmute(
+    id, time = 0, amt = amt_mg, evid = 1L, cmt = "central", dur = 1,
+    WT, amt_mg, treatment
+  )
+sd_obs <- sd_subj |>
+  tidyr::crossing(time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 30, 36, 48)) |>
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", dur = NA_real_)
+sd_events <- bind_rows(sd_doses, sd_obs) |>
+  arrange(id, time, desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod, events = sd_events,
+  keep = c("treatment", "WT", "amt_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0))
+```
+
+# Replicate published figures
+
+Figure 1 of Stockmann et al. (2013) displays goodness-of-fit diagnostics
+(observed vs. predicted concentrations and conditional weighted residuals)
+against the 486 observed clinical concentrations, which are not publicly
+available and cannot be reproduced here. Figure 2 displays the visual
+predictive check (10th, 50th, and 90th percentiles over 0-50 h). Below we
+replicate the 0-48 h visual predictive check across the three clinical dosing
+regimens, together with a plot illustrating allometric scaling of clearance
+and steady-state AUC24 across pediatric body weights.
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Stockmann 2013: simulated 10th, 50th, and 90th percentiles of vancomycin serum concentration over 0-48 h across pediatric CF intermittent dosing schedules (17.4 mg/kg 1-h IV infusion)."}
+vpc_df <- sim_obs |>
+  group_by(treatment, time) |>
+  summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.2) +
+  geom_line(aes(y = Q10), linetype = "dashed", colour = "steelblue4") +
+  geom_line(aes(y = Q90), linetype = "dashed", colour = "steelblue4") +
+  geom_line(linewidth = 0.8, colour = "black") +
+  geom_hline(yintercept = 25.4, linetype = "dotted", colour = "firebrick") +
+  geom_hline(yintercept = 10.1, linetype = "dotted", colour = "darkgreen") +
+  facet_wrap(~treatment, ncol = 1) +
+  coord_cartesian(ylim = c(0, 80)) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted serum vancomycin concentration (mg/L)",
+    title = "Figure 2 replication - Simulated VPC (10th, 50th, 90th percentiles)",
+    caption = paste(
+      "Replicates Figure 2 of Stockmann 2013 (10th-90th percentiles dashed, median solid).",
+      "Dotted lines: pooled observed mean peak (25.4 mg/L, red) and trough (10.1 mg/L, green).",
+      sep = "\n"
+    )
+  ) +
+  theme_bw()
+```
+
+```{r weight-scaling, fig.cap = "Allometric scaling of individual vancomycin clearance with body weight (exponent 0.75 standardized to 70 kg) in the virtual pediatric CF cohort."}
+ind_pk <- sim_obs |>
+  group_by(id, treatment, WT, tau, amt_mg) |>
+  summarise(
+    cl = first(cl),
+    vc = first(vc),
+    .groups = "drop"
+  ) |>
+  mutate(auc24_ss = (amt_mg * (24 / tau)) / cl)
+
+wt_grid <- tibble(WT = seq(10, 85, by = 1)) |>
+  mutate(cl_pop = 5.57 * (WT / 70)^0.75)
+
+ggplot(ind_pk |> filter(treatment == "17.4 mg/kg q8h (3x/day)"), aes(WT, cl)) +
+  geom_point(alpha = 0.45, colour = "steelblue") +
+  geom_line(data = wt_grid, aes(WT, cl_pop), colour = "black", linewidth = 0.9) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Vancomycin clearance (L/h)",
+    title = "Allometric body-weight relationship on clearance",
+    caption = "Points: simulated individuals (BSV 26.9% CV). Curve: Cl = 5.57 * (WT / 70)^0.75."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is run on two complementary windows:
+
+1. **Multi-dose steady-state 24-h window (`[24, 48] h`)** across the three
+   clinical regimens (`17.4 mg/kg` q12h, q8h, and q6h), quantifying steady-state
+   `AUC0-24` (`auclast` over `[24, 48]`), `Cmax`, `Cmin`, and `Cavg` (`cav`).
+2. **Single-dose profile (`[0, Inf] h`)** after a single `17.4 mg/kg` 1-h IV
+   infusion, quantifying `Cmax`, `Tmax`, `AUC0-inf`, and terminal `half.life`.
+
+```{r pknca}
+# 1. Multi-dose PKNCA over the steady-state 24-h window [24, 48]
+# Filter only on !is.na(Cc) and guarantee a time = 0 row per (id, treatment).
+sim_nca_md <- sim_obs |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+sim_nca_md <- bind_rows(
+  sim_nca_md,
+  sim_nca_md |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_md <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_md <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca_md),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_md),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start   = 24,
+  end     = 48,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE
+)
+
+nca_md <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md, dose_md_obj, intervals = intervals_md)
+)
+nca_md_df <- as.data.frame(nca_md$result)
+
+# 2. Single-dose PKNCA over [0, Inf]
+sim_nca_sd <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+sim_nca_sd <- bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_sd <- sd_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca_sd),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_sd),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd, dose_sd_obj, intervals = intervals_sd)
+)
+nca_sd_df <- as.data.frame(nca_sd$result)
+
+# Summarize multi-dose steady-state PKNCA results by regimen (rename by name)
+md_summary <- nca_md_df |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "cav")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    val = sprintf("%.1f (%.1f-%.1f)", median(PPORRES, na.rm = TRUE),
+                  quantile(PPORRES, 0.10, na.rm = TRUE),
+                  quantile(PPORRES, 0.90, na.rm = TRUE)),
+    .groups = "drop"
+  ) |>
+  pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  select(treatment, cmax, cmin, cav, auclast) |>
+  rename(
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Cavg,ss (mg/L)" = cav,
+    "AUC0-24,ss (mg*h/L)" = auclast
+  )
+
+knitr::kable(
+  md_summary,
+  caption = "Simulated multi-dose steady-state (24-48 h) PKNCA summaries: median (10th-90th percentile)."
+)
+
+sd_summary <- nca_sd_df |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    val = sprintf("%.2f (%.2f-%.2f)", median(PPORRES, na.rm = TRUE),
+                  quantile(PPORRES, 0.10, na.rm = TRUE),
+                  quantile(PPORRES, 0.90, na.rm = TRUE)),
+    .groups = "drop"
+  ) |>
+  pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  rename(
+    "Regimen" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  sd_summary,
+  caption = "Simulated single-dose (17.4 mg/kg, 1-h IV infusion) PKNCA summaries: median (10th-90th percentile)."
+)
+```
+
+## Comparison against published NCA
+
+Stockmann et al. (2013) does not report a regimen-stratified NCA table; instead,
+Results (p. 1291) reports pooled clinical TDM summaries across heterogeneous
+2x/day, 3x/day, and 4x/day TDM-adjusted regimens: mean peak (drawn 30 min after
+the end of the 60-min infusion) = 25.4 +/- 11.0 mg/L, mean trough (drawn within
+30 min before the next dose) = 10.1 +/- 3.8 mg/L (10.3 +/- 3.8 mg/L in the
+Abstract), and mean AUC24 = 282.5 +/- 816.9 mg*h/L.
+
+The combined comparison table below pairs:
+
+1. **Analytical verification rows** for the typical 41.2-kg pediatric CF child
+   at `17.4 mg/kg` q12h and q8h (ODE solve vs. exact closed-form one-compartment
+   infusion reference).
+2. **Cohort TDM exposure rows** comparing the simulated virtual cohort under
+   fixed `17.4 mg/kg` q12h and q8h schedules against the pooled clinical mean
+   peak (25.4 mg/L) and trough (10.1 mg/L).
+
+```{r nca_compare}
+typ_long <- typ_params |>
+  filter(WT == 41.2) |>
+  select(treatment, auclast = auc24_ode, cmax = cmax_ode, cmin = ctrough_ode) |>
+  pivot_longer(
+    cols = c(auclast, cmax, cmin),
+    names_to = "PPTESTCD",
+    values_to = "PPORRES"
+  )
+
+cohort_long <- nca_md_df |>
+  filter(
+    treatment %in% c("17.4 mg/kg q12h (2x/day)", "17.4 mg/kg q8h (3x/day)"),
+    PPTESTCD %in% c("cmax", "cmin")
+  ) |>
+  transmute(
+    treatment = as.character(treatment),
+    PPTESTCD = as.character(PPTESTCD),
+    PPORRES
+  )
+
+sim_compare <- bind_rows(typ_long, cohort_long)
+
+typ_ref <- typ_params |>
+  filter(WT == 41.2) |>
+  transmute(
+    treatment,
+    auclast = auc24_cf,
+    cmax = cmax_cf,
+    cmin = ctrough_cf
+  )
+
+cohort_ref <- tibble::tribble(
+  ~treatment,                 ~auclast, ~cmax, ~cmin,
+  "17.4 mg/kg q12h (2x/day)", NA_real_, 25.4,  10.1,
+  "17.4 mg/kg q8h (3x/day)",  NA_real_, 25.4,  10.1
+)
+
+published <- bind_rows(typ_ref, cohort_ref)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_compare,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. reference exposure. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+attr(cmp, "footnote")
+```
+
+As expected, the two analytical typical-child rows agree with closed form to
+within 0.1%. Across the simulated clinical cohorts, the q12h and q8h regimens
+straddle the pooled observed clinical TDM trough (10.1 mg/L: typical 41.2-kg
+child 6.4 mg/L on q12h and 13.7 mg/L on q8h, with virtual-cohort medians
+similarly below and above 10.1 mg/L; both flagged `>20%` against the single pooled mean
+because the clinical cohort was a mix of 2x, 3x, and 4x/day regimens with
+individualized TDM dose adjustments). Simulated end-of-infusion `Cmax` (~31-38
+mg/L) is also slightly higher than the clinical mean peak (25.4 mg/L) because
+clinical peak samples were drawn 30 minutes after the end of the 60-minute
+infusion (when concentrations have decayed by ~7-8%) and because clinicians
+adjusted doses downward whenever peaks exceeded 40 mg/L.
+
+```{r sanity-gates}
+# Broad, thread-safe structural sanity gates on the simulated cohort:
+# verify median single-dose half-life is physiologically consistent with
+# typical 41.2-kg child (~4.8 h; expected ~3-7 h across pediatric weights)
+# and that steady-state Cmin increases monotonically with dosing frequency.
+med_thalf <- median(
+  nca_sd_df$PPORRES[nca_sd_df$PPTESTCD == "half.life"],
+  na.rm = TRUE
+)
+cmin_by_reg <- nca_md_df |>
+  filter(PPTESTCD == "cmin") |>
+  group_by(treatment) |>
+  summarise(med_cmin = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+cmin_q12 <- cmin_by_reg$med_cmin[cmin_by_reg$treatment == "17.4 mg/kg q12h (2x/day)"]
+cmin_q8  <- cmin_by_reg$med_cmin[cmin_by_reg$treatment == "17.4 mg/kg q8h (3x/day)"]
+cmin_q6  <- cmin_by_reg$med_cmin[cmin_by_reg$treatment == "17.4 mg/kg q6h (4x/day)"]
+
+stopifnot(
+  med_thalf > 3.0 && med_thalf < 7.0,
+  cmin_q6 > cmin_q8,
+  cmin_q8 > cmin_q12
+)
+```
+
+# Assumptions and deviations
+
+* **Table 2 RUV parameter scale (variance vs. SD).** Table 2 (p. 1292) prints
+  `RUV (sigma) - proportional error (%) = 0.08` (%RSE 18.2%, %CV column `0.29`,
+  95% CI 0.05-0.11) and `RUV (sigma) - additive error (mg/L) = 12.3` (%RSE
+  30.8%, %CV column `351`, 95% CI 4.87-19.7). These parameter estimates are
+  NONMEM `$SIGMA` variances (`sigma^2_prop = 0.08` and `sigma^2_add = 12.3
+  (mg/L)^2`), confirmed by the PDx-Pop `%CV` column formula `100 * sqrt(SIGMA)`
+  (`100 * sqrt(12.3) = 350.7 -> 351`; `sqrt(0.084) = 0.29`) and by the residual
+  scatter in Figure 1B. Converting variances to standard deviations for nlmixr2
+  gives `propSd = sqrt(0.08) = 0.2828` and `addSd = sqrt(12.3) = 3.507 mg/L`.
+  Using the `%CV` column value `0.29` for `propSd` (which reflects an unrounded
+  variance around `0.084` rounded to two decimals as `0.08`) differs by 2.5%.
+* **Table 2 BSV parameter scale.** Table 2 prints `BSV (omega) - clearance (Cl)
+  = 0.07` (%CV 26.9%) and `BSV (omega) - volume of distribution (Vd) = 0.16`
+  (%CV 39.9%). These are NONMEM `$OMEGA` log-scale variances (`sqrt(0.07) ~=
+  26.5%`, `sqrt(exp(0.07) - 1) = 26.9%`; `sqrt(0.16) = 40.0%`, consistent with
+  the Abstract's 27% and 40%) and are entered directly as diagonal `ini()`
+  variances (`etalcl ~ 0.07`, `etalvc ~ 0.16`). No eta covariance was reported.
+* **Source typography and internal discrepancies.** Equation 2 (p. 1290) omits
+  distinguishing subscripts on the two epsilon terms of the combined error
+  model. Equation 4 (p. 1290) prints a stray trailing `m` after `exp(eta_Cl)`.
+  The Abstract (p. 1288) reports mean trough `Cmin = 10.3 +/- 3.8 mg/L`,
+  whereas Results (p. 1291) reports `10.1 +/- 3.8 mg/L`. Both the Abstract and
+  Results report mean `AUC24 = 282.5 +/- 816.9 mg*h/L`; the standard deviation
+  is nearly three times the mean, and for a typical 41.2-kg child receiving
+  17.4 mg/kg 2-3 times/day the final model predicts `AUC24` of ~383-575 mg*h/L,
+  suggesting extreme skew, mixed single/daily dosing records, or a summary
+  reporting discrepancy in the source table.
+* **Virtual cohort assumptions.** Because individual dosing histories, regimen
+  proportions (2x vs. 3x vs. 4x/day), and TDM-driven dose adjustments are not
+  published, the virtual cohort simulates fixed 17.4 mg/kg 1-h IV infusions
+  separately across q12h, q8h, and q6h schedules using a truncated normal
+  weight distribution matched to Table 1 (median 41.2 kg, IQR 25.5-56.8 kg,
+  mean 40.6 +/- 19.5 kg, bounded to 10-85 kg).
+* **Figure 1 not reproducible.** Observed-vs-predicted and CWRES plots depend on
+  the 486 observed concentrations, which are not publicly available.
+* **Supplements and corrections.** No supplementary files were announced in the
+  published article. No erratum or corrigendum was listed on PubMed (PMID
+  23824677) or CrossRef (checked 2026-12-19).
+* **No non-paper-derived parameter values.** Every parameter in `ini()` is
+  sourced directly from Stockmann et al. (2013) Methods (p. 1290) and Table 2
+  (p. 1292).

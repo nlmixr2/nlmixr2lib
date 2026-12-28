@@ -1,0 +1,23 @@
+names:
+- PR3_ANCA_POS
+type: binary
+scope: general
+units: (binary)
+description: '1 = proteinase-3 (PR3) ANCA serotype, 0 = myeloperoxidase (MPO) ANCA
+  serotype (reference). Within an ANCA-associated-vasculitis (AAV) cohort the reference
+  level 0 means **MPO-ANCA, not ANCA-negative**: the two clinically relevant ANCA
+  serotypes in AAV are PR3 and MPO, and models that estimate a serotype difference
+  are contrasting PR3 against MPO. A disease-phase / serologic marker within the primary
+  indication, like `ANTICCP_POS` and `HBEAG_POS`, not a comorbidity flag.'
+reference_category: 0 (MPO-ANCA).
+example_models: Pasquiers_2025_rituximab.R
+notes: 'A member of the registered autoantibody-positivity family (`ANTICCP_POS`,
+  `GADA_POS`, `IA2A_POS`, `ADA_POS`), but unlike those its reference level is the
+  *other* serotype rather than seronegativity, because the AAV cohort that uses this
+  covariate is ANCA-positive by definition. A cohort that also contained ANCA-negative
+  patients and needed to distinguish all three states would carry a separate indicator
+  for negativity rather than overloading this one. Distinct from a hypothetical `MPO_ANCA_POS`:
+  register only one serotype indicator per model and choose PR3 as the marked level,
+  matching the field convention of contrasting PR3 against MPO.'
+gloss: canonical for PR3-ANCA serotype indicator
+section: Infectious disease

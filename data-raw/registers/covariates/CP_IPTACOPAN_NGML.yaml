@@ -1,0 +1,37 @@
+names:
+- CP_IPTACOPAN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Instantaneous total (bound plus unbound) plasma concentration of iptacopan
+  (oral complement factor B inhibitor) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in closed-form plasma-protein-binding
+  models that transform total iptacopan into the unbound concentration and the fractional
+  occupancy of its soluble target, factor B. Units: iptacopan molecular weight 422.52
+  g/mol, so 1 ng/mL = 2.367 nM.'
+source_aliases:
+- alias: Ctot
+  note: '`Ctot` / `C_tot` (Burmeister Getz 2025 Figure 2a and Supplementary Appendix
+    notation; values in nM in the figure and ng/mL in Tables 2 and 3).'
+  from: bullet
+example_models:
+- BurmeisterGetz_2025_iptacopan_healthy.R
+- BurmeisterGetz_2025_iptacopan_mild_hepatic.R
+- BurmeisterGetz_2025_iptacopan_moderate_hepatic.R
+- BurmeisterGetz_2025_iptacopan_severe_hepatic.R
+notes: 'Reference: enters the two-site equilibrium binding quadratic `Cu = fumax *
+  b / 2 + sqrt(fumax^2 / 4 * b^2 + fumax * Ctot * kd)` with `b = Ctot - kd / fumax
+  - bmax`, after conversion to nM (Burmeister Getz 2025 Supplementary Appendix eq.
+  2). Set to 0 for drug-free records. Reference values observed: healthy-control geometric-mean
+  Cmax 3,490 ng/mL after a single oral 200 mg dose (Burmeister Getz 2025 Table 2);
+  the binding model''s healthy-control EC90 (90% factor B occupancy) is 857 ng/mL
+  total. Specific scope; iptacopan-specific. Follows the `CP_<drug>_<units>` precedent,
+  as the `CP_MGL` entry''s Notes direct for a new drug. Burmeister Getz 2025 publishes
+  no structural iptacopan popPK model, so downstream users supply the total concentration
+  externally (observed profiles, or an iptacopan popPK model when one is in the registry).
+  Distinct from an unbound-concentration column: this is the TOTAL concentration that
+  late-phase studies measure, and the model''s purpose is to recover the unbound concentration
+  and target occupancy from it.'
+gloss: canonical for instantaneous total iptacopan plasma concentration as a time-varying
+  binding-model driver
+section: Drug exposure metrics

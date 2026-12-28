@@ -1,0 +1,695 @@
+---
+title: "Polymyxin B adaptive resistance in Klebsiella pneumoniae (Krzyzanski 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B adaptive resistance in Klebsiella pneumoniae (Krzyzanski 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_baa <- rxode2::rxode(readModelDb("Krzyzanski_2017_polymyxinB_BAA1705"))
+ui_kp  <- rxode2::rxode(readModelDb("Krzyzanski_2017_polymyxinB_KP619"))
+```
+
+* Citation: `r ui_baa$reference`
+* Article: [PLoS ONE 2017;12(3):e0171834](https://doi.org/10.1371/journal.pone.0171834) ([PMC5363806](https://pmc.ncbi.nlm.nih.gov/articles/PMC5363806/))
+* Packaged models:
+  - `Krzyzanski_2017_polymyxinB_BAA1705` (susceptible isolate, MIC = 0.5 mg/L): `r ui_baa$description`
+  - `Krzyzanski_2017_polymyxinB_KP619` (resistant isolate, MIC = 64 mg/L): `r ui_kp$description`
+
+Krzyzanski and Rao (2017) formulated a multi-scale physiologically structured
+population (PSP) pharmacodynamic model to explain the emergence of adaptive
+resistance to polymyxin B in Gram-negative bacteria without partitioning the
+inoculum a priori into discrete subpopulations. Instead, individual bacteria
+share a constant outer-membrane receptor density $r_{\text{tot},0}$ and carry a
+continuous distribution of equilibrium dissociation constants $K_D > 0$ for
+polymyxin B binding to lipopolysaccharide (LPS). Under constant drug
+concentration $C$ ($dC/dt = 0$) and unrestricted exponential growth, the density
+$n(K_D, t)$ satisfies a linear first-order partial differential equation whose
+exact solution integrated over $K_D \in (0, \infty)$ gives the total viable
+bacterial count $N(t)$ (Eq 24):
+
+$$N(t) = N_0 \int_0^\infty p_0(K_D)\,\exp\!\left(\left[\lambda_0 - \mu_0\left(1 + \kappa r_{\text{tot},0}^{\gamma}\left(\frac{C}{K_D + C}\right)^{\gamma}\right)\right] t\right) dK_D,$$
+
+where $p_0(K_D) = (\beta / \alpha)(K_D / \alpha)^{\beta - 1} \exp(-(K_D / \alpha)^\beta)$
+is the initial Weibull probability density of $K_D$. Cells with
+$K_D < K_{D,\text{crit}}$ have death hazard exceeding growth rate and decline
+exponentially, whereas cells with $K_D > K_{D,\text{crit}}$ survive and drive
+exponential regrowth.
+
+Because this is an in vitro static-concentration pharmacodynamic model
+($dC/dt = 0$, no pharmacokinetic disposition and no published NCA metrics),
+validation replaces PKNCA with exact control-growth verification, quadrature
+accuracy verification against adaptive numerical integration, dimensional
+analysis, and quantitative reproduction of Figures 2, 3, 4, and 5 and every
+published summary metric in the Results text.
+
+# Experimental system and bacterial isolates
+
+Static time-kill experiments were performed at 37 C over 48 h in
+cation-adjusted Mueller-Hinton broth (CAMHB; 25.0 mg/L Ca2+, 12.5 mg/L Mg2+)
+against two *Klebsiella pneumoniae* carbapenemase (KPC)-producing clinical
+isolates with contrasting polymyxin B susceptibilities (Materials and methods,
+"In vitro static time-kill study"):
+
+* **BAA1705** (ATCC BAA1705; polymyxin B MIC = 0.5 mg/L by CLSI broth
+  microdilution in triplicate): evaluated at 0 (growth control), 0.5, 1, 2, 4,
+  and 8 mg/L (6 arms, 36 observations retained in S1 File `PB_data_2.txt`,
+  including 3 observations below the 1 CFU/mL limit of quantification).
+* **KP619** (bacteraemia clinical isolate from Kingman Regional Medical Center,
+  Kingman, AZ; polymyxin B MIC = 64 mg/L): evaluated at 0 (growth control), 1,
+  2, 4, 8, and 16 mg/L (6 arms, 28 observations retained in S1 File
+  `PB_data_4.txt`, none below the limit of quantification).
+
+Logarithmic-phase cultures were initiated at approximately $10^6$ CFU/mL. To
+restrict fitting to the exponential growth phase, counts exceeding $10^8$ CFU/mL
+were censored across all treatment arms. Both isolates were fit independently in
+Monolix 4.3.3 (SAEM) calling MATLAB R2013a `integral()` via the supplementary
+code `resis_13.m` and `res_15.mlxtran.txt`, with no inter-individual
+variability (`iiv=no`) and additive residual error on $\log_{10}(\text{CFU/mL})$.
+
+The structured metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Krzyzanski_2017_polymyxinB_BAA1705"))$population`
+and `rxode2::rxode(readModelDb("Krzyzanski_2017_polymyxinB_KP619"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is also recorded inline next to every `ini()` entry
+in `inst/modeldb/specificDrugs/Krzyzanski_2017_polymyxinB_BAA1705.R` and
+`inst/modeldb/specificDrugs/Krzyzanski_2017_polymyxinB_KP619.R`.
+
+```{r source-trace-table, echo = FALSE}
+trace_df <- tibble::tribble(
+  ~item, ~baa1705, ~kp619, ~status, ~source,
+  "lkgrow (lambda0, 1/h)", "log(3.27) [RSE 22%, 95% CI 1.80-4.74]", "log(2.02) [RSE 9%, 95% CI 1.63-2.41]", "Estimated", "Table 1; unit 1/h per PB_data_2.txt, PB_data_4.txt, resis_13.m, Figs 2 & 5 (Table 1 prints day-1)",
+  "lkdeath (mu0, 1/h)", "fixed(log(0.3))", "fixed(log(0.3))", "Fixed", "Table 1 (*); res_15.mlxtran.txt pop_mu0 = 0.3 [method=FIXED]; ref 17 (Meagher 2004, 1/h)",
+  "lemax (kappa*rtot0^gamma, unitless)", "log(61.2) [RSE 35%, 95% CI 18.4-104.0]", "log(10.1) [RSE 8%, 95% CI 8.34-11.6]", "Estimated", "Table 1; Eq 34; resis_13.m parameter bth",
+  "lgam_occ (gamma, unitless)", "log(0.186) [RSE 32%, 95% CI 0.0657-0.306]", "log(0.831) [RSE 29%, 95% CI 0.335-1.33]", "Estimated", "Table 1; Eqs 14 & 34; resis_13.m parameter gam",
+  "log10_cfu0 (log10 N0, log10 CFU/mL)", "5.92 [RSE 5%, 95% CI 5.35-6.49]", "6.07 [RSE 1%, 95% CI 5.93-6.21]", "Estimated", "Table 1; Eq 20; resis_13.m parameter log10N0",
+  "lkd (alpha, nM)", "fixed(log(380))", "fixed(log(380))", "Fixed", "Table 1 (*); res_15.mlxtran.txt pop_ak = 380 [method=FIXED]; ref 18 (Moore 1986 LPS K_D)",
+  "lwshape_kd (beta, unitless)", "log(0.211) [RSE 13%, 95% CI 0.154-0.268]", "log(0.404) [RSE 9%, 95% CI 0.334-0.474]", "Estimated", "Table 1; Eq 20; resis_13.m parameter bk",
+  "addSd (log10 CFU/mL)", "fixed(0)", "fixed(0)", "Fixed (unreported)", "Table 1 omits final residual SD; res_15.mlxtran.txt specifies error=constant (initial a_Response = 0.790782)",
+  "Static drug state d/dt(cpmb) = 0", "mg/L", "mg/L", "Equation", "Eq 7 (dC/dt = 0); PB_data_2.txt & PB_data_4.txt AMT column",
+  "Concentration conversion c_nM = 768.3 * cpmb", "768.3 nM/(mg/L)", "768.3 nM/(mg/L)", "Equation", "S1 File resis_13.m line 62: C=768.3.*D (polymyxin B MW ~ 1301.6 g/mol)",
+  "Integral N(t) over Weibull K_D", "40-node quadrature", "40-node quadrature", "Equation", "Eqs 20, 24, 34; S1 File resis_13.m (substitution s = (K_D/alpha)^beta)"
+)
+
+trace_df |>
+  dplyr::rename(
+    "Parameter / equation" = item,
+    "BAA1705" = baa1705,
+    "KP619" = kp619,
+    "Status" = status,
+    "Source location" = source
+  ) |>
+  knitr::kable(caption = "Source trace for parameters and structural equations of Krzyzanski and Rao (2017).")
+```
+
+## Dimensional analysis
+
+Every term in the packaged model is checked for dimensional consistency:
+
+```{r dimensional-analysis, echo = FALSE}
+dim_df <- tibble::tribble(
+  ~expression, ~units_rhs, ~units_lhs, ~check,
+  "d/dt(cpmb) = 0", "(mg/L) / h", "(mg/L) / h", "Consistent (static bath concentration)",
+  "c_nM = 768.3 * cpmb", "[nM / (mg/L)] * [mg/L] = nM", "nM", "Consistent (1e6 / 1301.56 g/mol = 768.3)",
+  "kd_node = kd_scale * s^(1/wshape_kd)", "[nM] * [unitless] = nM", "nM", "Consistent (s = (K_D / alpha)^beta is unitless)",
+  "y = c_nM / (kd_node + c_nM)", "[nM] / [nM] = unitless", "unitless", "Consistent (fractional receptor occupancy b / r_tot0)",
+  "kill_fac = kdeath * t * emax", "[1/h] * [h] * [unitless] = unitless", "unitless", "Consistent (exponent of exp())",
+  "(kgrow - kdeath) * t / log(10)", "[1/h] * [h] = unitless (log10 decades)", "log10 CFU/mL", "Consistent (matches PB_data TIME in hours)",
+  "log_cfu = log10_cfu0 + growth_decades + log10(qsum)", "log10 CFU/mL + unitless + unitless", "log10 CFU/mL", "Consistent"
+)
+
+dim_df |>
+  dplyr::rename(
+    "Model expression" = expression,
+    "Right-hand side units" = units_rhs,
+    "Result units" = units_lhs,
+    "Assessment" = check
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of the packaged Krzyzanski and Rao (2017) models.")
+```
+
+# Simulation and numerical verification
+
+Because both models are deterministic (`iiv=no` in Monolix and `addSd = fixed(0)`),
+each arm is simulated with one profile per polymyxin B concentration by dosing
+the static medium concentration directly into `cpmb` at `t = 0`. Both dosing
+and observation rows use `cmt = "cpmb"` (the declared ODE state), and arm labels
+are carried through `rxSolve(..., keep = ...)` without a post-hoc join.
+
+```{r simulate}
+build_static_events <- function(concs, times) {
+  rows <- lapply(seq_along(concs), function(i) {
+    conc_val <- concs[[i]]
+    lbl <- if (conc_val == 0) "Control" else paste0(conc_val, " mg/L")
+    dplyr::bind_rows(
+      tibble::tibble(
+        id = i, time = 0, amt = conc_val, evid = 1L, cmt = "cpmb",
+        conc_mgL = conc_val, arm = lbl
+      ),
+      tibble::tibble(
+        id = i, time = times, amt = NA_real_, evid = 0L, cmt = "cpmb",
+        conc_mgL = conc_val, arm = lbl
+      )
+    )
+  })
+  ev <- dplyr::bind_rows(rows)
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+concs_baa <- c(0, 0.5, 1, 2, 4, 8)
+times_baa <- seq(0, 24, by = 0.25)
+ev_baa <- build_static_events(concs_baa, times_baa)
+sim_baa <- rxode2::rxSolve(ui_baa, events = ev_baa, keep = c("conc_mgL", "arm")) |>
+  as.data.frame()
+
+concs_kp <- c(0, 1, 2, 4, 8, 16)
+times_kp <- seq(0, 10, by = 0.1)
+ev_kp <- build_static_events(concs_kp, times_kp)
+sim_kp <- rxode2::rxSolve(ui_kp, events = ev_kp, keep = c("conc_mgL", "arm")) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_baa$log_cfu), !anyNA(sim_kp$log_cfu))
+```
+
+## Exact control-growth identity and quadrature accuracy
+
+We verify two exact mathematical properties of the packaged models:
+
+1. In the absence of polymyxin B ($C = 0$), Eq (22) gives
+   $\log_{10} N(t) = \log_{10} N_0 + (\lambda_0 - \mu_0) t / \ln(10)$.
+2. For all treated arms ($C > 0$), the 40-node Gauss-Legendre rational-mapped
+   quadrature inside `model()` matches adaptive numerical integration
+   (`stats::integrate()`) of Eq (24) across every concentration and time point.
+
+```{r verify-math}
+# Extract parameters directly from the packaged rxUi objects
+get_params <- function(ui) {
+  th <- ui$theta
+  list(
+    kgrow      = exp(th[["lkgrow"]]),
+    kdeath     = exp(th[["lkdeath"]]),
+    emax       = exp(th[["lemax"]]),
+    gam_occ    = exp(th[["lgam_occ"]]),
+    log10_cfu0 = th[["log10_cfu0"]],
+    kd_scale   = exp(th[["lkd"]]),
+    wshape_kd  = exp(th[["lwshape_kd"]])
+  )
+}
+
+p_baa <- get_params(ui_baa)
+p_kp  <- get_params(ui_kp)
+
+# 1. Exact control growth identity (Eq 22)
+ctrl_baa <- sim_baa |> dplyr::filter(conc_mgL == 0)
+ctrl_baa_exact <- p_baa$log10_cfu0 + (p_baa$kgrow - p_baa$kdeath) * ctrl_baa$time / log(10)
+ctrl_err_baa <- max(abs(ctrl_baa$log_cfu - ctrl_baa_exact))
+
+ctrl_kp <- sim_kp |> dplyr::filter(conc_mgL == 0)
+ctrl_kp_exact <- p_kp$log10_cfu0 + (p_kp$kgrow - p_kp$kdeath) * ctrl_kp$time / log(10)
+ctrl_err_kp <- max(abs(ctrl_kp$log_cfu - ctrl_kp_exact))
+
+stopifnot(ctrl_err_baa < 1e-10, ctrl_err_kp < 1e-10)
+
+# 2. Adaptive-quadrature reference check of Eq (24) across all treated arms
+exact_eq24 <- function(t_h, C_mgL, p) {
+  C_nM <- 768.3 * C_mgL
+  if (C_nM <= 0 || t_h <= 0) {
+    return(p$log10_cfu0 + (p$kgrow - p$kdeath) * t_h / log(10))
+  }
+  s_grid <- seq(1e-6, 150, length.out = 2000)
+  lp <- -s_grid - p$kdeath * t_h * p$emax *
+    (C_nM / (p$kd_scale * (s_grid^(1 / p$wshape_kd)) + C_nM))^p$gam_occ
+  m <- max(lp)
+  integrand <- function(s) {
+    kd_s <- p$kd_scale * (s^(1 / p$wshape_kd))
+    y <- C_nM / (kd_s + C_nM)
+    exp(-s - p$kdeath * t_h * p$emax * (y^p$gam_occ) - m)
+  }
+  val <- stats::integrate(integrand, lower = 0, upper = 300,
+                          rel.tol = 1e-11, abs.tol = 1e-14,
+                          subdivisions = 2000L)$value
+  p$log10_cfu0 + (p$kgrow - p$kdeath) * t_h / log(10) + (m + log(val)) / log(10)
+}
+
+check_times_baa <- c(0, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+chk_baa <- sim_baa |>
+  dplyr::filter(time %in% check_times_baa) |>
+  dplyr::mutate(exact = mapply(exact_eq24, time, conc_mgL, MoreArgs = list(p = p_baa)),
+                abs_err = abs(log_cfu - exact))
+
+check_times_kp <- c(0, 1, 2, 4, 6, 8, 10)
+chk_kp <- sim_kp |>
+  dplyr::filter(time %in% check_times_kp) |>
+  dplyr::mutate(exact = mapply(exact_eq24, time, conc_mgL, MoreArgs = list(p = p_kp)),
+                abs_err = abs(log_cfu - exact))
+
+max_quad_err_baa <- max(chk_baa$abs_err)
+max_quad_err_kp  <- max(chk_kp$abs_err)
+
+# Measured: < 2e-8 (BAA1705, 0-24 h) and < 2e-9 (KP619, 0-10 h) log10 CFU/mL
+stopifnot(max_quad_err_baa < 1e-5, max_quad_err_kp < 1e-5)
+
+cat(sprintf("Control identity max error: BAA1705 = %.2e, KP619 = %.2e log10 CFU/mL\n",
+            ctrl_err_baa, ctrl_err_kp))
+cat(sprintf("Quadrature vs adaptive integrate() max error: BAA1705 = %.2e, KP619 = %.2e log10 CFU/mL\n",
+            max_quad_err_baa, max_quad_err_kp))
+```
+
+# Replicate published figures
+
+## Figure 2: Static time-kill kinetics
+
+The supplementary file S1 (`PB_data_2.txt` for BAA1705 and `PB_data_4.txt` for
+KP619) provides the exact observed $\log_{10}(\text{CFU/mL})$ measurements
+plotted in Figure 2 alongside the model-fitted curves. Below we overlay the
+simulated trajectories from the packaged models on the published observations.
+
+```{r figure-2, fig.height = 7}
+# Replicates Figure 2 of Krzyzanski and Rao (2017): time-kill data (S1 File
+# PB_data_2.txt and PB_data_4.txt) and model-fitted curves for BAA1705 and KP619.
+obs_baa <- tibble::tribble(
+  ~conc_mgL, ~time, ~y, ~cens,
+  0,   0, 6.120573931, 0L,
+  0,   1, 6.480006943, 0L,
+  0,   2, 7.546542663, 0L,
+  0.5, 0, 6.100370545, 0L,
+  0.5, 1, 3.301029996, 0L,
+  0.5, 2, 3.041392685, 0L,
+  0.5, 4, 2.763427994, 0L,
+  0.5, 6, 3.865281685, 0L,
+  0.5, 8, 5.651278014, 0L,
+  1,   0, 6.193124598, 0L,
+  1,   1, 3.716003344, 0L,
+  1,   2, 2.414973348, 0L,
+  1,   4, 2.000000000, 0L,
+  1,   6, 3.033423755, 0L,
+  1,   8, 5.000000000, 0L,
+  2,   0, 6.107209970, 0L,
+  2,   1, 3.342422681, 0L,
+  2,   2, 2.000000000, 0L,
+  2,   4, 1.602059991, 0L,
+  2,   6, 3.220108088, 0L,
+  2,   8, 3.631443769, 0L,
+  4,   0, 6.176091259, 0L,
+  4,   1, 2.903089987, 0L,
+  4,   2, 2.000000000, 0L,
+  4,   4, 0.000000000, 1L,
+  4,   6, 2.000000000, 0L,
+  4,   8, 2.681241237, 0L,
+  4,  16, 5.584331224, 0L,
+  8,   0, 6.164352856, 0L,
+  8,   1, 2.477121255, 0L,
+  8,   2, 0.000000000, 1L,
+  8,   4, 0.000000000, 1L,
+  8,   6, 1.602059991, 0L,
+  8,   8, 2.380211242, 0L,
+  8,  16, 5.064360636, 0L,
+  8,  24, 6.597695186, 0L
+) |>
+  dplyr::mutate(
+    strain = "BAA1705 (MIC 0.5 mg/L)",
+    arm = factor(
+      ifelse(conc_mgL == 0, "Control", paste0(conc_mgL, " mg/L")),
+      levels = c("Control", "0.5 mg/L", "1 mg/L", "2 mg/L", "4 mg/L", "8 mg/L", "16 mg/L")
+    )
+  )
+
+obs_kp <- tibble::tribble(
+  ~conc_mgL, ~time, ~y, ~cens,
+  0,  0, 6.1875, 0L,
+  0,  1, 6.6739, 0L,
+  0,  2, 7.4314, 0L,
+  1,  0, 6.0607, 0L,
+  1,  1, 6.1673, 0L,
+  1,  2, 6.0212, 0L,
+  1,  4, 7.4579, 0L,
+  2,  0, 5.8513, 0L,
+  2,  1, 6.1847, 0L,
+  2,  2, 5.9243, 0L,
+  2,  4, 6.9956, 0L,
+  4,  0, 6.0899, 0L,
+  4,  1, 5.5563, 0L,
+  4,  2, 5.8751, 0L,
+  4,  4, 6.6646, 0L,
+  4,  6, 7.5478, 0L,
+  8,  0, 6.1004, 0L,
+  8,  1, 5.7709, 0L,
+  8,  2, 5.7559, 0L,
+  8,  4, 5.5051, 0L,
+  8,  6, 6.8976, 0L,
+  8,  8, 7.7559, 0L,
+  16, 0, 6.4579, 0L,
+  16, 1, 5.5185, 0L,
+  16, 2, 5.2648, 0L,
+  16, 4, 5.2553, 0L,
+  16, 6, 5.9586, 0L,
+  16, 8, 7.3674, 0L
+) |>
+  dplyr::mutate(
+    strain = "KP619 (MIC 64 mg/L)",
+    arm = factor(
+      ifelse(conc_mgL == 0, "Control", paste0(conc_mgL, " mg/L")),
+      levels = c("Control", "0.5 mg/L", "1 mg/L", "2 mg/L", "4 mg/L", "8 mg/L", "16 mg/L")
+    )
+  )
+
+arm_levels <- c("Control", "0.5 mg/L", "1 mg/L", "2 mg/L", "4 mg/L", "8 mg/L", "16 mg/L")
+sim_fig2 <- dplyr::bind_rows(
+  sim_baa |> dplyr::mutate(strain = "BAA1705 (MIC 0.5 mg/L)"),
+  sim_kp  |> dplyr::mutate(strain = "KP619 (MIC 64 mg/L)")
+) |>
+  dplyr::filter(log_cfu <= 8.05) |>
+  dplyr::mutate(arm = factor(as.character(arm), levels = arm_levels))
+
+obs_fig2 <- dplyr::bind_rows(obs_baa, obs_kp)
+
+ggplot2::ggplot(sim_fig2, ggplot2::aes(x = time, y = log_cfu, color = arm)) +
+  ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "grey45") +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(
+    data = obs_fig2 |> dplyr::filter(cens == 0L),
+    ggplot2::aes(x = time, y = y, color = arm),
+    size = 2.2
+  ) +
+  ggplot2::geom_point(
+    data = obs_fig2 |> dplyr::filter(cens == 1L),
+    ggplot2::aes(x = time, y = y, color = arm),
+    shape = 2, size = 2.5, stroke = 0.9
+  ) +
+  ggplot2::facet_wrap(~strain, ncol = 1, scales = "free_x") +
+  ggplot2::coord_cartesian(ylim = c(-0.5, 8.2)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "log10 N (CFU/mL)",
+    color = "Polymyxin B",
+    title = "Figure 2 - Time-kill kinetics for BAA1705 and KP619",
+    caption = "Replicates Figure 2 of Krzyzanski and Rao (2017). Circles: observed counts; open triangles: BLQ (LLOQ = 1 CFU/mL, dashed line); lines: packaged model predictions."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 3: Initial $K_D$ density and cumulative distribution functions
+
+```{r figure-3, fig.height = 6}
+# Replicates Figure 3 of Krzyzanski and Rao (2017): initial K_D density n0(K_D)
+# (Eq 20) and cumulative distribution function for BAA1705 and KP619.
+kd_pdf_grid <- 10^seq(-2, 4, length.out = 400)
+fig3_pdf <- dplyr::bind_rows(
+  tibble::tibble(
+    strain = "BAA1705",
+    kd_nM = kd_pdf_grid,
+    n0 = (10^p_baa$log10_cfu0) * stats::dweibull(kd_pdf_grid, shape = p_baa$wshape_kd, scale = p_baa$kd_scale)
+  ),
+  tibble::tibble(
+    strain = "KP619",
+    kd_nM = kd_pdf_grid,
+    n0 = (10^p_kp$log10_cfu0) * stats::dweibull(kd_pdf_grid, shape = p_kp$wshape_kd, scale = p_kp$kd_scale)
+  )
+)
+
+kd_cdf_grid <- seq(0, 3000, length.out = 500)
+fig3_cdf <- dplyr::bind_rows(
+  tibble::tibble(
+    strain = "BAA1705",
+    kd_nM = kd_cdf_grid,
+    cdf = stats::pweibull(kd_cdf_grid, shape = p_baa$wshape_kd, scale = p_baa$kd_scale)
+  ),
+  tibble::tibble(
+    strain = "KP619",
+    kd_nM = kd_cdf_grid,
+    cdf = stats::pweibull(kd_cdf_grid, shape = p_kp$wshape_kd, scale = p_kp$kd_scale)
+  )
+)
+
+ggplot2::ggplot(fig3_pdf, ggplot2::aes(x = kd_nM, y = n0 / 1e6, color = strain)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_x_log10() +
+  ggplot2::coord_cartesian(ylim = c(0, 2.0)) +
+  ggplot2::labs(
+    x = "K_D (nM)",
+    y = "n0 (10^6 CFU/mL/nM)",
+    color = "Isolate",
+    title = "Figure 3 (upper panel) - Initial K_D density distribution n0(K_D)",
+    caption = "Replicates Figure 3 (upper panel) of Krzyzanski and Rao (2017) using Eq 20."
+  ) +
+  ggplot2::theme_bw()
+
+ggplot2::ggplot(fig3_cdf, ggplot2::aes(x = kd_nM, y = cdf, color = strain)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::coord_cartesian(ylim = c(0, 1)) +
+  ggplot2::labs(
+    x = "K_D (nM)",
+    y = "CDF",
+    color = "Isolate",
+    title = "Figure 3 (lower panel) - Initial K_D cumulative distribution function",
+    caption = "Replicates Figure 3 (lower panel) of Krzyzanski and Rao (2017)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4: Cytotoxic death hazard as a function of $K_D$
+
+```{r figure-4}
+# Replicates Figure 4 of Krzyzanski and Rao (2017): death hazard mu0 * S(b) vs
+# K_D (Eq 34) at polymyxin B concentrations 1, 2, 4, and 8 mg/L.
+kd_haz <- seq(0, 3000, length.out = 400)
+haz_concs <- c(1, 2, 4, 8)
+
+calc_hazard <- function(p, strain_label) {
+  tidyr::crossing(kd_nM = kd_haz, conc_mgL = haz_concs) |>
+    dplyr::mutate(
+      c_nM = 768.3 * conc_mgL,
+      hazard = p$kdeath * (1 + p$emax * (c_nM / (kd_nM + c_nM))^p$gam_occ),
+      strain = strain_label,
+      series = paste0(strain_label, ", C = ", conc_mgL, " mg/L")
+    )
+}
+
+fig4_df <- dplyr::bind_rows(
+  calc_hazard(p_baa, "BAA1705"),
+  calc_hazard(p_kp,  "KP619")
+)
+
+ggplot2::ggplot(fig4_df, ggplot2::aes(x = kd_nM, y = hazard, color = factor(conc_mgL), linetype = strain)) +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::coord_cartesian(ylim = c(0, 20)) +
+  ggplot2::labs(
+    x = "K_D (nM)",
+    y = "Death hazard mu0 * S(b) (1/h)",
+    color = "Polymyxin B (mg/L)",
+    linetype = "Isolate",
+    title = "Figure 4 - Cytotoxic death hazard as a function of K_D",
+    caption = "Replicates Figure 4 of Krzyzanski and Rao (2017) using Eq 34."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 5: Selection of the resistant bacterial subpopulation
+
+For KP619 exposed to polymyxin B 8 mg/L ($C = 6146.4$ nM), Eq (32) yields
+$K_{D,\text{crit}} = 6002.8$ nM (reported as 6003 nM). Bacteria with
+$K_D < K_{D,\text{crit}}$ are eliminated while bacteria with
+$K_D > K_{D,\text{crit}}$ expand exponentially.
+
+```{r figure-5, fig.height = 7}
+# Replicates Figure 5 of Krzyzanski and Rao (2017): density n(K_D, t) at
+# t = 0, 2, 4, 8, and 10 h for KP619 exposed to C = 8 mg/L polymyxin B.
+c8_nM <- 768.3 * 8
+kd_crit_kp8 <- c8_nM * (((p_kp$kdeath * p_kp$emax) / (p_kp$kgrow - p_kp$kdeath))^(1 / p_kp$gam_occ) - 1)
+
+kd_fig5 <- 10^seq(-1, 6, length.out = 600)
+fig5_times <- c(0, 2, 4, 8, 10)
+fig5_df <- tidyr::crossing(time_h = fig5_times, kd_nM = kd_fig5) |>
+  dplyr::mutate(
+    n0 = (10^p_kp$log10_cfu0) * stats::dweibull(kd_nM, shape = p_kp$wshape_kd, scale = p_kp$kd_scale),
+    hazard = p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_nM + c8_nM))^p_kp$gam_occ),
+    n_kd_t = n0 * exp((p_kp$kgrow - hazard) * time_h),
+    panel = factor(paste0("t = ", time_h, " h"), levels = paste0("t = ", fig5_times, " h"))
+  )
+
+# Clip y-ranges to match the per-panel axes of Figure 5 in the paper
+y_caps <- tibble::tibble(
+  panel = factor(paste0("t = ", fig5_times, " h"), levels = paste0("t = ", fig5_times, " h")),
+  y_max = c(1e5, 50, 50, 2000, 2e4)
+)
+fig5_plot <- fig5_df |>
+  dplyr::left_join(y_caps, by = "panel") |>
+  dplyr::mutate(n_plot = pmin(n_kd_t, y_max))
+
+ggplot2::ggplot(fig5_plot, ggplot2::aes(x = kd_nM, y = n_plot)) +
+  ggplot2::geom_line(color = "#1f77b4", linewidth = 0.8) +
+  ggplot2::geom_vline(xintercept = kd_crit_kp8, linetype = "dashed", color = "#d95f02") +
+  ggplot2::scale_x_log10() +
+  ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  ggplot2::labs(
+    x = "K_D (nM)",
+    y = "n(K_D, t) (CFU/mL/nM)",
+    title = "Figure 5 - Selection of resistant KP619 subpopulation at C = 8 mg/L",
+    caption = "Replicates Figure 5 of Krzyzanski and Rao (2017). Dashed line: K_D,crit = 6003 nM."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Quantitative comparison against published results
+
+Below we verify every quantitative metric reported in the Results section
+(initial $K_D$ quartiles, fraction with $K_D < 100$ nM, maximum death hazards,
+$K_{D,\text{crit}}$, resistant fraction and total bacterial counts $N(t)$ at
+0, 2, 4, and 8 h for KP619 at 8 mg/L, and the modes of $n(K_D, t)$ at 8 h and
+10 h), together with the uncensored RMSEs against the supplementary time-kill
+data.
+
+```{r quantitative-comparison}
+# Initial K_D quartiles and fraction < 100 nM
+q_baa <- stats::qweibull(c(0.25, 0.5, 0.75), shape = p_baa$wshape_kd, scale = p_baa$kd_scale)
+q_kp  <- stats::qweibull(c(0.25, 0.5, 0.75), shape = p_kp$wshape_kd, scale = p_kp$kd_scale)
+f100_baa <- 100 * stats::pweibull(100, shape = p_baa$wshape_kd, scale = p_baa$kd_scale)
+f100_kp  <- 100 * stats::pweibull(100, shape = p_kp$wshape_kd, scale = p_kp$kd_scale)
+
+# Maximum death hazard at K_D = 0 (Eq 34)
+hmax_baa <- p_baa$kdeath * (1 + p_baa$emax)
+hmax_kp  <- p_kp$kdeath * (1 + p_kp$emax)
+
+# KP619 at C = 8 mg/L: N(t) from the packaged rxSolve output + resistant fraction
+kp8_sim <- sim_kp |>
+  dplyr::filter(conc_mgL == 8, time %in% c(0, 2, 4, 8)) |>
+  dplyr::arrange(time)
+stopifnot(nrow(kp8_sim) == 4L)
+
+res_frac_kp8 <- vapply(c(0, 2, 4, 8), function(tt) {
+  s_crit <- (kd_crit_kp8 / p_kp$kd_scale)^p_kp$wshape_kd
+  f_s <- function(s) {
+    kd_s <- p_kp$kd_scale * (s^(1 / p_kp$wshape_kd))
+    exp(-s - p_kp$kdeath * tt * p_kp$emax * (c8_nM / (kd_s + c8_nM))^p_kp$gam_occ)
+  }
+  tot <- stats::integrate(f_s, lower = 0, upper = Inf, rel.tol = 1e-10, abs.tol = 1e-14)$value
+  res <- stats::integrate(f_s, lower = s_crit, upper = Inf, rel.tol = 1e-10, abs.tol = 1e-14)$value
+  100 * res / tot
+}, numeric(1))
+
+# Modes of n(K_D, t) at t = 8 h and t = 10 h
+mode_kp8 <- vapply(c(8, 10), function(tt) {
+  log_n <- function(kd_val) {
+    (p_kp$wshape_kd - 1) * log(kd_val / p_kp$kd_scale) -
+      (kd_val / p_kp$kd_scale)^p_kp$wshape_kd +
+      (p_kp$kgrow - p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_val + c8_nM))^p_kp$gam_occ)) * tt
+  }
+  stats::optimize(log_n, interval = c(1e3, 2e5), maximum = TRUE)$maximum
+}, numeric(1))
+
+# Empirical uncensored RMSE vs S1 File experimental time-kill observations
+rmse_from_sim <- function(obs_df, sim_df) {
+  unc <- obs_df |>
+    dplyr::filter(cens == 0L) |>
+    dplyr::inner_join(
+      sim_df |> dplyr::select(conc_mgL, time, log_cfu),
+      by = c("conc_mgL", "time")
+    )
+  stopifnot(nrow(unc) == sum(obs_df$cens == 0L))
+  sqrt(mean((unc$y - unc$log_cfu)^2))
+}
+rmse_baa <- rmse_from_sim(obs_baa, sim_baa)
+rmse_kp  <- rmse_from_sim(obs_kp, sim_kp)
+
+# Deterministic validation assertions against published values
+stopifnot(
+  abs(hmax_baa - 18.7) < 0.1,
+  abs(hmax_kp - 3.3) < 0.1,
+  abs(kd_crit_kp8 - 6003) < 1,
+  abs(res_frac_kp8[1] - 4.7) < 0.1,
+  abs(res_frac_kp8[2] - 52.7) < 0.1,
+  abs(res_frac_kp8[3] - 95.5) < 0.1,
+  res_frac_kp8[4] > 99.9,
+  abs(10^kp8_sim$log_cfu[1] / 1.2e6 - 1) < 0.03,
+  abs(10^kp8_sim$log_cfu[2] / 3.2e5 - 1) < 0.02,
+  abs(10^kp8_sim$log_cfu[3] / 9.1e5 - 1) < 0.02,
+  abs(10^kp8_sim$log_cfu[4] / 7.8e7 - 1) < 0.02,
+  abs(mode_kp8[1] - 40306) < 2,
+  abs(mode_kp8[2] - 51042) < 2
+)
+
+cmp_df <- tibble::tribble(
+  ~metric, ~model_val, ~paper_val,
+  "BAA1705 initial K_D quartiles Q1 / Q2 / Q3 (nM)", sprintf("%.2f / %.1f / %.0f", q_baa[1], q_baa[2], q_baa[3]), "1.06 / 67 / 1788",
+  "KP619 initial K_D quartiles Q1 / Q2 / Q3 (nM)", sprintf("%.1f / %.0f / %.0f", q_kp[1], q_kp[2], q_kp[3]), "17.4 / 154 / 853",
+  "Initial fraction with K_D < 100 nM: BAA1705 / KP619 (%)", sprintf("%.1f%% / %.1f%%", f100_baa, f100_kp), "53% / 44%",
+  "Maximum death hazard at K_D = 0: BAA1705 / KP619 (1/h)", sprintf("%.2f / %.2f", hmax_baa, hmax_kp), "18.7 / 3.3",
+  "KP619 at 8 mg/L: K_D,crit (nM)", sprintf("%.1f", kd_crit_kp8), "6003",
+  "KP619 at 8 mg/L, t = 0 h: N(0) (CFU/mL) & % resistant", sprintf("%.2e (%.1f%%)", 10^kp8_sim$log_cfu[1], res_frac_kp8[1]), "1.2e6 (4.7%)",
+  "KP619 at 8 mg/L, t = 2 h: N(2) (CFU/mL) & % resistant", sprintf("%.2e (%.1f%%)", 10^kp8_sim$log_cfu[2], res_frac_kp8[2]), "3.2e5 (52.7%)",
+  "KP619 at 8 mg/L, t = 4 h: N(4) (CFU/mL) & % resistant", sprintf("%.2e (%.1f%%)", 10^kp8_sim$log_cfu[3], res_frac_kp8[3]), "9.1e5 (95.5%)",
+  "KP619 at 8 mg/L, t = 8 h: N(8) (CFU/mL) & % resistant", sprintf("%.2e (%.2f%%)", 10^kp8_sim$log_cfu[4], res_frac_kp8[4]), "7.8e7 (>99.9%)",
+  "KP619 at 8 mg/L: mode of n(K_D, t) at t = 8 h / 10 h (nM)", sprintf("%.0f / %.0f", mode_kp8[1], mode_kp8[2]), "40,306 / 51,042",
+  "Uncensored RMSE vs S1 File data: BAA1705 / KP619 (log10 CFU/mL)", sprintf("%.3f / %.3f", rmse_baa, rmse_kp), "Not reported in Table 1"
+)
+
+cmp_df |>
+  dplyr::rename(
+    "Metric" = metric,
+    "Packaged model" = model_val,
+    "Krzyzanski and Rao (2017)" = paper_val
+  ) |>
+  knitr::kable(caption = "Comparison of packaged model outputs against every published quantitative metric in Krzyzanski and Rao (2017).")
+```
+
+# Assumptions and deviations
+
+* **Time-unit discrepancy between Table 1 and the authors' code/data (hours vs
+  days):** Table 1 and the Results text print `day-1` for $\lambda_0$, $\mu_0$
+  (`0.3 day-1`), and the maximal death hazards (`18.7 day-1` and `3.3 day-1`).
+  However, the supplementary datasets (`PB_data_2.txt`, `PB_data_4.txt`), the
+  authors' MATLAB model (`resis_13.m`, which multiplies `dt = X.TAD` in hours
+  directly by `lam0` and `mu0`), Figure 2 (`Time, h`), Figure 5 (`t = 0, 2, 4,
+  8, 10 h`), and the cited Meagher et al. (2004) baseline death rate (0.3 /h)
+  all use **hours (`1/h`)**. Following the authors' published code and data,
+  the packaged models use `time = "h"` and `1/h` for `lkgrow` and `lkdeath`,
+  reproducing Figures 2 and 5 and every quantitative value in the Results text.
+* **Numerical quadrature of Eq (24) in `rxode2`:** In S1 File `resis_13.m`,
+  Monolix called MATLAB's adaptive `integral()` function after substituting
+  $y = C / (K_D + C)$. Because `rxode2` does not provide a built-in adaptive
+  quadrature routine, the packaged models apply the exact change of variables
+  $s = (K_D / \alpha)^\beta \in (0, \infty)$ (which removes the integrable
+  Weibull singularity at $K_D = 0$ for $\beta < 1$) and evaluate the resulting
+  integral with the 40 active nodes ($s < 200$) of a 48-point Gauss-Legendre
+  rule mapped via $u = s / (s + 16) \in (0, 1)$. Because the quadrature nodes
+  $s_k$ are independent of all model parameters, the model remains fully
+  differentiable for both simulation and estimation and agrees with adaptive
+  integration to $< 2 \times 10^{-8}$ $\log_{10}$ CFU/mL over 0-24 h for
+  BAA1705 ($< 6 \times 10^{-5}$ over 0-48 h) and $< 2 \times 10^{-9}$
+  $\log_{10}$ CFU/mL over 0-48 h for KP619.
+* **Residual error and IIV:** Consistent with `res_15.mlxtran.txt`
+  (`withVariance=no`, `iiv=no` on every parameter), no between-subject or
+  between-experiment random effects are included. Table 1 does not report the
+  final additive residual SD (`a_Response` in `res_15.mlxtran.txt` is an
+  initial value of 0.790782 for BAA1705 only, and no `.mlxtran` file is
+  supplied for KP619), so `addSd` is fixed to 0 for deterministic typical-value
+  simulation; empirical uncensored RMSEs against the supplementary data are
+  0.679 (BAA1705) and 0.192 (KP619) $\log_{10}$ CFU/mL.
+* **Static exposure and exponential-growth scope:** Matching Eq (7)
+  ($dC/dt = 0$) and Eq (17) ($N \ll N_m$), the packaged models describe static
+  in vitro polymyxin B concentrations (dosed once at `t = 0` into `cpmb`) and
+  unrestricted exponential growth below the $10^8$ CFU/mL threshold used to
+  censor the experimental counts.
+* **Minor typographic inconsistencies in the published article:** Figure 2 and
+  Figure 4 captions/legends occasionally misprint `BAA1705` as `BAA1709` or
+  `BAA1706` and `KP619` as `K619` or `BAA619`; the Results prose cites Eq (23)
+  where Eq (24) is intended; the Discussion cites Eq (20) where Eq (14) is
+  intended; and the Figure 5 caption cites Eq (16) where Eq (20) is intended.
+* **Corrections check:** No erratum or corrigendum is recorded in the archived
+  PMC XML record (`PMC5363806.1`).

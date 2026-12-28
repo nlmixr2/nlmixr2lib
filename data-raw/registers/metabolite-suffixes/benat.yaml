@@ -1,0 +1,12 @@
+names:
+- benat
+role: Benazeprilat, the pharmacologically active diacid metabolite of the ester prodrug
+  benazepril, formed by hepatic carboxylesterase 1 (CES1) hydrolysis and eliminated
+  renally. Drives `central_benat` / `peripheral1_benat` / `liver_benat` / `kidney_benat`
+  compartments, `lvc_benat` / `lclint_renal_benat` / `kp_liver_benat` parameters and
+  the `Cc_benat` plasma-concentration observation.
+example_models: Luo_2024_benazepril_pbpk.R
+notes: 'Follows the `enaat` (enalaprilat) precedent: drug stem plus `at` for the active
+  diacid of an ACE-inhibitor ester prodrug.'
+gloss: canonical benazeprilat metabolite suffix
+section: Miscellaneous metabolite suffixes

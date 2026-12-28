@@ -1,0 +1,23 @@
+names:
+- lslope_e0_time
+- slope_e0_time
+type: paper-named-param
+role: Absolute rate (baseline units per unit time) of a linear trend in an algebraic
+  PD baseline over clock time, `bsl = (e0 - slope_e0_time * (TCLOCK - tacro)) * (<rhythm
+  factor>)`. In the founding model it describes the gradual decline of serum cortisol
+  over the day. Inside `model()` the bare name is `slope_e0_time`. `lslope_e0_time`
+  is used in `ini()` when the source estimates a positive rate with log-normal IIV,
+  and the sign of the trend then sits in the equation.
+source_aliases:
+- alias: Trend
+  note: '`Trend` -- Guan 2020 Equation 8 and Table 2 (''Trend (ng/mL.h)'').'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: 'The slope token comes first, so that the name is not read as a member of the
+  `cl_time_slope` family, which is a FRACTIONAL (1/time) linear-in-time change on
+  a bare scale. Here the slope is ABSOLUTE, in the units of the baseline per hour.
+  It is not meant to be extrapolated beyond the sampled clock-time window: a linear
+  trend on a circadian quantity drifts without bound. The maintainers ratified the
+  name on 2026-12-07 with the Guan 2020 extraction.'
+gloss: canonical absolute linear time trend of a PD baseline
+section: Paper-named mechanistic parameters

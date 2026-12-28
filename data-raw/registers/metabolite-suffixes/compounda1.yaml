@@ -1,0 +1,28 @@
+names:
+- compounda1
+role: Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin
+  2022 calls compound A1, used for its one-compartment PK and its radiation-enhancement
+  parameter in a radiation + radiosensitizer tumor model (`central_compounda1`, `lkel_compounda1`,
+  `lvc_compounda1`, `lb_rad_compounda1`, `Cc_compounda1`, `propSd_compounda1`).
+source_aliases:
+- alias: A1
+  note: '`A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration
+    and potency).'
+  from: header
+- alias: C1
+  note: '`A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration
+    and potency).'
+  from: header
+- alias: a1
+  note: '`A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration
+    and potency).'
+  from: header
+example_models: Cardilin_2022_radiation_radiosensitizer_mouse.R
+notes: Coded compound with no disclosed INN; the suffix is the source's own code,
+  lowercased, per the `drugc1` rule. The word `compound` is kept because the bare
+  code `a1` would collide with existing `_a1` names (`p_a1`, `k_a1` in `Mo_2014_paclitaxel_mouse.R`
+  and `Landersdorfer_2012_vildagliptin_qsp.R`) that the checker would then misread
+  as sibling-drug parameters. `compounda2` and `compounda3` are its siblings from
+  the same paper. Replace with the INN if the compound is identified.
+gloss: canonical Cardilin 2022 coded radiosensitizer compound A1 suffix
+section: K-PD virtual drug compartments
