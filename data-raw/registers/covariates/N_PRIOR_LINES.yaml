@@ -1,0 +1,26 @@
+names:
+- N_PRIOR_LINES
+type: continuous
+scope: general
+units: (count)
+description: Number of prior lines (regimens) of anticancer therapy received before
+  the analyzed treatment, entered as a continuous count rather than as line indicators.
+  Time-fixed per subject.
+source_aliases:
+- alias: LINE
+  note: '`LINE` -- Thai 2023 Table 3 / Table S1 ("number of lines of treatment").'
+  from: bullet
+example_models:
+- Thai_2023_isatuximab.R
+- Owen_2010_bendamustine_vomiting.R
+notes: 'Reference: used as a power term `(N_PRIOR_LINES / ref)^exponent`. Thai 2023
+  does not report the analysis-set median; its model uses a reference of 4 prior lines,
+  a rounded value for heavily pretreated relapsed/refractory myeloma cohorts. Counts
+  PRIOR lines, so the analyzed treatment is line `N_PRIOR_LINES + 1`. Use this column
+  when a source fits the count as a continuous covariate (as Thai 2023 Figure S6 shows,
+  with P5 / median / P95 curves); when a source estimates separate effects for line
+  categories, use the indicator family `LINE_1L` / `LINE_3L` / `LINE_4L_PLUS` instead.
+  Decomposing a continuously fitted count into indicators would change the fitted
+  model.'
+gloss: canonical for number of prior lines of therapy, as a continuous count
+section: Oncology

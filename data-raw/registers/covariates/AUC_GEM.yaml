@@ -1,0 +1,27 @@
+names:
+- AUC_GEM
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Per-cycle average AUC of gemcitabine (sum of parent and active metabolite
+  exposure, per Zecchin 2016 Methods) used as the time-varying drug-exposure covariate
+  driving cytotoxic tumour-death rates in tumour-size-dynamics models of gemcitabine-containing
+  chemotherapy. Units: gemcitabine AUC units (typically `mg*h/L` or the paper''s `mol*day
+  / 10^6 cells` scaling for the parent-plus-active-metabolite composite); document
+  per-model via `covariateData[[AUC_GEM]]$units`.'
+source_aliases:
+- alias: G
+  note: '`G` (NONMEM `$INPUT` column in DDMODEL00000217 / DDMODEL00000218) -- used
+    in `Zecchin_2016_tumorovarian.R` and `Zecchin_2016_survival.R`. The DDMORE bundles
+    ship the simulated datasets with the column re-labelled `AUC1`; downstream consumers
+    should map `AUC1` -> `AUC_GEM`.'
+  from: bullet
+example_models:
+- Zecchin_2016_tumorovarian.R
+- Zecchin_2016_survival.R
+notes: 'Reference: set to 0 in cycles where gemcitabine is not administered (e.g.,
+  carboplatin-monotherapy arms). Specific scope. The Zecchin 2016 SLD and OS models
+  use the value directly in the death-rate term `kd1 * AUC_GEM * tumorSize`, with
+  an internal `/100` numerical scaling carried verbatim from the source `$DES` block.'
+gloss: canonical for per-cycle average AUC of gemcitabine
+section: Drug exposure metrics

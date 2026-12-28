@@ -1,0 +1,37 @@
+names:
+- lkpc_cell
+- lkcp_cell
+- kpc_cell
+- kcp_cell
+type: paper-named-param
+role: The two first-order rate constants (1 / time) of a REVERSIBLE cell exchange
+  between a precursor pool and the circulating compartment of a precursor-dependent
+  indirect-response model. `kpc_cell` moves cells from the pool to blood (`precursor1`
+  to `circ`) and is the limb that carries the drug effect in a mobilisation model;
+  `kcp_cell` returns cells from blood to the pool, representing tissue recapture.
+  Log-transformed in `ini()`, bare inside `model()`. Pairs with `lkout` (elimination
+  of the circulating pool) and `lrbase` (the circulating baseline), and the drug-free
+  initial conditions are `circ(0) <- rbase` and `precursor1(0) <- rbase * (kout +
+  kcp_cell) / kpc_cell`.
+source_aliases:
+- alias: Kpc
+  note: '`Kpc`, `Kcp` -- Bihorel 2017 Figure 1 and Eq. 5 ("first-order rate of transfer
+    of CD34+ cells from the pool to the response compartment", "from the response
+    back to the pool compartment").'
+  from: bullet
+example_models: Bihorel_2017_LY2510924.R
+notes: 'Ratified 2026-09-21 (PMC5613202). The `_cell` suffix is mandatory and is the
+  whole point of the names: `kpc` and `kcp` are ALREADY canonical in this register
+  for a drug''s central-to-peripheral micro-rate constants, and the founding model
+  carries a drug peripheral compartment in the same file, so the unsuffixed symbols
+  would give one name two meanings a few lines apart. Naming the limbs after the biology
+  instead (`lkmob` / `lkhome`) was declined in favour of preserving a one-to-one map
+  onto the source table''s row labels, which keeps the source trace checkable by eye;
+  the direction is recorded in each `label()`. Reusing `lktr` for the forward limb
+  was also declined because `ktr` everywhere else in this register is an UNSTIMULATED
+  absorption or maturation transit rate, whereas here the forward limb carries the
+  entire drug effect. Distinguish from the strictly one-way Friberg-style chains (`ktr`
+  into `circ`), which have no return limb at all: the return limb is what gives this
+  family its tolerance and rebound behaviour.'
+gloss: canonical reversible precursor-pool to circulating-cell transfer rate constants
+section: Neural-ODE (NODE) network parameters

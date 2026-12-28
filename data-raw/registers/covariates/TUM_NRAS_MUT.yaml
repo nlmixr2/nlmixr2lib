@@ -1,0 +1,34 @@
+names:
+- TUM_NRAS_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell NRAS (neuroblastoma RAS viral oncogene
+  homolog) mutational status as assessed in the source paper. 1 = NRAS-mutant tumour
+  (in melanoma cohorts mostly codon 61 substitutions such as Q61R / Q61K / Q61L, with
+  fewer codon 12 / 13 substitutions); 0 = NRAS wild-type tumour. Time-fixed per subject.
+  Member of the `TUM_<GENE>_MUT` somatic-genotype family alongside `TUM_BRAF_MUT`,
+  `TUM_EGFR_MUT`, `TUM_ALK_MUT` and `TUM_TP53_MUT`.
+reference_category: 0 (NRAS wild-type).
+source_aliases:
+- alias: NRASMUT
+  note: '`NRASMUT` -- Courlet 2023 Monolix covariate (Supplementary Material S7),
+    categories 0 / 1 / NA grouped as `notmutated_NA = {0, NA}` (reference) and `mutated
+    = 1`; the indicator is `TUM_NRAS_MUT = as.integer(NRASMUT %in% 1)`.'
+  from: bullet
+- alias: NRAScat
+  note: '`NRAScat` -- Courlet 2023 Table 2 footnote equation notation.'
+  from: bullet
+example_models: Courlet_2023_melanoma_ici_tgi.R
+notes: 'Courlet 2023 pools all NRAS mutations into one level, including three tumours
+  reported as ''mutated but mutation unknown'', which its Supplementary Material S1
+  lumps with the codon 12 / 61 group; the single patient with unknown NRAS status
+  is pooled into the wild-type reference by the Monolix categories, so `TUM_NRAS_MUT
+  = 0` for unknown status reproduces the source. As for `TUM_BRAF_MUT`, register a
+  `TUM_NRAS_MUT_MISSING` companion only for a source that estimates a distinct coefficient
+  for the unknown stratum. Distinct from the `TUMTP_<type>` tumour-type indicators
+  (in the Tan 2023 pooled cohort of `TUMTP_NF1`, NRAS-aberrant melanoma is the reference
+  diagnosis): those are diagnosis strata, not per-tumour genotype columns.'
+gloss: canonical for tumour NRAS mutation indicator
+section: Oncology

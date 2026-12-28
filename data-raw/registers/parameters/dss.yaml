@@ -1,0 +1,24 @@
+names:
+- dss
+- lambda_p
+- lambda_s
+- mm
+- pss
+- sss
+- n_villus_ss
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  dss: steady-state non-proliferative crypt-cell number in a gut crypt-villus model.
+  lambda_p: proliferative-cell proliferation rate constant.
+  lambda_s: stem-cell proliferation rate constant.
+  mm: crypt-to-villus migration shape coefficient.
+  pss: steady-state proliferative-progenitor cell number.
+  sss: steady-state stem-cell number.
+  n_villus_ss: steady-state villus-cell number in a gut crypt-villus model. Spelled
+    out because `vss` is the registered steady-state volume of distribution.
+example_models:
+- Gall_2023_doxorubicin_human.R
+- Pin_2026_abemaciclib_human.R
+gloss: canonical parameters shared by the Gall 2023 and Pin 2026 models
+section: Parameters shared within one model lineage

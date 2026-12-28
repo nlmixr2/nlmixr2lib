@@ -1,0 +1,20 @@
+names:
+- CONMED_CNI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's immunosuppressive regimen contains a calcineurin inhibitor
+  (tacrolimus or cyclosporine), 0 = CNI-free regimen (e.g. an mTOR inhibitor or belatacept).
+  Class-level indicator, like `CONMED_STEROID`. Time-fixed when the source records
+  the baseline regimen (as in the founding example).
+reference_category: model-specific; Kosinski 2023 takes CNI use (81.8% of recipients)
+  as the reference and fits a 'CNI not used' effect, applied as `(1 - CONMED_CNI)`.
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: Use the drug-specific `CONMED_CSA` (cyclosporine) or a tacrolimus indicator
+  when a model distinguishes the two CNIs; this column pools them. In the founding
+  cohort most CNI-free patients came from the belatacept trials BENEFIT / BENEFIT-EXT
+  (804 of 872, Table S3), so the effect is close to a belatacept-versus-CNI contrast;
+  the paper's sensitivity analysis with a trial-versus-observational covariate left
+  it unchanged.
+gloss: canonical for calcineurin-inhibitor-based immunosuppression indicator
+section: Concomitant / prior medication

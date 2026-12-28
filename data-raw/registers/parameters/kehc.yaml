@@ -1,0 +1,30 @@
+names:
+- kehc
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which a `gallbladder` compartment discharges
+  its contents back towards the central or absorption compartment during a post-prandial
+  emptying window, completing an enterohepatic-circulation loop. It is the *return*
+  leg of the pair whose *outbound* leg is `kbm`: `kbm` moves drug central -> gallbladder
+  continuously and independently of food, `kehc` moves it back only while a meal gate
+  is open. Encoded via `lkehc` in `ini()` (strictly positive) and `kehc` in `model()`,
+  and always multiplied by the meal gate rather than applied unconditionally, e.g.
+  `d/dt(gallbladder) <- kbm * central - meal * kehc * gallbladder`.'
+source_aliases:
+- alias: k_GE
+  note: '`k_GE`, `kGE` -- Keunecke 2020 notation ("GE" = gallbladder emptying).'
+  from: bullet
+example_models:
+- Keunecke_2020_regorafenib_phase1.R
+- Keunecke_2020_regorafenib_phase3.R
+- An_2025_rosuvastatin_ezetimibe.R
+- Saqr_2025_mycophenolic_acid.R
+notes: 'Named `kehc` rather than `kge` because `kge` is already taken by the unrelated
+  Stein bi-exponential growth-rate constant, and rather than a paper-numbered transfer
+  name (`k84` in `Kim_2018_tacrolimus.R`, `k21` in `Ide_2009_pravastatin.R`) because
+  inter-compartment numbering is not portable across papers -- the same reasoning
+  recorded under `kbm` / `kicv`. A large fixed value paired with a short gate window
+  is the usual parameterisation, which makes the flux a stiff, short-lived discontinuity:
+  an event table used with such a model needs an explicit record at each gate edge
+  or the solver will step over the window. See `tmeal1` / `dge` for the gate itself.'
+gloss: canonical gallbladder-emptying rate constant
+section: Paper-named mechanistic parameters

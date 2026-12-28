@@ -1,0 +1,29 @@
+names:
+- STUDY_RGHMD03
+type: binary
+scope: specific
+units: (binary)
+description: Indicator for enrolment in study RGH-MD-03. 1 = the patient was enrolled
+  in study RGH-MD-03, the US-only phase II placebo-controlled cariprazine study in
+  acute schizophrenia (placebo and two dose-range arms, Periclou 2020 Table S1), whose
+  primary efficacy result did not reach statistical significance;
+reference_category: 0 (studies RGH-MD-04, RGH-MD-05 or RGH-MD-16)
+source_aliases:
+- alias: ST3
+  note: '`ST3` -- source spelling in `Periclou_2020_cariprazine_panss.R`, `Periclou_2020_cariprazine_panss_neg.R`,
+    `Periclou_2020_cariprazine_panss_pos.R`; no value transformation.'
+  from: bullet
+- alias: ST3
+  note: '`ST3` -- Periclou 2020 Table 2 and Table S2 (''indicator variable for enrollment
+    in study RGH-MD-03'') and the control-stream covariate.'
+  from: bullet
+example_models:
+- Periclou_2020_cariprazine_panss.R
+- Periclou_2020_cariprazine_panss_neg.R
+- Periclou_2020_cariprazine_panss_pos.R
+notes: RGH-MD-03 was the US-only phase II study whose primary efficacy result did
+  not reach statistical significance. Additive shifts on the baseline (-1.47), the
+  Weibull shape (-0.392) and Emax (-0.087) (Eqs. 1.5-1.7). Auto-approved member of
+  the `STUDY_<id>` family.
+gloss: canonical for indicator for enrolment in study RGH-MD-03
+section: Formulation / assay / study
