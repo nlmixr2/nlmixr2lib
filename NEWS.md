@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuiper 2020 fosfomycin ([doi:10.1093/jac/dkaa294](https://doi.org/10.1093/jac/dkaa294)) -- adults receiving prophylactic treatment for recurrent Escherichia coli urinary tract infection.
+- Add Meng 2022 tirabrutinib ([doi:10.1002/cpt.2439](https://doi.org/10.1002/cpt.2439)) -- healthy adults and adults with rheumatoid arthritis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

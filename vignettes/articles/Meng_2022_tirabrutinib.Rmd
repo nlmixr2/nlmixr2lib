@@ -1,0 +1,880 @@
+---
+title: "Tirabrutinib (Meng 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tirabrutinib (Meng 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Meng_2022_tirabrutinib")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Clin Pharmacol Ther. 2022;111(2):416-424](https://doi.org/10.1002/cpt.2439) (Open Access: [PMC9298258](https://pmc.ncbi.nlm.nih.gov/articles/PMC9298258/))
+
+# Population
+
+The model was developed from pooled pharmacokinetic (PK) and Bruton's tyrosine
+kinase (BTK) target-occupancy pharmacodynamic (PD) data across two phase I
+clinical studies of oral tirabrutinib (GS-4059 / ONO-4059) in 55 evaluable
+adult subjects (47 receiving tirabrutinib and 8 receiving placebo; 1103 plasma
+tirabrutinib concentrations and 1771 peripheral blood mononuclear cell [PBMC]
+free and total BTK observations; Meng 2022 Tables 1 and 2, Supplements 1-4):
+
+* **Study 1 (healthy adults, drug-drug interaction study, n = 15):**
+  Open-label, fixed-sequence study in healthy non-smoking adults aged 18-41
+  years (median 33 years; 40.0% female; 60.0% White, 33.3% Black, 6.7% Native
+  Hawaiian or Other Pacific Islander; 33.3% Hispanic or Latino; BMI 20.3-29.4
+  kg/m^2; CrCl 99.6-149.2 mL/min). Subjects received tirabrutinib 100 mg orally
+  on Day 1 (alone), Day 8 (with a single 600 mg oral dose of rifampin to assess
+  OATP1B1/1B3 inhibition), and Day 17 (after 7 days of rifampin 600 mg once
+  daily on Days 10-16 to induce CYP3A4 and P-gp).
+* **Study 2 Part A (healthy adults, multiple ascending dosing, n = 19
+  evaluable):** Blinded, 4:1 randomized cohorts aged 22-45 years (medians 36-43
+  years; BMI 21.7-29.8 kg/m^2) receiving tirabrutinib 20 mg once daily (q.d.,
+  n = 8 active, 2 placebo; Cohort 1) or 10 mg twice daily (b.i.d., n = 8 active,
+  1 evaluable placebo; Cohort 2) for 7 days.
+* **Study 2 Part B (adults with rheumatoid arthritis [RA], NCT02626026,
+  n = 21):** Blinded, 4:1 randomized adults aged 35-64 years (medians 54-58
+  years; 81.0% female; 100% White; BMI 23.0-58.9 kg/m^2; CrCl 72.3-215.6 mL/min)
+  on stable methotrexate receiving tirabrutinib 20 mg q.d. (n = 16) or placebo
+  (n = 5) for 4 weeks with 4 weeks of follow-up. Active RA was not required for
+  enrollment.
+
+The same population summary is stored programmatically in the model's metadata
+(`rxode2::rxode(readModelDb("Meng_2022_tirabrutinib"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside
+`inst/modeldb/specificDrugs/Meng_2022_tirabrutinib.R`. The table below collects
+every parameter and structural equation for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | `log(62.6)` L/h | Meng 2022 Table 3 PK theta1 = 62.6 L/h (RSE 4%); Supplement 5 `$PK` |
+| `lvc` (Vc/F) | `log(357)` L | Table 3 PK theta2 = 357 L (RSE 7%); Supplement 5 `$PK` |
+| `lq` (Q/F) | `log(13.4)` L/h | Table 3 PK theta3 = 13.4 L/h (RSE 24%); Supplement 5 `$PK` |
+| `lvp` (Vp/F) | `log(123)` L | Table 3 PK theta4 = 123 L (RSE 13%); Supplement 5 `$PK` |
+| `lka` (ka at AGE = 41 y) | `log(0.800)` 1/h | Table 3 PK theta5 = 0.800 1/h (RSE 14%); 41 y centering in Supplement 5 `$PK` |
+| `ltlag` (ALAG1) | `log(0.465)` h | Table 3 PK theta6 = 0.465 h (RSE 1%); Supplement 5 `$PK` |
+| `lfdepot` (reference F1) | `fixed(log(1))` | Supplement 5 `$PK`: `F1 = 1` without multiple-dose rifampin |
+| `e_conmed_rifampicin_fdepot` | `0.285` | Table 3 PK theta8 = 0.285 (RSE 7%); Supplement 5 `$PK`: `IF(RIF.EQ.1) F1 = THETA(8)` |
+| `e_age_ka` | `-1.74` | Table 3 PK theta9 = -1.74 (RSE 26%); Supplement 5 `$PK`: `(AGE/41)**THETA(9)` |
+| `etalcl + etalvc` | `c(0.072898, 0.111, 0.253377)` | Table 3 PK IIV CL/F 27.5% (`log(1+0.275^2)`), Vc/F 53.7% (`log(1+0.537^2)`), Cov 0.111; Supplement 5 `$OMEGA BLOCK(2)` |
+| `etalka` | `0.627197` | Table 3 PK IIV ka 93.4% (`log(1+0.934^2)`); Supplement 5 `$OMEGA` |
+| `propSd` | `0.360` | Table 3 PK `sqrt(theta7) = 60.0%` (RSE 4%) inverted per Supplement 5 `$ERROR` `W = SQRT(THETA(7)**2 * IPRED**2 + 1e-6)` (`0.600^2 = 0.360`) |
+| `lrbase_target_hv` (fBTK, HV) | `log(58.4)` ng/mL | Table 3 PD theta1 = 58.4 ng/mL (RSE 6%); Supplement 5 `$PK` |
+| `lrbase_target_patient` (fBTK, RA) | `log(16.1)` ng/mL | Table 3 PD theta7 = 16.1 ng/mL (RSE 6%); Supplement 5 `$PK`: `IF(PAT.EQ.2)` |
+| `rbase_total_target` (tBTK) | `65.8` ng/mL | Table 3 PD theta4 = 65.8 ng/mL (RSE 3%); linear proportional IIV in Supplement 5 `$PK` |
+| `lkdeg` (kdeg) | `fixed(log(0.0289))` 1/h | Table 3 PD theta2 = FIX to 0.0289 1/h (Evans 2013, ref 31); Supplement 5 `$THETA` |
+| `lkirrev` (kinact/Ki) | `fixed(log(0.0864))` L/(nmol*h) | Table 3 PD theta3 = FIX to `2.4e4 M^-1 s^-1` (Liclican 2020, ref 18) = `0.0864 L/(nmol*h)`; Supplement 5 `$THETA` |
+| `fu` | `fixed(0.08)` | Supplement 5 `$DES`: `*0.08` fraction unbound in plasma |
+| `ksyn` | `-0.0301` (unitless) | Table 3 PD theta5 = -0.0301 (RSE 59%); dimensionless feedback exponent in Eq. 2 and Supplement 5 `$DES` |
+| `etalrbase_target + etarbase_total_target` | `c(0.216770, 0.0203, 0.048841)` | Table 3 PD IIV fBTK 49.2% (`log(1+0.492^2)`), tBTK 22.1% (`0.221^2` for linear `1 + eta`), Cov 0.0203; Supplement 5 `$OMEGA BLOCK(2)` |
+| `propSd_Ctarget_hv` | `0.744769` | Table 3 PD `sqrt(theta6) = 86.3%` inverted per Supplement 5 `$ERROR` (`0.863^2 = 0.7448`) |
+| `propSd_Ctarget_patient` | `0.549081` | Table 3 PD `sqrt(theta9) = 74.1%` inverted per Supplement 5 `$ERROR` (`0.741^2 = 0.5491`) |
+| `propSd_Ctotal_target` | `0.285156` | Table 3 PD `sqrt(theta8) = 53.4%` inverted per Supplement 5 `$ERROR` (`0.534^2 = 0.2852`) |
+| `Cc <- 1000 * central / vc` | ng/mL | Supplement 5 `$PK` (`S2 = V2/1000`) and `$DES` (`A(2)*1000/V2`) |
+| `d/dt(target)` | Eq. 1 | Meng 2022 Eq. 1 and Supplement 5 `$DES` `DADT(4)` (molar conversion `2.037` from `$DES`) |
+| `d/dt(total_target)` | Eq. 2 | Meng 2022 Eq. 2 and Supplement 5 `$DES` `DADT(5)` |
+| `btk_occupancy` | `100 * (1 - target / total_target)` | Figure 2 steady-state simulation metric in RA patients |
+| `btk_occupancy_norm` | `100 * (1 - (target/total_target)/(rbase_target/tbtk0))` | Supplement 4 assay definition of baseline-normalized BTK occupancy |
+
+# Virtual cohort and simulations
+
+Original clinical data are not publicly available. The chunks below generate
+virtual cohorts matching the demographics and dosing designs of Study 1 and
+Study 2 (Table 1 and Table 2) and the steady-state RA dose-selection
+simulations of Figure 2. Because `depot` carries an absorption lag time
+(`alag(depot) <- tlag`) and `CONMED_RIFAMPICIN` changes between occasions in
+Study 1, every event table carries its dose-interval covariate values on both
+dose and observation rows and is solved with explicit `addlKeepsCov = FALSE`
+and `covsInterpolation = "locf"`.
+
+```{r cohort-helpers}
+# Helper to build a single-regimen multi-subject event table with disjoint IDs
+# and observation rows on the ODE state `central` (rxode2 returns Cc, Ctarget,
+# Ctotal_target, btk_occupancy, and btk_occupancy_norm automatically).
+make_cohort <- function(
+  n,
+  dose_mg,
+  ii_h,
+  n_doses,
+  obs_times,
+  age_vec,
+  dis_ra = 0L,
+  conmed_rif = 0L,
+  treatment_label,
+  id_offset = 0L
+) {
+  stopifnot(length(age_vec) == n)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = age_vec,
+    DIS_RA = as.integer(dis_ra),
+    CONMED_RIFAMPICIN = as.integer(conmed_rif),
+    treatment = treatment_label
+  )
+
+  dose_times <- (seq_len(n_doses) - 1) * ii_h
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+## Pooled phase I VPC simulation (replicates Figure 1)
+
+To mirror the pooled phase I design underlying Meng 2022 Figure 1, we simulate
+a 165-subject virtual trial (three replicates of the 55-subject pooled trial
+proportions, capped well below 200 subjects per arm): Study 1 healthy adults
+dosed with 100 mg single-dose tirabrutinib alone and after multiple-dose
+rifampin, Study 2 Part A healthy adults on 20 mg q.d. and 10 mg b.i.d. for 7
+days, and Study 2 Part B RA adults on 20 mg q.d. for 14 days (at steady state).
+
+```{r simulate-fig1}
+set.seed(202201)
+
+obs_s1 <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 12, 18, 24, 36, 48)
+obs_s2_qd <- 6 * 24 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48)
+obs_s2_bid <- 6 * 24 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48)
+
+n_s1 <- 45L
+n_s2_c1 <- 24L
+n_s2_c2 <- 24L
+n_s2_ra <- 48L
+
+# Study 1: 100 mg SD alone (Day 1, CONMED_RIFAMPICIN = 0) and after MD rifampin (CONMED_RIFAMPICIN = 1)
+ev_s1_alone <- make_cohort(
+  n = n_s1,
+  dose_mg = 100,
+  ii_h = 24,
+  n_doses = 1L,
+  obs_times = obs_s1,
+  age_vec = runif(n_s1, 18, 41),
+  dis_ra = 0L,
+  conmed_rif = 0L,
+  treatment_label = "Study 1: 100 mg SD",
+  id_offset = 0L
+) |>
+  dplyr::mutate(tald = time)
+
+ev_s1_rif <- make_cohort(
+  n = n_s1,
+  dose_mg = 100,
+  ii_h = 24,
+  n_doses = 1L,
+  obs_times = obs_s1,
+  age_vec = runif(n_s1, 18, 41),
+  dis_ra = 0L,
+  conmed_rif = 1L,
+  treatment_label = "Study 1: 100 mg + MD rifampin",
+  id_offset = n_s1
+) |>
+  dplyr::mutate(tald = time)
+
+# Study 2 Part A Cohort 1: 20 mg QD x 7 days in HV (evaluated after Day 7 dose)
+ev_s2_c1 <- make_cohort(
+  n = n_s2_c1,
+  dose_mg = 20,
+  ii_h = 24,
+  n_doses = 7L,
+  obs_times = obs_s2_qd,
+  age_vec = runif(n_s2_c1, 30, 44),
+  dis_ra = 0L,
+  conmed_rif = 0L,
+  treatment_label = "Study 2A: 20 mg QD (HV)",
+  id_offset = 2L * n_s1
+) |>
+  dplyr::mutate(tald = time - 6 * 24)
+
+# Study 2 Part A Cohort 2: 10 mg BID x 7 days in HV (evaluated after Day 7 morning dose)
+ev_s2_c2 <- make_cohort(
+  n = n_s2_c2,
+  dose_mg = 10,
+  ii_h = 12,
+  n_doses = 13L,
+  obs_times = obs_s2_bid,
+  age_vec = runif(n_s2_c2, 22, 45),
+  dis_ra = 0L,
+  conmed_rif = 0L,
+  treatment_label = "Study 2A: 10 mg BID (HV)",
+  id_offset = 2L * n_s1 + n_s2_c1
+) |>
+  dplyr::mutate(tald = time - 6 * 24)
+
+# Study 2 Part B: 20 mg QD x 14 days in RA (evaluated over last 24 h)
+ev_s2_ra <- make_cohort(
+  n = n_s2_ra,
+  dose_mg = 20,
+  ii_h = 24,
+  n_doses = 14L,
+  obs_times = 13 * 24 + c(0, 1, 2, 3, 6, 8, 12, 18, 24),
+  age_vec = runif(n_s2_ra, 38, 64),
+  dis_ra = 1L,
+  conmed_rif = 0L,
+  treatment_label = "Study 2B: 20 mg QD (RA)",
+  id_offset = 2L * n_s1 + n_s2_c1 + n_s2_c2
+) |>
+  dplyr::mutate(tald = time - 13 * 24)
+
+events_vpc <- dplyr::bind_rows(
+  ev_s1_alone,
+  ev_s1_rif,
+  ev_s2_c1,
+  ev_s2_c2,
+  ev_s2_ra
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("treatment", "tald", "DIS_RA", "CONMED_RIFAMPICIN", "AGE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Add observation-level proportional residual error to mirror Figure 1 VPC bands
+set.seed(202202)
+sim_vpc <- sim_vpc |>
+  dplyr::mutate(
+    Cc_obs = pmax(0, Cc * (1 + rnorm(dplyr::n(), 0, 0.360))),
+    fBTK_sd = ifelse(DIS_RA == 1, 0.549081, 0.744769),
+    fBTK_obs = pmax(0, Ctarget * (1 + rnorm(dplyr::n(), 0, fBTK_sd))),
+    tBTK_obs = pmax(0, Ctotal_target * (1 + rnorm(dplyr::n(), 0, 0.285156)))
+  )
+
+# Sanity check: numeric ODE undershoot stays within integrator tolerance
+stopifnot(
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_vpc$Ctarget > 0, na.rm = TRUE),
+  all(sim_vpc$Ctotal_target > 0, na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Pooled VPC for plasma tirabrutinib, free BTK, and total BTK
+
+```{r figure-1, fig.height = 4.2, fig.width = 9}
+vpc_pk <- sim_vpc |>
+  dplyr::filter(tald >= 0, tald <= 48, Cc_obs >= 0.1) |>
+  dplyr::group_by(tald) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_obs, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(panel = "PK: Tirabrutinib (ng/mL)")
+
+vpc_fbtk <- sim_vpc |>
+  dplyr::filter(tald >= 0, tald <= 24) |>
+  dplyr::group_by(tald) |>
+  dplyr::summarise(
+    Q05 = quantile(fBTK_obs, 0.05, na.rm = TRUE),
+    Q50 = quantile(fBTK_obs, 0.50, na.rm = TRUE),
+    Q95 = quantile(fBTK_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(panel = "Free BTK (ng/mL)")
+
+vpc_tbtk <- sim_vpc |>
+  dplyr::filter(tald >= 0, tald <= 24) |>
+  dplyr::group_by(tald) |>
+  dplyr::summarise(
+    Q05 = quantile(tBTK_obs, 0.05, na.rm = TRUE),
+    Q50 = quantile(tBTK_obs, 0.50, na.rm = TRUE),
+    Q95 = quantile(tBTK_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(panel = "Total BTK (ng/mL)")
+
+p_pk <- ggplot(vpc_pk, aes(x = tald)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.5) +
+  geom_line(aes(y = Q50), color = "#08519c", linewidth = 0.9) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Tirabrutinib (ng/mL)",
+    title = "PK"
+  ) +
+  theme_bw()
+
+p_fbtk <- ggplot(vpc_fbtk, aes(x = tald)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.5) +
+  geom_line(aes(y = Q50), color = "#08519c", linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 200)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Free BTK (ng/mL)",
+    title = "Free BTK"
+  ) +
+  theme_bw()
+
+p_tbtk <- ggplot(vpc_tbtk, aes(x = tald)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#9ecae1", alpha = 0.5) +
+  geom_line(aes(y = Q50), color = "#08519c", linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 160)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Total BTK (ng/mL)",
+    title = "Total BTK"
+  ) +
+  theme_bw()
+
+p_pk
+p_fbtk
+p_tbtk
+```
+
+Consistent with Meng 2022 Figure 1, plasma tirabrutinib exhibits a biphasic
+profile spanning ~1-500 ng/mL across the pooled 10-100 mg regimens, free BTK
+falls rapidly after dosing and stays suppressed through 24 h, and total BTK
+remains centered near 65-70 ng/mL with a 5th-95th observation interval of
+roughly 25-115 ng/mL (confirming the inverted proportional SD
+`propSd_Ctotal_target = 0.285`).
+
+```{r check-fig1-tbtk}
+# Thread-invariant sanity bounds for Total BTK VPC spread (Figure 1 Panel 3
+# shows 5th percentile ~25-35 ng/mL, median ~62-75 ng/mL, 95th ~105-125 ng/mL).
+tbtk_med <- median(vpc_tbtk$Q50)
+tbtk_q05 <- median(vpc_tbtk$Q05)
+tbtk_q95 <- median(vpc_tbtk$Q95)
+stopifnot(
+  tbtk_med > 55 && tbtk_med < 85,
+  tbtk_q05 > 18 && tbtk_q05 < 45,
+  tbtk_q95 > 90 && tbtk_q95 < 135
+)
+```
+
+## Figure 2 -- Steady-state BTK occupancy across q.d. and b.i.d. dosing regimens
+
+Meng 2022 simulated steady-state BTK occupancy over a 24-hour interval in virtual
+RA patients (`DIS_RA = 1`) for 10, 20, 40, 80, and 160 mg q.d. and 10, 20, and
+40 mg b.i.d. We simulate `n = 150` virtual RA subjects per regimen (ages drawn
+from the Study 2 Part B RA range 38-64 years) to Day 15 steady state.
+
+```{r figure-2, fig.height = 4.6, fig.width = 8.5}
+set.seed(202203)
+n_reg <- 150L
+ss_grid <- 14 * 24 + c(0, 1, 2, 4, 8, 12, 16, 20, 24)
+
+regimens <- tibble::tribble(
+  ~label,     ~schedule, ~dose_mg, ~ii_h, ~n_doses,
+  "10 mg QD",  "QD",     10,       24,    15L,
+  "20 mg QD",  "QD",     20,       24,    15L,
+  "40 mg QD",  "QD",     40,       24,    15L,
+  "80 mg QD",  "QD",     80,       24,    15L,
+  "160 mg QD", "QD",     160,      24,    15L,
+  "10 mg BID", "BID",    10,       12,    30L,
+  "20 mg BID", "BID",    20,       12,    30L,
+  "40 mg BID", "BID",    40,       12,    30L
+)
+
+ev_fig2_list <- vector("list", nrow(regimens))
+for (i in seq_len(nrow(regimens))) {
+  r <- regimens[i, ]
+  ev_fig2_list[[i]] <- make_cohort(
+    n = n_reg,
+    dose_mg = r$dose_mg,
+    ii_h = r$ii_h,
+    n_doses = r$n_doses,
+    obs_times = ss_grid,
+    age_vec = runif(n_reg, 38, 64),
+    dis_ra = 1L,
+    conmed_rif = 0L,
+    treatment_label = r$label,
+    id_offset = (i - 1L) * n_reg
+  ) |>
+    dplyr::mutate(schedule = r$schedule, tald = time - 14 * 24)
+}
+events_fig2 <- dplyr::bind_rows(ev_fig2_list)
+stopifnot(!anyDuplicated(unique(events_fig2[, c("id", "time", "evid")])))
+
+sim_fig2 <- rxode2::rxSolve(
+  mod,
+  events = events_fig2,
+  keep = c("treatment", "schedule", "tald"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+fig2_sum <- sim_fig2 |>
+  dplyr::group_by(schedule, treatment, tald) |>
+  dplyr::summarise(
+    Q05 = quantile(btk_occupancy, 0.05, na.rm = TRUE),
+    Q50 = quantile(btk_occupancy, 0.50, na.rm = TRUE),
+    Q95 = quantile(btk_occupancy, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = regimens$label),
+    schedule = factor(
+      schedule,
+      levels = c("QD", "BID"),
+      labels = c("BTK Occupancy for QD Dosing", "BTK Occupancy for BID Dosing")
+    )
+  )
+
+ggplot(fig2_sum, aes(x = tald, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.16, linewidth = 0.3) +
+  geom_line(aes(y = Q50), linewidth = 0.95) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey40") +
+  facet_wrap(~schedule) +
+  coord_cartesian(ylim = c(70, 100)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "BTK occupancy (%)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Steady-state BTK occupancy across evaluated q.d. and b.i.d. regimens",
+    caption = "Replicates Figure 2 of Meng et al. (2022): median (bold) and 5th-95th prediction interval (N = 150 RA subjects per regimen)."
+  ) +
+  theme_bw()
+```
+
+```{r fig2-table-and-checks}
+fig2_bench <- fig2_sum |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    trough_q05 = Q05[tald == 0],
+    trough_q50 = Q50[tald == 0],
+    peak_q05 = max(Q05),
+    peak_q50 = max(Q50),
+    .groups = "drop"
+  )
+
+fig2_bench |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Trough 5th (%)" = trough_q05,
+    "Trough median (%)" = trough_q50,
+    "Peak 5th (%)" = peak_q05,
+    "Peak median (%)" = peak_q50
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state BTK occupancy (%) in virtual RA patients (replicates Meng 2022 Figure 2)."
+  )
+
+# Verify Meng 2022 dose-selection conclusions (thread-invariant bounds with headroom):
+# 40 mg QD median stays >= 95% across the 24-h interval and 10 mg BID stays >= 95% median and >= 88% 5th percentile
+qd40 <- fig2_bench |> dplyr::filter(treatment == "40 mg QD")
+bid10 <- fig2_bench |> dplyr::filter(treatment == "10 mg BID")
+qd10 <- fig2_bench |> dplyr::filter(treatment == "10 mg QD")
+stopifnot(
+  nrow(qd40) == 1L,
+  nrow(bid10) == 1L,
+  nrow(qd10) == 1L,
+  qd40$trough_q50 >= 94.5,
+  qd40$peak_q50 >= 98.0,
+  bid10$trough_q50 >= 95.0,
+  bid10$trough_q05 >= 88.0,
+  qd10$trough_q50 >= 90.0 && qd10$trough_q50 <= 93.5
+)
+```
+
+The simulated medians and 5th-95th prediction intervals match Meng 2022 Figure
+2 closely across all eight regimens: 40 mg q.d. achieves > 95% typical BTK
+occupancy throughout the 24-h dosing interval (trough median ~95.8%, peak
+~99.0%, trough 5th percentile ~89-90%), and 10, 20, and 40 mg b.i.d. all
+maintain > 95% median and > 90% 5th-percentile occupancy across the entire
+dosing interval.
+
+# PKNCA validation
+
+## Single-dose PK and rifampin drug-drug interaction (Study 1)
+
+We run PKNCA on a dense 0-48 h single-dose simulation of tirabrutinib 100 mg
+alone (`CONMED_RIFAMPICIN = 0`) and after multiple-dose rifampin
+(`CONMED_RIFAMPICIN = 1`) in 100 virtual healthy subjects per arm (ages 18-41
+years, matching Study 1 Table 2), alongside a deterministic typical-subject
+check (`AGE = 41` years).
+
+```{r pknca-sd}
+set.seed(202204)
+n_nca <- 100L
+sd_grid <- c(0, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 18, 24, 36, 48)
+ages_nca <- runif(n_nca, 18, 41)
+
+ev_nca_sd <- dplyr::bind_rows(
+  make_cohort(
+    n = n_nca,
+    dose_mg = 100,
+    ii_h = 48,
+    n_doses = 1L,
+    obs_times = sd_grid,
+    age_vec = ages_nca,
+    dis_ra = 0L,
+    conmed_rif = 0L,
+    treatment_label = "100 mg SD alone",
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = n_nca,
+    dose_mg = 100,
+    ii_h = 48,
+    n_doses = 1L,
+    obs_times = sd_grid,
+    age_vec = ages_nca,
+    dis_ra = 0L,
+    conmed_rif = 1L,
+    treatment_label = "100 mg SD + MD rifampin",
+    id_offset = n_nca
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_nca_sd[, c("id", "time", "evid")])))
+
+sim_nca_sd <- rxode2::rxSolve(
+  mod,
+  events = ev_nca_sd,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_sd$Cc >= -1e-6 * max(sim_nca_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sd <- sim_nca_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular pre-dose Cc = 0)
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_nca_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  conc_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+nca_sd_tbl <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_sd_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-48 (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose PK metrics (median and 5th-95th percentile, N = 100 per arm) for tirabrutinib 100 mg alone vs after multiple-dose rifampin."
+  )
+```
+
+```{r pknca-ddi-check}
+# Deterministic check of the multiple-dose rifampin bioavailability ratio
+# and analytic AUC0-inf = Dose / (CL/F) = 100,000 / 62.6 = 1597.4 ng*h/mL
+mod_typ <- mod |> rxode2::zeroRe()
+ev_typ <- dplyr::bind_rows(
+  make_cohort(1L, 100, 48, 1L, sd_grid, age_vec = 41, dis_ra = 0L, conmed_rif = 0L,
+              treatment_label = "100 mg SD alone", id_offset = 0L),
+  make_cohort(1L, 100, 48, 1L, sd_grid, age_vec = 41, dis_ra = 0L, conmed_rif = 1L,
+              treatment_label = "100 mg SD + MD rifampin", id_offset = 1L)
+)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ |> dplyr::filter(!is.na(Cc)) |> dplyr::mutate(Cc = pmax(Cc, 0)),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  ev_typ |> dplyr::filter(evid == 1L),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_sd))
+auc_alone <- nca_typ$result$PPORRES[
+  nca_typ$result$treatment == "100 mg SD alone" & nca_typ$result$PPTESTCD == "aucinf.obs"
+]
+auc_rif <- nca_typ$result$PPORRES[
+  nca_typ$result$treatment == "100 mg SD + MD rifampin" & nca_typ$result$PPTESTCD == "aucinf.obs"
+]
+ddi_ratio <- auc_rif / auc_alone
+stopifnot(
+  abs(auc_alone / (100000 / 62.6) - 1) < 0.01,
+  abs(ddi_ratio - 0.285) < 0.002
+)
+```
+
+In the typical subject (`AGE = 41` years), `AUC0-inf` after 100 mg tirabrutinib
+alone is `r round(auc_alone, 1)` ng*h/mL (matching the exact `Dose / (CL/F) =
+1597.4` ng*h/mL to < 1%) and falls to `r round(auc_rif, 1)` ng*h/mL after
+multiple-dose rifampin (ratio `r round(ddi_ratio, 3)`, a
+`r round(100 * (1 - ddi_ratio), 1)`% reduction, reproducing the 72% decrease
+reported in Meng 2022 Results).
+
+## Steady-state PK (20 mg q.d., 10 mg b.i.d., and 40 mg q.d.)
+
+```{r pknca-ss}
+set.seed(202205)
+ss_pk_grid <- 14 * 24 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24)
+ages_ss <- runif(n_nca, 22, 64)
+
+ev_nca_ss <- dplyr::bind_rows(
+  make_cohort(n_nca, 20, 24, 15L, ss_pk_grid, ages_ss, dis_ra = 0L, conmed_rif = 0L,
+              treatment_label = "20 mg QD (SS)", id_offset = 0L),
+  make_cohort(n_nca, 10, 12, 30L, ss_pk_grid, ages_ss, dis_ra = 0L, conmed_rif = 0L,
+              treatment_label = "10 mg BID (SS)", id_offset = n_nca),
+  make_cohort(n_nca, 40, 24, 15L, ss_pk_grid, ages_ss, dis_ra = 1L, conmed_rif = 0L,
+              treatment_label = "40 mg QD (SS)", id_offset = 2L * n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_nca_ss[, c("id", "time", "evid")])))
+
+sim_nca_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_nca_ss,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+conc_ss <- sim_nca_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), t_rel = time - 14 * 24) |>
+  dplyr::select(id, time = t_rel, Cc, treatment)
+
+dose_ss <- ev_nca_ss |>
+  dplyr::filter(evid == 1L, time == 14 * 24) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+dose_obj_ss <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id, doseu = "mg")
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss))
+
+as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Tmax,ss (h)" = tmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "AUC0-24,ss (ng*h/mL)" = auclast,
+    "Cav,ss (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state 24-h PK metrics (median and 5th-95th percentile, N = 100 per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+Meng 2022 does not tabulate per-cohort Cmax or AUC NCA values in the article or
+supplements; the only published NCA benchmark in the text is the median
+terminal half-life of tirabrutinib ("ranging from ~6.2 to ~7.3 hours", Results:
+PK of tirabrutinib). In addition, the paper reports a 72% reduction in relative
+bioavailability after multiple-dose rifampin. The combined comparison below
+evaluates the simulated 100 mg single-dose terminal half-life over 0-48 h
+against the midpoint (6.75 h) of the published 6.2-7.3 h range; the simulated
+value (~8.4 h over 0-48 h, vs ~6.5-7.0 h when censored at the 1.0 ng/mL LLOQ
+for 20 mg doses) reflects the slower two-compartment terminal beta phase
+(`ln(2) / beta = 8.83 h`) resolved when sampling extends to 48 h without BLOQ
+censoring.
+
+```{r nca-compare}
+published_nca <- tibble::tibble(
+  treatment = "100 mg SD alone",
+  half.life = 6.75
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_nca,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA benchmark (midpoint of Meng 2022 reported 6.2-7.3 h median half-life range). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The ~24% positive difference on `half.life` over the uncensored 0-48 h 100 mg
+profile is expected: the two-compartment model's exact terminal elimination
+half-life is `ln(2) / 0.07851 = 8.83 h`, whereas observed NCA half-lives in
+20 mg and rifampin-induced arms truncate earlier at the 1.0 ng/mL bioanalytical
+LLOQ (232 of 1335 PK samples were BLOQ) and therefore sample more of the faster
+alpha/distribution phase.
+
+# Assumptions and deviations
+
+* **Residual error inversion (`sqrt(theta)` in Table 3 vs `THETA**2` in
+  Supplement 5 `$ERROR`):** Table 3 labels all four residual-error parameters
+  as `sqrt(theta)` in percent (`sqrt(theta7) = 60.0%` for plasma PK,
+  `sqrt(theta6) = 86.3%` for healthy free BTK, `sqrt(theta8) = 53.4%` for total
+  BTK, and `sqrt(theta9) = 74.1%` for RA free BTK). In the authors' published
+  NONMEM control streams (Supplement 5), however, `$ERROR` defines
+  `W = SQRT(THETA**2 * IPRED**2 + 1e-6)` (or `+ 1e-5` in PD) with `$SIGMA 1 FIX`,
+  so `THETA` itself is the proportional standard deviation rather than a
+  variance. Three independent checks confirm that Table 3 applied `100 *
+  sqrt(THETA)` to those proportional SDs: (1) the NONMEM initial estimates in
+  Supplement 5 (`0.36` for PK `THETA(7)`, `0.5` for HV fBTK, `0.3` for tBTK,
+  `0.5` for RA fBTK) match `0.600^2 = 0.360`, `0.863^2 = 0.745`, `0.534^2 =
+  0.285`, and `0.741^2 = 0.549`; (2) for all four rows, the bootstrap 95% CI
+  width of the printed `sqrt(theta)` implies an RSE equal to half of the
+  tabulated RSE%, matching the delta-method relation `RSE(sqrt(X)) = 0.5 *
+  RSE(X)`; and (3) the simulated 5th-95th observation interval for Total BTK
+  matches Meng 2022 Figure 1 (~25-115 ng/mL) only with `propSd_Ctotal_target =
+  0.285`, whereas `0.534` predicts a 5th percentile below 10 ng/mL. Following
+  the published model code, the model encodes the inverted NONMEM proportional
+  SDs (`0.360`, `0.744769`, `0.549081`, `0.285156`).
+* **BTK occupancy definition in Figure 2 vs Supplement 4:** Supplement 4
+  defines baseline-normalized occupancy as
+  `100 * (1 - (fBTK / tBTK) / (fBTK0 / tBTK0))`, whereas the Figure 2
+  steady-state simulations in RA patients (`DIS_RA = 1`, `fBTK0 = 16.1 ng/mL`,
+  `tBTK0 = 65.8 ng/mL`) match the unadjusted ratio `100 * (1 - fBTK / tBTK)` to
+  within ~0.1-1 percentage point across all eight q.d. and b.i.d. regimens.
+  Both quantities are exposed in `model()` (`btk_occupancy` and
+  `btk_occupancy_norm`).
+* **Published-code constants absent from main text:** Three implementation
+  details come directly from the authors' Supplement 5 NONMEM control streams:
+  (1) age centering at `41` years on `ka` (`(AGE/41)**THETA(9)`), (2) plasma
+  unbound fraction `fu = 0.08` and molar conversion factor `2.037`
+  (`1000 / 490.92`, corresponding to tirabrutinib hydrochloride MW 490.94 g/mol)
+  in `DADT(4)`, and (3) linear proportional IIV (`btBTK = THETA(4) * (1 +
+  ETA(2))`) for baseline total BTK versus exponential IIV (`EXP(ETA(1))`) for
+  baseline free BTK.
+* **IIV conversion:** Log-normal CVs (`CL/F` 27.5%, `Vc/F` 53.7%, `ka` 93.4%,
+  `fBTK` 49.2%) are converted to internal variances via `omega^2 = log(1 +
+  CV^2)`; the linear-proportional IIV on total BTK (`22.1%`) uses the exact
+  variance `0.221^2 = 0.048841`. Published off-diagonal covariances (`0.111`
+  for `CL/F`-`Vc/F`, correlation 0.817; `0.0203` for `fBTK`-`tBTK`, correlation 0.197) are
+  kept verbatim and produce positive-definite OMEGA blocks.
+* **Source typographical errors noted:** Table 3 prints units `(h^-1)` for
+  `ksyn = -0.0301`, which is a dimensionless exponent in Eq. 2 and Supplement 5
+  `$DES`; the model labels `ksyn` as `(unitless)`. Table 2 mislabels Study 2
+  Part A Cohort 2 as `20 mg q.d.` (Table 1 and Supplement 2 confirm `10 mg
+  b.i.d.`) and expands `BSA` as "bovine serum albumin" instead of body surface
+  area.
+* **Lagged-dose covariate handling:** Because `depot` carries `alag(depot) <-
+  tlag` and `f(depot)` depends on `CONMED_RIFAMPICIN`, all event tables assign
+  dose-interval covariate values to every row of the interval (doses sorted
+  before same-time observations) and are solved with `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+* **Exploratory PD-efficacy regressions excluded from ODE model:** Meng 2022
+  Figure 3 shows exploratory linear regressions of week-2 and week-4 changes in
+  hsCRP and TJC68 against hours above 90% BTK occupancy without reporting
+  intercepts or slopes; these post-hoc regressions are not part of the ODE
+  PK/PD model.
+* **Errata check:** No erratum or correction notice was present in the
+  EuropePMC JATS XML record (`PMC9298258`, accessed 2026-10-25).
