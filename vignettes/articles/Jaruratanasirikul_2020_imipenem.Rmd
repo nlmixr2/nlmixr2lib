@@ -1,0 +1,501 @@
+---
+title: "Imipenem in adults on ECMO (Jaruratanasirikul 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imipenem in adults on ECMO (Jaruratanasirikul 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jaruratanasirikul_2020_imipenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jaruratanasirikul_2020_imipenem"))$description`
+* Article: <https://doi.org/10.1007/s13318-020-00643-3> (open access; the
+  Electronic Supplementary Material holds the correlation matrices, the
+  Excel/Visual Basic fitting code and the QBasic Monte Carlo program)
+
+Jaruratanasirikul et al. fitted a two-compartment infusion model to each of
+ten ECMO patients separately (Table 2) and then simulated dosing regimens
+with a Monte Carlo program whose source they published (Supplementary 4).
+That program is the population model: it draws the log PK parameters from
+their geometric means and SDs, ties them to five clinical covariates and to
+each other through a Cholesky factor of the joint correlation matrix, and
+adds first-order degradation of imipenem in the infusion solution. The
+packaged model is that program written as an nlmixr2 model.
+
+# Population
+
+Ten critically ill adults (six men, four women) on ECMO in the ICU of
+Songklanagarind Hospital, southern Thailand, December 2015 to February 2019:
+age 47.2 +/- 13.9 years (18-67), weight 63.2 +/- 8.7 kg (54-78), six on
+venoarterial and four on venovenous ECMO, APACHE II 19-43, SOFA 10-20,
+Cockcroft-Gault creatinine clearance 17.5-150.5 mL/min (Results; Table 1).
+All received imipenem/cilastatin 0.5 g in 100 mL saline as a 1-h infusion
+every 6 h; plasma was sampled before and 0.25-6 h after the fourth dose.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Jaruratanasirikul_2020_imipenem"))$population)
+```
+
+# Source trace
+
+Supplementary 4 lists the cohort mean and SD of every simulated quantity as
+`data` lines and builds each standardized log parameter as a weighted sum of
+independent standard normal kernels (`ozAlb#`, ..., `ozlnCLperkg#`), the
+weights being the rows of a lower-triangular Cholesky factor. For the
+covariates the program uses the standardized covariate value itself as the
+kernel, so for a parameter P
+
+`log P = mean_P + sd_P * (sum over covariates c of L[P, c] * (X_c - mean_c) / sd_c + sum over PK kernels j of L[P, j] * z_j)`.
+
+The first sum is a linear covariate effect, `e_<cov>_<param> = sd_P * L[P, c] / sd_c`;
+the second is a random effect whose covariance is
+`diag(sd_P) %*% Lpk %*% t(Lpk) %*% diag(sd_P)`.
+
+| Model element | Value | Source |
+|---|---|---|
+| Two-compartment infusion ODEs; `Conc = Block(1) / Vd` | -- | Supp 4 `SUB DifferentialEquation`; Supp 3 (same structure) |
+| `vc = cl / kel`; `cl = CLperkg * WT` | -- | Supp 4 `DrugClearance = CLperkg * kg`, `Vd = DrugClearance/ke` |
+| `lk12` | 0.969437106 | Supp 4 data `lnk12` (Table 2 geometric mean 2.64 /h) |
+| `lk21` | 0.623788692 | Supp 4 data `lnk21` (Table 2: 1.86 /h) |
+| `lkel` | -0.223313465 | Supp 4 data `lnke` (Table 2: 0.8 /h) |
+| `lcl` (per kg) | -1.853626562 | Supp 4 data `lnCLPerkg` |
+| SDs of log k12, k21, kel, CL/kg | 1.0415, 0.8852, 0.6172, 0.5611 | Supp 4 data lines (Table 2 geometric SDs 2.83, 2.42, 1.85) |
+| Covariate means / SDs: albumin, CRCL, APACHE II, fluid balance, ECMO flow | 2.27/0.4668 g/dL, 76.303/52.28 mL/min, 31.6/7.891, 5.294/2.995 L, 2.99/0.9398 L/min | Supp 4 data lines; Table 1 |
+| 20 `e_<cov>_<param>` covariate effects | see model file | Supp 4 `zlnk12`, `zlnk21`, `zlnke`, `zlnCLperkg` lines, covariate columns |
+| `etalk12 + etalk21 + etalkel + etalcl` block | see model file | Supp 4 same lines, PK-kernel columns |
+| `kdeg` | 0.015738084 /h | Supp 4 header comment and `kdegrade` line |
+| `etakdeg` (additive, SD 0.002668125 /h) | 7.118891e-06 | Supp 4 `kdegrade = 0.015738084 + fnRandomZ#*0.002668125` |
+| Delivery `Dose * exp(-kdeg * t) / TINF` | -- | Supp 4 `InfusionRate*exp(-kdegrade*MonitorQ)` |
+| `propSd` | fixed(0) | not reported |
+
+The rows of the Cholesky factor reproduce the published correlations: the
+log k12, log k21 and log kel rows of the implied correlation matrix match the
+corresponding rows of Supplementary Table 1 to two decimals (for example
+log kel with creatinine clearance 0.71, with ECMO flow -0.69, with albumin
+0.44).
+
+```{r chol-identity}
+mod <- rxode2::rxode(readModelDb("Jaruratanasirikul_2020_imipenem"))
+th <- mod$theta
+om <- mod$omega
+sd_p <- c(k12 = 1.041535089, k21 = 0.885237734, kel = 0.617185805, cl = 0.561060107)
+sd_c <- c(alb = 0.466785699, crcl = 52.28493411, apache_ii = 7.890923055,
+          fluid_net_48h = 2.995267378, qecmo = 0.939799033)
+# Variance of each log parameter = covariate part (standardized covariates
+# have unit variance and are independent kernels) + random-effect part.
+# Each Cholesky row has unit norm, so the total must equal sd_P^2.
+ident <- data.frame(param = names(sd_p)) |>
+  rowwise() |>
+  mutate(
+    var_cov = sum((th[paste0("e_", names(sd_c), "_", param)] * sd_c)^2),
+    var_eta = om[paste0("etal", param), paste0("etal", param)],
+    total = var_cov + var_eta,
+    sd_P_sq = sd_p[[param]]^2
+  ) |>
+  ungroup()
+knitr::kable(ident, digits = 6)
+stopifnot(all(abs(ident$total - ident$sd_P_sq) < 1e-6))
+```
+
+# Typical patient and container degradation
+
+With every covariate at the cohort mean and weight 63.2 kg, the typical
+parameters are k12 2.64 /h, k21 1.87 /h, kel 0.80 /h, CL 9.90 L/h and
+Vc 12.4 L, against Table 2 geometric means 2.64, 1.86, 0.8, 9.82 L/h and
+12.3 L.
+
+```{r typical}
+typ_cov <- data.frame(ALB = 22.7, CRCL = 76.303, APACHE_II = 31.6,
+                      FLUID_NET_48H = 5.294, Q_ECMO = 2.99, WT = 63.2)
+mod_typ <- rxode2::zeroRe(mod)
+ev_typ <- rbind(
+  data.frame(time = c(0, 6, 12, 18), amt = 500, evid = 1L, cmt = "infusion_container"),
+  data.frame(time = seq(0.05, 24, by = 0.05), amt = 0, evid = 0L, cmt = "central")
+) |>
+  cbind(typ_cov, TINF = 1) |>
+  mutate(id = 1L) |>
+  arrange(time, desc(evid))
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame",
+                           addlKeepsCov = FALSE)
+knitr::kable(
+  sim_typ[1, c("k12", "k21", "kel", "cl", "vc", "vp")] |>
+    dplyr::rename("k12 (1/h)" = k12, "k21 (1/h)" = k21, "kel (1/h)" = kel,
+                  "CL (L/h)" = cl, "Vc (L)" = vc, "Vp (L)" = vp),
+  digits = 3
+)
+stopifnot(abs(sim_typ$cl[1] / 9.82 - 1) < 0.02, abs(sim_typ$vc[1] / 12.3 - 1) < 0.02)
+```
+
+The container holds `Dose * exp(-kdeg * t) * (1 - t / TINF)` during an
+infusion. The check below compares the solved container amount with that
+closed form over a 4-h infusion; both sides use the same parameters, so the
+difference is numerical error only.
+
+```{r container}
+ev_c <- rbind(
+  data.frame(time = 0, amt = 1000, evid = 1L, cmt = "infusion_container"),
+  data.frame(time = seq(0.25, 3.75, by = 0.25), amt = 0, evid = 0L, cmt = "central")
+) |>
+  cbind(typ_cov, TINF = 4) |>
+  mutate(id = 1L)
+sim_c <- rxode2::rxSolve(mod_typ, ev_c, returnType = "data.frame", addlKeepsCov = FALSE)
+closed <- 1000 * exp(-0.015738084 * sim_c$time) * (1 - sim_c$time / 4)
+stopifnot(max(abs(sim_c$infusion_container - closed)) < 1e-3)
+# Fraction of a 1 g dose that reaches the patient intact
+c(`1-h infusion` = (1 - exp(-0.015738084 * 1)) / (0.015738084 * 1),
+  `4-h infusion` = (1 - exp(-0.015738084 * 4)) / (0.015738084 * 4),
+  `24-h infusion` = (1 - exp(-0.015738084 * 24)) / (0.015738084 * 24))
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time since first dose (h)", y = "Imipenem plasma concentration (mg/L)",
+       title = "Typical patient, 0.5 g as a 1-h infusion every 6 h",
+       caption = "Covariates at the cohort means; weight 63.2 kg.")
+```
+
+# Virtual cohort
+
+The simulations follow Supplementary 4: albumin uniform on 1.7-3.0 g/dL,
+APACHE II uniform on 19-43, 48-h fluid balance uniform on 1.66-11.51 L and
+weight uniform on 54-78 kg, all independent; creatinine clearance uniform
+within the band being simulated (15-29.9, 30-59.9 or 60-120 mL/min) and ECMO
+flow uniform within its band (1-2.99 or 3-5.5 L/min). The paper simulated
+20,000 patients per condition; 200 per condition are used here.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_per_arm <- 200
+regimens <- tibble::tribble(
+  ~regimen,    ~dose, ~tau, ~tinf,
+  "0.5 g q6h",   500,    6,     1,
+  "0.5 g q6h",   500,    6,     4,
+  "1 g q8h",    1000,    8,     1,
+  "1 g q8h",    1000,    8,     4,
+  "1 g q6h",    1000,    6,     1,
+  "1 g q6h",    1000,    6,     4,
+  "2 g q24h",   2000,   24,    24,
+  "3 g q24h",   3000,   24,    24,
+  "4 g q24h",   4000,   24,    24
+)
+arms <- tidyr::expand_grid(regimens, flow = c("3-5.5", "1-2.99"),
+                           crcl_band = c("15-29.9", "30-59.9", "60-120"))
+arms$arm <- seq_len(nrow(arms))
+n_sub <- nrow(arms) * n_per_arm
+crcl_lo <- c("15-29.9" = 15, "30-59.9" = 30, "60-120" = 60)
+crcl_width <- c("15-29.9" = 14.9, "30-59.9" = 29.9, "60-120" = 60)
+subj <- arms[rep(seq_len(nrow(arms)), each = n_per_arm), ] |>
+  mutate(
+    id = seq_len(n_sub),
+    CRCL = crcl_lo[crcl_band] + crcl_width[crcl_band] * runif(n_sub),
+    Q_ECMO = ifelse(flow == "3-5.5", 3 + 2.5 * runif(n_sub), 1 + 1.99 * runif(n_sub)),
+    ALB = 10 * (1.7 + 1.3 * runif(n_sub)),
+    APACHE_II = 19 + 24 * runif(n_sub),
+    FLUID_NET_48H = 1.66 + 9.85 * runif(n_sub),
+    WT = 54 + 24 * runif(n_sub),
+    TINF = tinf
+  )
+covs <- c("CRCL", "Q_ECMO", "ALB", "APACHE_II", "FLUID_NET_48H", "WT", "TINF")
+summary(subj[, covs])
+```
+
+# Probability of target attainment (Tables 3 and 4, Figure 1)
+
+Supplementary 4 starts every simulated patient drug-free, solves 48 h from
+the first dose, and counts the fraction of grid points (every 0.05 h, or
+0.02 h when k12 > 5 /h) at which the plasma concentration is at or above the
+MIC. The same window is used here on a 0.1-h grid.
+
+```{r pta-sim}
+grid <- seq(0.1, 48, by = 0.1)
+dose_rows <- subj |>
+  select(id, dose, tau) |>
+  rowwise() |>
+  reframe(id = id, time = seq(0, 48 - 1e-9, by = tau), amt = dose) |>
+  mutate(evid = 1L, cmt = "infusion_container")
+obs_rows <- tidyr::expand_grid(id = subj$id, time = grid) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+ev <- bind_rows(dose_rows, obs_rows) |>
+  left_join(subj[, c("id", covs)], by = "id") |>
+  arrange(id, time, desc(evid))
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+
+mics <- c(0.5, 1, 2, 4, 8, 16)
+ft <- sim |>
+  select(id, Cc) |>
+  group_by(id) |>
+  reframe(mic = mics, ft = vapply(mics, function(m) 100 * mean(Cc >= m), numeric(1)))
+pta_sim <- ft |>
+  left_join(subj[, c("id", "regimen", "tinf", "flow", "crcl_band")], by = "id") |>
+  group_by(regimen, tinf, flow, crcl_band, mic) |>
+  summarise(`40` = 100 * mean(ft >= 40), `80` = 100 * mean(ft >= 80), .groups = "drop") |>
+  pivot_longer(c(`40`, `80`), names_to = "target", values_to = "simulated") |>
+  mutate(target = as.integer(target))
+```
+
+Published PTA (%), transcribed from Tables 3 (ECMO flow 3-5.5 L/min) and 4
+(1-2.99 L/min); columns are target %T>MIC and creatinine clearance band.
+
+```{r pta-published}
+pub_csv <- "
+flow,regimen,tinf,mic,p40_15,p80_15,p40_30,p80_30,p40_60,p80_60
+3-5.5,0.5 g q6h,1,1,100,99.99,100,99.99,100,99.68
+3-5.5,0.5 g q6h,1,2,99.91,99.31,99.88,98.57,99.76,94.09
+3-5.5,0.5 g q6h,1,4,96.83,87.45,95.76,82.22,92.94,63.82
+3-5.5,0.5 g q6h,1,8,71.05,43.93,66.29,36.81,56.19,19.75
+3-5.5,0.5 g q6h,4,1,100,99.99,100,99.99,100,99.97
+3-5.5,0.5 g q6h,4,2,99.93,99.44,99.82,99.32,99.7,98.56
+3-5.5,0.5 g q6h,4,4,96.59,89.41,95.52,87.61,93.09,80.53
+3-5.5,0.5 g q6h,4,8,70.54,48.99,66.32,44.92,57.96,33.51
+3-5.5,1 g q8h,1,1,100,100,100,100,100,99.79
+3-5.5,1 g q8h,1,2,100,99.89,100,99.64,99.99,96.12
+3-5.5,1 g q8h,1,4,99.59,96.06,99.32,92.41,98.51,74.84
+3-5.5,1 g q8h,1,8,90.65,67.94,87.79,57.1,80.15,31.39
+3-5.5,1 g q8h,4,1,100,99.99,100,100,100,99.99
+3-5.5,1 g q8h,4,2,100,99.9,99.98,99.85,99.96,99.13
+3-5.5,1 g q8h,4,4,99.47,97.19,99.3,95.72,98.73,88.28
+3-5.5,1 g q8h,4,8,90.3,72.91,88.34,67.42,83.91,48.74
+3-5.5,1 g q8h,4,16,50.31,25.13,46.52,19.92,39.17,10.46
+3-5.5,1 g q6h,1,1,100,100,100,100,100,99.99
+3-5.5,1 g q6h,1,2,100,99.99,100,99.98,100,99.7
+3-5.5,1 g q6h,1,4,99.92,99.36,99.88,98.64,99.75,94.17
+3-5.5,1 g q6h,1,8,96.91,87.24,95.85,82.5,92.89,63.75
+3-5.5,1 g q6h,1,16,70.85,44.28,66.53,36.23,56.21,19.61
+3-5.5,1 g q6h,4,1,100,100,100,100,100,100
+3-5.5,1 g q6h,4,2,100,99.97,100,99.98,100,99.99
+3-5.5,1 g q6h,4,4,99.91,99.46,99.84,99.28,99.71,98.45
+3-5.5,1 g q6h,4,8,96.86,89.73,95.43,87.8,93.16,80.18
+3-5.5,1 g q6h,4,16,70.42,48.54,66.38,45.24,57.87,33.19
+3-5.5,2 g q24h,24,1,99.99,99.97,100,99.98,99.99,99.97
+3-5.5,2 g q24h,24,2,99.69,98.97,99.53,98.88,99.08,98.52
+3-5.5,2 g q24h,24,4,93,86.15,90.88,85.61,85.78,81
+3-5.5,2 g q24h,24,8,57.9,43.74,51.92,41.84,41.95,34.58
+3-5.5,3 g q24h,24,1,100,100,100,100,99.99,99.99
+3-5.5,3 g q24h,24,2,99.98,99.85,99.96,99.85,99.89,99.81
+3-5.5,3 g q24h,24,4,98.77,96.34,98.14,96.41,96.62,94.87
+3-5.5,3 g q24h,24,8,82.67,71.39,79.85,71.52,70.75,63.57
+3-5.5,4 g q24h,24,1,100,100,100,100,100,100
+3-5.5,4 g q24h,24,2,100,99.95,100,99.99,99.99,99.98
+3-5.5,4 g q24h,24,4,99.68,98.98,99.65,99.07,98.97,98.41
+3-5.5,4 g q24h,24,8,93.03,86.05,91.14,85.85,85.78,81.04
+1-2.99,0.5 g q6h,1,1,100,99.83,99.99,99.29,99.98,91.33
+1-2.99,0.5 g q6h,1,2,99.81,95.44,99.69,90.12,98.55,63.18
+1-2.99,0.5 g q6h,1,4,94.11,67.42,91.82,53.53,82.31,23.12
+1-2.99,0.5 g q6h,1,8,59.8,21.5,53.02,13.13,37.56,3.23
+1-2.99,0.5 g q6h,4,1,100,99.98,100,99.97,99.98,99.72
+1-2.99,0.5 g q6h,4,2,99.78,98.9,99.75,98.2,99.45,93.32
+1-2.99,0.5 g q6h,4,4,94.87,83.84,93.38,77.67,90.23,59.72
+1-2.99,0.5 g q6h,4,8,63.28,37.73,58.95,30.15,50.87,15.84
+1-2.99,1 g q8h,1,0.5,100,100,100,99.99,100,97.18
+1-2.99,1 g q8h,1,1,100,99.92,100,99.36,99.99,87.87
+1-2.99,1 g q8h,1,2,99.98,97.51,99.98,92.57,99.4,61.36
+1-2.99,1 g q8h,1,4,98.82,78.48,97.9,63.01,91.94,25.5
+1-2.99,1 g q8h,1,8,82.85,34.55,77.35,20.72,58.48,4.86
+1-2.99,1 g q8h,4,1,100,100,100,99.97,100,99.11
+1-2.99,1 g q8h,4,2,99.99,99.55,99.96,98.62,99.98,90.82
+1-2.99,1 g q8h,4,4,99.33,90.84,98.98,83.96,98.47,58.9
+1-2.99,1 g q8h,4,8,87.47,53.15,85.09,41.26,81.79,18.42
+1-2.99,1 g q6h,1,1,100,100,100,99.98,100,98.91
+1-2.99,1 g q6h,1,2,100,99.87,100,99.33,99.99,90.75
+1-2.99,1 g q6h,1,4,99.85,95.37,99.74,89.93,98.55,63.31
+1-2.99,1 g q6h,1,8,94.11,67.65,91.7,53.64,82.75,23.2
+1-2.99,1 g q6h,4,1,100,100,100,99.99,100,100
+1-2.99,1 g q6h,4,2,100,99.99,99.99,99.99,99.99,99.71
+1-2.99,1 g q6h,4,4,99.8,98.94,99.77,98.14,99.47,93.04
+1-2.99,1 g q6h,4,8,94.8,83.47,93.38,77.19,89.93,60.05
+1-2.99,2 g q24h,24,1,100,99.99,99.98,99.96,99.96,99.9
+1-2.99,2 g q24h,24,2,99.45,99,99.08,98.48,98.13,96.68
+1-2.99,2 g q24h,24,4,88.69,84.79,86.14,81.17,78.43,71.02
+1-2.99,3 g q24h,24,1,100,100,100,100,100,100
+1-2.99,3 g q24h,24,2,99.93,99.91,99.93,99.87,99.72,99.48
+1-2.99,3 g q24h,24,4,97.76,96.4,96.63,94.96,93.72,90.38
+1-2.99,3 g q24h,24,8,75.58,69.17,70.82,63.77,60.13,51.24
+1-2.99,4 g q24h,24,1,100,100,100,100,100,100
+1-2.99,4 g q24h,24,2,99.99,99.98,99.98,99.98,99.93,99.87
+1-2.99,4 g q24h,24,4,99.4,98.96,99.13,98.47,98.08,96.77
+1-2.99,4 g q24h,24,8,89.09,84.86,85.65,80.51,78.33,71.1"
+pta_pub <- read.csv(text = pub_csv) |>
+  pivot_longer(starts_with("p"), names_to = c("target", "crcl"),
+               names_pattern = "p(\\d+)_(\\d+)", values_to = "published") |>
+  mutate(target = as.integer(target),
+         crcl_band = c("15" = "15-29.9", "30" = "30-59.9", "60" = "60-120")[crcl]) |>
+  select(-crcl)
+cmp <- inner_join(pta_pub, pta_sim,
+                  by = c("flow", "regimen", "tinf", "mic", "crcl_band", "target")) |>
+  mutate(diff = simulated - published)
+nrow(cmp)
+```
+
+The comparison is restricted to the informative cells, those with a
+published PTA between 10% and 90%; cells near 0% or 100% agree trivially.
+With 200 patients per condition the Monte Carlo SE of a simulated PTA near
+50% is about 3.5 percentage points, so the check asserts on the centre and on
+the 90th percentile of the differences, not on the largest one.
+
+```{r pta-compare}
+inf <- filter(cmp, published >= 10, published <= 90)
+data.frame(
+  cells = c(nrow(cmp), nrow(inf)),
+  set = c("all published cells", "informative cells (10-90%)"),
+  median_diff = c(median(cmp$diff), median(inf$diff)),
+  p90_abs_diff = c(quantile(abs(cmp$diff), 0.9), quantile(abs(inf$diff), 0.9))
+) |>
+  dplyr::rename("Cells" = cells, "Set" = set, "Median difference (points)" = median_diff,
+                "90th percentile of |difference| (points)" = p90_abs_diff) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  abs(median(inf$diff)) < 5,
+  quantile(abs(inf$diff), 0.9) < 15
+)
+```
+
+```{r pta-table}
+cmp |>
+  filter(crcl_band == "60-120") |>
+  arrange(flow, regimen, tinf, target, mic) |>
+  transmute(flow, regimen, tinf, target, mic, published, simulated = round(simulated, 1)) |>
+  dplyr::rename("ECMO flow (L/min)" = flow, "Regimen" = regimen, "Infusion (h)" = tinf,
+                "Target %T>MIC" = target, "MIC (mg/L)" = mic,
+                "Published PTA (%)" = published, "Simulated PTA (%)" = simulated) |>
+  knitr::kable()
+```
+
+```{r figure1, fig.width = 8, fig.height = 6}
+fig_dat <- cmp |>
+  filter(crcl_band == "60-120", regimen %in% c("0.5 g q6h", "1 g q8h", "1 g q6h")) |>
+  mutate(Regimen = paste0(regimen, ", ", tinf, "-h infusion"),
+         panel = paste0(target, "% T>MIC, ECMO flow ", flow, " L/min")) |>
+  pivot_longer(c(published, simulated), names_to = "source", values_to = "pta")
+ggplot(fig_dat, aes(mic, pta, colour = Regimen, linetype = source, shape = source)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  scale_x_continuous(trans = "log2", breaks = c(0.5, 1, 2, 4, 8, 16)) +
+  facet_wrap(~panel) +
+  labs(x = "MIC (mg/L)", y = "PTA (%)",
+       title = "Replicates Figure 1 of Jaruratanasirikul 2020 (CLCR 60-120 mL/min)",
+       caption = "Published values from Tables 3-4; dashed line 90% PTA.")
+```
+
+# NCA of the pharmacokinetic study regimen (PKNCA)
+
+The paper reports no NCA; its Table 2 gives individual clearances (median
+9.78 L/h, 95% CI 4.89-28.21). PKNCA is run on the fourth 6-h interval of
+0.5 g as a 1-h infusion, the interval the study sampled, in 200 virtual
+patients whose creatinine clearance is uniform on the study range
+17.5-150.5 mL/min and whose other covariates follow the ranges above with
+ECMO flow uniform on 1.5-4.7 L/min (Table 1). Clearance is the intact dose
+delivered (0.5 g times the 1-h delivery fraction) divided by AUC over the
+interval; after three doses the fourth interval is close to steady state.
+
+```{r nca}
+set.seed(4)
+n_nca <- 200
+nca_subj <- data.frame(
+  id = seq_len(n_nca),
+  treatment = "0.5 g q6h, 1-h infusion",
+  CRCL = 17.5 + 133 * runif(n_nca),
+  Q_ECMO = 1.5 + 3.2 * runif(n_nca),
+  ALB = 10 * (1.7 + 1.3 * runif(n_nca)),
+  APACHE_II = 19 + 24 * runif(n_nca),
+  FLUID_NET_48H = 1.66 + 9.85 * runif(n_nca),
+  WT = 54 + 24 * runif(n_nca),
+  TINF = 1
+)
+nca_ev <- bind_rows(
+  tidyr::expand_grid(id = nca_subj$id, time = c(0, 6, 12, 18)) |>
+    mutate(amt = 500, evid = 1L, cmt = "infusion_container"),
+  tidyr::expand_grid(id = nca_subj$id,
+                     time = 18 + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  left_join(nca_subj, by = "id") |>
+  arrange(id, time, desc(evid))
+nca_sim <- rxode2::rxSolve(mod, select(nca_ev, -treatment),
+                           returnType = "data.frame", addlKeepsCov = FALSE)
+conc <- nca_sim |>
+  mutate(id = as.integer(as.character(id))) |>
+  left_join(nca_subj[, c("id", "treatment")], by = "id") |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_df <- nca_subj |>
+  transmute(id, treatment, time = 18, amt = 500)
+conc_obj <- PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 18, end = 24, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, auclast = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+frac_1h <- (1 - exp(-0.015738084)) / 0.015738084
+nca_wide <- mutate(nca_wide, cl_ss = 500 * frac_1h / auclast)
+nca_wide |>
+  summarise(
+    across(c(cmax, cmin, auclast, cl_ss),
+           list(median = median, p2.5 = ~ quantile(.x, 0.025), p97.5 = ~ quantile(.x, 0.975)))
+  ) |>
+  pivot_longer(everything(), names_to = c("parameter", "stat"), names_sep = "_(?=[^_]+$)") |>
+  pivot_wider(names_from = stat, values_from = value) |>
+  mutate(parameter = c(cmax = "Cmax (mg/L)", cmin = "Cmin (mg/L)",
+                       auclast = "AUC18-24 (mg*h/L)", cl_ss = "CL = dose / AUCtau (L/h)")[parameter]) |>
+  dplyr::rename("NCA parameter" = parameter, "Median" = median,
+                "2.5th percentile" = p2.5, "97.5th percentile" = p97.5) |>
+  knitr::kable(digits = 2)
+stopifnot(abs(median(nca_wide$cl_ss) / 9.78 - 1) < 0.25)
+```
+
+The simulated median clearance is compared with the Table 2 median of the
+ten individual fits (9.78 L/h). The virtual cohort is not the study cohort
+(uniform covariates, uniform weight), so only the centre is checked.
+
+# Assumptions and deviations
+
+* **The population model is the Monte Carlo program.** The paper fitted
+  each patient separately and reports no population estimates; the
+  geometric means, SDs, covariate links and correlations used for Tables
+  3-4 exist only in Supplementary 4. The packaged model reproduces that
+  program, including its use of the standardized covariate values as the
+  Cholesky kernels for the covariate columns.
+* **Clearance per kg.** The program simulates clearance per kg and
+  multiplies by a weight drawn uniformly on 54-78 kg; weight has no other
+  effect and is not in the correlation structure. The correlations of log
+  CL/kg are not tabulated (Supplementary Table 1 lists total CL, and its
+  lnCL row partly repeats the lnV row), so they could not be checked.
+* **Albumin units.** The program uses g/dL; the model reads the canonical
+  `ALB` column in g/L and divides by 10.
+* **Fluid balance** is registered as the new canonical covariate
+  `FLUID_NET_48H` (L), the 48-h net balance of the Table 1 footnote.
+* **Degradation.** The program applies first-order degradation of imipenem
+  in the infusion solution (0.015738084 /h, between-patient SD
+  0.002668125 /h, additive) during every infusion, including the 24-h
+  continuous ones. The individual fits of Table 2 (Supplementary 3) did not
+  include degradation; over a 1-h infusion it removes 0.8% of the dose.
+  `etakdeg` is normal on the natural scale, as coded; a negative kdeg
+  would need a draw 5.9 SD below the mean.
+* **Residual error** is not reported. The fits minimised the sum of squared
+  log residuals (an exponential error structure), and the per-patient sums
+  in Table 2 total 1.74 over about 110 samples, a pooled SD on the log scale
+  near 0.16 if 4 parameters per patient are counted; that is a derived
+  figure, not a reported one, so `propSd` is `fixed(0)`.
+* **Infusion timing.** `TINF` must be set to the infusion length of the
+  current dose on every record, and must not exceed the dosing interval.
+* **Simulation size and grid.** 200 patients per condition instead of
+  20,000, and a 0.1-h grid instead of 0.05/0.02 h, so the simulated PTAs
+  carry Monte Carlo error of up to about 3.5 percentage points.
+* **No errata** were found (Europe PMC, checked 2026-12-26).

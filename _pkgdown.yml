@@ -7520,6 +7520,8 @@ navbar:
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Ikawa 2008)"
         href: articles/Zhang_2025_imipenem_model_review.html
+      - text: "Imipenem (Jaruratanasirikul 2020)"
+        href: articles/Jaruratanasirikul_2020_imipenem.html
       - text: "Imipenem (Jaruratanasirikul 2021)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Lamoth 2009)"
@@ -19272,6 +19274,7 @@ articles:
   - articles/Jariyapamornkoon_2023_fosfomycin_dog
   - articles/Jarrett_2019_paclitaxel_trastuzumab_qsp
   - articles/Jarugula_2025_apixaban
+  - articles/Jaruratanasirikul_2020_imipenem
   - articles/Jauslin_2007_glucose_insulin
   - articles/Jauslin_2011_glucose_insulin
   - articles/Javidi_2026_psoriaticDisease_mbma

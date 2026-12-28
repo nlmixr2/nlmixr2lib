@@ -1,0 +1,28 @@
+names:
+- FLUID_NET_48H
+type: continuous
+scope: specific
+units: L
+description: 'Net fluid balance charted over a 48-hour window: total recorded fluid
+  intake (all routes) minus total recorded fluid output (urine, drains, ultrafiltrate,
+  other measured losses), as an absolute volume. Signed: positive values are net fluid
+  accumulation, negative values net loss. Not weight-normalized, not a rate, and not
+  cumulative over the whole admission. A haemodynamic / fluid-overload descriptor
+  for critically ill patients, in whom resuscitation fluid that leaks into the interstitium
+  expands the distribution volume of hydrophilic drugs.'
+example_models: Jaruratanasirikul_2020_imipenem.R
+notes: 'Reference: used algebraically. Jaruratanasirikul 2020 centres it on the cohort
+  mean 5.294 L (SD 2.995 L) and enters it linearly on the log scale of k12, k21, kel
+  and clearance per kg, through the Cholesky factor of its Monte Carlo program. Specific
+  scope until a second paper ratifies the name. A member of the `FLUID_<direction>_<window>`
+  family that `FLUID_IN_24H`''s Notes set out: the window is part of the name because
+  a 24-hour and a 48-hour balance are not interconvertible, so a paper charting a
+  daily net balance should register `FLUID_NET_24H` rather than halving this column.
+  **Distinct from `FLUID_IN_24H`** (gross intake only, no output debit), **from `CUM_FLUID_BAL_PCT`**
+  (net balance summed over the whole admission and expressed as a percentage of admission
+  body weight), **from `PFA`** (gross intra-operative administered volume) and **from
+  `PFA_NET_RATE`** (net intra-operative balance per hour). Record in per-model notes
+  which 48 hours the window covers (Jaruratanasirikul 2020: the 48 h during imipenem
+  administration that include the PK study).'
+gloss: canonical for net fluid balance (intake minus output) over a 48-hour window
+section: Renal / hepatic function
