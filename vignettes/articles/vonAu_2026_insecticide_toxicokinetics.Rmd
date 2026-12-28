@@ -1,0 +1,406 @@
+---
+title: "nAChR insecticide toxicokinetics in two amphipod species (von Au 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{nAChR insecticide toxicokinetics in two amphipod species (von Au 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+von Au, Madea, Raths and Hollender (2026) studied the toxicokinetics of five
+insecticides that target the nicotinic acetylcholine receptor (nAChR) in two
+amphipod species, *Gammarus pulex* and *Hyalella azteca*, exposed through the
+water. The central finding is that irreversible receptor binding, rather than
+dissociation, drives an elimination-resistant internal fraction. The three
+neonicotinoids (thiacloprid, imidacloprid, acetamiprid) resisted elimination
+and were described by a two-compartment toxicokinetic-receptor model; the
+butenolide flupyradifurone and the biocide spinosad were eliminated and were
+described by a one-compartment model. Each compound-species pair was fitted
+independently in the BYOM platform, so the paper is packaged here as nine
+model files that share one of two structures.
+
+* Article: <https://doi.org/10.1021/acs.est.6c08872>
+* Citation: `r rxode2::rxode2(readModelDb("vonAu_2026_imidacloprid_gpulex"))$reference`
+
+## Two-compartment toxicokinetic-receptor model (neonicotinoids)
+
+The organism is split into a structure compartment `central` (concentration
+`CS`, umol/kg structure) and an irreversible membrane-protein receptor
+compartment `complex` (concentration `CMP`, umol/kg membrane protein). With
+`Cw` the water concentration (von Au 2026 eqs 1-3, `koff = 0`):
+
+```
+d/dt(complex) = k1 * CS * (Bmax - CMP) - kgrow * CMP
+d/dt(central) = kassim * Cw - kel * CS - (d/dt(complex)) * FMS - kgrow * CS
+Cc (= Ctot)   = CS + CMP * FMS
+```
+
+`kassim` (the paper's `ku`) is the waterborne uptake rate constant, `kel`
+(`ke`) the elimination rate constant, `Bmax` the maximum receptor binding
+capacity, `k1` (`kon`) the association rate constant fixed at the Raths 2023
+default of 200, and `FMS` the membrane-protein volume fraction. The receptor
+binds irreversibly (`koff = 0`), so any free ligand eventually saturates the
+receptor and the bound fraction `CMP * FMS` persists. First-order growth
+dilution `kgrow` (g = 0.059/day) acts in the lab-cultured *H. azteca* models;
+the field-collected *G. pulex* models have no growth.
+
+## One-compartment toxicokinetic model (flupyradifurone, spinosad)
+
+The fully-eliminated compounds need only the structure compartment:
+
+```
+d/dt(central) = kassim * Cw - kel * CS
+Cc            = CS
+```
+
+There is no dose in either structure. Exposure enters through the fixed
+scenario inputs `cw_uptake` (the measured water concentration during the
+uptake phase) and `tdepur` (the time of transfer to clean medium); a user can
+override them to simulate another exposure. Both states start at zero because
+unexposed controls were free of the insecticides.
+
+# Population
+
+The experiments used *G. pulex* collected near Zurich, Switzerland (held at
+15 C) and *H. azteca* from a laboratory culture (held at 21 C). Replicates of
+four (*G. pulex*) or ten (*H. azteca*) individuals were sampled across a 2-3
+day uptake phase and an elimination phase of up to 18 days, with internal
+concentrations measured by online SPE-LC-HRMS/MS. Each model was calibrated on
+a long-duration experiment and fitted deterministically (parameter-space
+explorer; no between-animal variability and no residual-error model were
+reported). The models below carry the calibration-experiment exposure as their
+default scenario.
+
+# Source trace
+
+Best-fit parameters are von Au 2026 Table 1 (experimental temperature:
+*G. pulex* 15 C, *H. azteca* 21 C). `kon` is fixed to 200 for every compound
+(estimated at the upper boundary 200, 95% CI 37.6-200, for thiacloprid in
+*G. pulex*). `FMS` is 0.008 (*G. pulex*) / 0.009 (*H. azteca*); the growth
+rate 0.059/day is from SI-A-S5.2. Published kinetic bioconcentration factors
+`BCFkin = ku / ke` are von Au 2026 Table SI-A18.
+
+| Compound (species) | ku [L/kg/d] | ke [1/d] | Bmax [umol/kg] | BCFkin |
+|---|---|---|---|---|
+| Thiacloprid (G. pulex) | 10.6 | 5.2 | 25.0 | 2.0 |
+| Thiacloprid (H. azteca) | 9.7 | 1.7 | 63.4 | 5.6 |
+| Imidacloprid (G. pulex) | 3.0 | 1.7 | 29.8 | 1.7 |
+| Imidacloprid (H. azteca) | 4.0 | 0.6 | 33.1 | 6.8 |
+| Acetamiprid (G. pulex) | 4.3 | 5.0 | 18.2 | 0.9 |
+| Acetamiprid (H. azteca) | 4.9 | 0.2 | 14.2 | 21.8 |
+| Flupyradifurone (G. pulex) | 1.7 | 0.6 | - | 2.8 |
+| Flupyradifurone (H. azteca) | 0.8 | 0.4 | - | 2.1 |
+| Spinosad (G. pulex) | 31.8 | 0.3 | - | 100 |
+
+Molecular masses used to convert ug/L to umol/L: thiacloprid 253, imidacloprid
+256, acetamiprid 223, flupyradifurone 289, spinosad (A/D) 732/746 g/mol
+(Figure 1).
+
+# Simulation
+
+There is no virtual cohort: the published fits are deterministic typical-value
+curves. Each model is solved once over its calibration exposure. The
+observation grid includes the transfer time `tdepur` exactly so the solver
+restarts at the step change in the water concentration.
+
+```{r models}
+twocmt <- c(
+  "vonAu_2026_thiacloprid_gpulex", "vonAu_2026_thiacloprid_hazteca",
+  "vonAu_2026_imidacloprid_gpulex", "vonAu_2026_imidacloprid_hazteca",
+  "vonAu_2026_acetamiprid_gpulex", "vonAu_2026_acetamiprid_hazteca"
+)
+onecmt <- c(
+  "vonAu_2026_flupyradifurone_gpulex", "vonAu_2026_flupyradifurone_hazteca",
+  "vonAu_2026_spinosad_gpulex"
+)
+all_models <- c(twocmt, onecmt)
+
+meta <- tibble::tibble(
+  model = all_models,
+  compound = c(
+    "Thiacloprid", "Thiacloprid", "Imidacloprid", "Imidacloprid",
+    "Acetamiprid", "Acetamiprid", "Flupyradifurone", "Flupyradifurone",
+    "Spinosad"
+  ),
+  species = c(
+    "G. pulex", "H. azteca", "G. pulex", "H. azteca", "G. pulex",
+    "H. azteca", "G. pulex", "H. azteca", "G. pulex"
+  ),
+  tend = c(14, 18, 14, 18, 14, 18, 14, 18, 18)
+)
+```
+
+```{r solve}
+solve_one <- function(nm, tend) {
+  mod <- rxode2::rxode2(readModelDb(nm))
+  # Include the transfer time t = 3 exactly so the uptake/elimination step is
+  # resolved.
+  times <- sort(unique(c(seq(0, tend, by = 0.05), 3)))
+  ev <- rxode2::et(time = times, cmt = "central")
+  sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  tibble::tibble(model = nm, time = sim$time, Cc = sim$Cc)
+}
+
+sims <- meta |>
+  dplyr::rowwise() |>
+  dplyr::reframe(solve_one(model, tend)) |>
+  dplyr::left_join(meta, by = "model")
+```
+
+# Replicate the published figures
+
+Measured total-tissue concentrations from the long-duration calibration
+experiment in *G. pulex* (experiment G_1, SI-B1; replicate means) are overlaid
+on the model fits to reproduce the imidacloprid and acetamiprid panels of
+Figure 3 and the flupyradifurone panel of Figure 4.
+
+```{r obs-data}
+obs_g1 <- tibble::tribble(
+  ~compound, ~time, ~r1, ~r2,
+  "Imidacloprid", 0.25, 0.0624, 0.0274,
+  "Imidacloprid", 0.50, 0.0468, 0.0442,
+  "Imidacloprid", 1.00, 0.1348, 0.1146,
+  "Imidacloprid", 2.00, 0.2243, 0.2089,
+  "Imidacloprid", 3.00, 0.2996, 0.2976,
+  "Imidacloprid", 3.50, 0.3092, 0.2827,
+  "Imidacloprid", 5.00, 0.2667, 0.2267,
+  "Imidacloprid", 7.00, 0.2458, 0.2226,
+  "Imidacloprid", 10.0, 0.2596, 0.2344,
+  "Imidacloprid", 14.0, 0.1454, 0.1495,
+  "Acetamiprid", 0.25, 0.0208, 0.0143,
+  "Acetamiprid", 0.50, 0.0374, 0.0315,
+  "Acetamiprid", 1.00, 0.0780, 0.1187,
+  "Acetamiprid", 2.00, 0.1415, 0.1378,
+  "Acetamiprid", 3.00, 0.1863, 0.2050,
+  "Acetamiprid", 3.50, 0.1664, 0.1941,
+  "Acetamiprid", 5.00, 0.1335, 0.1388,
+  "Acetamiprid", 7.00, 0.1389, 0.1467,
+  "Acetamiprid", 10.0, 0.1039, 0.1116,
+  "Acetamiprid", 14.0, 0.0885, 0.0881,
+  "Flupyradifurone", 0.50, 0.0123, 0.0159,
+  "Flupyradifurone", 1.00, 0.0399, 0.0671,
+  "Flupyradifurone", 2.00, 0.0654, 0.0807,
+  "Flupyradifurone", 3.00, 0.0926, 0.1334,
+  "Flupyradifurone", 3.50, 0.0718, 0.0727,
+  "Flupyradifurone", 5.00, 0.0275, 0.0370,
+  "Flupyradifurone", 7.00, NA, 0.0160
+) |>
+  dplyr::mutate(conc = rowMeans(cbind(r1, r2), na.rm = TRUE), species = "G. pulex")
+```
+
+## Neonicotinoids (Figure 3): elimination-resistant internal fraction
+
+```{r fig3-gpulex, fig.width = 7, fig.height = 3.2}
+neonic <- c("Thiacloprid", "Imidacloprid", "Acetamiprid")
+sims |>
+  dplyr::filter(species == "G. pulex", compound %in% neonic) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(
+    data = dplyr::filter(obs_g1, compound %in% neonic),
+    aes(time, conc), inherit.aes = FALSE, size = 1.3
+  ) +
+  geom_vline(xintercept = 3, linetype = "dashed", colour = "grey60") +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Total tissue (umol/kg)",
+    caption = paste(
+      "G. pulex. Lines: packaged model fits. Points: measured means",
+      "(experiment G_1). Replicates Figure 3 of von Au 2026 (G. pulex column)."
+    )
+  )
+```
+
+The *G. pulex* neonicotinoid curves plateau rather than returning to zero: once
+the receptor saturates, the irreversibly-bound fraction `Bmax * FMS` persists.
+
+```{r fig3-hazteca, fig.width = 7, fig.height = 3.2}
+sims |>
+  dplyr::filter(species == "H. azteca", compound %in% neonic) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(colour = "darkorange") +
+  geom_vline(xintercept = 3, linetype = "dashed", colour = "grey60") +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Total tissue (umol/kg)",
+    caption = paste(
+      "H. azteca model fits. Growth dilution (g = 0.059/day) slowly erodes",
+      "the bound plateau. Replicates Figure 3 of von Au 2026 (H. azteca column)."
+    )
+  )
+```
+
+## Flupyradifurone and spinosad (Figure 4): full elimination
+
+```{r fig4, fig.width = 7, fig.height = 3.2}
+sims |>
+  dplyr::filter(compound %in% c("Flupyradifurone", "Spinosad")) |>
+  dplyr::mutate(panel = paste(compound, species)) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(colour = "seagreen") +
+  geom_point(
+    data = dplyr::filter(obs_g1, compound == "Flupyradifurone"),
+    aes(time, conc), inherit.aes = FALSE, size = 1.3
+  ) +
+  geom_vline(xintercept = 3, linetype = "dashed", colour = "grey60") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Total tissue (umol/kg)",
+    caption = paste(
+      "Points (flupyradifurone, G. pulex): measured means (experiment G_1).",
+      "Replicates Figure 4 of von Au 2026."
+    )
+  )
+```
+
+# Validation
+
+PKNCA does not apply: there is no dose, and the quantity of interest is a body
+concentration driven by a water concentration. The checks below are the
+deterministic gates appropriate to this mechanistic model.
+
+## Kinetic bioconcentration factor reproduces Table SI-A18
+
+`BCFkin = ku / ke` is a direct function of the two transcribed rate constants
+and is tabulated in the paper, so it checks the parameter transcription of all
+nine models at once.
+
+```{r bcf-check}
+bcf_paper <- c(
+  vonAu_2026_thiacloprid_gpulex = 2.0, vonAu_2026_thiacloprid_hazteca = 5.6,
+  vonAu_2026_imidacloprid_gpulex = 1.7, vonAu_2026_imidacloprid_hazteca = 6.8,
+  vonAu_2026_acetamiprid_gpulex = 0.9, vonAu_2026_acetamiprid_hazteca = 21.8,
+  vonAu_2026_flupyradifurone_gpulex = 2.8, vonAu_2026_flupyradifurone_hazteca = 2.1,
+  vonAu_2026_spinosad_gpulex = 100
+)
+bcf_model <- vapply(names(bcf_paper), function(nm) {
+  ui <- rxode2::rxode2(readModelDb(nm))
+  th <- ui$theta
+  exp(th[["lkassim"]]) / exp(th[["lkel"]])
+}, numeric(1))
+
+bcf_tab <- tibble::tibble(
+  model = sub("vonAu_2026_", "", names(bcf_paper)),
+  BCFkin_model = round(bcf_model, 2),
+  BCFkin_paper = bcf_paper,
+  pct_diff = round(100 * (bcf_model - bcf_paper) / bcf_paper, 1)
+)
+knitr::kable(bcf_tab)
+
+# Each BCFkin reproduces the paper's rounded value within the rounding of ke
+# (ACE H. azteca is the widest: ke = 0.2 to one decimal, published CI
+# 11.6-44.3).
+stopifnot(all(abs(bcf_tab$pct_diff) < 13))
+```
+
+## One-compartment models match the closed-form solution
+
+The flupyradifurone and spinosad models are linear, so an exact solution
+exists: `CS` rises as `(kassim * Cw / kel) * (1 - exp(-kel * t))` during uptake
+and decays from `CS(tdepur)` as `exp(-kel * (t - tdepur))` afterwards. The
+closed form is written straight from the differential equation, so any
+difference from the ODE solve is numerical error and a tight bound applies.
+
+```{r closed-form}
+cs_onecmt <- function(t, kassim, kel, cw, tdepur) {
+  cs_td <- (kassim * cw / kel) * (1 - exp(-kel * tdepur))
+  ifelse(
+    t <= tdepur,
+    (kassim * cw / kel) * (1 - exp(-kel * t)),
+    cs_td * exp(-kel * (t - tdepur))
+  )
+}
+
+cf_check <- vapply(onecmt, function(nm) {
+  ui <- rxode2::rxode2(readModelDb(nm))
+  th <- ui$theta
+  sim <- dplyr::filter(sims, model == nm)
+  ref <- cs_onecmt(
+    sim$time, exp(th[["lkassim"]]), exp(th[["lkel"]]),
+    th[["cw_uptake"]], th[["tdepur"]]
+  )
+  max(abs(sim$Cc - ref) / pmax(abs(ref), 1e-6))
+}, numeric(1))
+print(round(cf_check, 6))
+stopifnot(all(cf_check < 1e-3))
+```
+
+## Neonicotinoid elimination-resistant plateau equals Bmax * FMS
+
+With irreversible binding and no growth, the *G. pulex* neonicotinoid models
+saturate the receptor, so the persistent end-of-study total tissue
+concentration equals the bound capacity `Bmax * FMS`. This is the mechanistic
+signature the paper attributes to receptor binding; it matches the persistent
+membrane-protein fraction reported in Figure 3 insets (0.04-0.33 umol/kg).
+
+```{r plateau}
+fms_gpulex <- 0.008
+plateau <- tibble::tibble(
+  model = c(
+    "vonAu_2026_thiacloprid_gpulex",
+    "vonAu_2026_imidacloprid_gpulex",
+    "vonAu_2026_acetamiprid_gpulex"
+  ),
+  bmax = c(25.0, 29.8, 18.2)
+) |>
+  dplyr::mutate(
+    predicted = bmax * fms_gpulex,
+    solved = vapply(model, function(nm) {
+      s <- dplyr::filter(sims, model == nm)
+      s$Cc[which.max(s$time)]
+    }, numeric(1)),
+    pct_diff = round(100 * (solved - predicted) / predicted, 2)
+  )
+knitr::kable(plateau)
+
+# The solved plateau saturates to Bmax * FMS within solver tolerance.
+stopifnot(all(abs(plateau$pct_diff) < 2))
+```
+
+# Assumptions and deviations
+
+* **Deterministic fit, placeholder residual.** The BYOM parameter-space
+  explorer produced point estimates with no between-animal variability and no
+  residual-error model. The models therefore carry no IIV and a fixed
+  `addSd = 0`, suitable for typical-value simulation only.
+* **Fixed structural inputs in `model()`.** `k1` (kon = 200), `FMS` (0.008 /
+  0.009) and, for *H. azteca*, the growth rate (0.059/day) are fixed inputs the
+  paper did not fit in each run (kon was fixed to the Raths 2023 default; FMS is
+  a density-based volume assumption; the growth rate came from a separate growth
+  fit). For thiacloprid in *G. pulex*, kon was estimated and reached the upper
+  boundary 200 (95% CI 37.6-200), equal to the default used elsewhere.
+* **Irreversible binding.** `koff` was fixed to 0 for all two-compartment
+  (neonicotinoid) models; the dissociation term is omitted. The paper tested a
+  reversible variant (Table SI-A12) and rejected it.
+* **Growth only in the two-compartment H. azteca models.** The one-compartment
+  flupyradifurone and spinosad models carry no growth term: growth dilution was
+  introduced specifically to explain the slow residual elimination of the
+  neonicotinoids, and the paper selected the simplest one-compartment model
+  (its printed one-compartment comparison, Table SI-A13, lists no growth
+  parameter) for the fully-eliminated compounds. The field-collected *G. pulex*
+  models have no growth (no growth was observed).
+* **Exposure as a scenario input.** The water concentration is encoded as a
+  constant `cw_uptake` during the uptake phase (the measured medium was constant
+  to within 6-8.5% through uptake and not detected during elimination) and zero
+  afterwards, rather than as a time-varying covariate with linear interpolation.
+  Each model defaults to its calibration-experiment exposure; override
+  `cw_uptake` and `tdepur` to simulate another scenario. The spinosad default is
+  the geometric-mean medium concentration over time, because the higher spinosad
+  treatment degraded by photolysis/hydrolysis.
+* **Thiacloprid G. pulex parameters are from Raths et al. 2023**, re-reported in
+  von Au 2026 Table 1; its default exposure is the 0.21 umol/L tier noted in the
+  Figure 3 caption.
+* **Metabolites excluded.** Imidacloprid-olefin and acetamiprid-N-desmethyl were
+  detected but contributed < 10% of the body burden and were excluded from the
+  toxicokinetic model, as in the paper.

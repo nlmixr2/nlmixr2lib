@@ -1,0 +1,24 @@
+names:
+- prob_headache_relief_2h
+role: Probability (0..1) of headache pain relief 2 hours after a single dose taken
+  to treat a migraine attack -- pain reduced from moderate or severe to mild or none
+  (IHS pain intensity 0 or 1). Includes the pain-free responders.
+source_aliases:
+- alias: PR
+  note: '`PR` / `%PR` -- Li 2020 Table 2 and Results; `HR2` -- the Mawdsley 2016 trial
+    table (not modelled there).'
+  from: header
+- alias: HR2
+  note: '`PR` / `%PR` -- Li 2020 Table 2 and Results; `HR2` -- the Mawdsley 2016 trial
+    table (not modelled there).'
+  from: header
+example_models:
+- Li_2020_ubrogepant.R
+- Li_2020_ubrogepant_placebodelinked.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry documents what
+  the endpoint means. A weaker and more frequent endpoint than [[prob_headache_free_2h]];
+  the two must not be pooled. In the founding models it is an individual (typical-value)
+  probability, not a study-arm rate.
+gloss: canonical headache-relief-at-2-hours probability output
+section: Paper-specific PD-endpoint output states

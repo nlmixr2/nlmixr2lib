@@ -1,0 +1,12 @@
+names:
+- mu_os_int_logdays
+type: paper-named-param
+role: Intercept of the log-time location parameter in an accelerated-failure-time
+  survival model.
+example_models:
+- Claret_2014_motesanib_OS_nonevaluable.R
+- Struemper_2025_tumorsize_OS_nsclc.R
+- Wang_2009_nsclc_os_1l.R
+gloss: canonical intercept of the log-time location parameter in an accelerated-failure-time
+  survival model
+section: Paper-named mechanistic parameters

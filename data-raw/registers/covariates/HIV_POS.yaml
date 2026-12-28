@@ -1,0 +1,30 @@
+names:
+- HIV_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = HIV-1 antibody positive at study entry, 0 = HIV-negative. Time-fixed
+  per subject. Used as a binary comorbidity indicator on PK parameters (typically
+  bioavailability or clearance) when a study population pools HIV-positive and HIV-negative
+  subjects on a non-HIV primary indication (tuberculosis treatment, hepatitis treatment,
+  etc.).
+reference_category: 0 (HIV-negative).
+source_aliases:
+- alias: HIV
+  note: '`HIV` -- used in `Jonsson_2011_ethambutol.R` (DDMODEL00000220 NMTRAN `$INPUT`
+    column with values 0 = HIV negative, 1 = HIV positive; same orientation as the
+    canonical).'
+  from: bullet
+example_models:
+- Jonsson_2011_ethambutol.R
+- Jonsson_2011_ethambutol_ddmore.R
+- Francis_2019_rifapentine.R
+- Savic_2017_rifapentine.R
+- Rockwood_2016_rifampicin.R
+- Rockwood_2016_isoniazid.R
+notes: Parallels the `_POS` suffix convention used by `ADA_POS`, `SARS_SEROPOS`, and
+  other serostatus / antibody-positivity indicators. Distinct from a primary disease-state
+  indicator like `DIS_HIV` (not yet registered) -- `HIV_POS` is a comorbidity flag
+  in non-HIV-primary indications where HIV-vs-non-HIV is tested as a PK covariate.
+gloss: canonical for HIV-positive comorbidity indicator
+section: Infectious disease

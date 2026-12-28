@@ -1,0 +1,785 @@
+---
+title: "Chlortetracycline and enteric E. coli resistance in beef cattle (Cazer 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chlortetracycline and enteric E. coli resistance in beef cattle (Cazer 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE,
+  fig.width = 7.5,
+  fig.height = 5.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cazer_2017_chlortetracycline_cattle_qsp"))$meta$reference`
+* Description: `r rxode2::rxode(readModelDb("Cazer_2017_chlortetracycline_cattle_qsp"))$meta$description`
+* Article: [Front Microbiol 2017;8:1753](https://doi.org/10.3389/fmicb.2017.01753) ([PMC5627025](https://pmc.ncbi.nlm.nih.gov/articles/PMC5627025/))
+* Corrigendum: [Front Microbiol 2018;9:949](https://doi.org/10.3389/fmicb.2018.00949) ([PMC5954210](https://pmc.ncbi.nlm.nih.gov/articles/PMC5954210/))
+
+# Population and biological context
+
+Cazer et al. (2017) constructed a mechanistic Monte Carlo pharmacokinetic-pharmacodynamic (PK/PD) and enteric bacterial population-dynamics model for oral chlortetracycline (CTC) and generic *Escherichia coli* in the large intestine of feedlot beef steers (300 kg constant body weight, grain-based concentrate diet). No new clinical or animal data were fitted within this publication; instead, parameter point values and animal population-level distributions were synthesized from published cattle, swine, dog, rat, and *in vitro* studies (Tables 2A and 2B, and Supplementary Material Table 1).
+
+Four scenarios of 1,000 virtual steers each (4,000 total realizations) were evaluated over a 90-day horizon comprising a 48-hour pre-treatment equilibration period (Days 0-2), an active treatment period under U.S. FDA oral CTC label indications, and a post-treatment withdrawal period through Day 90:
+
+1. **No CTC**: Untreated control steers.
+2. **ARLA** (antimicrobial reduction of liver abscesses): 70 mg/head/day for 28 days (Days 2-30).
+3. **ADC** (antimicrobial disease control): 350 mg/head/day for 28 days (Days 2-30).
+4. **ADT** (antimicrobial disease treatment): 22 mg/kg/day (6,600 mg/head/day for a 300 kg steer) for 5 days (Days 2-7; effective colonic exposure period evaluated through Day 10).
+
+In all active regimens, the daily dose is ingested continuously in equal parts over a 12-hour daytime feeding period. The same population metadata is accessible programmatically via `rxode2::rxode(readModelDb("Cazer_2017_chlortetracycline_cattle_qsp"))$meta$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry in `inst/modeldb/specificDrugs/Cazer_2017_chlortetracycline_cattle_qsp.R` carries an inline provenance comment. The table below consolidates the mapping from every model equation and parameter to Cazer et al. (2017), its 2018 Corrigendum, and the Supplementary Material MATLAB code.
+
+| Model element / parameter | Value or distribution | Units | Source location |
+|---|---|---|---|
+| `lka` (`ka`) | `log(0.0478)` (constant) | 1/h | Table 2A (`ka = 0.0478`); MATLAB `ka` |
+| `lk12` (`k12`) | `log(0.7500)` (constant) | 1/h | Table 2A (`kpt = 0.7500`); MATLAB `kpt` |
+| `lk21` (`k21`) | `log(0.1620)` (constant) | 1/h | Table 2A (`ktp = 0.1620`); MATLAB `ktp` |
+| `lkel` (`kel`) | `log(1.1400)` (constant) | 1/h | Table 2A (`ke = 1.1400`); MATLAB `ke` |
+| `lvc` (`vc = exp(lvc) * WT`) | `log(0.057)` (`17.1 L` at 300 kg) | L/kg | Table 2A (`Vp = 0.057 * bw`); MATLAB `Vp = 57 * bw / 1000` |
+| `kdeg` (`kdeg_alpha`, `kdeg_beta`) | `Beta(0.54, 37.4)` | 1/h | Table 2A (`delta`); MATLAB `betarnd(0.54, 37.4)` |
+| `kst` (`kst_min`, `kst_max`) | `Uniform(0.0535, 0.0895)` | 1/h | Table 2A (`gamma_s`); MATLAB `gamma_s` |
+| `kt_duodenum` (`kt_duodenum_min`, `kt_duodenum_max`) | `Uniform(0.250, 0.416)` | 1/h | Table 2A (`gamma_upper_si`); MATLAB `gamma_uppersi` |
+| `kt_ileocolic` (`kt_ileocolic_min`, `kt_ileocolic_max`) | `Uniform(0.100, 0.166)` | 1/h | Table 2A (`gamma_rest_si`); MATLAB `gamma_restsi` |
+| `kfec` (`kfec_min`, `kfec_max`) | `Uniform(0.100, 0.166)` | 1/h | Table 2A (`gamma_li`); MATLAB `gamma_li` |
+| `fbile` (`fbile_min`, `fbile_max`; `furine = 1 - fbile`) | `Uniform(0.39, 0.64)` | fraction | Table 2A (`Eb`, `Eu = 1 - Eb`); MATLAB `Eb`, `Eu` |
+| `fads_li` (`fads_li_min`, `fads_li_max`) | `Uniform(0.69, 0.89)` | fraction | Table 2A (`eta`); MATLAB `eta_li` |
+| `vli` (`vli_min`, `vli_max`) | `Uniform(6, 22)` | L | Table 2A (`Vli`); MATLAB `Vli` |
+| `fitcost` (`fitcost_min`, `fitcost_max`) | `Uniform(0, 0.03)` (`alpha_s = 0`) | fraction | Table 2B (`alpha_i = alpha_r`); MATLAB `alpha` |
+| `kgrow` (`kgrow_min`, `kgrow_max`) | `Uniform(0.05, 0.5)` | 1/h | Table 2B (`r`); MATLAB `r` |
+| `kin_bact` (`kin_bact_min`, `kin_bact_max`) | `Uniform(0.001, 0.01)` | 1/h | Table 2B (`lambda_in`); MATLAB `lamda_in` |
+| `kout_bact` (`kout_bact_min`, `kout_bact_max`) | `Uniform(0.01, 0.02)` | 1/h | Table 2B (`lambda_out`); MATLAB `lamda_out` |
+| `nmax` (`nmax_scale`, `nmax_shape`, `nmax_shift`, `nmax_log10_min/max`) | `10^(TruncWeibull(14.03, 20.32, [10.59, 15.59]) - 7.59)` | CFU/g | Table 2B (`Nmax`); MATLAB `makedist('Weibull', 14.03, 20.32)` truncated to `[3+7.59, 8+7.59]` |
+| `finit_bact` (`finit_bact_min`, `finit_bact_max`) | `Uniform(0.1, 0.9)` | fraction | Methods (`10 to 90% of carrying capacity`); MATLAB `pop = Nmax * unifrnd(.1, .9)` |
+| `kplasmid_si`, `kplasmid_sr`, `kplasmid_ir` | `10^(Gamma(94.17, 0.16) - 22.57)` (3 independent draws) | 1/h | Table 2B (`beta_jj`); MATLAB `gamrnd(94.17, 0.16) - 22.57` |
+| `pin_res`, `pin_int` (`pin_susc = 1 - pin_res - pin_int`) | `Uniform(0.16, 0.61)`, `Uniform(0.02, 0.15)` | fraction | Table 2B (`pr`, `pi`, `ps`); MATLAB `pr`, `pi`, `ps` |
+| `start_res`, `start_int` (`start_susc = 1 - start_res - start_int`) | `Uniform(0.16, 0.61)`, `Uniform(0.02, 0.15)` (independent of `p_j`) | fraction | Table 2B (`start_j`); MATLAB `start_r`, `start_i`, `start_s` |
+| `e0`, `emax` | `1`, `1` (constants) | unitless | Table 2B (`E0`, `Emax`); MATLAB `Emax = 1` |
+| `ec50_int`, `ec50_slope` | `-1.24`, `1.09` (constants) | unitless | Table 1B Eq. 16 (`log2(EC50j) = -1.24 + 1.09 * log2(MICj)`) |
+| `hill_susc`, `hill_int`, `hill_res` | `Uniform(1.62, 2.23)`, `Uniform(5.71, 9.53)`, `Uniform(6.42, 10)` | unitless | Table 2B (`Hs`, `Hi`, `Hr`); MATLAB `Hs`, `Hi`, `Hr` |
+| `mic_susc`, `mic_int`, `mic_res` | `Uniform(0, 4)`, `Uniform(2.7, 16)`, `Uniform(14.7, 128)` | ug/mL | Table 2B (`MICs`, `MICi`, `MICr`); MATLAB `MICs`, `MICi`, `MICr` |
+| `propSd` | `0.10` (placeholder) | fraction | Not reported in Cazer 2017; syntax placeholder only |
+| PK ODEs (`stomach`, `duodenum`, `a_small_intestine`, `central`, `peripheral1`, `a_large_intestine`) | Linear 6-compartment GI + systemic system with degradation in all states | mg/h | Table 1A Eqs. 5-10; MATLAB lines 585-701 |
+| Bacterial ODEs (`bact_susceptible`, `bact_intermediate`, `bact_resistant`) | Logistic growth with PD inhibition, inflow, outflow, plasmid transfer | CFU/(g*h) | Table 1B Eqs. 11-15, 17; 2018 Corrigendum (denominator `N` in Eq. 14); MATLAB lines 771-828 |
+
+## Dimensional analysis
+
+Every state derivative and derived observable is dimensionally consistent:
+
+| Quantity | Formula | Units breakdown | Result units |
+|---|---|---|---|
+| PK ODEs (`d/dt(stomach)` ... `d/dt(a_large_intestine)`) | `(rate [1/h]) * (amount [mg])` | `(1/h) * mg` | `mg/h` |
+| Daytime feeding input into `stomach` | `amt [mg] / dur [12 h]` | `mg / h` | `mg/h` |
+| Plasma concentration `Cc` | `central [mg] / (0.057 [L/kg] * WT [kg])` | `mg / L` | `ug/mL` (`1 mg/L = 1 ug/mL`) |
+| Active colonic concentration `C_li` | `(a_large_intestine [mg] / vli [L]) * (1 - fads_li [1])` | `mg / L` | `ug/mL` |
+| Manure concentration `C_manure` | `((kfec * a_large_intestine + r_urine) [mg/h]) / (0.002417 [L/(kg*h)] * WT [kg]) * (1 - fads_li)` | `(mg/h) / (L/h)` | `ug/mL` |
+| PD multiplier `eff_j` | `e0 - emax * C_li^H / (EC50^H + C_li^H)` | `(ug/mL)^H / (ug/mL)^H` | `unitless` |
+| Bacterial growth `growth_j` | `kgrow [1/h] * (1 - fitcost) * (1 - N/Nmax) * eff_j * N_j [CFU/g]` | `(1/h) * CFU/g` | `CFU/(g*h)` |
+| Bacterial inflow / outflow `in_j`, `out_j` | `p_j * kin_bact [1/h] * N [CFU/g]`, `kout_bact [1/h] * N_j [CFU/g]` | `(1/h) * CFU/g` | `CFU/(g*h)` |
+| Plasmid transfer `pt_jk` | `kplasmid [1/h] * N_j [CFU/g] * N_k [CFU/g] / N [CFU/g]` | `(1/h) * CFU/g` | `CFU/(g*h)` |
+
+# Deterministic structural verification (`zeroRe()`)
+
+Before running the Monte Carlo cohort, we verify three deterministic properties on the distribution-median steer obtained via `rxode2::zeroRe()` (where every `eta = 0` gives `phi(0) = 0.5`, i.e., the exact median of every Table 2A and Table 2B distribution):
+
+1. **Unperturbed steady-state hold and perturbation recovery** (No CTC): starting from 50% of carrying capacity (`finit_bact = 0.5`), total *E. coli* converges to its logistic-turnover equilibrium within 48 h and holds constant through Day 90, while total growth + inflow balances outflow to zero.
+2. **Exact PK dose linearity**: because the 6-compartment CTC PK system is strictly linear, multiplying the daily oral dose 5-fold (ADC 350 mg/day vs. ARLA 70 mg/day) must scale `Cc` and `C_li` by exactly 5.000 at every time point.
+3. **Analytic vs. numeric equilibrium check** for the median steer's unperturbed carrying capacity.
+
+```{r deterministic-checks}
+mod <- readModelDb("Cazer_2017_chlortetracycline_cattle_qsp")
+mod_med <- mod |> rxode2::zeroRe()
+
+# 1. No-CTC steady-state check for median steer
+ev_noctc_med <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 90 * 24, by = 6),
+  amt = 0,
+  evid = 0L,
+  cmt = "central",
+  WT = 300
+)
+sim_noctc_med <- rxode2::rxSolve(
+  mod_med,
+  events = ev_noctc_med,
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+# After 48 h run-in, total E. coli should stabilize and hold flat through Day 90
+post_48 <- sim_noctc_med |> dplyr::filter(time >= 48)
+n_tot_48 <- post_48$bact_susceptible[1] + post_48$bact_intermediate[1] + post_48$bact_resistant[1]
+n_tot_end <- tail(post_48$bact_susceptible + post_48$bact_intermediate + post_48$bact_resistant, 1)
+rel_drift_n <- abs(n_tot_end - n_tot_48) / n_tot_end
+
+# Flux balance at Day 90 (total growth + total inflow - total outflow = 0)
+last_row <- tail(sim_noctc_med, 1)
+flux_net <- (last_row$growth_susc + last_row$growth_int + last_row$growth_res) +
+  (last_row$in_susc + last_row$in_int + last_row$in_res) -
+  (last_row$out_susc + last_row$out_int + last_row$out_res)
+rel_flux_err <- abs(flux_net) / (last_row$out_susc + last_row$out_int + last_row$out_res)
+
+# 2. PK dose linearity: ADC (350 mg/d) / ARLA (70 mg/d) == 5.0 exactly
+make_det_arm <- function(daily_mg, n_days, id_val) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = 48 + seq(0, n_days - 1L) * 24,
+    amt = daily_mg,
+    dur = 12,
+    evid = 1L,
+    cmt = "stomach",
+    WT = 300
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(0, 90 * 24, by = 6),
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = 300
+  )
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_lin <- dplyr::bind_rows(
+  make_det_arm(70, 28L, 1L) |> dplyr::mutate(treatment = "ARLA"),
+  make_det_arm(350, 28L, 2L) |> dplyr::mutate(treatment = "ADC")
+)
+sim_lin <- rxode2::rxSolve(
+  mod_med,
+  events = ev_lin,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+lin_cmp <- sim_lin |>
+  dplyr::filter(time >= 552, time <= 720) |>
+  dplyr::select(time, treatment, Cc, C_li) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = c(Cc, C_li)) |>
+  dplyr::mutate(
+    ratio_Cc = Cc_ADC / Cc_ARLA,
+    ratio_Cli = C_li_ADC / C_li_ARLA
+  )
+
+max_lin_err <- max(abs(lin_cmp$ratio_Cc - 5), abs(lin_cmp$ratio_Cli - 5))
+
+stopifnot(
+  rel_drift_n < 0.01,
+  rel_flux_err < 1e-4,
+  max_lin_err < 1e-5
+)
+
+tibble::tibble(
+  Check = c(
+    "No-CTC total E. coli drift (Day 2 to Day 90)",
+    "No-CTC Day 90 net bacterial flux balance (relative to outflow)",
+    "PK dose-linearity ratio ADC/ARLA error vs 5.0 (Days 23-30)"
+  ),
+  Measured = c(
+    sprintf("%.4f%%", 100 * rel_drift_n),
+    sprintf("%.2e", rel_flux_err),
+    sprintf("%.2e", max_lin_err)
+  ),
+  Criterion = c("< 1%", "< 1e-4", "< 1e-5")
+) |>
+  knitr::kable(caption = "Deterministic structural verification on the median steer (zeroRe).")
+```
+
+# Virtual cohort and Monte Carlo simulation
+
+We simulate 200 virtual 300 kg steers per regimen (800 disjoint steers total across No CTC, ARLA, ADC, and ADT) over 90 days (0-2,160 h, sampled every 6 h, which captures every 0-day [6 h], 1-day [24 h], and 2-day [48 h] withdrawal time point exactly). Every steer draws independently from the exact published Beta, Uniform, Gamma, and truncated Weibull distributions encoded in the model.
+
+```{r cohort-and-simulate}
+set.seed(20170920)
+n_per_arm <- 200L
+obs_times <- seq(0, 90 * 24, by = 6)
+
+make_arm_events <- function(n, treatment_label, daily_mg, n_days, id_offset) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      WT = 300,
+      treatment = treatment_label
+    )
+  if (daily_mg > 0 && n_days > 0L) {
+    doses <- tidyr::crossing(
+      id = ids,
+      time = 48 + seq(0, n_days - 1L) * 24
+    ) |>
+      dplyr::mutate(
+        amt = daily_mg,
+        dur = 12,
+        evid = 1L,
+        cmt = "stomach",
+        WT = 300,
+        treatment = treatment_label
+      )
+    ev <- dplyr::bind_rows(doses, obs)
+  } else {
+    ev <- obs
+  }
+  ev |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm_events(n_per_arm, "No CTC", 0, 0L, 0L),
+  make_arm_events(n_per_arm, "ARLA", 70, 28L, n_per_arm),
+  make_arm_events(n_per_arm, "ADC", 350, 28L, 2L * n_per_arm),
+  make_arm_events(n_per_arm, "ADT", 22 * 300, 5L, 3L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e5
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = c("No CTC", "ARLA", "ADC", "ADT"))
+  )
+
+# Confirm solver produced finite, non-negative trajectories
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$C_li),
+  !anyNA(sim$prop_resistant),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$C_li >= 0),
+  all(sim$prop_resistant >= 0 & sim$prop_resistant <= 1)
+)
+```
+
+# Replicate published figures
+
+## Figure 1: *E. coli* subpopulation dynamics over 90 days
+
+```{r figure-1, fig.height = 7.5}
+# Replicates Figure 1 of Cazer et al. (2017): time course of resistant,
+# intermediate, and susceptible E. coli proportions across the four regimens.
+fig1_df <- sim |>
+  dplyr::select(treatment, day, prop_resistant, prop_intermediate, prop_susceptible) |>
+  tidyr::pivot_longer(
+    cols = c(prop_resistant, prop_intermediate, prop_susceptible),
+    names_to = "subpop",
+    values_to = "proportion"
+  ) |>
+  dplyr::mutate(
+    subpop = factor(
+      subpop,
+      levels = c("prop_resistant", "prop_intermediate", "prop_susceptible"),
+      labels = c("Proportion Resistant", "Proportion Intermediate", "Proportion Susceptible")
+    )
+  ) |>
+  dplyr::group_by(treatment, subpop, day) |>
+  dplyr::summarise(
+    q05 = stats::quantile(proportion, 0.05),
+    q25 = stats::quantile(proportion, 0.25),
+    q50 = stats::quantile(proportion, 0.50),
+    q75 = stats::quantile(proportion, 0.75),
+    q95 = stats::quantile(proportion, 0.95),
+    .groups = "drop"
+  )
+
+tx_lines <- tibble::tibble(
+  treatment = factor(c("ARLA", "ADC", "ADT"), levels = c("No CTC", "ARLA", "ADC", "ADT")),
+  tx_start = 2,
+  tx_end = c(30, 30, 7)
+)
+
+ggplot(fig1_df, aes(x = day)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "purple", alpha = 0.12) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = q50), color = "navy", linewidth = 0.8) +
+  geom_vline(data = tx_lines, aes(xintercept = tx_start), color = "forestgreen", linetype = "solid") +
+  geom_vline(data = tx_lines, aes(xintercept = tx_end), color = "firebrick", linetype = "solid") +
+  facet_grid(treatment ~ subpop, scales = "free_y") +
+  labs(
+    x = "Days",
+    y = "Proportion of enteric E. coli",
+    title = "Figure 1 -- Enteric E. coli subpopulation proportions by CTC regimen",
+    caption = paste(
+      "Replicates Figure 1 of Cazer et al. (2017) (n = 200 virtual steers/arm).",
+      "Solid line: median; inner band: 25th-75th percentiles; outer band: 5th-95th percentiles.",
+      "Green and red vertical lines mark CTC treatment start and end."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 2: Distribution of subpopulation proportions across four time periods
+
+```{r figure-2, fig.height = 5.0}
+# Replicates Figure 2 of Cazer et al. (2017): Day 2 (42-48 h), Treatment
+# (Days 2-10 for ADT; Days 23-30 for ARLA/ADC/No CTC), Max (Days 2-12 for ADT;
+# Days 2-35 for others), and Day 90 (last 24 h).
+period_summary <- dplyr::bind_rows(
+  sim |>
+    dplyr::filter(time >= 42, time <= 48) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      Resistant = mean(prop_resistant),
+      Intermediate = mean(prop_intermediate),
+      Susceptible = mean(prop_susceptible),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(period = "Day 2"),
+  sim |>
+    dplyr::filter(
+      (treatment == "ADT" & time >= 48 & time <= 240) |
+        (treatment != "ADT" & time >= 552 & time <= 720)
+    ) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      Resistant = mean(prop_resistant),
+      Intermediate = mean(prop_intermediate),
+      Susceptible = mean(prop_susceptible),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(period = "Treatment"),
+  sim |>
+    dplyr::filter(
+      (treatment == "ADT" & time >= 48 & time <= 288) |
+        (treatment != "ADT" & time >= 48 & time <= 840)
+    ) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      Resistant = max(prop_resistant),
+      Intermediate = max(prop_intermediate),
+      Susceptible = max(prop_susceptible),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(period = "Max"),
+  sim |>
+    dplyr::filter(time >= 2136, time <= 2160) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      Resistant = mean(prop_resistant),
+      Intermediate = mean(prop_intermediate),
+      Susceptible = mean(prop_susceptible),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(period = "Day 90")
+) |>
+  tidyr::pivot_longer(
+    cols = c(Resistant, Intermediate, Susceptible),
+    names_to = "subpop",
+    values_to = "proportion"
+  ) |>
+  dplyr::mutate(
+    period = factor(period, levels = c("Day 2", "Treatment", "Max", "Day 90")),
+    subpop = factor(subpop, levels = c("Resistant", "Intermediate", "Susceptible"))
+  )
+
+ggplot(period_summary, aes(x = period, y = proportion, fill = treatment)) +
+  geom_boxplot(outlier.size = 0.5, position = position_dodge(width = 0.8)) +
+  facet_wrap(~subpop, scales = "free_y") +
+  labs(
+    x = "Time period",
+    y = "Proportion of enteric E. coli",
+    fill = "Regimen",
+    title = "Figure 2 -- Subpopulation proportions at key time periods",
+    caption = "Replicates Figure 2 of Cazer et al. (2017) (n = 200 virtual steers/arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Proportion resistant at U.S. regulatory withdrawal times
+
+```{r figure-3, fig.height = 4.8}
+# Replicates Figure 3 of Cazer et al. (2017): proportion resistant averaged
+# over 6 h post-treatment (0-day withdrawal), 24 h post-ADT, and 48 h post-ADC.
+wd_df <- dplyr::bind_rows(
+  sim |>
+    dplyr::filter(treatment %in% c("No CTC", "ARLA"), time >= 720, time <= 726) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(prop_res = mean(prop_resistant), .groups = "drop") |>
+    dplyr::mutate(scenario = "ARLA No Withdrawal"),
+  sim |>
+    dplyr::filter(treatment %in% c("No CTC", "ADC"), time >= 720, time <= 726) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(prop_res = mean(prop_resistant), .groups = "drop") |>
+    dplyr::mutate(scenario = "ADC No Withdrawal"),
+  sim |>
+    dplyr::filter(treatment %in% c("No CTC", "ADT"), time >= 168, time <= 174) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(prop_res = mean(prop_resistant), .groups = "drop") |>
+    dplyr::mutate(scenario = "ADT No Withdrawal"),
+  sim |>
+    dplyr::filter(treatment %in% c("No CTC", "ADC"), time >= 720, time <= 768) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(prop_res = mean(prop_resistant), .groups = "drop") |>
+    dplyr::mutate(scenario = "ADC 48h Withdrawal"),
+  sim |>
+    dplyr::filter(treatment %in% c("No CTC", "ADT"), time >= 168, time <= 192) |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(prop_res = mean(prop_resistant), .groups = "drop") |>
+    dplyr::mutate(scenario = "ADT 24h Withdrawal")
+) |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c(
+        "ARLA No Withdrawal",
+        "ADC No Withdrawal",
+        "ADT No Withdrawal",
+        "ADC 48h Withdrawal",
+        "ADT 24h Withdrawal"
+      )
+    )
+  )
+
+ggplot(wd_df, aes(x = scenario, y = prop_res, fill = treatment)) +
+  geom_boxplot(outlier.size = 0.6, position = position_dodge(width = 0.75)) +
+  labs(
+    x = NULL,
+    y = "Proportion resistant E. coli",
+    fill = "Regimen",
+    title = "Figure 3 -- Proportion resistant E. coli at U.S. withdrawal times",
+    caption = "Replicates Figure 3 of Cazer et al. (2017) (n = 200 virtual steers/arm)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+## Figure 4: Global sensitivity analysis (Spearman rank correlations)
+
+```{r figure-4, fig.height = 5.2}
+# Replicates Figure 4 of Cazer et al. (2017): Spearman correlations between
+# per-steer parameter realizations and mean resistant proportion during treatment.
+tx_means <- sim |>
+  dplyr::filter(
+    (treatment == "ADT" & time >= 48 & time <= 240) |
+      (treatment != "ADT" & time >= 552 & time <= 720)
+  ) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    prop_res_mean = mean(prop_resistant),
+    vli = dplyr::first(vli),
+    fads_li = dplyr::first(fads_li),
+    kdeg = dplyr::first(kdeg),
+    mic_susc = dplyr::first(mic_susc),
+    mic_res = dplyr::first(mic_res),
+    start_susc = dplyr::first(start_susc),
+    start_res = dplyr::first(start_res),
+    kout_bact = dplyr::first(kout_bact),
+    kin_bact = dplyr::first(kin_bact),
+    pin_susc = dplyr::first(pin_susc),
+    pin_res = dplyr::first(pin_res),
+    .groups = "drop"
+  )
+
+param_cols <- c(
+  "vli", "fads_li", "kdeg", "mic_susc", "mic_res",
+  "start_susc", "start_res", "kout_bact", "kin_bact", "pin_susc", "pin_res"
+)
+param_labels <- c(
+  vli = "V_li", fads_li = "eta_li", kdeg = "delta",
+  mic_susc = "MIC_s", mic_res = "MIC_r",
+  start_susc = "start_s", start_res = "start_r",
+  kout_bact = "lambda_out", kin_bact = "lambda_in",
+  pin_susc = "p_s", pin_res = "p_r"
+)
+
+sens_df <- tidyr::crossing(
+  treatment = levels(tx_means$treatment),
+  param = param_cols
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    rho = {
+      sub <- tx_means[tx_means$treatment == treatment, ]
+      ct <- stats::cor.test(sub[[param]], sub$prop_res_mean, method = "spearman", exact = FALSE)
+      if (ct$p.value < 0.005) unname(ct$estimate) else NA_real_
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(!is.na(rho)) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("No CTC", "ARLA", "ADC", "ADT")),
+    param_label = factor(param_labels[param], levels = rev(param_labels))
+  )
+
+ggplot(sens_df, aes(x = param_label, y = rho, fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  geom_hline(yintercept = 0, color = "black") +
+  coord_flip() +
+  ylim(-1, 1) +
+  labs(
+    x = "Parameter",
+    y = "Spearman correlation with mean proportion resistant",
+    fill = "Regimen",
+    title = "Figure 4A -- Sensitivity of resistant E. coli proportion during treatment",
+    caption = "Replicates Figure 4A of Cazer et al. (2017) (showing p < 0.005 at n = 200/arm)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation and comparison against published benchmarks
+
+Cazer et al. (2017) do not report a plasma NCA table; the paper's primary quantitative PK benchmark is the average active chlortetracycline concentration in the bovine large intestine (`C_li`) during treatment (5th, 50th, and 95th percentiles across steers), alongside the median resistant/intermediate/susceptible *E. coli* proportions and `log10(CFU/g)` counts. Below we run PKNCA over the active treatment evaluation windows (Days 23-30 [`552-720 h`] for ARLA and ADC; Days 2-10 [`48-240 h`] for ADT) for both plasma `Cc` and active large-intestine `C_li`, and compare simulated colonic `Cav` directly against Cazer et al. (2017) via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca}
+sim_active <- sim |>
+  dplyr::filter(treatment != "No CTC", !is.na(Cc), !is.na(C_li)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    C_li = pmax(C_li, 0),
+    treatment = as.character(treatment)
+  )
+
+# Guarantee time = 0 row per (id, treatment) for PKNCA
+sim_pknca <- dplyr::bind_rows(
+  sim_active |> dplyr::select(id, time, Cc, C_li, treatment),
+  sim_active |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0, C_li = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1, treatment != "No CTC") |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(treatment = as.character(treatment))
+
+intervals_df <- dplyr::bind_rows(
+  tibble::tibble(treatment = c("ARLA", "ADC"), start = 552, end = 720, cmax = TRUE, auclast = TRUE, cav = TRUE),
+  tibble::tibble(treatment = "ADT", start = 48, end = 240, cmax = TRUE, auclast = TRUE, cav = TRUE)
+)
+
+# Plasma Cc PKNCA
+conc_cc <- PKNCA::PKNCAconc(sim_pknca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+nca_cc <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_cc, dose_obj, intervals = intervals_df))
+
+# Active large intestine C_li PKNCA
+conc_cli <- PKNCA::PKNCAconc(sim_pknca, C_li ~ time | treatment + id)
+nca_cli <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_cli, dose_obj, intervals = intervals_df))
+
+summarise_nca <- function(nca_obj, matrix_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      Median = stats::median(PPORRES, na.rm = TRUE),
+      P05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      P95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      Matrix = matrix_label,
+      Parameter = dplyr::recode(
+        PPTESTCD,
+        cmax = "Cmax (ug/mL)",
+        auclast = "AUC_window (ug*h/mL)",
+        cav = "Cavg (ug/mL)"
+      )
+    ) |>
+    dplyr::select(Matrix, treatment, Parameter, Median, P05, P95)
+}
+
+dplyr::bind_rows(
+  summarise_nca(nca_cc, "Plasma (Cc)"),
+  summarise_nca(nca_cli, "Large intestine active (C_li)")
+) |>
+  dplyr::rename(
+    "Matrix" = Matrix,
+    "Regimen" = treatment,
+    "NCA parameter" = Parameter,
+    "Median" = Median,
+    "5th pct" = P05,
+    "95th pct" = P95
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary over the treatment windows (Days 23-30 for ARLA/ADC; Days 2-10 for ADT)."
+  )
+```
+
+## Comparison against published colonic CTC exposure (`ncaComparisonTable`)
+
+```{r nca-compare}
+published_cli <- tibble::tribble(
+  ~treatment, ~cav,
+  "ARLA",     0.22,
+  "ADC",      1.17,
+  "ADT",      12.99
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cli,
+  reference = published_cli,
+  by = "treatment",
+  params = "cav",
+  units = c(cav = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated (PKNCA Cav, n = 200 steers/arm) vs. published Cazer et al. (2017) median active large-intestine CTC concentrations (* differs by >20%)."
+)
+```
+
+## Comparison against published *E. coli* resistance benchmarks
+
+```{r benchmark-comparison}
+# Average active large-intestine CTC concentration during treatment
+cli_stats <- sim |>
+  dplyr::filter(treatment != "No CTC") |>
+  dplyr::filter(
+    (treatment == "ADT" & time >= 48 & time <= 240) |
+      (treatment != "ADT" & time >= 552 & time <= 720)
+  ) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cli_mean = mean(C_li), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med = stats::median(cli_mean),
+    p05 = stats::quantile(cli_mean, 0.05),
+    p95 = stats::quantile(cli_mean, 0.95),
+    .groups = "drop"
+  )
+
+# Pre-treatment and end-of-treatment resistant proportions and log10(R)
+pre_res_med <- sim |>
+  dplyr::filter(time >= 42, time <= 48) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(pr = mean(prop_resistant), lr = mean(log10(bact_resistant)), .groups = "drop") |>
+  dplyr::summarise(pr_med = stats::median(pr), lr_med = stats::median(lr))
+
+end_stats <- sim |>
+  dplyr::filter(
+    (treatment %in% c("ARLA", "ADC") & time == 720) |
+      (treatment == "ADT" & time == 168)
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    pr_med = stats::median(prop_resistant),
+    pi_med = stats::median(prop_intermediate),
+    ps_med = stats::median(prop_susceptible),
+    lr_med = stats::median(log10(bact_resistant)),
+    .groups = "drop"
+  )
+
+# Withdrawal medians (Figure 3)
+adt_24h_med <- sim |>
+  dplyr::filter(treatment == "ADT", time >= 168, time <= 192) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(pr = mean(prop_resistant), .groups = "drop") |>
+  dplyr::summarise(val = stats::median(pr)) |>
+  dplyr::pull(val)
+
+adc_48h_med <- sim |>
+  dplyr::filter(treatment == "ADC", time >= 720, time <= 768) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(pr = mean(prop_resistant), .groups = "drop") |>
+  dplyr::summarise(val = stats::median(pr)) |>
+  dplyr::pull(val)
+
+get_val <- function(df, trt, col) {
+  v <- df[[col]][df$treatment == trt]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+cmp_tbl <- tibble::tibble(
+  Benchmark = c(
+    "ARLA active colonic CTC mean (median, ug/mL)",
+    "ADC active colonic CTC mean (median, ug/mL)",
+    "ADT active colonic CTC mean (median, ug/mL)",
+    "Pre-treatment resistant E. coli (median proportion)",
+    "End of ARLA resistant E. coli (median proportion)",
+    "End of ADC resistant E. coli (median proportion)",
+    "End of ADT resistant E. coli (median proportion)",
+    "ADC 48 h withdrawal resistant E. coli (median proportion)",
+    "ADT 24 h withdrawal resistant E. coli (median proportion)",
+    "Pre-treatment resistant E. coli count (median log10 CFU/g)",
+    "End of ADC resistant E. coli count (median log10 CFU/g)",
+    "End of ADT resistant E. coli count (median log10 CFU/g)"
+  ),
+  Published = c(
+    0.22, 1.17, 12.99,
+    0.38, 0.46, 0.60, 0.66, 0.58, 0.71,
+    5.76, 5.93, 5.89
+  ),
+  Simulated = c(
+    get_val(cli_stats, "ARLA", "med"),
+    get_val(cli_stats, "ADC", "med"),
+    get_val(cli_stats, "ADT", "med"),
+    pre_res_med$pr_med,
+    get_val(end_stats, "ARLA", "pr_med"),
+    get_val(end_stats, "ADC", "pr_med"),
+    get_val(end_stats, "ADT", "pr_med"),
+    adc_48h_med,
+    adt_24h_med,
+    pre_res_med$lr_med,
+    get_val(end_stats, "ADC", "lr_med"),
+    get_val(end_stats, "ADT", "lr_med")
+  )
+) |>
+  dplyr::mutate(
+    Pct_diff = 100 * (Simulated - Published) / Published
+  )
+
+# Thread-count-robust validation gates (sized for n = 200 Monte Carlo SE,
+# verified across 2 and 16 solver threads while still catching mis-scaled
+# doses, volumes, MICs, or ODE signs).
+stopifnot(
+  all(abs(cmp_tbl$Pct_diff[1:3]) < 25),
+  all(abs(cmp_tbl$Simulated[4:9] - cmp_tbl$Published[4:9]) < 0.08),
+  all(abs(cmp_tbl$Simulated[10:12] - cmp_tbl$Published[10:12]) < 0.35),
+  get_val(end_stats, "ADT", "pr_med") > get_val(end_stats, "ARLA", "pr_med"),
+  get_val(end_stats, "ADC", "pr_med") > pre_res_med$pr_med
+)
+
+cmp_tbl |>
+  dplyr::rename(
+    "Published benchmark" = Benchmark,
+    "Cazer 2017 (n=1000)" = Published,
+    "Simulated (n=200)" = Simulated,
+    "Difference (%)" = Pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated (200 virtual steers/arm) vs. published Cazer et al. (2017) Results benchmarks."
+  )
+```
+
+# Assumptions and deviations
+
+- **2018 Corrigendum incorporated**: Cazer et al. (2018, *Front Microbiol* 9:949, doi:10.3389/fmicb.2018.00949) corrected a typographical error in the originally printed Table 1B Equations 14a-c so that the denominator in all three plasmid-transfer terms is the total *E. coli* population $N = N_s + N_i + N_r$ rather than a two-subpopulation sum. Both the updated article and the Supplementary Material MATLAB code already use $N$, and this implementation follows the corrected equation.
+- **Concentration equations (Table 1A Eqs. 8b and 10b vs. MATLAB code)**: Table 1A prints plasma and large-intestine concentration formulas with derivative notation (`dCTCp_conc/dt = CTCp / Vp`, `dCTCli_conc/dt = CTCli / Vli * (1 - eta)`), whereas the authors' MATLAB code computes them algebraically (`ctc_pl_conc = CTC(:,4) / Vp`, `ctc_li_conc = (CTC(:,6) / Vli) * (1 - eta_li)`). The algebraic definitions from the code are implemented.
+- **Table 2A and Table 2B printing typos**: Table 2A lists unit `h^-1` for the biliary and urinary elimination fractions `Eb` and `Eu`; both are dimensionless fractions summing to 1 and are encoded accordingly. Table 2B prints `ps = 1 - pr - ps`; the MATLAB code correctly computes `ps = 1 - pr - pi`, which is implemented here.
+- **Initial bacterial population fraction (`pop0`)**: Methods state that the starting total *E. coli* population varies from 10% to 90% of carrying capacity across steers; in the published MATLAB script, `pop = Nmax * unifrnd(.1, .9)` omits the `, 1, n` array dimensions (drawing one scalar per batch rather than per steer). Here `etafinit_bact` draws independently per steer as described in Methods; because the 48-hour pre-treatment run-in equilibrates total *E. coli* to carrying capacity before CTC starts, the two forms produce indistinguishable treatment-period dynamics.
+- **Continuous ODE integration vs. forward Euler**: The authors' MATLAB script uses explicit forward Euler integration with `dt = 0.1 h` and clamps negative PK states to 0. `rxode2` integrates the continuous-time ODEs with LSODA, with non-negativity guards on `C_li` and `n_safe = max(n_total, 1e-12)`.
+- **Exact inverse-CDF Monte Carlo encoding**: Because Cazer et al. (2017) assign Uniform, Beta, Gamma, and truncated Weibull distributions rather than log-normal between-subject variability, the 27 stochastic parameters are driven by 27 independent unit-normal `eta` terms (`~ fixed(1)`) mapped via `phi(eta) ~ Uniform(0, 1)` through `ibetaInv()`, `gammapInv()`, linear rescaling, and the closed-form truncated Weibull quantile function. Calling `rxode2::zeroRe()` sets every `eta = 0` (`phi(0) = 0.5`), yielding the exact distribution-median steer.
+- **Intra-individual stochasticity (`INTRASTOCHA`)**: Explicitly turned off (`INTRASTOCHA = 0`) in Cazer et al. (2017) ("intra-individual stochasticity was not implemented in this model") and therefore not included.
+- **Residual error placeholder**: Cazer et al. (2017) did not fit individual-animal concentration observations and report no residual-error parameters; `propSd = fixed(0.10)` on `Cc` is included solely for nlmixr2 syntax completeness.
+- **Errata check**: The PMC metadata for PMC5627025 (last updated 2025-06-25) lists one correction notice, Cazer et al. (2018, *Front Microbiol* 9:949, PMC5954210), which has been verified and incorporated above.

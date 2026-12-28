@@ -1,0 +1,15 @@
+names:
+- prob_asdas_major_improvement
+role: 'Probability (0..1) that a patient with axial spondyloarthritis achieves ASDAS-CRP
+  major improvement: a decrease from baseline in ASDAS-CRP of at least 2 units.'
+example_models:
+- Dumortier_2025_secukinumab_as_w16_asdasmi.R
+- Dumortier_2025_secukinumab_as_w52_asdasmi.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. A change from baseline, unlike the absolute
+  state `prob_asdas_inactive_disease`.
+gloss: canonical ASDAS-CRP major-improvement probability output
+section: Paper-specific PD-endpoint output states

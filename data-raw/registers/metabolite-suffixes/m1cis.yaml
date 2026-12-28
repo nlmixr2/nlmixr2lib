@@ -1,0 +1,9 @@
+names:
+- m1cis
+role: M1-cis active hydroxyl metabolite of rolofylline. Co-eluting (cis-) stereoisomer
+  of the CYP3A4 hydroxylation pair; formed both directly from the parent (fraction
+  FM) and via unidirectional stereochemical interconversion from M1-trans. Drives
+  `central_m1cis` and the `propSd_m1cis` / `addSd_m1cis` residuals.
+example_models: Stroh_2013_rolofylline.R
+gloss: canonical M1-cis rolofylline metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

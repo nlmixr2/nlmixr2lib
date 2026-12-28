@@ -1,0 +1,37 @@
+names:
+- Q_CPB
+type: continuous
+scope: general
+units: L/min
+description: Blood flow rate delivered through the cardiopulmonary-bypass (CPB) circuit
+  -- the volume of blood per unit time pumped through the bypass circuit (oxygenator
+  plus tubing prime volume) during open-heart surgery, as read from the circuit flow
+  probe / set on the roller or centrifugal pump. Drives the exchange clearance between
+  the patient's central compartment and the CPB circuit compartment (`circuit_plasma`)
+  while the patient is on bypass. Continuous covariate and naturally time-varying,
+  because flow is maintained within a target band during bypass and is zero off bypass;
+  a source that reports a representative per-subject flow during bypass is treating
+  it as time-fixed, and each model must say which applies in `covariateData[[Q_CPB]]$notes`.
+source_aliases:
+- alias: FLOW
+  note: '`FLOW` -- used in `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R` (Eaton
+    2026 supplement NM-TRAN `$INPUT`/`$PK`: `Q3=POP_Q3*FLOW*EXP(PPV_Q3)` with `POP_Q3=1
+    FIX`).'
+  from: bullet
+example_models: Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R
+notes: 'Reference: enters directly as the circuit exchange flow `qcircuit <- fcircuit
+  * Q_CPB`, gated to the on-circuit phase (`CPB_ON + CPB_REWARM`). The flow is meaningful
+  only while on bypass; off bypass the circuit exchange is switched off regardless
+  of the column value. Named in the `Q_` circuit-flow family (alongside `Q_ECMO`,
+  `Q_CVVH`, `Q_TOTAL_LPM`, `QBL` / `QEFF`) rather than any device-prefixed family:
+  a CPB circuit blood flow is the same physical quantity as the ECMO circuit blood
+  flow `Q_ECMO` for a different extracorporeal circuit, so `Q_CPB` is its exact sibling.
+  Distinct from `T_CPB` (time-fixed total bypass *duration* in minutes) and from the
+  `CPB_ON` / `CPB_REWARM` / `CPB_POST` phase indicators (binary windows): `Q_CPB`
+  is the circuit *flow rate* during the run, which can coexist with all of those in
+  one dataset. Note the unit difference from the dialysis-circuit flows (`BFR` / `DFR`
+  in mL/min): ECMO and CPB circuit flows are conventionally reported in L/min. Future
+  cardiac-surgery popPK / PK-PD extractions that carry the CPB circuit as structure
+  should reuse this canonical and extend the example list.'
+gloss: canonical for cardiopulmonary-bypass circuit blood flow rate
+section: Renal-replacement-therapy (RRT) family -- section-header policy

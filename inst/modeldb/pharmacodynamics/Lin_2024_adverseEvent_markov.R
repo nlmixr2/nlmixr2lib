@@ -39,6 +39,13 @@ Lin_2024_adverseEvent_markov <- function() {
   # integrates Cc so the model can form the time-averaged concentration that
   # drives the AE logits. Declared here to keep the compartment lint clean.
   paper_specific_compartments <- c("auc")
+  paper_specific_parameters <- c(
+    "b02",
+    "b11",
+    "b12",
+    "b21",
+    "b22"
+  )
 
   compartmentData <- list(
     depot = list(

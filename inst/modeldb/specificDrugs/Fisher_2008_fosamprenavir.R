@@ -179,7 +179,7 @@ Fisher_2008_fosamprenavir <- function() {
     # Model paragraph, the food effect only applies to the suspension form;
     # tablet bioavailability does not additionally depend on food in the final
     # structural model.
-    lftab     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension; F_tab (unitless)")             # Table 3 theta_7 = 1.09 (RSE 8%)
+    lfrel_tablet     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension; F_tab (unitless)")             # Table 3 theta_7 = 1.09 (RSE 8%)
     lffoodsus <- log(0.87); label("Relative bioavailability of fasted vs fed suspension; F_food,sus (unitless)")        # Table 3 theta_8 = 0.87 (RSE 8%)
 
     # Inter-individual variability. Block covariance matrix on (etalcl, etalvc)
@@ -265,7 +265,7 @@ Fisher_2008_fosamprenavir <- function() {
     # log(F) = log(F_tab) * FORM_TABLET + log(F_food,sus) * (1 - FORM_TABLET) * (1 - FED)
     # Reproduces the three structural F levels exactly: 1.0 (suspension, fed),
     # 1.09 (tablet, any food state), 0.87 (suspension, fasted).
-    f(depot) <- exp(lftab * FORM_TABLET + lffoodsus * (1 - FORM_TABLET) * (1 - FED))
+    f(depot) <- exp(lfrel_tablet * FORM_TABLET + lffoodsus * (1 - FORM_TABLET) * (1 - FED))
 
     # Observed amprenavir (APV) concentration. Dose in mg, vc in L -> central/vc
     # is mg/L = ug/mL, matching the source poster's reported concentration units.
