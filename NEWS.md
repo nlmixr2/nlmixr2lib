@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Selig 2022 piperacillin and tazobactam ([doi:10.3390/antibiotics11050618](https://doi.org/10.3390/antibiotics11050618)) -- critically ill adults with non-burn trauma or burn injury.
+- Add Gomez-Segura 2022 carprofen ([doi:10.3390/pharmaceutics14051045](https://doi.org/10.3390/pharmaceutics14051045)) -- healthy anesthetized Yorkshire-Landrace swine.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

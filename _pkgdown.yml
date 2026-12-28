@@ -2720,6 +2720,8 @@ navbar:
         href: articles/Munn_2024_carprofen_moxidectin_internal_standard.html
       - text: "Carprofen raw (Munn 2024)"
         href: articles/Munn_2024_carprofen_moxidectin_internal_standard.html
+      - text: "Carprofen swine (GomezSegura 2022)"
+        href: articles/GomezSegura_2022_carprofen_swine.html
       - text: "Cart liver tumor mouse (Tsai 2022)"
         href: articles/Tsai_2022_cart_local_delivery.html
       - text: "Cart pleural tumor mouse (Tsai 2022)"
@@ -19383,6 +19385,7 @@ articles:
   - articles/Gomeni_2020_indomethacin
   - articles/Gomeni_2023_paliperidone
   - articles/Gomes_2017_gentamicin
+  - articles/GomezSegura_2022_carprofen_swine
   - articles/Goncalves_2017_primaquine
   - articles/Goncalves_2021_sarscov2_macaque
   - articles/Gong_2011_warfarin
