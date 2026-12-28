@@ -200,6 +200,8 @@
 
 - Add Byun 2022 Coxian transit-compartment tumor growth inhibition models ([doi:10.1038/s41598-022-13836-4](https://doi.org/10.1038/s41598-022-13836-4)) -- a mouse xenograft and lapatinib-treated SK-BR-3 breast cancer spheroids in vitro.
 
+- Add Lo Presti 2022 zoledronic acid uptake and IPP accumulation, Models 1 and 2 for the continuous and pulse experiments ([doi:10.3390/pharmaceutics14061262](https://doi.org/10.3390/pharmaceutics14061262)) -- in vitro, MCF-7 and T47D human breast cancer cell lines.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
