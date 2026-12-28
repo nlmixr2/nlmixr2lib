@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ghosh 2021 SARS-CoV-2 within-host viral dynamics and immune response QSP models ([doi:10.1007/s42979-021-00919-8](https://doi.org/10.1007/s42979-021-00919-8)) -- hospitalized adults with COVID-19 (Patient A and Patient B).
+- Add Stephenson 2021 PGT121 ([doi:10.1038/s41591-021-01509-0](https://doi.org/10.1038/s41591-021-01509-0)) -- HIV-uninfected healthy adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
