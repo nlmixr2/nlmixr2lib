@@ -1,0 +1,459 @@
+---
+title: "Amantadine in horses (Riley 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amantadine in horses (Riley 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Riley_2026_amantadine_horse"))$reference`
+* Article: <https://doi.org/10.1186/s12917-026-05672-9>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13520257/>
+
+Riley 2026 describes the pharmacokinetics of the NMDA-receptor antagonist
+amantadine in horses, as a first step towards using it for maladaptive
+(central-sensitisation) pain. Eight horses received a single 5 mg/kg IV bolus
+and single oral doses of 3, 5 and 10 mg/kg amantadine hydrochloride in a
+randomised four-way crossover. After a non-compartmental analysis (Table 1),
+all IV and oral concentrations were fitted simultaneously in Phoenix NLME
+(FOCE with interaction). The final model (Table 2) is two-compartment with
+first-order oral absorption, a logit-normal oral bioavailability, exponential
+between-subject variability on the volumes and clearances, and a
+multiplicative (proportional) residual error.
+
+Every volume and clearance in Table 2 is reported **per kilogram** (L/kg,
+mL/min/kg), so the packaged model multiplies each by `WT` with a fixed
+exponent of 1, and doses are given in mg. Clearances are converted from
+mL/min/kg to L/h/kg in `ini()` (x 60 / 1000) so that the time unit is hours,
+and `Cc` is returned in ng/mL, the unit of the paper's tables and figures.
+
+```{r model}
+mod <- readModelDb("Riley_2026_amantadine_horse")
+ui <- rxode2::rxode(mod)
+
+# Typical values read back out of the packaged model.
+tv <- setNames(ui$iniDf$est, ui$iniDf$name)
+TV <- list(
+  ka = exp(tv[["lka"]]),
+  vc = exp(tv[["lvc"]]),
+  vp = exp(tv[["lvp"]]),
+  cl = exp(tv[["lcl"]]),
+  q = exp(tv[["lq"]]),
+  fdepot = plogis(tv[["logitfdepot"]])
+)
+str(TV)
+```
+
+# Population
+
+Eight healthy, university-owned Thoroughbred horses (5 geldings, 3 mares),
+3-6 years old and weighing 547.6 +/- 39.2 kg, were studied at the University
+of California, Davis (Methods, Animals). Food was withheld for 10-12 h before
+and 2 h after dosing. The IV dose was compounded from pharmaceutical-grade
+amantadine hydrochloride powder and given as a jugular bolus; oral tablets were
+suspended in water and given with a dosing syringe into the oral cavity.
+Blood was sampled before dosing and at 5, 10, 15, 30 and 45 min and 1, 2, 3,
+4, 5, 6, 8, 12, 18, 24, 30, 36, 48, 72 and 96 h. The LC-MS/MS limit of
+quantitation was 0.1 ng/mL, and concentrations below it were excluded from both
+analyses.
+
+```{r population}
+pop <- readModelDb("Riley_2026_amantadine_horse")()$population
+pop[c("species", "n_subjects", "age_range", "weight_range", "sex_female_pct")]
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | 3.16 1/h | Table 2, tvKa |
+| `lvc` (V) | 3.19 L/kg | Table 2, tvV |
+| `lvp` (V2) | 2.17 L/kg | Table 2, tvV2 |
+| `lcl` (Cl) | 22.4 mL/min/kg = 1.344 L/h/kg | Table 2, tvCl |
+| `lq` (Cl2) | 6.78 mL/min/kg = 0.4068 L/h/kg | Table 2, tvCl2 |
+| `logitfdepot` (Fbio) | 23.2%, held on the logit scale | Table 2, tvFbio; logit-normal per Methods, Pharmacokinetic analysis |
+| `etalvc`, `etalvp`, `etalcl`, `etalq` | 0.093, 0.039, 0.042, 0.154 | Table 2, Between subject variability block (omega^2; %CV 31.1, 19.9, 20.6, 40.8) |
+| `etalogitfdepot` | 0.138 (logit scale) | Table 2, Fbio row (%CV 38.5) |
+| `propSd` | 0.40 | Table 2, stdev0; 'multiplicative error model' in Results |
+| Two-compartment structure, clearance parameterisation | n/a | Results, paragraph before Table 2 |
+| Diagonal OMEGA, log-normal random effects, logit-normal F | n/a | Methods, Pharmacokinetic analysis |
+| Per-kilogram scaling of volumes and clearances | n/a | Table 2 units (L/kg, mL/min/kg) and per-kilogram dosing |
+
+# Structural checks against the published derived parameters
+
+Table 2 also reports three derived parameters that are deterministic functions
+of the typical values. Reproducing them confirms the transcription and, for
+the half-lives, that the mL/min/kg clearances were converted to the hour time
+scale correctly.
+
+```{r derived}
+vss <- TV$vc + TV$vp
+derived <- tibble::tibble(
+  parameter = c("K10 HL", "Effective HL", "Vdss"),
+  units = c("h", "h", "L/kg"),
+  # K10 half-life = log(2) * V / Cl. 'Effective half-life' is log(2) times the
+  # mean residence time Vss / Cl, which reproduces the printed 2.76 h.
+  model = c(log(2) * TV$vc / TV$cl, log(2) * vss / TV$cl, vss),
+  published = c(1.64, 2.76, 5.36)
+) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+
+derived |>
+  mutate(across(c(model, published, pct_diff), \(x) round(x, 3))) |>
+  rename(
+    "Derived parameter" = parameter,
+    "Units" = units,
+    "Model" = model,
+    "Riley 2026 Table 2" = published,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Model-derived parameters vs Riley 2026 Table 2.")
+
+# Deterministic arithmetic on printed 3-significant-figure values.
+stopifnot(max(abs(derived$pct_diff)) < 0.5)
+
+# Disposition half-lives from the eigenvalues of the two-compartment rate
+# matrix (Table 2 does not print them; they are shown for orientation).
+k10 <- TV$cl / TV$vc
+k12 <- TV$q / TV$vc
+k21 <- TV$q / TV$vp
+rate_matrix <- matrix(c(-(k10 + k12), k21, k12, -k21), nrow = 2, byrow = TRUE)
+half_lives <- sort(log(2) / -Re(eigen(rate_matrix)$values))
+setNames(round(half_lives, 2), c("alpha HL (h)", "beta HL (h)"))
+```
+
+# Virtual cohort
+
+The observed concentrations are not public. Each of the four treatments is
+simulated in its own cohort of 200 horses with body weight drawn from a normal
+distribution matching the reported 547.6 +/- 39.2 kg. Because every volume and
+clearance scales linearly with `WT` and the doses are per kilogram, body weight
+cancels out of the predicted concentration, so the weight distribution only
+sets the absolute mg doses. Observations are made on the `central` state at
+the paper's sampling times, and concentrations below the 0.1 ng/mL limit of
+quantitation are removed before NCA, as in the paper.
+
+```{r cohort}
+rxode2::rxSetSeed(20260623)
+set.seed(20260623)
+
+N_ARM <- 200L
+LOQ <- 0.1 # ng/mL
+sample_times <- c(0, 5, 10, 15, 30, 45) / 60
+sample_times <- c(sample_times, 1, 2, 3, 4, 5, 6, 8, 12, 18, 24, 30, 36, 48, 72, 96)
+
+arms <- tibble::tibble(
+  treatment = c("IV 5 mg/kg", "Oral 3 mg/kg", "Oral 5 mg/kg", "Oral 10 mg/kg"),
+  dose_mgkg = c(5, 3, 5, 10),
+  cmt = c("central", "depot", "depot", "depot"),
+  route = c("intravascular", "extravascular", "extravascular", "extravascular")
+)
+
+make_arm <- function(i, obs_times) {
+  wt <- rnorm(N_ARM, 547.6, 39.2)
+  ids <- (i - 1L) * 1000L + seq_len(N_ARM)
+  dose <- data.frame(
+    id = ids, time = 0, amt = arms$dose_mgkg[i] * wt, evid = 1L,
+    cmt = arms$cmt[i], WT = wt, treatment = arms$treatment[i]
+  )
+  obs <- data.frame(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, times = N_ARM),
+    amt = NA_real_, evid = 0L, cmt = "central",
+    WT = rep(wt, each = length(obs_times)),
+    treatment = arms$treatment[i]
+  )
+  rbind(dose, obs)
+}
+
+events <- bind_rows(lapply(seq_len(nrow(arms)), make_arm, obs_times = sample_times))
+sim <- rxode2::rxSolve(mod, events, keep = "treatment", returnType = "data.frame") |>
+  mutate(treatment = factor(treatment, levels = arms$treatment))
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Riley 2026: mean +/- SD plasma amantadine after a single 5 mg/kg IV dose (simulated, values below the LOQ removed)."}
+# Mean +/- SD of the quantifiable simulated concentrations at each sampling
+# time, as the paper plotted the observed data.
+summ <- sim |>
+  filter(time > 0, Cc >= LOQ) |>
+  group_by(treatment, time) |>
+  summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop") |>
+  mutate(lo = pmax(mean - sd, 0.01), hi = mean + sd)
+
+summ |>
+  filter(treatment == "IV 5 mg/kg", time <= 48) |>
+  ggplot(aes(time, mean)) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.6) +
+  geom_line() +
+  geom_point() +
+  scale_y_log10(limits = c(0.01, 10000)) +
+  scale_x_continuous(breaks = seq(0, 48, 12)) +
+  labs(x = "Time (h)", y = "Plasma amantadine (ng/mL)") +
+  theme_bw()
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Riley 2026: mean +/- SD plasma amantadine after single oral doses of 3, 5 and 10 mg/kg (simulated, values below the LOQ removed)."}
+summ |>
+  filter(treatment != "IV 5 mg/kg") |>
+  ggplot(aes(time, mean, colour = treatment)) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.6) +
+  geom_line() +
+  geom_point() +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  scale_x_continuous(breaks = seq(0, 96, 12)) +
+  labs(x = "Time (h)", y = "Plasma amantadine (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+The simulated profiles reproduce the shape of Figures 1 and 2: a steep
+distribution phase after the IV bolus, peaks within about 1 h after oral
+dosing, and terminal concentrations falling to the 0.1 ng/mL limit of
+quantitation by about 48 h. The Discussion quotes a 12-h concentration of
+18.1 ng/mL after 10 mg/kg orally; the simulated median at 12 h is compared
+below.
+
+```{r c12}
+c12 <- sim |>
+  filter(treatment == "Oral 10 mg/kg", time == 12) |>
+  summarise(median = median(Cc), mean = mean(Cc))
+c12
+# Structural: a mis-transcribed clearance, F, salt basis or unit conversion
+# moves the whole distribution far more than this. The bound is wide because
+# 18.1 ng/mL is the observed mean of only eight horses and the simulated median
+# itself carries Monte Carlo error of several percent.
+stopifnot(abs(100 * (c12$median - 18.1) / 18.1) < 35)
+```
+
+# PKNCA validation
+
+## Typical-value check against the closed form
+
+With all random effects set to zero the AUC to infinity is exactly
+`F * Dose / CL` (IV: `F = 1`). Running PKNCA on a dense typical-value grid and
+recovering that closed form checks both the model and the NCA setup used
+below.
+
+```{r nca-typical}
+dense <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25), seq(24, 96, by = 1))))
+events_typ <- events |>
+  filter(id %% 1000L == 1L) |>
+  select(-amt, -WT) |>
+  filter(evid == 1L) |>
+  mutate(WT = 500, amt = arms$dose_mgkg[match(treatment, arms$treatment)] * 500)
+events_typ <- bind_rows(
+  events_typ,
+  data.frame(
+    id = rep(events_typ$id, each = length(dense)),
+    time = rep(dense, times = nrow(events_typ)),
+    amt = NA_real_, evid = 0L, cmt = "central", WT = 500,
+    treatment = rep(events_typ$treatment, each = length(dense))
+  )
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events_typ,
+  keep = "treatment", returnType = "data.frame"
+) |>
+  mutate(route = arms$route[match(treatment, arms$treatment)])
+
+conc_typ <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_typ <- events_typ |>
+  filter(evid == 1L) |>
+  mutate(route = arms$route[match(treatment, arms$treatment)]) |>
+  select(id, time, amt, treatment, route)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, route = "route"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+auc_typ <- as.data.frame(nca_typ) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(
+    dose_mgkg = arms$dose_mgkg[match(treatment, arms$treatment)],
+    f = ifelse(treatment == "IV 5 mg/kg", 1, TV$fdepot),
+    closed_form = 1000 * f * dose_mgkg / TV$cl,
+    pct_diff = 100 * (PPORRES - closed_form) / closed_form
+  ) |>
+  select(treatment, PPORRES, closed_form, pct_diff)
+auc_typ |>
+  mutate(across(c(PPORRES, closed_form, pct_diff), \(x) round(x, 2))) |>
+  rename(
+    "Treatment" = treatment,
+    "PKNCA AUC0-inf (ng*h/mL)" = PPORRES,
+    "F * Dose / CL (ng*h/mL)" = closed_form,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable()
+# Same parameters on both sides; the difference is trapezoidal error only.
+stopifnot(max(abs(auc_typ$pct_diff)) < 1)
+```
+
+## Simulated cohort against Table 1
+
+PKNCA is run on the simulated cohort at the paper's sampling times with
+concentrations below the limit of quantitation removed. For the IV arm the
+concentration at time 0 is the model's post-bolus value, which PKNCA uses as
+`c0`. Table 1 reports means; `ncaComparisonTable()` summarises the simulated
+cohort by its median.
+
+```{r nca-cohort}
+conc_sim <- sim |>
+  mutate(Cc = ifelse(time > 0 & Cc < LOQ, NA_real_, Cc)) |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = as.character(treatment)) |>
+  select(id, time, Cc, treatment)
+dose_sim <- events |>
+  filter(evid == 1L) |>
+  mutate(route = arms$route[match(treatment, arms$treatment)]) |>
+  select(id, time, amt, treatment, route)
+
+nca_sim <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sim, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_sim, amt ~ time | treatment + id, route = "route"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+nca_res <- as.data.frame(nca_sim)
+
+# Riley 2026 Table 1 (means; Tmax medians). For the IV arm Table 1 reports the
+# back-extrapolated C(0) rather than a Cmax; it is compared as the IV Cmax,
+# which for a bolus is the model's post-dose concentration.
+reference <- data.frame(
+  treatment = arms$treatment,
+  cmax = c(4257.6, 208.7, 347.9, 478.9),
+  tmax = c(NA, 0.63, 0.63, 1.0),
+  aucinf.obs = c(3921.2, 554.8, 1042.9, 1614.8),
+  half.life = c(3.90, 3.87, 4.21, 4.87)
+)
+
+simulated <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  filter(!(treatment == "IV 5 mg/kg" & PPTESTCD == "tmax")) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+cmp <- ncaComparisonTable(
+  simulated, reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h")
+)
+knitr::kable(cmp, caption = "Simulated (median) vs Riley 2026 Table 1 (mean; Tmax median).")
+attr(cmp, "footnote")
+
+med_auc <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(median = median(PPORRES, na.rm = TRUE)) |>
+  left_join(reference |> select(treatment, aucinf.obs), by = "treatment") |>
+  mutate(pct_diff = 100 * (median - aucinf.obs) / aucinf.obs)
+
+# Structural check on exposure, pooled so that it rests on 600 oral and 200 IV
+# horses rather than on one arm's median: the median dose-normalised AUC0-inf
+# against Table 1's AUCinf/D (IV: AUCinf / 5). Exposure is set by Dose, F and
+# CL, which a transcription, salt or unit error would move by far more than
+# these bounds.
+auc_dn <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(
+    dose_mgkg = arms$dose_mgkg[match(treatment, arms$treatment)],
+    route = ifelse(treatment == "IV 5 mg/kg", "IV", "Oral")
+  ) |>
+  group_by(route) |>
+  summarise(median_auc_d = median(PPORRES / dose_mgkg, na.rm = TRUE)) |>
+  mutate(
+    table1_auc_d = c(IV = 3921.2 / 5, Oral = mean(c(184.6, 208.7, 160.3)))[route],
+    pct_diff = 100 * (median_auc_d - table1_auc_d) / table1_auc_d
+  )
+auc_dn
+stopifnot(all(abs(auc_dn$pct_diff) < 15))
+
+# Bioavailability, as Table 1 computes it: dose-normalised oral AUC over the
+# dose-normalised IV AUC (here from the cohort medians).
+auc_d <- med_auc |>
+  mutate(dose_mgkg = arms$dose_mgkg[match(treatment, arms$treatment)], auc_d = median / dose_mgkg)
+f_nca <- 100 * auc_d$auc_d[auc_d$treatment != "IV 5 mg/kg"] /
+  auc_d$auc_d[auc_d$treatment == "IV 5 mg/kg"]
+round(setNames(f_nca, auc_d$treatment[auc_d$treatment != "IV 5 mg/kg"]), 1)
+```
+
+AUC0-inf agrees with Table 1 within 20% in every arm (the 5 mg/kg oral arm,
+whose observed mean AUC/D is the highest of the three oral doses, is the
+furthest off), and the NCA bioavailability recomputed from the simulated
+medians (about 22-24%) matches both the model's 23.2% and Table 1's 24.7,
+27.2 and 20.2%. The starred rows are properties of the published model, not of
+the transcription:
+
+* **IV C(0).** Table 1 gives a back-extrapolated C(0) of 4,258 +/- 3,087
+  ng/mL, and the Discussion reports 2,366-4,743 ng/mL at 5 min in five horses.
+  A two-compartment model with a central volume of 3.19 L/kg cannot exceed
+  5 mg/kg / 3.19 L/kg = 1,567 ng/mL in a typical horse, so the earliest IV
+  concentrations are under-predicted. The authors also evaluated a
+  three-compartment model and selected the two-compartment one on goodness of
+  fit; the very rapid initial phase it does not capture lasts minutes and has
+  little weight in AUC.
+* **Oral Cmax at 3 and 5 mg/kg.** The simulated medians are about 28-31%
+  below the observed means. Table 1 shows dose-normalised Cmax falling from
+  about 70 to 48 ng/mL per mg/kg between 5 and 10 mg/kg, which a linear model
+  with one Ka and one F cannot reproduce; the fitted model lies between the
+  dose groups (10 mg/kg Cmax is slightly over-predicted).
+* **Tmax at 10 mg/kg.** With a single Ka the model predicts the same Tmax
+  (the 0.75 h sample) at every dose, while the observed median shifted to the
+  1 h sample at 10 mg/kg. On the paper's discrete sampling grid this is one
+  sampling interval.
+* **Terminal half-life.** The model's beta half-life is 5.3 h, and PKNCA on
+  the simulated profiles returns about 5.5 h, against NCA means of 3.9-4.9 h.
+  The NCA half-lives are individual fits over the last quantifiable points;
+  the population model's terminal phase is driven by the whole profile, and
+  Figure 1 itself shows a terminal slope near 5 h between 12 and 48 h.
+
+# Assumptions and deviations
+
+* **Dose basis.** Doses are amantadine hydrochloride as administered; the
+  paper does not convert to base. The Table 1 IV clearance (22.2 mL/min/kg)
+  equals the nominal 5 mg/kg salt dose over the observed AUC, and the model
+  clearance (22.4 mL/min/kg) matches it, so the packaged model must be dosed
+  with the salt amount. Dosing in amantadine base would under-predict
+  concentrations by about 19%.
+* **Per-kilogram scaling.** All volumes and clearances are multiplied by
+  `WT` (exponent 1). The paper did not test covariates; this is the
+  per-kilogram normalisation of the fit, not an estimated weight effect.
+* **Clearance units.** Table 2 prints clearances in mL/min/kg; they are
+  converted to L/h/kg. The derived K10 and effective half-lives in Table 2
+  reproduce only with this conversion (checked above).
+* **No variability on Ka.** The Methods state that random effects were
+  included 'for all structural variables', but Table 2 lists between-subject
+  variability for V, V2, Cl, Cl2 and Fbio only. No eta is carried on Ka.
+* **Variance column.** The first number in each between-subject-variability
+  row of Table 2 is read as the variance omega^2: 100 * sqrt(exp(omega^2) - 1)
+  reproduces the adjacent %CV to within 0.2 percentage points for every row.
+* **Bioavailability on the logit scale.** The Methods state F was modelled as
+  logit-normal; the typical 23.2% is stored as `qlogis(0.232)` and its
+  variance 0.138 applies on the logit scale.
+* **Table 2 footnote.** The footnote defines tvlag, alpha HL and beta HL, but
+  none appears in the table; no absorption lag time is included.
+* **NCA method.** Table 1 describes the AUC method as 'log up-linear down';
+  PKNCA's default linear-up/log-down is used here. With dense simulated data
+  the choice changes AUC0-inf by well under 1%.
+* **Physiological endpoints.** Step counts, heart rate and gastrointestinal
+  borborygmi were analysed by repeated-measures ANOVA against baseline, not by
+  an exposure-response model, so no pharmacodynamic model is packaged.
+* **Errata.** A web search in December 2026 found no erratum or correction
+  for Riley 2026.

@@ -1,0 +1,23 @@
+names:
+- SCORE_AMAYO
+type: continuous
+scope: general
+units: (score)
+description: 'Adapted (modified) Mayo score for ulcerative colitis: the sum of the
+  stool-frequency, rectal-bleeding and endoscopic subscores (each 0-3), range 0-9,
+  WITHOUT the physician global assessment. Higher values indicate more active disease.
+  Usually the baseline value; time-fixed per subject unless a model says otherwise.
+  Units: 0-9.'
+example_models:
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+notes: 'Reference: papers often dichotomize it at a stratification threshold; compute
+  the indicator in `model()` from this column and document the threshold per model.
+  Member of the `SCORE_<INSTRUMENT>` family. Distinct from `SCORE_PMAYO` (partial
+  Mayo: stool frequency + rectal bleeding + physician global, no endoscopy) and from
+  `SCORE_MAYO_E` (the endoscopic subscore alone, 0-3). The full Mayo score (0-12)
+  adds the physician global assessment to the adapted score.'
+gloss: canonical for Adapted Mayo score
+section: Inflammatory-bowel-disease disease-activity covariates

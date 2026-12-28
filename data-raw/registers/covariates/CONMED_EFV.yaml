@@ -1,0 +1,69 @@
+names:
+- CONMED_EFV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving efavirenz (EFV)-based antiretroviral therapy
+  as the third agent in a combination ART regimen; 0 = subject is on the comparator
+  regimen specified by the source paper (typically a protease-inhibitor-based regimen
+  such as standard lopinavir/ritonavir 4:1). Efavirenz is a CYP3A and UGT inducer,
+  so the indicator is used to flag PXR-mediated induction of metabolic clearance for
+  co-administered antiretrovirals.
+reference_category: 0 (non-EFV reference regimen, paper-defined; e.g., LPV/r 4:1 in
+  Tikiso 2021).
+source_aliases:
+- alias: EFV
+  note: '`EFV` -- used in `Tikiso_2021_abacavir.R` (the dataset''s paper-defined indicator,
+    1 = on EFV-based ART, 0 = on standard LPV/r 4:1).'
+  from: bullet
+- alias: ART
+  note: '`ART` -- used in `Sundell_2021_rifampicin.R` (Sundell 2021 study arm B, 1
+    = on efavirenz-based ART (efavirenz, lamivudine and zidovudine or tenofovir) when
+    TB therapy started, 0 = HIV-treatment naive).'
+  from: bullet
+- alias: efavirenz
+  note: '`efavirenz` -- used in `Courlet_2021_amlodipine.R` (Courlet 2021 Table 2
+    ''theta efavirenz''; 1 = on efavirenz, 0 = ARVs devoid of CYP3A4 interaction potential
+    in people living with HIV).'
+  from: bullet
+- alias: efavirenz
+  note: '`efavirenz` -- used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Figure
+    3 forest plot arm, efavirenz 600 mg once daily as the index *moderate* CYP3A4
+    inducer; relative CYP3A4 activity 2.08 back-solved from the published dordaviprone
+    AUC ratio of 0.349). Here efavirenz is a probe perpetrator in a DDI simulation
+    rather than a component of an ART regimen, so the reference is simply "no efavirenz".
+    Same usage in `Huth_2019_siponimod.R` (Huth 2019 Table 3 column ''Moderate 3A4
+    inducer'').'
+  from: bullet
+example_models:
+- Tikiso_2021_abacavir.R
+- Svensson_2013_bedaquiline.R
+- Hoglund_2015_lumefantrine.R
+- Hoglund_2015_artemether.R
+- Kay_2020_lumefantrine.R
+- Kay_2022_lumefantrine.R
+- Bukkems_2021_raltegravir.R
+- Adeojo_2024_levonorgestrel.R
+- Jaiswal_2025_dordaviprone.R
+- Huth_2019_siponimod.R
+- Li_2018_guanfacine.R
+- Ezuruike_2018_ethinylestradiol.R
+- Salinger_2019_pretomanid.R
+- Wang_2020_delamanid.R
+- Courlet_2021_amlodipine.R
+- Francis_2020_lumefantrine.R
+- Nassar_2022_midazolam.R
+- Maganda_2015_lumefantrine.R
+- Huth_2022_remibrutinib.R
+- Galileya_2023_isoniazid.R
+- Francis_2021_medroxyprogesterone.R
+- Sundell_2021_rifampicin.R
+notes: 'Specific scope because the comparator regimen (LPV/r 4:1 in Tikiso 2021) is
+  paper-defined; future ART population-PK models that test EFV-vs-other contrasts
+  should extend the example list when the comparator matches, or register a finer-grained
+  sibling indicator otherwise. The reference category is paper-defined and is NOT
+  always another ART regimen: Hoglund 2015, Kay 2020/2022 and Adeojo 2024 use a no-efavirenz
+  (in Adeojo 2024, no-ART) reference rather than an active comparator, so read each
+  example''s stated reference before transferring a coefficient.'
+gloss: canonical for concomitant efavirenz indicator
+section: Concomitant / prior medication

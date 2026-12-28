@@ -1,0 +1,24 @@
+names:
+- cl_time_max
+type: paper-named-param
+role: Signed magnitude of the clearance change approached as `t >> cl_t50`. In the
+scale: carried bare in `ini()`, signed, and never log-transformed, when the source
+source_aliases:
+- alias: cl_hill_max
+  note: '`cl_hill_max` / `lcl_hill_max` -- prior name (pre-2026-08-31 rename; see
+    Notes).'
+  from: bullet
+- alias: lcl_time_max
+  note: '`lcl_time_max` -- retired 2026-12-01: it read as the log of a quantity that
+    is usually'
+  from: bullet
+example_models:
+- Bajaj_2017_nivolumab.R
+- Chen_2024_adebrelimab.R
+- Jiang_2025_fanastomig.R
+- Masters_2022_avelumab.R
+- Du_2025_repotrectinib.R
+- Bonate_2004_apomine.R
+notes: The 2026-08-31 rename from `cl_hill_*` makes the name carry the
+gloss: canonical signed maximum magnitude of a sigmoidal-in-time clearance change
+section: Bare structural PK parameters

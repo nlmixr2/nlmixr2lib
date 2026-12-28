@@ -1,0 +1,56 @@
+names:
+- S1A2
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Categorical CYP1A2-modifying co-medication / phenotype indicator carried
+  per subject in the DDMODEL00000281 lidocaine bundle''s simulated dataset. Integer
+  code; in the `NA_NA_lidocaine.R` model the value `S1A2 == 3` selects the "CYP1A2
+  inducer present" sub-cohort (lidocaine N-deethylation to MEGX is CYP1A2-mediated,
+  so the modifier acts on the GX elimination rate constant K30 in the source''s parameterisation).
+  Other integer codes (0, 1, 2) are pooled into the reference. Units: integer-coded
+  categorical.'
+reference_category: '`S1A2 != 3` (i.e., values 0, 1, 2) -- pooled into the reference.'
+source_aliases:
+- alias: S1A2
+  note: '`S1A2` -- the column header used in the DDMORE bundle''s `.ctl` `$INPUT`
+    and the simulated dataset, with sibling columns `D1A2` and `H1A2` carried in the
+    data file but dropped via `=DROP` in the source `.ctl`.'
+  from: header
+- alias: D1A2
+  note: '`S1A2` -- the column header used in the DDMORE bundle''s `.ctl` `$INPUT`
+    and the simulated dataset, with sibling columns `D1A2` and `H1A2` carried in the
+    data file but dropped via `=DROP` in the source `.ctl`.'
+  from: header
+- alias: H1A2
+  note: '`S1A2` -- the column header used in the DDMORE bundle''s `.ctl` `$INPUT`
+    and the simulated dataset, with sibling columns `D1A2` and `H1A2` carried in the
+    data file but dropped via `=DROP` in the source `.ctl`.'
+  from: header
+example_models:
+- NA_NA_lidocaine.R
+- Bursi_2017_lidocaine.R
+notes: 'The DDMODEL00000281 bundle''s linked publication -- recorded here as unidentifiable
+  when this entry was written -- has since been identified as Bursi et al. (2017)
+  Eur J Drug Metab Pharmacokinet 42(5):801-814, doi:10.1007/s13318-017-0400-7, extracted
+  as `Bursi_2017_lidocaine.R`. That paper settles the covariate''s meaning: Sect.
+  2.7.4 explores "the effect of concomitant medications, such as atenolol (ATEN),
+  a cytochrome P450 1A2 (CYP1A2) substrate, and metoprolol and beta-blockers, as separate
+  group" and states that "Concomitant medication was expressed as binary data (concomitant
+  medication yes or no)". So the concept is a concomitant CYP1A2-**substrate** co-medication
+  indicator (competition for the isozyme that N-deethylates lidocaine), not the CYP1A2-**induction**
+  / smoking indicator this entry previously guessed at; the paper''s Table 3 modifier
+  of +0.852 /h on K30 corresponds to the bundle''s +0.853. Two encodings of the one
+  concept therefore coexist and both are correct for their own source: the paper carries
+  a plain **binary** yes/no column, while the bundle''s simulated dataset carries
+  an **integer** code whose level 3 is that column''s "yes" level. Read the `Example
+  models` derivation to see which encoding a given model expects; supply a 0/1 column
+  for `Bursi_2017_lidocaine.R` and the integer code for `NA_NA_lidocaine.R`. Scope
+  stays `specific` because the integer coding remains dataset-specific. Sibling columns
+  `D1A2` and `H1A2` are dropped via `=DROP` in the bundle''s `.ctl`, so only the level-3
+  indicator is structurally identifiable from the surviving model code. If a future
+  model needs a richer encoding of CYP1A2 modulation, register a separate canonical
+  (e.g., `CYP1A2_IND`) rather than overloading `S1A2`.'
+gloss: canonical for source-protocol CYP1A2 substrate / co-medication categorical
+  indicator
+section: Formulation / assay / study

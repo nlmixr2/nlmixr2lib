@@ -1,0 +1,12 @@
+names:
+- nsclc_nonsquam
+type_qualifier: tumour
+role: Non-squamous non-small-cell lung cancer, the complement of `TUMTP_NSCLC_SQUAM`
+  within NSCLC; the other tumour-type levels come from the `TUMTP_<X>` covariates.
+source_aliases:
+- alias: nsqNSCLC
+  note: '`nsqNSCLC`, `non-sq NSCLC`.'
+  from: header
+example_models: Wang_2026_serplulimab.R
+gloss: non-squamous NSCLC tumour-type stratum level
+section: Stratum-suffixed parameters

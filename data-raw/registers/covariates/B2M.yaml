@@ -1,0 +1,20 @@
+names:
+- B2M
+type: continuous
+scope: general
+units: mg/L
+description: Serum beta-2-microglobulin concentration. Low-molecular-weight (~12 kDa)
+  protein freely filtered at the glomerulus and reabsorbed in the proximal tubule;
+  serum levels rise with renal impairment, with increased plasma-cell turnover in
+  multiple myeloma, and with broader lymphoid-cell turnover. Used in oncology PK analyses
+  both as a renal-function proxy and as a tumor-burden / disease-severity covariate.
+example_models:
+- Fau_2020_isatuximab.R
+- Ide_2022_elotuzumab.R
+notes: 'Reference: used with power scaling `(B2M / ref)^exponent`. Reference values
+  observed: 3.90 mg/L (Fau 2020 multiple-myeloma cohort median). In multiple myeloma
+  B2M is part of the International Staging System (ISS); in routine PK analyses it
+  is interpreted simultaneously as a renal-function and disease-burden marker. Document
+  the interpretation per-model via `covariateData[[B2M]]$notes`.'
+gloss: canonical for serum beta-2-microglobulin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

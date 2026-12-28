@@ -1,0 +1,18 @@
+names:
+- STUDY_COMET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of the COMET study (EudraCT 2019-001157-13; open-label
+  single intravenous [64Cu]CuCl2 dose in 3 healthy adults and 3 heterozygous ATP7B
+  carriers, Austria), 0 = subject from the pooled literature data. Time-fixed per
+  subject.
+reference_category: 0 (literature-data subject; set 0 to simulate new patients).
+source_aliases:
+- alias: isCOMET
+  note: '`isCOMET` -- Lindauer 2026 NONMEM `$INPUT` column. Used in `Lindauer_2026_copper.R`.'
+  from: bullet
+example_models: Lindauer_2026_copper.R
+notes: Auto-approved member of the `STUDY_<id>` family.
+gloss: canonical for the COMET radiocopper study participant indicator
+section: Formulation / assay / study

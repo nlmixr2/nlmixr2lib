@@ -96,7 +96,7 @@ Zuo_2016_UDCA <- function() {
     # All values are 1/h. Log-transformed because the paper reports them
     # as positive point estimates from least-squares parameter optimisation
     # (MATLAB Optimization Toolbox).
-    lk_si    <- log(16.61); label("Stomach -> intestine rate constant K_SI; UDCA (1/h)")            # Table 1
+    lkst    <- log(16.61); label("Stomach -> intestine rate constant K_SI; UDCA (1/h)")            # Table 1
     lk_ip0   <- log(2.70);  label("Intestine -> portal rate constant K_IP,0 for UDCA (1/h)")        # Table 1
     lk_pb0   <- log(0.61);  label("Portal -> blood rate constant K_PB,0 for UDCA (1/h)")            # Table 1
     lk_bp0   <- log(6.94);  label("Blood -> portal rate constant K_BP,0 for UDCA (1/h)")            # Table 1
@@ -153,7 +153,7 @@ Zuo_2016_UDCA <- function() {
     pbc_klb2_fr <- 0.10
 
     # === Rate constants (back-transformed from log scale). ===
-    k_si    <- exp(lk_si)
+    kst    <- exp(lkst)
     k_ip0   <- exp(lk_ip0);  k_ip1 <- exp(lk_ip1); k_ip2 <- k_ip1
     k_pb0   <- exp(lk_pb0);  k_pb1 <- exp(lk_pb1); k_pb2 <- k_pb1
     k_bp0   <- exp(lk_bp0);  k_bp1 <- exp(lk_bp1); k_bp2 <- k_bp1
@@ -192,8 +192,8 @@ Zuo_2016_UDCA <- function() {
     # Stomach receives the dose; zero-order release into intestine over a time
     # scale of 1 / K_SI (~3.6 minutes here), approximating the 0.5 h dissolution
     # square wave of the source paper (Methods).
-    d/dt(stomach_udca)   <- -k_si * stomach_udca
-    d/dt(intestine_udca) <-  k_si * stomach_udca +
+    d/dt(stomach_udca)   <- -kst * stomach_udca
+    d/dt(intestine_udca) <-  kst * stomach_udca +
                              k_bi0_eff * biliary_udca -
                              k_ip0 * intestine_udca -
                              k_if0 * intestine_udca

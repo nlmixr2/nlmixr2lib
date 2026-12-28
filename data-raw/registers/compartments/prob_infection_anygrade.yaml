@@ -1,0 +1,13 @@
+names:
+- prob_infection_anygrade
+role: Probability (0..1) that a patient has an infection of any grade (any preferred
+  term in the infections and infestations system organ class) as a treatment-emergent
+  adverse event, in a static landmark exposure-safety logistic model.
+example_models:
+- Sinnollareddy_2026_epcoritamab_bnhl_infection.R
+- Sinnollareddy_2026_epcoritamab_fl_infection.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Broader than `prob_infection`, which in its founding model counts
+  only invasive fungal or bacterial infections; the any-grade counterpart of `prob_infection_grade3`.
+gloss: canonical any-grade infection adverse-event probability output
+section: MBMA placebo / drug arm output compartments

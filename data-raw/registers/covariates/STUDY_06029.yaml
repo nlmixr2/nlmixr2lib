@@ -1,0 +1,22 @@
+names:
+- STUDY_06029
+type: binary
+scope: specific
+units: (binary)
+description: Trial 06029 (NCT01144416) indicator. 1 = subject is from trial 06029
+  of the Zandvliet 2016 integrated population PK analysis (phase III multiple-cycles
+  non-inferiority trial; single 150 ug SC dose per cycle); 0 = otherwise.
+reference_category: 0 (any non-06029 trial)
+source_aliases:
+- alias: STUD06029
+  note: '`STUD06029` -- source spelling in `Zandvliet_2016_corifollitropin_alfa.R`;
+    no value transformation.'
+  from: bullet
+example_models: Zandvliet_2016_corifollitropin_alfa.R
+notes: Subject-level / time-fixed. Multiplicative factor 1.26 on the total FSH immunoreactivity
+  prediction in trial 06029 (Zandvliet 2016 Table 3 theta_14). The trial effect was
+  introduced to account for unexplained between-trial differences in the FSH immunoreactivity
+  assay; it leaves corifollitropin alfa concentrations unaffected. Default 0 for general
+  simulation use; set to 1 only when replicating Zandvliet 2016 trial 06029.
+gloss: canonical for trial 06029 (NCT01144416) indicator
+section: Formulation / assay / study
