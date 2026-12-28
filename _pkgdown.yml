@@ -11782,6 +11782,8 @@ navbar:
         href: articles/vanDoorn_2021_paclitaxel.html
       - text: "Paclitaxel (vanEijk 2022)"
         href: articles/vanEijk_2022_paclitaxel.html
+      - text: "Paclitaxel cisplatin (Park 2022)"
+        href: articles/Park_2022_paclitaxel_cisplatin.html
       - text: "Paclitaxel crp (Nassar 2023)"
         href: articles/Nassar_2023_paclitaxel_crp_nsclc.html
       - text: "Paclitaxel human pbpk (Fu 2019)"
@@ -21313,6 +21315,7 @@ articles:
   - articles/Park_2014_triflusal
   - articles/Park_2016_imatinib
   - articles/Park_2021_acute_ischemic_stroke_mrs
+  - articles/Park_2022_paclitaxel_cisplatin
   - articles/Park_2023_bevacizumab
   - articles/Park_2023_everolimus
   - articles/Park_2023_mycophenolic_acid

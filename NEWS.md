@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gomez-Segura 2022 carprofen ([doi:10.3390/pharmaceutics14051045](https://doi.org/10.3390/pharmaceutics14051045)) -- healthy anesthetized Yorkshire-Landrace swine.
+- Add Park 2022 paclitaxel + cisplatin myelosuppression K-PD model ([doi:10.3390/pharmaceutics14050914](https://doi.org/10.3390/pharmaceutics14050914)) -- Korean adults with stage IIIB/IV non-small cell lung cancer receiving combination chemotherapy with reactive G-CSF support.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
