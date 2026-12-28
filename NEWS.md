@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gao 2021 mycophenolic acid enterohepatic-recirculation models for IV, oral and supralingual (dorsal-tongue patch) delivery ([doi:10.3390/pharmaceutics13040574](https://doi.org/10.3390/pharmaceutics13040574)) -- male Sprague-Dawley rats.
+- Add Burgert 2021 artefenomel (OZ439) and MMV390048 (MMV048) exponential within-host malaria PK/PD models ([doi:10.1128/AAC.01539-20](https://doi.org/10.1128/AAC.01539-20)) -- malaria-naive adults in *P. falciparum* (3D7) volunteer infection studies.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

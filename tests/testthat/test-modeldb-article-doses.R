@@ -318,6 +318,16 @@ articleMiscreditedDoses <- rbind(
       "`ev_iv` doses `central` and is solved with `mod_iv`; `ev_im` and `ev_sc`",
       "dose `depot` and carry `central` only as their observation grid"
     )
+  ),
+  data.frame(
+    model = "Burgert_2021_artefenomel",
+    state = "central",
+    reason = paste(
+      "the generic `sim_typ(mod, dose, cmt, rate, drug)` helper (and `nca_sim`,",
+      "`pk_arm`) dose `cmt = \"central\"` only on the `sim_typ(mmv, ...)` calls, the",
+      "zero-order MMV390048 model; the reader credits the literal to the first model",
+      "the article reads. Artefenomel is dosed only into `depot`"
+    )
   )
 )
 

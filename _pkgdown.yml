@@ -1002,6 +1002,8 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Artefenomel (Andrews 2021)"
         href: articles/Andrews_2021_artefenomel.html
+      - text: "Artefenomel (Burgert 2021)"
+        href: articles/Burgert_2021_antimalarial_clearance.html
       - text: "Artefenomel (McCarthy 2016)"
         href: articles/McCarthy_2016_artefenomel.html
       - text: "Artefenomel fullstudy (Andrews 2021)"
@@ -9348,6 +9350,8 @@ navbar:
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
       - text: "MMOT0530A pancreatic pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "MMV390048 (Burgert 2021)"
+        href: articles/Burgert_2021_antimalarial_clearance.html
       - text: "MRNA0184 cyno (Kaushal 2024)"
         href: articles/Kaushal_2024_mRNA0184.html
       - text: "MRNA0184 human (Kaushal 2024)"
@@ -17950,6 +17954,7 @@ articles:
   - articles/Bulitta_2024_contezolid
   - articles/Burbacher_2005_mercury
   - articles/Burger_2015_tb_eba
+  - articles/Burgert_2021_antimalarial_clearance
   - articles/Burghaus_2014_warfarin_qsp
   - articles/Burlot_2026_S65487
   - articles/Burmanczuk_2017_amoxicillin_penicillinGProcaine_cattle

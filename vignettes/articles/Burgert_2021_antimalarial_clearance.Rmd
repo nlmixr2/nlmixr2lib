@@ -1,0 +1,473 @@
+---
+title: "Antimalarial parasite clearance in volunteer infection studies (Burgert 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antimalarial parasite clearance in volunteer infection studies (Burgert 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Burgert_2021_artefenomel"))$reference`
+* Description (artefenomel / OZ439): `r rxode2::rxode(readModelDb("Burgert_2021_artefenomel"))$description`
+* Description (MMV390048 / MMV048): `r rxode2::rxode(readModelDb("Burgert_2021_MMV390048"))$description`
+* Article: <https://doi.org/10.1128/AAC.01539-20> (open access, PMC8097426)
+
+Burgert 2021 compared parasite clearance of two Medicines for Malaria Venture
+candidates -- the ozonide artefenomel (OZ439) and the PI4K inhibitor
+MMV390048 (MMV048) -- across three experimental systems: *P. berghei*-NMRI
+mice, *P. falciparum* (3D7)-SCID mice, and *P. falciparum* (3D7) human
+volunteer infection studies (VIS). This vignette packages the **human VIS
+exponential within-host model (model i)** for each drug, built on the
+two-compartment population PK that Monolix fitted to the VIS concentrations
+(kindly provided by MMV).
+
+The paper's **selected** within-host model (model S) is a discrete-time,
+age-structured difference equation (equations 7-9): parasite density is
+indexed by one-hour age bins over a 39-hour life cycle, advanced one bin per
+hour, with reproduction at age 1 and sequestration beyond age 25. That is a
+Leslie-matrix-style discrete map, not an ODE system, and its defining feature
+-- the oscillation from parasite synchrony and sequestration -- cannot be
+reproduced by an ODE with transit compartments. It is therefore **not
+packaged**. The exponential comparison model i (equations 10-12) collapses
+replication and death into one net growth rate and *is* ODE-expressible; it is
+what nlmixr2 can faithfully run, so it is what is packaged here. The
+accompanying murine ensemble models (equations 1-6) draw their parameters from
+Burgert 2020 (Sci Rep 10:4410, PMC7064600), which is not on disk, and are left
+for a separate extraction.
+
+```{r models}
+oz <- readModelDb("Burgert_2021_artefenomel")
+mmv <- readModelDb("Burgert_2021_MMV390048")
+```
+
+# Population
+
+Both models come from the QIMR Berghofer (Brisbane) VIS programme. Parasite
+growth (model i) was calibrated on 177 malaria-naive volunteers across 27
+cohorts; drug-effect parameters were estimated from the single-dose
+treatment cohorts: 24 volunteers for OZ439 (cohorts 4, 5, 6 at 100, 200,
+500 mg) and 20 for MMV048 (cohorts 15, 26, 27 at 20, 40, 80 mg). Volunteers
+were inoculated intravenously with about 1,800-2,800 infected erythrocytes
+and treated 7-9 days later, when parasitaemia reaches roughly 10^4
+parasites/mL. Measurements below the 111 parasites/mL LLOQ were handled with
+the M3 method.
+
+The same information is available programmatically via
+`readModelDb("Burgert_2021_artefenomel")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment; this table collects them.
+"Data Set S1" is the MMV-provided Monolix PK output (supplement spreadsheet);
+"Fig S10b / S12b" are the population-median posterior dashed lines, read from
+the figures by the maintainers.
+
+| Equation / parameter | OZ439 | MMV048 | Source location |
+|----------------------|-------|--------|-----------------|
+| Structural PK | 2-cmt, first-order + lag | 2-cmt, zero-order | Supplement eq. S1/S2; Data Set S1 |
+| `lka` (ka) | 0.207 1/h | -- | Data Set S1 (OZ439_pop) |
+| `ld1` (Tk0) | -- | 1.47 h | Data Set S1 (MMV048_pop) |
+| `lcl` (CL/F) | 57.6 L/h @ 200 mg | 1.15 L/h | Data Set S1 |
+| `e_dose_cl` | -0.371 | -- | Data Set S1 ('beta_CL_tDOSELEVEL') |
+| `lvc` (V1) | 139 L | 163 L | Data Set S1 |
+| `lq` (Q) | 9.89 L/h | 29.2 L/h | Data Set S1 |
+| `lvp` (V2) | 768 L | 117 L | Data Set S1 |
+| `ltlag` (Tlag1) | 0.416 h | -- | Data Set S1 (OZ439_pop) |
+| IIV | ka, CL, V2, Tlag1 | CL, V1, Tk0 | Data Set S1 (omega = SD; variance = omega^2) |
+| PK residual | nominal (not reported) | add 2.99e-4, prop 0.213 | Data Set S1 ('a','b'); OZ439 none reported |
+| `lkgrow` (pgr) | 0.0649 1/h, fixed | same | Figure 3b / Results |
+| `lec50` (EC50) | 0.003 ug/mL, fixed | 0.065 ug/mL, fixed | Figure S12b / S10b (digitised) |
+| `lemax` (Emax) | 0.155 1/h, fixed | 0.172 1/h, fixed | Figure S12b / S10b (digitised) |
+| `hill` (gamma) | 5, fixed | 7, fixed | Table S3 (WAIC-selected) |
+| `lrbase_parasites` (P0) | 1800/5000 parasites/mL, fixed | same | Table 1 inoculum |
+| `expSd_parasites` | nominal (not reported) | nominal (not reported) | model i Bayesian fit |
+| Growth model i: dP/dt = (pgr - E) P | -- | -- | Equations 10-11 |
+| Kill: E = Emax C^gamma / (EC50^gamma + C^gamma) | -- | -- | Equation 12 |
+
+Monolix reports omega as the SD of the (lognormal) random effect, so the
+packaged variances are omega^2 (for example 0.322^2 = 0.1037 for OZ439 CL).
+The OZ439 clearance covariate uses the Monolix reference dose of 200 mg (the
+balanced-design median), so `lcl` is CL/F at 200 mg.
+
+# Structural checks
+
+The growth rate, the Hill-kill law, and the two-compartment PK each have a
+closed form the packaged model must reproduce to numerical precision. These
+use typical values (`zeroRe`), so the two sides share the same parameters and
+a tight bound is correct.
+
+## Parasite multiplication factor (equation 16)
+
+Model i's parasite multiplication factor over one 39-hour life cycle is
+`pmf = exp(pgr * aL)`. The paper estimated 12.61 (11.2-14.2); the packaged
+`pgr = 0.0649 1/h` must reproduce it.
+
+```{r pmf}
+pgr <- exp(setNames(rxode2::rxode(oz)$iniDf$est, rxode2::rxode(oz)$iniDf$name)[["lkgrow"]])
+pmf <- exp(pgr * 39)
+pmf
+stopifnot(abs(pmf - 12.61) < 0.3)
+```
+
+## Untreated parasite growth
+
+With no drug, `dP/dt = pgr * P`, so `P(t) = P0 * exp(pgr * t)`. A typical
+subject simulated without a dose must follow it exactly.
+
+```{r growth_closed_form}
+oz_typ <- rxode2::zeroRe(oz)
+p_oz <- setNames(rxode2::rxode(oz)$iniDf$est, rxode2::rxode(oz)$iniDf$name)
+p0 <- exp(p_oz[["lrbase_parasites"]])
+
+grow_times <- seq(0, 168, by = 6)
+ev_grow <- data.frame(
+  id = 1L, time = grow_times, amt = 0, evid = 0L, cmt = NA_character_,
+  dvid = 1L, DOSE_ARTEFENOMEL_MG = 100
+)
+grow <- as.data.frame(rxode2::rxSolve(
+  oz_typ, ev_grow, atol = 1e-12, rtol = 1e-12, returnType = "data.frame"
+))
+rel_err <- abs(grow$parasites / (p0 * exp(pgr * grow$time)) - 1)
+max(rel_err)
+stopifnot(max(rel_err) < 1e-5)
+```
+
+## Exposure (dose / clearance)
+
+For the typical subject AUC(0-inf) must equal dose / CL (bioavailability is 1
+in both models), with the OZ439 clearance scaled by `(dose/200)^-0.371`.
+
+```{r mass_balance}
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+# 1500 h is >= 15 terminal half-lives for both drugs (OZ439 peripheral t1/2
+# about 54 h, MMV048 about 99 h), so the numerical AUC reaches AUCinf within
+# 1%. The grid is kept finite because the coupled parasite state grows at pgr
+# and would overflow over a longer horizon.
+auc_grid <- sort(unique(c(seq(0, 48, by = 0.05), seq(48, 1500, by = 1))))
+
+oz_auc <- function(dose) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, rate = 0, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = 1L, time = auc_grid, amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::mutate(DOSE_ARTEFENOMEL_MG = dose)
+  s <- as.data.frame(rxode2::rxSolve(oz_typ, ev, returnType = "data.frame"))
+  clf <- exp(p_oz[["lcl"]] + p_oz[["e_dose_cl"]] * log(dose / 200))
+  c(auc = trap(s$time, s$Cc), expected = dose / clf)
+}
+mmv_typ <- rxode2::zeroRe(mmv)
+p_mmv <- setNames(rxode2::rxode(mmv)$iniDf$est, rxode2::rxode(mmv)$iniDf$name)
+mmv_auc <- function(dose) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, rate = -2, cmt = "central", dvid = NA_integer_),
+    data.frame(id = 1L, time = auc_grid, amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  )
+  s <- as.data.frame(rxode2::rxSolve(mmv_typ, ev, returnType = "data.frame"))
+  c(auc = trap(s$time, s$Cc), expected = dose / exp(p_mmv[["lcl"]]))
+}
+
+auc_chk <- dplyr::bind_rows(
+  data.frame(drug = "OZ439", dose = c(100, 200, 500), t(vapply(c(100, 200, 500), oz_auc, numeric(2)))),
+  data.frame(drug = "MMV048", dose = c(20, 40, 80), t(vapply(c(20, 40, 80), mmv_auc, numeric(2))))
+)
+auc_chk$ratio <- auc_chk$auc / auc_chk$expected
+auc_chk |>
+  dplyr::rename(
+    "Drug" = drug, "Dose (mg)" = dose, "AUC0-inf (h*ug/mL)" = auc,
+    "dose / CL" = expected, "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 4)
+stopifnot(all(abs(auc_chk$ratio - 1) < 0.01))
+```
+
+# Treatment: clearance and recrudescence
+
+Each drug is simulated across its three VIS dose levels. Parasites start at
+the inoculum at time 0, grow at `pgr`, and are treated on day 7 (168 h). The
+typical-value trajectories show the paper's central finding: high doses drive
+sustained clearance (cure), low doses give a transient drop followed by
+recrudescence as the concentration falls below the drug's MIC. Drug-effect
+IIV (`EC50`, `Emax`) is reported only graphically (Figures S10c, S12c) and is
+not in the packaged model, so these are typical-value curves; a small PK
+cohort is added only for the concentration panel.
+
+```{r treat}
+t_dose <- 168
+grid <- sort(unique(c(
+  seq(0, t_dose, by = 6),
+  t_dose + c(0.5, 1, 2, 4, 8, 12),
+  seq(t_dose + 24, 720, by = 6)
+)))
+
+sim_typ <- function(mod, dose, cmt, rate, drug) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = t_dose, amt = dose, evid = 1L, rate = rate, cmt = cmt, dvid = NA_integer_),
+    data.frame(id = 1L, time = grid, amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  )
+  if (drug == "OZ439") ev$DOSE_ARTEFENOMEL_MG <- dose
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")) |>
+    dplyr::transmute(time, parasites, Cc, dose = dose, drug = drug,
+                     treatment = paste(dose, "mg"))
+}
+
+typ <- dplyr::bind_rows(
+  lapply(c(100, 200, 500), function(d) sim_typ(oz, d, "depot", 0, "OZ439")),
+  lapply(c(20, 40, 80), function(d) sim_typ(mmv, d, "central", -2, "MMV048"))
+)
+```
+
+## Parasite clearance by dose
+
+Replicates the structure of Figure 4d-f (OZ439) and Figure S2d-f (MMV048) of
+Burgert 2021: exponential model i parasite densities after single-dose
+treatment. Dotted line, treatment at 168 h; dashed lines, the LLOQ
+(111 parasites/mL) and LLOD (10 parasites/mL).
+
+```{r fig_parasites, fig.height = 6}
+typ |>
+  ggplot(aes(time, parasites, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = c(10, 111), linetype = "dashed", colour = "grey60") +
+  geom_vline(xintercept = t_dose, linetype = "dotted") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-2, 1e7)) +
+  facet_wrap(~drug, ncol = 1) +
+  labs(
+    x = "Time since inoculation (h)", y = "Parasite density (parasites/mL)",
+    colour = "Dose",
+    caption = "Replicates Figure 4d-f (OZ439) and S2d-f (MMV048) of Burgert 2021."
+  ) +
+  theme_bw()
+```
+
+Every arm drives the parasites orders of magnitude below their pre-treatment
+density, and within each drug a higher dose leaves a lower day-30 count. The
+two drugs differ in reach: with the population-median kill parameters the
+typical MMV048 subject clears to below the LLOD at 80 mg (Table 1: 80 mg
+cured 8/8), whereas the typical OZ439 subject recrudesces at every VIS dose,
+including 500 mg -- consistent with the paper, where only four of eight 500 mg
+OZ439 volunteers avoided recrudescence (Figure 4) and the typical-value curve
+has no per-subject `Emax`/`EC50` variability to carry the fortunate subjects
+to cure.
+
+```{r cure_recrudescence}
+summ <- typ |>
+  dplyr::group_by(drug, dose) |>
+  dplyr::summarise(
+    pre_dose = parasites[which.min(abs(time - t_dose))],
+    nadir = min(parasites[time > t_dose]),
+    end_p = parasites[which.max(time)],
+    .groups = "drop"
+  )
+knitr::kable(summ, digits = 3, caption = "Pre-dose, post-dose nadir and day-30 parasite density by arm.")
+
+# The top dose of each drug knocks the parasites >1000x below pre-treatment.
+top <- summ |> dplyr::group_by(drug) |> dplyr::slice_max(dose) |> dplyr::ungroup()
+stopifnot(all(top$nadir < top$pre_dose / 1000))
+# Dose-response: within each drug a higher dose gives a deeper nadir and a
+# lower day-30 count.
+mono <- summ |>
+  dplyr::arrange(drug, dose) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    deeper = all(diff(nadir) < 0),
+    lower_end = all(diff(end_p) < 0),
+    .groups = "drop"
+  )
+stopifnot(all(mono$deeper), all(mono$lower_end))
+# MMV048 at 80 mg clears below the 10 parasites/mL LLOD (Table 1: cured 8/8).
+stopifnot(summ$end_p[summ$drug == "MMV048" & summ$dose == 80] < 10)
+# The lowest dose of each drug recrudesces above its pre-treatment density.
+low <- summ |> dplyr::group_by(drug) |> dplyr::slice_min(dose) |> dplyr::ungroup()
+stopifnot(all(low$end_p > low$pre_dose))
+```
+
+## Minimum inhibitory concentration (equation 17)
+
+For exponential growth, replication is zero when the kill rate equals `pgr`,
+giving `MIC = EC50 * (pgr / (Emax - pgr))^(1/gamma)`. Both MICs sit just
+below the respective EC50, the hallmark of the steep Hill slopes.
+
+```{r mic}
+mic <- function(p) {
+  ec50 <- exp(p[["lec50"]]); emax <- exp(p[["lemax"]]); g <- p[["hill"]]
+  ec50 * (pgr / (emax - pgr))^(1 / g)
+}
+mic_tab <- data.frame(
+  drug = c("OZ439", "MMV048"),
+  EC50_ug_mL = c(exp(p_oz[["lec50"]]), exp(p_mmv[["lec50"]])),
+  MIC_ug_mL = c(mic(p_oz), mic(p_mmv))
+)
+knitr::kable(mic_tab, digits = 4)
+stopifnot(all(mic_tab$MIC_ug_mL < mic_tab$EC50_ug_mL))
+```
+
+# PK concentration profiles
+
+A small virtual cohort (150 subjects per arm, PK IIV only) shows the
+two-compartment concentration-time profiles that drive the kill term.
+
+```{r pk_cohort}
+rxode2::rxSetSeed(20210507)
+set.seed(20210507)
+n_arm <- 150
+pk_grid <- sort(unique(c(t_dose + c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120, 168, 240))))
+
+pk_arm <- function(mod, dose, cmt, rate, drug, arm) {
+  ids <- (arm - 1) * n_arm + seq_len(n_arm)
+  ev <- dplyr::bind_rows(
+    data.frame(id = ids, time = t_dose, amt = dose, evid = 1L, rate = rate, cmt = cmt, dvid = NA_integer_),
+    tidyr::expand_grid(id = ids, time = pk_grid) |>
+      dplyr::mutate(amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  if (drug == "OZ439") ev$DOSE_ARTEFENOMEL_MG <- dose
+  as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")) |>
+    dplyr::transmute(id, time, Cc, drug = drug, treatment = paste(dose, "mg"))
+}
+
+oz_arms <- Map(function(d, i) pk_arm(oz, d, "depot", 0, "OZ439", i), c(100, 200, 500), 1:3)
+mmv_arms <- Map(function(d, i) pk_arm(mmv, d, "central", -2, "MMV048", i), c(20, 40, 80), 4:6)
+pk <- dplyr::bind_rows(c(oz_arms, mmv_arms))
+
+pk |>
+  dplyr::mutate(tad = time - t_dose) |>
+  dplyr::group_by(drug, treatment, tad) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time since dose (h)", y = "Concentration (ug/mL)",
+    colour = "Dose", fill = "Dose",
+    caption = "Simulated median and 5th-95th percentiles (PK IIV only)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Burgert 2021 reports no non-compartmental analysis; the PK was taken from
+MMV's Monolix fit. PKNCA is used here as an internal consistency check: the
+NCA `aucinf.obs` from the simulated typical-subject concentrations must match
+the closed-form dose / CL already verified above. The formula groups by the
+dose arm.
+
+```{r pknca}
+nca_grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 1500, by = 3))))
+nca_sim <- function(mod, dose, cmt, rate, drug) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, rate = rate, cmt = cmt, dvid = NA_integer_),
+    data.frame(id = 1L, time = nca_grid, amt = 0, evid = 0L, rate = 0, cmt = NA_character_, dvid = 1L)
+  )
+  if (drug == "OZ439") ev$DOSE_ARTEFENOMEL_MG <- dose
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")) |>
+    dplyr::transmute(treatment = paste(drug, dose, "mg"), time, Cc, amt0 = dose)
+}
+nca_in <- dplyr::bind_rows(
+  lapply(c(100, 200, 500), function(d) nca_sim(oz, d, "depot", 0, "OZ439")),
+  lapply(c(20, 40, 80), function(d) nca_sim(mmv, d, "central", -2, "MMV048"))
+)
+
+nca_conc <- nca_in |>
+  dplyr::mutate(id = as.integer(factor(treatment))) |>
+  dplyr::filter(!is.na(Cc))
+nca_dose <- nca_conc |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(time = 0, amt = dplyr::first(amt0), .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::transmute(treatment, nca_auc = PPORRES)
+nca_cmp <- auc_chk |>
+  dplyr::transmute(treatment = paste(drug, dose, "mg"), closed_form = auc) |>
+  dplyr::left_join(nca_auc, by = "treatment") |>
+  dplyr::mutate(ratio = nca_auc / closed_form)
+nca_cmp |>
+  dplyr::rename(
+    "Arm" = treatment, "dose / CL (h*ug/mL)" = closed_form,
+    "PKNCA AUC0-inf (h*ug/mL)" = nca_auc, "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 4, caption = "PKNCA AUC vs the closed-form dose / CL.")
+stopifnot(all(abs(nca_cmp$ratio - 1) < 0.02))
+```
+
+# Assumptions and deviations
+
+* **Model S omitted.** The paper's WAIC-selected model is the discrete
+  age-structured difference equation (model S, equations 7-9). It is a
+  per-hour Leslie-matrix map, not an ODE, and its oscillation from parasite
+  synchrony and sequestration cannot be reproduced by ODE transit
+  compartments, so only the exponential model i is packaged.
+* **No carrying capacity.** Model i (equation 10) is pure exponential growth,
+  with no ceiling on parasitaemia -- unlike the Gompertz growth of, for
+  example, the Andrews 2021 artefenomel model. Recrudescent arms therefore
+  regrow without bound, so the late (day-30) densities of the lower doses
+  exceed physiological parasitaemia; the plot is clipped at 10^7 parasites/mL,
+  the top of the paper's figure axes. The paper's follow-up windows end before
+  the typical recrudescent curve reaches that range.
+* **Drug-effect parameters are figure-digitised.** `EC50` and `Emax` for
+  model i are not tabulated; the maintainers read the population-median
+  dashed lines of Figures S10b (MMV048: EC50 approx 0.065 ug/mL, Emax approx
+  0.172 1/h) and S12b (OZ439: EC50 approx 0.003 ug/mL, Emax approx 0.155
+  1/h). The Hill coefficients are the WAIC-selected values of Table S3
+  (MMV048 gamma = 7, OZ439 gamma = 5). The authors should be asked to confirm
+  the exact posterior medians.
+* **Growth rate fixed and shared.** `pgr = 0.0649 1/h` (Figure 3b) is the
+  model i population growth rate; it was fixed in the drug-effect estimation
+  step and is shared by both drugs. Per-subject growth-rate variability
+  (Figure S8) is not reproduced.
+* **Concentration units.** `Cc = central / vc` is in mg/L = ug/mL, matching
+  the EC50 units of Figures S10b/S12b. Table 3 labels EC50 "mg/ml", but the
+  figure axes and the estimation bounds are in ug/mL; the figure units are
+  used.
+* **OZ439 clearance reference dose.** The dose effect on clearance enters as
+  `CL/F = 57.6 * (DOSE/200)^-0.371`, with the Monolix reference the 200 mg
+  balanced-design median (confirmed by back-calculation of the per-subject
+  empirical Bayes clearances). This differs from the 500 mg reference the
+  McCarthy 2016 / Andrews 2021 artefenomel models use.
+* **Starting parasite density.** `P0 = 1800/5000 parasites/mL` is the Table 1
+  inoculum (about 1,800 viable parasites in roughly 5 L blood); growing it at
+  `pgr` to the day-7 dose reaches about 2 x 10^4 parasites/mL, consistent
+  with the paper's "around 10^4 parasites/mL before treatment".
+* **Residual error.** MMV048 PK uses the reported combined additive
+  (2.99e-4 ug/mL) and proportional (0.213) error. The OZ439 PK error and the
+  parasite (PD) error are not reported for model i (the Bayesian fit used the
+  M3 LLOQ method rather than an explicit residual table); nominal values
+  (proportional 0.2; log-additive 0.5) are used so the models carry a
+  complete error structure. The paper fixed PK and PD at population values
+  for all clearance simulations, so these nominal residuals do not affect the
+  reproduced results.
+* **IIV.** PK random effects are the Monolix lognormal SDs squared to
+  variances (OZ439: ka, CL, V2, Tlag1; MMV048: CL, V1, Tk0; omega_Q1 and
+  omega_V2 were fixed to 0 for MMV048). No PK correlations are reported.
+  Drug-effect IIV is reported only graphically and is not included.
+* **Murine ensemble models.** The *P. berghei*-NMRI and *P. falciparum*-SCID
+  ODE models (equations 1-6) take their parameters from Burgert 2020
+  (Sci Rep 10:4410, PMC7064600), which is not on disk, and are left for a
+  separate extraction.
+* **Errata.** A search of Europe PMC on 2026-12-28 found no correction or
+  erratum for this article.
+```
