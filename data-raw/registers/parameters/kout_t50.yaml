@@ -1,0 +1,14 @@
+names:
+- kout_t50
+type: bare-pk
+role: Time at which a first-order loss rate `kout` that declines over time has fallen
+  to
+source_aliases:
+- alias: T50
+  note: '`T50` -- Rohleff 2025 Equation 15 and Table S3 (the waning of postnatal weight
+    loss).'
+  from: bullet
+example_models: Rohleff_2025_neonatalWeight.R
+notes: Member of the sigmoidal-in-time `<param>_t50` family ([[cl_t50]], [[ec50_t50]]).
+gloss: canonical half-time of a declining turnover loss rate
+section: Paper-named mechanistic parameters

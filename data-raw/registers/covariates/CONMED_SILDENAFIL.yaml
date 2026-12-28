@@ -1,0 +1,25 @@
+names:
+- CONMED_SILDENAFIL
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for concomitant sildenafil coadministration. 1 = sildenafil
+  was administered during this experimental occasion (in the Bender 2009 rat study,
+  a 2 mg/kg bolus followed by a 6 h steady-state infusion), 0 = saline (no sildenafil).
+  Per-occasion (not per-subject) in a crossover design.
+reference_category: 0 (saline / no concomitant sildenafil).
+source_aliases:
+- alias: SLDB
+  note: '`SLDB` -- used in `Bender_2009_pregabalin_rat_binary.R` (Bender 2009 binary
+    sildenafil-presence indicator).'
+  from: bullet
+example_models: Bender_2009_pregabalin_rat_binary.R
+notes: Specific scope because the sildenafil-on-pregabalin-CL drug-drug-interaction
+  effect is paper-specific (Bender 2009 used sildenafil as a PDE-5-inhibitor probe).
+  Member of the `CONMED_<drug>` binary concomitant-presence family. Per-occasion in
+  the Bender 2009 crossover (each rat received saline on one occasion and sildenafil
+  on the other, separated by a >= 3-day washout). Companion to `CONMED_SILDENAFIL_NMETAB_CC`,
+  the continuous N-desmethyl-sildenafil-metabolite-concentration covariate used in
+  the saturable-inhibition variant of the same model.
+gloss: canonical for concomitant sildenafil coadministration indicator
+section: Concomitant / prior medication

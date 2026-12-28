@@ -1,0 +1,31 @@
+names:
+- DIS_ARDS
+type: binary
+scope: general
+units: (binary)
+description: 1 = acute respiratory distress syndrome (ARDS) present at the start of
+  (or during) the modeled PK interval, 0 = no ARDS. Diagnostic standard is paper-specific
+  (Berlin 2012 criteria, the older American-European Consensus Conference / AECC criteria,
+  or a clinician-adjudicated diagnosis on the chart) -- document per-model in `covariateData[[DIS_ARDS]]$notes`
+  which definition was used. Used as a binary co-condition indicator on PK parameters
+  (most often clearance and / or volume) when ARDS is hypothesized to alter drug disposition
+  through pulmonary inflammation, increased pulmonary reactive oxygen species, ventilator-induced
+  lung injury, or altered fluid balance and capillary leak.
+reference_category: 0 (no ARDS).
+source_aliases:
+- alias: ARDS
+  note: '`ARDS` -- used in `Taubert_2016_linezolid.R` (Taubert 2016 patient-group-1
+    baseline indicator; ARDS = 1 multiplies CL by 1.82, encoded inside `model` as
+    a log-additive shift `e_dis_ards_cl = log(1.82)` per Taubert 2016 page 5256 covariate-model
+    equation).'
+  from: bullet
+example_models: Taubert_2016_linezolid.R
+notes: Distinct from `DIS_SEPSIS` (acute septic syndrome co-condition) and from `DIS_CKD`
+  / `DIS_HEPATIC` chronic organ-failure indicators -- ARDS is an acute pulmonary syndrome
+  that may coexist with sepsis but has its own pathophysiology and is captured separately
+  when both are tested as covariates. General scope because ARDS has a stable internationally-standardised
+  clinical definition (Berlin criteria) and is universally applicable as a critically-ill
+  PK covariate. Time-varying within a subject is permitted as the syndrome resolves
+  or worsens.
+gloss: canonical for acute respiratory distress syndrome indicator
+section: Disease state (cross-population indicators)

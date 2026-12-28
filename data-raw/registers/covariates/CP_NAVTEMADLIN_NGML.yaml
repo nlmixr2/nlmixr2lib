@@ -1,0 +1,28 @@
+names:
+- CP_NAVTEMADLIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of navtemadlin (KRT-232,
+  formerly AMG 232; an oral MDM2 antagonist), supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take navtemadlin exposure as an external input (e.g., concentration-QTc).
+source_aliases:
+- alias: C_ij
+  note: '`C_ij` / `Conc` (Taylor 2021 Methods equation and Results final-model equation;
+    observed concentration of a PK sample within 30 min of the ECG; no value transformation).'
+  from: bullet
+example_models: Taylor_2021_navtemadlin_QTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_NAVTEMADLIN_NGML`; the slope
+  is reported in ms per ng/mL (Taylor 2021 Table 2), so no in-model unit rescaling
+  is required. Set to 0 at baseline and outside the drug-exposure window. Reference
+  values: population-PK-simulated day-7 mean Cmax at 480 mg once daily was 1951 ng/mL
+  in solid tumors and 3108 ng/mL in AML (Taylor 2021 Results). Specific scope; plasma
+  matrix; mass units. Member of the `CP_<drug>_<units>` family. Navtemadlin is the
+  INN of KRT-232; the source paper uses only the development codes. The paper''s population
+  PK model (Ma 2019, a meeting abstract) is not in the registry, so users must supply
+  their own concentration trajectory. The acyl glucuronide metabolite M1 is a separate
+  analyte and must not be summed into this column.'
+gloss: canonical for instantaneous navtemadlin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

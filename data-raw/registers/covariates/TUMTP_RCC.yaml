@@ -1,0 +1,24 @@
+names:
+- TUMTP_RCC
+type: binary
+scope: general
+units: (binary)
+description: 1 = renal cell carcinoma (RCC), 0 = other tumor types. Time-fixed per
+  subject. Includes both clear-cell and non-clear-cell histologies pooled at the cohort
+  level; if a future paper distinguishes clear-cell from non-clear-cell, register
+  a finer-grained canonical at that time.
+reference_category: 0 = all other tumor types (per source paper; in Lacy 2018 the
+  implicit reference is healthy volunteer when paired with all other TUMTP_* indicators
+  = 0).
+source_aliases:
+- alias: POP
+  note: '`POP` (Lacy 2018 NONMEM categorical population indicator with levels HV /
+    RCC / CRPC / MTC / GB / Other) -- decompose into `TUMTP_RCC = as.integer(POP ==
+    "RCC")`.'
+  from: bullet
+example_models: Lacy_2018_cabozantinib.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern. Scope: general because RCC cohorts recur frequently across
+  TKI, anti-PD-1, and anti-VEGF popPK analyses.'
+gloss: canonical for renal cell carcinoma tumor-type indicator
+section: Oncology

@@ -1,0 +1,459 @@
+---
+title: "Upadacitinib PK and exposure-response in atopic dermatitis (FDA 2022, NDA 211675 S-004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Upadacitinib PK and exposure-response in atopic dermatitis (FDA 2022, NDA 211675 S-004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+The FDA Multi-disciplinary Review and Evaluation of NDA 211675 Supplement 4
+(RINVOQ, extended-release upadacitinib, for moderate-to-severe atopic
+dermatitis; review completed 2022-01-13, approved 2022-01-14;
+<https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/211675Orig1s004.pdf>)
+prints, in its clinical pharmacology appendix (Section 18.4), one population PK
+model and eight week-16 exposure-response models. **All nine were fitted by the
+sponsor (AbbVie)**, in population PK report R&D/20/0641 and exposure-response
+report R&D/20/0642; the FDA reviewer checked them and reports that the
+sponsor's analyses were reproduced apart from rounding, but did not refit them.
+
+| Model | What it describes | Review source |
+|---|---|---|
+| `FDA_2022_upadacitinib` | Population PK, 911 subjects (48 healthy, 863 with AD) | Tables 90-94, Figure 23 |
+| `FDA_2022_upadacitinib_easi75` | P(EASI-75), monotherapy | Tables 95-97 |
+| `FDA_2022_upadacitinib_easi90` | P(EASI-90), monotherapy | Tables 95-97 |
+| `FDA_2022_upadacitinib_iga01` | P(vIGA-AD 0/1), monotherapy; disease duration on EC50 | Tables 95-97 |
+| `FDA_2022_upadacitinib_iga0` | P(vIGA-AD 0), monotherapy | Tables 95-97 |
+| `FDA_2022_upadacitinib_wpnrs4` | P(>= 4-point Worst Pruritus NRS improvement), monotherapy; age on intercept | Tables 95-97 |
+| `FDA_2022_upadacitinib_tcs_easi90` | P(EASI-90), with topical corticosteroids (TCS) | Tables 95, 98, 99 |
+| `FDA_2022_upadacitinib_tcs_iga01` | P(vIGA-AD 0/1) with TCS; baseline vIGA-AD on intercept | Tables 95, 98, 99 |
+| `FDA_2022_upadacitinib_tcs_iga0` | P(vIGA-AD 0) with TCS | Tables 95, 98, 99 |
+
+The exposure-response models are landmark logistic regressions on the
+individual steady-state average concentration C~avg~ (the `CAV` covariate
+column; 0 for placebo), which the sponsor derived from the empirical Bayes
+estimates of the PK model:
+
+$$\mathrm{logit}\,P = \mathrm{Int} + E_{max}\,\frac{C_{avg}^{\gamma}}{C_{avg}^{\gamma} + EC_{50}^{\gamma}},$$
+
+with &gamma; estimated (sigmoid Emax) for EASI-75, EASI-90, vIGA-AD 0/1 and the
+pruritus end point in monotherapy, and &gamma; = 1 for the rest.
+
+**Related library models.** The same sponsor's upadacitinib PK lineage is in
+`Klunder_2019_upadacitinib` (rheumatoid arthritis), which this AD refit
+descends from, and its successors (`Mohamed_2020_upadacitinib`,
+`PonceBobadilla_2023_upadacitinib`, `Bhatnagar_2024_upadacitinib`). The
+phase 2b atopic dermatitis exposure-response models of
+`Mohamed_2021_upadacitinib_easi75` / `_easi90` / `_iga01` use 167 subjects of
+one study (M16-048); the models here are a different fit, to 1094 monotherapy
+and 652 combination subjects from phase 2b and phase 3, with different
+estimates and, for vIGA-AD 0/1 and pruritus, covariates.
+
+```{r load-models}
+pk_mod <- rxode2::rxode(readModelDb("FDA_2022_upadacitinib"))
+er_names <- c(
+  "EASI-75" = "FDA_2022_upadacitinib_easi75",
+  "EASI-90" = "FDA_2022_upadacitinib_easi90",
+  "vIGA-AD 0/1" = "FDA_2022_upadacitinib_iga01",
+  "vIGA-AD 0" = "FDA_2022_upadacitinib_iga0",
+  "WP-NRS >= 4" = "FDA_2022_upadacitinib_wpnrs4",
+  "EASI-90 + TCS" = "FDA_2022_upadacitinib_tcs_easi90",
+  "vIGA-AD 0/1 + TCS" = "FDA_2022_upadacitinib_tcs_iga01",
+  "vIGA-AD 0 + TCS" = "FDA_2022_upadacitinib_tcs_iga0"
+)
+er_mods <- lapply(er_names, function(nm) rxode2::rxode(readModelDb(nm)))
+prob_col <- c(
+  "EASI-75" = "prob_easi75", "EASI-90" = "prob_easi90",
+  "vIGA-AD 0/1" = "prob_iga01", "vIGA-AD 0" = "prob_iga0",
+  "WP-NRS >= 4" = "prob_wpnrs_improve4",
+  "EASI-90 + TCS" = "prob_easi90", "vIGA-AD 0/1 + TCS" = "prob_iga01",
+  "vIGA-AD 0 + TCS" = "prob_iga0"
+)
+```
+
+# Population
+
+**PK (Table 90).** `r pk_mod$population$n_subjects` subjects with PK samples
+from six studies: phase 1 study M14-680 (48 healthy volunteers), phase 2b
+M16-048, and phase 3 M16-045, M18-891 (monotherapy), M16-047 (with TCS) and the
+Japanese study M17-377. Age 12-75 years (median 32; 11.3% adolescents), weight
+33-169 kg (median 74.0), 40.4% female, 72.0% White, 14.6% Asian, 10.1% Black;
+creatinine clearance median 114.77 mL/min (42.44-328.83).
+
+**Exposure-response (Table 95).** Monotherapy: 1094 subjects (all of phase 2b
+M16-048, active-arm subjects with PK samples from M16-045 and M18-891, and all
+placebo subjects); median age 31.0 (12-75), 45% female, 10% adolescents,
+baseline vIGA-AD 3 in 53% and 4 in 47%, disease duration median 20.0 years
+(0-74). Combination with TCS: 652 subjects (M16-047); median age 31.0, 40%
+female, 12% adolescents, baseline vIGA-AD 3 in 46% and 4 in 54%, disease
+duration median 22.0 years. Doses: placebo or upadacitinib 15 or 30 mg once
+daily for 16 weeks (phase 2b also 7.5 mg).
+
+# Source trace
+
+| Quantity | Value | Review location |
+|---|---|---|
+| CL/F (healthy, male, reference CrCL) | 53.0 L/h | Table 91 (footnote *) |
+| Vc/F; Q/F; Vp/F | 145 L; 26.8 L/h; 56.3 L | Table 91 |
+| Ka (first-order arm) | 0.0545 1/h | Table 91 |
+| Absorption lag | 0.232 h | Table 91 |
+| Fraction absorbed by zero-order process | 66.5% | Table 91 |
+| Zero-order duration | 4.90 h | Table 91 |
+| CrCL on CL/F (power) | 0.249 | Table 91; reference 114.77 mL/min from Table 90 |
+| Sex (female) on CL/F; AD on CL/F (exponential) | -0.181; -0.160 | Table 91; reference categories from Figure 23 |
+| ISV CL/F, Vc/F, Ka (= 100 sqrt(omega^2)) | 35.8%, 131%, 45.1% | Table 91 (footnote ***) |
+| Proportional SD phase 1; phase 2/3; additive SD | 0.305; 0.542; 0.0366 ng/mL | Table 91 |
+| Two-compartment model, combined first- and zero-order absorption, separate phase 1 / phase 2-3 proportional error | structure | Section 18.4.1 text (review p. 180) |
+| EASI-75: Int, log Emax, EC50, Hill | -1.81, 1.12, 9.38 ng/mL, 3.30 | Table 96 |
+| EASI-90: Int, log Emax, EC50, Hill | -2.70, 1.15, 9.72 ng/mL, 3.15 | Table 96 |
+| vIGA-AD 0/1: Int, log Emax, EC50, Hill, disease duration on EC50 | -2.73, 1.18, 9.56 ng/mL, 2.61, 0.0195 | Table 96; centring 20 y from Table 95 |
+| vIGA-AD 0: Int, log Emax, EC50 | -4.35, 1.51, 12.70 ng/mL | Table 96 |
+| WP-NRS >= 4: Int, log Emax, EC50, Hill, age on intercept | -2.30, 0.890, 7.62 ng/mL, 3.21, 0.0192 | Table 96; centring 31 y from Table 95 |
+| EASI-90 + TCS: Int, log Emax, EC50 | -1.89, 1.23, 14.0 ng/mL | Table 98 |
+| vIGA-AD 0/1 + TCS: Int, log Emax, EC50, vIGA-AD 4 on intercept | -1.72, 1.30, 15.3 ng/mL, -0.847 | Table 98 (footnote b: vIGA-AD 3 reference) |
+| vIGA-AD 0 + TCS: Int, log Emax, EC50 | -4.29, 1.62, 17.7 ng/mL | Table 98 |
+| Emax printed on the log scale | all eight models | Table 98 footnote a; the same superscript in Table 96 |
+
+# Population PK
+
+## Virtual cohort
+
+Patients with atopic dermatitis (the phase 2/3 stratum), 200 per regimen, with
+sex and creatinine clearance drawn to match Table 90. Each once-daily dose is
+two records: one into `depot` (first-order arm) and one into `central` with
+`rate = -2`, so rxode2 applies the modelled 4.90 h zero-order duration. Every
+covariate is constant within a subject.
+
+```{r pk-cohort}
+rxode2::rxSetSeed(20220114)
+n_arm <- 200L
+n_days <- 14L
+t_last <- 24 * (n_days - 1L)
+
+rtnorm <- function(n, mean, sd, lo, hi) pmin(pmax(stats::rnorm(n, mean, sd), lo), hi)
+
+make_pk_arm <- function(regimen, amt, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_arm),
+    SEXF = stats::rbinom(n_arm, 1, 0.404),
+    CRCL = rtnorm(n_arm, 120.32, 37.85, 42.44, 328.83),
+    DIS_ATOPIC_DERMATITIS = 1,
+    STUDY_UPA_PHASE1 = 0,
+    regimen = regimen
+  )
+  dose_times <- seq(0, t_last, by = 24)
+  dep <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(amt = amt, evid = 1L, cmt = "depot", rate = 0)
+  cen <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(amt = amt, evid = 1L, cmt = "central", rate = -2)
+  obs_times <- sort(unique(c(seq(24, t_last, by = 24), seq(t_last, t_last + 24, by = 0.5))))
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = 0)
+  dplyr::bind_rows(dep, cen, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+pk_events <- dplyr::bind_rows(
+  make_pk_arm("15 mg QD", 15, 0L),
+  make_pk_arm("30 mg QD", 30, 1000L)
+)
+stopifnot(!anyDuplicated(pk_events[, c("id", "time", "evid", "cmt")]))
+```
+
+## Simulation
+
+```{r pk-sim}
+pk_sim <- rxode2::rxSolve(pk_mod, events = pk_events, keep = c("regimen", "SEXF", "CRCL")) |>
+  as.data.frame()
+stopifnot(nrow(pk_sim) > 0, !anyNA(pk_sim$Cc))
+```
+
+```{r pk-profile, fig.cap = "Steady-state day-14 profile (median and 90% interval); the model-side counterpart of the Figure 20 VPC."}
+pk_sim |>
+  dplyr::filter(time >= t_last) |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(regimen, tad) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(x = "Time after the day-14 dose (h)", y = "Upadacitinib (ng/mL)") +
+  theme_bw()
+```
+
+## PKNCA validation against Table 94
+
+Table 94 reports medians of the model-estimated steady-state exposures of the
+adult patients with AD.
+
+```{r pknca}
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::arrange(id, time)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+
+# One dose row per administration: the depot record carries the full amount.
+dose_df <- pk_events |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::select(id, time, amt, regimen)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+
+intervals <- data.frame(
+  start = t_last, end = t_last + 24,
+  cmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference_t94 <- data.frame(
+  regimen = c("15 mg QD", "30 mg QD"),
+  cav = c(14.6, 29.0),
+  cmax = c(35.3, 70.8),
+  cmin = c(3.90, 7.38)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference_t94,
+  by = "regimen",
+  params = c("cav", "cmax", "cmin"),
+  units = c(cav = "ng/mL", cmax = "ng/mL", cmin = "ng/mL")
+)
+knitr::kable(cmp, caption = "Simulated steady-state medians versus Table 94 (adults with AD).")
+```
+
+```{r pknca-check}
+nca_df <- as.data.frame(nca_res)
+cav_med <- nca_df |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(cav = median(PPORRES), .groups = "drop")
+# Structural check on the centre: a mis-transcribed CL/F, dose or unit moves
+# the median Cavg by tens of percent.
+stopifnot(all(abs(cav_med$cav / reference_t94$cav - 1) < 0.10))
+```
+
+C~avg~ and C~max~ agree with Table 94 within a few percent. C~min~ is
+reproduced less closely (the 15 mg median can land above the 20% flag): the
+trough depends mostly on the very large variability of Vc/F (131%) and on the
+unreported correlations between the random effects, which are carried as zero
+here (see Assumptions and deviations).
+
+## Typical-value checks against Figure 23
+
+At steady state the daily AUC is dose / CL/F, so the covariate effects on
+AUC~24~ are the reciprocal CL/F ratios. Figure 23 reports median ratios of
+model-predicted AUC~24~ with male, healthy, CrCL >= 90 mL/min subjects as the
+reference.
+
+```{r typical}
+typ <- rxode2::zeroRe(pk_mod)
+pk_theta <- pk_mod$theta
+cl_of <- function(SEXF, DIS_ATOPIC_DERMATITIS, CRCL, p = pk_theta) {
+  exp(p[["lcl"]] + p[["e_crcl_cl"]] * log(CRCL / 114.77) + p[["e_sexf_cl"]] * SEXF +
+    p[["e_dis_atopic_dermatitis_cl"]] * DIS_ATOPIC_DERMATITIS)
+}
+ratios <- data.frame(
+  Comparison = c(
+    "Female vs male", "Atopic dermatitis vs healthy",
+    "CrCL 75 vs 120 mL/min", "CrCL 45 vs 120 mL/min"
+  ),
+  Model = c(
+    cl_of(0, 0, 114.77) / cl_of(1, 0, 114.77),
+    cl_of(0, 0, 114.77) / cl_of(0, 1, 114.77),
+    cl_of(0, 0, 120) / cl_of(0, 0, 75),
+    cl_of(0, 0, 120) / cl_of(0, 0, 45)
+  ),
+  Figure23 = c(1.20, 1.18, 1.12, 1.25)
+)
+knitr::kable(
+  ratios |> dplyr::rename("AUC24 ratio (model)" = Model, "Figure 23 median" = Figure23),
+  digits = 3,
+  caption = "Covariate effects on AUC24. CrCL 75 and 45 mL/min stand for the 60-90 and 30-60 mL/min bands."
+)
+
+# Simulated steady-state AUC24 of a typical male patient at the reference CrCL
+# against dose / CL/F: both sides use the same parameters, so the difference
+# is numerical only.
+ev_typ <- make_pk_arm("15 mg QD", 15, 0L) |>
+  dplyr::filter(id == 1) |>
+  dplyr::mutate(SEXF = 0, CRCL = 114.77)
+s_typ <- as.data.frame(rxode2::rxSolve(typ, ev_typ)) |> dplyr::filter(time >= t_last)
+auc_typ <- sum(diff(s_typ$time) * (head(s_typ$Cc, -1) + tail(s_typ$Cc, -1)) / 2)
+auc_cf <- 15 / cl_of(0, 1, 114.77) * 1000
+c(simulated = auc_typ, closed_form = auc_cf)
+stopifnot(abs(auc_typ / auc_cf - 1) < 0.01)
+```
+
+# Exposure-response
+
+## Concentration-response curves
+
+```{r er-curves, fig.cap = "Typical probability of response versus Cavg; median covariates (disease duration 20 y, age 31 y, baseline vIGA-AD 3 and 4 for the combination vIGA-AD 0/1 model). Counterpart of the model lines in Figures 24 and 26."}
+cav_grid <- seq(0, 60, by = 0.5)
+curve_one <- function(ep, cov = list()) {
+  ev <- data.frame(id = seq_along(cav_grid), time = 0, evid = 0L, CAV = cav_grid)
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(er_mods[[ep]]), ev))
+  data.frame(endpoint = ep, CAV = cav_grid, prob = out[[prob_col[[ep]]]])
+}
+med_cov <- list(T_DIAG_ATOPIC_DERMATITIS = 20, AGE = 31)
+curves <- dplyr::bind_rows(
+  lapply(names(er_mods)[1:6], curve_one, cov = med_cov),
+  curve_one("vIGA-AD 0/1 + TCS", list(IGA_MOD = 1)) |> dplyr::mutate(endpoint = "vIGA-AD 0/1 + TCS (vIGA-AD 3)"),
+  curve_one("vIGA-AD 0/1 + TCS", list(IGA_MOD = 0)) |> dplyr::mutate(endpoint = "vIGA-AD 0/1 + TCS (vIGA-AD 4)"),
+  curve_one("vIGA-AD 0 + TCS")
+)
+ggplot(curves, aes(CAV, 100 * prob)) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  geom_vline(xintercept = c(14.6, 29.0), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~endpoint, ncol = 3) +
+  labs(x = "Upadacitinib Cavg (ng/mL)", y = "Responders (%)") +
+  theme_bw()
+```
+
+## Simulated trial against Tables 97 and 99
+
+Each regimen arm takes the individual C~avg~ of the 200 simulated patients
+above (0 for placebo). Age and disease duration are drawn to match the
+monotherapy column of Table 95, and baseline vIGA-AD to match the combination
+column. The expected percentage of responders in an arm is the mean individual
+probability at the point estimates.
+
+```{r er-cohort}
+cav_ind <- nca_df |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::select(id, regimen, CAV = PPORRES)
+
+er_cohort <- dplyr::bind_rows(
+  data.frame(id = 5000L + seq_len(n_arm), regimen = "Placebo", CAV = 0),
+  as.data.frame(cav_ind)
+) |>
+  dplyr::mutate(
+    time = 0, evid = 0L,
+    AGE = round(rtnorm(dplyr::n(), 35.4, 16.0, 12, 75)),
+    # Disease duration cannot exceed age.
+    T_DIAG_ATOPIC_DERMATITIS = pmin(round(rtnorm(dplyr::n(), 21.7, 15.2, 0, 74)), AGE),
+    IGA_MOD = stats::rbinom(dplyr::n(), 1, 0.46)
+  )
+
+er_sim <- dplyr::bind_rows(lapply(names(er_mods), function(ep) {
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(er_mods[[ep]]), er_cohort, keep = "regimen"))
+  data.frame(endpoint = ep, regimen = out$regimen, prob = out[[prob_col[[ep]]]])
+}))
+stopifnot(!anyNA(er_sim$prob))
+
+published <- tibble::tribble(
+  ~endpoint, ~Placebo, ~`15 mg QD`, ~`30 mg QD`,
+  "EASI-75", 14, 63, 75,
+  "EASI-90", 6, 43, 57,
+  "vIGA-AD 0/1", 6, 41, 55,
+  "vIGA-AD 0", 1, 14, 23,
+  "WP-NRS >= 4", 10, 46, 54,
+  "EASI-90 + TCS", 13, 47, 59,
+  "vIGA-AD 0/1 + TCS", 11, 41, 55,
+  "vIGA-AD 0 + TCS", 1, 13, 25
+) |>
+  tidyr::pivot_longer(-endpoint, names_to = "regimen", values_to = "published")
+
+er_cmp <- er_sim |>
+  dplyr::group_by(endpoint, regimen) |>
+  dplyr::summarise(simulated = 100 * mean(prob), .groups = "drop") |>
+  dplyr::inner_join(published, by = c("endpoint", "regimen")) |>
+  dplyr::mutate(
+    difference = simulated - published,
+    endpoint = factor(endpoint, levels = names(er_mods)),
+    regimen = factor(regimen, levels = c("Placebo", "15 mg QD", "30 mg QD"))
+  ) |>
+  dplyr::arrange(endpoint, regimen)
+
+knitr::kable(
+  er_cmp |>
+    dplyr::rename(
+      "End point (week 16)" = endpoint, "Regimen" = regimen,
+      "Simulated (%)" = simulated, "Table 97 / 99 median (%)" = published,
+      "Difference (points)" = difference
+    ),
+  digits = 1,
+  caption = "Expected responders per arm versus the sponsor's simulated medians (Table 97 monotherapy, Table 99 with TCS)."
+)
+# Centre check: a wrong Emax scale (natural instead of log) or an uncentred
+# covariate moves an arm by 10-35 percentage points.
+stopifnot(abs(median(er_cmp$difference)) < 3, max(abs(er_cmp$difference)) < 8)
+```
+
+# Assumptions and deviations
+
+- **Who fitted the models.** All nine are sponsor (AbbVie) models; the FDA
+  reviewer checked but did not refit them.
+- **Emax is on the log scale.** Table 98 footnote a states "Values for Emax are
+  on a logarithmic scale". Table 96 marks every Emax with the same superscript
+  a but its footnote is not printed; the same scale is applied there. On the
+  natural scale every simulated response at 15 and 30 mg would be 20-40
+  percentage points below Tables 97 and 99, so the log scale is not in doubt.
+  The value is carried verbatim as `lemax` and exponentiated in `model()`.
+- **Unprinted covariate equations.** The review prints coefficients but not
+  equations or centring values. The maintainers used:
+  - CrCL on CL/F: power form `(CRCL / 114.77)^0.249`, the form of the
+    predecessor AbbVie model (`Klunder_2019_upadacitinib`) centred at the
+    median CrCL of the 911 PK subjects (Table 90). The Figure 23 ratios are
+    reproduced above.
+  - Sex and AD on CL/F: exponential, `exp(-0.181 * SEXF - 0.160 *
+    DIS_ATOPIC_DERMATITIS)`. This reproduces the Figure 23 AUC ratios of 1.20
+    and 1.18, where a linear `(1 + theta)` form gives 1.22 and 1.19.
+  - Disease duration on EC50 (vIGA-AD 0/1): `EC50 * exp(0.0195 *
+    (duration - 20))`, centred at the Table 95 median. EC50 has a
+    log-symmetric confidence interval, so it was estimated on the log scale,
+    and this form reproduces Table 97. Uncentred, the 15 mg response would be
+    about 26% against the published 41%.
+  - Age on the intercept (pruritus): linear on the logit, `+ 0.0192 * (AGE -
+    31)`, centred at the Table 95 median. Uncentred, the placebo response
+    would be about 16% against the published 10%.
+- **Baseline vIGA-AD (combination vIGA-AD 0/1).** The register's `IGA_MOD`
+  column is 1 for vIGA-AD 3 (moderate), which is the source's reference level
+  (Table 98 footnote b). The printed coefficient -0.847 for vIGA-AD 4 therefore
+  enters as `-0.847 * (1 - IGA_MOD)`, keeping the printed intercept and
+  coefficient unchanged.
+- **Lag time on both absorption arms.** Table 91 prints a single "Absorption
+  Lag time". It is applied to both the first-order and zero-order arms, as in
+  the predecessor model's control stream (`ALAG1 = ALAG2`; see
+  `Klunder_2019_upadacitinib`).
+- **IIV is diagonal.** The text says a full variance-covariance matrix was
+  estimated on CL/F, Vc/F and Ka, but Tables 91-92 print only the three
+  variances. The covariances are not reported, so the block is carried as
+  diagonal; this mainly widens or narrows the C~min~ distribution.
+- **No residual error in the exposure-response models.** They are Bernoulli
+  likelihoods. Each file carries a fixed additive SD of 0.001 on the
+  probability output only so that nlmixr2 accepts the model; it is not from
+  the source.
+- **Phase 1 study indicator.** `STUDY_UPA_PHASE1 = 1` selects the phase 1
+  proportional SD. The only phase 1 study (M14-680) enrolled the 48 healthy
+  volunteers, so for this data set the indicator equals `1 -
+  DIS_ATOPIC_DERMATITIS`.
+- **Simulated-trial comparison.** Tables 97 and 99 are medians over 300 trial
+  replicates of 300 subjects per arm, with parameter uncertainty and the
+  sponsor's C~avg~ distribution. The comparison above uses point estimates, a
+  simulated C~avg~ distribution and a simulated covariate cohort, so
+  differences of a few percentage points are expected.
+
+# Errata
+
+- Table 91 footnote ** says the AD effect "Results in a population estimate
+  for CL/F of 44.059 in subjects with AD". With the printed coefficient,
+  53.0 x exp(-0.160) = 45.2 L/h, and the linear form gives 44.5 L/h; neither
+  equals 44.059. The printed coefficient is used, and it reproduces the
+  Figure 23 AD/healthy AUC ratio of 1.18 and the Table 94 C~avg~.

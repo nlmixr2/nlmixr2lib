@@ -1,0 +1,541 @@
+---
+title: "Tarlatamab exposure-efficacy and exposure-safety in small cell lung cancer (Chen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tarlatamab exposure-efficacy and exposure-safety in small cell lung cancer (Chen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Chen P-W, Minocha M, Kong S, Jiang T, Anderson ES, Parkes A,
+  Martinez P, Houk BE, Lin C-W. Tarlatamab Exposure-Efficacy and
+  Exposure-Safety Relationships to Inform Dose Selection in Patients with Small
+  Cell Lung Cancer. Clin Cancer Res. 2025;31(22):4688-4697.
+  doi:10.1158/1078-0432.CCR-25-2134.
+* Article: <https://doi.org/10.1158/1078-0432.CCR-25-2134> (open access,
+  PMC12616239; Supplemental Tables S1-S5 hold every printed coefficient)
+
+Tarlatamab is a half-life-extended bispecific T-cell engager directed against
+delta-like ligand 3. Chen 2025 pooled 412 patients with previously treated
+small cell lung cancer (SCLC) from the phase I DeLLphi-300 and phase II
+DeLLphi-301 studies and related three cycle-1 exposure metrics to efficacy and
+safety. The metrics are the average (C~avg~), maximum (C~max~) and trough
+(C~trough~) concentrations over the first cycle, each predicted for every
+patient from the tarlatamab population PK model of Kong et al. (Clin
+Pharmacokinet 2025;64:729-41) on the actual dosing records. The exposure
+metrics are therefore **inputs** of every model below: there is no PK layer,
+no ODE and no dose event.
+
+The paper fits three model forms:
+
+* **Eq. B, Emax on the probability** for objective response (ORR) and disease
+  control (DCR): `p = Emax * PK / (EC50 + PK)`, with no zero-exposure term.
+* **Eq. D, Imax** for best tumour size response (BTSR, the best percent change
+  from baseline in the sum of target lesion diameters):
+  `BTSR = beta0 - Imax * PK / (IC50 + PK)`.
+* **Eq. E, Cox proportional hazards** for progression-free survival (PFS) and
+  overall survival (OS), log-linear in `ln(PK)`, and **Eq. A, log-linear
+  logistic regression** for the grade >= 3 safety events.
+
+Every efficacy endpoint was fitted against all three metrics (Supplemental
+Tables S1-S3), and the safety endpoints against C~avg~ (and grade >= 3 CRS
+also against C~max~; Supplemental Table S5). Each fit is a separate model
+file; C~avg~ is the paper's primary metric.
+
+```{r models}
+models <- tibble::tribble(
+  ~Model, ~Endpoint, ~Output, ~Exposure, ~Source,
+  "Chen_2025_tarlatamab_orr_cavg", "Objective response", "prob_orr", "CAV", "Table S1",
+  "Chen_2025_tarlatamab_dcr_cavg", "Disease control", "prob_dcr", "CAV", "Table S1",
+  "Chen_2025_tarlatamab_btsr_cavg", "Best tumour size response", "nadir_sld_pct_change", "CAV", "Table S1",
+  "Chen_2025_tarlatamab_pfs_cavg", "Progression-free survival", "hr", "CAV", "Table S1",
+  "Chen_2025_tarlatamab_os_cavg", "Overall survival", "hr", "CAV", "Table S1",
+  "Chen_2025_tarlatamab_orr_ctrough", "Objective response", "prob_orr", "CTROUGH", "Table S2",
+  "Chen_2025_tarlatamab_dcr_ctrough", "Disease control", "prob_dcr", "CTROUGH", "Table S2",
+  "Chen_2025_tarlatamab_btsr_ctrough", "Best tumour size response", "nadir_sld_pct_change", "CTROUGH", "Table S2",
+  "Chen_2025_tarlatamab_pfs_ctrough", "Progression-free survival", "hr", "CTROUGH", "Table S2",
+  "Chen_2025_tarlatamab_os_ctrough", "Overall survival", "hr", "CTROUGH", "Table S2",
+  "Chen_2025_tarlatamab_orr_cmax", "Objective response", "prob_orr", "CMAX", "Table S3",
+  "Chen_2025_tarlatamab_dcr_cmax", "Disease control", "prob_dcr", "CMAX", "Table S3",
+  "Chen_2025_tarlatamab_btsr_cmax", "Best tumour size response", "nadir_sld_pct_change", "CMAX", "Table S3",
+  "Chen_2025_tarlatamab_pfs_cmax", "Progression-free survival", "hr", "CMAX", "Table S3",
+  "Chen_2025_tarlatamab_os_cmax", "Overall survival", "hr", "CMAX", "Table S3",
+  "Chen_2025_tarlatamab_teae_grade3_cavg", "Grade >= 3 TEAE", "prob_teae_grade3", "CAV", "Table S5, Fig. 6",
+  "Chen_2025_tarlatamab_trae_grade3_cavg", "Grade >= 3 TRAE", "prob_trae_grade3", "CAV", "Table S5, Fig. 6",
+  "Chen_2025_tarlatamab_neutropenia_grade3_cavg", "Grade >= 3 neutropenia", "prob_neutropenia_grade3", "CAV", "Table S5, Fig. 6",
+  "Chen_2025_tarlatamab_neurotox_grade3_cavg", "Grade >= 3 neurologic toxicity incl. ICANS", "prob_neurotox_grade3", "CAV", "Table S5, Fig. 6",
+  "Chen_2025_tarlatamab_crs_grade3_cavg", "Grade >= 3 CRS", "prob_crs_grade3", "CAV", "Table S5, Fig. 6",
+  "Chen_2025_tarlatamab_crs_grade3_cmax", "Grade >= 3 CRS", "prob_crs_grade3", "CMAX", "Table S5, Fig. 6"
+)
+stopifnot(all(models$Model %in% modeldb$name))
+knitr::kable(models, caption = "The 21 packaged exposure-response models. All exposure columns are in ng/mL.")
+```
+
+# Population
+
+All analyses used the pooled ER dataset of 412 patients who received at least
+one dose of tarlatamab monotherapy and had at least one post-dose concentration
+(Chen 2025 Table 1, Figure 1): 195 from DeLLphi-300 and 217 from DeLLphi-301.
+Median age was 63 years (32-82), median weight 73 kg (35-149), 36% were female,
+69% White, 24% Asian, 1.9% Black and 4.4% other race, and 10% were
+anti-drug-antibody positive at any time. Median baseline sum of target lesion
+diameters was 97 mm (11-643). Most patients had two or more prior lines of
+therapy and 67% had received a PD-1/PD-L1 inhibitor. Doses ranged from 0.003 to
+100 mg every 2 weeks and 200 mg every 3 weeks in DeLLphi-300; DeLLphi-301
+randomised 10 versus 100 mg every 2 weeks.
+
+The analysis sets differ by endpoint (Figure 1): 412 patients for safety, 377
+for ORR, DCR, PFS and OS, and 317 for BTSR (patients with a post-screening
+tumour assessment). The `population` metadata of each model records its own
+analysis set.
+
+# Source trace
+
+| Item | Source location | Packaged as |
+|---|---|---|
+| Emax model for ORR / DCR | Eq. B | `prob_<ep> <- emax * PK / (ec50 + PK)` |
+| Imax model for BTSR | Eq. D | `nadir_sld_pct_change <- e0 - imax * PK / (ic50 + PK)` |
+| Cox model for PFS / OS | Eq. E; Tables S1-S3 footnote (log of the metric) | `lhr <- e_<metric>_haz * log(PK)` |
+| Logistic model for safety | Eq. A; Table S5 footnote (log of the metric) | `logit_p <- logit_ref + e_<metric>_logit * log(PK)` |
+| ORR, DCR, BTSR, PFS, OS estimates on C~avg~ | Supplemental Table 1 | `*_cavg` files |
+| Same on C~trough~ | Supplemental Table 2 | `*_ctrough` files |
+| Same on C~max~ | Supplemental Table 3 | `*_cmax` files |
+| Safety slopes | Supplemental Table 5 | `e_cav_logit`, `e_cmax_logit` |
+| Safety intercepts | Not printed; back-solved from Figure 6 quartile counts | `logit_ref` |
+| Exposure quartile medians and ranges | Figure 6 | virtual cohort below |
+| OS multivariate covariate | Supplemental Table 4 | not encoded (`covariatesDataExcluded`) |
+
+The chunk below re-types every printed value and checks it against the
+packaged files, so a drift in any file fails the build.
+
+```{r trace}
+printed <- tibble::tribble(
+  ~Model, ~parameter, ~printed,
+  "Chen_2025_tarlatamab_orr_cavg", "lemax", 0.339,
+  "Chen_2025_tarlatamab_orr_cavg", "lec50", 57.4,
+  "Chen_2025_tarlatamab_dcr_cavg", "lemax", 0.650,
+  "Chen_2025_tarlatamab_dcr_cavg", "lec50", 49.4,
+  "Chen_2025_tarlatamab_btsr_cavg", "le0", 20.2,
+  "Chen_2025_tarlatamab_btsr_cavg", "limax", 54.8,
+  "Chen_2025_tarlatamab_btsr_cavg", "lic50", 80.6,
+  "Chen_2025_tarlatamab_pfs_cavg", "e_cav_haz", 0.919,
+  "Chen_2025_tarlatamab_os_cavg", "e_cav_haz", 0.849,
+  "Chen_2025_tarlatamab_orr_ctrough", "lemax", 0.342,
+  "Chen_2025_tarlatamab_orr_ctrough", "lec50", 27.2,
+  "Chen_2025_tarlatamab_dcr_ctrough", "lemax", 0.651,
+  "Chen_2025_tarlatamab_dcr_ctrough", "lec50", 20.0,
+  "Chen_2025_tarlatamab_btsr_ctrough", "le0", 17.2,
+  "Chen_2025_tarlatamab_btsr_ctrough", "limax", 52.5,
+  "Chen_2025_tarlatamab_btsr_ctrough", "lic50", 51.7,
+  "Chen_2025_tarlatamab_pfs_ctrough", "e_ctrough_haz", 0.908,
+  "Chen_2025_tarlatamab_os_ctrough", "e_ctrough_haz", 0.839,
+  "Chen_2025_tarlatamab_orr_cmax", "lemax", 0.335,
+  "Chen_2025_tarlatamab_orr_cmax", "lec50", 258,
+  "Chen_2025_tarlatamab_dcr_cmax", "lemax", 0.643,
+  "Chen_2025_tarlatamab_dcr_cmax", "lec50", 221,
+  "Chen_2025_tarlatamab_btsr_cmax", "le0", 21.2,
+  "Chen_2025_tarlatamab_btsr_cmax", "limax", 55.1,
+  "Chen_2025_tarlatamab_btsr_cmax", "lic50", 316,
+  "Chen_2025_tarlatamab_pfs_cmax", "e_cmax_haz", 0.928,
+  "Chen_2025_tarlatamab_os_cmax", "e_cmax_haz", 0.863,
+  "Chen_2025_tarlatamab_teae_grade3_cavg", "e_cav_logit", -0.0224,
+  "Chen_2025_tarlatamab_trae_grade3_cavg", "e_cav_logit", 0.0297,
+  "Chen_2025_tarlatamab_neutropenia_grade3_cavg", "e_cav_logit", 0.385,
+  "Chen_2025_tarlatamab_neurotox_grade3_cavg", "e_cav_logit", -0.0449,
+  "Chen_2025_tarlatamab_crs_grade3_cavg", "e_cav_logit", -0.268,
+  "Chen_2025_tarlatamab_crs_grade3_cmax", "e_cmax_logit", -0.238
+)
+# Log-scale ini() names are compared after exp(); the Cox coefficients are
+# compared as hazard ratios, the scale the paper prints.
+packagedValue <- function(model, parameter) {
+  ini <- rxode2::rxode(readModelDb(model))$iniDf
+  est <- ini$est[ini$name == parameter]
+  stopifnot(length(est) == 1L)
+  if (startsWith(parameter, "l") || endsWith(parameter, "_haz")) exp(est) else est
+}
+printed$packaged <- mapply(packagedValue, printed$Model, printed$parameter)
+stopifnot(all(abs(printed$packaged - printed$printed) < 1e-9 * pmax(1, abs(printed$printed))))
+knitr::kable(printed, digits = 4, caption = "Printed values (Supplemental Tables S1-S3 and S5) against the packaged files.")
+```
+
+# Virtual exposure cohort
+
+The paper does not publish individual exposures, and no tarlatamab PK model is
+packaged in nlmixr2lib, so the exposures cannot be simulated from doses here.
+Figure 6 does print, for the 412-patient safety set, the median and range of
+each C~avg~ and C~max~ quartile. A deterministic cohort of 200 virtual patients
+is built by interpolating the log exposure linearly in percentile through those
+nine anchor points (minimum, quartile medians at the 12.5th, 37.5th, 62.5th
+and 87.5th percentiles, quartile cut points and maximum). The cohort
+reproduces every printed quantile exactly and uses no random numbers, so its
+results are identical on every machine. No C~trough~ quantiles are printed, so
+the C~trough~ models are shown only as curves.
+
+```{r cohort}
+quantileCohort <- function(lo, med, cut, hi, n = 200) {
+  pct <- c(0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100)
+  val <- c(lo, med[1], cut[1], med[2], cut[2], med[3], cut[3], med[4], hi)
+  exp(stats::approx(pct, log(val), xout = 100 * (seq_len(n) - 0.5) / n)$y)
+}
+# Figure 6, ug/mL, converted to ng/mL.
+cohort <- data.frame(
+  id = seq_len(200),
+  CAV = 1000 * quantileCohort(0.000185, c(0.0616, 0.865, 4.35, 9.23), c(0.615, 1.12, 6.94), 15),
+  CMAX = 1000 * quantileCohort(0.001, c(0.352, 4.06, 24.9, 39.4), c(3.27, 5.45, 32.6), 81.4)
+)
+summary(cohort[, c("CAV", "CMAX")])
+```
+
+# Simulation helper
+
+```{r helper}
+# The models are purely algebraic: no ODE, no dose, no time dimension. Each
+# exposure value becomes one observation row of a single dummy subject.
+solveStatic <- function(modelName, covs) {
+  n <- max(vapply(covs, length, integer(1)))
+  ev <- data.frame(id = 1L, time = seq_len(n), amt = 0, evid = 0L)
+  for (nm in names(covs)) ev[[nm]] <- rep_len(covs[[nm]], n)
+  s <- as.data.frame(rxode2::rxSolve(rxode2::rxode(readModelDb(modelName)),
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == n)
+  s
+}
+grid <- 10^seq(0, log10(50000), length.out = 200) # 1 to 50000 ng/mL
+```
+
+# Efficacy
+
+## ORR and DCR (Figures 2 and 3)
+
+The text quotes the predicted ORR and DCR at the median C~avg~ of the 3, 10
+and 100 mg every-2-weeks target doses: 26.2%, 31.4% and 33.6% for ORR and
+52.0%, 60.8% and 64.5% for DCR. The median C~avg~ of each dose group is not
+printed, but each quoted probability can be inverted through its own Emax
+model. If the two models are transcribed correctly, the ORR and DCR inversions
+must give the same median exposure for each dose, although they come from two
+independent fits.
+
+```{r text_medians}
+invertEmax <- function(p, emax, ec50) ec50 * (p / emax) / (1 - p / emax)
+doseMed <- data.frame(
+  dose = c("3 mg Q2W", "10 mg Q2W", "100 mg Q2W"),
+  fromORR = invertEmax(c(0.262, 0.314, 0.336), 0.339, 57.4),
+  fromDCR = invertEmax(c(0.520, 0.608, 0.645), 0.650, 49.4)
+)
+doseMed$ratio <- doseMed$fromDCR / doseMed$fromORR
+knitr::kable(doseMed, digits = 3, caption = "Median Cavg, first cycle (ng/mL) implied by the quoted ORR and DCR.")
+stopifnot(all(abs(doseMed$ratio - 1) < 0.03))
+```
+
+The two independent fits agree to within 1.2%, at about 196, 718 and 6400
+ng/mL. This also confirms that the EC50 rows are in ng/mL.
+
+Figures 2 and 3 plot the observed ORR and DCR by C~avg~ quartile of the
+efficacy set (377 patients). The quartile medians of that set are not printed;
+the safety-set medians of Figure 6 are used as the x positions.
+
+```{r fig2_3, fig.width = 7, fig.height = 4.5}
+qMed <- c(61.6, 865, 4350, 9230)
+qN <- c(95, 94, 94, 94)
+obsEff <- data.frame(
+  endpoint = rep(c("ORR", "DCR"), each = 4), CAV = rep(qMed, 2),
+  events = c(18, 38, 26, 29, 33, 69, 56, 57), n = rep(qN, 2)
+)
+obsEff$observed <- obsEff$events / obsEff$n
+obsEff$model <- c(
+  solveStatic("Chen_2025_tarlatamab_orr_cavg", list(CAV = qMed))$prob_orr,
+  solveStatic("Chen_2025_tarlatamab_dcr_cavg", list(CAV = qMed))$prob_dcr
+)
+knitr::kable(obsEff, digits = 3, caption = "Observed (Figures 2 and 3) and model-predicted ORR and DCR by Cavg quartile.")
+wmean <- obsEff |>
+  group_by(endpoint) |>
+  summarise(observed = sum(events) / sum(n), model = sum(model * n) / sum(n))
+knitr::kable(wmean, digits = 3, caption = "Overall rate: observed versus the quartile-weighted model prediction.")
+stopifnot(all(abs(wmean$observed - wmean$model) < 0.01))
+
+curves <- bind_rows(
+  data.frame(endpoint = "ORR", CAV = grid, p = solveStatic("Chen_2025_tarlatamab_orr_cavg", list(CAV = grid))$prob_orr),
+  data.frame(endpoint = "DCR", CAV = grid, p = solveStatic("Chen_2025_tarlatamab_dcr_cavg", list(CAV = grid))$prob_dcr)
+)
+ggplot(curves, aes(CAV / 1000, p)) +
+  geom_line(colour = "blue") +
+  geom_point(data = obsEff, aes(CAV / 1000, observed), shape = 1, size = 2.5) +
+  facet_wrap(~endpoint) +
+  scale_x_log10() +
+  labs(x = "Cavg, first cycle (ug/mL)", y = "Probability",
+       caption = "Replicates Figures 2 and 3 of Chen 2025 (open circles: observed quartile proportions).")
+```
+
+Over the quartiles the observed ORR peaks in Q2 (0.40) and falls back in Q3
+(0.28); the Emax curve passes between them, as in the published figure.
+
+## BTSR (Figure 4)
+
+Figure 4 states that the model estimated tumour size changes of -19.3%, -27.8%
+and -32.5% for the 3, 10 and 100 mg regimens. Evaluated at the median
+exposures recovered above, the packaged BTSR model gives:
+
+```{r btsr}
+doseMed$exposure <- (doseMed$fromORR + doseMed$fromDCR) / 2
+doseMed$btsr_model <- solveStatic("Chen_2025_tarlatamab_btsr_cavg", list(CAV = doseMed$exposure))$nadir_sld_pct_change
+doseMed$btsr_paper <- c(-19.3, -27.8, -32.5)
+knitr::kable(doseMed[, c("dose", "exposure", "btsr_model", "btsr_paper")], digits = 2,
+             caption = "Best tumour size response at the dose-group median Cavg.")
+stopifnot(all(abs(doseMed$btsr_model - doseMed$btsr_paper) < 2))
+```
+
+The agreement is within 1.5 percentage points. The residual differences change
+sign between doses, so they are not a transcription error in one parameter;
+see Assumptions and deviations.
+
+```{r fig4, fig.width = 6, fig.height = 4}
+btsrCurves <- bind_rows(lapply(c(cavg = "CAV", cmax = "CMAX", ctrough = "CTROUGH"), function(col) {
+  nm <- paste0("Chen_2025_tarlatamab_btsr_", tolower(sub("CAV", "cavg", col)))
+  covs <- stats::setNames(list(grid), col)
+  data.frame(metric = col, conc = grid, btsr = solveStatic(nm, covs)$nadir_sld_pct_change)
+}))
+ggplot(btsrCurves, aes(conc / 1000, btsr, colour = metric)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = 2) +
+  scale_x_log10() +
+  labs(x = "Exposure metric, first cycle (ug/mL)", y = "Best tumour size response (% change from baseline)",
+       caption = "Replicates the model curve of Figure 4 of Chen 2025 (Cavg), with the Ctrough and Cmax fits.")
+```
+
+## PFS and OS (Figure 5)
+
+The text states that a one-unit increase in log C~avg~ is associated with
+about 8% and 15% lower hazards of PFS and OS events.
+
+```{r cox}
+cox <- data.frame(
+  Model = c("Chen_2025_tarlatamab_pfs_cavg", "Chen_2025_tarlatamab_os_cavg"),
+  text_reduction_pct = c(8, 15)
+)
+cox$hr_per_efold <- vapply(cox$Model, function(m) {
+  s <- solveStatic(m, list(CAV = c(100, 100 * exp(1))))
+  s$hr[2] / s$hr[1]
+}, numeric(1))
+cox$model_reduction_pct <- 100 * (1 - cox$hr_per_efold)
+knitr::kable(cox, digits = 3, caption = "Hazard ratio per e-fold increase in Cavg, first cycle.")
+stopifnot(all(round(cox$model_reduction_pct) == cox$text_reduction_pct))
+
+# Hazard of each quartile median relative to the Q1 median: the ordering of
+# Figure 5 (Q1 shortest PFS and OS, little separation from Q2 onwards).
+coxQ <- data.frame(quartile = paste0("Q", 1:4), CAV = qMed)
+coxQ$hr_pfs <- solveStatic("Chen_2025_tarlatamab_pfs_cavg", list(CAV = qMed))$hr
+coxQ$hr_os <- solveStatic("Chen_2025_tarlatamab_os_cavg", list(CAV = qMed))$hr
+coxQ$hr_pfs <- coxQ$hr_pfs / coxQ$hr_pfs[1]
+coxQ$hr_os <- coxQ$hr_os / coxQ$hr_os[1]
+knitr::kable(coxQ, digits = 3, caption = "Relative hazard at each Cavg quartile median, versus Q1.")
+```
+
+The log-linear Cox model predicts a continued fall in hazard beyond Q2 (the OS
+hazard at the Q4 median is about 0.44 of Q1), whereas the Kaplan-Meier curves
+of Figure 5 show little further gain after Q2. The packaged models reproduce
+the published coefficients; this plateau is a known limitation of the
+log-linear form the paper chose, not a transcription difference.
+
+# Safety (Figure 6)
+
+Supplemental Table 5 prints only the exposure slopes. Each intercept was
+back-solved with the slope held at its printed value: the logistic score
+equation for the intercept, `sum(y - p) = 0`, with the 103 patients of each
+Figure 6 quartile placed at that quartile's median exposure. The first check
+confirms that the packaged intercepts satisfy that equation, so the predicted
+number of events equals the observed number for every endpoint.
+
+```{r safety_counts}
+saf <- tibble::tribble(
+  ~Model, ~output, ~col, ~q1, ~q2, ~q3, ~q4,
+  "Chen_2025_tarlatamab_teae_grade3_cavg", "prob_teae_grade3", "CAV", 71, 51, 69, 62,
+  "Chen_2025_tarlatamab_trae_grade3_cavg", "prob_trae_grade3", "CAV", 43, 19, 49, 35,
+  "Chen_2025_tarlatamab_neutropenia_grade3_cavg", "prob_neutropenia_grade3", "CAV", 4, 5, 10, 17,
+  "Chen_2025_tarlatamab_neurotox_grade3_cavg", "prob_neurotox_grade3", "CAV", 10, 10, 15, 6,
+  "Chen_2025_tarlatamab_crs_grade3_cavg", "prob_crs_grade3", "CAV", 8, 0, 7, 1,
+  "Chen_2025_tarlatamab_crs_grade3_cmax", "prob_crs_grade3", "CMAX", 8, 0, 3, 5
+)
+medians <- list(CAV = qMed, CMAX = c(352, 4060, 24900, 39400))
+safLong <- bind_rows(lapply(seq_len(nrow(saf)), function(i) {
+  r <- saf[i, ]
+  x <- medians[[r$col]]
+  p <- solveStatic(r$Model, stats::setNames(list(x), r$col))[[r$output]]
+  data.frame(Model = r$Model, quartile = paste0("Q", 1:4), exposure = x,
+             events = unlist(r[c("q1", "q2", "q3", "q4")]), model = p)
+}))
+safLong$observed <- safLong$events / 103
+totals <- safLong |>
+  group_by(Model) |>
+  summarise(observed_events = sum(events), predicted_events = sum(103 * model))
+knitr::kable(totals, digits = 3, caption = "Observed and predicted grade >= 3 events (412 patients).")
+stopifnot(all(abs(totals$observed_events - totals$predicted_events) < 0.05))
+```
+
+```{r fig6, fig.width = 7, fig.height = 6}
+safLong$label <- sub("Chen_2025_tarlatamab_", "", safLong$Model)
+ggplot(safLong, aes(quartile)) +
+  geom_col(aes(y = 100 * observed), fill = "lightblue") +
+  geom_point(aes(y = 100 * model), colour = "blue") +
+  geom_line(aes(y = 100 * model, group = 1), colour = "blue") +
+  facet_wrap(~label, scales = "free_y") +
+  labs(x = "Exposure quartile", y = "Patients with the event (%)",
+       caption = "Replicates Figure 6 of Chen 2025 (bars: observed; points: packaged model at the quartile median).")
+```
+
+Grade >= 3 neutropenia is the only endpoint whose model rises across the
+quartiles (2.4% at the Q1 median to 14.7% at the Q4 median, against observed
+3.9% and 16.5%). The fitted TEAE, TRAE and neurologic-toxicity curves move by at
+most 3.4 percentage points across the quartile medians, and the CRS curves fall, the inverted trend
+the authors attribute to the 16 events.
+
+## Population-level check on the virtual cohort
+
+Applied to the 200-patient quantile cohort, which spreads each quartile over
+its printed range instead of placing it at the median, the population-mean
+probabilities stay within 1.5 percentage points of the observed incidences.
+
+```{r cohort_check}
+cohortRates <- bind_rows(lapply(seq_len(nrow(saf)), function(i) {
+  r <- saf[i, ]
+  p <- solveStatic(r$Model, stats::setNames(list(cohort[[r$col]]), r$col))[[r$output]]
+  data.frame(Model = r$Model, observed = sum(unlist(r[c("q1", "q2", "q3", "q4")])) / 412, cohort_mean = mean(p))
+}))
+effCohort <- data.frame(
+  Model = c("Chen_2025_tarlatamab_orr_cavg", "Chen_2025_tarlatamab_dcr_cavg",
+            "Chen_2025_tarlatamab_orr_cmax", "Chen_2025_tarlatamab_dcr_cmax"),
+  observed = c(111, 215, 111, 215) / 377,
+  cohort_mean = c(
+    mean(solveStatic("Chen_2025_tarlatamab_orr_cavg", list(CAV = cohort$CAV))$prob_orr),
+    mean(solveStatic("Chen_2025_tarlatamab_dcr_cavg", list(CAV = cohort$CAV))$prob_dcr),
+    mean(solveStatic("Chen_2025_tarlatamab_orr_cmax", list(CMAX = cohort$CMAX))$prob_orr),
+    mean(solveStatic("Chen_2025_tarlatamab_dcr_cmax", list(CMAX = cohort$CMAX))$prob_dcr)
+  )
+)
+knitr::kable(bind_rows(cohortRates, effCohort), digits = 3,
+             caption = "Observed incidence versus the mean model probability over the quantile cohort.")
+stopifnot(
+  all(abs(cohortRates$observed - cohortRates$cohort_mean) < 0.015),
+  # The efficacy set (377) is a subset of the safety cohort the exposures
+  # come from, so its check is looser.
+  all(abs(effCohort$observed - effCohort$cohort_mean) < 0.03)
+)
+```
+
+The C~max~ ORR and DCR models give the same cohort-mean rates as the C~avg~
+models (0.284 and 0.549), consistent with the paper's statement that the
+other exposure metrics "yielded consistent results relative to C~avg~".
+
+# NCA
+
+There is no PK layer: every model takes a model-predicted exposure as an input
+column, and the source tarlatamab population PK model (Kong 2025) is not
+packaged in nlmixr2lib. A noncompartmental analysis therefore has nothing to
+act on here, and the checks above (printed coefficients, the paper's quoted
+predictions, and observed event counts) take its place.
+
+# Assumptions and deviations
+
+* **Best tumour size response is packaged as `nadir_sld_pct_change`.** The
+  source prints `BTSR_i = beta0,i - Imax_i * PK_i / (IC50_i + PK_i)` (Eq. D)
+  and calls the endpoint "best tumor size reduction (% change from baseline)"
+  (Tables S1-S3 footnotes). It is a signed best percent change in the sum of
+  target lesion diameters, one value per patient. The maintainers encoded it
+  in the existing per-subject nadir family (`nadir_<x>_pct_change`, defined as
+  `100 * (nadir - baseline) / baseline`) because a best response is the nadir
+  of the tumour-size course. Rejected readings: `sldcfb`, which by the
+  `<state>cfb` convention would denote a change-from-baseline time course
+  rather than a single best value; `btsr`, which would mint a paper-specific
+  name for a quantity the register already covers; and `best_sldcfb`, a
+  parallel convention to the nadir family. All give the same numbers; only the
+  name differs.
+* **Safety intercepts are back-solved, not printed.** Supplemental Table 5
+  prints only the exposure slope, SE and P value of each logistic model
+  (for example grade >= 3 neutropenia: Estimate 0.385, SE 0.128, P = 0.00260),
+  and Figure 6 shows observed quartile bars with no fitted curve. Each
+  intercept was back-solved by maximum likelihood with the slope fixed, from
+  the Figure 6 quartile counts placed at the quartile medians (neutropenia
+  -5.2765 for C~avg~ in ng/mL, which reproduces 36 of 412 events exactly; the
+  check is in "Safety" above). All six printed logistic models are packaged,
+  including the non-significant TEAE, TRAE and neurologic-toxicity fits and the
+  inverted CRS fits, because each has a printed slope. Rejected alternatives:
+  packaging only grade >= 3 neutropenia (it drops five printed fits); omitting
+  all safety models; and leaving the intercepts at `fixed(0)` (a probability
+  of 0.5 at 1 ng/mL, contradicting every observed incidence). Placing each
+  quartile at its median is an approximation, because the individual exposures
+  are not published; the cohort check above shows that spreading each quartile
+  over its range moves the population incidence by at most 0.9 percentage
+  points. The intercepts are recorded as a query for the authors.
+* **All three exposure metrics are packaged.** The paper selected C~avg~ as
+  the primary metric (Discussion) and used it for every main-text figure and
+  the multivariate analysis. Supplemental Tables 2 and 3 nevertheless print
+  complete parameter sets for C~trough~ and C~max~, so those are packaged as
+  their own files (`*_ctrough`, `*_cmax`) rather than summarised as a
+  sensitivity analysis. Packaging C~avg~ alone was the rejected alternative.
+  The C~trough~ models have no printed exposure quantiles, so they are checked
+  only through the printed-value trace and the curves above.
+* **OS is the univariate model; baseline tumour size is not encoded.**
+  Supplemental Table 4 reports that the stepwise multivariate analysis
+  retained only the baseline sum of target lesion diameters for OS, printing
+  "Estimated coefficient 1.00, Standard error 0.000851, P-value 0.00000835". A
+  coefficient of 1.00 with that SE and P value is not a log-hazard coefficient:
+  the Wald z implied by the P value (4.46) times the SE gives a log-hazard of
+  about +0.0038 per mm, whose hazard ratio rounds to the printed 1.00. The
+  table also omits the refitted C~avg~ coefficient of that multivariate model.
+  The maintainers therefore packaged the univariate OS model of Supplemental
+  Table 1 (HR 0.849 per unit log C~avg~) and recorded the covariate in
+  `covariatesDataExcluded` of `Chen_2025_tarlatamab_os_cavg`. The rejected
+  alternative combined the univariate exposure coefficient with the recovered
+  +0.0038 per mm; it would have predicted, for example, a 1.46-fold OS hazard
+  for a patient 100 mm above the reference, but from two coefficients
+  estimated in different fits. The missing multivariate coefficients are
+  recorded as a query for the authors.
+* **Estimation scale.** The printed 95% confidence intervals for EC50, IC50,
+  beta0 and Imax are symmetric on the log scale, so these are encoded as
+  `lec50`, `lic50`, `le0` and `limax`. The Emax intervals are closer to
+  symmetric on the logit scale; `lemax` is used, as everywhere in the library,
+  and gives the printed point estimate exactly. Without between-subject
+  variability the transform does not change any prediction.
+* **BTSR typical values differ slightly from the text.** At the dose-group
+  median exposures the packaged model gives -18.6%, -29.1% and -33.9% against
+  the -19.3%, -27.8% and -32.5% quoted in the Figure 4 caption. Eq. D carries
+  patient-level parameters, and the quoted values are probably summaries of
+  simulations with between-subject variability, which the paper does not
+  report. No parameter was adjusted.
+* **No variability and placeholder residuals.** The source reports no
+  between-subject variance or residual error for any model (the binary
+  endpoints have a Bernoulli likelihood; the BTSR residual is not reported).
+  Each model with an observation declares a fixed placeholder residual SD of
+  0.001 only so rxode2 accepts the observation statement. The Cox models
+  return `lhr` and `hr` and declare no observation.
+* **No baseline hazard.** A Cox fit leaves the baseline hazard unspecified, so
+  the PFS and OS models give only the hazard relative to a patient at 1 ng/mL.
+  Only ratios between exposures are meaningful.
+* **Units.** All exposure columns are in ng/mL, the units of the EC50 and IC50
+  rows; the agreement of the ORR- and DCR-implied dose medians and the Figure 2
+  curve position confirm that reading. Figure 6 prints exposures in ug/mL,
+  converted here. The logistic intercepts are defined for ng/mL.
+* **Response criteria and assessor.** The paper does not state whether ORR and
+  DCR were adjudicated centrally or by the investigator in this pooled
+  analysis, so the unqualified `prob_orr` is used.
+* **Grade >= 3 neurologic toxicity.** The endpoint is the paper's composite
+  "neurologic toxicity including ICANS", packaged as `prob_neurotox_grade3`
+  rather than the ICANS-only `prob_icans`.
+* **Exposure source.** The covariate columns must be computed the way the
+  paper did: individual post hoc predictions from the Kong 2025 tarlatamab
+  population PK model over the first cycle, on the actual dosing records. The
+  paper does not say whether these are total or free tarlatamab.
+* **Errata.** No erratum or correction to Chen 2025 was found on Europe PMC
+  (checked 2026-12-24).

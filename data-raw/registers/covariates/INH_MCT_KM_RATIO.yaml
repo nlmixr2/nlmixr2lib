@@ -1,0 +1,35 @@
+names:
+- INH_MCT_KM_RATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Dimensionless steady-state inhibitor concentration ratio `R = [I] /
+  Ki` applied as a `(1 + R)` multiplier on the Michaelis constant `Km` of a saturable
+  (transporter-mediated) process. Together with the companion `INH_MCT_CONC_RATIO`
+  it selects the inhibition mechanism in the standard enzyme / transporter inhibition
+  algebra: with `INH_MCT_KM_RATIO = R` and `INH_MCT_CONC_RATIO = 0` the rate law is
+  COMPETITIVE inhibition; with both set to `R` it is NONCOMPETITIVE; with `INH_MCT_KM_RATIO
+  = 0` and `INH_MCT_CONC_RATIO = R` it is UNCOMPETITIVE. Both at 0 recovers the uninhibited
+  rate law exactly, so a user who never sets either covariate gets the paper''s fitted
+  model. `R` is a ratio, not a concentration -- the inhibitor is assumed to be at
+  steady state, so no inhibitor PK compartment is required.'
+source_aliases:
+- alias: R
+  note: '`R` (defined as `[I]/Ki`) -- Felmlee 2010 Methods ("where R equals I/Ki and
+    the inhibitor is administered at steady-state") and eqs. (11)-(13). Used in `Felmlee_2010_ghb_rat.R`.'
+  from: bullet
+example_models: Felmlee_2010_ghb_rat.R
+notes: 'Reference: 0 (no inhibitor present; the rate law reduces to the uninhibited
+  Michaelis-Menten form). Specific scope because the pair is tied to a monocarboxylate-transporter
+  (MCT) inhibition design; a paper inhibiting a different transporter or an enzyme
+  should register its own `INH_<TARGET>_*` pair rather than overload the MCT name,
+  since the `Ki` that defines `R` is target-specific. The two-covariate encoding was
+  ratified in preference to a single ratio plus a mechanism-code switch (maintainers''
+  ruling, PMC2895455, 2026-09-02) because selecting the branch inside `model()` would
+  otherwise need `if`/`else` or magic-number arithmetic; the two-multiplier form encodes
+  all three published mechanisms in one branch-free expression. Always set both members
+  of the pair explicitly in a simulation event table -- leaving one unset is what
+  silently converts a competitive simulation into an uncompetitive one.'
+gloss: canonical for the inhibitor-to-Ki concentration ratio acting on the Michaelis
+  constant of a saturable transport process
+section: Occasion / period (IOV)

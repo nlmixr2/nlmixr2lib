@@ -51,6 +51,12 @@ Gall_2023_fluorouracil_mouse <- function() {
     "vapo",
     "citr"
   )
+  paper_specific_parameters <- c(
+    "b1",
+    "gam",
+    "kadj",
+    "kper"
+  )
 
   units <- list(
     time = "h",

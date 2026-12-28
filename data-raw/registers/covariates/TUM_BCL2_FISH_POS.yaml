@@ -1,0 +1,15 @@
+names:
+- TUM_BCL2_FISH_POS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = BCL2 gene translocation detected in the tumour by fluorescence in
+  situ hybridization (BCL-2 FISH positive), 0 = not detected. Time-fixed per subject.
+reference_category: 0 (BCL-2 FISH negative).
+example_models: Samineni_2022_venetoclax_petcr_bcl2_fish.R
+notes: Member of the `TUM_<marker>_<status>` family. A cytogenetic call, distinct
+  from the protein-expression indicator `TUM_BCL2_IHC_HIGH`. Patients without a FISH
+  result are not covered by a model fitted on this indicator; do not impute them into
+  the negative reference.
+gloss: canonical for tumour BCL2 translocation indicator by fluorescence in situ hybridization
+section: Oncology
