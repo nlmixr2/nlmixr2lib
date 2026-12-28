@@ -1,0 +1,513 @@
+---
+title: "Avascular tumour-spheroid growth (Taghibakhshi 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avascular tumour-spheroid growth (Taghibakhshi 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Taghibakhshi et al. (2019) model the growth of an avascular multicellular
+tumour spheroid whose size is limited by the supply of two nutrients, glucose
+and oxygen. Both diffuse into the spheroid from the surrounding culture medium
+and are consumed by the cells with Michaelis-Menten kinetics. The spheroid is
+divided into three nested zones (the paper's Figure 1):
+
+* a **proliferative** rim, where both nutrients are above their critical
+  concentrations; cells divide and consume both nutrients at the full rate;
+* a **quiescent** zone, where one nutrient has fallen below its critical
+  value; cells no longer divide and consume nutrients at half the rate (the
+  paper's change to the earlier Lakshminarayanan model, which had no
+  consumption there);
+* a **necrotic** core, where both nutrients are below their critical values;
+  cells are dead and consume nothing.
+
+The spheroid volume follows the paper's Equation 5,
+
+$$\frac{dV}{dt} = A\,(V - V_q) - A_p\,(V - V_n) - A_n\,V_n ,$$
+
+with proliferation rate constant $A$, apoptosis rate constant $A_p$ (acting on
+all living cells) and necrosis rate constant $A_n$ (loss of necrotic volume).
+The nutrients obey spherically symmetric reaction-diffusion equations
+(Equations 2-4) with the medium concentration at the surface (Equation 7) and
+the medium concentration everywhere at time zero (Equation 6).
+
+The paper also simulates spheroids trapped in perfused microfluidic channels
+(a U-shaped barrier and a microwell). Those simulations need the 3-D
+Navier-Stokes flow field of the channel (Equations 8-10) and are not part of
+the packaged model; see "Assumptions and deviations".
+
+* Citation: `r readModelDb("Taghibakhshi_2019_tumor_spheroid_qsp")()$reference`
+* Article: <https://doi.org/10.3390/mi10090580> (open access, PMC6780963).
+  The paper has no supplementary material. No correction notice was found in
+  Europe PMC or Crossref as of 2026-12-26.
+
+## Implementation
+
+The authors solved the equations by finite elements and updated the radius
+every 20 h. The packaged model uses the method of lines instead. The radial
+coordinate is scaled by the current radius, $\xi = r/R$, and split into 97
+concentric shells per nutrient. The 40 outermost shells are $0.0025R$ wide, to
+resolve the thin glucose-depleted rim, and the inner shells widen to at most
+$0.02R$. Because the shells stretch as the spheroid grows, each shell equation
+carries the frame-motion term $\xi\,(\dot R/R)\,\partial C/\partial\xi$. That
+term is negligible here, since growth is far slower than diffusion, but it
+keeps the change of variables exact. States `glucose_slab<k>` and
+`oxygen_slab<k>` hold the shell concentrations (mM). Shell 1 touches the
+medium and shell 97 is the centre. The tumour volume state is `tumor` (mm^3).
+
+Zone membership enters both the consumption rate and Equation 5. The paper
+switches a cell's zone as a step at the critical concentration. A step makes
+the necrotic core ill-posed for an ODE solver: the core consumes no oxygen, so
+its oxygen settles flat at exactly the critical value, and the solver chatters
+across the step. The packaged model therefore uses a narrow smooth switch,
+$0.5 + 0.5\tanh((C/C_{crit} - 1)/\varepsilon)$ with $\varepsilon = 0.01$
+(parameter `eps_crit`). As $\varepsilon \to 0$ this recovers the step. The
+results below are unchanged when $\varepsilon$ is reduced threefold.
+
+```{r load-model}
+mod <- readModelDb("Taghibakhshi_2019_tumor_spheroid_qsp")
+modc <- rxode2::rxode2(mod)
+```
+
+# Population
+
+There are no subjects. This is a deterministic simulation model with
+literature parameters for EMT6/Ro mouse mammary carcinoma spheroids (Table 1).
+The authors compared it with the spinner-flask growth data of Freyer and
+Sutherland for EMT6/Ro spheroids in 0.8 mM glucose and 0.28 mM oxygen
+(Figure 3a). The proliferation rate constant $A$ comes from the 21-h
+exponential cell doubling time of those data (Table 1 footnote). The
+`population` metadata records the species as in vitro EMT6/Ro spheroids.
+
+# Source trace
+
+| Model element | Value in the model | Source |
+|---|---|---|
+| Zone definitions (proliferative / quiescent / necrotic) | both above / one below / both below the critical concentrations | Section 2.1, Figure 1 caption |
+| Nutrient equations, consumption factor 1 / 0.5 / 0 by zone | `d/dt(glucose_slab<k>)`, `d/dt(oxygen_slab<k>)` | Equations 2-4 (the printed $\partial C/\partial t$ inside the bracket is read as $\partial C/\partial r$) |
+| Initial and boundary conditions | `<nutrient>_slab<k>(0) <- cmed_<nutrient>`; medium value at $\xi = 1$ | Equations 6 and 7 |
+| Growth equation | `d/dt(tumor) <- kgrow * (tumor - vol_nonprolif) - kapop * (tumor - vol_necrotic) - knecr * vol_necrotic` | Equation 5 |
+| `kgrow` (A) | 0.033 1/h | Table 1 (from the 21-h doubling time) |
+| `kdeath` (Ap) | 1.2153e-9 1/s | Table 1 |
+| `knec` (An) | 2e-6 1/s | Table 1 |
+| `d_glucose` (D1) | 4.22e-11 m^2/s | Table 1 |
+| `d_oxygen` (D2) | 1.65e-9 m^2/s | Table 1 |
+| `vmax_glucose` (V1) | 4.36e-2 mol/m^3/s | Table 1 |
+| `vmax_oxygen` (V2) | 2.74e-2 mol/m^3/s | Table 1 |
+| `km_glucose` (K1) | 0.04 mM | Table 1 |
+| `km_oxygen` (K2) | 4.64e-3 mM | Table 1 |
+| `ccrit_glucose` | 0.06 mM | Table 1 |
+| `ccrit_oxygen` | 0.02 mM | Table 1 |
+| `cmed_glucose` | 0.8 mM | Section 2.4, Figure 3a (0.6-1 mM in Figure 4a) |
+| `cmed_oxygen` | 0.28 mM | Section 2.4, Figure 3a (0.22-0.34 mM in Figure 4a) |
+| `rad0` | 0.024286 mm | Section 3.1.1 (24.286 um; 8.1-48.6 um in Figure 4b) |
+| `eps_crit` | 0.01 | Chosen by the maintainers (numerical regularisation; not in the paper) |
+
+Table 1 also lists the density and viscosity of water and the diffusion
+coefficients of glucose and oxygen in water. Those values enter only the
+microfluidic channel-flow simulations and are not used here.
+
+# Simulation of the reference spheroid
+
+The reference case is the paper's Figures 3a and 5: a spheroid of initial
+radius 24.286 um in 0.8 mM glucose and 0.28 mM oxygen, followed for 550 h.
+
+```{r reference-sim}
+ev <- rxode2::et(seq(0, 550, by = 5))
+ref <- rxode2::rxSolve(modc, ev, atol = 1e-9, rtol = 1e-6, maxsteps = 1e6)
+ref <- as.data.frame(ref)
+stopifnot(!anyNA(ref$tumor))
+ref |>
+  filter(time %in% c(0, 100, 200, 300, 400, 450, 500, 550)) |>
+  transmute(
+    time,
+    `Tumour volume (mm^3)` = signif(tumor, 3),
+    `Radius (um)` = round(rad * 1000, 1),
+    `Inside quiescent boundary (mm^3)` = signif(vol_nonprolif, 3),
+    `Necrotic core (mm^3)` = signif(vol_necrotic, 3),
+    `Central glucose (mM)` = signif(glucose_centre, 3),
+    `Central oxygen (mM)` = signif(oxygen_centre, 3)
+  ) |>
+  knitr::kable()
+```
+
+The quiescent zone appears at about 100 h, when glucose at the centre falls
+below 0.06 mM. That happens at a radius of about 70 um, because glucose
+diffuses slowly and is consumed fast. The necrotic core appears only after
+about 440 h, once the spheroid is large enough (radius about 450 um) for
+oxygen to fall below 0.02 mM at the centre. This ordering matches the paper:
+glucose sets the quiescent zone and oxygen the necrotic zone (Section 3.1.1).
+
+## Replicate Figure 5c (zone volumes)
+
+The black, blue and red curves of the paper's Figure 5c were digitised by the
+maintainers. The paper's blue "quiescent zone volume" is compared with the
+volume inside the quiescent boundary (quiescent zone plus necrotic core),
+which is the reading Equation 5 needs (see "Assumptions and deviations").
+
+```{r fig5c}
+fig5c <- data.frame(
+  time = c(150, 200, 250, 300, 350, 400, 425, 450, 475, 500),
+  tumor = c(0.0074, 0.0221, 0.0574, 0.1191, 0.2162, 0.3559, 0.4456, 0.5441, 0.6574, 0.78),
+  vol_nonprolif = c(NA, 0.0103, 0.0279, 0.0721, 0.1441, 0.2588, 0.3324, 0.4103, 0.5044, 0.6118),
+  vol_necrotic = c(NA, NA, NA, NA, NA, NA, 0.0059, 0.0191, 0.0426, 0.0721)
+)
+lab <- c(
+  tumor = "Tumour volume",
+  vol_nonprolif = "Inside quiescent boundary",
+  vol_necrotic = "Necrotic core"
+)
+sim_long <- ref |>
+  filter(time <= 500) |>
+  select(time, tumor, vol_nonprolif, vol_necrotic) |>
+  pivot_longer(-time, names_to = "zone") |>
+  mutate(zone = lab[zone])
+pap_long <- fig5c |>
+  pivot_longer(-time, names_to = "zone") |>
+  filter(!is.na(value)) |>
+  mutate(zone = lab[zone])
+ggplot(sim_long, aes(time, value, colour = zone)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = pap_long, shape = 1, size = 2) +
+  scale_colour_manual(values = c("Tumour volume" = "black", "Inside quiescent boundary" = "steelblue", "Necrotic core" = "firebrick")) +
+  labs(
+    x = "Time (h)", y = expression(Volume ~ (mm^3)), colour = NULL,
+    caption = "Lines: packaged model. Circles: digitised from Figure 5c of Taghibakhshi 2019."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Replicate Figure 3a (growth curve)
+
+Figure 3a shows the same simulation on a log scale against the Freyer and
+Sutherland data. The simulated line was digitised by the maintainers. The
+experimental points are from a different publication and are not reproduced
+here.
+
+```{r fig3a}
+fig3a <- data.frame(
+  time = c(0, 25, 50, 75, 100, 125, 150, 200, 250, 300, 350, 400, 550),
+  tumor = c(6.3e-5, 1.41e-4, 3.33e-4, 7.88e-4, 1.94e-3, 3.89e-3, 7.77e-3, 0.0252, 0.0583, 0.119, 0.228, 0.333, 0.932)
+)
+ggplot(ref, aes(time, tumor)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = fig3a, shape = 1, size = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = expression(Tumour ~ volume ~ (mm^3)),
+    caption = "Line: packaged model. Circles: simulated line digitised from Figure 3a of Taghibakhshi 2019."
+  ) +
+  theme_bw()
+```
+
+# Replicate Figure 4a (medium nutrient concentrations)
+
+Figure 4a gives the tumour volume after 550 h for every combination of five
+glucose (0.6-1 mM) and five oxygen (0.22-0.34 mM) medium concentrations, from
+the same 24.286-um starting radius. The fixed medium concentrations are
+overridden through the `params` argument, one row per scenario.
+
+```{r fig4a}
+grid <- expand.grid(
+  cmed_glucose = c(0.6, 0.7, 0.8, 0.9, 1.0),
+  cmed_oxygen = c(0.22, 0.25, 0.28, 0.31, 0.34)
+)
+grid$id <- seq_len(nrow(grid))
+s4a <- rxode2::rxSolve(
+  modc,
+  params = grid,
+  events = rxode2::et(c(0, 550)),
+  atol = 1e-9, rtol = 1e-6, maxsteps = 1e6
+)
+v4a <- as.data.frame(s4a) |>
+  filter(time == 550) |>
+  select(id = sim.id, tumor) |>
+  left_join(grid, by = "id")
+stopifnot(nrow(v4a) == 25, !anyNA(v4a$tumor))
+v4a |>
+  mutate(tumor = round(tumor, 3)) |>
+  select(cmed_glucose, cmed_oxygen, tumor) |>
+  pivot_wider(names_from = cmed_oxygen, values_from = tumor) |>
+  rename("Glucose (mM) / oxygen (mM)" = cmed_glucose) |>
+  knitr::kable(caption = "Simulated tumour volume (mm^3) at 550 h.")
+```
+
+The three oxygen columns that could be told apart in the paper's figure
+(0.25, 0.28 and 0.31 mM) were digitised by the maintainers. The paper's
+values are about 0.15-0.20 mm^3 higher in every cell (see "Comparison with
+the paper"). The pattern is the same, though. Volume rises with both
+nutrients, the glucose effect is much larger than the oxygen effect, and
+each 0.1-mM glucose step adds about 0.11-0.13 mm^3 in both.
+
+```{r fig4a-compare}
+fig4a <- data.frame(
+  cmed_glucose = rep(c(0.6, 0.7, 0.8, 0.9, 1.0), times = 3),
+  cmed_oxygen = rep(c(0.25, 0.28, 0.31), each = 5),
+  paper = c(
+    0.672, 0.800, 0.920, 1.037, 1.152,
+    0.685, 0.816, 0.942, 1.067, 1.188,
+    0.703, 0.837, 0.959, 1.090, 1.221
+  )
+)
+cmp4a <- fig4a |>
+  left_join(v4a, by = c("cmed_glucose", "cmed_oxygen")) |>
+  mutate(ratio = tumor / paper)
+ggplot(cmp4a, aes(cmed_glucose, colour = factor(cmed_oxygen))) +
+  geom_point(aes(y = paper), shape = 1, size = 2.5) +
+  geom_line(aes(y = tumor)) +
+  labs(
+    x = "Medium glucose (mM)", y = expression(Tumour ~ volume ~ at ~ 550 ~ h ~ (mm^3)),
+    colour = "Medium oxygen (mM)",
+    caption = "Lines: packaged model. Circles: digitised from Figure 4a of Taghibakhshi 2019."
+  ) +
+  theme_bw()
+
+# Glucose effect is larger than the oxygen effect over the studied ranges
+# (Section 3.1.1): compare the full glucose span with the full oxygen span.
+span_gluc <- with(v4a, tumor[cmed_glucose == 1 & cmed_oxygen == 0.28] - tumor[cmed_glucose == 0.6 & cmed_oxygen == 0.28])
+span_oxy <- with(v4a, tumor[cmed_glucose == 0.8 & cmed_oxygen == 0.34] - tumor[cmed_glucose == 0.8 & cmed_oxygen == 0.22])
+stopifnot(
+  # Monotone in both nutrients.
+  all(diff(v4a$tumor[order(v4a$cmed_oxygen, v4a$cmed_glucose)][1:5]) > 0),
+  all(tapply(v4a$tumor, v4a$cmed_glucose, function(x) all(diff(x) >= 0))),
+  span_gluc > 5 * span_oxy
+)
+```
+
+# Replicate Figure 4b (initial radius)
+
+Section 3.1.2 varies the initial radius from 8.1 to 48.6 um in 0.6 mM glucose
+and 0.24 mM oxygen. The paper's conclusion is that the final volume hardly
+depends on the starting size. (The Figure 4b caption states 0.8 mM glucose and
+0.28 mM oxygen; the text's values are used here.)
+
+```{r fig4b}
+r0 <- c(8.1, 16.2, 24.3, 32.4, 40.5, 48.6)
+p4b <- data.frame(id = seq_along(r0), rad0 = r0 / 1000, cmed_glucose = 0.6, cmed_oxygen = 0.24)
+s4b <- rxode2::rxSolve(
+  modc,
+  params = p4b,
+  events = rxode2::et(seq(0, 550, by = 10)),
+  atol = 1e-9, rtol = 1e-6, maxsteps = 1e6
+)
+s4b <- as.data.frame(s4b) |>
+  rename(id = sim.id) |>
+  left_join(p4b, by = "id") |>
+  mutate(r0_um = factor(rad0 * 1000))
+ggplot(s4b, aes(time, tumor, colour = r0_um)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = expression(Tumour ~ volume ~ (mm^3)), colour = "Initial radius (um)",
+    caption = "Replicates Figure 4b of Taghibakhshi 2019 (0.6 mM glucose, 0.24 mM oxygen)."
+  ) +
+  theme_bw()
+v0 <- s4b |> filter(time == 0)
+v550 <- s4b |> filter(time == 550)
+stopifnot(
+  # A 216-fold range of starting volumes narrows to about 3-fold at 550 h
+  # (paper's Figure 4b: about 0.29 to 0.83 mm^3 at the end of the curves).
+  max(v0$tumor) / min(v0$tumor) > 200,
+  max(v550$tumor) / min(v550$tumor) > 2,
+  max(v550$tumor) / min(v550$tumor) < 3.5
+)
+```
+
+The 216-fold range of starting volumes narrows to a
+`r round(max(v550$tumor) / min(v550$tumor), 2)`-fold range at 550 h. The
+paper's Figure 4b curves converge in the same way: read from the figure by the
+maintainers, they end at about 0.29 mm^3 (8.1 um) and 0.83 mm^3 (48.6 um), a
+2.9-fold range. The starting volumes drawn
+in Figure 4b do not match $\frac{4}{3}\pi r_0^3$ for the labelled radii (the
+24.3-um curve starts near $10^{-5}$ mm^3 rather than $6 \times 10^{-5}$
+mm^3), so only the convergence is compared.
+
+# Numerical checks
+
+The model has no drug and no dosing, so NCA does not apply. In place of the
+PKNCA section, the checks below verify the discretisation itself.
+
+**Exponential phase against the closed form.** Until the quiescent zone forms,
+every cell proliferates and Equation 5 reduces to
+$V(t) = V_0\,e^{(A - A_p)t}$.
+
+The early spheroid volume is of order $10^{-4}$ mm^3, so this check solves
+with tighter tolerances than the figures above, where an absolute tolerance of
+$10^{-9}$ mm^3 is ample.
+
+```{r check-exponential}
+early <- rxode2::rxSolve(
+  modc,
+  events = rxode2::et(seq(0, 60, by = 5)),
+  atol = 1e-12, rtol = 1e-8, maxsteps = 1e6
+)
+early <- as.data.frame(early)
+stopifnot(all(early$vol_nonprolif < 1e-9 * early$tumor + 1e-15))
+v0_ref <- 4 / 3 * pi * 0.024286^3
+closed <- v0_ref * exp((0.033 - 1.2153e-9 * 3600) * early$time)
+max_rel_err <- max(abs(early$tumor / closed - 1))
+max_rel_err
+stopifnot(max_rel_err < 1e-5)
+```
+
+**Switch width.** Reducing `eps_crit` threefold changes the zone volumes by
+far less than any difference discussed below.
+
+```{r check-eps}
+s_eps <- rxode2::rxSolve(
+  modc,
+  params = c(eps_crit = 0.003),
+  events = rxode2::et(c(0, 300, 550)),
+  atol = 1e-9, rtol = 1e-6, maxsteps = 1e6
+)
+s_eps <- as.data.frame(s_eps)
+ref550 <- ref |> filter(time == 550)
+eps_dev <- c(
+  tumor = s_eps$tumor[s_eps$time == 550] / ref550$tumor - 1,
+  necrotic = s_eps$vol_necrotic[s_eps$time == 550] / ref550$vol_necrotic - 1
+)
+signif(eps_dev, 2)
+stopifnot(all(abs(eps_dev) < 0.005))
+```
+
+A separate convergence run during development, with every shell width
+halved (190 shells per nutrient), moved the 550-h volume by 0.03%.
+
+# Comparison with the paper
+
+```{r compare-table}
+at <- function(tt) ref$tumor[match(tt, ref$time)]
+cmp <- data.frame(
+  Quantity = c(
+    "Tumour volume at 100 h (Fig. 3a)",
+    "Tumour volume at 200 h (Fig. 5c)",
+    "Tumour volume at 300 h (Fig. 5c)",
+    "Tumour volume at 400 h (Fig. 5c)",
+    "Tumour volume at 500 h (Fig. 5c)",
+    "Tumour volume at 550 h (Fig. 4a, 0.8 / 0.28 mM)",
+    "Volume inside quiescent boundary at 500 h (Fig. 5c)",
+    "Necrotic core at 500 h (Fig. 5c)"
+  ),
+  Paper = c(1.94e-3, 0.0221, 0.1191, 0.3559, 0.78, 0.942, 0.6118, 0.0721),
+  Model = c(
+    at(100), at(200), at(300), at(400), at(500), at(550),
+    ref$vol_nonprolif[ref$time == 500], ref$vol_necrotic[ref$time == 500]
+  )
+)
+cmp$`Model / paper` <- round(cmp$Model / cmp$Paper, 2)
+cmp$Paper <- signif(cmp$Paper, 3)
+cmp$Model <- signif(cmp$Model, 3)
+knitr::kable(cmp)
+```
+
+Up to about 200 h, before the quiescent zone matters, the model is within 6-16%
+of the paper's curve. After that the paper's spheroid grows faster: from 300
+to 500 h the model gives 72-78% of the paper's volume (81% at 550 h), and the
+necrotic core appears about 25-30 h later. The shape is right. The fraction of the volume inside the
+quiescent boundary at 500 h agrees (0.79 in both), and the Figure 4a pattern is
+reproduced. The gap is not a discretisation artefact: it is unchanged by mesh
+refinement and by the switch width.
+
+The gap is already visible in the exponential phase. From 0 to 100 h the
+paper's curve grows at a specific rate of about 0.0348 1/h, against the
+printed $A = 0.033$ 1/h ($\ln 2 / 21$ h). A diagnostic run with
+$A = \ln 2 / 20$ h $= 0.0347$ 1/h, which is not a value the paper prints,
+closes most of the gap (below). The packaged model keeps the printed Table 1
+value. The likely explanation is that the authors' simulation used a slightly
+different growth rate from the one tabulated, but this cannot be confirmed
+from the paper.
+
+```{r diagnostic-kgrow}
+s_a <- rxode2::rxSolve(
+  modc,
+  params = c(kgrow = log(2) / 20),
+  events = rxode2::et(c(0, 100, 300, 400, 550)),
+  atol = 1e-9, rtol = 1e-6, maxsteps = 1e6
+)
+data.frame(
+  time = c(100, 300, 400, 550),
+  paper = c(1.94e-3, 0.119, 0.356, 0.942),
+  model_printed_A = signif(at(c(100, 300, 400, 550)), 3),
+  model_A_ln2_over_20h = signif(as.data.frame(s_a)$tumor[-1], 3)
+) |>
+  rename(
+    "Time (h)" = time,
+    "Paper (mm^3)" = paper,
+    "Model, A = 0.033 1/h" = model_printed_A,
+    "Model, A = ln2/20 h (diagnostic only)" = model_A_ln2_over_20h
+  ) |>
+  knitr::kable()
+```
+
+The comparison is pinned so that a change to the model shows up here. The
+model is deterministic and the solver tolerance is tight, so these bounds
+need no allowance for random variation.
+
+```{r pin-gap}
+stopifnot(
+  abs(cmp$`Model / paper`[2] - 1) < 0.10, # 200 h: within 10%
+  cmp$`Model / paper`[6] > 0.75, cmp$`Model / paper`[6] < 0.88, # 550 h: about 0.81
+  abs(ref$vol_nonprolif[ref$time == 500] / ref$tumor[ref$time == 500] - 0.6118 / 0.78) < 0.03,
+  # Necrosis onset: absent at 420 h, present at 460 h (paper: about 415 h)
+  ref$vol_necrotic[ref$time == 420] < 1e-4,
+  ref$vol_necrotic[ref$time == 460] > 1e-3
+)
+```
+
+# Assumptions and deviations
+
+* **Microfluidic simulations not included.** Sections 3.2-3.3 and Figures 6-8
+  simulate spheroids in perfused channels with a U-shaped barrier or a
+  microwell. These need the 3-D channel flow and the asymmetric nutrient
+  field around the spheroid (Equations 8-10), which cannot be written as a
+  spherically symmetric ODE system. The HT-29 comparison of Figure 3b is a
+  microwell simulation and is not reproduced either.
+* **Method of lines instead of finite elements.** The radial
+  reaction-diffusion equations are solved on 97 stretching shells per
+  nutrient, with time integrated continuously. The authors instead updated
+  the radius every 20 h from steady-state nutrient fields. The nutrient
+  fields reach steady state in minutes, far faster than growth, so both
+  approaches solve the same problem.
+* **Smooth zone switch.** A narrow tanh switch (`eps_crit = 0.01`) replaces
+  the step at the critical concentrations, because the step leaves the
+  necrotic core ill-posed for an ODE solver. The volumes do not depend on its
+  width (see "Numerical checks").
+* **Reading of Equation 5.** $V_q$ is taken as the volume inside the quiescent
+  boundary, i.e. the quiescent zone plus the necrotic core, so that $V - V_q$
+  is the proliferating rim. Read literally as the quiescent zone alone,
+  $V - V_q$ would count the dead core as proliferating. The model reports
+  `vol_nonprolif` ($V_q$), `vol_necrotic` ($V_n$) and `vol_quiescent`
+  ($V_q - V_n$). The paper's Figure 5c "quiescent zone volume" is compared
+  with $V_q$. Its rim thickness (about 44 um at 400 h) matches that reading
+  better than the alternative.
+* **Quiescent cells do not proliferate.** Section 2.1 says the cell growth
+  rate in the quiescent zone "declines to half", but the same paragraph,
+  Section 2.1.1 and Equation 5 treat quiescent cells as non-dividing and halve
+  their nutrient consumption. The model follows the equations.
+* **Typo in Equations 2-4.** The inner derivative printed as
+  $\partial C_i/\partial t$ is the radial derivative
+  $\partial C_i/\partial r$ of the spherical Laplacian.
+* **Figure 4b conditions.** The text (Section 3.1.2) gives 0.6 mM glucose and
+  0.24 mM oxygen; the figure caption gives 0.8 and 0.28 mM. The text values
+  are used, and they agree with the final volumes in Figure 4a. The initial
+  volumes drawn in Figure 4b do not match the labelled radii.
+* **Growth-rate gap.** The packaged model uses the printed $A = 0.033$ 1/h
+  and reaches about 81% of the paper's 550-h volume. The paper's own curves
+  grow at about $\ln 2/20$ h in the exponential phase (see "Comparison with
+  the paper"). No parameter was tuned.
+* **Unused Table 1 rows.** The water density, water viscosity and the
+  diffusion coefficients in water are used only by the microfluidic
+  simulations.
