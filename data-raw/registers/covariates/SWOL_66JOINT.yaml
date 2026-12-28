@@ -1,0 +1,21 @@
+names:
+- SWOL_66JOINT
+type: continuous
+scope: general
+units: (count)
+description: 'Swollen joint count on the 66-joint extended (ACR) scale (integer 0-66;
+  component of the ACR responder-rate criteria alongside `TEND_68JOINT`). Baseline
+  value is typical; document time-varying use in per-model `notes`. Units: 0-66.'
+source_aliases:
+- alias: SJ66
+  note: '`SJ66` -- used in `Williams_2016_rituximab_acr.R` (Williams 2016 Supplemental
+    Methods g_i covariate function).'
+  from: bullet
+example_models: Williams_2016_rituximab_acr.R
+notes: 'Reference: used with additive shift `(SWOL_66JOINT - <ref>)` in log-scale
+  coefficient models. Reference value observed: 16 in Williams 2016 (median of the
+  ACR dataset). Register-anticipated: the existing `SWOL_28JOINT` entry''s Notes section
+  explicitly reserves `SWOL_66JOINT` for the extended-joint scale used by ACR. Companion
+  to `TEND_68JOINT`.'
+gloss: canonical for 66-joint swollen joint count
+section: Concomitant / prior medication

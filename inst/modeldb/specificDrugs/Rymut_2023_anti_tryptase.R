@@ -68,7 +68,7 @@ Rymut_2023_anti_tryptase <- function() {
 
     # === Serum QE-TMDD parameters (Rymut 2023 Table 1) =======================
     lkss   <- log(0.0448);  label("QE dissociation constant Kss for MTPS9579A binding to total monomeric serum tryptase (= KD) (nM)")  # Table 1 row "Equilibrium dissociation constant (KD)" 0.0448 nM
-    lbase  <- log(0.223);   label("Baseline total monomeric serum tryptase concentration (nM)")                                   # Table 1 row "Baseline total tryptase (Base)" 0.223 nM
+    lrbase  <- log(0.223);   label("Baseline total monomeric serum tryptase concentration (nM)")                                   # Table 1 row "Baseline total tryptase (Base)" 0.223 nM
     lkdeg  <- log(20.7);    label("First-order tryptase degradation rate constant (1/day)")                                       # Table 1 row "Total tryptase degradation rate constant (kdeg)" 20.7 1/day
     lclint <- log(0.398);   label("Internalisation clearance of the MTPS9579A-total-tryptase complex (L/day)")                   # Table 1 row "Clearance of MTPS9579A-total tryptase complex (CLint)" 0.398 L/day
 
@@ -119,7 +119,7 @@ Rymut_2023_anti_tryptase <- function() {
     etalka                ~ 0.214                                           # Table 1 row ka omega-squared 0.214
     etalcl + etalvc       ~ c(0.0809,
                               0.0342, 0.0387)                              # Table 1 rows CL omega-squared 0.0809 and V2 omega-squared 0.0387; off-diagonal from BLOCK(2) Text S1
-    etalbase              ~ 0.197                                           # Table 1 row Base omega-squared 0.197
+    etalrbase              ~ 0.197                                           # Table 1 row Base omega-squared 0.197
     etalkdeg              ~ 0.103                                           # Table 1 row kdeg omega-squared 0.103
     etalclint             ~ 0.135                                           # Table 1 row CLint omega-squared 0.135
 
@@ -145,10 +145,10 @@ Rymut_2023_anti_tryptase <- function() {
     vp    <- exp(lvp)
     fsc   <- exp(lfdepot)
     kss   <- exp(lkss)
-    base  <- exp(lbase  + etalbase)
+    rbase  <- exp(lrbase  + etalrbase)
     kdeg  <- exp(lkdeg  + etalkdeg)
     clint <- exp(lclint + etalclint)
-    ksyn  <- base * kdeg  # zero-order target synthesis (steady state with kdeg * base)
+    ksyn  <- rbase * kdeg  # zero-order target synthesis (steady state with kdeg * base)
 
     # ----- Reflection coefficients back-calculated from Kp (Methods) -----
     # Solving Kp = (1 - refl_tissue) / (1 - refl_lymph) for refl_tissue, given equal influx
@@ -194,7 +194,7 @@ Rymut_2023_anti_tryptase <- function() {
     d/dt(central)      <-  ka * depot + q * (peripheral1 / vp) - q * cfree - cl * cfree - clint * total_target * cfree / (kss + cfree)
     d/dt(peripheral1)  <-  q * cfree - q * (peripheral1 / vp)
     d/dt(total_target) <-  ksyn - kdeg * total_target - (clint / vc - kdeg) * cfree * total_target / (kss + cfree)
-    total_target(0)    <- base
+    total_target(0)    <- rbase
 
     # ISF compartments (all states in nM):
     #   mab_isf              -- free MTPS9579A in airway ISF

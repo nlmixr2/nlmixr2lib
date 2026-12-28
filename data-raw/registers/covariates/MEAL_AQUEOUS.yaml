@@ -1,0 +1,18 @@
+names:
+- MEAL_AQUEOUS
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for aqueous test meal (water, sugar solutions, fruit
+  juice per Bonner 2015 Methods 'Covariate selection and evaluation'). 1 = aqueous
+  test meal for the study record; 0 = otherwise. Selects theta_Aqueous in the meal-type
+  mixture; because aqueous is the renormalised reference (theta_meal / theta_Aqueous),
+  MEAL_AQUEOUS = 1 gives a meal-type ratio of exactly 1 on gamma1 for that record.
+reference_category: 0 (not aqueous)
+example_models: Bonner_2015_gastric_emptying.R
+notes: Bonner 2015 Table 3 theta_Aqueous = 0.697. Mutually exclusive with MEAL_BREASTMILK,
+  MEAL_FORMULA, MEAL_SEMISOLID, MEAL_SOLID -- exactly one of the five MEAL_* indicators
+  is 1 per record. See vignette Errata for the meal-type attachment-point best-effort
+  choice (multiplies gamma1 with aqueous as the renormalised reference).
+gloss: canonical for binary indicator for aqueous test meal
+section: Formulation / assay / study

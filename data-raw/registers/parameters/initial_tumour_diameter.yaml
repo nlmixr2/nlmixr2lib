@@ -1,0 +1,10 @@
+names:
+- initial_tumour_diameter
+type: paper-named-param
+role: Pre-treatment tumour diameter.
+example_models:
+- Anbari_2024_tebentafusp_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+gloss: canonical pre-treatment tumour diameter
+section: Paper-named mechanistic parameters

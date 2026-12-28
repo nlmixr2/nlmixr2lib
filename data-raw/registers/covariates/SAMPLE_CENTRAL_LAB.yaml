@@ -1,0 +1,29 @@
+names:
+- SAMPLE_CENTRAL_LAB
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation is a result from a routine clinical-monitoring blood
+  draw assayed by the trial's clinical central laboratory (CDISC SDTM LB domain);
+  0 = a dedicated PK sample assayed by the bioanalytical laboratory (SDTM PC domain).
+  Per-observation (record-level) indicator used to switch the residual-error magnitude
+  when a source paper pools the same analyte from both data sources and estimates
+  a separate residual error for each.
+reference_category: 0 (dedicated PK sample, SDTM PC).
+source_aliases:
+- alias: DVID
+  note: '`DVID` -- Dumas 2026 Listing S1 (1 = ''Source SDTM.PC - PK draws/ba lab'',
+    2 = ''Source SDTM.LB - Routine monitoring draws/central lab''); `SAMPLE_CENTRAL_LAB
+    = DVID - 1`.'
+  from: bullet
+example_models:
+- Dumas_2026_immunoglobulin_allometryEstimated.R
+- Dumas_2026_immunoglobulin_allometryFixed.R
+notes: 'Member of the `SAMPLE_*` family. Distinct from `SAMPLE_INTENSIVE`: the PK-sample
+  stream can itself contain both rich profiles and sparse draws, so the contrast is
+  the laboratory / data source, not the sampling design. Typical for analytes that
+  are also routine safety or efficacy labs (immunoglobulins, albumin, electrolytes).
+  Distinct from the assay-method indicators (`ELISA`, `IMMUNOASSAY`), which contrast
+  analytical methods rather than the laboratory stream.'
+gloss: canonical for per-observation routine central-laboratory sample indicator
+section: Formulation / assay / study

@@ -1,0 +1,22 @@
+names:
+- k_peripheral1_peripheral2
+- k_peripheral2_peripheral1
+type: bare-pk
+role: 'Bare counterparts of `lk_peripheral1_peripheral2` / `lk_peripheral2_peripheral1`:
+  first-order transfer from `peripheral1` to `peripheral2` and back in a catenary
+  distribution chain (1 / time).'
+source_aliases:
+- alias: k23
+  note: '`k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material.'
+  from: bullet
+example_models:
+- Kvitne_2023_midazolam.R
+- Hahn_2024_crystalloid_1000_2000mL.R
+- Hahn_2024_crystalloid_2000_2700mL.R
+- Hahn_2024_crystalloid_fast.R
+- Hahn_2024_crystalloid_anaesthesia.R
+- Hahn_2024_crystalloid_haemorrhage.R
+- Hahn_2024_crystalloid_inflammation.R
+notes: Ratified 2026-12-19 (PMC11387178). See `lk_peripheral1_peripheral2, lk_peripheral2_peripheral1`.
+gloss: canonical bare peripheral1 <-> peripheral2 rate constants of a catenary model
+section: Bare structural PK parameters

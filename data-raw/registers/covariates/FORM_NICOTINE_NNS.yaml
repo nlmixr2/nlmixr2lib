@@ -1,0 +1,18 @@
+names:
+- FORM_NICOTINE_NNS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nicotine dose on this record was given as the regular nicotine
+  nasal spray; 0 = any other nicotine product. Per-dose-occasion indicator. Sibling
+  of `FORM_NICOTINE_CC` and `FORM_NICOTINE_GUM` with the same all-zero Tobacco Heating
+  System reference.
+reference_category: 0 (Tobacco Heating System).
+example_models: Marchand_2017_nicotine.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. The nasal
+  spray is not an inhaled product, yet Marchand 2017 found zero-order absorption described
+  it adequately alongside the inhaled products (Sect. 3.2), so this indicator modifies
+  only the extent of absorption and not the absorption model: unlike `FORM_NICOTINE_GUM`
+  it carries no effect on the zero-order duration Tdur.'
+gloss: canonical for the nicotine-nasal-spray product indicator
+section: COPD FEV1 meta-analysis columns

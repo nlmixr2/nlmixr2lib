@@ -1,0 +1,23 @@
+names:
+- fexinidazole
+role: Fexinidazole drug-name suffix for drug-specific parameters in multi-drug PD
+  models (`lslope_fexinidazole`, `slope_fexinidazole`), and for K-PD compartments
+  and rate constants (`depot_kpd_fexinidazole`, `lkel_fexinidazole`) should a future
+  model need them.
+source_aliases:
+- alias: fexi
+  note: '`fexi` (Verrest 2024 Table 2 `lambda_fexi`).'
+  from: header
+- alias: lambda_fexi
+  note: '`fexi` (Verrest 2024 Table 2 `lambda_fexi`).'
+  from: header
+example_models: Verrest_2024_leishmania.R
+notes: Full INN name (lowercase) per the `sunitinib` / `irinotecan` precedent. The
+  suffix names the parent nitroimidazole. In `Verrest_2024_leishmania.R` the PD driver
+  is actually the SUM of the two active metabolites, fexinidazole sulfoxide (M1) and
+  fexinidazole sulfone (M2); that metabolite-sum semantics is carried by the covariate
+  name `CP_FEXINIDAZOLE_M1M2_UGML`, not by this suffix. A future fexinidazole PK model
+  that carries M1 and M2 as separate ODE states should register distinct `m1` / `m2`-style
+  metabolite suffixes rather than overloading this one.
+gloss: canonical fexinidazole drug-name suffix
+section: K-PD virtual drug compartments

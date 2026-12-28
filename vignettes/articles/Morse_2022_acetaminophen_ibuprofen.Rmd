@@ -89,7 +89,7 @@ Every `ini()` value carries an in-file source comment in
 | `lq` (Q2, L/h/70 kg) | 43.5 | 10.5 | Tables 2 / 3 |
 | `lvp` (V2, L/70 kg) | 29.7 | 4.37 | Tables 2 / 3 |
 | `lfdepot` (F) | 0.859 | 0.941 | Tables 2 / 3 (FPARA, FIBU) |
-| `ltabs` (T1/2ABS, min) | 11.5 | 26.7 | Tables 2 / 3 |
+| `lthalf_abs` (T1/2ABS, min) | 11.5 | 26.7 | Tables 2 / 3 |
 | `ltlag` (TLAG, min) | 5.30 | 6.66 | Tables 2 / 3 |
 | `ffat_cl` | 0.816 | 0.863 | Tables 2 / 3 (FFATCL) |
 | `ffat_v` | 1 (fixed) | 0.718 | Tables 2 / 3 (FFATV) |

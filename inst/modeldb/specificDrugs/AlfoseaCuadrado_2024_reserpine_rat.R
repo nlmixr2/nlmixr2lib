@@ -18,6 +18,8 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. PK states verified against Figure 1 (schematic) and the
   # Figure 2 pc-VPC axis; PD states against Section 3.2.2 and Figure 1.
+  paper_specific_parameters <- c("lslp2")
+
   compartmentData <- list(
     depot = list(
       analyte = "reserpine",

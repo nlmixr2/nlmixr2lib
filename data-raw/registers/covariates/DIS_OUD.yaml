@@ -1,0 +1,39 @@
+names:
+- DIS_OUD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant with opioid use disorder (OUD; DSM-defined opioid dependence,
+  the population enrolled in opioid-agonist-treatment trials of buprenorphine, methadone,
+  or extended-release depot formulations), 0 = non-OUD reference (typically a healthy
+  participant enrolled in a phase 1 cohort of the same pooled analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-OUD participant; the complement group is paper-defined
+  -- for Bjornsson 2023 the reference is the pooled healthy-participant cohort from
+  the two phase 1 trials, which is also the most common category at 62 percent and
+  therefore the reference for the source's fractional-difference categorical covariate
+  model).
+source_aliases:
+- alias: Population
+  note: '`Population` -- Bjornsson 2023 Table 3 covariate rows ("Population covariate
+    on Vc", "Population covariate on Fq1w1") with footnote a "Patients with OUD versus
+    healthy volunteers"; the source NMTRAN column name is not separately reported.'
+  from: bullet
+example_models: Bjornsson_2023_buprenorphine.R
+notes: 'Follows the `DIS_<disease>` family (`DIS_UC`, `DIS_HAE`, `DIS_HOFH`, `DIS_DUOD_ULCER`,...)
+  rather than the complementary `DIS_HEALTHY` canonical, per the rule recorded in
+  the `DIS_DUOD_ULCER` notes: a paper enrolling a single named disease cohort alongside
+  healthy participants is encoded with the disease-specific indicator so the source
+  coefficients and typical values transfer without a sign flip or re-baselining. Bjornsson
+  2023 is exactly that shape -- its reference (most common) category is the healthy
+  cohort and both published coefficients are expressed as OUD-versus-healthy -- so
+  `DIS_OUD` keeps Table 3''s typical values (Vc = 64.3 L, Fq1w1 = 45.5 percent) as
+  the model file''s structural means. Distinct from `OPIOID_PATIENT_TYPE` (the Mann
+  2022 opioid-naive versus chronic-opioid-user indicator, which stratifies respiratory-depression
+  PD sensitivity within a non-OUD analgesia setting rather than flagging a substance-use-disorder
+  diagnosis) and from `CAR_OPIOID` (time-varying fraction of mu-opioid receptors bound
+  by an agonist, a mechanistic input rather than a cohort label). Scope: specific
+  because the complement reference category is paper-defined; promote to general if
+  a second paper pools an OUD cohort with a non-OUD reference.'
+gloss: canonical for opioid use disorder disease-state indicator
+section: Disease state (cross-population indicators)
