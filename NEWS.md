@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goncalves 2021 SARS-CoV-2 two-compartment (nasopharynx and trachea) target-cell-limited viral dynamics model ([doi:10.1371/journal.pcbi.1008785](https://doi.org/10.1371/journal.pcbi.1008785)) -- cynomolgus macaques experimentally infected with SARS-CoV-2.
+- Add Li 2021 trilaciclib ([doi:10.1007/s00280-021-04239-9](https://doi.org/10.1007/s00280-021-04239-9)) -- four-species (mouse, rat, beagle dog, healthy human volunteers) allometric PK submodel.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

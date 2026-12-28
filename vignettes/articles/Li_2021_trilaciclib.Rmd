@@ -1,0 +1,745 @@
+---
+title: "Trilaciclib (Li 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trilaciclib (Li 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2021_trilaciclib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2021_trilaciclib"))$description`
+* Article: <https://doi.org/10.1007/s00280-021-04239-9> (open-access PMC record: <https://pmc.ncbi.nlm.nih.gov/articles/PMC8026479/>)
+* Supplement: Electronic Supplementary Material Online Resources 1-7 at <https://doi.org/10.1007/s00280-021-04239-9>
+
+# Scope of this extraction
+
+Li et al. (2021) present a sequential two-layer model built in NONMEM 7.3: a
+four-species allometric three-compartment pharmacokinetic (PK) model for
+trilaciclib (G1T28) driving a three-species semi-mechanistic hematopoiesis and
+G1 cell-cycle arrest pharmacodynamic (PD) model. Only the PK layer is
+reproducible from the published article and supplement.
+
+**Packaged here -- the four-species allometric three-compartment PK model.**
+Online Resource 3 (p. 5) tabulates all 12 structural and residual-error PK
+parameters (central volume `V`, clearance `CL`, absorption rate constant `Ka`,
+mouse oral bioavailability `F`, inter-compartmental micro-rate constants `K23`,
+`K32`, `K24`, `K42`, body-weight allometric exponents for `V` and `CL`, and
+combined additive + proportional residual error). Methods (p. 691) states that
+lognormal between-subject variability and random between-species variability
+were included on central volume and clearance, but no OMEGA variance estimates
+are reported anywhere in the article or Online Resources 1-7. Rather than
+inventing variances, `etalcl` and `etalvc` are encoded as `fixed(0)` (meaning
+magnitude unreported, not estimated zero variability), and all validations
+below evaluate the typical-value model.
+
+**Not packaged here -- the semi-mechanistic hematopoiesis PD model.** Neither
+the differential equations nor the NONMEM control stream are published in the
+article or supplement, and multiple structural constants required to implement
+the PD layer are missing (see *Assumptions and deviations* for the full list).
+The maintainers have drafted an author query requesting the NONMEM control
+stream, full PD equations/constants, and OMEGA estimates so the PD layer can be
+added if those details become available.
+
+# Population
+
+The pooled PK analysis combined 1628 plasma concentration observations from 191
+individuals across eight preclinical and clinical studies spanning four species
+(Online Resources 1 and 2):
+
+* **Mouse (2 PK studies):** single 150 mg/kg oral dose (Data set 4) and 50 or
+  100 mg/kg intraperitoneal (IP) infusion (Data set 7), sampled up to 48 h
+  post-dose.
+* **Rat (1 PK study):** 7-day repeated daily 30-min IV infusions at 10, 50, or
+  150 mg/kg (Data set 1), sampled up to 24 h post-dose on Days 1 and 7.
+* **Beagle dog (4 PK studies):** single 30-min IV infusions at 10, 25, or
+  62.5 mg/kg sampled up to 30 h, and 7-day repeated 30-min IV infusions at 5,
+  15, or 45 mg/kg sampled up to 24 h on Day 1 and 30 h on Day 7 (Data sets 2,
+  3, 5, and 6).
+* **Human healthy volunteers (1 PK study, Study G1T28-1-01 / NCT02243150):**
+  single 30-min IV infusion at 6, 12, 24, 48, 96, or 192 mg/m2 in the
+  single-ascending-dose part (n = 24 active; n = 3 per cohort at 6-48 mg/m2,
+  n = 6 at 96 and 192 mg/m2) plus an open-label biologically effective dose
+  (BED) cohort at 192 mg/m2 (n = 12). Eligibility required age 18-60 years,
+  body weight >= 50 kg, and BMI 18-32 kg/m2 (Materials and methods, p. 691);
+  cohort demographic tables are cited to Weiss et al. (2019) and are not
+  reprinted in Li et al. (2021).
+
+Online Resource 6 additionally reports noncompartmental PK summaries from
+healthy volunteers in Study G1T28-1-01 and from patients with extensive-stage
+small cell lung cancer (ES-SCLC) in Phase Ib/IIa Studies G1T28-02 (NCT02499770,
+200 and 240 mg/m2 IV prior to etoposide/carboplatin) and G1T28-03 (NCT02514447,
+200, 240, and 280 mg/m2 IV prior to topotecan). Studies G1T28-02 and G1T28-03
+were not part of the eight-study PK model fit and serve as clinical comparator
+cohorts below.
+
+The same population metadata are available programmatically via
+`readModelDb("Li_2021_trilaciclib")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Li_2021_trilaciclib.R`. The table below
+collects every parameter and equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`V`, central volume per kg) | `log(1.32)` (1.32 L/kg, estimated) | Online Resource 3, p. 5, row `V (L/kg)` |
+| `lka` (`Ka`, extravascular absorption rate) | `fixed(log(20.0))` (20.0 /h, fixed) | Online Resource 3, p. 5 & footnote b (`Ka (/h) = 20.0 (FIXED)`, Tmax ~10 min) |
+| `lcl` (`CL`, clearance per kg) | `log(2.77)` (2.77 L/h/kg, estimated) | Online Resource 3, p. 5, row `CL (L/kg*h)` |
+| `lfdepot` (`F`, oral bioavailability) | `log(0.62)` (0.62, estimated) | Online Resource 3, p. 5, row `Bioavailability (oral, mouse)` |
+| `lk12` (`K23`, central -> peripheral1) | `log(15.94)` (15.94 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment rate constant K23 (/h)` |
+| `lk21` (`K32`, peripheral1 -> central) | `log(4.42)` (4.42 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K32 (/h)` |
+| `lk13` (`K24`, central -> peripheral2) | `log(2.03)` (2.03 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K24 (/h)` |
+| `lk31` (`K42`, peripheral2 -> central) | `log(0.29)` (0.29 /h, estimated) | Online Resource 3, p. 5, row `Intercompartment clearance K42 (/h)` |
+| `e_wt_vc` (allometric exponent on `V`) | `1.00` (estimated) | Online Resource 3, p. 5, row `Allometric exponent for V` |
+| `e_wt_cl` (allometric exponent on `CL`) | `fixed(1.00)` (fixed; simplified from 0.945) | Online Resource 3, p. 5 & footnote c, row `Allometric exponent for CL` |
+| `etalcl`, `etalvc` (BSV / between-species IIV) | `fixed(0)` (unreported) | Methods, p. 691 declares lognormal BSV and random between-species variability on `V` and `CL`; no variances published |
+| `addSd` (additive residual SD) | `fixed(2.00)` (2.00 ng/mL, fixed) | Online Resource 3, p. 5 & footnote d (`20% of the assay LLOQ (10 ng/mL)`) |
+| `propSd` (proportional residual SD) | `0.32` (32% CV, estimated) | Online Resource 3, p. 5, row `Proportional error` |
+| `cl <- exp(lcl + etalcl) * WT^e_wt_cl` | n/a | Online Resource 3 (`CL` in L/kg*h with allometric exponent on `WT` in kg) |
+| `vc <- exp(lvc + etalvc) * WT^e_wt_vc` | n/a | Online Resource 3 (`V` in L/kg with allometric exponent on `WT` in kg) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | n/a | Fig. 1a & caption: linear three-compartment PK model with first-order absorption (`depot -> central`, bidirectional exchange with two peripheral compartments) |
+| `f(depot) <- fdepot` | n/a | Online Resource 3: oral bioavailability applied to extravascular depot; IV doses enter `central` directly |
+| `Cc <- central / vc * 1000` | n/a | Unit conversion from `mg/L` to `ng/mL` matching `addSd = 2.00 ng/mL` and Online Resource 6 |
+
+```{r verify-ini}
+mod <- readModelDb("Li_2021_trilaciclib")
+ui  <- rxode2::rxode(mod)
+
+expected <- tibble::tribble(
+  ~name,     ~target,      ~is_log, ~expected_fix,
+  "lvc",     1.32,         TRUE,    FALSE,
+  "lka",     20.0,         TRUE,    TRUE,
+  "lcl",     2.77,         TRUE,    FALSE,
+  "lfdepot", 0.62,         TRUE,    FALSE,
+  "lk12",    15.94,        TRUE,    FALSE,
+  "lk21",    4.42,         TRUE,    FALSE,
+  "lk13",    2.03,         TRUE,    FALSE,
+  "lk31",    0.29,         TRUE,    FALSE,
+  "e_wt_vc", 1.00,         FALSE,   FALSE,
+  "e_wt_cl", 1.00,         FALSE,   TRUE,
+  "addSd",   2.00,         FALSE,   TRUE,
+  "propSd",  0.32,         FALSE,   FALSE,
+  "etalcl",  0.00,         FALSE,   TRUE,
+  "etalvc",  0.00,         FALSE,   TRUE
+)
+
+ini_check <- ui$iniDf |>
+  dplyr::select(name, est, fix) |>
+  dplyr::right_join(expected, by = "name") |>
+  dplyr::mutate(
+    back_transformed = ifelse(is_log, exp(est), est),
+    abs_diff         = abs(back_transformed - target),
+    fix_match        = (fix == expected_fix)
+  )
+
+stopifnot(
+  !anyNA(ini_check$est),
+  all(ini_check$abs_diff < 1e-10),
+  all(ini_check$fix_match)
+)
+```
+
+# Virtual cohort
+
+Because the between-subject and between-species variance terms are unpublished
+and encoded as `fixed(0)`, every simulation below is a deterministic
+typical-value run (`omega = NA` passed explicitly to `rxSolve()`, with an
+assertion that `cl` and `vc` match the exact closed-form allometric values).
+
+We build two event tables with disjoint subject IDs and observation records on
+`cmt = "central"` (the ODE state, so `rxode2` returns the algebraic observable
+`Cc` without slot renumbering):
+
+1. **Human clinical dosing table** covering the six Study G1T28-1-01 single
+   ascending 30-min IV infusion cohorts (6, 12, 24, 48, 96, and 192 mg/m2) plus
+   the ES-SCLC Phase Ib/IIa single-dose levels (200, 240, and 280 mg/m2), using
+   a typical adult reference size of `WT = 70 kg` and `BSA = 1.85 m2`.
+2. **Four-species preclinical + human comparison table** representing mouse
+   (`WT = 0.025 kg`, 150 mg/kg oral into `depot` and 150 mg/kg IV bolus into
+   `central` for an exact bioavailability check), rat (`WT = 0.25 kg`,
+   50 mg/kg 30-min IV infusion), beagle dog (`WT = 10 kg`, 25 mg/kg 30-min IV
+   infusion), and human (`WT = 70 kg`, 192 mg/m2 = 355.2 mg 30-min IV
+   infusion).
+
+```{r cohort}
+# Dense observation grid resolving the 30-min infusion peak, rapid initial
+# distribution (alpha half-life ~1.8 min), beta phase (~0.76 h), and terminal
+# elimination (gamma half-life 5.59 h) through 72 h.
+obs_grid_human <- sort(unique(c(
+  seq(0, 1.0, by = 0.02),
+  seq(1.05, 4.0, by = 0.05),
+  seq(4.2, 12.0, by = 0.2),
+  seq(12.5, 48.0, by = 0.5),
+  seq(50.0, 72.0, by = 2.0)
+)))
+
+human_wt_kg <- 70
+human_bsa_m2 <- 1.85
+tinf_h <- 0.5
+
+make_iv_cohort <- function(id_offset, dose_m2, wt_kg, bsa_m2, tinf, obs_grid, treatment) {
+  dose_mg <- dose_m2 * bsa_m2
+  doses <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = 0,
+    amt       = dose_mg,
+    rate      = dose_mg / tinf,
+    evid      = 1L,
+    cmt       = "central",
+    WT        = wt_kg,
+    dose_m2   = dose_m2,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id        = id_offset + 1L,
+    time      = obs_grid,
+    amt       = NA_real_,
+    rate      = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    WT        = wt_kg,
+    dose_m2   = dose_m2,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+human_arms <- tibble::tribble(
+  ~dose_m2, ~treatment,
+  6,        "G1T28-1-01: 6 mg/m2",
+  12,       "G1T28-1-01: 12 mg/m2",
+  24,       "G1T28-1-01: 24 mg/m2",
+  48,       "G1T28-1-01: 48 mg/m2",
+  96,       "G1T28-1-01: 96 mg/m2",
+  192,      "G1T28-1-01: 192 mg/m2",
+  200,      "ES-SCLC: 200 mg/m2",
+  240,      "ES-SCLC: 240 mg/m2",
+  280,      "ES-SCLC: 280 mg/m2"
+)
+
+events_human <- dplyr::bind_rows(Map(
+  function(i, dm, trt) {
+    make_iv_cohort(
+      id_offset = i - 1L,
+      dose_m2   = dm,
+      wt_kg     = human_wt_kg,
+      bsa_m2    = human_bsa_m2,
+      tinf      = tinf_h,
+      obs_grid  = obs_grid_human,
+      treatment = trt
+    )
+  },
+  seq_len(nrow(human_arms)), human_arms$dose_m2, human_arms$treatment
+))
+stopifnot(!anyDuplicated(unique(events_human[, c("id", "time", "evid")])))
+
+# Multi-species comparison event table (disjoint IDs starting at 101L)
+obs_grid_species <- sort(unique(c(
+  seq(0, 0.5, by = 0.005),
+  seq(0.55, 2.0, by = 0.05),
+  seq(2.2, 12.0, by = 0.2),
+  seq(12.5, 48.0, by = 0.5)
+)))
+
+make_species_arm <- function(id, species_label, wt_kg, dose_mg, cmt_dose, rate_val) {
+  doses <- tibble::tibble(
+    id        = id,
+    time      = 0,
+    amt       = dose_mg,
+    rate      = rate_val,
+    evid      = 1L,
+    cmt       = cmt_dose,
+    WT        = wt_kg,
+    treatment = species_label
+  )
+  obs <- tibble::tibble(
+    id        = id,
+    time      = obs_grid_species,
+    amt       = NA_real_,
+    rate      = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    WT        = wt_kg,
+    treatment = species_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+events_species <- dplyr::bind_rows(
+  make_species_arm(101L, "Mouse 150 mg/kg PO",        0.025, 150 * 0.025,  "depot",   0),
+  make_species_arm(102L, "Mouse 150 mg/kg IV bolus",  0.025, 150 * 0.025,  "central", 0),
+  make_species_arm(103L, "Rat 50 mg/kg IV (0.5 h)",   0.25,  50 * 0.25,    "central", (50 * 0.25) / 0.5),
+  make_species_arm(104L, "Dog 25 mg/kg IV (0.5 h)",   10.0,  25 * 10.0,    "central", (25 * 10.0) / 0.5),
+  make_species_arm(105L, "Human 192 mg/m2 IV (0.5 h)", 70.0, 192 * 1.85,   "central", (192 * 1.85) / 0.5)
+)
+stopifnot(!anyDuplicated(unique(events_species[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value helper: rxode2 warns on a multi-subject solve with omega = NA;
+# muffle only that expected notice so any real solver warning still surfaces.
+solve_typical <- function(mod, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = events, omega = NA, ...),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+sim_human <- solve_typical(
+  mod,
+  events = events_human,
+  keep   = c("WT", "dose_m2", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_human$Cc),
+  all(sim_human$Cc >= -1e-6 * max(sim_human$Cc)),
+  max(abs(sim_human$cl - 2.77 * human_wt_kg)) < 1e-8,
+  max(abs(sim_human$vc - 1.32 * human_wt_kg)) < 1e-8
+)
+
+sim_species <- solve_typical(
+  mod,
+  events = events_species,
+  keep   = c("WT", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_species$Cc),
+  all(sim_species$Cc >= -1e-6 * max(sim_species$Cc))
+)
+```
+
+# Simulated PK profiles and published context
+
+Li et al. (2021) do not plot human plasma concentration-time curves directly
+(Figure 1b shows simulated bone marrow S-phase arrest from the omitted PD
+model; Online Resource 4 shows pooled four-species diagnostic GOF plots). Two
+diagnostic plots below verify the packaged PK model's clinical concentration
+exposure against the paper's published potency thresholds (`EC50 = 5.9 ng/mL`,
+`EC90 = 50 ng/mL`, Results p. 692; assay `LLOQ = 10 ng/mL`, Online Resource 3
+footnote d) and its four-species allometric and oral-absorption behaviour
+(consistent with Online Resource 4a, where pooled observations span up to
+30,000 ng/mL).
+
+```{r human-pk-profiles}
+sim_human |>
+  dplyr::mutate(
+    dose_label = factor(
+      paste0(dose_m2, " mg/m2"),
+      levels = paste0(human_arms$dose_m2, " mg/m2")
+    )
+  ) |>
+  dplyr::filter(time <= 48, Cc >= 0.05) |>
+  ggplot(aes(time, Cc, colour = dose_label)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey30") +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey45") +
+  geom_hline(yintercept = 5.9, linetype = "dotdash", colour = "grey55") +
+  annotate("text", x = 47, y = 62, label = "EC90 (50 ng/mL)", hjust = 1, size = 3, colour = "grey25") +
+  annotate("text", x = 47, y = 12.2, label = "LLOQ (10 ng/mL)", hjust = 1, size = 3, colour = "grey35") +
+  annotate("text", x = 47, y = 4.5, label = "EC50 (5.9 ng/mL)", hjust = 1, size = 3, colour = "grey45") +
+  scale_y_log10() +
+  labs(
+    x       = "Time after start of 30-min IV infusion (h)",
+    y       = "Trilaciclib plasma concentration, Cc (ng/mL)",
+    colour  = "Dose",
+    title   = "Simulated typical human trilaciclib plasma PK (70 kg, 1.85 m2)",
+    caption = paste(
+      "Typical-value 3-compartment allometric PK profiles across Study G1T28-1-01",
+      "(6-192 mg/m2) and ES-SCLC (200-280 mg/m2) doses. Reference thresholds from",
+      "Li 2021 Results (EC50 = 5.9 ng/mL, EC90 = 50 ng/mL) and Online Resource 3",
+      "(LLOQ = 10 ng/mL)."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r threshold-duration}
+threshold_tbl <- sim_human |>
+  dplyr::group_by(dose_m2, treatment) |>
+  dplyr::summarise(
+    cmax_ng_ml = max(Cc),
+    t_above_ec90_h = sum(diff(time) * (head(Cc >= 50, -1) & tail(Cc >= 50, -1))),
+    t_above_ec50_h = sum(diff(time) * (head(Cc >= 5.9, -1) & tail(Cc >= 5.9, -1))),
+    .groups = "drop"
+  )
+
+threshold_tbl |>
+  dplyr::select(treatment, cmax_ng_ml, t_above_ec90_h, t_above_ec50_h) |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "Typical Cmax (ng/mL)" = cmax_ng_ml,
+    "Time >= EC90 50 ng/mL (h)" = t_above_ec90_h,
+    "Time >= EC50 5.9 ng/mL (h)" = t_above_ec50_h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value Cmax and duration above published trilaciclib EC90 (50 ng/mL) and EC50 (5.9 ng/mL)."
+  )
+```
+
+```{r species-profiles}
+sim_species |>
+  dplyr::filter(time <= 30, Cc >= 1) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10() +
+  labs(
+    x       = "Time post-dose (h)",
+    y       = "Trilaciclib plasma concentration, Cc (ng/mL)",
+    colour  = "Species / regimen",
+    title   = "Four-species allometric PK and mouse oral absorption",
+    caption = paste(
+      "Typical-value predictions across the four modeled species (Online Resources 1-3).",
+      "Mouse 150 mg/kg PO peaks near 26,800 ng/mL at ~3 min (Ka = 20 /h, F = 0.62),",
+      "consistent with the 0-30,000 ng/mL observed range in Online Resource 4a."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute noncompartmental parameters using `PKNCA` for all simulated human
+cohorts and the mouse oral/IV pair. Because the model doses in `mg` while
+`Cc` is in `ng/mL` (`= ug/L`), dose amounts passed to `PKNCAdose()` are
+expressed in `ug` (`amt * 1000`, `doseu = "ug"`) so `PKNCA` computes `cl.obs`
+directly in `L/h` and `vz.obs` directly in `L` alongside `cmax` (`ng/mL`),
+`tmax` (`h`), `aucinf.obs` (`ng*h/mL`), and `half.life` (`h`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_human$Cc),
+  all(sim_human$Cc >= -1e-6 * max(sim_human$Cc))
+)
+
+sim_nca_human <- sim_human |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0, Cc = 0 row per (id, treatment) for IV infusion dosing.
+sim_nca_human <- dplyr::bind_rows(
+  sim_nca_human,
+  sim_nca_human |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_human,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df_human <- events_human |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(amt = amt * 1000) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df_human,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vz.obs     = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Verify exact linear 3-compartment identities on the numerical ODE path.
+cl_exact  <- 2.77 * human_wt_kg
+vc_exact  <- 1.32 * human_wt_kg
+kel_exact <- cl_exact / vc_exact
+A_mat <- matrix(
+  c(-(kel_exact + 15.94 + 2.03), 4.42, 0.29,
+    15.94, -4.42, 0,
+    2.03, 0, -0.29),
+  nrow = 3, byrow = TRUE
+)
+lambda_z_exact <- min(-Re(eigen(A_mat)$values))
+t12_exact      <- log(2) / lambda_z_exact
+vz_exact       <- cl_exact / lambda_z_exact
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(human_arms, by = "treatment") |>
+  dplyr::mutate(
+    auc_exact = (dose_m2 * human_bsa_m2 * 1000) / cl_exact,
+    auc_rel_err = abs(aucinf.obs - auc_exact) / auc_exact,
+    t12_rel_err = abs(half.life - t12_exact) / t12_exact,
+    cl_rel_err  = abs(cl.obs - cl_exact) / cl_exact,
+    vz_rel_err  = abs(vz.obs - vz_exact) / vz_exact
+  )
+
+stopifnot(
+  max(nca_tbl$auc_rel_err) < 0.005,
+  max(nca_tbl$t12_rel_err) < 0.005,
+  max(nca_tbl$cl_rel_err)  < 0.005,
+  max(nca_tbl$vz_rel_err)  < 0.005
+)
+
+# Verify mouse oral bioavailability F = 0.62 via PKNCA AUC ratio (PO / IV).
+sim_nca_mouse <- sim_species |>
+  dplyr::filter(grepl("^Mouse", treatment)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca_mouse <- dplyr::bind_rows(
+  sim_nca_mouse,
+  sim_nca_mouse |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_mouse <- events_species |>
+  dplyr::filter(evid == 1L, grepl("^Mouse", treatment)) |>
+  dplyr::mutate(amt = amt * 1000) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_mouse <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca_mouse, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df_mouse, amt ~ time | treatment + id, doseu = "ug"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+))
+mouse_auc <- as.data.frame(nca_mouse$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs")
+f_ratio <- mouse_auc$PPORRES[mouse_auc$treatment == "Mouse 150 mg/kg PO"] /
+  mouse_auc$PPORRES[mouse_auc$treatment == "Mouse 150 mg/kg IV bolus"]
+stopifnot(abs(f_ratio - 0.62) < 0.005)
+```
+
+All four closed-form linear three-compartment identities hold to within `< 0.5%`
+across every human cohort (`CL = 193.90 L/h`, `Vz = 1564.7 L`, terminal
+`t1/2 = 5.593 h`, and `AUC0-inf = Dose / CL`), and the mouse PO-to-IV `AUC0-inf`
+ratio recovers `fdepot =` `r sprintf("%.4f", f_ratio)` against the tabulated
+`0.62`.
+
+## Comparison against published NCA
+
+Online Resource 6 tabulates mean (Studies G1T28-1-01 and G1T28-02) and
+geometric mean (Study G1T28-03) clinical NCA parameters. The table below pairs
+every Study G1T28-1-01 cohort (6 to 192 mg/m2) and the Cycle 1 Day 1 ES-SCLC
+cohorts (200 to 280 mg/m2; Study G1T28-03 geometric means, which have n = 7-14
+per dose) against the typical-value 4-species model prediction (`WT = 70 kg`,
+`BSA = 1.85 m2`).
+
+```{r nca_compare}
+# Reference values from Online Resource 6 (pp. 9-10).
+# Note: Online Resource 6 prints the 48 mg/m2 G1T28-1-01 cohort as '49 mg/m2'
+# (Methods p. 691 and Fig. 1b state 48 mg/m2). For 192 mg/m2, the combined
+# cohort row ('Both 192 mg/m2 cohorts, n = 18') is used. For ES-SCLC 200-280
+# mg/m2, Cycle 1 Day 1 rows from Study G1T28-03 (n = 10, 14, 7) are shown;
+# Study G1T28-02 Cycle 1 Day 1 at 200 mg/m2 (n = 8) gave comparable values
+# (Cmax 1240 ng/mL, t1/2 7.87 h, AUC0-inf 2560 ng*h/mL, CL 150 L/h, Vz 1700 L).
+published <- tibble::tribble(
+  ~treatment,              ~cmax,  ~tmax, ~half.life, ~aucinf.obs, ~cl.obs, ~vz.obs,
+  "G1T28-1-01: 6 mg/m2",   50.4,   0.25,  5.32,       66.6,        188,     1459,
+  "G1T28-1-01: 12 mg/m2",  119,    0.47,  7.62,       143,         162,     1773,
+  "G1T28-1-01: 24 mg/m2",  255,    0.47,  9.28,       279,         176,     2310,
+  "G1T28-1-01: 48 mg/m2",  224,    0.47,  12.9,       518,         176,     3430,
+  "G1T28-1-01: 96 mg/m2",  910,    0.37,  14.7,       1341,        142,     3054,
+  "G1T28-1-01: 192 mg/m2", 1789,   0.47,  14.5,       3029,        123,     2583,
+  "ES-SCLC: 200 mg/m2",    1200,   NA,    6.92,       2410,        165,     1650,
+  "ES-SCLC: 240 mg/m2",    1270,   NA,    6.79,       2910,        145,     1430,
+  "ES-SCLC: 280 mg/m2",    1110,   NA,    7.38,       3490,        161,     1720
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  params        = c("cmax", "tmax", "half.life", "aucinf.obs", "cl.obs", "vz.obs"),
+  units         = c(
+    cmax       = "ng/mL",
+    tmax       = "h",
+    half.life  = "h",
+    aucinf.obs = "ng*h/mL",
+    cl.obs     = "L/h",
+    vz.obs     = "L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value human NCA (70 kg, 1.85 m2) vs. published clinical NCA (Online Resource 6). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Key patterns in the side-by-side comparison:
+
+* **Study G1T28-1-01 at 6 mg/m2 agrees closely on disposition and exposure:**
+  typical-value `CL` (193.9 vs. 188 L/h, +3.1%), `Vz` (1565 vs. 1459 L, +7.2%),
+  `t1/2` (5.59 vs. 5.32 h, +5.1%), and `AUC0-inf` (57.2 vs. 66.6 ng*h/mL,
+  -14.1%) are all within 20% of observed clinical NCA.
+* **Systematic under-prediction at 192 mg/m2 (and higher doses):** at the
+  192 mg/m2 healthy-volunteer BED cohort (n = 18), the typical four-species PK
+  model predicts `AUC0-inf = 1832 ng*h/mL` vs. observed `3029 ng*h/mL` (-39.5%),
+  `Cmax = 789 ng/mL` vs. `1789 ng/mL` (-55.9%), `CL = 193.9 L/h` vs. `123 L/h`
+  (+57.6%), and `t1/2 = 5.59 h` vs. `14.5 h` (-61.4%). Three structural reasons
+  explain these starred rows without any transcription error:
+  1. **Unreported between-species random effects:** the model was fitted across
+     four species (mouse, rat, dog, human) with random between-species
+     variability on `CL` and `V` (Methods, p. 691). Because those species-level
+     random effects and variances are unpublished (`fixed(0)` here), the
+     population prediction reflects the four-species allometric mean rather than
+     the human-specific empirical Bayes estimate.
+  2. **Observed clinical super-proportionality and LLOQ-dependent terminal
+     sampling:** Results (p. 692) notes explicitly that human `AUC0-inf`
+     increased slightly more than dose-proportionally across 6-192 mg/m2
+     (observed `CL` drops from 188 L/h at 6 mg/m2 to 123 L/h at 192 mg/m2, and
+     observed `t1/2` lengthens from 5.32 h to 14.5 h as higher doses remain
+     quantifiable above the 10 ng/mL LLOQ for longer), whereas the packaged
+     PK model is strictly linear with a single terminal half-life of 5.59 h.
+  3. **Fast central-to-peripheral1 equilibration:** `k12 = 15.94 /h` rapidly
+     equilibrates `central` with `peripheral1` during the 30-min IV infusion,
+     lowering typical `Cmax` relative to observed healthy-volunteer peaks across
+     all dose levels (even at 6 mg/m2 where `AUC0-inf`, `CL`, `Vz`, and `t1/2`
+     all match).
+* **ES-SCLC comparator cohorts (200-280 mg/m2, Studies G1T28-02 and G1T28-03):**
+  ES-SCLC patients had higher observed clearance (`145-165 L/h` on Cycle 1 Day
+  1 in G1T28-03; `150 L/h` in G1T28-02 at 200 mg/m2) and shorter terminal
+  half-life (`6.79-7.87 h`) than healthy volunteers at 192 mg/m2, putting `CL`
+  (+17.5% to +33.7%), `Vz` (-9.0% to +9.4%), and `t1/2` (-17.6% to -24.2%)
+  considerably closer to the four-species typical model.
+
+```{r g1t28-6mg-gate}
+# Assert the four 6 mg/m2 disposition/exposure checks that reproduce within 20%.
+g1_6 <- cmp |>
+  dplyr::filter(treatment == "G1T28-1-01: 6 mg/m2")
+stopifnot(nrow(g1_6) == 6L)
+
+pct_num <- function(param_label) {
+  row <- g1_6[grepl(param_label, g1_6[["NCA parameter"]], fixed = TRUE), , drop = FALSE]
+  stopifnot(nrow(row) == 1L)
+  as.numeric(gsub("[%\\*+ ]", "", row[["% diff"]]))
+}
+
+stopifnot(
+  abs(pct_num("CL"))   < 10,
+  abs(pct_num("Vz"))   < 10,
+  abs(pct_num("t"))    < 10,
+  abs(pct_num("AUC"))  < 20
+)
+```
+
+# Assumptions and deviations
+
+* **Semi-mechanistic PD model omitted (held pending author correspondence):**
+  Li et al. (2021) couple this PK model to a semi-mechanistic hematopoiesis /
+  G1-arrest PD model (Fig. 1a: stem-cell G1/S loop, five sequential bone marrow
+  progenitor G1/S cycles, six peripheral PMN transit compartments, persistence
+  effector, PMN homeostasis feedback, and 5-FU cytotoxicity). That PD layer is
+  not packaged here because no differential equations and no NONMEM control
+  stream are published in the article or Online Resources 1-7, and key constants
+  are missing:
+  - *Persistence effector:* Fig. 1 caption describes an effector initialized to
+    cycling stem cells with proportional input and linear decline, and Online
+    Resource 3 reports only `EC50 = 2.00` (fraction of baseline); the decay rate
+    constant, input proportionality constant, Emax, and functional form are
+    absent.
+  - *PMN homeostasis feedback:* Online Resource 3 reports only
+    `Feedback slope (/h) = 1.00e-6 (FIXED)` without its functional form or
+    unscaled baseline target.
+  - *Progenitor and stem-cell transitions:* Online Resource 3 lists a single
+    progenitor rate constant (`0.04 /h (FIXED)`, footnote e: 25 h MRT / ~5-day
+    lifespan), omitting the progenitor S-to-G1 rate constant (and differing from
+    Methods prose describing 16 h G1 + 8 h S per cycle) and mitotic
+    amplification factor; stem-cell cycling rate is reported as `0.5 /h` in
+    Methods prose and `0.51 /h` in Online Resource 3.
+  - *Species scaling and observation mapping:* Online Resource 3 lists mouse BM
+    scale (1270), mouse PMN scale (150), and dog PMN scale (848), omitting dog
+    BM, rat PMN, and human BM/PMN scales, initial compartment values, and the
+    mapping that produces the ~50% total bone marrow floor in Fig. 1b despite
+    `Emax = 1.00`.
+  - *5-FU cytotoxicity:* Methods reports `ke = 1 /h`, `V = 1.0` (units not
+    stated), `EC50 = 0.000334 ng/mL`, and `Emax = 1.0`, omitting the killing
+    rate constant/form and IP absorption rate.
+  An author query to the corresponding author (Rajesh K. Malik) and pharmacometrics
+  lead (Mark Sale) has been drafted to request the NONMEM control stream, full
+  PD equations/constants, and OMEGA variances.
+* **Unreported between-subject and between-species variances encoded as
+  `fixed(0)`:** Methods (p. 691) declares lognormal BSV and random
+  between-species variability on central volume (`V`) and clearance (`CL`), but
+  no variance or CV% estimates appear anywhere in the publication or supplement.
+  Following the nlmixr2lib convention of never inventing variances, `etalcl` and
+  `etalvc` are encoded as `fixed(0)` to record where random effects belong while
+  signalling that their magnitudes are unreported. Supply an `omega` matrix when
+  stochastic simulation is needed.
+* **Human exposure under-prediction at 192 mg/m2:** As detailed in *Comparison
+  against published NCA*, the typical four-species model reproduces Study
+  G1T28-1-01 disposition at 6 mg/m2 (`CL`, `Vz`, `t1/2`, `AUC0-inf` within 15%)
+  but under-predicts `AUC0-inf` by 39.5% and `Cmax` by 55.9% at 192 mg/m2 due to
+  unreported between-species random effects and clinical super-proportionality.
+  No parameters were tuned to narrow this discrepancy.
+* **NONMEM micro-rate numbering and table wording in Online Resource 3:** Online
+  Resource 3 prints `K23`, `K32`, `K24`, and `K42` with units `(/h)` (NONMEM
+  ADVAN12 numbering with `depot = 1`, `central = 2`, `peripheral1 = 3`,
+  `peripheral2 = 4`), labelling `K32`, `K24`, and `K42` as "Intercompartment
+  clearance" despite their first-order rate constant units `(/h)`. These map to
+  canonical `lk12`, `lk21`, `lk13`, and `lk31` (`central = 1`, `peripheral1 = 2`,
+  `peripheral2 = 3`).
+* **Human reference body size for clinical NCA comparison:** Li et al. (2021)
+  does not print per-cohort mean weight or BSA for Studies G1T28-1-01, G1T28-02,
+  or G1T28-03; a standard adult `WT = 70 kg` and `BSA = 1.85 m2` are used to
+  convert `mg/m2` doses to `mg`.
+* **Cohort dose typo in Online Resource 6:** Online Resource 6 prints the fourth
+  Study G1T28-1-01 cohort as `49 mg/m2`, whereas Materials and methods (p. 691)
+  and Figure 1b state `48 mg/m2`; the 48 mg/m2 dose is simulated and compared
+  against that row.
+* **Oral bioavailability scope:** `lfdepot = log(0.62)` was estimated from mouse
+  oral PK data (Online Resource 3) and is applied to `depot` only; IV infusions
+  dosed to `central` have 100% bioavailability (`F = 1`).
+* **Errata check:** No published erratum or corrigendum was identified in the
+  PMC XML record or journal metadata for `doi:10.1007/s00280-021-04239-9` as of
+  2026-12-28. All encoded parameter values come directly from Online Resource 3
+  of the published supplement.
