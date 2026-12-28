@@ -1,0 +1,14 @@
+names:
+- lr_krogh
+- r_krogh
+type: paper-named-param
+role: Krogh cylinder radius, half or all of the inter-capillary distance as the source
+  defines it. `lr_krogh` is the log-transformed form used in `ini()`, `r_krogh` the
+  value on the natural scale.
+example_models:
+- Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R
+- Cheng_2021_paclitaxel_nanoMSC_mouse.R
+- Scheuher_2023_ADC_human_qsp.R
+gloss: canonical Krogh cylinder radius, half or all of the inter-capillary distance
+  as the source defines it, log-transformed and bare
+section: Paper-named mechanistic parameters

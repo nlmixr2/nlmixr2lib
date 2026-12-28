@@ -13,6 +13,29 @@
   files[!startsWith(basename(files), "_")]
 }
 
+.yamlDbAscii <- function(x) {
+  subs <- c(
+    "\u2192" = "->",
+    "\u2190" = "<-",
+    "\u2014" = "--",
+    "\u2013" = "-",
+    "\u2018" = "'",
+    "\u2019" = "'",
+    "\u201c" = "\"",
+    "\u201d" = "\"",
+    "\u2026" = "...",
+    "\u00d7" = "x",
+    "\u2265" = ">=",
+    "\u2264" = "<="
+  )
+  for (nm in names(subs)) {
+    x <- gsub(nm, subs[[nm]], x, fixed = TRUE)
+  }
+  # Anything still outside ASCII would trip the check, so drop it rather than
+  # ship a warning; the substitutions above cover what the registers use.
+  iconv(x, from = "UTF-8", to = "ASCII", sub = "")
+}
+
 .yamlDbRequireYaml <- function() {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop(
@@ -84,6 +107,13 @@
     }
   } else if (identical(def$type, "list")) {
     checkmate::assert_list(value, .var.name = where)
+  } else if (identical(def$type, "logical")) {
+    checkmate::assert_logical(
+      unlist(value, use.names = FALSE),
+      any.missing = FALSE,
+      len = def$len,
+      .var.name = where
+    )
   }
   invisible(NULL)
 }
@@ -130,6 +160,14 @@
     must.include = schema$required,
     .var.name = paste0(where, ": fields")
   )
+  if (is.null(entry[["names"]]) && is.null(entry[["pattern"]])) {
+    stop(
+      where,
+      ": an entry registers spellings with `names`, a shape with `pattern`, or ",
+      "both; this one registers nothing.",
+      call. = FALSE
+    )
+  }
   for (nm in names(entry)) {
     .yamlDbCheckField(entry[[nm]], schema$fields[[nm]], paste0(where, ": ", nm))
   }
@@ -152,8 +190,9 @@
 #' @param dir Directory holding the entry files and `_schema.yaml`.
 #' @param write When `TRUE`, also save the object to `data/<data_object>.rda`.
 #' @param packageDirectory Package root, used when `write` is `TRUE`.
-#' @return A list with `entries` (keyed by name), `order` (file order) and
-#'   `schema`.
+#' @return A list with `entries` (keyed by name), `patterns` (the placeholder
+#'   shapes each entry registers, keyed by file stem), `order` (file order),
+#'   `preamble` (the register's own prose) and `schema`.
 #' @keywords internal
 #' @noRd
 buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
@@ -162,12 +201,20 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   schema <- .yamlDbSchema(dir)
   files <- .yamlDbEntryFiles(dir)
   entries <- list()
+  patterns <- list()
+  byStem <- list()
   order <- character()
   for (path in files) {
     entry <- yaml::read_yaml(path)
     .yamlDbCheckEntry(entry, schema, path)
-    nms <- as.character(entry$names)
     stem <- tools::file_path_sans_ext(basename(path))
+    if (!is.null(entry[["pattern"]])) {
+      patterns[[stem]] <- as.character(entry[["pattern"]])
+    }
+    if (is.null(entry[["names"]])) {
+      next
+    }
+    nms <- as.character(entry[["names"]])
     if (!identical(stem, nms[[1L]])) {
       stop(
         basename(path),
@@ -186,9 +233,38 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
     for (nm in nms) {
       entries[[nm]] <- entry
     }
-    order <- c(order, nms)
+    byStem[[stem]] <- entry
   }
-  out <- list(entries = entries, order = order, schema = schema)
+  # Category by size, then the readable form. Computed from the entries
+  # rather than stored, so no order file can fall out of step with them.
+  order <- unlist(
+    lapply(
+      .registerDisplayOrder(byStem),
+      function(stem) as.character(byStem[[stem]][["names"]])
+    ),
+    use.names = FALSE
+  )
+  if (is.null(order)) {
+    order <- character()
+  }
+  # The register's own prose travels with the compiled object: data-raw is
+  # Rbuildignored, so a vignette in an installed package cannot read the file.
+  preamblePath <- file.path(dir, "_preamble.md")
+  preamble <- if (file.exists(preamblePath)) {
+    # ASCII, because this becomes a data object and R CMD check warns about
+    # non-ASCII strings in one. The registers' own prose is already written
+    # with ASCII `--`; only the preamble picked up typographic characters.
+    .yamlDbAscii(readLines(preamblePath, warn = FALSE))
+  } else {
+    character()
+  }
+  out <- list(
+    entries = entries,
+    patterns = patterns,
+    order = order,
+    preamble = preamble,
+    schema = schema
+  )
   if (write) {
     objName <- schema$data_object
     assign(objName, out)

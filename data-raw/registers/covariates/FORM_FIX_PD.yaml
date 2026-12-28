@@ -1,0 +1,24 @@
+names:
+- FORM_FIX_PD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered factor IX (FIX) concentrate is plasma-derived (e.g.
+  AlphaNine SD, Replenine, Haemonine, Mononine, Nonafact); 0 = a recombinant FIX product
+  (e.g. BeneFix). Per surgical occasion or per dose record when a patient switches
+  products.
+reference_category: 0 (recombinant FIX product).
+source_aliases:
+- alias: pdFIX
+  note: '`Plasma-derived product`, `pdFIX` -- Preijers 2018 Table 2 (''CL, plasma-derived
+    product (%) 88.8'', ''V1, plasma-derived product (%) 82.7'') and the final-model
+    equations (`0.888^Plasma-derived product` on CL, `0.827^Plasma-derived product`
+    on V1).'
+  from: header
+example_models: Preijers_2018_factorix.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. The reference
+  group is standard half-life recombinant FIX (BeneFix in Preijers 2018, after the
+  IXinity occasions were excluded); extended half-life recombinant products (Fc fusion,
+  albumin fusion, PEGylated) are distinct molecules and are not covered by the 0 level.
+gloss: canonical for plasma-derived (vs recombinant) factor IX product indicator
+section: Formulation / assay / study

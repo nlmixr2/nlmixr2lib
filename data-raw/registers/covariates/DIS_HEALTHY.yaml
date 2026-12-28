@@ -1,0 +1,158 @@
+names:
+- DIS_HEALTHY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = healthy participant (no diagnosis), 0 = patient (any diagnosis represented
+  in the pooled cohort). Time-fixed per subject.
+reference_category: 0 (patient subject; the complement group is the union of disease
+  cohorts pooled in the source analysis).
+example_models:
+- Liu_2024_saf189s.R
+- Nikanjam_2019_siltuximab.R
+- Okada_2025_rocatinlimab.R
+- Yang_2024_axatilimab.R
+- Goel_2016_Sonidegib.R
+- Brown_2017_osimertinib.R
+- Lu_2015_vismodegib.R
+- Gupta_2016_lenvatinib.R
+- Bienczak_2025_ligelizumab.R
+- Lu_2015_tacrolimus.R
+- Li_2017_CC292.R
+- Yoneyama_2017_emicizumab.R
+- Kleideiter_2017_cebranopadol.R
+- Kleideiter_2018_cebranopadol.R
+- Taubert_2018_finafloxacin.R
+- Goggin_2004_emfilermin.R
+- Klunder_2017_upadacitinib.R
+- Bulitta_2010_ceftazidime.R
+- Desai_2016_isavuconazole.R
+- deAlwis_1998_ondansetron.R
+- Iida_2008_nicorandil.R
+- Shoji_2011_pregabalin.R
+- Farrell_2013_conestatAlfa.R
+- PerezRuixo_2006_tipifarnib.R
+- Yin_2020_pexidartinib.R
+- Melhem_2018_g_csf.R
+- Chen_2023_nemonoxacin.R
+- Galluppi_2021_ulotaront.R
+- Mitra_2026_ziftomenib.R
+- Marathe_2023_belzutifan.R
+- Lee_2023_tripegfilgrastim.R
+- Ganesan_2023_tebipenem.R
+- Zhang_2023_brazikumab.R
+- Zhang_2023_brazikumab_il22.R
+- Zhang_2023_brazikumab_crp.R
+- Cleary_2023_risdiplam.R
+- AitOudhia_2024_sotatercept.R
+- Zhao_2025_paracetamol.R
+- Maleki_2024_brepocitinib.R
+- Riccobene_2016_ceftaroline.R
+- Roepcke_2023_rezafungin.R
+- Yin_2024_soticlestat.R
+- Gu_2025_rivaroxaban.R
+- Huang_2025_dexmedetomidine.R
+- Ozdin_2025_dexamethasone.R
+- Jian_2026_peginterferon_alfa_2b_plt_chb.R
+- Jian_2026_peginterferon_alfa_2b_wbc_chb.R
+- Jian_2026_peginterferon_alfa_2b_plt_et.R
+- Jian_2026_peginterferon_alfa_2b_wbc_et.R
+- Jian_2025_peginterferon_alfa_2b.R
+- Xu_2025_aficamten.R
+- Riccobene_2017_ceftaroline.R
+- Mao_2012_vernakalant.R
+- Pohl_2022_linzagolix_e2.R
+- Pohl_2022_linzagolix.R
+- Gibbs_2017_evolocumab.R
+- Bhatnagar_2024_upadacitinib.R
+- Ly_2023_cabozantinib.R
+- Hughes_2022_brepocitinib.R
+- Choi_2025_denosumab.R
+- Qin_2025_ropeginterferon.R
+- Qin_2025_ropeginterferon_hct.R
+- Qin_2025_ropeginterferon_plt.R
+- Qin_2025_ropeginterferon_wbc.R
+- Zhou_2025_fruquintinib_poppk.R
+- Du_2025_repotrectinib.R
+- Schlachter_2026_atogepant.R
+- Inoue_2025_valemetostat.R
+- Tamai_2017_lenvatinib.R
+- Desai_2016_isavuconazole_secure.R
+- Bhagunde_2019_imipenem.R
+- Bhagunde_2019_relebactam.R
+- Kubota_2018_naldemedine.R
+- Thakkar_2018_tafenoquine.R
+- Nicolas_2019_alirocumab.R
+- Kim_2019_voriconazole.R
+- Alghamdi_2019_cycloserine.R
+- Salinger_2019_pretomanid.R
+- Kuchimanchi_2022_diroximelFumarate.R
+- Shimizu_2021_lusutrombopag.R
+- Chan_2020_fenebrutinib.R
+- Zuo_2020_zanamivir.R
+- Yu_2020_inotersen.R
+- Vaddady_2020_doravirine.R
+- Ou_2021_zanubrutinib.R
+- Edlund_2022_acalabrutinib.R
+- Xiong_2022_tepotinib.R
+- Gupta_2022_mobocertinib.R
+- PonceBobadilla_2023_upadacitinib.R
+- Bihorel_2026_aflibercept.R
+- Senek_2018_levodopa_carbidopa.R
+- Samineni_2022_venetoclax.R
+- Wang_2022_venlafaxine.R
+- Lee_2022_triheptanoin.R
+- Yao_2025_acalabrutinib.R
+- Chang_2024_mavacamten.R
+- Thakre_2025_venetoclax.R
+- Walker_2023_efzofitimod.R
+- Yan_2023_tafolecimab.R
+- Chen_2019_cinacalcet.R
+- Nayak_2026_marstacimab.R
+- Juul_2019_somapacitan.R
+- Das_2019_ceftaroline.R
+- Williams_2026_cabozantinib.R
+- Hanke_2026_iclepertin.R
+- Thorsted_2026_depemokimab.R
+- Qin_2026_ropeginterferon.R
+- Wang_2020_lanadelumab.R
+- Tanigawara_2013_sitafloxacin.R
+- FDA_2008_argatroban.R
+- FDA_2017_sofosbuvir_adult.R
+- FDA_2017_sofosbuvir_gs331007_adult.R
+- FDA_2017_ledipasvir_adult.R
+- Fukae_2024_valemetostat.R
+- Sun_2026_enrofloxacin_chicken.R
+- Li_2026_adalimumab.R
+- Segal_2025_diazepam.R
+- Cascino_2022_diazepam.R
+- Badawi_2024_venetoclax.R
+- Chen_2023_posaconazole.R
+- Song_2014_edoxaban.R
+- Muensterman_2022_upadacitinib.R
+- Cody_2023_nogapendekinAlfaInbakicept_monkey.R
+- Arav_2023_levodopa.R
+- Katsube_2019_lusutrombopag.R
+- Lu_2020_vismodegib_spasm_po.R
+- Lu_2020_vismodegib_spasm_dtmm.R
+- Lu_2020_vismodegib_spasm_ctmm.R
+- Chigutsa_2020_abemaciclib.R
+- Chigutsa_2020_abemaciclib_updated.R
+- Chan_2021_ceftaroline.R
+- Zwart_2021_iohexol.R
+- Mohamed_2020_upadacitinib_pstat3.R
+- Mohamed_2020_upadacitinib_pstat5.R
+notes: 'Used when a population PK model pools healthy participants with patients across
+  heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.
+  Scope: specific because the complement reference category is paper-defined (Nikanjam
+  2019 reference is "all non-healthy, non-Castleman, non-SMM tumor types"; Okada 2025
+  reference is the pooled AD+UC+psoriasis patient cohort; Yang 2024 reference is patients
+  with cGVHD; Goel 2016 reference is the pooled cancer-patient cohort with advanced
+  solid tumors or BCC; Brown 2017 reference is the pooled advanced NSCLC cohort; Lu
+  2015 vismodegib reference is the pooled cancer-patient cohort with advanced solid
+  tumors / metastatic or locally-advanced BCC; Lu 2015 tacrolimus reference is the
+  adult Chinese liver-transplant recipient cohort). The retired canonical name `DIS_HV`
+  (healthy-volunteer) was renamed on 2026-05-11 because "volunteer" terminology is
+  discouraged for clinical-trial participants.'
+gloss: canonical for healthy-participant cohort indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,32 @@
+names:
+- IC50_HIV_ENVELOPE
+type: continuous
+scope: general
+units: ug/mL
+description: 'Concentration of an anti-HIV-1 neutralizing antibody that reduces infection
+  by 50% in the TZM-bl target-cell neutralization assay against an Env-pseudotyped
+  virus carrying the envelope (Env) of the virus a participant acquired. Supplied
+  as a per-subject (time-fixed) data column: the antibody is fixed and the potency
+  varies across acquired viruses, as for `IC50_NEURAMINIDASE`. A property of the virus,
+  not of the participant. With a serum antibody concentration `C` it gives the 50%
+  predicted titer `PT50 = C / IC50_HIV_ENVELOPE`.'
+source_aliases:
+- alias: IC50
+  note: '`IC50`, `gmt50ls` -- Reeves 2023 Methods (Eqs. 2, 3, 7) and Supplementary
+    Data 3 (geometric mean IC50 of the least-sensitive acquired isolate); same orientation,
+    no value transformation.'
+  from: bullet
+example_models: Reeves_2023_vrc01.R
+notes: 'Reference: enters as the denominator of a neutralization titer. Member of
+  the `IC50_<TARGET>` family founded by `IC50_SERT`, with the target spelled out as
+  the `IC50_NEURAMINIDASE` entry does. The TZM-bl assay tops out at 100 ug/mL; a resistant
+  virus is supplied at that limit, so values of 100 are censored. When a participant
+  has several isolates, state in `covariateData[[...]]$notes` which one is supplied
+  (the founding model uses the least-sensitive isolate). Pairs with `IC80_HIV_ENVELOPE`
+  from the same assay; together they set the Hill exponent `h = -ln(4) / ln(IC50 /
+  IC80)`. A model of a different antibody uses the same column with that antibody''s
+  values; a combination-antibody model registers antibody-suffixed siblings rather
+  than overloading this one.'
+gloss: canonical for the neutralization IC50 of an antibody against the participant's
+  acquired HIV-1 envelope supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

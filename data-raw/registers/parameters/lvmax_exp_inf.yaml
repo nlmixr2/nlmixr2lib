@@ -1,0 +1,15 @@
+names:
+- lvmax_exp_inf
+type: log-transformed-pk
+role: Log-scale value that a time-varying Michaelis-Menten maximum elimination velocity
+  approaches as t -> infinity, in the form `vmax(t) = vmax_exp_inf + (vmax - vmax_exp_inf)
+  * exp(-vmax_exp_kdes * t)`, with the bare `vmax` the value at t = 0 (same units
+  as `vmax`).
+example_models: Theodore_2026_10E8iMab_plwoh.R
+notes: 'The Vmax member of the absolute-asymptote `_exp_inf` role, alongside `cl_exp_inf`
+  and `fdepot_exp_inf`. Use it when the source estimates the asymptote itself as a
+  typical value; use [[lvmax_exp_finf]] when it estimates the asymptote-to-baseline
+  ratio. The two are not interchangeable re-encodings: each keeps the source''s estimate
+  and RSE one-to-one in `ini()`. Bare form `vmax_exp_inf`.'
+gloss: canonical log-transformed asymptote of a time-varying Michaelis-Menten Vmax
+section: Log-transformed structural PK parameters

@@ -1,0 +1,23 @@
+names:
+- STUDY_POSA_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase 3 patient study P05615 of the van Iersel
+  2018 pooled posaconazole solid-tablet PopPK analysis (231 patients at high risk
+  for invasive fungal disease, sparse PK sampling); 0 = subject enrolled in one of
+  the five phase 1 healthy-volunteer studies P04975, P05637, P07764, P07783, P07691
+  (104 healthy volunteers, rich PK sampling). Used to switch the log-additive PK residual-error
+  magnitude per study phase.
+reference_category: 0 (phase 1 healthy-volunteer studies).
+example_models: vanIersel_2018_posaconazole.R
+notes: Specific scope because the contrast is tied to the van Iersel 2018 posaconazole
+  solid-tablet clinical-development pooled analysis. Drug-specific paper-anchored
+  member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_NIPOCALIMAB_PHASE1`
+  (Valenzuela 2025) and `STUDY_FARLETUZUMAB_PHASE2` (Farrell 2012); distinct from
+  those entries because the reference category (phase 1) and 1-level (phase 3) are
+  paper-specific to van Iersel 2018. Subject-level (time-fixed); set once from the
+  trial identifier on each subject record.
+gloss: canonical for posaconazole phase 3 patient study cohort indicator in the van
+  Iersel 2018 pooled analysis
+section: Formulation / assay / study
