@@ -1,0 +1,40 @@
+names:
+- TUMTP_GIST
+type: binary
+scope: general
+units: (binary)
+description: 1 = gastrointestinal stromal tumour (GIST), 0 = other tumor types. Time-fixed
+  per subject.
+reference_category: 0 = other tumor types. In `Khosravan_2021_sunitinib*.R` the complement
+  is the non-GIST refractory solid tumours of four adult phase I studies and the paediatric
+  Children's Oncology Group study ADVL0612. In `Krishnatry_2022_molibresib_platelets.R`
+  it is all other tumor types in the source analysis (pooled breast, colorectal, lung,
+  neuroblastoma and myeloma).
+source_aliases:
+- alias: TUM_Solid
+  note: '`TUM_Solid` (`TUMSolid`) -- Khosravan 2021 sunitinib equations, with the
+    OPPOSITE orientation (1 = non-GIST solid tumour, 0 = GIST); applied as `(1 - TUMTP_GIST)`
+    so the published coefficients stay literal.'
+  from: bullet
+- alias: TUMR
+  note: '`TUMR` -- Khosravan 2016 sunitinib (Clin Pharmacokinet 55:1251), 1 = GIST,
+    0 = renal cell carcinoma; same orientation as this canonical.'
+  from: bullet
+- alias: CANCER
+  note: '`CANCER` (Krishnatry 2022) -- integer-coded tumor type with GIST at level
+    3; decompose into `TUMTP_GIST = as.integer(CANCER == 3)`.'
+  from: bullet
+example_models:
+- Khosravan_2021_sunitinib.R
+- Khosravan_2021_sunitinib_su12662.R
+- Khosravan_2021_sunitinib_plt.R
+- Khosravan_2021_sunitinib_lymphocytes.R
+- Krishnatry_2022_molibresib_platelets.R
+notes: Member of the `TUMTP_<type>` family. GIST cohorts recur in tyrosine-kinase-inhibitor
+  programmes (imatinib, sunitinib, regorafenib, ripretinib, avapritinib). Distinct
+  from `TUMTP_SOLID`, whose contrast is solid tumour against haematologic malignancy;
+  Khosravan 2021's 'solid tumours' are the non-GIST solid tumours, so they map to
+  `TUMTP_GIST = 0`, not to `TUMTP_SOLID`. Follows the `TUMTP_<GROUP>` decomposition
+  pattern. A given subject has at most one `TUMTP_<GROUP>` indicator set to 1.
+gloss: canonical for gastrointestinal stromal tumour tumor-type indicator
+section: Oncology

@@ -1,0 +1,29 @@
+names:
+- prob_teae_dosemod
+role: Probability (0..1) that a patient experiences, within a defined early treatment
+  window, a treatment-emergent adverse event severe enough to force a DOSE MODIFICATION
+  -- study-drug withdrawal, discontinuation, or dose reduction -- in a static landmark
+  exposure-safety logistic model. The endpoint is defined by the clinical ACTION taken,
+  not by a CTCAE grade or by a preferred term, and it pools every adverse-event type
+  into a single event.
+example_models:
+- Tamai_2017_lenvatinib_teae_dosemod.R
+- Yang_2025_axatilimab_teae_dosemod.R
+- Hayato_2018_lenvatinib_teae_dosemod.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the window and the action set per model** -- they are the whole definition. The
+  action-defined endpoint is a different construct from the severity-defined `prob_teae_grade3`:
+  it is driven by what the treating physician did, so it is sensitive to the trial''s
+  dose-modification guidance and to how much headroom the starting dose leaves, and
+  a drug studied at its maximum tolerated dose will show a high rate of it regardless
+  of grade distribution. That sensitivity is the point rather than a defect -- in
+  the founding paper the endpoint exists precisely to choose a STARTING DOSE, 74%
+  of the phase 2 cohort having required reduction from 12 mg to 8 mg. Exposure for
+  this endpoint must be frozen at the starting dose: because the modelled event IS
+  the first dose change, an exposure column that tracks the current dose would be
+  contaminated by the outcome. Do not treat it as a competing risk against grade-based
+  or preferred-term endpoints, which it overlaps.'
+gloss: canonical dose-modification-driving-adverse-event probability output
+section: Paper-specific PD-endpoint output states

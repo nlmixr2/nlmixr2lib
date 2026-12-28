@@ -1,0 +1,362 @@
+---
+title: "VENT-02 IL-1beta exposure-response, a CNS-penetrant NLRP3 inhibitor (Smidt 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VENT-02 IL-1beta exposure-response, a CNS-penetrant NLRP3 inhibitor (Smidt 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Smidt_2026_vent02"))$reference`
+* Article: <https://doi.org/10.1111/cts.70578>
+
+Smidt 2026 reports the first-in-human study of VENT-02, an orally bioavailable,
+CNS-penetrant, selective small-molecule inhibitor of the NLRP3 inflammasome, in
+healthy volunteers. To characterise the relationship between VENT-02 plasma
+exposure and target engagement, the authors fitted a sigmoidal Emax model
+(NONMEM 7.5) to the percent inhibition of IL-1beta release after ex vivo
+LPS/ATP stimulation of whole blood, contrasted against time-matched plasma
+VENT-02 concentrations. The fit was performed in a naive-pooled fashion
+(irrespective of individual participants), using data from participants who
+received single doses up to 1000 mg and multiple doses of 75 mg twice daily. The
+model estimated an IC50 of 129 ng/mL and an IC90 of 383 ng/mL (Smidt 2026
+Results, "Exposure-Response Relationship"; Figure S5).
+
+This package contributes a single model file:
+
+| Model file | Content | Why this shape |
+|---|---|---|
+| `Smidt_2026_vent02` | Sigmoidal Emax IL-1beta inhibition layer, driven by an externally supplied `CP_VENT02_NGML` | The exposure-response relationship is fully reported, but VENT-02 plasma PK was characterised only by non-compartmental analysis (no population PK model), so there is no PK layer to package |
+
+The PD-only shape follows the registry precedent set by
+`Warren_2025_orismilast` and `Fostvedt_2021_glasdegib_QTcF`, where the
+concentration driver is a covariate column rather than a coupled PK compartment.
+See *Assumptions and deviations* for why no VENT-02 PK model is reconstructed.
+
+```{r description}
+cat(rxode2::rxode(readModelDb("Smidt_2026_vent02"))$description)
+```
+
+# Population
+
+The exposure-response analysis drew on a first-in-human, randomized,
+double-blind, placebo-controlled study (EU trial 2023-505546-26-00) in healthy
+volunteers at a single centre in Leiden, The Netherlands. The study comprised
+single ascending dose (25-1600 mg), multiple ascending dose (75-400 mg twice
+daily for 6.5 days), food-effect and cerebrospinal-fluid-sampling cohorts. Of 87
+enrolled participants, 67 received VENT-02; 57.3% were female and the majority
+(83.1%) were White (Smidt 2026 Table 1). The IL-1beta exposure-response model was
+fit in a naive-pooled fashion to data from participants dosed with single doses
+up to 1000 mg and 75 mg twice daily.
+
+Because the fit was naive-pooled, no inter-individual variability or residual
+error was reported, and the packaged model is typical-value only.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Smidt_2026_vent02"))$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the model file. The table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lic50` | `log(129)` ng/mL | Smidt 2026 Results, "Exposure-Response Relationship": IC50 = 129 ng/mL (also the dotted line in Figure 3) |
+| `limax` | `log(100)` % | Not printed numerically; Figure S5 model curve plateaus at ~100%, and observed maximal inhibition was "> 99%" at single doses >= 225 mg (Smidt 2026 Results, "Ex Vivo Whole Blood Assay"). Non-paper provenance: read from the Figure S5 model curve |
+| `lhill` | `log(2.019)` | Derived, not printed. Under the sigmoidal Emax form the published IC50/IC90 pair inverts exactly to `hill = ln(9) / ln(383 / 129) = 2.019` |
+| `il1bInhibition` | n/a | Sigmoidal Emax form, Smidt 2026 Methods, "Exposure-Response Relationship" |
+| `CP_VENT02_NGML` | covariate | Smidt 2026 Figure S5 (x-axis); supplied externally because no VENT-02 PK model is published |
+
+## The Hill inversion
+
+The Hill coefficient inversion is exact under the sigmoidal Emax form: setting
+the inhibition to 0.9 at the IC90 and 0.5 at the IC50 gives
+`(IC90 / IC50)^hill = 9`, hence `hill = ln(9) / ln(383 / 129) = 2.019`. By
+construction the packaged curve passes through **both** published potency
+anchors; that is checked numerically below.
+
+```{r hill-check}
+hill_derived <- log(9) / log(383 / 129)
+hill_derived
+stopifnot(abs(hill_derived - 2.019) < 1e-3)
+```
+
+# Evaluating the model
+
+The packaged model has no differential equation and no dosing: it is a direct
+algebraic map from concentration to percent inhibition. It is evaluated by
+supplying the `CP_VENT02_NGML` covariate on a concentration grid.
+
+```{r evaluate}
+mod <- readModelDb("Smidt_2026_vent02")
+
+conc_grid <- data.frame(
+  id = 1L,
+  time = seq_len(200) - 1,
+  CP_VENT02_NGML = 10^seq(0, 3.7, length.out = 200),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = NA_character_
+)
+
+sim <- rxode2::rxSolve(mod, events = conc_grid, keep = "CP_VENT02_NGML") |>
+  as.data.frame()
+
+stopifnot(nrow(sim) == 200L, all(is.finite(sim$il1bInhibition)))
+```
+
+## Both published potency anchors are reproduced
+
+The single load-bearing identity on the curve is that it passes through the
+paper's own IC50 (50% inhibition at 129 ng/mL) and IC90 (90% inhibition at
+383 ng/mL).
+
+```{r anchors}
+eval_at <- function(conc_ngml) {
+  ev <- data.frame(
+    id = seq_along(conc_ngml), time = 0, evid = 0L,
+    amt = NA_real_, cmt = NA_character_, CP_VENT02_NGML = conc_ngml
+  )
+  as.data.frame(rxode2::rxSolve(mod, events = ev))$il1bInhibition
+}
+
+anchors <- tibble::tribble(
+  ~anchor, ~conc_ngml, ~published_pct,
+  "IC50",  129,        50,
+  "IC90",  383,        90
+)
+anchors$model_pct <- eval_at(anchors$conc_ngml)
+
+anchors |>
+  dplyr::rename(
+    "Anchor" = anchor,
+    "Concentration (ng/mL)" = conc_ngml,
+    "Published inhibition (%)" = published_pct,
+    "Model inhibition (%)" = model_pct
+  ) |>
+  knitr::kable(digits = 3,
+               caption = "Packaged VENT-02 IL-1beta curve against the Smidt 2026 IC50 and IC90.")
+
+# Anchors must be hit essentially exactly; the tolerance absorbs only the
+# rounding of the derived hill coefficient (3 decimal places).
+stopifnot(nrow(anchors) == 2L, max(abs(anchors$model_pct - anchors$published_pct)) < 0.2)
+```
+
+## The packaged curve matches the fitted curve in Figure S5
+
+The anchor check above is satisfied by construction. An independent check is
+whether the printed IC50/IC90 pair actually describes the authors' fitted curve
+over its whole range. The points below were digitised by the maintainers from
+the model-fitted line in Smidt 2026 Figure S5 (Observed vs Model-Fitted VENT-02
+IL-1beta inhibition). The packaged symmetric sigmoid is overlaid on them.
+
+```{r figure-s5}
+# Digitised from the Figure S5 model-fitted (red) line by the maintainers.
+fig_s5 <- tibble::tribble(
+  ~conc_ngml, ~inhibition_pct,
+  0.6,    -0.05,
+  40.4,   11.69,
+  80.2,   31.54,
+  120.0,  48.93,
+  159.8,  61.63,
+  199.7,  70.60,
+  240.6,  76.89,
+  280.4,  81.48,
+  320.2,  84.90,
+  360.1,  87.35,
+  399.9,  89.38,
+  500.6,  92.58,
+  600.1,  94.61,
+  699.7,  95.78,
+  1000.6, 97.81,
+  1500.6, 98.88,
+  2000.6, 99.41,
+  2500.6, 99.63,
+  3000.6, 99.73,
+  3500.6, 99.84,
+  5000.6, 99.95
+)
+fig_s5$model_pct <- eval_at(fig_s5$conc_ngml)
+
+ggplot(sim, aes(CP_VENT02_NGML, il1bInhibition)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = fig_s5, aes(conc_ngml, inhibition_pct),
+             inherit.aes = FALSE, shape = 1, size = 2.3) +
+  geom_point(data = anchors, aes(conc_ngml, published_pct),
+             inherit.aes = FALSE, size = 3, colour = "darkred") +
+  geom_hline(yintercept = c(50, 90), linetype = "dotted", colour = "darkred") +
+  scale_x_log10() +
+  labs(
+    x = "VENT-02 plasma concentration (ng/mL, log scale)",
+    y = "IL-1beta release inhibition (%)",
+    title = "Packaged VENT-02 IL-1beta curve vs the Figure S5 fitted line",
+    caption = paste(
+      "Line: packaged model. Open circles: digitised Figure S5 model curve.",
+      "Filled red points: published IC50 and IC90 anchors."
+    )
+  )
+
+# The packaged symmetric sigmoid should track the digitised fitted line closely.
+# The tolerance allows for the paper's asymmetric fit and digitisation error;
+# the small mid-range gap reflects the digitised slope (hill ~1.8) differing
+# slightly from the printed IC50/IC90 pair (hill = 2.019).
+fig_diff <- abs(fig_s5$model_pct - fig_s5$inhibition_pct)
+stopifnot(max(fig_diff) < 5, sqrt(mean(fig_diff^2)) < 2.5)
+```
+
+# Reproducing the observed per-dose maximal inhibition
+
+The exposure-response model was fit partly on single-dose data. As an
+independent check, the model-predicted inhibition at each single-dose
+geometric-mean Cmax (Smidt 2026 Table 3) is compared against the reported
+observed maximal inhibition (Emax) of IL-1beta release (Smidt 2026 Results,
+"Ex Vivo Whole Blood Assay": 51.6% after 25 mg, 78.2% after 75 mg, and > 99% at
+doses of 225 mg and higher).
+
+```{r per-dose-emax}
+observed_emax <- tibble::tribble(
+  ~dose_mg, ~cmax_ngml, ~observed_emax_pct,
+  25,       157,        51.6,
+  75,       305,        78.2,
+  225,      1214,       99.0,   # ">99%"; using 99 as a lower bound for display
+  500,      1864,       99.0
+)
+observed_emax$model_pct <- eval_at(observed_emax$cmax_ngml)
+
+observed_emax |>
+  dplyr::rename(
+    "Single dose (mg)" = dose_mg,
+    "Cmax (ng/mL)" = cmax_ngml,
+    "Observed Emax (%)" = observed_emax_pct,
+    "Model at Cmax (%)" = model_pct
+  ) |>
+  knitr::kable(digits = 1,
+               caption = paste(
+                 "Model-predicted inhibition at each single-dose geometric-mean",
+                 "Cmax vs the reported observed maximal IL-1beta inhibition.",
+                 "The 225 and 500 mg rows show '> 99%' observed."
+               ))
+
+# The model (fit across single and 75 mg bid data) should reproduce the observed
+# per-dose Emax trend. The whole-blood assay Emax is a geometric mean and the
+# model is evaluated at the geometric-mean Cmax, so agreement is approximate;
+# require the two low doses within ~10 percentage points and the high doses >95%.
+low <- observed_emax[observed_emax$dose_mg %in% c(25, 75), ]
+high <- observed_emax[observed_emax$dose_mg %in% c(225, 500), ]
+stopifnot(
+  max(abs(low$model_pct - low$observed_emax_pct)) < 10,
+  all(high$model_pct > 95)
+)
+```
+
+The model over-predicts the two lowest-dose Emax values by a few percentage
+points and reproduces the near-complete inhibition at 225 mg and above, which is
+consistent with the paper's conclusion that complete systemic NLRP3 inhibition
+is achieved at doses of 225 mg (single) and 200 mg twice daily.
+
+# Coverage: converting reported inhibition back to concentration
+
+Smidt 2026 states that at 75 mg twice daily the trough inhibition of IL-1beta
+release was 72%, and that plasma concentrations at this dose exceed the IC50
+throughout the 12 h interval and the IC90 for about one third of it. Inverting
+the packaged sigmoid, a 72% inhibition corresponds to a concentration that must
+lie between the IC50 and the IC90, which is exactly the paper's qualitative
+claim.
+
+```{r trough-coverage}
+# Inverse of the sigmoid: C = IC50 * (E/(imax - E))^(1/hill).
+theta <- rxode2::rxode(mod)$theta
+ic50 <- exp(theta[["lic50"]])
+imax <- exp(theta[["limax"]])
+hill <- exp(theta[["lhill"]])
+
+inv_sigmoid <- function(e_pct) ic50 * (e_pct / (imax - e_pct))^(1 / hill)
+
+trough_conc_75bid <- inv_sigmoid(72)
+trough_conc_75bid
+
+# A 72% trough inhibition must map to a concentration above the IC50 (129) and
+# below the IC90 (383): the paper's "exceeds IC50 throughout, IC90 ~1/3 of
+# interval" statement for 75 mg bid.
+stopifnot(trough_conc_75bid > ic50, trough_conc_75bid < 383)
+```
+
+The implied 75 mg twice-daily trough concentration is
+`r sprintf("%.0f", trough_conc_75bid)` ng/mL, consistent with the measured Day 7
+75 mg twice-daily geometric-mean Cmax of 527 ng/mL (Smidt 2026 Table 3): the
+peak sits above the IC90 and the trough between the IC50 and IC90, matching the
+paper's coverage description.
+
+# PKNCA validation
+
+PKNCA validation is not applicable to this model. It carries no PK compartment
+and no dosing events: it is a direct algebraic exposure-response map from a
+supplied plasma concentration to percent IL-1beta inhibition. The source paper
+characterised VENT-02 plasma PK only by non-compartmental analysis (Phoenix
+v8.1) and published no population PK model, so there is nothing to simulate an
+NCA against here. The structural checks above (potency anchors, the Figure S5
+overlay, the per-dose Emax reproduction, and the trough-concentration coverage
+inversion) validate the packaged model.
+
+# Assumptions and deviations
+
+- **Only the exposure-response layer is packaged; no VENT-02 PK model.** Smidt
+  2026 derived all VENT-02 plasma, CSF and urine PK parameters by
+  non-compartmental analysis (Phoenix v8.1) and reported no structural
+  population PK model, so no coupled PK compartment can be built from the paper.
+  `Smidt_2026_vent02` therefore packages only the fully-reported IL-1beta
+  sigmoidal Emax curve, taking the plasma concentration as an external covariate
+  (`CP_VENT02_NGML`). Users wishing to drive the PD model must supply their own
+  concentration trajectory.
+- **`imax` is fixed at 100% and is not a printed value.** The paper defines the
+  IC50 and IC90 as the concentrations producing 50% and 90% "of maximal
+  inhibition" but does not print the maximal inhibition itself. The fitted curve
+  in Figure S5 plateaus at ~100% and the observed per-dose maximal inhibition
+  was "> 99%" at single doses of 225 mg and higher, so the asymptote is taken as
+  100%, which makes `il1bInhibition` read directly as percent inhibition.
+  Non-paper provenance: the plateau was read from the Figure S5 model curve
+  (digitised by the maintainers), not from a printed number.
+- **`hill` is derived, not printed.** The paper reports IC50 and IC90 (Results,
+  "Exposure-Response Relationship") but not the Hill coefficient. Under the
+  sigmoidal Emax form the published pair inverts exactly to
+  `hill = ln(9) / ln(383 / 129) = 2.019`, so the packaged curve reproduces both
+  published anchors by construction (checked above). The authors' fitted curve
+  may be asymmetric in ways the two anchors do not capture; the digitised
+  Figure S5 overlay shows the symmetric sigmoid tracks the fitted line to within
+  about 3 percentage points across its range (its digitised slope corresponds to
+  a Hill coefficient near 1.8, slightly shallower than the 2.019 implied by the
+  printed IC50/IC90 pair).
+- **No IIV and no residual error.** The exposure-response model was fit in a
+  naive-pooled fashion, irrespective of individual participants (Smidt 2026
+  Methods), so no between-subject variability or residual error was reported.
+  None has been invented; the model is typical-value only.
+- **`CP_VENT02_NGML` is a new canonical covariate**, registered in
+  `inst/references/covariate-columns.md` as a well-formed member of the
+  established `CP_<drug>_<units>` family (`CP_GLASDEGIB_NGML`,
+  `CP_ORISMILAST_NGML`, `CP_MORPH_NGML`, and others). Smidt 2026 supplies no
+  column name of its own; the concentration appears only as the x-axis of
+  Figure S5.
+- **The in-vitro potencies are context, not the packaged curve.** Smidt 2026
+  also reports pre-clinical whole-blood IC50 values (66.6 ng/mL for IL-1beta)
+  and human iPSC-microglia IC50/IC90 values; the packaged model uses the
+  *clinical* exposure-response fit (IC50 129 ng/mL), which the paper notes is
+  within 2-fold of the in-vitro value.
+- **Per-dose Emax comparison uses geometric-mean Cmax.** The observed maximal
+  inhibition values are geometric means across participants, compared here
+  against the model evaluated at the geometric-mean Cmax from Table 3; this is an
+  approximate consistency check, not an exact identity, and the tolerances used
+  reflect that.
+```

@@ -1,0 +1,15 @@
+names:
+- lkdec_cfumax
+- lkinc_cfumax
+type: paper-named-param
+role: 'Log-transformed rate constants (1 / time) of a maximal microbial density that
+  itself moves with time, `cfumax(t) = cfumax0 * (exp(-kdec_cfumax * t) - exp(-kinc_cfumax
+  * t) + 1)`: `lkdec_cfumax` sets how fast the ceiling falls and `lkinc_cfumax` how
+  fast it recovers. Distinct from the organism''s own growth and kill rates, which
+  act below the ceiling.'
+example_models: Nguyen_2014_ciprofloxacin_piglet.R
+notes: Registered 2026-12-26. Follows the `kdec` shape of `lkdec_wscale` and `kdec_wamp`.
+  Named for the quantity they move (`cfumax`) rather than for the organism, because
+  the same pair would govern any carrying capacity reported this way.
+gloss: canonical rate constants of a time-varying maximal microbial density
+section: Paper-named mechanistic parameters

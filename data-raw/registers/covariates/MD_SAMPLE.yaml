@@ -1,0 +1,23 @@
+names:
+- MD_SAMPLE
+type: categorical
+scope: general
+units: (count)
+description: 'Integer identifier of the dialysate or retrodialysate collection sample
+  a record comes from, unique within a subject: the two catheters'' samples of one
+  collection interval are different samples and carry different values. Constant within
+  a sample (one record per sample in the usual design).'
+reference_category: n/a -- used as a random-effect nesting level in `ini()` (`etaiov_logitrr_md_sample
+  ~ var | MD_SAMPLE`), which gives each collection sample its own deviation of the
+  probe relative recovery below the catheter level (the source papers' "intracatheter
+  variability"). Not referenced in `model()`. Plasma-only records may carry any value.
+  As with `MD_CATHETER`, rxode2 draws the eta per subject and sample only when some
+  subject has records on two or more samples; a simulation needs such a subject, and
+  the article asserts the draws with `assertDrawsPerLevel()`.
+example_models: Busse_2021_piperacillin.R
+notes: Nested within `MD_CATHETER`, which is nested within the subject. Number the
+  samples so that a value never recurs across the two catheters of a subject; a shared
+  value would give the two catheters' samples one draw. Distinct from `OCC`, whose
+  levels are successive dosing occasions.
+gloss: canonical for the microdialysis collection-sample identifier within a subject
+section: Occasion / period (IOV)

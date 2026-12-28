@@ -1,0 +1,25 @@
+names:
+- DIS_CHD_PERCENT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort who carry a
+  coronary heart disease (CHD) diagnosis. Continuous covariate scaled in percent (not
+  fraction).
+source_aliases:
+- alias: CHD_PCT
+  note: '`CHD_PCT` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_CHD_PERCENT` form rename.'
+  from: header
+- alias: DIS_CHD_PERCENT
+  note: '`CHD_PCT` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_CHD_PERCENT` form rename.'
+  from: header
+example_models: Vargo_2014_statins_ezetimibe_mbma.R
+notes: 'Reference: 0% (healthy non-CHD cohort). MBMA study-arm-level covariate; the
+  canonical register''s individual-level pop-PK covariates do not directly fit aggregate-percentage
+  columns, so this canonical is specific-scope and explicitly carries a study-arm
+  aggregate meaning. Future MBMA models should reuse for the CHD-cohort prevalence
+  column.'
+gloss: canonical for coronary-heart-disease cohort prevalence percentage
+section: Formulation / assay / study

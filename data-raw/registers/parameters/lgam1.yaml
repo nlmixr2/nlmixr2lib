@@ -1,0 +1,29 @@
+names:
+- lgam1
+type: log-transformed-pk
+role: Log of the unitless Weibull shape (sigmoidicity) parameter paired with `lra`,
+  in either the Piotrovskij-style time-dependent ka or the Weibull release-input function
+  (see `lra` for both forms). Larger values make the rise more abrupt; `gam1 = 1`
+  reduces the Weibull form to a simple saturating exponential in the ka form and to
+  first-order release in the release form. The bare counterpart inside `model` is
+  `gam1`.
+source_aliases:
+- alias: GAM1
+  note: '`GAM1` / `GAMMA1` -- NONMEM `$THETA` convention used in Weibull-absorption
+    control streams.'
+  from: bullet
+- alias: SS
+  note: '`SS` -- "sigmoidicity factor" in release-function papers (e.g. Perlstein
+    2026 Table 1). Note that `ss` on its own is a **reserved rxode2 symbol** (steady
+    state) and cannot be used as a parameter or state name -- `rxode2` hard-errors
+    with `''ss'' cannot be a state or lhs expression` -- which is one reason a paper''s
+    `SS` / `SS1` notation must be renamed to `gam1` / `gam2`.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Perlstein_2026_olanzapine_lai.R
+notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent) and from `lgamma` (Friberg
+  myelosuppression feedback / TGI growth exponents). The `gam1` suffix follows the
+  NONMEM convention for Weibull-absorption sigmoidicity.
+gloss: canonical log-transformed Weibull-absorption shape parameter
+section: Log-transformed structural PK parameters

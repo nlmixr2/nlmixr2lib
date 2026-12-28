@@ -1,0 +1,30 @@
+names:
+- COMBO_POM_DEX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed therapeutic mAb (or other agent under PK study) is co-administered
+  with the pomalidomide + low-dose-dexamethasone (Pd) backbone, 0 = monotherapy or
+  any non-Pd regimen. Pomalidomide is an immunomodulatory imide (IMiD) like lenalidomide;
+  Pd is a standard relapsed/refractory multiple-myeloma backbone after lenalidomide
+  and a proteasome inhibitor.
+reference_category: '0 (monotherapy or any non-Pd regimen). Mutually exclusive with
+  `COMBO_LEN_DEX`: a subject on Ld has `COMBO_LEN_DEX = 1, COMBO_POM_DEX = 0`, on
+  Pd `0, 1`, on monotherapy `0, 0`.'
+source_aliases:
+- alias: POMDEX
+  note: '`POMDEX` (1 = the Pd study CA204-125 / ELOQUENT-3, derived as `STUDY == 204125`)
+    -- used in `Ide_2022_elotuzumab.R`.'
+  from: bullet
+example_models:
+- Ide_2022_elotuzumab.R
+- Carreno_2026_belantamab_kva.R
+notes: 'The per-backbone parallel of `COMBO_LEN_DEX` anticipated in that entry''s
+  Notes; named with the same `<IMiD>_DEX` form rather than the `COMBO_PD` shorthand,
+  for the same clarity reason `COMBO_LD` was renamed. Distinct from `COMBO_BELAMAF`,
+  which pools Bor-Dex, Len-Dex and Pom-Dex into one belantamab indicator. Watch the
+  source encoding: Ide 2022''s control stream keeps its `LENDEX` flag equal to 1 for
+  the Pd study too (it is really an any-IMiD-backbone flag, `STUDY != 204011`), so
+  there `LENDEX = COMBO_LEN_DEX + COMBO_POM_DEX` and `POMDEX = COMBO_POM_DEX`.'
+gloss: canonical for pomalidomide plus dexamethasone combination-therapy indicator
+section: Oncology

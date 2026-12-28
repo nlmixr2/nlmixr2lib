@@ -1,0 +1,25 @@
+names:
+- STUDY_CLO_BE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Study 2 of the Pejcic 2024 pooled clopidogrel
+  / clopidogrel-carboxylic-acid analysis (n = 26; sampling to 36 h post-dose, 17 samples
+  per subject per period); 0 = Study 1 (n = 24; sampling to 48 h post-dose, 14 samples
+  per subject per period). Both were 2-treatment, 2-period, 2-sequence crossover bioequivalence
+  studies of a generic 75 mg film-coated clopidogrel tablet against Plavix, dosed
+  as 150 mg (2 tablets) under fasting conditions.
+reference_category: 0 (Study 1).
+example_models: Pejcic_2024_clopidogrel.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family. Subject-level (time-fixed)
+  -- each subject participated in exactly one of the two studies. Unusually broad
+  in scope for a study indicator: rather than switching a single parameter, it selects
+  an entire study-specific parameter block, because Pejcic 2024 pooled two datasets
+  collected under different study conditions and found that estimating the absorption
+  / bioavailability / first-pass parameters separately per study lowered OFV and stabilised
+  the model (Discussion paragraph 3). Distinct from the Cirincione 2017 `STUDY1` and
+  the Duong 2017 `STUDY_1`, which index studies in unrelated pooled analyses. Pair
+  with `FORM_CLO_GENERIC`, which distinguishes the two products within each subject''s
+  crossover, and with `OCC`, which indexes the two periods.'
+gloss: canonical for Pejcic 2024 clopidogrel bioequivalence Study-2 cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,70 @@
+names:
+- elisa
+- eclia
+- lcms
+- immuno
+- ria
+- cmia
+- emit
+- dbs
+- rco
+- gpib
+type_qualifier: assay
+role: 'Subgroup of a residual error (rarely a parameter) estimated separately for
+  observations measured by different bioanalytical methods or in a different sample
+  matrix: enzyme-linked immunosorbent assay (`elisa`), electrochemiluminescence immunoassay
+  (`eclia`), liquid chromatography with (tandem) mass spectrometry (`lcms`), a non-radioactive
+  immunoassay (`immuno`), radioimmunoassay (`ria`), chemiluminescent microparticle
+  immunoassay (`cmia`), enzyme-multiplied immunoassay technique (`emit`), dried blood
+  spot (`dbs`), and for von Willebrand factor activity the platelet-agglutination
+  ristocetin cofactor assay (`rco`, VWF:RCo) versus the assays that measure binding
+  to the platelet glycoprotein Ib receptor (`gpib`: the GPIb-binding-site monoclonal-antibody
+  assay VWF:Ab and the gain-of-function GPIb assay VWF:GPIbM).'
+source_aliases:
+- alias: ELISA
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: ECL
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: ECLIA
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: immunoassay
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: RIA
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: CMIA
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: EMIT
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+- alias: DBS
+  note: '`ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`,
+    `DBS`, `VWF:RCo`, `VWF:Ab` / `VWF:GP1bM` / `VWF:GPIbM` / `VWF:GPIbR`.'
+  from: header
+example_models:
+- Andrews_2017_tacrolimus.R
+- Andrews_2019_tacrolimus.R
+- Andrews_2020_tacrolimus.R
+- Kyhl_2016_nalmefene.R
+- Qi_2024_vosoritide.R
+- Valenzuela_2025_nipocalimab.R
+- Zhou_2026_nipocalimab.R
+- Ding_2026_vancomycin.R
+- Bukkems_2021_vwfFviii_humateP.R
+notes: Ratified 2026-12-02. A level names the method class, not the vendor or laboratory;
+  a split by kit or by site is a centre stratifier, which is not ratified. `plasma`
+  is not a level (it is the registered `Cc_plasma` output suffix).
+gloss: assay or sample-matrix stratum levels
+section: Stratum-suffixed parameters

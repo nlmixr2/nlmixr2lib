@@ -1,0 +1,33 @@
+names:
+- response_norm
+role: Dimensionless, baseline-normalized pharmacodynamic response of an indirect-response
+  (turnover) model fit to data that are expressed as a fraction of (or change from)
+  the pre-dose baseline, so the drug-free steady state is 1 and the state is both
+  the ODE state and the observation. The canonical home for a cross-compound K-PD
+  / IDR framework in which one structure is applied to many different biomarkers and
+  the biomarker identity is carried in `compartmentData$analyte` and the model `description`
+  rather than in the state name. The founding form is the inhibitory indirect response
+  `d/dt(response_norm) <- kin * (1 - E) - kout * response_norm` with `kin = kout`
+  and `response_norm(0) <- 1`, where `E` is a sigmoid inhibition of synthesis driven
+  by the K-PD drug-input rate (`E <- dr^hill / (edk50^hill + dr^hill)`, `dr <- kel
+  * depot_kpd`). A stimulatory sibling (`1 + E`) or a loss-inhibition form uses the
+  same state. Because the quantity is baseline-referenced, a model that fits an ABSOLUTE
+  biomarker level or a specific analyte concentration must use that analyte's own
+  named state (`c4`, `txb2`, `pcsk9`, ...) initialised at `rbase`, not this one.
+example_models:
+- Wu_2026_rbd5044_human.R
+- Wu_2026_givosiran_rat.R
+- Wu_2026_jnj73763989_mouse.R
+notes: 'Codified 2026-12-24 (maintainers'' ruling) for the Wu 2026 cross-species GalNAc-siRNA
+  K-PD framework, where a single K-PD/IDR structure is fit deterministically to baseline-normalized
+  mean PD profiles of ~15 heterogeneous biomarkers across up to four species; a per-analyte
+  state name was rejected in favour of one generic normalized-response canonical so
+  the framework reads as one object and the register does not acquire ~14 one-off
+  biomarker compartments. The analyte identity is NOT lost: it is required in each
+  model''s `compartmentData$response_norm$analyte` and named in the `description`.
+  Pairs with the K-PD family `depot_kpd` / `kel` / `edk50` / `hill` / `kout`. Distinct
+  from `latent_pasi`, which is a dimensionless latent IDR driver (also IC 1) specific
+  to a PASI model and whose loss drives a separate absolute PASI score output rather
+  than being the observation itself.'
+gloss: canonical dimensionless baseline-normalized K-PD / IDR response state
+section: Normalized / baseline-referenced PD response states

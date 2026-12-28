@@ -1,0 +1,31 @@
+names:
+- PAGE
+type: continuous
+scope: general
+units: months
+description: Postmenstrual age in months (`GA_weeks / 4.35 + postnatal_months`). Time-varying.
+example_models:
+- Clegg_2024_nirsevimab.R
+- Robbie_2012_palivizumab.R
+- Germovsek_2018_meropenem.R
+- Riccobene_2017_ceftaroline.R
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+- OHanlon_2024_milrinone.R
+- Standing_2018_ceftriaxone.R
+- Standing_2018_metronidazole.R
+- Tong_2026_amikacin_gentamicin_tobramycin.R
+- Leroux_2021_vancomycin_creatinine.R
+- Leroux_2021_vancomycin_cystatinc.R
+- Kang_2026_abacavir.R
+- Germovsek_2019_vancomycin.R
+- Colin_2019_vancomycin.R
+notes: Months is the register default, but the neonatal maturation literature (Rhodin
+  2009 and everything built on it) states postmenstrual age in WEEKS, and its reference
+  constants -- TM50 = 47.7 weeks, a 33-week pivot, a 5.51-week maturational half-life
+  -- are only meaningful on that scale. A model whose source equations are written
+  in weeks therefore declares `units = "weeks"` in its own `covariateData` entry and
+  uses weeks throughout; the canonical name is unchanged. Always read the model file's
+  `covariateData$PAGE$units` before supplying this column.
+gloss: canonical for postmenstrual age
+section: Pediatric / maturation

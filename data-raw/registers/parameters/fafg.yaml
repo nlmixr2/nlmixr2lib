@@ -1,0 +1,11 @@
+names:
+- fafg
+type: paper-named-param
+role: Intestinal availability, product of fraction absorbed and gut-wall availability.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Nishiyama_2019_cimetidine_pbpk.R
+- Yanagi_2021_neopetasitenine_human.R
+gloss: canonical intestinal availability, product of fraction absorbed and gut-wall
+  availability
+section: Paper-named mechanistic parameters
