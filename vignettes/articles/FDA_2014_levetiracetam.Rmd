@@ -1,0 +1,377 @@
+---
+title: "Intravenous levetiracetam in children (FDA 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intravenous levetiracetam in children (FDA 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2014_levetiracetam"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21872_Levetiracetam_%20Clinpharm_prea.pdf>
+
+The source is the FDA Office of Clinical Pharmacology review of the
+pediatric (PREA) labeling supplements NDA 21-872/S-016 (Keppra injection)
+and NDA 22-285/S-018 (Keppra XR), signed in July 2014; the supplements were
+approved on 30 October 2014. For Keppra injection the sponsor (UCB) ran two
+open-label studies of 15-minute intravenous infusions in children with
+epilepsy, N01274 (4 to 16 years) and N01275 (1 month to below 4 years), and
+pooled them in a population PK analysis (popPK report CL0010).
+
+**The model was fitted by the sponsor (UCB) in NONMEM.** The FDA reviewers
+reprinted the sponsor's final parameter estimates as review Table 2 (the
+sponsor's Table 10:7) and its simulation of the age effect as review
+Figure 3; they did not refit it. The review's Keppra XR study (N01340) is a
+non-compartmental comparison of adolescents and adults and contains no
+model.
+
+The model is a linear two-compartment model with distribution
+parameterised by rate constants. Body weight enters clearance and central
+volume as estimated power terms, and an age-maturation factor (a sigmoid
+function of age) reduces clearance in the youngest infants. `k21` is the
+typical `k12` times an estimated ratio, so the large between-subject
+variability on `k12` does not carry over to `k21`.
+
+No journal publication of this model was found. Other levetiracetam models
+in nlmixr2lib describe different data: `Wang_2012_levetiracetam` and
+`Damnjanovic_2023_levetiracetam` (oral, children),
+`Shin_2017_levetiracetam` (neonates), and `BilbaoMeseguer_2021_levetiracetam`
+(intravenous, critically ill adults).
+
+# Population
+
+The analysis used plasma concentrations from 49 children with epilepsy
+(review Section 2.2.5): N01274 enrolled 33 subjects aged 4 to 16 years and
+N01275 enrolled 19 subjects aged 1 month to below 4 years (Section 2.2.1).
+They received 15-minute infusions twice daily at 7 to 30 mg/kg/day for at
+most 4.5 days. Twelve subjects (under 25%) took an enzyme-inducing
+antiepileptic drug, four of them younger than 6 months; no comedication
+effect was retained (Section 2.4). The review prints no table of weights,
+sex or race.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, IV infusion, rate constants k12 and k21 | -- | Table 2 'Rate constant' rows; Section 2.2.5 |
+| `lcl` (thetaCL) | 1.90 L/h | Table 2 |
+| `e_wt_cl` (thetaBW,CL) | 0.53 | Table 2 |
+| `lage50_cl` (thetaMF,CL) | 0.181 year | Table 2; unit from Figure 3 (below) |
+| `hill` (thetaMF,exp,CL) | 1.56 | Table 2 |
+| `lvc` (thetaV) | 11.9 L | Table 2 |
+| `e_wt_vc` (thetaBW,V) | 0.776 | Table 2 |
+| `lk12` (thetak12) | 8.72 1/h | Table 2, 'k12 = thetak12' |
+| `lk21_ratio` (thetascal,k21) | 0.633 | Table 2, 'k21 = thetak12 * thetascal,k21' |
+| `etalcl`, `etalvc`, `etalk12` | 22.7%, 20.4%, 143.5% | Table 2 'Estimate in %CV' |
+| `propSd` | 27.2% | Table 2 'Residual variability in concentrations' |
+| CL reference weight 22 kg | not printed | read from Figure 3 (below) |
+| V reference weight 70 kg | not printed | read from Figure 3 (below) |
+| Maturation `AGE^hill / (age50^hill + AGE^hill)` | not printed | Section 2.3.1 'a hyperbolic function of age'; form from Figure 3 |
+
+# Reconstructing the unprinted equations
+
+Table 2 prints the parameter estimates but not the equations they enter.
+The text says only that body weight enters CL and V "using allometric
+principles" and that the maturation factor on CL "is a hyperbolic function
+of age". Review Figure 3 (the sponsor's Figure 10:8) shows simulated
+steady-state profiles after 10 mg/kg twice daily for two pairs of children
+of equal weight and different age: 1.5 and 5.5 months at 6.1 kg, and 5.5 and
+12.5 months at 9.0 kg. Its median lines pin the missing pieces:
+
+* Between ages at the **same** weight, the trough ratio depends only on the
+  maturation factor. A sigmoid `AGE^1.56 / (0.181^1.56 + AGE^1.56)` with
+  age in **years** gives maturation 0.36, 0.81 and 0.94 at 1.5, 5.5 and
+  12.5 months, which reproduces both contrasts. The same expression with
+  age in months or weeks gives almost full maturation at every age, so no
+  age effect.
+* The height of the curves after distribution sets the volume, which puts
+  the V reference weight near 70 kg.
+* The level of clearance then puts the CL reference weight near 22 kg.
+  With 70 kg, clearance in these infants is about half of what Figure 3
+  shows. That 70 kg value would also give a typical adult clearance of
+  1.90 L/h, half the adult CL/F of 4.23 L/h printed in the same review
+  (Table 1).
+
+The median lines below were digitised by the maintainers from review
+Figure 3 (time after dose 0.5, 4 and 12 h).
+
+```{r fig3-digitised}
+fig3 <- data.frame(
+  panel = rep(c("6.1 kg", "6.1 kg", "9.0 kg", "9.0 kg"), each = 3),
+  age_mo = rep(c(1.5, 5.5, 5.5, 12.5), each = 3),
+  WT = rep(c(6.1, 6.1, 9.0, 9.0), each = 3),
+  time = rep(c(0.5, 4, 12), 4),
+  Cc_fig = c(22.0, 17.0, 9.0, 15.0, 9.05, 2.35, 15.3, 8.6, 2.3, 14.8, 8.1, 1.8)
+)
+```
+
+The typical-value solves below compare the packaged choice with the
+alternatives. `typical_ss()` simulates ten 12-hourly doses and reads the
+last interval.
+
+```{r discriminate}
+mod <- readModelDb("FDA_2014_levetiracetam")
+mod_typ <- rxode2::zeroRe(mod)
+
+typical_ss <- function(model, cells, params = NULL) {
+  ev <- cells |>
+    distinct(age_mo, WT) |>
+    mutate(id = row_number(), AGE = age_mo / 12)
+  dose <- ev |>
+    tidyr::crossing(k = 0:9) |>
+    transmute(id, AGE, WT, time = 12 * k, amt = 10 * WT, rate = 10 * WT / 0.25,
+              evid = 1L, cmt = "central")
+  obs <- ev |>
+    tidyr::crossing(tad = c(0.5, 4, 12)) |>
+    transmute(id, AGE, WT, time = 108 + tad, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  et <- bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+  # zeroRe() removes the IIV on purpose, so the multi-subject warning about
+  # a missing omega is expected here.
+  sim <- withCallingHandlers(
+    rxode2::rxSolve(model, et, params = params, returnType = "data.frame",
+                    keep = c("AGE", "WT")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  sim |>
+    transmute(age_mo = round(AGE * 12, 1), WT, time = time - 108, Cc)
+}
+
+rmsle <- function(sim) {
+  d <- inner_join(fig3, sim, by = c("age_mo", "WT", "time"))
+  stopifnot(nrow(d) == nrow(fig3))
+  sqrt(mean(log(d$Cc / d$Cc_fig)^2))
+}
+
+base <- typical_ss(mod_typ, fig3)
+cand <- data.frame(
+  candidate = c(
+    "Packaged: sigmoid in years, CL ref 22 kg, V ref 70 kg",
+    "Sigmoid in months",
+    "Both reference weights 70 kg",
+    "Both reference weights 22 kg"
+  ),
+  rmsle = c(
+    rmsle(base),
+    # 0.181 months is 0.181 / 12 years
+    rmsle(typical_ss(mod_typ, fig3, params = c(lage50_cl = log(0.181 / 12)))),
+    # CL ref 70 instead of 22: same as scaling theta_CL by (22/70)^0.53
+    rmsle(typical_ss(mod_typ, fig3, params = c(lcl = log(1.90 * (22 / 70)^0.53)))),
+    # V ref 22 instead of 70: theta_V scaled by (70/22)^0.776
+    rmsle(typical_ss(mod_typ, fig3, params = c(lvc = log(11.9 * (70 / 22)^0.776))))
+  )
+)
+cand |>
+  dplyr::rename("Candidate" = candidate, "RMS log error vs Figure 3" = rmsle) |>
+  knitr::kable(digits = 3)
+stopifnot(cand$rmsle[1] < 0.15, all(cand$rmsle[-1] > 2 * cand$rmsle[1]))
+```
+
+The packaged form matches the digitised medians within about 10% overall.
+Every alternative is at least twice as far off.
+
+# Replicating Figure 3
+
+```{r fig3-sim}
+rxode2::rxSetSeed(2014)
+n_per_cell <- 200L
+cells <- fig3 |> distinct(panel, age_mo, WT)
+make_cell <- function(i) {
+  cl <- cells[i, ]
+  ids <- (i - 1L) * n_per_cell + seq_len(n_per_cell)
+  dose <- tidyr::crossing(id = ids, k = 0:9) |>
+    transmute(id, time = 12 * k, amt = 10 * cl$WT, rate = 10 * cl$WT / 0.25,
+              evid = 1L, cmt = "central")
+  obs <- tidyr::crossing(id = ids, tad = c(seq(0, 0.25, by = 0.05), seq(0.5, 12, by = 0.5))) |>
+    transmute(id, time = 108 + tad, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(AGE = cl$age_mo / 12, WT = cl$WT, panel = cl$panel, age_mo = cl$age_mo)
+}
+ev3 <- bind_rows(lapply(seq_len(nrow(cells)), make_cell)) |> arrange(id, time, desc(evid))
+sim3 <- rxode2::rxSolve(mod, ev3, returnType = "data.frame",
+                        keep = c("panel", "age_mo"))
+sum3 <- sim3 |>
+  mutate(tad = round(time - 108, 2)) |>
+  group_by(panel, age_mo, tad) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.25), hi = quantile(Cc, 0.75),
+            .groups = "drop")
+```
+
+```{r fig3-plot, fig.cap = "Replicates Figure 3 of the review (sponsor's Figure 10:8): simulated steady-state levetiracetam profiles after 10 mg/kg every 12 h as a 15-minute infusion. Lines: median of 200 simulated children per age; ribbons: interquartile range (Figure 3 does not say which interval its bands show). Points: medians digitised from Figure 3."}
+ggplot(sum3, aes(tad, med, colour = factor(age_mo), fill = factor(age_mo))) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_point(data = fig3, aes(time, Cc_fig, colour = factor(age_mo)), inherit.aes = FALSE,
+             size = 2, shape = 21, fill = "white") +
+  facet_wrap(~panel) +
+  labs(x = "Time after dose (h)", y = "Levetiracetam (ug/mL)",
+       colour = "Age (months)", fill = "Age (months)") +
+  theme_bw()
+```
+
+```{r fig3-check}
+chk3 <- fig3 |>
+  inner_join(sum3, by = c("panel", "age_mo", "time" = "tad")) |>
+  mutate(pct_diff = 100 * (med - Cc_fig) / Cc_fig)
+stopifnot(nrow(chk3) == nrow(fig3))
+chk3 |>
+  select(panel, age_mo, time, Cc_fig, med, pct_diff) |>
+  dplyr::rename("Panel" = panel, "Age (months)" = age_mo, "Time (h)" = time,
+                "Figure 3 median" = Cc_fig, "Simulated median" = med,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 1)
+# Structural check on the centre of the distribution; an error in the
+# maturation unit or a reference weight moves these by 50% or more.
+stopifnot(abs(median(chk3$pct_diff)) < 15)
+```
+
+The simulated medians follow Figure 3, including the roughly threefold
+higher trough at 1.5 months than at 5.5 months, and the small difference
+between 5.5 and 12.5 months. All but one point agree within 15%; the
+exception is the 4-h value at 5.5 months and 6.1 kg, about 20% below the
+figure.
+
+# Steady-state exposure in a virtual cohort (Figure 2)
+
+Review Figure 2 compares the model-derived steady-state AUC0-12 of the 49
+children, normalised to 20 mg/kg, with that of children on the oral
+solution. The injection box has median 243, quartiles 205 and 280, and
+whiskers 108 to 379 mg.h/L; these values were digitised by the maintainers.
+The review prints no weights or ages for the 49 children, so the cohort
+below is an approximation. Age follows the two studies' ranges in their
+19:33 ratio. Weight is the APLS weight-for-age estimate with 15% log-normal
+spread: (0.5 x months) + 4 under 1 year, (2 x years) + 8 from 1 to 5 years,
+and (3 x years) + 7 above.
+
+```{r cohort}
+set.seed(20141030)
+n_sub <- 200L
+n_young <- round(n_sub * 19 / 52)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  study = c(rep("N01275 (1 month to < 4 years)", n_young),
+            rep("N01274 (4 to 16 years)", n_sub - n_young)),
+  AGE = c(runif(n_young, 1 / 12, 4), runif(n_sub - n_young, 4, 16))
+) |>
+  mutate(
+    wt_apls = dplyr::case_when(
+      AGE < 1 ~ 0.5 * AGE * 12 + 4,
+      AGE <= 5 ~ 2 * AGE + 8,
+      TRUE ~ 3 * AGE + 7
+    ),
+    WT = wt_apls * exp(rnorm(n_sub, 0, 0.15))
+  )
+
+dose_c <- cohort |>
+  tidyr::crossing(k = 0:9) |>
+  transmute(id, study, AGE, WT, time = 12 * k, amt = 20 * WT, rate = 20 * WT / 0.25,
+            evid = 1L, cmt = "central")
+obs_c <- cohort |>
+  tidyr::crossing(tad = c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12)) |>
+  transmute(id, study, AGE, WT, time = 108 + tad, amt = 0, rate = 0, evid = 0L, cmt = "central")
+ev_c <- bind_rows(dose_c, obs_c) |> arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20141030)
+sim_c <- rxode2::rxSolve(mod, ev_c, returnType = "data.frame", keep = c("study", "WT"))
+```
+
+## PKNCA
+
+```{r pknca}
+conc_c <- sim_c |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  mutate(treatment = "Injection 20 mg/kg q12h") |>
+  select(id, time, Cc, treatment)
+dose_nca <- dose_c |>
+  mutate(treatment = "Injection 20 mg/kg q12h") |>
+  select(id, time, amt, treatment)
+nca_c <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_c, Cc ~ time | treatment + id),
+  PKNCAdose(dose_nca, amt ~ time | treatment + id, route = "intravascular", duration = 0.25),
+  intervals = data.frame(start = 108, end = 120, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+
+fig2 <- data.frame(treatment = "Injection 20 mg/kg q12h", auclast = 243)
+cmp <- ncaComparisonTable(nca_c, fig2, by = "treatment",
+                          units = c(auclast = "ug*h/mL"))
+cmp |>
+  dplyr::rename("Treatment" = treatment) |>
+  knitr::kable()
+```
+
+`r attr(cmp, "footnote")`
+
+```{r auc-quartiles}
+auc_c <- as.data.frame(nca_c) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auc = PPORRES)
+q_sim <- quantile(auc_c$auc, c(0.25, 0.5, 0.75))
+data.frame(
+  Statistic = c("25th percentile", "Median", "75th percentile"),
+  `Figure 2 (digitised)` = c(205, 243, 280),
+  Simulated = round(unname(q_sim)),
+  check.names = FALSE
+) |>
+  knitr::kable()
+stopifnot(abs(q_sim[[2]] / 243 - 1) < 0.2)
+```
+
+The simulated median steady-state AUC0-12 at 20 mg/kg lies within 20% of the
+Figure 2 median. The virtual cohort's weights are an approximation, so close
+agreement is not expected. The simulated interquartile range is somewhat
+wider than the figure's. A 70 kg CL reference weight would multiply every AUC
+by (70/22)^0.53 = 1.84 (median about 450 mg.h/L), well above the Figure 2
+box.
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The sponsor (UCB) fitted it in NONMEM (popPK
+  report CL0010). The review reprints the sponsor's estimates and figures
+  and is the only public source; no publication was found. The values come
+  from review Table 2 and were checked against the rendered PDF page.
+* **Equations not printed.** Review Table 2 lists the thetas without the
+  equations. The packaged form, CL = thetaCL x (WT/22)^thetaBW,CL x
+  AGE^thetaMF,exp,CL / (thetaMF,CL^thetaMF,exp,CL + AGE^thetaMF,exp,CL)
+  with AGE in years, and V = thetaV x (WT/70)^thetaBW,V, was chosen because
+  it reproduces the sponsor's Figure 3. The text supports it: "allometric
+  principles", and "a hyperbolic function of age" (a sigmoid with a Hill
+  exponent). Neither the sponsor's code nor the CL0010 report is public.
+* **Reference weights.** The review does not print them. 70 kg for V and
+  22 kg for CL were read from Figure 3; a free fit to the digitised medians
+  gives about 74 kg and 22 kg. Figure 2 and the adult CL/F in review
+  Table 1 are consistent with them. 22 kg is plausibly the median weight of
+  the 49 children, but the review does not say.
+* **k21.** Table 2 defines k21 as thetak12 x thetascal,k21 with the
+  typical value thetak12, so the 143.5% IIV on k12 is not applied to k21.
+  The model follows that literally.
+* **IIV.** Table 2 reports 'Estimate in %CV' and does not print its
+  footnote b. The values are taken as 100 x sqrt(omega^2), the usual NONMEM
+  report convention, so omega^2 = (CV/100)^2. Under the exact log-normal
+  relation (omega^2 = log(1 + CV^2)) CL and V would change by under 2%, but
+  k12 would fall from 2.06 to 1.12. Figure 3's bands are too narrow to be a
+  90% interval of either version (they are probably interquartile ranges)
+  and cannot separate the two. No covariances are reported; the IIV is
+  diagonal.
+* **Residual error.** 'Residual variability in concentrations' of 27.2% is
+  encoded as proportional.
+* **Virtual cohort.** The review gives only age ranges and subject counts.
+  The Figure 2 cohort uses uniform ages within each study's range and APLS
+  weight-for-age estimates; dosing is 20 mg/kg every 12 h.
+* **Comedication.** The sponsor tested enzyme-inducing antiepileptic drugs
+  and did not retain them (review Section 2.4); the model has no
+  comedication effect.
