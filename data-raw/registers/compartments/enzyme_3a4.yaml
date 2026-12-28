@@ -1,0 +1,12 @@
+names:
+- enzyme_3a4
+role: CYP3A4 enzyme pool in an isoenzyme-resolved enzyme-turnover model; the relative
+  enzyme amount is the isoenzyme's activity as a fraction of its untreated baseline.
+example_models: Willemin_2024_interleukin6_cyp_talquetamab.R
+notes: 'Initial condition `enzyme_3a4(0) <- 1` (relative to baseline). Founding example:
+  `Willemin_2024_interleukin6_cyp_talquetamab.R`. Distinct from a tissue-resolved
+  `enzyme_liver` / `enzyme_gut` pair, which names the organ rather than the isoenzyme;
+  use `enzyme_3a4` when several isoenzymes are resolved within one tissue, and the
+  organ-suffixed form when one isoenzyme is resolved across several organs.'
+gloss: canonical CYP3A4 enzyme pool
+section: Enzyme-induction reservoirs

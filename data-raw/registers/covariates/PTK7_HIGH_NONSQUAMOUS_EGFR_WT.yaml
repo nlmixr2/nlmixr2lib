@@ -1,0 +1,27 @@
+names:
+- PTK7_HIGH_NONSQUAMOUS_EGFR_WT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = non-small cell lung cancer with PTK7 expression
+  in >= 90% of tumour cells at >= 2+ immunohistochemistry staining intensity, non-squamous
+  histology and EGFR wild-type (all three criteria met); 0 = any other NSCLC patient
+  in the same analysis. Time-fixed per subject.
+reference_category: 0 (NSCLC outside the PTK7-high, non-squamous, EGFR wild-type population).
+source_aliases:
+- alias: Target
+  note: '`Target population eligibility`, `Target` / `Non-Target` -- Biesdorf 2026
+    Table S2 and Table S4 (the predefined target population of the cofetuzumab pelidotin
+    phase 1b study M19-611).'
+  from: header
+example_models: Biesdorf_2026_cofetuzumabPelidotin_orr.R
+notes: 'A composite of three criteria fitted as ONE covariate. Use it only when the
+  source fits the composite; when a paper fits the components separately, use the
+  component canonicals instead (for example `TUM_EGFR_MUT` for EGFR status). The composite
+  is not decomposable after the fact: Biesdorf 2026 tested the PTK7 cut-off, histology
+  and EGFR status individually and none was significant, while the composite was.
+  A different trial''s biomarker-selected target population gets its own spelled-out
+  name built the same way (biomarker and cut-off, histology, mutation status), not
+  this one.'
+gloss: canonical for the PTK7-high, non-squamous, EGFR wild-type NSCLC target population
+section: Oncology

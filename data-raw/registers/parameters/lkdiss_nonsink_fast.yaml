@@ -1,0 +1,15 @@
+names:
+- lkdiss_nonsink_fast
+- lkdiss_nonsink_medium
+- lkdiss_nonsink_slow
+type: log-transformed-pk
+role: One `lkdiss_nonsink` per formulation, selected by `FORM_<drug>_<formulation>`
+  indicators and assembled into the bare `kdiss_nonsink` inside `model()`. See `lkdiss_nonsink`.
+source_aliases:
+- alias: kd
+  note: '`kd` -- Coutinho 2025 Table V (mL/mg per h).'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24. See the paper-named `kdiss_nonsink`.
+gloss: canonical formulation-suffixed non-sink dissolution rate coefficients
+section: Log-transformed structural PK parameters

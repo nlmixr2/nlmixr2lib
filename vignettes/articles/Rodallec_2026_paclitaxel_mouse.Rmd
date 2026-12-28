@@ -1,0 +1,634 @@
+---
+title: "Paclitaxel polymer prodrug in mice (Rodallec 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel polymer prodrug in mice (Rodallec 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rodallec_2026_paclitaxel_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rodallec_2026_paclitaxel_mouse"))$description`
+* Article: [Adv Healthc Mater. 2026;15(19):e05872](https://doi.org/10.1002/adhm.202505872)
+* Open-access full text: [PMC13206382](https://pmc.ncbi.nlm.nih.gov/articles/PMC13206382/)
+
+# Population
+
+Rodallec et al. (2026) developed a sequential population pharmacokinetic and
+pharmacodynamic (PK/PD) model for intravenous paclitaxel (IV Ptx, Taxol) and a
+subcutaneously injectable water-soluble paclitaxel-polyacrylamide polymer
+prodrug (SC Ptx-PAAm) in mice (Materials and Methods, Data for Model
+Development). Two in vivo datasets informed parameter estimation:
+
+1. **Pharmacokinetic study**: 72 seven-week-old female BALB/c OlaHsd mice
+   (approximately 22 g body weight) received a single 7 mg/kg paclitaxel
+   equivalent dose (approximately 154 ug in a 22 g mouse) as IV Ptx or SC
+   Ptx-PAAm. Blood samples were collected destructively at 0.25, 0.5, 1, 2, 4,
+   7, 24, 48, and 72 h and assayed by LC-MS/MS for free paclitaxel (LLOQ =
+   0.005 ug/mL).
+2. **Pharmacodynamic calibration and validation study**: 52 six- to
+   eight-week-old female BALB/c nude mice were inoculated subcutaneously with
+   10^7 MCF-7 human breast cancer cells (36 mice across four arms of 9 shown in
+   Figure S2). Weekly Q7Dx3 dosing started 17 days after inoculation: SC PAAm
+   control (60 mg/kg eq. Ptx), IV Ptx 15 mg/kg, SC Ptx-PAAm 15 mg/kg eq. Ptx
+   (training set), and SC Ptx-PAAm 60 mg/kg eq. Ptx (external validation set,
+   then pooled for final parameter retraining in Table S2).
+3. **Prospective scheduling validation**: 70 female BALB/c nude mice (7 arms x
+   10 mice, Table 1) bearing MCF-7 xenografts received SC Ptx-PAAm over 21 days
+   starting on Day 17 (cumulative doses 180 to 540 mg/kg eq. Ptx).
+
+The same metadata are stored programmatically in the model object via
+`rxode2::rxode(readModelDb("Rodallec_2026_paclitaxel_mouse"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Rodallec_2026_paclitaxel_mouse.R`. The
+table below collects every parameter and structural equation from Rodallec et al.
+(2026) and its Supporting Information (Equation S1, Tables S1-S3).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`V1`) | `log(10.73)` mL (RSE 5.82%) | Table S2 (identical in Table S1) |
+| `lk12` (`k12`) | `log(0.65)` 1/h (RSE 12.8%) | Table S2 (identical in Table S1) |
+| `lk21` (`k21`) | `log(0.51)` 1/h (RSE 0.0852%) | Table S2 (identical in Table S1) |
+| `lkel` (`ke`) | `log(2.76)` 1/h (RSE 0.134%) | Table S2 (identical in Table S1) |
+| `lka` (`kb`) | `log(0.047)` 1/h (RSE 13.5%) | Table S2 (identical in Table S1) |
+| `lfdepot` (`Ft`) | `fixed(log(0.36))` (fraction) | Materials and Methods (Pharmacokinetic Modeling): estimated logit-normal, then set to 36% |
+| `lrbase` (`TV0`) | `fixed(log(10))` mm^3 | Materials and Methods (Pharmacodynamic Modeling) & Table S3: 10^7 cells = 10 mm^3 at t = 0 |
+| `lgamma` (`gamma`) | `log(7.17)` (RSE 5.25%) | Table S2 (identical in Table S1) |
+| `lbeta` (`beta`) | `log(0.0013)` 1/h (RSE 10.3%) | Table S2 (identical in Table S1) |
+| `lktr` (`ktran`) | `log(0.05)` 1/h (RSE 0.402%) | Table S2 (0.05, RSE 0.681% in Table S1) |
+| `lemax1` (`Emax1`) | `log(15.48)` 1/h (RSE 40.1%) | Table S2 full-dataset retrain (Table S1 training-only: 6.85, RSE 59.9%) |
+| `lemax2` (`Emax2`) | `log(13.8)` 1/h (RSE 3.51%) | Table S2 full-dataset retrain (Table S1 training-only: 2.51, RSE 0.753%) |
+| `lec50` (`EC50`) | `log(462.7)` ug/mL (RSE 1.16%) | Table S2 full-dataset retrain (Table S1 training-only: 156.1, RSE 1.22%) |
+| `etalvc` (`Omega_v1`) | `0.0676` (`0.26^2`, RSE 19.4%) | Table S2 (Monolix log-normal SD) |
+| `etalk12` (`Omega_k12`) | `0.0441` (`0.21^2`, RSE 37%) | Table S2 (Monolix log-normal SD) |
+| `etalka` (`Omega_kb`) | `0.3249` (`0.57^2`, RSE 19.9%) | Table S2 (Monolix log-normal SD) |
+| `etalbeta` (`Omega_beta`) | `0.0196` (`0.14^2`, RSE 24.5%) | Table S2 (Monolix log-normal SD) |
+| `etalemax1` (`Omega_Emax1`) | `1.5129` (`1.23^2`, RSE 25.4%) | Table S2 full-dataset retrain (Table S1: `1.54^2`, RSE 41.3%) |
+| `propSd` (PK residual error) | `fixed(0.10)` (fraction) | Materials and Methods (Pharmacokinetic Modeling): proportional SD set to 10% |
+| `addSd_tumor_vol`, `propSd_tumor_vol` | `fixed(0)`, `fixed(0)` | Materials and Methods: Monolix Combined 2 model; magnitudes not reported in text or Tables S1-S2 |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt PK + SC depot (`f(depot) = Ft`) | Equation S1 & Figure 2 |
+| `Cc = central / vc` | Free paclitaxel plasma concentration (ug/mL) | Equation S1 |
+| `eff = emax_cur * Cc / (ec50 + Cc)` | `emax1` if `CYCLE == 1`, `emax2` otherwise | Equation S1 (`If treatment cure = 1`) |
+| `d/dt(cycling_cells)` | `beta * (gamma - log(cycling_cells / rbase)) * cycling_cells - eff * cycling_cells` | Equation S1 (reduced Gompertz growth minus drug kill) |
+| `d/dt(damaged_cells1..3)` | 3-stage Simeoni transit chain (`ktr`) | Equation S1 & Figure 2 |
+| `tumor_vol` | `cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3` | Equation S1 |
+
+# Virtual cohort
+
+Original individual animal data are available only on request from the authors.
+Following Materials and Methods (In Silico Scheduling Exploration), all virtual
+mice have a body weight of 22 g, so a dose of `D` mg/kg corresponds to
+`22 * D` ug of paclitaxel equivalent (`154 ug` at 7 mg/kg, `330 ug` at 15 mg/kg,
+`1320 ug` at 60 mg/kg, and `3960 ug` at 180 mg/kg).
+
+All event tables are built for last-observation-carried-forward
+(`covsInterpolation = "locf"`): `CYCLE` equals `1` from inoculation through the
+first administration interval and switches to `>= 2` at the second
+administration. Because this is a two-endpoint model (`dvid = 1` for `Cc`,
+`dvid = 2` for `tumor_vol`), observation rows carry `cmt = NA_character_` and
+the explicit `dvid` index while dose rows target `cmt = "central"` (IV Ptx) or
+`cmt = "depot"` (SC Ptx-PAAm).
+
+```{r cohort}
+set.seed(20260401)
+mod <- rxode2::rxode(readModelDb("Rodallec_2026_paclitaxel_mouse"))
+mod_typ <- mod |> rxode2::zeroRe()
+
+mouse_wt_kg <- 0.022 # 22 g mouse (Materials and Methods)
+
+# Helper to build a single-dose PK cohort (dvid = 1 for Cc)
+make_pk_cohort <- function(n, dose_mg_kg, route_cmt, label, obs_times, id_offset = 0L) {
+  amt_ug <- dose_mg_kg * mouse_wt_kg * 1000
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_ug,
+    evid = 1L,
+    cmt = route_cmt,
+    dvid = NA_integer_,
+    CYCLE = 1L,
+    treatment = label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      CYCLE = 1L,
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Helper to build a multi-dose PK/PD cohort (dvid = 1 for Cc or 2 for tumor_vol)
+make_pd_cohort <- function(n, dose_days, dose_mg_kg, route_cmt, label,
+                           obs_times_h, dvid_obs = 2L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  if (length(dose_days) > 0L) {
+    dose_times_h <- dose_days * 24
+    dose_amts_ug <- dose_mg_kg * mouse_wt_kg * 1000
+    second_dose_h <- if (length(dose_times_h) >= 2L) dose_times_h[2L] else Inf
+    doses <- tidyr::crossing(
+      id = ids,
+      tibble::tibble(
+        time = dose_times_h,
+        amt = dose_amts_ug,
+        CYCLE = seq_along(dose_times_h)
+      )
+    ) |>
+      dplyr::mutate(
+        evid = 1L,
+        cmt = route_cmt,
+        dvid = NA_integer_,
+        treatment = label
+      )
+  } else {
+    second_dose_h <- Inf
+    doses <- tibble::tibble(
+      id = integer(0), time = numeric(0), amt = numeric(0),
+      CYCLE = integer(0), evid = integer(0), cmt = character(0),
+      dvid = integer(0), treatment = character(0)
+    )
+  }
+  obs <- tidyr::crossing(id = ids, time = obs_times_h) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = as.integer(dvid_obs),
+      CYCLE = ifelse(time < second_dose_h, 1L, 2L),
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. PK cohorts (100 mice per arm, <= 200 cap): 7 mg/kg IV, 7 mg/kg SC, 180 mg/kg SC
+pk_grid_h <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 10, by = 0.25), seq(10, 72, by = 1))))
+ev_pk <- dplyr::bind_rows(
+  make_pk_cohort(100L, 7, "central", "IV Ptx 7 mg/kg", pk_grid_h, id_offset = 0L),
+  make_pk_cohort(100L, 7, "depot", "SC Ptx-PAAm 7 mg/kg", pk_grid_h, id_offset = 100L),
+  make_pk_cohort(100L, 180, "depot", "SC Ptx-PAAm 180 mg/kg", pk_grid_h, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+# 2. Calibration / validation PD arms (Figure 4, 100 mice per arm)
+fig4_grid_h <- seq(0, 50 * 24, by = 12)
+ev_fig4 <- dplyr::bind_rows(
+  make_pd_cohort(100L, numeric(0), numeric(0), "depot", "SC PAAm Control", fig4_grid_h, 2L, id_offset = 0L),
+  make_pd_cohort(100L, c(17, 24, 31), rep(15, 3), "central", "IV Ptx 15 mg/kg Q7Dx3", fig4_grid_h, 2L, id_offset = 100L),
+  make_pd_cohort(100L, c(17, 24, 31), rep(15, 3), "depot", "SC Ptx-PAAm 15 mg/kg Q7Dx3", fig4_grid_h, 2L, id_offset = 200L),
+  make_pd_cohort(100L, c(17, 24, 31), rep(60, 3), "depot", "SC Ptx-PAAm 60 mg/kg Q7Dx3", fig4_grid_h, 2L, id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+# 3. Table 1 in silico scheduling arms (Figure 5, 100 mice per arm)
+table1_arms <- list(
+  list(name = "Group 1: 60 QW x3", days = c(17, 24, 31), doses = rep(60, 3)),
+  list(name = "Group 2: 180 SD", days = 17, doses = 180),
+  list(name = "Group 3: 8.57 QD x21", days = 17:37, doses = rep(8.57, 21)),
+  list(name = "Group 4: 60 LD + 6.32 QD x19", days = c(17, 19:37), doses = c(60, rep(6.32, 19))),
+  list(name = "Group 5: 180 LD + 6.32 QD x19", days = c(17, 19:37), doses = c(180, rep(6.32, 19))),
+  list(name = "Group 6: 14.29 QD x21", days = 17:37, doses = rep(14.29, 21)),
+  list(name = "Group 7: 180 LD + 19 QD x19", days = c(17, 19:37), doses = c(180, rep(19, 19)))
+)
+
+fig5_pk_grid_h <- sort(unique(c(
+  seq(10 * 24, 45 * 24, by = 6),
+  as.numeric(outer(17:38, c(0, 1, 2, 4, 8), function(d, h) d * 24 + h))
+)))
+fig5_pd_grid_h <- seq(3 * 24, 54 * 24, by = 12)
+
+ev_fig5_pk <- dplyr::bind_rows(lapply(seq_along(table1_arms), function(i) {
+  a <- table1_arms[[i]]
+  make_pd_cohort(100L, a$days, a$doses, "depot", a$name, fig5_pk_grid_h, dvid_obs = 1L, id_offset = (i - 1L) * 100L)
+}))
+stopifnot(!anyDuplicated(unique(ev_fig5_pk[, c("id", "time", "evid")])))
+
+ev_fig5_pd <- dplyr::bind_rows(lapply(seq_along(table1_arms), function(i) {
+  a <- table1_arms[[i]]
+  make_pd_cohort(100L, a$days, a$doses, "depot", a$name, fig5_pd_grid_h, dvid_obs = 2L, id_offset = (i - 1L) * 100L)
+}))
+stopifnot(!anyDuplicated(unique(ev_fig5_pd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All solves pass `covsInterpolation = "locf"` explicitly and carry group labels
+via `keep = "treatment"`. Stochastic cohorts exercise full inter-animal
+variability (`etalvc`, `etalk12`, `etalka`, `etalbeta`, `etalemax1`); typical-value
+profiles use `rxode2::zeroRe()` for deterministic closed-form checks.
+
+```{r simulate}
+sim_pk <- rxode2::rxSolve(
+  mod, events = ev_pk, keep = "treatment", covsInterpolation = "locf"
+) |> as.data.frame()
+
+# Typical-value PK solve (one animal per arm) for exact closed-form verification
+ev_pk_typ <- ev_pk |> dplyr::filter(id %in% c(1L, 101L, 201L))
+sim_pk_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_pk_typ, keep = "treatment",
+  covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_fig4 <- rxode2::rxSolve(
+  mod, events = ev_fig4, keep = "treatment", covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_fig5_pk <- rxode2::rxSolve(
+  mod, events = ev_fig5_pk, keep = "treatment", covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_fig5_pd <- rxode2::rxSolve(
+  mod, events = ev_fig5_pd, keep = "treatment", covsInterpolation = "locf"
+) |> as.data.frame()
+
+# Deterministic Figure 5B typical-value solve (one animal per arm)
+ev_fig5_pd_typ <- ev_fig5_pd |> dplyr::filter(id %in% ((seq_along(table1_arms) - 1L) * 100L + 1L))
+sim_fig5_pd_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_fig5_pd_typ, keep = "treatment",
+  covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Guard against numerical failure or negative solver overshoot
+stopifnot(!anyNA(sim_pk$Cc), !anyNA(sim_fig4$tumor_vol), !anyNA(sim_fig5_pd$tumor_vol))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+stopifnot(all(sim_fig4$tumor_vol >= -1e-6 * max(sim_fig4$tumor_vol)))
+stopifnot(all(sim_fig5_pd$tumor_vol >= -1e-6 * max(sim_fig5_pd$tumor_vol)))
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figure 3A-B of Rodallec 2026: population PK prediction distributions
+# for IV Ptx and SC Ptx-PAAm at 7 mg/kg over 0-72 h.
+fig3_df <- sim_pk |>
+  dplyr::filter(treatment %in% c("IV Ptx 7 mg/kg", "SC Ptx-PAAm 7 mg/kg")) |>
+  dplyr::mutate(Cc_pos = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc_pos, 0.05),
+    Q15 = stats::quantile(Cc_pos, 0.15),
+    Q50 = stats::quantile(Cc_pos, 0.50),
+    Q85 = stats::quantile(Cc_pos, 0.85),
+    Q95 = stats::quantile(Cc_pos, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(Q50 >= 1e-4)
+
+ggplot(fig3_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-4), ymax = Q95), fill = "#4E79A7", alpha = 0.20) +
+  geom_ribbon(aes(ymin = pmax(Q15, 1e-4), ymax = Q85), fill = "#4E79A7", alpha = 0.35) +
+  geom_line(linewidth = 0.9, color = "black") +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_y_log10(limits = c(5e-4, 20)) +
+  coord_cartesian(xlim = c(0, 72)) +
+  labs(
+    x = "Time (h)",
+    y = "Free Ptx concentration (ug/mL)",
+    title = "Figure 3 -- Population PK prediction distributions (7 mg/kg)",
+    caption = "Replicates Figure 3A-B of Rodallec 2026 (median with 15-85% and 5-95% intervals)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4, fig.width = 7.5, fig.height = 5.2}
+# Replicates Figure 4 (middle column) of Rodallec 2026: tumor volume prediction
+# distributions for Control, IV Ptx 15 mg/kg, SC Ptx-PAAm 15 mg/kg, and SC Ptx-PAAm 60 mg/kg.
+fig4_df <- sim_fig4 |>
+  dplyr::mutate(
+    day = time / 24,
+    tv_pos = pmax(tumor_vol, 0),
+    treatment = factor(
+      treatment,
+      levels = c(
+        "SC PAAm Control",
+        "IV Ptx 15 mg/kg Q7Dx3",
+        "SC Ptx-PAAm 15 mg/kg Q7Dx3",
+        "SC Ptx-PAAm 60 mg/kg Q7Dx3"
+      )
+    )
+  ) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(tv_pos, 0.05),
+    Q25 = stats::quantile(tv_pos, 0.25),
+    Q50 = stats::quantile(tv_pos, 0.50),
+    Q75 = stats::quantile(tv_pos, 0.75),
+    Q95 = stats::quantile(tv_pos, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4_df, aes(x = day, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4E79A7", alpha = 0.20) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), fill = "#4E79A7", alpha = 0.35) +
+  geom_line(linewidth = 0.9, color = "black") +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(xlim = c(0, 50), ylim = c(0, 4000)) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (mm^3)",
+    title = "Figure 4 -- Tumor volume prediction distributions (Q7Dx3 from Day 17)",
+    caption = "Replicates Figure 4 (middle column) of Rodallec 2026 using the final Table S2 parameters."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5, fig.width = 7.5, fig.height = 6.5}
+# Replicates Figure 5A-B of Rodallec 2026: median PK (days 10-45) and median PD
+# tumor volume (days 3-54) across all seven simulated SC Ptx-PAAm dosing schedules.
+arm_levels <- vapply(table1_arms, `[[`, character(1), "name")
+
+fig5a_df <- sim_fig5_pk |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = arm_levels)
+  ) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(C_med = stats::median(pmax(Cc, 0)), .groups = "drop")
+
+fig5b_df <- sim_fig5_pd |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = arm_levels)
+  ) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(TV_med = stats::median(pmax(tumor_vol, 0)), .groups = "drop")
+
+p5a <- ggplot(fig5a_df, aes(x = day, y = C_med, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(10, 45), ylim = c(0, 2.0)) +
+  labs(
+    x = "Time (days)",
+    y = "Free Ptx concentration (ug/mL)",
+    color = "Regimen",
+    title = "Figure 5A -- Median PK predictions across Table 1 schedules"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p5b <- ggplot(fig5b_df, aes(x = day, y = TV_med, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(0, 54), ylim = c(0, 2100)) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (mm^3)",
+    color = "Regimen",
+    title = "Figure 5B -- Median tumor volume predictions across Table 1 schedules",
+    caption = "Replicates Figure 5A-B of Rodallec 2026 (n = 100 virtual mice per group)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p5a)
+print(p5b)
+
+# Deterministic Day-54 tumor volume ordering check (Figure 5B)
+d54_typ <- sim_fig5_pd_typ |>
+  dplyr::filter(time == 54 * 24) |>
+  dplyr::select(treatment, tumor_vol)
+tv_of <- function(lbl) {
+  v <- d54_typ$tumor_vol[d54_typ$treatment == lbl]
+  stopifnot(length(v) == 1L)
+  v
+}
+# Figure 5B rank order at Day 54: Group 7 < Group 6 < Group 5 < Group 3 < Group 1 < Group 2
+stopifnot(
+  tv_of("Group 7: 180 LD + 19 QD x19") < tv_of("Group 6: 14.29 QD x21"),
+  tv_of("Group 6: 14.29 QD x21") < tv_of("Group 5: 180 LD + 6.32 QD x19"),
+  tv_of("Group 5: 180 LD + 6.32 QD x19") < tv_of("Group 3: 8.57 QD x21"),
+  tv_of("Group 3: 8.57 QD x21") < tv_of("Group 1: 60 QW x3"),
+  tv_of("Group 1: 60 QW x3") < tv_of("Group 2: 180 SD")
+)
+```
+
+# PKNCA validation
+
+PKNCA summarizes single-dose Cmax, Tmax, AUClast (0-72 h), AUC0-inf, and
+terminal half-life across the virtual PK cohorts (IV Ptx 7 mg/kg, SC Ptx-PAAm
+7 mg/kg, and SC Ptx-PAAm 180 mg/kg). Because SC Ptx-PAAm absorption
+(`kb = 0.047 1/h`, absorption half-life 14.7 h) is much slower than IV
+elimination (terminal half-life 1.73 h), the SC profile exhibits flip-flop
+kinetics.
+
+```{r pknca}
+# Filter uses only !is.na(Cc) so time = 0 is retained; floor tiny LSODA noise
+# and drop numerically zero post-peak tails (below 1e-6 * Cmax) before lambda.z.
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 72,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-72 (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated median single-dose PK NCA metrics (n = 100 virtual 22 g mice per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+Rodallec et al. (2026) report model-derived AUCs of 5160 ng*h/mL (5.16 ug*h/mL)
+for IV Ptx 7 mg/kg and 1350 ng*h/mL (1.35 ug*h/mL) for SC Ptx-PAAm 7 mg/kg
+(Results, Pharmacokinetic Modeling; experimental NCA from ref. 16: 4631 and
+1299 ng*h/mL), and a simulated Cmax of 1.7 ug/mL for SC Ptx-PAAm 180 mg/kg
+(Results, In Silico Exploration of Dosing Schedules; Figure 5A Group 2).
+
+```{r nca_compare}
+# Published reference values converted to model units (ug/mL and ug*h/mL)
+published_auc <- tibble::tribble(
+  ~treatment,            ~aucinf.obs,
+  "IV Ptx 7 mg/kg",      5.16,
+  "SC Ptx-PAAm 7 mg/kg", 1.35
+)
+published_cmax <- tibble::tribble(
+  ~treatment,              ~cmax,
+  "SC Ptx-PAAm 180 mg/kg", 1.70
+)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_auc,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+cmp_cmax <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_cmax,
+  by = "treatment",
+  units = c(cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+cmp_all <- dplyr::bind_rows(cmp_auc, cmp_cmax)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published NCA benchmarks (* differs from reference by >20%).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic closed-form PK identity checks on typical-value simulation
+conc_typ <- sim_pk_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+dose_typ <- ev_pk_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "ug"),
+  intervals = data.frame(start = 0, end = 72, cmax = TRUE, aucinf.obs = TRUE)
+))
+typ_res <- as.data.frame(nca_typ$result)
+auc_iv_typ <- typ_res$PPORRES[typ_res$treatment == "IV Ptx 7 mg/kg" & typ_res$PPTESTCD == "aucinf.obs"]
+auc_sc_typ <- typ_res$PPORRES[typ_res$treatment == "SC Ptx-PAAm 7 mg/kg" & typ_res$PPTESTCD == "aucinf.obs"]
+cmax_180_typ <- typ_res$PPORRES[typ_res$treatment == "SC Ptx-PAAm 180 mg/kg" & typ_res$PPTESTCD == "cmax"]
+stopifnot(length(auc_iv_typ) == 1L, length(auc_sc_typ) == 1L, length(cmax_180_typ) == 1L)
+
+# Exact analytical AUC0-inf: Dose / (ke * V1) = 154 / (2.76 * 10.73) = 5.200 ug*h/mL (IV),
+# and Ft * Dose / (ke * V1) = 0.36 * 5.200 = 1.872 ug*h/mL (SC).
+exact_iv <- 154 / (2.76 * 10.73)
+exact_sc <- 0.36 * exact_iv
+stopifnot(abs(auc_iv_typ / exact_iv - 1) < 0.01)
+stopifnot(abs(auc_sc_typ / exact_sc - 1) < 0.01)
+stopifnot(abs(auc_iv_typ / 5.16 - 1) < 0.05)
+stopifnot(abs(cmax_180_typ / 1.70 - 1) < 0.15)
+```
+
+For IV Ptx 7 mg/kg, simulated AUC0-inf matches the published model value
+(5.16 ug*h/mL) within 1%. For SC Ptx-PAAm 180 mg/kg (Group 2), simulated Cmax
+is within approximately 10% of the published 1.7 ug/mL benchmark (Figure 5A
+shows the peak near 1.8 ug/mL). For SC Ptx-PAAm 7 mg/kg, the starred row
+reflects an internal discrepancy in the source paper: with `Ft = 0.36`,
+`ke = 2.76 1/h`, and `V1 = 10.73 mL` in a 22 g mouse (`Dose = 154 ug`), the
+exact analytical `AUC0-inf` is `0.36 * 154 / (2.76 * 10.73) = 1.87 ug*h/mL`
+(`AUC0-72 = 1.81 ug*h/mL`), whereas Results quotes 1.35 ug*h/mL (26% of the IV
+AUC, closer to the 28% experimental NCA bioavailability of ref. 16). Retaining
+the explicitly published `Ft = 0.36` reproduces both Figure 5A (60 mg/kg peak
+~0.6 ug/mL and 180 mg/kg peak ~1.8 ug/mL) and Figure 5B.
+
+# Assumptions and deviations
+
+- **Final parameter set (Table S2 vs. Table S1)**: The authors initially
+  calibrated the PD sub-model on the training split (Control, IV 15 mg/kg, SC
+  15 mg/kg; Table S1), validated it on SC 60 mg/kg (Figure 4B), and then
+  retrained on the full dataset (Table S2) for all subsequent in silico
+  schedule explorations and prospective in vivo validations (Figures 5 and 6).
+  The packaged model implements the final retrained Table S2 parameters. Table
+  S1 values (`Emax1 = 6.85 1/h`, `Emax2 = 2.51 1/h`, `EC50 = 156.1 ug/mL`,
+  `Omega_Emax1 = 1.54`) are recorded in the Source trace for reference.
+- **Reduced-Gompertz equation parentheses (Equation S1)**: Supporting
+  Information Equation S1 prints
+  `G(TV) = (beta * gamma) - beta * log(TV / TV0) * TV` without outer
+  parentheses around `(beta * gamma - beta * log(TV / TV0))`. Per Vaghi et al.
+  (2020) cited as ref. 22 and confirmed against the untreated control growth
+  curves in Figures 4A and 5B (reaching ~190 mm^3 on Day 17 and ~2500 mm^3 near
+  Day 48 from `TV0 = 10 mm^3`), the packaged model uses
+  `beta * (gamma - log(cycling_cells / rbase)) * cycling_cells`.
+- **Random-effect specification (Tables S1-S2 vs. Figure 2)**: The Figure 2
+  schematic underlines a different subset of parameters than the estimated
+  random effects tabulated in Tables S1 and S2. Following Materials and Methods
+  (Mixed-Effects Statistical Modeling: "no random effects, see Table S1"), the
+  packaged model places log-normal random effects on `V1`, `k12`, `kb`, `beta`,
+  and `Emax1` using the Table S2 Monolix standard deviations squared to
+  variances.
+- **Unreported PD residual error**: Materials and Methods specifies a Monolix
+  Combined 2 residual error model (`y = f + sqrt(a^2 + b^2 * f^2) * eps`, with
+  `c = 1`) for tumor volume, but neither `a` nor `b` is reported in the main
+  text, Tables S1-S2, or figures. Both `addSd_tumor_vol` and `propSd_tumor_vol`
+  are carried as `fixed(0)` so tumor-volume simulations return individual
+  predictions.
+- **First-administration resistance indicator (`CYCLE`)**: Equation S1 uses
+  `Emax1` when `treatment cure = 1` and `Emax2` otherwise. This is encoded via
+  the canonical `CYCLE` counter (`CYCLE == 1` vs. `CYCLE >= 2`) under
+  last-observation-carried-forward interpolation (`covsInterpolation = "locf"`).
+  A positivity guard (`max(cycling_cells, 1e-12)` inside `log()`, zeroing
+  growth if `cycling_cells <= 0`) prevents `NaN` during extreme `etalemax1`
+  draws at high loading doses without altering trajectories above `1e-12 mm^3`.
+- **SC 7 mg/kg AUC discrepancy**: As detailed under Comparison against
+  published NCA, `Ft = 0.36` yields analytical SC `AUC0-inf = 1.87 ug*h/mL`
+  (vs. 1.35 ug*h/mL quoted in Results) while matching Figure 5A Cmax benchmarks
+  and Figure 5B tumor trajectories.
+- **High-dose PK linearity**: The authors note in the Discussion that linear PK
+  calibrated at 7 mg/kg underpredicted in vivo tumor regression at the 180 mg/kg
+  loading dose (Groups 2 and 5, Figure 6D), suggesting possible saturable
+  elimination at very high doses. The packaged model reproduces the authors'
+  linear two-compartment PK as published.
+- **Errata check**: No correction notice or erratum was present in the archived
+  journal XML or Supporting Information as of 2026-12-23.

@@ -1,0 +1,9 @@
+names:
+- brain_csf_cm
+role: Cisterna-magna CSF compartment in mechanistic intra-brain SBPK models. Receives
+  CSF flow from `brain_csf_tfv` and discharges into `brain_csf_sas` at `Q_CSF`. Drug
+  enters via blood-CSF barrier transport from plasma; commonly the second microdialysis
+  sampling site in multi-probe rat SBPK designs.
+example_models: Westerhout_2013_quinidine.R
+gloss: canonical CSF cisterna-magna compartment
+section: Brain-region namespace

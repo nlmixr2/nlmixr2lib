@@ -1,0 +1,357 @@
+---
+title: "Fenitrothion PBK and AChE-inhibition QIVIVE (Chen 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fenitrothion PBK and AChE-inhibition QIVIVE (Chen 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chen et al. (2023) built physiologically based kinetic (PBK) models for the
+organophosphate insecticide **fenitrothion (FNT)** and its two major
+metabolites -- **fenitrooxon (FNO)**, the proximate acetylcholinesterase (AChE)
+inhibitor, and **3-methyl-4-nitrophenol (MNP)** -- in rats and humans. The PBK
+models are the kinetic engine of a PBK-facilitated *quantitative in vitro to in
+vivo extrapolation* (QIVIVE): the maximum blood FNO concentration predicted by
+the PBK model is the dose metric that an in vitro blood AChE-inhibition
+concentration-response is converted against, by reverse dosimetry, to give an in
+vivo dose-dependent AChE-inhibition curve and a point of departure (POD).
+
+Two model files are packaged, one per species:
+
+* `Chen_2023_fenitrothion_rat_pbpk` -- rat (Sprague-Dawley, gender-mixed); oral
+  and intravenous routes.
+* `Chen_2023_fenitrothion_human_pbpk` -- human; oral route.
+
+```{r models}
+rat <- rxode2::rxode(readModelDb("Chen_2023_fenitrothion_rat_pbpk"))
+hum <- rxode2::rxode(readModelDb("Chen_2023_fenitrothion_human_pbpk"))
+```
+
+* Citation: `r rat$reference`
+* Article: <https://doi.org/10.1021/acs.est.3c07077> (PMCID: PMC10720383)
+
+The model was originally coded in Berkeley Madonna; the deposited rat and human
+model code in the Supporting Information is the authoritative implementation and
+was the direct source for the ODE structure and every fixed constant.
+
+# Population and biological context
+
+The models are deterministic whole-body PBK models, not population fits: there
+is no between-subject variability and no residual error. Each species is a
+single typical individual -- a 0.25 kg rat and a 70 kg human -- with reference
+physiological parameters (tissue-volume fractions, cardiac output
+`15 * BW^0.74` L/h, blood-flow fractions) from Brown (1997) and Gearhart (1990)
+(Table S1). Tissue:blood partition coefficients were predicted with the QIVIVE
+tool v2.0 (Punt 2021) from MolGpKa log P / pKa and divided by an assumed
+blood:plasma ratio of 0.55. CYP450 (FNT->FNO, FNT->MNP) and PON1 (FNO->MNP, liver
+and plasma) Michaelis-Menten parameters came from in vitro incubations with
+gender-mixed liver microsomes or plasma (Table S4), scaled with liver microsomal
+protein yields (35 mg/g liver rat, 32 mg/g liver human) and measured plasma
+protein concentrations (59 mg/mL rat, 66 mg/mL human). Absorption rate constants
+were set equal to those of diazinon (Zhao 2021); renal elimination is glomerular
+filtration (5.2 mL/min/kg rat, 1.8 mL/min/kg human; Walton 2004).
+
+The population metadata is available programmatically:
+
+```{r population}
+str(readModelDb("Chen_2023_fenitrothion_rat_pbpk")()$population)
+```
+
+# Model structure
+
+Each species model is a parent (FNT) model coupled to an FNO submodel and an MNP
+submodel. The parent model has a two-compartment gastrointestinal tract
+(stomach + intestine), liver, kidney, fat, rapidly-perfused tissue,
+slowly-perfused tissue, and blood; the rat model additionally has a needle
+compartment for the intravenous route. Each metabolite submodel repeats the
+liver / kidney / fat / rapidly-perfused / slowly-perfused / blood structure.
+Distribution is flow-limited with tissue:blood partition coefficients. Hepatic
+bioactivation of FNT to FNO and dealkylation of FNT to MNP, and PON1
+detoxification of FNO to MNP in liver and in blood, are saturable
+Michaelis-Menten processes driven by the **unbound** concentration. All three
+species are eliminated renally as glomerular filtration of the venous blood
+leaving the kidney.
+
+The ODE states are amounts in umol; the `met_*` and `urine_*` states are
+cumulative-amount integrators kept for the mass-balance check below. Blood
+concentration outputs `Cfnt` / `Cfno` / `Cmnp` are in umol/L (uM).
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry. The table collects the key values in one place; "code" is the deposited
+Berkeley Madonna model code in the Supporting Information.
+
+| Parameter | Rat | Human | Source |
+|-----------|-----|-------|--------|
+| Body weight (kg) | 0.25 | 70 | Table S1 / code `BW` |
+| Fraction absorbed `Fa` | 0.9 | 0.7 | code `Fa` (EFSA 2006 / JMPR 2000) |
+| `kaS`, `kaI`, `ksI` (1/h) | 0.1, 0.59, 0.48 | 0.32, 0.59, 0.48 | code (diazinon; Zhao 2021) |
+| Liver microsomal yield (mg/g) | 35 | 32 | code `MPL` (Medinsky 1994 / Barter 2007) |
+| Plasma protein (mg/mL) | 59 | 66 | code `MPB` (measured) |
+| Vmax FNT->FNO (nmol/min/mg) | 4.113 | 1.68 | Table S4 `VMax1c` |
+| Km FNT->FNO (uM) | 8.28 | 21.56 | Table S4 `Km1` |
+| Vmax FNT->MNP (nmol/min/mg) | 0.7612 | 0.1825 | Table S4 `VMax2c` |
+| Km FNT->MNP (uM) | 20.51 | 4.084 | Table S4 `Km2` |
+| Vmax FNO->MNP liver (nmol/min/mg) | 25.38 | 3.089 | Table S4 `VMax3c` |
+| Km FNO->MNP liver (uM) | 4528 | 12564 | Table S4 `Km3` |
+| Vmax FNO->MNP plasma (nmol/min/mg) | 19.26 | 2.142 | Table S4 `VMax4c` |
+| Km FNO->MNP plasma (uM) | 4075 | 5489 | Table S4 `Km4` |
+| GFR (mL/min/kg) | 5.2 | 1.8 | code `GFR` (Walton 2004) |
+| Fup FNO; liver-adjusted FNT, FNO | 0.158; 0.643, 0.670 | same | code (Punt 2021; Poulin & Haddad 2021) |
+| tissue:blood partition coefficients | Table S1 | Table S1 | code `P*` |
+
+**Units check (flow-limited PBK).** Each tissue ODE term
+`Q [L/h] * (cb [umol/L] - cv [umol/L])` has units umol/h = amount/time, matching
+`d/dt(amount)`. The saturable term `Vmax [umol/h] * cv_u / (Km [umol/L] + cv_u)`
+is also umol/h. Renal `GF [L/h] * cv_kidney [umol/L]` is umol/h. The Vmax
+scaling `VMaxc [nmol/min/mg] / 1000 * 60 * MP [mg/g or mg/mL] * 1000 * V`
+collapses to umol/h (the `/1000` nmol->umol and the `*1000` kg->g liver or
+L->mL blood cancel), kept verbatim from the code so the scaling is auditable.
+
+# Mass-balance validation
+
+A flow-limited PBK model must conserve mass. For the parent, the total
+administered (bioavailable) FNT must equal the sum of all FNT compartments plus
+the amount metabolised (to FNO and to MNP) plus the amount excreted, at every
+time. For MNP, the amount formed (from FNT directly and from FNO in liver and
+blood) must equal the amount in all MNP compartments plus MNP excreted.
+
+```{r massbalance}
+mw_fnt <- 277.23
+
+solve_oral <- function(mod, bw, dose_mgkg, tmax = 24) {
+  amt <- dose_mgkg * 1e-3 / mw_fnt * 1e6 * bw # mg/kg -> umol
+  ev <- rxode2::et(amt = amt, cmt = "stomach", time = 0)
+  ev <- rxode2::et(ev, seq(0, tmax, by = 0.1))
+  s <- rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
+  list(s = s, amt = amt)
+}
+
+r15 <- solve_oral(rat, 0.25, 15)
+s <- r15$s
+
+# FNT mass balance: bioavailable dose = sum of FNT states + metabolised + excreted.
+fnt_in <- r15$amt * 0.9 # Fa = 0.9
+fnt_total <- with(s, needle + stomach + intestine + liver_fnt + kidney_fnt +
+  fat_fnt + rapid_fnt + slow_fnt + blood_fnt + met_fno + met_mnp_fnt + urine_fnt)
+fnt_relerr <- max(abs(fnt_total - fnt_in)) / fnt_in
+
+# MNP mass balance: formed (from FNT + from FNO liver + FNO blood) = pool + excreted.
+mnp_formed <- with(s, met_mnp_fnt + met_mnp_fno_liver + met_mnp_fno_blood)
+mnp_pool <- with(s, liver_mnp + kidney_mnp + fat_mnp + rapid_mnp + slow_mnp +
+  blood_mnp + urine_mnp)
+mnp_abserr <- max(abs(mnp_formed - mnp_pool))
+
+cat(sprintf("FNT relative mass-balance error: %.2e\n", fnt_relerr))
+cat(sprintf("MNP absolute mass-balance error: %.2e umol\n", mnp_abserr))
+
+# Deterministic ODE conservation; LSODA at these tolerances holds mass to well
+# within 1e-6 (measured ~1e-15 relative / ~1e-13 umol here).
+stopifnot(fnt_relerr < 1e-6)
+stopifnot(mnp_abserr < 1e-6)
+```
+
+# Rat blood fenitrothion and metabolite disposition
+
+Figure 4a of Chen (2023) shows rat blood FNT after a single 15 mg/kg oral dose.
+The packaged model reproduces the predicted profile: a low, early peak followed
+by rapid decline, with FNT extensively converted to FNO (the model routes ~92%
+of the bioavailable FNT through bioactivation to FNO over 24 h).
+
+```{r rat-disposition}
+long <- s |>
+  select(time, Cfnt, Cfno, Cmnp) |>
+  pivot_longer(-time, names_to = "species", values_to = "conc") |>
+  mutate(species = recode(species,
+    Cfnt = "FNT (parent)", Cfno = "FNO (oxon)", Cmnp = "MNP"
+  ))
+
+ggplot(long, aes(time, conc, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Blood concentration (uM)", colour = NULL,
+    title = "Rat blood FNT / FNO / MNP after 15 mg/kg oral FNT",
+    caption = "Kinetic engine of Figure 4a of Chen 2023 (predicted blood FNT)."
+  )
+
+cat(sprintf("Rat 15 mg/kg oral: max blood FNT = %.3g uM at %.1f h\n",
+  max(s$Cfnt), s$time[which.max(s$Cfnt)]))
+cat(sprintf("                   max blood FNO = %.3g uM at %.1f h\n",
+  max(s$Cfno), s$time[which.max(s$Cfno)]))
+cat(sprintf("                   fraction FNT bioactivated to FNO by 24 h = %.2f\n",
+  tail(s$met_fno, 1) / fnt_in))
+
+# FNT is a low, short-lived parent relative to its oxon; its peak is well under
+# 1 uM at this dose (measured ~0.19 uM), and most of it is bioactivated.
+stopifnot(max(s$Cfnt) < 1)
+stopifnot(tail(s$met_fno, 1) / fnt_in > 0.8)
+```
+
+# Cumulative urinary MNP excretion
+
+Figures 4c, 4d (rat) and 5c (human) validate the model against reported
+cumulative urinary MNP excretion. MNP is the terminal metabolite and is cleared
+renally; cumulative urinary MNP is a sizeable fraction of the administered FNT.
+
+```{r urinary-mnp}
+r_iv_amt <- 0.94 * 1e-3 / mw_fnt * 1e6 * 0.25
+ev_iv <- rxode2::et(amt = r_iv_amt, cmt = "needle", time = 0)
+ev_iv <- rxode2::et(ev_iv, seq(0, 24, by = 0.1))
+s_iv <- rxode2::rxSolve(rat, ev_iv, atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
+
+# Rat 47 mg/kg oral (Fig 4c) and 0.94 mg/kg iv (Fig 4d), as fraction of dose.
+r47 <- solve_oral(rat, 0.25, 47)
+frac_oral <- tail(r47$s$urine_mnp, 1) / (r47$amt * 0.9)
+frac_iv <- tail(s_iv$urine_mnp, 1) / r_iv_amt
+
+cat(sprintf("Rat 47 mg/kg oral: 24 h urinary MNP = %.1f%% of absorbed FNT\n", 100 * frac_oral))
+cat(sprintf("Rat 0.94 mg/kg iv: 24 h urinary MNP = %.1f%% of iv FNT\n", 100 * frac_iv))
+
+# A substantial but incomplete fraction appears as urinary MNP within 24 h
+# (the rest is still in tissues / not yet converted). Both routes are bounded.
+stopifnot(frac_oral > 0.3, frac_oral < 1)
+stopifnot(frac_iv > 0.3, frac_iv < 1)
+```
+
+# Human blood fenitrothion
+
+Figures 5a, 5b show human blood FNT after single oral doses of 0.09 and 0.18
+mg/kg. The packaged human model reproduces the predicted low, early peaks.
+
+```{r human-fnt}
+h_doses <- c(0.042, 0.083, 0.09, 0.17, 0.18, 0.25, 0.33)
+h_tab <- lapply(h_doses, function(d) {
+  h <- solve_oral(hum, 70, d)
+  data.frame(
+    dose_mgkg = d,
+    maxCfnt = max(h$s$Cfnt),
+    maxCfno = max(h$s$Cfno),
+    urine_mnp_umol = tail(h$s$urine_mnp, 1)
+  )
+}) |> bind_rows()
+
+knitr::kable(h_tab, digits = 4,
+  caption = "Human predictions across the reported single-dose range.")
+
+# Human blood FNT is very low (sub-uM) at these environmentally relevant doses,
+# consistent with the paper's finding that FNT is a weak, short-lived parent.
+stopifnot(max(h_tab$maxCfnt) < 0.1)
+```
+
+# Maximum blood FNO is the QIVIVE dose metric
+
+FNO is a far more potent AChE inhibitor than FNT, so Chen (2023) used the
+**maximum blood FNO concentration** as the dose metric linking an FNT dose to
+AChE inhibition. Figure S2 reports that, at the same FNT dose, the predicted
+maximum blood FNO concentration is comparable between rats and humans -- despite
+the species' different metabolic efficiencies -- and that blood FNO exceeds blood
+FNT across the risk-relevant dose range.
+
+```{r max-fno}
+doses <- c(0.01, 0.1, 0.25, 1, 2.5, 5, 10, 25, 100)
+cmp <- lapply(doses, function(d) {
+  rr <- solve_oral(rat, 0.25, d)
+  hh <- solve_oral(hum, 70, d)
+  data.frame(
+    dose_mgkg = d,
+    rat_maxFNO = max(rr$s$Cfno), rat_maxFNT = max(rr$s$Cfnt),
+    hum_maxFNO = max(hh$s$Cfno), hum_maxFNT = max(hh$s$Cfnt)
+  )
+}) |> bind_rows()
+
+knitr::kable(cmp, digits = 4,
+  caption = "Max blood FNO and FNT (uM) vs FNT dose; replicates Figure S2.")
+
+ggplot(cmp, aes(dose_mgkg)) +
+  geom_line(aes(y = rat_maxFNO, colour = "rat"), linewidth = 0.8) +
+  geom_line(aes(y = hum_maxFNO, colour = "human"), linewidth = 0.8) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "FNT oral dose (mg/kg BW)", y = "Max blood FNO (uM)", colour = NULL,
+    title = "Max blood FNO vs FNT dose (Figure S2)")
+
+# Fig S2 claim: comparable max blood FNO between species at matched dose.
+fno_ratio <- cmp$rat_maxFNO / cmp$hum_maxFNO
+cat(sprintf("rat:human max-FNO ratio across doses: %.2f - %.2f\n",
+  min(fno_ratio), max(fno_ratio)))
+stopifnot(all(fno_ratio > 0.8 & fno_ratio < 1.25)) # comparable (within ~15%)
+
+# Blood FNO exceeds blood FNT in both species across the range -> FNT's own
+# contribution to AChE inhibition is negligible (paper's rationale for using FNO).
+stopifnot(all(cmp$rat_maxFNO > cmp$rat_maxFNT))
+stopifnot(all(cmp$hum_maxFNO > cmp$hum_maxFNT))
+```
+
+# AChE inhibition, QIVIVE and points of departure
+
+The AChE inhibition itself is **not** a dynamic state in the packaged PBK models
+-- it is applied externally. In the paper's QIVIVE, the in vitro
+FNO-concentration-dependent erythrocyte AChE inhibition measured in rat and
+human blood was mapped onto the PBK-predicted maximum blood FNO concentration
+(reverse dosimetry) to give an in vivo FNT-dose-dependent AChE-inhibition curve,
+from which a benchmark dose lower confidence limit (BMDL10) was derived by BMD
+modelling (PROAST). The key in vitro potencies and derived PODs reported by the
+paper are:
+
+* FNO IC50 for blood erythrocyte AChE: **0.95 uM (rat), 0.84 uM (human)**
+  (Figure 6). FNT is a weak inhibitor (IC50 ~ 500 uM rat, > 500 uM human).
+* Predicted BMDL10 (POD): **1.30 mg/kg BW (rat), 0.26 mg/kg BW (human)** (Table
+  1), bracketing the reported rat and human NOAELs (0.25-1.30 and 0.33-0.36
+  mg/kg BW). Humans are predicted ~5-fold more susceptible than rats.
+
+As an illustration of the dose-metric link, the FNT oral dose at which the
+predicted maximum blood FNO reaches the FNO IC50 (a nominal 50%-AChE-inhibition
+dose) can be read off the model:
+
+```{r ic50-dose}
+ic50 <- c(rat = 0.95, hum = 0.84) # uM, Figure 6
+# Over the risk-relevant range max blood FNO is near-linear in dose; interpolate.
+dose_at_ic50 <- function(mod, bw, ic50_uM) {
+  g <- sapply(c(1, 2, 3, 5), function(d) max(solve_oral(mod, bw, d)$s$Cfno))
+  approx(x = g, y = c(1, 2, 3, 5), xout = ic50_uM)$y
+}
+cat(sprintf("FNT dose giving max blood FNO = FNO IC50:  rat ~%.1f mg/kg, human ~%.1f mg/kg\n",
+  dose_at_ic50(rat, 0.25, ic50["rat"]), dose_at_ic50(hum, 70, ic50["hum"])))
+```
+
+These nominal 50%-inhibition doses (a few mg/kg) are well above the derived
+PODs, consistent with the paper's Figure 7 (AChE activity drops steeply over the
+2.5-25 mg/kg rat oral range) and with BMDL10 being a low-effect (10%) benchmark.
+The BMD modelling and the in vitro concentration-response curve are external to
+the packaged PBK models and are not re-derived here.
+
+# Assumptions and deviations
+
+- The models are deterministic whole-body PBK models. The paper reports no
+  between-subject variability and no residual error, so none is encoded.
+- The ODE structure and every fixed constant were taken from the deposited
+  Berkeley Madonna rat and human model code (Supporting Information), which the
+  maintainers treated as authoritative over the printed text where relevant.
+- The intravenous route in the rat model uses the deposited code's needle
+  compartment with a near-instantaneous transfer (`kn = 1e6` /h), equivalent to
+  an IV bolus into blood. The human model is oral-only, matching the deposited
+  human code (all human validation data are oral).
+- Oral bioavailability is applied as `f(stomach) = Fa` (0.9 rat, 0.7 human), so
+  only the absorbed fraction enters the system -- matching the deposited code's
+  `Init Ast1 = ODOSEumol * Fa`.
+- Tissue:blood partition coefficients, unbound fractions, and all in vitro
+  kinetic parameters are the paper's in-silico / in-vitro-derived values (Tables
+  S1, S4); none were tuned to the in vivo validation data.
+- AChE inhibition is not a model state. The FNO IC50 values and the BMDL10 PODs
+  quoted above are reported directly from the paper (Figure 6, Table 1); the
+  QIVIVE reverse dosimetry and BMD modelling that produced the PODs are external
+  to these kinetic models.
+- As of the literature check in December 2026, no correction or erratum to Chen
+  (2023) was found.

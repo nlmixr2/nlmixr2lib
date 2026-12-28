@@ -1,0 +1,32 @@
+names:
+- DIS_BACTEREMIA_COMP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's adjudicated final diagnosis is COMPLICATED bacteraemia
+  -- bloodstream infection with a deep-seated or metastatic focus, persistent bacteraemia,
+  or an infected implanted device -- 0 = otherwise. Severity-resolved member of the
+  `DIS_<infection>` set, used when a source paper's endpoint-adjudication committee
+  splits bacteraemia into complicated and uncomplicated strata and estimates a separate
+  covariate effect for each. Time-fixed per subject.
+reference_category: 0. In a paper that decomposes an adjudicated-diagnosis categorical
+  into indicators, the reference is the ALL-ZERO state across every member of the
+  set, which is usually "no adjudicated diagnosis on record" rather than a clinical
+  category -- document which per model.
+example_models: Xu_2017_daptomycin.R
+notes: 'Distinct from `DIS_BACTEREMIA`, which is the unresolved bacteraemia-vs-other-infection-type
+  indicator: use `DIS_BACTEREMIA` when the paper treats bacteraemia as one level of
+  an infection-TYPE covariate, and this pair when it additionally splits by severity
+  and estimates two coefficients. In a cohort where every bacteraemic subject falls
+  into exactly one of the two strata, `DIS_BACTEREMIA = DIS_BACTEREMIA_COMP + DIS_BACTEREMIA_UNCOMP`;
+  do not supply both the lumped and the split columns to one model. The complicated
+  / uncomplicated boundary is protocol-defined and must be recorded per model. Paired
+  with `DIS_BACTEREMIA_UNCOMP` and, in the founding source, with `DIS_IEAC_LEFT` /
+  `DIS_IEAC_RIGHT_COMP` / `DIS_IEAC_RIGHT_UNCOMP`. Names ratified by the maintainers''
+  ruling 2026-09-21 (PMC5306496, with the spellings the maintainers specified): the
+  endocarditis levels carry the `DIS_IEAC_` prefix after the paper''s adjudication-committee
+  label, and the severity qualifiers are `_COMP` / `_UNCOMP` rather than `_COMPLICATED`
+  / `_UNCOMPLICATED`.'
+gloss: canonical for complicated Staphylococcus aureus bacteraemia adjudicated-diagnosis
+  indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,37 @@
+names:
+- CONMED_KETAMINE
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject received ketamine (typically intramuscular, as a short-acting
+  dissociative anaesthetic for restraint or sampling) over the observation interval,
+  0 = no ketamine. The column exists because ketamine is a perpetrator on two fronts
+  at once: it is a CYP3A4/CYP2B6/CYP2C9 substrate and competitive inhibitor, and --
+  more important preclinically -- it slows gastrointestinal transit and alters regional
+  blood flow, so it can move absorption-phase parameters (transit rate, lag, Tmax)
+  as much as it moves clearance. In laboratory-animal PK this is a *procedural* covariate,
+  not a therapeutic co-medication: animals are anaesthetised to permit blood sampling,
+  so the indicator usually partitions studies or sites rather than individuals. Time-varying
+  where a study spans anaesthetised and unanaesthetised sampling occasions; time-fixed
+  (effectively a site / protocol indicator) where a whole study used one regime.'
+reference_category: 0 (no ketamine anaesthesia).
+source_aliases:
+- alias: Anesthesia
+  note: '`Anesthesia` -- the Reddy 2015 Tables 1 and 4 column heading, whose levels
+    are `Ketamine`, `None` and `Saffan`; the canonical binary is `1` for the `Ketamine`
+    level. A study using a different anaesthetic (`Saffan` in Reddy 2015 Study 4,
+    a pregnanedione preparation with a quite different effect on Tmax) must **not**
+    be folded into this column -- give it its own indicator or exclude it, as Reddy
+    2015 did.'
+  from: bullet
+example_models: Reddy_2015_oseltamivir_ferret.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = ketamine). Because
+  the anaesthetic is given to enable the sampling, the indicator is frequently confounded
+  with site, investigator, dosing vehicle and animal colony; the founding example
+  says so explicitly. Record that confounding in the per-model `notes` rather than
+  implying a causal ketamine effect. Distinct from [[ETSEVO]] (end-tidal sevoflurane
+  concentration, a graded inhalational-depth covariate) and from [[T_ANAESTHESIA]]
+  (time from anaesthesia induction to the modelled treatment); use those when the
+  source measures anaesthetic depth or timing instead of exposure to a named agent.
+gloss: canonical for concomitant ketamine anaesthesia indicator
+section: Concomitant / prior medication

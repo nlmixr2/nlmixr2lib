@@ -1,0 +1,22 @@
+names:
+- DIS_VON_WILLEBRAND_TYPE2
+type: binary
+scope: specific
+units: (binary)
+description: von Willebrand disease type 2 (any subtype 2A, 2B, 2M or 2N) indicator
+  (1 = type 2, 0 = type 1 or type 3)
+reference_category: 0 (VWD type 1 when DIS_VON_WILLEBRAND_TYPE3 is also 0)
+example_models: Bukkems_2021_vwfFviii_humateP.R
+notes: 'Multiplicative factors 0.39 on the VWF baseline and 0.44 on FVIII clearance
+  (Table 2 footnote: ''0.39^VWD type 2'', ''0.44^VWD type 2''). VWD type as diagnosed
+  by the local centre. The paper does not split the type 2 subtypes in the covariate
+  model; Table 1 lists 2A 32, 2B 9, 2M 11 and 2N 3 patients, all carried here as type
+  2. Mutually exclusive with DIS_VON_WILLEBRAND_TYPE3. Sibling of `DIS_VON_WILLEBRAND_TYPE3`,
+  on the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out
+  (`VON_WILLEBRAND`) rather than abbreviated to VWD. A paper that estimates subtype-specific
+  effects registers `DIS_VON_WILLEBRAND_TYPE2A`-style siblings rather than reusing
+  this column. Classification as diagnosed locally (ISTH classification of Sadler
+  2006). Distinct from `VWF` (a measured von Willebrand factor level) and from `TRT_PDFVIII_VWF`
+  (which product was given).'
+gloss: canonical for von Willebrand disease type 2 indicator
+section: Pregnancy / hormonal status

@@ -95,6 +95,8 @@ Qin_2025_ropeginterferon_jak2_week24 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("intercept")
+
   population <- list(
     species = "human",
     n_subjects = 74L,
