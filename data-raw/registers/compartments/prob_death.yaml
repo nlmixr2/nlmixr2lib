@@ -1,0 +1,21 @@
+names:
+- prob_death
+role: Marginal probability of having died by time `t` in a pharmacometric multistate
+  model, i.e. the occupancy probability of the absorbing death state. Monotone non-decreasing;
+  `1 - prob_death` is the overall-survival probability in the absence of dropout censoring.
+source_aliases:
+- alias: P_6
+  note: '`P_6` -- Liu 2023 Appendix S2 control stream ($ERROR block).'
+  from: header
+example_models:
+- Lin_2024_TB_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate_dose.R
+- Liu_2026_ipf_mortality_placebo_mbma.R
+- Krishnan_2021_docetaxel_multistate.R
+notes: 'A probability output in `[0, 1]`. Distinct from `sur` (survival from a single
+  cumulative hazard in a time-to-event sub-model): here death competes with, and is
+  reached through, the other states of the multistate model. Distinct from `prob_death_d14`,
+  the static landmark probability of death by a fixed day.'
+gloss: canonical death-state occupancy probability output of a multistate model
+section: Survival / dropout cumulative-hazard compartments

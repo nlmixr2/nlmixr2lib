@@ -1,0 +1,11 @@
+names:
+- irrad1
+role: First irradiated-cell pool; receives proliferating cells killed by the linear-quadratic
+  radiation hazard at each fraction and either dies or progresses to a final division.
+example_models:
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical first irradiated-cell pool
+section: Radiation tumor-growth-inhibition states

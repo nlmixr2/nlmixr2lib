@@ -1,0 +1,16 @@
+kind: pattern
+pattern:
+- lkpu_<tissue>
+- kpu_<tissue>
+- lkpuu_<tissue>
+- kpuu_<tissue>
+type: paper-named-param
+role: Unbound forms of the tissue-to-plasma partition coefficient. `kpu_<tissue>`
+  is total tissue concentration over unbound plasma concentration; `kpuu_<tissue>`
+  is unbound tissue concentration over unbound plasma concentration, 1 at passive
+  equilibrium. Unitless; `<tissue>` is spelled out in full. The log-transformed forms
+  take the `l` prefix.
+example_models: Wen_2026_salbutamol_pbpk.R
+notes: Distinct from the cluster-indexed `kpu<n>`, which several tissues share.
+gloss: canonical unbound tissue partition coefficients
+section: Bare structural PK parameters

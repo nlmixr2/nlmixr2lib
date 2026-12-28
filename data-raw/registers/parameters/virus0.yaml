@@ -1,0 +1,10 @@
+names:
+- virus0
+type: paper-named-param
+role: Initial free virus concentration or titre.
+example_models:
+- Gurski_2026_cabotegravir.R
+- Jeong_2026_sarscov2_antiviral_viral_qsp.R
+- Li_2014_oseltamivir_amantadine_noimmune_qsp.R
+gloss: canonical initial free virus concentration or titre
+section: Paper-named mechanistic parameters

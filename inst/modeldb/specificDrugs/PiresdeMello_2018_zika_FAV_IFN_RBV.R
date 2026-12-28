@@ -175,11 +175,11 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     label("klossvirus -- first-order loss rate constant for extracellular virus (1/h)")
     # Table 1 row 5: MST_Virus = 1/k_loss,virus = 14.3 h (RSE 10.4 percent) -> k_loss = 1/14.3 1/h.
 
-    log10U0       <- fixed(6.30)
+    log10_u0       <- fixed(6.30)
     label("log10 initial number of uninfected host cells (cells/mL)")
     # Table 1 row 6: Log_U = 6.30 (fixed); U(0) = 10^6.30 ~ 1.995e6 cells/mL.
 
-    log10I0       <- fixed(3.38)
+    log10_i0       <- fixed(3.38)
     label("log10 initial number of infected host cells (cells/mL)")
     # Table 1 row 7: Log_I = 3.38 (RSE 2.66 percent); I(0) = 10^3.38 ~ 2399 cells/mL.
 
@@ -285,8 +285,8 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     #    Intracellular virus chain (vi1..vi5) and extracellular virus
     #    (vextra) default to 0 (Materials and methods, Viral replication).
     # ================================================================
-    uninfected(0) <- 10^log10U0
-    infected(0)   <- 10^log10I0
+    uninfected(0) <- 10^log10_u0
+    infected(0)   <- 10^log10_i0
 
     # ================================================================
     # 3. Drug-effect terms.

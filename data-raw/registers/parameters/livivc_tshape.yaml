@@ -1,0 +1,19 @@
+names:
+- livivc_tshape
+type: log-transformed-pk
+role: Log of the time-shaping exponent `b3` of the Levy-type IVIVC time-scaling function
+  `tt = b1 + b2 * t^b3` (see `livivc_tscale`). `b3 > 1` makes the in vivo clock run
+  slowly early and fast late relative to the dissolution test. Unitless. The bare
+  counterpart inside `model` is `ivivc_tshape`.
+source_aliases:
+- alias: b3
+  note: '`b3`, `B3` -- Gomeni 2019 Eq. 3 / Eq. 10, Table S3 and NONMEM control stream
+    (''time-shaping factor'').'
+  from: bullet
+example_models:
+- Gomeni_2019_methylphenidate_ivivc.R
+- Kushwah_2021_rivaroxaban.R
+notes: Member of the `ivivc_` family ratified 2026-11-25; see `livivc_tscale`. Log-transformed
+  because the exponent is strictly positive in any physical time scaling.
+gloss: canonical log-transformed IVIVC time-shaping exponent
+section: Log-transformed structural PK parameters

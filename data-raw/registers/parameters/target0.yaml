@@ -1,0 +1,9 @@
+names:
+- target0
+type: paper-named-param
+role: Initial uninfected target-cell count.
+example_models:
+- Jeong_2026_sarscov2_antiviral_viral_qsp.R
+- Li_2014_oseltamivir_amantadine_noimmune_qsp.R
+gloss: canonical initial uninfected target-cell count
+section: Paper-named mechanistic parameters

@@ -1,0 +1,43 @@
+names:
+- gut_lumen
+role: 'Non-absorbed drug held in the intestinal lumen, as an **amount** rather than
+  a concentration. Drains by reabsorption at `kr` and, where the model resolves it,
+  by faecal transit out of the body at `kF`. Two input routes are registered, both
+  of which deposit drug that has already reached the systemic circulation back into
+  the lumen: (a) **biliary / hepatic output** (classical enterohepatic circulation),
+  and (b) **direct transporter-mediated exsorption from the central compartment across
+  the gut wall**, the mechanism established for the fluoroquinolones by charcoal-block
+  studies and invoked whenever the fraction of dose recovered in faeces is far larger
+  than the fraction recovered in bile. Distinct from `gallbladder`, which models a
+  storage organ with delayed, gated emptying producing a discrete secondary peak --
+  the gut lumen is a continuously-draining reservoir with no emptying delay. Also
+  distinct from `gut` / `a_gut`, which are the perfused gut *tissue* with their own
+  volume, blood flow, lymph flow, and partition coefficient.'
+source_aliases:
+- alias: GL
+  note: '`GL` / `A_GL` -- gut lumen state in `Ramachandran_2023_*_pbpk.R` (Appendix
+    S1 section 1).'
+  from: bullet
+example_models:
+- Ramachandran_2023_rifampicin_pbpk.R
+- Ramachandran_2023_ethambutol_pbpk.R
+- Ramachandran_2023_isoniazid_pbpk.R
+- Ramachandran_2023_pyrazinamide_pbpk.R
+- Bulitta_2019_pefloxacin.R
+- Fouad_2021_diacerein.R
+- Kushwah_2021_rivaroxaban.R
+notes: 'Which route fills the lumen does not change the state''s identity -- it is
+  the luminal drug amount either way -- so the exsorption-fed variant is **not** given
+  a separate canonical. Two properties do vary across members and belong in the per-model
+  `description` and `compartmentData` notes rather than in the name. First, the **return
+  destination**: the PBPK members reabsorb into the perfused `gut` tissue, whereas
+  a semi-mechanistic popPK model with no gut-tissue state reabsorbs directly into
+  `central`. Second, whether the lumen is an **elimination route or a distribution
+  site**: with a faecal arm it removes drug from the body, but when reabsorption is
+  complete (Bulitta 2019 estimated the reabsorbed fraction at >0.99 and then fixed
+  it to 1.0, consistent with pefloxacin''s complete bioavailability) the pool returns
+  everything it receives and contributes only to the apparent volume and the terminal
+  slope. A model of the second kind should say so explicitly, because a reader who
+  assumes the first kind will mis-read its mass balance.'
+gloss: canonical gut-luminal drug reservoir
+section: Paper-specific PD-endpoint output states

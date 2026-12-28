@@ -1,0 +1,29 @@
+names:
+- dpm_gamma
+- dpm_delta
+pattern:
+- dpm_alpha_<eyo>
+type: paper-named-param
+role: 'Parameters of a semiparametric disease-progression model written on a disease-stage
+  time axis (estimated years from symptom onset, EYO): `Y = dpm_gamma_i + f(t + dpm_delta_i)
+  + eps`, where `f()` interpolates linearly between knot values `dpm_alpha_<eyo>`.
+  `dpm_alpha_<eyo>` is the mean decline from the healthy state at integer EYO `<eyo>`,
+  written `m<k>` for negative, `0`, and `p<k>` for positive EYO (`dpm_alpha_m15`,
+  `dpm_alpha_0`, `dpm_alpha_p15`), in the endpoint''s units. `dpm_gamma` is the mean
+  healthy-state score (subject-level intercept) and `dpm_delta` the mean shift of
+  the disease-stage axis that absorbs uncertainty in the estimated age of onset (time
+  units). Both are typically `fixed(0)` and carry their subject-level variability
+  as additive etas `etadpm_gamma` and `etadpm_delta`, which pair one-to-one with them
+  so no `paper_specific_etas` entry is needed.'
+source_aliases:
+- alias: alpha_x
+  note: '`alpha_x` (`alpha_-15` ... `alpha_15`), `gamma_i`, `delta_i` -- Wang 2018
+    Section 2.4 Equation (1) and Table 1.'
+  from: bullet
+example_models: Wang_2018_alzheimer_progression.R
+notes: Ratified by the maintainers 2026-12-24. The `dpm_` prefix keeps the bare Greek
+  names clear of `lalpha` / `alpha` (distribution-phase rate constants) and of the
+  SReFT `gomp_alpha_<bm>` family, which is a parametric curve rather than a knot spline.
+  Knots are signed and not log-transformed.
+gloss: canonical piecewise-linear cognitive disease-progression model parameters
+section: Paper-named mechanistic parameters

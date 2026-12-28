@@ -1,0 +1,22 @@
+names:
+- dTT
+role: Diluted thrombin time coagulation-test PD output, in seconds. The patient plasma
+  is diluted in normal pooled plasma before a standard thrombin-time reagent is added
+  (the Hemoclot thrombin inhibitor assay), which linearises the response to direct
+  thrombin inhibitors over the therapeutic range; used to quantify dabigatran exposure.
+  Carried as an algebraic observable in direct-effect models.
+source_aliases:
+- alias: dTT
+  note: '`dTT` -- Fuhr 2020 ESM Equation 17 and Figure 6 axis label.'
+  from: bullet
+example_models: Fuhr_2020_dabigatran.R
+notes: '**Mixed case is deliberate**, for the same reason as `aPTT`: the published
+  spelling carries the lower-case `d` for *diluted*, and it is not a camelCase concatenation.
+  Do not normalise to `DTT` or `dtt`. Distinct from `TT` (undiluted thrombin time),
+  which saturates at much lower direct-thrombin-inhibitor concentrations and is fitted
+  with a separate combined linear plus Emax function in the founding model; the two
+  assays must not be pooled. Distinct from `ECT`, which is ecarin-activated rather
+  than thrombin-activated. A member of the `PT` / `INR` / `aPTT` / `ECT` / `ACT` /
+  `TT` clotting-time output family. Founding example: `Fuhr_2020_dabigatran.R`.'
+gloss: canonical diluted thrombin time
+section: Standard clinical PD-output biomarkers
