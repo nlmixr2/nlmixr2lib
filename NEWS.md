@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wen 2018 enrofloxacin ([doi:10.1038/s41598-018-28602-8](https://doi.org/10.1038/s41598-018-28602-8)) -- in vitro time-kill PD against seven bovine-respiratory-disease isolates of *Mannheimia haemolytica* and *Pasteurella multocida*.
+- Add Glauche 2018 imatinib and dasatinib BCR-ABL molecular response ([doi:10.1038/s41598-018-29923-4](https://doi.org/10.1038/s41598-018-29923-4)) -- treatment-naive adults with chronic-phase chronic myeloid leukemia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

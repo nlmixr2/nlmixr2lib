@@ -7420,6 +7420,8 @@ navbar:
         href: articles/Widmer_2006_imatinib.html
       - text: "Imatinib base (Widmer 2006)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib dasatinib (Glauche 2018)"
+        href: articles/Glauche_2018_imatinib_dasatinib.html
       - text: "Imatinib demographic (Widmer 2006)"
         href: articles/Widmer_2006_imatinib.html
       - text: "Imatinib orr gist (Widmer 2008)"
@@ -18653,6 +18655,7 @@ articles:
   - articles/Gisleskog_1999_dutasteride
   - articles/Glass_2022_icam1Nanoparticle
   - articles/Glatard_2025_octreotide
+  - articles/Glauche_2018_imatinib_dasatinib
   - articles/Glazar_2025_glioma_tgi
   - articles/Glerum_2018_gabapentin
   - articles/Goddard_1985_mitozolomide_mouse

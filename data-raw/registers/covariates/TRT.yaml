@@ -1,5 +1,4 @@
-names:
-- TRT
+names: TRT
 type: categorical
 scope: general
 units: (categorical)
@@ -32,11 +31,6 @@ source_aliases:
     per-subject treatment-arm integer indicator; all map directly to canonical `TRT`
     with no value transformation. Per-model integer coding is documented inline.'
   from: header
-- alias: TRT
-  note: '`TRT`, `ARM`, `TRTARM`, `STUDY_ARM` -- common column-name variants for the
-    per-subject treatment-arm integer indicator; all map directly to canonical `TRT`
-    with no value transformation. Per-model integer coding is documented inline.'
-  from: header
 example_models:
 - Novakovic_2017_cladribine.R
 - Struemper_2025_tumorsize_OS_nsclc.R
@@ -44,18 +38,19 @@ example_models:
 - Zou_2026_pembrolizumab_qol_mbma.R
 - Raaijmakers_2025_mavium_intracellular.R
 - Raaijmakers_2025_mavium_extracellular.R
+- Glauche_2018_imatinib_dasatinib.R
 notes: 'Several models now use the `TRT` canonical with different integer codings:
   Novakovic 2017 (3 levels, placebo reference), Struemper 2025 (12 levels, pembrolizumab
   reference), Stringer 2014 (4 levels, placebo reference), Zou 2026 (2 levels, pembrolizumab
-  reference, study-arm rather than per-subject) and the Raaijmakers 2025 hollow-fiber
-  pair (3 levels, growth-control reference, in-vitro arm indicator). The column header
-  is shared because both source NONMEM control streams use `TRT`; the integer-to-cohort
-  mapping is intentionally per-model. Scope upgraded from `specific` to `general`
-  on 2026-06-22 when Struemper 2025 added a second consuming model. Future models
-  adding new `TRT` codings extend the Example-models list rather than registering
-  a new canonical, so long as the column header is `TRT`; a model that uses a fundamentally
-  different semantics (e.g., a generic on-treatment 0/1 flag distinct from per-arm
-  cohort indexing) should register a new canonical name (e.g., `ON_TREATMENT`) rather
-  than reusing `TRT`.'
+  reference, study-arm rather than per-subject) the Raaijmakers 2025 hollow-fiber
+  pair (3 levels, growth-control reference, in-vitro arm indicator), and Glauche 2018
+  (2 levels, imatinib reference vs dasatinib). The column header is shared because
+  both source NONMEM control streams use `TRT`; the integer-to-cohort mapping is intentionally
+  per-model. Scope upgraded from `specific` to `general` on 2026-06-22 when Struemper
+  2025 added a second consuming model. Future models adding new `TRT` codings extend
+  the Example-models list rather than registering a new canonical, so long as the
+  column header is `TRT`; a model that uses a fundamentally different semantics (e.g.,
+  a generic on-treatment 0/1 flag distinct from per-arm cohort indexing) should register
+  a new canonical name (e.g., `ON_TREATMENT`) rather than reusing `TRT`.'
 gloss: canonical for treatment-cohort indicator
 section: Formulation / assay / study

@@ -1,0 +1,544 @@
+---
+title: "Imatinib and dasatinib BCR-ABL molecular response in CML (Glauche 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib and dasatinib BCR-ABL molecular response in CML (Glauche 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Glauche_2018_imatinib_dasatinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Glauche_2018_imatinib_dasatinib"))$description`
+* Article: [Sci Rep 2018;8:12330 (doi:10.1038/s41598-018-29923-4)](https://doi.org/10.1038/s41598-018-29923-4)
+* Open-access full text: [PMC6098052](https://pmc.ncbi.nlm.nih.gov/articles/PMC6098052/)
+
+# Population
+
+Glauche et al. (2018) analysed longitudinal peripheral-blood BCR-ABL/ABL
+transcript time courses from the multicenter, randomized phase III DASISION
+trial (CA180-056, NCT00481247; Cortes et al. 2016) comparing first-line
+daily oral imatinib (median 400 mg, range 125-741 mg) versus daily oral
+dasatinib (median 99 mg, range 21-139 mg) in treatment-naive chronic-phase
+chronic myeloid leukemia (CP-CML) patients with a minimum follow-up of
+5 years.
+
+Of 547 patients assessed for eligibility, 519 were randomized (260 imatinib,
+259 dasatinib; Figure 1). To ensure reliable estimation of both initial and
+long-term decline slopes, the authors applied a five-criterion "statistics
+filter": (1) at least 5 time points evaluated, (2) at least 2 BCR-ABL/ABL
+measurements within the first 4.5 months, (3) first measurement prior to or
+within 15 days of treatment start, (4) minimum follow-up of at least
+18 months, and (5) no measurement gap longer than 24 months. A total of
+383 patients passed this filter and entered the Monolix 2018R1 population
+NLME analysis: 190 in the imatinib arm (73% of allocated) and 193 in the
+dasatinib arm (75% of allocated). Centralized RQ-PCR measurements were
+normalized to the International Scale (IS, conversion factor 0.81) at
+baseline, every 3 months through month 24, and at least every 6 months
+thereafter. Baseline demographics (age, body weight, sex, race) are not
+tabulated in Glauche et al. (2018).
+
+The same information is available programmatically via the model's
+`population` metadata (`rxode2::rxode(readModelDb("Glauche_2018_imatinib_dasatinib"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/specificDrugs/Glauche_2018_imatinib_dasatinib.R`. The tables
+below collect every structural equation, parameter estimate, sensitivity
+check, and unit relation in one place.
+
+## Primary NLME model parameters and equations
+
+| Equation / parameter | Stored value | Paper value (SE / p-value) | Units | Source location |
+|---|---|---|---|---|
+| `log10_bcr_abl` equation | `log10(amp_fast * exp(-kfast * time) + amp_slow * exp(-kslow_i * time))` | `LRATIO(t) = log10[A * exp(-alpha * t) + B * exp(-beta * t)]` | `log10(% IS)` | Suppl. Methods p. i ("Statistical modeling"); Methods ("Statistical analysis") |
+| `lamp_fast` | `3.62` | `ln(A) = 3.62` (SE `0.044`); `A = 37.375` | `%` (back-transformed) | Suppl. Table S1; Main Table 1 |
+| `lkfast` | `-0.395` | `ln(alpha) imatinib = -0.395` (SE `0.050`); `alpha = 0.674` | `1/month` (back-transformed) | Suppl. Table S1; Main Table 1 |
+| `e_trt_kfast` | `0.55` | `ln(alpha) change dasatinib = 0.55` (SE `0.069`, `p < 0.0001`); `alpha = 1.168` | `unitless` (log-rate shift) | Suppl. Table S1; Main Table 1 |
+| `lamp_slow` | `-1.63` | `ln(B) = -1.63` (SE `0.103`); `B = 0.196` | `%` (back-transformed) | Suppl. Table S1; Main Table 1 |
+| `kslow` | `0.0392` | `beta imatinib = 0.0392` (SE `0.003`); `beta = 0.039` | `1/month` | Suppl. Table S1; Main Table 1 |
+| `e_trt_kslow` | `0.009` | `beta change dasatinib = 0.009` (SE `0.004`, `p = 0.0323`); `beta = 0.048` | `1/month` | Suppl. Table S1; Main Table 1 |
+| `etalkfast` (variance) | `0.330625` | `omega_ln(alpha) = 0.575` SD (SE `0.0292`) | `unitless` (log-scale variance) | Suppl. Table S1 (`0.575^2`) |
+| `etalamp_slow` (variance) | `3.5344` | `omega_ln(B) = 1.88` SD (SE `0.081`) | `unitless` (log-scale variance) | Suppl. Table S1 (`1.88^2`) |
+| `etakslow` (variance) | `0.00158404` | `omega_beta = 0.0398` SD (SE `0.002`) | `1/month^2` (variance) | Suppl. Table S1 (`0.0398^2`) |
+| `addSd` | `0.405` | `sigma = 0.405` (SE `0.004`) | `unitless` (`log10(% IS)` SD) | Suppl. Table S1 |
+
+## Sensitivity analyses reported in Supplementary Tables S2 and S3
+
+Because BCR-ABL/ABL ratios above 10% carry higher assay uncertainty when
+normalized to the ABL1 reference gene, Glauche et al. (2018) refit the
+identical NLME structure after down-weighting observations > 10% by half
+(Suppl. Table S2) or omitting them altogether (Suppl. Table S3). These
+robustness checks are not packaged as separate models; their parameter
+estimates are summarized here for reference.
+
+```{r sensitivity-table}
+sens_tbl <- tibble::tibble(
+  parameter = c(
+    "ln(A)",
+    "ln(alpha) imatinib",
+    "ln(alpha) change dasatinib",
+    "ln(B)",
+    "beta imatinib (1/month)",
+    "beta change dasatinib (1/month)",
+    "omega_ln(alpha) (SD)",
+    "omega_ln(B) (SD)",
+    "omega_beta (SD, 1/month)",
+    "residual SD sigma",
+    "AIC"
+  ),
+  primary_s1 = c(3.62, -0.395, 0.55, -1.63, 0.0392, 0.009, 0.575, 1.88, 0.0398, 0.405, 8358.07),
+  half_weight_s2 = c(3.45, -0.439, 0.55, -1.65, 0.0396, 0.0094, 0.583, 1.84, 0.0353, 0.396, 8372.7),
+  drop_gt10_s3 = c(2.17, -0.861, 0.583, -1.84, 0.0381, 0.0118, 0.636, 1.77, 0.0288, 0.394, 7146.77)
+)
+
+sens_tbl |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Primary fit (Suppl. Table S1)" = primary_s1,
+    "Values >10% half-weighted (Suppl. Table S2)" = half_weight_s2,
+    "Values >10% dropped (Suppl. Table S3)" = drop_gt10_s3
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Comparison of primary NLME fit (packaged model) against the two high-tumor-load sensitivity analyses in Glauche 2018 Supplementary Tables S2-S3."
+  )
+```
+
+## Dimensional analysis
+
+| Quantity / term | Expression | Component units | Resulting units |
+|---|---|---|---|
+| `amp_fast`, `amp_slow` | `exp(lamp_fast)`, `exp(lamp_slow + etalamp_slow)` | `%` IS | `%` IS |
+| `kfast * time` | `exp(lkfast + e_trt_kfast * TRT + etalkfast) * time` | `(1/month) * month` | `unitless` |
+| `kslow_i * time` | `(kslow + e_trt_kslow * TRT + etakslow) * time` | `(1/month) * month` | `unitless` |
+| `bcr_abl_pct` | `amp_fast * exp(-kfast * time) + amp_slow * exp(-kslow_i * time)` | `% * 1 + % * 1` | `%` IS |
+| `log10_bcr_abl` | `log10(bcr_abl_pct)` | `log10(% IS)` | `unitless` (`log10(% IS)`) |
+| `addSd` | additive residual SD on `log10_bcr_abl` | `log10(% IS)` | `unitless` (`log10(% IS)`) |
+
+# Virtual cohort
+
+Original patient-level observations from DASISION are not publicly
+available. To replicate the cohort structure of Glauche et al. (2018)
+Figure 3, we simulate 190 imatinib patients (`TRT = 0`) and 193 dasatinib
+patients (`TRT = 1`), matching the exact arm sizes of the N = 383
+statistics-filter NLME cohort (each arm is under the 200-subject-per-arm
+cap). Because `TRT` is the only covariate in the model and is time-fixed,
+no additional demographic covariates are required.
+
+```{r cohort}
+set.seed(20180817)
+
+make_cohort <- function(n, trt_val, arm_label, times, id_offset = 0L) {
+  tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = times
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      TRT = as.integer(trt_val),
+      treatment = arm_label
+    )
+}
+
+obs_times <- seq(0, 62, by = 2)
+
+events_pop <- dplyr::bind_rows(
+  make_cohort(190L, 0L, "Imatinib", obs_times, id_offset = 0L),
+  make_cohort(193L, 1L, "Dasatinib", obs_times, id_offset = 190L)
+)
+stopifnot(!anyDuplicated(events_pop[, c("id", "time", "evid")]))
+
+typ_times <- seq(0, 62, by = 0.5)
+events_typ <- dplyr::bind_rows(
+  make_cohort(1L, 0L, "Imatinib", typ_times, id_offset = 0L),
+  make_cohort(1L, 1L, "Dasatinib", typ_times, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(events_typ[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We load the packaged model and run both a deterministic typical-value
+simulation (zeroing all random effects and residual error) and a stochastic
+population simulation (drawing individual random effects and residual
+observations for all 383 virtual patients).
+
+```{r simulate}
+mod <- readModelDb("Glauche_2018_imatinib_dasatinib")
+ui <- rxode2::rxode(mod)
+
+# Deterministic typical-value trajectory (matches fixed-effect curves in Fig. 3B)
+sim_typ <- rxode2::rxSolve(
+  ui |> rxode2::zeroRe(),
+  events = events_typ,
+  keep = c("TRT", "treatment")
+) |>
+  as.data.frame()
+
+# Stochastic population simulation with IIV and residual error
+sim_pop <- rxode2::rxSolve(
+  ui,
+  events = events_pop,
+  keep = c("TRT", "treatment")
+) |>
+  as.data.frame()
+
+# Verify finite outputs across the full 62-month horizon
+stopifnot(
+  all(is.finite(sim_typ$log10_bcr_abl)),
+  all(is.finite(sim_pop$log10_bcr_abl)),
+  all(is.finite(sim_pop$sim))
+)
+```
+
+# Validation against published results
+
+Because this is a longitudinal molecular-response PD model with no explicit
+pharmacokinetic dosing layer, non-compartmental analysis (PKNCA) is not
+applicable. Validation instead verifies: (1) exact agreement between the
+`rxode2` simulation and the closed-form bi-exponential equation,
+(2) back-transformed fixed effects against Main Table 1, (3) landmark
+molecular-response milestones (MR3, MR4) against Figure 3B, and
+(4) stochastic cohort behaviour across both arms.
+
+## Closed-form identity and Table 1 verification
+
+```{r verify-table1}
+# 1. Exact closed-form algebraic check on the typical-value solve
+closed_form <- with(sim_typ, {
+  A <- exp(3.62)
+  alpha <- exp(-0.395 + 0.55 * TRT)
+  B <- exp(-1.63)
+  beta <- 0.0392 + 0.009 * TRT
+  log10(A * exp(-alpha * time) + B * exp(-beta * time))
+})
+max_cf_err <- max(abs(sim_typ$log10_bcr_abl - closed_form))
+stopifnot(max_cf_err < 1e-10)
+
+# 2. Compare model back-transformed typical values against Main Table 1
+t1_cmp <- tibble::tibble(
+  parameter = c(
+    "A (% IS)",
+    "alpha, imatinib (1/month)",
+    "alpha, dasatinib (1/month)",
+    "B (% IS)",
+    "beta, imatinib (1/month)",
+    "beta, dasatinib (1/month)"
+  ),
+  published_table1 = c(37.375, 0.674, 1.168, 0.196, 0.039, 0.048),
+  model_from_s1 = c(
+    exp(3.62),
+    exp(-0.395),
+    exp(-0.395 + 0.55),
+    exp(-1.63),
+    0.0392,
+    0.0392 + 0.009
+  )
+) |>
+  dplyr::mutate(
+    rel_diff_pct = 100 * (model_from_s1 - published_table1) / published_table1
+  )
+
+# All values match Table 1 within 1% (max difference is 0.51% on beta imatinib,
+# where Table 1 rounds 0.0392 to 3 decimal places as 0.039; alpha, B, and beta
+# all agree identically when rounded to Table 1's 3 decimal places)
+stopifnot(max(abs(t1_cmp$rel_diff_pct)) < 1.0)
+stopifnot(all(round(t1_cmp$model_from_s1[-1], 3) == t1_cmp$published_table1[-1]))
+
+t1_cmp |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Published (Main Table 1)" = published_table1,
+    "Model value (from Suppl. Table S1)" = model_from_s1,
+    "Relative difference (%)" = rel_diff_pct
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Back-transformed fixed-effect estimates from the packaged model (Suppl. Table S1) compared against Main Table 1 of Glauche 2018."
+  )
+```
+
+## Molecular-response milestones and cohort-level checks
+
+```{r verify-milestones}
+# Typical-value time to MR3 (BCR-ABL/ABL = 0.1% IS, i.e. log10_bcr_abl = -1)
+# and 60-month predicted response
+t_mr3 <- function(trt) {
+  stats::uniroot(
+    function(t) {
+      log10(
+        exp(3.62) * exp(-exp(-0.395 + 0.55 * trt) * t) +
+          exp(-1.63) * exp(-(0.0392 + 0.009 * trt) * t)
+      ) - (-1)
+    },
+    interval = c(0, 60)
+  )$root
+}
+
+milestones <- tibble::tibble(
+  treatment = c("Imatinib", "Dasatinib"),
+  t_mr3_months = c(t_mr3(0), t_mr3(1)),
+  log10_m6 = c(
+    sim_typ$log10_bcr_abl[sim_typ$treatment == "Imatinib" & sim_typ$time == 6],
+    sim_typ$log10_bcr_abl[sim_typ$treatment == "Dasatinib" & sim_typ$time == 6]
+  ),
+  log10_m60 = c(
+    sim_typ$log10_bcr_abl[sim_typ$treatment == "Imatinib" & sim_typ$time == 60],
+    sim_typ$log10_bcr_abl[sim_typ$treatment == "Dasatinib" & sim_typ$time == 60]
+  )
+) |>
+  dplyr::mutate(
+    mr_m60 = 2 - log10_m60,
+    bcr_abl_m60_pct = 10^log10_m60
+  )
+
+# Deterministic milestone assertions: dasatinib reaches MR3 faster and achieves
+# a deeper response at 6 and 60 months (matching Fig. 3B)
+stopifnot(
+  milestones$t_mr3_months[milestones$treatment == "Dasatinib"] <
+    milestones$t_mr3_months[milestones$treatment == "Imatinib"],
+  milestones$log10_m6[milestones$treatment == "Dasatinib"] <
+    milestones$log10_m6[milestones$treatment == "Imatinib"] - 0.5,
+  milestones$log10_m60[milestones$treatment == "Dasatinib"] <
+    milestones$log10_m60[milestones$treatment == "Imatinib"] - 0.15
+)
+
+milestones |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Typical time to MR3 (months)" = t_mr3_months,
+    "Typical log10(% IS) at 6 months" = log10_m6,
+    "Typical log10(% IS) at 60 months" = log10_m60,
+    "Typical MR level at 60 months" = mr_m60,
+    "Typical BCR-ABL/ABL at 60 months (% IS)" = bcr_abl_m60_pct
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Deterministic fixed-effect molecular-response milestones for imatinib and dasatinib."
+  )
+
+# Thread-count-robust stochastic cohort assertions (n = 190 imatinib, n = 193 dasatinib):
+# 1. At month 6, the dasatinib arm mean is clearly lower than imatinib (population
+#    difference ~0.65 log10 units, ~10+ standard errors on n = 190/193).
+m6_means <- sim_pop |>
+  dplyr::filter(time == 6) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(mean_y = mean(log10_bcr_abl), .groups = "drop")
+diff_m6 <- m6_means$mean_y[m6_means$treatment == "Imatinib"] -
+  m6_means$mean_y[m6_means$treatment == "Dasatinib"]
+# Population true difference at month 6 is ~0.65 log10 units; bound > 0.25 has
+# >5 SE headroom across thread counts while still catching sign/arm swaps.
+stopifnot(diff_m6 > 0.25)
+
+# 2. Because beta is untransformed with SD = 0.0398, a clinically realistic
+#    fraction of subjects exhibit negative long-term slope (relapse / rebound):
+#    theoretical P(beta < 0) = 16.2% (imatinib) and 11.3% (dasatinib).
+relapse_frac <- sim_pop |>
+  dplyr::filter(time == 0) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(frac_neg_beta = mean(kslow_i < 0), .groups = "drop")
+# Wide binomial bounds (> 0.02 and < 0.35; > 4 SE from 0.113 / 0.162 on n >= 190)
+stopifnot(all(relapse_frac$frac_neg_beta > 0.02 & relapse_frac$frac_neg_beta < 0.35))
+```
+
+# Replicate published figures
+
+In Glauche et al. (2018), vertical axes are displayed on the molecular
+remission (`MR`) scale, where `MR0` corresponds to 100% IS (`log10 = 2`),
+`MR3` (major molecular response, MMR) to 0.1% IS (`log10 = -1`), `MR4` to
+0.01% IS (`log10 = -2`), and `MR5` to 0.001% IS (`log10 = -3`).
+
+## Figure 2A: Bi-exponential decomposition
+
+```{r figure-2a}
+# Replicates Figure 2A of Glauche 2018: bi-exponential curve with fast-phase
+# and slow-phase log-linear asymptotes for both treatment arms.
+asymp_df <- tidyr::crossing(
+  treatment = c("Imatinib", "Dasatinib"),
+  time = seq(0, 48, by = 0.5)
+) |>
+  dplyr::mutate(
+    TRT = ifelse(treatment == "Dasatinib", 1L, 0L),
+    fast_line = log10(exp(3.62)) - exp(-0.395 + 0.55 * TRT) * time / log(10),
+    slow_line = log10(exp(-1.63)) - (0.0392 + 0.009 * TRT) * time / log(10),
+    curve = log10(
+      exp(3.62) * exp(-exp(-0.395 + 0.55 * TRT) * time) +
+        exp(-1.63) * exp(-(0.0392 + 0.009 * TRT) * time)
+    )
+  )
+
+ggplot(asymp_df, aes(x = time)) +
+  geom_line(
+    aes(y = ifelse(fast_line >= -3.5, fast_line, NA_real_)),
+    colour = "grey55",
+    linetype = "dashed",
+    na.rm = TRUE
+  ) +
+  geom_line(aes(y = slow_line), colour = "grey55", linetype = "dotted") +
+  geom_line(aes(y = curve, colour = treatment), linewidth = 1) +
+  facet_wrap(~treatment) +
+  scale_colour_manual(values = c(Imatinib = "#377EB8", Dasatinib = "#E41A1C")) +
+  scale_y_continuous(
+    breaks = c(2, 1, 0, -1, -2, -3),
+    labels = c("MR0 (100%)", "MR1 (10%)", "MR2 (1%)", "MR3 (0.1%)", "MR4 (0.01%)", "MR5 (0.001%)")
+  ) +
+  coord_cartesian(ylim = c(-3.5, 2.2)) +
+  labs(
+    x = "Time (months)",
+    y = "Remission level (BCR-ABL/ABL % IS)",
+    colour = "Treatment arm",
+    title = "Figure 2A -- Bi-exponential model and linear asymptotes",
+    caption = "Replicates Figure 2A of Glauche 2018 (dashed: fast phase log10(A) - alpha*t/ln(10); dotted: slow phase log10(B) - beta*t/ln(10))."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 3B: Population mean trajectories (imatinib vs. dasatinib)
+
+```{r figure-3b}
+# Replicates Figure 3B of Glauche 2018: fixed-effect predictions overlaid with
+# simulated cohort mean +/- SD at 2-month intervals.
+pop_summary <- sim_pop |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_sim = mean(sim),
+    sd_sim = stats::sd(sim),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_hline(yintercept = -1, linetype = "dashed", colour = "grey65") +
+  geom_pointrange(
+    data = pop_summary,
+    aes(
+      x = time,
+      y = mean_sim,
+      ymin = mean_sim - sd_sim,
+      ymax = mean_sim + sd_sim,
+      colour = treatment
+    ),
+    alpha = 0.35,
+    size = 0.25,
+    position = position_dodge(width = 0.6)
+  ) +
+  geom_line(
+    data = sim_typ,
+    aes(x = time, y = log10_bcr_abl, colour = treatment),
+    linewidth = 1.1
+  ) +
+  scale_colour_manual(values = c(Imatinib = "#377EB8", Dasatinib = "#E41A1C")) +
+  scale_y_continuous(
+    breaks = c(2, 1, 0, -1, -2, -3),
+    labels = c("MR0", "MR1", "MR2", "MR3", "MR4", "MR5")
+  ) +
+  coord_cartesian(xlim = c(0, 62), ylim = c(-3.5, 2.2)) +
+  labs(
+    x = "Time (months)",
+    y = "Remission level (log10 BCR-ABL/ABL % IS)",
+    colour = "Treatment",
+    title = "Figure 3B -- Mean BCR-ABL/ABL dynamics: imatinib vs. dasatinib",
+    caption = "Replicates Figure 3B of Glauche 2018. Solid curves: fixed-effect predictions; points +/- bars: simulated cohort mean +/- SD (n = 190 imatinib, n = 193 dasatinib)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3A: Individual simulated patient trajectories
+
+```{r figure-3a}
+# Replicates Figure 3A of Glauche 2018: random subset of 8 simulated patients
+# per treatment arm illustrating inter-individual heterogeneity.
+sample_ids <- c(seq_len(8L), 190L + seq_len(8L))
+sim_sub <- sim_pop |>
+  dplyr::filter(id %in% sample_ids, time %in% seq(0, 60, by = 6))
+
+ggplot(sim_sub, aes(x = time, y = sim, group = id, colour = treatment)) +
+  geom_hline(yintercept = -1, linetype = "dashed", colour = "grey65") +
+  geom_line(alpha = 0.7) +
+  geom_point(size = 1.4, alpha = 0.85) +
+  facet_wrap(~treatment) +
+  scale_colour_manual(values = c(Imatinib = "#377EB8", Dasatinib = "#E41A1C")) +
+  scale_y_continuous(
+    breaks = c(2, 1, 0, -1, -2, -3),
+    labels = c("MR0", "MR1", "MR2", "MR3", "MR4", "MR5")
+  ) +
+  coord_cartesian(ylim = c(-3.8, 2.3)) +
+  labs(
+    x = "Time (months)",
+    y = "Remission level (log10 BCR-ABL/ABL % IS)",
+    title = "Figure 3A -- Individual simulated BCR-ABL/ABL trajectories (8 patients/arm)",
+    caption = "Replicates Figure 3A of Glauche 2018 (simulated uncensored observations including IIV and residual error)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Assumptions and deviations
+
+- **Companion single-cell stochastic agent-based model (ABM) not encoded:**
+  Alongside the population NLME bi-exponential model, Glauche et al. (2018)
+  apply an established mechanistic single-cell stochastic agent-based model
+  of normal versus leukemic stem-cell clonal competition (Roeder et al. 2006,
+  *Nat Med* 12:1181-1184; Horn et al. 2008, *Cells Tissues Organs*
+  188:236-247). That model updates individual stem-cell objects at discrete
+  1-hour steps with stochastic state transitions and was evaluated on a
+  precomputed 270,400-point 5-parameter lookup grid (Supplementary Table S4)
+  rather than fitted as an ODE/NLME model; its baseline stem-cell constants
+  are not tabulated in Glauche et al. (2018). Because a discrete-time
+  single-cell stochastic ABM cannot be represented in `rxode2`/`nlmixr2`,
+  only the Monolix 2018R1 population NLME bi-exponential model is packaged
+  here.
+- **Sensitivity analyses (Supplementary Tables S2-S3):** The authors refit
+  the NLME model after down-weighting or dropping BCR-ABL/ABL ratios above
+  10% as robustness checks; per standard library practice, only the primary
+  final model (Supplementary Table S1, AIC = 8358.07) is packaged, while the
+  sensitivity estimates are tabulated above.
+- **Typesetting omission in main-text Methods equation:** The main text
+  Methods ("Statistical analysis") prints `LRATIO(t) = log10(A^-alpha*t +
+  B^-beta*t)` with `exp` dropped during typesetting. Supplementary Methods
+  p. i ("Statistical modeling") prints the exact equation
+  `LRATIO(t) = log10[A * exp(-alpha * t) + B * exp(-beta * t)]`, which is
+  implemented in the model file and verified against Table 1 and Figure 3B.
+- **Suppl. Table S1 versus Main Table 1 rounding:** Supplementary Table S1
+  reports the Monolix estimation-scale parameters to 3 significant figures
+  (`ln(A) = 3.62`, giving `exp(3.62) = 37.338%`), whereas Main Table 1
+  prints the back-transformed value `A = 37.375%` (a 0.10% rounding
+  difference), and rounds `beta` from `0.0392` and `0.0482` to 3 decimal
+  places (`0.039` and `0.048`, 0.51% and 0.42% rounding differences). All
+  five rate and secondary-intercept entries agree identically with Main
+  Table 1 when rounded to 3 decimal places. The packaged `ini()`
+  stores the Supplementary Table S1 estimation-scale values verbatim so the
+  reported standard errors match the parameter scale.
+- **Left-censored observations (BLQ):** In the original Monolix fit,
+  RT-PCR values below each sample's quantification limit (`QL = 3/ABL * 100`,
+  Cross et al. 2015) were handled via left-censored maximum likelihood. The
+  packaged `rxode2` model simulates the uncensored continuous
+  `log10_bcr_abl` trajectory; users wishing to reproduce censoring can apply
+  a sample-specific lower limit post hoc.
+- **Canonical naming:** The maintainers ratified `log10_bcr_abl` in
+  `inst/references/compartment-names.md` (following the `log10_viral_load` /
+  `log10_peak_alt` transform-prefix PD-output family) and reused the
+  registered general-scope `TRT` covariate (`0 = imatinib`, `1 = dasatinib`)
+  in `inst/references/covariate-columns.md`.
+- **Errata check:** No erratum or corrigendum is linked in the PMC6098052
+  XML record as of 2026-12-26 (live publisher web search was unavailable in
+  the offline build environment).
