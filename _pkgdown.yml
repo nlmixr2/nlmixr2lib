@@ -7482,6 +7482,8 @@ navbar:
         href: articles/Noh_2018_indobufen.html
       - text: "IndocyanineGreen pbpk (Koller 2021)"
         href: articles/Koller_2021_indocyanineGreen_pbpk.html
+      - text: "Indomethacin (Krzyzanski 2023)"
+        href: articles/Krzyzanski_2023_indomethacin.html
       - text: "Indomethacin (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Indomethacin cmh (Yeung 2025)"
@@ -19268,6 +19270,7 @@ articles:
   - articles/Krzyzanski_2021_corticosteroids_biomarkers
   - articles/Krzyzanski_2023_corticosteroids_mpbpk
   - articles/Krzyzanski_2023_creatinine
+  - articles/Krzyzanski_2023_indomethacin
   - articles/Krzyzanski_2026_dexamethasone
   - articles/Ku_2018_diazepam
   - articles/Kuan_2021_metformin

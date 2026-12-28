@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Krzyzanski 2023 indomethacin ([doi:10.1002/psp4.12881](https://doi.org/10.1002/psp4.12881)) -- preterm neonates (<34 weeks gestational age).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
