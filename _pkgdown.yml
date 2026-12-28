@@ -14518,6 +14518,10 @@ navbar:
         href: articles/Krause_2017_selexipag.html
       - text: "Selexipag adult (Axelsen 2024)"
         href: articles/Axelsen_2024_selexipag.html
+      - text: "Selexipag alone (Axelsen 2021)"
+        href: articles/Axelsen_2021_selexipag.html
+      - text: "Selexipag clopidogrel (Axelsen 2021)"
+        href: articles/Axelsen_2021_selexipag.html
       - text: "Selexipag pediatric (Axelsen 2024)"
         href: articles/Axelsen_2024_selexipag.html
       - text: "Selpercatinib (FDA 2022)"
@@ -18167,6 +18171,7 @@ articles:
   - articles/Avedissian_2019_cefepime_rat
   - articles/Avedissian_2024_nirmatrelvir_rat
   - articles/AvilaPoncedeLeon_2026_sarscov2_antivirals
+  - articles/Axelsen_2021_selexipag
   - articles/Axelsen_2024_selexipag
   - articles/AyounAlsoud_2023_rifampicin
   - articles/Ayyar_2022_il17a_target_engagement

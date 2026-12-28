@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Soenen 2022 secukinumab steady-state trough time-course PK and PASI <= 2 / PASI90 / composite exposure-response models ([doi:10.1111/ced.15157](https://doi.org/10.1111/ced.15157)) -- Belgian adults with moderate to severe chronic plaque psoriasis (documents the `prob_pasi_le2` and `prob_pasi_le2_or_pasi90` outputs).
+- Add Axelsen 2021 selexipag active metabolite ACT-333679 alone and with clopidogrel ([doi:10.1111/bcp.14365](https://doi.org/10.1111/bcp.14365)) -- healthy male subjects.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
