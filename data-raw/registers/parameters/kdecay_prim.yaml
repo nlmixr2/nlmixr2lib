@@ -1,0 +1,29 @@
+names:
+- kdecay_prim
+- kdecay_sub
+type: paper-named-param
+role: 'First-order waning rate constants (1 / time) of an immunological biomarker
+  after an immunity-conferring event: the post-peak decay of the exponential immunodynamic
+  model (`dA/dt = -kdecay * A` after `phi_m + tpeak_rise`) and the competing loss
+  term of the inactivation model (`dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay
+  * A`). `kdecay_prim` applies after the primary vaccination series and `kdecay_sub`
+  after every later event, which the source fit constrains to share one value. Log-transformed
+  primaries `lkdecay_prim` / `lkdecay_sub`; etas `etalkdecay_prim` / `etalkdecay_sub`.'
+source_aliases:
+- alias: k1b
+  note: '`k1b` / `beta1` (`kdecay_prim`), `k2b = k3b = k4b` / `beta2 = beta3 = beta4`
+    (`kdecay_sub`) -- Liao 2026 Eqs. 1-2 and Supplementary Tables S2-S3.'
+  from: bullet
+example_models:
+- Liao_2026_tozinameran_igg.R
+- Liao_2026_tozinameran_nab.R
+- Liao_2026_tozinameran_mbc.R
+- Liao_2026_tozinameran_ifng.R
+- Liao_2026_tozinameran_il2.R
+notes: The event-specific members of `kdecay`. Deliberately not `lalpha` / `lbeta`,
+  which are the macro-exponential disposition constants of a PK model. `_prim` / `_sub`
+  name the event, not a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers
+  with the Liao 2026 extraction (PMC13196138).
+gloss: canonical first-order decay rates of an immune-response biomarker after the
+  primary and after later immunity-conferring events
+section: Paper-named mechanistic parameters

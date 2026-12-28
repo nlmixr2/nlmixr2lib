@@ -1,0 +1,345 @@
+---
+title: "Tocilizumab subcutaneous (Ohta 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tocilizumab subcutaneous (Ohta 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Ohta_2014_tocilizumab"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Ohta_2014_tocilizumab"))$description`
+* Article: [J Clin Pharmacol. 2014;54(1):109-119](https://doi.org/10.1002/jcph.185)
+  (open access, PMC3908364)
+
+The MATSURI study chose the subcutaneous (SC) tocilizumab dose for Japanese
+patients with rheumatoid arthritis (RA). Its PK model is a two-compartment
+model with first-order SC absorption and parallel linear and Michaelis-Menten
+elimination from the central compartment. Only the absorption rate constant
+`ka` and the absolute bioavailability `F` (with their between-subject
+variability) were estimated from MATSURI; every disposition parameter, the
+disposition IIV block and the residual error were fixed at the intravenous
+population PK values of Frey 2010 (Ohta 2014 Methods, "Sampling Strategy With
+PK and PD Endpoints"; supplementary Table S1, footnote a). The intravenous
+parent model is available as `Frey_2010_tocilizumab`.
+
+# Population
+
+32 Japanese adults with active RA (1987 ACR criteria, disease duration of at
+least 6 months) and an inadequate response to synthetic DMARDs were enrolled
+into three sequential cohorts: SC tocilizumab 81 mg every 2 weeks (q2w,
+n = 8), 162 mg q2w (n = 12) and 162 mg weekly (qw, n = 12), for 24 weeks of
+treatment (Ohta 2014 Methods and Table 1). Arm mean ages were 55, 59 and 52
+years and mean body weights 53.5, 55.5 and 58.9 kg; 22 of 32 patients were
+female (8/8, 8/12 and 6/12). Mean baseline CRP was 3.0-3.4 mg/dL. In period
+III, 7 of the 8 patients on 81 mg q2w moved to weekly dosing for inadequate
+response.
+
+The same information is available programmatically via
+`readModelDb("Ohta_2014_tocilizumab")$population`.
+
+# Source trace
+
+All values come from Ohta 2014 supplementary Table S1 ("Pharmacokinetic
+parameters derived from the simulation"). Rows marked "a" in Table S1 ("Estimate
+was referenced previously") are the Frey 2010 values and are fixed in the model
+file.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (ka) | `log(0.156)` 1/day | Table S1 "Ka, /day" (estimated) |
+| `lfdepot` (F) | `log(0.745)` | Table S1 "F" (estimated) |
+| `lcl` (CL) | `fixed(log(0.3))` L/day | Table S1 "CL, L/day" (a) |
+| `lvc` (Vc) | `fixed(log(3.5))` L | Table S1 "Vc, L" (a) |
+| `lq` (Q) | `fixed(log(0.2))` L/day | Table S1 "Q, L" (a; see Errata) |
+| `lvp` (Vp) | `fixed(log(2.9))` L | Table S1 "Vp, L" (a) |
+| `lvmax` (Vmax) | `fixed(log(7.5))` mg/day | Table S1 "VM, mg/day" (a) |
+| `lkm` (Km) | `fixed(log(2.7))` ug/mL | Table S1 "KM, ug/mL" (a) |
+| `var(etalka)` | `log(1 + 0.38^2)` | Table S1 "VAR(eta Ka), CV%" = 38 |
+| `var(etalfdepot)` | `log(1 + 0.26^2)` | Table S1 "VAR(eta F), CV%" = 26 |
+| `var(etalcl)`, `var(etalvc)`, `var(etalvp)`, `var(etalvmax)` | `log(1 + CV^2)` with CV 39, 37, 66, 54% | Table S1 VAR rows (a) |
+| Six correlations among `etalcl`, `etalvc`, `etalvp`, `etalvmax` | 0.6, -0.1, -0.5, 0.5, 0.2, 0.2 | Table S1 COV rows, r (a) |
+| `propSd` | `fixed(0.22)` | Table S1 "Proportional", 22% (a; see Errata) |
+| `addSd` | `fixed(2.4)` ug/mL | Table S1 "Additive", 2.4 ug/mL (a; see Errata) |
+| Structure: 2-compartment, first-order absorption, linear + Michaelis-Menten elimination | n/a | Methods, "Sampling Strategy With PK and PD Endpoints" |
+
+# Assumptions and deviations
+
+- **No covariates.** Table S1 lists no covariate effects and the Methods say
+  only that the disposition parameters were "fixed ... as previously defined".
+  The model therefore applies the Frey 2010 typical values (whose reference
+  subject is a man with BSA 1.8 m^2) to every subject, as tabulated. The
+  replication of Figure 2 below (typical-value peaks and troughs within 21%
+  of the published median, and about 84% of simulated subjects above 1 ug/mL
+  at the week-20 trough against the paper's 81%) is consistent with that
+  reading.
+  Users who want the Frey 2010 covariate effects should use
+  `Frey_2010_tocilizumab` for the disposition.
+- **IIV scale.** Table S1 gives IIV as CV%. As in `Frey_2010_tocilizumab`, the
+  variances are `log(1 + CV^2)` for exponential (log-normal) random effects.
+  The paper does not say how the IIV on `F` enters; an exponential form is
+  used, so a small fraction of simulated subjects have `F` above 1 (with
+  `F = 0.745` and 26% CV, about 13% of subjects).
+- **Dosing.** The simulations below dose into `depot`. Period I of the q2w
+  cohorts (a single dose followed by 3 weeks of observation, Figure S1) is
+  simulated separately for the single-dose NCA comparison; the multiple-dose
+  simulations use the nominal regimens from day 0.
+
+# Errata
+
+- Table S1 gives the unit of `Q` as "L"; an inter-compartmental clearance is
+  in L/day, which is the unit Frey 2010 reports for the same value (0.2). The
+  model uses L/day.
+- Table S1 labels the residual-error rows "Additive (sigma prop), ug/mL" and
+  "Proportional (sigma add), %", with the subscripts swapped (the same slip
+  as in Frey 2010 Table II). The row names and units are unambiguous; the
+  model uses additive 2.4 ug/mL and proportional 22%.
+- The main text cites Frey 2010 as reference 27, while the Table S1 footnote
+  points to "reference 25" (a numbering slip in the supplement). The fixed
+  values in Table S1 match Frey 2010 Table II exactly.
+
+# Typical-value replication of Figure 2
+
+Figure 2 of Ohta 2014 shows the median and 5th-95th percentile band of the
+simulated serum tocilizumab concentration for 162 mg q2w over 20 weeks. The
+median peaks and troughs below were digitised by the maintainers from
+Figure 2.
+
+```{r fig2-typical}
+mod <- readModelDb("Ohta_2014_tocilizumab")
+mod_tv <- rxode2::zeroRe(mod)
+
+ev_q2w <- rxode2::et(amt = 162, cmt = "depot", ii = 14, addl = 9) |>
+  rxode2::et(sort(c(seq(0, 140, by = 0.05), 14 - 1e-4)))
+tv <- as.data.frame(rxode2::rxSolve(mod_tv, ev_q2w, returnType = "data.frame"))
+
+peak_in <- function(d, from, to) max(d$Cc[d$time >= from & d$time < to])
+# Pre-dose value: the sample nearest t - 1e-4 (the day-14 trough coincides
+# with dose 2, so the grid carries an extra sample at 14 - 1e-4).
+at_time <- function(d, t) d$Cc[which.min(abs(d$time - (t - 1e-4)))]
+
+fig2 <- data.frame(
+  quantity = c("First peak", "Trough before dose 2 (day 14)",
+               "Peak after dose 10 (week 18-20)", "Trough at week 20 (day 140)"),
+  published_median = c(7.6, 2.8, 13.0, 5.1),
+  typical_value = c(peak_in(tv, 0, 14), at_time(tv, 14),
+                    peak_in(tv, 126, 140), at_time(tv, 140))
+) |>
+  mutate(pct_diff = 100 * (typical_value - published_median) / published_median)
+
+fig2 |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Figure 2 median (ug/mL)" = published_median,
+    "Typical value (ug/mL)" = typical_value,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Deterministic typical-value solve against the digitised Figure 2 median:
+# a mis-transcribed ka, F, Vmax or Km moves these by far more than 25%.
+stopifnot(all(abs(fig2$pct_diff) < 25))
+```
+
+```{r fig2-vpc}
+rxode2::rxSetSeed(20141)
+ev_vpc <- rxode2::et(amt = 162, cmt = "depot", ii = 14, addl = 9) |>
+  rxode2::et(seq(0, 140, by = 0.5)) |>
+  rxode2::et(id = 1:200)
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame"))
+
+vpc <- sim_vpc |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time / 7)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0.1), ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  geom_line(data = tv, aes(time / 7, Cc), linetype = "dashed", colour = "darkred") +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  scale_y_log10(limits = c(0.1, 60)) +
+  labs(
+    x = "Week", y = "Serum tocilizumab (ug/mL)",
+    caption = paste(
+      "Replicates Figure 2 of Ohta 2014: 162 mg SC q2w, median (solid) and",
+      "5th-95th percentiles including residual error (band), 200 subjects;",
+      "dashed line = typical value."
+    )
+  )
+```
+
+```{r fig2-trough}
+trough_wk20 <- sim_vpc |>
+  filter(time == 140) |>
+  summarise(frac_above_1 = mean(ipredSim > 1))
+trough_wk20
+# Ohta 2014 Results: 81% of simulated patients kept a trough above 1 ug/mL.
+# A cohort fraction: assert only a broad envelope.
+stopifnot(trough_wk20$frac_above_1 > 0.6, trough_wk20$frac_above_1 < 0.97)
+```
+
+# Single-dose NCA (period I)
+
+Period I of the 81 mg and 162 mg q2w cohorts gave a single SC dose followed by
+3 weeks of sampling. Ohta 2014 Results report the noncompartmental mean (SD)
+Cmax and AUC for each dose, and the elimination half-life after 162 mg.
+
+```{r sd-sim}
+rxode2::rxSetSeed(20142)
+obs_times <- c(0, 4, 8, 12, 24, 36, 48, 56, 168, 216, 336, 384, 504) / 24
+
+make_sd <- function(dose, id_offset) {
+  rxode2::et(amt = dose, cmt = "depot") |>
+    rxode2::et(obs_times) |>
+    rxode2::et(id = id_offset + 1:200) |>
+    as.data.frame() |>
+    mutate(treatment = paste(dose, "mg"))
+}
+ev_sd <- bind_rows(make_sd(81, 0), make_sd(162, 200))
+sim_sd <- as.data.frame(rxode2::rxSolve(mod, ev_sd, keep = "treatment",
+                                        returnType = "data.frame"))
+
+conc_sd <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_sd <- ev_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCAconc(conc_sd, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_sd, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 21,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_sd <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_summary <- as.data.frame(nca_sd$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+reference <- data.frame(
+  treatment = c("81 mg", "162 mg"),
+  cmax = c(3.4, 10.9),
+  auclast = c(21.4, 96.7),
+  half.life = c(NA, 1.6)
+)
+
+tbl <- ncaComparisonTable(
+  sim_summary, reference,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*day/mL", half.life = "day")
+)
+knitr::kable(tbl)
+```
+
+The simulated values are cohort means of 200 subjects per dose, against the
+observed means of 8 (81 mg) and 12 (162 mg) patients. The paper does not say
+over which interval its AUC was computed; the simulated AUC runs to the last
+period-I sample at day 21. The observed 81 mg values are dominated by one
+patient with an unusually high exposure (Figure 3A; SD larger than the mean),
+so the 81 mg comparison is weak; in addition most 81 mg samples fell below
+the 0.1 ug/mL LLOQ from day 7 to 10 (Ohta 2014 Results), which truncates the
+observed AUC while the simulated AUC keeps the low-concentration tail. The
+simulated 162 mg mean Cmax is about 27% below the observed mean, within the
+observed SD (5.6 ug/mL). The half-life of a Michaelis-Menten drug depends on
+the window it is fitted over: the observed 1.6 days comes from the steep,
+Vmax-dominated decline seen above the LLOQ, while PKNCA fits the simulated
+profile's slower distribution-limited tail out to day 21, giving a longer
+value. The half-life row is therefore not a like-for-like comparison.
+
+```{r sd-check}
+cmp_162 <- sim_summary |> filter(treatment == "162 mg")
+cmax_162 <- cmp_162$PPORRES[cmp_162$PPTESTCD == "cmax"]
+auc_162 <- cmp_162$PPORRES[cmp_162$PPTESTCD == "auclast"]
+# Cohort means against a 12-patient observed mean (SD about 50%): a broad
+# structural check only.
+stopifnot(
+  abs(cmax_162 / 10.9 - 1) < 0.4,
+  abs(auc_162 / 96.7 - 1) < 0.4
+)
+```
+
+# Multiple-dose troughs (Figure 3B)
+
+Figure 3B shows the mean observed trough concentrations by regimen. At steady
+state (from week 15) the mean troughs were 6-9 ug/mL with 162 mg q2w and
+25-30 ug/mL with 162 mg qw (Ohta 2014 Results).
+
+```{r md-sim}
+rxode2::rxSetSeed(20143)
+make_md <- function(dose, ii, label, id_offset) {
+  n_dose <- 168 / ii
+  rxode2::et(amt = dose, cmt = "depot", ii = ii, addl = n_dose - 1) |>
+    rxode2::et(c(0, seq(7, 168, by = 7) - 1e-4)) |>
+    rxode2::et(id = id_offset + 1:200) |>
+    as.data.frame() |>
+    mutate(treatment = label)
+}
+ev_md <- bind_rows(
+  make_md(81, 14, "81 mg q2w", 0),
+  make_md(162, 14, "162 mg q2w", 200),
+  make_md(162, 7, "162 mg qw", 400)
+)
+sim_md <- as.data.frame(rxode2::rxSolve(mod, ev_md, keep = "treatment",
+                                        returnType = "data.frame"))
+
+# Troughs are the samples taken just before the dose times.
+troughs <- sim_md |>
+  mutate(time = round(time, 2)) |>
+  filter(
+    (treatment == "162 mg qw") |
+      (treatment != "162 mg qw" & (time %% 14) == 0)
+  ) |>
+  group_by(treatment, time) |>
+  summarise(mean_trough = mean(Cc), median_trough = median(Cc), .groups = "drop")
+
+ggplot(troughs, aes(time / 7, mean_trough, shape = treatment, linetype = treatment)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Week", y = "Mean trough tocilizumab (ug/mL)",
+    caption = "Replicates Figure 3B of Ohta 2014 (simulated means, 200 subjects per regimen)."
+  )
+
+ss <- troughs |>
+  filter(time >= 105) |>
+  group_by(treatment) |>
+  summarise(mean_trough = mean(mean_trough), median_trough = mean(median_trough))
+knitr::kable(ss, digits = 1)
+```
+
+The simulated steady-state mean trough is about 6 ug/mL with 162 mg q2w (at
+the lower edge of the observed 6-9 ug/mL band) and about 30 ug/mL with
+162 mg qw (inside the observed 25-30 ug/mL band). The weekly arm was dosed
+down to q2w at least once in 4 of its 12 patients, and 7 of the 8 patients on
+81 mg q2w moved to weekly dosing in period III, so the observed means are not
+clean single-regimen values; the simulated 81 mg q2w arm is shown for
+completeness only.
+
+```{r md-check}
+ss_q2w <- ss$median_trough[ss$treatment == "162 mg q2w"]
+ss_qw <- ss$median_trough[ss$treatment == "162 mg qw"]
+# Centre of the cohort: q2w steady-state trough near the observed band, and
+# the weekly regimen several-fold higher (saturating Michaelis-Menten loss).
+stopifnot(
+  ss_q2w > 3, ss_q2w < 12,
+  ss_qw / ss_q2w > 2.5
+)
+```

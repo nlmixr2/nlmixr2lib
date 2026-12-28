@@ -158,8 +158,8 @@ Desai_2024_crisprCas9_mouse <- function() {
     kin_endo <- fixed(0.14); label("Rate of endocytosis for LNP, sgRNA and mRNA; taken from the NHP estimate and scaled with an allometric exponent of -0.25 (1/h)")  # Table 2, mice footnote a
     kdeg_dr <- fixed(2.04); label("Rate of degradation of the LNP-LDL receptor complex; assumed the same as in NHP (1/h)")  # Table 2, mice footnote b
     ldltot <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
-    kdis <- fixed(0.47); label("Rate of dissociation from opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
-    kass <- fixed(1550.34); label("Rate of association to opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
+    k_deopsonization <- fixed(0.47); label("Rate of dissociation from opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
+    k_opsonization <- fixed(1550.34); label("Rate of association to opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
     krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP; literature value from Miyazawa 2024 (1/h)")  # Table 2, mice
     kdeg_lnp <- fixed(1.6486); label("Rate of degradation of unbound LNP; literature value from Miyazawa 2024 (1/h)")          # Table 2, mice
     lkel <- fixed(log(0.231)); label("Rate of elimination of the LDL receptor; calculated from the LDL-receptor half-life reported by Harwood 1997 (1/h)")  # Table 2, mice footnote d
@@ -316,15 +316,15 @@ Desai_2024_crisprCas9_mouse <- function() {
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
       kint * vlivervas * c_lnp_livervas -
-      kass * vlivervas * c_lnp_livervas +
-      kdis * lnp_opsonin +
+      k_opsonization * vlivervas * c_lnp_livervas +
+      k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
       kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
-      kass * vlivervas * c_lnp_livervas - kdis * lnp_opsonin
+      k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin
 
     d/dt(lnp_liverendo) <-
       clin_livervas * c_lnp_livervas -

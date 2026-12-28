@@ -1,0 +1,28 @@
+names:
+- ROUTE_IT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record administered by the intratumoral (IT) route; 0 = intravenous
+  (IV) administration (and, by extension, any non-IT route whose dose does not enter
+  the tumor directly). Per-dose-record covariate flagging direct intratumoral injection
+  when a preclinical PK/PD model pools IV, SC and IT routes and the IT arm carries
+  a retained-in-tumor fraction that reaches the tumor compartment directly, with the
+  escaped remainder immediately entering plasma.
+reference_category: 0 (IV; the non-IT comparator with full systemic bioavailability
+  into the central compartment). SC doses are also coded 0 because they enter through
+  the absorption depot rather than the central or tumor compartments, so the IT-vs-central
+  contrast does not apply to them.
+example_models: Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R
+notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
+  dosing-event `cmt` column that names the target compartment (an IT dose record is
+  split across the tumor free pools and the central compartment; the indicator selects
+  which bioavailability each placement receives). When simulating IT doses, set `ROUTE_IT
+  = 1` on the dose record(s) placed in both the tumor free pools and the central compartment;
+  set `ROUTE_IT = 0` for IV and SC dose records. Scope: specific because the IT-vs-IV
+  contrast and the parameter it modifies (the tumor-retention bioavailability `FIT`)
+  are paper-specific. Complementary to `ROUTE_IV` (IV-vs-SC) and `ROUTE_IP` (IP-vs-non-IP)
+  parenteral-route indicators -- `ROUTE_IT` is the local-tumor-delivery indicator
+  within parenteral administration.'
+gloss: canonical for intratumoral-vs-IV administration route indicator
+section: Formulation / assay / study

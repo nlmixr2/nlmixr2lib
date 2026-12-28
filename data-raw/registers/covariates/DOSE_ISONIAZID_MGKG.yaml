@@ -1,0 +1,27 @@
+names:
+- DOSE_ISONIAZID_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Administered oral isoniazid dose level, in mg/kg of body weight, carried
+  as a covariate because the mouse blood clearance of isoniazid falls with the dose
+  LEVEL rather than with the administered amount. Constant within a dosing regimen;
+  a study that changes the dose level between occasions must carry it as a per-record
+  (time-varying) column.
+source_aliases:
+- alias: dose
+  note: '`dose` -- the symbol in Chen C et al., Eur J Pharm Sci 2016;93:319-333, Results
+    3.2, where the dose-dependent clearance was estimated.'
+  from: bullet
+example_models: Karakitsios_2024_isoniazid_mouse_pbpk.R
+notes: 'Reference: enters as the saturable decrease `CL = TVCL * (1 - CLMAX * (DOSE_ISONIAZID_MGKG
+  - 0.2) / (CL50 + (DOSE_ISONIAZID_MGKG - 0.2)))` with `TVCL = 855 mL/h/kg`, `CLMAX
+  = 0.752` and `CL50 = 17.5 mg/kg` in the founding example, so the reference dose
+  level is 0.2 mg/kg. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings:
+  `DOSE_APRAMYCIN_MGKG`, `DOSE_TECOVIRIMAT_MGKG`, `DOSE_OBILTOXAXIMAB_MGKG`). Distinct
+  from the rxode2/nlmixr2 event column `amt`, which carries the administered amount
+  in mg (= dose level x body weight). The dose dependency is specific to the mouse
+  model; the human isoniazid extrapolation `Karakitsios_2024_isoniazid_human_fromMouse_pbpk.R`
+  uses the Strydom 2019 human plasma model and does not carry this column.'
+gloss: canonical for administered isoniazid dose level in mg/kg
+section: Drug exposure metrics

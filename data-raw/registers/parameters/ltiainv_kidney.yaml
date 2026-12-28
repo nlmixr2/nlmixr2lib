@@ -1,0 +1,31 @@
+names:
+- ltiainv_kidney
+- tiainv_kidney
+type: log-transformed-pk
+role: Inverse of the time-integrated activity (TIA, the area under the time-activity
+  curve) of a radiopharmaceutical in a `kidney` compartment (1 / time when the activity
+  is normalized; 1 / (activity * time) otherwise). It is the scale parameter of a
+  Bateman time-activity curve `A(t) = kel * ka / (tiainv_kidney * (ka - kel)) * (exp(-kel
+  * t) - exp(-ka * t))`, whose integral over 0..Inf is `1 / tiainv_kidney`. Encoded
+  as a unit impulse into `depot` with `f(depot) <- kel / tiainv_kidney`, observing
+  the `kidney` state. The bare form `tiainv_kidney` is used inside `model()`.
+source_aliases:
+- alias: c
+  note: '`c` -- Devasia 2021 Eq. 3 (`TIA_i = 1 / c_i`) and Supplemental Table 2 (`c_fixed`,
+    `sigma_c`).'
+  from: header
+- alias: c_fixed
+  note: '`c` -- Devasia 2021 Eq. 3 (`TIA_i = 1 / c_i`) and Supplemental Table 2 (`c_fixed`,
+    `sigma_c`).'
+  from: header
+- alias: sigma_c
+  note: '`c` -- Devasia 2021 Eq. 3 (`TIA_i = 1 / c_i`) and Supplemental Table 2 (`c_fixed`,
+    `sigma_c`).'
+  from: header
+example_models: Devasia_2021_lu177dotatate.R
+notes: Ratified by the maintainers 2026-12-10. Kept in the paper's parameterization
+  rather than reparameterized to the TIA itself, so the printed estimate and its random-effect
+  SD map one-to-one onto `ini()`. For another organ or tumour, swap the compartment
+  suffix (`ltiainv_<cmt>`).
+gloss: canonical log-transformed inverse of the kidney time-integrated activity
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- DOSE_VEBICORVIR_MG
+type: categorical
+scope: specific
+units: mg
+description: The vebicorvir (ABI-H0731) once-daily oral dose of a treatment arm during
+  the on-treatment period, in mg.
+reference_category: 100 (the lowest fitted dose). Only 0, 100, 200 and 300 are meaningful;
+  the column selects the typical drug effectiveness during treatment (100 mg -> 0.907,
+  200 mg -> 0.970, 300 mg -> 0.984) and 0 switches the drug effect off.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- the Iyaniwura 2025 dose cohort (100, 200 or 300 mg), a categorical
+    covariate on the logit-normal drug effectiveness.'
+  from: bullet
+example_models: Iyaniwura_2025_vebicorvir.R
+notes: Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_LENALIDOMIDE_MG`).
+  Used as a discrete selector rather than a continuous regressor because the source
+  fitted an independent effectiveness per dose cohort (three estimated values, not
+  a dose-response slope); a dose not in {100, 200, 300} yields a typical logit effectiveness
+  of 0 and must not be simulated. Constant within a subject over the 28-day treatment
+  window.
+gloss: canonical for once-daily vebicorvir dose of a treatment arm
+section: Inflammation markers

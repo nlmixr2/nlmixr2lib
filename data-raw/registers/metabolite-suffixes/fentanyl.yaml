@@ -1,0 +1,39 @@
+names:
+- fentanyl
+role: 'Fentanyl as a co-administered, non-parent drug in a multi-drug model: its plasma
+  and peripheral states (`central_fentanyl`, `peripheral1_fentanyl`), its effect compartment
+  (`effect_fentanyl`), its concentration (`Cc_fentanyl`) and its parameters (`lcl_fentanyl`,
+  `lvc_fentanyl`, `lke0_fentanyl`, `lec50_fentanyl`). Standalone fentanyl models keep
+  the bare canonical names.'
+source_aliases:
+- alias: FENT
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+- alias: FENT_C
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+- alias: FENT_P
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+- alias: EFFECT_FENT
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+- alias: CL_FENT
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+- alias: CE_FENT
+  note: '`FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`,
+    `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).'
+  from: header
+example_models:
+- Colin_2025_remimazolam_umss.R
+- Goulooze_2021_iatrogenicWithdrawal.R
+notes: Full INN, following the `midazolam` / `lidocaine` precedent, because no short
+  form was registered and `fent` is not an established abbreviation.
+gloss: canonical fentanyl sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

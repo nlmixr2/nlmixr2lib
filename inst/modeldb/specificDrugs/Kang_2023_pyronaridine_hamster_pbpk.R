@@ -94,13 +94,13 @@ Kang_2023_pyronaridine_hamster_pbpk <- function() {
     lcl <- log(0.21)
     label("Apparent total clearance CL/F from blood (L/h)")                     # Kang 2023 Table 2, pyronaridine (CL/F = 0.21 L/h)
 
-    lkp_lung <- log(26.06)
+    lpc_lung <- log(26.06)
     label("Lung-to-blood partition coefficient Klung (unitless)")               # Kang 2023 Table 2, pyronaridine (Klung = 26.06)
 
-    lkp_trachea <- log(8.67)
+    lpc_trachea <- log(8.67)
     label("Trachea-to-blood partition coefficient Ktrachea (unitless)")         # Kang 2023 Table 2, pyronaridine (Ktrachea = 8.67)
 
-    lkp_other <- log(5.25e-7)
+    lpc_other <- log(5.25e-7)
     label("Rest-of-body-to-blood partition coefficient Krest (unitless)")       # Kang 2023 Table 2, pyronaridine (Krest = 5.25e-7)
 
     lk_trachea_lung <- log(1.01)
@@ -138,9 +138,9 @@ Kang_2023_pyronaridine_hamster_pbpk <- function() {
     # ===== Individual (typical) biochemical parameters =====
     ka <- exp(lka)
     cl <- exp(lcl)
-    kp_lung <- exp(lkp_lung)
-    kp_trachea <- exp(lkp_trachea)
-    kp_other <- exp(lkp_other)
+    pc_lung <- exp(lpc_lung)
+    pc_trachea <- exp(lpc_trachea)
+    pc_other <- exp(lpc_other)
     ktl <- exp(lk_trachea_lung)
     klt <- exp(lk_lung_trachea)
 
@@ -171,21 +171,21 @@ Kang_2023_pyronaridine_hamster_pbpk <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(blood) <-
       ka * depot +
-      c_lung * q_co / kp_lung +
-      c_trachea * q_trachea / kp_trachea +
-      c_other * q_other / kp_other -
+      c_lung * q_co / pc_lung +
+      c_trachea * q_trachea / pc_trachea +
+      c_other * q_other / pc_other -
       c_blood * q_co -
       c_blood * q_trachea -
       c_blood * q_other -
       c_blood * cl
     d/dt(lung) <-
       c_blood * q_co -
-      c_lung * q_co / kp_lung +
+      c_lung * q_co / pc_lung +
       trachea * ktl -
       lung * klt
     d/dt(trachea) <-
       c_blood * q_trachea -
-      c_trachea * q_trachea / kp_trachea +
+      c_trachea * q_trachea / pc_trachea +
       lung * klt -
       trachea * ktl
     # The paper does not print the definition Crest = Arest / Vrest, but
@@ -194,7 +194,7 @@ Kang_2023_pyronaridine_hamster_pbpk <- function() {
     # with the rest of the equation set. See the vignette Errata.
     d/dt(other) <-
       c_blood * q_other -
-      c_other * q_other / kp_other
+      c_other * q_other / pc_other
 
     # ===== Observations =====
     # Cc is the whole-blood concentration (the paper's sampling matrix
