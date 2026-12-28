@@ -1,0 +1,18 @@
+names:
+- LAST_PRIOR_CORTICOSTEROID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's last prior anticancer regimen before the study treatment
+  included a systemic corticosteroid; 0 = it did not. Time-fixed per subject.
+reference_category: '0.'
+example_models:
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+notes: 'Distinct from `PRICORT` (ANY prior corticosteroid use) and from `CONMED_STEROID`
+  (concomitant corticosteroid during the study): this flag describes only the most
+  recent regimen before the study treatment. In multiple myeloma nearly every regimen
+  carries dexamethasone (93.6% in Wu 2025), so estimates are made from very unbalanced
+  groups. Member of the `LAST_PRIOR_<class>` pattern with `LAST_PRIOR_ANTICD38`.'
+gloss: canonical for a corticosteroid in the last prior regimen indicator
+section: Concomitant / prior medication

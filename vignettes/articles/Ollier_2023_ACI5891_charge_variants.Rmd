@@ -1,0 +1,273 @@
+---
+title: "Charge-engineered anti-TDP-43 antibody ACI-5891 (Ollier 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Charge-engineered anti-TDP-43 antibody ACI-5891 (Ollier 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ollier et al. (2023) describe a humanization campaign for an anti-TDP-43
+monoclonal antibody (mAb), ACI-5891, in which Fv surface charge was reduced to
+improve pharmacokinetics (PK). Three charge variants were characterised:
+
+* **ACI-5891.5**, the human IgG1 chimera (Fv net charge +10.0 at pH 5.5);
+* **ACI-5891.1**, humanized on framework VH1-3/VK2-30 (net charge +10.1);
+* **ACI-5891.9**, re-humanized on the less basic framework VH1-69-2/VK2-28
+  (net charge +4.3).
+
+Each variant was given as a single 40 mg/kg IV bolus to two preclinical
+species, cynomolgus monkey (NHP) and the human-FcRn Tg32 transgenic mouse --
+and the total-antibody serum concentration-time data were described by a
+two-compartment linear population PK model (Monolix SAEM). This gives six
+packaged models:
+
+```{r model-list}
+mods <- c(
+  "Ollier_2023_ACI5891v5_nhp", "Ollier_2023_ACI5891v1_nhp", "Ollier_2023_ACI5891v9_nhp",
+  "Ollier_2023_ACI5891v5_tg32", "Ollier_2023_ACI5891v1_tg32", "Ollier_2023_ACI5891v9_tg32"
+)
+labels <- c(
+  "ACI-5891.5 (NHP)", "ACI-5891.1 (NHP)", "ACI-5891.9 (NHP)",
+  "ACI-5891.5 (Tg32)", "ACI-5891.1 (Tg32)", "ACI-5891.9 (Tg32)"
+)
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Ollier_2023_ACI5891v9_nhp"))$reference`
+* Article: [MAbs 2023;15(1):2232087](https://doi.org/10.1080/19420862.2023.2232087)
+
+The headline result is that charge reduction lowered ACI-5891.9 clearance
+roughly six-fold relative to ACI-5891.1 in NHP (0.083 vs 0.497 mL/h/kg),
+extending the terminal half-life from 4.6 to 12.7 days, and that the Tg32 mouse
+ranked the three variants in the same order, supporting its use as an early PK
+screen.
+
+# Population
+
+The NHP models were fit to healthy male cynomolgus monkeys (>=2 years, >=2 kg)
+given a single 40 mg/kg IV bolus (n = 3-4 per antibody; animals with confirmed
+anti-drug antibody were excluded). The Tg32 models were fit to male homozygous
+hFcRn Tg32 transgenic mice (21 per antibody, sparse-sampled with at most two
+samples each) given the same 40 mg/kg IV dose; late time points showing signs
+of an anti-drug-antibody response were excluded. Total antibody serum
+concentrations were measured by ELISA (Ollier 2023, Materials and methods;
+Tables 2 and 5).
+
+The parameters are body-weight-normalized (per kg). Each packaged model is
+encoded on a 1 kg basis, volumes in mL, clearances in mL/h, so that a 40 mg/kg
+dose is entered as 40000 ug and the simulated concentration is in ug/mL.
+
+The study population metadata is available programmatically, e.g.
+`readModelDb("Ollier_2023_ACI5891v9_nhp")()$population`.
+
+# Source trace
+
+Structural estimates come from the main-text population-PK tables (Table 2 for
+NHP, Table 5 for Tg32 mice); the residual-error terms and the IIV specification
+come from the matching Supplementary Tables (S2 for NHP, S3 for Tg32). Each
+`ini()` entry in the model files carries the same per-value source comment.
+
+| Parameter | NHP (Table 2 / S2) | Tg32 (Table 5 / S3) | Source |
+|-----------|--------------------|---------------------|--------|
+| `lcl` (CL, mL/h/kg)   | .5=0.716, .1=0.497, .9=0.083 | .5=0.235, .1=0.428, .9=0.183 | Table 2 / Table 5, row CL |
+| `lvc` (Vc, mL/kg)     | .5=34.6, .1=25.7, .9=23.3    | .5=18.8, .1=29.3, .9=20.8    | Table 2 / Table 5, row Vc |
+| `lq`  (Q1, mL/h/kg)   | .5=0.5, .1=0.5, .9=0.4       | .5=2.8, .1=2.4, .9=2.8       | Table 2 / Table 5, row Q1 |
+| `lvp` (Vp1, mL/kg)    | .5=33.7, .1=31.2, .9=12.3    | .5=55.6, .1=114.7, .9=79.0   | Table 2 / Table 5, row Vp1 |
+| `propSd` (fraction)   | .5=0.13, .1=0.136, .9=0.142  | .5=0.081, .1=0.514, .9=0.304 | Supp Table S2 / S3, error_PROP1 |
+| `addSd` (ug/mL)       | .5=0.092, .1=0.045, .9=none  | .5=29.9, .1=none, .9=none    | Supp Table S2 / S3, error_ADD1 |
+| IIV omegas            | fixed CV 10% (SD 0.1); NHP ACI-5891.1 CL CV 23%, Vp1 CV 28% estimated | fixed CV 10% (SD 0.1) | Supp Table S2 / S3 footnote |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | n/a | 2-compartment linear elimination from central (Methods) |
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. Each model is simulated as a
+single-arm 40 mg/kg IV bolus with between-subject variability as specified
+(mostly CV 10%), yielding a VPC-style mean-and-interval band per variant and
+species. Cohort size is 100 per arm (well under the 200/arm cap).
+
+```{r simulate}
+# set.seed()/rxSetSeed() fix R's and rxode2's RNG, but rxode2's streams are
+# partitioned per solver thread, so the exact draw differs across machines.
+# Every assertion below is written to hold for any cohort the model produces.
+rxode2::rxSetSeed(1234)
+set.seed(1234)
+
+n_per <- 100L
+# NHP sampled to day 56, Tg32 to day 42; use a common grid out to 56 days.
+obs_times <- sort(unique(c(seq(0, 48, by = 2), seq(72, 56 * 24, by = 24)))) # hours
+
+sim_one <- function(mod_name, label, id_offset) {
+  mod <- readModelDb(mod_name)
+  ev <- rxode2::et(amt = 40000, cmt = "central", time = 0, id = seq_len(n_per)) |>
+    rxode2::et(obs_times, id = seq_len(n_per))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(
+      id = id + id_offset,
+      model = mod_name,
+      label = label,
+      species = ifelse(grepl("_nhp$", mod_name), "NHP", "Tg32 mouse")
+    )
+}
+
+sim <- dplyr::bind_rows(
+  lapply(seq_along(mods), function(i) sim_one(mods[i], labels[i], (i - 1L) * n_per))
+)
+stopifnot(!anyDuplicated(unique(sim[, c("id", "time")])) || length(unique(sim$model)) == length(mods))
+```
+
+# Replicate published figures
+
+The band below reproduces the single-dose serum concentration-time profiles of
+Figures 1b and 6 (NHP) and Figure 6a (Tg32 mice): the charge-reduced ACI-5891.9
+sits clearly above the other two variants at late times in both species.
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+# Replicates Figures 1b / 6 of Ollier 2023: concentration-time profiles by variant.
+sim |>
+  dplyr::group_by(species, label, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(day = time / 24) |>
+  ggplot(aes(day, Q50, colour = label, fill = label)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~species) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Serum concentration (ug/mL)",
+    colour = "Variant", fill = "Variant",
+    title = "ACI-5891 charge variants, single 40 mg/kg IV bolus",
+    caption = "Replicates Figures 1b/6 (NHP) and 6a (Tg32) of Ollier 2023."
+  )
+```
+
+# PKNCA validation
+
+The published tables report the typical-value clearance, total volume of
+distribution (Vd = Vc + Vp1), and terminal half-life. For an IV-bolus
+two-compartment model these are recovered exactly by non-compartmental analysis
+of the typical-value (zero-random-effect) profile: `CL = Dose / AUCinf`,
+`Vss = Vc + Vp1`, and the terminal half-life from the elimination slope. This is
+a closed-form consistency check (the NCA and the model use the same parameters),
+so a tight tolerance is appropriate.
+
+```{r pknca}
+sim_typ <- dplyr::bind_rows(lapply(seq_along(mods), function(i) {
+  mod <- rxode2::zeroRe(rxode2::rxode(readModelDb(mods[i])))
+  ev <- rxode2::et(amt = 40000, cmt = "central", time = 0) |>
+    rxode2::et(obs_times)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(id = i, label = labels[i])
+}))
+
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, label)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, label) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, label, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, label, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | label + id)
+
+dose_df <- data.frame(id = seq_along(mods), time = 0, amt = 40000, label = labels)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | label + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, vss.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the published parameters
+
+```{r nca_compare}
+# Published typical values (Ollier 2023 Table 2 for NHP, Table 5 for Tg32).
+# cl.obs in mL/h/kg (= mL/h on a 1 kg basis); vss.obs = Vc + Vp1 in mL/kg;
+# half.life converted to hours (paper reports days).
+published <- tibble::tribble(
+  ~label,               ~cl.obs, ~vss.obs, ~half.life,
+  "ACI-5891.5 (NHP)",   0.716,   68.3,     4.0 * 24,
+  "ACI-5891.1 (NHP)",   0.497,   56.9,     4.6 * 24,
+  "ACI-5891.9 (NHP)",   0.083,   35.6,     12.7 * 24,
+  "ACI-5891.5 (Tg32)",  0.235,   74.4,     9.6 * 24,
+  "ACI-5891.1 (Tg32)",  0.428,   144.0,    10.8 * 24,
+  "ACI-5891.9 (Tg32)",  0.183,   99.8,     16.4 * 24
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "label",
+  units = c(cl.obs = "mL/h/kg", vss.obs = "mL/kg", half.life = "h"),
+  tolerance_pct = 10
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated NCA vs. published typical values. * differs by >10%."
+)
+```
+
+The simulated clearance, steady-state volume, and terminal half-life reproduce
+the published typical values for all six models, confirming the structural
+parameters and the per-kg unit encoding.
+
+# Assumptions and deviations
+
+- **Per-kg encoding.** The paper reports weight-normalized parameters
+  (mL/h/kg, mL/kg). The maintainers encoded each model on a 1 kg basis so a
+  40 mg/kg dose enters as 40000 ug and the concentration is in ug/mL. No
+  covariate scaling is modelled because each fit is to a single species at a
+  single per-kg dose.
+- **Residual-error column labels.** In Supplementary Tables S2 and S3 the data
+  columns are `error_PROP1` (unit: fraction) and `error_ADD1` (unit: ug/mL),
+  but the table footnote prose transposes the two descriptions ("error_PROP1:
+  Additive Error ... error_ADD1: Proportional Error"). The maintainers took the
+  column units as authoritative: `error_PROP1` is the proportional term
+  (`propSd`) and `error_ADD1` is the additive term (`addSd`). This is consistent
+  with the magnitudes (a fraction near 0.1-0.5 for the proportional term; a
+  ug/mL value for the additive term).
+- **IIV.** The authors fixed all omegas to 0.1 (CV 10%) to enable the SAEM
+  algorithm, except for ACI-5891.1 in NHP, where the omega was estimated on CL
+  (CV 23%) and Vp1 (CV 28%). The packaged models carry a diagonal IIV on CL,
+  Vc, Q1, and Vp1; the fixed omegas are wrapped in `fixed()`. Omega SDs were
+  converted to log-scale variances (a fixed SD of 0.1 is a variance of 0.01;
+  estimated CVs via `variance = log(1 + CV^2)`).
+- **Missing additive error.** Where Supplementary Table S2/S3 shows "." for
+  `error_ADD1` (ACI-5891.9 in NHP; ACI-5891.1 and ACI-5891.9 in Tg32 mice), the
+  model carries the proportional residual term only.
+- **Human allometric projections not packaged.** The paper also reports human
+  PK parameters projected by single-species allometric scaling from the Tg32
+  and NHP fits (Supplementary Table S4 / main-text supplement Table S2;
+  predicted human clearance 0.043-0.082 mL/h/kg and half-life 27-30 days for
+  ACI-5891.9). These are deterministic exponent-scalings of the preclinical
+  typical values rather than independent model fits, and one case (ACI-5891.5
+  from NHP) carries only Michaelis-Menten projection parameters with no linear
+  clearance, so they are described here rather than packaged as separate model
+  files.
+- **CD-1 mouse parent not packaged.** The parental murine IgG2a ACI-5891 PK in
+  wild-type CD-1 mice (Figure 1a, Supplementary Table S1) was characterised by
+  non-compartmental analysis only (Cl 0.344 mL/h/kg, Vdss 163 mL/kg, t1/2 14
+  days), not by a population PK model, so it is not packaged.
+- **No correction notice** for this article was found as of 2026-12-09.

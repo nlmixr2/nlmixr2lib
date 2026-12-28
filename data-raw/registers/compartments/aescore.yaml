@@ -1,0 +1,6 @@
+names:
+- aescore
+role: Composite adverse-event score PD output.
+example_models: Girard_2012_pimasertib.R
+gloss: canonical composite adverse-event score
+section: Paper-specific PD-endpoint output states

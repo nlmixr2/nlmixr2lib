@@ -1,0 +1,23 @@
+names:
+- elf_trachea
+role: The epithelial lining fluid lining the trachea, resolved as a distinct regional
+  pool of the lung airspace because an intratracheally instilled dose is delivered
+  into the tracheal lumen rather than reaching the deep lung. Holds a drug amount
+  and shares the ELF volume with the other regional pools, exactly as `elf_lrt` does.
+source_aliases:
+- alias: LUNG2
+  note: '`LUNG2`, `ITCMT` -- Kurup 2024 Fig. 1 ("the depot compartment in the trachea
+    for IT administration") and supplement eq. (2) / `$MODEL COMP(ITCMT)`.'
+  from: header
+- alias: ITCMT
+  note: '`LUNG2`, `ITCMT` -- Kurup 2024 Fig. 1 ("the depot compartment in the trachea
+    for IT administration") and supplement eq. (2) / `$MODEL COMP(ITCMT)`.'
+  from: header
+example_models: Kurup_2024_DZIF10c.R
+notes: Deliberately distinct from the bare `trachea` compartment, which is a PBPK
+  whole-organ TISSUE state holding the well-stirred tracheal tissue amount. `elf_trachea`
+  is the aqueous film on the luminal surface of that organ, is sampled by lavage rather
+  than by tissue homogenate, and can coexist with `trachea` in a model that resolves
+  both.
+gloss: canonical tracheal epithelial-lining-fluid pool
+section: Epithelial lining fluid

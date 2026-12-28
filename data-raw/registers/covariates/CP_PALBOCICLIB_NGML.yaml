@@ -1,0 +1,37 @@
+names:
+- CP_PALBOCICLIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of palbociclib (an oral
+  cyclin-dependent kinase 4/6 inhibitor), supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in the PD-only linear
+  mixed-effects concentration-QTc models of Durairaj 2018 (PALOMA-2 QTc substudy),
+  which take palbociclib exposure as an external input to an absolute-QTc equation
+  with nominal-time intercepts.
+source_aliases:
+- alias: Conc
+  note: '`Conc` / `Conc_ij` (Durairaj 2018 Eq. (1) and Eq. (2); observed palbociclib
+    plasma concentration from a sample drawn no more than 1 h from the ECG, HPLC-MS/MS
+    with LLOQ 1.00 ng/mL, ng/mL, no value transformation) -- used in `Durairaj_2018_palbociclib_QTcS.R`,
+    `Durairaj_2018_palbociclib_QTcF.R` and `Durairaj_2018_palbociclib_QTcB.R`.'
+  from: bullet
+example_models:
+- Durairaj_2018_palbociclib_QTcS.R
+- Durairaj_2018_palbociclib_QTcF.R
+- Durairaj_2018_palbociclib_QTcB.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_PALBOCICLIB_NGML`;
+  the slopes are reported in ms/ng/mL, so no in-model unit rescaling is needed. Set
+  to 0 on drug-free records (the Durairaj 2018 Day 0 baseline ECGs were entered with
+  a concentration of 0). Reference values observed: after palbociclib 125 mg once
+  daily with letrozole, steady-state (Cycle 1 Day 14) arithmetic mean Cmax 116.6 ng/mL,
+  median 117 ng/mL, geometric mean 110.4 ng/mL, geometric mean AUC0-24 1992 ng*h/mL,
+  median tmax 5.83 h (Durairaj 2018 Results ''Plasma pharmacokinetics of palbociclib'').
+  Specific scope; plasma matrix. Follows the drug-specific `CP_<drug>_<units>` family
+  (`CP_SAPANISERTIB_NGML`, `CP_TUVUSERTIB_NGML`, `CP_FRUQUINTINIB_NGML`). Durairaj
+  2018 fit the models to observed concentrations; the paper characterises PK by non-compartmental
+  analysis only. The registry''s palbociclib population PK models (`Royer_2021_palbociclib.R`,
+  `Courlet_2022_palbociclib.R`, output `Cc` in ug/L = ng/mL) can supply the trajectory.'
+gloss: canonical for instantaneous palbociclib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,12 @@
+names:
+- prob_venous_thromboembolism
+role: Probability (0..1) that a patient experiences grade >= 1 venous thromboembolism
+  (deep-vein thrombosis or pulmonary embolism; here causally related to the drug)
+  as an adverse event, in a static landmark exposure-safety logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Spelled
+  out rather than abbreviated (`vte`).
+gloss: canonical venous thromboembolism adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,545 @@
+---
+title: "Infliximab (Xiong 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab (Xiong 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xiong_2021_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Xiong_2021_infliximab"))$description`
+* Article: <https://doi.org/10.1002/cpt.2148> (author manuscript PMC8159860;
+  the supplement holds Table S1 and Figures S1-S5)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Xiong_2021_infliximab"))
+```
+
+Xiong 2021 fitted a population PK model to infliximab concentrations from
+children and young adults with Crohn's disease treated in routine practice,
+mostly without an immunomodulator. On top of body weight, the stepwise
+covariate search kept four laboratory markers of clearance: serum albumin, the
+erythrocyte sedimentation rate (ESR), the neutrophil CD64 activity ratio
+(nCD64) and the antibody-to-infliximab (ATI) concentration from a drug-tolerant
+assay. The model then went into an electronic-health-record dashboard for
+Bayesian dose individualisation.
+
+The same model, with its parameters held, is the PK layer of
+`Samuels_2025_infliximab`, which adds predicted biomarker trajectories over
+successive infusions. Holding that model's infusion counter at 1 gives the
+predictions of this model with covariates held at their baseline values.
+
+# Population
+
+The model was developed in the REFINE study, a prospective multicentre
+observational cohort of 78 anti-TNF-naive patients under 22 years old starting
+infliximab at four US children's hospitals between August 2014 and October
+2019 (Methods; Table 1). Mean age at the first infusion was 13 (SD 3.7) years
+(19.2% under 10), median weight 41 kg (IQR 28-56.8; 30% under 30 kg), 35.9%
+were female and 92.3% White. The median dose was 6.1 mg/kg (IQR 5.2-7.1), 82.1%
+received as-labelled induction (5 mg/kg at weeks 0, 2 and 6) and 96.2% received
+infliximab monotherapy. Baseline albumin averaged 3.3 (SD 0.6) g/dL, median ESR
+was 15 (IQR 8-38) mm/h and median nCD64 6.5 (IQR 6-7.1). The model was fitted
+to 528 trough and 143 peak concentrations. By one year 68% of patients had
+developed ATI, after a mean of 166 days, mostly below 200 ng/mL.
+
+```{r population}
+str(readModelDb("Xiong_2021_infliximab")()$population)
+```
+
+# Source trace
+
+Every value in `ini()` carries an in-file comment naming its source.
+
+| Element | Value | Source |
+|---|---|---|
+| CL (65 kg, ALB 3.5 g/dL, ESR 9 mm/h, nCD64 4.6, ATI <= 22 ng/mL) | 0.0138 L/h | Table 2 |
+| V1 (65 kg) | 2.97 L | Table 2 |
+| Q (65 kg) | 0.0095 L/h, fixed | Table 2; Methods (from Fasanmade 2011) |
+| V2 (65 kg) | 2.84 L | Table 2 |
+| Weight exponent on CL | 0.594 | Table 2 |
+| Albumin exponent on CL | -1.07 | Table 2 |
+| ESR exponent on CL | 0.101 | Table 2 |
+| nCD64 exponent on CL | 0.168 | Table 2 |
+| ATI exponent on CL | 0.134 | Table 2 |
+| Weight exponent on V1 | 0.55 | Table 2 |
+| Weight exponents on Q and V2 | 1 and 0.586, fixed | Table 2 |
+| Reference covariate values | 65 kg, 3.5 g/dL, 9 mm/h, 4.6, 22 ng/mL | Table 2 footnote; Figure 2 caption; Figure S2 |
+| IIV on CL | 25.1% CV, omega^2 = 0.251^2 = 0.0630 | Table 2 |
+| IIV on V1, Q, V2 | none (fixed at zero) | Discussion |
+| Residual SD, log scale | 0.435 | Table 2 |
+| CL, V1, Q, V2 equations | power products of the normalised covariates | Table 2 footnote; Figure S2 |
+| Residual model | additive on log-transformed concentrations | Table 2 footnote |
+| ATI threshold at 22 ng/mL | effect 1 at or below the detection limit | Methods (detection limit); Figure 2 caption; see Assumptions |
+
+# Covariate effects (closed form)
+
+The Discussion states that an nCD64 above 12.2, the 95th percentile of the
+measured values, raises clearance by about 18%. Albumin has the largest effect:
+at 2.5 g/dL clearance is 43% higher than at the 3.5 g/dL reference.
+
+```{r cov-effects}
+th <- mod$theta
+eff <- data.frame(
+  covariate = c("nCD64 12.2", "Albumin 2.5 g/dL", "ESR 60 mm/h", "ATI 200 ng/mL"),
+  cl_ratio = c(
+    (12.2 / 4.6)^th[["e_neutrophil_cd64_ratio_cl"]],
+    (2.5 / 3.5)^th[["e_alb_cl"]],
+    (60 / 9)^th[["e_erythrocyte_sedimentation_rate_cl"]],
+    (200 / 22)^th[["e_conc_ada_cl"]]
+  )
+)
+knitr::kable(
+  eff |>
+    dplyr::rename("Covariate value" = covariate, "CL / CL(reference)" = cl_ratio),
+  digits = 3
+)
+# Discussion: nCD64 > 12.2 gives an approximately 18% increase in CL.
+stopifnot(abs(eff$cl_ratio[1] - 1.18) < 0.01)
+```
+
+# Terminal half-life
+
+The Results give a median terminal half-life of 18.8 days in the cohort. The
+terminal half-life follows from the micro-constants. For the 65 kg reference
+subject it is:
+
+```{r thalf-ref}
+thalf_days <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / beta / 24
+}
+thalf_ref <- thalf_days(
+  exp(th[["lcl"]]), exp(th[["lvc"]]), exp(th[["lq"]]), exp(th[["lvp"]])
+)
+round(thalf_ref, 1)
+```
+
+The cohort median, which also reflects the covariate distribution and the IIV
+on clearance, is computed below from the virtual cohort.
+
+# Replicate Figure 2: one covariate at a time
+
+Figure 2 of Xiong 2021 shows the predicted profile of a 65 kg patient given
+5 mg/kg (325 mg) every 8 weeks from week 0, as each of ESR (9, 20, 40 mm/h),
+nCD64 (3, 4.6, 13), ATI (22, 200, 1000 ng/mL) and albumin (3, 3.5, 4 g/dL)
+moves away from its reference value with the others at reference. Each level
+below is the median and 5th-95th percentile band of 100 virtual patients (IIV
+on clearance); the levels and regimen are read from the figure legend and axes.
+
+```{r fig2, fig.height = 6, fig.cap = "Replicates Figure 2 of Xiong 2021: 65 kg, 5 mg/kg every 8 weeks; the dashed line is 5 ug/mL."}
+fig2_dose_h <- c(0, 8, 16) * 7 * 24
+fig2_obs_h <- sort(unique(c(seq(0, 24 * 7 * 24, by = 12), fig2_dose_h + 2)))
+make_fig2_events <- function(cov_df) {
+  dose <- merge(cov_df, data.frame(time = fig2_dose_h)) |>
+    mutate(evid = 1L, cmt = "central", amt = 5 * WT, rate = amt / 2)
+  obs <- merge(cov_df, data.frame(time = fig2_obs_h)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+ref_cov <- data.frame(
+  WT = 65, ALB = 35, ERYTHROCYTE_SEDIMENTATION_RATE = 9,
+  NEUTROPHIL_CD64_RATIO = 4.6, CONC_ADA_NGML = 22
+)
+levels_tbl <- bind_rows(
+  data.frame(panel = "(a) ESR, mm/h", col = "ERYTHROCYTE_SEDIMENTATION_RATE", value = c(9, 20, 40)),
+  data.frame(panel = "(b) nCD64", col = "NEUTROPHIL_CD64_RATIO", value = c(3, 4.6, 13)),
+  data.frame(panel = "(c) ATI, ng/mL", col = "CONC_ADA_NGML", value = c(22, 200, 1000)),
+  data.frame(panel = "(d) Albumin, g/dL", col = "ALB", value = c(30, 35, 40))
+)
+n_per <- 100
+fig2_events <- bind_rows(lapply(seq_len(nrow(levels_tbl)), function(i) {
+  cv <- ref_cov[rep(1, n_per), ]
+  cv[[levels_tbl$col[i]]] <- levels_tbl$value[i]
+  cv$id <- (i - 1) * n_per + seq_len(n_per)
+  make_fig2_events(cv) |>
+    mutate(
+      panel = levels_tbl$panel[i],
+      level = ifelse(levels_tbl$col[i] == "ALB", levels_tbl$value[i] / 10, levels_tbl$value[i])
+    )
+}))
+rxode2::rxSetSeed(20210602)
+fig2_sim <- rxode2::rxSolve(mod, fig2_events, keep = c("panel", "level")) |>
+  as.data.frame()
+fig2_sum <- fig2_sim |>
+  group_by(panel, level, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(level = factor(level))
+ggplot(fig2_sum, aes(time / (7 * 24), p50, colour = level, fill = level)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 5, linetype = "dotted", colour = "red") +
+  scale_y_log10() +
+  facet_wrap(~panel) +
+  labs(x = "Time since 1st dose (week)", y = "Infliximab (ug/mL)", colour = "Level", fill = "Level")
+```
+
+The ATI panel (c) of the published figure was digitised by the maintainers at
+the end-of-infusion peak and just before the week-8 infusion (week 7.9). The
+typical-value solve below (no IIV, so it equals the median of the stochastic
+band) reproduces both to within the digitising resolution:
+
+```{r fig2-check}
+fig2_typ <- make_fig2_events(
+  bind_rows(lapply(c(22, 200, 1000), function(a) mutate(ref_cov, CONC_ADA_NGML = a))) |>
+    mutate(id = 1:3)
+)
+fig2_typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  dplyr::bind_rows(
+    fig2_typ,
+    fig2_typ |>
+      dplyr::filter(evid == 0L, time == 0) |>
+      mutate(time = 7.9 * 7 * 24)
+  ) |>
+    arrange(id, time, desc(evid)),
+  keep = "CONC_ADA_NGML"
+) |>
+  as.data.frame()
+fig2_cmp <- data.frame(
+  quantity = c("Peak (ATI 22)", "Week 7.9 trough, ATI 22", "Week 7.9 trough, ATI 200", "Week 7.9 trough, ATI 1000"),
+  digitised = c(108.4, 2.97, 1.43, 0.87),
+  model = c(
+    fig2_typ_sim$Cc[fig2_typ_sim$id == 1 & fig2_typ_sim$time == 2],
+    fig2_typ_sim$Cc[fig2_typ_sim$time == 7.9 * 7 * 24]
+  )
+) |>
+  mutate(pct_diff = 100 * (model / digitised - 1))
+knitr::kable(
+  fig2_cmp |>
+    dplyr::rename(
+      Quantity = quantity, "Figure 2 (ug/mL)" = digitised,
+      "Model (ug/mL)" = model, "% diff" = pct_diff
+    ),
+  digits = c(0, 2, 2, 1)
+)
+# Typical-value solve against digitised points: the difference is digitising
+# error (about 5 pixels, 6%, near 1-3 ug/mL on the log axis) plus the unstated
+# infusion duration, not random draws.
+stopifnot(all(abs(fig2_cmp$pct_diff) < 15))
+```
+
+The peak is set by V1 alone and agrees to 0.2%. The troughs run 5-10% below
+the figure across all three ATI levels, a constant offset of the size of the
+digitising error on a log axis, while the ratios between the ATI levels (which
+isolate the 0.134 exponent) agree.
+
+# Virtual cohort
+
+The cohort reproduces the Table 1 baseline distributions: log-normal weight
+(median 41 kg, IQR 28-56.8), normal albumin (mean 3.3, SD 0.6 g/dL), log-normal
+ESR (median 15, IQR 8-38 mm/h) and log-normal nCD64 (median 6.5, IQR 6-7.1).
+Covariates are drawn independently. All subjects are ATI-negative: ATI appeared
+after a mean of 166 days, after the 14-week induction window used for the
+comparisons below. Every subject receives the cohort's median dose, 6.1 mg/kg
+(Table 1), as a 2-hour infusion at weeks 0, 2 and 6, then every 8 weeks from
+week 14 to week 46.
+
+Xiong 2021 fitted the model with time-varying covariates, and albumin, ESR and
+nCD64 improve quickly once infliximab starts. The paper does not report that
+course, so the same 200 virtual patients are simulated twice:
+
+* **Baseline covariates held**: every covariate stays at its pre-treatment
+  value.
+* **Covariates improving**: from the second infusion on, weight, albumin, ESR
+  and nCD64 follow the dose-number trajectories that Samuels 2025 estimated in
+  a cohort that includes the REFINE patients (`Samuels_2025_infliximab`):
+  `baseline * exp(Emax * (n - 1) / (D50 - 1 + n - 1))` at infusion `n`. Each
+  record carries the value in force from the most recent infusion.
+
+```{r cohort}
+set.seed(20210601)
+rxode2::rxSetSeed(20210601)
+n_sub <- 200
+iqr_sd <- function(q1, q3) (log(q3) - log(q1)) / (2 * qnorm(0.75))
+covs <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, log(41), iqr_sd(28, 56.8))), 12), 120),
+  ALB = 10 * pmin(pmax(rnorm(n_sub, 3.3, 0.6), 1.8), 4.8),
+  ERYTHROCYTE_SEDIMENTATION_RATE = pmax(exp(rnorm(n_sub, log(15), iqr_sd(8, 38))), 2),
+  NEUTROPHIL_CD64_RATIO = exp(rnorm(n_sub, log(6.5), iqr_sd(6, 7.1))),
+  CONC_ADA_NGML = 0
+)
+
+dose_wk <- c(0, 2, 6, seq(14, 46, by = 8))
+obs_h <- sort(unique(c(seq(0, 54 * 7 * 24, by = 24), dose_wk * 7 * 24 + 2)))
+make_events <- function(cov_df, dose_mgkg) {
+  dose <- merge(cov_df, data.frame(time = dose_wk * 7 * 24)) |>
+    mutate(evid = 1L, cmt = "central", amt = dose_mgkg * WT, rate = amt / 2)
+  obs <- merge(cov_df, data.frame(time = obs_h)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# Samuels 2025 biomarker trajectories, read from the packaged model.
+s_th <- rxode2::rxode(readModelDb("Samuels_2025_infliximab"))$theta
+apply_trajectory <- function(ev) {
+  ev |>
+    group_by(id) |>
+    arrange(time, desc(evid), .by_group = TRUE) |>
+    mutate(
+      n_prev = pmax(cumsum(evid == 1L) - 1, 0),
+      ftraj = n_prev / ((s_th[["dosenum50"]] - 1) + n_prev),
+      WT = WT * exp(s_th[["wt_dosenum_max"]] * ftraj),
+      ALB = ALB * exp(s_th[["alb_dosenum_max"]] * ftraj),
+      ERYTHROCYTE_SEDIMENTATION_RATE = ERYTHROCYTE_SEDIMENTATION_RATE *
+        exp(s_th[["erythrocyte_sedimentation_rate_dosenum_max"]] * ftraj),
+      NEUTROPHIL_CD64_RATIO = NEUTROPHIL_CD64_RATIO *
+        exp(s_th[["neutrophil_cd64_ratio_dosenum_max"]] * ftraj)
+    ) |>
+    ungroup() |>
+    select(-n_prev, -ftraj)
+}
+
+ev_held <- make_events(covs, 6.1) |>
+  mutate(treatment = "Baseline covariates held")
+# The dose stays at 6.1 mg/kg of the pre-treatment weight.
+ev_traj <- make_events(mutate(covs, id = id + n_sub), 6.1) |>
+  apply_trajectory() |>
+  mutate(treatment = "Covariates improving")
+events <- bind_rows(ev_held, ev_traj)
+stopifnot(
+  !anyNA(events$WT),
+  !anyDuplicated(events$id[events$evid == 1L & events$time == 0])
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = "treatment") |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r thalf-cohort}
+pk_first <- sim |>
+  dplyr::filter(treatment == "Baseline covariates held") |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup()
+thalf_cohort <- with(pk_first, thalf_days(cl, vc, q, vp))
+summary(thalf_cohort)
+```
+
+```{r vpc, fig.cap = "Simulated infliximab concentrations over the first year (median and 5th-95th percentiles of 200 virtual patients per scenario, 6.1 mg/kg). The dotted line is 5 ug/mL."}
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time / (7 * 24), p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 5, linetype = "dotted", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time (weeks)", y = "Infliximab (ug/mL)", colour = NULL, fill = NULL) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+The induction AUCs from week 0 to weeks 2, 6 and 14 (Figure 3) and the
+week-14 trough (the minimum over the week 6-14 interval) are computed per
+subject with PKNCA.
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(0, 0, 0, 6 * 7 * 24),
+  end = c(2, 6, 14, 14) * 7 * 24,
+  auclast = c(TRUE, TRUE, TRUE, FALSE),
+  cmin = c(FALSE, FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  mutate(
+    quantity = case_when(
+      PPTESTCD == "cmin" ~ "Ctrough wk 14",
+      end == 2 * 7 * 24 ~ "AUC wk 0-2",
+      end == 6 * 7 * 24 ~ "AUC wk 0-6",
+      TRUE ~ "AUC wk 0-14"
+    )
+  ) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmin"))
+nca_med <- nca_df |>
+  group_by(treatment, quantity) |>
+  summarise(
+    median = median(PPORRES),
+    pct_above_target = 100 * mean(PPORRES > 79348),
+    .groups = "drop"
+  )
+knitr::kable(
+  nca_med |>
+    mutate(pct_above_target = ifelse(quantity == "AUC wk 0-14", pct_above_target, NA)) |>
+    dplyr::rename(
+      Scenario = treatment, Quantity = quantity, "Simulated median" = median,
+      "% above 79,348 ug*h/mL" = pct_above_target
+    ),
+  digits = 1
+)
+```
+
+## Comparison against published values
+
+The only exposure statistic Xiong 2021 reports for the whole cohort is the
+median terminal half-life, 18.8 days (Results). It is compared here with the
+median over the virtual cohort of the terminal half-life from each subject's
+micro-constants.
+
+```{r nca-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = data.frame(PPTESTCD = "half.life", PPORRES = median(thalf_cohort)),
+  reference = data.frame(half.life = 18.8),
+  params = "half.life",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  digits = 1,
+  caption = "Median terminal half-life of the virtual cohort against the Xiong 2021 Results. * differs from the published value by more than 20%."
+)
+```
+
+```{r nca-compare-note, echo = FALSE, results = "asis"}
+fn <- attr(cmp, "footnote")
+if (!is.null(fn)) cat("\n", fn, "\n", sep = "")
+```
+
+```{r thalf-assert}
+# Centre of a cohort distribution; a mis-transcribed CL or volume moves it by
+# tens of percent.
+stopifnot(abs(median(thalf_cohort) / 18.8 - 1) < 0.2)
+```
+
+The induction exposures are published only split by week-14 biochemical
+remission (14 remitters, 44 non-remitters): the medians of Figure 3a and 3b
+(read from the box plots), the AUC week 0-14 and trough medians from the
+Results text, and the share of the cohort above the 79,348 ug\*h/mL target.
+
+```{r bracket}
+published <- data.frame(
+  quantity = c("AUC wk 0-2", "AUC wk 0-6", "AUC wk 0-14", "Ctrough wk 14"),
+  non_remitters = c(15800, 39000, 66711, 2.7),
+  remitters = c(18500, 53500, 106695, 13)
+)
+bracket <- nca_med |>
+  select(treatment, quantity, median) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = median) |>
+  dplyr::left_join(published, by = "quantity") |>
+  select(quantity, non_remitters, remitters, everything())
+knitr::kable(
+  bracket |>
+    dplyr::rename(
+      Quantity = quantity, "Non-remitters (median)" = non_remitters,
+      "Remitters (median)" = remitters
+    ),
+  digits = 1,
+  caption = "Median simulated induction exposure (6.1 mg/kg) against the Xiong 2021 subgroup medians. AUC in ug*h/mL, trough in ug/mL. Figure 3a/3b medians digitised by the maintainers."
+)
+traj_med <- nca_med |> dplyr::filter(treatment == "Covariates improving")
+held_med <- nca_med |> dplyr::filter(treatment == "Baseline covariates held")
+stopifnot(
+  # Improving covariates lower CL from the second infusion on, so the week-14
+  # exposure rises (by about a fifth for AUC, two-fold for the trough). The
+  # week-2 AUC precedes any change and differs between the scenarios only by
+  # their random draws, so it is not compared.
+  traj_med$median[traj_med$quantity == "AUC wk 0-14"] >
+    1.05 * held_med$median[held_med$quantity == "AUC wk 0-14"],
+  traj_med$median[traj_med$quantity == "Ctrough wk 14"] >
+    1.3 * held_med$median[held_med$quantity == "Ctrough wk 14"],
+  # Structural: a unit or dose error moves these medians several-fold.
+  traj_med$median[traj_med$quantity == "AUC wk 0-14"] > 0.5 * 66711,
+  traj_med$median[traj_med$quantity == "AUC wk 0-14"] < 106695,
+  traj_med$median[traj_med$quantity == "Ctrough wk 14"] > 1,
+  traj_med$median[traj_med$quantity == "Ctrough wk 14"] < 13
+)
+```
+
+Because three quarters of the patients were non-remitters, the whole-cohort
+median of each quantity should lie between the two subgroup medians and close
+to the non-remitter one. With the covariates allowed to improve, the simulated
+AUC to week 14 and the week-14 trough do: they match the non-remitter
+median and sit inside the trough bracket. Holding the covariates at baseline
+lowers the week-14 exposure by about a fifth and halves the trough, which is
+the size of the on-treatment effect the paper's time-varying covariates carry.
+
+The early AUCs are lower than the non-remitter medians, by about 4% to week 6
+and 14% to week 2. The week-2 AUC follows the first dose alone and depends
+almost only on dose and V1. Figure 2, which isolates the model at a fixed dose
+and weight, reproduces its peak to 0.2%, so this gap lies in the virtual
+cohort's dosing rather than in the model: every virtual patient receives
+exactly 6.1 mg/kg from the first infusion, whereas REFINE doses were set by
+the treating physicians (17.9% received non-labelled induction) and the
+Table 1 median of 6.1 mg/kg is over all infusions. The paper's AUCs are also
+empirical-Bayes individual predictions over the patients' actual dosing and
+covariate histories, which this cohort does not attempt to reproduce. For the
+same reasons the share of the cohort above the 79,348 ug\*h/mL target is lower
+than the 47.4% in Xiong 2021, in both scenarios.
+
+# Assumptions and deviations
+
+* **ATI threshold.** Table 2 prints the ATI effect as `(ATI/22)^0.134` with no
+  threshold. Taken literally this drives clearance to zero for an undetectable
+  (0 ng/mL) ATI, and the Figure 2 caption sets the model default to 22 ng/mL,
+  the 'undetectable level' (the assay's detection limit, Methods). The model
+  therefore applies the effect only above 22 ng/mL and sets it to 1 at or below.
+  The same group's NONMEM code for this model, published with Samuels 2025
+  (Data S1, `IF(ATI.LE.22) CLATI=1`), uses the same rule.
+* **IIV variance.** Table 2 reports the IIV on clearance as 25.1% CV. It is
+  encoded as omega^2 = 0.251^2 = 0.0630, the convention this group uses: the
+  Samuels 2025 NONMEM code for the same model carries OMEGA(1,1) = 0.0629,
+  whose square root is 25.1%. The log-normal conversion, log(0.251^2 + 1) =
+  0.0611, would differ by 3%.
+* **Albumin units.** The Figure 2 caption gives the albumin default as
+  '3.5 mg/dL'; the Table 2 footnote, Table 1 and Figure S2 use g/dL, and
+  3.5 mg/dL is not a physiological albumin. The reference is 3.5 g/dL. The
+  model takes albumin in the canonical g/L and divides by 10.
+* **Residual error.** 'Additive error for log transformed concentrations' with
+  SD 0.435 is encoded as `lnorm(expSd)`, the nlmixr2 equivalent.
+* **Fixed parameters.** Q (0.0095 L/h for 65 kg) and the weight exponents on Q
+  (1) and V2 (0.586) are marked FIXED in Table 2 and are wrapped in `fixed()`.
+* **Infusion duration.** Not stated in the paper; 2 hours is used throughout.
+  Peaks were sampled 30-60 minutes after the end of an infusion (Methods).
+* **Virtual cohort.** Covariates are drawn independently from the Table 1
+  summaries; their correlation was not reported. All subjects are ATI-negative
+  and receive 6.1 mg/kg. The on-treatment covariate course in the "covariates
+  improving" scenario comes from Samuels 2025, not from Xiong 2021, and is used
+  only to show how much of the exposure depends on it.
+* **Figure digitisation.** The Figure 2 peak and troughs and the Figure 3a/3b
+  medians were read from the published images by the maintainers (log-axis
+  pixel calibration for Figure 2).
+* **Missing covariates.** The paper does not say how missing laboratory values
+  were handled. To predict for a patient without one of the markers, entering
+  the reference value (3.5 g/dL albumin, 9 mm/h ESR, 4.6 nCD64) removes that
+  covariate's effect; this is how the Samuels 2025 code treats a missing value.
