@@ -4874,6 +4874,8 @@ navbar:
         href: articles/CherkaouiRbati_2023_dsm265.html
       - text: "Dsm265 (McCarthy 2017)"
         href: articles/McCarthy_2017_dsm265.html
+      - text: "Dtpa pbpk (Levitt 2004)"
+        href: articles/Levitt_2004_arterial_antecubital_pbpk.html
       - text: "Dulaglutide cyno (Zheng 2023)"
         href: articles/Zheng_2023_gdf15_obesity.html
       - text: "Dupilumab (FDA 2022)"
@@ -5766,6 +5768,8 @@ navbar:
         href: articles/Zekan_2023_ethanol.html
       - text: "Ethanol pbpk (HuynhDelerme 2012)"
         href: articles/HuynhDelerme_2012_ethanol.html
+      - text: "Ethanol pbpk (Levitt 2004)"
+        href: articles/Levitt_2004_arterial_antecubital_pbpk.html
       - text: "Ethanol pbpk (Zhu 2021)"
         href: articles/Zhu_2021_ethanol.html
       - text: "Ethaselen (Ye 2017)"
@@ -8162,6 +8166,8 @@ navbar:
         href: articles/Abuhelwa_2022_ketamine.html
       - text: "Ketamine map (Abuhelwa 2022)"
         href: articles/Abuhelwa_2022_ketamine.html
+      - text: "Ketamine pbpk (Levitt 2004)"
+        href: articles/Levitt_2004_arterial_antecubital_pbpk.html
       - text: "Ketamine rabbit (Barter 2025)"
         href: articles/Barter_2025_ketamine_rabbit.html
       - text: "Ketoprofen (Park 2001)"
@@ -15028,6 +15034,8 @@ navbar:
         href: articles/Burbacher_2005_mercury.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
+      - text: "Thiopental pbpk (Levitt 2004)"
+        href: articles/Levitt_2004_arterial_antecubital_pbpk.html
       - text: "Thiotepa (Brooks 2026)"
         href: articles/Brooks_2026_thiotepa.html
       - text: "ThrombomodulinAlfa (Mouksassi 2015)"
@@ -19572,6 +19580,7 @@ articles:
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
   - articles/Levitt_2002_propranolol_pbpk
+  - articles/Levitt_2004_arterial_antecubital_pbpk
   - articles/Levitt_2005_propofol_pbpk
   - articles/Levitt_2006_ramipril
   - articles/Levitt_2023_bilirubin

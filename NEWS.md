@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rao 2013 mecasermin (rhIGF-1) population PK and endogenous IGF-1 turnover model ([doi:10.1136/bmjopen-2013-002737](https://doi.org/10.1136/bmjopen-2013-002737)) -- children with Crohn's disease-induced growth failure (registers the covariate `SCORE_PEDIATRIC_CDAI`).
+- Add Levitt 2004 PKQuest whole-body and antecubital-vein (arm) PBPK models for ethanol, thiopental, 99mTc-DTPA, and R-ketamine ([doi:10.1186/1472-6904-4-2](https://doi.org/10.1186/1472-6904-4-2)) -- simultaneous arterial and peripheral-vein blood/plasma disposition in adult volunteers and patients.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
