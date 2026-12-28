@@ -1,0 +1,17 @@
+names:
+- emax_lvar
+- led50_lvar
+- emax_logit2p_lh
+- led50_logit2p_lh
+type: paper-named-param
+role: Additive dose Emax term on a transformed parameter, `phi = mu + emax_<param>
+  * DOSE / (exp(led50_<param>) + DOSE) + eta`. `emax_<param>` is the maximal shift
+  on the transformed scale (unitless, signed); `led50_<param>` is the log of the dose
+  giving half of it (log of the dose units).
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). The suffix names the
+  transformed parameter the term is added to. `led50_<param>` reuses the dose-axis
+  meaning of `led50`; `emax_<param>` is signed because the shift may lower the parameter
+  (`emax_lvar` < 0 narrows the within-state spread).
+gloss: canonical dose Emax and log ED50 acting on a transformed hidden-Markov parameter
+section: Paper-named mechanistic parameters

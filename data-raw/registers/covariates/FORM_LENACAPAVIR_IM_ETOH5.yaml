@@ -1,0 +1,15 @@
+names:
+- FORM_LENACAPAVIR_IM_ETOH5
+type: binary
+scope: specific
+units: (binary)
+description: 1 = lenacapavir injections are the intramuscular ethanol/water solution
+  with 5% w/w ethanol (formulation F1 of the once-yearly phase 1 study, Jogiraju 2025),
+  0 = another injectable lenacapavir formulation. Subject-level (time-fixed).
+reference_category: 0 (see `FORM_LENACAPAVIR_SCAQ` for the all-zero reference formulation).
+example_models: Kim_2026_lenacapavir.R
+notes: Member of the `FORM_<drug>_<formulation>` family; mutually exclusive with `FORM_LENACAPAVIR_SCAQ`
+  and `FORM_LENACAPAVIR_IM_ETOH10`.
+gloss: canonical for the lenacapavir intramuscular ethanol/water solution with 5%
+  w/w ethanol indicator
+section: Formulation / assay / study

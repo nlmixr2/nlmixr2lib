@@ -1,0 +1,22 @@
+names:
+- cza
+role: Contezolid acefosamil (CZA, MRX-4), the water-soluble O-acyl phosphoramidate
+  double prodrug of contezolid given intravenously. Used as the suffix on parameters
+  that describe the prodrug's own fate -- `lvmax_cza` / `lkm_cza` (amount-based Michaelis-Menten
+  conversion to MRX-1352) and `lkel_cza` (first-order loss) -- when the prodrug amount
+  itself sits in the named i.v. input state `depot_iv` rather than a concentration
+  compartment.
+source_aliases:
+- alias: CZA
+  note: '`CZA` -- Bulitta 2024 Table 2 subscript (`Vmax_CZA`, `AM_50,CZA`).'
+  from: bullet
+- alias: CZDa
+  note: '`CZDa`, `MRX-4` -- the 2021 IDWeek abstract abbreviation and the development
+    code.'
+  from: bullet
+example_models: Bulitta_2024_contezolid.R
+notes: A model that assays CZA and gives it a volume would use `central_cza`; the
+  founding model does not, because the conversion was too fast for most CZA concentrations
+  to be quantifiable and the authors dropped CZA from the fitted data.
+gloss: canonical contezolid acefosamil prodrug suffix
+section: Miscellaneous metabolite suffixes

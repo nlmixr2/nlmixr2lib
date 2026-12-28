@@ -1,0 +1,36 @@
+names:
+- d_hr
+role: Change from baseline in heart rate, in beats per minute (`d_hr(t) = HR(t) -
+  HR_baseline`), a signed quantity. Used as the observation variable in concentration-DeltaHR
+  exposure-response models -- most often the companion analysis that establishes the
+  first Garnett assumption ("no effect of drug on heart rate") underpinning a concentration-QTc
+  analysis, where the endpoint of interest is the drug-induced *change* rather than
+  the absolute rate.
+source_aliases:
+- alias: DeltaHR
+  note: '`DeltaHR`, `d_hr` -- translate to `d_hr`.'
+  from: header
+- alias: d_hr
+  note: '`DeltaHR`, `d_hr` -- translate to `d_hr`.'
+  from: header
+- alias: d_hr
+  note: '`DeltaHR`, `d_hr` -- translate to `d_hr`.'
+  from: header
+example_models:
+- Mukker_2026_tuvusertib_HR.R
+- Wang_2022_abrocitinib_HR.R
+- Chan_2023_amodiaquine_hr.R
+notes: 'There is a second, model-mechanical reason to prefer `d_hr` over `HR` for
+  a change-from-baseline endpoint: a C-DeltaHR model typically needs the subject''s
+  BASELINE heart rate simultaneously, as the covariate column `HR`, and an observation
+  variable named `HR` would shadow that column inside `model()`. Distinct from `f_hr`
+  (the same excursion normalised to each individual''s own maximum, unitless and bounded
+  in `[0, 1]`) and from `HR` (absolute beats per minute). Residual error follows the
+  standard per-output rule (`addSd` for a single-output model, `addSd_d_hr` when multi-output).
+  Note the deliberate asymmetry with `QTc` / `QTcF`, which are used as the observation
+  name in change-from-baseline concentration-QTc models (`Darpo_2014_racSotalol_QTcF.R`,
+  `Mukker_2026_tuvusertib_QTcF.R`) rather than a `dQTcF` sibling: that predates this
+  entry and there is no covariate-shadowing pressure there, since those models take
+  baseline QTc as `QTC_BL` rather than `QTc`.'
+gloss: canonical change-from-baseline heart rate
+section: Standard clinical PD-output biomarkers

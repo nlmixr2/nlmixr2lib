@@ -1,0 +1,32 @@
+names:
+- T_CPB
+type: continuous
+scope: general
+units: minutes
+description: Total time the patient spent on cardiopulmonary bypass (CPB) during their
+  most recent cardiac-surgery operation. Time-fixed per subject (the duration of the
+  bypass run is a single scalar set at the close of surgery). Captures composite physiological
+  / pharmacological effects of CPB on post-operative drug disposition (hemodilution
+  from priming volume, systemic inflammatory response, transient hepatic / renal hypoperfusion).
+source_aliases:
+- alias: TBYP
+  note: '`TBYP` -- used in `Su_2016_dexmedetomidine.R` (Su 2016 NONMEM column for
+    total bypass time in minutes; Methods ''Full Covariate Model'' equation and Table
+    4 footnote).'
+  from: bullet
+example_models: Su_2016_dexmedetomidine.R
+notes: 'Reference: typically enters as a power-centred effect `(T_CPB / ref)^exponent`.
+  Reference value is paper-specific (cohort median total CPB time): Su 2016 uses 60
+  minutes (overall cohort median, Table 3). General scope because CPB time is a routine
+  clinical covariate in any popPK study of patients undergoing open heart surgery.
+  Distinct from `T_POST_ECMO` (time AFTER decannulation from ECMO -- T_CPB captures
+  the DURATION of the bypass procedure during surgery, not time since the end of it;
+  T_POST_ECMO is time-varying within subject whereas T_CPB is time-fixed). Distinct
+  from `POD` (post-operative day) and `INTRAOP` (binary intra-operative indicator).
+  Per the T_<event> canonical family, the `T_` prefix denotes a procedure-related
+  time covariate; for T_CPB the "event" is the bypass run itself and the column carries
+  the duration of that run. Future paediatric / adult cardiac-surgery popPK extractions
+  that retain CPB time should reuse this canonical.'
+gloss: canonical for total cardiopulmonary bypass duration during the most recent
+  cardiac surgery
+section: Surgical history / disease state

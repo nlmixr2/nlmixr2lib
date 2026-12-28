@@ -1,0 +1,11 @@
+names:
+- nph
+role: 'Neutral protamine Hagedorn human insulin isophane suspension (intermediate-acting),
+  as an absorption depot feeding `central_hum`: `depot_nph`, `lka_nph`, `ltlag_nph`.'
+source_aliases:
+- alias: NPH
+  note: '`NPH` -- Tham 2017.'
+  from: header
+example_models: Tham_2017_insulin.R
+gloss: canonical NPH (human insulin isophane suspension) formulation suffix
+section: Subcutaneous insulin product suffixes

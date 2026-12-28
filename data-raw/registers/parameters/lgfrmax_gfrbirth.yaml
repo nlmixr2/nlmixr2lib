@@ -1,0 +1,12 @@
+names:
+- lgfrmax_gfrbirth
+- gfrmax_gfrbirth
+type: log-transformed-pk
+role: 'Plateau of a postnatal glomerular-filtration-rate rise expressed relative to
+  the GFR at birth (unitless, >= 1 for a rising GFR): `gfr_gfrbirth <- 1 + (gfrmax_gfrbirth
+  - 1) * PNA^hill / (pna50^hill + PNA^hill)`.'
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. Uses the `gfrmax` plateau stem of `Wu_2024_gfr_maturation.R`;
+  the relative form exists because only the ratio is identifiable from serum creatinine.
+gloss: canonical log-transformed steady-state GFR relative to GFR at birth
+section: Bare structural PK parameters

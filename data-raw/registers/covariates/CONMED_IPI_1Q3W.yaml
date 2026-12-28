@@ -1,0 +1,24 @@
+names:
+- CONMED_IPI_1Q3W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving nivolumab in combination with ipilimumab 1 mg/kg
+  every 3 weeks (4-dose induction); 0 = otherwise. The low-intensity counterpart of
+  [[CONMED_IPI_3Q3W]], typically the flip of the nivolumab-3 / ipilimumab-1 versus
+  nivolumab-1 / ipilimumab-3 induction pairing.
+reference_category: 0 (any non-1Q3W regimen -- monotherapy, chemotherapy combination,
+  or another ipilimumab schedule).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` level 1 (Hu 2024 Appendix File S2 NONMEM control stream) -- decompose
+    into `CONMED_IPI_1Q3W = as.integer(COMBO == 1)`.'
+  from: bullet
+example_models: Hu_2024_nivolumab.R
+notes: Completes the `CONMED_IPI_<dose>Q<interval>W` schedule family alongside `CONMED_IPI_3Q3W`
+  and `CONMED_IPI_1Q6W`. In Zhang 2019 this schedule was folded into the reference
+  group because its CL effect was not significant, so the two papers' reference groups
+  differ; a model that uses this canonical must state which schedules its own reference
+  pools. The regimen-agnostic union is [[CONMED_IPI_ANY]].
+gloss: canonical for nivolumab + ipilimumab 1 mg/kg q3w combination indicator
+section: Concomitant / prior medication

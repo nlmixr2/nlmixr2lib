@@ -1,0 +1,14 @@
+names:
+- akt_0
+- pi3k_0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  akt_0: initial or steady-state inactive intracellular AKT concentration.
+  pi3k_0: initial or steady-state inactive intracellular PI3K concentration.
+example_models:
+- Song_2023_interleukin6_signaling_qsp.R
+- Zhou_2024_HER2breastCancer_qsp.R
+gloss: canonical parameters shared by the Sevrin 2024 and Song 2023 and Zhou 2024
+  models
+section: Parameters shared within one model lineage

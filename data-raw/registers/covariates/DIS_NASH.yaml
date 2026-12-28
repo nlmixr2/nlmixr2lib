@@ -1,0 +1,24 @@
+names:
+- DIS_NASH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant enrolled for nonalcoholic steatohepatitis (NASH, now
+  termed metabolic dysfunction-associated steatohepatitis, MASH), 0 = otherwise. Time-fixed
+  per subject. A cohort / indication flag in an analysis that pools NASH participants
+  with other indications, not a histological severity measure.
+reference_category: 0 (participant of another indication; record the complement per
+  model -- type 2 diabetes in the founding model).
+source_aliases:
+- alias: DIS_MASH
+  note: '`DIS_MASH` -- the current nomenclature; use `DIS_NASH`, not a second column.'
+  from: bullet
+example_models: Yu_2024_cotadutide.R
+notes: Record the paper's entry criteria (NAS threshold, fibrosis stages, biopsy window)
+  in `covariateData[[DIS_NASH]]$notes`, since NASH trials differ in them. Distinct
+  from `NASF` (an integer NAS-plus-fibrosis severity score used as a continuous covariate
+  within a NAFLD population) and from `DIS_CIRRHOSIS` (a plain cirrhosis diagnosis,
+  which NASH entry criteria of F1-F3 exclude). Specific scope until a second paper
+  pools a NASH cohort with another indication.
+gloss: canonical for nonalcoholic steatohepatitis (NASH / MASH) indication indicator
+section: Disease state (cross-population indicators)
