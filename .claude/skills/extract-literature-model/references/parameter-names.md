@@ -1065,7 +1065,7 @@ Every model function body begins with:
 
 ```r
 description <- "<One-sentence summary used in model listings>"
-reference   <- "<Full citation including DOI>"
+reference   <- "<Full citation including DOI>"   # c("<paper>", "<FDA review>") when one analysis is reported in two places
 units       <- list(time = "<unit>", dosing = "<unit>", concentration = "<unit>")
 covariateData <- list(
   <NAME> = list(
