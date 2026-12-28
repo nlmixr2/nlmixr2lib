@@ -1,0 +1,8 @@
+names:
+- cmem
+role: Meropenem bath / medium concentration state (mg/L) in hollow-fiber infection-model
+  time-kill PD; dosed by the user and declines at the simulated HFIM elimination rate,
+  driving the Hill-type meropenem killing term on each bacterial subpopulation.
+example_models: Rees_2018_meropenem_ciprofloxacin.R
+gloss: canonical meropenem bath-concentration state
+section: Bare drug-state PK compartments (combination antibiotic / TB)

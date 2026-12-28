@@ -1,0 +1,27 @@
+names:
+- SARS_VARIANT_OMICRON
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the infecting SARS-CoV-2 lineage is Omicron (any sublineage), 0 =
+  another lineage or lineage not determined. Time-fixed per infection, set by sequencing
+  or a variant-specific PCR. One of a set of mutually exclusive `SARS_VARIANT_<lineage>`
+  indicators decomposed from a single lineage column; a model registers only the lineages
+  whose effect it estimates, and the remaining lineages form the reference group.
+reference_category: 0. In the founding model the reference group pools pre-variant-of-concern,
+  Alpha and Delta infections (`SARS_VARIANT_OMICRON = SARS_VARIANT_UNKNOWN = 0`).
+source_aliases:
+- alias: cat_LineageBroad
+  note: '`cat_LineageBroad` (group `G_Omicron`) -- the same NBA-cohort Monolix fit
+    as re-used by Esmaeili 2024 (deposited `populationParameters.txt`; Supplementary
+    Table S1 prints the row as the deviation for ''delta/other'').'
+  from: bullet
+example_models:
+- Owens_2024_covid19_treiv.R
+- Esmaeili_2024_nirmatrelvir_covid19.R
+notes: SARS-CoV-2-specific; parallel to the `DENV_SEROTYPE<n>` decomposition. Record
+  the lineages that make up the reference group in `covariateData[[SARS_VARIANT_OMICRON]]$reference_category`,
+  because it differs between papers. Register a `SARS_VARIANT_DELTA` (etc.) sibling
+  when a paper estimates that lineage separately.
+gloss: canonical for infecting SARS-CoV-2 Omicron lineage indicator
+section: Infectious disease

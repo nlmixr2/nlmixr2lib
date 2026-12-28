@@ -1,0 +1,38 @@
+names:
+- UACR
+type: continuous
+scope: general
+units: mg/g
+description: 'Urine albumin-to-creatinine ratio (UACR), a renal-damage biomarker quantifying
+  albuminuria. UACR is the spot-urine albumin concentration divided by the spot-urine
+  creatinine concentration; it approximates 24-hour urinary albumin excretion (in
+  mg/day) because creatinine excretion is roughly constant at ~1 g/day in an adult.
+  UACR is the principal albuminuria measure in KDIGO chronic-kidney-disease (CKD)
+  staging, with thresholds A1 (< 30 mg/g, normal-to-mildly increased), A2 (30-300
+  mg/g, moderately increased), and A3 (> 300 mg/g, severely increased). Distinct from
+  the function markers `CRCL` / `CREAT` / `BUN`: UACR captures upstream glomerular
+  albumin leak (kidney *damage*), whereas CRCL / CREAT / BUN capture downstream filtration
+  rate (kidney *function*). Both axes are routinely reported together in diabetic-kidney-disease
+  (DKD) and CKD popPK / PD studies. Time-fixed at baseline by default; document baseline-vs-time-varying
+  status per model via `covariateData[[UACR]]$notes`. Units: urine albumin in mg per
+  gram of urine creatinine. Equivalent to mg/mmol scaled by 8.84 (1 mg/g ~= 0.113
+  mg/mmol). Document the unit used in each model via `covariateData[[UACR]]$units`.'
+source_aliases:
+- alias: UACR0
+  note: '`UACR0` -- Goulooze 2022 paper convention for baseline UACR (the `0` suffix
+    denotes the baseline / pre-randomisation value).'
+  from: bullet
+example_models:
+- Goulooze_2022_finerenone.R
+- Goulooze_2022_finerenone_uacr.R
+- Goulooze_2022_finerenone_egfr.R
+notes: 'Reference: used either as a centred linear effect on `(UACR - ref)` or as
+  a power scaling `(UACR / ref)^exponent`. Reference values observed: 800 mg/g (Goulooze
+  2022 serum-potassium analysis centring value) and 850 mg/g (Goulooze 2022 UACR /
+  eGFR analysis centring value); both are close to the FIDELIO-DKD cohort median of
+  852 mg/g. Promoted from specific to general scope alongside the Goulooze 2022 UACR
+  / eGFR extraction, which was the second paper to register the column (as the original
+  entry anticipated). Distinct from the `uacr` COMPARTMENT, which is the modelled
+  UACR time course; this column is the time-fixed observed baseline.'
+gloss: canonical for urine albumin-to-creatinine ratio
+section: Renal / hepatic function

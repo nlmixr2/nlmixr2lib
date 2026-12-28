@@ -82,7 +82,7 @@ cells.
 | `mw` | 148000 g/mol | Table 2, `MWmAbs` |
 | `f_recy_cyno`, `f_kint_cyno` | 4, 1/4 | Table 2 footnote |
 | `egf` | 2.36e-3 nM | Text after Eq. 6 |
-| `navo` | 6.02e23 1/mol | Text after Eq. 11 |
+| `avogadro` | 6.02e23 1/mol | Text after Eq. 11 |
 | `kon` | `= konL` | Table 2, `konC = konL` |
 | `kd_invitro` | 7 nM | Table 4, zalutumumab 7e-9 M |
 | `sfiviv` | 2.1 | Results, "Evaluation against in vivo data"; equals `KM,cell / KM,PK`, so in vivo `KD = KD(in vitro) / 2.1` (Eq. 18 orientation; see Assumptions and deviations) |
@@ -144,7 +144,7 @@ The paper reports two computed quantities: the number of relevant cells
 
 ```{r derived}
 th <- as.list(theta)
-sf_unit <- 1e9 / th$navo
+sf_unit <- 1e9 / th$avogadro
 ksyn_h <- th$ksyn_target * 60
 bmax_nmol <- th$bmax_pk / th$mw * 1e6
 n_cell <- th$kint * bmax_nmol / (ksyn_h * sf_unit)

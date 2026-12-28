@@ -1,0 +1,12 @@
+names:
+- ldf
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ldf: log-transformed first-order loss rate constant of the immune effector response.
+example_models:
+- Yamaguchi_2024_covid19_viral_dynamics.R
+- Zhang_2023_covid19_tcle_immune.R
+gloss: canonical log-transformed first-order loss rate constant of the immune effector
+  response, Yamaguchi 2024 and Zhang 2023 models
+section: Parameters shared within one model lineage

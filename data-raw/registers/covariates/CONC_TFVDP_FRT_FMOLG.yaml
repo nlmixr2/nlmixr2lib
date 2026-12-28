@@ -1,0 +1,22 @@
+names:
+- CONC_TFVDP_FRT_FMOLG
+type: continuous
+scope: specific
+units: fmol/g
+description: Female reproductive tract (FRT) tissue tenofovir-diphosphate (TFVdp,
+  the intracellular active anabolite) concentration, on the BLT-humanized-mouse scale,
+  supplied externally as an exogenous covariate driving the landmark protection exposure-response
+  model. No PK compartment in the consuming model.
+example_models: Wahl_2017_tenofovir_frt_tfvdp.R
+notes: 'Reference: enters `prob_protection = E0 + (Emax - E0) * C^H / (EC50^H + C^H)`;
+  0 gives `prob_protection = E0`. Member of the `CONC_<DRUG>_<UNITS>` family. Distinct
+  from the registered `CONC_TFVDP_FMOLMC` (Jayachandran 2021) by **both** matrix (whole
+  FRT tissue versus mucosal mononuclear cells) and unit basis (`FMOLG`, femtomoles
+  per gram of tissue, versus `FMOLMC`, femtomoles per million cells); the two bases
+  cannot be interconverted without a per-gram cell count, which is why this matrix-and-unit-qualified
+  sibling name is registered rather than reusing that canonical, as its Notes direct.
+  Like `CONC_TFV_FRT_NGG`, the model was fitted on BLT-equivalent concentrations obtained
+  by scaling the parallel BALB/c FRT TFVdp by the BLT:BALB/c median ratio 0.62.'
+gloss: canonical for female-reproductive-tract tissue tenofovir-diphosphate concentration
+  driving an HIV-PrEP protection landmark model
+section: Drug exposure metrics

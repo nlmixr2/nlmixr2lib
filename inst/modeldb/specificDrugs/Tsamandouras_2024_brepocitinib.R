@@ -93,7 +93,7 @@ Tsamandouras_2024_brepocitinib <- function() {
 
     # Placebo effect: THETA(5)-THETA(6), Eq. 10.
     logitpmax <- logit(0.489); label("Logit of the maximum placebo effect Pmax, a fraction of baseline PASI; Pmax = 0.489 (unitless)") # Table 2 Pmax = 0.489 (RSE 8.41%); Online Resource 1 LGPMAX = LOG(TVPMAX/(1-TVPMAX))
-    lkpbo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
+    lkplacebo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
 
     # Zero-inflated beta likelihood: THETA(7)-THETA(9), Eq. 3-8 and 13.
     lphi <- log(31.25); label("Precision phi of the beta distribution of PASI/72 (unitless)") # Table 2 phi = 31.25 (RSE 8.74%)
@@ -113,7 +113,7 @@ Tsamandouras_2024_brepocitinib <- function() {
     kout <- exp(lkout)
     kin <- kout
     pmax <- expit(logitpmax)
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
     phi <- exp(lphi)
 
     # Type I indirect response on the latent variable R, Eq. 12, with

@@ -1,0 +1,16 @@
+names:
+- CONMED_MP
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant 6-mercaptopurine (6-MP), 0 = not.
+reference_category: 0 (no concomitant 6-MP).
+source_aliases:
+- alias: MP
+  note: '`MP` -- used in `Rosario_2015_vedolizumab.R`.'
+  from: header
+example_models: Rosario_2015_vedolizumab.R
+notes: Second thiopurine immunomodulator used in IBD maintenance; typically mutually
+  exclusive with `CONMED_AZA` for a given subject.
+gloss: canonical for concomitant 6-mercaptopurine
+section: Concomitant / prior medication
