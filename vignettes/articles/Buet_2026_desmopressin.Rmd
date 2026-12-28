@@ -1,0 +1,493 @@
+---
+title: "Desmopressin (DDAVP) in mild hemophilia A (Buet 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Desmopressin (DDAVP) in mild hemophilia A (Buet 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Buet_2026_desmopressin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Buet_2026_desmopressin"))$description`
+* Article: [Res Pract Thromb Haemost 2026](https://doi.org/10.1016/j.rpth.2026.107022)
+
+This is a mechanism-based population PK/PD model of desmopressin
+(1-deamino-8-D-arginine vasopressin, DDAVP) given as a single 30-minute
+intravenous infusion. DDAVP plasma concentration drives the regulated release
+of von Willebrand factor antigen (VWF:Ag) and factor VIII activity (FVIII:C)
+from a shared endothelial storage pool (Weibel-Palade bodies), and rising VWF
+prolongs FVIII survival by binding and protecting it from clearance. The model
+has three measured outputs: `Cc` (DDAVP, ng/mL), `Cvwf` (VWF:Ag, IU/mL) and
+`Cfviii` (FVIII:C, IU/mL). The published figures report VWF:Ag and FVIII:C in
+IU/dL (= 100 x IU/mL), the convention used throughout this vignette.
+
+# Population
+
+The model was fitted to 931 measurements from 72 patients (48 males with mild
+hemophilia A, FVIII:C 5-40 IU/dL, and 24 symptomatic female carriers), with a
+median age of 32 years (range 5-71) and median body weight of 70 kg (range
+19-135), in a multicenter retrospective analysis of the French GIDEMHA and
+GIDEHAC cohorts (Buet 2026, Table 1). Median baseline levels were 89 IU/dL for
+VWF:Ag and 28 IU/dL for FVIII:C; 48.6% of patients were ABO blood group O. Each
+patient received a single IV DDAVP infusion of 0.2-0.4 ug/kg (capped at 30 ug)
+over 30 minutes. Only the first administration per patient was analysed.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Buet_2026_desmopressin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Buet_2026_desmopressin.R`. The table below
+collects the key values (all from Buet 2026 Table 2 unless noted).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (DDAVP CL) | 8.25 L/h | Table 2, Fixed effects |
+| `lvc` (DDAVP V1) | 17.09 L | Table 2, Fixed effects |
+| `lvp` (DDAVP V2) | 7.57 L | Table 2, Fixed effects |
+| `lq` (DDAVP Q) | 8.54 L/h | Table 2, Fixed effects |
+| `emax` (Emax) | 115 (fixed) | Table 2, Fixed effects |
+| `lec50` (EC50) | 0.13 ng/mL (fixed) | Table 2, Fixed effects |
+| `fconst_vwf` | 0.05 (fixed) | Table 2, Fixed effects |
+| `lrbase_vwf` (baseline VWF) | 0.99 IU/mL | Table 2, Fixed effects |
+| `lkout_vwf` (Kout,VWF) | 0.092 1/h | Table 2, Fixed effects |
+| `ksyn_pool` (Ksynt,pool) | 0.087 1/h | Not tabulated; calibrated to Figure 2B (see Assumptions) |
+| `lrbase_fviii` (baseline FVIII, female) | 0.38 IU/mL | Table 2, Fixed effects |
+| `kout_free` (Kout,free) | 0.35 1/h (fixed) | Table 2, Fixed effects |
+| `lkout_bound` (Kout,bound) | 0.15 1/h | Table 2, Fixed effects |
+| `kd` (KD) | 0.02 IU/mL (fixed) | Table 2, Fixed effects |
+| `alpha_fviii` | 1.28 | Table 2, Fixed effects |
+| `fconst_fviii` | 0.05 (fixed) | Table 2, Fixed effects |
+| `e_wt_cl`, `e_wt_vc` | 0.32, 0.73 | Table 2, Covariate effects |
+| `e_wt_rbase_vwf` | 0.29 | Table 2, Covariate effects |
+| `e_blood_group_o_rbase_vwf` | -0.20 | Table 2, Covariate effects |
+| `e_age_kout_vwf` | -0.23 | Table 2, Covariate effects |
+| `e_sexf_rbase_fviii` (male, 1-SEXF) | -0.48 | Table 2, Covariate effects |
+| `e_age_rbase_fviii` | 0.31 | Table 2, Covariate effects |
+| `d/dt(pool)`, `d/dt(vwf)`, `d/dt(fviii)` | n/a | Methods, release / turnover equations |
+
+```{r load-model}
+mod <- readModelDb("Buet_2026_desmopressin")
+```
+
+# Typical-value replication of Figure 2B
+
+Figure 2B of Buet 2026 shows the typical (population-median) DDAVP, VWF:Ag and
+FVIII:C profiles over 12-24 h after a standardized 0.3 ug/kg IV dose. We
+reproduce the typical profiles with the random effects zeroed. Because the
+cohort of Figure 2B pools males and carriers, we show both the male
+(reference) and female (carrier) typical profiles.
+
+```{r figure-2b}
+mod_typ <- mod |> rxode2::zeroRe()
+
+typ_events <- function(sexf, wt = 70, age = 32, grpO = 0, dose = 0.3 * 70) {
+  data.frame(
+    id = 1L,
+    time = c(0, seq(0, 12, by = 0.05)),
+    evid = c(1L, rep(0L, length(seq(0, 12, by = 0.05)))),
+    amt = c(dose, rep(0, length(seq(0, 12, by = 0.05)))),
+    dur = c(0.5, rep(0, length(seq(0, 12, by = 0.05)))),
+    cmt = "central", dvid = 1L,
+    WT = wt, AGE = age, SEXF = sexf, BLOOD_GROUP_O = grpO
+  )
+}
+
+sim_typ <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_typ, typ_events(sexf = 0)) |>
+    as.data.frame() |> dplyr::mutate(sex = "male"),
+  rxode2::rxSolve(mod_typ, typ_events(sexf = 1)) |>
+    as.data.frame() |> dplyr::mutate(sex = "female")
+) |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(
+    DDAVP = Cc,
+    `VWF:Ag` = Cvwf * 100, # IU/mL -> IU/dL
+    `FVIII:C` = Cfviii * 100
+  )
+
+sim_typ |>
+  tidyr::pivot_longer(c(DDAVP, `VWF:Ag`, `FVIII:C`),
+    names_to = "analyte", values_to = "value"
+  ) |>
+  dplyr::mutate(analyte = factor(analyte, c("DDAVP", "VWF:Ag", "FVIII:C"))) |>
+  ggplot(aes(time, value, colour = sex)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after DDAVP (h)", y = "Concentration / activity",
+    title = "Typical-value replication of Figure 2B",
+    caption = "Replicates Figure 2B of Buet 2026 (DDAVP ng/mL; VWF:Ag, FVIII:C IU/dL)."
+  )
+```
+
+The published Figure 2B typical profiles peak at roughly: DDAVP ~0.75 ng/mL at
+the end of infusion; VWF:Ag ~205 IU/dL at ~1 h declining to ~130 IU/dL at 11 h;
+FVIII:C ~110 IU/dL at ~1 h declining to ~50 IU/dL. We check the female typical
+profile (the cohort carrier profile that drives the upper FVIII envelope)
+against these landmarks with tolerant bounds.
+
+```{r figure-2b-check}
+fem <- dplyr::filter(sim_typ, sex == "female")
+peak <- function(x) max(x, na.rm = TRUE)
+at <- function(df, tt, col) df[[col]][which.min(abs(df$time - tt))]
+
+ddavp_peak <- peak(fem$DDAVP)
+vwf_peak <- peak(fem$`VWF:Ag`)
+fviii_peak <- peak(fem$`FVIII:C`)
+vwf_11 <- at(fem, 11, "VWF:Ag")
+fviii_11 <- at(fem, 11, "FVIII:C")
+
+stopifnot(
+  # DDAVP peak is governed directly by the Table 2 PK parameters.
+  ddavp_peak > 0.6 && ddavp_peak < 1.3,
+  # VWF:Ag roughly doubles to ~2x baseline (~99 IU/dL) near 1 h.
+  vwf_peak > 160 && vwf_peak < 240,
+  # FVIII:C peaks around 110 IU/dL in carriers.
+  fviii_peak > 90 && fviii_peak < 140,
+  # Both decline but stay well above baseline at 11 h.
+  vwf_11 > 110 && vwf_11 < 160,
+  fviii_11 > 45 && fviii_11 < 75
+)
+```
+
+# Covariate effects the paper quantifies
+
+Two covariate effects are reported by Buet 2026 as exposure ratios and are
+reproduced deterministically here (typical individuals, random effects zeroed).
+
+**Blood group O lowers VWF:Ag exposure.** Buet 2026 reports an 18% reduction
+(AUC ratio 0.82, 90% CI 0.76-0.88) for blood group O relative to non-O. The
+effect enters as `exp(-0.20 * BLOOD_GROUP_O)` on baseline VWF, and since the
+whole VWF trajectory scales with baseline, the AUC ratio equals `exp(-0.20)`.
+
+**Female sex raises FVIII:C exposure.** Buet 2026 reports 54% higher FVIII AUC
+in women than men (AUC ratio 1.54, 90% CI 1.33-1.77). In the model the FVIII
+trajectory scales with baseline FVIII, and the male/female contrast enters as
+`exp(-0.48 * (1 - SEXF))`, so the female/male AUC ratio equals `exp(0.48)`.
+
+```{r covariate-ratios}
+auc24 <- function(sexf, grpO) {
+  # Keep the time = 0 baseline row so PKNCA can anchor AUC(0-12); dedup the
+  # dose / observation records that share t = 0.
+  s <- rxode2::rxSolve(mod_typ, typ_events(sexf = sexf, grpO = grpO)) |>
+    as.data.frame() |>
+    dplyr::distinct(time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  c(
+    vwf = PKNCA::pk.calc.auc(s$Cvwf, s$time, interval = c(0, 12), method = "linear"),
+    fviii = PKNCA::pk.calc.auc(s$Cfviii, s$time, interval = c(0, 12), method = "linear")
+  )
+}
+
+non_o <- auc24(sexf = 0, grpO = 0)
+grp_o <- auc24(sexf = 0, grpO = 1)
+male <- auc24(sexf = 0, grpO = 0)
+female <- auc24(sexf = 1, grpO = 0)
+
+vwf_o_ratio <- unname(grp_o["vwf"] / non_o["vwf"])
+fviii_sex_ratio <- unname(female["fviii"] / male["fviii"])
+
+knitr::kable(
+  data.frame(
+    Effect = c("Blood group O / non-O on VWF:Ag AUC",
+               "Female / male on FVIII:C AUC"),
+    Model = round(c(vwf_o_ratio, fviii_sex_ratio), 3),
+    Published = c("0.82 (0.76-0.88)", "1.54 (1.33-1.77)")
+  ),
+  caption = "Covariate exposure ratios: model vs. Buet 2026."
+)
+
+stopifnot(
+  # The VWF trajectory scales linearly with baseline, so the AUC ratio equals
+  # exp(-0.20) = 0.819 up to ODE-solver tolerance; this matches the published
+  # 0.82 exactly.
+  abs(vwf_o_ratio - exp(-0.20)) < 1e-3,
+  abs(vwf_o_ratio - 0.82) < 0.01,
+  # exp(0.48) = 1.616; the published cohort AUC ratio 1.54 folds in the
+  # correlated age/weight differences between sexes, so the model's pure
+  # sex effect is slightly larger. Direction and magnitude agree.
+  abs(fviii_sex_ratio - exp(0.48)) < 1e-3,
+  fviii_sex_ratio > 1.45 && fviii_sex_ratio < 1.70
+)
+```
+
+# DDAVP pharmacokinetics (PKNCA)
+
+DDAVP itself is a conventional two-compartment IV drug, so standard NCA applies.
+For a typical 70 kg adult given 21 ug IV, the area under the DDAVP curve to
+infinity should equal dose / CL = 21 / 8.25 = 2.55 ng*h/mL.
+
+```{r pknca}
+nca_events <- data.frame(
+  id = 1L,
+  time = c(0, seq(0, 24, by = 0.1)),
+  evid = c(1L, rep(0L, length(seq(0, 24, by = 0.1)))),
+  amt = c(21, rep(0, length(seq(0, 24, by = 0.1)))),
+  dur = c(0.5, rep(0, length(seq(0, 24, by = 0.1)))),
+  cmt = "central", dvid = 1L,
+  WT = 70, AGE = 32, SEXF = 0, BLOOD_GROUP_O = 0
+)
+
+sim_nca <- rxode2::rxSolve(mod_typ, nca_events) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "0.3 ug/kg IV") |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 21, treatment = "0.3 ug/kg IV")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+knitr::kable(nca_wide, digits = 3,
+  caption = "Simulated DDAVP NCA for a typical 70 kg adult (21 ug IV).")
+
+aucinf <- nca_wide[["aucinf.obs"]]
+stopifnot(
+  # AUCinf must equal Dose/CL for a linear model: 21 / 8.25 = 2.545.
+  abs(aucinf - 21 / 8.25) / (21 / 8.25) < 0.02
+)
+```
+
+# Steady-state hold (no dose)
+
+Without a DDAVP dose the pool, VWF:Ag and FVIII:C must sit exactly at their
+baselines: the synthesis rates are derived from the steady-state condition, so
+the states should not drift.
+
+```{r steady-state}
+hold_events <- data.frame(
+  id = 1L, time = seq(0, 48, by = 1), evid = 0L, amt = 0, dur = 0,
+  cmt = "central", dvid = 1L, WT = 70, AGE = 32, SEXF = 1, BLOOD_GROUP_O = 0
+)
+hold <- rxode2::rxSolve(mod_typ, hold_events) |> as.data.frame()
+
+stopifnot(
+  max(abs(hold$pool - 1)) < 1e-6,
+  max(abs(hold$Cvwf - 0.99)) < 1e-4, # baseline VWF (reference covariates)
+  max(abs(hold$Cfviii - 0.38)) < 1e-4 # baseline FVIII (female reference)
+)
+```
+
+# Endothelial pool depletion and recovery (Supplementary Figure 3)
+
+Supplementary Figure 3 shows the storage pool nearly completely depleting within
+the first hours after DDAVP and recovering over the following day. The model
+reproduces the rapid depletion to a near-empty pool followed by first-order
+recovery.
+
+```{r pool-recovery}
+pool_events <- data.frame(
+  id = 1L,
+  time = c(0, seq(0, 48, by = 0.1)),
+  evid = c(1L, rep(0L, length(seq(0, 48, by = 0.1)))),
+  amt = c(21, rep(0, length(seq(0, 48, by = 0.1)))),
+  dur = c(0.5, rep(0, length(seq(0, 48, by = 0.1)))),
+  cmt = "central", dvid = 1L,
+  WT = 70, AGE = 32, SEXF = 1, BLOOD_GROUP_O = 0
+)
+pool <- rxode2::rxSolve(mod_typ, pool_events) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0)
+
+ggplot(pool, aes(time, pool * 100)) +
+  geom_line(colour = "coral") +
+  labs(
+    x = "Time after DDAVP (h)", y = "Endothelial pool (% of baseline)",
+    title = "Endothelial storage pool depletion and recovery",
+    caption = "Qualitatively reproduces Supplementary Figure 3 of Buet 2026."
+  )
+
+stopifnot(
+  # Near-complete depletion within the first few hours.
+  min(pool$pool) < 0.05,
+  pool$time[which.min(pool$pool)] < 4,
+  # Substantial (not full) recovery by the end of the window.
+  pool$pool[which.min(abs(pool$time - 48))] > 0.5
+)
+```
+
+# Tachyphylaxis under repeated dosing (Figure 5)
+
+Figure 5 shows that repeated DDAVP doses give comparable DDAVP peaks but
+progressively attenuated VWF:Ag and FVIII:C responses, reflecting depletion of
+the endothelial pool. We simulate three doses at 12 h intervals and confirm the
+peak responses decline across doses.
+
+```{r tachyphylaxis}
+dose_times <- c(0, 12, 24)
+obs <- seq(0, 48, by = 0.1)
+tachy_events <- data.frame(
+  id = 1L,
+  time = c(dose_times, obs),
+  evid = c(rep(1L, length(dose_times)), rep(0L, length(obs))),
+  amt = c(rep(21, length(dose_times)), rep(0, length(obs))),
+  dur = c(rep(0.5, length(dose_times)), rep(0, length(obs))),
+  cmt = "central", dvid = 1L,
+  WT = 70, AGE = 32, SEXF = 1, BLOOD_GROUP_O = 0
+)
+tachy <- rxode2::rxSolve(mod_typ, tachy_events) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0)
+
+peak_in <- function(df, lo, hi, col) max(df[[col]][df$time > lo & df$time <= hi], na.rm = TRUE)
+vwf_peaks <- c(
+  peak_in(tachy, 0, 12, "Cvwf"),
+  peak_in(tachy, 12, 24, "Cvwf"),
+  peak_in(tachy, 24, 36, "Cvwf")
+) * 100
+ddavp_peaks <- c(
+  peak_in(tachy, 0, 12, "Cc"),
+  peak_in(tachy, 12, 24, "Cc"),
+  peak_in(tachy, 24, 36, "Cc")
+)
+
+knitr::kable(
+  data.frame(
+    Dose = seq_len(3),
+    `DDAVP peak (ng/mL)` = round(ddavp_peaks, 3),
+    `VWF:Ag peak (IU/dL)` = round(vwf_peaks, 1),
+    check.names = FALSE
+  ),
+  caption = "DDAVP vs. VWF:Ag peaks across three repeated doses (tachyphylaxis)."
+)
+
+stopifnot(
+  # DDAVP peaks are comparable across doses (within ~10%).
+  (max(ddavp_peaks) - min(ddavp_peaks)) / max(ddavp_peaks) < 0.10,
+  # VWF:Ag peak response attenuates with each successive dose.
+  vwf_peaks[2] < vwf_peaks[1],
+  vwf_peaks[3] < vwf_peaks[2]
+)
+```
+
+# Between-subject variability
+
+A small virtual cohort (200 subjects) drawn from the study covariate
+distribution illustrates the interindividual spread of the FVIII:C response.
+
+```{r vpc-cohort}
+set.seed(74123)
+n <- 200L
+cohort <- data.frame(
+  id = seq_len(n),
+  WT = round(runif(n, 40, 100)),
+  AGE = round(runif(n, 10, 65)),
+  SEXF = rbinom(n, 1, 0.33),
+  BLOOD_GROUP_O = rbinom(n, 1, 0.49)
+)
+obs2 <- seq(0, 12, by = 0.25)
+ev <- do.call(rbind, lapply(seq_len(n), function(i) {
+  data.frame(
+    id = cohort$id[i],
+    time = c(0, obs2),
+    evid = c(1L, rep(0L, length(obs2))),
+    amt = c(0.3 * cohort$WT[i], rep(0, length(obs2))),
+    dur = c(0.5, rep(0, length(obs2))),
+    cmt = "central", dvid = 1L,
+    WT = cohort$WT[i], AGE = cohort$AGE[i],
+    SEXF = cohort$SEXF[i], BLOOD_GROUP_O = cohort$BLOOD_GROUP_O[i]
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(mod, ev) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0)
+
+sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Cfviii * 100, 0.05, na.rm = TRUE),
+    med = quantile(Cfviii * 100, 0.50, na.rm = TRUE),
+    hi = quantile(Cfviii * 100, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "forestgreen") +
+  geom_line(colour = "forestgreen") +
+  geom_hline(yintercept = c(50, 80), linetype = "dashed") +
+  labs(
+    x = "Time after DDAVP (h)", y = "FVIII:C (IU/dL)",
+    title = "FVIII:C response of a 200-subject virtual cohort",
+    caption = "90% prediction interval; dashed lines mark the 50 and 80 IU/dL thresholds."
+  )
+
+stopifnot(
+  # Median peak FVIII:C is a clinically meaningful response above baseline.
+  max(
+    sim_vpc |> dplyr::group_by(time) |>
+      dplyr::summarise(m = median(Cfviii * 100), .groups = "drop") |>
+      dplyr::pull(m)
+  ) > 60
+)
+```
+
+# Assumptions and deviations
+
+- **Emax is used literally as 115, not 1.15.** Buet 2026 Table 2 reports
+  `Emax 115 (fixed)` and the Methods describe it as "~115% of the baseline
+  turnover rate". Read as a large release-rate scalar (115), DDAVP drives the
+  storage pool to near-complete depletion within the first hour and delivers a
+  transient VWF:Ag / FVIII:C burst that peaks at ~1 h, matching Figure 2B and
+  the near-complete pool depletion of Supplementary Figure 3. Read as 1.15, the
+  response rises slowly and peaks at ~7 h, inconsistent with both figures. The
+  maintainers therefore use 115.
+- **EC50 units.** Table 2 prints `EC50 = 0.13` with a "UI/mL" unit label and the
+  Results restate it as "13 IU/dL". The release signal is driven by the DDAVP
+  plasma concentration (`Cc`, ng/mL), so the value is interpreted as 0.13 ng/mL
+  (DDAVP concentration units); the IU-based labels are transcription artifacts
+  of the same 0.13 number. EC50 is marked "fixed" yet also carries IIV
+  (omega EC50 159% CV) in Table 2, so the typical value is fixed with the IIV
+  retained.
+- **Synthesis rates derived from steady state.** Table 2 reports a VWF
+  constitutive synthesis rate of 6.9 IU/dL/h (0.069 IU/mL/h; mislabelled
+  "Ksynth,pool" in the table). This value does not reconcile with the estimated
+  baseline VWF:Ag of 99 IU/dL and the VWF elimination rate of 0.092 1/h
+  (0.069 / 0.092 = 75 IU/dL, not 99). Figure 2B shows a baseline of ~99 IU/dL,
+  so the maintainers parameterised the model with the estimated baselines as
+  primary and derived the VWF and FVIII synthesis rates from the baseline x
+  elimination steady-state condition, which reproduces the figure baselines
+  exactly.
+- **Pool replenishment rate `Ksynt,pool` is not tabulated.** The pool
+  turnover rate constant that sets the amplitude, timing and recovery of the
+  burst has no reported value (Table 2's "Ksynth,pool" row is actually the VWF
+  synthesis rate, as above). The maintainers calibrated it to 0.087 1/h to
+  reproduce the Figure 2B typical-value VWF:Ag (~205 IU/dL) and FVIII:C
+  (~110 IU/dL) peaks. A single constant cannot simultaneously reproduce both
+  the Figure 2B peaks and the slower Supplementary Figure 3 recovery (~50% at
+  24 h implies ~0.029 1/h); the value here favours the primary single-dose
+  response figure. Tachyphylaxis is therefore reproduced qualitatively (the
+  direction and ordering of the attenuation) rather than to the exact
+  magnitude of Figure 5.
+- **Sex covariate encoding.** Buet 2026 reports the sex effect on baseline
+  FVIII:C against a male indicator (coefficient -0.48, female as reference). It
+  is encoded here with the canonical `SEXF` column as `exp(-0.48 * (1 - SEXF))`,
+  keeping the reported female typical baseline (0.38 IU/mL) and making males
+  exp(-0.48) = 0.62 of it, consistent with Table 1 (male baseline FVIII:C
+  26 IU/dL, female 42 IU/dL).
+- **F8 genotype** was screened but was not estimable (variants were
+  heterogeneous and confounded with sex) and is not included in the model.
+- No correction notice or erratum for Buet 2026 was found as of 2026-12-24.

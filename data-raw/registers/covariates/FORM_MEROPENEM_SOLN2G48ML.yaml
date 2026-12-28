@@ -1,0 +1,22 @@
+names:
+- FORM_MEROPENEM_SOLN2G48ML
+type: binary
+scope: specific
+units: (binary)
+description: Meropenem infusion-solution strength indicator. 1 = the infusion solution
+  was prepared at 2 g/48 mL in 0.9% sodium chloride; 0 = prepared at 1 g/48 mL. Per-bottle
+  indicator. Like `FORM_VOSO_SOLN02`, the contrast is between concentrations of the
+  same reconstituted product, so it belongs to the `FORM_<drug>_<formulation>` drug-specific
+  branch of the `FORM_*` family.
+reference_category: 0 (1 g/48 mL, the strength for common infections in the founding
+  study).
+source_aliases:
+- alias: conc
+  note: '`conc` / `iC` (two-level factor ''1g/48mL'', ''2g/48mL'') -- Tien 2024 S2
+    / S3 Files; `Tien_2024_meropenem.R`.'
+  from: bullet
+example_models: Tien_2024_meropenem.R
+notes: Acts on the chemical stability of the solution, not on any patient PK parameter.
+  Only the two strengths were studied, so intermediate strengths cannot be represented.
+gloss: canonical for the 2 g/48 mL meropenem infusion-solution strength indicator
+section: Formulation / assay / study

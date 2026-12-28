@@ -1,0 +1,38 @@
+names:
+- FTMIC_FLUCLOX
+type: continuous
+scope: specific
+units: percent
+description: Percentage of the 24 h dosing interval during which the UNBOUND flucloxacillin
+  concentration exceeds an efficacy threshold defined as a multiple of the challenge
+  isolate's MIC, supplied to a sigmoid Emax exposure-response model that outputs the
+  signed 24 h change in log10 CFU per thigh. A duration statistic already expressed
+  relative to the threshold, so it is carried whole with no `mic` parameter, as for
+  every `FTMIC_<DRUG>` member. On the PERCENT scale (0-100); the fitted EC50 is on
+  the same scale, so a fraction-scaled column would silently mis-scale the sigmoid.
+  In the founding models the free concentration comes from the mouse population PK
+  model `Roelofsen_2022_flucloxacillin_mouse` via the non-linear plasma protein binding
+  `fu = 0.0005 * Ctotal + 0.0409`.
+example_models:
+- Roelofsen_2022_flucloxacillin_Saureus_ATCC29213.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP4421.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP1621.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP2723.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP3297.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP3199.R
+- Roelofsen_2022_flucloxacillin_Saureus_MUP2396.R
+- Roelofsen_2022_flucloxacillin_Saureus_SA2704.R
+- Roelofsen_2022_flucloxacillin_Spyogenes_D43676.R
+- Roelofsen_2022_flucloxacillin_Sagalactiae_PS76.R
+notes: 'Reference: set to 0 for drug-free growth controls, where the sigmoid term
+  vanishes and the predicted 24 h change reduces to `e0`. Member of the `FTMIC_<DRUG>`
+  family (`FTMIC_CEFQ`, `FTMIC_TILM`, `FTMIC_NEMONOXACIN`, `FTMIC_LINEZOLID`). Unlike
+  the other members, the efficacy threshold is a SUB-MIC multiple (0.25x the MIC)
+  for *S. aureus* and *S. agalactiae*, and 1x the MIC for *S. pyogenes*; the column
+  always carries the already-computed percentage, so the multiple is documentation
+  (which threshold was used to compute the index for a given isolate), recorded per-model
+  in `covariateData[[FTMIC_FLUCLOX]]$notes`. Name ratified by the maintainers alongside
+  the Roelofsen 2022 extraction.'
+gloss: canonical for the flucloxacillin percentage-of-interval-above-threshold PK/PD
+  index
+section: Drug exposure metrics

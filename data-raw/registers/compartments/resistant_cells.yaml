@@ -1,0 +1,26 @@
+names:
+- resistant_cells
+role: Number (or size, or secreted biomarker equivalent) of the treatment-resistant
+  subpopulation of tumor cells, paired with `sensitive_cells` in a sensitive / resistant
+  split, or standing alone as the drug-resistant pool beside a proliferating-cell
+  (`cycling_cells`) / damaged-cell transit chain.
+source_aliases:
+- alias: R
+  note: '`R` -- Zhou 2024 notation for the ADCC-resistant LIM1215 subpopulation (single-cell
+    RNA clusters 0, 1 and 3).'
+  from: bullet
+- alias: Res
+  note: '`Res`, `MPr` -- Otani 2024 paper notation (`Res(t)`) and Monolix model state
+    (`MPr`) for the drug-resistant multiple myeloma cell subpopulation contributing
+    to serum M-protein (g/dL).'
+  from: bullet
+example_models:
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+- Zhou_2024_cetuximab_invitro.R
+notes: Follows the `*_cells` naming of the tumor-cell states (`cycling_cells`, `damaged_cells1`-`damaged_cells5`),
+  also used in Zhou 2024 in-vitro cetuximab ADCC phenotypic-switching models alongside
+  `sensitive_cells`. Distinct from the bacterial `R` entry and from the Stein-model
+  `growth` state. Units are model-specific and are recorded in the model's `compartmentData`.
+gloss: canonical treatment-resistant tumor-cell subpopulation
+section: Tumor growth inhibition (TGI) states

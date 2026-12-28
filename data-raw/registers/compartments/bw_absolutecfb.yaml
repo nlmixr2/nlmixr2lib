@@ -1,0 +1,15 @@
+names:
+- bw_absolutecfb
+role: 'Absolute change in body weight from the patient''s own pre-treatment value,
+  in kg. Signed: a NEGATIVE value is weight loss. Algebraic output in the founding
+  model (no ODE state).'
+example_models: vanderAartvanderBeek_2021_dapagliflozin_bw.R
+notes: Formed by the library-wide `<state>cfb` convention on the registered `bw` state,
+  with the qualifier `absolute` where `cd123_pctcfb` (Choi 2024) carries its `pct`
+  infix. Both this model and Han 2024 (a percentage change) proposed `bwcfb`; because
+  the bare `<state>cfb` form is used for absolute changes (`egfrcfb`, `uprocfb`) and
+  for percentage changes (`crcfb`, `uacrcfb`) alike, neither keeps it, and the percentage
+  sibling is `bw_pctcfb`. Distinct from `bw_pctcfb` and from `bwloss`, a PERCENT body-weight
+  loss state with the opposite sign.
+gloss: canonical absolute change from baseline in body weight output
+section: Depression-severity clinical scores

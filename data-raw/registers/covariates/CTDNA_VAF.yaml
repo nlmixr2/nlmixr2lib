@@ -1,0 +1,44 @@
+names:
+- CTDNA_VAF
+type: continuous
+scope: general
+units: '%'
+description: 'Variant (minor) allele frequency, in per cent, of a tumor-derived (somatic)
+  variant, or of the pooled set of variants, detected in a liquid-biopsy (plasma cell-free
+  / circulating tumor DNA) sequencing panel: the percentage of sequencing reads at
+  the variant locus that carry the mutant allele. Baseline (start-of-treatment, time-fixed)
+  unless a model states otherwise. The variant (or pooled set of variants) the VAF
+  refers to is model-specific -- for example the primary sensitising EGFR variant
+  of an EGFR-mutant NSCLC (Yin 2024), or all detected somatic variants (Milenkovic-Grisic
+  2024) -- and must be stated in the per-model `covariateData[[CTDNA_VAF]]$description`
+  / `notes`. A subject with no detectable variant has `CTDNA_VAF = 0`. Units: percentage
+  of reads, 0-100. A source reporting the 0-1 fraction needs the column multiplied
+  by 100 or the coefficient rescaled.'
+source_aliases:
+- alias: baseVAF
+  note: '`baseVAF` -- Yin 2024 NONMEM data column (Appendix S2), baseline VAF of the
+    primary EGFR variant (exon 19 deletion, p.L858R or p.K852R); the paper coded a
+    missing sample as a negative value, which maps to `CTDNA_VAF_MISSING = 1`.'
+  from: bullet
+- alias: VAF
+  note: '`VAF`, `baseVAF` -- common spellings.'
+  from: bullet
+example_models:
+- Yin_2024_erlotinib_tumor_ctdna.R
+- MilenkovicGrisic_2024_bintrafuspAlfa_btc.R
+notes: 'Reference: continuous. Reference values observed: 1 percent (Milenkovic-Grisic
+  2024, a maintainers'' assumption because the paper prints none). Models that dichotomise
+  it at a cohort cut-off apply the cut inside `model` (Yin 2024: VAF < 1.74%, the
+  cohort median, versus >= 1.74%) so the threshold is visible at the call site rather
+  than baked into the column. The name reserved by the `CTDNA` entry''s Notes for
+  a VAF readout. A dimensionless ratio, deliberately not pooled with the absolute
+  ctDNA concentration `CTDNA` (mutant molecules per mL) -- the two are not interconvertible
+  without the wild-type denominator -- and distinct from `TUM_JAK2_V617F_VAF` (a single
+  named variant in a haematological clone). Record the percent scale explicitly; some
+  sources report VAF as a fraction (0-1), which must be multiplied by 100 on ingestion.
+  A power form needs `CTDNA_VAF > 0`; record any floor applied to undetected (0 percent)
+  values. Pair with `CTDNA_VAF_MISSING` when the source keeps an unavailable baseline
+  sample as its own category.'
+gloss: canonical for variant allele frequency of somatic variants in circulating tumor
+  DNA
+section: Oncology

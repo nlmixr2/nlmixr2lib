@@ -124,7 +124,7 @@ Alsultan_2023_vancomycin <- function() {
 
     # Sigmoidal Hill maturation of clearance with postmenstrual age, in WEEKS.
     # Methods "Covariates" gives the form F_PMA = PMA^hill / (PMA^hill + TMA50^hill).
-    pma_tm50 <- 26.3; label("Postmenstrual age at 50% of mature CL (week)")     # Alsultan 2023 Table 3 (TMA50 = 26.3 weeks, RSE 7%)
+    tmat50 <- 26.3; label("Postmenstrual age at 50% of mature CL (week)")     # Alsultan 2023 Table 3 (TMA50 = 26.3 weeks, RSE 7%)
     pma_hill <- 4.42; label("Hill coefficient for sigmoidal CL maturation (unitless)")  # Alsultan 2023 Table 3 (Hill coefficient for clearance = 4.42, RSE 19%)
 
     # Serum-creatinine effect on clearance. The printed Results equation uses the
@@ -153,7 +153,7 @@ Alsultan_2023_vancomycin <- function() {
     #    Reference constants: median bodyweight 0.93 kg, reference serum
     #    creatinine 0.6 mg/dL. PAGE is in weeks for this model (see
     #    covariateData$PAGE$notes).
-    maturation_cl <- PAGE^pma_hill / (PAGE^pma_hill + pma_tm50^pma_hill)
+    maturation_cl <- PAGE^pma_hill / (PAGE^pma_hill + tmat50^pma_hill)
     creat_cl      <- (0.6 / CREAT)^e_creat_cl
 
     # 2. Individual parameters

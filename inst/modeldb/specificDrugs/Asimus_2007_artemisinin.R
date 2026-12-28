@@ -134,13 +134,13 @@ Asimus_2007_artemisinin <- function() {
     # Asimus 2007 Table 2: f_u = 0.14 FIXED; carried unchanged from the
     # Gordi 2005 model (Gordi 2005 ref [18], saliva-plasma partitioning).
 
-    v_h_fix <- fixed(1)
+    v_liver <- fixed(1)
     label("Hepatic compartment volume V_H (L)")
     # Gordi 2005 Methods 'Pharmacokinetic analysis' and Figure 2 caption:
     # V_H fixed at 1 L; sensitivity analyses at 5 and 10 L increased the
     # OFV by 10-12 units and were rejected.
 
-    q_h_per_kg <- fixed(1.2)
+    q_liver_per_kg <- fixed(1.2)
     label("Hepatic blood flow per kg body weight q_h_per_kg (L/h/kg)")
     # Gordi 2005 Methods 'Pharmacokinetic analysis' tested two values for
     # Q_H: 0.63 L/h/kg (hepatic plasma flow, the Gordi 2005 default) and
@@ -218,7 +218,7 @@ Asimus_2007_artemisinin <- function() {
     vc         <- exp(lvc + etalvc)
     kdeg       <- exp(lkdeg)
     kpout      <- exp(lkpout)
-    q_h        <- q_h_per_kg * WT
+    q_h        <- q_liver_per_kg * WT
     k_sh       <- q_h / vc
 
     # ---------------------------------------------------------------------
@@ -231,7 +231,7 @@ Asimus_2007_artemisinin <- function() {
     #   E_H       = CL_int,t * fu / (Q_H + CL_int,t * fu)
     #   F_H       = 1 - E_H
     # ---------------------------------------------------------------------
-    c_h        <- liver / v_h_fix
+    c_h        <- liver / v_liver
     c_h_ngml   <- c_h * 1000
     cl_int_t   <- vmax * enzyme / (km + c_h)
     e_h        <- cl_int_t * fu / (q_h + cl_int_t * fu)

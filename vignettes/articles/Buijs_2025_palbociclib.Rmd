@@ -1,0 +1,346 @@
+---
+title: "Palbociclib (Buijs 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Palbociclib (Buijs 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Buijs et al. (2025) related palbociclib exposure to progression-free survival
+(PFS), grade 3-4 adverse events and dose reductions in patients with advanced
+hormone receptor-positive, HER2-negative breast cancer from the Dutch SONIA
+trial. Each patient's trough concentration (Cmin) and AUC0-tau were derived
+from a population PK model fitted to sparse samples (at most two per patient,
+taken on day 15 of cycles 1 and 2).
+
+The PK model is a two-compartment model with first-order absorption, an
+absorption lag time and first-order elimination. Because the data were sparse,
+it was fitted with the NONMEM `$PRIOR` (NWPRI) subroutine, with informative
+priors taken from the Courlet 2022 palbociclib PK/PD model (packaged as
+`Courlet_2022_palbociclib_anc`). Allometric body-weight scaling with fixed
+exponents (0.75 for CL/F and Q/F, 1 for both volumes, reference 70 kg) was
+added because it improved the goodness-of-fit plots. A tablet-versus-capsule
+effect on bioavailability was tested and not retained.
+
+* Citation: `r rxode2::rxode(readModelDb("Buijs_2025_palbociclib"))$reference`
+* Article: <https://doi.org/10.1016/j.esmoop.2025.104290> (open access)
+* Supplement: Supplementary Methods and Results, Supplementary Table 1 (final
+  PK estimates) and the NONMEM control stream of the final model.
+
+# Population
+
+The PK model was developed on 652 plasma samples from 366 patients. The
+exposure-response analysis used the 344 patients who started palbociclib at
+least 3 months before the data cut-off: 235 treated in first line (with an
+aromatase inhibitor) and 109 in second line (with fulvestrant). All patients
+started at 125 mg once daily, 21 days on and 7 days off; 30 patients took a
+reduced dose in cycle 2. Table 1 of the paper, median [IQR] or n (%):
+
+| Characteristic | First line (n = 235) | Second line (n = 109) |
+|---|---|---|
+| Age (years) | 63 [54-70] | 60 [53-71] |
+| Body weight (kg) | 73 [65-84] | 75 [64-88] |
+| BMI (kg/m^2) | 26 [24-30] | 26 [24-30] |
+| WHO performance status 0 / 1 / 2 | 106 (45) / 116 (49) / 13 (6) | 55 (50) / 48 (44) / 6 (6) |
+| Postmenopausal | 198 (84) | 90 (83) |
+| Visceral disease | 129 (55) | 62 (57) |
+
+The same information is available programmatically via
+`readModelDb("Buijs_2025_palbociclib")()$population`.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Two-compartment PK, first-order absorption with lag (ADVAN4 TRANS4) | -- | Results, PK model development; Supplementary Methods; control stream |
+| `lka` | 0.941 /h | Supplementary Table 1 |
+| `ltlag` | 1.89 h | Supplementary Table 1 |
+| `lcl` | 62.6 L/h | Supplementary Table 1; Results |
+| `lvc` (paper V1) | 2370 L | Supplementary Table 1; Results |
+| `lq` | 4.99 L/h | Supplementary Table 1 |
+| `lvp` (paper V2) | 682 L | Supplementary Table 1; Results |
+| `(WT/70)^e_wt_cl` on CL/F and Q/F, `e_wt_cl = 0.75` (fixed) | -- | Supplementary Table 1 footnote; control stream THETA(7) |
+| `(WT/70)^e_wt_vc` on Vc/F and Vp/F, `e_wt_vc = 1` (fixed) | -- | Supplementary Methods; control stream THETA(8) |
+| `etalcl` | 24.6% CV | Supplementary Table 1 |
+| `etalvc` | 55.8% CV | Supplementary Table 1 ('IIV V2'); control stream ETA(2) on NONMEM V2 |
+| `etalka` (fixed) | 125.2% CV (`omega^2` = 0.943) | Supplementary Table 1; control stream `$OMEGA 0.943 FIXED` |
+| `propSd` | 20.9% | Supplementary Table 1 |
+| `Cc = 1000 * central / vc` (ng/mL) | -- | Control stream `S2 = V2/1000` |
+
+# Event tables
+
+The label regimen is 125 mg once daily for 21 days of each 28-day cycle. The
+simulations cover the first two cycles, the period in which the trial sampled
+PK.
+
+```{r events}
+dose_times <- function(n_cycles = 2) {
+  unlist(lapply(seq_len(n_cycles) - 1, function(cyc) cyc * 28 * 24 + (0:20) * 24))
+}
+make_events <- function(ids, obs_times, dose_mg = 125, n_cycles = 2) {
+  do.call(rbind, lapply(ids, function(i) {
+    rbind(
+      data.frame(id = i, time = dose_times(n_cycles), amt = dose_mg, evid = 1L, cmt = "depot"),
+      data.frame(id = i, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+    )
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+mod <- readModelDb("Buijs_2025_palbociclib")
+```
+
+# Typical patient: steady state against Dose / CL
+
+For a linear model at steady state, AUC over a dosing interval equals
+Dose / (CL/F). The paper computes each patient's AUC0-tau exactly this way. A
+70 kg typical patient is dosed continuously for 40 days so that the slow
+terminal phase (half-life of about 100 h) has reached steady state, and PKNCA
+is run over the last dosing interval.
+
+```{r typical}
+ev_typ <- data.frame(
+  id = 1L,
+  time = c((0:39) * 24, seq(936, 960, by = 0.25)),
+  amt = c(rep(125, 40), rep(0, length(seq(936, 960, by = 0.25)))),
+  evid = c(rep(1L, 40), rep(0L, length(seq(936, 960, by = 0.25)))),
+  cmt = c(rep("depot", 40), rep("central", length(seq(936, 960, by = 0.25)))),
+  WT = 70
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame",
+                           atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+
+# A single-subject solve returns no id column.
+conc_typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, treatment = "125 mg QD, 70 kg", time = time - 936, Cc)
+dose_typ <- data.frame(id = 1L, treatment = "125 mg QD, 70 kg", time = 0, amt = 125)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+typ_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(auc_closed = 125000 / 62.6)
+typ_wide |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, auc_closed) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "AUC0-24,ss (ng*h/mL)" = auclast,
+    "Dose/CL (ng*h/mL)" = auc_closed
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value steady-state NCA, 125 mg once daily, 70 kg.")
+
+# Same drawn (typical) parameters on both sides, so the only difference is the
+# trapezoid on a 0.25-h grid; a wrong clearance, dose or unit factor moves the
+# ratio by tens of percent.
+stopifnot(abs(typ_wide$auclast / typ_wide$auc_closed - 1) < 0.01)
+```
+
+# Virtual cohort
+
+Body weight is drawn from a log-normal distribution matching the cohort
+(median 73 kg, IQR 65-84 kg; Table 1, first line), truncated to 40-150 kg.
+The cohort has 200 patients, all on 125 mg in both cycles.
+
+```{r cohort}
+set.seed(2025)
+n_sub <- 200
+wt <- numeric(0)
+while (length(wt) < n_sub) {
+  draw <- exp(rnorm(n_sub, log(73), (log(84) - log(65)) / (2 * qnorm(0.75))))
+  wt <- c(wt, draw[draw >= 40 & draw <= 150])
+}
+cohort <- data.frame(id = seq_len(n_sub), WT = wt[seq_len(n_sub)])
+quantile(cohort$WT, c(0.25, 0.5, 0.75))
+```
+
+# Simulation
+
+PK was sampled on day 15 of cycles 1 and 2. Concentrations are simulated hourly
+over the day-15 dosing interval of each cycle (336-360 h and 1008-1032 h), with
+all random effects.
+
+```{r simulate}
+obs_c1 <- seq(336, 360, by = 0.5)
+obs_c2 <- obs_c1 + 28 * 24
+ev_cohort <- make_events(cohort$id, obs_times = c(0, obs_c1, obs_c2)) |>
+  dplyr::left_join(cohort, by = "id")
+rxode2::rxSetSeed(104290)
+sim <- rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame") |>
+  as.data.frame()
+```
+
+```{r profile-plot, fig.cap = "Simulated palbociclib concentrations over the day-15 dosing interval of cycles 1 and 2 (median and 80% prediction interval of the individual predictions, 200 patients, 125 mg once daily). The dashed line marks the cohort median Cmin of 60 ng/mL reported by Buijs 2025."}
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(
+    cycle = ifelse(time < 28 * 24, "Cycle 1, day 15", "Cycle 2, day 15"),
+    tad = time - ifelse(time < 28 * 24, 336, 1008)
+  ) |>
+  dplyr::group_by(cycle, tad) |>
+  dplyr::summarise(p10 = quantile(Cc, 0.1), p50 = median(Cc), p90 = quantile(Cc, 0.9),
+                   .groups = "drop") |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 60, linetype = "dashed") +
+  facet_wrap(~cycle) +
+  labs(x = "Time after the day-15 dose (h)", y = "Palbociclib (ng/mL)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA is run on the individual predictions (`Cc`, which rxSolve returns without residual error) over
+the day-15 dosing interval of each cycle, grouped by cycle. As in the paper,
+each patient's Cmin and AUC0-tau are then averaged over the two cycles.
+
+```{r pknca}
+conc_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time >= 336) |>
+  dplyr::mutate(
+    treatment = ifelse(time < 28 * 24, "Cycle 1", "Cycle 2"),
+    time = time - ifelse(time < 28 * 24, 336, 1008)
+  ) |>
+  dplyr::select(id, treatment, time, Cc = Cc)
+dose_nca <- tidyr::expand_grid(id = cohort$id, treatment = c("Cycle 1", "Cycle 2")) |>
+  dplyr::mutate(time = 0, amt = 125)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+nca_ind <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "auclast", "cmax")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES)
+summary(nca_res)
+```
+
+# Comparison against the published exposure
+
+The paper reports the cohort median (IQR) of the per-patient average over
+cycles 1 and 2: Cmin 60 ng/mL (50-74) and AUC0-tau 1886 ng*h/mL (1650-2210).
+
+```{r comparison}
+per_pat <- nca_ind |>
+  dplyr::group_by(id, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+sim_med <- per_pat |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "auclast")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(PPORRES = median(PPORRES), .groups = "drop")
+ref <- data.frame(cmin = 60, auclast = 1886)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_med, ref,
+  units = c(cmin = "ng/mL", auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Median per-patient Cmin and AUC0-24 on day 15, averaged over cycles 1 and 2: simulated (200 patients) versus Buijs 2025 (344 patients, empirical Bayes estimates).")
+
+# AUC0-tau in the paper is Dose / individual CL/F (true steady state); the
+# per-patient Dose / CL/F of the simulated cohort is the like-for-like check.
+pars <- sim |>
+  dplyr::distinct(id, cl)
+auc_dose_cl <- median(125000 / pars$cl)
+auc_dose_cl
+
+iqr_tbl <- per_pat |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "auclast")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    q25 = quantile(PPORRES, 0.25), median = median(PPORRES), q75 = quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    data.frame(PPTESTCD = c("cmin", "auclast"), paper = c("60 [50-74]", "1886 [1650-2210]")),
+    by = "PPTESTCD"
+  )
+iqr_tbl |>
+  dplyr::rename(
+    "NCA parameter" = PPTESTCD,
+    "Simulated Q1" = q25,
+    "Simulated median" = median,
+    "Simulated Q3" = q75,
+    "Paper median [IQR]" = paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Spread of the per-patient exposure: simulated versus published.")
+
+sim_cmin <- sim_med$PPORRES[sim_med$PPTESTCD == "cmin"]
+sim_auc <- sim_med$PPORRES[sim_med$PPTESTCD == "auclast"]
+stopifnot(
+  # Cohort medians (robust to which patients land in the tails). A wrong
+  # clearance, volume, dose or unit factor moves these by tens of percent.
+  abs(sim_auc / 1886 - 1) < 0.10,
+  abs(auc_dose_cl / 1886 - 1) < 0.10,
+  abs(sim_cmin / 60 - 1) < 0.15
+)
+```
+
+The simulated medians agree with the published values (within about 5%), and
+the simulated IQRs are close to the published ones, slightly wider. Some extra
+width is expected: the paper's exposures are empirical Bayes estimates from at
+most two samples per patient, which shrink toward the population mean, while
+the simulation draws the full between-patient variability. The paper makes the
+same point about shrinkage when it explains why it did not derive Cmax or Tmax.
+The spread is reported but not asserted, because cohort quantiles vary between
+rxode2 builds.
+
+# Exposure-response and exposure-toxicity (not encoded)
+
+PFS was analysed with univariable Cox regression on Cmin and AUC0-tau (no
+significant association; Figure 1 and Supplementary Table 1 of the paper, for
+example HR 0.98 per 10 ng/mL of Cmin, 90% CI 0.90-1.06, in first line). Adverse
+events and dose reductions were compared across exposure quartiles with
+chi-square tests for trend (Table 2). These are statistical analyses with no
+baseline hazard or parametric exposure-response model, so they are not
+packaged.
+
+# Assumptions and deviations
+
+* **Final estimates.** Values come from Supplementary Table 1 (the final model
+  for a 70 kg patient). The `$THETA` block in the published control stream holds
+  the initial estimates (e.g. CL 63 L/h, V 2480 L) and is used only for the
+  model structure and the fixed values.
+* **Which volume carries the IIV.** Supplementary Table 1 names the central
+  volume V1 and the peripheral volume V2, but labels the random effect "IIV V2".
+  The control stream puts ETA(2) on NONMEM `V2`, which under ADVAN4 TRANS4 is the
+  central volume (THETA(2), initial 2480 L), and the prior model (Courlet 2022)
+  has its volume IIV on the central volume as well. The IIV is therefore placed
+  on Vc/F.
+* **Variance scale.** CV% is converted with `omega^2 = log(CV^2 + 1)`. The fixed
+  ka entry confirms the formula: `$OMEGA 0.943 FIXED` gives exactly 125.2% CV.
+* **IIV covariance.** The control stream estimates CL and V2 in a `$OMEGA
+  BLOCK(2)` (initial covariance 0), but the paper reports no correlation, so the
+  two random effects are uncorrelated in the packaged model.
+* **Shared allometric exponents.** The control stream uses one fixed exponent
+  for CL and Q (0.75) and one for both volumes (1). These are encoded as
+  `e_wt_cl` (applied to CL/F and Q/F) and `e_wt_vc` (applied to Vc/F and Vp/F).
+* **Formulation.** The tablet effect on bioavailability was not retained
+  (dOFV 0.098), so the model has no formulation input; it is recorded under
+  `covariatesDataExcluded`.
+* **Validation cohort.** All simulated patients take 125 mg in both cycles; in
+  the trial 30 patients took 100 or 75 mg in cycle 2, which lowers the observed
+  cycle-2 exposure slightly. Body weight follows the first-line arm (median 73
+  kg). Cmin is the PKNCA minimum over the day-15 dosing interval, which with the
+  1.9 h lag falls about 2-3 h after the day-15 dose rather than at 24 h.
+* **Literature check.** No erratum or correction was found on Europe PMC or the
+  journal page (checked 2026-12-21).

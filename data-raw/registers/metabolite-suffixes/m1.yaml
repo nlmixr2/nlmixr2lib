@@ -1,0 +1,20 @@
+names:
+- m1
+role: 'Generic M1 metabolite suffix used by parent + metabolite popPK extractions
+  in which the source paper names the major active metabolite simply "M1" without
+  supplying a chemical name. Each model file''s `description` / `reference` text identifies
+  the specific compound; the `m1` suffix is the shared notational token. Disambiguation
+  by drug context: in `Lehr_2010_tesofensine.R`, M1 is the major CYP3A4-formed metabolite
+  of tesofensine; in `Hoglund_2026_ivermectin.R`, M1 is 3"-O-demethyl ivermectin,
+  one of the three main metabolites, carried as a molar amount in a two-compartment
+  disposition fed by half of the non-direct ivermectin metabolic flux and fully converted
+  onward to M6.'
+example_models:
+- Lehr_2010_tesofensine.R
+- Michalickova_2020_riociguat.R
+- Chauzy_2022_ceftaroline.R
+- Elias_2025_glimepiride_pbpk.R
+- Cho_2026_alverine_mouse.R
+- Hoglund_2026_ivermectin.R
+gloss: canonical paper-named M1 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,33 @@
+names:
+- fm_mmae_ns
+- fm_mmae_mm
+- fm_dxd_ns
+- fm_dxd_t
+- fm_dxd_mm
+- lfm_dxd_ns
+- lfm_dxd_t
+- lfm_dxd_mm
+type: paper-named-param
+role: 'Fraction (or relative scaling factor) of one ADC elimination pathway''s flux
+  that forms the released payload, named `fm_<payload>_<pathway>`: `<payload>` is
+  a registered payload suffix (`mmae`, `dxd`) and `<pathway>` the ADC clearance route
+  -- `ns` nonspecific (linear), `t` target-mediated, `mm` Michaelis-Menten. Log-scale
+  forms carry the `l` prefix (`lfm_dxd_ns`, bare `fm_dxd_ns` in `model()`).'
+source_aliases:
+- alias: FR1
+  note: '`FR1`, `fr1` -> `fm_mmae_ns`; `FR2`, `fr2` -> `fm_mmae_mm` -- Gibiansky 2022
+    Table 2 theta15 / theta16.'
+  from: bullet
+- alias: Frac_ns
+  note: '`Frac_ns`, `Frac_t`, `Frac_mm` (`lfracns`, `lfract`, `lfracmm`) -> `lfm_dxd_ns`,
+    `lfm_dxd_t`, `lfm_dxd_mm` -- Lee 2023 Table 5 theta18 / 21 / 22.'
+  from: bullet
+example_models:
+- Gibiansky_2022_tisotumab.R
+- Lee_2023_patritumab.R
+notes: Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames
+  q4, option B). Extends the `fm_<metab>` family with a pathway token. Lee's factors
+  are relative (anchored at 1), not bounded fractions, which is why they stay on the
+  log scale. Not `fr`, which is the fraction of MAT in a transit delay.
+gloss: canonical pathway-specific payload-formation fractions of ADC elimination
+section: Paper-named mechanistic parameters

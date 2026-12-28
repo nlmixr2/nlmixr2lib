@@ -1,0 +1,45 @@
+names:
+- CONMED_STATIN_LI
+- CONMED_STATIN_MI
+- CONMED_STATIN_HI
+type: binary
+scope: general
+units: (binary)
+description: Three mutually exclusive binary indicators identifying the therapeutic-intensity
+  stratum of a patient's concomitant statin regimen, following the low- / moderate-
+  / high-intensity classification of the 2018 ACC/AHA cholesterol guideline (Grundy
+  et al., J Am Coll Cardiol 2019;73:e285-e350). `CONMED_STATIN_LI` = 1 for a low-intensity
+  regimen (roughly < 30% expected LDL-C lowering; e.g. simvastatin 10 mg, pravastatin
+  10-20 mg, lovastatin 20 mg, fluvastatin 20-40 mg, pitavastatin 1 mg). `CONMED_STATIN_MI`
+  = 1 for a moderate-intensity regimen (~30-49% expected lowering; e.g. atorvastatin
+  10-20 mg, rosuvastatin 5-10 mg, simvastatin 20-40 mg, pravastatin 40-80 mg, lovastatin
+  40 mg, fluvastatin 40 mg BID or XL 80 mg, pitavastatin 2-4 mg). `CONMED_STATIN_HI`
+  = 1 for a high-intensity regimen (>= 50% expected lowering; e.g. atorvastatin 40-80
+  mg, rosuvastatin 20-40 mg). A patient not on any concomitant statin has all three
+  set to 0.
+reference_category: 0 for all three simultaneously = no concomitant statin therapy.
+  At most one of the three may be 1 for a given patient/record; a model that references
+  more than one of them multiplies the corresponding effects, so a data set that sets
+  two to 1 is malformed.
+source_aliases:
+- alias: STATINT
+  note: '`STATINT` / `STATIN_INTENSITY` (a single ordinal 0/1/2/3 column) -- decompose
+    into the three binaries rather than carrying the ordinal, per the register''s
+    decomposed-indicator convention.'
+  from: bullet
+example_models:
+- Jadhav_2023_bempedoicAcid_ldlc.R
+- Nicolas_2019_alirocumab.R
+notes: Distinct from `CONMED_STATIN` (any concomitant statin, undifferentiated by
+  intensity) and from `CONMED_STATIN_MONO` (statin monotherapy, i.e. a statin with
+  no other lipid-lowering comedication) -- the intensity strata say nothing about
+  whether other lipid-modifying therapies are co-administered, and the monotherapy
+  flag says nothing about dose intensity, so the three families are orthogonal and
+  may coexist in one model. Also distinct from the `CONMED_<INN>` binaries (`CONMED_ATORVASTATIN`,
+  `CONMED_SIMVASTATIN`,...), which identify the specific molecule irrespective of
+  dose, and from the `CONMED_<drug>_DOSE` continuous family. The intensity classification
+  is dose- and molecule-dependent, so a source paper's mapping from regimen to stratum
+  must be recorded per model in `covariateData[[CONMED_STATIN_MI]]$notes` when it
+  departs from the ACC/AHA table.
+gloss: canonical for concomitant statin-intensity stratum indicators
+section: Concomitant / prior medication
