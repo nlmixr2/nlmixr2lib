@@ -1,0 +1,422 @@
+---
+title: "Fluorouracil (Anaya 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorouracil (Anaya 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Anaya_2021_fluorouracil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Anaya_2021_fluorouracil"))$description`
+* Article: <https://doi.org/10.3390/cancers13030444> (open access, PMC7866038)
+* Supplement: <https://www.mdpi.com/2072-6694/13/3/444/s1>
+
+Anaya et al. (2021) estimated the 5-fluorouracil (5-FU) concentration at the
+tumour site in patients with colorectal cancer liver metastases (CRLM) and
+related it to the pathological Tumor Regression Grade (TRG) after neoadjuvant
+chemotherapy. Their calculation has two layers:
+
+1. a two-compartment intravenous PK model (Equations 6-8) that gives the
+   systemic 5-FU concentration for each patient's BSA-based FOLFOX / FOLFIRI
+   doses, summarised as the time-averaged blood concentration per cycle
+   (Equations 9-11); and
+2. an algebraic scaling of that average concentration by the cycle frequency,
+   the serum CEA (a surrogate of tumour burden) and the CT-derived tumour
+   blood volume fraction (BVF) to give the estimated tumour-site chemotherapy
+   concentration, eTSCC (Equation 15).
+
+This package carries layer 1. Layer 2 is a proportionality relation whose
+normalisation constant the paper does not report (see "Assumptions and
+deviations"), so it cannot be reproduced and is not packaged.
+
+# Population
+
+The cohort is 33 adults who had liver resection for CRLM at the Moffitt Cancer
+Center (Tampa, Florida) between January 2016 and June 2018 after first-line
+preoperative chemotherapy within four months of surgery (Anaya 2021 Table 1,
+Supplemental Figure S1). Median age was 57 years (range 42-83); 40% were
+female. Regimens were FOLFOX (76%), FOLFIRI (3%) or FOLFOX/FOLFIRI combinations
+(21%), with bevacizumab in 61%; the median number of preoperative cycles was 4
+(range 1-9). Primary tumour site: right colon 36%, left colon 36%, rectum 28%.
+Median serum CEA at presentation was 13.4 ng/mL (range 1-97) and the median
+largest lesion 3.2 cm (range 1-10). TRG 1-5 was observed in 2, 4, 8, 13 and 6
+patients.
+
+The PK parameters were not fitted to this cohort -- no 5-FU concentrations
+were measured. Clearance and the inter-compartmental rate constants are
+literature values (Collins 1980; Terret 2000) and the central volume is each
+patient's blood volume computed from BSA. The same information is available
+programmatically via `readModelDb("Anaya_2021_fluorouracil")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Anaya_2021_fluorouracil.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl) | log(65.3 L/h), fixed | Methods, text after Eq. 7: 'Cl = 65.3 l.h-1 [40,41]' |
+| `lk12` (k12) | log(5.35 1/h), fixed | Methods, text after Eq. 7: 'k12 = 5.35 h-1' |
+| `lk21` (k21) | log(5.69 1/h), fixed | Methods, text after Eq. 7: 'k21 = 5.69 h-1' |
+| `e_bsa_vc` | 3.29 L/m^2, fixed | Methods Eq. 8: V = (3.29 BSA - 1.229) x 1000 mL (Hidalgo, Nadler and Bloch 1962) |
+| `vc_int` | -1.229 L, fixed | Methods Eq. 8 |
+| Central ODE | `d/dt(central) = -kel central - k12 central + k21 peripheral1` | Methods Eq. 6 (amount form; see below) |
+| Peripheral ODE | `d/dt(peripheral1) = k12 central - k21 peripheral1` | Methods Eq. 7 |
+| Bolus initial condition | 400 mg/m^2 x BSA into `central` at t = 0 | Methods Eq. 6, sigma0 = D BSA / V |
+| Infusion | 2400 mg/m^2 x BSA over 46 h | Methods, 'dose R of 2400 mg.m-2 BSA spread over a duration Delta-t of 46 h' |
+| Cycle average | AUC_i / 46 h | Methods Eq. 9 (Eqs. 10-11 for the average over N cycles) |
+
+Anaya 2021 writes Equations 6-7 for concentrations, with the peripheral
+"concentration" sigma_P referenced to the central volume V (the same k21
+multiplies sigma_P in Eq. 6 and Eq. 7). Multiplying both equations by V gives
+the amount system above exactly, so `Cc = central / vc` equals the paper's
+sigma_B. Concentrations are in mg/L = ug/mL.
+
+# Virtual cohort
+
+The paper does not report the cohort's BSA. A cohort of 200 virtual patients
+per arm is drawn with BSA from a normal distribution (mean 1.85 m^2, SD
+0.2 m^2, truncated to 1.4-2.4 m^2), a typical range for an adult colorectal
+cancer population that is 60% male. Two arms reflect the two initial conditions
+the paper describes: the standard bolus followed immediately by the 46-hour
+infusion, and an infusion not preceded by a bolus (sigma_B(0) = 0). Every
+patient receives the full 400 / 2400 mg/m^2 doses.
+
+```{r cohort}
+mod <- rxode2::rxode2(readModelDb("Anaya_2021_fluorouracil"))
+
+set.seed(20210125)
+n_per_arm <- 200
+draw_bsa <- function(n) {
+  x <- rnorm(n * 3, mean = 1.85, sd = 0.2)
+  x <- x[x >= 1.4 & x <= 2.4]
+  x[seq_len(n)]
+}
+cohort <- data.frame(
+  id = seq_len(2 * n_per_arm),
+  arm = rep(c("bolus + infusion", "infusion only"), each = n_per_arm),
+  BSA = c(draw_bsa(n_per_arm), draw_bsa(n_per_arm))
+)
+
+dose_bolus <- 400 # mg/m^2
+dose_inf <- 2400 # mg/m^2
+dt_inf <- 46 # h
+
+obs_times <- sort(unique(c(
+  0, seq(0.05, 1, by = 0.05), seq(1.25, 4, by = 0.25), seq(5, 45, by = 1),
+  seq(45.5, 48, by = 0.05), seq(48.25, 52, by = 0.25)
+)))
+
+make_events <- function(cohort, n_cycles = 1, tau = 336) {
+  ev <- lapply(seq_len(nrow(cohort)), function(i) {
+    p <- cohort[i, ]
+    starts <- (seq_len(n_cycles) - 1) * tau
+    doses <- data.frame(
+      id = p$id,
+      time = starts,
+      amt = dose_inf * p$BSA,
+      rate = dose_inf * p$BSA / dt_inf,
+      evid = 1L,
+      cmt = "central"
+    )
+    if (p$arm == "bolus + infusion") {
+      doses <- dplyr::bind_rows(
+        data.frame(id = p$id, time = starts, amt = dose_bolus * p$BSA, rate = 0, evid = 1L, cmt = "central"),
+        doses
+      )
+    }
+    obs <- data.frame(
+      id = p$id,
+      time = as.vector(outer(obs_times, starts, `+`)),
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+    out <- dplyr::bind_rows(doses, obs)
+    out$BSA <- p$BSA
+    out$arm <- p$arm
+    out
+  })
+  dplyr::bind_rows(ev) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev1 <- make_events(cohort)
+sim1 <- rxode2::rxSolve(mod, events = ev1, returnType = "data.frame") |>
+  dplyr::select(-dplyr::any_of(c("BSA", "arm"))) |>
+  dplyr::left_join(cohort, by = "id")
+```
+
+# Replicate Supplemental Figure S3 (single cycle)
+
+```{r figS3, fig.cap = "Replicates Supplemental Figure S3 of Anaya 2021: 5-FU concentration over one cycle of a 400 mg/m^2 bolus followed by 2400 mg/m^2 over 46 h. The paper does not state the BSA of the patient it plotted; its plateau of about 1.0 ug/mL is reached by the model at BSA 1.25 m^2 (solid). The dashed curve is a typical 1.85 m^2 patient. The bolus peak (about 150 ug/mL) is off the scale, as in the original figure."}
+typ <- data.frame(id = 1:2, arm = "bolus + infusion", BSA = c(1.25, 1.85))
+sim_typ <- rxode2::rxSolve(mod, events = make_events(typ), returnType = "data.frame") |>
+  dplyr::select(-dplyr::any_of(c("BSA", "arm"))) |>
+  dplyr::left_join(typ, by = "id")
+
+ggplot(sim_typ, aes(time, Cc, linetype = factor(BSA))) +
+  geom_line(colour = "red", linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 2), xlim = c(0, 72)) +
+  scale_x_continuous(breaks = seq(0, 60, 20)) +
+  labs(
+    x = "Time (h)", y = "5-FU concentration (ug/mL)",
+    linetype = "BSA (m^2)"
+  ) +
+  theme_bw()
+```
+
+The infusion plateau of the model is set by the infusion rate and clearance
+alone, `Css = 2400 BSA / (46 Cl)`, independent of the volume and the
+distribution rate constants. That identity is checked against the solved
+model (both sides use the same parameters, so the tolerance is numerical):
+
+```{r plateau-check}
+plateau <- sim1 |>
+  dplyr::filter(abs(time - 45) < 1e-8) |>
+  dplyr::mutate(css_closed = dose_inf * BSA / (dt_inf * 65.3))
+stopifnot(all(abs(plateau$Cc / plateau$css_closed - 1) < 1e-3))
+summary(plateau$Cc)
+```
+
+# Replicate the plasma concentrations of Figure 4
+
+Figure 4 of Anaya 2021 plots, by TRG group, the mean (+/- SD) of each
+patient's time-averaged plasma concentration per cycle (Equations 9-11; red
+squares). For a linear model with a full-dose bolus and infusion every cycle,
+the per-cycle average is `(400 + 2400) BSA / (Cl x 46 h)` = 0.932 x BSA
+ug/mL. The table below lists the Figure 4 means digitised by the maintainers
+and the BSA that the packaged model needs to reproduce each one (for a patient
+receiving the full dose every cycle; dose reductions would raise the implied
+BSA). All implied values fall in the normal adult range, so the published
+plasma concentrations are consistent with the packaged model. The cohort's BSA
+is not reported, so this is a plausibility check rather than a reproduction.
+
+```{r fig4-plasma}
+fig4 <- data.frame(
+  TRG = 1:5,
+  plasma = c(1.31, 1.60, 1.71, 1.65, 1.56), # digitised red squares, ug/mL
+  tumour = c(1.31, 1.18, 0.91, 0.59, 0.275) # digitised blue circles, ug/mL
+)
+cav_per_bsa <- (dose_bolus + dose_inf) / (65.3 * dt_inf)
+fig4 |>
+  dplyr::mutate(
+    implied_bsa = plasma / cav_per_bsa,
+    plasma_to_tumour = plasma / tumour
+  ) |>
+  dplyr::rename(
+    "TRG" = TRG,
+    "Plasma mean, Fig. 4 (ug/mL)" = plasma,
+    "Tumour-site mean, Fig. 4 (ug/mL)" = tumour,
+    "Implied BSA (m^2)" = implied_bsa,
+    "Plasma / tumour" = plasma_to_tumour
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The plasma-to-tumour ratio of the digitised TRG 5 group (5.7) and the TRG 1 to
+TRG 5 tumour-site ratio (`r round(fig4$tumour[1] / fig4$tumour[5], 1)`) match
+the 5.7 and 4.8 stated in the Results, which confirms the digitisation.
+
+```{r fig4-plot, fig.cap = "Model-predicted per-cycle average 5-FU concentration against BSA (line: bolus + infusion; dashed: infusion only), with the Figure 4 plasma means of Anaya 2021 placed at their implied BSA (red squares). The tumour-site concentrations of Figure 4 cannot be generated by the packaged model; see Assumptions and deviations."}
+cav_sim <- sim1 |>
+  dplyr::filter(time <= 52) |>
+  dplyr::group_by(id, arm, BSA) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(cav = auc / dt_inf)
+
+ggplot(cav_sim, aes(BSA, cav, linetype = arm)) +
+  geom_line() +
+  geom_point(
+    data = dplyr::mutate(fig4, BSA = plasma / cav_per_bsa),
+    aes(BSA, plasma), inherit.aes = FALSE, colour = "red", shape = 15, size = 3
+  ) +
+  labs(
+    x = "BSA (m^2)", y = "Per-cycle average 5-FU concentration (ug/mL)",
+    linetype = NULL
+  ) +
+  theme_bw()
+```
+
+# Multiple cycles (Supplemental Figure S4)
+
+Supplemental Figure S4 shows each patient's concentration-time course over
+the whole preoperative course. The model is linear and 5-FU is eliminated
+within hours of the end of each infusion, so every cycle is identical and the
+average over N cycles (Equation 10) equals the single-cycle average
+(Equation 9). Four cycles every two weeks (the cohort's median count; the
+cycle interval is not stated in the paper) for a 1.85 m^2 patient:
+
+```{r figS4, fig.cap = "Four 14-day cycles of 400 mg/m^2 bolus + 2400 mg/m^2 over 46 h for a 1.85 m^2 patient (cf. Supplemental Figure S4 of Anaya 2021, y axis 0-2 ug/mL)."}
+one <- data.frame(id = 1, arm = "bolus + infusion", BSA = 1.85)
+sim4 <- rxode2::rxSolve(mod, events = make_events(one, n_cycles = 4), returnType = "data.frame")
+
+ggplot(sim4, aes(time / 24, Cc)) +
+  geom_line(colour = "red") +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = "Time (day)", y = "5-FU concentration (ug/mL)") +
+  theme_bw()
+
+cycle_cav <- sim4 |>
+  dplyr::mutate(cycle = floor(time / 336) + 1) |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(
+    cav = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / dt_inf
+  )
+stopifnot(diff(range(cycle_cav$cav)) / mean(cycle_cav$cav) < 1e-3)
+cycle_cav
+```
+
+# PKNCA validation
+
+Single-cycle NCA over 0-52 h (the concentration has fallen to zero by then),
+grouped by arm. With linear elimination the area under the curve over the
+cycle must equal the total dose divided by clearance, and Cmax in the bolus
+arm must equal the bolus dose over the central volume.
+
+```{r pknca}
+conc <- sim1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, arm, time, Cc)
+
+doses <- ev1 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::group_by(id, arm) |>
+  dplyr::summarise(time = 0, amt = sum(amt), .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(52, 46),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  cav = c(FALSE, TRUE)
+)
+# Linear trapezoid: during the 46-h infusion the concentration sits on a
+# plateau that is flat to solver precision, and the log-down rule divides by
+# log(C1 / C2) ~ 0 there, inflating the AUC by several percent.
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_res <- as.data.frame(nca$result)
+
+summary(nca)
+```
+
+Closed-form checks (same parameters on both sides, so the tolerances reflect
+only trapezoidal and solver error):
+
+```{r pknca-check}
+chk <- nca_res |>
+  dplyr::filter(end == 52, PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(id, arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(cohort, by = c("id", "arm")) |>
+  dplyr::mutate(
+    total_dose = ifelse(arm == "bolus + infusion", dose_bolus + dose_inf, dose_inf) * BSA,
+    auc_closed = total_dose / 65.3,
+    vc = 3.29 * BSA - 1.229,
+    cmax_closed = dose_bolus * BSA / vc
+  )
+
+# AUC over the cycle = dose / CL. The linear trapezoid over-estimates the
+# area under the narrow bolus peak on the 0.05-h grid by about 1%, so the
+# bolus arm gets a 2% tolerance.
+stopifnot(
+  all(abs(chk$auclast / chk$auc_closed - 1)[chk$arm == "infusion only"] < 0.005),
+  all(abs(chk$auclast / chk$auc_closed - 1)[chk$arm == "bolus + infusion"] < 0.02)
+)
+bolus_chk <- dplyr::filter(chk, arm == "bolus + infusion")
+stopifnot(all(abs(bolus_chk$cmax / bolus_chk$cmax_closed - 1) < 1e-3))
+
+chk |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median_auc = median(auclast),
+    median_auc_closed = median(auc_closed),
+    median_cmax = median(cmax)
+  ) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "AUC0-52, PKNCA (ug.h/mL)" = median_auc,
+    "Dose / CL (ug.h/mL)" = median_auc_closed,
+    "Cmax, PKNCA (ug/mL)" = median_cmax
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Anaya 2021 reports no NCA parameters other than the per-cycle average plasma
+concentrations of Figure 4, which are compared above; a side-by-side
+published-versus-simulated NCA table is therefore not given.
+
+# Assumptions and deviations
+
+* **Tumour-site concentration (eTSCC) not packaged.** Equation 15 gives
+  eTSCC as proportional ("~") to the per-cycle average plasma concentration x
+  cycle frequency lambda = N / t x cycle duration (46 h) / CEA x BVF, where
+  BVF is the ratio of the tumour and liver contrast-enhancement AUCs on CT
+  (Equation 13). The paper states that the Bessel-function geometry factor
+  "as well as other constants, are herein removed from consideration by
+  normalization", but the normalisation is never given, and neither are the
+  units in which lambda and CEA enter. The eTSCC values in Figure 4 (0.28-1.31
+  ug/mL) and the 0.51 ug/mL responder threshold of Figure 5 therefore cannot
+  be computed from the printed equations: with lambda in cycles per hour and
+  CEA in ng/mL, a typical patient gives a value two orders of magnitude below
+  Figure 4. The maintainers did not fit the constant to the digitised figure.
+  The question has been recorded for the authors.
+* **Logistic classifier not packaged.** The responder / non-responder
+  logistic regression of Figure 5 reports only its ROC AUC (0.88) and the
+  0.51 ug/mL threshold, not its coefficients, and its input is the eTSCC
+  above.
+* **Ordinal regression of TRG on clinical covariates not packaged.**
+  Supplemental Table S1 gives a proportional-odds model of TRG on age, gender,
+  tumour presentation, lesion count, extrahepatic disease and primary tumour
+  location (Equation 16). The authors report every intercept and coefficient
+  as not significant (p > 0.05) and conclude that these variables "cannot
+  reliably predict therapy response"; the coding of gender, presentation and
+  the three-level location variable (one coefficient) is not stated. It is a
+  covariate screen rather than a model of the drug and is documented here
+  only (age and sex are listed under `covariatesDataExcluded`).
+* **Infusion term of Equation 6.** Equation 6 prints the infusion input as
+  D / (Delta-t V) x BSA, with D the 400 mg/m^2 bolus dose, while the text
+  defines the infusion dose as R = 2400 mg/m^2 over 46 h. The infusion
+  plateau of about 1 ug/mL in Supplemental Figure S3 and the Figure 4 plasma
+  means (1.3-1.7 ug/mL) are reproduced only with R; with D the per-cycle
+  average would be 0.27 x BSA ug/mL (about 0.5 ug/mL). The packaged model
+  takes doses from the event table, and this vignette uses R for the
+  infusion.
+* **Literature PK parameters.** Cl, k12 and k21 are literature values that
+  the paper fixed (refs 40-41: Collins 1980, Terret 2000); they are encoded
+  with `fixed()`. Collins 1980 described 5-FU with nonlinear elimination; the
+  paper uses linear clearance, and so does this model.
+* **Central volume.** Equation 8 (blood volume from BSA, after Hidalgo,
+  Nadler and Bloch 1962) is used as printed, converted from mL to L. The BSA
+  formula and the cohort's BSA are not reported.
+* **No variability.** The model is deterministic, as in the paper; there is
+  no inter-individual variability and no residual error.
+* **Virtual cohort and regimen.** BSA was drawn from a normal distribution
+  (1.85 +/- 0.2 m^2, truncated to 1.4-2.4 m^2) because the paper does not
+  report it. The 14-day cycle interval used for the multiple-cycle plot is
+  the standard FOLFOX / FOLFIRI schedule; the paper does not state it.
