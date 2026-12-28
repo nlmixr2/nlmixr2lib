@@ -1,0 +1,17 @@
+names:
+- DIS_CMML
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic myelomonocytic leukemia (CMML), 0 = non-CMML
+  subject (the complement group in a pooled multi-indication PK analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-CMML subject; the complement group is paper-defined --
+  for Xu 2023 the reference is patients with advanced solid tumors, alongside the
+  parallel `DIS_AML` and `DIS_MDS` indicators that decompose the hematologic-malignancy
+  cohort).
+example_models: Xu_2023_MBG453.R
+notes: 'CMML is a clonal myeloid malignancy with overlapping features of MDS and myeloproliferative
+  neoplasms. Scope: specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for chronic myelomonocytic leukemia disease-state indicator
+section: Disease state (cross-population indicators)

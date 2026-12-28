@@ -1,0 +1,11 @@
+names:
+- b01
+type: paper-named-param
+role: Baseline logit for transitioning from grade zero to grade one or higher.
+example_models:
+- Girard_2012_pimasertib.R
+- Irby_2025_elranatamab.R
+- Lin_2024_adverseEvent_markov.R
+gloss: canonical baseline logit for transitioning from grade zero to grade one or
+  higher
+section: Paper-named mechanistic parameters

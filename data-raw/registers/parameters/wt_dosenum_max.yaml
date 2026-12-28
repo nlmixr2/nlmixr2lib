@@ -1,0 +1,26 @@
+names:
+- wt_dosenum_max
+- alb_dosenum_max
+- erythrocyte_sedimentation_rate_dosenum_max
+- neutrophil_cd64_ratio_dosenum_max
+type: paper-named-param
+role: Signed magnitude of the log-scale change in a covariate that the model PREDICTS
+  from its pre-treatment value as a function of the dose number, in the hyperbolic
+  form `cov_pred <- COV * exp(<cov>_dosenum_max * (CYCLE - 1) / (dosenum50 - 1 + CYCLE
+  - 1))`. `exp(<cov>_dosenum_max) - 1` is the asymptotic fractional change. The stem
+  is the lower-case canonical covariate name (`WT` -> `wt`, `ERYTHROCYTE_SEDIMENTATION_RATE`
+  -> `erythrocyte_sedimentation_rate`, `NEUTROPHIL_CD64_RATIO` -> `neutrophil_cd64_ratio`).
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Samuels 2025 Methods equation and Table S1 (one per biomarker);
+    used in `Samuels_2025_infliximab.R`.'
+  from: bullet
+example_models: Samuels_2025_infliximab.R
+notes: 'Linear and signed, not log-transformed: negative values mean the covariate
+  falls (an inflammatory marker resolving with treatment). Driven by the dose COUNT,
+  not by time or by dose amount, which is what the `dosenum` token records; it is
+  distinct from the time-driven [[cl_time_max]] family and from the dose-amount constants
+  `fdepot_dose50` / `fdepot_dosemax`. Estimated on covariate data rather than on concentrations,
+  so a refit to PK data should hold these values.'
+gloss: canonical maximal log-scale change of a covariate over successive doses
+section: Bare structural PK parameters

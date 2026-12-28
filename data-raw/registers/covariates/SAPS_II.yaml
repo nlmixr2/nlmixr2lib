@@ -1,0 +1,27 @@
+names:
+- SAPS_II
+type: continuous
+scope: specific
+units: (score)
+description: 'New Simplified Acute Physiology Score II (SAPS II) at intensive-care-unit
+  admission. Validated 17-item ICU severity-of-illness score (Le Gall, Lemeshow &
+  Saulnier, JAMA 1993;270:2957-2963) computed from age, vital signs, laboratory values,
+  type of admission, and chronic-disease history during the first 24 hours after ICU
+  admission; higher scores indicate greater severity and a higher predicted hospital
+  mortality. Range theoretically 0-163; in adult ICU cohorts admission scores typically
+  span ~10-100 with cohort means in the 35-65 range. Time-fixed per ICU stay. Units:
+  points.'
+example_models:
+- Abboud_2009_epinephrine.R
+- Polito_2016_fludrocortisone.R
+- Heming_2011_acetazolamide.R
+notes: 'Reference: used with power scaling `(SAPS_II / ref)^exponent`. Reference value
+  observed: 50 points (Abboud 2009 typical-subject reference for the septic-shock
+  cohort, mean SAPS II = 64 +/- 23). Specific scope because the column is critical-care-population-bound
+  (adult ICU) and the score''s clinical meaning depends on the SAPS-II derivation
+  rules; future ICU models reusing the score with the same definition can extend `Example
+  models` rather than registering a new canonical. Should not be confused with SAPS
+  I or SAPS 3 (different scoring rules / item sets) -- register those under separate
+  canonicals if a future paper uses them.'
+gloss: canonical for new Simplified Acute Physiology Score II at ICU admission
+section: Critical-illness severity

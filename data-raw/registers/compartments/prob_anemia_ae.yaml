@@ -1,0 +1,24 @@
+names:
+- prob_anemia_ae
+role: Probability (0..1) that a patient reports anemia as a treatment-emergent adverse
+  event, at ANY severity and ascertained from the investigator-reported adverse-event
+  term, in a static landmark exposure-safety logistic model.
+example_models: Sun_2025_maribavir_anemia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. **The `_ae` suffix is load-bearing and exists because of a name that
+  was already taken.** `prob_anemia` is registered for a LABORATORY-derived CTCAE
+  grade >= 3 anemia endpoint assessed from hemoglobin values; this canonical is the
+  ungraded investigator-reported adverse-event term, which sits at a different event
+  rate. Conflating them would silently mix a severe-lab endpoint with an any-grade
+  AE endpoint. Note the resulting asymmetry with `prob_neutropenia` / `prob_anc_decrease`
+  and `prob_thrombocytopenia` / `prob_plt_decrease`, where the bare name went to the
+  AE term and the qualified name to the laboratory endpoint: the ordering in this
+  family reflects which endpoint was registered first, not a rule, so ALWAYS read
+  the Role field rather than inferring the ascertainment route from the name.'
+gloss: canonical anemia adverse-event-term probability output
+section: Paper-specific PD-endpoint output states

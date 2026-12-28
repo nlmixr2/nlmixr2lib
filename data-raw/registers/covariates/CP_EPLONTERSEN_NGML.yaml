@@ -1,0 +1,21 @@
+names:
+- CP_EPLONTERSEN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Instantaneous eplontersen-equivalent plasma concentration (total full-length
+  antisense oligonucleotide: intact plus partially conjugated and unconjugated eplontersen),
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in the PD-only linear mixed-effects concentration-DeltaDeltaQTcF
+  model of Yu 2026.'
+example_models: Yu_2026_eplontersen_ddQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_EPLONTERSEN_NGML` (Yu 2026
+  reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set
+  to 0 for placebo. Reference value observed: geometric-mean Cmax 0.503 ug/mL (503
+  ng/mL) after the supratherapeutic 120 mg SC dose (Yu 2026 Results). Specific scope;
+  plasma matrix. Follows the `CP_<drug>_<units>` family. `Yu_2026_eplontersen.R` and
+  `Diep_2022_eplontersen.R` return the same quantity as `Cc` (ng/mL) and can supply
+  the trajectory.'
+gloss: canonical for instantaneous eplontersen plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

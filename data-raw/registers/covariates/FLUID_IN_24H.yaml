@@ -1,0 +1,47 @@
+names:
+- FLUID_IN_24H
+type: continuous
+scope: specific
+units: mL/24h
+description: 'Total volume of fluid administered to (or ingested by) a subject over
+  a 24-hour window -- enteral plus parenteral, summed across all routes. A whole-body
+  INTAKE volume: not weight-normalized, not a rate, and not a net balance (nothing
+  is debited for urine, insensible or drain losses). Used as a renal-haemodynamic
+  covariate on the clearance of renally eliminated, hydrophilic drugs, where a larger
+  fluid load raises urine output and glomerular filtration and therefore raises clearance.
+  Most natural in neonatal / paediatric intensive care, where daily fluid intake is
+  prescribed and charted per patient per day and is a first-class clinical variable
+  rather than a derived one.'
+source_aliases:
+- alias: DFI
+  note: '`DFI` (daily fluid input) -- used in `Zhao_2025_vancomycin.R` (Zhao 2025
+    Microbiol Spectr Table 1 "Daily fluid input (mL)"; cohort median 364 mL, IQR 252.91-473.10,
+    mean 367.18). Same quantity in mL per 24 h, no value transformation.'
+  from: bullet
+example_models:
+- Zhao_2025_vancomycin.R
+- Yeung_2025_indomethacin_uop.R
+notes: 'Reference: used algebraically. Zhao 2025 enters it as a power term normalized
+  to the cohort MEAN, `CL = 0.14 * ... * (FLUID_IN_24H / 367.18)^0.14`. Future papers
+  may center on a median or use a linear form; record the per-paper parameterisation
+  in `covariateData[[FLUID_IN_24H]]$notes`. Specific scope until a second paper ratifies
+  the name; at that point promote to `general`. **Distinct from `URINE_VOL_24H`**,
+  which is the OUTPUT counterpart over the same 24-hour window: the two are not interconvertible
+  (they differ by insensible losses, stool water and net fluid retention), they can
+  move in opposite directions in a fluid-overloaded or oliguric patient, and the founding
+  paper screened BOTH and retained only the intake -- Zhao 2025 Discussion records
+  that daily urine volume "was not a significant covariate affecting clearance", so
+  collapsing the two would destroy the paper''s result. **Distinct from `PFA`** (perioperative
+  intra-operative fluid administration volume), which is a gross cumulative volume
+  over one surgical procedure rather than a per-day intake, and from `PFA_NET_RATE`,
+  which is a net hourly balance that explicitly debits urine output. Distinct from
+  the extracorporeal circuit flows (`RRT_CRRT_EFFLUENT_FLOW`, `Q_CVVH`, `DFR`), which
+  are machine settings rather than a patient''s charted intake. Deliberately named
+  `FLUID_IN_24H` rather than a bare `FLUID_24H` so the direction of flow is unambiguous
+  against the registered urine-output family; a future paper reporting a charted net
+  fluid BALANCE per day (intake minus output) should register a sibling `FLUID_NET_24H`
+  rather than overloading this entry, and one reporting weight-normalized intake (mL/kg/24h,
+  the more common neonatal prescribing unit) should record the normalisation in per-model
+  notes rather than silently rescaling this column.'
+gloss: canonical for total daily fluid intake volume
+section: Renal / hepatic function
