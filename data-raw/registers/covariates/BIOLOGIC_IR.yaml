@@ -1,0 +1,34 @@
+names:
+- BIOLOGIC_IR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient has had an inadequate response to, loss of response to,
+  or intolerance of at least one biologic therapy for the indication (a "Bio-IR" patient);
+  0 = not Bio-IR, which includes biologic-naive patients AND patients who received
+  a biologic but stopped for a reason other than inadequate response or intolerance.
+  Time-fixed per subject; usually a randomization stratification factor in inflammatory-bowel-disease
+  and rheumatology trials.
+reference_category: 0 (not Bio-IR).
+example_models:
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_hemi.R
+- PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem.R
+- Mukherjee_2018_tofacitinib_endoimp_dose.R
+- Mukherjee_2018_tofacitinib_endoimp_cav.R
+- Mukherjee_2018_tofacitinib_endoimp_ctrough.R
+- Muensterman_2022_upadacitinib_acr50.R
+- Muensterman_2022_upadacitinib_acr70.R
+notes: 'A treatment-FAILURE stratum, not an exposure stratum: distinct from `PRIOR_BIO`
+  (1 = any prior biologic exposure) and `PRIOR_TNF` (1 = any prior anti-TNF exposure).
+  A patient who stopped a biologic for cost or convenience is `PRIOR_BIO = 1` but
+  `BIOLOGIC_IR = 0`. When a paper restricts the failure to anti-TNF agents (`TNF-IR`),
+  record that in the per-model notes rather than reusing this column silently.'
+gloss: canonical for biologic-therapy intolerant or inadequate responder indicator
+section: Concomitant / prior medication

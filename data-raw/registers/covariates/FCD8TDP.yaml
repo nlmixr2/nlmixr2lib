@@ -1,0 +1,28 @@
+names:
+- FCD8TDP
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Fraction of the infused therapeutic cell dose that is CD8-positive;
+  the remaining `1 - FCD8TDP` is CD4-positive. Characterises the composition of the
+  administered product rather than the patient, and is used to split a single total
+  cell dose between the CD8 and CD4 arms of a phenotype-resolved cellular-kinetic
+  model. Units: 0 to 1.'
+source_aliases:
+- alias: fCD8Tdp
+  note: '`fCD8Tdp` -- column in the Minucci 2024 Supplementary Material `Table 1 (1).XLSX`,
+    sheet `params-case-study-final`, derived from the per-patient CD4:CD8 ratio of
+    the infused IM19 product reported in Ying 2021; used in `Minucci_2024_CART_qsp.R`.'
+  from: bullet
+example_models: Minucci_2024_CART_qsp.R
+notes: 'Reference: dose-splitting fraction. A drug-product characterisation covariate,
+  not a patient covariate -- the closest existing analogues are the `FORM_<drug>_<formulation>`
+  formulation indicators, but those are categorical product selectors whereas this
+  is a continuous composition fraction. Scope: specific because autologous cell-therapy
+  product composition is measured per manufacturing run and has no analogue in small-molecule
+  or monoclonal-antibody popPK. Note that Minucci 2024 assumes 100 percent product
+  viability (`fViable = 1`), so `FCD8TDP` alone determines the CD8/CD4 dose split;
+  a source reporting a viability below 1 would need that factor carried separately
+  rather than folded into this column.'
+gloss: canonical for the CD8-positive fraction of an infused cell-therapy drug product
+section: Oncology

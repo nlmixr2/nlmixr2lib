@@ -1,0 +1,30 @@
+names:
+- TPP
+type: continuous
+scope: general
+units: weeks
+description: Time elapsed since delivery, in weeks. 0 during pregnancy and at delivery;
+  increases after delivery. Used by popPK models that describe the time-varying postpartum
+  recovery of pregnancy-induced PK changes (e.g., renal blood flow, hepatic enzyme
+  activity) that return gradually to the prepregnant baseline over weeks to months
+  rather than instantaneously at delivery.
+source_aliases:
+- alias: TPP
+  note: '`TPP` -- de Kock 2017 NONMEM column for time after delivery in weeks; same
+    orientation, no transformation; assigned 0 for samples collected during pregnancy.'
+  from: bullet
+example_models: deKock_2017_sulfadoxinePyrimethamine.R
+notes: 'Reference: enters as the argument of a sigmoidal recovery function `(TPP^gamma)
+  / (TPP^gamma + T50^gamma)` whose `T50` (weeks-to-50%-recovery) and `gamma` (shape
+  parameter) are estimated. For pregnant visits (`TPP = 0`) the sigmoid evaluates
+  to 0 and the pregnancy-state PK parameter is unchanged; for far-postpartum visits
+  (`TPP >> T50`) the sigmoid approaches 1 and the parameter reaches its asymptotic
+  non-pregnant value. Paired with `PREG` (pregnancy status indicator) when the source
+  paper models pregnancy as a step contrast on one PK parameter and as a sigmoidal
+  time-decay on another. During pregnancy `TPP = 0`; after delivery `TPP > 0`. Document
+  the postpartum sampling window in `covariateData[[TPP]]$notes` per model. Distinct
+  from `T_NUT_SUPP` (time on nutritional supplementation, days) and `GA` (gestational
+  age at birth, weeks) -- those are different timescale covariates anchored to different
+  events.'
+gloss: canonical for time postpartum (time after delivery)
+section: Pregnancy / hormonal status

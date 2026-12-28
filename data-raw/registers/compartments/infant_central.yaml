@@ -1,0 +1,8 @@
+names:
+- infant_central
+role: Central (plasma) compartment of the breastfed infant in a mother-to-infant dyad
+  model. Metabolite forms take the standard suffix (`infant_central_cpq`). Peripheral
+  distribution compartments of the breastfed infant in a mother-to-infant dyad model.
+example_models: Wattanakul_2024_primaquine_motherinfant.R
+gloss: canonical breastfed-infant central compartment
+section: Lactation / mother-to-infant dyad namespace

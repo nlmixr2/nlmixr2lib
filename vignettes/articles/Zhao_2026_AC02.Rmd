@@ -1,0 +1,657 @@
+---
+title: "AC02 (Zhao 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AC02 (Zhao 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhao_2026_AC02"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhao_2026_AC02"))$description`
+* Article: [Pharmaceutics 2026;18(7):860](https://doi.org/10.3390/pharmaceutics18070860)
+* Full text (PMC): [PMC13414577](https://pmc.ncbi.nlm.nih.gov/articles/PMC13414577/)
+* Supplement: [Supplementary Materials (Figure S1, Tables S1-S9)](https://www.mdpi.com/article/10.3390/pharmaceutics18070860/s1)
+
+# Population
+
+Zhao et al. (2026) conducted a single-center, randomized, double-blind,
+placebo- and positive-controlled Phase 1 trial in 74 healthy adult volunteers
+at Shandong Provincial Qianfoshan Hospital (Jinan, China; age 18-44 years,
+body mass index 18.9-25.8 kg/m^2, 61 males and 13 females; Supplementary
+Table S2). The trial evaluated AC02 -- a synthetic 39-amino-acid analog of
+human ACTH1-39 with a single Asn25->Asp25 substitution (molecular weight
+4539.24 Da) being developed as an alternative to porcine ACTH1-39 for
+infantile spasms -- across three parts:
+
+1. **Single-ascending dose (SAD)**: 40 subjects randomized 8:2 per cohort to
+   a single 2-hour intravenous infusion of AC02 (0.02, 0.04, 0.08, or
+   0.16 mg/kg; n = 32 active) or placebo (n = 8).
+2. **Multiple-ascending dose (MAD)**: 24 subjects randomized 10:2 per cohort
+   to once-daily 2-hour intravenous infusions of AC02 (0.04 or 0.08 mg/kg;
+   n = 20 active) or placebo (n = 4) for 5 consecutive days.
+3. **Positive control**: 10 subjects receiving porcine ACTH1-39 (25 U/day for
+   5 days, then tapered).
+
+The population PK/PD model was fit in Monolix 24R1 (SAEM) to the 52
+AC02-treated subjects from the SAD (n = 32) and MAD (n = 20) cohorts
+(42 males, 10 females [19.2% female]; cohort mean ages 26.9-37.2 years and
+cohort mean weights 60.6-69.3 kg, weighted mean 65.2 kg; Section 2.5,
+Section 3.6, and Table S2). Plasma AC02 and baseline-corrected plasma free
+cortisol (Day 1 or Day 5 minus time-matched Day -1 values, with negative
+differences set to zero) were modeled simultaneously.
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Zhao_2026_AC02")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Zhao_2026_AC02.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(22.48)` L/h | Supplementary Table S6 (`Cl(L/h)` = 22.48, RSE 3.53%, shrinkage 2.9%) |
+| `lvc` (`V`) | `log(3.92)` L | Supplementary Table S6 (`V(L)` = 3.92, RSE 2.96%, shrinkage 13.11%) |
+| `lrbase` (`R0`) | `log(0.32)` ng/mL | Supplementary Table S6 (`R0` = 0.32, RSE 14.73%, shrinkage 21.62%) |
+| `lkout` (`Kout`) | `log(1.29)` 1/h | Supplementary Table S6 (`Kout(1/h)` = 1.29, RSE 4.71%, shrinkage 39.92%) |
+| `lemax` (`Emax`) | `log(103.58)` (unitless) | Supplementary Table S6 (`Emax(ng/mL)` = 103.58, RSE 14.89%, shrinkage 28.18%; dimensionless fold-stimulation in Monolix indirect-response ODE -- see Assumptions and deviations) |
+| `lec50` (`EC50`) | `log(0.00055)` ng/mL | Supplementary Table S6 (`EC50(pg/mL)` = 0.55, RSE 79.08%, shrinkage 26.67%; converted via 1 ng/mL = 1000 pg/mL) and Section 3.6 |
+| `hill` (`gamma`) | `fixed(1)` (unitless) | Section 2.5 ("fixed to 1 in the model") |
+| `etalcl`, `etalvc`, `etalrbase`, `etalkout`, `etalemax`, `etalec50` | `fixed(0)` | Table S6 reports shrinkages (2.9-39.92%), confirming random effects were estimated, but IIV variances are not published |
+| `propSd`, `propSd_effect` | `fixed(0)` | Residual-error structure and estimates are not published in paper or supplement |
+| `d/dt(central) = -kel * central` | One-compartment IV PK | Section 2.5 ("one-compartment model with first-order elimination") |
+| `Cc = 1000 * central / vc` | Unit scaling (mg/L -> ng/mL) | Dose in mg (`mg/kg * WT`), `V` in L, concentration in ng/mL (Table 1, Table S1) |
+| `d/dt(effect) = kin * (1 + stim) - kout * effect`, `kin = rbase * kout`, `effect(0) = rbase` | Indirect stimulation-of-production PD | Section 2.5 (Equation 3), Table S6 (`R0 = 0.32`), verified quantitatively against Figure S1(C) |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. To mirror the Phase 1
+dosing design (mg/kg doses infused over 2 hours), virtual cohorts are
+generated using the cohort-specific body weight means and standard deviations
+in Supplementary Table S2 (50 virtual subjects per arm, disjoint IDs). Because
+the population PK model uses unscaled typical `V` and `CL` and unreported IIV
+variances are fixed to zero, the dispersion across virtual subjects in the
+simulated AC02 profiles reflects body-weight-driven total-dose variation.
+
+```{r cohort}
+set.seed(20260714)
+
+sad_meta <- tibble::tribble(
+  ~treatment,   ~dose_mgkg, ~wt_mean, ~wt_sd,
+  "0.02 mg/kg", 0.02,       65.01,    9.45,
+  "0.04 mg/kg", 0.04,       66.60,    6.62,
+  "0.08 mg/kg", 0.08,       60.58,    7.98,
+  "0.16 mg/kg", 0.16,       65.81,    8.74
+)
+
+mad_meta <- tibble::tribble(
+  ~treatment,   ~dose_mgkg, ~wt_mean, ~wt_sd,
+  "0.04 mg/kg", 0.04,       69.32,    6.57,
+  "0.08 mg/kg", 0.08,       63.42,    7.92
+)
+
+# Union of protocol PK and PD sampling times (Section 2.2.1):
+# PK: 0, 15, 30, 60, 90 min during infusion; 0, 5, 10, 15, 30 min and
+#     1, 2, 3, 4, 6, 12 h post-infusion (infusion ends at 2 h)
+# PD: 0, 30, 60, 90 min during infusion; 0, 1, 2, 4, 6, 8, 10, 12, 14 h post-infusion
+sad_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2,
+  2 + c(5, 10, 15, 30) / 60,
+  3, 4, 5, 6, 8, 10, 12, 14
+)))
+
+pd_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14)
+
+make_sad_cohort <- function(n, dose_mgkg, wt_mean, wt_sd, treatment, id_offset = 0L) {
+  wts <- pmax(40, rnorm(n, mean = wt_mean, sd = wt_sd))
+  doses <- dose_mgkg * wts
+  dose_rows <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    time      = 0,
+    evid      = 1L,
+    amt       = doses,
+    dur       = 2,
+    cmt       = "central",
+    WT        = wts,
+    treatment = treatment
+  )
+  obs_rows <- tidyr::crossing(
+    tibble::tibble(
+      id        = id_offset + seq_len(n),
+      WT        = wts,
+      treatment = treatment
+    ),
+    time = sad_times
+  ) |>
+    mutate(evid = 0L, amt = 0, dur = 0, cmt = "effect")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+}
+
+n_per_arm <- 50L
+events_sad <- bind_rows(lapply(seq_len(nrow(sad_meta)), function(i) {
+  make_sad_cohort(
+    n         = n_per_arm,
+    dose_mgkg = sad_meta$dose_mgkg[i],
+    wt_mean   = sad_meta$wt_mean[i],
+    wt_sd     = sad_meta$wt_sd[i],
+    treatment = sad_meta$treatment[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_sad[, c("id", "time", "evid")])))
+
+# MAD cohorts: once-daily 2-h IV infusions on Days 1-5 (times 0, 24, 48, 72, 96 h)
+mad_day_times <- sort(unique(c(sad_times, 96 + sad_times)))
+
+make_mad_cohort <- function(n, dose_mgkg, wt_mean, wt_sd, treatment, id_offset = 0L) {
+  wts <- pmax(40, rnorm(n, mean = wt_mean, sd = wt_sd))
+  doses <- dose_mgkg * wts
+  dose_rows <- tidyr::crossing(
+    tibble::tibble(
+      id        = id_offset + seq_len(n),
+      WT        = wts,
+      amt       = doses,
+      treatment = treatment
+    ),
+    time = c(0, 24, 48, 72, 96)
+  ) |>
+    mutate(evid = 1L, dur = 2, cmt = "central")
+  obs_rows <- tidyr::crossing(
+    tibble::tibble(
+      id        = id_offset + seq_len(n),
+      WT        = wts,
+      treatment = treatment
+    ),
+    time = mad_day_times
+  ) |>
+    mutate(evid = 0L, amt = 0, dur = 0, cmt = "effect")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+}
+
+events_mad <- bind_rows(lapply(seq_len(nrow(mad_meta)), function(i) {
+  make_mad_cohort(
+    n         = n_per_arm,
+    dose_mgkg = mad_meta$dose_mgkg[i],
+    wt_mean   = mad_meta$wt_mean[i],
+    wt_sd     = mad_meta$wt_sd[i],
+    treatment = mad_meta$treatment[i],
+    id_offset = 1000L + (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_mad[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Zhao_2026_AC02")
+
+sim_sad <- rxode2::rxSolve(mod, events = events_sad, keep = c("treatment", "WT")) |>
+  as.data.frame() |>
+  mutate(
+    treatment = factor(treatment, levels = sad_meta$treatment),
+    Cc = pmax(Cc, 0)
+  )
+
+sim_mad <- rxode2::rxSolve(mod, events = events_mad, keep = c("treatment", "WT")) |>
+  as.data.frame() |>
+  mutate(
+    treatment = factor(treatment, levels = mad_meta$treatment),
+    Cc = pmax(Cc, 0)
+  )
+```
+
+# Replicate published figures
+
+## Figure 3a and 3b -- SAD AC02 PK and baseline-adjusted free cortisol
+
+Because IIV variances were not published and are held at zero, the ribbons
+below show the 5th-95th percentile range across virtual subjects driven by
+body-weight-scaled dosing (`dose_mgkg * WT`), and the solid lines show the
+cohort means. As in Figure 3a of Zhao et al. (2026), AC02 reaches a rapid
+infusion plateau during the 2-hour infusion (`t1/2 = 0.12 h`) and clears below
+the LLOQ (`0.5 ng/mL`) within ~1 hour post-infusion (3 hours post-start). In
+the trial, a post-infusion IV line flush produced an additional transient peak
+at 2 hours in the observed profiles (Section 3.2.1); the population PK model
+represents the pure 2-hour infusion.
+
+```{r figure-3a-3b, fig.width = 7, fig.height = 5}
+# Replicates Figure 3a and 3b of Zhao 2026: SAD AC02 PK (0-3 h) and Delta free cortisol (0-14 h).
+sad_summary <- sim_sad |>
+  group_by(treatment, time) |>
+  summarise(
+    Cc_mean     = mean(Cc, na.rm = TRUE),
+    Cc_q05      = quantile(Cc, 0.05, na.rm = TRUE),
+    Cc_q95      = quantile(Cc, 0.95, na.rm = TRUE),
+    eff_mean    = mean(effect, na.rm = TRUE),
+    .groups     = "drop"
+  )
+
+ggplot(sad_summary |> filter(time <= 3), aes(time, Cc_mean, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Cc_q05, ymax = Cc_q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x       = "Time (h)",
+    y       = "AC02 concentration (ng/mL)",
+    color   = "AC02 dose",
+    fill    = "AC02 dose",
+    title   = "Figure 3a (inset) -- SAD plasma AC02 concentration-time profile (0-3 h)",
+    caption = "Replicates Figure 3a of Zhao et al. (2026). Ribbons reflect Table S2 body-weight dose dispersion (IIV = 0)."
+  ) +
+  theme_bw()
+
+ggplot(sad_summary |> filter(time %in% pd_times), aes(time, eff_mean, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  labs(
+    x       = "Time (h)",
+    y       = "Baseline-adjusted free cortisol (ng/mL)",
+    color   = "AC02 dose",
+    title   = "Figure 3b -- SAD baseline-adjusted free cortisol profile (0-14 h)",
+    caption = "Replicates Figure 3b of Zhao et al. (2026). Saturation plateau (~33 ng/mL) reflects EC50 = 0.55 pg/mL."
+  ) +
+  theme_bw()
+```
+
+## Figure 3d, 3e, 3g, and 3h -- MAD Day 1 and Day 5 profiles
+
+Across 5 days of once-daily 2-hour infusions (0.04 and 0.08 mg/kg), AC02
+washes out completely before the next dose (`Cmin,ss = 0`), yielding identical
+Day 1 and Day 5 PK profiles (`Rac = 1.00`), consistent with Figure 3d and 3g
+and Table S3. Because the published indirect-response PD model is
+time-invariant, it also predicts identical baseline-adjusted free cortisol
+profiles on Day 1 and Day 5 (~33 ng/mL peak), whereas the observed Day 5 MAD
+profiles in Figure 3h and Table S4 were ~50% higher than Day 1 (mean
+Delta Emax 55.6-58.7 ng/mL on Day 5 vs 33.9-39.5 ng/mL on Day 1), reflecting
+progressive adrenal priming that is not included in the stationary model.
+
+```{r figure-3-mad, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3d, 3e, 3g, and 3h of Zhao 2026: MAD Day 1 vs Day 5.
+mad_plot_df <- sim_mad |>
+  mutate(
+    day = case_when(
+      time <= 14 ~ "Day 1",
+      time >= 96 & time <= 110 ~ "Day 5",
+      TRUE ~ NA_character_
+    ),
+    tad = ifelse(day == "Day 5", time - 96, time)
+  ) |>
+  filter(!is.na(day)) |>
+  group_by(treatment, day, tad) |>
+  summarise(
+    Cc_mean  = mean(Cc, na.rm = TRUE),
+    eff_mean = mean(effect, na.rm = TRUE),
+    .groups  = "drop"
+  )
+
+ggplot(mad_plot_df |> filter(tad <= 3), aes(tad, Cc_mean, color = treatment, linetype = day)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x        = "Time after dose (h)",
+    y        = "AC02 concentration (ng/mL)",
+    color    = "AC02 dose",
+    linetype = "Study day",
+    title    = "Figure 3d & 3g -- MAD Day 1 vs Day 5 plasma AC02 (0-3 h)",
+    caption  = "Replicates Figure 3d and 3g of Zhao et al. (2026): Day 1 and Day 5 curves overlap exactly (no accumulation)."
+  ) +
+  theme_bw()
+
+ggplot(mad_plot_df |> filter(tad %in% pd_times), aes(tad, eff_mean, color = treatment, linetype = day)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x        = "Time after dose (h)",
+    y        = "Baseline-adjusted free cortisol (ng/mL)",
+    color    = "AC02 dose",
+    linetype = "Study day",
+    title    = "Figure 3e & 3h -- MAD Day 1 vs Day 5 baseline-adjusted free cortisol",
+    caption  = "Replicates Figure 3e and 3h of Zhao et al. (2026). Stationary IDR predicts identical Day 1 and Day 5 profiles."
+  ) +
+  theme_bw()
+```
+
+## Diagnostic verification against Figure S1(C)
+
+Supplementary Figure S1(C) plots observed versus population-predicted
+baseline-adjusted free cortisol concentrations across the pooled SAD and MAD
+data, exhibiting sharp vertical columns at `~0.3-0.5`, `~2.7-4.1`, `~16.1`,
+`~24.3`, `~28.7`, `~30.9`, and `~32.8-33.0 ng/mL`. The table below confirms
+that the packaged model reproduces each of these exact population-prediction
+levels across the protocol sampling times.
+
+```{r figure-s1c-check}
+s1c_tbl <- sad_summary |>
+  filter(time %in% pd_times) |>
+  select(treatment, time, eff_mean) |>
+  mutate(eff_mean = round(eff_mean, 2)) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = eff_mean) |>
+  dplyr::rename("Time (h)" = time)
+
+knitr::kable(
+  s1c_tbl,
+  caption = "Typical population predictions of baseline-adjusted free cortisol (ng/mL) at protocol PD times, matching the vertical prediction columns of Supplementary Figure S1(C)."
+)
+```
+
+# PKNCA validation
+
+## SAD AC02 pharmacokinetics (compared with Table 1)
+
+Because AC02 clears rapidly (`t1/2 = 0.12 h`), post-infusion concentrations
+fall below the validated LC-MS/MS LLOQ of 0.500 ng/mL (Table S1) by 3-4 hours
+after the start of infusion. For PKNCA terminal-slope estimation matching the
+bioanalytical assay range, simulated post-infusion concentrations below the
+0.500 ng/mL LLOQ are set to zero (mirroring BLQ handling in WinNonlin NCA).
+
+```{r pknca-sad-pk}
+sim_pk_nca <- sim_sad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = ifelse(time > 2 & Cc < 0.5, 0, Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_pk_nca <- dplyr::bind_rows(
+  sim_pk_nca,
+  sim_pk_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sad_df <- events_sad |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pk_obj <- PKNCA::PKNCAconc(
+  sim_pk_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_pk_obj <- PKNCA::PKNCAdose(
+  dose_sad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_pk <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_pk_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pk_obj, dose_pk_obj, intervals = intervals_pk)
+)
+```
+
+## SAD baseline-adjusted free cortisol PD (compared with Table 3)
+
+```{r pknca-sad-pd}
+sim_pd_nca <- sim_sad |>
+  dplyr::filter(!is.na(effect), time %in% pd_times) |>
+  dplyr::select(id, time, effect, treatment)
+
+conc_pd_obj <- PKNCA::PKNCAconc(
+  sim_pd_nca,
+  effect ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+intervals_pd <- data.frame(
+  start   = 0,
+  end     = 14,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_pd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pd_obj, dose_pk_obj, intervals = intervals_pd)
+)
+```
+
+## MAD AC02 pharmacokinetics (Day 1 and Day 5, compared with Table S3)
+
+```{r pknca-mad-pk}
+sim_mad_nca <- sim_mad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    tad = ifelse(time >= 96, time - 96, time),
+    Cc  = ifelse(tad > 2 & Cc < 0.5, 0, Cc)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_mad_nca <- dplyr::bind_rows(
+  sim_mad_nca,
+  sim_mad_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_mad_df <- events_mad |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_mad_obj <- PKNCA::PKNCAconc(
+  sim_mad_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_mad_obj <- PKNCA::PKNCAdose(
+  dose_mad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_mad <- data.frame(
+  start      = c(0, 96),
+  end        = c(24, 120),
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE
+)
+
+nca_mad_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mad_obj, dose_mad_obj, intervals = intervals_mad)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare-sad-pk}
+published_sad_pk <- tibble::tribble(
+  ~treatment,   ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "0.02 mg/kg",  48.43,  1.92,   59.65,     59.93,      0.12,
+  "0.04 mg/kg",  44.53,  1.00,   85.40,     85.61,      0.11,
+  "0.08 mg/kg", 135.90,  2.05,  214.88,    215.19,      0.11,
+  "0.16 mg/kg", 378.00,  1.87,  469.70,    470.19,      0.24
+)
+
+cmp_sad_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_pk_res,
+  reference     = published_sad_pk,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    tmax       = "h",
+    auclast    = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sad_pk,
+  caption = "Simulated vs. published SAD AC02 PK NCA (Table 1 of Zhao et al. 2026). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-sad-pd}
+published_sad_pd <- tibble::tribble(
+  ~treatment,   ~cmax, ~tmax, ~auclast,
+  "0.02 mg/kg", 33.90,  2.90,  113.97,
+  "0.04 mg/kg", 32.61,  3.15,  117.04,
+  "0.08 mg/kg", 38.88,  3.11,  157.51,
+  "0.16 mg/kg", 40.80,  3.34,  168.79
+)
+
+cmp_sad_pd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_pd_res,
+  reference     = published_sad_pd,
+  by            = "treatment",
+  units         = c(
+    cmax    = "ng/mL",
+    tmax    = "h",
+    auclast = "ng*h/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sad_pd,
+  caption = "Simulated vs. published SAD baseline-adjusted free cortisol PD NCA (Table 3 of Zhao et al. 2026: Cmax = Delta Emax, Tmax = Delta TEmax, AUClast = Delta AUEC0-14h). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-mad-pk}
+# Day 1 vs Day 5 MAD accumulation check and comparison with Supplementary Table S3
+mad_summary <- as.data.frame(nca_mad_res$result) |>
+  mutate(day = ifelse(start == 0, "Day 1", "Day 5")) |>
+  group_by(treatment, day, PPTESTCD) |>
+  summarise(sim_mean = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim_mean) |>
+  left_join(
+    tibble::tribble(
+      ~treatment,   ~day,    ~ref_cmax, ~ref_aucinf,
+      "0.04 mg/kg", "Day 1",  76.88,    108.07,
+      "0.04 mg/kg", "Day 5",  90.59,    101.53,
+      "0.08 mg/kg", "Day 1", 140.84,    199.78,
+      "0.08 mg/kg", "Day 5", 142.96,    190.62
+    ),
+    by = c("treatment", "day")
+  ) |>
+  mutate(
+    auc_diff_pct = round(100 * (aucinf.obs - ref_aucinf) / ref_aucinf, 1),
+    cmax         = round(cmax, 1),
+    aucinf.obs   = round(aucinf.obs, 1)
+  ) |>
+  dplyr::select(treatment, day, ref_cmax, cmax, ref_aucinf, aucinf.obs, auc_diff_pct) |>
+  dplyr::rename(
+    "Dose"                   = treatment,
+    "Day"                    = day,
+    "Published Cmax (ng/mL)" = ref_cmax,
+    "Simulated Cmax (ng/mL)" = cmax,
+    "Published AUCinf (ng*h/mL)" = ref_aucinf,
+    "Simulated AUCinf (ng*h/mL)" = aucinf.obs,
+    "AUCinf % diff"          = auc_diff_pct
+  )
+
+knitr::kable(
+  mad_summary,
+  caption = "Simulated vs. published MAD AC02 PK NCA on Day 1 and Day 5 (Supplementary Table S3). Simulated Day 1 and Day 5 exposures are identical (Rac = 1.00)."
+)
+```
+
+### Discussion of flagged (>20%) rows
+
+* **SAD AC02 `AUCinf` and `AUClast`**: Three of the four SAD cohorts (0.02,
+  0.08, and 0.16 mg/kg) agree within 8% of Table 1 (`-7.9%`, `-2.3%`, and
+  `-1.1%`), and both MAD cohorts agree within ~14-18% of Table S3 on Day 1
+  and Day 5. The single starred AUC row (`0.04 mg/kg` SAD, `+39%`) reflects
+  an anomalously high observed NCA clearance in that 8-subject cohort
+  (`CL = 31.26 L/h` in Table 1 vs `22.08-22.89 L/h` in the other three SAD
+  cohorts and `26.05 L/h` in MAD 0.04 mg/kg), whereas the population model
+  estimates a single linear `CL = 22.48 L/h` across all 52 subjects.
+* **SAD AC02 `Cmax` and `0.04 mg/kg Tmax`**: Section 3.2.1 notes that AC02
+  was given as a 2-hour IV infusion *followed by a line flush*, which produced
+  a sharp bolus-like peak right at 2 hours in Figure 3a, 3d, and 3g. The
+  pure 2-hour zero-order infusion model predicts the flat steady-state
+  infusion plateau (`rate / CL`, ~28-236 ng/mL, matching the 0.5-1.5 h
+  plateau in Figure 3a) and therefore under-predicts the line-flush `Cmax`
+  at 0.02, 0.08, and 0.16 mg/kg. At 0.04 mg/kg, the infusion already reaches
+  >99% of steady state by 1 hour (`t1/2 = 0.12 h`), explaining why observed
+  median `Tmax` occurred at 1.00 h versus 2.00 h for the noiseless infusion
+  curve.
+* **SAD AC02 `t1/2` at 0.16 mg/kg**: Simulated `t1/2 = 0.121 h` matches the
+  0.02, 0.04, and 0.08 mg/kg cohorts (`0.11-0.12 h`, within 10%) and the MAD
+  cohorts (`0.10-0.12 h`, Table S3). The published SAD 0.16 mg/kg mean `t1/2`
+  of `0.24 +/- 0.31 h` (CV 129.2%) was skewed by high inter-subject spread
+  (its mean `lambda_z = 4.82 1/h` corresponds to `ln(2)/4.82 = 0.144 h`).
+* **SAD baseline-adjusted free cortisol PD (`Delta Emax`, `Delta TEmax`,
+  `Delta AUEC0-14h`)**: All 12 dose-by-parameter rows agree within 20% of
+  Table 3 (zero starred rows), capturing both the ~3-hour hysteresis delay
+  and the near-saturation plateau across the 8-fold dose range.
+
+# Assumptions and deviations
+
+* **Unreported IIV variances**: Supplementary Table S6 reports eta shrinkage
+  percentages for all six estimated parameters (`V`: 13.11%, `Cl`: 2.9%,
+  `R0`: 21.62%, `Kout`: 39.92%, `Emax`: 28.18%, `EC50`: 26.67%), showing
+  that random effects were included in Monolix, but neither the manuscript
+  nor the supplement reports the IIV variances or CVs. All six IIV variances
+  (`etalcl`, `etalvc`, `etalrbase`, `etalkout`, `etalemax`, `etalec50`) are
+  therefore held at `fixed(0)` rather than inventing variances.
+* **Unreported residual unexplained variability (RUV)**: Neither the error
+  model form nor the residual error magnitudes are reported for AC02 or free
+  cortisol. Proportional residual error terms (`propSd` and `propSd_effect`)
+  are held at `fixed(0)` so simulations are prediction-only.
+* **Indirect-response ODE form and `Emax` units**: Section 2.5 prints
+  Equation (3) without the baseline `1 +` term inside the brackets
+  (`d(Delta free)/dt = Kin * [Emax' * C^gamma / (EC50^gamma + C^gamma)] - Kout * Delta free`),
+  and Table S6 prints `Emax(ng/mL) = 103.58` alongside `R0 = 0.32` (with no
+  unit column entry for `R0`). Quantitative verification against Supplementary
+  Figure S1(C) confirms that Monolix evaluated its standard built-in turnover
+  model (`kin = R0 * Kout`, `effect(0) = R0`,
+  `d/dt(effect) = kin * (1 + Emax * C / (EC50 + C)) - Kout * effect`) with
+  dimensionless fractional `Emax = 103.58` and `R0 = 0.32 ng/mL`: baseline
+  predictions sit at `0.32 ng/mL` (making `R0` identifiable with RSE 14.73%),
+  intermediate sampling times match every vertical population-prediction
+  column of Figure S1(C), and peak predictions reach `~33.0 ng/mL`
+  (`R0 * (1 + Emax) * (1 - exp(-Kout * t))`), matching Table 3. Interpreting
+  `Emax = 103.58` as a direct concentration ceiling in ng/mL would over-predict
+  Figure S1(C) and Table 3 by ~3-fold.
+* **`EC50` unit conversion**: Table S6 reports `EC50 = 0.55 pg/mL` (RSE
+  79.08%); this is stored as `lec50 <- log(0.00055)` in `ng/mL` to match the
+  model's concentration unit (`Cc` in `ng/mL`).
+* **Post-infusion IV line flush**: Section 3.2.1 states that each 2-hour IV
+  infusion was followed by a line flush, producing a brief end-of-infusion
+  spike in observed plasma AC02 concentrations (Figure 3a, 3d, 3g). The
+  published Monolix model does not parameterize a separate flush bolus, so
+  simulations represent a standard 2-hour zero-order infusion.
+* **MAD Day 5 cortisol elevation**: Observed free cortisol responses were
+  ~50% higher on Day 5 than on Day 1 in the MAD cohorts (Table S4, Figure 3h).
+  Because the published indirect-response model is stationary (no time-varying
+  adrenal sensitization or feedback term), simulated Day 1 and Day 5 cortisol
+  profiles are identical.
+* **Virtual cohort demographics**: Because subject-level demographics are not
+  publicly available, virtual subject body weights were drawn from normal
+  distributions parameterized by the cohort means and SDs in Table S2 (floored
+  at 40 kg).
+* **Errata check**: No published errata or corrigenda were identified for
+  Zhao et al. (2026) in the on-disk PMC XML record as of 2026-12-23.

@@ -1,0 +1,16 @@
+names:
+- STUDY_TOUTAIN1984
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the horse belongs to the Toutain et al. 1984 crossover study of IV
+  dexamethasone alcohol and IV dexamethasone isonicotinate (0.05 mg/kg) in Saddlebred
+  horses (Am J Vet Res 1984;45:1750-1756; conducted 1981); 0 = any other study of
+  the pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (all other pooled studies).
+example_models: Yu_2026_dexamethasone_horse_poppkpd.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_EKSTRAND2015`
+  in the same model. Simulations of a new population normally set it to 0; set it
+  to 1 to reproduce a handling-stress surge at dosing.
+gloss: canonical for the Toutain 1984 IV dexamethasone horse study indicator
+section: In-vitro signaling-network perturbation inputs

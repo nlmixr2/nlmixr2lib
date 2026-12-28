@@ -1,0 +1,500 @@
+---
+title: "Elagolix (Winzenborg 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elagolix (Winzenborg 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Winzenborg_2020_elagolix"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Winzenborg_2020_elagolix"))$description`
+* Article: <https://doi.org/10.1002/psp4.12545> (open access; PMC7438813)
+
+Winzenborg 2020 related the monthly elagolix exposure to the two co-primary
+end points of the phase III Elaris EM-I and EM-II trials in
+endometriosis-associated pain: the monthly dysmenorrhea (DYS) and
+nonmenstrual pelvic pain (NMPP) responder status. Each end point is a
+discrete-time first-order Markov chain over three states -- nonresponder (0),
+responder (1) and dropped out (2) -- stepped once per 28-day month. The two
+chains are linked only by correlated between-subject variability on the logit
+of their nonresponder -> responder transitions. Elagolix acts through Emax
+functions of the monthly mean of the daily average concentration (Cavg) on
+the logits of the transitions between nonresponder and responder; dropout is
+not drug-dependent. The authors published the final NONMEM control stream
+(Supplementary Material S2), which is the source of the model structure and
+the covariate forms used here.
+
+The packaged model is a simulation model. Every record is one monthly visit,
+starting with a month-0 record in which every subject is a nonresponder;
+`state_dysmenorrhea` and `state_nonmenstrual_pelvic_pain` return one
+simulated path per subject, and the `p<from><to>_dysmenorrhea` /
+`p<from><to>_nonmenstrual_pelvic_pain` columns return the full one-month
+transition matrix of each chain. The matrices give the expected state
+occupancy exactly (without sampling noise from the chain), which is what the
+checks below use.
+
+# Population
+
+The analysis pooled 1671 premenopausal women with surgically diagnosed
+endometriosis and moderate-to-severe endometriosis-associated pain from the
+two 6-month pivotal studies (placebo, elagolix 150 mg once daily or 200 mg
+twice daily) and their 6-month extension studies (Table 1): 731 on placebo,
+469 on 150 mg QD and 471 on 200 mg BID. Mean age was 32 years (18-49), mean
+weight 74 kg (40-148) and 9% were Black. The mean baseline DYS score was 2.2
+(0-3) and the mean baseline NMPP score 1.6 (0.1-3) on the 0-3 Daily
+Assessment of Endometriosis Pain scale. Placebo patients who continued into
+an extension study were excluded from the extension data, so placebo data
+cover months 1-6 only. There were 12,143 monthly observations per end point.
+
+The same information is available programmatically via
+`readModelDb("Winzenborg_2020_elagolix")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `logitp01_dys` (Pla01D) | logit(0.0995) | Table 2; control stream THETA(1) |
+| `emax_01_dys` (Emax,01D) | 2.42 | Table 2; THETA(7) |
+| `lec50_01_dys` (EC50,01D) | log(36.1 ng/mL) | Table 2 (estimated as log10); THETA(8) |
+| `e_dysmenorrhea_pain_bl_logitp01_dys` | -0.282 | Table 2 'BLDYS on logit Pla01D'; THETA(23), centred at 2.17 |
+| `logitp10_dys` (Pla10D) | logit(0.402) | Table 2; THETA(2) |
+| `emax_10_dys` (Emax,10D) | -3.03 | Table 2; THETA(9) |
+| `lec50_10_dys` (EC50,10D) | log(134 ng/mL) | Table 2; THETA(10) |
+| `e_dysmenorrhea_pain_bl_logitp10_dys` | 0.826 | Table 2 'BLDYS on logit Pla10D'; THETA(25), centred at 2.17 |
+| `e_regi_bid_emax_dys` (REGEFF) | 1.30 | Table 2; THETA(21), `IF (TRT.EQ.2)` |
+| `logitp01_nmpp` (Pla01N) | logit(0.168) | Table 2; THETA(11) |
+| `emax_01_nmpp` (Emax,01N) | 1.23 | Table 2; THETA(17) |
+| `lec50_nmpp` (EC50,01N = EC50,10N) | log(53.8 ng/mL) | Table 2; THETA(18) |
+| `e_age_lec50_nmpp` | -0.0234 | Table 2 'Age on EC50,01N = EC50,10N'; THETA(22), centred at 32 years |
+| `e_nonmenstrual_pelvic_pain_bl_logitp01_nmpp` | -0.422 | Table 2 'BLNMPP on logit Pla01N'; THETA(24), centred at 1.54 |
+| `logitp10_nmpp` (Pla10N) | logit(0.195) | Table 2; THETA(12) |
+| `emax_10_nmpp` (Emax,10N) | -1.43 | Table 2; THETA(19) |
+| `logitp02_dys` (P02D = P12D) | logit(0.0459) | Table 2; THETA(3) |
+| `logitp02_nmpp` (P02N) | logit(0.0522) | Table 2; THETA(13) |
+| `logitp12_nmpp` (P12N) | logit(0.0375) | Table 2; THETA(14) |
+| `logitp03` (P03D = P13D = P03N = P13N) | logit(0.242) | Table 2; THETA(5) |
+| `etalogitp01_dys`, `etalogitp01_nmpp` | variances 1.26, 2.17; covariance 1.64 | Table 2; `$OMEGA BLOCK(2)` |
+| Transition logits, e.g. `logit(P01) = Pla01 + Emax01 * Cavg / (EC50,01 + Cavg) + eta` | n/a | Equations 1-3; control stream `$PRED` |
+| Proportional covariate forms `theta * (1 + e * (X - median))` | n/a | Supplementary Material S1 Equation 1; control stream |
+| `Cavg = MAUC / 24` | n/a | Control stream `CAVG = MAUC/24` |
+| Transition matrix, e.g. `P(0 -> 1) = P01 * (1 - P02)` | n/a | Control stream likelihood (`Y = P01D*(1-P02D)`) |
+| Month-7 dropout probability replaces P02/P12 | n/a | Control stream `IF (MONTH.EQ.7)`; Results 'Modeling dropouts' |
+
+# Virtual cohort
+
+The observed data are not public. The virtual cohort has 200 subjects per
+arm. Placebo subjects are followed for 6 months and elagolix subjects for 12
+months, as in the analysis data set. Each subject's Cavg is held constant over
+the months. It is drawn from a log-normal distribution whose 5th and 95th
+percentiles are the published ones (14.2-99.9 ng/mL at 150 mg QD and
+38.2-262 ng/mL at 200 mg BID, Results 'Patients and data'). Baseline pain
+scores and age come from normal distributions truncated to the Table 1
+ranges, centred on the Table 1 means.
+
+```{r cohort}
+rxode2::rxSetSeed(20200701)
+set.seed(20200701)
+
+mod <- rxode2::rxode(readModelDb("Winzenborg_2020_elagolix"))
+
+n_arm <- 200
+
+rtruncnorm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(out <- x < lo | x > hi)) x[out] <- rnorm(sum(out), mean, sd)
+  x
+}
+
+# Log-normal draw matching a published 5th / 95th percentile pair.
+rcavg <- function(n, p05, p95) {
+  sdlog <- log(p95 / p05) / (2 * qnorm(0.95))
+  exp(rnorm(n, log(sqrt(p05 * p95)), sdlog))
+}
+
+make_arm <- function(arm, n, id_offset, n_months, cavg, regi_bid) {
+  subj <- data.frame(
+    id = id_offset + seq_len(n),
+    ARM = arm,
+    DYSMENORRHEA_PAIN_BL = rtruncnorm(n, 2.2, 0.5, 0, 3),
+    NONMENSTRUAL_PELVIC_PAIN_BL = rtruncnorm(n, 1.6, 0.5, 0.1, 3),
+    AGE = round(rtruncnorm(n, 32, 7, 18, 49)),
+    CAV = cavg,
+    REGI_BID = regi_bid
+  )
+  ev <- merge(subj, data.frame(time = 0:n_months))
+  ev$evid <- 0L
+  ev[order(ev$id, ev$time), ]
+}
+
+events <- bind_rows(
+  make_arm(0L, n_arm, 0L, 6, rep(0, n_arm), 0L),
+  make_arm(1L, n_arm, 1000L, 12, rcavg(n_arm, 14.2, 99.9), 0L),
+  make_arm(2L, n_arm, 2000L, 12, rcavg(n_arm, 38.2, 262), 1L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+
+arm_labels <- c(`0` = "Placebo", `1` = "150 mg QD", `2` = "200 mg BID")
+```
+
+# Simulation
+
+```{r simulate}
+sim_obj <- rxode2::rxSolve(
+  mod, events,
+  keep = c("ARM", "AGE", "CAV", "REGI_BID", "DYSMENORRHEA_PAIN_BL", "NONMENSTRUAL_PELVIC_PAIN_BL")
+)
+sim <- as.data.frame(sim_obj)
+# Per-subject etas, reused below to re-solve the same subjects.
+etas <- sim_obj$params[, c("id", "etalogitp01_dys", "etalogitp01_nmpp")]
+etas$id <- as.integer(as.character(etas$id))
+stopifnot(nrow(etas) == 3 * n_arm, setequal(etas$id, events$id))
+```
+
+Expected state occupancy follows from the transition matrices by
+multiplying them forward from the nonresponder state:
+
+```{r occupancy}
+# Forward recursion pi_m = pi_(m-1) %*% P_m, one subject per element.
+exact_occupancy <- function(d, ep) {
+  d <- d[order(d$time, d$id), ]
+  ids <- sort(unique(d$id))
+  pi0 <- rep(1, length(ids))
+  pi1 <- rep(0, length(ids))
+  pi2 <- rep(0, length(ids))
+  out <- vector("list", 0)
+  for (m in sort(unique(d$time[d$time > 0]))) {
+    r <- d[d$time == m, ]
+    stopifnot(identical(r$id, ids))
+    n0 <- pi0 * r[[paste0("p00_", ep)]] + pi1 * r[[paste0("p10_", ep)]]
+    n1 <- pi0 * r[[paste0("p01_", ep)]] + pi1 * r[[paste0("p11_", ep)]]
+    n2 <- pi2 + pi0 * r[[paste0("p02_", ep)]] + pi1 * r[[paste0("p12_", ep)]]
+    pi0 <- n0
+    pi1 <- n1
+    pi2 <- n2
+    out[[length(out) + 1]] <- data.frame(
+      id = ids, time = m, ARM = r$ARM, CAV = r$CAV,
+      pi0 = pi0, pi1 = pi1, pi2 = pi2
+    )
+  }
+  do.call(rbind, out)
+}
+
+# Output-column suffix of each chain and its short label in the paper.
+endpoint_label <- c(dysmenorrhea = "DYS", nonmenstrual_pelvic_pain = "NMPP")
+
+occupancy <- function(d, ep) {
+  res <- lapply(split(d, d$ARM), exact_occupancy, ep = ep)
+  bind_rows(res) |> mutate(endpoint = endpoint_label[[ep]])
+}
+
+occ <- bind_rows(occupancy(sim, "dysmenorrhea"), occupancy(sim, "nonmenstrual_pelvic_pain"))
+
+# Each matrix row sums to one.
+stopifnot(
+  max(abs(sim$p00_dysmenorrhea + sim$p01_dysmenorrhea + sim$p02_dysmenorrhea - 1)) < 1e-12,
+  max(abs(sim$p10_nonmenstrual_pelvic_pain + sim$p11_nonmenstrual_pelvic_pain + sim$p12_nonmenstrual_pelvic_pain - 1)) < 1e-12
+)
+```
+
+# Replicate published figures
+
+## Responder rates over time (Figure 3)
+
+The paper's VPC plots the percentage of responders among the subjects still in
+the study. The expected value of that percentage is
+sum(P(responder)) / sum(P(not dropped out)) over subjects. The reference lines
+are the medians of the simulated data, digitised by the maintainers from
+Figure 3 (approximate, to about 1 percentage point).
+
+```{r fig3}
+fig3 <- tribble(
+  ~endpoint, ~ARM, ~values,
+  "DYS", 0L, c(15, 18, 20, 21, 22.5, 23),
+  "DYS", 1L, c(34, 42, 46, 48, 49, 49, 49, 49, 49, 49, 49, 49),
+  "DYS", 2L, c(52, 66, 71, 74.5, 76, 76.5, 76.5, 76.5, 76.5, 76.5, 76.5, 76.5),
+  "NMPP", 0L, c(25, 32.5, 36.5, 38.5, 39.5, 40),
+  "NMPP", 1L, c(30, 42, 50, 53, 55, 56, 56, 56, 56, 56, 56, 56),
+  "NMPP", 2L, c(36, 49, 55, 59, 61, 62, 62.5, 62.5, 62, 62, 62, 62)
+) |>
+  rowwise() |>
+  reframe(endpoint, ARM, time = seq_along(values), paper = values)
+
+resp <- occ |>
+  group_by(endpoint, ARM, time) |>
+  summarise(model = 100 * sum(pi1) / sum(pi0 + pi1), .groups = "drop")
+
+chain <- sim |>
+  filter(time > 0) |>
+  pivot_longer(
+    c(state_dysmenorrhea, state_nonmenstrual_pelvic_pain),
+    names_to = "endpoint", values_to = "state"
+  ) |>
+  mutate(endpoint = unname(endpoint_label[sub("state_", "", endpoint)])) |>
+  group_by(endpoint, ARM, time) |>
+  summarise(chain = 100 * sum(state == 1) / sum(state != 2), .groups = "drop")
+
+cmp3 <- resp |>
+  left_join(fig3, by = c("endpoint", "ARM", "time")) |>
+  left_join(chain, by = c("endpoint", "ARM", "time")) |>
+  mutate(arm = factor(arm_labels[as.character(ARM)], levels = arm_labels))
+
+ggplot(cmp3, aes(time, model, colour = arm)) +
+  geom_line(linewidth = 1) +
+  geom_point(aes(y = paper), shape = 1, size = 2) +
+  geom_point(aes(y = chain), shape = 4, size = 1.5, alpha = 0.6) +
+  geom_vline(xintercept = 6.5, linetype = 2) +
+  facet_wrap(~endpoint) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Month", y = "Responders among subjects in the study (%)", colour = NULL,
+    caption = paste(
+      "Line: expected value from the transition matrices.",
+      "Circles: Figure 3 simulated median (digitised).",
+      "Crosses: one simulated path per subject."
+    )
+  )
+```
+
+Replicates Figure 3 of Winzenborg 2020.
+
+```{r fig3-table}
+cmp3 |>
+  filter(time %in% c(1, 3, 6, 12)) |>
+  mutate(diff = model - paper) |>
+  select(endpoint, arm, time, paper, model, chain, diff) |>
+  arrange(endpoint, arm, time) |>
+  mutate(across(c(model, chain, diff), \(x) round(x, 1))) |>
+  rename(
+    Endpoint = endpoint, Arm = arm, Month = time,
+    "Figure 3 (%)" = paper, "Model, expected (%)" = model,
+    "Model, simulated paths (%)" = chain, "Difference (points)" = diff
+  ) |>
+  knitr::kable()
+```
+
+```{r fig3-check}
+d_dys <- with(cmp3, abs(model - paper)[endpoint == "DYS"])
+d_nmpp_pivotal <- with(cmp3, abs(model - paper)[endpoint == "NMPP" & time <= 6])
+d_nmpp_ext <- with(cmp3, (model - paper)[endpoint == "NMPP" & time > 6])
+stopifnot(
+  length(d_dys) == 30, length(d_nmpp_pivotal) == 18, length(d_nmpp_ext) == 12,
+  # Over six cohort seeds: DYS median 0.8-1.9 / max 1.8-4.0 points; NMPP
+  # months 1-6 median 1.6-5.0 / max 3.6-7.5; NMPP extension max 7.8-11.4.
+  # A mis-transcribed placebo logit, Emax or EC50 moves whole curves by 10
+  # points or more, which these bounds still catch.
+  median(d_dys) < 4,
+  max(d_dys) < 10,
+  median(d_nmpp_pivotal) < 8,
+  max(d_nmpp_pivotal) < 14,
+  # The extension months sit above Figure 3 (see Assumptions and deviations);
+  # bound the gap so a larger drift still fails.
+  max(abs(d_nmpp_ext)) < 18
+)
+
+# The simulated paths agree with the transition matrices they are drawn from.
+# 200 subjects per arm give a binomial SD of about 3.5 points per month; the
+# mean signed difference over all 54 arm-months is far tighter (-1.0 to 0.9
+# over six cohort seeds).
+stopifnot(abs(mean(cmp3$chain - cmp3$model)) < 2.5)
+```
+
+DYS agrees with Figure 3 throughout. NMPP agrees over the 6-month pivotal
+studies and then runs a few points above Figure 3 in the extension months
+(see Assumptions and deviations).
+
+## Dropout (Figure 5)
+
+DYS dropout does not depend on the response state, so its share of subjects
+still in the study is a closed form: (1 - 0.0459)^m up to month 6, a factor
+of (1 - 0.242) at month 7 and (1 - 0.0459) a month after that. NMPP dropout
+differs slightly by state (0.0522 from nonresponder, 0.0375 from responder).
+Figure 5 values were digitised by the maintainers.
+
+```{r fig5}
+months <- 1:12
+closed_form <- 100 * cumprod(ifelse(months == 7, 1 - 0.242, 1 - 0.0459))
+fig5 <- c(95.5, 91, 87, 83, 79.5, 75.5, 57.5, 55, 52.5, 50, 48, 46.5)
+
+remain <- occ |>
+  filter(ARM != 0L) |>
+  group_by(endpoint, time) |>
+  summarise(model = 100 * mean(1 - pi2), .groups = "drop")
+
+stopifnot(
+  # Same drawn parameters on both sides: a tight bound is correct here.
+  max(abs(remain$model[remain$endpoint == "DYS"] - closed_form)) < 1e-8,
+  max(abs(closed_form - fig5)) < 3,
+  max(abs(remain$model[remain$endpoint == "NMPP"] - fig5)) < 3
+)
+
+ggplot(remain, aes(time, model, colour = endpoint)) +
+  geom_step(linewidth = 1) +
+  geom_point(data = data.frame(time = months, model = fig5), colour = "black", shape = 1) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Month", y = "Subjects without dropout (%)", colour = "Chain",
+    caption = "Circles: Figure 5 observed (digitised)."
+  )
+```
+
+Replicates Figure 5 of Winzenborg 2020.
+
+## Response by exposure quintile (Figure 4)
+
+Figure 4 pools the two elagolix arms and bins subjects by their individual
+Cavg, using the bin limits printed on the figure (month 3 limits are used for
+both months). The reference values are the predicted bars, digitised by the
+maintainers.
+
+```{r fig4}
+fig4 <- tribble(
+  ~endpoint, ~time, ~bin, ~paper,
+  "DYS", 3, 0, 21, "DYS", 3, 1, 41, "DYS", 3, 2, 47.5, "DYS", 3, 3, 58, "DYS", 3, 4, 70, "DYS", 3, 5, 77.5,
+  "DYS", 6, 0, 22, "DYS", 6, 1, 44, "DYS", 6, 2, 51, "DYS", 6, 3, 62, "DYS", 6, 4, 75, "DYS", 6, 5, 82,
+  "NMPP", 3, 0, 37, "NMPP", 3, 1, 47, "NMPP", 3, 2, 51, "NMPP", 3, 3, 53.5, "NMPP", 3, 4, 54.5, "NMPP", 3, 5, 58,
+  "NMPP", 6, 0, 40.5, "NMPP", 6, 1, 53, "NMPP", 6, 2, 57, "NMPP", 6, 3, 60, "NMPP", 6, 4, 62, "NMPP", 6, 5, 65.5
+)
+edges <- c(0, 37.8, 56.9, 92.8, 139.6, Inf)
+
+cmp4 <- occ |>
+  filter(time %in% c(3, 6)) |>
+  mutate(bin = ifelse(ARM == 0L, 0L, findInterval(CAV, edges, left.open = TRUE))) |>
+  group_by(endpoint, time, bin) |>
+  summarise(n = n(), model = 100 * sum(pi1) / sum(pi0 + pi1), .groups = "drop") |>
+  left_join(fig4, by = c("endpoint", "time", "bin"))
+
+stopifnot(nrow(cmp4) == 24, all(!is.na(cmp4$paper)), all(cmp4$n >= 25))
+
+bin_labels <- c("Placebo", "<= 37.8", "37.8-56.9", "56.9-92.8", "92.8-139.6", "> 139.6")
+cmp4 |>
+  mutate(bin = factor(bin_labels[bin + 1], levels = bin_labels)) |>
+  pivot_longer(c(paper, model), names_to = "source", values_to = "pct") |>
+  mutate(source = recode(source, paper = "Figure 4 (predicted)", model = "This model")) |>
+  ggplot(aes(bin, pct, fill = source)) +
+  geom_col(position = "dodge") +
+  facet_grid(endpoint ~ paste("Month", time)) +
+  labs(x = "Cavg (ng/mL)", y = "Responders (%)", fill = NULL) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Over six cohort seeds: median 1.9-5.8, max 4.9-10.0 points (bins hold 25-120
+# subjects each, so eta sampling noise dominates).
+stopifnot(
+  median(abs(cmp4$model - cmp4$paper)) < 9,
+  max(abs(cmp4$model - cmp4$paper)) < 16
+)
+```
+
+Replicates Figure 4 of Winzenborg 2020.
+
+## Effect of age (Figure 2 and Results)
+
+The Results state that, at month 3, a 22-year-old has an NMPP responder rate
+about 7 points lower than a 32-year-old, and a 42-year-old one 3-5.5 points
+higher. Each elagolix subject is re-solved at age 22, 32 and 42 with the same
+etas, other covariates and Cavg.
+
+```{r age}
+active <- events |> filter(ARM != 0L)
+
+age_resp <- bind_rows(lapply(c(22, 32, 42), function(age) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod, active |> mutate(AGE = age),
+    params = etas |> filter(id %in% active$id),
+    keep = c("ARM", "CAV")
+  ))
+  occupancy(s, "nonmenstrual_pelvic_pain") |>
+    filter(time == 3) |>
+    group_by(ARM) |>
+    summarise(pct = 100 * sum(pi1) / sum(pi0 + pi1), .groups = "drop") |>
+    mutate(age = age)
+}))
+
+age_tab <- age_resp |>
+  pivot_wider(names_from = age, values_from = pct, names_prefix = "age_") |>
+  mutate(young = age_22 - age_32, old = age_42 - age_32)
+
+age_tab |>
+  mutate(arm = arm_labels[as.character(ARM)], across(starts_with("age_") | c(young, old), \(x) round(x, 1))) |>
+  select(arm, age_22, age_32, age_42, young, old) |>
+  rename(
+    Arm = arm, "22 years (%)" = age_22, "32 years (%)" = age_32, "42 years (%)" = age_42,
+    "22 vs 32 (points)" = young, "42 vs 32 (points)" = old
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  nrow(age_tab) == 2,
+  # Common random numbers: the contrast is free of eta sampling noise between
+  # ages; the bounds bracket the paper's ~-7 and +3 to +5.5 points. Over six
+  # cohort seeds: -6.4 to -5.2 and +4.7 to +6.3.
+  all(age_tab$young > -11 & age_tab$young < -3),
+  all(age_tab$old > 1 & age_tab$old < 9)
+)
+```
+
+The Figure 2 quartile bars (150 mg QD about 46, 48, 52, 56%; 200 mg BID about
+51, 55, 57, 60%) show the same direction and size of trend.
+
+# PKNCA
+
+No noncompartmental analysis applies: the model has no pharmacokinetic
+component, and elagolix exposure enters as a supplied covariate (the
+individual monthly Cavg from the Winzenborg 2018 population PK model). The
+figure replications above take the place of the NCA comparison.
+
+# Assumptions and deviations
+
+- **IIV magnitudes read as variances.** Table 2 lists 'IIV on P 01D' = 1.26,
+  'IIV on P 01N' = 2.17 and their covariance 1.64, with no statement of scale.
+  A table that reports a covariance alongside the diagonal is the raw OMEGA
+  block, so these are taken as variances. The implied correlation is 0.99:
+  a subject's propensities to become a DYS responder and an NMPP responder
+  are almost the same random effect. The maintainers
+  checked the alternative (1.26 and 2.17 as SDs, correlation 0.60) against
+  Figure 3 with a large virtual cohort. The variance reading fits DYS better
+  (RMSE 0.9 vs 1.2 points) and fits NMPP better over months 1-6 (2.4 vs 2.6
+  points, with month 1 on placebo -0.6 vs +3.6 points). The SD reading fits
+  only the NMPP extension plateau better.
+- **NMPP extension months.** With the variance reading, NMPP responder rates
+  keep rising slowly after month 6 and end about 7-11 points above Figure 3
+  at month 12. The model was fitted to data in which the extension cohort
+  was a self-selected subset (687 patients did not enter it) whose monthly
+  Cavg was observed. A virtual cohort with time-constant Cavg and no
+  selection does not reproduce that, so this gap was not adjusted.
+- **Time-constant Cavg.** Each subject's Cavg is held constant across
+  months; the analysis used each month's compliance-adjusted value. The
+  log-normal distribution matches the published 5th and 95th percentiles; its
+  mean (about 45 and 118 ng/mL) is close to the published means (46.5 and 130
+  ng/mL).
+- **Baseline scores and age.** The paper gives only means and ranges (Table
+  1). The cohort draws them from normal distributions with SD 0.5 (pain
+  scores) and 7 years (age), truncated to the ranges. The covariate effects
+  are centred on the control-stream medians (2.17, 1.54, 32 years), not on the
+  Table 1 means.
+- **Separate dropout per chain.** As in the control stream, which scores each
+  end point's dropout separately, the DYS and NMPP chains each have their own
+  dropout state, and a simulated subject can drop out of one chain and not
+  the other. The two chains share only the correlated etas.
+- **Month 7.** The month-7 dropout probability (0.242) is applied to the
+  record at time 7 (`6.5 < time < 7.5`), matching `IF (MONTH.EQ.7)` in the
+  control stream. Supply one record per month at integer times.
+- **Reference values were digitised.** The Figure 3, 4 and 5 values in this
+  article were read off the published figures by the maintainers and are
+  approximate.
+- **Simulation only.** The chains are simulated draws; fitting data with
+  nlmixr2 would need the previous observed state as a data column instead of
+  the simulated `lag()` state.
+- No erratum or correction notice was found for this article (EuropePMC,
+  checked 2026-11-30).
