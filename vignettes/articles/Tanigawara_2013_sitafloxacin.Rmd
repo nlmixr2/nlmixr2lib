@@ -1,0 +1,626 @@
+---
+title: "Sitafloxacin population PK and bacteriological-eradication exposure-response (Tanigawara 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sitafloxacin population PK and bacteriological-eradication exposure-response (Tanigawara 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tanigawara 2013 developed a population PK model of the oral fluoroquinolone
+sitafloxacin from five Japanese clinical pharmacology studies and a phase III
+PK-PD study in patients with community-acquired respiratory tract infection
+(RTI), then related each patient's Bayesian steady-state exposure, divided by
+the MIC of the isolated pathogen, to bacteriological eradication. The paper
+contributes three model files, all documented in this one article:
+
+| Model file | What it is |
+|---|---|
+| `Tanigawara_2013_sitafloxacin` | Final one-compartment popPK model (NONMEM V, first-order method) |
+| `Tanigawara_2013_sitafloxacin_eradication_faucmic` | Univariate logistic regression of eradication on fAUC0-24/MIC (Figure 3, left) |
+| `Tanigawara_2013_sitafloxacin_eradication_fcmaxmic` | Univariate logistic regression of eradication on fCmax/MIC (Figure 3, right) |
+
+* Citation: `r rxode2::rxode(readModelDb("Tanigawara_2013_sitafloxacin"))$reference`
+* Article: <https://doi.org/10.1007/s10156-013-0580-2> (open access, PMC3824208)
+
+The article has no electronic supplement. A EuropePMC search on 2026-12-24
+found no erratum or correction.
+
+```{r models}
+mod_pk <- readModelDb("Tanigawara_2013_sitafloxacin")
+mod_auc <- readModelDb("Tanigawara_2013_sitafloxacin_eradication_faucmic")
+mod_cmax <- readModelDb("Tanigawara_2013_sitafloxacin_eradication_fcmaxmic")
+ui_pk <- rxode2::rxode(mod_pk)
+ui_auc <- rxode2::rxode(mod_auc)
+```
+
+# Population
+
+The PK analysis pooled 1,497 serum concentrations from 212 Japanese subjects
+(Tanigawara 2013 Table 1 and Methods):
+
+* 75 non-patients in five clinical pharmacology studies: 24 healthy men given
+  25-200 mg single doses, 18 healthy men given 50 or 100 mg twice daily or 100
+  mg three times daily for 7 days, 10 elderly patients with chronic
+  respiratory tract disease (50 or 100 mg single dose), 11 healthy elderly or
+  non-elderly men (100 mg single dose) and 12 renally impaired subjects (50 mg
+  single dose); 5-31 samples per subject;
+* 137 patients with mild to moderate community-acquired pneumonia, acute
+  exacerbation of chronic bronchitis or acute bronchitis given 50 mg (n = 109)
+  or 100 mg (n = 28) twice daily for 7 days; 2-5 samples per patient.
+
+Age ranged from 20 to 91 years, weight from 33.5 to 95.0 kg and
+Cockcroft-Gault creatinine clearance from 16 to 178 mL/min. The paper gives no
+means, medians or sex split for these covariates.
+
+The exposure-response analysis used 91 strains isolated from 74 of the
+patients (61 patients and 76 strains at 50 mg, 13 patients and 15 strains at
+100 mg twice daily; Table 5). The commonest isolates were *H. influenzae* (23),
+*S. pneumoniae* (22), *M. catarrhalis* (12) and *S. aureus* (11); MICs ranged
+from 0.025 mg/L or less to 0.78 mg/L (Table 3).
+
+```{r population}
+str(mod_pk()$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption | ADVAN2 TRANS2 | Methods, 'PPK model' |
+| IIV form `P = theta x (1 + eta)`, CL/F-V/F covariance | -- | Methods, first equation |
+| Residual error `C = C* + epsilon` (additive) | -- | Methods, second equation |
+| `lcl`: (CL/F)/CLcr | 2.58 | Table 2 |
+| CLcr unit conversion `x 60 / 1000` | mL/min to L/h | Table 2 CL/F equation |
+| `e_dis_healthy_cl`: status on CL/F | 1.27 | Table 2; CL/F equation 'healthy volunteer' |
+| `lvc`: V/F | 1.72 L/kg | Table 2 |
+| `e_age_ge65_vc`: age on V/F | 1.28 | Table 2; V/F equation 'age >= 65' |
+| `lka`: ka (fed) | 1.67 1/h | Table 2; ka equation '1.67 (fed)' |
+| `e_fasted_ka`: food on ka | 2.31 | Table 2; ka equation '1.67 x 2.31 (fasted)' |
+| omega^2 CL/F, V/F, covariance | 0.0757, 0.087, 0.0522 | Table 2 |
+| omega^2 ka | 4.57 | Table 2 |
+| `addSd` | sqrt(0.00923) = 0.0961 mg/L | Table 2 sigma^2 |
+| `fu` (both PD models) | 0.388 | Methods, 'PK exposure values' |
+| Logistic form `1 / (1 + exp(-b0 - b1 x index))`, fAUC0-24/MIC per 10 units | -- | Figure 3 '[Model]' |
+| `e_faucmic_eradication` | log(1.48) | Figure 3 table, odds ratio 1.48 |
+| `e_fcmaxmic_eradication` | log(1.77) | Figure 3 table, odds ratio 1.77 |
+| `logit_ref` (fAUC0-24/MIC model) | -1.05 | Not printed; digitised from Figure 3 (below) |
+| `logit_ref` (fCmax/MIC model) | -0.84 | Not printed; digitised from Figure 3 (below) |
+
+# Typical-value profiles against Figure 2
+
+Figure 2 plots the steady-state profile over one 12-hour interval of 50 mg
+twice daily for typical subjects, varying creatinine clearance (top), body
+weight (middle) and age and fasting status (bottom) with the other covariates
+fixed as printed in each panel. The panels do not name the disease status;
+the curves match a patient (`DIS_HEALTHY = 0`), as shown below.
+
+```{r fig2-scenarios}
+scen <- tibble::tribble(
+  ~scenario,              ~CRCL, ~WT, ~AGE_GE65, ~FED,
+  "CLcr 20",                 20,  60,         0,    1,
+  "CLcr 45",                 45,  60,         0,    1,
+  "CLcr 75",                 75,  60,         0,    1,
+  "WT 40",                   75,  40,         0,    1,
+  "WT 60",                   75,  60,         0,    1,
+  "WT 80",                   75,  80,         0,    1,
+  "Age <65, fed",            75,  60,         0,    1,
+  "Age <65, fasted",         75,  60,         0,    0,
+  "Age >=65, fed",           75,  60,         1,    1,
+  "Age >=65, fasted",        75,  60,         1,    0,
+  "CLcr 75, non-patient",    75,  60,         0,    1
+) |>
+  mutate(
+    id = seq_len(n()),
+    DIS_HEALTHY = as.integer(scenario == "CLcr 75, non-patient"),
+    panel = case_when(
+      grepl("^CLcr", scenario) ~ "Creatinine clearance",
+      grepl("^WT", scenario) ~ "Body weight",
+      TRUE ~ "Age and fasting status"
+    )
+  )
+
+ss_dose <- scen |>
+  mutate(time = 0, amt = 50, ii = 12, ss = 1L, evid = 1L, cmt = "depot")
+ss_obs <- scen |>
+  tidyr::crossing(time = seq(0, 12, by = 0.05)) |>
+  mutate(amt = 0, ii = 0, ss = 0L, evid = 0L, cmt = "central")
+ss_events <- bind_rows(ss_dose, ss_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, ii, ss, evid, cmt, CRCL, WT, AGE_GE65, FED, DIS_HEALTHY)
+
+sim_tv <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_pk), events = ss_events,
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+  returnType = "data.frame"
+) |>
+  left_join(select(scen, id, scenario, panel), by = "id")
+stopifnot(!anyNA(sim_tv$Cc))
+```
+
+```{r fig2-plot, fig.height = 7, fig.cap = "Replicates Figure 2 of Tanigawara 2013: steady-state serum concentrations over one 12 h interval of 50 mg twice daily for typical patients. Points are digitised from the published figure."}
+# Digitised by the maintainers from Figure 2 (top and middle panels) on a
+# 0.5 h grid, keeping only times at which all three curves of a panel are
+# separately resolved. The middle panel's y-axis prints '1.6' where 0.6 is
+# meant; the 60 kg curve, identical to the CLcr 75 curve of the top panel,
+# confirms the 0.6 reading.
+fig2_digitised <- data.frame(
+  scenario = c("CLcr 20", "CLcr 20", "CLcr 20", "CLcr 20", "CLcr 20",
+    "CLcr 20", "CLcr 20", "CLcr 20", "CLcr 20", "CLcr 20", "CLcr 20",
+    "CLcr 20", "CLcr 20", "CLcr 45", "CLcr 45", "CLcr 45", "CLcr 45",
+    "CLcr 45", "CLcr 45", "CLcr 45", "CLcr 45", "CLcr 45", "CLcr 45",
+    "CLcr 45", "CLcr 45", "CLcr 45", "CLcr 75", "CLcr 75", "CLcr 75",
+    "CLcr 75", "CLcr 75", "CLcr 75", "CLcr 75", "CLcr 75", "CLcr 75",
+    "CLcr 75", "CLcr 75", "CLcr 75", "CLcr 75", "WT 40", "WT 40", "WT 40",
+    "WT 40", "WT 40", "WT 40", "WT 60", "WT 60", "WT 60", "WT 60", "WT 60",
+    "WT 60", "WT 80", "WT 80", "WT 80", "WT 80", "WT 80", "WT 80"),
+  time = c(0, 0.5, 1, 2, 3, 4, 6.5, 7, 7.5, 8, 9, 9.5, 11.5, 0, 0.5, 1, 2, 3,
+    4, 6.5, 7, 7.5, 8, 9, 9.5, 11.5, 0, 0.5, 1, 2, 3, 4, 6.5, 7, 7.5, 8, 9,
+    9.5, 11.5, 0.5, 1, 1.5, 2, 2.5, 3, 0.5, 1, 1.5, 2, 2.5, 3, 0.5, 1, 1.5,
+    2, 2.5, 3),
+  digitised = c(1.149, 1.361, 1.48, 1.517, 1.48, 1.442, 1.336, 1.318, 1.293,
+    1.274, 1.236, 1.218, 1.149, 0.424, 0.643, 0.755, 0.78, 0.737, 0.693,
+    0.599, 0.574, 0.555, 0.537, 0.493, 0.481, 0.418, 0.206, 0.418, 0.531,
+    0.543, 0.499, 0.449, 0.343, 0.324, 0.312, 0.293, 0.262, 0.249, 0.193,
+    0.527, 0.651, 0.665, 0.637, 0.599, 0.554, 0.461, 0.54, 0.558, 0.547,
+    0.523, 0.502, 0.43, 0.492, 0.506, 0.499, 0.485, 0.464)
+)
+
+sim_tv |>
+  filter(scenario != "CLcr 75, non-patient") |>
+  ggplot(aes(time, Cc, colour = scenario)) +
+  geom_line() +
+  geom_point(
+    data = left_join(fig2_digitised, distinct(scen, scenario, panel), by = "scenario"),
+    aes(time, digitised), shape = 1
+  ) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Sitafloxacin serum concentration (mg/L)", colour = NULL)
+```
+
+```{r fig2-check}
+fig2_cmp <- fig2_digitised |>
+  inner_join(select(sim_tv, scenario, time, Cc), by = c("scenario", "time")) |>
+  mutate(diff = Cc - digitised)
+stopifnot(nrow(fig2_cmp) == nrow(fig2_digitised))
+fig2_cmp |>
+  group_by(scenario) |>
+  summarise(n = n(), max_abs_diff = max(abs(diff)), .groups = "drop") |>
+  dplyr::rename(Scenario = scenario, "Points" = n, "Max |model - digitised| (mg/L)" = max_abs_diff) |>
+  knitr::kable(digits = 3)
+
+# Deterministic typical-value solve against digitised points. One pixel is
+# about 0.013 mg/L in the top panel and 0.007 mg/L in the middle panel, so
+# the tolerance covers digitisation only; a mis-transcribed theta, the
+# 60/1000 unit conversion or the wrong disease status moves the curves by
+# 0.05-0.5 mg/L.
+stopifnot(max(abs(fig2_cmp$diff)) < 0.04)
+
+# The same curve for a non-patient (CL/F x 1.27) misses Figure 2, which is
+# how the figure's subjects are identified as patients.
+np <- sim_tv |>
+  filter(scenario %in% c("CLcr 75", "CLcr 75, non-patient"), time %in% c(0, 12)) |>
+  select(scenario, time, Cc)
+np
+stopifnot(np$Cc[np$scenario == "CLcr 75, non-patient" & np$time == 12] < 0.14)
+```
+
+The bottom panel of Figure 2 shows four nearly superimposed curves. Its
+qualitative features are reproduced: fasting moves the peak earlier and
+higher, and age 65 years or older (28% larger V/F) lowers it.
+
+```{r fig2-bottom}
+bottom <- sim_tv |>
+  filter(panel == "Age and fasting status") |>
+  group_by(scenario) |>
+  summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)], Ctrough = Cc[time == 12], .groups = "drop")
+knitr::kable(bottom, digits = 3)
+b <- setNames(bottom$Cmax, bottom$scenario)
+tb <- setNames(bottom$Tmax, bottom$scenario)
+stopifnot(
+  b[["Age <65, fasted"]] > b[["Age <65, fed"]],
+  b[["Age >=65, fasted"]] > b[["Age >=65, fed"]],
+  b[["Age >=65, fed"]] < b[["Age <65, fed"]],
+  tb[["Age <65, fasted"]] < tb[["Age <65, fed"]]
+)
+```
+
+## PKNCA on the typical-value steady-state profiles
+
+The reference Cmax for each scenario is the largest digitised point of its
+curve. Digitisation is on a 0.5 h grid, so it can fall slightly below the
+true peak.
+
+```{r pknca-typical}
+conc_tv <- sim_tv |>
+  filter(!is.na(Cc), scenario %in% unique(fig2_digitised$scenario)) |>
+  select(id, scenario, time, Cc)
+dose_tv <- scen |>
+  filter(scenario %in% unique(fig2_digitised$scenario)) |>
+  transmute(id, scenario, time = 0, amt = 50)
+
+nca_tv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_tv, Cc ~ time | scenario + id),
+  PKNCA::PKNCAdose(dose_tv, amt ~ time | scenario + id),
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE)
+))
+
+ref_tv <- fig2_digitised |>
+  group_by(scenario) |>
+  summarise(PPORRES = max(digitised), .groups = "drop") |>
+  mutate(PPTESTCD = "cmax")
+tbl_tv <- nlmixr2lib::ncaComparisonTable(
+  nca_tv, as.data.frame(ref_tv), by = "scenario",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", cmin = "mg/L")
+)
+knitr::kable(tbl_tv, caption = "Typical-value steady-state NCA over one interval of 50 mg twice daily, against the digitised peak of each Figure 2 curve.")
+```
+
+# Steady-state exposure in patients
+
+The Results report Bayesian individual steady-state exposures in the RTI
+patients: Cmax 0.57 +/- 0.21 and 1.17 +/- 0.45 mg/L and AUC0-24 9.38 +/- 4.24
+and 17.16 +/- 6.52 mg*h/L at 50 and 100 mg twice daily (mean +/- SD). The
+paper does not report the patients' covariate distribution, so the virtual
+cohort below is illustrative rather than a reconstruction. Weight and
+creatinine clearance are drawn from log-normal distributions centred on the
+typical patient of Figure 2 (medians 60 kg and 75 mL/min, CV 20% and 30%),
+truncated to the observed ranges by redrawing; half the patients are 65 years
+or older, and all are dosed fed. The same 100 virtual patients receive each of
+three regimens: 50 and 100 mg twice daily, and 100 mg once daily, the regimen
+the paper simulated.
+
+Between-subject variability on CL/F and V/F is drawn from the published
+covariance matrix and supplied as event-data columns. The ka variability is
+left out: with omega^2 = 4.57 on the `theta x (1 + eta)` scale, about
+`r round(100 * pnorm(-1, 0, sqrt(4.57)))`% of draws give a negative ka (see
+Assumptions and deviations).
+
+```{r cohort}
+set.seed(2013)
+n_pat <- 100
+draw_trunc_lnorm <- function(n, median, cv, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, log(median), sqrt(log(1 + cv^2)))
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+omega_clvc <- matrix(c(0.0757, 0.0522, 0.0522, 0.087), 2)
+patients <- tibble::tibble(
+  patient = seq_len(n_pat),
+  WT = draw_trunc_lnorm(n_pat, 60, 0.2, 33.5, 95),
+  CRCL = draw_trunc_lnorm(n_pat, 75, 0.3, 16, 178),
+  AGE_GE65 = rbinom(n_pat, 1, 0.5),
+  FED = 1L, DIS_HEALTHY = 0L
+)
+eta <- matrix(rnorm(2 * n_pat), ncol = 2) %*% chol(omega_clvc)
+patients$etalcl <- eta[, 1]
+patients$etalvc <- eta[, 2]
+patients$etalka <- 0
+arms <- tibble::tribble(
+  ~treatment,       ~amt, ~ii,
+  "50 mg BID",        50,  12,
+  "100 mg BID",      100,  12,
+  "100 mg QD",       100,  24
+)
+# Crossover: every virtual patient receives every regimen.
+cohort <- tidyr::crossing(patients, arms) |>
+  mutate(id = seq_len(n()))
+
+coh_dose <- cohort |> mutate(time = 0, ss = 1L, evid = 1L, cmt = "depot")
+coh_obs <- cohort |>
+  tidyr::crossing(tobs = seq(0, 24, by = 0.1)) |>
+  filter(tobs <= ii) |>
+  mutate(time = tobs, amt = 0, ii = 0, ss = 0L, evid = 0L, cmt = "central") |>
+  select(-tobs)
+coh_events <- bind_rows(coh_dose, coh_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, ii, ss, evid, cmt, CRCL, WT, AGE_GE65, FED, DIS_HEALTHY,
+         etalcl, etalvc, etalka)
+
+sim_coh <- rxode2::rxSolve(mod_pk, events = coh_events, omega = NA, sigma = NA,
+                           returnType = "data.frame") |>
+  left_join(select(cohort, id, treatment, amt_dose = amt, ii_dose = ii), by = "id")
+stopifnot(!anyNA(sim_coh$Cc), all(sim_coh$ka > 0))
+# The supplied etas are the ones used: CL/F recomputed from the covariates
+# and the drawn eta matches the solved individual CL/F exactly.
+chk_cl <- sim_coh |>
+  distinct(id, cl) |>
+  left_join(cohort, by = "id")
+stopifnot(max(abs(chk_cl$cl / (2.58 * chk_cl$CRCL * 0.06 * (1 + chk_cl$etalcl)) - 1)) < 1e-8)
+```
+
+```{r cohort-plot, fig.cap = "Simulated steady-state profiles over one dosing interval (median and 5th-95th percentiles) in the illustrative patient cohort."}
+sim_coh |>
+  group_by(treatment, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(x = "Time after dose (h)", y = "Sitafloxacin serum concentration (mg/L)")
+```
+
+## PKNCA on the simulated cohort
+
+AUC0-24 is the interval AUC times 24 / tau, which is twice the interval AUC
+under twice-daily dosing, as in the paper ('The AUC0-24h value ... was two
+times higher than the AUC value per dosing interval').
+
+```{r pknca-cohort}
+conc_coh <- sim_coh |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_coh <- cohort |> transmute(id, treatment, time = 0, amt)
+int_coh <- arms |>
+  transmute(treatment, start = 0, end = ii, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_coh <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_coh, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_coh, amt ~ time | treatment + id),
+  intervals = as.data.frame(int_coh)
+))
+nca_ind <- as.data.frame(nca_coh) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(cohort, id, ii), by = "id") |>
+  mutate(auc24 = auclast * 24 / ii)
+
+# Linear model: the steady-state AUC0-24 equals daily dose / CL/F exactly.
+auc_closed <- sim_coh |>
+  distinct(id, cl) |>
+  left_join(select(cohort, id, amt, ii), by = "id") |>
+  mutate(auc24_closed = amt * 24 / ii / cl)
+mb <- left_join(nca_ind, auc_closed, by = "id")
+stopifnot(max(abs(mb$auc24 / mb$auc24_closed - 1)) < 0.01)
+
+ref_coh <- data.frame(
+  treatment = c("50 mg BID", "50 mg BID", "100 mg BID", "100 mg BID"),
+  PPTESTCD = c("cmax", "auclast", "cmax", "auclast"),
+  PPORRES = c(0.57, 9.38 / 2, 1.17, 17.16 / 2)
+)
+tbl_coh <- nlmixr2lib::ncaComparisonTable(
+  nca_coh, ref_coh, by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L")
+)
+knitr::kable(tbl_coh, caption = "Simulated steady-state NCA in the illustrative cohort against the Results means (the published AUC0-24 halved to one 12 h interval). The covariate distribution is assumed, so differences are not a test of the model.")
+
+nca_ind |>
+  group_by(treatment) |>
+  summarise(Cmax_mean = mean(cmax), Cmax_sd = sd(cmax), AUC24_mean = mean(auc24), AUC24_sd = sd(auc24), .groups = "drop") |>
+  dplyr::rename(Regimen = treatment, "Cmax mean (mg/L)" = Cmax_mean, "Cmax SD" = Cmax_sd,
+                "AUC0-24 mean (mg*h/L)" = AUC24_mean, "AUC0-24 SD" = AUC24_sd) |>
+  knitr::kable(digits = 2)
+```
+
+With the cohort centred on the Figure 2 typical patient, the simulated means
+are within about 5% of the reported Bayesian means; the remaining gap
+reflects the assumed covariate distribution, not a property of the model.
+Because each virtual patient receives every regimen, 100 mg once daily gives
+exactly the same AUC0-24 as 50 mg twice daily in each patient, with a higher
+Cmax, which is why the paper's simulated attainment of fCmax/MIC >= 2 was
+higher for that regimen (92.4% against 89.5%, Table 5).
+
+```{r qd-vs-bid}
+qd_bid <- nca_ind |>
+  left_join(select(cohort, id, patient), by = "id") |>
+  filter(treatment %in% c("50 mg BID", "100 mg QD")) |>
+  select(patient, treatment, cmax, auc24) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = c(cmax, auc24))
+stopifnot(
+  max(abs(qd_bid$`auc24_100 mg QD` / qd_bid$`auc24_50 mg BID` - 1)) < 0.01,
+  all(qd_bid$`cmax_100 mg QD` > qd_bid$`cmax_50 mg BID`)
+)
+```
+
+# Bacteriological eradication (Figure 3)
+
+Both exposure-response models are static: the total steady-state AUC0-24 or
+Cmax and the strain's MIC are supplied as covariate columns, one row per
+evaluation. The paper prints the logistic form, the odds ratios and Wald
+tests but not the intercepts.
+
+```{r er-helper}
+er_eval <- function(model, cov) {
+  ev <- cov |> mutate(id = 1L, time = seq_len(n()), amt = 0, evid = 0L)
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(cov))
+  s$prob_eradication
+}
+```
+
+## Unbound fraction
+
+The Discussion converts the earlier thresholds Cmax/MIC 5 and AUC0-24/MIC 100
+to fCmax/MIC 2 and fAUC0-24/MIC 39 with the unbound fraction 0.388, which the
+models carry.
+
+```{r fu-check}
+fu <- unname(ui_auc$theta["fu"])
+c(fCmax_MIC = 5 * fu, fAUC_MIC = 100 * fu)
+stopifnot(round(5 * fu) == 2, round(100 * fu) == 39)
+```
+
+## Intercepts from the fitted curves
+
+The two intercepts were digitised by the maintainers from the fitted curves of
+Figure 3, with each slope fixed at the logarithm of its printed odds ratio.
+As a check that the digitised curve is the published one, a logistic line
+fitted freely to the same points recovers both printed slopes.
+
+```{r fig3-digitised}
+# Digitised by the maintainers from the Figure 3 fitted curves (curve pixels
+# between the 'Eradicated' and 'Persisted / Appeared' levels; columns under
+# the red reference lines excluded).
+fig3_fauc <- data.frame(
+  x = c(1.18, 8.29, 15.4, 22.51, 39.1, 46.21, 53.32, 60.43, 67.54, 74.64,
+    81.75, 88.86, 95.97, 103.08, 110.19, 117.3),
+  p = c(0.275, 0.332, 0.395, 0.464, 0.622, 0.685, 0.74, 0.79, 0.832, 0.866,
+    0.895, 0.918, 0.936, 0.949, 0.961, 0.97)
+)
+fig3_fcmax <- data.frame(
+  x = c(0.07, 0.48, 0.9, 1.31, 1.72, 2.69, 3.1, 3.52, 3.93, 4.34, 4.76, 5.17,
+    5.59, 6, 6.41, 6.83, 7.24, 7.66),
+  p = c(0.316, 0.369, 0.424, 0.481, 0.541, 0.669, 0.72, 0.763, 0.804, 0.836,
+    0.867, 0.892, 0.912, 0.93, 0.942, 0.954, 0.962, 0.97)
+)
+
+free_auc <- coef(lm(qlogis(p) ~ I(x / 10), data = fig3_fauc))
+free_cmax <- coef(lm(qlogis(p) ~ x, data = fig3_fcmax))
+slopes <- data.frame(
+  model = c("fAUC0-24/MIC (per 10)", "fCmax/MIC"),
+  printed_OR = c(1.48, 1.77),
+  free_fit_OR = exp(c(free_auc[[2]], free_cmax[[2]])),
+  free_fit_intercept = c(free_auc[[1]], free_cmax[[1]]),
+  packaged_intercept = c(ui_auc$theta[["logit_ref"]], rxode2::rxode(mod_cmax)$theta[["logit_ref"]])
+)
+slopes |>
+  dplyr::rename(Model = model, "Printed OR" = printed_OR, "Free-fit OR" = free_fit_OR,
+                "Free-fit intercept" = free_fit_intercept, "Packaged intercept" = packaged_intercept) |>
+  knitr::kable(digits = 3)
+# The printed odds ratios are rounded to 2 decimals, i.e. +/- 0.005, so a
+# free-fit OR within 2% of the printed one confirms the digitised curve.
+stopifnot(all(abs(slopes$free_fit_OR / slopes$printed_OR - 1) < 0.02))
+```
+
+```{r fig3-plot, fig.cap = "Replicates the fitted curves of Figure 3 of Tanigawara 2013: probability of bacteriological eradication against fAUC0-24/MIC and fCmax/MIC. Points are digitised from the published curves; dashed lines are the paper's targets of 30 and 2."}
+fauc_grid <- seq(0, 500, by = 2)
+fcmax_grid <- seq(0, 30, by = 0.1)
+# With MIC = 1 mg/L the index equals fu x exposure.
+curve_auc <- tibble::tibble(
+  index = fauc_grid, panel = "fAUC0-24/MIC",
+  p = er_eval(mod_auc, data.frame(AUC_SITAFLOXACIN = fauc_grid / fu, MIC = 1))
+)
+curve_cmax <- tibble::tibble(
+  index = fcmax_grid, panel = "fCmax/MIC",
+  p = er_eval(mod_cmax, data.frame(CMAX_SITAFLOXACIN = fcmax_grid / fu, MIC = 1))
+)
+pts <- bind_rows(
+  mutate(fig3_fauc, panel = "fAUC0-24/MIC"),
+  mutate(fig3_fcmax, panel = "fCmax/MIC")
+) |> rename(index = x)
+bind_rows(curve_auc, curve_cmax) |>
+  ggplot(aes(index, p)) +
+  geom_line() +
+  geom_point(data = pts, shape = 1) +
+  geom_vline(data = data.frame(panel = c("fAUC0-24/MIC", "fCmax/MIC"), x = c(30, 2)),
+             aes(xintercept = x), linetype = "dashed", colour = "red") +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "PK/PD index", y = "Probability of eradication")
+```
+
+```{r fig3-check}
+p_auc_pts <- er_eval(mod_auc, data.frame(AUC_SITAFLOXACIN = fig3_fauc$x / fu, MIC = 1))
+p_cmax_pts <- er_eval(mod_cmax, data.frame(CMAX_SITAFLOXACIN = fig3_fcmax$x / fu, MIC = 1))
+c(fAUC = max(abs(p_auc_pts - fig3_fauc$p)), fCmax = max(abs(p_cmax_pts - fig3_fcmax$p)))
+# Deterministic curves against their own digitisation (about 0.006 per pixel).
+stopifnot(max(abs(p_auc_pts - fig3_fauc$p)) < 0.03, max(abs(p_cmax_pts - fig3_fcmax$p)) < 0.03)
+```
+
+At the paper's targets the fitted curves give
+`r round(100 * er_eval(mod_auc, data.frame(AUC_SITAFLOXACIN = 30 / fu, MIC = 1)))`%
+(fAUC0-24/MIC = 30) and
+`r round(100 * er_eval(mod_cmax, data.frame(CMAX_SITAFLOXACIN = 2 / fu, MIC = 1)))`%
+(fCmax/MIC = 2). The targets were set from the grouped eradication rates of
+Table 4 (2 of 8 strains eradicated below fAUC0-24/MIC 30 and 80 of 83 at or
+above; 3 of 9 below fCmax/MIC 2 and 79 of 82 at or above), not as points on
+the logistic curve.
+
+## Eradication probability by MIC
+
+Chaining the PK model to the exposure-response models, as the paper did with
+Bayesian exposures, shows how eradication depends on susceptibility in the
+illustrative cohort. AUC0-24 is daily dose / CL/F; Cmax is from the simulated
+steady-state profile.
+
+```{r chain}
+mics <- c(0.025, 0.05, 0.1, 0.2, 0.39, 0.78)
+chain <- tidyr::crossing(select(nca_ind, id, treatment, cmax, auc24), MIC = mics)
+chain$p_auc <- er_eval(mod_auc, data.frame(AUC_SITAFLOXACIN = chain$auc24, MIC = chain$MIC))
+chain$p_cmax <- er_eval(mod_cmax, data.frame(CMAX_SITAFLOXACIN = chain$cmax, MIC = chain$MIC))
+chain |>
+  group_by(treatment, MIC) |>
+  summarise(
+    target_auc = 100 * mean(fu * auc24 / MIC >= 30),
+    target_cmax = 100 * mean(fu * cmax / MIC >= 2),
+    p_auc = median(p_auc), p_cmax = median(p_cmax),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(Regimen = treatment, "MIC (mg/L)" = MIC,
+                "fAUC0-24/MIC >= 30 (%)" = target_auc, "fCmax/MIC >= 2 (%)" = target_cmax,
+                "Median P(erad), fAUC model" = p_auc, "Median P(erad), fCmax model" = p_cmax) |>
+  knitr::kable(digits = 3)
+```
+
+Most isolates had an MIC of 0.025 mg/L or less (Table 3), where both targets
+are reached by nearly every simulated patient on all three regimens; the
+higher MICs of some *K. pneumoniae* and *P. aeruginosa* isolates (up to 0.78
+mg/L) fall short, as the paper's conclusion notes.
+
+# Assumptions and deviations
+
+* **Logistic intercepts.** Figure 3 prints the model form, odds ratios, 95%
+  confidence intervals and Wald tests but not the intercepts. Both intercepts
+  were digitised by the maintainers from the published fitted curves with the
+  slope fixed at the printed odds ratio (-1.05 for fAUC0-24/MIC, -0.84 for
+  fCmax/MIC; the estimates vary by about 0.01 with the fitting scale). The
+  free-slope check above recovers the printed odds ratios.
+* **Disease status.** Table 2 prints the CL/F factor 1.27 for 'healthy
+  volunteer' against 'patient', but the covariate tested was 'disease status'
+  and the Methods call all 75 clinical-pharmacology subjects 'non-patients'.
+  `DIS_HEALTHY = 1` is therefore read as any subject of those studies,
+  including the renally impaired subjects and the elderly with chronic
+  respiratory disease, and 0 as an RTI patient. Predictions for RTI patients,
+  the population the dosing conclusions concern, do not depend on this
+  reading. Figure 2 does not state the disease status; its curves match a
+  patient and not a non-patient.
+* **Proportional IIV and the ka variance.** The model keeps the as-fitted
+  NONMEM form `P = theta x (1 + eta)`. For ka, omega^2 = 4.57 (SE 3.18; the
+  bootstrap mean is 6.71) means that `1 + eta` is negative in about 32% of
+  draws, which gives a negative ka and a meaningless profile. The packaged
+  model reproduces the published structure; stochastic simulations should
+  either omit the ka variability, as done here by supplying `etalka = 0`, or
+  constrain it. The CL/F and V/F variances (CV about 28% and 29%) put
+  `1 + eta` below zero with negligible probability.
+* **Residual error.** The Methods give the residual model as
+  `C = C* + epsilon` with variance sigma^2 = 0.00923, i.e. additive with SD
+  0.0961 mg/L, and that is what is encoded.
+* **Units.** CL/F is 2.58 x CLcr x 60/1000 L/h with CLcr in mL/min
+  (Table 2), so `lcl` is the log of a unitless ratio and the unit conversion
+  is in `model()`. V/F is 1.72 L/kg times weight.
+* **CLcr.** Raw Cockcroft-Gault creatinine clearance in mL/min (not
+  BSA-normalised), supplied in the canonical `CRCL` column; age 65 years or
+  older is the indicator `AGE_GE65`, and fed state is `FED` (1 = fed, the
+  reference for ka).
+* **Exposures in the eradication models.** The paper used Bayesian individual
+  steady-state AUC0-24 and Cmax from the population PK model; the models take
+  them as covariate columns (`AUC_SITAFLOXACIN`, `CMAX_SITAFLOXACIN`, total
+  concentrations) so that any source can be used. MICs reported as 'less than
+  or equal to 0.025 mg/L' must be given a number; how the paper coded them is
+  not stated.
+* **Residual error of the eradication models.** The logistic regressions have
+  a Bernoulli likelihood with no residual; a fixed placeholder additive SD of
+  0.001 on the probability satisfies rxode2's need for an observation
+  declaration.
+* **Virtual cohort.** The paper reports only covariate ranges, so the
+  cohort's weight, creatinine clearance and age split are assumptions; the
+  exposure comparison against the Results means is illustrative. The Table 5
+  attainment rates are not regenerated because they need the individual
+  patient exposures and the strain-level MICs.
+* **Figure 2 digitisation.** The middle panel's y-axis label '1.6' is a
+  misprint for 0.6.

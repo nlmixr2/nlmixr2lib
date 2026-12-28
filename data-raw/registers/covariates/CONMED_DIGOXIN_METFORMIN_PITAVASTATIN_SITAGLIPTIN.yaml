@@ -1,0 +1,19 @@
+names:
+- CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the victim drug is given together with digoxin, metformin, pitavastatin
+  and sitagliptin (the other components of the Cologne transporter phenotyping cocktail,
+  NCT02743260); 0 = the victim drug is given alone.
+reference_category: 0 (victim drug given alone).
+example_models: Dong_2024_adefovir.R
+notes: A composite co-medication indicator named by its spelled-out INNs joined alphabetically,
+  the same rule as the `TRT_<INN>_<INN>` chemotherapy backbones, so that a cocktail
+  with a different drug set (for example the Geneva or Basel phenotyping cocktails)
+  gets its own name. Used instead of a single-drug `CONMED_<INN>` such as `CONMED_METFORMIN`
+  because the source attributes the effect to the co-administered drugs as a whole,
+  not to any one of them. Ratified by the maintainers 2026-11-06.
+gloss: canonical for co-administration of the four-drug digoxin + metformin + pitavastatin
+  + sitagliptin transporter phenotyping cocktail
+section: Concomitant / prior medication

@@ -1,0 +1,42 @@
+names:
+- AUC_SAF189S
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'SAF-189s area under the plasma concentration-time curve over the once-daily
+  24 h dosing interval at steady state, per subject, used as the exposure driver of
+  exposure-safety models that carry no PK layer of their own. Liu 2024 computes it
+  from the individual post hoc parameters of the companion population PK model (`modellib(''Liu_2024_saf189s'')`)
+  at the patient''s FIRST dose level, which for a drug whose apparent clearance decays
+  stepwise over the first few days means the AUCss of the dose the patient started
+  on rather than of the dose they may later have been reduced to. Units: Document
+  per model via `covariateData[[AUC_SAF189S]]$units`.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss`, `AUC_ss`, `AUCSS` -- Liu 2024 Results and Figures 9-10 spellings.'
+  from: bullet
+example_models:
+- Liu_2024_saf189s_hyperglycemia.R
+- Liu_2024_saf189s_hyperglycemia_grade2.R
+- Liu_2024_saf189s_proteinuria.R
+notes: 'Reference: a continuous exposure regressor entering on the NATURAL LOG scale
+  in every founding model, so the fitted intercept absorbs the concentration unit
+  and supplying `ug*h/mL` instead of `ng*h/mL` would shift each logit by the slope
+  times log(1000). Reference values observed (Liu 2024): pooled median 2,233 ng*h/mL,
+  geometric mean at the recommended 160 mg once-daily dose 2,374 ng*h/mL, and the
+  exposure-safety analysis set spans 174.0-8,338.1 ng*h/mL (Figure 10 axis limits).
+  Specific scope because the column meaning is tied to SAF-189s and to the once-daily
+  steady-state 24 h AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_LEN`, `AUC_IBRU`, `AUC_VAREN`,
+  `AUCU_VALE`); `AUC_LEN` and `AUC_IBRU` are the closest structural analogues, being
+  likewise per-interval steady-state AUCs of an oral tyrosine-kinase inhibitor carried
+  into a downstream exposure-response fit as a data column instead of solved from
+  a PK ODE. Liu 2024 uses a DIFFERENT exposure metric for its efficacy models than
+  for its safety models -- Cmin,ss (canonical `CTROUGH`) for overall response and
+  for the Cox PFS / DOR fits, AUCss for the adverse-event fits -- and the two are
+  additionally computed at different dose levels (most prevalent dose vs first dose).
+  Do not substitute one for the other. A future SAF-189s model using a further exposure
+  metric (Cmax,ss, time above a threshold) should register a parallel canonical rather
+  than overload this name.'
+gloss: canonical for SAF-189s steady-state daily AUC
+section: Drug exposure metrics

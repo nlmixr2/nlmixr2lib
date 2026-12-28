@@ -1,0 +1,27 @@
+names:
+- AIR_TRAP_5Y
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject had a non-zero "air trapping" component score on the validated
+  Brody-II chest high-resolution computed tomography (HRCT) scan performed at age
+  5 years; 0 = air trapping component score of 0 (absent). Time-fixed per subject
+  (the indicator captures the single end-of-study HRCT performed at age 5 in the Australasian
+  Cystic Fibrosis Bronchoalveolar Lavage (ACFBAL) study). The Brody-II scoring system
+  reports air trapping as a percentage of maximum possible HRCT score; the binary
+  "present vs absent" dichotomy follows the same convention as Rosenow 2015 (Am J
+  Respir Crit Care Med 191:1158-65).
+reference_category: 0 (no air trapping detected on the age-5 HRCT scan).
+source_aliases:
+- alias: ATS5C
+  note: '`ATS5C` -- used in `Harun_2019_cysticFibrosis.R` (Harun 2019 NMTRAN `$INPUT`
+    column, "presence of air trapping at age 5"; values 0 = absent, 1 = present).'
+  from: bullet
+example_models: Harun_2019_cysticFibrosis.R
+notes: Specific scope because the indicator is tied to the ACFBAL study's standardised
+  HRCT-at-age-5 protocol and the Brody-II scoring rubric; future paediatric CF lung-disease
+  studies that score HRCT at a different age or use a different scoring system should
+  register a separate canonical (`AIR_TRAP_8Y`, `AIR_TRAP_PRAGMA`, etc.) rather than
+  overload this name.
+gloss: canonical for severe air trapping on chest HRCT scan at age 5 years
+section: Cystic fibrosis lung-disease indicators

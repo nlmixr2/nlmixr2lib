@@ -1,0 +1,24 @@
+names:
+- depot_vaginal
+role: Product-reservoir depot holding chemical resident in a product applied to the
+  vaginal mucosa (a tampon), draining by first-order release across the mucosa into
+  the systemic blood pool. Member of the `depot_<route>` family, naming the application
+  route exactly as the `vagina` tissue entry anticipates ("a vaginally applied dose
+  would go into a `depot_<site>` state"). Distinct from the `vagina` tissue compartment,
+  which is the sampled mucosal tissue itself; `depot_vaginal` is the unabsorbed chemical
+  still in the product. The vaginal mucosa is assigned a 10-fold higher permeability
+  than vulvar skin, so this depot drains at `10 * Kp/l` where the vulvar `depot_td_<source>`
+  depots drain at `Kp/l`.
+source_aliases:
+- alias: M_product_tampon
+  note: '`M_product_tampon` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_tampon
+    <- -10*K_p/l*M_product_tampon`).'
+  from: bullet
+example_models: Lin_2025_pcymene_pbtk.R
+notes: Ratified by the maintainers with the Lin 2025 extraction (PMC12180445). Spelled-out
+  route token (`vaginal`) matching the adjectival `depot_nasal` / `depot_buccal` spelling.
+  The adjective form `depot_vaginal` is used rather than `depot_vagina` to parallel
+  `depot_nasal`/`depot_buccal` and to keep it visually distinct from the `vagina`
+  tissue canonical.
+gloss: canonical vaginal-mucosal application depot
+section: Depot dosing-route compartments

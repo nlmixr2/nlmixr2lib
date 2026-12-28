@@ -1,0 +1,24 @@
+names:
+- lka_excess
+type: log-transformed-pk
+role: The fixed excess of the first-order absorption rate constant over the elimination
+  rate constant, `ka = kel + ka_excess`, where `kel = cl / vc`. Units are 1 / time
+  (a rate, not a ratio). Bare form inside `model()` is `ka_excess`, applied as `ka
+  <- kel + exp(lka_excess)`. This is the standard NONMEM reparameterization (`KE =
+  CL/V; TVKA = KE + THETA`) that enforces `ka > kel` so the fit cannot settle into
+  the flip-flop solution; the offset is load-bearing and cannot be flattened to a
+  single `ka` when `kel` is itself stratified (by time, dose, or covariate), because
+  then `ka` takes several values none of which is printed.
+example_models: Chen_2017_TB_MTP_rifampicin_mouse.R
+notes: 'Ratified by the maintainers on 2026-09-21 alongside the Chen 2017 rifampicin
+  mouse extraction (PMC5376397). A fifth registered absorption shape, distinct from
+  the others: `lka` is a free constant; `lkamax` / `lra` / `lgam1` are the Weibull
+  *saturating* form; `lka_early` / `lka_late` + `tkacut` are a *sequential switch*;
+  `lka_slope` is a *linear time ramp*. The `lka_<qualifier>` family is deliberately
+  not self-extending, which is why this offset was ratified explicitly rather than
+  chosen silently. Named for the quantity (the excess of ka over kel) and kept in
+  the `ka` namespace where its 1/time units belong, following the register''s name-by-functional-form
+  principle; `lka_over_kel` was the rejected alternative ("over" reads as a ratio,
+  but the quantity is a difference).'
+gloss: canonical log-transformed elimination-anchored absorption-rate offset
+section: Bare structural PK parameters

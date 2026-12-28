@@ -1,0 +1,500 @@
+---
+title: "S- and R-ketamine in dogs (Pargatzi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S- and R-ketamine in dogs (Pargatzi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pargatzi_2024_s_ketamine_dog"))$reference`
+* Article: <https://doi.org/10.3390/ani14071012> (open access). Supplementary
+  Material S1 (model development in Monolix) holds the final-model equations,
+  the inter-occasion correlations and the residual-error parameters that
+  Table 1 of the article does not print.
+
+Pargatzi 2024 fitted two separate parent-metabolite models with Monolix, one
+for each enantiomer of racemic ketamine, and both are packaged here:
+
+* `Pargatzi_2024_s_ketamine_dog`: `r rxode2::rxode(readModelDb("Pargatzi_2024_s_ketamine_dog"))$description`
+* `Pargatzi_2024_r_ketamine_dog`: `r rxode2::rxode(readModelDb("Pargatzi_2024_r_ketamine_dog"))$description`
+
+The enantiomers do not interconvert (Methods 2.4), and the paper assumes the
+racemate delivers equal amounts of each. To simulate racemic ketamine, dose
+half of the racemic amount into `central` of each model and add the two
+concentrations.
+
+# Population
+
+Nine intact male laboratory beagles weighing 7.6-12.7 kg (mean 9.1, SD 1.5 kg)
+each received two intravenous treatments of racemic ketamine at least 4 days
+apart (Methods 2.2):
+
+* **BOL**: 1 mg/kg over 2 min, sampled 1, 2, 4, 8, 16 and 30 min after the end
+  of the bolus;
+* **INF**: 0.5 mg/kg over 1 min, then 0.01 mg/kg/min for 60 min, sampled 1, 20,
+  40, 60 and 80 min after the end of the bolus.
+
+Samples from 8 dogs were analysed per treatment. S- and R-ketamine and S- and
+R-norketamine were measured by chiral capillary electrophoresis (LOQ
+2.5 ng/mL). The two treatments are the two occasions of the inter-occasion
+variability.
+
+# Source trace
+
+| Element | Source location | Value |
+|---|---|---|
+| Structure: 2-cpt parent, 1-cpt metabolite formed from the parent central compartment | Results 3.2; Figure 3; Suppl. S1 sections 2.1-2.2 and 4.1-4.2 | -- |
+| Metabolite volume = parent central volume; `Kpm` is a rate constant | Monolix parent-metabolite library (Suppl. S1 parameter names `Kpm`, `Clm`) | -- |
+| Parameter names (`Cl`, `Q`, `Clm`, `Kpm`) to article names | Suppl. S1 page 1 equivalence table; Table 1 | see Assumptions |
+| S: `V1`, `V2`, `Q`, `Cl` | Table 1; Suppl. S1 Table S1_2.2.4 | 1.05 L/kg, 2.82 L/kg, 0.18 L/kg/min, 0.42 L/kg/min |
+| S: weight on `Cl` | Table 1 '-0.13 BW'; Suppl. S1 2.2 'Final model equations' | beta = -0.13 per kg (uncentred) |
+| S: `Kpm`, `Clm` | Table 1 'ClS-1N', 'ClS-Ne'; Suppl. S1 Table S1_2.2.4 | 0.062 1/min, 0.079 L/kg/min |
+| S: IOV `Cl`, `Q`, `Kpm`; corr(`Cl`, `Q`) | Suppl. S1 Table S1_2.2.4 (Table 1 for the SDs) | SD 0.40, 0.88, 0.36; 0.77 |
+| S: residual `a1`, `b2` | Suppl. S1 Table S1_2.2.4 | 0.26, 0.066 |
+| R: `V1`, `V2`, `Q`, `Cl` | Table 1; Suppl. S1 Table S1_4.2.4 | 1.52 L/kg, 4.14 L/kg, 0.16 L/kg/min, 0.11 L/kg/min |
+| R: `Kpm`, weight on `Kpm`, `Clm` | Table 1 'ClR-1N' (+0.11 BW), 'ClR-Ne'; Suppl. S1 Table S1_4.2.4 and 4.2 'Final model equations' | 0.016 1/min, beta = 0.11 per kg (uncentred), 0.091 L/kg/min |
+| R: IOV `Cl`, `Q`, `Kpm`; corr(`Cl`, `Q`) | Suppl. S1 Table S1_4.2.4 (Table 1 for the SDs) | SD 0.46, 0.92, 0.25; 0.61 |
+| R: residual `a1`, `b2` | Suppl. S1 Table S1_4.2.4 | 0.22, 0.097 |
+| Observation distribution lognormal | Suppl. S1 sections 2.2 and 4.2 ('Concentrations are modeled with a lognormal distribution') | -- |
+
+```{r models}
+mod_s <- readModelDb("Pargatzi_2024_s_ketamine_dog")
+mod_r <- readModelDb("Pargatzi_2024_r_ketamine_dog")
+ui_s <- rxode2::rxode(mod_s)
+ui_r <- rxode2::rxode(mod_r)
+
+# The explicit ODEs carry the metabolite, so neither model may be replaced by
+# a closed-form linear-compartment solution.
+stopifnot(is.null(ui_s$linCmt), is.null(ui_r$linCmt))
+
+# Inter-occasion variances are the squared Monolix gamma SDs.
+iov_est <- function(ui) {
+  d <- ui$iniDf
+  setNames(d$est, d$name)[grepl("^etaiov_.*_1$|^\\(etaiov_lcl_1", d$name)]
+}
+stopifnot(
+  isTRUE(all.equal(unname(iov_est(ui_s)), c(0.40^2, 0.77 * 0.40 * 0.88, 0.88^2, 0.36^2))),
+  isTRUE(all.equal(unname(iov_est(ui_r)), c(0.46^2, 0.61 * 0.46 * 0.92, 0.92^2, 0.25^2)))
+)
+```
+
+# Simulation helpers
+
+Both models take the enantiomer dose in mg and body weight `WT` in kg, and
+return concentrations in mg/L (multiplied by 1000 below for ng/mL). Each
+observation row carries `dvid = 1`, which returns both the parent and the
+metabolite concentration as columns of one solve.
+
+```{r helpers}
+build_events <- function(doses, obs_times, wt, occ, id = 1L) {
+  # doses: racemic mg/kg amounts and mg/kg/min rates; each enantiomer gets half
+  dose_rows <- data.frame(
+    id = id, time = doses$time, evid = 1L,
+    amt = doses$amt * wt / 2, rate = doses$rate * wt / 2,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0, rate = 0,
+    cmt = NA_character_, dvid = 1L
+  )
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(WT = wt, OCC = occ)
+}
+
+solve_both <- function(events, typical = TRUE, ...) {
+  ms <- if (typical) rxode2::zeroRe(mod_s) else mod_s
+  mr <- if (typical) rxode2::zeroRe(mod_r) else mod_r
+  s <- as.data.frame(rxode2::rxSolve(ms, events, returnType = "data.frame", ...))
+  r <- as.data.frame(rxode2::rxSolve(mr, events, returnType = "data.frame", ...))
+  idcol <- if ("id" %in% names(s)) s$id else 1L
+  data.frame(
+    id = idcol, time = s$time,
+    `S-ketamine` = s$Cc * 1000, `R-ketamine` = r$Cc * 1000,
+    `S-norketamine` = s$Cc_snk * 1000, `R-norketamine` = r$Cc_rnk * 1000,
+    check.names = FALSE
+  )
+}
+
+wt_mean <- 9.1
+bol <- data.frame(time = 0, amt = 1, rate = 0.5) # 1 mg/kg over 2 min
+inf <- data.frame(time = c(0, 1), amt = c(0.5, 0.6), rate = c(0.5, 0.01))
+t0_bol <- 2 # end of the BOL bolus
+t0_inf <- 1 # end of the INF loading bolus
+```
+
+# Steady-state infusion rate (Results 3.2)
+
+The paper predicts that racemic ketamine at 0.028 mg/kg/min reaches a steady
+state of 150 ng/mL (S + R). The packaged models reproduce this for a dog of the
+mean cohort weight.
+
+```{r steady-state}
+ss_ev <- build_events(
+  data.frame(time = 0, amt = 0.028 * 3000, rate = 0.028),
+  obs_times = 3000, wt = wt_mean, occ = 1L
+)
+ss <- solve_both(ss_ev) |> filter(time == 3000)
+ss$`Total ketamine` <- ss$`S-ketamine` + ss$`R-ketamine`
+knitr::kable(ss |> select(-id), digits = 1,
+  caption = "Typical steady-state concentrations (ng/mL), 0.028 mg/kg/min racemic ketamine, 9.1 kg.")
+
+# Closed form: Css = rate / (Cl + Kpm * V1) per kg, for each enantiomer
+css_s <- 0.014 / (0.42 * exp(-0.13 * wt_mean) + 0.062 * 1.05) * 1000
+css_r <- 0.014 / (0.11 + 0.016 * exp(0.11 * wt_mean) * 1.52) * 1000
+stopifnot(
+  # ODE solve against its own closed form: pure numerical error
+  abs(ss$`S-ketamine` / css_s - 1) < 1e-3,
+  abs(ss$`R-ketamine` / css_r - 1) < 1e-3,
+  # Paper (Results 3.2 and Abstract): 0.028 mg/kg/min -> 150 ng/mL racemic
+  abs(ss$`Total ketamine` / 150 - 1) < 0.05
+)
+```
+
+The predicted steady state is `r round(ss[["Total ketamine"]], 1)` ng/mL, within
+`r round(100 * abs(ss[["Total ketamine"]] / 150 - 1), 1)`% of the paper's
+150 ng/mL. This check depends on every parent parameter of both models,
+including the uncentred weight effects; centring either weight effect on the
+cohort mean would move the prediction far from 150 ng/mL.
+
+The total parent clearance of each enantiomer at 9.1 kg can also be compared
+with the parent-only population models that Supplementary Material S1 fitted
+before the metabolite was added (Tables S1_1.3.13 and S1_3.3.13).
+
+```{r clearance-crosscheck}
+cl_check <- data.frame(
+  Enantiomer = c("S-ketamine", "R-ketamine"),
+  `Parent-metabolite model: Cl + Kpm * V1 (L/kg/min)` = c(
+    0.42 * exp(-0.13 * wt_mean) + 0.062 * 1.05,
+    0.11 + 0.016 * exp(0.11 * wt_mean) * 1.52
+  ),
+  `Parent-only model Cl_pop (L/kg/min)` = c(0.19, 0.20),
+  check.names = FALSE
+)
+knitr::kable(cl_check, digits = 3)
+```
+
+The two fits agree to within about 12%, which supports the reading of `Kpm` as
+a rate constant acting on the parent central amount.
+
+# Replicating Figure 4b: proposed regimen
+
+Figure 4b simulates racemic ketamine 0.5 mg/kg over 1 min, then
+0.033 mg/kg/min for 60 min and 0.03 mg/kg/min for a further 60 min.
+
+```{r figure-4b, fig.width = 7, fig.height = 4}
+f4b_ev <- build_events(
+  data.frame(time = c(0, 1, 61), amt = c(0.5, 0.033 * 60, 0.03 * 60), rate = c(0.5, 0.033, 0.03)),
+  obs_times = seq(0, 240, by = 0.5), wt = wt_mean, occ = 1L
+)
+f4b <- solve_both(f4b_ev) |>
+  mutate(
+    `Total ketamine` = `S-ketamine` + `R-ketamine`,
+    `Total norketamine` = `S-norketamine` + `R-norketamine`
+  ) |>
+  pivot_longer(-c(id, time), names_to = "analyte", values_to = "conc")
+
+ggplot(f4b, aes(time, conc, colour = analyte)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Plasma concentration (ng/mL)", colour = NULL,
+       caption = "Replicates Figure 4b of Pargatzi 2024 (typical dog, 9.1 kg).") +
+  theme_bw()
+
+plateau <- f4b |> filter(time %in% c(60, 120)) |>
+  pivot_wider(names_from = analyte, values_from = conc)
+knitr::kable(plateau |> select(time, `Total ketamine`, `Total norketamine`), digits = 1,
+  caption = "Typical totals (ng/mL) at the end of each infusion step.")
+```
+
+The shapes match Figure 4b. The plateaus are higher than the figure, which
+reads about 145-150 ng/mL total ketamine and 100-105 ng/mL total norketamine
+(read by eye): by about 10% for ketamine and 15-20% for norketamine. The figure was simulated in Simulx and its weight
+and summary statistic are not stated; the paper's own text value for the
+steady state (150 ng/mL at 0.028 mg/kg/min) is reproduced above.
+
+# Context-sensitive half-time (Results 3.2)
+
+The paper predicts a racemic-ketamine context-sensitive half-time of 10 min at
+0.028 mg/kg/min that nearly does not change with infusions up to 12 h.
+
+```{r csht}
+csht <- bind_rows(lapply(c(60, 120, 360, 720), function(dur) {
+  ev <- build_events(
+    data.frame(time = 0, amt = 0.028 * dur, rate = 0.028),
+    obs_times = seq(dur, dur + 60, by = 0.1), wt = wt_mean, occ = 1L
+  )
+  x <- solve_both(ev)
+  tot <- x$`S-ketamine` + x$`R-ketamine`
+  data.frame(`Infusion duration (min)` = dur,
+             `Context-sensitive half-time (min)` = x$time[which(tot <= tot[1] / 2)[1]] - dur,
+             check.names = FALSE)
+}))
+knitr::kable(csht, digits = 1)
+stopifnot(
+  # Mostly the fast distribution phase, so the half-time stays short and
+  # flat: less than 3 min of growth from 1 h to 12 h of infusion.
+  diff(range(csht[[2]])) < 3,
+  all(csht[[2]] < 12)
+)
+```
+
+The model gives about 6-9 min, flattening with longer infusions, against the
+paper's 10 min. The paper does not say how its value was computed (it cites a
+published algorithm and Simulx), so the shorter value is not investigated
+further.
+
+# Virtual cohort and comparison with the observed medians
+
+A virtual cohort of 200 dogs per treatment has body weights drawn from a
+normal distribution with the cohort's mean and SD (9.1 and 1.5 kg) and
+redrawn until they fall inside the observed range (7.6-12.7 kg). The BOL dogs
+are on occasion 1 and the INF dogs on occasion 2; with inter-occasion
+variability only, each occasion is an independent draw.
+
+```{r cohort}
+rxode2::rxSetSeed(20241012)
+n_per_arm <- 200
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rnorm(n, 9.1, 1.5)
+    out <- c(out, w[w >= 7.6 & w <= 12.7])
+  }
+  out[seq_len(n)]
+}
+wts <- draw_wt(2 * n_per_arm)
+
+t_bol <- t0_bol + c(1, 2, 4, 8, 16, 30)
+t_inf <- t0_inf + c(1, 20, 40, 60, 80)
+grid_bol <- sort(unique(c(0, seq(0, 35, by = 0.5), t_bol)))
+grid_inf <- sort(unique(c(0, seq(0, 85, by = 1), t_inf)))
+
+ev_bol <- bind_rows(lapply(seq_len(n_per_arm), function(i)
+  build_events(bol, grid_bol, wts[i], occ = 1L, id = i)))
+ev_inf <- bind_rows(lapply(seq_len(n_per_arm), function(i)
+  build_events(inf, grid_inf, wts[n_per_arm + i], occ = 2L, id = n_per_arm + i)))
+
+sim_bol <- solve_both(ev_bol, typical = FALSE) |> mutate(treatment = "BOL", t0 = t0_bol)
+sim_inf <- solve_both(ev_inf, typical = FALSE) |> mutate(treatment = "INF", t0 = t0_inf)
+sim <- bind_rows(sim_bol, sim_inf) |>
+  pivot_longer(c(`S-ketamine`, `R-ketamine`, `S-norketamine`, `R-norketamine`),
+               names_to = "analyte", values_to = "conc") |>
+  mutate(time_after_t0 = time - t0)
+stopifnot(all(is.finite(sim$conc)))
+```
+
+The observed medians below were read by eye by the maintainers from Figures 1a
+and 2a (time after the end of the bolus, T0) and are approximate.
+
+```{r observed-medians}
+obs_med <- tribble(
+  ~treatment, ~analyte, ~time_after_t0, ~conc,
+  "BOL", "S-ketamine", c(1, 2, 4, 8, 16, 30), c(158, 125, 80, 52, 30, 16),
+  "BOL", "R-ketamine", c(1, 2, 4, 8, 16, 30), c(151, 126, 81, 52, 31, 17),
+  "BOL", "S-norketamine", c(1, 2, 4, 8, 16, 30), c(33, 38.5, 44, 43.5, 35.5, 23),
+  "BOL", "R-norketamine", c(1, 2, 4, 8, 16, 30), c(23, 25.5, 32.5, 33, 28.5, 19),
+  "INF", "S-ketamine", c(1, 20, 40, 60, 80), c(147, 33, 22, 24, 10),
+  "INF", "R-ketamine", c(1, 20, 40, 60, 80), c(115, 32, 24, 23, 9),
+  "INF", "S-norketamine", c(1, 20, 40, 60, 80), c(27.5, 32.5, 34.5, 33.5, 14.5),
+  "INF", "R-norketamine", c(1, 20, 40, 60, 80), c(23.5, 28, 29, 30, 11)
+) |> unnest(c(time_after_t0, conc))
+```
+
+```{r vpc, fig.width = 8, fig.height = 6}
+sim_summary <- sim |>
+  filter(time_after_t0 >= 0) |>
+  group_by(treatment, analyte, time_after_t0) |>
+  summarise(med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+            .groups = "drop")
+
+ggplot(sim_summary, aes(time_after_t0)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "steelblue") +
+  geom_point(data = obs_med, aes(y = conc), colour = "black") +
+  facet_grid(analyte ~ treatment, scales = "free") +
+  scale_y_log10() +
+  labs(x = "Time after end of bolus (min)", y = "Plasma concentration (ng/mL)",
+       caption = paste("Simulated median and 90% interval (200 dogs per treatment);",
+                       "points: observed medians read from Figures 1a and 2a.")) +
+  theme_bw()
+```
+
+```{r vpc-assert}
+cmp_med <- obs_med |>
+  inner_join(sim_summary, by = c("treatment", "analyte", "time_after_t0")) |>
+  mutate(ratio = med / conc)
+stopifnot(nrow(cmp_med) == nrow(obs_med))
+# Late points (8 min or more after T0) are where the disposition and the
+# metabolite parameters, not the first-minute mixing, set the level.
+late <- cmp_med |> filter(time_after_t0 >= 8)
+stopifnot(
+  abs(median(log(late$ratio))) < log(1.25),
+  quantile(abs(log(late$ratio)), 0.9) < log(1.6)
+)
+```
+
+From 8 min after the bolus the simulated S- and R-ketamine medians are within
+about 25% of the observed medians in both treatments. The norketamine medians
+are within about 40%: the simulation runs above the observed BOL medians and
+below the observed INF medians, a pattern a common formation rate constant
+for both occasions cannot follow. Two early departures are in the paper's own
+Figure 4a as well: in the first two minutes after the BOL bolus the model sits
+above the observed S- and R-ketamine medians (about 240 vs 158 ng/mL at 1 min;
+the typical prediction in Figure 4a peaks near 370 ng/mL), and 1 min after the
+INF loading bolus the observed norketamine is already about twice the
+simulated value.
+
+# NCA: BOL treatment against Supplementary Material S1
+
+Supplementary Material S1 reports a non-compartmental analysis of the observed
+S- and R-ketamine concentrations (Tables S1_1.1.2 and S1_3.1.2, medians,
+`linear up log down`, last 3 points for lambda-z, intravascular
+administration). The simulated BOL cohort is sampled at the study's sampling
+times and analysed with PKNCA. Each enantiomer dose is 0.5 mg/kg, so `CL` is in
+L/kg/min.
+
+```{r nca}
+nca_conc <- sim_bol |>
+  select(id, time, `S-ketamine`, `R-ketamine`) |>
+  filter(time %in% c(0, t_bol)) |>
+  pivot_longer(-c(id, time), names_to = "treatment", values_to = "Cc") |>
+  mutate(Cc = Cc / 1000) |> # mg/L, as in the supplement
+  filter(!is.na(Cc))
+nca_dose <- expand.grid(id = seq_len(n_per_arm), treatment = c("S-ketamine", "R-ketamine"),
+                        stringsAsFactors = FALSE) |>
+  mutate(time = 0, amt = 0.5, duration = 2)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                             route = "intravascular", duration = "duration")
+# The supplement's lambda-z uses the last 3 points (8, 16 and 30 min after
+# T0); a second interval starting at the third-last sample gives PKNCA exactly
+# those points for the half-life.
+intervals <- data.frame(
+  start = c(0, t_bol[4]), end = Inf,
+  cmax = c(TRUE, FALSE), aucinf.obs = c(TRUE, FALSE),
+  cl.obs = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+)
+# At the 8-min sample the concentration is the interval's own maximum, which
+# PKNCA would otherwise drop from the half-life regression.
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj, intervals = intervals,
+  options = list(allow.tmax.in.half.life = TRUE)
+))
+# Keep the half-life of the three-point interval only (aucinf.obs in the
+# first interval computes its own lambda-z, which is not the paper's method).
+nca_long <- as.data.frame(nca_res) |>
+  filter(!(PPTESTCD == "half.life" & start == 0)) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  select(treatment, id, PPTESTCD, PPORRES)
+stopifnot(all(table(nca_long$PPTESTCD) == 2 * n_per_arm))
+
+reference <- data.frame(
+  treatment = c("S-ketamine", "R-ketamine"),
+  cmax = c(0.16, 0.15), aucinf.obs = c(2.01, 2.07),
+  half.life = c(11.15, 13.6), cl.obs = c(0.25, 0.24)
+)
+nca_tbl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long, reference = reference, by = "treatment",
+  units = c(cmax = "mg/L", aucinf.obs = "min*mg/L", half.life = "min", cl.obs = "L/kg/min"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_tbl,
+  caption = "Simulated (median of 200 dogs) vs. observed NCA medians, BOL treatment (Suppl. S1 Tables S1_1.1.2 and S1_3.1.2). * differs by more than 20%.")
+```
+
+```{r nca-assert}
+nca_sim <- nca_long |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  inner_join(pivot_longer(reference, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+             by = c("treatment", "PPTESTCD"))
+stopifnot(nrow(nca_sim) == 6)
+exposure <- nca_sim |> filter(PPTESTCD != "half.life")
+stopifnot(
+  # AUC and CL carry the dose, the units and every clearance; a transcription
+  # error moves them by tens of percent.
+  all(abs(exposure$sim / exposure$ref - 1) < 0.15),
+  # The three-point half-life is noisier: inside the observed interquartile
+  # ranges (9.1-17.9 and 11.0-19.8 min, Tables S1_1.1.2 and S1_3.1.2).
+  all(abs(log(nca_sim$sim[nca_sim$PPTESTCD == "half.life"] /
+    nca_sim$ref[nca_sim$PPTESTCD == "half.life"])) < log(1.5))
+)
+```
+
+Simulated AUC and CL agree with the observed NCA medians of both enantiomers
+to within about 8%, and the three-point half-lives are within the observed
+interquartile ranges (the S-ketamine half-life is starred at +22% but sits
+inside the observed 9.1-17.9 min). Cmax is the exception: the first sample, 1 min after the
+end of the bolus, is about 40-50% higher in the simulation than observed. This
+is the early overprediction seen in the comparison with the observed medians,
+and it is in the paper's own Figure 4a; it reflects the published central
+volume and intercompartmental clearance, not a transcription error, and it is
+not tuned away.
+
+# Assumptions and deviations
+
+* **Parameter mapping.** Supplementary Material S1 maps its Monolix names to
+  the article as `Clm` -> Cl(S/R)-1N and `Kpm` -> Cl(S/R)Ne. Table 1 and the
+  estimates disagree with that table: the row Table 1 calls Cl(S/R)-1N (the
+  formation pathway in Figure 3) carries the values and the inter-occasion SD
+  of `Kpm` (S: 0.062, IOV 0.36; R: 0.016, IOV 0.25, weight effect +0.11), and
+  the row Cl(S/R)Ne carries `Clm` (0.079 and 0.091). In the Monolix
+  parent-metabolite library `Kpm` is the parent-to-metabolite transformation
+  rate and `Clm` the metabolite clearance, so the packaged models use `Kpm` for
+  formation and `Clm` for metabolite elimination, which is also Table 1's
+  assignment.
+* **Units of `Kpm`.** Table 1 prints every clearance in L/kg/min, including
+  Cl(S/R)-1N. In the Monolix parent-metabolite library `Kpm` is a first-order
+  rate constant on the parent central amount (1/min), and it is encoded so.
+  The steady-state check above (150 ng/mL) and the agreement with the
+  parent-only clearance fits support this reading.
+* **Metabolite volume.** Not estimated. The Monolix parent-metabolite library
+  sets the metabolite central volume equal to the parent central volume, so
+  `vc_snk = vc` and `vc_rnk = vc`. The metabolite is fitted in its own measured
+  mass concentration without a molecular-weight conversion, so `Kpm` absorbs
+  the norketamine/ketamine mass ratio.
+* **Uncentred weight effects.** The supplement's final-model equations are
+  `log(Cl) = log(Cl_pop) + beta * Weight` (S) and
+  `log(Kpm) = log(Kpm_pop) + beta * Weight` (R), with the covariate named
+  `Weight_kg_` (raw body weight, not a log- or mean-centred transform), so
+  `Cl_pop` and `Kpm_pop` are values at WT = 0. Centring on the mean weight
+  would raise the S-ketamine elimination clearance about 3-fold and break the
+  150 ng/mL steady state the paper reports.
+* **Per-kg parameters.** All volumes and clearances are per kg in the source
+  and are multiplied by `WT`; doses are absolute enantiomer amounts in mg.
+* **Inter-occasion variability only.** The final models carry no
+  inter-individual variability (Suppl. S1 sections 1.3, 2.2, 3.3, 4.2). The
+  occasion etas are written as one set per occasion selected by `OCC`, with
+  occasion 2 fixed to the occasion-1 distribution.
+* **Residual error.** Monolix used a lognormal observation distribution. The
+  parent's constant error `a1` is the SD of log(concentration)
+  (`lnorm(expSd)`). The metabolite's proportional error `b2` is encoded as
+  proportional to the log-transformed prediction (`lnorm(NA) + propT()`). If
+  `b2` instead multiplied the untransformed prediction in mg/L, the log-scale
+  SD would be about 0.003; the supplement's error-model tables give near-equal
+  OFVs for constant and proportional metabolite error (S: 998 vs 1000; R: 1006
+  vs 1018), which needs a log-scale SD of the same order as `a1` (about 0.2),
+  as the transformed-scale reading gives.
+* **Time origin.** The paper's T0 is the end of the bolus; simulations here
+  start at the start of the bolus, and the observed-median comparison is on
+  time after T0.
+* **Virtual cohort.** Body weights are drawn from a normal distribution with
+  the reported mean and SD, redrawn until inside the reported range. All
+  dogs are male beagles, as in the study.
+* **Not packaged.** The behavioural scores and the ROC cut-offs (Figures 5-6)
+  are descriptive statistics, not a model.

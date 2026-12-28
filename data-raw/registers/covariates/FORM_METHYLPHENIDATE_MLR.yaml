@@ -1,0 +1,21 @@
+names:
+- FORM_METHYLPHENIDATE_MLR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = multilayer-release methylphenidate (MLR-MPH) extended-release capsule,
+  0 = another multiparticulate methylphenidate extended-release product (Ritalin LA,
+  Metadate CD or Medikinet Retard). Dose-record level, time-fixed per product.
+reference_category: 0 (Ritalin LA / Metadate CD / Medikinet Retard ER beads, which
+  share one set of release constants).
+example_models: Yang_2016_methylphenidate_pbpk.R
+notes: Member of the `FORM_<drug>_<formulation>` family. It acts only on the release
+  of the ER beads; the immediate-release fraction of each product (MLR-MPH 40:60 or
+  37:63, Ritalin LA 50:50, Metadate CD 30:70, Medikinet Retard 50:50) is set by splitting
+  the dose between the IR and ER dosing compartments, not by this indicator. An IR-only
+  product needs no formulation indicator. A future model that gives Ritalin LA, Metadate
+  CD or Medikinet Retard their own release constants should register per-product siblings
+  (`FORM_METHYLPHENIDATE_SODAS`, ...) rather than overload the reference level.
+gloss: canonical for multilayer-release methylphenidate extended-release formulation
+  indicator
+section: Formulation / assay / study

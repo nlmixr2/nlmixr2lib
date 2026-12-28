@@ -21,6 +21,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
   )
   vignette <- "Schindler_2017_mCTMM"
   paper_specific_compartments <- c("svegfr3", "pscore0", "pscore1", "pscore2", "pscore3")
+  paper_specific_parameters <- c("lmet")
 
   units <- list(
     time = "h",

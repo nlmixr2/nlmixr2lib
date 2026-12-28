@@ -1,0 +1,21 @@
+names:
+- PRIOR_EZE
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient was on established ezetimibe therapy before entering the
+  study, 0 = ezetimibe-naive at study entry. Time-fixed per subject.
+reference_category: 0 (ezetimibe-naive at study entry).
+source_aliases:
+- alias: PRIOREZE
+  note: '`PRIOREZE` -- common dataset abbreviation.'
+  from: bullet
+example_models: Jadhav_2023_bempedoicAcid_ldlc.R
+notes: 'Distinct from `CONMED_EZE` (concomitant ezetimibe during the study). Jadhav
+  2023 Online Resource 5 reports a "Prior Treatment (Ezetimibe : No Ezetimibe)" contrast
+  alongside a separate "Concomitant Treatment (Ezetimibe : No Ezetimibe)" contrast,
+  confirming that the analysis dataset carried both columns and that the two effects
+  act on different model parameters (prior use on baseline LDL-C; concomitant use
+  on Imax and on bempedoic acid CL/F). Sibling of `PRIOR_STATIN`.'
+gloss: canonical for prior (pre-study) ezetimibe therapy indicator
+section: Concomitant / prior medication

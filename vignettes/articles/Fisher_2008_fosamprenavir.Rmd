@@ -63,7 +63,7 @@ one place.
 | `e_race_nbnw_cl`  = 1.06         | 1.06            | Table 3 theta_14 |
 | `e_aag_cl` = -0.626              | -0.626          | Table 3 theta_15 |
 | `e_aag_vc` = -0.369              | -0.369          | Table 3 theta_16 |
-| `lftab`     = log(1.09)          | 1.09            | Table 3 theta_7 |
+| `lfrel_tablet`     = log(1.09)          | 1.09            | Table 3 theta_7 |
 | `lffoodsus` = log(0.87)          | 0.87            | Table 3 theta_8 |
 | `etalcl + etalvc` block          | (0.0901, 0.0945, 0.438) | Table 3 Omega_11, Omega_12, Omega_22 |
 | `etalq`                          | 0.536           | Table 3 Omega_33 |

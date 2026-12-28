@@ -1,0 +1,73 @@
+names:
+- DOSE_TAC_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: The patient's own total daily tacrolimus dose, in mg/day. Per-record
+  patient-level covariate; constant within a dosing interval and updated whenever
+  the prescriber alters the dose, which in a therapeutic-drug-monitoring cohort happens
+  often. For the usual twice-daily immediate-release regimen the value is the sum
+  across the day (0.75 mg b.i.d. -> `DOSE_TAC_MGD` = 1.5), matching the [[DOSE_LOR_MGD]]
+  and [[DOSE_TPM_MGD]] convention.
+source_aliases:
+- alias: TAMT
+  note: '`TAMT` -- used in `Wang_2019a_tacrolimus.R` (Wang 2019 Methods ''Patients
+    and data collection'' defines TAMT as the daily dose of tacrolimus; Table I gives
+    1.62 +/- 0.75 mg/day, median 1.5, range 1.0-4.0).'
+  from: bullet
+- alias: DOSE
+  note: '`DOSE` -- used in `Chen_2021b_tacrolimus.R` (Chen 2021 Results: ''DOSE is
+    the daily dose of tacrolimus''; Table 1 median 5 mg/day, range 1-11).'
+  from: bullet
+- alias: DD
+  note: '`DD` -- used in `Cai_2020_tacrolimus.R` (Cai 2020 Eq 11 `(DD/3)^0.616` on
+    CL/F; Table 1 median 3 mg/day, range 0.125-13) and in `Komenkul_2026_tacrolimus.R`
+    (Komenkul 2026 final-model equation `(DD/4)^0.22` on CL/F; Table 1 median 4 mg/day,
+    range 1-13; the authors'' Phoenix code carries DD in micrograms, `DD/4000`).'
+  from: bullet
+- alias: RATE
+  note: '`RATE` (x 24) -- used in `Mohamed_2026_tacrolimus.R` (Mohamed 2026 Supplementary
+    file 1 control stream `CSS = F1*RATE*1e3/CL`, RATE in mg/h: the IV continuous-infusion
+    rate, or the oral daily dose / 24; `DOSE_TAC_MGD = 24 * RATE`).'
+  from: bullet
+example_models:
+- Wang_2019a_tacrolimus.R
+- Chen_2021b_tacrolimus.R
+- Cai_2022_tacrolimus.R
+- Cai_2022_tacrolimus_mm.R
+- Koomen_2023_tacrolimus.R
+- Mohamed_2026_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Komenkul_2026_tacrolimus.R
+- Sanghavi_2017_tacrolimus.R
+- Cai_2020_tacrolimus.R
+notes: 'Reference: enters as an UNCENTERED exponential effect `exp(e_dose_tac_cl *
+  DOSE_TAC_MGD)` on apparent oral clearance, with no normalising reference dose. Effect
+  coefficient observed: `e_dose_tac_cl = 0.148` per mg/day in `Wang_2019a_tacrolimus.R`
+  (Wang 2019 Table IV `theta TAMT`), i.e. +16.0% CL/F per additional mg/day; across
+  the observed 1.0-4.0 mg/day span that is a 1.6-fold range in CL/F. Also used as
+  a median-normalised power `(DOSE_TAC_MGD / 5)^e_dose_tac_cl` with `e_dose_tac_cl
+  = 0.351` in `Chen_2021b_tacrolimus.R` (Chen 2021 Table 2 `DOSE`; reference 5 mg/day
+  = pooled cohort median). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings:
+  [[DOSE_LOR_MGD]] for lorlatinib, [[DOSE_TPM_MGD]] for topiramate, [[DOSE_EMPA_MGD]]
+  for empagliflozin). **A dose-on-clearance covariate in a therapeutic-drug-monitoring
+  dataset must be read with care and is not by itself evidence of pharmacokinetic
+  nonlinearity.** In a TDM cohort the dose is titrated to a trough target, so patients
+  who clear the drug faster are prescribed more of it, and daily dose becomes a surrogate
+  for whatever unmeasured characteristic drives the fast clearance -- the association
+  runs from clearance to dose, not the other way around. Wang 2019 says so explicitly,
+  attributing its positive coefficient to CYP3A5 genotype, which was not measured
+  in that cohort ("the effect of TAMT on CL/F may be primarily derived from CYP3A5
+  gene polymorphisms ... at present, CYP3A5 genotyping is not routinely performed
+  in Chinese patients with PRNS"). A future tacrolimus extraction that has genotype
+  available should prefer `CYP3A5_EXPR` (or the paired `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM`
+  indicators) over this column. Distinct from the rxode2 / nlmixr2 event column `amt`,
+  which carries the amount of each individual administration; `DOSE_TAC_MGD` is a
+  per-record covariate carrying the current daily-dose LEVEL consumed by the covariate
+  model. The two must be kept consistent when simulating: for a b.i.d. regimen `amt`
+  is half of `DOSE_TAC_MGD`, and a simulation that varies the dose without updating
+  this column silently loses the covariate effect. A future paediatric tacrolimus
+  model dosing in mg/kg/day should register a sibling `DOSE_TAC_MGKGD` rather than
+  reuse this name.'
+gloss: canonical for daily tacrolimus dose
+section: Drug exposure metrics
