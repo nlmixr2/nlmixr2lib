@@ -1,0 +1,14 @@
+names:
+- prob_proptosis
+role: Probability (0..1) that a patient with thyroid eye disease is a proptosis responder
+  -- a reduction in proptosis (exophthalmometry) of at least 2 mm in the study eye
+  from baseline -- at a fixed landmark, in a static exposure-response logistic model.
+  Distinct from a clinical-activity-score or diplopia response, which are separate
+  ophthalmic endpoints with their own definitions.
+example_models: Xin_2021_teprotumumab_proptosis.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  response threshold (>= 2 mm) and the landmark (week 24) are part of the endpoint
+  definition; a model using a different threshold or landmark should say so in its
+  description.
+gloss: canonical proptosis-response probability output
+section: Paper-specific PD-endpoint output states

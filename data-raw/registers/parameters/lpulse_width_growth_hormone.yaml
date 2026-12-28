@@ -1,0 +1,23 @@
+names:
+- lpulse_width_growth_hormone
+- lamp_growth_hormone
+type: log-transformed-pk
+role: 'Shape of the Gaussian secretion pulses of a pulsatile endocrine model, `secretion
+  <- sum_k amp_k * exp(-0.5 * ((t - T_k) / pulse_width)^2)`: `lpulse_width_<hormone>`
+  is the log of the pulse standard deviation (time) and `lamp_<hormone>` the log of
+  the peak secretion rate of one pulse (state units per time). Pulse-to-pulse amplitude
+  variability is carried by one eta per pulse slot, `etalamp_<hormone>_t<k>`, matching
+  the pulse-time covariate `<HORMONE>_PULSE_T<k>`.'
+source_aliases:
+- alias: SW
+  note: '`SW` / ''Secretion width'', `AMP` / ''Amplitude'' -- van Esdonk 2020 Online
+    Resource 6 GH code and Table 1 (0.184 h and 1.69).'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_gh.R
+notes: Ratified by the maintainers with the van Esdonk 2020 extraction, with the spelled-out
+  `pulse_width` token preferred to the source's `SW`. Distinct from the absolute circadian
+  amplitude `lamp` of a cosine rhythm (`GonzalezSales_2015_testosterone.R`), which
+  has no hormone suffix and no pulse index.
+gloss: canonical log-transformed width and amplitude of a Gaussian hormone secretion
+  pulse
+section: Paper-named mechanistic parameters

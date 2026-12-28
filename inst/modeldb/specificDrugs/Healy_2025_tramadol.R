@@ -162,7 +162,7 @@ Healy_2025_tramadol <- function() {
     # Sigmoid maturation on postmenstrual age (Eq. 2), all fixed (Table 5
     # footnote a; the same constants are hard-coded in the control stream $PK).
     # -----------------------------------------------------------------------
-    ltm50_cl <- fixed(log(39.1)); label("PMA at 50% maturation of CLPO (week)") # Table 5 'TM50 CLPO' = 39.1 (fixed)
+    ltmat50 <- fixed(log(39.1)); label("PMA at 50% maturation of CLPO (week)") # Table 5 'TM50 CLPO' = 39.1 (fixed)
     lhill_cl <- fixed(log(6.76)); label("Hill coefficient of CLPO maturation (unitless)") # Table 5 'Hill coefficient CLPO' = 6.76 (fixed)
     ltm50_cl_form_m1 <- fixed(log(39.8)); label("PMA at 50% maturation of CLPM (week)") # Table 5 'TM50 CLPM' = 39.8 (fixed)
     lhill_cl_form_m1 <- fixed(log(9)); label("Hill coefficient of CLPM maturation (unitless)") # Table 5 'Hill coefficient CLPM' = 9 (fixed)
@@ -216,7 +216,7 @@ Healy_2025_tramadol <- function() {
     # --- Size (Eq. 1) and maturation (Eq. 2) ---------------------------------
     fsize_cl <- (WT / 70)^e_wt_cl
     fsize_v <- (WT / 70)^e_wt_vc
-    fmat_cl <- 1 / (1 + (PAGE / exp(ltm50_cl))^(-exp(lhill_cl)))
+    fmat_cl <- 1 / (1 + (PAGE / exp(ltmat50))^(-exp(lhill_cl)))
     fmat_cl_form_m1 <- 1 / (1 + (PAGE / exp(ltm50_cl_form_m1))^(-exp(lhill_cl_form_m1)))
     fmat_cl_m1 <- 1 / (1 + (PAGE / exp(ltm50_cl_m1))^(-exp(lhill_cl_m1)))
 

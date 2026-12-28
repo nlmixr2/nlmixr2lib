@@ -1,0 +1,12 @@
+names:
+- prob_hyperglycemia_grade3
+role: Probability (0..1) that a patient experiences a hyperglycemia adverse event
+  of CTCAE grade 3 or worse, in a static landmark exposure-safety logistic model.
+  The grade-3 sibling of `prob_hyperglycemia_grade2`.
+example_models:
+- Zuo_2024_enfortumab_hyperglycemia_grade3_adc.R
+- Zuo_2024_enfortumab_hyperglycemia_grade3_mmae.R
+notes: A probability output in `[0, 1]`. The `_grade3` suffix means "grade 3 or worse",
+  following `prob_hyperglycemia_grade2` and `prob_teae_grade3`.
+gloss: canonical severe hyperglycemia probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,35 @@
+names:
+- SLCO1B1_HAP15_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary haplotype indicator for the *SLCO1B1* `*15` reduced-function
+  haplotype (the cis combination of the 388A>G / rs2306283 and 521T>C / rs4149056
+  variants; encodes the OATP1B1 N130D + V174A double mutant). 1 = subject carries
+  exactly one *15 allele (heterozygous: `*1a/*15` or `*1b/*15`), 0 = otherwise (the
+  union of *15-noncarriers and *15-homozygotes; the paired indicator `SLCO1B1_HAP15_HOM`
+  flags the homozygous group). Time-fixed per subject (germline haplotype).'
+reference_category: 0 (homozygous *1a/*1a, *1a/*1b, or *1b/*1b -- i.e., no *15 allele).
+  The reference group is the union of the three non-*15 diplotypes; `SLCO1B1_HAP15_HOM`
+  flags the *15/*15 group.
+source_aliases:
+- alias: HT
+  note: '`HT` -- Ide 2009 (paper text Eq. for `Frel = 1 * theta1^HT * theta2^HM` where
+    `HT = 1` for heterozygotes `*1a/*15` and `*1b/*15`).'
+  from: bullet
+example_models:
+- Ide_2009_pravastatin.R
+- Jeong_2022_torsemide.R
+notes: 'Paired with `SLCO1B1_HAP15_HOM` to encode a three-level haplotype categorical
+  (noncarrier / heterozygote / homozygote) with `*15`-noncarrier as the implicit reference
+  (both indicators = 0). Distinct from the SNP-level canonical `SNP_SLCO1B1_RS11045819`
+  (which encodes only the C>A variant at a different position; rs11045819 = P155T)
+  and from the *15 component SNPs rs2306283 (388A>G) and rs4149056 (521T>C) individually:
+  future Ide-style extractions that pool *5 (521T>C only) with *15 should still record
+  their values under this canonical and document the pooling rule in `covariateData[[SLCO1B1_HAP15_HET]]$notes`.
+  Distribution in the Ide 2009 cohort of 57 healthy Japanese male volunteers (Table
+  I): 28 noncarriers, 23 heterozygotes, 6 homozygotes; in the Jeong 2022 cohort of
+  112 healthy Korean male volunteers (Table 1): 86 ET noncarriers (76.8%), 23 IT heterozygotes
+  (20.5%), 3 PT homozygotes (2.7%).'
+gloss: canonical for SLCO1B1*15 haplotype heterozygote indicator
+section: Pharmacogenomic SNPs

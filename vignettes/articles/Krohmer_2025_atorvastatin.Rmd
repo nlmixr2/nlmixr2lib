@@ -1,0 +1,532 @@
+---
+title: "Atorvastatin with ritonavir (Krohmer 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atorvastatin with ritonavir (Krohmer 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Krohmer_2025_atorvastatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Krohmer_2025_atorvastatin"))$description`
+* Article: [Cardiovasc Drugs Ther 39(2):325-335](https://doi.org/10.1007/s10557-023-07538-w)
+* Open-access full text: [PMC11954719](https://pmc.ncbi.nlm.nih.gov/articles/PMC11954719/)
+* Supplementary material: Electronic Supplementary Material (Online Resource Table 1, Online Resources 1-10) linked from the article DOI.
+
+# Population
+
+The atorvastatin population pharmacokinetic model was developed from the atorvastatin arm of a single-center, open-label, two-arm phase I drug-drug interaction trial conducted at Heidelberg University Hospital, Germany (EudraCT 2021-006634-39; DRKS00027838). Eight healthy White volunteers (7 females, 1 male; 87.5% female) with a median age of 25 years (range 20-58 years) and mean +/- SD body mass index of 24.3 +/- 2.46 kg/m^2 received a single 10 mg oral dose of atorvastatin at baseline and again on the fifth day of short-course low-dose ritonavir therapy (100 mg twice daily for 5 days), alongside a midazolam microdose (30 ug at baseline, 10 ug on ritonavir day 5) to index CYP3A4 activity (Results section Population). One participant took levothyroxine and two participants took oral contraceptives; all eight completed the trial. The parallel rosuvastatin arm (n = 8) was evaluated by noncompartmental analysis only and was not modeled.
+
+The same information is available programmatically via the model's `population` metadata (`readModelDb("Krohmer_2025_atorvastatin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Krohmer_2025_atorvastatin.R`. The table below collects every model parameter, event-table duration constant, and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`Vc/F`) | `log(2507)` L | Online Resource Table 1, row `Vc/F` = 2507 L |
+| `lcl` (`CL/F`) | `log(540)` L/h | Online Resource Table 1, row `CL/F` = 540 L/h |
+| `lvp` (`Vt/F`) | `log(4040)` L | Online Resource Table 1, row `Vt/F` = 4040 L |
+| `lq` (`CLd/F`) | `log(2387)` L/h | Online Resource Table 1, row `CLd/F` = 2387 L/h |
+| `lfdepot` (`F`) | `fixed(log(1))` | Online Resource Table 1, row `F` = 1 (footnote a); Online Resource 3 `tf <- fix(log(1))` |
+| `lkdeg` (`kdeg`) | `fixed(log(0.00866))` 1/h | Online Resource Table 1, row `kdeg` = 0.00866 1/h (footnote a, Yadav et al. 2018); Online Resource 3 |
+| `e_rtv_enzyme_liver` (`RTVeffect`) | `fixed(1.00)` | Online Resource Table 1, row `RTVeffect` = 1.00 (footnote b); Online Resource 3 `tRTVeffect <- fix(log(1))` |
+| `e_rtv_enzyme_gut` (`RTVeffect,gut`) | `0.57` | Online Resource Table 1, row `RTVeffect,gut` = 0.57; Online Resource 3 `tRTVeffectgut` |
+| `etalvc` (IIV on `Vc/F`) | `0.588356` (89.5% CV) | Online Resource Table 1, `Vc/F` IIV = 89.5% CV; `log(0.895^2 + 1) = 0.588356` |
+| `etalcl` (IIV on `CL/F`) | `0.488847` (79.4% CV) | Online Resource Table 1, `CL/F` IIV = 79.4% CV; `log(0.794^2 + 1) = 0.488847` |
+| `etalfdepot` (IIV on `F`) | `0.306603` (59.9% CV) | Online Resource Table 1, `F` IIV = 59.9% CV; `log(0.599^2 + 1) = 0.306603` |
+| `propSd` | `0.50` | Online Resource Table 1, row `Proportional error` = 0.50 |
+| `tabs` (event-table duration) | `1.20` h (fixed) | Online Resource Table 1, row `tabs` = 1.20 h (footnote b); Online Resource 3 caption |
+| `RTVeffect,tabs` (event-table factor) | `1.71` (fixed; `tabs` = 2.052 h with RTV) | Online Resource Table 1, row `RTVeffect,tabs` = 1.71 (footnote b); Results section; Online Resource 3 caption |
+| `d/dt(depot) <- 0` | Zero-order absorption rate state (`mg/h`) | Online Resource 3 `d/dt(AaAtor) = 0` |
+| `d/dt(central)` | `-kel * enzyme_liver * central + depot * fdepot / enzyme_gut - k12 * central + k21 * peripheral1` | Online Resource 3 `d/dt(Ac)` |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Online Resource 3 `d/dt(At)` |
+| `d/dt(enzyme_liver)` | `kdeg - kdeg * enzyme_liver - (enzyme_liver - enzyme_liver * e_rtv_enzyme_liver^CONMED_RTV)` | Online Resource 3 `d/dt(Acyp)` with `R0 = kdeg`, `Acyp(0) = 1` |
+| `d/dt(enzyme_gut)` | `kdeg - kdeg * enzyme_gut - (enzyme_gut - enzyme_gut * e_rtv_enzyme_gut^CONMED_RTV)` | Online Resource 3 `d/dt(Acypgut)` with `R0 = kdeg`, `Acypgut(0) = 1` |
+| `Cc <- (central / vc) * 1000` | `ng/mL` from `mg/L` | Online Resource 3 `Cc = Ac / Vc; ATV <- Cc * 1000` |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The model carries no demographic covariates; its sole time-varying covariate is `CONMED_RTV` (pulsed to `1` for 1 h at each 100 mg twice-daily ritonavir dose and `0` otherwise, solved with piecewise-constant `covsInterpolation = "locf"`). Following Online Resource 3, zero-order oral absorption into `central` is represented by pulsing `depot` to `+dose / tabs` at each atorvastatin dose time and `-dose / tabs` at `t_dose + tabs`, where `tabs = 1.20 h` without ritonavir and `1.20 * 1.71 = 2.052 h` during ritonavir treatment.
+
+```{r cohort}
+set.seed(20250401L)
+
+tabs_base <- 1.20
+tabs_rtv  <- 1.20 * 1.71
+
+# Build a single-subject LOCF event table for Krohmer_2025_atorvastatin.
+# Atorvastatin zero-order absorption pulses `depot` to +dose/tabs at t_dose
+# and returns it to 0 (-dose/tabs) at t_dose + tabs. Ritonavir 100 mg BID
+# dosing events pulse CONMED_RTV = 1 over [t_rtv, t_rtv + 1 h) and 0 otherwise.
+build_subject_events <- function(dose_times, dose_amts, tabs_vec, rtv_times,
+                                 obs_times, id = 1L) {
+  rates <- dose_amts / tabs_vec
+  d_on  <- tibble::tibble(
+    id   = id,
+    time = dose_times,
+    amt  = rates,
+    evid = 1L,
+    cmt  = "depot"
+  )
+  d_off <- tibble::tibble(
+    id   = id,
+    time = dose_times + tabs_vec,
+    amt  = -rates,
+    evid = 1L,
+    cmt  = "depot"
+  )
+  o_rows <- tibble::tibble(
+    id   = id,
+    time = obs_times,
+    amt  = 0,
+    evid = 0L,
+    cmt  = "central"
+  )
+  rtv_on  <- rtv_times
+  rtv_off <- rtv_times + 1
+  extra_t <- setdiff(sort(unique(c(rtv_on, rtv_off))), obs_times)
+  e_rows <- if (length(extra_t) > 0L) {
+    tibble::tibble(
+      id   = id,
+      time = extra_t,
+      amt  = 0,
+      evid = 2L,
+      cmt  = "central"
+    )
+  } else {
+    tibble::tibble(
+      id   = integer(),
+      time = numeric(),
+      amt  = numeric(),
+      evid = integer(),
+      cmt  = character()
+    )
+  }
+
+  ev <- dplyr::bind_rows(d_on, d_off, o_rows, e_rows) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+
+  if (length(rtv_on) == 0L) {
+    ev$CONMED_RTV <- 0
+  } else {
+    ev$CONMED_RTV <- vapply(ev$time, function(tt) {
+      as.numeric(any(tt >= rtv_on & tt < rtv_off))
+    }, numeric(1))
+  }
+  ev
+}
+
+make_cohort <- function(n, dose_times, dose_amts, tabs_vec, rtv_times,
+                        obs_times, treatment, id_offset = 0L) {
+  template <- build_subject_events(
+    dose_times = dose_times,
+    dose_amts  = dose_amts,
+    tabs_vec   = tabs_vec,
+    rtv_times  = rtv_times,
+    obs_times  = obs_times,
+    id         = 1L
+  )
+  dplyr::bind_rows(lapply(seq_len(n), function(i) {
+    template |>
+      dplyr::mutate(id = id_offset + i, treatment = treatment)
+  }))
+}
+
+# Clinical trial sampling schedule (Methods: 0, 0.25, 0.5, 0.75, 1, 1.5, 2,
+# 2.5, 3, 4, 5, 6, 8, 24, 25, 48, 49 h) augmented with exact tabs peaks
+# (1.20 h and 2.052 h) and intermediate terminal points for clean NCA.
+t_grid_sd <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.20, 1.5, 2, 2.052, 2.5, 3, 4, 5, 6, 8,
+  12, 16, 24, 25, 36, 48, 49
+)))
+
+n_per_arm <- 200L
+
+# Arm 1: Atorvastatin 10 mg single dose alone
+ev_alone <- make_cohort(
+  n          = n_per_arm,
+  dose_times = 0,
+  dose_amts  = 10,
+  tabs_vec   = tabs_base,
+  rtv_times  = numeric(0),
+  obs_times  = t_grid_sd,
+  treatment  = "Atorvastatin alone",
+  id_offset  = 0L
+)
+
+# Arm 2: Atorvastatin 10 mg single dose on day 5 (t = 96 h) of ritonavir
+# 100 mg twice daily for 5 days (10 doses at t = 0, 12, ..., 108 h)
+ev_rtv_d5 <- make_cohort(
+  n          = n_per_arm,
+  dose_times = 96,
+  dose_amts  = 10,
+  tabs_vec   = tabs_rtv,
+  rtv_times  = (0:9) * 12,
+  obs_times  = 96 + t_grid_sd,
+  treatment  = "Atorvastatin + ritonavir (day 5)",
+  id_offset  = n_per_arm
+)
+
+events_sd <- dplyr::bind_rows(ev_alone, ev_rtv_d5)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod     <- readModelDb("Krohmer_2025_atorvastatin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Single-dose clinical trial simulation (N = 200 per arm) with IIV.
+# Because CONMED_RTV is a 1-hour step pulse, covsInterpolation = "locf" is
+# passed explicitly so rxSolve holds each pulse flat across [t_rtv, t_rtv + 1 h).
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events            = events_sd,
+  keep              = c("treatment"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    rel_time = ifelse(treatment == "Atorvastatin alone", time, time - 96)
+  )
+
+# Typical-value (zeroRe) single-dose simulation for deterministic verification
+ev_sd_typ <- dplyr::bind_rows(
+  build_subject_events(0, 10, tabs_base, numeric(0), t_grid_sd, id = 1L) |>
+    dplyr::mutate(treatment = "Atorvastatin alone"),
+  build_subject_events(96, 10, tabs_rtv, (0:9) * 12, 96 + t_grid_sd, id = 2L) |>
+    dplyr::mutate(treatment = "Atorvastatin + ritonavir (day 5)")
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events            = ev_sd_typ,
+  keep              = c("treatment"),
+  covsInterpolation = "locf",
+  rtol              = 1e-10,
+  atol              = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    rel_time = ifelse(treatment == "Atorvastatin alone", time, time - 96)
+  )
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 1: Single-dose atorvastatin profiles alone and on day 5 of ritonavir
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Krohmer et al. (2025): plasma atorvastatin profiles
+# after a single 10 mg oral dose alone and on day 5 of ritonavir 100 mg BID.
+fig1_summ <- sim_sd |>
+  dplyr::filter(!is.na(Cc), rel_time >= 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, rel_time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig1_summ, aes(x = rel_time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = sim_sd_typ |> dplyr::filter(rel_time >= 0),
+    aes(x = rel_time, y = Cc, color = treatment),
+    linetype = "dashed",
+    linewidth = 0.7,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(breaks = seq(0, 48, by = 12), limits = c(0, 49)) +
+  labs(
+    x        = "Time after oral administration (h)",
+    y        = "Plasma atorvastatin (ng/mL)",
+    color    = NULL,
+    fill     = NULL,
+    title    = "Figure 1 -- Simulated atorvastatin PK alone vs. day 5 of ritonavir",
+    subtitle = "Solid line: median; shaded band: 5th-95th percentiles (N = 200/arm); dashed line: typical value",
+    caption  = "Replicates Figure 1 of Krohmer et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 5: Steady-state atorvastatin dose-adjustment regimens during ritonavir
+
+```{r figure-5, fig.width = 9, fig.height = 6}
+# Replicates Figure 5(a)-(f) of Krohmer et al. (2025): population-mean
+# steady-state atorvastatin (10 mg QD baseline) during and after 5 days of
+# ritonavir 100 mg BID (days 1-5; grey window from day 1 to day 6).
+days_sim  <- -5:17
+rtv_t_ss  <- (1 + 5) * 24 + (0:9) * 12   # 10 BID doses starting day 1 (t = 144 h)
+obs_t_ss  <- seq(0, 22 * 24, by = 1)     # 1-hour simulation grid (days -5 to 17)
+
+regimen_specs <- list(
+  "(a) No dose reduction" = function(d) rep(10, length(d)),
+  "(b) Dose interruption on d 1-6" = function(d) ifelse(d >= 1 & d <= 6, 0, 10),
+  "(c) Every second day during RTV" = function(d) ifelse(d %in% c(2, 4), 0, 10),
+  "(d) Half dose on d 1-10" = function(d) ifelse(d >= 1 & d <= 10, 5, 10),
+  "(e) Quarter dose on d 1-7" = function(d) ifelse(d >= 1 & d <= 7, 2.5, 10),
+  "(f) Mixed dosing schedule" = function(d) {
+    dplyr::case_when(
+      d == 2              ~ 5,
+      d >= 3 & d <= 6     ~ 2.5,
+      d >= 7 & d <= 9     ~ 5,
+      TRUE                ~ 10
+    )
+  }
+)
+
+fig5_list <- lapply(seq_along(regimen_specs), function(idx) {
+  nm   <- names(regimen_specs)[idx]
+  amts <- regimen_specs[[idx]](days_sim)
+  keep_d <- amts > 0
+  d_use  <- days_sim[keep_d]
+  ev_reg <- build_subject_events(
+    dose_times = (d_use + 5) * 24,
+    dose_amts  = amts[keep_d],
+    tabs_vec   = ifelse(d_use >= 1 & d_use <= 5, tabs_rtv, tabs_base),
+    rtv_times  = rtv_t_ss,
+    obs_times  = obs_t_ss,
+    id         = idx
+  )
+  out <- rxode2::rxSolve(
+    mod_typ,
+    events            = ev_reg,
+    covsInterpolation = "locf",
+    rtol              = 1e-10,
+    atol              = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      day     = time / 24 - 5,
+      regimen = nm
+    )
+  out
+})
+
+fig5_df <- dplyr::bind_rows(fig5_list) |>
+  dplyr::mutate(regimen = factor(regimen, levels = names(regimen_specs)))
+
+# Baseline steady-state peak (day 0) for the dashed reference line in Figure 5
+base_ss_cmax <- fig5_df |>
+  dplyr::filter(regimen == "(a) No dose reduction", day >= 0, day < 1) |>
+  dplyr::summarise(cmax = max(Cc)) |>
+  dplyr::pull(cmax)
+
+# Deterministic verification of key Figure 5 claims from Krohmer et al. (2025):
+# - Fig 5(b): Cmax on day 7 (2 days after ritonavir end) ~2.3-fold baseline
+# - Fig 5(c): Cmax on day 5 (every second day) ~4.8-fold baseline (model: 4.60x)
+d7_5b <- fig5_df |>
+  dplyr::filter(regimen == "(b) Dose interruption on d 1-6", day >= 7, day < 8) |>
+  dplyr::summarise(cmax = max(Cc)) |>
+  dplyr::pull(cmax)
+d5_5c <- fig5_df |>
+  dplyr::filter(regimen == "(c) Every second day during RTV", day >= 5, day < 6) |>
+  dplyr::summarise(cmax = max(Cc)) |>
+  dplyr::pull(cmax)
+
+stopifnot(abs(d7_5b / base_ss_cmax - 2.33) < 0.05)
+stopifnot(abs(d5_5c / base_ss_cmax - 4.60) < 0.05)
+
+ggplot(fig5_df |> dplyr::filter(day >= -2, day <= 18), aes(x = day, y = Cc)) +
+  annotate("rect", xmin = 1, xmax = 6, ymin = 0, ymax = 15, fill = "grey70", alpha = 0.45) +
+  geom_hline(yintercept = base_ss_cmax, linetype = "dashed", color = "grey35") +
+  geom_line(linewidth = 0.55) +
+  facet_wrap(~regimen, ncol = 3) +
+  scale_x_continuous(breaks = c(1, 3, 5, 7, 10, 13, 16)) +
+  coord_cartesian(ylim = c(0, 15)) +
+  labs(
+    x       = "Time (day)",
+    y       = "Concentration (ng/mL)",
+    title   = "Figure 5 -- Predicted steady-state atorvastatin concentrations across dosing regimens",
+    caption = "Replicates Figure 5 of Krohmer et al. (2025). Shaded bar: 5-day ritonavir intake (days 1-5)."
+  ) +
+  theme_bw()
+```
+
+## Online Resource 10: Stochastic VPC for practical regimen (e)
+
+```{r online-resource-10, fig.width = 7, fig.height = 4.2}
+# Replicates Online Resource 10 of Krohmer et al. (2025): median and 95%
+# prediction interval for regimen (e) (quarter dose on days 1-7) in N = 200
+# virtual patients.
+amts_e <- regimen_specs[["(e) Quarter dose on d 1-7"]](days_sim)
+ev_e_vpc <- make_cohort(
+  n          = n_per_arm,
+  dose_times = (days_sim + 5) * 24,
+  dose_amts  = amts_e,
+  tabs_vec   = ifelse(days_sim >= 1 & days_sim <= 5, tabs_rtv, tabs_base),
+  rtv_times  = rtv_t_ss,
+  obs_times  = obs_t_ss,
+  treatment  = "Regimen (e)",
+  id_offset  = 0L
+)
+
+sim_e_vpc <- rxode2::rxSolve(
+  mod,
+  events            = ev_e_vpc,
+  keep              = c("treatment"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24 - 5, Cc = pmax(Cc, 0))
+
+vpc_e_summ <- sim_e_vpc |>
+  dplyr::filter(day >= -2, day <= 18) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025, na.rm = TRUE),
+    Q50  = quantile(Cc, 0.50,  na.rm = TRUE),
+    Q975 = quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_e_summ, aes(x = day, y = Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = Q025), linetype = "dashed", color = "grey45", linewidth = 0.4) +
+  geom_line(aes(y = Q975), linetype = "dashed", color = "grey45", linewidth = 0.4) +
+  geom_line(linewidth = 0.7) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10, 13, 16)) +
+  coord_cartesian(ylim = c(0, 17)) +
+  labs(
+    x       = "Time (day)",
+    y       = "Concentration (ng/mL)",
+    title   = "Online Resource 10 -- Regimen (e) VPC with inter-individual variability",
+    caption = "Replicates Online Resource 10 of Krohmer et al. (2025) (median and 95% PI; N = 200)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental analysis is performed on the simulated single-dose 10 mg atorvastatin cohorts (`Atorvastatin alone` and `Atorvastatin + ritonavir (day 5)`), stratified by treatment arm.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc), rel_time >= 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(rel_time <= rel_time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time = rel_time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 10)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+# Deterministic (typical-value) PKNCA check against Dose / CL = 10 / 540 * 1000 = 18.52 ng*h/mL
+sim_typ_nca <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc), rel_time >= 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time = rel_time, Cc, treatment)
+dose_typ_df <- sim_typ_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 10)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ_df, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals
+))
+typ_res <- as.data.frame(nca_typ$result)
+auc_base_typ <- typ_res$PPORRES[
+  typ_res$treatment == "Atorvastatin alone" & typ_res$PPTESTCD == "aucinf.obs"
+]
+stopifnot(length(auc_base_typ) == 1L)
+stopifnot(abs(auc_base_typ / (10 / 540 * 1000) - 1) < 0.01)
+```
+
+## Comparison against published NCA
+
+Table 1 of Krohmer et al. (2025) reports geometric mean (95% CI) `AUC0-inf`, `Cmax`, and `t1/2` and median (range) `Tmax` for the eight healthy volunteers at baseline and on day 5 of ritonavir. The combined table below pairs those reference values with the PKNCA summaries of the virtual cohort (N = 200 per arm).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                         ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Atorvastatin alone",                2.27,  1.25,        17.8,       9.07,
+  "Atorvastatin + ritonavir (day 5)",  8.57,  2.00,        84.9,      10.20
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    tmax       = "h",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (N = 200/arm) vs. published Table 1 NCA of atorvastatin (10 mg single dose). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+At baseline (`Atorvastatin alone`), the model reproduces all four published NCA parameters closely: typical-value `AUC0-inf = 18.53 ng*h/mL` (vs. 17.8, +4.1%), `Cmax = 2.39 ng/mL` (vs. 2.27, +5.1%), `Tmax = 1.20 h` (vs. 1.25, -4.0%), and `t1/2 = 9.16 h` (vs. 9.07, +0.9%). On day 5 of ritonavir (`Atorvastatin + ritonavir (day 5)`), `Tmax` (2.05 h vs. 2.00 h) and `t1/2` (9.1-11 h vs. 10.2 h) agree closely, while simulated `AUC0-inf` (~101-115 ng*h/mL) and `Cmax` (~10.1-10.9 ng/mL) sit ~19-27% above the observed 8-subject geometric means (84.9 ng*h/mL [95% CI 57.2-126] and 8.57 ng/mL [95% CI 5.26-14.0]). This modest positive offset is a property of the published model itself rather than a transcription error: the authors' own diagnostic plots show population-predicted day-5 peaks up to ~10.9 ng/mL (Online Resource 4, Panel G) and slightly negative conditionally weighted residuals under ritonavir (Online Resource 4, Panel E), and the same model reproduces Figure 5(a)-(f) (including the 2.3-fold day-7 resumption ratio in Figure 5b and the ~4.6-4.8-fold every-second-day ratio in Figure 5c).
+
+# Assumptions and deviations
+
+- **Published code followed over conceptual schematic:** Online Resource 2 illustrates ritonavir dosing as an instantaneous multiplicative step (`Acypgut := Acypgut * RTVeffect,gut`), whereas the authors' actual `nlmixr2` code in Online Resource 3 implements a continuous ODE decay term `-(Acypgut - Acypgut * RTVeffectgut^RTV_adminis)` driven by a 1-hour step pulse `RTV_adminis` at each ritonavir dose. The packaged model follows the published code in Online Resource 3, which is what was fitted and reproduces Online Resource 4, Figure 5, and Online Resource 10.
+- **Canonical naming of `CONMED_RTV`, `depot`, `enzyme_liver`, and `enzyme_gut`:** In Online Resource 3, ritonavir administration pulses were coded as a zero-derivative state `d/dt(RTV_adminis) = 0`. Here that input is represented by the canonical time-varying binary covariate `CONMED_RTV` (pulsed to `1` over `[t_rtv, t_rtv + 1 h)` for each 100 mg BID ritonavir dose and `0` otherwise), solved with `covsInterpolation = "locf"`. The two representations are algebraically and numerically equivalent (maximum relative difference `< 1e-9` across a 22-day multi-dose profile). Setting `CONMED_RTV = 1` continuously over 5 days would apply the inhibition rate continuously rather than once per ritonavir dose and is not equivalent to the published model. All event tables in this vignette follow the `locf` rule, and `covsInterpolation = "locf"` is passed explicitly to every `rxSolve()` call because `CONMED_RTV` is a step pulse whose integral depends on the interpolation rule.
+- **Zero-order absorption duration (`tabs` and `RTVeffect,tabs`):** Following Online Resource 3, `depot` (`AaAtor` in the source code) has `d/dt(depot) <- 0` and holds the active zero-order absorption rate (`dose / tabs`, mg/h) so that the continuously evolving `1 / enzyme_gut(t)` multiplier scales absorption throughout the absorption window (including on day 1 when atorvastatin and ritonavir are co-administered). The fixed absorption durations (`tabs = 1.20 h` alone; `1.20 * 1.71 = 2.052 h` during ritonavir; Online Resource Table 1) are applied in the event table rather than inside `ini()`, matching Online Resource 3.
+- **IIV scale conversion:** Online Resource Table 1 reports inter-individual variability as CV% (`89.5%` on `Vc/F`, `79.4%` on `CL/F`, `59.9%` on `F`). These were converted to log-normal variances via `omega^2 = log(CV^2 + 1)` (`0.588356`, `0.488847`, `0.306603`), matching `nlmixr2`'s log-normal CV% convention and the initial estimates (`0.6`, `0.5`, `0.3`) printed in Online Resource 3.
+- **Errata check:** No correction notice or erratum was present in the PMC full-text deposit (`PMC11954719.1`) as of 2026-12-21.

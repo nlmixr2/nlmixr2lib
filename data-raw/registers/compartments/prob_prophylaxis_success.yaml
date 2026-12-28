@@ -1,0 +1,19 @@
+names:
+- prob_prophylaxis_success
+role: Probability (0..1) that a course of antimicrobial PROPHYLAXIS succeeds, i.e.
+  the patient completes it without a breakthrough infection of the kind the prophylaxis
+  targets, in a static landmark exposure-response logistic model whose driver is an
+  exposure metric.
+example_models: Jia_2020_posaconazole_prophylaxis_success.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_clinical_success`, which is the probability of CURING an established
+  infection: prophylaxis success is the absence of an event in patients who start
+  uninfected, so its event rate, its confounders (neutropenia duration, conditioning
+  regimen) and its exposure slope are not comparable with a treatment-success fit
+  from the same paper. Distinct from `prob_infection`, which is an adverse-event endpoint
+  (an infection reported as a treatment-emergent event in a population not receiving
+  the drug as prophylaxis). **Record per model which infections count as breakthrough**
+  (proven only, proven or probable, or including possible) and the minimum prophylaxis
+  duration that qualifies a patient for the analysis.'
+gloss: canonical successful-antimicrobial-prophylaxis probability output
+section: Paper-specific PD-endpoint output states

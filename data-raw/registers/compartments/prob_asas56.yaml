@@ -1,0 +1,16 @@
+names:
+- prob_asas56
+role: 'Probability (0..1) that a patient with axial spondyloarthritis achieves an
+  ASAS 5/6 response: at least 20% improvement in at least 5 of the 6 ASAS domains
+  (the four ASAS20 domains plus C-reactive protein and spinal mobility).'
+example_models:
+- Dumortier_2025_secukinumab_as_w16_asas56.R
+- Dumortier_2025_secukinumab_as_w52_asas56.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. Sibling of `prob_asas20` and `prob_asas40`;
+  the criteria are not interchangeable.
+gloss: canonical ASAS 5/6 response probability output
+section: Paper-specific PD-endpoint output states

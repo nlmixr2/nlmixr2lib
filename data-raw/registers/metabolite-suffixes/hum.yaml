@@ -1,0 +1,9 @@
+names:
+- hum
+role: Exogenous human insulin, the shared disposition system of regular human insulin
+  (any strength) and human insulin isophane suspension (NPH). Names the central state
+  and its parameters (`central_hum`, `lcl_hum`, `lvc_hum`, `Cc_hum`); the products'
+  own depots carry the formulation suffixes `regu100`, `regu500` and `nph`.
+example_models: Tham_2017_insulin.R
+gloss: canonical human-insulin disposition suffix
+section: Subcutaneous insulin product suffixes

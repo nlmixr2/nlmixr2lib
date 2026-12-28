@@ -1,0 +1,48 @@
+names:
+- AUCR
+type: continuous
+scope: general
+units: (ratio)
+description: 'Dimensionless fold change in the *modelled* (victim) drug''s own area
+  under the plasma concentration-time curve caused by a co-administered interacting
+  drug (perpetrator), relative to the same drug given alone: `AUCR = AUC(victim, with
+  precipitant) / AUC(victim, without precipitant)`. Carries the *magnitude* of a pharmacokinetic
+  drug-drug interaction as a continuous covariate rather than as a binary co-medication
+  flag, so a model can be simulated across a graded range of interaction strengths
+  (and can be inverted to answer "how strong an interaction is still acceptable at
+  this dose?"). Typically enters apparent clearance as a divisor when the dose is
+  fixed, since at constant dose and constant bioavailability `AUC` is inversely proportional
+  to `CL/F`: `cl = exp(lcl) * <other covariate terms> / AUCR`. Values are usually
+  taken from a drug-interaction compilation (e.g. the University of Washington Drug
+  Interaction Database) rather than measured in the modelling dataset.'
+source_aliases:
+- alias: AUCR
+  note: '`AUCR` -- printed name in Okada 2024 Table 1, Table 3 and Methods ("area
+    under the blood concentration-time curve increase ratio").'
+  from: bullet
+example_models: Okada_2024_triazolam.R
+notes: 'Reference: reference value is **1.0**, meaning no interacting drug is co-administered.
+  Values > 1 denote inhibition of the victim''s clearance; values < 1 would denote
+  induction. General scope: the quantity is defined relative to whichever drug the
+  model describes, so any popPK/PK-PD model that parameterises interaction magnitude
+  continuously can reuse the column without renaming it. Deliberately distinct from
+  three neighbouring families. (1) The `AUC_<DRUG>` family (`AUC_RTV`, `AUC_IBRU`,
+  `AUC_VERUB`, `AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`, `AUC_PAZO`,
+  `AUC_AMPH`, `AUC_ADU`/`_DON`/`_GAN`/`_LEC`, `AUC_BAST_FW`) carries an **absolute**
+  interval-integrated exposure of a **named** drug in concentration-time units; `AUCR`
+  is a dimensionless ratio of the victim''s exposure to itself. (2) The binary `CONMED_*`
+  DDI indicators (`CONMED_CYP3A4_INH`, `CONMED_CYP3A4_INH_STRONG`/`_MOD`/`_HI`/`_LO`,
+  `CONMED_CYP3A4_IND`, `CONMED_ITRACONAZOLE`, `CONMED_AZOLE`, `CONMED_RTV`, `CONMED_COBICISTAT`,...)
+  record only *whether* an interacting drug is present, not how strong the interaction
+  is; use `AUCR` when the model''s conclusions depend on the graded magnitude and
+  a `CONMED_*` flag when the paper fits a categorical shift. (3) The `CP_<drug>_<units>`
+  family (`CP_RIF_UM`, `CP_GDC_UM`, `CP_PRB_MGL`) carries an instantaneous **perpetrator
+  plasma concentration** feeding a mechanistic (time-varying) inhibition term; `AUCR`
+  is a static, already-integrated, victim-side summary of the whole interaction. Note
+  also that `AUCR` is unrelated to the similarly-spelled `UACR` (urine albumin-to-creatinine
+  ratio). A model that needs the interaction split by perpetrator identity should
+  carry `AUCR` alongside a `CONMED_<INN>` flag rather than encoding the perpetrator
+  into this column''s name. Name and general scope ratified by the maintainers (PMC11370030)
+  alongside the Okada 2024 triazolam extraction.'
+gloss: canonical for the drug-drug-interaction AUC ratio of the modelled drug
+section: Drug exposure metrics
