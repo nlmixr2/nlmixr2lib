@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miljkovic 2022 itraconazole ([doi:10.3389/fphar.2022.796336](https://doi.org/10.3389/fphar.2022.796336)) -- healthy adult male and female volunteers.
+- Add Lessard 2022 KG207-H ([doi:10.1007/s11095-022-03285-z](https://doi.org/10.1007/s11095-022-03285-z)) -- preclinical serum PK in wild-type rats and aged beagle dogs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
