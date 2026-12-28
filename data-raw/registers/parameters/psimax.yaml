@@ -1,20 +1,21 @@
-names:
-- psimax
+names: psimax
 type: paper-named-param
-role: The drug-free maximal net bacterial growth rate `psimax = psi(0)` of the Regoes
-  (2004) net-growth Hill pharmacodynamic function -- the net growth rate as the AMP(s)
-  concentration tends to zero (log10 CFU/mL per unit time). Positive. Estimated on
-  the natural scale; kept bare (not log-transformed). Enters the net-growth equation
-  `psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax)`
-  (Yu 2016 equation 4).
+role: 'The drug-free maximal net bacterial growth rate `psimax = psi(0)` of the Regoes
+  (2004) net-growth Hill pharmacodynamic function -- the net growth rate as the antimicrobial
+  concentration tends to zero. Positive. Estimated on the natural scale; kept bare
+  (not log-transformed). Enters the net-growth equation `psi(a) = psimax - (psimax
+  - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax)`. Its units are those
+  of the paper''s growth-rate convention: a natural-log rate (`1/time`, Foerster 2016,
+  where `N(t) = N0 * exp(psi*t)`) or a log10 rate (`log10 CFU/mL per time`, Yu 2016);
+  state which in the `label()`.'
 source_aliases:
 - alias: psi_max
   note: '`psi_max`, `Psimax`, the Greek `psi_max` -- Regoes 2004 and Yu 2016 notation.'
   from: bullet
-example_models:
-- Lee_2023_amikacin.R
-- Yu_2016_apidaecin_melittin.R
-- Yu_2016_cecropinA_pexiganan_apidaecin.R
+- alias: psi_max
+  note: '`psi_max`, `Psimax`, the Greek `psi_max` -- Regoes 2004, Yu 2016 and Foerster
+    2016 notation.'
+  from: bullet
 notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Distinct
   from `e0` (a generic PD baseline *level*, not a rate) and from `kgrow` (a life-cycle-anchored,
   usually fixed, first-order multiplication-rate constant): `psimax` is an estimated
@@ -23,3 +24,4 @@ notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Dist
   (Yu 2016 equation 3), so `psimax` is NOT the increment `emax`.'
 gloss: canonical drug-free net bacterial growth rate of the Regoes Hill function
 section: Paper-named mechanistic parameters
+example_models: Foerster_2016_ciprofloxacin.R

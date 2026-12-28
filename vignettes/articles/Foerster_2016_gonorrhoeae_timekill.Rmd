@@ -1,0 +1,374 @@
+---
+title: "In vitro time-kill pharmacodynamics of antimicrobials against Neisseria gonorrhoeae (Foerster 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{In vitro time-kill pharmacodynamics of antimicrobials against Neisseria gonorrhoeae (Foerster 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Foerster 2016 developed a standardised in-vitro time-kill assay for *Neisseria
+gonorrhoeae* and quantified the resulting kill curves with the pharmacodynamic
+net-growth Hill model of Regoes et al. (2004). Bacteria were exposed at time
+zero to a static antimicrobial concentration `a`; the net bacterial growth rate
+over the first 6 h was estimated by linear regression of the logarithm of the
+viable counts, and the four-parameter Regoes function was then fitted to those
+growth rates as a function of concentration with the R package `drc`.
+
+The study produced **14 independent fits**, each packaged here as its own model
+file sharing one structural form:
+
+* **Nine antimicrobials** in the antimicrobial-susceptible clinical strain
+  **DG666** (Table 1, arithmetic means of two experiments):
+  ciprofloxacin, gentamicin, spectinomycin, azithromycin, benzylpenicillin,
+  ceftriaxone, cefixime, chloramphenicol, tetracycline.
+* **Ciprofloxacin** in the **five WHO reference strains** WHO G, K, L, M, N
+  (supplement Table S2), which carry ciprofloxacin resistance determinants in
+  *gyrA*, *parC* and *parE*.
+
+* Citation: `r rxode2::rxode(readModelDb("Foerster_2016_ciprofloxacin"))$reference`
+* Example model description: `r rxode2::rxode(readModelDb("Foerster_2016_ciprofloxacin"))$description`
+* Article: <https://doi.org/10.1186/s12866-016-0838-9>
+* Supplement (Tables S1-S2): same DOI (file
+  `12866_2016_838_MOESM1_ESM.pdf`).
+
+The structural pharmacodynamic function (Foerster 2016 Pharmacodynamic model
+section) is
+
+$$\psi(a) = \psi_{max} - \frac{(\psi_{max} - \psi_{min})\,(a/zMIC)^\kappa}{(a/zMIC)^\kappa - \psi_{min}/\psi_{max}},$$
+
+where `a` is the antimicrobial concentration (ug/mL), `zMIC` is the
+pharmacodynamic MIC at which net growth is zero, `kappa` (`hill`) is the Hill
+steepness, `psimax` is the drug-free net growth rate and `psimin` is the
+saturating net kill rate (negative for a bactericidal drug). The growth rate
+drives the bacterial count as
+
+$$\frac{dN}{dt} = \psi(a)\, N \quad\Longleftrightarrow\quad N(t) = N_0 \, e^{\psi t},$$
+
+so here `psi` is a **natural-log** net growth rate (1/h), matching the paper's
+explicit `N(t) = N0 * exp(psi*t)`. (This is the one difference from the
+log10-rate convention of the sibling Yu 2016 antimicrobial-peptide models.) The
+bacterial doubling time in the absence of drug is `T_1/2 = ln(2) / psimax`. A
+static `central` compartment (`d/dt(central) = 0`) holds the antimicrobial
+concentration in ug/mL.
+
+There is no pharmacokinetics in an in-vitro time-kill assay, so this is not a
+PKNCA model; the validation below is the mechanistic set appropriate to a
+net-growth kill-curve model (asymptote identities, ODE-vs-closed-form slope,
+reproduction of the published curves, and the drug-free doubling time).
+
+# Population
+
+*N. gonorrhoeae* was grown in GW medium at 35 C in a humid 5% CO2 atmosphere.
+DG666 is a wild-type clinical isolate from 1964 susceptible to all nine
+antimicrobials tested; the five WHO strains are international reference strains
+with defined ciprofloxacin-resistance genotypes. Viable CFU/mL were measured by
+a modified Miles and Misra method with a limit of detection of 100 CFU/mL.
+
+```{r population}
+str(readModelDb("Foerster_2016_ciprofloxacin")()$population)
+```
+
+# Source trace
+
+Every model's four estimated parameters are read from Foerster 2016: the nine
+DG666 antimicrobials from Table 1 (arithmetic means of two experiments) and
+ciprofloxacin in the five WHO strains from supplement Table S2 (single
+experiment each). Each file also fixes `log10_cfu0 = 5.4` (the ~2.7e5 CFU/mL
+starting inoculum derived from the Methods and confirmed against the Fig 2/3
+t = 0 density; a vertical anchor only) and `addSd = 0` (no within-experiment
+residual-error magnitude is reported). The model equation is the Regoes
+net-growth Hill function of the Pharmacodynamic model section.
+
+```{r source-trace}
+pd_tab <- tibble::tribble(
+  ~model, ~strain, ~source, ~hill, ~psimax, ~psimin, ~zmic,
+  "Foerster_2016_ciprofloxacin", "DG666", "Table 1", 1.1, 0.7, -8.9, 0.002,
+  "Foerster_2016_gentamicin", "DG666", "Table 1", 1.0, 0.9, -106.9, 0.2,
+  "Foerster_2016_spectinomycin", "DG666", "Table 1", 2.0, 0.7, -9.6, 5,
+  "Foerster_2016_azithromycin", "DG666", "Table 1", 2.5, 0.6, -2.2, 0.03,
+  "Foerster_2016_benzylpenicillin", "DG666", "Table 1", 1.1, 0.9, -1.6, 0.004,
+  "Foerster_2016_ceftriaxone", "DG666", "Table 1", 1.6, 0.8, -0.6, 0.0003,
+  "Foerster_2016_cefixime", "DG666", "Table 1", 1.7, 0.8, -0.8, 0.0002,
+  "Foerster_2016_chloramphenicol", "DG666", "Table 1", 1.8, 0.7, -0.1, 0.5,
+  "Foerster_2016_tetracycline", "DG666", "Table 1", 1.0, 0.8, -0.2, 0.5,
+  "Foerster_2016_ciprofloxacin_WHOG", "WHO G", "Table S2", 0.69, 0.86, -2.22, 0.0327,
+  "Foerster_2016_ciprofloxacin_WHOK", "WHO K", "Table S2", 1.47, 0.75, -0.74, 18.3111,
+  "Foerster_2016_ciprofloxacin_WHOL", "WHO L", "Table S2", 1.56, 0.89, -1.02, 6.3510,
+  "Foerster_2016_ciprofloxacin_WHOM", "WHO M", "Table S2", 3.49, 0.62, -1.18, 0.2122,
+  "Foerster_2016_ciprofloxacin_WHON", "WHO N", "Table S2", 1.58, 0.81, -0.60, 1.7405,
+)
+
+pd_tab |>
+  dplyr::rename(
+    "Model" = model, "Strain" = strain, "Source" = source,
+    "kappa" = hill, "psimax (1/h)" = psimax, "psimin (1/h)" = psimin,
+    "zMIC (ug/mL)" = zmic
+  ) |>
+  knitr::kable(caption = "Foerster 2016 Table 1 (nine DG666 antimicrobials) and Table S2 (ciprofloxacin, five WHO strains), with the packaged model each row maps to.")
+```
+
+The packaged registry must contain exactly these 14 models with exactly these
+values.
+
+```{r registry-fidelity}
+stopifnot(all(pd_tab$model %in% nlmixr2lib::modeldb$name))
+
+read_par <- function(nm) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  c(
+    zmic = th[["zmic"]], hill = th[["hill"]],
+    psimax = th[["psimax"]], psimin = th[["psimin"]],
+    log10_cfu0 = th[["log10_cfu0"]]
+  )
+}
+pars <- t(vapply(pd_tab$model, read_par, numeric(5)))
+stopifnot(
+  all(abs(pars[, "zmic"] - pd_tab$zmic) < 1e-9),
+  all(abs(pars[, "hill"] - pd_tab$hill) < 1e-9),
+  all(abs(pars[, "psimax"] - pd_tab$psimax) < 1e-9),
+  all(abs(pars[, "psimin"] - pd_tab$psimin) < 1e-9),
+  all(abs(pars[, "log10_cfu0"] - 5.4) < 1e-9)
+)
+cat("All 14 packaged models carry their Foerster 2016 parameters exactly.\n")
+```
+
+# Validation: the net-growth curve has the right shape for all 14 fits
+
+The Regoes function has three defining properties: as the concentration tends to
+zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (the
+definition of `zMIC`); and at saturating concentration it tends to `psimin`.
+
+```{r asymptotes-closedform}
+psi_fun <- function(a, zmic, hill, psimax, psimin) {
+  ratio <- (a / zmic)^hill
+  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+}
+shape <- pd_tab |>
+  dplyr::mutate(
+    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
+    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
+    # Approach to psimin is O((zmic/a)^kappa); use a far-saturating multiple so
+    # even the shallowest Hill (WHO G, kappa = 0.69) is within tolerance.
+    psi_at_inf = psi_fun(1e15 * zmic, zmic, hill, psimax, psimin)
+  )
+stopifnot(
+  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
+  all(abs(shape$psi_at_zmic) < 1e-9), # psi(zMIC) = 0 (defines zMIC)
+  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6) # psi(Inf) = psimin
+)
+cat("All 14 fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n")
+```
+
+The packaged ODE (not just the closed form) must reproduce `psi(a)` as the
+natural-log slope of the bacterial count. Because the concentration is static,
+`d(ln N)/dt` equals `psi(a)` exactly; the observed `log_cfu` is `log10(N)`, so
+its slope is `psi(a) / ln(10)`. The chunk below checks four fits spanning the
+parameter range.
+
+```{r asymptotes-ode}
+psi_slope <- function(nm, a, dt = 0.05) {
+  mod <- rxode2::rxode(readModelDb(nm))
+  ev <- data.frame(
+    id = 1L, time = c(0, 0, dt),
+    amt = c(a, 0, 0), evid = c(1, 0, 0),
+    cmt = c("central", "central", "central")
+  )
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  # slope of ln(N) = log(10) * slope of log10(N)
+  log(10) * (s$log_cfu[s$time == dt] - s$log_cfu[s$time == 0]) / dt
+}
+check <- tibble::tribble(
+  ~model, ~a,
+  "Foerster_2016_ciprofloxacin", 0, # drug-free: slope -> psimax
+  "Foerster_2016_ciprofloxacin", 100 * 0.002, # saturating: slope -> psimin
+  "Foerster_2016_ciprofloxacin_WHOM", 0.2122, # a = zMIC: slope -> 0
+  "Foerster_2016_chloramphenicol", 100 * 0.5 # bacteriostatic plateau
+)
+check$ode_slope <- mapply(psi_slope, check$model, check$a)
+check$closed_form <- mapply(function(nm, a) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  psi_fun(a, th[["zmic"]], th[["hill"]], th[["psimax"]], th[["psimin"]])
+}, check$model, check$a)
+stopifnot(all(abs(check$ode_slope - check$closed_form) < 1e-2))
+check |>
+  dplyr::rename("Model" = model, "a (ug/mL)" = a,
+    "ODE d(lnN)/dt" = ode_slope, "psi(a) closed form" = closed_form) |>
+  knitr::kable(digits = 3, caption = "Packaged ODE reproduces the Regoes net-growth rate.")
+```
+
+# Replicate Figure 4d: net-growth curves for nine antimicrobials in DG666
+
+The pharmacodynamic functions `psi(a)` for the nine antimicrobials in DG666,
+evaluated from the packaged parameters over a wide concentration range
+(Foerster 2016 Fig 4d).
+
+```{r fig4d, fig.height = 5}
+conc_grid <- 10^seq(-5, 3, length.out = 200)
+dg <- pd_tab |> dplyr::filter(strain == "DG666")
+curves4d <- dg |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    drug = sub("Foerster_2016_", "", model),
+    a = conc_grid,
+    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+  )
+ggplot(curves4d, aes(a, psi, colour = drug)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
+  scale_x_log10() +
+  labs(
+    x = "Antimicrobial concentration a (ug/mL)",
+    y = expression(psi(a) ~ "(1/h)"),
+    colour = "Antimicrobial",
+    title = "Net-growth pharmacodynamic functions in DG666 (replicates Fig 4d)"
+  )
+```
+
+# Replicate Figure 4c: ciprofloxacin in six N. gonorrhoeae strains
+
+Ciprofloxacin net-growth functions across the susceptible DG666 strain and the
+five resistant WHO reference strains, showing the rightward shift of `zMIC` and
+the attenuated `psimin` with resistance (Foerster 2016 Fig 4c).
+
+```{r fig4c, fig.height = 5}
+cipro <- pd_tab |>
+  dplyr::filter(grepl("ciprofloxacin", model)) |>
+  dplyr::mutate(
+    label = dplyr::case_when(
+      strain == "DG666" ~ "DG666 (S)",
+      strain == "WHO G" ~ "WHO G (LLR)",
+      strain %in% c("WHO K", "WHO L") ~ paste0(strain, " (HLR)"),
+      TRUE ~ paste0(strain, " (R)")
+    )
+  )
+curves4c <- cipro |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    strain = label,
+    a = conc_grid,
+    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+  )
+ggplot(curves4c, aes(a, psi, colour = strain)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
+  scale_x_log10() +
+  labs(
+    x = "Ciprofloxacin concentration a (ug/mL)",
+    y = expression(psi(a) ~ "(1/h)"),
+    colour = "Strain",
+    title = "Ciprofloxacin net-growth functions by strain (replicates Fig 4c)"
+  )
+```
+
+# Replicate Figure 2f: ciprofloxacin time-kill curves in DG666
+
+Solving the packaged ODE for a range of static ciprofloxacin concentrations
+reproduces the concentration-dependent kill curves of DG666 (Foerster 2016
+Fig 2f): the untreated control grows, and concentrations above `zMIC` drop the
+viable count toward the 100 CFU/mL limit of detection within the 6 h assay.
+
+```{r fig2f, fig.height = 5}
+mod_cipro <- rxode2::rxode(readModelDb("Foerster_2016_ciprofloxacin"))
+concs <- c(0, 0.00031, 0.0012, 0.0049, 0.02, 0.078, 0.16) # Fig 2f dilutions (ug/mL)
+obs_t <- seq(0, 6, by = 0.25)
+tk <- lapply(concs, function(a) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, obs_t),
+    amt = c(a, rep(0, length(obs_t))),
+    evid = c(1, rep(0, length(obs_t))),
+    cmt = "central"
+  )
+  # rxSolve output carries no evid column, so dedupe the time-zero dose/obs pair
+  # by time rather than filtering on evid.
+  s <- rxode2::rxSolve(mod_cipro, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  s <- s[!duplicated(s$time), ]
+  s$conc <- a
+  s
+})
+tk <- do.call(rbind, tk)
+tk$cfu <- pmax(10^tk$log_cfu, 100) # censor at the 100 CFU/mL limit of detection
+
+ggplot(tk, aes(time, cfu, colour = factor(signif(conc, 2)), group = conc)) +
+  geom_line() +
+  geom_hline(yintercept = 100, linetype = 2, colour = "grey50") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Bacteria (CFU/mL)",
+    colour = "Ciprofloxacin\n(ug/mL)",
+    title = "Ciprofloxacin time-kill curves in DG666 (replicates Fig 2f)"
+  )
+```
+
+# Drug-free doubling time
+
+Foerster 2016 reports an average drug-free growth rate of `psimax = 0.77 /h`
+across all experiments, a bacterial doubling time of `T_1/2 = 54 min`. The nine
+DG666 fits all carry a `psimax` close to this, so their drug-free doubling
+times cluster around the reported value.
+
+```{r doubling-time}
+dt_tab <- dg |>
+  dplyr::transmute(
+    drug = sub("Foerster_2016_", "", model),
+    psimax = psimax,
+    doubling_min = log(2) / psimax * 60
+  )
+# Mean psimax over the nine DG666 fits is close to the paper's 0.77 /h,
+# and the corresponding doubling time is close to the reported 54 min.
+stopifnot(
+  abs(mean(dg$psimax) - 0.77) < 0.1,
+  abs(log(2) / mean(dg$psimax) * 60 - 54) < 8
+)
+dt_tab |>
+  dplyr::rename("Antimicrobial fit" = drug, "psimax (1/h)" = psimax,
+    "Doubling time (min)" = doubling_min) |>
+  knitr::kable(digits = c(0, 2, 1),
+    caption = "Drug-free doubling time per DG666 fit (paper average 54 min).")
+```
+
+# Assumptions and deviations
+
+* **Starting inoculum (`log10_cfu0 = 5.4`).** Foerster 2016 does not tabulate the
+  exact starting density. It is derived from the Methods (a 0.5 McFarland
+  inoculum, ~1.5e8 CFU/mL, diluted 30 uL into 15 mL and then 90:100 on adding the
+  drug, giving ~2.7e5 CFU/mL) and confirmed against the t = 0 density in
+  Fig 2/3 (~1e5 CFU/mL). It is a purely vertical anchor: it shifts the time-kill
+  curves up or down but does not affect any of the four estimated
+  pharmacodynamic parameters.
+* **No variability or residual error.** The paper reports only standard
+  deviations across two experiments (DG666, Table 1) or single-fit model-based
+  standard errors (WHO strains, Table S2), with no within-experiment residual
+  error. The models therefore carry no `eta` terms, and `addSd` is fixed at 0 for
+  typical-value simulation.
+* **DG666 means vs single experiments.** The nine DG666 files use the Table 1
+  arithmetic means of the two independent experiments (the headline estimates,
+  on which Fig 4d is based). The two single-experiment fits per drug are in
+  supplement Table S1 and are not packaged separately.
+* **Gentamicin `psimin` below the limit of detection.** The DG666 gentamicin
+  `psimin` (-106.9 /h, SD 140) is flagged by the authors as below the limit of
+  detection (Table 1 footnote c): killing is so rapid that counts fall below the
+  LOD at the first time point, so the saturating kill rate is only loosely
+  identified. The value is packaged as reported.
+* **High-concentration exclusions for the beta-lactams and chloramphenicol.**
+  For benzylpenicillin, ceftriaxone, cefixime and (in one experiment)
+  chloramphenicol the net growth rate dropped again at very high concentrations
+  and did not follow the sigmoidal model; the authors removed those points before
+  fitting. The packaged parameters are therefore valid only within the studied
+  concentration range.
+* **Units.** `psi` is a natural-log growth rate (1/h), matching the paper's
+  `N(t) = N0 * exp(psi*t)`; `zMIC` and the concentration axis are in ug/mL
+  (equivalently mg/L). The measured Etest MICs (Table 1 column b) are recorded in
+  each model's `population` metadata but are not model parameters.

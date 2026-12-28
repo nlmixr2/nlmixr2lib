@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Navid 2013 acetaminophen whole-body PBPK with NAPQI/glutathione hepatotoxicity ([doi:10.1186/2193-9616-1-14](https://doi.org/10.1186/2193-9616-1-14)) -- deterministic reference-adult human model with chronic-use, alcohol, and fasting scenarios.
+- Add Foerster 2016 in vitro time-kill pharmacodynamics of nine antimicrobials against *Neisseria gonorrhoeae* ([doi:10.1186/s12866-016-0838-9](https://doi.org/10.1186/s12866-016-0838-9)) -- 14 Regoes net-growth Hill fits: nine antimicrobials in the susceptible DG666 strain and ciprofloxacin in five resistant WHO reference strains.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
