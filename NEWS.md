@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lingas 2021 favipiravir and ribavirin Lassa viral dynamics ([doi:10.1371/journal.pcbi.1008535](https://doi.org/10.1371/journal.pcbi.1008535)) -- cynomolgus macaques infected with Lassa virus (within-host QSP model; registers the antiviral-driver covariates `CP_FPV_UGML` and `CP_RBV_UGML`).
+- Add Svoronos 2021 pHLIP tumor-targeting QSP model ([doi:10.1073/pnas.2016605118](https://doi.org/10.1073/pnas.2016605118)) -- tumor-bearing mouse.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

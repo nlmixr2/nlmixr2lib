@@ -11396,6 +11396,8 @@ navbar:
         href: articles/Tolksdorf_2026_PGT121LS.html
       - text: "PGT121LS monkey (Tolksdorf 2026)"
         href: articles/Tolksdorf_2026_PGT121LS.html
+      - text: "PHLIP qsp (Svoronos 2021)"
+        href: articles/Svoronos_2021_pHLIP_qsp.html
       - text: "PR104 cellular (Foehrenbacher 2013)"
         href: articles/Foehrenbacher_2013_PR104.html
       - text: "PRO95780 (Cao 2013)"
@@ -21531,6 +21533,7 @@ articles:
   - articles/Svensson_2018_bedaquiline
   - articles/Svensson_2018_rifampicin
   - articles/Svensson_2020_rifampicin
+  - articles/Svoronos_2021_pHLIP_qsp
   - articles/Swart_2004_lorazepam_midazolam
   - articles/Swartling_2022_cefotaxime
   - articles/Swierczek_2017_pde_inhibitors_camp
