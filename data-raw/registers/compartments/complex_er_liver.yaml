@@ -1,0 +1,9 @@
+names:
+- complex_er_liver
+role: Ligand bound to the estrogen receptor in hepatocytes (nM); binding partner of
+  `target_er_liver`.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical ligand-estrogen receptor complex in liver cells
+section: Plasma-protein and receptor binding states in whole-body PBPK

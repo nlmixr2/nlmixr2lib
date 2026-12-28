@@ -1,0 +1,24 @@
+names:
+- DIS_CMV_RES_BL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's cytomegalovirus carried a genotypic mutation conferring
+  resistance to one or more prior anti-CMV agents (ganciclovir / valganciclovir, foscarnet
+  or cidofovir) at baseline, before the study treatment started; 0 = no baseline resistance-associated
+  mutation detected. Time-fixed per subject. A pre-treatment characteristic of the
+  infecting virus, as opposed to the treatment-emergent indicators `TE_RESIST_MBV`
+  / `TE_RESIST_MBV_ONTX`.
+reference_category: 0 (not CMV resistant at baseline).
+example_models: Song_2024_maribavir_te_resistance.R
+notes: 'In the SOLSTICE refractory cohort 100 of 231 patients were resistant at baseline,
+  126 were not and 5 were not reported (Table S1.2); the paper does not state how
+  the 5 unreported patients were coded, so a downstream user should code an unknown
+  status as 0 (the reference) only with that caveat. The resistance in question is
+  to the prior anti-CMV drugs, not to maribavir, so a column for baseline maribavir
+  resistance would be a separate canonical. Within a CMV-infected cohort, so orthogonal
+  to `DIS_CMV` (CMV-infected versus non-CMV subject). Sun 2025 (AURORA, first episode)
+  recorded no baseline-resistant patient, so the column is constant there. Scope:
+  specific.'
+gloss: canonical for CMV genotypically resistant to anti-CMV therapy at baseline
+section: Disease state (cross-population indicators)

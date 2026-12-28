@@ -1,0 +1,28 @@
+names:
+- SCORE_EDSS
+type: continuous
+scope: general
+units: (score)
+description: 'Kurtzke Expanded Disability Status Scale (EDSS) score, the standard
+  rating of neurological disability in multiple sclerosis. It runs from 0 (normal
+  neurological examination) to 10 (death due to MS) in steps of 0.5, combining eight
+  functional-system scores with ambulation. Higher is worse. Units: EDSS points, 0-10.'
+source_aliases:
+- alias: EDSSB
+  note: '`EDSSB` -- baseline EDSS, the NONMEM `$INPUT` name in the Valenzuela 2022
+    exposure-ARR control stream.'
+  from: bullet
+- alias: EDSS
+  note: '`EDSS` -- the current-visit score.'
+  from: bullet
+example_models: Valenzuela_2022_ponesimod_arr.R
+notes: 'Reference: continuous; the centring value is read from the model equations.
+  Baseline-versus-time-varying status is recorded per model in `covariateData[[SCORE_EDSS]]$notes`,
+  following the `SCORE_NIHSS` convention of not carrying a `_BL` suffix. Member of
+  the `SCORE_<INSTRUMENT>` family. The scale is ordinal with unequal clinical steps
+  (scores below 4.5 are driven by the functional systems, scores of 4.5 and above
+  by walking ability), but exposure-response models enter it as a continuous covariate.
+  Spelled with the instrument''s universal abbreviation, as `SCORE_NIHSS` and `SCORE_MMSE`
+  are.'
+gloss: canonical for Expanded Disability Status Scale score
+section: Disease severity scores

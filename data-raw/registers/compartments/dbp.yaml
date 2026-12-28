@@ -1,0 +1,13 @@
+names:
+- dbp
+role: Diastolic blood pressure (mmHg) indirect-response turnover state and PD output.
+  In Hansson 2013 sunitinib, `dbp` turns over via a stimulated zero-order production
+  `kin` and first-order loss `kout`, with sunitinib AUC linearly stimulating `kin`;
+  the state both carries the ODE and is the single observation variable.
+example_models:
+- Hansson_2013_sunitinib_dbp.R
+- Jia_2026_aprocitentan_pd.R
+notes: Holds a blood-pressure value (mmHg), not a drug concentration; the related
+  drug-induced *relative* change covariate used downstream is `DBP_REL` in `covariate-columns.md`.
+gloss: canonical diastolic blood pressure PD state
+section: Paper-specific PD-endpoint output states

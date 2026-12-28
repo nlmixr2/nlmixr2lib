@@ -1,0 +1,19 @@
+names:
+- DOSE_DEPEMOKIMAB_MG
+type: continuous
+scope: specific
+units: mg
+description: Subcutaneous depemokimab (ultra-long-acting anti-IL-5 monoclonal antibody)
+  dose of the subject's arm, in mg; 0 = placebo.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` / `LNDOSE = log(DOSE)` -- used in `Zecchin_2026_depemokimab_dose_time.R`
+    (Zecchin 2026 Table 1).'
+  from: bullet
+example_models: Zecchin_2026_depemokimab_dose_time.R
+notes: 'Reference: 0 selects the placebo equation in the founding model. Follows the
+  `DOSE_<DRUG>_<UNITS>` auto-approve family. The founding model is a single-dose model:
+  the column is the one dose given at time 0, not a per-administration amount of a
+  repeated regimen.'
+gloss: canonical for the administered single subcutaneous depemokimab dose in mg
+section: Drug exposure metrics

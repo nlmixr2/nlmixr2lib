@@ -1,0 +1,28 @@
+names:
+- DOSE_ISLATRAVIR_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Nominal islatravir amount of the subject''s regimen, in mg: the oral
+  dose per administration for a tablet regimen, or the drug load of the subcutaneous
+  implant for an implant regimen. Constant within a subject; carried on every record
+  because it selects dose-specific model parameters rather than scaling one. Units:
+  per administration, or per implant.'
+source_aliases:
+- alias: ld
+  note: '`ld` -- Kim 2024 Methods "Initial conditions" and Supplementary Table S2,
+    the implant loading dose (ld in {48, 52, 54, 56, 62} mg).'
+  from: bullet
+example_models: Kim_2024_islatravir.R
+notes: 'Reference: not centred. It enters as an exact-match lookup into the dose-specific
+  parameter tables of the founding model, not as a power or linear effect. Member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dedicated column rather than
+  `podo()` because an implant regimen doses the same load to two compartments at insertion
+  (`implant` and `sc`, split by `f()`), and a removal event (`evid = 5`, `amt = 0`)
+  would otherwise make the last-dose amount zero. Spelled with the full INN, following
+  `DOSE_TAF_MG` and `DOSE_LINVENCORVIR_MG`, and covers both routes: the route is carried
+  by `ROUTE_ORAL` and the dose record''s `cmt`, not by the column name. rxode2 can
+  drop a dose-named covariate that precedes `amt` in the event data, so place this
+  column after the event columns.'
+gloss: canonical for the nominal islatravir oral dose or implant loading dose in milligrams
+section: Drug exposure metrics

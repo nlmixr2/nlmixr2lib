@@ -1,0 +1,22 @@
+names:
+- TRT_PONESIMOD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the patient was randomized to ponesimod; 0 = randomized to the comparator
+  arm of the trial.
+reference_category: 0 (comparator arm; teriflunomide 14 mg once daily in OPTIMUM).
+source_aliases:
+- alias: TRTN
+  note: '`TRTN` / `FL1` -- Valenzuela 2022 control streams (`FL1 = 1` when `TRTN =
+    1`, ponesimod).'
+  from: bullet
+example_models:
+- Valenzuela_2022_ponesimod_arr.R
+- Valenzuela_2022_ponesimod_cual.R
+notes: Member of the `TRT_<DRUG>` randomized-arm family (`TRT_CANAGLIFLOZIN`, `TRT_SORAFENIB`).
+  In OPTIMUM both arms are active drugs, so the arm-specific parameters name the drug
+  (`lrbase_ponesimod` / `lrbase_teriflunomide`) rather than the `drug` / `placebo`
+  stratum levels.
+gloss: canonical for ponesimod randomized-arm indicator
+section: Formulation / assay / study

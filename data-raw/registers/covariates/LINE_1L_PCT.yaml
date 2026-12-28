@@ -1,0 +1,29 @@
+names:
+- LINE_1L_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort receiving the
+  trial regimen as FIRST-LINE therapy, i.e. treatment-naive with no prior anticancer
+  therapy for the indication. Continuous covariate scaled in percent (not fraction).
+  The aggregate counterpart of the individual-level binary `LINE_1L`, whose `1 = first-line
+  / treatment-naive` polarity it keeps.
+example_models: Li_2017_nhl_pfs_mbma.R
+notes: 'Reference: paper-specific and **frequently 100%, not 0%**. Li 2017 defines
+  its reference population as an all-treatment-naive cohort, so the reference for
+  that model is `LINE_1L_PCT = 100`. The model''s own reference level is read from
+  its equation by `covariateReferences()`; state it with its source in `covariateData[[LINE_1L_PCT]]$notes`.
+  MBMA study-arm-level covariate; follows the `_PCT` aggregate-prevalence pattern
+  founded by `DIS_CHD_PERCENT` (Vargo 2014) and applied to an oncology histology column
+  by `TUMTP_SQUAM_PCT`. Distinct from the per-subject binary `LINE_1L`. **A single
+  linear column approximates what is often a threshold effect**: Li 2017''s own subanalysis
+  found treatment-naive and one-prior-line cohorts statistically indistinguishable
+  while two-or-more-prior-line cohorts had under a tenth the median PFS time, so the
+  linear prevalence column compresses a step at two prior lines. When a source resolves
+  prior-therapy count into more than two levels at the arm level, register parallel
+  `LINE_3L_PCT` / `LINE_4L_PLUS_PCT` members rather than overloading this one -- the
+  same guidance the individual-level `LINE_1L` entry gives, and note the `N prior
+  regimens -> line N + 1` off-by-one documented under `LINE_3L`. See `TUMTP_FL_PCT`
+  for the percent-versus-fraction warning.'
+gloss: canonical for treatment-naive (first-line) cohort prevalence percentage
+section: Formulation / assay / study

@@ -1,0 +1,14 @@
+names:
+- lcl_late
+type: log-transformed-pk
+role: Clearance in force after the breakpoint of a piecewise-constant time-varying
+  clearance (volume / time). Paired with `ltclchange`; the pre-breakpoint arm is the
+  plain `lcl`.
+example_models:
+- Park_2025_efineptakin_alfa.R
+- Yusuff_2026_voriconazole.R
+notes: Only the LATE arm carries a suffix, because the early arm is an ordinary clearance
+  already covered by `lcl`. Covariates may act on the two arms independently -- in
+  the founding example sex acts on `lcl` only and the late arm is sex-independent.
+gloss: canonical log-transformed post-breakpoint clearance arm
+section: Log-transformed structural PK parameters

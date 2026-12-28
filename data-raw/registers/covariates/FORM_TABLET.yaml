@@ -1,0 +1,44 @@
+names:
+- FORM_TABLET
+type: binary
+scope: general
+units: (binary)
+description: 1 = tablet formulation, 0 = the per-paper non-tablet oral liquid comparator
+  (solution or suspension). Document the reference oral liquid form per-model in `covariateData[[FORM_TABLET]]$notes`.
+reference_category: 0 (per-paper non-tablet oral liquid comparator; per-model documentation
+  identifies whether the reference is a solution or a suspension).
+source_aliases:
+- alias: TABLET
+  note: '`TABLET` -- earlier name used by `Kyhl_2016_nalmefene.R` and `Tikiso_2021_abacavir.R`;
+    renamed to `FORM_TABLET` for consistency with the `FORM_*` family (`FORM_CAPSULE`,
+    future `FORM_SUSPENSION`, etc.).'
+  from: bullet
+example_models:
+- Kyhl_2016_nalmefene.R
+- Tikiso_2021_abacavir.R
+- Kleideiter_2017_cebranopadol.R
+- Fisher_2008_fosamprenavir.R
+- Aruldhas_2021_R_methadone.R
+- Aruldhas_2021_S_methadone.R
+- Wada_2023_sparsentan.R
+- Knebel_2011_pantoprazole.R
+- vanEijk_2022_paclitaxel.R
+- FDA_2013_rabeprazole.R
+- Zhu_2018_asunaprevir.R
+- Lalovic_2020_lemborexant.R
+- Liao_2022_lucitanib.R
+- Sunkaraneni_2018_eslicarbazepine.R
+- Boonsathorn_2019_posaconazole.R
+notes: Scope promoted from `specific` to `general` on 2026-07-24 alongside the Aruldhas
+  2021 methadone extraction (the sixth example model), where the non-tablet comparator
+  is an oral suspension rather than an oral solution. Per-model documentation should
+  identify which non-tablet oral liquid formulation is the reference (solution or
+  suspension) in `covariateData[[FORM_TABLET]]$notes`. Distinct from the `FORM_FDC`
+  canonical (Wilkins 2008 antitubercular fixed-dose-combination of multiple drugs,
+  contrasted against single-drug tablets) because here the comparator is a non-tablet
+  oral liquid rather than a separate tablet product. Future formulation-comparison
+  models should extend this entry's example list when the comparator is any non-tablet
+  oral liquid (solution or suspension); register a sibling canonical when contrasting
+  two tablet products.
+gloss: canonical for tablet vs non-tablet oral liquid formulation indicator
+section: Formulation / assay / study
