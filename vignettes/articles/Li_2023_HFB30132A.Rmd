@@ -1,0 +1,358 @@
+---
+title: "HFB30132A (Li 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HFB30132A (Li 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2023_HFB30132A"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2023_HFB30132A"))$description`
+* Article: [Front Pharmacol. 2023;14:1117293](https://doi.org/10.3389/fphar.2023.1117293) (open access)
+
+**Read the "Assumptions and deviations" section before using this model.** The
+parameter values are transcribed exactly as the paper prints them (Table 5 and
+the covariate equations of Results section 3.4), and the printed standard
+errors and relative standard errors are arithmetically consistent with the
+printed estimates. Yet those estimates predict roughly one tenth of the
+exposure the paper itself observed: the typical-value AUC to day 270 is 10-13%
+of the non-compartmental AUC in Table 4, and the predicted concentration at
+day 270 is below 1 ug/mL, where the observed means are 45-83 ug/mL (Figure 2)
+and the lowest population prediction in the paper's own goodness-of-fit plot
+(Figure 3) is about 25 ug/mL. The model as printed therefore does not
+reproduce the fitted model; the comparison is in "Comparison with the paper's
+observations" below.
+
+HFB30132A is a fully human IgG4 monoclonal antibody against the receptor-binding
+domain of the SARS-CoV-2 spike protein, carrying the S228P hinge mutation and
+the M252Y/S254T/T256E (YTE) half-life extension mutations.
+
+# Population
+
+Twenty healthy Chinese adults were enrolled in a phase 1 randomised,
+double-blind, placebo-controlled single ascending dose study at Huashan
+Hospital (NCT05275660): 10 per cohort, randomised 8:2 to HFB30132A or placebo.
+The 16 active subjects received 1000 mg or 2000 mg as a single IV infusion over
+90 min. Ten were men and six women (37.5% female); all 16 were Han Chinese. Age
+ranged from 22 to 43 years (medians 32.5 and 27.0 years); median weight was
+64.28 kg (IQR 57.70-68.43) at 1000 mg and 63.03 kg (59.30-70.30) at 2000 mg
+(Table 2). Serum was sampled to day 270 (Methods 2.7). No anti-drug antibodies
+were detected.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Li_2023_HFB30132A")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Li_2023_HFB30132A.R`. The table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Three-compartment model, first-order elimination from the central compartment, proportional residual error | n/a | Methods 2.9; Discussion (3-compartment OFV 2204.0 vs 2-compartment 2408.4 and TMDD 2375.7) |
+| `CL = 0.015 (L/h)` | n/a | Results 3.4 equation |
+| `V1 = 2.3 x (BILI/7.85)^0.3 x exp(eta_V1) (L)` | n/a | Results 3.4 equation |
+| `Q2 = 0.005 x (BILI/7.85)^-1.2 (L/h)` | n/a | Results 3.4 equation |
+| `V2 = 1.5 x (WT/64.58)^6 x (MONO/0.34)^-2.2 x exp(eta_V2) (L)` | n/a | Results 3.4 equation |
+| `Q3 = 0.0022 x (RBC/4.73)^-4.2 x (HGB/147.5)^4.3 (L/h)` | n/a | Results 3.4 equation |
+| `V3 = 33 x exp(eta_V3)` | n/a | Results 3.4 equation |
+| `lcl` | 0.0151 L/h | Table 5 'CL' |
+| `lvc` | 2.33 L | Table 5 'V1' |
+| `lq` | 0.005 L/h | Results 3.4 equation (Table 5 prints 0.00; SE/RSE back-solve 0.00498) |
+| `lvp` | 1.47 L | Table 5 'V2' |
+| `lq2` | 0.0022 L/h | Table 5 'Q3' |
+| `lvp2` | 33.1 L | Table 5 'V3' |
+| `e_tbili_vc` | 0.30 | Table 5 'V1BILI1' |
+| `e_tbili_q` | -1.18 | Table 5 'Q2BILI1' |
+| `e_wt_vp` | 6.00 | Table 5 'V2WEIGHTBL1' |
+| `e_mono_vp` | -2.20 | Table 5 'V2MONO1' |
+| `e_rbc_q2` | -4.16 | Table 5 'Q3RBC1' |
+| `e_hgb_q2` | 4.30 | Table 5 'Q3HGB1' |
+| `etalvc` | 0.0102 (CV 10.10%) | Table 5 'etaV1_IIV' |
+| `etalvp` | 0.0529 (CV 23.00%) | Table 5 'etaV2_IIV' |
+| `etalvp2` | 1.10 (CV 104.88%) | Table 5 'etaV3_IIV' |
+| `propSd` | sqrt(0.0413) = 0.2032 | Table 5 'sigmaProp' (read as a variance) |
+
+The CV% column of Table 5 confirms that the omega values are variances:
+sqrt(0.0102) = 10.1%, sqrt(0.0529) = 23.0% and sqrt(exp(1.10) - 1) = 104.9%.
+
+# Simulation design
+
+```{r design}
+mod <- readModelDb("Li_2023_HFB30132A")
+mod_typical <- rxode2::zeroRe(mod)
+
+# Reference covariate values: the centring constants of the printed equations.
+ref_cov <- data.frame(
+  TBILI = 7.85, WT = 64.58, MONO_ABS = 340, RBC = 4.73, HGB = 147.5
+)
+
+# Nominal sampling schedule (Methods 2.7), hours after the start of infusion,
+# plus a fine early grid for Cmax.
+obs_times <- sort(unique(c(
+  0, seq(0.25, 3, by = 0.25), 5.5, 9.5, 13.5, 24, 48,
+  24 * c(7, 14, 30, 45, 60, 90, 150, 210, 270)
+)))
+
+make_events <- function(n_per_arm, doses = c(1000, 2000)) {
+  bind_rows(lapply(seq_along(doses), function(i) {
+    ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+    dose_rows <- data.frame(
+      id = ids, time = 0, amt = doses[i], rate = doses[i] / 1.5,
+      evid = 1, cmt = "central"
+    )
+    obs_rows <- expand.grid(id = ids, time = obs_times) |>
+      mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+    bind_rows(dose_rows, obs_rows) |>
+      mutate(treatment = paste(doses[i], "mg"))
+  })) |>
+    arrange(id, time, desc(evid)) |>
+    cross_join(ref_cov)
+}
+```
+
+# Typical-value profiles
+
+```{r typical}
+ev_typ <- make_events(1)
+sim_typ <- rxode2::rxSolve(mod_typical, ev_typ, keep = "treatment") |>
+  as.data.frame()
+
+ggplot(sim_typ, aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "HFB30132A (ug/mL)", colour = NULL,
+    title = "Typical-value profiles at the reference covariates",
+    caption = "Compare with Figure 2 of Li 2023 (observed means)."
+  ) +
+  theme_bw()
+```
+
+# Comparison with the paper's observations
+
+The comparison uses the typical subject (all covariates at their centring
+values, all etas zero). For a linear model this deterministic solve is the
+right anchor: the published NCA means and the population predictions in the
+paper's Figure 3 would sit close to it if the printed estimates were the fitted
+ones.
+
+```{r discrepancy}
+nca_typ <- sim_typ |>
+  group_by(treatment) |>
+  summarise(
+    cmax_sim = max(Cc),
+    auclast_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    c_day270_sim = Cc[time == 24 * 270],
+    .groups = "drop"
+  ) |>
+  mutate(
+    cmax_pub = c(570.18, 898.65),
+    auclast_pub = c(644749.42, 1046209.06),
+    c_day270_fig2 = c(45, 83),
+    auc_ratio = auclast_sim / auclast_pub
+  )
+
+nca_typ |>
+  transmute(
+    treatment,
+    `Cmax sim (ug/mL)` = signif(cmax_sim, 3),
+    `Cmax Table 4 (ug/mL)` = cmax_pub,
+    `AUC0-t sim (h*ug/mL)` = signif(auclast_sim, 3),
+    `AUC0-t Table 4 (h*ug/mL)` = auclast_pub,
+    `AUC ratio sim/Table 4` = signif(auc_ratio, 3),
+    `C day 270 sim (ug/mL)` = signif(c_day270_sim, 2),
+    `C day 270 Figure 2, approx. (ug/mL)` = c_day270_fig2
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The printed estimates reproduce about one tenth of the observed exposure.
+  # This pins the transcription as printed: a change to CL, V1 or the
+  # peripheral parameters moves the ratio out of the band.
+  all(nca_typ$auc_ratio > 0.09 & nca_typ$auc_ratio < 0.14),
+  # Late concentrations collapse to well below the lowest population
+  # prediction in Figure 3 (about 25 ug/mL).
+  all(nca_typ$c_day270_sim < 1)
+)
+```
+
+The printed `CL` (0.0151 L/h) is about 11-fold the paper's own
+non-compartmental clearance (1.38 and 1.59 mL/h, Table 4), and with `Q3` of
+0.0022 L/h the 33 L third compartment fills too slowly to sustain the
+observed terminal phase (non-compartmental half-life 89-107 days). Several
+readings were tested and none recovers the observations:
+
+* rate constants per day instead of per hour (the equations state L/h, and the
+  Figure 4 time axis is in hours): AUC to day 270 is 1.6-2 times the observed
+  value instead;
+* CL divided by 10: late concentrations are still 4-5 times too low;
+* CL and Q3 rows transposed: AUC is still only 25-30% of the observed value.
+
+The standard errors and RSE% in Table 5 back-solve to the printed estimates
+(for example 7.24 / 0.0151 = 479, i.e. 47,947%), so the table is internally
+consistent; the extreme RSEs on CL (47,947%), V1 (4,421%), Q2 (7,229%) and V2
+(2,367%) suggest an unstable final estimation. The values are kept as printed
+and nothing was tuned.
+
+# Stochastic cohort and NCA
+
+A cohort of 100 virtual subjects per dose, all at the reference covariates,
+shows the spread from the three IIV terms (on V1, V2 and V3 only; the paper
+estimated no IIV on clearance).
+
+```{r stochastic}
+rxode2::rxSetSeed(20230601)
+ev_sto <- make_events(100)
+sim_sto <- rxode2::rxSolve(mod, ev_sto, keep = "treatment") |>
+  as.data.frame()
+
+pi_sto <- sim_sto |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pi_sto, aes(time / 24, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "HFB30132A (ug/mL)", colour = NULL, fill = NULL,
+    title = "Median and 90% interval, 100 subjects per dose",
+    caption = "Compare with Figure 4 of Li 2023 (pcVPC)."
+  ) +
+  theme_bw()
+```
+
+```{r pknca}
+conc_df <- sim_sto |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_sto |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular", duration = 1.5)
+intervals <- data.frame(
+  start = 0, end = 24 * 270,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE,
+  cl.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("1000 mg", "2000 mg"),
+  cmax = c(570.18, 898.65),
+  tmax = c(2.50, 2.50),
+  auclast = c(644749.42, 1046209.06),
+  aucinf.obs = c(806127.47, 1299190.74),
+  cl.obs = c(1.38, 1.59) / 1000,
+  half.life = c(2570.11, 2144.75)
+)
+
+ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL", aucinf.obs = "h*ug/mL",
+    cl.obs = "L/h", half.life = "h"
+  )
+) |>
+  knitr::kable()
+```
+
+The reference values are the Table 4 means (Tmax: median); the simulated
+column is the cohort median. AUC, clearance and half-life differ from the
+paper by far more than 20%, for the reason given above. Simulated Tmax falls at
+the end of the nominal 90-minute infusion, whereas the paper's Tmax uses
+actual sampling times (first post-infusion sample at 2 h). The simulated
+half-life is that of the last log-linear phase PKNCA finds within 270 days,
+which is governed by the slow return from the 33 L third compartment.
+
+# Covariate effects
+
+The covariate exponents are large, so modest covariate changes move the
+peripheral parameters several-fold. The table shows the multiplier on each
+affected parameter at the lowest and highest interquartile bounds of weight
+and bilirubin reported across the two active cohorts in Table 2, and at
+illustrative values for the haematological covariates, which Table 2 does not
+summarise.
+
+```{r covariates}
+cov_tab <- tibble::tribble(
+  ~Covariate, ~Value, ~Parameter, ~Multiplier,
+  "WT (kg)", 57.70, "V2", (57.70 / 64.58)^6.00,
+  "WT (kg)", 70.30, "V2", (70.30 / 64.58)^6.00,
+  "TBILI (umol/L)", 6.20, "V1", (6.20 / 7.85)^0.30,
+  "TBILI (umol/L)", 14.6, "V1", (14.6 / 7.85)^0.30,
+  "TBILI (umol/L)", 6.20, "Q2", (6.20 / 7.85)^-1.18,
+  "TBILI (umol/L)", 14.6, "Q2", (14.6 / 7.85)^-1.18,
+  "Monocytes (cells/mm^3)", 250, "V2", (250 / 340)^-2.20,
+  "Monocytes (cells/mm^3)", 450, "V2", (450 / 340)^-2.20,
+  "RBC (10^12/L)", 4.3, "Q3", (4.3 / 4.73)^-4.16,
+  "RBC (10^12/L)", 5.2, "Q3", (5.2 / 4.73)^-4.16,
+  "HGB (g/L)", 130, "Q3", (130 / 147.5)^4.30,
+  "HGB (g/L)", 160, "Q3", (160 / 147.5)^4.30
+)
+knitr::kable(cov_tab, digits = 2)
+```
+
+The paper notes that the haematological covariates (RBC, HGB, monocytes) are
+"difficult to explain from PK perspective" (Discussion).
+
+# Assumptions and deviations
+
+* **The printed estimates do not reproduce the paper's observations.** See
+  "Comparison with the paper's observations". The model is shipped as printed,
+  with the discrepancy pinned by an assertion so that any later correction of
+  the values is a visible change. No correction notice is linked to the
+  article in Europe PMC (checked 2026-12-09), the paper has no supplementary
+  material, and no model code was deposited. A later pooled analysis of the
+  Chinese and US phase 1 studies by the same group (Chen 2025, Int J
+  Antimicrob Agents, doi:10.1016/j.ijantimicag.2024.107439) reports, in its
+  abstract, a three-compartment model with CL 0.38 mL/h and V1 2.9 L, which
+  agrees in order of magnitude with this paper's non-compartmental clearance
+  (1.38-1.59 mL/h) and not with the printed 15.1 mL/h.
+* **Q2 typical value.** Table 5 prints Q2 as 0.00 (two decimals). The
+  covariate equation gives 0.005 L/h, and the table's own SE (0.36) and RSE
+  (7,228.92%) back-solve to 0.00498; 0.005 is used.
+* **Precision.** Where Table 5 and the equations differ only in rounding
+  (CL 0.0151 vs 0.015, V1 2.33 vs 2.3, V2 1.47 vs 1.5, V3 33.10 vs 33), the
+  more precise Table 5 value is used.
+* **Residual error.** Table 5 gives 'sigmaProp' 0.0413 without saying whether it
+  is a variance or a standard deviation. It is read as the NONMEM SIGMA
+  variance (SD 20.3%), consistent with the omega rows of the same table being
+  variances and with the absolute individual weighted residuals in Figure 3
+  (mostly 0.05-0.3), which rule out a 4% SD.
+* **Covariate units.** Table 2 labels bilirubin 'U/L'; the values (medians 6.90
+  and 9.95) and the centring constant 7.85 are total bilirubin in umol/L, the
+  unit used in Chinese clinical laboratories. Haemoglobin is taken as g/L and
+  RBC as 10^12/L from their centring values (147.5 and 4.73). The monocyte
+  count enters the paper's equation in 10^9/L centred at 0.34; the model reads
+  the register column `MONO_ABS` in cells/mm^3 and centres it at 340, the same
+  value.
+* **Covariates are baseline values.** The paper names body weight 'WEIGHTBL'
+  (baseline); the laboratory covariates are taken as baseline as well.
+* **Virtual cohort.** Simulations use the reference (centring) covariate values
+  for every subject because the paper does not report the distributions of the
+  haematological covariates; the stochastic spread therefore comes from the
+  IIV terms alone.
+* **Infusion.** Doses are given as 90-minute zero-order infusions into the
+  central compartment, as in the study (Methods 2.5).

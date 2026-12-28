@@ -1,0 +1,26 @@
+names:
+- T_DIAG_UC
+type: continuous
+scope: general
+units: years
+description: Duration of ulcerative colitis at study entry -- time elapsed since the
+  clinical diagnosis of ulcerative colitis -- in years. Continuous and time-fixed.
+  In a model-based meta-analysis it is the study-arm mean (or median) disease duration
+  reported in the trial's baseline table, not a patient value.
+source_aliases:
+- alias: duration
+  note: '`duration` -- Yu 2024 supplementary model code (`mean(CLREM$duration)`, `mean(CLRES$duration)`,
+    `mean(ENIMP$duration)`).'
+  from: bullet
+example_models:
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: continuous. Each consuming model states the reference it normalises
+  or centres by: 7.53 years (Yu 2024 clinical remission, the dataset mean) or the
+  7-year simulation population of Yu 2024 (clinical response and endoscopic improvement,
+  whose dataset means are unpublished). Ulcerative-colitis sibling of `T_DIAG_CD`
+  under the auto-approved `T_<event>` family; kept separate because a pooled inflammatory-bowel-disease
+  analysis can carry both diagnoses. Distinct from the disease indicator `DIS_UC`.'
+gloss: canonical for time since ulcerative colitis diagnosis
+section: Disease / treatment history

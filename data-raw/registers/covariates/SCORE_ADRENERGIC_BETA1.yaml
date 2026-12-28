@@ -1,0 +1,33 @@
+names:
+- SCORE_ADRENERGIC_BETA1
+type: continuous
+scope: specific
+units: (score)
+description: 'Strength with which the vasoactive drug given during an experiment stimulates
+  beta1-adrenergic receptors, as an activity code assigned per drug (Hahn 2026 Table
+  1): 0 = no effect, +3 = strong, with -1 reserved for a beta1-receptor blocker (esmolol).
+  A continuous covariate (the activity codes are treated as a numeric scale in the
+  volume-kinetic covariate model, not as discrete factor levels). Time-fixed per experiment
+  (each experiment uses one vasoactive drug at a constant rate). Higher values mean
+  stronger beta1 stimulation; the one negative value encodes active inhibition. Units:
+  activity-code points.'
+source_aliases:
+- alias: Beta1
+  note: '`Beta1` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File
+    1; same activity-code quantity, no value transformation.'
+  from: bullet
+example_models: Hahn_2026_crystalloid_sheep.R
+notes: 'Reference: continuous; entered as a centred linear deviation `(SCORE_ADRENERGIC_BETA1
+  - ref)`. Reference value observed: 0.62 (Hahn 2026 all-experiment mean, Table 3).
+  Member of the `SCORE_<instrument>` family. Paired with [[SCORE_ADRENERGIC_ALPHA1]]
+  and [[SCORE_ADRENERGIC_DOPAMINE]], which score the alpha1- and dopamine-receptor
+  stimulation strength of the same drug on the same activity-code scale. These are
+  a pharmacological property of the administered drug (how strongly it hits each receptor
+  class), not a measurement made on the subject; a single experiment carries one value
+  of each of the three. Distinct from a `CONMED_<INN>` indicator of which vasopressor
+  was given -- the score abstracts away the specific drug so that studies using different
+  drugs with similar receptor profiles can be pooled, which is exactly how Hahn 2026
+  combined two non-congruent experiment series. Scope specific until a second paper
+  ratifies the column.'
+gloss: canonical for beta1-adrenergic receptor stimulation strength
+section: Critical-illness severity

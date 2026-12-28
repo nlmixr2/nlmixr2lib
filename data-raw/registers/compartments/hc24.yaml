@@ -1,0 +1,18 @@
+names:
+- hc24
+role: 24S-hydroxycholesterol (24HC, cerebrosterol) biomarker PD output; the turnover
+  pool of the brain-specific cholesterol 24-hydroxylase (CH24H / CYP46A1) reaction
+  product, measured in plasma.
+source_aliases:
+- alias: 24HC
+  note: '`24HC` -- NONMEM `$MODEL COMP=(24HC)` in Yin 2024 Appendix S1; a leading
+    digit is not a legal R symbol, so the canonical moves it to the end.'
+  from: bullet
+- alias: HC24
+  note: '`HC24` -- Yin 2024 `$ERROR` output variable.'
+  from: bullet
+example_models:
+- Yin_2024_soticlestat.R
+- Yin_2023_soticlestat.R
+gloss: canonical 24S-hydroxycholesterol PD output
+section: Lab values and endogenous biomarker compartments

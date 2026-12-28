@@ -1,0 +1,8 @@
+names:
+- cl_late
+type: bare-pk
+role: Bare counterpart of `lcl_late`. Clearance in force after the `tclchange` breakpoint.
+example_models: Park_2025_efineptakin_alfa.R
+notes: Paired with `tclchange`; the pre-breakpoint arm is the plain `cl`.
+gloss: canonical bare post-breakpoint clearance arm
+section: Bare structural PK parameters

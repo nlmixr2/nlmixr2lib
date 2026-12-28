@@ -1,0 +1,10 @@
+names:
+- bmi
+role: Body-mass-index PD output (kg/m^2); the typical BMI as a power-of-age scalar
+  with a female sex multiplier and a DsbA-L T/T additive shift, with log-normal between-subject
+  variability. Sibling of `bw` / `weight`.
+example_models: Oniki_2018_bmi.R
+notes: Lowercase `bmi` is the modelled BMI PD output; distinct from the uppercase
+  `BMI` covariate column that drives the companion NAFLD-risk model.
+gloss: canonical body-mass-index PD output
+section: Body-composition / disease-risk PD outputs

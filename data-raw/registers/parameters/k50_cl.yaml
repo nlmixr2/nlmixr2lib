@@ -1,0 +1,10 @@
+names:
+- k50_cl
+type: paper-named-param
+role: Body weight at half-maximal decrease of a weight-dependent clearance exponent.
+example_models:
+- Wang_2012_propofol.R
+- Wang_2020_vancomycin.R
+gloss: canonical body weight at half-maximal decrease of a weight-dependent clearance
+  exponent
+section: Paper-named mechanistic parameters

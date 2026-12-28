@@ -1,0 +1,32 @@
+names:
+- DOSE_MMF_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The mycophenolate mofetil (MMF) dose given at a single administration,
+  divided by body weight, on the MMF mass scale (NOT converted to MPA-equivalent mass).
+  Per-dose-record covariate; constant within a dosing interval and updated when the
+  prescriber changes the dose.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Wei 2022 Eq. 1 ("DOSE was the MMFdt administered dose"). Same orientation;
+    the paper prints no units, and mg/kg per administration is read from the normaliser
+    11.16 matching the Table 1 median of 11.2 mg/kg/dose.'
+  from: bullet
+example_models: Wei_2022_mycophenolic_acid.R
+notes: 'Reference: enters as a power term on MPA apparent clearance normalised to
+  the cohort median, `cl = CL/F * (DOSE_MMF_MGKG / 11.16)^e_dose_cl` in `Wei_2022_mycophenolic_acid.R`
+  (Wei 2022 Eq. 1, `e_dose_cl = 0.452`). Must be strictly positive. A well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, distinct from `DOSE_MPA_MGD`
+  (total daily dose, MPA-equivalent mass, not weight-normalised): a q12h MMF regimen
+  of `x` mg/kg per dose in a `WT` kg patient gives `DOSE_MPA_MGD = 2 * 0.739 * x *
+  WT` only if the MPA-equivalent factor is applied, so do not interconvert without
+  stating that factor. As with `DOSE_MPA_MGD`, the positive dose effect on CL/F in
+  a therapeutically monitored cohort is descriptive of that cohort (Wei 2022 Discussion
+  attributes it to saturable absorption or to prescribers giving larger doses to faster
+  clearers), not a causal dose-dependency to extrapolate beyond the observed 8.9-61.5
+  mg/kg range. Never name a dose covariate column bare `DOSE`: `rxode2::etTrans()`
+  consumes a column of that name (any casing) before `model()` sees it.'
+gloss: canonical for mycophenolate mofetil dose per administration per kilogram of
+  body weight
+section: Drug exposure metrics
