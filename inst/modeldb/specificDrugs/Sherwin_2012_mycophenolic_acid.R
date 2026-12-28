@@ -184,7 +184,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     lvp      <- log(234);         label("Apparent peripheral volume of MPA V4/F (L)")                             # Table 3 V4 MPA = 234 L
     lcl_mpag <- log(2.5);         label("Apparent renal clearance of MPAG CLM/F; equals (1 - FMPAG) * total MPAG elimination (L/h)") # Table 3 CLM MPAG = 2.5 L/h
     lmtt     <- log(1.1);         label("Mean transit time into the gut compartment MTT (h)")                     # Table 3 MTT = 1.1 h
-    lnn      <- log(8.2);         label("Number of transit compartments NN; non-integer in Savic 2007 (unitless)")# Table 3 n = 8.2
+    lntr      <- log(8.2);         label("Number of transit compartments NN; non-integer in Savic 2007 (unitless)")# Table 3 n = 8.2
 
     # ---- Fixed metabolite-fraction and EHC parameters ----
     # FM (0.85), FMPAG (0.65), and EHC (0.35) were all reported as
@@ -232,7 +232,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     vp           <- exp(lvp      + etalvp)
     cl_mpag     <- exp(lcl_mpag  + etalcl_mpag)
     mtt         <- exp(lmtt)
-    nn          <- exp(lnn)
+    ntr          <- exp(lntr)
 
     # Bare names for the fixed metabolite fractions and EHC factor.
     fm          <- e_fm
@@ -294,7 +294,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     # added to the d/dt(depot) equation and feeds the gut at chain rate
     # ktr = (nn + 1) / mtt.
     # ------------------------------------------------------------------
-    d/dt(depot)        <- transit(nn, mtt, 1.0) - ka * depot + ehc * empty_rate * gallbladder
+    d/dt(depot)        <- transit(ntr, mtt, 1.0) - ka * depot + ehc * empty_rate * gallbladder
     d/dt(central)      <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1)  <-                                k12 * central - k21 * peripheral1
     # MPA -> MPAG metabolic formation: FM fraction of total MPA

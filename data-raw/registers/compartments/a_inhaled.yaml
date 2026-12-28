@@ -1,0 +1,13 @@
+names:
+- a_inhaled
+role: Cumulative amount of chemical inhaled, integrating alveolar ventilation times
+  inhaled air concentration (`d/dt(a_inhaled) <- qp * ci`). Process accumulator for
+  the inhalation route; paired with `a_exhaled` so that net absorbed amount is their
+  difference.
+source_aliases:
+- alias: AINH
+  note: '`AINH` -- Boone 2025 (Berkeley Madonna listing, `AINH'' = QP*CI;Amount inhaled`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+gloss: canonical PBPK cumulative-inhalation integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

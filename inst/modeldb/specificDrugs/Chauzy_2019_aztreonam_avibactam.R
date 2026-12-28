@@ -50,8 +50,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       description = "Static (time-invariant) avibactam concentration in the time-kill flask. Drives the avibactam sigmoidal Emax kill of P1, the bi-exponential decrease of the aztreonam EC50 (enhancement) on both subpopulations, and the fractional inhibition of aztreonam degradation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the avibactam-free arm (growth control and aztreonam alone); the time-kill grid spanned 0.004-64 mg/L (Methods, Static time-kill studies)",
-      notes = "Held constant over the 27-h experiment: no relevant avibactam degradation was observed (Results), and the NONMEM dataset carries avibactam as the data item AVI rather than as a compartment.",
+      notes = "Held constant over the 27-h experiment: no relevant avibactam degradation was observed (Results), and the NONMEM dataset carries avibactam as the data item AVI rather than as a compartment. Reference: n/a -- 0 mg/L is the avibactam-free arm (growth control and aztreonam alone); the time-kill grid spanned 0.004-64 mg/L (Methods, Static time-kill studies).",
       source_name = "AVI"
     )
   )
@@ -74,8 +73,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
 
   ini({
     # --- Parameters shared by the four strains (Table 2; Code $THETA 5-6) ---
-    log10bmax <- 8.44; label("Maximum bacterial population size supported by the system (log10 CFU/mL)") # Table 2: Nmax 8.44 (RSE 0.27%), all strains; Code THETA(5) LGNMAX
-    log10inoc <- 6.01; label("Bacterial count at t = 0 (log10 CFU/mL)")                                  # Table 2: INOC 6.01 (RSE 0.39%), all strains; Code THETA(6) LGINOC
+    log10_cfumax <- 8.44; label("Maximum bacterial population size supported by the system (log10 CFU/mL)") # Table 2: Nmax 8.44 (RSE 0.27%), all strains; Code THETA(5) LGNMAX
+    log10_cfu0 <- 6.01; label("Bacterial count at t = 0 (log10 CFU/mL)")                                  # Table 2: INOC 6.01 (RSE 0.39%), all strains; Code THETA(6) LGINOC
 
     # --- Fraction of P2 in the inoculum, fixed from plating experiments (Table 2; Code $PK MUT) ---
     fmut_s1  <- fixed(0.00001);   label("Fraction of the less-susceptible subpopulation P2 at t = 0, E. coli 1266865 (fraction)")      # Table 2: P2 fraction 0.00001 fix; Code IF(STRAIN.EQ.1) MUT = 0.00001
@@ -84,10 +83,10 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     fmut_s16 <- fixed(0.0000001); label("Fraction of the less-susceptible subpopulation P2 at t = 0, E. cloacae 1318536 (fraction)")   # Table 2: P2 fraction 0.0000001 fix; Code IF(STRAIN.EQ.16) MUT = 0.0000001
 
     # --- Growth rate constant, shared by P1 and P2 (Table 2 Kgrowth; Code THETA 1-4) ---
-    kg_s1  <- 0.907; label("Bacterial growth rate constant, E. coli 1266865 (1/h)")      # Table 2: Kgrowth 0.907 (RSE 5.43%); Code THETA(1)
-    kg_s12 <- 1.1;   label("Bacterial growth rate constant, C. freundii 974673 (1/h)")   # Table 2: Kgrowth 1.1 (RSE 3.64%); Code THETA(2)
-    kg_s15 <- 1.15;  label("Bacterial growth rate constant, E. cloacae 1285905 (1/h)")   # Table 2: Kgrowth 1.15 (RSE 2.86%); Code THETA(3)
-    kg_s16 <- 1.24;  label("Bacterial growth rate constant, E. cloacae 1318536 (1/h)")   # Table 2: Kgrowth 1.24 (RSE 1.23%); Code THETA(4)
+    kgrow_s1  <- 0.907; label("Bacterial growth rate constant, E. coli 1266865 (1/h)")      # Table 2: Kgrowth 0.907 (RSE 5.43%); Code THETA(1)
+    kgrow_s12 <- 1.1;   label("Bacterial growth rate constant, C. freundii 974673 (1/h)")   # Table 2: Kgrowth 1.1 (RSE 3.64%); Code THETA(2)
+    kgrow_s15 <- 1.15;  label("Bacterial growth rate constant, E. cloacae 1285905 (1/h)")   # Table 2: Kgrowth 1.15 (RSE 2.86%); Code THETA(3)
+    kgrow_s16 <- 1.24;  label("Bacterial growth rate constant, E. cloacae 1318536 (1/h)")   # Table 2: Kgrowth 1.24 (RSE 1.23%); Code THETA(4)
 
     # --- Aztreonam maximum kill rate constant (Table 2 Emax,ATM; Code THETA 7-10) ---
     emax_atm_s1  <- 2.62; label("Maximum kill rate constant of aztreonam, E. coli 1266865 (1/h)")      # Table 2: Emax,ATM 2.62 (RSE 5.1%); Code THETA(7)
@@ -177,7 +176,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     # ---- 1. Strain-specific parameter selection (Code $PK IF(STRAIN.EQ.nn)) ----
     if (BACT == 1) {
       fmut <- fmut_s1
-      kg <- kg_s1
+      kg <- kgrow_s1
       emax_atm <- emax_atm_s1
       ec50a_atm <- ec50a_atm_s1
       ec50b_atm <- ec50b_atm_s1
@@ -196,7 +195,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       sd_atm <- propSd_s1
     } else if (BACT == 12) {
       fmut <- fmut_s12
-      kg <- kg_s12
+      kg <- kgrow_s12
       emax_atm <- emax_atm_s12
       ec50a_atm <- ec50a_atm_s12
       ec50b_atm <- ec50b_atm_s12
@@ -215,7 +214,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       sd_atm <- propSd_s12
     } else if (BACT == 15) {
       fmut <- fmut_s15
-      kg <- kg_s15
+      kg <- kgrow_s15
       emax_atm <- emax_atm_s15
       ec50a_atm <- ec50a_atm_s15
       ec50b_atm <- ec50b_atm_s15
@@ -234,7 +233,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       sd_atm <- propSd_s15
     } else if (BACT == 16) {
       fmut <- fmut_s16
-      kg <- kg_s16
+      kg <- kgrow_s16
       emax_atm <- emax_atm_s16
       ec50a_atm <- ec50a_atm_s16
       ec50b_atm <- ec50b_atm_s16
@@ -274,8 +273,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       sd_atm <- NA
     }
 
-    bmax <- 10^log10bmax
-    inoc <- 10^log10inoc
+    bmax <- 10^log10_cfumax
+    inoc <- 10^log10_cfu0
 
     # ---- 2. Avibactam enhancement: bi-exponential aztreonam EC50 (Code $DES EC501) ----
     ec50_atm <- ec50a_atm * exp(-alpha * CONC_AVIBACTAM_MGL) +

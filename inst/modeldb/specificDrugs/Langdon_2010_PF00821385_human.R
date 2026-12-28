@@ -95,7 +95,7 @@ Langdon_2010_PF00821385_human <- function() {
     # estimate). Equation 1 (placebo pulse rate cosine) and Equation 2
     # (linear free-drug effect) on page 338.
     # =====================================================================
-    lbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
+    lrbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
     lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (beats/min)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
     lpeak  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
     lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration; per uM free (beats/min/uM)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
@@ -127,7 +127,7 @@ Langdon_2010_PF00821385_human <- function() {
     # PD IIV (Methods + Table 2: 'IIV was included on the following
     # structural parameters: baseline HR and peak time of the circadian
     # effect'). The text and Table 2 agree.
-    etalbase ~ 0.0094  # Table 2: Variance for BASE = 0.0094 (SE 0.0026; bootstrap 95% CI 0.0050 - 0.0133); CV approx 9.7% (matches text 'approximately 10%')
+    etalrbase ~ 0.0094  # Table 2: Variance for BASE = 0.0094 (SE 0.0026; bootstrap 95% CI 0.0050 - 0.0133); CV approx 9.7% (matches text 'approximately 10%')
     etalpeak ~ 0.0206  # Table 2: Variance for PEAK = 0.0206 (SE 0.0055; bootstrap 95% CI 0.0099 - 0.0299); CV approx 14.5%
 
     # =====================================================================
@@ -162,7 +162,7 @@ Langdon_2010_PF00821385_human <- function() {
     k21 <- q / vp
 
     # Individual PD parameters.
-    base_i  <- exp(lbase + etalbase)
+    base_i  <- exp(lrbase + etalrbase)
     amp_i   <- exp(lamp)
     peak_i  <- exp(lpeak + etalpeak)
     slope_i <- exp(lslope)

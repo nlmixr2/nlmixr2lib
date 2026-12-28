@@ -1,0 +1,23 @@
+names:
+- DOSE_FAVIPIRAVIR_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: 'Favipiravir dose administered to the animal group, in mg/kg body weight,
+  used as the driver of favipiravir''s dose-dependent Emax effect in a within-host
+  viral-dynamics model that has no PK compartment. A per-group constant, not a time-course:
+  the drug effect is an instantaneous Emax function of the nominal mg/kg dose rather
+  than of a simulated plasma concentration.'
+source_aliases:
+- alias: DF
+  note: '`DF` -- Carrillo-Bustamante 2017 symbol for the given favipiravir dose.'
+  from: bullet
+example_models: CarrilloBustamante_2017_ribavirin_qsp.R
+notes: 'Reference: enters as the Emax effectiveness `eps = DOSE_FAVIPIRAVIR_MGKG /
+  (DOSE_FAVIPIRAVIR_MGKG + ED50F)`; 0 = favipiravir not administered (placebo and
+  ribavirin-only groups), for which `eps = 0`. A `DOSE_<DRUG>_MGKG` sibling of `DOSE_RIBAVIRIN_MGKG`,
+  weight-normalised (mg/kg) rather than a total daily amount. Gated to `[t_treat_start,
+  t_treat_end]` in the model. Distinct from the generic `DOSE` column, which `rxode2::etTrans`
+  consumes before `model` sees it -- never name a dose covariate bare `DOSE`.'
+gloss: canonical for per-group favipiravir dose in mg/kg
+section: Drug exposure metrics

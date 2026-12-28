@@ -1,0 +1,390 @@
+---
+title: "Cefquinome against Streptococcus uberis in vitro (Li 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Streptococcus uberis in vitro (Li 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Li 2025 studied cefquinome against *Streptococcus uberis* S0 (a bovine
+mastitis isolate) in a peristaltic-pump in vitro dynamic model. The paper fits
+four separate models, packaged as four files sharing this vignette:
+
+| Model file | Content | Source |
+|---|---|---|
+| `Li_2025_cefquinome_invitro_pk` | One-compartment IV-bolus PK of the apparatus | Table 2 (mean column) |
+| `Li_2025_cefquinome_killrate` | Sigmoid Emax kill rate, static time-kill | Table 1 |
+| `Li_2025_cefquinome_tmbc` | Sigmoid Emax PK/PD-index model, %T > MBC | Table 4 |
+| `Li_2025_cefquinome_aucmbc` | Sigmoid Emax PK/PD-index model, AUC0-72h/MBC | Table 4 |
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2025_cefquinome_invitro_pk"))$reference`
+* Article: <https://doi.org/10.3389/fmicb.2025.1533892> (PMCID: PMC12325258, open access)
+
+The apparatus and analysis follow Huang 2019 (see `Huang_2019_tilmicosin_*`).
+The PK/PD-index models here use the additive Emax form (Part 3), so their
+`e0` / `emax` are not interchangeable with the Huang 2019 index files.
+
+# Population (experimental system)
+
+There are no subjects; every model describes an in vitro system.
+
+* **Organism.** *S. uberis* S0; cefquinome MIC 0.0156, MBC 0.125 and MPC
+  0.02 ug/mL (Results, "MIC, MBC, and MPC").
+* **Static time-kill.** About 10^6-10^7 CFU/mL exposed to fixed multiples of
+  the MIC for 48 h, sampled at 0-48 h in triplicate (Methods; Figure 2).
+* **Dynamic model.** An 800 mL central chamber holding a 20 mL cellulose-membrane
+  compartment with the bacteria, flushed at 0.7 mL/min (Figure 1). Five single
+  doses (0.28, 0.5, 1, 1.13, 1.5 mg/L) and three q24h regimens (0.09 mg/L x 3,
+  0.5 mg/L x 2, 0.25 mg/L x 4), sampled for up to 144 h.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| PK structure: one compartment, bolus into the central chamber | -- | Methods, "Description of the model"; Results, "In vitro simulated pharmacokinetics" |
+| Elimination half-life (mean of 7 groups) | 15.62 h | Table 2 |
+| Central volume (mean) | 817.14 mL | Table 2 |
+| Kill-rate equation `E = Emax C^N / (EC50^N + C^N)` | -- | Methods, "Time-killing curve fitting and analysis" |
+| Kill-rate Emax / EC50 / N | 0.14 h^-1 / 0.02 ug/mL / 3.45 | Table 1; Figure 3 |
+| Index equation (printed) `E = Emax - (Emax - E0) Ce^N / (EC50^N + Ce^N)` | -- | Methods, "Pharmacokinetic-pharmacodynamic integration" |
+| %T > MBC: Emax / EC50 / E0 / N | -3.44 / 85.62 / -3.96 / 7.73 | Table 4 |
+| AUC0-72h/MBC: Emax / EC50 / E0 / N | -5.72 / 147.08 / -2.78 / 1.26 | Table 4 |
+| MBC | 0.125 ug/mL | Results, "MIC, MBC, and MPC" |
+| Starting density, static / dynamic | 6.9 / 6.7 log10 CFU/mL | Read from Figures 2 and 4 by the maintainers |
+
+No variability or residual error was reported for any fit (only R^2), so all
+four models are typical-value models with residual SDs fixed at 0.
+
+# Part 1 - In vitro PK
+
+```{r pk-sim}
+mod_pk <- rxode2::rxode(readModelDb("Li_2025_cefquinome_invitro_pk"))
+vc_l <- exp(mod_pk$theta[["lvc"]])
+
+regimens <- tibble::tribble(
+  ~group, ~conc, ~n_dose,
+  "0.28 mg/L", 0.28, 1,
+  "0.5 mg/L", 0.5, 1,
+  "1 mg/L", 1, 1,
+  "1.13 mg/L", 1.13, 1,
+  "1.5 mg/L", 1.5, 1,
+  "0.5 mg/L x 2", 0.5, 2,
+  "0.25 mg/L x 4", 0.25, 4
+) |>
+  mutate(id = row_number(), group = factor(group, levels = group))
+
+obs_times <- seq(0, 96, by = 0.25)
+ev_pk <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  bind_rows(
+    data.frame(
+      id = r$id, time = 24 * (seq_len(r$n_dose) - 1),
+      amt = r$conc * vc_l, evid = 1, cmt = "central"
+    ),
+    data.frame(id = r$id, time = obs_times, amt = 0, evid = 0, cmt = "central")
+  )
+})) |>
+  left_join(select(regimens, id, group), by = "id")
+
+sim_pk <- as.data.frame(rxode2::rxSolve(mod_pk, ev_pk, keep = "group"))
+
+ggplot(sim_pk, aes(time, Cc, colour = group)) +
+  geom_line() +
+  geom_hline(yintercept = 0.125, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 96, 12)) +
+  labs(
+    x = "Time (h)", y = "Cefquinome (ug/mL)", colour = "Regimen",
+    caption = "Replicates Figure 5 of Li 2025 (Table 2 mean parameters). Dashed: MBC."
+  )
+```
+
+Doses are the named concentration times the central volume, so every curve
+starts at its named concentration, as in Figure 5. The pump flow of 0.7 mL/min
+over the 820 mL chamber implies a half-life of
+`r round(log(2) * 820 / (0.7 * 60), 2)` h, close to the fitted mean of 15.62 h.
+
+## PKNCA
+
+```{r pknca}
+single <- regimens$group[regimens$n_dose == 1]
+conc_obj <- PKNCA::PKNCAconc(
+  sim_pk |> filter(!is.na(Cc), group %in% single) |> select(id, time, Cc, group),
+  Cc ~ time | group + id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_pk |> filter(evid == 1, group %in% single) |> select(id, time, amt, group),
+  amt ~ time | group + id
+)
+nca_pk <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 96, cmax = TRUE, half.life = TRUE)
+))
+
+table2 <- tibble::tibble(
+  group = factor(c("0.28 mg/L", "0.5 mg/L", "1 mg/L", "1.13 mg/L", "1.5 mg/L"),
+    levels = levels(regimens$group)
+  ),
+  half.life = c(14.63, 12.18, 18.05, 16.22, 15.84)
+)
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pk,
+  reference = table2,
+  by = "group",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated (mean parameters) vs. per-group published half-life (Li 2025 Table 2). * differs by >20%."
+)
+
+hl <- as.data.frame(nca_pk) |> filter(PPTESTCD == "half.life")
+stopifnot(all(abs(hl$PPORRES - 15.62) < 0.05))
+```
+
+The model uses one mean half-life (15.62 h) for every group, so it differs from
+the per-group Table 2 values by their own spread (12.18-18.05 h); the 0.5 mg/L
+group, with the shortest fitted half-life, is the starred row.
+
+```{r pk-star-check}
+hl_pct <- 100 * (15.62 / table2$half.life - 1)
+stopifnot(identical(as.character(table2$group[abs(hl_pct) > 20]), "0.5 mg/L"))
+```
+
+# Part 2 - Static kill rate
+
+The kill rate is the regression slope of log10 counts against time, in log10
+CFU/mL per hour (positive = killing). Table 1 is the 0-48 h window plotted in
+Figure 3. The equation has no baseline term.
+
+```{r killrate}
+mod_kill <- rxode2::rxode(readModelDb("Li_2025_cefquinome_killrate"))
+th_k <- mod_kill$theta
+kill_rate <- function(conc) {
+  emax <- exp(th_k[["lemax"]])
+  ec50 <- exp(th_k[["lec50"]])
+  hill <- exp(th_k[["lhill"]])
+  emax * conc^hill / (ec50^hill + conc^hill)
+}
+
+curve3 <- tibble::tibble(conc = 10^seq(-3, 0, length.out = 200)) |>
+  mutate(kill = kill_rate(conc))
+ggplot(curve3, aes(conc, kill)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "Cefquinome (ug/mL)", y = "Kill rate (log10 CFU/mL per h)",
+    caption = "Replicates the fitted curve of Figure 3 of Li 2025 (Table 1)."
+  )
+
+# Figure 3: plateau about 0.135; half of it reached near 0.017 ug/mL.
+half_conc <- uniroot(function(x) kill_rate(x) - kill_rate(1e3) / 2, c(1e-4, 1))$root
+stopifnot(
+  abs(kill_rate(0.5) / 0.135 - 1) < 0.06,
+  half_conc >= 0.015, half_conc < 0.025
+)
+```
+
+Table 1 prints EC50 to one significant figure (0.02 ug/mL). The plotted curve
+reaches half its plateau near 0.017 ug/mL, inside the rounding interval, so
+the packaged curve sits slightly to the right of Figure 3 near the MIC.
+
+The ODE integrates the kill rate on the bacterial density, so at a constant
+concentration log10 counts must fall by exactly the kill rate times the
+elapsed time:
+
+```{r killrate-ode}
+mic <- 0.0156
+mult <- c(0, 0.25, 0.5, 1, 2, 4, 8, 16, 32)
+ev_kill <- bind_rows(lapply(seq_along(mult), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = mult[i] * mic, evid = 1, cmt = "cefquinome"),
+    data.frame(id = i, time = c(0, 12, 24, 48), amt = 0, evid = 0, cmt = "bact")
+  )
+})) |>
+  mutate(xmic = mult[id])
+sim_kill <- as.data.frame(rxode2::rxSolve(mod_kill, ev_kill, keep = "xmic"))
+
+ode_chk <- sim_kill |>
+  filter(time == 24) |>
+  mutate(decline_ode = 6.9 - log10(bact), decline_closed = 24 * kill_rate(xmic * mic))
+stopifnot(all(abs(ode_chk$decline_ode - ode_chk$decline_closed) < 1e-4))
+
+ggplot(sim_kill, aes(time, log_cfu, colour = factor(xmic))) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "x MIC",
+    caption = "Kill-rate model over 0-48 h (compare Figure 2 of Li 2025)."
+  )
+```
+
+The model has no growth term, no detection-limit floor and no regrowth, so it
+reproduces the average 0-48 h decline of Figure 2, not the shape of each curve.
+
+# Part 3 - PK/PD-index models
+
+E is the largest fall of the count from the starting inoculum (log10 CFU/mL)
+in each dynamic time-kill curve of Figure 4. The two models differ only in the
+index and the Table 4 row.
+
+## Which equation form?
+
+The printed equation and the additive form `E = E0 + Emax Ce^N / (EC50^N + Ce^N)`
+use the same four Table 4 numbers but give different curves. The points below
+were read from Figure 6 by the maintainers.
+
+```{r form}
+mod_t <- rxode2::rxode(readModelDb("Li_2025_cefquinome_tmbc"))
+mod_a <- rxode2::rxode(readModelDb("Li_2025_cefquinome_aucmbc"))
+
+additive <- function(x, mod) {
+  th <- mod$theta
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  th[["e0"]] + th[["emax"]] * x^hill / (x^hill + ec50^hill)
+}
+printed <- function(x, mod) {
+  th <- mod$theta
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  th[["emax"]] - (th[["emax"]] - th[["e0"]]) * x^hill / (x^hill + ec50^hill)
+}
+r2 <- function(obs, pred) 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+
+fig6a <- tibble::tibble(
+  x = c(0, 26, 39, 80, 82, 99, 99, 99),
+  E = c(-4.15, -3.80, -3.95, -5.30, -5.50, -6.48, -6.55, -6.80)
+)
+fig6b <- tibble::tibble(
+  x = c(42, 70, 100, 155, 228, 245, 292),
+  E = c(-3.80, -3.95, -5.30, -5.50, -6.55, -6.50, -6.80)
+)
+
+fit_tab <- tibble::tibble(
+  Index = c("%T > MBC", "AUC0-72h/MBC"),
+  `R^2 Table 4` = c(0.99, 0.90),
+  `R^2 additive` = c(r2(fig6a$E, additive(fig6a$x, mod_t)), r2(fig6b$E, additive(fig6b$x, mod_a))),
+  `R^2 printed` = c(r2(fig6a$E, printed(fig6a$x, mod_t)), r2(fig6b$E, printed(fig6b$x, mod_a)))
+)
+knitr::kable(fit_tab, digits = 2, caption = "Agreement with the points read from Figure 6.")
+
+stopifnot(
+  # Figure 6A fitted curve: -3.96 flat to 40 %, -5.24 at 80 %, -6.60 at 100 %.
+  abs(additive(40, mod_t) - (-3.97)) < 0.02,
+  abs(additive(80, mod_t) - (-5.24)) < 0.03,
+  abs(additive(100, mod_t) - (-6.60)) < 0.02,
+  fit_tab$`R^2 additive`[1] > 0.95,
+  fit_tab$`R^2 additive`[2] > 0.85,
+  all(fit_tab$`R^2 printed` < 0),
+  # Printed form, AUC index: effect weakens as exposure rises.
+  printed(300, mod_a) > printed(0, mod_a)
+)
+```
+
+Only the additive form fits the published points; the printed equation fits
+worse than a flat line for both indices. The packaged models therefore use the
+additive form with Table 4 unchanged.
+
+```{r fig6, fig.height = 3.8}
+curves <- bind_rows(
+  tibble::tibble(x = seq(0, 100, length.out = 201), panel = "A: %T > MBC") |>
+    mutate(E = additive(x, mod_t)),
+  tibble::tibble(x = seq(0, 500, length.out = 201), panel = "B: AUC0-72h/MBC (h)") |>
+    mutate(E = additive(x, mod_a))
+)
+pts <- bind_rows(
+  mutate(fig6a, panel = "A: %T > MBC"),
+  mutate(fig6b, panel = "B: AUC0-72h/MBC (h)")
+)
+ggplot(curves, aes(x, E)) +
+  geom_line() +
+  geom_point(data = pts, shape = 1, colour = "red", size = 2.5) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "PK/PD index", y = "E (log10 CFU/mL)",
+    caption = "Replicates Figure 6 of Li 2025. Points: values read from the figure."
+  )
+```
+
+## The model files give the same curve
+
+```{r rxsolve-index}
+idx_t <- c(0, 25, 50, 75, 85.62, 100)
+idx_a <- c(0, 50, 147.08, 300, 500)
+sol_t <- as.data.frame(rxode2::rxSolve(
+  mod_t, data.frame(id = seq_along(idx_t), time = 0, evid = 0, FTMBC_CEFQ = idx_t)
+))
+sol_a <- as.data.frame(rxode2::rxSolve(
+  mod_a, data.frame(id = seq_along(idx_a), time = 0, evid = 0, AUCMBC_CEFQ = idx_a)
+))
+stopifnot(
+  all(abs(sol_t$log_cfu - (6.7 + additive(idx_t, mod_t))) < 1e-8),
+  all(abs(sol_a$log_cfu - (6.7 + additive(idx_a, mod_a))) < 1e-8)
+)
+```
+
+`log_cfu` is the count at the low point of the curve, `log10_cfu0 + E`; at
+100 %T > MBC it is near 0, matching the eradication of the 1-1.5 mg/L arms.
+
+## Indices from the PK model
+
+Li 2025 formed both indices from the measured concentration curves. The
+packaged PK model gives the indices below over 0-72 h (0.25 h grid).
+
+```{r index-from-pk}
+idx_pk <- sim_pk |>
+  filter(time <= 72) |>
+  group_by(group) |>
+  summarise(
+    pct_t_mbc = 100 * mean(Cc[time < 72] > 0.125),
+    auc_mbc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 0.125,
+    .groups = "drop"
+  )
+idx_pk |>
+  rename("Regimen" = group, "%T > MBC" = pct_t_mbc, "AUC0-72h/MBC (h)" = auc_mbc) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # Figure 6B spans about 42-292 h.
+  min(idx_pk$auc_mbc) > 30, max(idx_pk$auc_mbc) < 320
+)
+```
+
+The reconstructed AUC0-72h/MBC values span the same range as Figure 6B. The
+high single doses stay above the MBC for less than 72 h in the PK model,
+whereas the measured curves of Figure 5 level off near 0.16-0.2 ug/mL, which is
+why Figure 6A places those arms at about 100 %. Supply the indices from the
+concentration course actually achieved.
+
+# Assumptions and deviations
+
+* **Printed index equation (misprint).** Section 2.10 prints
+  `E = Emax - (Emax - E0) Ce^N / (EC50^N + Ce^N)`. With Table 4 it fails to
+  reproduce Figure 6 and reverses the AUC0-72h/MBC response, so it is treated
+  as a misprint and the additive form `E = E0 + Emax Ce^N / (EC50^N + Ce^N)` is
+  used with the Table 4 values unchanged (see Part 3). The maintainers have
+  asked the authors to confirm the fitted form.
+* **Figure 6B curve.** The curve drawn in Figure 6B is slightly flatter at its
+  ends than the Table 4 values; the table is followed.
+* **Index window.** The 0-72 h window of %T > MBC is inferred from the paired
+  AUC0-72h/MBC index and from Figure 6A.
+* **Doses.** Amounts are the named concentration times the central volume; the
+  Table 2 "Total dose" row (15 x the named concentration) is not used.
+* **Kill-rate window.** Table 1 is the 0-48 h window; the 0.22 h^-1 maximum
+  quoted for 0-24 h has no printed parameters.
+* **Starting densities** (6.9 and 6.7 log10 CFU/mL) were read from Figures 2
+  and 4.
+* **No variability.** Only R^2 is reported, so residual SDs are fixed at 0.
+* **Errata.** No correction notice was found for the article (checked
+  2026-12-24).

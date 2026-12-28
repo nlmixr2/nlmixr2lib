@@ -1,0 +1,39 @@
+names:
+- SCORE_CHILD_PUGH
+type: count
+scope: general
+units: (score)
+description: 'Child-Pugh numerical score of hepatic impairment: the sum of five items
+  (total bilirubin, serum albumin, prothrombin time / INR, ascites, hepatic encephalopathy),
+  each scored 1-3, total 5-15. Higher values = more severe impairment. Class A = 5-6,
+  class B = 7-9, class C = 10-15. Units: an integer score, 5-15.'
+source_aliases:
+- alias: SCORE_CTP
+  note: '`SCORE_CTP` -- spelling in `Esmaeili_2022_rivaroxaban.R`.'
+  from: bullet
+- alias: CTP_SCORE
+  note: '`CTP_SCORE` -- spelling in `Chi_2018_propofol.R`.'
+  from: bullet
+- alias: CPS
+  note: '`CPS` -- Katsube 2019 abbreviation (''Child-Pugh score'').'
+  from: bullet
+- alias: CPS2
+  note: '`CPS2` -- Katsube 2019 indicator (1 for CPS >= 9); derived inside the model
+    from this column.'
+  from: bullet
+example_models:
+- Katsube_2019_lusutrombopag.R
+- Chi_2018_propofol.R
+- Esmaeili_2022_rivaroxaban.R
+notes: 'Reference: the score is carried as the raw number so that any cut-point a
+  model applies stays visible in `model()`. A model that uses a threshold derives
+  the indicator itself (e.g. `cps_ge9 <- SCORE_CHILD_PUGH >= 9`) and records the threshold
+  in `covariateData[[SCORE_CHILD_PUGH]]$notes`. Use this column when the source uses
+  the numerical score or a threshold that does not coincide with the class boundaries
+  (a score >= 9 straddles classes B and C). When the source uses the Child-Pugh class
+  itself, use the `HEPIMP_MILD` / `HEPIMP_MOD` / `HEPIMP_SEV` / `HEPIMP_MODSEV` indicators
+  instead. Not defined for subjects without liver disease; a model must state what
+  value healthy subjects carry. Distinct from the MELD score, which is a different
+  instrument on a different scale.'
+gloss: canonical for Child-Pugh numerical score
+section: Renal-replacement-therapy (RRT) family -- section-header policy

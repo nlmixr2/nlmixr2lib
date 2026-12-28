@@ -1,0 +1,43 @@
+names:
+- REGION_EASTASIA
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled at a study site in the East Asian region, 0 = enrolled
+  elsewhere. Multi-country regional grouping (broader than a single-country `REGION_<COUNTRY>`
+  indicator, narrower than a Rest-of-World `REGION_ROW` bucket). The exact country
+  membership is protocol-specific and must be documented in per-model `covariateData[[REGION_EASTASIA]]$notes`.
+  Distinct from the `RACE_ASIAN*` family: `REGION_EASTASIA` records where a subject
+  was enrolled, not self-reported race; source papers routinely test the two separately
+  and can find one significant and the other not.'
+reference_category: 0 (non-East-Asian region).
+source_aliases:
+- alias: EASIAFL
+  note: '`EASIAFL` -- East Asian flag; used in `Cammarata_2024_sulbactam_durlobactam.R`
+    (Table 1 rows `CLEASIAFL1` and `V1EASIAFL1`).'
+  from: bullet
+- alias: EAST_ASIA
+  note: '`EAST_ASIA`, `REGION = East Asia` -- variant spellings of the same regional
+    grouping.'
+  from: bullet
+- alias: RGN
+  note: '`RGN` / `RGNF` -- Zhou 2018 names the covariate `RGN` and its coefficient
+    `RGNF` ("effect of RGN on F"); the two levels are "East (i.e. Asia/Japan)" and
+    "West".'
+  from: bullet
+example_models:
+- Zhou_2018_alisertib.R
+- Cammarata_2024_sulbactam_durlobactam.R
+- Mandema_2011_biologicDMARDs_mbma.R
+- Larson_2026_sulbactam_durlobactam_pediatric_allometry.R
+- Wang_2020_delamanid.R
+- Fediuk_2021b_ertugliflozin_esea.R
+- Chen_2026_danicopan.R
+notes: Scope `specific`, matching every other member of the `REGION_*` family. Sibling
+  to the single-country `REGION_JAPAN` / `REGION_FRANCE` /... entries and to `REGION_EUROPE`
+  / `REGION_ROW`. When a source paper reports BOTH a region effect and a race effect,
+  register the race arm separately under the `RACE_*` family and keep the two columns
+  distinct -- Cammarata 2024 explicitly found race and country of origin non-significant
+  while East Asian region was significant.
+gloss: canonical for East Asian region-of-origin study-site indicator
+section: Geographic / enrollment-country indicators

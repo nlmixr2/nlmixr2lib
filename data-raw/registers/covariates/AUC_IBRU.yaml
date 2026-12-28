@@ -1,0 +1,44 @@
+names:
+- AUC_IBRU
+type: continuous
+scope: specific
+units: h*ng/mL
+description: 'Daily 0-24 h area under the plasma concentration-time curve of ibrutinib,
+  used as the systemic-exposure driver in ibrutinib exposure-response models. Dose-step-varying:
+  the value tracks the patient''s currently assigned daily ibrutinib dose level (420,
+  280 or 140 mg/day in the de-escalation schedules simulated by Ibrahim 2023; 420
+  and 840 mg/day in the PCYC-1102 study itself) and drops to 0 during treatment interruptions.
+  Ibrahim 2023 selected AUC(0-24) rather than a concentration because ibrutinib''s
+  half-life is short (4-13 h) and daily AUC has been proposed as the surrogate exposure
+  metric for its therapeutic drug monitoring. Units: document per-model via `covariateData[[AUC_IBRU]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: DAILYAUC
+  note: '`DAILYAUC` -- printed name in the Ibrahim 2023 nlmixr control streams (Supporting
+    Information S4, `auc <- DAILYAUC` in run100 / run200 / run300).'
+  from: bullet
+example_models:
+- Ibrahim_2023_ibrutinib_leukocyte_spd.R
+- Ibrahim_2023_ibrutinib_sbp.R
+- Ibrahim_2023_ibrutinib_dbp.R
+- Ibrahim_2025_ibrutinib_cll.R
+- Ibrahim_2025_ibrutinib_bp.R
+- Ibrahim_2025_ibrutinib_venetoclax.R
+notes: 'Reference: enters saturable Emax / Imax forms of the shape `AUC_IBRU / (AUC50
+  + AUC_IBRU)` rather than a centred-deviation or power form. Reference (half-maximal)
+  values observed: 34.1 h*ng/mL for inhibition of phosphorylated-Btk production (Ibrahim
+  2023 Table 1, `IAUC50,pBTK`); 91.7 h*ng/mL for stimulation of systolic blood pressure
+  and 63.1 h*ng/mL for diastolic blood pressure (Ibrahim 2023 Table 2, `AUC50,sBP`
+  / `AUC50,dBP`). Specific scope; ibrutinib-specific. Follows the `AUC_<DRUG>` sibling
+  family (`AUC_CARBO`, `AUC_GEM`, `AUC_LCM`, `AUC_CBZ`, `AUC_PAZO`, `AUC_GCV`, `AUC_RTV`,
+  `AUC_EMPA`). As with `AUC_LCM`, downstream users must compute the per-subject daily
+  AUC from an ibrutinib popPK model rather than from this register -- Ibrahim 2023
+  integrated individual post hoc profiles of the two-compartment ibrutinib popPK model
+  of Marostica et al. (Cancer Chemother Pharmacol. 2015;75(1):111-121), which is not
+  currently part of nlmixr2lib. Because all three Ibrahim 2023 models use the *same*
+  exposure column with *different* half-maximal constants, the ratio of those constants
+  is itself interpretable: `AUC50,sBP` and `AUC50,dBP` are about three and two times
+  `IAUC50,pBTK`, which is the quantitative basis for the paper''s finding that dose
+  de-escalation sheds hypertension risk faster than it sheds efficacy.'
+gloss: canonical for daily AUC(0-24) of ibrutinib
+section: Drug exposure metrics
