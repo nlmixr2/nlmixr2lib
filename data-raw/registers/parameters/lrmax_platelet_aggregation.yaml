@@ -1,0 +1,20 @@
+names:
+- lrmax_platelet_aggregation
+type: paper-named-param
+role: 'Log of the maximal platelet aggregation (%) reached at saturating antiplatelet
+  drug concentration, in the output''s own units. A member of the `lrmax_<output>`
+  family: the source estimates the attained level, not the decrement, so the inhibitory
+  term is written `platelet_aggregation = base - (base - rmax) * U^hill / (1 + U^hill)`.
+  Inside `model()` the bare name is `rmax_platelet_aggregation`.'
+source_aliases:
+- alias: Imax
+  note: '`Imax` -- Noh 2018 Table 1 and equation image e002 (`E = Base - (Base - Imax)
+    * U^gamma / (U50^gamma + U^gamma)`).'
+  from: bullet
+example_models: Noh_2018_indobufen.R
+notes: 'Do not encode the source''s `Imax` as `limax`: that name is an increment,
+  and reading 6.38 as the aggregation removed would leave a typical sample near 84%
+  rather than near 6% at full inhibition.'
+gloss: canonical log-transformed floor level of platelet aggregation under maximal
+  inhibition
+section: Paper-named mechanistic parameters

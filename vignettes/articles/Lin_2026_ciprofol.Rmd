@@ -1,0 +1,269 @@
+---
+title: "Ciprofol suppression of the intubation response (Lin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofol suppression of the intubation response (Lin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Lin X, Wan Q, Huang R, Li R, Hu M. (2026). Pump-Predicted Ciprofol
+  Ce50 for Suppressing the Cardiovascular Response to Tracheal Intubation During
+  Fixed Sufentanil-Esketamine Induction: An Age-Stratified Dixon Up-and-Down
+  Study. *Drug Des Devel Ther* 20:945.
+* Article: <https://doi.org/10.2147/DDDT.S658705>
+
+The model is a probit concentration-response regression. It gives the
+probability that tracheal intubation provokes no cardiovascular response, as a
+function of the ciprofol effect-site target concentration set on the
+CONCERT-III target-controlled-infusion (TCI) pump. All patients first received
+sufentanil 0.3 ug/kg and esketamine 0.3 mg/kg. The authors fitted the two age
+cohorts separately (Figure 3 legend; Supplementary Table S6A, models 1 and 7):
+
+* ages 45-64: P = Phi(-7.3461 + 7.4108 x Ce)
+* ages 65-79: P = Phi(-32.4576 + 29.1811 x Ce)
+
+The packaged file holds both fits in one model. The 45-64 cohort is the
+reference, and the `AGE_GE65` indicator shifts the intercept and the slope.
+This is the raw-concentration form of the authors' combined probit model
+(Supplementary Table S2B).
+
+The concentration is the value the pump displays. The pump's ciprofol PK model
+and its ke0 are proprietary and unpublished, and no plasma concentrations were
+measured. So `CEFFECT` here means "the CONCERT-III target", and it cannot be
+generated from any published ciprofol PK model. The model has no dose, no ODE
+and no PK layer.
+
+```{r load}
+mod_fn <- readModelDb("Lin_2026_ciprofol")
+mod <- rxode2::rxode2(mod_fn)
+```
+
+# Population
+
+Fifty-three adults having elective surgery with single-lumen tracheal intubation
+took part at one Chinese centre in 2026 (Lin 2026 Table 1):
+
+* 32 aged 45-64 years (53.2 +/- 5.8) and 21 aged 65-79 years (69.3 +/- 3.1).
+  Each age band ran its own Dixon up-and-down sequence.
+* 23 women and 30 men; BMI 23.7 +/- 2.3 and 23.4 +/- 2.2 kg/m^2; ASA II 47,
+  ASA III 6.
+* Hypertension 10/32 and 12/21; baseline MAP 93.2 +/- 11.5 and
+  99.1 +/- 7.8 mmHg.
+* Each sequence started at a target of 1.10 ug/mL. The target moved up or down
+  by 0.05 ug/mL depending on the previous participant's response, and the
+  sequence stopped one participant after the seventh no-response-to-response
+  reversal.
+* A response was a MAP or HR increase of at least 20% within 3 min of tube
+  placement, HR above 120 beats/min, SBP above 180 mmHg, or inadequate
+  hypnotic depth at the target.
+
+```{r population}
+str(mod$meta$population)
+```
+
+# Source trace
+
+| Parameter | Value | Source |
+|---|---|---|
+| `probite0` | -7.3461 | Figure 3 legend, 45-64 intercept; Table S6A model 1 |
+| `e_ceffect_probit` | 7.4108 mL/ug | Figure 3 legend, 45-64 slope (Table S6A prints 7.4107) |
+| `e_age_ge65_probite0` | -25.1115 | -32.4576 - (-7.3461); Figure 3 legend, Table S6A model 7 |
+| `e_age_ge65_ceffect_probit` | 21.7703 mL/ug | 29.1811 - 7.4108; Figure 3 legend, Table S6A model 7 |
+| `addSd_prob_no_cvresp_intubation` | 0.001, fixed | not from source (placeholder) |
+| Probit link `pnorm()` | | Methods, Statistical Analysis: pi = Phi(alpha + beta Ce) |
+| Cohort indicator | middle-aged 0, older 1 | Methods; Table S2B note |
+
+# Virtual cohort
+
+The model takes one value per subject, so the "cohort" is a grid of target
+concentrations crossed with the two age bands. There is nothing random to draw:
+the source model has no between-subject variability.
+
+```{r grid}
+grid <- expand.grid(
+  CEFFECT = seq(0.70, 1.40, by = 0.005),
+  AGE_GE65 = c(0L, 1L)
+) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    time = 0,
+    evid = 0,
+    cohort = ifelse(AGE_GE65 == 1L, "Ages 65-79", "Ages 45-64")
+  )
+
+sim <- rxode2::rxSolve(mod, events = grid, keep = c("cohort")) |>
+  as.data.frame()
+```
+
+# Replicate Figure 3
+
+The points are the observed proportions with no response at each target
+(Supplementary Table S3), sized by the number of participants.
+
+```{r observed}
+obs <- data.frame(
+  cohort = c(rep("Ages 45-64", 7), rep("Ages 65-79", 4)),
+  CEFFECT = c(0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.05, 1.10, 1.15, 1.20),
+  no_resp = c(0, 1, 3, 4, 4, 4, 1, 0, 4, 5, 1),
+  n = c(1, 4, 7, 7, 7, 5, 1, 4, 10, 6, 1)
+) |>
+  dplyr::mutate(
+    AGE_GE65 = as.integer(cohort == "Ages 65-79"),
+    prop = no_resp / n
+  )
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Lin 2026: probability of no cardiovascular response to intubation against the pump-predicted ciprofol effect-site target."}
+ggplot(sim, aes(CEFFECT, prob_no_cvresp_intubation, colour = cohort)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = obs, aes(CEFFECT, prop, size = n), shape = 1) +
+  geom_hline(yintercept = 0.5, linetype = 3) +
+  labs(
+    x = "Pump-predicted ciprofol effect-site target, CEFFECT (ug/mL)",
+    y = "P(no cardiovascular response)",
+    colour = NULL, size = "Participants"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Checks against the paper
+
+## Ce50
+
+The concentration giving a probability of 0.5 is where the linear predictor is
+zero. It should match the Probit Ce50 in Table 2 (0.991 and 1.112 ug/mL).
+
+```{r ce50}
+p <- mod$theta
+ce50 <- data.frame(
+  cohort = c("Ages 45-64", "Ages 65-79"),
+  model = c(
+    -p[["probite0"]] / p[["e_ceffect_probit"]],
+    -(p[["probite0"]] + p[["e_age_ge65_probite0"]]) /
+      (p[["e_ceffect_probit"]] + p[["e_age_ge65_ceffect_probit"]])
+  ),
+  paper = c(0.991, 1.112)
+)
+knitr::kable(
+  ce50 |>
+    dplyr::rename("Cohort" = cohort, "Model Ce50 (ug/mL)" = model, "Table 2 Probit Ce50 (ug/mL)" = paper),
+  digits = 4
+)
+stopifnot(all(abs(ce50$model - ce50$paper) < 0.0005))
+```
+
+The solved model gives the same probability of 0.5 at those concentrations.
+
+```{r ce50-solve}
+at50 <- data.frame(
+  id = 1:2, time = 0, evid = 0,
+  AGE_GE65 = c(0L, 1L), CEFFECT = ce50$model
+)
+p50 <- as.data.frame(rxode2::rxSolve(mod, events = at50))$prob_no_cvresp_intubation
+p50
+stopifnot(all(abs(p50 - 0.5) < 1e-6))
+```
+
+## Combined model (Supplementary Table S2B)
+
+The authors' combined model uses the scaled concentration (Ce - 1.10)/0.05.
+Rewriting the packaged coefficients on that scale should give the printed
+coefficients to their three decimals.
+
+```{r s2b}
+s2b <- data.frame(
+  term = c("Intercept (45-64, Ce = 1.10)", "Slope per 0.05 ug/mL (45-64)",
+           "Older vs middle-aged at Ce = 1.10", "Age cohort x Ce (per 0.05)"),
+  model = c(
+    p[["probite0"]] + 1.10 * p[["e_ceffect_probit"]],
+    0.05 * p[["e_ceffect_probit"]],
+    p[["e_age_ge65_probite0"]] + 1.10 * p[["e_age_ge65_ceffect_probit"]],
+    0.05 * p[["e_age_ge65_ceffect_probit"]]
+  ),
+  paper = c(0.806, 0.371, -1.164, 1.089)
+)
+knitr::kable(
+  s2b |> dplyr::rename("Term" = term, "Packaged model" = model, "Table S2B / S9A" = paper),
+  digits = 4
+)
+stopifnot(all(abs(s2b$model - s2b$paper) < 0.0015))
+```
+
+## Expected against observed counts
+
+The fitted probit puts the expected number of participants with no response
+close to the observed count in each cohort. Without a random effect, the
+expected count is just the sum of the model probabilities at each
+participant's target.
+
+```{r counts}
+obs_pred <- as.data.frame(
+  rxode2::rxSolve(
+    mod,
+    events = obs |> dplyr::mutate(id = seq_len(dplyr::n()), time = 0, evid = 0),
+    keep = c("cohort", "no_resp", "n")
+  )
+)
+counts <- obs_pred |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    observed = sum(no_resp),
+    expected = sum(n * prob_no_cvresp_intubation),
+    participants = sum(n),
+    .groups = "drop"
+  )
+knitr::kable(
+  counts |> dplyr::rename("Cohort" = cohort, "Observed no response" = observed,
+                          "Expected no response" = expected, "Participants" = participants),
+  digits = 2
+)
+stopifnot(all(abs(counts$observed - counts$expected) < 1))
+```
+
+# PKNCA
+
+PKNCA does not apply. The model has no concentration-time profile, only a
+probability at one target concentration per subject.
+
+# Assumptions and deviations
+
+* **Device-specific exposure.** `CEFFECT` is the effect-site target displayed
+  by the CONCERT-III pump, whose ciprofol model and ke0 are not published. The
+  model should not be driven with concentrations from another pump or from a
+  published ciprofol PK model, and the Ce50 values are not individual dosing
+  targets.
+* **Co-induction.** All participants received fixed sufentanil and esketamine.
+  The model describes ciprofol under that regimen only.
+* **One file for two fits.** The two cohort fits are encoded as reference plus
+  `AGE_GE65` shifts. The shifts are the differences between the printed
+  coefficients, so each cohort's curve is reproduced exactly. They are not
+  separately estimated parameters.
+* **Slope rounding.** The Figure 3 legend prints the 45-64 slope as 7.4108 and
+  Supplementary Table S6A prints 7.4107. The main-text value is used; the
+  difference moves Ce50 by less than 0.0001 ug/mL.
+* **Placeholder residual error.** The source likelihood is Bernoulli with no
+  random effects. The additive SD of 0.001 on the probability is not a
+  published quantity; it only gives rxode2 an error model.
+* **Excluded analyses.** The reversal-midpoint Ce50, the centred isotonic
+  regression, the logit and complementary log-log refits, the log(Ce) refits,
+  and the norepinephrine- and baseline-MAP/HR-adjusted models
+  (Supplementary Tables S6-S10) are post hoc sensitivity analyses and are not
+  packaged. The haemodynamic linear regressions (Supplementary Table S2A) print
+  no intercepts and are not packaged either.
+* **Range.** The fits are supported only over the targets studied: 0.85-1.15
+  ug/mL for ages 45-64 and 1.05-1.20 ug/mL for ages 65-79.

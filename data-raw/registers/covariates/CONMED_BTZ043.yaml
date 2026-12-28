@@ -1,0 +1,23 @@
+names:
+- CONMED_BTZ043
+type: binary
+scope: general
+units: (binary)
+description: '1 = the antituberculosis benzothiazinone BTZ-043 is coadministered with
+  the modelled drug (e.g., BPaLT regimen: bedaquiline, pretomanid, linezolid plus
+  BTZ-043 100 mg/kg twice daily in mice); 0 = the modelled drug is administered without
+  BTZ-043 (e.g., BPaL regimen alone).'
+reference_category: 0 (no concomitant BTZ-043).
+source_aliases:
+- alias: BPaLT
+  note: '`BPaLT` / `coadministration with BTZ-043` -- Ngara 2025 Methods (''coadministration
+    with BTZ-043 was included in the mouse-PK model as a binary covariate'') and Table
+    2 (`CLT/F`, `FT`).'
+  from: bullet
+example_models:
+- Ngara_2025_bedaquiline_mouse.R
+- Ngara_2025_pretomanid_mouse.R
+- Ngara_2025_linezolid_mouse.R
+notes: Auto-approved member of the `CONMED_<INN>` family.
+gloss: canonical for concomitant BTZ-043 coadministration indicator
+section: In-vitro signaling-network perturbation inputs

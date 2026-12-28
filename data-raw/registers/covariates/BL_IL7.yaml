@@ -1,0 +1,30 @@
+names:
+- BL_IL7
+type: continuous
+scope: specific
+units: pmol/L
+description: 'Subject-specific observed baseline (pre-dose) serum concentration of
+  endogenous interleukin-7, carried as a covariate. Used when the assay cannot distinguish
+  endogenous IL-7 from an IL-7-based drug, so the model prediction is the drug concentration
+  plus this baseline (Byun 2024 S1 Text (e)-(h) `$ERROR`: `IPRED = BASE + Cf`). Units:
+  IL-7 molar basis. Document per-model via `covariateData[[BL_IL7]]$units`; IL-7 (about
+  17.4 kDa mature protein, 20.5 kDa as the IL-7 part of efineptakin alfa per the Byun
+  2024 control stream) is also reported in pg/mL or ng/mL.'
+source_aliases:
+- alias: BASE
+  note: '`BASE` -- per-subject column (`BASEpM`) in Byun 2024 S2 Table and `$INPUT`
+    of S1 Text (e)-(h).'
+  from: bullet
+example_models:
+- Byun_2024_efineptakin_alfa_tmdd.R
+- Byun_2024_efineptakin_alfa_mtmdd.R
+- Byun_2024_efineptakin_alfa_qtmdd.R
+- Byun_2024_efineptakin_alfa_ptmdd.R
+notes: 'Reference: added to the predicted drug concentration, no normalisation. Byun
+  2024 case-2 dataset (S2 Table) baselines range 1.51-4.98 pmol/L across 24 healthy
+  subjects. Member of the `BL_<analyte>` family (`BL_E2`, `BL_PARP_PBL`, `BL_TGN_RBC`,
+  `BL_MTX_RBC`): an observed baseline carried as data. A model that ESTIMATES the
+  endogenous baseline instead uses a parameter (`lbl_il7` in `Park_2025_efineptakin_alfa.R`),
+  not this column.'
+gloss: canonical for baseline endogenous serum interleukin-7 concentration
+section: Inflammation markers

@@ -1,0 +1,25 @@
+names:
+- cpeptide
+role: 'C-peptide species suffix for joint models that track plasma C-peptide alongside
+  insulin. C-peptide is not a metabolite of insulin: it is cleaved from proinsulin
+  and co-secreted with insulin in equimolar amounts, but unlike insulin it undergoes
+  negligible hepatic extraction, so its plasma kinetics (classically a two-compartment
+  model with Van Cauter 1992 population constants) are used to reconstruct the pancreatic
+  secretion rate by deconvolution. The suffix carries the whole C-peptide arm: compartments
+  `central_cpeptide` / `peripheral1_cpeptide`, parameters `lvc_cpeptide`, `lk12_cpeptide`,
+  `lk21_cpeptide`, `lkel_cpeptide`, and the observation `Cc_cpeptide` with residual
+  SD `propSd_cpeptide`. Insulin keeps the bare canonicals (`central` for a dosed exogenous
+  insulin, `insulin` for the endogenous secretion-driven state).'
+source_aliases:
+- alias: CP
+  note: '`CP`, `CPS` -- common paper abbreviations for plasma C-peptide (`CP_MT(t_i)`,
+    `V_CP1` in Piersanti 2024); not adopted because `cp` is ambiguous with a plasma
+    concentration.'
+  from: bullet
+example_models: Piersanti_2024_insulin.R
+notes: Written without the hyphen because state and parameter names must be syntactic
+  R names. A model in which C-peptide is the only analyte and nothing else is modelled
+  keeps the bare canonicals (`central`, `peripheral1`, `Cc`) and needs no suffix --
+  compare `Larizza_2018_insulinMinimalModel.R`.
+gloss: canonical C-peptide co-secreted analyte suffix
+section: Miscellaneous metabolite suffixes

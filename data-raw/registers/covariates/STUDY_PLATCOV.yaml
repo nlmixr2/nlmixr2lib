@@ -1,0 +1,28 @@
+names:
+- STUDY_PLATCOV
+type: binary
+scope: specific
+units: (binary)
+description: Subject is a PLATCOV trial participant (either arm) 1 = subject is a
+  participant of the PLATCOV antiviral platform trial in low-risk symptomatic COVID-19
+  (either the control or the nirmatrelvir/ritonavir arm);
+reference_category: 0 = NBA cohort (symptomatic Omicron infection)
+source_aliases:
+- alias: cat_Cohort
+  note: '`cat_Cohort` -- source spelling in `Esmaeili_2024_nirmatrelvir_covid19_platcov.R`;
+    no value transformation.'
+  from: bullet
+- alias: cat_Cohort
+  note: '`cat_Cohort` / `tCat_Cohort` (group `G_PLATCOV_PLATCOV_trtmnt` vs `G_NBA`)
+    -- Esmaeili 2024 Supplementary Table S5 and the authors'' deposited Monolix output.'
+  from: bullet
+example_models: Esmaeili_2024_nirmatrelvir_covid19_platcov.R
+notes: Monolix covariate tCat_Cohort (G_NBA vs G_PLATCOV_PLATCOV_trtmnt). Shifts log(tau)
+  by -0.831 and logit(tzero) by +1.05. Table S5 prints both rows as the deviation
+  'for NBA'; the deposited individual estimates put the NBA subjects at the reference
+  values (mean conditional eta about 0) and the PLATCOV subjects at the shifted ones,
+  and Results states the PLATCOV t0 is the larger. Time in PLATCOV is measured from
+  the baseline swab, in the NBA cohort from first detection. Auto-approved member
+  of the `STUDY_<id>` family.
+gloss: canonical for subject is a PLATCOV trial participant
+section: Formulation / assay / study

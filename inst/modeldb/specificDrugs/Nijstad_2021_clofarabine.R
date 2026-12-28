@@ -144,7 +144,7 @@ Nijstad_2021_clofarabine <- function() {
     #   RF = (eGFR (L/h) x 70/BW) / eGFR_STD,  eGFR_STD = 6 L/h
     #   V1 = V1_70kg x (BW/70)^1 ;  V2 = V2_70kg x (BW/70)^1
     #   Q  = Q_70kg  x (BW/70)^0.75
-    lcl_nonren <- log(24.0) ; label("Non-renal clearance at 70 kg (L/h)")                                  # Table 2 'CL non-renal,70 kg (L/h)' = 24.0 (95% CI 13.7-34.4)
+    lcl_nonrenal <- log(24.0) ; label("Non-renal clearance at 70 kg (L/h)")                                  # Table 2 'CL non-renal,70 kg (L/h)' = 24.0 (95% CI 13.7-34.4)
     lcl_renal  <- log(29.8) ; label("Renal clearance at 70 kg and relative renal function RF = 1 (L/h)")    # Table 2 'CL renal,70 kg (L/h)' = 29.8 (95% CI 23.9-36.1)
     lvc        <- log(268)  ; label("Central volume of distribution V1 at 70 kg (L)")                      # Table 2 'V1 70 kg (L)' = 268 (95% CI 234.8-296.6)
     lvp        <- log(186)  ; label("Peripheral volume of distribution V2 at 70 kg (L)")                   # Table 2 'V2 70 kg (L)' = 186 (95% CI 165.4-210.7)
@@ -191,7 +191,7 @@ Nijstad_2021_clofarabine <- function() {
 
     # Individual parameters. Allometric exponents 0.75 (CL, Q) and 1 (V1, V2)
     # were fixed a priori (Section 3.2).
-    cl <- (exp(lcl_nonren) + exp(lcl_renal) * rf) * (WT / 70)^0.75 * exp(etalcl + iov_cl)
+    cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * rf) * (WT / 70)^0.75 * exp(etalcl + iov_cl)
     vc <- exp(lvc + etalvc) * (WT / 70)
     vp <- exp(lvp + iov_vp) * (WT / 70)
     q <- exp(lq + etalq) * (WT / 70)^0.75

@@ -1,0 +1,10 @@
+names:
+- imax_onset_k
+type: bare-pk
+role: Bare (natural-scale) form of [[limax_onset_k]] (1 / time).
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: See [[limax_onset_k]].
+gloss: canonical bare rate coefficient of a rising maximal inhibition
+section: Paper-named mechanistic parameters

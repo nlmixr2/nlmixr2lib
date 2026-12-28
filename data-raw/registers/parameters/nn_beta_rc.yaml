@@ -1,0 +1,13 @@
+names:
+- nn_beta_rc
+type: paper-named-param
+role: Sharpness parameter of the softplus activation `softplus(x) = log(1 + exp(beta
+  * x)) / beta`, which approaches a rectified linear unit as beta grows. Unitless,
+  and normally fixed rather than estimated.
+source_aliases:
+- alias: beta
+  note: '`beta` -- Braem 2026 Supporting Information Equation 2.'
+  from: bullet
+example_models: Bram_2026_warfarin_node.R
+gloss: canonical NODE softplus sharpness, response-compartment production network
+section: Neural-ODE (NODE) network parameters

@@ -1,0 +1,23 @@
+names:
+- GSTA1_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject's *GSTA1* promoter diplotype places them in the poor-metabolizer
+  group (lower predicted promoter activity, therefore reduced glutathione-S-transferase
+  A1 expression and slower conjugation of GSTA1 substrates such as busulfan); 0 =
+  subject is a normal or rapid metabolizer. Time-fixed per subject (germline genotype-derived
+  phenotype). Companion to `GSTA1_RM` above.
+reference_category: 0. When paired with `GSTA1_RM`, both indicators = 0 indicates
+  a normal metabolizer.
+example_models: Nava_2018_busulfan.R
+notes: See the `GSTA1_RM` entry above for the family pattern, the choice of the `_RM`
+  suffix for the rapid stratum, why no `GSTA1_NM` companion is registered, and the
+  distinction from the measured-activity canonical `GST_BL_NMOL_MIN_ML`. A source
+  that genotypes only the -69C/T locus (rs3957357) resolves *GSTA1\*B* homozygotes
+  but cannot distinguish the `*B1b` haplotype or separate `*A2` / `*A3` from `*A1`
+  (Nava 2018 Discussion), so it cannot populate the rapid stratum; such a source should
+  use `GSTA1_PM` alone, or the SNP-level `SNP_GSTA1_RS3957357` canonical if one is
+  registered for it in future.
+gloss: canonical for GSTA1 poor-metabolizer diplotype-group indicator
+section: Concomitant / prior medication

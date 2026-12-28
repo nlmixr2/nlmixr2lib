@@ -1,0 +1,27 @@
+names:
+- Q_INDIV
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Individual point estimate of the modelled drug''s (apparent) intercompartmental
+  clearance between the central and first peripheral compartments, supplied per-subject
+  as a fixed data column. Companion to `CL_INDIV`, `VC_INDIV` and `VP_INDIV` in sequential
+  PK->PD encodings. Units: L/day in the Cerou 2024 models, L/h in `Du_2026_cendakimab.R`
+  (document per-model via `covariateData[[Q_INDIV]]$units`).'
+source_aliases:
+- alias: Q
+  note: '`Q` -- Monolix regressor in Cerou 2024 Data S1 (`Q={use=regressor}`); `Qi`
+    -- NONMEM data column in Du 2026 Data S1.'
+  from: header
+- alias: Qi
+  note: '`Q` -- Monolix regressor in Cerou 2024 Data S1 (`Q={use=regressor}`); `Qi`
+    -- NONMEM data column in Du 2026 Data S1.'
+  from: header
+example_models:
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` as `Q_INDIV` in place of an estimated
+  `q <- exp(lq + etalq)`. See `CL_INDIV` notes for the broader convention.'
+gloss: canonical for per-subject empirical-Bayes intercompartmental clearance
+section: Drug exposure metrics

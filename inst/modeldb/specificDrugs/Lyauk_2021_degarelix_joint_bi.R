@@ -47,6 +47,8 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 403L,

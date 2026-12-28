@@ -1,0 +1,14 @@
+names:
+- k_thioredoxin_reductase
+type: paper-named-param
+role: First-order rate constant (1 / time) at which thioredoxin reductase activity
+  returns to its reference level after inactivation, the restoring term of `d/dt(TR)
+  = k_thioredoxin_reductase * (TR0 - TR) - inactivation`. It sets how fast the reductase
+  pool recovers once the inactivating species is cleared.
+example_models: Stamatelos_2011_arsenic_hepatocyte.R
+notes: Registered 2026-12-26. Named for the enzyme rather than for the generic turnover
+  `kdeg` because the same model carries a separate inactivation rate constant for
+  the same pool; the pair is a recovery term and a loss term, not a synthesis/degradation
+  pair.
+gloss: canonical first-order recovery rate constant of thioredoxin reductase activity
+section: Paper-named mechanistic parameters

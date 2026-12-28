@@ -1,0 +1,33 @@
+names:
+- CONMED_AED
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on at least one concomitant antiepileptic drug (AED) other
+  than the modelled AED at the PK observation, 0 = on the modelled AED as monotherapy.
+  Time-varying when concurrent AEDs cycle on / off across study occasions, time-fixed
+  when the source paper analyses chronic-maintenance cohorts whose concurrent therapy
+  is unchanged across the analysis window.
+reference_category: 0 (modelled-AED monotherapy).
+source_aliases:
+- alias: CO_AED
+  note: '`CO_AED` -- used in `Yukawa_1990_phenytoin.R` (paper''s `CO` indicator inverted:
+    source `CO = 1` if PHT alone, theta_co otherwise; canonical `CONMED_AED = 1 -
+    CO_indicator` so 0 is the PHT-monotherapy reference).'
+  from: bullet
+example_models:
+- Yukawa_1990_phenytoin.R
+- Yukawa_2002_clonazepam_pediatric.R
+notes: Generic concomitant-AED indicator covering the heterogeneous mix of older AEDs
+  (PB, CBZ, VPA, primidone, clonazepam, etc.) studied alongside the modelled drug;
+  the per-paper list of qualifying AEDs must be documented in `covariateData[[CONMED_AED]]$notes`.
+  Distinct from drug-specific concomitant-AED indicators (e.g., a future `CONMED_PB`
+  for concomitant phenobarbital alone) which would warrant separate canonicals when
+  a paper distinguishes effects by AED class. When a paper distinguishes AED-count
+  tiers (monotherapy vs +1 AED vs +>=2 AEDs) rather than the pooled mono-vs-anything
+  contrast, pair `CONMED_AED` with the sibling [[CONMED_AED_GE2]] binary; the >=2-AEDs
+  tier is `CONMED_AED = 1` AND `CONMED_AED_GE2 = 1`, and data assemblers must enforce
+  that `CONMED_AED_GE2 = 1` implies `CONMED_AED = 1`. Follows the `CONMED_*` family
+  pattern (`CONMED_AZA`, `CONMED_NSAID`, etc.).
+gloss: canonical for any concomitant antiepileptic drug coadministration
+section: Concomitant / prior medication

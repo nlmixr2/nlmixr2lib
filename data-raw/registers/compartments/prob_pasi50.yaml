@@ -1,0 +1,14 @@
+names:
+- prob_pasi50
+role: Probability (0..1) that a patient with plaque psoriasis achieves at least a
+  50% reduction from their own baseline Psoriasis Area and Severity Index (PASI50).
+  Laxer sibling of `prob_pasi75` on the same cumulative scale (`prob_pasi50 >= prob_pasi75`).
+source_aliases:
+- alias: PASI50
+  note: '`PASI-50`, `PASI50`, `P(PASI50)`.'
+  from: header
+example_models: Okubo_2021_apremilast_pasi50.R
+notes: See `prob_pasi75`. A probability output in `[0, 1]`, not a PASI score; carries
+  a placeholder additive residual because the source likelihood is Bernoulli.
+gloss: canonical PASI50 responder-rate output
+section: Survival / dropout cumulative-hazard compartments

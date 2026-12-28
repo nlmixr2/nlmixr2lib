@@ -1,0 +1,20 @@
+names:
+- sd_mep_deltoid
+- sd_mep_abductor_pollicis_brevis
+- sd_mep_tibialis_anterior
+- sd_mep_abductor_hallucis
+role: 'Within-subject standard deviation (`sigma`, uV) of replicate intraoperative
+  MEP amplitudes in the named skeletal muscle, modelled as a bi-exponential function
+  of the mean MEP amplitude (`MEP_MEAN`) times `MEP_MEAN`: `sd_mep_<muscle> = cv_mep_<muscle>
+  * MEP_MEAN`.'
+source_aliases:
+- alias: sigma
+  note: '`sigma` (`sigma_Del`, `sigma_APB`, `sigma_TA`, `sigma_AH`) -- Chae 2024 Section
+    3.4, Figure 3B and Supplement Eqs. S8-S9.'
+  from: bullet
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Fitted
+  dependent variable in Chae 2024 Figure 3B; paired with the derived `cv_mep_<muscle>`
+  outputs and the `lcvamp_*` / `lamp50_*` parameters.
+gloss: canonical muscle-specific within-subject MEP standard deviation PD outputs
+section: Paper-specific PD-endpoint output states
