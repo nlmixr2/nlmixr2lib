@@ -163,18 +163,18 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # Residual blood volume as a fraction of tissue volume, from blood
     # remaining in rat tissues after bleeding (paper Section 4.3.1, ref
     # [33]); split into _bc and _plasma by haematocrit.
-    frb_adipose    <- fixed(0.00625 ); label("Residual blood volume fraction, adipose; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_adipose = 0.45 * 0.00625 * Vadipose
-    frb_bone       <- fixed(0.0191  ); label("Residual blood volume fraction, bone; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_bone = 0.45 * 0.0191 * Vbone
-    frb_brain      <- fixed(0.0135  ); label("Residual blood volume fraction, brain; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_brain = 0.45 * 0.0135 * Vbrain
-    frb_heart      <- fixed(0.061   ); label("Residual blood volume fraction, heart; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_heart = 0.45 * 0.061 * Vheart
-    frb_kidney     <- fixed(0.0458  ); label("Residual blood volume fraction, kidney; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_kidney = 0.45 * 0.0458 * Vkidney
-    frb_muscle     <- fixed(0.004   ); label("Residual blood volume fraction, muscle; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_muscle = 0.45 * 0.004 * Vmuscle
-    frb_skin       <- fixed(0.0021  ); label("Residual blood volume fraction, skin; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_skin = 0.45 * 0.0021 * Vskin
-    frb_liver      <- fixed(0.0572  ); label("Residual blood volume fraction, liver; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_liver = 0.45 * 0.0572 * Vliver
-    frb_pancreas   <- fixed(0.0321  ); label("Residual blood volume fraction, pancreas; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_pancreas = 0.45 * 0.0321 * Vpancreas
-    frb_spleen     <- fixed(0.321   ); label("Residual blood volume fraction, spleen; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_spleen = 0.45 * 0.321 * Vspleen
-    frb_gut        <- fixed(0.0104  ); label("Residual blood volume fraction, gut; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_gut = 0.45 * 0.0104 * Vgut
-    frb_lung       <- fixed(0.175   ); label("Residual blood volume fraction, lung; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_lung = 0.45 * 0.175 * Vlung
+    fvasc_adipose    <- fixed(0.00625 ); label("Residual blood volume fraction, adipose; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_adipose = 0.45 * 0.00625 * Vadipose
+    fvasc_bone       <- fixed(0.0191  ); label("Residual blood volume fraction, bone; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_bone = 0.45 * 0.0191 * Vbone
+    fvasc_brain      <- fixed(0.0135  ); label("Residual blood volume fraction, brain; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_brain = 0.45 * 0.0135 * Vbrain
+    fvasc_heart      <- fixed(0.061   ); label("Residual blood volume fraction, heart; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_heart = 0.45 * 0.061 * Vheart
+    fvasc_kidney     <- fixed(0.0458  ); label("Residual blood volume fraction, kidney; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_kidney = 0.45 * 0.0458 * Vkidney
+    fvasc_muscle     <- fixed(0.004   ); label("Residual blood volume fraction, muscle; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_muscle = 0.45 * 0.004 * Vmuscle
+    fvasc_skin       <- fixed(0.0021  ); label("Residual blood volume fraction, skin; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_skin = 0.45 * 0.0021 * Vskin
+    fvasc_liver      <- fixed(0.0572  ); label("Residual blood volume fraction, liver; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_liver = 0.45 * 0.0572 * Vliver
+    fvasc_pancreas   <- fixed(0.0321  ); label("Residual blood volume fraction, pancreas; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_pancreas = 0.45 * 0.0321 * Vpancreas
+    fvasc_spleen     <- fixed(0.321   ); label("Residual blood volume fraction, spleen; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_spleen = 0.45 * 0.321 * Vspleen
+    fvasc_gut        <- fixed(0.0104  ); label("Residual blood volume fraction, gut; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_gut = 0.45 * 0.0104 * Vgut
+    fvasc_lung       <- fixed(0.175   ); label("Residual blood volume fraction, lung; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_lung = 0.45 * 0.175 * Vlung
 
     # Extracellular water as a fraction of tissue volume, as implemented in
     # the Simcyp Simulator V21 (paper Section 4.1, ref [14]). Intracellular
@@ -318,63 +318,63 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     v_portal_bc       <- hct * v_portal
 
     v_adipose            <- fvol_adipose * bw / density
-    v_adipose_bc         <- hct * frb_adipose * v_adipose
-    v_adipose_plasma     <- (1 - hct) * frb_adipose * v_adipose
+    v_adipose_bc         <- hct * fvasc_adipose * v_adipose
+    v_adipose_plasma     <- (1 - hct) * fvasc_adipose * v_adipose
     v_adipose_ew         <- few_adipose * v_adipose
     v_adipose_iw         <- v_adipose - (v_adipose_bc + v_adipose_plasma + v_adipose_ew)
     v_bone               <- fvol_bone * bw / density
-    v_bone_bc            <- hct * frb_bone * v_bone
-    v_bone_plasma        <- (1 - hct) * frb_bone * v_bone
+    v_bone_bc            <- hct * fvasc_bone * v_bone
+    v_bone_plasma        <- (1 - hct) * fvasc_bone * v_bone
     v_bone_ew            <- few_bone * v_bone
     v_bone_iw            <- v_bone - (v_bone_bc + v_bone_plasma + v_bone_ew)
     v_brain              <- fvol_brain * bw / density
-    v_brain_bc           <- hct * frb_brain * v_brain
-    v_brain_plasma       <- (1 - hct) * frb_brain * v_brain
+    v_brain_bc           <- hct * fvasc_brain * v_brain
+    v_brain_plasma       <- (1 - hct) * fvasc_brain * v_brain
     v_brain_ew           <- few_brain * v_brain
     v_brain_iw           <- v_brain - (v_brain_bc + v_brain_plasma + v_brain_ew)
     v_heart              <- fvol_heart * bw / density
-    v_heart_bc           <- hct * frb_heart * v_heart
-    v_heart_plasma       <- (1 - hct) * frb_heart * v_heart
+    v_heart_bc           <- hct * fvasc_heart * v_heart
+    v_heart_plasma       <- (1 - hct) * fvasc_heart * v_heart
     v_heart_ew           <- few_heart * v_heart
     v_heart_iw           <- v_heart - (v_heart_bc + v_heart_plasma + v_heart_ew)
     v_kidney             <- fvol_kidney * bw / density
-    v_kidney_bc          <- hct * frb_kidney * v_kidney
-    v_kidney_plasma      <- (1 - hct) * frb_kidney * v_kidney
+    v_kidney_bc          <- hct * fvasc_kidney * v_kidney
+    v_kidney_plasma      <- (1 - hct) * fvasc_kidney * v_kidney
     v_kidney_ew          <- few_kidney * v_kidney
     v_kidney_iw          <- v_kidney - (v_kidney_bc + v_kidney_plasma + v_kidney_ew)
     v_muscle             <- fvol_muscle * bw / density
-    v_muscle_bc          <- hct * frb_muscle * v_muscle
-    v_muscle_plasma      <- (1 - hct) * frb_muscle * v_muscle
+    v_muscle_bc          <- hct * fvasc_muscle * v_muscle
+    v_muscle_plasma      <- (1 - hct) * fvasc_muscle * v_muscle
     v_muscle_ew          <- few_muscle * v_muscle
     v_muscle_iw          <- v_muscle - (v_muscle_bc + v_muscle_plasma + v_muscle_ew)
     v_skin               <- fvol_skin * bw / density
-    v_skin_bc            <- hct * frb_skin * v_skin
-    v_skin_plasma        <- (1 - hct) * frb_skin * v_skin
+    v_skin_bc            <- hct * fvasc_skin * v_skin
+    v_skin_plasma        <- (1 - hct) * fvasc_skin * v_skin
     v_skin_ew            <- few_skin * v_skin
     v_skin_iw            <- v_skin - (v_skin_bc + v_skin_plasma + v_skin_ew)
     v_liver              <- fvol_liver * bw / density
-    v_liver_bc           <- hct * frb_liver * v_liver
-    v_liver_plasma       <- (1 - hct) * frb_liver * v_liver
+    v_liver_bc           <- hct * fvasc_liver * v_liver
+    v_liver_plasma       <- (1 - hct) * fvasc_liver * v_liver
     v_liver_ew           <- few_liver * v_liver
     v_liver_iw           <- v_liver - (v_liver_bc + v_liver_plasma + v_liver_ew)
     v_pancreas           <- fvol_pancreas * bw / density
-    v_pancreas_bc        <- hct * frb_pancreas * v_pancreas
-    v_pancreas_plasma    <- (1 - hct) * frb_pancreas * v_pancreas
+    v_pancreas_bc        <- hct * fvasc_pancreas * v_pancreas
+    v_pancreas_plasma    <- (1 - hct) * fvasc_pancreas * v_pancreas
     v_pancreas_ew        <- few_pancreas * v_pancreas
     v_pancreas_iw        <- v_pancreas - (v_pancreas_bc + v_pancreas_plasma + v_pancreas_ew)
     v_spleen             <- fvol_spleen * bw / density
-    v_spleen_bc          <- hct * frb_spleen * v_spleen
-    v_spleen_plasma      <- (1 - hct) * frb_spleen * v_spleen
+    v_spleen_bc          <- hct * fvasc_spleen * v_spleen
+    v_spleen_plasma      <- (1 - hct) * fvasc_spleen * v_spleen
     v_spleen_ew          <- few_spleen * v_spleen
     v_spleen_iw          <- v_spleen - (v_spleen_bc + v_spleen_plasma + v_spleen_ew)
     v_gut                <- fvol_gut * bw / density
-    v_gut_bc             <- hct * frb_gut * v_gut
-    v_gut_plasma         <- (1 - hct) * frb_gut * v_gut
+    v_gut_bc             <- hct * fvasc_gut * v_gut
+    v_gut_plasma         <- (1 - hct) * fvasc_gut * v_gut
     v_gut_ew             <- few_gut * v_gut
     v_gut_iw             <- v_gut - (v_gut_bc + v_gut_plasma + v_gut_ew)
     v_lung               <- fvol_lung * bw / density
-    v_lung_bc            <- hct * frb_lung * v_lung
-    v_lung_plasma        <- (1 - hct) * frb_lung * v_lung
+    v_lung_bc            <- hct * fvasc_lung * v_lung
+    v_lung_plasma        <- (1 - hct) * fvasc_lung * v_lung
     v_lung_ew            <- few_lung * v_lung
     v_lung_iw            <- v_lung - (v_lung_bc + v_lung_plasma + v_lung_ew)
 

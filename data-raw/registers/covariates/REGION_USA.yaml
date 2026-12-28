@@ -1,0 +1,34 @@
+names:
+- REGION_USA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled and treated at a United States study site, 0 = enrolled
+  outside the United States. Time-fixed per subject. Records where a subject was enrolled,
+  not self-reported race or ancestry -- source papers routinely test region and race
+  separately and can find one relevant and the other not (Fukae 2024 carries `REGION_USA`,
+  `RACE_WHITE` and `RACE_BLACK` as three simultaneous covariates in the same model).
+reference_category: 0 (enrolled outside the United States). In a strictly two-region
+  cohort this is the complement of `REGION_JAPAN`; document the cohort's region membership
+  in per-model `covariateData[[REGION_USA]]$notes`.
+source_aliases:
+- alias: US
+  note: '`US`, `USA`, `COUNTRY = United States`, `REGION = US` -- variant spellings
+    of the same enrollment-country indicator.'
+  from: bullet
+example_models:
+- Fukae_2024_valemetostat_anemia.R
+- Fukae_2024_valemetostat_anc_decrease.R
+- Fukae_2024_valemetostat_plt_decrease.R
+- Fukae_2024_valemetostat_teae_grade3.R
+- Fukae_2024_valemetostat_dose_interruption.R
+- Fukae_2024_valemetostat_dose_reduction.R
+- Chan_2020_fenebrutinib_acr.R
+- Lindauer_2025_risperidone_panss.R
+- FDA_2024_trastuzumabDeruxtecan_ild.R
+- Cui_2024_envafolimab.R
+notes: Scope `specific`, matching every other member of the `REGION_*` family (`REGION_JAPAN`,
+  `REGION_FRANCE`, `REGION_UK`, `REGION_SPAIN`,...). Distinct from the `RACE_*` family;
+  see `REGION_EASTASIA` for the multi-country regional-grouping form.
+gloss: canonical for United States study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

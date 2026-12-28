@@ -70,7 +70,7 @@ readModelDb("Nayak_2021_rivipansel")$population
 | Age and weight factors on CLR fixed to exponent 0 | -- | ESM `THETA(8)`, `THETA(11)` `(0 FIX)` |
 | `Y = IPRED + sqrt(IPRED^2 + theta^2) * eps` (plasma); `Y = IPRED * (1 + eps)` (urine) | -- | Methods 2.3 residual equation; ESM `$ERROR` |
 | `lcl_renal` (CL, renal) | 1.15 L/h | Table 3 |
-| `lcl_nonren` (CLn) | 0.0718 L/h | Table 3 |
+| `lcl_nonrenal` (CLn) | 0.0718 L/h | Table 3 |
 | `lvc` (Vc) | 6.75 L | Table 3 |
 | `lq` (Q) | 2.01 L/h | Table 3 |
 | `lvp` (Vp) | 4.48 L | Table 3 |

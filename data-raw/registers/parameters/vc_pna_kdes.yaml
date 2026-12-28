@@ -1,0 +1,10 @@
+names:
+- vc_pna_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lvc_pna_kdes`: the first-order rate constant
+  per unit of postnatal age at which the birth excess in central volume decays, `vc(PNA)
+  = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA))`.'
+example_models: OHanlon_2024_milrinone.R
+notes: Bare counterpart of `lvc_pna_kdes`; see that entry for the functional form.
+gloss: canonical bare postnatal-age decay-rate constant of a birth excess in volume
+section: Bare structural PK parameters

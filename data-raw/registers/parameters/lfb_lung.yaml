@@ -1,0 +1,9 @@
+names:
+- lfb_lung
+type: paper-named-param
+role: Log-transformed fraction of drug bound to lung tissue protein.
+example_models:
+- Mi_2023_cefquinome_pbpk.R
+- Sun_2026_tilmicosin_pbpk.R
+gloss: canonical log-transformed fraction of drug bound to lung tissue protein
+section: Paper-named mechanistic parameters

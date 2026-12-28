@@ -1,0 +1,32 @@
+names:
+- AUC_BRIG_DAY
+type: continuous
+scope: specific
+units: ug*h/mL/day
+description: 'Brigatinib AUC over each treatment day. A TIME-VARYING covariate, one
+  value per day, that changes at every dose change or interruption. Two constructions
+  are in use. Gupta 2022 (Methods S1): `AUCD(i) = CAUC(i + 1) - CAUC(i)` with `CAUC(i)`
+  = cumulative dose to day i divided by the individual Bayesian CL/F of the Gupta
+  2021 population PK model. Gupta 2020: the integral of the individual predicted concentration-time
+  profile (actual dosing history, individual post hoc parameters of the Gupta 2021
+  model) over each day, `AUC(t) = integral of C(u) from t - 1 to t`, which also carries
+  the accumulation after a dose change. The two agree at steady state.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Gupta 2020 Supplementary Section S1 NONMEM `$INPUT` (with `AUCREF`).'
+  from: bullet
+example_models:
+- Gupta_2022_brigatinib_pfs_daily_tv.R
+- Gupta_2020_brigatinib_ipfs.R
+- Gupta_2020_brigatinib_pfs.R
+- Gupta_2020_brigatinib_os.R
+notes: 'Reference: Gupta 2022 enters it LINEARLY and uncentred as the time-dependent
+  covariate of a Cox model (`log(HR) * AUC_BRIG_DAY`). Gupta 2020 enters it as `log(HR)
+  * log2(AUC_BRIG_DAY / 16.877562)`, the reference being the typical-patient steady-state
+  daily AUC at 180 mg once daily (16877.562 ng*h/mL in the source code), so the column
+  must be strictly positive. For an uninterrupted 180 mg day it equals 180 mg / CL/F.
+  Member of the `AUC_<DRUG>` family; see `AUC_BRIG_SCAN` for the sibling metrics.
+  Distinct from `AUC_MBV_DAY`, which is a single per-subject value on the calendar
+  day of an event rather than a daily time series.'
+gloss: canonical for brigatinib daily AUC on each treatment day, time-varying
+section: Drug exposure metrics
